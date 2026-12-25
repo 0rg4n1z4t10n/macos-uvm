@@ -1,0 +1,1025 @@
+diff --git a/vmm/ci/direct-boot.sh b/vmm/ci/direct-boot.sh
+index f3ecb811..3c639605 100755
+--- a/vmm/ci/direct-boot.sh
++++ b/vmm/ci/direct-boot.sh
+@@ -122,8 +122,9 @@ onevm
+ asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env="$(env | sed -n 's/^\(UVM_[A-Z0-9_]*\)=.*/\1/p' | paste -sd, -)")
+ mkdir -p vsock; rm -f vsock/line
+ if [ "${LINE:-}" = 1 ]; then python3 "$here/uvmctl.py" line vsock/line; bootargs+=" uvm.line=disk"; fi
++writes=,writes=disk.writes; [ -z "$older" ] || writes=
+ msi=-W; [ "${MSIX:-}" != 1 ] || msi=
+-args=(-A -H ${PAUSE_EXIT:+-P} -u -w $msi -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"${DISKDEV:-virtio-blk}","$disk")
++args=(-A -H ${PAUSE_EXIT:+-P} -u -w $msi -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"${DISKDEV:-virtio-blk}","$disk"$writes)
+ [ -n "${NET:-}" ] && args+=(-s "6,${NETDEV:-virtio-net}")
+ [ "${LINE:-}" = 1 ] && args+=(-s 5,ahci-hd,"$PWD/vsock/line")
+ [ -n "${FB:-}" ] && mkdir -p fb && args+=(-s 4,fbuf,w=1280,h=800,dump="$PWD/fb")
+diff --git a/vmm/guest/Makefile b/vmm/guest/Makefile
+index 8189ba3a..088fb5a7 100644
+--- a/vmm/guest/Makefile
++++ b/vmm/guest/Makefile
+@@ -7,7 +7,7 @@ MIN    := 12.0
+ # make old: build/old has what a macOS 10.9 to 10.15 needs (UVM_OLD in uvm.h)
+ OLD    := 10.9
+ SRC    := main.c init.c disks.c agent.c agent_conn.c agent_connect.c agent_exec.c agent_file.c agent_line.c agent_mux.c agent_refresh.c agent_spawn.c layers.c json.c \
+-          net.c net_dhcp.c net_iokit.c dns.c dns_msg.c
++          net.c net_dhcp.c net_iokit.c dns.c dns_msg.c writable.c
+ HDR    := $(wildcard *.h)
+ 
+ ifdef CROSS
+diff --git a/vmm/guest/README.md b/vmm/guest/README.md
+index 169145b5..fdfc801f 100644
+--- a/vmm/guest/README.md
++++ b/vmm/guest/README.md
+@@ -16,6 +16,15 @@ services. `uvm-pid1` uses nothing, see "Libraries at the start of a program".
+ No service of Apple's is in the base. Everything else (launchd, configd, mDNSResponder,
+ diskarbitrationd, trustd, amfid, ...) is for layers that need it, see below.
+ 
++## A folder anywhere, and a writable system disk
++
++`/usr/local/uvm/uvm-init writable FOLDER...` makes each folder if it isn't there, so that files can be made in it: `/src` to mount a
++shared folder on, or `/usr/local` for Homebrew. The system disk starts read-only. The first folder that needs it has it mounted
++writable, and it stays so until the VM ends. A start that doesn't need this pays nothing. `hostfs` leaves 6 GB free on the disk
++(`free` in `base-spec.sh`), and the VM's changes are in a file of its own (`writes=` in `../hv/README.md`). On a disk that can't be
++written to, like a layer that is shared, a volume in memory goes over the nearest folder; what was there still shows, but folders
++below stay read-only.
++
+ ## Without launchd, and launchd on demand
+ 
+ Tried in one VM with none of Apple's services, then again after the hand-over (live scripts 135, 140):
+diff --git a/vmm/guest/agent.c b/vmm/guest/agent.c
+index f365104a..9af86348 100644
+--- a/vmm/guest/agent.c
++++ b/vmm/guest/agent.c
+@@ -225,7 +225,7 @@ int agent_info_json(char *out, size_t cap)
+ #endif
+ 	return snprintf(out, cap, "{\"version\":%d,\"osVersion\":%s,\"hostname\":%s,%s\"agentStartTime\":%.6f,"
+ 			"\"pid\":%d,\"startNs\":%llu,\"listenNs\":%llu,\"nowNs\":%llu,\"features\":[\"put\",\"get\","
+-			"\"started\",\"connect\",\"refresh\"]}", AGENT_VERSION, qversion, qhost, boot, agent_times.start_wall, (int)getpid(),
++			"\"started\",\"connect\",\"refresh\",\"writable\"]}", AGENT_VERSION, qversion, qhost, boot, agent_times.start_wall, (int)getpid(),
+ 			(unsigned long long)agent_times.start_ns, (unsigned long long)__atomic_load_n(&agent_times.listen_ns, __ATOMIC_RELAXED),
+ 			(unsigned long long)now_ns());
+ }
+diff --git a/vmm/guest/init.c b/vmm/guest/init.c
+index 3e5bb152..e45e2e2c 100644
+--- a/vmm/guest/init.c
++++ b/vmm/guest/init.c
+@@ -49,6 +49,7 @@ extern char **environ;
+ #define DATA "/System/Volumes/Data"
+ #define TEMPLATE "/System/Library/Templates/Data"
+ #define LAUNCHD "/sbin/launchd.apple"
++#define AS_RECOVERY "/private/var/run/uvm-as-recovery"
+ #define READY_PORT "7071"
+ #define GATE_FD "9"
+ #if UVM_OLD
+@@ -592,6 +593,9 @@ static void to_launchd(void)
+ 		(void)!write(fd, pid, (size_t)snprintf(pid, sizeof pid, "%d", services[i].pid));
+ 		close(fd);
+ 	}
++	/* With a whole macOS's files launchd would check and mount disks as at a Mac's start and stop the VM when that fails. A base made of them has
++	 * a link here that says "recovery's system" from now on (hostbase/base-spec.sh), so launchd starts as it does with recovery's. */
++	close(open(AS_RECOVERY, O_WRONLY | O_CREAT, 0644));
+ 	usleep(20000);
+ 	reap();
+ 	if (limit_at && fork() == 0) {
+diff --git a/vmm/guest/main.c b/vmm/guest/main.c
+index 02c28d4f..112768ef 100644
+--- a/vmm/guest/main.c
++++ b/vmm/guest/main.c
+@@ -18,6 +18,7 @@ static const struct {
+ 	{"net", net_main},
+ 	{"dns", dns_main},
+ 	{"disks", disks_main},
++	{"writable", writable_main},
+ };
+ 
+ /* launchd's job for a service that still runs from before the hand-over: wait until that one ends. */
+@@ -57,6 +58,6 @@ int main(int argc, char **argv)
+ 	for (size_t i = 0; argc > 1 && i < sizeof commands / sizeof *commands; i++)
+ 		if (!strcmp(argv[1], commands[i].name))
+ 			return commands[i].run(argc - 1, argv + 1);
+-	fputs("usage: uvm-init [follow] agent|net|dns|disks [OPTION]...\n", stderr);
++	fputs("usage: uvm-init [follow] agent|net|dns|disks [OPTION]...\n       uvm-init writable FOLDER...\n", stderr);
+ 	return 64;
+ }
+diff --git a/vmm/guest/uvm.h b/vmm/guest/uvm.h
+index 1bee0431..532fa31a 100644
+--- a/vmm/guest/uvm.h
++++ b/vmm/guest/uvm.h
+@@ -33,6 +33,7 @@ int dns_main(int argc, char **argv);
+ int dns_listen(void);
+ extern int dns_listener;
+ int disks_main(int argc, char **argv);
++int writable_main(int argc, char **argv);
+ 
+ /* layers.c */
+ int layer_found(const char *mounted);
+diff --git a/vmm/guest/writable.c b/vmm/guest/writable.c
+new file mode 100644
+index 00000000..96b49ee7
+--- /dev/null
++++ b/vmm/guest/writable.c
+@@ -0,0 +1,153 @@
++/* uvm-init writable FOLDER...: makes each folder if it isn't there, and sees to it that files can be made in it.
++ *
++ * The system disk is mounted read-only, since nearly no VM writes to it, and a start is quicker so. A VM's disk is its own, though,
++ * with free space on it (hostfs.c): so the first folder that needs it makes the disk writable, and it stays so until the VM ends.
++ * Where that can't be, as on a layer that several VMs share, a small volume in memory goes over the folder, through which what is
++ * already there still shows. */
++#include "uvm.h"
++
++#include <errno.h>
++#include <fcntl.h>
++#include <limits.h>
++#include <spawn.h>
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/mount.h>
++#include <sys/stat.h>
++#include <sys/wait.h>
++#include <unistd.h>
++
++extern char **environ;
++
++/* HFS+'s arguments to mount(2) that change nothing but the flags, as mount_hfs(8) has them for "mount -u" */
++static bool update(const char *device, const char *place)
++{
++	enum { AS_IT_IS = -1 };
++	struct {
++		const char *device;
++		uid_t uid;
++		gid_t gid;
++		mode_t mask;
++		uint32_t encoding;
++		struct timezone zone;
++		int flags, journal_buffer, journal_flags, journal_disable;
++	} args = {.device = device, .uid = (uid_t)AS_IT_IS, .gid = (gid_t)AS_IT_IS, .mask = (mode_t)AS_IT_IS, .encoding = (uint32_t)AS_IT_IS, .flags = AS_IT_IS};
++
++	return mount("hfs", place, MNT_UPDATE | MNT_NOATIME, &args) == 0;
++}
++
++static bool check(const char *raw)
++{
++	posix_spawn_file_actions_t files;
++	const char *argv[] = {"/sbin/fsck_hfs", "-p", raw, NULL};
++	int status = -1;
++	pid_t pid;
++
++	posix_spawn_file_actions_init(&files);
++	posix_spawn_file_actions_addopen(&files, 1, "/dev/null", O_WRONLY, 0);
++	posix_spawn_file_actions_addopen(&files, 2, "/dev/null", O_WRONLY, 0);
++	int e = posix_spawn(&pid, argv[0], &files, NULL, (char **)(uintptr_t)argv, environ);
++	posix_spawn_file_actions_destroy(&files);
++	if (e)
++		return false;
++	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
++		;
++	return status == 0;
++}
++
++static bool make_writable(const struct statfs *fs)
++{
++	char device[64], raw[64], *name;
++	struct stat st;
++
++	/* The kernel calls the disk that it started from "root_device". */
++	if (strcmp(fs->f_fstypename, "hfs") || stat(fs->f_mntonname, &st) || (name = devname(st.st_dev, S_IFBLK)) == NULL)
++		return false;
++	snprintf(device, sizeof device, "/dev/%s", name);
++	snprintf(raw, sizeof raw, "/dev/r%s", name);
++	/* A VM that was stopped hard after it had written leaves its disk marked as in use. */
++	return update(device, fs->f_mntonname) || (check(raw) && update(device, fs->f_mntonname));
++}
++
++/* Through a volume mounted with MNT_UNION the names below show that it doesn't have itself. */
++static bool cover(const char *path)
++{
++	uint64_t args[8] = {(64 << 20) / (uint64_t)getpagesize(), 100000};
++
++	return mount("tmpfs", path, MNT_UNION, args) == 0;
++}
++
++static int make_folders(char *path)
++{
++	struct stat st;
++
++	for (char *p = path + 1;; p++) {
++		char was = *p;
++
++		if (was != '/' && was != '\0')
++			continue;
++		*p = '\0';
++		/* Over a volume of cover()'s mkdir() would hide a folder that is below it. */
++		int e = stat(path, &st) == 0 ? S_ISDIR(st.st_mode) ? 0 : ENOTDIR : mkdir(path, 0755) == 0 ? 0 : errno;
++		*p = was;
++		if (e || was == '\0')
++			return e;
++	}
++}
++
++/* The deepest folder of PATH that is there */
++static void deepest(const char *path, char *there, size_t size)
++{
++	struct stat st;
++
++	snprintf(there, size, "%s", path);
++	while (stat(there, &st) || !S_ISDIR(st.st_mode)) {
++		char *slash = strrchr(there, '/');
++
++		slash[slash == there] = '\0';
++	}
++}
++
++static int writable(const char *folder)
++{
++	char path[PATH_MAX], there[PATH_MAX];
++	struct statfs fs;
++	bool covered = false;
++
++	if (folder[0] != '/' || strlen(folder) >= sizeof path)
++		return EINVAL;
++	snprintf(path, sizeof path, "%s", folder);
++	for (;;) {
++		int e = make_folders(path);
++
++		if (e == 0 && access(path, W_OK) == 0)
++			return 0;
++		e = e ? e : errno;
++		deepest(path, there, sizeof there);
++		if (e != EROFS || covered || statfs(there, &fs))
++			return e;
++		if (!(fs.f_flags & MNT_RDONLY) || !make_writable(&fs)) {
++			if (!strcmp(there, "/") || !cover(there))
++				return EROFS;
++			covered = true;
++		}
++	}
++}
++
++int writable_main(int argc, char **argv)
++{
++	int bad = 0;
++
++	for (int i = 1; i < argc; i++) {
++		int e = writable(argv[i]);
++
++		if (e) {
++			fprintf(stderr, "%s: %s\n", argv[i], strerror(e));
++			bad = 1;
++		}
++	}
++	return bad;
++}
+diff --git a/vmm/hostbase/base-spec.sh b/vmm/hostbase/base-spec.sh
+index cba38d65..dd59facf 100755
+--- a/vmm/hostbase/base-spec.sh
++++ b/vmm/hostbase/base-spec.sh
+@@ -142,11 +142,15 @@ jobs() {
+   fi
+   (cd "$root/" && find System/Library/Filesystems/apfs.fs usr/libexec -name apfs_boot_util 2> /dev/null || true; ls usr/libexec/cc_fips_test usr/sbin/BootCacheControl 2> /dev/null || true) |
+     while read -r f; do line file "$root/usr/bin/true" "/$f" 755; done
++  # What programs take for recovery's system: launchd then skips the checks and mounts of a Mac's start. The link leads nowhere until it takes over.
++  [ -e "$root/System/Library/BaseSystem" ] || [ "$what" = recovery ] || line link /System/Library/BaseSystem /private/var/run/uvm-as-recovery
+   line file "$here/../recovery/datavolume.sh" /usr/libexec/rc.temporaryDataVolume.sh 755
+   line file "$here/../recovery/rc.cdrom.sh" /System/Library/Templates/Data/private/etc/rc.cdrom.sh 555
+ }
+ 
+ line volume uvm
++# For a guest that makes the volume writable (uvm-init writable). Recovery's stays below 10 GB, from where on macOS sets a zone apart for often read files.
++line room 6144
+ # Folders of the system volume that lead to the Data volume.
+ links() { [ "$what" != full ] || [ ! -f "$root/usr/share/firmlinks" ] || grep '^/usr/\|^/System/' "$root/usr/share/firmlinks"; }
+ while IFS=$'\t' read -r from to; do line skip "$root$from"; done < <(links)
+diff --git a/vmm/hostbase/hostfs.c b/vmm/hostbase/hostfs.c
+index 164a6608..07c1d944 100644
+--- a/vmm/hostbase/hostfs.c
++++ b/vmm/hostbase/hostfs.c
+@@ -11,7 +11,7 @@
+  *
+  * SPEC is a list of lines with fields separated by tabs; a later line replaces what an earlier one made:
+  *   volume NAME
+- *   room MEGABYTES                    free space, for a guest that writes to its own copy of the disk
++ *   room MEGABYTES                    free space, for a guest that writes to the volume; takes none in the file
+  *   tree HOST_FOLDER GUEST_FOLDER [all]  everything below, on the same volume, that everyone may read,
+  *                                     or with "all" that we may
+  *   file HOST_FILE GUEST_FILE [MODE]  owned by root
+@@ -1153,6 +1153,12 @@ static bool append(uint8_t *node, uint32_t node_size, size_t *at, const struct b
+ 	return true;
+ }
+ 
++/* A new folder needs no more than a few of these, and the first change of the volume then doesn't have to make the catalog longer. */
++static uint32_t spare_nodes(void)
++{
++	return room ? 512 : 0;
++}
++
+ static void header_node(struct tree *t, uint32_t total, unsigned max_key, uint32_t attributes)
+ {
+ 	uint8_t *n = t->nodes;
+@@ -1177,7 +1183,7 @@ static void header_node(struct tree *t, uint32_t total, unsigned max_key, uint32
+ 	zeros(&b, 128);
+ 	append(n, t->node_size, &at, &b);
+ 	size_t bytes = t->node_size - at - 8;
+-	if (t->used > bytes * 8)
++	if (total > bytes * 8)
+ 		die("too many files for one volume");
+ 	for (size_t i = 0; i < bytes; i++)
+ 		be(&map, t->used >= 8 * (i + 1) ? 0xff : t->used > 8 * i ? 0xff00 >> (t->used - 8 * i) & 0xff : 0, 1);
+@@ -1233,7 +1239,7 @@ static struct tree catalog(void)
+ 		below = start;
+ 	}
+ 	t.top = t.used - 1;
+-	header_node(&t, t.used, 516, 6);
++	header_node(&t, t.used + spare_nodes(), 516, 6);
+ 	free(first);
+ 	free(above);
+ 	free(b.p);
+@@ -1425,7 +1431,7 @@ static void make_disk(void)
+ 	struct tree cat = catalog(), ext = {.node_size = BLOCK};
+ 	new_node(&ext, 1, 0, 0);
+ 	header_node(&ext, 1, 10, 2);
+-	uint32_t cat_at = used, cat_blocks = cat.used * (NODE / BLOCK);
++	uint32_t cat_at = used, cat_blocks = (cat.used + spare_nodes()) * (NODE / BLOCK);
+ 	uint32_t ext_at = cat_at + cat_blocks, map_at = ext_at + 1, total = map_at + 1, map_blocks;
+ 	do
+ 		map_blocks = (total + 8 * BLOCK - 1) / (8 * BLOCK);
+diff --git a/vmm/hostbase/test_base_spec.py b/vmm/hostbase/test_base_spec.py
+index 8105cdc1..8102489c 100644
+--- a/vmm/hostbase/test_base_spec.py
++++ b/vmm/hostbase/test_base_spec.py
+@@ -60,6 +60,13 @@ def files(disk):
+     return {path: (mode, data) for path, mode, data in Volume(disk).tree()}
+ 
+ 
++def write_spec(work, what, env):
++    """With less room than a base has, as the disk is read here as a whole."""
++    spec = subprocess.check_output([HERE + "/base-spec.sh", what], env=env)
++    assert spec.count(b"room\t6144\n") == 1
++    write(work + "/spec", spec.replace(b"room\t6144\n", b"room\t8\n"))
++
++
+ def check(hostfs, work, daemons, what):
+     root, guest, out = work + "/root", work + "/guest", work + "/work"
+     shutil.rmtree(work, ignore_errors=True)
+@@ -69,16 +76,14 @@ def check(hostfs, work, daemons, what):
+     if sys.platform != "darwin":
+         write(work + "/bin/plutil", (PLUTIL % sys.executable).encode(), 0o755)
+         env["PATH"] = work + "/bin:" + env["PATH"]
+-    with open(work + "/spec", "w") as f:
+-        subprocess.check_call([HERE + "/base-spec.sh", what], env=env, stdout=f)
++    write_spec(work, what, env)
+     said = [json.loads(subprocess.check_output([hostfs, kind, work + "/spec", work + "/disk." + kind])) for kind in ("image", "map")]
+     assert said[0] == said[1], said
+     listed = subprocess.check_output([hostfs, "list", work + "/disk.map"], text=True)
+     assert root + "/sbin/launchd\n" in listed and guest not in listed and out not in listed and RECOVERY not in listed, listed
+     shutil.rmtree(out)
+     time.sleep(0.01)
+-    with open(work + "/spec", "w") as f:
+-        subprocess.check_call([HERE + "/base-spec.sh", what], env=env, stdout=f)
++    write_spec(work, what, env)
+     assert json.loads(subprocess.check_output([hostfs, "map", work + "/spec", work + "/disk.again"])) == said[0], "another disk from the same files"
+     shutil.rmtree(out)
+     subprocess.check_call([hostfs, "copy", work + "/disk.map", work + "/disk.copy"])
+@@ -105,6 +110,7 @@ def check(hostfs, work, daemons, what):
+     wanted = {"%s/LaunchDaemons/%s.plist" % (lib, label): plistlib.load(open("%s/%s.plist" % (RECOVERY, label), "rb")) for label in OURS}
+     kept = {k: v for k, v in daemons.items() if not isinstance(v, dict)}
+     assert cache["LaunchDaemons"] == dict(kept, **wanted), cache["LaunchDaemons"]
++    assert (got.get(lib + "/BaseSystem", (0, None))[1] == b"/private/var/run/uvm-as-recovery") == (what != "recovery")
+     folders = got["/usr/local/uvm/folders"][1].split(b"\0")
+     assert b"./Library/Keychains" in folders and b"./private/var/root" in folders and not [f for f in folders if f.startswith(b"./private/etc")], folders
+     for f in (lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", "/usr/libexec/cc_fips_test"):
+diff --git a/vmm/hostbase/test_hostfs.py b/vmm/hostbase/test_hostfs.py
+index c1da331b..88036f6c 100755
+--- a/vmm/hostbase/test_hostfs.py
++++ b/vmm/hostbase/test_hostfs.py
+@@ -168,7 +168,7 @@ def same_system(hostfs):
+         os.symlink("lib/A4", top + "/usr/link")
+ 
+     one = system("one")
+-    assert one == system("other", "drop\t/usr/lib/A4\ndir\t/more\nours\nlink\t/usr/lib/b1\tA0\n", names=reversed(range(400)))
++    assert one == system("other", "room\t32\ndrop\t/usr/lib/A4\ndir\t/more\nours\nlink\t/usr/lib/b1\tA0\n", names=reversed(range(400)))
+     changes = [longer, target, lambda top: os.chmod(top + "/usr/lib/A0", 0o755), lambda top: os.rename(top + "/usr/lib/A0", top + "/usr/lib/A"),
+                lambda top: os.remove(top + "/usr/lib/A0"), lambda top: os.mkdir(top + "/usr/lib/new")]
+     got = {system("changed%d" % i, change=c) for i, c in enumerate(changes)}
+@@ -177,6 +177,35 @@ def same_system(hostfs):
+     shutil.rmtree(work)
+ 
+ 
++def fsck(path, volume):
++    with open(path, "wb") as f:
++        f.write(volume)
++    if not shutil.which("fsck.hfsplus"):
++        return False
++    check = subprocess.run(["fsck.hfsplus", "-n", "-f", "-d", path], capture_output=True, text=True)
++    assert check.returncode == 0 and "appears to be OK" in check.stdout, check.stdout + check.stderr
++    return True
++
++
++def written(work, volume):
++    """Linux can write to HFS+, too: folders in the top one, and more files than the volume had."""
++    os.mkdir(work + "/mnt")
++    mount = ["sudo", "-n", "mount", "-t", "hfsplus", "-o", "loop", work + "/volume", work + "/mnt"]
++    if sys.platform != "linux" or subprocess.run(mount, capture_output=True).returncode:
++        return ""
++    script = """set -e; export LC_ALL=C; cd "$1"; mkdir -p src/deep usr/local; echo x > src/deep/f; for i in $(seq 9000); do echo $i > "usr/local/file $i"; done
++      dd if=/dev/zero of=src/big bs=1M count=100 status=none; rm usr/bin/tool; cat usr/local/file* | md5sum"""
++    try:
++        said = subprocess.check_output(["sudo", "-n", "sh", "-c", script, "sh", work + "/mnt"], text=True)
++    finally:
++        subprocess.check_call(["sudo", "-n", "umount", work + "/mnt"])
++    want = hashlib.md5(b"".join(b"%d\n" % i for i in sorted(range(1, 9001), key=lambda i: "file %d" % i))).hexdigest()
++    assert said.split()[0] == want, said
++    with open(work + "/volume", "rb") as f:
++        fsck(work + "/after", f.read())
++    return ", written to by Linux"
++
++
+ def main(hostfs):
+     work = tempfile.mkdtemp()
+     src, rnd = os.path.join(work, "src"), random.Random(1)
+@@ -255,12 +284,19 @@ def main(hostfs):
+     assert got["/dev"][0] == stat.S_IFDIR | 0o555 and stat.S_ISLNK(got["/usr/link"][0])
+     make("/usr/bin/tool", b"changed")
+     assert subprocess.run([hostfs, "copy", work + "/map", work + "/late"], stderr=subprocess.DEVNULL).returncode
+-    if shutil.which("fsck.hfsplus"):
+-        with open(work + "/volume", "wb") as f:
+-            f.write(volume.v)
+-        check = subprocess.run(["fsck.hfsplus", "-n", "-f", "-d", work + "/volume"], capture_output=True, text=True)
+-        assert check.returncode == 0 and "appears to be OK" in check.stdout, check.stdout + check.stderr
+-    print("hostfs: %d files, folders and links as expected%s" % (len(got), ", fsck_hfs agrees" if shutil.which("fsck.hfsplus") else ""))
++    agrees = fsck(work + "/volume", volume.v)
++    print("hostfs: %d files, folders and links as expected%s" % (len(got), ", fsck_hfs agrees" if agrees else ""))
++    make("/usr/bin/tool", expect["/sbin/launchd"], 0o4755)
++    with open(work + "/spec", "a") as f:
++        f.write("room\t300\n")
++    subprocess.check_call([hostfs, "map", work + "/spec", work + "/map"], stdout=subprocess.DEVNULL)
++    subprocess.check_call([hostfs, "image", work + "/spec", work + "/image"], stdout=subprocess.DEVNULL)
++    assert open(work + "/image", "rb").read() == flat(work + "/map") and os.stat(work + "/image").st_blocks * 512 < 100 << 20
++    roomy = Volume(open(work + "/image", "rb").read())
++    assert {path: (mode, data) for path, mode, data in roomy.tree()} == got
++    assert struct.unpack_from(">I", roomy.v, 1024 + 48)[0] == 300 * 256
++    fsck(work + "/volume", roomy.v)
++    print("hostfs: with free space" + written(work, roomy))
+     shutil.rmtree(work)
+ 
+ 
+diff --git a/vmm/hostbase/test_secure_spec.py b/vmm/hostbase/test_secure_spec.py
+index 215f28f6..f037cf92 100755
+--- a/vmm/hostbase/test_secure_spec.py
++++ b/vmm/hostbase/test_secure_spec.py
+@@ -79,8 +79,8 @@ def make(hostfs, work, keep):
+     if sys.platform != "darwin":
+         write(work + "/bin/plutil", (PLUTIL % sys.executable).encode(), 0o755)
+         env["PATH"] = work + "/bin:" + env["PATH"]
+-    with open(work + "/spec", "w") as f:
+-        subprocess.check_call([HERE + "/base-spec.sh", "recovery"], env=env, stdout=f)
++    spec = subprocess.check_output([HERE + "/base-spec.sh", "recovery"], env=env)
++    write(work + "/spec", spec.replace(b"room\t6144\n", b"room\t8\n"))
+     subprocess.check_call([hostfs, "image", work + "/spec", work + "/disk.img"], stdout=subprocess.DEVNULL)
+     got = {path: (mode, data) for path, mode, data in Volume(open(work + "/disk.img", "rb").read()).tree()}
+     return root, cache, got
+diff --git a/vmm/hv/README.md b/vmm/hv/README.md
+index 53f55900..0f015369 100644
+--- a/vmm/hv/README.md
++++ b/vmm/hv/README.md
+@@ -31,6 +31,15 @@ our agent, which connects to 127.0.0.1 in the guest, or to ::1 if that is refuse
+ A VM without `-p` has nothing of this, no thread either. `tests/test_publish.c` tests it against a made-up guest,
+ `../kvm/linuxguest.sh` with a real one.
+ 
++## Writes to a disk in a file of their own (`writes=FILE`)
++
++    uvm-vmm-core ... -s 3,virtio-blk,base/disk.img,writes=disk.writes ...
++
++The VM can write to the disk, but its file is only read, so any number of VMs can have the same one without copies. FILE takes the
++pages that this VM has written (`src/lib/block_cow.c`), and is there again for its next start. It counts as large as the disk and
++takes the space of what was written. If the disk's file has changed since, FILE is emptied. It works for a map of the host's files
++too, which can't be written to otherwise. `uvm-start` and `direct-boot.sh` give the system disk one, `disk.writes` in the VM's folder.
++
+ ## Sharing a folder (`virtio-fs`)
+ 
+     uvm-vmm-core ... -s 9,virtio-fs,tag=src,path=/Users/me/src -s 10,virtio-fs,ro,tag=tools,path=/opt/tools ...
+diff --git a/vmm/hv/src/include/xhyve/block_cow.h b/vmm/hv/src/include/xhyve/block_cow.h
+new file mode 100644
+index 00000000..5d608b1f
+--- /dev/null
++++ b/vmm/hv/src/include/xhyve/block_cow.h
+@@ -0,0 +1,16 @@
++#pragma once
++#include <sys/types.h>
++#include <sys/uio.h>
++
++/* What a VM writes to a disk that itself is never written to, in a file of its own that is there for the next start, too. */
++struct block_cow;
++
++typedef ssize_t block_cow_read(void *disk, const struct iovec *iov, int iovcnt, off_t offset);
++
++/* BASE is the file that the disk is in. If that has changed, what was written before is dropped. NULL with errno set. */
++struct block_cow *block_cow_open(const char *path, int base, off_t size, block_cow_read *read, void *disk);
++ssize_t block_cow_preadv(struct block_cow *cow, const struct iovec *iov, int iovcnt, off_t offset);
++ssize_t block_cow_pwritev(struct block_cow *cow, const struct iovec *iov, int iovcnt, off_t offset);
++/* 0 or an error number */
++int block_cow_flush(struct block_cow *cow);
++void block_cow_close(struct block_cow *cow);
+diff --git a/vmm/hv/src/lib/block_cow.c b/vmm/hv/src/lib/block_cow.c
+new file mode 100644
+index 00000000..07904629
+--- /dev/null
++++ b/vmm/hv/src/lib/block_cow.c
+@@ -0,0 +1,211 @@
++/*
++ * The file holds the written pages at their place on the disk, then a bit for each page that says whether it's there, and at the
++ * end which disk it belongs to. It is as large as the disk, but takes only the space of what was written.
++ */
++#include <errno.h>
++#include <fcntl.h>
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/file.h>
++#include <sys/param.h>
++#include <sys/stat.h>
++#include <unistd.h>
++#include <xhyve/block_cow.h>
++
++#define PAGE 4096u
++
++struct belongs {
++	char magic[8];
++	uint64_t size, base_size, base_mtime;
++};
++
++struct block_cow {
++	int fd;
++	uint64_t size, pages;
++	uint8_t *there;
++	bool any;
++	block_cow_read *read;
++	void *disk;
++};
++
++static bool
++all(ssize_t (*io)(int, void *, size_t, off_t), int fd, void *p, size_t len, uint64_t at)
++{
++	for (ssize_t n; len > 0; p = (char *)p + n, len -= (size_t)n, at += (uint64_t)n) {
++		n = io(fd, p, len, (off_t)at);
++		if (n < 0 && errno == EINTR)
++			n = 0;
++		else if (n <= 0) {
++			errno = n < 0 ? errno : EIO;
++			return (false);
++		}
++	}
++	return (true);
++}
++
++static ssize_t
++write_from(int fd, void *p, size_t len, off_t at)
++{
++	return (pwrite(fd, p, len, at));
++}
++
++static bool
++there(const struct block_cow *c, uint64_t page)
++{
++	return ((c->there[page / 8] >> page % 8 & 1) != 0);
++}
++
++struct block_cow *
++block_cow_open(const char *path, int base, off_t size, block_cow_read *read, void *disk)
++{
++	struct belongs want = { "UVMCOW1", (uint64_t)size, 0, 0 }, have;
++	struct block_cow *c = calloc(1, sizeof(*c));
++	struct stat st, own;
++	size_t bytes;
++
++	if (c == NULL)
++		return (NULL);
++	c->size = (uint64_t)size;
++	c->pages = (c->size + PAGE - 1) / PAGE;
++	c->read = read;
++	c->disk = disk;
++	bytes = (size_t)(c->pages + 7) / 8;
++	c->there = calloc(1, bytes);
++	c->fd = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
++	if (c->there == NULL || c->fd < 0 || flock(c->fd, LOCK_EX | LOCK_NB) != 0 || fstat(base, &st) != 0 || fstat(c->fd, &own) != 0)
++		goto err;
++	want.base_size = (uint64_t)st.st_size;
++#ifdef __APPLE__
++	want.base_mtime = (uint64_t)st.st_mtimespec.tv_sec * 1000000000u + (uint64_t)st.st_mtimespec.tv_nsec;
++#else
++	want.base_mtime = (uint64_t)st.st_mtim.tv_sec * 1000000000u + (uint64_t)st.st_mtim.tv_nsec;
++#endif
++	if ((uint64_t)own.st_size == c->pages * PAGE + bytes + sizeof(want) &&
++	    all(pread, c->fd, &have, sizeof(have), c->pages * PAGE + bytes) && memcmp(&want, &have, sizeof(want)) == 0) {
++		if (!all(pread, c->fd, c->there, bytes, c->pages * PAGE))
++			goto err;
++		c->any = true;
++		return (c);
++	}
++	if (own.st_size != 0)
++		fprintf(stderr, "%s: belongs to another disk, starting anew\r\n", path);
++	if (ftruncate(c->fd, 0) != 0 || ftruncate(c->fd, (off_t)(c->pages * PAGE + bytes)) != 0 ||
++	    !all(write_from, c->fd, &want, sizeof(want), c->pages * PAGE + bytes))
++		goto err;
++	return (c);
++err:
++	bytes = (size_t)errno;
++	block_cow_close(c);
++	errno = (int)bytes;
++	return (NULL);
++}
++
++void
++block_cow_close(struct block_cow *c)
++{
++	if (c->fd >= 0)
++		close(c->fd);
++	free(c->there);
++	free(c);
++}
++
++int
++block_cow_flush(struct block_cow *c)
++{
++	return (fsync(c->fd) == 0 ? 0 : errno);
++}
++
++ssize_t
++block_cow_preadv(struct block_cow *c, const struct iovec *iov, int iovcnt, off_t offset)
++{
++	uint64_t at = (uint64_t)offset;
++
++	if (!c->any)
++		return (c->read(c->disk, iov, iovcnt, offset));
++	for (int i = 0; i < iovcnt; i++)
++		for (size_t done = 0, n; done < iov[i].iov_len; done += n, at += n) {
++			uint8_t *to = (uint8_t *)iov[i].iov_base + done;
++			uint64_t page = at / PAGE;
++			bool own;
++
++			if (at >= c->size)
++				return ((ssize_t)(at - (uint64_t)offset));
++			own = there(c, page);
++			n = PAGE - at % PAGE;
++			while (n < iov[i].iov_len - done && ++page < c->pages && there(c, page) == own)
++				n += PAGE;
++			n = MIN(MIN(n, iov[i].iov_len - done), c->size - at);
++			if (own) {
++				if (!all(pread, c->fd, to, n, at))
++					return (-1);
++			} else {
++				struct iovec one = { to, n };
++				ssize_t got = c->read(c->disk, &one, 1, (off_t)at);
++
++				if (got != (ssize_t)n) {
++					errno = got < 0 ? errno : EIO;
++					return (-1);
++				}
++			}
++		}
++	return ((ssize_t)(at - (uint64_t)offset));
++}
++
++static bool
++mark(struct block_cow *c, uint64_t page, uint64_t count)
++{
++	uint64_t first = page / 8;
++	bool new = false;
++
++	for (uint64_t p = page; p < page + count; p++)
++		if (!there(c, p)) {
++			c->there[p / 8] |= (uint8_t)(1u << p % 8);
++			new = true;
++		}
++	c->any = true;
++	return (!new || all(write_from, c->fd, c->there + first, (page + count - 1) / 8 - first + 1, c->pages * PAGE + first));
++}
++
++ssize_t
++block_cow_pwritev(struct block_cow *c, const struct iovec *iov, int iovcnt, off_t offset)
++{
++	uint64_t at = (uint64_t)offset;
++
++	for (int i = 0; i < iovcnt; i++)
++		for (size_t done = 0, n; done < iov[i].iov_len; done += n, at += n) {
++			uint8_t *from = (uint8_t *)iov[i].iov_base + done, whole[PAGE] = { 0 };
++			uint64_t page = at / PAGE;
++			size_t left = iov[i].iov_len - done, in = at % PAGE;
++
++			if (at >= c->size || left > c->size - at) {
++				errno = EINVAL;
++				return (-1);
++			}
++			if (in == 0 && left >= PAGE) {
++				n = left / PAGE * PAGE;
++				if (!all(write_from, c->fd, from, n, at) || !mark(c, page, n / PAGE))
++					return (-1);
++				continue;
++			}
++			n = MIN(left, PAGE - in);
++			if (there(c, page)) {
++				if (!all(write_from, c->fd, from, n, at))
++					return (-1);
++				continue;
++			}
++			struct iovec one = { whole, MIN(PAGE, c->size - page * PAGE) };
++			ssize_t got = c->read(c->disk, &one, 1, (off_t)(page * PAGE));
++
++			if (got != (ssize_t)one.iov_len) {
++				errno = got < 0 ? errno : EIO;
++				return (-1);
++			}
++			memcpy(whole + in, from, n);
++			if (!all(write_from, c->fd, whole, PAGE, page * PAGE) || !mark(c, page, 1))
++				return (-1);
++		}
++	return ((ssize_t)(at - (uint64_t)offset));
++}
+diff --git a/vmm/hv/src/lib/block_if.c b/vmm/hv/src/lib/block_if.c
+index fd7d60d1..56586604 100644
+--- a/vmm/hv/src/lib/block_if.c
++++ b/vmm/hv/src/lib/block_if.c
+@@ -47,6 +47,7 @@
+ 
+ #include <xhyve/xhyve.h>
+ #include <xhyve/block_if.h>
++#include <xhyve/block_cow.h>
+ #include <xhyve/block_map.h>
+ #include <xhyve/dtrace.h>
+ 
+@@ -101,6 +102,7 @@ struct blockif_ctxt {
+ 	char			ident[16];
+ 	int			bc_fd;
+ 	struct block_map	*bc_map;	/* the disk is a map of host files */
++	struct block_cow	*bc_cow;	/* writes go to another file */
+ #ifdef HAVE_OCAML_QCOW
+ 	mirage_block_handle	bc_mbh;
+ #endif
+@@ -171,7 +173,9 @@ block_preadv(struct blockif_ctxt *bc, const struct iovec *iov, int iovcnt,
+ 	if (HYPERKIT_BLOCK_PREADV_ENABLED())
+ 		HYPERKIT_BLOCK_PREADV(offset, iovec_len(iov, iovcnt));
+ 
+-	if (bc->bc_map != NULL)
++	if (bc->bc_cow != NULL)
++		ret = block_cow_preadv(bc->bc_cow, iov, iovcnt, offset);
++	else if (bc->bc_map != NULL)
+ 		ret = block_map_preadv(bc->bc_map, iov, iovcnt, offset);
+ 	else if (bc->bc_fd >= 0)
+ 		ret = _preadv(bc->bc_fd, iov, iovcnt, offset);
+@@ -197,7 +201,9 @@ block_pwritev(struct blockif_ctxt *bc, const struct iovec *iov, int iovcnt,
+ 	if (HYPERKIT_BLOCK_PWRITEV_ENABLED())
+ 		HYPERKIT_BLOCK_PWRITEV(offset, iovec_len(iov, iovcnt));
+ 
+-	if (bc->bc_fd >= 0)
++	if (bc->bc_cow != NULL)
++		ret = block_cow_pwritev(bc->bc_cow, iov, iovcnt, offset);
++	else if (bc->bc_fd >= 0)
+ 		ret = _pwritev(bc->bc_fd, iov, iovcnt, offset);
+ 
+ #ifdef HAVE_OCAML_QCOW
+@@ -292,6 +298,8 @@ out:
+ static int
+ block_flush(struct blockif_ctxt *bc)
+ {
++	if (bc->bc_cow != NULL)
++		return (block_cow_flush(bc->bc_cow));
+ 	if (bc->bc_map != NULL)
+ 		return (0);
+ 	if (bc->bc_fd >= 0) {
+@@ -364,6 +372,8 @@ blockif_quiesce_all(int ms)
+ static int
+ block_close(struct blockif_ctxt *bc)
+ {
++	if (bc->bc_cow != NULL)
++		block_cow_close(bc->bc_cow);
+ 	if (bc->bc_map != NULL)
+ 		block_map_close(bc->bc_map);
+ 	if (bc->bc_fd >= 0)
+@@ -622,6 +632,18 @@ blockif_thr(void *arg)
+ 	return (NULL);
+ }
+ 
++static ssize_t
++read_map(void *map, const struct iovec *iov, int iovcnt, off_t offset)
++{
++	return (block_map_preadv(map, iov, iovcnt, offset));
++}
++
++static ssize_t
++read_file(void *fd, const struct iovec *iov, int iovcnt, off_t offset)
++{
++	return (_preadv((int)(intptr_t)fd, iov, iovcnt, offset));
++}
++
+ struct blockif_ctxt *
+ blockif_open(const char *optstr, const char *ident, int ro)
+ {
+@@ -637,6 +659,8 @@ blockif_open(const char *optstr, const char *ident, int ro)
+ 	void *delete_zero_buf;
+ 	struct block_map *map = NULL;
+ 	int bad_map;
++	struct block_cow *cow = NULL;
++	char *writes = NULL;
+ 	int nocache, sync, candelete, geom, ssopt, pssopt;
+ 	mirage_block_handle mbh;
+ 	int use_mirage = 0;
+@@ -670,6 +694,8 @@ blockif_open(const char *optstr, const char *ident, int ro)
+ 			sync = 1;
+ 		else if (!strcmp(cp, "ro"))
+ 			ro = 1;
++		else if (!strncmp(cp, "writes=", 7))
++			writes = cp + 7;
+ #ifdef HAVE_OCAML_QCOW
+ 		else if (!strcmp(cp, "format=qcow"))
+ 			use_mirage = 1;
+@@ -719,7 +745,7 @@ blockif_open(const char *optstr, const char *ident, int ro)
+ #endif
+ 	} else {
+ 		/* Before the lock, so that several VMs can share a map. */
+-		if (block_map_is(nopt))
++		if (block_map_is(nopt) || writes != NULL)
+ 			ro = 1;
+ 		fd = open(nopt, (ro ? O_RDONLY : O_RDWR) | extra);
+ 		if ((fd < 0) && !ro) {
+@@ -848,6 +874,16 @@ blockif_open(const char *optstr, const char *ident, int ro)
+ 		psectoff = 0;
+ 	}
+ 
++	if (writes != NULL) {
++		cow = map != NULL ? block_cow_open(writes, fd, size, read_map, map) : block_cow_open(writes, fd, size, read_file, (void *)(intptr_t)fd);
++		if (cow == NULL) {
++			fprintf(stderr, "%s: %s\r\n", writes, strerror(errno));
++			goto err;
++		}
++		ro = 0;
++		candelete = 0;
++	}
++
+ 	bc = calloc(1, sizeof(struct blockif_ctxt));
+ 	if (bc == NULL) {
+ 		perror("calloc");
+@@ -858,6 +894,7 @@ blockif_open(const char *optstr, const char *ident, int ro)
+ 	snprintf(bc->ident, sizeof(bc->ident), "blk:%s", ident);
+ 	bc->bc_fd = fd;
+ 	bc->bc_map = map;
++	bc->bc_cow = cow;
+ #ifdef HAVE_OCAML_QCOW
+ 	bc->bc_mbh = mbh;
+ #endif
+@@ -890,6 +927,8 @@ blockif_open(const char *optstr, const char *ident, int ro)
+ 
+ 	return (bc);
+ err:
++	if (cow != NULL)
++		block_cow_close(cow);
+ 	if (map != NULL)
+ 		block_map_close(map);
+ 	if (fd >= 0)
+diff --git a/vmm/hv/tests/run.sh b/vmm/hv/tests/run.sh
+index 49de4e06..5b40f7d8 100755
+--- a/vmm/hv/tests/run.sh
++++ b/vmm/hv/tests/run.sh
+@@ -35,11 +35,11 @@ sources() {
+     test_publish) t="test_publish.c"; v="publish.c"; d="-DBOOT_WAIT=3000 -DANSWER_WAIT=1500" ;;
+     test_fs) t="testvm.c test_fs.c"; v="$virtio pci_virtio_fs.c fuse_server.c share_watch.c"; d="" ;;
+     test_console) t="testvm.c test_console.c"; v="$virtio pci_virtio_console.c"; d="" ;;
+-    test_block) t="testvm.c test_block.c"; v="$virtio pci_virtio_block.c block_if.c block_map.c md5c.c"; d="" ;;
++    test_block) t="testvm.c test_block.c"; v="$virtio pci_virtio_block.c block_if.c block_map.c block_cow.c md5c.c"; d="" ;;
+     test_kcprep) t="test_kcprep.c"; v="firmware/kcprep.c"; d="" ;;
+     test_ready) t="test_ready.c"; v="firmware/ready.c"; d="" ;;
+-    test_map) t="test_map.c"; v="block_map.c"; d="" ;;
+-    test_ahci) t="testvm.c test_ahci.c"; v="pci_ahci.c block_if.c block_map.c md5c.c"; d="" ;;
++    test_map) t="test_map.c"; v="block_map.c block_cow.c"; d="" ;;
++    test_ahci) t="testvm.c test_ahci.c"; v="pci_ahci.c block_if.c block_map.c block_cow.c md5c.c"; d="" ;;
+     test_board) t="board.c test_board.c"; v="$board"; d="" ;;
+     test_callout) t="test_callout.c mach.c"; v="vmm/vmm_callout.c"; d="" ;;
+     test_chips) t="test_chips.c chips.c mach.c"; v="$chips"; d="" ;;
+@@ -50,15 +50,15 @@ sources() {
+     test_uart) t="test_uart.c kqueue.c"; v="uart_emul.c mevent.c"; d="" ;;
+     test_net_vmnet) t="testvm.c net_host.c test_net.c"; v="$virtio pci_virtio_net_vmnet.c"; d="-DNET_VMNET -fblocks"; lib=-lBlocksRuntime ;;
+     test_net_tap) t="testvm.c net_host.c test_net.c"; v="$virtio pci_virtio_net_tap.c md5c.c"; d=-DNET_TAP ;;
+-    virtio_blk) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_block.c block_if.c block_map.c md5c.c"; d="-DDEV_blk -DRAM_SIZE=(1u<<20)" ;;
++    virtio_blk) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_block.c block_if.c block_map.c block_cow.c md5c.c"; d="-DDEV_blk -DRAM_SIZE=(1u<<20)" ;;
+     virtio_rnd) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_rnd.c"; d="-DDEV_rnd -DRAM_SIZE=(1u<<20)" ;;
+     virtio_net) t="testvm.c net_host.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_net_vmnet.c"; d="-DDEV_net -DRAM_SIZE=(1u<<20) -DNET_VMNET -fblocks"; lib=-lBlocksRuntime ;;
+     virtio_console) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_console.c"; d="-DDEV_console -DRAM_SIZE=(1u<<20)" ;;
+     virtio_sock) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_sock.c"; d="-DDEV_sock -DRAM_SIZE=(1u<<20)" ;;
+     virtio_fs) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_fs.c fuse_server.c share_watch.c"; d="-DDEV_fs -DRAM_SIZE=(1u<<20)" ;;
+     fuse) t="testvm.c fuzz/fuzz_fuse.c"; v="$virtio fuse_server.c"; d="-DRAM_SIZE=(1u<<20)" ;;
+-    ahci_hd) t="testvm.c fuzz/fuzz_ahci.c"; v="pci_ahci.c block_if.c block_map.c md5c.c"; d="-DATAPI=0 -DRAM_SIZE=(1u<<20)" ;;
+-    ahci_cd) t="testvm.c fuzz/fuzz_ahci.c"; v="pci_ahci.c block_if.c block_map.c md5c.c"; d="-DATAPI=1 -DRAM_SIZE=(1u<<20)" ;;
++    ahci_hd) t="testvm.c fuzz/fuzz_ahci.c"; v="pci_ahci.c block_if.c block_map.c block_cow.c md5c.c"; d="-DATAPI=0 -DRAM_SIZE=(1u<<20)" ;;
++    ahci_cd) t="testvm.c fuzz/fuzz_ahci.c"; v="pci_ahci.c block_if.c block_map.c block_cow.c md5c.c"; d="-DATAPI=1 -DRAM_SIZE=(1u<<20)" ;;
+     board) t="board.c fuzz/fuzz_board.c"; v="$board"; d="" ;;
+     chipset) t="chips.c mach.c fuzz/fuzz_chipset.c"; v="$chips"; d="" ;;
+     insn) t="insn.c fuzz/fuzz_insn.c"; v="vmm/vmm_instruction_emul.c"; d="-fno-pie"; lib="-no-pie -Wl,--no-warn-rwx-segments" ;;
+diff --git a/vmm/hv/tests/test_map.c b/vmm/hv/tests/test_map.c
+index 0a0dd9d3..745bbb8a 100644
+--- a/vmm/hv/tests/test_map.c
++++ b/vmm/hv/tests/test_map.c
+@@ -6,8 +6,10 @@
+ #include <fcntl.h>
+ #include <stdbool.h>
+ #include <string.h>
++#include <sys/param.h>
+ #include <sys/stat.h>
+ #include <unistd.h>
++#include <xhyve/block_cow.h>
+ #include <xhyve/block_map.h>
+ #include "../../hostbase/hostfs.h"
+ 
+@@ -113,6 +115,69 @@ test_reads(void)
+ 	close(fd);
+ }
+ 
++static ssize_t
++read_map(void *map, const struct iovec *iov, int iovcnt, off_t offset)
++{
++	return (block_map_preadv(map, iov, iovcnt, offset));
++}
++
++/* What was written is there, also for the next start, and the map as before. */
++static void
++test_writes(void)
++{
++	static uint8_t now[DISK], buf[LEN];
++	char path[80];
++	struct stat before, after;
++	int fd, bad;
++	struct block_map *m = start(&fd, &bad);
++	struct block_cow *c;
++
++	snprintf(path, sizeof(path), "%s/writes", dir);
++	memcpy(now, disk, DISK);
++	CHECK(stat(map_path, &before) == 0 && (c = block_cow_open(path, fd, DISK, read_map, m)) != NULL);
++	CHECK(block_cow_open(path, fd, DISK, read_map, m) == NULL && errno == EWOULDBLOCK);
++	for (int round = 0; round < 20000; round++) {
++		size_t len = 1 + (size_t)rand() % LEN, cut = (size_t)rand() % len;
++		uint64_t at = (uint64_t)rand() % (DISK - len + 1);
++
++		if (rand() % 4 != 0) {
++			len = MIN((len + 511) & ~511ul, LEN);
++			at = MIN(at, DISK - LEN) & ~511ul;
++			cut &= ~511ul;
++		}
++		struct iovec iov[2] = { { buf, cut }, { buf + cut, len - cut } };
++		if (round < 300 ? round % 10 == 9 : rand() % 8 == 0 && round < 10000) {
++			for (size_t i = 0; i < len; i++)
++				now[at + i] = buf[i] = (uint8_t)rand();
++			CHECK(block_cow_pwritev(c, iov, 2, (off_t)at) == (ssize_t)len);
++		} else {
++			memset(buf, 0x55, len);
++			CHECK(block_cow_preadv(c, iov, 2, (off_t)at) == (ssize_t)len && memcmp(buf, now + at, len) == 0);
++		}
++		if (round % 4000 == 200) {
++			CHECK(block_cow_flush(c) == 0);
++			block_cow_close(c);
++			CHECK((c = block_cow_open(path, fd, DISK, read_map, m)) != NULL);
++		}
++	}
++	block_cow_close(c);
++	CHECK(stat(map_path, &after) == 0 && after.st_mtime == before.st_mtime && after.st_size == before.st_size);
++
++	/* Another map: nothing of the old one's may show. */
++	CHECK(utimensat(AT_FDCWD, map_path, (struct timespec[2]){ { 1, 0 }, { 1, 0 } }, 0) == 0);
++	CHECK((c = block_cow_open(path, fd, DISK, read_map, m)) != NULL);
++	for (uint64_t at = 0; at < DISK; at += LEN) {
++		struct iovec one = { buf, MIN(LEN, DISK - at) };
++		CHECK(block_cow_preadv(c, &one, 1, (off_t)at) == (ssize_t)one.iov_len && memcmp(buf, disk + at, one.iov_len) == 0);
++	}
++	struct iovec beyond = { buf, 512 };
++	CHECK(block_cow_pwritev(c, &beyond, 1, DISK - 256) == -1 && errno == EINVAL);
++	block_cow_close(c);
++	block_map_close(m);
++	close(fd);
++	CHECK(unlink(path) == 0);
++}
++
+ static void
+ test_changed_file(void)
+ {
+@@ -166,6 +231,7 @@ main(void)
+ 	alarm(120);
+ 	RUN(make());
+ 	RUN(test_reads());
++	RUN(test_writes());
+ 	RUN(test_changed_file());
+ 	RUN(test_broken());
+ 	snprintf(cmd, sizeof(cmd), "rm -r %s", dir);
+diff --git a/vmm/tools/uvm-start.c b/vmm/tools/uvm-start.c
+index d068a30b..e24e2c73 100644
+--- a/vmm/tools/uvm-start.c
++++ b/vmm/tools/uvm-start.c
+@@ -336,7 +336,7 @@ main(int argc, char **argv)
+ 	args[n++] = "-m"; args[n++] = (char *)env_or("MEM", "4G");
+ 	args[n++] = "-s"; args[n++] = "0:0,hostbridge";
+ 	static char diskarg[1400];
+-	snprintf(diskarg, sizeof(diskarg), "3,%s,%s", env_or("DISKDEV", "virtio-blk"), disk);
++	snprintf(diskarg, sizeof(diskarg), "3,%s,%s,writes=disk.writes", env_or("DISKDEV", "virtio-blk"), disk);
+ 	args[n++] = "-s"; args[n++] = diskarg;
+ 	if (net != NULL && *net != '\0') {
+ 		args[n++] = "-s"; args[n++] = "6,virtio-net";

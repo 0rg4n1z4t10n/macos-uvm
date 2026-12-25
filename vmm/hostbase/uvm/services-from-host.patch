@@ -87,7 +87,7 @@ index 20af3a5a..217d290d 100644
          let base = BaseImage(kind: BaseImage.hostFiles, sha256: String(repeating: "a", count: 64), size: 1, osBuild: "24H241", recipe: "r",
                               layout: BaseImage.hfsKCBoot, selection: "full", kernel: "k")
 diff --git a/docs/releases/from-host-draft.md b/docs/releases/from-host-draft.md
-index f675485e..ad56b9f1 100644
+index 0d3e8d30..2cc2126d 100644
 --- a/docs/releases/from-host-draft.md
 +++ b/docs/releases/from-host-draft.md
 @@ -28,8 +28,6 @@ disks, and refuses the push if a disk holds a copy of one of them or a file at o
@@ -122,7 +122,7 @@ index 3e5bb152..e45e2e2c 100644
  	reap();
  	if (limit_at && fork() == 0) {
 diff --git a/vmm/hostbase/base-spec.sh b/vmm/hostbase/base-spec.sh
-index 995a29d8..eaeaf4d6 100755
+index cba38d65..eaeaf4d6 100755
 --- a/vmm/hostbase/base-spec.sh
 +++ b/vmm/hostbase/base-spec.sh
 @@ -142,6 +142,8 @@ jobs() {
@@ -134,132 +134,6 @@ index 995a29d8..eaeaf4d6 100755
    line file "$here/../recovery/datavolume.sh" /usr/libexec/rc.temporaryDataVolume.sh 755
    line file "$here/../recovery/rc.cdrom.sh" /System/Library/Templates/Data/private/etc/rc.cdrom.sh 555
  }
-@@ -181,6 +183,8 @@ for d in $cryptex/System/Library/dyld /System/Library/dyld; do
-   if [ -d "$root$d" ]; then line cache "$root$d" /System/Library/dyld; break; fi
- done
- line drop /System/Library/dyld/aot_shared_cache
-+# Two Macs with the same macOS agree on this much, also when they have different versions of what follows.
-+line system
- 
- # The folders that the kernel mounts on or looks for, and links to the Data volume, as Apple's recovery system has them.
- for d in /System/Volumes/{Data,Preboot,VM,Update,Hardware,xarts,iSCPreboot} /Volumes /.vol /.nofollow /.resolve; do line dir $d; done
-diff --git a/vmm/hostbase/hostfs.c b/vmm/hostbase/hostfs.c
-index 97d067e6..164a6608 100644
---- a/vmm/hostbase/hostfs.c
-+++ b/vmm/hostbase/hostfs.c
-@@ -20,8 +20,9 @@
-  *   link GUEST_FILE TARGET
-  *   drop GUEST_PATH
-  *   skip HOST_FOLDER                  trees taken from here on leave it out (a firmlink, which leads to another volume)
-- *   ours                              from here on nothing counts as macOS's in "system", the hash of what macOS gave,
-- *                                     and a map holds the contents of files up to 8 MB itself
-+ *   system                            what is there now makes "system", the hash of what macOS gave (names, modes, owners, sizes), whatever follows;
-+ *                                     without this line, all that isn't ours at the end
-+ *   ours                              from here on a map holds the contents of files up to 8 MB itself
-  *   owner root                        from here on everything taken belongs to root, for a source mounted without owners
-  *
-  * The disk has one HFS+ volume, which macOS's kernel can start from and which is simple enough to be
-@@ -705,6 +706,52 @@ static void keep_contents(struct item *i, const char *path)
- 	close(fd);
- }
- 
-+static int by_bytes(const void *a, const void *b)
-+{
-+	return strcmp((*(struct item *const *)a)->name, (*(struct item *const *)b)->name);
-+}
-+
-+/* What macOS gave the disk, whatever we add: every Mac with the same system volume gets the same value. Times are left out, as they say nothing
-+ * about a file, and the order in which a folder's names are read too. */
-+static uint8_t macos_id[32];
-+static bool macos_known;
-+
-+static void host_identity(const struct item *dir, sha *s)
-+{
-+	size_t n = 0, k = 0;
-+	const struct item **list;
-+	for (const struct item *i = dir->child; i; i = i->next)
-+		n += !i->ours;
-+	list = need(malloc((n + 1) * sizeof *list));
-+	for (const struct item *i = dir->child; i; i = i->next)
-+		if (!i->ours)
-+			list[k++] = i;
-+	qsort(list, n, sizeof *list, by_bytes);
-+	for (k = 0; k < n; k++) {
-+		const struct item *i = list[k];
-+		uint64_t facts[] = {i->mode, i->uid, i->gid, i->host_size, i->restricted, strlen(i->name)};
-+		sha_add(s, (const uint8_t *)facts, sizeof facts);
-+		sha_add(s, (const uint8_t *)i->name, strlen(i->name));
-+		if (i->target)
-+			sha_add(s, (const uint8_t *)i->target, strlen(i->target) + 1);
-+		if (S_ISDIR(i->mode))
-+			host_identity(i, s);
-+	}
-+	free(list);
-+	sha_add(s, (const uint8_t *)"..", 3);
-+}
-+
-+static void know_macos(void)
-+{
-+	sha s;
-+	if (macos_known)
-+		return;
-+	sha_begin(&s);
-+	host_identity(root, &s);
-+	sha_end(&s, macos_id);
-+	macos_known = true;
-+}
-+
- static void read_spec(const char *path)
- {
- 	FILE *f = fopen(path, "r");
-@@ -729,6 +776,10 @@ static void read_spec(const char *path)
- 			ours = true;
- 			continue;
- 		}
-+		if (!strcmp(what, "system")) {
-+			know_macos();
-+			continue;
-+		}
- 		if (!a || ((!strcmp(what, "tree") || !strcmp(what, "cache") || !strcmp(what, "file") || !strcmp(what, "link")) && !b))
- 			die("%s:%d: a field is missing", path, number);
- 		if (!strcmp(what, "skip")) {
-@@ -1353,23 +1404,6 @@ static uint64_t identity(void)
- 	return h;
- }
- 
--/* What macOS gave the disk, whatever we add: two Macs whose system volumes are the same get the same value. */
--static void host_identity(const struct item *dir, sha *s)
--{
--	for (const struct item *i = dir->child; i; i = i->next) {
--		uint64_t facts[] = {i->mode, i->uid, i->gid, i->host_size, i->mtime, i->restricted, strlen(i->name)};
--		if (i->ours)
--			continue;
--		sha_add(s, (const uint8_t *)facts, sizeof facts);
--		sha_add(s, (const uint8_t *)i->name, strlen(i->name));
--		if (i->target)
--			sha_add(s, (const uint8_t *)i->target, strlen(i->target) + 1);
--		if (S_ISDIR(i->mode))
--			host_identity(i, s);
--	}
--	sha_add(s, (const uint8_t *)"..", 3);
--}
--
- static void make_disk(void)
- {
- 	uint32_t id = FIRST_ID, used = 1;
-@@ -1386,11 +1420,7 @@ static void make_disk(void)
- 	for (size_t i = 0; i < nrecords; i++)
- 		newest = records[i].item->mtime > newest ? records[i].item->mtime : newest;
- 	uint64_t hash = identity();
--	sha macos;
--	uint8_t macos_id[32];
--	sha_begin(&macos);
--	host_identity(root, &macos);
--	sha_end(&macos, macos_id);
-+	know_macos();
- 
- 	struct tree cat = catalog(), ext = {.node_size = BLOCK};
- 	new_node(&ext, 1, 0, 0);
 diff --git a/vmm/hostbase/test_base_spec.py b/vmm/hostbase/test_base_spec.py
 index 8105cdc1..ec3e2872 100644
 --- a/vmm/hostbase/test_base_spec.py
@@ -272,70 +146,3 @@ index 8105cdc1..ec3e2872 100644
      folders = got["/usr/local/uvm/folders"][1].split(b"\0")
      assert b"./Library/Keychains" in folders and b"./private/var/root" in folders and not [f for f in folders if f.startswith(b"./private/etc")], folders
      for f in (lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", "/usr/libexec/cc_fips_test"):
-diff --git a/vmm/hostbase/test_hostfs.py b/vmm/hostbase/test_hostfs.py
-index 25a15843..c1da331b 100755
---- a/vmm/hostbase/test_hostfs.py
-+++ b/vmm/hostbase/test_hostfs.py
-@@ -139,6 +139,44 @@ def cache(rnd, pages=700, lookup=False):
-     return bytes(data) + blob
- 
- 
-+def same_system(hostfs):
-+    """Two Macs with one macOS: other times and folders, names made in another order, and another version of what we add to it."""
-+    work = tempfile.mkdtemp()
-+
-+    def system(mac, spec="", change=None, names=range(400)):
-+        top = os.path.join(work, mac)
-+        os.makedirs(top + "/usr/lib")
-+        for i in names:
-+            with open("%s/usr/lib/%s%d" % (top, "Ab_z"[i % 4], i), "w") as f:
-+                f.write("x" * i)
-+        os.symlink("lib/A0", top + "/usr/link")
-+        if change:
-+            change(top)
-+        for i, (folder, _, files) in enumerate(os.walk(top)):
-+            for j, name in enumerate(files + ["."]):
-+                os.utime(os.path.join(folder, name), (len(mac) * 1000 + i * j, len(mac) * 5000 + i + j), follow_symlinks=False)
-+        with open(work + "/spec", "w") as f:
-+            f.write("volume\tuvm\ntree\t%s\t/\nsystem\n%s" % (top, spec))
-+        return json.loads(subprocess.check_output([hostfs, "map", work + "/spec", work + "/map"]))["system"]
-+
-+    def longer(top):
-+        with open(top + "/usr/lib/A0", "w") as f:
-+            f.write("changed")
-+
-+    def target(top):
-+        os.remove(top + "/usr/link")
-+        os.symlink("lib/A4", top + "/usr/link")
-+
-+    one = system("one")
-+    assert one == system("other", "drop\t/usr/lib/A4\ndir\t/more\nours\nlink\t/usr/lib/b1\tA0\n", names=reversed(range(400)))
-+    changes = [longer, target, lambda top: os.chmod(top + "/usr/lib/A0", 0o755), lambda top: os.rename(top + "/usr/lib/A0", top + "/usr/lib/A"),
-+               lambda top: os.remove(top + "/usr/lib/A0"), lambda top: os.mkdir(top + "/usr/lib/new")]
-+    got = {system("changed%d" % i, change=c) for i, c in enumerate(changes)}
-+    assert len(got | {one}) == len(changes) + 1, got
-+    print("hostfs: the same system on two Macs has one hash, whatever its times, and %d changed ones have others" % len(changes))
-+    shutil.rmtree(work)
-+
-+
- def main(hostfs):
-     work = tempfile.mkdtemp()
-     src, rnd = os.path.join(work, "src"), random.Random(1)
-@@ -227,4 +265,5 @@ def main(hostfs):
- 
- 
- if __name__ == "__main__":
-+    same_system(os.path.abspath(sys.argv[1]))
-     main(os.path.abspath(sys.argv[1]))
-diff --git a/vmm/hostbase/test_recipe.sh b/vmm/hostbase/test_recipe.sh
-index 0f7333e6..e480d714 100755
---- a/vmm/hostbase/test_recipe.sh
-+++ b/vmm/hostbase/test_recipe.sh
-@@ -13,6 +13,7 @@ from 0 "the same Mac"; grep -q '"cache_hashes": "later"' "$(tail -1 "$t/out")/im
- "$here/hostbase.sh" image "$t/image" small > /dev/null; grep -q '"cache_hashes": "code"' "$t/image/image.json" || { echo "an image is signed in one part"; exit 1; }
- python3 -c 'import json, sys; p = sys.argv[1]; r = json.load(open(p)); json.dump(r, open(p, "w"), separators=(",", ":"))' "$t/recipe.json"; from 0 "JSON without spaces"
- echo other > "$t/guest/uvm-init"; from 0 "other guest programs"
-+find "$t/root" -exec touch -h -d '2001-02-03' {} +; rm -rf "$CACHE"; from 0 "other times, as on another Mac"
- FAKE=24H300 from 3 "another build"
- echo other > "$KERNEL"; rm -rf "$CACHE"; from 3 "another kernel"; echo kernel > "$KERNEL"
- echo longer > "$t/root/bin/a"; rm -rf "$CACHE"; from 3 "other files"
