@@ -2,8 +2,8 @@
  "version": "14.8.10",
  "build": "23J643",
  "source": "installer",
- "when": "2026-12-25T10:10:51Z",
- "passed": false,
+ "when": "2026-12-25T10:31:31Z",
+ "passed": true,
  "boots": [
   {
    "checks": {
@@ -20,25 +20,94 @@
      "ok": true
     },
     "name": {
-     "ok": false,
-     "detail": "no address: started\n"
+     "ok": true
     },
     "web": {
-     "ok": false,
-     "detail": "no answer: started\n"
+     "ok": true,
+     "detail": "with curl"
     },
     "shutdown": {
      "ok": true
     }
    },
    "times": {
-    "ready": 4.61,
-    "command": 5.22,
-    "layer": 8.04,
-    "name": 48.47,
-    "shutdown": 1.01
+    "ready": 6.94,
+    "command": 7.5,
+    "layer": 9.21,
+    "name": 9.55,
+    "web": 9.55,
+    "shutdown": 4.08
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "with curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 3.85,
+    "command": 4.56,
+    "layer": 6.47,
+    "name": 6.79,
+    "web": 6.79,
+    "shutdown": 2.67
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "with curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 3.49,
+    "command": 4.05,
+    "layer": 6.17,
+    "name": 6.51,
+    "web": 6.51,
+    "shutdown": 2.99
    }
   }
  ],
+ "base_seconds": 224,
  "settings": "default"
 }

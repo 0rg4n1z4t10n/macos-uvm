@@ -1,7 +1,37 @@
 run 51757407335, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
+$ /Users/runner/work/macos-uvm/macos-uvm/compat/test/base.sh {"kind": "installer", "url": "https://swcdn.apple.com/content/downloads/57/63/142-25748-A_9TJ4EWAV9X/kai6jx18zkb0vhaxe8wss69i17hx7furqv/InstallAssistant.pkg"} /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/base
+build/uvm-net: replacing existing signature
+ktrace.c:61:8: warning: initializer-string for character array is too long, array size is 8 but initializer has size 9 (including the null terminating character); did you mean to use the 'nonstring' attribute? [-Wunterminated-string-initialization]
+   61 |                     {"UVMKTRC1", tb.numer, tb.denom, 0, 0, n_names, len};
+      |                      ^~~~~~~~~~
+1 warning generated.
+ktrace.c:61:8: warning: initializer-string for character array is too long, array size is 8 but initializer has size 9 (including the null terminating character); did you mean to use the 'nonstring' attribute? [-Wunterminated-string-initialization]
+   61 |                     {"UVMKTRC1", tb.numer, tb.denom, 0, 0, n_names, len};
+      |                      ^~~~~~~~~~
+1 warning generated.
+build/early-kill: replacing existing signature
+PKG https://swcdn.apple.com/content/downloads/57/63/142-25748-A_9TJ4EWAV9X/kai6jx18zkb0vhaxe8wss69i17hx7furqv/InstallAssistant.pkg
+PKG table's checksum good, signature good, chain to Apple's root good, subject=CN=Software Update, O=Apple Inc., C=US
+PKG 13653261174 bytes there, 13653260150 by the table: whole
+PKG   /Bom, 53186 bytes: good
+PKG   /Payload, 11548640 bytes: good
+PKG   /Scripts, 642 bytes: good
+PKG   /PackageInfo, 429 bytes: good
+PKG   /SharedSupport.dmg, 13641652595 bytes: good
+PKG every byte read after 115 s
+PKG result: good
+recovery system: AssetData/payloadv2/basesystem_patches/x86_64BaseSystem.dmg, 710837424 bytes
+written, Apple's signature on the chunk list good, 119 chunks match
+/dev/disk22: disk23s1	macOS Base System
+disk23s2	Preboot
+kernel: /system/System/Library/KernelCollections/BootKernelExtensions.kc
+hostfs: name lookups don't load libnetwork (0x7ff80043b93d, 96 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/base/hfs made in 67 s:  "disk": {"volume": "08E8043B-18D0-8F3F-A4A4-77E7F3E6661E", "disk": 1935855616, "files": 43805, "folders": 12016, "links": 3862, "hostBytes": 1759527969, "ownBytes": 22817109, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+/Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/base:  "disk": {"volume": "08E8043B-18D0-8F3F-A4A4-77E7F3E6661E", "disk": 1935855616, "files": 43805, "folders": 12016, "links": 3862, "hostBytes": 1759527969, "ownBytes": 22817109, "changed": ["libnetwork"
+
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm
-uvm-vmm 25438: disk.img, system-id e9ea651eb53a8ecf78a40563867f9c6b, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm/serial.log
+uvm-vmm 70673: disk.img, system-id ef41f00b0e19501e3622c9d6878aa755, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -32,160 +62,94 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
+lookup (63 ms)
+connected
+answer HTTP/1.1 200
 
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm exec --timeout 60 -- /bin/sh -c cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; if ifconfig en0; then g=`sed -n 's/^nameserver //p' /etc/resolv.conf`; for a in $g 1.1.1.1; do ping -c 2 -t 3 $a; done; /usr/local/uvm/uvm-init dns -v --socket /private/var/tmp/d 2>&1 & sleep 1; DNSSD_UDS_PATH=/private/var/tmp/d RES_OPTIONS=debug /usr/local/uvm/lookup captive.apple.com; kill $!; netstat -s -p udp; else ioreg -w 200 -rc IONetworkController | head -70; n=/usr/local/uvm/uvm-net; [ -x $n ] || n=/usr/local/uvm/uvm-init; $n net en0 --timeout 5000 & sleep 7; kill $!; fi; true
-disk1s1 /Volumes/uvmtest 3.573
-start 3.374020
-process-1 2.490245
-init 2.575662
-mounted 3.387995
-services 3.434105
-data 3.514460
-3.643
-nameserver 192.168.2.1
-lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
-	options=1203<RXCSUM,TXCSUM,TXSTATUS,SW_TIMESTAMP>
-	inet 127.0.0.1 netmask 0xff000000
-	inet6 ::1 prefixlen 128 
-	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1 
-	nd6 options=201<PERFORMNUD,DAD>
-gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
-stf0: flags=0<> mtu 1280
-en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
-	options=400<CHANNEL_IO>
-	ether 2a:d1:55:2d:5d:4d
-	inet 192.168.2.4 netmask 0xffffff00 broadcast 192.168.2.255
-	media: autoselect <full-duplex,flow-control>
-	status: active
-Routing tables
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
 
-Internet:
-Destination        Gateway            Flags               Netif Expire
-default            192.168.2.1        UGScg                 en0       
-127.0.0.1          127.0.0.1          UH                    lo0       
-192.168.2          link#4             UC                    en0      !
-192.168.2.1        36:ea:7c:65:63:64  UHLWIir               en0   1160
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm shutdown
 
-Internet6:
-Destination                             Gateway                                 Flags               Netif Expire
-::1                                     ::1                                     UHL                   lo0       
-fe80::%lo0/64                           fe80::1%lo0                             UcI                   lo0       
-fe80::1%lo0                             link#1                                  UHLI                  lo0       
-ff00::/8                                ::1                                     UmCI                  lo0       
-ff01::%lo0/32                           ::1                                     UmCI                  lo0       
-ff02::%lo0/32                           ::1                                     UmCI                  lo0       
-en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
-	options=400<CHANNEL_IO>
-	ether 2a:d1:55:2d:5d:4d
-	inet 192.168.2.4 netmask 0xffffff00 broadcast 192.168.2.255
-	media: autoselect <full-duplex,flow-control>
-	status: active
-PING 192.168.2.1 (192.168.2.1): 56 data bytes
-64 bytes from 192.168.2.1: icmp_seq=0 ttl=64 time=2.520 ms
-64 bytes from 192.168.2.1: icmp_seq=1 ttl=64 time=2.208 ms
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm
+uvm-vmm 70959: disk.img, system-id 0cd39cd9014ca49beecc8bff1fd9aa09, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm/serial.log
 
---- 192.168.2.1 ping statistics ---
-2 packets transmitted, 2 packets received, 0.0% packet loss
-round-trip min/avg/max/stddev = 2.208/2.364/2.520/0.156 ms
-PING 1.1.1.1 (1.1.1.1): 56 data bytes
-64 bytes from 1.1.1.1: icmp_seq=0 ttl=49 time=4.982 ms
-64 bytes from 1.1.1.1: icmp_seq=1 ttl=49 time=4.097 ms
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BuildID</key>
+	<string>6F47F794-F5D3-11F1-AA70-526674C49917</string>
+	<key>ProductBuildVersion</key>
+	<string>23J643</string>
+	<key>ProductCopyright</key>
+	<string>1983-2026 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>macOS</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>14.8.10</string>
+	<key>ProductVersion</key>
+	<string>14.8.10</string>
+	<key>iOSSupportVersion</key>
+	<string>17.8</string>
+</dict>
+</plist>
 
---- 1.1.1.1 ping statistics ---
-2 packets transmitted, 2 packets received, 0.0% packet loss
-round-trip min/avg/max/stddev = 4.097/4.540/4.982/0.443 ms
-dns: listening on /private/var/tmp/d, 1 server
-/var/run/mDNSResponder: accepts connections
-/etc/resolv.conf: nameserver 192.168.2.1
-lo0: 127.0.0.1
-lo0: ::1
-lo0: fe80::1%lo0
-en0: 192.168.2.4
-route to 1.1.1.1: from 192.168.2.4
-dns: query 28314, try 1: sent
-dns: captive.apple.com. type 28: error
-dns: query 28314, try 2: sent
-dns: query 28314, try 3: sent
-dns: query 28314, try 4: sent
-dns: query 28314, try 5: sent
-dns: query 28314, try 6: sent
-dns: query 28314, try 7: sent
-dns: query 28314, try 8: sent
-dns: captive.apple.com. type 1: error
-dns: query 43885, try 1: sent
-dns: captive.apple.com. type 28: error
-dns: query 43885, try 2: sent
-dns: query 43885, try 3: sent
-dns: query 43885, try 4: sent
-dns: query 43885, try 5: sent
-dns: query 43885, try 6: sent
-dns: query 43885, try 7: sent
-dns: query 43885, try 8: sent
-dns: captive.apple.com. type 1: error
-dns: query 8043, try 1: sent
-dns: captive.apple.com. type 28: error
-dns: query 8043, try 2: sent
-dns: query 8043, try 3: sent
-dns: query 8043, try 4: sent
-dns: query 8043, try 5: sent
-dns: query 8043, try 6: sent
-dns: query 8043, try 7: sent
-dns: query 8043, try 8: sent
-dns: captive.apple.com. type 1: error
-getaddrinfo            captive.apple.com: 10007.82 ms, 8 (nodename nor servname provided, or not known)
-getaddrinfo again      captive.apple.com: 10003.71 ms, 8 (nodename nor servname provided, or not known)
-getaddrinfo ADDRCONFIG captive.apple.com: 10003.19 ms, 8 (nodename nor servname provided, or not known)
-dns: query 39638, try 1: sent
-dns: query 39638, try 2: sent
-dns: query 39638, try 3: sent
-dns: query 39638, try 4: sent
-dns: query 39638, try 5: sent
-dns: query 39638, try 6: sent
-dns: query 39638, try 7: sent
-dns: query 39638, try 8: sent
-dns: captive.apple.com. type 1: error
-gethostbyname          captive.apple.com: 10006.46 ms, Unknown host
-;; res_setoptions("debug", "env")..
-;;	debug
-;; res_query(captive.apple.com, 1, 1)
-;; res_nmkquery(QUERY, captive.apple.com, IN, A)
-;; res_send()
-;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 10580
-;; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0
-;;	captive.apple.com, type = A, class = IN
-;; Querying server (# 1) address = 192.168.2.1
-;; got answer:
-;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 10580
-;; flags: qr rd ra; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 0
-;;	captive.apple.com, type = A, class = IN
-captive.apple.com.	1h4m2s IN CNAME  captive.g.aaplimg.com.
-captive.g.aaplimg.com.	17S IN A	17.253.253.6
-captive.g.aaplimg.com.	17S IN A	17.253.253.5
-res_query              captive.apple.com: 53.68 ms, 99 bytes
-udp plain              captive.apple.com: 2003.12 ms from port 60902, sent 35 (Undefined error: 0), poll 0, got -1
-udp bound              captive.apple.com: 2002.81 ms from port 49828, sent 35 (Undefined error: 0), poll 0, got -1
-udp connected          captive.apple.com: 2002.84 ms from port 58091, sent 35 (Undefined error: 0), poll 0, got -1
-udp as libresolv does  captive.apple.com: 2002.85 ms from port 49383, sent 35 (Undefined error: 0), poll 0, got -1
-udp:
-	67 datagrams received
-		0 with incomplete header
-		0 with bad data length field
-		0 with bad checksum
-		0 with no checksum
-		67 checksummed in software
-			67 datagrams (7169 bytes) over IPv4
-			0 datagram (0 byte) over IPv6
-		0 dropped due to no socket
-		0 broadcast/multicast datagram undelivered
-		0 time multicast source filter matched
-		67 dropped due to full socket buffers
-		0 not for hashed pcb
-		0 delivered
-	67 datagrams output
-		67 checksummed in software
-			67 datagrams (2881 bytes) over IPv4
-			0 datagram (0 byte) over IPv6
-/bin/sh: line 1:    27 Terminated: 15          /usr/local/uvm/uvm-init dns -v --socket /private/var/tmp/d 2>&1
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+lookup (47 ms)
+connected
+answer HTTP/1.1 200
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm shutdown
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm
+uvm-vmm 71324: disk.img, system-id 023c3cc69ff53e63375c86025ac51e6f, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BuildID</key>
+	<string>6F47F794-F5D3-11F1-AA70-526674C49917</string>
+	<key>ProductBuildVersion</key>
+	<string>23J643</string>
+	<key>ProductCopyright</key>
+	<string>1983-2026 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>macOS</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>14.8.10</string>
+	<key>ProductVersion</key>
+	<string>14.8.10</string>
+	<key>iOSSupportVersion</key>
+	<string>17.8</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+lookup (49 ms)
+connected
+answer HTTP/1.1 200
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/23J643/vm shutdown
 
@@ -210,9 +174,10 @@ vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
-kcboot: kext list 221977 bytes, was 4040493 (93 ms)
-kcboot: no __LINKEDIT in memory (5 ms)
-kcboot: 125 kexts left out (1 ms)
+kcboot: kext list 221977 bytes, was 4040493 (38 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
 kcboot: pmap_init's zeroing found 1 times, taken out
 kcboot: 312 KB of the kernel's start stay in memory
 kcboot: the panic buffer isn't zeroed any more in 0 places
@@ -223,6 +188,7 @@ kcboot: the wait for the clock's driver taken out
 kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
 kcboot: page chunk found 2 times, now 16 MB
 kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: the commpage gets its first write before its address is known
 kcboot: vm_page_bucket_count = 131072
 kcboot: preheat_min_bytes = 262144
 kcboot: kernel collection at 0x100000-0x30bb000, boot_args at 0x30bb000, 7 memory ranges, device tree 2532 bytes
