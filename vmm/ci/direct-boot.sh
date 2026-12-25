@@ -17,6 +17,7 @@
 # UVM_VMM_PAGES_LATER (5000 ms) and UVM_VMM_PAGES_PRIORITY (20: the rest of the page structs by a thread of that priority),
 # UVM_VMM_CLOCK_LATER, UVM_VMM_KEEP_KLD, UVM_VMM_FRESH_PANIC, UVM_VMM_WHOLE_NEST (1 each: §42), UVM_VMM_READY (off; 1: the kernel as prepared by the first start, kept beside the collection for the next, one file for each set of settings, §44),
 # DISKS (more raw images after the base, such as layers and a data disk, separated by commas or spaces, PATH:ro read-only),
+# WRITES (the file that keeps the guest's changes to the base, uvm-vmm's writes=; VMDIR/disk.writes, relative to VMDIR),
 # SHARES (folders of the host, one to a line, TAG=PATH or TAG=PATH:ro; mount_virtiofs TAG FOLDER in the guest), PORTS ([IP:]HOSTPORT:GUESTPORT, separated by commas or spaces, as in vmm/hv/README.md), DISKDEV (virtio-blk, or ahci-hd), MSIX (1: virtio devices offer MSI-X; else MSI and a pin), PAUSE_EXIT=1 (an exit at each PAUSE, which the VMM only counts: 7,000 in a boot, 084), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout),
 # A base of macOS 10.x (image.json beside it says so; base-spec.sh made it, boot.kc is from tools/unpack-kernel.py) starts otherwise: on a copy of
 # its own, VMDIR/disk.img, new at each start, as the guest writes to it; disks at ahci-hd; NETDEV (e1000; virtio-net from 10.15 on); no vsock but
@@ -121,7 +122,8 @@ asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env="$(env | sed -n 's/^
 mkdir -p vsock; rm -f vsock/line
 if [ "${LINE:-}" = 1 ]; then python3 "$here/uvmctl.py" line vsock/line; bootargs+=" uvm.line=disk"; fi
 msi=-W; [ "${MSIX:-}" != 1 ] || msi=
-args=(-A -H ${PAUSE_EXIT:+-P} -u -w $msi -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"${DISKDEV:-virtio-blk}","$disk",writes=disk.writes)
+writes=${WRITES:-disk.writes}; case $writes in *,*) echo "direct-boot.sh: WRITES=$writes: a path without commas" >&2; exit 2 ;; esac
+args=(-A -H ${PAUSE_EXIT:+-P} -u -w $msi -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"${DISKDEV:-virtio-blk}","$disk",writes="$writes")
 [ -n "${NET:-}" ] && args+=(-s "6,${NETDEV:-virtio-net}")
 [ "${LINE:-}" = 1 ] && args+=(-s 5,ahci-hd,"$PWD/vsock/line")
 [ -n "${FB:-}" ] && mkdir -p fb && args+=(-s 4,fbuf,w=1280,h=800,dump="$PWD/fb")

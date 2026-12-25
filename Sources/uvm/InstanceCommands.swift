@@ -35,7 +35,7 @@ struct Exec: AsyncParsableCommand {
         let config = try instance.bundle.config()
         let request = AgentProtocol.Request(op: .exec, argv: argv, env: try mergedEnv(env, files: envFile), user: user ?? config.defaultUser,
                                             cwd: workdir, tty: tty && isatty(0) != 0)
-        let path = ControlSocket.path(for: instance.bundle.url, name: name)
+        let path = try ControlSocket.path(for: instance.bundle.url, name: name)
         let status = try await Task.detached {
             try AgentClient.exec(try ControlSocket.openAgent(path), request, io: .init(stdin: 0))
         }.value
@@ -76,7 +76,7 @@ struct Copy: AsyncParsableCommand {
         let instance = try store.instance(remote.instance)
         guard instance.state == .running else { throw UVMError("instance \(remote.instance) is not running", tag: "not-running") }
         try requireAgent(instance)
-        let control = ControlSocket.path(for: instance.bundle.url, name: remote.instance)
+        let control = try ControlSocket.path(for: instance.bundle.url, name: remote.instance)
         signal(SIGPIPE, SIG_IGN)
         if to != nil {
             let owner = try user ?? instance.bundle.config().defaultUser
@@ -209,7 +209,7 @@ struct Shell: AsyncParsableCommand {
         try requireAgent(instance)
         let config = try instance.bundle.config()
         let request = AgentProtocol.Request(op: .exec, argv: [], user: user ?? config.defaultUser, tty: isatty(0) != 0)
-        let path = ControlSocket.path(for: instance.bundle.url, name: name)
+        let path = try ControlSocket.path(for: instance.bundle.url, name: name)
         let status = try await Task.detached {
             try AgentClient.exec(try ControlSocket.openAgent(path), request, io: .init(stdin: 0))
         }.value
@@ -237,7 +237,7 @@ func waitUntilStopped(_ store: Store, _ name: String, timeout: TimeInterval) asy
 
 func stopInstance(_ store: Store, _ inst: Instance, force: Bool, timeout: Double) async throws {
     guard inst.state == .running else { return }
-    let path = ControlSocket.path(for: inst.bundle.url, name: inst.name)
+    let path = try ControlSocket.path(for: inst.bundle.url, name: inst.name)
     if (try? ControlSocket.command(path, force ? "KILL" : "STOP")) == nil, let pid = inst.meta.pid, pid > 0 {
         // Control socket gone: signal the owning process instead.
         kill(pid, force ? SIGKILL : SIGTERM)
@@ -436,7 +436,7 @@ struct Logs: AsyncParsableCommand {
         } else {
             if follow { throw UVMError.usage("--follow works for a command's output and the console (--console)") }
             guard inst.state == .running else { throw UVMError("instance \(name) is not running", tag: "not-running") }
-            let path = ControlSocket.path(for: inst.bundle.url, name: name)
+            let path = try ControlSocket.path(for: inst.bundle.url, name: name)
             let argv = lines.map { ["/usr/bin/tail", "-n", String($0), "/var/log/uvm-agent.log"] } ?? ["/bin/cat", "/var/log/uvm-agent.log"]
             let request = AgentProtocol.Request(op: .exec, argv: argv, user: "root")
             let status = try await Task.detached {
