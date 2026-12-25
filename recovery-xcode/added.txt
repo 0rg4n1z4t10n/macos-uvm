@@ -1,5 +1,7 @@
 /System/Library/CoreServices/RawCamera.bundle
 /System/Library/CoreServices/SystemAppearance.bundle
+/System/Library/Components/AudioCodecs.component
+/System/Library/Components/AudioDSP.component
 /System/Library/Extensions/AppleParavirtGPUMetal.bundle
 /System/Library/Frameworks/AVFAudio.framework
 /System/Library/Frameworks/CoreImage.framework

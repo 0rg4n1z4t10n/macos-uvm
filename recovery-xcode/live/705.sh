@@ -1,11 +1,4 @@
-# The smaller library cache: its size, then a VM that starts from it, builds the app and runs the unit tests.
+# Both tests again beside the iPhone that is up now, and the services that ran.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down; "$T/usedlibs.sh" static "$OUT/static" 2>&1 | tail -40 || exit 1
-c=$(find "$OUT/static" -type d -name dyld | head -1); du -sh "$c"; du -shA "$c"
-CACHE_DIR=$c DEMAND=1 "$T/mkmap.sh" slim cache jobs files 2>&1 | tail -2 | cut -c1-300
-export BOOT=slim
-simvm || { savelogs 705; exit 1; }
-g -t 1200 "/usr/local/uvm/app.sh sim"; g -t 1200 "/usr/local/uvm/app.sh device"
-g -t 1000 "WAIT=900 /usr/local/uvm/simboot.sh" > log/boot705.txt; grep -E "^boot" log/boot705.txt
-g -t 900 "/usr/local/uvm/app.sh test"; savelogs 705
-g "grep -a 'not in dyld cache' /var/log/system.log /uvm/work/*.log | cut -c1-250 | sort | uniq -c | sort -rn | head"
+simvm > /dev/null || exit 1
+g -t 1200 "/usr/local/uvm/app.sh sim"; for t in test uitest; do g -t 900 "/usr/local/uvm/app.sh $t"; done; ctl get /uvm/work/uitest.log log/uitest705.log; savelogs 705
