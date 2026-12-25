@@ -1,5 +1,5 @@
 until uvm-window --ready
-launchctl print system/com.apple.WindowServer | grep -A8 "environment = \|stderr\|path ="| cut -c1-160 | head -30; cut -c1-260 /private/tmp/window-server | head -170
-export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; ("/System/Applications/Utilities/Disk Utility.app/Contents/MacOS/Disk Utility" > /private/tmp/s 2>&1 &) ; uvm-window --wait 100; sleep 40; cut -c1-260 /private/tmp/s | grep -v getIA | head -90
-cut -c1-260 /private/tmp/window-server | tail -n +171 | head -200
-uvm-window --picture /private/tmp/p; rm -f /private/tmp/p
+ls -la /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources | cut -c20-140 | head -60; ls /System/Library/CoreServices | grep -i "appear\|theme\|material"; defaults read com.apple.universalaccess
+cut -c1-250 /private/tmp/window-server | grep -v "BackBoard\|ApplePCIe\|DisplayContainerID" | head -190
+export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; ("/System/Applications/Utilities/Disk Utility.app/Contents/MacOS/Disk Utility" > /private/tmp/s 2>&1 < /dev/null &) ; uvm-window --wait 60; sleep 5; cut -c1-260 /private/tmp/s | grep -v getIA | head -90
+cut -c1-250 /private/tmp/window-server | grep -v "BackBoard\|ApplePCIe\|DisplayContainerID" | tail -n +191 | head -150

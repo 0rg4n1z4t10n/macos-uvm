@@ -216,6 +216,11 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
             uint32_t s = rd32(k + off + 24);
             snprintf(out->kexts[out->nkexts].name, sizeof out->kexts[0].name, "%s", (const char *)k + off + s);
             if (!strcmp(out->kexts[out->nkexts].name, "com.apple.security.Image4") && !in->sites) find_nonce_sleep(k, klen, rd64(k + off + 16), lo, out);
+            if (!strcmp(out->kexts[out->nkexts].name, "com.apple.driver.AppleVirtualPlatform") && !in->sites)
+                for (int s = 0; s < 2; s++) {
+                    uint64_t va = symbol_in(k, klen, rd64(k + off + 16), s ? "__ZN24AppleVirtualPlatformXART4saveEv" : "__ZN24AppleVirtualPlatformXART4loadEv");
+                    out->storage_va[s] = va ? va - lo + out->kc_va : 0;
+                }
             entry_range(k, klen, rd64(k + off + 16), slide, &out->kexts[out->nkexts].lo, &out->kexts[out->nkexts].hi);
             if (out->kexts[out->nkexts].hi) out->nkexts++;
         }
@@ -227,6 +232,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
         out->sleep_va = in->sleep_at ? out->kc_va + in->sleep_at : 0;
         out->root_check_va = in->root_check_at ? out->kc_va + in->root_check_at : 0;
         out->halt_va = in->halt_at ? out->kc_va + in->halt_at : 0;
+        for (int s = 0; s < 2; s++) out->storage_va[s] = in->storage_at[s] ? out->kc_va + in->storage_at[s] : 0;
         return 0;
     }
     find_root_check(k, klen, lo, out);

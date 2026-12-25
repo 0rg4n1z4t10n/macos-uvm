@@ -29,7 +29,7 @@ typedef struct {
     bool ramdisk_elsewhere;
     const uint32_t *sites; /* offsets of the key calls, when the kernel is put in place by the caller */
     int nsites;
-    uint32_t sleep_at, sleep_ms, root_check_at, halt_at; /* likewise, for the places below; 0 if there is none */
+    uint32_t sleep_at, sleep_ms, root_check_at, halt_at, storage_at[2]; /* likewise, for the places below; 0 if there is none */
     const char *root_volume; /* the UUID of the partition to start from; NULL starts the RAM disk */
     bool key_storage; /* the tree promises a storage for the key store */
     bool graphics; /* keep the graphics card and its surface mapper in the tree */
@@ -51,6 +51,7 @@ typedef struct {
     uint64_t sleep_va; /* the instruction that sets how long Image4 sleeps after each write, 0 if it wasn't found */
     unsigned sleep_ms;
     uint64_t root_check_va; /* the branch taken when the root disk isn't sealed by Apple, 0 if it wasn't found */
+    uint64_t storage_va[2]; /* the functions that load and save what the key store keeps in a real Mac's disk, 0 if they weren't found */
     uint64_t halt_va; /* the instruction after the kernel's last word at a shutdown, 0 if it wasn't found */
     int nkexts;
     struct { char name[96]; uint64_t lo, hi; } kexts[MAX_KEXTS];

@@ -105,8 +105,13 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
     for (NSString *p in e)
         if ([e.fileAttributes.fileType isEqual:NSFileTypeDirectory] && ![p hasPrefix:@"private/etc"]) [folders appendBytes:p.fileSystemRepresentation length:strlen(p.fileSystemRepresentation) + 1];
     [spec appendFormat:@"file\t%@\t/usr/local/uvm/folders\t644\n", write_file(@"folders", folders)];
+    /* The window server here draws no blurred backgrounds, and what lies behind shows through. With this setting programs ask for solid ones. */
+    NSString *solid = write_file(@"universalaccess.plist", [NSPropertyListSerialization dataWithPropertyList:@{@"reduceTransparency": @YES} format:NSPropertyListXMLFormat_v1_0 options:0 error:nil]);
+    [spec appendFormat:@"file\t%@\t/usr/local/uvm/universalaccess.plist\t644\n", solid];
     NSString *data = @"#!/bin/sh\ncd /System/Volumes/Data && xargs -0 mkdir -p < /usr/local/uvm/folders\n"
-                      "mkdir -p private/var/root/Library/Keychains private/var/root/Library/Containers private/var/db/mds\nchmod 1777 private/var/db/mds private/tmp\n: > private/tmp/window-server\nchmod 666 private/tmp/window-server\nexit 0\n";
+                      "mkdir -p private/var/root/Library/Keychains private/var/root/Library/Containers private/var/root/Library/Preferences private/var/db/mds\n"
+                      "cp /usr/local/uvm/universalaccess.plist private/var/root/Library/Preferences/com.apple.universalaccess.plist\n"
+                      "chmod 1777 private/var/db/mds private/tmp\n: > private/tmp/window-server\nchmod 666 private/tmp/window-server\nexit 0\n";
     [spec appendFormat:@"file\t%@\t/usr/libexec/rc.temporaryDataVolume.sh\t755\n", write_file(@"datavolume.sh", [data dataUsingEncoding:NSUTF8StringEncoding])];
     [spec appendFormat:@"file\t%@\t%@/private/etc/rc.cdrom.sh\t555\n", write_file(@"rc.cdrom.sh", [@"#!/bin/sh\nexit 0\n" dataUsingEncoding:NSUTF8StringEncoding]), template];
 }
@@ -188,7 +193,8 @@ int trust_folder(NSString *at, NSString *disk) {
 
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
-    NSMutableString *recipe = [[@"8 " stringByAppendingString:kept_jobs] mutableCopy];
+    /* Each build of this program makes the disk anew, since what this file writes to it may have changed. */
+    NSMutableString *recipe = [[@"9 " __DATE__ __TIME__ " " stringByAppendingString:kept_jobs] mutableCopy];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;

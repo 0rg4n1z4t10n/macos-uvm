@@ -1,5 +1,4 @@
 printf "%s\n" "#!/bin/bash" "[ -s /tmp/named ] || atos -p \$1 -f /tmp/starts | paste -d\" \" /tmp/starts - > /tmp/named" "grep -F -- \"\$2\" /tmp/named" > /tmp/names.sh; chmod +x /tmp/names.sh
 clang -O1 -Wall -o /tmp/xref rig/xref.c && codesign -s - -f /tmp/xref 2> /dev/null
 S=/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight
-/tmp/xref $S 4 "+30" "!CAWSManager::perform_initial_configuration()" "!WS::Displays::display_prefs_loaded_callback" 2>&1 | cut -c1-220 | head -200
-n=$(/tmp/xref $S 1 "!CAWSManager::perform_initial_configuration()" | grep -m1 "x0 = " | sed 's/.*= //'); echo "notification $n"; /tmp/xref $S 1 "@$n" | cut -c1-260 | head -60
+/tmp/xref $S 4 "!WSSystemCanCompositeWithMetal" "=WSSystemCanCompositeWithMetal" 2>&1 | cut -c1-220 | head -200

@@ -1,0 +1,81 @@
+# End-to-end tests for VM apps in Mac windows
+
+Collected from Pedro's tests of boot test 0.0.11 on an Apple M5 Max (macOS 26.7.2, guest 27.3.1, 2026-12-25).
+The logs, screenshots and photos are kept outside the repository.
+
+Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). "Cause" says whether it is confirmed or suspected.
+
+## Start and picture
+
+| # | Test | Expected | 0.0.11 |
+|---|---|---|---|
+| S1 | Start Terminal, touch nothing | The first real picture shows within 1 s of the guest's first window (about 3 s after the start) | Broken: window at 2.7 s, picture at 31.3 to 31.5 s in every start. The guest makes no picture for its display until 30 s after the window server is up; Terminal is already drawn inside and gets keys. Cause open |
+| S2 | Start Terminal, click and press a key at 5 s | Same time as S1 | Broken, same 31.5 s: input doesn't matter |
+| S3 | Start, stop at 10 to 15 s | Clean stop, no leftover process | Stops; leftovers not checked |
+| S4 | Run any drawing test for longer than 35 s | It can tell a late picture from none | The old test stopped at 26 s and reported a failure |
+
+## Drawing
+
+| # | Test | Expected | 0.0.11 |
+|---|---|---|---|
+| D1 | Terminal's text, colors and cursor | Same as in the guest | Works |
+| D2 | Terminal's title bar | Opaque, with the title | Broken: see-through, no title |
+| D3 | Terminal's translucent body over another window | What's behind is blurred | Broken: shows through sharply. Blur and material layers suspected |
+| D4 | Disk Utility | Whole window drawn | Broken: only the close and zoom buttons |
+| D5 | Startup Disk, opened from the VM's Terminal | Whole window drawn | Broken: see-through, only the buttons |
+| D6 | One window per kind of layer (solid, text, title bar, material, Metal), compared in the guest's own picture and on the Mac | All drawn in both | To write |
+
+## Windows
+
+| # | Test | Expected | 0.0.11 |
+|---|---|---|---|
+| W1 | A second app opened from Terminal | Gets its own window on the Mac | Works |
+| W2 | Cmd+N in Terminal | Second window on the Mac, active in the guest too | Works |
+| W3 | Cmd+` | Switches between the app's windows | Works |
+| W4 | Cmd+T in Terminal | New tab | Broken: Terminal ends with signal 11 while AppKit makes the tab bar. A piece missing in recovery suspected |
+| W5 | Two guest windows that overlap | Each Mac window shows only its own content | Broken: each shows a cut-out of the guest's whole screen |
+| W6 | Zoom button and double-click on the top bar | The window grows and stops at the Dock and the menu bar | Partly: grows, but ignores the Dock |
+| W7 | Zoom with the Dock left, right, bottom, hidden, and on a second display | As W6 | To write |
+
+## Pointer
+
+| # | Test | Expected | 0.0.11 |
+|---|---|---|---|
+| P1 | Pointer over the window | Only one pointer | Broken: the Mac's and the guest's both show |
+| P2 | Pointer in Terminal's first window, right after it opens at the top of the screen | Guest position equals Mac position, within 1 point | Broken: about 10 points too low. The Mac's menu bar pushes the window down and the guest isn't told. Confirmed: moving the window fixes it |
+| P3 | Same in a window opened lower (Terminal's second window, Disk Utility) | Within 1 point | Works |
+| P4 | Same after moving, resizing and zooming | Within 1 point | Works after a move; resizing and zooming to write |
+| P5 | Pointer changes from arrow to text cursor and back | Right shape and position each time | To write |
+| P6 | Pointer leaves the window, the app loses focus, the VM stops, or the picture is still black | The Mac's pointer shows | To write |
+
+## Keyboard
+
+| # | Test | Expected | 0.0.11 |
+|---|---|---|---|
+| K1 | Type `whoami` and `uname -a` in Terminal | `root`, and the arm64 VM kernel | Works |
+| K2 | Cmd shortcuts reach the guest app (Cmd+C, Cmd+V, Cmd+N, Cmd+W, Cmd+Q) | The app acts on them | Cmd+N and Cmd+T arrive; the others to write |
+
+## Dock, menus and closing
+
+| # | Test | Expected | 0.0.11 |
+|---|---|---|---|
+| A1 | Dock icon and name | The app's own | Broken: generic `exec` icon, named `uvm-boot-test` |
+| A2 | Dock menu | The app's own options | Missing |
+| A3 | Menu bar while the VM app is in front | The app's own menus | Missing |
+| A4 | Close the last window of an app that quits with it (Disk Utility) | App and VM end, icon goes | Works |
+| A5 | Close the last window of an app that stays open (Terminal), then click its Dock icon | A new window opens | Broken: the icon stays and does nothing |
+| A6 | Quit from the Dock | App and VM end, icon goes; an app that refuses to quit keeps its window | To write |
+| A7 | Close a window | It disappears at once, never black | Broken: black for about a second |
+
+## Key store
+
+| # | Test | Expected | 0.0.11 |
+|---|---|---|---|
+| T1 | Start Calculator, Web Browser and Safari | A window opens | Broken: the app waits for ever on the guest's key store (seen for Calculator on 0.0.11 and for all three on 0.0.10) |
+| T2 | Open the guest's key store directly, with and without promised storage and `-restore` | An answer within 1 s | Broken: none of the four answers within 8 s |
+
+## How to run them
+
+- Without a Mac: window positions, pointer mapping and Dock limits as unit tests with made-up screens and frames.
+- On a Mac: read the guest's pointer position, window list and own picture from inside, and compare them with what the Mac's window shows. No phone photos needed.
+- GitHub's Macs only where the graphics card or the hypervisor is needed, in one session per release.

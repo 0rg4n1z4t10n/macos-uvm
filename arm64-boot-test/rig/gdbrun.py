@@ -505,6 +505,10 @@ while time.time() < deadline:
         key = (kind[1], *trace(5))
         if kind[1] == "IOSleep":
             before = read64((reg(30) | 0xffff800000000000) - 16)
+            if "ignition" in key[1] and not seen[key]:
+                back = reg(30) | 0xffff800000000000
+                print("        code before " + where(back) + ": " + " ".join(f"{w >> k & 0xffffffff:08x}" for i in range(0x90, 0, -16) for w in read64(back - i) or (0, 0) for k in (0, 32)), flush=True)
+                print("        at " + hex(back) + ", registers " + " ".join(f"x{n}={reg(n):x}" for n in range(8, 29)), flush=True)
             slept[(key[1], reg(0), first_program, " ".join(f"{w >> k & 0xffffffff:08x}" for w in before for k in (0, 32)))] += 1
         if not seen[key] and len(seen) < 3000: print(f"{time.time() - start:7.2f} {key[0]} < " + " < ".join(key[1:]), flush=True)
         if not seen[key] and any(m in kind[1] for m in MATCHES) and any("XART" in k or "KeyStore" in k for k in key):
