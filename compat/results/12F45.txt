@@ -1,7 +1,7 @@
 run 51788408147, 15.8.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm
-uvm-vmm 13488: disk.img, system-id b4d5e4f6c156a0490259d9da934e94c1, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
+uvm-vmm 16060: disk.img, system-id 3b101b41c0a62d47eca509e1a3128358, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -28,7 +28,7 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
-lookup (68 ms)
+lookup (47 ms)
 connected
 answer HTTP/1.1 200
 
@@ -38,7 +38,7 @@ has no curl
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm shutdown
 
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm
-uvm-vmm 13908: disk.img, system-id 73844367d1adc8dcd21f7fbd52c0564e, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
+uvm-vmm 16503: disk.img, system-id 07a9239d6bce1c473005926ac9d5a0c8, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -65,7 +65,7 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
-lookup (148 ms)
+lookup (53 ms)
 connected
 answer HTTP/1.1 200
 
@@ -75,7 +75,7 @@ has no curl
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm shutdown
 
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm
-uvm-vmm 14951: disk.img, system-id ceae24992e6fa9f46f36b40f60b35ce2, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
+uvm-vmm 16906: disk.img, system-id 2050f6bbb970a3f7a87d766e24a8d55e, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -102,7 +102,7 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
-lookup (92 ms)
+lookup (64 ms)
 connected
 answer HTTP/1.1 200
 
