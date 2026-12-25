@@ -1,0 +1,75 @@
+ROLE kboot2 UVM_VMM_READY=1 on Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+HOST s1 first use of a page 1.30 us, arithmetic 36 ms free 2869 MB
+ROW s1             1.95 2.01 1.93 | guest: start 1.560775 process-1 1.202186 init 1.287077 mounted 1.562380 services 1.570630 data 1.593201 net 1.677 agent start 1.597335 listen 1.600703 now 1.604332
+START 1 ready=1 file-used=0 times 1.95 2.01 1.93 first use of a page 1.30 us, arithmetic 36 ms free 2869 MB stop poweroff
+AFTER 1 free 2850 wired 1352 compressed 0 files 8320 MB, swap used 0.00M, disk free 103061 MB, leftover processes 0
+HOST s2 first use of a page 1.33 us, arithmetic 36 ms free 2848 MB
+ROW s2             1.77 1.87 1.83 | guest: start 1.505703 process-1 1.131545 init 1.222761 mounted 1.508249 services 1.517708 data 1.562831 net 1.658 agent start 1.570057 listen 1.574107 now 1.579551
+START 2 ready=1 file-used=1 times 1.77 1.87 1.83 first use of a page 1.33 us, arithmetic 36 ms free 2848 MB stop poweroff
+AFTER 2 free 2855 wired 1351 compressed 0 files 8322 MB, swap used 0.00M, disk free 103061 MB, leftover processes 0
+HOST s3 first use of a page 1.49 us, arithmetic 36 ms free 2854 MB
+ROW s3             1.71 1.79 1.76 | guest: start 1.471433 process-1 1.128614 init 1.218222 mounted 1.473784 services 1.482222 data 1.512226 net 1.597 agent start 1.515808 listen 1.520235 now 1.525657
+START 3 ready=1 file-used=1 times 1.71 1.79 1.76 first use of a page 1.49 us, arithmetic 36 ms free 2854 MB stop poweroff
+AFTER 3 free 2844 wired 1352 compressed 0 files 8322 MB, swap used 0.00M, disk free 103061 MB, leftover processes 0
+HOST s4 first use of a page 1.65 us, arithmetic 36 ms free 2856 MB
+ROW s4             1.68 1.77 1.73 | guest: start 1.444529 process-1 1.121452 init 1.211595 mounted 1.445901 services 1.453827 data 1.486756 net 1.563 agent start 1.489537 listen 1.492723 now 1.499488
+START 4 ready=1 file-used=1 times 1.68 1.77 1.73 first use of a page 1.65 us, arithmetic 36 ms free 2856 MB stop poweroff
+AFTER 4 free 2854 wired 1350 compressed 0 files 8322 MB, swap used 0.00M, disk free 103061 MB, leftover processes 0
+HOST s5 first use of a page 1.66 us, arithmetic 36 ms free 2857 MB
+ROW s5             2.20 2.27 2.17 | guest: start 1.880722 process-1 1.397904 init 1.507397 mounted 1.882826 services 1.891570 data 1.925231 net 1.998 agent start 1.928023 listen 1.931298 now 1.936964
+START 5 ready=1 file-used=1 times 2.20 2.27 2.17 first use of a page 1.66 us, arithmetic 36 ms free 2857 MB stop poweroff
+AFTER 5 free 2907 wired 1288 compressed 0 files 8327 MB, swap used 0.00M, disk free 103062 MB, leftover processes 0
+HOST s6 first use of a page 1.81 us, arithmetic 42 ms free 2908 MB
+ROW s6             1.80 1.88 1.84 | guest: start 1.542898 process-1 1.160353 init 1.286569 mounted 1.544684 services 1.555140 data 1.600098 net 1.687 agent start 1.603726 listen 1.609845 now 1.614537
+START 6 ready=1 file-used=1 times 1.80 1.88 1.84 first use of a page 1.81 us, arithmetic 42 ms free 2908 MB stop poweroff
+AFTER 6 free 2901 wired 1288 compressed 0 files 8328 MB, swap used 0.00M, disk free 103068 MB, leftover processes 0
+HOST s7 first use of a page 1.50 us, arithmetic 36 ms free 2899 MB
+ROW s7             1.71 1.80 1.77 | guest: start 1.475435 process-1 1.137007 init 1.229424 mounted 1.477351 services 1.484665 data 1.516501 net 1.600 agent start 1.520051 listen 1.523177 now 1.525700
+START 7 ready=1 file-used=1 times 1.71 1.80 1.77 first use of a page 1.50 us, arithmetic 36 ms free 2899 MB stop poweroff
+AFTER 7 free 2909 wired 1286 compressed 0 files 8327 MB, swap used 0.00M, disk free 103068 MB, leftover processes 0
+HOST s8 first use of a page 1.73 us, arithmetic 36 ms free 2909 MB
+ROW s8             1.98 2.05 2.02 | guest: start 1.732937 process-1 1.370658 init 1.460694 mounted 1.737590 services 1.749394 data 1.779737 net 1.855 agent start 1.783223 listen 1.787061 now 1.791955
+START 8 ready=1 file-used=1 times 1.98 2.05 2.02 first use of a page 1.73 us, arithmetic 36 ms free 2909 MB stop poweroff
+AFTER 8 free 2907 wired 1286 compressed 0 files 8327 MB, swap used 0.00M, disk free 103068 MB, leftover processes 0
+HOST s9 first use of a page 1.69 us, arithmetic 36 ms free 2908 MB
+ROW s9             1.88 1.96 1.93 | guest: start 1.627963 process-1 1.239370 init 1.361179 mounted 1.629440 services 1.638204 data 1.673339 net 1.758 agent start 1.676502 listen 1.679857 now 1.684339
+START 9 ready=1 file-used=1 times 1.88 1.96 1.93 first use of a page 1.69 us, arithmetic 36 ms free 2908 MB stop poweroff
+AFTER 9 free 2886 wired 1286 compressed 0 files 8331 MB, swap used 0.00M, disk free 103075 MB, leftover processes 0
+HOST s10 first use of a page 1.58 us, arithmetic 40 ms free 2886 MB
+ROW s10            1.95 2.02 1.94 | guest: start 1.639385 process-1 1.272779 init 1.369274 mounted 1.641639 services 1.650689 data 1.682117 net 1.757 agent start 1.685198 listen 1.690993 now 1.694980
+START 10 ready=1 file-used=1 times 1.95 2.02 1.94 first use of a page 1.58 us, arithmetic 40 ms free 2886 MB stop poweroff
+AFTER 10 free 2886 wired 1285 compressed 0 files 8332 MB, swap used 0.00M, disk free 103075 MB, leftover processes 0
+HOST s11 first use of a page 1.91 us, arithmetic 38 ms free 2890 MB
+ROW s11            2.26 2.33 2.29 | guest: start 1.981912 process-1 1.575614 init 1.687894 mounted 1.984208 services 1.993262 data 2.026976 net 2.102 agent start 2.031003 listen 2.033954 now 2.040044
+START 11 ready=1 file-used=1 times 2.26 2.33 2.29 first use of a page 1.91 us, arithmetic 38 ms free 2890 MB stop poweroff
+AFTER 11 free 2877 wired 1288 compressed 0 files 8333 MB, swap used 0.00M, disk free 103074 MB, leftover processes 0
+HOST s12 first use of a page 1.78 us, arithmetic 36 ms free 2876 MB
+ROW s12            2.87 3.02 2.98 | guest: start 2.535600 process-1 2.035427 init 2.172749 mounted 2.539620 services 2.611781 data 2.663087 net 2.832 agent start 2.669291 listen 2.673157 now 2.678111
+START 12 ready=1 file-used=1 times 2.87 3.02 2.98 first use of a page 1.78 us, arithmetic 36 ms free 2876 MB stop poweroff
+AFTER 12 free 2665 wired 1296 compressed 0 files 8417 MB, swap used 0.00M, disk free 103060 MB, leftover processes 0
+HOST s13 first use of a page 1.59 us, arithmetic 36 ms free 2671 MB
+ROW s13            4.30 4.39 4.28 | guest: start 3.846729 process-1 3.102834 init 3.314507 mounted 3.849323 services 3.857944 data 3.917970 net 4.138 agent start 3.928489 listen 3.931216 now 3.939815
+START 13 ready=1 file-used=1 times 4.30 4.39 4.28 first use of a page 1.59 us, arithmetic 36 ms free 2671 MB stop poweroff
+AFTER 13 free 2601 wired 1299 compressed 0 files 8455 MB, swap used 0.00M, disk free 102956 MB, leftover processes 0
+HOST s14 first use of a page 1.87 us, arithmetic 45 ms free 2602 MB
+ROW s14            2.48 2.58 2.53 | guest: start 2.186236 process-1 1.764731 init 1.883452 mounted 2.190301 services 2.201273 data 2.237029 net 2.327 agent start 2.241662 listen 2.245684 now 2.249508
+START 14 ready=1 file-used=1 times 2.48 2.58 2.53 first use of a page 1.87 us, arithmetic 45 ms free 2602 MB stop poweroff
+AFTER 14 free 2546 wired 1300 compressed 0 files 8501 MB, swap used 0.00M, disk free 102952 MB, leftover processes 0
+HOST s15 first use of a page 1.67 us, arithmetic 41 ms free 2546 MB
+ROW s15            2.30 2.39 2.36 | guest: start 2.039846 process-1 1.578719 init 1.694764 mounted 2.042352 services 2.054916 data 2.103613 net 2.197 agent start 2.106947 listen 2.111734 now 2.116885
+START 15 ready=1 file-used=1 times 2.30 2.39 2.36 first use of a page 1.67 us, arithmetic 41 ms free 2546 MB stop poweroff
+AFTER 15 free 2491 wired 1301 compressed 0 files 8543 MB, swap used 0.00M, disk free 102932 MB, leftover processes 0
+HOST s16 first use of a page 1.51 us, arithmetic 36 ms free 2497 MB
+ROW s16            1.91 2.04 2.01 | guest: start 1.648820 process-1 1.276287 init 1.390603 mounted 1.651325 services 1.660834 data 1.707236 net 1.847 agent start 1.710711 listen 1.715082 now 1.720566
+START 16 ready=1 file-used=1 times 1.91 2.04 2.01 first use of a page 1.51 us, arithmetic 36 ms free 2497 MB stop poweroff
+AFTER 16 free 2463 wired 1300 compressed 0 files 8557 MB, swap used 0.00M, disk free 102943 MB, leftover processes 0
+HOST s17 first use of a page 1.39 us, arithmetic 38 ms free 2466 MB
+ROW s17            1.94 2.03 2.00 | guest: start 1.660807 process-1 1.217140 init 1.357070 mounted 1.663510 services 1.671905 data 1.713940 net 1.814 agent start 1.719656 listen 1.722520 now 1.735821
+START 17 ready=1 file-used=1 times 1.94 2.03 2.00 first use of a page 1.39 us, arithmetic 38 ms free 2466 MB stop poweroff
+AFTER 17 free 2452 wired 1299 compressed 0 files 8560 MB, swap used 0.00M, disk free 102943 MB, leftover processes 0
+HOST s18 first use of a page 4.42 us, arithmetic 81 ms free 2455 MB
+ROW s18            2.16 2.23 2.18 | guest: start 1.842489 process-1 1.454185 init 1.545248 mounted 1.844921 services 1.853069 data 1.881170 net 1.952 agent start 1.884400 listen 1.888135 now 1.892418
+START 18 ready=1 file-used=1 times 2.16 2.23 2.18 first use of a page 4.42 us, arithmetic 81 ms free 2455 MB stop poweroff
+AFTER 18 free 2428 wired 1296 compressed 0 files 8573 MB, swap used 0.00M, disk free 102934 MB, leftover processes 0
+HOST s19 first use of a page 1.56 us, arithmetic 36 ms free 2429 MB
+ROW s19            1.79 1.87 1.84 | guest: start 1.535420 process-1 1.175530 init 1.294527 mounted 1.538212 services 1.546785 data 1.582074 net 1.668 agent start 1.585490 listen 1.590626 now 1.594555
