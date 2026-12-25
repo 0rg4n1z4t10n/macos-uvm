@@ -129,7 +129,7 @@ static const vm_command steps[] = {
 static vm_command window_steps[] = {
     {"first_command", "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}", 30000},
     {"window_server", SERVER_RUNS, 20000, .again = true},
-    {"drawing", SHELL(BIN "uvm-draw metal shader window"), 60000},
+    {"drawing", SHELL(BIN "uvm-draw metal window"), 60000},
     {"own_window", SHELL("export HOME=/var/root; " TO_FILE(BIN "hello 10", "/private/tmp/h") "for i in $(seq 500); do grep -q ^shown /private/tmp/h && break; sleep 0.02; done; cat /private/tmp/h"), 30000},
     {"guest_picture", SHELL("sleep 1; " BIN "uvm-window --picture /private/tmp/p"), 20000},
     {"guest_picture_file", PICTURE_FILE, 5000},
@@ -141,16 +141,17 @@ static vm_command window_steps[] = {
     {"web_browser", TRY("Web*", "Browser", ""), 40000},
     {"processes", STUCK, 30000},
     {"journal", JOURNAL, 20000},
-    {"window_server_says", SHELL("tail -c 20000 /private/tmp/window-server"), 5000},
+    {"window_server_says", SHELL("tail -c 20000 /private/tmp/window-server"), 5000},    /* Last, since under emulation the VM's program ended right when this began. */
+    {"translated_program", SHELL(BIN "uvm-draw shader"), 20000},
 };
 static vm_command check_steps[] = {
     {"first_command", "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}", 30000},
     {"window_server", SERVER_RUNS, 20000, .again = true},
-    {"drawing", SHELL(BIN "uvm-draw metal shader window"), 40000},
+    {"drawing", SHELL(BIN "uvm-draw metal window"), 40000},
     {"terminal", TRY("Terminal", "Terminal", TYPE), 30000},
     {"terminal_picture_file", PICTURE_FILE, 5000},
     {"web_browser", TRY("Web*", "Browser", ""), 40000},
-    {"window_server_says", SHELL("tail -c 20000 /private/tmp/window-server"), 5000},
+    {"window_server_says", SHELL("tail -c 20000 /private/tmp/window-server"), 5000},    {"translated_program", SHELL(BIN "uvm-draw shader"), 20000},
 };
 #define COUNT(a) ((int)(sizeof(a) / sizeof *(a)))
 
@@ -698,7 +699,7 @@ static int open_app(const char *name) {
         printf("agent after %.0f ms\n", now_ms() - t);
         while (now_ms() - t < 20000 && in_guest(SERVER_RUNS, out, sizeof out, 5000)) usleep(20000);
         printf("window server after %.0f ms\n", now_ms() - t);
-        int drawn = in_guest(SHELL(BIN "uvm-draw metal shader window"), out, sizeof out, 60000);
+        int drawn = in_guest(SHELL(BIN "uvm-draw metal window"), out, sizeof out, 60000);
         printf("%s\n%s", drawn ? "DRAWING FAILS in the VM. A red window should be red:" : "DRAWING WORKS in the VM: a red window is red.", out);
         signal(SIGTERM, SIG_IGN);
         dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
