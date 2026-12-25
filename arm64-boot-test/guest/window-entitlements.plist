@@ -7,5 +7,9 @@
 		<string>kTCCServicePostEvent</string>
 		<string>kTCCServiceScreenCapture</string>
 	</array>
+	<key>com.apple.private.tcc.allow</key>
+	<array>
+		<string>kTCCServiceAccessibility</string>
+	</array>
 </dict>
 </plist>

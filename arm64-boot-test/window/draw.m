@@ -329,6 +329,30 @@ static void tabs(bool dark) {
     printf("two tabs, %s look: no crash\n", dark ? "dark" : "usual");
 }
 
+/* The menus of a program, as accessibility tells them, and one of them chosen. */
+static int32_t (*ax_get)(CFTypeRef, CFTypeRef, CFTypeRef *), (*ax_act)(CFTypeRef, CFTypeRef);
+static id ax(id of, NSString *what) {
+    CFTypeRef v = NULL;
+    return ax_get((__bridge CFTypeRef)of, (__bridge CFTypeRef)what, &v) ? nil : CFBridgingRelease(v);
+}
+static void menus(id item, int depth, NSString *choose) {
+    NSString *title = ax(item, @"AXTitle");
+    printf("%*s%s '%s' key '%s' enabled %s\n", depth * 2, "", [ax(item, @"AXRole") UTF8String], title.UTF8String ?: "", [[ax(item, @"AXMenuItemCmdChar") description] UTF8String] ?: "", [[ax(item, @"AXEnabled") description] UTF8String] ?: "?");
+    if (choose && [title isEqual:choose]) printf("chosen: %d\n", ax_act((__bridge CFTypeRef)item, (__bridge CFTypeRef)@"AXPress"));
+    if (depth < 6) for (id k in ax(item, @"AXChildren")) menus(k, depth + 1, choose);
+}
+static void menu(int pid, NSString *choose) {
+    void *lib = dlopen("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices", RTLD_NOW);
+    CFTypeRef (*app)(int) = dlsym(lib, "AXUIElementCreateApplication");
+    ax_get = dlsym(lib, "AXUIElementCopyAttributeValue"), ax_act = dlsym(lib, "AXUIElementPerformAction");
+    double t = now();
+    id a = CFBridgingRelease(app(pid));
+    CFTypeRef bar = NULL;
+    printf("menu bar: %d\n", ax_get((__bridge CFTypeRef)a, (__bridge CFTypeRef)@"AXMenuBar", &bar));
+    if (bar) menus(CFBridgingRelease(bar), 0, choose);
+    printf("%.0f ms\n", now() - t);
+}
+
 static void devices(void) {
     void *(*all)(void) = dlsym(RTLD_DEFAULT, "MTLCopyAllDevices");
     for (int k = 0; k < 2; k++) {
@@ -342,6 +366,7 @@ static void devices(void) {
 }
 
 int main(int argc, char **argv) {
+    if (argc >= 3 && !strcmp(argv[1], "menu")) return menu(atoi(argv[2]), argc > 3 ? @(argv[3]) : nil), 0;
     if (argc == 4 && !strcmp(argv[1], "options")) return options((uint32_t)strtoul(argv[2], NULL, 0), (uint32_t)strtoul(argv[3], NULL, 0)), 0;
     if (argc >= 5 && !strcmp(argv[1], "call")) return call(argv[2], atoi(argv[3]), atoi(argv[4])), 0;
     for (int i = 1; i < argc; i++) {

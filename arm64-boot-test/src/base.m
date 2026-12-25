@@ -47,7 +47,7 @@ static NSString *write_file(NSString *name, NSData *data) {
  * fonts, copy and paste, sound, permissions. Recovery has about 240, and starting them all takes long. */
 static NSString *kept_jobs = @"^com\\.apple\\.(MobileFileIntegrity|trustd|trustd\\.agent|cfprefsd\\..*|notifyd|distnoted\\..*|coreservicesd|lsd|"
                              "coreservices\\.launchservicesd|syslogd|WindowServer|hidd|fontd\\..*|FontWorker|pboard|runningboardd|tccd|tccd\\.system|secinitd|"
-                             "containermanagerd|containermanagerd\\.system|displaypolicyd|diskarbitrationd|storagekitd|startupdiskhelper|securityd|securityd\\.system|secd|iconservices\\..*|cvmsServ|audio\\..*|"
+                             "containermanagerd|containermanagerd\\.system|displaypolicyd|diskarbitrationd|storagekitd|startupdiskhelper|coreservices\\.appleevents|securityd|securityd\\.system|secd|iconservices\\..*|cvmsServ|audio\\..*|"
                              "powerd|UserEventAgent-System|systemstatusd|configd|sandboxd|security\\.authhost|bsd\\.dirhelper|xpc\\.smd|pluginkit\\.pkd)$";
 
 static NSDictionary *our_job(NSString *name, NSArray *args) {

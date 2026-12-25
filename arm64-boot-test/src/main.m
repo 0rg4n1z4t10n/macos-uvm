@@ -825,8 +825,15 @@ static int remote_session(NSString *key) {
         printf("the VM starts, \"%s\", without a network\n", remote_starts[start].name);
         if (ready < 0 || ![vm launchAndReturnError:nil]) { printf("error: uvm-start didn't start\n"); break; }
         child = vm.processIdentifier;
-        if (ask_ready(ready, 60000)) printf("note: the guest's agent didn't answer within a minute\n");
+        bool answered = !ask_ready(ready, 40000);
         close(ready);
+        if (!answered && start) {
+            printf("the guest didn't answer within 40 s, so the VM starts the usual way again\n");
+            kill(child, SIGQUIT);
+            [vm waitUntilExit];
+            start = 0;
+            continue;
+        }
         while (vm.running && !atomic_load(&stopping) && in_guest(SERVER_RUNS, out, sizeof out, 5000)) usleep(50000);
         if (open) bridge_vm(app_socket);
         else if (remote_open(app_socket, key)) kill(child, SIGQUIT);
