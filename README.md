@@ -46,8 +46,9 @@ unless `:ro` is there. With `-v HOST_DIR[:TAG][:ro]` it is at
 `/Volumes/My Shared Files/TAG` (`/Volumes/TAG` on the macOS recovery base, where uvm-runner
 hands a VM its one-time config with `-v DIR:uvm-runner:ro`). Up to seven
 per VM on Intel. GUEST_DIR can be any folder of the guest (`-v .:/src`); uvm makes it if it is
-missing, and what that writes to the guest's system disk stays with the VM, never in the image. What
-the Mac changes shows in the guest's next command; a new small file costs 7 to 22 ms there,
+missing, and what that writes to the guest's system disk stays with the VM, never in the image. On Intel
+one command in the guest (`uvm-init share`) makes and mounts all of a VM's folders: 0.04 to 0.06 s for two
+on GitHub's Macs, where `mount_virtiofs` took 1.5 to 5 s. What the Mac changes shows in the guest's next command; a new small file costs 7 to 22 ms there,
 and after thousands of files change at once a command may still see some old ones for up to
 about 15 s. An image whose base predates shared folders gets its base made again, once, at
 the first `-v`.
@@ -139,7 +140,7 @@ uvm push ghcr.io/ORG/hello:1
   `/Volumes/uvmwork`, at its first start. As with docker's containers, what a VM writes
   stays with it through `uvm stop`, `uvm start` and `uvm restart`, and goes with `uvm rm`
   or `--rm`: `/Volumes/uvmwork`, and its changes to the system disk (any folder made
-  writable with `/usr/local/uvm/uvm-init writable DIR`, which `-v` does for its folder),
+  writable with `/usr/local/uvm/uvm-init writable DIR`, which `-v`'s `uvm-init share` does for its folder),
   kept in `disk.writes` in the VM's folder. A new `uvm run` starts with neither. If the
   VM's system disk has been replaced since (its base made again), `uvm start` refuses
   rather than lose those changes, and says how to start fresh. A layer with

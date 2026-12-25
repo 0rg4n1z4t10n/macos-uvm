@@ -12,11 +12,20 @@ end() { rm -rf /tmp/uvm-$(id -u); mkdir -m 700 /tmp/uvm-$(id -u); for i in a b c
 trap end EXIT
 [ -e /sbin/mount_virtiofs ] || { made=1; printf '#!/bin/sh\n[ -L "$2" ] && exit\nrmdir "$2" && ln -s "$(cat "/tmp/uvm-share-$1")" "$2"\n' > /sbin/mount_virtiofs; chmod 755 /sbin/mount_virtiofs; }
 [ -e /usr/local/uvm/uvm-init ] || { made_init=1; mkdir -p /usr/local/uvm
-	printf '#!/bin/sh\n[ "$1" = writable ] || exit 64\nshift\nfor f; do echo "$f" >> "%s/writable"; mkdir -p "$f" || exit 1; done\n' "$W" > /usr/local/uvm/uvm-init; chmod 755 /usr/local/uvm/uvm-init; }
-image() { # name [old: a base made before its agent had connect and refresh | nowritable: before it had writable] [base kind]
+	cat > /usr/local/uvm/uvm-init <<INIT; chmod 755 /usr/local/uvm/uvm-init; }
+#!/bin/sh
+case \$1 in
+writable) shift; for f; do echo "\$f" >> "$W/writable"; mkdir -p "\$f" || exit 1; done ;;
+share) shift; [ \$# -ge 2 ] && [ \$((\$# % 2)) = 0 ] || exit 64; echo "\$*" >> "$W/share"
+	while [ \$# -ge 2 ]; do echo "\$2" >> "$W/writable"; mkdir -p "\$2" && /sbin/mount_virtiofs "\$1" "\$2" || exit 1; shift 2; done ;;
+*) exit 64 ;;
+esac
+INIT
+image() { # name [old: a base made before its agent had connect and refresh | nowritable: before it had writable | noshare: before share] [base kind]
 	local d="$UVM_HOME/new"; mkdir -p "$d/boot"; truncate -s 1M "$d/disk.img"; echo kc > "$d/boot/boot.kc"; echo uuid > "$d/boot/boot-uuid"
 	case ${2:-} in old) ;; nowritable) echo "put get started connect refresh" > "$d/boot/agent-features" ;;
-		*) echo "put get started connect refresh writable" > "$d/boot/agent-features" ;; esac
+		noshare) echo "put get started connect refresh writable" > "$d/boot/agent-features" ;;
+		*) echo "put get started connect refresh writable share" > "$d/boot/agent-features" ;; esac
 	echo '{"arch":"amd64","agent":true,"defaultUser":"root","memorySize":1073741824,"cpuCount":1,
 	       "base":{"kind":"'"${3:-apple-recovery}"'","sha256":"00","size":1,"recipe":"r","layout":"hfs-kcboot","cacheHashes":"code"}}' > "$d/config.json"
 	"$uvm" import "$d" "$1" > /dev/null || exit 1
@@ -25,6 +34,7 @@ image() { # name [old: a base made before its agent had connect and refresh | no
 image local/x:1
 image local/old:1 old
 image local/nowritable:1 nowritable
+image local/noshare:1 noshare
 image local/oldhost:1 old host-files
 mkdir -p "$W/src" "$W/look"; echo from-host > "$W/src/file"
 web() { "$uvm" exec -d "$1" -- /bin/sh -c "cd $W/look && echo \$\$ >> $W/pids && exec python3 -m http.server $2 --bind 127.0.0.1"; }
@@ -41,17 +51,19 @@ check "uvm port of another port is not found" '"$uvm" port a 1; [ $? -eq 3 ]'
 check "uvm ps shows the ports" '"$uvm" ps | grep "127.0.0.1:18080->18081/tcp, 127.0.0.1:"'
 check "a port that is taken is named" '! "$uvm" run -d --name b -p 18080:80 local/x:1 2> "$W/err"; cat "$W/err"; grep -q "port-taken: cannot publish port 127.0.0.1:18080" "$W/err"'
 check "the folder is mounted where asked" '[ "$("$uvm" exec a -- cat /tmp/guest-src/file)" = from-host ]'
+check "both folders are made and mounted by one uvm-init share" 'cat "$W/share"; [ "$(grep -c . "$W/share")" = 1 ] && grep -Eq "^uvm-[^ ]+ /tmp/guest-src uvm-[^ ]+ /tmp/guest-look$" "$W/share"'
 check "the guest writes to it" '"$uvm" exec a -- /bin/sh -c "echo from-guest > /tmp/guest-src/new" && grep from-guest "$W/src/new"'
 check "the VMM is told which folder is read-only" 'cat "$W/shares"; grep -q "look:ro$" "$W/shares" && ! grep -q "src:ro$" "$W/shares"'
 check "a stopped VM has no ports" '"$uvm" stop a; "$uvm" ps -a | grep "^a " | grep -v "18080"'
 check "uvm start publishes them again" '"$uvm" start a && [ "$("$uvm" port a 18081)" = 127.0.0.1:18080 ]'
 "$uvm" rm -f a
 check "run --rm with a command sees the folder" 'rm -rf /tmp/guest-src; [ "$("$uvm" run --rm -v "$W/src:/tmp/guest-src" local/x:1 -- cat /tmp/guest-src/file)" = from-host ]'
-check "a folder at a new path of the guest is made by uvm-init writable before the mount" 'rm -f "$W/writable"; [ "$("$uvm" run --rm -v "$W/src:/uvm-test-src" local/x:1 -- cat /uvm-test-src/file)" = from-host ] && grep -qx /uvm-test-src "$W/writable"'
+check "a folder at a new path of the guest is made by uvm-init share before the mount" 'rm -f "$W/writable"; [ "$("$uvm" run --rm -v "$W/src:/uvm-test-src" local/x:1 -- cat /uvm-test-src/file)" = from-host ] && grep -qx /uvm-test-src "$W/writable"'
 check "a tag alone is at /Volumes/TAG" '[ "$("$uvm" run --rm -v "$W/src:uvm-test-cfg:ro" local/x:1 -- cat /Volumes/uvm-test-cfg/file)" = from-host ]'
 check "a missing folder is refused" '"$uvm" run --rm -v "$W/none:/tmp/x" local/x:1; [ $? -eq 3 ]'
-check "an old base is noticed and made again before the VM starts" '! "$uvm" run --rm -v "$W/src:/tmp/guest-src" local/old:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "predates shared folders (its agent lacks connect, refresh and writable): making the base again" "$W/err" && [ "$(grep -c predates "$W/err")" = 1 ] && ! "$uvm" ps -a | grep -q local/old'
-check "a base whose agent lacks only writable is made again" '! "$uvm" run --rm -v "$W/src:/tmp/guest-src" local/nowritable:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "(its agent lacks writable): making the base again" "$W/err" && [ "$(grep -c predates "$W/err")" = 1 ]'
+check "an old base is noticed and made again before the VM starts" '! "$uvm" run --rm -v "$W/src:/tmp/guest-src" local/old:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "predates shared folders (its agent lacks connect, refresh, writable and share): making the base again" "$W/err" && [ "$(grep -c predates "$W/err")" = 1 ] && ! "$uvm" ps -a | grep -q local/old'
+check "a base whose agent lacks writable is made again" '! "$uvm" run --rm -v "$W/src:/tmp/guest-src" local/nowritable:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "(its agent lacks writable and share): making the base again" "$W/err" && [ "$(grep -c predates "$W/err")" = 1 ]'
+check "a base whose agent lacks only share is made again" '! "$uvm" run --rm -v "$W/src:/tmp/guest-src" local/noshare:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "(its agent lacks share): making the base again" "$W/err" && [ "$(grep -c predates "$W/err")" = 1 ]'
 check "an old base of this Mac's files is made again from them" '! "$uvm" run --rm -v "$W/src:/tmp/guest-src" local/oldhost:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "predates shared folders" "$W/err" && grep -q "images from the host.s macOS run on Intel Macs" "$W/err" && ! grep -q "recovery-based images" "$W/err"'
 check "an old base without -v runs as it is" '"$uvm" run --rm local/old:1 -- true 2> "$W/err" && ! grep -q predates "$W/err"'
 check "UDP is refused" '"$uvm" run --rm -p 53:53/udp local/x:1 2>&1 | grep "only TCP"'

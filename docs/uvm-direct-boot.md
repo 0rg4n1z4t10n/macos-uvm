@@ -76,20 +76,30 @@ Backend `vmm` = `uvm backend-vmm run --bundle DIR --control SOCKET` [done for th
 - **exec/shell/run COMMAND:** uvm's own agent client over vsock 7070. The guest agent's frames are uvm's (types 1 to 10,
   same JSON fields; it adds `put`/`get`, which uvm doesn't send yet). The serial-shell bridge stays only for the firmware
   fallback. `uvm cp` with put/get [next].
-- **stop:** agent `shutdown`, then the VMM's power off after a timeout.
+- **stop:** `sync` in the guest through the agent (at most 5 s), then the VMM's power off. A VM turned off without it loses its
+  last seconds of writes to `disk.writes` and the work disk, and its system disk may need repair at the next start, so every
+  clean stop of every backend (`uvm stop`, the end of `uvm run COMMAND` without `--rm`, a signal, the end of a build) syncs
+  first, as do a build step before its check of the system disk and a layer before it is saved (`mount -u -r`, then PAUSE,
+  whose fsync is the host's). `uvm kill` and `uvm stop -f` don't.
 - **Network:** off by default; `uvm run --network` (and images that ask for it) runs the core through `sudo -n` until the
   root helper of docs/network-helper.md exists; I build that helper after the round trip works (PKG-installed LaunchDaemon,
   hands back a vmnet fd, VMM runs as the user).
 - **-v DIR:GUEST_DIR[:ro]** [done]: the live folder as a virtio-fs device (`SHARES` for uvm-start, slots 24 to 30, seven at
-  most); uvm mounts it through the agent once that answers, with `mount_virtiofs TAG GUEST_DIR` and never `-r`: macOS checks
+  most); uvm mounts them all through the agent once that answers, with one `/usr/local/uvm/uvm-init share TAG GUEST_DIR
+  [TAG GUEST_DIR]...` as root, outer folders first. It makes each folder as `uvm-init writable` does, then calls mount(2)
+  itself with the UUID that Apple's driver has for the tag (vmm/guest/share.c), and falls back to `mount_virtiofs TAG
+  GUEST_DIR` only where that fails; `mount_virtiofs` loads Foundation, 1 to 2.4 s the first time on GitHub's Macs. Two
+  folders took 0.036 to 0.062 s there (KVM thread's script 054, seven VMs), against 1.5 to 5 s with `uvm-init writable` and
+  `mount_virtiofs` for each; `uvm run --timing` prints it as `mount`. Never read-only: macOS checks
   nothing again in a folder it mounted read-only, so the VMM refuses the writes of a `:ro` folder instead. A tag instead of
   GUEST_DIR means `/Volumes/TAG` (the runner's `-v DIR:uvm-runner:ro`, a disk image copied at each start before, is such a
-  folder now). GUEST_DIR can be any path: before the mount uvm runs `/usr/local/uvm/uvm-init writable GUEST_DIR` through
-  the agent in place of `mkdir -p`. The guest's system disk starts read-only; the first folder that needs it has it mounted
-  writable (hostfs leaves 6 GB of room in the volume, `room` in vmm/hostbase/base-spec.sh), and the VMM writes what changes
+  folder now). GUEST_DIR can be any path. The guest's system disk starts read-only; the first folder that needs it has it mounted
+  writable (hostfs leaves 6 GB of room in the volume, `room` in vmm/hostbase/base-spec.sh, with an empty tree of extended
+  attributes and bit 31 of the volume's attributes, so that macOS writes neither that tree, up to 5 MB of zeros for recovery,
+  nor the unused catalog nodes at that moment), and the VMM writes what changes
   to `disk.writes` in the instance's folder (uvm-vmm's `writes=`, given to uvm-start as `WRITES=PATH`), so the base stays as
   it is; push never reads it. See "What a VM keeps" below. What the Mac changes reaches the guest through the agent's `refresh`
-  (docs/spec/agent-protocol.md) before each command. A base whose agent lacks `connect`, `refresh` or `writable` is made
+  (docs/spec/agent-protocol.md) before each command. A base whose agent lacks `connect`, `refresh`, `writable` or `share` is made
   again before the VM starts: bases record their agent's features in `agent-features` (read
   from vmm/guest/agent.c when uvm makes the base, copied into the image's `boot/`), and an image without the file has an older
   base. A `from: host` base records the same file, written by `HostBase.prepare` beside hostbase.sh's map (its guest programs
