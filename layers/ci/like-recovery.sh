@@ -17,6 +17,7 @@ rm -f "$bin/stat" "$bin/bash" "$bin/sh"
 printf '#!/bin/sh\n[ "$1 $2" = "-f %%Y" ] && exec /usr/bin/readlink "$3"\necho "stat: only -f %%Y here" >&2; exit 1\n' > "$bin/stat"; chmod 755 "$bin/stat"
 cp "$t/bash32/bash" "$bin/bash" && ln -s bash "$bin/sh" && sudo mount --bind "$bin/bash" /usr/bin/bash || exit 1
 case $(/bin/bash -c 'echo $BASH_VERSION') in 3.2.*) echo "bash $(/bin/bash -c 'echo $BASH_VERSION')" ;; *) echo "not bash 3.2"; sudo umount /usr/bin/bash; exit 1 ;; esac
+for f in "$here"/*/*.sh "$here"/*/bin/*; do [ "$(head -c 11 "$f")" != '#!/bin/bash' ] || /bin/bash -n "$f" || echo "FAIL $f isn't good for bash 3.2"; done
 PATH=$bin "$bin/bash" "$script"; st=$?
 sudo umount /usr/bin/bash
 exit $st
