@@ -1,7 +1,5 @@
 printf "%s\n" "#!/bin/bash" "[ -s /tmp/named ] || atos -p \$1 -f /tmp/starts | paste -d\" \" /tmp/starts - > /tmp/named" "grep -F -- \"\$2\" /tmp/named" > /tmp/names.sh; chmod +x /tmp/names.sh
 clang -O1 -Wall -o /tmp/xref rig/xref.c && codesign -s - -f /tmp/xref 2> /dev/null
 S=/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight
-/tmp/xref $S 3 "!WS::Updater::UpdateDisplays(CGXConnection*, bool, std+19112" "!WS::Updater::UpdateDisplays(CGXConnection*, bool, std+19692" "!display_present_handler(+304" "!display_present_skipped_present_check(+44" "=display_present_skipped_present_check(" 2>&1 | cut -c1-220 | head -420
-/tmp/xref $S 4 "!Prefs::load_uuid_map" 2>&1 | cut -c1-200 | head -120
-/tmp/xref $S 4 "!_XSetPerUserConfigurationData" "!SetLoginwindowConnection" 2>&1 | cut -c1-200 | head -260
-/tmp/xref $S 4 "!config_for_first_boot" 2>&1 | cut -c1-200 | head -220
+/tmp/xref $S 4 "!SLSSetPerUserConfigurationData" "!display_prefs_loaded_callback" 2>&1 | cut -c1-200 | head -200
+/tmp/xref $S 4 "!config_for_first_boot(+900" "!config_for_first_boot(+1500" "!perform_deferred_configuration" 2>&1 | cut -c1-200 | head -330

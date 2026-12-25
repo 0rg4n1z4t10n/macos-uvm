@@ -1,5 +1,6 @@
 until uvm-window --ready
-cat /private/tmp/window-server | head -5; ls -l /Library/Preferences | head; date; uvm-draw look
-sleep 20; date; cut -c1-250 /private/tmp/window-server | tail -20
-uvm-draw titlebar
-uvm-where --texts /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight windowserver.displays
+uvm-draw settle; date
+uvm-draw titlebar-dark
+P=/private/var/root/Library/Preferences; export HOME=/var/root; ls -la $P /Library/Preferences/.G*; uvm-draw look -AppleInterfaceStyle Dark; defaults write -g AppleInterfaceStyle Dark; defaults read -g; uvm-draw look; ls -la $P
+export HOME=/var/root; defaults delete -g AppleInterfaceStyle; defaults write /Library/Preferences/.GlobalPreferences AppleInterfaceStyle Dark; uvm-draw look; uvm-draw call SLSSetAppearanceThemeLegacy 1 0 look; uvm-draw look
+ls -l /usr/sbin/sshd /usr/bin/ssh /usr/bin/ssh-keygen /usr/libexec/sshd-session; ls /System/Library/CoreServices | head -80; ls /System/Library/LaunchDaemons /System/Library/LaunchAgents | wc -l

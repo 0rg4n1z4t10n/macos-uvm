@@ -4,6 +4,7 @@
  *   uvm-draw call NAME A B     what a function of SkyLight answers
  *   uvm-draw devices    the graphics cards that a program finds, as root and as the window server's user
  *   uvm-draw look       light or dark, and whether backgrounds should be solid
+ *   uvm-draw settle     tells the window server that the user's settings are there
  *   uvm-draw titlebar   the look that programs get, what a title bar is made of, and its color on the screen with red behind it
  *   uvm-draw keys       whether the key store answers
  *   uvm-draw window     a red window, as the window server shows it on the screen and as it keeps it */
@@ -12,6 +13,7 @@
 #import <Metal/Metal.h>
 #import <QuartzCore/QuartzCore.h>
 #include <dlfcn.h>
+#include <objc/message.h>
 #include <mach/mach.h>
 
 #define SIDE 64
@@ -227,8 +229,9 @@ static void look(void) {
            [[[NSClassFromString(@"NSWorkspace") valueForKey:@"sharedWorkspace"] valueForKey:@"accessibilityDisplayShouldReduceTransparency"] description].UTF8String);
 }
 
-static void titlebar(void) {
+static void titlebar(bool dark) {
     NSApplication *app = NSApplication.sharedApplication;
+    if (dark) [app setValue:((id (*)(id, SEL, id))objc_msgSend)(NSClassFromString(@"NSAppearance"), NSSelectorFromString(@"appearanceNamed:"), @"NSAppearanceNameDarkAqua") forKey:@"appearance"];
     app.activationPolicy = NSApplicationActivationPolicyRegular;
     double high = NSScreen.screens.firstObject.frame.size.height;
     NSWindow *red = [[NSWindow alloc] initWithContentRect:CGRectMake(1000, 200, 500, 400) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
@@ -287,6 +290,16 @@ static void call(const char *name, int a, int b) {
     else printf("%s answered %d\n", name, f(me(), a, b));
 }
 
+/* What loginwindow tells the window server at a login: the user's settings, here none. The window server puts its first set-up of the displays off until then. */
+static void settle(void) {
+    void *sky = dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_NOW);
+    int (*me)(void) = dlsym(sky, "SLSMainConnectionID"), (*tell)(int, CFTypeRef) = dlsym(sky, "SLSSetPerUserConfigurationData");
+    double t = now();
+    if (!me || !tell) return (void)puts("SLSSetPerUserConfigurationData isn't there");
+    int bad = tell(me(), (__bridge CFTypeRef)@{@"com.apple.windowserver.displays": @{}});
+    printf("the window server took the settings of the user: %d after %.0f ms\n", bad, now() - t);
+}
+
 static void devices(void) {
     void *(*all)(void) = dlsym(RTLD_DEFAULT, "MTLCopyAllDevices");
     for (int k = 0; k < 2; k++) {
@@ -300,16 +313,19 @@ static void devices(void) {
 }
 
 int main(int argc, char **argv) {
-    if (argc == 5 && !strcmp(argv[1], "call")) return call(argv[2], atoi(argv[3]), atoi(argv[4])), 0;
+    if (argc >= 5 && !strcmp(argv[1], "call")) return call(argv[2], atoi(argv[3]), atoi(argv[4])), 0;
     for (int i = 1; i < argc; i++) {
+        if (argv[i][0] == '-') { i++; continue; } /* a setting for this program alone, such as -AppleInterfaceStyle Dark */
         @autoreleasepool {
             if (!strcmp(argv[i], "metal")) metal(false);
             else if (!strcmp(argv[i], "shader")) metal(true);
             else if (!strcmp(argv[i], "window")) window();
             else if (!strcmp(argv[i], "keys")) keys();
             else if (!strcmp(argv[i], "devices")) devices();
-            else if (!strcmp(argv[i], "titlebar")) titlebar();
+            else if (!strcmp(argv[i], "titlebar")) titlebar(false);
+            else if (!strcmp(argv[i], "titlebar-dark")) titlebar(true);
             else if (!strcmp(argv[i], "look")) look();
+            else if (!strcmp(argv[i], "settle")) settle();
             else return 64;
         }
     }
