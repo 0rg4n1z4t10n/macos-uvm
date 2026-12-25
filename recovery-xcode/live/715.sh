@@ -1,9 +1,5 @@
-# The app built for the Simulator, the iPhone's first start in a new VM with all of iOS's services, unit tests, UI test, signing by certificate name.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; simvm || { savelogs 715; exit 1; }
-g 'rm -f /private/var/tmp/com.apple.CoreSimulator.SimDevice.*/disabled*.plist; ls /private/var/tmp/com.apple.CoreSimulator.SimDevice.*'
-g -t 1200 "/usr/local/uvm/app.sh sim"
-g -t 800 "WAIT=700 /usr/local/uvm/simboot.sh" > log/boot715.txt; grep -E "^boot|where the time" -A40 log/boot715.txt | grep -v "^PNG\|Detected" | cut -c1-150; ctl get /uvm/tmp/shot.png log/shot715.png
-for t in test uitest; do g -t 600 "/usr/local/uvm/app.sh $t"; done; ctl get /uvm/work/uitest.log log/uitest715.log
-g "/usr/local/uvm/census.sh" > log/census715.txt; savelogs 715
-g -t 300 /usr/local/uvm/sign.sh | sed -n "/== certificate/,\$p"
+#now
+# Beside script 708: is the VM's audio service up now, or does it hang where it crashed before?
+. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; VM=layervm
+g -t 20 'ps axo pid,etime,time,command | grep -iE "[a]udio" | cut -c1-160; launchctl print system/com.apple.audio.coreaudiod | grep -E "state|runs|last exit|pid"; tail -2 /tmp/bs.txt'
+g -t 150 'export PATH=$PATH:/uvm/Xcode.app/Contents/Developer/usr/bin; p=$(pgrep -x coreaudiod | head -1); lldb --batch -p $p -o "bt all" -o detach 2>&1 | grep -E "thread #|frame #" | sed -E "s/0x[0-9a-f]+ //" | cut -c1-160 | head -80'
