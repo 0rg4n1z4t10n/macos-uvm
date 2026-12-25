@@ -103,10 +103,12 @@ public struct Share: Codable, Equatable, Sendable {
         }
     }
 
-    /// The commands that mount shares (with a guestPath) in the guest, outer folders first.
-    public static func mountCommands(_ shares: [Share]) -> [(share: Share, argv: [String])] {
-        shares.filter { $0.guestPath != nil }.sorted { $0.guestPath!.utf8.count < $1.guestPath!.utf8.count }.map { share in
-            (share, ["/bin/sh", "-c", "/bin/mkdir -p \"$2\" && exec /sbin/mount_virtiofs \"$1\" \"$2\"", "uvm", share.tag, share.guestPath!])
+    /// The commands that mount shares (with a guestPath) in the guest, outer folders first. On the macOS recovery base the
+    /// folder is made by `uvm-init writable`, since its / is read-only until a folder needs it.
+    public static func mountCommands(_ shares: [Share], recoveryBase: Bool = false) -> [(share: Share, argv: [String])] {
+        let make = recoveryBase ? "\(BaseAgent.writableCommand) writable" : "/bin/mkdir -p"
+        return shares.filter { $0.guestPath != nil }.sorted { $0.guestPath!.utf8.count < $1.guestPath!.utf8.count }.map { share in
+            (share, ["/bin/sh", "-c", "\(make) \"$2\" && exec /sbin/mount_virtiofs \"$1\" \"$2\"", "uvm", share.tag, share.guestPath!])
         }
     }
 }

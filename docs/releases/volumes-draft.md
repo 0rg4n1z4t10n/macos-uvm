@@ -12,6 +12,8 @@ Everything in the `from: host` release, plus `-v` for Intel images, on the macOS
   are used by every `uvm run` of the image on the Mac that built it, and are never pushed.
 - **`-v DIR:TAG:ro`**, which earlier releases turned into a disk image copied at each start, is now the live folder at
   the same place, `/Volumes/TAG`, with nothing copied.
+- **`GUEST_DIR` can be any folder of the guest**, `-v .:/src` included. uvm makes it if it is missing; what that writes
+  to the guest's system disk belongs to the VM and goes with it, and the image stays as it is.
 
 ### Updating
 
@@ -23,8 +25,6 @@ Everything in the `from: host` release, plus `-v` for Intel images, on the macOS
 
 ### Limits
 
-- **On the recovery base `/` is read-only**, so `GUEST_DIR` has to be under `/Users`, `/tmp`, `/opt`, `/Library`,
-  `/Applications` or `/Volumes`, or be a folder that already exists. `-v .:/src` stops with a message that says this.
 - **Many small files are slow**: each new file made in a shared folder takes 7 to 22 ms in the guest.
 - **After about 3,000 files change on the Mac at once**, a command in the guest may still see some of the old ones for
   12 to 17 seconds. A few changes show in the next command.
@@ -35,14 +35,15 @@ Everything in the `from: host` release, plus `-v` for Intel images, on the macOS
 ### Tested
 
 - **On Linux:** uvm's side (`-v` from the command line to the guest's agent, `:ro` passed on, `/Volumes/TAG` for a tag,
-  a missing folder and two folders for one place refused, an old base noticed before the VM starts, and a `from: host`
+  a missing folder and two folders for one place refused, a folder at a new path made through `uvm-init writable` before
+  the mount, an old base noticed before the VM starts, and a `from: host`
   image's old base made again from this Mac's files, not from recovery), with uvm-start
   replaced by a stand-in; the VMM's virtio-fs device and its file server, unit tests and fuzzing.
 - **On GitHub's Intel Macs with a macOS 15 guest** (the VMM thread): shared folders work both ways, and the limits above
   were measured there.
 - **On an Intel Mac with the installed PKG** (RESULT): `-v` shows the Mac's files in the guest, a change on the Mac shows
-  in the next command, `:ro` refuses a write in the guest, a write in the guest shows on the Mac, a folder on the
-  read-only `/` is refused with the hint, an image without its base's agent record gets the base again in one line,
+  in the next command, `:ro` refuses a write in the guest, a write in the guest shows on the Mac, `-v HOST_DIR:/src`
+  works and a file written there in the guest shows on the Mac, an image without its base's agent record gets the base again in one line,
   and `volumes:` in a `from: recovery` uvm.yaml.
 
 ### Needs

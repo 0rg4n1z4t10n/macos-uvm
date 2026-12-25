@@ -44,8 +44,8 @@ builds the trimmed base, `uvm build --example runner -t NAME` the runner image
 Shared folders: `-v HOST_DIR:GUEST_DIR[:ro]` is the live folder, to read and write
 unless `:ro` is there. With `-v HOST_DIR[:TAG][:ro]` it is at
 `/Volumes/My Shared Files/TAG` (`/Volumes/TAG` on the macOS recovery base). Up to seven
-per VM on Intel. On the recovery base `/` is read-only, so GUEST_DIR goes under `/Users`,
-`/tmp`, `/opt`, `/Library`, `/Applications` or `/Volumes`, or is a folder that exists. What
+per VM on Intel. GUEST_DIR can be any folder of the guest (`-v .:/src`); uvm makes it if it is
+missing, and what that writes to the guest's system disk stays with the VM, never in the image. What
 the Mac changes shows in the guest's next command; a new small file costs 7 to 22 ms there,
 and after thousands of files change at once a command may still see some old ones for up to
 about 15 s. An image whose base predates shared folders gets its base made again, once, at

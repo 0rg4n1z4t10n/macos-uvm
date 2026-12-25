@@ -147,13 +147,15 @@ jobs() {
 }
 
 line volume uvm
+# For writable.c in ../guest: room in the volume that takes none in the file. Recovery's stays below 10 GB, from where on macOS
+# sets a zone apart for often read files.
+line room 6144
 # Folders of the system volume that lead to the Data volume.
 links() { [ "$what" != full ] || [ ! -f "$root/usr/share/firmlinks" ] || grep '^/usr/\|^/System/' "$root/usr/share/firmlinks"; }
 while IFS=$'\t' read -r from to; do line skip "$root$from"; done < <(links)
 [ "$what" = recovery ] || line skip "$root/System/Volumes"
 if [ "${1:-}" = recovery ]; then
   line tree "$root" / all
-  [ -z "$old" ] || line room 1024
   line drop /System/Library/dyld
   if [ -z "$old" ] || [ -d "$root/System/Library/dyld" ]; then line cache "$root/System/Library/dyld" /System/Library/dyld; fi
   line drop /.fseventsd
