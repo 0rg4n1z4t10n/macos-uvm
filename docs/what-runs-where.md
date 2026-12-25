@@ -159,7 +159,7 @@ GitHub runs twenty of our jobs at once, five of them on Macs. `mac-turn.yml` sta
 - To take a waiting run back, delete it, or push a newer one of the same workflow on the same branch: only the newest waits. It takes over the time the older one has waited.
 - All branches use the newest rules, whatever version of `mac_desk.py` they carry: both workflows fetch it from `claude/project-thread-jbhtcc`.
 - A session started again after a lost Mac keeps its place.
-- **A session goes on until the same script has lost five Macs.** Until 25 December, 14:35 UTC, a desk gave a run up after five lost Macs in all, and the watches before it after three. Long sessions lose more than that while they get on well:
-  thirteen of the 24 hours before ended that way, each with its Mac lost and no try left, and somebody had to notice.
+- **A session goes on until the same script has lost five Macs.** Until 25 December, 14:51 UTC, a desk gave a run up after five lost Macs in all, and the watches before it after three. Long sessions lose more than that while they get on well:
+  fourteen of the 24 hours before were ended for a lost Mac and not started again, so somebody had to notice.
 - **A new desk picks up what the old one left.** It looks for runs of the last three hours that were cancelled when their logs had been silent for two minutes, which is how a desk ends one for a lost Mac, and starts them again.
   So to end a session for good after its Mac was lost, delete the run or push a newer one; cancelling isn't enough. A session that still logs and is cancelled stays so.
