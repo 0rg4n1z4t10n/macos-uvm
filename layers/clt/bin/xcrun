@@ -1,0 +1,20 @@
+#!/bin/bash
+# What build tools ask of xcrun, answered for this layer.
+dev=/Volumes/clt/CommandLineTools find=''
+while [ $# -gt 0 ]; do
+  case $1 in
+    --sdk|-sdk|--toolchain|-toolchain) shift ;;
+    --show-sdk-path|-show-sdk-path) echo "$dev/SDKs/MacOSX.sdk"; exit ;;
+    --show-sdk-version|-show-sdk-version) sed -n 's/.*MacOSX\([0-9.]*\)\.sdk/\1/p' <<< "$(readlink "$dev/SDKs/MacOSX.sdk")"; exit ;;
+    --show-sdk-platform-path|-show-sdk-platform-path) echo "$dev"; exit ;;
+    -f|--find|-find) find=1 ;;
+    -r|--run|-run|-v|--verbose|-n|--no-cache|-k|--kill-cache) ;;
+    -*) echo "xcrun: $1 is unknown to this layer" >&2; exit 64 ;;
+    *) break ;;
+  esac
+  shift
+done
+[ $# -gt 0 ] || exit 64
+tool=$dev/usr/bin/$1; [ -x "$tool" ] || tool=$(command -v "$1") || { echo "xcrun: no $1" >&2; exit 72; }
+[ -n "$find" ] && { echo "$tool"; exit; }
+shift; export SDKROOT=${SDKROOT:-$dev/SDKs/MacOSX.sdk}; exec "$tool" "$@"

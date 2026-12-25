@@ -42,6 +42,7 @@ if [ -f "$here/$tool/test.sh" ]; then
   case $tool in
     python) pip install -q uv ;;
     playwright) mkdir -p /tmp/pw && cd /tmp/pw && npm install --silent playwright && npx playwright install --with-deps > /dev/null 2>&1; export NODE_PATH=/tmp/pw/node_modules ;;
+    ruby) command -v bundle > /dev/null || sudo gem install --no-document bundler > /dev/null ;;
     cocoapods|fastlane) sudo gem install --no-document "$tool" > /dev/null ;;
   esac
   LIMIT=300 timeout 900 bash "$here/$tool/test.sh"

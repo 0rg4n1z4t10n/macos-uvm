@@ -14,15 +14,15 @@ script of the Mac session (`layers/mac/live/001.sh`) takes the full list.
 |---|---|---|---|---|---|---|
 | Node.js, npm | 26.15.1 | nothing but the tool | 236 / 233 MB | 13.5 | analysed, test 9 of 9 | npm packages with C++ parts need the `cc` layer and `python` |
 | Python, uv | 3.14.11, 0.14.0 | nothing but the tool (standalone build) | 109 / 98 MB | 10.15 / 11 | analysed, test 14 of 14 | `curses.panel` (`libpanel` missing); tkinter needs windows; `uvm push` refuses `ctypes/macholib/dyld.py` because of its name |
-| Go | 1.27.5 | nothing but the tool | 261 / 255 MB | 13 | analysed, GOSTATE | cgo needs `cc` |
-| Rust, Cargo | 1.101.0 | `cc` as its linker | 531 / 454 MB | 13.1 to 14 | analysed, RUSTSTATE | without `cc`: `cargo check` and Clippy only |
-| Java (Temurin) | JAVAVER | JAVAADD | JAVASIZE | JAVAMIN | JAVASTATE | JAVAFAIL |
+| Go | 1.27.5 | nothing but the tool | 261 / 255 MB | 13 | analysed, test 9 of 9 | cgo needs `cc` |
+| Rust, Cargo | 1.101.0 | `cc` as its linker | 531 / 454 MB | 13.1 to 14 | analysed, test 9 of 9 with a C compiler | without `cc`: `cargo check` and Clippy only |
+| Java (Temurin) | 25.0.5.1 | nothing but the tool | 192 / 254 MB | 11 | analysed, test 8 of 8 | sound (`CoreMIDI` missing); windows; whether text can be drawn without Apple's font service is for the Mac |
 | Git, Git LFS | 2.56.1, 3.8.1 | a self-contained build of Git (GitHub Desktop's); recovery has none | 116 / 120 MB | 13 | analysed, test 12 of 12 | no keychain helper |
 | CMake, Ninja | 4.5.2, 1.13.2 | nothing but the tool | 140 MB, both in one | 11 | analysed, test 10 of 10 | compiling needs `cc`; Xcode projects need Xcode |
-| Ruby | RUBYVER | RUBYADD | RUBYSIZE | RUBYMIN | RUBYSTATE | RUBYFAIL |
-| CocoaPods | 1.17.0 | Ruby, 48 gems of which 3 are compiled during the build, `git` | PODSIZE | PODMIN | PODSTATE | PODFAIL |
-| fastlane | 2.243.0 | Ruby, 107 gems of which 7 are compiled during the build | FLSIZE | FLMIN | FLSTATE | FLFAIL |
-| Homebrew | 7.0.22 | its own Ruby 4.0.10, `git`, a writable `/usr/local` | BREWSIZE | BREWMIN | BREWSTATE | BREWFAIL |
+| Ruby | 3.4.13 | nothing but the tool (portable build); `cc` for gems with C parts | 63 / 66 MB | 15 / 14 | analysed, test 9 of 10; Bundler wasn't on the Linux machine | `fiddle` (`libffi` missing), which few programs use |
+| CocoaPods | 1.17.0 | Ruby, 48 gems of which 3 are compiled during the build, `git` | about 80 MB with Ruby | 15 / 14 | analysed, test 5 of 5 | building the app needs Xcode |
+| fastlane | 2.243.0 | Ruby, 107 gems of which 7 are compiled during the build | about 145 MB with Ruby | 15 / 14 | analysed, test 5 of 5 | notifications (`UserNotifications` missing); its script for signing an app again calls `openssl`, which recovery lacks; building, signing and TestFlight need Xcode |
+| Homebrew | 7.0.22 | its own Ruby 4.0.10, `git`, a writable `/usr/local` | 58 MB | 11 | analysed, test 8 of 8 | BREWFAIL |
 
 Two layers of our own fill what recovery lacks for nearly all of them:
 
@@ -53,7 +53,7 @@ supports it for Linux guests only, on the M5 Max too. Sources and the ways aroun
 | Tool | In the VM | Instead |
 |---|---|---|
 | Docker Desktop, `podman machine`, Colima, Apple's `container` | no | a small Linux VM beside the macOS VM, started by `uvm`, its Docker socket passed in over vsock |
-| `docker` and `podman` clients | CLIENTS | |
+| `docker` and `podman` clients | should work: only 4 common Apple libraries. Docker 29.10.2 is 35 MB; Podman 6.2.1 has no build for Intel Macs | |
 | Android emulator | no | on the host with `adb` in the VM, or Android as a container in that Linux VM |
 | Android SDK tools, Gradle, lint, `adb` | ANDROID | |
 

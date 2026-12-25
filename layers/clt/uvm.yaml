@@ -1,0 +1,9 @@
+# Apple's own Command Line Tools (clang, swiftc, make, git, the macOS SDK), copied from this Mac. Apple's licence keeps them on your Macs: never push
+# this layer. First, on a Mac that has them (xcode-select --install): layers/clt/copy.sh
+from: recovery
+disk: 4GiB
+layer: { name: clt, path: [bin, CommandLineTools/usr/bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - copy: { src: ./bin, dst: bin }
+  - script: ./install.sh
