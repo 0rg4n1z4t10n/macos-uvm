@@ -19,6 +19,24 @@ final class AgentProcess {
         for _ in 0..<50 where !FileManager.default.fileExists(atPath: socketPath) { usleep(100_000) }
     }
 
+    /// uvm's own agent, built by swift build.
+    static func uvmAgent() throws -> AgentProcess {
+        let here = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
+        let candidates = [here, here.deletingLastPathComponent(), here.deletingLastPathComponent().deletingLastPathComponent(),
+                          here.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()]
+            .map { $0.appendingPathComponent("uvm-agent") }
+        guard let executable = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
+            throw XCTSkip("uvm-agent not built (run swift build first)")
+        }
+        return try AgentProcess(executable: executable) { ["--unix", $0] }
+    }
+
+    /// The recovery base's agent (vmm/guest/agent.c, `make build/agent-linux`), named by UVM_GUEST_AGENT.
+    static func guestAgent() throws -> AgentProcess {
+        guard let path = ProcessInfo.processInfo.environment["UVM_GUEST_AGENT"] else { throw XCTSkip("UVM_GUEST_AGENT not set") }
+        return try AgentProcess(executable: URL(fileURLWithPath: path)) { ["agent", "--unix", $0, "--no-vsock"] }
+    }
+
     func stop() {
         process.terminate()
         process.waitUntilExit()
@@ -110,23 +128,60 @@ struct AgentContract {
         XCTAssertThrowsError(try AgentClient.get(try agent.connect(), path: dir.path, to: { _ in }))
         XCTAssertThrowsError(try AgentClient.get(try agent.connect(), path: remote + ".missing", to: { _ in }))
     }
+
+    func folderRoundTrip() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent("uvm-tree-\(UUID().uuidString.prefix(8))")
+        defer { try? fm.removeItem(at: root) }
+        let site = root.appendingPathComponent("host/site")
+        try fm.createDirectory(at: site.appendingPathComponent("sub/deeper"), withIntermediateDirectories: true)
+        let big = Data((0..<(2 * 1024 * 1024 + 5)).map { UInt8(truncatingIfNeeded: $0 &* 7) })
+        try big.write(to: site.appendingPathComponent("sub/deeper/big.bin"))
+        try Data("hi\n".utf8).write(to: site.appendingPathComponent("a b.txt"))
+        chmod(site.appendingPathComponent("a b.txt").path, 0o750)
+        let guest = root.appendingPathComponent("guest")
+        try fm.createDirectory(at: guest, withIntermediateDirectories: true)
+
+        XCTAssertEqual(try TreeCopy.guestKind(try agent.connect(), guest.path), .directory)
+        XCTAssertEqual(try TreeCopy.guestKind(try agent.connect(), site.appendingPathComponent("a b.txt").path), .file)
+        XCTAssertEqual(try TreeCopy.guestKind(try agent.connect(), guest.appendingPathComponent("none").path), .missing)
+
+        guard case .directory(let into, let intoDir, false) = try CopyRules.plan(
+            source: site.path, sourceKind: .directory, destination: guest.path, destinationKind: .directory) else { return XCTFail() }
+        try TreeCopy.send(into, to: try agent.connect(), into: intoDir, user: me)
+        XCTAssertEqual(try Data(contentsOf: guest.appendingPathComponent("site/sub/deeper/big.bin")), big)
+        XCTAssertEqual(try fm.attributesOfItem(atPath: guest.appendingPathComponent("site/a b.txt").path)[.posixPermissions] as? Int, 0o750)
+
+        let fresh = guest.appendingPathComponent("fresh").path
+        guard case .directory(let contents, let freshDir, true) = try CopyRules.plan(
+            source: site.path + "/.", sourceKind: .directory, destination: fresh, destinationKind: .missing) else { return XCTFail() }
+        try TreeCopy.makeGuestDirectory(try agent.connect(), freshDir, user: me)
+        try TreeCopy.send(contents, to: try agent.connect(), into: freshDir, user: me)
+        XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: fresh + "/sub/deeper/big.bin")), big)
+        XCTAssertThrowsError(try TreeCopy.makeGuestDirectory(try agent.connect(), freshDir, user: me))
+
+        let back = root.appendingPathComponent("back")
+        try fm.createDirectory(at: back, withIntermediateDirectories: true)
+        try TreeCopy.extract(CopyRules.TarSource(directory: guest.path, member: "site"), from: try agent.connect(), user: me, into: back.path)
+        XCTAssertEqual(try Data(contentsOf: back.appendingPathComponent("site/sub/deeper/big.bin")), big)
+        XCTAssertEqual(try Data(contentsOf: back.appendingPathComponent("site/a b.txt")), Data("hi\n".utf8))
+
+        let archive = Collector()
+        try TreeCopy.receive(CopyRules.TarSource(directory: fresh, member: "."), from: try agent.connect(), user: me, to: archive.add)
+        XCTAssertGreaterThan(archive.bytes.count, big.count)
+        XCTAssertThrowsError(try TreeCopy.receive(CopyRules.TarSource(directory: fresh, member: "nothing"), from: try agent.connect(),
+                                                  user: me, to: { _ in }))
+        struct Stop: Error {}
+        XCTAssertThrowsError(try TreeCopy.receive(CopyRules.TarSource(directory: fresh, member: "."), from: try agent.connect(),
+                                                  user: me, to: { _ in throw Stop() })) { XCTAssertTrue($0 is Stop) }
+    }
 }
 
-/// uvm's own agent, built by swift build.
 final class AgentIntegrationTests: XCTestCase {
     var agent: AgentProcess!
     var contract: AgentContract { AgentContract(agent: agent) }
 
-    override func setUpWithError() throws {
-        let here = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
-        let candidates = [here, here.deletingLastPathComponent(), here.deletingLastPathComponent().deletingLastPathComponent(),
-                          here.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()]
-            .map { $0.appendingPathComponent("uvm-agent") }
-        guard let executable = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
-            throw XCTSkip("uvm-agent not built (run swift build first)")
-        }
-        agent = try AgentProcess(executable: executable) { ["--unix", $0] }
-    }
+    override func setUpWithError() throws { agent = try AgentProcess.uvmAgent() }
 
     override func tearDown() { agent?.stop() }
 
@@ -138,19 +193,14 @@ final class AgentIntegrationTests: XCTestCase {
     func testSignal() throws { try contract.signalEndsCommand() }
     func testMissingCommand() throws { try contract.missingCommand() }
     func testPutAndGet() throws { try contract.putAndGet() }
+    func testFolderRoundTrip() throws { try contract.folderRoundTrip() }
 }
 
-/// The recovery base's agent (vmm/guest/agent.c, `make build/agent-linux`), named by UVM_GUEST_AGENT.
 final class GuestAgentIntegrationTests: XCTestCase {
     var agent: AgentProcess!
     var contract: AgentContract { AgentContract(agent: agent) }
 
-    override func setUpWithError() throws {
-        guard let path = ProcessInfo.processInfo.environment["UVM_GUEST_AGENT"] else {
-            throw XCTSkip("UVM_GUEST_AGENT not set")
-        }
-        agent = try AgentProcess(executable: URL(fileURLWithPath: path)) { ["agent", "--unix", $0, "--no-vsock"] }
-    }
+    override func setUpWithError() throws { agent = try AgentProcess.guestAgent() }
 
     override func tearDown() { agent?.stop() }
 
@@ -162,6 +212,7 @@ final class GuestAgentIntegrationTests: XCTestCase {
     func testSignal() throws { try contract.signalEndsCommand() }
     func testMissingCommand() throws { try contract.missingCommand() }
     func testPutAndGet() throws { try contract.putAndGet() }
+    func testFolderRoundTrip() throws { try contract.folderRoundTrip() }
 }
 
 final class Collector: @unchecked Sendable {

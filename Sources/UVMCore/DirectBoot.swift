@@ -24,6 +24,9 @@ public enum DirectBoot {
         public var base: URL
         public var vmDirectory: URL
         public var disks: [Disk]
+        /// Folders of the host, each a virtio-fs device named by its tag.
+        public var shares: [Share]
+        public var ports: [PublishedPort]
         public var cpus: Int
         public var memoryMB: Int
         public var systemID: String
@@ -31,12 +34,14 @@ public enum DirectBoot {
         public var bootArguments: String?
         public var environment: [String: String]
 
-        public init(uvmStart: URL, base: URL, vmDirectory: URL, disks: [Disk] = [], cpus: Int, memoryMB: Int,
-                    systemID: String, network: Bool = false, bootArguments: String? = nil, environment: [String: String] = [:]) {
+        public init(uvmStart: URL, base: URL, vmDirectory: URL, disks: [Disk] = [], shares: [Share] = [], ports: [PublishedPort] = [],
+                    cpus: Int, memoryMB: Int, systemID: String, network: Bool = false, bootArguments: String? = nil, environment: [String: String] = [:]) {
             self.uvmStart = uvmStart
             self.base = base
             self.vmDirectory = vmDirectory
             self.disks = disks
+            self.shares = shares
+            self.ports = ports
             self.cpus = cpus
             self.memoryMB = memoryMB
             self.systemID = systemID
@@ -59,6 +64,11 @@ public enum DirectBoot {
             if network { env["NET"] = "1" } else { env.removeValue(forKey: "NET") }
             if let bootArguments { env["BOOT_ARGS"] = bootArguments }
             if !disks.isEmpty { env["DISKS"] = disks.map { $0.readOnly ? "\($0.path):ro" : $0.path }.joined(separator: ",") }
+            // Always set, so that the caller's own environment shares nothing.
+            env["SHARES"] = shares.map { share in
+                "\(share.tag)=\(share.hostPath)\(share.readOnly ? ":ro" : share.hostPath.hasSuffix(":ro") ? "/" : "")"
+            }.joined(separator: "\n")
+            env["PORTS"] = ports.map(\.description).joined(separator: " ")
             return env
         }
 
@@ -117,8 +127,31 @@ public enum DirectBoot {
         return env
     }
 
+    /// The VMM's lines about its ports: "uvm-vmm: port 127.0.0.1:49152 -> 80".
+    public static func publishedPorts(log: String) -> [PublishedPort] {
+        log.split(whereSeparator: \.isNewline).flatMap { line -> [PublishedPort] in
+            let words = line.split(separator: " ")
+            guard words.count == 5, words[0] == "uvm-vmm:", words[1] == "port", words[3] == "->" else { return [] }
+            return (try? PublishedPort.parse("\(words[2]):\(words[4])")) ?? []
+        }
+    }
+
+    /// Why a port couldn't be published: "uvm-vmm: cannot publish port 127.0.0.1:8080: Address already in use".
+    static func portFailure(log: String) -> String? {
+        log.split(whereSeparator: \.isNewline).last { $0.hasPrefix("uvm-vmm: cannot publish") }.map { String($0.dropFirst("uvm-vmm: ".count)) }
+    }
+
     /// A 16-byte system id as uvm-vmm takes it (32 hex digits), new for each instance.
     /// The VMM's own account of the kernel driver list it used: "N left out" with a short list, "all" without one.
+    public static func timingLines(log: String) -> [String] {
+        log.split(separator: "\n").compactMap { line in
+            for key in ["uvm-vmm: uvm's own preparation", "uvm-vmm: kernel drivers:"] {
+                if let r = line.range(of: key) { return String(line[r.lowerBound...]) }
+            }
+            return nil
+        }
+    }
+
     public static func kextSummary(log: String) -> String {
         for line in log.split(separator: "\n").reversed() {
             if let r = line.range(of: "kcboot: ") {
@@ -130,13 +163,47 @@ public enum DirectBoot {
         return ""
     }
 
+    /// The VMM gives up at once on a disk it can't lock, and the Mac holds a disk image for a moment after hdiutil
+    /// detaches it. Waits up to `timeout` for the lock the VMM will take, then names the disk.
+    public static func waitForDisk(_ path: String, readOnly: Bool, timeout: TimeInterval = 10) throws {
+        let deadline = Date().addingTimeInterval(timeout)
+        while true {
+            let fd = open(path, readOnly ? O_RDONLY : O_RDWR)
+            if fd < 0 { throw UVMError("can't open \(path): \(String(cString: strerror(errno)))") }
+            let locked = flock(fd, LOCK_NB | (readOnly ? LOCK_SH : LOCK_EX)) == 0
+            close(fd)
+            if locked { return }
+            if Date() >= deadline {
+                throw UVMError("\(path) is still in use on this Mac (another VM, or hdiutil hasn't let go of it); try again in a moment", tag: "disk-busy")
+            }
+            usleep(200_000)
+        }
+    }
+
+    /// Intel Macs that run macOS 26 themselves don't start VMs with today's VMM; macOS 15 hosts are tested.
+    /// UVM_VMM_ANY_HOST=1 tries anyway.
+    public static func hostRefusal(hostMajor: Int, environment: [String: String] = ProcessInfo.processInfo.environment) -> String? {
+        guard hostMajor >= 26, environment["UVM_VMM_ANY_HOST"] != "1" else { return nil }
+        return "VMs on the macOS recovery base don't start yet on Intel Macs that run macOS \(hostMajor); uvm is tested on Intel Macs with macOS 15 (UVM_VMM_ANY_HOST=1 tries anyway)"
+    }
+
+    /// One signature for the library cache: the two-part form isn't safe yet in the first moments after a start.
+    public static let cacheEnvironment = ["UVM_VMM_CACHE_LATER": "0"]
+
+    public static let volumesRefusal = "-v isn't available yet for images on the macOS recovery base, but for a read-only folder by name (-v HOST_DIR:NAME:ro, a disk at /Volumes/NAME); copy files in with `uvm cp`"
+
+    /// The recovery base takes a folder only as a read-only disk named by its tag, made at each start.
+    public static func sharesRefusal(_ shares: [Share]) -> String? {
+        shares.contains { $0.guestPath != nil || !$0.readOnly } ? volumesRefusal : nil
+    }
+
     public static func newSystemID() -> String {
         (0..<16).map { _ in String(format: "%02x", UInt8.random(in: 0...255)) }.joined()
     }
 
     /// How uvm-start ended (exit codes documented at the top of uvm-start.c).
     public enum Exit: Equatable, Sendable, CustomStringConvertible {
-        case poweredOff, badArguments, reset, tripleFault, vmmFailed, vmmNotRun, forcedOff
+        case poweredOff, badArguments, reset, tripleFault, vmmFailed, vmmNotRun, forcedOff, portTaken
         case signal(Int32)
         case other(Int32)
 
@@ -149,6 +216,7 @@ public enum DirectBoot {
             case 12: self = .vmmFailed
             case 13: self = .vmmNotRun
             case 14: self = .forcedOff
+            case 15: self = .portTaken
             case 129...191: self = .signal(code - 128)
             default: self = .other(code)
             }
@@ -168,6 +236,7 @@ public enum DirectBoot {
             case .vmmFailed: return "the VMM failed"
             case .vmmNotRun: return "the VMM could not be run"
             case .forcedOff: return "the VM was powered off by force"
+            case .portTaken: return "a port of this Mac can't be published"
             case .signal(let s): return "uvm-start was killed by signal \(s)"
             case .other(let c): return "uvm-start exited with status \(c)"
             }
@@ -176,7 +245,7 @@ public enum DirectBoot {
         /// Worth a second start: the guest didn't come up, but uvm's inputs were fine.
         public var retryable: Bool {
             switch self {
-            case .badArguments, .vmmNotRun: return false
+            case .badArguments, .vmmNotRun, .portTaken: return false
             default: return true
             }
         }
@@ -442,6 +511,10 @@ public struct DirectBootSupervisor {
             } else {
                 exit = process.stopForGood()
                 reason = "no answer from the guest within \(Int(deadline)) s"
+            }
+            if exit == .portTaken {
+                let log = (try? String(contentsOf: spec.vmDirectory.appendingPathComponent("vmm.err"), encoding: .utf8)) ?? ""
+                throw UVMError(DirectBoot.portFailure(log: log) ?? exit.description, tag: "port-taken")
             }
             let kept = keepLogs(attempt: attempt)
             reasons.append("try \(attempt): \(reason)")

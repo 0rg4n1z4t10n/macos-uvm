@@ -126,19 +126,10 @@ public struct ImageTransfer: Sendable {
                      progress: ProgressHandler? = nil) async throws -> String {
         let ref = try reference.requireRemote()
         let client = try RegistryClient(reference: ref)
-        var config = try bundle.config()
-        // Never publish per-instance identity.
-        config.macAddress = nil
+        let config = try bundle.config()
         let sources = try Self.pushSources(bundle: bundle, config: config)
         let files = try sources.map { try DiskFile(url: $0.url, writable: false) }
         let sizes = files.map(\.size)
-        for (source, size) in zip(sources, sizes) {
-            if let name = source.name {
-                config.disks[config.disks.firstIndex { $0.name == name }!].size = size
-            } else {
-                config.diskSize = size
-            }
-        }
 
         let names = sources.map(\.name)
         let items = sources.indices.flatMap { disk in
@@ -180,16 +171,10 @@ public struct ImageTransfer: Sendable {
             throw UVMError.notFound("\(bundle.nvramURL.path) (Apple silicon images need their auxiliary storage)")
         }
 
-        let configData = try JSON.encoder().encode(config)
+        let (configData, annotations) = try Self.pushedConfig(config, diskSizes: zip(sources.map(\.name), sizes).map { ($0, $1) })
         let configDigest = Digest.sha256(configData)
         try await client.pushBlob(configData, digest: configDigest)
 
-        // No push timestamp: the same image always pushes to the same digest.
-        var annotations: [String: String] = [:]
-        if config.base == nil { annotations[Annotation.diskSize] = String(config.diskSize) }
-        if let created = config.created { annotations[Annotation.created] = ISO8601DateFormatter().string(from: created) }
-        for (k, v) in config.labels { annotations[k] = v }
-        if let base = config.base { annotations[Annotation.base] = base.reference }
         let manifest = OCIManifest(
             config: Descriptor(mediaType: MediaType.config, digest: configDigest, size: Int64(configData.count)),
             layers: layers, annotations: annotations)
@@ -205,6 +190,27 @@ public struct ImageTransfer: Sendable {
             try await updateIndex(client: client, tag: tag, entry: entry, arch: Arch.normalize(config.arch))
         }
         return digest
+    }
+
+    /// The image config and the manifest's annotations that a push uploads. They come from config.json alone: image.json,
+    /// which holds the uvm.yaml's ports: and volumes: of the Mac that built the image, is never pushed.
+    static func pushedConfig(_ config: VMConfig, diskSizes: [(name: String?, size: UInt64)]) throws -> (data: Data, annotations: [String: String]) {
+        var config = config
+        config.macAddress = nil
+        for (name, size) in diskSizes {
+            if let name {
+                config.disks[config.disks.firstIndex { $0.name == name }!].size = size
+            } else {
+                config.diskSize = size
+            }
+        }
+        // No push timestamp: the same image always pushes to the same digest.
+        var annotations: [String: String] = [:]
+        if config.base == nil { annotations[Annotation.diskSize] = String(config.diskSize) }
+        if let created = config.created { annotations[Annotation.created] = ISO8601DateFormatter().string(from: created) }
+        for (k, v) in config.labels { annotations[k] = v }
+        if let base = config.base { annotations[Annotation.base] = base.reference }
+        return (try JSON.encoder().encode(config), annotations)
     }
 
     /// The disk files a push reads: disk.img (unless the image has a base) and each named disk.

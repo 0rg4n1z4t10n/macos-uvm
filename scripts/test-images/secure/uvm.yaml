@@ -1,0 +1,6 @@
+# A secure image: its own base for the stock kernel's security checks, which are on at every start.
+from: recovery
+secure: true
+disk: 256MiB
+provision:
+  - run: csrutil status > built-secure.txt 2>&1; sysctl -n kern.bootargs >> built-secure.txt

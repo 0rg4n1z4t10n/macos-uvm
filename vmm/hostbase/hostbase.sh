@@ -4,16 +4,17 @@
 #   hostbase.sh image DIR [small|full]   make an image that holds its own kernel and files, for any Intel Mac
 #   hostbase.sh boot DIR VMDIR       start a VM from such an image
 #   hostbase.sh stop VMDIR
-# DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file taken.
+# DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file taken
+# (none with build/no-sums, for the test sessions: hashing takes as long as the copy).
 # Env: BUILD (refuse a Mac with another build of macOS, such as 24H241), those of ci/direct-boot.sh (CPUS, MEM, NET, NETKEY, BOOT_ARGS ...), CACHE (where maps are kept, one for each
 # version of macOS), KERNEL (a kernel collection to use in place of the host's), CACHE_HASHES (later: the library cache's signature in two parts,
-# for a VMM that starts the kernel itself; code: in one; hostfs.c has more).
+# for a VMM that starts the kernel itself; code: in one, the default; hostfs.c has more), KEEP and JOB (base-spec.sh recovery).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 hostfs=${HOSTFS:-$here/build/hostfs}
 kernel=${KERNEL:-/System/Library/KernelCollections/BootKernelExtensions.kc}
 CACHE=${CACHE:-$HOME/Library/Caches/macos-uvm/host}
-export CACHE_HASHES=${CACHE_HASHES:-later}
+export CACHE_HASHES=${CACHE_HASHES:-code}
 [ -x "$hostfs" ] || make -s -C "$here"
 if [ -n "${BUILD:-}" ] && [ "$(sw_vers -buildVersion)" != "$BUILD" ]; then
   echo "this Mac has build $(sw_vers -buildVersion) of macOS, not $BUILD" >&2; exit 3
@@ -29,9 +30,13 @@ make_base() { # KIND WHAT DIR
   WORK=$new/work "$here/base-spec.sh" "$2" > "$new/spec"
   "$hostfs" map "$new/spec" "$new/disk.map" > "$new/disk.json"
   if [ "$1" = image ]; then
-    "$hostfs" copy "$new/disk.map" "$new/disk.img"
-    { "$hostfs" list "$new/disk.map" | cut -f2-; echo "$kernel"; } | tr '\n' '\0' |
-      xargs -0 shasum -a 256 | LC_ALL=C sort -k2 > "$new/sources.sha256"
+    if [ -e "$here/build/no-sums" ]; then
+      HOSTFS_COPIERS=${HOSTFS_COPIERS:-4} "$hostfs" copy "$new/disk.map" "$new/disk.img"; : > "$new/sources.sha256"
+    else
+      "$hostfs" copy "$new/disk.map" "$new/disk.img"
+      { "$hostfs" list "$new/disk.map" | cut -f2-; echo "$kernel"; } | tr '\n' '\0' |
+        xargs -0 shasum -a 256 | LC_ALL=C sort -k2 > "$new/sources.sha256"
+    fi
     rm -rf "$new/disk.map" "$new/work"
   fi
   [ "$1" = map ] || { cp "$kernel" "$new/boot.kc"; chmod u+w "$new/boot.kc"; }

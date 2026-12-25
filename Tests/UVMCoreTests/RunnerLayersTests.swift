@@ -121,6 +121,13 @@ final class RunnerStartTests: XCTestCase {
         XCTAssertEqual(c.defaultUser, "root")
         XCTAssertEqual(c.arch, Arch.amd64)
     }
+
+    func testRecoveryBaseTakesOnlyReadOnlyFoldersByName() throws {
+        XCTAssertNil(DirectBoot.sharesRefusal([try Share.parse("/tmp/config:uvm-runner:ro")]))
+        XCTAssertNil(DirectBoot.sharesRefusal([]))
+        XCTAssertEqual(DirectBoot.sharesRefusal([try Share.parse("/tmp/config:uvm-runner")]), DirectBoot.volumesRefusal)
+        XCTAssertEqual(DirectBoot.sharesRefusal([try Share.parse("/tmp/src:/src:ro")]), DirectBoot.volumesRefusal)
+    }
 }
 
 final class ManifestServicesTests: XCTestCase {

@@ -8,7 +8,8 @@
 #include <stddef.h>
 #include <string.h>
 
-kern_return_t host_get_io_main(host_t host, mach_port_t *port);
+/* macOS 11 and 12 have this name only, later ones both. */
+kern_return_t host_get_io_master(host_t host, mach_port_t *port);
 mach_port_t mig_get_reply_port(void);
 
 /* Two calls of XNU's osfmk/device/device.defs (subsystem 2800), written out so that IOKit and
@@ -97,7 +98,7 @@ int net_name_interfaces(void)
     static mach_port_t io, stack;
     kern_return_t kr;
 
-    if (!io && (kr = host_get_io_main(mach_host_self(), &io)) != KERN_SUCCESS)
+    if (!io && (kr = host_get_io_master(mach_host_self(), &io)) != KERN_SUCCESS)
         return kr;
     if (!stack) {
         union match_msg m = { 0 };

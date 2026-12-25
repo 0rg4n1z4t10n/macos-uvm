@@ -10,3 +10,9 @@ launchd (`kill -USR1 1` or `uvm.launchd=1`) no longer starts Apple's jobs unless
 on them, such as one that ran `hdiutil` or `codesign -v` after the switch, adds `services: [disk-images]`, `services:
 [code-signing]` or `services: [all]` to its uvm.yaml. Every Mac makes its base again on the first build or start after the
 update.
+
+## A read-only folder for a VM on the recovery base
+
+`uvm run -v HOST_DIR:TAG:ro` on an image on the macOS recovery base gives the VM a read-only disk made from the folder at each
+start, at `/Volumes/TAG`, which is how uvm-runner hands a VM its one-time runner config. Other forms of `-v` are still refused
+there before a VM starts.

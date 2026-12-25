@@ -114,7 +114,7 @@ public final class ImageBuilder {
         for (k, v) in manifest.labels { config.labels[k] = v }
         try bundle.writeConfig(config)
         let image = try store.commitImage(from: staging, as: tag,
-                                          meta: ImageMeta(reference: tag.description, source: describeSource()))
+                                          meta: ImageMeta(reference: tag.description, source: describeSource(), run: manifest.run))
         log("built \(tag) in \(Self.seconds(since: started))")
         return image
     }

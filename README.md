@@ -27,7 +27,9 @@ uvm run -d --name dev ghcr.io/0rg4n1z4t10n/macos-minimal:latest      # backgroun
 uvm shell dev                                                        # interactive login shell
 uvm exec dev -- xcodebuild -version                                  # stdin/stdout/exit code pass through
 uvm run --graphics --name gui IMAGE                                  # with a window
+uvm cp ./project dev:/Users/admin/                                   # files or folders, both ways, docker cp's rules
 uvm ls                                                               # BOOT column = seconds to agent ready
+uvm stop dev && uvm start dev                                        # boots dev's own disk again (uvm restart dev)
 uvm stop dev && uvm rm dev
 ```
 
@@ -39,8 +41,23 @@ The PKG also installs the example manifests: `uvm build --example minimal -t NAM
 builds the trimmed base, `uvm build --example runner -t NAME` the runner image
 (files in /usr/local/share/macos-uvm).
 
-Shared folders: `-v HOST_DIR[:TAG][:ro]` shows up in the guest at
-`/Volumes/My Shared Files/TAG`.
+Shared folders: `-v HOST_DIR:GUEST_DIR[:ro]` is the live folder, to read and write
+unless `:ro` is there. With `-v HOST_DIR[:TAG][:ro]` it is at
+`/Volumes/My Shared Files/TAG`. Images on the macOS recovery base (Intel) take only
+`-v HOST_DIR:TAG:ro`, a read-only disk made from the folder at each start, at `/Volumes/TAG`
+(how uvm-runner hands a VM its one-time config); they refuse other `-v` for now, and `uvm build`
+refuses `volumes:` for them: copy files in with `uvm cp`.
+
+Ports: `-p 8080:80` publishes the guest's TCP port 80 at the Mac's
+127.0.0.1:8080, without a network card or `sudo`. Unlike docker's it is not on every
+network interface unless you write `-p 0.0.0.0:8080:80`. `-p 80` takes any free port;
+`uvm port NAME` and `uvm ps` say which. No UDP. On Apple silicon the image needs an
+agent of this version: build older images again.
+
+`ports:` and `volumes:` in uvm.yaml, written the same way, are what `uvm run` uses for
+the image without being asked. They stay with the image on the Mac that built it
+and never go to a registry: an image that you pull opens no port and shares no folder
+unless you say so with `-p` and `-v`. `uvm build` says so when a uvm.yaml has them.
 
 ## Build images
 
@@ -51,6 +68,8 @@ cpus: 4
 memory: 4GiB
 disk: 48GiB
 user: { name: admin, password: admin, autologin: false }
+ports: ["8080:80"]           # run options of this Mac, not pushed (see "Shared folders")
+volumes: [".:/src:ro"]
 provision:
   - offline: ./strip.sh      # host-side, guest Data volume at $UVM_DATA, before boot
   - disable: [system/com.apple.metadata.mds, user/com.apple.Siri.agent]
@@ -133,9 +152,24 @@ uvm push ghcr.io/ORG/hello:1
   signed by a developer, ad hoc or not at all. `uvm run --code-signing-checks`, or
   `code-signing-checks: true` in uvm.yaml for every start of an image and its build
   steps, turns them back on; programs signed by a developer then also need Apple's
-  services in the image (`layer: {services: ...}`). System Integrity Protection, Apple's
-  own signature on the shared library cache and a few others have no switch yet. Every
-  check is in [docs/boot-decisions.md](docs/boot-decisions.md), "Protections that are off by default".
+  services in the image (`layer: {services: ...}`).
+- **Security checks back on:** `secure: true` in uvm.yaml makes a second base for the
+  image (about a minute, once per Mac; the default base stays) and starts every VM of it,
+  and its build steps, with the stock kernel's checks on. `uvm run --secure` asks for them
+  for one run of such an image. On: AMFI deciding about each program as on a Mac, System
+  Integrity Protection except its protection of system files, hashes for all of the shared
+  library cache, libnetwork as Apple made it, Apple's limit on locked memory, the kernel's
+  start code freed, no boot argument that turns a check off, and amfid, trustd and dirhelper
+  running under Apple's launchd. Still off: SIP's protection of system files (our process 1
+  is signed ad hoc), the system disk's seal, Apple's signature on the kernel at each start
+  (it is checked once, on the recovery image, before the base is made; a failed check makes
+  no base), the kernel's random address, uvm's network entitlement, uvm's signature on the
+  library cache in place of Apple's, tccd and securityd. It costs little at start (2.93
+  against 2.90 s to the first command on a GitHub Mac, about 30 MB more memory); a program
+  signed by a developer takes about 3.7 s on its first run while amfid and trustd check it.
+  An image whose base wasn't made with `secure: true` is refused, never started with fewer
+  checks. Every check is in [docs/boot-decisions.md](docs/boot-decisions.md),
+  "Protections that are off by default".
 
 ## Registries
 
@@ -156,13 +190,18 @@ images (ghcr.io/cirruslabs/...) can be pulled too (experimental). Details:
 
 | | |
 |---|---|
-| `run`, `exec`, `shell`, `cp`, `stop`, `rm`, `ls`, `ip`, `logs` | instances |
+| `run`, `exec`, `shell`, `cp`, `stop`, `kill`, `wait`, `rm`, `ls` (`ps`), `ip`, `logs` | instances |
 | `build`, `pull`, `push`, `images`, `tag`, `rmi`, `inspect`, `import` | images |
 | `login`, `logout`, `prune` | housekeeping |
 
 Exit codes: 0 ok, 1 failure, 2 usage, 3 not found, 4 name in use,
 75 macOS VM limit reached (Apple allows two macOS VMs per Mac). `uvm run`
 and `uvm exec` with a command exit with the command's status.
+
+The flags follow docker's where they mean the same: `run -d IMAGE -- COMMAND` runs
+the command in the background and `uvm logs [-f] [-n N] NAME` prints its output;
+`-e`, `--env-file`, `-w`, `-u`, `-t`, `-i` on `run` and `exec`; `exec -d`; `ps -a -q`;
+`images -q`; `stop -t SECONDS`; `rmi -f`; `wait NAME` prints the command's exit status.
 
 State lives in `~/Library/Application Support/macos-uvm` (`UVM_HOME` to move it).
 

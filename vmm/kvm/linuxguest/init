@@ -40,6 +40,13 @@ wanted() {
 while read -r ko; do insmod /mod/$ko || echo "insmod $ko failed"; done < /mod/order
 ip link set lo up
 export cpus gateway
+if [ -n "$ports" ]; then
+	tool serve tcp:127.0.0.1:80 &
+	tool serve tcp6:::1:81 &
+	tool trips tcp:127.0.0.1:80 1 > /dev/null
+	tool trips tcp6:::1:81 1 > /dev/null
+	agent &
+fi
 echo "linux $(uname -r) up $(cut -d' ' -f1 /proc/uptime) s, $(nproc) CPUs, $(awk '/MemTotal/ { print $2 }' /proc/meminfo) KB"
 
 if [ "$mode" = reboot ]; then
@@ -78,13 +85,14 @@ if [ -n "$vsock" ]; then
 		wanted "$1" || return 0
 		echo "ready $1"
 		[ "$1" != vsock-load ] || check vsock-load 60 vsock_load $vsock
-		read -t 60 -r line
+		read -t "${patience:-60}" -r line || line="nothing from the host in ${patience:-60} s"
 		case $line in ok*) result ok "$1" "${line#ok}" ;; *) result FAIL "$1" "$line" ;; esac
 	}
 	check vsock-trips 40 tool trips vsock:2:$vsock 1000
 	check vsock-calls 40 tool calls vsock:2:$vsock 300
 	from_host vsock-from-host
 	from_host vsock-load
+	if [ -n "$ports" ]; then for name in ports-early ports ports-load; do from_host $name; done; fi
 else result skip vsock; fi
 if [ -n "$hvc" ]; then check virtio-console 60 tool echo file:/dev/hvc0 300000
 else result skip virtio-console; fi

@@ -1,6 +1,7 @@
 #ifndef CUVMSHIMS_H
 #define CUVMSHIMS_H
 
+#include <stddef.h>
 #include <stdint.h>
 #include <sys/types.h>
 
@@ -14,6 +15,23 @@ int uvm_vsock_listen(uint32_t port, int backlog);
 
 /// Creates a TCP listening socket on all IPv4 addresses. Returns the fd or -1.
 int uvm_tcp_listen(uint16_t port, int backlog);
+
+/// Listens on a numeric IPv4 or IPv6 address (`backlog` > 0), or connects to it (0). Returns the fd, or -1 with errno
+/// set (EINVAL for a name).
+int uvm_tcp_open(const char *address, uint16_t port, int backlog);
+
+/// The port a TCP socket is bound to, 0 on error.
+uint16_t uvm_tcp_port(int fd);
+
+/// Closes a TCP connection so that the other side sees it break off, not end.
+void uvm_tcp_reset(int fd);
+
+/// Carries bytes between a TCP connection and a tunnel to the other machine (vsock or a Unix socket) until both
+/// directions have ended, and closes both. Each direction ends on its own; a connection that breaks off on one side
+/// does on the other. `first` goes to the TCP connection ahead of what the tunnel brings. The tunnel is closed only
+/// `linger_ms` after an orderly end, as closing a vsock can cost the host what it hasn't taken yet.
+/// Returns 0 after an orderly end.
+int uvm_relay(int tcp, int tunnel, const void *first, size_t length, unsigned linger_ms);
 
 /// Spawns `path` with `argv` and `envp` (both NULL-terminated).
 /// If `use_pty` is non-zero, the child gets a new session with a pseudo-terminal

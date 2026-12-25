@@ -3,7 +3,8 @@
 # an Intel Mac: build examples/recovery, push it to REF, delete it, pull it back
 # (the base disk is made on this Mac, not downloaded from the registry), run a
 # command in it and check its output and exit code.
-# QUICK=1 is the short check for every release: one build, runs, an exec and a stop, no rebuild, push, pull or cp.
+# QUICK=1 is the short check for every release: one build, runs, an exec, cp, ports, start/restart and a stop; no rebuild,
+# push or pull.
 # Env: PUSH=1 to push to REF (a registry reference) and pull it back, with registry credentials (GITHUB_TOKEN
 # for ghcr.io); otherwise push --dry-run lists the layers' files and the local image is run.
 set -uo pipefail
@@ -105,6 +106,17 @@ else
   IMG=local/recovery-test
 fi
 
+before=$(uvm ps -a -q | sort | tr '\n' ' ')
+t0=$(python3 -c 'import time; print(time.time())')
+out=$(uvm run --rm -v /tmp:/mnt "$IMG" -- true 2>&1); st=$?; s=$(t "$t0")
+echo "$out"
+check "-v is refused before a VM starts, exit $st ($s s)" '[ $st = 2 ] && grep -q "isn.t available yet" <<< "$out" && awk "BEGIN{exit !($s < 10)}" && [ "$(uvm ps -a -q | sort | tr "\n" " ")" = "$before" ]'
+vol=$(mktemp -d); cp "$here/examples/recovery/"* "$vol/"; printf 'volumes: [".:/src"]\n' >> "$vol/uvm.yaml"
+out=$(uvm build -t local/volumes-refused "$vol" 2>&1); st=$?
+echo "$out" | tail -2
+check "build refuses volumes: on from: recovery, exit $st" '[ $st = 2 ] && grep -q "volumes: isn.t available yet" <<< "$out" && ! uvm images -q | grep -q volumes-refused'
+rm -rf "$vol"
+
 t0=$(python3 -c 'import time; print(time.time())')
 out=$(uvm run --rm --timing "$IMG" -- /Volumes/uvmdata/bin/hello.sh 7 2>&1); st=$?
 echo "$out"
@@ -149,10 +161,92 @@ check "cp into the instance (its own writable disk)" '[ $st = 0 ] && [ "$out" = 
 uvm cp rt:/Volumes/uvmdata/built.txt cp-out.txt; st=$?
 check "cp out of the instance" '[ $st = 0 ] && grep -q "hello from macOS" cp-out.txt'
 fi
+rm -rf cpdir cp-a cp-b; mkdir -p cpdir/sub; echo top > cpdir/a.txt; echo deep > cpdir/sub/b.txt
+w=/Volumes/uvmwork
+uvm cp cpdir rt:$w/tree > /dev/null; st=$?
+uvm cp cpdir rt:$w/tree > /dev/null; st2=$?
+out=$(uvm exec rt -- /bin/sh -c "cat $w/tree/sub/b.txt $w/tree/cpdir/a.txt" 2>&1)
+check "cp of a folder in: a new path becomes the folder, an existing folder gets it inside" '[ $st = 0 ] && [ $st2 = 0 ] && [ "$(echo $out)" = "deep top" ]'
+uvm exec rt -- /bin/mkdir $w/flat; uvm cp cpdir/. rt:$w/flat > /dev/null; st=$?
+out=$(uvm exec rt -- /bin/ls $w/flat 2>&1)
+check "cp of SRC/. in copies only what is inside" '[ $st = 0 ] && [ "$(echo $out)" = "a.txt sub" ]'
+uvm cp rt:$w/tree cp-a; st=$?; mkdir cp-b; uvm cp rt:$w/tree/. cp-b; st2=$?
+check "cp of a folder out, and of SRC/. into an existing folder" '[ $st = 0 ] && [ $st2 = 0 ] && [ "$(cat cp-a/sub/b.txt cp-b/a.txt cp-b/cpdir/a.txt | tr "\n" " ")" = "deep top top " ] && [ ! -e cp-b/tree ]'
+uvm cp rt:$w/tree - > cp-tree.tar; st=$?
+tar tf cp-tree.tar | sort > cp-tree.txt; cat cp-tree.txt | tr '\n' ' '; echo
+check "cp of a folder out to - writes a tar archive" '[ $st = 0 ] && grep -q "tree/sub/b.txt$" cp-tree.txt && grep -q "tree/cpdir/a.txt$" cp-tree.txt'
 t0=$(python3 -c 'import time; print(time.time())')
 uvm stop rt; st=$?
 check "stop through the agent ($(t "$t0") s)" '[ $st = 0 ]'
 uvm rm rt
+
+cat > port-server.c <<'C'
+#include <netinet/in.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <unistd.h>
+
+int main(int argc, char **argv) {
+	int s = socket(AF_INET, SOCK_STREAM, 0), one = 1;
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons(atoi(argv[1])), .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
+	setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
+	if (argc < 2 || bind(s, (struct sockaddr *)&a, sizeof(a)) || listen(s, 16)) { perror("port-server"); return 1; }
+	for (;;) {
+		char msg[64], buf[512];
+		struct timeval tv = { 5, 0 };
+		int c = accept(s, NULL, NULL);
+		if (c < 0) continue;
+		write(c, msg, snprintf(msg, sizeof(msg), "uvm-port-ok %s\n", argv[1]));
+		shutdown(c, SHUT_WR);
+		setsockopt(c, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+		while (read(c, buf, sizeof(buf)) > 0) ;
+		close(c);
+	}
+}
+C
+srv=(/Volumes/uvmwork/port-server 8081)
+if cc -O2 -mmacosx-version-min=11.0 -o port-server port-server.c > port-server.log 2>&1; then
+  codesign -s - -f port-server > /dev/null 2>&1; src=./port-server; echo "INFO: the guest's TCP server is port-server.c, built here"
+elif [ -n "$node" ]; then
+  src=$node; srv=(/Volumes/uvmwork/port-server -e 'require("net").createServer(s => s.end("uvm-port-ok 8081\n")).listen(8081, "127.0.0.1")')
+  echo "INFO: no compiler ($(tail -1 port-server.log)); the guest's TCP server is the runner's Node"
+else
+  src=
+fi
+serve() { [ -n "$src" ] && uvm cp "$src" "$1:/Volumes/uvmwork/port-server" > /dev/null && uvm exec -d "$1" -- "${srv[@]}" > /dev/null; }
+answer() { local i; for i in $(seq 100); do curl -s --http0.9 -m 5 "http://$1/" 2>/dev/null | grep -q "^uvm-port-ok 8081" && return 0; sleep 0.2; done; return 1; }
+started() { local i n=0; for i in $(seq 100); do n=$(uvm logs pt 2>/dev/null | grep -c "^started-pt$"); [ "$n" -ge "$1" ] && break; sleep 0.2; done; echo "$n"; }
+hp=$((20000 + RANDOM % 20000))
+t0=$(python3 -c 'import time; print(time.time())')
+uvm run -d --name pt -p "127.0.0.1:$hp:8081" "$IMG" -- /bin/sh -c 'echo started-pt; exec /bin/sleep 100000'; st=$?
+check "run -d -p with a command ($(t "$t0") s)" '[ $st = 0 ]'
+echo "INFO: recovery's nc: $(uvm exec pt -- /bin/sh -c 'ls /usr/bin/nc 2>&1' 2>&1)"
+t0=$(python3 -c 'import time; print(time.time())')
+serve pt && answer "127.0.0.1:$hp"; st=$?
+check "a published port answers from the guest ($(t "$t0") s after the start of the server's copy)" '[ $st = 0 ]'
+check "uvm port and uvm ps show it" '[ "$(uvm port pt 8081)" = "127.0.0.1:$hp" ] && uvm port pt | grep -qx "8081/tcp -> 127.0.0.1:$hp" && uvm ps | grep -q "127.0.0.1:$hp->8081/tcp"'
+n=$(started 1)
+check "the command's output is in uvm logs ($n time)" '[ "$n" = 1 ]'
+t0=$(python3 -c 'import time; print(time.time())')
+out=$(uvm run -d --name pt2 -p "127.0.0.1:$hp:8081" "$IMG" 2>&1); st=$?; s=$(t "$t0")
+echo "$out"
+check "a second instance on the same host port fails with port-taken, exit $st ($s s)" '[ $st = 1 ] && grep -q "port-taken: cannot publish port 127.0.0.1:$hp" <<< "$out" && ! uvm ps -q | grep -qx pt2'
+uvm rm -f pt2 > /dev/null 2>&1
+t0=$(python3 -c 'import time; print(time.time())')
+uvm restart pt; st=$?; s=$(t "$t0"); n=$(started 2)
+check "restart runs the command again ($n times in uvm logs, $s s)" '[ $st = 0 ] && [ "$n" = 2 ]'
+serve pt
+check "the port answers after restart" 'answer "127.0.0.1:$hp"'
+uvm stop pt; st=$?
+check "a stopped instance publishes nothing" '[ $st = 0 ] && ! curl -s --http0.9 -m 2 "http://127.0.0.1:$hp/" | grep -q uvm-port-ok'
+t0=$(python3 -c 'import time; print(time.time())')
+uvm start pt; st=$?; s=$(t "$t0"); n=$(started 3)
+check "start runs the command again ($n times in uvm logs, $s s)" '[ $st = 0 ] && [ "$n" = 3 ]'
+serve pt
+check "start publishes the port again and it answers" '[ "$(uvm port pt 8081)" = "127.0.0.1:$hp" ] && answer "127.0.0.1:$hp"'
+uvm stop pt; uvm rm pt
 if [ -n "$node" ]; then
   uvm run -d --code-signing-checks --name cs "$IMG"; st=$?
   uvm cp "$node" cs:/Volumes/uvmwork/node

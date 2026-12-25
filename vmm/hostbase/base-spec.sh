@@ -2,15 +2,18 @@
 # Which files of this Mac make a microVM's system: prints a spec for hostfs.
 #   base-spec.sh [full|small|recovery]
 # recovery: all of Apple's recovery system, mounted at ROOT. The disk then has its library cache unpacked and
-# signed again, like repack.sh's and mkrecovery.sh's, but no APFS. launchd starts none of Apple's jobs: their files are in
-# System/Library/LaunchDaemons.uvm-disabled (and LaunchAgents.uvm-disabled), where layers of services take them from, and its
-# job cache keeps only ours, as recovery/launchd-edit.py --keep '^com\.github\.uvm\.' leaves an APFS disk.
+# signed again, like repack.sh's and mkrecovery.sh's, but no APFS. launchd starts none of Apple's jobs but those KEEP names:
+# the others' files are in System/Library/LaunchDaemons.uvm-disabled (and LaunchAgents.uvm-disabled), where layers of services
+# take them from, and its job cache keeps only ours and KEEP's, as recovery/launchd-edit.py --keep leaves an APFS disk.
 # full: all of the host's system. For a VM that reads the host's files as it runs, where a file costs nothing.
 # small: command line tools, their libraries and what those read. For an image that is copied.
 # Env: ROOT (the system to take from, default the running one), GUEST (our guest programs, vmm/guest/build),
 # EXTRA (a file with more lines for the spec), WARM (the list of what process 1 reads ahead, default guest/warm/BUILD.txt),
-# WORK (recovery: a folder for the files it changes, which have to stay until hostfs has read them; default a new one in TMPDIR).
-# Needs nothing a Mac lacks without Xcode's tools: plutil, awk, find.
+# KEEP (recovery: an extended regular expression; Apple's jobs whose label matches it stay in launchd's job cache and in
+# System/Library/LaunchDaemons and LaunchAgents, for mkbase.sh's SECURE=1; default none), JOB (recovery: our jobs that launchd
+# gets, default "agent net dns"), WORK (recovery: a folder for the files it changes, which have to stay until hostfs has read
+# them; default a new one in TMPDIR).
+# Needs nothing a Mac lacks without Xcode's tools: plutil, awk, grep, find.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 root=${ROOT:-} guest=${GUEST:-$here/../guest/build}
@@ -29,17 +32,21 @@ ours() {
   [ -z "${EXTRA:-}" ] || cat "$EXTRA"
 }
 
-# CACHE OUT JOB...: launchd's job cache without the jobs whose label isn't ours, with JOBs in its LaunchDaemons.
+kept_jobs='^com\.github\.uvm\.'"${KEEP:+|$KEEP}"
+keeps() { [ -n "$1" ] && printf '%s\n' "$1" | grep -Eq -- "$kept_jobs"; }
+
+# CACHE OUT JOB...: launchd's job cache without the jobs that keeps() doesn't take, with JOBs in its LaunchDaemons.
+# An entry without a label isn't a job, and stays.
 launchd_cache() {
   local in=$1 out=$2 j; shift 2
   for j; do
     printf '\t\t<key>/System/Library/LaunchDaemons/%s</key>\n' "${j##*/}"
     plutil -convert xml1 -o - "$j" | awk '/^<dict>$/, /^<\/dict>$/ {print "\t\t" $0}'
   done > "$out.ours"
-  plutil -convert xml1 -o - "$in" | awk -v ours="$out.ours" '
+  plutil -convert xml1 -o - "$in" | KEPT="$kept_jobs" awk -v ours="$out.ours" '
     function add(l) { while ((getline l < ours) > 0) print l; close(ours) }
     function flush(i) {
-      if (n && !(entry[2] == "\t\t<dict>" && label != "" && label !~ /^com\.github\.uvm\./)) for (i = 1; i <= n; i++) print entry[i]
+      if (n && !(entry[2] == "\t\t<dict>" && label != "" && label !~ ENVIRON["KEPT"])) for (i = 1; i <= n; i++) print entry[i]
       n = 0; label = ""; next_label = 0
     }
     /^\t<key>.*<\/key>$/ { flush(); section = substr($0, 7, length($0) - 12); print; next }
@@ -54,25 +61,38 @@ launchd_cache() {
       next
     }
     { print }' > "$out.xml"
-  [ "$(grep -c '<key>Label</key>' "$out.xml")" = $# ] || { echo "base-spec.sh: $in keeps jobs that aren't ours" >&2; exit 1; }
+  awk '/^\t\t\t<key>Label<\/key>$/ {getline; sub(/^\t\t\t<string>/, ""); sub(/<\/string>$/, ""); print}' "$out.xml" | while read -r j; do
+    keeps "$j" || { echo "base-spec.sh: $in keeps the job $j" >&2; exit 1; }
+  done
   plutil -convert binary1 -o "$out" "$out.xml"
   rm "$out.ours" "$out.xml"
   touch -r "$in" "$out"
 }
 
-# None of Apple's jobs, ours for the hand-over to launchd (guest/init.c), and what launchd runs at its start for our RAM Data volume.
+# Apple's jobs that KEEP names (none by default), ours for the hand-over to launchd (guest/init.c), and what launchd runs at
+# its start for our RAM Data volume.
 jobs() {
-  local work=${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/uvm-base.XXXXXX")} d f
-  mkdir -p "$work"
+  local work=${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/uvm-base.XXXXXX")} d f xml j ours
+  mkdir -p "$work"; ours=()
+  for j in ${JOB:-agent net dns}; do ours+=("$here/../recovery/com.github.uvm.$j.plist"); done
   for d in LaunchDaemons LaunchAgents; do
     [ -d "$root/System/Library/$d" ] || continue
     line drop "/System/Library/$d"
     line tree "$root/System/Library/$d" "/System/Library/$d.uvm-disabled" all
     line dir "/System/Library/$d"
+    [ -n "${KEEP:-}" ] || continue
+    for f in "$root/System/Library/$d"/*; do
+      [ -f "$f" ] || continue
+      if xml=$(plutil -convert xml1 -o - "$f" 2> /dev/null) && ! keeps "$(printf '%s\n' "$xml" | awk '/^\t<key>Label<\/key>$/ {getline; sub(/^\t<string>/, ""); sub(/<\/string>$/, ""); print; exit}')"; then
+        continue
+      fi
+      line file "$f" "/System/Library/$d/${f##*/}" 644
+      line drop "/System/Library/$d.uvm-disabled/${f##*/}"
+    done
   done
-  for f in agent net dns; do line file "$here/../recovery/com.github.uvm.$f.plist" "/System/Library/LaunchDaemons/com.github.uvm.$f.plist" 644; done
+  for f in "${ours[@]}"; do line file "$f" "/System/Library/LaunchDaemons/${f##*/}" 644; done
   if [ -f "$root/System/Library/xpc/launchd.plist" ]; then
-    launchd_cache "$root/System/Library/xpc/launchd.plist" "$work/launchd.plist" "$here"/../recovery/com.github.uvm.{agent,net,dns}.plist
+    launchd_cache "$root/System/Library/xpc/launchd.plist" "$work/launchd.plist" "${ours[@]}"
     line file "$work/launchd.plist" /System/Library/xpc/launchd.plist 644
   fi
   if [ -d "$root/System/Library/Templates/Data" ]; then

@@ -33,7 +33,7 @@ final class RecoveryBuilder {
         let start = Date()
         let waitForWorkDisk = DirectBootSession.workDiskTemplateInBackground()
         var want: BaseImage?
-        if let sha { want = BaseImage(sha256: sha, size: 0, osVersion: version, recipe: "") }
+        if let sha { want = BaseImage(sha256: sha, size: 0, osVersion: version, recipe: "", layout: manifest.secure ? RecoveryBase.defaultLayout() : nil) }
         let (base, baseDirectory) = try await RecoveryBase.prepare(store: store, want: want, version: version, secure: manifest.secure, log: log)
         log("base \(base.reference) ready after \(Self.seconds(since: start))")
         if manifest.layer.writable, base.layout != BaseImage.hfsKCBoot {
@@ -137,7 +137,8 @@ final class RecoveryBuilder {
         final.disks = manifest.recoveryImageDisks(final.disks)
         try bundle.writeConfig(final)
         let image = try store.saveImage(from: bundle, as: tag,
-                                        meta: ImageMeta(reference: tag.description, source: "build:\(manifest.baseDirectory.path)"))
+                                        meta: ImageMeta(reference: tag.description, source: "build:\(manifest.baseDirectory.path)",
+                                                        run: manifest.run))
         waitForWorkDisk()
         log("built \(tag) in \(Self.seconds(since: start))")
         return image

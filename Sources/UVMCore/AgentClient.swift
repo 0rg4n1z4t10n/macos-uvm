@@ -27,6 +27,13 @@ public enum ControlSocket {
         return readLine(fd: fd) ?? ""
     }
 
+    /// The VM's published ports, with the host ports that were chosen for 0.
+    public static func publishedPorts(_ path: String) throws -> [PublishedPort] {
+        let line = try command(path, "PORTS")
+        guard line == "OK" || line.hasPrefix("OK ") else { throw UVMError("the backend doesn't say which ports it published: \(line)") }
+        return try line.dropFirst(2).split(separator: " ").flatMap { try PublishedPort.parse(String($0)) }
+    }
+
     /// Opens an agent connection through the control socket.
     public static func openAgent(_ path: String) throws -> FrameChannel {
         let fd = try UnixSocket.connect(path: path)

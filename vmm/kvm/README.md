@@ -84,6 +84,21 @@ the `handover-*` checks read what is there the way XNU does: boot_args, the EFI 
 machine's ID, the ACPI and SMBIOS tables, a disk in memory, the empty settings store, and that all memory marked free
 is zero, which `uvm-fresh-memory` promises.
 
+`ring3-instructions` (last, always on) checks that a program in ring 3 cannot end the VM with one instruction, since
+jobs from strangers run in these VMs. It maps a code and a stack page for ring 3, enters it with `iretq` once per
+instruction and prints a `ring3` line with what came back: `vmcall`, `cpuid`, `rdmsr`, `wrmsr`, `in`, `out`, `hlt`,
+`monitor`, `mwait`, `xsetbv`, `invd`, `wbinvd`, the VMX instructions, `getsec`, `rdpmc`, `rdtsc`, `rdtscp` and `int3`.
+Each must give what the CPU gives outside a VM (`#GP(0)` or `#UD`, `#BP` for `int3`, nothing for `cpuid`, `rdtsc` and
+`rdtscp`), with CR4.TSD and CR4.PCE clear (so `rdtsc` runs and `rdpmc` faults) and CR4.OSXSAVE set where the CPU has
+XSAVE (so `xsetbv` gives `#GP`, not `#UD`). Two exceptions: `vmcall` always goes to the hypervisor, which may answer
+`#UD` or `#GP`, and `rdtscp` may give `#UD` where CPUID hides it. If the VM ends on one, `testkernel.sh` names it.
+Under KVM, KVM answers `vmcall` itself (`#GP(0)` from `kvm_amd` under `local-kvm.sh`; KVM's hypercall code puts -1 in
+rax for ring 3, which the check also takes) and never passes it or the VMX instructions to uvm-vmm, so a KVM run
+checks the test and the port, not the macOS path, where Hypervisor.framework hands every `vmcall` and VMX instruction
+from any ring to uvm-vmm. That needs a run of the same kernel on a Mac with the macOS uvm-vmm-core (`-b uvm`; `-d` is
+the `kcboot` start, not a Mac switch, and the kernel has to be built on Linux, since the script calls GNU `ld` and
+`objcopy`).
+
 If the VMM stops the guest, the last `run` or `form` line names what it was at.
 CI runs it on QEMU with KVM as well, to tell a wrong check from a wrong VMM.
 
@@ -93,14 +108,23 @@ CI runs it on QEMU with KVM as well, to tell a wrong check from a wrong VMM.
 
 Boots Ubuntu's kernel (downloaded by `fetch-kernel.sh`, never part of this
 repository) with an initramfs of busybox and `linuxguest/`: virtio-blk and AHCI read, written and compared on
-both sides, TCP over the network card, vsock in both directions and under load, disk speed (printed, not
+both sides, TCP over the network card, vsock in both directions and under load, published ports (`-p`, through our agent,
+which is in the initramfs: a client from before the start, echo, round trips, a port where nothing listens), disk speed (printed, not
 judged), virtio-console, virtio-rng, serial output and input, every clocksource against the TSC, timers on
 each CPU, `/proc/interrupts` and the kernel's log. Then a second start that ends in a reboot. Same
 `ok`/`FAIL`/`DONE` lines; `problem:` lines at the end say what the host side found.
 
-Under QEMU vsock runs over the guest's own loopback only. `-a cpus,ahci` runs
+Under QEMU vsock runs over the guest's own loopback only, and no ports are published. `-a cpus,ahci` runs
 those checks alone. `-n tap0` gives uvm-vmm a network card (needs root or sudo
 once). Needs `busybox-static`, `cpio`, `kmod`, `zstd` and a static libc.
+
+On a slow machine `UVM_LESS=40` sends less. In `local-kvm.sh`, keep the output folder in the VM's memory, since
+files that grow while others read them lose pieces over 9p:
+
+    vmm/kvm/local-kvm.sh -c 2 -m 3500 -t 590 env UVM_LESS=40 UVM_AGENT=AGENT vmm/kvm/linuxguest.sh -b uvm -c 1 -m 512 \
+        -t 500 -k uvm.patience=100 -a vsock-from-host,ports-early,ports,ports-load -o /dev/shm/lg
+
+`UVM_AGENT` is `vmm/guest/build/agent-linux`, built with `CFLAGS="-Os -static"`, to save building it in there.
 
 ## Firmware and our own XNU
 

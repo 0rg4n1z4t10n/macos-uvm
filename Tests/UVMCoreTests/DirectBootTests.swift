@@ -196,8 +196,13 @@ final class LayerManifestTests: XCTestCase {
     }
 
     func testSecureKey() throws {
-        XCTAssertThrowsError(try BuildManifest.parse("from: recovery\nsecure: true", baseDirectory: dir), "not offered until the VMM's secure start works")
+        XCTAssertTrue(try BuildManifest.parse("from: recovery\nsecure: true", baseDirectory: dir).secure)
+        XCTAssertTrue(try BuildManifest.parse("from: recovery:15\nsecure: yes", baseDirectory: dir).secure)
+        XCTAssertFalse(try BuildManifest.parse("from: recovery\nsecure: false", baseDirectory: dir).secure)
         XCTAssertFalse(try BuildManifest.parse("from: recovery", baseDirectory: dir).secure)
+        XCTAssertThrowsError(try BuildManifest.parse("from: recovery\nsecure: maybe", baseDirectory: dir))
+        XCTAssertThrowsError(try BuildManifest.parse("from: ghcr.io/o/i:1\nsecure: true", baseDirectory: dir))
+        XCTAssertFalse(try BuildManifest.parse("from: ghcr.io/o/i:1\nsecure: false", baseDirectory: dir).secure)
         XCTAssertTrue(try BuildManifest.parse("from: recovery\ncode-signing-checks: true", baseDirectory: dir).codeSigningChecks)
         XCTAssertFalse(try BuildManifest.parse("from: recovery", baseDirectory: dir).codeSigningChecks)
         XCTAssertThrowsError(try BuildManifest.parse("from: recovery\ncode-signing-checks: maybe", baseDirectory: dir))
@@ -260,9 +265,36 @@ final class BaseIdentityTests: XCTestCase {
         XCTAssertEqual(try PushPolicy.contentHash(sourcesList: a), try PushPolicy.contentHash(sourcesList: b))
     }
 
+    func testWaitForDisk() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-busy-\(getpid()).img")
+        FileManager.default.createFile(atPath: file.path, contents: Data(count: 4096))
+        defer { try? FileManager.default.removeItem(at: file) }
+        XCTAssertNoThrow(try DirectBoot.waitForDisk(file.path, readOnly: false, timeout: 0))
+        let holder = open(file.path, O_RDWR)
+        XCTAssertEqual(flock(holder, LOCK_EX), 0)
+        XCTAssertThrowsError(try DirectBoot.waitForDisk(file.path, readOnly: true, timeout: 0.3)) {
+            XCTAssertTrue("\($0)".contains(file.path), "\($0)")
+        }
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.4) { close(holder) }
+        XCTAssertNoThrow(try DirectBoot.waitForDisk(file.path, readOnly: false, timeout: 5))
+    }
+
+    func testHostRefusal() {
+        XCTAssertNil(DirectBoot.hostRefusal(hostMajor: 15, environment: [:]))
+        XCTAssertNotNil(DirectBoot.hostRefusal(hostMajor: 26, environment: [:]))
+        XCTAssertNil(DirectBoot.hostRefusal(hostMajor: 26, environment: ["UVM_VMM_ANY_HOST": "1"]))
+        XCTAssertEqual(DirectBoot.cacheEnvironment["UVM_VMM_CACHE_LATER"], "0")
+    }
+
     func testKextSummary() {
         XCTAssertEqual(DirectBoot.kextSummary(log: "x\nkcboot: kext list 900 bytes, was 0 (1 ms)\nkcboot: 412 kexts left out (8 ms)\n"), "412 left out (8 ms)")
         XCTAssertEqual(DirectBoot.kextSummary(log: "kcboot: every kext stays: no list\n"), "all loaded (no list)")
         XCTAssertEqual(DirectBoot.kextSummary(log: "nothing\n"), "")
+    }
+
+    func testTimingLines() {
+        let log = "console\nboot> uvm-vmm: uvm's own preparation 0.21 s, uvm-start to the guest agent's answer 2.40 s (try 1)\nuvm-vmm: kernel drivers: 412 left out (8 ms)\nuvm-vmm: other\n"
+        XCTAssertEqual(DirectBoot.timingLines(log: log), ["uvm-vmm: uvm's own preparation 0.21 s, uvm-start to the guest agent's answer 2.40 s (try 1)", "uvm-vmm: kernel drivers: 412 left out (8 ms)"])
+        XCTAssertEqual(DirectBoot.timingLines(log: "nothing\n"), [])
     }
 }

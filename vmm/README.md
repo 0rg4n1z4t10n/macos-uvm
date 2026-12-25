@@ -279,6 +279,8 @@ no two VMs share one), refuses to start while another VM runs on the Mac, and ru
     uvm-vmm-core ... -s 3,ahci-hd,DISK -s 7,virtio-sock,guest_cid=3,path=VMDIR/vsock \
         -f kcboot,VMDIR/boot.kc,BOOT_UUID,BOOT_ARGS       (UVM_VMM_SYSTEM_ID, UVM_VMM_SMC=1)
 
+`-p 8080:80` beside these publishes a TCP port of the guest on the host, without a network card (`hv/README.md`).
+
 Env: CPUS, MEM, BOOT_ARGS (default serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1, the kernel
 thread's set, and only serial=0 with one CPU; serial=3 for a serial console), FRESH_MEMORY (default 1: the loader takes pmap_init's zeroing of
 memory that is zero already out of the loaded kernel; direct boot only, the firmware path panics with it), TRIM (default 1: the loader shortens

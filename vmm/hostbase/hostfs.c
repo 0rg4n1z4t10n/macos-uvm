@@ -61,6 +61,7 @@ struct item {
 	uint64_t size, mtime, inode, host_size, tail_at, page_at;
 	uint32_t id, uid, gid, block, children;
 	mode_t mode;
+	bool restricted;
 };
 
 static char volume[256] = "uvm";
@@ -151,6 +152,9 @@ static void take_stat(struct item *i, const struct stat *st)
 	i->mode = st->st_mode;
 	i->uid = all_root ? 0 : st->st_uid;
 	i->gid = all_root ? 0 : st->st_gid;
+#ifdef SF_RESTRICTED
+	i->restricted = st->st_flags & SF_RESTRICTED;
+#endif
 	i->mtime = MTIME_NS(*st);
 	i->inode = st->st_ino;
 	i->size = i->host_size = S_ISREG(st->st_mode) ? (uint64_t)st->st_size : 0;
@@ -858,7 +862,7 @@ static void value(struct buf *b, const struct record *r)
 	be32(b, 0);
 	be32(b, i->uid);
 	be32(b, i->gid);
-	be16(b, 0);
+	be16(b, i->restricted ? 0x0800 : 0);
 	be16(b, (uint16_t)i->mode);
 	be32(b, dir ? 0 : 1);
 	be32(b, sym ? 0x736c6e6b : 0);
@@ -1156,7 +1160,7 @@ static uint64_t identity(void)
 	uint64_t h = 0xcbf29ce484222325u;
 	for (size_t n = 0; n < nrecords; n++) {
 		const struct item *i = records[n].item;
-		uint64_t facts[] = {i->id, i->mode, i->uid, i->gid, i->size, i->mtime};
+		uint64_t facts[] = {i->id, i->mode, i->uid, i->gid, i->size, i->mtime, i->restricted};
 		if (records[n].thread)
 			continue;
 		h = mix(mix(h, facts, sizeof facts), i->name, strlen(i->name));
