@@ -1,0 +1,1017 @@
+From a8048142b2cf15b6f22c0f5285be77dd54112f4f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 13:30:32 +0000
+Subject: [PATCH] from: recovery:VERSION takes any macOS that Apple serves, 11
+ to 26, by version or build
+
+recovery:15 is the newest 15, recovery:15.0 exactly 15.0 and recovery:24A335 that build. uvm has a list with the SHA-256 of each version's
+recovery system and reads it out of Apple's whole update, a zip of 11 to 18 GB of which it fetches up to 1.4 GB, with Apple's signature on the
+chunk list checked as before. A version that isn't there is an error that names the nearest ones; until now recovery:15.0 gave another 15.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ Sources/UVMCore/AppleUpdate.swift             | 408 ++++++++++++++++++
+ Sources/UVMCore/Manifest.swift                |   5 +-
+ Sources/UVMCore/RecoveryCatalog.swift         | 117 +++++
+ Sources/UVMCore/RecoveryCatalogTable.swift    |  17 +
+ Sources/uvm/RecoveryBase.swift                |  96 +++--
+ Tests/UVMCoreTests/AppleUpdateTests.swift     | 161 +++++++
+ Tests/UVMCoreTests/RecoveryCatalogTests.swift |  81 ++++
+ 7 files changed, 853 insertions(+), 32 deletions(-)
+ create mode 100644 Sources/UVMCore/AppleUpdate.swift
+ create mode 100644 Sources/UVMCore/RecoveryCatalog.swift
+ create mode 100644 Sources/UVMCore/RecoveryCatalogTable.swift
+ create mode 100644 Tests/UVMCoreTests/AppleUpdateTests.swift
+ create mode 100644 Tests/UVMCoreTests/RecoveryCatalogTests.swift
+
+diff --git a/Sources/UVMCore/AppleUpdate.swift b/Sources/UVMCore/AppleUpdate.swift
+new file mode 100644
+index 00000000..1d930e14
+--- /dev/null
++++ b/Sources/UVMCore/AppleUpdate.swift
+@@ -0,0 +1,408 @@
++import Foundation
++#if canImport(FoundationNetworking)
++import FoundationNetworking
++#endif
++#if canImport(Compression)
++import Compression
++#endif
++#if canImport(Darwin)
++import Darwin
++#else
++import Glibc
++#endif
++
++/// Reads the recovery system for Intel out of a whole macOS update on Apple's server. The update is a zip of 11 to
++/// 18 GB, of which only the recovery system (up to 1.4 GB) and Apple's signed chunk list for it are fetched.
++public enum AppleUpdate {
++    static let chunklistName = "AssetData/Restore/BaseSystem.chunklist"
++    /// macOS 11 has the disk image itself; later versions have a patch to nothing, which holds all of it.
++    static let imageName = "AssetData/Restore/BaseSystem.dmg"
++    static let patchName = "AssetData/payloadv2/basesystem_patches/x86_64BaseSystem.dmg"
++    static let pieceSize: UInt64 = 16 << 20
++    static let piecesAtOnce = 4
++
++    /// Puts BaseSystem.dmg and BaseSystem.chunklist into `directory`. The chunk list has to be signed by Apple and
++    /// every chunk of the image has to match it.
++    public static func download(_ update: URL, to directory: URL,
++                                progress: (@Sendable (UInt64, UInt64) -> Void)? = nil) async throws -> URL {
++        let session = AppleRecovery.makeSession()
++        defer { session.finishTasksAndInvalidate() }
++        return try await download(from: try await WebFile.open(update, session: session), to: directory,
++                                  modulus: AppleRecovery.appleEFIROMKey, progress: progress)
++    }
++
++    static func download(from source: any RandomAccessSource, to directory: URL, modulus: [UInt8],
++                         progress: (@Sendable (UInt64, UInt64) -> Void)? = nil) async throws -> URL {
++        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
++        let zip = try await ZipIndex.read(source)
++        let list = try await zip.data(of: chunklistName, in: source)
++        let chunklist = try AppleRecovery.Chunklist(data: list)
++        try chunklist.verifySignature(modulus: modulus)
++        guard let name = [imageName, patchName].first(where: { zip.entries[$0] != nil }), let entry = zip.entries[name] else {
++            throw UVMError("Apple's update holds no recovery system for Intel")
++        }
++        guard [0, 8].contains(entry.method) else { throw ZipIndex.unknown(entry.method, name) }
++
++        let packed = directory.appendingPathComponent("BaseSystem.packed")
++        let member = entry.method == 8 ? directory.appendingPathComponent("BaseSystem.member") : packed
++        let target = directory.appendingPathComponent("BaseSystem.dmg")
++        defer { for file in [packed, member] { try? FileManager.default.removeItem(at: file) } }
++        try? FileManager.default.removeItem(at: target)
++        try await copy(try await zip.location(of: entry, in: source), of: source, to: packed, progress: progress)
++        if entry.method == 8 { try Unpack.inflate(packed, to: member, size: entry.size, crc: entry.crc) }
++        if name == patchName {
++            try await unpack(patch: member, to: target)
++        } else {
++            try FileManager.default.moveItem(at: member, to: target)
++        }
++        do {
++            try chunklist.verify(fileAt: target)
++        } catch {
++            try? FileManager.default.removeItem(at: target)
++            throw error
++        }
++        try list.write(to: directory.appendingPathComponent("BaseSystem.chunklist"), options: .atomic)
++        return target
++    }
++
++    static func copy(_ range: Range<UInt64>, of source: any RandomAccessSource, to file: URL,
++                     progress: (@Sendable (UInt64, UInt64) -> Void)?) async throws {
++        let out = try OutputFile(file)
++        let total = range.upperBound - range.lowerBound
++        var next = range.lowerBound, done: UInt64 = 0
++        try await withThrowingTaskGroup(of: UInt64.self) { group in
++            func start() {
++                guard next < range.upperBound else { return }
++                let piece = next..<min(next + pieceSize, range.upperBound)
++                next = piece.upperBound
++                group.addTask {
++                    let data = try await source.read(piece)
++                    try out.write(data, at: piece.lowerBound - range.lowerBound)
++                    return UInt64(data.count)
++                }
++            }
++            for _ in 0..<piecesAtOnce { start() }
++            while let count = try await group.next() {
++                done += count
++                progress?(done, total)
++                start()
++            }
++        }
++    }
++
++    // MARK: Patch
++
++    struct Piece: Equatable, Sendable {
++        var packedAt: UInt64
++        var packedSize: UInt64
++        var at: UInt64
++        var size: UInt64
++    }
++
++    /// "BXDIFF50", 8 bytes, the result's size, the control part's size (0: the patch needs no older file), the rest's
++    /// size, a SHA-1; then pbzx: "pbzx", 8 bytes, and for each piece its size and packed size (big-endian) and an xz
++    /// stream, or the piece as it is where the two sizes are the same.
++    static func pieces(ofPatch file: URL) throws -> [Piece] {
++        let handle = try FileHandle(forReadingFrom: file)
++        defer { try? handle.close() }
++        func bad(_ why: String) -> UVMError { UVMError("the recovery system in Apple's update has an unknown form: \(why)") }
++        func take(_ count: Int) throws -> [UInt8] {
++            let data = handle.readData(ofLength: count)
++            guard data.count == count else { throw bad("it ends too early") }
++            return [UInt8](data)
++        }
++        let end = AppleRecovery.fileSize(file) ?? 0
++        let head = try take(72)
++        guard head[0..<8].elementsEqual(Array("BXDIFF50".utf8)) else { throw bad("not a patch") }
++        let size = AppleRecovery.le64(head, 16)
++        guard AppleRecovery.le64(head, 24) == 0 else { throw bad("a patch to an older file") }
++        guard AppleRecovery.le64(head, 32) == end - 60 else { throw bad("its size is wrong") }
++        guard head[60..<64].elementsEqual(Array("pbzx".utf8)) else { throw bad("not pbzx") }
++        var pieces: [Piece] = [], at: UInt64 = 72, out: UInt64 = 0
++        while at < end {
++            try handle.seek(toOffset: at)
++            let sizes = try take(16)
++            let piece = Piece(packedAt: at + 16, packedSize: be64(sizes, 8), at: out, size: be64(sizes, 0))
++            guard piece.size > 0, piece.size <= 1 << 28, piece.packedSize <= piece.size, piece.packedSize <= end - piece.packedAt else {
++                throw bad("piece \(pieces.count + 1) of \(piece.packedSize) to \(piece.size) bytes")
++            }
++            pieces.append(piece)
++            at = piece.packedAt + piece.packedSize
++            out += piece.size
++        }
++        guard out == size else { throw bad("\(out) bytes in place of \(size)") }
++        return pieces
++    }
++
++    static func unpack(patch: URL, to target: URL) async throws {
++        let list = try pieces(ofPatch: patch)
++        let input = open(patch.path, O_RDONLY)
++        guard input >= 0 else { throw UVMError("cannot read \(patch.path)") }
++        defer { close(input) }
++        let out = try OutputFile(target)
++        try await withThrowingTaskGroup(of: Void.self) { group in
++            for (index, piece) in list.enumerated() {
++                if index >= ProcessInfo.processInfo.activeProcessorCount { try await group.next() }
++                group.addTask {
++                    var packed = Data(count: Int(piece.packedSize))
++                    var have = 0
++                    while have < packed.count {
++                        let count = packed.withUnsafeMutableBytes {
++                            pread(input, $0.baseAddress! + have, $0.count - have, off_t(piece.packedAt) + off_t(have))
++                        }
++                        guard count > 0 else { throw UVMError("cannot read \(patch.path)") }
++                        have += count
++                    }
++                    let data = piece.packedSize == piece.size ? packed : try Unpack.xz(packed, size: Int(piece.size))
++                    try out.write(data, at: piece.at)
++                }
++            }
++            try await group.waitForAll()
++        }
++    }
++
++    static func be64(_ b: [UInt8], _ at: Int) -> UInt64 {
++        b[at..<(at + 8)].reduce(0) { $0 << 8 | UInt64($1) }
++    }
++}
++
++/// Two ways of unpacking, by Apple's Compression library. Bases are made on Macs only, so on Linux the tests make do with xz and gzip.
++enum Unpack {
++    static func xz(_ data: Data, size: Int) throws -> Data {
++        #if canImport(Compression)
++        let out = try decode(data, size: size, COMPRESSION_LZMA)
++        #else
++        let out = try run("/usr/bin/xz", data)
++        #endif
++        guard out.count == size else { throw UVMError("a piece of the recovery system in Apple's update can't be unpacked") }
++        return out
++    }
++
++    /// A small deflated file.
++    static func inflate(_ data: Data, size: Int, crc: UInt32) throws -> Data {
++        #if canImport(Compression)
++        let out = try decode(data, size: size, COMPRESSION_ZLIB)
++        #else
++        let out = try run("/usr/bin/gzip", gzipHead + data + gzipTail(size: UInt64(size), crc: crc))
++        #endif
++        guard out.count == size else { throw UVMError("a file in Apple's update can't be unpacked") }
++        return out
++    }
++
++    /// A deflated file of any size.
++    static func inflate(_ file: URL, to target: URL, size: UInt64, crc: UInt32) throws {
++        let input = try FileHandle(forReadingFrom: file)
++        defer { try? input.close() }
++        guard FileManager.default.createFile(atPath: target.path, contents: nil) else { throw UVMError("cannot create \(target.path)") }
++        let output = try FileHandle(forWritingTo: target)
++        defer { try? output.close() }
++        #if canImport(Compression)
++        let filter = try OutputFilter(.decompress, using: .zlib) { data in
++            if let data { try output.write(contentsOf: data) }
++        }
++        while true {
++            let block = input.readData(ofLength: 4 << 20)
++            if block.isEmpty { break }
++            try filter.write(block)
++        }
++        try filter.finalize()
++        #else
++        let packed = file.appendingPathExtension("gz")
++        defer { try? FileManager.default.removeItem(at: packed) }
++        try (gzipHead + (try Data(contentsOf: file, options: .alwaysMapped)) + gzipTail(size: size, crc: crc)).write(to: packed)
++        let gzip = Process()
++        gzip.executableURL = URL(fileURLWithPath: "/usr/bin/gzip")
++        gzip.arguments = ["-dc", packed.path]
++        gzip.standardOutput = output
++        try gzip.run()
++        gzip.waitUntilExit()
++        #endif
++        guard AppleRecovery.fileSize(target) == size else { throw UVMError("the recovery system in Apple's update can't be unpacked") }
++    }
++
++    #if canImport(Compression)
++    private static func decode(_ data: Data, size: Int, _ algorithm: compression_algorithm) throws -> Data {
++        guard size > 0, !data.isEmpty else { return Data() }
++        var out = Data(count: size)
++        let count = out.withUnsafeMutableBytes { to in
++            data.withUnsafeBytes { from in
++                compression_decode_buffer(to.bindMemory(to: UInt8.self).baseAddress!, size,
++                                          from.bindMemory(to: UInt8.self).baseAddress!, data.count, nil, algorithm)
++            }
++        }
++        return out.prefix(count)
++    }
++    #else
++    static let gzipHead = Data([0x1F, 0x8B, 8, 0, 0, 0, 0, 0, 0, 3])
++
++    static func gzipTail(size: UInt64, crc: UInt32) -> Data {
++        Data([crc, UInt32(truncatingIfNeeded: size)].flatMap { v in (0..<4).map { UInt8(truncatingIfNeeded: v >> (8 * $0)) } })
++    }
++
++    private static func run(_ tool: String, _ data: Data) throws -> Data {
++        let packed = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-\(UUID().uuidString).\(tool.hasSuffix("xz") ? "xz" : "gz")")
++        try data.write(to: packed)
++        defer { try? FileManager.default.removeItem(at: packed) }
++        let process = Process(), pipe = Pipe()
++        process.executableURL = URL(fileURLWithPath: tool)
++        process.arguments = ["-dc", packed.path]
++        process.standardOutput = pipe
++        try process.run()
++        let out = pipe.fileHandleForReading.readDataToEndOfFile()
++        process.waitUntilExit()
++        return process.terminationStatus == 0 ? out : Data()
++    }
++    #endif
++}
++
++/// Something that can be read from anywhere in it.
++protocol RandomAccessSource: Sendable {
++    var size: UInt64 { get }
++    func read(_ range: Range<UInt64>) async throws -> Data
++}
++
++struct WebFile: RandomAccessSource {
++    let url: URL
++    let session: URLSession
++    let size: UInt64
++
++    static func open(_ url: URL, session: URLSession) async throws -> WebFile {
++        var request = URLRequest(url: url)
++        request.httpMethod = "HEAD"
++        let (_, response) = try await AppleRecovery.send(session, request)
++        guard response.statusCode == 200, let size = response.value(forHTTPHeaderField: "Content-Length").flatMap(UInt64.init), size > 0 else {
++            throw UVMError("Apple no longer serves \(url.lastPathComponent) (HTTP \(response.statusCode)); update uvm, whose list of macOS versions names it",
++                           code: .notFound)
++        }
++        return WebFile(url: url, session: session, size: size)
++    }
++
++    func read(_ range: Range<UInt64>) async throws -> Data {
++        var request = URLRequest(url: url)
++        request.setValue("bytes=\(range.lowerBound)-\(range.upperBound - 1)", forHTTPHeaderField: "Range")
++        for attempt in 1...3 {
++            let (data, response) = try await AppleRecovery.send(session, request)
++            guard response.statusCode == 206 else { throw UVMError("Apple's server answers HTTP \(response.statusCode) for a part of \(url.lastPathComponent)") }
++            if data.count == range.count { return data }
++            try await Task.sleep(nanoseconds: UInt64(attempt) * 1_000_000_000)
++        }
++        throw UVMError("Apple's server sends too little of \(url.lastPathComponent)")
++    }
++}
++
++final class OutputFile: @unchecked Sendable {
++    private let descriptor: Int32
++    private let path: String
++
++    init(_ file: URL) throws {
++        path = file.path
++        descriptor = open(file.path, O_WRONLY | O_CREAT | O_TRUNC, 0o644)
++        guard descriptor >= 0 else { throw UVMError("cannot create \(file.path): \(String(cString: strerror(errno)))") }
++    }
++
++    deinit { close(descriptor) }
++
++    func write(_ data: Data, at offset: UInt64) throws {
++        try data.withUnsafeBytes { bytes in
++            var done = 0
++            while done < bytes.count {
++                let count = pwrite(descriptor, bytes.baseAddress! + done, bytes.count - done, off_t(offset) + off_t(done))
++                if count < 0 && errno == EINTR { continue }
++                guard count > 0 else { throw UVMError("cannot write \(path): \(String(cString: strerror(errno)))") }
++                done += count
++            }
++        }
++    }
++}
++
++/// The list of files in a zip, zip64 included.
++struct ZipIndex {
++    struct Entry: Equatable {
++        var method: UInt16
++        var crc: UInt32
++        var packedSize: UInt64
++        var size: UInt64
++        var header: UInt64
++    }
++
++    var entries: [String: Entry]
++
++    static func read(_ source: any RandomAccessSource) async throws -> ZipIndex {
++        let start = source.size > 65_557 ? source.size - 65_557 : 0
++        let tail = [UInt8](try await source.read(start..<source.size))
++        guard tail.count >= 22, let end = stride(from: tail.count - 22, through: 0, by: -1).first(where: { le(tail, $0, 4) == 0x0605_4B50 }) else {
++            throw bad("no end record")
++        }
++        var size = le(tail, end + 12, 4), at = le(tail, end + 16, 4)
++        if end >= 20, le(tail, end - 20, 4) == 0x0706_4B50 {
++            let record = le(tail, end - 12, 8)
++            guard record + 56 <= source.size else { throw bad("end record") }
++            let big = [UInt8](try await source.read(record..<(record + 56)))
++            guard le(big, 0, 4) == 0x0606_4B50 else { throw bad("zip64 end record") }
++            (size, at) = (le(big, 40, 8), le(big, 48, 8))
++        }
++        guard size <= 1 << 28, at <= source.size, size <= source.size - at, size > 0 else { throw bad("directory of \(size) bytes at \(at)") }
++        return ZipIndex(entries: try parse([UInt8](try await source.read(at..<(at + size)))))
++    }
++
++    static func parse(_ directory: [UInt8]) throws -> [String: Entry] {
++        var entries: [String: Entry] = [:], at = 0
++        while at + 46 <= directory.count, le(directory, at, 4) == 0x0201_4B50 {
++            let name = Int(le(directory, at + 28, 2)), extra = Int(le(directory, at + 30, 2)), comment = Int(le(directory, at + 32, 2))
++            let next = at + 46 + name + extra + comment
++            guard next <= directory.count else { throw bad("directory ends too early") }
++            var entry = Entry(method: UInt16(le(directory, at + 10, 2)), crc: UInt32(le(directory, at + 16, 4)),
++                              packedSize: le(directory, at + 20, 4), size: le(directory, at + 24, 4), header: le(directory, at + 42, 4))
++            var field = at + 46 + name
++            let fieldsEnd = field + extra
++            while field + 4 <= fieldsEnd {
++                let kind = le(directory, field, 2), end = field + 4 + Int(le(directory, field + 2, 2))
++                guard end <= fieldsEnd else { break }
++                if kind == 1 {
++                    var value = field + 4
++                    for part in [\Entry.size, \Entry.packedSize, \Entry.header] where entry[keyPath: part] == 0xFFFF_FFFF {
++                        guard value + 8 <= end else { throw bad("sizes") }
++                        entry[keyPath: part] = le(directory, value, 8)
++                        value += 8
++                    }
++                }
++                field = end
++            }
++            entries[String(decoding: directory[(at + 46)..<(at + 46 + name)], as: UTF8.self)] = entry
++            at = next
++        }
++        guard at == directory.count else { throw bad("directory") }
++        return entries
++    }
++
++    func location(of entry: Entry, in source: any RandomAccessSource) async throws -> Range<UInt64> {
++        guard entry.header <= source.size, source.size - entry.header >= 30 else { throw Self.bad("entry") }
++        let head = [UInt8](try await source.read(entry.header..<(entry.header + 30)))
++        guard Self.le(head, 0, 4) == 0x0403_4B50 else { throw Self.bad("entry") }
++        let from = entry.header + 30 + Self.le(head, 26, 2) + Self.le(head, 28, 2)
++        guard from <= source.size, entry.packedSize <= source.size - from else { throw Self.bad("entry") }
++        return from..<(from + entry.packedSize)
++    }
++
++    /// A small file whole.
++    func data(of name: String, in source: any RandomAccessSource) async throws -> Data {
++        guard let entry = entries[name] else { throw UVMError("Apple's update holds no \(name)") }
++        guard entry.size <= 1 << 24, entry.packedSize <= 1 << 24 else { throw Self.bad(name) }
++        let data = try await source.read(try await location(of: entry, in: source))
++        switch entry.method {
++        case 0: return data
++        case 8: return try Unpack.inflate(data, size: Int(entry.size), crc: entry.crc)
++        default: throw Self.unknown(entry.method, name)
++        }
++    }
++
++    static func unknown(_ method: UInt16, _ name: String) -> UVMError {
++        UVMError("\(name) is compressed in a way uvm doesn't read (\(method))")
++    }
++
++    static func bad(_ what: String) -> UVMError { UVMError("Apple's update isn't a zip as expected: \(what)") }
++
++    static func le(_ b: [UInt8], _ at: Int, _ count: Int) -> UInt64 {
++        (0..<count).reduce(UInt64(0)) { $0 | UInt64(b[at + $1]) << (8 * UInt64($1)) }
++    }
++}
+diff --git a/Sources/UVMCore/Manifest.swift b/Sources/UVMCore/Manifest.swift
+index 5b460e18..1b019b89 100644
+--- a/Sources/UVMCore/Manifest.swift
++++ b/Sources/UVMCore/Manifest.swift
+@@ -207,8 +207,9 @@ public struct BuildManifest: Equatable, Sendable {
+                     throw UVMError.usage("recovery@sha256: needs 64 hex digits")
+                 }
+             }
+-            let version = rest.hasPrefix(":") ? String(rest.dropFirst()) : nil
+-            source = .recovery(version: version?.isEmpty == true ? nil : version, sha256: sha)
++            let version = rest.hasPrefix(":") && rest.count > 1 ? String(rest.dropFirst()) : nil
++            if let version { _ = try RecoveryCatalog.Request(version) }
++            source = .recovery(version: version, sha256: sha)
+         } else if fromText == "host" || fromText.hasPrefix("host:") {
+             let selection = fromText == "host" ? "full" : String(fromText.dropFirst("host:".count))
+             guard ["full", "small"].contains(selection) else {
+diff --git a/Sources/UVMCore/RecoveryCatalog.swift b/Sources/UVMCore/RecoveryCatalog.swift
+new file mode 100644
+index 00000000..46ed0461
+--- /dev/null
++++ b/Sources/UVMCore/RecoveryCatalog.swift
+@@ -0,0 +1,117 @@
++import Foundation
++
++/// The macOS versions that `from: recovery:VERSION` can name: for each, where Apple serves it and the SHA-256 of its
++/// recovery system. RecoveryCatalogTable.swift has the list; docs/recovery-versions.md says how it is made.
++public enum RecoveryCatalog {
++    public struct Entry: Equatable, Sendable {
++        public var version: String
++        public var build: String
++        /// Of BaseSystem.dmg.
++        public var sha256: String
++        public var size: UInt64
++        /// Apple's whole update, a zip that holds the recovery system.
++        public var update: URL
++
++        public var name: String { "\(version) (\(build))" }
++    }
++
++    /// What a manifest asks for.
++    public enum Request: Equatable, Sendable {
++        /// "15": the newest 15.
++        case newest(String)
++        /// "15.0", which is not 15.0.1.
++        case exact(String)
++        /// "24A335".
++        case build(String)
++
++        public init(_ text: String) throws {
++            if text.range(of: "^[0-9]+[A-Z][0-9]+[a-z]?$", options: .regularExpression) != nil {
++                self = .build(text)
++            } else if text.range(of: "^[0-9]+(\\.[0-9]+){0,2}$", options: .regularExpression) != nil {
++                self = AppleRecovery.majorVersion(text) == text ? .newest(text) : .exact(text)
++            } else {
++                throw UVMError.usage("recovery:\(text): expected a macOS version (15 for the newest 15, or 15.0) or a build (24A335)")
++            }
++        }
++
++        /// The major version it lies in: "15", "10.13".
++        public var major: String {
++            switch self {
++            case let .newest(version), let .exact(version): return AppleRecovery.majorVersion(version)
++            case let .build(build):
++                let kernel = Int(build.prefix { $0.isNumber }) ?? 0
++                return kernel < 20 ? "10.\(max(kernel - 4, 0))" : "\(kernel < 25 ? kernel - 9 : kernel + 1)"
++            }
++        }
++
++        /// Whether a macOS of this version and build is what was asked for.
++        public func fits(version: String?, build: String?) -> Bool {
++            switch self {
++            case let .newest(major): return version.map(AppleRecovery.majorVersion) == major
++            case let .exact(wanted): return version.map { RecoveryCatalog.numbers($0) } == RecoveryCatalog.numbers(wanted)
++            case let .build(wanted): return build == wanted
++            }
++        }
++    }
++
++    /// Newest first.
++    public static let entries: [Entry] = parse(table)
++
++    static func parse(_ table: String) -> [Entry] {
++        table.split(separator: "\n").map { line in
++            let f = line.split(separator: " ").map(String.init)
++            return Entry(version: f[0], build: f[1], sha256: f[3], size: UInt64(f[2])!, update: URL(string: "https://updates.cdn-apple.com/" + f[4])!)
++        }.sorted { isOlder($1, $0) }
++    }
++
++    public static func entry(sha256: String) -> Entry? { entries.first { $0.sha256 == sha256 } }
++
++    /// The newest build that fits; the error names the nearest versions there are.
++    public static func find(_ request: Request, in entries: [Entry] = entries) throws -> Entry {
++        if let found = entries.first(where: { request.fits(version: $0.version, build: $0.build) }) { return found }
++        let majors = entries.map { AppleRecovery.majorVersion($0.version) }
++        let same = entries.filter { AppleRecovery.majorVersion($0.version) == request.major }
++        guard !same.isEmpty else {
++            let old = request.major.hasPrefix("10.") ? "; 10.15 and older aren't bases for uvm yet" : ""
++            throw missing(request, "uvm can fetch macOS \(majors.last ?? "?") to \(majors.first ?? "?") from Apple\(old)")
++        }
++        let older = same.filter { isOlder($0, request) }.prefix(2).reversed()
++        let newer = same.filter { !isOlder($0, request) }.suffix(2).reversed()
++        throw missing(request, "the nearest that uvm can fetch from Apple: " + (older + newer).map(\.name).joined(separator: ", ")
++            + "; `recovery:\(request.major)` is the newest, \(same[0].name)")
++    }
++
++    private static func missing(_ request: Request, _ choices: String) -> UVMError {
++        let what: String
++        switch request {
++        case let .newest(text), let .exact(text): what = text
++        case let .build(text): what = "build " + text
++        }
++        return UVMError("uvm knows no download of macOS \(what); \(choices)", code: .notFound, tag: "macos-version")
++    }
++
++    /// "15.0" and "15.0.0" are the same version.
++    static func numbers(_ version: String) -> [Int] {
++        let parts = version.split(separator: ".").map { Int($0) ?? 0 }
++        return parts + Array(repeating: 0, count: max(0, 3 - parts.count))
++    }
++
++    /// "24A335" as 24, "A", 335.
++    static func parts(ofBuild build: String) -> (Int, String, Int) {
++        let kernel = build.prefix { $0.isNumber }, rest = build.dropFirst(kernel.count)
++        return (Int(kernel) ?? 0, String(rest.prefix(1)), Int(rest.dropFirst().prefix { $0.isNumber }) ?? 0)
++    }
++
++    static func isOlder(_ a: Entry, _ b: Entry) -> Bool {
++        a.version == b.version ? parts(ofBuild: a.build) < parts(ofBuild: b.build)
++            : numbers(a.version).lexicographicallyPrecedes(numbers(b.version))
++    }
++
++    private static func isOlder(_ entry: Entry, _ request: Request) -> Bool {
++        switch request {
++        case .newest: return true
++        case let .exact(version): return numbers(entry.version).lexicographicallyPrecedes(numbers(version))
++        case let .build(build): return parts(ofBuild: entry.build) < parts(ofBuild: build)
++        }
++    }
++}
+diff --git a/Sources/UVMCore/RecoveryCatalogTable.swift b/Sources/UVMCore/RecoveryCatalogTable.swift
+new file mode 100644
+index 00000000..b9a22b02
+--- /dev/null
++++ b/Sources/UVMCore/RecoveryCatalogTable.swift
+@@ -0,0 +1,17 @@
++extension RecoveryCatalog {
++    /// Version, build, size and SHA-256 of BaseSystem.dmg, and the whole update's path on updates.cdn-apple.com.
++    static let table = """
++        26.7.5 25G450 1463910174 f9bc50fbfc50aeaba6b511a34304ca0d6001e42982f61020182fb69b75f0ef26 2026FallFCS/fbc8aaec-1eb7-4ca5-9fb7-f6475a922e4c/com_apple_MobileAsset_MacSoftwareUpdate/5dd880d1173896f9a24a996579c685642ea8d884.zip
++        26.0 25A354 1419819997 1c87720c6312eed80bc6408ce5872658c6683e43a97a261cda172da7a913d354 2025FallFCS/patches/093-37977/9B66D531-1CD7-437A-BF7C-BB827160F61B/com_apple_MobileAsset_MacSoftwareUpdate/3c8b3896452a3fe8966a742b652c4ee4ff96706b.zip
++        15.8.5 24H350 1336742671 048007c1d60db815da5b4ad446c4cfb60bc84534462a324b764e4ca3aa8db2ed 2026FallFCS/7950f49d-8ba4-403a-8453-753692d3ed5f/com_apple_MobileAsset_MacSoftwareUpdate/12206eb9a2ac8b8a6ff5e043a4d9505f3580ec4f.zip
++        15.0 24A335 1280258121 9b2b75213c760462d73e1cc32f5303bae8992de4412f38b60127f70e2f5c8091 2024FallFCS/patches/062-78498/22C3E101-2A4E-4B47-B5AC-7C8A2D7B85F1/com_apple_MobileAsset_MacSoftwareUpdate/7d763b0793c8e214f2d9bb078a0cba7b470e57e2.zip
++        14.8.10 23J643 1247768053 c3216b3a6c96d5f23f2139853f4620a65ab03156fa7b74f2b0ce86b2ab6d4e73 2026SummerFCS/patches/142-25709/95BE23C6-A142-44F8-807C-66B88428834D/com_apple_MobileAsset_MacSoftwareUpdate/5fb5add961b5dc69725b71e1e907a87caa39ce54.zip
++        14.0 23A344 1214282747 a0cebd6b2c30b9ade49857a956b84f7b491131a8863a7d1cf6deacd96d807e26 2023FallFCS/patches/042-54875/855EFB55-16E4-4501-9978-85CD6174AF8C/com_apple_MobileAsset_MacSoftwareUpdate/9d4f9ca3fb9168fc8d7f857d9c8c52ce78d74f38.zip
++        13.7.8 22H730 1151408257 58710f9ec8d80260947154c32a266d914ab27a427c7905ec361d02dafad81887 2025SummerFCS/patches/093-21919/26CB8378-0A7E-4002-A29A-783807562955/com_apple_MobileAsset_MacSoftwareUpdate/97a386b5182904411d3cf455febfcf86757eb2cd.zip
++        13.0 22A380 1115072106 99a289a4088b733bb1dcecac7a2d66652b7f4f44069371d3ea17333046e5b7b4 2022FallFCS/patches/012-92176/DE24FBD7-80A6-453B-8938-50620DE3E662/com_apple_MobileAsset_MacSoftwareUpdate/7318b9a4084e9415b5f2e0f058ef36c05beee7eb.zip
++        12.7.6 21H1320 1119446572 4bf2bf7d862d1b055397cf70c040897dcec6371355f186b3fe56689ec6d2bf61 2024SpringFCS/patches/062-40399/DE1EC861-93E8-4EC5-8C9D-66ABF9E03140/com_apple_MobileAsset_MacSoftwareUpdate/74d53fc10d4f444b01cb19944407a34a8edccebf.zip
++        12.0.1 21A559 1097712898 27a628505a713f91554d59e736abfd82455db825903aba2ba3a3b9cbb51937b3 2021FCSFall/patches/002-23775/C1A2C647-093B-43CF-B37E-DD2AD2022185/com_apple_MobileAsset_MacSoftwareUpdate/bc70a04218e8e8bd40d2472aecbb2a06773ba42b.zip
++        11.7.11 20G1443 620623024 2b3bf99c471a0bd66001fe61562d68c434f13fd0b934a38de6000de8a9144eda 2023SpringFCS/patches/047-32255/8C537538-2276-4D30-AEA3-8934521EA560/com_apple_MobileAsset_MacSoftwareUpdate/e7e703b5528a1d73fbcdb37c487160f9e4af5948.zip
++        11.0.1 20B29 652236311 a5041f36e4b6bf07b109a969578cb6c56403224ef0c2c39a96948e3d6e5edd0a 2020FallFCS/patches/001-79701/254F035F-F12F-4932-8C23-A21D6F5C902A/com_apple_MobileAsset_MacSoftwareUpdate/ee3ab6c04234b360dd8fca93c0ae49f957bf0843.zip
++        """
++}
+diff --git a/Sources/uvm/RecoveryBase.swift b/Sources/uvm/RecoveryBase.swift
+index 3bbb243c..66d2b7ee 100644
+--- a/Sources/uvm/RecoveryBase.swift
++++ b/Sources/uvm/RecoveryBase.swift
+@@ -56,8 +56,8 @@ enum HostTool {
+ }
+ 
+ /// Apple's macOS recovery (BaseSystem.dmg) as an image base on Intel Macs. Each Mac
+-/// gets the file from Apple itself (its own Recovery volume or Apple's recovery
+-/// service) and turns it into a boot disk with uvm's recovery scripts; images only
++/// gets the file from Apple itself (its own Recovery volume or Apple's update
++/// server) and turns it into a boot disk with uvm's recovery scripts; images only
+ /// carry the file's SHA-256, so nothing of Apple's is ever pushed.
+ enum RecoveryBase {
+     static let flags = ["MODE": "session", "EARLY": "1", "INSPECT": "0"]
+@@ -151,7 +151,7 @@ enum RecoveryBase {
+ 
+     /// Returns the base (with this Mac's file's hash) and the folder of what was made from it: disk.img, and for the
+     /// direct boot boot.kc, boot-uuid, image.json and sources.sha256.
+-    /// `want` pins the exact file; `version` asks for a macOS major version when nothing is pinned.
++    /// `want` pins the exact file; `version` asks for a macOS version when nothing is pinned: "15", "15.0" or "24A335".
+     /// `secure` (or want.secure) makes the direct-boot base for the stock kernel's security checks.
+     static func prepare(store: Store, want: BaseImage?, version: String?, secure: Bool = false,
+                         log: (String) -> Void) async throws -> (BaseImage, URL) {
+@@ -165,6 +165,10 @@ enum RecoveryBase {
+         if let want, let ready = cached(root: root, sha: want.sha256, recipe: recipeHash) {
+             return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
+         }
++        let request = try version.flatMap { want == nil ? try RecoveryCatalog.Request($0) : nil }
++        if let request, request != .newest(request.major), let entry = try? RecoveryCatalog.find(request), let ready = cached(root: root, sha: entry.sha256, recipe: recipeHash) {
++            return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
++        }
+         let dmg = try await fetch(root: store.paths.cache.appendingPathComponent("recovery", isDirectory: true),
+                                   want: want, version: version ?? want?.osVersion, log: log)
+         let sha = hex(try sha256(of: dmg))
+@@ -291,7 +295,8 @@ enum RecoveryBase {
+     }
+ 
+     #if os(macOS)
+-    /// BaseSystem.dmg from UVM_RECOVERY_DMG, this Mac's Recovery volume, or Apple's recovery service.
++    /// BaseSystem.dmg from UVM_RECOVERY_DMG, uvm's cache, this Mac's Recovery volume if it has the macOS that is asked for,
++    /// or Apple: the whole update of that version (RecoveryCatalog), and for an image on another file Apple's recovery service.
+     private static func fetch(root: URL, want: BaseImage?, version: String?, log: (String) -> Void) async throws -> URL {
+         let fm = FileManager.default
+         if let env = ProcessInfo.processInfo.environment["UVM_RECOVERY_DMG"], !env.isEmpty {
+@@ -299,55 +304,86 @@ enum RecoveryBase {
+         }
+         let downloads = root.appendingPathComponent("apple", isDirectory: true)
+         try fm.createDirectory(at: downloads, withIntermediateDirectories: true)
+-        if let want {
+-            let kept = downloads.appendingPathComponent("\(want.sha256).dmg")
+-            if fm.fileExists(atPath: kept.path) { return kept }
++        func kept(_ sha: String) -> URL? {
++            let file = downloads.appendingPathComponent("\(sha).dmg")
++            return fm.fileExists(atPath: file.path) ? file : nil
++        }
++        func keep(_ file: URL, _ sha: String) throws -> URL {
++            let to = downloads.appendingPathComponent("\(sha).dmg")
++            try? fm.removeItem(at: to)
++            try fm.moveItem(at: file, to: to)
++            return to
+         }
++        if let want, let file = kept(want.sha256) { return file }
++
++        let host = hostVersion()
++        let hostMajor = RecoveryCatalog.Request.newest(String(ProcessInfo.processInfo.operatingSystemVersion.majorVersion))
++        // An image's own version only says where to look; its file is told by its hash.
++        let asked = want == nil ? try version.map(RecoveryCatalog.Request.init)
++            : version.flatMap { try? RecoveryCatalog.Request($0) }.map { RecoveryCatalog.Request.newest($0.major) }
++        let request = asked ?? hostMajor
++        let entry = want.map { RecoveryCatalog.entry(sha256: $0.sha256) } ?? (try? RecoveryCatalog.find(request))
++        if case .newest = request {} else if let entry, let file = kept(entry.sha256) { return file }
++
+         var tried: [String] = []
+-        let hostMajor = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+-        let wantMajor = version?.split(separator: ".").first.map(String.init)
+-        if wantMajor == nil || wantMajor == String(hostMajor) {
++        if request.fits(version: host.version, build: host.build) {
+             do {
+-                if let sha = try? knownLocalRecovery(index: downloads.appendingPathComponent("local.json")) {
+-                    let kept = downloads.appendingPathComponent("\(sha).dmg")
+-                    if fm.fileExists(atPath: kept.path), want == nil || want?.sha256 == sha { return kept }
+-                }
++                if let sha = try? knownLocalRecovery(index: downloads.appendingPathComponent("local.json")), let file = kept(sha),
++                   want == nil || want?.sha256 == sha, fits(file, request) { return file }
+                 let local = try localRecoveryDMG(into: downloads)
+                 let sha = hex(try sha256(of: local))
+                 if let id = try? localRecoveryIdentity() {
+                     try? JSONSerialization.data(withJSONObject: ["id": id, "sha256": sha]).write(to: downloads.appendingPathComponent("local.json"))
+                 }
+-                if want == nil || want?.sha256 == sha {
+-                    let kept = downloads.appendingPathComponent("\(sha).dmg")
+-                    try? fm.removeItem(at: kept)
+-                    try fm.moveItem(at: local, to: kept)
+-                    return kept
+-                }
++                if want == nil || want?.sha256 == sha, fits(local, request) { return try keep(local, sha) }
+                 try? fm.removeItem(at: local)
+                 tried.append("this Mac's Recovery volume has another build")
+             } catch {
+                 tried.append("this Mac's Recovery volume: \(error)")
+             }
+         }
+-        let major = wantMajor ?? String(hostMajor)
+-        log("asking Apple's recovery service for macOS \(major)")
++        let dir = downloads.appendingPathComponent("download", isDirectory: true)
++        if want == nil || entry != nil {
++            let entry = try entry ?? RecoveryCatalog.find(request)
++            if let file = kept(entry.sha256) { return file }
++            log("fetching the recovery system of macOS \(entry.name) from Apple (\(ByteSize.format(entry.size)))")
++            let dmg = try await AppleUpdate.download(entry.update, to: dir)
++            let sha = hex(try sha256(of: dmg))
++            guard sha == entry.sha256 else {
++                try? fm.removeItem(at: dmg)
++                throw UVMError("Apple now serves another file for macOS \(entry.name) than the one uvm knows (\(sha.prefix(12))… in place of \(entry.sha256.prefix(12))…); update uvm")
++            }
++            return try keep(dmg, sha)
++        }
++        guard let want else { throw UVMError("no recovery system") }
++        log("asking Apple's recovery service for macOS \(request.major)")
+         let image: AppleRecovery.Image
+-        if let board = want?.boardID {
++        if let board = want.boardID {
+             image = try await AppleRecovery.locate(boardID: board, os: "default")
+         } else {
+-            image = try await AppleRecovery.locate(major: major)
++            image = try await AppleRecovery.locate(major: request.major)
+         }
+-        let dir = downloads.appendingPathComponent("download", isDirectory: true)
+         let dmg = try await AppleRecovery.download(image, to: dir)
+         let sha = hex(try sha256(of: dmg))
+-        if let want, want.sha256 != sha {
++        guard want.sha256 == sha else {
+             throw UVMError("Apple's recovery service now serves another file than the image's base (\(want.reference)); " +
+                            (tried.isEmpty ? "" : tried.joined(separator: "; ") + "; ") + "rebuild the image on `from: recovery`")
+         }
+-        let kept = downloads.appendingPathComponent("\(sha).dmg")
+-        try? fm.removeItem(at: kept)
+-        try fm.moveItem(at: dmg, to: kept)
+-        return kept
++        return try keep(dmg, sha)
++    }
++
++    /// Only a request for one version needs a look into the file.
++    private static func fits(_ dmg: URL, _ request: RecoveryCatalog.Request) -> Bool {
++        if case .newest = request { return true }
++        guard let found = try? systemVersion(of: dmg) else { return false }
++        return request.fits(version: found.0, build: found.1)
++    }
++
++    private static func hostVersion() -> (version: String?, build: String?) {
++        func ask(_ option: String) -> String? {
++            (try? HostTool.run(["/usr/bin/sw_vers", option]))?.trimmingCharacters(in: .whitespacesAndNewlines)
++        }
++        return (ask("-productVersion"), ask("-buildVersion"))
+     }
+ 
+     /// Path, size and time of this Mac's BaseSystem.dmg, to skip copying and hashing it again.
+diff --git a/Tests/UVMCoreTests/AppleUpdateTests.swift b/Tests/UVMCoreTests/AppleUpdateTests.swift
+new file mode 100644
+index 00000000..25043607
+--- /dev/null
++++ b/Tests/UVMCoreTests/AppleUpdateTests.swift
+@@ -0,0 +1,161 @@
++import Foundation
++import XCTest
++@testable import UVMCore
++
++private struct Memory: RandomAccessSource {
++    var data: Data
++    var size: UInt64 { UInt64(data.count) }
++
++    func read(_ range: Range<UInt64>) async throws -> Data {
++        guard range.upperBound <= size else { throw UVMError("beyond the end") }
++        return Data(data[Int(range.lowerBound)..<Int(range.upperBound)])
++    }
++}
++
++/// Small zips in the two forms that Apple's updates have, with the chunk list that AppleRecoveryTests signs.
++final class AppleUpdateTests: XCTestCase {
++    /// macOS 11: the disk image itself, deflated.
++    static let eleven = data("""
++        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
++        """)
++    /// macOS 12 and later: a patch to nothing in pbzx (an xz piece, one as it is, another xz piece), zip64.
++    static let later = data("""
++        UEstc3RhcnQgUEsDBC0AAAAAAAAAAAAEbGVTCAAAAAgAAAA7AAQAQXNzZXREYXRhL3BheWxvYWR2Mi9iYXNlc3lzdGVtX3BhdGNoZXMvYXJtNjRlQmFzZVN5c3RlbS5kbWcAAAAAbm90
++        IHRoaXNQSwMELQAAAAAAAAAAAPN5tDi0CwAAtAsAADsABABBc3NldERhdGEvcGF5bG9hZHYyL2Jhc2VzeXN0ZW1fcGF0Y2hlcy94ODZfNjRCYXNlU3lzdGVtLmRtZwAAAABCWERJRkY1
++        MAAAAAAAAAAADRQAAAAAAAAAAAAAAAAAAHgLAAAAAAAAU2swTCHu+dtgwpSaoxXJj6oHX3NwYnp4AAAAAAAACAAAAAAAAAAIAAAAAAAAAAIA/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj
++        4Af/AcBdAAAAUlAKhPmbsoAhqWnWJ+A+BlpfBI1T1AS6OVcFCcFVJN6duHFZMWChn/lvSXPyyOqMuhqLKWkhgP4zg2avRm3snomKC4PwPA6Jjj/tX+eekNkc/zL0suA5UbLSFBW0xXG6
++        2wbjeZqfuzjBsACskwuqBhkDEggVW5vISPAyLv4toIfI8KTg0lHrjWdWkrJNhMXxhjHfamJbwnkt2fc8c7p0dAfYPKlWIiShZvhahF8wZ9L2S0kufyDr2/gQDpR4d8c/a++0zZXib/ZE
++        bgbPC4Iay9t68FeNmP+QwD7mwRJBde4DnqjoegSRtWQZgRnBNvoSVd+s3iA16RrN8nANkWI0/pg61+sqPANuBcD+7eDI9ZzXwuPUa9wawKPmnIFiJEjN5UkA+7zRbD2J7o6gIXnpy3oT
++        tQ/5nek1ja1Ru+KCZe5uMtUhB4sEpw+RvvzX3/ZNii1qT5guG5ufaxl/FpsyQXOz8OOlZAtbmED1w9sIuOPBSwiQy8ce/iPBIC6HKlWEAnacYLgd3AuaAJFBjdBJu35yuYc1PvqZ+Y30
++        gnvDIYWd0duHKa1s6gS/kWJ56Zm8WZBpFelw/powgYgpTsAADuH19suT6RQAAdwDgBAAABJndhCxxGf7AgAAAAAEWVoAAAAAAAAIAAAAAAAAAAgApayzusHIz9bd5Ovy+QAHDhUcIyox
++        OD9GTVRbYmlwd36FjJOaoaivtr3Ey9LZ4Ofu9fwDChEYHyYtNDtCSVBXXmVsc3qBiI+WnaSrsrnAx87V3OPq8fj/Bg0UGyIpMDc+RUxTWmFob3Z9hIuSmaCnrrW8w8rR2N/m7fT7AgkQ
++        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
++        """)
++
++    static func data(_ text: String) -> Data { Data(base64Encoded: text, options: .ignoreUnknownCharacters)! }
++
++    private var directory: URL!
++
++    override func setUpWithError() throws {
++        directory = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-update-\(UUID().uuidString)")
++    }
++
++    override func tearDown() { try? FileManager.default.removeItem(at: directory) }
++
++    private func fetch(_ zip: Data) async throws -> Data {
++        let file = try await AppleUpdate.download(from: Memory(data: zip), to: directory, modulus: AppleRecoveryTests.testModulus)
++        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted(), ["BaseSystem.chunklist", "BaseSystem.dmg"])
++        return try Data(contentsOf: file)
++    }
++
++    private func failure(_ zip: Data, modulus: [UInt8] = AppleRecoveryTests.testModulus) async -> String {
++        do {
++            _ = try await AppleUpdate.download(from: Memory(data: zip), to: directory, modulus: modulus)
++            return "none"
++        } catch { return "\(error)" }
++    }
++
++    func testReadsTheRecoverySystemOutOfBothForms() async throws {
++        let eleven = try await fetch(Self.eleven)
++        XCTAssertEqual(eleven, AppleRecoveryTests.image)
++        let later = try await fetch(Self.later)
++        XCTAssertEqual(later, AppleRecoveryTests.image)
++    }
++
++    func testFetchesOnlyWhatItNeeds() async throws {
++        let index = try await ZipIndex.read(Memory(data: Self.later))
++        XCTAssertEqual(index.entries.count, 3)
++        XCTAssertEqual(index.entries[AppleUpdate.chunklistName]?.method, 8)
++        XCTAssertEqual(index.entries[AppleUpdate.patchName]?.method, 0)
++        XCTAssertNil(index.entries[AppleUpdate.imageName])
++    }
++
++    func testRefusesAnotherSignature() async {
++        let message = await failure(Self.later, modulus: AppleRecovery.appleEFIROMKey)
++        XCTAssertTrue(message.contains("signature is not Apple's"), message)
++        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.appendingPathComponent("BaseSystem.dmg").path))
++    }
++
++    func testRefusesAChangedImage() async throws {
++        let entry = try await ZipIndex.read(Memory(data: Self.later)).entries[AppleUpdate.patchName]!
++        let at = try await ZipIndex(entries: [:]).location(of: entry, in: Memory(data: Self.later))
++        var changed = Self.later
++        // The second piece is stored as it is, so a changed byte in it unpacks and only the chunk list can tell.
++        let raw = changed.range(of: AppleRecoveryTests.image[2048..<2148], in: Int(at.lowerBound)..<Int(at.upperBound))!
++        changed[raw.lowerBound] ^= 1
++        let message = await failure(changed)
++        XCTAssertTrue(message.contains("does not match its chunklist"), message)
++        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.appendingPathComponent("BaseSystem.dmg").path))
++    }
++
++    func testRefusesWhatIsNoZipOrCutOff() async {
++        for zip in [Data(), Data(repeating: 7, count: 4000), Data(Self.later.prefix(900)), Self.eleven.dropFirst(500) + Data()] {
++            let message = await failure(Data(zip))
++            XCTAssertNotEqual(message, "none")
++        }
++    }
++
++    func testRefusesAPatchToAnOlderFile() async throws {
++        let entry = try await ZipIndex.read(Memory(data: Self.later)).entries[AppleUpdate.patchName]!
++        let at = try await ZipIndex(entries: [:]).location(of: entry, in: Memory(data: Self.later))
++        var changed = Self.later
++        changed[Int(at.lowerBound) + 24] = 9
++        let message = await failure(changed)
++        XCTAssertTrue(message.contains("a patch to an older file"), message)
++    }
++
++    /// Reads from Apple's server: UVM_TEST_APPLE="11.0.1 15.0" swift test --filter testApple
++    func testAppleStillServesTheVersions() async throws {
++        guard let versions = ProcessInfo.processInfo.environment["UVM_TEST_APPLE"], !versions.isEmpty else { throw XCTSkip("needs the network") }
++        for version in versions.split(separator: " ") {
++            let entry = try RecoveryCatalog.find(try RecoveryCatalog.Request(String(version)))
++            let start = Date()
++            let file = try await AppleUpdate.download(entry.update, to: directory)
++            XCTAssertEqual(try Digest.sha256(file: file), "sha256:" + entry.sha256, entry.name)
++            print("\(entry.name): \(entry.size) bytes, \(Int(Date().timeIntervalSince(start))) s")
++        }
++    }
++}
+diff --git a/Tests/UVMCoreTests/RecoveryCatalogTests.swift b/Tests/UVMCoreTests/RecoveryCatalogTests.swift
+new file mode 100644
+index 00000000..21a04882
+--- /dev/null
++++ b/Tests/UVMCoreTests/RecoveryCatalogTests.swift
+@@ -0,0 +1,81 @@
++import XCTest
++@testable import UVMCore
++
++final class RecoveryCatalogTests: XCTestCase {
++    static let some = RecoveryCatalog.parse(["15.0 24A335", "15.0.1 24A348", "15.2 24C101", "15.8.5 24H350", "15.1 24B83", "15.1 24B2083", "14.0 23A344", "11.0.1 20B29", "26.0 25A354"]
++        .map { "\($0) 1 \($0.replacingOccurrences(of: " ", with: "-")) a/b.zip" }.joined(separator: "\n"))
++
++    private func build(_ text: String) throws -> String {
++        try RecoveryCatalog.find(RecoveryCatalog.Request(text), in: Self.some).build
++    }
++
++    private func failure(_ text: String) -> String {
++        do { return try "found " + build(text) } catch { return "\(error)" }
++    }
++
++    func testAMajorVersionIsTheNewestAndAnExactOneIsItself() throws {
++        XCTAssertEqual(try build("15"), "24H350")
++        XCTAssertEqual(try build("15.0"), "24A335")
++        XCTAssertEqual(try build("15.0.0"), "24A335")
++        XCTAssertEqual(try build("15.0.1"), "24A348")
++        XCTAssertEqual(try build("24A335"), "24A335")
++        XCTAssertEqual(try build("26"), "25A354")
++        XCTAssertEqual(try build("15.1"), "24B2083", "the newest build of a version that has several")
++        XCTAssertEqual(try build("24B83"), "24B83")
++    }
++
++    func testAMissingVersionNamesTheNearest() {
++        XCTAssertEqual(failure("15.3"), "macos-version: uvm knows no download of macOS 15.3; the nearest that uvm can fetch from Apple: "
++            + "15.1 (24B2083), 15.2 (24C101), 15.8.5 (24H350); `recovery:15` is the newest, 15.8.5 (24H350)")
++        XCTAssertTrue(failure("14.1").contains("macOS 14.1; the nearest that uvm can fetch from Apple: 14.0 (23A344);"), failure("14.1"))
++        XCTAssertTrue(failure("24A336").contains("build 24A336; the nearest that uvm can fetch from Apple: 15.0 (24A335), 15.0.1 (24A348), 15.1 (24B83);"), failure("24A336"))
++        XCTAssertTrue(failure("12").contains("uvm can fetch macOS 11 to 26 from Apple"), failure("12"))
++        XCTAssertTrue(failure("10.13").contains("10.15 and older aren't bases for uvm yet"), failure("10.13"))
++        XCTAssertTrue(failure("17A365").contains("10.15 and older aren't bases for uvm yet"), failure("17A365"))
++    }
++
++    func testRequests() throws {
++        XCTAssertEqual(try RecoveryCatalog.Request("15"), .newest("15"))
++        XCTAssertEqual(try RecoveryCatalog.Request("10.13"), .newest("10.13"))
++        XCTAssertEqual(try RecoveryCatalog.Request("10.13.6"), .exact("10.13.6"))
++        XCTAssertEqual(try RecoveryCatalog.Request("26.0"), .exact("26.0"))
++        XCTAssertEqual(try RecoveryCatalog.Request("24B2083"), .build("24B2083"))
++        for (build, major) in ["17A365": "10.13", "19H2": "10.15", "20B29": "11", "24A335": "15", "25A354": "26", "26A428": "27"] {
++            XCTAssertEqual(try RecoveryCatalog.Request(build).major, major)
++        }
++        for bad in ["sequoia", "15.", "15.0.0.1", "24A", "v15", "15 ", "latest"] {
++            XCTAssertThrowsError(try RecoveryCatalog.Request(bad), bad)
++        }
++        XCTAssertTrue(try RecoveryCatalog.Request("15.0").fits(version: "15.0", build: nil))
++        XCTAssertFalse(try RecoveryCatalog.Request("15.0").fits(version: "15.0.1", build: nil))
++        XCTAssertFalse(try RecoveryCatalog.Request("15.0").fits(version: nil, build: nil))
++        XCTAssertTrue(try RecoveryCatalog.Request("15").fits(version: "15.8.3", build: nil))
++        XCTAssertFalse(try RecoveryCatalog.Request("1").fits(version: "15.8.3", build: nil))
++    }
++
++    func testTheManifestTakesVersionsAndBuilds() throws {
++        let here = URL(fileURLWithPath: "/tmp")
++        XCTAssertEqual(try BuildManifest.parse("from: recovery:15.0", baseDirectory: here).source, .recovery(version: "15.0", sha256: nil))
++        XCTAssertEqual(try BuildManifest.parse("from: recovery:24A335", baseDirectory: here).source, .recovery(version: "24A335", sha256: nil))
++        XCTAssertEqual(try BuildManifest.parse("from: recovery", baseDirectory: here).source, .recovery(version: nil, sha256: nil))
++        XCTAssertThrowsError(try BuildManifest.parse("from: recovery:sequoia", baseDirectory: here))
++    }
++
++    func testTheListItself() throws {
++        let entries = RecoveryCatalog.entries
++        XCTAssertEqual(Set(entries.map { AppleRecovery.majorVersion($0.version) }), ["11", "12", "13", "14", "15", "26"])
++        XCTAssertEqual(Set(entries.map(\.build)).count, entries.count)
++        XCTAssertEqual(Set(entries.map(\.sha256)).count, entries.count)
++        for entry in entries {
++            XCTAssertEqual(entry.sha256.count, 64, entry.name)
++            XCTAssertTrue((400 << 20..<2 << 30).contains(Int(entry.size)), entry.name)
++            XCTAssertEqual(entry.update.host, "updates.cdn-apple.com")
++            XCTAssertTrue(entry.update.path.contains("/com_apple_MobileAsset_MacSoftwareUpdate/") && entry.update.pathExtension == "zip", entry.name)
++            XCTAssertEqual(try RecoveryCatalog.find(.build(entry.build)), entry)
++            XCTAssertEqual(try RecoveryCatalog.Request(entry.build).major, AppleRecovery.majorVersion(entry.version))
++            XCTAssertEqual(RecoveryCatalog.entry(sha256: entry.sha256), entry)
++        }
++        XCTAssertEqual(try RecoveryCatalog.find(.exact("15.0")).build, "24A335")
++        XCTAssertEqual(try RecoveryCatalog.find(.exact("11.0.1")).build, "20B29")
++    }
++}
+-- 
+2.43.0
+
