@@ -26,15 +26,15 @@ static void say(NSString *line) {
 @implementation GuestView
 - (BOOL)acceptsFirstResponder { return YES; }
 - (BOOL)acceptsFirstMouse:(NSEvent *)e { return YES; }
-- (BOOL)isFlipped { return YES; }
 
+/* The whole screen lies behind the window, moved so that the guest's window shows. */
 - (void)show {
     if (!screen || !points.width) return;
-    double w = points.width, h = points.height;
+    CALayer *whole = self.layer.sublayers.firstObject;
     [CATransaction begin];
     CATransaction.disableActions = YES;
-    self.layer.contentsRect = CGRectMake(_guest.origin.x / w, _guest.origin.y / h, _guest.size.width / w, _guest.size.height / h);
-    self.layer.contents = (__bridge id)screen;
+    whole.frame = CGRectMake(-_guest.origin.x, CGRectGetMaxY(_guest) - points.height, points.width, points.height);
+    whole.contents = (__bridge id)screen;
     [CATransaction commit];
 }
 
@@ -44,7 +44,7 @@ static void say(NSString *line) {
         return CGPointMake(pressed_there.x + now.x - pressed_at.x, pressed_there.y - now.y + pressed_at.y);
     }
     NSPoint p = [self convertPoint:e.locationInWindow fromView:nil];
-    return CGPointMake(_guest.origin.x + p.x, _guest.origin.y + p.y);
+    return CGPointMake(_guest.origin.x + p.x, CGRectGetMaxY(_guest) - p.y);
 }
 
 - (void)mouse:(NSEvent *)e as:(CGEventType)type {
@@ -99,7 +99,9 @@ static NSWindow *new_window(CGRect r, int layer) {
     GuestWindow *w = [[GuestWindow alloc] initWithContentRect:NSMakeRect(0, 0, r.size.width, r.size.height) styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskMiniaturizable
                                                       backing:NSBackingStoreBuffered defer:NO];
     GuestView *v = [[GuestView alloc] initWithFrame:w.contentView.bounds];
+    v.layer = [CALayer layer];
     v.wantsLayer = YES;
+    [v.layer addSublayer:[CALayer layer]];
     v.layer.masksToBounds = YES;
     if (!layer) v.layer.cornerRadius = 10;
     w.contentView = v;
@@ -146,6 +148,7 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
         if (!CGSizeEqualToSize(v.guest.size, r.size)) {
             NSRect f = win.frame;
             [win setFrame:NSMakeRect(f.origin.x, NSMaxY(f) - h, w, h) display:NO];
+            [win invalidateShadow];
         } else if (pressed && !layer) {
             [win setFrameOrigin:NSMakePoint(win.frame.origin.x + r.origin.x - v.guest.origin.x, win.frame.origin.y - r.origin.y + v.guest.origin.y)];
         }
