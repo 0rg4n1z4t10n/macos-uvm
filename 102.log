@@ -1,0 +1,20 @@
+== 102
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 124 s:  "disk": {"vo
+ROLE kboot2 UVM_VMM_READY=off on Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+START 1 ready=off file-used=0 times 5.41 5.60 4.93 first use of a page 2.24 us, arithmetic 46 ms free 2797 MB stop forced
+START 2 ready=off file-used=0 times 2.62 2.75 2.69 first use of a page 1.94 us, arithmetic 41 ms free 2810 MB stop forced
+START 3 ready=off file-used=0 times 2.36 2.46 2.39 first use of a page 2.57 us, arithmetic 45 ms free 2784 MB stop forced
+START 4 ready=off file-used=0 times 2.43 2.54 2.49 first use of a page 1.86 us, arithmetic 43 ms free 2679 MB stop forced
+START 5 ready=off file-used=0 times 2.49 2.62 2.58 first use of a page 1.87 us, arithmetic 44 ms free 2184 MB stop forced
+START 6 ready=off file-used=0 times 3.79 4.03 3.63 first use of a page 2.59 us, arithmetic 45 ms free 2909 MB stop forced
+START 7 ready=off file-used=0 times 2.19 2.28 2.23 first use of a page 1.93 us, arithmetic 40 ms free 2886 MB stop forced
+START 8 ready=off file-used=0 times 2.92 3.06 3.00 first use of a page 2.42 us, arithmetic 43 ms free 2882 MB stop forced
+START 9 ready=off file-used=0 times 3.00 3.27 3.23 first use of a page 2.77 us, arithmetic 39 ms free 2885 MB stop forced
+START 10 ready=off file-used=0 times 3.02 3.17 3.13 first use of a page 2.64 us, arithmetic 44 ms free 2889 MB stop forced
+START 11 ready=off file-used=0 times 2.30 2.39 2.35 first use of a page 2.49 us, arithmetic 36 ms free 2888 MB stop forced
+START 12 ready=off file-used=0 times 2.91 3.03 2.98 first use of a page 4.81 us, arithmetic 43 ms free 2897 MB stop forced
+START 13 ready=off file-used=0 times 3.30 3.46 3.41 first use of a page 3.22 us, arithmetic 42 ms free 2900 MB stop forced
+START 14 ready=off file-used=0 times 3.93 4.05 3.98 first use of a page 6.29 us, arithmetic 61 ms free 2892 MB stop forced
+START 15 ready=off file-used=0 times 2.65 2.83 2.78 first use of a page 3.30 us, arithmetic 42 ms free 2904 MB stop forced
