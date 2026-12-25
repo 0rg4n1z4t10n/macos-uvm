@@ -36,8 +36,10 @@ build() { # ARCH NAME
     bzip2) make -j"$jobs" bzip2 CC="$CC" AR="$AR" RANLIB="$RANLIB" CFLAGS="-Os -D_FILE_OFFSET_BITS=64"; cp bzip2 "$dest/bin/"; ln -sf bzip2 "$dest/bin/bunzip2"; ln -sf bzip2 "$dest/bin/bzcat" ;;
     zip) make -f unix/Makefile zip CC="$CC" CPP="$CC -E" CFLAGS="-Os -I. -DUNIX -DUIDGID_NOT_16BIT -DLARGE_FILE_SUPPORT -DZIP64_SUPPORT -DUNICODE_SUPPORT -DSTORE_UNIX_UIDs_GIDs -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -DNO_BZIP2_SUPPORT -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-date-time -Wno-int-conversion" LFLAGS1= OBJA= OCRCU8= OCRCTB=; cp zip "$dest/bin/" ;;
     rsync) conf --disable-acl-support --disable-xattr-support --disable-openssl --disable-xxhash --disable-zstd --disable-lz4 --disable-md2man --with-included-popt --with-included-zlib --disable-iconv --disable-roll-simd --disable-md5-asm; make -j"$jobs" rsync; cp rsync "$dest/bin/" ;;
-    coreutils) sed -i "s/t, leapsec)/t, (int) leapsec)/" lib/posixtm.c; FORCE_UNSAFE_CONFIGURE=1 conf --enable-single-binary=symlinks --enable-no-install-program=stdbuf --without-gmp --without-openssl --disable-acl --disable-xattr; make -j"$jobs"
-      cp src/coreutils "$dest/bin/coreutils"; for l in du sha1sum sha224sum sha256sum sha384sum sha512sum md5sum; do ln -sf coreutils "$dest/bin/$l"; done ;;
+    coreutils) sed -i "s/t, leapsec)/t, (int) leapsec)/" lib/posixtm.c; FORCE_UNSAFE_CONFIGURE=1 ac_cv_func_pipe2=no conf --without-gmp --without-openssl --disable-acl --disable-xattr
+      local sums=(sha1sum sha224sum sha256sum sha384sum sha512sum md5sum)
+      printf 'uvm: $(BUILT_SOURCES)\n\t$(MAKE) %s\n' "$(printf 'src/%s ' du "${sums[@]}")" >> Makefile
+      make -j"$jobs" uvm; for l in du "${sums[@]}"; do cp "src/$l" "$dest/bin/"; done ;;
   esac
   for l in COPYING LICENSE COPYING.GPLv2; do if [ -f "$l" ]; then cp "$l" "$dest/licences/$name-$l"; fi; done
 }
