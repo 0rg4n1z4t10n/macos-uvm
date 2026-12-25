@@ -152,6 +152,8 @@ jobs() {
   # What programs take for recovery's system: launchd then skips the checks and mounts of a Mac's start. The link leads nowhere until it takes over.
   [ -e "$root/System/Library/BaseSystem" ] || [ "$what" = recovery ] || line link /System/Library/BaseSystem /private/var/run/uvm-as-recovery
   line file "$here/../recovery/datavolume.sh" /usr/libexec/rc.temporaryDataVolume.sh 755
+  # Recovery has a program under this name that starts the script; a whole macOS has none, and launchd then leaves the folders out.
+  [ -e "$root/usr/libexec/rc.temporaryDataVolume" ] || line file "$here/../recovery/datavolume.sh" /usr/libexec/rc.temporaryDataVolume 755
   line file "$here/../recovery/rc.cdrom.sh" /System/Library/Templates/Data/private/etc/rc.cdrom.sh 555
 }
 
