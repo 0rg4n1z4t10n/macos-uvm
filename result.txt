@@ -1,0 +1,19 @@
+values: 129 compared, 0 wrong
+src/base.m: the same code
+src/devices.m: the same code
+src/fetch.m: the same code
+src/image.m: the same code
+src/main.m: the same code
+src/start.m: the same code
+src/vmm.c: the same code
+src/probe.c: the same code
+src/aes.c: the same code
+WRONG: gfx/gfx.m: 640 lines of code differ
+window/draw.m: the same code
+window/guest.m: the same code
+window/hello.m: the same code
+WRONG: window/host.m: 197 lines of code differ
+window/where.c: the same code
+WRONG: app/App.m: 991 lines of code differ
+WRONG: hdiutil verify
+WRONG: the disk image can't be opened

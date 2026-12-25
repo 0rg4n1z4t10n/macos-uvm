@@ -1,0 +1,300 @@
+45c45
+< 	cbz	x8, 0x130 <___gfx_finish_block_invoke+0xec>
+---
+> 	cbz	x8, 0x12c <___gfx_finish_block_invoke+0xe8>
+67d66
+< 	bl	0xf8 <___gfx_finish_block_invoke+0xb4>
+70c69
+< 	b.lt	0x2fc <___gfx_finish_block_invoke+0x2b8>
+---
+> 	b.lt	0x2f8 <___gfx_finish_block_invoke+0x2b4>
+78c77
+< 	b.hs	0x144 <___gfx_finish_block_invoke+0x100>
+---
+> 	b.hs	0x140 <___gfx_finish_block_invoke+0xfc>
+80c79
+< 	b	0x2c4 <___gfx_finish_block_invoke+0x280>
+---
+> 	b	0x2c0 <___gfx_finish_block_invoke+0x27c>
+96c95
+< 	b.lo	0x2c4 <___gfx_finish_block_invoke+0x280>
+---
+> 	b.lo	0x2c0 <___gfx_finish_block_invoke+0x27c>
+100c99
+< 	b.hs	0x188 <___gfx_finish_block_invoke+0x144>
+---
+> 	b.hs	0x184 <___gfx_finish_block_invoke+0x140>
+102c101
+< 	b	0x26c <___gfx_finish_block_invoke+0x228>
+---
+> 	b	0x268 <___gfx_finish_block_invoke+0x224>
+153c152
+< 	b.ne	0x1dc <___gfx_finish_block_invoke+0x198>
+---
+> 	b.ne	0x1d8 <___gfx_finish_block_invoke+0x194>
+155c154
+< 	b.hi	0x26c <___gfx_finish_block_invoke+0x228>
+---
+> 	b.hi	0x268 <___gfx_finish_block_invoke+0x224>
+159c158
+< 	b	0x2c4 <___gfx_finish_block_invoke+0x280>
+---
+> 	b	0x2c0 <___gfx_finish_block_invoke+0x27c>
+180c179
+< 	b.ne	0x2a4 <___gfx_finish_block_invoke+0x260>
+---
+> 	b.ne	0x2a0 <___gfx_finish_block_invoke+0x25c>
+195c194
+< 	b.lo	0x2d0 <___gfx_finish_block_invoke+0x28c>
+---
+> 	b.lo	0x2cc <___gfx_finish_block_invoke+0x288>
+200c199
+< 	bl	0x30c <___gfx_finish_block_invoke+0x2c8>
+---
+> 	bl	0x308 <___gfx_finish_block_invoke+0x2c4>
+202c201
+< 	bl	0x314 <___gfx_finish_block_invoke+0x2d0>
+---
+> 	bl	0x310 <___gfx_finish_block_invoke+0x2cc>
+208c207
+< 	bl	0x32c <___gfx_finish_block_invoke+0x2e8>
+---
+> 	bl	0x328 <___gfx_finish_block_invoke+0x2e4>
+210c209
+< 	bl	0x334 <___gfx_finish_block_invoke+0x2f0>
+---
+> 	bl	0x330 <___gfx_finish_block_invoke+0x2ec>
+215,217c214,216
+< 	bl	0x348 <___gfx_finish_block_invoke+0x304>
+< 	mov	x0, x21
+< 	bl	0x350 <___gfx_finish_block_invoke+0x30c>
+---
+> 	bl	0x344 <___gfx_finish_block_invoke+0x300>
+> 	mov	x0, x21
+> 	bl	0x34c <___gfx_finish_block_invoke+0x308>
+219c218
+< 	bl	0x358 <___gfx_finish_block_invoke+0x314>
+---
+> 	bl	0x354 <___gfx_finish_block_invoke+0x310>
+225c224
+< 	b	0x370 <___gfx_finish_block_invoke+0x32c>
+---
+> 	b	0x36c <___gfx_finish_block_invoke+0x328>
+227c226
+< 0000000000000374 <_gfx_start>:
+---
+> 0000000000000370 <_gfx_start>:
+241c240
+< 	bl	0x3a8 <_gfx_start+0x34>
+---
+> 	bl	0x3a4 <_gfx_start+0x34>
+257c256
+< 	bl	0x3e8 <_gfx_start+0x74>
+---
+> 	bl	0x3e4 <_gfx_start+0x74>
+262c261
+< 	bl	0x3fc <_gfx_start+0x88>
+---
+> 	bl	0x3f8 <_gfx_start+0x88>
+265c264
+< 	bl	0x408 <_gfx_start+0x94>
+---
+> 	bl	0x404 <_gfx_start+0x94>
+268c267
+< 	bl	0x414 <_gfx_start+0xa0>
+---
+> 	bl	0x410 <_gfx_start+0xa0>
+271c270
+< 	bl	0x420 <_gfx_start+0xac>
+---
+> 	bl	0x41c <_gfx_start+0xac>
+274c273
+< 	bl	0x42c <_gfx_start+0xb8>
+---
+> 	bl	0x428 <_gfx_start+0xb8>
+277,278c276,277
+< 	bl	0x438 <_gfx_start+0xc4>
+< 	cbz	x0, 0x7ec <_gfx_start+0x478>
+---
+> 	bl	0x434 <_gfx_start+0xc4>
+> 	cbz	x0, 0x7e8 <_gfx_start+0x478>
+281,283c280,282
+< 	bl	0x448 <_gfx_start+0xd4>
+< 	cbz	x0, 0x7ec <_gfx_start+0x478>
+< 	bl	0x450 <_gfx_start+0xdc>
+---
+> 	bl	0x444 <_gfx_start+0xd4>
+> 	cbz	x0, 0x7e8 <_gfx_start+0x478>
+> 	bl	0x44c <_gfx_start+0xdc>
+288c287
+< 	bl	0x464 <_gfx_start+0xf0>
+---
+> 	bl	0x460 <_gfx_start+0xf0>
+290c289
+< 	bl	0x46c <_gfx_start+0xf8>
+---
+> 	bl	0x468 <_gfx_start+0xf8>
+295c294
+< 	bl	0x480 <_gfx_start+0x10c>
+---
+> 	bl	0x47c <_gfx_start+0x10c>
+299c298
+< 	bl	0x490 <_gfx_start+0x11c>
+---
+> 	bl	0x48c <_gfx_start+0x11c>
+304c303
+< 	bl	0x4a4 <_gfx_start+0x130>
+---
+> 	bl	0x4a0 <_gfx_start+0x130>
+306c305
+< 	cbz	x8, 0x9a4 <_gfx_start+0x630>
+---
+> 	cbz	x8, 0x9a0 <_gfx_start+0x630>
+309,310c308,309
+< 	bl	0x4b8 <_gfx_start+0x144>
+< 	bl	0x4bc <_gfx_start+0x148>
+---
+> 	bl	0x4b4 <_gfx_start+0x144>
+> 	bl	0x4b8 <_gfx_start+0x148>
+315c314
+< 	bl	0x4d0 <_gfx_start+0x15c>
+---
+> 	bl	0x4cc <_gfx_start+0x15c>
+318,319c317,318
+< 	bl	0x4dc <_gfx_start+0x168>
+< 	bl	0x4e0 <_gfx_start+0x16c>
+---
+> 	bl	0x4d8 <_gfx_start+0x168>
+> 	bl	0x4dc <_gfx_start+0x16c>
+328c327
+< 	bl	0x504 <_gfx_start+0x190>
+---
+> 	bl	0x500 <_gfx_start+0x190>
+331c330
+< 	bl	0x510 <_gfx_start+0x19c>
+---
+> 	bl	0x50c <_gfx_start+0x19c>
+333c332
+< 	bl	0x518 <_gfx_start+0x1a4>
+---
+> 	bl	0x514 <_gfx_start+0x1a4>
+337c336
+< 	bl	0x528 <_gfx_start+0x1b4>
+---
+> 	bl	0x524 <_gfx_start+0x1b4>
+340,341c339,340
+< 	bl	0x534 <_gfx_start+0x1c0>
+< 	bl	0x538 <_gfx_start+0x1c4>
+---
+> 	bl	0x530 <_gfx_start+0x1c0>
+> 	bl	0x534 <_gfx_start+0x1c4>
+343c342
+< 	bl	0x540 <_gfx_start+0x1cc>
+---
+> 	bl	0x53c <_gfx_start+0x1cc>
+348c347
+< 	bl	0x554 <_gfx_start+0x1e0>
+---
+> 	bl	0x550 <_gfx_start+0x1e0>
+351c350
+< 	bl	0x560 <_gfx_start+0x1ec>
+---
+> 	bl	0x55c <_gfx_start+0x1ec>
+355c354
+< 	bl	0x570 <_gfx_start+0x1fc>
+---
+> 	bl	0x56c <_gfx_start+0x1fc>
+359c358
+< 	bl	0x580 <_gfx_start+0x20c>
+---
+> 	bl	0x57c <_gfx_start+0x20c>
+363c362
+< 	bl	0x590 <_gfx_start+0x21c>
+---
+> 	bl	0x58c <_gfx_start+0x21c>
+366,367c365,366
+< 	bl	0x59c <_gfx_start+0x228>
+< 	bl	0x5a0 <_gfx_start+0x22c>
+---
+> 	bl	0x598 <_gfx_start+0x228>
+> 	bl	0x59c <_gfx_start+0x22c>
+374c373
+< 	bl	0x5bc <_gfx_start+0x248>
+---
+> 	bl	0x5b8 <_gfx_start+0x248>
+377c376
+< 	bl	0x5c8 <_gfx_start+0x254>
+---
+> 	bl	0x5c4 <_gfx_start+0x254>
+379c378
+< 	bl	0x5d0 <_gfx_start+0x25c>
+---
+> 	bl	0x5cc <_gfx_start+0x25c>
+382c381
+< 	bl	0x5dc <_gfx_start+0x268>
+---
+> 	bl	0x5d8 <_gfx_start+0x268>
+385c384
+< 	bl	0x5e8 <_gfx_start+0x274>
+---
+> 	bl	0x5e4 <_gfx_start+0x274>
+388,389c387,388
+< 	bl	0x5f4 <_gfx_start+0x280>
+< 	tbz	w0, #0x0, 0x614 <_gfx_start+0x2a0>
+---
+> 	bl	0x5f0 <_gfx_start+0x280>
+> 	tbz	w0, #0x0, 0x610 <_gfx_start+0x2a0>
+395c394
+< 	bl	0x610 <_gfx_start+0x29c>
+---
+> 	bl	0x60c <_gfx_start+0x29c>
+403c402
+< 	bl	0x630 <_gfx_start+0x2bc>
+---
+> 	bl	0x62c <_gfx_start+0x2bc>
+409c408
+< 	bl	0x648 <_gfx_start+0x2d4>
+---
+> 	bl	0x644 <_gfx_start+0x2d4>
+411c410
+< 	bl	0x650 <_gfx_start+0x2dc>
+---
+> 	bl	0x64c <_gfx_start+0x2dc>
+415c414
+< 	bl	0x660 <_gfx_start+0x2ec>
+---
+> 	bl	0x65c <_gfx_start+0x2ec>
+417c416
+< 	bl	0x668 <_gfx_start+0x2f4>
+---
+> 	bl	0x664 <_gfx_start+0x2f4>
+420c419
+< 	bl	0x674 <_gfx_start+0x300>
+---
+> 	bl	0x670 <_gfx_start+0x300>
+425c424
+< 	bl	0x688 <_gfx_start+0x314>
+---
+> 	bl	0x684 <_gfx_start+0x314>
+427c426
+< 	cbz	x0, 0x7b8 <_gfx_start+0x444>
+---
+> 	cbz	x0, 0x7b4 <_gfx_start+0x444>
+436c435
+< 	b.eq	0x6c0 <_gfx_start+0x34c>
+---
+> 	b.eq	0x6bc <_gfx_start+0x34c>
+438c437
+< 	bl	0x6bc <_gfx_start+0x348>
+---
+> 	bl	0x6b8 <_gfx_start+0x348>
+443c442
+< 	bl	0x6d0 <_gfx_start+0x35c>
+---
+> 	bl	0x6cc <_gfx_start+0x35c>
+445c444
+< 	bl	0x6d8 <_gfx_start+0x364>
+---
+> 	bl	0x6d4 <_gfx_start+0x364>
+447c446
+< 	bl	0x6e0 <_gfx_start+0x36c>

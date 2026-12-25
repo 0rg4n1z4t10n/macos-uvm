@@ -1,0 +1,300 @@
+169c169
+< 	cbnz	x8, 0x570 <-[BootTest start:]+0x31c>
+---
+> 	cbnz	x8, 0x574 <-[BootTest start:]+0x320>
+323,324c323,327
+< 	ldr	x24, [sp]
+< 	cbz	w0, 0x514 <-[BootTest start:]+0x2c0>
+---
+> 	mov	x25, x0
+> 	ldr	x0, [sp]
+> 	bl	0x4f8 <-[BootTest start:]+0x2a4>
+> 	mov	x24, x0
+> 	cbz	w25, 0x51c <-[BootTest start:]+0x2c8>
+326,334c329,335
+< 	bl	0x4fc <-[BootTest start:]+0x2a8>
+< 	ldr	x25, [x21, #0x58]
+< 	str	x0, [x21, #0x58]
+< 	mov	x0, x24
+< 	bl	0x50c <-[BootTest start:]+0x2b8>
+< 	b	0x538 <-[BootTest start:]+0x2e4>
+< 	mov	x0, x24
+< 	bl	0x518 <-[BootTest start:]+0x2c4>
+< 	bl	0x51c <-[BootTest start:]+0x2c8>
+---
+> 	bl	0x508 <-[BootTest start:]+0x2b4>
+> 	mov	x8, x0
+> 	ldr	x0, [x21, #0x58]
+> 	str	x8, [x21, #0x58]
+> 	b	0x540 <-[BootTest start:]+0x2ec>
+> 	mov	x0, x24
+> 	bl	0x520 <-[BootTest start:]+0x2cc>
+336c337
+< 	bl	0x524 <-[BootTest start:]+0x2d0>
+---
+> 	bl	0x528 <-[BootTest start:]+0x2d4>
+340c341
+< 	bl	0x534 <-[BootTest start:]+0x2e0>
+---
+> 	bl	0x538 <-[BootTest start:]+0x2e4>
+342c343
+< 	bl	0x53c <-[BootTest start:]+0x2e8>
+---
+> 	bl	0x540 <-[BootTest start:]+0x2ec>
+344,346c345,347
+< 	bl	0x544 <-[BootTest start:]+0x2f0>
+< 	mov	x0, x24
+< 	bl	0x54c <-[BootTest start:]+0x2f8>
+---
+> 	bl	0x548 <-[BootTest start:]+0x2f4>
+> 	mov	x0, x24
+> 	bl	0x550 <-[BootTest start:]+0x2fc>
+348c349
+< 	bl	0x554 <-[BootTest start:]+0x300>
+---
+> 	bl	0x558 <-[BootTest start:]+0x304>
+350c351
+< 	bl	0x55c <-[BootTest start:]+0x308>
+---
+> 	bl	0x560 <-[BootTest start:]+0x30c>
+352c353
+< 	bl	0x564 <-[BootTest start:]+0x310>
+---
+> 	bl	0x568 <-[BootTest start:]+0x314>
+354c355
+< 	bl	0x56c <-[BootTest start:]+0x318>
+---
+> 	bl	0x570 <-[BootTest start:]+0x31c>
+356c357
+< 	bl	0x574 <-[BootTest start:]+0x320>
+---
+> 	bl	0x578 <-[BootTest start:]+0x324>
+366c367
+< 0000000000000598 <_in_caches>:
+---
+> 000000000000059c <_in_caches>:
+371c372
+< 	bl	0x5a8 <_in_caches+0x10>
+---
+> 	bl	0x5ac <_in_caches+0x10>
+376c377
+< 	bl	0x5bc <_in_caches+0x24>
+---
+> 	bl	0x5c0 <_in_caches+0x24>
+378c379
+< 	bl	0x5c4 <_in_caches+0x2c>
+---
+> 	bl	0x5c8 <_in_caches+0x2c>
+380c381
+< 	bl	0x5cc <_in_caches+0x34>
+---
+> 	bl	0x5d0 <_in_caches+0x34>
+382c383
+< 	bl	0x5d4 <_in_caches+0x3c>
+---
+> 	bl	0x5d8 <_in_caches+0x3c>
+386c387
+< 	bl	0x5e4 <_in_caches+0x4c>
+---
+> 	bl	0x5e8 <_in_caches+0x4c>
+388c389
+< 	bl	0x5ec <_in_caches+0x54>
+---
+> 	bl	0x5f0 <_in_caches+0x54>
+391c392
+< 	bl	0x5f8 <_in_caches+0x60>
+---
+> 	bl	0x5fc <_in_caches+0x60>
+393c394
+< 	bl	0x600 <_in_caches+0x68>
+---
+> 	bl	0x604 <_in_caches+0x68>
+396c397
+< 	bl	0x60c <_in_caches+0x74>
+---
+> 	bl	0x610 <_in_caches+0x74>
+398c399
+< 	bl	0x614 <_in_caches+0x7c>
+---
+> 	bl	0x618 <_in_caches+0x7c>
+404c405
+< 	bl	0x62c <_in_caches+0x94>
+---
+> 	bl	0x630 <_in_caches+0x94>
+406c407
+< 	bl	0x634 <_in_caches+0x9c>
+---
+> 	bl	0x638 <_in_caches+0x9c>
+409c410
+< 	bl	0x640 <_in_caches+0xa8>
+---
+> 	bl	0x644 <_in_caches+0xa8>
+411c412
+< 	bl	0x648 <_in_caches+0xb0>
+---
+> 	bl	0x64c <_in_caches+0xb0>
+414c415
+< 	bl	0x654 <_in_caches+0xbc>
+---
+> 	bl	0x658 <_in_caches+0xbc>
+416c417
+< 	bl	0x65c <_in_caches+0xc4>
+---
+> 	bl	0x660 <_in_caches+0xc4>
+421c422
+< 	b	0x670 <_in_caches+0xd8>
+---
+> 	b	0x674 <_in_caches+0xd8>
+423c424
+< 0000000000000674 <___18-[BootTest start:]_block_invoke>:
+---
+> 0000000000000678 <___18-[BootTest start:]_block_invoke>:
+432,434c433,435
+< 	bl	0x694 <___18-[BootTest start:]_block_invoke+0x20>
+< 	mov	x19, x0
+< 	bl	0x69c <___18-[BootTest start:]_block_invoke+0x28>
+---
+> 	bl	0x698 <___18-[BootTest start:]_block_invoke+0x20>
+> 	mov	x19, x0
+> 	bl	0x6a0 <___18-[BootTest start:]_block_invoke+0x28>
+436c437
+< 	bl	0x6a4 <___18-[BootTest start:]_block_invoke+0x30>
+---
+> 	bl	0x6a8 <___18-[BootTest start:]_block_invoke+0x30>
+438,439c439,440
+< 	bl	0x6ac <___18-[BootTest start:]_block_invoke+0x38>
+< 	cbz	x0, 0x6ec <___18-[BootTest start:]_block_invoke+0x78>
+---
+> 	bl	0x6b0 <___18-[BootTest start:]_block_invoke+0x38>
+> 	cbz	x0, 0x6f0 <___18-[BootTest start:]_block_invoke+0x78>
+442c443
+< 	bl	0x6bc <___18-[BootTest start:]_block_invoke+0x48>
+---
+> 	bl	0x6c0 <___18-[BootTest start:]_block_invoke+0x48>
+445c446
+< 	bl	0x6c8 <___18-[BootTest start:]_block_invoke+0x54>
+---
+> 	bl	0x6cc <___18-[BootTest start:]_block_invoke+0x54>
+448c449
+< 	bl	0x6d4 <___18-[BootTest start:]_block_invoke+0x60>
+---
+> 	bl	0x6d8 <___18-[BootTest start:]_block_invoke+0x60>
+450c451
+< 	cbz	x0, 0x6fc <___18-[BootTest start:]_block_invoke+0x88>
+---
+> 	cbz	x0, 0x700 <___18-[BootTest start:]_block_invoke+0x88>
+452,453c453,454
+< 	bl	0x6e4 <___18-[BootTest start:]_block_invoke+0x70>
+< 	b	0x710 <___18-[BootTest start:]_block_invoke+0x9c>
+---
+> 	bl	0x6e8 <___18-[BootTest start:]_block_invoke+0x70>
+> 	b	0x714 <___18-[BootTest start:]_block_invoke+0x9c>
+456,457c457,458
+< 	bl	0x6f4 <___18-[BootTest start:]_block_invoke+0x80>
+< 	b	0x77c <___18-[BootTest start:]_block_invoke+0x108>
+---
+> 	bl	0x6f8 <___18-[BootTest start:]_block_invoke+0x80>
+> 	b	0x780 <___18-[BootTest start:]_block_invoke+0x108>
+459c460
+< 	bl	0x700 <___18-[BootTest start:]_block_invoke+0x8c>
+---
+> 	bl	0x704 <___18-[BootTest start:]_block_invoke+0x8c>
+462c463
+< 	bl	0x70c <___18-[BootTest start:]_block_invoke+0x98>
+---
+> 	bl	0x710 <___18-[BootTest start:]_block_invoke+0x98>
+465c466
+< 	bl	0x718 <___18-[BootTest start:]_block_invoke+0xa4>
+---
+> 	bl	0x71c <___18-[BootTest start:]_block_invoke+0xa4>
+480c481
+< 	bl	0x754 <___18-[BootTest start:]_block_invoke+0xe0>
+---
+> 	bl	0x758 <___18-[BootTest start:]_block_invoke+0xe0>
+485c486
+< 	bl	0x768 <___18-[BootTest start:]_block_invoke+0xf4>
+---
+> 	bl	0x76c <___18-[BootTest start:]_block_invoke+0xf4>
+487c488
+< 	bl	0x770 <___18-[BootTest start:]_block_invoke+0xfc>
+---
+> 	bl	0x774 <___18-[BootTest start:]_block_invoke+0xfc>
+489c490
+< 	bl	0x778 <___18-[BootTest start:]_block_invoke+0x104>
+---
+> 	bl	0x77c <___18-[BootTest start:]_block_invoke+0x104>
+491c492
+< 	bl	0x780 <___18-[BootTest start:]_block_invoke+0x10c>
+---
+> 	bl	0x784 <___18-[BootTest start:]_block_invoke+0x10c>
+493c494
+< 	bl	0x788 <___18-[BootTest start:]_block_invoke+0x114>
+---
+> 	bl	0x78c <___18-[BootTest start:]_block_invoke+0x114>
+501c502
+< 00000000000007a4 <___18-[BootTest start:]_block_invoke_2>:
+---
+> 00000000000007a8 <___18-[BootTest start:]_block_invoke_2>:
+504c505
+< 	b	0x7ac <___18-[BootTest start:]_block_invoke_2+0x8>
+---
+> 	b	0x7b0 <___18-[BootTest start:]_block_invoke_2+0x8>
+506c507
+< 00000000000007b0 <___copy_helper_block_e8_32s40s>:
+---
+> 00000000000007b4 <___copy_helper_block_e8_32s40s>:
+512c513
+< 	bl	0x7c4 <___copy_helper_block_e8_32s40s+0x14>
+---
+> 	bl	0x7c8 <___copy_helper_block_e8_32s40s+0x14>
+516c517
+< 	b	0x7d4 <___copy_helper_block_e8_32s40s+0x24>
+---
+> 	b	0x7d8 <___copy_helper_block_e8_32s40s+0x24>
+518c519
+< 00000000000007d8 <___destroy_helper_block_e8_32s40s>:
+---
+> 00000000000007dc <___destroy_helper_block_e8_32s40s>:
+524c525
+< 	bl	0x7ec <___destroy_helper_block_e8_32s40s+0x14>
+---
+> 	bl	0x7f0 <___destroy_helper_block_e8_32s40s+0x14>
+528c529
+< 	b	0x7fc <___destroy_helper_block_e8_32s40s+0x24>
+---
+> 	b	0x800 <___destroy_helper_block_e8_32s40s+0x24>
+530c531
+< 0000000000000800 <___18-[BootTest start:]_block_invoke.65>:
+---
+> 0000000000000804 <___18-[BootTest start:]_block_invoke.65>:
+550c551
+< 	bl	0x84c <___18-[BootTest start:]_block_invoke.65+0x4c>
+---
+> 	bl	0x850 <___18-[BootTest start:]_block_invoke.65+0x4c>
+555c556
+< 000000000000085c <___18-[BootTest start:]_block_invoke_2.66>:
+---
+> 0000000000000860 <___18-[BootTest start:]_block_invoke_2.66>:
+563c564
+< 	bl	0x878 <___18-[BootTest start:]_block_invoke_2.66+0x1c>
+---
+> 	bl	0x87c <___18-[BootTest start:]_block_invoke_2.66+0x1c>
+567c568
+< 	b	0x888 <___18-[BootTest start:]_block_invoke_2.66+0x2c>
+---
+> 	b	0x88c <___18-[BootTest start:]_block_invoke_2.66+0x2c>
+569c570
+< 000000000000088c <___copy_helper_block_e8_32s>:
+---
+> 0000000000000890 <___copy_helper_block_e8_32s>:
+571c572
+< 	b	0x890 <___copy_helper_block_e8_32s+0x4>
+---
+> 	b	0x894 <___copy_helper_block_e8_32s+0x4>
+573c574
+< 0000000000000894 <___destroy_helper_block_e8_32s>:
+---
+> 0000000000000898 <___destroy_helper_block_e8_32s>:
+575c576
+< 	b	0x898 <___destroy_helper_block_e8_32s+0x4>
+---

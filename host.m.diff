@@ -1,0 +1,300 @@
+1176c1176
+< 	cbz	x0, 0x1788 <___talk_block_invoke_2+0x73c>
+---
+> 	cbz	x0, 0x1784 <___talk_block_invoke_2+0x738>
+1194c1194
+< 	cbz	x0, 0x1788 <___talk_block_invoke_2+0x73c>
+---
+> 	cbz	x0, 0x1784 <___talk_block_invoke_2+0x738>
+1315c1315
+< 	cbnz	x27, 0x16a8 <___talk_block_invoke_2+0x65c>
+---
+> 	cbnz	x27, 0x16a4 <___talk_block_invoke_2+0x658>
+1330c1330
+< 	cbnz	x27, 0x16a8 <___talk_block_invoke_2+0x65c>
+---
+> 	cbnz	x27, 0x16a4 <___talk_block_invoke_2+0x658>
+1424d1423
+< 	bl	0x151c <___talk_block_invoke_2+0x4d0>
+1427c1426
+< 	bl	0x1528 <___talk_block_invoke_2+0x4dc>
+---
+> 	bl	0x1524 <___talk_block_invoke_2+0x4d8>
+1429c1428
+< 	bl	0x1530 <___talk_block_invoke_2+0x4e4>
+---
+> 	bl	0x152c <___talk_block_invoke_2+0x4e0>
+1432c1431
+< 	bl	0x153c <___talk_block_invoke_2+0x4f0>
+---
+> 	bl	0x1538 <___talk_block_invoke_2+0x4ec>
+1434c1433
+< 	bl	0x1544 <___talk_block_invoke_2+0x4f8>
+---
+> 	bl	0x1540 <___talk_block_invoke_2+0x4f4>
+1436,1437c1435,1436
+< 	bl	0x154c <___talk_block_invoke_2+0x500>
+< 	cbz	w22, 0x155c <___talk_block_invoke_2+0x510>
+---
+> 	bl	0x1548 <___talk_block_invoke_2+0x4fc>
+> 	cbz	w22, 0x1558 <___talk_block_invoke_2+0x50c>
+1439c1438
+< 	b	0x1584 <___talk_block_invoke_2+0x538>
+---
+> 	b	0x1580 <___talk_block_invoke_2+0x534>
+1441c1440
+< 	bl	0x1560 <___talk_block_invoke_2+0x514>
+---
+> 	bl	0x155c <___talk_block_invoke_2+0x510>
+1443c1442
+< 	bl	0x1568 <___talk_block_invoke_2+0x51c>
+---
+> 	bl	0x1564 <___talk_block_invoke_2+0x518>
+1446c1445
+< 	bl	0x1574 <___talk_block_invoke_2+0x528>
+---
+> 	bl	0x1570 <___talk_block_invoke_2+0x524>
+1448c1447
+< 	bl	0x157c <___talk_block_invoke_2+0x530>
+---
+> 	bl	0x1578 <___talk_block_invoke_2+0x52c>
+1452c1451
+< 	bl	0x158c <___talk_block_invoke_2+0x540>
+---
+> 	bl	0x1588 <___talk_block_invoke_2+0x53c>
+1455c1454
+< 	bl	0x1598 <___talk_block_invoke_2+0x54c>
+---
+> 	bl	0x1594 <___talk_block_invoke_2+0x548>
+1458c1457
+< 	bl	0x15a4 <___talk_block_invoke_2+0x558>
+---
+> 	bl	0x15a0 <___talk_block_invoke_2+0x554>
+1461c1460
+< 	bl	0x15b0 <___talk_block_invoke_2+0x564>
+---
+> 	bl	0x15ac <___talk_block_invoke_2+0x560>
+1463c1462
+< 	bl	0x15b8 <___talk_block_invoke_2+0x56c>
+---
+> 	bl	0x15b4 <___talk_block_invoke_2+0x568>
+1467c1466
+< 	bl	0x15c8 <___talk_block_invoke_2+0x57c>
+---
+> 	bl	0x15c4 <___talk_block_invoke_2+0x578>
+1469c1468
+< 	bl	0x15d0 <___talk_block_invoke_2+0x584>
+---
+> 	bl	0x15cc <___talk_block_invoke_2+0x580>
+1472c1471
+< 	bl	0x15dc <___talk_block_invoke_2+0x590>
+---
+> 	bl	0x15d8 <___talk_block_invoke_2+0x58c>
+1475c1474
+< 	bl	0x15e8 <___talk_block_invoke_2+0x59c>
+---
+> 	bl	0x15e4 <___talk_block_invoke_2+0x598>
+1478c1477
+< 	bl	0x15f4 <___talk_block_invoke_2+0x5a8>
+---
+> 	bl	0x15f0 <___talk_block_invoke_2+0x5a4>
+1481c1480
+< 	bl	0x1600 <___talk_block_invoke_2+0x5b4>
+---
+> 	bl	0x15fc <___talk_block_invoke_2+0x5b0>
+1483c1482
+< 	bl	0x1608 <___talk_block_invoke_2+0x5bc>
+---
+> 	bl	0x1604 <___talk_block_invoke_2+0x5b8>
+1487c1486
+< 	bl	0x1618 <___talk_block_invoke_2+0x5cc>
+---
+> 	bl	0x1614 <___talk_block_invoke_2+0x5c8>
+1489c1488
+< 	bl	0x1620 <___talk_block_invoke_2+0x5d4>
+---
+> 	bl	0x161c <___talk_block_invoke_2+0x5d0>
+1493c1492
+< 	tbnz	w8, #0x0, 0x1660 <___talk_block_invoke_2+0x614>
+---
+> 	tbnz	w8, #0x0, 0x165c <___talk_block_invoke_2+0x610>
+1501c1500
+< 	bl	0x1650 <___talk_block_invoke_2+0x604>
+---
+> 	bl	0x164c <___talk_block_invoke_2+0x600>
+1504c1503
+< 	bl	0x165c <___talk_block_invoke_2+0x610>
+---
+> 	bl	0x1658 <___talk_block_invoke_2+0x60c>
+1506c1505
+< 	bl	0x1664 <___talk_block_invoke_2+0x618>
+---
+> 	bl	0x1660 <___talk_block_invoke_2+0x614>
+1509c1508
+< 	cbnz	w8, 0x1680 <___talk_block_invoke_2+0x634>
+---
+> 	cbnz	w8, 0x167c <___talk_block_invoke_2+0x630>
+1511c1510
+< 	bl	0x1678 <___talk_block_invoke_2+0x62c>
+---
+> 	bl	0x1674 <___talk_block_invoke_2+0x628>
+1522c1521
+< 	bl	0x16a4 <___talk_block_invoke_2+0x658>
+---
+> 	bl	0x16a0 <___talk_block_invoke_2+0x654>
+1524c1523
+< 	bl	0x16ac <___talk_block_invoke_2+0x660>
+---
+> 	bl	0x16a8 <___talk_block_invoke_2+0x65c>
+1540c1539
+< 	bl	0x16ec <___talk_block_invoke_2+0x6a0>
+---
+> 	bl	0x16e8 <___talk_block_invoke_2+0x69c>
+1548c1547
+< 	bl	0x170c <___talk_block_invoke_2+0x6c0>
+---
+> 	bl	0x1708 <___talk_block_invoke_2+0x6bc>
+1551c1550
+< 	bl	0x1718 <___talk_block_invoke_2+0x6cc>
+---
+> 	bl	0x1714 <___talk_block_invoke_2+0x6c8>
+1566c1565
+< 	bl	0x1754 <___talk_block_invoke_2+0x708>
+---
+> 	bl	0x1750 <___talk_block_invoke_2+0x704>
+1573c1572
+< 	bl	0x1770 <___talk_block_invoke_2+0x724>
+---
+> 	bl	0x176c <___talk_block_invoke_2+0x720>
+1580c1579
+< 	bl	0x178c <___talk_block_invoke_2+0x740>
+---
+> 	bl	0x1788 <___talk_block_invoke_2+0x73c>
+1585c1584
+< 	bl	0x17a0 <___talk_block_invoke_2+0x754>
+---
+> 	bl	0x179c <___talk_block_invoke_2+0x750>
+1590,1591c1589,1590
+< 	bl	0x17b4 <___talk_block_invoke_2+0x768>
+< 	cbz	x0, 0x1850 <___talk_block_invoke_2+0x804>
+---
+> 	bl	0x17b0 <___talk_block_invoke_2+0x764>
+> 	cbz	x0, 0x184c <___talk_block_invoke_2+0x800>
+1595c1594
+< 	b	0x17e8 <___talk_block_invoke_2+0x79c>
+---
+> 	b	0x17e4 <___talk_block_invoke_2+0x798>
+1600c1599
+< 	bl	0x17dc <___talk_block_invoke_2+0x790>
+---
+> 	bl	0x17d8 <___talk_block_invoke_2+0x78c>
+1602c1601
+< 	cbz	x0, 0x1850 <___talk_block_invoke_2+0x804>
+---
+> 	cbz	x0, 0x184c <___talk_block_invoke_2+0x800>
+1604c1603
+< 	b	0x1834 <___talk_block_invoke_2+0x7e8>
+---
+> 	b	0x1830 <___talk_block_invoke_2+0x7e4>
+1609c1608
+< 	bl	0x1800 <___talk_block_invoke_2+0x7b4>
+---
+> 	bl	0x17fc <___talk_block_invoke_2+0x7b0>
+1611c1610
+< 	bl	0x1808 <___talk_block_invoke_2+0x7bc>
+---
+> 	bl	0x1804 <___talk_block_invoke_2+0x7b8>
+1613c1612
+< 	bl	0x1810 <___talk_block_invoke_2+0x7c4>
+---
+> 	bl	0x180c <___talk_block_invoke_2+0x7c0>
+1615c1614
+< 	bl	0x1818 <___talk_block_invoke_2+0x7cc>
+---
+> 	bl	0x1814 <___talk_block_invoke_2+0x7c8>
+1618c1617
+< 	bl	0x1824 <___talk_block_invoke_2+0x7d8>
+---
+> 	bl	0x1820 <___talk_block_invoke_2+0x7d4>
+1621c1620
+< 	b.eq	0x17cc <___talk_block_invoke_2+0x780>
+---
+> 	b.eq	0x17c8 <___talk_block_invoke_2+0x77c>
+1625c1624
+< 	b.eq	0x17f0 <___talk_block_invoke_2+0x7a4>
+---
+> 	b.eq	0x17ec <___talk_block_invoke_2+0x7a0>
+1627,1628c1626,1627
+< 	bl	0x1848 <___talk_block_invoke_2+0x7fc>
+< 	b	0x17f0 <___talk_block_invoke_2+0x7a4>
+---
+> 	bl	0x1844 <___talk_block_invoke_2+0x7f8>
+> 	b	0x17ec <___talk_block_invoke_2+0x7a0>
+1630c1629
+< 	bl	0x1854 <___talk_block_invoke_2+0x808>
+---
+> 	bl	0x1850 <___talk_block_invoke_2+0x804>
+1634,1635c1633,1634
+< 	bl	0x1864 <___talk_block_invoke_2+0x818>
+< 	tbnz	w0, #0x0, 0x19ac <___talk_block_invoke_2+0x960>
+---
+> 	bl	0x1860 <___talk_block_invoke_2+0x814>
+> 	tbnz	w0, #0x0, 0x19a8 <___talk_block_invoke_2+0x95c>
+1639c1638
+< 	bl	0x1878 <___talk_block_invoke_2+0x82c>
+---
+> 	bl	0x1874 <___talk_block_invoke_2+0x828>
+1641,1642c1640,1641
+< 	bl	0x1880 <___talk_block_invoke_2+0x834>
+< 	cbz	x0, 0x18e8 <___talk_block_invoke_2+0x89c>
+---
+> 	bl	0x187c <___talk_block_invoke_2+0x830>
+> 	cbz	x0, 0x18e4 <___talk_block_invoke_2+0x898>
+1646,1647c1645,1646
+< 	bl	0x1894 <___talk_block_invoke_2+0x848>
+< 	cbz	w0, 0x18e8 <___talk_block_invoke_2+0x89c>
+---
+> 	bl	0x1890 <___talk_block_invoke_2+0x844>
+> 	cbz	w0, 0x18e4 <___talk_block_invoke_2+0x898>
+1651c1650
+< 	bl	0x18a8 <___talk_block_invoke_2+0x85c>
+---
+> 	bl	0x18a4 <___talk_block_invoke_2+0x858>
+1653c1652
+< 	bl	0x18b0 <___talk_block_invoke_2+0x864>
+---
+> 	bl	0x18ac <___talk_block_invoke_2+0x860>
+1657c1656
+< 	bl	0x18c0 <___talk_block_invoke_2+0x874>
+---
+> 	bl	0x18bc <___talk_block_invoke_2+0x870>
+1659c1658
+< 	bl	0x18c8 <___talk_block_invoke_2+0x87c>
+---
+> 	bl	0x18c4 <___talk_block_invoke_2+0x878>
+1662c1661
+< 	bl	0x18d4 <___talk_block_invoke_2+0x888>
+---
+> 	bl	0x18d0 <___talk_block_invoke_2+0x884>
+1664c1663
+< 	bl	0x18dc <___talk_block_invoke_2+0x890>
+---
+> 	bl	0x18d8 <___talk_block_invoke_2+0x88c>
+1666c1665
+< 	bl	0x18e4 <___talk_block_invoke_2+0x898>
+---
+> 	bl	0x18e0 <___talk_block_invoke_2+0x894>
+1668c1667
+< 	bl	0x18ec <___talk_block_invoke_2+0x8a0>
+---
+> 	bl	0x18e8 <___talk_block_invoke_2+0x89c>
+1670c1669
+< 	b.lo	0x19ac <___talk_block_invoke_2+0x960>
+---
+> 	b.lo	0x19a8 <___talk_block_invoke_2+0x95c>
+1675c1674
+< 	bl	0x1908 <___talk_block_invoke_2+0x8bc>
+---
+> 	bl	0x1904 <___talk_block_invoke_2+0x8b8>
+1677c1676
+< 	bl	0x1910 <___talk_block_invoke_2+0x8c4>
