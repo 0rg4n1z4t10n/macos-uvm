@@ -1,0 +1,92 @@
+From 4935a8511b16aae3a4b10f886431bd4606d1b9f4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 08:39:08 +0000
+Subject: [PATCH] unpack-kernel.py: LZVN unpacked in Python, as macOS 26's
+ libcompression gives other bytes
+
+Checked against the open source lzfse on 11,773 made-up blocks; 22 MB take 1.5 s.
+---
+ vmm/tools/unpack-kernel.py | 56 +++++++++++++++++++++++++++-----------
+ 1 file changed, 40 insertions(+), 16 deletions(-)
+
+diff --git a/vmm/tools/unpack-kernel.py b/vmm/tools/unpack-kernel.py
+index c09e6faa..7f2a451e 100755
+--- a/vmm/tools/unpack-kernel.py
++++ b/vmm/tools/unpack-kernel.py
+@@ -5,13 +5,13 @@ unpack-kernel.py IN OUT
+ 
+ IN is Startup/kernelcache (up to 10.10) or PrelinkedKernels/prelinkedkernel (10.11 on): perhaps for two
+ processors, and packed with LZSS or LZVN behind a header of 0x180 bytes. OUT is as large as the memory it
+-fills, 30 to 95 MB, and made once for each base disk.
++fills, 30 to 95 MB, and made once for each base disk. LZVN is unpacked here, as the one in macOS 26's libcompression
++gave other bytes for 10.14.6's kernel than the open source lzfse does.
+ """
+-import struct, subprocess, sys, tempfile, zlib
++import struct, sys, zlib
+ 
+ HEADER = 0x180
+ X86_64 = 0x01000007
+-COMPRESSION_LZFSE = 0x801
+ 
+ 
+ def lzss(data, size):
+@@ -41,19 +41,43 @@ def lzss(data, size):
+ 
+ 
+ def lzvn(data, size):
+-    """As one block of an LZFSE stream, which Apple's own library reads; lzfse is the same code elsewhere."""
+-    stream = b"bvxn" + struct.pack("<2I", size, len(data)) + data + b"bvx$"
+-    if sys.platform == "darwin":
+-        import ctypes
+-        decode = ctypes.CDLL("/usr/lib/libcompression.dylib").compression_decode_buffer
+-        decode.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_int]
+-        decode.restype = ctypes.c_size_t
+-        out = ctypes.create_string_buffer(size)
+-        return out.raw[:decode(out, size, stream, len(stream), None, COMPRESSION_LZFSE)]
+-    with tempfile.NamedTemporaryFile() as f:
+-        f.write(stream)
+-        f.flush()
+-        return subprocess.run(["lzfse", "-decode", "-i", f.name], stdout=subprocess.PIPE, check=True).stdout
++    out, i, distance = bytearray(), 0, 0
++    while len(out) < size:
++        op = data[i]
++        low = op & 7
++        if op >= 0xE0:
++            count, i = (op & 15, i + 1) if op & 15 else (data[i + 1] + 16, i + 2)
++            literal, match = (0, count) if op & 0x10 else (count, 0)
++        elif 0xA0 <= op < 0xC0:
++            more = data[i + 1] | data[i + 2] << 8
++            literal, match, distance, i = op >> 3 & 3, (low << 2 | more & 3) + 3, more >> 2, i + 3
++        elif 0x70 <= op < 0x80 or 0xD0 <= op or low == 6 and op < 0x40:
++            if op == 6:
++                break
++            if op not in (14, 22):
++                raise ValueError("unknown LZVN code %#x" % op)
++            i += 1
++            continue
++        else:
++            literal, match = op >> 6, (op >> 3 & 7) + 3
++            if low == 7:
++                distance, i = data[i + 1] | data[i + 2] << 8, i + 3
++            elif low == 6:
++                i += 1
++            else:
++                distance, i = low << 8 | data[i + 1], i + 2
++        if literal:
++            out += data[i:i + literal]
++            i += literal
++        if match:
++            start = len(out) - distance
++            if start < 0 or not distance:
++                raise ValueError("LZVN distance %d at %d" % (distance, len(out)))
++            if distance >= match:
++                out += out[start:start + match]
++            else:
++                out += (out[start:] * (match // distance + 1))[:match]
++    return bytes(out)
+ 
+ 
+ def unpack(data):
+-- 
+2.43.0
+
