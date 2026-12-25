@@ -59,6 +59,28 @@ jobs:
       contents: read
       actions: read
 
+  swift-on-linux:
+    name: uvm's Swift programs built on Linux, a trial that nothing waits for
+    needs: check
+    if: needs.check.outputs.needed == 'true'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d295f068e808b28a3318bb57f8aa9ef6e16d962c # claude/project-thread-jbhtcc
+      - run: |
+          python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
+          echo "$GITHUB_SHA" > vmm/ci/swift-macos/uvm
+          mkdir -p out && vmm/ci/swift-macos/try.sh "$PWD/out"
+          cp -R vmm/ci/swift-macos/checks out/ && rm -f out/*.txt && [ -f out/bin/uvm ]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swift-from-linux
+          path: out
+          retention-days: 14
+
   release:
     needs: [check, linux-checks, firmware, pkg]
     if: needs.check.outputs.needed == 'true'
@@ -151,6 +173,32 @@ jobs:
         run: scripts/test-recovery.sh 2>&1 | tee mac-check-26.txt; exit "${PIPESTATUS[0]}"
       - if: always()
         run: '{ echo "### ${{ needs.check.outputs.round_trip }} check of the installed PKG on macOS 26"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|kernel drivers|preparation" mac-check-26.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+      - uses: actions/download-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          pattern: "{macos-uvm-pkg-linux,pkg-with-older-uvm}"
+          path: from-linux/pkg
+      - uses: actions/download-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: swift-from-linux
+          path: from-linux/swift
+      - name: The PKG and the Swift programs that Linux built, a trial
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          packaging/linux/mac-trial.sh "$PWD/from-linux/pkg" "$PWD/from-linux/swift" 2>&1 | tee from-linux.txt
+          { echo "### What Linux built"; echo '```'; grep -hE "PASS|FAIL|INFO" from-linux.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: from-linux-on-a-mac
+          path: from-linux.txt
+          retention-days: 14
 
   publish:
     needs: [check, mac-check]

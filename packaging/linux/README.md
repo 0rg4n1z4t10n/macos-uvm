@@ -24,4 +24,4 @@ No file of Apple's is needed or used.
 
 `../check.py PKG VERSION` checks any PKG, a Mac's as well: every file and licence is there, the list fits the files, programs are signed, have their entitlements and load only macOS's own libraries, and nothing of Apple's is in it. `scripts/package.sh` runs it at its end.
 
-**What it can't tell:** whether Installer takes the PKG and the programs run. That needs a Mac.
+**What it can't tell:** whether Installer takes the PKG and the programs run. That needs a Mac: `mac-trial.sh` tries it at the end of a release's check on macOS 26, together with Swift programs that were compiled on Linux. Neither the release nor its other checks wait for it.
