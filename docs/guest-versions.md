@@ -131,8 +131,9 @@ further work. With an HFS+ root, `media=UUID` works everywhere.
 | 0009 | Everything else that 10.8 to 10.15 need: guest programs for old systems (`make old`), commands over a 1 MB AHCI disk that both sides read and write, a writable system volume with 1 GB free, and `direct-boot.sh` choosing all this by itself | No vsock below 11, and the serial card's driver isn't in the kernel file, while the AHCI driver is in all. TCP would need the network first and would open a root shell to it. No memory disks there, so each start gets its own copy of the disk | the disk line with its own tests, the free space with Apple's `fsck_hfs`; the guest programs only compile |
 | 0010 | `uvmctl.py shutdown`: the agent halts the guest | `kill -TERM 1`, which the test sent first, is refused by the kernel for our process 1 | worked on a Mac with 26.7.5 and 15.8.5 |
 | 0011 | Virtio devices without MSI-X find out from the driver's first access whether it looks for the device's own registers at 24 or at 20 | See "Interrupts" below. The VMM can't ask the guest for its version, and one offset breaks the other drivers. `UVM_VMM_VIRTIO_LOG=1` prints what a driver reads and writes | tests with made-up drivers of both kinds; on a Mac 14.8.10, 13.7.8 and 12.7.6 then found their disk and started |
-| 0012 | `MSIX=1` for `direct-boot.sh`; `UVM_VMM_VIRTIO_MSI=0` leaves only the interrupt pin | The fast start offers plain MSI (`-W`) because it costs fewer exits. This gives versions whose driver needs MSI-X another way, and lets the ways be compared | compiles |
+| 0012 | `MSIX=1` for `direct-boot.sh`; `UVM_VMM_VIRTIO_MSI=0` leaves only the interrupt pin | The fast start offers plain MSI (`-W`) because it costs fewer exits. It was made to compare the ways: 14.8.10 takes MSI even when MSI-X is offered, so this wasn't what kept its network silent | compiles |
 | 0013 | With `UVM_VMM_VIRTIO_LOG=1` the state of each device's queues at the end of a VM | Tells a guest that never sent from one that missed the interrupt | compiles |
+| 0014 | The network card receives from `DRIVER_OK` on, not only from the driver's first notify; the agent tells the host that it is ready over a blocking connection with a time limit | Two reasons for one silence on 12.7.6 to 14.8.10. The queues' record (0013) shows Apple's older network driver with nine receive buffers and no notify for them, so our card dropped every frame. And up to macOS 14 a vsock `connect()` on a non-blocking socket returns "in progress" from inside the protocol, for which the kernel clears the socket's "connecting" state: the host's answer is then reset (`vsock_connect` and `vsock_put_message` in Apple's public source; mended in 15.0's) | a card test without notifies fails before and passes after; the agent's tests give the same as before |
 
 **Interrupts of virtio devices.** `compat/ci/driver-calls.sh BUILD` lists the functions of Apple's virtio driver and what each one calls, by name.
 Between 14 and 15 Apple rewrote how the driver takes interrupts: 14.8.10 has one handler for all queues of a device, 15.8.5 gives each queue a handler and a vector of its own when there is more than one.
@@ -223,9 +224,8 @@ Measured on GitHub's `macos-15-intel` Macs, 3 starts each, times from the start 
 | 26.7.5 | 25G450 | yes, all checks | 3.29 s | 5.34 s | |
 | 26.0 | 25A354 | yes; the shutdown is to be tried again | 3.57 s | 5.71 s | the test itself asked for the shutdown in a wrong way |
 | 15.8.5 | 24H350 | yes, all checks | 4.54 s | 6.49 s | |
-| 15.0, 14.0 | 24A335, 23A344 | no | | | before patch 0011: the kernel divides by a block size of 0 that it read at the wrong place |
-| 13.0, 12.0.1 | 22A380, 21A559 | no | | | before patch 0011: page fault in the vsock driver, same cause |
-| 14.8.10, 13.7.8, 12.7.6 | 23J643, 22H730, 21H1320 | no | | | with patch 0011 the disks work and our process 1 runs, but network and vsock stay silent; MSI-X is tried next |
+| 15.0 | 24A335 | partly | 5.24 s | none | before patch 0014: no network |
+| 14.8.10, 14.0, 13.7.8, 13.0, 12.7.6, 12.0.1 | 23J643, 23A344, 22H730, 22A380, 21H1320, 21A559 | no | | | before patch 0014; being repeated |
 | 11 and older | | not tried yet | | | |
 
 ### Order of work
