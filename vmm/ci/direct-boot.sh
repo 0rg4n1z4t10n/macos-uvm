@@ -52,7 +52,8 @@ if grep -qs '^media=' "$src/boot-uuid" && [ -f "$src/boot.kc" ] && [ "$src" != "
     kc=$src/boot-net.kc
     if [ ! -f "$kc" ] || [ "$src/boot.kc" -nt "$kc" ] || [ "$(cat "$src/boot-net.key" 2> /dev/null)" != "$NETKEY" ]; then
       cp "$src/boot.kc" "$kc.new" && chmod u+w "$kc.new"
-      python3 "$here/../guest/netkey.py" "$kc.new" "$NETKEY" > /dev/null && mv "$kc.new" "$kc" && printf %s "$NETKEY" > "$src/boot-net.key"
+      python3 "$here/../guest/netkey.py" "$kc.new" "$NETKEY" > /dev/null || { rm -f "$kc.new"; echo "netkey.py can't change this kernel collection, so no VM starts with NETKEY" >&2; exit 2; }
+      mv "$kc.new" "$kc" && printf %s "$NETKEY" > "$src/boot-net.key"
     fi
   fi
   [ "$(readlink boot.kc 2> /dev/null)" = "$kc" ] || ln -sf "$kc" boot.kc
