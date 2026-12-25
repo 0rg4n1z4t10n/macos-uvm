@@ -16,9 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/swift-macos/lib
+          key: swift-library-for-macos-1
       - run: mkdir -p /tmp/out; vmm/ci/swift-macos/try.sh /tmp/out 2>&1 | tee /tmp/out/log.txt
       - if: always()
         run: |
-          cd /tmp/out && git init -q -b "vmm-logs/$GITHUB_RUN_ID-swift-macos" && git add '*.txt'
+          cd /tmp/out && git init -q -b "vmm-logs/swift-macos" && git add '*.txt'
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Swift for macOS, compiled on Linux"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" HEAD

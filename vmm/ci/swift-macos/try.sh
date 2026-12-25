@@ -1,23 +1,40 @@
 #!/bin/bash
-# Can Ubuntu's Swift compile for macOS with the standard library of Swift's own open source toolchain, without Apple's SDK?
+# How far uvm's Swift gets on Linux for macOS without Apple's SDK: Swift's own library for macOS, open source Foundation (its small half) and zig's headers for macOS.
 set -uo pipefail
 cd "$(dirname "$0")"
-out=$1 work=$(mktemp -d)
-swift --version 2>&1
+here=$PWD out=$1 work=${WORK:-/tmp/swift-macos} arch=x86_64
+mkdir -p "$work" && cd "$work" || exit 1
 version=$(swift --version 2>&1 | grep -oE 'Swift version [0-9.]+' | grep -oE '[0-9.]+$')
-curl -sSfL -o "$work/osx.pkg" "https://download.swift.org/swift-$version-release/xcode/swift-$version-RELEASE/swift-$version-RELEASE-osx.pkg" || exit 1
-ls -l "$work/osx.pkg"
-(cd "$work" && 7z x -y -oxar osx.pkg > /dev/null; ls -l xar; payload=$(find xar -name 'Payload*' | head -1); file "$payload"
- mkdir -p root; (gzip -dc "$payload" 2>/dev/null || 7z x -so "$payload") | (cd root && cpio -idm --quiet './usr/lib/swift/*' './usr/lib/swift_static/*' './usr/lib/clang/*' 2>&1 | tail -3))
-lib=$(find "$work/root" -type d -path '*usr/lib/swift' | head -1)
-echo "library: ${lib#$work}"; du -sh "$lib"
-(cd "$lib" && ls; echo; ls macosx; echo; ls macosx/Swift.swiftmodule macosx/_Concurrency.swiftmodule; grep -h '^import' macosx/*.swiftmodule/x86_64*.swiftinterface | sort | uniq -c) > "$out/library.txt" 2>&1
-find "$lib/.." -maxdepth 3 -name '*.txt' -o -maxdepth 3 -iname '*license*' | head
-mkdir -p "$work/sdk/usr/lib"
-for arch in x86_64 arm64; do
-  echo "== $arch"
-  swiftc -target "$arch-apple-macosx14.0" -sdk "$work/sdk" -resource-dir "$lib" -parse-as-library -O -c hello.swift -o "$work/hello-$arch.o" 2>&1 | head -40
-  [ -f "$work/hello-$arch.o" ] || continue
-  python3 -m ziglang cc -target "${arch/arm64/aarch64}-macos.14.0" -o "$work/hello-$arch" "$work/hello-$arch.o" -L"$lib/macosx" -lswiftCore -lswift_Concurrency -lswift_StringProcessing 2>&1 | head -30
-  file "$work/hello-$arch"; strings "$work/hello-$arch" | grep '\.dylib$' 
-done
+if [ ! -d lib ]; then
+  curl -sSfL -o osx.pkg "https://download.swift.org/swift-$version-release/xcode/swift-$version-RELEASE/swift-$version-RELEASE-osx.pkg" || exit 1
+  7z x -y -oxar osx.pkg > /dev/null
+  mkdir root && gzip -dc "$(find xar -name Payload | head -1)" | (cd root && cpio -idm --quiet './usr/lib/swift/*' './usr/lib/clang/*')
+  mkdir lib && mv root/usr/lib/swift lib/swift && mv root/usr/lib/clang lib/clang
+  (cd lib/swift && find . -mindepth 1 -maxdepth 1 ! -name macosx ! -name shims ! -name clang ! -name apinotes ! -name module.modulemap -exec rm -rf {} +)
+  rm -rf xar root osx.pkg
+fi
+du -sh lib
+get() { # FOLDER URL TAG
+  [ -d "$1" ] || git clone -q --depth 1 -b "$3" "$2" "$1" 2> /dev/null
+}
+get collections https://github.com/apple/swift-collections 1.1.4
+get foundation https://github.com/swiftlang/swift-foundation swift-6.0.3-RELEASE
+zig=$(python3 -c 'import os, ziglang; print(os.path.dirname(ziglang.__file__))')/lib/libc/include/any-macos-any
+mkdir -p sdk/usr/lib modules
+rm -rf sdk/usr/include && cp -R "$zig" sdk/usr/include && cp -R "$here/include/." sdk/usr/include/
+swiftc=(swiftc -target "$arch-apple-macosx14.0" -sdk "$work/sdk" -resource-dir "$work/lib/swift" -I modules -swift-version 5 -O -wmo -parse-as-library -disable-bridging-pch)
+module() { # NAME FLAGS... -- FILES: compile a module, say how many errors
+  local name=$1 flags=() t=$SECONDS; shift
+  while [ "$1" != -- ]; do flags+=("$1"); shift; done; shift
+  "${swiftc[@]}" "${flags[@]}" -module-name "$name" -emit-module -emit-module-path "modules/$name.swiftmodule" -c "$@" -o "$name.o" > "$out/$name.txt" 2>&1
+  echo "$name: exit $?, $(grep -c ': error:' "$out/$name.txt") errors, $((SECONDS - t)) s"
+  grep ': error:' "$out/$name.txt" | sed -E 's/.*error: //' | sort | uniq -c | sort -rn | head -"${SHOW:-15}"
+}
+c=collections/Sources
+module InternalCollectionsUtilities -- $(find $c/InternalCollectionsUtilities -name '*.swift')
+module _RopeModule -- $(find $c/RopeModule -name '*.swift')
+module OrderedCollections -- $(find $c/OrderedCollections -name '*.swift')
+flags=(-enable-experimental-feature VariadicGenerics -enable-experimental-feature AccessLevelOnImport)
+for n in 0.1 0.2 0.3 0.4 6.0.2 6.1; do flags+=(-enable-experimental-feature "AvailabilityMacro=FoundationPreview $n:macOS 14, iOS 17, tvOS 17, watchOS 10"); done
+module FoundationEssentials "${flags[@]}" -disable-availability-checking -I foundation/Sources/_FoundationCShims/include -Xcc -fmodule-map-file=foundation/Sources/_FoundationCShims/include/module.modulemap \
+  -- $(find foundation/Sources/FoundationEssentials -name '*.swift')
