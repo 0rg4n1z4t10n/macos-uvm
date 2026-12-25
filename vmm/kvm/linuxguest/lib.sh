@@ -217,6 +217,19 @@ net_github() {
 	head -1 /tmp/github | grep -q '^HTTP/1\.[01] 30[178]'
 }
 
+# What runner/recovery/layer.sh fetches while `uvm build` runs in the VM, through gvproxy: the runner's latest release
+# from GitHub's API without a token, then its macOS archive by HTTPS, checked against the release's SHA-256.
+net_runner() {
+	wget -q -T 20 -O /tmp/release https://api.github.com/repos/actions/runner/releases/latest || { echo "GitHub's API: no answer"; return 1; }
+	ver=$(grep -o '"tag_name": *"v[^"]*"' /tmp/release | head -n1 | sed 's/.*"v//; s/"$//')
+	sha=$(sed 's/\\u003e/>/g' /tmp/release | grep -o 'BEGIN SHA osx-x64 -->[0-9a-f]\{64\}' | head -n1 | sed 's/.*-->//')
+	[ -n "$ver" ] && [ -n "$sha" ] || { echo "no version or checksum in the release"; head -c 300 /tmp/release; return 1; }
+	t0=$(date +%s)
+	got=$(wget -q -T 30 -O - "https://github.com/actions/runner/releases/download/v$ver/actions-runner-osx-x64-$ver.tar.gz" | sha256sum | cut -c1-64)
+	echo "runner $ver for macOS in $(( $(date +%s) - t0 )) s"
+	[ "$got" = "$sha" ] || { echo "checksum $got, the release says $sha"; return 1; }
+}
+
 # TCP to the host's own address and to gvproxy's way to the host (192.168.127.254), where the host listens on PORT, is
 # refused; linuxguest.sh checks on its side that nothing arrived. (UDP: vmm/net/test/run.sh, as busybox's nc has no -u.)
 net_refused() { # host-address port

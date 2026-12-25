@@ -35,7 +35,7 @@ jobs:
       - name: A Linux guest on uvm-vmm with NET=user, as the runner user
         run: |
           id -un
-          UVM_GVPROXY=$RUNNER_TEMP/gvproxy vmm/kvm/linuxguest.sh -b uvm -c 2 -t 150 -n user \
-            -a cpus,net-dhcp,net-github,net-refused,vsock-to-host,vsock-from-host,ports-early,ports,ports-load -o "$RUNNER_TEMP/usernet"
+          UVM_GVPROXY=$RUNNER_TEMP/gvproxy vmm/kvm/linuxguest.sh -b uvm -c 2 -t 300 -n user \
+            -a cpus,net-dhcp,net-github,net-runner,net-refused,vsock-to-host,vsock-from-host,ports-early,ports,ports-load -o "$RUNNER_TEMP/usernet"
       - if: always()
         run: tail -40 "$RUNNER_TEMP/usernet/gvproxy.log" 2> /dev/null || true
