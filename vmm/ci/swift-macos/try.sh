@@ -52,6 +52,7 @@ module _RopeModule -- $c/RopeModule
 module OrderedCollections -- $c/OrderedCollections
 flags=(-enable-experimental-feature VariadicGenerics -enable-experimental-feature AccessLevelOnImport)
 for n in 0.1 0.2 0.3 0.4; do flags+=(-enable-experimental-feature "AvailabilityMacro=FoundationPreview $n:macOS 13.3" -enable-experimental-feature "AvailabilityMacro=FoundationPredicate $n:macOS 14" -enable-experimental-feature "AvailabilityMacro=FoundationPredicateRegex $n:macOS 15"); done
+sed -i "/^@_objcRuntimeName(/d" foundation/Sources/FoundationEssentials/*/*.swift
 module FoundationEssentials -package-name foundation "${flags[@]}" -disable-availability-checking \
   -- foundation/Sources/FoundationEssentials
 module Foundation -- "$here/foundation"
@@ -78,13 +79,18 @@ for f in foundation/Sources/_FoundationCShims/*.c yams/Sources/CYaml/src/*.c uvm
 done
 echo '.section __TEXT,__info_plist
 .incbin "uvm/Resources/Info.plist"' > c/plist.s
-mkdir -p bin && rm -f bin/*
+mkdir -p bin bin-lld && rm -f bin/* bin-lld/*
+lld=$(dirname "$(readlink -f "$(command -v swiftc)")")/ld64.lld; [ -x "$lld" ] || lld=$(command -v ld64.lld ld64.lld-18 ld64.lld-19 ld64.lld-20 | head -1); echo "lld: $lld"
+libsystem=$(dirname "$(dirname "$zig")")/darwin
 program() { # NAME MODULE FILE...: link a program with uvm's core and what that needs
   local name=$1 main=$2; shift 2
   [ -e "modules/$main.stamp" ] || return 0
   python3 "$here/stubs.py" stubs "$main.o" ./*.o c/*.o
   "${cc[@]}" -o "bin/$name" "$main.o" "$@" -Lstubs -Fstubs -Llib/swift/macosx -Wl,-dead_strip -lswiftCore -lswift_Concurrency -lswift_StringProcessing -framework Foundation -framework CoreFoundation -framework Security -lcompression -lobjc > "$out/link-$name.txt" 2>&1
   echo "link $name: exit $?"; sort -u "$out/link-$name.txt" | cut -c1-200 | head -50; ls -l "bin/$name"
+  [ -z "$lld" ] || "$lld" -arch "$arch" -platform_version macos 14.0 15.0 -dead_strip -o "bin-lld/$name" "$main.o" "$@" -L"$libsystem" -Lstubs -Fstubs -Llib/swift/macosx -lSystem -lswiftCore -lswift_Concurrency -lswift_StringProcessing \
+    -framework Foundation -framework CoreFoundation -framework Security -lcompression -lobjc 2>&1 | sort -u | cut -c1-200 | head -20
+  ls -l "bin-lld/$name"
   strings "bin/$name" | grep -E "^(/usr/lib|/System/Library|@rpath)/.*(dylib|Versions/./[A-Za-z]+)$" | sort -u | tr "\n" " "; echo
 }
 core=(UVMCore.o Yams.o Crypto.o Security.o Foundation.o FoundationEssentials.o OrderedCollections.o _RopeModule.o InternalCollectionsUtilities.o os.o Darwin.o c/*.o)
@@ -99,4 +105,6 @@ module uvm -- uvm/Sources/uvm
 program uvm uvm UVMVirtualization.o ArgumentParser.o ArgumentParserToolInfo.o "${core[@]}" c/plist.o
 module checks -- "$here/checks"
 program swift-check checks "${core[@]}"
-cp -R bin "$out/" 2> /dev/null
+module steps -- "$here/steps"
+program swift-steps steps "${core[@]}"
+cp -R bin bin-lld "$out/" 2> /dev/null

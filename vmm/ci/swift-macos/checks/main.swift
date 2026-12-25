@@ -13,6 +13,7 @@ import Darwin
 import Glibc
 #endif
 
+setvbuf(stdout, nil, _IOLBF, 0)
 func show(_ name: String, _ value: Any?) { print("\(name): \(value.map { "\($0)" } ?? "nil")") }
 func attempt(_ name: String, _ body: () throws -> Any?) { do { show(name, try body()) } catch { show(name, "fails") } }
 func ordered(_ value: Any) -> String {

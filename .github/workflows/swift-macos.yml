@@ -29,7 +29,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: swift-programs-from-linux
-          path: /tmp/out/bin
+          path: |
+            /tmp/out/bin
+            /tmp/out/bin-lld
           if-no-files-found: ignore
           retention-days: 14
       - if: always()
