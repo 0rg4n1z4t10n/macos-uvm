@@ -53,6 +53,16 @@ def to_agent(client):
 
 
 say("started", pid=os.getpid(), system_id=open("system-id").read().strip())
+if os.environ.get("TEST_RECORD"):
+    record = os.environ["TEST_RECORD"]
+    disks = [d for d in os.environ.get("DISKS", "").split(",") if d]
+    json.dump({k: os.environ.get(k, "") for k in ("DISKS", "SHARES", "MORE_BOOT_ARGS", "BOOT_ARGS")}, open(record + "/start.json", "w"))
+    for d in disks:
+        real = os.path.realpath(re.sub(":ro$", "", d))
+        if os.path.basename(real).startswith("share-"):
+            open(record + "/" + os.path.basename(real) + ".mode", "w").write(oct(os.stat(real).st_mode & 0o777))
+            with open(real, "rb") as f, open(record + "/" + os.path.basename(real), "wb") as out:
+                out.write(f.read())
 shares = [line for line in os.environ["SHARES"].split("\n") if line]
 for line in shares:
     tag, path = line.split("=", 1)

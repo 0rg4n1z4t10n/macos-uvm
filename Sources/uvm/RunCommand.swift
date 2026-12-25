@@ -23,7 +23,7 @@ struct Run: AsyncParsableCommand {
     @Flag(name: [.customShort("d"), .long], help: "Run in the background and print the instance name.") var detach = false
     @Option(name: .long, help: "Number of virtual CPUs.") var cpus: Int?
     @Option(name: .long, help: "Memory size, for example 8G.") var memory: String?
-    @Option(name: [.customShort("v"), .customLong("volume")], help: "Share a folder of this Mac: HOST_DIR:GUEST_DIR[:ro]. With HOST_DIR[:TAG][:ro] the guest sees /Volumes/My Shared Files/TAG. Not yet for images on the macOS recovery base.")
+    @Option(name: [.customShort("v"), .customLong("volume")], help: "Share a folder of this Mac: HOST_DIR:GUEST_DIR[:ro]. With HOST_DIR[:TAG][:ro] the guest sees /Volumes/My Shared Files/TAG. Images on the macOS recovery base take only HOST_DIR:TAG:ro, a read-only copy at /Volumes/TAG.")
     var volumes: [String] = []
     @Option(name: [.customShort("p"), .long], help: "Publish a TCP port of the guest: [IP:][HOST_PORT:]GUEST_PORT. On 127.0.0.1 unless an IP is given; without HOST_PORT on any free port (see uvm port).")
     var publish: [String] = []
@@ -284,7 +284,7 @@ enum VMSession {
 
     static func selectBackend(_ name: String?, for config: VMConfig, shares: [Share], ports: [PublishedPort], graphics: Bool, recovery: Bool,
                               command: [String]) throws -> VMBackend {
-        if !shares.isEmpty, config.base?.layout == BaseImage.hfsKCBoot { throw UVMError.usage(DirectBoot.volumesRefusal) }
+        if config.base?.layout == BaseImage.hfsKCBoot { try DirectBoot.requireCopyableShares(shares) }
         let backend = try Backends.select(name, for: config)
         if !shares.isEmpty { try backend.require(.shares, for: config) }
         try Share.requireDistinct(shares)

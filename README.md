@@ -43,8 +43,11 @@ builds the trimmed base, `uvm build --example runner -t NAME` the runner image
 
 Shared folders: `-v HOST_DIR:GUEST_DIR[:ro]` is the live folder, to read and write
 unless `:ro` is there. With `-v HOST_DIR[:TAG][:ro]` it is at
-`/Volumes/My Shared Files/TAG`. Images on the macOS recovery base (Intel) refuse `-v`
-for now, and `uvm build` refuses `volumes:` for them: copy files in with `uvm cp`.
+`/Volumes/My Shared Files/TAG`. Images on the macOS recovery base (Intel) take only
+`-v HOST_DIR:TAG:ro` for now: the VM gets a read-only copy of the folder, up to 256 MiB,
+at `/Volumes/TAG`, made when it starts, readable only by you on the Mac and deleted with
+the VM. Later changes on the Mac don't reach it. `uvm build` refuses `volumes:` for them:
+copy files in with `uvm cp`.
 
 Ports: `-p 8080:80` publishes the guest's TCP port 80 at the Mac's
 127.0.0.1:8080, without a network card or `sudo`. Unlike docker's it is not on every

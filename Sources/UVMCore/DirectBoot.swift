@@ -206,7 +206,26 @@ public enum DirectBoot {
         hostFiles ? [:] : cacheEnvironment
     }
 
-    public static let volumesRefusal = "-v isn't available yet for images on the macOS recovery base; copy files in with `uvm cp`"
+    public static let volumesRefusal = "-v on the macOS recovery base takes only HOST_DIR:TAG:ro, a read-only copy the VM sees at /Volumes/TAG; copy other files in with `uvm cp`"
+    /// The most a folder that a recovery-base VM gets as a copy (-v HOST_DIR:TAG:ro) may hold.
+    public static let shareCopyLimit: UInt64 = 256 << 20
+
+    /// Recovery-base images have no shared folders yet, only read-only copies of small folders, each a disk named by its tag.
+    public static func requireCopyableShares(_ shares: [Share]) throws {
+        for share in shares where !share.readOnly || share.guestPath != nil { throw UVMError.usage(volumesRefusal) }
+    }
+
+    /// The bytes of the regular files under `folder`, symbolic links not followed; nil past `limit`.
+    public static func folderSize(_ folder: URL, limit: UInt64) -> UInt64? {
+        var total: UInt64 = 0
+        guard let walk = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey]) else { return 0 }
+        for case let url as URL in walk {
+            let values = try? url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+            if values?.isRegularFile == true { total += UInt64(values?.fileSize ?? 0) }
+            if total > limit { return nil }
+        }
+        return total
+    }
 
     public static func newSystemID() -> String {
         (0..<16).map { _ in String(format: "%02x", UInt8.random(in: 0...255)) }.joined()

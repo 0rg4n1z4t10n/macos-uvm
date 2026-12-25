@@ -52,6 +52,11 @@ final class DirectBootSession: @unchecked Sendable {
     static func runDirectory(for instance: URL) -> URL {
         let parent = URL(fileURLWithPath: "/tmp/uvm-\(getuid())", isDirectory: true)
         try? FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        var st = stat()
+        if lstat(parent.path, &st) != 0 || st.st_mode & S_IFMT != S_IFDIR || st.st_uid != getuid() {
+            FileHandle.standardError.write(Data("uvm-vmm: \(parent.path) isn't a folder of this user's; remove it\n".utf8))
+            exit(1)
+        }
         chmod(parent.path, 0o700)
         let id = Digest.sha256(Data(instance.standardizedFileURL.path.utf8)).dropFirst("sha256:".count).prefix(10)
         return parent.appendingPathComponent(String(id), isDirectory: true)
@@ -130,6 +135,22 @@ final class DirectBootSession: @unchecked Sendable {
         return disk.path
     }
 
+    /// A read-only disk with a copy of the folder, volume named by the tag, readable only by this user; it goes with the VM.
+    private func copyDisk(of share: Share) throws -> String {
+        let folder = URL(fileURLWithPath: share.hostPath, isDirectory: true)
+        guard let bytes = DirectBoot.folderSize(folder, limit: DirectBoot.shareCopyLimit) else {
+            throw UVMError.usage("-v \(share.hostPath): the VM gets a copy of the folder, and it holds more than \(DirectBoot.shareCopyLimit >> 20) MiB")
+        }
+        let disk = vmDirectory.appendingPathComponent("share-\(share.tag).img")
+        let old = umask(0o077)
+        defer { umask(old) }
+        guard try HFSDisk.make(volume: share.tag, megabytes: bytes / 1_000_000 + 8, from: folder, at: disk) else {
+            throw UVMError.notFound("uvm's disk tool (vmm/hostbase/build/hostfs); reinstall macos-uvm or set UVM_VMM_TREE")
+        }
+        chmod(disk.path, 0o600)
+        return disk.path
+    }
+
     private func serviceLayer() throws -> URL {
         guard let base = config.base, let names = config.services else { throw UVMError("this image names no services") }
         try ServiceLayers.validate(names: names)
@@ -168,7 +189,9 @@ final class DirectBootSession: @unchecked Sendable {
             try fm.copyItem(at: bundle.bootDirectory.appendingPathComponent(name), to: dst)
             try fm.setAttributes([.modificationDate: Date()], ofItemAtPath: dst.path)
         }
-        let plan = DirectBoot.startDisks(config: config, shares: [],
+        let copies = config.base?.layout == BaseImage.hfsKCBoot
+        if copies { try DirectBoot.requireCopyableShares(shares) }
+        let plan = DirectBoot.startDisks(config: config, shares: copies ? shares.map(\.tag) : [],
                                          workDisk: ProcessInfo.processInfo.environment["UVM_WORK_DISK"] != "0")
         for case let .image(name) in plan.map(\.source) where !fm.fileExists(atPath: bundle.diskURL(named: name).path) {
             throw UVMError("\(bundle.diskURL(named: name).path) is missing")
@@ -184,8 +207,9 @@ final class DirectBootSession: @unchecked Sendable {
                 path = try clone(bundle.diskURL(named: name), as: "layer\(i)-\(name).img")
             case .services:
                 path = try clone(try serviceLayer(), as: "\(ServiceLayers.volumeName).img")
-            case .share:
-                throw UVMError("-v isn't available yet for images on the macOS recovery base")
+            case let .share(tag):
+                guard let share = shares.first(where: { $0.tag == tag }) else { throw UVMError("no folder for \(tag)") }
+                path = try copyDisk(of: share)
             case .work:
                 path = try freshWorkDisk()
             }
@@ -197,7 +221,7 @@ final class DirectBootSession: @unchecked Sendable {
         let cache = DirectBoot.cacheEnvironment(hostFiles: config.base?.kind == BaseImage.hostFiles)
         for (k, v) in cache where ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
         more.merge(pause.environment) { _, ours in ours }
-        return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: shares,
+        return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: copies ? [] : shares,
                                ports: ports, cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
                                bootArguments: ProcessInfo.processInfo.environment["BOOT_ARGS"], environment: more)
     }
