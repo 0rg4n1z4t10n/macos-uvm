@@ -45,7 +45,8 @@ void save_guest_clock_rate(uint64_t hz) {
 
 #endif
 
-/* The card in a process of its own and at its newest level: only so do blurred materials draw (docs/apple-silicon/window-tests.md, D2). */
+/* The card in a process of its own and at its newest level: only so do blurred materials draw, and that level needs more address space than the framework
+ * gives a program like this one (docs/apple-silicon/window-tests.md, D2). */
 #define CARD "frames=1,enableProcessIsolation=1,deviceFeatureLevel=0"
 
 static int usage(void) {
@@ -734,7 +735,6 @@ static int open_app(const char *name) {
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
     [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=4" : @"uvm.layers=1",
                                     @"WINDOWS": @BIN "uvm-window", @"UVM_HELPERS": [beside(@"uvm-start") stringByDeletingLastPathComponent], @"PICTURE": in_cache(@"screen.png")}];
-    /* The newest mode of the graphics card needs more address space than Apple's framework gives a program like this one, but not in a process of its own. */
     env[@"UVM_GFX"] = strcmp(name, "terminal-in-process") ? @CARD : @"frames=1";
     vm.environment = env;
     if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
