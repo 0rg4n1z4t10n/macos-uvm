@@ -154,6 +154,28 @@ kept_proof() {
     KEEPER=$k keeper 1536; job new+kept "x${#k}"; sleep 6; echo "PROOF $k, after a VM" | tee -a log/rows.txt; kept_test 1; keeper 0
   done
 }
+# vm_to_vm: VMs one after the other, each fills 1,000 MB, and the VMM of the next looks through every block it's lent (UVM_VMM_MEM_CHECK). "middle": powered off
+# (SIGQUIT) while it fills. "quick": the next one starts while uvm-mem still clears. First two with a uvm-mem that doesn't clear, whose second has to say NOT EMPTY.
+vm_to_vm() {
+  local n=0 before="none" how k; make -s -C "$W/vmm/hv" build/uvm-mem-dirty || return
+  for k in uvm-mem-dirty uvm-mem; do
+    KEEPER=$k keeper 1536; before=none
+    for how in $([ "$k" = uvm-mem ] && echo full middle full quick middle full full || echo full full); do
+      n=$((n + 1)); vm_fill "v$n" "$how" "$k" "$before"; before=$how
+    done
+    keeper 0
+  done
+}
+vm_fill() { # TURN HOW KEEPER BEFORE
+  local d=vm-hfs-new+kept-$1 done uc; uc=(sudo python3 "$B/uvmctl.py" --vsock "$d")
+  ( export UVM_VMM_MEM_CHECK=1 HELD=1; try new+kept "$1" ) > /dev/null
+  "${uc[@]}" put -m 755 "$W/vmm/guest/build/memnow" /tmp/memnow
+  "${uc[@]}" exec --timeout 200 -- /tmp/memnow 1000 > "fill-$1.txt" 2>&1 & local w=$!
+  if [ "$2" = middle ]; then sleep 3; else wait $w; fi
+  done=$(grep -c "0 pages wrong" "fill-$1.txt"); down "hfs-new+kept-$1"; wait $w 2> /dev/null
+  echo "VMTOVM $3 $1 after a VM that was: $4; $(grep "looked through" "$d/vmm.err" | sort -t' ' -k2n | tail -1 | cut -d' ' -f2-); fill finished: $done" | tee -a log/rows.txt
+  [ "$2" = quick ] || sleep 6; tail -1 "$main/log/keeper.txt"
+}
 # A layer with this Mac's clang, linker and the SDK's C headers, for job. It stays on this Mac.
 tools_layer() {
   [ -f tools.dmg ] && return

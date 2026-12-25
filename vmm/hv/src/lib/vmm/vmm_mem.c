@@ -65,6 +65,7 @@ void uvm_kvm_memory(void *object, size_t size);
  * UVM_VMM_MEM_REST=MS: so long after the start, a thread makes all the others, from the top of each part of memory down, as the guest
  * uses them. The longer the host runs, the fewer 2 MB pages it has to give.
  * UVM_VMM_MEM_KEEPER=1: the pages come from uvm-mem (keeper/), which took them earlier; this process looks for none itself.
+ * UVM_VMM_MEM_CHECK=1, a test: each of those is looked through for what another VM left there.
  */
 static struct ram {
 	uint8_t *object;
@@ -77,7 +78,8 @@ static atomic_bool running;
 static atomic_uint made, plain;
 static atomic_bool none_left;	/* The host has no 2 MB page any more. To look for one takes it most of a second. */
 static atomic_ullong spent;
-static bool keeper;
+static bool keeper, check;
+static atomic_uint checked, not_empty;
 static FILE *listing;
 static uint64_t *ahead;
 static size_t nahead;
@@ -94,6 +96,7 @@ vmm_mem_init(void)
 	else if (mem != NULL && strcmp(mem, "large") == 0)
 		kind = MEM_LARGE;
 	keeper = getenv("UVM_VMM_MEM_KEEPER") != NULL;
+	check = getenv("UVM_VMM_MEM_CHECK") != NULL;
 	return (0);
 }
 
@@ -199,6 +202,15 @@ kept_block(uint8_t *hva)
 		return KERN_FAILURE;
 	kr = mach_vm_map(mach_task_self(), &at, LARGE_PAGE, 0, VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE, entry, 0, FALSE, VM_PROT_DEFAULT, VM_PROT_ALL, VM_INHERIT_NONE);
 	mach_port_deallocate(mach_task_self(), entry);
+	if (kr == KERN_SUCCESS && check) {
+		const uint64_t *word = (const uint64_t *)(const void *)hva;
+		size_t i = 0;
+
+		while (i < LARGE_PAGE / 8 && word[i] == 0)
+			i++;
+		unsigned bad = i < LARGE_PAGE / 8 ? atomic_fetch_add(&not_empty, 1) + 1 : atomic_load(&not_empty);
+		fprintf(stderr, "uvm-vmm: %u blocks looked through, %u not empty\n", atomic_fetch_add(&checked, 1) + 1, bad);
+	}
 	return kr;
 }
 

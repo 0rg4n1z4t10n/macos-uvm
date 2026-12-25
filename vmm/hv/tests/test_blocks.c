@@ -21,6 +21,7 @@
 
 static struct { uint64_t gpa, size; const uint8_t *hva; } maps[64];
 static atomic_int nmaps, taken, left = 1000;
+static bool leftover;
 
 hv_return_t
 hv_vm_map(const void *hva, uint64_t gpa, size_t size, unsigned flags)
@@ -67,6 +68,8 @@ mach_vm_map(int task, mach_vm_address_t *at, uint64_t size, uint64_t mask, int f
 	if (entry == 6) {
 		CHECK(size == 2 * MB && flags == VM_FLAGS_OVERWRITE && offset == 0 && !copy && now == 3 && most == 7 && inherit == 2);
 		CHECK(mmap((void *)*at, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == (void *)*at);
+		if (leftover)
+			((uint8_t *)*at)[size - 1] = 1;
 		return 0;
 	}
 	CHECK(size == 2 * MB && mask == 0 && flags == VM_FLAGS_ANYWHERE && entry == 5 && offset == 0 && !copy && now == 3 && most == 7 && inherit == 2);
@@ -135,6 +138,14 @@ main(int argc, char **argv)
 		unlink(LIST);
 		return 0;
 	}
+	if (getenv("UVM_VMM_MEM_CHECK") != NULL) {
+		vmm_mem_use(shift + 6 * MB, 1, true);
+		CHECK(atomic_load(&checked) == 1 && atomic_load(&not_empty) == 0);
+		leftover = true;
+		vmm_mem_use(shift + 10 * MB, 1, true);
+		CHECK(atomic_load(&checked) == 2 && atomic_load(&not_empty) == 1);
+		return 0;
+	}
 	if (getenv("UVM_VMM_MEM_REST") != NULL) {
 		vmm_mem_use(1ull << 40, 1, true);
 		while (atomic_load(&taken) < (int)rams[1].blocks)
@@ -194,6 +205,13 @@ main(int argc, char **argv)
 		CHECK(wait(&status) > 0 && status == 0);
 		if (fork() == 0) {
 			setenv("UVM_VMM_MEM_REST", "5", 1);
+			unsetenv("UVM_VMM_MEM");
+			execv(argv[0], argv);
+		}
+		CHECK(wait(&status) > 0 && status == 0);
+		if (fork() == 0) {
+			setenv("UVM_VMM_MEM_KEEPER", "1", 1);
+			setenv("UVM_VMM_MEM_CHECK", "1", 1);
 			unsetenv("UVM_VMM_MEM");
 			execv(argv[0], argv);
 		}
