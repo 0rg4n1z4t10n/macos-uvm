@@ -98,9 +98,9 @@ Where the time of one start goes today, stretch by stretch, is in
 | 44 | [The agent starts bash itself](#44-the-agent-starts-bash-itself) | default on the guest branch | 0.06 s for a first shell command | no switch |
 | 45 | [The kernel kept ready for the next start](#45-the-kernel-kept-ready-for-the-next-start) | off on GitHub's Macs: two Macs lost around its starts; to test on a physical Mac | 0.15 s of the VMM's own work | `UVM_VMM_READY=` |
 | 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six default, two dropped | 0.5 s on ordinary Macs, nothing on a quick one | each variable set to nothing |
-| 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default, not in the uvm tool yet | 0.3 s | `CACHE_HASHES=code` when the image is made |
+| 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | decided: default after release 0.0.7, with 49 | 0.2 to 0.3 s | `CACHE_HASHES=code` when the image is made |
 | 48 | [The code signing driver is off](#48-the-code-signing-driver-is-off) | default after 0.0.5 | nothing at the start; 6 s to the first answer of a program signed by a developer | `UVM_VMM_AMFI=1` |
-| 49 | [Library code without a hash yet ends no program](#49-library-code-without-a-hash-yet-ends-no-program) | open | nothing by itself; keeps entry 47's saving without holding commands back. Not timed yet | `UVM_VMM_KILL_UNSIGNED=1` |
+| 49 | [Library code without a hash yet ends no program](#49-library-code-without-a-hash-yet-ends-no-program) | decided: default after release 0.0.7, with 47 | nothing by itself; keeps entry 47's saving, 0.13 s against holding commands back | `UVM_VMM_KILL_UNSIGNED=1` |
 | 50 | [Guest memory from the Mac's 2 MB pages](#50-guest-memory-from-the-macs-2-mb-pages) | open, by choice only | 1.1 to 1.3 s on one of GitHub's Macs, three starts each | leave `UVM_VMM_MEM` out |
 | 51 | [Four small cuts not timed on a Mac yet](#51-four-small-cuts-not-timed-on-a-mac-yet) | open | not timed | each has its own switch |
 
@@ -652,11 +652,14 @@ Off unless set, except those marked "now 42", which became default with entry 42
 - **Measured:** from process 1's making to the end of the first command 0.48 s against 0.76, middle of nine rounds in turns, faster in eight. From the VMM's start 2.10 s against 2.44, faster in seven (`rows.txt` on 51684846461-live, `later` and `new`, rounds
   251 to 259). In each start the check was on again at the first command, and a program with a broken signature was killed (`206.log`, the same).
   With the defaults and nothing set, on another Mac: 3.10 s against 3.77, middle of four rounds in turns, faster in three; 64 commands after the switch to launchd all ran (`207.log` on 51700608396-live).
+  With entry 49's change, which it needs, on two slower Macs and a third that was lost after one round: from process 1 to the end of the first command 0.95 s against 1.13, middle of twelve pairs in turns, faster in eleven, 0.16 s in the middle.
+  From the VMM's start 2.66 s against 2.87, faster in nine, 0.18 s in the middle; what comes before process 1 varies more than that from start to start
+  (`new` and `code` in `234-lost3.log` and `238.log` on 51727728503-live, rounds 1 to 5 and 1 to 6, and round 1 of `238.log` on 51723695857-live; round 0 warms up and doesn't count).
 - **Risks and limits:** such an image needs a VMM from 9429d43 on that starts the kernel itself, so not an older one and not the firmware path. An image with one signature starts under the new VMM as well (`207.log`, `mixed`, one start).
   Until the full signature is there, a program that maps the library cache anew is refused. Pages without a hash end more programs than first thought: this entry said that only those marked
   `CS_ENFORCEMENT` were hit, but it's all that are marked `CS_KILL` or `CS_HARD`, many of Apple's among them. Entry 49 is the answer to that. More in [`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md).
 - **Turn it off:** `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0`.
-- **State:** default of `vmm/hostbase`. The uvm tool still makes its images with one signature (`CACHE_HASHES=code`, its branch on 25 Dec, 09:10), so 0.0.6 as it stands there doesn't have this saving, nor the problem of entry 49.
+- **State:** decided on 25 Dec, 10:37: with entry 49 it's the default after release 0.0.7. Until then the uvm tool makes its images with one signature (`CACHE_HASHES=code`). The scripts in `vmm/hostbase` make two already.
 
 ## 48. The code signing driver is off
 
@@ -679,10 +682,11 @@ Off unless set, except those marked "now 42", which became default with entry 42
 - **Why this way:** holding commands until the second part is there (`uvm.hold=1`) is safe too, but gives back what entry 47 saves. Letting the kernel take every bad page (`cs_invalid_page`) would also let changed code run.
 - **Measured:** 33 programs at once as the first command, 23 of them with one of the two marks. With the change none of the 23 was killed in **20 of 20 starts** (`new` in `233.log`, `234-lost4.log` and `237.log` on 51723695857-live:
   three, six and eleven). In 17 of these the hashes came only after all 33 had answered, in the other three while they ran. Without the change all 23 were killed (`kill-31` in `234-lost4.log`), and with commands held none in three starts.
-  The time isn't known yet: against an image with one signature it took 5.86 and 3.68 s to the first command, and 6.14 and 7.54 with one, before GitHub lost the Mac after two rounds (`238.log`, the same). Two rounds that far apart say nothing.
+  Holding commands instead costs 0.13 s from process 1 to the first command, middle of five pairs, slower in all five, and 0.30 s from the VMM's start, slower in four (`hold` and `new` in `234-lost3.log` on 51727728503-live, rounds 1 to 5).
+  Entry 47 has the times against one signature.
 - **Risks and limits:** a library page that has no hash at all isn't noticed. One that differs from its hash still ends the program, by the thread's account. With a kernel that the VMM doesn't know it says so, and commands wait.
 - **Turn it off:** `UVM_VMM_KILL_UNSIGNED=1`, or `UVM_VMM_SECURE=1` with the others; commands then wait for the second part.
-- **State:** open, not a default yet. The 20 starts are done; it waits for the timing.
+- **State:** decided on 25 Dec, 10:37: with entry 47 the default after release 0.0.7.
 
 ## 50. Guest memory from the Mac's 2 MB pages
 
@@ -750,7 +754,7 @@ All of this is inside the VM. Nothing changes on the Mac that runs it. "Saves" i
 | S11 | Programs can lock more memory than Apple allows, for the first seconds | 29 | 0.5 s or more | one program can take memory from all others in that time | `UVM_VMM_PAGES_LATER=` and `UVM_VMM_PAGES_PRIORITY=` |
 | S12 | The code that the kernel uses only at its start stays in memory, 320 KB | 46 | part of that entry's 0.5 s | a little more kernel code for an attack to use | `UVM_VMM_KEEP_KLD=` |
 | S13 | macOS's code signing driver, AMFI, is off | 48 | nothing at the start; 6 s to the first answer of GitHub's Node | a program runs whoever signed it, also with entitlements it has no right to | `UVM_VMM_AMFI=1` |
-| S14, **not a default yet** | The map of the library cache doesn't enforce signatures | 49 | not timed; without it commands have to wait for the cache's full signature | library code that has no hash is taken for every program, also one marked to be ended for it. After the second part of the signature that is only a page that never got a hash. A page that differs from its hash still ends the program | `UVM_VMM_KILL_UNSIGNED=1`; commands then wait |
+| S14, **default after release 0.0.7** | The map of the library cache doesn't enforce signatures | 49 | 0.13 s, as commands needn't wait for the cache's full signature | library code that has no hash is taken for every program, also one marked to be ended for it. After the second part of the signature that is only a page that never got a hash. A page that differs from its hash still ends the program | `UVM_VMM_KILL_UNSIGNED=1`; commands then wait |
 
 **Still on:** the kernel's own check of each page against its signature. A program signed to insist on its signature was killed after one word in it was changed, in each start of `206.log` (51684846461-live), and with S13 as well (`209.log` on
 51700608396-live). Turning that check off too saved nothing, see below. Apple's drivers for the sandbox, quarantine, system policy
