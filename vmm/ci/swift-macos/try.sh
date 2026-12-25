@@ -80,7 +80,7 @@ done
 echo '.section __TEXT,__info_plist
 .incbin "uvm/Resources/Info.plist"' > c/plist.s
 mkdir -p bin bin-lld && rm -f bin/* bin-lld/*
-lld=$(dirname "$(readlink -f "$(command -v swiftc)")")/ld64.lld; [ -x "$lld" ] || lld=$(command -v ld64.lld ld64.lld-18 ld64.lld-19 ld64.lld-20 | head -1); echo "lld: $lld"
+lld=$(find /usr/bin/ld64.lld* /usr/lib/llvm-*/bin/ld64.lld 2> /dev/null | tail -1); echo "lld: $lld"
 libsystem=$(dirname "$(dirname "$zig")")/darwin
 program() { # NAME MODULE FILE...: link a program with uvm's core and what that needs
   local name=$1 main=$2; shift 2
