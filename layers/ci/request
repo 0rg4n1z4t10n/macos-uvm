@@ -1,2 +1,2 @@
-lock: homebrew basics ruby
-analyze: homebrew basics ruby
+lock:
+analyze: homebrew playwright

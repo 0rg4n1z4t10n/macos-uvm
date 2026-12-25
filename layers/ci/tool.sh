@@ -16,6 +16,10 @@ fi
   grep -qE "^($arch|universal) " "$here/$tool/sources.txt" || { echo "== $tool $arch: the maker has no build"; continue; }
   "$here/tools/fetch.sh" "$tool" "$arch" || continue
   layer=${RUNNER_TEMP:-/tmp}/layer/$tool-$arch
+  if [ "$tool" = playwright ] && [ "$arch" = x86_64 ]; then
+    pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang
+    "$here/playwright/stubs.sh" "${RUNNER_TEMP:-/tmp}/zig/ziglang/zig" --missing "$here/base/24H241-missing.txt"
+  fi
   rm -rf "$layer"; mkdir -p "$layer"
   mv "$here/$tool/files" "$layer/files"
   # The recipe's own copy steps, but for the downloads. Scripts that run the tool itself only work in the VM.

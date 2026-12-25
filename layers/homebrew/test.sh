@@ -8,8 +8,13 @@ check config brew config
 LIMIT=300
 check install-relocatable brew install jq
 same jq 2 "$(brew --prefix)/bin/jq" -n 1+1
-check install-with-libraries brew install wget
-check wget "$(brew --prefix)/bin/wget" -q -O /dev/null https://example.com
+if [ "$(uname -sm)" = "Darwin x86_64" ]; then
+  check install-swift-tool brew install xcbeautify
+  check xcbeautify "$(brew --prefix)/bin/xcbeautify" --version
+else
+  check install-with-libraries brew install wget
+  check wget "$(brew --prefix)/bin/wget" -q -O /dev/null https://example.com
+fi
 check list brew list --versions
 check uninstall brew uninstall jq
 finish

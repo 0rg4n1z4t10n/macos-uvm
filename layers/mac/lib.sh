@@ -34,10 +34,10 @@ start() {
   tar -C "$GITHUB_WORKSPACE" --exclude files -cf - layers | uc exec -i --timeout 60 -- /usr/bin/tar -C /Volumes/uvmwork -xf -
 }
 stop() { down "$VM"; rm -f "work-$VM.img"; }
-# make_layer TOOL SIZE_MB: what `uvm build` does with the recipe, in the running way of these scripts.
+# make_layer TOOL SIZE_MB [with READY=1: its files are downloaded already]: what `uvm build` does with the recipe, in the running way of these scripts.
 make_layer() {
   local tool=$1 t0=$SECONDS st
-  case $tool in basics) ;; clt) "$L/clt/copy.sh" ;; *) "$L/tools/fetch.sh" "$tool" x86_64 ;; esac > "log/fetch-$tool.log" 2>&1 || { tail -5 "log/fetch-$tool.log"; echo "LAYER $tool: download failed"; return 1; }
+  case ${READY:+basics}$tool in basics*) ;; clt) "$L/clt/copy.sh" ;; *) "$L/tools/fetch.sh" "$tool" x86_64 ;; esac > "log/fetch-$tool.log" 2>&1 || { tail -5 "log/fetch-$tool.log"; echo "LAYER $tool: download failed"; return 1; }
   disk "$tool" "$2" || return 1
   start "make-$tool" "$tool:rw" || { stop; echo "LAYER $tool: the VM didn't start"; return 1; }
   tar -C "$L/$tool" -cf - files | uc exec -i --timeout 300 -- /usr/bin/tar -C "/Volumes/$tool" -xf -

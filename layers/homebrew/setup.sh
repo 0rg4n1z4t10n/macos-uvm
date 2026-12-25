@@ -14,4 +14,10 @@ ln -sfn /Volumes/homebrew/Homebrew/bin/brew "$state/bin/brew"
 # Homebrew runs as root only inside containers, which it knows by this file.
 [ -e /.dockerenv ] || : > /.dockerenv
 [ "$prefix" = /usr/local ] && mount -ur / 2> /dev/null || true
+# On Intel it installs nothing without this file. It needs the tools for codesign, which the base has, and for packages that it has to compile.
+dev=/Library/Developer/CommandLineTools
+if [ ! -e "$dev/usr/bin/clang" ]; then
+  if [ -d /Volumes/clt ]; then mkdir -p "${dev%/*}"; ln -sfn /Volumes/clt/CommandLineTools "$dev"
+  elif [ -d /Volumes/cc ]; then mkdir -p "$dev/usr/bin"; ln -sf /Volumes/cc/bin/* "$dev/usr/bin/"; fi
+fi
 echo "Homebrew is in $prefix"

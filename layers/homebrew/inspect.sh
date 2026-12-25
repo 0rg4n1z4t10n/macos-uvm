@@ -32,6 +32,8 @@ def usable(name, tags, seen):
 
 by = {x["name"]: x for x in f}
 old = {"sequoia", "sonoma", "ventura", "monterey", "big_sur", "catalina", "all"}
+known = "jq yq tree htop tmux fzf ripgrep fd bat wget curl gnu-sed coreutils cocoapods fastlane swiftlint swiftformat xcodegen xcbeautify carthage mint tuist gh git-lfs maven gradle kotlin ffmpeg imagemagick protobuf cmake ninja ccache pkgconf autoconf automake libtool sqlite postgresql@17 redis nginx shellcheck shfmt actionlint awscli helm terraform go node python@3.13 ruby rust openjdk openssl@3 zlib xz zstd libyaml readline".split()
+print("complete for Intel:", " ".join(n for n in known if usable(n, old, set())))
 for what, tags in (("Intel, macOS 15", old), ("ARM, macOS 15", {"arm64_" + t for t in old} | {"all"})):
     print("%s: %d of %d formulae have a bottle, %d with everything they depend on" % (what, sum(bool(tags & set(x["bottle"].get("stable", {}).get("files", {}))) for x in f), len(f), sum(usable(n, tags, set()) for n in by)))
 PY
