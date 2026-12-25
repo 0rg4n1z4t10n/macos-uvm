@@ -2,29 +2,112 @@
  "version": "14.8.10",
  "build": "23J643",
  "source": "installer",
- "when": "2026-12-25T08:22:55Z",
+ "when": "2026-12-25T08:26:05Z",
  "passed": false,
  "boots": [
   {
    "checks": {
     "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
      "ok": false,
-     "detail": "not ready after 60 s"
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
     }
    },
-   "times": {}
-  }
- ],
- "settings": "every kernel change off",
- "default": [
+   "times": {
+    "ready": 5.3,
+    "command": 5.93,
+    "layer": 7.46,
+    "name": 47.77,
+    "shutdown": 13.94
+   }
+  },
   {
    "checks": {
     "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
      "ok": false,
-     "detail": "not ready after 60 s"
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
     }
    },
-   "times": {}
+   "times": {
+    "ready": 2.49,
+    "command": 3.17,
+    "layer": 4.88,
+    "name": 45.16,
+    "shutdown": 13.99
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": false,
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 2.79,
+    "command": 3.2,
+    "layer": 5.12,
+    "name": 45.41,
+    "shutdown": 14.21
+   }
   }
- ]
+ ],
+ "base_seconds": 188,
+ "settings": "default"
 }
