@@ -171,7 +171,7 @@ final class RecoveryBuilder {
         defer { try? FileManager.default.removeItem(at: src) }
         let out = url.deletingPathExtension()
         let mb = max(64, size / (1024 * 1024))
-        try HostTool.run(["/usr/bin/hdiutil", "create", "-quiet", "-fs", "JHFS+", "-volname", dataDisk,
+        try HostTool.run(["/usr/bin/hdiutil", "create", "-fs", "JHFS+", "-volname", dataDisk,
                           "-size", "\(mb)m", "-layout", "GPTSPUD", "-format", "UDTO", "-srcfolder", src.path, out.path])
         try FileManager.default.moveItem(at: out.appendingPathExtension("cdr"), to: url)
         #else

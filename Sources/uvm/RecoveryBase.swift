@@ -8,8 +8,22 @@ import Glibc
 
 /// Runs host tools for the recovery base, optionally through sudo.
 enum HostTool {
+    /// hdiutil fails now and then on CI Macs ("Resource busy"); it gets three tries.
     @discardableResult
     static func run(_ argv: [String], sudo: Bool = false, environment: [String: String] = [:], quiet: Bool = false) throws -> String {
+        let tries = argv.first?.hasSuffix("/hdiutil") == true && argv.dropFirst().first != "detach" ? 3 : 1
+        for attempt in 1...tries {
+            do {
+                return try runOnce(argv, sudo: sudo, environment: environment, quiet: quiet)
+            } catch where attempt < tries {
+                FileHandle.standardError.write(Data("uvm: \(error); trying again\n".utf8))
+                sleep(5)
+            }
+        }
+        return try runOnce(argv, sudo: sudo, environment: environment, quiet: quiet)
+    }
+
+    private static func runOnce(_ argv: [String], sudo: Bool, environment: [String: String], quiet: Bool) throws -> String {
         var args = argv
         if sudo && getuid() != 0 {
             let env = environment.map { "\($0.key)=\($0.value)" }
@@ -165,7 +179,7 @@ enum RecoveryBase {
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: work) }
         let raw = work.appendingPathComponent("BaseSystem")
-        try HostTool.run(["/usr/bin/hdiutil", "convert", "-quiet", dmg.path, "-format", "UDTO", "-o", raw.path])
+        try HostTool.run(["/usr/bin/hdiutil", "convert", dmg.path, "-format", "UDTO", "-o", raw.path])
         var outputs = ["disk.img"]
         if direct {
             let tree = try writableTree(store: store, recipe: recipeHash)
@@ -354,7 +368,7 @@ enum RecoveryBase {
         let mount = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-bs-\(getpid())")
         try FileManager.default.createDirectory(at: mount, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: mount) }
-        try HostTool.run(["/usr/bin/hdiutil", "attach", "-quiet", "-readonly", "-nobrowse", "-noverify",
+        try HostTool.run(["/usr/bin/hdiutil", "attach", "-readonly", "-nobrowse", "-noverify",
                           "-mountpoint", mount.path, dmg.path])
         defer { _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true) }
         let plist = mount.appendingPathComponent("System/Library/CoreServices/SystemVersion.plist")
