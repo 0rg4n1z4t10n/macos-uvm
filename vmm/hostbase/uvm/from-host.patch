@@ -1,5 +1,5 @@
 diff --git a/Sources/UVMCore/Manifest.swift b/Sources/UVMCore/Manifest.swift
-index 4886ca0d..32100d7f 100644
+index e393a935..d3d66db0 100644
 --- a/Sources/UVMCore/Manifest.swift
 +++ b/Sources/UVMCore/Manifest.swift
 @@ -6,7 +6,7 @@ import Yams
@@ -20,7 +20,7 @@ index 4886ca0d..32100d7f 100644
      }
  
      public struct User: Equatable, Sendable {
-@@ -198,6 +200,12 @@ public struct BuildManifest: Equatable, Sendable {
+@@ -200,6 +202,12 @@ public struct BuildManifest: Equatable, Sendable {
              }
              let version = rest.hasPrefix(":") ? String(rest.dropFirst()) : nil
              source = .recovery(version: version?.isEmpty == true ? nil : version, sha256: sha)
@@ -33,7 +33,7 @@ index 4886ca0d..32100d7f 100644
          } else {
              source = .image(try ImageReference(parsing: fromText))
          }
-@@ -234,7 +242,10 @@ public struct BuildManifest: Equatable, Sendable {
+@@ -236,7 +244,10 @@ public struct BuildManifest: Equatable, Sendable {
              manifest.recoveryScript = list.map { "\($0)" }
          }
          if let layer = root["layer"] {
@@ -84,10 +84,10 @@ index e4bce929..ffe3ebb9 100644
              if f.sha256.lowercased() != emptySHA256, let apple = baseFiles[f.sha256.lowercased()] {
                  throw UVMError("layer \(name) holds a copy of the base's \(apple) (\(f.path)); Apple's files can't be pushed",
 diff --git a/Sources/UVMCore/VMConfig.swift b/Sources/UVMCore/VMConfig.swift
-index 380f7200..5a8c6206 100644
+index 7f47fb21..62257f09 100644
 --- a/Sources/UVMCore/VMConfig.swift
 +++ b/Sources/UVMCore/VMConfig.swift
-@@ -116,10 +116,13 @@ public struct VMConfig: Codable, Equatable, Sendable {
+@@ -119,10 +119,13 @@ public struct VMConfig: Codable, Equatable, Sendable {
  /// A base disk that each Mac makes for itself from a file Apple publishes.
  public struct BaseImage: Codable, Equatable, Sendable {
      public static let appleRecovery = "apple-recovery"
@@ -102,7 +102,7 @@ index 380f7200..5a8c6206 100644
      public var sha256: String
      public var size: UInt64
      public var osVersion: String?
-@@ -137,13 +140,19 @@ public struct BaseImage: Codable, Equatable, Sendable {
+@@ -140,13 +143,19 @@ public struct BaseImage: Codable, Equatable, Sendable {
      public var changed: [String]?
      /// Made for the stock kernel's security checks (mkbase.sh SECURE=1); its VMs start with them (UVM_VMM_SECURE=1).
      public var secure: Bool?
@@ -124,7 +124,7 @@ index 380f7200..5a8c6206 100644
          self.layout = layout
          self.files = files
 diff --git a/Sources/uvm/DirectBootSession.swift b/Sources/uvm/DirectBootSession.swift
-index be8d608f..2ccf7730 100644
+index 9290e3b0..cf5a4a53 100644
 --- a/Sources/uvm/DirectBootSession.swift
 +++ b/Sources/uvm/DirectBootSession.swift
 @@ -118,6 +118,7 @@ final class DirectBootSession: @unchecked Sendable {
@@ -137,7 +137,7 @@ index be8d608f..2ccf7730 100644
          for name in ["boot.kc", "boot-uuid", "secure-base"] {
 diff --git a/Sources/uvm/HostBase.swift b/Sources/uvm/HostBase.swift
 new file mode 100644
-index 00000000..216f0f3f
+index 00000000..bd0d60ee
 --- /dev/null
 +++ b/Sources/uvm/HostBase.swift
 @@ -0,0 +1,72 @@
@@ -158,7 +158,7 @@ index 00000000..216f0f3f
 +        let (tree, recipe) = try script(store: store)
 +        let tool = tree.appendingPathComponent("hostbase/hostbase.sh").path
 +        let environment = ["CACHE": store.paths.cache.appendingPathComponent("host", isDirectory: true).path]
-+        log("listing this Mac's macOS (\(selection)); about a minute the first time")
++        log("listing this Mac's macOS (\(selection)), some seconds the first time")
 +        let output: String
 +        if let want {
 +            let file = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-recipe-\(getpid()).json")
@@ -294,7 +294,7 @@ index e66ca010..54acfb9a 100644
          try? fm.removeItem(at: bundle.bootDirectory)
          try fm.createDirectory(at: bundle.bootDirectory, withIntermediateDirectories: true)
 diff --git a/Sources/uvm/RecoveryBuilder.swift b/Sources/uvm/RecoveryBuilder.swift
-index f29dc3ea..8f4cd98a 100644
+index e0821c43..092d9c43 100644
 --- a/Sources/uvm/RecoveryBuilder.swift
 +++ b/Sources/uvm/RecoveryBuilder.swift
 @@ -29,12 +29,18 @@ final class RecoveryBuilder {
@@ -321,10 +321,10 @@ index f29dc3ea..8f4cd98a 100644
  
          let dataSize = manifest.disk ?? 2 * 1024 * 1024 * 1024
 diff --git a/Tests/UVMCoreTests/DirectBootTests.swift b/Tests/UVMCoreTests/DirectBootTests.swift
-index 31e166a4..3d696fc6 100644
+index 79d35a9c..c9600e23 100644
 --- a/Tests/UVMCoreTests/DirectBootTests.swift
 +++ b/Tests/UVMCoreTests/DirectBootTests.swift
-@@ -206,6 +206,38 @@ final class LayerManifestTests: XCTestCase {
+@@ -211,6 +211,38 @@ final class LayerManifestTests: XCTestCase {
      }
  }
  

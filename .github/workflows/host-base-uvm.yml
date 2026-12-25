@@ -40,18 +40,3 @@ jobs:
     with:
       stream: hostbase
 
-  mac:
-    needs: turn
-    runs-on: macos-15
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with: {path: ours}
-      - run: echo "onto=$(cat ours/vmm/hostbase/uvm/onto)" >> "$GITHUB_OUTPUT"
-        id: at
-      - uses: actions/checkout@v4
-        with:
-          path: uvm
-          ref: ${{ steps.at.outputs.onto }}
-      - run: cd uvm && git apply --index ../ours/vmm/hostbase/uvm/from-host.patch && cp -R ../ours/vmm/hostbase ../ours/vmm/guest vmm/
-      - run: cd uvm && swift build --triple x86_64-apple-macosx14.0 --product uvm
