@@ -82,7 +82,7 @@ comes back in all of them, so one set of stand-ins or one macOS library file ser
 | MacPorts (no window) | 2.12.7 | 29 MB | one build per macOS | nothing; lives in `/opt/local`, compiling ports needs `cc` or `clt` | all of it |
 
 Firefox, Chrome, VS Code, Zed and MacPorts have recipes. The stand-ins for the four apps compile on Linux, with only the symbols that each app asks for; whether the apps accept them
-is for the Mac's third session. Chrome's test passes with its Linux build; Firefox's failed 2 of 3 checks through a fault in the test, and is being run again.
+is for the Mac's third session. The tests of Firefox and Chrome pass with their Linux builds. Those of VS Code, Zed and MacPorts can only run in the VM.
 
 All of them are signed with the hardened runtime, which makes macOS ignore the setting that points a program to stand-ins. With them, an app has to be signed again in the VM.
 
