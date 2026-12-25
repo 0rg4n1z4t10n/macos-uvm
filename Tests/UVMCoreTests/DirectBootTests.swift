@@ -284,6 +284,11 @@ final class BaseIdentityTests: XCTestCase {
         XCTAssertEqual(DirectBoot.kextSummary(log: "nothing\n"), "")
     }
 
+    func testOtherVMRefusal() {
+        XCTAssertNotNil(DirectBoot.otherVMRefusal(log: "another VM is still running, not starting a second one\n"))
+        XCTAssertNil(DirectBoot.otherVMRefusal(log: "uvm-start: no disk x\n"))
+    }
+
     func testTimingLines() {
         let log = "console\nboot> uvm-vmm: uvm's own preparation 0.21 s, uvm-start to the guest agent's answer 2.40 s (try 1)\nuvm-vmm: kernel drivers: 412 left out (8 ms)\nuvm-vmm: other\n"
         XCTAssertEqual(DirectBoot.timingLines(log: log), ["uvm-vmm: uvm's own preparation 0.21 s, uvm-start to the guest agent's answer 2.40 s (try 1)", "uvm-vmm: kernel drivers: 412 left out (8 ms)"])

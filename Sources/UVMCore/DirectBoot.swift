@@ -83,6 +83,11 @@ public enum DirectBoot {
     }
 
     /// Why a port couldn't be published: "uvm-vmm: cannot publish port 127.0.0.1:8080: Address already in use".
+    public static func otherVMRefusal(log: String) -> String? {
+        guard log.contains("another VM is still running") else { return nil }
+        return "another VM is running on this Mac, and uvm starts one VM at a time on Intel Macs for now; `uvm ps` lists it, `uvm stop NAME` stops it"
+    }
+
     static func portFailure(log: String) -> String? {
         log.split(whereSeparator: \.isNewline).last { $0.hasPrefix("uvm-vmm: cannot publish") }.map { String($0.dropFirst("uvm-vmm: ".count)) }
     }
@@ -445,6 +450,9 @@ public struct DirectBootSupervisor {
             } else {
                 exit = process.stopForGood()
                 reason = "no answer from the guest within \(Int(deadline)) s"
+            }
+            if let busy = DirectBoot.otherVMRefusal(log: (try? String(contentsOf: spec.output, encoding: .utf8)) ?? "") {
+                throw UVMError(busy, tag: "vm-running")
             }
             if exit == .portTaken {
                 let log = (try? String(contentsOf: spec.vmDirectory.appendingPathComponent("vmm.err"), encoding: .utf8)) ?? ""
