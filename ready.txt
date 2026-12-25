@@ -1,0 +1,36 @@
+ready at Fri Dec 25 13:59:26 UTC 2026
+HOST macOS 26.7.3, Macmini6,2, serial C02J54DCG1HW, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Fri Dec 25 13:53:29 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC c6:92:a6:d9:ad:f3, gateway MAC 16:9d:99:38:41:64, public address 13.105.117.65
+d1 {"host_time": 1798207556.372049, "t": 5.8668, "t_connected": 5.8607, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 4900159836, "listenNs": 4904937657, "nowNs": 4914440689}}
+d1 {"command_ms": 128.0, "status": 0, "t": 5.9957}
+d2 {"host_time": 1798207564.170753, "t": 5.9291, "t_connected": 5.923, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 5479551211, "listenNs": 5499276238, "nowNs": 5509755391}}
+d2 {"command_ms": 134.0, "status": 0, "t": 6.064}
+d3 {"host_time": 1798207570.2997, "t": 4.1531, "t_connected": 4.1382, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 3737419773, "listenNs": 3743304093, "nowNs": 3747912662}}
+d3 {"command_ms": 103.1, "status": 0, "t": 4.2572}
+s1 {"host_time": 1798207585.156041, "t": 13.2182, "t_connected": 13.2143, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 12904031961, "listenNs": 12909546804, "nowNs": 12914157528}}
+s1 {"command_ms": 100.5, "status": 0, "t": 13.3195}
+h1 {"host_time": 1798207669.993769, "t": 68.2369, "t_connected": 68.2247, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 6083261498, "listenNs": 6156932061, "nowNs": 6174468600}}
+h1 {"command_ms": 813.5, "status": 0, "t": 69.0685}
+cold-a1 {"host_time": 1798207708.108279, "t": 9.5472, "t_connected": 9.5412, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 6637770205, "listenNs": 6654532178, "nowNs": 6662956631}}
+cold-a1 {"command_ms": 112.0, "status": 0, "t": 9.6603}
+cold-b1 {"host_time": 1798207717.762753, "t": 4.4188, "t_connected": 4.4116, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 3886032466, "listenNs": 3891115651, "nowNs": 3897599871}}
+cold-b1 {"command_ms": 179.4, "status": 0, "t": 4.5987}
+warm-a1 {"host_time": 1798207724.797721, "t": 4.3055, "t_connected": 4.2725, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 3867548453, "listenNs": 3905976516, "nowNs": 3912331622}}
+warm-a1 {"command_ms": 260.3, "status": 0, "t": 4.5668}
+warm-b1 {"host_time": 1798207730.305992, "t": 3.7169, "t_connected": 3.71, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 3317878433, "listenNs": 3325247890, "nowNs": 3334698621}}
+warm-b1 {"command_ms": 109.2, "status": 0, "t": 3.8273}
+cold-b2 {"host_time": 1798207739.32307, "t": 3.8054, "t_connected": 3.8001, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 3032498391, "listenNs": 3037906991, "nowNs": 3044311480}}
+cold-b2 {"command_ms": 77.5, "status": 0, "t": 3.884}
+cold-a2 {"host_time": 1798207750.688157, "t": 3.8332, "t_connected": 3.8279, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 3367983258, "listenNs": 3374274624, "nowNs": 3382072361}}
+cold-a2 {"command_ms": 88.0, "status": 0, "t": 3.9224}
+warm-b2 {"host_time": 1798207757.363505, "t": 4.4004, "t_connected": 4.3977, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 4032042851, "listenNs": 4045625441, "nowNs": 4066702137}}
+warm-b2 {"command_ms": 92.4, "status": 0, "t": 4.4936}
+warm-a2 {"host_time": 1798207763.685648, "t": 4.4525, "t_connected": 4.4487, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 3810436101, "listenNs": 3817861054, "nowNs": 3825386809}}
+warm-a2 {"command_ms": 88.3, "status": 0, "t": 4.5424}
+cold-a3 {"host_time": 1798207773.815017, "t": 5.2468, "t_connected": 5.2154, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 4655585423, "listenNs": 4660747354, "nowNs": 4694525147}}
+cold-a3 {"command_ms": 255.6, "status": 0, "t": 5.5033}
+cold-b3 {"host_time": 1798207784.374275, "t": 3.5763, "t_connected": 3.5704, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 2889753890, "listenNs": 2903703710, "nowNs": 2909751613}}
+cold-b3 {"command_ms": 90.6, "status": 0, "t": 3.6678}
+warm-a3 {"host_time": 1798207794.394122, "t": 7.9745, "t_connected": 7.9579, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 7600078095, "listenNs": 7605936497, "nowNs": 7628094353}}
+warm-a3 {"command_ms": 590.7, "status": 0, "t": 8.567}
+warm-b3 {"host_time": 1798207805.179152, "t": 7.2692, "t_connected": 7.2649, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 6502219376, "listenNs": 6532660618, "nowNs": 6538359070}}
+warm-b3 {"command_ms": 114.9, "status": 0, "t": 7.3849}
