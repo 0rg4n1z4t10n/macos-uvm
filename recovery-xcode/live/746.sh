@@ -1,13 +1,12 @@
-# The Simulator as a normal user, as on a Mac: iOS's files as a map, the iPhone from the Mac, whose app database has the name a user's Simulator looks for. The start, both tests; then once more in a new VM. 7 GB in place of 9, as the Mac has 14 for itself, the VM and its file cache.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down > /dev/null 2>&1; "$T/runtimedisk.sh" > /dev/null; [ -s ios/disk.map ] || "$T/mkmap.sh" ios runtime 2>&1 | tail -2 | cut -c1-250; export IOSDISK=ios/disk.map MEM=7G
-start() {
-  down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; simvm > setup.txt 2>&1 || { tail -20 setup.txt; savelogs 746; return 1; }; grep -E "ready|set up" setup.txt
-  g 'rm -f /private/var/tmp/com.apple.CoreSimulator.SimDevice.*/disabled*.plist'; u "id; echo \$HOME; ls -ld /uvm/root ~/Library/Developer/" || return
-  u -t 900 "WAIT=600 /tmp/simboot.sh" > "log/boot746-$1.txt"
-  echo "== $1: $(grep -E '^boot' "log/boot746-$1.txt" | tr '\n' ' ')"; sed -n '/where the time/,/== phases/p' "log/boot746-$1.txt" | cut -c1-140 | head -40
-}
-if ! start map; then unset IOSDISK; start raw || exit 1; fi
-ctl get /uvm/tmp/shot.png log/shot746.png; g -t 10 'ls -l /uvm/root/Library/Developer/CoreSimulator/Devices/*-*-*/data/var/db/lsd'
-u -t 900 "/tmp/app.sh sim"; for t in test uitest; do u -t 600 "/tmp/app.sh $t"; ctl get "/uvm/work/$t.log" "log/$t-746.log"; done; savelogs 746
-start again
+# Where the kernel's time goes while iOS starts: the VMM's profile of the guest, names from the kernel debug kit; then the same start with 2 processors in place of 4.
+. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; [ -s ios/disk.map ] && export IOSDISK=ios/disk.map; export MEM=7G
+[ -f kdkroot.txt ] || "$VMM/kernel/kdk.sh" > kdkroot.txt 2> log/kdk.txt || tail -3 log/kdk.txt
+. ./kdkroot.txt; offlist > off.txt; wc -l < off.txt
+for v in prof two; do
+  down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; sudo rm -f prof; PROF=; CPUS=4; [ $v = prof ] && PROF=$PWD/prof || CPUS=2; export PROF CPUS
+  simvm > /dev/null || { savelogs 746; exit 1; }
+  u true; iosoff off.txt > /dev/null; t=$(python3 -c 'import time,sys; print(int(time.time() - float(open("vm/t0").read())))'); echo "== $v: iPhone's start $t s after the VM's"
+  u -t 400 "WAIT=200 /tmp/simboot.sh" > "log/boot746-$v.txt"; sed -n '/where the time/,/== phases/p' "log/boot746-$v.txt" | cut -c1-140
+  g -t 10 'ps axo time,utime,command | sort -r | grep RuntimeRoot | head -6 | sed -E "s|/Volumes/ios.*RuntimeRoot/||" | cut -c1-80'; down > /dev/null 2>&1
+  [ $v = prof ] && { sudo chown "$(id -u)" prof; ls -l prof; python3 "$VMM/tools/kprof.py" prof --kdk "$KDKROOT" --t0 @vm/t0 --slice 20 --from $((t + 40)) --to $((t + 140)) --top 45 > log/kprof746.txt 2>&1; wc -l < log/kprof746.txt; sed -n '/top functions by\|self/,$p' log/kprof746.txt | cut -c1-150 | head -130; }
+done
