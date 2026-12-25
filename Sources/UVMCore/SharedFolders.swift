@@ -2,12 +2,13 @@ import Foundation
 
 /// Shared folders on the macOS recovery base are virtio-fs devices that uvm mounts through the guest's agent. That agent has
 /// to know "connect" and "refresh" (docs/spec/agent-protocol.md), and the base has to have `uvm-init writable`, which makes a
-/// folder anywhere in the guest ("writable"); a base made before it did is made again.
+/// folder anywhere in the guest ("writable"), and `uvm-init share`, which makes the folders and mounts them in one go ("share");
+/// a base made before it did is made again.
 public enum BaseAgent {
     /// Beside a base's disk, and in an image's boot/: the features of the agent built into that disk, on one line.
     public static let markerName = "agent-features"
-    public static let sharesNeed = ["connect", "refresh", "writable"]
-    public static let writableCommand = "/usr/local/uvm/uvm-init"
+    public static let sharesNeed = ["connect", "refresh", "writable", "share"]
+    public static let initCommand = "/usr/local/uvm/uvm-init"
 
     /// The features the agent lists in its answer to ping, read from its source (vmm/guest/agent.c).
     public static func features(agentSource: String) -> [String] {
@@ -51,7 +52,10 @@ extension Share {
     public var recoveryBaseMountPoint: String { guestPath ?? "/Volumes/\(tag)" }
 
     /// Why a folder couldn't be mounted, from what the guest's mount command printed.
-    public static func mountFailure(_ share: Share, output: String) -> String {
-        "\(share.hostPath) can't be shared at \(share.guestPath ?? share.tag): \(output.trimmingCharacters(in: .whitespacesAndNewlines))"
+    public static func mountFailure(_ shares: [Share], output: String) -> String {
+        let places = BaseAgent.list(shares.map { "\($0.hostPath)\(shares.count > 1 ? " at \($0.guestPath ?? $0.tag)" : "")" })
+        let reason = output.trimmingCharacters(in: .whitespacesAndNewlines)
+        let said = reason.isEmpty ? "the guest's mount failed" : reason
+        return shares.count == 1 ? "\(places) can't be shared at \(shares[0].guestPath ?? shares[0].tag): \(said)" : "\(places) can't be shared: \(said)"
     }
 }

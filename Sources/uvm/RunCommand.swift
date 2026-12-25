@@ -295,7 +295,7 @@ enum VMSession {
     }
 
     private static func mount(_ shares: [Share], through runner: VMHandle, config: VMConfig) async throws {
-        for (share, argv) in Share.mountCommands(shares, recoveryBase: config.base?.layout == BaseImage.hfsKCBoot) {
+        for (group, argv) in Share.mountCommands(shares, recoveryBase: config.base?.layout == BaseImage.hfsKCBoot) {
             let channel = try await runner.connectAgent()
             let (status, output) = try await Task.detached {
                 var output = Data()
@@ -304,7 +304,7 @@ enum VMSession {
                                                   stdinData: Data())
                 return (status, String(decoding: output, as: UTF8.self))
             }.value
-            guard status == 0 else { throw UVMError(Share.mountFailure(share, output: output), tag: "mount-failed") }
+            guard status == 0 else { throw UVMError(Share.mountFailure(group, output: output), tag: "mount-failed") }
         }
     }
 
@@ -382,6 +382,7 @@ enum VMSession {
                 timing.guest(start: bootStart, info: info)
                 try? store.updateInstanceMeta(name) { $0.bootSeconds = seconds }
                 try await mount(shares, through: runner, config: imageConfig)
+                if shares.contains(where: { $0.guestPath != nil }) { timing.mark("mount") }
             } catch {
                 if !command.isEmpty || (error as? UVMError)?.tag == "mount-failed" { await runner.stop(timeout: 0, force: true); throw error }
                 Console.info("uvm: \(error)")

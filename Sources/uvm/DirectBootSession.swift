@@ -259,10 +259,7 @@ final class DirectBootSession: @unchecked Sendable {
         let synced = DispatchSemaphore(value: 0)
         Thread.detachNewThread {
             if let fd = try? VsockHost.connect(vmDirectory: vm, port: AgentProtocol.port) {
-                var tv = timeval(tv_sec: 5, tv_usec: 0)
-                setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
-                _ = try? AgentClient.exec(FrameChannel(fd: fd), AgentProtocol.Request(op: .exec, argv: ["/bin/sync"], user: "root"),
-                                          io: .init(stdin: nil, stdout: { _ in }, stderr: { _ in }), stdinData: Data())
+                AgentClient.sync(FrameChannel(fd: fd))
             }
             synced.signal()
         }
