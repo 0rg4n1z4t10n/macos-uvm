@@ -1,0 +1,7 @@
+{
+  "why": "defaults, and programs that keep their settings with CFPreferences",
+  "jobs": ["com.apple.cfprefsd.xpc.daemon"],
+  "try": [
+    ["defaults write com.github.uvm.try word there && defaults read com.github.uvm.try word", "^there$"]
+  ]
+}

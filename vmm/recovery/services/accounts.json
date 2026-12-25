@@ -1,0 +1,9 @@
+{
+  "why": "user accounts: dscl, id and su by name, sudo, and programs that look up a user",
+  "jobs": ["com.apple.opendirectoryd", "com.apple.bsd.dirhelper", "com.apple.notifyd"],
+  "try": [
+    ["dscl . -read /Users/root UniqueID", "UniqueID: 0"],
+    ["dscl . -create /Users/try && dscl . -create /Users/try UniqueID 1501 && dscl . -create /Users/try PrimaryGroupID 20 && dscl . -create /Users/try UserShell /bin/bash && dscl . -create /Users/try NFSHomeDirectory /private/var/tmp && id try", "uid=1501\\(try\\)"],
+    ["su try -c 'id -un'", "^try$"]
+  ]
+}

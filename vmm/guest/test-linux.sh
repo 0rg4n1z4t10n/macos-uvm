@@ -1,11 +1,11 @@
 #!/bin/bash
 # The guest's services tested on Linux, before a Mac sees them: test-linux.sh [plain|address|thread|services]
 # address and thread build the agent with that sanitizer and run its tests only; services is
-# the network's and the name service's tests and the disk builder's.
+# the network's and the name service's tests the disk builder's and the service layers'.
 set -euo pipefail
 cd "$(dirname "$0")"; kind=${1:-plain}
 if [ "$kind" = services ]; then
-  make -s -C ../hostbase build/hostfs; pids=(); (python3 test_net.py) & pids+=($!); (python3 test_dns.py) & pids+=($!); (cd ../hostbase; python3 test_hostfs.py build/hostfs) & pids+=($!)
+  make -s -C ../hostbase build/hostfs; pids=(); (python3 test_net.py) & pids+=($!); (python3 test_dns.py) & pids+=($!); (python3 ../recovery/test_service_layer.py) & pids+=($!); (cd ../hostbase; python3 test_hostfs.py build/hostfs) & pids+=($!)
   bad=0; for p in "${pids[@]}"; do wait "$p" || bad=1; done; exit $bad
 fi
 rm -f build/agent-linux
