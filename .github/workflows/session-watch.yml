@@ -1,0 +1,31 @@
+name: Session watch
+
+# The Mac desk: one job for all branches (vmm/ci/mac_desk.py). It starts the runs that wait for a Mac in their turn, notices
+# within minutes when GitHub loses a Mac, and starts that session again. A push that starts a session starts the desk too;
+# while there is one, the next waits behind it without a runner.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['vmm/ci/*-start', vmm/hostbase/ci/session-on, recovery-xcode/ci/start, runner/recovery/ci/start, compat/ci/request.json, arm64-boot-test/rig/start, arm64-boot-test/app/release]
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: mac-desk
+  cancel-in-progress: false
+
+jobs:
+  desk:
+    name: Mac desk
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: vmm/ci
+      - run: vmm/ci/mac_desk.py desk
+        env:
+          GH_TOKEN: ${{ github.token }}

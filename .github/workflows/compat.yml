@@ -90,14 +90,25 @@ jobs:
           path: fw/
           retention-days: 14
 
+  turn:
+    needs: plan
+    if: needs.plan.outputs.boot != '[]' || needs.plan.outputs.test != '[]'
+    uses: ./.github/workflows/mac-turn.yml
+    permissions:
+      actions: write
+      contents: read
+    with:
+      stream: versions
+
   boot:
     name: ${{ matrix.job.hv }} ${{ matrix.job.image || 'recovery' }} ${{ join(matrix.job.versions, ' ') }}
-    needs: [plan, firmware]
+    needs: [plan, firmware, turn]
     if: ${{ !failure() && !cancelled() && needs.plan.outputs.boot != '[]' }}
     runs-on: macos-15-intel
     timeout-minutes: 60
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         job: ${{ fromJSON(needs.plan.outputs.boot) }}
     env:
@@ -155,7 +166,7 @@ jobs:
   # The fast start of each build (compat/test/versions.py), up to eight builds for each Mac, two Macs at a time.
   test:
     name: test ${{ join(matrix.builds, ' ') }}
-    needs: plan
+    needs: [plan, turn]
     if: needs.plan.outputs.test != '[]'
     runs-on: macos-15-intel
     timeout-minutes: 300
