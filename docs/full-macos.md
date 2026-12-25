@@ -79,3 +79,28 @@ In a manifest this would be `from: macos:15.0`, with `from: macos:15.0/small` fo
 
 One Mac job with 15.8.5: read the parts, unpack, make the base, start it five times beside recovery's 15.8.5, run `zsh`, `git --version`, `codesign -v` and a small SwiftUI program. The reader and
 the unpacker are mostly there, in `compat/ci/full-facts.py`. If it starts, step 2 is the same work for each version plus the table of hashes, which Linux machines make in three minutes per version.
+
+## Only the library cache
+
+`compat/ci/library-cache.py VERSION|BUILD|ADDRESS arm64e|x86_64h DIR` takes only macOS's library cache out of an update, on Linux or a Mac, and reads just the ranges it needs. Every page is checked
+against the cache's own signature, and that signature's hash against the update's trust cache. For Intel that list has Apple's signature. For Apple silicon Apple signs it for each Mac on its own,
+so there the check only says that the parts belong to this update. Measured on GitHub's Linux machines **[L]**:
+
+| macOS | arm64e: download, on disk, time | x86_64h: the same |
+|---|---|---|
+| 11.0.1 | 0.52 GB, 2.24 GB, 10 s | 0.65 GB, 2.44 GB, 11 s |
+| 12.7.6 | 0.68 GB, 2.95 GB, 11 s | 0.83 GB, 3.19 GB, 12 s |
+| 13.0 | 1.82 GB, 3.28 GB, 26 s | 0.96 GB, 3.46 GB, 15 s |
+| 14.8.10 | 2.19 GB, 4.09 GB, 28 s | 1.15 GB, 4.24 GB, 15 s |
+| 15.8.5 | 2.48 GB, 4.92 GB, 35 s | 1.35 GB, 4.98 GB, 18 s |
+| 26.7.5 | 3.19 GB, 5.81 GB, 46 s | 1.60 GB, 5.79 GB, 22 s |
+
+macOS 27 packs the image in pieces of LZRAVEN ("pbzm") in place of xz ("pbzx"). Before 27 not even Apple's own library can unpack that, so `compat/ci/lzraven.c` does.
+
+## Sources that helped
+
+| Source | Licence | Used for |
+|---|---|---|
+| [liblzraven](https://github.com/anat0m1a/liblzraven) by anat0m1a, commit 700b88c | 0BSD | LZRAVEN's format, tables and order of reads: read, then written anew as `lzraven.c` |
+| [The Apple Wiki, OTA updates](https://theapplewiki.com/wiki/OTA_Updates/Mac) | a wiki, read only | The addresses of Apple's updates for each version; the files come from Apple |
+| [ipsw](https://github.com/blacktop/ipsw) by blacktop, its issue on macOS 27's updates | MIT, read only | That "pbzm" is LZRAVEN |

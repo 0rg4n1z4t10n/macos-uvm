@@ -13,12 +13,15 @@ Where the cache is: in 11 and 12 as files in the payloads. From 13 on in the con
 nothing: a header with the places of its three pbzx parts, the last of which holds the contents of the image's files one after another. The cache's parts
 lie whole in it, each says itself how long it is, and the first one names the others by UUID.
 
-Runs on macOS and Linux with nothing but Python 3.8."""
-import argparse, collections, concurrent.futures, hashlib, json, lzma, mmap, os, re, struct, sys, time, urllib.error, urllib.request, zipfile, zlib
+Runs on macOS and Linux with nothing but Python 3.8; for macOS 27, whose updates are packed in another way (LZRAVEN), also with a C compiler (cc), for lzraven.c."""
+import argparse, collections, concurrent.futures, ctypes, functools, hashlib, json, lzma, mmap, os, re, struct, subprocess, sys, tempfile, time, urllib.error, urllib.request, zipfile, zlib
 
 HEAD = 0x200
-# "T8012Mac-TssLive-ManifestKeyGlobal-RevB-DataCenter", issued by "Apple X86 Secure Boot Root CA - G1": the same in the updates of 13.0 to 26.7.5.
-SIGNER = "a2769aedf7dcfbcb644241029a9f1f42e02af2bbbc2d37956afbaa1ea8740888"
+SIGNERS = {
+    "a2769aedf7dcfbcb644241029a9f1f42e02af2bbbc2d37956afbaa1ea8740888",  # T8012Mac-TssLive-ManifestKeyGlobal-RevB-DataCenter, by Apple X86 Secure Boot Root CA - G1
+    "7c7e452fb32a05e361aa0fc0ff49127a38e52abad8151583a857855033dafd71",  # ZFF11-SDOM1-TssLive-ManifestKey-ExtraContent-Global-RevA-DataCenter, by Apple Extra Content Global Root CA - G1
+    "06502d4015d2d8a01a46c8a33b727c7584dc54de47dd67a5ebeef8cc94c4f6e8",  # ZFF11-TssLive-ManifestKey-ExtraContent-DeviceClass-Global-RevA-DC, by the same
+}
 
 
 class Remote:
@@ -113,10 +116,30 @@ def unpack(b, n):
     return b
 
 
+@functools.lru_cache(None)
+def lzraven():
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run(["cc", "-O3", "-shared", "-fPIC", "-o", d + "/lzraven.so", os.path.join(os.path.dirname(os.path.abspath(__file__)), "lzraven.c")], check=True)
+        f = ctypes.CDLL(d + "/lzraven.so").lzraven
+    f.restype, f.argtypes = ctypes.c_long, [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_char_p, ctypes.c_size_t]
+    return f
+
+
+def unravel(b, n):
+    if len(b) == n:
+        return b
+    out = ctypes.create_string_buffer(n)
+    done = lzraven()(out, n, b, len(b))
+    if done != n:
+        raise ValueError("a piece of the update doesn't unpack: %d" % done)
+    return out.raw
+
+
 def pbzx(r, pool):
-    """The unpacked pieces of a pbzx stream."""
+    """The unpacked pieces of a pbzx (xz) or pbzm (LZRAVEN) stream."""
     head = r.read(12)
-    if head[:4] != b"pbzx":
+    unpack = {b"pbzx": globals()["unpack"], b"pbzm": unravel}.get(head[:4])
+    if not unpack:
         raise ValueError("packed in another way: %s, then %s" % (head.hex(" "), r.read(48).hex(" ")))
     waiting, more = collections.deque(), True
     while more or waiting:
@@ -356,14 +379,14 @@ def inside(b, at, end):
     return found
 
 
-def by_apple(manifest, signer=SIGNER):
+def by_apple(manifest, signers=SIGNERS):
     """What a manifest (im4m) signs, if the key of Apple's that signs those for Intel Macs did."""
     _, at, end = der(manifest)
     name, _, body, signature, certificates = inside(manifest, at, end)
     _, at, end = der(certificates)
     certificate = inside(certificates, at, end)[0]
-    if name[2:] != b"IM4M" or hashlib.sha256(certificate).hexdigest() != signer:
-        raise ValueError("signed by somebody else")
+    if name[2:] != b"IM4M" or hashlib.sha256(certificate).hexdigest() not in signers:
+        raise ValueError("signed by somebody else: " + hashlib.sha256(certificate).hexdigest())
     _, at, end = der(certificate)
     _, at, end = der(inside(certificate, at, end)[0])
     key = next(x for x in inside(certificate[der(certificate)[1]:], at, end) if bytes.fromhex("06092a864886f70d010101") in x[:32])

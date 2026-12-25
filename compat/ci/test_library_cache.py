@@ -57,7 +57,7 @@ def run(zip, arch, out, *more, signer=None):
         text = open(tool).read()
         tool = out + ".py"
         with open(tool, "w") as f:
-            f.write(re.sub(r'SIGNER = "\w+"', 'SIGNER = "%s"' % signer, text))
+            f.write(re.sub(r'SIGNERS = {[^}]*}', 'SIGNERS = {"%s"}' % signer, text))
     return subprocess.run([sys.executable, tool, zip, arch, out, *more], capture_output=True, text=True)
 
 
