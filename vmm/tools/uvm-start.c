@@ -11,6 +11,8 @@
  * UVM_VMM_PAGES_LATER, UVM_VMM_PAGES_PRIORITY, UVM_VMM_CLOCK_LATER, UVM_VMM_KEEP_KLD, UVM_VMM_FRESH_PANIC, UVM_VMM_WHOLE_NEST,
  * UVM_VMM_READY (off), each one empty to turn it off), and
  *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
+ *   SHARES=TAG=PATH[:ro]  folders of the host, one to a line, seven at most; mount_virtiofs TAG FOLDER mounts one in the guest
+ *   PORTS=[IP:]HOSTPORT:GUESTPORT ...   TCP ports to publish on the host (commas or spaces; ../hv/README.md); needs VSOCK
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
  *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
  *   UVM_VMM_SECURE=1      on a base made with mkbase.sh's SECURE=1 adds uvm.launchd=1: Apple's launchd runs amfid and the services the checks need
@@ -21,7 +23,8 @@
  * the agent's shutdown; SIGQUIT powers the VM off. uvm-start passes SIGTERM, SIGQUIT, SIGINT and SIGHUP on to the VMM.
  * Exit codes with EVENTS_FD: 0 the guest powered off or halted, 2 bad arguments or files, 10 the guest reset,
  * 11 the guest crashed (triple fault), 12 the VMM failed (its own error), 13 the VMM could not be run,
- * 14 power off forced after the processors didn't stop, 128+N killed by signal N.
+ * 14 power off forced after the processors didn't stop, 15 a port in PORTS can't be had (vmm.err says which), 128+N killed by
+ * signal N.
  */
 #include <errno.h>
 #include <stdint.h>
@@ -172,6 +175,7 @@ supervise(pid_t pid, int efd, const char *sysid)
 	case 0: return (0);
 	case 2: return (10);
 	case 3: return (11);
+	case 69: return (15);
 	case 124: return (14);
 	case 127: return (13);
 	default: return (code > 128 ? code : 12);
@@ -185,7 +189,7 @@ main(int argc, char **argv)
 	char core[1200], cpus[16], disk[1200], vsock[1300], kcarg[2048], kexts[1200], fast[128], preserve[4096] = "--preserve-env=";
 	const char *secure = getenv("UVM_VMM_SECURE"), *net = getenv("NET");
 	const char *netkey = getenv("NETKEY");
-	char *args[64];
+	static char *args[640];
 	int n = 0, fd;
 	char *p;
 
@@ -332,6 +336,40 @@ main(int argc, char **argv)
 		mkdir("vsock", 0755);
 		snprintf(vsock, sizeof(vsock), "7,virtio-sock,guest_cid=3,path=%s/vsock", vmdir);
 		args[n++] = "-s"; args[n++] = vsock;
+	}
+	static char shares[16384], shareargs[7][2200], ports[8192];
+
+	snprintf(shares, sizeof(shares), "%s", env_or("SHARES", ""));
+	d = 0;
+	for (char *tok = strtok(shares, "\n"); tok != NULL; tok = strtok(NULL, "\n"), d++) {
+		char real[1024], *folder = strchr(tok, '='), *ro = strrchr(tok, ':');
+
+		if (folder == NULL || d == 7) {
+			fprintf(stderr, "uvm-start: %s\n", d == 7 ? "too many shares" : "a share is TAG=PATH or TAG=PATH:ro");
+			return (2);
+		}
+		*folder++ = '\0';
+		if (ro != NULL && strcmp(ro, ":ro") == 0)
+			*ro = '\0';
+		else
+			ro = NULL;
+		if (start_dir >= 0)
+			fchdir(start_dir);
+		if (realpath(folder, real) == NULL) {
+			fprintf(stderr, "uvm-start: no folder %s\n", folder);
+			return (2);
+		}
+		chdir(vmdir);
+		snprintf(shareargs[d], sizeof(shareargs[d]), "%d,virtio-fs,%stag=%s,path=%s", 24 + d, ro != NULL ? "ro," : "", tok, real);
+		args[n++] = "-s"; args[n++] = shareargs[d];
+	}
+	snprintf(ports, sizeof(ports), "%s", env_or("PORTS", ""));
+	for (char *tok = strtok(ports, ", "); tok != NULL; tok = strtok(NULL, ", ")) {
+		if (n > 580) {
+			fprintf(stderr, "uvm-start: too many ports\n");
+			return (2);
+		}
+		args[n++] = "-p"; args[n++] = tok;
 	}
 	args[n++] = "-s"; args[n++] = "31,lpc"; args[n++] = "-l"; args[n++] = "com1,stdio";
 	snprintf(fast, sizeof(fast), "serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2%s%s", getenv("UVM_VMM_LOWMEM") == NULL ? " max_valid_dma_addr=512" : "",
