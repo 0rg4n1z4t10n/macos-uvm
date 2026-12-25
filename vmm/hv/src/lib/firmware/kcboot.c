@@ -45,6 +45,8 @@
 #include <xhyve/firmware/ready.h>
 #include <xhyve/marks.h>
 
+uint64_t uvm_host_tsc_hz(void);
+
 #define KERNEL_BASE 0xffffff8000000000ull
 #define MH_EXECUTE 2
 #define MH_FILESET 12
@@ -774,7 +776,7 @@ static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
 	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
-	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "CACHE_LATER", "KILL_UNSIGNED", "AMFI"};
+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "CACHE_LATER", "KILL_UNSIGNED", "AMFI", "COMMPAGE", "COMMPAGE_TEST"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
 	size_t size = 0;
@@ -1014,6 +1016,151 @@ lazy_timer(const uint8_t *kc, size_t kc_size)
 	was[1] = code;
 	memcpy(gpa(table - KERNEL_BASE), was, sizeof(was));
 	fprintf(stderr, "kcboot: the timer is only set when it has to go off earlier\n");
+}
+
+/*
+ * Apple's commpage_populate_one() publishes the address of a commpage in commPagePtr32 or commPagePtr64 and then writes to the page for the first time.
+ * That write still takes a page fault, and until it's over, whatever ends a thread's time slice or switches threads on any processor writes to the page too
+ * (commpage_update_mach_approximate_time), where the kernel can't take a fault: it panics. So the page gets its first write, a zero, inside
+ * commpage_allocate(), before anyone knows its address. UVM_VMM_COMMPAGE=0 leaves the kernel as it is.
+ *
+ * That function has no symbol. It is what commpage_text_populate() calls for the value that goes to commPageTextPtr32. Its first instructions move to the
+ * unused end of the kernel's text, behind the ones that call them and then write.
+ *
+ * UVM_VMM_COMMPAGE_TEST=MS, for tests: publishes the first page's address right there and waits MS milliseconds, as if the processor had
+ * been taken away at the worst moment, and says how long the first writes took.
+ */
+extern const uint8_t commpage_test[] __asm__("uvm_commpage_test"), commpage_test_end[] __asm__("uvm_commpage_test_end");
+#define TEST_WRITE 0x1111111111111111ull
+#define TEST_TOOK 0x2222222222222222ull
+#define TEST_POINTER 0x3333333333333333ull
+#define TEST_WAIT 0x4444444444444444ull
+__asm__(
+"	.data\n"
+"	.globl uvm_commpage_test\n"
+"	.globl uvm_commpage_test_end\n"
+"uvm_commpage_test:\n"
+"	movq	%rax, %rsi\n"
+"	movabsq	$0x1111111111111111, %rcx\n"
+"	testq	%rcx, %rcx\n"
+"	je	2f\n"
+"	rdtsc\n"
+"	movl	%eax, %edi\n"
+"	movb	$0, (%rsi)\n"
+"	rdtsc\n"
+"	subl	%edi, %eax\n"
+"	movabsq	$0x2222222222222222, %rcx\n"
+"	cmpl	$1, (%rcx)\n"
+"	je	1f\n"
+"	addq	$4, %rcx\n"
+"1:	movl	%eax, (%rcx)\n"
+"2:	movabsq	$0x3333333333333333, %rcx\n"
+"	cmpq	$0, (%rcx)\n"
+"	jne	4f\n"
+"	movq	%rsi, (%rcx)\n"
+"	rdtsc\n"
+"	shlq	$32, %rdx\n"
+"	leaq	(%rdx,%rax), %rdi\n"
+"	movabsq	$0x4444444444444444, %rcx\n"
+"	addq	%rcx, %rdi\n"
+"3:	pause\n"
+"	rdtsc\n"
+"	shlq	$32, %rdx\n"
+"	orq	%rdx, %rax\n"
+"	cmpq	%rdi, %rax\n"
+"	jb	3b\n"
+"4:	movq	%rsi, %rax\n"
+"	retq\n"
+"uvm_commpage_test_end:\n"
+"	.text\n"
+);
+
+static void *
+first_writes(void *arg)
+{
+	volatile uint32_t *took = arg;
+
+	for (int i = 0; i < 120000 && (took[0] == 1 || took[1] == 1); i++)
+		usleep(500);
+	double us = 1e6 / (double)uvm_host_tsc_hz();
+	if (took[1] != 1)
+		fprintf(stderr, "kcboot: the commpages' first writes took %.1f and %.1f us\n", took[0] * us, took[1] * us);
+	return NULL;
+}
+
+static void
+commpage_first_write(const uint8_t *kc, size_t kc_size, bool write, const char *test)
+{
+	/* subq $8, %rsp; call 1f; movb $0, (%rax); nop; addq $8, %rsp; ret; 1: what the function began with; jmp to what follows it */
+	uint8_t code[64] = {0x48, 0x83, 0xec, 0x08, 0xe8, 9 + 1, 0, 0, 0, 0xc6, 0x00, 0x00, 0x66, 0x90, 0x48, 0x83, 0xc4, 0x08, 0xc3};
+	static const uint8_t frame[] = {0x55, 0x48, 0x89, 0xe5};
+	const size_t moved = 19, test_size = test != NULL ? (size_t)(commpage_test_end - commpage_test) : 0;
+	uint64_t start, end, pointer, pointer_end, text_pointer, unused, text = 0, data = 0, function = 0, room, took = 0, value;
+	int32_t offset;
+	size_t n = sizeof(frame), size;
+
+	if (!symbol_range(kc, kc_size, "_commpage_text_populate", &start, &end) || !symbol_range(kc, kc_size, "_commPageTextPtr32", &text_pointer, &unused) ||
+	    !symbol_range(kc, kc_size, "_commPagePtr32", &pointer, &pointer_end) || start < KERNEL_BASE || end - KERNEL_BASE > lowmem) {
+		fprintf(stderr, "kcboot: no commpage symbols, its first write as usual\n");
+		return;
+	}
+	const uint8_t *p = gpa(start - KERNEL_BASE);
+	for (uint64_t i = 0; i + 32 <= end - start && i < 0x80 && function == 0; i++) {
+		if (p[i] != 0xe8)
+			continue;
+		for (uint64_t j = i + 5; j < i + 25; j++) {
+			memcpy(&offset, p + j + 3, 4);
+			if ((p[j] & 0xfb) == 0x48 && p[j + 1] == 0x89 && (p[j + 2] & 0xc7) == 0x05 && start + j + 7 + (uint64_t)(int64_t)offset == text_pointer) {
+				memcpy(&offset, p + i + 1, 4);
+				function = start + i + 5 + (uint64_t)(int64_t)offset;
+				break;
+			}
+		}
+	}
+	if (function < KERNEL_BASE || function + 32 - KERNEL_BASE > lowmem || memcmp(gpa(function - KERNEL_BASE), frame, sizeof(frame)) != 0) {
+		fprintf(stderr, "kcboot: commpage_allocate not found, its first write as usual\n");
+		return;
+	}
+	uint8_t *first = gpa(function - KERNEL_BASE);
+	while (n < 5 && ((first[n] & 0xf8) == 0x50 || (first[n] == 0x41 && (first[n + 1] & 0xf8) == 0x50)))
+		n += first[n] == 0x41 ? 2 : 1;
+	size = moved + n + 5;
+	if (n < 5 || (room = text_end(kc, function, size + test_size, &text)) == 0 ||
+	    (test != NULL && (took = text_end(kc, pointer, 16, &data)) == 0)) {
+		fprintf(stderr, "kcboot: no room to write to the commpage first\n");
+		return;
+	}
+	memcpy(code + moved, first, n);
+	code[moved + n] = 0xe9;
+	memcpy(code + moved + n + 1, &(int32_t){ (int32_t)(function + n - (room + size)) }, 4);
+	if (test != NULL) {
+		uint8_t *t = gpa(room + size - KERNEL_BASE);
+		memcpy(t, commpage_test, test_size);
+		for (size_t i = 0; i + 8 <= test_size; i++) {
+			memcpy(&value, t + i, 8);
+			if (value == TEST_WRITE)
+				memcpy(t + i, &(uint64_t){ write }, 8);
+			else if (value == TEST_TOOK)
+				memcpy(t + i, &took, 8);
+			else if (value == TEST_POINTER)
+				memcpy(t + i, &pointer, 8);
+			else if (value == TEST_WAIT)
+				memcpy(t + i, &(uint64_t){ strtoull(test, NULL, 0) * (uvm_host_tsc_hz() / 1000) }, 8);
+		}
+		code[9] = 0xe8;
+		memcpy(code + 10, &(int32_t){ (int32_t)(size - 14) }, 4);
+		((uint32_t *)gpa(took - KERNEL_BASE))[0] = ((uint32_t *)gpa(took - KERNEL_BASE))[1] = 1;
+		pthread_t thread;
+		if (write && pthread_create(&thread, NULL, first_writes, gpa(took - KERNEL_BASE)) == 0)
+			pthread_detach(thread);
+	}
+	memcpy(gpa(room - KERNEL_BASE), code, size);
+	first[0] = 0xe9;
+	memcpy(first + 1, &(int32_t){ (int32_t)(room - (function + 5)) }, 4);
+	if (write)
+		fprintf(stderr, "kcboot: the commpage gets its first write before its address is known\n");
+	if (test != NULL)
+		fprintf(stderr, "kcboot: test: the commpage's address is known %s ms before the kernel goes on\n", test);
 }
 
 /*
@@ -1365,6 +1512,9 @@ kcboot(void)
 
 	if (getenv("UVM_VMM_FAST_IPI") != NULL && *getenv("UVM_VMM_FAST_IPI") == '1')
 		no_pending_ipi(kc, (size_t)st.st_size);
+	const char *commpage = getenv("UVM_VMM_COMMPAGE"), *held = getenv("UVM_VMM_COMMPAGE_TEST");
+	if (commpage == NULL || *commpage != '0' || held != NULL)
+		commpage_first_write(kc, (size_t)st.st_size, commpage == NULL || *commpage != '0', held);
 	if (getenv("UVM_VMM_LAZY_TIMER") != NULL && *getenv("UVM_VMM_LAZY_TIMER") == '1')
 		lazy_timer(kc, (size_t)st.st_size);
 	bool parts = getenv("UVM_VMM_CACHE_LATER") != NULL && atoi(getenv("UVM_VMM_CACHE_LATER")) != 0;

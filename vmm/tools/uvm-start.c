@@ -14,9 +14,11 @@
  *   PORTS=[IP:]HOSTPORT:GUESTPORT ...   TCP ports to publish on the host (commas or spaces; ../hv/README.md); needs VSOCK
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
  *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
- *   UVM_VMM_SECURE=1      the stock kernel's security checks (docs/boot-decisions.md, "Security checks"), NETKEY kept as a named
- *                         exception; on a base made with mkbase.sh's SECURE=1 (secure-base beside IMAGE or in VMDIR) it adds
- *                         uvm.launchd=1: Apple's launchd runs amfid and the services the checks need
+ *   UVM_VMM_SECURE=1      on a base made with mkbase.sh's SECURE=1 (secure-base beside IMAGE or in VMDIR) adds uvm.launchd=1: Apple's
+ *                         launchd runs amfid and the services the checks need
+ *   UVM_VMM_SECURE=1      the stock kernel's security checks (docs/boot-decisions.md, "Security checks"); NETKEY stays (named exception)
+ *   UVM_VMM_CACHE_LATER   unset: 1 when image.json beside IMAGE (or in VMDIR) has "later" in its cache_hashes, the library cache's
+ *                         signature in two parts (hostbase.sh); otherwise left unset, so the kernel's cache check stays on
  *   EVENTS_FD=N           stay the VMM's parent and write one JSON line per event to descriptor N:
  *                         {"event":"started","pid":P,"time":T} and {"event":"exited","code":C,"signal":S,"time":T}
  * Stopping: SIGTERM presses the guest's ACPI power button, which macOS recovery ignores, so a graceful stop goes through
@@ -98,6 +100,24 @@ newer_or_same(const char *a, const char *b)
 		return (0);
 	return (sa.st_mtimespec.tv_sec > sb.st_mtimespec.tv_sec ||
 	    (sa.st_mtimespec.tv_sec == sb.st_mtimespec.tv_sec && sa.st_mtimespec.tv_nsec >= sb.st_mtimespec.tv_nsec));
+}
+
+/* 1: image.json's cache_hashes has "later" (the cache's signature in two parts), 0: it hasn't, -1: no file or no such field. */
+static int
+cache_in_parts(const char *path)
+{
+	char head[2048], *v, *end;
+
+	if (slurp(path, head, sizeof(head)) == NULL || (v = strstr(head, "\"cache_hashes\": \"")) == NULL)
+		return (-1);
+	v += strlen("\"cache_hashes\": \"");
+	if ((end = strchr(v, '"')) == NULL)
+		return (-1);
+	*end = '\0';
+	for (char *tok = strtok(v, ","); tok != NULL; tok = strtok(NULL, ","))
+		if (strcmp(tok, "later") == 0)
+			return (1);
+	return (0);
 }
 
 static int
@@ -214,6 +234,13 @@ main(int argc, char **argv)
 	if (secure != NULL && strcmp(secure, "1") == 0 && !secure_base)
 		fprintf(stderr, "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only "
 		    "and libnetwork stays changed (S7, S9)\n");
+
+	if (getenv("UVM_VMM_CACHE_LATER") == NULL) {
+		snprintf(path, sizeof(path), "%s/image.json", src);
+		int parts = cache_in_parts(path);
+		if ((parts < 0 ? cache_in_parts("image.json") : parts) == 1)
+			setenv("UVM_VMM_CACHE_LATER", "1", 1);
+	}
 
 	snprintf(path, sizeof(path), "%s/boot-uuid", src);
 	if (strcmp(src, vmdir) != 0 && slurp(path, uuid, sizeof(uuid)) != NULL && strncmp(uuid, "media=", 6) == 0) {

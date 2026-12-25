@@ -13,7 +13,7 @@ trap end EXIT
 image() { # name [image.json's run]
 	local d="$UVM_HOME/new"; mkdir -p "$d/boot"; : > "$d/disk.img"; echo kc > "$d/boot/boot.kc"; echo uuid > "$d/boot/boot-uuid"
 	echo '{"arch":"amd64","agent":true,"defaultUser":"root","memorySize":1073741824,"cpuCount":1,
-	       "base":{"kind":"apple-recovery","sha256":"00","size":1,"recipe":"r","layout":"hfs-kcboot"}}' > "$d/config.json"
+	       "base":{"kind":"apple-recovery","sha256":"00","size":1,"recipe":"r","layout":"hfs-kcboot","cacheHashes":"code"}}' > "$d/config.json"
 	"$uvm" import "$d" "$1" > /dev/null || exit 1
 	rm -rf "$d"
 }
@@ -49,4 +49,19 @@ for path in glob.glob(sys.argv[1] + "/images/*/image.json"):
     json.dump(meta, open(path, "w"))
 P
 check "uvm.yaml's ports are used, said, and -p goes first" '"$uvm" run -d --name d -p 18072:82 local/x:1 2> "$W/err" && grep -q "uvm.yaml local/x:1 was built from: -p 127.0.0.1:18070:81$" "$W/err" && [ "$("$uvm" port d | sort | tr "\n" " ")" = "81/tcp -> 127.0.0.1:18070 82/tcp -> 127.0.0.1:18072 " ]'
+"$uvm" rm -f d > /dev/null
+cache() { : > "$W/env"; TEST_ENV_LOG=$W/env "$uvm" run --rm local/x:1 -- true 2> "$W/err"; local rc=$?; cat "$W/err"; return $rc; }
+check "a base with one signature starts with the cache check on" 'cache && grep -qx UVM_VMM_CACHE_LATER=0 "$W/env"'
+for dir in "$UVM_HOME"/images/*/boot; do echo '{"format": 1, "volume": "X", "cache_hashes": "all,later",' > "$dir/image.json"; done
+check "the base's image.json goes first: two parts turn it off" 'cache && grep -qx UVM_VMM_CACHE_LATER=1 "$W/env"'
+check "the caller's own UVM_VMM_CACHE_LATER is kept" ': > "$W/env"; UVM_VMM_CACHE_LATER=0 TEST_ENV_LOG=$W/env "$uvm" run --rm local/x:1 -- true && grep -qx UVM_VMM_CACHE_LATER=0 "$W/env"'
+rm -f "$UVM_HOME"/images/*/boot/image.json
+python3 - "$UVM_HOME" <<'P'
+import glob, json, sys
+for path in glob.glob(sys.argv[1] + "/images/*/config.json"):
+    config = json.load(open(path))
+    config["base"].pop("cacheHashes", None)
+    json.dump(config, open(path, "w"))
+P
+check "a base that doesn't say how its cache is signed is refused" '! cache && grep -q "base-cache-unknown" "$W/err" && [ ! -s "$W/env" ]'
 exit $fail

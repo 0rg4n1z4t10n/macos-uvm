@@ -49,7 +49,7 @@ VMM), and logs verbose kernel output to the serial port.
   placeholders. `ci/backend-test.sh` drives it the way uvm does.
   Control: STATUS, STOP (ACPI power button), KILL (hard power-off: SIGQUIT to
   the core, which suspends the VM and kicks every vCPU out of `hv_vcpu_run`),
-  PAUSE/RESUME (hyperkit's vCPU pause, SIGUSR1/SIGUSR2), AGENT (guest vsock
+  PAUSE/RESUME (hyperkit's vCPU pause, SIGUSR1/SIGUSR2; PAUSE answers OK only once every vCPU waits or sleeps and the disks' requests are written and flushed, `UVM_VMM_PAUSED=FILE` in the core), AGENT (guest vsock
   port 7070 through hyperkit's virtio-sock). `UVM_VMM_TIMEOUT=SECONDS` makes
   the core power itself off. Never SIGKILL the core: a vCPU inside
   `hv_vcpu_run` may keep the process alive.

@@ -5,7 +5,7 @@ CFLAGS  := $(filter-out -arch $(ARCH) -std=c11,$(CFLAGS)) -std=gnu11 -D_GNU_SOUR
            -include linux/include/compat.h -Wno-format -Wno-deprecated-non-prototype
 LDFLAGS := $(LINUX_LDFLAGS)
 INC     := -Ilinux/include $(INC)
-SRC     := $(filter-out src/lib/vmm/intel/% src/lib/pci_virtio_net_vmnet.c src/lib/uvm_prof.c,$(SRC))
+SRC     := $(filter-out src/lib/vmm/intel/% src/lib/pci_virtio_net_vmnet.c src/lib/net_vmnet.c src/lib/pci_e82545.c src/lib/uvm_prof.c,$(SRC))
 OBJ     := $(SRC:src/%.c=build/%.o) build/linux/kvm.o build/linux/compat.o
 
 all: build/uvm-vmm-core

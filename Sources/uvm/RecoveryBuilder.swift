@@ -206,14 +206,15 @@ final class RecoveryBuilder {
     private func snapshot(handle: VMHandle, bundle: VMBundle, key: String) async throws {
         _ = try await exec(handle, ["/bin/sync"], env: [:])
         let clean = (try? await exec(handle, ["/sbin/mount", "-u", "-r", guestData], env: [:], cwd: "/")) == 0
-        let paused = (try? ControlSocket.command(handle.controlPath, "PAUSE")) == "OK"
+        let paused = try? ControlSocket.command(handle.controlPath, "PAUSE")
+        if let paused, paused != "OK" { FileHandle.standardError.write(Data("uvm: PAUSE: \(paused)\n".utf8)) }
         do {
             try saveToCache(bundle, key: key)
         } catch {
-            if paused { _ = try? ControlSocket.command(handle.controlPath, "RESUME") }
+            if paused != nil { _ = try? ControlSocket.command(handle.controlPath, "RESUME") }
             throw error
         }
-        if paused { _ = try? ControlSocket.command(handle.controlPath, "RESUME") }
+        if paused != nil { _ = try? ControlSocket.command(handle.controlPath, "RESUME") }
         if clean { _ = try await exec(handle, ["/sbin/mount", "-u", "-w", guestData], env: [:], cwd: "/") }
     }
 

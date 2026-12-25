@@ -37,6 +37,10 @@ class Volume:
         assert self.v[1024:1026] == b"H+" and self.v[1024:1536] == self.v[-1024:-512]
         self.block, self.total = struct.unpack_from(">2I", self.v, 1024 + 40)
         assert self.block * self.total == len(self.v)
+        self.free, self.next = struct.unpack_from(">2I", self.v, 1024 + 48)
+        bits = "".join("{:08b}".format(b) for b in self.fork(1024 + 112))
+        assert "1" not in bits[self.total:] and bits[:self.total].count("0") == self.free
+        assert not self.free or bits[self.next:self.next + self.free] == "0" * self.free
         self.cat = self.fork(1024 + 272)
         depth, self.root, records, first, last, self.size = struct.unpack_from(">H4IH", self.cat, 14)
         self.leaves = {}
@@ -161,7 +165,7 @@ def main(hostfs):
     os.chmod(src + "/private", 0o600)
     del expect["/private"]
     with open(work + "/spec", "w") as f:
-        f.write("# comment\nvolume\tTest base\ntree\t%s\t/\nfile\t%s\t/sbin/launchd\t755\nlink\t/etc\tprivate/etc\ndir\t/dev\t555\n"
+        f.write("# comment\nvolume\tTest base\nroom\t5\ntree\t%s\t/\nfile\t%s\t/sbin/launchd\t755\nlink\t/etc\tprivate/etc\ndir\t/dev\t555\n"
                 "file\t%s\t/USR/bin/[\ndrop\t/usr/bin/page\ndrop\t/nothing/here\n" % (src, src + "/usr/bin/tool", src + "/usr/bin/tool"))
     expect.update({"/sbin": None, "/sbin/launchd": expect["/usr/bin/tool"], "/etc": b"private/etc", "/dev": None,
                    "/usr/bin/[": expect["/usr/bin/tool"]})
@@ -203,6 +207,7 @@ def main(hostfs):
     disk = open(work + "/image", "rb").read()
     assert disk == flat(work + "/map") == open(work + "/copy", "rb").read()
     volume = Volume(disk)
+    assert volume.free == 5 * 256
     got = {path: (mode, data) for path, mode, data in volume.tree()}
     wrong = [k for k in set(got) | set(expect) if k not in got or k not in expect or got[k][1] != expect[k]]
     assert not wrong, wrong

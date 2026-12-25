@@ -4,10 +4,11 @@
 #   hostbase.sh image DIR [small|full]   make an image that holds its own kernel and files, for any Intel Mac
 #   hostbase.sh boot DIR VMDIR       start a VM from such an image
 #   hostbase.sh stop VMDIR
-# DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file taken
+# DIR/image.json says which macOS it was made from and how its library cache is signed (cache_hashes: uvm-start turns the
+# cache check off for "later"); DIR/sources.sha256 has the hash of every file taken
 # (none with build/no-sums, for the test sessions: hashing takes as long as the copy).
 # Env: BUILD (refuse a Mac with another build of macOS, such as 24H241), those of ci/direct-boot.sh (CPUS, MEM, NET, NETKEY, BOOT_ARGS ...), CACHE (where maps are kept, one for each
-# version of macOS), KERNEL (a kernel collection to use in place of the host's), CACHE_HASHES (later: the library cache's signature in two parts,
+# version of macOS), KERNEL (a kernel collection to use in place of the host's, or the packed kernel of macOS up to 10.15), CACHE_HASHES (later: the library cache's signature in two parts,
 # for a VMM that starts the kernel itself; code: in one, the default; hostfs.c has more), KEEP and JOB (base-spec.sh recovery).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -39,9 +40,15 @@ make_base() { # KIND WHAT DIR
     fi
     rm -rf "$new/disk.map" "$new/work"
   fi
-  [ "$1" = map ] || { cp "$kernel" "$new/boot.kc"; chmod u+w "$new/boot.kc"; }
-  { printf '{"format": 1, "macOS": "%s", "build": "%s", "arch": "%s", "files": "%s", "volume": "%s",\n' \
-      "$(version ProductVersion)" "$(version ProductBuildVersion)" "$(uname -m)" "$2" "$(field volume "$new/disk.json")"
+  if [ "$1" != map ]; then
+    case $(head -c 4 "$kernel" | od -An -tx1 | tr -d ' ') in
+      636f6d70|cafebabe) python3 "$here/../tools/unpack-kernel.py" "$kernel" "$new/boot.kc" ;;
+      *) cp "$kernel" "$new/boot.kc" ;;
+    esac
+    chmod u+w "$new/boot.kc"
+  fi
+  { printf '{"format": 1, "macOS": "%s", "build": "%s", "arch": "%s", "files": "%s", "volume": "%s", "cache_hashes": "%s",\n' \
+      "$(version ProductVersion)" "$(version ProductBuildVersion)" "$(uname -m)" "$2" "$(field volume "$new/disk.json")" "$CACHE_HASHES"
     printf ' "kernel": {"path": "%s", "sha256": "%s"},\n' "$kernel" "$(shasum -a 256 "$kernel" | cut -c1-64)"
     [ "$1" = map ] || printf ' "sources": "%s",\n' "$(shasum -a 256 "$new/sources.sha256" | cut -c1-64)"
     printf ' "disk": %s}\n' "$(cat "$new/disk.json")"; } > "$new/image.json"

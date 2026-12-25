@@ -4,16 +4,20 @@
 CFLAGS ?= -Os -g0
 CFLAGS += -std=gnu11 -Wall -Wextra
 MIN    := 12.0
-SRC    := main.c init.c disks.c agent.c agent_conn.c agent_connect.c agent_exec.c agent_file.c agent_mux.c agent_spawn.c layers.c json.c \
+# make old: build/old has what a macOS 10.9 to 10.15 needs (UVM_OLD in uvm.h)
+OLD    := 10.9
+SRC    := main.c init.c disks.c agent.c agent_conn.c agent_connect.c agent_exec.c agent_file.c agent_line.c agent_mux.c agent_spawn.c layers.c json.c \
           net.c net_dhcp.c net_iokit.c dns.c dns_msg.c
 HDR    := $(wildcard *.h)
 
 ifdef CROSS
 CC_x86_64 := python3 -m ziglang cc -target x86_64-macos.$(MIN)
 CC_arm64  := python3 -m ziglang cc -target aarch64-macos.$(MIN)
+CC_old    := python3 -m ziglang cc -target x86_64-macos.$(OLD)
 else
 CC_x86_64 := clang -arch x86_64 -mmacosx-version-min=$(MIN)
 CC_arm64  := clang -arch arm64 -mmacosx-version-min=$(MIN)
+CC_old    := clang -arch x86_64 -mmacosx-version-min=$(OLD)
 endif
 
 all: build/uvm-init build/uvm-net build/uvm-ifname.dylib build/lookup build/resident build/memnow build/naps build/ktrace build/mapwrite build/signed build/early build/early-kill build/uvm-pid1
@@ -57,10 +61,25 @@ build/uvm-pid1: build/uvm-pid1.o
 	ld -arch x86_64 -static -platform_version macos $(MIN) $(MIN) -e _begin -o $@ $<
 	codesign -f -s - $@
 
-build/agent-linux: agent.c agent_conn.c agent_connect.c agent_exec.c agent_file.c agent_mux.c agent_spawn.c layers.c json.c $(HDR)
+# macOS up to 10.10 knows only the older kind of hash in a signature; codesign adds it for programs with such a minimum.
+old: build/old/uvm-init build/old/lookup build/old/uvm-pid1
+build/old/uvm-init: $(SRC) $(HDR)
+build/old/lookup: lookup.c uvm.h
+build/old/uvm-init build/old/lookup:
+	@mkdir -p build/old
+	$(CC_old) $(CFLAGS) -Werror=unguarded-availability -o $@ $(filter %.c,$^)
+	$(if $(CROSS),,strip $@ && codesign -f -s - $@)
+build/old/uvm-pid1.o: pid1.c uvm.h
+	@mkdir -p build/old
+	$(CC_old) $(CFLAGS) -fno-stack-protector -fno-builtin -mno-red-zone -c -o $@ pid1.c
+build/old/uvm-pid1: build/old/uvm-pid1.o
+	ld -arch x86_64 -static -platform_version macos $(OLD) $(OLD) -e _begin -o $@ $<
+	codesign -f -s - $@
+
+build/agent-linux: agent.c agent_conn.c agent_connect.c agent_exec.c agent_file.c agent_line.c agent_mux.c agent_spawn.c layers.c json.c $(HDR)
 	mkdir -p build
 	printf '#include "uvm.h"\n#include <string.h>\nint main(int c, char **v) { if (c < 3 || strcmp(v[1], "layer")) return agent_main(c - 1, v + 1); int bad = 0; for (int i = 2; i < c; i++) bad += layer_found(v[i]); return bad; }' > build/agent-main.c
 	$(CC) $(CFLAGS) -D_GNU_SOURCE -DLAYERS='"/tmp/uvm-layers"' -I. -o $@ $(filter %.c,$^) build/agent-main.c -lpthread -lutil -lm
 
 clean: ; rm -rf build
-.PHONY: all clean
+.PHONY: all old clean
