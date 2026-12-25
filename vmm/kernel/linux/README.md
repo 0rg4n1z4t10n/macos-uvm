@@ -32,6 +32,7 @@ the published ones, say which with `TAG=test-kernel-...`.
 | `init/` | Process 1: a static program without a C library |
 | `variant.sh`, `boot/bench.py` | A changed kernel, and its timing against others |
 | `boot/try.sh`, `boot/vmm-try.sh` | One start in QEMU (with names for a panic's addresses) or in our VMM |
+| `old/` | The same for the kernels of older macOS versions |
 | `boot/touched.py` | Which memory each step of the start writes to first |
 | `proposals/vmm.diff` | For our VMM: memory used ahead of time by the processors that wait, fewer exits per interrupt and per timer ([MEMORY-SETUP.md](MEMORY-SETUP.md)) |
 | `PCI.md`, `count-pci.py` | What PCI and ACPI cost before the disk's driver starts |

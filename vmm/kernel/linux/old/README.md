@@ -10,7 +10,7 @@ in `uvm-vmm` on GitHub's Linux runners with KVM, up to our own process 1 and its
 | 10.13.6 | `xnu-4570.71.2` | 2 minutes | 186 of 186 | [10.13](10.13/README.md) |
 | 10.9.5 | `xnu-2422.115.4` | 1.5 minutes | 124 of 124 | [10.9](10.9/README.md) |
 
-Run [51732667089](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51732667089), 25 December 2026, on AMD EPYC runners. The kernel saw a Penryn, an Ivy Bridge (`UVM_VMM_CPU_MODEL=306a9`) and,
+Run [51735314392](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51735314392), 25 December 2026, on AMD EPYC runners. The kernel saw a Penryn, an Ivy Bridge (`UVM_VMM_CPU_MODEL=306a9`) and,
 but for 10.9, which doesn't know it, a Coffee Lake (`906ea`, GitHub's Macs). Not covered: Apple's drivers, launchd, disks, the network, and Apple's compiler, whose
 code the VMM's changes have to recognize. A Mac has the last word.
 
@@ -19,7 +19,7 @@ code the VMM's changes have to recognize. A Mac has the last word.
 
 - `test.sh` starts the plain kernel, and one with drivers inside as Apple packs them up to 10.15: `../boot/mkprelink.py` adds a driver of ours, the kernel copies it to the
   address it was linked for, and it prints from there. Then each change of the VMM alone, and all of `direct-boot.sh`'s defaults together.
-- `vmm/` holds the VMM's patches: those of the versions thread (0001 to 0007) and what this work added.
+- `vmm/` holds the patches for the VMM at `f766c9e4`: those of the versions thread (0001 to 0007) and what this work added (0008 to 0011).
 
 ## What the older kernels need from us
 
@@ -39,17 +39,32 @@ When a kernel ends before it prints, `UVM_VMM_STACK=1` shows where each processo
 |---|---|---|---|
 | `FRESH_MEMORY` (`pmap_init`) | yes | yes | yes |
 | `FRESH_TABLES` | yes | yes | yes |
-| `KEEP_KLD` | yes, with patch 0008 | yes | yes |
+| `KEEP_KLD` | with patch 0008 | same | same |
 | `CLOCK_LATER` | yes | yes | yes |
 | `LAZY_TIMER` | yes | yes | yes |
 | `SET=vm_page_bucket_count` | yes | yes | yes |
 | `SET=preheat_min_bytes` | yes | yes | no such variable |
 | `TRIM`, `KEXTS` | the list of drivers gets shorter, their code stays: the kernel frees it | same | same |
 | `PAGE_CHUNK`, `PAGES_LATER`, `delay_above_gb` | yes | **no**, came with 10.14 | **no** |
-| `FAST_IPI` | not needed: no such wait | not needed | not needed |
-| `FRESH_PANIC`, `WHOLE_NEST` | not found | not found | not found |
-| `LINKEDIT=0` | as `keepsyms=1` | same | same |
+| `FAST_IPI` | with patch 0011: the wait is there on every APIC, the call in it goes | same | same |
+| `FRESH_PANIC`, `WHOLE_NEST` | nothing to change: a small static buffer, a smaller region | same | same |
+| `LINKEDIT=0` | as `keepsyms=1`, with patch 0010 | same | same |
 
-A change that doesn't find its place leaves the kernel as it is. "Not found" may be clang 18's code: Apple's own binary can differ either way.
+A change that doesn't find its place leaves the kernel as it is and says so. Apple's compiler may have made other code than clang 18, so on a Mac read the `kcboot:` lines.
+
+### What they save
+
+Accesses to devices from the first instruction to process 1, 4 processors, each column with those before it. On GitHub's Macs each costs 70 to 100 µs, and a start takes about as long as its exits
+(`../MEMORY-SETUP.md`). Median of 10 starts, same run:
+
+| | As it is | `FAST_IPI` | `LAZY_TIMER` | `keepsyms=1` |
+|---|---|---|---|---|
+| 10.15 | 1,219 | 1,008 | 611 | 544 |
+| 10.13 | 2,716 | 1,824 | 1,390 | 448 |
+| 10.9 | 1,972 | 1,212 | 1,036 | 328 |
+| 10.13, time under KVM | 714 ms | 677 ms | 664 ms | 621 ms |
+
+So `keepsyms=1` and `FAST_IPI` belong in the defaults for 10.9 to 10.15: by these counts 0.05 to 0.2 s on a GitHub Mac (estimate). The old kernels give memory back page by page, with an interrupt to
+every processor for each page, which is why the two help them more than 15.6. `LAZY_TIMER` stays off, as for 15.6.
 
 **Up to 10.13 nothing can put off the set-up of memory**, the largest cost of a start on GitHub's Macs (`../MEMORY-SETUP.md`). There the VM's size decides: 2 GB cost half of 4.
