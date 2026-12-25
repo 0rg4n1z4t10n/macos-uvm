@@ -273,6 +273,7 @@ teller(void *arg)
 {
 	struct share_watch *w = arg;
 	const char *trace = getenv("UVM_VMM_FS_TRACE");
+	bool left = false;
 
 #ifdef __APPLE__
 	pthread_setname_np("folder changes");
@@ -283,8 +284,18 @@ teller(void *arg)
 		pthread_mutex_lock(&w->mtx);
 		w->telling = false;
 		pthread_cond_broadcast(&w->idle);
-		while (w->changed.count == 0 && !w->changed.all)
-			pthread_cond_wait(&w->work, &w->mtx);
+		while (w->changed.count == 0 && !w->changed.all) {
+			struct timespec until;
+
+			if (!left) {
+				pthread_cond_wait(&w->work, &w->mtx);
+				continue;
+			}
+			clock_gettime(CLOCK_REALTIME, &until);
+			until.tv_sec++;
+			if (pthread_cond_timedwait(&w->work, &w->mtx, &until) == ETIMEDOUT)
+				left = fuse_server_let_go(w->fs);
+		}
 		w->telling = true;
 		batch = w->changed;
 		memset(&w->changed, 0, sizeof(w->changed));
@@ -320,6 +331,7 @@ teller(void *arg)
 				open.count, (seconds() - began) * 1000);
 		paths_clear(&batch);
 		paths_clear(&open);
+		left = true;
 	}
 	return (NULL);
 }

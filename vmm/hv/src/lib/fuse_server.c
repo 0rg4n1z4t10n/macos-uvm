@@ -307,6 +307,7 @@ struct node {
 	TAILQ_HEAD(, handle) handles;
 	TAILQ_ENTRY(node) by_age;
 	int kept;		/* the file as the guest last had it open, in by_age; -1 for none */
+	bool left, long_ago;	/* its name has been looked up again; and that before the last fuse_server_let_go() */
 };
 
 struct handle {
@@ -1058,7 +1059,7 @@ forgotten(struct fuse_server *fs, struct node *dir, const char *name)
 	LIST_FOREACH(p, place_bucket(fs, dir, name), next)
 		if (p->dir == dir && strcmp(p->name, name) == 0) {
 			p->node->forget = false;
-			keep_no_more(fs, p->node);
+			p->node->left = true;
 		}
 	pthread_mutex_unlock(&fs->lock);
 }
@@ -2150,6 +2151,22 @@ known_by(struct fuse_server *fs, const char *path)
 		n = p->node;
 	}
 	return (n != fs->root ? n : NULL);
+}
+
+bool
+fuse_server_let_go(struct fuse_server *fs)
+{
+	struct node *n, *next;
+	bool more = false;
+
+	pthread_mutex_lock(&fs->lock);
+	TAILQ_FOREACH_SAFE(n, &fs->by_age, by_age, next)
+		if (n->left && n->long_ago)
+			keep_no_more(fs, n);
+		else if (n->left)
+			n->long_ago = more = true;
+	pthread_mutex_unlock(&fs->lock);
+	return (more);
 }
 
 enum fuse_stale
