@@ -1,2 +1,2 @@
-first=551  # a slow Mac for uvm-mem
+first=554  # uvm-mem as in the patch
 setup=""

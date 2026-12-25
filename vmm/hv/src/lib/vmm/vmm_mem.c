@@ -34,20 +34,18 @@
 #include <pthread.h>
 #include <stdatomic.h>
 #include <sys/mman.h>
-#include <time.h>
-#include <unistd.h>
 #include <Hypervisor/hv.h>
 #include <Hypervisor/hv_vmx.h>
 #include <xhyve/support/misc.h>
 #include <xhyve/vmm/vmm_mem.h>
 
 #define LARGE_PAGE ((size_t)2 << 20)
-#define LOADED (128u << 20)
 
 #define EVERYTHING (HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC)
 
 #ifdef __linux__
 void uvm_kvm_memory(void *object, size_t size);
+#define vmm_keeper_there() false
 #else
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
@@ -55,17 +53,11 @@ void uvm_kvm_memory(void *object, size_t size);
 #endif
 
 /*
- * UVM_VMM_MEM=blocks|large: guest memory comes from 2 MB pages of the host, each made at the first use of anything in it.
- * macOS enters a whole one into the guest's tables at one exit, where plain memory takes an exit for each 4 KB. With "blocks"
- * they lie 1 MB off in the guest's memory, so that it takes 512 small entries for one; with "large" it takes one large entry.
- * hv_vm_map takes such a page only whole and lined up, so it gets a second mapping of it that doesn't look like one.
- * That memory is wired on the host: for hosts that are VMs themselves, where an exit costs 0.1 ms.
- * UVM_VMM_MEM_LIST=FILE: a start uses the same blocks each time. If FILE isn't there, their guest addresses are written to it as they
- * are made. If it is, two threads make them ahead of the guest, in that order, but for LOADED: loaders write there.
- * UVM_VMM_MEM_REST=MS: so long after the start, a thread makes all the others, from the top of each part of memory down, as the guest
- * uses them. The longer the host runs, the fewer 2 MB pages it has to give.
- * UVM_VMM_MEM_KEEPER=1: the pages come from uvm-mem (keeper/), which took them earlier; this process looks for none itself.
- * UVM_VMM_MEM_CHECK=1, a test: each of those is looked through for what another VM left there.
+ * UVM_VMM_MEM_KEEPER=1: guest memory comes from uvm-mem (keeper/), which holds 2 MB pages of the host, each asked for at the first use of anything in it.
+ * macOS enters a whole one into the guest's tables at one exit, where plain memory takes an exit for each 4 KB: for hosts that are VMs themselves,
+ * where an exit costs 0.1 ms. They lie 1 MB off in the guest's memory, so that it takes 512 small entries for one. With one large entry each, GitHub's
+ * Macs were lost. Without uvm-mem, or once it has nothing left, the rest is plain memory.
+ * UVM_VMM_MEM_CHECK=1, a test: each page is looked through for what another VM left there.
  */
 static struct ram {
 	uint8_t *object;
@@ -75,122 +67,19 @@ static struct ram {
 } rams[2];
 static int nrams;
 static atomic_bool running;
-static atomic_uint made, plain;
-static atomic_bool none_left;	/* The host has no 2 MB page any more. To look for one takes it most of a second. */
-static atomic_ullong spent;
 static bool keeper, check;
 static atomic_uint checked, not_empty;
-static FILE *listing;
-static uint64_t *ahead;
-static size_t nahead;
-static atomic_size_t next_ahead;
-static enum { MEM_PLAIN, MEM_BLOCKS, MEM_LARGE } kind;
 
 int
 vmm_mem_init(void)
 {
-	const char *mem = getenv("UVM_VMM_MEM");
-
-	if (mem != NULL && strcmp(mem, "blocks") == 0)
-		kind = MEM_BLOCKS;
-	else if (mem != NULL && strcmp(mem, "large") == 0)
-		kind = MEM_LARGE;
 	keeper = getenv("UVM_VMM_MEM_KEEPER") != NULL;
 	check = getenv("UVM_VMM_MEM_CHECK") != NULL;
 	return (0);
 }
 
-static void *
-make_ahead(void *unused)
-{
-	size_t i;
-
-	(void)unused;
-	while ((i = atomic_fetch_add(&next_ahead, 1)) < nahead)
-		vmm_mem_use(ahead[i], 1, true);
-	return NULL;
-}
-
-static void *
-make_rest(void *after)
-{
-	usleep((useconds_t)(uintptr_t)after * 1000);
-	for (int i = 0; i < nrams; i++)
-		for (size_t n = rams[i].blocks; n-- > 0 && !atomic_load(&none_left);)
-			if (rams[i].gpa + rams[i].first + n * LARGE_PAGE >= LOADED)
-				vmm_mem_use(rams[i].gpa + rams[i].first + n * LARGE_PAGE, 1, true);
-	fprintf(stderr, "uvm-vmm: %u blocks of memory made, %u not\n", atomic_load(&made), atomic_load(&plain));
-	return NULL;
-}
-
-static void
-read_list(void)
-{
-	const char *name = getenv("UVM_VMM_MEM_LIST");
-	FILE *f;
-	char line[32];
-
-	if (name == NULL)
-		return;
-	if ((f = fopen(name, "r")) == NULL) {
-		if ((listing = fopen(name, "w")) == NULL)
-			perror(name);
-		else
-			setvbuf(listing, NULL, _IOLBF, 0);
-		return;
-	}
-	if ((ahead = calloc(4096, sizeof(*ahead))) == NULL)
-		xhyve_abort("no memory\n");
-	while (nahead < 4096 && fgets(line, sizeof(line), f) != NULL)
-		if ((ahead[nahead] = strtoull(line, NULL, 16)) >= LOADED)
-			nahead++;
-	fclose(f);
-}
-
-static void
-start_ahead(void)
-{
-	const char *rest = getenv("UVM_VMM_MEM_REST");
-	pthread_t t;
-
-	read_list();
-	for (int i = 0; i < 2 && nahead != 0; i++)
-		if (pthread_create(&t, NULL, make_ahead, NULL) == 0)
-			pthread_detach(t);
-	if (rest != NULL && pthread_create(&t, NULL, make_rest, (void *)(uintptr_t)strtoul(rest, NULL, 10)) == 0)
-		pthread_detach(t);
-}
-
 #ifndef __linux__
-static kern_return_t
-map_block(uint8_t *hva, uint64_t gpa, bool marked, hv_return_t *mapped)
-{
-	mach_vm_address_t second = 0;
-	mach_vm_size_t size = LARGE_PAGE;
-	mach_port_t entry = MACH_PORT_NULL;
-	kern_return_t kr = KERN_SUCCESS;
-
-	if (!marked) {
-		*mapped = hv_vm_map(hva, gpa, LARGE_PAGE, EVERYTHING);
-		return KERN_SUCCESS;
-	}
-	if (mprotect(hva, LARGE_PAGE, PROT_READ | PROT_WRITE | PROT_EXEC) != 0)
-		return KERN_PROTECTION_FAILURE;
-	kr = mach_make_memory_entry_64(mach_task_self(), &size, (mach_vm_address_t)hva, VM_PROT_ALL, &entry, MACH_PORT_NULL);
-	if (kr == KERN_SUCCESS && size != LARGE_PAGE)
-		kr = KERN_INVALID_ARGUMENT;
-	if (kr == KERN_SUCCESS)
-		kr = mach_vm_map(mach_task_self(), &second, LARGE_PAGE, 0, VM_FLAGS_ANYWHERE, entry, 0, FALSE, VM_PROT_DEFAULT, VM_PROT_ALL, VM_INHERIT_NONE);
-	if (kr == KERN_SUCCESS) {
-		*mapped = hv_vm_map((void *)second, gpa, LARGE_PAGE, EVERYTHING);
-		mach_vm_deallocate(mach_task_self(), second, LARGE_PAGE);
-	}
-	if (entry != MACH_PORT_NULL)
-		mach_port_deallocate(mach_task_self(), entry);
-	return kr;
-}
-
-/* A block from the keeper is another process's memory, so it doesn't look like a large page here. */
+/* The keeper's page is another process's memory, so hv_vm_map doesn't see a large page, which it takes only lined up in the guest's memory too. */
 static kern_return_t
 kept_block(uint8_t *hva)
 {
@@ -218,8 +107,9 @@ static void
 make_block(struct ram *r, size_t n)
 {
 	uint8_t *hva = r->object + r->first + n * LARGE_PAGE, *kept = NULL;
-	mach_vm_address_t at = (mach_vm_address_t)hva;
+	uint64_t gpa = r->gpa + r->first + n * LARGE_PAGE;
 	char used[LARGE_PAGE / 4096];
+	hv_return_t mapped;
 
 	if (mincore(hva, LARGE_PAGE, used) != 0)
 		xhyve_abort("mincore of guest memory failed\n");
@@ -229,34 +119,15 @@ make_block(struct ram *r, size_t n)
 				xhyve_abort("no memory\n");
 			memcpy(kept, hva, LARGE_PAGE);
 		}
-	for (int large = !atomic_load(&none_left); ; large = 0) {
-		kern_return_t got = KERN_SUCCESS;
-		hv_return_t mapped = HV_SUCCESS;
-		uint64_t began = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
-
-		if (large && keeper)
-			got = kept_block(hva);
-		else if (large)
-			got = mach_vm_allocate(mach_task_self(), &at, LARGE_PAGE, VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE | VM_FLAGS_SUPERPAGE_SIZE_2MB);
-		else if (mmap(hva, LARGE_PAGE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON | MAP_FIXED, -1, 0) != hva)
+	for (bool plain = kept_block(hva) != KERN_SUCCESS; ; plain = true) {
+		if (plain && mmap(hva, LARGE_PAGE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON | MAP_FIXED, -1, 0) != hva)
 			xhyve_abort("guest memory is gone\n");
-		if (got == KERN_SUCCESS && kept != NULL)
+		if (kept != NULL)
 			memcpy(hva, kept, LARGE_PAGE);
-		if (got == KERN_SUCCESS)
-			got = map_block(hva, r->gpa + r->first + n * LARGE_PAGE, large && !keeper, &mapped);
-		if (got == KERN_SUCCESS && mapped == HV_SUCCESS) {
-			unsigned all = atomic_fetch_add(large ? &made : &plain, 1) + 1;
-			unsigned long long ns = atomic_fetch_add(&spent, clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - began);
-
-			if (all % 128 == 0)
-				fprintf(stderr, "uvm-vmm: %u blocks of memory %s, %llu ms\n", all, large ? "made" : "in small pages", ns / 1000000);
+		if ((mapped = hv_vm_map(hva, gpa, LARGE_PAGE, EVERYTHING)) == HV_SUCCESS)
 			break;
-		}
-		if (!large)
+		if (plain)
 			xhyve_abort("hv_vm_map of guest memory failed: 0x%x\n", (unsigned)mapped);
-		if (!atomic_exchange(&none_left, true))
-			fprintf(stderr, "uvm-vmm: no 2 MB page after %u (%d, 0x%x; %llu ms), plain memory instead\n", atomic_load(&made), got, (unsigned)mapped,
-			    (unsigned long long)(clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - began) / 1000000);
 	}
 	free(kept);
 }
@@ -271,8 +142,6 @@ use_block(struct ram *r, size_t n)
 	pthread_mutex_lock(&locks[n % 16]);
 	if (!atomic_load(&r->made[n])) {
 		make_block(r, n);
-		if (listing != NULL)
-			fprintf(listing, "%llx\n", (unsigned long long)(r->gpa + r->first + n * LARGE_PAGE));
 		atomic_store(&r->made[n], 1);
 	}
 	pthread_mutex_unlock(&locks[n % 16]);
@@ -286,8 +155,8 @@ vmm_mem_use(uint64_t gpa, size_t len, bool guest)
 #ifndef __linux__
 	if (nrams == 0 || len == 0 || (!guest && (len > 32 * LARGE_PAGE || !atomic_load(&running))))
 		return;
-	if (guest && !atomic_exchange(&running, true))
-		start_ahead();
+	if (guest)
+		atomic_store(&running, true);
 	for (int i = 0; i < nrams; i++) {
 		struct ram *r = &rams[i];
 		uint64_t from = r->gpa + r->first, to = from + r->blocks * LARGE_PAGE;
@@ -307,8 +176,8 @@ void *
 vmm_mem_alloc(uint64_t gpa, size_t size)
 {
 	uint8_t *all, *object;
-	size_t whole = size + LARGE_PAGE, before, shift = kind == MEM_BLOCKS ? LARGE_PAGE / 2 : 0;
-	bool blocks = kind != MEM_PLAIN && gpa % (4ull << 30) == 0 && size >= 2 * LARGE_PAGE && nrams < 2;
+	size_t whole = size + LARGE_PAGE, before, shift = LARGE_PAGE / 2;
+	bool blocks = keeper && gpa % (4ull << 30) == 0 && size >= 2 * LARGE_PAGE && nrams < 2 && vmm_keeper_there();
 
 	all = mmap(NULL, whole, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON | MAP_NORESERVE, -1, 0);
 	if (all == MAP_FAILED)
@@ -332,7 +201,7 @@ vmm_mem_alloc(uint64_t gpa, size_t size)
 		if ((r->made = calloc(r->blocks, 1)) == NULL)
 			xhyve_abort("no memory\n");
 		end = r->first + r->blocks * LARGE_PAGE;
-		if ((shift != 0 && hv_vm_map(object, gpa, shift, EVERYTHING)) ||
+		if (hv_vm_map(object, gpa, shift, EVERYTHING) ||
 		    (end != size && hv_vm_map(object + end, gpa + end, size - end, EVERYTHING)))
 			xhyve_abort("hv_vm_map failed\n");
 		nrams++;

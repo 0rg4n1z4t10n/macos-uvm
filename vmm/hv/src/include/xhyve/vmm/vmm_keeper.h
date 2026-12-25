@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <mach/mach.h>
 
@@ -20,5 +21,7 @@ struct keeper_answer {
 };
 #define KEEPER_ANSWER(n) ((mach_msg_size_t)(offsetof(struct keeper_answer, block) + (n) * sizeof(mach_msg_port_descriptor_t)))
 
+/* Whether the next one is there. */
+bool vmm_keeper_there(void);
 /* One block, or MACH_PORT_NULL for good when there is no keeper or it has none left. */
 mach_port_t vmm_keeper_block(void);

@@ -257,8 +257,8 @@ vmnet before the VM starts), UVM_VMM_AHCI_ROTATING=1 (AHCI disks say they turn),
 the timer thread for every reset), UVM_VMM_MEM_UNALIGNED=1 (guest memory not lined up to 2 MB in the host),
 UVM_VMM_IOAPIC_ALWAYS=1 (stop all processors for masked IOAPIC entries too), UVM_VMM_SMC_LATE=1 (read the host's
 SMC keys at the guest's first ask), UVM_VMM_LATE_CPUS=1 (create processors when the guest starts them),
-FB=1 in direct-boot.sh (a framebuffer). UVM_VMM_MEM=blocks|large, being tried: guest memory from 2 MB pages of the host,
-each made at its first use (vmm_mem.c). UVM_VMM_CFG_MEM=1 maps bus 0's config space read-only into the guest.
+FB=1 in direct-boot.sh (a framebuffer). UVM_VMM_MEM_KEEPER=1: guest memory from uvm-mem's 2 MB pages (hv/README.md).
+UVM_VMM_CFG_MEM=1 maps bus 0's config space read-only into the guest.
 
 One command, from an HFS+ base (`disk.img`), Apple's recovery image as downloaded (`BaseSystem.dmg`) or an APFS image (`.cdr`):
 

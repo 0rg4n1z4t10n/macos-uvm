@@ -63,9 +63,9 @@ with() { local kc=$1; shift; mkdir -p "kit-$kc"; [ -f "kit-$kc/boot.kc" ] || { c
   SYM=''; [ "$kc" = serial-loaded ] && { k=$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' "$main/kernel-serial.txt"); nm -n "$k" > ours.nm; SYM="--sym kernel=$PWD/ours.nm,$k"; }
   KIT=kit-$kc "$@"; SYM=''; }
 # turns ROUNDS NAME...: untraced starts that take turns, each round in another order. A NAME is one or more of the changes in as(), joined
-# with +, on top of the full set; fast (new with memory in 2 MB blocks), next and cut (best and what is tried on top), new (cut and EXTRA, like +nest), best (the product's set), most and all are the ones that are named there. Long names don't fit into a socket's path. ahead (or ahead1, ahead2: with so many of the other processors) needs the list of touched for the same rest.
+# with +, on top of the full set; next and cut (best and what is tried on top), new (cut and EXTRA, like +nest), best (the product's set), most and all are the ones that are named there. Long names don't fit into a socket's path. ahead (or ahead1, ahead2: with so many of the other processors) needs the list of touched for the same rest.
 as() {
-  local part set='' rest all=${1//light/new+sums+nodt+fips}; all=${all//fast/new+blocks}; all=${all//new/cut${EXTRA:-}}; all=${all//next/best+tables+kld+logs+low256}; all=${all//cut/best+kld+clock+logs+panic+nbuf1}; all=${all//best/most+link+prod} args=$bootargs; all=${all//most/all+buf+kexts}; all=${all//all/hash+low+read256+here+late}; env=''
+  local part set='' rest all=${1//light/new+sums+nodt+fips}; all=${all//new/cut${EXTRA:-}}; all=${all//next/best+tables+kld+logs+low256}; all=${all//cut/best+kld+clock+logs+panic+nbuf1}; all=${all//best/most+link+prod} args=$bootargs; all=${all//most/all+buf+kexts}; all=${all//all/hash+low+read256+here+late}; env=''
   for part in ${all//+/ }; do
     case $part in
       full) ;;
@@ -76,10 +76,7 @@ as() {
       nodt) env+="UVM_VMM_DTRACE=0"$'\n' ;;
       fips) env+="UVM_VMM_SELF_TESTS=0"$'\n' ;;
       nobox) env+="UVM_VMM_SANDBOX=0"$'\n' ;;
-      blocks|large) env+="UVM_VMM_MEM=$part"$'\n' ;;
-      kept) env+="UVM_VMM_MEM=blocks"$'\n'"UVM_VMM_MEM_KEEPER=1"$'\n' ;;
-      rest*) env+="UVM_VMM_MEM_REST=${part#rest}"$'\n' ;;
-      made) env+="UVM_VMM_MEM_LIST=$PWD/blocks.list"$'\n' ;;
+      kept) env+="UVM_VMM_MEM_KEEPER=1"$'\n' ;;
       own) env+="UVM_VMM_READY_HOW=own"$'\n' ;;
       whole) env+="UVM_VMM_READY_HOW=read"$'\n' ;;
       touched) rest=+$1+; rest=${rest/+touched+/+}; rest=${rest#+}; env+="UVM_VMM_TOUCHED=$PWD/touched-${rest%+}.txt"$'\n' ;;
@@ -165,6 +162,14 @@ vm_to_vm() {
     done
     keeper 0
   done
+}
+# keeper_gone: a start without uvm-mem, and a VM whose uvm-mem ends while it runs: both have to go on with plain memory.
+keeper_gone() {
+  local d=vm-hfs-new+kept-q2 uc; uc=(sudo python3 "$B/uvmctl.py" --vsock "$d")
+  keeper 0; try new+kept q1; echo "GONE q1: $(grep -c "no memory from uvm-mem" "$main/log/vmm-new+kept-q1.txt") says that there is none" | tee -a log/rows.txt
+  keeper 1024; ( export HELD=1; try new+kept q2 ); "${uc[@]}" put -m 755 "$W/vmm/guest/build/memnow" /tmp/memnow
+  "${uc[@]}" exec --timeout 200 -- /tmp/memnow 200; keeper 0; echo "GONE q2: $("${uc[@]}" exec --timeout 200 -- /tmp/memnow 600 2>&1 | tail -1); $(grep "more memory from" "$d/vmm.err")" | tee -a log/rows.txt
+  down hfs-new+kept-q2
 }
 vm_fill() { # TURN HOW KEEPER BEFORE
   local d=vm-hfs-new+kept-$1 done uc; uc=(sudo python3 "$B/uvmctl.py" --vsock "$d")
