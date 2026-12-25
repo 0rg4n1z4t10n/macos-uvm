@@ -2,7 +2,7 @@
  "version": "14.8.10",
  "build": "23J643",
  "source": "installer",
- "when": "2026-12-25T10:03:02Z",
+ "when": "2026-12-25T10:10:51Z",
  "passed": false,
  "boots": [
   {
@@ -32,14 +32,13 @@
     }
    },
    "times": {
-    "ready": 17.65,
-    "command": 18.1,
-    "layer": 21.1,
-    "name": 61.69,
-    "shutdown": 1.27
+    "ready": 4.61,
+    "command": 5.22,
+    "layer": 8.04,
+    "name": 48.47,
+    "shutdown": 1.01
    }
   }
  ],
- "base_seconds": 323,
  "settings": "default"
 }
