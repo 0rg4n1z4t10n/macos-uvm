@@ -134,7 +134,6 @@ static vm_command window_steps[] = {
     {"terminal", TRY("Terminal", "Terminal", TYPE), 40000},
     {"terminal_picture_file", PICTURE_FILE, 5000},
     {"disk_utility", TRY("Disk*Utility", "Utility", ""), 40000},
-    {"calculator", TRY("Calculator", "Calculator", ""), 40000},
     {"web_browser", TRY("Web*", "Browser", ""), 40000},
     {"processes", STUCK, 30000},
     {"journal", JOURNAL, 20000},
@@ -594,12 +593,13 @@ static int open_app(const char *name) {
     const char *start = NULL;
     for (int i = 0; i < COUNT(apps); i++) if (!strcmp(apps[i].name, name)) start = apps[i].json;
     if (!start) return usage();
-    bool safari = !strcmp(name, "safari");
+    /* Calculator needs libraries that recovery lacks and Safari's disks bring. */
+    bool full = !strcmp(name, "safari") || !strcmp(name, "calculator");
     char dir[32], out[4096];
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
     signal(SIGPIPE, SIG_IGN);
-    if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1) || (safari && safari_prepare(beside(@""))))
+    if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1) || (full && safari_prepare(beside(@""))))
         return printf("stopped: the disks couldn't be made\n"), 1;
     if (!new_folder(dir)) return 1;
     snprintf(app_socket, sizeof app_socket, "%s/vsock", dir);
@@ -607,12 +607,12 @@ static int open_app(const char *name) {
     double t = now_ms();
     int listener = ask_listen(app_socket, 7071);
     NSString *disks = [layer_path(1) stringByAppendingString:@":ro"];
-    for (NSString *d in safari ? @[@"libraries.img", @"system.img", @"safari.img"] : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
+    for (NSString *d in full ? @[@"libraries.img", @"system.img", @"safari.img"] : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
     NSTask *vm = [NSTask new];
     vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": safari ? @"uvm.layers=4" : @"uvm.layers=1",
+    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=4" : @"uvm.layers=1",
                                     @"WINDOWS": @BIN "uvm-window", @"PICTURE": in_cache(@"screen.png")}];
     vm.environment = env;
     if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
@@ -697,7 +697,7 @@ static int report(void) {
     fflush(stdout);
     try_uvm_start();
     for (int i = 0; i < COUNT(windows) && now_ms() < limit; i++) {
-        printf("\n== 6%c. Apple's window server, a window of our own, Terminal, Disk Utility, Calculator and Web Browser, %s\n", 'a' + i, windows[i].label);
+        printf("\n== 6%c. Apple's window server, a window of our own, Terminal, Disk Utility and Web Browser, %s\n", 'a' + i, windows[i].label);
         run_variant(&windows[i], @[@"--seconds", @"120"], 150, true);
     }
     if (now_ms() >= limit) printf("stopped: the time for this report is up\n");

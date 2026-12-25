@@ -65,7 +65,7 @@ struct ContentView: View {
                     .keyboardShortcut(.defaultAction).disabled(runner.running)
                 Menu("Open in the VM") {
                     Button("Terminal") { runner.start(["open", "terminal"]) }
-                    Button("Calculator (this Mac's own)") { runner.start(["open", "calculator"]) }
+                    Button("Calculator (with Safari's files)") { runner.start(["open", "calculator"]) }
                     Button("Disk Utility") { runner.start(["open", "disk-utility"]) }
                     Button("Web Browser") { runner.start(["open", "web-browser"]) }
                     Button("Safari (2.5 GB more)") { runner.start(["open", "safari"]) }
