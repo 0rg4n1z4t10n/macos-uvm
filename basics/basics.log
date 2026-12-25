@@ -1,0 +1,73 @@
+bzip2 x86_64: built
+libffi x86_64: built
+libffi arm64: built
+bzip2 arm64: built
+zip x86_64: built
+zstd x86_64: built
+zip arm64: built
+make x86_64: built
+zstd arm64: built
+gzip x86_64: built
+xz x86_64: built
+patch x86_64: built
+rsync x86_64: built
+make arm64: built
+gzip arm64: built
+diffutils x86_64: built
+xz arm64: built
+patch arm64: built
+rsync arm64: built
+diffutils arm64: built
+coreutils x86_64: built
+coreutils arm64: built
+== basics x86_64: 4 MB in 42 files
+-- x86_64: 24 programs, 1 libraries, needs macOS 13.0, 1 of Apple's libraries
+   signed: none (25)
+== basics arm64: 5 MB in 42 files
+-- arm64: 24 programs, 1 libraries, needs macOS 13.0, 1 of Apple's libraries
+   signed: adhoc (25)
+== basics: test script with this runner's own programs
+PASS gzip 0.01 s: 
+PASS tar-gz 0.01 s: t.txt
+PASS bzip2 0.02 s: 
+PASS tar-bz2 0.02 s: t.txt
+PASS xz 0.05 s: 
+PASS tar-xz 0.05 s: t.txt
+PASS zstd 0.01 s: t.txt                :  5.94%   (   204 KiB =>   12.1 KiB, t.txt.zst) 
+PASS tar-zst 0.01 s: t.txt
+PASS zip 0.03 s: 
+PASS make 0.01 s: made
+PASS rsync 0.08 s: 
+PASS base64 0.01 s: a b
+PASS diff 0.03 s: 
+PASS links 0.02 s: 
+PASS install 0.02 s: 
+PASS timeout 1.02 s: 124
+PASS du 0.01 s: 
+PASS sha256sum 0.01 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum 0.02 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum-c 0.03 s: t.txt: OK
+DONE 20 passed, 0 failed
+== basics: the same with bash 3.2 and only the commands that recovery and our basics layer have
+bash 3.2.57(1)-release
+PASS gzip 0.01 s: 
+PASS tar-gz 0.01 s: t.txt
+PASS bzip2 0.02 s: 
+PASS tar-bz2 0.02 s: t.txt
+PASS xz 0.05 s: 
+PASS tar-xz 0.04 s: t.txt
+PASS zstd 0.01 s: t.txt                :  5.94%   (   204 KiB =>   12.1 KiB, t.txt.zst) 
+PASS tar-zst 0.02 s: t.txt
+PASS zip 0.02 s: 
+PASS make 0.01 s: made
+PASS rsync 0.06 s: 
+PASS base64 0.01 s: a b
+PASS diff 0.01 s: 
+PASS links 0.02 s: 
+PASS install 0.01 s: 
+PASS timeout 1.01 s: 124
+PASS du 0.01 s: 
+PASS sha256sum 0.01 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum 0.02 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum-c 0.03 s: t.txt: OK
+DONE 20 passed, 0 failed

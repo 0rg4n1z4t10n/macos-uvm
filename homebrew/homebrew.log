@@ -1,0 +1,293 @@
+homebrew: brew-7.0.22.tar.gz checked
+homebrew: portable-ruby-4.0.10.big_sur.bottle.tar.gz checked
+libffi from the basics layer: Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/extensions/x86_64-darwin-20/4.0.0-static/fiddle-1.1.8/fiddle.bundle
+== homebrew x86_64: 58 MB in 4014 files
+-- x86_64: 1 programs, 31 libraries, needs macOS 11.0, 4 of Apple's libraries
+   signed: none (5)
+   script needs ruby: 15 files, such as Homebrew/Library/Homebrew/.simplecov
+   script needs python3: 1 files, such as Homebrew/Library/Homebrew/attestation/tuf/update_trusted_root.py
+   named inside, recovery lacks: /bin/clang < Homebrew/Library/Homebrew/shims/super/cc, /bin/svn < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/clang < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/git < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/ld < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/make < Homebrew/Library/Homebrew/shims/mac/super/bin/make, /usr/bin/svn < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/xcode-select < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/xcrun < Homebrew/Library/Homebrew/shims/mac/super/bin/xcrun
+   named inside, not known: /bin/brew < Homebrew/.vscode/ruby-lsp-activate.sh, /bin/clang++ < Homebrew/Library/Homebrew/shims/super/cc, /bin/pkg-config < Homebrew/Library/Homebrew/shims/mac/super/bin/pkg-config, /usr/bin/clang++ < Homebrew/Library/Homebrew/shims/super/cc
+   uvm push would refuse 1 paths with dyld in them: Homebrew/Library/Homebrew/os/mac/ffi/dyld.rb
+# typed: strict
+# frozen_string_literal: true
+
+require "api/analytics"
+require "api/env"
+require "utils/output"
+
+require "api/fetch"
+require "api/index_files"
+require "api/jws"
+require "api/names"
+require "api/payload_cache"
+
+# Runtime signature checks happen before lazy method-body requires run.
+require "download_queue" if ENV["HOMEBREW_SORBET_RUNTIME"]
+
+module Homebrew
+  # Helper functions for using Homebrew's formulae.brew.sh API.
+  module API
+    DownloadQueueType = T.type_alias { T.nilable(Homebrew::DownloadQueue) }
+
+    require "api/cask"
+    require "api/formula"
+    require "api/internal"
+    require "api/formula_struct"
+    require "api/cask_struct"
+    require "api/packages_index"
+
+    extend Utils::Output::Mixin
+
+    HOMEBREW_CACHE_API = T.let((HOMEBREW_CACHE/"api").freeze, Pathname)
+    HOMEBREW_CACHE_API_SOURCE = T.let((HOMEBREW_CACHE/"api-source").freeze, Pathname)
+    DEFAULT_API_STALE_SECONDS = 604_800 # 7 days
+    # Revalidate unsigned per-resource responses hourly to limit how long a
+    # poisoned cache can persist without requiring a request for every command.
+    UNSIGNED_API_STALE_SECONDS = T.let(60 * 60, Integer)
+
+    sig { params(target: Pathname, stale_seconds: T.nilable(Integer)).returns(T::Boolean) }
+    def self.skip_download?(target:, stale_seconds:)
+      return true if Homebrew.running_as_root_but_not_owned_by_root?
+      return false if !target.exist? || target.empty?
+      return true unless stale_seconds
+
+      (Time.now - stale_seconds) < target.mtime
+    end
+# typed: strict
+# frozen_string_literal: true
+
+phase_timings_output = ENV.delete("HOMEBREW_PHASE_TIMINGS")
+if phase_timings_output
+  phase_timings_started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC).to_f
+  phase_timings_command = ARGV.dup
+end
+
+# `HOMEBREW_STACKPROF` should be set via `brew prof --stackprof`, not manually.
+if ENV["HOMEBREW_STACKPROF"]
+  require "rubygems"
+  require "stackprof"
+  StackProf.start(mode: :wall, raw: true)
+end
+
+raise "HOMEBREW_BREW_FILE was not exported! Please call bin/brew directly!" unless ENV["HOMEBREW_BREW_FILE"]
+if $PROGRAM_NAME != __FILE__ && !$PROGRAM_NAME.end_with?("/bin/ruby-prof")
+  raise "#{__FILE__} must not be loaded via `require`."
+end
+
+std_trap = trap("INT") { exit! 130 } # no backtrace thanks
+
+require_relative "global"
+require "utils/output"
+require "utils/ruby"
+
+require "utils/phase_timings"
+if phase_timings_output
+  Homebrew::PhaseTimings.start!(
+    output_path: phase_timings_output,
+    started_at:  phase_timings_started_at,
+    command:     phase_timings_command,
+  )
+end
+
+begin
+  trap("INT", std_trap) # restore default CTRL-C handler
+
+  if ENV["CI"]
+    $stdout.sync = true
+    $stderr.sync = true
+  end
+
+  empty_argv = ARGV.empty?
+  help_flag_list = %w[-h --help --usage -?]
+  help_flag = !ENV["HOMEBREW_HELP"].nil?
+  help_cmd_index = T.let(nil, T.nilable(Integer))
+  cmd = T.let(nil, T.nilable(String))
+
+  ARGV.each_with_index do |arg, i|
+    break if help_flag && cmd
+
+    if arg == "help" && !cmd
+      # Command-style help: `help <cmd>` is fine, but `<cmd> help` is not.
+      help_flag = true
+      help_cmd_index = i
+    elsif !cmd && help_flag_list.exclude?(arg)
+      cmd = ARGV.delete_at(i)
+    end
+  end
+
+  ARGV.delete_at(help_cmd_index) if help_cmd_index
+
+  args = Homebrew::PhaseTimings.measure("cli_parse") do
+    require "cli/parser"
+    Homebrew::CLI::Parser.new(Homebrew::Cmd::Brew).parse(ARGV.dup.freeze, ignore_invalid_options: true)
+  end
+  Context.current = args.context
+
+  path = PATH.new(ENV.fetch("PATH"))
+  homebrew_path = PATH.new(ENV.fetch("HOMEBREW_PATH"))
+
+  # Add shared wrappers.
+  path.prepend(HOMEBREW_SHIMS_PATH/"shared")
+  homebrew_path.prepend(HOMEBREW_SHIMS_PATH/"shared")
+
+  ENV["PATH"] = path.to_s
+
+  require "commands"
+
+  internal_cmd = T.let(false, T::Boolean)
+  external_ruby_v2_cmd = T.let(false, T::Boolean)
+  external_ruby_cmd_path = T.let(nil, T.nilable(Pathname))
+  external_cmd_path = T.let(nil, T.nilable(Pathname))
+
+  # `valid_internal_cmd?` requires the command's file, so this covers the
+  # command's entire `require` graph: usually the largest phase of all.
+  Homebrew::PhaseTimings.measure("command_load") do
+    if cmd
+      cmd = Commands::HOMEBREW_INTERNAL_COMMAND_ALIASES.fetch(cmd, cmd)
+      internal_cmd = Commands.valid_internal_cmd?(cmd) || Commands.valid_internal_dev_cmd?(cmd)
+
+      unless internal_cmd
+        # Add contributed commands to PATH before checking.
+        homebrew_path.append(Commands.tap_cmd_directories)
+
+        # External commands expect a normal PATH
+        ENV["PATH"] = homebrew_path.to_s
+
+        external_ruby_v2_cmd = !Commands.external_ruby_v2_cmd_path(cmd).nil?
+        external_ruby_cmd_path = Commands.external_ruby_cmd_path(cmd) unless external_ruby_v2_cmd
+        external_cmd_path = Commands.external_cmd_path(cmd) if !external_ruby_v2_cmd && external_ruby_cmd_path.nil?
+      end
+    end
+  end
+
+  # Usage instructions should be displayed if and only if one of:
+  # - a help flag is passed AND a command is matched
+  # - a help flag is passed AND there is no command specified
+  # - no arguments are passed
+  if empty_argv || help_flag
+    require "help"
+    # `Homebrew::Help.help` may defer to a self-documenting external command's own
+    # `--help` (e.g. `brew help <cmd>`). Pass `--help`, not the Homebrew help flag
+    # that triggered this (`-h`, `--usage`, `-?`), which the command may not know.
+    if external_cmd_path
+      ARGV.reject! { |arg| help_flag_list.include?(arg) }
+      ARGV.push("--help")
+    end
+    Homebrew::Help.help cmd, remaining_args: args.remaining, empty_argv:
+    # `Homebrew::Help.help` never returns, except for unknown and deferred commands.
+  end
+
+  if !help_flag && (internal_cmd || external_ruby_v2_cmd || external_ruby_cmd_path || external_cmd_path)
+    Homebrew::EnvConfig.check_deprecated_bash_variables
+  end
+
+  if cmd.nil?
+    raise UsageError, "Unknown command: brew #{ARGV.join(" ")}"
+  elsif internal_cmd || external_ruby_v2_cmd
+    cmd_class = Homebrew::AbstractCommand.command(cmd)
+    if cmd_class&.include?(Homebrew::ShellCommand)
+      exec (HOMEBREW_LIBRARY_PATH.parent.parent/"bin/brew").to_s, cmd, *ARGV
+    end
+    Homebrew.running_command = cmd
+    if cmd_class
+      install_from_api = !Homebrew::EnvConfig.no_install_from_api?
+      require "api" if install_from_api
+      Homebrew::PhaseTimings.install! if phase_timings_output
+      Homebrew::API.fetch_api_files! if install_from_api
+
+      command_instance = Homebrew::PhaseTimings.measure("cli_parse") { cmd_class.new }
+
+      require "utils/analytics"
+      Utils::Analytics.report_command_run(command_instance)
+      command_instance.run
+    else
+      Utils::Output.odie "Unknown command: brew #{cmd}"
+    end
+  elsif external_ruby_cmd_path
+    Homebrew.running_command = cmd
+    Utils::Ruby.require?(external_ruby_cmd_path)
+    exit Homebrew.failed? ? 1 : 0
+  elsif external_cmd_path
+    ENV["HOMEBREW_CACHE"] = HOMEBREW_CACHE.to_s
+    ENV["HOMEBREW_LIBRARY_PATH"] = HOMEBREW_LIBRARY_PATH.to_s
+    exec external_cmd_path.to_s, *ARGV
+  else
+    raise UsageError, "Unknown command: brew #{cmd}#{Commands.suggestion_message(cmd)}"
+  end
+rescue UsageError => e
+  require "help"
+  Homebrew::Help.help cmd, remaining_args: args&.remaining || [], usage_error: e.message
+rescue SystemExit => e
+  Utils::Output.onoe "Kernel.exit" if args&.debug? && !e.success?
+  if args&.debug? || ARGV.include?("--debug")
+    require "utils/backtrace"
+    $stderr.puts Utils::Backtrace.clean(e)
+  end
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/ruby.rb:104:    def require?(path)
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/ruby.rb-105-      return false if path.nil?
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/ruby.rb-106-
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/ruby.rb-107-      if defined?(Warnings)
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/ruby.rb-108-        Warnings.ignore(/already initialized constant/, /previous definition of/) do
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/ruby.rb-109-          Kernel.require path.to_s
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/ruby.rb-110-        end
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/ruby.rb-111-      else
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/ruby.rb-112-        Kernel.require path.to_s
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/ruby.rb-113-      end
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/ruby.rb-114-      true
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/ruby.rb-115-    rescue LoadError
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/ruby.rb-116-      false
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/ruby.rb-117-    end
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/ruby.rb-118-  end
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/dev-cmd/unbottled.rb:13:        portable-libffi
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/os/mac/ffi/native_library.rb:4:require "fiddle"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/linux/sandbox/landlock.rb:121:        require "fiddle"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/linux/sandbox/landlock.rb:136:        when :missing_fiddle
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/linux/sandbox/landlock.rb:251:          require "fiddle"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/linux/sandbox/landlock.rb:253:          return :missing_fiddle
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/linux/diagnostic/system.rb:114:              if state == :missing_fiddle
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/sandbox.rb:6:require "fiddle"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/pkgconf.rb:45:        This can cause issues with packages that depend on system libraries, such as libffi.
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/formula_creator.rb:202:          uses_from_macos "libffi"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/formula.rb:4694:    #   depends_on "libffi"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/.brew/portable-ruby.rb:21:    depends_on "portable-libffi" => :build
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/.brew/portable-ruby.rb:68:    # - fiddle
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/.brew/portable-ruby.rb:73:    allowed_gems = %w[debug fiddle irb rake reline rdoc]
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/.brew/portable-ruby.rb:118:        --with-libffi-dir=#{formula_opt_prefix("portable-libffi")}
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/.brew/portable-ruby.rb:214:      require "fiddle"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/4.0.0/bundler/cli/doctor/diagnose.rb:59:    def lookup_with_fiddle(path)
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/4.0.0/bundler/cli/doctor/diagnose.rb:60:      require "fiddle"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/4.0.0/bundler/cli/doctor/diagnose.rb:89:            lookup_with_fiddle(f)
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/4.0.0/x86_64-darwin20/portable_ruby_gems.rb:3:$:.unshift "#{RbConfig::CONFIG["rubylibprefix"]}/gems/#{RbConfig::CONFIG["ruby_version"]}/extensions/x86_64-darwin-20/4.0.0-static/fiddle-1.1.8"
+grep: write error: Broken pipe
+homebrew: brew-7.0.22.tar.gz checked
+homebrew: portable-ruby-4.0.10.arm64_big_sur.bottle.tar.gz checked
+libffi from the basics layer: Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/extensions/arm64-darwin-20/4.0.0-static/fiddle-1.1.8/fiddle.bundle
+== homebrew arm64: 58 MB in 4010 files
+-- arm64: 1 programs, 31 libraries, needs macOS 11.0, 4 of Apple's libraries
+   signed: adhoc (5)
+   script needs ruby: 15 files, such as Homebrew/Library/Homebrew/.simplecov
+   script needs python3: 1 files, such as Homebrew/Library/Homebrew/attestation/tuf/update_trusted_root.py
+   named inside, recovery lacks: /bin/clang < Homebrew/Library/Homebrew/shims/super/cc, /bin/svn < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/clang < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/git < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/ld < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/make < Homebrew/Library/Homebrew/shims/mac/super/bin/make, /usr/bin/svn < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/xcode-select < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/xcrun < Homebrew/Library/Homebrew/shims/mac/super/bin/xcrun
+   named inside, not known: /bin/brew < Homebrew/.vscode/ruby-lsp-activate.sh, /bin/clang++ < Homebrew/Library/Homebrew/shims/super/cc, /bin/pkg-config < Homebrew/Library/Homebrew/shims/mac/super/bin/pkg-config, /usr/bin/clang++ < Homebrew/Library/Homebrew/shims/super/cc
+   uvm push would refuse 1 paths with dyld in them: Homebrew/Library/Homebrew/os/mac/ffi/dyld.rb
+== homebrew: test script with this runner's own programs
+PASS version 0.59 s: Homebrew 7.0.21
+PASS config 12.96 s: xorg: N/A
+PASS install-relocatable 3.56 s: 🍺  /home/linuxbrew/.linuxbrew/Cellar/jq/1.8.2: 21 files, 1.5MB
+PASS jq 0.01 s: 2
+PASS install-with-libraries 20.66 s: 🍺  /home/linuxbrew/.linuxbrew/Cellar/wget/1.25.0_2: 92 files, 5.2MB
+PASS wget 0.10 s: 
+PASS list 0.02 s: zlib-ng-compat 2.3.3_1
+PASS uninstall 0.62 s: Uninstalling /home/linuxbrew/.linuxbrew/Cellar/oniguruma/6.9.10... (16 files, 1.8MB)
+DONE 8 passed, 0 failed
+== homebrew: the same with its folders as links to another place, as homebrew-setup makes them
+PASS version 0.03 s: Homebrew 7.0.21
+PASS config 0.53 s: xorg: N/A
+PASS install-relocatable 2.83 s: 🍺  /home/linuxbrew/.linuxbrew/Cellar/jq/1.8.2: 21 files, 1.5MB
+PASS jq 0.01 s: 2
+PASS install-with-libraries 0.47 s:   brew reinstall wget
+PASS wget 0.09 s: 
+PASS list 0.01 s: zlib-ng-compat 2.3.3_1
+PASS uninstall 0.56 s: Uninstalling /home/linuxbrew/.linuxbrew/Cellar/oniguruma/6.9.10... (16 files, 1.8MB)
+DONE 8 passed, 0 failed

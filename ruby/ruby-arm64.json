@@ -1,0 +1,30 @@
+{
+ "name": "ruby arm64",
+ "mb": 66,
+ "files": 3171,
+ "arch": {
+  "arm64": {
+   "there": [
+    "CoreFoundation.framework",
+    "libSystem.B.dylib",
+    "libobjc.A.dylib",
+    "libz.1.dylib"
+   ],
+   "minos": "14.0",
+   "sign": {
+    "adhoc": 101
+   },
+   "programs": 1,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "Bundler.settings[:shebang]": 3,
+  "ruby": 22,
+  "bash": 8,
+  "/usr/local/bin/ruby": 3,
+  "/bin/sh": 14
+ },
+ "commands": {},
+ "dyld": []
+}
