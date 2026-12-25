@@ -97,6 +97,7 @@ On the same M5 Max, 2026-12-25, each start opening Terminal. Seconds from the VM
 
 - **The picture comes 30 s after the window server's start, whatever the age of the VM.** The same under emulation on a GitHub Mac, there about 35 s after it takes connections.
 - **Boot test 0.0.14**, with the dark look and the card in a process of its own: window server 1.4 s, first window 3.7 s, first picture 31.9 s. Title bar and new tabs are right.
+- **The cause of the 30 s, found in the running VM of 0.0.14:** nobody tells the window server to begin. With that call its first picture came 1.2 s after its start (2 of 2), without it after 30.x s (3 of 3).
 - **Cmd+T ended Terminal** in 0.0.13 in `CA::Layer::set_sublayers`, called while AppKit builds the tab bar.
 
 ## The real base, under emulation only

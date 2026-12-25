@@ -9,7 +9,7 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The las
 
 | # | Test | Expected | 0.0.11 | 0.0.12 to 0.0.14 |
 |---|---|---|---|---|
-| S1 | Start Terminal, touch nothing | The first real picture shows within 1 s of the guest's first window (about 3 s after the start) | Broken: window at 2.7 s, picture at 31.3 to 31.5 s in every start. The guest makes no picture for its display until 30 s after the window server is up; Terminal is already drawn inside and gets keys. Suspected, from the code of SkyLight: the window server waits for word that its first picture was shown, never gets it, and drops it after 30 s (`display_present_skipped_present_check`) | Still 30 s in 0.0.14 (31.2 to 36.7 s, always 30 s after the window server's start, whatever the age of the VM). A window server started 5 s later is 5 s later with its picture too, so a late graphics card isn't the cause |
+| S1 | Start Terminal, touch nothing | The first real picture shows within 1 s of the guest's first window (about 3 s after the start) | Broken: window at 2.7 s, picture at 31.3 to 31.5 s in every start. The guest makes no picture for its display until 30 s after the window server is up; Terminal is already drawn inside and gets keys. Suspected, from the code of SkyLight: the window server waits for word that its first picture was shown, never gets it, and drops it after 30 s (`display_present_skipped_present_check`) | Still 30 s in 0.0.14 (31.2 to 36.7 s, always 30 s after the window server's start). **Cause found in the running VM:** the window server waits for the call that `loginwindow` makes, and only a timer of 30.0 s ends that. With the call made by our helper the first picture came 1.2 s after its start (2 of 2). Built into 0.0.15, not run |
 | S2 | Start Terminal, click and press a key at 5 s | Same time as S1 | Broken, same 31.5 s: input doesn't matter | As before |
 | S3 | Start, stop at 10 to 15 s | Clean stop, no leftover process | Stops; leftovers not checked | As before |
 | S4 | Run any drawing test for longer than 35 s | It can tell a late picture from none | The old test stopped at 26 s and reported a failure | Fixed, not run: draws again after the 35th second |
@@ -21,8 +21,8 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The las
 | D1 | Terminal's text, colors and cursor | Same as in the guest | Works | As before |
 | D2 | Terminal's title bar | Opaque, with the title | Broken: see-through, no title | Works in 0.0.14, title text included. Two causes: blurred parts need the graphics card in a process of its own at its newest level (0.0.13: blurred, but without color), and programs got the light look, of which recovery has no files |
 | D3 | Terminal's translucent body over another window | What's behind is blurred | Broken: shows through sharply. Blur and material layers suspected | As D2 |
-| D4 | Disk Utility | Whole window drawn | Broken: only the close and zoom buttons | As before |
-| D5 | Startup Disk, opened from the VM's Terminal | Whole window drawn | Broken: see-through, only the buttons | As before |
+| D4 | Disk Utility | Whole window drawn | Broken: only the close and zoom buttons | Whole window right in the running VM of 0.0.14 (dark look). It lists the disks once `diskarbitrationd` and `storagekitd` run, which 0.0.15 starts |
+| D5 | Startup Disk, opened from the VM's Terminal | Whole window drawn | Broken: see-through, only the buttons | Whole window right in the running VM of 0.0.14; its list of systems is empty |
 | D6 | One window per kind of layer (solid, text, title bar, material, Metal), compared in the guest's own picture and on the Mac | All drawn in both | To write | As before |
 
 ## Windows
@@ -63,7 +63,7 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The las
 | A2 | Dock menu | The app's own: its windows with the front one marked, and its entries (Terminal: New Window, New Window with Profile, New Command…, New Remote Connection…) | Missing | Missing in 0.0.13 too: only the Mac's Options, Show All Windows, Hide and Quit. Planned with A3: the guest's Dock menu and main menu are sent to the Mac, and the chosen entry back |
 | A3 | Menu bar while the VM app is in front | The app's own menus | Missing | As before |
 | A4 | Close the last window of an app that quits with it (Disk Utility) | App and VM end, icon goes | Works | As before |
-| A5 | Close the last window of an app that stays open (Terminal), then click its Dock icon | A new window opens | Broken: the icon stays and does nothing | Works since 0.0.13, but through Cmd+N: the guest refuses the reopen event with error -600, so an app where Cmd+N does something else would fail |
+| A5 | Close the last window of an app that stays open (Terminal), then click its Dock icon | A new window opens | Broken: the icon stays and does nothing | Works since 0.0.13, but through Cmd+N, because the guest refused the reopen event with error -600. Cause: Apple's event service (`appleeventsd`) wasn't running. With it the event is answered (running VM). In 0.0.15, not run |
 | A6 | Quit from the Dock | App and VM end, icon goes; an app that refuses to quit keeps its window | To write | As before |
 | A7 | Close a window | It disappears at once, never black | Broken: black for about a second | Fixed, not run: the last good picture stays for up to 3 s |
 
@@ -86,13 +86,13 @@ In the order they are worked on. "Given" is what the app needed beyond the minim
 
 | App | Starts | Draws | Usable | Given |
 |---|---|---|---|---|
-| Terminal | Yes | Yes, from 0.0.14; picture 30 s late | Yes | The dark look, and the graphics card in a process of its own |
-| Disk Utility | Yes | Only its window buttons | No | |
-| Startup Disk | Yes, from Terminal | Only its window buttons | No | |
+| Terminal | Yes | Yes, from 0.0.14; picture 30 s late, cured in 0.0.15 (not run) | Yes | The dark look, the graphics card in a process of its own, the word to begin that `loginwindow` gives on a Mac, `appleeventsd` for clicks on the Dock icon and Quit |
+| Disk Utility | Yes | Yes, in the running VM of 0.0.14 | Lists the disks; nothing else tried | As Terminal, and `diskarbitrationd` and `storagekitd` |
+| Startup Disk | Yes, from Terminal | Yes, in the running VM of 0.0.14 | Its list is empty | As Terminal |
 | Web Browser | Waits for the key store | | No | |
-| Startup Security Utility | Untested | | | |
-| RepairAssistant | Ends with a segmentation fault, from Terminal | | No | |
-| Language Chooser | Runs; reports a missing `VibrantLight.car` | Untested | | |
+| Startup Security Utility | This recovery image has no program for it, only its texts and pictures | | | |
+| RepairAssistant | Yes; in the light look it ended with a segmentation fault | Yes, in the running VM of 0.0.14 | Not tried | As Terminal |
+| Language Chooser | Runs | No window within 14 s, cause open | No | |
 | MenuBarAgent and the other helpers | When an app needs one | | | |
 
 Not from recovery: Safari (from Apple's full system) and Calculator (from the user's Mac). Both wait for the key store.

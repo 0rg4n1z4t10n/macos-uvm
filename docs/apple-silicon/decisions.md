@@ -160,6 +160,8 @@ again with new values, so the ten waits stay.
 | The name in the Dock comes from a small app folder beside the disks, such as `Terminal.app`, with a copy of our program | The Dock reads the name from the folder of the running program, and setting it later has no effect | On a real Mac in 0.0.13 |
 | Name and icon in the Dock come from the app in the guest at run time | Apple's icons don't go into our app | In boot test 0.0.12 |
 | The guest's window server is told to use the dark look (`SLSSetAppearanceThemeLegacy(1)`, by `uvm-window --ready`) before the first app starts | Recovery has the drawings of the dark look only (`SystemAppearance.bundle` without `Aqua`, `VibrantLight` and `FauxVibrantLight`), but programs get the light one. Then windows have no backgrounds, title bars no color, and a new tab ends Terminal. The setting `AppleInterfaceStyle` has no effect there. The light look needs those files from a full system; a user's Mac has them, so a base made from the Mac's own system can use either | On a real Mac in 0.0.14: title bars and new tabs of Terminal are right |
+| The window server is told to begin (`SLSInitialEnableOfDisplayUpdates()`, by `uvm-window --ready`) | It holds back all pictures until `loginwindow` says so, which the base leaves out. Otherwise a timer does it after 30.0 s (`startupEnableUpdateTimeout`) | By hand in the running VM of 0.0.14 on a real Mac: 1.2 s in place of 30, 2 of 2. Built into 0.0.15 |
+| `diskarbitrationd`, `storagekitd` and `appleeventsd` stay among launchd's jobs | Disk Utility lists disks through the first two. The third brings macOS's requests to an app, such as the one for a click on its Dock icon; without it they fail with -600. All three start only when asked | By hand in the running VM of 0.0.14. Built into 0.0.15 |
 | The key store's driver isn't changed yet | Without the endless wait for its storage it gets ready, but process 1 then waits for ever in `AppleImage4`. With no storage device at all the VM starts and the key store still gives no answer | Under emulation |
 
 ## Remote session
@@ -169,7 +171,7 @@ For trying things in the test VM on Pedro's Mac without a new build for each que
 | Choice | Why | State |
 |---|---|---|
 | Off until its button is pressed, and a red line in the window while it is open | Nobody should be able to reach a machine by surprise | Built |
-| The user's own Cloudflare tunnel under a new DNS name, `cloudflared` as the app's child | No port has to be opened, and the free plan is enough. Cloudflare's quick tunnels need no account but aren't reachable from the machine that works on this | Built; the set-up isn't tried yet |
+| The user's own Cloudflare tunnel under a new DNS name, `cloudflared` as the app's child | No port has to be opened, and the free plan is enough. Cloudflare's quick tunnels need no account but aren't reachable from the machine that works on this | Used on a real Mac in 0.0.14 |
 | `cloudflared` is downloaded at the set-up, a fixed version with a fixed checksum | 20 MB that no other test needs | Built |
 | The certificate of the sign-in is deleted after the set-up | It could change every DNS entry of the domain. The tunnel's own credentials can only run this tunnel | Built |
 | No `--overwrite-dns`, and the name that Cloudflare says it made is compared with the wanted one | An entry that exists stays as it is. With another domain picked at the sign-in, `cloudflared` makes `NAME.THAT-DOMAIN` | Built |

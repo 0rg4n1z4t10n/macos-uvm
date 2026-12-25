@@ -1,5 +1,8 @@
-until uvm-window --ready
+date +%s; until uvm-window --ready; do sleep 1; done; date +%s
+for i in $(seq 1 40); do t=$(ioreg -l -w0 | grep -B1 "WindowServer" | grep -o 'lastSubmittedTime"=[0-9]*' | sed 's/.*=//' | grep -v '^0$' | head -1); [ -n "$t" ] && break; sleep 1; done; echo "first submitted: $t"; date +%s
 date; uvm-draw keys; dmesg | grep -i "xart\|keystore\|aks" | cut -c1-200 | tail -20
 export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; cd /; ("/System/Applications/Web Browser.app/Contents/MacOS/Web Browser" > /private/tmp/s 2>&1 &); uvm-window --wait 90; cut -c1-300 /private/tmp/s | tail -30
 uvm-where "Web Browser" WebKit secinitd containermanagerd 2>&1 | cut -c1-140 | head -150
+launchctl list | grep -i "diskarb\|storagekit\|appleevents"; export HOME=/var/root; cd /; ("/System/Applications/Utilities/Disk Utility.app/Contents/MacOS/Disk Utility" > /private/tmp/d 2>&1 &); sleep 20; ps -axo pid,command | grep "[d]iskarb\|[s]toragekit\|[a]ppleevents\|[D]isk Util"
+export HOME=/var/root; cd /; (/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/tmp/t 2>&1 &); sleep 25; p=$(ps -axo pid,command | grep "[T]erminal.app/" | head -1 | awk '{print $1}'); uvm-draw menu $p | cut -c1-160 | head -150
 uvm-draw tabs-dark
