@@ -143,8 +143,8 @@ uvm push ghcr.io/ORG/hello:1
   kept in `disk.writes` in the VM's folder. A new `uvm run` starts with neither. If the
   VM's system disk has been replaced since (its base made again), `uvm start` refuses
   rather than lose those changes, and says how to start fresh. A layer with
-  `writable: true` is instead given to each VM as its own clone, read-write, thrown away
-  when the VM stops; such an image gets no `/Volumes/uvmwork`.
+  `writable: true` is instead given to each VM as its own clone, read-write, kept in the
+  same way; such an image gets no `/Volumes/uvmwork`.
 - The base starts none of Apple's services, even after the switch to Apple's launchd
   (`kill -USR1 1`): only uvm's own jobs are in its list, and Apple's job files are kept
   aside in `System/Library/LaunchDaemons.uvm-disabled`. An image names the ones it needs:

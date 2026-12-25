@@ -183,7 +183,7 @@ final class DirectBootSession: @unchecked Sendable {
             case let .image(name):
                 path = bundle.diskURL(named: name).path
             case let .clone(name):
-                path = try clone(bundle.diskURL(named: name), as: "layer\(i)-\(name).img")
+                path = bundle.diskURL(named: name).path
             case .services:
                 path = try clone(try serviceLayer(), as: "\(ServiceLayers.volumeName).img")
             case .work:

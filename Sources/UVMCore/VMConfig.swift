@@ -187,8 +187,8 @@ public struct DiskSpec: Codable, Equatable, Sendable {
     public var name: String
     public var size: UInt64
     public var readOnly: Bool
-    /// Each start gets a fresh clone of the disk, attached read-write and thrown away with the VM; the image's copy
-    /// never changes.
+    /// Attached read-write: each instance writes to its own clone of the disk, made at `uvm run` and kept until `uvm rm`; the
+    /// image's copy never changes.
     public var ephemeral: Bool?
 
     public init(name: String, size: UInt64, readOnly: Bool = false, ephemeral: Bool? = nil) {

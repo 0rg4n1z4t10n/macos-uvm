@@ -101,7 +101,7 @@ public struct BuildManifest: Equatable, Sendable {
         public var path: [String] = []
         public var services: [String] = []
         public var order: Int?
-        /// Each VM gets its own clone of the layer, attached read-write and thrown away with it.
+        /// Each VM gets its own clone of the layer, attached read-write, kept until `uvm rm`.
         public var writable = false
 
         public init() {}

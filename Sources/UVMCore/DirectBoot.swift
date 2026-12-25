@@ -93,7 +93,7 @@ public enum DirectBoot {
         public enum Source: Equatable, Sendable {
             /// The bundle's disk itself.
             case image(String)
-            /// A fresh clone of the bundle's disk, thrown away with the VM.
+            /// The instance's own copy of the disk (cloned from the image's at `uvm run`), read-write, kept until `uvm rm`.
             case clone(String)
             /// A clone of the layer of Apple's services this Mac made for the image.
             case services

@@ -77,6 +77,7 @@ def open_writes(path):
 writes = os.environ.get("WRITES", "disk.writes")
 open_writes(writes)
 open("writes-path", "w").write(os.path.abspath(writes) + "\n")
+open("disks-real", "w").write("".join(os.path.realpath(d.removesuffix(":ro")) + "\n" for d in os.environ.get("DISKS", "").split(",") if d))
 say("started", pid=os.getpid(), system_id=open("system-id").read().strip())
 shares = [line for line in os.environ["SHARES"].split("\n") if line]
 for line in shares:

@@ -8,7 +8,7 @@ UVM_HOME=$(mktemp -d /tmp/uvmports.XXXX); W=$(mktemp -d /tmp/uvmw.XXXX)
 export UVM_HOME UVM_START=$here/test-ports-start.py UVM_WORK_DISK=0
 fail=0
 check() { if eval "$2" > "$W/out" 2>&1; then echo "PASS: $1"; else echo "FAIL: $1"; head -c 1500 "$W/out"; fail=1; fi; }
-end() { rm -rf /tmp/uvm-$(id -u); mkdir -m 700 /tmp/uvm-$(id -u); for i in a b c d w; do "$uvm" rm -f $i; done > /dev/null 2>&1; [ -s "$W/pids" ] && kill $(cat "$W/pids") 2> /dev/null; rm -rf "$UVM_HOME" "$W" /tmp/guest-src /tmp/guest-look /Volumes/uvm-test-cfg /uvm-test-src; [ -z "${made:-}" ] || rm -f /sbin/mount_virtiofs; [ -z "${made_init:-}" ] || { rm -f /usr/local/uvm/uvm-init; rmdir /usr/local/uvm 2> /dev/null; }; }
+end() { rm -rf /tmp/uvm-$(id -u); mkdir -m 700 /tmp/uvm-$(id -u); for i in a b c d w l; do "$uvm" rm -f $i; done > /dev/null 2>&1; [ -s "$W/pids" ] && kill $(cat "$W/pids") 2> /dev/null; rm -rf "$UVM_HOME" "$W" /tmp/guest-src /tmp/guest-look /Volumes/uvm-test-cfg /uvm-test-src; [ -z "${made:-}" ] || rm -f /sbin/mount_virtiofs; [ -z "${made_init:-}" ] || { rm -f /usr/local/uvm/uvm-init; rmdir /usr/local/uvm 2> /dev/null; }; }
 trap end EXIT
 [ -e /sbin/mount_virtiofs ] || { made=1; printf '#!/bin/sh\n[ -L "$2" ] && exit\nrmdir "$2" && ln -s "$(cat "/tmp/uvm-share-$1")" "$2"\n' > /sbin/mount_virtiofs; chmod 755 /sbin/mount_virtiofs; }
 [ -e /usr/local/uvm/uvm-init ] || { made_init=1; mkdir -p /usr/local/uvm
@@ -91,6 +91,15 @@ check "uvm rm deletes it" '"$uvm" rm w && [ ! -e "$inst" ]'
 check "a new instance of the same name starts with none" '"$uvm" run -d --name w local/x:1 && [ "$(head -c 17 "$inst/disk.writes" | tr -d "\0")" = "" ]'
 "$uvm" rm -f w > /dev/null
 check "run --rm deletes it" '"$uvm" run --rm --name e local/x:1 -- /bin/sh -c "test -s $UVM_HOME/instances/e/disk.writes" && [ ! -e "$UVM_HOME/instances/e" ]'
+d=$UVM_HOME/new; mkdir -p "$d/boot" "$d/disks"; truncate -s 1M "$d/disk.img" "$d/disks/tools.img"; echo kc > "$d/boot/boot.kc"; echo uuid > "$d/boot/boot-uuid"
+echo "put get started connect refresh writable" > "$d/boot/agent-features"
+echo '{"arch":"amd64","agent":true,"defaultUser":"root","memorySize":1073741824,"cpuCount":1,"disks":[{"name":"tools","size":1048576,"readOnly":false,"ephemeral":true}],
+       "base":{"kind":"apple-recovery","sha256":"00","size":1,"recipe":"r","layout":"hfs-kcboot","cacheHashes":"code"}}' > "$d/config.json"
+"$uvm" import "$d" local/layer:1 > /dev/null; rm -rf "$d"
+check "a writable layer is the instance's own copy" '"$uvm" run -d --name l local/layer:1 && [ "$(cat /tmp/uvm-0/*/disks-real)" = "$UVM_HOME/instances/l/disks/tools.img" ]'
+printf kept-layer | dd of="$UVM_HOME/instances/l/disks/tools.img" conv=notrunc 2> /dev/null
+check "what the VM writes to it is kept across stop and start, and the image's copy stays as it was" '"$uvm" stop l && "$uvm" start l && [ "$(head -c 10 "$UVM_HOME/instances/l/disks/tools.img")" = kept-layer ] && [ "$(head -c 10 "$(find "$UVM_HOME/images" -name tools.img)" | tr -d "\0")" = "" ]'
+"$uvm" rm -f l > /dev/null
 rm -rf /tmp/uvm-0; mkdir -p "$W/elsewhere"; ln -s "$W/elsewhere" /tmp/uvm-0
 check "a symbolic link at /tmp/uvm-UID is refused" '! "$uvm" run --rm local/x:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "unsafe-run-folder: /tmp/uvm-0 is a symbolic link" "$W/err" && [ -z "$(ls "$W/elsewhere")" ]'
 rm /tmp/uvm-0; mkdir -m 700 /tmp/uvm-0; chown 4321 /tmp/uvm-0

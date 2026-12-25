@@ -3,7 +3,7 @@
 # The layer holds GitHub's runner as GitHub ships it and our scripts, nothing of Apple's. A job runs as launchd's
 # job of the layer (jobs.d), because the runner's TLS needs securityd, trustd and dirhelper (runner/recovery/README.md):
 # the runner recipe of vmm/recovery/services, whose layer each Mac makes from its own base and never pushes. Each VM gets
-# its own clone of the layer, read-write, as the runner writes into its own folder; it goes with the VM.
+# its own clone of the layer, read-write, as the runner writes into its own folder; it goes with the VM (uvm rm, --rm).
 from: recovery
 cpus: 4
 memory: 4GiB
