@@ -22,6 +22,7 @@
 #include <mach/mach_time.h>
 #include <math.h>
 #include <netdb.h>
+#include <os/lock.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 #include <poll.h>

@@ -33,6 +33,7 @@ module() { # NAME FLAGS... -- FILES: compile a module, say how many errors
   grep ': error:' "$out/$name.txt" | sed -E 's/.*error: //' | sort | uniq -c | sort -rn | head -"${SHOW:-15}"
 }
 module Darwin -import-underlying-module -- "$here/overlay"
+module os -- "$here/os"
 c=collections/Sources
 module InternalCollectionsUtilities -- $c/InternalCollectionsUtilities
 module _RopeModule -- $c/RopeModule
