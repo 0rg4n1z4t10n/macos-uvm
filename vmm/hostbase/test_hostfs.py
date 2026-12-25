@@ -313,6 +313,27 @@ def main(hostfs):
     assert struct.unpack_from(">I", roomy.v, 1024 + 48)[0] == 300 * 256
     fsck(work + "/volume", roomy.v)
     print("hostfs: with free space" + written(work, roomy))
+    with open(work + "/spec", "a") as f:
+        f.write("journal\n")
+    subprocess.check_call([hostfs, "map", work + "/spec", work + "/map"], stdout=subprocess.DEVNULL)
+    subprocess.check_call([hostfs, "image", work + "/spec", work + "/image"], stdout=subprocess.DEVNULL)
+    assert open(work + "/image", "rb").read() == flat(work + "/map")
+    journaled = Volume(open(work + "/image", "rb").read())
+    found = {path: (mode, data) for path, mode, data in journaled.tree()}
+    info, journal = found.pop("/.journal_info_block")[1], found.pop("/.journal")[1]
+    assert found == got and len(info) == 4096 and len(journal) == 8 << 20
+    attributes, version, block = struct.unpack_from(">I4sI", journaled.v, 1024 + 4)
+    flags, at, size = struct.unpack_from(">I32xQQ", journaled.v, block * 4096)
+    assert attributes & 1 << 13 and version == b"HFSJ" and flags == 1 and size == len(journal)
+    assert journaled.v[at:at + size] == journal and journaled.v[block * 4096:][:4096] == info
+    magic, endian, start, end, size, _, checksum, sector, _ = struct.unpack_from("<IIQQQIIII", journal)
+    total = 0
+    for c in journal[:36] + bytes(4) + journal[40:44]:
+        total = (total << 8 ^ (total + c)) & 0xffffffff
+    assert (magic, endian, start, end, size, sector) == (0x4a4e4c78, 0x12345678, 512, 512, len(journal), 512) and checksum == total ^ 0xffffffff
+    assert not any(journal[512:])
+    fsck(work + "/volume", journaled.v)
+    print("hostfs: with a journal")
     shutil.rmtree(work)
 
 

@@ -5,12 +5,20 @@ name: Host base in uvm
 on:
   push:
     branches: ['claude/host-base*']
-    paths: [vmm/hostbase/uvm/**, .github/workflows/host-base-uvm.yml]
+    paths: [vmm/hostbase/uvm/**, vmm/hostbase/hfsclean.c, vmm/hostbase/test_hfsclean.py, .github/workflows/host-base-uvm.yml]
 
 permissions:
   contents: read
 
 jobs:
+  disks:
+    name: Disks without hdiutil
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq hfsprogs "linux-modules-extra-$(uname -r)" > /dev/null; sudo modprobe hfsplus
+          make -s -C vmm/hostbase && python3 vmm/hostbase/test_hfsclean.py vmm/hostbase/build/hostfs | tee said && grep -q 'theirs-1k: nothing deleted' said
   linux:
     runs-on: ubuntu-latest
     container: swift:6.0-noble
