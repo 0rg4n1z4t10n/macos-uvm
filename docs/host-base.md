@@ -141,7 +141,7 @@ with the host's: it lists the host's files, hashes only those as large as a laye
 | | Recovery (default) | Live | A copy of the host's files, small |
 |---|---|---|---|
 | Download | none, the Mac keeps it on its Recovery volume; else 0.9 GB for 15 **[M]** (51532098847-hosts, 002.log) | none | none |
-| Extra disk | 2.2 GB **[M]** | 0.28 GB: the map 0.21, the kernel 0.07 **[M]** | 7.4 GB **[M]** |
+| Extra disk | 2.2 GB **[M]** | 0.34 GB: the map 0.21, two copies of the kernel 0.13 **[M]** | 7.4 GB **[M]** |
 | Time to make, once | 53 to 80 s **[M]** | 13 to 15 s; small 1 to 3 s **[M]** | 177 and 443 s **[M]** (014.log, 013.log) |
 | First command, same Mac | 1.82, 2.03 s | 2.01, 1.91 s | 3.68, 3.91 s, with the signature in one part and no list |
 | macOS version | any that Apple offers | the host's; make it again after an update | the host's when it was made |
