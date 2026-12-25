@@ -114,9 +114,9 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.23"
-      - name: Unit tests
+      - name: Vet
+        working-directory: runner
+        run: go vet ./...
+      - name: Unit and end-to-end tests (real binary, fake GitHub, fake uvm)
         working-directory: runner
         run: go test -race ./...
-      - name: End-to-end (fake GitHub, fake uvm)
-        working-directory: runner
-        run: ./test/e2e.sh
