@@ -1,0 +1,11 @@
+# 1.101.0
+x86_64 rustc-1.101.0-x86_64-apple-darwin.tar.xz d61902508b0d27d80202540b96326879125dbb2c64c87094f095b471d6084f13 https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-apple-darwin.tar.xz maker
+x86_64 rust-std-1.101.0-x86_64-apple-darwin.tar.xz 7ba6198488cbb87776cabcb0b711f885a2f3e7fa8ec33b121c48f52c880a01f3 https://static.rust-lang.org/dist/2026-12-24/rust-std-1.101.0-x86_64-apple-darwin.tar.xz maker
+x86_64 cargo-1.101.0-x86_64-apple-darwin.tar.xz af6b1252140c0588bb43a0e443844dc7969996afc3212ffcccee4a2fc3d28fa9 https://static.rust-lang.org/dist/2026-12-24/cargo-1.101.0-x86_64-apple-darwin.tar.xz maker
+x86_64 clippy-1.101.0-x86_64-apple-darwin.tar.xz b3009cf20516ef1f6bf220614cf5a519a024aa7c9bebbba4717647b7fd6e0188 https://static.rust-lang.org/dist/2026-12-24/clippy-1.101.0-x86_64-apple-darwin.tar.xz maker
+x86_64 rustfmt-1.101.0-x86_64-apple-darwin.tar.xz 3347ed5a6d4089dc834eac43054ebf2ca1355ae86a1d422993320b0ae16c49ff https://static.rust-lang.org/dist/2026-12-24/rustfmt-1.101.0-x86_64-apple-darwin.tar.xz maker
+arm64 rustc-1.101.0-aarch64-apple-darwin.tar.xz 363255fc6383e76914f449499d3262fffa7cedbd1f3141f43a042656372ed1f4 https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-aarch64-apple-darwin.tar.xz maker
+arm64 rust-std-1.101.0-aarch64-apple-darwin.tar.xz 7122678529507c84881fe191fa2be6d28014b9cbf73723853d161680bffe2b0d https://static.rust-lang.org/dist/2026-12-24/rust-std-1.101.0-aarch64-apple-darwin.tar.xz maker
+arm64 cargo-1.101.0-aarch64-apple-darwin.tar.xz b0605e3bfa84d23e6566f91c8b7451b75f45ea20bb43ebb86c646c48ddfc6d37 https://static.rust-lang.org/dist/2026-12-24/cargo-1.101.0-aarch64-apple-darwin.tar.xz maker
+arm64 clippy-1.101.0-aarch64-apple-darwin.tar.xz 470a4a7607e5880a74437dd78e4465f3e55d59cdad76338abe6839dbe965e81e https://static.rust-lang.org/dist/2026-12-24/clippy-1.101.0-aarch64-apple-darwin.tar.xz maker
+arm64 rustfmt-1.101.0-aarch64-apple-darwin.tar.xz 463ea8a5ee29ccdf249113ee369fec2cf8954333cfec1244e7f352cfea20e011 https://static.rust-lang.org/dist/2026-12-24/rustfmt-1.101.0-aarch64-apple-darwin.tar.xz maker
