@@ -39,11 +39,12 @@ class Fake:
         self.all[i] = {"id": i, "status": status, "conclusion": conclusion, "run_attempt": attempt, "path": path, "head_branch": branch or "b%d" % i,
                        "created_at": text(self.now - 60 * minutes), "run_started_at": text(self.now - 60 * minutes), "jobs": jobs}
 
-    def park(self, i, stream, minutes=1, **more):
-        self.add(i, parked(stream), minutes, "completed", "cancelled", **more)
+    def park(self, i, stream, minutes=1, kinds=(), **more):
+        self.add(i, parked(stream) + [job("x / %s (ask 0)" % k, "completed", conclusion="cancelled", label=k) for k in kinds], minutes, "completed", "cancelled", **more)
 
     def open_runs(self): return {i: r for i, r in self.all.items() if r["status"] != "completed"}
     def cancelled_runs(self): return [r for r in self.all.values() if r["conclusion"] == "cancelled" and r["run_attempt"] == 1]
+    def history(self, path, branch): return [self.all[i] for i in sorted(self.all, reverse=True) if (self.all[i]["path"], self.all[i]["head_branch"]) == (path, branch)]
     def run(self, i): return self.all[i]
     def jobs(self, i, ended=False): return self.all[i]["jobs"]
     def tips(self): return dict(self.sha)
@@ -136,6 +137,40 @@ class Turns(Case):
         self.steps(100)
         self.assertEqual(self.g.started, [(9, "rerun")])
 
+    def test_a_replaced_run_never_comes_back(self):
+        self.g.park(8, "xcode", 40, branch="b")
+        self.g.add(9, [], 1, branch="b", attempt=2)
+        self.steps(100)
+        self.g.add(9, [job("x / turn / Mac turn xcode", "completed", conclusion="success"), job("xcode (ask 0)", "completed", "Scripts from x", "success")], 1, "completed", "success", 2, branch="b")
+        self.steps(100)
+        self.assertEqual(self.g.started, [])
+
+    def test_a_newer_run_without_a_session_replaces_nobody(self):
+        self.g.park(8, "vmm", 5, branch="b")
+        self.g.add(9, [job("plan", "completed", conclusion="success", label=LINUX)], 1, "completed", "success", branch="b")
+        self.steps(20)
+        self.assertEqual(self.g.started, [(8, "rerun")])
+
+    def test_a_newer_run_keeps_the_time_the_older_waited(self):
+        self.busy(1, 2, 3, 4, 5, 6)
+        self.g.park(7, "memory", 200, branch="b")
+        self.g.add(8, LIVE, 100, "completed", "success", 2, branch="b")
+        self.g.park(9, "memory", 50, branch="b")
+        self.g.add(10, [job("plan", "completed", "x", "cancelled", LINUX)], 2, "completed", "cancelled", branch="b")
+        self.g.park(11, "memory", 1, branch="b")
+        self.g.park(12, "uvm", 40)
+        line = m.Line(self.g, self.g.now)
+        self.assertEqual([r["id"] for r, _, _ in line.waiting], [11, 12])
+        self.assertEqual(line.asked(self.g.all[11]), (True, self.g.now - 3000))
+
+    def test_each_kind_of_mac_has_its_line(self):
+        self.busy(1, 2, 3, 4, 5, 6, 7)
+        self.g.park(8, "uvm", 40)
+        self.g.park(9, "vmm", 5, ["macos-26-intel"])
+        self.g.park(10, "vmm", 5, ["macos-26-intel", MAC])
+        self.steps(20)
+        self.assertEqual(self.g.started, [(9, "rerun")])
+
     def test_a_run_somebody_cancelled_stays_so(self):
         self.g.add(8, [job("x / turn / Mac turn vmm", "completed", m.PARKED, "skipped")], status="completed", conclusion="cancelled")
         self.g.add(9, [job("x / live (ask 0)", "completed", conclusion="cancelled")], status="completed", conclusion="cancelled")
@@ -149,9 +184,9 @@ class Turns(Case):
                            (2, [job("uvm recovery %d" % n, "queued" if n else "in_progress") for n in range(9)]),
                            (1, [job("x / turn / Mac turn vmm", "completed", conclusion="success")]),
                            (0, [job("x / turn / Mac turn vmm", "completed", conclusion="skipped")]), (0, asks("vmm"))):
-            self.assertEqual(m.macs(run, jobs, T0 + 60), want, jobs)
-        self.assertEqual(m.macs(run, [job("x / turn / Mac turn vmm", "completed", conclusion="success")], T0 + 1000), 0)
-        self.assertEqual(m.macs(dict(run, run_attempt=2), [job("check", label=LINUX)], T0 + 60), 1)
+            self.assertEqual(sum(m.macs(run, jobs, T0 + 60).values()), want, jobs)
+        self.assertEqual(m.macs(run, [job("x / turn / Mac turn vmm", "completed", conclusion="success")], T0 + 1000), {})
+        self.assertEqual(m.macs(dict(run, run_attempt=2), [job("check", label=LINUX)], T0 + 60), {MAC: 1})
 
 
 class Watch(Case):

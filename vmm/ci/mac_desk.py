@@ -2,8 +2,9 @@
 """Who gets one of GitHub's Macs, and what becomes of a lost one. GitHub runs twenty of our jobs at once, five of them on Macs.
 
 mac_desk.py turn STREAM   before a job that needs a Mac (.github/workflows/mac-turn.yml). LINE sessions may run or wait at GitHub, which
-                          takes some ten minutes to find a Mac. The others wait, the first stream in ORDER first; one that has
-                          waited AGE goes ahead of all that haven't, so nobody waits forever. A run that has to wait ends, so that
+                          takes some ten minutes to find a Mac; each kind of Mac has a line of its own. The others wait, the first
+                          stream in ORDER first; one that has waited AGE goes ahead of all that haven't, so nobody waits forever.
+                          A push that replaces a waiting run takes over its place and the time it has waited. A run that has to wait ends, so that
                           it holds no runner, and reads as cancelled. The desk starts it again when its turn comes. Without a desk it
                           waits in its job. To take a waiting run back, delete it, or push a newer one of the same workflow.
 mac_desk.py desk          one job for the whole repository (session-watch.yml): starts the waiting runs again in their turn, and watches the
@@ -12,10 +13,11 @@ mac_desk.py desk          one job for the whole repository (session-watch.yml): 
                           which GitHub notices after some 45 minutes: the run is ended and started again, RETRIES times at most, and
                           live.sh goes on where the lost Mac stopped. So is a run that GitHub gave up on before any Mac was free.
 Needs gh with GH_TOKEN (actions: write), GITHUB_REPOSITORY and, for turn, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT and GITHUB_OUTPUT."""
-import calendar, concurrent.futures, json, os, re, subprocess, sys, time
+import calendar, collections, concurrent.futures, json, os, re, subprocess, sys, time, urllib.parse
 
 ORDER = "uvm arm64 checks hostbase versions ports runner vmm channel xcode tools memory".split()
-LINE, AGE = 7, 30 * 60
+MAC = "macos-15-intel"
+LINE, OTHER_LINE, AGE = {MAC: 7}, 3, 30 * 60
 SILENT, RETRIES, IDLE, STEP, LONGEST = 120, 5, 600, 20, 340 * 60
 # Copies tens of gigabytes at a time, and loses hours with a Mac.
 PATIENT = {"xcode": 200}
@@ -30,7 +32,7 @@ PARKED = "Waits for its turn without a runner"
 class GitHub:
     def __init__(self):
         self.repo = os.environ["GITHUB_REPOSITORY"]
-        self.old = {}
+        self.old, self.past = {}, {}
 
     def api(self, path, *args):
         done = subprocess.run(["gh", "api", *args, "repos/%s/%s" % (self.repo, path)], capture_output=True, text=True, timeout=60)
@@ -47,6 +49,14 @@ class GitHub:
     def cancelled_runs(self):
         since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 24 * 3600))
         return [r for r in self.runs("cancelled", "&created=%3E" + since) if r["run_attempt"] == 1 and not NO_MACS.search(r["path"])]
+
+    def history(self, path, branch):
+        """The runs of a workflow on a branch, the newest first."""
+        asked, runs = self.past.get((path, branch), (0, None))
+        if time.time() - asked > 60:
+            runs = self.api("actions/workflows/%s/runs?per_page=30&branch=%s" % (os.path.basename(path), urllib.parse.quote(branch, "")))["workflow_runs"]
+            self.past[(path, branch)] = time.time(), runs
+        return runs
 
     def run(self, run):
         return self.api("actions/runs/%d" % run)
@@ -89,20 +99,27 @@ def on_mac(job):
     return any(label.startswith("macos") for label in job["labels"])
 
 
+def kinds(jobs):
+    """The kinds of Mac a run asks for."""
+    return {label for j in jobs if on_mac(j) and j["conclusion"] != "skipped" for label in j["labels"]} or {MAC}
+
+
 def macs(run, jobs, now):
-    """How many Macs an open run has, waits for at GitHub or is about to ask for: two at most, as max-parallel holds back
-    the rest of a longer list of jobs, which reads as queued all the same."""
+    """How many Macs of each kind an open run has, waits for at GitHub or is about to ask for: two at most, as max-parallel
+    holds back the rest of a longer list of jobs, which reads as queued all the same."""
     asked = {}
     for job in jobs:
         if on_mac(job) and job["conclusion"] != "skipped":
-            asked.setdefault(re.sub(r" \(ask \d+\)$", "", job["name"]), []).append(job["status"])
-    active = sum("in_progress" in s or set(s) == {"queued"} for s in asked.values())
-    if active or any(set(s) & {"queued", "in_progress", "completed"} for s in asked.values()):
-        return min(active, 2)
+            asked.setdefault((job["labels"][0], re.sub(r" \(ask \d+\)$", "", job["name"])), []).append(job["status"])
+    active = collections.Counter(kind for (kind, _), s in asked.items() if "in_progress" in s or set(s) == {"queued"})
+    if asked:
+        return collections.Counter({kind: min(n, 2) for kind, n in active.items()})
     turns = [j for j in jobs if TURN.match(j["name"])]
     if run["run_attempt"] > 1 and not turns:
-        return int(now - when(run["run_started_at"]) < 900)
-    return int(any(j["conclusion"] == "success" and now - when(j["completed_at"]) < 900 or run["run_attempt"] > 1 and j["status"] != "completed" for j in turns))
+        soon = now - when(run["run_started_at"]) < 900
+    else:
+        soon = any(j["conclusion"] == "success" and now - when(j["completed_at"]) < 900 or run["run_attempt"] > 1 and j["status"] != "completed" for j in turns)
+    return collections.Counter(kinds(jobs) if soon else ())
 
 
 def streams(jobs):
@@ -113,38 +130,69 @@ def place(name):
     return ORDER.index(name) if name in ORDER else len(ORDER)
 
 
+def is_parked(run, jobs):
+    return run["run_attempt"] == 1 and run["conclusion"] == "cancelled" and any(
+        TURN.match(j["name"]) and any(s["name"] == PARKED and s["conclusion"] == "cancelled" for s in j["steps"]) for j in jobs)
+
+
 class Line:
     """Who waits, in order, and who may go."""
 
     def __init__(self, github, now, runs=None, jobs=None):
+        self.github = github
         self.runs = github.open_runs() if runs is None else runs
         self.jobs = fetch(github, self.runs) if jobs is None else jobs
-        self.taken = sum(macs(self.runs[i], j, now) for i, j in self.jobs.items())
-        self.waiting, newest = [], {}
+        self.taken = sum((macs(self.runs[i], j, now) for i, j in self.jobs.items()), collections.Counter())
+        self.waiting, since, parked = [], {}, {}
         for i, jobs in self.jobs.items():
             r = self.runs[i]
-            if streams(jobs):
-                newest[(r["path"], r["head_branch"])] = max(i, newest.get((r["path"], r["head_branch"]), 0))
             if r["run_attempt"] == 1 and any(TURN.match(j["name"]) and j["status"] != "completed" for j in jobs) and not macs(r, jobs, now):
                 self.waiting.append((r, streams(jobs), False))
+                since[i] = self.asked(r)[1]
         cancelled = github.cancelled_runs()
         for r, jobs in zip(cancelled, side_by_side(lambda r: github.jobs(r["id"], True), cancelled)):
-            if any(TURN.match(j["name"]) and any(s["name"] == PARKED and s["conclusion"] == "cancelled" for s in j["steps"]) for j in jobs):
-                key = r["path"], r["head_branch"]
-                if r["id"] >= newest.get(key, 0):
-                    newest[key] = r["id"]
-                    self.waiting = [w for w in self.waiting if not (w[2] and (w[0]["path"], w[0]["head_branch"]) == key)] + [(r, streams(jobs), True)]
+            if is_parked(r, jobs):
+                parked[r["path"], r["head_branch"]] = max(r, parked.get((r["path"], r["head_branch"]), r), key=lambda r: r["id"])
+        for r in parked.values():
+            newest, since[r["id"]] = self.asked(r)
+            if newest:
+                self.waiting.append((r, streams(github.jobs(r["id"], True)), True))
 
         def rank(entry):
-            since = when(entry[0]["created_at"])
-            return (0, since) if now - since >= AGE else (1, min(map(place, entry[1])), since)
+            run = entry[0]["id"]
+            return (0, since[run]) if now - since[run] >= AGE else (1, min(map(place, entry[1])), since[run])
         self.waiting.sort(key=rank)
 
+    def asked(self, run):
+        """Whether no newer run took this one's place, and since when it or those whose place it took have waited."""
+        since = when(run["created_at"])
+        for r in self.github.history(run["path"], run["head_branch"]):
+            if r["id"] == run["id"]:
+                continue
+            jobs = self.jobs[r["id"]] if r["id"] in self.jobs else self.github.jobs(r["id"], r["status"] == "completed")
+            if r["id"] > run["id"]:
+                if r["run_attempt"] > 1 or streams(jobs) or not jobs:
+                    return False, since
+            elif r["run_attempt"] > 1 or any(on_mac(j) and j["steps"] for j in jobs):
+                break
+            elif streams(jobs):
+                since = when(r["created_at"])
+        return True, since
+
     def may_go(self):
-        return self.waiting[:max(0, LINE - self.taken)]
+        left, go = collections.defaultdict(lambda: OTHER_LINE, LINE), []
+        for kind, n in self.taken.items():
+            left[kind] -= n
+        for entry in self.waiting:
+            wanted = kinds(self.jobs.get(entry[0]["id"]) or self.github.jobs(entry[0]["id"], entry[2]))
+            if all(left[kind] > 0 for kind in wanted):
+                go.append(entry)
+                for kind in wanted:
+                    left[kind] -= 1
+        return go
 
     def __str__(self):
-        return "%d Macs taken or asked for; waiting: %s" % (self.taken, ", ".join("%s (%d)" % (" ".join(s), r["id"]) for r, s, _ in self.waiting) or "nobody")
+        return "%s taken or asked for; waiting: %s" % (", ".join("%d %s" % (n, kind) for kind, n in sorted(self.taken.items())) or "no Mac", ", ".join("%s (%d)" % (" ".join(s), r["id"]) for r, s, _ in self.waiting) or "nobody")
 
 
 def turn(github, run, attempt, clock=time.time, sleep=time.sleep, say=print):
