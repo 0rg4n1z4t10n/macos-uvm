@@ -1,0 +1,118 @@
+== 44
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c hfsclean.c
+Building for debugging...
+[223/226] Compiling UVMVirtualization Builder.swift
+[228/238] Compiling uvm RecoveryBuilder.swift
+Build of product 'uvm' complete! (118.96s)
+real	2m15.212s
+== first build 1, 15:49:54
+50:51 listing this Mac's macOS (full), some seconds the first time
+50:51 base host-files:15.8.3@sha256:988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553 ready after 33.9 s
+50:51 booting the recovery VM (vmm)
+50:51 guest shell ready after 40.0 s (macOS 15.8.3)
+50:51 step 1: copy hello.sh to /Volumes/uvmdata/bin/hello.sh
+50:51 step 2: run chmod 755 bin/hello.sh && bin/hello.sh > built.txt
+50:51 step 3: run i=0; while [ $i -lt 20000 ]; do printf 'UVM-DEL%sMARKER %d\n' ETED- $i; i=$((i + 1)); done > scratch.txt && sync
+50:51 step 4: run rm scratch.txt && sync
+50:51 layer uvmdata cleared of what the steps deleted
+50:51 built local/disks:latest in 56.5 s
+50:51 local/disks:latest
+50:51 real	0m56.626s
+PASS: first build 1, nothing deleted in uvm-home/images/local_disks+latest/disks/uvmdata.img
+== first build 2, 15:51:05
+51:42 layer uvmdata cleared of what the steps deleted
+51:42 real	0m36.674s
+PASS: first build 2, nothing deleted in uvm-home/images/local_disks+latest/disks/uvmdata.img
+== first build 3, 15:51:45
+52:24 layer uvmdata cleared of what the steps deleted
+52:24 real	0m39.240s
+PASS: first build 3, nothing deleted in uvm-home/images/local_disks+latest/disks/uvmdata.img
+== first build 4, 15:52:27
+53:06 layer uvmdata cleared of what the steps deleted
+53:06 real	0m38.827s
+PASS: first build 4, nothing deleted in uvm-home/images/local_disks+latest/disks/uvmdata.img
+== first build 5, 15:53:09
+53:43 layer uvmdata cleared of what the steps deleted
+53:43 real	0m34.689s
+PASS: first build 5, nothing deleted in uvm-home/images/local_disks+latest/disks/uvmdata.img
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-44.sh: line 10: 11114 Terminated: 15          ( while sleep 0.1; do
+    pgrep -lf '^/usr/bin/hdiutil|diskimages-helper|diskimagesiod';
+done > seen.txt )
+PASS: no hdiutil at work ()
+hello from macOS 15.8.3 recovery, x86_64
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk0s1 on /Volumes/uvmdata (hfs, local, read-only)
+/dev/disk2s1 on /Volumes/uvmwork (hfs, local, journaled)
+hello from macOS 15.8.3 recovery, x86_64
+total 24
+drwxr-xr-x  9 root  wheel  374 Dec 25 15:53 .
+drwxr-xr-x  4 root  wheel  176 Dec 25 15:53 ..
+drwxr-xr-x  3 root  wheel  102 Dec 25 15:53 bin
+-rw-r--r--  1 root  wheel   41 Dec 25 15:53 built.txt
+-rw-r--r--  1 root  wheel   16 Dec 25 15:53 uvm-layer.json
+-rw-r--r--  1 root  wheel    0 Dec 25 15:53 uvm-session
+drwxr-xr-x  2 root  wheel   68 Dec 25 15:53 work
+written
+timing: image 0.00s, clone 0.02s, start (vmm) 3.00s, boot 0.06s, command 2.62s, stop 0.47s, total 6.18s
+boot timeline: kernel at +0.94s, agent started +1.96s, agent answered +3.06s (macOS 15.8.3)
+uvm-vmm: uvm's own preparation 0.03 s, uvm-start to the guest agent's answer 2.90 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+PASS: run 1 (7)
+hello from macOS 15.8.3 recovery, x86_64
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk0s1 on /Volumes/uvmdata (hfs, local, read-only)
+/dev/disk2s1 on /Volumes/uvmwork (hfs, local, journaled)
+hello from macOS 15.8.3 recovery, x86_64
+total 24
+drwxr-xr-x  9 root  wheel  374 Dec 25 15:53 .
+drwxr-xr-x  4 root  wheel  176 Dec 25 15:53 ..
+drwxr-xr-x  3 root  wheel  102 Dec 25 15:53 bin
+-rw-r--r--  1 root  wheel   41 Dec 25 15:53 built.txt
+-rw-r--r--  1 root  wheel   16 Dec 25 15:53 uvm-layer.json
+-rw-r--r--  1 root  wheel    0 Dec 25 15:53 uvm-session
+drwxr-xr-x  2 root  wheel   68 Dec 25 15:53 work
+written
+timing: image 0.00s, clone 0.01s, start (vmm) 3.81s, boot 0.07s, command 3.53s, stop 0.76s, total 8.18s
+boot timeline: kernel at +1.70s, agent started +3.25s, agent answered +3.88s (macOS 15.8.3)
+uvm-vmm: uvm's own preparation 0.24 s, uvm-start to the guest agent's answer 3.53 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+PASS: run 2 (7)
+base: host-files:15.8.3@sha256:988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553 (each Mac with build 24H241 makes it from its own macOS; not pus
+layer files (no file of the base's, nothing under System/Library or dyld):
+disk uvmdata: 4 files
+  /bin/hello.sh (100 bytes, sha256 0707432f9b26)
+  /built.txt (41 bytes, sha256 cada9d35571c)
+  /uvm-layer.json (16 bytes, sha256 79e1edf94c61)
+  /uvm-session (0 bytes, sha256 e3b0c44298fc)
+dry run: nothing uploaded
+== Apple's tools, now with hdiutil
+131072 -rw-r--r--  1 runner  staff  67108864 Dec 25 15:54 theirs.img
+** Checking extended attributes file.
+** Checking volume bitmap.
+** Checking volume information.
+** The volume theirs appears to be OK.
+/dev/disk2s1 on /Users/runner/work/macos-uvm/macos-uvm/out/mnt-theirs (hfs, local, journaled, nobrowse)
+.fseventsd hello.sh new1 new2 new3 new4 new5 new6 new7 new8 new9 uvm.yaml ** The volume theirs appears to be OK.
+PASS: fsck_hfs agrees with theirs after writing
+journal 800021004846534a 00000001 524288 (1246645368, 305419896, 89088, 89088, 524288, 8192, 158511275, 512, 403097)
+2216 -rw-------  1 runner  staff  1088626688 Dec 25 15:53 layer.img
+** Checking extended attributes file.
+** Checking volume bitmap.
+** Checking volume information.
+** The volume uvmdata appears to be OK.
+/dev/disk2s1 on /Users/runner/work/macos-uvm/macos-uvm/out/mnt-layer (hfs, local, journaled, nobrowse)
+.fseventsd bin built.txt new1 new2 new3 new4 new5 new6 new7 new8 new9 uvm-layer.json uvm-session work ** The volume uvmdata appears to be OK.
+PASS: fsck_hfs agrees with layer after writing
+journal 800021004846534a 00000001 8388608 (1246645368, 305419896, 828928, 828928, 8388608, 98304, 155254824, 512, 11)
+144 -rw-------  1 runner  staff  8605044736 Dec 25 15:53 work.img
+** Checking extended attributes file.
+** Checking volume bitmap.
+** Checking volume information.
+** The volume uvmwork appears to be OK.
+/dev/disk2s1 on /Users/runner/work/macos-uvm/macos-uvm/out/mnt-work (hfs, local, journaled, nobrowse)
+.fseventsd new1 new2 new3 new4 new5 new6 new7 new8 new9 ** The volume uvmwork appears to be OK.
+PASS: fsck_hfs agrees with work after writing
+journal 800021004846534a 00000001 8388608 (1246645368, 305419896, 218624, 218624, 8388608, 98304, 178920154, 512, 3)
+[exit 0 after 455 s]

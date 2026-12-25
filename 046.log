@@ -1,0 +1,141 @@
+== 46
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c hfsclean.c
+Building for debugging...
+[227/230] Compiling UVMVirtualization Builder.swift
+[239/243] Compiling uvm RecoveryBuilder.swift
+Build of product 'uvm' complete! (66.55s)
+real	1m7.758s
+16:01:04
+16:01:04   7.4   0:01.93 /opt/hca/hosted-compute-agent|  5.5   0:22.94 /sbin/launchd|  3.0   0:02.21 /usr/libexec/syspolicyd| 
+16:01:08  95.3   0:02.63 awk -v ours /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/cache/host|  4.6   0:20.44 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FS|  4.1   1:07.36 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.fram| listing this Mac's macOS (full), some seconds the first time
+16:01:11  93.8   0:01.41 (find)| 10.5   1:07.42 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.fram|  5.8   0:15.82 /Users/runner/actions-runner/cached/bin/Runner.Worker spawnclient 143 146| listing this Mac's macOS (full), some seconds the first time
+16:01:14 222.6   0:05.66 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/hostbase/build/host| 16.5   1:43.52 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd2501795029|  1.6   0:12.41 /usr/libexec/dasd| listing this Mac's macOS (full), some seconds the first time
+16:01:20 250.1   0:18.81 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/hostbase/build/host| 19.5   1:44.84 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd2501795029|  5.0   0:00.03 (git)| listing this Mac's macOS (full), some seconds the first time
+16:01:26 330.9   0:39.23 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/hostbase/build/host| 28.4   1:08.04 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.fram|  3.6   0:00.43 /usr/libexec/amfid| listing this Mac's macOS (full), some seconds the first time
+16:01:31  82.3   0:46.69 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/hostbase/build/host| 35.2   1:45.37 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd2501795029|  2.6   1:08.54 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.fram| listing this Mac's macOS (full), some seconds the first time
+16:01:34  85.9   0:49.60 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/hostbase/build/host|  4.0   1:46.19 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd2501795029|  3.3   0:23.21 /sbin/launchd| listing this Mac's macOS (full), some seconds the first time
+build: 0
+listing this Mac's macOS (full), some seconds the first time
+base host-files:15.8.3@sha256:988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553 ready after 31.4 s
+making the layer of Apple's services (code-signing) from this Mac's base
+built local/code-signing:latest in 32.0 s
+local/code-signing:latest
+s1
+there after 60 halves of a second
+/bin/ls: CSSMERR_TP_NOT_TRUSTED
+In architecture: x86_64
+changed: CSSMERR_TP_NOT_TRUSTED
+In architecture: x86_64
+good 1, changed 1
+real	0m42.176s
+FAIL: code-signing 1
+PID	Status	Label
+28	0	com.github.uvm.net
+30	0	com.github.uvm.agent
+-	0	com.apple.trustd
+42	0	com.apple.bsd.dirhelper
+37	0	com.apple.MobileFileIntegrity
+29	0	com.github.uvm.dns
+s2
+there after 60 halves of a second
+/bin/ls: CSSMERR_TP_NOT_TRUSTED
+In architecture: x86_64
+changed: CSSMERR_TP_NOT_TRUSTED
+In architecture: x86_64
+good 1, changed 1
+real	0m39.023s
+FAIL: code-signing 2
+PID	Status	Label
+29	0	com.github.uvm.net
+31	0	com.github.uvm.agent
+-	0	com.apple.trustd
+42	0	com.apple.bsd.dirhelper
+37	0	com.apple.MobileFileIntegrity
+30	0	com.github.uvm.dns
+16:03:08
+16:03:08  62.5   0:13.86 /usr/libexec/storagekitd| 39.9   0:00.19 (rm)| 14.8   0:00.22 (diskutil)| 
+build: 0
+listing this Mac's macOS (full), some seconds the first time
+base host-files:15.8.3@sha256:988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553 ready after 0.3 s
+making the layer of Apple's services (runner) from this Mac's base
+built local/runner:latest in 0.5 s
+local/runner:latest
+s1
+there after 60 halves of a second
+Could not print domain: 141: Reentrancy avoided
+Could not print domain: 141: Reentrancy avoided
+Could not print domain: 141: Reentrancy avoided
+0 of 3
+security: SecKeychainCopySearchList: One or more parameters passed to a function were not valid.
+real	0m37.294s
+FAIL: runner 1
+PID	Status	Label
+42	0	com.apple.securityd
+33	0	com.github.uvm.net
+36	0	com.github.uvm.agent
+-	0	com.apple.trustd
+48	0	com.apple.bsd.dirhelper
+35	0	com.github.uvm.dns
+s2
+there after 60 halves of a second
+Could not print domain: 141: Reentrancy avoided
+Could not print domain: 141: Reentrancy avoided
+Could not print domain: 141: Reentrancy avoided
+0 of 3
+security: SecKeychainCopySearchList: One or more parameters passed to a function were not valid.
+real	0m39.897s
+FAIL: runner 2
+PID	Status	Label
+40	0	com.apple.securityd
+33	0	com.github.uvm.net
+35	0	com.github.uvm.agent
+-	0	com.apple.trustd
+47	0	com.apple.bsd.dirhelper
+34	0	com.github.uvm.dns
+16:04:38
+16:04:38  44.7   0:00.46 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 -C /Users/runner/work/| 32.3   0:00.13 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github| 20.4   0:00.26 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-46.sh| listing this Mac's macOS (full), some seconds the first time
+build: 0
+listing this Mac's macOS (full), some seconds the first time
+base host-files:15.8.3@sha256:988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553 ready after 0.3 s
+making the layer of Apple's services (network, disk-images) from this Mac's base
+built local/disk-images:latest in 0.7 s
+local/disk-images:latest
+s1
+there after 60 halves of a second
+hdiutil: attach failed - Device not configured
+cat: /Volumes/t/a: No such file or directory
+attached 
+real	0m44.986s
+FAIL: disk-images 1
+PID	Status	Label
+-	0	com.apple.hdiejectd
+-	0	com.apple.storagekitd
+33	0	com.github.uvm.net
+-	0	com.apple.diskimagesiod
+69	0	com.github.uvm.network
+-	0	com.apple.mDNSResponderHelper.reloaded
+41	0	com.apple.configd
+35	0	com.github.uvm.agent
+51	0	com.apple.notifyd
+-	0	com.apple.mDNSResponder.reloaded
+34	0	com.github.uvm.dns
+s2
+there after 60 halves of a second
+hdiutil: attach failed - Device not configured
+cat: /Volumes/t/a: No such file or directory
+attached 
+real	0m44.233s
+FAIL: disk-images 2
+PID	Status	Label
+-	0	com.apple.hdiejectd
+-	0	com.apple.storagekitd
+29	0	com.github.uvm.net
+-	0	com.apple.diskimagesiod
+65	0	com.github.uvm.network
+-	0	com.apple.mDNSResponderHelper.reloaded
+38	0	com.apple.configd
+31	0	com.github.uvm.agent
+46	0	com.apple.notifyd
+-	0	com.apple.mDNSResponder.reloaded
+30	0	com.github.uvm.dns
+[exit 0 after 418 s]

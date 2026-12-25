@@ -1,0 +1,48 @@
+== 47
+make: `build/hostfs' is up to date.
+ROW live-f1        25.22 25.32 5.04 | guest: start 4.531111 
+live-f1: launchd after 80 halves of a second
+live-f1: drwxrwxrwt  2 root  wheel  0 Dec 25 16:06 /private/var/db/mds
+live-f1: drwxr-xr-x  2 root  wheel  0 Dec 25 16:07 /private/var/protected/trustd/private
+live-f1: drwxr-xr-x  2 root  wheel  0 Dec 25 16:07 /private/var/root/Library/Keychains
+live-f1: drwxr-xr-x  2 root  wheel  0 Dec 25 16:06 /System/Volumes/Data/Library/Keychains
+live-f1: uid=282(_trustd) gid=282(_trustd) groups=282(_trustd)
+live-f1: Bootstrap failed: 141: Reentrancy avoided
+live-f1: com.apple.trustd: 141
+live-f1: Bootstrap failed: 141: Reentrancy avoided
+live-f1: com.apple.securityd: 141
+live-f1: Bootstrap failed: 141: Reentrancy avoided
+live-f1: com.apple.MobileFileIntegrity: 141
+live-f1: /bin/ls: CSSMERR_TP_NOT_TRUSTED
+live-f1: In architecture: x86_64
+live-f1: codesign -v: 1
+live-f1: /tmp/changed: CSSMERR_TP_NOT_TRUSTED
+live-f1: In architecture: x86_64
+live-f1: a changed copy: 1
+live-f1: security: SecKeychainCopySearchList: One or more parameters passed to a function were not valid.
+com.apple.xpc.launchd|2026-12-25 16:06:58.185846 (restore-datapartition) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 16:07:00.737938 (rc.cdrom) <Notice>: optional boot task not present
+ROW small-f1       12.21 12.45 6.16 | guest: start 5.446782 
+small-f1: launchd after 80 halves of a second
+small-f1: drwxrwxrwt  2 root  wheel  0 Dec 25 16:07 /private/var/db/mds
+small-f1: drwxr-xr-x  2 root  wheel  0 Dec 25 16:08 /private/var/protected/trustd/private
+small-f1: drwxr-xr-x  2 root  wheel  0 Dec 25 16:08 /private/var/root/Library/Keychains
+small-f1: drwxr-xr-x  2 root  wheel  0 Dec 25 16:08 /System/Volumes/Data/Library/Keychains
+small-f1: uid=282(_trustd) gid=282(_trustd) groups=282(_trustd)
+small-f1: Bootstrap failed: 141: Reentrancy avoided
+small-f1: com.apple.trustd: 141
+small-f1: Bootstrap failed: 141: Reentrancy avoided
+small-f1: com.apple.securityd: 141
+small-f1: Bootstrap failed: 141: Reentrancy avoided
+small-f1: com.apple.MobileFileIntegrity: 141
+small-f1: /bin/ls: unknown error -2147409622=ffffffff8001212a
+small-f1: In architecture: x86_64
+small-f1: codesign -v: 1
+small-f1: /tmp/changed: unknown error -2147409622=ffffffff8001212a
+small-f1: In architecture: x86_64
+small-f1: a changed copy: 1
+small-f1: security: SecKeychainCopySearchList: unknown error -50=ffffffffffffffce
+com.apple.xpc.launchd|2026-12-25 16:08:00.232412 (restore-datapartition) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 16:08:01.729099 (rc.cdrom) <Notice>: optional boot task not present
+com.apple.xpc.launchd|2026-12-25 16:08:02.000315 (dirs_cleaner) <Notice>: Skippi[System Event] [11068779486] [INFO] [Subsystem: launchd] [Event: restore-datapartition] Doing boot task
+[exit 1 after 141 s]

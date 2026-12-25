@@ -1,0 +1,21 @@
+== 43
+make: `build/hostfs' is up to date.
+lrwxr-xr-x  1 root  wheel  75 Nov  5 07:31 /sbin/mount_virtiofs -> ../System/Library/Filesystems/virtiofs.fs/Contents/Resources/mount_virtiofs
+drwxr-xr-x  3 root  wheel  96 Nov  5 07:31 /System/Library/Filesystems/virtiofs.fs
+/Users/runner/Library/Caches/macos-uvm/host/24H241-47dbcd6e03c0
+{"kind": "host-recipe", "macOS": "15.8.3", "build": "24H241", "arch": "x86_64", "files": "small", "system": "382e5615cc2eca1f2b6beb06d421b6d48e95bb4cc29171a2680ae2ac825f5351", "kernel": "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9
+ROW small-w3       3.27 3.52 3.07 | guest: start 2.360803 pr
+
+real	0m1.577s
+virtio-fs on /src (AppleVirtIOFS, nodev, nosuid)
+virtio-fs on /System/Volumes/Data/opt/ro (AppleVirtIOFS, nodev, nosuid)
+from-the-mac
+PASS: small-w3
+ROW small-w4       3.41 3.61 3.25 | guest: start 2.570814 pr
+
+real	0m0.862s
+virtio-fs on /src (AppleVirtIOFS, nodev, nosuid)
+virtio-fs on /System/Volumes/Data/opt/ro (AppleVirtIOFS, nodev, nosuid)
+from-the-mac
+PASS: small-w4
+[exit 0 after 21 s]

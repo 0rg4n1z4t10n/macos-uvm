@@ -1,0 +1,128 @@
+== 40
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+MAC 16d0da22b60e 24H241 sealed: Yes made Dec 14 08:41:03 2026 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; 
+RECIPE {"kind": "host-recipe", "macOS": "15.8.3", "build": "24H241", "arch": "x86_64", "files": "full", "system": "988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553", "kernel": "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c"}
+RECIPE {"kind": "host-recipe", "macOS": "15.8.3", "build": "24H241", "arch": "x86_64", "files": "small", "system": "877796b15318556de28fdc488470118ef3e709fdeb18e299fbf6390f5b95ac43", "kernel": "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c"}
+Building for debugging...
+[224/231] Compiling UVMVirtualization Builder.swift
+[237/241] Compiling uvm RecoveryBuilder.swift
+Build of product 'uvm' complete! (72.31s)
+real	1m30.702s
+listing this Mac's macOS (full), some seconds the first time
+base host-files:15.8.3@sha256:988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553 ready after 0.2 s
+layer xplain made anew from its files
+built local/plain:latest in 47.7 s
+local/plain:latest
+real	0m47.696s
+from-the-mac
+virtio-fs on /src (AppleVirtIOFS, nodev, nosuid)
+real	0m4.726s
+PASS: -v at /src: both ways
+listing this Mac's macOS (full), some seconds the first time
+base host-files:15.8.3@sha256:988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553 ready after 0.2 s
+making the layer of Apple's services (code-signing) from this Mac's base
+layer xcode made anew from its files
+built local/code-signing:latest in 26.7 s
+local/code-signing:latest
+real	0m26.710s
+60 halves of a second
+/sbin/launchd.apple
+/bin/ls: CSSMERR_TP_NOT_TRUSTED
+In architecture: x86_64
+changed: CSSMERR_TP_NOT_TRUSTED
+In architecture: x86_64
+good 1, changed 1
+timing: image 0.00s, clone 0.01s, start (vmm) 2.74s, boot 0.01s, command 39.58s, stop 0.53s, total 42.89s
+boot timeline: kernel at +1.39s, agent started +2.50s, agent answered +2.75s (macOS 15.8.3)
+uvm-vmm: uvm's own preparation 0.03 s, uvm-start to the guest agent's answer 2.50 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+real	0m43.130s
+FAIL: code-signing 1
+60 halves of a second
+/sbin/launchd.apple
+/bin/ls: CSSMERR_TP_NOT_TRUSTED
+In architecture: x86_64
+changed: CSSMERR_TP_NOT_TRUSTED
+In architecture: x86_64
+good 1, changed 1
+timing: image 0.01s, clone 0.03s, start (vmm) 2.88s, boot 0.03s, command 39.83s, stop 0.64s, total 43.42s
+boot timeline: kernel at +1.21s, agent started +2.21s, agent answered +2.91s (macOS 15.8.3)
+uvm-vmm: uvm's own preparation 0.03 s, uvm-start to the guest agent's answer 2.78 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (1 ms)
+real	0m43.623s
+FAIL: code-signing 2
+listing this Mac's macOS (full), some seconds the first time
+base host-files:15.8.3@sha256:988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553 ready after 0.2 s
+making the layer of Apple's services (network, disk-images) from this Mac's base
+layer xdisk made anew from its files
+built local/disk-images:latest in 27.0 s
+local/disk-images:latest
+real	0m26.994s
+60 halves of a second
+timing: image 0.00s, clone 0.01s, start (vmm) 2.51s, boot 0.09s, command 44.70s, stop 0.29s, total 47.61s
+boot timeline: kernel at +1.36s, agent started +2.35s, agent answered +2.60s (macOS 15.8.3)
+uvm-vmm: uvm's own preparation 0.03 s, uvm-start to the guest agent's answer 2.39 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+real	0m47.844s
+FAIL: disk-images 1
+60 halves of a second
+timing: image 0.00s, clone 0.01s, start (vmm) 2.73s, boot 0.02s, command 43.81s, stop 0.29s, total 46.89s
+boot timeline: kernel at +1.16s, agent started +2.26s, agent answered +2.74s (macOS 15.8.3)
+uvm-vmm: uvm's own preparation 0.04 s, uvm-start to the guest agent's answer 2.54 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+real	0m47.153s
+FAIL: disk-images 2
+listing this Mac's macOS (full), some seconds the first time
+base host-files:15.8.3@sha256:988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553 ready after 0.3 s
+making the layer of Apple's services (runner) from this Mac's base
+layer xrunner made anew from its files
+built local/runner:latest in 26.8 s
+local/runner:latest
+real	0m26.793s
+60 halves of a second
+Could not print domain: 141: Reentrancy avoided
+Could not print domain: 141: Reentrancy avoided
+Could not print domain: 141: Reentrancy avoided
+0 of 3
+security: SecKeychainCopySearchList: One or more parameters passed to a function were not valid.
+   4 /usr/local/uvm/uvm-init
+   2 sort
+   2 /usr/local/uvm/uvm-net
+   1 uniq
+   1 ps
+   1 head
+   1 /usr/sbin/securityd
+   1 /usr/libexec/dirhelper
+   1 /usr/libexec/configd
+   1 /sbin/launchd.apple
+   1 /bin/sh
+timing: image 0.00s, clone 0.01s, start (vmm) 3.01s, boot 0.04s, command 40.99s, stop 0.27s, total 44.33s
+boot timeline: kernel at +0.82s, agent started +1.97s, agent answered +3.04s (macOS 15.8.3)
+uvm-vmm: uvm's own preparation 0.04 s, uvm-start to the guest agent's answer 2.87 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+real	0m44.538s
+FAIL: runner 1
+60 halves of a second
+Could not print domain: 141: Reentrancy avoided
+Could not print domain: 141: Reentrancy avoided
+Could not print domain: 141: Reentrancy avoided
+0 of 3
+security: SecKeychainCopySearchList: One or more parameters passed to a function were not valid.
+   4 /usr/local/uvm/uvm-init
+   2 sort
+   2 /usr/local/uvm/uvm-net
+   1 uniq
+   1 ps
+   1 head
+   1 /usr/sbin/securityd
+   1 /usr/libexec/dirhelper
+   1 /usr/libexec/configd
+   1 /sbin/launchd.apple
+   1 /bin/sh
+timing: image 0.00s, clone 0.01s, start (vmm) 2.67s, boot 0.02s, command 40.93s, stop 0.30s, total 43.95s
+boot timeline: kernel at +0.74s, agent started +1.90s, agent answered +2.69s (macOS 15.8.3)
+uvm-vmm: uvm's own preparation 0.03 s, uvm-start to the guest agent's answer 2.59 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+real	0m44.363s
+FAIL: runner 2
+[exit 0 after 560 s]

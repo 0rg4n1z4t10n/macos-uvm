@@ -1,0 +1,51 @@
+== 39
+make: `build/hostfs' is up to date.
+/Users/runner/Library/Caches/macos-uvm/host/24H241-b39835b3212f
+/Users/runner/Library/Caches/macos-uvm/host/24H241-ada513585f23
+ROW live-w3        2.66 2.76 2.49 | guest: start 1.929879 pr
+
+real	0m0.078s
+/dev/disk0s1 on / (hfs, local, noatime)
+devfs on /dev (devfs, local, nobrowse)
+virtio-fs on /src (AppleVirtIOFS, nodev, nosuid)
+virtio-fs on /System/Volumes/Data/opt/ro (AppleVirtIOFS, nodev, nosuid)
+/dev/disk0s1    29Gi    23Gi   5.8Gi    81%    465k  4.3G    0%   /
+from-the-mac
+314572800 bytes transferred in 10.770350 secs (29207296 bytes/sec)
+mine
+ls: /.hotfiles*: No such file or directory
+PASS: live-w3: a shared folder at /src, both ways
+PASS: live-w3: :ro at /opt/ro
+PASS: live-w3: files in /usr/local
+614616 -rw-------  1 runner  staff  31126679194 Dec 25 15:17 vm-live-w3/disk.writes
+ROW small-w1       3.93 4.08 2.31 | guest: start 1.846647 pr
+
+real	0m0.074s
+/bin/sh: mount_virtiofs: command not found
+/dev/disk0s1 on / (hfs, local, noatime)
+devfs on /dev (devfs, local, nobrowse)
+/dev/disk0s1    13Gi   7.0Gi   5.9Gi    55%     41k  4.3G    0%   /
+cat: /src/a: No such file or directory
+314572800 bytes transferred in 9.446750 secs (33299579 bytes/sec)
+mine
+ls: /.hotfiles*: No such file or directory
+FAIL: small-w1: a shared folder at /src, both ways
+PASS: small-w1: :ro at /opt/ro
+PASS: small-w1: files in /usr/local
+614696 -rw-------  1 runner  staff  13827657846 Dec 25 15:17 vm-small-w1/disk.writes
+ROW small-w2       2.72 2.87 2.62 | guest: start 2.081062 pr
+
+real	0m0.077s
+/bin/sh: mount_virtiofs: command not found
+/dev/disk0s1 on / (hfs, local, noatime)
+devfs on /dev (devfs, local, nobrowse)
+/dev/disk0s1    13Gi   7.0Gi   5.9Gi    55%     41k  4.3G    0%   /
+cat: /src/a: No such file or directory
+314572800 bytes transferred in 9.145708 secs (34395675 bytes/sec)
+mine
+ls: /.hotfiles*: No such file or directory
+FAIL: small-w2: a shared folder at /src, both ways
+PASS: small-w2: :ro at /opt/ro
+PASS: small-w2: files in /usr/local
+614696 -rw-------  1 runner  staff  13827657846 Dec 25 15:17 vm-small-w2/disk.writes
+[exit 0 after 64 s]

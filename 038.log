@@ -1,0 +1,141 @@
+== 38
+make: `build/hostfs' is up to date.
+ROW live-t1        24.65 24.93 2.73 | guest: start 2.009420 
+uvmctl: timed out
+live-t1: <key>EnablePressuredExit</key><key>EnableTransactions</key><key>EnvironmentVariables</key><key>Label</key><key>MachServices</key><key>POSIXSpawnType</key><key>ProgramArguments</key><key>Umask
+live-t1: UserName: _trustd
+live-t1: GroupName: /tmp/com.apple.trustd.plist: Could not extract value, error: No value at that key path or invalid key path: GroupName
+live-t1: HomeDirectory: /tmp/com.apple.trustd.plist: Could not extract value, error: No value at that key path or invalid key path: HomeDirectory
+live-t1: WorkingDirectory: /tmp/com.apple.trustd.plist: Could not extract value, error: No value at that key path or invalid key path: WorkingDirectory
+live-t1: SandboxProfile: /tmp/com.apple.trustd.plist: Could not extract value, error: No value at that key path or invalid key path: SandboxProfile
+live-t1: Program: /tmp/com.apple.trustd.plist: Could not extract value, error: No value at that key path or invalid key path: Program
+live-t1: id: _trustd: no such user
+live-t1: grep: /etc/master.passwd: No such file or directory
+live-t1: /etc/passwd:_trustd:*:282:282:trustd:/var/empty:/usr/bin/false
+live-t1: /etc/group:_trustd:*:282:_trustd
+live-t1: ls: /private/var/db/trustd: No such file or directory
+live-t1: ls: /private/var/protected: No such file or directory
+live-t1: ls: /private/var/protected/trustd: No such file or directory
+live-t1: ls: /private/var/protected/trustd/private: No such file or directory
+live-t1: drwxr-xr-x  2 0  wheel  0 Dec 25 15:13 /private/var/empty
+live-t1: root_device on / (hfs, local, read-only)
+live-t1: devfs on /dev (devfs, local, nobrowse)
+live-t1: tmpfs on /System/Volumes/Data (tmpfs, local)
+live-t1: tmpfs on /Volumes (tmpfs, local)
+live-t1: == as it is
+live-t1: 	path = /System/Volumes/Data/private/tmp/com.apple.trustd.plist
+live-t1: 	state = not running
+live-t1: 	program = /usr/libexec/trustd
+live-t1: 		DEBUGSCOPE => -policy-node,policy-set,policy,alloc,trust,bind,profile,trace,dbconn,OTR,serverxpc,sqlite3,error_thee_well
+live-t1: 	username = _trustd
+live-t1: 	runs = 1
+live-t1: 	last exit code = 78: EX_CONFIG
+live-t1: 	spawn type = adaptive (6)
+live-t1: 78: Function not implemented
+live-t1: == without UserName GroupName
+live-t1: 	path = /System/Volumes/Data/private/tmp/com.apple.trustd.plist
+live-t1: 	state = not running
+live-t1: 	program = /usr/libexec/trustd
+live-t1: 		DEBUGSCOPE => -policy-node,policy-set,policy,alloc,trust,bind,profile,trace,dbconn,OTR,serverxpc,sqlite3,error_thee_well
+live-t1: 	runs = 1
+live-t1: 	last exit code = 1
+live-t1: 	spawn type = adaptive (6)
+live-t1: == without SandboxProfile
+live-t1: 	path = /System/Volumes/Data/private/tmp/com.apple.trustd.plist
+live-t1: 	state = not running
+live-t1: 	program = /usr/libexec/trustd
+live-t1: 		DEBUGSCOPE => -policy-node,policy-set,policy,alloc,trust,bind,profile,trace,dbconn,OTR,serverxpc,sqlite3,error_thee_well
+live-t1: 	username = _trustd
+live-t1: 	runs = 1
+live-t1: 	last exit code = 78: EX_CONFIG
+live-t1: 	spawn type = adaptive (6)
+live-t1: == without UserName GroupName SandboxProfile HomeDirectory WorkingDirectory
+live-t1: 	path = /System/Volumes/Data/private/tmp/com.apple.trustd.plist
+live-t1: 	state = not running
+live-t1: 	program = /usr/libexec/trustd
+live-t1: 		DEBUGSCOPE => -policy-node,policy-set,policy,alloc,trust,bind,profile,trace,dbconn,OTR,serverxpc,sqlite3,error_thee_well
+live-t1: 	runs = 1
+live-t1: 	last exit code = 1
+live-t1: 	spawn type = adaptive (6)
+live-t1: chown: _trustd: illegal user name
+live-t1: == with its folder
+live-t1: 	path = /System/Volumes/Data/private/tmp/com.apple.trustd.plist
+live-t1: 	state = not running
+live-t1: 	program = /usr/libexec/trustd
+live-t1: 		DEBUGSCOPE => -policy-node,policy-set,policy,alloc,trust,bind,profile,trace,dbconn,OTR,serverxpc,sqlite3,error_thee_well
+live-t1: 	username = _trustd
+live-t1: 	runs = 1
+live-t1: 	last exit code = 78: EX_CONFIG
+live-t1: 	spawn type = adaptive (6)
+live-t1: /bin/sh: line 11:  5035 Terminated: 15          codesign -v /bin/ls
+live-t1: codesign -v: 143
+live-t1: by hand: 0
+ROW rec-t1         2.15 2.22 2.04 | guest: start 1.638290 pr
+uvmctl: timed out
+rec-t1: <key>EnablePressuredExit</key><key>EnableTransactions</key><key>EnvironmentVariables</key><key>Label</key><key>MachServices</key><key>POSIXSpawnType</key><key>ProgramArguments</key><key>Umask<
+rec-t1: UserName: _trustd
+rec-t1: GroupName: /tmp/com.apple.trustd.plist: Could not extract value, error: No value at that key path or invalid key path: GroupName
+rec-t1: HomeDirectory: /tmp/com.apple.trustd.plist: Could not extract value, error: No value at that key path or invalid key path: HomeDirectory
+rec-t1: WorkingDirectory: /tmp/com.apple.trustd.plist: Could not extract value, error: No value at that key path or invalid key path: WorkingDirectory
+rec-t1: SandboxProfile: /tmp/com.apple.trustd.plist: Could not extract value, error: No value at that key path or invalid key path: SandboxProfile
+rec-t1: Program: /tmp/com.apple.trustd.plist: Could not extract value, error: No value at that key path or invalid key path: Program
+rec-t1: uid=282(_trustd) gid=282(_trustd) groups=282(_trustd)
+rec-t1: 140
+rec-t1: /etc/passwd:_trustd:*:282:282:trustd:/var/empty:/usr/bin/false
+rec-t1: /etc/group:_trustd:*:282:_trustd
+rec-t1: ls: /private/var/db/trustd: No such file or directory
+rec-t1: drwxr-xr-x  2 root  wheel   0 Dec 25 15:15 /private/var/empty
+rec-t1: drwxr-xr-x  3 root  wheel  88 Dec 25 15:15 /private/var/protected
+rec-t1: drwxr-xr-x  3 root  wheel  88 Dec 25 15:15 /private/var/protected/trustd
+rec-t1: drwxr-xr-x  2 root  wheel   0 Dec 25 15:15 /private/var/protected/trustd/private
+rec-t1: root_device on / (hfs, local, read-only)
+rec-t1: devfs on /dev (devfs, local, nobrowse)
+rec-t1: tmpfs on /System/Volumes/Data (tmpfs, local)
+rec-t1: tmpfs on /Volumes (tmpfs, local)
+rec-t1: == as it is
+rec-t1: 	path = /System/Volumes/Data/private/tmp/com.apple.trustd.plist
+rec-t1: 	state = not running
+rec-t1: 	program = /usr/libexec/trustd
+rec-t1: 		DEBUGSCOPE => -policy-node,policy-set,policy,alloc,trust,bind,profile,trace,dbconn,OTR,serverxpc,sqlite3,error_thee_well
+rec-t1: 	username = _trustd
+rec-t1: 	runs = 1
+rec-t1: 	last exit code = 1
+rec-t1: 	spawn type = adaptive (6)
+rec-t1: 78: Function not implemented
+rec-t1: == without UserName GroupName
+rec-t1: 	path = /System/Volumes/Data/private/tmp/com.apple.trustd.plist
+rec-t1: 	state = not running
+rec-t1: 	program = /usr/libexec/trustd
+rec-t1: 		DEBUGSCOPE => -policy-node,policy-set,policy,alloc,trust,bind,profile,trace,dbconn,OTR,serverxpc,sqlite3,error_thee_well
+rec-t1: 	runs = 1
+rec-t1: 	last exit code = 1
+rec-t1: 	spawn type = adaptive (6)
+rec-t1: == without SandboxProfile
+rec-t1: 	path = /System/Volumes/Data/private/tmp/com.apple.trustd.plist
+rec-t1: 	state = not running
+rec-t1: 	program = /usr/libexec/trustd
+rec-t1: 		DEBUGSCOPE => -policy-node,policy-set,policy,alloc,trust,bind,profile,trace,dbconn,OTR,serverxpc,sqlite3,error_thee_well
+rec-t1: 	username = _trustd
+rec-t1: 	runs = 1
+rec-t1: 	last exit code = 1
+rec-t1: 	spawn type = adaptive (6)
+rec-t1: == without UserName GroupName SandboxProfile HomeDirectory WorkingDirectory
+rec-t1: 	path = /System/Volumes/Data/private/tmp/com.apple.trustd.plist
+rec-t1: 	state = not running
+rec-t1: 	program = /usr/libexec/trustd
+rec-t1: 		DEBUGSCOPE => -policy-node,policy-set,policy,alloc,trust,bind,profile,trace,dbconn,OTR,serverxpc,sqlite3,error_thee_well
+rec-t1: 	runs = 1
+rec-t1: 	last exit code = 1
+rec-t1: 	spawn type = adaptive (6)
+rec-t1: == with its folder
+rec-t1: 	path = /System/Volumes/Data/private/tmp/com.apple.trustd.plist
+rec-t1: 	state = not running
+rec-t1: 	program = /usr/libexec/trustd
+rec-t1: 		DEBUGSCOPE => -policy-node,policy-set,policy,alloc,trust,bind,profile,trace,dbconn,OTR,serverxpc,sqlite3,error_thee_well
+rec-t1: 	username = _trustd
+rec-t1: 	runs = 1
+rec-t1: 	last exit code = 1
+rec-t1: 	spawn type = adaptive (6)
+rec-t1: codesign -v: 0
+rec-t1: by hand: 0
+[exit 127 after 366 s]

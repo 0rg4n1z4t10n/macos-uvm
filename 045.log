@@ -1,0 +1,114 @@
+== 45
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c hfsclean.c
+/etc/nologin
+/etc/sysctl.conf
+/Library/Apple/usr/libexec/rpmuxd
+/private/etc/com.apple.xpc.launchd.limits.plist
+/usr/libexec/rpmuxd
+/usr/libexec/xpcproxy
+<key>rc.cdrom</key>
+<key>rc.netboot</key>
+<key>rc.server</key>
+<key>rc.trampoline</key>
+<string>/etc/rc.cdrom</string>
+<string>/etc/rc.netboot</string>
+<string>/etc/rc.server</string>
+<string>/Library/Apple/usr/libexec/finish_demo_restore</string>
+<string>/System/Library/CoreServices/rc.trampoline</string>
+<string>/usr/libexec/applekeystored</string>
+<string>/usr/libexec/cc_fips_test</string>
+<string>/usr/libexec/darwinos-boot-task</string>
+<string>/usr/libexec/dirhelper</string>
+<string>/usr/libexec/dirs_cleaner</string>
+<string>/usr/libexec/endpointsecurityd</string>
+<string>/usr/libexec/init_data_protection</string>
+<string>/usr/libexec/init_exclavekit</string>
+<string>/usr/libexec/init_featureflags</string>
+<string>/usr/libexec/mantashutdownhelper</string>
+<string>/usr/libexec/mobile_obliterator</string>
+<string>/usr/libexec/prng_seedctl</string>
+<string>/usr/libexec/rc.basesystem_shutdown</string>
+<string>/usr/libexec/rc.temporaryDataVolume</string>
+<string>/usr/libexec/rootless-init</string>
+<string>/usr/libexec/systemstats_boot</string>
+<string>/usr/libexec/tzinit</string>
+<string>/usr/libexec/xpcroleaccountd</string>
+<string>rc.cdrom</string>
+<string>rc.netboot</string>
+$ /usr/libexec/init_data_protection
+rc.cdrom
+rc.netboot
+rc.server
+rc.trampoline
+rc.trampoline=
+ls: mnt45/etc/rc*: No such file or directory
+lrwxr-xr-x  1 runner  staff     30 Nov  5 08:22 mnt45/System/Library/Templates/Data/private/etc/rc.cdrom -> /usr/libexec/rc_script_wrapper
+-r-xr-xr-x  1 runner  staff     17 Dec 25 15:46 mnt45/System/Library/Templates/Data/private/etc/rc.cdrom.sh
+-rw-r--r--  1 runner  staff   1560 Oct 12 08:39 mnt45/System/Library/Templates/Data/private/etc/rc.common
+-rwxr-xr-x  1 runner  staff  27792 Oct 15 07:53 mnt45/usr/libexec/rc_script_wrapper
+-rwxr-xr-x  1 runner  staff  34832 Oct 15 07:53 mnt45/usr/libexec/rc.basesystem_shutdown
+-r-xr-xr-x  1 runner  staff   1604 Oct 15 07:53 mnt45/usr/libexec/rc.prelogindata
+lrwxr-xr-x  1 runner  staff     30 Nov  5 08:23 mnt45/usr/libexec/rc.temporaryDataVolume -> /usr/libexec/rc_script_wrapper
+-rwxr-xr-x  1 runner  staff    967 Dec 25 15:46 mnt45/usr/libexec/rc.temporaryDataVolume.sh
+mnt45/sbin/launchd.apple /sbin/launchd differ: char 1, line 1
+ROW live-d1        37.10 37.21 4.85 | guest: start 3.962912 
+live-d1: lrwxr-xr-x  1 root  wheel   54 Dec 25 15:58 /etc/rc.cdrom.sh -> /System/Library/Templates/Data/private/etc/rc.cdrom.sh
+live-d1: lrwxr-xr-x  1 root  wheel   52 Dec 25 15:58 /etc/rc.common -> /System/Library/Templates/Data/private/etc/rc.common
+live-d1: lrwxr-xr-x  1 root  wheel   53 Dec 25 15:58 /etc/rc.netboot -> /System/Library/Templates/Data/private/etc/rc.netboot
+live-d1: -rwxr-xr-x  1 root  wheel  967 Dec 25 15:46 /usr/libexec/rc.temporaryDataVolume.sh
+live-d1: ls: /private/var/protected/trustd/private: No such file or directory
+live-d1: ls: /private/var/root/Library/Keychains: No such file or directory
+live-d1: ls: /System/Volumes/Data/Library/Keychains: No such file or directory
+live-d1: PID	Status	Label
+live-d1: 45	0	com.github.uvm.net
+live-d1: 48	0	com.github.uvm.agent
+live-d1: 47	0	com.github.uvm.dns
+com.apple.xpc.launchd|2026-12-25 15:58:46.203463 (data-protection) <Error>: posix_spawn(): 86: Bad CPU type in executable
+com.apple.xpc.launchd|2026-12-25 15:58:46.205534 <Error>: fsctl(APFSIOC_GET_DEV_BY_ROLE) error: 2
+com.apple.xpc.launchd|2026-12-25 15:58:47.173204 (restore-datapartition) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 15:58:47.223952 (restore-datapartition) <Notice>: optional boot task not present
+com.apple.xpc.launchd|2026-12-25 15:58:47.225098 (rc.cdrom) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 15:58:47.227327 (rc.cdrom) <Notice>: optional boot task not present
+com.apple.xpc.launchd|2026-12-25 15:58:47.227908 (init-with-data-volume) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 15:58:47.856268 (finish-demo-restore) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 15:58:48.911548 (trial-factors-v1) <Error>: failed to create config from factors: 2: No such file or directory
+com.apple.xpc.launchd|2026-12-25 15:58:48.942974 (system) <Error>: Failed to bootstrap path: path = /System/Cryptexes/App/System/Library/LaunchDaemons, error = 2: No such file or directory
+com.apple.xpc.launchd|2026-12-25 15:58:48.943534 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.github.uvm.dns.plist, error = 37: Operation already in progress
+com.apple.xpc.launchd|2026-12-25 15:58:48.943537 (system) <Error>: Failed to bootstrap path: path = /private/var/db/ManagedConfigurationFiles/BackgroundTaskServices/LaunchDaemons, error = 2: No such f
+com.apple.xpc.launchd|2026-12-25 15:58:48.943538 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.github.uvm.net.plist, error = 37: Operation already in progress
+com.apple.xpc.launchd|2026-12-25 15:58:48.943540 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.github.uvm.agent.plist, error = 37: Operation already in progress
+com.apple.xpc.launchd|2026-12-25 15:58:48.943541 (system) <Error>: Failed to bootstrap path: path = /Library/Apple/System/Library/LaunchDaemons, error = 2: No such file or directory
+com.apple.xpc.launchd|2026-12-25 15:58:57.561685 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = launchctl[627], error = 3: No such process
+ROW rec-d1         3.33 3.41 3.25 | guest: start 2.902311 pr
+rec-d1: lrwxr-xr-x  1 root  wheel     30 Dec 25 15:59 /etc/rc.cdrom -> /usr/libexec/rc_script_wrapper
+rec-d1: lrwxr-xr-x  1 root  wheel     54 Dec 25 15:59 /etc/rc.cdrom.sh -> /System/Library/Templates/Data/private/etc/rc.cdrom.sh
+rec-d1: lrwxr-xr-x  1 root  wheel     52 Dec 25 15:59 /etc/rc.common -> /System/Library/Templates/Data/private/etc/rc.common
+rec-d1: -rwxr-xr-x  1 root  wheel  27792 Oct 15 07:53 /usr/libexec/rc_script_wrapper
+rec-d1: -rwxr-xr-x  1 root  wheel  34832 Oct 15 07:53 /usr/libexec/rc.basesystem_shutdown
+rec-d1: -r-xr-xr-x  1 root  wheel   1604 Oct 15 07:53 /usr/libexec/rc.prelogindata
+rec-d1: lrwxr-xr-x  1 root  wheel     30 Nov  5 08:23 /usr/libexec/rc.temporaryDataVolume -> /usr/libexec/rc_script_wrapper
+rec-d1: -rwxr-xr-x  1 root  wheel    967 Dec 25 15:46 /usr/libexec/rc.temporaryDataVolume.sh
+rec-d1: drwxr-xr-x  2 root  wheel  0 Dec 25 15:59 /private/var/protected/trustd/private
+rec-d1: drwxr-xr-x  2 root  wheel  0 Dec 25 15:59 /private/var/root/Library/Keychains
+rec-d1: drwxr-xr-x  2 root  wheel  0 Dec 25 15:59 /System/Volumes/Data/Library/Keychains
+rec-d1: PID	Status	Label
+rec-d1: 85	0	com.github.uvm.net
+rec-d1: 99	0	com.github.uvm.agent
+rec-d1: 97	0	com.github.uvm.dns
+com.apple.xpc.launchd|2026-12-25 15:59:04.681233 (data-protection) <Notice>: optional boot task not present
+com.apple.xpc.launchd|2026-12-25 15:59:04.681855 <Error>: fsctl(APFSIOC_GET_DEV_BY_ROLE) error: 25
+com.apple.xpc.launchd|2026-12-25 15:59:05.004467 (restore-datapartition) <NoticeAMFI: [non-fatal] unable to accelerate context: com.apple.rc_script_wrapper | 245
+com.apple.xpc.launchd|2026-12-25 15:59:05.181547 (rc.cdrom) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 15:59:05.234948 (init-with-data-volume) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 15:59:05.273621 (keystore-init) <Notice>: Skipp[System Event] [5385292663] [INFO] [Subsystem: launchd] [Event: restore-datapartition] Doing boot task
+com.apple.xpc.launchd|2026-12-25 15:59:05.280936 (finish-demo-restore) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 15:59:05.294027 (trial-factors-v1) <Error>: failed to create config from factors: 2: No such file or directory
+com.apple.xpc.launchd|2026-12-25 15:59:05.300065 (system) <Error>: Failed to bootstrap path: path = /System/Cryptexes/App/System/Library/LaunchDaemons, error = 2: No such file or directory
+com.apple.xpc.launchd|2026-12-25 15:59:05.300068 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.github.uvm.dns.plist, error = 37: Operation already in progress
+com.apple.xpc.launchd|2026-12-25 15:59:05.300069 (system) <Error>: Failed to bootstrap path: path = /private/var/db/ManagedConfigurationFiles/BackgroundTaskServices/LaunchDaemons, error = 2: No such f
+com.apple.xpc.launchd|2026-12-25 15:59:05.300070 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.github.uvm.net.plist, error = 37: Operation already in progress
+com.apple.xpc.launchd|2026-12-25 15:59:05.300071 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.github.uvm.agent.plist, error = 37: Operation already in progress
+com.apple.xpc.launchd|2026-12-25 15:59:05.300071 (system) <Error>: Failed to bootstrap path: path = /Library/Apple/System/Library/LaunchDaemons, error = 2: No such file or directory
+com.apple.xpc.launchd|2026-12-25 15:59:18.874117 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = ls[922], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 15:59:18.955320 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = launchctl[924], error = 3: No such process
+[exit 1 after 292 s]

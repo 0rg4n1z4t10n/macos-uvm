@@ -1,0 +1,7 @@
+== 48
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c hfsclean.c
+Building for debugging...
+[227/230] Compiling UVMVirtualization Builder.swift
+[238/243] Compiling uvm RecoveryBuilder.swift
+Build of product 'uvm' complete! (68.62s)
+real	1m9.787s

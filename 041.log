@@ -1,0 +1,11 @@
+cp: uvm-home/instances/uvm-77f1a7e8/control.sock is a socket (not copied).
+swift-crypto_Crypto.bundle
+uvm
+uvm-home
+vmm
+ 16M	kept/vmm
+ 23G	kept/uvm-home
+IMAGE                      MACOS   DISK  ON DISK  CREATED
+local/code-signing:latest  15.8.3  0 B   2.2 GiB  2026-12-25T15:21:48Z
+local/disk-images:latest   15.8.3  0 B   2.2 GiB  2026-12-25T15:23:42Z
+local/plain:latest         15.8.3  0 B   2.2 GiB  2026-12-25T15:21:17Z

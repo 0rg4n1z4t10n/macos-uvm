@@ -1,0 +1,65 @@
+== 48
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c hfsclean.c
+Building for debugging...
+[227/230] Compiling UVMVirtualization Builder.swift
+[239/243] Compiling uvm RecoveryBuilder.swift
+Build of product 'uvm' complete! (87.31s)
+real	1m40.279s
+built local/code-signing:latest in 22.0 s
+s1
+com.apple.trustd there after 6.5 s, ask 10
+changed: invalid signature (code or signature have been modified)
+In architecture: x86_64
+good 0, changed 1
+real	0m6.009s
+PASS: code-signing 1
+s2
+com.apple.trustd there after 10.5 s, ask 8
+changed: invalid signature (code or signature have been modified)
+In architecture: x86_64
+good 0, changed 1
+real	0m3.627s
+PASS: code-signing 2
+built local/runner:latest in 0.7 s
+s1
+com.apple.trustd there after 6.6 s, ask 9
+3 of 3
+    "/System/Volumes/Data/Library/Keychains/System.keychain"
+    "/System/Volumes/Data/Library/Keychains/System.keychain"
+PID	Status	Label
+77	0	com.apple.securityd
+68	0	com.github.uvm.net
+70	0	com.github.uvm.agent
+-	0	com.apple.trustd
+82	0	com.apple.bsd.dirhelper
+69	0	com.github.uvm.dns
+real	0m3.064s
+PASS: runner 1
+s2
+com.apple.trustd there after 7.5 s, ask 11
+3 of 3
+    "/System/Volumes/Data/Library/Keychains/System.keychain"
+    "/System/Volumes/Data/Library/Keychains/System.keychain"
+PID	Status	Label
+79	0	com.apple.securityd
+71	0	com.github.uvm.net
+73	0	com.github.uvm.agent
+-	0	com.apple.trustd
+85	0	com.apple.bsd.dirhelper
+72	0	com.github.uvm.dns
+real	0m2.613s
+PASS: runner 2
+built local/disk-images:latest in 0.9 s
+s1
+com.apple.diskarbitrationd there after 6.3 s, ask 7
+/dev/disk4s1        	Apple_HFS                      	/Volumes/t
+attached fine
+real	0m23.794s
+PASS: disk-images 1
+s2
+com.apple.diskarbitrationd there after 7.4 s, ask 10
+/dev/disk4s1        	Apple_HFS                      	/Volumes/t
+attached fine
+real	0m23.238s
+PASS: disk-images 2
+[exit 0 after 297 s]

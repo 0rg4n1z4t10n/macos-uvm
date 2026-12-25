@@ -1,0 +1,14 @@
+16:57:26
+System-wide memory free percentage: 89%
+Pages free:                             1368370.
+Pages wired down:                        374626.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   103Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+13915 698820 211.7   00:17 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,host
+  279 195600  20.0   06:09 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+14390   5256   5.9   00:03 /usr/libexec/inputanalyticsd
+14555    536   4.6   00:00 sleep 0.3
+  133  14552   4.2   06:17 /usr/libexec/dasd
+ps: stdout: Broken pipe

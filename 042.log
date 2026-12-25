@@ -1,0 +1,48 @@
+== 42
+make: `build/hostfs' is up to date.
+ROW live-u1        29.13 29.30 3.53 | guest: start 2.925128 
+launchd after 80 halves of a second
+live-u1: uid=282(_trustd) gid=282(_trustd) groups=282(_trustd)
+live-u1: id: failed to retrieve group list: Undefined error: 0
+live-u1: uid=4294967294(nobody) gid=4294967294(nobody)
+live-u1: -rw-------  1 root  wheel  9566 Dec 25 15:27 /etc/master.passwd
+live-u1: ls: /private/var/protected/trustd/private: No such file or directory
+live-u1: com.apple.trustd: 0
+live-u1: com.apple.MobileFileIntegrity: 0
+live-u1: com.apple.bsd.dirhelper: 0
+live-u1: codesign -v: 0, 15 halves of a second
+live-u1: /tmp/changed: invalid signature (code or signature have been modified)
+live-u1: In architecture: x86_64
+live-u1: a changed copy: 1
+live-u1: PID	Status	Label
+live-u1: 40	0	com.github.uvm.net
+live-u1: 42	0	com.github.uvm.agent
+live-u1: 2768	0	com.apple.trustd
+live-u1: 2748	0	com.apple.bsd.dirhelper
+live-u1: 2740	0	com.apple.MobileFileIntegrity
+live-u1: 41	0	com.github.uvm.dns
+live-u1: root    /usr/libexec/amfid
+live-u1: _trustd /usr/libexec/trustd
+ROW small-u1       11.00 11.44 3.82 | guest: start 2.826705 
+launchd after 80 halves of a second
+small-u1: uid=282(_trustd) gid=282(_trustd) groups=282(_trustd)
+small-u1: id: failed to retrieve group list: Undefined error: 0
+small-u1: uid=4294967294(nobody) gid=4294967294(nobody)
+small-u1: -rw-------  1 root  wheel  9566 Dec 25 15:29 /etc/master.passwd
+small-u1: ls: /private/var/protected/trustd/private: No such file or directory
+small-u1: com.apple.trustd: 0
+small-u1: com.apple.MobileFileIntegrity: 0
+small-u1: com.apple.bsd.dirhelper: 0
+small-u1: codesign -v: 0, 4 halves of a second
+small-u1: /tmp/changed: unknown error -67061=fffffffffffefa0b
+small-u1: In architecture: x86_64
+small-u1: a changed copy: 1
+small-u1: PID	Status	Label
+small-u1: 44	0	com.github.uvm.net
+small-u1: 46	0	com.github.uvm.agent
+small-u1: 3138	0	com.apple.trustd
+small-u1: 3122	0	com.apple.bsd.dirhelper
+small-u1: -	-11	com.apple.MobileFileIntegrity
+small-u1: 45	0	com.github.uvm.dns
+small-u1: _trustd /usr/libexec/trustd
+[exit 1 after 160 s]
