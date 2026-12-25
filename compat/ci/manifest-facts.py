@@ -29,8 +29,9 @@ def parts(b, start, end):
 
 
 z = opened(sys.argv[1] if sys.argv[1].startswith("https:") else entry(sys.argv[1])["update"])
-names = [n for n in z.namelist() if re.search(r"Manifests/(Boot|Preboot)/Firmware/[^/]*trustcache\.[^/]*im4m$", n)]
+names = [n for n in z.namelist() if re.search(r"Manifests/Boot/(Firmware/[^/]*trustcache|restore/cryptex1/apticket)\.[^/]*im4m$", n)]
 print("%d manifests for trust caches, for %s" % (len(names), " ".join(sorted({n.rsplit(".", 2)[1] for n in names}))[:600]))
+lists = {n: z.read(n) for n in z.namelist() if re.search(r"^AssetData/boot/Firmware/[^/]*trustcache$", n)}
 seen = set()
 for n in names:
     b = z.read(n)
@@ -38,13 +39,8 @@ for n in names:
     top = list(parts(b, at, end))
     certificates = [b[s:e] for t, s, a, e in parts(b, top[4][2], top[4][3])]
     key = tuple(hashlib.sha256(c).hexdigest() for c in certificates)
-    im4p = re.sub(r"Manifests/\w+/Firmware/", "", n).rsplit(".", 2)[0]
-    if im4p in z.NameToInfo:
-        p = z.read(im4p)
-        digests = [a for a in ("sha256", "sha384") if hashlib.new(a, p).digest() in b]
-    else:
-        digests = "no such file"
-    print("%s: tags %s, %d bytes of signature, its file's hash in it: %s" % (n.split("Manifests/")[1], ["%x" % t[0] for t in top], top[3][3] - top[3][2], digests))
+    digests = ["%s %s" % (a, c.rsplit("/", 1)[1]) for c, p in lists.items() for a in ("sha256", "sha384") if hashlib.new(a, p).digest() in b]
+    print("%s: tags %s, %d bytes of signature, lists whose hash is in it: %s" % (n.split("Manifests/")[1], ["%x" % t[0] for t in top], top[3][3] - top[3][2], digests))
     if key not in seen:
         seen.add(key)
         for c in certificates:

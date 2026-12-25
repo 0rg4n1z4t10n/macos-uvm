@@ -1,4 +1,4 @@
-From 32177129eaf21140d1bf5c8aefd654d330d8f9dd Mon Sep 17 00:00:00 2001
+From 1c60bbe72d01b17131ab3b83cb128e90b7a5e3e3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 14:00:21 +0000
 Subject: [PATCH 3/3] from: recovery:10.8 to 10.15, from Apple's recovery
@@ -10,7 +10,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  Sources/UVMCore/AppleRecovery.swift           |  8 ++-
  Sources/UVMCore/Manifest.swift                |  9 +++
  Sources/UVMCore/RecoveryCatalog.swift         | 47 +++++++++++++---
- Sources/UVMCore/RecoveryCatalogTable.swift    | 13 ++++-
+ Sources/UVMCore/RecoveryCatalogTable.swift    | 32 ++++++++++-
  Sources/UVMCore/RecoveryFile.swift            |  2 +-
  Sources/uvm/RecoveryBase.swift                | 55 ++++++++++++-------
  Sources/uvm/RecoveryCommand.swift             |  2 +-
@@ -20,7 +20,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  docs/releases/recovery-versions-draft.md      | 17 ++++--
  docs/uvm-direct-boot.md                       |  1 +
  scripts/package.sh                            |  2 +-
- 14 files changed, 168 insertions(+), 54 deletions(-)
+ 14 files changed, 187 insertions(+), 54 deletions(-)
 
 diff --git a/README.md b/README.md
 index 3971e46b..8ec2f068 100644
@@ -180,10 +180,10 @@ index bc53cf04..310583d1 100644
      static func numbers(_ version: String) -> [Int] {
          let parts = version.split(separator: ".").map { Int($0) ?? 0 }
 diff --git a/Sources/UVMCore/RecoveryCatalogTable.swift b/Sources/UVMCore/RecoveryCatalogTable.swift
-index 861ac850..f46dba6c 100644
+index 861ac850..3c662fc8 100644
 --- a/Sources/UVMCore/RecoveryCatalogTable.swift
 +++ b/Sources/UVMCore/RecoveryCatalogTable.swift
-@@ -1,5 +1,8 @@
+@@ -1,7 +1,29 @@
  extension RecoveryCatalog {
 -    /// Version, build, size and SHA-256 of BaseSystem.dmg, and the whole update's path on updates.cdn-apple.com.
 +    /// The day the table was made.
@@ -192,8 +192,29 @@ index 861ac850..f46dba6c 100644
 +    /// Version, build, size and SHA-256 of BaseSystem.dmg, and the whole update's path on updates.cdn-apple.com, or "service" for the recovery service.
      static let table = """
          26.7.5 25G450 1463910174 f9bc50fbfc50aeaba6b511a34304ca0d6001e42982f61020182fb69b75f0ef26 2026FallFCS/fbc8aaec-1eb7-4ca5-9fb7-f6475a922e4c/com_apple_MobileAsset_MacSoftwareUpdate/5dd880d1173896f9a24a996579c685642ea8d884.zip
++        26.7.4 25G429 1461453109 906640f95aac2b36f3d35fe3b88c533eca8ac86e4258fed17020954a18943c30 2026FallSeed/31487491-3673-4836-be8a-80a310a9a7d9/com_apple_MobileAsset_MacSoftwareUpdate/176d747202d960bf2a6d19354c8a35a73468455a.zip
++        26.7.3 25G342 1462025716 a50b68cc5e3880a598dccc0dec09d2adc9ba00e2934acff85d8d380faf1b035b 2026FallFCS/65bdbc01-9c55-4446-ad5b-a0d7e06482a0/com_apple_MobileAsset_MacSoftwareUpdate/20a2020f65175d83a4598927ebfd1ddf399f2276.zip
++        26.7.2 25G332 1464332299 01c906de7751ee71100676af535fcc316333e7e21a536100874e81cf86ecae67 2026FallSeed/ca266b05-21b3-4cb3-9834-dbb9793c9f1e/com_apple_MobileAsset_MacSoftwareUpdate/3c3d48c385956aae294b42a9bb8d70fecf8126b4.zip
++        26.7.1 25G241 1460293108 32fadc6bea6f453df0d809b7c5999191fcd42b74c7a6b08c396db1c469eea8fe 2026FallFCS/8ec11cd7-dce3-46fa-9b24-28f72dd1f7ec/com_apple_MobileAsset_MacSoftwareUpdate/af34f3ce7e69c63e0635ee357f5405cefd45834a.zip
++        26.7 25G229 1462300679 1b8756a6e655e13d1334d354969f42fb2e748e50dd0a19fba4c15ef8ae7810a5 2026FallFCS/c5806031-c3ec-4ee7-b90b-f0e90cf073d5/com_apple_MobileAsset_MacSoftwareUpdate/83d2dced69c42ccd720e593c56045bd1dcf4945d.zip
++        26.6.2 25G83 1464762142 bbfcbf7bfd09c79465fa92c741ebb665625794c31578b81248f7fa0c2bcd4789 2026SummerFCS/patches/140-75059/455574A0-5B0C-4EB3-A02F-BFF3BB8435C5/com_apple_MobileAsset_MacSoftwareUpdate/60533a8ae8e47c23593a6965d64c1f00a6396cfe.zip
++        26.6.1 25G76 1459674020 ac793db967341ac86f1dc7b44889d14a8945c4be5494b2f08bc3bcd79613b773 2026SummerFCS/patches/140-84393/BCFA6EE4-8FB6-4ABD-B53F-51CF52B718D5/com_apple_MobileAsset_MacSoftwareUpdate/29dc838f43ae82dd46066069d5c21d83cd503b97.zip
++        26.6 25G72 1457401928 d772204f81bb15faf30b353aabd926026360f3a18b558f0d12017ccc472fd9b4 2026SummerFCS/patches/140-65511/514324A6-F8B3-40B7-BC09-CC1394013608/com_apple_MobileAsset_MacSoftwareUpdate/1832b7154b707d680d46714bd90e8c0ff89f0c83.zip
++        26.5.2 25F84 1456410043 05c295f165324fcb6b1af10f629720694c3ee64ba3040e1ce93aeddbb4e6453a 2026SpringFCS/patches/140-24216/E72C3E93-7711-4DA3-ACE0-9679DFB52BE2/com_apple_MobileAsset_MacSoftwareUpdate/44615050b3f4908cf41a076ec273329d33579a6a.zip
++        26.5.1 25F80 1456233797 43f6eea89676b1861357a5ea09168c74e5cd959999e9e4d7fdcc69bc61a68213 2026SpringFCS/patches/122-88867/DF30B6AF-0174-412F-97FE-5104DD0DDCF6/com_apple_MobileAsset_MacSoftwareUpdate/fd6a595cddbdcb3ba82376aec0776b202b0ee0ef.zip
++        26.5 25F71 1456176926 838ea10a30bef99444dacbbfcec7199eb0a7e38b6a964573403ce2caf419c5d8 2026SpringFCS/patches/122-38327/9B63B1E3-1126-4D7B-A3B6-E03200E67A59/com_apple_MobileAsset_MacSoftwareUpdate/f23e5e5d850061d6b2de4f9bdbcc2f9995cc1c8f.zip
++        26.4.1 25E253 1448910149 62df1ecf573aafe462f2a7cf79a3237711bb39f646b8c4d3cdf26cd9ce92b5d1 2026WinterFCS/patches/122-28782/2556FF28-AF34-4F59-B1D4-A6E60EAC9AFE/com_apple_MobileAsset_MacSoftwareUpdate/72ef0febfdacbe9cc2436347b2802c9a78094d8e.zip
++        26.4 25E246 1447734895 767116ab4d01121b1d8a487dd17de19c8e8526c7f53c0a8e05fac448a268719e 2026WinterFCS/patches/122-09807/2B794F3F-4B7C-4C3D-89E3-7E571C8E7403/com_apple_MobileAsset_MacSoftwareUpdate/63ad7936c3363d7523f4dd28e17fe78c0f82a30b.zip
++        26.3.2 25D2140 1441869480 c510e5cf06e50bd7adb3f61a07778ef1a80dd65db704ea3a6714e38253e9005c 2026WinterFCS/patches/047-94763/940C5FEA-7CE6-4ADB-882F-9A3D68EFCDFA/com_apple_MobileAsset_MacSoftwareUpdate/181aa7542a9d9335aa6d5f836aaaac23bbed4432.zip
++        26.3.1 25D2128 1440131767 8ccbd003540d0a897739ade80c5bd532cac39820424a278b722c9a745582808f 2026WinterFCS/patches/089-71934/FA2171CE-A74A-4007-B177-669FEB9ABDAE/com_apple_MobileAsset_MacSoftwareUpdate/9b430088fba77e014a5c4607856054c6edfed18d.zip
++        26.3 25D125 1436892191 15613d8ab727add9f30d7f126c5db0daaeff6faf43e4ea924ea91303a61f5027 2026WinterFCS/patches/047-60422/BCCE1757-75D8-4A20-AAE5-FE3993551137/com_apple_MobileAsset_MacSoftwareUpdate/db17a26093f3245b2ddc82b0076e60fd5ce8a815.zip
++        26.2 25C56 1441897617 e9e847427a9ea2ab7b22fc8192ac8e7808da7a2afaa920987f0def7f328ec6d4 2025FallFCS/patches/093-37376/81F017B3-C9FB-4D7F-9CEE-488ED54F2166/com_apple_MobileAsset_MacSoftwareUpdate/7bf008c14f962c86c26dab18530c541ddad32de5.zip
++        26.1 25B78 1435425880 1b6aac75a507b1c3c50af70e56a52bf13f3c42bc4167890d6cf0835ff70089a3 2025FallFCS/patches/089-04210/14E68A05-6256-4282-A479-7C6934FAA5E2/com_apple_MobileAsset_MacSoftwareUpdate/58e7f4e3abf2ef369286a9fc4cb0ba47ad8de008.zip
++        26.0.1 25A362 1419098334 e0500c804ab4744c6378ff27043b22b7c57a7603da88b5b4192b2d6e5b0f5858 2025FallFCS/patches/093-50824/F4027592-28A5-4D6C-86AE-AE98D14AF00C/com_apple_MobileAsset_MacSoftwareUpdate/696ad7ebdafc9efd4530884f5834c2de8c0b6582.zip
          26.0 25A354 1419819997 1c87720c6312eed80bc6408ce5872658c6683e43a97a261cda172da7a913d354 2025FallFCS/patches/093-37977/9B66D531-1CD7-437A-BF7C-BB827160F61B/com_apple_MobileAsset_MacSoftwareUpdate/3c8b3896452a3fe8966a742b652c4ee4ff96706b.zip
-@@ -160,5 +163,13 @@ extension RecoveryCatalog {
+         15.8.5 24H350 1336742671 048007c1d60db815da5b4ad446c4cfb60bc84534462a324b764e4ca3aa8db2ed 2026FallFCS/7950f49d-8ba4-403a-8453-753692d3ed5f/com_apple_MobileAsset_MacSoftwareUpdate/12206eb9a2ac8b8a6ff5e043a4d9505f3580ec4f.zip
+         15.8.4 24H326 1339003720 11bf4cebded0173bdbcf22e43eea5037c21973e7f3babb3ce40f12a9ba68aed1 2026FallSeed/f8734b31-d258-4368-8ca9-ed506e3fce8b/com_apple_MobileAsset_MacSoftwareUpdate/e99f64fb279c1251a2a99c659f4ca519694da74b.zip
+@@ -160,5 +182,13 @@ extension RecoveryCatalog {
          11.2 20D64 610413678 83dabc92fe1329a23177ec9069fde12801a2a29b3031a1bb7b85f1a19fb9277e 2021WinterFCS/patches/071-00837/5A1F595D-DCCE-4F91-B0DD-C528CBBF94EB/com_apple_MobileAsset_MacSoftwareUpdate/984feaca037acacf6da3c2040477c9960ea8d783.zip
          11.1 20C69 610378184 697103399ba6c2beb6f69317afe5edd099c7435e89f21b247689c244dbdbf26b 2020FallFCS/patches/001-86595/20869A85-EB4F-42F3-8C95-BC8CBEF4A0D8/com_apple_MobileAsset_MacSoftwareUpdate/6c799f422b6d995ccc7f3fb669fe3246fd9f61aa.zip
          11.0.1 20B29 652236311 a5041f36e4b6bf07b109a969578cb6c56403224ef0c2c39a96948e3d6e5edd0a 2020FallFCS/patches/001-79701/254F035F-F12F-4932-8C23-A21D6F5C902A/com_apple_MobileAsset_MacSoftwareUpdate/ee3ab6c04234b360dd8fca93c0ae49f957bf0843.zip

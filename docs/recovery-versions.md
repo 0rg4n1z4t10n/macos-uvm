@@ -40,6 +40,9 @@ Mac. Without a good signature it refuses. The manifest names a build and never a
 
 ## The table
 
+**186 versions** since 25 Dec, 15:30Z: every public version of 11 to 26 whose whole update Apple still serves (178), and the last builds of 10.8 to 10.15. Linux machines read them all again in
+20 minutes (`.github/workflows/compat-catalog.yml`). What follows are the builds that the tests on Macs are about.
+
 `compat/recoveries.json` is ready to be shipped with `uvm`: version, build, size and SHA-256 of `BaseSystem.dmg`, and either
 
 - `update`, the address of the whole update on Apple's server. It is a zip of 11 to 18 GB, of which only the recovery system is read (`compat/ci/base-from-zip.py`: ranges of the
@@ -49,7 +52,7 @@ Mac. Without a good signature it refuses. The manifest names a build and never a
 | macOS | Build | From | File | Starts in our microVM |
 |---|---|---|---|---|
 | 26.7.5 | 25G450 | whole update | 1.5 GB | yes |
-| 26.6.2 | 25G83 | recovery service | 1.0 GB | not tried |
+| 26.6.2 | 25G83 | recovery service, or whole update | 1.0 GB | not tried |
 | 26.0 | 25A354 | whole update | 1.4 GB | yes |
 | 15.8.5 | 24H350 | whole update | 1.3 GB | yes |
 | 15.4.1 | 24E263 | recovery service | 0.9 GB | not tried |

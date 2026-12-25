@@ -13,6 +13,7 @@ by = {(r["build"], r["sha256"]): r for r in rows}
 for log in sys.argv[2:]:
     with open(log, errors="replace") as f:
         for line in f:
+            line = re.sub(r"^\d{4}-\S+Z ", "", line)
             if not line.startswith("ENTRY {"):
                 continue
             e = json.loads(line[6:])
