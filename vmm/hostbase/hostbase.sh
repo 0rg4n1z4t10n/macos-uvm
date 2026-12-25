@@ -4,7 +4,8 @@
 #   hostbase.sh image DIR [small|full]   make an image that holds its own kernel and files, for any Intel Mac
 #   hostbase.sh boot DIR VMDIR       start a VM from such an image
 #   hostbase.sh stop VMDIR
-# DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file taken.
+# DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file taken
+# (empty with build/no-sums, for the test sessions: the hashes take as long as the rest).
 # Env: BUILD (refuse a Mac with another build of macOS, such as 24H241), those of ci/direct-boot.sh (CPUS, MEM, NET, NETKEY, BOOT_ARGS ...), CACHE (where maps are kept, one for each
 # version of macOS), KERNEL (a kernel collection to use in place of the host's), CACHE_HASHES (later: the library cache's signature in two parts,
 # for a VMM that starts the kernel itself; code: in one; hostfs.c has more).
@@ -22,7 +23,8 @@ abs() { mkdir -p "$1"; (cd "$1" && pwd); }
 version() { plutil -extract "$1" raw "${ROOT:-}/System/Library/CoreServices/SystemVersion.plist"; }
 field() { sed -n "s/.*\"$1\": \"\{0,1\}\([^\",}]*\).*/\1/p" "$2" | head -1; }
 
-# The SHA-256 of each file named on standard input, sorted by name; DIR holds the parts. perl's shasum takes one processor, so several run at once.
+# The SHA-256 of each file named on standard input, sorted by name; DIR holds the parts. perl's shasum takes one processor: four at once took 21 and 24 s
+# on GitHub's Macs, one 54 and 77.
 sums() { # DIR
   mkdir "$1"
   tr '\n' '\0' | xargs -0 -n 200 -P "$(getconf _NPROCESSORS_ONLN)" sh -c 'shasum -a 256 "$@" >> "$0/$$"' "$1"
@@ -40,7 +42,8 @@ make_base() { # KIND WHAT DIR
   if [ "$1" = image ]; then
     "$hostfs" copy "$new/disk.map" "$new/disk.img"
     copied=$SECONDS
-    { "$hostfs" list "$new/disk.map" | cut -f2-; echo "$kernel"; } | sums "$new/sums" > "$new/sources.sha256"
+    if [ -e "$here/build/no-sums" ]; then : > "$new/sources.sha256"
+    else { "$hostfs" list "$new/disk.map" | cut -f2-; echo "$kernel"; } | sums "$new/sums" > "$new/sources.sha256"; fi
     rm "$new/disk.map"
   fi
   [ "$1" = map ] || { cp "$kernel" "$new/boot.kc"; chmod u+w "$new/boot.kc"; }
