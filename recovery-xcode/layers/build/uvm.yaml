@@ -1,8 +1,8 @@
 # xcodebuild for iPhone and the Simulator, with storyboards and asset catalogs, on Recovery with full macOS's library
-# cache. Run /Volumes/uvmbuild/guest/ready.sh first (../../layers.md).
+# cache. It has iOS's library cache too, or the VM makes one during its first build. Run /Volumes/uvmbuild/guest/ready.sh first (../../layers.md).
 from: recovery:15
 cpus: 4
 memory: 9GiB
 provision:
   - offline: ../host.sh
-    env: { PARTS: "base xcode support runtime" }
+    env: { PARTS: "base xcode support ioscache runtime" }

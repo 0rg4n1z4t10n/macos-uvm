@@ -111,10 +111,10 @@ def standin(work, xcode):
     program("ditto", 'mkdir -p "$(dirname "$2")"; cp -R "$1" "$2"\n')
     program("dd", 'printf "%s\\n" "$@" > device-copy\n')
     program("xcrun", r'''shift
-if [ "$1" = --set ]; then set=$2; shift 2; else echo "the user's own Simulators" >&2; exit 1; fi
+if [ "$1" = --set ]; then set=$2; shift 2; elif [ "$1" = runtime ]; then set=; else echo "the user's own Simulators" >&2; exit 1; fi
 case $1 in
-  create)
-    mkdir -p "$set/DEVICE/data"; echo set > "$set/device_set.plist"; echo DEVICE
+  create) mkdir -p "$set/DEVICE/data"; echo set > "$set/device_set.plist"; echo DEVICE ;;
+  runtime)
     c=$HOST_ROOT/Library/Developer/CoreSimulator/Caches/dyld/STANDIN/com.apple.CoreSimulator.SimRuntime.iOS-18-5.22F77
     mkdir -p "$c"; echo cache > "$c/dyld_sim_shared_cache_x86_64" ;;
   spawn) echo "PID Status Label" ;;
@@ -147,9 +147,9 @@ def disks(work, xcode, vmm):
             self.names = [re.sub(r"^disks/|-[0-9a-f]{12}$", "", d) for d in self.disks]
 
     compile_, build, simulator, mapped = (Layer(n) for n in ("compile", "build", "simulator", "map"))
-    assert compile_.names == ["uvmxcode"] and build.names == ["uvmxcode", "uvmbuild", "/dev/rdisk8"], build.names
+    assert compile_.names == ["uvmxcode"] and build.names == ["uvmxcode", "uvmbuild", "uvmsim", "/dev/rdisk8"], build.names
     assert simulator.names == ["uvmxcode", "uvmbuild", "uvmsim", "/dev/rdisk8"], simulator.names
-    assert mapped.names == ["uvmxcode", "uvmbuild", "ios"], mapped.names
+    assert mapped.names == ["uvmxcode", "uvmbuild", "uvmsim", "ios"], mapped.names
     assert compile_.disks[0] == build.disks[0] == simulator.disks[0] and build.disks[1] == simulator.disks[1], "disks aren't shared"
     assert build.base == simulator.base != compile_.base, "bases"
     assert build.work == compile_.work == "disks/uvmwork.img" and simulator.work.endswith("/simulator/work.dmg") and build.memory == "9G"
@@ -162,7 +162,7 @@ def disks(work, xcode, vmm):
             "/add/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl"} <= set(b)
     assert "/add/receipts-db/com.apple.pkg.CoreTypes.1.plist" in b and "/add/receipts-db/com.apple.pkg.Other.plist" not in b
     assert s["/caches/dyld/STANDIN/com.apple.CoreSimulator.SimRuntime.iOS-18-5.22F77/dyld_sim_shared_cache_x86_64"] == b"cache\n"
-    assert RUNTIMES + "/iOS 18.5.simruntime/Contents/Info.plist" in read(mapped.disks[2])
+    assert RUNTIMES + "/iOS 18.5.simruntime/Contents/Info.plist" in read(mapped.disks[3])
 
     plain, base, tested = read(compile_.base), read(build.base), read("all")
     libraries, configd = "/System/Library/dyld/dyld_shared_cache_x86_64h", "/System/Library/LaunchDaemons/com.apple.configd.plist"

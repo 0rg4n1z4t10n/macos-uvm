@@ -32,9 +32,10 @@ support_files() {
   line file "$H/Library/Preferences/com.apple.dt.Xcode.plist" /add/com.apple.dt.Xcode.plist 644
 }
 # iOS's library cache, which CoreSimulator makes for each build of macOS at a runtime's first start.
+ios_cache_folder() { compgen -G "$H/Library/Developer/CoreSimulator/Caches/dyld/$(sw_vers -buildVersion)/*$IOS_ID.$IOS_BUILD" | head -1 || true; }
 ios_cache() {
-  local c p; c=$H/Library/Developer/CoreSimulator/Caches/dyld/$(sw_vers -buildVersion)
-  for p in "$c"/*"$IOS_ID.$IOS_BUILD"; do line tree "$p" "/caches/dyld/${c##*/}/com.apple.CoreSimulator.SimRuntime.$IOS_ID.$IOS_BUILD" all; done
+  local p; p=$(ios_cache_folder); [ -n "$p" ] || return 0
+  line tree "$p" "/caches/dyld/$(basename "$(dirname "$p")")/com.apple.CoreSimulator.SimRuntime.$IOS_ID.$IOS_BUILD" all
 }
 guest_scripts() { local p; for p in "$T"/../guest/*; do line file "$p" "$1/${p##*/}" 755; done; }
 # base_extra NAME PART...: changes to recovery's system, mounted at ROOT; mkmap.sh says what the parts are. NAME (a full
