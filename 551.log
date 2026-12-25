@@ -1,0 +1,95 @@
+== 551
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+make: `build/hostfs' is up to date.
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs made in 83 s:  "disk": {"volume": "3EB9B639-6363-8271-8F2C-8A0746DD3197", "disk": 2192080896, "files": 47447, "folders": 12729, "links": 6245, "hostBytes": 1992006765, "ownBytes": 25589630, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+-rw-------  1 runner  staff  2192080896 Dec 25 11:37 hfs/disk.img
+
+kit:
+total 129176
+-rw-r--r--  1 runner  staff        37 Dec 25 11:35 boot-uuid
+-rwxr-xr-x  1 runner  staff  66125824 Dec 25 11:35 boot.kc
+-rw-r--r--  1 runner  staff         0 Dec 25 11:35 serial.log
+-rw-r--r--  1 runner  staff        32 Dec 25 11:35 system-id
+-rw-r--r--  1 runner  staff         5 Dec 25 11:35 uvm-vmm.pid
+-rw-r--r--  1 runner  staff         0 Dec 25 11:35 vmm.err
+drwxr-xr-x  2 runner  staff        64 Dec 25 11:35 vsock
+HOST alone-1 first use of a page 3.12 us, arithmetic 48 ms
+HOST alone-2 first use of a page 2.16 us, arithmetic 43 ms
+HOST alone-3 first use of a page 1.72 us, arithmetic 43 ms
+HOST alone-4 first use of a page 1.86 us, arithmetic 44 ms
+HOST alone-5 first use of a page 9.89 us, arithmetic 62 ms
+HOST alone-6 first use of a page 1.73 us, arithmetic 42 ms
+HOST alone-7 first use of a page 1.89 us, arithmetic 40 ms
+CLASS other (43 ms)
+uvm-mem: 710 blocks of 2 MB in 23185 ms
+uvm-mem: ready
+VMTOVM uvm-mem-dirty v1 after a VM that was: none; 621 blocks looked through, 0 not empty; fill finished: 1
+uvm-mem: 640 blocks back from 7910, cleared in 0 ms
+VMTOVM uvm-mem-dirty v2 after a VM that was: full; 625 blocks looked through, 620 not empty; fill finished: 1
+uvm-mem: 640 blocks back from 8846, cleared in 0 ms
+/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/trace.sh: line 142:  7324 Terminated: 15          sudo "$W/vmm/hv/build/${KEEPER:-uvm-mem}" "$1" > "$main/log/keeper.txt" 2>&1
+uvm-mem: 703 blocks of 2 MB in 3925 ms
+uvm-mem: ready
+VMTOVM uvm-mem v3 after a VM that was: none; 628 blocks looked through, 0 not empty; fill finished: 1
+uvm-mem: 640 blocks back from 9692, cleared in 1194 ms
+VMTOVM uvm-mem v4 after a VM that was: full; 269 blocks looked through, 0 not empty; fill finished: 0
+uvm-mem: 288 blocks back from 10382, cleared in 446 ms
+VMTOVM uvm-mem v5 after a VM that was: middle; 628 blocks looked through, 0 not empty; fill finished: 1
+uvm-mem: 640 blocks back from 10765, cleared in 1872 ms
+VMTOVM uvm-mem v6 after a VM that was: full; 624 blocks looked through, 0 not empty; fill finished: 1
+uvm-mem: 640 blocks back from 11364, cleared in 2306 ms
+VMTOVM uvm-mem v7 after a VM that was: quick; 345 blocks looked through, 0 not empty; fill finished: 0
+uvm-mem: 352 blocks back from 11762, cleared in 449 ms
+VMTOVM uvm-mem v8 after a VM that was: middle; 627 blocks looked through, 0 not empty; fill finished: 1
+uvm-mem: 640 blocks back from 12326, cleared in 518 ms
+VMTOVM uvm-mem v9 after a VM that was: full; 625 blocks looked through, 0 not empty; fill finished: 1
+uvm-mem: 640 blocks back from 12857, cleared in 560 ms
+HOST alone-1 first use of a page 3.12 us, arithmetic 48 ms
+HOST alone-2 first use of a page 2.16 us, arithmetic 43 ms
+HOST alone-3 first use of a page 1.72 us, arithmetic 43 ms
+HOST alone-4 first use of a page 1.86 us, arithmetic 44 ms
+HOST alone-5 first use of a page 9.89 us, arithmetic 62 ms
+HOST alone-6 first use of a page 1.73 us, arithmetic 42 ms
+HOST alone-7 first use of a page 1.89 us, arithmetic 40 ms
+CLASS other (43 ms)
+HOST new+kept-v1 first use of a page 27.68 us, arithmetic 46 ms
+ROW hfs-new+kept-v1 1.57 1.62 1.24 | guest: start 0.949969 process-1 0.659046 init 0.801890 mounted 0.950715 services 0.952030 data 0.971936 net 1.087 agent start 0.973274 listen 0.974801 now 0.977559
+AFTER new+kept-v1 2.73 mlock 1 MB 2.135 ok, wired 3756 MB | 2.74 started | 2.85 lookup (106 ms) | 2.87 connected | 2.89 answer HTTP/1.1 301
+VMTOVM uvm-mem-dirty v1 after a VM that was: none; 621 blocks looked through, 0 not empty; fill finished: 1
+HOST new+kept-v2 first use of a page 3.33 us, arithmetic 46 ms
+ROW hfs-new+kept-v2 2.60 2.67 2.47 | guest: start 1.944518 process-1 0.761310 init 1.207454 mounted 1.946067 services 1.948824 data 2.032505 net 2.231 agent start 2.057217 listen 2.150894 now 2.153940
+AFTER new+kept-v2 3.91 mlock 1 MB 3.463 ok, wired 3755 MB | 3.92 started | 3.94 lookup (23 ms) | 3.96 connected | 3.98 answer HTTP/1.1 301
+VMTOVM uvm-mem-dirty v2 after a VM that was: full; 625 blocks looked through, 620 not empty; fill finished: 1
+HOST new+kept-v3 first use of a page 2.30 us, arithmetic 40 ms
+ROW hfs-new+kept-v3 1.66 1.71 1.41 | guest: start 0.950117 process-1 0.609844 init 0.778367 mounted 0.951987 services 0.953940 data 0.988947 net 1.120 agent start 0.999684 listen 1.001279 now 1.009061
+AFTER new+kept-v3 3.13 mlock 1 MB 2.476 ok, wired 3755 MB | 3.14 started | 3.17 lookup (28 ms) | 3.19 connected | 3.21 answer HTTP/1.1 301
+VMTOVM uvm-mem v3 after a VM that was: none; 628 blocks looked through, 0 not empty; fill finished: 1
+HOST new+kept-v4 first use of a page 2.73 us, arithmetic 46 ms
+ROW hfs-new+kept-v4 2.34 2.40 1.76 | guest: start 0.994890 process-1 0.683776 init 0.835162 mounted 0.995738 services 0.997555 data 1.022929 net 1.101 agent start 1.028968 listen 1.030563 now 1.033644
+AFTER new+kept-v4 3.59 mlock 1 MB 2.271 ok, wired 3755 MB | 3.60 started | 3.63 lookup (39 ms) | 3.66 connected | 3.68 answer HTTP/1.1 301
+VMTOVM uvm-mem v4 after a VM that was: full; 269 blocks looked through, 0 not empty; fill finished: 0
+HOST new+kept-v5 first use of a page 21.26 us, arithmetic 54 ms
+ROW hfs-new+kept-v5 1.59 1.66 1.43 | guest: start 0.839932 process-1 0.571467 init 0.715797 mounted 0.840709 services 0.842011 data 0.879557 net 0.963 agent start 0.886213 listen 0.889316 now 0.896079
+AFTER new+kept-v5 2.55 mlock 1 MB 1.857 ok, wired 3755 MB | 2.57 started | 2.60 lookup (29 ms) | 2.62 connected | 2.65 answer HTTP/1.1 301
+VMTOVM uvm-mem v5 after a VM that was: middle; 628 blocks looked through, 0 not empty; fill finished: 1
+HOST new+kept-v6 first use of a page 2.55 us, arithmetic 41 ms
+ROW hfs-new+kept-v6 1.33 1.47 1.30 | guest: start 0.847971 process-1 0.544434 init 0.677532 mounted 0.848947 services 0.850788 data 0.878499 net 1.039 agent start 0.881736 listen 0.883517 now 0.887610
+AFTER new+kept-v6 2.73 mlock 1 MB 2.291 ok, wired 3755 MB | 2.74 started | 2.76 lookup (22 ms) | 2.79 connected | 2.81 answer HTTP/1.1 301
+VMTOVM uvm-mem v6 after a VM that was: full; 624 blocks looked through, 0 not empty; fill finished: 1
+HOST new+kept-v7 first use of a page 1.87 us, arithmetic 38 ms
+ROW hfs-new+kept-v7 1.32 1.38 1.23 | guest: start 0.871500 process-1 0.582932 init 0.724910 mounted 0.872292 services 0.873849 data 0.908948 net 1.037 agent start 0.910948 listen 0.911848 now 0.915430
+AFTER new+kept-v7 2.21 mlock 1 MB 1.801 ok, wired 3755 MB | 2.22 started | 2.39 lookup (174 ms) | 2.41 connected | 2.44 answer HTTP/1.1 301
+VMTOVM uvm-mem v7 after a VM that was: quick; 345 blocks looked through, 0 not empty; fill finished: 0
+HOST new+kept-v8 first use of a page 2.20 us, arithmetic 41 ms
+ROW hfs-new+kept-v8 2.01 2.08 1.88 | guest: start 1.449404 process-1 1.143998 init 1.277816 mounted 1.450038 services 1.452747 data 1.479227 net 1.561 agent start 1.481392 listen 1.483576 now 1.488942
+AFTER new+kept-v8 3.09 mlock 1 MB 2.566 ok, wired 3755 MB | 3.10 started | 3.12 lookup (27 ms) | 3.14 connected | 3.16 answer HTTP/1.1 301
+VMTOVM uvm-mem v8 after a VM that was: middle; 627 blocks looked through, 0 not empty; fill finished: 1
+HOST new+kept-v9 first use of a page 3.84 us, arithmetic 41 ms
+ROW hfs-new+kept-v9 1.71 1.76 1.57 | guest: start 1.167975 process-1 0.826998 init 1.004052 mounted 1.169143 services 1.170974 data 1.203944 net 1.273 agent start 1.205524 listen 1.207936 now 1.212258
+AFTER new+kept-v9 2.75 mlock 1 MB 2.247 ok, wired 3755 MB | 2.76 started | 2.79 lookup (34 ms) | 2.82 connected | 2.84 answer HTTP/1.1 301
+VMTOVM uvm-mem v9 after a VM that was: full; 625 blocks looked through, 0 not empty; fill finished: 1
+[exit 0 after 364 s]

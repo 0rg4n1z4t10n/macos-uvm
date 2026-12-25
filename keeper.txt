@@ -1,0 +1,18 @@
+uvm-mem: 736 blocks of 2 MB in 7991 ms
+uvm-mem: ready
+uvm-mem: 64 blocks back from 8118, cleared in 144 ms
+uvm-mem: 96 blocks back from 8454, cleared in 151 ms
+uvm-mem: 64 blocks back from 8738, cleared in 8 ms
+uvm-mem: 64 blocks back from 8880, cleared in 11 ms
+uvm-mem: 64 blocks back from 9112, cleared in 9 ms
+uvm-mem: 96 blocks back from 9254, cleared in 96 ms
+uvm-mem: 64 blocks back from 9439, cleared in 105 ms
+uvm-mem: 64 blocks back from 9713, cleared in 165 ms
+uvm-mem: 64 blocks back from 9869, cleared in 142 ms
+uvm-mem: 96 blocks back from 10010, cleared in 14 ms
+uvm-mem: 64 blocks back from 10302, cleared in 93 ms
+uvm-mem: 96 blocks back from 10445, cleared in 122 ms
+uvm-mem: 96 blocks back from 10706, cleared in 111 ms
+uvm-mem: 64 blocks back from 10863, cleared in 120 ms
+uvm-mem: 64 blocks back from 11024, cleared in 129 ms
+uvm-mem: 96 blocks back from 11285, cleared in 116 ms
