@@ -135,6 +135,10 @@ static int start_devices(void) {
     c.raiseInterrupt = ^(uint32_t v) { C.interrupt(C.ctx, C.card.irq); };
     [(id)c setMemoryMapDescriptor:memory_map()];
     [(id)c setUsingIOSurfaceMapper:YES];
+    for (NSString *one in [@(getenv("UVM_GFX") ?: "") componentsSeparatedByString:@","]) {
+        NSArray<NSString *> *part = [one componentsSeparatedByString:@"="];
+        if (part.count == 2) [(id)c setValue:@(part[1].longLongValue) forKey:part[0]], printf("gfx: %s\n", one.UTF8String);
+    }
     id<PGDevice> (*make)(PGDeviceDescriptor *) = dlsym(RTLD_DEFAULT, "PGCreateDeviceWithDescriptor");
     card = make ? make(c) : nil;
     return mapper && card ? 0 : -1;

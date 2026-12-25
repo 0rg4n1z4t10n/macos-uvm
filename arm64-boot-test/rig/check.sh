@@ -1,7 +1,7 @@
 #!/bin/bash
 # Checks the loader on a hosted Mac: fetch the parts, place them, start the kernel under emulation.
 # Apple's files stay in ~/Library/Caches and $WORK on this machine.
-# rig/runs (rig/runs.arm64 on an Apple silicon Mac) holds one run per line: a name, the number of CPUs, then boot arguments. rig/ask.NAME, else rig/ask, holds what is asked in the guest.
+# rig/runs (rig/runs.arm64 on an Apple silicon Mac) holds one run per line: a name, the number of CPUs, then boot arguments. rig/ask.NAME, else rig/ask, holds what is asked in the guest. A word gfx:NAME=VALUE,... sets the graphics card up.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 [ -f rig/runs.$(uname -m) ] && cp rig/runs.$(uname -m) rig/runs
@@ -14,11 +14,11 @@ rm -rf "$WORK"; mkdir -p "$WORK"
 tail -1 "$WORK/fetch.txt"
 clang -dynamiclib -O1 -Ipci -o "$WORK/devices.dylib" src/aes.c src/decode.c src/ask.c pci/*.c $([ "$(uname -m)" = arm64 ] && echo gfx/gfx.m -fobjc-arc -framework AppKit -framework IOSurface -framework Metal -framework ParavirtualizedGraphics) || exit 1
 layer() {
-  local at="$WORK/layer-$1"; rm -rf "$at" "$at".*; mkdir -p "$at/bin" "$WORK/src"
+  local at="$WORK/$2/layer-$1"; rm -rf "$at" "$at".*; mkdir -p "$at/bin" "$WORK/$2/src"
   printf '{"order": %s, "path": ["bin"]}\n' "$1" > "$at/uvm-layer.json"
   printf '#!/bin/sh\necho script of layer %s\n' "$1" > "$at/bin/script-$1"; chmod +x "$at/bin/script-$1"
-  printf '#include <stdio.h>\nint main(void) { puts("program of layer %s"); }\n' "$1" > "$WORK/src/p.c"
-  clang -arch arm64 -mmacosx-version-min=15.0 -o "$at/bin/program-$1" "$WORK/src/p.c"
+  printf '#include <stdio.h>\nint main(void) { puts("program of layer %s"); }\n' "$1" > "$WORK/$2/src/p.c"
+  clang -arch arm64 -mmacosx-version-min=15.0 -o "$at/bin/program-$1" "$WORK/$2/src/p.c"
   clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -o "$at/bin/hello" window/hello.m -framework AppKit -framework QuartzCore
   cp build/helpers/uvm-{window,where,draw} "$at/bin/"
   hdiutil create -quiet -srcfolder "$at" -volname "layer-$1" -fs HFS+ -format UDTO -o "$at"
@@ -26,7 +26,7 @@ layer() {
 }
 run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" "$3" > "$WORK/$1/out.txt" 2>&1 &&
   { [[ "$3" != *uvm.layers=* ]] || n=${3##*uvm.layers=}; [[ "$3" == *+safari* ]] && n=$((n - 3)); for i in $(seq $((n))); do layer "$i" "$1"; done; } >> "$WORK/$1/out.txt" 2>&1 &&
-  OS_ACTIVITY_DT_MODE=enable python3 rig/gdbrun.py "$WORK/$1" "${SECONDS_EACH:-100}" >> "$WORK/$1/out.txt" 2>&1; }
+  UVM_GFX=$(grep -o 'gfx:[^ ]*' <<< "$3" | cut -d: -f2) OS_ACTIVITY_DT_MODE=enable python3 rig/gdbrun.py "$WORK/$1" "${SECONDS_EACH:-100}" >> "$WORK/$1/out.txt" 2>&1; }
 
 
 [ -s rig/list ] && { echo "== stored sizes"; "$T" list | grep -E -f rig/list; }
@@ -37,6 +37,11 @@ grep -q "+safari" rig/runs && { df -h /; time "$T" prepare-safari "$PWD/build/he
 [ "$(uname -m)" = arm64 ] && { echo "== drawing on this Mac itself"; cp build/helpers/uvm-draw "$WORK/draw"; codesign -s - -f "$WORK/draw" 2> /dev/null; "$WORK/draw" metal shader; }
 [ -s rig/look ] && { echo "== look"; bash rig/look; }
 grep -q "+net" rig/runs && { mkdir -p build/net; guest/gvproxy.sh build/net; export PATH=$PATH:$PWD/build/net; }
+[ -s rig/probe ] && [ "$(uname -m)" = arm64 ] && { echo "== graphics framework"
+  grep -rn -i "featurelevel\|taskSize\|largeTask" "$(xcrun --show-sdk-path)/System/Library/Frameworks/ParavirtualizedGraphics.framework/Headers" | cut -c1-200
+  grep -rhoE "(PGMemoryMap|PGGuest)[A-Za-z_]*|- *\(.*addRange.*;|(memoryMap|usingIOSurface)[A-Za-z]*;" "$(xcrun --show-sdk-path)/System/Library/Frameworks/ParavirtualizedGraphics.framework/Headers" | sort | uniq -c
+  clang -fobjc-arc -Wall -o build/gfx-levels gfx/levels.m -framework Foundation -framework Metal -framework ParavirtualizedGraphics && OS_ACTIVITY_DT_MODE=enable build/gfx-levels
+  clang -fobjc-arc -Wall -o build/gfx-probe gfx/probe.m -framework Foundation -framework Metal -framework ParavirtualizedGraphics && build/gfx-probe; }
 names=()
 while read -r name cpus args; do
   [ -z "$name" ] && continue
@@ -48,7 +53,4 @@ wait
 first=${names[0]}; [ -s rig/addresses ] && { echo "== names"; python3 rig/names.py "$WORK/$first" < rig/addresses; }
 [ -s rig/find ] && { echo "== functions"; grep -E -f rig/find "$WORK/$first/symbols.txt" | sort -u | cut -c1-160 | head -150; }
 for n in "${names[@]}"; do [ -s "$WORK/$n/picture.png" ] && { echo "== picture of $n"; python3 rig/picture.py "$WORK/$n/picture.png"; rm "$WORK/$n/picture.png"; }; done
-[ -s rig/probe ] && [ "$(uname -m)" = arm64 ] && { echo "== graphics framework"
-  grep -rhoE "(PGMemoryMap|PGGuest)[A-Za-z_]*|- *\(.*addRange.*;|(memoryMap|usingIOSurface)[A-Za-z]*;" "$(xcrun --show-sdk-path)/System/Library/Frameworks/ParavirtualizedGraphics.framework/Headers" | sort | uniq -c
-  clang -fobjc-arc -Wall -o build/gfx-probe gfx/probe.m -framework Foundation -framework Metal -framework ParavirtualizedGraphics && build/gfx-probe; }
 [ -s rig/probe ] && for n in arm-io/gfx arm-io/iosurface-mapper; do echo "== $n"; "$T" tree "$n"; done

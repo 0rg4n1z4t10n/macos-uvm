@@ -1,3 +1,4 @@
-metal 2 +base-disk +pci +gfx uvm.layers=1
-window 3 +base-disk +pci +net +gfx +display uvm.launchd=1 uvm.layers=1
-prot 2 +base-disk +pci +sip +sleep uvm.disks=0
+metal-plain 1 +base-disk +pci +gfx uvm.layers=1
+metal-1 1 +base-disk +pci +gfx gfx:deviceFeatureLevel=1 uvm.layers=1
+metal-2 1 +base-disk +pci +gfx gfx:deviceFeatureLevel=2 uvm.layers=1
+metal-3 1 +base-disk +pci +gfx gfx:deviceFeatureLevel=3 uvm.layers=1
