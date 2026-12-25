@@ -27,7 +27,7 @@ jobs:
             vmm/guest
       - uses: actions/checkout@v4
         with:
-          ref: claude/uvm-docker-parity-nnsngh
+          ref: claude/uvm-ports-folders-nnsngh
           path: uvm
       - uses: actions/cache@v4
         with:
@@ -40,6 +40,10 @@ jobs:
         shell: bash
         working-directory: uvm
       - run: UVM_GUEST_AGENT=$PWD/../ours/vmm/guest/build/agent-linux swift test --skip-build 2>&1 | grep -E "error|failed|Executed|xpected" | tail -60; exit "${PIPESTATUS[0]}"
+        shell: bash
+        working-directory: uvm
+      - name: What failed now and then, ten times
+        run: for i in 1 2 3 4 5 6 7 8 9 10; do swift test --skip-build --filter PortPublisherTests/testAClient 2>&1 | grep -E "error|Executed" | tail -2; [ "${PIPESTATUS[0]}" = 0 ] || exit 1; done
         shell: bash
         working-directory: uvm
       - run: UVM=.build/debug/uvm scripts/test-cli.sh
