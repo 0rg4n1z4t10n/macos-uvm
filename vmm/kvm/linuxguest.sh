@@ -40,7 +40,7 @@ pids=()
 cleanup() {
 	exec 3>&- || true
 	[ ${#pids[@]} -eq 0 ] || kill "${pids[@]}" 2> /dev/null || true
-	rm -rf "$sockets" "$out/tree" "$out/blk" "$out/ahci" "$out/initrd" "$out/agent" "$out/share" "$out/marked" "$tool"
+	rm -rf "$sockets" "$out/tree" "$out/blk" "$out/blk.writes" "$out/ahci" "$out/initrd" "$out/agent" "$out/share" "$out/marked" "$tool"
 }
 trap cleanup EXIT
 
@@ -70,11 +70,12 @@ done | awk '$1 == "insmod" && !seen[$2]++ { print $2 }' | while read -r ko; do
 done
 (cd "$out/tree" && find . | cpio -o -H newc --quiet | gzip -1) > "$out/initrd"
 
-declare -A sums
+declare -A sums before
 for disk in blk ahci; do
 	head -c 32M /dev/urandom > "$out/$disk"
 	sums[$disk]=$(sha256sum < "$out/$disk" | cut -c1-64)
 	truncate -s 96M "$out/$disk"
+	before[$disk]=$(sha256sum < "$out/$disk")
 done
 # On the way out of the shared folder there is something to find.
 mkdir -p "$out/share/from-host/sub" "$out/marked"
@@ -120,7 +121,7 @@ uvm)
 	fi
 	vmm_command() {
 		run=("$vmm" -A -c "$cpus" -m "${mem}M" -s 0:0,hostbridge -s 31,lpc -l com1,stdio
-			-s "2,virtio-blk,$out/blk" -s "4,ahci-hd,$out/ahci" -s 5,virtio-rnd "${network[@]}"
+			-s "2,virtio-blk,$out/blk,writes=$out/blk.writes" -s "4,ahci-hd,$out/ahci" -s 5,virtio-rnd "${network[@]}"
 			-s "7,virtio-sock,guest_cid=3,path=$sockets" -s "8,virtio-console,hvc=$sockets/hvc"
 			-s "9,virtio-fs,tag=share,path=$out/share" -s "10,virtio-fs,ro,tag=look,path=$out/share"
 			-p 127.0.0.1:0:80 -p 0:81/tcp -p 127.0.0.1:0:82
@@ -209,6 +210,10 @@ while read -r line; do failures+=("$line"); done < <(grep '^FAIL' "$log" | cut -
 
 while read -r _ disk sum; do
 	file=$([ "$disk" = vda ] && echo blk || echo ahci)
+	if [ -f "$out/$file.writes" ]; then
+		[ "$(sha256sum < "$out/$file")" = "${before[$file]}" ] || failures+=("$file: the image has changed, though writes go to another file")
+		file+=.writes
+	fi
 	on_disk=$(dd if="$out/$file" bs=1M skip=32 count=16 2> /dev/null | sha256sum | cut -c1-64)
 	[ "$on_disk" = "$sum" ] || failures+=("$file: the image does not hold what the guest wrote")
 done < <(grep -o 'checksum [vs]da [0-9a-f]*' "$log")

@@ -7,7 +7,7 @@ MIN    := 12.0
 # make old: build/old has what a macOS 10.8 to 10.15 needs (UVM_OLD in uvm.h). 10.8's libSystem lacks __strlcpy_chk, so no _FORTIFY_SOURCE.
 OLD    := 10.9
 SRC    := main.c init.c disks.c agent.c agent_conn.c agent_connect.c agent_exec.c agent_file.c agent_line.c agent_mux.c agent_refresh.c agent_spawn.c layers.c json.c \
-          net.c net_dhcp.c net_iokit.c dns.c dns_msg.c
+          net.c net_dhcp.c net_iokit.c dns.c dns_msg.c writable.c
 HDR    := $(wildcard *.h)
 
 ifdef CROSS

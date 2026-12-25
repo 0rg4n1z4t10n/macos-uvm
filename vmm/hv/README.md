@@ -31,6 +31,15 @@ our agent, which connects to 127.0.0.1 in the guest, or to ::1 if that is refuse
 A VM without `-p` has nothing of this, no thread either. `tests/test_publish.c` tests it against a made-up guest,
 `../kvm/linuxguest.sh` with a real one.
 
+## Writes to a disk in a file of their own (`writes=FILE`)
+
+    uvm-vmm-core ... -s 3,virtio-blk,base/disk.img,writes=disk.writes ...
+
+The VM can write to the disk, but its file is only read, so any number of VMs can have the same one without copies. FILE takes the
+pages that this VM has written (`src/lib/block_cow.c`), and is there again for its next start. It counts as large as the disk and
+takes the space of what was written. If the disk's file has changed since, FILE is emptied. It works for a map of the host's files
+too, which can't be written to otherwise. `uvm-start` and `direct-boot.sh` give the system disk one, `disk.writes` in the VM's folder.
+
 ## Sharing a folder (`virtio-fs`)
 
     uvm-vmm-core ... -s 9,virtio-fs,tag=src,path=/Users/me/src -s 10,virtio-fs,ro,tag=tools,path=/opt/tools ...
