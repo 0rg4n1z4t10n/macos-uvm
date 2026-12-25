@@ -98,7 +98,7 @@ Where the time of one start goes today, stretch by stretch, is in
 | 44 | [The agent starts bash itself](#44-the-agent-starts-bash-itself) | default on the guest branch | 0.06 s for a first shell command | no switch |
 | 45 | [The kernel kept ready for the next start](#45-the-kernel-kept-ready-for-the-next-start) | off on GitHub's Macs: two Macs lost around its starts; to test on a physical Mac | 0.15 s of the VMM's own work | `UVM_VMM_READY=` |
 | 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six default, two dropped | 0.5 s on ordinary Macs, nothing on a quick one | each variable set to nothing |
-| 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default after 0.0.5 | 0.3 s | `CACHE_HASHES=code` when the image is made |
+| 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default, not in the uvm tool yet | 0.3 s | `CACHE_HASHES=code` when the image is made |
 | 48 | [The code signing driver is off](#48-the-code-signing-driver-is-off) | default after 0.0.5 | nothing at the start; 6 s to the first answer of a program signed by a developer | `UVM_VMM_AMFI=1` |
 | 49 | [Library code without a hash yet ends no program](#49-library-code-without-a-hash-yet-ends-no-program) | open | nothing by itself; keeps entry 47's saving without holding commands back. Not timed yet | `UVM_VMM_KILL_UNSIGNED=1` |
 
@@ -651,7 +651,7 @@ Off unless set, except those marked "now 42", which became default with entry 42
   Until the full signature is there, a program that maps the library cache anew is refused. Pages without a hash end more programs than first thought: this entry said that only those marked
   `CS_ENFORCEMENT` were hit, but it's all that are marked `CS_KILL` or `CS_HARD`, many of Apple's among them. Entry 49 is the answer to that. More in [`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md).
 - **Turn it off:** `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0`.
-- **State:** default from the release after 0.0.5 on.
+- **State:** default of `vmm/hostbase`. The uvm tool still makes its images with one signature (`CACHE_HASHES=code`, its branch on 25 Dec, 09:10), so 0.0.6 as it stands there doesn't have this saving, nor the problem of entry 49.
 
 ## 48. The code signing driver is off
 
