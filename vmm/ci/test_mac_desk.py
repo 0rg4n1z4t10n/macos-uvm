@@ -34,7 +34,7 @@ def parked(stream):
 class Fake:
     def __init__(self):
         self.all, self.sha, self.files, self.pushed, self.ended, self.started, self.now = {}, {}, {}, {}, [], [], T0
-        self.ahead, self.back = [], {}
+        self.ahead, self.back, self.hold = [], {}, set()
 
     def add(self, i, jobs, minutes=1, status="in_progress", conclusion=None, attempt=1, path=".github/workflows/vmm.yml", branch=None):
         self.all[i] = {"id": i, "status": status, "conclusion": conclusion, "run_attempt": attempt, "path": path, "head_branch": branch or "b%d" % i,
@@ -45,7 +45,7 @@ class Fake:
 
     def open_runs(self): return {i: r for i, r in self.all.items() if r["status"] != "completed"}
     def cancelled_runs(self): return [r for r in self.all.values() if r["conclusion"] == "cancelled"]
-    def first(self): return self.ahead, self.back
+    def first(self): return self.ahead, self.back, self.hold
     def history(self, path, branch): return [self.all[i] for i in sorted(self.all, reverse=True) if (self.all[i]["path"], self.all[i]["head_branch"]) == (path, branch)]
     def run(self, i): return self.all[i]
     def jobs(self, i, ended=False): return self.all[i]["jobs"]
@@ -129,6 +129,42 @@ class Turns(Case):
         self.g.all[1].update(status="completed", conclusion="success")
         self.steps(40)
         self.assertEqual(self.g.started, [(9, "rerun")])
+
+    def test_linux_comes_first(self):
+        self.g.add(1, asks("uvm") + [job("check", label=LINUX), job("Mac", "queued")])
+        self.assertEqual(self.turn(1), "waits")
+        self.g.all[1]["jobs"][1].update(status="completed", conclusion="success")
+        self.assertEqual(self.turn(1), "go")
+        self.g.all[1]["jobs"][1].update(conclusion="failure")
+        self.assertEqual([self.turn(1), self.turn(1, 2)], ["stop", "stop"])
+
+    def test_a_stream_on_hold_gets_no_mac_unless_it_goes_first(self):
+        self.g.hold = {"tools"}
+        self.g.add(1, asks("tools"))
+        self.assertEqual(self.turn(1), "park")
+        self.g.end(1)
+        self.g.park(2, "tools")
+        self.assertFalse(self.steps(700))
+        self.assertEqual(self.g.started, [])
+        self.assertIn("on hold: ", self.said[-1])
+        self.g.ahead = ["2"]
+        self.steps(20)
+        self.assertEqual(self.g.started, [(2, "rerun")])
+        self.g.hold = set()
+        self.g.add(3, asks("tools"))
+        self.assertEqual(self.turn(3), "go")
+
+    def test_a_newer_push_replaces_a_run_that_waits_for_its_mac(self):
+        went = [job("x / turn / Mac turn uvm", "completed", conclusion="success")]
+        self.g.add(1, went + [job("Mac", "queued")], branch="b")
+        self.g.add(2, went + [job("Mac", step="build")], branch="c")
+        self.g.add(3, went + [job("Mac", "queued")], branch="d", path=".github/workflows/release.yml")
+        self.g.add(4, asks("uvm"), branch="b")
+        self.g.add(5, asks("uvm"), branch="c")
+        self.g.add(6, asks("uvm"), branch="d", path=".github/workflows/release.yml")
+        self.steps(40)
+        self.assertEqual(self.g.ended, [1])
+        self.assertEqual(self.g.started, [])
 
     def test_a_long_wait_goes_ahead(self):
         self.busy(1, 2, 3, 4, 5, 6)

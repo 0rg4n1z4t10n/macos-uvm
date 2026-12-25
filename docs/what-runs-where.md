@@ -156,6 +156,9 @@ GitHub runs twenty of our jobs at once, five of them on Macs. `mac-turn.yml` sta
 - Seven sessions may run or wait at GitHub, as finding a Mac takes some ten minutes. The others wait with us, the first in the order first. Who has waited half an hour goes ahead of all that haven't.
 - Each kind of Mac has its own line: seven for `macos-15-intel`, five for any other, such as `macos-26-intel`. A run that asks for two kinds waits until both have room, so ask for them in separate workflows.
 - **Somebody can be put first.** `vmm/ci/mac-first` on `claude/project-thread-jbhtcc` names streams, runs or workflow files, one a line, the first line first. Each desk reads it from there at every step, so a change needs only a push of that file.
+- **Streams on hold get no Mac.** A `hold` line in the same file names them. Their runs end before they ask, and the desk starts them again when the line goes; a run that has a line of its own there still gets one.
+- **Linux first.** The turn waits until the run's jobs on Linux have passed. If one failed, no Mac is asked for.
+- **A newer push replaces what waits.** A run that still waits at GitHub for its Mac is ended when a newer push of the same branch and workflow asks for one too. One that has a Mac goes on, and so do releases.
   They need no place in the line, and while one of them waits at GitHub for a Mac, no other run asks for one of that kind. Runs that asked GitHub before stay ahead of them there,
   unless they are taken back: cancel such a run while it has no Mac, and add `back RUN ATTEMPT`. The desk starts it again in its turn, with the time it has waited.
 - **A log that the desk doesn't know says nothing.** It takes a Mac for lost only when the session's log branch exists, was written to since the scripts began, and then went silent. Otherwise GitHub has to notice, after some 45 minutes.

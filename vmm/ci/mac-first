@@ -1,10 +1,14 @@
 # Who gets the next free Mac ahead of everybody, the first line first: a stream (uvm, runner ...), the number of a run, or a workflow's file name.
 # "back RUN ATTEMPT" is a run that was cancelled while it waited at GitHub, to let those go first; the desk starts it again in its turn.
+# "hold STREAM ..." gives these streams no Mac, unless a run of theirs has a line here; the desk starts what waits when the line goes.
 # The Mac desk reads this file from this branch at each step, whichever desk it is. A run's number does nothing once that run has ended.
 release.yml
 51812192991  # the last check of 0.0.7
 arm64-boot-test.yml  # the test app that Pedro waits for
 51803286909  # the first real job of the GitHub runner
-back 51740907341 10  # ports
-back 51723695857 9  # live
-back 51802534534 2  # the versions thread's package test
+
+# Pedro, 25 December: GitHub's Macs only when really needed. Run again when asked:
+hold versions ports vmm channel memory tools xcode kvm
+back 51740907341 11  # ports and folders
+back 51802534534 3  # versions: uvm's PKG
+back 51723695857 10  # live sessions of the first process

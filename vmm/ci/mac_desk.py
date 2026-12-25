@@ -6,7 +6,8 @@ mac_desk.py turn STREAM   before a job that needs a Mac (.github/workflows/mac-t
                           stream in ORDER first; one that has waited AGE goes ahead of all that haven't, so nobody waits forever.
                           A push that replaces a waiting run takes over its place and the time it has waited. A run that has to wait ends, so that
                           it holds no runner, and reads as cancelled. The desk starts it again when its turn comes. Without a desk it
-                          waits in its job. Who is named in vmm/ci/mac-first goes ahead of all others. To take a waiting run back, delete it, or push a newer one of the same workflow.
+                          waits in its job. Who is named in vmm/ci/mac-first goes ahead of all others. Streams on hold there get none. To take a waiting run back, delete it, or push a newer one of the same workflow.
+                          Before all that the run's own jobs on Linux have to pass.
 mac_desk.py desk          one job for the whole repository (session-watch.yml): starts the waiting runs again in their turn, and watches the
                           sessions. They push their logs to vmm-logs/RUN-NAME every few seconds; the longest pause of a healthy
                           one was 89 s among 5,867 (docs/what-runs-where.md). When one has been silent for SILENT seconds its Mac is lost,
@@ -69,10 +70,10 @@ class GitHub:
         return when(commit["committer"]["date"]), [f["path"] for f in self.api("git/trees/" + commit["tree"]["sha"])["tree"]]
 
     def first(self):
-        """Who goes first, and {run: attempt} of those that gave up their place at GitHub for them."""
+        """Who goes first, {run: attempt} of those that gave up their place at GitHub for them, and the streams on hold."""
         file = self.api("contents/%s?ref=%s" % FIRST)
         lines = [line.split("#")[0].split() for line in base64.b64decode(file["content"]).decode().splitlines()]
-        return [w[0] for w in lines if len(w) == 1], {int(w[1]): int(w[2]) for w in lines if len(w) == 3 and w[0] == "back"}
+        return [w[0] for w in lines if len(w) == 1 and w[0] != "hold"], {int(w[1]): int(w[2]) for w in lines if len(w) == 3 and w[0] == "back"}, {name for w in lines if w[:1] == ["hold"] for name in w[1:]}
 
     def runs_of(self, workflow, more=""):
         return self.api("actions/workflows/%s/runs?per_page=30%s" % (workflow, more))["workflow_runs"]
@@ -192,9 +193,9 @@ class Line:
                 self.waiting.append((r, streams(github.jobs(r["id"], True)), True))
 
         try:
-            self.first, back = github.first()
+            self.first, back, self.hold = github.first()
         except (OSError, ValueError, KeyError):
-            self.first, back = [], {}
+            self.first, back, self.hold = [], {}, set()
         for r in cancelled:
             if back.get(r["id"]) == r["run_attempt"] and r["id"] not in since:
                 since[r["id"]] = self.asked(r)[1]
@@ -206,6 +207,21 @@ class Line:
                 return (-1, self.ahead(run, entry[1]), since[run])
             return (0, since[run]) if now - since[run] >= AGE else (1, min(map(place, entry[1]), default=len(ORDER)), since[run])
         self.waiting.sort(key=rank)
+        self.held = [w for w in self.waiting if self.on_hold(w)]
+        self.waiting = [w for w in self.waiting if not self.on_hold(w)]
+
+    def on_hold(self, entry):
+        """A run of streams on hold gets no Mac, unless it goes first."""
+        return bool(entry[1]) and set(entry[1]) <= self.hold and self.ahead(entry[0]["id"], entry[1]) is None
+
+    def replaced(self):
+        """Runs that wait for a Mac while a newer push of their branch asks for the same. One that has a Mac or had one goes on, and so does a release."""
+        for i, jobs in self.jobs.items():
+            run = self.runs[i]
+            if run["path"].endswith("/release.yml") or not streams(jobs) or self.ahead(i, streams(jobs)) is not None or any(on_mac(j) and j["steps"] for j in jobs):
+                continue
+            if any(n["id"] > i and n["status"] != "completed" and streams(self.jobs.get(n["id"], [])) for n in self.github.history(run["path"], run["head_branch"])):
+                yield i
 
     def asked(self, run):
         """Whether no newer run took this one's place, and since when it or those whose place it took have waited."""
@@ -247,12 +263,35 @@ class Line:
         return go
 
     def __str__(self):
-        return "%s taken or asked for;%s waiting: %s" % (", ".join("%d %s" % (n, kind) for kind, n in sorted(self.taken.items())) or "no Mac",
-            " first: %s;" % ", ".join(self.first) if self.first else "", ", ".join("%s (%d)" % (" ".join(s), r["id"]) for r, s, _ in self.waiting) or "nobody")
+        return "%s taken or asked for;%s waiting: %s%s" % (", ".join("%d %s" % (n, kind) for kind, n in sorted(self.taken.items())) or "no Mac",
+            " first: %s;" % ", ".join(self.first) if self.first else "", ", ".join("%s (%d)" % (" ".join(s), r["id"]) for r, s, _ in self.waiting) or "nobody",
+            "; on hold: " + ", ".join("%s (%d)" % (" ".join(s), r["id"]) for r, s, _ in self.held) if self.held else "")
+
+
+def linux_first(github, run, sleep, say):
+    """Waits for the run's jobs that need no Mac. Returns the names of those that failed."""
+    told = None
+    while True:
+        try:
+            jobs = [j for j in github.jobs(run) if not on_mac(j) and not TURN.match(j["name"]) and "best effort" not in j["name"]]
+            failed = [j["name"] for j in jobs if j["conclusion"] in ("failure", "timed_out", "cancelled")]
+            left = [j["name"] for j in jobs if j["status"] != "completed"]
+            if failed or not left:
+                return failed
+            if left != told:
+                say("first come: " + ", ".join(left))
+                told = left
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
+            say("GitHub didn't answer: %s" % str(e)[:200])
+        sleep(20)
 
 
 def turn(github, run, attempt, clock=time.time, sleep=time.sleep, say=print):
-    """"go", or "park" for a run that is to end until the desk starts it again."""
+    """"go", "park" for a run that is to end until the desk starts it again, or "stop" for one whose jobs on Linux failed."""
+    failed = linux_first(github, run, sleep, say)
+    if failed:
+        say("no Mac, because this failed on Linux: " + ", ".join(failed))
+        return "stop"
     if attempt > 1:
         say("started again: goes on")
         return "go"
@@ -260,6 +299,9 @@ def turn(github, run, attempt, clock=time.time, sleep=time.sleep, say=print):
         try:
             line = Line(github, clock())
             say(str(line))
+            if run in [r["id"] for r, _, _ in line.held]:
+                say("this stream is on hold (vmm/ci/mac-first)")
+                return "park"
             waits = run not in line.runs or run in [r["id"] for r, _, _ in line.waiting]
             if not waits or run in [r["id"] for r, _, _ in line.may_go()]:
                 return "go"
@@ -410,6 +452,10 @@ class Desk:
         if str(self.line) != self.told:
             self.told = str(self.line)
             self.say(self.told)
+        for run in list(self.line.replaced()):
+            self.say("run %d still waited for a Mac, and a newer push takes its place" % run)
+            self.known.discard(run)
+            self.github.end(run)
         if self.line.waiting:
             self.busy = now
         self.start(self.line.may_go())
@@ -449,6 +495,7 @@ def main():
         end = turn(GitHub(), int(os.environ["GITHUB_RUN_ID"]), int(os.environ["GITHUB_RUN_ATTEMPT"]))
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write("park=%s\n" % ("1" if end == "park" else ""))
+        sys.exit(end == "stop")
     else:
         sys.exit(__doc__ + "\nStreams: " + " ".join(ORDER))
 
