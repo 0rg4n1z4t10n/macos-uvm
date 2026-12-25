@@ -16,6 +16,9 @@ Code: [`arm64-boot-test/`](../../arm64-boot-test/README.md).
 | The vsock device | The driver matches PCI only, and writes to 64-bit registers in halves | Our PCI host, with the bus and window addresses from Apple's tree |
 | **A command answers over vsock**: "hello from macOS", status 0 | nothing | |
 | **launchd runs** and starts `kernelmanagerd`, `syslogd` and `restored_external` | nothing | |
+| Root on our disk device | Panic "rootvp not authenticated" | One branch after that check skipped in memory. A RAM disk needs no change |
+| The base mapped as a RAM disk | Panics "inconsistent DRAM size" and "total memory size … below" | The guest's memory counts the disk, in the tree and in the arguments alike |
+| Windows | An empty RAM disk and lost layers after launchd took over | Two of Apple's scripts left out; launchd waits for the layers |
 
 Confirmed on the way:
 

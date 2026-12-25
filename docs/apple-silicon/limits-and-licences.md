@@ -191,3 +191,9 @@ pages; the "Helps us?" column is **[I]**.
 - Plan for at most two macOS guests per Mac, kept-ready spares included.
 - The runner should treat `virtualMachineLimitExceeded` with nothing running as "host needs a reboot", not retry forever.
 - Check guest memory before measuring: a guest limited to 1.75 GB would swap and spoil the timings.
+
+## What the boot test adds
+- Apple's recovery system for virtual machines is encrypted. The key comes from Apple's public key service, which the file's own
+  header names, and macOS's `aea` tool decrypts it. Each Mac fetches both for itself; neither is in our repository, releases or logs.
+- The network switch is gvproxy 0.9.1 as its makers publish it (Apache-2.0). The licences of its parts are in
+  [`guest/gvproxy-licenses.txt`](../../arm64-boot-test/guest/gvproxy-licenses.txt) and go with the app.

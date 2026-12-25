@@ -107,7 +107,20 @@ again with new values, so the ten waits stay.
 | Network frames over a datagram socket, in vfkit's protocol | gvproxy (Apache-2.0, used by Podman) speaks it and needs no administrator rights. A helper with vmnet can sit behind the same socket later | Under emulation |
 | gvproxy as its makers built it, pinned by its hash | It's a Go program of its own. Building it adds nothing | Used by the test |
 | The card looks for the switch from its own thread | The start doesn't wait for gvproxy. What the guest sends before that stays in its queue | Tests on Linux |
-| The card's settings area is 64 bytes long | Apple's driver showed an address of zeros with the 8 bytes that the fields need, and never read them | Being checked |
+| The card's settings area is 64 bytes long | Apple's driver showed an address of zeros with the 8 bytes that the fields need, and never read them | Under emulation: the card has the address we gave it |
+
+## Windows
+
+| Choice | Why | State |
+|---|---|---|
+| Apple's `launchd` takes over right after our services run (`uvm.launchd=1`), only for windows | The window server is started by launchd and asks it for its ports. A plain runner never pays for it. From outside, `kill -USR1 1` is refused on Apple silicon, so our process does it itself | Under emulation |
+| It waits for the layers first | Our program that mounts them ends when launchd starts. Without the wait `/Volumes` stayed empty | Being checked |
+| About 40 of Apple's 240 background jobs | With all of them the window server wasn't up within minutes under emulation. The list is `kept_jobs` in `src/base.m` | Under emulation; it can get shorter |
+| Two of Apple's scripts replaced by empty ones | They mount RAM disks over ours, which are in use by then | Under emulation |
+| Apple's ParavirtualizedGraphics framework as the graphics card | The guest's own driver speaks to it, and drawing runs on the Mac's GPU. The framework is public; two calls of it for memory mapping aren't in the documentation | The guest's driver starts, frames arrive |
+| One hidden display, and each guest window shown as a window of the Mac from its part of the picture | The window server starts without a display, but gives windows no picture then. The host's window holds the same IOSurface as the card, cropped by the layer, so no pixel is copied by us | Written. The next step takes each window's own surface |
+| A small program in the guest, `uvm-window`, tells about windows and posts mouse and keys | It runs through the agent's vsock channel like any command. Its two entitlements come with the trust cache entry | Being checked |
+| Safari's other half as a layer | Recovery holds only Safari's shell. Its library is in another part of the restore image, 38 MB, with a trust cache of its own | The layer is built |
 
 ## Still to separate
 
