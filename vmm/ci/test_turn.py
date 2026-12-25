@@ -49,6 +49,11 @@ class Turn(unittest.TestCase):
         jobs = running(1) + [job(1, "x / live (ask 1)", "queued"), job(2, "x / kboot (ask 0)", "queued"), job(2, "x / kboot (ask 1)", "queued")]
         self.assertTrue(goes(jobs + [waiting(3, "uvm", 1)], 3, "uvm"))
 
+    def test_a_long_list_of_jobs_takes_two_places(self):
+        jobs = [job(1, "uvm recovery %d" % n, "queued" if n else "in_progress") for n in range(9)]
+        self.assertTrue(goes(jobs + [waiting(3, "uvm", 1)], 3, "uvm"))
+        self.assertFalse(goes(jobs + running(2) + [waiting(3, "uvm", 1)], 3, "uvm"))
+
     def test_a_spare_left_over_holds_no_place(self):
         jobs = running(1, 2) + [job(3, "x / live (ask 0)", "completed", "success", ended=1), job(3, "x / live (ask 1)", "queued")]
         self.assertTrue(goes(jobs + [waiting(4, "uvm", 1)], 4, "uvm"))
