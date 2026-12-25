@@ -31,9 +31,10 @@ final class RecoveryBuilder {
     func build(tag: ImageReference) async throws -> LocalImage {
         guard case let .recovery(version, sha) = manifest.source else { throw UVMError("not a recovery manifest") }
         let start = Date()
+        let waitForWorkDisk = DirectBootSession.workDiskTemplateInBackground()
         var want: BaseImage?
         if let sha { want = BaseImage(sha256: sha, size: 0, osVersion: version, recipe: "") }
-        let (base, baseDirectory) = try await RecoveryBase.prepare(store: store, want: want, version: version, log: log)
+        let (base, baseDirectory) = try await RecoveryBase.prepare(store: store, want: want, version: version, secure: manifest.secure, log: log)
         log("base \(base.reference) ready after \(Self.seconds(since: start))")
 
         let dataSize = manifest.disk ?? 2 * 1024 * 1024 * 1024
@@ -129,6 +130,7 @@ final class RecoveryBuilder {
         try bundle.writeConfig(final)
         let image = try store.saveImage(from: bundle, as: tag,
                                         meta: ImageMeta(reference: tag.description, source: "build:\(manifest.baseDirectory.path)"))
+        waitForWorkDisk()
         log("built \(tag) in \(Self.seconds(since: start))")
         return image
     }

@@ -68,10 +68,13 @@ final class DirectBootSession: @unchecked Sendable {
         return id
     }
 
-    /// A clone of an empty HFS+ disk made once and kept in uvm's cache.
-    func freshWorkDisk() throws -> String {
+    static var workDiskTemplatePath: URL { UVMPaths().cache.appendingPathComponent("disks/\(workDiskName)-\(workDiskSize).img") }
+
+    /// An empty HFS+ disk made once and kept in uvm's cache; build and pull make it, so a first run doesn't wait for it.
+    @discardableResult
+    static func workDiskTemplate() throws -> URL {
         let fm = FileManager.default
-        let template = UVMPaths().cache.appendingPathComponent("disks/\(Self.workDiskName)-\(Self.workDiskSize).img")
+        let template = workDiskTemplatePath
         if !fm.fileExists(atPath: template.path) {
             #if os(macOS)
             try fm.createDirectory(at: template.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -81,13 +84,33 @@ final class DirectBootSession: @unchecked Sendable {
             try? fm.removeItem(at: empty)
             try fm.createDirectory(at: empty, withIntermediateDirectories: true)
             defer { try? fm.removeItem(at: empty) }
-            try HostTool.run(["/usr/bin/hdiutil", "create", "-fs", "JHFS+", "-volname", Self.workDiskName, "-size", Self.workDiskSize,
+            try HostTool.run(["/usr/bin/hdiutil", "create", "-fs", "JHFS+", "-volname", workDiskName, "-size", workDiskSize,
                               "-layout", "GPTSPUD", "-format", "UDTO", "-srcfolder", empty.path, out.path])
             try fm.moveItem(at: out.appendingPathExtension("cdr"), to: template)
             #else
             throw UVMError("making a disk needs macOS")
             #endif
         }
+        return template
+    }
+
+    /// Makes the template on another thread, on a Mac whose bases boot directly; the result waits for it.
+    static func workDiskTemplateInBackground() -> () -> Void {
+        guard RecoveryBase.defaultLayout() == BaseImage.hfsKCBoot,
+              !FileManager.default.fileExists(atPath: workDiskTemplatePath.path)
+        else { return {} }
+        let done = DispatchSemaphore(value: 0)
+        Thread.detachNewThread {
+            _ = try? workDiskTemplate()
+            done.signal()
+        }
+        return { done.wait() }
+    }
+
+    /// A clone of the template.
+    func freshWorkDisk() throws -> String {
+        let fm = FileManager.default
+        let template = try Self.workDiskTemplate()
         let disk = vmDirectory.appendingPathComponent("\(Self.workDiskName).img")
         try fm.copyItem(at: template, to: disk)
         return disk.path
@@ -97,8 +120,9 @@ final class DirectBootSession: @unchecked Sendable {
         let fm = FileManager.default
         try? fm.removeItem(at: vmDirectory)
         try fm.createDirectory(at: vmDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        for name in ["boot.kc", "boot-uuid"] {
+        for name in ["boot.kc", "boot-uuid", "secure-base"] {
             let dst = vmDirectory.appendingPathComponent(name)
+            if name == "secure-base", !fm.fileExists(atPath: bundle.bootDirectory.appendingPathComponent(name).path) { continue }
             try fm.copyItem(at: bundle.bootDirectory.appendingPathComponent(name), to: dst)
             try fm.setAttributes([.modificationDate: Date()], ofItemAtPath: dst.path)
         }
@@ -115,7 +139,8 @@ final class DirectBootSession: @unchecked Sendable {
             try fm.createSymbolicLink(atPath: link.path, withDestinationPath: disk.path)
             return DirectBoot.Disk(path: link.path, readOnly: disk.readOnly)
         }
-        let more = disks.isEmpty ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks.count)"]
+        var more = disks.isEmpty ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks.count)"]
+        if config.base?.secure == true { more["UVM_VMM_SECURE"] = "1" }
         return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks,
                                cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
                                bootArguments: ProcessInfo.processInfo.environment["BOOT_ARGS"], environment: more)
@@ -160,6 +185,10 @@ final class DirectBootSession: @unchecked Sendable {
         lock.unlock()
         FileHandle.standardError.write(Data(String(format: "uvm-vmm: uvm's own preparation %.2f s, uvm-start to the guest agent's answer %.2f s (try %d)\n",
                                                    prepared, started.seconds, started.attempt).utf8))
+        if let log = try? String(contentsOf: vmDirectory.appendingPathComponent("uvm-start.log"), encoding: .utf8) {
+            let drivers = DirectBoot.kextSummary(log: log)
+            if !drivers.isEmpty { FileHandle.standardError.write(Data("uvm-vmm: kernel drivers: \(drivers)\n".utf8)) }
+        }
         for sig in [SIGTERM, SIGINT] {
             signal(sig, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: sig, queue: .global())

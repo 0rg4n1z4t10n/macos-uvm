@@ -72,7 +72,8 @@ if [ -z "$vmm_missing" ]; then
   make_oc opencore-recovery --csr 0xFEF
   mkdir -p "$LIBEXEC/recovery"
   install -m 755 vmm/recovery/*.sh vmm/recovery/*.py vmm/recovery/*.pl "$LIBEXEC/recovery/"
-  # Direct kernel boot: uvm-start (with direct-boot.sh beside it), and the tree mkbase.sh runs to make a base.
+  # Direct kernel boot: uvm-start (with direct-boot.sh and its kext list beside it), and the tree mkbase.sh runs to make
+  # a base, its programs built here so that a user's Mac needs no compiler, make or python3.
   clang -O2 -arch x86_64 -o "$LIBEXEC/uvm-start" vmm/tools/uvm-start.c
   codesign --force --sign - "$LIBEXEC/uvm-start"
   install -m 755 vmm/ci/direct-boot.sh vmm/ci/stopvmm.sh "$LIBEXEC/"
@@ -80,6 +81,9 @@ if [ -z "$vmm_missing" ]; then
   tar -C vmm --exclude 'build' --exclude '__pycache__' --exclude '*.log' -cf - ci recovery hostbase guest | tar -C "$LIBEXEC/vmm" -xf -
   make -s -C "$LIBEXEC/vmm/guest" > "$WORK/guest-make.log" 2>&1 || { tail -30 "$WORK/guest-make.log"; exit 1; }
   make -s -C "$LIBEXEC/vmm/hostbase" > "$WORK/hostbase-make.log" 2>&1 || { tail -30 "$WORK/hostbase-make.log"; exit 1; }
+  clang -O2 -arch x86_64 -o "$LIBEXEC/apfs-volumes" tools/apfs-volumes.c -framework CoreFoundation
+  codesign --force --sign - "$LIBEXEC/apfs-volumes"
+  install -m 644 vmm/kernel/sets/product.txt "$LIBEXEC/kexts.txt"
   clang -O2 -arch x86_64 -o "$LIBEXEC/smc-osk" vmm/tools/smc-osk.c -framework IOKit
   codesign --force --sign - "$LIBEXEC/smc-osk"
   cp vmm/hv/LICENSE.hyperkit "$SHARE/licenses/hyperkit.txt"

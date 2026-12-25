@@ -50,7 +50,7 @@ if [ "$PUSH" = 1 ] && [ $fail = 0 ]; then
   uvm push local/recovery-test "$REF" 2>&1 | tee push.log; st=${PIPESTATUS[0]}
   check "push to $REF ($(t "$t0") s)" '[ $st = 0 ] && grep -q "disk uvmdata:" push.log'
   uvm rmi local/recovery-test
-  rm -rf "$store/cache/recovery-steps" "$store/cache/bases" "$store/cache/build-logs" "$store/cache/vmm-tree"
+  rm -rf "$store/cache/recovery-steps" "$store/cache/bases" "$store/cache/build-logs" "$store/cache/vmm-tree" "$store/cache/disks"
   check "nothing of the build is left on this Mac" '[ -z "$(layer)" ] && [ ! -d "$store/cache/bases" ]'
   t0=$(python3 -c 'import time; print(time.time())')
   uvm pull "$REF"; st=$?
@@ -70,6 +70,10 @@ out=$(uvm run --rm --timing "$IMG" -- /Volumes/uvmdata/bin/hello.sh 7 2>&1); st=
 echo "$out"
 check "run COMMAND: exit code 7 comes back ($(t "$t0") s)" '[ $st = 7 ]'
 check "run COMMAND: output comes back" 'grep -q "hello from macOS" <<< "$out"'
+prep=$(sed -n "s/.*uvm's own preparation \([0-9.]*\) s.*/\1/p" <<< "$out" | head -1)
+check "the first run after build or pull waits for nothing (uvm's own preparation ${prep:-?} s)" '[ -n "$prep" ] && awk "BEGIN{exit !($prep < 2)}"'
+drivers=$(sed -n 's/.*kernel drivers: //p' <<< "$out" | tail -1)
+check "the VM boots with the PKG's short driver list (kernel drivers: ${drivers:-not reported})" 'grep -q "left out" <<< "$drivers"'
 out=$(uvm run --rm "$IMG" -- cat /Volumes/uvmdata/built.txt 2>&1); st=$?
 echo "$out"
 check "the build step's file is in the pulled image" '[ $st = 0 ] && grep -q "hello from macOS" <<< "$out"'

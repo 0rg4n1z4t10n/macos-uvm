@@ -64,6 +64,18 @@ public enum DirectBoot {
     }
 
     /// A 16-byte system id as uvm-vmm takes it (32 hex digits), new for each instance.
+    /// The VMM's own account of the kernel driver list it used: "N left out" with a short list, "all" without one.
+    public static func kextSummary(log: String) -> String {
+        for line in log.split(separator: "\n").reversed() {
+            if let r = line.range(of: "kcboot: ") {
+                let rest = line[r.upperBound...]
+                if rest.contains("kexts left out") { return rest.replacingOccurrences(of: "kexts left out", with: "left out") }
+                if rest.hasPrefix("every kext stays") { return "all loaded (" + rest.dropFirst("every kext stays: ".count) + ")" }
+            }
+        }
+        return ""
+    }
+
     public static func newSystemID() -> String {
         (0..<16).map { _ in String(format: "%02x", UInt8.random(in: 0...255)) }.joined()
     }

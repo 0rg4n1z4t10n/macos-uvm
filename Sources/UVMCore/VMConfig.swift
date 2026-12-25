@@ -135,13 +135,16 @@ public struct BaseImage: Codable, Equatable, Sendable {
     public var files: String?
     /// Apple files the recipe changes (image.json's disk.changed); push refuses an image whose base changes any.
     public var changed: [String]?
+    /// Made for the stock kernel's security checks (mkbase.sh SECURE=1); its VMs start with them (UVM_VMM_SECURE=1).
+    public var secure: Bool?
 
     public static let hfsKCBoot = "hfs-kcboot"
     public static let apfsOpenCore = "apfs-opencore"
 
     public init(kind: String = BaseImage.appleRecovery, sha256: String, size: UInt64, osVersion: String? = nil,
                 osBuild: String? = nil, boardID: String? = nil, recipe: String, layout: String? = nil,
-                files: String? = nil, changed: [String]? = nil) {
+                files: String? = nil, changed: [String]? = nil, secure: Bool? = nil) {
+        self.secure = secure
         self.layout = layout
         self.files = files
         self.changed = changed

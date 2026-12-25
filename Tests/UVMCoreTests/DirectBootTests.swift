@@ -194,6 +194,16 @@ final class LayerManifestTests: XCTestCase {
         }
         XCTAssertThrowsError(try BuildManifest.parse("from: ipsw:latest\nlayer: {path: [bin]}", baseDirectory: dir))
     }
+
+    func testSecureKey() throws {
+        XCTAssertTrue(try BuildManifest.parse("from: recovery\nsecure: true", baseDirectory: dir).secure)
+        XCTAssertFalse(try BuildManifest.parse("from: recovery", baseDirectory: dir).secure)
+        XCTAssertThrowsError(try BuildManifest.parse("from: recovery\nsecure: maybe", baseDirectory: dir))
+        let base = BaseImage(sha256: "ab", size: 1, recipe: "r", secure: true)
+        let decoded = try JSONDecoder().decode(BaseImage.self, from: JSONEncoder().encode(base))
+        XCTAssertEqual(decoded.secure, true)
+        XCTAssertNil(try JSONDecoder().decode(BaseImage.self, from: Data(#"{"kind":"apple-recovery","sha256":"ab","size":1,"recipe":"r"}"#.utf8)).secure)
+    }
 }
 
 final class PushPolicyTests: XCTestCase {
@@ -243,5 +253,11 @@ final class BaseIdentityTests: XCTestCase {
         try "\(h1)  /tmp/tmp.X/usr/bin/true\n\(h2)  /w/work-12/boot.kc.src\n".write(to: a, atomically: true, encoding: .utf8)
         try "\(h2)  /w/work-99/boot.kc.src\n\(h1)  /tmp/tmp.Y/usr/bin/true\n".write(to: b, atomically: true, encoding: .utf8)
         XCTAssertEqual(try PushPolicy.contentHash(sourcesList: a), try PushPolicy.contentHash(sourcesList: b))
+    }
+
+    func testKextSummary() {
+        XCTAssertEqual(DirectBoot.kextSummary(log: "x\nkcboot: kext list 900 bytes, was 0 (1 ms)\nkcboot: 412 kexts left out (8 ms)\n"), "412 left out (8 ms)")
+        XCTAssertEqual(DirectBoot.kextSummary(log: "kcboot: every kext stays: no list\n"), "all loaded (no list)")
+        XCTAssertEqual(DirectBoot.kextSummary(log: "nothing\n"), "")
     }
 }

@@ -17,6 +17,10 @@ enum ImageOps {
             image = local
         } else {
             let staging = try store.paths.makeTemporaryDirectory(prefix: "pull")
+            #if canImport(Darwin)
+            let waitForWorkDisk = DirectBootSession.workDiskTemplateInBackground()
+            defer { waitForWorkDisk() }
+            #endif
             do {
                 let transfer = ImageTransfer()
                 _ = try await transfer.pull(manifest: manifest, digest: digest, client: client, into: staging,
