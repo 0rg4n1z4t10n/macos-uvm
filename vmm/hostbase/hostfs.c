@@ -924,16 +924,31 @@ static bool append(uint8_t *node, uint32_t node_size, size_t *at, const struct b
 }
 
 /* A new folder needs no more than a few of these, and the first change of the volume then doesn't have to make the catalog longer. */
+#ifndef SPARE_NODES
+#define SPARE_NODES 512
+#endif
 static uint32_t spare_nodes(void)
 {
-	return free_blocks ? 512 : 0;
+	return free_blocks ? SPARE_NODES : 0;
 }
 
-static void header_node(struct tree *t, uint32_t total, unsigned max_key, uint32_t attributes)
+/* The first node, and those with the rest of the list of used nodes where it has no room for all of it. */
+static void header_node(struct tree *t, uint32_t spare, unsigned max_key, uint32_t attributes)
 {
+	enum { HEADER = 106, USER = 128 };
+	size_t here = t->node_size - 14 - HEADER - USER - 8, each = t->node_size - 20, at = 14;
+	uint32_t maps = 0, first = t->used;
+	struct buf b = {0};
+
+	while ((here + maps * each) * 8 < (size_t)t->used + maps + spare)
+		maps++;
+	for (uint32_t i = 0; i < maps; i++)
+		new_node(t, 2, 0, i ? t->used - 1 : 0);
+	uint32_t total = t->used + spare;
 	uint8_t *n = t->nodes;
-	struct buf b = {0}, map = {0};
-	size_t at = 14;
+	if (maps)
+		for (int i = 0; i < 4; i++)
+			n[i] = (uint8_t)(first >> (24 - 8 * i));
 	be16(&b, t->depth);
 	be32(&b, t->top);
 	be32(&b, t->records);
@@ -950,16 +965,18 @@ static void header_node(struct tree *t, uint32_t total, unsigned max_key, uint32
 	zeros(&b, 64);
 	append(n, t->node_size, &at, &b);
 	b.len = 0;
-	zeros(&b, 128);
+	zeros(&b, USER);
 	append(n, t->node_size, &at, &b);
-	size_t bytes = t->node_size - at - 8;
-	if (total > bytes * 8)
-		die("too many files for one volume");
-	for (size_t i = 0; i < bytes; i++)
-		be(&map, t->used >= 8 * (i + 1) ? 0xff : t->used > 8 * i ? 0xff00 >> (t->used - 8 * i) & 0xff : 0, 1);
-	append(n, t->node_size, &at, &map);
+	for (size_t i = 0, k = 0; k <= maps; k++) {
+		b.len = 0;
+		for (size_t end = i + (k ? each : here); i < end; i++)
+			be(&b, t->used >= 8 * (i + 1) ? 0xff : t->used > 8 * i ? 0xff00 >> (t->used - 8 * i) & 0xff : 0, 1);
+		if (k)
+			at = 14;
+		if (!append(k ? n + (first + k - 1) * t->node_size : n, t->node_size, &at, &b))
+			die("the list of used nodes doesn't fit");
+	}
 	free(b.p);
-	free(map.p);
 }
 
 static struct tree catalog(void)
@@ -1009,7 +1026,7 @@ static struct tree catalog(void)
 		below = start;
 	}
 	t.top = t.used - 1;
-	header_node(&t, t.used + spare_nodes(), 516, 6);
+	header_node(&t, spare_nodes(), 516, 6);
 	free(first);
 	free(above);
 	free(b.p);
@@ -1199,7 +1216,7 @@ static void make_disk(void)
 
 	struct tree cat = catalog(), ext = {.node_size = BLOCK};
 	new_node(&ext, 1, 0, 0);
-	header_node(&ext, 1, 10, 2);
+	header_node(&ext, 0, 10, 2);
 	uint32_t cat_at = used, cat_blocks = (cat.used + spare_nodes()) * (NODE / BLOCK);
 	uint32_t ext_at = cat_at + cat_blocks, map_at = ext_at + 1, total = map_at + 1, map_blocks, taken;
 	do
@@ -1209,7 +1226,8 @@ static void make_disk(void)
 
 	be16(&vh, 0x482b);
 	be16(&vh, 4);
-	be32(&vh, 1u << 8);
+	/* Unmounted as it should be. Bit 31: the catalog's unused nodes are zeros, or macOS writes each when the volume becomes writable. */
+	be32(&vh, 1u << 8 | 1u << 31);
 	be32(&vh, 0x31302e30);
 	be32(&vh, 0);
 	for (int i = 0; i < 4; i++)

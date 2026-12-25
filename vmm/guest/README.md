@@ -25,6 +25,10 @@ writable, and it stays so until the VM ends. A start that doesn't need this pays
 written to, like a layer that is shared, a volume in memory goes over the nearest folder; what was there still shows, but folders
 below stay read-only.
 
+`/usr/local/uvm/uvm-init share TAG FOLDER [TAG FOLDER]...` does that for each folder and puts the shared folder TAG there. It calls
+mount(2) with the UUID that the driver has for the tag, which takes some hundredths of a second. `/sbin/mount_virtiofs` does the
+same after it has loaded Foundation, 1 to 2.4 s the first time on GitHub's Macs. It is used only where our own call fails.
+
 ## Without launchd, and launchd on demand
 
 Tried in one VM with none of Apple's services, then again after the hand-over (live scripts 135, 140):

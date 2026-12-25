@@ -12,9 +12,9 @@
 kern_return_t host_get_io_master(host_t host, mach_port_t *port);
 mach_port_t mig_get_reply_port(void);
 
-/* Two calls of XNU's osfmk/device/device.defs (subsystem 2800), written out so that IOKit and
+/* Three calls of XNU's osfmk/device/device.defs (subsystem 2800), written out so that IOKit and
    CoreFoundation needn't be loaded. */
-enum { SET_PROPERTIES = 2828, GET_MATCHING_SERVICE_BIN = 2880 };
+enum { GET_PROPERTY_BYTES = 2812, SET_PROPERTIES = 2828, GET_MATCHING_SERVICE_BIN = 2880 };
 
 static const char match[] = "<dict><key>IOProviderClass</key><string>IONetworkStack</string></dict>";
 static const char command[] =
@@ -26,7 +26,7 @@ union match_msg {
         mach_msg_header_t head;
         NDR_record_t ndr;
         mach_msg_type_number_t count;
-        char data[(sizeof match + 3) & ~3u];
+        char data[512];
     } in;
     struct {
         mach_msg_header_t head;
@@ -38,6 +38,21 @@ union match_msg {
         mig_reply_error_t err;
         mach_msg_max_trailer_t trailer;
     } fail;
+};
+
+union get_msg {
+    struct {
+        mach_msg_header_t head;
+        NDR_record_t ndr;
+        mach_msg_type_number_t name_offset, name_count;
+        char data[128 + sizeof(mach_msg_type_number_t)];
+    } in;
+    struct {
+        mig_reply_error_t err;
+        mach_msg_type_number_t count;
+        char data[4096];
+        mach_msg_max_trailer_t trailer;
+    } out;
 };
 
 union set_msg {
@@ -58,6 +73,8 @@ union set_msg {
 
 _Static_assert(offsetof(union match_msg, in.data) == 36, "MIG layout");
 _Static_assert(offsetof(union match_msg, out.trailer) == 40, "MIG layout");
+_Static_assert(offsetof(union get_msg, in.data) == 40, "MIG layout");
+_Static_assert(offsetof(union get_msg, out.data) == 40, "MIG layout");
 _Static_assert(offsetof(union set_msg, in.count) == 52, "MIG layout");
 _Static_assert(offsetof(union set_msg, out.result) == 36, "MIG layout");
 
@@ -93,26 +110,60 @@ static kern_return_t call(mach_msg_header_t *h, mach_port_t to, int id, mach_msg
     return kr;
 }
 
-int net_name_interfaces(void)
+int iokit_find(const char *matching, mach_port_t *service)
 {
-    static mach_port_t io, stack;
+    static mach_port_t io;
+    union match_msg m = { 0 };
+    size_t size = strlen(matching) + 1;
     kern_return_t kr;
 
+    if (size > sizeof m.in.data)
+        return KERN_INVALID_ARGUMENT;
     if (!io && (kr = host_get_io_master(mach_host_self(), &io)) != KERN_SUCCESS)
         return kr;
-    if (!stack) {
-        union match_msg m = { 0 };
-        m.in.ndr = NDR_record;
-        m.in.count = sizeof match;
-        memcpy(m.in.data, match, sizeof match);
-        if ((kr = call(&m.in.head, io, GET_MATCHING_SERVICE_BIN, 0, sizeof m.in, sizeof m)) != KERN_SUCCESS)
-            return kr;
-        if (!(m.out.head.msgh_bits & MACH_MSGH_BITS_COMPLEX))
-            return m.fail.err.RetCode ? m.fail.err.RetCode : MIG_TYPE_ERROR;
-        stack = m.out.service.name;
-        if (!stack)
-            return NET_IOKIT_NOT_FOUND;
-    }
+    m.in.ndr = NDR_record;
+    m.in.count = (mach_msg_type_number_t)size;
+    memcpy(m.in.data, matching, size);
+    if ((kr = call(&m.in.head, io, GET_MATCHING_SERVICE_BIN, 0, offsetof(union match_msg, in.data) + ((size + 3) & ~3ul),
+                   sizeof m)) != KERN_SUCCESS)
+        return kr;
+    if (!(m.out.head.msgh_bits & MACH_MSGH_BITS_COMPLEX))
+        return m.fail.err.RetCode ? m.fail.err.RetCode : MIG_TYPE_ERROR;
+    *service = m.out.service.name;
+    return *service ? KERN_SUCCESS : NET_IOKIT_NOT_FOUND;
+}
+
+int iokit_string(mach_port_t service, const char *name, char *value, size_t size)
+{
+    union get_msg m = { 0 };
+    size_t length = strlen(name) + 1, padded = (length + 3) & ~3ul;
+    mach_msg_type_number_t room = sizeof m.out.data;
+    kern_return_t kr;
+
+    if (length > 128)
+        return KERN_INVALID_ARGUMENT;
+    m.in.ndr = NDR_record;
+    m.in.name_count = (mach_msg_type_number_t)length;
+    memcpy(m.in.data, name, length);
+    memcpy(m.in.data + padded, &room, sizeof room);
+    if ((kr = call(&m.in.head, service, GET_PROPERTY_BYTES, 0, offsetof(union get_msg, in.data) + padded + sizeof room,
+                   sizeof m)) != KERN_SUCCESS)
+        return kr;
+    if (m.out.err.RetCode)
+        return m.out.err.RetCode;
+    if (m.out.count == 0 || m.out.count > size || m.out.data[m.out.count - 1])
+        return KERN_FAILURE;
+    memcpy(value, m.out.data, m.out.count);
+    return KERN_SUCCESS;
+}
+
+int net_name_interfaces(void)
+{
+    static mach_port_t stack;
+    kern_return_t kr;
+
+    if (!stack && (kr = iokit_find(match, &stack)) != KERN_SUCCESS)
+        return kr;
 
     union set_msg s = { 0 };
     s.in.body.msgh_descriptor_count = 1;
