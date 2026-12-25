@@ -1,13 +1,9 @@
-# The Simulator as a normal user, as on a Mac: iOS's files as a map, the iPhone from the Mac, whose app database has the name a user's Simulator looks for. The start, both tests; then once more in a new VM. 7 GB in place of 9, as the Mac has 14 for itself, the VM and its file cache.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down > /dev/null 2>&1; "$T/runtimedisk.sh" > /dev/null; [ -s ios/disk.map ] || "$T/mkmap.sh" ios runtime 2>&1 | tail -2 | cut -c1-250; export IOSDISK=ios/disk.map MEM=7G
-start() {
-  down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; simvm > setup.txt 2>&1 || { tail -20 setup.txt; savelogs 738; return 1; }; grep -E "ready|set up" setup.txt
-  g 'rm -f /private/var/tmp/com.apple.CoreSimulator.SimDevice.*/disabled*.plist'; u "id; echo \$HOME; ls -ld /uvm/root ~/Library/Developer/" || return
-  u -t 900 "WAIT=600 /tmp/simboot.sh" > "log/boot738-$1.txt"
-  echo "== $1: $(grep -E '^boot' "log/boot738-$1.txt" | tr '\n' ' ')"; sed -n '/where the time/,/== phases/p' "log/boot738-$1.txt" | cut -c1-140 | head -40
-}
-if ! start map; then unset IOSDISK; start raw || exit 1; fi
-ctl get /uvm/tmp/shot.png log/shot738.png; g -t 10 'ls -l /uvm/root/Library/Developer/CoreSimulator/Devices/*-*-*/data/var/db/lsd'
+# A normal user's iPhone without all that no test should need (tools/ios-off.txt and ios-off-more.txt, some 245 of 360 services): its start, the app built, both tests, the certificate's signature.
+. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; [ -s ios/disk.map ] && export IOSDISK=ios/disk.map; export MEM=7G
+down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; simvm > /dev/null || { savelogs 738; exit 1; }
+u "true"; l=$(cat "$T/ios-off.txt" "$T/ios-off-more.txt" | grep -E -f - log/ios-jobs.txt | grep -vE 'testmanager|instruments|UIKitApplication'); wc -l <<< "$l"
+g "for d in /uvm/root/Library/Developer/CoreSimulator/Devices/*-*-*; do t=/private/var/tmp/com.apple.CoreSimulator.SimDevice.\${d##*/}; mkdir -p \$t; f=\$t/disabled.plist; { echo '<plist version=\"1.0\"><dict>'; for s in $(tr '\n' ' ' <<< "$l"); do echo \"<key>\$s</key><true/>\"; done; echo '</dict></plist>'; } > \$f; plutil -lint \$f; chown -R 501:20 \$t; done"
+u -t 900 "WAIT=700 /tmp/simboot.sh" > log/boot738.txt
+grep -E "^boot|where the time" -A34 log/boot738.txt | grep -v "^PNG\|Detected" | cut -c1-150; ctl get /uvm/tmp/shot.png log/shot738.png
 u -t 900 "/tmp/app.sh sim"; for t in test uitest; do u -t 600 "/tmp/app.sh $t"; ctl get "/uvm/work/$t.log" "log/$t-738.log"; done; savelogs 738
-start again
+u -t 200 "/tmp/sign.sh certificate"
