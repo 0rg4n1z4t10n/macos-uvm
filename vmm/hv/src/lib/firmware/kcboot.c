@@ -261,9 +261,19 @@ stock_checks(const char *cmdline)
 	return out;
 }
 
+/* For a check that is off unless its switch is 1: UVM_VMM_AMFI=1 lets macOS's code signing driver decide about each program, which needs amfid for programs signed by a developer. */
+static bool
+weakens_unless(const char *name)
+{
+	const char *v = getenv(name);
+	return (v == NULL || atoi(v) == 0) && !secure();
+}
+
 int
 kcboot_init(char *kc, char *uuid, char *cmdline)
 {
+	char *line;
+
 	if (kc == NULL || uuid == NULL)
 		return 1;
 	config.kc = kc;
@@ -271,9 +281,11 @@ kcboot_init(char *kc, char *uuid, char *cmdline)
 	config.cmdline = cmdline ? cmdline : "";
 	if (secure()) {
 		config.cmdline = stock_checks(config.cmdline);
-		fprintf(stderr, "kcboot: UVM_VMM_SECURE=1: SIP on, the library cache checked from the start, no network driver change; a base made without "
+		fprintf(stderr, "kcboot: UVM_VMM_SECURE=1: SIP on, code signing decided by AMFI, no network driver change; a base made without "
 		    "mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)\n");
-	}
+	} else if (weakens_unless("UVM_VMM_AMFI") && strstr(config.cmdline, "amfi") == NULL &&
+	    asprintf(&line, "%s%samfi_get_out_of_my_way=1", config.cmdline, *config.cmdline != '\0' ? " " : "") > 0)
+		config.cmdline = line;
 	return 0;
 }
 
@@ -1246,7 +1258,7 @@ kcboot(void)
 		no_pending_ipi(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_LAZY_TIMER") != NULL && *getenv("UVM_VMM_LAZY_TIMER") == '1')
 		lazy_timer(kc, (size_t)st.st_size);
-	if ((getenv("UVM_VMM_CACHE_LATER") == NULL || atoi(getenv("UVM_VMM_CACHE_LATER")) != 0) && !secure())
+	if (getenv("UVM_VMM_CACHE_LATER") == NULL || atoi(getenv("UVM_VMM_CACHE_LATER")) != 0)
 		cache_check_off(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));

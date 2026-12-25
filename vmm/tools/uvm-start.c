@@ -206,8 +206,8 @@ main(int argc, char **argv)
 	*strrchr(src, '/') = '\0';
 	snprintf(path, sizeof(path), "%s/secure-base", src);
 	if (secure != NULL && strcmp(secure, "1") == 0 && access(path, F_OK) != 0)
-		fprintf(stderr, "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only, in two parts, "
-		    "and changed libnetwork (S7, S8, S9); with the check on from the start it may not start\n");
+		fprintf(stderr, "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only "
+		    "and libnetwork stays changed (S7, S9)\n");
 
 	snprintf(path, sizeof(path), "%s/boot-uuid", src);
 	if (strcmp(src, vmdir) != 0 && slurp(path, uuid, sizeof(uuid)) != NULL && strncmp(uuid, "media=", 6) == 0) {

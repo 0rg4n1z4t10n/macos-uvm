@@ -694,14 +694,14 @@ A release should be checked once on a normal Mac, or in a VM with all of it on, 
 
 ### All at once
 
-`UVM_VMM_SECURE=1` for `direct-boot.sh`, `uvm-start` or the VMM itself (`secure()` and `weakens()` in `kcboot.c`, 1a01e55, 25 Dec 01:44; S8 and S11 since 02:45). It's a first version: **no macOS has started with it yet**, and what it costs isn't measured.
+`UVM_VMM_SECURE=1` for `direct-boot.sh`, `uvm-start` or the VMM itself (`secure()`, `weakens()` and `weakens_unless()` in `kcboot.c`, 1a01e55, 25 Dec 01:44; S11 and AMFI since 03:25). It's a first version: **no macOS has started with it yet**, and what it costs isn't measured.
 
 | It switches back | It doesn't yet |
 |---|---|
 | S1: SIP on, all of it | S3: the check of Apple's signature on the kernel |
 | S5: `NETKEY` is ignored. Nothing in the base can name the network card then, so the VM has **no network** | S4: the random kernel address |
-| S8: the kernel checks the library cache's signature from the start (`UVM_VMM_CACHE_LATER` is ignored). A disk with the signature in two parts then probably doesn't start; the VMM says so | S2, S6, S7, S9 and S10 are part of the disk image. `SECURE=1` for `mkbase.sh` makes the HFS+ disk with `CACHE_HASHES=all LIBNETWORK=1` (S7, S8's one-part signature, S9) and marks it with `secure-base`; a secure start on a disk without that mark says which checks stay off and goes on. Apple's own signature needs an APFS disk with `RESIGN=0`, Apple's launchd `PID1=` |
-| S11: no page records put off, so the limit for locked memory stays Apple's | |
+| AMFI decides about each program as on a Mac: the VMM doesn't add `amfi_get_out_of_my_way=1`, its default since 25 Dec (`UVM_VMM_AMFI=1` does the same alone) | S2, S6, S7, S9 and S10 are part of the disk image. `SECURE=1` for `mkbase.sh` makes the HFS+ disk with `CACHE_HASHES=all LIBNETWORK=1` (S7 and S9, and a signature in one part) and marks it with `secure-base`; a secure start on a disk without that mark says which checks stay off and goes on. Apple's own signature needs an APFS disk with `RESIGN=0`, Apple's launchd `PID1=` |
+| S11: no page records put off, so the limit for locked memory stays Apple's | S8: left as it is, as the check is back on before the first command; so the default disk starts with it too |
 | S12 | |
 | boot arguments that turn checks off (`amfi…`, `-amfi…`, `cs_enforcement_disable`, `cs_debug`, `-no_compat_check`) are dropped; none is a default today | |
 
