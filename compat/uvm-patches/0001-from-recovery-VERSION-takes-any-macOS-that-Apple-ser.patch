@@ -1,4 +1,4 @@
-From 02e4a29633b949719e2f871cd20b4f87d156c7a8 Mon Sep 17 00:00:00 2001
+From 2bd85f55ffde2084cbabdef20467d6a0981778d2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 13:30:32 +0000
 Subject: [PATCH] from: recovery:VERSION takes any macOS that Apple serves, 11
@@ -10,20 +10,48 @@ chunk list checked as before. A version that isn't there is an error that names 
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
+ README.md                                     |   6 +-
  Sources/UVMCore/AppleUpdate.swift             | 408 ++++++++++++++++++
  Sources/UVMCore/Manifest.swift                |   5 +-
  Sources/UVMCore/RecoveryCatalog.swift         | 117 +++++
- Sources/UVMCore/RecoveryCatalogTable.swift    |  17 +
+ Sources/UVMCore/RecoveryCatalogTable.swift    |  41 ++
  Sources/uvm/RecoveryBase.swift                |  96 +++--
  Tests/UVMCoreTests/AppleUpdateTests.swift     | 161 +++++++
  Tests/UVMCoreTests/RecoveryCatalogTests.swift |  81 ++++
- 7 files changed, 853 insertions(+), 32 deletions(-)
+ docs/releases/recovery-versions-draft.md      |  27 ++
+ docs/uvm-direct-boot.md                       |  26 +-
+ 10 files changed, 927 insertions(+), 41 deletions(-)
  create mode 100644 Sources/UVMCore/AppleUpdate.swift
  create mode 100644 Sources/UVMCore/RecoveryCatalog.swift
  create mode 100644 Sources/UVMCore/RecoveryCatalogTable.swift
  create mode 100644 Tests/UVMCoreTests/AppleUpdateTests.swift
  create mode 100644 Tests/UVMCoreTests/RecoveryCatalogTests.swift
+ create mode 100644 docs/releases/recovery-versions-draft.md
 
+diff --git a/README.md b/README.md
+index 555d6bf2..3971e46b 100644
+--- a/README.md
++++ b/README.md
+@@ -106,7 +106,7 @@ on GitHub's Intel runners, which are VMs themselves.
+ 
+ ```yaml
+ # uvm.yaml
+-from: recovery               # this Mac's recovery; recovery:15 or recovery@sha256:HEX to pin one
++from: recovery               # this Mac's recovery; recovery:15, recovery:15.0, recovery:24A335 or recovery@sha256:HEX to pick one
+ disk: 1GiB                   # size of the image's own layer
+ layer:
+   path: [bin]                # folders of the layer put first on PATH
+@@ -131,6 +131,10 @@ uvm push ghcr.io/ORG/hello:1
+   build, so nothing a step deleted is left in them.
+ - The image's layers are read-only in a VM. Each VM gets its own empty writable disk,
+   `/Volumes/uvmwork`, fresh at every start.
++- **Any macOS from 11 to 26.** `recovery:15` takes the newest 15 that uvm knows, `recovery:15.0` exactly 15.0 and
++  `recovery:24A335` that build. What isn't on this Mac comes from Apple, about 0.7 to 1.5 GB, read out of Apple's own
++  update for that version and checked against Apple's signature. A version that uvm can't get is refused, with the
++  nearest ones named; uvm never takes another one instead.
+ - Build steps run in the VM through the agent; every step's layer is cached.
+ - Making the base needs `sudo` (it reads the Recovery volume); running a VM doesn't,
+   except with a network card (`NET=1`), which needs root for now.
 diff --git a/Sources/UVMCore/AppleUpdate.swift b/Sources/UVMCore/AppleUpdate.swift
 new file mode 100644
 index 00000000..1d930e14
@@ -456,14 +484,14 @@ index 5b460e18..1b019b89 100644
              guard ["full", "small"].contains(selection) else {
 diff --git a/Sources/UVMCore/RecoveryCatalog.swift b/Sources/UVMCore/RecoveryCatalog.swift
 new file mode 100644
-index 00000000..b3e12a9f
+index 00000000..a30cd136
 --- /dev/null
 +++ b/Sources/UVMCore/RecoveryCatalog.swift
 @@ -0,0 +1,117 @@
 +import Foundation
 +
 +/// The macOS versions that `from: recovery:VERSION` can name: for each, where Apple serves it and the SHA-256 of its
-+/// recovery system. RecoveryCatalogTable.swift has the list; docs/recovery-versions.md says how it is made.
++/// recovery system. RecoveryCatalogTable.swift has the list; docs/uvm-direct-boot.md says how it is made.
 +public enum RecoveryCatalog {
 +    public struct Entry: Equatable, Sendable {
 +        public var version: String
@@ -579,10 +607,10 @@ index 00000000..b3e12a9f
 +}
 diff --git a/Sources/UVMCore/RecoveryCatalogTable.swift b/Sources/UVMCore/RecoveryCatalogTable.swift
 new file mode 100644
-index 00000000..b9a22b02
+index 00000000..139793d0
 --- /dev/null
 +++ b/Sources/UVMCore/RecoveryCatalogTable.swift
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,41 @@
 +extension RecoveryCatalog {
 +    /// Version, build, size and SHA-256 of BaseSystem.dmg, and the whole update's path on updates.cdn-apple.com.
 +    static let table = """
@@ -595,6 +623,30 @@ index 00000000..b9a22b02
 +        13.7.8 22H730 1151408257 58710f9ec8d80260947154c32a266d914ab27a427c7905ec361d02dafad81887 2025SummerFCS/patches/093-21919/26CB8378-0A7E-4002-A29A-783807562955/com_apple_MobileAsset_MacSoftwareUpdate/97a386b5182904411d3cf455febfcf86757eb2cd.zip
 +        13.0 22A380 1115072106 99a289a4088b733bb1dcecac7a2d66652b7f4f44069371d3ea17333046e5b7b4 2022FallFCS/patches/012-92176/DE24FBD7-80A6-453B-8938-50620DE3E662/com_apple_MobileAsset_MacSoftwareUpdate/7318b9a4084e9415b5f2e0f058ef36c05beee7eb.zip
 +        12.7.6 21H1320 1119446572 4bf2bf7d862d1b055397cf70c040897dcec6371355f186b3fe56689ec6d2bf61 2024SpringFCS/patches/062-40399/DE1EC861-93E8-4EC5-8C9D-66ABF9E03140/com_apple_MobileAsset_MacSoftwareUpdate/74d53fc10d4f444b01cb19944407a34a8edccebf.zip
++        12.7.5 21H1222 1119594028 2a246200268a45e28fca2a2fcbe86f36431e66c14cd3a231bb0441aa429a6af4 2024SpringFCS/patches/052-96232/24ABAB03-9E04-46DF-A36F-9E27D5E8DCB2/com_apple_MobileAsset_MacSoftwareUpdate/64779be5de2d879ed7de3d50f090df26a840d178.zip
++        12.7.4 21H1123 1118983724 e46c98b6a72a8133327b65b526e461bfd64abc798562ce924234134bf315c2e0 2024WinterFCS/patches/052-60149/CE92DC76-7FB8-4D76-8D6A-5A4D76ECD11F/com_apple_MobileAsset_MacSoftwareUpdate/d3a977c8616e4e379ac52d4f8e52bd78bd2995f3.zip
++        12.7.3 21H1015 1119323692 db7e43c4db50d000eb2c50e43ef72c4d0d2168276d8c64c352a762fa36dbc906 2023WinterFCS/patches/052-33038/C98D86D6-F905-4CB3-A12E-789F284A6E6C/com_apple_MobileAsset_MacSoftwareUpdate/7b96d911378867b2c748fad81c2e54ea49d1bd84.zip
++        12.7.2 21G1974 1118983724 fa02e498c04811af53ec3a8e5e9432d783cd1a431b6721063aeccf460122ae16 2023FallFCS/patches/052-14543/F1E307B2-3F28-48C4-895B-3D602B9CDA9C/com_apple_MobileAsset_MacSoftwareUpdate/96ded30e3c30004ea10080fd0e36a01e3a8c0f88.zip
++        12.7.1 21G920 1119499820 5a712bec0bdb9fcf90c82779c62032e07bad8738796633aa0c56a90cd5c95ff4 2023FallFCS/patches/042-82942/7BE04343-04E8-49ED-9BDF-A66A95373D4E/com_apple_MobileAsset_MacSoftwareUpdate/88baa80a1fab7243cca38c76bd46fe432f08a365.zip
++        12.7 21G816 1118926442 e7cb75d9b4dd329647a90aff2a67bb92f2a10f959f86477d6aa948203642ac46 2023FallFCS/patches/042-55577/02DE0311-526A-4D23-A258-27CF7DC6BC97/com_apple_MobileAsset_MacSoftwareUpdate/549d8b4026cafd57b450458511cdda7ebbaa4927.zip
++        12.6.9 21G726 1119295020 c95095fe3e0e4648da067549f0ebd83a8120eb56ec830e1e5df7dab8e55a47d0 2023SpringFCS/patches/042-45285/F34B94E5-F549-4ED6-AC48-DD6147B2119D/com_apple_MobileAsset_MacSoftwareUpdate/845cad22b3bfaa545b75e8255023b5e0a5dc1a5b.zip
++        12.6.8 21G725 1118983724 9661c6c0e1154ae35fe24d1d7cee77ebd3e384428209c51201d91022bad6666c 2023SpringFCS/patches/042-15021/30E403E7-D237-4185-9190-F25E86FB101A/com_apple_MobileAsset_MacSoftwareUpdate/a1b9cd78b53862e96825fb6ec3ab83435651b67b.zip
++        12.6.7 21G651 1118811574 11ba60af2d3ddfb4034d2ea1f30f4ac1177534558a039237f80f24e6354c3725 2023SpringFCS/patches/032-97716/4C4E2EEA-D8B4-48FC-8FE8-BE96F59BC127/com_apple_MobileAsset_MacSoftwareUpdate/9844b3b223c74d3d37d1d366b898d39442ccc28b.zip
++        12.6.6 21G646 1117308460 186a6cc823cb1116002cbc0b12ade976913fb92e85a832deeab787fdf9c82811 2023SpringFCS/patches/032-82189/35795962-C76D-4EE3-A411-CF770312E900/com_apple_MobileAsset_MacSoftwareUpdate/e64124caeb479e5c41fe0c47faaf2d668e2dea32.zip
++        12.6.5 21G531 1117550186 f11ed3e83aa1d1c2f59584a4e522780cfa4474e46f2ba50decf13ace76ece08d 2023WinterFCS/patches/032-71578/610F9E62-AEDB-48BC-99C6-FF529EE0CDE5/com_apple_MobileAsset_MacSoftwareUpdate/5c16a9085a510c506c9b30637c7460ed895f890b.zip
++        12.6.4 21G526 1117300330 7c822003572024be7c9718fb4d99d18e25bb600de8288cfc51053f216fa4fcdd 2023WinterSeed/patches/032-63753/F20F7F04-75A7-418C-8628-D0351CF9B850/com_apple_MobileAsset_MacSoftwareUpdate/6720846488b2906dca01954bbc617f325974658b.zip
++        12.6.3 21G419 1117627948 9df892808f1e79495e73bccb11e91a4c91960f5cd3152d875b255bd18ddef3d4 2023WinterFCS/patches/032-33825/DE14106E-647F-41D9-9E3D-164841D56C45/com_apple_MobileAsset_MacSoftwareUpdate/aa8b4c1548b1cc875f56f1b1c874532523d306a2.zip
++        12.6.2 21G320 1117652524 2f6bad2f034897b9139cddc8b7f94d1de2e2a2dface4f753c9d27849f2215eb3 2022FallFCS/patches/032-12838/D3E260BC-0F2F-402F-A234-61B75ECEF47A/com_apple_MobileAsset_MacSoftwareUpdate/c1a8fe01aebce77da40759f3c80e791cbc340c23.zip
++        12.6.1 21G217 1117439532 45d2f507a3763afbeb37450f02f302f54bd5ceec74735c88c450522a113875e3 2022FallFCS/patches/012-90257/69730363-BDC8-4124-AEDA-C8D1F43E4777/com_apple_MobileAsset_MacSoftwareUpdate/3a30a133b90552c8e80475e5d0d5462b521bd5d2.zip
++        12.6 21G115 1117427183 bfd3c97d20c59ce4c37f5dd25f4da38236a4bb644f88b587df8e134896408c13 2022FallFCS/patches/012-40497/67B6BB95-0ACB-4EC2-9F73-D6821E711CA1/com_apple_MobileAsset_MacSoftwareUpdate/ff118cc0a1cb9c9ba0502b28a360ed3377df244e.zip
++        12.5.1 21G83 1117296111 e5cb4c6f1382fb2cf255e222570653a33041bf9960de2972a3684c214d1e755b 2022SummerFCS/patches/012-51686/91E3F677-6192-4F98-96E5-3A6B8C2C8DF6/com_apple_MobileAsset_MacSoftwareUpdate/b5cc5a47f953ac18a2c5a3021e85f9d3e0934e09.zip
++        12.5 21G72 1117599272 7237ae478a7b641a5d7bb9b5ac57329ca829de8968a9e15adb1199aa47bff656 2022SummerFCS/patches/012-42725/1ABB1FF5-B334-4F77-AFD7-C7844E2B6BF3/com_apple_MobileAsset_MacSoftwareUpdate/cd4e27d60f6f0fc6a105393b8070d91118e08e97.zip
++        12.4 21F79 1113208246 82a92e28740c7fd6807b7d48ba16dd2a2b34a6bd2fb9fad1a301b2b6aec5405b 2022SpringFCS/patches/012-06884/509CAA71-EA35-4EA1-922E-0903AA29C284/com_apple_MobileAsset_MacSoftwareUpdate/590a42b407ee443d05aa8d8aba993f77249dea4a.zip
++        12.3.1 21E258 1107240374 4cf37c0c5e5ca265f1c319c13e79a59a22f45cb1308baa6f7c2942ae059abcbd 2022SpringFCS/patches/002-79218/5BF830B9-1F8F-4E6A-B07A-9894623F0E74/com_apple_MobileAsset_MacSoftwareUpdate/95b559f1c50a74cfad1cddb1be7712a6563441b7.zip
++        12.3 21E230 1105855869 e9cda52aa9081e6783edacf683463dbce5ebf31205bc428b36864de0b2daa128 2022SpringFCS/patches/071-08737/2655035D-5206-4289-83A1-6C81C535AC75/com_apple_MobileAsset_MacSoftwareUpdate/a05f12dcce7b8581e814c3e73a7d5a72fa9e87e8.zip
++        12.2.1 21D62 1092215948 2ea6d4d94c04cef69dd26702d4ca170f91f7f4738ac32679a35d9b60e17f76fd 2022WinterFCS/patches/002-66263/A105C794-72CD-4A26-AE73-4F0AEF33DE9E/com_apple_MobileAsset_MacSoftwareUpdate/10247dc44d4b8b06f0ecef1a65057504776d4220.zip
++        12.2 21D49 1091261106 e1166a3d9a4a473d81804d4e0c57da7faff9159c25ce2bd674accfd6565f8c21 2022WinterFCS/patches/002-57040/DF37A366-E8E8-4E2F-823D-E4073221E110/com_apple_MobileAsset_MacSoftwareUpdate/9a71c5fc091fc9270135473b183da69b12b853d9.zip
++        12.1 21C52 1093203084 c9333557a21b258c9f6f21976d05be1775ee24dbded1306235437ad8da96b907 2021FCSWinter/patches/002-42438/12054FCD-F5D7-4A51-93CF-4C22934ABA79/com_apple_MobileAsset_MacSoftwareUpdate/b6d4ffb1312ca247ecc8afe9102774b11344973d.zip
 +        12.0.1 21A559 1097712898 27a628505a713f91554d59e736abfd82455db825903aba2ba3a3b9cbb51937b3 2021FCSFall/patches/002-23775/C1A2C647-093B-43CF-B37E-DD2AD2022185/com_apple_MobileAsset_MacSoftwareUpdate/bc70a04218e8e8bd40d2472aecbb2a06773ba42b.zip
 +        11.7.11 20G1443 620623024 2b3bf99c471a0bd66001fe61562d68c434f13fd0b934a38de6000de8a9144eda 2023SpringFCS/patches/047-32255/8C537538-2276-4D30-AEA3-8934521EA560/com_apple_MobileAsset_MacSoftwareUpdate/e7e703b5528a1d73fbcdb37c487160f9e4af5948.zip
 +        11.0.1 20B29 652236311 a5041f36e4b6bf07b109a969578cb6c56403224ef0c2c39a96948e3d6e5edd0a 2020FallFCS/patches/001-79701/254F035F-F12F-4932-8C23-A21D6F5C902A/com_apple_MobileAsset_MacSoftwareUpdate/ee3ab6c04234b360dd8fca93c0ae49f957bf0843.zip
@@ -1012,6 +1064,92 @@ index 00000000..21a04882
 +        XCTAssertEqual(try RecoveryCatalog.find(.exact("11.0.1")).build, "20B29")
 +    }
 +}
+diff --git a/docs/releases/recovery-versions-draft.md b/docs/releases/recovery-versions-draft.md
+new file mode 100644
+index 00000000..28455fc5
+--- /dev/null
++++ b/docs/releases/recovery-versions-draft.md
+@@ -0,0 +1,27 @@
++## Pick the macOS an image runs: `from: recovery:15.0`
++
++Everything in the `from: host` release, plus a choice of macOS for Intel images.
++
++### New
++
++- **`from: recovery:VERSION`** takes any macOS from 11.0.1 to 26, whatever the Mac itself runs:
++  - `recovery:15` takes the newest macOS 15 that this uvm knows.
++  - `recovery:15.0` takes exactly 15.0.
++  - `recovery:24A335` takes that build.
++- **Nothing else is taken silently.** A version that isn't there is refused before anything is downloaded, and the
++  message names the nearest ones uvm can get. Before this release `recovery:15` took whichever 15 Apple's recovery
++  service offered that day.
++- **It comes from Apple.** uvm reads the recovery system, 0.7 to 1.5 GB, out of Apple's own update for that version
++  and checks it against Apple's signature and the SHA-256 in uvm's list. If the Mac's own Recovery volume or uvm's cache
++  has that version, nothing is downloaded.
++- **Pulled images find their macOS.** An image names the SHA-256 of the recovery it was built on. If that is one of
++  the versions in uvm's list, `uvm pull` fetches exactly it from Apple, also on a Mac with another macOS.
++
++### Limits
++
++- 10.8 to 10.15 start in our tests but aren't in uvm yet.
++- The list is part of uvm, so a macOS that Apple releases later needs a newer uvm, or a Mac that runs it
++  (`from: recovery`).
++- The first build on a version makes its base once, as before, after the download. Each version's base is kept in
++  uvm's cache folder.
++- Intel only.
+diff --git a/docs/uvm-direct-boot.md b/docs/uvm-direct-boot.md
+index fd9ba007..bf53331c 100644
+--- a/docs/uvm-direct-boot.md
++++ b/docs/uvm-direct-boot.md
+@@ -9,7 +9,7 @@ another thread owns.
+ An image is a **recipe for the base** plus **our layers**, nothing else.
+ 
+ - **Base, never pushed.** Made on the user's Mac by `vmm/ci/mkbase.sh` from that Mac's own `BaseSystem.dmg` (its Recovery
+-  volume; Apple's recovery service if absent; `UVM_RECOVERY_DMG` to point at a file): `disk.img` (HFS+), `boot.kc`,
++  volume; else Apple's whole update for that version, see below; `UVM_RECOVERY_DMG` to point at a file): `disk.img` (HFS+), `boot.kc`,
+   `boot-uuid`, `image.json`, `sources.sha256`. Kept in `~/Library/Application Support/macos-uvm/cache/bases/<sha>-<recipe>/`.
+ - **Base reference in the config** (`config.base`, [done]): kind `apple-recovery`, SHA-256 and size of `BaseSystem.dmg`,
+   macOS version and build, board ID for Apple's service, and the **recipe**: SHA-256 of the scripts, guest programs and
+@@ -36,7 +36,7 @@ An image is a **recipe for the base** plus **our layers**, nothing else.
+ `uvm build -t NAME DIR` with `uvm.yaml`:
+ 
+ ```yaml
+-from: recovery            # or recovery:15, recovery@sha256:HEX, or an image (its layers become read-only lower layers)
++from: recovery            # or recovery:15, recovery:15.0, recovery:24A335, recovery@sha256:HEX, or an image (its layers become read-only lower layers)
+ cpus: 4
+ memory: 4GiB
+ disk: 2GiB                # size of the new layer
+@@ -96,14 +96,24 @@ Backend `vmm` = `uvm backend-vmm run --bundle DIR --control SOCKET` [done for th
+ 
+ ### When the base's build can't be had any more
+ 
+-Apple's recovery service may offer only the newest build for a board ID. uvm looks, in order, and stops at the first that
+-gives the same files:
++Apple's recovery service offers one build for a board ID, often not the newest and never an older one on request. Apple's
++software update server keeps the whole update of nearly every build since 11.0.1, and each holds that build's recovery system.
++uvm carries a table of them (`Sources/UVMCore/RecoveryCatalogTable.swift`: version, build, size, SHA-256 and address of each).
++The table is made on GitHub's Linux machines: `compat/ci/catalog.py` on branch `claude/project-thread-yqp5jv` takes the addresses
++that The Apple Wiki lists for a major release, reads the recovery system out of each update, checks Apple's signature, and prints
++version and build as the recovery system itself says them, size and SHA-256; `compat/ci/catalog-table.py` writes the Swift file.
++The wiki only tells where to look; every value comes from the file that Apple signed.
++uvm looks, in order, and stops at the first that gives the same files:
+ 
+ 1. The base cache, and this Mac's own Recovery volume (no download; most pulls on a Mac that built the image end here).
+-2. Apple's recovery service, for each board ID known to offer that macOS version (chunklist and Apple's signature checked).
+-3. Apple's software catalog: the full installer package (`InstallAssistant.pkg`) of the same build, whose shared-support disk
+-   holds BaseSystem.dmg. Apple keeps older builds listed there longer than in the recovery service **[E: to be checked on a
+-   Mac which builds are still listed, and that its BaseSystem gives the same `sources.sha256`]**.
++2. Apple's whole update from the table [done]. The update is a zip of 11 to 18 GB; uvm reads only the parts it needs, in
++   ranges: the list of the zip's files, `BaseSystem.chunklist` and the recovery system, 0.7 to 1.5 GB. Apple's signature on
++   the chunk list is checked before the download, each chunk after it, and at the end the SHA-256 of the table.
++   Why this and not the installer (`InstallAssistant.pkg`): Apple took the installers of every first build of 11 to 26 off
++   its server and left the updates; and the installer holds the recovery system in a compressed disk image, so all of it
++   would have to be downloaded.
++3. For an image whose recovery system isn't in the table: Apple's recovery service, for each board ID known to offer that
++   macOS version (chunk list and Apple's signature checked).
+ 4. A file the user points at (`UVM_RECOVERY_DMG`, `--base-dmg`), for example kept from an earlier pull on their own Mac. uvm never
+    uploads or shares it.
+ 5. Otherwise a clear error, exit code 3: the build needed, where uvm looked, the builds this Mac can make, and the two ways on:
 -- 
 2.43.0
 

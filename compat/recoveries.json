@@ -114,6 +114,118 @@
    "started": true
   },
   {
+   "version": "12.7.5",
+   "build": "21H1222",
+   "sha256": "2a246200268a45e28fca2a2fcbe86f36431e66c14cd3a231bb0441aa429a6af4",
+   "size": 1119594028,
+   "update": "https://updates.cdn-apple.com/2024SpringFCS/patches/052-96232/24ABAB03-9E04-46DF-A36F-9E27D5E8DCB2/com_apple_MobileAsset_MacSoftwareUpdate/64779be5de2d879ed7de3d50f090df26a840d178.zip"
+  },
+  {
+   "version": "12.7.4",
+   "build": "21H1123",
+   "sha256": "e46c98b6a72a8133327b65b526e461bfd64abc798562ce924234134bf315c2e0",
+   "size": 1118983724,
+   "update": "https://updates.cdn-apple.com/2024WinterFCS/patches/052-60149/CE92DC76-7FB8-4D76-8D6A-5A4D76ECD11F/com_apple_MobileAsset_MacSoftwareUpdate/d3a977c8616e4e379ac52d4f8e52bd78bd2995f3.zip"
+  },
+  {
+   "version": "12.7.3",
+   "build": "21H1015",
+   "sha256": "db7e43c4db50d000eb2c50e43ef72c4d0d2168276d8c64c352a762fa36dbc906",
+   "size": 1119323692,
+   "update": "https://updates.cdn-apple.com/2023WinterFCS/patches/052-33038/C98D86D6-F905-4CB3-A12E-789F284A6E6C/com_apple_MobileAsset_MacSoftwareUpdate/7b96d911378867b2c748fad81c2e54ea49d1bd84.zip"
+  },
+  {
+   "version": "12.7.2",
+   "build": "21G1974",
+   "sha256": "fa02e498c04811af53ec3a8e5e9432d783cd1a431b6721063aeccf460122ae16",
+   "size": 1118983724,
+   "update": "https://updates.cdn-apple.com/2023FallFCS/patches/052-14543/F1E307B2-3F28-48C4-895B-3D602B9CDA9C/com_apple_MobileAsset_MacSoftwareUpdate/96ded30e3c30004ea10080fd0e36a01e3a8c0f88.zip"
+  },
+  {
+   "version": "12.7.1",
+   "build": "21G920",
+   "sha256": "5a712bec0bdb9fcf90c82779c62032e07bad8738796633aa0c56a90cd5c95ff4",
+   "size": 1119499820,
+   "update": "https://updates.cdn-apple.com/2023FallFCS/patches/042-82942/7BE04343-04E8-49ED-9BDF-A66A95373D4E/com_apple_MobileAsset_MacSoftwareUpdate/88baa80a1fab7243cca38c76bd46fe432f08a365.zip"
+  },
+  {
+   "version": "12.7",
+   "build": "21G816",
+   "sha256": "e7cb75d9b4dd329647a90aff2a67bb92f2a10f959f86477d6aa948203642ac46",
+   "size": 1118926442,
+   "update": "https://updates.cdn-apple.com/2023FallFCS/patches/042-55577/02DE0311-526A-4D23-A258-27CF7DC6BC97/com_apple_MobileAsset_MacSoftwareUpdate/549d8b4026cafd57b450458511cdda7ebbaa4927.zip"
+  },
+  {
+   "version": "12.6.9",
+   "build": "21G726",
+   "sha256": "c95095fe3e0e4648da067549f0ebd83a8120eb56ec830e1e5df7dab8e55a47d0",
+   "size": 1119295020,
+   "update": "https://updates.cdn-apple.com/2023SpringFCS/patches/042-45285/F34B94E5-F549-4ED6-AC48-DD6147B2119D/com_apple_MobileAsset_MacSoftwareUpdate/845cad22b3bfaa545b75e8255023b5e0a5dc1a5b.zip"
+  },
+  {
+   "version": "12.6.8",
+   "build": "21G725",
+   "sha256": "9661c6c0e1154ae35fe24d1d7cee77ebd3e384428209c51201d91022bad6666c",
+   "size": 1118983724,
+   "update": "https://updates.cdn-apple.com/2023SpringFCS/patches/042-15021/30E403E7-D237-4185-9190-F25E86FB101A/com_apple_MobileAsset_MacSoftwareUpdate/a1b9cd78b53862e96825fb6ec3ab83435651b67b.zip"
+  },
+  {
+   "version": "12.6.7",
+   "build": "21G651",
+   "sha256": "11ba60af2d3ddfb4034d2ea1f30f4ac1177534558a039237f80f24e6354c3725",
+   "size": 1118811574,
+   "update": "https://updates.cdn-apple.com/2023SpringFCS/patches/032-97716/4C4E2EEA-D8B4-48FC-8FE8-BE96F59BC127/com_apple_MobileAsset_MacSoftwareUpdate/9844b3b223c74d3d37d1d366b898d39442ccc28b.zip"
+  },
+  {
+   "version": "12.6.6",
+   "build": "21G646",
+   "sha256": "186a6cc823cb1116002cbc0b12ade976913fb92e85a832deeab787fdf9c82811",
+   "size": 1117308460,
+   "update": "https://updates.cdn-apple.com/2023SpringFCS/patches/032-82189/35795962-C76D-4EE3-A411-CF770312E900/com_apple_MobileAsset_MacSoftwareUpdate/e64124caeb479e5c41fe0c47faaf2d668e2dea32.zip"
+  },
+  {
+   "version": "12.6.5",
+   "build": "21G531",
+   "sha256": "f11ed3e83aa1d1c2f59584a4e522780cfa4474e46f2ba50decf13ace76ece08d",
+   "size": 1117550186,
+   "update": "https://updates.cdn-apple.com/2023WinterFCS/patches/032-71578/610F9E62-AEDB-48BC-99C6-FF529EE0CDE5/com_apple_MobileAsset_MacSoftwareUpdate/5c16a9085a510c506c9b30637c7460ed895f890b.zip"
+  },
+  {
+   "version": "12.6.4",
+   "build": "21G526",
+   "sha256": "7c822003572024be7c9718fb4d99d18e25bb600de8288cfc51053f216fa4fcdd",
+   "size": 1117300330,
+   "update": "https://updates.cdn-apple.com/2023WinterSeed/patches/032-63753/F20F7F04-75A7-418C-8628-D0351CF9B850/com_apple_MobileAsset_MacSoftwareUpdate/6720846488b2906dca01954bbc617f325974658b.zip"
+  },
+  {
+   "version": "12.6.3",
+   "build": "21G419",
+   "sha256": "9df892808f1e79495e73bccb11e91a4c91960f5cd3152d875b255bd18ddef3d4",
+   "size": 1117627948,
+   "update": "https://updates.cdn-apple.com/2023WinterFCS/patches/032-33825/DE14106E-647F-41D9-9E3D-164841D56C45/com_apple_MobileAsset_MacSoftwareUpdate/aa8b4c1548b1cc875f56f1b1c874532523d306a2.zip"
+  },
+  {
+   "version": "12.6.2",
+   "build": "21G320",
+   "sha256": "2f6bad2f034897b9139cddc8b7f94d1de2e2a2dface4f753c9d27849f2215eb3",
+   "size": 1117652524,
+   "update": "https://updates.cdn-apple.com/2022FallFCS/patches/032-12838/D3E260BC-0F2F-402F-A234-61B75ECEF47A/com_apple_MobileAsset_MacSoftwareUpdate/c1a8fe01aebce77da40759f3c80e791cbc340c23.zip"
+  },
+  {
+   "version": "12.6.1",
+   "build": "21G217",
+   "sha256": "45d2f507a3763afbeb37450f02f302f54bd5ceec74735c88c450522a113875e3",
+   "size": 1117439532,
+   "update": "https://updates.cdn-apple.com/2022FallFCS/patches/012-90257/69730363-BDC8-4124-AEDA-C8D1F43E4777/com_apple_MobileAsset_MacSoftwareUpdate/3a30a133b90552c8e80475e5d0d5462b521bd5d2.zip"
+  },
+  {
+   "version": "12.6",
+   "build": "21G115",
+   "sha256": "bfd3c97d20c59ce4c37f5dd25f4da38236a4bb644f88b587df8e134896408c13",
+   "size": 1117427183,
+   "update": "https://updates.cdn-apple.com/2022FallFCS/patches/012-40497/67B6BB95-0ACB-4EC2-9F73-D6821E711CA1/com_apple_MobileAsset_MacSoftwareUpdate/ff118cc0a1cb9c9ba0502b28a360ed3377df244e.zip"
+  },
+  {
    "version": "12.5.1",
    "build": "21G83",
    "sha256": "79314d33b881c896c1afbcff929ff798b33489c6c4362dc1b20aaed1b6831119",
@@ -122,6 +234,62 @@
    "mlb": "00000000000000000",
    "os": "default",
    "started": false
+  },
+  {
+   "version": "12.5.1",
+   "build": "21G83",
+   "sha256": "e5cb4c6f1382fb2cf255e222570653a33041bf9960de2972a3684c214d1e755b",
+   "size": 1117296111,
+   "update": "https://updates.cdn-apple.com/2022SummerFCS/patches/012-51686/91E3F677-6192-4F98-96E5-3A6B8C2C8DF6/com_apple_MobileAsset_MacSoftwareUpdate/b5cc5a47f953ac18a2c5a3021e85f9d3e0934e09.zip"
+  },
+  {
+   "version": "12.5",
+   "build": "21G72",
+   "sha256": "7237ae478a7b641a5d7bb9b5ac57329ca829de8968a9e15adb1199aa47bff656",
+   "size": 1117599272,
+   "update": "https://updates.cdn-apple.com/2022SummerFCS/patches/012-42725/1ABB1FF5-B334-4F77-AFD7-C7844E2B6BF3/com_apple_MobileAsset_MacSoftwareUpdate/cd4e27d60f6f0fc6a105393b8070d91118e08e97.zip"
+  },
+  {
+   "version": "12.4",
+   "build": "21F79",
+   "sha256": "82a92e28740c7fd6807b7d48ba16dd2a2b34a6bd2fb9fad1a301b2b6aec5405b",
+   "size": 1113208246,
+   "update": "https://updates.cdn-apple.com/2022SpringFCS/patches/012-06884/509CAA71-EA35-4EA1-922E-0903AA29C284/com_apple_MobileAsset_MacSoftwareUpdate/590a42b407ee443d05aa8d8aba993f77249dea4a.zip"
+  },
+  {
+   "version": "12.3.1",
+   "build": "21E258",
+   "sha256": "4cf37c0c5e5ca265f1c319c13e79a59a22f45cb1308baa6f7c2942ae059abcbd",
+   "size": 1107240374,
+   "update": "https://updates.cdn-apple.com/2022SpringFCS/patches/002-79218/5BF830B9-1F8F-4E6A-B07A-9894623F0E74/com_apple_MobileAsset_MacSoftwareUpdate/95b559f1c50a74cfad1cddb1be7712a6563441b7.zip"
+  },
+  {
+   "version": "12.3",
+   "build": "21E230",
+   "sha256": "e9cda52aa9081e6783edacf683463dbce5ebf31205bc428b36864de0b2daa128",
+   "size": 1105855869,
+   "update": "https://updates.cdn-apple.com/2022SpringFCS/patches/071-08737/2655035D-5206-4289-83A1-6C81C535AC75/com_apple_MobileAsset_MacSoftwareUpdate/a05f12dcce7b8581e814c3e73a7d5a72fa9e87e8.zip"
+  },
+  {
+   "version": "12.2.1",
+   "build": "21D62",
+   "sha256": "2ea6d4d94c04cef69dd26702d4ca170f91f7f4738ac32679a35d9b60e17f76fd",
+   "size": 1092215948,
+   "update": "https://updates.cdn-apple.com/2022WinterFCS/patches/002-66263/A105C794-72CD-4A26-AE73-4F0AEF33DE9E/com_apple_MobileAsset_MacSoftwareUpdate/10247dc44d4b8b06f0ecef1a65057504776d4220.zip"
+  },
+  {
+   "version": "12.2",
+   "build": "21D49",
+   "sha256": "e1166a3d9a4a473d81804d4e0c57da7faff9159c25ce2bd674accfd6565f8c21",
+   "size": 1091261106,
+   "update": "https://updates.cdn-apple.com/2022WinterFCS/patches/002-57040/DF37A366-E8E8-4E2F-823D-E4073221E110/com_apple_MobileAsset_MacSoftwareUpdate/9a71c5fc091fc9270135473b183da69b12b853d9.zip"
+  },
+  {
+   "version": "12.1",
+   "build": "21C52",
+   "sha256": "c9333557a21b258c9f6f21976d05be1775ee24dbded1306235437ad8da96b907",
+   "size": 1093203084,
+   "update": "https://updates.cdn-apple.com/2021FCSWinter/patches/002-42438/12054FCD-F5D7-4A51-93CF-4C22934ABA79/com_apple_MobileAsset_MacSoftwareUpdate/b6d4ffb1312ca247ecc8afe9102774b11344973d.zip"
   },
   {
    "version": "12.0.1",
