@@ -1,0 +1,63 @@
+diff --git a/vmm/hostbase/hostfs.c b/vmm/hostbase/hostfs.c
+index b25e78c..e3837a1 100644
+--- a/vmm/hostbase/hostfs.c
++++ b/vmm/hostbase/hostfs.c
+@@ -665,6 +665,8 @@ static void put(uint64_t disk, const void *data, size_t len)
+ static uint32_t name_file(const char *path, uint64_t size, uint64_t mtime, uint64_t inode)
+ {
+ 	size_t len = strlen(path) + 1;
++	if (out.nfiles && !strcmp(out.names + out.files[out.nfiles - 1].name, path))
++		return (uint32_t)out.nfiles;
+ 	if (out.nfiles == out.cap_files)
+ 		out.files = need(realloc(out.files, (out.cap_files = out.cap_files * 2 + 1024) * sizeof *out.files));
+ 	while (out.names_len + len > out.names_cap)
+@@ -696,10 +698,10 @@ static void copy_file(const char *path, uint64_t size, uint64_t mtime, uint64_t
+ 	close(fd);
+ }
+ 
+-static void put_theirs(uint64_t disk, const struct item *i, uint64_t from, uint64_t end)
++static void put_data(uint64_t disk, const struct item *i, uint64_t from, uint64_t end)
+ {
+ 	uint64_t len = end - from;
+-	if (len == 0)
++	if (from >= end)
+ 		return;
+ 	out.theirs += len;
+ 	if (out.copy)
+@@ -708,6 +710,36 @@ static void put_theirs(uint64_t disk, const struct item *i, uint64_t from, uint6
+ 		add_run(disk + from, len, from, name_file(i->host, i->host_size, i->mtime, i->inode));
+ }
+ 
++/* recovery-xcode/tools/slimcache.py leaves holes where it cut libraries out of a cache, and this list beside it. */
++static bool was_cut(const struct item *i)
++{
++	for (const struct item *n = i->parent ? i->parent->child : NULL; n; n = n->next)
++		if (!strcmp(n->name, "cut-libraries.txt"))
++			return !strncmp(i->name, "dyld_shared_cache_", 18);
++	return false;
++}
++
++static void put_theirs(uint64_t disk, const struct item *i, uint64_t from, uint64_t end)
++{
++	int fd = was_cut(i) ? open(i->host, O_RDONLY) : -1;
++	while (fd >= 0 && from < end) {
++		off_t data = lseek(fd, (off_t)from, SEEK_DATA), hole = data < 0 ? -1 : lseek(fd, data, SEEK_HOLE);
++		if (hole < 0) {
++			from = errno == ENXIO ? end : from;
++			break;
++		}
++		uint64_t at = (uint64_t)data / PAGE * PAGE, to = ((uint64_t)hole + PAGE - 1) / PAGE * PAGE;
++		at = at < from ? from : at;
++		to = to < end ? to : end;
++		if (at < to)
++			put_data(disk, i, at, to);
++		from = to > from ? to : end;
++	}
++	if (fd >= 0)
++		close(fd);
++	put_data(disk, i, from, end);
++}
++
+ static void put_file(uint64_t disk, const struct item *i)
+ {
+ 	uint64_t from = i->head ? PAGE : 0, end = i->tail ? i->tail_at : i->size;

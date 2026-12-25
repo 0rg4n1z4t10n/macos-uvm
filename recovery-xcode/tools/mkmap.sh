@@ -1,6 +1,6 @@
 #!/bin/bash
 # mkmap.sh NAME [cache] [jobs] [files]: NAME/disk.map, a boot disk of recovery's files (run recovery.sh first), with
-#   cache  full macOS's library cache in place of recovery's
+#   cache  full macOS's library cache in place of recovery's (CACHE_DIR: another folder with one, such as slimcache.py's)
 #   jobs   recovery's launchd jobs for launchd on demand, without those in drop.txt (DEMAND=1: none starts by itself)
 #   files  the host paths in added.txt, and our scripts of guest/
 # mkmap.sh NAME xcode: a disk with Xcode (iOS and macOS SDKs), CoreSimulator, the device types and iOS 18.5's library cache
@@ -36,7 +36,7 @@ extra() {
   line link /uvm Volumes/uvmdev
   for what in "$@"; do case $what in
     cache)
-      d=/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld; [ -d "$d" ] || d=/System/Library/dyld
+      d=${CACHE_DIR:-/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld}; [ -d "$d" ] || [ -n "${CACHE_DIR:-}" ] || d=/System/Library/dyld
       line drop /System/Library/dyld; line cache "$d" /System/Library/dyld
       line drop /System/Library/dyld/aot_shared_cache; line file /usr/lib/dyld /usr/lib/dyld ;;
     jobs)
