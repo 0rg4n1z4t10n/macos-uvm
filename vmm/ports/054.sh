@@ -1,9 +1,8 @@
 # The first -v with a base that brings an empty attributes tree, then the same on the Mac's own files.
-. "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
+rm -f "$OUT/base/agent.sum"; . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
 pkill -f uvm-vmm-core; gone; mkdir -p two three; w=/usr/local/uvm/uvm-init
 g() { guest $k "$@" 2>&1; }
-make -s -C "$W/vmm/hostbase"; rm -rf base-new; mv base base-new; mkdir base; cp -R base-new/* base/ 2> /dev/null; rm base/agent.sum
-. "$GITHUB_WORKSPACE/vmm/ports/prep.sh"; md5 -q base/disk.img > base.md5
+md5 -q base/disk.img > base.md5
 for i in 1 2 3 4; do k=ao$i; rm -rf vm-$k two/* three/*; SHARES="two=$PWD/two
 three=$PWD/three" boot $k "$B/uvm-start" base/disk.img vm-$k | grep ROW | cut -c1-40
   g "time $w share two /src three /src3; echo guest > /src3/g" | grep "real\|not\|rror"; ok "what the guest wrote" "$(cat three/g)" guest
