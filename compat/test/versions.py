@@ -117,14 +117,13 @@ class VM:
 
 
 def check(vm, build, base, env, folder, limit, steps=CHECKS):
-    done, times = {}, {}
+    done, times, answers = {}, {}, []
 
     def command():
-        out = vm.guest("cat /System/Library/CoreServices/SystemVersion.plist; uname -r")
+        out = vm.guest("cat /System/Library/CoreServices/SystemVersion.plist")
         times["command"] = vm.since()
         if "<string>%s</string>" % build["build"] not in out:
             raise Failed("another build answers: " + " ".join(out.split())[-300:])
-        return out.split()[-1]
 
     def files():
         data, there, back = os.urandom(8 << 20), os.path.join(folder, "there"), os.path.join(folder, "back")
@@ -144,15 +143,21 @@ def check(vm, build, base, env, folder, limit, steps=CHECKS):
             raise Failed("another answer: " + out[:200])
 
     def name():
-        out = vm.guest("for i in 1 2 3 4 5 6 7 8 9 10; do /usr/local/uvm/lookup %s && exit; sleep 1; done; exit 1" % WEB[0], 40)
+        out = vm.guest("/usr/local/uvm/lookup -t %s; true" % WEB[0], 50)
         times["name"] = vm.since()
-        return " ".join(out.split())[:200]
+        answers.append(out)
+        if "lookup (" not in out:
+            raise Failed("no address: " + out[:200])
 
     def web():
-        out = vm.guest("curl -s -m 20 http://%s%s" % WEB[:2], 40)
-        times["web"] = vm.since()
-        if WEB[2] not in out:
+        if "answer HTTP/" not in answers[0]:
+            raise Failed("no answer: " + answers[0][-200:])
+        times["web"] = times["name"]
+        # The recovery systems of 10.9 and 10.10 have no curl.
+        out = vm.guest("if [ -x /usr/bin/curl ]; then curl -s -m 20 http://%s%s; else echo has no curl; fi" % WEB[:2], 40)
+        if WEB[2] not in out and "has no curl" not in out:
             raise Failed("another answer: " + out[:200])
+        return "with curl" if WEB[2] in out else "without curl"
 
     def shutdown():
         t = time.time()

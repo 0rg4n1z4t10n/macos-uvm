@@ -52,13 +52,13 @@ write(os.path.join(ci, "uvmctl.py"), """
         elif "layer" in text:
             print("from the layer" if build != "nolayer" else "not found")
         elif "lookup" in text:
-            print("1.2.3.4")
+            print("started" + ("" if build == "noname" else "\\nlookup (3 ms)\\nconnected\\nanswer HTTP/1.1 200"))
         elif "curl" in text:
             print("Success" if build != "noweb" else "sorry")
         elif "kill -TERM 1" in text and build != "nohalt":
             subprocess.run(["pkill", "-f", "fake-uvm-vmm-core"])
     """)
-builds = ["good", "wrong", "badfile", "noweb", "nohalt", "nolayer", "picky", "silent", "nostart"]
+builds = ["good", "wrong", "badfile", "noweb", "noname", "nohalt", "nolayer", "picky", "silent", "nostart"]
 plan, out = os.path.join(d, "plan.json"), os.path.join(d, "out")
 with open(plan, "w") as f:
     json.dump([{"version": "0", "build": b, "source": {"kind": "none"}, "env": {"BUILD": b}, "limit": 1, "halt": 2} for b in builds], f)
@@ -93,6 +93,7 @@ assert code == 1 and "from an earlier run" in text
 for b, step in dict(wrong="command", badfile="files", noweb="web", nohalt="shutdown", nolayer="layer", silent="boot", nostart="boot").items():
     checks = result(b)["boots"][0]["checks"]
     assert [k for k, c in checks.items() if not c["ok"]] == [step], (b, checks)
+assert not result("noname")["boots"][0]["checks"]["name"]["ok"] and not result("noname")["passed"]
 assert result("picky")["passed"] and result("picky")["runs_without"] == ["linkedit"] and result("picky")["settings"] != "default", result("picky")
 assert len(result("good")["boots"]) == 2 and "comes up without: linkedit" in text
 first = result("noweb")["when"]
