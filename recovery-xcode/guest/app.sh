@@ -9,8 +9,8 @@ x=(xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/
 case $1 in
   device) x+=(-configuration Release -destination generic/platform=iOS build) ;;
   sim) x+=(-destination "platform=iOS Simulator,id=$id" build-for-testing) ;;
-  test) x+=(-destination "platform=iOS Simulator,id=$id" -parallel-testing-enabled NO -only-testing:ProbeTests test-without-building) ;;
-  uitest) x+=(-destination "platform=iOS Simulator,id=$id" -parallel-testing-enabled NO -only-testing:ProbeUITests test-without-building) ;;
+  test) x+=(-collect-test-diagnostics never -destination "platform=iOS Simulator,id=$id" -parallel-testing-enabled NO -only-testing:ProbeTests test-without-building) ;;
+  uitest) x+=(-collect-test-diagnostics never -destination "platform=iOS Simulator,id=$id" -parallel-testing-enabled NO -only-testing:ProbeUITests test-without-building) ;;
 esac
 t=$SECONDS; "${x[@]}" > "/uvm/work/$1.log" 2>&1 & p=$!
 while sleep 5; kill -0 $p 2> /dev/null; do
