@@ -28,11 +28,12 @@ def load(label, why):
     if label in loaded or label not in files:
         return
     loaded.append(label)
-    st, out, err = guest("launchctl bootstrap system /Volumes/apps/jobs/%s" % files[label])
+    st, out, err = guest("launchctl bootstrap system /private/var/tmp/jobs/%s" % files[label])
     print("%6.1f load %s, for %s%s" % (time.time() - t0, label, why, "" if st == 0 else ": %d %s" % (st, (out + err).strip()[-160:])), flush=True)
 
 
-print(guest("launchctl log level debug; ls -la %s" % LOG)[1].strip()[-200:])
+# launchd takes only files that are root's.
+print(guest("mkdir -p /private/var/tmp/jobs && cp /Volumes/apps/jobs/* /private/var/tmp/jobs/ && chown -R 0:0 /private/var/tmp/jobs && chmod 644 /private/var/tmp/jobs/*; ls -la %s" % LOG)[1].strip()[-200:])
 for label in start:
     load(label, "the start")
 seen, quiet, launched = 0, time.time(), False
@@ -57,6 +58,7 @@ print("%6.1f quiet" % (time.time() - t0))
 print(guest("ps -axo pid,etime,rss,stat,command | grep -v 'ps -axo\\|bash -c' | cut -c1-150")[1])
 print("WINDOWS", guest("/private/var/tmp/win")[1][:3000])
 print("APP'S OUTPUT", guest("tail -c 2500 /private/var/tmp/app.log")[1])
+print("LAUNCHD'S LOG", guest("grep -v 'failed lookup' %s | tail -40 | cut -c1-220" % LOG)[1])
 print("CRASHES", guest("ls /Library/Logs/DiagnosticReports /private/var/root/Library/Logs/DiagnosticReports 2> /dev/null")[1][:600])
 for service, who in sorted(asked.items(), key=lambda x: (name not in x[1], "WindowServer" not in x[1], x[0])):
     print("ASKED %-62s job %-46s by %s" % (service, names.get(service, "-"), ", ".join("%s %d" % x for x in who.items())))
