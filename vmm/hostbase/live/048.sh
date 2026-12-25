@@ -1,11 +1,13 @@
 # services: with from: host, the waiting outside the VM: in 046 each question came to the agent from before the takeover, whose programs can't reach the services
-# (its codesign said "not trusted", as without launchd). The bases stay between the three. No network.
+# (its codesign said "not trusted", as without launchd). The bases stay between the three. No network. This
+# Mac's predecessor went silent within 7 s of the first uvm build, without hdiutil this time, so a beacon says what the last second was.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"
 unset NET; rm -rf uvm-src uvm-home; mkdir -p uvm-home/cache; git init -q uvm-src; cd uvm-src
 git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$(sed -n "s/ services-from-host.patch//p" "$H/uvm/onto")" && git checkout -q FETCH_HEAD && git apply "$H/uvm/services-from-host.patch" || exit 1
 W=$PWD B=$W/vmm/ci H=$W/vmm/hostbase; build || exit 1; cc -O2 -Wall -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c"
 ( time swift build --product uvm ) 2>&1 | grep "error\|Build\|real" | tail -20; uvm=$PWD/.build/debug/uvm; [ -x "$uvm" ] || exit 1; cd ..
 export UVM_VMM_CORE=$W/vmm/hv/build/uvm-vmm-core UVM_START=$B/uvm-start UVM_VMM_TREE=$W/vmm UVM_HOME=$PWD/uvm-home
+beacon
 uvm() { perl -e 'alarm 100; exec @ARGV' "$uvm" "$@"; }
 try() { local n=$1 want=$2 label=$3 i j t; mkdir -p "$n"; printf 'from: host\nservices: [%s]\nlayer: {name: z%s}\n' "$n" "${n%%-*}" > "$n/uvm.yaml"
   uvm build -t "local/$n" "$n" 2>&1 | grep "built\|rror"

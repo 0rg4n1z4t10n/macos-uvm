@@ -51,3 +51,14 @@ guard() {
   fi
 }
 down() { "$B/direct-boot.sh" --stop "vm-$1" > /dev/null 2>&1; }
+# beacon: from here on, once a second, what this script's programs are is pushed to vmm-logs/RUN-beacon by a process of its own, since the session's own log comes every 7 s:
+# it shows what a Mac did in its last second. It ends with the script.
+beacon() {
+  local owner=$$
+  ( cd "$GITHUB_WORKSPACE" || exit; f=$OUT/beacon.txt; export GIT_AUTHOR_NAME=uvm-ci GIT_AUTHOR_EMAIL=uvm-ci@users.noreply.github.com GIT_COMMITTER_NAME=uvm-ci GIT_COMMITTER_EMAIL=uvm-ci@users.noreply.github.com
+    ( while kill -0 "$owner" 2> /dev/null; do { echo "-- $(date -u +%T)"; ps -axo pid,ppid,%cpu,time,command | awk '$3 > 4 || /uvm|hostfs|hostbase|base-spec|hdiutil|diskimage|fskit|vmm/ && !/awk|swift-frontend|Runner/' | cut -c1-190; } >> "$f"; tail -400 "$f" > "$f.new" && mv "$f.new" "$f"; sleep 0.7; done ) &
+    while kill -0 "$owner" 2> /dev/null; do
+      b=$(git hash-object -w "$f" 2> /dev/null) && c=$(git commit-tree -m "$(date -u +%T)" "$(printf '100644 blob %s\tbeacon.txt\n' "$b" | git mktree)") &&
+        perl -e 'alarm 10; exec @ARGV' git push -qf origin "$c:refs/heads/vmm-logs/$GITHUB_RUN_ID-beacon" > "$OUT/beacon.err" 2>&1; sleep 0.3
+    done ) &
+}
