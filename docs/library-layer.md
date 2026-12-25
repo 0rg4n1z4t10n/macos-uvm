@@ -8,6 +8,12 @@ macOS, so that VMs that don't need it pay nothing.
 `claude/guest-init-zojnqy`). After the switch to launchd programs run on the layer's cache, and Foundation, WebKit, SwiftUI, SafariServices,
 MapKit, PDFKit and Metal load. No app has been started with it yet. Another pair of host and base versions hasn't been tried.
 
+## Another source
+
+`docs/full-macos.md` on `claude/project-thread-yqp5jv`, "Only the library cache", describes a tool that takes the full cache out of Apple's update on Linux, for
+Intel and Apple silicon, 11.0.1 to 27.3.1. With it the host's own files aren't needed, and the layer can have the base's build whatever the host runs. Not tried
+with this layer yet. The files stay Apple's: the rules below hold for them too.
+
 ## Making it
 
 The files are Apple's: make the layer on the machine that uses it, from that machine's macOS, and never push it to a registry, a
