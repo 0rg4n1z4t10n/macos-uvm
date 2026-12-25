@@ -1019,6 +1019,19 @@ test_watch(void)
 	snprintf(want, sizeof(want), "%s\"d/a \\\"b\\\"\\u000a\"]}", start);
 	CHECK(strcmp(a.text, want) == 0);
 
+	/* A Mac's disk takes these for the same, and names them as they were first written. */
+	share_watch_changed(w, "F");
+	CHECK(agent_asked(&a, 5000));
+	snprintf(want, sizeof(want), "%s\"f\"]}", start);
+	CHECK(strcmp(a.text, want) == 0);
+	host_file("d/Foo.h", "x");
+	host_file("d/foo.h", "x");
+	CHECK(look(g, d, "Foo.h") != 0 && look(g, d, "foo.h") != 0);
+	share_watch_changed(w, "D/foo.h");
+	CHECK(agent_asked(&a, 5000));
+	snprintf(want, sizeof(want), "%s\"d/Foo.h\",\"d/foo.h\"]}", start);
+	CHECK(strcmp(a.text, want) == 0 && unlink(host("d/Foo.h")) == 0 && unlink(host("d/foo.h")) == 0);
+
 	/* The host's events were lost. */
 	share_watch_changed(w, NULL);
 	CHECK(agent_asked(&a, 5000));

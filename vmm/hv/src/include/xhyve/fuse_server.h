@@ -54,6 +54,8 @@ enum fuse_stale fuse_server_stale(struct fuse_server *fs, const char *path);
  * the guest may still be on its way from the name to the file. Says whether there are others.
  */
 bool fuse_server_let_go(struct fuse_server *fs);
+/* Calls tell() with what the guest knows by this path, or by one that a Mac's disk takes for the same: "Foo.h" is "foo.h" there. */
+void fuse_server_alike(struct fuse_server *fs, const char *path, void (*tell)(void *arg, const char *path), void *arg);
 /* Calls tell() with the path of everything the guest knows. */
 void fuse_server_known(struct fuse_server *fs, void (*tell)(void *arg, const char *path), void *arg);
 /* For tests: files the guest has open, and files and folders it knows besides the shared folder itself. */
