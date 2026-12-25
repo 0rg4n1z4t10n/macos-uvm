@@ -2,8 +2,8 @@
  "version": "10.9.5",
  "build": "13F34",
  "source": "recovery",
- "when": "2026-12-25T09:12:40Z",
- "passed": false,
+ "when": "2026-12-25T11:15:17Z",
+ "passed": true,
  "boots": [
   {
    "checks": {
@@ -20,26 +20,94 @@
      "ok": true
     },
     "name": {
-     "ok": false,
-     "detail": "no address: started\n"
+     "ok": true
     },
     "web": {
-     "ok": false,
-     "detail": "no answer: started\n"
+     "ok": true,
+     "detail": "without curl"
     },
     "shutdown": {
-     "ok": false,
-     "detail": "the VMM still runs 30 s after the guest was told to halt"
+     "ok": true
     }
    },
    "times": {
-    "ready": 6.16,
-    "command": 7.04,
-    "layer": 11.75,
-    "name": 52.13
+    "ready": 4.79,
+    "command": 5.22,
+    "layer": 8.92,
+    "name": 9.28,
+    "web": 9.28,
+    "shutdown": 1.91
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "without curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 4.09,
+    "command": 4.68,
+    "layer": 7.86,
+    "name": 8.25,
+    "web": 8.25,
+    "shutdown": 2.57
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "without curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 5.09,
+    "command": 5.58,
+    "layer": 10.31,
+    "name": 10.61,
+    "web": 10.61,
+    "shutdown": 2.09
    }
   }
  ],
- "base_seconds": 95,
+ "base_seconds": 96,
  "settings": "default"
 }

@@ -1,6 +1,24 @@
-run 51750571911, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+run 51764420559, 15.8.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
-pple Inc.</string>
+$ /Users/runner/work/macos-uvm/macos-uvm/compat/test/base.sh {"kind": "recovery", "board": "Mac-F60DEB81FF30ACF6", "mlb": "00000000000FNN100"} /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/base
+macOS - recovery 031-10295: 493349624 bytes, 48 chunks verified
+/dev/disk2: no APFS volumes
+kernel: /system/System/Library/Caches/com.apple.kext.caches/Startup/kernelcache
+/Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/base/hfs made in 79 s:  "disk": {"volume": "06FA911E-47B5-852C-B8FA-81D676219467", "disk": 2283552768, "files": 39321, "folders": 12093, "links": 784, "hostBytes": 1086144374, "ownBytes": 16653453, "changed": [], "leftOut": {"private": 0, "names": 73}}}
+/Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/base:  "disk": {"volume": "06FA911E-47B5-852C-B8FA-81D676219467", "disk": 2283552768, "files": 39321, "folders": 12093, "links": 784, "hostBytes": 1086144374, "ownBytes": 16653453, "changed": [], "leftOut":
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm
+uvm-vmm 10179: disk.img, system-id 21370600800be8a8cffab23323807746, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ProductBuildVersion</key>
+	<string>13F34</string>
+	<key>ProductCopyright</key>
+	<string>1983-2014 Apple Inc.</string>
 	<key>ProductName</key>
 	<string>Mac OS X</string>
 	<key>ProductUserVisibleVersion</key>
@@ -17,100 +35,88 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
+lookup (75 ms)
+connected
+answer HTTP/1.1 200
 
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 60 -- /bin/sh -c cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; if ifconfig en0; then g=`sed -n 's/^nameserver //p' /etc/resolv.conf`; for a in $g 1.1.1.1; do ping -c 2 -t 3 $a; done; /usr/local/uvm/uvm-init dns -v --socket /private/var/tmp/d 2>&1 & sleep 1; DNSSD_UDS_PATH=/private/var/tmp/d RES_OPTIONS=debug /usr/local/uvm/lookup captive.apple.com; kill $!; else ioreg -w 200 -rc IONetworkController | head -70; n=/usr/local/uvm/uvm-net; [ -x $n ] || n=/usr/local/uvm/uvm-init; $n net en0 --timeout 5000 & sleep 7; kill $!; fi; true
-disk1s1 /Volumes/uvmtest 3.867
-start 3.340146
-process-1 2.559475
-init 2.607961
-writable 3.699845
-services 3.709929
-data 3.749002
-7.781
-nameserver 192.168.2.1
-lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
-	options=3<RXCSUM,TXCSUM>
-	inet6 ::1 prefixlen 128 
-	inet 127.0.0.1 netmask 0xff000000 
-	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1 
-	nd6 options=1<PERFORMNUD>
-gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
-stf0: flags=0<> mtu 1280
-en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
-	options=2b<RXCSUM,TXCSUM,VLAN_HWTAGGING,TSO4>
-	ether c2:af:18:98:33:3b 
-	inet 192.168.2.9 netmask 0xffffff00 broadcast 192.168.2.255
-	media: autoselect (1000baseT <full-duplex>)
-	status: active
-Routing tables
-
-Internet:
-Destination        Gateway            Flags        Refs      Use   Netif Expire
-default            192.168.2.1        UGSc            0        0     en0
-127.0.0.1          127.0.0.1          UH              0        0     lo0
-192.168.2          link#4             UC              1        0     en0
-192.168.2.1        e:4b:f8:ce:f9:64   UHLWIir         2       33     en0   1160
-
-Internet6:
-Destination                             Gateway                         Flags         Netif Expire
-::1                                     ::1                             UHL             lo0
-fe80::%lo0/64                           fe80::1%lo0                     UcI             lo0
-fe80::1%lo0                             link#1                          UHLI            lo0
-ff01::%lo0/32                           ::1                             UmCI            lo0
-ff02::%lo0/32                           ::1                             UmCI            lo0
-en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
-	options=2b<RXCSUM,TXCSUM,VLAN_HWTAGGING,TSO4>
-	ether c2:af:18:98:33:3b 
-	inet 192.168.2.9 netmask 0xffffff00 broadcast 192.168.2.255
-	media: autoselect (1000baseT <full-duplex>)
-	status: active
-PING 192.168.2.1 (192.168.2.1): 56 data bytes
-64 bytes from 192.168.2.1: icmp_seq=0 ttl=64 time=1.317 ms
-64 bytes from 192.168.2.1: icmp_seq=1 ttl=64 time=1.769 ms
-
---- 192.168.2.1 ping statistics ---
-2 packets transmitted, 2 packets received, 0.0% packet loss
-round-trip min/avg/max/stddev = 1.317/1.543/1.769/0.226 ms
-PING 1.1.1.1 (1.1.1.1): 56 data bytes
-64 bytes from 1.1.1.1: icmp_seq=0 ttl=50 time=12.239 ms
-64 bytes from 1.1.1.1: icmp_seq=1 ttl=50 time=14.115 ms
-
---- 1.1.1.1 ping statistics ---
-2 packets transmitted, 2 packets received, 0.0% packet loss
-round-trip min/avg/max/stddev = 12.239/13.177/14.115/0.938 ms
-dns: listening on /private/var/tmp/d, 1 server
-/var/run/mDNSResponder: accepts connections
-/etc/resolv.conf: nameserver 192.168.2.1
-lo0: ::1
-lo0: 127.0.0.1
-lo0: fe80::1%lo0
-en0: 192.168.2.9
-route to 1.1.1.1: from 192.168.2.9
-getaddrinfo            captive.apple.com: 10003.78 ms, 8 (nodename nor servname provided, or not known)
-getaddrinfo again      captive.apple.com: 10002.84 ms, 8 (nodename nor servname provided, or not known)
-getaddrinfo ADDRCONFIG captive.apple.com: 10002.59 ms, 8 (nodename nor servname provided, or not known)
-gethostbyname          captive.apple.com: 10003.71 ms, Unknown host
-;; res_setoptions("debug", "env")..
-;;	debug
-;; res_query(captive.apple.com, 1, 1)
-;; res_nmkquery(QUERY, captive.apple.com, IN, A)
-;; res_send()
-;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 61936
-;; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0
-;;	captive.apple.com, type = A, class = IN
-;; Querying server (# 1) address = 192.168.2.1
-;; got answer:
-;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 61936
-;; flags: qr rd ra; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 0
-;;	captive.apple.com, type = A, class = IN
-captive.apple.com.	45m11s IN CNAME  captive.g.aaplimg.com.
-captive.g.aaplimg.com.	17S IN A	17.253.5.141
-captive.g.aaplimg.com.	17S IN A	17.253.5.145
-res_query              captive.apple.com: 78.02 ms, 99 bytes
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+has no curl
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm shutdown
 
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh --stop /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm
+uvm-vmm 10561: disk.img, system-id 68b41867607f01b947794e8aec7feaa4, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ProductBuildVersion</key>
+	<string>13F34</string>
+	<key>ProductCopyright</key>
+	<string>1983-2014 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>Mac OS X</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>10.9.5</string>
+	<key>ProductVersion</key>
+	<string>10.9.5</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+lookup (41 ms)
+connected
+answer HTTP/1.1 200
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+has no curl
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm shutdown
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm
+uvm-vmm 10905: disk.img, system-id 74782cd79d130e02748a7d5567fe075a, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ProductBuildVersion</key>
+	<string>13F34</string>
+	<key>ProductCopyright</key>
+	<string>1983-2014 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>Mac OS X</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>10.9.5</string>
+	<key>ProductVersion</key>
+	<string>10.9.5</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+lookup (42 ms)
+connected
+answer HTTP/1.1 200
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+has no curl
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm shutdown
 
 
 == 13F34.vmm.err
@@ -132,6 +138,7 @@ vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
 kcboot: pmap_init's zeroing found 1 times, taken out
 kcboot: 100 KB of the kernel's start stay in memory
 kcboot: the panic buffer isn't zeroed any more in 0 places
@@ -142,65 +149,9 @@ kcboot: the wait for the clock's driver taken out
 kcboot: no symbol _vm_free_delayed_pages, pages are freed as usual
 kcboot: page chunks as usual, no symbols
 kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: the commpage gets its first write before its address is known
 kcboot: vm_page_bucket_count = 131072
 kcboot: preheat_min_bytes left as it is
 kcboot: kernel collection at 0x100000-0x23dc000, boot_args at 0x23dc000, 7 memory ranges, device tree 2516 bytes
 rdmsr to register 0x35 on vcpu 0
 rdmsr to register 0x35 on vcpu 0
-uvm-vmm: power off (SIGQUIT)
-uvm-vmm: vcpu0 exits=399333 last rip=0xffffff80002ddcff reason=12 qual=0 ioport=0x71 | r1=8398 r7=7732 r10=118 r12=23565 r28=4 r30=35 r31=15 r32=5 r48=359460 r55=1
-uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
-uvm-vmm: vcpu0 injected: v82=516 v84=18977 v85=159 v87=32 v221=7993 v222=4361
-uvm-vmm: vcpu0 mmio pages: 0xfee00000=191084 0xe0018000=38 0xe0028000=31 0xe0030000=32 0xe0040000=44 0xe00f8000=31 0xe0000000=1 0xc0050000=231 0xc0000000=136808 0xc0020000=3421 0xc0025000=35 0xc0021000=1 0xc0024000=1933 0xc0023000=35 0xc0022000=2
-uvm-vmm: vcpu0 io ports: 0x21=1 0xa1=1 0x402=6 0x400=1 0x70=13 0x71=13
-uvm-vmm: vcpu0 local apic registers: 0x20=2 0x30=1 0x80=1 0xb0=32140 0xd0=2 0xe0=1 0xf0=1 0x280=2 0x300=21255 0x310=21255 0x320=77595 0x330=1 0x340=1 0x350=2 0x370=1 0x380=38796 0x3e0=28
-uvm-vmm: vcpu0 cmos bank 0 bytes selected: 0=1 0x2=1 0x4=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=2 0xb=3 0xc=1
-uvm-vmm: vcpu1 exits=219883 last rip=0xffffff80002ddcff reason=12 qual=0 ioport=0x71 | r1=3598 r7=841 r10=65 r12=18231 r28=5 r30=1480 r31=6 r32=3 r48=195653 r55=1
-uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
-uvm-vmm: vcpu1 injected: v221=5857 v222=13477
-uvm-vmm: vcpu1 mmio pages: 0xfee00000=131139 0xfec00000=24 0xe00f8000=41 0xe0000000=69 0xc0000000=56751 0xc0050000=109 0xe0018000=69 0xc0020000=2712 0xe0028000=76 0xe0030000=36 0xc0023000=26 0xe0040000=43 0xc0024000=1348 0xc0022000=2 0xe0058000=2 0xe0060000=2
-uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=16 0x72=136 0x73=136 0x70=594 0x71=594
-uvm-vmm: vcpu1 local apic registers: 0x20=1 0x80=1 0xb0=19392 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=6358 0x310=6358 0x320=60243 0x330=1 0x340=1 0x370=1 0x380=30120 0x3e0=8658
-uvm-vmm: vcpu1 cmos bank 0 bytes selected: 0xa=480 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=1 0x31=1 0x32=1 0x33=1 0x34=1 0x35=1 0x36=1 0x37=1 0x38=1 0x39=1 0x3a=1 0x3b=1 0x3c=1 0x3d=1 0x3e=1 0x3f=1 0
-uvm-vmm: vcpu1 cmos bank 1 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=1 0xb=1 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=2 0x31=2 0x32=2 0x33=2 0x34=2 0x35
-uvm-vmm: vcpu2 exits=178658 last rip=0xffffff80002ddcff reason=12 qual=0 ioport=0 | r1=3108 r7=682 r10=62 r12=14694 r28=5 r31=6 r32=3 r48=160097 r55=1
-uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
-uvm-vmm: vcpu2 injected: v221=5079 v222=10494
-uvm-vmm: vcpu2 mmio pages: 0xfee00000=109912 0xfec00000=108 0xfed00000=1 0xe0030000=18 0xe0040000=20 0xe00f8000=19 0xc0000000=45056 0xc0050000=77 0xc0020000=2816 0xc0025000=132 0xc0022000=8 0xc0024000=1365 0xc0023000=23
-uvm-vmm: vcpu2 io ports: none
-uvm-vmm: vcpu2 local apic registers: 0x20=1 0x80=1 0xb0=15617 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=5284 0x310=5284 0x320=51283 0x330=1 0x340=1 0x370=1 0x380=25640 0x3e0=6794
-uvm-vmm: vcpu3 exits=146460 last rip=0xffffff80002e2a6e reason=48 qual=0xd81 ioport=0x71 | r1=2576 r7=768 r10=65 r12=11786 r28=5 r30=1536 r31=6 r32=3 r48=129714 r55=1
-uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
-uvm-vmm: vcpu3 injected: v221=3954 v222=8759
-uvm-vmm: vcpu3 mmio pages: 0xfee00000=88943 0xc0000000=35736 0xc0050000=103 0xc0020000=2754 0xc0023000=19 0xc0025000=32 0xc0024000=1185 0xc0022000=22
-uvm-vmm: vcpu3 io ports: 0x70=640 0x71=640 0x72=128 0x73=128
-uvm-vmm: vcpu3 local apic registers: 0x20=1 0x80=1 0xb0=12745 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=4259 0x310=4259 0x320=41051 0x330=1 0x340=1 0x370=1 0x380=20523 0x3e0=6096
-uvm-vmm: vcpu3 cmos bank 0 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=511 0xb=2 0xc=1 0xd=2 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=1 0x31=1 0x32=1 0x33=1 0x34=1 0x
-uvm-vmm: vcpu3 cmos bank 1 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=1 0xb=1 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=1 0x31=1 0x32=1 0x33=1 0x34=1 0x35
-uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
-uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=516
-uvm-vmm: ioapic pin20 vec=84 level unmasked acnt=0 sent=18978
-uvm-vmm: ioapic pin21 vec=85 level unmasked acnt=0 sent=159
-uvm-vmm: ioapic pin23 vec=87 level unmasked acnt=0 sent=32
-uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=2524 msi_sent=0 assert=516 deassert=516 writes(is,pis,pie,other)=519,518,1036,0
-uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1c317 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
-uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot5 msi=0 ghc=0x80000002 is=0 lintr=0 gen=75913 msi_sent=0 assert=18977 deassert=18977 writes(is,pis,pie,other)=18979,18978,37956,0
-uvm-vmm: ahci slot5 port0 is=0 ie=0x7c80004b cmd=0x1de17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
-uvm-vmm: ahci slot5 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot5 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot5 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot5 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot5 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot8 msi=0 ghc=0x80000002 is=0 lintr=0 gen=134 msi_sent=0 assert=32 deassert=32 writes(is,pis,pie,other)=34,38,66,0
-uvm-vmm: ahci slot8 port0 is=0 ie=0x7c80004b cmd=0x1d917 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
-uvm-vmm: ahci slot8 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot8 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot8 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot8 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot8 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-thaw signal received, but we are not frozen
