@@ -1,5 +1,4 @@
-# In 728's VM, whose iPhone is up: the app and its tests built, unit tests, UI test.
+#now
+# 728's tests run as root, where iOS's backboardd waits for itself: end them.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-put "$X"/guest/{app,stuck,sign}.sh
-g -t 900 "/tmp/app.sh sim"; for t in test uitest; do g -t 600 "/tmp/app.sh $t"; ctl get "/uvm/work/$t.log" "log/$t-732.log"; done; savelogs 732
-g -t 200 "/tmp/sign.sh certificate"
+pkill -f cmd-728.sh; g -t 10 'killall xcodebuild'

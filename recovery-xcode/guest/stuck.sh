@@ -8,4 +8,4 @@ for n in DTServiceHub xcodebuild testmanagerd lsdiagnose Probe; do
   done
 done
 tail -5 /uvm/work/uitest.log | cut -c1-400
-ls -t /var/root/Library/Logs/CoreSimulator/*/ | head; ls -d /uvm/work/dd/Logs/Test/*.xcresult/Staging 2> /dev/null
+ls -t "$HOME"/Library/Logs/CoreSimulator/*/ | head; ls -d /uvm/work/dd/Logs/Test/*.xcresult/Staging 2> /dev/null

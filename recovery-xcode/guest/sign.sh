@@ -1,7 +1,7 @@
 #!/bin/bash
 # In the VM: code signing, first ad hoc, then with a certificate made here for
 # this test in a keychain of its own. Both are deleted at the end. sign.sh certificate: only the second part.
-export HOME=/var/root DEVELOPER_DIR=/uvm/Xcode.app/Contents/Developer TMPDIR=/uvm/tmp/
+: "${HOME:=/var/root}"; export HOME DEVELOPER_DIR=/uvm/Xcode.app/Contents/Developer TMPDIR=/uvm/tmp/
 w=/uvm/work/sign; rm -rf $w; mkdir -p $w; cd $w || exit 1
 run() { local t=$SECONDS out rc; out=$("$@" 2>&1); rc=$?; echo "rc $rc, $((SECONDS - t)) s: $*" | cut -c1-160; echo "$out" | tail -"${N:-3}" | cut -c1-250 | sed 's/^/    /'; }
 id=$(xcrun simctl list devices | grep uvm-iphone | grep -oE '[0-9A-F-]{36}' | head -1)

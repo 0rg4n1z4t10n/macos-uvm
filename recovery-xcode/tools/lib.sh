@@ -60,4 +60,14 @@ simvm() {
   tolaunchd || return
   local t=$SECONDS; g -t 120 /usr/local/uvm/setup.sh || return; echo "set up in $((SECONDS - t)) s"
 }
+# u [-t SECONDS] COMMAND: as g, but as the user runner, like on a Mac (guest/user.sh)
+u() {
+  local t=60; [ "$1" = -t ] && { t=$2; shift 2; }
+  g -t 5 "[ -x /tmp/user.sh ]" 2> /dev/null || {
+    [ -s uvm-adduser ] || { git -C "$VMM/.." fetch -q --depth 1 origin "$ADDUSER" && git -C "$VMM/.." show "$ADDUSER:vmm/recovery/services/accounts/uvm-adduser" > uvm-adduser; }
+    put "$X"/guest/*.sh uvm-adduser; g -t 200 /tmp/user.sh || return
+  }
+  ctl exec --timeout "$t" -- /bin/bash /tmp/user.sh "$1" < /dev/null
+}
+ADDUSER=d0208780ce329a17a05ec943d3f2491c0325df95
 newer() { put "$X"/guest/*.sh && g "mkdir -p /uvm/bin; mv /tmp/*.sh /uvm/bin/"; }
