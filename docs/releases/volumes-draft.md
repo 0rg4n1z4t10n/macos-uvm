@@ -1,0 +1,48 @@
+## Shared folders on Intel
+
+Everything in the docker-like release, plus `-v` for images on the macOS recovery base.
+
+### New
+
+- **`uvm run -v HOST_DIR:GUEST_DIR[:ro]`** on Intel shares a folder of this Mac with the VM, live and both ways:
+  what the Mac changes shows in the guest, and what the guest writes lands on the Mac. With `:ro` the guest can read
+  the folder but every write fails there. `-v HOST_DIR:TAG[:ro]` puts it at `/Volumes/TAG`. Up to seven folders per
+  VM. `uvm start` and `uvm restart` share them again.
+- **`volumes:` in `uvm.yaml`** works for images built `from: recovery`, written as for `-v`. As with `ports:`, they
+  are used by every `uvm run` of the image on the Mac that built it, and are never pushed.
+- **`-v DIR:TAG:ro`**, which earlier releases turned into a disk image copied at each start, is now the live folder at
+  the same place, `/Volumes/TAG`, with nothing copied.
+
+### Updating
+
+- **An image whose base predates shared folders gets its base made again**, once, the first time it runs with `-v`
+  or `volumes:`. uvm says so in one line (`this image's base predates shared folders ...: making the base again`).
+  The image's layers stay as they are. The first build after updating makes the new base anyway; an image built
+  since then, or pulled since then, needs nothing.
+
+### Limits
+
+- **On the recovery base `/` is read-only**, so `GUEST_DIR` has to be under `/Users`, `/tmp`, `/opt`, `/Library`,
+  `/Applications` or `/Volumes`, or be a folder that already exists. `-v .:/src` stops with a message that says this.
+- **Many small files are slow**: each new file made in a shared folder takes 7 to 22 ms in the guest.
+- **After about 3,000 files change on the Mac at once**, a command in the guest may still see some of the old ones for
+  12 to 17 seconds. A few changes show in the next command.
+- **Programs in the guest that watch files** (fsevents) don't learn of the Mac's changes.
+- **Files you own on the Mac belong to root in the guest.**
+- **Only macOS 15 guests have been tried.**
+
+### Tested
+
+- **On Linux:** uvm's side (`-v` from the command line to the guest's agent, `:ro` passed on, `/Volumes/TAG` for a tag,
+  a missing folder and two folders for one place refused, an old base noticed before the VM starts), with uvm-start
+  replaced by a stand-in; the VMM's virtio-fs device and its file server, unit tests and fuzzing.
+- **On GitHub's Intel Macs with a macOS 15 guest** (the VMM thread): shared folders work both ways, and the limits above
+  were measured there.
+- **On an Intel Mac with the installed PKG** (RESULT): `-v` shows the Mac's files in the guest, a change on the Mac shows
+  in the next command, `:ro` refuses a write in the guest, a write in the guest shows on the Mac, a folder on the
+  read-only `/` is refused with the hint, an image without its base's agent record gets the base again in one line,
+  and `volumes:` in a `from: recovery` uvm.yaml.
+
+### Needs
+
+As in 0.0.6: an Intel Mac with macOS 15 and a Recovery volume, and `sudo` once to make the base.

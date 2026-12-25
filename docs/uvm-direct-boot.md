@@ -77,9 +77,16 @@ Backend `vmm` = `uvm backend-vmm run --bundle DIR --control SOCKET` [done for th
 - **Network:** off by default; `uvm run --network` (and images that ask for it) runs the core through `sudo -n` until the
   root helper of docs/network-helper.md exists; I build that helper after the round trip works (PKG-installed LaunchDaemon,
   hands back a vmnet fd, VMM runs as the user).
-- **-v DIR:GUEST_DIR[:ro]** [next]: the live folder as a virtio-fs device (`SHARES` for uvm-start); uvm mounts it through the agent
-  once that answers. A tag instead of GUEST_DIR means `/Volumes/TAG`. Until the VMM has the device, `uvm run -v` and `volumes:`
-  are refused for these images.
+- **-v DIR:GUEST_DIR[:ro]** [done]: the live folder as a virtio-fs device (`SHARES` for uvm-start, slots 24 to 30, seven at
+  most); uvm mounts it through the agent once that answers, with `mount_virtiofs TAG GUEST_DIR` and never `-r`: macOS checks
+  nothing again in a folder it mounted read-only, so the VMM refuses the writes of a `:ro` folder instead. A tag instead of
+  GUEST_DIR means `/Volumes/TAG` (the runner's `-v DIR:uvm-runner:ro`, a disk image copied at each start before, is such a
+  folder now). The guest's `/` is read-only, so GUEST_DIR has to be under a writable place (`/Users`, `/private`, `/opt`,
+  `/Library`, `/Applications`, `/Volumes`) or exist already; a mount that fails on it says so. What the Mac changes reaches
+  the guest through the agent's `refresh` (docs/spec/agent-protocol.md) before each command. A base whose agent lacks
+  `connect` or `refresh` is made again before the VM starts: bases record their agent's features in `agent-features` (read
+  from vmm/guest/agent.c when uvm makes the base, copied into the image's `boot/`), and an image without the file has an older
+  base. `volumes:` in uvm.yaml works for `from: recovery` too.
 - **-p** [done]: `PORTS` for uvm-start; exit 15 and a line in vmm.err when a port is taken. No second start then.
 
 ## push and pull
