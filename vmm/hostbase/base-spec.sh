@@ -16,16 +16,20 @@ file() { [ ! -f "$root$1" ] || line file "$root$1" "$1"; }
 
 # Ours. Apple's launchd stays beside it, for when a VM needs it (vmm/guest/README.md).
 ours() {
+  line ours
   file /sbin/launchd | sed 's|/sbin/launchd$|/sbin/launchd.apple|'
   line file "$guest/uvm-pid1" /sbin/launchd 755
   for f in uvm-init uvm-net uvm-ifname.dylib lookup; do [ ! -f "$guest/$f" ] || line file "$guest/$f" /usr/local/uvm/$f 755; done
-  # What the first programs read (pid1.c), made for each build of macOS by ci/warmlist.sh, from recovery's files.
-  local warm=${WARM:-}; [ -n "$warm" ] || [ "$what" != recovery ] || warm=$here/../guest/warm/$(sed -n '/ProductBuildVersion/{n;s/.*<string>\(.*\)<.*/\1/p;}' "$root/System/Library/CoreServices/SystemVersion.plist" 2> /dev/null || true).txt
+  # What the first programs read (pid1.c), made for each build of macOS by ci/warmlist.sh; the host's library cache isn't recovery's.
+  local warm=${WARM:-}; [ -n "$warm" ] || warm=$here/../guest/warm/$(sed -n '/ProductBuildVersion/{n;s/.*<string>\(.*\)<.*/\1/p;}' "$root/System/Library/CoreServices/SystemVersion.plist" 2> /dev/null || true)$([ "$what" = recovery ] || echo -host).txt
   [ ! -f "$warm" ] || line file "$warm" /usr/local/uvm/warm 644
   [ -z "${EXTRA:-}" ] || cat "$EXTRA"
 }
 
 line volume uvm
+# Folders of the system volume that lead to the Data volume.
+links() { [ "$what" != full ] || [ ! -f "$root/usr/share/firmlinks" ] || grep '^/usr/\|^/System/' "$root/usr/share/firmlinks"; }
+while IFS=$'\t' read -r from to; do line skip "$root$from"; done < <(links)
 if [ "${1:-}" = recovery ]; then
   line tree "$root" / all
   line drop /System/Library/dyld
@@ -58,12 +62,9 @@ line drop /System/Library/dyld/aot_shared_cache
 # The folders that the kernel mounts on or looks for, and links to the Data volume, as Apple's recovery system has them.
 for d in /System/Volumes/{Data,Preboot,VM,Update,Hardware,xarts,iSCPreboot} /Volumes /.vol /.nofollow /.resolve; do line dir $d; done
 line dir /dev 555
-# Folders of the system volume that lead to the Data volume (hostfs doesn't follow them); ours go in /usr/local.
-if [ "${1:-full}" = full ] && [ -f "$root/usr/share/firmlinks" ]; then
-  while IFS=$'\t' read -r from to; do
-    case $from in /usr/local) line drop $from; line dir $from ;; /usr/*|/System/*) line drop "$from"; line link "$from" "/System/Volumes/Data/$to" ;; esac
-  done < "$root/usr/share/firmlinks"
-fi
+while IFS=$'\t' read -r from to; do
+  if [ "$from" = /usr/local ]; then line dir /usr/local; else line link "$from" "/System/Volumes/Data/$to"; fi
+done < <(links)
 for l in private Users Library Applications opt cores; do line link /$l System/Volumes/Data/$l; done
 for l in etc tmp var; do line link /$l private/$l; done
 

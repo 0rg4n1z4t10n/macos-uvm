@@ -65,7 +65,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - run: vmm/hostbase/ci/turn.sh
+      - run: . vmm/ci/hostbase-start; [ "${turn:-}" = now ] || vmm/hostbase/ci/turn.sh
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -79,7 +79,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - run: vmm/hostbase/ci/turn.sh "$GITHUB_RUN_ID"
+      - run: . vmm/ci/hostbase-start; [ "${turn:-}" = now ] || vmm/hostbase/ci/turn.sh "$GITHUB_RUN_ID"
         env:
           GH_TOKEN: ${{ github.token }}
 
