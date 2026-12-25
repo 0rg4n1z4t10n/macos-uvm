@@ -2,30 +2,112 @@
  "version": "13.0",
  "build": "22A380",
  "source": "update",
- "when": "2026-12-25T06:36:06Z",
- "passed": false,
+ "when": "2026-12-25T11:26:25Z",
+ "passed": true,
  "boots": [
   {
    "checks": {
     "boot": {
-     "ok": false,
-     "detail": "the VMM ended before the guest was ready"
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "with curl"
+    },
+    "shutdown": {
+     "ok": true
     }
    },
-   "times": {}
-  }
- ],
- "base_seconds": 65,
- "settings": "every kernel change off",
- "default": [
+   "times": {
+    "ready": 2.95,
+    "command": 3.55,
+    "layer": 5.08,
+    "name": 5.35,
+    "web": 5.35,
+    "shutdown": 0.62
+   }
+  },
   {
    "checks": {
     "boot": {
-     "ok": false,
-     "detail": "the VMM ended before the guest was ready"
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "with curl"
+    },
+    "shutdown": {
+     "ok": true
     }
    },
-   "times": {}
+   "times": {
+    "ready": 2.45,
+    "command": 3.11,
+    "layer": 4.62,
+    "name": 4.86,
+    "web": 4.86,
+    "shutdown": 0.76
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "with curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 2.56,
+    "command": 3.25,
+    "layer": 4.96,
+    "name": 5.3,
+    "web": 5.3,
+    "shutdown": 0.7
+   }
   }
- ]
+ ],
+ "base_seconds": 71,
+ "settings": "default"
 }
