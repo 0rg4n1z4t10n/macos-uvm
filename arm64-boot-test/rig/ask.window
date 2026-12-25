@@ -1,7 +1,8 @@
 until uvm-window --ready
 uvm-draw metal
-uvm-draw shader
 uvm-draw window
-head -c 20000 /private/tmp/window-server; ps -axo pid,etime,time,command | cut -c1-120
-ioreg -w0 -l | grep -i -A25 "keystore" | cut -c1-160 | head -80; kextstat 2>/dev/null | grep -i "keystore\|VP\|sep" | cut -c1-140
-ioreg -w0 -l | grep -i "ean\b\|xart\|aux" | cut -c1-200 | head -40; for k in AppleVirtualPlatform AppleVirtIOStorage AppleVPKeyStore; do plutil -convert xml1 -o - /System/Library/Extensions/$k.kext/Contents/Info.plist | grep -A1 "IOClass\|IOProviderClass\|NameMatch\|IOPropertyMatch" | grep string | tr -d '\t\n'; echo; done
+uvm-draw shader
+uvm-draw window; uvm-window --picture /private/tmp/p; rm -f /private/tmp/p
+export HOME=/var/root; a="/System/Applications/Web Browser.app/Contents/MacOS/Web Browser"; (uvm-where --run "$a" > /private/tmp/s 2>&1; echo "ended with $?" >> /private/tmp/s) & uvm-window --wait 160; echo "waited: $?"; tail -c 2000 /private/tmp/s
+sleep 30; uvm-window --picture /private/tmp/p; rm -f /private/tmp/p; uvm-where Browser secinitd containermanagerd 2>&1 | head -c 12000
+tail -c 12000 /private/tmp/window-server; ps -axo pid,etime,time,command | cut -c1-120
