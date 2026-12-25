@@ -1,0 +1,98 @@
+== 123
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+ProductName:		macOS ProductVersion:		26.7.3 BuildVersion:		25G342 
+recovery image: /Volumes/Recovery/EC52D3DE-1EB4-3FE8-94C5-3846CFFEFEAE/BaseSystem.dmg (1.4G)
+BaseSystem.dmg sha256 a50b68cc5e3880a598dccc0dec09d2adc9ba00e2934acff85d8d380faf1b035b, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 85 s:  "disk": {"vol
+/Users/runner/work/macos-uvm/macos-uvm/out/base0/hfs made in 45 s:  "disk": {"vo
+ROW oldvmm         22.29 22.57 - | guest: start 20.715034 process-1 16.087079 init 16.687917 mounted 20.733477 services 20.757183 data 20.915761 net 21.318 agent start 20.951135 listen 21.067536 now 21.074043
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ROW today          5.92 6.11 6.04 | guest: start 5.373080 process-1 4.407885 init 4.469711 mounted 5.380287 services 5.392602 data 5.490620 net 5.786 agent start 5.495585 listen 5.498970 now 5.508029
+kcboot: kext list 221641 bytes, was 4526995 (50 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 119 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW off            11.84 12.00 11.95 | guest: start 10.887447 process-1 9.495174 init 9.896561 mounted 10.897608 services 10.915176 data 11.017055 net 11.314 agent start 11.104676 listen 11.162412 now 11.165454
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ROW cache2         10.89 11.08 11.03 | guest: start 10.139992 process-1 8.790233 init 9.017807 mounted 10.149678 services 10.164845 data 10.249567 net 10.536 agent start 10.259100 listen 10.324980 now 10.329016
+kcboot: the commpage gets its first write before its address is known
+kcboot: commands wait for the library cache's whole signature
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+kcboot: the check of the library cache's signature is on
+ROW args           10.33 10.55 10.46 | guest: start 9.442465 process-1 7.760564 init 7.986957 mounted 9.457474 services 9.482015 data 9.666699 net 9.975 agent start 9.677836 listen 9.748586 now 9.753699
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2428 bytes
+ROW amfi           13.75 14.04 13.94 | guest: start 12.643423 process-1 11.376942 init 11.614510 mounted 12.657686 services 12.682710 data 12.814682 net 13.375 agent start 12.833125 listen 12.924528 now 13.059882
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2416 bytes
+ONE 1: UVM_VMM_KEXTS=/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/sets/product.txt
+ROW one1           9.59 9.81 9.76 | guest: start 8.866853 process-1 7.831614 init 8.070775 mounted 8.875520 services 8.893200 data 8.987386 net 9.296 agent start 8.998584 listen 9.065085 now 9.069859
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 2: UVM_VMM_LINKEDIT=0
+ROW one2           9.74 9.95 9.90 | guest: start 9.242162 process-1 7.842996 init 8.111316 mounted 9.257730 services 9.282041 data 9.387506 net 9.703 agent start 9.399004 listen 9.479410 now 9.483830
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x3401000, boot_args at 0x3401000, 7 memory ranges, device tree 2392 bytes
+ONE 3: UVM_VMM_LOWMEM=512
+ROW one3           12.47 13.02 12.98 | guest: start 11.752946 process-1 10.006043 init 10.215935 mounted 11.765893 services 11.781552 data 11.877950 net 12.565 agent start 11.890087 listen 11.966845 now 11.972994
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 4: UVM_VMM_SET=vm_page_bucket_count=131072,preheat_min_bytes=32768:262144
+ROW one4           10.65 10.79 10.72 | guest: start 9.488033 process-1 8.337032 init 8.598622 mounted 9.496435 services 9.512513 data 9.597405 net 9.845 agent start 9.602706 listen 9.662648 now 9.666688
+kcboot: the commpage gets its first write before its address is known
+kcboot: vm_page_bucket_count = 131072
+kcboot: preheat_min_bytes = 262144
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 5: UVM_VMM_FAST_IPI=1
+ROW one5           17.89 18.23 17.94 | guest: start 16.374246 process-1 14.932504 init 15.253271 mounted 16.385342 services 16.405329 data 16.539361 net 17.151 agent start 16.558440 listen 16.678355 now 16.692434
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 6: UVM_VMM_READ_NOW=128
+ROW one6           12.15 12.40 12.35 | guest: start 11.354103 process-1 10.066933 init 10.379266 mounted 11.366098 services 11.388840 data 11.479755 net 11.841 agent start 11.490279 listen 11.569390 now 11.587095
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 7: UVM_VMM_CLOCK_LATER=1
+ROW one7           9.64 9.92 9.86 | guest: start 8.623037 process-1 7.526854 init 7.739564 mounted 8.640071 services 8.675594 data 8.942991 net 9.343 agent start 8.970912 listen 9.045822 now 9.052048
+kcboot: 30 s in IOKitInitializeTime: 0 on the stack, 1 in registers
+kcboot: the wait for the clock's driver taken out
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2416 bytes
+ONE 8: UVM_VMM_KEEP_KLD=1
+ROW one8           10.96 11.35 11.15 | guest: start 9.938586 process-1 8.792235 init 8.962797 mounted 9.949115 services 9.966618 data 10.125674 net 10.569 agent start 10.140730 listen 10.150932 now 10.158549
+kcboot: 328 KB of the kernel's start stay in memory
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 9: UVM_VMM_FRESH_PANIC=1
+ROW one9           15.39 15.65 15.61 | guest: start 14.609143 process-1 13.396677 init 13.649742 mounted 14.620795 services 14.640117 data 14.792442 net 15.149 agent start 14.804656 listen 14.875622 now 14.881011
+kcboot: the panic buffer isn't zeroed any more in 0 places
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 10: UVM_VMM_WHOLE_NEST=1
+ROW one10          12.18 12.51 12.46 | guest: start 11.327202 process-1 10.179367 init 10.312961 mounted 11.338242 services 11.355909 data 11.439982 net 11.826 agent start 11.449089 listen 11.523168 now 11.527920
+kcboot: size of the library cache's region in vm_shared_region_lookup: 1 times
+kcboot: size of the library cache's region in vm_shared_region_enter: 0 times
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 11: UVM_VMM_PAGES_LATER=5000
+ROW one11          13.43 13.70 13.55 | guest: start 12.167780 process-1 10.423268 init 10.857811 mounted 12.200611 services 12.223845 data 12.353408 net 12.713 agent start 12.369064 listen 12.448910 now 12.454282
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 12: UVM_VMM_PAGE_CHUNK=1
+ROW one12          12.71 12.98 12.87 | guest: start 11.430444 process-1 9.640979 init 9.859452 mounted 11.445390 services 11.473752 data 11.614328 net 11.955 agent start 11.633643 listen 11.697234 now 11.712814
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 13: FRESH_MEMORY=1
+ROW one13          13.16 13.52 13.46 | guest: start 11.324035 process-1 8.692266 init 9.054785 mounted 11.355926 services 11.558391 data 12.119585 net 12.584 agent start 12.157943 listen 12.216099 now 12.240149
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2432 bytes
+ONE 14: TRIM=1
+ROW one14          12.99 13.26 13.15 | guest: start 11.465071 process-1 9.923487 init 10.145998 mounted 11.477664 services 11.499181 data 11.590910 net 12.267 agent start 11.627437 listen 11.803914 now 11.825129
+kcboot: kext list 2588954 bytes, was 4526995 (62 ms)
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes

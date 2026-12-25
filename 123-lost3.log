@@ -1,0 +1,75 @@
+== 123
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+ProductName:		macOS ProductVersion:		26.7.3 BuildVersion:		25G342 
+recovery image: /Volumes/Recovery/EC52D3DE-1EB4-3FE8-94C5-3846CFFEFEAE/BaseSystem.dmg (1.4G)
+BaseSystem.dmg sha256 a50b68cc5e3880a598dccc0dec09d2adc9ba00e2934acff85d8d380faf1b035b, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 79 s:  "disk": {"vol
+/Users/runner/work/macos-uvm/macos-uvm/out/base0/hfs made in 57 s:  "disk": {"vo
+ROW oldvmm         13.46 13.69 - | guest: start 12.532177 process-1 11.357112 init 11.596573 mounted 12.548726 services 12.573550 data 12.686725 net 13.039 agent start 12.694283 listen 12.770803 now 12.777810
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ROW today          8.05 8.30 8.09 | guest: start 6.690947 process-1 5.385019 init 5.463415 mounted 6.712794 services 6.773582 data 7.024840 net 7.564 agent start 7.031195 listen 7.128262 now 7.181585
+kcboot: kext list 221641 bytes, was 4526995 (48 ms)
+kcboot: no __LINKEDIT in memory (14 ms)
+kcboot: 119 kexts left out (2 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW off            12.49 12.72 12.64 | guest: start 11.345808 process-1 10.110046 init 10.391211 mounted 11.357009 services 11.376064 data 11.465518 net 11.797 agent start 11.476651 listen 11.549037 now 11.554731
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ROW cache2         10.93 11.59 11.43 | guest: start 9.780723 process-1 8.524928 init 8.793722 mounted 9.793586 services 9.814916 data 9.905156 net 10.732 agent start 9.925593 listen 9.952694 now 9.968023
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+kcboot: the check of the library cache's signature is on
+ROW args           11.97 12.46 12.22 | guest: start 10.486775 process-1 8.234677 init 8.524547 mounted 10.514175 services 10.687979 data 10.874210 net 11.563 agent start 10.897914 listen 11.029467 now 11.036520
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2428 bytes
+ROW amfi           11.71 11.96 11.89 | guest: start 10.742754 process-1 9.172932 init 9.439191 mounted 10.755457 services 10.776683 data 11.017981 net 11.393 agent start 11.027856 listen 11.112925 now 11.117696
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2416 bytes
+ONE 1: UVM_VMM_KEXTS=/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/sets/product.txt
+ROW one1           16.22 16.75 16.66 | guest: start 14.615140 process-1 11.896834 init 12.225157 mounted 14.663173 services 14.726895 data 15.173272 net 16.030 agent start 15.186913 listen 15.437493 now 15.453867
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 2: UVM_VMM_LINKEDIT=0
+ROW one2           14.22 14.46 14.13 | guest: start 13.212959 process-1 11.649112 init 11.866286 mounted 13.226287 services 13.246896 data 13.357719 net 13.690 agent start 13.367607 listen 13.442330 now 13.447182
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: kernel collection at 0x100000-0x3401000, boot_args at 0x3401000, 7 memory ranges, device tree 2392 bytes
+ONE 3: UVM_VMM_LOWMEM=512
+ROW one3           13.34 13.67 13.60 | guest: start 12.300009 process-1 10.812798 init 11.117308 mounted 12.319240 services 12.349529 data 12.498828 net 12.949 agent start 12.511484 listen 12.621640 now 12.630786
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 4: UVM_VMM_SET=vm_page_bucket_count=131072,preheat_min_bytes=32768:262144
+ROW one4           12.51 12.71 12.64 | guest: start 11.480130 process-1 10.004700 init 10.307106 mounted 11.495262 services 11.517596 data 11.620115 net 11.959 agent start 11.628790 listen 11.634904 now 11.643330
+kcboot: vm_page_bucket_count = 131072
+kcboot: preheat_min_bytes = 262144
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 5: UVM_VMM_FAST_IPI=1
+ROW one5           13.53 14.51 14.45 | guest: start 12.155341 process-1 10.004703 init 10.449669 mounted 12.178147 services 12.208069 data 12.690283 net 13.433 agent start 12.705661 listen 12.718434 now 12.736410
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 6: UVM_VMM_READ_NOW=128
+ROW one6           12.50 12.71 12.63 | guest: start 11.384098 process-1 10.058304 init 10.352411 mounted 11.395153 services 11.416077 data 11.534347 net 11.863 agent start 11.543733 listen 11.615818 now 11.621620
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 7: UVM_VMM_CLOCK_LATER=1
+ROW one7           12.25 12.48 12.20 | guest: start 10.936891 process-1 9.603459 init 9.885742 mounted 10.956313 services 10.979148 data 11.066467 net 11.401 agent start 11.074516 listen 11.147474 now 11.154345
+kcboot: 30 s in IOKitInitializeTime: 0 on the stack, 1 in registers
+kcboot: the wait for the clock's driver taken out
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2416 bytes
+ONE 8: UVM_VMM_KEEP_KLD=1
+ROW one8           14.15 14.83 14.76 | guest: start 13.042505 process-1 9.667110 init 10.634754 mounted 13.071528 services 13.131789 data 13.390623 net 13.816 agent start 13.405345 listen 13.458283 now 13.472280
+kcboot: 328 KB of the kernel's start stay in memory
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 9: UVM_VMM_FRESH_PANIC=1
+ROW one9           10.99 11.19 11.13 | guest: start 10.042161 process-1 8.431347 init 8.786642 mounted 10.055465 services 10.073931 data 10.170087 net 10.474 agent start 10.177593 listen 10.249483 now 10.253497
+kcboot: the panic buffer isn't zeroed any more in 0 places
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 10: UVM_VMM_WHOLE_NEST=1
+ROW one10          13.49 13.71 13.64 | guest: start 12.384886 process-1 10.948821 init 11.092613 mounted 12.403228 services 12.459980 data 12.600311 net 12.946 agent start 12.616763 listen 12.703143 now 12.707283
+kcboot: size of the library cache's region in vm_shared_region_lookup: 1 times
+kcboot: size of the library cache's region in vm_shared_region_enter: 0 times
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 11: UVM_VMM_PAGES_LATER=5000
+ROW one11          11.59 11.86 11.79 | guest: start 10.739705 process-1 9.449404 init 9.643761 mounted 10.750977 services 10.769565 data 10.865377 net 11.210 agent start 10.879806 listen 10.885931 now 10.893184
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 12: UVM_VMM_PAGE_CHUNK=1
+ROW one12          11.73 11.93 11.87 | guest: start 10.821592 process-1 9.520861 init 9.799241 mounted 10.834759 services 10.853563 data 10.953098 net 11.275 agent start 10.960874 listen 11.033939 now 11.042570
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2392 bytes
+ONE 13: FRESH_MEMORY=1
+ROW one13          9.90 10.13 10.06 | guest: start 8.896614 process-1 7.476830 init 7.766408 mounted 8.908211 services 8.929922 data 9.023167 net 9.380 agent start 9.033856 listen 9.106259 now 9.110591
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kernel collection at 0x100000-0x4178000, boot_args at 0x4178000, 7 memory ranges, device tree 2432 bytes
