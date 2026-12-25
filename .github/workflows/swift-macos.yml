@@ -18,8 +18,12 @@ jobs:
       - run: python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
       - uses: actions/cache@v4
         with:
-          path: /tmp/swift-macos/lib
-          key: swift-library-for-macos-1
+          path: |
+            /tmp/swift-macos/lib
+            /tmp/swift-macos/modules
+            /tmp/swift-macos/*.o
+          key: swift-library-for-macos-${{ github.run_id }}
+          restore-keys: swift-library-for-macos-
       - run: mkdir -p /tmp/out; vmm/ci/swift-macos/try.sh /tmp/out 2>&1 | tee /tmp/out/log.txt
       - if: always()
         run: |

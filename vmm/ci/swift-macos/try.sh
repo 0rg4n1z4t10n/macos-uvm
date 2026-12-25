@@ -22,14 +22,24 @@ get foundation https://github.com/swiftlang/swift-foundation swift-6.0.3-RELEASE
 zig=$(python3 -c 'import os, ziglang; print(os.path.dirname(ziglang.__file__))')/lib/libc/include/any-macos-any
 mkdir -p sdk/usr/lib modules
 rm -rf sdk/usr/include && cp -R "$zig" sdk/usr/include && cp -R "$here/include/." sdk/usr/include/
-swiftc=(swiftc -target "$arch-apple-macosx14.0" -sdk "$work/sdk" -resource-dir "$work/lib/swift" -I modules -swift-version 5 -O -wmo -parse-as-library -disable-bridging-pch)
+swiftc=(swiftc -target "$arch-apple-macosx14.0" -sdk "$work/sdk" -resource-dir "$work/lib/swift" -I modules -I maps -Xcc -Ifoundation/Sources/_FoundationCShims/include -swift-version 5 -O -wmo -parse-as-library -disable-bridging-pch)
+mkdir -p maps
+for map in _FoundationCShims:foundation/Sources/_FoundationCShims CYaml:yams/Sources/CYaml CUVMShims:uvm/Sources/CUVMShims; do
+  mkdir -p "maps/${map%%:*}"
+  echo "module ${map%%:*} { umbrella header \"$work/${map#*:}/include/${map%%:*}.h\" export * }" > "maps/${map%%:*}/module.modulemap"
+done
 module() { # NAME FLAGS... -- FILES: compile a module, say how many errors
   local name=$1 flags=() t=$SECONDS; shift
   while [ "$1" != -- ]; do flags+=("$1"); shift; done; shift
   rm -rf "flat/$name"; mkdir -p "flat/$name"
   find "$1" -name '*.swift' | while read -r f; do ln -s "$(realpath "$f")" "flat/$name/$(tr ' /' '__' <<< "${f#"$1"/}")"; done
+  stamp=$( (cat "flat/$name"/*.swift; echo "${flags[*]} ${swiftc[*]}"; [ "$name" = Darwin ] && cat sdk/usr/include/{module.modulemap,darwin.h,darwin_shims.h}; cat modules/Darwin.stamp 2> /dev/null) | sha256sum)
+  [ "$stamp" != "$(cat "modules/$name.stamp" 2> /dev/null)" ] || { echo "$name: as before"; return; }
+  rm -f "modules/$name.stamp"
   "${swiftc[@]}" "${flags[@]}" -module-name "$name" -emit-module -emit-module-path "modules/$name.swiftmodule" -c "flat/$name"/*.swift -o "$name.o" > "$out/$name.txt" 2>&1
-  echo "$name: exit $?, $(grep -c ': error:' "$out/$name.txt") errors, $((SECONDS - t)) s"
+  local code=$?
+  [ $code != 0 ] || echo "$stamp" > "modules/$name.stamp"
+  echo "$name: exit $code, $(grep -c ': error:' "$out/$name.txt") errors, $((SECONDS - t)) s"
   grep ': error:' "$out/$name.txt" | sed -E 's/.*error: //' | sort | uniq -c | sort -rn | head -"${SHOW:-15}"
 }
 module Darwin -import-underlying-module -- "$here/overlay"
@@ -40,7 +50,7 @@ module _RopeModule -- $c/RopeModule
 module OrderedCollections -- $c/OrderedCollections
 flags=(-enable-experimental-feature VariadicGenerics -enable-experimental-feature AccessLevelOnImport)
 for n in 0.1 0.2 0.3 0.4; do flags+=(-enable-experimental-feature "AvailabilityMacro=FoundationPreview $n:macOS 13.3" -enable-experimental-feature "AvailabilityMacro=FoundationPredicate $n:macOS 14" -enable-experimental-feature "AvailabilityMacro=FoundationPredicateRegex $n:macOS 15"); done
-module FoundationEssentials -package-name foundation "${flags[@]}" -disable-availability-checking -I foundation/Sources/_FoundationCShims/include -Xcc -fmodule-map-file=foundation/Sources/_FoundationCShims/include/module.modulemap \
+module FoundationEssentials -package-name foundation "${flags[@]}" -disable-availability-checking \
   -- foundation/Sources/FoundationEssentials
 module Foundation -- "$here/foundation"
 module Crypto -- "$here/crypto"
@@ -49,8 +59,8 @@ git -C "$tree" fetch -q --depth 1 origin "$uvm" && rm -rf uvm && mkdir uvm && gi
 pin() { python3 -c 'import json, sys; print(next(p["state"]["version"] for p in json.load(open("uvm/Package.resolved"))["pins"] if p["identity"] == sys.argv[1]))' "$1"; }
 get yams https://github.com/jpsim/Yams "$(pin yams)"
 get arguments https://github.com/apple/swift-argument-parser "$(pin swift-argument-parser)"
-module Yams -I yams/Sources/CYaml/include -Xcc -fmodule-map-file=yams/Sources/CYaml/include/module.modulemap -- yams/Sources/Yams
+module Yams -- yams/Sources/Yams
 module ArgumentParserToolInfo -- arguments/Sources/ArgumentParserToolInfo
 module ArgumentParser -package-name arguments -- arguments/Sources/ArgumentParser
 SHOW=60
-module UVMCore -I uvm/Sources/CUVMShims/include -- uvm/Sources/UVMCore
+module UVMCore -- uvm/Sources/UVMCore
