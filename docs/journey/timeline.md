@@ -118,5 +118,5 @@ Times are UTC. How the marks in the last column are meant is in [README.md](READ
 | 19:55 | Release 0.0.8: images from the Mac's own files | | release v0.0.8 |
 | 19:58 | Blur works: the graphics card in a process of its own | | M5 Max, boot test 0.0.13 |
 | 21:13 | Title bar, title and tabs right, with the dark look | | M5 Max, boot test 0.0.14 |
-| 21:14 | A shell in the VM on the owner's Mac from outside, through his own tunnel and with a key | | M5 Max, boot test 0.0.14 |
+| 21:14 | A shell in the VM on the owner's Mac from outside, through their own tunnel and with a key | | M5 Max, boot test 0.0.14 |
 | 21:23 | **The 30 s of black explained**: the window server holds back drawing until the login window says so, or 30 s pass | first drawing after 1.2 s with our call, 2 of 2 | live in that session, report |

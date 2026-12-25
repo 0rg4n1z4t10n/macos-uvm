@@ -429,7 +429,7 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 ## 34. Our own kernel
 
 - **What and where:** Apple's public kernel source, built by `vmm/kernel/build-xnu.sh`, with our patches. From 24 Dec 02:24.
-- **Why it isn't the product's:** Pedro's rule of 24 Dec, 13:03 UTC, is to rely on Apple's shipped kernel as far as possible and to use ours to learn what is possible. It isn't faster either:
+- **Why it isn't the product's:** the owner's rule of 24 Dec, 13:03 UTC, is to rely on Apple's shipped kernel as far as possible and to use ours to learn what is possible. It isn't faster either:
   5.04 s against 4.82, four boots each in turns (`492.log` and `493.log` on 51597840138-kernel). An earlier lead of 1.0 s (8.8 against 9.8, `440.log` on 51549538809-kernel) is gone with today's settings.
 - **What it was good for:** it got past the stop of entry 13 and showed what entries 20 and 22 are worth.
 

@@ -18,7 +18,7 @@ Only one part of a start needs root: vmnet (`vmnet_start_interface`) refuses an 
 ## What the helper does
 
 1. **Installed by the PKG** as a LaunchDaemon (`/Library/LaunchDaemons/<id>.plist`) with a Mach service name; launchd starts it on the first request and lets it exit when idle. Nothing stays running between starts.
-2. **Checks who asks**: the caller's audit token gives its uid and code signature. Only a client signed by the same team (Pedro's Developer ID) is served, and only for a uid that is a member of an allowed group (by default `admin`; configurable in the PKG). Requests from anything else are refused and logged.
+2. **Checks who asks**: the caller's audit token gives its uid and code signature. Only a client signed by the same team (the owner's Developer ID) is served, and only for a uid that is a member of an allowed group (by default `admin`; configurable in the PKG). Requests from anything else are refused and logged.
 3. **Opens the network**: it calls `vmnet_start_interface` for the requested mode (shared, with the MAC address the client asks for) and keeps the interface alive for the VM's lifetime.
 4. **Leaves the VMM to the user**: the helper never runs guest code and never builds a VMM command line. It returns one end of a socketpair that carries the vmnet interface's packets; `uvm-start` starts `uvm-vmm-core` as the asking user with that descriptor (`-s 6,virtio-net,fd=N`), so root ends before the guest runs.
    - If a packet relay costs too much: the helper starts the VMM itself and drops to the caller's uid and groups (`setgid`, `initgroups`, `setuid`) after opening vmnet and before `exec`, with vmnet's descriptors inherited. That needs vmnet to keep working after the drop, which has to be tested.

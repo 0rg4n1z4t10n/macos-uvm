@@ -1,6 +1,6 @@
 # Patches instead of copies of other projects
 
-Pedro's suggestion of 25 December 2026: keep our changes as patches, and download the exact version that they are for when we build. This is the list, the plan and the tool. The build isn't switched yet.
+The owner's suggestion of 25 December 2026: keep our changes as patches, and download the exact version that they are for when we build. This is the list, the plan and the tool. The build isn't switched yet.
 
 ## What we have today
 

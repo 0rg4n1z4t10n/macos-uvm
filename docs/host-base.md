@@ -1,6 +1,6 @@
 # A microVM from the Mac's own system
 
-Pedro's two modes, beside today's recovery image from Apple:
+The owner's two modes, beside today's recovery image from Apple:
 
 1. **Live:** the VM uses the host's kernel and reads the host's files as it runs. Nothing is downloaded or copied, and the VM's
    macOS is always the host's.

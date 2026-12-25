@@ -1,0 +1,24 @@
+name: Private data
+
+# Fails when a tracked file could name a person: vmm/ci/check/private.py. On documents too, which the other checks leave out.
+on:
+  push:
+    branches: [master, 'claude/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: private-data-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Nothing names a person
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 vmm/ci/check/test_private.py
+      - run: python3 vmm/ci/check/private.py .

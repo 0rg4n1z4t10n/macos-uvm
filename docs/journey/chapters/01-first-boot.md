@@ -42,7 +42,7 @@ After the disk fix macOS's `launchd` ran at 32.8 s (run 51348963643), and at 17:
 
 ## The edk2 bug on the side
 
-The owner had once reported edk2 issue 10576: the firmware's serial driver says it writes, and nothing arrives under Apple's framework.
+One open edk2 issue, 10576, was solved along the way: the firmware's serial driver says it writes, and nothing arrives under Apple's framework.
 
 1. **Reproduced** on GitHub's Mac: a successful write, 0 bytes at the host.
 2. **Cause:** the driver sets up a port's queues only after telling the device that it is ready. The virtio standard wants them before, and Linux does it so. Apple's device ignores late queues. That is inferred, as its source is closed, but a QEMU changed to ignore late queues shows the same symptom, and the same fix cures it.
