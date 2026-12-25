@@ -120,6 +120,8 @@ static NSWindow *new_window(CGRect r, int layer) {
 
 static void take_list(NSArray<NSString *> *lines, CGSize size) {
     static bool any;
+    static NSArray<NSNumber *> *order;
+    NSMutableArray<NSNumber *> *normal = [NSMutableArray array]; /* front to back */
     points = size;
     NSMutableSet *left = [NSMutableSet setWithArray:windows.allKeys];
     for (NSString *l in lines.reverseObjectEnumerator) {
@@ -129,6 +131,7 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
         CGRect r = CGRectMake(x, y, w, h);
         NSWindow *win = windows[@(id)];
         [left removeObject:@(id)];
+        if (!layer) [normal insertObject:@(id) atIndex:0];
         if (!win) {
             win = windows[@(id)] = new_window(r, layer);
             if (!any) any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES];
@@ -150,6 +153,11 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
         [windows[id] close];
         [windows removeObjectForKey:id];
     }
+    /* A click goes to whatever the guest has at that place, so both sides need the same order. */
+    if ([normal isEqual:order]) return;
+    order = normal;
+    if (normal.count && NSApp.isActive) [windows[normal[0]] makeKeyAndOrderFront:nil];
+    for (NSUInteger i = 1; i < normal.count; i++) [windows[normal[i]] orderWindow:NSWindowBelow relativeTo:windows[normal[i - 1]].windowNumber];
 }
 
 static void *talk(void *arg) {

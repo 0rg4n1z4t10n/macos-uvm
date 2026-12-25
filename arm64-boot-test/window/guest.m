@@ -47,7 +47,12 @@ static void input(const char *line) {
         if (e) CGEventSetIntegerValueField(e, kCGMouseEventClickState, clicks);
         post(e, flags);
     } else if (sscanf(line, "scroll %lf %lf %lf %lf", &x, &y, &dx, &dy) == 4) {
-        CGEventRef e = CGEventCreateScrollWheelEvent(source, kCGScrollEventUnitPixel, 2, (int32_t)dy, (int32_t)dx);
+        static double left_x, left_y;
+        left_x += dx, left_y += dy;
+        int32_t by_x = (int32_t)left_x, by_y = (int32_t)left_y;
+        left_x -= by_x, left_y -= by_y;
+        if (!by_x && !by_y) return;
+        CGEventRef e = CGEventCreateScrollWheelEvent(source, kCGScrollEventUnitPixel, 2, by_y, by_x);
         if (e) CGEventSetLocation(e, CGPointMake(x, y));
         post(e, 0);
     } else if (sscanf(line, "key %d %d %llu", &code, &down, &flags) == 3) {
