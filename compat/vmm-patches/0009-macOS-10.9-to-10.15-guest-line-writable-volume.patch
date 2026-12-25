@@ -1,0 +1,1377 @@
+Subject: macOS 10.9 to 10.15: guest programs, a writable system volume, commands without vsock
+
+Commits, in order: guest "make old"; the agent's stream on a small AHCI disk (vsock/line), since these systems have
+no vsock and may lack a serial driver; the system volume writable with free space, since tmpfs and the RAM Data
+volume are missing; direct-boot.sh starts such a base; names for the Linux compile check. Reasons: vmm/guest/DECISIONS.md.
+
+diff --git a/vmm/ci/direct-boot.sh b/vmm/ci/direct-boot.sh
+index 6b8b48d1..19169cd9 100755
+--- a/vmm/ci/direct-boot.sh
++++ b/vmm/ci/direct-boot.sh
+@@ -17,6 +17,10 @@
+ # UVM_VMM_PAGES_LATER (5000 ms) and UVM_VMM_PAGES_PRIORITY (20: the rest of the page structs by a thread of that priority),
+ # UVM_VMM_CLOCK_LATER, UVM_VMM_KEEP_KLD, UVM_VMM_FRESH_PANIC, UVM_VMM_WHOLE_NEST (1 each: §42), UVM_VMM_READY (off; 1: the kernel as prepared by the first start, kept beside the collection for the next, one file for each set of settings, §44),
+ # DISKS (more raw images after the base, such as layers and a data disk, separated by commas or spaces, PATH:ro read-only), DISKDEV (virtio-blk, or ahci-hd), PAUSE_EXIT=1 (an exit at each PAUSE, which the VMM only counts: 7,000 in a boot, 084), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout),
++# A base of macOS 10.x (image.json beside it says so; base-spec.sh made it, boot.kc is from tools/unpack-kernel.py) starts otherwise: on a copy of
++# its own, VMDIR/disk.img, new at each start, as the guest writes to it; disks at ahci-hd; NETDEV (e1000; virtio-net from 10.15 on); no vsock but
++# LINE=1, a disk that carries the agent's stream (guest/agent_line.c; uvmctl.py --vsock VMDIR finds it); of the changes to the kernel only
++# FRESH_MEMORY; and up to 10.12 UVM_VMM_CPU_MODEL=306a9, a processor that these kernels know. What is set in the environment stays.
+ # UVM_VMM_SECURE=1 (the stock kernel's security checks, NETKEY ignored: docs/boot-decisions.md, "Security checks"; on a base made with mkbase.sh's
+ # SECURE=1 it adds uvm.net=0 uvm.launchd=1, so Apple's launchd, configd and mDNSResponder run the network).
+ set -euo pipefail
+@@ -25,7 +29,7 @@ here=$(cd "$(dirname "$0")" && pwd)
+ . "$here/stopvmm.sh"
+ VMM_CORE=${VMM_CORE:-$here/../hv/build/uvm-vmm-core}
+ if [ "$1" = --stop ]; then
+-  cd "$2"; sudo -n pkill -QUIT -f "$VMM_CORE" 2>/dev/null; stopvmm "$VMM_CORE" "$(cat uvm-vmm.pid 2>/dev/null)"; exit
++  cd "$2"; sudo -n pkill -QUIT -f "$VMM_CORE" 2>/dev/null; rm -f vsock/line; stopvmm "$VMM_CORE" "$(cat uvm-vmm.pid 2>/dev/null)"; exit
+ fi
+ image=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
+ here_was=$PWD; mkdir -p "$2"; cd "$2"
+@@ -33,6 +37,20 @@ here_was=$PWD; mkdir -p "$2"; cd "$2"
+ [ "${UVM_VMM_SECURE:-}" = 1 ] && [ -f "$(dirname "$image")/secure-base" ] && MORE_BOOT_ARGS="${MORE_BOOT_ARGS:+$MORE_BOOT_ARGS }uvm.net=0 uvm.launchd=1"
+ [ "${UVM_VMM_SECURE:-}" = 1 ] && [ ! -f "$(dirname "$image")/secure-base" ] && echo "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only and libnetwork stays changed (S7, S9)" >&2
+ 
++extradev=virtio-blk
++older=$(sed -n 's/.*"macOS": "\(10\.[0-9.]*\)".*/\1/p' "$(dirname "$image")/image.json" 2> /dev/null | head -1)
++[ "$older" != 10.16 ] || older=
++if [ -n "$older" ]; then
++  NETKEY='' VSOCK=${VSOCK-0} LINE=${LINE-1} DISKDEV=${DISKDEV:-ahci-hd} NETDEV=${NETDEV:-e1000} TRIM=${TRIM:-0}
++  extradev=$DISKDEV
++  for v in KEXTS LINKEDIT LOWMEM SET FAST_IPI CLOCK_LATER KEEP_KLD FRESH_PANIC WHOLE_NEST READ_NOW PAGES_LATER PAGES_PRIORITY PAGE_CHUNK; do
++    v=UVM_VMM_$v; [ -n "${!v+set}" ] || printf -v "$v" ''; done
++  export UVM_VMM_CACHE_LATER=${UVM_VMM_CACHE_LATER-0}
++  BOOT_ARGS=${BOOT_ARGS:-serial=0 keepsyms=1}
++  case $older in 10.[0-9]|10.[0-9].*|10.1[0-2]|10.1[0-2].*) export UVM_VMM_CPU_MODEL=${UVM_VMM_CPU_MODEL-306a9} ;; esac
++  [ -n "${UVM_VMM_CPU_MODEL:-}" ] || unset UVM_VMM_CPU_MODEL
++fi
++
+ disk=$image
+ if [ "${image##*.}" = dmg ]; then
+   disk=$PWD/disk.cdr
+@@ -72,6 +90,11 @@ if ! grep -qs '^media=' boot-uuid && { [ ! -f boot.kc ] || [ "$disk" -nt boot.kc
+   [ -n "${NETKEY:-}" ] && python3 "$here/../guest/netkey.py" boot.kc "$NETKEY" > /dev/null
+ fi
+ 
++if [ -n "$older" ] && [ "$disk" != "$PWD/disk.img" ]; then
++  rm -f disk.img; cp -c "$disk" disk.img 2> /dev/null || cp "$disk" disk.img
++  chmod u+w disk.img; disk=$PWD/disk.img
++fi
++
+ [ -s system-id ] || od -An -N16 -tx1 /dev/urandom | tr -d ' \n' > system-id
+ kexts=$here/kexts.txt; [ -f "$kexts" ] || kexts=$here/../kernel/sets/product.txt
+ export UVM_VMM_KEXTS=${UVM_VMM_KEXTS-$kexts} UVM_VMM_LINKEDIT=${UVM_VMM_LINKEDIT-0} UVM_VMM_LOWMEM=${UVM_VMM_LOWMEM-512}
+@@ -91,13 +114,15 @@ UVM_VMM_SYSTEM_ID=$(cat system-id)
+ 
+ onevm
+ asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env="$(env | sed -n 's/^\(UVM_[A-Z0-9_]*\)=.*/\1/p' | paste -sd, -)")
+-mkdir -p vsock
++mkdir -p vsock; rm -f vsock/line
++if [ "${LINE:-}" = 1 ]; then python3 "$here/uvmctl.py" line vsock/line; bootargs+=" uvm.line=disk"; fi
+ args=(-A -H ${PAUSE_EXIT:+-P} -u -w -W -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"${DISKDEV:-virtio-blk}","$disk")
+-[ -n "${NET:-}" ] && args+=(-s 6,virtio-net)
++[ -n "${NET:-}" ] && args+=(-s "6,${NETDEV:-virtio-net}")
++[ "${LINE:-}" = 1 ] && args+=(-s 5,ahci-hd,"$PWD/vsock/line")
+ [ -n "${FB:-}" ] && mkdir -p fb && args+=(-s 4,fbuf,w=1280,h=800,dump="$PWD/fb")
+ [ "${VSOCK-1}" = 1 ] && args+=(-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock")
+ disks=${DISKS:-}; slot=8; for d in ${disks//,/ }; do ro=; case $d in *:ro) d=${d%:ro} ro=,ro ;; esac
+-  args+=(-s $slot,virtio-blk,"$(cd "$here_was" && cd "$(dirname "$d")" && pwd)/$(basename "$d")$ro"); slot=$((slot + 1)); done
++  args+=(-s "$slot,$extradev,$(cd "$here_was" && cd "$(dirname "$d")" && pwd)/$(basename "$d")$ro"); slot=$((slot + 1)); done
+ args+=(-s 31,lpc -l com1,stdio -f "kcboot,$PWD/boot.kc,$(cat boot-uuid),$bootargs")
+ if [ -n "${FOREGROUND:-}" ]; then
+   exec ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" "${args[@]}"
+diff --git a/vmm/ci/test_uvmctl.py b/vmm/ci/test_uvmctl.py
+index 7fb985e8..5f00e8b0 100755
+--- a/vmm/ci/test_uvmctl.py
++++ b/vmm/ci/test_uvmctl.py
+@@ -698,6 +698,77 @@ class TestMuxFifoLog(MuxBase, Base):
+         return uvmctl.StreamEndpoint(self.fifo + "," + self.log)
+ 
+ 
++@unittest.skipUnless(REAL, "the guest's end is only in the C agent")
++class TestLine(Operations, Base):
++    """A VM without vsock: the agent's stream goes through a disk's file, and --vsock finds it."""
++
++    def setUp(self):
++        super().setUp()
++        self.path = self.dir + "/vsock/line"
++        self.transport = ["--vsock", self.dir]
++        uvmctl.DiskLine.make(self.path)
++        self.agent = self.agent_process("--mux", self.path)
++
++    def open(self):
++        return uvmctl.StreamEndpoint(self.path)
++
++    test_library_flow_control = MuxBase.test_library_flow_control
++
++    def test_library_client_died_in_a_frame(self):
++        for left_behind in (4000, 60000):
++            ep = self.open()
++            uvmctl.ping(ep)
++            ep.line.write(MAGIC + struct.pack(">IBI", 77, 2, left_behind) + b"cut off")
++            ep.close()
++            ep = self.open()
++            self.assertEqual(uvmctl.wait_ping(ep, 20, attempt=5)["version"], 1)
++            ep.close()
++
++    def test_ready_before_the_vm(self):
++        for left in (False, True):      # a line of a VM before may still be there
++            self.agent.kill()
++            self.agent.wait()
++            if not left:
++                os.unlink(self.path)
++            p = subprocess.Popen(TOOL + self.transport + ["wait-ready", "--timeout", "15", "--", "/bin/echo"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++            time.sleep(0.7)
++            uvmctl.DiskLine.make(self.path)
++            time.sleep(0.7)
++            self.agent = self.agent_process("--mux", self.path)
++            out, err = p.communicate(timeout=20)
++            ready, first = map(json.loads, out.splitlines())
++            self.assertEqual((ready["guest"]["event"], first["status"], err), ("ready", 0, b""))
++            self.assertEqual(ready["guest"]["pid"], self.agent.pid)
++
++    def test_agent_restarts(self):
++        for n in range(3):
++            self.assertEqual(self.tool("exec", "--", "echo", "x" * 5000).stdout, b"x" * 5000 + b"\n")
++            self.agent.kill()
++            self.agent.wait()
++            self.agent = self.agent_process("--mux", self.path)
++        self.assertEqual(self.tool("--wait", "10", "ping").returncode, 0)
++
++    def test_library_whole_ring(self):
++        """More than the rings hold, both ways at once, by a reader that is late."""
++        ep = self.open()
++        self.addCleanup(ep.close)
++        data, got = os.urandom(3 << 20), bytearray()
++
++        def late(some):
++            if not got:
++                time.sleep(0.5)
++            got.extend(some)
++        self.assertEqual(uvmctl.run(ep, ["cat"], stdin=data, stdout=late, timeout=50), 0)
++        self.assertEqual(bytes(got), data)
++
++    def test_one_at_a_time(self):
++        t = [threading.Thread(target=lambda: self.assertEqual(self.tool("exec", "--", "sleep", "0.3").returncode, 0)) for _ in range(4)]
++        start = time.time()
++        [x.start() for x in t]
++        [x.join() for x in t]
++        self.assertGreater(time.time() - start, 1.2)
++
++
+ def copy(r, w):
+     try:
+         while True:
+diff --git a/vmm/ci/uvmctl.py b/vmm/ci/uvmctl.py
+index 0ad775ef..6bb4c6f8 100755
+--- a/vmm/ci/uvmctl.py
++++ b/vmm/ci/uvmctl.py
+@@ -5,12 +5,15 @@
+ 
+ Transports:
+   --vsock VMDIR     the VMM's vsock socket VMDIR/vsock/connect (default; VMDIR is
+-                    $VMDIR or $OUT/vm or out/vm), guest port --port (7070)
++                    $VMDIR or $OUT/vm or out/vm), guest port --port (7070).
++                    For a VM without vsock VMDIR/vsock/line takes its place, see --stream
+   --unix PATH       a Unix socket where each connection is one agent connection
+   --stream PATH     one byte stream shared by all operations, with mux framing:
+                     a Unix socket, a tty or pty, or WRITE,READ (two FIFOs, or a
+-                    FIFO and a log file that is followed from its end). Only one
+-                    process may use a stream at a time.
++                    FIFO and a log file that is followed from its end), or the file
++                    behind the guest's line disk ("uvmctl.py line PATH" makes one).
++                    Only one process may use a stream at a time; for a line the
++                    others wait.
+ 
+ Commands:
+   ping [-n COUNT]                     the agent's information, and the round trip time
+@@ -27,6 +30,7 @@ Commands:
+                                       before the VM. With --stream: the line the agent
+                                       sends when it opens its end of the stream. COMMAND then
+                                       runs at once, and a second line says how that went
++  line PATH                           make the file for a line disk (vmm/guest/agent_line.c), before the VM starts
+   proxy [PORT]                        connect stdin and stdout to a guest vsock port, as
+                                       ssh -o ProxyCommand='uvmctl.py --vsock DIR proxy 22'
+ 
+@@ -260,6 +264,78 @@ class MuxConn:
+         self.stream.forget(self)
+ 
+ 
++class DiskLine:
++    """The host's end of vmm/guest/agent_line.c: a byte stream each way in a file that is a disk of the guest's."""
++
++    MAGIC, BLOCK, RING = b"uvm-line 1\n", 4096, 256 << 10
++    TO_GUEST, TO_HOST, SIZE = 64 << 10, (64 << 10) + RING, 1 << 20
++
++    @classmethod
++    def make(cls, path):
++        with open(path + ".new", "wb") as f:
++            f.write(cls.MAGIC)
++            f.truncate(cls.SIZE)
++        with open(path + ".lock", "a"):
++            pass
++        os.replace(path + ".new", path)
++
++    @classmethod
++    def at(cls, path):
++        try:
++            with open(path, "rb") as f:
++                return stat.S_ISREG(os.fstat(f.fileno()).st_mode) and f.read(len(cls.MAGIC)) == cls.MAGIC
++        except OSError:
++            return False
++
++    def __init__(self, path):
++        self.path = path
++        self.lock = os.open(path + ".lock", os.O_RDONLY)
++        try:
++            fcntl.flock(self.lock, fcntl.LOCK_EX)
++            self.fd = os.open(path, os.O_RDWR)
++        except BaseException:
++            os.close(self.lock)
++            raise
++        self.put_, self.got = self.counts(1)
++
++    def counts(self, block):
++        return struct.unpack("<QQ", os.pread(self.fd, 16, block * self.BLOCK))
++
++    def write(self, data):
++        """How much of it there was room for."""
++        at = self.put_ % self.RING
++        n = min(len(data), self.RING - (self.put_ - self.counts(2)[1]), self.RING - at)
++        if n > 0:
++            os.pwrite(self.fd, data[:n], self.TO_GUEST + at)
++            self.put_ += n
++            os.pwrite(self.fd, struct.pack("<Q", self.put_), self.BLOCK)
++        return max(n, 0)
++
++    def read(self):
++        at = self.got % self.RING
++        n = min(self.counts(2)[0] - self.got, self.RING - at)
++        if n <= 0:
++            return b""
++        data = os.pread(self.fd, n, self.TO_HOST + at)
++        self.got += len(data)
++        os.pwrite(self.fd, struct.pack("<Q", self.got), self.BLOCK + 8)
++        return data
++
++    def quiet(self):
++        """Nobody in the guest has said anything yet."""
++        return not self.counts(2)[0]
++
++    def replaced(self):
++        try:
++            return os.stat(self.path).st_ino != os.fstat(self.fd).st_ino
++        except OSError:
++            return True
++
++    def close(self):
++        os.close(self.fd)
++        os.close(self.lock)
++
++
+ class StreamEndpoint:
+     """See vmm/guest/agent_mux.c for the protocol. Whichever thread waits for
+     something and finds nobody else reading does the reading for all, so a round
+@@ -268,7 +344,7 @@ class StreamEndpoint:
+     STALL = 2.0
+ 
+     def __init__(self, path):
+-        self.sock = None
++        self.sock = self.line = None
+         self.follow = False
+         self.lock = threading.Lock()
+         self.linking = threading.Lock()
+@@ -293,6 +369,9 @@ class StreamEndpoint:
+             elif stat.S_ISSOCK(os.stat(path).st_mode):
+                 self.sock = unix_connect(path, after(CONNECT_TIMEOUT))
+                 self.rfd = self.wfd = self.sock.fileno()
++            elif DiskLine.at(path):
++                self.line = DiskLine(path)
++                self.rfd = self.wfd = self.line.fd
+             else:
+                 self.rfd = self.wfd = os.open(path, os.O_RDWR | os.O_NONBLOCK | os.O_NOCTTY)
+             for fd in {self.rfd, self.wfd}:
+@@ -309,6 +388,8 @@ class StreamEndpoint:
+ 
+     def link_locked(self, deadline):
+         attempt = 0
++        while self.line and self.line.quiet():
++            time.sleep(min(0.002, left(deadline)))
+         while not self.linked:
+             filler = b"" if attempt < 2 else bytes(MUX_PAYLOAD if attempt % 4 == 3 else 4200)
+             attempt += 1
+@@ -351,8 +432,21 @@ class StreamEndpoint:
+             self.unsent = b""
+             while view:
+                 try:
+-                    view = view[os.write(self.wfd, view):]
++                    if self.line:
++                        n = self.line.write(view)
++                        view = view[n:]
++                        if not n:
++                            raise BlockingIOError
++                    else:
++                        view = view[os.write(self.wfd, view):]
+                 except BlockingIOError:
++                    if self.line:
++                        try:
++                            time.sleep(min(0.0005, left(deadline) or 1))
++                        except TimedOut:
++                            self.unsent = bytes(view)
++                            raise
++                        continue
+                     try:
+                         select.select([], [self.wfd], [], left(deadline))
+                     except TimedOut:
+@@ -395,9 +489,12 @@ class StreamEndpoint:
+         while True:
+             until = min((t for t in (deadline, stall) if t is not None), default=None)
+             try:
+-                if not self.follow:
++                if self.line:
++                    data = self.line.read()
++                elif not self.follow:
+                     return read_some(self.rfd, until)
+-                data = os.read(self.rfd, 1 << 18)
++                else:
++                    data = os.read(self.rfd, 1 << 18)
+                 if data:
+                     return data
+                 time.sleep(min(0.0005, left(until) or 1))
+@@ -468,7 +565,9 @@ class StreamEndpoint:
+             self.dead = True
+             self.end_all("closed")
+             self.cond.notify_all()
+-        if self.sock:
++        if self.line:
++            self.line.close()
++        elif self.sock:
+             self.sock.close()
+         else:
+             for fd in {self.rfd, self.wfd}:
+@@ -712,6 +811,7 @@ class ReadyListener:
+ 
+     def __init__(self, vmdir, port=READY_PORT):
+         self.dir = os.path.join(vmdir, "vsock")
++        self.line = os.path.join(self.dir, "line")
+         self.path = os.path.join(self.dir, "%08x.%08x" % (2, port))
+         self.sel = selectors.DefaultSelector()
+         self.sock = None
+@@ -744,6 +844,8 @@ class ReadyListener:
+         """Yields (time connected, time of the line, line)."""
+         deadline = after(timeout)
+         while True:
++            if DiskLine.at(self.line):
++                yield from stream_events(self.line, timeout and left(deadline))
+             if not self.ours():
+                 self.bind()
+             try:
+@@ -917,10 +1019,25 @@ def stream_events(path, timeout):
+                 if ep is None or ep.dead:
+                     ep = StreamEndpoint(path)
+                     seen = None
+-                if ep.until(lambda: ep.hello is not seen, deadline):
++                if ep.until(lambda: ep.hello is not seen, min(deadline or float("inf"), after(0.5)) if ep.line else deadline):
+                     seen = ep.hello
+                     now = time.time()
+                     yield now, now, seen.decode("utf-8", "replace")
++            except TimedOut:
++                if not (ep and ep.line):
++                    raise
++                left(deadline)
++                if ep.line.replaced():
++                    ep.close()
++                elif seen is None and not ep.line.quiet():
++                    # Someone else may have read its first words.
++                    try:
++                        said = json.dumps(dict(ping(ep, 0.5), event="ready"))
++                        now = time.time()
++                        yield now, now, said
++                        seen = ep.hello
++                    except Failure:
++                        left(deadline)
+             except Closed:
+                 pass
+             try:
+@@ -965,6 +1082,7 @@ def cmd_wait_ready(a):
+                 out["guest"] = line
+             print(json.dumps(out), flush=True)
+             if n >= a.count:
++                events.close()
+                 return first_command(a, t0) if a.argv else 0
+     finally:
+         if listener:
+@@ -985,7 +1103,8 @@ def endpoint(a):
+         return UnixEndpoint(a.unix)
+     if a.stream:
+         return StreamEndpoint(a.stream)
+-    return VsockEndpoint(a.vsock, a.port)
++    line = os.path.join(a.vsock, "vsock", "line")
++    return StreamEndpoint(line) if DiskLine.at(line) else VsockEndpoint(a.vsock, a.port)
+ 
+ 
+ def main(args):
+@@ -1023,6 +1142,8 @@ def main(args):
+     p.add_argument("--timeout", type=float, default=600)
+     p.add_argument("--count", type=int, default=1)
+     p.add_argument("argv", nargs="*", help="a command to run as soon as the guest is ready")
++    p = sub.add_parser("line")
++    p.add_argument("path")
+     p = sub.add_parser("proxy")
+     p.add_argument("port_number", type=int, nargs="?", default=22, metavar="PORT")
+     a = ap.parse_args(args)
+@@ -1031,6 +1152,9 @@ def main(args):
+             ap.error("-- goes before the command of exec or wait-ready")
+         a.argv = argv
+     try:
++        if a.command == "line":
++            DiskLine.make(a.path)
++            return 0
+         if a.command == "wait-ready":
+             if a.unix:
+                 raise Failure("wait-ready needs --vsock or --stream")
+diff --git a/vmm/guest/DECISIONS.md b/vmm/guest/DECISIONS.md
+index 882278fa..c21b5f41 100644
+--- a/vmm/guest/DECISIONS.md
++++ b/vmm/guest/DECISIONS.md
+@@ -31,6 +31,8 @@ longer than on a Mac of your own. "Live N" is `vmm/live/N.sh`; its log is on the
+ | An HFS+ disk that wasn't unmounted is checked with `fsck_hfs -p` before it is mounted, and mounted read-only if that fails; a disk the VMM gives read-only is mounted read-only at once (`mount_disk()` in `disks.c`) | A VM that was stopped hard leaves its disks marked as in use, and macOS refuses to mount such a disk for writing. Layers stayed unmounted and commands waited for them (live 189, three of four starts, always after the first) | only trying again: 20 tries over 3 s all failed (live 189) | none on a clean disk | the check of a large disk takes long; a layer should be read-only or a clone for each VM | give the layer as `PATH:ro` |
+ | The agent starts `/bin/bash` itself for `/bin/sh`, with the name it was given (`shell_itself()` in `agent_exec.c`) | Apple's `/bin/sh` is a program that only starts the shell that `/private/var/select/sh` names | a shell that does nothing started beside `uvm-init`, so that the first command finds its memory in use: nothing gained (live 195, four starts); the disk's reads asked for by another process: nothing gained (five starts) | 0.06 s from the agent's answer to the first command's end against 0.12 (medians of five starts each, live 195) | none known: the shell sees the same name, options and environment; where the link names another shell, Apple's program runs | none |
+ | While memory is still being set up, `uvm-init` raises the limit for wired memory by what is missing (`raise_limit()` in `init.c`) | With `UVM_VMM_PAGES_LATER` the kernel counts that memory as wired, so `mlock` fails for every program | leaving the setup in the start: about 0.3 s on a slow Mac, more on others (kernel thread) | makes that saving possible, nothing by itself | For the first seconds a program could wire more than Apple allows. It ends at Apple's value | nothing happens when no memory is missing |
++| macOS 10.9 to 10.15: commands go over a small disk that the host reads and writes too (`agent_line.c`, `uvm.line=disk`; `DiskLine` in `ci/uvmctl.py`) | They have no vsock. A disk needs only the driver that the start itself needs, and no address, no root and no wait for the network | the second serial port: Apple's driver for it, `Apple16X50Serial`, isn't in Apple's list of parts for any of the nine releases looked at from 10.7.5 to 10.15, and its last public version isn't marked as needed at a start. TCP: needs our e1000 card, DHCP and the guest's address first, and opens a root shell to the host's network | 1.2 ms for an answer, 8 MB in 0.2 s, on Linux without a VM; not measured in one | One `uvmctl.py` at a time, others wait. The guest reads one block each 1 to 4 ms, also when idle | `LINE=0`; `uvm.line=DEVICE` for another device |
++| macOS 10.9 to 10.15: the system volume is mounted writable, on a copy of the disk for each VM (`root_writable()` in `init.c`, `room` in `hostbase/hostfs.c`) | Up to 10.14 the writable folders are in it, and a memory disk of `tmpfs` can't be counted on | Apple's way in its recovery system, HFS+ on memory disks (`hdik`, `newfs_hfs`): several programs and a driver more at each start | not measured; no VM has started so yet | The copy is instant only on APFS | none |
+ 
+ Tried and left out:
+ 
+diff --git a/vmm/guest/Makefile b/vmm/guest/Makefile
+index 1c422d65..117bf528 100644
+--- a/vmm/guest/Makefile
++++ b/vmm/guest/Makefile
+@@ -4,16 +4,20 @@
+ CFLAGS ?= -Os -g0
+ CFLAGS += -std=gnu11 -Wall -Wextra
+ MIN    := 12.0
+-SRC    := main.c init.c disks.c agent.c agent_conn.c agent_exec.c agent_file.c agent_mux.c agent_spawn.c layers.c json.c \
++# make old: build/old has what a macOS 10.9 to 10.15 needs (UVM_OLD in uvm.h)
++OLD    := 10.9
++SRC    := main.c init.c disks.c agent.c agent_conn.c agent_exec.c agent_file.c agent_line.c agent_mux.c agent_spawn.c layers.c json.c \
+           net.c net_dhcp.c net_iokit.c dns.c dns_msg.c
+ HDR    := $(wildcard *.h)
+ 
+ ifdef CROSS
+ CC_x86_64 := python3 -m ziglang cc -target x86_64-macos.$(MIN)
+ CC_arm64  := python3 -m ziglang cc -target aarch64-macos.$(MIN)
++CC_old    := python3 -m ziglang cc -target x86_64-macos.$(OLD)
+ else
+ CC_x86_64 := clang -arch x86_64 -mmacosx-version-min=$(MIN)
+ CC_arm64  := clang -arch arm64 -mmacosx-version-min=$(MIN)
++CC_old    := clang -arch x86_64 -mmacosx-version-min=$(OLD)
+ endif
+ 
+ all: build/uvm-init build/uvm-net build/uvm-ifname.dylib build/lookup build/resident build/memnow build/naps build/ktrace build/mapwrite build/signed build/uvm-pid1
+@@ -52,10 +56,25 @@ build/uvm-pid1: build/uvm-pid1.o
+ 	ld -arch x86_64 -static -platform_version macos $(MIN) $(MIN) -e _begin -o $@ $<
+ 	codesign -f -s - $@
+ 
+-build/agent-linux: agent.c agent_conn.c agent_exec.c agent_file.c agent_mux.c agent_spawn.c layers.c json.c $(HDR)
++# macOS up to 10.10 knows only the older kind of hash in a signature; codesign adds it for programs with such a minimum.
++old: build/old/uvm-init build/old/lookup build/old/uvm-pid1
++build/old/uvm-init: $(SRC) $(HDR)
++build/old/lookup: lookup.c uvm.h
++build/old/uvm-init build/old/lookup:
++	@mkdir -p build/old
++	$(CC_old) $(CFLAGS) -Werror=unguarded-availability -o $@ $(filter %.c,$^)
++	$(if $(CROSS),,strip $@ && codesign -f -s - $@)
++build/old/uvm-pid1.o: pid1.c uvm.h
++	@mkdir -p build/old
++	$(CC_old) $(CFLAGS) -fno-stack-protector -fno-builtin -mno-red-zone -c -o $@ pid1.c
++build/old/uvm-pid1: build/old/uvm-pid1.o
++	ld -arch x86_64 -static -platform_version macos $(OLD) $(OLD) -e _begin -o $@ $<
++	codesign -f -s - $@
++
++build/agent-linux: agent.c agent_conn.c agent_exec.c agent_file.c agent_line.c agent_mux.c agent_spawn.c layers.c json.c $(HDR)
+ 	mkdir -p build
+ 	printf '#include "uvm.h"\n#include <string.h>\nint main(int c, char **v) { if (c < 3 || strcmp(v[1], "layer")) return agent_main(c - 1, v + 1); int bad = 0; for (int i = 2; i < c; i++) bad += layer_found(v[i]); return bad; }' > build/agent-main.c
+ 	$(CC) $(CFLAGS) -D_GNU_SOURCE -DLAYERS='"/tmp/uvm-layers"' -I. -o $@ $(filter %.c,$^) build/agent-main.c -lpthread -lutil -lm
+ 
+ clean: ; rm -rf build
+-.PHONY: all clean
++.PHONY: all old clean
+diff --git a/vmm/guest/README.md b/vmm/guest/README.md
+index a7128617..4c72cba9 100644
+--- a/vmm/guest/README.md
++++ b/vmm/guest/README.md
+@@ -183,5 +183,8 @@ Host side: `vmm/ci/uvmctl.py` (`exec`, `put`, `get`, `ping`, `wait-ready`, `prox
+ `--ready PORT` the agent connects to the host as soon as it runs, so nothing has to poll.
+ 
+ Build: `make` on macOS, `make CROSS=1 build/uvm-init-x86_64` elsewhere (ziglang from PyPI).
++`make old` makes `build/old` for macOS 10.9 to 10.15 (Intel): other clock calls, `fork` for each program, an older message to
++name the network card, no program of its own for the network. `ci/direct-boot.sh` and `hostbase/base-spec.sh recovery` see from the base which one it needs.
++
+ Tests on Linux: `test_net.py`, `test_dns.py`, and `make build/agent-linux && ./test_agent.py
+ "build/agent-linux agent"`.
+diff --git a/vmm/guest/agent.c b/vmm/guest/agent.c
+index 8e49f1cc..c28dd82a 100644
+--- a/vmm/guest/agent.c
++++ b/vmm/guest/agent.c
+@@ -108,7 +108,7 @@ void agent_log(const char *fmt, ...)
+ uint64_t now_ns(void)
+ {
+ #ifdef __APPLE__
+-	return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
++	return uptime_ns();
+ #else
+ 	struct timespec ts;
+ 	clock_gettime(CLOCK_MONOTONIC, &ts);
+diff --git a/vmm/guest/agent_int.h b/vmm/guest/agent_int.h
+index 186a41e3..2487d35b 100644
+--- a/vmm/guest/agent_int.h
++++ b/vmm/guest/agent_int.h
+@@ -141,6 +141,8 @@ int session_signal(pid_t sid, int sig);
+ 
+ /* --- mux --- */
+ 
++/* A stream over a disk that the host reads and writes too; "disk" looks for it. */
++int line_open(const char *path);
+ int mux_start(const char *device);
+ int mux_send(struct mux_stream *s, int type, const void *data, size_t len);
+ void mux_finish(struct mux_stream *s);
+diff --git a/vmm/guest/agent_line.c b/vmm/guest/agent_line.c
+new file mode 100644
+index 00000000..764a9a7a
+--- /dev/null
++++ b/vmm/guest/agent_line.c
+@@ -0,0 +1,175 @@
++/* A byte stream in each direction over a small disk whose file the host reads and writes too, for a guest that has a disk
++ * driver but no vsock, and no driver for a serial port either (macOS up to 10.15). It carries a mux link.
++ *
++ * Block 0 begins with MAGIC, block 1 is the host's and block 2 ours: two little-endian 64-bit counts, of all bytes that
++ * side has ever written and has ever taken. Two rings of RING bytes follow, the first to the guest. Each side writes its
++ * bytes first and its count after them, and never more than RING bytes ahead of what the other side has taken. The counts
++ * stay on the disk, so either end can be started again. ci/uvmctl.py (DiskLine) is the other end. */
++#include "agent_int.h"
++
++#include <errno.h>
++#include <fcntl.h>
++#include <poll.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/socket.h>
++#include <unistd.h>
++
++#define MAGIC "uvm-line 1\n"
++#define BLOCK 4096u
++#define RING (256u << 10)
++#define TO_GUEST (64u << 10)
++#define TO_HOST (TO_GUEST + RING)
++#define MAX_DISKS 32
++/* How often the host's count is read: after bytes went either way, and once nothing has for BUSY_NS. */
++#define BUSY_MS 1
++#define IDLE_MS 4
++#define BUSY_NS 2000000000ull
++
++struct counts {
++	uint64_t put, got;
++};
++
++struct line {
++	int disk, sock;
++	struct counts ours;
++	uint8_t head[BLOCK], in[RING], out[RING];
++};
++
++static int read_counts(struct line *l, unsigned block, struct counts *c)
++{
++	if (pread(l->disk, l->head, BLOCK, block * BLOCK) != BLOCK)
++		return -1;
++	memcpy(c, l->head, sizeof(*c));
++	return 0;
++}
++
++static int write_counts(struct line *l)
++{
++	memset(l->head, 0, BLOCK);
++	memcpy(l->head, &l->ours, sizeof(l->ours));
++	return pwrite(l->disk, l->head, BLOCK, 2 * BLOCK) == BLOCK ? 0 : -1;
++}
++
++/* Whole blocks around the N bytes from AT on, which don't go over the ring's end. */
++static int blocks(struct line *l, int out, uint32_t at, size_t n)
++{
++	uint32_t from = at & ~(BLOCK - 1);
++	size_t len = ((at + n + BLOCK - 1) & ~(size_t)(BLOCK - 1)) - from;
++	ssize_t r = out ? pwrite(l->disk, l->out + from, len, TO_HOST + from) : pread(l->disk, l->in + from, len, TO_GUEST + from);
++	return r == (ssize_t)len ? 0 : -1;
++}
++
++/* 1: bytes went this way, 0: none, -1: this end or the disk is gone. */
++static int to_host(struct line *l, uint64_t host_got)
++{
++	uint64_t used = l->ours.put - host_got;
++	uint32_t at = l->ours.put % RING;
++	size_t room = used < RING ? RING - used : 0;
++	if (room > RING - at)
++		room = RING - at;
++	if (!room)
++		return 0;
++	ssize_t r = read(l->sock, l->out + at, room);
++	if (r <= 0)
++		return r < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) ? 0 : -1;
++	if (blocks(l, 1, at, (size_t)r))
++		return -1;
++	l->ours.put += (uint64_t)r;
++	return write_counts(l) ? -1 : 1;
++}
++
++static int to_guest(struct line *l, uint64_t host_put)
++{
++	uint64_t ready = host_put - l->ours.got;
++	uint32_t at = l->ours.got % RING;
++	if (!ready || ready > RING)
++		return ready ? -1 : 0;
++	if (ready > RING - at)
++		ready = RING - at;
++	if (blocks(l, 0, at, (size_t)ready))
++		return -1;
++	ssize_t r = write(l->sock, l->in + at, (size_t)ready);
++	if (r < 0)
++		return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR || errno == ENOBUFS ? 0 : -1;
++	l->ours.got += (uint64_t)r;
++	return write_counts(l) ? -1 : 1;
++}
++
++static void *line_thread(void *arg)
++{
++	struct line *l = arg;
++	struct counts host;
++	uint64_t last = now_ns();
++	for (;;) {
++		int in, out;
++		if (read_counts(l, 1, &host) || (in = to_guest(l, host.put)) < 0 || (out = to_host(l, host.got)) < 0)
++			break;
++		uint64_t now = now_ns();
++		if (in || out) {
++			last = now;
++			continue;
++		}
++		/* A full ring empties without a word to us. */
++		struct pollfd p = { l->ours.put - host.got < RING ? l->sock : -1, POLLIN, 0 };
++		poll(&p, 1, now - last < BUSY_NS ? BUSY_MS : IDLE_MS);
++	}
++	agent_log("mux: the line ended: %s", strerror(errno));
++	close(l->sock);
++	close(l->disk);
++	free(l);
++	return NULL;
++}
++
++static int open_line(const char *path)
++{
++	uint8_t head[BLOCK];
++	int fd = open(path, O_RDONLY | O_CLOEXEC);
++	if (fd < 0)
++		return -1;
++	int ours = pread(fd, head, sizeof(head), 0) == (ssize_t)sizeof(head) && !memcmp(head, MAGIC, sizeof(MAGIC) - 1);
++	close(fd);
++	if (!ours) {
++		errno = ENXIO;
++		return -1;
++	}
++	return open(path, O_RDWR | O_CLOEXEC);
++}
++
++int line_open(const char *path)
++{
++	int disk = -1, pair[2], room = 256 << 10;
++	char name[32];
++	if (strcmp(path, "disk"))
++		disk = open_line(path);
++	else
++		for (int i = 0; disk < 0 && i < MAX_DISKS; i++) {
++			snprintf(name, sizeof(name), "/dev/rdisk%d", i);
++			disk = open_line(name);
++		}
++	if (disk < 0)
++		return -1;
++	struct line *l = malloc(sizeof(*l));
++	if (l)
++		l->disk = disk;
++	if (!l || read_counts(l, 2, &l->ours) || pread(disk, l->out, RING, TO_HOST) != RING || socketpair(AF_UNIX, SOCK_STREAM, 0, pair)) {
++		free(l);
++		close(disk);
++		return -1;
++	}
++	l->sock = pair[1];
++	for (int i = 0; i < 2; i++) {
++		set_cloexec(pair[i]);
++		setsockopt(pair[i], SOL_SOCKET, SO_SNDBUF, &room, sizeof(room));
++		set_flag(pair[i], 1);
++	}
++	if (start_thread(NULL, line_thread, l)) {
++		close(pair[0]);
++		close(pair[1]);
++		close(disk);
++		free(l);
++		return -1;
++	}
++	return pair[0];
++}
+diff --git a/vmm/guest/agent_mux.c b/vmm/guest/agent_mux.c
+index f7e634f4..59cbb475 100644
+--- a/vmm/guest/agent_mux.c
++++ b/vmm/guest/agent_mux.c
+@@ -7,6 +7,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <sys/socket.h>
++#include <sys/stat.h>
+ #include <termios.h>
+ #include <unistd.h>
+ 
+@@ -336,6 +337,9 @@ static void reap_streams(struct mux *m, struct pollfd *p)
+ 
+ static int open_device(struct mux *m)
+ {
++	struct stat st;
++	if (!strcmp(m->path, "disk") || (!stat(m->path, &st) && S_ISREG(st.st_mode)))
++		return line_open(m->path);
+ 	int fd = open(m->path, O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
+ 	struct termios t;
+ 	if (fd < 0)
+diff --git a/vmm/guest/agent_spawn.c b/vmm/guest/agent_spawn.c
+index a1c36a18..e3c1f361 100644
+--- a/vmm/guest/agent_spawn.c
++++ b/vmm/guest/agent_spawn.c
+@@ -6,6 +6,7 @@
+ #endif
+ #endif
+ #include "agent_int.h"
++#include "uvm.h"
+ 
+ #include <dirent.h>
+ #include <errno.h>
+@@ -258,6 +259,7 @@ static int make_pipe(int p[2])
+ #endif
+ }
+ 
++#if !UVM_OLD
+ /* posix_spawn doesn't copy our address space, which counts for more on macOS
+  * and in a VM; it can't change user or, on XNU (which handles SETSID after the
+  * file actions), take a controlling terminal. */
+@@ -293,6 +295,7 @@ static int spawn_direct(const struct spawn_req *r, const int fds[3], pid_t *pid)
+ 	posix_spawn_file_actions_destroy(&fa);
+ 	return err;
+ }
++#endif
+ 
+ static void in_child(const struct spawn_req *r, const int fds[3], int report, int maxfd)
+ {
+@@ -416,7 +419,11 @@ int child_spawn(const struct spawn_req *r, struct child *c)
+ 		fds[2] = p[2][1];
+ 	}
+ 	if (!err)
++#if UVM_OLD	/* macOS 10.15 is the first with a session and a folder of its own for posix_spawn */
++		err = spawn_forked(r, fds, &c->pid);
++#else
+ 		err = r->tty || r->acct->change ? spawn_forked(r, fds, &c->pid) : spawn_direct(r, fds, &c->pid);
++#endif
+ 	if (p[0][0] >= 0)
+ 		close(p[0][0]);
+ 	if (p[1][1] >= 0)
+diff --git a/vmm/guest/disks.c b/vmm/guest/disks.c
+index 3be1c599..ffafd648 100644
+--- a/vmm/guest/disks.c
++++ b/vmm/guest/disks.c
+@@ -42,7 +42,7 @@ static void say(const char *fmt, ...)
+ {
+ 	char line[512];
+ 	va_list ap;
+-	int n = snprintf(line, sizeof line, "%.3f ", (double)clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e9);
++	int n = snprintf(line, sizeof line, "%.3f ", (double)uptime_ns() / 1e9);
+ 	va_start(ap, fmt);
+ 	vsnprintf(line + n, sizeof line - (size_t)n, fmt, ap);
+ 	va_end(ap);
+@@ -161,7 +161,7 @@ static bool mount_unclean(const char *raw, const char *dev, const char *path)
+ 
+ static void record(const char *disk, const char *path)
+ {
+-	double at = (double)clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e9;
++	double at = (double)uptime_ns() / 1e9;
+ 	char line[512];
+ 	int n = snprintf(line, sizeof line, "%s %s %.3f\n", disk, path, at);
+ 	int fd = open(LIST, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
+diff --git a/vmm/guest/dns.c b/vmm/guest/dns.c
+index 4ef4ddf1..e1b3df46 100644
+--- a/vmm/guest/dns.c
++++ b/vmm/guest/dns.c
+@@ -4,6 +4,7 @@
+  * and asks ordinary DNS servers.
+  */
+ #include "dns_msg.h"
++#include "uvm.h"
+ 
+ #include <arpa/inet.h>
+ #include <errno.h>
+@@ -134,9 +135,13 @@ static void say(const char *fmt, ...)
+ 
+ static uint64_t now_ms(void)
+ {
++#if UVM_OLD
++    return uptime_ns() / 1000000;
++#else
+     struct timespec ts;
+     clock_gettime(CLOCK_MONOTONIC, &ts);
+     return (uint64_t)ts.tv_sec * 1000 + (uint64_t)ts.tv_nsec / 1000000;
++#endif
+ }
+ 
+ static uint16_t random16(void)
+diff --git a/vmm/guest/init.c b/vmm/guest/init.c
+index 5b7016c7..5be8d40e 100644
+--- a/vmm/guest/init.c
++++ b/vmm/guest/init.c
+@@ -13,6 +13,7 @@
+  *   uvm.fork=0       start the services as programs of their own, not as copies of this one
+  *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need; other values: README.md
+  *   uvm.clock=MS     the time at the VM's start, in milliseconds since 1970, for a kernel that didn't wait for its clock
++ *   uvm.line=DEVICE  the agent has no vsock and serves this device, or "disk" (agent_line.c)
+  *   uvm.launchd=1    hand process 1 over to Apple's launchd as soon as our services run
+  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
+  * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
+@@ -50,6 +51,12 @@ extern char **environ;
+ #define LAUNCHD "/sbin/launchd.apple"
+ #define READY_PORT "7071"
+ #define GATE_FD "9"
++#if UVM_OLD
++/* Up to macOS 10.14 the writable folders are in the system volume itself. */
++static const char *data_at = DATA;
++#else
++#define data_at DATA
++#endif
+ #define AGENT_SOCKET "/private/var/run/uvm-agent.sock"
+ 
+ int reboot(int);
+@@ -62,7 +69,7 @@ static volatile sig_atomic_t want_launchd, want_halt;
+ 
+ static uint64_t now_ns(void)
+ {
+-	return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
++	return uptime_ns();
+ }
+ 
+ static void mark_at(const char *name, uint64_t us)
+@@ -167,6 +174,10 @@ static pid_t branch(int (*run)(int, char **), char *const argv[], char *const en
+ 		if (run != dns_main || i != dns_listener)
+ 			close(i);
+ 	environ = (char **)env;
++	if (!run) {
++		execve(argv[0], argv, env);
++		_exit(127);
++	}
+ 	exit(run(argc - 1, (char **)argv + 1));
+ }
+ 
+@@ -174,7 +185,8 @@ static pid_t spawn(int (*run)(int, char **), char *const argv[])
+ {
+ 	char *env[] = {"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "HOME=/var/root", "USER=root",
+ 	    "LOGNAME=root", "SHELL=/bin/bash", "TERM=vt100", gate >= 0 ? gate_env : NULL, NULL};
+-	if (run && on("uvm.fork", true))
++	/* Older ones' posix_spawn can't make a session. */
++	if (UVM_OLD || (run && on("uvm.fork", true)))
+ 		return branch(run, argv, env);
+ 	posix_spawnattr_t attr;
+ 	posix_spawn_file_actions_t files;
+@@ -310,11 +322,42 @@ static bool mount_tmpfs(const char *path, uint64_t bytes, uint64_t nodes)
+ 	return false;
+ }
+ 
++#if UVM_OLD
++/* What mount -uw / does. The VM's disk has to be a copy of its own. */
++static bool root_writable(void)
++{
++	struct {
++		const char *device;
++		uid_t uid;
++		gid_t gid;
++		mode_t mask;
++		uint32_t encoding;
++		struct timezone zone;
++		int flags, journal_buffer, journal_flags, journal_disable;
++	} args = {NULL, (uid_t)-1, (gid_t)-1, (mode_t)-1, (uint32_t)-1, {-1, -1}, 0, 0, 0, 0};
++	if (mount("hfs", "/", MNT_UPDATE | MNT_NOATIME, &args) == 0)
++		return true;
++	say("UVM-PID1 the system volume stays read-only: %s\n", strerror(errno));
++	return false;
++}
++#endif
++
+ static void mount_data(void)
+ {
+ 	char v[16];
+ 	unsigned long long mb = bootarg("uvm.data", v, sizeof v) ? strtoull(v, NULL, 10) : 0;
++#if UVM_OLD
++	struct stat private;
++	if (lstat("/private", &private) == 0 && !S_ISLNK(private.st_mode))
++		data_at = "";
++	if (!*data_at || !mount_tmpfs(DATA, (mb ? mb : 1024) << 20, 1000000)) {
++		root_writable();
++		mark("writable");
++		return;
++	}
++#else
+ 	mount_tmpfs(DATA, (mb ? mb : 1024) << 20, 1000000);
++#endif
+ 	mount_tmpfs("/Volumes", 32 << 20, 1000);
+ 	mark("mounted");
+ }
+@@ -335,11 +378,15 @@ static void fill_data(void)
+ 	char v[16];
+ 	for (size_t i = 0; i < sizeof dirs / sizeof *dirs; i++) {
+ 		char p[256];
+-		snprintf(p, sizeof p, DATA "/%s", dirs[i].path);
++		snprintf(p, sizeof p, "%s/%s", data_at, dirs[i].path);
+ 		mkdir(p, dirs[i].mode);
+ 		if (dirs[i].mode & 01022)
+ 			chmod(p, dirs[i].mode);
+ 	}
++	if (!*data_at) {
++		mark("data");
++		return;
++	}
+ 	if (bootarg("uvm.etc", v, sizeof v) && !strcmp(v, "copy"))
+ 		copy_tree(TEMPLATE "/private/etc", DATA "/private/etc");
+ 	else
+@@ -358,12 +405,24 @@ static struct service {
+ } services[] = {
+ 	{agent_main, {SELF, "agent", "--ready", READY_PORT, "--take-over", AGENT_SOCKET}, .enabled = true},
+ 	{dns_main, {SELF, "dns"}, .enabled = false},
++#if UVM_OLD	/* They have no check for its entitlement. */
++	{.run = net_main, .argv = {SELF, "net", "en0"}},
++#else
+ 	{.argv = {NET_SELF, "net", "en0"}},
++#endif
+ 	{disks_main, {SELF, "disks"}, .once = true},
+ 	{.argv = {"/bin/bash", "/usr/local/uvm/shell.sh"}},
+ };
+ enum { AGENT, DNS, NET, DISKS, SHELL, SERVICES };
+ 
++static void add_arg(struct service *s, char *arg)
++{
++	int n = 0;
++	while (s->argv[n])
++		n++;
++	s->argv[n] = arg;
++}
++
+ static void start(struct service *s)
+ {
+ 	s->started = now_ns();
+@@ -634,14 +693,16 @@ int init_main(int argc, char **argv)
+ 	if (on("uvm.look", false))
+ 		services[DNS].argv[2] = "--look";
+ 	services[DISKS].enabled = on("uvm.disks", true);
+-	static char layers[8];
++	static char layers[8], line[64];
++	if (bootarg("uvm.line", line, sizeof line))
++		services[AGENT] = (struct service){agent_main, {SELF, "agent", "--no-vsock", "--mux", line}, .enabled = true};
+ 	if (services[DISKS].enabled && bootarg("uvm.layers", layers, sizeof layers)) {
+-		services[AGENT].argv[6] = "--layers";
+-		services[AGENT].argv[7] = layers;
++		add_arg(&services[AGENT], "--layers");
++		add_arg(&services[AGENT], layers);
+ 	}
+ 	in_parts = signature_in_parts();
+ 	if (in_parts && on("uvm.hold", false))
+-		services[AGENT].argv[services[AGENT].argv[6] ? 8 : 6] = "--signature";
++		add_arg(&services[AGENT], "--signature");
+ 	services[SHELL].enabled = on("uvm.shell", false);
+ 	char later[16];
+ 	uint64_t wait = bootarg("uvm.later", later, sizeof later) ? now_ns() + strtoull(later, NULL, 10) * 1000000 : 0;
+@@ -660,7 +721,7 @@ int init_main(int argc, char **argv)
+ 		mark("services");
+ 	}
+ 	pthread_t rest;
+-	bool beside = gate >= 0 && !wait && services[NET].enabled && on("uvm.beside", true) && pthread_create(&rest, NULL, start_net, NULL) == 0;
++	bool beside = gate >= 0 && !wait && services[NET].enabled && !services[NET].run && on("uvm.beside", true) && pthread_create(&rest, NULL, start_net, NULL) == 0;
+ 	if (gate >= 0 && !beside)
+ 		start_all();
+ 	fill_data();
+@@ -691,7 +752,9 @@ int init_main(int argc, char **argv)
+ 		}
+ 		start_all();
+ 		if (!written) {
+-			int f = open(DATA "/private/var/run/uvm-init.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
++			char report[64];
++			snprintf(report, sizeof report, "%s/private/var/run/uvm-init.txt", data_at);
++			int f = open(report, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+ 			if (f >= 0) {
+ 				(void)!write(f, marks, marks_len);
+ 				close(f);
+diff --git a/vmm/guest/lookup.c b/vmm/guest/lookup.c
+index 20cf5579..f21abd15 100644
+--- a/vmm/guest/lookup.c
++++ b/vmm/guest/lookup.c
+@@ -5,6 +5,8 @@
+  *                    to its port 80 is open and an HTTP request is answered; tries until then.
+  * Every check runs in its own process, so that one that hangs or crashes is reported as that.
+  */
++#include "uvm.h"
++
+ #include <arpa/inet.h>
+ #include <dlfcn.h>
+ #include <errno.h>
+@@ -28,9 +30,13 @@
+ 
+ static double now(void)
+ {
++#if UVM_OLD
++    return (double)uptime_ns() / 1e6;
++#else
+     struct timespec ts;
+     clock_gettime(CLOCK_MONOTONIC, &ts);
+     return (double)ts.tv_sec * 1e3 + (double)ts.tv_nsec / 1e6;
++#endif
+ }
+ 
+ static void in_child(const char *what, void (*fn)(const char *), const char *arg)
+diff --git a/vmm/guest/net.c b/vmm/guest/net.c
+index ccd1d432..ad4cd457 100644
+--- a/vmm/guest/net.c
++++ b/vmm/guest/net.c
+@@ -1,4 +1,5 @@
+ #include "net_dhcp.h"
++#include "uvm.h"
+ 
+ #include <arpa/inet.h>
+ #include <errno.h>
+@@ -546,7 +547,7 @@ static int run(const struct options *o)
+             o->is_static ? 0 : l.seconds, (double)(t1 - t0) / 1e3, (double)(t2 - t1) / 1e3,
+             (double)(t3 - t2) / 1e3, (double)(t4 - t3) / 1e3, (double)(t4 - (first ? start : t0)) / 1e3);
+ #ifdef __APPLE__
+-        snprintf(a, sizeof a, "%.3f\n", (double)clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e9);
++        snprintf(a, sizeof a, "%.3f\n", (double)uptime_ns() / 1e9);
+         write_file(RUN_READY, a);
+ #endif
+         if (o->is_static)
+diff --git a/vmm/guest/net_dhcp.c b/vmm/guest/net_dhcp.c
+index 742e6abb..865633a9 100644
+--- a/vmm/guest/net_dhcp.c
++++ b/vmm/guest/net_dhcp.c
+@@ -1,4 +1,5 @@
+ #include "net_dhcp.h"
++#include "uvm.h"
+ 
+ #include <stdlib.h>
+ #include <string.h>
+@@ -42,9 +43,13 @@ struct reply {
+ 
+ uint64_t net_now_us(void)
+ {
++#if UVM_OLD
++    return uptime_ns() / 1000;
++#else
+     struct timespec ts;
+     clock_gettime(CLOCK_MONOTONIC, &ts);
+     return (uint64_t)ts.tv_sec * 1000000 + (uint64_t)ts.tv_nsec / 1000;
++#endif
+ }
+ 
+ uint32_t net_random(void)
+diff --git a/vmm/guest/net_iokit.c b/vmm/guest/net_iokit.c
+index 4446a13f..93e8fb80 100644
+--- a/vmm/guest/net_iokit.c
++++ b/vmm/guest/net_iokit.c
+@@ -1,5 +1,6 @@
+ #ifdef __APPLE__
+ #include "net_iokit.h"
++#include "uvm.h"
+ 
+ #include <mach/mach.h>
+ #include <mach/mig_errors.h>
+@@ -14,7 +15,7 @@ mach_port_t mig_get_reply_port(void);
+ 
+ /* Two calls of XNU's osfmk/device/device.defs (subsystem 2800), written out so that IOKit and
+    CoreFoundation needn't be loaded. */
+-enum { SET_PROPERTIES = 2828, GET_MATCHING_SERVICE_BIN = 2880 };
++enum { SET_PROPERTIES = 2828, GET_MATCHING_SERVICE = 2873, GET_MATCHING_SERVICE_BIN = 2880 };
+ 
+ static const char match[] = "<dict><key>IOProviderClass</key><string>IONetworkStack</string></dict>";
+ static const char command[] =
+@@ -28,6 +29,12 @@ union match_msg {
+         mach_msg_type_number_t count;
+         char data[(sizeof match + 3) & ~3u];
+     } in;
++    struct {
++        mach_msg_header_t head;
++        NDR_record_t ndr;
++        mach_msg_type_number_t offset, count;
++        char data[(sizeof match + 3) & ~3u];
++    } in_string;
+     struct {
+         mach_msg_header_t head;
+         mach_msg_body_t body;
+@@ -57,6 +64,7 @@ union set_msg {
+ #pragma pack(pop)
+ 
+ _Static_assert(offsetof(union match_msg, in.data) == 36, "MIG layout");
++_Static_assert(offsetof(union match_msg, in_string.data) == 40, "MIG layout");
+ _Static_assert(offsetof(union match_msg, out.trailer) == 40, "MIG layout");
+ _Static_assert(offsetof(union set_msg, in.count) == 52, "MIG layout");
+ _Static_assert(offsetof(union set_msg, out.result) == 36, "MIG layout");
+@@ -107,6 +115,14 @@ int net_name_interfaces(void)
+         memcpy(m.in.data, match, sizeof match);
+         if ((kr = call(&m.in.head, io, GET_MATCHING_SERVICE_BIN, 0, sizeof m.in, sizeof m)) != KERN_SUCCESS)
+             return kr;
++#if UVM_OLD /* macOS 10.9 */
++        if (!(m.out.head.msgh_bits & MACH_MSGH_BITS_COMPLEX) && m.fail.err.RetCode == MIG_BAD_ID) {
++            m = (union match_msg){ .in_string = { .ndr = NDR_record, .count = sizeof match } };
++            memcpy(m.in_string.data, match, sizeof match);
++            if ((kr = call(&m.in_string.head, io, GET_MATCHING_SERVICE, 0, sizeof m.in_string, sizeof m)) != KERN_SUCCESS)
++                return kr;
++        }
++#endif
+         if (!(m.out.head.msgh_bits & MACH_MSGH_BITS_COMPLEX))
+             return m.fail.err.RetCode ? m.fail.err.RetCode : MIG_TYPE_ERROR;
+         stack = m.out.service.name;
+diff --git a/vmm/guest/pid1.c b/vmm/guest/pid1.c
+index 4dae8152..8b2fe44d 100644
+--- a/vmm/guest/pid1.c
++++ b/vmm/guest/pid1.c
+@@ -23,7 +23,7 @@ static int helpers = HELPERS;
+ 
+ enum {
+ 	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_write = 4, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
+-	SYS_fcntl = 92, SYS_gettimeofday = 116, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
++	SYS_fcntl = 92, SYS_sysctl = 202, SYS_gettimeofday = 116, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
+ };
+ 
+ static long call(long number, long a, long b, long c, long d, long e, long f)
+@@ -71,13 +71,25 @@ static void run(const char *path, const char *arg)
+ 	SYS(SYS_execve, path, argv, env, 0, 0, 0);
+ }
+ 
++static long sysctl_read(const char *name, size_t len, void *out, size_t *size)
++{
++	long r = SYS(SYS_sysctlbyname, name, len, out, size, 0, 0);
++#if UVM_OLD	/* macOS 10.9 has no such system call; its libc asks for the name's number first, as here */
++	int number[12];
++	size_t bytes = sizeof number;
++	if (r < 0 && SYS(SYS_sysctl, ((int[]){0, 3}), 2, number, &bytes, name, len) >= 0)
++		r = SYS(SYS_sysctl, number, bytes / sizeof *number, out, size, 0, 0);
++#endif
++	return r;
++}
++
+ /* The number after NAME= in the boot arguments, or OTHERWISE. */
+ static int choice(const char *name, int otherwise)
+ {
+ 	static char args[1024];
+ 	size_t size = sizeof args - 1;
+ 	static const char bootargs[] = "kern.bootargs";
+-	SYS(SYS_sysctlbyname, bootargs, sizeof bootargs - 1, args, &size, 0, 0);
++	sysctl_read(bootargs, sizeof bootargs - 1, args, &size);
+ 	for (const char *p = args; *p; p++) {
+ 		const char *a = name, *q = p;
+ 		while (*a && *a == *q)
+diff --git a/vmm/guest/uvm.h b/vmm/guest/uvm.h
+index b881ff43..54a21b78 100644
+--- a/vmm/guest/uvm.h
++++ b/vmm/guest/uvm.h
+@@ -1,6 +1,29 @@
+ #pragma once
+ #include <stdbool.h>
+ #include <stdint.h>
++#ifdef __APPLE__
++#include <AvailabilityMacros.h>
++#include <mach/mach_time.h>
++#include <time.h>
++#endif
++
++/* A build for macOS 10.9 to 10.15 (make old). */
++#if defined(__APPLE__) && MAC_OS_X_VERSION_MIN_REQUIRED < 110000
++#define UVM_OLD 1
++#else
++#define UVM_OLD 0
++#endif
++
++#ifdef __APPLE__
++static inline uint64_t uptime_ns(void)
++{
++#if UVM_OLD
++	return mach_absolute_time();    /* nanoseconds on Intel */
++#else
++	return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
++#endif
++}
++#endif
+ 
+ int init_main(int argc, char **argv);
+ int agent_main(int argc, char **argv);
+diff --git a/vmm/hostbase/base-spec.sh b/vmm/hostbase/base-spec.sh
+index d80d58df..a3a0872a 100755
+--- a/vmm/hostbase/base-spec.sh
++++ b/vmm/hostbase/base-spec.sh
+@@ -3,13 +3,19 @@
+ #   base-spec.sh [full|small|recovery]
+ # recovery: all of Apple's recovery system, mounted at ROOT. The disk then has its library cache unpacked and
+ # signed again, like repack.sh's and mkrecovery.sh's, but no APFS, and launchd's job list as Apple made it.
++# Up to macOS 10.15 there is no such cache, and process 1 writes to the system volume: it gets free space, and our
++# programs come from guest/build/old (make old).
+ # full: all of the host's system. For a VM that reads the host's files as it runs, where a file costs nothing.
+ # small: command line tools, their libraries and what those read. For an image that is copied.
+ # Env: ROOT (the system to take from, default the running one), GUEST (our guest programs, vmm/guest/build),
+ # EXTRA (a file with more lines for the spec), WARM (the list of what process 1 reads ahead, default guest/warm/BUILD.txt).
+ set -euo pipefail
+ here=$(cd "$(dirname "$0")" && pwd)
+-root=${ROOT:-} guest=${GUEST:-$here/../guest/build}
++root=${ROOT:-} old=
++if [ "${1:-}" = recovery ]; then
++  case $(sed -n '/<key>ProductVersion</{n;s/.*<string>\(.*\)<.*/\1/p;}' "$root/System/Library/CoreServices/SystemVersion.plist" 2> /dev/null) in 10.*) old=1 ;; esac
++fi
++guest=${GUEST:-$here/../guest/build${old:+/old}}
+ line() { local IFS=$'\t'; printf '%s\n' "$*"; }
+ tree() { [ ! -d "$root$1" ] || line tree "$root$1" "${2:-$1}"; }
+ file() { [ ! -f "$root$1" ] || line file "$root$1" "$1"; }
+@@ -28,8 +34,9 @@ ours() {
+ line volume uvm
+ if [ "${1:-}" = recovery ]; then
+   line tree "$root" / all
++  [ -z "$old" ] || line room 1024
+   line drop /System/Library/dyld
+-  line cache "$root/System/Library/dyld" /System/Library/dyld
++  if [ -z "$old" ] || [ -d "$root/System/Library/dyld" ]; then line cache "$root/System/Library/dyld" /System/Library/dyld; fi
+   line drop /.fseventsd
+   ours; exit
+ fi
+diff --git a/vmm/hostbase/hostbase.sh b/vmm/hostbase/hostbase.sh
+index b55e13f2..3af65448 100755
+--- a/vmm/hostbase/hostbase.sh
++++ b/vmm/hostbase/hostbase.sh
+@@ -6,7 +6,7 @@
+ #   hostbase.sh stop VMDIR
+ # DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file taken.
+ # Env: BUILD (refuse a Mac with another build of macOS, such as 24H241), those of ci/direct-boot.sh (CPUS, MEM, NET, NETKEY, BOOT_ARGS ...), CACHE (where maps are kept, one for each
+-# version of macOS), KERNEL (a kernel collection to use in place of the host's), CACHE_HASHES (later: the library cache's signature in two parts,
++# version of macOS), KERNEL (a kernel collection to use in place of the host's, or the packed kernel of macOS up to 10.15), CACHE_HASHES (later: the library cache's signature in two parts,
+ # for a VMM that starts the kernel itself; code: in one; hostfs.c has more).
+ set -euo pipefail
+ here=$(cd "$(dirname "$0")" && pwd)
+@@ -34,7 +34,13 @@ make_base() { # KIND WHAT DIR
+       xargs -0 shasum -a 256 | LC_ALL=C sort -k2 > "$new/sources.sha256"
+     rm "$new/disk.map"
+   fi
+-  [ "$1" = map ] || { cp "$kernel" "$new/boot.kc"; chmod u+w "$new/boot.kc"; }
++  if [ "$1" != map ]; then
++    case $(head -c 4 "$kernel" | od -An -tx1 | tr -d ' ') in
++      636f6d70|cafebabe) python3 "$here/../tools/unpack-kernel.py" "$kernel" "$new/boot.kc" ;;
++      *) cp "$kernel" "$new/boot.kc" ;;
++    esac
++    chmod u+w "$new/boot.kc"
++  fi
+   { printf '{"format": 1, "macOS": "%s", "build": "%s", "arch": "%s", "files": "%s", "volume": "%s",\n' \
+       "$(version ProductVersion)" "$(version ProductBuildVersion)" "$(uname -m)" "$2" "$(field volume "$new/disk.json")"
+     printf ' "kernel": {"path": "%s", "sha256": "%s"},\n' "$kernel" "$(shasum -a 256 "$kernel" | cut -c1-64)"
+diff --git a/vmm/hostbase/hostfs.c b/vmm/hostbase/hostfs.c
+index b25e78cc..d7e3f355 100644
+--- a/vmm/hostbase/hostfs.c
++++ b/vmm/hostbase/hostfs.c
+@@ -10,6 +10,7 @@
+  *
+  * SPEC is a list of lines with fields separated by tabs; a later line replaces what an earlier one made:
+  *   volume NAME
++ *   room MEGABYTES                    free space, for a guest that writes to its own copy of the disk
+  *   tree HOST_FOLDER GUEST_FOLDER [all]  everything below, on the same volume, that everyone may read,
+  *                                     or with "all" that we may
+  *   file HOST_FILE GUEST_FILE [MODE]  owned by root
+@@ -65,6 +66,7 @@ struct item {
+ };
+ 
+ static char volume[256] = "uvm";
++static uint32_t room;           /* in blocks */
+ static struct item *root;
+ static bool all_root;
+ static bool changed_cache;      /* an image with changed code of Apple's says so, in /usr/local/uvm/changed and in what's printed */
+@@ -567,6 +569,8 @@ static void read_spec(const char *path)
+ 			die("%s:%d: a field is missing", path, number);
+ 		if (!strcmp(what, "volume"))
+ 			snprintf(volume, sizeof volume, "%s", a);
++		else if (!strcmp(what, "room"))
++			room = (uint32_t)strtoul(a, NULL, 10) * ((1u << 20) / BLOCK);
+ 		else if (!strcmp(what, "tree") || !strcmp(what, "cache")) {
+ 			if (stat(a, &st) < 0 || !S_ISDIR(st.st_mode))
+ 				die("%s:%d: no folder %s", path, number, a);
+@@ -1194,7 +1198,7 @@ static void make_disk(void)
+ 	uint32_t ext_at = cat_at + cat_blocks, map_at = ext_at + 1, total = map_at + 1, map_blocks;
+ 	do
+ 		map_blocks = (total + 8 * BLOCK - 1) / (8 * BLOCK);
+-	while (total != map_at + map_blocks + 1 && (total = map_at + map_blocks + 1));
++	while (total != map_at + map_blocks + room + 1 && (total = map_at + map_blocks + room + 1));
+ 
+ 	be16(&vh, 0x482b);
+ 	be16(&vh, 4);
+@@ -1207,8 +1211,8 @@ static void make_disk(void)
+ 	be32(&vh, nfolders);
+ 	be32(&vh, BLOCK);
+ 	be32(&vh, total);
+-	be32(&vh, 0);
+-	be32(&vh, 0);
++	be32(&vh, room);
++	be32(&vh, room ? map_at + map_blocks : 0);
+ 	be32(&vh, BLOCK);
+ 	be32(&vh, BLOCK);
+ 	be32(&vh, id);
+@@ -1228,6 +1232,8 @@ static void make_disk(void)
+ 	memset(bits, 0xff, total / 8);
+ 	if (total % 8)
+ 		bits[total / 8] = (uint8_t)(0xff00 >> total % 8);
++	for (uint32_t i = map_at + map_blocks; i < total - 1; i++)
++		bits[i / 8] &= (uint8_t)~(0x80 >> i % 8);
+ 	put(volume_at + (uint64_t)map_at * BLOCK, bits, (size_t)map_blocks * BLOCK);
+ 	put(volume_at + 1024, vh.p, vh.len);
+ 	put(volume_at + (uint64_t)total * BLOCK - 1024, vh.p, vh.len);
+diff --git a/vmm/hostbase/test_hostfs.py b/vmm/hostbase/test_hostfs.py
+index 697c15f1..45f780d4 100755
+--- a/vmm/hostbase/test_hostfs.py
++++ b/vmm/hostbase/test_hostfs.py
+@@ -37,6 +37,10 @@ class Volume:
+         assert self.v[1024:1026] == b"H+" and self.v[1024:1536] == self.v[-1024:-512]
+         self.block, self.total = struct.unpack_from(">2I", self.v, 1024 + 40)
+         assert self.block * self.total == len(self.v)
++        self.free, self.next = struct.unpack_from(">2I", self.v, 1024 + 48)
++        bits = "".join("{:08b}".format(b) for b in self.fork(1024 + 112))
++        assert "1" not in bits[self.total:] and bits[:self.total].count("0") == self.free
++        assert not self.free or bits[self.next:self.next + self.free] == "0" * self.free
+         self.cat = self.fork(1024 + 272)
+         depth, self.root, records, first, last, self.size = struct.unpack_from(">H4IH", self.cat, 14)
+         self.leaves = {}
+@@ -161,7 +165,7 @@ def main(hostfs):
+     os.chmod(src + "/private", 0o600)
+     del expect["/private"]
+     with open(work + "/spec", "w") as f:
+-        f.write("# comment\nvolume\tTest base\ntree\t%s\t/\nfile\t%s\t/sbin/launchd\t755\nlink\t/etc\tprivate/etc\ndir\t/dev\t555\n"
++        f.write("# comment\nvolume\tTest base\nroom\t5\ntree\t%s\t/\nfile\t%s\t/sbin/launchd\t755\nlink\t/etc\tprivate/etc\ndir\t/dev\t555\n"
+                 "file\t%s\t/USR/bin/[\ndrop\t/usr/bin/page\ndrop\t/nothing/here\n" % (src, src + "/usr/bin/tool", src + "/usr/bin/tool"))
+     expect.update({"/sbin": None, "/sbin/launchd": expect["/usr/bin/tool"], "/etc": b"private/etc", "/dev": None,
+                    "/usr/bin/[": expect["/usr/bin/tool"]})
+@@ -203,6 +207,7 @@ def main(hostfs):
+     disk = open(work + "/image", "rb").read()
+     assert disk == flat(work + "/map") == open(work + "/copy", "rb").read()
+     volume = Volume(disk)
++    assert volume.free == 5 * 256
+     got = {path: (mode, data) for path, mode, data in volume.tree()}
+     wrong = [k for k in set(got) | set(expect) if k not in got or k not in expect or got[k][1] != expect[k]]
+     assert not wrong, wrong
+diff --git a/vmm/hv/linux-check/include/net/ethernet.h b/vmm/hv/linux-check/include/net/ethernet.h
+index e3d0d361..59ea33c9 100644
+--- a/vmm/hv/linux-check/include/net/ethernet.h
++++ b/vmm/hv/linux-check/include/net/ethernet.h
+@@ -4,6 +4,8 @@
+ #include <sys/types.h>
+ 
+ #define ETHER_ADDR_LEN 6
++#define ETHER_CRC_LEN 4
++#define ETHER_MIN_LEN 64
+ 
+ struct ether_addr {
+ 	unsigned char octet[ETHER_ADDR_LEN];

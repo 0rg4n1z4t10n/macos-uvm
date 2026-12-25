@@ -1,8 +1,8 @@
 [
  {"version": "26.7.5", "build": "25G450", "source": {"kind": "installer", "url": "https://swcdn.apple.com/content/downloads/56/25/142-76409-A_12GDBACTIY/h1z8je5npxmtjlll9qr3pnc4gsm5b6dnmf/InstallAssistant.pkg"}},
- {"version": "26.0", "build": "25A354", "source": {"kind": "ipsw", "url": "https://updates.cdn-apple.com/2025FallFCS/fullrestores/093-37622/CE01FAB2-7F26-48EE-AEE4-5E57A7F6D8BB/UniversalMac_26.0_25A354_Restore.ipsw", "libraries": 1}, "waits": "a way to unpack Apple's encrypted disk images"},
+ {"version": "26.0", "build": "25A354", "source": {"kind": "ipsw", "url": "https://updates.cdn-apple.com/2025FallFCS/fullrestores/093-37622/CE01FAB2-7F26-48EE-AEE4-5E57A7F6D8BB/UniversalMac_26.0_25A354_Restore.ipsw", "libraries": 1}, "waits": "a copy of its installer from the Wayback Machine; Apple only has it encrypted"},
  {"version": "15.8.5", "build": "24H350", "source": {"kind": "installer", "url": "https://swcdn.apple.com/content/downloads/22/47/142-82567-A_VLNBW2YORC/8j0gj24j4tvu2yj5flu5uw1989rs4i4yjc/InstallAssistant.pkg"}},
- {"version": "15.0", "build": "24A335", "source": {"kind": "ipsw", "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/062-78489/BDA44327-C79E-4608-A7E0-455A7E91911F/UniversalMac_15.0_24A335_Restore.ipsw", "libraries": 1}, "waits": "a way to unpack Apple's encrypted disk images"},
+ {"version": "15.0", "build": "24A335", "source": {"kind": "ipsw", "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/062-78489/BDA44327-C79E-4608-A7E0-455A7E91911F/UniversalMac_15.0_24A335_Restore.ipsw", "libraries": 1}, "waits": "a copy of its installer from the Wayback Machine; Apple only has it encrypted"},
  {"version": "14.8.10", "build": "23J643", "source": {"kind": "installer", "url": "https://swcdn.apple.com/content/downloads/57/63/142-25748-A_9TJ4EWAV9X/kai6jx18zkb0vhaxe8wss69i17hx7furqv/InstallAssistant.pkg"}},
  {"version": "14.0", "build": "23A344", "source": {"kind": "ipsw", "url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-54934/0E101AD6-3117-4B63-9BF1-143B6DB9270A/UniversalMac_14.0_23A344_Restore.ipsw", "libraries": 1}},
  {"version": "13.7.8", "build": "22H730", "source": {"kind": "installer", "url": "https://swcdn.apple.com/content/downloads/09/46/093-22004-A_QNZEDC334I/phigx2zvoggml6sh79my4y51fnvgy8hix4/InstallAssistant.pkg"}, "env": {"NETKEY": ""}},
@@ -11,12 +11,12 @@
  {"version": "12.0.1", "build": "21A559", "source": {"kind": "ipsw", "url": "https://updates.cdn-apple.com/2021FCSFall/fullrestores/002-23780/D3417F21-41BD-4DDF-9135-FA5A129AF6AF/UniversalMac_12.0.1_21A559_Restore.ipsw"}, "env": {"NETKEY": ""}},
  {"version": "11.7.11", "build": "20G1443", "source": {"kind": "installer", "url": "https://swcdn.apple.com/content/downloads/10/18/047-32248-A_Y7S9K47C9M/rqg3zuwb6dkofsdilmz22awvxtq2sxwr15/InstallAssistant.pkg"}, "env": {"NETKEY": ""}},
  {"version": "11.0.1", "build": "20B29", "source": {"kind": "ipsw", "url": "https://updates.cdn-apple.com/2020FallFCS/fullrestores/001-79706/93A4C43C-2B45-47AF-84EA-794F8886B85C/UniversalMac_11.0.1_20B29_Restore.ipsw"}, "env": {"NETKEY": ""}},
- {"version": "10.15.7", "build": "19H2", "source": {"kind": "recovery", "board": "Mac-00BE6ED71E35EB86"}, "waits": "the loader for the kernels of 10.15 and older"},
- {"version": "10.14.6", "build": "18G87", "source": {"kind": "recovery", "board": "Mac-7BA5B2DFE22DDD8C", "mlb": "00000000000KXPG00"}, "waits": "the loader for the kernels of 10.15 and older"},
- {"version": "10.13.6", "build": "17G65", "source": {"kind": "recovery", "board": "Mac-7BA5B2D9E42DDD94", "mlb": "00000000000J80300"}, "waits": "the loader for the kernels of 10.15 and older"},
- {"version": "10.12.6", "build": "16G29", "source": {"kind": "recovery", "board": "Mac-77F17D7DA9285301", "mlb": "00000000000J0DX00"}, "waits": "the loader for the kernels of 10.15 and older"},
- {"version": "10.11.6", "build": "15G31", "source": {"kind": "recovery", "board": "Mac-FFE5EF870D7BA81A", "mlb": "00000000000GQRX00"}, "waits": "the loader for the kernels of 10.15 and older"},
- {"version": "10.10.5", "build": "14F27", "source": {"kind": "recovery", "board": "Mac-E43C1C25D4880AD6", "mlb": "00000000000GDVW00"}, "waits": "the loader for the kernels of 10.15 and older"},
- {"version": "10.9.5", "build": "13F34", "source": {"kind": "recovery", "board": "Mac-F60DEB81FF30ACF6", "mlb": "00000000000FNN100"}, "waits": "the loader for the kernels of 10.15 and older"},
- {"version": "10.8.5", "build": "12F45", "source": {"kind": "recovery", "board": "Mac-7DF2A3B5E5D671ED", "mlb": "00000000000F65100"}, "waits": "the loader for the kernels of 10.15 and older"}
+ {"version": "10.15.7", "build": "19H2", "source": {"kind": "recovery", "board": "Mac-00BE6ED71E35EB86"}, "limit": 120},
+ {"version": "10.14.6", "build": "18G87", "source": {"kind": "recovery", "board": "Mac-7BA5B2DFE22DDD8C", "mlb": "00000000000KXPG00"}, "limit": 120},
+ {"version": "10.13.6", "build": "17G65", "source": {"kind": "recovery", "board": "Mac-7BA5B2D9E42DDD94", "mlb": "00000000000J80300"}, "limit": 120},
+ {"version": "10.12.6", "build": "16G29", "source": {"kind": "recovery", "board": "Mac-77F17D7DA9285301", "mlb": "00000000000J0DX00"}, "limit": 120},
+ {"version": "10.11.6", "build": "15G31", "source": {"kind": "recovery", "board": "Mac-FFE5EF870D7BA81A", "mlb": "00000000000GQRX00"}, "limit": 120},
+ {"version": "10.10.5", "build": "14F27", "source": {"kind": "recovery", "board": "Mac-E43C1C25D4880AD6", "mlb": "00000000000GDVW00"}, "limit": 120},
+ {"version": "10.9.5", "build": "13F34", "source": {"kind": "recovery", "board": "Mac-F60DEB81FF30ACF6", "mlb": "00000000000FNN100"}, "limit": 120},
+ {"version": "10.8.5", "build": "12F45", "source": {"kind": "recovery", "board": "Mac-7DF2A3B5E5D671ED", "mlb": "00000000000F65100"}, "limit": 120}
 ]

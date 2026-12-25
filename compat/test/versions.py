@@ -19,7 +19,8 @@ Its times (ready, command, web, shutdown) are kept as well. A build whose entry 
 it "waits" for is only named. BOOTS=n starts each build n times (3 unless said otherwise).
 
 It starts with direct-boot.sh's own settings. If a build doesn't come up with them, it is tried again with every
-change to its kernel off, and then with each change off alone, so the result names the one that doesn't fit.
+change to its kernel off, and then with each change off alone, so the result names the one that doesn't fit. If it never comes up, a last start keeps the kernel's
+messages in BUILD.verbose.serial.log.
 
 --vmm is a checkout with vmm/ built (uvm-vmm-core and the guest programs). Needs macOS, sudo for
 the network card, and room for one base disk (KEEP=1 keeps them).
@@ -276,10 +277,14 @@ def main():
                 result["boots"], result["settings"] = boots(dict(env, **PLAIN)), "every kernel change off"
                 if result["boots"][-1]["checks"].get("command", {}).get("ok"):
                     result["runs_without"] = find_change(vm, b, base, folder, limit)
+                else:
+                    check(vm, b, base, dict(env, **dict(PLAIN, BOOT_ARGS="serial=3 -v keepsyms=1")), folder, limit, ("boot", "command"))
+                    keep(folder, out, b["build"], "verbose.")
             result["passed"] = passed(result["boots"])
         except Failed as e:
             result["error"] = str(e)
-        keep(folder, out, b["build"], "")
+        else:
+            keep(folder, out, b["build"], "")
         with open(path + ".new", "w") as f:
             json.dump(result, f, indent=1)
         os.replace(path + ".new", path)

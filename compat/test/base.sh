@@ -12,6 +12,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 field() { python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get(sys.argv[2], ""))' "$source" "$1"; }
 source=$1; mkdir -p "$2"; out=$(cd "$2" && pwd)
 make -s -C "$VMM/vmm/guest" MIN=11.0 > /dev/null; make -s -C "$VMM/vmm/hostbase"
+[ "$(field kind)" != recovery ] || make -s -C "$VMM/vmm/guest" old > /dev/null
 work=$(mktemp -d "$out/work.XXXX"); mounted=() unmount=()
 cleanup() { for m in ${unmount[@]+"${unmount[@]}"}; do sudo umount "$m" 2> /dev/null || true; done; for m in ${mounted[@]+"${mounted[@]}"}; do sudo hdiutil detach -quiet "$m" 2> /dev/null || sudo hdiutil detach -quiet -force "$m" || true; done; sudo rm -rf "$work"; }
 trap cleanup EXIT
@@ -57,10 +58,10 @@ else
   sudo mount -t hfs -o rdonly,nobrowse "$hfs" "$root"; unmount=("$root")
 fi
 [ -d "$root/System/Library" ] || { echo "no macOS system in $image:" >&2; ls "$root" >&2; exit 1; }
-kc=$root/System/Library/KernelCollections/BootKernelExtensions.kc
-[ -f "$kc" ] || kc=$(sudo find "$pre" -path '*/boot/System/Library/KernelCollections/BootKernelExtensions.kc' | head -1)
-[ -n "$kc" ] && sudo cp "$kc" "$work/boot.kc.src" && kc=$work/boot.kc.src
-sudo test -f "$kc" || { echo "no kernel collection: this version needs the loader for older kernels" >&2; exit 2; }
+kc=$(sudo find "$root/System/Library/KernelCollections" "$pre" -name BootKernelExtensions.kc 2> /dev/null | head -1)
+[ -n "$kc" ] || kc=$(sudo python3 "$here/../ci/find-kernel.py" "$root")
+echo "kernel: ${kc#"$work"}"
+sudo cp "$kc" "$work/kernel" && sudo chown "$(id -u)" "$work/kernel" && kc=$work/kernel
 sudo env ROOT="$root" KERNEL="$kc" EXTRA="${EXTRA:-}" "$VMM/vmm/hostbase/hostbase.sh" image "$out/hfs" "$files"
 sudo chown -R "$(id -u)" "$out/hfs"
 mv "$out"/hfs/{disk.img,boot.kc,image.json} "$out/"; rm -rf "$out/hfs"
