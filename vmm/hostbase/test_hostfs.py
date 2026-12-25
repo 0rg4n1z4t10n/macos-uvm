@@ -139,6 +139,9 @@ def cache(rnd, pages=700, lookup=False):
     return bytes(data) + blob
 
 
+FIXED = "5d957b87d85b2317c1012767d093342d16c5689b27109d1d950f79645f1a0fd2"
+
+
 def same_system(hostfs):
     """Two Macs with one macOS: other times and folders, names made in another order, and another version of what we add to it."""
     work = tempfile.mkdtemp()
@@ -173,6 +176,19 @@ def same_system(hostfs):
                lambda top: os.remove(top + "/usr/lib/A0"), lambda top: os.mkdir(top + "/usr/lib/new")]
     got = {system("changed%d" % i, change=c) for i, c in enumerate(changes)}
     assert len(got | {one}) == len(changes) + 1, got
+    top = work + "/fixed"
+    os.makedirs(top + "/bin/B")
+    for name, data in (("bin/tool", b"12345"), ("bin/B/a", b""), ("z", b"zz")):
+        with open(os.path.join(top, name), "wb") as f:
+            f.write(data)
+        os.chmod(os.path.join(top, name), 0o644)
+    os.symlink("tool", top + "/bin/link")
+    for name in ("", "bin", "bin/B"):
+        os.chmod(os.path.join(top, name), 0o755)
+    with open(work + "/spec", "w") as f:
+        f.write("owner\troot\ntree\t%s\t/\nsystem\n" % top)
+    fixed = json.loads(subprocess.check_output([hostfs, "map", work + "/spec", work + "/map"]))["system"]
+    assert fixed == FIXED, "hostfs makes \"system\" another way: images that a released uvm built from: host would be refused (%s)" % fixed
     print("hostfs: the same system on two Macs has one hash, whatever its times, and %d changed ones have others" % len(changes))
     shutil.rmtree(work)
 
