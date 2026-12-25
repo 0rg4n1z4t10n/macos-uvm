@@ -1,0 +1,9 @@
+{
+ "version": "10.14.6",
+ "build": "18G87",
+ "source": "recovery",
+ "when": "2026-12-25T08:32:11Z",
+ "passed": false,
+ "boots": [],
+ "error": "base.sh ended with 1: unterminated-string-initialization]\n   61 |                     {\"UVMKTRC1\", tb.numer, tb.denom, 0, 0, n_names, len};\n      |                      ^~~~~~~~~~\n1 warning generated.\nmacOS - recovery 041-94410: 480292242 bytes, 46 chunks verified\n/dev/disk20: no APFS volumes\nkernel: /system/System/Library/PrelinkedKernels/prelinkedkernel\nunpacked to 71766016 bytes of 71766016, or with a wrong checksum"
+}

@@ -1,0 +1,17 @@
+run 51750571911, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+== log
+$ /Users/runner/work/macos-uvm/macos-uvm/compat/test/base.sh {"kind": "recovery", "board": "Mac-7BA5B2DFE22DDD8C", "mlb": "00000000000KXPG00"} /Users/runner/work/macos-uvm/macos-uvm/out/work/18G87/base
+build/uvm-net: replacing existing signature
+ktrace.c:61:8: warning: initializer-string for character array is too long, array size is 8 but initializer has size 9 (including the null terminating character); did you mean to use the 'nonstring' attribute? [-Wunterminated-string-initialization]
+   61 |                     {"UVMKTRC1", tb.numer, tb.denom, 0, 0, n_names, len};
+      |                      ^~~~~~~~~~
+1 warning generated.
+ktrace.c:61:8: warning: initializer-string for character array is too long, array size is 8 but initializer has size 9 (including the null terminating character); did you mean to use the 'nonstring' attribute? [-Wunterminated-string-initialization]
+   61 |                     {"UVMKTRC1", tb.numer, tb.denom, 0, 0, n_names, len};
+      |                      ^~~~~~~~~~
+1 warning generated.
+macOS - recovery 041-94410: 480292242 bytes, 46 chunks verified
+/dev/disk20: no APFS volumes
+kernel: /system/System/Library/PrelinkedKernels/prelinkedkernel
+unpacked to 71766016 bytes of 71766016, or with a wrong checksum
+
