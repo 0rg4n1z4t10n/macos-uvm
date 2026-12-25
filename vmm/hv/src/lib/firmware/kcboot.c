@@ -776,7 +776,7 @@ tell_the_time(void)
 static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
-	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
+	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "NOT_LOADED", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
 	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "CACHE_LATER", "KILL_UNSIGNED", "AMFI", "COMMPAGE", "COMMPAGE_TEST"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
@@ -1359,6 +1359,52 @@ trim_kext_list(const uint8_t *segment)
 	fprintf(stderr, "kcboot: kext list %zu bytes, was %zu (%.0f ms)\n", now, was, (seconds() - before) * 1e3);
 }
 
+/*
+ * UVM_VMM_NOT_LOADED=BUNDLE,...: security extensions that the kernel doesn't load by itself any more: their key in the kext list
+ * gets another name of the same length. They stay in the list and can still be loaded by name.
+ */
+static void
+not_loaded(const uint8_t *segment, const char *bundles)
+{
+	static const char key[] = "<key>AppleSecurityExtension</key>";
+	uint64_t at = *(const uint64_t *)(segment + 24);
+
+	for (uint32_t i = 0; i < *(const uint32_t *)(segment + 64); i++)
+		if (strncmp((const char *)segment + 72 + 80 * i, "__info", 16) == 0)
+			at = *(const uint64_t *)(segment + 72 + 80 * i + 32);
+	if (at < KERNEL_BASE || at - KERNEL_BASE >= lowmem)
+		return;
+	char *list = gpa(at - KERNEL_BASE), *end = list + strnlen(list, *(const uint64_t *)(segment + 24) + *(const uint64_t *)(segment + 32) - at);
+	for (const char *b = bundles; *b; b += strcspn(b, ","), b += *b == ',') {
+		int len = (int)strcspn(b, ","), found = 0;
+		char *name;
+		if (len == 0 || asprintf(&name, ">%.*s</string>", len, b) < 0)
+			continue;
+		for (char *p = list; !found && (p = memmem(p, (size_t)(end - p), name, strlen(name))) != NULL; p++) {
+			char *tag = p, *from, *to;
+			while (tag > list && *tag != '<')
+				tag--;
+			while (tag > list && (tag[-1] == ' ' || tag[-1] == '\t' || tag[-1] == '\n'))
+				tag--;
+			if (tag - list < 29 || memcmp(tag - 29, "<key>CFBundleIdentifier</key>", 29) != 0)
+				continue;
+			int depth = 0;
+			for (from = tag; from > list && depth >= 0; from--)
+				depth += strncmp(from - 1, "</dict>", 7) == 0 ? 1 : strncmp(from - 1, "<dict", 5) == 0 && from[4] != '/' ? -1 : 0;
+			depth = 0;
+			for (to = tag; to < end && depth >= 0; to++)
+				depth += strncmp(to, "</dict>", 7) == 0 ? -1 : strncmp(to, "<dict", 5) == 0 && to[5] != '/' ? 1 : 0;
+			char *k = memmem(from, (size_t)(to - from), key, sizeof(key) - 1);
+			if (k != NULL) {
+				k[5] = 'X';
+				found = 1;
+			}
+		}
+		fprintf(stderr, "kcboot: %.*s %s\n", len, b, found ? "isn't loaded at the start" : "has no key to take away");
+		free(name);
+	}
+}
+
 uint64_t
 kcboot(void)
 {
@@ -1385,7 +1431,7 @@ kcboot(void)
 		exit(1);
 	}
 	bool fileset = mh[3] == MH_FILESET;
-	const uint8_t *lc = kc + 32, *kext_list = NULL;
+	const uint8_t *lc = kc + 32, *kext_list = NULL, *prelink = NULL;
 	pthread_t copier[COPY_THREADS];
 	const char *trim = getenv("UVM_VMM_TRIM"), *linkedit = getenv("UVM_VMM_LINKEDIT");
 	bool drop_linkedit = linkedit != NULL && *linkedit == '0' && strstr(config.cmdline, "keepsyms=1") == NULL;
@@ -1430,6 +1476,8 @@ kcboot(void)
 				}
 				if (strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0)
 					loaded_link[0] = vmaddr, loaded_link[1] = fileoff, loaded_link[2] = filesize;
+				if (strncmp((const char *)lc + 8, "__PRELINK_INFO", 16) == 0)
+					prelink = lc;
 				if (strncmp((const char *)lc + 8, "__PRELINK_INFO", 16) == 0 && trim != NULL && *trim == '1')
 					kext_list = lc;
 				else if (copies.count < 64) {
@@ -1463,6 +1511,8 @@ kcboot(void)
 	for (int i = 0; i < COPY_THREADS; i++)
 		if (copier[i] != 0)
 			pthread_join(copier[i], NULL);
+	if (prelink != NULL && getenv("UVM_VMM_NOT_LOADED") != NULL)
+		not_loaded(prelink, getenv("UVM_VMM_NOT_LOADED"));
 	/* UVM_VMM_LINKEDIT=0 leaves __LINKEDIT out, so the kernel has nothing to free there. */
 	if (link_size != 0) {
 		const char *why = "as usual";
