@@ -43,7 +43,7 @@ jobs:
       - name: The base disk of a VM, also written to
         run: |
           sudo modprobe hfsplus || { sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)" > /dev/null && sudo modprobe hfsplus; }
-          make -s -C vmm/hostbase && python3 vmm/hostbase/test_hostfs.py vmm/hostbase/build/hostfs | tee said && grep -q 'written to by Linux' said
+          make -s -C vmm/hostbase test | tee said && grep -q 'written to by Linux' said
       - name: Tests with the address and undefined behaviour sanitizers
         if: ${{ !cancelled() }}
         run: vmm/hv/tests/run.sh asan
