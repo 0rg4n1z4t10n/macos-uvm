@@ -817,6 +817,8 @@ keep_bootstrap(const uint8_t *kc)
 	for (uint32_t i = 0; i < ((const uint32_t *)kc)[4]; i++, lc += ((const uint32_t *)lc)[1])
 		if (((const uint32_t *)lc)[0] == LC_FILESET_ENTRY && strcmp((const char *)lc + *(const uint32_t *)(lc + 24), "com.apple.kernel") == 0)
 			header = *(const uint64_t *)(lc + 8);
+		else if (((const uint32_t *)kc)[3] == MH_EXECUTE && ((const uint32_t *)lc)[0] == LC_SEGMENT_64 && strncmp((const char *)lc + 8, "__TEXT", 16) == 0)
+			header = *(const uint64_t *)(lc + 24);
 	if (header >= KERNEL_BASE && header - KERNEL_BASE < lowmem - 0x10000) {
 		uint8_t *mh = gpa(header - KERNEL_BASE), *at = mh + 32;
 		for (uint32_t i = 0; i < ((uint32_t *)mh)[4]; i++, at += ((uint32_t *)at)[1])
