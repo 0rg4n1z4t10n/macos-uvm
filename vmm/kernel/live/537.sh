@@ -1,3 +1,3 @@
-# Large entries in the guest's tables: earlier starts with them lost their Mac. In small steps, so that the log says how far it came.
-step() { echo; echo "== $(date -u +%T) hvbench $*"; ./hvbench -t 60 "$@"; sleep 15; }
-for mb in 2 32 256 1024; do step -m $mb -b superpage-2M -r run mem; done
+# The fixed job (1000 MB used for the first time, 12 small C files compiled) with plain memory and with 2 MB blocks, in turns.
+. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
+job new+blocks j1; job new j1; job new j2; job new+blocks j2; grep -h "2 MB page" "$main"/log/vmm-*-j?.txt; cat log/rows.txt
