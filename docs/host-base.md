@@ -22,8 +22,13 @@ Pedro's two modes, beside today's recovery image from Apple:
 | Host's files, that list and the signature in two parts (**the default now**) | 2.01 s, 1.91 s |
 | Recovery | 2.03 s |
 
-  One or two starts each on a quick Mac, so 016 repeats the comparison on another. The first runs, with neither, took 8.30 and 6.79 s against 2.94 and
-  3.75 (010.log), on a slower Mac and with older settings.
+  On a second Mac, in turns with recovery (51729689984-hostbase, 016.log and 019.log): host's files 2.06, 1.93, 2.21, 2.44, 2.10 s, recovery 1.75, 1.97 s. The first runs,
+  with neither, took 8.30 and 6.79 s against 2.94 and 3.75 (010.log), on a slower Mac and with older settings.
+- **Open: programs that the kernel ends in the first second or two.** With the signature in two parts, commands may come before the kernel has the whole of it: after
+  0.2 to 0.3 s with recovery's cache, 0.5 to 1.6 s with the host's **[M]** (021.log, 022.log). A hardened program that uses a page without a hash in that time is killed.
+  Once in four starts of 019 `mount` printed nothing, probably for that reason **[E]**. Holding commands back until then (`uvm.hold=1`) makes the first one come after 4.6 and
+  4.7 s, and the signature in one part after 3.2 to 3.6 s. So the VMM now lets such programs go on (`keep_programs` in `kcboot.c`; `UVM_VMM_KILL_UNSIGNED=1` or
+  `UVM_VMM_SECURE=1` gives macOS's own rule back). Script 024 tests it.
 - **Why it was slower:** the host's library cache is six times recovery's and has seven files with other names (`dyld_shared_cache_x86_64h`), which process 1
   didn't know. It now hands over all their signatures beside the start (`vmm/guest/pid1.c`), and `vmm/guest/warm/24H241-host.txt` lists the 8.3 MB that the first
   command needs. Another build of macOS needs a list of its own (`vmm/ci/warmlist.sh BASE LIST`, one start); without one a start takes longer, nothing else.
@@ -120,7 +125,8 @@ compared only that listed the users' folders too and stopped with "too many file
 - **our own layers**, as with the recovery base.
 
 `system` doesn't read the contents, since hashing 23.5 GB takes more than 7 minutes **[M]** (014.log). macOS seals the system volume with a hash of
-everything, so on a Mac whose seal is whole the same build has the same contents.
+everything, so on a Mac whose seal is whole the same build has the same contents. Two of GitHub's Macs gave the same `system` and the same kernel for `full` and `small`,
+with a whole seal on the second **[M]** (014.log, 016.log). They start from the same image of GitHub's, so a Mac that somebody updated by hand is still to be compared.
 
 **The limit:** only a Mac with the same build can make the same base. An image that has to run on Macs with other versions uses `from: recovery`, which each Mac can
 fetch from Apple. This replaces the first plan, an image with everything in it for any Intel Mac.
@@ -134,7 +140,9 @@ from: host:small    # its command line tools
 
 `vmm/hostbase/uvm/from-host.patch` adds this to the uvm tool (for the commit in `vmm/hostbase/uvm/onto`): the base has kind `host-files`, push sends the layers and
 the recipe, pull makes the base from the puller's own files, and a start after an update of macOS stops with "build it again". Push compares the layers' files
-with the host's: it lists the host's files, hashes only those as large as a layer's file, and refuses copies.
+with the host's: it lists the host's files, hashes only those as large as a layer's file, and refuses copies. All of it worked on a Mac with a registry on the Mac itself
+**[M]** (51729689984-hostbase, 017.log and 020.log): 3.1 MB went to the registry, and the pulled image ran a program and gave its exit code. The refusal of copies is tested
+on Linux only so far **[L]**.
 
 ## Comparison
 
@@ -218,7 +226,9 @@ packed, `UVM_VMM_PAGES_LATER=5000` was on, and that Mac was slow and uneven.
 - **The threads made it about ten times slower.** They were added without a measurement on a Mac. Only about 30 s of the ten minutes were spent
   computing (kboot 077), the rest was waiting. For what isn't known yet: the reads through the mounted disk image, or the writes in any order into one file.
 - **One thread is the fastest** **[M]** (51673436211-hostbase, 011.log, recovery's 2 GB): 32 s with one, 74 with two, 63 with four, 56 with eight. From Apple's
-  packed image it takes 51 s, so unpacking it first is right. With hashing on the way, the first and coldest copy took 63 s; not compared fairly yet.
+  packed image it takes 51 s, so unpacking it first is right.
+- **The hashes cost nothing that shows** (51729689984-hostbase, 018.log, one thread, in turns): without them 98.8, 24.9, 18.4 and 15.1 s, with them, made on the way, 82.5 and
+  25.0 s. The first of each is slow whatever it does. Four threads took 18 and 131 s, so one stays the default.
 - It happens once for each macOS version on a Mac. Every image after that starts from a clone of the base, which takes no time.
 
 ### What HFS+ can't do
@@ -255,6 +265,9 @@ Scripts are in `vmm/hostbase/live`; a push to `vmm/hostbase/ci/session-on` start
 | 010 | The host's own kernel with recovery's files, live mode against recovery's base | done |
 | 011 | What the time to make the disk goes into. No VM | done |
 | 013, 014 | Listing with threads, the signature in two parts, the list to read ahead, a copy of the small set | done |
-| 016 | The same base and the same times on a second Mac | next |
-| 017 | uvm with `from: host`: build, push to a registry on the Mac itself, pull, run | next |
+| 016, 019 | The same base and the same times on a second Mac | done |
+| 017, 020 | uvm with `from: host`: build, push to a registry on the Mac itself, pull, run | done but for the refusal of copies |
+| 018 | The base disk with and without hashes | done |
+| 021, 022 | Programs that end early while the signature is incomplete | done |
+| 024, 025 | The VMM's change for that, and all of uvm again | next |
 | 001 | What an Intel Mac has. No VM | waiting |
