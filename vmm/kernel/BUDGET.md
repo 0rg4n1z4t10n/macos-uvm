@@ -303,7 +303,7 @@ A traced start of 1.21 s with `uvm-mem` on the average Mac (`544`, `trace-new+ke
 | | ms | What to do |
 |---|---|---|
 | Our VMM | 160 | 138 of it until the collection is in memory. Mapping isn't what costs: 32 blocks take 0.2 ms (`hvmap steps`, `547`), and the file 10 to 14 ms. Trimming the kext list takes 30 to 50 ms on one thread meanwhile |
-| The kernel, to process 1 | 651 | 150 of it every processor but one waited for that one to read the clock chip, in spite of `UVM_VMM_CLOCK_LATER=1`: the platform's driver asks a second time. A change that has the VMM answer works in our own kernel, but **doesn't find its place in Apple's** (`546`: all starts were the same), so nothing is gained yet; `549` looks for the reason |
+| The kernel, to process 1 | 651 | 150 of it every processor but one waited for that one to read the clock chip, in spite of `UVM_VMM_CLOCK_LATER=1`: the platform's driver asks a second time. A change that has the VMM answer works in our own kernel, but didn't find its place in Apple's (`546`: all starts were the same): there `clock_initialize_calendar` has no call to `PEGetUTCTimeOfDay`, most likely because the compiler put its few lines inside. `kcclock.c` handles that form, tested on Linux on code written like it; `551` tries it on Apple's kernel |
 | Process 1 | 93 | |
 | To the agent | 125 | |
 | To its answer | 134 | |

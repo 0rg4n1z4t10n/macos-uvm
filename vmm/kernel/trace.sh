@@ -103,6 +103,7 @@ as() {
       tables) env+="UVM_VMM_FRESH_TABLES=1"$'\n' ;;
       ask) env+="UVM_VMM_CLOCK_ASK=1"$'\n' ;;
       leaves) args+=" hcalls=0" ;;
+      trim) env+="UVM_VMM_SLIDE=0"$'\n'; args+=" hcalls=0" ;;
       slide) env+="UVM_VMM_SLIDE=0"$'\n' ;;
       panic) env+="UVM_VMM_FRESH_PANIC=1"$'\n' ;;
       kld) env+="UVM_VMM_KEEP_KLD=1"$'\n' ;;
@@ -124,7 +125,7 @@ as() {
   [ "$args" = "$bootargs" ] || env+="BOOT_ARGS=$args"$'\n'
   [ -z "$set" ] || env+="UVM_VMM_SET=${set#,}"
 }
-try() { local env line; as "$1" || return; ( while IFS= read -r line; do [ -n "$line" ] && export "${line?}"; done <<< "$env"; if [ -n "${KIND:-}" ]; then traced "$1-$2" "$KIND"; else plain "$1-$2"; fi ); }
+try() { local env line; as "$1" || return; [ $((${#1} + ${#2})) -le 22 ] || { echo "ROW $1-$2: the name is too long for the path of a socket"; return 1; }; ( while IFS= read -r line; do [ -n "$line" ] && export "${line?}"; done <<< "$env"; if [ -n "${KIND:-}" ]; then traced "$1-$2" "$KIND"; else plain "$1-$2"; fi ); }
 # KIND=prof, kt or both: traced starts instead.
 # lists NAME...: one start for each that writes the list for ahead; it stays up until the put-off page structs are set up too.
 lists() { local n; for n in "$@"; do HOLD=8 try "touched+$n" "${TURN:-}0"; sudo chmod a+r "touched-$n.txt"; wc -l "touched-$n.txt"; done; }

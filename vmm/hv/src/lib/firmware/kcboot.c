@@ -39,6 +39,7 @@
 #include <xhyve/vmm/vmm_mem.h>
 #include <xhyve/firmware/kcboot.h>
 #include <xhyve/firmware/kcprep.h>
+#include <xhyve/firmware/kcclock.h>
 #include <xhyve/firmware/kcsym.h>
 #include <xhyve/firmware/kctrim.h>
 #include <xhyve/firmware/ready.h>
@@ -624,27 +625,32 @@ clock_later(const uint8_t *kc, size_t kc_size)
 /*
  * The two waits aren't all of it: clock_initialize_calendar() then asks PEGetUTCTimeOfDay() for the time, and the platform's driver waits for the
  * clock's again (UVM_VMM_CLOCK_ASK=1 leaves it so). That one call goes to a few instructions in the unused end of the kernel's text instead, which say SECS.
+ * Apple's build has PEGetUTCTimeOfDay() inside clock_initialize_calendar(), so there the platform's driver is replaced for that one use (kcclock.c).
  */
 static void
 clock_from_us(const uint8_t *kc, size_t kc_size, uint32_t secs)
 {
 	/* xorl %eax, %eax; movl %eax, (%rsi); movl $secs, %eax; movq %rax, (%rdi); ret */
 	uint8_t code[] = {0x31, 0xc0, 0x89, 0x06, 0xb8, 0, 0, 0, 0, 0x48, 0x89, 0x07, 0xc3}, *call = NULL;
-	uint64_t start, end, asked, asked_end = 0, text = 0, room = 0;
+	uint64_t start, end, asked, asked_end, text = 0, room = 0;
+	const char *why = "no such symbols";
 
 	if (kc_symbol_range(kc, kc_size, kernel_header(kc), "_clock_initialize_calendar", &start, &end) &&
 	    kc_symbol_range(kc, kc_size, kernel_header(kc), "_PEGetUTCTimeOfDay", &asked, &asked_end) &&
-	    start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x4000 && (room = text_end(kc, start, sizeof(code), &text)) != 0)
-		call = call_to(start, end, asked);
+	    start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x4000 &&
+	    asked >= KERNEL_BASE && asked_end - KERNEL_BASE <= lowmem && asked_end - asked < 0x1000) {
+		why = (room = text_end(kc, start, KC_TIME_ROOM, &text)) == 0 ? "no room" : NULL;
+		if (room != 0 && (call = call_to(start, end, asked)) == NULL)
+			why = kc_time_inline((struct kc_code){ gpa(asked - KERNEL_BASE), asked_end - asked, asked },
+			    (struct kc_code){ gpa(start - KERNEL_BASE), end - start, start }, gpa(room - KERNEL_BASE), room, secs);
+	}
 	if (call != NULL) {
 		int32_t to = (int32_t)(room - (start + (uint64_t)(call - (uint8_t *)gpa(start - KERNEL_BASE)) + 5));
 		memcpy(code + 5, &secs, 4);
 		memcpy(gpa(room - KERNEL_BASE), code, sizeof(code));
 		memcpy(call + 1, &to, 4);
 	}
-	fprintf(stderr, "kcboot: the kernel %s\n", call != NULL ? "gets its first time from us" :
-	    asked_end == 0 ? "asks the clock's driver for the time: no such symbols" : room == 0 ? "asks the clock's driver for the time: no room" :
-	    "asks the clock's driver for the time: no single call");
+	fprintf(stderr, "kcboot: the kernel %s%s\n", why == NULL ? "gets its first time from us" : "asks the clock's driver for the time: ", why == NULL ? "" : why);
 }
 
 static void

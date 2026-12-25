@@ -1,2 +1,2 @@
-first=535  # memory in 2 MB pages
+first=551  # a slow Mac for uvm-mem
 setup=""
