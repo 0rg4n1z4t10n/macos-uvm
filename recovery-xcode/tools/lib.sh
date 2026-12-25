@@ -51,11 +51,11 @@ tolaunchd() {
 }
 
 # simvm: the VM from the boot disk BOOT (all) with Xcode's layer (and the layer SYSLIB for
-# /System/Library, if set), launchd and the disks, unless it already runs
+# /System/Library, if set; IOSDISK: another disk with iOS than this Mac's own), launchd and the disks, unless it already runs
 simvm() {
   g -t 10 "[ -d /uvm/Xcode.app/Contents ] && [ -d /uvm/runtime/Library ]" > /dev/null 2>&1 && return
   down > /dev/null 2>&1
-  up "${BOOT:-all}" ${SYSLIB:+"$SYSLIB/disk.map:ro"} xcode/disk.map:ro "$("$T/runtimedisk.sh"):ro" work.dmg || return
+  up "${BOOT:-all}" ${SYSLIB:+"$SYSLIB/disk.map:ro"} xcode/disk.map:ro "${IOSDISK:-$("$T/runtimedisk.sh")}:ro" work.dmg || return
   put "$X/guest/mounts.sh" && g /tmp/mounts.sh || return
   tolaunchd || return
   local t=$SECONDS; g -t 120 /usr/local/uvm/setup.sh || return; echo "set up in $((SECONDS - t)) s"

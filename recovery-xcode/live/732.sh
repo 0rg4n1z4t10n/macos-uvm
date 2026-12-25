@@ -1,14 +1,8 @@
-# The iPhone's first start in a new VM, three ways. renamed: the iPhone from the Mac, with its app database under the name that root's Simulator looks for; log: the disk of 723 without the logging service, the VM's and iOS's; off: that disk without the 71 services no test needs.
+# iOS's files as a map, read through the Mac's file cache, in place of its raw disk: two iPhone starts from 723's disk, each in a new VM, the second with the cache filled by the first.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-for v in renamed log off; do
-  from=warm.dmg; [ $v = renamed ] && from=fresh.dmg
-  down > /dev/null 2>&1; cp -c $from work.dmg; simvm > /dev/null || { echo "$v: no VM"; continue; }
-  g 'rm -f /private/var/tmp/com.apple.CoreSimulator.SimDevice.*/disabled*.plist'
-  l=; [ $v = log ] && l=com.apple.diagnosticd; [ $v = off ] && l=$(cat ios-off.txt)
-  [ $v = renamed ] && g 'cd /uvm/root/Library/Developer/CoreSimulator/Devices/*-*-*/data/var/db/lsd && for f in com.apple.LaunchServices-*; do mv $f System-$f; mv SystemDataOnly-$f SystemDataOnly-System-$f; done; ls'
-  [ -n "$l" ] && g "for d in /uvm/root/Library/Developer/CoreSimulator/Devices/*-*-*; do t=/private/var/tmp/com.apple.CoreSimulator.SimDevice.\${d##*/}; mkdir -p \$t; f=\$t/disabled.plist; { echo '<plist version=\"1.0\"><dict>'; for s in $(tr '\n' ' ' <<< "$l"); do echo \"<key>\$s</key><true/>\"; done; echo '</dict></plist>'; } > \$f; plutil -lint \$f; done"
-  [ $v = log ] && g 'launchctl bootout system/com.apple.diagnosticd'
-  g -t 900 "WAIT=600 /usr/local/uvm/simboot.sh" > "log/boot732-$v.txt"
-  echo "== $v: $(grep -E '^boot' "log/boot732-$v.txt" | tr '\n' ' ')"; g 'cd /uvm/root/Library/Developer/CoreSimulator/Devices/*-*-*/data/var/db/lsd && ls -lT; uptime'
-  sed -n '/processor time/,/== Core/p' "log/boot732-$v.txt" | sed -n 2,7p | sed -E 's|/.*/||' | cut -c1-70
+down > /dev/null 2>&1; "$T/runtimedisk.sh" > /dev/null; "$T/mkmap.sh" ios runtime 2>&1 | tail -2 | cut -c1-250; export IOSDISK=ios/disk.map
+for r in 1 2; do
+  down > /dev/null 2>&1; cp -c warm.dmg work.dmg; simvm > /dev/null || { savelogs 732; exit 1; }
+  g -t 900 "WAIT=700 /usr/local/uvm/simboot.sh" > "log/boot732-$r.txt"
+  echo "== $r: $(grep -E '^boot' "log/boot732-$r.txt" | tr '\n' ' ')"; sed -n '/where the time/,/== phases/p' "log/boot732-$r.txt" | cut -c1-140 | head -30
 done

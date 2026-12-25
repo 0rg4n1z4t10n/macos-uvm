@@ -15,7 +15,6 @@ mkdir -p "$out"; : > "$out/plan"
 plan() { line "$@" >> "$out/plan"; }
 disk() { local name=$1 part; shift; { line volume "$name"; for part in "$@"; do $part; done; } > "$out/$name.spec"; plan map "$name" "$out/$name.spec"; }
 guest_part() { guest_scripts /guest; }
-runtime_files() { line tree "$(mount | awk -v at="/iOS_$IOS_BUILD\$" '$3 ~ at {print $3; exit}')" / all; line drop /.fseventsd; }
 for what in $PARTS; do case $what in
   base) base_extra "$out/base" cache jobs added > "$out/base.extra"; plan base "$out/base.extra" ;;
   xcode) disk uvmxcode xcode_files ;;
