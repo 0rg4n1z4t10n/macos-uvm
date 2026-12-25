@@ -24,12 +24,12 @@ come from Wikipedia and The Apple Wiki, and from Apple's own list for 2024 on. T
 | Major | Processors | Oldest build | Can it be had? | Newest build | Can it be had? |
 |---|---|---|---|---|---|
 | 27 | Apple silicon | 27.0, 26A428, 2026-09-14 | installer, restore image | 27.3.1, 26C91, 2026-12-21 | installer, restore image |
-| 26 | both | 26.0, 25A354, 2025-09-15 | **installer, from the Wayback Machine (4)**; Apple's restore image is encrypted (1) | 26.7.5, 25G450, 2026-12-21 | installer |
-| 15 | both | 15.0, 24A335, 2024-09-16 | **installer, from the Wayback Machine (4)**; Apple's restore image is encrypted (1) | 15.8.5, 24H350, 2026-12-21 | installer |
-| 14 | both | 14.0, 23A344, 2023-09-26 | **installer, from the Wayback Machine (4)**, or Apple's restore image (2) | 14.8.10, 23J643, 2026-12-21 | installer |
-| 13 | both | 13.0, 22A380, 2022-10-24 | **installer, from the Wayback Machine (4)**, or Apple's restore image (2) | 13.7.8, 22H730, 2025-08-20 | installer |
-| 12 | both | 12.0.1, 21A559, 2021-10-25 | **installer, from the Wayback Machine (4)**, or Apple's restore image (2) | 12.7.6, 21H1320, 2024-07-29 | installer |
-| 11 | both | 11.0.1, 20B29, 2020-11-12 | **installer, from the Wayback Machine (4)**, or Apple's restore image (2) | 11.7.11, 20G1443, 2026-02-02 | installer |
+| 26 | both | 26.0, 25A354, 2025-09-15 | **whole update, at Apple (4)** | 26.7.5, 25G450, 2026-12-21 | installer |
+| 15 | both | 15.0, 24A335, 2024-09-16 | **whole update, at Apple (4)** | 15.8.5, 24H350, 2026-12-21 | installer |
+| 14 | both | 14.0, 23A344, 2023-09-26 | **whole update, at Apple (4)**, or its restore image (2) | 14.8.10, 23J643, 2026-12-21 | installer |
+| 13 | both | 13.0, 22A380, 2022-10-24 | **whole update, at Apple (4)**, or its restore image (2) | 13.7.8, 22H730, 2025-08-20 | installer |
+| 12 | both | 12.0.1, 21A559, 2021-10-25 | **whole update, at Apple (4)**, or its restore image (2) | 12.7.6, 21H1320, 2024-07-29 | installer |
+| 11 | both | 11.0.1, 20B29, 2020-11-12 | **whole update, at Apple (4)**, or its restore image (2) | 11.7.11, 20G1443, 2026-02-02 | installer |
 | 10.15 | Intel | 10.15, 19A583, 2019-10-07 | no (5); oldest offered 10.15.3 (19D2064) | 10.15.8, 19H2036, 2026-02-02 | 10.15.7 installer (19H15) and the 2022-005 update; no address found for 10.15.8 |
 | 10.14 | Intel | 10.14, 18A391, 2018-09-24 | no (5); oldest offered 10.14.4 (18E2034) | 10.14.6 with 2021-005, 18G9323, 2021-07-21 | installer (18G103) and the update |
 | 10.13 | Intel | 10.13, 17A365, 2017-09-25 | no (6); oldest offered 10.13.4 (17E199) | 10.13.6 with 2020-006, 17G14042, 2020-11-12 | installer (17G66) and the update |
@@ -51,7 +51,10 @@ come from Wikipedia and The Apple Wiki, and from Apple's own list for 2024 on. T
    for both processors, and in 11.0.1 the Intel library cache. 12.0.1 and 14.0 are built the same way by their list of contents (inferred). It is the only way
    left at Apple to the first Intel builds of 11 to 14, since their installers are gone from its servers.
 3. The App Store's packages of these two still answer, but they are encrypted and of no use.
-4. Apple's own `InstallAssistant.pkg`, taken down by Apple but kept by the Wayback Machine at Apple's address. See "First builds" below.
+4. **Apple still serves the whole update of these builds**, though their installers are gone: a zip of 11 to 17 GB, the same one that the installer carries inside. The addresses are in the lists of
+   [The Apple Wiki](https://theapplewiki.com/wiki/OTA_Updates/Mac), one page for each version from 11.0.1 on, in the rows without a prerequisite. `compat/ci/base-from-zip.py` reads only the Intel
+   recovery system out of it, in under a minute, and checks Apple's signature on its chunk list and every chunk ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51737036693): 26.0, 15.0, 13.0 so far). So the Wayback Machine isn't needed.
+   From 13 on, or a little before, that recovery system isn't a disk image in the zip but a "patch" to nothing, `basesystem_patches/x86_64BaseSystem.dmg`: 60 bytes of header, then the image in pbzx.
 5. Apple's address is known and answers 403, and the Wayback Machine hasn't kept the files.
 6. Not even an address is known.
 7. It was only ever in the App Store, encrypted for each buyer.

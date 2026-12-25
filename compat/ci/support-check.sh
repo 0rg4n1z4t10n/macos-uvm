@@ -9,4 +9,4 @@ if [ "${url##*.}" = zip ]; then zip=$url; else
   7z x -y -os s.dmg > /dev/null; rm s.dmg
   zip=$(find s -name '*.zip' -path '*MacSoftwareUpdate*' | head -1)
 fi
-time python3 -I "$here/base-from-zip.py" "$zip" base.dmg && rm -rf s && dmg2img base.dmg raw | tail -2 && 7z l raw | grep -E "Type|Method|Name|SystemVersion.plist|BootKernelExtensions.kc$" | head -20
+time python3 -I "$here/base-from-zip.py" "$zip" base.dmg && rm -rf s && dmg2img base.dmg raw | tail -2 && 7z l raw > list; grep -m2 -E "^Type" list; grep -E "/SystemVersion.plist$|BootKernelExtensions.kc$" list; [ -s raw ]
