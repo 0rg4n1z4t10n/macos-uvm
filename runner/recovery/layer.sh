@@ -17,7 +17,14 @@ sha=$(printf '%s' "$json" | grep -o 'BEGIN SHA osx-x64 -->[0-9a-f]\{64\}' | head
 [ -n "$ver" ] && [ -n "$sha" ] || { echo "layer: cannot read the runner release" >&2; exit 1; }
 tgz=$(mktemp -d)/runner.tgz
 curl -fsSL --retry 5 -o "$tgz" "https://github.com/actions/runner/releases/download/v$ver/actions-runner-osx-x64-$ver.tar.gz"
-[ "$(openssl dgst -sha256 -r "$tgz" | cut -c1-64)" = "$sha" ] || { echo "layer: checksum mismatch" >&2; exit 1; }
+# Recovery has no openssl and its shasum lacks Perl's modules; macOS's md5 computes SHA-256 when called sha256.
+sum=$( { openssl dgst -sha256 -r "$tgz" || shasum -a 256 "$tgz" || sha256sum "$tgz" || (exec -a sha256 /sbin/md5 -q "$tgz"); } 2> /dev/null | cut -c1-64)
+if printf '%s' "$sum" | grep -qE '^[0-9a-f]{64}$'; then
+  [ "$sum" = "$sha" ] || { echo "layer: checksum mismatch" >&2; exit 1; }
+  echo "layer: checksum of the runner's archive checked"
+else
+  echo "layer: no SHA-256 tool here, so the archive is checked only by HTTPS from github.com and gzip's CRC; uvm push --dry-run lists every file's hash"
+fi
 rm -rf "$dir/actions-runner" "$dir/tools"; mkdir -p "$dir/actions-runner"
 tar -xzf "$tgz" -C "$dir/actions-runner"; rm -f "$tgz"
 echo "layer: actions runner $ver"

@@ -60,6 +60,17 @@ grep -E "^(base|services|layer files|disk )" "$work/dry.txt"
 check "push --dry-run accepts it" '[ $st = 0 ]'
 grep "^  /" "$work/dry.txt" | grep -vE "^  /(actions-runner|tools|licenses)/|^  /(jobs|jobs\.d/[^ ]+|uvm-layer\.json|[a-z-]+\.sh) \(" | sed 's/^/INFO: also in the layer:/' | head -20
 check "nothing in the layer looks like Apple's" '! grep -E "^  /(System|usr|Library)/|dyld_shared_cache|\.framework/" "$work/dry.txt" | grep -q .'
+# The runner's files in the layer are those of GitHub's archive, checked here on the Mac against the release's SHA-256
+# (the build VM may have no SHA-256 tool).
+ver=$(sed -n 's/^.*layer: actions runner \([0-9.]*\)$/\1/p' "$work/build.log" | head -n1)
+api=$(curl -fsSL ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} "https://api.github.com/repos/actions/runner/releases/tags/v$ver" | sed 's/\\u003e/>/g')
+want=$(printf '%s' "$api" | grep -o 'BEGIN SHA osx-x64 -->[0-9a-f]\{64\}' | head -n1 | sed 's/.*-->//')
+mkdir "$work/runner" && curl -fsSL -o "$work/runner.tgz" "https://github.com/actions/runner/releases/download/v$ver/actions-runner-osx-x64-$ver.tar.gz"
+check "the runner's archive $ver matches the release's SHA-256 (on the Mac)" '[ -n "$want" ] && [ "$(shasum -a 256 "$work/runner.tgz" | cut -c1-64)" = "$want" ]'
+tar -xzf "$work/runner.tgz" -C "$work/runner"
+(cd "$work/runner" && find . -type f -print0 | xargs -0 shasum -a 256) | while read -r h f; do echo "  /actions-runner/${f#./} ${h:0:12}"; done | sort > "$work/runner.want"
+sed -n 's|^\(  /actions-runner/.*\) ([0-9]* bytes, sha256 \([0-9a-f]*\))$|\1 \2|p' "$work/dry.txt" | sort > "$work/runner.got"
+check "every file of the archive is in the layer, unchanged ($(wc -l < "$work/runner.want" | tr -d ' ') files)" '[ -s "$work/runner.want" ] && [ -z "$(comm -23 "$work/runner.want" "$work/runner.got")" ]'
 check "the layer has the runner's, .NET's and Node's licences" \
   'for f in actions-runner dotnet-runtime dotnet-runtime-third-party-notices node; do grep -q "^  /licenses/$f.txt " "$work/dry.txt" || exit 1; done'
 
