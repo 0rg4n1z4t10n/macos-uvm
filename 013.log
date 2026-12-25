@@ -1,0 +1,148 @@
+== 13
+prepared after 0 s
+ROW three          2.65 2.99 2.95 | guest: start 2.134403 process-1 1.591534 init 1.735362 mounted 2.137383 services 2.152105 data 2.196231 net 2.397 agent start 2.204872 listen 2.209965 now 2.217433
+kcboot: kext list 222462 bytes, was 4326396 (39 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER homebrew: 67 MB on disk
+LAYER homebrew: made in 16 s
+== homebrew 
+FAIL setup status 1
+  | /Volumes/homebrew/bin/homebrew-setup: line 20: /.dockerenv: Read-only file system
+PASS version 1.00 s: Homebrew >=4.3.0 (shallow or no git repository)
+FAIL config status 1
+  | Error: Running Homebrew as root is extremely dangerous and no longer supported.
+  | As Homebrew does not drop privileges on installation you would be giving all
+  | build scripts full access to your system.
+  | Error: Unable to automatically install a working Git.
+  | Minimum required version: 2.30.0
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/local/opt/git/bin/git
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/bin/git
+FAIL install-relocatable status 1
+  | Error: Running Homebrew as root is extremely dangerous and no longer supported.
+  | As Homebrew does not drop privileges on installation you would be giving all
+  | build scripts full access to your system.
+  | Error: Unable to automatically install a working Git.
+  | Minimum required version: 2.30.0
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/local/opt/git/bin/git
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/bin/git
+FAIL jq status 1
+  | -: /usr/local/bin/jq: No such file or directory
+  | 
+FAIL install-swift-tool status 1
+  | Error: Running Homebrew as root is extremely dangerous and no longer supported.
+  | As Homebrew does not drop privileges on installation you would be giving all
+  | build scripts full access to your system.
+  | Error: Unable to automatically install a working Git.
+  | Minimum required version: 2.30.0
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/local/opt/git/bin/git
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/bin/git
+FAIL xcbeautify status 2
+  | /usr/local/bin/xcbeautify: No such file or directory
+PASS list 0.00 s: 
+FAIL uninstall status 1
+  | Error: Running Homebrew as root is extremely dangerous and no longer supported.
+  | As Homebrew does not drop privileges on installation you would be giving all
+  | build scripts full access to your system.
+  | Error: Unable to automatically install a working Git.
+  | Minimum required version: 2.30.0
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/local/opt/git/bin/git
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/bin/git
+DONE 2 passed, 7 failed
+LAYER cocoapods: 450 MB on disk
+LAYER cocoapods: FAILED, status 1
+make DESTDIR\= sitearchdir\=./.gem.20261225-755-t5866s sitelibdir\=./.gem.20261225-755-t5866s clean
+
+current directory: /Volumes/cocoapods/ruby/lib/ruby/gems/3.4.0/gems/nkf-0.3.0/ext/nkf
+make DESTDIR\= sitearchdir\=./.gem.20261225-755-t5866s sitelibdir\=./.gem.20261225-755-t5866s
+compiling nkf.c
+linking shared-object nkf.bundle
+
+current directory: /Volumes/cocoapods/ruby/lib/ruby/gems/3.4.0/gems/nkf-0.3.0/ext/nkf
+make DESTDIR\= sitearchdir\=./.gem.20261225-755-t5866s sitelibdir\=./.gem.20261225-755-t5866s install
+/usr/bin/install -c -m 0755 nkf.bundle ./.gem.20261225-755-t5866s
+make: /usr/bin/install: No such file or directory
+make: *** [Makefile:196: install-so] Error 127
+
+make install failed, exit code 2
+
+Gem files will remain installed in /Volumes/cocoapods/ruby/lib/ruby/gems/3.4.0/gems/nkf-0.3.0 for inspection.
+Results logged to /Volumes/cocoapods/ruby/lib/ruby/gems/3.4.0/extensions/x86_64-darwin-24/3.4.0-static/nkf-0.3.0/gem_make.out
+Successfully installed public_suffix-4.0.7
+Successfully installed rexml-3.5.3
+Successfully installed ruby-macho-4.1.0
+Successfully installed securerandom-0.4.1
+Successfully installed typhoeus-1.8.0
+Successfully installed tzinfo-2.0.6
+Successfully installed xcodeproj-1.28.1
+41 gems installed
+LAYER fastlane: 524 MB on disk
+LAYER fastlane: FAILED, status 1
+Successfully installed representable-3.4.0
+Successfully installed retriable-5.0.2
+Successfully installed rexml-3.5.3
+Successfully installed rouge-3.28.0
+Successfully installed rubyzip-3.9.0
+Successfully installed security-0.4.0
+Successfully installed signet-0.22.6
+Successfully installed simctl-1.6.10
+Successfully installed terminal-notifier-3.1.0
+Successfully installed terminal-table-4.1.0
+Successfully installed timeout-0.6.1
+Successfully installed trailblazer-option-0.1.2
+Successfully installed tsort-0.2.0
+Successfully installed tty-cursor-0.7.1
+Successfully installed tty-screen-0.8.2
+Successfully installed tty-spinner-0.9.3
+Successfully installed uber-0.1.0
+Successfully installed unicode-display_width-3.3.0
+Successfully installed unicode-emoji-4.3.0
+Successfully installed uri-1.1.4
+Successfully installed word_wrap-1.0.0
+Successfully installed xcodeproj-1.28.1
+Successfully installed xcpretty-0.4.1
+Successfully installed xcpretty-travis-formatter-1.0.1
+96 gems installed
+one-basics.log:DONE 21 passed, 0 failed
+one-cmake.log:DONE 6 passed, 0 failed
+one-git.log:DONE 12 passed, 0 failed
+one-go.log:FAIL https status 1
+one-go.log:FAIL install status 1
+one-go.log:DONE 6 passed, 2 failed
+one-java.log:FAIL fonts status 1
+one-java.log:DONE 7 passed, 1 failed
+one-node.log:FAIL npm-version status 134
+one-node.log:FAIL npm-install status 134
+one-node.log:FAIL npm-test status 134
+one-node.log:DONE 6 passed, 3 failed
+one-python.log:FAIL uv-install status 2
+one-python.log:FAIL numpy status 1
+one-python.log:FAIL uv-tool status 2
+one-python.log:FAIL uv-python status 2
+one-python.log:DONE 10 passed, 4 failed
+three-homebrew.log:FAIL setup status 1
+three-homebrew.log:FAIL config status 1
+three-homebrew.log:FAIL install-relocatable status 1
+three-homebrew.log:FAIL jq status 1
+three-homebrew.log:FAIL install-swift-tool status 1
+three-homebrew.log:FAIL xcbeautify status 2
+three-homebrew.log:FAIL uninstall status 1
+three-homebrew.log:DONE 2 passed, 7 failed
+two-cc.log:DONE 14 passed, 0 failed
+two-cmake.log:DONE 10 passed, 0 failed
+two-go.log:FAIL https status 1
+two-go.log:FAIL install status 1
+two-go.log:DONE 7 passed, 2 failed
+two-ruby.log:FAIL gem-with-c status 1
+two-ruby.log:DONE 9 passed, 1 failed
+two-rust.log:DONE 9 passed, 0 failed
+[exit 0 after 256 s]

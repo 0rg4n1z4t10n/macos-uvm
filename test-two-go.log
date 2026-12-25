@@ -1,0 +1,12 @@
+PASS version 1.00 s: go version go1.27.5 darwin/amd64
+PASS build 62.00 s: 
+PASS run 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad 6765
+PASS test 24.00 s: ok  	hello	0.037s
+PASS vet 15.00 s: 
+PASS user 0.00 s: root
+FAIL https status 1
+  | Get "https://proxy.golang.org/golang.org/x/text/@v/list": tls: failed to verify certificate: x509: OSStatus -26276
+FAIL install status 1
+  | go: golang.org/x/example/hello@latest: module golang.org/x/example/hello: Get "https://proxy.golang.org/golang.org/x/example/hello/@v/list": tls: failed to verify certificate: x509: OSStatus -26276
+PASS cgo 10.00 s: 42
+DONE 7 passed, 2 failed

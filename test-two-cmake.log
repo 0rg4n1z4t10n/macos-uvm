@@ -1,0 +1,11 @@
+PASS version 0.00 s: CMake suite maintained and supported by Kitware (kitware.com/cmake).
+PASS ninja-version 1.00 s: 1.13.2
+PASS script 0.00 s: 42
+PASS configure 0.00 s: -- Build files have been written to: /Volumes/uvmwork/tmp/uvm-layer-test.NuZYJj/plain/b
+PASS build 0.00 s: built
+PASS archive 0.00 s: 
+PASS configure-c++ 2.00 s: -- Build files have been written to: /Volumes/uvmwork/tmp/uvm-layer-test.NuZYJj/c/b
+PASS build-c++ 2.00 s: [2/2] Linking CXX executable m
+PASS run 0.00 s: 70
+PASS ctest 0.00 s: Total Test time (real) =   0.02 sec
+DONE 10 passed, 0 failed

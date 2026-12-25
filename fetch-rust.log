@@ -1,0 +1,5 @@
+rust: rustc-1.101.0-x86_64-apple-darwin.tar.xz checked
+rust: rust-std-1.101.0-x86_64-apple-darwin.tar.xz checked
+rust: cargo-1.101.0-x86_64-apple-darwin.tar.xz checked
+rust: clippy-1.101.0-x86_64-apple-darwin.tar.xz checked
+rust: rustfmt-1.101.0-x86_64-apple-darwin.tar.xz checked

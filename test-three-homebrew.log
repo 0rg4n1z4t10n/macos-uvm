@@ -1,0 +1,50 @@
+FAIL setup status 1
+  | /Volumes/homebrew/bin/homebrew-setup: line 20: /.dockerenv: Read-only file system
+PASS version 1.00 s: Homebrew >=4.3.0 (shallow or no git repository)
+FAIL config status 1
+  | Error: Running Homebrew as root is extremely dangerous and no longer supported.
+  | As Homebrew does not drop privileges on installation you would be giving all
+  | build scripts full access to your system.
+  | Error: Unable to automatically install a working Git.
+  | Minimum required version: 2.30.0
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/local/opt/git/bin/git
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/bin/git
+FAIL install-relocatable status 1
+  | Error: Running Homebrew as root is extremely dangerous and no longer supported.
+  | As Homebrew does not drop privileges on installation you would be giving all
+  | build scripts full access to your system.
+  | Error: Unable to automatically install a working Git.
+  | Minimum required version: 2.30.0
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/local/opt/git/bin/git
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/bin/git
+FAIL jq status 1
+  | -: /usr/local/bin/jq: No such file or directory
+  | 
+FAIL install-swift-tool status 1
+  | Error: Running Homebrew as root is extremely dangerous and no longer supported.
+  | As Homebrew does not drop privileges on installation you would be giving all
+  | build scripts full access to your system.
+  | Error: Unable to automatically install a working Git.
+  | Minimum required version: 2.30.0
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/local/opt/git/bin/git
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/bin/git
+FAIL xcbeautify status 2
+  | /usr/local/bin/xcbeautify: No such file or directory
+PASS list 0.00 s: 
+FAIL uninstall status 1
+  | Error: Running Homebrew as root is extremely dangerous and no longer supported.
+  | As Homebrew does not drop privileges on installation you would be giving all
+  | build scripts full access to your system.
+  | Error: Unable to automatically install a working Git.
+  | Minimum required version: 2.30.0
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/local/opt/git/bin/git
+  |         Your Git version: unavailable
+  |      Your Git executable: /usr/bin/git
+DONE 2 passed, 7 failed

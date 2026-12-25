@@ -1,0 +1,2 @@
+python: uv-x86_64-apple-darwin.tar.gz checked
+python: cpython-3.14.11+20261215-x86_64-apple-darwin-install_only_stripped.tar.gz checked

@@ -1,0 +1,33 @@
+one-basics.log:DONE 21 passed, 0 failed
+one-cmake.log:DONE 6 passed, 0 failed
+one-git.log:DONE 12 passed, 0 failed
+one-go.log:FAIL https status 1
+one-go.log:FAIL install status 1
+one-go.log:DONE 6 passed, 2 failed
+one-java.log:FAIL fonts status 1
+one-java.log:DONE 7 passed, 1 failed
+one-node.log:FAIL npm-version status 134
+one-node.log:FAIL npm-install status 134
+one-node.log:FAIL npm-test status 134
+one-node.log:DONE 6 passed, 3 failed
+one-python.log:FAIL uv-install status 2
+one-python.log:FAIL numpy status 1
+one-python.log:FAIL uv-tool status 2
+one-python.log:FAIL uv-python status 2
+one-python.log:DONE 10 passed, 4 failed
+three-homebrew.log:FAIL setup status 1
+three-homebrew.log:FAIL config status 1
+three-homebrew.log:FAIL install-relocatable status 1
+three-homebrew.log:FAIL jq status 1
+three-homebrew.log:FAIL install-swift-tool status 1
+three-homebrew.log:FAIL xcbeautify status 2
+three-homebrew.log:FAIL uninstall status 1
+three-homebrew.log:DONE 2 passed, 7 failed
+two-cc.log:DONE 14 passed, 0 failed
+two-cmake.log:DONE 10 passed, 0 failed
+two-go.log:FAIL https status 1
+two-go.log:FAIL install status 1
+two-go.log:DONE 7 passed, 2 failed
+two-ruby.log:FAIL gem-with-c status 1
+two-ruby.log:DONE 9 passed, 1 failed
+two-rust.log:DONE 9 passed, 0 failed

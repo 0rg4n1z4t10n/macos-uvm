@@ -1,0 +1,13 @@
+PASS version 0.00 s: v26.15.1
+PASS javascript 0.00 s: 832040
+PASS sha256 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+PASS worker 1.00 s: 42
+PASS subprocess 0.00 s: hi
+layers/node/../tools/lib.sh: line 7:   750 Abort trap: 6           perl -e 'alarm shift; exec @ARGV or die "$ARGV[0]: $!\n"' "${LIMIT:-120}" "$@" > "$work/out.txt" 2>&1 < /dev/null
+FAIL npm-version status 134
+layers/node/../tools/lib.sh: line 7:   762 Abort trap: 6           perl -e 'alarm shift; exec @ARGV or die "$ARGV[0]: $!\n"' "${LIMIT:-120}" "$@" > "$work/out.txt" 2>&1 < /dev/null
+FAIL npm-install status 134
+layers/node/../tools/lib.sh: line 7:   772 Abort trap: 6           perl -e 'alarm shift; exec @ARGV or die "$ARGV[0]: $!\n"' "${LIMIT:-120}" "$@" > "$work/out.txt" 2>&1 < /dev/null
+FAIL npm-test status 134
+PASS https 1.00 s: 200
+DONE 6 passed, 3 failed

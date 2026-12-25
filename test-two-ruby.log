@@ -1,0 +1,26 @@
+PASS version 0.00 s: ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [x86_64-darwin24]
+PASS ruby 0.00 s: 832040
+PASS modules 0.00 s: ok
+PASS user 1.00 s: root
+PASS gem-version 0.00 s: 3.6.9
+PASS https 0.00 s: 200
+PASS gem-install 1.00 s: 1 gem installed
+PASS bundle 3.00 s: Use `bundle info [gemname]` to see where a bundled gem is installed.
+FAIL gem-with-c status 1
+  | current directory: /Volumes/uvmwork/tmp/uvm-layer-test.uSRdu8/gems/gems/nkf-0.3.0/ext/nkf
+  | make DESTDIR\= sitearchdir\=./.gem.20261225-1002-qovz2o sitelibdir\=./.gem.20261225-1002-qovz2o
+  | compiling nkf.c
+  | linking shared-object nkf.bundle
+  | 
+  | current directory: /Volumes/uvmwork/tmp/uvm-layer-test.uSRdu8/gems/gems/nkf-0.3.0/ext/nkf
+  | make DESTDIR\= sitearchdir\=./.gem.20261225-1002-qovz2o sitelibdir\=./.gem.20261225-1002-qovz2o install
+  | /usr/bin/install -c -m 0755 nkf.bundle ./.gem.20261225-1002-qovz2o
+  | make: /usr/bin/install: No such file or directory
+  | make: *** [Makefile:196: install-so] Error 127
+  | 
+  | make install failed, exit code 2
+  | 
+  | Gem files will remain installed in /Volumes/uvmwork/tmp/uvm-layer-test.uSRdu8/gems/gems/nkf-0.3.0 for inspection.
+  | Results logged to /Volumes/uvmwork/tmp/uvm-layer-test.uSRdu8/gems/extensions/x86_64-darwin-24/3.4.0-static/nkf-0.3.0/gem_make.out
+PASS gem-c-runs 1.00 s: 0.3e1
+DONE 9 passed, 1 failed

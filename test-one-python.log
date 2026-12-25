@@ -1,0 +1,34 @@
+PASS version 0.00 s: Python 3.14.11
+PASS uv-version 0.00 s: uv 0.14.0 (5fa93ac02 2026-12-17 x86_64-apple-darwin)
+PASS modules 2.00 s: ok
+PASS sqlite 0.00 s: 3
+PASS ctypes 0.00 s: 5
+PASS processes 3.00 s: 55
+PASS user 0.00 s: root
+PASS venv 1.00 s: 
+PASS https 1.00 s: 200
+PASS uv-venv 1.00 s: Creating virtual environment at: v2
+FAIL uv-install status 2
+  | Using Python 3.14.11 environment at: v2
+  | error: Failed to fetch: https://pypi.org/simple/six/
+  |   cause: error sending request for url (https://pypi.org/simple/six/)
+  |   cause: client error (Connect)
+  |   cause: invalid peer certificate: Other(OtherError("OSStatus -26276: -26276"))
+FAIL numpy status 1
+  | Traceback (most recent call last):
+  |   File "<string>", line 1, in <module>
+  |     import numpy;print(int(numpy.arange(100).sum()))
+  |     ^^^^^^^^^^^^
+  | ModuleNotFoundError: No module named 'numpy'
+  | 
+FAIL uv-tool status 2
+  | error: Failed to fetch: https://pypi.org/simple/ruff/
+  |   cause: error sending request for url (https://pypi.org/simple/ruff/)
+  |   cause: client error (Connect)
+  |   cause: invalid peer certificate: Other(OtherError("OSStatus -26276: -26276"))
+FAIL uv-python status 2
+  | error: Failed to download `https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-apple-darwin-install_only_stripped.tar.gz`
+  |   cause: error sending request for url (https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-apple-darwin-install_only_stripped.tar.gz)
+  |   cause: client error (Connect)
+  |   cause: invalid peer certificate: Other(OtherError("OSStatus -26276: -26276"))
+DONE 10 passed, 4 failed

@@ -1,0 +1,8 @@
+PASS version 0.00 s: CMake suite maintained and supported by Kitware (kitware.com/cmake).
+PASS ninja-version 0.00 s: 1.13.2
+PASS script 0.00 s: 42
+PASS configure 1.00 s: -- Build files have been written to: /Volumes/uvmwork/tmp/uvm-layer-test.NvXti1/plain/b
+PASS build 0.00 s: built
+PASS archive 0.00 s: 
+SKIP c++: no C compiler (needs the clt layer)
+DONE 6 passed, 0 failed

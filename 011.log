@@ -1,0 +1,174 @@
+== 11
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+base and disks after 156 s
+prepared after 156 s
+ROW one            5.86 6.19 2.87 | guest: start 2.143446 process-1 1.718568 init 1.832176 mounted 2.146895 services 2.164319 data 2.222876 net 2.370 agent start 2.230823 listen 2.236357 now 2.242551
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER git: 116 MB on disk
+LAYER git: made in 13 s
+== git 
+PASS version 0.00 s: git version 2.56.1
+PASS lfs-version 0.00 s: git-lfs/3.8.1 (GitHub; darwin amd64; go 1.27.3; git a662a6db)
+PASS init 0.00 s: 
+PASS commit 0.00 s: 
+PASS merge 0.00 s:  create mode 100644 b.txt
+PASS log 0.00 s: 3
+PASS rebase-script 0.00 s: 
+PASS lfs-install 0.00 s: Git LFS initialized.
+PASS lfs-pointer 0.00 s: size 100000
+PASS fsck 0.00 s: 
+PASS worktree 0.00 s: 
+PASS https-clone 3.00 s: 
+DONE 12 passed, 0 failed
+LAYER basics: 5 MB on disk
+LAYER basics: made in 1 s
+== basics 
+PASS gzip 0.00 s: 
+PASS tar-gz 0.00 s: t.txt
+PASS bzip2 0.00 s: 
+PASS tar-bz2 0.00 s: t.txt
+PASS xz 0.00 s: 
+PASS tar-xz 0.00 s: t.txt
+PASS zstd 0.00 s: t.txt                :  5.94%   (   204 KiB =>   12.1 KiB, t.txt.zst) 
+PASS tar-zst 0.00 s: t.txt
+PASS zip 0.00 s: 
+PASS make 0.00 s: made
+PASS rsync 0.00 s: 
+PASS base64 0.00 s: a b
+PASS diff 0.00 s: 
+PASS links 0.00 s: 
+PASS install 0.00 s: 
+PASS timeout 1.00 s: 124
+PASS du 0.00 s: 
+PASS sha256sum 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum-c 0.00 s: t.txt: OK
+PASS sudo 0.00 s: 0
+DONE 21 passed, 0 failed
+LAYER node: 236 MB on disk
+LAYER node: made in 14 s
+== node 
+PASS version 0.00 s: v26.15.1
+PASS javascript 0.00 s: 832040
+PASS sha256 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+PASS worker 1.00 s: 42
+PASS subprocess 0.00 s: hi
+layers/node/../tools/lib.sh: line 7:   750 Abort trap: 6           perl -e 'alarm shift; exec @ARGV or die "$ARGV[0]: $!\n"' "${LIMIT:-120}" "$@" > "$work/out.txt" 2>&1 < /dev/null
+FAIL npm-version status 134
+layers/node/../tools/lib.sh: line 7:   762 Abort trap: 6           perl -e 'alarm shift; exec @ARGV or die "$ARGV[0]: $!\n"' "${LIMIT:-120}" "$@" > "$work/out.txt" 2>&1 < /dev/null
+FAIL npm-install status 134
+layers/node/../tools/lib.sh: line 7:   772 Abort trap: 6           perl -e 'alarm shift; exec @ARGV or die "$ARGV[0]: $!\n"' "${LIMIT:-120}" "$@" > "$work/out.txt" 2>&1 < /dev/null
+FAIL npm-test status 134
+PASS https 1.00 s: 200
+DONE 6 passed, 3 failed
+LAYER python: 115 MB on disk
+LAYER python: made in 7 s
+== python 
+PASS version 0.00 s: Python 3.14.11
+PASS uv-version 0.00 s: uv 0.14.0 (5fa93ac02 2026-12-17 x86_64-apple-darwin)
+PASS modules 2.00 s: ok
+PASS sqlite 0.00 s: 3
+PASS ctypes 0.00 s: 5
+PASS processes 3.00 s: 55
+PASS user 0.00 s: root
+PASS venv 1.00 s: 
+PASS https 1.00 s: 200
+PASS uv-venv 1.00 s: Creating virtual environment at: v2
+FAIL uv-install status 2
+  | Using Python 3.14.11 environment at: v2
+  | error: Failed to fetch: https://pypi.org/simple/six/
+  |   cause: error sending request for url (https://pypi.org/simple/six/)
+  |   cause: client error (Connect)
+  |   cause: invalid peer certificate: Other(OtherError("OSStatus -26276: -26276"))
+FAIL numpy status 1
+  | Traceback (most recent call last):
+  |   File "<string>", line 1, in <module>
+  |     import numpy;print(int(numpy.arange(100).sum()))
+  |     ^^^^^^^^^^^^
+  | ModuleNotFoundError: No module named 'numpy'
+  | 
+FAIL uv-tool status 2
+  | error: Failed to fetch: https://pypi.org/simple/ruff/
+  |   cause: error sending request for url (https://pypi.org/simple/ruff/)
+  |   cause: client error (Connect)
+  |   cause: invalid peer certificate: Other(OtherError("OSStatus -26276: -26276"))
+FAIL uv-python status 2
+  | error: Failed to download `https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-apple-darwin-install_only_stripped.tar.gz`
+  |   cause: error sending request for url (https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-apple-darwin-install_only_stripped.tar.gz)
+  |   cause: client error (Connect)
+  |   cause: invalid peer certificate: Other(OtherError("OSStatus -26276: -26276"))
+DONE 10 passed, 4 failed
+LAYER go: 265 MB on disk
+LAYER go: made in 32 s
+== go 
+PASS version 0.00 s: go version go1.27.5 darwin/amd64
+PASS build 54.00 s: 
+PASS run 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad 6765
+PASS test 26.00 s: ok  	hello	0.043s
+PASS vet 13.00 s: 
+PASS user 0.00 s: root
+FAIL https status 1
+  | Get "https://proxy.golang.org/golang.org/x/text/@v/list": tls: failed to verify certificate: x509: OSStatus -26276
+FAIL install status 1
+  | go: golang.org/x/example/hello@latest: module golang.org/x/example/hello: Get "https://proxy.golang.org/golang.org/x/example/hello/@v/list": tls: failed to verify certificate: x509: OSStatus -26276
+SKIP cgo: no C compiler (needs the clt layer)
+DONE 6 passed, 2 failed
+LAYER cmake: 145 MB on disk
+LAYER cmake: made in 28 s
+== cmake 
+PASS version 0.00 s: CMake suite maintained and supported by Kitware (kitware.com/cmake).
+PASS ninja-version 0.00 s: 1.13.2
+PASS script 0.00 s: 42
+PASS configure 1.00 s: -- Build files have been written to: /Volumes/uvmwork/tmp/uvm-layer-test.NvXti1/plain/b
+PASS build 0.00 s: built
+PASS archive 0.00 s: 
+SKIP c++: no C compiler (needs the clt layer)
+DONE 6 passed, 0 failed
+LAYER java: 195 MB on disk
+LAYER java: made in 15 s
+== java 
+PASS version 1.00 s: OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+PASS javac 1.00 s: 
+PASS run 1.00 s: ba7816bf 500500
+PASS jar 0.00 s: 
+PASS run-jar 1.00 s: ba7816bf 500500
+PASS image 2.00 s: ba7816bf 500500
+FAIL fonts status 1
+  |   Reason: tried: '/System/Library/Frameworks/JavaRuntimeSupport.framework/Versions/A/JavaRuntimeSupport' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/JavaRuntimeSupport.framework/Versions/A/JavaRuntimeSupport' (no such file), '/System/Library/Frameworks/JavaRuntimeSupport.framewor
+  | 	at java.base/jdk.internal.loader.NativeLibraries.load(Native Method)
+  | 	at java.base/jdk.internal.loader.NativeLibraries$NativeLibraryImpl.open(NativeLibraries.java:321)
+  | 	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:187)
+  | 	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:129)
+  | 	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:249)
+  | 	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:239)
+  | 	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2254)
+  | 	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:822)
+  | 	at java.base/java.lang.System.loadLibrary(System.java:1686)
+  | 	at java.desktop/java.awt.image.ColorModel.loadLibraries(ColorModel.java:208)
+  | 	at java.desktop/java.awt.image.ColorModel.<clinit>(ColorModel.java:215)
+  | 	at java.desktop/java.awt.image.BufferedImage.<clinit>(BufferedImage.java:284)
+  | 	at Draw.main(Draw.java:6)
+  | 
+PASS https 2.00 s: 200
+DONE 7 passed, 1 failed
+one-basics.log:DONE 21 passed, 0 failed
+one-cmake.log:DONE 6 passed, 0 failed
+one-git.log:DONE 12 passed, 0 failed
+one-go.log:FAIL https status 1
+one-go.log:FAIL install status 1
+one-go.log:DONE 6 passed, 2 failed
+one-java.log:FAIL fonts status 1
+one-java.log:DONE 7 passed, 1 failed
+one-node.log:FAIL npm-version status 134
+one-node.log:FAIL npm-install status 134
+one-node.log:FAIL npm-test status 134
+one-node.log:DONE 6 passed, 3 failed
+one-python.log:FAIL uv-install status 2
+one-python.log:FAIL numpy status 1
+one-python.log:FAIL uv-tool status 2
+one-python.log:FAIL uv-python status 2
+one-python.log:DONE 10 passed, 4 failed
+[exit 0 after 422 s]

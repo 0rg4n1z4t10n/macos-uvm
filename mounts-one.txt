@@ -1,0 +1,14 @@
+tmpfs on /System/Volumes/Data (tmpfs, local)
+/dev/disk0s1 on /Volumes/git (hfs, local)
+/dev/disk1s1 on /Volumes/java (hfs, local)
+/dev/disk2s1 on /Volumes/go (hfs, local)
+/dev/disk5s1 on /Volumes/basics (hfs, local)
+/dev/disk4s1 on /Volumes/uvmwork (hfs, local)
+/dev/disk6s1 on /Volumes/node (hfs, local)
+/dev/disk7s1 on /Volumes/python (hfs, local)
+/dev/disk8s1 on /Volumes/cmake (hfs, local)
+2.413 disk5s1 on /Volumes/basics
+2.440 disk4s1 on /Volumes/uvmwork
+2.471 disk6s1 on /Volumes/node
+2.498 disk7s1 on /Volumes/python
+2.526 disk8s1 on /Volumes/cmake

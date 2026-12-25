@@ -1,0 +1,118 @@
+== 12
+prepared after 0 s
+ROW two            4.42 5.30 5.24 | guest: start 2.863895 process-1 1.790543 init 2.293371 mounted 2.867706 services 2.904933 data 2.964770 net 3.176 agent start 2.970313 listen 2.974448 now 2.982552
+kcboot: kext list 222462 bytes, was 4326396 (56 ms)
+kcboot: no __LINKEDIT in memory (7 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER cc: 359 MB on disk
+LAYER cc: made in 138 s
+== cc 
+PASS version 1.00 s: InstalledDir: /Volumes/cc/zig
+PASS c 0.00 s: 
+PASS run-c 0.00 s: 42 0
+PASS c++ 3.00 s: 
+PASS run-c++ 0.00 s: abc
+PASS object 0.00 s: 
+PASS archive 0.00 s: 
+PASS static 19.00 s: 
+PASS run-static 0.00 s: 42
+PASS shared 0.00 s: 
+PASS link-shared 0.00 s: 
+PASS run-shared 0.00 s: 42
+PASS framework 0.00 s: 
+PASS run-framework 1.00 s: 4
+DONE 14 passed, 0 failed
+LAYER rust: 530 MB on disk
+LAYER rust: made in 50 s
+== rust 
+PASS version 0.00 s: rustc 1.101.0 (4fe83d837 2026-12-22)
+PASS cargo-version 0.00 s: cargo 1.101.0 (6b5fa4792 2026-12-16)
+PASS fmt 0.00 s: 
+PASS check 0.00 s:     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+PASS clippy 1.00 s:     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+PASS library 0.00 s: 
+PASS build 20.00 s:     Finished `release` profile [optimized] target(s) in 20.43s
+PASS run 0.00 s: 6765 4
+PASS test 2.00 s: 
+DONE 9 passed, 0 failed
+LAYER ruby: 71 MB on disk
+LAYER ruby: made in 5 s
+== ruby 
+PASS version 0.00 s: ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [x86_64-darwin24]
+PASS ruby 0.00 s: 832040
+PASS modules 0.00 s: ok
+PASS user 1.00 s: root
+PASS gem-version 0.00 s: 3.6.9
+PASS https 0.00 s: 200
+PASS gem-install 1.00 s: 1 gem installed
+PASS bundle 3.00 s: Use `bundle info [gemname]` to see where a bundled gem is installed.
+FAIL gem-with-c status 1
+  | current directory: /Volumes/uvmwork/tmp/uvm-layer-test.uSRdu8/gems/gems/nkf-0.3.0/ext/nkf
+  | make DESTDIR\= sitearchdir\=./.gem.20261225-1002-qovz2o sitelibdir\=./.gem.20261225-1002-qovz2o
+  | compiling nkf.c
+  | linking shared-object nkf.bundle
+  | 
+  | current directory: /Volumes/uvmwork/tmp/uvm-layer-test.uSRdu8/gems/gems/nkf-0.3.0/ext/nkf
+  | make DESTDIR\= sitearchdir\=./.gem.20261225-1002-qovz2o sitelibdir\=./.gem.20261225-1002-qovz2o install
+  | /usr/bin/install -c -m 0755 nkf.bundle ./.gem.20261225-1002-qovz2o
+  | make: /usr/bin/install: No such file or directory
+  | make: *** [Makefile:196: install-so] Error 127
+  | 
+  | make install failed, exit code 2
+  | 
+  | Gem files will remain installed in /Volumes/uvmwork/tmp/uvm-layer-test.uSRdu8/gems/gems/nkf-0.3.0 for inspection.
+  | Results logged to /Volumes/uvmwork/tmp/uvm-layer-test.uSRdu8/gems/extensions/x86_64-darwin-24/3.4.0-static/nkf-0.3.0/gem_make.out
+PASS gem-c-runs 1.00 s: 0.3e1
+DONE 9 passed, 1 failed
+== go with basics cc rust ruby git go cmake
+PASS version 1.00 s: go version go1.27.5 darwin/amd64
+PASS build 62.00 s: 
+PASS run 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad 6765
+PASS test 24.00 s: ok  	hello	0.037s
+PASS vet 15.00 s: 
+PASS user 0.00 s: root
+FAIL https status 1
+  | Get "https://proxy.golang.org/golang.org/x/text/@v/list": tls: failed to verify certificate: x509: OSStatus -26276
+FAIL install status 1
+  | go: golang.org/x/example/hello@latest: module golang.org/x/example/hello: Get "https://proxy.golang.org/golang.org/x/example/hello/@v/list": tls: failed to verify certificate: x509: OSStatus -26276
+PASS cgo 10.00 s: 42
+DONE 7 passed, 2 failed
+== cmake with basics cc rust ruby git go cmake
+PASS version 0.00 s: CMake suite maintained and supported by Kitware (kitware.com/cmake).
+PASS ninja-version 1.00 s: 1.13.2
+PASS script 0.00 s: 42
+PASS configure 0.00 s: -- Build files have been written to: /Volumes/uvmwork/tmp/uvm-layer-test.NuZYJj/plain/b
+PASS build 0.00 s: built
+PASS archive 0.00 s: 
+PASS configure-c++ 2.00 s: -- Build files have been written to: /Volumes/uvmwork/tmp/uvm-layer-test.NuZYJj/c/b
+PASS build-c++ 2.00 s: [2/2] Linking CXX executable m
+PASS run 0.00 s: 70
+PASS ctest 0.00 s: Total Test time (real) =   0.02 sec
+DONE 10 passed, 0 failed
+one-basics.log:DONE 21 passed, 0 failed
+one-cmake.log:DONE 6 passed, 0 failed
+one-git.log:DONE 12 passed, 0 failed
+one-go.log:FAIL https status 1
+one-go.log:FAIL install status 1
+one-go.log:DONE 6 passed, 2 failed
+one-java.log:FAIL fonts status 1
+one-java.log:DONE 7 passed, 1 failed
+one-node.log:FAIL npm-version status 134
+one-node.log:FAIL npm-install status 134
+one-node.log:FAIL npm-test status 134
+one-node.log:DONE 6 passed, 3 failed
+one-python.log:FAIL uv-install status 2
+one-python.log:FAIL numpy status 1
+one-python.log:FAIL uv-tool status 2
+one-python.log:FAIL uv-python status 2
+one-python.log:DONE 10 passed, 4 failed
+two-cc.log:DONE 14 passed, 0 failed
+two-cmake.log:DONE 10 passed, 0 failed
+two-go.log:FAIL https status 1
+two-go.log:FAIL install status 1
+two-go.log:DONE 7 passed, 2 failed
+two-ruby.log:FAIL gem-with-c status 1
+two-ruby.log:DONE 9 passed, 1 failed
+two-rust.log:DONE 9 passed, 0 failed
+[exit 0 after 393 s]

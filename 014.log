@@ -1,0 +1,97 @@
+== 14
+prepared after 0 s
+ROW again          2.66 3.07 2.98 | guest: start 2.171678 process-1 1.578358 init 1.741025 mounted 2.178034 services 2.203752 data 2.243456 net 2.401 agent start 2.253774 listen 2.258163 now 2.270479
+kcboot: kext list 222462 bytes, was 4326396 (49 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (2 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+PATH /Volumes/svc/commands:/Volumes/node/bin:/Volumes/python/bin:/Volumes/python/python/bin:/Volumes/go/go/bin:/Volumes/java/Contents/Home/bin:/Volumes/git/bin:/Volumes/basics/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+9
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+
+== git read-only, with trustd and securityd
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+== basics read-only, with trustd and securityd
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+== node read-only, with trustd and securityd
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+== python read-only, with trustd and securityd
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+== go read-only, with trustd and securityd
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+== java read-only, with trustd and securityd
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+one-basics.log:DONE 21 passed, 0 failed
+one-cmake.log:DONE 6 passed, 0 failed
+one-git.log:DONE 12 passed, 0 failed
+one-go.log:FAIL https status 1
+one-go.log:FAIL install status 1
+one-go.log:DONE 6 passed, 2 failed
+one-java.log:FAIL fonts status 1
+one-java.log:DONE 7 passed, 1 failed
+one-node.log:FAIL npm-version status 134
+one-node.log:FAIL npm-install status 134
+one-node.log:FAIL npm-test status 134
+one-node.log:DONE 6 passed, 3 failed
+one-python.log:FAIL uv-install status 2
+one-python.log:FAIL numpy status 1
+one-python.log:FAIL uv-tool status 2
+one-python.log:FAIL uv-python status 2
+one-python.log:DONE 10 passed, 4 failed
+three-homebrew.log:FAIL setup status 1
+three-homebrew.log:FAIL config status 1
+three-homebrew.log:FAIL install-relocatable status 1
+three-homebrew.log:FAIL jq status 1
+three-homebrew.log:FAIL install-swift-tool status 1
+three-homebrew.log:FAIL xcbeautify status 2
+three-homebrew.log:FAIL uninstall status 1
+three-homebrew.log:DONE 2 passed, 7 failed
+two-cc.log:DONE 14 passed, 0 failed
+two-cmake.log:DONE 10 passed, 0 failed
+two-go.log:FAIL https status 1
+two-go.log:FAIL install status 1
+two-go.log:DONE 7 passed, 2 failed
+two-ruby.log:FAIL gem-with-c status 1
+two-ruby.log:DONE 9 passed, 1 failed
+two-rust.log:DONE 9 passed, 0 failed
+[exit 0 after 61 s]
