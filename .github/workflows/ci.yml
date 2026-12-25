@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
       push:
-        description: With vm, push the image to GHCR and pull it back
+        description: With vm, push the image to GHCR and pull it back even when nothing that needs it changed since the last release
         type: boolean
         default: false
       plain:
@@ -40,6 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       mac: ${{ steps.diff.outputs.mac }}
+      round_trip: ${{ steps.diff.outputs.round_trip }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,6 +51,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           from=${BASE:-$BEFORE}
+          echo "round_trip=$(scripts/round-trip-kind.sh)" >> "$GITHUB_OUTPUT"
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then echo mac=true >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" != refs/heads/master ]; then echo mac=false >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ -z "$from" ] || ! git cat-file -e "$from^{commit}" 2>/dev/null; then
@@ -116,7 +118,7 @@ jobs:
 
   vmm:
     name: Installed PKG boots macOS recovery with uvm-vmm (Intel)
-    needs: macos
+    needs: [changes, macos]
     if: github.event_name == 'workflow_dispatch' && inputs.vm
     runs-on: macos-15-intel
     timeout-minutes: 50
@@ -148,11 +150,12 @@ jobs:
                      /tmp/uvm-$(id -u)/*/serial.log /tmp/uvm-$(id -u)/*/events.jsonl /tmp/uvm-$(id -u)/*/uvm-start.log; do
               [ -f "$f" ] && cp "$f" "logs/$(basename "$(dirname "$(dirname "$f")")")-$(basename "$(dirname "$f")")-$(basename "$f")"; done; done' >/dev/null 2>&1 &
           nohup vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "logs/*" >/dev/null 2>&1 &
-      - name: Recovery base round trip (build, push to GHCR when asked, pull, run)
+      - name: Recovery base round trip (full when the VMM, base, layers or push/pull changed since the last release, else quick)
         timeout-minutes: 30
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PUSH: ${{ inputs.push && '1' || '0' }}
+          PUSH: ${{ (inputs.push || needs.changes.outputs.round_trip == 'full') && '1' || '0' }}
+          QUICK: ${{ (inputs.push || needs.changes.outputs.round_trip == 'full') && '0' || '1' }}
           REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:ci-${{ github.run_id }}
         run: scripts/test-recovery.sh 2>&1 | tee recovery-test.txt; exit "${PIPESTATUS[0]}"
       - name: Plain Intel image on uvm-vmm

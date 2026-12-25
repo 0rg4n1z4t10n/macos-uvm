@@ -23,12 +23,16 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       needed: ${{ steps.version.outputs.needed }}
+      round_trip: ${{ steps.version.outputs.round_trip }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - id: version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          echo "round_trip=$(scripts/round-trip-kind.sh)" >> "$GITHUB_OUTPUT"
           VERSION=$(tr -d ' \n' < VERSION)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           if gh release view "v$VERSION" >/dev/null 2>&1; then
@@ -71,12 +75,58 @@ jobs:
         run: swift build --build-tests && swift test --skip-build
       - name: Package
         run: UVM_REQUIRE_VMM=1 FW_DIR=$PWD/fw OSXKVM=$PWD/osx-kvm scripts/package.sh
+      - run: (cd dist && shasum -a 256 *.pkg > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-pkg
+          path: dist/
+          retention-days: 30
+
+  mac-check:
+    name: Installed PKG on an Intel Mac (quick, or the full round trip when the VMM, base, layers or push/pull changed)
+    needs: [check, release]
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-pkg
+          path: dist
+      - run: (cd dist && shasum -a 256 -c SHA256SUMS) && sudo installer -pkg dist/*.pkg -target /
+      - name: Fetch OSX-KVM (recovery download fallback)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
+          echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
+      - name: ${{ needs.check.outputs.round_trip == 'full' && 'Full round trip (build, push, pull, run)' || 'Quick check (build, run, exec, stop)' }}
+        timeout-minutes: 35
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          QUICK: ${{ needs.check.outputs.round_trip == 'full' && '0' || '1' }}
+          PUSH: ${{ needs.check.outputs.round_trip == 'full' && '1' || '0' }}
+          REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:release-${{ needs.check.outputs.version }}
+        run: scripts/test-recovery.sh 2>&1 | tee mac-check.txt; exit "${PIPESTATUS[0]}"
+      - if: always()
+        run: '{ echo "### ${{ needs.check.outputs.round_trip }} check of the installed PKG"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|kernel drivers|preparation" mac-check.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+
+  publish:
+    needs: [check, mac-check]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-pkg
+          path: dist
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.check.outputs.version }}
         run: |
-          (cd dist && shasum -a 256 *.pkg > SHA256SUMS)
           notes=(--generate-notes)
           [ -f "docs/releases/$VERSION.md" ] && notes=(--notes-file "docs/releases/$VERSION.md")
           gh release create "v$VERSION" dist/*.pkg dist/SHA256SUMS \

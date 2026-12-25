@@ -3,11 +3,15 @@
 # an Intel Mac: build examples/recovery, push it to REF, delete it, pull it back
 # (the base disk is made on this Mac, not downloaded from the registry), run a
 # command in it and check its output and exit code.
+# QUICK=1 is the short check for every release: one build, runs, an exec and a stop, no rebuild, push, pull or cp.
 # Env: PUSH=1 to push to REF (a registry reference) and pull it back, with registry credentials (GITHUB_TOKEN
 # for ghcr.io); otherwise push --dry-run lists the layers' files and the local image is run.
 set -uo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 PUSH=${PUSH:-0}
+QUICK=${QUICK:-0}
+[ "$QUICK" = 1 ] && PUSH=0
+full() { [ "$QUICK" != 1 ]; }
 [ "$PUSH" = 1 ] && REF=${REF:?set REF to a registry reference}
 fail=0
 check() { if eval "$2"; then echo "PASS: $1"; else echo "FAIL: $1"; fail=1; fi; }
@@ -20,15 +24,18 @@ check "build ($(t "$t0") s)" '[ $st = 0 ]'
 uvm images
 uvm inspect local/recovery-test 2>/dev/null | head -40
 
+if full; then
 t0=$(python3 -c 'import time; print(time.time())')
 uvm build -t local/recovery-test "$here/examples/recovery" > rebuild.log 2>&1; st=$?
 cat rebuild.log
 check "cached rebuild ($(t "$t0") s)" '[ $st = 0 ] && grep -q "from cache" rebuild.log'
+fi
 
 store="${UVM_HOME:-$HOME/Library/Application Support/macos-uvm}"
 layer() { find "$store/images" -path "*disks/uvmdata.img" 2>/dev/null | head -1; }
 marker() { f=$(layer); [ -n "$f" ] && LC_ALL=C grep -a -c "UVM-DELETED-MARKER" "$f" || true; }
 
+if full; then
 uvm push --dry-run local/recovery-test 2>&1 | tee push.log; st=${PIPESTATUS[0]}
 files=$(sed -n 's/^  \(\/[^ ]*\) (.*/\1/p' push.log | sort | tr '\n' ' ')
 echo "layer files: $files"
@@ -44,6 +51,7 @@ for bad in apple-copy dyld-path; do
   check "push refuses a layer with Apple's files ($bad)" '[ $bst = 0 ] && [ $st != 0 ] && grep -q "apple-file" "refused-$bad.log"'
   uvm rmi "local/refused-$bad" > /dev/null 2>&1
 done
+fi
 
 if [ "$PUSH" = 1 ] && [ $fail = 0 ]; then
   t0=$(python3 -c 'import time; print(time.time())')
@@ -74,6 +82,7 @@ prep=$(sed -n "s/.*uvm's own preparation \([0-9.]*\) s.*/\1/p" <<< "$out" | head
 check "the first run after build or pull waits for nothing (uvm's own preparation ${prep:-?} s)" '[ -n "$prep" ] && awk "BEGIN{exit !($prep < 2)}"'
 drivers=$(sed -n 's/.*kernel drivers: //p' <<< "$out" | tail -1)
 check "the VM boots with the PKG's short driver list (kernel drivers: ${drivers:-not reported})" 'grep -q "left out" <<< "$drivers"'
+if full; then
 out=$(uvm run --rm "$IMG" -- cat /Volumes/uvmdata/built.txt 2>&1); st=$?
 echo "$out"
 check "the build step's file is in the pulled image" '[ $st = 0 ] && grep -q "hello from macOS" <<< "$out"'
@@ -83,9 +92,13 @@ check "stdin reaches the command" '[ $st = 3 ] && grep -q "shell-42" <<< "$out"'
 out=$(uvm run --rm "$IMG" -- hello.sh 5 2>&1); st=$?
 echo "$out"
 check "the layer's bin folder is on PATH (uvm-layer.json)" '[ $st = 5 ] && grep -q "hello from macOS" <<< "$out"'
+fi
 
 uvm run -d --name rt "$IMG"; st=$?
 check "run -d" '[ $st = 0 ]'
+out=$(uvm exec rt -- /bin/echo exec-ok 2>&1); st=$?
+check "exec in the running instance" '[ $st = 0 ] && [ "$out" = exec-ok ]'
+if full; then
 echo "copied-in-$$" > cp-in.txt
 uvm cp cp-in.txt rt:/Volumes/uvmwork/cp-in.txt; st=$?
 out=$(uvm exec rt -- cat /Volumes/uvmwork/cp-in.txt 2>&1)
@@ -101,6 +114,7 @@ if [ -n "$node" ]; then
   check "the runner's signed Node answers in the VM, without launchd ($(t "$t0") s)" '[ $st = 0 ] && [ $nst = 0 ] && grep -q "^node v" <<< "$out"'
 else
   check "the runner's signed Node answers in the VM (no Node in ~/actions-runner/cached/externals)" false
+fi
 fi
 t0=$(python3 -c 'import time; print(time.time())')
 uvm stop rt; st=$?
