@@ -127,8 +127,8 @@ uvm push ghcr.io/ORG/hello:1
   name and SHA-256 of the Apple recovery it needs. Each Mac makes the base itself from
   its Recovery volume. `uvm push` lists every file it would upload and refuses a
   layer that holds a file of the base's (by contents or path) or anything under
-  `System/Library` or `dyld`. Layers are made anew from their files at the end of a
-  build, so nothing a step deleted is left in them.
+  `System/Library` or `dyld`. At the end of a build zeros are written over a layer's
+  free space, so nothing a step deleted is left in it.
 - The image's layers are read-only in a VM. Each VM gets its own empty writable disk,
   `/Volumes/uvmwork`, fresh at every start.
 - Build steps run in the VM through the agent; every step's layer is cached.
@@ -191,10 +191,13 @@ Layout: `Sources/UVMCore` (store, manifests, OCI, agent protocol; portable),
 `Sources/uvm` (CLI), `Sources/uvm-agent` (guest agent, vsock port 7070),
 `runner/` (uvm-runner, Go), `docs/` (design notes).
 
+[docs/credits.md](docs/credits.md) lists the open source and research that this
+project is built on or learned from.
+
 ## Licence
 
 macos-uvm is licensed under the Apache License 2.0 (`LICENSE`). Parts adapted from other
 projects keep their own licences and notices: the VMM in `vmm/hv` (hyperkit, xhyve, bhyve), and the
 firmware and boot parts built from edk2, OpenCore, Lilu and VirtualSMC; Yams and the other libraries
-linked into `uvm` keep theirs too. `packaging/licenses/NOTICE.md` lists each one, and the PKG
-installs their texts.
+linked into `uvm` keep theirs too. `packaging/licenses/NOTICE.md` lists each one, `REUSE.toml` names every file that
+isn't Apache-2.0, and the PKG installs their texts.

@@ -5,7 +5,7 @@
   devices (two port accesses per empty slot) and changes nothing; a device
   that is not decoding gets its BARs assigned here (other VMMs).
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #include <PiDxe.h>
 #include <Guid/UvmPlatform.h>

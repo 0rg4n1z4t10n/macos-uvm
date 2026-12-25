@@ -1,7 +1,7 @@
 ## @file
 # PCI root bridge and device protocols for a bus 0 that the VMM has already set up.
 #
-# SPDX-License-Identifier: BSD-2-Clause-Patent
+# SPDX-License-Identifier: Apache-2.0
 ##
 [Defines]
   INF_VERSION    = 0x00010005

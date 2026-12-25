@@ -96,9 +96,12 @@ final class DirectBootSession: @unchecked Sendable {
             try? fm.removeItem(at: empty)
             try fm.createDirectory(at: empty, withIntermediateDirectories: true)
             defer { try? fm.removeItem(at: empty) }
-            try HostTool.run(["/usr/bin/hdiutil", "create", "-fs", "JHFS+", "-volname", workDiskName, "-size", workDiskSize,
-                              "-layout", "GPTSPUD", "-format", "UDTO", "-srcfolder", empty.path, out.path])
-            try fm.moveItem(at: out.appendingPathExtension("cdr"), to: template)
+            let made = out.appendingPathExtension("cdr")
+            if try !HFSDisk.make(volume: workDiskName, megabytes: ByteSize.parse(workDiskSize) >> 20, from: empty, at: made) {
+                try HostTool.run(["/usr/bin/hdiutil", "create", "-fs", "JHFS+", "-volname", workDiskName, "-size", workDiskSize,
+                                  "-layout", "GPTSPUD", "-format", "UDTO", "-srcfolder", empty.path, out.path])
+            }
+            try fm.moveItem(at: made, to: template)
             #else
             throw UVMError("making a disk needs macOS")
             #endif

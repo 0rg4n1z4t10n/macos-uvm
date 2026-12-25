@@ -132,7 +132,7 @@ final class RecoveryBuilder {
             try FileManager.default.copyItem(at: clean, to: bundle.diskURL(named: dataDisk))
         }
         do {
-            try Self.remake(layer: bundle.diskURL(named: dataDisk), name: dataDisk, size: dataSize, log: log)
+            if !manifest.steps.isEmpty { try Self.remake(layer: bundle.diskURL(named: dataDisk), name: dataDisk, size: dataSize, log: log) }
         } catch {
             let kept = store.paths.cache.appendingPathComponent("build-logs/last-layer", isDirectory: true)
             try? FileManager.default.removeItem(at: kept)
@@ -153,9 +153,13 @@ final class RecoveryBuilder {
         return image
     }
 
-    /// Makes the layer anew from its files, so that nothing a step wrote and deleted is left in its free space.
+    /// Takes what the steps wrote and deleted out of the layer's free space; a volume that wasn't unmounted cleanly is made anew from its files.
     static func remake(layer url: URL, name: String, size: UInt64, log: (String) -> Void) throws {
         #if os(macOS)
+        if try HFSDisk.clean(url) {
+            log("layer \(name) cleared of what the steps deleted")
+            return
+        }
         let fm = FileManager.default
         let mount = fm.temporaryDirectory.appendingPathComponent("uvm-layer-\(getpid())")
         try? fm.removeItem(at: mount)
@@ -196,6 +200,7 @@ final class RecoveryBuilder {
         defer { try? FileManager.default.removeItem(at: src) }
         let out = url.deletingPathExtension()
         let mb = max(64, size / (1024 * 1024))
+        if try HFSDisk.make(volume: dataDisk, megabytes: mb, from: src, at: url) { return }
         try HostTool.run(["/usr/bin/hdiutil", "create", "-fs", "JHFS+", "-volname", dataDisk,
                           "-size", "\(mb)m", "-layout", "GPTSPUD", "-format", "UDTO", "-srcfolder", src.path, out.path])
         try FileManager.default.moveItem(at: out.appendingPathExtension("cdr"), to: url)
@@ -213,6 +218,8 @@ final class RecoveryBuilder {
 
     /// The layer is remounted read-only around the copy, so the copy is a cleanly unmounted volume.
     private func snapshot(handle: VMHandle, bundle: VMBundle, key: String) async throws {
+        _ = try await exec(handle, ["/bin/rm", "-rf"] + [".fseventsd", ".Spotlight-V100", ".Trashes", ".TemporaryItems"].map { "\(guestData)/\($0)" },
+                           env: [:], cwd: "/")
         _ = try await exec(handle, ["/bin/sync"], env: [:])
         let clean = (try? await exec(handle, ["/sbin/mount", "-u", "-r", guestData], env: [:], cwd: "/")) == 0
         let paused = try? ControlSocket.command(handle.controlPath, "PAUSE")
