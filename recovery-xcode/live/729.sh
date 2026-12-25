@@ -1,5 +1,4 @@
-# In 728's VM, whose iPhone is up: the app and its tests built, unit tests, UI test.
+#now
+# How far the second start is, and the state of the app database.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-put "$X"/guest/{app,stuck,sign}.sh
-g -t 900 "/tmp/app.sh sim"; for t in test uitest; do g -t 600 "/tmp/app.sh $t"; ctl get "/uvm/work/$t.log" "log/$t-729.log"; done; savelogs 729
-g -t 200 "/tmp/sign.sh certificate"
+g -t 25 'tail -2 /tmp/bs.txt; cut -c1-130 /tmp/profile.txt | tail -20; ls -lT /uvm/root/Library/Developer/CoreSimulator/Devices/*-*-*/data/var/db/lsd; mount | grep Volumes; grep -c "I/O error" /var/log/system.log; uptime'
