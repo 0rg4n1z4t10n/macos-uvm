@@ -1,0 +1,23 @@
+name: The library cache in Apple's updates
+
+# compat/ci/cache-walk.py, on Linux.
+on:
+  push:
+    branches: ['claude/**']
+    paths: [compat/ci/cache-walk.py, .github/workflows/compat-cache.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  walk:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['13.0', '14.8.10', '15.8.5', '26.7.5']
+    name: macOS ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u compat/ci/cache-walk.py ${{ matrix.version }}

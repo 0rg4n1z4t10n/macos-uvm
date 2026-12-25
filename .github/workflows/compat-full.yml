@@ -4,7 +4,7 @@ name: What all of macOS weighs
 on:
   push:
     branches: ['claude/**']
-    paths: [compat/ci/full-facts.py, compat/ci/cryptex-facts.py, .github/workflows/compat-full.yml]
+    paths: [compat/ci/full-facts.py, compat/ci/cryptex-facts.py]
 
 permissions:
   contents: read
