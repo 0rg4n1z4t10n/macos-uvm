@@ -1,0 +1,38 @@
+From 3b7ba12a53ae886cc5becbf2c230035ced5fcd54 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 16:51:44 +0000
+Subject: [PATCH 4/8] guest: name network cards on macOS 11 and 12 too
+
+host_get_io_main() came with macOS 13; host_get_io_master() is the same call and is still in 26.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vmm/guest/net_iokit.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/vmm/guest/net_iokit.c b/vmm/guest/net_iokit.c
+index 14b30fa0..4446a13f 100644
+--- a/vmm/guest/net_iokit.c
++++ b/vmm/guest/net_iokit.c
+@@ -8,7 +8,8 @@
+ #include <stddef.h>
+ #include <string.h>
+ 
+-kern_return_t host_get_io_main(host_t host, mach_port_t *port);
++/* macOS 11 and 12 have this name only, later ones both. */
++kern_return_t host_get_io_master(host_t host, mach_port_t *port);
+ mach_port_t mig_get_reply_port(void);
+ 
+ /* Two calls of XNU's osfmk/device/device.defs (subsystem 2800), written out so that IOKit and
+@@ -97,7 +98,7 @@ int net_name_interfaces(void)
+     static mach_port_t io, stack;
+     kern_return_t kr;
+ 
+-    if (!io && (kr = host_get_io_main(mach_host_self(), &io)) != KERN_SUCCESS)
++    if (!io && (kr = host_get_io_master(mach_host_self(), &io)) != KERN_SUCCESS)
+         return kr;
+     if (!stack) {
+         union match_msg m = { 0 };
+-- 
+2.43.0
+

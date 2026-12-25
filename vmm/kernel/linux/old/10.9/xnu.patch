@@ -1,0 +1,68 @@
+--- a/osfmk/x86_64/idt64.s
++++ b/osfmk/x86_64/idt64.s
+@@ -179,8 +179,8 @@
+ 	/*
+ 	 * Save segment regs - for completeness since theyre not used.
+ 	 */
+-	movl	%fs, R64_FS(%r15)
+-	movl	%gs, R64_GS(%r15)
++	movw	%fs, R64_FS(%r15)
++	movw	%gs, R64_GS(%r15)
+ 
+ 	/* Save general-purpose registers */
+ 	mov	%rax, R64_RAX(%r15)
+@@ -236,10 +236,10 @@
+ 	/*
+ 	 * Save segment regs
+ 	 */
+-	movl	%ds, R32_DS(%r15)
+-	movl	%es, R32_ES(%r15)
+-	movl	%fs, R32_FS(%r15)
+-	movl	%gs, R32_GS(%r15)
++	movw	%ds, R32_DS(%r15)
++	movw	%es, R32_ES(%r15)
++	movw	%fs, R32_FS(%r15)
++	movw	%gs, R32_GS(%r15)
+ 
+ 	/*
+ 	 * Save general 32-bit registers
+@@ -430,13 +430,13 @@
+ 	mov	%r15, %rsp		/* Set the PCB as the stack */
+ 	swapgs
+ EXT(ret32_set_ds):	
+-	movl	R32_DS(%rsp), %ds
++	movw	R32_DS(%rsp), %ds
+ EXT(ret32_set_es):
+-	movl	R32_ES(%rsp), %es
++	movw	R32_ES(%rsp), %es
+ EXT(ret32_set_fs):
+-	movl	R32_FS(%rsp), %fs
++	movw	R32_FS(%rsp), %fs
+ EXT(ret32_set_gs):
+-	movl	R32_GS(%rsp), %gs
++	movw	R32_GS(%rsp), %gs
+ 
+ 	/* pop compat frame + trapno, trapfn and error */	
+ 	add	$(ISS64_OFFSET)+8+8+8, %rsp
+--- a/libkern/kxld/kxld_object.h
++++ b/libkern/kxld/kxld_object.h
+@@ -56,7 +56,7 @@
+     u_char *file, u_long size, const char *name,
+     struct kxld_array *section_order,
+     cpu_type_t cputype, cpu_subtype_t cpusubtype, KXLDFlags flags)
+-    __attribute__((nonnull(1,2,4) visibility("hidden")));
++    __attribute__((nonnull(1,2,4), visibility("hidden")));
+ 
+ void kxld_object_clear(KXLDObject *object)
+     __attribute__((nonnull, visibility("hidden")));
+--- a/osfmk/vm/vm_pageout.c
++++ b/osfmk/vm/vm_pageout.c
+@@ -3691,7 +3691,7 @@
+  * called once per-second via "compute_averages"
+  */
+ void
+-compute_pageout_gc_throttle()
++compute_pageout_gc_throttle(__unused void *arg)
+ {
+ 	if (vm_pageout_considered_page != vm_pageout_considered_page_last) {
+ 

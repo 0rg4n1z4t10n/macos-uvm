@@ -1,0 +1,51 @@
+From e87eed602b612aa31a4cc8ddc122c7f20c9af477 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 05:14:46 +0000
+Subject: [PATCH 8/8] kcboot: UVM_VMM_KEEP_KLD for kernels of macOS 10.15 and
+ older; KVM shows UVM_VMM_CPU_MODEL too
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vmm/hv/linux/kvm.c               | 5 +++--
+ vmm/hv/src/lib/firmware/kcboot.c | 2 ++
+ 2 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/vmm/hv/linux/kvm.c b/vmm/hv/linux/kvm.c
+index cc601ee3..9fb9babf 100644
+--- a/vmm/hv/linux/kvm.c
++++ b/vmm/hv/linux/kvm.c
+@@ -438,7 +438,7 @@ supported(const struct kvm_cpuid2 *s, uint32_t leaf, uint32_t sub, int reg)
+ 
+ /*
+  * UVM_KVM_INTEL=1: show the guest an Intel Penryn with the host's instructions.
+- * XNU starts only on the Intel models that Macs had.
++ * XNU starts only on the Intel models that Macs had. UVM_VMM_CPU_MODEL names another one.
+  */
+ static void
+ pose_as_intel(struct kvm_cpuid2 *t)
+@@ -454,7 +454,8 @@ pose_as_intel(struct kvm_cpuid2 *t)
+ 			e->ebx = 0x756e6547, e->edx = 0x49656e69, e->ecx = 0x6c65746e;
+ 			break;
+ 		case 1:
+-			e->eax = 0x10677;
++			if (getenv("UVM_VMM_CPU_MODEL") == NULL)
++				e->eax = 0x10677;
+ 			break;
+ 		case 2:
+ 			e->eax = 1, e->ebx = e->ecx = 0, e->edx = 0x2c307d;
+diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
+index b2698545..cc736d08 100644
+--- a/vmm/hv/src/lib/firmware/kcboot.c
++++ b/vmm/hv/src/lib/firmware/kcboot.c
+@@ -817,6 +817,8 @@ keep_bootstrap(const uint8_t *kc)
+ 	for (uint32_t i = 0; i < ((const uint32_t *)kc)[4]; i++, lc += ((const uint32_t *)lc)[1])
+ 		if (((const uint32_t *)lc)[0] == LC_FILESET_ENTRY && strcmp((const char *)lc + *(const uint32_t *)(lc + 24), "com.apple.kernel") == 0)
+ 			header = *(const uint64_t *)(lc + 8);
++		else if (((const uint32_t *)kc)[3] == MH_EXECUTE && ((const uint32_t *)lc)[0] == LC_SEGMENT_64 && strncmp((const char *)lc + 8, "__TEXT", 16) == 0)
++			header = *(const uint64_t *)(lc + 24);
+ 	if (header >= KERNEL_BASE && header - KERNEL_BASE < lowmem - 0x10000) {
+ 		uint8_t *mh = gpa(header - KERNEL_BASE), *at = mh + 32;
+ 		for (uint32_t i = 0; i < ((uint32_t *)mh)[4]; i++, at += ((uint32_t *)at)[1])
+-- 
+2.43.0
+

@@ -1,0 +1,199 @@
+diff --git a/Makefile b/Makefile
+index 64822cd..9b1afe8 100644
+--- a/Makefile
++++ b/Makefile
+@@ -212,7 +212,7 @@ ALL_SUBDIRS = \
+ 	config \
+ 	san
+ 
+-CONFIG_SUBDIRS = config tools san
++CONFIG_SUBDIRS = config san
+ 
+ INSTINC_SUBDIRS = $(ALL_SUBDIRS) EXTERNAL_HEADERS
+ INSTINC_SUBDIRS_X86_64 = $(INSTINC_SUBDIRS)
+diff --git a/bsd/kern/makekdebugevents.py b/bsd/kern/makekdebugevents.py
+index 73b2db4..25802da 100755
+--- a/bsd/kern/makekdebugevents.py
++++ b/bsd/kern/makekdebugevents.py
+@@ -1,4 +1,4 @@
+-#!/usr/bin/python
++#!/usr/bin/python3
+ #
+ # This script scans the trace.codes file, containing a mapping of event id to
+ # event name for all events, and writes to stdout a C declaration for a table
+@@ -21,18 +21,18 @@ code_table = []
+ # scan file to generate internal table
+ with open(trace_code_file, 'rt') as codes:
+     for line in codes:
+-	m = id_name_pattern.match(line)
+-	if m:
++        m = id_name_pattern.match(line)
++        if m:
+             code_table += [(int(m.group(1),base=16), m.group(2))]
+ 
+ # emit typedef:
+-print "typedef struct {"
+-print "        uint32_t   id;"
+-print "        const char *name;"
+-print "} kd_event_t;"
++print("typedef struct {")
++print("        uint32_t   id;")
++print("        const char *name;")
++print("} kd_event_t;")
+ # emit structure declaration and sorted initialization:
+-print "kd_event_t kd_events[] = {"
++print("kd_event_t kd_events[] = {")
+ for mapping in sorted(code_table, key=lambda x: x[0]):
+-        print "        {0x%x, \"%s\"}," % mapping
+-print "};"
++        print("        {0x%x, \"%s\"}," % mapping)
++print("};")
+ 
+diff --git a/bsd/miscfs/mockfs/mockfs_vfsops.c b/bsd/miscfs/mockfs/mockfs_vfsops.c
+index 4a524a0..b7aebf0 100644
+--- a/bsd/miscfs/mockfs/mockfs_vfsops.c
++++ b/bsd/miscfs/mockfs/mockfs_vfsops.c
+@@ -104,7 +104,7 @@ mockfs_mountroot(mount_t mp, vnode_t rvp, __unused vfs_context_t ctx)
+ 		 * For the moment, we won't try to optimize when mi_phys is true.
+ 		 */
+ 		if (!mockfs_mount_data->mockfs_physical_memory) {
+-			mockfs_mount_data->mockfs_memory_backed = memdev_info.mi_mdev;
++			mockfs_mount_data->mockfs_memory_backed = FALSE;
+ 			mockfs_mount_data->mockfs_physical_memory = memdev_info.mi_phys;
+ 			mockfs_mount_data->mockfs_memdev_base = memdev_info.mi_base;
+ 			mockfs_mount_data->mockfs_memdev_size = memdev_info.mi_size;
+diff --git a/bsd/nfs/nfs_node.c b/bsd/nfs/nfs_node.c
+index 60bd560..66da5e1 100644
+--- a/bsd/nfs/nfs_node.c
++++ b/bsd/nfs/nfs_node.c
+@@ -919,6 +919,9 @@ nfs_vnop_reclaim(
+ 	struct nfs_lock_owner *nlop, *nextnlop;
+ 	struct nfsmount *nmp = np->n_mount ? VFSTONFS(np->n_mount) : NFSTONMP(np);
+ 	mount_t mp = vnode_mount(vp);
++#if CONFIG_NFS4
++	vfs_context_t ctx = ap->a_context;
++#endif
+ 	int force;
+ 
+ 	FSDBG_TOP(265, vp, np, np->n_flag, 0);
+diff --git a/config/Libkern.exports b/config/Libkern.exports
+index 199aff6..b094433 100644
+--- a/config/Libkern.exports
++++ b/config/Libkern.exports
+@@ -1,5 +1,4 @@
+ _Assert
+-_img4_interface_register
+ _MD5Final
+ _MD5Init
+ _MD5Update
+diff --git a/config/MASTER.x86_64 b/config/MASTER.x86_64
+index 2e72d1d..f2df877 100644
+--- a/config/MASTER.x86_64
++++ b/config/MASTER.x86_64
+@@ -58,7 +58,7 @@
+ #  SCHED_DEBUG =    [ SCHED_BASE config_sched_grrr config_sched_proto ]
+ #  VM =             [ vm_pressure_events memorystatus dynamic_codesigning config_code_decryption encrypted_swap config_background_queue]
+ #  SECURITY =       [ config_macf config_audit config_csr config_arcade]
+-#  RELEASE =        [ KERNEL_RELEASE BSD_RELEASE FILESYS_RELEASE NFS SKYWALK_RELEASE NETWORKING_RELEASE PF VPN IOKIT_RELEASE LIBKERN_RELEASE PERF_DBG_RELEASE MACH_RELEASE SCHED_RELEASE VM SECURITY ]
++#  RELEASE =        [ KERNEL_RELEASE BSD_RELEASE FILESYS_RELEASE NFS SKYWALK_RELEASE NETWORKING_RELEASE PF VPN IOKIT_RELEASE LIBKERN_RELEASE PERF_DBG_RELEASE MACH_RELEASE SCHED_RELEASE VM SECURITY mockfs ]
+ #  DEVELOPMENT =    [ KERNEL_DEV     BSD_DEV     FILESYS_DEV     NFS SKYWALK_DEV     NETWORKING_DEV PF VPN IOKIT_DEV     LIBKERN_DEV     PERF_DBG_DEV MACH_DEV     SCHED_DEV     VM SECURITY ]
+ #  DEBUG =          [ KERNEL_DEBUG   BSD_DEBUG   FILESYS_DEBUG   NFS SKYWALK_DEBUG   NETWORKING_DEBUG PF VPN IOKIT_DEBUG   LIBKERN_DEBUG   PERF_DBG_DEBUG MACH_DEBUG   SCHED_DEBUG   VM SECURITY ]
+ #  KASAN =          [ DEVELOPMENT config_kasan config_ubsan config_ksancov ]
+diff --git a/iokit/Kernel/IOPMrootDomain.cpp b/iokit/Kernel/IOPMrootDomain.cpp
+index d72b900..a138dbe 100644
+--- a/iokit/Kernel/IOPMrootDomain.cpp
++++ b/iokit/Kernel/IOPMrootDomain.cpp
+@@ -3616,7 +3616,7 @@ IOPMrootDomain::handleQueueSleepWakeUUID(OSObject *obj)
+ 	OSString    *str = NULL;
+ 
+ 	if (kOSBooleanFalse == obj) {
+-		handlePublishSleepWakeUUID(NULL);
++		handlePublishSleepWakeUUID(false);
+ 	} else if ((str = OSDynamicCast(OSString, obj))) {
+ 		// This branch caches the UUID for an upcoming sleep/wake
+ 		if (queuedSleepWakeUUIDString) {
+diff --git a/iokit/Kernel/IOUserServer.cpp b/iokit/Kernel/IOUserServer.cpp
+index df4172f..7ee78cd 100644
+--- a/iokit/Kernel/IOUserServer.cpp
++++ b/iokit/Kernel/IOUserServer.cpp
+@@ -736,7 +736,7 @@ kern_return_t
+ OSAction::Create(OSAction_Create_Args)
+ {
+ 	kern_return_t ret;
+-	ret = OSAction::Create_Call(target, targetmsgid, msgid, referenceSize, action);
++	ret = OSAction::Create_Impl(target, targetmsgid, msgid, referenceSize, action);
+ 	return ret;
+ }
+ 
+diff --git a/iokit/KernelConfigTables.cpp b/iokit/KernelConfigTables.cpp
+index 2b14eda..0580218 100644
+--- a/iokit/KernelConfigTables.cpp
++++ b/iokit/KernelConfigTables.cpp
+@@ -35,6 +35,16 @@
+ const char * gIOKernelConfigTables =
+     "("
+     "   {"
++    "     'IOClass'         = UVMPlatformExpert;"
++    "     'IOProviderClass' = IOPlatformExpertDevice;"
++    "     'IOProbeScore'    = 1000:32;"
++    "   },"
++    "   {"
++    "     'IOClass'         = UVMResources;"
++    "     'IOProviderClass' = IOResources;"
++    "     'IOMatchCategory' = UVMResources;"
++    "   },"
++    "   {"
+     "     'IOClass'         = IOPanicPlatform;"
+     "     'IOProviderClass' = IOPlatformExpertDevice;"
+     "     'IOProbeScore'    = 0:32;"
+diff --git a/libkern/conf/files b/libkern/conf/files
+index 95674f7..82ab8ab 100644
+--- a/libkern/conf/files
++++ b/libkern/conf/files
+@@ -94,7 +94,6 @@ libkern/crypto/corecrypto_rand.c		optional crypto
+ libkern/crypto/corecrypto_rsa.c		    optional crypto
+ libkern/crypto/corecrypto_chacha20poly1305.c	optional	crypto
+ 
+-libkern/img4/interface.c 		standard
+ 
+ libkern/stack_protector.c       standard
+ 
+diff --git a/makedefs/MakeInc.def b/makedefs/MakeInc.def
+index a1030c3..0fad313 100644
+--- a/makedefs/MakeInc.def
++++ b/makedefs/MakeInc.def
+@@ -264,7 +264,6 @@ CFLAGS_GEN = $(DEBUG_CFLAGS) -nostdinc \
+ 	-fno-builtin \
+ 	-fno-common \
+ 	-ftrivial-auto-var-init=zero \
+-	-enable-trivial-auto-var-init-zero-knowing-it-will-be-removed-from-clang \
+ 	-fsigned-bitfields \
+ 	-fmerge-all-constants \
+ 	-fno-c++-static-destructors \
+diff --git a/osfmk/i386/hw_defs.h b/osfmk/i386/hw_defs.h
+index 945123b..1f4d0ab 100644
+--- a/osfmk/i386/hw_defs.h
++++ b/osfmk/i386/hw_defs.h
+@@ -42,4 +42,9 @@
+ #define pmStatus        0x00
+ #define msrTSC          0x10
+ 
++#define cfgAdr          0xCF8
++#define cfgDat          0xCFC
++
++#define XeonCapID5      (0x80000000 | (1 << 16) | (30 << 11) | (3 << 8) | 0x98)
++
+ #endif /* _I386_HW_DEFS_H_ */
+diff --git a/osfmk/ipc/mach_kernelrpc.c b/osfmk/ipc/mach_kernelrpc.c
+index 603f841..098b526 100644
+--- a/osfmk/ipc/mach_kernelrpc.c
++++ b/osfmk/ipc/mach_kernelrpc.c
+@@ -327,7 +327,7 @@ _kernelrpc_mach_port_get_attributes_trap(struct _kernelrpc_mach_port_get_attribu
+ #define MACH_PORT_INFO_STACK_LIMIT 80 // current size is 68 == 17 * sizeof(integer_t)
+ 	_Static_assert(sizeof(MACH_PORT_INFO_OUT) < MACH_PORT_INFO_STACK_LIMIT,
+ 	    "mach_port_info_t has grown significantly, reevaluate stack usage");
+-	const mach_msg_type_number_t max_count = (sizeof(MACH_PORT_INFO_OUT) / sizeof(MACH_PORT_INFO_OUT[0]));
++	enum { max_count = (sizeof(MACH_PORT_INFO_OUT) / sizeof(MACH_PORT_INFO_OUT[0])) };
+ 	typeof(MACH_PORT_INFO_OUT[0]) info[max_count];
+ 
+ 	/*

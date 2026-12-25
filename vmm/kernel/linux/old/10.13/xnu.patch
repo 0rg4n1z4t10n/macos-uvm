@@ -1,0 +1,143 @@
+diff --git a/bsd/kern/makekdebugevents.py b/bsd/kern/makekdebugevents.py
+index 73b2db4..3802929 100755
+--- a/bsd/kern/makekdebugevents.py
++++ b/bsd/kern/makekdebugevents.py
+@@ -1,4 +1,4 @@
+-#!/usr/bin/python
++#!/usr/bin/python3
+ #
+ # This script scans the trace.codes file, containing a mapping of event id to
+ # event name for all events, and writes to stdout a C declaration for a table
+@@ -15,24 +15,24 @@ if (len(sys.argv) < 2):
+ trace_code_file = sys.argv[1]
+ 
+ # regular expression pattern to match <hex_id> <string>
+-id_name_pattern = re.compile('0x([0-9a-fA-F]+)\s+([^\s]*)')
++id_name_pattern = re.compile(r'0x([0-9a-fA-F]+)\s+([^\s]*)')
+ code_table = []
+ 
+ # scan file to generate internal table
+ with open(trace_code_file, 'rt') as codes:
+     for line in codes:
+-	m = id_name_pattern.match(line)
+-	if m:
++        m = id_name_pattern.match(line)
++        if m:
+             code_table += [(int(m.group(1),base=16), m.group(2))]
+ 
+ # emit typedef:
+-print "typedef struct {"
+-print "        uint32_t   id;"
+-print "        const char *name;"
+-print "} kd_event_t;"
++print("typedef struct {")
++print("        uint32_t   id;")
++print("        const char *name;")
++print("} kd_event_t;")
+ # emit structure declaration and sorted initialization:
+-print "kd_event_t kd_events[] = {"
++print("kd_event_t kd_events[] = {")
+ for mapping in sorted(code_table, key=lambda x: x[0]):
+-        print "        {0x%x, \"%s\"}," % mapping
+-print "};"
++        print("        {0x%x, \"%s\"}," % mapping)
++print("};")
+ 
+diff --git a/bsd/miscfs/mockfs/mockfs_vfsops.c b/bsd/miscfs/mockfs/mockfs_vfsops.c
+index 6116e53..0d1354a 100644
+--- a/bsd/miscfs/mockfs/mockfs_vfsops.c
++++ b/bsd/miscfs/mockfs/mockfs_vfsops.c
+@@ -103,7 +103,7 @@ int mockfs_mountroot(mount_t mp, vnode_t rvp, __unused vfs_context_t ctx)
+ 		 * For the moment, we won't try to optimize when mi_phys is true.
+ 		 */
+ 		if (!mockfs_mount_data->mockfs_physical_memory) {
+-			mockfs_mount_data->mockfs_memory_backed = memdev_info.mi_mdev;
++			mockfs_mount_data->mockfs_memory_backed = FALSE;
+ 			mockfs_mount_data->mockfs_physical_memory = memdev_info.mi_phys;
+ 			mockfs_mount_data->mockfs_memdev_base = memdev_info.mi_base;
+ 			mockfs_mount_data->mockfs_memdev_size = memdev_info.mi_size;
+diff --git a/bsd/net/if_ipsec.c b/bsd/net/if_ipsec.c
+index 0984205..6a291ba 100644
+--- a/bsd/net/if_ipsec.c
++++ b/bsd/net/if_ipsec.c
+@@ -385,7 +385,11 @@ ipsec_interface_needs_netagent(ifnet_t interface)
+ 		return (FALSE);
+ 	}
+ 
++#if IPSEC_NEXUS
+ 	return (pcb->ipsec_needs_netagent == true);
++#else
++	return (FALSE);
++#endif // IPSEC_NEXUS
+ }
+ 
+ static errno_t
+diff --git a/config/newvers.pl b/config/newvers.pl
+index f093b33..1b2ad10 100755
+--- a/config/newvers.pl
++++ b/config/newvers.pl
+@@ -54,7 +54,7 @@ my $BUILD_OBJROOT=$ENV{'OBJROOT'};
+ $BUILD_OBJROOT =~ s,/+$,,;
+ my $BUILD_OBJPATH=$ENV{'TARGET'} || $ENV{'OBJROOT'};
+ $BUILD_OBJPATH =~ s,/+$,,;
+-my $BUILD_DATE = `date`;
++my $BUILD_DATE = $ENV{KERNEL_BUILD_DATE} || `date`;
+ $BUILD_DATE =~ s/[\n\t]//g;
+ my $BUILDER=`whoami`;
+ $BUILDER =~ s/[\n\t]//g;
+diff --git a/osfmk/i386/locks_i386.c b/osfmk/i386/locks_i386.c
+index 0395847..f8cdaaa 100644
+--- a/osfmk/i386/locks_i386.c
++++ b/osfmk/i386/locks_i386.c
+@@ -162,7 +162,7 @@ typedef void	*pc_t;
+ 
+ // Enforce program order of loads and stores.
+ #define ordered_load(target) _Generic( (target),\
+-		uint32_t* : __c11_atomic_load((_Atomic uint32_t* )(target), memory_order_relaxed), \
++		uint32_t* : __c11_atomic_load((_Atomic uint32_t* )(uintptr_t)(target), memory_order_relaxed), \
+ 		uintptr_t*: __c11_atomic_load((_Atomic uintptr_t*)(target), memory_order_relaxed) )
+ #define ordered_store(target, value) _Generic( (target),\
+ 		uint32_t* : __c11_atomic_store((_Atomic uint32_t* )(target), (value), memory_order_relaxed), \
+diff --git a/osfmk/vm/vm_object.c b/osfmk/vm/vm_object.c
+index 821929f..58d2b53 100644
+--- a/osfmk/vm/vm_object.c
++++ b/osfmk/vm/vm_object.c
+@@ -352,7 +352,7 @@ _vm_object_allocate(
+ 		"vm_object_allocate, object 0x%X size 0x%X\n",
+ 		object, size, 0,0,0);
+ 
+-	*object = vm_object_template;
++	memcpy(object, &vm_object_template, sizeof(*object));
+ 	vm_page_queue_init(&object->memq);
+ #if UPL_DEBUG || CONFIG_IOSCHED
+ 	queue_init(&object->uplq);
+diff --git a/osfmk/x86_64/idt64.s b/osfmk/x86_64/idt64.s
+index 54a43ec..16f41e9 100644
+--- a/osfmk/x86_64/idt64.s
++++ b/osfmk/x86_64/idt64.s
+@@ -517,8 +517,8 @@ L_dispatch_64bit:
+ 	/*
+ 	 * Save segment regs - for completeness since theyre not used.
+ 	 */
+-	movl	%fs, R64_FS(%r15)
+-	movl	%gs, R64_GS(%r15)
++	movw	%fs, R64_FS(%r15)
++	movw	%gs, R64_GS(%r15)
+ 
+ 	/* Save general-purpose registers */
+ 	mov	%rax, R64_RAX(%r15)
+@@ -582,10 +582,10 @@ L_dispatch_U32: /* 32-bit user task */
+ 	/*
+ 	 * Save segment regs
+ 	 */
+-	movl	%ds, R32_DS(%r15)
+-	movl	%es, R32_ES(%r15)
+-	movl	%fs, R32_FS(%r15)
+-	movl	%gs, R32_GS(%r15)
++	movw	%ds, R32_DS(%r15)
++	movw	%es, R32_ES(%r15)
++	movw	%fs, R32_FS(%r15)
++	movw	%gs, R32_GS(%r15)
+ 
+ 	/*
+ 	 * Save general 32-bit registers

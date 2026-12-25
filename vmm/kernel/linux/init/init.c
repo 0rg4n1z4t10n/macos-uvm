@@ -2,7 +2,7 @@
 #include <stdint.h>
 
 #define SYSCALL(n) (0x2000000 | (n))
-enum { SYS_exit = 1, SYS_fork = 2, SYS_write = 4, SYS_open = 5, SYS_wait4 = 7, SYS_getpid = 20, SYS_reboot = 55, SYS_munmap = 73, SYS_select = 93, SYS_mmap = 197, SYS_mlock = 203, SYS_sysctlbyname = 274 };
+enum { SYS_exit = 1, SYS_fork = 2, SYS_write = 4, SYS_open = 5, SYS_wait4 = 7, SYS_getpid = 20, SYS_reboot = 55, SYS_munmap = 73, SYS_select = 93, SYS_mmap = 197, SYS_sysctl = 202, SYS_mlock = 203, SYS_sysctlbyname = 274 };
 
 static long
 call(long n, long a, long b, long c, long d, long e, long f)
@@ -74,7 +74,18 @@ static int has(const char *text, const char *word);
 static long
 sysctl(const char *name, void *value, long size)
 {
-	return call(SYS_sysctlbyname, (long)name, length(name), (long)value, (long)&size, 0, 0);
+	long ret = call(SYS_sysctlbyname, (long)name, length(name), (long)value, (long)&size, 0, 0);
+
+	if (ret < 0) {
+		/* Before macOS 10.10 there is no such call: ask for the numbers of the name first. */
+		int find[2] = { 0, 3 }, oid[24];
+		long oid_size = sizeof(oid);
+		ret = call(SYS_sysctl, (long)find, 2, (long)oid, (long)&oid_size, (long)name, length(name));
+		if (ret >= 0) {
+			ret = call(SYS_sysctl, (long)oid, oid_size / 4, (long)value, (long)&size, 0, 0);
+		}
+	}
+	return ret;
 }
 
 static int
