@@ -1,0 +1,59 @@
+name: The Apple silicon test app, built on Linux
+
+# Builds the app from vmm/ci/arm64-linux/base with app.patch, until the Apple silicon branch has the patch. A new number in vmm/ci/arm64-linux/mac has a Mac check it.
+on:
+  push:
+    branches: [claude/project-thread-jbhtcc]
+    paths: [vmm/ci/arm64-linux/**]
+
+permissions:
+  contents: write
+
+jobs:
+  app:
+    name: Build the app
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mac: ${{ steps.asked.outputs.mac }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: asked
+        run: |
+          echo "mac=$(git diff --name-only HEAD~1 | grep -cx vmm/ci/arm64-linux/mac)" >> "$GITHUB_OUTPUT"
+          cp vmm/ci/arm64-linux/app.patch /tmp/; base=$(cat vmm/ci/arm64-linux/base)
+          git fetch -q --depth 1 origin "$base" && git checkout -q FETCH_HEAD && git apply --index /tmp/app.patch
+      - run: python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
+      - run: VERSION=$(cat arm64-boot-test/app/release) arm64-boot-test/build.sh
+      - run: |
+          7z x -y -o/tmp/dmg arm64-boot-test/build/macos-boot-test-*.dmg > /tmp/7z.txt || { cat /tmp/7z.txt; exit 1; }
+          diff -r "/tmp/dmg/macOS Boot Test" arm64-boot-test/build/dmg
+          sha256sum arm64-boot-test/build/*.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-boot-test
+          path: arm64-boot-test/build/*.dmg
+
+  check:
+    name: A Mac checks it
+    needs: app
+    if: needs.app.outputs.mac != '0'
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp vmm/ci/arm64-linux/app.patch /tmp/; base=$(cat vmm/ci/arm64-linux/base)
+          git fetch -q --depth 1 origin "$base" && git checkout -q FETCH_HEAD && git apply --index /tmp/app.patch
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-boot-test
+          path: /tmp/built
+      - run: arm64-boot-test/linux/check/mac.sh "$(ls /tmp/built/*.dmg)" /tmp/check
+      - if: always()
+        run: |
+          cd /tmp/check && git init -q -b "vmm-logs/$GITHUB_RUN_ID-arm64-linux" && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "The Mac's check of the app built on Linux"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" HEAD

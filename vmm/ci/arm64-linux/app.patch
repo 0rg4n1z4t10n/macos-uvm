@@ -1,0 +1,2255 @@
+From 933528defd74d16a185ea016cf2bfe2ae58a9ecc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:31:22 +0000
+Subject: [PATCH] Boot test: the app and its DMG are built on Linux
+
+build.sh runs on Linux with zig's compiler, our own declarations and linker stubs for Apple's frameworks, ad hoc signatures
+and a compressed HFS+ disk image, all in linux/. The window is Objective-C now, so that no Mac is needed for it. uvm-init (arm64e)
+and uvm-base-key (Swift) come from the last build on a Mac until their sources change. A Mac checks the app only when app/mac-check changes.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .github/workflows/arm64-boot-test.yml         |  64 ++--
+ arm64-boot-test/app/App.m                     | 205 ++++++++++++
+ arm64-boot-test/app/App.swift                 | 115 -------
+ arm64-boot-test/app/mac-check                 |   1 +
+ arm64-boot-test/build.sh                      |  13 +-
+ arm64-boot-test/guest/build.sh                |  12 +-
+ arm64-boot-test/guest/gvproxy.sh              |   3 +-
+ arm64-boot-test/linux/README.md               |  17 +
+ arm64-boot-test/linux/bin/clang               |  20 ++
+ arm64-boot-test/linux/bin/codesign            | 300 +++++++++++++++++
+ arm64-boot-test/linux/bin/hdiutil             |  61 ++++
+ arm64-boot-test/linux/bin/lipo                |  18 ++
+ arm64-boot-test/linux/check/mac.sh            |  40 +++
+ arm64-boot-test/linux/check/values.py         |  15 +
+ arm64-boot-test/linux/include/AppKit/AppKit.h | 227 +++++++++++++
+ .../include/CommonCrypto/CommonCryptor.h      |   6 +
+ .../include/CoreFoundation/CoreFoundation.h   |  21 ++
+ .../linux/include/CoreGraphics/CoreGraphics.h |  66 ++++
+ .../linux/include/Foundation/Foundation.h     | 305 ++++++++++++++++++
+ .../linux/include/Hypervisor/Hypervisor.h     |  79 +++++
+ .../linux/include/IOSurface/IOSurfaceRef.h    |  15 +
+ arm64-boot-test/linux/include/Metal/Metal.h   | 100 ++++++
+ .../ParavirtualizedGraphics.h                 |  31 ++
+ .../linux/include/QuartzCore/QuartzCore.h     |  20 ++
+ .../include/Virtualization/Virtualization.h   |   9 +
+ arm64-boot-test/linux/include/compression.h   |   5 +
+ arm64-boot-test/linux/include/mach/mach_vm.h  |   4 +
+ .../linux/include/servers/bootstrap.h         |   4 +
+ arm64-boot-test/linux/parts                   |   3 +
+ arm64-boot-test/linux/parts.sh                |   9 +
+ arm64-boot-test/linux/setup.sh                |   8 +
+ arm64-boot-test/linux/stubs.py                |  37 +++
+ arm64-boot-test/linux/symbols.txt             |  49 +++
+ 33 files changed, 1721 insertions(+), 161 deletions(-)
+ create mode 100644 arm64-boot-test/app/App.m
+ delete mode 100644 arm64-boot-test/app/App.swift
+ create mode 100644 arm64-boot-test/app/mac-check
+ create mode 100644 arm64-boot-test/linux/README.md
+ create mode 100755 arm64-boot-test/linux/bin/clang
+ create mode 100755 arm64-boot-test/linux/bin/codesign
+ create mode 100755 arm64-boot-test/linux/bin/hdiutil
+ create mode 100755 arm64-boot-test/linux/bin/lipo
+ create mode 100755 arm64-boot-test/linux/check/mac.sh
+ create mode 100755 arm64-boot-test/linux/check/values.py
+ create mode 100644 arm64-boot-test/linux/include/AppKit/AppKit.h
+ create mode 100644 arm64-boot-test/linux/include/CommonCrypto/CommonCryptor.h
+ create mode 100644 arm64-boot-test/linux/include/CoreFoundation/CoreFoundation.h
+ create mode 100644 arm64-boot-test/linux/include/CoreGraphics/CoreGraphics.h
+ create mode 100644 arm64-boot-test/linux/include/Foundation/Foundation.h
+ create mode 100644 arm64-boot-test/linux/include/Hypervisor/Hypervisor.h
+ create mode 100644 arm64-boot-test/linux/include/IOSurface/IOSurfaceRef.h
+ create mode 100644 arm64-boot-test/linux/include/Metal/Metal.h
+ create mode 100644 arm64-boot-test/linux/include/ParavirtualizedGraphics/ParavirtualizedGraphics.h
+ create mode 100644 arm64-boot-test/linux/include/QuartzCore/QuartzCore.h
+ create mode 100644 arm64-boot-test/linux/include/Virtualization/Virtualization.h
+ create mode 100644 arm64-boot-test/linux/include/compression.h
+ create mode 100644 arm64-boot-test/linux/include/mach/mach_vm.h
+ create mode 100644 arm64-boot-test/linux/include/servers/bootstrap.h
+ create mode 100644 arm64-boot-test/linux/parts
+ create mode 100755 arm64-boot-test/linux/parts.sh
+ create mode 100644 arm64-boot-test/linux/setup.sh
+ create mode 100755 arm64-boot-test/linux/stubs.py
+ create mode 100644 arm64-boot-test/linux/symbols.txt
+
+diff --git a/.github/workflows/arm64-boot-test.yml b/.github/workflows/arm64-boot-test.yml
+index 2908a8e2..65e817d5 100644
+--- a/.github/workflows/arm64-boot-test.yml
++++ b/.github/workflows/arm64-boot-test.yml
+@@ -1,11 +1,11 @@
+ name: Apple silicon boot test
+ 
+-# Changing arm64-boot-test/app/release builds the app. Changing arm64-boot-test/rig/start opens one session that checks the
++# Changing arm64-boot-test/app/release builds the app, on Linux. Changing arm64-boot-test/app/mac-check has a Mac check that app too. Changing arm64-boot-test/rig/start opens one session that checks the
+ # loader under emulation and picks up later commits by itself.
+ on:
+   push:
+     branches: [claude/apple-silicon-boot-wmwqgu]
+-    paths: [arm64-boot-test/rig/start, arm64-boot-test/app/release, arm64-boot-test/src/**, arm64-boot-test/pci/**, arm64-boot-test/test/**]
++    paths: [arm64-boot-test/rig/start, arm64-boot-test/app/release, arm64-boot-test/app/mac-check, arm64-boot-test/linux/**, arm64-boot-test/src/**, arm64-boot-test/pci/**, arm64-boot-test/test/**]
+ 
+ permissions:
+   contents: read
+@@ -39,6 +39,7 @@ jobs:
+     runs-on: ubuntu-latest
+     outputs:
+       app: ${{ steps.c.outputs.app }}
++      check: ${{ steps.c.outputs.check }}
+       rig: ${{ steps.c.outputs.rig }}
+       rig_on: ${{ steps.c.outputs.rig_on }}
+     steps:
+@@ -48,13 +49,14 @@ jobs:
+           GH_TOKEN: ${{ github.token }}
+         run: |
+           f=$(gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename')
+-          echo "app=$(grep -cx arm64-boot-test/app/release <<< "$f")" >> "$GITHUB_OUTPUT"
++          echo "app=$(grep -cxE 'arm64-boot-test/(app/release|app/mac-check|linux/.*)' <<< "$f")" >> "$GITHUB_OUTPUT"
++          echo "check=$(grep -cx arm64-boot-test/app/mac-check <<< "$f")" >> "$GITHUB_OUTPUT"
+           echo "rig_on=$(cut -d' ' -f2 arm64-boot-test/rig/start)" >> "$GITHUB_OUTPUT"
+           echo "rig=$(grep -cx arm64-boot-test/rig/start <<< "$f")" >> "$GITHUB_OUTPUT"
+ 
+   turn:
+     needs: parts
+-    if: needs.parts.outputs.app != '0' || needs.parts.outputs.rig != '0'
++    if: needs.parts.outputs.check != '0' || needs.parts.outputs.rig != '0'
+     uses: ./.github/workflows/mac-turn.yml
+     permissions:
+       actions: write
+@@ -64,23 +66,23 @@ jobs:
+ 
+   app:
+     name: Build the app
+-    needs: [parts, turn]
++    needs: parts
+     if: needs.parts.outputs.app != '0'
+-    runs-on: macos-15
+-    timeout-minutes: 15
++    runs-on: ubuntu-latest
++    timeout-minutes: 10
+     concurrency:
+-      group: arm64-boot-app-macos-15
++      group: arm64-boot-app
+       cancel-in-progress: true
+     steps:
+       - uses: actions/checkout@v4
+-      - name: The download works
+-        run: arm64-boot-test/build.sh tool && arm64-boot-test/build/uvm-boot-test fetch | tail -5
++      - run: python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
+       - run: VERSION=$(cat arm64-boot-test/app/release) arm64-boot-test/build.sh
+       - name: The disk image holds nothing unexpected
+         run: |
+-          hdiutil attach -quiet -nobrowse -readonly -mountpoint /tmp/dmg arm64-boot-test/build/macos-boot-test-*.dmg
+-          cd /tmp/dmg
+-          find . -type f -not -path './.fseventsd/*' -exec stat -f '%z %N' {} + | sort -k2 | tee /tmp/files.txt
++          7z x -y -o/tmp/dmg arm64-boot-test/build/macos-boot-test-*.dmg > /tmp/7z.txt || { cat /tmp/7z.txt; exit 1; }
++          cd "/tmp/dmg/macOS Boot Test"
++          diff -r . "$GITHUB_WORKSPACE/arm64-boot-test/build/dmg"
++          find . -type f -printf '%s %p\n' | sort -k2 | tee /tmp/files.txt
+           cat > /tmp/expected.txt <<'L'
+           ./LICENSES.txt
+           ./README.md
+@@ -102,46 +104,36 @@ jobs:
+           ./sign.sh
+           L
+           cut -d' ' -f2- /tmp/files.txt | LC_ALL=C sort | diff - /tmp/expected.txt
+-          test "$(find . -type l -exec readlink {} +)" = uvm-boot-test
+-          test "$(awk '{s += $1} END {print s}' /tmp/files.txt)" -lt 29000000
+-      - name: The app can be signed
+-        run: |
+-          cp -R "/tmp/dmg/macOS Boot Test.app" /tmp/signed.app
+-          bash /tmp/dmg/sign.sh - /tmp/signed.app
++          test "$(awk '{s += $1} END {print s}' /tmp/files.txt)" -lt 20000000
++          sha256sum "$GITHUB_WORKSPACE"/arm64-boot-test/build/*.dmg
+       - uses: actions/upload-artifact@v4
+         with:
+           name: macos-boot-test
+           path: arm64-boot-test/build/*.dmg
+-      - run: |
+-          app="arm64-boot-test/build/dmg/macOS Boot Test.app"
+-          file "$app/Contents/MacOS/BootTest" "$app/Contents/Helpers/uvm-boot-test"
+-          codesign -d --entitlements - "$app/Contents/Helpers/uvm-boot-test"
+-          shasum -a 256 arm64-boot-test/build/*.dmg
+ 
+   report:
+     name: Check the app
+-    needs: app
++    needs: [parts, app, turn]
++    if: needs.parts.outputs.check != '0'
+     runs-on: macos-15
+     timeout-minutes: 15
+     steps:
++      - uses: actions/checkout@v4
+       - uses: actions/download-artifact@v4
+         with:
+           name: macos-boot-test
+-      - run: hdiutil attach -quiet -nobrowse -readonly -mountpoint /tmp/dmg macos-boot-test-*.dmg
+-      - name: Every line of the report starts what it says
+-        run: |
+-          "/tmp/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" plan
+-      - name: The report ends cleanly without a hypervisor
++      - run: arm64-boot-test/linux/check/mac.sh "$(ls macos-boot-test-*.dmg)" /tmp/check
++      - name: The download works, and the report ends cleanly without a hypervisor
+         run: |
++          hdiutil attach -quiet -nobrowse -readonly -mountpoint /tmp/dmg macos-boot-test-*.dmg
+           "/tmp/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" report | tee /tmp/report.txt || true
+           grep -q "== 4" /tmp/report.txt && grep -q "end of report" /tmp/report.txt
+           grep -q "returned 0xfae9400f" /tmp/report.txt
+-      - name: The signing script works
+-        run: |
+-          cp -R "/tmp/dmg/macOS Boot Test.app" /Applications/
+-          bash /tmp/dmg/sign.sh -
+-          "/Applications/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" probe 2>&1 | tee /tmp/probe.txt || true
+-          grep -q "returned 0xfae9400f" /tmp/probe.txt
++      - if: always()
++        uses: actions/upload-artifact@v4
++        with:
++          name: mac-check
++          path: /tmp/check
+ 
+   rig:
+     name: Check the loader under emulation
+diff --git a/arm64-boot-test/app/App.m b/arm64-boot-test/app/App.m
+new file mode 100644
+index 00000000..47f2243b
+--- /dev/null
++++ b/arm64-boot-test/app/App.m
+@@ -0,0 +1,205 @@
++/* The window: explains what the test does, starts uvm-boot-test and shows what it prints. BootTest --picture FILE draws the window into a PNG and ends. */
++#import <AppKit/AppKit.h>
++
++static NSString *const facts[][2] = {
++    {@"Downloads", @"@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Safari and Calculator download 2.5 GB more, once. Nothing is uploaded."},
++    {@"Disk", @"@DISK@ in ~/Library/Caches/macos-uvm-boot-test, and @SAFARI@ more with Safari or Calculator, which need 20 GB free while their disks are made. Remove Files deletes it."},
++    {@"Permissions", @"None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac but a copy of its Calculator. It opens captive.apple.com and www.apple.com, and the pages you visit in a browser there, through this Mac's connection."},
++    {@"Load", @"Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download, about 5 for Test Drawing. An app opened in the VM ends when you quit it, when you press Stop, or by itself after 20 minutes."},
++    {@"Report", @"Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."}};
++static NSString *const about = @"Starts macOS in a small virtual machine. Test Drawing tries several settings of its graphics card and says which of them draw. Time Starts times each stage up to the first command answered inside it. Open in the VM shows an app of the virtual machine in windows of this Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser or Safari. If no window opens within a minute, it says so and stops.";
++static NSString *const apps[][2] = {{@"Terminal", @"terminal"}, {@"Calculator (with Safari's files)", @"calculator"}, {@"Disk Utility", @"disk-utility"}, {@"Web Browser", @"web-browser"}, {@"Safari (2.5 GB more)", @"safari"}};
++#define COUNT(a) (sizeof(a) / sizeof *(a))
++
++@interface BootTest : NSObject <NSApplicationDelegate>
++@end
++
++@implementation BootTest {
++    NSWindow *window;
++    NSButton *check, *report, *stop, *copy, *save, *clean;
++    NSPopUpButton *open;
++    NSProgressIndicator *busy;
++    NSTextView *text;
++    NSTask *task;
++    NSString *last;
++}
++
++static NSString *in_caches(NSString *name) {
++    NSString *folder = [NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"macos-uvm-boot-test"];
++    [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
++    return [folder stringByAppendingPathComponent:name];
++}
++
++- (void)update {
++    BOOL running = task != nil, empty = !text.string.length;
++    check.enabled = report.enabled = open.enabled = clean.enabled = !running;
++    stop.enabled = running;
++    copy.enabled = !empty;
++    save.enabled = !empty && !running;
++    if (running) [busy startAnimation:nil];
++    else [busy stopAnimation:nil];
++}
++
++- (void)add:(NSString *)s {
++    NSDictionary *look = @{NSFontAttributeName: [NSFont monospacedSystemFontOfSize:11 weight:NSFontWeightRegular], NSForegroundColorAttributeName: NSColor.textColor};
++    [text.textStorage appendAttributedString:[[NSAttributedString alloc] initWithString:s attributes:look]];
++    [self update];
++}
++
++- (void)start:(NSArray<NSString *> *)arguments {
++    if (task) return;
++    NSTask *t = [NSTask new];
++    NSPipe *pipe = [NSPipe pipe];
++    t.executableURL = [NSURL fileURLWithPath:[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"Contents/Helpers/uvm-boot-test"]];
++    t.arguments = arguments;
++    t.standardOutput = t.standardError = pipe;
++    text.string = @"";
++    last = arguments[0];
++    NSFileHandle *kept = nil;
++    if ([@[@"check", @"report", @"open"] containsObject:last]) {
++        NSString *file = in_caches([arguments.lastObject stringByAppendingString:@".txt"]);
++        [NSFileManager.defaultManager createFileAtPath:file contents:nil attributes:nil];
++        kept = [NSFileHandle fileHandleForWritingAtPath:file];
++    }
++    pipe.fileHandleForReading.readabilityHandler = ^(NSFileHandle *h) {
++        NSData *d = h.availableData;
++        if (!d.length) {
++            h.readabilityHandler = nil;
++            return;
++        }
++        [kept writeData:d];
++        NSString *s = [[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding] ?: [[NSString alloc] initWithData:d encoding:NSISOLatin1StringEncoding];
++        dispatch_async(dispatch_get_main_queue(), ^{ [self add:s]; });
++    };
++    t.terminationHandler = ^(NSTask *ended) { dispatch_async(dispatch_get_main_queue(), ^{ self->task = nil; [self update]; }); };
++    NSError *bad = nil;
++    if ([t launchAndReturnError:&bad]) task = t;
++    else [self add:bad.localizedDescription];
++    [self update];
++}
++
++- (void)check:(id)sender { [self start:@[@"check"]]; }
++- (void)report:(id)sender { [self start:@[@"report"]]; }
++- (void)clean:(id)sender { [self start:@[@"clean"]]; }
++- (void)openApp:(NSMenuItem *)item { [self start:@[@"open", apps[item.tag][1]]]; }
++- (void)stop:(id)sender { [task terminate]; }
++
++- (void)copyReport:(id)sender {
++    [NSPasteboard.generalPasteboard clearContents];
++    [NSPasteboard.generalPasteboard setString:text.string forType:NSPasteboardTypeString];
++}
++
++- (void)save:(id)sender {
++    NSSavePanel *panel = [NSSavePanel savePanel];
++    panel.nameFieldStringValue = @"macos-boot-test-report.txt";
++    if ([panel runModal] != NSModalResponseOK) return;
++    NSString *more = [last isEqual:@"check"] ? [NSString stringWithContentsOfFile:in_caches(@"check-whole.txt") encoding:NSUTF8StringEncoding error:nil] : nil;
++    [[text.string stringByAppendingString:more ?: @""] writeToFile:panel.URL.path atomically:YES encoding:NSUTF8StringEncoding error:nil];
++}
++
++static NSTextField *label(NSString *s, BOOL bold) {
++    NSTextField *l = bold ? [NSTextField labelWithString:s] : [NSTextField wrappingLabelWithString:s];
++    l.selectable = NO;
++    if (bold) l.font = [NSFont boldSystemFontOfSize:NSFont.systemFontSize];
++    [l setContentCompressionResistancePriority:bold ? 1000 : 250 forOrientation:NSLayoutConstraintOrientationHorizontal];
++    return l;
++}
++
++- (NSButton *)button:(NSString *)title action:(SEL)action { return [NSButton buttonWithTitle:title target:self action:action]; }
++
++- (NSView *)controls {
++    check = [self button:@"Test Drawing" action:@selector(check:)];
++    check.keyEquivalent = @"\r";
++    report = [self button:@"Time Starts" action:@selector(report:)];
++    open = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(0, 0, 0, 0) pullsDown:YES];
++    [open addItemWithTitle:@"Open in the VM"];
++    for (size_t i = 0; i < COUNT(apps); i++) {
++        NSMenuItem *item = [open.menu addItemWithTitle:apps[i][0] action:@selector(openApp:) keyEquivalent:@""];
++        item.target = self;
++        item.tag = (NSInteger)i;
++    }
++    stop = [self button:@"Stop" action:@selector(stop:)];
++    busy = [NSProgressIndicator new];
++    busy.style = NSProgressIndicatorStyleSpinning;
++    busy.controlSize = NSControlSizeSmall;
++    busy.displayedWhenStopped = NO;
++    copy = [self button:@"Copy Report" action:@selector(copyReport:)];
++    save = [self button:@"Save Whole Report…" action:@selector(save:)];
++    clean = [self button:@"Remove Files" action:@selector(clean:)];
++    NSStackView *row = [NSStackView stackViewWithViews:@[]];
++    for (NSView *v in @[check, report, open, stop, busy]) [row addView:v inGravity:NSStackViewGravityLeading];
++    for (NSView *v in @[copy, save, clean]) [row addView:v inGravity:NSStackViewGravityTrailing];
++    return row;
++}
++
++- (NSView *)reportView {
++    NSScrollView *scroll = [NSTextView scrollableTextView];
++    text = (NSTextView *)scroll.documentView;
++    text.editable = NO;
++    text.textContainerInset = NSMakeSize(4, 8);
++    scroll.borderType = NSLineBorder;
++    [scroll.heightAnchor constraintGreaterThanOrEqualToConstant:180].active = YES;
++    return scroll;
++}
++
++- (void)makeWindow {
++    window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 900, 640) styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable
++                                           backing:NSBackingStoreBuffered defer:NO];
++    window.title = @"macOS Boot Test";
++    window.releasedWhenClosed = NO;
++    window.contentMinSize = NSMakeSize(800, 560);
++    NSGridView *grid = [NSGridView gridViewWithNumberOfColumns:2 rows:0];
++    for (size_t i = 0; i < COUNT(facts); i++) [grid addRowWithViews:@[label(facts[i][0], YES), label(facts[i][1], NO)]];
++    grid.columnSpacing = 12;
++    NSArray<NSView *> *parts = @[label(about, NO), grid, [self controls], [self reportView]];
++    NSStackView *all = [NSStackView stackViewWithViews:parts];
++    all.orientation = NSUserInterfaceLayoutOrientationVertical;
++    all.alignment = NSLayoutAttributeLeading;
++    all.distribution = NSStackViewDistributionFill;
++    all.spacing = 12;
++    all.edgeInsets = (NSEdgeInsets){16, 16, 16, 16};
++    window.contentView = all;
++    for (NSView *v in parts) [v.widthAnchor constraintEqualToAnchor:all.widthAnchor constant:-32].active = YES;
++    [self update];
++    [window center];
++}
++
++static void make_menus(void) {
++    NSMenu *bar = [NSMenu new], *app = [NSMenu new], *edit = [[NSMenu alloc] initWithTitle:@"Edit"], *view = [[NSMenu alloc] initWithTitle:@"Window"];
++    [app addItemWithTitle:@"About macOS Boot Test" action:@selector(orderFrontStandardAboutPanel:) keyEquivalent:@""];
++    [app addItemWithTitle:@"Quit macOS Boot Test" action:@selector(terminate:) keyEquivalent:@"q"];
++    [edit addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];
++    [edit addItemWithTitle:@"Select All" action:@selector(selectAll:) keyEquivalent:@"a"];
++    [view addItemWithTitle:@"Close" action:@selector(performClose:) keyEquivalent:@"w"];
++    [view addItemWithTitle:@"Minimize" action:@selector(performMiniaturize:) keyEquivalent:@"m"];
++    for (NSMenu *m in @[app, edit, view]) [bar addItemWithTitle:m.title action:nil keyEquivalent:@""].submenu = m;
++    NSApp.mainMenu = bar;
++}
++
++- (void)applicationDidFinishLaunching:(NSNotification *)n {
++    make_menus();
++    [self makeWindow];
++    [window makeKeyAndOrderFront:nil];
++    [NSApp activateIgnoringOtherApps:YES];
++    NSArray<NSString *> *words = NSProcessInfo.processInfo.arguments;
++    if (words.count != 3 || ![words[1] isEqual:@"--picture"]) return;
++    [self add:@"uvm-boot-test, a line of the report\n"];
++    [window layoutIfNeeded];
++    NSView *v = window.contentView;
++    NSBitmapImageRep *r = [v bitmapImageRepForCachingDisplayInRect:v.bounds];
++    [v cacheDisplayInRect:v.bounds toBitmapImageRep:r];
++    exit([[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:words[2] atomically:YES] ? 0 : 1);
++}
++
++- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)a { return YES; }
++- (void)applicationWillTerminate:(NSNotification *)n { [task terminate]; }
++@end
++
++int main(void) {
++    @autoreleasepool {
++        static BootTest *delegate;
++        NSApplication.sharedApplication.delegate = delegate = [BootTest new];
++        NSApp.activationPolicy = NSApplicationActivationPolicyRegular;
++        [NSApp run];
++    }
++}
+diff --git a/arm64-boot-test/app/App.swift b/arm64-boot-test/app/App.swift
+deleted file mode 100644
+index ccef04a0..00000000
+--- a/arm64-boot-test/app/App.swift
++++ /dev/null
+@@ -1,115 +0,0 @@
+-import AppKit
+-import SwiftUI
+-
+-final class Runner: ObservableObject {
+-    @Published var text = ""
+-    @Published var running = false
+-    private var process: Process?
+-    private var last = ""
+-
+-    private var tool: URL { Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/uvm-boot-test") }
+-
+-    func start(_ arguments: [String]) {
+-        let p = Process()
+-        let pipe = Pipe()
+-        p.executableURL = tool
+-        p.arguments = arguments
+-        p.standardOutput = pipe
+-        p.standardError = pipe
+-        text = ""
+-        last = arguments.first ?? ""
+-        running = true
+-        let copy = ["check", "report", "open"].contains(arguments.first) ? copyFile(arguments.last! + ".txt") : nil
+-        pipe.fileHandleForReading.readabilityHandler = { h in
+-            let d = h.availableData
+-            if d.isEmpty { h.readabilityHandler = nil; return }
+-            try? copy?.write(contentsOf: d)
+-            let s = String(decoding: d, as: UTF8.self)
+-            DispatchQueue.main.async { self.text += s }
+-        }
+-        p.terminationHandler = { _ in DispatchQueue.main.async { self.running = false; self.process = nil } }
+-        do { try p.run(); process = p } catch { text = error.localizedDescription; running = false }
+-    }
+-
+-    private func copyFile(_ name: String) -> FileHandle? {
+-        guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
+-        let dir = caches.appendingPathComponent("macos-uvm-boot-test")
+-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+-        let file = dir.appendingPathComponent(name)
+-        FileManager.default.createFile(atPath: file.path, contents: nil)
+-        return try? FileHandle(forWritingTo: file)
+-    }
+-
+-    func stop() { process?.terminate() }
+-
+-    func saveWhole() {
+-        guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return }
+-        let whole = caches.appendingPathComponent("macos-uvm-boot-test/check-whole.txt")
+-        let panel = NSSavePanel()
+-        panel.nameFieldStringValue = "macos-boot-test-report.txt"
+-        guard panel.runModal() == .OK, let to = panel.url else { return }
+-        let more = last == "check" ? (try? String(contentsOf: whole, encoding: .utf8)) ?? "" : ""
+-        try? (text + more).write(to: to, atomically: true, encoding: .utf8)
+-    }
+-}
+-
+-struct ContentView: View {
+-    @StateObject private var runner = Runner()
+-
+-    private let facts = [
+-        ("Downloads", "@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Safari and Calculator download 2.5 GB more, once. Nothing is uploaded."),
+-        ("Disk", "@DISK@ in ~/Library/Caches/macos-uvm-boot-test, and @SAFARI@ more with Safari or Calculator, which need 20 GB free while their disks are made. Remove Files deletes it."),
+-        ("Permissions", "None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac but a copy of its Calculator. It opens captive.apple.com and www.apple.com, and the pages you visit in a browser there, through this Mac's connection."),
+-        ("Load", "Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download, about 5 for Test Drawing. An app opened in the VM ends when you quit it, when you press Stop, or by itself after 20 minutes."),
+-        ("Report", "Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."),
+-    ]
+-
+-    var body: some View {
+-        VStack(alignment: .leading, spacing: 12) {
+-            Text("Starts macOS in a small virtual machine. Test Drawing tries several settings of its graphics card and says which of them draw. Time Starts times each stage up to the first command answered inside it. Open in the VM shows an app of the virtual machine in windows of this Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser or Safari. If no window opens within a minute, it says so and stops.")
+-            Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 4) {
+-                ForEach(facts, id: \.0) { f in
+-                    GridRow { Text(f.0).bold(); Text(f.1) }
+-                }
+-            }
+-            HStack {
+-                Button("Test Drawing") { runner.start(["check"]) }
+-                    .keyboardShortcut(.defaultAction).disabled(runner.running)
+-                Button("Time Starts") { runner.start(["report"]) }.disabled(runner.running)
+-                Menu("Open in the VM") {
+-                    Button("Terminal") { runner.start(["open", "terminal"]) }
+-                    Button("Calculator (with Safari's files)") { runner.start(["open", "calculator"]) }
+-                    Button("Disk Utility") { runner.start(["open", "disk-utility"]) }
+-                    Button("Web Browser") { runner.start(["open", "web-browser"]) }
+-                    Button("Safari (2.5 GB more)") { runner.start(["open", "safari"]) }
+-                }.fixedSize().disabled(runner.running)
+-                Button("Stop") { runner.stop() }.disabled(!runner.running)
+-                if runner.running { ProgressView().controlSize(.small) }
+-                Spacer()
+-                Button("Copy Report") {
+-                    NSPasteboard.general.clearContents()
+-                    NSPasteboard.general.setString(runner.text, forType: .string)
+-                }.disabled(runner.text.isEmpty)
+-                Button("Save Whole Report…") { runner.saveWhole() }.disabled(runner.text.isEmpty || runner.running)
+-                Button("Remove Files") { runner.start(["clean"]) }.disabled(runner.running)
+-            }
+-            ScrollView {
+-                Text(runner.text).font(.system(size: 11, design: .monospaced)).textSelection(.enabled)
+-                    .frame(maxWidth: .infinity, alignment: .leading).padding(8)
+-            }
+-            .background(Color(nsColor: .textBackgroundColor)).border(Color(nsColor: .separatorColor))
+-        }
+-        .padding(16).frame(minWidth: 760, minHeight: 560)
+-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in runner.stop() }
+-    }
+-}
+-
+-final class Delegate: NSObject, NSApplicationDelegate {
+-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+-}
+-
+-@main
+-struct BootTestApp: App {
+-    @NSApplicationDelegateAdaptor(Delegate.self) private var delegate
+-    var body: some Scene { Window("macOS Boot Test", id: "main") { ContentView() } }
+-}
+diff --git a/arm64-boot-test/app/mac-check b/arm64-boot-test/app/mac-check
+new file mode 100644
+index 00000000..5f3c0ae2
+--- /dev/null
++++ b/arm64-boot-test/app/mac-check
+@@ -0,0 +1 @@
++1  # a higher number: a Mac checks the app (linux/check/mac.sh)
+diff --git a/arm64-boot-test/build.sh b/arm64-boot-test/build.sh
+index be610d24..bb7cde85 100755
+--- a/arm64-boot-test/build.sh
++++ b/arm64-boot-test/build.sh
+@@ -1,18 +1,21 @@
+ #!/bin/bash
+ # Builds build/uvm-boot-test, the app and the DMG; "build.sh tool" builds only the first, and "build.sh parts DIR" what the uvm
+-# tool needs on Apple silicon: uvm-start with its helpers and licences (docs/apple-silicon/uvm-tool.md). Needs an Apple silicon SDK of macOS 15 or later.
++# tool needs on Apple silicon: uvm-start with its helpers and licences (docs/apple-silicon/uvm-tool.md). Needs an Apple silicon SDK of macOS 15 or later,
++# or Linux with clang, zig 0.15.2 and python3 (linux/README.md).
+ set -euo pipefail
+ cd "$(dirname "$0")"
+ VERSION=${VERSION:-0.0.1}
+ out=build; rm -rf $out; mkdir -p $out
+-arch=arm64; [ "${1:-}" = tool ] && arch=$(uname -m)
++mac=1; [ "$(uname -s)" = Darwin ] || { mac=; . linux/setup.sh; }
++arch=arm64; [ "${1:-}" = tool ] && [ -n "$mac" ] && arch=$(uname -m)
+ flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DVERSION="\"$VERSION\"")
+ src=(src/main.m src/base.m src/image.m src/fetch.m src/loader.c src/dt.c src/own.c)
+ # An Intel Mac can only unpack and place the kernel, for the check under emulation.
+ [ "$arch" = arm64 ] && src+=(src/start.m src/devices.m src/vmm.c src/ask.c pci/*.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
+ clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test "${src[@]}" -framework Foundation -lcompression
+ codesign -s - --force --options runtime --entitlements app/entitlements.plist $out/uvm-boot-test
+-swiftc -O -target "$arch-apple-macos15.0" -o $out/uvm-base-key src/basekey.swift
++if [ -n "$mac" ]; then swiftc -O -target "$arch-apple-macos15.0" -o $out/uvm-base-key src/basekey.swift
++else linux/parts.sh $out "$(sha256sum < src/basekey.swift | cut -c1-16)" uvm-base-key; fi
+ [ "${1:-}" = tool ] && exit
+ if [ "${1:-}" = parts ]; then
+   to=${2:?the folder for the parts}; mkdir -p "$to/licenses"; to=$(cd "$to" && pwd)
+@@ -30,8 +33,8 @@ if [ "${1:-}" = parts ]; then
+ fi
+ app="$out/dmg/macOS Boot Test.app"
+ mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers"
+-sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 1.7 GB}/" -e "s/@DISK@/${DISK:-About 5.5 GB}/" -e "s/@SAFARI@/${SAFARI:-7.9 GB}/" app/App.swift > $out/App.swift
+-swiftc -parse-as-library -O -target arm64-apple-macos15.0 -o "$app/Contents/MacOS/BootTest" $out/App.swift
++sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 1.7 GB}/" -e "s/@DISK@/${DISK:-About 5.5 GB}/" -e "s/@SAFARI@/${SAFARI:-7.9 GB}/" app/App.m > $out/App.m
++clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -Wall -o "$app/Contents/MacOS/BootTest" $out/App.m -framework AppKit
+ cp $out/uvm-boot-test $out/uvm-base-key "$app/Contents/Helpers/"
+ guest/build.sh "$app/Contents/Helpers" arm64
+ clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -o "$app/Contents/Helpers/hello" window/hello.m -framework AppKit -framework QuartzCore
+diff --git a/arm64-boot-test/guest/build.sh b/arm64-boot-test/guest/build.sh
+index c306d84d..02f2b607 100755
+--- a/arm64-boot-test/guest/build.sh
++++ b/arm64-boot-test/guest/build.sh
+@@ -6,10 +6,14 @@
+ set -euo pipefail
+ here=$(cd "$(dirname "$0")" && pwd) out=$(mkdir -p "$1" && cd "$1" && pwd)
+ "$here/get.sh"; cd "$here/../build/guest/vmm"
+-make -s -C guest build/uvm-init-arm64 CC_arm64="clang -arch arm64e -mmacosx-version-min=15.0"
+-cp guest/build/uvm-init-arm64 "$out/uvm-init"; strip "$out/uvm-init"; cp "$out/uvm-init" "$out/uvm-net"
+-codesign -s - --force "$out/uvm-init"
+-codesign -s - --force --entitlements "$here/net-entitlements.plist" "$out/uvm-net"
++if [ "$(uname -s)" = Darwin ]; then
++  make -s -C guest build/uvm-init-arm64 CC_arm64="clang -arch arm64e -mmacosx-version-min=15.0"
++  cp guest/build/uvm-init-arm64 "$out/uvm-init"; strip "$out/uvm-init"; cp "$out/uvm-init" "$out/uvm-net"
++  codesign -s - --force "$out/uvm-init"
++  codesign -s - --force --entitlements "$here/net-entitlements.plist" "$out/uvm-net"
++else
++  "$here/../linux/parts.sh" "$out" "$(cat guest/*.[ch] guest/Makefile "$here/net-entitlements.plist" | sha256sum | cut -c1-16)" uvm-init uvm-net
++fi
+ clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-window" "$here/../window/guest.m" -framework AppKit
+ codesign -s - --force --entitlements "$here/window-entitlements.plist" "$out/uvm-window"
+ clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-draw" "$here/../window/draw.m" -framework AppKit -framework IOSurface -framework Metal -framework QuartzCore
+diff --git a/arm64-boot-test/guest/gvproxy.sh b/arm64-boot-test/guest/gvproxy.sh
+index f66f8dbd..4a20f56d 100755
+--- a/arm64-boot-test/guest/gvproxy.sh
++++ b/arm64-boot-test/guest/gvproxy.sh
+@@ -1,7 +1,8 @@
+ #!/bin/bash
+-# gvproxy.sh OUT: the network switch for our VM (containers/gvisor-tap-vsock, Apache-2.0), as its makers built it.
++# gvproxy.sh OUT: the network switch for our VM (containers/gvisor-tap-vsock, Apache-2.0), as its makers built it, without the part for Intel.
+ set -euo pipefail
+ v=v0.9.1 sum=25d14c07b1aa04a99ceca014be7fb723be045a8884320b59e5b14dbe58e1eff3
+ curl -fsSL --retry 3 -o "$1/gvproxy" "https://github.com/containers/gvisor-tap-vsock/releases/download/$v/gvproxy-darwin"
+ echo "$sum  $1/gvproxy" | shasum -a 256 -c - > /dev/null
++lipo -thin arm64 "$1/gvproxy" -output "$1/gvproxy.arm64" && mv "$1/gvproxy.arm64" "$1/gvproxy"
+ chmod 755 "$1/gvproxy"
+diff --git a/arm64-boot-test/linux/README.md b/arm64-boot-test/linux/README.md
+new file mode 100644
+index 00000000..03c68c61
+--- /dev/null
++++ b/arm64-boot-test/linux/README.md
+@@ -0,0 +1,17 @@
++# The test app, built on Linux
++
++`build.sh` runs on Linux too and makes the same DMG in a few seconds. It needs clang or gcc, python3 and zig 0.15.2 (`python3 -m pip install ziglang==0.15.2`).
++Nothing of Apple's SDK is used, because its licence is for Macs only.
++
++| | |
++|---|---|
++| `bin/clang` | zig's compiler, with its headers for macOS's libc and `include/` |
++| `include/` | our own declarations of what the programs call in Apple's frameworks: names, types and values, no text of Apple's. A call to something new needs a line here |
++| `symbols.txt`, `stubs.py` | the names of Apple's libraries that the linker has to know. A new name needs its library's line: Apple's documentation names the framework |
++| `bin/codesign` | ad hoc signatures of programs and of the app, in Apple's format |
++| `bin/hdiutil` | the compressed disk image. hostfs writes its HFS+ volume |
++| `bin/lipo` | takes the part for Apple silicon out of gvproxy |
++| `parts`, `parts.sh` | uvm-init and uvm-net (arm64e, which neither zig nor LLVM's linker makes) and uvm-base-key (Swift): kept from our last build on a Mac, together with a checksum of their sources. When those change, a Mac has to build them once |
++| `check/mac.sh` | on a Mac: the compiler makes the same code with our declarations as with Apple's, our values are Apple's, and macOS accepts the disk image, the signatures and the window |
++
++The window (`app/App.m`) is Objective-C for this reason.
+diff --git a/arm64-boot-test/linux/bin/clang b/arm64-boot-test/linux/bin/clang
+new file mode 100755
+index 00000000..533f792c
+--- /dev/null
++++ b/arm64-boot-test/linux/bin/clang
+@@ -0,0 +1,20 @@
++#!/bin/bash
++set -euo pipefail
++# clang as build.sh calls it on a Mac: zig's compiler with its headers for macOS, our declarations of Apple's frameworks and our stubs for the linker.
++here=$(cd "$(dirname "$0")/.." && pwd) arch=arm64 min=15.0 link=1 args=() more=()
++while [ $# -gt 0 ]; do
++  case $1 in
++    -arch) arch=$2; shift ;;
++    -mmacosx-version-min=*) min=${1#*=} ;;
++    -framework) args+=("$1" "$2"); [ "$2" != AppKit ] || args+=(-framework Foundation); more=(-framework CoreFoundation -framework CoreGraphics -lobjc); shift ;;
++    -o) out=$2; args+=("$1" "$2"); shift ;;
++    -c) link=; args+=("$1") ;;
++    *) args+=("$1") ;;
++  esac
++  shift
++done
++[ "$arch" = arm64 ] || { echo "clang: arm64 only, not $arch" >&2; exit 1; }
++[ -z "$link" ] || args+=("${more[@]}" -Wl,-dead_strip_dylibs)
++"${ZIG:-zig}" cc -target "aarch64-macos.$min" -isystem "$here/include" -F"${STUBS:?}" -L"$STUBS" "${args[@]}"
++# As Apple's linker does.
++[ -z "$link" ] || "$here/bin/codesign" -s - --force "$out"
+diff --git a/arm64-boot-test/linux/bin/codesign b/arm64-boot-test/linux/bin/codesign
+new file mode 100755
+index 00000000..7c66d2bb
+--- /dev/null
++++ b/arm64-boot-test/linux/bin/codesign
+@@ -0,0 +1,300 @@
++#!/usr/bin/env python3
++"""Ad hoc signatures as macOS's codesign makes them, for the options that build.sh uses. PATH is a program for one processor or an app.
++
++codesign -s - --force [--options runtime] [--identifier NAME] [--entitlements FILE] PATH
++codesign --verify [--deep] [--strict] PATH      whether each hash fits, those of an app's helpers and seal included
++"""
++import argparse
++import hashlib
++import os
++import pathlib
++import plistlib
++import struct
++import sys
++
++SUPERBLOB, DIRECTORY, REQUIREMENTS, ENTITLEMENTS, ENTITLEMENTS_DER, NO_CMS = 0xFADE0CC0, 0xFADE0C02, 0xFADE0C01, 0xFADE7171, 0xFADE7172, 0xFADE0B01
++SEGMENT, UUID, SIGNATURE, BUILD_VERSION = 0x19, 0x1B, 0x1D, 0x32
++ADHOC, RUNTIME, PAGE = 2, 0x10000, 4096
++RULES = r"""	<key>rules</key>
++	<dict>
++		<key>^Resources/</key>
++		<true/>
++		<key>^Resources/.*\.lproj/</key>
++		<dict>
++			<key>optional</key>
++			<true/>
++			<key>weight</key>
++			<real>1000</real>
++		</dict>
++		<key>^Resources/.*\.lproj/locversion.plist$</key>
++		<dict>
++			<key>omit</key>
++			<true/>
++			<key>weight</key>
++			<real>1100</real>
++		</dict>
++		<key>^Resources/Base\.lproj/</key>
++		<dict>
++			<key>weight</key>
++			<real>1010</real>
++		</dict>
++		<key>^version.plist$</key>
++		<true/>
++	</dict>
++	<key>rules2</key>
++	<dict>
++		<key>.*\.dSYM($|/)</key>
++		<dict>
++			<key>weight</key>
++			<real>11</real>
++		</dict>
++		<key>^(.*/)?\.DS_Store$</key>
++		<dict>
++			<key>omit</key>
++			<true/>
++			<key>weight</key>
++			<real>2000</real>
++		</dict>
++		<key>^(Frameworks|SharedFrameworks|PlugIns|Plug-ins|XPCServices|Helpers|MacOS|Library/(Automator|Spotlight|LoginItems))/</key>
++		<dict>
++			<key>nested</key>
++			<true/>
++			<key>weight</key>
++			<real>10</real>
++		</dict>
++		<key>^.*</key>
++		<true/>
++		<key>^Info\.plist$</key>
++		<dict>
++			<key>omit</key>
++			<true/>
++			<key>weight</key>
++			<real>20</real>
++		</dict>
++		<key>^PkgInfo$</key>
++		<dict>
++			<key>omit</key>
++			<true/>
++			<key>weight</key>
++			<real>20</real>
++		</dict>
++		<key>^Resources/</key>
++		<dict>
++			<key>weight</key>
++			<real>20</real>
++		</dict>
++		<key>^Resources/.*\.lproj/</key>
++		<dict>
++			<key>optional</key>
++			<true/>
++			<key>weight</key>
++			<real>1000</real>
++		</dict>
++		<key>^Resources/.*\.lproj/locversion.plist$</key>
++		<dict>
++			<key>omit</key>
++			<true/>
++			<key>weight</key>
++			<real>1100</real>
++		</dict>
++		<key>^Resources/Base\.lproj/</key>
++		<dict>
++			<key>weight</key>
++			<real>1010</real>
++		</dict>
++		<key>^[^/]+$</key>
++		<dict>
++			<key>nested</key>
++			<true/>
++			<key>weight</key>
++			<real>10</real>
++		</dict>
++		<key>^embedded\.provisionprofile$</key>
++		<dict>
++			<key>weight</key>
++			<real>20</real>
++		</dict>
++		<key>^version\.plist$</key>
++		<dict>
++			<key>weight</key>
++			<real>20</real>
++		</dict>
++	</dict>
++"""
++
++
++def blob(magic, content):
++    return struct.pack(">II", magic, 8 + len(content)) + content
++
++
++def der(tag, content):
++    size = len(content)
++    length = bytes([size]) if size < 128 else (lambda b: bytes([0x80 | len(b)]) + b)(size.to_bytes((size.bit_length() + 7) // 8, "big"))
++    return bytes([tag]) + length + content
++
++
++def der_value(value):
++    if isinstance(value, bool):
++        return der(1, b"\xff" if value else b"\0")
++    if isinstance(value, int):
++        return der(2, value.to_bytes(value.bit_length() // 8 + 1, "big", signed=True))
++    if isinstance(value, str):
++        return der(0x0C, value.encode())
++    if isinstance(value, list):
++        return der(0x30, b"".join(map(der_value, value)))
++    if isinstance(value, dict):
++        return der(0xB0, b"".join(der(0x30, der(0x0C, key.encode()) + der_value(value[key])) for key in sorted(value)))
++    raise ValueError("no such entitlement: %r" % value)
++
++
++class Program:
++    def __init__(self, path):
++        self.path, self.data = path, bytearray(path.read_bytes())
++        magic, _, _, _, count, size = struct.unpack_from("<6I", self.data)
++        if magic != 0xFEEDFACF:
++            raise ValueError("%s isn't a program for one 64-bit processor" % path)
++        self.uuid, self.sdk, self.signature, at = None, 0, None, 32
++        for _ in range(count):
++            command, length = struct.unpack_from("<II", self.data, at)
++            if command == SEGMENT:
++                name = self.data[at + 8:at + 24].rstrip(b"\0")
++                if name == b"__TEXT":
++                    self.text = struct.unpack_from("<QQ", self.data, at + 40)
++                if name == b"__LINKEDIT":
++                    self.linkedit = at
++            elif command == UUID:
++                self.uuid = bytes(self.data[at + 8:at + 24])
++            elif command == BUILD_VERSION:
++                self.sdk = struct.unpack_from("<I", self.data, at + 16)[0]
++            elif command == SIGNATURE:
++                self.signature = at
++            at += length
++        if self.signature is None:
++            raise ValueError("%s has no room for a signature" % path)
++        self.limit = struct.unpack_from("<I", self.data, self.signature + 8)[0]
++
++    def blobs(self):
++        at = self.limit
++        _, _, count = struct.unpack_from(">III", self.data, at)
++        found = {}
++        for i in range(count):
++            slot, offset = struct.unpack_from(">II", self.data, at + 12 + 8 * i)
++            found[slot] = bytes(self.data[at + offset:at + offset + struct.unpack_from(">I", self.data, at + offset + 4)[0]])
++        return found
++
++    def cdhash(self):
++        return hashlib.sha256(self.blobs()[0]).digest()[:20]
++
++    def sign(self, name=None, runtime=False, entitlements=None, info=None, resources=None):
++        parts = {2: blob(REQUIREMENTS, struct.pack(">I", 0))}
++        if entitlements:
++            parts[5] = blob(ENTITLEMENTS, entitlements)
++            parts[7] = blob(ENTITLEMENTS_DER, der(0x70, der_value(1) + der_value(plistlib.loads(entitlements))))
++        special = {slot: hashlib.sha256(content).digest() for slot, content in {1: info, 3: resources, **parts}.items() if content}
++        name = (name or "%s-55554944%s" % (self.path.name, self.uuid.hex())).encode() + b"\0"
++        slots, pages = max(special), (self.limit + PAGE - 1) // PAGE
++        header = 96 if runtime else 88
++        first = header + len(name) + 32 * slots
++        directory = blob(DIRECTORY, struct.pack(">7I4BI", 0x20500 if runtime else 0x20400, ADHOC | (RUNTIME if runtime else 0), first, header, slots, pages, self.limit, 32, 2, 0, 12, 0)
++                         + struct.pack(">3I4Q", 0, 0, 0, 0, *self.text, 1) + (struct.pack(">II", self.sdk, 0) if runtime else b"") + name
++                         + b"".join(special.get(slot, bytes(32)) for slot in range(slots, 0, -1)) + bytes(32 * pages))
++        parts = {0: directory, **parts, 0x10000: blob(NO_CMS, b"")}
++        size = 12 + 8 * len(parts) + sum(map(len, parts.values()))
++        room = (size + 15) & ~15
++        start, end = struct.unpack_from("<QQ", self.data, self.linkedit + 40)[0], self.limit + room
++        struct.pack_into("<I", self.data, self.signature + 12, room)
++        struct.pack_into("<Q", self.data, self.linkedit + 48, end - start)
++        struct.pack_into("<Q", self.data, self.linkedit + 32, (end - start + 0x3FFF) & ~0x3FFF)
++        self.data = self.data[:self.limit]
++        hashes = b"".join(hashlib.sha256(self.data[at:at + PAGE]).digest() for at in range(0, self.limit, PAGE))
++        parts[0] = directory[:-len(hashes)] + hashes
++        index, content = b"", b""
++        for slot, part in parts.items():
++            index += struct.pack(">II", slot, 12 + 8 * len(parts) + len(content))
++            content += part
++        self.data += (struct.pack(">III", SUPERBLOB, size, len(parts)) + index + content).ljust(room, b"\0")
++        mode = self.path.stat().st_mode
++        temporary = self.path.with_name(self.path.name + ".signing")
++        temporary.write_bytes(self.data)
++        temporary.chmod(mode)
++        temporary.replace(self.path)
++
++    def problems(self, info=None, resources=None):
++        found = self.blobs()
++        directory = found[0]
++        first, slots, pages, limit = (struct.unpack_from(">I", directory, at)[0] for at in (16, 24, 28, 32))
++        if limit != self.limit or pages != (limit + PAGE - 1) // PAGE:
++            yield "%s: the signature is for another length" % self.path
++        for i in range(pages):
++            if hashlib.sha256(self.data[i * PAGE:min((i + 1) * PAGE, limit)]).digest() != directory[first + 32 * i:first + 32 * i + 32]:
++                yield "%s: page %d was changed" % (self.path, i)
++                break
++        for slot, content in {1: info, 3: resources, 2: found.get(2), 5: found.get(5), 7: found.get(7)}.items():
++            signed = directory[first - 32 * slot:first - 32 * slot + 32] if slot <= slots else bytes(32)
++            if signed != (hashlib.sha256(content).digest() if content else bytes(32)):
++                yield "%s: part %d of the signature doesn't fit" % (self.path, slot)
++
++
++def parts_of(app):
++    contents = app / "Contents"
++    info = (contents / "Info.plist").read_bytes()
++    facts = plistlib.loads(info)
++    return contents, info, facts, contents / "MacOS" / facts["CFBundleExecutable"]
++
++
++def seal(contents, main):
++    """The list of an app's files besides its own program: hashes of its programs, targets of links, hashes of all else."""
++    import base64
++    names, other = "", 0
++    for path in sorted(contents.rglob("*"), key=lambda p: str(p.relative_to(contents))):
++        name = str(path.relative_to(contents))
++        if path.is_dir() and not path.is_symlink() or path in (main, contents / "Info.plist") or name.startswith("_CodeSignature/"):
++            continue
++        if path.is_symlink():
++            entry = "\t\t\t<key>symlink</key>\n\t\t\t<string>%s</string>\n" % os.readlink(path)
++        elif name.startswith(("Helpers/", "MacOS/")):
++            code = Program(path).cdhash()
++            entry = "\t\t\t<key>cdhash</key>\n\t\t\t<data>\n\t\t\t%s\n\t\t\t</data>\n\t\t\t<key>requirement</key>\n\t\t\t<string>cdhash H\"%s\"</string>\n" % (base64.b64encode(code).decode(), code.hex())
++        else:
++            raise ValueError("%s: only programs and links are expected in this app" % name)
++        names += "\t\t<key>%s</key>\n\t\t<dict>\n%s\t\t</dict>\n" % (name, entry)
++    return ('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n'
++            "\t<key>files</key>\n\t<dict/>\n\t<key>files2</key>\n\t<dict>\n%s\t</dict>\n%s</dict>\n</plist>\n" % (names, RULES)).encode()
++
++
++def main():
++    words = argparse.ArgumentParser(usage=__doc__)
++    words.add_argument("path", type=pathlib.Path)
++    for flag in ("--force", "--verify", "--deep", "--strict"):
++        words.add_argument(flag, action="store_true")
++    words.add_argument("-s", choices=["-"])
++    words.add_argument("--options", choices=["runtime"])
++    words.add_argument("--identifier")
++    words.add_argument("--entitlements", type=pathlib.Path)
++    given = words.parse_args()
++    app = given.path.is_dir()
++    contents, info, facts, program = parts_of(given.path) if app else (None, None, None, given.path)
++    if given.verify:
++        problems = [] if app else list(Program(program).problems())
++        if app:
++            resources = (contents / "_CodeSignature/CodeResources").read_bytes()
++            problems = list(Program(program).problems(info, resources))
++            if resources != seal(contents, program):
++                problems.append("%s: the seal doesn't fit the files" % given.path)
++            for path in contents.glob("Helpers/*"):
++                problems += [] if path.is_symlink() else Program(path).problems()
++        sys.exit("\n".join(problems) or 0)
++    if given.s != "-":
++        words.error("only -s - can be done here")
++    entitlements = given.entitlements.read_bytes() if given.entitlements else None
++    if app:
++        resources = seal(contents, program)
++        (contents / "_CodeSignature").mkdir(exist_ok=True)
++        (contents / "_CodeSignature/CodeResources").write_bytes(resources)
++        Program(program).sign(given.identifier or facts["CFBundleIdentifier"], given.options == "runtime", entitlements, info, resources)
++    else:
++        Program(program).sign(given.identifier, given.options == "runtime", entitlements)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/arm64-boot-test/linux/bin/hdiutil b/arm64-boot-test/linux/bin/hdiutil
+new file mode 100755
+index 00000000..54a47aba
+--- /dev/null
++++ b/arm64-boot-test/linux/bin/hdiutil
+@@ -0,0 +1,61 @@
++#!/usr/bin/env python3
++"""hdiutil create -volname NAME -srcfolder FOLDER -ov -format UDZO FILE, on Linux.
++
++hostfs (vmm/hostbase), built for this machine and named by HOSTFS, writes the HFS+ volume. This packs it as a compressed disk image."""
++import argparse
++import os
++import pathlib
++import plistlib
++import struct
++import subprocess
++import tempfile
++import uuid
++import zlib
++
++SECTOR, CHUNK = 512, 1 << 20
++ZERO, ZLIB, END = 0, 0x80000005, 0xFFFFFFFF
++
++
++def checksum(value):
++    return struct.pack(">II", 2, 32) + struct.pack(">I", value).ljust(128, b"\0")
++
++
++def pack(disk):
++    """The file's bytes: compressed runs, a property list that says where each one belongs, and the trailer."""
++    data, runs, whole = bytearray(), b"", 0
++    for at in range(0, len(disk), CHUNK):
++        part = disk[at:at + CHUNK]
++        whole = zlib.crc32(part, whole)
++        packed = b"" if not any(part) else zlib.compress(part, 9)
++        runs += struct.pack(">IIQQQQ", ZLIB if packed else ZERO, 0, at // SECTOR, len(part) // SECTOR, len(data), len(packed))
++        data += packed
++    sectors = len(disk) // SECTOR
++    runs += struct.pack(">IIQQQQ", END, 0, sectors, 0, len(data), 0)
++    table = b"mish" + struct.pack(">IQQQII24x", 1, 0, sectors, 0, CHUNK // SECTOR + 8, 0) + checksum(whole) + struct.pack(">I", len(runs) // 40) + runs
++    listing = plistlib.dumps({"resource-fork": {"blkx": [{"Attributes": "0x0050", "CFName": "whole disk (GPT : 0)", "Data": table, "ID": "0", "Name": "whole disk (GPT : 0)"}], "plst": []}})
++    name = uuid.uuid5(uuid.NAMESPACE_OID, "%08x" % whole).bytes
++    trailer = b"koly" + struct.pack(">IIIQQQQQII", 4, 512, 1, 0, 0, len(data), 0, 0, 1, 1) + name + checksum(zlib.crc32(data)) + struct.pack(">QQ120x", len(data), len(listing)) \
++        + checksum(zlib.crc32(struct.pack(">I", whole))) + struct.pack(">IQ12x", 1, sectors)
++    assert len(trailer) == 512
++    return bytes(data) + listing + trailer
++
++
++def main():
++    words = argparse.ArgumentParser(usage=__doc__)
++    words.add_argument("create", choices=["create"])
++    words.add_argument("-quiet", action="store_true")
++    words.add_argument("-ov", action="store_true")
++    words.add_argument("-volname", required=True)
++    words.add_argument("-srcfolder", type=pathlib.Path, required=True)
++    words.add_argument("-format", choices=["UDZO"], required=True)
++    words.add_argument("file", type=pathlib.Path)
++    given = words.parse_args()
++    with tempfile.TemporaryDirectory() as folder:
++        spec, disk = pathlib.Path(folder, "spec"), pathlib.Path(folder, "disk")
++        spec.write_text("volume\t%s\ntree\t%s\t/\tall\n" % (given.volname, given.srcfolder.resolve()))
++        subprocess.run([os.environ["HOSTFS"], "image", spec, disk], check=True, stdout=subprocess.DEVNULL)
++        given.file.write_bytes(pack(disk.read_bytes()))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/arm64-boot-test/linux/bin/lipo b/arm64-boot-test/linux/bin/lipo
+new file mode 100755
+index 00000000..607cdd6d
+--- /dev/null
++++ b/arm64-boot-test/linux/bin/lipo
+@@ -0,0 +1,18 @@
++#!/usr/bin/env python3
++"""lipo -thin arm64 IN -output OUT: the part of a universal program for Apple silicon."""
++import pathlib
++import struct
++import sys
++
++if len(sys.argv) != 6 or sys.argv[1:3] != ["-thin", "arm64"] or sys.argv[4] != "-output":
++    sys.exit(__doc__)
++data = pathlib.Path(sys.argv[3]).read_bytes()
++magic, count = struct.unpack_from(">II", data)
++if magic != 0xCAFEBABE:
++    sys.exit("lipo: %s isn't universal" % sys.argv[3])
++for i in range(count):
++    kind, _, at, size, _ = struct.unpack_from(">5I", data, 8 + 20 * i)
++    if kind == 0x0100000C:
++        pathlib.Path(sys.argv[5]).write_bytes(data[at:at + size])
++        sys.exit()
++sys.exit("lipo: no arm64 in %s" % sys.argv[3])
+diff --git a/arm64-boot-test/linux/check/mac.sh b/arm64-boot-test/linux/check/mac.sh
+new file mode 100755
+index 00000000..4202587f
+--- /dev/null
++++ b/arm64-boot-test/linux/check/mac.sh
+@@ -0,0 +1,40 @@
++#!/bin/bash
++# mac.sh DMG OUT: checks on a Mac what linux/ made: our declarations against Apple's, and the disk image, signatures and window of DMG. Pictures and notes go to OUT.
++set -uo pipefail
++cd "$(dirname "$0")/../.." || exit 1
++dmg=$1 out=$2 bad=0 t=$(mktemp -d); mkdir -p "$out"
++say() { echo "$*" | tee -a "$out/result.txt"; }
++no() { bad=1; say "WRONG: $*"; }
++
++python3 linux/check/values.py linux/include > "$t/values.m"
++if clang -fobjc-arc -w -Wno-error -o "$t/values" "$t/values.m" -framework AppKit -framework Metal -framework IOSurface -framework Hypervisor 2> "$t/values.txt"; then
++  "$t/values" > "$t/values.txt" && say "values: $(tail -1 "$t/values.txt")" || { cat "$t/values.txt"; no "some values aren't Apple's: $(tr '\n' ' ' < "$t/values.txt")"; }
++else grep error: "$t/values.txt" | head; no "the list of values doesn't compile"; fi
++
++code() { objdump -d --no-show-raw-insn "$1" | sed '1,/^Disassembly/d; s/^ *[0-9a-f]*: *//'; }
++for f in src/*.m src/vmm.c src/probe.c src/aes.c gfx/gfx.m window/*.m window/where.c app/App.m; do
++  arc=(); case $f in *.m) arc=(-fobjc-arc) ;; esac
++  flags=(-arch arm64 -mmacosx-version-min=15.0 -Ipci -O2 -w '-DVERSION="x"' ${arc[@]+"${arc[@]}"} -c "$f")
++  clang "${flags[@]}" -o "$t/apple.o" && clang "${flags[@]}" -isystem linux/include -o "$t/ours.o" 2> "$t/log" || { grep error: "$t/log" | head -5; no "$f doesn't compile with our declarations on a Mac"; continue; }
++  code "$t/apple.o" > "$t/apple.s"; code "$t/ours.o" > "$t/ours.s"
++  if cmp -s "$t/apple.s" "$t/ours.s"; then say "$f: the same code"
++  else no "$f: $(diff "$t/apple.s" "$t/ours.s" | grep -c '^[<>]') lines of code differ"; diff "$t/apple.s" "$t/ours.s" | head -300 > "$out/$(basename "$f").diff"; fi
++done
++
++hdiutil verify -quiet "$dmg" || no "hdiutil verify"
++at=$t/dmg; hdiutil attach -quiet -nobrowse -readonly -mountpoint "$at" "$dmg" || { no "the disk image can't be opened"; exit 1; }
++app=$at/macOS\ Boot\ Test.app
++codesign --verify --deep --strict --verbose=2 "$app" 2>&1 | tail -3 | tee -a "$out/result.txt"; codesign --verify --deep --strict "$app" || no "codesign --verify"
++codesign -d --entitlements - "$app/Contents/Helpers/uvm-boot-test" 2>&1 | grep -q com.apple.security.hypervisor && say "the entitlement is there" || no "the entitlement is missing"
++cp -R "$app" "$t/signed.app" && bash "$at/sign.sh" - "$t/signed.app" 2>&1 | tail -1 | tee -a "$out/result.txt" || no "sign.sh"
++tool=$app/Contents/Helpers
++"$tool/uvm-boot-test" plan > "$out/plan.txt" 2>&1 || no "uvm-boot-test plan"
++"$tool/uvm-boot-test" probe > "$out/probe.txt" 2>&1; grep -q 0xfae9400f "$out/probe.txt" && say "the hypervisor answers as it does for our Mac builds" || no "probe"
++"$tool/uvm-draw" metal > "$out/draw.txt" 2>&1; say "uvm-draw metal: $(grep -c ': right' "$out/draw.txt") right, $(grep -c ': WRONG' "$out/draw.txt") wrong"
++"$tool/hostfs" > /dev/null 2>&1; [ $? -lt 126 ] || no "hostfs doesn't start"
++for p in uvm-window uvm-where hello; do "$tool/$p" --ready > "$out/$p.txt" 2>&1 & pid=$!; sleep 3; kill $pid 2> /dev/null; wait $pid 2> /dev/null; grep -q dyld "$out/$p.txt" && no "$p doesn't start: $(head -3 "$out/$p.txt")"; done
++"$app/Contents/MacOS/BootTest" --picture "$out/window.png" > "$out/window.txt" 2>&1 & pid=$!; for _ in $(seq 20); do kill -0 $pid 2> /dev/null || break; sleep 1; done; kill $pid 2> /dev/null
++[ -s "$out/window.png" ] && say "the window opens" || no "the window: $(head -5 "$out/window.txt")"
++hdiutil detach -quiet "$at"
++[ $bad = 0 ] && say "all right" || say "not all right"
++exit $bad
+diff --git a/arm64-boot-test/linux/check/values.py b/arm64-boot-test/linux/check/values.py
+new file mode 100755
+index 00000000..a57064d7
+--- /dev/null
++++ b/arm64-boot-test/linux/check/values.py
+@@ -0,0 +1,15 @@
++#!/usr/bin/env python3
++"""values.py INCLUDE: a program for a Mac that compares the constants of our declarations with Apple's."""
++import pathlib
++import re
++import sys
++
++print("#import <AppKit/AppKit.h>\n#import <Metal/Metal.h>\n#import <IOSurface/IOSurface.h>\n#import <Hypervisor/Hypervisor.h>\n#include <CommonCrypto/CommonCrypto.h>\n#include <compression.h>\n"
++      "int main(void) {\n    int all = 0, wrong = 0;")
++for path in sorted(pathlib.Path(sys.argv[1]).rglob("*.h")):
++    for body in re.findall(r"enum[^{;()]*\{(.*?)\}", re.sub(r"/\*.*?\*/", "", path.read_text(), flags=re.S), re.S):
++        for name, value in re.findall(r"(\w+)\s*=\s*([^,]+)", body):
++            if re.search(r"[A-Za-z_]{2,}(?<!0x)", value) and not value.strip().startswith("0x"):
++                continue
++            print('    all++; if ((long long)(%s) != (long long)(%s)) wrong++, printf("%s is %%lld, not %s\\n", (long long)(%s));' % (name, value.strip(), name, value.strip(), name))
++print('    printf("%d compared, %d wrong\\n", all, wrong);\n    return wrong != 0;\n}')
+diff --git a/arm64-boot-test/linux/include/AppKit/AppKit.h b/arm64-boot-test/linux/include/AppKit/AppKit.h
+new file mode 100644
+index 00000000..d79bcb86
+--- /dev/null
++++ b/arm64-boot-test/linux/include/AppKit/AppKit.h
+@@ -0,0 +1,227 @@
++#pragma once
++#import <Foundation/Foundation.h>
++
++@class CALayer, NSApplication, NSBitmapImageRep, NSColor, NSEvent, NSFont, NSView, NSWindow;
++
++FRAMEWORK void NSRectFill(NSRect);
++typedef NSUInteger NSEventModifierFlags;
++enum { NSEventModifierFlagShift = 1 << 17, NSEventModifierFlagControl = 1 << 18, NSEventModifierFlagOption = 1 << 19, NSEventModifierFlagCommand = 1 << 20 };
++enum { NSEventTypeLeftMouseDown = 1, NSEventTypeKeyDown = 10, NSEventTypeScrollWheel = 22 };
++enum { NSEventMaskLeftMouseDown = 1 << 1, NSEventMaskKeyDown = 1 << 10, NSEventMaskScrollWheel = 1 << 22 };
++enum { NSTrackingMouseMoved = 2, NSTrackingActiveAlways = 0x80, NSTrackingInVisibleRect = 0x200 };
++enum { NSWindowStyleMaskBorderless = 0, NSWindowStyleMaskTitled = 1, NSWindowStyleMaskClosable = 2, NSWindowStyleMaskMiniaturizable = 4, NSWindowStyleMaskResizable = 8 };
++enum { NSBackingStoreBuffered = 2, NSWindowBelow = -1, NSWindowAbove = 1 };
++enum { NSNormalWindowLevel = kCGNormalWindowLevel, NSFloatingWindowLevel = kCGFloatingWindowLevel, NSPopUpMenuWindowLevel = kCGPopUpMenuWindowLevel };
++typedef enum : NSInteger { NSApplicationActivationPolicyRegular = 0, NSApplicationActivationPolicyAccessory = 1 } NSApplicationActivationPolicy;
++typedef enum : NSUInteger { NSTerminateCancel = 0, NSTerminateNow = 1 } NSApplicationTerminateReply;
++enum { NSModalResponseOK = 1, NSLineBorder = 1, NSProgressIndicatorStyleSpinning = 1, NSControlSizeSmall = 1 };
++enum { NSUserInterfaceLayoutOrientationVertical = 1, NSLayoutConstraintOrientationHorizontal = 0, NSLayoutAttributeLeading = 5, NSStackViewGravityLeading = 1, NSStackViewGravityTrailing = 3, NSStackViewDistributionFill = 0 };
++FRAMEWORK const CGFloat NSFontWeightRegular;
++enum { NSBitmapImageFileTypeJPEG = 3, NSBitmapImageFileTypePNG = 4 };
++FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor;
++
++@interface NSResponder : NSObject
++@end
++
++@interface NSEvent : NSObject
++@property (class, readonly) NSPoint mouseLocation;
++@property (readonly) NSUInteger type;
++@property (readonly) NSEventModifierFlags modifierFlags;
++@property (readonly) NSInteger buttonNumber, clickCount;
++@property (readonly) NSPoint locationInWindow;
++@property (readonly) CGFloat scrollingDeltaX, scrollingDeltaY;
++@property (readonly) BOOL hasPreciseScrollingDeltas;
++@property (readonly, getter=isARepeat) BOOL ARepeat;
++@property (readonly) unsigned short keyCode;
++@property (readonly, copy) NSString *characters;
+++ (id)addLocalMonitorForEventsMatchingMask:(unsigned long long)m handler:(NSEvent *(^)(NSEvent *))h;
++@end
++
++@interface NSLayoutConstraint : NSObject
++@property (getter=isActive) BOOL active;
++@end
++@interface NSLayoutDimension : NSObject
++- (NSLayoutConstraint *)constraintGreaterThanOrEqualToConstant:(CGFloat)c;
++- (NSLayoutConstraint *)constraintEqualToAnchor:(NSLayoutDimension *)a constant:(CGFloat)c;
++@end
++
++@interface NSTrackingArea : NSObject
++- (instancetype)initWithRect:(NSRect)r options:(NSUInteger)o owner:(id)w userInfo:(NSDictionary *)i;
++@end
++
++@interface NSView : NSResponder
++@property NSRect frame;
++@property (readonly) NSRect bounds;
++@property (strong) CALayer *layer;
++@property BOOL wantsLayer;
++@property (readonly) NSWindow *window;
++@property (readonly, copy) NSArray<NSTrackingArea *> *trackingAreas;
++- (instancetype)initWithFrame:(NSRect)r;
++- (void)addSubview:(NSView *)v;
++- (void)addTrackingArea:(NSTrackingArea *)a;
++- (void)removeTrackingArea:(NSTrackingArea *)a;
++- (void)updateTrackingAreas;
++- (void)drawRect:(NSRect)r;
++@property (readonly, strong) NSLayoutDimension *widthAnchor, *heightAnchor;
++- (void)setContentCompressionResistancePriority:(float)p forOrientation:(NSInteger)o;
++- (NSBitmapImageRep *)bitmapImageRepForCachingDisplayInRect:(NSRect)r;
++- (void)cacheDisplayInRect:(NSRect)r toBitmapImageRep:(NSBitmapImageRep *)b;
++@end
++@interface NSControl : NSView
++@property (getter=isEnabled) BOOL enabled;
++@property (strong) NSFont *font;
++@end
++@interface NSTextField : NSControl
++@property (getter=isSelectable) BOOL selectable;
+++ (instancetype)labelWithString:(NSString *)s;
+++ (instancetype)wrappingLabelWithString:(NSString *)s;
++@end
++
++@class NSMenu;
++@interface NSMenuItem : NSObject
++@property (weak) id target;
++@property NSInteger tag;
++@property (strong) NSMenu *submenu;
++@end
++@interface NSMenu : NSObject
++@property (copy) NSString *title;
++- (instancetype)initWithTitle:(NSString *)t;
++- (NSMenuItem *)addItemWithTitle:(NSString *)t action:(SEL)a keyEquivalent:(NSString *)k;
++@end
++@interface NSButton : NSControl
++@property (copy) NSString *keyEquivalent;
+++ (instancetype)buttonWithTitle:(NSString *)t target:(id)o action:(SEL)a;
++@end
++@interface NSPopUpButton : NSButton
++@property (strong) NSMenu *menu;
++- (instancetype)initWithFrame:(NSRect)r pullsDown:(BOOL)p;
++- (void)addItemWithTitle:(NSString *)t;
++@end
++@interface NSProgressIndicator : NSView
++@property NSUInteger style, controlSize;
++@property (getter=isDisplayedWhenStopped) BOOL displayedWhenStopped;
++- (void)startAnimation:(id)s;
++- (void)stopAnimation:(id)s;
++@end
++
++typedef struct { CGFloat top, left, bottom, right; } NSEdgeInsets;
++@interface NSStackView : NSView
++@property NSInteger orientation, alignment, distribution;
++@property CGFloat spacing;
++@property NSEdgeInsets edgeInsets;
+++ (instancetype)stackViewWithViews:(NSArray<NSView *> *)v;
++- (void)addView:(NSView *)v inGravity:(NSInteger)g;
++@end
++@interface NSGridView : NSView
++@property CGFloat columnSpacing;
+++ (instancetype)gridViewWithNumberOfColumns:(NSInteger)c rows:(NSInteger)r;
++- (id)addRowWithViews:(NSArray<NSView *> *)v;
++@end
++
++FRAMEWORK NSString *const NSFontAttributeName, *const NSForegroundColorAttributeName;
++@interface NSAttributedString : NSObject
++- (instancetype)initWithString:(NSString *)s attributes:(NSDictionary<NSString *, id> *)a;
++@end
++@interface NSTextStorage : NSObject
++- (void)appendAttributedString:(NSAttributedString *)s;
++@end
++@class NSScrollView;
++@interface NSTextView : NSView
++@property (copy) NSString *string;
++@property (getter=isEditable) BOOL editable;
++@property NSSize textContainerInset;
++@property (readonly) NSTextStorage *textStorage;
+++ (NSScrollView *)scrollableTextView;
++@end
++@interface NSScrollView : NSView
++@property (strong) NSView *documentView;
++@property NSUInteger borderType;
++@end
++@interface NSPasteboard : NSObject
++@property (class, readonly, strong) NSPasteboard *generalPasteboard;
++- (NSInteger)clearContents;
++- (BOOL)setString:(NSString *)s forType:(NSString *)t;
++@end
++FRAMEWORK NSString *const NSPasteboardTypeString;
++
++@interface NSScreen : NSObject
++@property (class, readonly, strong) NSScreen *mainScreen;
++@property (class, readonly, copy) NSArray<NSScreen *> *screens;
++@property (readonly) NSRect frame;
++@property (readonly) CGFloat backingScaleFactor;
++@end
++
++@interface NSWindow : NSResponder
++@property (readonly) NSRect frame;
++@property NSInteger level;
++@property (readonly) NSInteger windowNumber;
++@property (strong) NSView *contentView;
++@property (copy) NSString *title;
++@property (copy) NSColor *backgroundColor;
++@property (getter=isOpaque) BOOL opaque;
++@property (getter=isReleasedWhenClosed) BOOL releasedWhenClosed;
++@property (readonly, getter=isVisible) BOOL visible;
++@property (readonly, getter=isKeyWindow) BOOL keyWindow;
++@property BOOL hasShadow, ignoresMouseEvents;
++- (instancetype)initWithContentRect:(NSRect)r styleMask:(NSUInteger)m backing:(NSUInteger)b defer:(BOOL)d;
++- (void)setFrame:(NSRect)r display:(BOOL)d;
++@property NSSize contentMinSize;
++- (void)center;
++- (void)layoutIfNeeded;
++- (void)display;
++- (void)invalidateShadow;
++- (BOOL)makeFirstResponder:(NSResponder *)r;
++- (void)makeKeyWindow;
++- (void)makeKeyAndOrderFront:(id)s;
++- (void)orderFrontRegardless;
++- (void)orderWindow:(NSInteger)o relativeTo:(NSInteger)w;
++- (void)resignKeyWindow;
++- (void)close;
++@end
++
++@interface NSSavePanel : NSWindow
++@property (copy) NSString *nameFieldStringValue;
++@property (readonly, copy) NSURL *URL;
+++ (NSSavePanel *)savePanel;
++- (NSInteger)runModal;
++@end
++
++@class NSNotification;
++@protocol NSApplicationDelegate <NSObject>
++@optional
++- (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)a;
++- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)a;
++- (void)applicationDidFinishLaunching:(NSNotification *)n;
++- (void)applicationWillTerminate:(NSNotification *)n;
++@end
++@interface NSApplication : NSResponder
++@property (class, readonly, strong) NSApplication *sharedApplication;
++@property NSApplicationActivationPolicy activationPolicy;
++@property (weak) id<NSApplicationDelegate> delegate;
++@property (readonly, getter=isActive) BOOL active;
++@property (strong) NSMenu *mainMenu;
++- (void)activateIgnoringOtherApps:(BOOL)f;
++- (void)run;
++@end
++FRAMEWORK NSApplication *NSApp;
++
++@interface NSColor : NSObject
++@property (class, readonly, strong) NSColor *blackColor, *clearColor, *textColor;
++@property (readonly) CGColorRef CGColor;
+++ (NSColor *)colorWithSRGBRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:(CGFloat)a;
++- (void)setFill;
++@end
++@interface NSFont : NSObject
++@property (class, readonly) CGFloat systemFontSize;
+++ (NSFont *)systemFontOfSize:(CGFloat)s;
+++ (NSFont *)boldSystemFontOfSize:(CGFloat)s;
+++ (NSFont *)monospacedSystemFontOfSize:(CGFloat)s weight:(CGFloat)w;
++@end
++
++@interface NSBitmapImageRep : NSObject
++@property (readonly) unsigned char *bitmapData;
++- (instancetype)initWithCGImage:(CGImageRef)i;
++- (instancetype)initWithBitmapDataPlanes:(unsigned char **)p pixelsWide:(NSInteger)w pixelsHigh:(NSInteger)h bitsPerSample:(NSInteger)b samplesPerPixel:(NSInteger)s hasAlpha:(BOOL)a
++                                isPlanar:(BOOL)l colorSpaceName:(NSString *)c bytesPerRow:(NSInteger)r bitsPerPixel:(NSInteger)x;
++- (NSData *)representationUsingType:(NSUInteger)t properties:(NSDictionary *)p;
++@end
+diff --git a/arm64-boot-test/linux/include/CommonCrypto/CommonCryptor.h b/arm64-boot-test/linux/include/CommonCrypto/CommonCryptor.h
+new file mode 100644
+index 00000000..2de57e76
+--- /dev/null
++++ b/arm64-boot-test/linux/include/CommonCrypto/CommonCryptor.h
+@@ -0,0 +1,6 @@
++#pragma once
++#include <stddef.h>
++#include <stdint.h>
++
++enum { kCCSuccess = 0, kCCEncrypt = 0, kCCDecrypt = 1, kCCAlgorithmAES = 0, kCCOptionECBMode = 2 };
++extern int32_t CCCrypt(uint32_t operation, uint32_t algorithm, uint32_t options, const void *key, size_t key_size, const void *iv, const void *in, size_t in_size, void *out, size_t room, size_t *moved);
+diff --git a/arm64-boot-test/linux/include/CoreFoundation/CoreFoundation.h b/arm64-boot-test/linux/include/CoreFoundation/CoreFoundation.h
+new file mode 100644
+index 00000000..6d27f3f5
+--- /dev/null
++++ b/arm64-boot-test/linux/include/CoreFoundation/CoreFoundation.h
+@@ -0,0 +1,21 @@
++/* Our own declarations of what these programs call in Apple's frameworks, so that they compile without Apple's SDK: only names, types and values. */
++#pragma once
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++
++#ifdef __cplusplus
++#define FRAMEWORK extern "C"
++#else
++#define FRAMEWORK extern
++#endif
++
++typedef const void *CFTypeRef;
++typedef const struct __attribute__((objc_bridge(NSDictionary))) __CFDictionary *CFDictionaryRef;
++typedef const struct __attribute__((objc_bridge(NSArray))) __CFArray *CFArrayRef;
++typedef const struct __attribute__((objc_bridge(NSString))) __CFString *CFStringRef;
++typedef double CFAbsoluteTime;
++
++FRAMEWORK CFTypeRef CFRetain(CFTypeRef);
++FRAMEWORK void CFRelease(CFTypeRef);
++FRAMEWORK CFAbsoluteTime CFAbsoluteTimeGetCurrent(void);
+diff --git a/arm64-boot-test/linux/include/CoreGraphics/CoreGraphics.h b/arm64-boot-test/linux/include/CoreGraphics/CoreGraphics.h
+new file mode 100644
+index 00000000..53940041
+--- /dev/null
++++ b/arm64-boot-test/linux/include/CoreGraphics/CoreGraphics.h
+@@ -0,0 +1,66 @@
++#pragma once
++#include <CoreFoundation/CoreFoundation.h>
++#include <mach/mach.h>
++
++typedef double CGFloat;
++typedef struct { CGFloat x, y; } CGPoint;
++typedef struct { CGFloat width, height; } CGSize;
++typedef struct { CGPoint origin; CGSize size; } CGRect;
++static inline CGPoint CGPointMake(CGFloat x, CGFloat y) { return (CGPoint){x, y}; }
++static inline CGSize CGSizeMake(CGFloat w, CGFloat h) { return (CGSize){w, h}; }
++static inline CGRect CGRectMake(CGFloat x, CGFloat y, CGFloat w, CGFloat h) { return (CGRect){{x, y}, {w, h}}; }
++static inline bool CGSizeEqualToSize(CGSize a, CGSize b) { return a.width == b.width && a.height == b.height; }
++#pragma clang arc_cf_code_audited begin
++FRAMEWORK const CGRect CGRectNull;
++FRAMEWORK CGFloat CGRectGetMaxY(CGRect);
++FRAMEWORK bool CGRectMakeWithDictionaryRepresentation(CFDictionaryRef, CGRect *);
++
++typedef struct CGColor *CGColorRef;
++typedef struct CGColorSpace *CGColorSpaceRef;
++typedef struct CGContext *CGContextRef;
++typedef struct CGImage *CGImageRef;
++typedef uint32_t CGBitmapInfo;
++enum { kCGImageAlphaNoneSkipLast = 5 };
++FRAMEWORK CGColorSpaceRef CGColorSpaceCreateDeviceRGB(void);
++FRAMEWORK CGContextRef CGBitmapContextCreate(void *, size_t width, size_t height, size_t bits, size_t row, CGColorSpaceRef, uint32_t info);
++FRAMEWORK CGImageRef CGBitmapContextCreateImage(CGContextRef);
++FRAMEWORK void CGContextDrawImage(CGContextRef, CGRect, CGImageRef);
++FRAMEWORK size_t CGImageGetWidth(CGImageRef);
++FRAMEWORK size_t CGImageGetHeight(CGImageRef);
++
++typedef uint32_t CGDirectDisplayID;
++FRAMEWORK CGDirectDisplayID CGMainDisplayID(void);
++FRAMEWORK CGRect CGDisplayBounds(CGDirectDisplayID);
++FRAMEWORK int32_t CGGetDisplayTransferByTable(CGDirectDisplayID, uint32_t room, float *red, float *green, float *blue, uint32_t *count);
++FRAMEWORK uint32_t CGDisplayIsActive(CGDirectDisplayID);
++FRAMEWORK uint32_t CGDisplayIsOnline(CGDirectDisplayID);
++FRAMEWORK uint32_t CGDisplayIsAsleep(CGDirectDisplayID);
++FRAMEWORK CFDictionaryRef CGSessionCopyCurrentDictionary(void) __attribute__((cf_returns_retained));
++
++typedef uint32_t CGWindowID;
++enum { kCGNullWindowID = 0 };
++enum { kCGWindowListOptionAll = 0, kCGWindowListOptionOnScreenOnly = 1, kCGWindowListOptionIncludingWindow = 8, kCGWindowListExcludeDesktopElements = 16 };
++enum { kCGWindowImageBoundsIgnoreFraming = 1 };
++enum { kCGNormalWindowLevel = 0, kCGFloatingWindowLevel = 3, kCGMainMenuWindowLevel = 24, kCGStatusWindowLevel = 25, kCGPopUpMenuWindowLevel = 101 };
++FRAMEWORK CFArrayRef CGWindowListCopyWindowInfo(uint32_t options, CGWindowID) __attribute__((cf_returns_retained));
++FRAMEWORK const CFStringRef kCGWindowAlpha, kCGWindowBounds, kCGWindowLayer, kCGWindowName, kCGWindowNumber, kCGWindowOwnerName, kCGWindowOwnerPID;
++
++typedef struct __CGEvent *CGEventRef;
++typedef struct __CGEventSource *CGEventSourceRef;
++typedef uint16_t CGKeyCode;
++typedef uint32_t CGMouseButton;
++typedef uint64_t CGEventFlags;
++typedef enum : uint32_t {
++    kCGEventLeftMouseDown = 1, kCGEventLeftMouseUp = 2, kCGEventRightMouseDown = 3, kCGEventRightMouseUp = 4, kCGEventMouseMoved = 5, kCGEventLeftMouseDragged = 6,
++    kCGEventRightMouseDragged = 7, kCGEventOtherMouseDown = 25, kCGEventOtherMouseUp = 26, kCGEventOtherMouseDragged = 27
++} CGEventType;
++enum { kCGHIDEventTap = 0, kCGEventSourceStateHIDSystemState = 1, kCGMouseEventClickState = 1, kCGKeyboardEventAutorepeat = 8, kCGScrollEventUnitPixel = 0 };
++FRAMEWORK CGEventSourceRef CGEventSourceCreate(int32_t state);
++FRAMEWORK CGEventRef CGEventCreateMouseEvent(CGEventSourceRef, CGEventType, CGPoint, CGMouseButton);
++FRAMEWORK CGEventRef CGEventCreateKeyboardEvent(CGEventSourceRef, CGKeyCode, bool down);
++FRAMEWORK CGEventRef CGEventCreateScrollWheelEvent(CGEventSourceRef, uint32_t unit, uint32_t wheels, int32_t wheel1, ...);
++FRAMEWORK void CGEventSetFlags(CGEventRef, CGEventFlags);
++FRAMEWORK void CGEventSetIntegerValueField(CGEventRef, uint32_t field, int64_t);
++FRAMEWORK void CGEventSetLocation(CGEventRef, CGPoint);
++FRAMEWORK void CGEventPost(uint32_t tap, CGEventRef);
++#pragma clang arc_cf_code_audited end
+diff --git a/arm64-boot-test/linux/include/Foundation/Foundation.h b/arm64-boot-test/linux/include/Foundation/Foundation.h
+new file mode 100644
+index 00000000..fe457517
+--- /dev/null
++++ b/arm64-boot-test/linux/include/Foundation/Foundation.h
+@@ -0,0 +1,305 @@
++#pragma once
++#include <CoreFoundation/CoreFoundation.h>
++#include <CoreGraphics/CoreGraphics.h>
++#include <dispatch/dispatch.h>
++#include <math.h>
++#include <objc/NSObject.h>
++#include <objc/runtime.h>
++#include <signal.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/param.h>
++#include <sys/types.h>
++#include <time.h>
++#include <unistd.h>
++
++#ifndef NSIntegerMax
++#define NSIntegerMax LONG_MAX
++#endif
++typedef double NSTimeInterval;
++typedef CGPoint NSPoint;
++typedef CGSize NSSize;
++typedef CGRect NSRect;
++typedef struct { NSUInteger location, length; } NSRange;
++typedef struct { NSInteger majorVersion, minorVersion, patchVersion; } NSOperatingSystemVersion;
++typedef struct { unsigned long state; id __unsafe_unretained *itemsPtr; unsigned long *mutationsPtr; unsigned long extra[5]; } NSFastEnumerationState;
++static const NSInteger NSNotFound = 0x7fffffffffffffff;
++static inline NSRange NSMakeRange(NSUInteger at, NSUInteger length) { return (NSRange){at, length}; }
++static inline NSUInteger NSMaxRange(NSRange r) { return r.location + r.length; }
++static inline NSPoint NSMakePoint(CGFloat x, CGFloat y) { return CGPointMake(x, y); }
++static inline NSSize NSMakeSize(CGFloat w, CGFloat h) { return CGSizeMake(w, h); }
++static inline NSRect NSMakeRect(CGFloat x, CGFloat y, CGFloat w, CGFloat h) { return CGRectMake(x, y, w, h); }
++static inline CGFloat NSMinX(NSRect r) { return r.origin.x; }
++static inline CGFloat NSMinY(NSRect r) { return r.origin.y; }
++static inline CGFloat NSMaxX(NSRect r) { return r.origin.x + r.size.width; }
++static inline CGFloat NSMaxY(NSRect r) { return r.origin.y + r.size.height; }
++
++@class NSArray<Element>, NSCharacterSet, NSData, NSDate, NSDictionary<Key, Value>, NSError, NSFileHandle, NSMutableArray<Element>, NSMutableDictionary<Key, Value>, NSNumber, NSString, NSURL, NSURLResponse;
++
++static inline id CFBridgingRelease(CFTypeRef __attribute__((cf_consumed)) o) { return (__bridge_transfer id)o; }
++FRAMEWORK bool NSEqualRects(NSRect, NSRect);
++FRAMEWORK NSString *NSStringFromRect(NSRect);
++FRAMEWORK NSString *NSTemporaryDirectory(void);
++FRAMEWORK NSArray<NSString *> *NSSearchPathForDirectoriesInDomains(NSUInteger, NSUInteger, BOOL);
++FRAMEWORK Class NSClassFromString(NSString *);
++FRAMEWORK SEL NSSelectorFromString(NSString *);
++enum { NSCachesDirectory = 13, NSUserDomainMask = 1 };
++enum { NSUTF8StringEncoding = 4, NSISOLatin1StringEncoding = 5 };
++enum { NSRegularExpressionSearch = 1024, NSDataReadingMappedIfSafe = 1, NSDataBase64DecodingIgnoreUnknownCharacters = 1 };
++enum { NSPropertyListMutableContainers = 1, NSPropertyListXMLFormat_v1_0 = 100, NSPropertyListBinaryFormat_v1_0 = 200 };
++enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
++
++@protocol NSCopying
++@end
++@protocol NSFastEnumeration
++- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)s objects:(id __unsafe_unretained [])o count:(NSUInteger)n;
++@end
++
++@interface NSObject (Foundation)
++- (id)mutableCopy;
++- (void)setValue:(id)v forKey:(NSString *)k;
++@end
++
++@interface NSString : NSObject <NSCopying>
++@property (readonly) NSUInteger length;
++@property (readonly) const char *UTF8String __attribute__((objc_returns_inner_pointer));
++@property (readonly) const char *fileSystemRepresentation __attribute__((objc_returns_inner_pointer));
++@property (readonly) long long longLongValue;
++@property (readonly) double doubleValue;
++@property (readonly) BOOL isAbsolutePath;
++@property (readonly, copy) NSString *stringByDeletingLastPathComponent, *stringByDeletingPathExtension, *lastPathComponent, *stringByRemovingPercentEncoding;
+++ (instancetype)stringWithFormat:(NSString *)f, ... __attribute__((format(__NSString__, 1, 2)));
+++ (instancetype)stringWithUTF8String:(const char *)s;
+++ (instancetype)stringWithContentsOfFile:(NSString *)f encoding:(NSUInteger)c error:(NSError **)e;
++- (instancetype)initWithData:(NSData *)d encoding:(NSUInteger)c;
++- (instancetype)initWithBytes:(const void *)b length:(NSUInteger)n encoding:(NSUInteger)c;
++- (unsigned short)characterAtIndex:(NSUInteger)i;
++- (NSInteger)compare:(NSString *)s;
++- (NSString *)stringByAppendingString:(NSString *)s;
++- (NSString *)stringByAppendingFormat:(NSString *)f, ... __attribute__((format(__NSString__, 1, 2)));
++- (NSString *)stringByAppendingPathComponent:(NSString *)s;
++- (NSString *)stringByAddingPercentEncodingWithAllowedCharacters:(NSCharacterSet *)c;
++- (NSString *)stringByTrimmingCharactersInSet:(NSCharacterSet *)c;
++- (NSString *)stringByReplacingOccurrencesOfString:(NSString *)a withString:(NSString *)b;
++- (NSString *)stringByReplacingOccurrencesOfString:(NSString *)a withString:(NSString *)b options:(NSUInteger)o range:(NSRange)r;
++- (NSString *)substringFromIndex:(NSUInteger)i;
++- (NSString *)substringToIndex:(NSUInteger)i;
++- (NSArray<NSString *> *)componentsSeparatedByString:(NSString *)s;
++- (NSRange)rangeOfString:(NSString *)s;
++- (BOOL)hasPrefix:(NSString *)s;
++- (BOOL)hasSuffix:(NSString *)s;
++- (BOOL)containsString:(NSString *)s;
++- (NSData *)dataUsingEncoding:(NSUInteger)c;
++- (BOOL)writeToFile:(NSString *)f atomically:(BOOL)a encoding:(NSUInteger)c error:(NSError **)e;
++@end
++
++@interface NSMutableString : NSString
+++ (instancetype)string;
++- (void)appendString:(NSString *)s;
++- (void)appendFormat:(NSString *)f, ... __attribute__((format(__NSString__, 1, 2)));
++- (void)setString:(NSString *)s;
++@end
++
++@interface NSConstantString : NSString
++@end
++
++@interface NSNumber : NSObject <NSCopying>
++@property (readonly) int intValue;
++@property (readonly) double doubleValue;
++@property (readonly) long long longLongValue;
++@property (readonly) unsigned long long unsignedLongLongValue;
++@property (readonly, copy) NSString *stringValue;
+++ (NSNumber *)numberWithBool:(BOOL)v;
+++ (NSNumber *)numberWithChar:(char)v;
+++ (NSNumber *)numberWithUnsignedChar:(unsigned char)v;
+++ (NSNumber *)numberWithShort:(short)v;
+++ (NSNumber *)numberWithUnsignedShort:(unsigned short)v;
+++ (NSNumber *)numberWithInt:(int)v;
+++ (NSNumber *)numberWithUnsignedInt:(unsigned int)v;
+++ (NSNumber *)numberWithLong:(long)v;
+++ (NSNumber *)numberWithUnsignedLong:(unsigned long)v;
+++ (NSNumber *)numberWithLongLong:(long long)v;
+++ (NSNumber *)numberWithUnsignedLongLong:(unsigned long long)v;
+++ (NSNumber *)numberWithFloat:(float)v;
+++ (NSNumber *)numberWithDouble:(double)v;
++@end
++
++@interface NSEnumerator<__covariant T> : NSObject <NSFastEnumeration>
++@end
++
++@interface NSArray<__covariant T> : NSObject <NSCopying, NSFastEnumeration>
++@property (readonly) NSUInteger count;
++@property (readonly) T firstObject, lastObject;
++@property (readonly) NSEnumerator<T> *reverseObjectEnumerator;
+++ (instancetype)array;
+++ (instancetype)arrayWithObjects:(const T __unsafe_unretained [])o count:(NSUInteger)n;
++- (T)objectAtIndexedSubscript:(NSUInteger)i;
++- (BOOL)containsObject:(id)o;
++- (NSArray<T> *)subarrayWithRange:(NSRange)r;
++- (NSArray<T> *)arrayByAddingObjectsFromArray:(NSArray<T> *)a;
++- (NSArray<T> *)sortedArrayUsingSelector:(SEL)s;
++- (NSString *)componentsJoinedByString:(NSString *)s;
++@end
++
++@interface NSMutableArray<T> : NSArray<T>
++- (void)addObject:(T)o;
++- (void)addObjectsFromArray:(NSArray<T> *)a;
++- (void)insertObject:(T)o atIndex:(NSUInteger)i;
++@end
++
++@interface NSDictionary<__covariant K, __covariant V> : NSObject <NSCopying, NSFastEnumeration>
++@property (readonly) NSUInteger count;
++@property (readonly, copy) NSArray<K> *allKeys;
++@property (readonly, copy) NSArray<V> *allValues;
+++ (instancetype)dictionary;
+++ (instancetype)dictionaryWithObjects:(const V __unsafe_unretained [])o forKeys:(const id<NSCopying> __unsafe_unretained [])k count:(NSUInteger)n;
++- (V)objectForKeyedSubscript:(K)k;
++@end
++@interface NSDictionary (File)
++@property (readonly) NSString *fileType;
++@end
++
++@interface NSMutableDictionary<K, V> : NSDictionary<K, V>
+++ (instancetype)dictionaryWithDictionary:(NSDictionary<K, V> *)d;
++- (void)setObject:(V)o forKeyedSubscript:(K<NSCopying>)k;
++- (void)removeObjectForKey:(K)k;
++- (void)addEntriesFromDictionary:(NSDictionary<K, V> *)d;
++@end
++
++@interface NSMutableSet<T> : NSObject <NSFastEnumeration>
+++ (instancetype)setWithArray:(NSArray<T> *)a;
++- (void)removeObject:(T)o;
++@end
++@interface NSCountedSet<T> : NSMutableSet<T>
+++ (instancetype)set;
++- (void)addObject:(T)o;
++- (NSUInteger)countForObject:(T)o;
++@end
++
++@interface NSData : NSObject
++@property (readonly) NSUInteger length;
++@property (readonly) const void *bytes __attribute__((objc_returns_inner_pointer));
+++ (instancetype)data;
+++ (instancetype)dataWithBytes:(const void *)b length:(NSUInteger)n;
+++ (instancetype)dataWithBytesNoCopy:(void *)b length:(NSUInteger)n;
+++ (instancetype)dataWithBytesNoCopy:(void *)b length:(NSUInteger)n freeWhenDone:(BOOL)f;
+++ (instancetype)dataWithContentsOfFile:(NSString *)f;
+++ (instancetype)dataWithContentsOfFile:(NSString *)f options:(NSUInteger)o error:(NSError **)e;
++- (instancetype)initWithBase64EncodedString:(NSString *)s options:(NSUInteger)o;
++- (NSString *)base64EncodedStringWithOptions:(NSUInteger)o;
++- (NSData *)subdataWithRange:(NSRange)r;
++- (BOOL)writeToFile:(NSString *)f atomically:(BOOL)a;
++@end
++@interface NSMutableData : NSData
++@property (readonly) void *mutableBytes __attribute__((objc_returns_inner_pointer));
+++ (instancetype)dataWithCapacity:(NSUInteger)n;
+++ (instancetype)dataWithLength:(NSUInteger)n;
++- (void)appendData:(NSData *)d;
++- (void)appendBytes:(const void *)b length:(NSUInteger)n;
++- (void)replaceBytesInRange:(NSRange)r withBytes:(const void *)b length:(NSUInteger)n;
++@end
++
++@interface NSCharacterSet : NSObject
++@property (class, readonly, copy) NSCharacterSet *whitespaceCharacterSet, *whitespaceAndNewlineCharacterSet, *URLPathAllowedCharacterSet;
++@end
++@interface NSError : NSObject
++@property (readonly) NSInteger code;
++@property (readonly, copy) NSString *domain, *localizedDescription;
++@end
++@interface NSException : NSObject
++@property (readonly, copy) NSString *reason;
++@end
++@interface NSDate : NSObject
++@property (class, readonly, copy) NSDate *date;
++@property (readonly) NSTimeInterval timeIntervalSince1970;
+++ (instancetype)dateWithTimeIntervalSinceNow:(NSTimeInterval)t;
++@end
++@interface NSBundle : NSObject
++@property (class, readonly, strong) NSBundle *mainBundle;
++@property (readonly, copy) NSString *bundlePath;
++@end
++@interface NSRunLoop : NSObject
++@property (class, readonly, strong) NSRunLoop *currentRunLoop;
++- (void)runUntilDate:(NSDate *)d;
++@end
++@interface NSURL : NSObject
++@property (readonly, copy) NSString *scheme, *host, *path;
+++ (NSURL *)URLWithString:(NSString *)s;
+++ (NSURL *)fileURLWithPath:(NSString *)p;
++@end
++
++FRAMEWORK NSString *const NSFileTypeDirectory;
++@interface NSDirectoryEnumerator<T> : NSEnumerator<T>
++@property (readonly, copy) NSDictionary<NSString *, id> *fileAttributes;
++@end
++@interface NSFileManager : NSObject
++@property (class, readonly, strong) NSFileManager *defaultManager;
++- (NSArray<NSString *> *)contentsOfDirectoryAtPath:(NSString *)p error:(NSError **)e;
++- (NSDirectoryEnumerator<NSString *> *)enumeratorAtPath:(NSString *)p;
++- (BOOL)fileExistsAtPath:(NSString *)p;
++- (BOOL)createDirectoryAtPath:(NSString *)p withIntermediateDirectories:(BOOL)i attributes:(NSDictionary *)a error:(NSError **)e;
++- (BOOL)createFileAtPath:(NSString *)p contents:(NSData *)d attributes:(NSDictionary *)a;
++- (BOOL)copyItemAtPath:(NSString *)a toPath:(NSString *)b error:(NSError **)e;
++- (BOOL)removeItemAtPath:(NSString *)p error:(NSError **)e;
++@end
++@interface NSFileHandle : NSObject
++@property (copy) void (^readabilityHandler)(NSFileHandle *);
++@property (readonly, copy) NSData *availableData;
+++ (instancetype)fileHandleForWritingAtPath:(NSString *)p;
++- (NSData *)readDataToEndOfFile;
++- (void)writeData:(NSData *)d;
++@end
++@interface NSPipe : NSObject
++@property (readonly, strong) NSFileHandle *fileHandleForReading;
+++ (NSPipe *)pipe;
++@end
++@interface NSTask : NSObject
++@property (copy) NSURL *executableURL;
++@property (copy) NSArray<NSString *> *arguments;
++@property (copy) NSDictionary<NSString *, NSString *> *environment;
++@property (strong) id standardOutput, standardError;
++@property (readonly) int processIdentifier, terminationStatus;
++@property (readonly, getter=isRunning) BOOL running;
++@property (copy) void (^terminationHandler)(NSTask *);
++- (BOOL)launchAndReturnError:(NSError **)e;
++- (void)waitUntilExit;
++- (void)terminate;
++@end
++@interface NSProcessInfo : NSObject
++@property (class, readonly, strong) NSProcessInfo *processInfo;
++@property (readonly, copy) NSDictionary<NSString *, NSString *> *environment;
++@property (readonly, copy) NSArray<NSString *> *arguments;
++@property (readonly) unsigned long long physicalMemory;
++@end
++@interface NSRegularExpression : NSObject
+++ (NSRegularExpression *)regularExpressionWithPattern:(NSString *)p options:(NSUInteger)o error:(NSError **)e;
++- (id)firstMatchInString:(NSString *)s options:(NSUInteger)o range:(NSRange)r;
++@end
++@interface NSPropertyListSerialization : NSObject
+++ (id)propertyListWithData:(NSData *)d options:(NSUInteger)o format:(NSUInteger *)f error:(NSError **)e;
+++ (NSData *)dataWithPropertyList:(id)p format:(NSUInteger)f options:(NSUInteger)o error:(NSError **)e;
++@end
++@interface NSJSONSerialization : NSObject
+++ (id)JSONObjectWithData:(NSData *)d options:(NSUInteger)o error:(NSError **)e;
++@end
++
++@interface NSURLResponse : NSObject
++@property (readonly) long long expectedContentLength;
++@end
++@interface NSHTTPURLResponse : NSURLResponse
++@property (readonly) NSInteger statusCode;
++@end
++@interface NSMutableURLRequest : NSObject
++@property (copy) NSString *HTTPMethod;
++@property NSUInteger cachePolicy;
+++ (instancetype)requestWithURL:(NSURL *)u;
++- (void)setValue:(NSString *)v forHTTPHeaderField:(NSString *)f;
++@end
++@interface NSURLSessionDataTask : NSObject
++- (void)resume;
++@end
++@interface NSURLSession : NSObject
++@property (class, readonly, strong) NSURLSession *sharedSession;
++- (NSURLSessionDataTask *)dataTaskWithRequest:(NSMutableURLRequest *)r completionHandler:(void (^)(NSData *, NSURLResponse *, NSError *))h;
++@end
+diff --git a/arm64-boot-test/linux/include/Hypervisor/Hypervisor.h b/arm64-boot-test/linux/include/Hypervisor/Hypervisor.h
+new file mode 100644
+index 00000000..7daa8b33
+--- /dev/null
++++ b/arm64-boot-test/linux/include/Hypervisor/Hypervisor.h
+@@ -0,0 +1,79 @@
++#pragma once
++#include <arm_neon.h>
++#include <CoreFoundation/CoreFoundation.h>
++
++typedef int hv_return_t;
++typedef uint64_t hv_ipa_t, hv_vcpu_t;
++typedef struct hv_vm_config *hv_vm_config_t;
++typedef struct hv_vcpu_config *hv_vcpu_config_t;
++typedef struct hv_gic_config *hv_gic_config_t;
++typedef uint8x16_t hv_simd_fp_uchar16_t;
++enum { HV_SUCCESS = 0 };
++enum { HV_MEMORY_READ = 1, HV_MEMORY_WRITE = 2, HV_MEMORY_EXEC = 4 };
++typedef enum : uint32_t { HV_REG_X0 = 0, HV_REG_PC = 31, HV_REG_CPSR = 34 } hv_reg_t;
++typedef enum : uint32_t { HV_SIMD_FP_REG_Q0 = 0 } hv_simd_fp_reg_t;
++typedef enum : uint32_t { HV_EXIT_REASON_CANCELED = 0, HV_EXIT_REASON_EXCEPTION = 1, HV_EXIT_REASON_VTIMER_ACTIVATED = 2 } hv_exit_reason_t;
++typedef struct {
++    hv_exit_reason_t reason;
++    struct { uint64_t syndrome, virtual_address; hv_ipa_t physical_address; } exception;
++} hv_vcpu_exit_t;
++/* op0, op1, CRn, CRm and op2 of the register, as in the instruction. */
++typedef enum : uint16_t {
++    HV_SYS_REG_APDAKEYHI_EL1 = 0xc111,
++    HV_SYS_REG_APDAKEYLO_EL1 = 0xc110,
++    HV_SYS_REG_APDBKEYHI_EL1 = 0xc113,
++    HV_SYS_REG_APDBKEYLO_EL1 = 0xc112,
++    HV_SYS_REG_APGAKEYHI_EL1 = 0xc119,
++    HV_SYS_REG_APGAKEYLO_EL1 = 0xc118,
++    HV_SYS_REG_APIAKEYHI_EL1 = 0xc109,
++    HV_SYS_REG_APIAKEYLO_EL1 = 0xc108,
++    HV_SYS_REG_APIBKEYHI_EL1 = 0xc10b,
++    HV_SYS_REG_APIBKEYLO_EL1 = 0xc10a,
++    HV_SYS_REG_CPACR_EL1 = 0xc082,
++    HV_SYS_REG_ELR_EL1 = 0xc201,
++    HV_SYS_REG_ESR_EL1 = 0xc290,
++    HV_SYS_REG_FAR_EL1 = 0xc300,
++    HV_SYS_REG_MPIDR_EL1 = 0xc005,
++    HV_SYS_REG_SCTLR_EL1 = 0xc080,
++    HV_SYS_REG_SPSR_EL1 = 0xc200,
++    HV_SYS_REG_SP_EL0 = 0xc208,
++    HV_SYS_REG_SP_EL1 = 0xe208,
++    HV_SYS_REG_TCR_EL1 = 0xc102,
++    HV_SYS_REG_TTBR0_EL1 = 0xc100,
++    HV_SYS_REG_TTBR1_EL1 = 0xc101,
++    HV_SYS_REG_VBAR_EL1 = 0xc600,
++} hv_sys_reg_t;
++/* The offset of the register in the distributor. */
++typedef enum : uint16_t { HV_GIC_DISTRIBUTOR_REG_GICD_ISPENDR1 = 0x204 } hv_gic_distributor_reg_t;
++
++FRAMEWORK hv_vm_config_t hv_vm_config_create(void);
++FRAMEWORK hv_return_t hv_vm_config_get_max_ipa_size(uint32_t *bits);
++FRAMEWORK hv_return_t hv_vm_config_set_ipa_size(hv_vm_config_t, uint32_t bits);
++FRAMEWORK hv_return_t hv_vm_create(hv_vm_config_t);
++FRAMEWORK hv_return_t hv_vm_map(void *, hv_ipa_t, size_t, uint64_t flags);
++FRAMEWORK hv_vcpu_config_t hv_vcpu_config_create(void);
++FRAMEWORK hv_return_t hv_vcpu_create(hv_vcpu_t *, hv_vcpu_exit_t **, hv_vcpu_config_t);
++FRAMEWORK hv_return_t hv_vcpu_destroy(hv_vcpu_t);
++FRAMEWORK hv_return_t hv_vcpu_run(hv_vcpu_t);
++FRAMEWORK hv_return_t hv_vcpus_exit(hv_vcpu_t *, uint32_t count);
++FRAMEWORK hv_return_t hv_vcpu_get_reg(hv_vcpu_t, hv_reg_t, uint64_t *);
++FRAMEWORK hv_return_t hv_vcpu_set_reg(hv_vcpu_t, hv_reg_t, uint64_t);
++FRAMEWORK hv_return_t hv_vcpu_get_simd_fp_reg(hv_vcpu_t, hv_simd_fp_reg_t, hv_simd_fp_uchar16_t *);
++FRAMEWORK hv_return_t hv_vcpu_set_simd_fp_reg(hv_vcpu_t, hv_simd_fp_reg_t, hv_simd_fp_uchar16_t);
++FRAMEWORK hv_return_t hv_vcpu_get_sys_reg(hv_vcpu_t, hv_sys_reg_t, uint64_t *);
++FRAMEWORK hv_return_t hv_vcpu_set_sys_reg(hv_vcpu_t, hv_sys_reg_t, uint64_t);
++FRAMEWORK hv_return_t hv_vcpu_set_vtimer_mask(hv_vcpu_t, bool);
++FRAMEWORK hv_return_t hv_vcpu_set_vtimer_offset(hv_vcpu_t, uint64_t);
++FRAMEWORK hv_gic_config_t hv_gic_config_create(void);
++FRAMEWORK hv_return_t hv_gic_config_set_distributor_base(hv_gic_config_t, hv_ipa_t);
++FRAMEWORK hv_return_t hv_gic_config_set_redistributor_base(hv_gic_config_t, hv_ipa_t);
++FRAMEWORK hv_return_t hv_gic_create(hv_gic_config_t);
++FRAMEWORK hv_return_t hv_gic_get_distributor_base_alignment(size_t *);
++FRAMEWORK hv_return_t hv_gic_get_distributor_size(size_t *);
++FRAMEWORK hv_return_t hv_gic_get_redistributor_base(hv_vcpu_t, hv_ipa_t *);
++FRAMEWORK hv_return_t hv_gic_get_redistributor_base_alignment(size_t *);
++FRAMEWORK hv_return_t hv_gic_get_redistributor_region_size(size_t *);
++FRAMEWORK hv_return_t hv_gic_get_redistributor_size(size_t *);
++FRAMEWORK hv_return_t hv_gic_get_spi_interrupt_range(uint32_t *first, uint32_t *count);
++FRAMEWORK hv_return_t hv_gic_set_distributor_reg(hv_gic_distributor_reg_t, uint64_t);
++FRAMEWORK hv_return_t hv_gic_set_spi(uint32_t interrupt, bool level);
+diff --git a/arm64-boot-test/linux/include/IOSurface/IOSurfaceRef.h b/arm64-boot-test/linux/include/IOSurface/IOSurfaceRef.h
+new file mode 100644
+index 00000000..d9354279
+--- /dev/null
++++ b/arm64-boot-test/linux/include/IOSurface/IOSurfaceRef.h
+@@ -0,0 +1,15 @@
++#pragma once
++#include <CoreFoundation/CoreFoundation.h>
++
++typedef struct __attribute__((objc_bridge(id))) __IOSurface *IOSurfaceRef;
++enum { kIOSurfaceLockReadOnly = 1 };
++#pragma clang arc_cf_code_audited begin
++FRAMEWORK const CFStringRef kIOSurfaceBytesPerElement, kIOSurfaceBytesPerRow, kIOSurfaceHeight, kIOSurfacePixelFormat, kIOSurfaceWidth;
++FRAMEWORK IOSurfaceRef IOSurfaceCreate(CFDictionaryRef);
++FRAMEWORK size_t IOSurfaceAlignProperty(CFStringRef, size_t);
++FRAMEWORK bool IOSurfaceIsInUse(IOSurfaceRef);
++FRAMEWORK int IOSurfaceLock(IOSurfaceRef, uint32_t options, uint32_t *seed);
++FRAMEWORK int IOSurfaceUnlock(IOSurfaceRef, uint32_t options, uint32_t *seed);
++FRAMEWORK void *IOSurfaceGetBaseAddress(IOSurfaceRef);
++FRAMEWORK size_t IOSurfaceGetBytesPerRow(IOSurfaceRef);
++#pragma clang arc_cf_code_audited end
+diff --git a/arm64-boot-test/linux/include/Metal/Metal.h b/arm64-boot-test/linux/include/Metal/Metal.h
+new file mode 100644
+index 00000000..9564621c
+--- /dev/null
++++ b/arm64-boot-test/linux/include/Metal/Metal.h
+@@ -0,0 +1,100 @@
++#pragma once
++#import <Foundation/Foundation.h>
++#include <IOSurface/IOSurfaceRef.h>
++
++typedef struct { NSUInteger x, y, z; } MTLOrigin;
++typedef struct { NSUInteger width, height, depth; } MTLSize;
++typedef struct { MTLOrigin origin; MTLSize size; } MTLRegion;
++typedef struct { double red, green, blue, alpha; } MTLClearColor;
++static inline MTLOrigin MTLOriginMake(NSUInteger x, NSUInteger y, NSUInteger z) { return (MTLOrigin){x, y, z}; }
++static inline MTLSize MTLSizeMake(NSUInteger w, NSUInteger h, NSUInteger d) { return (MTLSize){w, h, d}; }
++static inline MTLRegion MTLRegionMake2D(NSUInteger x, NSUInteger y, NSUInteger w, NSUInteger h) { return (MTLRegion){{x, y, 0}, {w, h, 1}}; }
++static inline MTLClearColor MTLClearColorMake(double r, double g, double b, double a) { return (MTLClearColor){r, g, b, a}; }
++
++typedef enum : NSUInteger { MTLPixelFormatBGRA8Unorm = 80 } MTLPixelFormat;
++typedef enum : NSUInteger { MTLStorageModeShared = 0, MTLStorageModeManaged = 1, MTLStorageModePrivate = 2 } MTLStorageMode;
++typedef NSUInteger MTLTextureUsage;
++enum { MTLTextureUsageShaderRead = 1, MTLTextureUsageShaderWrite = 2, MTLTextureUsageRenderTarget = 4 };
++enum { MTLResourceStorageModeShared = 0, MTLLoadActionClear = 2, MTLStoreActionStore = 1, MTLPrimitiveTypeTriangle = 3 };
++
++@protocol MTLDevice, MTLFunction, MTLComputePipelineState, MTLRenderPipelineState;
++@interface MTLTextureDescriptor : NSObject
++@property MTLTextureUsage usage;
++@property MTLStorageMode storageMode;
+++ (MTLTextureDescriptor *)texture2DDescriptorWithPixelFormat:(MTLPixelFormat)f width:(NSUInteger)w height:(NSUInteger)h mipmapped:(BOOL)m;
++@end
++@protocol MTLTexture <NSObject>
++@property (readonly) NSUInteger width, height;
++@property (readonly) MTLStorageMode storageMode;
++@property (readonly) IOSurfaceRef iosurface;
++- (void)getBytes:(void *)b bytesPerRow:(NSUInteger)n fromRegion:(MTLRegion)r mipmapLevel:(NSUInteger)l;
++@end
++@protocol MTLBuffer <NSObject>
++@property (readonly) NSUInteger length;
++- (void *)contents __attribute__((objc_returns_inner_pointer));
++@end
++@interface MTLRenderPassColorAttachmentDescriptor : NSObject
++@property (strong) id<MTLTexture> texture;
++@property NSUInteger loadAction, storeAction;
++@property MTLClearColor clearColor;
++@end
++@interface MTLRenderPassColorAttachmentDescriptorArray : NSObject
++- (MTLRenderPassColorAttachmentDescriptor *)objectAtIndexedSubscript:(NSUInteger)i;
++@end
++@interface MTLRenderPassDescriptor : NSObject
++@property (readonly) MTLRenderPassColorAttachmentDescriptorArray *colorAttachments;
++@end
++@interface MTLRenderPipelineColorAttachmentDescriptor : NSObject
++@property MTLPixelFormat pixelFormat;
++@end
++@interface MTLRenderPipelineColorAttachmentDescriptorArray : NSObject
++- (MTLRenderPipelineColorAttachmentDescriptor *)objectAtIndexedSubscript:(NSUInteger)i;
++@end
++@interface MTLRenderPipelineDescriptor : NSObject
++@property (strong) id<MTLFunction> vertexFunction, fragmentFunction;
++@property (readonly) MTLRenderPipelineColorAttachmentDescriptorArray *colorAttachments;
++@end
++@protocol MTLLibrary <NSObject>
++- (id<MTLFunction>)newFunctionWithName:(NSString *)n;
++@end
++@protocol MTLBlitCommandEncoder <NSObject>
++- (void)fillBuffer:(id<MTLBuffer>)b range:(NSRange)r value:(uint8_t)v;
++- (void)copyFromTexture:(id<MTLTexture>)t sourceSlice:(NSUInteger)s sourceLevel:(NSUInteger)l sourceOrigin:(MTLOrigin)o sourceSize:(MTLSize)z toBuffer:(id<MTLBuffer>)b
++      destinationOffset:(NSUInteger)at destinationBytesPerRow:(NSUInteger)row destinationBytesPerImage:(NSUInteger)image;
++- (void)endEncoding;
++@end
++@protocol MTLComputeCommandEncoder <NSObject>
++- (void)setComputePipelineState:(id<MTLComputePipelineState>)s;
++- (void)setTexture:(id<MTLTexture>)t atIndex:(NSUInteger)i;
++- (void)dispatchThreadgroups:(MTLSize)g threadsPerThreadgroup:(MTLSize)t;
++- (void)endEncoding;
++@end
++@protocol MTLRenderCommandEncoder <NSObject>
++- (void)setRenderPipelineState:(id<MTLRenderPipelineState>)s;
++- (void)drawPrimitives:(NSUInteger)p vertexStart:(NSUInteger)s vertexCount:(NSUInteger)n;
++- (void)endEncoding;
++@end
++@protocol MTLCommandBuffer <NSObject>
++@property (readonly) NSUInteger status;
++@property (readonly) NSError *error;
++- (void)addCompletedHandler:(void (^)(id<MTLCommandBuffer>))h;
++- (void)commit;
++- (id<MTLBlitCommandEncoder>)blitCommandEncoder;
++- (id<MTLComputeCommandEncoder>)computeCommandEncoder;
++- (id<MTLRenderCommandEncoder>)renderCommandEncoderWithDescriptor:(MTLRenderPassDescriptor *)d;
++@end
++@protocol MTLCommandQueue <NSObject>
++- (id<MTLCommandBuffer>)commandBuffer;
++@end
++@protocol MTLDevice <NSObject>
++@property (readonly) NSString *name;
++@property (readonly) BOOL hasUnifiedMemory;
++- (id<MTLCommandQueue>)newCommandQueue;
++- (id<MTLBuffer>)newBufferWithLength:(NSUInteger)n options:(NSUInteger)o;
++- (id<MTLTexture>)newTextureWithDescriptor:(MTLTextureDescriptor *)d;
++- (id<MTLTexture>)newTextureWithDescriptor:(MTLTextureDescriptor *)d iosurface:(IOSurfaceRef)s plane:(NSUInteger)p;
++- (id<MTLLibrary>)newLibraryWithSource:(NSString *)s options:(id)o error:(NSError **)e;
++- (id<MTLComputePipelineState>)newComputePipelineStateWithFunction:(id<MTLFunction>)f error:(NSError **)e;
++- (id<MTLRenderPipelineState>)newRenderPipelineStateWithDescriptor:(MTLRenderPipelineDescriptor *)d error:(NSError **)e;
++@end
++FRAMEWORK id<MTLDevice> MTLCreateSystemDefaultDevice(void) __attribute__((ns_returns_retained));
+diff --git a/arm64-boot-test/linux/include/ParavirtualizedGraphics/ParavirtualizedGraphics.h b/arm64-boot-test/linux/include/ParavirtualizedGraphics/ParavirtualizedGraphics.h
+new file mode 100644
+index 00000000..625af4aa
+--- /dev/null
++++ b/arm64-boot-test/linux/include/ParavirtualizedGraphics/ParavirtualizedGraphics.h
+@@ -0,0 +1,31 @@
++#pragma once
++#import <Metal/Metal.h>
++
++typedef struct { uint16_t x, y; } PGDisplayCoord_t;
++
++@interface PGDisplayMode : NSObject
++- (instancetype)initWithSizeInPixels:(PGDisplayCoord_t)s refreshRateInHz:(double)r;
++@end
++@interface PGDisplayDescriptor : NSObject
++@property (copy) NSString *name;
++@property NSSize sizeInMillimeters;
++@property (strong) dispatch_queue_t queue;
++@property (copy) void (^modeChangeHandler)(PGDisplayCoord_t, uint32_t format);
++@property (copy) void (^newFrameEventHandler)(void);
++@end
++@protocol PGDisplay
++@property (readonly) MTLTextureUsage minimumTextureUsage;
++@property (readonly) NSUInteger guestPresentCount;
++@property (copy) NSArray<PGDisplayMode *> *modeList;
++- (BOOL)encodeCurrentFrameToCommandBuffer:(id<MTLCommandBuffer>)b texture:(id<MTLTexture>)t region:(MTLRegion)r;
++@end
++@interface PGDeviceDescriptor : NSObject
++@property (strong) id<MTLDevice> device;
++@property size_t mmioLength;
++@property (copy) void (^raiseInterrupt)(uint32_t);
++@end
++@protocol PGDevice
++- (id<PGDisplay>)newDisplayWithDescriptor:(PGDisplayDescriptor *)d port:(NSUInteger)p serialNum:(uint32_t)n;
++- (uint32_t)mmioReadAtOffset:(size_t)at;
++- (void)mmioWriteAtOffset:(size_t)at value:(uint32_t)v;
++@end
+diff --git a/arm64-boot-test/linux/include/QuartzCore/QuartzCore.h b/arm64-boot-test/linux/include/QuartzCore/QuartzCore.h
+new file mode 100644
+index 00000000..889b80b8
+--- /dev/null
++++ b/arm64-boot-test/linux/include/QuartzCore/QuartzCore.h
+@@ -0,0 +1,20 @@
++#pragma once
++#import <Foundation/Foundation.h>
++
++@interface CALayer : NSObject
++@property CGRect frame;
++@property (strong) id contents;
++@property BOOL masksToBounds;
++@property CGFloat cornerRadius;
++@property CGColorRef backgroundColor;
++@property (copy) NSArray<CALayer *> *sublayers;
+++ (instancetype)layer;
++- (void)addSublayer:(CALayer *)l;
++@end
++
++@interface CATransaction : NSObject
++@property (class) BOOL disableActions;
+++ (void)begin;
+++ (void)commit;
+++ (void)flush;
++@end
+diff --git a/arm64-boot-test/linux/include/Virtualization/Virtualization.h b/arm64-boot-test/linux/include/Virtualization/Virtualization.h
+new file mode 100644
+index 00000000..589290d7
+--- /dev/null
++++ b/arm64-boot-test/linux/include/Virtualization/Virtualization.h
+@@ -0,0 +1,9 @@
++#pragma once
++#import <Foundation/Foundation.h>
++
++@interface VZMacOSRestoreImage : NSObject
++@property (readonly, copy) NSURL *URL;
++@property (readonly, copy) NSString *buildVersion;
++@property (readonly) NSOperatingSystemVersion operatingSystemVersion;
+++ (void)fetchLatestSupportedWithCompletionHandler:(void (^)(VZMacOSRestoreImage *, NSError *))h;
++@end
+diff --git a/arm64-boot-test/linux/include/compression.h b/arm64-boot-test/linux/include/compression.h
+new file mode 100644
+index 00000000..0505d062
+--- /dev/null
++++ b/arm64-boot-test/linux/include/compression.h
+@@ -0,0 +1,5 @@
++#pragma once
++#include <CoreFoundation/CoreFoundation.h>
++
++typedef enum { COMPRESSION_ZLIB = 0x205, COMPRESSION_LZFSE = 0x801 } compression_algorithm;
++FRAMEWORK size_t compression_decode_buffer(uint8_t *to, size_t room, const uint8_t *from, size_t size, void *scratch, compression_algorithm);
+diff --git a/arm64-boot-test/linux/include/mach/mach_vm.h b/arm64-boot-test/linux/include/mach/mach_vm.h
+new file mode 100644
+index 00000000..a3c279aa
+--- /dev/null
++++ b/arm64-boot-test/linux/include/mach/mach_vm.h
+@@ -0,0 +1,4 @@
++#pragma once
++#include <mach/mach.h>
++
++kern_return_t mach_vm_read_overwrite(vm_map_t from, mach_vm_address_t at, mach_vm_size_t size, mach_vm_address_t to, mach_vm_size_t *done);
+diff --git a/arm64-boot-test/linux/include/servers/bootstrap.h b/arm64-boot-test/linux/include/servers/bootstrap.h
+new file mode 100644
+index 00000000..e6f84cac
+--- /dev/null
++++ b/arm64-boot-test/linux/include/servers/bootstrap.h
+@@ -0,0 +1,4 @@
++#pragma once
++#include <mach/mach.h>
++
++extern kern_return_t bootstrap_look_up(mach_port_t where, const char *name, mach_port_t *port);
+diff --git a/arm64-boot-test/linux/parts b/arm64-boot-test/linux/parts
+new file mode 100644
+index 00000000..3766690a
+--- /dev/null
++++ b/arm64-boot-test/linux/parts
+@@ -0,0 +1,3 @@
++# KEY COMMIT SHA256 of the programs, one after the other (parts.sh)
++676b489a3632c779 ee4e5fd7975b19a329bc49e778c664572ea1fe1a 33859c21e2616dc633388b963c928d0876c2a812ec3927d8de17df6308fd5aa3  # uvm-init uvm-net, built for boot test 0.0.9 (2e71a37c)
++55b6e08990d576fd ee4e5fd7975b19a329bc49e778c664572ea1fe1a 39274b2c4d4a3692aadc852de29f548966d358823b04414f292807cf927064dc  # uvm-base-key, the same build
+diff --git a/arm64-boot-test/linux/parts.sh b/arm64-boot-test/linux/parts.sh
+new file mode 100755
+index 00000000..bc5d72d5
+--- /dev/null
++++ b/arm64-boot-test/linux/parts.sh
+@@ -0,0 +1,9 @@
++#!/bin/bash
++# parts.sh OUT KEY NAME...: programs that only a Mac can build so far, from an earlier build of ours: uvm-init and uvm-net are arm64e, uvm-base-key is Swift.
++# KEY is a checksum of their sources. linux/parts says for which one the kept programs were built, and by which commit of a vmm-logs branch.
++set -euo pipefail
++here=$(cd "$(dirname "$0")" && pwd) out=$1 key=$2; shift 2
++read -r _ commit sum _ < <(grep "^$key " "$here/parts") || { echo "linux/parts has no $* for these sources ($key): a Mac has to build them once" >&2; exit 1; }
++git -C "$here" cat-file -e "$commit^{commit}" 2> /dev/null || git -C "$here" fetch -q --depth 1 origin "$commit"
++for n in "$@"; do git -C "$here" show "$commit:$n" > "$out/$n"; chmod 755 "$out/$n"; done
++[ "$(cd "$out" && cat "$@" | sha256sum | cut -d' ' -f1)" = "$sum" ] || { echo "$*: not what linux/parts names" >&2; exit 1; }
+diff --git a/arm64-boot-test/linux/setup.sh b/arm64-boot-test/linux/setup.sh
+new file mode 100644
+index 00000000..4c6438ac
+--- /dev/null
++++ b/arm64-boot-test/linux/setup.sh
+@@ -0,0 +1,8 @@
++# shellcheck shell=bash disable=SC2154
++# Sourced by build.sh on Linux: this folder's clang, codesign, hdiutil and lipo in place of a Mac's, with zig (python3 -m pip install ziglang==0.15.2) and a hostfs for this machine.
++linux=$PWD/linux
++export PATH=$linux/bin:$PATH STUBS=$PWD/$out/stubs HOSTFS=$PWD/$out/hostfs-linux
++export ZIG=${ZIG:-$(python3 -c 'import os, ziglang; print(os.path.join(os.path.dirname(ziglang.__file__), "zig"))')}
++"$linux/stubs.py" "$linux/symbols.txt" "$STUBS"
++guest/get.sh
++cc -O2 -o "$HOSTFS" build/guest/vmm/hostbase/hostfs.c -lpthread
+diff --git a/arm64-boot-test/linux/stubs.py b/arm64-boot-test/linux/stubs.py
+new file mode 100755
+index 00000000..9d4751a5
+--- /dev/null
++++ b/arm64-boot-test/linux/stubs.py
+@@ -0,0 +1,37 @@
++#!/usr/bin/env python3
++"""stubs.py SYMBOLS OUT: a linker stub for each of Apple's libraries in SYMBOLS, with only the names that are listed there."""
++import pathlib
++import sys
++
++VERSION_C = {"AppKit", "Foundation"}
++STUB = """--- !tapi-tbd
++tbd-version: 4
++targets: [ arm64-macos ]
++install-name: '%s'
++exports:
++  - targets: [ arm64-macos ]
++    symbols: [ %s ]
++...
++"""
++
++
++def main(listing, out):
++    libraries = {}
++    for line in pathlib.Path(listing).read_text().splitlines():
++        if line.startswith(" "):
++            libraries[name] += line.split()
++        elif line and not line.startswith("#"):
++            name = line
++            libraries[name] = []
++    for name, symbols in libraries.items():
++        if name.startswith("lib"):
++            home, path = pathlib.Path(out, name + ".tbd"), "/usr/lib/%s.dylib" % {"libobjc": "libobjc.A"}.get(name, name)
++        else:
++            home = pathlib.Path(out, name + ".framework", name + ".tbd")
++            path = "/System/Library/Frameworks/%s.framework/Versions/%s/%s" % (name, "C" if name in VERSION_C else "A", name)
++        home.parent.mkdir(parents=True, exist_ok=True)
++        home.write_text(STUB % (path, ", ".join("'%s'" % s for s in symbols)))
++
++
++if __name__ == "__main__":
++    main(*sys.argv[1:])
+diff --git a/arm64-boot-test/linux/symbols.txt b/arm64-boot-test/linux/symbols.txt
+new file mode 100644
+index 00000000..eb97f04f
+--- /dev/null
++++ b/arm64-boot-test/linux/symbols.txt
+@@ -0,0 +1,49 @@
++# LIBRARY SYMBOL...: what these programs use of Apple's libraries, for the linker (stubs.py). A Mac's build names the library of each: llvm-nm -m.
++AppKit
++    _NSFontAttributeName _NSFontWeightRegular _NSForegroundColorAttributeName _NSPasteboardTypeString _OBJC_CLASS_$_NSButton _OBJC_CLASS_$_NSGridView _OBJC_CLASS_$_NSMenu
++    _OBJC_CLASS_$_NSPasteboard _OBJC_CLASS_$_NSPopUpButton _OBJC_CLASS_$_NSProgressIndicator _OBJC_CLASS_$_NSSavePanel _OBJC_CLASS_$_NSStackView _OBJC_CLASS_$_NSTextView
++    _NSApp _NSDeviceRGBColorSpace _NSImageCompressionFactor _NSRectFill _OBJC_CLASS_$_NSApplication _OBJC_CLASS_$_NSBitmapImageRep _OBJC_CLASS_$_NSColor
++    _OBJC_CLASS_$_NSEvent _OBJC_CLASS_$_NSFont _OBJC_CLASS_$_NSScreen _OBJC_CLASS_$_NSTextField _OBJC_CLASS_$_NSTrackingArea _OBJC_CLASS_$_NSView _OBJC_CLASS_$_NSWindow
++    _OBJC_METACLASS_$_NSView _OBJC_METACLASS_$_NSWindow
++CoreFoundation
++    _OBJC_EHTYPE_$_NSException _CFAbsoluteTimeGetCurrent _CFRelease _CFRetain _OBJC_CLASS_$_NSArray _OBJC_CLASS_$_NSConstantArray _OBJC_CLASS_$_NSConstantDictionary _OBJC_CLASS_$_NSData
++    _OBJC_CLASS_$_NSDate _OBJC_CLASS_$_NSDictionary _OBJC_CLASS_$_NSException _OBJC_CLASS_$_NSMutableArray _OBJC_CLASS_$_NSMutableData _OBJC_CLASS_$_NSMutableDictionary
++    _OBJC_CLASS_$_NSMutableSet _OBJC_CLASS_$_NSURL ___CFConstantStringClassReference ___NSArray0__ ___NSArray0__struct ___NSDictionary0__ ___NSDictionary0__struct
++    ___kCFBooleanTrue
++CoreGraphics
++    _CGBitmapContextCreate _CGBitmapContextCreateImage _CGColorSpaceCreateDeviceRGB _CGContextDrawImage _CGDisplayBounds _CGDisplayIsActive _CGDisplayIsAsleep
++    _CGDisplayIsOnline _CGEventCreateKeyboardEvent _CGEventCreateMouseEvent _CGEventCreateScrollWheelEvent _CGEventPost _CGEventSetFlags _CGEventSetIntegerValueField
++    _CGEventSetLocation _CGEventSourceCreate _CGGetDisplayTransferByTable _CGImageGetHeight _CGImageGetWidth _CGMainDisplayID _CGRectGetMaxY
++    _CGRectMakeWithDictionaryRepresentation _CGRectNull _CGSessionCopyCurrentDictionary _CGWindowListCopyWindowInfo _kCGWindowAlpha _kCGWindowBounds _kCGWindowLayer
++    _kCGWindowName _kCGWindowNumber _kCGWindowOwnerName _kCGWindowOwnerPID
++Foundation
++    _OBJC_CLASS_$_NSAttributedString _OBJC_CLASS_$_NSBundle _OBJC_CLASS_$_NSFileHandle
++    _NSClassFromString _NSEqualRects _NSFileTypeDirectory _NSSearchPathForDirectoriesInDomains _NSSelectorFromString _NSStringFromRect _NSTemporaryDirectory
++    _OBJC_CLASS_$_NSCharacterSet _OBJC_CLASS_$_NSConstantDoubleNumber _OBJC_CLASS_$_NSConstantIntegerNumber _OBJC_CLASS_$_NSCountedSet _OBJC_CLASS_$_NSFileManager
++    _OBJC_CLASS_$_NSJSONSerialization _OBJC_CLASS_$_NSMutableString _OBJC_CLASS_$_NSMutableURLRequest _OBJC_CLASS_$_NSNumber _OBJC_CLASS_$_NSPipe
++    _OBJC_CLASS_$_NSProcessInfo _OBJC_CLASS_$_NSPropertyListSerialization _OBJC_CLASS_$_NSRegularExpression _OBJC_CLASS_$_NSRunLoop _OBJC_CLASS_$_NSString
++    _OBJC_CLASS_$_NSTask _OBJC_CLASS_$_NSURLSession
++Hypervisor
++    _hv_gic_config_create _hv_gic_config_set_distributor_base _hv_gic_config_set_redistributor_base _hv_gic_create _hv_gic_get_distributor_base_alignment
++    _hv_gic_get_distributor_size _hv_gic_get_redistributor_base _hv_gic_get_redistributor_base_alignment _hv_gic_get_redistributor_region_size
++    _hv_gic_get_redistributor_size _hv_gic_get_spi_interrupt_range _hv_gic_set_distributor_reg _hv_gic_set_spi _hv_vcpu_config_create _hv_vcpu_create _hv_vcpu_destroy
++    _hv_vcpu_get_reg _hv_vcpu_get_simd_fp_reg _hv_vcpu_get_sys_reg _hv_vcpu_run _hv_vcpu_set_reg _hv_vcpu_set_simd_fp_reg _hv_vcpu_set_sys_reg _hv_vcpu_set_vtimer_mask
++    _hv_vcpu_set_vtimer_offset _hv_vcpus_exit _hv_vm_config_create _hv_vm_config_get_max_ipa_size _hv_vm_config_set_ipa_size _hv_vm_create _hv_vm_map
++IOSurface
++    _IOSurfaceAlignProperty _IOSurfaceCreate _IOSurfaceGetBaseAddress _IOSurfaceGetBytesPerRow _IOSurfaceIsInUse _IOSurfaceLock _IOSurfaceUnlock _kIOSurfaceBytesPerElement
++    _kIOSurfaceBytesPerRow _kIOSurfaceHeight _kIOSurfacePixelFormat _kIOSurfaceWidth
++Metal
++    _MTLCreateSystemDefaultDevice _OBJC_CLASS_$_MTLRenderPassDescriptor _OBJC_CLASS_$_MTLRenderPipelineDescriptor _OBJC_CLASS_$_MTLTextureDescriptor
++ParavirtualizedGraphics
++    _OBJC_CLASS_$_PGDeviceDescriptor _OBJC_CLASS_$_PGDisplayDescriptor _OBJC_CLASS_$_PGDisplayMode
++QuartzCore
++    _OBJC_CLASS_$_CALayer _OBJC_CLASS_$_CATransaction
++Virtualization
++    _OBJC_CLASS_$_VZMacOSRestoreImage
++libcompression
++    _compression_decode_buffer
++libobjc
++    _OBJC_CLASS_$_NSObject _OBJC_METACLASS_$_NSObject ___objc_personality_v0 __objc_empty_cache _objc_alloc _objc_autorelease _objc_autoreleasePoolPop
++    _objc_autoreleasePoolPush _objc_autoreleaseReturnValue _objc_begin_catch _objc_copyStruct _objc_ehtype_vtable _objc_end_catch _objc_enumerationMutation _objc_msgSend
++    _objc_msgSendSuper2 _objc_opt_class _objc_opt_isKindOfClass _objc_opt_new _objc_release _objc_retain _objc_retainAutorelease _objc_retainAutoreleaseReturnValue
++    _objc_retainAutoreleasedReturnValue _objc_retainBlock _objc_storeStrong _objc_unsafeClaimAutoreleasedReturnValue
+-- 
+2.43.0
+
