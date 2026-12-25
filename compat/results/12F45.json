@@ -2,7 +2,7 @@
  "version": "10.8.5",
  "build": "12F45",
  "source": "recovery",
- "when": "2026-12-25T12:58:40Z",
+ "when": "2026-12-25T13:03:12Z",
  "passed": true,
  "boots": [
   {
@@ -31,12 +31,12 @@
     }
    },
    "times": {
-    "ready": 9.24,
-    "command": 10.01,
-    "layer": 16.7,
-    "name": 17.18,
-    "web": 17.18,
-    "shutdown": 2.68
+    "ready": 8.86,
+    "command": 9.91,
+    "layer": 18.27,
+    "name": 19.48,
+    "web": 19.48,
+    "shutdown": 2.65
    }
   },
   {
@@ -65,12 +65,12 @@
     }
    },
    "times": {
-    "ready": 14.0,
-    "command": 15.33,
-    "layer": 29.4,
-    "name": 30.03,
-    "web": 30.03,
-    "shutdown": 2.38
+    "ready": 7.84,
+    "command": 9.61,
+    "layer": 17.57,
+    "name": 17.98,
+    "web": 17.98,
+    "shutdown": 2.07
    }
   },
   {
@@ -99,15 +99,14 @@
     }
    },
    "times": {
-    "ready": 11.68,
-    "command": 12.73,
-    "layer": 20.97,
-    "name": 21.37,
-    "web": 21.37,
-    "shutdown": 2.74
+    "ready": 8.54,
+    "command": 9.3,
+    "layer": 18.67,
+    "name": 19.2,
+    "web": 19.2,
+    "shutdown": 2.6
    }
   }
  ],
- "base_seconds": 181,
  "settings": "default"
 }
