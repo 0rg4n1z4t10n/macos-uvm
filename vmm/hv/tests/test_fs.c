@@ -952,6 +952,16 @@ agent_asked(struct agent *a, int ms)
 	return (true);
 }
 
+static bool settled;
+
+static void *
+settler(void *arg)
+{
+	share_watch_settle(arg);
+	__atomic_store_n(&settled, true, __ATOMIC_SEQ_CST);
+	return (NULL);
+}
+
 static void
 test_watch(void)
 {
@@ -964,6 +974,7 @@ test_watch(void)
 	struct guest *g = guest_on(fs);
 	char start[128], want[512], name[32];
 	struct stat st, before;
+	pthread_t asker;
 	uint64_t d;
 	int count = 0;
 
@@ -1008,6 +1019,13 @@ test_watch(void)
 	share_watch_changed(w, NULL);
 	CHECK(agent_asked(&a, 5000));
 	CHECK(strstr(a.text, "\"f\"") != NULL && strstr(a.text, "\"d\"") != NULL && strstr(a.text, "\"d/a ") != NULL && strstr(a.text, "seen") == NULL);
+
+	/* statfs() comes back once the agent has answered. */
+	share_watch_changed(w, "f");
+	CHECK(pthread_create(&asker, NULL, settler, w) == 0);
+	msleep(100);
+	CHECK(!__atomic_load_n(&settled, __ATOMIC_SEQ_CST) && agent_asked(&a, 5000));
+	CHECK(pthread_join(asker, NULL) == 0 && __atomic_load_n(&settled, __ATOMIC_SEQ_CST));
 
 	/* More than one request holds */
 	for (int i = 0; i < 9000; i++) {

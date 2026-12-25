@@ -1526,6 +1526,8 @@ do_statfs(struct request *r)
 	struct statvfs s;
 	struct statfs_out *o;
 
+	if (!r->fs->auto_inval && r->fs->opt.settle != NULL)
+		r->fs->opt.settle(r->fs->opt.arg);
 	if (fstatvfs(r->fs->top, &s) != 0)
 		return (errno);
 	o = reply(r, sizeof(*o));
