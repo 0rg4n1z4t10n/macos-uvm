@@ -1,8 +1,8 @@
 {
  "version": "26.7.5",
  "build": "25G450",
- "source": "installer",
- "when": "2026-12-25T06:59:34Z",
+ "source": "update",
+ "when": "2026-12-25T13:39:05Z",
  "passed": true,
  "boots": [
   {
@@ -31,12 +31,12 @@
     }
    },
    "times": {
-    "ready": 5.01,
-    "command": 5.63,
-    "layer": 7.01,
-    "name": 7.25,
-    "web": 7.25,
-    "shutdown": 13.93
+    "ready": 5.27,
+    "command": 5.87,
+    "layer": 7.03,
+    "name": 7.57,
+    "web": 7.57,
+    "shutdown": 3.45
    }
   },
   {
@@ -65,49 +65,15 @@
     }
    },
    "times": {
-    "ready": 2.61,
-    "command": 3.21,
-    "layer": 5.05,
-    "name": 5.34,
-    "web": 5.34,
-    "shutdown": 13.84
-   }
-  },
-  {
-   "checks": {
-    "boot": {
-     "ok": true
-    },
-    "command": {
-     "ok": true
-    },
-    "files": {
-     "ok": true
-    },
-    "layer": {
-     "ok": true
-    },
-    "name": {
-     "ok": true
-    },
-    "web": {
-     "ok": true,
-     "detail": "with curl"
-    },
-    "shutdown": {
-     "ok": true
-    }
-   },
-   "times": {
-    "ready": 2.79,
-    "command": 3.29,
-    "layer": 5.03,
-    "name": 5.33,
-    "web": 5.33,
-    "shutdown": 14.13
+    "ready": 2.73,
+    "command": 3.48,
+    "layer": 5.09,
+    "name": 5.68,
+    "web": 5.68,
+    "shutdown": 3.45
    }
   }
  ],
- "base_seconds": 198,
+ "base_seconds": 81,
  "settings": "default"
 }

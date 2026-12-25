@@ -1,18 +1,17 @@
-run 51735273488, 15.8.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+run 51791679815, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
-/25G450/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
-started
-lookup (62 ms)
-connected
-answer HTTP/1.1 200
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
-<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/vm shutdown
+$ /Users/runner/work/macos-uvm/macos-uvm/compat/test/base.sh {"kind": "update", "url": "https://updates.cdn-apple.com/2026FallFCS/fbc8aaec-1eb7-4ca5-9fb7-f6475a922e4c/com_apple_MobileAsset_MacSoftwareUpdate/5dd880d1173896f9a24a996579c685642ea8d884.zip"} /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/base
+recovery system: AssetData/payloadv2/basesystem_patches/x86_64BaseSystem.dmg, 892303736 bytes; x86_64BaseSystem.dmg stored at 6875767052, 892303736 bytes, BaseSystem.chunklist deflated at 18361443353, 5033 bytes
+written, Apple's signature on the chunk list good, 140 chunks match
+/dev/disk20: disk21s1	macOS Base System
+disk21s2	Preboot
+kernel: /system/System/Library/KernelCollections/BootKernelExtensions.kc
+hostfs: name lookups don't load libnetwork (0x7ff8007a7a0c, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/base/hfs made in 51 s:  "disk": {"volume": "8EA76A02-2ED0-8D5E-8435-FE57A8E11016", "disk": 2425331712, "files": 47989, "folders": 13178, "links": 6204, "hostBytes": 2223768088, "ownBytes": 26107068, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+/Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/base:  "disk": {"volume": "8EA76A02-2ED0-8D5E-8435-FE57A8E11016", "disk": 2425331712, "files": 47989, "folders": 13178, "links": 6204, "hostBytes": 2223768088, "ownBytes": 26107068, "changed": ["libnetwork"
 
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/vm
-uvm-vmm 16542: disk.img, system-id 07ade60699265fe7d35085b75fe7e202, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/vm/serial.log
+uvm-vmm 18720: disk.img, system-id c276a9919f8603bac361b0db5288b16e, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -43,7 +42,7 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
-lookup (50 ms)
+lookup (57 ms)
 connected
 answer HTTP/1.1 200
 
@@ -53,7 +52,7 @@ $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/ma
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/vm shutdown
 
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/vm
-uvm-vmm 17309: disk.img, system-id e5916fccf20bb478ac530c5e4f1990bf, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/vm/serial.log
+uvm-vmm 19071: disk.img, system-id 91a14cc08bec5e2c2a74b1c6892ab0b1, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -84,7 +83,7 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25G450/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
-lookup (36 ms)
+lookup (57 ms)
 connected
 answer HTTP/1.1 200
 
@@ -114,7 +113,7 @@ vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
-kcboot: kext list 221641 bytes, was 4525837 (31 ms)
+kcboot: kext list 221641 bytes, was 4525837 (26 ms)
 kcboot: no __LINKEDIT in memory (3 ms)
 kcboot: 119 kexts left out (0 ms)
 kcboot: pmap_init's zeroing found 1 times, taken out
@@ -127,6 +126,7 @@ kcboot: the wait for the clock's driver taken out
 kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
 kcboot: page chunk found 2 times, now 16 MB
 kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: the commpage gets its first write before its address is known
 kcboot: vm_page_bucket_count = 131072
 kcboot: preheat_min_bytes = 262144
 kcboot: kernel collection at 0x100000-0x33f9000, boot_args at 0x33f9000, 7 memory ranges, device tree 2532 bytes
@@ -159,4 +159,3 @@ vtnet: read from bad offset/size 33/1
 vtnet: read from bad offset/size 34/1
 vtnet: read from bad offset/size 35/1
 vtnet: read from bad offset/size 36/1
-kcboot: the check of the library cache's signature is on
