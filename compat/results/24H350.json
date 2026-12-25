@@ -2,7 +2,7 @@
  "version": "15.8.5",
  "build": "24H350",
  "source": "update",
- "when": "2026-12-25T13:08:27Z",
+ "when": "2026-12-25T13:34:47Z",
  "passed": true,
  "boots": [
   {
@@ -31,12 +31,12 @@
     }
    },
    "times": {
-    "ready": 9.0,
-    "command": 9.44,
-    "layer": 11.4,
-    "name": 11.74,
-    "web": 11.74,
-    "shutdown": 4.87
+    "ready": 6.03,
+    "command": 7.02,
+    "layer": 12.72,
+    "name": 13.36,
+    "web": 13.36,
+    "shutdown": 0.9
    }
   },
   {
@@ -65,83 +65,15 @@
     }
    },
    "times": {
-    "ready": 6.86,
-    "command": 7.25,
-    "layer": 9.14,
-    "name": 9.43,
-    "web": 9.43,
-    "shutdown": 4.0
-   }
-  },
-  {
-   "checks": {
-    "boot": {
-     "ok": true
-    },
-    "command": {
-     "ok": true
-    },
-    "files": {
-     "ok": true
-    },
-    "layer": {
-     "ok": true
-    },
-    "name": {
-     "ok": true
-    },
-    "web": {
-     "ok": true,
-     "detail": "with curl"
-    },
-    "shutdown": {
-     "ok": true
-    }
-   },
-   "times": {
-    "ready": 4.9,
-    "command": 5.77,
-    "layer": 7.46,
-    "name": 7.74,
-    "web": 7.74,
-    "shutdown": 4.05
-   }
-  },
-  {
-   "checks": {
-    "boot": {
-     "ok": true
-    },
-    "command": {
-     "ok": true
-    },
-    "files": {
-     "ok": true
-    },
-    "layer": {
-     "ok": true
-    },
-    "name": {
-     "ok": true
-    },
-    "web": {
-     "ok": true,
-     "detail": "with curl"
-    },
-    "shutdown": {
-     "ok": true
-    }
-   },
-   "times": {
-    "ready": 4.66,
-    "command": 5.22,
-    "layer": 7.37,
-    "name": 7.82,
-    "web": 7.82,
-    "shutdown": 0.99
+    "ready": 3.61,
+    "command": 4.35,
+    "layer": 5.93,
+    "name": 6.35,
+    "web": 6.35,
+    "shutdown": 4.46
    }
   }
  ],
- "base_seconds": 109,
+ "base_seconds": 91,
  "settings": "default"
 }

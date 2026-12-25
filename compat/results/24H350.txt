@@ -1,17 +1,17 @@
-run 51788408147, 15.8.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+run 51791679815, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
 $ /Users/runner/work/macos-uvm/macos-uvm/compat/test/base.sh {"kind": "update", "url": "https://updates.cdn-apple.com/2026FallFCS/7950f49d-8ba4-403a-8453-753692d3ed5f/com_apple_MobileAsset_MacSoftwareUpdate/12206eb9a2ac8b8a6ff5e043a4d9505f3580ec4f.zip"} /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base
-recovery system: AssetData/payloadv2/basesystem_patches/x86_64BaseSystem.dmg, 766945264 bytes
+recovery system: AssetData/payloadv2/basesystem_patches/x86_64BaseSystem.dmg, 766945264 bytes; x86_64BaseSystem.dmg stored at 5554112923, 766945264 bytes, BaseSystem.chunklist deflated at 15628485864, 4631 bytes
 written, Apple's signature on the chunk list good, 128 chunks match
-/dev/disk4: disk5s1	macOS Base System
-disk5s2	Preboot
+/dev/disk20: disk21s1	macOS Base System
+disk21s2	Preboot
 kernel: /system/System/Library/KernelCollections/BootKernelExtensions.kc
 hostfs: name lookups don't load libnetwork (0x7ff8006aeafe, 54 bytes before its name is used)
-/Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base/hfs made in 84 s:  "disk": {"volume": "3758D2A4-3E65-89A7-898A-3CB41FF6CF5E", "disk": 2192855040, "files": 47445, "folders": 12729, "links": 6245, "hostBytes": 1992837286, "ownBytes": 25589630, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
-/Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base:  "disk": {"volume": "3758D2A4-3E65-89A7-898A-3CB41FF6CF5E", "disk": 2192855040, "files": 47445, "folders": 12729, "links": 6245, "hostBytes": 1992837286, "ownBytes": 25589630, "changed": ["libnetwork"
+/Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base/hfs made in 64 s:  "disk": {"volume": "CDD33F7B-BD05-8D10-9816-3D048C35EA1F", "disk": 2192818176, "files": 47445, "folders": 12729, "links": 6245, "hostBytes": 1992800646, "ownBytes": 25589630, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+/Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base:  "disk": {"volume": "CDD33F7B-BD05-8D10-9816-3D048C35EA1F", "disk": 2192818176, "files": 47445, "folders": 12729, "links": 6245, "hostBytes": 1992800646, "ownBytes": 25589630, "changed": ["libnetwork"
 
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm
-uvm-vmm 20677: disk.img, system-id 555032cf12157b2f1575464cc8dd2714, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm/serial.log
+uvm-vmm 10121: disk.img, system-id a78161f6a1a93d9613871c894a962cfe, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -42,7 +42,7 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
-lookup (67 ms)
+lookup (83 ms)
 connected
 answer HTTP/1.1 200
 
@@ -52,7 +52,7 @@ $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/ma
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm shutdown
 
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm
-uvm-vmm 21083: disk.img, system-id d71ec940da7860d6c7eb7de664a290ec, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm/serial.log
+uvm-vmm 10556: disk.img, system-id 1fe059249b6f5dba534e915d4edbf96a, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -83,89 +83,7 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
-lookup (44 ms)
-connected
-answer HTTP/1.1 200
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
-<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm shutdown
-
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm
-uvm-vmm 21564: disk.img, system-id 6c56bd7a45219496c1596bc79b02a62a, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm/serial.log
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>BuildID</key>
-	<string>B95222D2-F9E4-11F1-ACA1-67E22E402B41</string>
-	<key>ProductBuildVersion</key>
-	<string>24H350</string>
-	<key>ProductCopyright</key>
-	<string>1983-2026 Apple Inc.</string>
-	<key>ProductName</key>
-	<string>macOS</string>
-	<key>ProductUserVisibleVersion</key>
-	<string>15.8.5</string>
-	<key>ProductVersion</key>
-	<string>15.8.5</string>
-	<key>iOSSupportVersion</key>
-	<string>18.8</string>
-</dict>
-</plist>
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
-from the layer
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
-started
-lookup (43 ms)
-connected
-answer HTTP/1.1 200
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
-<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm shutdown
-
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm
-uvm-vmm 22104: disk.img, system-id 02b89df00079566704bc49d08ab09663, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm/serial.log
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>BuildID</key>
-	<string>B95222D2-F9E4-11F1-ACA1-67E22E402B41</string>
-	<key>ProductBuildVersion</key>
-	<string>24H350</string>
-	<key>ProductCopyright</key>
-	<string>1983-2026 Apple Inc.</string>
-	<key>ProductName</key>
-	<string>macOS</string>
-	<key>ProductUserVisibleVersion</key>
-	<string>15.8.5</string>
-	<key>ProductVersion</key>
-	<string>15.8.5</string>
-	<key>iOSSupportVersion</key>
-	<string>18.8</string>
-</dict>
-</plist>
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
-from the layer
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
-started
-lookup (78 ms)
+lookup (35 ms)
 connected
 answer HTTP/1.1 200
 
@@ -195,9 +113,9 @@ vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
-kcboot: kext list 222462 bytes, was 4325542 (45 ms)
-kcboot: no __LINKEDIT in memory (3 ms)
-kcboot: 125 kexts left out (0 ms)
+kcboot: kext list 222462 bytes, was 4325542 (31 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (2 ms)
 kcboot: pmap_init's zeroing found 1 times, taken out
 kcboot: 320 KB of the kernel's start stay in memory
 kcboot: the panic buffer isn't zeroed any more in 2 places
