@@ -11,16 +11,17 @@ check() { if eval "$2" > "$W/out" 2>&1; then echo "PASS: $1"; else echo "FAIL: $
 end() { for i in a b c d; do "$uvm" rm -f $i; done > /dev/null 2>&1; [ -s "$W/pids" ] && kill $(cat "$W/pids") 2> /dev/null; rm -rf "$UVM_HOME" "$W" /tmp/guest-src /tmp/guest-look /Volumes/uvm-test-cfg; [ -z "${made:-}" ] || rm -f /sbin/mount_virtiofs; }
 trap end EXIT
 [ -e /sbin/mount_virtiofs ] || { made=1; printf '#!/bin/sh\n[ -L "$2" ] && exit\nrmdir "$2" && ln -s "$(cat "/tmp/uvm-share-$1")" "$2"\n' > /sbin/mount_virtiofs; chmod 755 /sbin/mount_virtiofs; }
-image() { # name [old: a base made before its agent had connect and refresh]
+image() { # name [old: a base made before its agent had connect and refresh] [base kind]
 	local d="$UVM_HOME/new"; mkdir -p "$d/boot"; : > "$d/disk.img"; echo kc > "$d/boot/boot.kc"; echo uuid > "$d/boot/boot-uuid"
 	[ "${2:-}" = old ] || echo "put get started connect refresh" > "$d/boot/agent-features"
 	echo '{"arch":"amd64","agent":true,"defaultUser":"root","memorySize":1073741824,"cpuCount":1,
-	       "base":{"kind":"apple-recovery","sha256":"00","size":1,"recipe":"r","layout":"hfs-kcboot"}}' > "$d/config.json"
+	       "base":{"kind":"'"${3:-apple-recovery}"'","sha256":"00","size":1,"recipe":"r","layout":"hfs-kcboot"}}' > "$d/config.json"
 	"$uvm" import "$d" "$1" > /dev/null || exit 1
 	rm -rf "$d"
 }
 image local/x:1
 image local/old:1 old
+image local/oldhost:1 old host-files
 mkdir -p "$W/src" "$W/look"; echo from-host > "$W/src/file"
 web() { "$uvm" exec -d "$1" -- /bin/sh -c "cd $W/look && echo \$\$ >> $W/pids && exec python3 -m http.server $2 --bind 127.0.0.1"; }
 fetch() { for _ in $(seq 50); do curl -sf -m 5 "http://$1/hello" && return; sleep 0.1; done; return 1; }
@@ -45,6 +46,7 @@ check "run --rm with a command sees the folder" 'rm -rf /tmp/guest-src; [ "$("$u
 check "a tag alone is at /Volumes/TAG" '[ "$("$uvm" run --rm -v "$W/src:uvm-test-cfg:ro" local/x:1 -- cat /Volumes/uvm-test-cfg/file)" = from-host ]'
 check "a missing folder is refused" '"$uvm" run --rm -v "$W/none:/tmp/x" local/x:1; [ $? -eq 3 ]'
 check "an old base is noticed and made again before the VM starts" '! "$uvm" run --rm -v "$W/src:/tmp/guest-src" local/old:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "predates shared folders (its agent lacks connect and refresh): making the base again" "$W/err" && [ "$(grep -c predates "$W/err")" = 1 ] && ! "$uvm" ps -a | grep -q local/old'
+check "an old base of this Mac's files is made again from them" '! "$uvm" run --rm -v "$W/src:/tmp/guest-src" local/oldhost:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "predates shared folders" "$W/err" && grep -q "images from the host.s macOS run on Intel Macs" "$W/err" && ! grep -q "recovery-based images" "$W/err"'
 check "an old base without -v runs as it is" '"$uvm" run --rm local/old:1 -- true 2> "$W/err" && ! grep -q predates "$W/err"'
 check "UDP is refused" '"$uvm" run --rm -p 53:53/udp local/x:1 2>&1 | grep "only TCP"'
 check "0.0.0.0 is passed on" 'rm -rf /tmp/guest-src; "$uvm" run -d --name c -p 0.0.0.0:18090:80 local/x:1 && [ "$("$uvm" port c 80)" = 0.0.0.0:18090 ]'

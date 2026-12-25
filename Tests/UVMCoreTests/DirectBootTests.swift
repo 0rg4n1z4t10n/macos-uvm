@@ -211,6 +211,51 @@ final class LayerManifestTests: XCTestCase {
     }
 }
 
+final class HostFilesTests: XCTestCase {
+    func testManifest() throws {
+        let dir = URL(fileURLWithPath: "/tmp")
+        XCTAssertEqual(try BuildManifest.parse("from: host", baseDirectory: dir).source, .host(selection: "full"))
+        XCTAssertEqual(try BuildManifest.parse("from: host:small\nlayer: {path: [bin]}", baseDirectory: dir).source, .host(selection: "small"))
+        XCTAssertThrowsError(try BuildManifest.parse("from: host:everything", baseDirectory: dir))
+        for text in ["from: host\nservices: [all]", "from: host:small\nlayer: {services: [jobs/a.plist]}"] {
+            XCTAssertThrowsError(try BuildManifest.parse(text, baseDirectory: dir)) { XCTAssertTrue("\($0)".contains("from: host yet"), "\($0)") }
+        }
+    }
+
+    func testBaseIsPushedAsARecipeOnly() throws {
+        let base = BaseImage(kind: BaseImage.hostFiles, sha256: String(repeating: "a", count: 64), size: 1, osBuild: "24H241", recipe: "r",
+                             layout: BaseImage.hfsKCBoot, selection: "full", kernel: "k")
+        XCTAssertNoThrow(try PushPolicy.check(base: base))
+        XCTAssertEqual(try JSONDecoder().decode(BaseImage.self, from: JSONEncoder().encode(base)), base)
+
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-host-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: home) }
+        let bundle = try makeFakeBundle(at: home, diskSize: 1024 * 1024)
+        var config = try bundle.config()
+        config.base = base
+        config.disks = [DiskSpec(name: "data", size: 1024)]
+        XCTAssertEqual(try ImageTransfer.pushSources(bundle: bundle, config: config).map(\.name), ["data"])
+        let pushed = String(decoding: try ImageTransfer.pushedConfig(config, diskSizes: [("data", 1024)]).data, as: UTF8.self)
+        XCTAssertTrue(pushed.contains("host-files") && !pushed.contains("/System/") && !pushed.contains("disk.map"), pushed)
+    }
+
+    func testCopiesOfHostFilesAreRefused() throws {
+        let h = String(repeating: "1", count: 64)
+        var hashed: [String] = []
+        let (files, paths) = PushPolicy.hostFiles(listing: "10\t/usr/bin/true\n11\t/usr/share/dict/a b\n0\t/usr/share/empty\nbad\n",
+                                                  layerSizes: [10, 0]) { hashed.append($0); return h.uppercased() }
+        XCTAssertEqual(hashed, ["/usr/bin/true"])
+        XCTAssertEqual(files, [h: "/usr/bin/true"])
+        XCTAssertEqual(paths, ["/usr/bin/true", "/usr/share/dict/a b", "/usr/share/empty"])
+        func check(_ path: String, _ hash: String) throws {
+            try PushPolicy.checkLayer(name: "l", files: [(path, hash)], baseFiles: files, basePaths: paths)
+        }
+        XCTAssertThrowsError(try check("/bin/mine", h))
+        XCTAssertThrowsError(try check("/usr/share/dict/a b", String(repeating: "2", count: 64)))
+        XCTAssertNoThrow(try check("/bin/mine", String(repeating: "2", count: 64)))
+    }
+}
+
 final class PushPolicyTests: XCTestCase {
     func testBaseChecks() throws {
         var base = BaseImage(sha256: String(repeating: "a", count: 64), size: 1, recipe: "r", layout: BaseImage.hfsKCBoot,
@@ -274,10 +319,7 @@ final class BaseIdentityTests: XCTestCase {
         XCTAssertNoThrow(try DirectBoot.waitForDisk(file.path, readOnly: false, timeout: 5))
     }
 
-    func testHostRefusal() {
-        XCTAssertNil(DirectBoot.hostRefusal(hostMajor: 15, environment: [:]))
-        XCTAssertNotNil(DirectBoot.hostRefusal(hostMajor: 26, environment: [:]))
-        XCTAssertNil(DirectBoot.hostRefusal(hostMajor: 26, environment: ["UVM_VMM_ANY_HOST": "1"]))
+    func testCacheEnvironment() {
         XCTAssertEqual(DirectBoot.cacheEnvironment["UVM_VMM_CACHE_LATER"], "0")
     }
 

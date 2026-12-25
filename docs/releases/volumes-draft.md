@@ -1,6 +1,6 @@
 ## Shared folders on Intel
 
-Everything in the docker-like release, plus `-v` for images on the macOS recovery base.
+Everything in the `from: host` release, plus `-v` for Intel images, on the macOS recovery base and on `from: host`.
 
 ### New
 
@@ -8,7 +8,7 @@ Everything in the docker-like release, plus `-v` for images on the macOS recover
   what the Mac changes shows in the guest, and what the guest writes lands on the Mac. With `:ro` the guest can read
   the folder but every write fails there. `-v HOST_DIR:TAG[:ro]` puts it at `/Volumes/TAG`. Up to seven folders per
   VM. `uvm start` and `uvm restart` share them again.
-- **`volumes:` in `uvm.yaml`** works for images built `from: recovery`, written as for `-v`. As with `ports:`, they
+- **`volumes:` in `uvm.yaml`** works for images built `from: recovery` or `from: host`, written as for `-v`. As with `ports:`, they
   are used by every `uvm run` of the image on the Mac that built it, and are never pushed.
 - **`-v DIR:TAG:ro`**, which earlier releases turned into a disk image copied at each start, is now the live folder at
   the same place, `/Volumes/TAG`, with nothing copied.
@@ -18,7 +18,8 @@ Everything in the docker-like release, plus `-v` for images on the macOS recover
 - **An image whose base predates shared folders gets its base made again**, once, the first time it runs with `-v`
   or `volumes:`. uvm says so in one line (`this image's base predates shared folders ...: making the base again`).
   The image's layers stay as they are. The first build after updating makes the new base anyway; an image built
-  since then, or pulled since then, needs nothing.
+  since then, or pulled since then, needs nothing. For a `from: host` image the new base is listed again from this
+  Mac's files, which takes about 15 s for `full`; it still needs the same build of macOS.
 
 ### Limits
 
@@ -29,12 +30,13 @@ Everything in the docker-like release, plus `-v` for images on the macOS recover
   12 to 17 seconds. A few changes show in the next command.
 - **Programs in the guest that watch files** (fsevents) don't learn of the Mac's changes.
 - **Files you own on the Mac belong to root in the guest.**
-- **Only macOS 15 guests have been tried.**
+- **Only macOS 15 guests have been tried**, and only on the recovery base: `-v` on `from: host` hasn't run on a Mac yet.
 
 ### Tested
 
 - **On Linux:** uvm's side (`-v` from the command line to the guest's agent, `:ro` passed on, `/Volumes/TAG` for a tag,
-  a missing folder and two folders for one place refused, an old base noticed before the VM starts), with uvm-start
+  a missing folder and two folders for one place refused, an old base noticed before the VM starts, and a `from: host`
+  image's old base made again from this Mac's files, not from recovery), with uvm-start
   replaced by a stand-in; the VMM's virtio-fs device and its file server, unit tests and fuzzing.
 - **On GitHub's Intel Macs with a macOS 15 guest** (the VMM thread): shared folders work both ways, and the limits above
   were measured there.

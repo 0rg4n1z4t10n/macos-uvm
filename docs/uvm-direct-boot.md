@@ -86,7 +86,9 @@ Backend `vmm` = `uvm backend-vmm run --bundle DIR --control SOCKET` [done for th
   the guest through the agent's `refresh` (docs/spec/agent-protocol.md) before each command. A base whose agent lacks
   `connect` or `refresh` is made again before the VM starts: bases record their agent's features in `agent-features` (read
   from vmm/guest/agent.c when uvm makes the base, copied into the image's `boot/`), and an image without the file has an older
-  base. `volumes:` in uvm.yaml works for `from: recovery` too.
+  base. A `from: host` base records the same file, written by `HostBase.prepare` beside hostbase.sh's map (its guest programs
+  come from the same tree), and is listed again from the Mac's files when it lacks it, never made from recovery. `volumes:` in
+  uvm.yaml works for `from: recovery` and `from: host` too.
 - **-p** [done]: `PORTS` for uvm-start; exit 15 and a line in vmm.err when a port is taken. No second start then.
 
 ## push and pull

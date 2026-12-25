@@ -114,7 +114,9 @@ enum RecoveryBase {
         guard let tree = vmmTree() else { throw UVMError.notFound("uvm's base tools (vmm/ci/mkbase.sh); reinstall macos-uvm or set UVM_VMM_TREE") }
         var parts = ["layout=\(BaseImage.hfsKCBoot)"] + directFlags(secure: secure).sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
         let fm = FileManager.default
-        for top in ["ci/mkbase.sh", "ci/get-basesystem.sh", "recovery/volumes.py", "hostbase", "guest"] {
+        let fromRecovery = ["volumes.py", "com.github.uvm.agent.plist", "com.github.uvm.net.plist", "com.github.uvm.dns.plist",
+                            "datavolume.sh", "rc.cdrom.sh"].map { "recovery/" + $0 }
+        for top in ["ci/mkbase.sh", "ci/get-basesystem.sh"] + fromRecovery + ["hostbase", "guest"] {
             let url = tree.appendingPathComponent(top)
             var isDir: ObjCBool = false
             guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
@@ -257,9 +259,17 @@ enum RecoveryBase {
     static func materialize(store: Store, bundle: VMBundle, quiet: Bool) async throws {
         let config = try bundle.config()
         guard let want = config.base, !bundle.hasDisk else { return }
-        guard want.kind == BaseImage.appleRecovery else { throw UVMError.usage("unknown image base \(want.kind)") }
-        let (_, dir) = try await prepare(store: store, want: want, version: want.osVersion) { if !quiet { Console.info($0) } }
-        try install(base: dir, into: bundle)
+        let log: (String) -> Void = { if !quiet { Console.info($0) } }
+        try install(base: try await directory(store: store, want: want, log: log), into: bundle)
+    }
+
+    /// The folder of the base an image names, made on this Mac if it isn't there: Apple's recovery or this Mac's own files.
+    static func directory(store: Store, want: BaseImage, log: (String) -> Void) async throws -> URL {
+        switch want.kind {
+        case BaseImage.appleRecovery: return try await prepare(store: store, want: want, version: want.osVersion, log: log).1
+        case BaseImage.hostFiles: return try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log).1
+        default: throw UVMError.usage("unknown image base \(want.kind)")
+        }
     }
 
     /// The agent features of a direct-boot base, read from the agent's source in the tree whose recipe made it.
@@ -278,7 +288,7 @@ enum RecoveryBase {
         let missing = BaseAgent.missing(for: shares, layout: config.base?.layout, marker: marker)
         guard let want = config.base, !missing.isEmpty else { return }
         log(BaseAgent.remakeNotice(missing: missing))
-        let (_, dir) = try await prepare(store: store, want: want, version: want.osVersion, log: log)
+        let dir = try await directory(store: store, want: want, log: log)
         let made = try? String(contentsOf: dir.appendingPathComponent(BaseAgent.markerName), encoding: .utf8)
         let still = BaseAgent.missing(for: shares, layout: want.layout, marker: made)
         guard still.isEmpty else { throw UVMError(BaseAgent.toolsTooOld(missing: still)) }
@@ -289,17 +299,19 @@ enum RecoveryBase {
     /// bundle's own in one step, so that a failure leaves the old one.
     static func install(base dir: URL, into bundle: VMBundle, replacing: Bool = false) throws {
         let fm = FileManager.default
+        let map = dir.appendingPathComponent("disk.map")
+        let source = fm.fileExists(atPath: map.path) ? map : dir.appendingPathComponent("disk.img")
         if replacing {
             let fresh = bundle.url.appendingPathComponent("disk.img.new")
             try? fm.removeItem(at: fresh)
-            try fm.copyItem(at: dir.appendingPathComponent("disk.img"), to: fresh)
+            try fm.copyItem(at: source, to: fresh)
             guard rename(fresh.path, bundle.diskURL.path) == 0 else {
                 let error = String(cString: strerror(errno))
                 try? fm.removeItem(at: fresh)
                 throw UVMError("can't put the new base in place of \(bundle.diskURL.path): \(error)")
             }
         } else {
-            try fm.copyItem(at: dir.appendingPathComponent("disk.img"), to: bundle.diskURL)
+            try fm.copyItem(at: source, to: bundle.diskURL)
         }
         guard fm.fileExists(atPath: dir.appendingPathComponent("boot.kc").path) else { return }
         try? fm.removeItem(at: bundle.bootDirectory)

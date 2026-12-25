@@ -18,6 +18,7 @@
  *   UVM_VMM_SECURE=1      on a base made with mkbase.sh's SECURE=1 (secure-base beside IMAGE or in VMDIR) adds uvm.launchd=1: Apple's
  *                         launchd runs amfid and the services the checks need
  *   UVM_VMM_SECURE=1      the stock kernel's security checks (docs/boot-decisions.md, "Security checks"); NETKEY stays (named exception)
+ *   UVM_VMM_CACHE_LATER=1 for a library cache whose signature is in two parts; by itself when image.json beside IMAGE or in VMDIR says so
  *   EVENTS_FD=N           stay the VMM's parent and write one JSON line per event to descriptor N:
  *                         {"event":"started","pid":P,"time":T} and {"event":"exited","code":C,"signal":S,"time":T}
  * Stopping: SIGTERM presses the guest's ACPI power button, which macOS recovery ignores, so a graceful stop goes through
@@ -263,6 +264,21 @@ main(int argc, char **argv)
 	snprintf(kexts, sizeof(kexts), "%s/kexts.txt", here);
 	if (access(kexts, R_OK) != 0)
 		snprintf(kexts, sizeof(kexts), "%s/../kernel/sets/product.txt", here);
+	/* A base whose library cache is signed in two parts (image.json "cache_hashes": "later", hostbase.sh) needs the kernel's check off. */
+	const char *later = "0", *about[] = {path, "image.json"};
+	snprintf(path, sizeof(path), "%s/image.json", src);
+	for (int i = 0; i < 2; i++) {
+		static char json[16384];
+		int fd = open(about[i], O_RDONLY);
+		ssize_t got = fd < 0 ? 0 : read(fd, json, sizeof(json) - 1);
+
+		if (fd >= 0)
+			close(fd);
+		json[got > 0 ? got : 0] = '\0';
+		if (strstr(json, "\"cache_hashes\": \"later\"") != NULL)
+			later = "1";
+	}
+	setenv("UVM_VMM_CACHE_LATER", env_or("UVM_VMM_CACHE_LATER", later), 1);
 	const char *product[][2] = {
 		{"UVM_VMM_KEXTS", kexts}, {"UVM_VMM_LINKEDIT", "0"}, {"UVM_VMM_LOWMEM", "512"},
 		{"UVM_VMM_SET", "vm_page_bucket_count=131072,preheat_min_bytes=32768:262144"}, {"UVM_VMM_FAST_IPI", "1"},

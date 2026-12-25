@@ -114,8 +114,8 @@ maps it, so the VMM turns that check off in the loaded kernel and on again when 
 (`kcboot.c`), with `UVM_VMM_CACHE_LATER=1`. `CACHE_HASHES=code`, the default again since 25 Dec, makes an image with one signature, and without `UVM_VMM_CACHE_LATER=1` the kernel's check is left alone.
 Until the full one is there, code pages have no hash. The kernel judges a fault in the cache by the shared region's own map, which always enforces
 signatures, so for every program such a page is a violation, with Apple's code signing driver on or off. A program with `CS_KILL` is killed, one with
-`CS_HARD` doesn't get the page and crashes, and any other only loses its mark as valid. That hit Apple's `configd` in ten of ten starts
-(run 51729689984, 021). So the VMM turns enforcement off for that one map (`pages_before_their_hash()` in `kcboot.c`) and says so with `uvm.hold=0`.
+`CS_HARD` doesn't get the page and crashes, and any other only loses its mark as valid. That hit all 23 such programs
+of 33 that a test started as the first command (live 234). So the VMM turns enforcement off for that one map (`pages_before_their_hash()` in `kcboot.c`) and says so with `uvm.hold=0`.
 Without that argument, as with another VMM or a kernel it doesn't know, process 1 hands the full signature over beside the start and the agent holds commands
 until `/var/run/uvm-signed` says that the kernel has it. `uvm-init` starts launchd only then in any case. `build/early` tries it as the first command, `build/signed`
 shows how far the kernel has hashes for a file.
