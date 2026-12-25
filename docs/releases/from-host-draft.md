@@ -10,6 +10,8 @@ on Intel Macs with macOS 15 or macOS 26.
   the Mac's own. `from: host` (the same as `host:full`) shows the VM the Mac's full system volume, which has what
   recovery lacks, such as zsh and git's stub; `host:small` shows only the command line tools and what they need.
   `layer:`, `provision:`, `ports:` and `uvm push`/`pull` work as with `from: recovery`.
+- **macOS's own users have names in the VM** (root, `_trustd` and the rest that macOS ships, none with a
+  password), so tools that look a user up by name work, such as `codesign -v`.
 - **Start time** is about the same as recovery's. From the start to the first command's answer, measured on
   GitHub's Intel Macs: 1.91 to 2.44 s against 1.75 to 2.03 s for recovery on two Macs, and 3.05 to 3.20 s against
   2.60 to 2.67 s on a slower one.

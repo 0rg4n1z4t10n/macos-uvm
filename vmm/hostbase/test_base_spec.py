@@ -46,10 +46,12 @@ def recovery(root, daemons):
     write(lib + "/xpc/launchd.plist", plistlib.dumps(cache, fmt=plistlib.FMT_BINARY))
     write(lib + "/CoreServices/SystemVersion.plist", plistlib.dumps({"ProductBuildVersion": "0TEST"}))
     write(lib + "/Templates/Data/private/etc/hosts", b"127.0.0.1 localhost\n")
+    write(lib + "/Templates/Data/private/etc/passwd", b"# a comment\nroot:*:0:0:System Administrator:/var/root:/bin/sh\n_trustd:*:282:282:trustd:/var/empty:/usr/bin/false\n")
     os.makedirs(lib + "/Templates/Data/Library/Keychains")
     os.makedirs(lib + "/Templates/Data/private/var/root/deeper")
     os.chmod(lib + "/Templates/Data/private/var/root", 0)
     write(lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", b"apple", 0o755)
+    write(lib + "/Filesystems/virtiofs.fs/Contents/Resources/mount_virtiofs", b"apple", 0o755)
     write(lib + "/dyld/notes", b"no cache here")
     write(root + "/usr/bin/true", b"true", 0o755)
     write(root + "/usr/libexec/cc_fips_test", b"apple", 0o755)
@@ -131,8 +133,12 @@ def check(hostfs, work, daemons, what):
     wanted = {"%s/LaunchDaemons/%s.plist" % (lib, label): plistlib.load(open("%s/%s.plist" % (RECOVERY, label), "rb")) for label in OURS}
     kept = {k: v for k, v in daemons.items() if not isinstance(v, dict)}
     assert cache["LaunchDaemons"] == dict(kept, **wanted), cache["LaunchDaemons"]
+    users = got.get(lib + "/Templates/Data/private/etc/master.passwd")
+    assert users == (None if what == "recovery" else (stat.S_IFREG | 0o600, b"root:*:0:0::0:0:System Administrator:/var/root:/bin/sh\n_trustd:*:282:282::0:0:trustd:/var/empty:/usr/bin/false\n")), users
     folders = got["/usr/local/uvm/folders"][1].split(b"\0")
     assert b"./Library/Keychains" in folders and b"./private/var/root" in folders and not [f for f in folders if f.startswith(b"./private/etc")], folders
+    assert (b"./private/var/protected/trustd/private" in folders) == (what != "recovery"), folders
+    assert got[lib + "/Filesystems/virtiofs.fs/Contents/Resources/mount_virtiofs"] == (stat.S_IFREG | 0o755, b"apple")
     for f in (lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", "/usr/libexec/cc_fips_test"):
         assert got[f] == (stat.S_IFREG | 0o755, b"true"), f
     assert got["/usr/libexec/rc.temporaryDataVolume.sh"][1] == open(RECOVERY + "/datavolume.sh", "rb").read()
