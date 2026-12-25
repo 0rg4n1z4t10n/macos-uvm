@@ -3,6 +3,7 @@
 #   base.sh SOURCE_JSON DIR
 # SOURCE_JSON: {"kind": "recovery", "board": ..., "mlb": ..., "os": "default"|"latest"}   Apple's recovery service
 #              {"kind": "installer", "url": ...}   the recovery system inside InstallAssistant.pkg
+#              {"kind": "update", "url": ...}      the same in a whole update that Apple serves by itself; only that part is read
 #              {"kind": "ipsw", "url": ..., "libraries": 1}   the system volume of a restore image for Apple silicon,
 #              which holds the Intel system too, small set of files; the library cache from another of its images (13 on)
 # Env: VMM, a checkout with vmm/. Needs macOS and sudo. Downloads go away with the work folder.
@@ -30,6 +31,9 @@ case $(field kind) in
     zip=$(find "$work/support" -name '*.zip' -path '*MacSoftwareUpdate*' | head -1)
     python3 "$here/../ci/base-from-zip.py" "$zip" "$work/BaseSystem.dmg"
     sudo hdiutil detach -quiet "$work/support" && mounted=() && rm "$work/SharedSupport.dmg"
+    image=$work/BaseSystem.dmg ;;
+  update)
+    python3 "$here/../ci/base-from-zip.py" "$(field url)" "$work/BaseSystem.dmg"
     image=$work/BaseSystem.dmg ;;
   ipsw)
     python3 "$here/../ci/ipsw_part.py" "$(field url)" "$work/system.dmg" > /dev/null

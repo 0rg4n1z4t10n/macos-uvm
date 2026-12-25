@@ -4,7 +4,9 @@ set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 sudo mkdir -p /mnt/w; sudo chown "$(id -u)" /mnt/w; cd /mnt/w
 url=$(jq -r --arg b "$1" '.[]|select(.build==$b)|.source.url' "$here/../test/plan.json")
-python3 "$here/pkgcheck.py" "$url" save SharedSupport.dmg s.dmg || exit 1
-7z x -y -os s.dmg > /dev/null; rm s.dmg
-zip=$(find s -name '*.zip' -path '*MacSoftwareUpdate*' | head -1)
-time python3 -I "$here/base-from-zip.py" "$zip" base.dmg && rm "$zip" && dmg2img base.dmg raw | tail -2 && 7z l raw | grep -E "Type|Method|Name|SystemVersion.plist|BootKernelExtensions.kc$" | head -20
+if [ "${url##*.}" = zip ]; then zip=$url; else
+  python3 "$here/pkgcheck.py" "$url" save SharedSupport.dmg s.dmg || exit 1
+  7z x -y -os s.dmg > /dev/null; rm s.dmg
+  zip=$(find s -name '*.zip' -path '*MacSoftwareUpdate*' | head -1)
+fi
+time python3 -I "$here/base-from-zip.py" "$zip" base.dmg && rm -rf s && dmg2img base.dmg raw | tail -2 && 7z l raw | grep -E "Type|Method|Name|SystemVersion.plist|BootKernelExtensions.kc$" | head -20
