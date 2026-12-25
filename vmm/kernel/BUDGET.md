@@ -270,6 +270,36 @@ No fixed wait is in the way. The trace has no timer that the path waits for, and
 
 `UVM_VMM_READ_NOW` helps there too, but little: 270 requests, each without waking a second thread, some 0.01 s. `UVM_VMM_AHEAD` should bring next to nothing there.
 
+## The target: 1 s on GitHub's slow Macs
+
+Set on 25 December, lowest priority. It counts from the start of our VMM to the first command's answer, as the median of the slow Macs (44 to 57 ms in `hostspeed.c`), with the worst start beside it. Today that is 2.9 to 3.7 s.
+
+Where one start of 2.70 s goes there (`trace-new+ready-p` on `vmm-logs/51671074067-kernel`, `vmm/tools/exits.py`, in ms). An exit takes 0.10 ms from the guest's side, whatever it is for. The columns are the exits of the busiest
+processor at 0.10 ms each; what it does beside the path counts too, so the clock chip's reads in "Ports" are more than the start waits for.
+
+| | All | First uses of a page | Timer | Ports | Interrupts, `cpuid`, others | Computing | Nobody busy |
+|---|---|---|---|---|---|---|---|
+| Our VMM, with the kernel kept from the last start (0.20 s without) | 73 | | | | | 73 | |
+| The kernel, to process 1 | 1,603 | 817 | 74 | 229 | 87 | 324 | 68 |
+| Process 1, to its `main` | 155 | 117 | 12 | 0 | 10 | 2 | 11 |
+| Process 1, to the agent | 337 | 102 | 67 | 19 | 40 | 52 | 54 |
+| The agent, to its answer | 377 | 177 | 30 | 6 | 28 | 117 | 17 |
+| The first command | 154 | 33 | 12 | 0 | 4 | 74 | 27 |
+| **Together** | **2,700** | **1,246** | **195** | **254** | **169** | **642** | **177** |
+
+What each part may cost for 1 s, and the changes that get it there. All but the first are **estimates**:
+
+| | Change | Now | May cost | |
+|---|---|---|---|---|
+| 1 | Memory in 2 MB pages from a process that took them early (`uvm-mem`, [FIRST-USE.md](FIRST-USE.md)) | 1,250 | 100 | on a quick Mac 0.96 to 1.39 s to the first command against 1.73 to 1.88, measured |
+| 2 | Process 1 answers the first command itself. The agent, network, services and other disks come up beside it | 710, less the first uses in it | 100 | the static process 1 needs no library cache; a command that does still waits for the cache's signature |
+| 3 | Our VMM does the kernel's early work ahead, from the kernel's file and the settings: the kext headers, page tables, sorted types, page structs. `uvm-mem` can keep the result, which holds nothing of a VM that ran | 200 + 324 | 30 + 200 | written for each part on its own; no saved state of a VM |
+| | Smaller: one exit for a timer instead of three, no reads of the clock chip (some 1,250, two exits each) | 450 | 150 | `UVM_VMM_LAZY_TIMER` and `UVM_VMM_CLOCK_LATER` cut the numbers but saved no time on their own |
+| | Everything else | 350 | 350 | |
+| | **Together** | **2.7 s** | **0.9 to 1.2 s** | |
+
+So 1 s is within reach as the median of the slow Macs, without room to spare. The worst start won't be under it: single starts there take twice the median for reasons outside our VM.
+
 ## Our own kernel, and a smaller collection
 
 `498.log`, the same Mac and disk, collections with only the 79 drivers that recovery loads, 36 MB instead of 66. Two starts each without tracing, one traced.
