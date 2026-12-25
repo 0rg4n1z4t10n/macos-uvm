@@ -57,6 +57,7 @@ launchd_cache() {
   [ "$(grep -c '<key>Label</key>' "$out.xml")" = $# ] || { echo "base-spec.sh: $in keeps jobs that aren't ours" >&2; exit 1; }
   plutil -convert binary1 -o "$out" "$out.xml"
   rm "$out.ours" "$out.xml"
+  touch -r "$in" "$out"
 }
 
 # None of Apple's jobs, ours for the hand-over to launchd (guest/init.c), and what launchd runs at its start for our RAM Data volume.
@@ -70,11 +71,16 @@ jobs() {
     line dir "/System/Library/$d"
   done
   for f in agent net dns; do line file "$here/../recovery/com.github.uvm.$f.plist" "/System/Library/LaunchDaemons/com.github.uvm.$f.plist" 644; done
-  launchd_cache "$root/System/Library/xpc/launchd.plist" "$work/launchd.plist" "$here"/../recovery/com.github.uvm.{agent,net,dns}.plist
-  line file "$work/launchd.plist" /System/Library/xpc/launchd.plist 644
-  (cd "$root/System/Library/Templates/Data" && find . -type d ! -path './private/etc*' -print0) > "$work/folders"
-  line file "$work/folders" /usr/local/uvm/folders 644
-  (cd "$root" && find System/Library/Filesystems/apfs.fs usr/libexec -name apfs_boot_util; ls usr/libexec/cc_fips_test usr/sbin/BootCacheControl 2> /dev/null || true) |
+  if [ -f "$root/System/Library/xpc/launchd.plist" ]; then
+    launchd_cache "$root/System/Library/xpc/launchd.plist" "$work/launchd.plist" "$here"/../recovery/com.github.uvm.{agent,net,dns}.plist
+    line file "$work/launchd.plist" /System/Library/xpc/launchd.plist 644
+  fi
+  if [ -d "$root/System/Library/Templates/Data" ]; then
+    (cd "$root/System/Library/Templates/Data" && find . -type d ! -path './private/etc*' -print0) > "$work/folders"
+    touch -r "$root/System/Library/Templates/Data" "$work/folders"
+    line file "$work/folders" /usr/local/uvm/folders 644
+  fi
+  (cd "$root/" && find System/Library/Filesystems/apfs.fs usr/libexec -name apfs_boot_util 2> /dev/null || true; ls usr/libexec/cc_fips_test usr/sbin/BootCacheControl 2> /dev/null || true) |
     while read -r f; do line file "$root/usr/bin/true" "/$f" 755; done
   line file "$here/../recovery/datavolume.sh" /usr/libexec/rc.temporaryDataVolume.sh 755
   line file "$here/../recovery/rc.cdrom.sh" /System/Library/Templates/Data/private/etc/rc.cdrom.sh 555
