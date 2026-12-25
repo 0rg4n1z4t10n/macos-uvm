@@ -9,7 +9,7 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { REQUEST = 1, STDOUT = 4, STDERR = 5, EXIT = 6, ERROR = 8 };
+enum { REQUEST = 1, STDIN = 2, STDOUT = 4, STDERR = 5, EXIT = 6, ERROR = 8 };
 
 static int64_t ms(void) {
     struct timespec t;
@@ -26,7 +26,7 @@ static int address(struct sockaddr_un *a, const char *dir, const char *name) {
 static int readable(int fd, int64_t end) {
     struct pollfd p = {.fd = fd, .events = POLLIN};
     int64_t left = end - ms();
-    return poll(&p, 1, left > 0 ? (int)left : 0) == 1;
+    return poll(&p, 1, left > INT32_MAX ? -1 : left > 0 ? (int)left : 0) == 1;
 }
 
 static int take(int fd, void *to, size_t n, int64_t end) {
@@ -58,18 +58,44 @@ int ask_ready(int listener, int wait_ms) {
     return 0;
 }
 
-int ask_run(const char *dir, unsigned cid, unsigned port, const char *json, char *out, unsigned size, int wait_ms) {
-    int64_t end = ms() + wait_ms;
+static int send_frame(int fd, uint8_t kind, const char *data, unsigned len) {
+    uint8_t head[5] = {kind, len >> 24 & 255, len >> 16 & 255, len >> 8 & 255, len & 255};
+    return write(fd, head, 5) == 5 && write(fd, data, len) == (ssize_t)len ? 0 : -1;
+}
+
+int ask_send(int fd, const char *data, unsigned len) { return send_frame(fd, STDIN, data, len); }
+
+int ask_open(const char *dir, unsigned cid, unsigned port, const char *json) {
     struct sockaddr_un a;
     char hello[32];
-    size_t len = strlen(json);
-    uint8_t head[5] = {REQUEST, len >> 24 & 255, len >> 16 & 255, len >> 8 & 255, len & 255};
-    unsigned used = 0;
-    int status = -1, fd = socket(AF_UNIX, SOCK_STREAM, 0);
-    out[0] = 0;
-    if (fd < 0 || address(&a, dir, "connect") || connect(fd, (struct sockaddr *)&a, sizeof a)) goto done;
+    int fd = socket(AF_UNIX, SOCK_STREAM, 0);
     snprintf(hello, sizeof hello, "%08x.%08x\n", cid, port);
-    if (write(fd, hello, 18) != 18 || write(fd, head, 5) != 5 || write(fd, json, len) != (ssize_t)len) goto done;
+    if (fd < 0 || address(&a, dir, "connect") || connect(fd, (struct sockaddr *)&a, sizeof a) || write(fd, hello, 18) != 18 ||
+        send_frame(fd, REQUEST, json, (unsigned)strlen(json))) {
+        if (fd >= 0) close(fd);
+        return -1;
+    }
+    return fd;
+}
+
+int ask_next(int fd, char *kind, char *data, unsigned size) {
+    uint8_t head[5];
+    int64_t never = ms() + (1ll << 40);
+    if (take(fd, head, 5, never)) return -1;
+    uint32_t n = (uint32_t)head[1] << 24 | (uint32_t)head[2] << 16 | (uint32_t)head[3] << 8 | head[4];
+    if (n >= size || take(fd, data, n, never)) return -1;
+    *kind = (char)head[0];
+    data[n] = 0;
+    return (int)n;
+}
+
+int ask_run(const char *dir, unsigned cid, unsigned port, const char *json, char *out, unsigned size, int wait_ms) {
+    int64_t end = ms() + wait_ms;
+    uint8_t head[5];
+    unsigned used = 0;
+    int status = -1, fd = ask_open(dir, cid, port, json);
+    out[0] = 0;
+    if (fd < 0) return -1;
     while (!take(fd, head, 5, end)) {
         uint32_t n = (uint32_t)head[1] << 24 | (uint32_t)head[2] << 16 | (uint32_t)head[3] << 8 | head[4];
         char *data = n < 1 << 20 ? malloc(n + 1) : NULL;
@@ -88,7 +114,6 @@ int ask_run(const char *dir, unsigned cid, unsigned port, const char *json, char
         free(data);
         if (head[0] == EXIT) break;
     }
-done:
-    if (fd >= 0) close(fd);
+    close(fd);
     return status;
 }

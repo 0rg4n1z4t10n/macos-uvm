@@ -8,7 +8,16 @@
   *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
   * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
   *
-@@ -683,7 +684,9 @@
+@@ -501,5 +502,8 @@
+ {
+ 	if (hold && !signature_wait())
+ 		say("UVM-PID1 the signature of macOS's libraries didn't get to the kernel\n");
++	char count[8];
++	if (services[DISKS].enabled && bootarg("uvm.layers", count, sizeof count))
++		layers_wait(atoi(count), now_ns());
+ 	say("UVM-PID1 starting launchd at %.3f s\n", (double)now_ns() / 1e9);
+ 	for (int i = 0; i < SERVICES; i++) {
+@@ -683,7 +687,9 @@
  					*p = ' ';
  			say("UVM-PID1 up: %s\n", marks);
  			written = true;

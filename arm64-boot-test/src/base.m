@@ -41,7 +41,7 @@ static NSString *write_file(NSString *name, NSData *data) {
  * fonts, copy and paste, sound, permissions. Recovery has about 240, and starting them all takes long. */
 static NSString *kept_jobs = @"^com\\.apple\\.(MobileFileIntegrity|trustd|trustd\\.agent|cfprefsd\\..*|opendirectoryd|notifyd|distnoted\\..*|coreservicesd|lsd|"
                              "coreservices\\.launchservicesd|logd|syslogd|WindowServer|hidd|fontd\\..*|FontWorker|pboard|runningboardd|tccd|tccd\\.system|secinitd|"
-                             "containermanagerd|containermanagerd\\.system|displaypolicyd|securityd|securityd\\.system|secd|iconservices\\..*|cvmsServ|audio\\..*|"
+                             "containermanagerd|containermanagerd\\.system|displaypolicyd|DiskArbitration\\.diskarbitrationd|securityd|securityd\\.system|secd|iconservices\\..*|cvmsServ|audio\\..*|"
                              "powerd|UserEventAgent-System|systemstatusd|configd|sandboxd|security\\.authhost|bsd\\.dirhelper|xpc\\.smd|pluginkit\\.pkd)$";
 
 static NSDictionary *our_job(NSString *name, NSArray *args) {
@@ -135,11 +135,12 @@ static void unmount(NSString *at) {
     if (run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", at], NULL)) run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", @"-force", at], NULL);
 }
 
-/* safari.img: a layer whose volume is where the base's /System/Cryptexes/App points to. */
+/* safari.img: a layer whose volume is where the base's /System/Cryptexes/App points to, with the program that tells the host about windows. */
 static int make_safari(NSString *helpers) {
     NSString *at = mounted(@"safari.dmg", @"uvm-safari"), *made;
     if (!at) return -1;
-    NSString *spec = write_file(@"safari-spec.txt", [[NSString stringWithFormat:@"volume\tsafari\nowner\troot\ntree\t%@\t/\tall\ndrop\t/.fseventsd\n", at] dataUsingEncoding:NSUTF8StringEncoding]);
+    NSString *spec = write_file(@"safari-spec.txt", [[NSString stringWithFormat:@"volume\tsafari\nowner\troot\ntree\t%@\t/\tall\ndrop\t/.fseventsd\n"
+                                                         "file\t%@/uvm-window\t/uvm-window\t755\n", at, helpers] dataUsingEncoding:NSUTF8StringEncoding]);
     int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, in_cache(@"safari.img")], &made);
     unmount(at);
     if (!bad) printf("safari %s", made.UTF8String);
@@ -148,8 +149,8 @@ static int make_safari(NSString *helpers) {
 
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
-    NSMutableString *recipe = [[@"4 " stringByAppendingString:kept_jobs] mutableCopy];
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"hostfs"]) {
+    NSMutableString *recipe = [[@"5 " stringByAppendingString:kept_jobs] mutableCopy];
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;
         for (NSUInteger i = 0; i < d.length; i++) sum = (sum ^ ((const uint8_t *)d.bytes)[i]) * 1099511628211ull;
@@ -158,7 +159,7 @@ int base_prepare(NSString *helpers) {
     if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe]) return 0;
     if (fetch_base() || fetch_safari() || open_image(helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
     blob list = map_file(@"base-trustcache.raw");
-    for (NSString *n in @[@"uvm-init", @"uvm-net"]) {
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window"]) {
         NSData *code = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint8_t hash[20];
         if (!code || code_hash((blob){(uint8_t *)code.bytes, code.length}, hash)) return fprintf(stderr, "error: %s isn't a signed program\n", n.UTF8String), -1;

@@ -9,6 +9,7 @@ typedef struct {
     int width, height; /* of the one display; 0: none is attached */
     void (*interrupt)(void *ctx, uint32_t irq);
     void *ctx;
+    void (*frame)(void *surface, double scale); /* gets each new picture as an IOSurface; may be NULL */
     const char *picture; /* where the newest frame is kept as a PNG, at most once a second; may be NULL */
 } gfx_config;
 

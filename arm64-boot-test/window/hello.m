@@ -15,6 +15,12 @@ int main(int argc, char **argv) {
         t.font = [NSFont systemFontOfSize:48];
         t.frame = NSMakeRect(40, 100, 420, 80);
         [w.contentView addSubview:t];
+        [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskLeftMouseDown | NSEventMaskKeyDown | NSEventMaskScrollWheel handler:^(NSEvent *e) {
+            NSPoint p = e.locationInWindow;
+            printf("got event %lu at %.0f %.0f %s\n", (unsigned long)e.type, p.x, p.y, e.type == NSEventTypeKeyDown ? e.characters.UTF8String : "");
+            fflush(stdout);
+            return e;
+        }];
         [w makeKeyAndOrderFront:nil];
         [app activateIgnoringOtherApps:YES];
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, seconds * NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{

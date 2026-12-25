@@ -45,6 +45,16 @@ int main(int argc, char **argv) {
     assert(ask_run(dir, 3, 7070, "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello\"]}", out, sizeof out, 5000) == 0 && !strcmp(out, "hello\n"));
     assert(ask_run(dir, 3, 7070, "{\"op\":\"exec\",\"argv\":[\"/bin/sh\",\"-c\",\"exit 3\"]}", out, sizeof out, 5000) == 3);
     assert(ask_run(dir, 3, 7070, "{\"op\":\"exec\",\"argv\":[\"/no/such\"]}", out, sizeof out, 5000) == 127 && out[0]);
+    char kind, piece[512];
+    int fd = ask_open(dir, 3, 7070, "{\"op\":\"exec\",\"argv\":[\"/bin/sh\",\"-c\",\"while read l; do echo got $l; [ $l = end ] && exit 3; done\"]}");
+    assert(fd >= 0);
+    for (int i = 0; i < 2; i++) {
+        assert(!ask_send(fd, i ? "end\n" : "one\n", 4));
+        assert(ask_next(fd, &kind, piece, sizeof piece) == 8 && kind == ASK_STDOUT && !strcmp(piece, i ? "got end\n" : "got one\n"));
+    }
+    assert(ask_next(fd, &kind, piece, sizeof piece) > 0 && kind == ASK_EXIT && strstr(piece, "3"));
+    assert(ask_next(fd, &kind, piece, sizeof piece) == -1);
+    close(fd);
     kill(a, 9), kill(p, 9);
     puts("ask: ok");
     return 0;

@@ -1,5 +1,6 @@
 #include "gfx.h"
 #import <AppKit/AppKit.h>
+#import <IOSurface/IOSurfaceRef.h>
 #import <Metal/Metal.h>
 #import <ParavirtualizedGraphics/ParavirtualizedGraphics.h>
 #include <dlfcn.h>
@@ -30,7 +31,9 @@ static id<PGDisplay> display;
 static id<Mapper> mapper;
 static id<MTLDevice> gpu;
 static id<MTLCommandQueue> commands;
-static id<MTLTexture> target;
+#define SURFACES 3
+static id<MTLTexture> targets[SURFACES], target;
+static int turn;
 static dispatch_queue_t frames;
 static CFAbsoluteTime kept_at;
 
@@ -44,11 +47,16 @@ static void keep_picture(void) {
 }
 
 static void new_frame(void) {
-    if (!C.picture || CFAbsoluteTimeGetCurrent() - kept_at < 1) return;
-    kept_at = CFAbsoluteTimeGetCurrent();
+    bool keep = C.picture && CFAbsoluteTimeGetCurrent() - kept_at > 1;
+    if (!C.frame && !keep) return;
+    if (keep) kept_at = CFAbsoluteTimeGetCurrent();
+    id<MTLTexture> to = target = targets[turn = (turn + 1) % SURFACES];
     id<MTLCommandBuffer> b = [commands commandBuffer];
-    if (![display encodeCurrentFrameToCommandBuffer:b texture:target region:MTLRegionMake2D(0, 0, target.width, target.height)]) return;
-    [b addCompletedHandler:^(id<MTLCommandBuffer> done) { dispatch_async(frames, ^{ keep_picture(); }); }];
+    if (![display encodeCurrentFrameToCommandBuffer:b texture:to region:MTLRegionMake2D(0, 0, to.width, to.height)]) return;
+    [b addCompletedHandler:^(id<MTLCommandBuffer> done) {
+        if (C.frame) C.frame(to.iosurface, 1);
+        if (keep) dispatch_async(frames, ^{ keep_picture(); });
+    }];
     [b commit];
 }
 
@@ -57,7 +65,13 @@ static void set_mode(PGDisplayCoord_t size) {
     MTLTextureDescriptor *t = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm width:size.x height:size.y mipmapped:NO];
     t.usage = display.minimumTextureUsage;
     t.storageMode = MTLStorageModeShared;
-    target = [gpu newTextureWithDescriptor:t];
+    for (int i = 0; i < SURFACES; i++) {
+        IOSurfaceRef s = IOSurfaceCreate((CFDictionaryRef)@{(id)kIOSurfaceWidth: @(size.x), (id)kIOSurfaceHeight: @(size.y), (id)kIOSurfaceBytesPerElement: @4,
+                                                            (id)kIOSurfacePixelFormat: @((uint32_t)'BGRA')});
+        targets[i] = s ? [gpu newTextureWithDescriptor:t iosurface:s plane:0] : nil;
+        if (s) CFRelease(s);
+    }
+    target = targets[0];
     printf("gfx: display %u x %u\n", size.x, size.y);
 }
 
