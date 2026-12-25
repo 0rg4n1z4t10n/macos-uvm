@@ -342,8 +342,9 @@ Scripts are in `vmm/hostbase/live`; a push to `vmm/hostbase/ci/session-on` start
 | 038, 042 | Why `trustd` ends on the host's files, and that it stays with users' names | done, `codesign -v` works |
 | 040 | `services:` with `from: host` in uvm, once launchd runs | launchd started them; the test's shell couldn't see it, 046 asks again |
 | 043 | `-v` with `host:small` | 2 of 2 passed |
-| 044 | `uvm build` without hdiutil: five first builds, Apple's `fsck_hfs` on the disks | running |
-| 045 | What launchd runs at the takeover on recovery's files and not on the host's | waiting |
+| 044 | `uvm build` without hdiutil: five first builds, Apple's `fsck_hfs` on the disks | 5 of 5 built, no hdiutil seen, `fsck_hfs` agrees also after writes |
+| 045 | What launchd runs at the takeover on recovery's files and not on the host's | done: recovery has `rc.temporaryDataVolume`, a whole macOS none, so some folders were missing |
+| 047 | The same with a program of ours under that name | waiting |
 | 046 | `services:` through `uvm exec` | waiting |
 | 001 | What an Intel Mac has. No VM | waiting |
 
