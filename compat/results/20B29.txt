@@ -1,0 +1,354 @@
+run 51779446466, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+== log
+$ /Users/runner/work/macos-uvm/macos-uvm/compat/test/base.sh {"kind": "update", "url": "https://updates.cdn-apple.com/2020FallFCS/patches/001-79701/254F035F-F12F-4932-8C23-A21D6F5C902A/com_apple_MobileAsset_MacSoftwareUpdate/ee3ab6c04234b360dd8fca93c0ae49f957bf0843.zip"} /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/base
+recovery system: AssetData/Restore/BaseSystem.dmg, 652236311 bytes
+written, Apple's signature on the chunk list good, 63 chunks match
+/dev/disk20: disk21s1	macOS Base System
+disk21s2	Preboot
+kernel: /system/System/Library/KernelCollections/BootKernelExtensions.kc
+/Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/base/hfs made in 41 s:  "disk": {"volume": "BE73606D-1A32-895D-9259-05ABDCC48486", "disk": 1546358784, "files": 39349, "folders": 10624, "links": 2061, "hostBytes": 1395672265, "ownBytes": 19156073, "changed": [], "leftOut": {"private": 0, "names": 0}}}
+/Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/base:  "disk": {"volume": "BE73606D-1A32-895D-9259-05ABDCC48486", "disk": 1546358784, "files": 39349, "folders": 10624, "links": 2061, "hostBytes": 1395672265, "ownBytes": 19156073, "changed": [], "leftOut"
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm
+uvm-vmm 15555: disk.img, system-id 82483a2cb6084958b6d39471cdbf2b6d, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ProductBuildVersion</key>
+	<string>20B29</string>
+	<key>ProductCopyright</key>
+	<string>1983-2020 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>macOS</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>11.0.1</string>
+	<key>ProductVersion</key>
+	<string>11.0.1</string>
+	<key>iOSSupportVersion</key>
+	<string>14.2</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+lookup (38 ms)
+connected
+answer HTTP/1.1 200
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm shutdown
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm
+uvm-vmm 15674: disk.img, system-id 16bb69e3e00e8ad05154eb3f4a21253b, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ProductBuildVersion</key>
+	<string>20B29</string>
+	<key>ProductCopyright</key>
+	<string>1983-2020 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>macOS</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>11.0.1</string>
+	<key>ProductVersion</key>
+	<string>11.0.1</string>
+	<key>iOSSupportVersion</key>
+	<string>14.2</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+lookup (42 ms)
+connected
+answer HTTP/1.1 200
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm shutdown
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm
+uvm-vmm 16044: disk.img, system-id a1ad2b2643482a21ee78b3c621f2c30f, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ProductBuildVersion</key>
+	<string>20B29</string>
+	<key>ProductCopyright</key>
+	<string>1983-2020 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>macOS</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>11.0.1</string>
+	<key>ProductVersion</key>
+	<string>11.0.1</string>
+	<key>iOSSupportVersion</key>
+	<string>14.2</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+lookup (32 ms)
+connected
+answer HTTP/1.1 200
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm shutdown
+
+
+== 20B29.serial.log
+Darwin Kernel Version 20.1.0: Sat Oct 31 00:07:11 PDT 2020; root:xnu-7195.50.7~2/RELEASE_X86_64
+pmap_startup() delaying init/free of page nums > 0xc0000
+pmap_startup() init/release time: 192506 microsec
+pmap_startup() delayed init/release of 916762 pages
+vm_page_bootstrap: 108698 free pages, 931686 wired pages, (up to 916762 of which are delayed free)
+"vm_compressor_mode" is 4
+kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+zone leak detection enabled
+oslog_init completed, 16 chunks, 8 io pages
+standard timeslicing quantum is 10000 us
+standard background quantum is 2500 us
+WQ[wql_init]: init linktable with max:262144 elements (8388608 bytes)
+WQ[wqp_init]: init prepost table with max:262144 elements (8388608 bytes)
+mig_table_max_displ = 53 mach_kobj_count = 364
+Timeouts adjusted for virtualization (<<6)
+kdp_core zlib memory 0x7000
+kern_return_t _initializeAppleMobileFileIntegrity(): signature enforcement disabled by boot-arg
+calling mpo_policy_init for AMFI
+Security policy loaded: Apple Mobile File Integrity (AMFI)
+calling mpo_policy_init for Sandbox
+Security policy loaded: Seatbelt sandbox policy (Sandbox)
+calling mpo_policy_init for Quarantine
+Security policy loaded: Quarantine policy (Quarantine)
+AppleCredentialManager: init: called, instance = <ptr>.
+ACPI: AssertMacros: value (value: 0x0), ---, file: /AppleInternal/BuildRoot/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager-417.40.21/AppleCredentialManager/Services/ACMKernelService.cpp:182
+AppleCredentialManager: init: EOSDevice: 0 [SEP over: KernelRelay=NO SEPManager=NO] [booted into: BaseSystem=NO InternalSystem=NO].
+ACM: Env_SetVariableWithParams: set var[6].
+ACM: Env_SetVariableWithParams (len=1): new data: RSDP 0x00000000000F2400 000024 (v02 BHYVE )
+ACPI: XSDT 0x00000000000F2480 00004C (v01 BHYVE  BVXSDT   00000001 INTL 20140828)00 
+ACM: InitCredentialEngine: Global credential set created, CS[10].
+
+ACPI: APIC 0x00000000000F2500 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)ACM: Env_SetVariableWithParams: set var[5].
+
+ACPI: FACP 0x00000000000F2A00 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)ACM: Env_SetVariableWithParams (len=1): new data: 
+ACPI: DSDT 0x00000000000F2C00 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)00 
+ACM: Env_SetVariableWithParams: set var[23].
+ACM: Env_SetVariableWithParams (len=1): new data: 
+ACPI: FACS 0x00000000000F2BC0 000040
+ACPI: FACS 0x00000000000F2BC0 00004001 
+ACM: Env_SetVariableWithParams: set var[24].
+
+ACPI: HPET 0x00000000000F2B40 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)ACM: Env_SetVariableWithParams (len=22): new data: 4f 63 74 20 33 31 20 32 
+ACPI: MCFG 0x00000000000F2B80 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)30 32 30 2c 20 30 30 3a 31 38 3a 31 35 00 
+ACM: Env_SetDataProvider: data provider *set* for var[25].
+
+ACPI: SSDT 0x00000000000F3800 00058A (v02 UVM    UVMCPUS  00000001 UVM  00000001)ACM: Env_SetDataProvider: data provider *set* for var[27].
+ACMFirstResponderKernelService: init: called, .
+
+ACPI: 2 ACPI AML tables successfully acquired and loadedACMRM-S: init: called, starting PersistentStore service.
+
+AppleACPICPU: ProcessorId=0 LocalApicId=0 Enabled
+AppleACPICPU: ProcessorId=1 LocalApicId=1 Enabled
+ACMRM-C: init: called, starting AccessoryCache service.
+AppleACPICPU: ProcessorId=2 LocalApicId=2 Enabled
+ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache size = 16 (default).
+AppleACPICPU: ProcessorId=3 LocalApicId=3 Enabled
+ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache expiration = 2592000 (default).
+Darwin Image4 Validator Version 3.1.0: Sat Oct 31 00:10:30 PDT 2020; root:AppleImage4-106.40.12~2159/AppleImage4/RELEASE_X86_64
+ACMRM: init: called, starting TRM service.
+ACMRM-A: init: called, starting TRM Analytics service.
+ACMKernelService: initValueFromBootArgAliasesUInt32: analytics collection period = 86400 (default).
+ACMKernelService: initValueFromBootArgAliasesUInt32: policy mode timeout = 259200 (default).
+IOAPIC: Version 0x11 Vectors 64:87
+ACPI: sleep states S5
+ACMRM-A: notifyStandardModeTimeoutChanged: called, value = 259200 (modified = YES).
+pci (build 00:20:21 Oct 31 2020), flags 0x20c3080
+[ PCI configuration begin ]
+HPET: probeHPET() failed
+[ PCI configuration end, bridges 1, devices 6 ]
+HID: Legacy shim 2
+Previous shutdown cause: 3
+ACMKernelService: initValueFromBootArgAliasesUInt32: (bounded) grace period timeout = 172800 (default).
+ACMRM-A: notifyGracePeriodTimeoutChanged: called, value = 172800 (modified = YES).
+ACMKernelService: initValueFromBootArgAliasesUInt32: enabled = 0 (default).
+ACMRM: _disableBy: [TRM ENABLED=NO] (mask=2, DISABLED BY: Def=YES* BtArg=NO LegHW=NO OSEnv=NO | MngCo=NO DwnOS=NO ChkBd=NO coGSw=NO).
+ACMRM: _disableBy: [TRM ENABLED=NO] (mask=2, DISABLED BY: Def=YES BtArg=NO* LegHW=NO OSEnv=NO | MngCo=NO DwnOS=NO ChkBd=NO coGSw=NO).
+AssertMacros: value (value: 0x0), ---, file: /AppleInternal/BuildRoot/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager-417.40.21/AppleCredentialManager/Services/ACMKernelService.cpp:182
+ACMRM: _disableBy: [TRM ENABLED=NO] (mask=a, DISABLED BY: Def=YES BtArg=NO LegHW=YES* OSEnv=NO | MngCo=NO DwnOS=NO ChkBd=NO coGSw=NO).
+AssertMacros: data (value: 0x0), 'disable-transport-rm' property not found, file: /AppleInternal/BuildRoot/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager-417.40.21/AppleCredentialManager/Services/ACMRestrictedModeKernelACMRM: _loadDisabledByOSEnvironment: disabled by OSEnvironment: NO.
+ACMRM: _disableBy: [TRM ENABLED=NO] (mask=a, DISABLED BY: Def=YES BtArg=NO LegHW=YES OSEnv=NO* | MngCo=NO DwnOS=NO ChkBd=NO coGSw=NO).
+ACMRM: _publishIOResource: AppleUSBRestrictedModeWithReason = 0.
+ACMRM: _mapAndPublishTRM: set TRM_PolicyTimeout = 259200.
+ACMRM: _mapAndPublishTRM: set TRM_PolicyReason = Unrestricted(0).
+ACMRM: _mapAndPublishTRM: sending kIOMessageServicePropertyChange(n=2) while DISABLED, TRM: 259200 U/0 4294967295 -/ff miss=ff (CUR: 259200 U/0 4294967295 -/ff).
+AppleCredentialManager: init: returning, result = true, instance = <ptr>.
+AppleCredentialManager: start: called, instance = <ptr>.
+ACMRM: _publishIOResource: AppleUSBRestrictedModeTimeout = 259200.
+AppleCredentialManager: start: started, instance = <ptr>.
+AppleCredentialManager: start: returning, result = true, instance = <ptr>.
+AppleKeyStore:321:0: starting (BUILT: Oct 31 2020 00:31:51)
+AppleKeyStore:491:0: _kernel_relay_enable = 0
+AppleKeyStore:545:0: _sep_enabled = 0
+AppleSSE::start called
+AssertMacros: value (value: 0x0),  file: /AppleInternal/BuildRoot/Library/Caches/com.apple.xbs/Sources/AppleSSE/AppleSSE-212.40.5/AppleSSE/AppleSSE.cpp, line: 47
+AppleSSE::start returning, result = 1
+virtual bool CoreAnalyticsHub::start(IOService *)::105:CoreAnalyticsHub start
+Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+MAC Framework successfully initialized
+apfs_module_start:2436: load: com.apple.filesystems.apfs, v1677.50.1, apfs-1677.50.1, 2020/10/30
+using 1024 buffer headers and 1024 cluster IO buffer headers
+000001.509514 AppleUSBLegacyRoot@: AppleUSBLegacyRoot::init: enabling legacy matching
+mcache: 4 CPU(s), 64 bytes CPU cache line size
+mbinit: done [96 MB total pool size, (64/32) split]
+dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+com.apple.AppleFSCompressionTypeDataless kmod start
+com.apple.AppleFSCompressionTypeZlib kmod start
+ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+ifnet_attach: Waiting for all kernel threads created for interface gif0 to get scheduled at least once.
+ifnet_attach: All kernel threads created for interface gif0 have been scheduled at least once. Proceeding.
+com.apple.AppleFSCompressionTypeDataless load succeeded
+com.apple.AppleFSCompressionTypeZlib load succeeded
+calling mpo_policy_init for ASP
+calling mpo_policy_initbsd for ASP
+ASP: NVRAM pointer initialized
+ASP: No recovery key set
+Security policy loaded: Apple System Policy (ASP)
+ifnet_attach: Waiting for all kernel threads created for interface stf0 to get scheduled at least once.
+ifnet_attach: All kernel threads created for interface stf0 have been scheduled at least once. Proceeding.
+Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOMedia</string><key>UUID</key><string ID="2">BE73606D-1A32-895D-9259-05ABDCC48486</string></dict>
+Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/scsi@3/AppleVirtIOPCITransport/AppleVirtIOBlockStorageDevice/IOBlockStorageDriver/Apple Inc. VirtIO Block Media/IOGUIDPartitionScheme/uvm@1
+BSD root: disk1s1, major 1, minor 3
+hfs: mounted uvm on device b(1, 3)
+ioqueue_depth = 128,   ioscale = 4
+BootCache: Root disk is an SSD, not caching
+load_init_program: attempting to load /sbin/launchd
+VM Swap Subsystem is ON
+ASP: AMFI pointer initialized
+UVM-PID1 up: start 2.463679 process-1 1.808832 init 2.037970 mounted 2.476172 services 2.491677 data 2.551503 
+dns: listening on /var/run/mDNSResponder, 0 servers
+ifnet_attach: All kernel threads created for interface en0 have been scheduled at least once. Proceeding.
+hfs: mounted uvmtest on device disk0s1
+ioqueue_depth = 128,   ioscale = 4
+disks: 2.659 disk0s1 on /Volumes/uvmtest
+_dlil_attach_flowswitch_nexus: en0 1500 1500
+net: en0 192.168.2.7/24 gateway 192.168.2.1 dns 192.168.2.1 lease 3600 s; ms: interface 55.4, up 1.7, dhcp 57.5, setup 22.3, all 145.4
+uvm-agent: shutdown requested by the host
+Kext loading now disabled.
+Kext unloading now disabled.
+Kext autounloading now disabled.
+Kernel requests now disabled.
+IOConsoleUsers: gIOScreenLockState 3, hs 0, bs 0, now 0, sm 0xe0000255
+IOPlatformHaltRestartAction -> AppleSMC
+syncing disks... Killing all processes 
+
+continuing
+hfs: unmount initiated on uvmtest on device disk0s1
+hfs: unmount initiated on uvm on device b(1, 3)
+done
+CPU halted
+ASP: ASP: shutting down
+ASP: System is shutting down, preventing further ASP upcalls
+ASP: ASP: shutting down, drained
+IOPlatformHaltRestartAction -> AppleSMC
+
+== 20B29.vmm.err
+vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/vm/vsock, guest_cid = 00000003
+/Users/runner/work/macos-uvm/macos-uvm/out/work/20B29/base/layer.cdr: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
+Error return from kevent change: Invalid argument
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+kcboot: kext list 203756 bytes, was 3782913 (27 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 144 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: 124 KB of the kernel's start stay in memory
+kcboot: the panic buffer isn't zeroed any more in 0 places
+kcboot: size of the library cache's region in vm_shared_region_lookup: 0 times
+kcboot: size of the library cache's region in vm_shared_region_enter: 0 times
+kcboot: 30 s in IOKitInitializeTime: 0 on the stack, 1 in registers
+kcboot: the wait for the clock's driver taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 1 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: the commpage gets its first write before its address is known
+kcboot: vm_page_bucket_count = 131072
+kcboot: preheat_min_bytes = 262144
+kcboot: kernel collection at 0x100000-0x3557000, boot_args at 0x3557000, 7 memory ranges, device tree 2532 bytes
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+rdmsr to register 0x1d9 on vcpu 2
+wrmsr to register 0x1d9(0) on vcpu 2
+rdmsr to register 0x1d9 on vcpu 3
+wrmsr to register 0x1d9(0) on vcpu 3
+vtblk: write to bad offset/size 44/1
+vtblk: write to bad offset/size 45/1
+vtblk: write to bad offset/size 46/1
+vtblk: write to bad offset/size 47/1
+vtblk: write to bad offset/size 44/1
+vtblk: write to bad offset/size 45/1
+vtblk: write to bad offset/size 46/1
+vtblk: write to bad offset/size 47/1
+vtnet: read from bad offset/size 36/1
+vtnet: read from bad offset/size 37/1
+vtnet: read from bad offset/size 38/1
+vtnet: read from bad offset/size 39/1
+vtnet: read from bad offset/size 40/1
