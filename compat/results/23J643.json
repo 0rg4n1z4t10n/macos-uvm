@@ -2,7 +2,7 @@
  "version": "14.8.10",
  "build": "23J643",
  "source": "installer",
- "when": "2026-12-25T08:04:36Z",
+ "when": "2026-12-25T08:11:42Z",
  "passed": false,
  "boots": [
   {
@@ -15,6 +15,5 @@
    "times": {}
   }
  ],
- "base_seconds": 372,
  "settings": "default"
 }
