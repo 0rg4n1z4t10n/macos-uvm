@@ -5,7 +5,7 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd -P) work=$(cd "$1" && pwd -P) rounds=${3:-10} failed=0
 [ -z "$2" ] || export UVM_VMM_CPU_MODEL=$2
-# Up to 10.13 serial=3 alone prints nothing: debug=8 opens the port.
+# Up to 10.14 serial=3 alone prints nothing: debug=8 opens the port.
 export UVM_VMM_STACK=1 RAW=1 MEM=${MEM:-4096} SECS=30
 mkdir -p "$work/packed"
 others=$(for i in $(seq 60); do echo "<dict><key>CFBundleIdentifier</key><string>org.uvm.usb$i</string><key>CFBundleVersion</key><string>1.0</string><key>_PrelinkBundlePath</key><string>/System/Library/Extensions/usb$i.kext</string><key>IOKitPersonalities</key><dict><key>usb</key><dict><key>CFBundleIdentifier</key><string>org.uvm.usb$i</string><key>IOClass</key><string>UVMAbsent$i</string><key>IOProviderClass</key><string>IOUSBDevice</string></dict></dict></dict>"; done)
@@ -13,7 +13,7 @@ others=$(for i in $(seq 60); do echo "<dict><key>CFBundleIdentifier</key><string
 printf '%s\n' org.uvm.moved com.apple.kpi.{bsd,iokit,libkern,mach} > "$work/kept.txt"
 
 try() {
-	local name=$1 folder=$2 args=$3 log status=0
+	local name=$1 folder=$2 args="debug=8 $3" log status=0
 	shift 3
 	log=$(env "$@" "$here/../boot/vmm-try.sh" "$folder" "$work/init" "$args" 2>&1) || status=1
 	if [ "$folder" = "$work/packed" ] && ! grep -q "UVM-KEXT started where it was linked for, 1" <<< "$log"; then status=1; fi
