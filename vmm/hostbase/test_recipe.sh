@@ -10,6 +10,7 @@ from() { local rc=0; "$here/hostbase.sh" from "$t/recipe.json" > "$t/out" 2>&1 |
 "$here/hostbase.sh" recipe small > "$t/recipe.json" 2> /dev/null
 python3 -c 'import json, sys; r = json.load(open(sys.argv[1])); assert r["kind"] == "host-recipe" and len(r["system"]) == len(r["kernel"]) == 64' "$t/recipe.json"
 from 0 "the same Mac"
+python3 -c 'import json, sys; p = sys.argv[1]; r = json.load(open(p)); json.dump(r, open(p, "w"), separators=(",", ":"))' "$t/recipe.json"; from 0 "JSON without spaces"
 echo other > "$t/guest/uvm-init"; from 0 "other guest programs"
 FAKE=24H300 from 3 "another build"
 echo other > "$KERNEL"; rm -rf "$CACHE"; from 3 "another kernel"; echo kernel > "$KERNEL"
