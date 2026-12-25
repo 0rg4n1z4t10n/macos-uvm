@@ -44,9 +44,11 @@ jobs:
       group: vmm-kernel-20  # a lost Mac holds its group for many minutes: count up with each session
       cancel-in-progress: false
     permissions:
+      actions: write
       contents: write  # logs go to vmm-logs/<run>-kernel
     uses: ./.github/workflows/mac-session.yml
     with:
       name: kernel
+      stream: memory
       dir: vmm/kernel/live
       firmware: firmware

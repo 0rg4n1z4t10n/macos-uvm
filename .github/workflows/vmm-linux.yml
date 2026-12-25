@@ -61,6 +61,8 @@ jobs:
 
   uvm-vmm-linux:
     name: Linux guest on uvm-vmm
+    needs: devices  # three runners at a time, not five
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -166,6 +168,8 @@ jobs:
 
   firmware:
     name: firmware on uvm-vmm
+    needs: uvm-vmm
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
