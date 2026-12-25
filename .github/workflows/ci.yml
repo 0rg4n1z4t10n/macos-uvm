@@ -242,6 +242,7 @@ jobs:
         run: |
           GIT=none bash runner/recovery/layer.sh "$RUNNER_TEMP/layer"
           runner/recovery/ci/layer-files.sh "$RUNNER_TEMP/layer" runner-layer-files.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sed 's/^/file: /' runner-layer-files.txt
       - uses: actions/upload-artifact@v4
         with:
           name: runner-layer-files
