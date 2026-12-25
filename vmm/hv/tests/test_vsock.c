@@ -25,6 +25,7 @@ struct ask { uint64_t len; uint32_t seed; } __attribute__((packed));
 
 extern const void *test_pci_de_vsock;
 static struct vm_dev *dev;
+static void test_many_open(void);
 static char dir[64];
 static double scale = 1;	/* for the sanitizers */
 
@@ -592,6 +593,163 @@ test_churn(void)
 	printf("  %.0f us per connection\n", (now_s() - t) / n * 1e6);
 }
 
+/*
+ * Hundreds of connections in each direction, all open and talking at the same
+ * time, then closed at once.
+ */
+#define CROWD 450
+#define PORT_CROWD 1300
+static int crowd_open, crowd_go, crowd_refused, crowd_reset;
+static double crowd_end;
+static unsigned long crowd_trips, crowd_slowest_ms;
+
+static void
+crowd_wait(void)
+{
+	STAT_ADD(crowd_open, 1);
+	while (!__atomic_load_n(&crowd_go, __ATOMIC_ACQUIRE))
+		msleep(5);
+}
+
+static size_t
+crowd_message(unsigned *seed, char *out)
+{
+	size_t len = 1 + (size_t)rand_r(seed) % (rand_r(seed) % 8 == 0 ? 3000 : 100);
+
+	usleep((useconds_t)rand_r(seed) % 10000);
+	pattern(*seed, 0, out, len);
+	return (len);
+}
+
+static void
+crowd_trip(double start)
+{
+	unsigned long ms = (unsigned long)((now_s() - start) * 1e3);
+
+	STAT_ADD(crowd_trips, 1);
+	if (ms > STAT(crowd_slowest_ms))
+		__atomic_store_n(&crowd_slowest_ms, ms, __ATOMIC_RELAXED);
+}
+
+static void *
+crowd_from_host(void *arg)
+{
+	unsigned seed = (unsigned)(uintptr_t)arg;
+	char out[3000], in[3000];
+	int fd;
+
+	/* The guest's listener takes 128 at a time and resets the others. */
+	while (fd = hconnect(PORT_ECHO), !hsend(fd, "x", 1) || hrecv(fd, in, 1) != 1) {
+		STAT_ADD(crowd_reset, 1);
+		close(fd);
+		msleep(10);
+	}
+	crowd_wait();
+	while (now_s() < crowd_end) {
+		size_t len = crowd_message(&seed, out);
+		double start = now_s();
+
+		CHECK(hsend(fd, out, len) && hrecv(fd, in, len) == len && memcmp(in, out, len) == 0);
+		crowd_trip(start);
+	}
+	close(fd);
+	return (NULL);
+}
+
+static void *
+crowd_from_guest(void *arg)
+{
+	unsigned seed = 10000 + (unsigned)(uintptr_t)arg;
+	char out[3000], in[3000];
+	struct gsock *s;
+	int err;
+
+	while (s = g_connect(PORT_CROWD, &err), err != 0) {
+		STAT_ADD(crowd_refused, 1);
+		g_close(s);
+		msleep(10);
+	}
+	crowd_wait();
+	while (now_s() < crowd_end) {
+		size_t len = crowd_message(&seed, out), got = 0;
+		double start = now_s();
+		long n;
+
+		CHECK(g_send(s, out, len) == (long)len);
+		for (; got < len; got += (size_t)n)
+			CHECK((n = g_recv(s, in + got, len - got)) > 0);
+		CHECK(memcmp(in, out, len) == 0);
+		crowd_trip(start);
+	}
+	g_close(s);
+	return (NULL);
+}
+
+/* The host's service for the guest's connections, a single thread. */
+static void *
+crowd_service(void *arg)
+{
+	int l = *(int *)arg, left = CROWD;
+	struct pollfd p[1 + CROWD] = { { .fd = l, .events = POLLIN } };
+	char buf[4096];
+	int n = 1;
+
+	while (left > 0) {
+		CHECK(poll(p, (nfds_t)n, -1) > 0);
+		for (int i = 1; i < n; i++) {
+			if (p[i].revents == 0)
+				continue;
+			ssize_t k = read(p[i].fd, buf, sizeof(buf));
+
+			if (k > 0) {
+				CHECK(hsend(p[i].fd, buf, (size_t)k));
+				continue;
+			}
+			close(p[i].fd);
+			p[i].fd = -1;
+			left--;
+		}
+		if (p[0].revents != 0) {
+			CHECK(n <= CROWD);
+			p[n] = (struct pollfd) { .fd = accept(l, NULL, NULL), .events = POLLIN };
+			CHECK(p[n++].fd >= 0);
+		}
+	}
+	return (NULL);
+}
+
+static void
+test_crowd(void)
+{
+	struct sockaddr_un un = { .sun_family = AF_UNIX };
+	pthread_t t[2 * CROWD], service;
+	struct guest_cfg cfg = guest_default;
+	int l = socket(AF_UNIX, SOCK_STREAM, 0);
+
+	cfg.rx_bufs = 128;
+	up(&cfg);
+	snprintf(un.sun_path, sizeof(un.sun_path), "%s/00000002.%08x", dir, PORT_CROWD);
+	/* What macOS allows at most. */
+	CHECK(bind(l, (struct sockaddr *)&un, sizeof(un)) == 0 && listen(l, 128) == 0);
+	CHECK(pthread_create(&service, NULL, crowd_service, &l) == 0);
+	for (size_t i = 0; i < nitems(t); i++)
+		CHECK(pthread_create(&t[i], NULL, i % 2 ? crowd_from_guest : crowd_from_host, (void *)(uintptr_t)i) == 0);
+	while (STAT(crowd_open) < 2 * CROWD)
+		msleep(5);
+	crowd_end = now_s() + 3;
+	__atomic_store_n(&crowd_go, 1, __ATOMIC_RELEASE);
+	for (size_t i = 0; i < nitems(t); i++)
+		pthread_join(t[i], NULL);
+	pthread_join(service, NULL);
+	printf("  %d open at once (tries refused by the host %d, by the guest %d), %lu round trips, the slowest %lu ms\n",
+	       2 * CROWD, crowd_refused, crowd_reset, crowd_trips, crowd_slowest_ms);
+	close(l);
+	unlink(un.sun_path);
+	check_idle("after a crowd");
+	/* There is room for as many again. */
+	test_many_open();
+}
+
 /* 1024 is the device's limit; past it clients are hung up on. */
 static void
 test_many_open(void)
@@ -1022,7 +1180,7 @@ test_repeated_request(void)
 static const struct { const char *name; void (*run)(void); } tests[] = {
 	T(early_client), T(early_client_gone), T(no_listener), T(no_answer),
 	T(no_rx_buffers), T(latency), T(bulk), T(window), T(slow_readers),
-	T(parallel), T(churn), T(many_open), T(reset), T(reset_connecting),
+	T(parallel), T(churn), T(many_open), T(crowd), T(reset), T(reset_connecting),
 	T(guest_connects), T(connect_in_traffic), T(output_after_close), T(client_leaves),
 	T(client_gone_told), T(bad_hellos), T(forward), T(malformed),
 	T(repeated_request),
