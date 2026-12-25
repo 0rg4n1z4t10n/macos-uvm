@@ -129,6 +129,19 @@ def text(a):
     return bytes.fromhex(r).split(b"\0")[0].decode("latin1") if len(r) % 2 == 0 and r[0] != "E" else "?"
 
 
+def names_in(a, depth=4):
+    """The texts that a dictionary of the kernel leads to."""
+    out, at = [], a | 0xffff800000000000
+    for i in range(0, 0x50, 16):
+        for v in read64(at + i) or ():
+            if not (v >> 40) & 0x7f or v & 1 << 55 == 0: continue
+            v |= 0xffff800000000000
+            t = text(v) if v else ""
+            if len(t) > 3 and t.isascii() and t.isprintable(): out.append(t)
+            elif depth > 1: out += names_in(v, depth - 1) if depth > 1 and v != at else []
+    return list(dict.fromkeys(out))[:12]
+
+
 def physical_or_virtual(a, n):
     r = cmd(f"m{a:x},{n:x}")
     return b"" if r[:1] == "E" else bytes.fromhex(r)
@@ -484,6 +497,8 @@ while time.time() < deadline:
             before = read64((reg(30) | 0xffff800000000000) - 16)
             slept[(key[1], reg(0), first_program, " ".join(f"{w >> k & 0xffffffff:08x}" for w in before for k in (0, 32)))] += 1
         if not seen[key] and len(seen) < 3000: print(f"{time.time() - start:7.2f} {key[0]} < " + " < ".join(key[1:]), flush=True)
+        if not seen[key] and any(m in kind[1] for m in MATCHES) and any("XART" in k or "KeyStore" in k for k in key):
+            print(f"        it waits for {names_in(reg(0))}, limit {reg(1):#x}, all of it: " + " < ".join(trace(24)), flush=True)
         seen[key] += 1
     step(pc)
 

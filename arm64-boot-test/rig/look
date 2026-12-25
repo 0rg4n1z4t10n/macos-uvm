@@ -1,3 +1,2 @@
-for l in SkyLight:SkyLight CoreDisplay:CoreDisplay QuartzCore:QuartzCore; do n=${l%:*}; for d in PrivateFrameworks Frameworks; do dyld_info -exports /System/Library/$d/$n.framework/$n 2>/dev/null; done | grep -iE "boot|login|freeze|progress|splash|firstframe|curtain|handoff" | awk -v n=$n '{print n, $NF}' | sort -u | head -120; done
-echo "== this Mac's own window server, after its start"
-sudo log show --last boot --info --style compact --predicate 'process == "WindowServer"' 2>/dev/null | head -4000 | grep -iE "boot|login|freeze|progress|timeout|timed|wait|first|display.*(on|state|power|ready)|begin|unblank" | cut -c1-260 | head -150
+clang -O1 -Wall -o /tmp/xref rig/xref.c && codesign -s - -f /tmp/xref 2> /dev/null
+/tmp/xref /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight 5 "deferring display configuration" "Performing deferred" "per-user display prefs-based" "set as loginwindow" 2>&1 | cut -c1-200 | head -260

@@ -1,7 +1,3 @@
 until uvm-window --ready
-ls -la /private/tmp /private/var/log | head -40; id; ps -axo user,pid,etime,command | grep -i "windowserver\|displaypolicy\|powerd\|hidd" | cut -c1-140
-cut -c1-230 /private/tmp/window-server | head -150
-uvm-where WindowServer displaypolicyd 2>&1 | grep -vE 'wqthread|workq|sigsuspend|_pthread_start|thread_start' | cut -c1-120 | head -150
-uvm-draw window; date
-sleep 45; date; cut -c1-230 /private/tmp/window-server | tail -n +150 | head -200
-uvm-draw window; uvm-window --picture /private/tmp/p; rm -f /private/tmp/p
+launchctl print system/com.apple.WindowServer | grep -v "^		\"" | cut -c1-160 | head -70; date
+for f in "SLSSetLoginwindowConnection 1 0" "SLSSetLoginwindowConnection 0 0"; do uvm-draw call $f; done; cut -c1-230 /private/tmp/window-server | head -50

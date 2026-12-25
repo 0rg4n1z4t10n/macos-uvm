@@ -1,0 +1,142 @@
+/* Says which functions of a loaded library of Apple's use a text, and who calls those. Prints names and places only.
+ * xref LIBRARY DEPTH TEXT... */
+#include <dlfcn.h>
+#include <mach-o/dyld.h>
+#include <mach-o/getsect.h>
+#include <mach-o/loader.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+static const struct mach_header_64 *h;
+static const uint32_t *code;
+static size_t words;
+static uint64_t *starts;
+static size_t nstarts;
+static int depth;
+
+static const void *part(const char *seg, const char *name, size_t *n) {
+    unsigned long len = 0;
+    const void *p = getsectiondata(h, seg, name, &len);
+    *n = len;
+    return p;
+}
+
+static void find_starts(void) {
+    const uint8_t *p = (const uint8_t *)(h + 1);
+    uint64_t text = 0, link = 0, link_off = 0, slide = 0;
+    const struct linkedit_data_command *f = NULL;
+    for (uint32_t i = 0; i < h->ncmds; i++, p += ((const struct load_command *)p)->cmdsize) {
+        const struct segment_command_64 *s = (const void *)p;
+        if (s->cmd == LC_SEGMENT_64 && !strcmp(s->segname, "__TEXT")) text = s->vmaddr, slide = (uint64_t)h - text;
+        if (s->cmd == LC_SEGMENT_64 && !strcmp(s->segname, "__LINKEDIT")) link = s->vmaddr, link_off = s->fileoff;
+        if (s->cmd == LC_FUNCTION_STARTS) f = (const void *)p;
+    }
+    const uint8_t *d = (const uint8_t *)(link + slide + f->dataoff - link_off), *end = d + f->datasize;
+    starts = malloc(f->datasize * sizeof *starts);
+    for (uint64_t at = (uint64_t)h; d < end;) {
+        uint64_t v = 0;
+        for (int shift = 0;; shift += 7) { v |= (uint64_t)(*d & 0x7f) << shift; if (!(*d++ & 0x80)) break; }
+        if (!v) break;
+        starts[nstarts++] = at += v;
+    }
+}
+
+static uint64_t function_of(uint64_t a) {
+    size_t lo = 0, hi = nstarts;
+    while (hi - lo > 1) { size_t m = (lo + hi) / 2; if (starts[m] <= a) lo = m; else hi = m; }
+    return starts[lo];
+}
+
+static const char *name(uint64_t a) {
+    static char line[300];
+    char cmd[80];
+    snprintf(cmd, sizeof cmd, "atos -p %d %#llx 2>/dev/null", getpid(), a);
+    FILE *f = popen(cmd, "r");
+    if (!f || !fgets(line, sizeof line, f)) strcpy(line, "?\n");
+    if (f) pclose(f);
+    line[strcspn(line, "\n")] = 0;
+    return line;
+}
+
+/* The places that lead to TO: calls, jumps and addresses made of two instructions. */
+static int users(uint64_t to, uint64_t *out, int room) {
+    int n = 0;
+    uint64_t page[32] = {0};
+    for (size_t i = 0; i < words && n < room; i++) {
+        uint32_t w = code[i];
+        uint64_t at = (uint64_t)(code + i);
+        if ((w & 0x7c000000) == 0x14000000) {
+            if (at + (uint64_t)((int64_t)((uint64_t)w << 38) >> 36) == to) out[n++] = at;
+        } else if ((w & 0x9f000000) == 0x90000000) {
+            int64_t p = (int64_t)(((uint64_t)(w >> 5 & 0x7ffff) << 2 | (w >> 29 & 3)) << 43) >> 31;
+            page[w & 31] = (at & ~0xfffull) + (uint64_t)p;
+        } else if ((w & 0x9f000000) == 0x10000000) {
+            int64_t p = (int64_t)(((uint64_t)(w >> 5 & 0x7ffff) << 2 | (w >> 29 & 3)) << 43) >> 43;
+            if (at + (uint64_t)p == to) out[n++] = at;
+        } else if ((w & 0xffc00000) == 0x91000000 && page[w >> 5 & 31] && page[w >> 5 & 31] + (w >> 10 & 0xfff) == to) out[n++] = at;
+    }
+    return n;
+}
+
+static void has_thirty(uint64_t f) {
+    const uint32_t *p = (const uint32_t *)f;
+    for (int i = 0; i < 1200 && (i == 0 || function_of((uint64_t)(p + i)) == f); i++) {
+        if ((p[i] & 0xffffffe0) == 0xd2958000) printf(" [30 s in ns at +%#x]", i * 4);
+        if ((p[i] & 0xffffffe0) == 0x1e67d000) printf(" [30.0 at +%#x]", i * 4);
+    }
+}
+
+static void up(uint64_t f, int level) {
+    static uint64_t seen[400];
+    static int n;
+    uint64_t at[40];
+    for (int i = 0; i < n; i++) if (seen[i] == f) return;
+    if (n < 400) seen[n++] = f;
+    if (level > depth) return;
+    int k = users(f, at, 40);
+    for (int i = 0; i < k; i++) {
+        uint64_t g = function_of(at[i]);
+        if (g == f) continue;
+        printf("%*s< %s", level * 2, "", name(at[i]));
+        has_thirty(g);
+        puts("");
+        up(g, level + 1);
+    }
+}
+
+int main(int argc, char **argv) {
+    if (argc < 4 || !dlopen(argv[1], RTLD_NOW)) return printf("no library: %s\n", dlerror()), 1;
+    depth = atoi(argv[2]);
+    for (uint32_t i = 0; i < _dyld_image_count(); i++) {
+        const char *n = _dyld_get_image_name(i), *a = strrchr(n, '/'), *b = strrchr(argv[1], '/');
+        if (!strcmp(a, b)) h = (const void *)_dyld_get_image_header(i);
+    }
+    size_t n;
+    code = part("__TEXT", "__text", &n);
+    words = n / 4;
+    find_starts();
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    for (int t = 3; t < argc; t++) {
+        const char *places[] = {"__oslogstring", "__cstring"};
+        for (int s = 0; s < 2; s++) {
+            const char *p = part("__TEXT", places[s], &n), *end = p + n;
+            for (; p && p < end; p += strlen(p) + 1) {
+                if (!strstr(p, argv[t])) continue;
+                printf("text \"%s\"\n", argv[t]);
+                uint64_t at[20];
+                int k = users((uint64_t)p, at, 20);
+                for (int i = 0; i < k; i++) {
+                    uint64_t f = function_of(at[i]);
+                    printf(" in %s", name(at[i]));
+                    has_thirty(f);
+                    puts("");
+                    up(f, 1);
+                }
+            }
+        }
+    }
+    return 0;
+}
