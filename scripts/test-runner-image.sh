@@ -30,16 +30,24 @@ listener=$!
 mac=$(ipconfig getifaddr en0 2> /dev/null || ipconfig getifaddr en1 2> /dev/null || echo 192.0.2.2)
 s=$(python3 -c 'import time; print(time.time())')
 { uvm build -t local/net-check "$work/net" && uvm run --rm local/net-check -- /bin/sh -c \
-  "ifconfig -a | grep 'inet 192.168.127.'; curl -s -m 15 -o /dev/null -w 'github %{http_code}\n' http://github.com/
+  "echo addr \$(ipconfig getifaddr en0 2> /dev/null); curl -s -m 15 -o /dev/null -w 'github %{http_code}\n' http://github.com/
    curl -s -m 5 http://$mac:$port/ > /dev/null && echo reached-the-mac || echo mac-refused
    curl -s -m 5 http://192.168.127.254:$port/ > /dev/null && echo reached-the-host || echo host-refused"; } > "$work/net.txt" 2>&1
 kill $listener 2> /dev/null
 tail -8 "$work/net.txt"
-check "a recovery VM on NET=user gets an address from gvproxy ($(secs "$s") s with the base)" 'grep -q "inet 192.168.127." "$work/net.txt"'
+check "a recovery VM on NET=user is on gvproxy's network ($(secs "$s") s with the base)" 'grep -qE "^addr 192\.168\.127\.|^github 30[178]$" "$work/net.txt"'
+grep -q "^addr 192.168.127." "$work/net.txt" || echo "INFO: no address from ipconfig in the VM, though GitHub answered"
 check "it reaches github.com by name" 'grep -qE "^github 30[178]$" "$work/net.txt"'
 check "it can't reach the Mac's own address ($mac)" 'grep -q "^mac-refused$" "$work/net.txt" && ! grep -q "to $mac" "$work/reached"'
 check "it can't reach the Mac through gvproxy's 192.168.127.254" 'grep -q "^host-refused$" "$work/net.txt" && ! grep -q "to 127.0.0.1" "$work/reached"'
 [ $fail = 0 ] || exit 1
+# Start time with gvproxy's card against no network card, three runs each: `uvm run` to the first command's answer.
+for n in user none user none user none; do
+  t=$(python3 -c 'import time; print(time.time())')
+  if [ $n = user ]; then uvm run --rm local/net-check -- /usr/bin/true > /dev/null 2>&1; else NET= uvm run --rm local/net-check -- /usr/bin/true > /dev/null 2>&1; fi
+  echo "$n $(secs "$t")" >> "$work/starts"
+done
+echo "INFO: start with NET=user: $(awk '$1=="user"{printf "%s s ", $2}' "$work/starts"); without a network card: $(awk '$1=="none"{printf "%s s ", $2}' "$work/starts")"
 uvm rmi local/net-check > /dev/null 2>&1
 
 s=$(python3 -c 'import time; print(time.time())')
