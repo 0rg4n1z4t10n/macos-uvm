@@ -61,6 +61,9 @@ On GitHub's Intel Macs, from the VMM's start to the first command's answer, star
 |---|---|---|---|
 | **Slow (46 ms)**, `uvm-mem` as it would be merged | 4.37, 5.08, 10.85, 3.43, 4.73 (median 4.73) | 1.76, 1.91, 2.60, 1.49, 1.76 (median 1.76) | `554.log` on `vmm-logs/51785132709-kernel` |
 | The same Mac, waiting for a layer with the Mac's clang (the starts of the fixed job) | 2.83, 2.20 | 6.43, 1.74 | the same. Of the 6.43 s, 2.44 are our VMM's, see below |
+| Average (43 ms), `uvm-mem` as it would be merged, each block looked through before its use | | 2.39, 1.24, 1.18, 1.58, 1.43, 1.46, 1.37 (median 1.43); two more with `uvm-mem-dirty` 1.93, 1.71 | `555.log`, same run, next Mac |
+| The same Mac, no `uvm-mem`; one that ended after the start; one that never answers | 2.68 | 1.53; 4.57, of it 0.61 waiting | `555.log`, `keeper_gone` |
+| The same Mac, `uvm-mem` with only 474 MB, VMMs killed one after the other, blocks looked through | | 4.16, 3.03, 4.41, 2.71 (median 3.60) | `556.log` |
 | Quick, the VMM's own blocks | 1.73, 1.88, 1.86 | 0.97, 0.96, 1.39 | `543-lost4.log` |
 | Average, `uvm-mem` | 2.24, 2.14, 2.39 | 1.16, 1.00, 1.06 | `543.log` |
 | Quick to average, `uvm-mem`, no `new` beside it | | 0.92, 1.15, 1.17, 1.23, 1.33, 1.38, 1.57, 1.80, 1.86, 1.96 (median 1.36) | `546.log` |
@@ -72,10 +75,11 @@ On GitHub's Intel Macs, from the VMM's start to the first command's answer, star
 
 The ten of `546` were meant to compare two settings, but the change found no place in Apple's kernel, so all ten are the same start. Their two halves have medians of 1.23 and 1.57 s: with five starts each, a difference of 0.3 s means nothing.
 
-Two Macs were lost in 68 VM starts with `uvm-mem` (`543`, `544`, `546`, `549`, `551` and `552` on `vmm-logs/51777344050-kernel`, `554` and `555` on `vmm-logs/51785132709-kernel`): after 17 and after 16 VMs of their sessions, with and without `uvm-mem`. The cause isn't known. Without it, the count of 24 December was about one in 13 (`docs/what-runs-where.md`).
+Two Macs were lost in 83 VM starts with `uvm-mem` (`543`, `544`, `546`, `549`, `551` and `552` on `vmm-logs/51777344050-kernel`, `554` to `556` on `vmm-logs/51785132709-kernel`): after 17 and after 16 VMs of their sessions, with and without `uvm-mem`. The cause isn't known. Without it, the count of 24 December was about one in 13 (`docs/what-runs-where.md`).
 
 The start of 6.43 s: 2.03 s went by until the kernel was in memory, against 0.11 to 0.26 s in the starts looked at beside it, and everything after it was slow too (0.31 s to prepare the kernel, 0.05 otherwise). It came right after the test had written its layer disk, when macOS had thrown files out of memory and written others.
-So most likely the kernel's file came from the disk. `uvm-mem` had memory left at that time (it ran out in the job, after 810 MB), and no wait for it ran into its limit of one second; shorter waits weren't logged. Now each over 20 ms is, and kcboot says how long memory and file took.
+That may have been the kernel's file coming from the disk, or memory: the log can't tell. `uvm-mem` had blocks left (it ran out in the job, after 810 MB), and no wait for it ran into its limit of one second; shorter waits weren't logged. Now each over 20 ms is, and kcboot says how long memory and file took.
+The first start of `556` had a like delay, 1.33 s until the kernel was in memory. There it was memory, 4,376 ms over four threads against 138 to 420 in the other starts, and 28 ms for the file. No answer of `uvm-mem` took over 20 ms, so the time went into the blocks' first use by the VMM, most likely while it looked through them, which a start without the test doesn't do. Why it was so slow just then isn't known.
 
 One fixed job (`job` in `trace.sh`): 1,000 MB used for the first time, then 12 C files compiled and linked with the Mac's own clang from a layer.
 
@@ -105,7 +109,9 @@ One fixed job (`job` in `trace.sh`): 1,000 MB used for the first time, then 12 C
 - The test is `vmm/hv/tests/kept.c`, on a Mac: a process fills all blocks with four threads, is killed while they write, and the next one, started at once, looks for anything but zeroes. Passed on 25 December (`547` and `549`): 13 rounds of up to 522 blocks, 3 of them in `549` after a process or after a VM that had filled 1,000 MB, found only zeroes. The counter-check with a `uvm-mem` that doesn't clear (`build/uvm-mem-dirty`) was caught both times: 528 of 528 blocks not empty after a process, 528 of 530 after a VM.
 - From VM to VM (`551.log` on `vmm-logs/51777344050-kernel`, `vm_to_vm`): seven VMs in a row, each filling 1,000 MB, and the VMM of the next looked through every block before its guest got it. 3,118 blocks in six rounds, none with anything in it. The counter-check with `uvm-mem-dirty` found 620 of 625.
   Two of the VMs were powered off about 3 s into filling, after 269 and 345 blocks; what they left was looked for by the next one, which took 628 and 627. One VM started right after the one before, most likely while `uvm-mem` still cleared.
-  Up to 63 blocks of the second one stopped may not have been handed out again (`uvm-mem` held 703 and lends the first free ones), so for these it's the code that says they were cleared, not the test. A VMM that ends by SIGKILL while its VM fills memory is tried in `556`, last, as a killed one can hang the Mac; `uvm-mem` gets its blocks back only when the process is really gone.
+  Up to 63 blocks of the second one stopped weren't handed out again.
+- The same with the code as it would be merged (`555.log` on `vmm-logs/51785132709-kernel`): 2,304 blocks in six rounds, none with anything in it, among them all 452 after each of the two VMs that were stopped while they filled memory. `uvm-mem-dirty`: 451 of 452.
+- VMMs ended by SIGKILL while their VMs filled memory (`556.log`, `kill_rounds`): three in a row, each gone within a second, and the next VM found 0 of 202, 0 of 176 and 0 of 237 blocks not empty. `uvm-mem` held 237 and lends the first free ones: after the first and the third kill the next VM saw all that the killed one had had (160 and 192), after the second 176 of 224, the rest one VM later.
 - What is left: the memory stays wired as long as `uvm-mem` runs, VM or not.
 
 ## What `uvm` has to do
@@ -133,7 +139,7 @@ None of this is written yet. What is marked "tried" is what the tests here do; t
 
 **Freeing it**
 
-- SIGTERM ends `uvm-mem`, and the Mac has what isn't lent back at once. What a running VM has stays with this VM until it ends, then macOS takes it back and clears it itself before anyone else gets it. `554` tries it with a running VM.
+- SIGTERM ends `uvm-mem`, and the Mac has what isn't lent back at once. What a running VM has stays with this VM until it ends, then macOS takes it back and clears it itself before anyone else gets it. Tried with a running VM: it kept its 384 MB, filled 600 MB more without a wrong page, and took plain memory for it (`555`).
 - When the owner turns the setting off, `uvm` ends it. Smaller or larger: end it and start it again, best with no VM running.
 - If it ends by itself, VMs go on with plain memory. Starting it again later gets fewer blocks.
 
@@ -141,6 +147,6 @@ None of this is written yet. What is marked "tried" is what the tests here do; t
 
 - `uvm-mem` gives nothing back by itself. Wired memory can't be compressed or swapped, so everything else on the Mac has that much less: macOS compresses and swaps the other programs earlier, and may end some.
 - It takes all it's asked for as long as macOS finds 2 MB pages, without looking at what the others need. So `uvm` should refuse amounts that leave the Mac less than its VMs and macOS need, 4 GB beside the VMs for example.
-- A VM waits for `uvm-mem` half a second in all (`PATIENCE` in `vmm_keeper.c`; answers within 20 ms don't count), then takes plain memory for the rest of its life and says so. Until 25 December, 13:45 UTC it could wait one second for each 64 MB.
+- A VM waits for `uvm-mem` half a second in all (`PATIENCE` in `vmm_keeper.c`; answers within 20 ms don't count), then takes plain memory for the rest of its life and says so. Tried with a stopped `uvm-mem`: 0.6 s. Until 25 December, 13:45 UTC it could wait one second for each 64 MB.
 - A VM that finds no plain memory either is in the same place as any VM today.
 - That's why it's for build machines and not a default. If it should ever run on a Mac that somebody works at, `uvm-mem` first has to listen for macOS's memory warnings and give back what isn't lent. Not written.

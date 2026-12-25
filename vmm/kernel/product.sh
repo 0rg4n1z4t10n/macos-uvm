@@ -1,5 +1,5 @@
 # Sourced by live scripts in place of trace.sh: the same from the VMM branch's tree with uvm-mem.patch, as it would be merged. BASE is the commit the patch is made for.
-BASE=e9200e2f591b54b5ea50c28f6d00329739ffe274
+BASE=a5fa969d8a8254722874c904466904020be22202
 product=$OUT/product
 if [ ! -f "$product/.patched" ]; then
   rm -rf "$product"; git -C "$GITHUB_WORKSPACE" worktree prune

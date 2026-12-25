@@ -32,10 +32,10 @@ index d1b6e344..25add0fc 100755
  done
  if ls tools/*.c > /dev/null 2>&1; then
 diff --git a/vmm/ci/direct-boot.sh b/vmm/ci/direct-boot.sh
-index 2debd98a..d5d531ba 100755
+index a4520475..06954b18 100755
 --- a/vmm/ci/direct-boot.sh
 +++ b/vmm/ci/direct-boot.sh
-@@ -22,6 +22,7 @@
+@@ -25,6 +25,7 @@
  # its own, VMDIR/disk.img, new at each start, as the guest writes to it; disks at ahci-hd; NETDEV (e1000; virtio-net from 10.15 on); no vsock but
  # LINE=1, a disk that carries the agent's stream (guest/agent_line.c; uvmctl.py --vsock VMDIR finds it); of the changes to the kernel only
  # FRESH_MEMORY; and up to 10.12 UVM_VMM_CPU_MODEL=306a9, a processor that these kernels know. What is set in the environment stays.
@@ -44,7 +44,7 @@ index 2debd98a..d5d531ba 100755
  # with mkbase.sh's SECURE=1 it adds uvm.launchd=1, so Apple's launchd runs amfid and the other services that the checks need).
  set -euo pipefail
 diff --git a/vmm/hv/Makefile b/vmm/hv/Makefile
-index bfe89762..c91a5941 100644
+index 925724ed..addb5623 100644
 --- a/vmm/hv/Makefile
 +++ b/vmm/hv/Makefile
 @@ -23,7 +23,7 @@ ifeq ($(shell uname -s)$(ZIG),Linux)
@@ -79,10 +79,10 @@ index bfe89762..c91a5941 100644
  build/uvm-vmm: ../launcher/main.swift
  	@mkdir -p build
 diff --git a/vmm/hv/README.md b/vmm/hv/README.md
-index 24770635..36b5180a 100644
+index 20cfdc52..7da35826 100644
 --- a/vmm/hv/README.md
 +++ b/vmm/hv/README.md
-@@ -40,3 +40,27 @@ unchanged and off means one test per VM entry and exit. FILE is written as the V
+@@ -86,3 +86,27 @@ unchanged and off means one test per VM entry and exit. FILE is written as the V
  runs, so a killed VM loses at most the last 100 ms. `../tools/kprof.py` reads it
  and finds function names in a Kernel Debug Kit; its header describes the format.
  `src/lib/uvm_prof.c` explains how ticks are attributed.
@@ -359,7 +359,7 @@ index 1c3a8b78..ee96c915 100644
  void vmm_mem_free(uint64_t gpa, size_t size, void *object);
  void vmm_mem_protect(uint64_t gpa, size_t size);
 diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
-index d2a19d94..c2ffeed1 100644
+index 4e587e41..a6ff335e 100644
 --- a/vmm/hv/src/lib/firmware/kcboot.c
 +++ b/vmm/hv/src/lib/firmware/kcboot.c
 @@ -39,6 +39,7 @@
@@ -370,7 +370,7 @@ index d2a19d94..c2ffeed1 100644
  #include <xhyve/firmware/kcboot.h>
  #include <xhyve/firmware/kcprep.h>
  #include <xhyve/firmware/kctrim.h>
-@@ -1218,14 +1219,21 @@ watch(const uint8_t *kc, size_t kc_size, const char *names)
+@@ -1219,14 +1220,21 @@ watch(const uint8_t *kc, size_t kc_size, const char *names)
  		pthread_detach(thread);
  }
  
@@ -392,14 +392,14 @@ index d2a19d94..c2ffeed1 100644
  }
  
  /* Most of the time goes into the host's page faults on new memory, which several threads can take at once. */
-@@ -1462,6 +1470,7 @@ kcboot(void)
+@@ -1511,6 +1519,7 @@ kcboot(void)
  	for (int i = 0; i < COPY_THREADS; i++)
  		if (copier[i] != 0)
  			pthread_join(copier[i], NULL);
 +	fprintf(stderr, "kcboot: %.0f ms for memory and %.0f ms for the file, all threads together\n", (double)copy_us[0] / 1e3, (double)copy_us[1] / 1e3);
+ 	if (prelink != NULL && getenv("UVM_VMM_NOT_LOADED") != NULL)
+ 		not_loaded(prelink, getenv("UVM_VMM_NOT_LOADED"));
  	/* UVM_VMM_LINKEDIT=0 leaves __LINKEDIT out, so the kernel has nothing to free there. */
- 	if (link_size != 0) {
- 		const char *why = "as usual";
 diff --git a/vmm/hv/src/lib/vmm/intel/vmx.c b/vmm/hv/src/lib/vmm/intel/vmx.c
 index 434e3be0..b1c9cf6a 100644
 --- a/vmm/hv/src/lib/vmm/intel/vmx.c
@@ -883,27 +883,27 @@ index 00000000..ddd90e8f
 +	return bad != 0 || most == 0;
 +}
 diff --git a/vmm/hv/tests/run.sh b/vmm/hv/tests/run.sh
-index e96cfddb..141e8de2 100755
+index 382344b9..5b6cd35e 100755
 --- a/vmm/hv/tests/run.sh
 +++ b/vmm/hv/tests/run.sh
 @@ -20,7 +20,7 @@ warn="-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare"
  # The VMM's own Makefile leaves these off too.
  vmm_warn="-w"
  inc="-I$here/shim -I$hv/linux/include -isystem $hv/src/include"
--units=${UNITS:-"vsock publish console block map ahci callout chips mevent uart board insn vmx kcprep ready net_vmnet net_tap"}
-+units=${UNITS:-"vsock publish console block map ahci callout chips mevent uart board insn vmx kcprep ready blocks keeper net_vmnet net_tap"}
- targets="virtio_blk virtio_rnd virtio_net virtio_console virtio_sock ahci_hd ahci_cd board chipset insn"
+-units=${UNITS:-"vsock publish fs console block map ahci disks callout chips mevent uart board insn vmx kcprep ready net_vmnet net_tap"}
++units=${UNITS:-"vsock publish fs console block map ahci disks callout chips mevent uart board insn vmx kcprep ready blocks keeper net_vmnet net_tap"}
+ targets="virtio_blk virtio_rnd virtio_net virtio_console virtio_sock virtio_fs fuse ahci_hd ahci_cd board chipset insn"
  
  sources() {
-@@ -37,6 +37,8 @@ sources() {
-     test_block) t="testvm.c test_block.c"; v="$virtio pci_virtio_block.c block_if.c block_map.c md5c.c"; d="" ;;
+@@ -38,6 +38,8 @@ sources() {
+     test_block) t="testvm.c test_block.c"; v="$virtio pci_virtio_block.c block_if.c block_map.c block_cow.c md5c.c"; d="" ;;
      test_kcprep) t="test_kcprep.c"; v="firmware/kcprep.c"; d="" ;;
      test_ready) t="test_ready.c"; v="firmware/ready.c"; d="" ;;
 +    test_blocks) t="test_blocks.c"; v=""; d="-I$here/shim-mach -I$hv/src/include -Wno-unused-function" ;;
 +    test_keeper) t="test_keeper.c"; v=""; d="-I$here/shim-mach -I$hv/src/include" ;;
-     test_map) t="test_map.c"; v="block_map.c"; d="" ;;
-     test_ahci) t="testvm.c test_ahci.c"; v="pci_ahci.c block_if.c block_map.c md5c.c"; d="" ;;
-     test_board) t="board.c test_board.c"; v="$board"; d="" ;;
+     test_map) t="test_map.c"; v="block_map.c block_cow.c"; d="" ;;
+     test_ahci) t="testvm.c test_ahci.c"; v="pci_ahci.c block_if.c block_map.c block_cow.c md5c.c"; d="" ;;
+     test_disks) t="testvm.c test_disks.c"; v="$virtio pci_virtio_block.c pci_ahci.c block_if.c block_map.c block_cow.c md5c.c"; d="" ;;
 diff --git a/vmm/hv/tests/shim-mach/mach/mach.h b/vmm/hv/tests/shim-mach/mach/mach.h
 new file mode 100644
 index 00000000..81343bd3
