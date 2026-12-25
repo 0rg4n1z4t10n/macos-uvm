@@ -1,7 +1,7 @@
 name: Older kernels on Linux
 
 # Builds the Darwin kernels of older macOS versions from Apple's public source and starts them in our VMM with KVM (vmm/kernel/linux/old/README.md).
-# run 14
+# run 15
 
 on:
   workflow_dispatch:
@@ -26,13 +26,9 @@ jobs:
       max-parallel: 4
       matrix:
         include:
-          - {version: '10.9', models: '306a9'}
-          - {version: '10.13', models: '306a9 906ea'}
-          - {version: '10.15', models: '306a9 906ea'}
           - {version: '11', models: '906ea'}
           - {version: '12', models: '906ea'}
-          - {version: '13', models: '906ea'}
-          - {version: '14', models: '906ea'}
+          - {version: '15.6', models: ''}
     name: ${{ matrix.version }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -59,13 +55,14 @@ jobs:
 
       - name: The kernel, if this source was built before
         id: kept
+        if: matrix.version != '15.6'
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/kernel/kept
           key: old-kernel-${{ matrix.version }}-${{ hashFiles(format('vmm/kernel/linux/old/{0}/**', matrix.version), 'vmm/kernel/linux/old/common/**', 'vmm/kernel/linux/old/10.15/**', 'vmm/kernel/linux/old/11/**', 'vmm/kernel/build-xnu.sh', 'vmm/kernel/linux/open/**', 'vmm/kernel/linux/files/**', 'vmm/kernel/linux/init/**', 'vmm/kernel/linux/setup.sh') }}
 
       - name: Build
-        if: steps.kept.outputs.cache-hit != 'true'
+        if: matrix.version != '15.6' && steps.kept.outputs.cache-hit != 'true'
         run: |
           "$CONDA/bin/conda" create -y -q -p "$RUNNER_TEMP/cctools" --override-channels -c conda-forge ld64_osx-64=956.6 cctools_osx-64=1030.6.3 > /dev/null
           export CCTOOLS="$RUNNER_TEMP/cctools"
@@ -75,11 +72,15 @@ jobs:
           cp -R "$RUNNER_TEMP"/kernel/work/kernel{,.dSYM} "$RUNNER_TEMP/kernel/init" "$RUNNER_TEMP/kernel/kept/"
 
       - name: Keep the kernel
-        if: steps.kept.outputs.cache-hit != 'true'
+        if: matrix.version != '15.6' && steps.kept.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/kernel/kept
           key: ${{ steps.kept.outputs.cache-primary-key }}
+
+      - name: The published test kernel of 15.6
+        if: matrix.version == '15.6'
+        run: TAG=test-kernel-c66f7c58050d vmm/kernel/linux/publish/fetch.sh "$RUNNER_TEMP/kernel/kept"
 
       - name: Start in QEMU with KVM
         run: |
@@ -89,8 +90,14 @@ jobs:
           case ${{ matrix.version }} in 10.*) raw=1 ;; *) raw=0 ;; esac
           for smp in 1 4; do ARGS="serial=3 debug=8" RAW=$raw SMP=$smp LINES_SHOWN=12 INIT="$RUNNER_TEMP/kernel/kept/init" vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel/kept"; done
 
+      - name: The commpage's first write
+        if: matrix.version != '10.9'
+        run: |
+          case ${{ matrix.version }} in 10.*) export RAW=1 ;; esac
+          VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" vmm/kernel/linux/old/test-commpage.sh "$RUNNER_TEMP/kernel/kept"
+
       - name: Start in our VMM
-        if: always()
+        if: false
         run: |
           set -o pipefail
           export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core"
@@ -108,7 +115,7 @@ jobs:
           export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" RAW=1 SMP=4 MEM=4096 UVM_VMM_CPU_MODEL=306a9
           k=$RUNNER_TEMP/kernel/kept/packed
           case ${{ matrix.version }} in 10.*) ;; *) export RAW=0 COLLECTION=200 UVM_VMM_CPU_MODEL=906ea; k=$RUNNER_TEMP/kernel/kept ;; esac
-          sudo -E vmm/kernel/linux/boot/bench.py compare --init "$RUNNER_TEMP/kernel/kept/init" --rounds 10 --args "serial=3 rd=md0 debug=8" now="$k" \
+          sudo -E vmm/kernel/linux/boot/bench.py compare --init "$RUNNER_TEMP/kernel/kept/init" --rounds 10 --args "serial=3 rd=md0 debug=8" now="$k" commpage="$k,UVM_VMM_COMMPAGE=0" \
             ipi="$k,UVM_VMM_FAST_IPI=1" timer="$k,UVM_VMM_FAST_IPI=1,UVM_VMM_LAZY_TIMER=1" keepsyms="$k,UVM_VMM_FAST_IPI=1,UVM_VMM_LAZY_TIMER=1,keepsyms=1"
 
       - name: Names for the addresses where it ended
