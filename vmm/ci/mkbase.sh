@@ -7,7 +7,9 @@
 # image again with it (WARMLIST=0: not). Commit the new list.
 # LIBNETWORK=1, CACHE_HASHES and WARM go on to hostbase.sh (vmm/hostbase/hostfs.c, base-spec.sh); they apply to HFS+.
 # SECURE=1 makes a base for UVM_VMM_SECURE=1: the library cache signed in one part with hashes for all of it, and libnetwork as Apple made it
-# (CACHE_HASHES=all LIBNETWORK=1, HFS+); DIR/secure-base says so. Our process 1 and our signature on the cache stay (docs/boot-decisions.md, S6, S10).
+# (CACHE_HASHES=all LIBNETWORK=1, HFS+), and launchd jobs for Apple's services that a start with the checks on needs: configd names the network
+# card, mDNSResponder looks names up, amfid, trustd and dirhelper check developers' programs (recovery/jobs.sh, needs python3). DIR/secure-base
+# says so. Our process 1 and our signature on the cache stay (docs/boot-decisions.md, S6, S10).
 # direct-boot.sh patches NETKEY into its own copy of boot.kc. Needs sudo.
 # PREBUILT=1 uses the guest programs and hostfs already built (an installed tree); VOLUMES=CMD lists a disk's APFS
 # volumes in place of recovery/volumes.py, so that neither make nor python3 is needed.
@@ -34,8 +36,10 @@ kc=$(sudo find "$pre" -path "*/boot/System/Library/KernelCollections/BootKernelE
 [ -n "$kc" ] || { echo "no kernel collection in BaseSystem.cdr" >&2; exit 1; }
 sudo cp "$kc" boot.kc.src && sudo chown "$(id -u)" boot.kc.src
 sudo mount -t apfs -o rdonly,nobrowse "/dev/$(echo "$vols" | awk -F'\t' '$2 != "Preboot" {print $1; exit}')" "$mnt"
+secure_jobs='amfid|MobileFileIntegrity|trustd|dirhelper|configd|mDNSResponder|notifyd|syslogd|logd|cfprefsd|opendirectoryd|securityd|securityd_service|diskarbitrationd|coreservicesd|secinitd|containermanagerd|UserEventAgent'
 image() {
-  sudo env ROOT="$mnt" KERNEL="$out/boot.kc.src" ${LIBNETWORK:+LIBNETWORK=$LIBNETWORK} ${CACHE_HASHES:+CACHE_HASHES=$CACHE_HASHES} ${WARM:+WARM=$WARM} "$here/../hostbase/hostbase.sh" image "$out/hfs" recovery
+  [ "${SECURE:-}" = 1 ] && sudo env KEEP="$secure_jobs" JOB=agent "$here/../recovery/jobs.sh" "$mnt" "$out/jobs" > "$out/jobs.spec" && EXTRA=$out/jobs.spec
+  sudo env ROOT="$mnt" KERNEL="$out/boot.kc.src" ${EXTRA:+EXTRA=$EXTRA} ${LIBNETWORK:+LIBNETWORK=$LIBNETWORK} ${CACHE_HASHES:+CACHE_HASHES=$CACHE_HASHES} ${WARM:+WARM=$WARM} "$here/../hostbase/hostbase.sh" image "$out/hfs" recovery
   sudo chown -R "$(id -u)" "$out/hfs"
   mv hfs/disk.img hfs/image.json hfs/sources.sha256 . && mv hfs/boot.kc boot.kc && rm -rf hfs
   sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' image.json | head -1 > boot-uuid

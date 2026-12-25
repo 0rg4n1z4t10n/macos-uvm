@@ -699,7 +699,7 @@ A release should be checked once on a normal Mac, or in a VM with all of it on, 
 | It switches back | It doesn't yet |
 |---|---|
 | S1: SIP on, all of it | S3: the check of Apple's signature on the kernel |
-| S5: `NETKEY` is ignored. Nothing in the base can name the network card then, so the VM has **no network** | S4: the random kernel address |
+| S5: `NETKEY` is ignored. On a disk made with `mkbase.sh`'s `SECURE=1`, start scripts add `uvm.net=0 uvm.launchd=1`: Apple's launchd takes over as soon as our services run, and Apple's `configd` names the card and gets the address, `mDNSResponder` looks names up (jobs from `recovery/jobs.sh`, our agent kept as a job). On any other disk nothing can name the card, so the VM has **no network** | S4: the random kernel address |
 | AMFI decides about each program as on a Mac: the VMM doesn't add `amfi_get_out_of_my_way=1`, its default since 25 Dec (`UVM_VMM_AMFI=1` does the same alone) | S2, S6, S7, S9 and S10 are part of the disk image. `SECURE=1` for `mkbase.sh` makes the HFS+ disk with `CACHE_HASHES=all LIBNETWORK=1` (S7 and S9, and a signature in one part) and marks it with `secure-base`; a secure start on a disk without that mark says which checks stay off and goes on. Apple's own signature needs an APFS disk with `RESIGN=0`, Apple's launchd `PID1=` |
 | S11: no page records put off, so the limit for locked memory stays Apple's | S8: left as it is, as the check is back on before the first command; so the default disk starts with it too |
 | S12 | |

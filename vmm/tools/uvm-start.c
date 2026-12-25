@@ -13,6 +13,7 @@
  *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
  *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
+ *   UVM_VMM_SECURE=1      on a base made with mkbase.sh's SECURE=1 adds uvm.net=0 uvm.launchd=1: Apple's launchd, configd and mDNSResponder run the network
  *   UVM_VMM_SECURE=1      the stock kernel's security checks (docs/boot-decisions.md, "Security checks"); NETKEY is then ignored
  *   EVENTS_FD=N           stay the VMM's parent and write one JSON line per event to descriptor N:
  *                         {"event":"started","pid":P,"time":T} and {"event":"exited","code":C,"signal":S,"time":T}
@@ -205,7 +206,8 @@ main(int argc, char **argv)
 	snprintf(src, sizeof(src), "%s", image);
 	*strrchr(src, '/') = '\0';
 	snprintf(path, sizeof(path), "%s/secure-base", src);
-	if (secure != NULL && strcmp(secure, "1") == 0 && access(path, F_OK) != 0)
+	int secure_base = secure != NULL && strcmp(secure, "1") == 0 && access(path, F_OK) == 0;
+	if (secure != NULL && strcmp(secure, "1") == 0 && !secure_base)
 		fprintf(stderr, "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only "
 		    "and libnetwork stays changed (S7, S9)\n");
 
@@ -337,8 +339,8 @@ main(int argc, char **argv)
 	const char *bootargs = getenv("BOOT_ARGS"), *more = getenv("MORE_BOOT_ARGS");
 	if (bootargs == NULL)
 		bootargs = atoi(cpus) <= 1 ? "serial=0" : fast;
-	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s", vmdir, uuid, bootargs,
-	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "");
+	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s%s", vmdir, uuid, bootargs,
+	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "", secure_base ? " uvm.net=0 uvm.launchd=1" : "");
 	args[n++] = "-f"; args[n++] = kcarg;
 	args[n] = NULL;
 
