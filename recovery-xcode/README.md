@@ -35,18 +35,23 @@ right; the wallpaper and two widgets were missing on the first screenshot.
 
 Seen in the booted VM unless marked. Disk is what the addition holds; on the
 user's own Mac a map of the Mac's files (below) copies none of it. Start is the
-VM's time to the first command, to be measured by `live/509.sh`.
+VM's time to the first command, with 4 GB of memory.
 
-| Needed for | Can Recovery take it? | How | Disk | Start |
+| Needed for | Can Recovery take it? | How | Disk | VM's start, to the first command |
 |---|---|---|---|---|
-| Compilers, linker | already works | Xcode on its own disk | 4.4 GB | open |
-| xcodebuild and its plug-ins | yes | full macOS's library cache, `added.txt` | 5.0 GB in place of 0.9, and 0.28 GB | open |
-| App for iPhone, unsigned, with storyboard and asset catalog | yes, 348 s | same, plus CoreSimulator and an iOS runtime | 30 MB, 20.7 GB | open |
-| Simulator service without a login session | yes | launchd with Recovery's own jobs | under 1 MB | 0 until launchd is asked for, then about 12 s with all jobs (first-process thread's figure) |
-| iPhone Simulator up to the home screen without a GPU | yes, drawn in software | iOS runtime and its cache on local disks | 3.7 GB | open |
-| Simulator build, unit tests, UI tests | not tried yet | - | - | - |
-| Signing | not tried yet | - | - | - |
+| Recovery itself | - | - | 2.2 GB | 2.9 to 5.9 s, three starts |
+| Compilers, linker | already works | Xcode on its own disk | 11.6 GB with the iOS and macOS SDKs | in the last row |
+| xcodebuild and its plug-ins | yes | full macOS's library cache | 4.1 GB more | 4.8 to 8.2 s, three starts |
+| same | yes | macOS's files in `added.txt` | 0.76 GB | in the last row |
+| App for iPhone, unsigned, with storyboard and asset catalog | yes, 348 s | same, plus CoreSimulator and an iOS runtime | 30 MB, 20.7 GB | in the last row |
+| App and its tests for the Simulator | yes, 168 s | same | 0 | 0 |
+| Simulator service without a login session | yes | launchd with Recovery's own jobs, 52 of which ran | under 1 MB | 0 until asked for, then 3 to 8 s |
+| iPhone Simulator with its home screen, without a GPU | yes, drawn in software, up after 692 s | iOS's library cache; the iPhone, first started on the Mac; `OpenCL.framework`, or the screen stays white | 3.7 GB, 0.5 GB, 0.1 GB | in the last row |
+| Unit tests, UI tests | not seen yet | `xpcroleaccountd`'s folder with mode 700, or Xcode's `dtarbiter` never starts and the test runner waits for ever | 0 | 0 |
+| Signing a macOS program, ad hoc | yes | - | 0 | 0 |
+| Signing with a certificate | not yet, the test's own certificate isn't trusted | - | - | - |
 | User lookups (`getpwuid`) | not yet | full opendirectoryd job made every program wait at boot | - | - |
+| Everything above together | yes | four disks | about 44 GB, none of it copied but the iPhone's | not measured yet |
 
 Nothing so far has needed full macOS. All that was missing were files and
 service definitions, which a script takes from the host's own macOS.
@@ -239,8 +244,12 @@ because the runner's disk reads slowly at first.
 
 - `app/`: the test app (SwiftUI, asset catalog, storyboard, unit and UI tests).
 - `added.txt`: host paths Recovery needs; names only, no Apple files.
-- `tools/`: inventory (`missing.py`, `services.py`, `trace.py`), images
-  (`mkroot.sh`, `growgpt.py`, `launchjobs.py`, `addhost.sh`, `mkxcode.sh`),
-  `chroot.sh`, and VM control (`vm.sh`, `guest.py`, `../guest/init.sh`; not run
-  yet).
+- `tools/`: disks as lists of the Mac's files (`recovery.sh`, `mkmap.sh`,
+  `demand.py`, `drop.txt`), the iPhone and the work disk (`iphone.sh`,
+  `ios-off.txt`), the VM (`lib.sh`), inventory (`missing.py`, `services.py`,
+  `trace.py`), and the chroot check (`chroot.sh`, `mkroot.sh` and their helpers).
+- `guest/`: what runs in the VM: `mounts.sh` and `setup.sh`, `simboot.sh`,
+  `app.sh` (build and test), `sign.sh`, `census.sh` (services that ran), and
+  `probe.sh`, `stuck.sh`, `crashes.sh` for a test that hangs.
+- `uvm-layer.json`, `layers.md`, `services-used.md`: Xcode as a layer.
 - `ci/live.sh`: keeps one runner and runs the scripts pushed to `live/`.
