@@ -27,15 +27,15 @@ static uint8_t *block(size_t size)
 
 static void region(const uint8_t *p)
 {
-	mach_vm_address_t a = (mach_vm_address_t)p;
-	mach_vm_size_t size = 0;
+	vm_address_t a = (vm_address_t)p;
+	vm_size_t size = 0;
 	natural_t depth = 9;
 	vm_region_submap_info_data_64_t i;
 	mach_msg_type_number_t n = VM_REGION_SUBMAP_INFO_COUNT_64;
 
-	if (mach_vm_region_recurse(mach_task_self(), &a, &size, &depth, (vm_region_recurse_info_t)&i, &n) == KERN_SUCCESS)
-		printf("  [region %+lld KB, %llu KB, prot %d/%d, share mode %d, wired %u, offset %llu]\n", (long long)(a - (mach_vm_address_t)p) / 1024,
-		    size >> 10, i.protection, i.max_protection, i.share_mode, i.user_wired_count, i.offset);
+	if (vm_region_recurse_64(mach_task_self(), &a, &size, &depth, (vm_region_recurse_info_t)&i, &n) == KERN_SUCCESS)
+		printf("  [region %+lld KB, %llu KB, prot %d/%d, share mode %d, wired %u, offset %llu]\n", (long long)(a - (vm_address_t)p) / 1024,
+		    (unsigned long long)size >> 10, i.protection, i.max_protection, i.share_mode, i.user_wired_count, i.offset);
 	else
 		printf("\n");
 }
