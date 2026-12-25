@@ -165,6 +165,7 @@ static void *beside_windows(void *r) { _exit(until_end(r)); }
 
 int start_vm(int argc, char **argv) {
     char image[PATH_MAX], dir[PATH_MAX], text[256];
+    if (argc == 2 && !strcmp(argv[1], "--here")) return 0;
     if (argc == 3 && !strcmp(argv[1], "--stop")) return stop_vm(argv[2]);
     if (argc == 3 && !strcmp(argv[1], "--make-base")) return make_base(argv[2]);
     if (argc != 3 || argv[1][0] == '-') return usage();

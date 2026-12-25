@@ -665,6 +665,7 @@ static NSString *folder_for(NSString *app) {
     [NSFileManager.defaultManager createDirectoryAtPath:program.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
     [[NSPropertyListSerialization dataWithPropertyList:info format:NSPropertyListXMLFormat_v1_0 options:0 error:nil] writeToFile:[contents stringByAppendingPathComponent:@"Info.plist"] atomically:YES];
     if (!us || ![us writeToFile:program atomically:YES] || chmod(program.fileSystemRepresentation, 0755)) return beside(@"uvm-start");
+    if (run_tool(@[program, @"--here"], NULL)) return printf("note macOS doesn't start a program in %s.app, so the Dock shows another name\n", app.UTF8String), beside(@"uvm-start");
     return program;
 }
 

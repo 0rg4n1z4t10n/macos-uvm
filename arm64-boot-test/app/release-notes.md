@@ -4,8 +4,8 @@ It starts macOS in a small virtual machine, times each stage up to the first com
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
 - **New since 0.0.12:** the app's name in the Dock. An app stays in the Dock after its last window closes if it does so on any Mac; a click on its icon
-  asks it for a window, Quit asks it to end, and a second Quit ends the virtual machine. Something that
-  the window server waited 30 seconds for now happens at once. The report says where an app stands that doesn't react or crashes.
+  asks it for a window, Quit asks it to end, and a second Quit ends the virtual machine. 
+  The report says where an app stands that doesn't react or crashes.
   "Terminal, graphics card in its own process" tries the card's newest mode against the see-through title bar.
 - **Downloads:** nothing for the report and recovery's apps if the files of 0.0.7 or later are still there, else about 1.7 GB. Safari and Calculator download 2.5 GB more,
   once.
