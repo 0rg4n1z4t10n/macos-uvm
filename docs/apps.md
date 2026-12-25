@@ -106,3 +106,11 @@ One Intel Mac, one VM at a time, about two hours: `layers/mac/live/001.sh` to `0
 5. Playwright's browsers start on the empty stand-ins.
 6. Apple's Command Line Tools from the Mac compile Swift in the VM.
 7. `uvm build` with the published PKG makes the same Node layer, and what a program that uses the processor's `vmcall` instruction does to the VM.
+
+## What would make recipes simpler in `uvm`
+
+- A `fetch` step with address and SHA-256, done on the host. Today `layers/tools/fetch.sh` has to run before `uvm build`.
+- `env` and links in `uvm-layer.json`. Today a layer's settings are in an `env.sh` that the user has to source.
+- Other layers attached while one is built, so that CocoaPods and fastlane needn't carry a compiler along and drop it again.
+- A writable `/usr/local`, for Homebrew on Intel.
+- `uvm push` refuses every path with "dyld" in it. Python and Homebrew each have a harmless file with that name.
