@@ -1,0 +1,25 @@
+1f4fdfe Docs: boot tests 0.0.8 and 0.0.9 on the M5 Max; rig: also on macOS 26
+[QEMU ready at 62 s]
+build/uvm-boot-test: replacing existing signature
+[built at 69 s]
+image version 27.3.1 build 26C91, 333 MB downloaded
+Undefined symbols for architecture arm64:
+  "_IOSurfaceAlignProperty", referenced from:
+      _set_mode in gfx-fe01b5.o
+  "_IOSurfaceCreate", referenced from:
+      _set_mode in gfx-fe01b5.o
+  "_IOSurfaceIsInUse", referenced from:
+      ___add_display_block_invoke_2 in gfx-fe01b5.o
+  "_kIOSurfaceBytesPerElement", referenced from:
+      _set_mode in gfx-fe01b5.o
+  "_kIOSurfaceBytesPerRow", referenced from:
+      _set_mode in gfx-fe01b5.o
+  "_kIOSurfaceHeight", referenced from:
+      _set_mode in gfx-fe01b5.o
+  "_kIOSurfacePixelFormat", referenced from:
+      _set_mode in gfx-fe01b5.o
+  "_kIOSurfaceWidth", referenced from:
+      _set_mode in gfx-fe01b5.o
+ld: symbol(s) not found for architecture arm64
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+[try 2 took 11 s]

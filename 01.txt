@@ -1,0 +1,28 @@
+9e27ce0 Apple silicon rig: a program that says whether drawing works in the guest
+[32m==>[0m [1mInstalling [32mqemu[39m[0m
+[34m==>[0m [1mPouring qemu--11.1.4.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/qemu/11.1.4: 170 files, 729.2MB
+[QEMU ready at 25 s]
+build/uvm-boot-test: replacing existing signature
+[built at 39 s]
+image version 27.3.1 build 26C91, 333 MB downloaded
+Undefined symbols for architecture arm64:
+  "_IOSurfaceAlignProperty", referenced from:
+      _set_mode in gfx-638c19.o
+  "_IOSurfaceCreate", referenced from:
+      _set_mode in gfx-638c19.o
+  "_IOSurfaceIsInUse", referenced from:
+      ___add_display_block_invoke_2 in gfx-638c19.o
+  "_kIOSurfaceBytesPerElement", referenced from:
+      _set_mode in gfx-638c19.o
+  "_kIOSurfaceBytesPerRow", referenced from:
+      _set_mode in gfx-638c19.o
+  "_kIOSurfaceHeight", referenced from:
+      _set_mode in gfx-638c19.o
+  "_kIOSurfacePixelFormat", referenced from:
+      _set_mode in gfx-638c19.o
+  "_kIOSurfaceWidth", referenced from:
+      _set_mode in gfx-638c19.o
+ld: symbol(s) not found for architecture arm64
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+[try 1 took 59 s]
