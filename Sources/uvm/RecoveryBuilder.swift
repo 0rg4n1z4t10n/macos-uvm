@@ -154,15 +154,20 @@ final class RecoveryBuilder {
         try? fm.removeItem(at: mount)
         try fm.createDirectory(at: mount, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: mount) }
-        try HostTool.run(["/usr/bin/hdiutil", "attach", "-readonly", "-nobrowse", "-noverify", "-owners", "on",
-                          "-imagekey", "diskimage-class=CRawDiskImage", "-mountpoint", mount.path, url.path])
+        let clone = try LayerMount.attachReplayed(url, at: mount, owners: true)
+        defer { try? fm.removeItem(at: clone) }
         var attached = true
         defer { if attached { _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true) } }
+        let files = url.deletingLastPathComponent().appendingPathComponent("files-\(getpid())", isDirectory: true)
+        _ = try? HostTool.run(["/bin/rm", "-rf", files.path], sudo: true, quiet: true)
+        defer { _ = try? HostTool.run(["/bin/rm", "-rf", files.path], sudo: true, quiet: true) }
+        try HostTool.run(["/usr/bin/rsync", "-a", "--exclude=/.fseventsd", "--exclude=/.Spotlight-V100", "--exclude=/.Trashes",
+                          "--exclude=/.TemporaryItems", mount.path + "/", files.path + "/"], sudo: true)
         let out = url.deletingLastPathComponent().appendingPathComponent("fresh-\(getpid())")
         try? fm.removeItem(at: out.appendingPathExtension("cdr"))
         let mb = max(64, size / (1024 * 1024))
         try HostTool.run(["/usr/bin/hdiutil", "create", "-fs", "JHFS+", "-volname", name, "-size", "\(mb)m", "-layout", "GPTSPUD",
-                          "-format", "UDTO", "-srcfolder", mount.path, out.path], sudo: true)
+                          "-format", "UDTO", "-srcfolder", files.path, out.path], sudo: true)
         try HostTool.run(["/usr/sbin/chown", "\(getuid())", out.appendingPathExtension("cdr").path], sudo: true)
         _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true)
         attached = false
@@ -336,6 +341,28 @@ final class RecoveryBuilder {
     }
 }
 
+/// A layer whose volume wasn't unmounted cleanly in the guest (its journal not yet written back) attaches only
+/// read-write, which replays the journal. Its clone is attached instead, so the layer itself stays as it is.
+enum LayerMount {
+    static func attachReplayed(_ disk: URL, at mount: URL, owners: Bool) throws -> URL {
+        #if os(macOS)
+        let clone = disk.deletingLastPathComponent().appendingPathComponent(".replay-\(getpid())-\(disk.lastPathComponent)")
+        try? FileManager.default.removeItem(at: clone)
+        try FileManager.default.copyItem(at: disk, to: clone)
+        do {
+            try HostTool.run(["/usr/bin/hdiutil", "attach", "-nobrowse", "-noverify", "-owners", owners ? "on" : "off",
+                              "-imagekey", "diskimage-class=CRawDiskImage", "-mountpoint", mount.path, clone.path])
+        } catch {
+            try? FileManager.default.removeItem(at: clone)
+            throw error
+        }
+        return clone
+        #else
+        throw UVMError.usage("layers are read on macOS")
+        #endif
+    }
+}
+
 /// Lists what a data disk holds and refuses Apple's programs, before a push.
 enum DiskContents {
     struct Entry { var path: String; var size: UInt64; var sha256: String }
@@ -345,8 +372,8 @@ enum DiskContents {
         let mount = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-disk-\(getpid())-\(UUID().uuidString.prefix(6))")
         try FileManager.default.createDirectory(at: mount, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: mount) }
-        try HostTool.run(["/usr/bin/hdiutil", "attach", "-readonly", "-nobrowse", "-noverify",
-                          "-imagekey", "diskimage-class=CRawDiskImage", "-mountpoint", mount.path, disk.path])
+        let clone = try LayerMount.attachReplayed(disk, at: mount, owners: false)
+        defer { try? FileManager.default.removeItem(at: clone) }
         defer { _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true) }
         var entries: [Entry] = []
         let root = mount.resolvingSymlinksInPath().path
