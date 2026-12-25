@@ -66,6 +66,14 @@ if [ -f "$here/$tool/test.sh" ]; then
     cocoapods|fastlane) sudo gem install --no-document "$tool" > /dev/null ;;
   esac
   LIMIT=300 timeout 900 bash "$here/$tool/test.sh"
+  if [ "$tool" = homebrew ]; then
+    echo "== $tool: the same with its folders as links to another place, as homebrew-setup makes them"
+    p=/home/linuxbrew/.linuxbrew; sudo mkdir -p /mnt/brew; sudo chown "$(id -u)" /mnt/brew
+    for d in bin etc include lib opt sbin share var Cellar Caskroom Frameworks; do
+      [ -d "$p/$d" ] && sudo cp -a "$p/$d" /mnt/brew/ && sudo rm -r "${p:?}/$d"; mkdir -p "/mnt/brew/$d"; sudo ln -sfn "/mnt/brew/$d" "$p/$d"
+    done
+    ls -la "$p"; LIMIT=300 timeout 900 bash "$here/$tool/test.sh"
+  fi
   case $tool in
     node) more="node npm npx" ;; python) more="python3 uv" ;; git) more="git git-lfs" ;; go) more="go cc gcc as ld git" ;;
     rust) more="cargo rustc rustup cc gcc as ld" ;; java) more="java javac jar" ;; cmake) more="cmake ninja ctest cc c++ gcc g++ as ld" ;;
