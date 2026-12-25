@@ -13,11 +13,11 @@ Dir["#{folder}/ext/**/extconf.rb"].sort.each do |ext|
   pid = fork do
     Dir.chdir(File.dirname(ext))
     ARGV.replace([])
+    $0 = "extconf.rb"
     dir = Dir.mktmpdir
     FileUtils.cp(File.join(File.dirname(config, 2), "mkmf.rb"), dir)
     $:.unshift(dir)
     require "mkmf"
-    $0 = "extconf.rb"
     load ext
     exec "make", "-s"
   end
