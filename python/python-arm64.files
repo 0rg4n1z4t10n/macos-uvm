@@ -1,0 +1,10 @@
+.
+./bin
+./bin/uv
+./bin/uvx
+./env.sh
+./python
+./python/bin
+./python/include
+./python/lib
+./python/share
