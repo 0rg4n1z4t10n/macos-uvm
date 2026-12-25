@@ -1,10 +1,10 @@
 #!/bin/bash
 # Checks the loader on a hosted Mac: fetch the parts, place them, start the kernel under emulation.
 # Apple's files stay in ~/Library/Caches and $WORK on this machine.
-# rig/runs (rig/runs.arm64 on an Apple silicon Mac) holds one run per line: a name, the number of CPUs, then boot arguments. Two run at a time, because this runner has three cores.
+# rig/runs (rig/runs.arm64 on an Apple silicon Mac) holds one run per line: a name, the number of CPUs, then boot arguments. rig/ask.NAME, else rig/ask, holds what is asked in the guest.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-for f in runs ask; do [ -f rig/$f.$(uname -m) ] && cp rig/$f.$(uname -m) rig/$f; done
+[ -f rig/runs.$(uname -m) ] && cp rig/runs.$(uname -m) rig/runs
 T=$PWD/build/uvm-boot-test WORK=${WORK:-/tmp/uvm-rig}
 rm -rf "$WORK"; mkdir -p "$WORK"
 "$T" fetch > "$WORK/fetch.txt" 2>&1 || {
@@ -20,13 +20,13 @@ layer() {
   printf '#include <stdio.h>\nint main(void) { puts("program of layer %s"); }\n' "$1" > "$WORK/src/p.c"
   clang -arch arm64 -mmacosx-version-min=15.0 -o "$at/bin/program-$1" "$WORK/src/p.c"
   clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -o "$at/bin/hello" window/hello.m -framework AppKit -framework QuartzCore
-  cp build/helpers/uvm-window build/helpers/uvm-where "$at/bin/"
+  cp build/helpers/uvm-{window,where,draw} "$at/bin/"
   hdiutil create -quiet -srcfolder "$at" -volname "layer-$1" -fs HFS+ -format UDTO -o "$at"
   echo "disk $at.cdr" >> "$WORK/$2/layout.txt"
 }
 run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" "$3" > "$WORK/$1/out.txt" 2>&1 &&
   { [[ "$3" != *uvm.layers=* ]] || n=${3##*uvm.layers=}; [[ "$3" == *+safari* ]] && n=$((n - 3)); for i in $(seq $((n))); do layer "$i" "$1"; done; } >> "$WORK/$1/out.txt" 2>&1 &&
-  python3 rig/gdbrun.py "$WORK/$1" "${SECONDS_EACH:-100}" >> "$WORK/$1/out.txt" 2>&1; }
+  OS_ACTIVITY_DT_MODE=enable python3 rig/gdbrun.py "$WORK/$1" "${SECONDS_EACH:-100}" >> "$WORK/$1/out.txt" 2>&1; }
 
 
 [ -s rig/list ] && { echo "== stored sizes"; "$T" list | grep -E -f rig/list; }
@@ -34,6 +34,7 @@ grep -q "+own\|+base" rig/runs && { guest/build.sh build/helpers && cp build/uvm
 grep -q "+own" rig/runs && "$T" prepare "$PWD/build/helpers/uvm-init"
 grep -q "+base" rig/runs && { time "$T" prepare-base "$PWD/build/helpers" | grep -v progress; ls -la ~/Library/Caches/macos-uvm-boot-test; }
 grep -q "+safari" rig/runs && { df -h /; time "$T" prepare-safari "$PWD/build/helpers" | grep -v progress; ls -la ~/Library/Caches/macos-uvm-boot-test; df -h /; }
+[ "$(uname -m)" = arm64 ] && { echo "== drawing on this Mac itself"; build/helpers/uvm-draw metal shader; }
 [ -s rig/look ] && { echo "== look"; bash rig/look; }
 grep -q "+net" rig/runs && { mkdir -p build/net; guest/gvproxy.sh build/net; export PATH=$PATH:$PWD/build/net; }
 names=()

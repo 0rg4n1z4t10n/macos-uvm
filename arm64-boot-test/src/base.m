@@ -67,12 +67,19 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
         NSMutableDictionary *jobs = all[section];
         if (![jobs isKindOfClass:NSDictionary.class]) continue;
         for (NSString *path in jobs.allKeys) {
-            NSDictionary *j = jobs[path];
+            NSMutableDictionary *j = jobs[path];
             if (![j isKindOfClass:NSDictionary.class] || !j[@"Label"]) continue;
             NSString *what = [NSString stringWithFormat:@"%@ %@", j[@"Label"], j[@"Program"] ?: [j[@"ProgramArguments"] componentsJoinedByString:@" "]];
             NSString *label = j[@"Label"];
             bool drop = ![keep firstMatchInString:label options:0 range:NSMakeRange(0, label.length)];
             [facts appendFormat:@"%@ %@%@\n", section, drop ? @"(off) " : @"", what];
+            /* The system's log doesn't run, so what the window server has to say goes to a file. */
+            if ([label isEqual:@"com.apple.WindowServer"]) {
+                NSMutableDictionary *env = [NSMutableDictionary dictionaryWithDictionary:j[@"EnvironmentVariables"]];
+                env[@"OS_ACTIVITY_DT_MODE"] = @"enable";
+                j[@"EnvironmentVariables"] = env;
+                j[@"StandardErrorPath"] = @"/private/var/log/uvm-window-server.log";
+            }
             if (!drop) continue;
             [spec appendFormat:@"drop\t%@\n", path];
             [jobs removeObjectForKey:path];
@@ -179,8 +186,8 @@ int trust_folder(NSString *at, NSString *disk) {
 
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
-    NSMutableString *recipe = [[@"6 " stringByAppendingString:kept_jobs] mutableCopy];
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-where", @"hostfs"]) {
+    NSMutableString *recipe = [[@"7 " stringByAppendingString:kept_jobs] mutableCopy];
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;
         for (NSUInteger i = 0; i < d.length; i++) sum = (sum ^ ((const uint8_t *)d.bytes)[i]) * 1099511628211ull;
@@ -189,7 +196,7 @@ int base_prepare(NSString *helpers) {
     if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe]) return 0;
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
     blob list = map_file(@"base-trustcache.raw");
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-where"]) {
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where"]) {
         NSData *code = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint8_t hash[20];
         if (!code || code_hash((blob){(uint8_t *)code.bytes, code.length}, hash)) return fprintf(stderr, "error: %s isn't a signed program\n", n.UTF8String), -1;

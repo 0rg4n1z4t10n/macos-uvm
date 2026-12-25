@@ -237,7 +237,8 @@ def ask():
     print(f"{time.time() - start:7.2f} AGENT READY", flush=True)
     global deadline, state
     out, lines = C.create_string_buffer(60000), ["echo hello from macOS"]
-    if os.path.exists("rig/ask"): lines += [l.strip() for l in open("rig/ask") if l.strip()]
+    asked = next((f for f in (f"rig/ask.{os.path.basename(work)}", "rig/ask") if os.path.exists(f)), "/dev/null")
+    lines += [l.strip() for l in open(asked) if l.strip()]
     for l in lines:
         t = time.time()
         deadline = max(deadline, t + 200)

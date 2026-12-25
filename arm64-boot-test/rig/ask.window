@@ -1,0 +1,5 @@
+until uvm-window --ready
+uvm-draw metal
+uvm-draw shader
+uvm-draw window
+head -c 20000 /private/var/log/uvm-window-server.log; ps -axo pid,etime,time,command | cut -c1-120

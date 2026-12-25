@@ -1,0 +1,205 @@
+/* Says whether drawing works: each line is a check, "right" or "WRONG" with what was seen. All checks draw red and read it back.
+ *   uvm-draw metal      the graphics card without the window server: a copy, a cleared picture, one in a shared surface
+ *   uvm-draw shader     a program for the card, which the compiler service has to translate first
+ *   uvm-draw window     a red window, as the window server shows it on the screen and as it keeps it */
+#import <AppKit/AppKit.h>
+#import <IOSurface/IOSurfaceRef.h>
+#import <Metal/Metal.h>
+#import <QuartzCore/QuartzCore.h>
+#include <dlfcn.h>
+
+#define SIDE 64
+static int wrong;
+static double now(void) { return clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e6; }
+
+static void say(const char *what, bool right, double since, NSString *seen) {
+    wrong += !right;
+    printf("%s: %s, %.0f ms, %s\n", what, right ? "right" : "WRONG", now() - since, seen.UTF8String);
+    fflush(stdout);
+}
+
+static NSString *finish(id<MTLCommandBuffer> b) {
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    [b addCompletedHandler:^(id<MTLCommandBuffer> c) { dispatch_semaphore_signal(done); }];
+    [b commit];
+    if (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 20 * NSEC_PER_SEC))) return [NSString stringWithFormat:@"no end after 20 s, status %lu", (unsigned long)b.status];
+    return b.error ? [NSString stringWithFormat:@"status %lu, %@ %ld %@", (unsigned long)b.status, b.error.domain, (long)b.error.code, b.error.localizedDescription]
+                   : [NSString stringWithFormat:@"status %lu", (unsigned long)b.status];
+}
+
+static NSString *count(const uint32_t *p, size_t n, uint32_t want, bool *right) {
+    size_t same = 0;
+    for (size_t i = 0; i < n; i++) same += p[i] == want;
+    *right = same == n;
+    return [NSString stringWithFormat:@"%zu of %zu are %08x, the first is %08x", same, n, want, p[0]];
+}
+
+#define RED 0xffff0000u
+static MTLRenderPassDescriptor *red_pass(id<MTLTexture> t) {
+    MTLRenderPassDescriptor *r = [MTLRenderPassDescriptor new];
+    r.colorAttachments[0].texture = t;
+    r.colorAttachments[0].loadAction = MTLLoadActionClear;
+    r.colorAttachments[0].storeAction = MTLStoreActionStore;
+    r.colorAttachments[0].clearColor = MTLClearColorMake(1, 0, 0, 1);
+    return r;
+}
+
+static id<MTLTexture> picture(id<MTLDevice> d, MTLStorageMode mode, IOSurfaceRef surface) {
+    MTLTextureDescriptor *t = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm width:SIDE height:SIDE mipmapped:NO];
+    t.storageMode = mode;
+    t.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead | MTLTextureUsageShaderWrite;
+    return surface ? [d newTextureWithDescriptor:t iosurface:surface plane:0] : [d newTextureWithDescriptor:t];
+}
+
+static void clear_and_read(const char *what, id<MTLDevice> d, id<MTLCommandQueue> q, id<MTLTexture> t, IOSurfaceRef surface) {
+    double since = now();
+    if (!t) return say(what, false, since, @"no picture was made");
+    id<MTLBuffer> copy = [d newBufferWithLength:SIDE * SIDE * 4 options:MTLResourceStorageModeShared];
+    id<MTLCommandBuffer> b = [q commandBuffer];
+    [[b renderCommandEncoderWithDescriptor:red_pass(t)] endEncoding];
+    id<MTLBlitCommandEncoder> e = [b blitCommandEncoder];
+    [e copyFromTexture:t sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0, 0, 0) sourceSize:MTLSizeMake(SIDE, SIDE, 1) toBuffer:copy destinationOffset:0
+        destinationBytesPerRow:SIDE * 4 destinationBytesPerImage:SIDE * SIDE * 4];
+    [e endEncoding];
+    NSString *end = finish(b);
+    bool right, also = true;
+    NSString *seen = count(copy.contents, SIDE * SIDE, RED, &right);
+    if (t.storageMode != MTLStorageModePrivate) {
+        uint32_t *p = calloc(SIDE * SIDE, 4);
+        if (surface) {
+            IOSurfaceLock(surface, kIOSurfaceLockReadOnly, NULL);
+            for (int y = 0; y < SIDE; y++) memcpy(p + y * SIDE, (char *)IOSurfaceGetBaseAddress(surface) + (size_t)y * IOSurfaceGetBytesPerRow(surface), SIDE * 4);
+            IOSurfaceUnlock(surface, kIOSurfaceLockReadOnly, NULL);
+        } else {
+            [t getBytes:p bytesPerRow:SIDE * 4 fromRegion:MTLRegionMake2D(0, 0, SIDE, SIDE) mipmapLevel:0];
+        }
+        seen = [seen stringByAppendingFormat:@"; read directly %@", count(p, SIDE * SIDE, RED, &also)];
+        free(p);
+    }
+    say(what, right && also, since, [NSString stringWithFormat:@"%@, %@", seen, end]);
+}
+
+static void metal(bool shader) {
+    double since = now();
+    id<MTLDevice> d = MTLCreateSystemDefaultDevice();
+    say("card", d != nil, since, d ? [NSString stringWithFormat:@"%@, unified memory %d", d.name, d.hasUnifiedMemory] : @"no graphics card");
+    if (!d) return;
+    id<MTLCommandQueue> q = [d newCommandQueue];
+    bool right;
+    if (!shader) {
+        since = now();
+        NSString *end = finish([q commandBuffer]);
+        say("empty work", [end isEqual:@"status 4"], since, end);
+        since = now();
+        id<MTLBuffer> m = [d newBufferWithLength:SIDE * 4 options:MTLResourceStorageModeShared];
+        id<MTLCommandBuffer> b = [q commandBuffer];
+        id<MTLBlitCommandEncoder> e = [b blitCommandEncoder];
+        [e fillBuffer:m range:NSMakeRange(0, m.length) value:0xab];
+        [e endEncoding];
+        end = finish(b);
+        NSString *seen = count(m.contents, SIDE, 0xabababab, &right);
+        say("fill", right, since, [NSString stringWithFormat:@"%@, %@", seen, end]);
+        clear_and_read("red picture", d, q, picture(d, MTLStorageModeShared, NULL), NULL);
+        clear_and_read("red picture of the card's own", d, q, picture(d, MTLStorageModePrivate, NULL), NULL);
+        IOSurfaceRef s = IOSurfaceCreate((CFDictionaryRef)@{(id)kIOSurfaceWidth: @SIDE, (id)kIOSurfaceHeight: @SIDE, (id)kIOSurfaceBytesPerElement: @4, (id)kIOSurfacePixelFormat: @((uint32_t)'BGRA')});
+        clear_and_read("red surface", d, q, s ? picture(d, MTLStorageModeShared, s) : nil, s);
+        return;
+    }
+    since = now();
+    NSError *bad = nil;
+    id<MTLLibrary> l = [d newLibraryWithSource:@"kernel void red(texture2d<float, access::write> t [[texture(0)]], uint2 at [[thread_position_in_grid]]) { t.write(float4(1, 0, 0, 1), at); }"
+                                        "struct corner { float4 at [[position]]; }; vertex corner over(uint i [[vertex_id]]) { return {float4(i == 1 ? 3 : -1, i == 2 ? 3 : -1, 0, 1)}; }"
+                                        "fragment float4 paint() { return float4(1, 0, 0, 1); }" options:nil error:&bad];
+    say("translated program", l != nil, since, l ? @"made" : bad.localizedDescription ?: @"nothing");
+    if (!l) return;
+    since = now();
+    id<MTLComputePipelineState> c = [d newComputePipelineStateWithFunction:[l newFunctionWithName:@"red"] error:&bad];
+    if (!c) say("computed red", false, since, bad.localizedDescription ?: @"nothing");
+    else {
+        id<MTLTexture> t = picture(d, MTLStorageModeShared, NULL);
+        id<MTLCommandBuffer> b = [q commandBuffer];
+        id<MTLComputeCommandEncoder> e = [b computeCommandEncoder];
+        [e setComputePipelineState:c];
+        [e setTexture:t atIndex:0];
+        [e dispatchThreadgroups:MTLSizeMake(SIDE / 8, SIDE / 8, 1) threadsPerThreadgroup:MTLSizeMake(8, 8, 1)];
+        [e endEncoding];
+        NSString *end = finish(b);
+        uint32_t *p = calloc(SIDE * SIDE, 4);
+        [t getBytes:p bytesPerRow:SIDE * 4 fromRegion:MTLRegionMake2D(0, 0, SIDE, SIDE) mipmapLevel:0];
+        NSString *seen = count(p, SIDE * SIDE, RED, &right);
+        say("computed red", right, since, [NSString stringWithFormat:@"%@, %@", seen, end]);
+    }
+    since = now();
+    MTLRenderPipelineDescriptor *r = [MTLRenderPipelineDescriptor new];
+    r.vertexFunction = [l newFunctionWithName:@"over"];
+    r.fragmentFunction = [l newFunctionWithName:@"paint"];
+    r.colorAttachments[0].pixelFormat = MTLPixelFormatBGRA8Unorm;
+    id<MTLRenderPipelineState> drawing = [d newRenderPipelineStateWithDescriptor:r error:&bad];
+    if (!drawing) return say("drawn red", false, since, bad.localizedDescription ?: @"nothing");
+    id<MTLTexture> t = picture(d, MTLStorageModeShared, NULL);
+    MTLRenderPassDescriptor *pass = red_pass(t);
+    pass.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 1, 1);
+    id<MTLCommandBuffer> b = [q commandBuffer];
+    id<MTLRenderCommandEncoder> e = [b renderCommandEncoderWithDescriptor:pass];
+    [e setRenderPipelineState:drawing];
+    [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+    [e endEncoding];
+    NSString *end = finish(b);
+    uint32_t *p = calloc(SIDE * SIDE, 4);
+    [t getBytes:p bytesPerRow:SIDE * 4 fromRegion:MTLRegionMake2D(0, 0, SIDE, SIDE) mipmapLevel:0];
+    NSString *seen = count(p, SIDE * SIDE, RED, &right);
+    say("drawn red", right, since, [NSString stringWithFormat:@"%@, %@", seen, end]);
+}
+
+static void look_at(const char *what, CGImageRef i, double since) {
+    if (!i) return say(what, false, since, @"no picture");
+    size_t w = CGImageGetWidth(i), h = CGImageGetHeight(i), red = 0, lit = 0;
+    uint8_t *p = calloc(w * h, 4);
+    CGContextRef c = CGBitmapContextCreate(p, w, h, 8, w * 4, CGColorSpaceCreateDeviceRGB(), (CGBitmapInfo)kCGImageAlphaNoneSkipLast);
+    CGContextDrawImage(c, CGRectMake(0, 0, w, h), i);
+    for (size_t k = 0; k < w * h; k++) {
+        const uint8_t *q = p + k * 4;
+        red += q[0] > 180 && q[1] < 90 && q[2] < 90;
+        lit += q[0] || q[1] || q[2];
+    }
+    free(p);
+    say(what, red > w * h / 3, since, [NSString stringWithFormat:@"%zu x %zu, %zu red, %zu not black", w, h, red, lit]);
+}
+
+@interface Red : NSView @end
+@implementation Red
+- (void)drawRect:(NSRect)r { [[NSColor colorWithSRGBRed:1 green:0 blue:0 alpha:1] setFill]; NSRectFill(r); }
+@end
+
+static void window(void) {
+    double since = now();
+    NSApplication *app = NSApplication.sharedApplication;
+    app.activationPolicy = NSApplicationActivationPolicyRegular;
+    CGRect at = CGRectMake(200, 200, 300, 200);
+    NSWindow *w = [[NSWindow alloc] initWithContentRect:at styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
+    w.contentView = [[Red alloc] initWithFrame:NSMakeRect(0, 0, at.size.width, at.size.height)];
+    w.level = NSFloatingWindowLevel;
+    [w orderFrontRegardless];
+    [w display];
+    [CATransaction flush];
+    /* Not in the headers since macOS 15, but still in the library. */
+    CGImageRef (*list)(CGRect, uint32_t, uint32_t, uint32_t) = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
+    for (int i = 0; i < 2; i++) {
+        [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:i ? 4 : 1]];
+        CGRect there = CGRectMake(200, NSScreen.screens.firstObject.frame.size.height - 400, 300, 200);
+        look_at(i ? "red window on the screen, later" : "red window on the screen", list ? list(there, kCGWindowListOptionOnScreenOnly, 0, 0) : NULL, since);
+        look_at(i ? "red window by itself, later" : "red window by itself", list ? list(CGRectNull, kCGWindowListOptionIncludingWindow, (uint32_t)w.windowNumber, kCGWindowImageBoundsIgnoreFraming) : NULL, since);
+    }
+}
+
+int main(int argc, char **argv) {
+    for (int i = 1; i < argc; i++) {
+        @autoreleasepool {
+            if (!strcmp(argv[i], "metal")) metal(false);
+            else if (!strcmp(argv[i], "shader")) metal(true);
+            else if (!strcmp(argv[i], "window")) window();
+            else return 64;
+        }
+    }
+    return wrong != 0;
+}
