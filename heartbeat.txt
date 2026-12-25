@@ -1,0 +1,14 @@
+01:12:02
+System-wide memory free percentage: 91%
+Pages free:                              430447.
+Pages wired down:                        321519.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   100Gi    10%    426k  1.0G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+15664 341344 138.2   00:12 /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4G -s 0:0,hostbridge -s 3,vir
+  939  34676  36.2   08:03 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd3576989745
+15846  17320  23.5   00:01 /usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python /
+  177  18516  19.2   09:04 /usr/sbin/coreaudiod
+   89   9556  10.2   09:06 /System/Library/PrivateFrameworks/MediaRemote.framework/Support/mediaremoted
+ps: stdout: Broken pipe

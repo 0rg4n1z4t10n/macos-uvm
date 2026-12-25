@@ -1,0 +1,147 @@
+== 201
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 64 s:  "disk": {"volume": "8842E120-FAD4-8D3F-849A-C38C7AB39504", "disk": 2191753216, "files": 47451, 
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfslater made in 59 s:  "disk": {"volume": "86450082-3113-8C24-8789-131A2F284BF8", "disk": 2191761408, "files": 47451
+ROW hfs-later-211  5.03 5.10 4.80 | guest: start 4.213401 pr
+kcboot: kext list 222462 bytes, was 4326396 (37 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.085 pmap_initialized | 1.406 kernproc | 1.508 gIOCatalogue
+kcboot: the check of the library cache's signature is on
+vm.cs_system_enforcement: 1
+5076158
+real 2.23
+real 0.03
+
+ROW hfs-new-211    3.84 3.92 3.68 | guest: start 3.234244 pr
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.887 pmap_initialized | 1.130 kernproc | 1.218 gIOCatalogue
+vm.cs_system_enforcement: 1
+real 2.53
+real 0.07
+after the switch vm.cs_system_enforcement: 1 ls: /private/var/run/uvm-signed: No such file or directory 81 
+ROW hfs-new-212    3.64 3.71 3.50 | guest: start 2.976848 pr
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.080 pmap_initialized | 1.909 kernproc | 1.983 gIOCatalogue
+vm.cs_system_enforcement: 1
+real 1.23
+real 0.07
+after the switch vm.cs_system_enforcement: 1 ls: /private/var/run/uvm-signed: No such file or directory 81 
+ROW hfs-later-212  2.30 2.37 2.20 | guest: start 1.786298 pr
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.741 pmap_initialized | 0.943 kernproc | 1.011 gIOCatalogue
+kcboot: the check of the library cache's signature is on
+vm.cs_system_enforcement: 1
+2107450
+real 1.18
+real 0.06
+after the switch vm.cs_system_enforcement: 1 /private/var/run/uvm-signed 81 
+ROW hfs-later-213  2.52 2.58 2.40 | guest: start 1.898711 pr
+kcboot: kext list 222462 bytes, was 4326396 (60 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.917 pmap_initialized | 1.120 kernproc | 1.188 gIOCatalogue
+kcboot: the check of the library cache's signature is on
+vm.cs_system_enforcement: 1
+2255318
+real 1.22
+real 0.08
+after the switch vm.cs_system_enforcement: 1 /private/var/run/uvm-signed 81 
+ROW hfs-new-213    3.06 3.13 2.74 | guest: start 2.236369 pr
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (29 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.111 pmap_initialized | 1.336 kernproc | 1.418 gIOCatalogue
+vm.cs_system_enforcement: 1
+real 1.37
+real 0.09
+after the switch vm.cs_system_enforcement: 1 ls: /private/var/run/uvm-signed: No such file or directory 81 
+ROW hfs-new-214    2.65 2.77 2.62 | guest: start 2.139086 pr
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (12 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.750 pmap_initialized | 0.954 kernproc | 1.026 gIOCatalogue
+vm.cs_system_enforcement: 1
+real 1.42
+real 0.08
+after the switch vm.cs_system_enforcement: 1 ls: /private/var/run/uvm-signed: No such file or directory 81 
+ROW hfs-later-214  3.00 3.07 2.92 | guest: start 2.461368 pr
+kcboot: kext list 222462 bytes, was 4326396 (52 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.783 pmap_initialized | 0.989 kernproc | 1.073 gIOCatalogue
+kcboot: the check of the library cache's signature is on
+vm.cs_system_enforcement: 1
+2782447
+real 1.24
+real 0.05
+
+ROW hfs-later-215  2.46 2.54 2.38 | guest: start 1.917916 pr
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.746 pmap_initialized | 0.997 kernproc | 1.074 gIOCatalogue
+kcboot: the check of the library cache's signature is on
+vm.cs_system_enforcement: 1
+2260742
+real 2.61
+real 0.04
+after the switch vm.cs_system_enforcement: 1 /private/var/run/uvm-signed 81 
+ROW hfs-new-215    2.93 3.00 2.84 | guest: start 2.341319 pr
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.801 pmap_initialized | 1.004 kernproc | 1.075 gIOCatalogue
+vm.cs_system_enforcement: 1
+real 1.24
+real 0.06
+after the switch vm.cs_system_enforcement: 1 ls: /private/var/run/uvm-signed: No such file or directory 81 
+ROW hfs-new-216    2.86 2.93 2.65 | guest: start 2.192212 pr
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.973 pmap_initialized | 1.184 kernproc | 1.256 gIOCatalogue
+vm.cs_system_enforcement: 1
+real 1.30
+real 0.08
+after the switch vm.cs_system_enforcement: 1 ls: /private/var/run/uvm-signed: No such file or directory 81 
+ROW hfs-later-216  2.60 2.68 2.48 | guest: start 2.019035 pr
+kcboot: kext list 222462 bytes, was 4326396 (54 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.823 pmap_initialized | 1.054 kernproc | 1.125 gIOCatalogue
+kcboot: the check of the library cache's signature is on
+vm.cs_system_enforcement: 1
+2381450
+real 1.47
+real 0.04
+after the switch vm.cs_system_enforcement: 1 /private/var/run/uvm-signed 81 
+             init    start services   listen      now  command start on
+new           217      605      619      672      681      751     3065  6 starts, first command faster than new in 0 of 6
+later         197      367      380      435      443      523     2630  6 starts, first command faster than new in 6 of 6
+          kernproc  root-cmd per speed
+new           1.16      0.76      0.70  6 starts
+later         1.03      0.53      0.52  6 starts
+[exit 0 after 365 s]

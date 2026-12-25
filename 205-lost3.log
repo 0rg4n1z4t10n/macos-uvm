@@ -1,0 +1,51 @@
+== 205
+make: `build/hostfs' is up to date.
+1
+make: `build/hostfs' is up to date.
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 101 s:  "disk": {"volume": "75247CAB-84DC-8F89-B340-C493E00C5FF8", "disk": 2191753216, "files": 47451,
+1
+make: `build/hostfs' is up to date.
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsold made in 51 s:  "disk": {"volume": "8F7A4D58-3BE0-8A83-B5D9-7619A626C587", "disk": 2191753216, "files": 47451, 
+ROW hfs-fixed-241  2.92 3.01 2.75 | guest: start 2.214312 pr
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.972 pmap_initialized | 1.194 kernproc | 1.269 gIOCatalogue
+hfs-fixed-241: 0 of 8 failed
+ROW hfs-old-241    2.73 2.79 2.66 | guest: start 2.295608 pr
+kcboot: kext list 222462 bytes, was 4326396 (25 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.631 pmap_initialized | 0.876 kernproc | 0.945 gIOCatalogue
+hfs-old-241 command 1: status 129 
+hfs-old-241 command 2: status 129 
+hfs-old-241 command 3: status 129 
+hfs-old-241 command 4: status 255 uvmctl: nobody is listening in the guest (connection closed without an answer)
+hfs-old-241 command 5: status 129 
+hfs-old-241 command 6: status 129 
+hfs-old-241 command 7: status 255 uvmctl: nobody is listening in the guest (connection closed without an answer)
+hfs-old-241 command 8: status 129 
+hfs-old-241: 8 of 8 failed
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+uvm-agent: exec: process 50 ends, the host left: end of the connection
+uvm-agent: exec: process 51 ends, the host left: end of the connection
+uvm-agent: exec: process 52 ends, the host left: end of the connection
+uvm-agent: exec: process 53 ends, the host left: end of the connection
+uvm-agent: exec: process 54 ends, the host left: end of the connection
+uvm-agent: exec: process 55 ends, the host left: end of the connection
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+watch    2.053 rootdev 0x1000001
+watch    2.053 rootvp 0x5b3f06b8
+watch    2.108 rootvnode 0x5b3f04a8
+ROW hfs-old-242    2.86 2.94 2.79 | guest: start 2.308619 pr
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: no __LINKEDIT in memory (11 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.862 pmap_initialized | 1.097 kernproc | 1.214 gIOCatalogue

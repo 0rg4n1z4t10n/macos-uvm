@@ -1,0 +1,146 @@
+== 202
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 60 s:  "disk": {"volume": "8265BA77-7F52-8828-B808-52EB697A3889", "disk": 2191753216, "files": 47451, 
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfslater made in 52 s:  "disk": {"volume": "3135DFCF-3D34-875D-BFB7-6E2C87A21E0D", "disk": 2191761408, "files": 47451
+ROW hfs-later-221  1.97 2.02 1.84 | guest: start 1.486683 pr
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.727 pmap_initialized | 0.909 kernproc | 0.966 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-later-221: 0 of 8 failed
+ROW hfs-new-221    1.95 2.00 1.87 | guest: start 1.510609 pr
+kcboot: kext list 222462 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.593 pmap_initialized | 0.768 kernproc | 0.823 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-new-221: 0 of 8 failed
+ROW hfs-new-222    2.33 2.38 2.16 | guest: start 1.807894 pr
+kcboot: kext list 222462 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.715 pmap_initialized | 0.935 kernproc | 0.995 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-new-222: 0 of 8 failed
+ROW hfs-later-222  2.89 3.02 2.68 | guest: start 2.067200 pr
+kcboot: kext list 222462 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.924 pmap_initialized | 1.087 kernproc | 1.145 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-later-222 command 1: status 129 
+hfs-later-222 command 2: status 129 
+hfs-later-222 command 3: status 129 
+hfs-later-222 command 4: status 255 uvmctl: nobody is listening in the guest (connection closed without an answer)
+hfs-later-222 command 5: status 129 
+hfs-later-222 command 6: status 129 
+hfs-later-222 command 8: status 129 
+hfs-later-222: 7 of 8 failed
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+uvm-agent: exec: process 47 ends, the host left: end of the connection
+uvm-agent: exec: process 49 ends, the host left: end of the connection
+uvm-agent: exec: process 50 ends, the host left: end of the connection
+uvm-agent: exec: process 51 ends, the host left: end of the connection
+uvm-agent: exec: process 52 ends, the host left: end of the connection
+uvm-agent: exec: process 53 ends, the host left: end of the connection
+uvm-agent: exec: process 54 ends, the host left: end of the connection
+vtnet: read from bad offset/size 36/1
+watch    2.196 rootdev 0x1000001
+watch    2.199 rootvp 0xdffd4740
+watch    2.227 rootvnode 0xdffd5ef8
+kcboot: the check of the library cache's signature is on
+ROW hfs-later-223  2.34 2.41 2.28 | guest: start 1.857942 pr
+kcboot: kext list 222462 bytes, was 4326396 (22 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.619 pmap_initialized | 0.847 kernproc | 0.918 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-later-223 command 1: status 129 
+hfs-later-223 command 2: status 255 uvmctl: nobody is listening in the guest (connection closed without an answer)
+hfs-later-223 command 3: status 129 
+hfs-later-223 command 4: status 129 
+hfs-later-223 command 5: status 129 
+hfs-later-223 command 6: status 129 
+hfs-later-223 command 7: status 129 
+hfs-later-223 command 8: status 129 
+hfs-later-223: 8 of 8 failed
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+uvm-agent: exec: process 56 ends, the host left: end of the connection
+uvm-agent: exec: process 57 ends, the host left: end of the connection
+uvm-agent: exec: process 58 ends, the host left: end of the connection
+uvm-agent: exec: process 60 ends, the host left: end of the connection
+uvm-agent: exec: process 61 ends, the host left: end of the connection
+uvm-agent: exec: process 62 ends, the host left: end of the connection
+uvm-agent: exec: process 63 ends, the host left: end of the connection
+vtnet: read from bad offset/size 36/1
+watch    1.735 rootdev 0x1000001
+watch    1.738 rootvp 0xbbfc950
+watch    1.766 rootvnode 0xbbfc740
+kcboot: the check of the library cache's signature is on
+ROW hfs-new-223    2.51 2.57 2.46 | guest: start 2.079253 pr
+kcboot: kext list 222462 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.683 pmap_initialized | 0.862 kernproc | 0.917 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-new-223: 0 of 8 failed
+ROW hfs-new-224    2.25 2.30 2.19 | guest: start 1.845211 pr
+kcboot: kext list 222462 bytes, was 4326396 (25 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.608 pmap_initialized | 0.826 kernproc | 0.895 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-new-224: 0 of 8 failed
+ROW hfs-later-224  2.20 2.28 2.12 | guest: start 1.678865 pr
+kcboot: kext list 222462 bytes, was 4326396 (42 ms)
+kcboot: no __LINKEDIT in memory (8 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.765 pmap_initialized | 0.944 kernproc | 1.002 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-later-224: 0 of 8 failed
+ROW hfs-later-225  2.92 3.19 2.97 | guest: start 2.250169 pr
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.815 pmap_initialized | 1.122 kernproc | 1.200 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-later-225: 0 of 8 failed
+ROW hfs-new-225    2.70 2.81 2.66 | guest: start 2.239211 pr
+kcboot: kext list 222462 bytes, was 4326396 (26 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.691 pmap_initialized | 0.940 kernproc | 1.020 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-new-225: 0 of 8 failed
+ROW hfs-new-226    2.84 2.90 2.77 | guest: start 2.396453 pr
+kcboot: kext list 222462 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (13 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.622 pmap_initialized | 0.826 kernproc | 0.894 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-new-226: 0 of 8 failed
+ROW hfs-later-226  2.51 2.61 2.49 | guest: start 2.028471 pr
+kcboot: kext list 222462 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.595 pmap_initialized | 0.777 kernproc | 0.837 gIOCatalogue
+vm.cs_debug: 0 -> 1

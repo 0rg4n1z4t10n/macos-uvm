@@ -1,0 +1,169 @@
+== 204
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 96 s:  "disk": {"volume": "128EC681-15B5-88BF-B071-5A9544DD5BF8", "disk": 2191753216, "files": 47451, 
+make: `build/hostfs' is up to date.
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsold made in 80 s:  "disk": {"volume": "24D7F23E-227F-80E4-97B5-BEBBB1270EE7", "disk": 2191753216, "files": 47451, 
+make: `build/hostfs' is up to date.
+ROW hfs-fixed-231  5.60 5.66 4.29 | guest: start 2.513866 pr
+kcboot: kext list 222462 bytes, was 4326396 (59 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (2 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+3.895 pmap_initialized | 4.119 kernproc | 4.197 gIOCatalogue
+hfs-fixed-231: 0 of 8 failed
+ROW hfs-old-231    2.85 2.94 2.80 | guest: start 2.279229 pr
+kcboot: kext list 222462 bytes, was 4326396 (25 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.688 pmap_initialized | 0.917 kernproc | 0.985 gIOCatalogue
+hfs-old-231: 0 of 8 failed
+ROW hfs-old-232    2.73 2.83 2.69 | guest: start 2.217439 pr
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: no __LINKEDIT in memory (15 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.674 pmap_initialized | 0.928 kernproc | 1.042 gIOCatalogue
+hfs-old-232: 0 of 8 failed
+ROW hfs-fixed-232  3.31 3.38 2.96 | guest: start 2.035791 pr
+kcboot: kext list 222462 bytes, was 4326396 (281 ms)
+kcboot: no __LINKEDIT in memory (6 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.590 pmap_initialized | 1.839 kernproc | 1.912 gIOCatalogue
+hfs-fixed-232: 0 of 8 failed
+ROW hfs-fixed-233  2.35 2.41 2.20 | guest: start 1.758238 pr
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.834 pmap_initialized | 1.025 kernproc | 1.092 gIOCatalogue
+hfs-fixed-233: 0 of 8 failed
+ROW hfs-old-233    3.80 3.87 3.76 | guest: start 3.079101 pr
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.091 pmap_initialized | 1.509 kernproc | 1.605 gIOCatalogue
+hfs-old-233 command 1: status 129 
+hfs-old-233 command 2: status 129 
+hfs-old-233 command 3: status 129 
+hfs-old-233 command 4: status 129 
+hfs-old-233 command 5: status 129 
+hfs-old-233 command 6: status 129 
+hfs-old-233 command 7: status 129 
+hfs-old-233 command 8: status 129 
+hfs-old-233: 8 of 8 failed
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+uvm-agent: exec: process 48 ends, the host left: end of the connection
+uvm-agent: exec: process 49 ends, the host left: end of the connection
+uvm-agent: exec: process 50 ends, the host left: end of the connection
+uvm-agent: exec: process 51 ends, the host left: end of the connection
+uvm-agent: exec: process 52 ends, the host left: end of the connection
+uvm-agent: exec: process 53 ends, the host left: end of the connection
+uvm-agent: exec: process 55 ends, the host left: end of the connection
+uvm-agent: exec: process 56 ends, the host left: end of the connection
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+watch    2.967 rootdev 0x1000001
+watch    2.967 rootvp 0xfdaac320
+watch    3.005 rootvnode 0xfdaac110
+ROW hfs-old-234    3.55 3.61 3.46 | guest: start 3.025414 pr
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (2 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.748 pmap_initialized | 0.952 kernproc | 1.035 gIOCatalogue
+hfs-old-234: 0 of 8 failed
+ROW hfs-fixed-234  2.85 2.93 2.72 | guest: start 2.127927 pr
+kcboot: kext list 222462 bytes, was 4326396 (40 ms)
+kcboot: no __LINKEDIT in memory (7 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.029 pmap_initialized | 1.222 kernproc | 1.289 gIOCatalogue
+hfs-fixed-234: 0 of 8 failed
+ROW hfs-fixed-235  2.89 2.96 2.80 | guest: start 2.314000 pr
+kcboot: kext list 222462 bytes, was 4326396 (35 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (10 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.815 pmap_initialized | 1.030 kernproc | 1.113 gIOCatalogue
+hfs-fixed-235: 0 of 8 failed
+ROW hfs-old-235    2.66 2.73 2.58 | guest: start 2.147521 pr
+kcboot: kext list 222462 bytes, was 4326396 (44 ms)
+kcboot: no __LINKEDIT in memory (6 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.758 pmap_initialized | 1.012 kernproc | 1.086 gIOCatalogue
+hfs-old-235: 0 of 8 failed
+ROW hfs-old-236    4.10 4.27 4.12 | guest: start 3.486725 pr
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.106 pmap_initialized | 1.682 kernproc | 1.777 gIOCatalogue
+hfs-old-236 command 1: status 129 
+hfs-old-236 command 2: status 129 
+hfs-old-236 command 3: status 129 
+hfs-old-236 command 4: status 129 
+hfs-old-236 command 5: status 129 
+hfs-old-236 command 6: status 129 
+hfs-old-236 command 7: status 129 
+hfs-old-236 command 8: status 129 
+hfs-old-236: 8 of 8 failed
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+uvm-agent: exec: process 50 ends, the host left: end of the connection
+uvm-agent: exec: process 51 ends, the host left: end of the connection
+uvm-agent: exec: process 52 ends, the host left: end of the connection
+uvm-agent: exec: process 54 ends, the host left: end of the connection
+uvm-agent: exec: process 56 ends, the host left: end of the connection
+uvm-agent: exec: process 57 ends, the host left: end of the connection
+uvm-agent: exec: process 59 ends, the host left: end of the connection
+uvm-agent: exec: process 60 ends, the host left: end of the connection
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+watch    3.179 rootdev 0x1000001
+watch    3.179 rootvp 0x4afed110
+watch    3.207 rootvnode 0x4afee4a8
+ROW hfs-fixed-236  2.51 2.58 2.44 | guest: start 1.932714 pr
+kcboot: kext list 222462 bytes, was 4326396 (39 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.859 pmap_initialized | 1.056 kernproc | 1.115 gIOCatalogue
+hfs-fixed-236: 0 of 8 failed
+ROW hfs-fixed-237  2.62 2.69 2.54 | guest: start 2.073212 pr
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.838 pmap_initialized | 1.027 kernproc | 1.088 gIOCatalogue
+hfs-fixed-237: 0 of 8 failed
+ROW hfs-old-237    2.29 2.35 2.22 | guest: start 1.845622 pr
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (13 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.611 pmap_initialized | 0.833 kernproc | 0.906 gIOCatalogue
+hfs-old-237: 0 of 8 failed
+ROW hfs-old-238    3.00 3.08 2.94 | guest: start 2.494799 pr
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.742 pmap_initialized | 0.969 kernproc | 1.041 gIOCatalogue
+hfs-old-238: 0 of 8 failed
+ROW hfs-fixed-238  2.59 2.72 2.59 | guest: start 2.097624 pr
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.672 pmap_initialized | 0.912 kernproc | 0.977 gIOCatalogue
+hfs-fixed-238: 0 of 8 failed
+[exit 0 after 524 s]

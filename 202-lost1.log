@@ -1,0 +1,61 @@
+== 202
+make: `build/hostfs' is up to date.
+ROW hfs-later-221  2.61 2.68 2.43 | guest: start 1.974197 pr
+kcboot: kext list 222462 bytes, was 4326396 (52 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.924 pmap_initialized | 1.126 kernproc | 1.198 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-later-221: 0 of 8 failed
+ROW hfs-later-222  2.72 2.80 2.65 | guest: start 2.161346 pr
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (16 ms)
+kcboot: 125 kexts left out (2 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.768 pmap_initialized | 0.985 kernproc | 1.063 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-later-222 command 1: status 129 
+hfs-later-222 command 2: status 129 
+hfs-later-222 command 3: status 129 
+hfs-later-222 command 4: status 129 
+hfs-later-222 command 5: status 129 
+hfs-later-222 command 6: status 129 
+hfs-later-222 command 7: status 129 
+hfs-later-222 command 8: status 129 
+hfs-later-222: 8 of 8 failed
+/usr/bin/true: status 129 
+/bin/bash -c :: status 129 
+/bin/sh -c :: status 129 
+/usr/local/uvm/signed -p: status 127 uvmctl: cannot start /usr/local/uvm/signed: No such file or directory
+ROW hfs-later-223  2.68 2.88 2.73 | guest: start 2.027745 pr
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (18 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.736 pmap_initialized | 0.976 kernproc | 1.047 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-later-223: 0 of 8 failed
+ROW hfs-later-224  2.72 2.82 2.66 | guest: start 2.160242 pr
+kcboot: kext list 222462 bytes, was 4326396 (37 ms)
+kcboot: no __LINKEDIT in memory (9 ms)
+kcboot: 125 kexts left out (2 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.785 pmap_initialized | 0.988 kernproc | 1.058 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-later-224: 0 of 8 failed
+ROW hfs-later-225  2.64 2.73 2.52 | guest: start 1.940146 pr
+kcboot: kext list 222462 bytes, was 4326396 (81 ms)
+kcboot: no __LINKEDIT in memory (24 ms)
+kcboot: 125 kexts left out (2 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.959 pmap_initialized | 1.180 kernproc | 1.245 gIOCatalogue
+vm.cs_debug: 0 -> 1
+hfs-later-225: 0 of 8 failed
+ROW hfs-later-226  2.68 2.77 2.61 | guest: start 2.061478 pr
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.845 pmap_initialized | 1.072 kernproc | 1.147 gIOCatalogue
+vm.cs_debug: 0 -> 1
