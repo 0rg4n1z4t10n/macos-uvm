@@ -1,0 +1,91 @@
+== 218
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsnone made in 137 s:  "disk": {"volume": "5B6545FC-15B1-8546-9D44-F42EB4D21DE4", "disk": 2191749120, "files": 47451
+com.apple.MobileFileIntegrity
+com.apple.trustd
+com.apple.bsd.dirhelper
+com.apple.MobileFileIntegrity
+com.apple.trustd
+com.apple.bsd.dirhelper
+com.apple.securityd
+com.apple.CoreAuthentication.daemon.plist com.apple.netauth.sys.auth.plist com.apple.netauth.sys.gui.plist com.apple.opendirectorydInstaller.plist com.apple.SecureBackupDaemon.recovery.plist com.apple.security.agent.login.plist com.apple.security.authhost.plist com.apple.security.authtrampoline.plist com.apple.security.cryptexd.plist com.apple.securityd.plist com.apple.securityd.system.plist com.apple.systemkeychain.plist 
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+237M	tools
+Identifier=node CodeDirectory v=20500 size=974736 flags=0x10000(runtime) hashes=30450+7 location=embedded TeamIdentifier=HX7739G8FX 
+Identifier=apphost-55554944947e52f5a9193b61aa41565deea0a2a7 CodeDirectory v=20400 size=873 flags=0x2(adhoc) hashes=21+2 location=embedded TeamIdentifier=not set 
+Identifier=com.apple.git CodeDirectory v=20400 size=27537 flags=0x2000(library-validation) hashes=855+2 location=embedded TeamIdentifier=59GAB85EFG 
+-rw-r--r--  1 runner  staff  2341 Dec 25 04:10 id.p12
+ROW hfs-layverify-1 5.99 6.26 5.70 | guest: start 3.357454 p
+kcboot: kext list 222462 bytes, was 4326396 (306 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+3.026 pmap_initialized | 3.337 kernproc | 3.426 gIOCatalogue
+com.github.uvm.net com.github.uvm.agent com.apple.trustd com.apple.bsd.dirhelper com.apple.MobileFileIntegrity com.github.uvm.dns 
+codesign -f -s - q: 1.58 s status 0 
+codesign -v q: 0.07 s status 0 
+codesign -v /bin/ls: 1.75 s status 0 
+codesign -v /Volumes/tools/node: 0.93 s status 0 
+codesign -v /Volumes/tools/node: 0.70 s status 0 
+codesign -v -R =anchor apple generic /Volumes/tools/node: 0.86 s status 0 
+codesign -v -R =anchor apple /Volumes/tools/node: 0.61 s status 3 test-requirement: code failed to satisfy specified code requirement(s) 
+spctl -a -t exec /Volumes/tools/node: 0.82 s status 1 /Volumes/tools/node: internal error in Code Signing subsystem 
+codesign -v q: 0.04 s status 1 q: invalid signature (code or signature have been modified) In architecture: x86_64 
+security create-keychain -p x /private/var/tmp/t.keychain: 0.06 s status 206 security: SecKeychainCreate /private/var/tmp/t.keychain: One or more parameters passed to a function were not valid. 
+security unlock-keychain -p x /private/var/tmp/t.keychain: 0.04 s status 206 security: SecKeychainUnlock /private/var/tmp/t.keychain: One or more parameters passed to a function were not valid. 
+security import id.p12 -k /private/var/tmp/t.keychain -P x -T /usr/bin/codesign: 0.05 s status 1 security: SecKeychainItemImport: One or more parameters passed to a function were not valid. 
+security list-keychains -s /private/var/tmp/t.keychain: 0.04 s status 1 security: SecKeychainSetSearchList: One or more parameters passed to a function were not valid. 
+security set-key-partition-list -S apple-tool:,apple: -s -k x /private/var/tmp/t.keychain: 0.04 s status 1 security: SecKeychainUnlock: One or more parameters passed to a function were not valid. 
+security find-identity -p codesigning: 0.08 s status 0  Policy: Code Signing   Matching identities      0 identities found    Valid identities only      0 valid identities found 
+codesign -f -s uvm test signer --keychain /private/var/tmp/t.keychain q: 0.05 s status 1 error: One or more parameters passed to a function were not valid. 
+codesign -dvv q: 0.03 s status 1 q: code object is not signed at all 
+codesign -v q: 0.03 s status 1 q: code object is not signed at all In architecture: x86_64 
+./q: 0.01 s status 0 whole program 
+layers: /Volumes/verify/jobs/com.apple.MobileFileIntegrity.plist: loaded
+layers: /Volumes/verify/jobs/com.apple.trustd.plist: loaded
+layers: /Volumes/verify/jobs/com.apple.bsd.dirhelper.plist: loaded
+cat: /var/run/uvm-layers/services: Is a directory
+service /Volumes/verify/jobs/com.apple.MobileFileIntegrity.plist
+service /Volumes/verify/jobs/com.apple.trustd.plist
+service /Volumes/verify/jobs/com.apple.bsd.dirhelper.plist
+ROW hfs-laykeychain-1 2.27 2.39 2.15 | guest: start 1.690073
+kcboot: kext list 222462 bytes, was 4326396 (41 ms)
+kcboot: no __LINKEDIT in memory (7 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.769 pmap_initialized | 0.976 kernproc | 1.034 gIOCatalogue
+com.apple.securityd com.github.uvm.net com.github.uvm.agent com.apple.trustd com.apple.bsd.dirhelper com.apple.MobileFileIntegrity com.github.uvm.dns 
+codesign -f -s - q: 0.50 s status 0 
+codesign -v q: 0.05 s status 0 
+codesign -v /bin/ls: 1.01 s status 0 
+codesign -v /Volumes/tools/node: 0.85 s status 0 
+codesign -v /Volumes/tools/node: 0.66 s status 0 
+codesign -v -R =anchor apple generic /Volumes/tools/node: 0.64 s status 0 
+codesign -v -R =anchor apple /Volumes/tools/node: 0.65 s status 3 test-requirement: code failed to satisfy specified code requirement(s) 
+spctl -a -t exec /Volumes/tools/node: 0.53 s status 1 /Volumes/tools/node: internal error in Code Signing subsystem 
+codesign -v q: 0.03 s status 1 q: invalid signature (code or signature have been modified) In architecture: x86_64 
+security create-keychain -p x /private/var/tmp/t.keychain: 0.07 s status 0 
+security unlock-keychain -p x /private/var/tmp/t.keychain: 0.06 s status 0 
+security import id.p12 -k /private/var/tmp/t.keychain -P x -T /usr/bin/codesign: 0.14 s status 0 1 identity imported. 
+security list-keychains -s /private/var/tmp/t.keychain: 0.04 s status 0 
+security set-key-partition-list -S apple-tool:,apple: -s -k x /private/var/tmp/t.keychain: 0.06 s status 0 uint32>=0x00000001      0x00000016 <uint32>=0x00000001      0x00000017 <uint32>=0x00000001      0x00000018 <uint32>=0x00000001      0x00000019 <uint32>=0x00000001      0x0000001A <uint32>=0x00000001  
+security find-identity -p codesigning: 0.14 s status 0 e Signing   Matching identities   1) C72DA923FD52793C07222FDCC8277079D0C775D2 "uvm test signer" (CSSMERR_TP_NOT_TRUSTED)      1 identities found    Valid identities only      0 valid identities found 
+codesign -f -s uvm test signer --keychain /private/var/tmp/t.keychain q: 0.12 s status 0 
+codesign -dvv q: 0.04 s status 0 =embedded Signature size=1617 Authority=uvm test signer Signed Time=24 Dec 2026 at 8:11:10 PM Info.plist=not bound TeamIdentifier=not set Sealed Resources=none Internal requirements count=1 size=80 
+codesign -v q: 0.03 s status 0 
+./q: 0.03 s status 0 whole program 
+layers: /Volumes/keychain/jobs/com.apple.MobileFileIntegrity.plist: loaded
+layers: /Volumes/keychain/jobs/com.apple.trustd.plist: loaded
+layers: /Volumes/keychain/jobs/com.apple.bsd.dirhelper.plist: loaded
+layers: /Volumes/keychain/jobs/com.apple.securityd.plist: loaded
+cat: /var/run/uvm-layers/services: Is a directory
+service /Volumes/keychain/jobs/com.apple.MobileFileIntegrity.plist
+service /Volumes/keychain/jobs/com.apple.trustd.plist
+service /Volumes/keychain/jobs/com.apple.bsd.dirhelper.plist
+service /Volumes/keychain/jobs/com.apple.securityd.plist
+[exit 127 after 316 s]

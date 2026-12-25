@@ -1,0 +1,14 @@
+04:11:11
+System-wide memory free percentage: 91%
+Pages free:                              505131.
+Pages wired down:                        323820.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   101Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+   94  11408   4.0   07:10 /usr/libexec/configd
+  636   2752   3.9   06:39 /usr/libexec/taskgated
+ 1051  81660   3.1   05:44 /Users/runner/actions-runner/cached/bin/Runner.Worker spawnclient 143 146
+  169  11864   2.5   07:08 /usr/libexec/symptomsd
+  171  11876   2.4   07:08 /usr/sbin/mDNSResponder
+ps: stdout: Broken pipe
