@@ -29,6 +29,7 @@ static int usage(void) {
             "Settings: CPUS (4), MEM (4G), DISKS (PATH[:ro],...), NET=1, BOOT_ARGS (serial=0), MORE_BOOT_ARGS, SERIAL (serial.log),\n"
             "          WINDOWS (the program in the guest that tells about its windows; each one is shown as a window of this Mac),\n"
             "          ROOT (disk, or memory to map IMAGE as a RAM disk), EVENTS_FD (one line of JSON when it starts and when it ends)\n"
+            "          SECONDS (0: no limit; else the VM is powered off by force after so many)\n"
             "Changes for speed, each can be taken back; UVM_VMM_SECURE=1 takes back all of them:\n"
             "          KEYS=process (shared: one set of pointer-authentication keys for all programs), SIP=on (off), ROOT=memory (disk: the kernel's\n"
             "          check of the root disk is skipped), NONCE_WAIT=on (off)\n"
@@ -195,6 +196,8 @@ int start_vm(int argc, char **argv) {
 
     NSString *args = [NSString stringWithFormat:@"%s%s%s%s %s %s %s %s %s", KERNEL_NEEDS, windows ? " +gfx uvm.launchd=1" : "", sip ? " +sip" : "", nonce_wait ? " +sleep" : "", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
                       with_net ? "" : "uvm.net=0", device_count() > !memory_root ? "" : "uvm.disks=0", setting("MORE_BOOT_ARGS", "")];
+    int limit = atoi(setting("SECONDS", "0"));
+    if (limit > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, limit * (int64_t)NSEC_PER_SEC), dispatch_get_global_queue(0, 0), ^{ vm_stop(VM_FORCED_OFF, "its time is up"); });
     static running r;
     vm_defaults(&r.m, mb, cpus);
     r.m.minimal_tree = true;

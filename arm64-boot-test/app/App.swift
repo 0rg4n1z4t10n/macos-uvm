@@ -48,7 +48,7 @@ struct ContentView: View {
         ("Downloads", "@DOWNLOAD@ from Apple's download server, once, and the key for one part from Apple's key server. Nothing is uploaded."),
         ("Disk", "@DISK@ in ~/Library/Caches/macos-uvm-boot-test. Remove Files deletes it."),
         ("Permissions", "None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac. It opens captive.apple.com and www.apple.com, and with Open Safari the pages you visit, through this Mac's connection."),
-        ("Load", "Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download. Open Safari runs until you quit Safari or press Stop."),
+        ("Load", "Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download. Open Safari ends when you quit Safari, when you press Stop, or by itself after 20 minutes."),
         ("Report", "Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."),
     ]
 

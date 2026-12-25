@@ -26,6 +26,8 @@ NSString *in_cache(NSString *name) { return [cache_dir() stringByAppendingPathCo
 static NSURL *image;
 static uint64_t image_size, downloaded;
 
+uint64_t fetched_bytes(void) { return downloaded; }
+
 static NSData *request(NSString *method, NSString *range, NSHTTPURLResponse **resp) {
     for (int attempt = 0; attempt < 4; attempt++) {
         NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:image];
@@ -252,6 +254,7 @@ static int store_large(NSString *name, NSString *path) {
     }
     dispatch_group_wait(g, DISPATCH_TIME_FOREVER);
     close(fd);
+    downloaded += done;
     return bad || rename(part.fileSystemRepresentation, in_cache(name).fileSystemRepresentation) ? -1 : 0;
 }
 

@@ -12,6 +12,8 @@ int fetch_all(NSString *url_text);
 int fetch_base(void);
 /* Leaves safari.dmg, Safari and its libraries, and safari-trustcache.raw there. */
 int fetch_safari(void);
+/* From Apple's download server since this program started. */
+uint64_t fetched_bytes(void);
 int fetch_list(void);
 /* Leaves one small part of the build manifest there under another name. */
 int fetch_part(NSString *part, NSString *name);

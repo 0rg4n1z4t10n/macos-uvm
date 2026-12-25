@@ -169,10 +169,10 @@ static int boot(int argc, char **argv) {
     machine m;
     vm_defaults(&m, (uint64_t)v.mem, v.cpus);
     m.minimal_tree = !v.full_tree;
-    char dir[] = "/tmp/uvm-XXXXXX";
+    char dir[32];
     NSString *words = v.log ? @"serial=3 -v wdt=-1 keepsyms=1" : @"serial=0", *fresh = nil;
     if (v.command) {
-        if (!mkdtemp(dir)) return 1;
+        if (!new_folder(dir)) return 1;
         o.vsock_dir = dir;
         o.commands = steps;
         o.ncommands = v.net ? COUNT(steps) : 1;
@@ -442,8 +442,8 @@ static int plan(void) {
 
 /* One start through uvm-start as the uvm tool does it: the events, a command, then its end by the guest and by force. */
 static void try_uvm_start(void) {
-    char dir[] = "/tmp/uvm-start-XXXXXX", socket[64], out[4096];
-    if (!mkdtemp(dir)) return;
+    char dir[32], socket[64], out[4096];
+    if (!new_folder(dir)) return;
     snprintf(socket, sizeof socket, "%s/vsock", dir);
     for (int force = 0; force < 2; force++) {
         mkdir(socket, 0700);
@@ -453,7 +453,7 @@ static void try_uvm_start(void) {
         vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
         vm.arguments = @[base_image(), @(dir)];
         NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-        [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"DISKS": [layer_path(1) stringByAppendingString:@":ro"], @"MORE_BOOT_ARGS": @"uvm.layers=1"}];
+        [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"120", @"DISKS": [layer_path(1) stringByAppendingString:@":ro"], @"MORE_BOOT_ARGS": @"uvm.layers=1"}];
         vm.environment = env;
         if (listener < 0 || ![vm launchAndReturnError:nil]) { printf("error: uvm-start didn't start\n"); break; }
         child = vm.processIdentifier;
@@ -475,11 +475,11 @@ static void try_uvm_start(void) {
 
 /* Safari in a VM, each of its windows a window of this Mac. The VM ends with Safari. */
 static int safari(const char *url) {
-    char dir[] = "/tmp/uvm-safari-XXXXXX", socket[64], out[4096], kind;
+    char dir[32], socket[64], out[4096], kind;
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
     if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@""))) return printf("stopped: the disks couldn't be made\n"), 1;
-    if (!mkdtemp(dir)) return 1;
+    if (!new_folder(dir)) return 1;
     snprintf(socket, sizeof socket, "%s/vsock", dir);
     mkdir(socket, 0700);
     double t = now_ms();
@@ -488,7 +488,7 @@ static int safari(const char *url) {
     vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"DISKS": [in_cache(@"safari.img") stringByAppendingString:@":ro"], @"MORE_BOOT_ARGS": @"uvm.layers=1",
+    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": [in_cache(@"safari.img") stringByAppendingString:@":ro"], @"MORE_BOOT_ARGS": @"uvm.layers=1",
                                     @"WINDOWS": @"/Volumes/safari/uvm-window"}];
     vm.environment = env;
     if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
@@ -511,7 +511,7 @@ static int safari(const char *url) {
     [vm waitUntilExit];
     child = 0;
     printf("%s", [NSString stringWithContentsOfFile:[@(dir) stringByAppendingPathComponent:@"vmm.err"] encoding:NSUTF8StringEncoding error:nil].UTF8String ?: "");
-    [NSFileManager.defaultManager removeItemAtPath:@(dir) error:nil];
+    base_clean();
     return status;
 }
 
@@ -566,6 +566,8 @@ static int report(void) {
         run_variant(&windows[i], @[@"--seconds", @"120"], 150, true);
     }
     if (now_ms() >= limit) printf("stopped: the time for this report is up\n");
+    base_clean();
+    printf("the last picture of the guest's screen: %s\n", in_cache(@"screen.png").UTF8String);
     printf("\nend of report\n");
     return 0;
 }
@@ -621,6 +623,7 @@ int main(int argc, char **argv) {
             }
             return 0;
         }
+        if ([cmd isEqual:@"clean"]) base_clean();
         if ([cmd isEqual:@"clean"]) return [NSFileManager.defaultManager removeItemAtPath:cache_dir() error:nil] ? 0 : 1;
         return usage();
     }

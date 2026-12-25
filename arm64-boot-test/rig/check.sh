@@ -1,9 +1,10 @@
 #!/bin/bash
 # Checks the loader on a hosted Mac: fetch the parts, place them, start the kernel under emulation.
 # Apple's files stay in ~/Library/Caches and $WORK on this machine.
-# rig/runs holds one run per line: a name, the number of CPUs, then boot arguments. Two run at a time, because this runner has three cores.
+# rig/runs (rig/runs.arm64 on an Apple silicon Mac) holds one run per line: a name, the number of CPUs, then boot arguments. Two run at a time, because this runner has three cores.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+for f in runs ask; do [ -f rig/$f.$(uname -m) ] && cp rig/$f.$(uname -m) rig/$f; done
 T=$PWD/build/uvm-boot-test WORK=${WORK:-/tmp/uvm-rig}
 rm -rf "$WORK"; mkdir -p "$WORK"
 "$T" fetch > "$WORK/fetch.txt" 2>&1 || {

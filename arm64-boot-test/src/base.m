@@ -1,7 +1,11 @@
 #import "base.h"
 #include "own.h"
 #include <mach-o/dyld.h>
+#include <sys/mount.h>
+#include <sys/stat.h>
 #include <unistd.h>
+
+#define FOLDERS "/tmp/uvm-boot-test"
 
 NSString *beside(NSString *name) {
     char path[4096], real[4096];
@@ -122,17 +126,40 @@ static int open_image(NSString *helpers) {
     return unlink(sealed.fileSystemRepresentation);
 }
 
+static void unmount(NSString *at) {
+    if (run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", at], NULL)) run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", @"-force", at], NULL);
+}
+
+static NSString *temporary(NSString *name) { return [NSTemporaryDirectory() stringByAppendingPathComponent:name]; }
+
+static bool is_mounted(NSString *at) {
+    struct statfs s;
+    char real[4096];
+    return realpath(at.fileSystemRepresentation, real) && !statfs(real, &s) && !strcmp(s.f_mntonname, real);
+}
+
+void base_clean(void) {
+    for (NSString *n in @[@"uvm-base", @"uvm-safari", @"uvm-own"])
+        if (is_mounted(temporary(n))) unmount(temporary(n));
+    for (NSString *n in @[@"uvm-base", @"uvm-safari", @"uvm-own", @"uvm-layer-1", @"uvm-layer-2"])
+        if (!is_mounted(temporary(n))) [NSFileManager.defaultManager removeItemAtPath:temporary(n) error:nil];
+    [NSFileManager.defaultManager removeItemAtPath:@FOLDERS error:nil];
+}
+
+bool new_folder(char *path) {
+    mkdir(FOLDERS, 0700);
+    strcpy(path, FOLDERS "/XXXXXX");
+    return mkdtemp(path);
+}
+
 static NSString *mounted(NSString *image, NSString *name) {
-    NSString *at = [NSTemporaryDirectory() stringByAppendingPathComponent:name];
+    NSString *at = temporary(name);
+    if (is_mounted(at)) unmount(at);
     [NSFileManager.defaultManager createDirectoryAtPath:at withIntermediateDirectories:YES attributes:nil error:nil];
     if (run_tool(@[@"/usr/bin/hdiutil", @"attach", @"-quiet", @"-nobrowse", @"-noverify", @"-readonly", @"-mountpoint", at, in_cache(image)], NULL))
         return fprintf(stderr, "error: %s can't be opened\n", image.UTF8String), nil;
     char real[4096];
     return realpath(at.fileSystemRepresentation, real) ? @(real) : at;
-}
-
-static void unmount(NSString *at) {
-    if (run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", at], NULL)) run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", @"-force", at], NULL);
 }
 
 /* safari.img: a layer whose volume is where the base's /System/Cryptexes/App points to, with the program that tells the host about windows. */
@@ -177,6 +204,7 @@ int base_prepare(NSString *helpers) {
     NSDictionary *facts = made ? [NSJSONSerialization JSONObjectWithData:[made dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil] : nil;
     if (bad || !facts[@"volume"]) return fprintf(stderr, "error: the base disk couldn't be made\n"), -1;
     printf("base %s", made.UTF8String);
+    printf("%.1f MB downloaded by this step\n", (double)fetched_bytes() / 1e6);
     BOOL ok = [facts[@"volume"] writeToFile:in_cache(@"base-volume.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil] &&
               [recipe writeToFile:in_cache(@"base-recipe.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
     return ok ? 0 : -1;

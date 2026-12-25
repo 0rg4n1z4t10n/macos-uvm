@@ -13,8 +13,8 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
   restore image for macOS 27.3.1, and the recovery system's key from Apple's key server. Nothing before you press a button.
 - **Disk:** About 5.5 GB in `~/Library/Caches/macos-uvm-boot-test`. **Remove Files** deletes it. While the disks are made, the app
   opens Apple's disk images in the temporary folder, read-only, then closes them.
-- **Time:** the report takes at most 12 minutes after the download. Each start has its own time limit. **Open Safari in the VM** runs until you
-  quit Safari there or press **Stop**.
+- **Time:** the report takes at most 12 minutes after the download. Each start has its own time limit. **Open Safari in the VM** ends when
+  you quit Safari there, when you press **Stop**, or by itself after 20 minutes.
 - **Permissions:** none, and no administrator password. It needs only the public `com.apple.security.hypervisor` entitlement.
 - **Network:** the guest goes online through `gvproxy`, a program in the app that acts like a small router and uses this Mac's connection as
   any program does. The report opens captive.apple.com and www.apple.com. Nothing is uploaded.
