@@ -1,0 +1,1051 @@
+diff --git a/vmm/README.md b/vmm/README.md
+index 1e067974..8b8e2aa2 100644
+--- a/vmm/README.md
++++ b/vmm/README.md
+@@ -257,7 +257,7 @@ vmnet before the VM starts), UVM_VMM_AHCI_ROTATING=1 (AHCI disks say they turn),
+ the timer thread for every reset), UVM_VMM_MEM_UNALIGNED=1 (guest memory not lined up to 2 MB in the host),
+ UVM_VMM_IOAPIC_ALWAYS=1 (stop all processors for masked IOAPIC entries too), UVM_VMM_SMC_LATE=1 (read the host's
+ SMC keys at the guest's first ask), UVM_VMM_LATE_CPUS=1 (create processors when the guest starts them),
+-FB=1 in direct-boot.sh (a framebuffer). UVM_VMM_CFG_MEM=1 maps bus 0's config space read-only into the guest.
++FB=1 in direct-boot.sh (a framebuffer). UVM_VMM_MEM_KEEPER=1: guest memory from uvm-mem's 2 MB pages (hv/README.md). UVM_VMM_CFG_MEM=1 maps bus 0's config space read-only into the guest.
+ 
+ One command, from an HFS+ base (`disk.img`), Apple's recovery image as downloaded (`BaseSystem.dmg`) or an APFS image (`.cdr`):
+ 
+diff --git a/vmm/ci/check/build.sh b/vmm/ci/check/build.sh
+index d1b6e344..25add0fc 100755
+--- a/vmm/ci/check/build.sh
++++ b/vmm/ci/check/build.sh
+@@ -21,13 +21,13 @@ problems() { # DIR LOG RC
+   echo "vmm/$1: build failed:"
+   grep -E 'error:|No rule' "$2" | sort -u | grep . | head -10 || tail -5 "$2"
+ }
+-targets() { [ "$1" = hv ] && echo build/uvm-vmm-core || echo all; }
++targets() { [ "$1" = hv ] && echo build/uvm-vmm-core build/uvm-mem build/uvm-mem-dirty build/kept || echo all; }
+ 
+ pids=()
+ : > "$work/none.out"
+ for d in hv guest; do
+   [ -f "$d/Makefile" ] || continue
+-  ( make -C "$d" -k -j"$(nproc)" "$(targets $d)" > "$work/$d.log" 2>&1; problems $d "$work/$d.log" $? ) > "$work/$d.out" &
++  ( make -C "$d" -k -j"$(nproc)" $(targets $d) > "$work/$d.log" 2>&1; problems $d "$work/$d.log" $? ) > "$work/$d.out" &
+   pids+=($!)
+ done
+ if ls tools/*.c > /dev/null 2>&1; then
+diff --git a/vmm/ci/direct-boot.sh b/vmm/ci/direct-boot.sh
+index 2debd98a..d5d531ba 100755
+--- a/vmm/ci/direct-boot.sh
++++ b/vmm/ci/direct-boot.sh
+@@ -22,6 +22,7 @@
+ # its own, VMDIR/disk.img, new at each start, as the guest writes to it; disks at ahci-hd; NETDEV (e1000; virtio-net from 10.15 on); no vsock but
+ # LINE=1, a disk that carries the agent's stream (guest/agent_line.c; uvmctl.py --vsock VMDIR finds it); of the changes to the kernel only
+ # FRESH_MEMORY; and up to 10.12 UVM_VMM_CPU_MODEL=306a9, a processor that these kernels know. What is set in the environment stays.
++# UVM_VMM_MEM_KEEPER=1 (guest memory from uvm-mem, off by default: hv/README.md),
+ # UVM_VMM_SECURE=1 (the stock kernel's security checks, NETKEY kept as a named exception: docs/boot-decisions.md, "Security checks"; on a base made
+ # with mkbase.sh's SECURE=1 it adds uvm.launchd=1, so Apple's launchd runs amfid and the other services that the checks need).
+ set -euo pipefail
+diff --git a/vmm/hv/Makefile b/vmm/hv/Makefile
+index bfe89762..c91a5941 100644
+--- a/vmm/hv/Makefile
++++ b/vmm/hv/Makefile
+@@ -23,7 +23,7 @@ ifeq ($(shell uname -s)$(ZIG),Linux)
+ include linux/linux.mk
+ else
+ 
+-all: build/uvm-vmm-core build/uvm-vmm
++all: build/uvm-vmm-core build/uvm-vmm build/uvm-mem
+ 
+ src/include/xhyve/dtrace.h: src/lib/dtrace.d
+ 	dtrace -h -s $< -o $@
+@@ -38,6 +38,21 @@ build/uvm-vmm-core: $(OBJ) uvm-vmm.entitlements
+ 	$(CC) $(LDFLAGS) -o $@ $(OBJ)
+ 	codesign -f -s - --entitlements uvm-vmm.entitlements $@
+ 
++build/uvm-mem: keeper/uvm-mem.c src/include/xhyve/vmm/vmm_keeper.h
++	@mkdir -p build
++	$(CC) $(CFLAGS) $(INC) -o $@ $<
++	codesign -f -s - $@
++
++# For tests on a Mac: is what one VM leaves in uvm-mem's memory gone for the next?
++build/kept: tests/kept.c src/lib/vmm/vmm_keeper.c src/include/xhyve/vmm/vmm_keeper.h
++	@mkdir -p build
++	$(CC) $(CFLAGS) $(INC) -o $@ tests/kept.c src/lib/vmm/vmm_keeper.c
++
++# uvm-mem without the clearing: build/kept has to find what is left there, or its test proves nothing.
++build/uvm-mem-dirty: keeper/uvm-mem.c src/include/xhyve/vmm/vmm_keeper.h
++	@mkdir -p build
++	$(CC) $(CFLAGS) -DTEST_LEAVES_DIRTY $(INC) -o $@ $<
++
+ # uvm backend front end (bundle + control socket); runs uvm-vmm-core.
+ build/uvm-vmm: ../launcher/main.swift
+ 	@mkdir -p build
+diff --git a/vmm/hv/README.md b/vmm/hv/README.md
+index 24770635..36b5180a 100644
+--- a/vmm/hv/README.md
++++ b/vmm/hv/README.md
+@@ -40,3 +40,27 @@ unchanged and off means one test per VM entry and exit. FILE is written as the V
+ runs, so a killed VM loses at most the last 100 ms. `../tools/kprof.py` reads it
+ and finds function names in a Kernel Debug Kit; its header describes the format.
+ `src/lib/uvm_prof.c` explains how ticks are attributed.
++
++## Memory kept ready: `uvm-mem` (off by default)
++
++On a Mac that is a VM itself, like GitHub's Intel Macs, the guest's first use of
++each 4 KB costs 0.05 to 0.1 ms. Two steps make it one stop for 2 MB:
++
++    sudo build/uvm-mem 2048 &        # holds 2,048 MB for the VMs to come
++    UVM_VMM_MEM_KEEPER=1 ...         # in the environment of uvm-vmm-core
++
++`uvm-mem MB` takes 2 MB pages while the Mac still has them, so start it early. It
++prints how many it got ("uvm-mem: 830 blocks of 2 MB"), lends them to one VM after
++the other, takes them back when the VM's process has exited, and clears them
++before the next VM can get them. **That memory is gone for the Mac's other
++programs until `uvm-mem` ends**, VM or not, so it's for build machines, and
++whoever starts it should show the amount.
++
++- It serves root and its own user only. The VMM has to see its Mach service
++  (`macos-uvm.memory`), so start both from the same login session.
++- Without `uvm-mem`, or once it has nothing left, the VMM says so in its log and
++  goes on with plain memory. A VM may be larger than what `uvm-mem` holds.
++- SIGTERM ends it, and the Mac has the memory back once the VMs that use it have ended too.
++- The kept kernel (`UVM_VMM_READY`) isn't used then.
++- Tried on GitHub's Intel Macs with macOS 15 only. A physical Mac gains little.
++- What `uvm` has to do to offer it, isolation, tests and figures: `../kernel/FIRST-USE.md`.
+diff --git a/vmm/hv/keeper/uvm-mem.c b/vmm/hv/keeper/uvm-mem.c
+new file mode 100644
+index 00000000..92f08e72
+--- /dev/null
++++ b/vmm/hv/keeper/uvm-mem.c
+@@ -0,0 +1,176 @@
++/*
++ * uvm-mem MB: takes that much memory in 2 MB pages while the host still has them, and lends them to the VMs that ask (vmm_keeper.h).
++ * A block goes back into the pool only when the process that had it is gone, with all its threads, and after it was cleared:
++ * the next VM finds zeroes, as in memory that is new. Only root and the keeper's own user are served.
++ */
++#include <errno.h>
++#include <pthread.h>
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/event.h>
++#include <sys/mman.h>
++#include <time.h>
++#include <unistd.h>
++#include <mach/mach_vm.h>
++#include <servers/bootstrap.h>
++#include <xhyve/vmm/vmm_keeper.h>
++
++#define CLEARING (-1)
++
++static struct block {
++	uint8_t *at;
++	mach_port_t entry;
++	pid_t owner;
++} *blocks;
++static size_t nblocks;
++static int exits;
++static pid_t watched;
++static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
++
++static unsigned
++ms(uint64_t since)
++{
++	return (unsigned)((clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - since) / 1000000);
++}
++
++static bool
++take(struct block *b)
++{
++	mach_vm_address_t at = 0;
++	mach_vm_size_t size = KEEPER_BLOCK;
++
++	if (mach_vm_allocate(mach_task_self(), &at, size, VM_FLAGS_ANYWHERE | VM_FLAGS_SUPERPAGE_SIZE_2MB) != KERN_SUCCESS)
++		return false;
++	b->at = (uint8_t *)at;
++	memset(b->at, 0, size);
++	return mprotect(b->at, size, PROT_READ | PROT_WRITE | PROT_EXEC) == 0 &&
++	    mach_make_memory_entry_64(mach_task_self(), &size, at, VM_PROT_ALL, &b->entry, MACH_PORT_NULL) == KERN_SUCCESS && size == KEEPER_BLOCK;
++}
++
++static void *
++clear(void *unused)
++{
++	struct kevent e;
++
++	(void)unused;
++	for (;;) {
++		uint64_t began;
++		size_t n = 0;
++
++		if (kevent(exits, NULL, 0, &e, 1, NULL) != 1)
++			continue;
++		began = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
++		pthread_mutex_lock(&lock);
++		watched = 0;
++		for (size_t i = 0; i < nblocks; i++)
++			if (blocks[i].owner == (pid_t)e.ident)
++				blocks[i].owner = CLEARING;
++		pthread_mutex_unlock(&lock);
++		for (size_t i = 0; i < nblocks; i++) {
++			bool dirty;
++
++			pthread_mutex_lock(&lock);
++			dirty = blocks[i].owner == CLEARING;
++			pthread_mutex_unlock(&lock);
++			if (!dirty)
++				continue;
++#ifndef TEST_LEAVES_DIRTY
++			memset(blocks[i].at, 0, KEEPER_BLOCK);
++#endif
++			pthread_mutex_lock(&lock);
++			blocks[i].owner = 0;
++			pthread_mutex_unlock(&lock);
++			n++;
++		}
++		printf("uvm-mem: %zu blocks back from %d, cleared in %u ms\n", n, (int)e.ident, ms(began));
++	}
++	return NULL;
++}
++
++static unsigned
++lend(pid_t pid, struct keeper_answer *answer)
++{
++	struct kevent e;
++	unsigned n = 0;
++
++	EV_SET(&e, (uintptr_t)pid, EVFILT_PROC, EV_ADD | EV_ONESHOT, NOTE_EXIT, 0, NULL);
++	pthread_mutex_lock(&lock);
++	if (pid != watched && kevent(exits, &e, 1, NULL, 0, NULL) != 0) {
++		pthread_mutex_unlock(&lock);
++		return 0;
++	}
++	watched = pid;
++	for (size_t i = 0; i < nblocks && n < KEEPER_MOST; i++)
++		if (blocks[i].owner == 0) {
++			blocks[i].owner = pid;
++			answer->block[n++] = (mach_msg_port_descriptor_t){ .name = blocks[i].entry, .disposition = MACH_MSG_TYPE_COPY_SEND, .type = MACH_MSG_PORT_DESCRIPTOR };
++		}
++	pthread_mutex_unlock(&lock);
++	return n;
++}
++
++int
++main(int argc, char **argv)
++{
++	size_t most = argc == 2 ? strtoul(argv[1], NULL, 10) / 2 : 0;
++	uint64_t began = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
++	mach_port_t service = MACH_PORT_NULL;
++	kern_return_t kr;
++	pthread_t t;
++
++	setvbuf(stdout, NULL, _IOLBF, 0);
++	if (most == 0 || (blocks = calloc(most, sizeof(*blocks))) == NULL) {
++		fprintf(stderr, "usage: uvm-mem MB\n");
++		return 2;
++	}
++	while (nblocks < most && take(&blocks[nblocks]))
++		nblocks++;
++	printf("uvm-mem: %zu blocks of 2 MB in %u ms\n", nblocks, ms(began));
++	if (nblocks == 0)
++		return 1;
++	kr = bootstrap_check_in(bootstrap_port, KEEPER_NAME, &service);
++	if (kr != KERN_SUCCESS && mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &service) == KERN_SUCCESS &&
++	    mach_port_insert_right(mach_task_self(), service, service, MACH_MSG_TYPE_MAKE_SEND) == KERN_SUCCESS)
++		kr = bootstrap_register(bootstrap_port, KEEPER_NAME, service);
++	if (kr != KERN_SUCCESS) {
++		fprintf(stderr, "uvm-mem: no service %s: %s\n", KEEPER_NAME, bootstrap_strerror(kr));
++		return 1;
++	}
++	if ((exits = kqueue()) < 0 || pthread_create(&t, NULL, clear, NULL) != 0) {
++		perror("uvm-mem");
++		return 1;
++	}
++	printf("uvm-mem: ready\n");
++	for (;;) {
++		struct {
++			mach_msg_header_t header;
++			mach_msg_audit_trailer_t trailer;
++			uint8_t room[256];
++		} ask = { 0 };
++		struct keeper_answer answer = { 0 };
++		unsigned n;
++		uid_t who;
++
++		kr = mach_msg(&ask.header, MACH_RCV_MSG | MACH_RCV_TRAILER_TYPE(MACH_MSG_TRAILER_FORMAT_0) | MACH_RCV_TRAILER_ELEMENTS(MACH_RCV_TRAILER_AUDIT),
++		    0, sizeof(ask), service, MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL);
++		if (kr != KERN_SUCCESS)
++			continue;
++		who = (uid_t)ask.trailer.msgh_audit.val[1];
++		if (ask.header.msgh_id != KEEPER_ASK || ask.header.msgh_size != sizeof(ask.header) || ask.header.msgh_remote_port == MACH_PORT_NULL ||
++		    (who != 0 && who != getuid())) {
++			mach_msg_destroy(&ask.header);
++			continue;
++		}
++		n = lend((pid_t)ask.trailer.msgh_audit.val[5], &answer);
++		answer.header.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_MOVE_SEND_ONCE, 0) | (n != 0 ? MACH_MSGH_BITS_COMPLEX : 0);
++		answer.header.msgh_size = n != 0 ? KEEPER_ANSWER(n) : sizeof(answer.header);
++		answer.header.msgh_remote_port = ask.header.msgh_remote_port;
++		answer.header.msgh_id = KEEPER_ASK + 1;
++		answer.body.msgh_descriptor_count = n;
++		if (mach_msg(&answer.header, MACH_SEND_MSG | MACH_SEND_TIMEOUT, answer.header.msgh_size, 0, MACH_PORT_NULL, 0, MACH_PORT_NULL) != KERN_SUCCESS)
++			mach_msg_destroy(&answer.header);
++	}
++}
+diff --git a/vmm/hv/linux-check/include/servers/bootstrap.h b/vmm/hv/linux-check/include/servers/bootstrap.h
+new file mode 100644
+index 00000000..11be608f
+--- /dev/null
++++ b/vmm/hv/linux-check/include/servers/bootstrap.h
+@@ -0,0 +1,7 @@
++#pragma once
++#include <mach/mach.h>
++extern mach_port_t bootstrap_port;
++kern_return_t bootstrap_check_in(mach_port_t bp, const char *name, mach_port_t *service);
++kern_return_t bootstrap_look_up(mach_port_t bp, const char *name, mach_port_t *service);
++kern_return_t bootstrap_register(mach_port_t bp, const char *name, mach_port_t service);
++const char *bootstrap_strerror(kern_return_t r);
+diff --git a/vmm/hv/src/include/xhyve/vmm/vmm_keeper.h b/vmm/hv/src/include/xhyve/vmm/vmm_keeper.h
+new file mode 100644
+index 00000000..95795a27
+--- /dev/null
++++ b/vmm/hv/src/include/xhyve/vmm/vmm_keeper.h
+@@ -0,0 +1,27 @@
++#pragma once
++
++#include <stdbool.h>
++#include <stddef.h>
++#include <mach/mach.h>
++
++/*
++ * uvm-mem (keeper/uvm-mem.c) holds 2 MB pages of the host for the VMs to come, zeroed. A request for some is a message without a body;
++ * the answer carries a memory entry for each, at most KEEPER_MOST, or no body when all are taken. Two processes that answer each other cost
++ * some 0.2 ms on a Mac that is a VM itself, so not one by one. The blocks come back when the process that asked is gone.
++ */
++#define KEEPER_NAME "macos-uvm.memory"
++#define KEEPER_ASK 0x75766d
++#define KEEPER_MOST 32
++#define KEEPER_BLOCK ((mach_vm_size_t)2 << 20)
++
++struct keeper_answer {
++	mach_msg_header_t header;
++	mach_msg_body_t body;
++	mach_msg_port_descriptor_t block[KEEPER_MOST];
++};
++#define KEEPER_ANSWER(n) ((mach_msg_size_t)(offsetof(struct keeper_answer, block) + (n) * sizeof(mach_msg_port_descriptor_t)))
++
++/* Whether the next one is there. */
++bool vmm_keeper_there(void);
++/* One block, or MACH_PORT_NULL for good when there is no keeper or it has none left. */
++mach_port_t vmm_keeper_block(void);
+diff --git a/vmm/hv/src/include/xhyve/vmm/vmm_mem.h b/vmm/hv/src/include/xhyve/vmm/vmm_mem.h
+index 1c3a8b78..ee96c915 100644
+--- a/vmm/hv/src/include/xhyve/vmm/vmm_mem.h
++++ b/vmm/hv/src/include/xhyve/vmm/vmm_mem.h
+@@ -28,6 +28,7 @@
+ 
+ #pragma once
+ 
++#include <stdbool.h>
+ #include <stdint.h>
+ #include <stdlib.h>
+ #include <sys/types.h>
+@@ -36,6 +37,7 @@ struct vmspace;
+ 
+ int	vmm_mem_init(void);
+ void *vmm_mem_alloc(uint64_t gpa, size_t size);
++void vmm_mem_use(uint64_t gpa, size_t len, bool guest);
+ int	vmm_mem_file(uint64_t gpa, void *object, size_t size, int fd, off_t offset);
+ void vmm_mem_free(uint64_t gpa, size_t size, void *object);
+ void vmm_mem_protect(uint64_t gpa, size_t size);
+diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
+index d2a19d94..ebe550f9 100644
+--- a/vmm/hv/src/lib/firmware/kcboot.c
++++ b/vmm/hv/src/lib/firmware/kcboot.c
+@@ -39,6 +39,7 @@
+ #define NANOSECONDS(st, which) ((st)->st_##which##tim.tv_nsec)
+ #endif
+ #include <xhyve/vmm/vmm_api.h>
++#include <xhyve/vmm/vmm_mem.h>
+ #include <xhyve/firmware/kcboot.h>
+ #include <xhyve/firmware/kcprep.h>
+ #include <xhyve/firmware/kctrim.h>
+@@ -1222,6 +1223,7 @@ watch(const uint8_t *kc, size_t kc_size, const char *names)
+ static void
+ load_segment(int fd, uint64_t vmaddr, uint64_t fileoff, uint64_t filesize)
+ {
++	vmm_mem_use(vmaddr - KERNEL_BASE, filesize, true);
+ 	if (pread(fd, gpa(vmaddr - KERNEL_BASE), filesize, (off_t)fileoff) != (ssize_t)filesize) {
+ 		fprintf(stderr, "kcboot: %s ends early\n", config.kc);
+ 		exit(1);
+diff --git a/vmm/hv/src/lib/vmm/intel/vmx.c b/vmm/hv/src/lib/vmm/intel/vmx.c
+index 434e3be0..b1c9cf6a 100644
+--- a/vmm/hv/src/lib/vmm/intel/vmx.c
++++ b/vmm/hv/src/lib/vmm/intel/vmx.c
+@@ -49,6 +49,7 @@
+ #include <xhyve/vmm/vmm_host.h>
+ #include <xhyve/vmm/vmm_ktr.h>
+ #include <xhyve/vmm/vmm_stat.h>
++#include <xhyve/vmm/vmm_mem.h>
+ #include <xhyve/vmm/io/vatpic.h>
+ #include <xhyve/vmm/io/vlapic.h>
+ #include <xhyve/vmm/io/vlapic_priv.h>
+@@ -2177,6 +2178,7 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
+ 			vmexit->u.paging.gpa = gpa;
+ 			vmexit->u.paging.fault_type = ept_fault_type(qual);
+ 			vmm_stat_incr(vmx->vm, vcpu, VMEXIT_NESTED_FAULT, 1);
++			vmm_mem_use(gpa, 1, true);
+ 			uvm_ahead_saw(gpa);
+ 		} else if (ept_emulation_fault(qual)) {
+ 			/* The address only serves to check the decoded instruction against. */
+diff --git a/vmm/hv/src/lib/vmm/vmm.c b/vmm/hv/src/lib/vmm/vmm.c
+index 533e699d..2deab5bd 100644
+--- a/vmm/hv/src/lib/vmm/vmm.c
++++ b/vmm/hv/src/lib/vmm/vmm.c
+@@ -601,6 +601,7 @@ vm_gpa2hva(struct vm *vm, uint64_t gpa, uint64_t len) {
+ 		return NULL;
+ 	}
+ 
++	vmm_mem_use(gpa, len, false);
+ 	return (void *) (((uintptr_t) base) + offset);
+ }
+ 
+diff --git a/vmm/hv/src/lib/vmm/vmm_api.c b/vmm/hv/src/lib/vmm/vmm_api.c
+index d8c9aef3..852b3c32 100644
+--- a/vmm/hv/src/lib/vmm/vmm_api.c
++++ b/vmm/hv/src/lib/vmm/vmm_api.c
+@@ -41,6 +41,7 @@
+ #include <xhyve/vmm/vmm_callout.h>
+ #include <xhyve/vmm/vmm_stat.h>
+ #include <xhyve/vmm/vmm_api.h>
++#include <xhyve/vmm/vmm_mem.h>
+ #include <xhyve/firmware/bootrom.h>
+ #include <xhyve/vmm/io/vatpic.h>
+ #include <xhyve/vmm/io/vhpet.h>
+@@ -224,6 +225,7 @@ xh_vm_map_gpa(uint64_t gpa, size_t len)
+ 	assert(mmap_style == VM_MMAP_ALL);
+ 
+ 	if ((gpa < lowmem) && len <= lowmem && ((gpa + len) <= lowmem)) {
++		vmm_mem_use(gpa, len, false);
+ 		return ((void *) (((uintptr_t) lowmem_addr) + gpa));
+ 	}
+ 
+@@ -233,6 +235,7 @@ xh_vm_map_gpa(uint64_t gpa, size_t len)
+ 	if (gpa >= (4ull << 30)) {
+ 		gpa -= (4ull << 30);
+ 		if ((gpa < highmem) && len <= highmem && ((gpa + len) <= highmem)) {
++			vmm_mem_use(gpa + (4ull << 30), len, false);
+ 			return ((void *) (((uintptr_t) highmem_addr) + gpa));
+ 		}
+ 	}
+diff --git a/vmm/hv/src/lib/vmm/vmm_keeper.c b/vmm/hv/src/lib/vmm/vmm_keeper.c
+new file mode 100644
+index 00000000..63812cec
+--- /dev/null
++++ b/vmm/hv/src/lib/vmm/vmm_keeper.c
+@@ -0,0 +1,77 @@
++#ifndef __linux__
++#include <pthread.h>
++#include <stdbool.h>
++#include <stdio.h>
++#include <servers/bootstrap.h>
++#include <xhyve/vmm/vmm_keeper.h>
++
++static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
++static mach_port_t had[KEEPER_MOST];
++static unsigned nhad;
++
++static void
++ask(void)
++{
++	static mach_port_t keeper, reply;
++	static bool over;
++	static unsigned given;
++	struct {
++		struct keeper_answer answer;
++		mach_msg_trailer_t trailer;
++	} m = { 0 };
++	kern_return_t kr = KERN_SUCCESS;
++
++	if (nhad != 0 || over)
++		return;
++	if (keeper == MACH_PORT_NULL) {
++		kr = bootstrap_look_up(bootstrap_port, KEEPER_NAME, &keeper);
++		if (kr == KERN_SUCCESS)
++			kr = mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &reply);
++	}
++	if (kr == KERN_SUCCESS) {
++		m.answer.header.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_COPY_SEND, MACH_MSG_TYPE_MAKE_SEND_ONCE);
++		m.answer.header.msgh_size = sizeof(mach_msg_header_t);
++		m.answer.header.msgh_remote_port = keeper;
++		m.answer.header.msgh_local_port = reply;
++		m.answer.header.msgh_id = KEEPER_ASK;
++		kr = mach_msg(&m.answer.header, MACH_SEND_MSG | MACH_RCV_MSG | MACH_SEND_TIMEOUT | MACH_RCV_TIMEOUT, sizeof(mach_msg_header_t), sizeof(m), reply, 1000,
++		    MACH_PORT_NULL);
++	}
++	if (kr == KERN_SUCCESS && (m.answer.header.msgh_bits & MACH_MSGH_BITS_COMPLEX) != 0 && m.answer.body.msgh_descriptor_count <= KEEPER_MOST &&
++	    m.answer.header.msgh_size == KEEPER_ANSWER(m.answer.body.msgh_descriptor_count))
++		for (unsigned i = m.answer.body.msgh_descriptor_count; i-- > 0;)
++			if (m.answer.block[i].type == MACH_MSG_PORT_DESCRIPTOR && m.answer.block[i].name != MACH_PORT_NULL)
++				had[nhad++] = m.answer.block[i].name;
++	given += nhad;
++	if (nhad == 0) {
++		over = true;
++		fprintf(stderr, "uvm-vmm: %s uvm-mem after %u MB (0x%x), plain memory from here on\n", given != 0 ? "no more memory from" : "no memory from",
++		    given * (unsigned)(KEEPER_BLOCK >> 20), (unsigned)kr);
++	}
++}
++
++bool
++vmm_keeper_there(void)
++{
++	bool there;
++
++	pthread_mutex_lock(&lock);
++	ask();
++	there = nhad != 0;
++	pthread_mutex_unlock(&lock);
++	return there;
++}
++
++mach_port_t
++vmm_keeper_block(void)
++{
++	mach_port_t block = MACH_PORT_NULL;
++
++	pthread_mutex_lock(&lock);
++	ask();
++	if (nhad != 0)
++		block = had[--nhad];
++	pthread_mutex_unlock(&lock);
++	return block;
++}
++#endif
+diff --git a/vmm/hv/src/lib/vmm/vmm_mem.c b/vmm/hv/src/lib/vmm/vmm_mem.c
+index 57847667..6ba9c29a 100644
+--- a/vmm/hv/src/lib/vmm/vmm_mem.c
++++ b/vmm/hv/src/lib/vmm/vmm_mem.c
+@@ -28,7 +28,11 @@
+  */
+ 
+ #include <stdint.h>
++#include <stdio.h>
+ #include <stdlib.h>
++#include <string.h>
++#include <pthread.h>
++#include <stdatomic.h>
+ #include <sys/mman.h>
+ #include <Hypervisor/hv.h>
+ #include <Hypervisor/hv_vmx.h>
+@@ -37,28 +41,150 @@
+ 
+ #define LARGE_PAGE ((size_t)2 << 20)
+ 
++#define EVERYTHING (HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC)
++
+ #ifdef __linux__
+ void uvm_kvm_memory(void *object, size_t size);
++#define vmm_keeper_there() false
++#else
++#include <mach/mach.h>
++#include <mach/mach_vm.h>
++#include <xhyve/vmm/vmm_keeper.h>
+ #endif
+ 
++/*
++ * UVM_VMM_MEM_KEEPER=1: guest memory comes from uvm-mem (keeper/), which holds 2 MB pages of the host, each asked for at the first use of anything in it.
++ * macOS enters a whole one into the guest's tables at one exit, where plain memory takes an exit for each 4 KB: for hosts that are VMs themselves,
++ * where an exit costs 0.1 ms. They lie 1 MB off in the guest's memory, so that it takes 512 small entries for one. With one large entry each, GitHub's
++ * Macs were lost. Without uvm-mem, or once it has nothing left, the rest is plain memory.
++ * UVM_VMM_MEM_CHECK=1, a test: each page is looked through for what another VM left there.
++ */
++static struct ram {
++	uint8_t *object;
++	uint64_t gpa, first;	/* first: where the first block begins, from gpa on */
++	size_t blocks;
++	atomic_uchar *made;
++} rams[2];
++static int nrams;
++static atomic_bool running;
++static bool keeper, check;
++static atomic_uint checked, not_empty;
++
+ int
+ vmm_mem_init(void)
+ {
++	keeper = getenv("UVM_VMM_MEM_KEEPER") != NULL;
++	check = getenv("UVM_VMM_MEM_CHECK") != NULL;
+ 	return (0);
+ }
+ 
++#ifndef __linux__
++/* The keeper's page is another process's memory, so hv_vm_map doesn't see a large page, which it takes only lined up in the guest's memory too. */
++static kern_return_t
++kept_block(uint8_t *hva)
++{
++	mach_vm_address_t at = (mach_vm_address_t)hva;
++	mach_port_t entry = vmm_keeper_block();
++	kern_return_t kr;
++
++	if (entry == MACH_PORT_NULL)
++		return KERN_FAILURE;
++	kr = mach_vm_map(mach_task_self(), &at, LARGE_PAGE, 0, VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE, entry, 0, FALSE, VM_PROT_DEFAULT, VM_PROT_ALL, VM_INHERIT_NONE);
++	mach_port_deallocate(mach_task_self(), entry);
++	if (kr == KERN_SUCCESS && check) {
++		const uint64_t *word = (const uint64_t *)(const void *)hva;
++		size_t i = 0;
++
++		while (i < LARGE_PAGE / 8 && word[i] == 0)
++			i++;
++		unsigned bad = i < LARGE_PAGE / 8 ? atomic_fetch_add(&not_empty, 1) + 1 : atomic_load(&not_empty);
++		fprintf(stderr, "uvm-vmm: %u blocks looked through, %u not empty\n", atomic_fetch_add(&checked, 1) + 1, bad);
++	}
++	return kr;
++}
++
++static void
++make_block(struct ram *r, size_t n)
++{
++	uint8_t *hva = r->object + r->first + n * LARGE_PAGE, *kept = NULL;
++	uint64_t gpa = r->gpa + r->first + n * LARGE_PAGE;
++	char used[LARGE_PAGE / 4096];
++	hv_return_t mapped;
++
++	if (mincore(hva, LARGE_PAGE, used) != 0)
++		xhyve_abort("mincore of guest memory failed\n");
++	for (size_t i = 0; i < sizeof(used) && kept == NULL; i++)
++		if (used[i] != 0) {
++			if ((kept = malloc(LARGE_PAGE)) == NULL)
++				xhyve_abort("no memory\n");
++			memcpy(kept, hva, LARGE_PAGE);
++		}
++	for (bool plain = kept_block(hva) != KERN_SUCCESS; ; plain = true) {
++		if (plain && mmap(hva, LARGE_PAGE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON | MAP_FIXED, -1, 0) != hva)
++			xhyve_abort("guest memory is gone\n");
++		if (kept != NULL)
++			memcpy(hva, kept, LARGE_PAGE);
++		if ((mapped = hv_vm_map(hva, gpa, LARGE_PAGE, EVERYTHING)) == HV_SUCCESS)
++			break;
++		if (plain)
++			xhyve_abort("hv_vm_map of guest memory failed: 0x%x\n", (unsigned)mapped);
++	}
++	free(kept);
++}
++
++static void
++use_block(struct ram *r, size_t n)
++{
++	static pthread_mutex_t locks[16] = { [0 ... 15] = PTHREAD_MUTEX_INITIALIZER };
++
++	if (atomic_load(&r->made[n]))
++		return;
++	pthread_mutex_lock(&locks[n % 16]);
++	if (!atomic_load(&r->made[n])) {
++		make_block(r, n);
++		atomic_store(&r->made[n], 1);
++	}
++	pthread_mutex_unlock(&locks[n % 16]);
++}
++#endif
++
++/* The guest (or a loader) or a device is about to use [gpa, gpa + len). What a loader wrote without this call is kept when its block is made. */
++void
++vmm_mem_use(uint64_t gpa, size_t len, bool guest)
++{
++#ifndef __linux__
++	if (nrams == 0 || len == 0 || (!guest && (len > 32 * LARGE_PAGE || !atomic_load(&running))))
++		return;
++	if (guest)
++		atomic_store(&running, true);
++	for (int i = 0; i < nrams; i++) {
++		struct ram *r = &rams[i];
++		uint64_t from = r->gpa + r->first, to = from + r->blocks * LARGE_PAGE;
++
++		if (gpa + len <= from || gpa >= to)
++			continue;
++		for (size_t n = gpa <= from ? 0 : (gpa - from) / LARGE_PAGE;
++		    n < r->blocks && from + n * LARGE_PAGE < gpa + len; n++)
++			use_block(r, n);
++	}
++#else
++	(void)gpa; (void)len; (void)guest;
++#endif
++}
+ 
+ void *
+ vmm_mem_alloc(uint64_t gpa, size_t size)
+ {
+ 	uint8_t *all, *object;
+-	size_t whole = size + LARGE_PAGE, before;
++	size_t whole = size + LARGE_PAGE, before, shift = LARGE_PAGE / 2;
++	bool blocks = keeper && gpa % (4ull << 30) == 0 && size >= 2 * LARGE_PAGE && nrams < 2 && vmm_keeper_there();
+ 
+ 	all = mmap(NULL, whole, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON | MAP_NORESERVE, -1, 0);
+ 	if (all == MAP_FAILED)
+ 		xhyve_abort("vmm_mem_alloc failed\n");
+ 	/* A large page can only back guest memory that lies the same way in it on both sides. */
+-	before = getenv("UVM_VMM_MEM_UNALIGNED") != NULL ? 0 : (size_t)(gpa - (uintptr_t)all) & (LARGE_PAGE - 1);
++	before = getenv("UVM_VMM_MEM_UNALIGNED") != NULL && !blocks ? 0 :
++	    (size_t)(gpa - (blocks ? shift : 0) - (uintptr_t)all) & (LARGE_PAGE - 1);
+ 	object = all + before;
+ 	if (before != 0)
+ 		munmap(all, before);
+@@ -66,13 +192,25 @@ vmm_mem_alloc(uint64_t gpa, size_t size)
+ 		munmap(object + size, whole - before - size);
+ #ifdef __linux__
+ 	uvm_kvm_memory(object, size);
++#else
++	if (blocks) {
++		struct ram *r = &rams[nrams];
++		size_t end;
++
++		*r = (struct ram){ .object = object, .gpa = gpa, .first = shift, .blocks = (size - shift) / LARGE_PAGE };
++		if ((r->made = calloc(r->blocks, 1)) == NULL)
++			xhyve_abort("no memory\n");
++		end = r->first + r->blocks * LARGE_PAGE;
++		if (hv_vm_map(object, gpa, shift, EVERYTHING) ||
++		    (end != size && hv_vm_map(object + end, gpa + end, size - end, EVERYTHING)))
++			xhyve_abort("hv_vm_map failed\n");
++		nrams++;
++		return object;
++	}
+ #endif
+ 
+-	if (hv_vm_map(object, gpa, size,
+-		HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC))
+-	{
++	if (hv_vm_map(object, gpa, size, EVERYTHING))
+ 		xhyve_abort("hv_vm_map failed\n");
+-	}
+ 
+ 	return object;
+ }
+@@ -81,11 +219,13 @@ vmm_mem_alloc(uint64_t gpa, size_t size)
+ int
+ vmm_mem_file(uint64_t gpa, void *object, size_t size, int fd, off_t offset)
+ {
++	if (nrams != 0)
++		return (-1);
+ 	if (mmap(object, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_FIXED, fd, offset) == MAP_FAILED)
+ 		return (-1);
+ #ifndef __linux__
+ 	/* The guest's mapping still has the memory from before. */
+-	if (hv_vm_unmap(gpa, size) || hv_vm_map(object, gpa, size, HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC))
++	if (hv_vm_unmap(gpa, size) || hv_vm_map(object, gpa, size, EVERYTHING))
+ 		xhyve_abort("the guest's memory can't come from the file\n");
+ #else
+ 	(void)gpa;
+diff --git a/vmm/hv/tests/kept.c b/vmm/hv/tests/kept.c
+new file mode 100644
+index 00000000..ddd90e8f
+--- /dev/null
++++ b/vmm/hv/tests/kept.c
+@@ -0,0 +1,103 @@
++/*
++ * What one VM leaves in uvm-mem's blocks must not reach the next. On a Mac, with uvm-mem running: kept ROUNDS.
++ * In each round a process takes all blocks, looks for anything but zeroes and writes to them with four threads until it is killed.
++ * The next one starts at once and takes what is free while the rest is still being cleared.
++ */
++#include <pthread.h>
++#include <stdatomic.h>
++#include <signal.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <unistd.h>
++#include <sys/wait.h>
++#include <mach/mach_vm.h>
++#include <xhyve/vmm/vmm_keeper.h>
++
++#define MOST 4096
++#define WORDS (KEEPER_BLOCK / sizeof(uint64_t))
++
++static uint64_t *blocks[MOST];
++static unsigned count;
++static atomic_uint passes;
++
++static void *
++write_all(void *which)
++{
++	for (uint64_t value = 0x5ec2e7;; value++) {
++		for (unsigned i = (unsigned)(uintptr_t)which; i < count; i += 4)
++			for (size_t w = 0; w < WORDS; w++)
++				((volatile uint64_t *)blocks[i])[w] = value;
++		if (value == 0x5ec2e7)
++			atomic_fetch_add(&passes, 1);
++	}
++}
++
++static void
++vm(void)
++{
++	unsigned found[2] = { 0, 0 };
++	pthread_t t;
++
++	for (mach_port_t entry; count < MOST && (entry = vmm_keeper_block()) != MACH_PORT_NULL; count++) {
++		mach_vm_address_t at = 0;
++
++		if (mach_vm_map(mach_task_self(), &at, KEEPER_BLOCK, 0, VM_FLAGS_ANYWHERE, entry, 0, FALSE, VM_PROT_DEFAULT, VM_PROT_ALL, VM_INHERIT_NONE) != KERN_SUCCESS)
++			_exit(1);
++		blocks[count] = (uint64_t *)at;
++		for (size_t w = 0; w < WORDS; w++)
++			if (blocks[count][w] != 0) {
++				found[1]++;
++				break;
++			}
++	}
++	found[0] = count;
++	for (uintptr_t i = 0; i < 4; i++)
++		pthread_create(&t, NULL, write_all, (void *)i);
++	while (atomic_load(&passes) < 4)
++		usleep(1000);
++	if (write(STDOUT_FILENO, found, sizeof(found)) != sizeof(found))
++		_exit(1);
++	for (;;)
++		pause();
++}
++
++int
++main(int argc, char **argv)
++{
++	if (argc > 1 && strcmp(argv[1], "vm") == 0)
++		vm();
++
++	int rounds = argc > 1 ? atoi(argv[1]) : 10, bad = 0;
++	unsigned most = 0;
++
++	setvbuf(stdout, NULL, _IOLBF, 0);
++	for (int i = 0; i < rounds; i++) {
++		unsigned found[2] = { 0, 0 };
++		int p[2], status;
++		pid_t pid;
++
++		if (pipe(p) != 0 || (pid = fork()) < 0)
++			return 1;
++		if (pid == 0) {
++			dup2(p[1], STDOUT_FILENO);
++			close(p[0]);
++			execl(argv[0], argv[0], "vm", NULL);
++			_exit(1);
++		}
++		close(p[1]);
++		if (read(p[0], found, sizeof(found)) != sizeof(found))
++			bad++;
++		close(p[0]);
++		kill(pid, SIGKILL);
++		waitpid(pid, &status, 0);
++		printf("round %d: %u blocks, %u of them not empty\n", i + 1, found[0], found[1]);
++		most = found[0] > most ? found[0] : most;
++		bad += found[1] != 0;
++		if (i % 2 == 1)
++			sleep(4);
++	}
++	printf("KEPT %s: %d rounds, at most %u blocks\n", bad != 0 || most == 0 ? "NOT EMPTY" : "empty each time", rounds, most);
++	return bad != 0 || most == 0;
++}
+diff --git a/vmm/hv/tests/run.sh b/vmm/hv/tests/run.sh
+index e96cfddb..efc518b4 100755
+--- a/vmm/hv/tests/run.sh
++++ b/vmm/hv/tests/run.sh
+@@ -20,7 +20,7 @@ warn="-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare"
+ # The VMM's own Makefile leaves these off too.
+ vmm_warn="-w"
+ inc="-I$here/shim -I$hv/linux/include -isystem $hv/src/include"
+-units=${UNITS:-"vsock publish console block map ahci callout chips mevent uart board insn vmx kcprep ready net_vmnet net_tap"}
++units=${UNITS:-"vsock publish console block map ahci callout chips mevent uart board insn vmx kcprep ready blocks net_vmnet net_tap"}
+ targets="virtio_blk virtio_rnd virtio_net virtio_console virtio_sock ahci_hd ahci_cd board chipset insn"
+ 
+ sources() {
+@@ -37,6 +37,7 @@ sources() {
+     test_block) t="testvm.c test_block.c"; v="$virtio pci_virtio_block.c block_if.c block_map.c md5c.c"; d="" ;;
+     test_kcprep) t="test_kcprep.c"; v="firmware/kcprep.c"; d="" ;;
+     test_ready) t="test_ready.c"; v="firmware/ready.c"; d="" ;;
++    test_blocks) t="test_blocks.c"; v=""; d="-I$here/shim-mach -I$hv/src/include -Wno-unused-function" ;;
+     test_map) t="test_map.c"; v="block_map.c"; d="" ;;
+     test_ahci) t="testvm.c test_ahci.c"; v="pci_ahci.c block_if.c block_map.c md5c.c"; d="" ;;
+     test_board) t="board.c test_board.c"; v="$board"; d="" ;;
+diff --git a/vmm/hv/tests/shim-mach/mach/mach.h b/vmm/hv/tests/shim-mach/mach/mach.h
+new file mode 100644
+index 00000000..9a232ceb
+--- /dev/null
++++ b/vmm/hv/tests/shim-mach/mach/mach.h
+@@ -0,0 +1,6 @@
++#pragma once
++#include <mach/mach_vm.h>
++#define KERN_FAILURE 5
++#define mach_task_self() 0
++typedef struct { int unused; } mach_msg_header_t, mach_msg_body_t, mach_msg_port_descriptor_t;
++int mach_port_deallocate(int task, mach_port_t name);
+diff --git a/vmm/hv/tests/shim/mach/mach_vm.h b/vmm/hv/tests/shim/mach/mach_vm.h
+new file mode 100644
+index 00000000..d9ff9cab
+--- /dev/null
++++ b/vmm/hv/tests/shim/mach/mach_vm.h
+@@ -0,0 +1,12 @@
++#pragma once
++#include <stdint.h>
++typedef int kern_return_t;
++typedef int mach_port_t;
++typedef uint64_t mach_vm_address_t, mach_vm_size_t;
++#define MACH_PORT_NULL 0
++#define VM_FLAGS_FIXED 0
++#define VM_FLAGS_OVERWRITE 0x4000
++#define VM_PROT_DEFAULT 3
++#define VM_PROT_ALL 7
++#define VM_INHERIT_NONE 2
++int mach_vm_map(int task, mach_vm_address_t *at, uint64_t size, uint64_t mask, int flags, mach_port_t entry, uint64_t offset, int copy, int now, int most, int inherit);
+diff --git a/vmm/hv/tests/test_blocks.c b/vmm/hv/tests/test_blocks.c
+new file mode 100644
+index 00000000..0dc614b1
+--- /dev/null
++++ b/vmm/hv/tests/test_blocks.c
+@@ -0,0 +1,148 @@
++/* vmm/vmm_mem.c with UVM_VMM_MEM_KEEPER: each 2 MB block is asked for once, at its first use, where it belongs, and keeps what a loader wrote. */
++#include "check.h"
++#include <pthread.h>
++#include <string.h>
++#include <sys/mman.h>
++#include <sys/wait.h>
++#include <unistd.h>
++#include <Hypervisor/hv.h>
++#include <mach/mach.h>
++#undef __linux__
++#ifndef KERN_SUCCESS
++#define KERN_SUCCESS 0
++#endif
++#define mincore(a, b, c) mincore(a, b, (unsigned char *)(c))
++#include "../src/lib/vmm/vmm_mem.c"
++
++#define MB (1ull << 20)
++
++static struct { uint64_t gpa, size; const uint8_t *hva; } maps[64];
++static atomic_int nmaps, taken, left = 1000;
++static bool leftover;
++
++hv_return_t
++hv_vm_map(const void *hva, uint64_t gpa, size_t size, unsigned flags)
++{
++	int i = atomic_fetch_add(&nmaps, 1);
++
++	CHECK(flags == EVERYTHING);
++	maps[i].gpa = gpa, maps[i].size = size, maps[i].hva = hva;
++	return 0;
++}
++
++hv_return_t hv_vm_unmap(uint64_t gpa, size_t size) { (void)gpa; (void)size; return 0; }
++hv_return_t hv_vm_protect(uint64_t gpa, size_t size, unsigned flags) { (void)gpa; (void)size; (void)flags; return 0; }
++
++int
++mach_vm_map(int task, mach_vm_address_t *at, uint64_t size, uint64_t mask, int flags, mach_port_t entry, uint64_t offset, int copy, int now, int most, int inherit)
++{
++	(void)task;
++	CHECK(entry == 6 && size == 2 * MB && mask == 0 && flags == VM_FLAGS_OVERWRITE && offset == 0 && !copy && now == 3 && most == 7 && inherit == 2);
++	CHECK(mmap((void *)*at, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == (void *)*at);
++	if (leftover)
++		((uint8_t *)*at)[size - 1] = 1;
++	return 0;
++}
++
++int mach_port_deallocate(int task, mach_port_t entry) { (void)task; CHECK(entry == 6); return 0; }
++
++bool vmm_keeper_there(void) { return atomic_load(&left) > 0; }
++
++mach_port_t
++vmm_keeper_block(void)
++{
++	if (atomic_fetch_sub(&left, 1) <= 0)
++		return MACH_PORT_NULL;
++	atomic_fetch_add(&taken, 1);
++	return 6;
++}
++
++static uint8_t *low, *high;
++
++static void *
++guest(void *arg)
++{
++	for (uint64_t gpa = 0; gpa < 32 * MB; gpa += 4096) {
++		vmm_mem_use(gpa, 4096, arg != NULL);
++		__atomic_fetch_add((uint32_t *)(low + gpa), 1, __ATOMIC_RELAXED);
++	}
++	return NULL;
++}
++
++int
++main(int argc, char **argv)
++{
++	(void)argc;
++	uint64_t shift = MB;
++	pthread_t t[4];
++
++	setenv("UVM_VMM_MEM_KEEPER", "1", 1);
++	if (getenv("NOTHING_THERE") != NULL)
++		atomic_store(&left, 0);
++	vmm_mem_init();
++	low = vmm_mem_alloc(0, 32 * MB);
++	high = vmm_mem_alloc(4ull << 30, 9 * MB);
++	int before = atomic_load(&nmaps);
++	if (getenv("NOTHING_THERE") != NULL) {
++		CHECK(before == 2 && maps[0].size == 32 * MB && maps[1].size == 9 * MB && nrams == 0);
++		vmm_mem_use(0, 32 * MB, true);
++		CHECK(atomic_load(&nmaps) == 2 && taken == 0);
++		return 0;
++	}
++	/* What isn't in a block is there from the start. */
++	CHECK(before == 3);
++	memset(low + 5 * MB, 0xa5, 4 * MB);
++	vmm_mem_use(5 * MB, 4 * MB, false);
++	CHECK(taken == 0);
++	if (getenv("UVM_VMM_MEM_CHECK") != NULL) {
++		vmm_mem_use(shift + 6 * MB, 1, true);
++		CHECK(atomic_load(&checked) == 1 && atomic_load(&not_empty) == 0);
++		leftover = true;
++		vmm_mem_use(shift + 10 * MB, 1, true);
++		CHECK(atomic_load(&checked) == 2 && atomic_load(&not_empty) == 1);
++		return 0;
++	}
++	/* the guest's first use, then a device's */
++	vmm_mem_use(shift + 6 * MB + 5, 1, true);
++	CHECK(taken == 1 && maps[before].gpa == shift + 6 * MB && maps[before].size == 2 * MB && maps[before].hva == low + maps[before].gpa);
++	vmm_mem_use(shift + 6 * MB, 4096, false);
++	CHECK(taken == 1);
++	vmm_mem_use(shift + 10 * MB - 1, 2, false);
++	CHECK(taken == 3);
++	vmm_mem_use((4ull << 30) + 8 * MB + 4096, 1, true);
++	CHECK(taken == 4);
++	vmm_mem_use(0, 32 * MB + 1, false);
++	vmm_mem_use(1ull << 40, 1, true);
++	vmm_mem_use(5 * MB, 4 * MB, false);
++	for (uint64_t i = 4 * MB; i < 10 * MB; i++)
++		CHECK(low[i] == (i >= 5 * MB && i < 9 * MB ? 0xa5 : 0));
++	memset(low + 5 * MB, 0, 4 * MB);
++
++	/* the guest and devices at once, while the host runs out of 2 MB pages */
++	atomic_store(&left, 5);
++	for (intptr_t i = 0; i < 4; i++)
++		pthread_create(&t[i], NULL, guest, (void *)(i & 1));
++	for (int i = 0; i < 4; i++)
++		pthread_join(t[i], NULL);
++	for (uint64_t gpa = 0; gpa < 32 * MB; gpa += 4096)
++		CHECK(*(uint32_t *)(low + gpa) == 4);
++	uint64_t sum = 0;
++	for (int i = 0; i < atomic_load(&nmaps); i++) {
++		sum += maps[i].gpa < 32 * MB ? maps[i].size : 0;
++		for (int k = 0; k < i; k++)
++			CHECK(maps[i].gpa + maps[i].size <= maps[k].gpa || maps[k].gpa + maps[k].size <= maps[i].gpa);
++		CHECK(maps[i].hva == (maps[i].gpa < 32 * MB ? low + maps[i].gpa : high + (maps[i].gpa - (4ull << 30))));
++	}
++	CHECK(sum == 32 * MB);
++	CHECK(vmm_mem_file(0, low, 4096, -1, 0) != 0);
++	for (int i = 0; i < 2; i++) {
++		int status;
++
++		if (fork() == 0) {
++			setenv(i == 0 ? "UVM_VMM_MEM_CHECK" : "NOTHING_THERE", "1", 1);
++			execv(argv[0], argv);
++		}
++		CHECK(wait(&status) > 0 && status == 0);
++	}
++	return 0;
++}

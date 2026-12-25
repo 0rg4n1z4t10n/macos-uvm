@@ -1,0 +1,55 @@
+name: Own macOS kernel, macOS 26 Mac
+
+# The same as kernel.yml on a Mac with macOS 26: runs vmm/kernel/live26/NNN.sh; a push that changes
+# vmm/ci/kernel26-start begins a session. Logs: vmm-logs/<run>-kernel26.
+on:
+  push:
+    branches: ['claude/**']
+    paths: [vmm/ci/kernel26-start]
+
+permissions:
+  contents: read
+
+
+jobs:
+  check:
+    uses: ./.github/workflows/linux-checks.yml
+
+  firmware:
+    name: Build edk2 drivers and bhyve UEFI
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: fw/
+          key: firmware-${{ hashFiles('vmm/firmware/build-edk2.sh', 'vmm/firmware/patches/**') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nasm acpica-tools uuid-dev clang lld >/dev/null
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: OUT=$PWD/fw vmm/firmware/build-edk2.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: fw/
+          retention-days: 30
+
+  kernel:
+    name: Kernel session
+    needs: [check, firmware]
+    concurrency:
+      group: vmm-kernel26-1  # a lost Mac holds its group for many minutes: count up with each session
+      cancel-in-progress: false
+    permissions:
+      actions: write
+      contents: write  # logs go to vmm-logs/<run>-kernel26
+    uses: ./.github/workflows/mac-session.yml
+    with:
+      name: kernel26
+      stream: memory
+      dir: vmm/kernel/live26
+      firmware: firmware
+      asks: '[0]'
+      labels: '["macos-26-intel"]'

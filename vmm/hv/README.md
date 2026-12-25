@@ -41,4 +41,4 @@ whoever starts it should show the amount.
 - SIGTERM ends it, and the Mac has the memory back once the VMs that use it have ended too.
 - The kept kernel (`UVM_VMM_READY`) is copied then, not mapped.
 - Tried on GitHub's Intel Macs with macOS 15 only. A physical Mac gains little.
-- Isolation, how it was tested and what it brings: `../kernel/FIRST-USE.md`.
+- What `uvm` has to do to offer it, isolation, tests and figures: `../kernel/FIRST-USE.md`.

@@ -163,6 +163,21 @@ vm_to_vm() {
     keeper 0
   done
 }
+# kill_vmm: SIGKILL while the VM runs, as when a runner's job is cut off. The process may hang in the hypervisor for good (vmm/ci/stopvmm.sh), so this comes last.
+kill_vmm() {
+  local i; sudo pkill -KILL -x uvm-vmm-core
+  for i in $(seq 60); do pgrep -x uvm-vmm-core > /dev/null || { echo "KILLED: gone after $((i / 2)) s" | tee -a log/rows.txt; return; }; sleep 0.5; done
+  echo "KILLED: still there after 30 s: $(ps -o stat=,time= -p "$(pgrep -x uvm-vmm-core | head -1)")" | tee -a log/rows.txt; return 1
+}
+# kill_rounds: three VMs killed while they fill their memory; the VMM of the next looks through what it's lent, as in vm_to_vm.
+kill_rounds() {
+  local n before=none how; keeper 1536
+  for n in 1 2 3 4; do
+    how=kill; [ $n = 4 ] && how=full; vm_fill "k$n" $how uvm-mem $before; before=$how
+    pgrep -x uvm-vmm-core > /dev/null && { echo "KILLED: no next VM; what uvm-mem still has:" | tee -a log/rows.txt; kept_test 1; break; }
+  done
+  keeper 0
+}
 # keeper_gone: a start without uvm-mem, and a VM whose uvm-mem ends while it runs: both have to go on with plain memory.
 keeper_gone() {
   local d=vm-hfs-new+kept-q2 uc; uc=(sudo python3 "$B/uvmctl.py" --vsock "$d")
@@ -176,7 +191,7 @@ vm_fill() { # TURN HOW KEEPER BEFORE
   ( export UVM_VMM_MEM_CHECK=1 HELD=1; try new+kept "$1" ) > /dev/null
   "${uc[@]}" put -m 755 "$W/vmm/guest/build/memnow" /tmp/memnow
   "${uc[@]}" exec --timeout 200 -- /tmp/memnow 1000 > "fill-$1.txt" 2>&1 & local w=$!
-  if [ "$2" = middle ]; then sleep 3; else wait $w; fi
+  case $2 in middle) sleep 3 ;; kill) sleep 3; kill_vmm ;; *) wait $w ;; esac
   done=$(grep -c "0 pages wrong" "fill-$1.txt"); down "hfs-new+kept-$1"; wait $w 2> /dev/null
   echo "VMTOVM $3 $1 after a VM that was: $4; $(grep "looked through" "$d/vmm.err" | sort -t' ' -k2n | tail -1 | cut -d' ' -f2-); fill finished: $done" | tee -a log/rows.txt
   [ "$2" = quick ] || sleep 6; tail -1 "$main/log/keeper.txt"

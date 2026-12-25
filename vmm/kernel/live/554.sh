@@ -1,6 +1,6 @@
-# uvm-mem as it goes into the patch (only the memory it holds, no pages of the VMM's own). By the Mac: on a slow one starts with and without it in turns and the
-# fixed job, for the goal of 1 s. On another one from VM to VM once more, without uvm-mem, and a few starts in turns. 555 does the other half.
-. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
+# uvm-mem as it would be merged: the VMM branch with uvm-mem.patch. By the Mac: on a slow one starts with and without it in turns and the fixed job, for the
+# goal of 1 s. On another one from VM to VM once more, without uvm-mem, and a few starts in turns. 555 does the other half, 556 kills VMMs.
+. "$GITHUB_WORKSPACE/vmm/kernel/product.sh"; build && hfs_disk || exit 1
 for i in 1 2 3 4 5 6 7; do speed "alone-$i"; sleep 1; done
 ms=$(grep "^HOST alone-" log/rows.txt | sed 's/.*arithmetic \([0-9]*\) ms/\1/' | sort -n | sed -n 4p); [ "$ms" -ge 44 ] && c=slow || c=other
 echo $c > class; echo "CLASS $c ($ms ms)" | tee -a log/rows.txt

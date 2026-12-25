@@ -21,6 +21,10 @@ on:
         description: The two runners to ask for, a JSON list. macos-15-intel twice where times are compared
         type: string
         default: '["macos-15-intel", "macos-15-intel"]'
+      asks:
+        description: Which of the two runners to ask for, a JSON list of indexes into labels; one ask takes one place in the line
+        type: string
+        default: '[0, 1]'
       firmware:
         description: Artifact with the firmware, if the workflow made one (otherwise the scripts call get-bins.sh)
         type: string
@@ -45,7 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ask: [0, 1]
+        ask: ${{ fromJSON(inputs.asks) }}
     runs-on: ${{ fromJSON(inputs.labels)[matrix.ask] }}
     timeout-minutes: 330
     env:
@@ -57,6 +61,7 @@ jobs:
         run: vmm/ci/claim.sh
         env:
           GH_TOKEN: ${{ github.token }}
+          CLAIM_NAME: ${{ inputs.name }}
       - if: steps.claim.outputs.won && inputs.firmware
         uses: actions/download-artifact@v4
         with:

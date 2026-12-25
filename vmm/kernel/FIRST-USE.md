@@ -98,5 +98,41 @@ One fixed job (`job` in `trace.sh`): 1,000 MB used for the first time, then 12 C
 - The test is `vmm/hv/tests/kept.c`, on a Mac: a process fills all blocks with four threads, is killed while they write, and the next one, started at once, looks for anything but zeroes. Passed on 25 December (`547` and `549`): 13 rounds of up to 522 blocks, 3 of them in `549` after a process or after a VM that had filled 1,000 MB, found only zeroes. The counter-check with a `uvm-mem` that doesn't clear (`build/uvm-mem-dirty`) was caught both times: 528 of 528 blocks not empty after a process, 528 of 530 after a VM.
 - From VM to VM (`551.log` on `vmm-logs/51777344050-kernel`, `vm_to_vm`): seven VMs in a row, each filling 1,000 MB, and the VMM of the next looked through every block before its guest got it. 3,118 blocks in six rounds, none with anything in it. The counter-check with `uvm-mem-dirty` found 620 of 625.
   Two of the VMs were powered off about 3 s into filling, after 269 and 345 blocks; what they left was looked for by the next one, which took 628 and 627. One VM started right after the one before, most likely while `uvm-mem` still cleared.
-  Up to 63 blocks of the second one stopped may not have been handed out again (`uvm-mem` held 703 and lends the first free ones), so for these it's the code that says they were cleared, not the test. A VMM that ends by SIGKILL or a crash wasn't tried with a VM, as a killed one can hang the Mac; `uvm-mem` gets its blocks back only when the process is really gone.
+  Up to 63 blocks of the second one stopped may not have been handed out again (`uvm-mem` held 703 and lends the first free ones), so for these it's the code that says they were cleared, not the test. A VMM that ends by SIGKILL while its VM fills memory is tried in `556`, last, as a killed one can hang the Mac; `uvm-mem` gets its blocks back only when the process is really gone.
 - What is left: the memory stays wired as long as `uvm-mem` runs, VM or not.
+
+## What `uvm` has to do
+
+None of this is written yet. What is marked "tried" is what the tests here do; the rest follows from the code.
+
+**Starting it**
+
+- Off unless the owner of the Mac asks for it with an amount, as in `memory held for VMs: 2 GB`. A setting of the Mac, not of an image or a VM.
+- `uvm-mem MB`, as the same user as the VMMs. VMs with a network card of their own run as root (`NET=1`), and then `uvm-mem` has to as well: it serves root and its own user only.
+- The VMM finds it by the Mach service `macos-uvm.memory`, so both need the same launchd domain. Tried: both with `sudo` from one login session. For a build machine that starts VMs from a daemon, `uvm-mem` belongs in a launchd job in `/Library/LaunchDaemons` with `MachServices` `macos-uvm.memory`. The code takes the service from launchd if it is offered, but this hasn't been tried.
+- Early: right after the Mac has started, at best. Finding 1.4 GB took 2 to 23 s on GitHub's Macs, and an old one has few 2 MB pages left. It's ready when it prints `uvm-mem: ready`. A VM that starts before that uses plain memory and says so.
+- `UVM_VMM_MEM_KEEPER=1` in the environment of each VMM.
+
+**How much**
+
+- What it got can be less than what was asked for. `uvm-mem: 710 blocks of 2 MB in 23185 ms` is 1,420 MB, and that's the figure to show, not the one in the setting.
+- A start needs some 130 MB, a job as much as it fills. What a VM uses beyond it is plain memory, so a small amount helps too. For one VM at a time, as much as a usual job fills. More than half of the Mac's memory isn't sensible, as nobody else can have it.
+- Two VMs at the same time share it, first come, first served. (By the code; tried with one at a time.)
+
+**Seeing it**
+
+- Its output: the blocks it got, and after each VM how many came back and how long the clearing took. It can't be asked for its state; if `uvm` should show how much is lent, that's still to be written.
+- For macOS it's wired memory: Activity Monitor counts it under "Wired Memory", all of it from the start, lent or not.
+
+**Freeing it**
+
+- SIGTERM ends `uvm-mem`, and the Mac has what isn't lent back at once. What a running VM has stays with this VM until it ends, then macOS takes it back and clears it itself before anyone else gets it. `554` tries it with a running VM.
+- When the owner turns the setting off, `uvm` ends it. Smaller or larger: end it and start it again, best with no VM running.
+- If it ends by itself, VMs go on with plain memory. Starting it again later gets fewer blocks.
+
+**When the Mac runs short of memory**
+
+- `uvm-mem` gives nothing back by itself. Wired memory can't be compressed or swapped, so everything else on the Mac has that much less: macOS compresses and swaps the other programs earlier, and may end some.
+- It takes all it's asked for as long as macOS finds 2 MB pages, without looking at what the others need. So `uvm` should refuse amounts that leave the Mac less than its VMs and macOS need, 4 GB beside the VMs for example.
+- A VM that finds no plain memory either is in the same place as any VM today.
+- That's why it's for build machines and not a default. If it should ever run on a Mac that somebody works at, `uvm-mem` first has to listen for macOS's memory warnings and give back what isn't lent. Not written.
