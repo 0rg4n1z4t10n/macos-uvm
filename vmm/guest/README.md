@@ -23,7 +23,7 @@ Tried in one VM with none of Apple's services, then again after the hand-over (l
 | Works without | Needs launchd's jobs |
 |---|---|
 | sh, perl, tar, curl over https, name lookups; GitHub's `node` and its runner program, Apple's `git` (live 208, 209) | programs signed by a developer (GitHub's own `node`), but only with `UVM_VMM_SECURE=1`: `amfid` checks them |
-| ad hoc signed programs, such as `node` after `codesign -f -s -` | `codesign -v`, `security`: `trustd`, `securityd` |
+| ad hoc signed programs, such as `node` after `codesign -f -s -`, which works too | `codesign -v`: `trustd`, `amfid`, `dirhelper`; `security` and signing with a certificate: also `securityd`; see below |
 | `launchctl`, `scutil`: start, but have nothing to ask | `defaults`: `cfprefsd` |
 | `mktemp`, but in /var/tmp: no per-user folders | `hdiutil`, `diskutil`: `diskarbitrationd` and others |
 | | `dscl`: `opendirectoryd` |
@@ -57,8 +57,23 @@ nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in
 page against its signature stays on by default (`cs_enforcement_disable=1` saved nothing): a changed program that was signed
 with `codesign -o kill` is killed either way (live 209).
 
-Checking a signature (`codesign -v`, `security`, notarisation) is done by programs and services, not by the driver: it needs launchd
-with `trustd`, `securityd` and what they ask for, with or without `UVM_VMM_SECURE=1`.
+### Signing and verifying
+
+`codesign` and `security` ask services, whether the driver is on or not. `vmm/recovery/signing-layer.py` makes a layer with their jobs, so that the
+base stays without them; they are there once launchd runs (`kill -USR1 1`):
+
+| Work | Jobs |
+|---|---|
+| `codesign -f -s -` (ad hoc) and `codesign -v` of the result | none, not even launchd |
+| `codesign -v` of a developer's or Apple's program, with requirements (`-R`) too | `amfid`, `trustd`, `dirhelper` |
+| `security create-keychain`, `import`, `find-identity`; `codesign -s` with a certificate from a keychain | the three and `securityd` (`--keychain`) |
+
+- Without launchd `codesign -v` says "invalid signature" about a developer's program and "not trusted" about Apple's: it got no answer about the
+  certificate (live 210). With the jobs, it accepts them and refuses a changed copy (live 216).
+- `codesign -v` turns the file cache off and reads a program 4 KB at a time. On a GitHub Mac, where our VM runs inside another one, each read took about
+  1 ms, so node's 120 MB took 30 s. Pages that are in memory are used: after `cat node > /dev/null` it took 0.5 s (live 214, 215).
+- Leave out `configd` and `mDNSResponder` with our own `net` and `dns`: with both kinds, names were no longer found (live 211).
+- `spctl` doesn't work here ("internal error in Code Signing subsystem"), as the recovery system has no `syspolicyd`. Notarisation wasn't tried.
 
 ## Layers
 
