@@ -20,7 +20,5 @@ if [ -z "$src" ]; then
   src=$PWD/rec/BaseSystem.dmg
 fi
 echo "recovery image: $src ($(sudo du -h "$src" | cut -f1))"
-sudo cp "$src" BaseSystem.dmg && sudo chown "$USER" BaseSystem.dmg
+sudo hdiutil convert -quiet "$src" -format UDTO -o BaseSystem && sudo chown "$USER" BaseSystem.cdr
 [ -n "$dev" ] && sudo perl -e 'alarm shift; exec @ARGV' 60 diskutil unmount "$dev" >/dev/null 2>&1 || true
-hdiutil convert -quiet BaseSystem.dmg -format UDTO -o BaseSystem
-rm -f BaseSystem.dmg
