@@ -1,0 +1,999 @@
+run 51735273488, 15.8.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+== log
+$ /Users/runner/work/macos-uvm/macos-uvm/compat/test/base.sh {"kind": "update", "url": "https://updates.cdn-apple.com/2022FallFCS/patches/012-92176/DE24FBD7-80A6-453B-8938-50620DE3E662/com_apple_MobileAsset_MacSoftwareUpdate/7318b9a4084e9415b5f2e0f058ef36c05beee7eb.zip"} /Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/base
+recovery system: AssetData/payloadv2/basesystem_patches/x86_64BaseSystem.dmg, 616691148 bytes
+written, Apple's signature on the chunk list good, 107 chunks match
+/dev/disk4: disk5s1	macOS Base System
+disk5s2	Preboot
+kernel: /system/System/Library/KernelCollections/BootKernelExtensions.kc
+hostfs: name lookups don't load libnetwork (0x7ff8003d0f4c, 78 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/base/hfs made in 44 s:  "disk": {"volume": "3151CC3A-6997-88D5-8CB3-45FA1EF32769", "disk": 1722507264, "files": 40847, "folders": 11353, "links": 2788, "hostBytes": 1561767184, "ownBytes": 20618030, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+/Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/base:  "disk": {"volume": "3151CC3A-6997-88D5-8CB3-45FA1EF32769", "disk": 1722507264, "files": 40847, "folders": 11353, "links": 2788, "hostBytes": 1561767184, "ownBytes": 20618030, "changed": ["libnetwork"
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/vm
+uvm-vmm 23498: disk.img, system-id 03be500a5b49aa82d4f2623bd56f2833, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/vm/serial.log
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/vm
+uvm-vmm 23557: disk.img, system-id 740736b2212a3f6145987f3aba946986, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/vm/serial.log
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/vm
+uvm-vmm 23856: disk.img, system-id ca29453a13cd8d3929a058ad34fbc5c5, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/vm/serial.log
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh --stop /Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/vm
+
+
+== 22A380.serial.log
+kprintf initialized
+Serial mode specified: 00000003
+version_variant = 0
+version         = Darwin Kernel Version 22.1.0: Sun Oct  9 20:14:54 PDT 2022; root:xnu-8792.41.9~2/RELEASE_X86_64
+KASLR slide: 0x0000000000000000 static and ignored
+Hiding local relocations
+WARNING: ignoring first page in [0x0:0x9f]
+Physical memory 4096 MB
+avail_remaining = 0xffd91
+PMAP: PCID enabled
+Kernel virtual space from 0xffffff8000000000 to 0xffffffffffffefff.
+Available physical space from 0x441b000 to 0x13ffff000
+initialize_screen: b=00000000, w=00000000, h=00000000, r=00000000, d=00000001
+initialize_screen: No video - forcing serial mode
+Darwin Kernel Version 22.1.0: Sun Oct  9 20:14:54 PDT 2022; root:xnu-8792.41.9~2/RELEASE_X86_64
+pmap_startup() delaying init/free of page nums > 0x200000
+pmap_startup() init/release time: 1736358 microsec
+pmap_startup() delayed init/release of 0 pages
+vm_page_bootstrap: 1007676 free pages, 32708 wired pages, (up to 0 of which are delayed free)
+VM boostrap: 73 maps, 153 entries and 128 holes available
+Maximum number of VM swap files: 100
+kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+"vm_compressor_mode" is 4
+VM bootstrap done: 61 maps, 114 entries and 119 holes left
+IOKit IOMD setownership ENABLED
+ATM subsystem is initialized
+Firehose configured: 16 chunks, 8 io pages
+Log queues configured: slot count: 32, per-slot size: 32768, total size: 1048576
+OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+Long logs support configured: size: 16384
+Telemetry: Sampling all tasks once per 1 second
+Scheduler: Default of dualq
+Setting scheduler priority decay band limit 18
+standard timeslicing quantum is 10000 us
+standard background quantum is 2500 us
+mig_table_max_displ = 54 mach_kobj_count = 374
+Reallocated master cpu data: 0xffffff8001086900, interrupt stack: 0xfffffff2c9d50000, fault stack: 0xffffff800010c800
+CPU identification: Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+CPU features: FPU VME DE PSE TSC MSR PAE MCE CX8 APIC SEP MTRR PGE MCA CMOV PAT PSE36 CLFSH MMX FXSR SSE SSE2 SS HTT PBE SSE3 PCLMULQDQ DTES64 DSCPL SSSE3 FMA CX16 TPR SSE4.1 SSE4.2 MOVBE POPCNT AES VMM PCID XSAVE SEGLIM64 AVX1.0 RDRAND F16C RDWRFSGS BMI1 HLE AVX2 BMI2 ERMS RTM
+  HTT: 1 core per package; 1 logical cpu per package
+CPU extended features: SYSCALL XD 1GBPAGE EM64T LAHF LZCNT PREFETCHW TSCI
+Initializing EFI runtime services
+MSR_IA32_APIC_BASE 0xfee00000 enabled legacy mode BSP
+ID: 0x0 LDR: 0x0
+Boot cpu local APIC id 0x0
+TSC sync margin disabled
+fpu_state: AVX, state_size: 832
+Kernel text 0xffffff80002dc000-0xffffff8000cdc000 to be write-protected
+Marking (0xffffff8000210000, 0xffffff80002d9000) as rwx
+Marking (0xffffff80012ee000, 0xffffff8001331000) as rwx
+Marking (0xffffff8001331000, 0xffffff8001332000) as rwx
+Marking (0xffffff8000cdc000, 0xffffff8000cef000) as rwx
+Marking (0xffffff80002d9000, 0xffffff80002da000) as rwx
+Marking (0xffffff8001332000, 0xffffff8001332000) as rwx
+Marking (0xffffff8000cef000, 0xffffff8000cef000) as rwx
+Marking (0xffffff8001332000, 0xffffff8001332000) as rwx
+Marking (0xffffff80036d8000, 0xffffff8003721000) as rwx
+Marking (0xffffff8000210000, 0xffffff8000210000) as rwx
+Marking (0xffffff8003768000, 0xffffff8004186000) as rwx
+[RTCLOCK] frequency 3190000000 (3192000000)
+maxDec: 16000086777
+Timeouts adjusted for virtualization (<<6)
+Timeouts adjusted for virtualization (<<6):
+         LockTimeOutUsec:         0x0007a120 -> 0x01e84800
+             LockTimeOut: 0x000000001dcd6500 -> 0x0000000773594000
+          LockTimeOutTSC: 0x000000005f210700 -> 0x00000017c841c000
+              TLBTimeOut: 0x000000001dcd6500 -> 0x0000000773594000
+   report_phy_read_delay: 0x0000000000000000 -> 0x0000000000000000
+      lock_panic_timeout: 0x000000000f000000 -> 0x00000003c0000000
+pv locks disabled
+BANK subsystem is initialized
+IPC_PTHREAD_PRIORITY subsystem is initialized
+kdp_core zlib memory 0x7000
+Registered coredump handler for kernel
+Kernel boot args: 'serial=3 debug=8 -v keepsyms=1 uvm.layers=1 amfi_get_out_of_my_way=1'
+corecrypto_kext_start (tracing disabled)
+FIPSPOST_KEXT [4434308523] fipspost_post:152: [FIPSPOST][Module-ID] Apple corecrypto Module v13.0 [Intel, Kernel, Software, SL1]
+FIPSPOST_KEXT [4452522096] fipspost_post:160: PASSED: (4 ms) - fipspost_post_hmac
+FIPSPOST_KEXT [4468553936] fipspost_post:164: PASSED: (7 ms) - fipspost_post_integrity
+FIPSPOST_KEXT [4478256246] fipspost_post:168: PASSED: (0 ms) - fipspost_post_indicator
+FIPSPOST_KEXT [4489109468] fipspost_post:169: PASSED: (0 ms) - fipspost_post_aes_ecb
+FIPSPOST_KEXT [4501979667] fipspost_post:170: PASSED: (0 ms) - fipspost_post_aes_cbc
+FIPSPOST_KEXT [4524128238] fipspost_post:171: PASSED: (9 ms) - fipspost_post_rsa_sig
+FIPSPOST_KEXT [4538889377] fipspost_post:172: PASSED: (5 ms) - fipspost_post_ecdsa
+FIPSPOST_KEXT [4548359621] fipspost_post:173: PASSED: (0 ms) - fipspost_post_ecdh
+FIPSPOST_KEXT [4557085610] fipspost_post:174: PASSED: (0 ms) - fipspost_post_aes_ccm
+FIPSPOST_KEXT [4566260008] fipspost_post:175: PASSED: (0 ms) - fipspost_post_aes_cmac
+FIPSPOST_KEXT [4575322325] fipspost_post:176: PASSED: (0 ms) - fipspost_post_hkdf
+FIPSPOST_KEXT [4590929788] fipspost_post:177: PASSED: (6 ms) - fipspost_post_pbkdf
+FIPSPOST_KEXT [4600282811] fipspost_post:179: PASSED: (0 ms) - fipspost_post_kdf_ctr
+FIPSPOST_KEXT [4609705783] fipspost_post:180: PASSED: (0 ms) - fipspost_post_aes_gcm
+FIPSPOST_KEXT [4619803917] fipspost_post:181: PASSED: (0 ms) - fipspost_post_aes_xts
+FIPSPOST_KEXT [4629214746] fipspost_post:182: PASSED: (0 ms) - fipspost_post_tdes_ecb
+FIPSPOST_KEXT [4638650911] fipspost_post:183: PASSED: (0 ms) - fipspost_post_drbg_ctr
+FIPSPOST_KEXT [4648490527] fipspost_post:184: PASSED: (0 ms) - fipspost_post_drbg_hmac
+FIPSPOST_KEXT [4657806745] fipspost_post:206: all tests PASSED (223 ms)
+corecrypto_kext_start completed sucessfully
+Matching service count = 0
+ulock_initialize>thread_max=10240, ull_hash_buckets=4096
+Darwin Image4 Validator Version 5.0.0: Wed Oct 12 20:55:08 PDT 2022; root:AppleImage4-201.4
+...
+6 (default).
+ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache expiration = 2592000 (default).
+ACM: TRMAccCache_SetupEmpty: called, cacheSize=16 expiration=2592000.
+ACMTRM: init: called, starting TRM service.
+ACMKernelService: initValueFromBootArgAliasesUInt32: config profile = 4294967295 (default).
+AssertMacros: dtDefaults (value: 0x0), ---, file: /AppleInternal/Library/BuildRoots/5addff21-4707-11ed-b0b5-2e32217d8374/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMRestrictedModeKernelService.cpp:1843
+ACMTRM: _getDefaultConfigProfile: config profile: 2 (boot-arg=2 edt-prop=2).
+ACMKernelService: initValueFromBootArgAliasesUInt32: policy mode timeout = 604800 (default).
+ACMKernelService: initValueFromBootArgAliasesUInt32: grace period (bounded) timeout = 259200 (default).
+ACMKernelService: initValueFromBootArgAliasesUInt32: unlocked period timeout = 86400 (default).
+ACMKernelService: initValueFromBootArgAliasesUInt32: enabled by default = 1 (default).
+ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=NO* BtArg=NO HW=NO DevT=NO OSEnv=NO ExBt=NO | MgCo=NO DwOS=NO ChBd=NO GSw=NO CPro=NO BSys=NO MBud=NO SmCrd=NO ApSet=NO).
+ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=NO BtArg=NO* HW=NO DevT=NO OSEnv=NO ExBt=NO | MgCo=NO DwOS=NO ChBd=NO GSw=NO CPro=NO BSys=NO MBud=NO SmCrd=NO ApSet=NO).
+ACMTRM: _disableBy f:o u[nTdR MR TC sEervNiceA
+BLED=NO] (mRaTCs:k =g8et,G MDTTIiSmAeBOLfDayED BY: De 17f9=8N1O8 0B652t
+Arg=NO HW=YES* DevT=NO OSEnv=NO ExBt=NO | MgCo=NO DwOS=NO ChBd=NO GSw=NO CPro=NO BSys=NO MBud=NO SmCrd=NO ApSet=NO).
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=8, DISABLED BY: Def=NO BtArg=NO HW=YES DevT=NO* OSEnv=NO ExBt=NO | MgCo=NO DwOS=NO ChBd=NO GSw=NO CPro=NO BSys=NO MBud=NO SmCrd=NO ApSet=NO).
+AssertMacros: data (value: 0x0), 'external-boot' property not found, file: /AppleInternal/Library/BuildRoots/5addff21-4707-11ed-b0b5-2e32217d8374/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMRestrictedModeACMTRM: _loadDisabledByExternalBoot: disabled by ExternalBoot: NO.
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=8, DISABLED BY: Def=NO BtArg=NO HW=YES DevT=NO OSEnv=NO ExBt=NO* | MgCo=NO DwOS=NO ChBd=NO GSw=NO CPro=NO BSys=NO MBud=NO SmCrd=NO ApSet=NO).
+AssertMacros: data (value: 0x0), 'disable-transport-rm' property not found, file: /AppleInternal/Library/BuildRoots/5addff21-4707-SK:11 ende-tb0b5a-g2een3t2 2is1 7edn8a3b7l4e/dL ibbyr adefrayu/lCta cforh etsh/icso mp.latafpoprlme
+.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMRestricACMTRM: _loadDisabledByOSEnvironment: disabled by OSEnvironment: NO.
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=8, DISABLED BY: Def=NO BtArg=NO HW=YES DevT=NO OSEnv=NO* ExBt=NO | MgCo=NO DwOS=NO ChBd=NO GSw=NO CPro=NO BSysb=sNdO _autocoMBnudf=:N Oc aSllmCridn=gN Ok AminiptS
+et=NO).
+ACMTRM: _publishIOResource: AppleUSBRestrictedModeWithReason = 0.
+ACMTRM: _mapAndPublishTRM: set TRM_PolicyTimeout = 604800.
+ACMTRM: _mapAndPublishTRM: set TRM_PolicyReason = Unrestricted(0).
+ACMTRM: _mapAndPublishTRM: set TRM_UnlockedPeriodTimeout = 86400.
+ACMTRM: _mapAndPublishTRM: sending kIOMessageServicePropertyChange(changes=3) while LOCKED(1), TRM: 604800/U(0) 4294967295/-(255) M=255/4294967295/4294967295 ---(255) L=255 UP=86400/255, CUR: 604800/U(0) 4294967295/-I(O2S5u5r)f.ace all
+ApopleCwredeinting global looalManagkupser :(w init: returning, result = triuteh w,a irnnstianngsc)
+IOSurface = <ptr>.
+Couldn't eaRloloco tc:l:aisns "AsptpalleKlMeemyoStroyrReeTgeisons()
+t"
+HPET: probeHPET() failed
+AppleCredentialManager: start: called, instance = <ptr>.
+ACMTRM: _publishIOResource: AppleUSBRestrictedModeTimeout = 604800.
+ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+AppleCredentialManager: start: registering notifications.
+AppleCredentialManager: start: started, instance = <ptr>.
+AppleCredentialManager: start: returning, result = true, instance = <ptr>.
+AppleKeyStore:325:0: starting (BUILT: Oct 12 2022 20:57:06) (normal variant)
+AppleKeyStore:483:0: _kernel_relay_enable = 0
+AppleKeyStore:528:0: _sep_enabled = 0
+AppleSSE::start called
+AssertMacros: value (value: 0x0),  file: /AppleInternal/Library/BuildRoots/5addff21-4707-11ed-b0b5-2e32217d8374/Library/Caches/com.apple.xbs/Sources/AppleSSE/AppleSSE/AppleSSE.cpp, line: 49
+AppleSSE::start returning, result = 1
+virtual bool CoreAnalyticsHub::start(IOService *)::139:CoreAnalyticsHub start
+HID: Legacy shim 2
+Registered CoreAnalyticsHub functions with xnu.virtual bool CoreAnalyticsHub::start(IOService *)::218:CoreAnalyticsHub start completed
+Couldn't alloc class "AppleKeyStoreTest"
+Previous shutdown cause: 3
+DSMOS has arrived
+Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+MAC Framework successfully initialized
+AMFI: developer mode is force enabled on this platform
+AMFI: finished: 1 1
+AppleKeyStore:869:0: oy vey
+AMFIInitializeLocalSigningPublicKey: failed to get local signing public key (e00002bc)
+Couldn't alloc class "AppleKeyStoreTest"
+using 16384 buffer headers and 10240 cluster IO buffer headers
+Couldn't alloc class "AppleKeyStoreTest"
+mcache: 4 CPU(s), 64 bytes CPU cache line size
+mbinit: done [96 MB total pool size, (64/32) split]
+dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+com.apple.AppleFSCompressionTypeDataless kmod start
+com.apple.AppleFSCompressionTypeZlib kmod start
+apfs_module_start:3005: load: com.apple.filesystems.apfs, v2142.41.2, apfs-2142.41.2, 2022/10/12
+Couldn't alloc class "AppleKeyStoreTest"
+com.apple.AppleFSCompressionTypeDataless load succeeded
+com.apple.AppleFSCompressionTypeZlib load succeeded
+Setting up notifier for CoreAnalyticsHub
+ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+ifnet_attach: Waiting for all kernel threads created for interface gif0 to get scheduled at least once.
+calling mpo_policy_init for ASP
+calling mpo_policy_initbsd for ASP
+ASP: NVRAM pointer initialized
+ASP: No recovery key set
+Security policy loaded: Apple System Policy (ASP)
+ifnet_attach: All kernel threads created for interface gif0 have been scheduled at least once. Proceeding.
+skip attaching fsw to lo0 using legacy TX modelifnet_attach: Waiting for all kernel threads created for interface stf0 to get scheduled at least once.
+ifnet_attach: All kernel threads created for interface stf0 have been scheduled at least once. Proceeding.
+apfs_sysctl_register:1512: done registering sysctls.
+Couldn't alloc class "AppleKeyStoreTest"
+Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOMedia</string><key>UUID</key><string ID="2">3151CC3A-6997-88D5-8CB3-45FA1EF32769</string></dict>
+kPEDisableScreen -1
+[ PCI configuration end, bridges 1, devices 6 ]
+Debugger: Unexpected kernel trap number: 0xe, RIP: 0xffffff8001c654fb, CR2: 0x10
+CPU 1 panic trap number 0xe, rip 0xffffff8001c654fb
+cr0 0x000000008001002b cr2 0x0000000000000010 cr3 0x000000000440e000 cr4 0x00000000000606e0
+Debugger called: <panic>
+panic(cpu 1 caller 0xffffff800054aee3): Kernel trap at 0xffffff8001c654fb, type 14=page fault, registers:
+CR0: 0x000000008001002b, CR2: 0x0000000000000010, CR3: 0x000000000440e000, CR4: 0x00000000000606e0
+RAX: 0xffffff8001087b00, RBX: 0xffffffa054105228, RCX: 0x0000000000000000, RDX: 0x0000000001000000
+RSP: 0xffffffbdf113fd70, RBP: 0xffffffbdf113fda0, RSI: 0xffffffa053afa280, RDI: 0x0000000000000000
+R8:  0x0000000000000006, R9:  0x0000000000000000, R10: 0x0000000000000000, R11: 0x0000000000000080
+R12: 0xffffffa054105230, R13: 0x0000000000000000, R14: 0xffffffa0540dc2f0, R15: 0xffffffa054105140
+RFL: 0x0000000000010246, RIP: 0xffffff8001c654fb, CS:  0x0000000000000008, SS:  0x0000000000000000
+Fault CR2: 0x0000000000000010, Error code: 0x0000000000000000, Fault CPU: 0x1 VMM, PL: 0, VF: 1
+
+Panicked task 0xffffff9b86d35218: 69 threads: pid 0: kernel_task
+Backtrace (CPU 1), panicked thread: 0xffffffa053e0b598, Frame : Return Address
+0xffffffbdf113f750 : 0xffffff80003edf9d mach_kernel : _handle_debugger_trap + 0x4ad
+0xffffffbdf113f7a0 : 0xffffff800055b786 mach_kernel : _kdp_i386_trap + 0x116
+0xffffffbdf113f7e0 : 0xffffff800054aa10 mach_kernel : _kernel_trap + 0x3e0
+0xffffffbdf113f830 : 0xffffff8000388951 mach_kernel : _return_from_trap + 0xc1
+0xffffffbdf113f850 : 0xffffff80003ee27d mach_kernel : _DebuggerTrapWithState + 0x5d
+0xffffffbdf113f940 : 0xffffff80003ed929 mach_kernel : _panic_trap_to_debugger + 0x1a9
+0xffffffbdf113f9a0 : 0xffffff8000be0ecb mach_kernel : _panic + 0x84
+0xffffffbdf113fa90 : 0xffffff800054aee3 mach_kernel : _sync_iss_to_iks + 0x2c3
+0xffffffbdf113fc10 : 0xffffff800054abd2 mach_kernel : _kernel_trap + 0x5a2
+0xffffffbdf113fc60 : 0xffffff8000388951 mach_kernel : _return_from_trap + 0xc1
+0xffffffbdf113fc80 : 0xffffff8001c654fb com.apple.driver.AppleVirtIO : __ZN17AppleVirtIOSocket4stopEP9IOService + 0x10d
+0xffffffbdf113fda0 : 0xffffff8001c6508c com.apple.driver.AppleVirtIO : __ZN17AppleVirtIOSocket5startEP9IOService + 0x3b4
+0xffffffbdf113fdd0 : 0xffffff8000ae9002 mach_kernel : __ZN9IOService14startCandidateEPS_ + 0xd2
+0xffffffbdf113fe30 : 0xffffff8000ae8b7a mach_kernel : __ZN9IOService15probeCandidatesEP12OSOrderedSet + 0xe0a
+0xffffffbdf113fef0 : 0xffffff8000ae7be0 mach_kernel : __ZN9IOService14doServiceMatchEj + 0x3b0
+0xffffffbdf113ff50 : 0xffffff8000aeace7 mach_kernel : __ZN15_IOConfigThread4mainEPvi + 0x157
+0xffffffbdf113ffa0 : 0xffffff800038819e mach_kernel : _call_continuation + 0x2e
+      Kernel Extensions in backtrace:
+         com.apple.driver.AppleVirtIO(188.40.4)[F0EA21B1-96A1-3780-9CA0-D124F299AD10]@0xffffff8001c41000->0xffffff8001c68fff
+            dependency: com.apple.iokit.IOHIDFamily(2.0.0)[96D09D0F-DCBC-317F-A955-2BAAEB46FCFF]@0xffffff8002acb000->0xffffff8002b2bfff
+            dependency: com.apple.iokit.IONetworkingFamily(3.4)[B4C9DF98-D9E5-3460-967C-55853B28D162]@0xffffff8002b9e000->0xffffff8002bb4fff
+            dependency: com.apple.iokit.IOPCIFamily(2.9)[E2CE416B-59DA-3836-9985-FDC527C5E6C7]@0xffffff8002dff000->0xffffff8002e2efff
+            dependency: com.apple.iokit.IOSerialFamily(11)[FB755AC7-0B60-3DFA-91A2-5E83C652C295]@0xffffff8002ed6000->0xffffff8002edcfff
+            dependency: com.apple.iokit.IOStorageFamily(2.1)[FB7B8D23-9A09-33DA-89B8-FC81EAA04353]@0xffffff8002f32000->0xffffff8002f48fff
+
+Process name corresponding to current thread (0xffffffa053e0b598): kernel_task
+Boot args: serial=3 debug=8 -v keepsyms=1 uvm.layers=1 amfi_get_out_of_my_way=1
+
+Mac OS version:
+Not yet set
+
+Kernel version:
+Darwin Kernel Version 22.1.0: Sun Oct  9 20:14:54 PDT 2022; root:xnu-8792.41.9~2/RELEASE_X86_64
+Kernel UUID: BF7C9676-EF23-3E8D-A2E2-25DAC63091B6
+roots installed: 0
+KernelCache slide: 0x0000000000000000
+KernelCache base:  0xffffff8000200000
+Kernel slide:      0x00000000000dc000
+Kernel text base:  0xffffff80002dc000
+__HIB  text base: 0xffffff8000100000
+System model name: BHYVE (Mac-AA95B1DDAB278B95)
+System shutdown begun: NO
+Panic diags file unavailable, panic occurred prior to initialization
+Hibernation exit count: 0
+
+System uptime in nanoseconds: 8567230301
+Last Sleep:           absolute           base_tsc          base_nano
+  Uptime  : 0x00000001ff923bd1
+  Sleep   : 0x0000000000000000 0x0000000000000000 0x0000000000000000
+  Wake    : 0x0000000000000000 0x00000295a2af6fc2 0x0000000000000000
+Compressor Info: 0% of compressed pages limit (OK) and 0% of segments limit (OK) with 0 swapfiles and OK swap space
+Zone info:
+  Zone map: 0xffffff9053561000 - 0xffffffb053561000
+  . PGZ   : 0xffffff9053561000 - 0xffffff9053d62000
+  . VM    : 0xffffff9053d62000 - 0xffffff95208fb000
+  . RO    : 0xffffff95208fb000 - 0xffffff96ba22e000
+  . GEN0  : 0xffffff96ba22e000 - 0xffffff9b86dc7000
+  . GEN1  : 0xffffff9b86dc7000 - 0xffffffa053960000
+  . GEN2  : 0xffffffa053960000 - 0xffffffa5204f9000
+  . GEN3  : 0xffffffa5204f9000 - 0xffffffa9ed093000
+  . DATA  : 0xffffffa9ed093000 - 0xffffffb053561000
+  Metadata: 0xffffffb0996f3000 - 0xffffffb0b96f3000
+  Bitmaps : 0xffffffb0b96f3000 - 0xffffffb0baef3000
+
+last started kext at 7080208472: >!AVirtIO	188.40.4 (addr 0xffffff8001c41000, size 163840)
+loaded kexts:
+@filesystems.tmpfs	1
+@filesystems.lifs	1
+@filesystems.apfs	2142.41.2
+@filesystems.hfs.kext	627.40.1
+@BootCache	40
+@!AFSCompression.!AFSCompressionTypeZlib	1.0.0
+@!AFSCompression.!AFSCompressionTypeDataless	1.0.0d1
+@private.KextAudit	1.0
+>!AACPIButtons	6.1
+>!AHPET	1.8
+>!ARTC	2.0.1
+>!ASMBIOS	2.1
+>!AAPIC	1.7
+$!AUserConsent	1
+@!ASystemPolicy	2.0.0
+@nke.applicationfirewall	403
+|IOKitRegistryCompatibility	1
+|EndpointSecurity	1
+@Dont_Steal_Mac_OS_X	7.0.0
+@kec.Compression	1
+@kec.!AEncryptedArchive	1
+>!AVirtIO	188.40.4
+|IOSerial!F	11
+>!ABSDKextStarter	3
+|IOSurface	334.0.1
+@filesystems.hfs.encodings.kext	1
+>!ASyntheticGame!C	10.2.9
+>usb.!UHostPacketFilter	1.0
+|IOUSB!F	900.4.2
+|IOHID!F	2.0.0
+>!AEFINVRAM	2.1
+>!AEFIRuntime	2.1
+|IOTimeSync!F	1110.13
+|IOSkywalk!F	1.0
+>mDNSOffloadUserClient	1.0.1b8
+|IONetworking!F	3.4
+>DiskImages	493.0.0
+|IO!B!F	9.0.0
+|IOReport!F	47
+$quarantine	4
+$sandbox	300.0
+@kext.!AMatch	1.0.0d1
+>!ASSE	1.0
+>!AKeyStore	2
+>!UTDM	547
+|IOUSBMass!SDriver	232
+|IOSCSIBlockCommandsDevice	476
+|IO!S!F	2.1
+|IOSCSIArchitectureModel!F	476
+>!AMobileFileIntegrity	1.0.5
+$!AImage4	5.0.0
+@kext.CoreTrust	1
+>!AFDEKeyStore	28.30
+>!AEffaceable!S	1.0
+>!ACredentialManager	1.0
+|CoreAnalytics!F	1
+>KernelRelayHost	1
+|IOUSBHost!F	1.2
+>!UHostMergeProperties	1.2
+>usb.!UCommon	1.0
+>!ABusPower!C	1.0
+>!ASEPManager	1.0.1
+>IOSlaveProcessor	1
+>!AACPIPlatform	6.1
+>!ASMC	3.1.9
+|IOPCI!F	2.9
+|IOACPI!F	1.4
+>watchdog	1
+@kec.pthread	1
+@kec.Libm	1
+@kec.corecrypto	12.0
+Attempting to commit panic log to NVRAM
+
+** In Memory Panic Stackshot Succeeded ** Bytes Traced 8831 (Uncompressed 24032) **
+Attempting to commit panic log to NVRAM
+
+Please go to https://panic.apple.com to report this panic
+
+== 22A380.verbose.serial.log
+kprintf initialized
+Serial mode specified: 00000003
+version_variant = 0
+version         = Darwin Kernel Version 22.1.0: Sun Oct  9 20:14:54 PDT 2022; root:xnu-8792.41.9~2/RELEASE_X86_64
+KASLR slide: 0x0000000000000000 static and ignored
+Hiding local relocations
+WARNING: ignoring first page in [0x0:0x9f]
+Physical memory 4096 MB
+avail_remaining = 0xffd91
+PMAP: PCID enabled
+Kernel virtual space from 0xffffff8000000000 to 0xffffffffffffefff.
+Available physical space from 0x441b000 to 0x13ffff000
+initialize_screen: b=00000000, w=00000000, h=00000000, r=00000000, d=00000001
+initialize_screen: No video - forcing serial mode
+Darwin Kernel Version 22.1.0: Sun Oct  9 20:14:54 PDT 2022; root:xnu-8792.41.9~2/RELEASE_X86_64
+pmap_startup() delaying init/free of page nums > 0x200000
+pmap_startup() init/release time: 1736358 microsec
+pmap_startup() delayed init/release of 0 pages
+vm_page_bootstrap: 1007676 free pages, 32708 wired pages, (up to 0 of which are delayed free)
+VM boostrap: 73 maps, 153 entries and 128 holes available
+Maximum number of VM swap files: 100
+kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+"vm_compressor_mode" is 4
+VM bootstrap done: 61 maps, 114 entries and 119 holes left
+IOKit IOMD setownership ENABLED
+ATM subsystem is initialized
+Firehose configured: 16 chunks, 8 io pages
+Log queues configured: slot count: 32, per-slot size: 32768, total size: 1048576
+OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+Long logs support configured: size: 16384
+Telemetry: Sampling all tasks once per 1 second
+Scheduler: Default of dualq
+Setting scheduler priority decay band limit 18
+standard timeslicing quantum is 10000 us
+standard background quantum is 2500 us
+mig_table_max_displ = 54 mach_kobj_count = 374
+Reallocated master cpu data: 0xffffff8001086900, interrupt stack: 0xfffffff2c9d50000, fault stack: 0xffffff800010c800
+CPU identification: Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+CPU features: FPU VME DE PSE TSC MSR PAE MCE CX8 APIC SEP MTRR PGE MCA CMOV PAT PSE36 CLFSH MMX FXSR SSE SSE2 SS HTT PBE SSE3 PCLMULQDQ DTES64 DSCPL SSSE3 FMA CX16 TPR SSE4.1 SSE4.2 MOVBE POPCNT AES VMM PCID XSAVE SEGLIM64 AVX1.0 RDRAND F16C RDWRFSGS BMI1 HLE AVX2 BMI2 ERMS RTM
+  HTT: 1 core per package; 1 logical cpu per package
+CPU extended features: SYSCALL XD 1GBPAGE EM64T LAHF LZCNT PREFETCHW TSCI
+Initializing EFI runtime services
+MSR_IA32_APIC_BASE 0xfee00000 enabled legacy mode BSP
+ID: 0x0 LDR: 0x0
+Boot cpu local APIC id 0x0
+TSC sync margin disabled
+fpu_state: AVX, state_size: 832
+Kernel text 0xffffff80002dc000-0xffffff8000cdc000 to be write-protected
+Marking (0xffffff8000210000, 0xffffff80002d9000) as rwx
+Marking (0xffffff80012ee000, 0xffffff8001331000) as rwx
+Marking (0xffffff8001331000, 0xffffff8001332000) as rwx
+Marking (0xffffff8000cdc000, 0xffffff8000cef000) as rwx
+Marking (0xffffff80002d9000, 0xffffff80002da000) as rwx
+Marking (0xffffff8001332000, 0xffffff8001332000) as rwx
+Marking (0xffffff8000cef000, 0xffffff8000cef000) as rwx
+Marking (0xffffff8001332000, 0xffffff8001332000) as rwx
+Marking (0xffffff80036d8000, 0xffffff8003721000) as rwx
+Marking (0xffffff8000210000, 0xffffff8000210000) as rwx
+Marking (0xffffff8003768000, 0xffffff8004186000) as rwx
+[RTCLOCK] frequency 3190000000 (3192000000)
+maxDec: 16000086777
+Timeouts adjusted for virtualization (<<6)
+Timeouts adjusted for virtualization (<<6):
+         LockTimeOutUsec:         0x0007a120 -> 0x01e84800
+             LockTimeOut: 0x000000001dcd6500 -> 0x0000000773594000
+          LockTimeOutTSC: 0x000000005f210700 -> 0x00000017c841c000
+              TLBTimeOut: 0x000000001dcd6500 -> 0x0000000773594000
+   report_phy_read_delay: 0x0000000000000000 -> 0x0000000000000000
+      lock_panic_timeout: 0x000000000f000000 -> 0x00000003c0000000
+pv locks disabled
+BANK subsystem is initialized
+IPC_PTHREAD_PRIORITY subsystem is initialized
+kdp_core zlib memory 0x7000
+Registered coredump handler for kernel
+Kernel boot args: 'serial=3 debug=8 -v keepsyms=1 uvm.layers=1 amfi_get_out_of_my_way=1'
+corecrypto_kext_start (tracing disabled)
+FIPSPOST_KEXT [4434308523] fipspost_post:152: [FIPSPOST][Module-ID] Apple corecrypto Module v13.0 [Intel, Kernel, Software, SL1]
+FIPSPOST_KEXT [4452522096] fipspost_post:160: PASSED: (4 ms) - fipspost_post_hmac
+FIPSPOST_KEXT [4468553936] fipspost_post:164: PASSED: (7 ms) - fipspost_post_integrity
+FIPSPOST_KEXT [4478256246] fipspost_post:168: PASSED: (0 ms) - fipspost_post_indicator
+FIPSPOST_KEXT [4489109468] fipspost_post:169: PASSED: (0 ms) - fipspost_post_aes_ecb
+FIPSPOST_KEXT [4501979667] fipspost_post:170: PASSED: (0 ms) - fipspost_post_aes_cbc
+FIPSPOST_KEXT [4524128238] fipspost_post:171: PASSED: (9 ms) - fipspost_post_rsa_sig
+FIPSPOST_KEXT [4538889377] fipspost_post:172: PASSED: (5 ms) - fipspost_post_ecdsa
+FIPSPOST_KEXT [4548359621] fipspost_post:173: PASSED: (0 ms) - fipspost_post_ecdh
+FIPSPOST_KEXT [4557085610] fipspost_post:174: PASSED: (0 ms) - fipspost_post_aes_ccm
+FIPSPOST_KEXT [4566260008] fipspost_post:175: PASSED: (0 ms) - fipspost_post_aes_cmac
+FIPSPOST_KEXT [4575322325] fipspost_post:176: PASSED: (0 ms) - fipspost_post_hkdf
+FIPSPOST_KEXT [4590929788] fipspost_post:177: PASSED: (6 ms) - fipspost_post_pbkdf
+FIPSPOST_KEXT [4600282811] fipspost_post:179: PASSED: (0 ms) - fipspost_post_kdf_ctr
+FIPSPOST_KEXT [4609705783] fipspost_post:180: PASSED: (0 ms) - fipspost_post_aes_gcm
+FIPSPOST_KEXT [4619803917] fipspost_post:181: PASSED: (0 ms) - fipspost_post_aes_xts
+FIPSPOST_KEXT [4629214746] fipspost_post:182: PASSED: (0 ms) - fipspost_post_tdes_ecb
+FIPSPOST_KEXT [4638650911] fipspost_post:183: PASSED: (0 ms) - fipspost_post_drbg_ctr
+FIPSPOST_KEXT [4648490527] fipspost_post:184: PASSED: (0 ms) - fipspost_post_drbg_hmac
+FIPSPOST_KEXT [4657806745] fipspost_post:206: all tests PASSED (223 ms)
+corecrypto_kext_start completed sucessfully
+Matching service count = 0
+ulock_initialize>thread_max=10240, ull_hash_buckets=4096
+Darwin Image4 Validator Version 5.0.0: Wed Oct 12 20:55:08 PDT 2022; root:AppleImage4-201.4
+...
+6 (default).
+ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache expiration = 2592000 (default).
+ACM: TRMAccCache_SetupEmpty: called, cacheSize=16 expiration=2592000.
+ACMTRM: init: called, starting TRM service.
+ACMKernelService: initValueFromBootArgAliasesUInt32: config profile = 4294967295 (default).
+AssertMacros: dtDefaults (value: 0x0), ---, file: /AppleInternal/Library/BuildRoots/5addff21-4707-11ed-b0b5-2e32217d8374/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMRestrictedModeKernelService.cpp:1843
+ACMTRM: _getDefaultConfigProfile: config profile: 2 (boot-arg=2 edt-prop=2).
+ACMKernelService: initValueFromBootArgAliasesUInt32: policy mode timeout = 604800 (default).
+ACMKernelService: initValueFromBootArgAliasesUInt32: grace period (bounded) timeout = 259200 (default).
+ACMKernelService: initValueFromBootArgAliasesUInt32: unlocked period timeout = 86400 (default).
+ACMKernelService: initValueFromBootArgAliasesUInt32: enabled by default = 1 (default).
+ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=NO* BtArg=NO HW=NO DevT=NO OSEnv=NO ExBt=NO | MgCo=NO DwOS=NO ChBd=NO GSw=NO CPro=NO BSys=NO MBud=NO SmCrd=NO ApSet=NO).
+ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=NO BtArg=NO* HW=NO DevT=NO OSEnv=NO ExBt=NO | MgCo=NO DwOS=NO ChBd=NO GSw=NO CPro=NO BSys=NO MBud=NO SmCrd=NO ApSet=NO).
+ACMTRM: _disableBy f:o u[nTdR MR TC sEervNiceA
+BLED=NO] (mRaTCs:k =g8et,G MDTTIiSmAeBOLfDayED BY: De 17f9=8N1O8 0B652t
+Arg=NO HW=YES* DevT=NO OSEnv=NO ExBt=NO | MgCo=NO DwOS=NO ChBd=NO GSw=NO CPro=NO BSys=NO MBud=NO SmCrd=NO ApSet=NO).
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=8, DISABLED BY: Def=NO BtArg=NO HW=YES DevT=NO* OSEnv=NO ExBt=NO | MgCo=NO DwOS=NO ChBd=NO GSw=NO CPro=NO BSys=NO MBud=NO SmCrd=NO ApSet=NO).
+AssertMacros: data (value: 0x0), 'external-boot' property not found, file: /AppleInternal/Library/BuildRoots/5addff21-4707-11ed-b0b5-2e32217d8374/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMRestrictedModeACMTRM: _loadDisabledByExternalBoot: disabled by ExternalBoot: NO.
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=8, DISABLED BY: Def=NO BtArg=NO HW=YES DevT=NO OSEnv=NO ExBt=NO* | MgCo=NO DwOS=NO ChBd=NO GSw=NO CPro=NO BSys=NO MBud=NO SmCrd=NO ApSet=NO).
+AssertMacros: data (value: 0x0), 'disable-transport-rm' property not found, file: /AppleInternal/Library/BuildRoots/5addff21-4707-SK:11 ende-tb0b5a-g2een3t2 2is1 7edn8a3b7l4e/dL ibbyr adefrayu/lCta cforh etsh/icso mp.latafpoprlme
+.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMRestricACMTRM: _loadDisabledByOSEnvironment: disabled by OSEnvironment: NO.
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=8, DISABLED BY: Def=NO BtArg=NO HW=YES DevT=NO OSEnv=NO* ExBt=NO | MgCo=NO DwOS=NO ChBd=NO GSw=NO CPro=NO BSysb=sNdO _autocoMBnudf=:N Oc aSllmCridn=gN Ok AminiptS
+et=NO).
+ACMTRM: _publishIOResource: AppleUSBRestrictedModeWithReason = 0.
+ACMTRM: _mapAndPublishTRM: set TRM_PolicyTimeout = 604800.
+ACMTRM: _mapAndPublishTRM: set TRM_PolicyReason = Unrestricted(0).
+ACMTRM: _mapAndPublishTRM: set TRM_UnlockedPeriodTimeout = 86400.
+ACMTRM: _mapAndPublishTRM: sending kIOMessageServicePropertyChange(changes=3) while LOCKED(1), TRM: 604800/U(0) 4294967295/-(255) M=255/4294967295/4294967295 ---(255) L=255 UP=86400/255, CUR: 604800/U(0) 4294967295/-I(O2S5u5r)f.ace all
+ApopleCwredeinting global looalManagkupser :(w init: returning, result = triuteh w,a irnnstianngsc)
+IOSurface = <ptr>.
+Couldn't eaRloloco tc:l:aisns "AsptpalleKlMeemyoStroyrReeTgeisons()
+t"
+HPET: probeHPET() failed
+AppleCredentialManager: start: called, instance = <ptr>.
+ACMTRM: _publishIOResource: AppleUSBRestrictedModeTimeout = 604800.
+ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+AppleCredentialManager: start: registering notifications.
+AppleCredentialManager: start: started, instance = <ptr>.
+AppleCredentialManager: start: returning, result = true, instance = <ptr>.
+AppleKeyStore:325:0: starting (BUILT: Oct 12 2022 20:57:06) (normal variant)
+AppleKeyStore:483:0: _kernel_relay_enable = 0
+AppleKeyStore:528:0: _sep_enabled = 0
+AppleSSE::start called
+AssertMacros: value (value: 0x0),  file: /AppleInternal/Library/BuildRoots/5addff21-4707-11ed-b0b5-2e32217d8374/Library/Caches/com.apple.xbs/Sources/AppleSSE/AppleSSE/AppleSSE.cpp, line: 49
+AppleSSE::start returning, result = 1
+virtual bool CoreAnalyticsHub::start(IOService *)::139:CoreAnalyticsHub start
+HID: Legacy shim 2
+Registered CoreAnalyticsHub functions with xnu.virtual bool CoreAnalyticsHub::start(IOService *)::218:CoreAnalyticsHub start completed
+Couldn't alloc class "AppleKeyStoreTest"
+Previous shutdown cause: 3
+DSMOS has arrived
+Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+MAC Framework successfully initialized
+AMFI: developer mode is force enabled on this platform
+AMFI: finished: 1 1
+AppleKeyStore:869:0: oy vey
+AMFIInitializeLocalSigningPublicKey: failed to get local signing public key (e00002bc)
+Couldn't alloc class "AppleKeyStoreTest"
+using 16384 buffer headers and 10240 cluster IO buffer headers
+Couldn't alloc class "AppleKeyStoreTest"
+mcache: 4 CPU(s), 64 bytes CPU cache line size
+mbinit: done [96 MB total pool size, (64/32) split]
+dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+com.apple.AppleFSCompressionTypeDataless kmod start
+com.apple.AppleFSCompressionTypeZlib kmod start
+apfs_module_start:3005: load: com.apple.filesystems.apfs, v2142.41.2, apfs-2142.41.2, 2022/10/12
+Couldn't alloc class "AppleKeyStoreTest"
+com.apple.AppleFSCompressionTypeDataless load succeeded
+com.apple.AppleFSCompressionTypeZlib load succeeded
+Setting up notifier for CoreAnalyticsHub
+ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+ifnet_attach: Waiting for all kernel threads created for interface gif0 to get scheduled at least once.
+calling mpo_policy_init for ASP
+calling mpo_policy_initbsd for ASP
+ASP: NVRAM pointer initialized
+ASP: No recovery key set
+Security policy loaded: Apple System Policy (ASP)
+ifnet_attach: All kernel threads created for interface gif0 have been scheduled at least once. Proceeding.
+skip attaching fsw to lo0 using legacy TX modelifnet_attach: Waiting for all kernel threads created for interface stf0 to get scheduled at least once.
+ifnet_attach: All kernel threads created for interface stf0 have been scheduled at least once. Proceeding.
+apfs_sysctl_register:1512: done registering sysctls.
+Couldn't alloc class "AppleKeyStoreTest"
+Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOMedia</string><key>UUID</key><string ID="2">3151CC3A-6997-88D5-8CB3-45FA1EF32769</string></dict>
+kPEDisableScreen -1
+[ PCI configuration end, bridges 1, devices 6 ]
+Debugger: Unexpected kernel trap number: 0xe, RIP: 0xffffff8001c654fb, CR2: 0x10
+CPU 1 panic trap number 0xe, rip 0xffffff8001c654fb
+cr0 0x000000008001002b cr2 0x0000000000000010 cr3 0x000000000440e000 cr4 0x00000000000606e0
+Debugger called: <panic>
+panic(cpu 1 caller 0xffffff800054aee3): Kernel trap at 0xffffff8001c654fb, type 14=page fault, registers:
+CR0: 0x000000008001002b, CR2: 0x0000000000000010, CR3: 0x000000000440e000, CR4: 0x00000000000606e0
+RAX: 0xffffff8001087b00, RBX: 0xffffffa054105228, RCX: 0x0000000000000000, RDX: 0x0000000001000000
+RSP: 0xffffffbdf113fd70, RBP: 0xffffffbdf113fda0, RSI: 0xffffffa053afa280, RDI: 0x0000000000000000
+R8:  0x0000000000000006, R9:  0x0000000000000000, R10: 0x0000000000000000, R11: 0x0000000000000080
+R12: 0xffffffa054105230, R13: 0x0000000000000000, R14: 0xffffffa0540dc2f0, R15: 0xffffffa054105140
+RFL: 0x0000000000010246, RIP: 0xffffff8001c654fb, CS:  0x0000000000000008, SS:  0x0000000000000000
+Fault CR2: 0x0000000000000010, Error code: 0x0000000000000000, Fault CPU: 0x1 VMM, PL: 0, VF: 1
+
+Panicked task 0xffffff9b86d35218: 69 threads: pid 0: kernel_task
+Backtrace (CPU 1), panicked thread: 0xffffffa053e0b598, Frame : Return Address
+0xffffffbdf113f750 : 0xffffff80003edf9d mach_kernel : _handle_debugger_trap + 0x4ad
+0xffffffbdf113f7a0 : 0xffffff800055b786 mach_kernel : _kdp_i386_trap + 0x116
+0xffffffbdf113f7e0 : 0xffffff800054aa10 mach_kernel : _kernel_trap + 0x3e0
+0xffffffbdf113f830 : 0xffffff8000388951 mach_kernel : _return_from_trap + 0xc1
+0xffffffbdf113f850 : 0xffffff80003ee27d mach_kernel : _DebuggerTrapWithState + 0x5d
+0xffffffbdf113f940 : 0xffffff80003ed929 mach_kernel : _panic_trap_to_debugger + 0x1a9
+0xffffffbdf113f9a0 : 0xffffff8000be0ecb mach_kernel : _panic + 0x84
+0xffffffbdf113fa90 : 0xffffff800054aee3 mach_kernel : _sync_iss_to_iks + 0x2c3
+0xffffffbdf113fc10 : 0xffffff800054abd2 mach_kernel : _kernel_trap + 0x5a2
+0xffffffbdf113fc60 : 0xffffff8000388951 mach_kernel : _return_from_trap + 0xc1
+0xffffffbdf113fc80 : 0xffffff8001c654fb com.apple.driver.AppleVirtIO : __ZN17AppleVirtIOSocket4stopEP9IOService + 0x10d
+0xffffffbdf113fda0 : 0xffffff8001c6508c com.apple.driver.AppleVirtIO : __ZN17AppleVirtIOSocket5startEP9IOService + 0x3b4
+0xffffffbdf113fdd0 : 0xffffff8000ae9002 mach_kernel : __ZN9IOService14startCandidateEPS_ + 0xd2
+0xffffffbdf113fe30 : 0xffffff8000ae8b7a mach_kernel : __ZN9IOService15probeCandidatesEP12OSOrderedSet + 0xe0a
+0xffffffbdf113fef0 : 0xffffff8000ae7be0 mach_kernel : __ZN9IOService14doServiceMatchEj + 0x3b0
+0xffffffbdf113ff50 : 0xffffff8000aeace7 mach_kernel : __ZN15_IOConfigThread4mainEPvi + 0x157
+0xffffffbdf113ffa0 : 0xffffff800038819e mach_kernel : _call_continuation + 0x2e
+      Kernel Extensions in backtrace:
+         com.apple.driver.AppleVirtIO(188.40.4)[F0EA21B1-96A1-3780-9CA0-D124F299AD10]@0xffffff8001c41000->0xffffff8001c68fff
+            dependency: com.apple.iokit.IOHIDFamily(2.0.0)[96D09D0F-DCBC-317F-A955-2BAAEB46FCFF]@0xffffff8002acb000->0xffffff8002b2bfff
+            dependency: com.apple.iokit.IONetworkingFamily(3.4)[B4C9DF98-D9E5-3460-967C-55853B28D162]@0xffffff8002b9e000->0xffffff8002bb4fff
+            dependency: com.apple.iokit.IOPCIFamily(2.9)[E2CE416B-59DA-3836-9985-FDC527C5E6C7]@0xffffff8002dff000->0xffffff8002e2efff
+            dependency: com.apple.iokit.IOSerialFamily(11)[FB755AC7-0B60-3DFA-91A2-5E83C652C295]@0xffffff8002ed6000->0xffffff8002edcfff
+            dependency: com.apple.iokit.IOStorageFamily(2.1)[FB7B8D23-9A09-33DA-89B8-FC81EAA04353]@0xffffff8002f32000->0xffffff8002f48fff
+
+Process name corresponding to current thread (0xffffffa053e0b598): kernel_task
+Boot args: serial=3 debug=8 -v keepsyms=1 uvm.layers=1 amfi_get_out_of_my_way=1
+
+Mac OS version:
+Not yet set
+
+Kernel version:
+Darwin Kernel Version 22.1.0: Sun Oct  9 20:14:54 PDT 2022; root:xnu-8792.41.9~2/RELEASE_X86_64
+Kernel UUID: BF7C9676-EF23-3E8D-A2E2-25DAC63091B6
+roots installed: 0
+KernelCache slide: 0x0000000000000000
+KernelCache base:  0xffffff8000200000
+Kernel slide:      0x00000000000dc000
+Kernel text base:  0xffffff80002dc000
+__HIB  text base: 0xffffff8000100000
+System model name: BHYVE (Mac-AA95B1DDAB278B95)
+System shutdown begun: NO
+Panic diags file unavailable, panic occurred prior to initialization
+Hibernation exit count: 0
+
+System uptime in nanoseconds: 8567230301
+Last Sleep:           absolute           base_tsc          base_nano
+  Uptime  : 0x00000001ff923bd1
+  Sleep   : 0x0000000000000000 0x0000000000000000 0x0000000000000000
+  Wake    : 0x0000000000000000 0x00000295a2af6fc2 0x0000000000000000
+Compressor Info: 0% of compressed pages limit (OK) and 0% of segments limit (OK) with 0 swapfiles and OK swap space
+Zone info:
+  Zone map: 0xffffff9053561000 - 0xffffffb053561000
+  . PGZ   : 0xffffff9053561000 - 0xffffff9053d62000
+  . VM    : 0xffffff9053d62000 - 0xffffff95208fb000
+  . RO    : 0xffffff95208fb000 - 0xffffff96ba22e000
+  . GEN0  : 0xffffff96ba22e000 - 0xffffff9b86dc7000
+  . GEN1  : 0xffffff9b86dc7000 - 0xffffffa053960000
+  . GEN2  : 0xffffffa053960000 - 0xffffffa5204f9000
+  . GEN3  : 0xffffffa5204f9000 - 0xffffffa9ed093000
+  . DATA  : 0xffffffa9ed093000 - 0xffffffb053561000
+  Metadata: 0xffffffb0996f3000 - 0xffffffb0b96f3000
+  Bitmaps : 0xffffffb0b96f3000 - 0xffffffb0baef3000
+
+last started kext at 7080208472: >!AVirtIO	188.40.4 (addr 0xffffff8001c41000, size 163840)
+loaded kexts:
+@filesystems.tmpfs	1
+@filesystems.lifs	1
+@filesystems.apfs	2142.41.2
+@filesystems.hfs.kext	627.40.1
+@BootCache	40
+@!AFSCompression.!AFSCompressionTypeZlib	1.0.0
+@!AFSCompression.!AFSCompressionTypeDataless	1.0.0d1
+@private.KextAudit	1.0
+>!AACPIButtons	6.1
+>!AHPET	1.8
+>!ARTC	2.0.1
+>!ASMBIOS	2.1
+>!AAPIC	1.7
+$!AUserConsent	1
+@!ASystemPolicy	2.0.0
+@nke.applicationfirewall	403
+|IOKitRegistryCompatibility	1
+|EndpointSecurity	1
+@Dont_Steal_Mac_OS_X	7.0.0
+@kec.Compression	1
+@kec.!AEncryptedArchive	1
+>!AVirtIO	188.40.4
+|IOSerial!F	11
+>!ABSDKextStarter	3
+|IOSurface	334.0.1
+@filesystems.hfs.encodings.kext	1
+>!ASyntheticGame!C	10.2.9
+>usb.!UHostPacketFilter	1.0
+|IOUSB!F	900.4.2
+|IOHID!F	2.0.0
+>!AEFINVRAM	2.1
+>!AEFIRuntime	2.1
+|IOTimeSync!F	1110.13
+|IOSkywalk!F	1.0
+>mDNSOffloadUserClient	1.0.1b8
+|IONetworking!F	3.4
+>DiskImages	493.0.0
+|IO!B!F	9.0.0
+|IOReport!F	47
+$quarantine	4
+$sandbox	300.0
+@kext.!AMatch	1.0.0d1
+>!ASSE	1.0
+>!AKeyStore	2
+>!UTDM	547
+|IOUSBMass!SDriver	232
+|IOSCSIBlockCommandsDevice	476
+|IO!S!F	2.1
+|IOSCSIArchitectureModel!F	476
+>!AMobileFileIntegrity	1.0.5
+$!AImage4	5.0.0
+@kext.CoreTrust	1
+>!AFDEKeyStore	28.30
+>!AEffaceable!S	1.0
+>!ACredentialManager	1.0
+|CoreAnalytics!F	1
+>KernelRelayHost	1
+|IOUSBHost!F	1.2
+>!UHostMergeProperties	1.2
+>usb.!UCommon	1.0
+>!ABusPower!C	1.0
+>!ASEPManager	1.0.1
+>IOSlaveProcessor	1
+>!AACPIPlatform	6.1
+>!ASMC	3.1.9
+|IOPCI!F	2.9
+|IOACPI!F	1.4
+>watchdog	1
+@kec.pthread	1
+@kec.Libm	1
+@kec.corecrypto	12.0
+Attempting to commit panic log to NVRAM
+
+** In Memory Panic Stackshot Succeeded ** Bytes Traced 8831 (Uncompressed 24032) **
+Attempting to commit panic log to NVRAM
+
+Please go to https://panic.apple.com to report this panic
+
+== 22A380.default.vmm.err
+vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/vm/vsock, guest_cid = 00000003
+/Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/base/layer.cdr: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
+Error return from kevent change: Invalid argument
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+kcboot: kext list 217821 bytes, was 3617543 (26 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 127 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: 344 KB of the kernel's start stay in memory
+kcboot: the panic buffer isn't zeroed any more in 0 places
+kcboot: size of the library cache's region in vm_shared_region_lookup: 1 times
+kcboot: size of the library cache's region in vm_shared_region_enter: 0 times
+kcboot: 30 s in IOKitInitializeTime: 0 on the stack, 1 in registers
+kcboot: the wait for the clock's driver taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 1 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+kcboot: preheat_min_bytes = 262144
+kcboot: kernel collection at 0x100000-0x36d8000, boot_args at 0x36d8000, 7 memory ranges, device tree 2532 bytes
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+rdmsr to register 0x1d9 on vcpu 2
+wrmsr to register 0x1d9(0) on vcpu 2
+rdmsr to register 0x1d9 on vcpu 3
+wrmsr to register 0x1d9(0) on vcpu 3
+vtblk: read from bad offset/size 80/1
+vtblk: read from bad offset/size 81/1
+vtblk: read from bad offset/size 82/1
+vtblk: read from bad offset/size 83/1
+vtblk: write to bad offset/size 44/1
+vtblk: write to bad offset/size 45/1
+vtblk: write to bad offset/size 46/1
+vtblk: write to bad offset/size 47/1
+vtblk: read from bad offset/size 80/1
+vtblk: read from bad offset/size 81/1
+vtblk: read from bad offset/size 82/1
+vtblk: read from bad offset/size 83/1
+vtblk: write to bad offset/size 44/1
+vtblk: write to bad offset/size 45/1
+vtblk: write to bad offset/size 46/1
+vtblk: write to bad offset/size 47/1
+vtnet: read from bad offset/size 32/1
+vtnet: read from bad offset/size 33/1
+vtnet: read from bad offset/size 34/1
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+vtnet: read from bad offset/size 37/1
+vtnet: read from bad offset/size 38/1
+vtnet: read from bad offset/size 39/1
+vtnet: read from bad offset/size 40/1
+vtsock: read from bad offset/size 28/1
+vtsock: read from bad offset/size 29/1
+vtsock: read from bad offset/size 30/1
+vtsock: read from bad offset/size 31/1
+
+== 22A380.verbose.vmm.err
+vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/vm/vsock, guest_cid = 00000003
+/Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/base/layer.cdr: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
+Error return from kevent change: Invalid argument
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+kcboot: kernel collection at 0x100000-0x420c000, boot_args at 0x420c000, 7 memory ranges, device tree 2452 bytes
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+rdmsr to register 0x1d9 on vcpu 2
+wrmsr to register 0x1d9(0) on vcpu 2
+rdmsr to register 0x1d9 on vcpu 3
+wrmsr to register 0x1d9(0) on vcpu 3
+vtsock: read from bad offset/size 28/1
+vtsock: read from bad offset/size 29/1
+vtsock: read from bad offset/size 30/1
+vtsock: read from bad offset/size 31/1
+vtnet: read from bad offset/size 32/1
+vtnet: read from bad offset/size 33/1
+vtnet: read from bad offset/size 34/1
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+vtnet: read from bad offset/size 37/1
+vtnet: read from bad offset/size 38/1
+vtnet: read from bad offset/size 39/1
+vtnet: read from bad offset/size 40/1
+vtblk: read from bad offset/size 80/1
+vtblk: read from bad offset/size 81/1
+vtblk: read from bad offset/size 82/1
+vtblk: read from bad offset/size 83/1
+vtblk: write to bad offset/size 44/1
+vtblk: write to bad offset/size 45/1
+vtblk: write to bad offset/size 46/1
+vtblk: write to bad offset/size 47/1
+vtblk: read from bad offset/size 80/1
+vtblk: read from bad offset/size 81/1
+vtblk: read from bad offset/size 82/1
+vtblk: read from bad offset/size 83/1
+vtblk: write to bad offset/size 44/1
+vtblk: write to bad offset/size 45/1
+vtblk: write to bad offset/size 46/1
+vtblk: write to bad offset/size 47/1
+uvm-vmm: power off (SIGQUIT)
+uvm-vmm: vcpu0 exits=124824 last rip=0xffffff8000555492 reason=1 qual=0 ioport=0x2096 | r1=62931 r7=42 r10=312 r12=25 r28=4 r30=19342 r31=24 r32=7 r48=42136 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x86 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v221=131 v222=70
+uvm-vmm: vcpu0 mmio pages: 0xfe036000=4 0xfe034000=4 0xfee00000=2889 0xe0000000=1 0xfed00000=1 0xe0018000=31 0xe0030000=54 0xe0038000=31 0xe0040000=31 0xe00f8000=31
+uvm-vmm: vcpu0 io ports: 0x3ff=8 0x3fc=4 0x3f9=4 0x3fa=2 0x3fb=8 0x3f8=9569 0x3fd=9565 0x2096=2 0xa1=1 0x70=46 0x71=46 0x304=41 0x300=7 0x31e=5 0x2092=11 0x2080=1
+uvm-vmm: vcpu0 local apic registers: 0x20=2 0x30=1 0x80=1 0xb0=200 0xd0=2 0xe0=1 0xf0=1 0x280=2 0x300=638 0x310=638 0x320=931 0x330=1 0x340=1 0x350=2 0x370=1 0x380=464 0x3e0=3
+uvm-vmm: vcpu0 cmos bank 0 bytes selected: 0=2 0x1=1 0x2=2 0x3=1 0x4=2 0x5=1 0x6=2 0x7=2 0x8=2 0x9=2 0xa=27 0xb=1 0xc=1
+uvm-vmm: vcpu1 exits=78694 last rip=0xffffff80003ee1f2 reason=1 qual=0 ioport=0x3f8 | r1=61408 r7=27 r10=1 r12=35 r28=5 r30=15466 r31=11 r32=4 r48=1736 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x86 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=21 v222=113
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=1207 0xfec00000=6 0xe0018000=7 0xe0038000=23
+uvm-vmm: vcpu1 io ports: 0x3fd=7592 0x3f8=7592 0x20df=1 0x402=3 0x304=154 0x300=83 0x31e=12 0x20d2=19 0x20c0=1 0x20c4=1 0x20d8=1 0x20d9=1 0x20da=1 0x20db=1 0x20dc=1 0x20dd=1
+uvm-vmm: vcpu1 local apic registers: 0x20=1 0x80=1 0xb0=134 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=224 0x310=224 0x320=387 0x330=1 0x340=1 0x350=2 0x370=1 0x380=192 0x3e0=34
+uvm-vmm: vcpu2 exits=69484 last rip=0xffffff8000555492 reason=1 qual=0 ioport=0x2016 | r1=64878 r7=144 r10=1 r12=40 r28=5 r30=3139 r31=11 r32=4 r48=1261 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x82 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=27 v222=167
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=986 0xfec00000=6 0xe00f8000=17 0xe0040000=23 0xe0018000=16
+uvm-vmm: vcpu2 io ports: 0x404=3 0x2016=2 0x402=13 0x70=1201 0x71=1201 0x72=264 0x73=264 0x3fd=51 0x3f8=51 0x2112=5 0x2012=14 0x2000=1 0x2018=1 0x2019=1 0x201a=1 0x201b=1
+uvm-vmm: vcpu2 local apic registers: 0x20=1 0x80=1 0xb0=193 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=104 0x310=104 0x320=359 0x330=1 0x340=1 0x370=1 0x380=178 0x3e0=38
+uvm-vmm: vcpu2 cmos bank 0 bytes selected: 0xa=966 0xb=4 0xc=1 0xd=2 0xe=2 0xf=2 0x10=2 0x11=2 0x12=2 0x13=2 0x14=2 0x15=2 0x16=2 0x17=2 0x18=2 0x19=2 0x1a=2 0x1b=2 0x1c=2 0x1d=2 0x1e=2 0x1f=2 0x20=2 0x21=2 0x22=2 0x23=2 0x24=2 0x25=2 0x26=2 0x27=2 0x28=2 0x29=2 0x2a=2 0x2b=2 0x2c=2 0x2d=2 0x2e=2 0x2f=2 0x30=2 0x31=2 0x32=2 0x33=2 0x34=2 0x35=2 0x36=2 0x37=2 0x38=2 0x39=2 0x3a=2 0x3b=2 0x3c=2 0x3d
+uvm-vmm: vcpu2 cmos bank 1 bytes selected: 0=2 0x1=2 0x2=2 0x3=2 0x4=2 0x5=2 0x6=2 0x7=2 0x8=2 0x9=2 0xa=2 0xb=2 0xc=2 0xd=2 0xe=2 0xf=2 0x10=2 0x11=2 0x12=2 0x13=2 0x14=2 0x15=2 0x16=2 0x17=2 0x18=2 0x19=2 0x1a=2 0x1b=2 0x1c=2 0x1d=2 0x1e=2 0x1f=2 0x20=2 0x21=2 0x22=2 0x23=2 0x24=2 0x25=2 0x26=2 0x27=2 0x28=2 0x29=2 0x2a=2 0x2b=2 0x2c=2 0x2d=2 0x2e=2 0x2f=2 0x30=3 0x31=3 0x32=3 0x33=3 0x34=3 0x35
+uvm-vmm: vcpu3 exits=80064 last rip=0xffffff8000555492 reason=1 qual=0 ioport=0x2116 | r1=61571 r7=27 r10=1 r12=2 r28=5 r30=16126 r31=11 r32=4 r48=2316 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x86 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=163 v222=165
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=1620 0xfec00000=102 0xe0000000=93 0xe00f8000=49 0xe0010000=2 0xe0018000=79 0xe0020000=2 0xe0028000=2 0xe0030000=82 0xe0038000=82 0xe0040000=79 0xe0048000=2 0xe0050000=2 0xe0058000=2 0xe0060000=2 0xe0068000=2
+uvm-vmm: vcpu3 io ports: 0x3fd=8012 0x3f8=8012 0x304=15 0x300=6 0x2116=2 0x2112=9 0x2100=1 0x2118=1 0x2119=1 0x211a=1 0x211b=1 0x211c=1 0x211d=1 0x211e=1 0x211f=1 0x2120=1
+uvm-vmm: vcpu3 local apic registers: 0x20=1 0x80=1 0xb0=327 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=90 0x310=90 0x320=733 0x330=1 0x340=1 0x370=1 0x380=365 0x3e0=5
+uvm-vmm: ioapic pin6 vec=70 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+thaw signal received, but we are not frozen
+
+== 22A380.vmm.err
+vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/vm/vsock, guest_cid = 00000003
+/Users/runner/work/macos-uvm/macos-uvm/out/work/22A380/base/layer.cdr: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
+Error return from kevent change: Invalid argument
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+kcboot: kernel collection at 0x100000-0x420c000, boot_args at 0x420c000, 7 memory ranges, device tree 2452 bytes
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+rdmsr to register 0x1d9 on vcpu 2
+wrmsr to register 0x1d9(0) on vcpu 2
+rdmsr to register 0x1d9 on vcpu 3
+wrmsr to register 0x1d9(0) on vcpu 3
+vtsock: read from bad offset/size 28/1
+vtsock: read from bad offset/size 29/1
+vtsock: read from bad offset/size 30/1
+vtsock: read from bad offset/size 31/1
+vtnet: read from bad offset/size 32/1
+vtnet: read from bad offset/size 33/1
+vtnet: read from bad offset/size 34/1
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+vtnet: read from bad offset/size 37/1
+vtnet: read from bad offset/size 38/1
+vtnet: read from bad offset/size 39/1
+vtnet: read from bad offset/size 40/1
+vtblk: read from bad offset/size 80/1
+vtblk: read from bad offset/size 81/1
+vtblk: read from bad offset/size 82/1
+vtblk: read from bad offset/size 83/1
+vtblk: write to bad offset/size 44/1
+vtblk: write to bad offset/size 45/1
+vtblk: write to bad offset/size 46/1
+vtblk: write to bad offset/size 47/1
+vtblk: read from bad offset/size 80/1
+vtblk: read from bad offset/size 81/1
+vtblk: read from bad offset/size 82/1
+vtblk: read from bad offset/size 83/1
+vtblk: write to bad offset/size 44/1
+vtblk: write to bad offset/size 45/1
+vtblk: write to bad offset/size 46/1
+vtblk: write to bad offset/size 47/1
+uvm-vmm: power off (SIGQUIT)
+uvm-vmm: vcpu0 exits=124824 last rip=0xffffff8000555492 reason=1 qual=0 ioport=0x2096 | r1=62931 r7=42 r10=312 r12=25 r28=4 r30=19342 r31=24 r32=7 r48=42136 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x86 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v221=131 v222=70
+uvm-vmm: vcpu0 mmio pages: 0xfe036000=4 0xfe034000=4 0xfee00000=2889 0xe0000000=1 0xfed00000=1 0xe0018000=31 0xe0030000=54 0xe0038000=31 0xe0040000=31 0xe00f8000=31
+uvm-vmm: vcpu0 io ports: 0x3ff=8 0x3fc=4 0x3f9=4 0x3fa=2 0x3fb=8 0x3f8=9569 0x3fd=9565 0x2096=2 0xa1=1 0x70=46 0x71=46 0x304=41 0x300=7 0x31e=5 0x2092=11 0x2080=1
+uvm-vmm: vcpu0 local apic registers: 0x20=2 0x30=1 0x80=1 0xb0=200 0xd0=2 0xe0=1 0xf0=1 0x280=2 0x300=638 0x310=638 0x320=931 0x330=1 0x340=1 0x350=2 0x370=1 0x380=464 0x3e0=3
+uvm-vmm: vcpu0 cmos bank 0 bytes selected: 0=2 0x1=1 0x2=2 0x3=1 0x4=2 0x5=1 0x6=2 0x7=2 0x8=2 0x9=2 0xa=27 0xb=1 0xc=1
+uvm-vmm: vcpu1 exits=78694 last rip=0xffffff80003ee1f2 reason=1 qual=0 ioport=0x3f8 | r1=61408 r7=27 r10=1 r12=35 r28=5 r30=15466 r31=11 r32=4 r48=1736 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x86 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=21 v222=113
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=1207 0xfec00000=6 0xe0018000=7 0xe0038000=23
+uvm-vmm: vcpu1 io ports: 0x3fd=7592 0x3f8=7592 0x20df=1 0x402=3 0x304=154 0x300=83 0x31e=12 0x20d2=19 0x20c0=1 0x20c4=1 0x20d8=1 0x20d9=1 0x20da=1 0x20db=1 0x20dc=1 0x20dd=1
+uvm-vmm: vcpu1 local apic registers: 0x20=1 0x80=1 0xb0=134 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=224 0x310=224 0x320=387 0x330=1 0x340=1 0x350=2 0x370=1 0x380=192 0x3e0=34
+uvm-vmm: vcpu2 exits=69484 last rip=0xffffff8000555492 reason=1 qual=0 ioport=0x2016 | r1=64878 r7=144 r10=1 r12=40 r28=5 r30=3139 r31=11 r32=4 r48=1261 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x82 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=27 v222=167
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=986 0xfec00000=6 0xe00f8000=17 0xe0040000=23 0xe0018000=16
+uvm-vmm: vcpu2 io ports: 0x404=3 0x2016=2 0x402=13 0x70=1201 0x71=1201 0x72=264 0x73=264 0x3fd=51 0x3f8=51 0x2112=5 0x2012=14 0x2000=1 0x2018=1 0x2019=1 0x201a=1 0x201b=1
+uvm-vmm: vcpu2 local apic registers: 0x20=1 0x80=1 0xb0=193 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=104 0x310=104 0x320=359 0x330=1 0x340=1 0x370=1 0x380=178 0x3e0=38
+uvm-vmm: vcpu2 cmos bank 0 bytes selected: 0xa=966 0xb=4 0xc=1 0xd=2 0xe=2 0xf=2 0x10=2 0x11=2 0x12=2 0x13=2 0x14=2 0x15=2 0x16=2 0x17=2 0x18=2 0x19=2 0x1a=2 0x1b=2 0x1c=2 0x1d=2 0x1e=2 0x1f=2 0x20=2 0x21=2 0x22=2 0x23=2 0x24=2 0x25=2 0x26=2 0x27=2 0x28=2 0x29=2 0x2a=2 0x2b=2 0x2c=2 0x2d=2 0x2e=2 0x2f=2 0x30=2 0x31=2 0x32=2 0x33=2 0x34=2 0x35=2 0x36=2 0x37=2 0x38=2 0x39=2 0x3a=2 0x3b=2 0x3c=2 0x3d
+uvm-vmm: vcpu2 cmos bank 1 bytes selected: 0=2 0x1=2 0x2=2 0x3=2 0x4=2 0x5=2 0x6=2 0x7=2 0x8=2 0x9=2 0xa=2 0xb=2 0xc=2 0xd=2 0xe=2 0xf=2 0x10=2 0x11=2 0x12=2 0x13=2 0x14=2 0x15=2 0x16=2 0x17=2 0x18=2 0x19=2 0x1a=2 0x1b=2 0x1c=2 0x1d=2 0x1e=2 0x1f=2 0x20=2 0x21=2 0x22=2 0x23=2 0x24=2 0x25=2 0x26=2 0x27=2 0x28=2 0x29=2 0x2a=2 0x2b=2 0x2c=2 0x2d=2 0x2e=2 0x2f=2 0x30=3 0x31=3 0x32=3 0x33=3 0x34=3 0x35
+uvm-vmm: vcpu3 exits=80064 last rip=0xffffff8000555492 reason=1 qual=0 ioport=0x2116 | r1=61571 r7=27 r10=1 r12=2 r28=5 r30=16126 r31=11 r32=4 r48=2316 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x86 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=163 v222=165
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=1620 0xfec00000=102 0xe0000000=93 0xe00f8000=49 0xe0010000=2 0xe0018000=79 0xe0020000=2 0xe0028000=2 0xe0030000=82 0xe0038000=82 0xe0040000=79 0xe0048000=2 0xe0050000=2 0xe0058000=2 0xe0060000=2 0xe0068000=2
+uvm-vmm: vcpu3 io ports: 0x3fd=8012 0x3f8=8012 0x304=15 0x300=6 0x2116=2 0x2112=9 0x2100=1 0x2118=1 0x2119=1 0x211a=1 0x211b=1 0x211c=1 0x211d=1 0x211e=1 0x211f=1 0x2120=1
+uvm-vmm: vcpu3 local apic registers: 0x20=1 0x80=1 0xb0=327 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=90 0x310=90 0x320=733 0x330=1 0x340=1 0x370=1 0x380=365 0x3e0=5
+uvm-vmm: ioapic pin6 vec=70 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+thaw signal received, but we are not frozen
