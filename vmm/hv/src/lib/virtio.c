@@ -179,8 +179,10 @@ vi_intr_init(struct virtio_softc *vs, int barnum, int use_msix)
 	} else
 		vs->vs_flags &= ~VIRTIO_USE_MSIX;
 
-	/* Only 1 MSI vector for bhyve */
-	pci_emul_add_msicap(vs->vs_pi, 1);
+	/* Only 1 MSI vector for bhyve. UVM_VMM_VIRTIO_MSI=0 with -W: there is only the legacy interrupt. */
+	const char *msi = getenv("UVM_VMM_VIRTIO_MSI");
+	if (use_msix || msi == NULL || *msi != '0')
+		pci_emul_add_msicap(vs->vs_pi, 1);
 
 	/*
 	 * Legacy interrupts are mandatory for virtio devices. But macOS takes one wherever there is one, and then writes to the
