@@ -155,6 +155,8 @@ GitHub runs twenty of our jobs at once, five of them on Macs. `mac-turn.yml` sta
 
 - Seven sessions may run or wait at GitHub, as finding a Mac takes some ten minutes. The others wait with us, the first in the order first. Who has waited half an hour goes ahead of all that haven't.
 - Each kind of Mac has its own line: seven for `macos-15-intel`, five for any other, such as `macos-26-intel`. A run that asks for two kinds waits until both have room, so ask for them in separate workflows.
+- **Somebody can be put first.** `vmm/ci/mac-first` on `claude/project-thread-jbhtcc` names streams, runs or workflow files, one a line, the first line first. Each desk reads it from there at every step, so a change needs only a push of that file.
+  They need no place in the line, and while one of them waits at GitHub for a Mac, no other run asks for one of that kind. Runs that asked GitHub before stay ahead of them there.
 - **Nothing is ended for somebody else.** A run that has to wait stops before it asks for a Mac, so that it holds no Linux runner, and reads as cancelled. The desk starts it again when its turn comes. Without a desk it waits in its job.
 - To take a waiting run back, delete it, or push a newer one of the same workflow on the same branch: only the newest waits. It takes over the time the older one has waited.
 - All branches use the newest rules, whatever version of `mac_desk.py` they carry: both workflows fetch it from `claude/project-thread-jbhtcc`.

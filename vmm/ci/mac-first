@@ -1,0 +1,5 @@
+# Who gets the next free Mac ahead of everybody, the first line first: a stream (uvm, runner ...), the number of a run, or a workflow's file name.
+# The Mac desk reads this file from this branch every half minute or so, whichever desk it is. A run's number does nothing once that run has ended.
+release.yml
+51790346079  # the check of 0.0.7
+51803286909  # the first real job of the GitHub runner

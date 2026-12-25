@@ -34,6 +34,7 @@ def parked(stream):
 class Fake:
     def __init__(self):
         self.all, self.sha, self.files, self.pushed, self.ended, self.started, self.now = {}, {}, {}, {}, [], [], T0
+        self.ahead = []
 
     def add(self, i, jobs, minutes=1, status="in_progress", conclusion=None, attempt=1, path=".github/workflows/vmm.yml", branch=None):
         self.all[i] = {"id": i, "status": status, "conclusion": conclusion, "run_attempt": attempt, "path": path, "head_branch": branch or "b%d" % i,
@@ -44,6 +45,7 @@ class Fake:
 
     def open_runs(self): return {i: r for i, r in self.all.items() if r["status"] != "completed"}
     def cancelled_runs(self): return [r for r in self.all.values() if r["conclusion"] == "cancelled"]
+    def first(self): return self.ahead
     def history(self, path, branch): return [self.all[i] for i in sorted(self.all, reverse=True) if (self.all[i]["path"], self.all[i]["head_branch"]) == (path, branch)]
     def run(self, i): return self.all[i]
     def jobs(self, i, ended=False): return self.all[i]["jobs"]
@@ -175,6 +177,32 @@ class Turns(Case):
         self.g.park(10, "vmm", 5, ["macos-26-intel", MAC])
         self.steps(20)
         self.assertEqual(self.g.started, [(9, "rerun")])
+
+    def test_who_goes_first_needs_no_place_and_the_others_wait_for_it(self):
+        self.busy(1, 2, 3, 4, 5, 6, 7)
+        self.g.park(8, "uvm", 50)
+        self.g.park(9, "runner", 3)
+        self.g.park(10, "vmm", 40, ["macos-26-intel"])
+        self.g.ahead = ["runner"]
+        self.steps(20)
+        self.assertEqual(self.g.started, [(9, "rerun"), (10, "rerun")])
+        for i in 1, 2, 3:
+            self.g.all[i].update(status="completed", conclusion="success")
+        self.g.all[9]["jobs"] = asks("runner")[:0] + [job("x / turn / Mac turn runner", "completed", conclusion="success"), job("runner (ask 0)", "queued"), job("runner (ask 1)", "queued")]
+        self.steps(60)
+        self.assertEqual(len(self.g.started), 2)
+        self.g.all[9]["jobs"][1]["status"] = "in_progress"
+        self.steps(20)
+        self.assertEqual(self.g.started[2:], [(8, "rerun")])
+
+    def test_first_by_number_and_by_workflow(self):
+        self.busy(1, 2, 3, 4, 5, 6)
+        self.g.add(7, [job("release", "queued")], path=".github/workflows/release.yml")
+        self.g.park(8, "memory", 3)
+        self.g.park(9, "uvm", 50)
+        self.g.ahead = ["release.yml", "8"]
+        line = m.Line(self.g, self.g.now)
+        self.assertEqual([r["id"] for r, _, _ in line.may_go()], [8])
 
     def test_a_run_somebody_cancelled_stays_so(self):
         self.g.add(8, [job("x / turn / Mac turn vmm", "completed", m.PARKED, "skipped")], status="completed", conclusion="cancelled")

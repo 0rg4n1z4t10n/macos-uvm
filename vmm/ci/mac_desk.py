@@ -6,7 +6,7 @@ mac_desk.py turn STREAM   before a job that needs a Mac (.github/workflows/mac-t
                           stream in ORDER first; one that has waited AGE goes ahead of all that haven't, so nobody waits forever.
                           A push that replaces a waiting run takes over its place and the time it has waited. A run that has to wait ends, so that
                           it holds no runner, and reads as cancelled. The desk starts it again when its turn comes. Without a desk it
-                          waits in its job. To take a waiting run back, delete it, or push a newer one of the same workflow.
+                          waits in its job. Who is named in vmm/ci/mac-first goes ahead of all others. To take a waiting run back, delete it, or push a newer one of the same workflow.
 mac_desk.py desk          one job for the whole repository (session-watch.yml): starts the waiting runs again in their turn, and watches the
                           sessions. They push their logs to vmm-logs/RUN-NAME every few seconds; the longest pause of a healthy
                           one was 89 s among 5,867 (docs/what-runs-where.md). When one has been silent for SILENT seconds its Mac is lost,
@@ -14,7 +14,7 @@ mac_desk.py desk          one job for the whole repository (session-watch.yml): 
                           lost Mac stopped. After RETRIES Macs lost in the same script it isn't. A new desk looks for runs that the
                           one before it ended and didn't start again. So is a run that GitHub gave up on before any Mac was free.
 Needs gh with GH_TOKEN (actions: write), GITHUB_REPOSITORY and, for turn, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT and GITHUB_OUTPUT."""
-import calendar, collections, concurrent.futures, json, os, re, subprocess, sys, time, urllib.parse
+import base64, calendar, collections, concurrent.futures, json, os, re, subprocess, sys, time, urllib.parse
 
 ORDER = "uvm arm64 checks hostbase versions ports runner vmm channel xcode tools memory".split()
 MAC = "macos-15-intel"
@@ -27,14 +27,16 @@ TURN = re.compile(r"(?:.* / )?Mac turn ([\w-]+)$")
 # Jobs that log like a session but are none: job name, step, name of the log branch, how to start them again.
 OTHERS = [(re.compile("Installed PKG boots(?!.*macos-26)"), re.compile("Recovery base round trip|Plain Intel image"), "vmm", "rerun-failed-jobs"),
           (re.compile("Installed PKG boots.*macos-26"), re.compile("Recovery base round trip|Plain Intel image"), "vmm-26", "rerun-failed-jobs")]
-NO_MACS = re.compile("linux|session-watch|ci-watch|bins|images|release|layers")
+# Who goes ahead of everybody for now: streams, numbers of runs or names of workflow files, the first line first. All desks read it from this branch at each step.
+FIRST = "vmm/ci/mac-first", "claude/project-thread-jbhtcc"
+NO_MACS = re.compile("linux|session-watch|ci-watch|bins|images|layers")
 PARKED = "Waits for its turn without a runner"
 
 
 class GitHub:
     def __init__(self):
         self.repo = os.environ["GITHUB_REPOSITORY"]
-        self.old, self.past = {}, {}
+        self.old, self.past, self.cancelled = {}, {}, (0, [])
 
     def api(self, path, *args):
         done = subprocess.run(["gh", "api", *args, "repos/%s/%s" % (self.repo, path)], capture_output=True, text=True, timeout=60)
@@ -49,6 +51,8 @@ class GitHub:
         return {r["id"]: r for status in ("in_progress", "queued") for r in self.runs(status)}
 
     def cancelled_runs(self):
+        if time.time() - self.cancelled[0] < 60:
+            return self.cancelled[1]
         since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 24 * 3600))
         found = {}
         for page in range(1, 11):
@@ -56,12 +60,18 @@ class GitHub:
             found.update((r["id"], r) for r in runs)
             if len(runs) < 100:
                 break
-        return [r for r in found.values() if not NO_MACS.search(r["path"])]
+        self.cancelled = time.time(), [r for r in found.values() if not NO_MACS.search(r["path"])]
+        return self.cancelled[1]
 
     def log(self, name):
         """When a session last pushed its logs, and the names of their files."""
         commit = self.api("commits/vmm-logs/" + name)["commit"]
         return when(commit["committer"]["date"]), [f["path"] for f in self.api("git/trees/" + commit["tree"]["sha"])["tree"]]
+
+    def first(self):
+        file = self.api("contents/%s?ref=%s" % FIRST)
+        lines = base64.b64decode(file["content"]).decode().splitlines()
+        return [line.split("#")[0].strip() for line in lines if line.split("#")[0].strip()]
 
     def runs_of(self, workflow, more=""):
         return self.api("actions/workflows/%s/runs?per_page=30%s" % (workflow, more))["workflow_runs"]
@@ -113,6 +123,12 @@ def when(text):
 
 def on_mac(job):
     return any(label.startswith("macos") for label in job["labels"])
+
+
+def has_one(job, jobs):
+    """Whether another ask of the same session has a Mac or had one."""
+    name = re.sub(r" \(ask \d+\)$", "", job["name"])
+    return any(j is not job and re.sub(r" \(ask \d+\)$", "", j["name"]) == name and j["status"] != "queued" for j in jobs)
 
 
 def kinds(jobs):
@@ -174,8 +190,15 @@ class Line:
             if newest:
                 self.waiting.append((r, streams(github.jobs(r["id"], True)), True))
 
+        try:
+            self.first = github.first()
+        except (OSError, ValueError, KeyError):
+            self.first = []
+
         def rank(entry):
             run = entry[0]["id"]
+            if self.ahead(run, entry[1]) is not None:
+                return (-1, self.ahead(run, entry[1]), since[run])
             return (0, since[run]) if now - since[run] >= AGE else (1, min(map(place, entry[1])), since[run])
         self.waiting.sort(key=rank)
 
@@ -195,20 +218,32 @@ class Line:
                 since = when(r["created_at"])
         return True, since
 
+    def ahead(self, run, names):
+        """The place of a run, its stream or its workflow in the list of those who go first, or None."""
+        path = self.runs[run]["path"] if run in self.runs else ""
+        return next((n for n, who in enumerate(self.first) if who == str(run) or who in names or path.endswith("/" + who)), None)
+
     def may_go(self):
+        """Those who go first don't need a place, and while one of them still waits at GitHub for a Mac of some kind, nobody else asks for one."""
         left, go = collections.defaultdict(lambda: OTHER_LINE, LINE), []
         for kind, n in self.taken.items():
             left[kind] -= n
+        held = {j["labels"][0] for i, jobs in self.jobs.items() if self.ahead(i, streams(jobs)) is not None for j in jobs
+                if on_mac(j) and j["status"] == "queued" and not has_one(j, jobs)}
         for entry in self.waiting:
             wanted = kinds(self.jobs.get(entry[0]["id"]) or self.github.jobs(entry[0]["id"], entry[2]))
-            if all(left[kind] > 0 for kind in wanted):
+            first = self.ahead(entry[0]["id"], entry[1]) is not None
+            if first:
+                held |= wanted
+            if first or all(left[kind] > 0 for kind in wanted) and not wanted & held:
                 go.append(entry)
                 for kind in wanted:
                     left[kind] -= 1
         return go
 
     def __str__(self):
-        return "%s taken or asked for; waiting: %s" % (", ".join("%d %s" % (n, kind) for kind, n in sorted(self.taken.items())) or "no Mac", ", ".join("%s (%d)" % (" ".join(s), r["id"]) for r, s, _ in self.waiting) or "nobody")
+        return "%s taken or asked for;%s waiting: %s" % (", ".join("%d %s" % (n, kind) for kind, n in sorted(self.taken.items())) or "no Mac",
+            " first: %s;" % ", ".join(self.first) if self.first else "", ", ".join("%s (%d)" % (" ".join(s), r["id"]) for r, s, _ in self.waiting) or "nobody")
 
 
 def turn(github, run, attempt, clock=time.time, sleep=time.sleep, say=print):
