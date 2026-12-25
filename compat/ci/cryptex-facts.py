@@ -19,6 +19,10 @@ if sys.argv[1] == "10":
 entry = next(e for e in json.load(open(os.path.join(here, "..", "recoveries.json")))["recoveries"] if sys.argv[1] == e["version"] and e.get("update"))
 z = zipfile.ZipFile(io.BufferedReader(Remote(entry["update"]), 1 << 20))
 for i in z.infolist():
+    if re.search(r"mtree|root_hash|canonical|SystemVolume|x86legacy|digest\.db|\.bom$", i.filename) and not re.search(r"arm64|\bj\d+", i.filename):
+        head = z.open(i).read(24) if i.file_size else b""
+        print("  signed? %10d %s %r" % (i.file_size, i.filename, head))
+for i in z.infolist():
     if not re.search(r"image_patches/cryptex-(app|system-x86_64)$", i.filename):
         continue
     with z.open(i) as f:
