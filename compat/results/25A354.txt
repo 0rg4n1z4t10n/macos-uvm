@@ -1,12 +1,17 @@
-run 51735273488, 15.8.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+run 51779446466, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
-os-uvm/macos-uvm/out/work/25A354/vm exec --timeout 10 -- /bin/sh -c sync; kill -TERM 1
-/bin/sh: line 0: kill: (1) - Operation not permitted
-
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh --stop /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm
+$ /Users/runner/work/macos-uvm/macos-uvm/compat/test/base.sh {"kind": "update", "url": "https://updates.cdn-apple.com/2025FallFCS/patches/093-37977/9B66D531-1CD7-437A-BF7C-BB827160F61B/com_apple_MobileAsset_MacSoftwareUpdate/3c8b3896452a3fe8966a742b652c4ee4ff96706b.zip"} /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/base
+recovery system: AssetData/payloadv2/basesystem_patches/x86_64BaseSystem.dmg, 847754408 bytes
+written, Apple's signature on the chunk list good, 136 chunks match
+/dev/disk22: disk23s1	macOS Base System
+disk23s2	Preboot
+kernel: /system/System/Library/KernelCollections/BootKernelExtensions.kc
+hostfs: name lookups don't load libnetwork (0x7ff800756b8e, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/base/hfs made in 46 s:  "disk": {"volume": "66A79918-41A2-8DB6-A2E0-5CADE3E8309D", "disk": 2331353088, "files": 47685, "folders": 13032, "links": 6165, "hostBytes": 2130792797, "ownBytes": 25791091, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+/Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/base:  "disk": {"volume": "66A79918-41A2-8DB6-A2E0-5CADE3E8309D", "disk": 2331353088, "files": 47685, "folders": 13032, "links": 6165, "hostBytes": 2130792797, "ownBytes": 25791091, "changed": ["libnetwork"
 
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm
-uvm-vmm 7326: disk.img, system-id badbcf2c49e60a4dca8034a08f54e836, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm/serial.log
+uvm-vmm 22531: disk.img, system-id 8ad3f29b7de4db6141803acd7aa570de, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -37,20 +42,17 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
-lookup (51 ms)
+lookup (59 ms)
 connected
 answer HTTP/1.1 200
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
 <HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
 
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm exec --timeout 10 -- /bin/sh -c sync; kill -TERM 1
-/bin/sh: line 0: kill: (1) - Operation not permitted
-
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh --stop /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm shutdown
 
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm
-uvm-vmm 8297: disk.img, system-id 432c93ae84d3e5951e2afdfedeb584db, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm/serial.log
+uvm-vmm 22920: disk.img, system-id 3a9a563deb362cb373b5acfc377cb7b4, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -81,17 +83,55 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
-lookup (68 ms)
+lookup (38 ms)
 connected
 answer HTTP/1.1 200
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
 <HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
 
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm exec --timeout 10 -- /bin/sh -c sync; kill -TERM 1
-/bin/sh: line 0: kill: (1) - Operation not permitted
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm shutdown
 
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh --stop /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm
+uvm-vmm 23338: disk.img, system-id 5069bcee7eeb129c7cb1a9169069a009, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BuildID</key>
+	<string>6E524054-8D44-11F0-A95E-B45191F12EA9</string>
+	<key>ProductBuildVersion</key>
+	<string>25A354</string>
+	<key>ProductCopyright</key>
+	<string>1983-2025 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>macOS</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>26.0</string>
+	<key>ProductVersion</key>
+	<string>26.0</string>
+	<key>iOSSupportVersion</key>
+	<string>26.0</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+lookup (46 ms)
+connected
+answer HTTP/1.1 200
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/25A354/vm shutdown
 
 
 == 25A354.vmm.err
@@ -115,6 +155,7 @@ vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
 kcboot: kext list 221534 bytes, was 4233823 (29 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
 kcboot: no __LINKEDIT in memory (3 ms)
 kcboot: 119 kexts left out (0 ms)
 kcboot: pmap_init's zeroing found 1 times, taken out
@@ -127,6 +168,7 @@ kcboot: the wait for the clock's driver taken out
 kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
 kcboot: page chunk found 2 times, now 16 MB
 kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: the commpage gets its first write before its address is known
 kcboot: vm_page_bucket_count = 131072
 kcboot: preheat_min_bytes = 262144
 kcboot: kernel collection at 0x100000-0x329a000, boot_args at 0x329a000, 7 memory ranges, device tree 2532 bytes
@@ -159,37 +201,3 @@ vtnet: read from bad offset/size 33/1
 vtnet: read from bad offset/size 34/1
 vtnet: read from bad offset/size 35/1
 vtnet: read from bad offset/size 36/1
-kcboot: the check of the library cache's signature is on
-uvm-vmm: power off (SIGQUIT)
-uvm-vmm: vcpu0 exits=46890 last rip=0xffffff80004c42b8 reason=12 qual=0 ioport=0x2093 | r1=2235 r7=1357 r10=317 r12=1357 r28=4 r30=2844 r31=24 r32=7 r48=38744 r55=1
-uvm-vmm: vcpu0 injected: v82=1657 v85=18 v86=90 v87=27 v221=276 v222=1427
-uvm-vmm: vcpu0 mmio pages: 0xfe036000=2 0xfe034000=2 0xfee00000=20144 0xfec00000=4132 0xe0000000=28 0xe00f8000=66 0xe0010000=1 0xe0018000=82 0xe0020000=1 0xe0028000=1 0xe0030000=59 0xe0038000=59 0xe0040000=68 0xe0048000=1 0xe0050000=1 0xe0058000=1
-uvm-vmm: vcpu0 io ports: 0x3ff=4 0x3fc=2 0x3f9=2 0x2113=27 0x3fb=4 0x3f8=2 0x2013=1633 0x2010=891 0x2012=11 0x2112=11 0x20d2=9 0x20d3=79 0x2093=17 0x20d0=40 0x2090=3 0x2028=2
-uvm-vmm: vcpu0 local apic registers: 0x20=2 0x30=1 0x80=1 0xb0=3513 0xd0=2 0xe0=1 0xf0=1 0x280=2 0x300=2590 0x310=2590 0x320=7623 0x330=1 0x340=1 0x350=2 0x370=1 0x380=3810 0x3e0=3
-uvm-vmm: vcpu0 cmos bank 0 bytes selected: 0=1 0x2=1 0x4=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=2
-uvm-vmm: vcpu1 exits=46921 last rip=0xffffff80004c42b8 reason=12 qual=0 ioport=0x2010 | r1=3160 r7=514 r10=1 r12=665 r28=5 r30=2514 r31=11 r32=4 r48=40046 r55=1
-uvm-vmm: vcpu1 injected: v221=371 v222=1807
-uvm-vmm: vcpu1 mmio pages: 0xfee00000=14193 0xfec00000=600
-uvm-vmm: vcpu1 io ports: 0x70=821 0x71=821 0x72=136 0x73=136 0x2110=9 0x2010=561 0x2090=2 0x20a1=1 0x20a2=1 0x20a3=1 0x20a4=1 0x208e=4 0x208c=2 0x2088=2 0x2092=6 0x20d0=9
-uvm-vmm: vcpu1 local apic registers: 0x20=1 0x80=1 0xb0=2180 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=1157 0x310=1157 0x320=5841 0x330=1 0x340=1 0x350=2 0x370=1 0x380=2919 0x3e0=927
-uvm-vmm: vcpu1 cmos bank 0 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=629 0xb=5 0xc=2 0xd=2 0xe=2 0xf=2 0x10=2 0x11=2 0x12=2 0x13=2 0x14=2 0x15=2 0x16=2 0x17=2 0x18=2 0x19=2 0x1a=2 0x1b=2 0x1c=2 0x1d=2 0x1e=2 0x1f=2 0x20=2 0x21=2 0x22=2 0x23=2 0x24=2 0x25=2 0x26=2 0x27=2 0x28=2 0x29=2 0x2a=2 0x2b=2 0x2c=2 0x2d=2 0x2e=2 0x2f=2 0x30=2 0x31=2 0x32=2 0x33=2 0x34=2 0x
-uvm-vmm: vcpu1 cmos bank 1 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=1 0xb=1 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=2 0x31=2 0x32=2 0x33=2 0x34=2 0x35
-uvm-vmm: vcpu2 exits=20659 last rip=0xffffff80004c42b8 reason=12 qual=0 ioport=0x20d0 | r1=1294 r7=330 r10=1 r12=1072 r28=5 r30=1091 r31=11 r32=4 r48=16850 r55=1
-uvm-vmm: vcpu2 injected: v221=79 v222=1403
-uvm-vmm: vcpu2 mmio pages: 0xfee00000=12616 0xfec00000=1194 0xe00f8000=17 0xe0038000=23 0xe0040000=4
-uvm-vmm: vcpu2 io ports: 0x404=3 0x2112=6 0x402=16 0x2110=9 0x304=200 0x300=96 0x31e=16 0x20d2=5 0x2012=6 0x2092=6 0x2010=606 0x20d0=8 0x2090=9 0x2017=1 0x2018=1 0x2019=1
-uvm-vmm: vcpu2 local apic registers: 0x20=1 0x80=1 0xb0=1490 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=929 0x310=929 0x320=6029 0x330=1 0x340=1 0x370=1 0x380=3013 0x3e0=216
-uvm-vmm: vcpu3 exits=20306 last rip=0xffffff80004c42b8 reason=12 qual=0 ioport=0x20d0 | r1=1037 r7=210 r10=1 r12=849 r28=5 r30=1302 r31=11 r32=4 r48=16886 r55=1
-uvm-vmm: vcpu3 injected: v221=100 v222=1048
-uvm-vmm: vcpu3 mmio pages: 0xfee00000=11189 0xfed00000=1 0xe00f8000=18 0xe0000000=80 0xe0018000=60 0xe0030000=86 0xe0038000=63 0xe0040000=70 0xfec00000=1318
-uvm-vmm: vcpu3 io ports: 0x2092=5 0x70=417 0x71=417 0x72=128 0x73=128 0x20d2=3 0x2010=123 0x2110=6 0x20d0=72 0x2090=3
-uvm-vmm: vcpu3 local apic registers: 0x20=1 0x80=1 0xb0=1151 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=1038 0x310=1038 0x320=4647 0x330=1 0x340=1 0x370=1 0x380=2322 0x3e0=983
-uvm-vmm: vcpu3 cmos bank 0 bytes selected: 0xa=362 0x49=1 0x4a=1 0x4b=1 0x4c=1 0x4d=1 0x4e=1 0x4f=1 0x50=1 0x51=1 0x52=1 0x53=1 0x54=1 0x55=1 0x56=1 0x57=1 0x58=1 0x59=1 0x5a=1 0x5b=1 0x5c=1 0x5d=1 0x5e=1 0x5f=1 0x60=1 0x61=1 0x62=1 0x63=1 0x64=1 0x65=1 0x66=1 0x67=1 0x68=1 0x69=1 0x6a=1 0x6b=1 0x6c=1 0x6d=1 0x6e=1 0x6f=1 0x70=1 0x71=1 0x72=1 0x73=1 0x74=1 0x75=1 0x76=1 0x77=1 0x78=1 0x79=1 0x7a=1
-uvm-vmm: vcpu3 cmos bank 1 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=1 0xb=1 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=1 0x31=1 0x32=1 0x33=1 0x34=1 0x35
-uvm-vmm: ioapic pin6 vec=70 edge unmasked acnt=0 sent=0
-uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
-uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=1657
-uvm-vmm: ioapic pin21 vec=85 level unmasked acnt=0 sent=18
-uvm-vmm: ioapic pin22 vec=86 level unmasked acnt=0 sent=90
-uvm-vmm: ioapic pin23 vec=87 level unmasked acnt=0 sent=27
-thaw signal received, but we are not frozen

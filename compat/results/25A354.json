@@ -2,8 +2,8 @@
  "version": "26.0",
  "build": "25A354",
  "source": "update",
- "when": "2026-12-25T06:24:45Z",
- "passed": false,
+ "when": "2026-12-25T12:34:51Z",
+ "passed": true,
  "boots": [
   {
    "checks": {
@@ -27,16 +27,16 @@
      "detail": "with curl"
     },
     "shutdown": {
-     "ok": false,
-     "detail": "the VMM still runs 30 s after the guest was told to halt"
+     "ok": true
     }
    },
    "times": {
-    "ready": 5.54,
-    "command": 5.97,
-    "layer": 7.82,
-    "name": 8.24,
-    "web": 8.24
+    "ready": 5.45,
+    "command": 5.89,
+    "layer": 7.43,
+    "name": 7.76,
+    "web": 7.76,
+    "shutdown": 2.54
    }
   },
   {
@@ -61,16 +61,16 @@
      "detail": "with curl"
     },
     "shutdown": {
-     "ok": false,
-     "detail": "the VMM still runs 30 s after the guest was told to halt"
+     "ok": true
     }
    },
    "times": {
-    "ready": 3.11,
-    "command": 3.47,
-    "layer": 5.23,
-    "name": 5.71,
-    "web": 5.71
+    "ready": 2.54,
+    "command": 2.87,
+    "layer": 4.07,
+    "name": 4.29,
+    "web": 4.29,
+    "shutdown": 2.7
    }
   },
   {
@@ -95,19 +95,19 @@
      "detail": "with curl"
     },
     "shutdown": {
-     "ok": false,
-     "detail": "the VMM still runs 30 s after the guest was told to halt"
+     "ok": true
     }
    },
    "times": {
-    "ready": 3.02,
-    "command": 3.57,
-    "layer": 5.2,
-    "name": 5.61,
-    "web": 5.61
+    "ready": 3.07,
+    "command": 3.53,
+    "layer": 5.06,
+    "name": 5.34,
+    "web": 5.34,
+    "shutdown": 3.95
    }
   }
  ],
- "base_seconds": 153,
+ "base_seconds": 69,
  "settings": "default"
 }
