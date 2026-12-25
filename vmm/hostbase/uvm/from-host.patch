@@ -1,5 +1,5 @@
 diff --git a/Sources/UVMCore/Manifest.swift b/Sources/UVMCore/Manifest.swift
-index e393a935..d3d66db0 100644
+index edc90e6b..f2f84c48 100644
 --- a/Sources/UVMCore/Manifest.swift
 +++ b/Sources/UVMCore/Manifest.swift
 @@ -6,7 +6,7 @@ import Yams
@@ -11,7 +11,7 @@ index e393a935..d3d66db0 100644
  /// cpus: 4
  /// memory: 8GiB
  /// disk: 80GiB
-@@ -43,6 +43,8 @@ public struct BuildManifest: Equatable, Sendable {
+@@ -45,6 +45,8 @@ public struct BuildManifest: Equatable, Sendable {
          /// macOS recovery (Intel), fetched by this Mac from Apple; `disk` sizes the data disk,
          /// the only disk that is kept and pushed.
          case recovery(version: String?, sha256: String?)
@@ -20,7 +20,7 @@ index e393a935..d3d66db0 100644
      }
  
      public struct User: Equatable, Sendable {
-@@ -200,6 +202,12 @@ public struct BuildManifest: Equatable, Sendable {
+@@ -208,6 +210,12 @@ public struct BuildManifest: Equatable, Sendable {
              }
              let version = rest.hasPrefix(":") ? String(rest.dropFirst()) : nil
              source = .recovery(version: version?.isEmpty == true ? nil : version, sha256: sha)
@@ -33,7 +33,7 @@ index e393a935..d3d66db0 100644
          } else {
              source = .image(try ImageReference(parsing: fromText))
          }
-@@ -236,7 +244,10 @@ public struct BuildManifest: Equatable, Sendable {
+@@ -244,7 +252,10 @@ public struct BuildManifest: Equatable, Sendable {
              manifest.recoveryScript = list.map { "\($0)" }
          }
          if let layer = root["layer"] {
@@ -44,12 +44,12 @@ index e393a935..d3d66db0 100644
 +            }
              manifest.layer = try Layer.parse(layer)
          }
-         manifest.env = try stringMap(root["env"], "env")
+         if let services = root["services"] {
 diff --git a/Sources/UVMCore/PushPolicy.swift b/Sources/UVMCore/PushPolicy.swift
-index e4bce929..ffe3ebb9 100644
+index df266abd..cabb92d3 100644
 --- a/Sources/UVMCore/PushPolicy.swift
 +++ b/Sources/UVMCore/PushPolicy.swift
-@@ -32,6 +32,21 @@ public enum PushPolicy {
+@@ -41,6 +41,21 @@ public enum PushPolicy {
          return files
      }
  
@@ -71,7 +71,7 @@ index e4bce929..ffe3ebb9 100644
      /// What identifies a base's files: the SHA-256 of their sorted hashes. The list's paths name the temporary
      /// mount the files were read from, so they differ from one build to the next.
      public static func contentHash(sourcesList: URL) throws -> String {
-@@ -44,8 +59,9 @@ public enum PushPolicy {
+@@ -53,8 +68,9 @@ public enum PushPolicy {
  
      /// Throws if a layer file is one of the base's (Apple's) files, by contents or by path, or lies where Apple's
      /// files live (System/Library, dyld).
@@ -84,10 +84,10 @@ index e4bce929..ffe3ebb9 100644
              if f.sha256.lowercased() != emptySHA256, let apple = baseFiles[f.sha256.lowercased()] {
                  throw UVMError("layer \(name) holds a copy of the base's \(apple) (\(f.path)); Apple's files can't be pushed",
 diff --git a/Sources/UVMCore/VMConfig.swift b/Sources/UVMCore/VMConfig.swift
-index 7f47fb21..62257f09 100644
+index cf164d38..28a8c660 100644
 --- a/Sources/UVMCore/VMConfig.swift
 +++ b/Sources/UVMCore/VMConfig.swift
-@@ -119,10 +119,13 @@ public struct VMConfig: Codable, Equatable, Sendable {
+@@ -123,10 +123,13 @@ public struct VMConfig: Codable, Equatable, Sendable {
  /// A base disk that each Mac makes for itself from a file Apple publishes.
  public struct BaseImage: Codable, Equatable, Sendable {
      public static let appleRecovery = "apple-recovery"
@@ -102,7 +102,7 @@ index 7f47fb21..62257f09 100644
      public var sha256: String
      public var size: UInt64
      public var osVersion: String?
-@@ -140,13 +143,19 @@ public struct BaseImage: Codable, Equatable, Sendable {
+@@ -144,13 +147,19 @@ public struct BaseImage: Codable, Equatable, Sendable {
      public var changed: [String]?
      /// Made for the stock kernel's security checks (mkbase.sh SECURE=1); its VMs start with them (UVM_VMM_SECURE=1).
      public var secure: Bool?
@@ -124,10 +124,10 @@ index 7f47fb21..62257f09 100644
          self.layout = layout
          self.files = files
 diff --git a/Sources/uvm/DirectBootSession.swift b/Sources/uvm/DirectBootSession.swift
-index 9290e3b0..cf5a4a53 100644
+index 701abd15..67a94ba6 100644
 --- a/Sources/uvm/DirectBootSession.swift
 +++ b/Sources/uvm/DirectBootSession.swift
-@@ -118,6 +118,7 @@ final class DirectBootSession: @unchecked Sendable {
+@@ -144,6 +144,7 @@ final class DirectBootSession: @unchecked Sendable {
  
      func spec(uvmStart: URL) throws -> DirectBoot.Spec {
          let fm = FileManager.default
@@ -214,12 +214,12 @@ index 00000000..bd0d60ee
 +    }
 +}
 diff --git a/Sources/uvm/ImageCommands.swift b/Sources/uvm/ImageCommands.swift
-index 7ee36e7d..7d396e4d 100644
+index 167805e0..f2c5e64c 100644
 --- a/Sources/uvm/ImageCommands.swift
 +++ b/Sources/uvm/ImageCommands.swift
-@@ -69,12 +69,18 @@ struct Push: AsyncParsableCommand {
+@@ -69,15 +69,21 @@ struct Push: AsyncParsableCommand {
+         try PushPolicy.check(config: config)
          if let base = config.base {
-             try PushPolicy.check(base: base)
              let sources = local.bundle.bootDirectory.appendingPathComponent("sources.sha256")
 -            let baseFiles = FileManager.default.fileExists(atPath: sources.path) ? try PushPolicy.baseFiles(sources) : [:]
 -            Console.info("base: \(base.reference) (each Mac makes it from Apple's file; not pushed)")
@@ -232,6 +232,9 @@ index 7ee36e7d..7d396e4d 100644
 +            } else {
 +                Console.info("base: \(base.reference) (each Mac makes it from Apple's file; not pushed)")
 +            }
+             if let services = config.services, !services.isEmpty {
+                 Console.info("services: \(services.joined(separator: ", ")) (each Mac makes their layer from its own base; not pushed)")
+             }
              Console.info("layer files (no file of the base's, nothing under System/Library or dyld):")
 -            for disk in config.disks {
 -                let entries = try DiskContents.list(local.bundle.diskURL(named: disk.name))
@@ -241,7 +244,7 @@ index 7ee36e7d..7d396e4d 100644
                  Console.info("disk \(disk.name): \(entries.count) files")
                  for e in entries { Console.info("  \(e.path) (\(e.size) bytes, sha256 \(e.sha256.prefix(12)))") }
              }
-@@ -210,7 +216,12 @@ struct Build: AsyncParsableCommand {
+@@ -213,7 +219,12 @@ struct Build: AsyncParsableCommand {
          var manifest = try BuildManifest.load(from: manifestURL)
          if file != nil, context != "." { manifest.baseDirectory = dir }
          let target = try ImageReference(parsing: tag)
@@ -255,7 +258,7 @@ index 7ee36e7d..7d396e4d 100644
              let builder = await RecoveryBuilder(store: store, manifest: manifest, log: { Console.info($0) })
              await MainActor.run { builder.useCache = !noCache }
              let image = try await builder.build(tag: target)
-@@ -233,7 +244,7 @@ struct Build: AsyncParsableCommand {
+@@ -236,7 +247,7 @@ struct Build: AsyncParsableCommand {
              try await p.run()
          }
          #else
@@ -265,25 +268,26 @@ index 7ee36e7d..7d396e4d 100644
      }
  }
 diff --git a/Sources/uvm/RecoveryBase.swift b/Sources/uvm/RecoveryBase.swift
-index e66ca010..54acfb9a 100644
+index a404bec4..f63932a1 100644
 --- a/Sources/uvm/RecoveryBase.swift
 +++ b/Sources/uvm/RecoveryBase.swift
-@@ -254,15 +254,21 @@ enum RecoveryBase {
+@@ -258,8 +258,13 @@ enum RecoveryBase {
      static func materialize(store: Store, bundle: VMBundle, quiet: Bool) async throws {
          let config = try bundle.config()
          guard let want = config.base, !bundle.hasDisk else { return }
 -        guard want.kind == BaseImage.appleRecovery else { throw UVMError.usage("unknown image base \(want.kind)") }
--        let (_, dir) = try await prepare(store: store, want: want, version: want.osVersion) { if !quiet { Console.info($0) } }
+-        let (made, dir) = try await prepare(store: store, want: want, version: want.osVersion) { if !quiet { Console.info($0) } }
 +        let log: (String) -> Void = { if !quiet { Console.info($0) } }
-+        let dir: URL
++        let made: BaseImage, dir: URL
 +        switch want.kind {
-+        case BaseImage.appleRecovery: (_, dir) = try await prepare(store: store, want: want, version: want.osVersion, log: log)
-+        case BaseImage.hostFiles: (_, dir) = try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log)
++        case BaseImage.appleRecovery: (made, dir) = try await prepare(store: store, want: want, version: want.osVersion, log: log)
++        case BaseImage.hostFiles: (made, dir) = try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log)
 +        default: throw UVMError.usage("unknown image base \(want.kind)")
 +        }
          try install(base: dir, into: bundle)
-     }
- 
+         if let services = config.services, !services.isEmpty {
+             try ServiceLayers.validate(names: services)
+@@ -270,7 +275,8 @@ enum RecoveryBase {
      /// Clones a prepared base into a bundle: disk.img, and boot/ for the direct boot.
      static func install(base dir: URL, into bundle: VMBundle) throws {
          let fm = FileManager.default
@@ -294,7 +298,7 @@ index e66ca010..54acfb9a 100644
          try? fm.removeItem(at: bundle.bootDirectory)
          try fm.createDirectory(at: bundle.bootDirectory, withIntermediateDirectories: true)
 diff --git a/Sources/uvm/RecoveryBuilder.swift b/Sources/uvm/RecoveryBuilder.swift
-index e0821c43..092d9c43 100644
+index 9ee10603..976ad150 100644
 --- a/Sources/uvm/RecoveryBuilder.swift
 +++ b/Sources/uvm/RecoveryBuilder.swift
 @@ -29,12 +29,18 @@ final class RecoveryBuilder {
@@ -318,10 +322,30 @@ index e0821c43..092d9c43 100644
 +        default: throw UVMError("not a recovery or host manifest")
 +        }
          log("base \(base.reference) ready after \(Self.seconds(since: start))")
- 
-         let dataSize = manifest.disk ?? 2 * 1024 * 1024 * 1024
+         if manifest.layer.writable, base.layout != BaseImage.hfsKCBoot {
+             throw UVMError.usage("layer.writable needs a base that starts directly (\(BaseImage.hfsKCBoot))")
+diff --git a/Sources/uvm/ServiceLayerMaker.swift b/Sources/uvm/ServiceLayerMaker.swift
+index da574524..d9247238 100644
+--- a/Sources/uvm/ServiceLayerMaker.swift
++++ b/Sources/uvm/ServiceLayerMaker.swift
+@@ -49,7 +49,14 @@ enum ServiceLayerMaker {
+         try fm.createDirectory(at: mount, withIntermediateDirectories: true)
+         defer { try? fm.removeItem(at: mount) }
+         let files = work.appendingPathComponent("files", isDirectory: true)
+-        do {
++        if base.kind == BaseImage.hostFiles {
++            // The base is this Mac's own system, with its jobs in the folder where a base keeps them switched off.
++            let folder = work.appendingPathComponent("host/System/Library", isDirectory: true)
++            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
++            try fm.createSymbolicLink(atPath: folder.appendingPathComponent("LaunchDaemons.uvm-disabled").path,
++                                      withDestinationPath: "/System/Library/LaunchDaemons")
++            try ServiceLayers.make(root: work.appendingPathComponent("host", isDirectory: true), out: files, names: names, recipes: recipes)
++        } else {
+             let clone = try LayerMount.attachReplayed(baseDisk, at: mount, owners: false)
+             defer { try? fm.removeItem(at: clone) }
+             defer { _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true) }
 diff --git a/Tests/UVMCoreTests/DirectBootTests.swift b/Tests/UVMCoreTests/DirectBootTests.swift
-index 79d35a9c..c9600e23 100644
+index 79d35a9c..5561e572 100644
 --- a/Tests/UVMCoreTests/DirectBootTests.swift
 +++ b/Tests/UVMCoreTests/DirectBootTests.swift
 @@ -211,6 +211,38 @@ final class LayerManifestTests: XCTestCase {
@@ -363,3 +387,20 @@ index 79d35a9c..c9600e23 100644
  final class PushPolicyTests: XCTestCase {
      func testBaseChecks() throws {
          var base = BaseImage(sha256: String(repeating: "a", count: 64), size: 1, recipe: "r", layout: BaseImage.hfsKCBoot,
+@@ -265,4 +297,16 @@ final class BaseIdentityTests: XCTestCase {
+         XCTAssertEqual(DirectBoot.kextSummary(log: "kcboot: every kext stays: no list\n"), "all loaded (no list)")
+         XCTAssertEqual(DirectBoot.kextSummary(log: "nothing\n"), "")
+     }
++
++    func testServicesOfAHostBaseComeFromTheHostsOwnFolder() throws {
++        let fm = FileManager.default
++        let work = fm.temporaryDirectory.appendingPathComponent("uvm-host-jobs-\(UUID().uuidString)")
++        defer { try? fm.removeItem(at: work) }
++        let host = work.appendingPathComponent("LaunchDaemons"), library = work.appendingPathComponent("root/System/Library")
++        for dir in [host, library] { try fm.createDirectory(at: dir, withIntermediateDirectories: true) }
++        try PropertyListSerialization.data(fromPropertyList: ["Label": "com.apple.example"], format: .xml, options: 0)
++            .write(to: host.appendingPathComponent("com.apple.example.plist"))
++        try fm.createSymbolicLink(atPath: library.appendingPathComponent("LaunchDaemons.uvm-disabled").path, withDestinationPath: host.path)
++        XCTAssertEqual(Array(ServiceLayers.switchedOff(root: work.appendingPathComponent("root")).keys), ["com.apple.example"])
++    }
+ }
