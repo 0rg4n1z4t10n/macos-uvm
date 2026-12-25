@@ -278,8 +278,8 @@ public final class ExternalHandle: VMHandle {
                 try? AgentClient.exec(channel, request, io: .init(stdin: nil, stdout: { _ in }, stderr: { _ in }), stdinData: Data())
             }.value
         }
-        let paused = (try? ControlSocket.command(controlPath, "PAUSE")) == "OK"
-        defer { if paused { _ = try? ControlSocket.command(controlPath, "RESUME") } }
+        let paused = try? ControlSocket.command(controlPath, "PAUSE")
+        defer { if paused != nil { _ = try? ControlSocket.command(controlPath, "RESUME") } }
         guard let bundle = bundleDirectory else { throw UVMError("unknown bundle") }
         try VMBundle.copyFiles(from: bundle, to: directory)
     }

@@ -3,6 +3,8 @@
 #   base-spec.sh [full|small|recovery]
 # recovery: all of Apple's recovery system, mounted at ROOT. The disk then has its library cache unpacked and
 # signed again, like repack.sh's and mkrecovery.sh's, but no APFS, and launchd's job list as Apple made it, unless KEEP is set.
+# Up to macOS 10.15 there is no such cache, and process 1 writes to the system volume: it gets free space, and our
+# programs come from guest/build/old (make old).
 # full: all of the host's system. For a VM that reads the host's files as it runs, where a file costs nothing.
 # small: command line tools, their libraries and what those read. For an image that is copied.
 # Env: ROOT (the system to take from, default the running one), GUEST (our guest programs, vmm/guest/build),
@@ -14,7 +16,11 @@
 # Needs nothing a Mac lacks without Xcode's tools: plutil, awk, grep, find.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-root=${ROOT:-} guest=${GUEST:-$here/../guest/build}
+root=${ROOT:-} old=
+if [ "${1:-}" = recovery ]; then
+  case $(sed -n '/<key>ProductVersion</{n;s/.*<string>\(.*\)<.*/\1/p;}' "$root/System/Library/CoreServices/SystemVersion.plist" 2> /dev/null) in 10.*) old=1 ;; esac
+fi
+guest=${GUEST:-$here/../guest/build${old:+/old}}
 line() { local IFS=$'\t'; printf '%s\n' "$*"; }
 tree() { [ ! -d "$root$1" ] || line tree "$root$1" "${2:-$1}"; }
 file() { [ ! -f "$root$1" ] || line file "$root$1" "$1"; }
@@ -97,8 +103,9 @@ jobs() {
 line volume uvm
 if [ "${1:-}" = recovery ]; then
   line tree "$root" / all
+  [ -z "$old" ] || line room 1024
   line drop /System/Library/dyld
-  line cache "$root/System/Library/dyld" /System/Library/dyld
+  if [ -z "$old" ] || [ -d "$root/System/Library/dyld" ]; then line cache "$root/System/Library/dyld" /System/Library/dyld; fi
   line drop /.fseventsd
   if [ -n "${KEEP:-}" ]; then jobs; fi
   ours; exit

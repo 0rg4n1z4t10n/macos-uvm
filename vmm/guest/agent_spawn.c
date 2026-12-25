@@ -6,6 +6,7 @@
 #endif
 #endif
 #include "agent_int.h"
+#include "uvm.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -258,6 +259,7 @@ static int make_pipe(int p[2])
 #endif
 }
 
+#if !UVM_OLD
 /* posix_spawn doesn't copy our address space, which counts for more on macOS
  * and in a VM; it can't change user or, on XNU (which handles SETSID after the
  * file actions), take a controlling terminal. */
@@ -293,6 +295,7 @@ static int spawn_direct(const struct spawn_req *r, const int fds[3], pid_t *pid)
 	posix_spawn_file_actions_destroy(&fa);
 	return err;
 }
+#endif
 
 static void in_child(const struct spawn_req *r, const int fds[3], int report, int maxfd)
 {
@@ -416,7 +419,11 @@ int child_spawn(const struct spawn_req *r, struct child *c)
 		fds[2] = p[2][1];
 	}
 	if (!err)
+#if UVM_OLD	/* macOS 10.15 is the first with a session and a folder of its own for posix_spawn */
+		err = spawn_forked(r, fds, &c->pid);
+#else
 		err = r->tty || r->acct->change ? spawn_forked(r, fds, &c->pid) : spawn_direct(r, fds, &c->pid);
+#endif
 	if (p[0][0] >= 0)
 		close(p[0][0]);
 	if (p[1][1] >= 0)

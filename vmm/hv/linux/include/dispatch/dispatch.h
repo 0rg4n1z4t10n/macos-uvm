@@ -1,6 +1,6 @@
 #pragma once
 /* What hyperkit.c uses of libdispatch: one-shot and periodic timers, and
- * signals; each block runs on a thread of its own (linux/compat.c). */
+ * signals; each block runs on a thread of its own, those of a serial queue one at a time (linux/compat.c). */
 #include <signal.h>
 #include <stdint.h>
 
@@ -12,11 +12,13 @@
 #define DISPATCH_SOURCE_TYPE_TIMER 2
 
 typedef uint64_t dispatch_time_t;
-typedef int dispatch_queue_t;
+typedef struct dispatch_queue *dispatch_queue_t;
 typedef void (^dispatch_block_t)(void);
 typedef struct dispatch_source *dispatch_source_t;
 
-#define dispatch_get_global_queue(a, b) 0
+#define dispatch_get_global_queue(a, b) ((dispatch_queue_t)0)
+#define DISPATCH_QUEUE_SERIAL 0
+dispatch_queue_t dispatch_queue_create(const char *name, int kind);
 #define dispatch_time(when, ns) ((dispatch_time_t)(ns))
 void dispatch_after(dispatch_time_t ns, dispatch_queue_t q, dispatch_block_t block);
 dispatch_source_t dispatch_source_create(int type, uintptr_t handle, unsigned long mask, dispatch_queue_t q);

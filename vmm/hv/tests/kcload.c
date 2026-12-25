@@ -35,6 +35,7 @@ int xh_vm_set_register(int vcpu, enum vm_reg_name reg, uint64_t val)
 }
 #undef uvm_mark
 void uvm_mark(const char *name) { (void)name; }
+uint64_t uvm_host_tsc_hz(void) { return 2000000000; }
 /* A kernel kept from an earlier start (ready.c) isn't what is tried here. */
 int ready_path(void) { return 0; }
 int ready_map(void) { return 0; }
@@ -53,5 +54,5 @@ main(int argc, char **argv)
 	if (kcboot_init(argv[1], argv[2], argv[3]) != 0)
 		return 2;
 	kcboot();
-	return munmap(memory, LOWMEM);
+	return 0;
 }

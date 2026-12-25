@@ -1,1 +1,1 @@
-first=124  setup=""  # nothing: 123 has its answer (macOS 26 starts with every default)
+first=125  setup=""  # macOS 26: where its 7 s go, read-ahead list or not, kernel stages
