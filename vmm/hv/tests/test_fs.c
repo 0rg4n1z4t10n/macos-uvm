@@ -959,7 +959,7 @@ settler(void *arg)
 {
 	struct guest *g = guest_on(arg);
 
-	CHECK(look(g, 1, ".uvm-settle") == 0 && errno == ENOENT);
+	CHECK(look(g, 1, ".uvm-settle:1f") == 0 && errno == ENOENT);
 	CHECK(call(g, STATFS, 1, NULL, 0, NULL, 0) == 0);
 	free(g);
 	__atomic_store_n(&settled, true, __ATOMIC_SEQ_CST);
@@ -1029,9 +1029,9 @@ test_watch(void)
 	CHECK(look(g, 1, "f") == d);
 	share_watch_changed(w, "f");
 	CHECK(agent_asked(&a, 5000) && look(g, 1, "f") == d && call(g, GETATTR, d, NULL, 0, NULL, 0) == 0);
-	CHECK(look(g, 1, ".uvm-forget:f") == 0 && errno == ENOENT && call(g, GETATTR, d, NULL, 0, NULL, 0) == ENOENT);
+	CHECK(look(g, 1, ".uvm-forget:1f:f") == 0 && errno == ENOENT && call(g, GETATTR, d, NULL, 0, NULL, 0) == ENOENT);
 	CHECK((fh = look(g, 1, "f")) != d && fh != 0 && look(g, 1, "f") == fh && call(g, GETATTR, d, NULL, 0, NULL, 0) == 0);
-	CHECK(look(g, 1, ".uvm-forget:") == 0 && errno == ENOENT && look(g, 1, ".uvm-forget:never seen") == 0 && errno == ENOENT);
+	CHECK(look(g, 1, ".uvm-forget:2:") == 0 && errno == ENOENT && look(g, 1, ".uvm-forget:3:never seen") == 0 && errno == ENOENT);
 
 	/* What is open keeps its name, unless that leads to another file now. */
 	CHECK(open_it(g, OPEN, d = look(g, 1, "f"), O_RDONLY, &fh) == 0);
@@ -1043,7 +1043,7 @@ test_watch(void)
 	CHECK(agent_asked(&a, 5000) && strstr(a.text, "\"names\":[\"f\"]}") != NULL);
 	/* The program that has the old file open keeps it. */
 	CHECK(call(g, GETATTR, d, NULL, 0, NULL, 0) == 0 && REPLY(g, struct fattr_out)->attr.size == 1);
-	CHECK(look(g, 1, ".uvm-forget:f") == 0 && call(g, GETATTR, d, NULL, 0, NULL, 0) == ENOENT && look(g, 1, "f") != d);
+	CHECK(look(g, 1, ".uvm-forget:1f:f") == 0 && call(g, GETATTR, d, NULL, 0, NULL, 0) == ENOENT && look(g, 1, "f") != d);
 	CHECK(call(g, GETATTR, d, NULL, 0, NULL, 0) == 0);
 	CHECK(rmdir(host("d")) == 0);
 	host_file("d", "a file now");

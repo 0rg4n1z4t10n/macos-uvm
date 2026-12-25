@@ -9,8 +9,11 @@
 
 struct fuse_server;
 
-/* Names that our agent looks for in the guest, see docs/spec/agent-protocol.md; the second is followed by a file's name. */
-#define FUSE_SETTLE_NAME ".uvm-settle"
+/*
+ * Names that our agent looks for in the guest, see docs/spec/agent-protocol.md. Any number follows, since macOS remembers that a
+ * name led nowhere, and after the second a colon and a file's name.
+ */
+#define FUSE_SETTLE_NAME ".uvm-settle:"
 #define FUSE_FORGET_NAME ".uvm-forget:"
 
 struct fuse_options {

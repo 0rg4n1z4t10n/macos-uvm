@@ -1022,9 +1022,10 @@ lookup_forget(struct request *r, const char *name)
 	struct fuse_server *fs = r->fs;
 	struct place *p;
 
-	if (fs->auto_inval || r->arg_len <= sizeof(FUSE_FORGET_NAME) || strncmp(name, FUSE_FORGET_NAME, sizeof(FUSE_FORGET_NAME) - 1) != 0)
+	if (fs->auto_inval || strncmp(name, FUSE_FORGET_NAME, sizeof(FUSE_FORGET_NAME) - 1) != 0 ||
+	    (name = strchr(name + sizeof(FUSE_FORGET_NAME) - 1, ':')) == NULL)
 		return (false);
-	name += sizeof(FUSE_FORGET_NAME) - 1;
+	name++;
 	pthread_mutex_lock(&fs->lock);
 	LIST_FOREACH(p, place_bucket(fs, r->node, name), next)
 		if (p->dir == r->node && strcmp(p->name, name) == 0) {
@@ -1058,8 +1059,8 @@ do_lookup(struct request *r)
 
 	if (memchr(name, '\0', r->arg_len) != NULL && lookup_forget(r, name))
 		return (ENOENT);
-	if (r->node == r->fs->root && r->fs->opt.settle != NULL && r->arg_len == sizeof(FUSE_SETTLE_NAME) &&
-	    memcmp(name, FUSE_SETTLE_NAME, sizeof(FUSE_SETTLE_NAME)) == 0) {
+	if (r->node == r->fs->root && r->fs->opt.settle != NULL && !r->fs->auto_inval && r->arg_len > sizeof(FUSE_SETTLE_NAME) &&
+	    memcmp(name, FUSE_SETTLE_NAME, sizeof(FUSE_SETTLE_NAME) - 1) == 0) {
 		__atomic_store_n(&r->fs->to_settle, true, __ATOMIC_SEQ_CST);
 		return (ENOENT);
 	}

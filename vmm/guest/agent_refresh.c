@@ -13,7 +13,10 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#define FORGET ".uvm-forget:"
+/* macOS remembers that a name led nowhere, so each is asked for once only. */
+#define FORGET ".uvm-forget:%llx:"
+#define SETTLE ".uvm-settle:%llx"
+#define NUMBER 16
 
 /* Once uvm-vmm has been asked for the first name, it says of the file that it is gone, but macOS checks that only on the way to
  * rename (or remove) something. Then it looks the name up again, and only after that it finds that there is no such place to
@@ -23,8 +26,8 @@ static int forget_name(const char *path)
 	const char *name = strrchr(path, '/') + 1;
 	char ask[PATH_MAX];
 
-	if (strlen(FORGET) + strlen(name) > NAME_MAX ||
-	    (size_t)snprintf(ask, sizeof(ask), "%.*s" FORGET "%s", (int)(name - path), path, name) >= sizeof(ask))
+	if (strlen(FORGET) + NUMBER + strlen(name) > NAME_MAX || (size_t)snprintf(ask, sizeof(ask), "%.*s" FORGET "%s",
+	    (int)(name - path), path, (unsigned long long)now_ns(), name) >= sizeof(ask))
 		return 0;
 	(void)access(ask, F_OK);
 	(void)rename(path, "/dev/null/nowhere");
@@ -100,7 +103,7 @@ static void settle(const char *mount, void *arg)
 
 	(void)arg;
 	/* After the first, uvm-vmm answers the second once it has passed on what the host's file events hold. */
-	if ((size_t)snprintf(path, sizeof(path), "%s/.uvm-settle", mount) < sizeof(path) && access(path, F_OK) && errno == ENOENT)
+	if ((size_t)snprintf(path, sizeof(path), "%s/" SETTLE, mount, (unsigned long long)now_ns()) < sizeof(path) && access(path, F_OK) && errno == ENOENT)
 		statfs(mount, &s);
 }
 #endif
