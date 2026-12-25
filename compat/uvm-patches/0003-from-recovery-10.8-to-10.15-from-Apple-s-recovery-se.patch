@@ -1,4 +1,4 @@
-From 0fce18139461e864d3c0ab7c973b8599cb51e1ef Mon Sep 17 00:00:00 2001
+From cc285dc41fd1903dc151352b60da79c89d7840cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 14:00:21 +0000
 Subject: [PATCH 3/3] from: recovery:10.8 to 10.15, from Apple's recovery
@@ -16,11 +16,11 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  Sources/uvm/RecoveryCommand.swift             |  2 +-
  Tests/UVMCoreTests/AppleUpdateTests.swift     |  6 +++-
  Tests/UVMCoreTests/RecoveryCatalogTests.swift | 29 ++++++++++++++-----
- Tests/UVMCoreTests/RecoveryFileTests.swift    |  2 +-
+ Tests/UVMCoreTests/RecoveryFileTests.swift    |  7 ++---
  docs/releases/recovery-versions-draft.md      | 11 +++++--
  docs/uvm-direct-boot.md                       |  1 +
  scripts/package.sh                            |  2 +-
- 14 files changed, 87 insertions(+), 32 deletions(-)
+ 14 files changed, 89 insertions(+), 35 deletions(-)
 
 diff --git a/README.md b/README.md
 index 3971e46b..da964aa7 100644
@@ -298,10 +298,10 @@ index 3fe499f2..41c56cba 100644
      }
  }
 diff --git a/Tests/UVMCoreTests/RecoveryFileTests.swift b/Tests/UVMCoreTests/RecoveryFileTests.swift
-index 12dba8fd..c8dfb264 100644
+index 12dba8fd..3d19716e 100644
 --- a/Tests/UVMCoreTests/RecoveryFileTests.swift
 +++ b/Tests/UVMCoreTests/RecoveryFileTests.swift
-@@ -59,7 +59,7 @@ final class RecoveryFileTests: XCTestCase {
+@@ -59,13 +59,12 @@ final class RecoveryFileTests: XCTestCase {
          let added = AddedRecoveries(folder: directory)
          XCTAssertEqual(added.entries, [])
          XCTAssertThrowsError(try RecoveryCatalog.find(.build("17A365"), in: RecoveryCatalog.entries(with: added)))
@@ -310,6 +310,14 @@ index 12dba8fd..c8dfb264 100644
          try added.add(first)
          try added.add(first)
          XCTAssertEqual(added.entries, [first])
+-        for request in ["17A365", "10.13"] {
+-            XCTAssertEqual(try RecoveryCatalog.find(RecoveryCatalog.Request(request), in: RecoveryCatalog.entries(with: added)), first)
+-        }
++        XCTAssertEqual(try RecoveryCatalog.find(.build("17A365"), in: RecoveryCatalog.entries(with: added)), first)
++        XCTAssertEqual(try RecoveryCatalog.find(.newest("10.13"), in: RecoveryCatalog.entries(with: added)).build, "17G65", "the newest is still Apple's")
+         XCTAssertEqual(try RecoveryCatalog.find(.newest("15"), in: RecoveryCatalog.entries(with: added)), try RecoveryCatalog.find(.newest("15")))
+         try FileManager.default.removeItem(at: directory.appendingPathComponent("cafe.dmg"))
+         XCTAssertEqual(added.entries, [])
 diff --git a/docs/releases/recovery-versions-draft.md b/docs/releases/recovery-versions-draft.md
 index 28455fc5..6728d91f 100644
 --- a/docs/releases/recovery-versions-draft.md
