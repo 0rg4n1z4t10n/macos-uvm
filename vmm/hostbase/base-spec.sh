@@ -100,7 +100,8 @@ jobs() {
     line file "$work/launchd.plist" /System/Library/xpc/launchd.plist 644
   fi
   if [ -d "$root/System/Library/Templates/Data" ]; then
-    (cd "$root/System/Library/Templates/Data" && find . -type d ! -path './private/etc*' -print0) > "$work/folders"
+    # Folders that only root may look into are listed without what is in them.
+    (cd "$root/System/Library/Templates/Data" && find . -type d ! -path './private/etc*' -print0 2> /dev/null || true) > "$work/folders"
     touch -r "$root/System/Library/Templates/Data" "$work/folders"
     line file "$work/folders" /usr/local/uvm/folders 644
   fi

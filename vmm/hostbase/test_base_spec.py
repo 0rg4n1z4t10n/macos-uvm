@@ -47,6 +47,8 @@ def recovery(root, daemons):
     write(lib + "/CoreServices/SystemVersion.plist", plistlib.dumps({"ProductBuildVersion": "0TEST"}))
     write(lib + "/Templates/Data/private/etc/hosts", b"127.0.0.1 localhost\n")
     os.makedirs(lib + "/Templates/Data/Library/Keychains")
+    os.makedirs(lib + "/Templates/Data/private/var/root/deeper")
+    os.chmod(lib + "/Templates/Data/private/var/root", 0)
     write(lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", b"apple", 0o755)
     write(lib + "/dyld/notes", b"no cache here")
     write(root + "/usr/bin/true", b"true", 0o755)
@@ -83,6 +85,7 @@ def check(hostfs, work, daemons, what):
     disk = open(work + "/disk.image", "rb").read()
     assert disk == open(work + "/disk.copy", "rb").read()
     got = files(disk)
+    os.chmod(root + "/System/Library/Templates/Data/private/var/root", 0o700)
     lib = "/System/Library"
     listed = lambda d: sorted(p[len(d) + 1:] for p in got if p.startswith(d + "/") and "/" not in p[len(d) + 1:])
     assert listed(lib + "/LaunchDaemons") == [label + ".plist" for label in OURS], listed(lib + "/LaunchDaemons")
@@ -103,7 +106,7 @@ def check(hostfs, work, daemons, what):
     kept = {k: v for k, v in daemons.items() if not (isinstance(v, dict) and "Label" in v)}
     assert cache["LaunchDaemons"] == dict(kept, **wanted), cache["LaunchDaemons"]
     folders = got["/usr/local/uvm/folders"][1].split(b"\0")
-    assert b"./Library/Keychains" in folders and not [f for f in folders if f.startswith(b"./private/etc")], folders
+    assert b"./Library/Keychains" in folders and b"./private/var/root" in folders and not [f for f in folders if f.startswith(b"./private/etc")], folders
     for f in (lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", "/usr/libexec/cc_fips_test"):
         assert got[f] == (stat.S_IFREG | 0o755, b"true"), f
     assert got["/usr/libexec/rc.temporaryDataVolume.sh"][1] == open(RECOVERY + "/datavolume.sh", "rb").read()
