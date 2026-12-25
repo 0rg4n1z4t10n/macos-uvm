@@ -85,6 +85,7 @@ program() { # NAME MODULE FILE...: link a program with uvm's core and what that 
   python3 "$here/stubs.py" stubs "$main.o" ./*.o c/*.o
   "${cc[@]}" -o "bin/$name" "$main.o" "$@" -Lstubs -Fstubs -Llib/swift/macosx -Wl,-dead_strip -lswiftCore -lswift_Concurrency -lswift_StringProcessing -framework Foundation -framework CoreFoundation -framework Security -lcompression -lobjc > "$out/link-$name.txt" 2>&1
   echo "link $name: exit $?"; sort -u "$out/link-$name.txt" | cut -c1-200 | head -50; ls -l "bin/$name"
+  strings "bin/$name" | grep -E "^(/usr/lib|/System/Library|@rpath)/.*(dylib|Versions/./[A-Za-z]+)$" | sort -u | tr "\n" " "; echo
 }
 core=(UVMCore.o Yams.o Crypto.o Security.o Foundation.o FoundationEssentials.o OrderedCollections.o _RopeModule.o InternalCollectionsUtilities.o os.o Darwin.o c/*.o)
 GO_ON=1
