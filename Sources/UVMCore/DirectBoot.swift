@@ -129,6 +129,12 @@ public enum DirectBoot {
     /// One signature for the library cache: the two-part form isn't safe yet in the first moments after a start.
     public static let cacheEnvironment = ["UVM_VMM_CACHE_LATER": "0"]
 
+    /// A recovery base is made with one signature. hostbase.sh signs the host's files in two parts up to macOS 15 and in one on 26,
+    /// and records which in image.json, which uvm-start follows.
+    public static func cacheEnvironment(hostFiles: Bool) -> [String: String] {
+        hostFiles ? [:] : cacheEnvironment
+    }
+
     public static let volumesRefusal = "-v isn't available yet for images on the macOS recovery base; copy files in with `uvm cp`"
 
     public static func newSystemID() -> String {

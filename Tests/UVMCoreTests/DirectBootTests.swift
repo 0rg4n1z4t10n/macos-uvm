@@ -321,6 +321,8 @@ final class BaseIdentityTests: XCTestCase {
 
     func testCacheEnvironment() {
         XCTAssertEqual(DirectBoot.cacheEnvironment["UVM_VMM_CACHE_LATER"], "0")
+        XCTAssertEqual(DirectBoot.cacheEnvironment(hostFiles: false), DirectBoot.cacheEnvironment)
+        XCTAssertEqual(DirectBoot.cacheEnvironment(hostFiles: true), [:])
     }
 
     func testKextSummary() {

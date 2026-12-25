@@ -153,7 +153,7 @@ final class DirectBootSession: @unchecked Sendable {
         var more = disks.isEmpty ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks.count)"]
         if config.base?.secure == true { more["UVM_VMM_SECURE"] = "1" }
         if config.codeSigningChecks == true { more["UVM_VMM_AMFI"] = "1" }
-        let cache = config.base?.kind == BaseImage.hostFiles ? ["UVM_VMM_CACHE_LATER": "1"] : DirectBoot.cacheEnvironment
+        let cache = DirectBoot.cacheEnvironment(hostFiles: config.base?.kind == BaseImage.hostFiles)
         for (k, v) in cache where ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
         more.merge(pause.environment) { _, ours in ours }
         return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: shares,
