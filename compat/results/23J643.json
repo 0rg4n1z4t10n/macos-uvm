@@ -2,7 +2,7 @@
  "version": "14.8.10",
  "build": "23J643",
  "source": "installer",
- "when": "2026-12-25T07:04:11Z",
+ "when": "2026-12-25T07:15:24Z",
  "passed": false,
  "boots": [
   {
@@ -15,7 +15,6 @@
    "times": {}
   }
  ],
- "base_seconds": 141,
  "settings": "every kernel change off",
  "default": [
   {
