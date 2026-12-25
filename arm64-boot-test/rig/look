@@ -1,4 +1,0 @@
-c=~/Library/Caches/macos-uvm-boot-test; at=/tmp/uvm-look; mkdir -p $at
-hdiutil attach -quiet -nobrowse -noverify -readonly -mountpoint $at $c/base.dmg && { ls -la $at/System/Cryptexes $at/System/Cryptexes/* $at/System/Library/dyld; du -xk -d 4 $at/System/Cryptexes | sort -rn | head -20; hdiutil detach -quiet $at; }
-hdiutil attach -quiet -nobrowse -noverify -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint $at $c/libraries.img && { ls -laO $at; hdiutil detach -quiet $at; }
-for d in system safari; do hdiutil attach -quiet -nobrowse -noverify -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint $at $c/$d.img && { ls -la $at; du -xk -d 4 $at | sort -rn | head -25; ls $at/System/Library/PrivateFrameworks $at/System/Library/LaunchAgents $at/System/Library/LaunchDaemons 2>/dev/null | head -80; hdiutil detach -quiet $at; }; done

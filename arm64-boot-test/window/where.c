@@ -1,5 +1,5 @@
 /* Runs in the guest: where each thread of some programs stands, to see what a program that does nothing waits for.
- * uvm-where PATTERN...: programs with one of these in their path. Its entitlement comes with the trust cache. */
+ * uvm-where PATTERN...: programs with one of these in their path. uvm-where --run PROGRAM ARGUMENT...: runs it and says where it crashes. Its entitlement comes with the trust cache. */
 #include <dlfcn.h>
 #include <libproc.h>
 #include <mach/mach.h>
@@ -7,6 +7,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <pthread.h>
+#include <spawn.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <uuid/uuid.h>
 
@@ -57,11 +60,10 @@ static bool get(task_t t, uint64_t at, uint64_t v[2]) {
     return !mach_vm_read_overwrite(t, at, 16, (mach_vm_address_t)v, &n) && n == 16;
 }
 
-static void show(pid_t pid) {
-    task_t t;
+static void show(pid_t pid, task_t t) {
     thread_act_array_t threads;
     mach_msg_type_number_t n;
-    kern_return_t bad = task_for_pid(mach_task_self(), pid, &t);
+    kern_return_t bad = t ? 0 : task_for_pid(mach_task_self(), pid, &t);
     if (bad || (bad = task_threads(t, &threads, &n))) { printf("  can't be read: %s\n", mach_error_string(bad)); return; }
     for (unsigned i = 0; i < n; i++) {
         arm_thread_state64_t s;
@@ -85,16 +87,68 @@ static void show(pid_t pid) {
     }
 }
 
+typedef struct {
+    mach_msg_header_t head;
+    mach_msg_body_t body;
+    mach_msg_port_descriptor_t thread, task;
+    NDR_record_t ndr;
+    exception_type_t kind;
+    mach_msg_type_number_t count;
+    int64_t codes[2];
+    uint8_t trailer[256];
+} crash;
+
+typedef struct { mach_msg_header_t head; NDR_record_t ndr; kern_return_t result; } answer;
+
+static mach_port_t crashes;
+static pid_t child;
+
+static void *watch(void *unused) {
+    (void)unused;
+    for (;;) {
+        crash c = {.head = {.msgh_size = sizeof c, .msgh_local_port = crashes}};
+        if (mach_msg(&c.head, MACH_RCV_MSG, 0, sizeof c, crashes, MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL)) continue;
+        printf("crash: kind %d, codes %#llx %#llx\n", c.kind, c.codes[0], c.codes[1]);
+        show(child, c.task.name);
+        fflush(stdout);
+        answer a = {.head = {.msgh_bits = MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(c.head.msgh_bits), 0), .msgh_size = sizeof a, .msgh_remote_port = c.head.msgh_remote_port,
+                             .msgh_id = c.head.msgh_id + 100}, .ndr = c.ndr, .result = KERN_FAILURE};
+        mach_msg(&a.head, MACH_SEND_MSG, sizeof a, 0, MACH_PORT_NULL, MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL);
+    }
+}
+
+static int run(char **argv) {
+    extern char **environ;
+    posix_spawnattr_t a;
+    pthread_t t;
+    int status, bad;
+    mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &crashes);
+    mach_port_insert_right(mach_task_self(), crashes, crashes, MACH_MSG_TYPE_MAKE_SEND);
+    posix_spawnattr_init(&a);
+    posix_spawnattr_setexceptionports_np(&a, EXC_MASK_CRASH | EXC_MASK_BAD_ACCESS | EXC_MASK_BAD_INSTRUCTION | EXC_MASK_BREAKPOINT | EXC_MASK_GUARD, crashes,
+                                         (exception_behavior_t)(EXCEPTION_DEFAULT | MACH_EXCEPTION_CODES), ARM_THREAD_STATE64);
+    pthread_create(&t, NULL, watch, NULL);
+    if ((bad = posix_spawn(&child, argv[0], NULL, &a, argv, environ))) {
+        printf("without a look at crashes: %s\n", strerror(bad));
+        if ((bad = posix_spawn(&child, argv[0], NULL, NULL, argv, environ))) return printf("%s: %s\n", argv[0], strerror(bad)), 127;
+    }
+    fflush(stdout);
+    waitpid(child, &status, 0);
+    if (WIFSIGNALED(status)) printf("ended by signal %d\n", WTERMSIG(status));
+    return WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
+}
+
 int main(int argc, char **argv) {
     pid_t pids[4096];
     find_libraries();
+    if (argc > 2 && !strcmp(argv[1], "--run")) return run(argv + 2);
     printf("%d libraries, cache at %#llx\n", count, cache);
     int n = proc_listallpids(pids, sizeof pids);
     for (int i = 0; i < n; i++) {
         char path[PROC_PIDPATHINFO_MAXSIZE] = "";
         if (pids[i] == getpid() || proc_pidpath(pids[i], path, sizeof path) <= 0) continue;
         for (int k = 1; k < argc; k++)
-            if (strstr(path, argv[k])) { printf("%d %s\n", pids[i], path); show(pids[i]); fflush(stdout); break; }
+            if (strstr(path, argv[k])) { printf("%d %s\n", pids[i], path); show(pids[i], 0); fflush(stdout); break; }
     }
     return 0;
 }

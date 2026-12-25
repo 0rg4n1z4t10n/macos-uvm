@@ -4,6 +4,7 @@
 #import <Metal/Metal.h>
 #import <ParavirtualizedGraphics/ParavirtualizedGraphics.h>
 #include <dlfcn.h>
+#include <stdatomic.h>
 
 /* What the framework has on macOS 15.4 and later but its headers don't always show. The second device is private: it gives the card
  * the guest's surfaces, and Apple's own virtual machines on Apple silicon have it. */
@@ -31,7 +32,7 @@ static id<PGDisplay> display;
 static id<Mapper> mapper;
 static id<MTLDevice> gpu;
 static id<MTLCommandQueue> commands;
-#define SURFACES 3
+#define SURFACES 4
 static id<MTLTexture> targets[SURFACES], target;
 static int turn;
 static dispatch_queue_t frames;
@@ -66,14 +67,19 @@ void gfx_finish(void) {
 
 static void new_frame(void) {
     if (!C.frame && !C.picture) return;
-    id<MTLTexture> to = target = targets[turn = (turn + 1) % SURFACES];
+    turn = (turn + 1) % SURFACES;
+    for (int i = 1; i < SURFACES && targets[turn] && IOSurfaceIsInUse(targets[turn].iosurface); i++) turn = (turn + 1) % SURFACES;
+    id<MTLTexture> to = target = targets[turn];
+    if (!to) return;
     id<MTLCommandBuffer> b = [commands commandBuffer];
     if (![display encodeCurrentFrameToCommandBuffer:b texture:to region:MTLRegionMake2D(0, 0, to.width, to.height)]) return;
     [b addCompletedHandler:^(id<MTLCommandBuffer> done) {
         static bool told;
         if (done.error && !told) told = true, printf("gfx: %s\n", done.error.localizedDescription.UTF8String);
         if (C.frame) C.frame(to.iosurface);
-        if (C.picture) dispatch_async(frames, ^{ measure(to); });
+        static _Atomic(double) next;
+        double now = CFAbsoluteTimeGetCurrent();
+        if (C.picture && now > atomic_load(&next)) atomic_store(&next, now + (C.frame ? 0.5 : 0.1)), dispatch_async(frames, ^{ measure(to); });
     }];
     [b commit];
 }
@@ -85,8 +91,10 @@ static void set_mode(PGDisplayCoord_t size) {
     t.storageMode = MTLStorageModeShared;
     for (int i = 0; i < SURFACES; i++) {
         IOSurfaceRef s = IOSurfaceCreate((CFDictionaryRef)@{(id)kIOSurfaceWidth: @(size.x), (id)kIOSurfaceHeight: @(size.y), (id)kIOSurfaceBytesPerElement: @4,
+                                                            (id)kIOSurfaceBytesPerRow: @(IOSurfaceAlignProperty(kIOSurfaceBytesPerRow, size.x * 4u)),
                                                             (id)kIOSurfacePixelFormat: @((uint32_t)'BGRA')});
         targets[i] = s ? [gpu newTextureWithDescriptor:t iosurface:s plane:0] : nil;
+        if (!targets[i]) printf("gfx: no picture of %u x %u can be made\n", size.x, size.y);
         if (s) CFRelease(s);
     }
     target = targets[0];

@@ -1,21 +1,27 @@
 /* Runs in the guest beside a program with windows, started through the agent. Its output lists the windows after each change:
  *   windows N WIDTH HEIGHT (of the screen), then N lines "ID PID LAYER X Y WIDTH HEIGHT TITLE", front to back, in points from the top left corner of the screen.
  * Its input is what the host's windows get, one line each:
- *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY     key CODE DOWN FLAGS     (types, codes and flags as in CGEventTypes.h)
+ *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY     key CODE DOWN FLAGS (DOWN is 2 for a repeat)     (types, codes and flags as in CGEventTypes.h)
  * uvm-window --wait SECONDS      ends with status 0 once a program shows a window, else with 1
  * uvm-window --picture FILE      a small JPEG of the screen as the window server sees it, in base64, and facts about the display */
 #import <AppKit/AppKit.h>
 #include <dlfcn.h>
+#include <servers/bootstrap.h>
 
+/* Windows of programs, without the menu bar's strips, the pointer and the desktop. Ends when the window server can't be reached. */
 static NSString *listing(void) {
     NSArray *all = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
+    if (!all) exit(75);
     NSMutableString *s = [NSMutableString string];
     CGSize screen = CGDisplayBounds(CGMainDisplayID()).size;
     int n = 0;
     for (NSDictionary *w in all) {
         CGRect r;
         if ([w[(id)kCGWindowAlpha] doubleValue] == 0 || !CGRectMakeWithDictionaryRepresentation((CFDictionaryRef)w[(id)kCGWindowBounds], &r)) continue;
-        NSString *title = [w[(id)kCGWindowName] ?: w[(id)kCGWindowOwnerName] ?: @"" stringByReplacingOccurrencesOfString:@"\n" withString:@" "];
+        int layer = [w[(id)kCGWindowLayer] intValue];
+        if (layer < 0 || layer == kCGMainMenuWindowLevel || layer == kCGStatusWindowLevel || layer >= 1000) continue;
+        if (r.origin.y <= 0 && r.origin.x <= 0 && r.size.width >= screen.width && r.size.height <= 40) continue;
+        NSString *title = [w[(id)kCGWindowName] ?: w[(id)kCGWindowOwnerName] ?: @"" stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLPathAllowedCharacterSet] ?: @"";
         [s appendFormat:@"%@ %@ %@ %.0f %.0f %.0f %.0f %@\n", w[(id)kCGWindowNumber], w[(id)kCGWindowOwnerPID], w[(id)kCGWindowLayer], r.origin.x, r.origin.y,
                         r.size.width, r.size.height, title];
         n++;
@@ -45,7 +51,9 @@ static void input(const char *line) {
         if (e) CGEventSetLocation(e, CGPointMake(x, y));
         post(e, 0);
     } else if (sscanf(line, "key %d %d %llu", &code, &down, &flags) == 3) {
-        post(CGEventCreateKeyboardEvent(source, (CGKeyCode)code, down), flags);
+        CGEventRef e = CGEventCreateKeyboardEvent(source, (CGKeyCode)code, down != 0);
+        if (e && down == 2) CGEventSetIntegerValueField(e, kCGKeyboardEventAutorepeat, 1);
+        post(e, flags);
     }
 }
 
@@ -89,6 +97,9 @@ static int picture(const char *file) {
 
 int main(int argc, char **argv) {
     @autoreleasepool {
+        /* A child of the agent that ran before launchd can't reach the window server. The host asks again. */
+        mach_port_t server;
+        if (bootstrap_look_up(bootstrap_port, "com.apple.windowserver.active", &server)) return 75;
         if (argc == 3 && !strcmp(argv[1], "--wait")) return wait_for_window(atoi(argv[2]));
         if (argc == 3 && !strcmp(argv[1], "--picture")) return picture(argv[2]);
     }

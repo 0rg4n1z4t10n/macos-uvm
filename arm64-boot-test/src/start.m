@@ -141,7 +141,8 @@ static void on_signals(void) {
         signal(all[i], SIG_IGN);
         kept[i] = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, (uintptr_t)all[i], 0, dispatch_get_global_queue(0, 0));
         dispatch_source_set_event_handler(kept[i], i ? ^{ vm_stop(VM_FORCED_OFF, "powered off by force"); }
-                                                     : ^{ char out[64]; ask_run(vsock, 3, 7070, "{\"op\":\"shutdown\"}", out, sizeof out, 2000); });
+                                                     : ^{ char out[64]; ask_run(vsock, 3, 7070, "{\"op\":\"shutdown\"}", out, sizeof out, 2000);
+                                                          sleep(10); vm_stop(VM_FORCED_OFF, "the guest didn't power off within 10 s"); });
         dispatch_resume(kept[i]);
     }
 }

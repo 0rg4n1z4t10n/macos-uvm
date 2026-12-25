@@ -101,9 +101,9 @@ static const vm_command steps[] = {
     {"addresses", SHELL("cat /var/run/uvm-init.txt /var/run/uvm-net.txt; ifconfig en0"), 5000},
 };
 /* Recovery's own browser. Its program's name isn't ours to guess. */
-#define BROWSER "export HOME=/var/root; IFS=; $(ls -d /System/Applications/Web*/Contents/MacOS/* | head -1)"
-#define SAFARI "export HOME=/var/root; exec /System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari https://www.apple.com/"
-#define TO_FILE(command, file) "( " command " > " file " 2>&1; echo ended with $? >> " file ") & "
+#define BROWSER "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; IFS=; /Volumes/layer-1/bin/uvm-where --run $(ls -d /System/Applications/Web*/Contents/MacOS/* | head -1)"
+#define SAFARI "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; exec /Volumes/layer-1/bin/uvm-where --run /System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari https://www.apple.com/"
+#define TO_FILE(command, file) "( " command " > " file " 2>&1; n=$?; echo >> " file "; echo ended with $n >> " file ") & "
 #define BIN "/Volumes/layer-1/bin/"
 #define SERVER_RUNS SHELL("launchctl print system/com.apple.WindowServer | grep 'state = running'")
 #define PICTURE SHELL(BIN "uvm-window --picture /private/tmp/p")
@@ -509,13 +509,13 @@ static atomic_bool window_seen;
 
 static int in_guest(const char *json, char *out, unsigned size, int wait_ms) { return ask_run(browser_socket, 3, 7070, json, out, size, wait_ms); }
 
-static void end_browser(const char *why) {
+static void end_browser(const char *why, bool details) {
     static atomic_flag begun = ATOMIC_FLAG_INIT;
     static char out[1 << 17];
     if (atomic_flag_test_and_set(&begun)) return;
     printf("%s\n", why);
     const vm_command last[] = {{"what the browser printed", SHELL("tail -c 3000 /private/tmp/s"), 3000}, {"picture", PICTURE, 5000}, {"processes", STUCK, 15000}, {"journal", JOURNAL, 3000}};
-    for (int i = 0; i < COUNT(last); i++) {
+    for (int i = 0; i < (details ? COUNT(last) : 2); i++) {
         in_guest(last[i].json, out, sizeof out, last[i].wait_ms);
         printf("== %s\n%s\n", last[i].stage, out);
         if (i == 1 && !in_guest(PICTURE_FILE, out, sizeof out, 3000)) {
@@ -531,6 +531,7 @@ static int browser(bool safari) {
     char dir[32], out[4096];
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
+    signal(SIGPIPE, SIG_IGN);
     if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1) || (safari && safari_prepare(beside(@""))))
         return printf("stopped: the disks couldn't be made\n"), 1;
     if (!new_folder(dir)) return 1;
@@ -559,18 +560,18 @@ static int browser(bool safari) {
         printf("window server after %.0f ms\n", now_ms() - t);
         signal(SIGTERM, SIG_IGN);
         dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
-        dispatch_source_set_event_handler(stop, ^{ end_browser("stopped by hand"); });
+        dispatch_source_set_event_handler(stop, ^{ end_browser("stopped by hand", !atomic_load(&window_seen)); });
         dispatch_resume(stop);
         int before = in_guest(safari ? SHELL(TO_FILE("(" SAFARI ")", "/private/tmp/s") "true") : SHELL(TO_FILE("(" BROWSER ")", "/private/tmp/s") "true"), out, sizeof out, 10000);
         if (before) printf("the browser couldn't be started: %d %s\n", before, out);
         dispatch_async(dispatch_get_global_queue(0, 0), ^{
             char first[4096];
-            int none = in_guest(SHELL(BIN "uvm-window --wait 40"), first, sizeof first, 50000);
+            int none = in_guest(SHELL(BIN "uvm-window --wait 60"), first, sizeof first, 70000);
             if (!none) atomic_store(&window_seen, true), printf("first window after %.0f ms: %s", now_ms() - t, first);
-            else end_browser("no window opened within 40 s, so this ends by itself");
+            else if (none == 1) end_browser("no window opened within 60 s, so this ends by itself", true);
         });
         while (vm.running && in_guest(SHELL("tail -1 /private/tmp/s | grep -q '^ended with' && exit 7"), out, sizeof out, 5000) != 7) sleep(1);
-        if (vm.running) end_browser("the browser ended");
+        if (vm.running) end_browser("the browser ended", !atomic_load(&window_seen));
         status = !atomic_load(&window_seen);
     }
     [vm waitUntilExit];

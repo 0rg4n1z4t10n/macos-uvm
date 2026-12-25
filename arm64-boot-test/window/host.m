@@ -4,20 +4,26 @@
 #import <QuartzCore/QuartzCore.h>
 #include <IOSurface/IOSurfaceRef.h>
 #include <pthread.h>
+#include <signal.h>
+#include <stdatomic.h>
 
-static int channel = -1;
+static int channel = -1; /* only used on the queue of what goes to the guest */
+static dispatch_queue_t sender;
 static IOSurfaceRef screen;
 static CGSize points; /* the guest's screen, as its programs count it */
 static NSMutableDictionary<NSNumber *, NSWindow *> *windows;
-/* While the button is down, the pointer moves in the guest as far as it does here. When the guest moves its window with it, ours follows. */
-static bool pressed;
-static NSPoint pressed_at;
-static CGPoint pressed_there;
+static NSRect home; /* the screen that stands for the guest's; a window has the same place on both */
+
+static NSRect here(CGRect r) { return NSMakeRect(NSMinX(home) + r.origin.x, NSMaxY(home) - CGRectGetMaxY(r), r.size.width, r.size.height); }
 
 static void say(NSString *line) {
-    const char *s = line.UTF8String;
-    if (channel >= 0) ask_send(channel, s, (unsigned)strlen(s));
+    dispatch_async(sender, ^{ if (channel >= 0) ask_send(channel, line.UTF8String, (unsigned)strlen(line.UTF8String)); });
 }
+
+static const struct { unsigned short code; NSEventModifierFlags flag; } modifiers[] = {
+    {54, NSEventModifierFlagCommand}, {55, NSEventModifierFlagCommand}, {56, NSEventModifierFlagShift}, {60, NSEventModifierFlagShift},
+    {58, NSEventModifierFlagOption}, {61, NSEventModifierFlagOption}, {59, NSEventModifierFlagControl}, {62, NSEventModifierFlagControl}};
+#define MODIFIERS (sizeof modifiers / sizeof *modifiers)
 
 @interface GuestView : NSView
 @property CGRect guest; /* in points of the guest's screen, from its top left corner */
@@ -27,7 +33,7 @@ static void say(NSString *line) {
 - (BOOL)acceptsFirstResponder { return YES; }
 - (BOOL)acceptsFirstMouse:(NSEvent *)e { return YES; }
 
-/* The whole screen lies behind the window, moved so that the guest's window shows. */
+/* The layer holds the whole screen, moved so that the guest's window shows. */
 - (void)show {
     if (!screen || !points.width) return;
     CALayer *whole = self.layer.sublayers.firstObject;
@@ -38,44 +44,36 @@ static void say(NSString *line) {
     [CATransaction commit];
 }
 
-- (CGPoint)place:(NSEvent *)e {
-    if (pressed && e.type != NSEventTypeLeftMouseDown) {
-        NSPoint now = NSEvent.mouseLocation;
-        return CGPointMake(pressed_there.x + now.x - pressed_at.x, pressed_there.y - now.y + pressed_at.y);
-    }
-    NSPoint p = [self convertPoint:e.locationInWindow fromView:nil];
-    return CGPointMake(_guest.origin.x + p.x, CGRectGetMaxY(_guest) - p.y);
-}
-
 - (void)mouse:(NSEvent *)e as:(CGEventType)type {
-    CGPoint p = [self place:e];
-    say([NSString stringWithFormat:@"mouse %d %ld %ld %.1f %.1f %lu\n", (int)type, (long)e.buttonNumber, type == kCGEventMouseMoved ? 0 : (long)e.clickCount, p.x, p.y, (unsigned long)e.modifierFlags]);
+    NSPoint m = NSEvent.mouseLocation;
+    say([NSString stringWithFormat:@"mouse %d %ld %ld %.1f %.1f %lu\n", (int)type, (long)e.buttonNumber, type == kCGEventMouseMoved ? 0 : (long)e.clickCount, m.x - NSMinX(home),
+         NSMaxY(home) - m.y, (unsigned long)e.modifierFlags]);
 }
 
-- (void)mouseDown:(NSEvent *)e {
-    pressed = true;
-    pressed_at = NSEvent.mouseLocation;
-    pressed_there = [self place:e];
-    [self mouse:e as:kCGEventLeftMouseDown];
-}
-- (void)mouseUp:(NSEvent *)e {
-    [self mouse:e as:kCGEventLeftMouseUp];
-    pressed = false;
-}
+- (void)mouseDown:(NSEvent *)e { [self mouse:e as:kCGEventLeftMouseDown]; }
+- (void)mouseUp:(NSEvent *)e { [self mouse:e as:kCGEventLeftMouseUp]; }
 - (void)mouseDragged:(NSEvent *)e { [self mouse:e as:kCGEventLeftMouseDragged]; }
 - (void)mouseMoved:(NSEvent *)e { [self mouse:e as:kCGEventMouseMoved]; }
 - (void)rightMouseDown:(NSEvent *)e { [self mouse:e as:kCGEventRightMouseDown]; }
 - (void)rightMouseUp:(NSEvent *)e { [self mouse:e as:kCGEventRightMouseUp]; }
+- (void)rightMouseDragged:(NSEvent *)e { [self mouse:e as:kCGEventRightMouseDragged]; }
+- (void)otherMouseDown:(NSEvent *)e { [self mouse:e as:kCGEventOtherMouseDown]; }
+- (void)otherMouseUp:(NSEvent *)e { [self mouse:e as:kCGEventOtherMouseUp]; }
+- (void)otherMouseDragged:(NSEvent *)e { [self mouse:e as:kCGEventOtherMouseDragged]; }
 - (void)scrollWheel:(NSEvent *)e {
-    CGPoint p = [self place:e];
+    NSPoint m = NSEvent.mouseLocation;
     double k = e.hasPreciseScrollingDeltas ? 1 : 10;
-    say([NSString stringWithFormat:@"scroll %.1f %.1f %.1f %.1f\n", p.x, p.y, e.scrollingDeltaX * k, e.scrollingDeltaY * k]);
+    say([NSString stringWithFormat:@"scroll %.1f %.1f %.1f %.1f\n", m.x - NSMinX(home), NSMaxY(home) - m.y, e.scrollingDeltaX * k, e.scrollingDeltaY * k]);
 }
 - (void)key:(NSEvent *)e down:(int)down { say([NSString stringWithFormat:@"key %d %d %lu\n", e.keyCode, down, (unsigned long)e.modifierFlags]); }
-- (void)keyDown:(NSEvent *)e { [self key:e down:1]; }
+- (void)keyDown:(NSEvent *)e { [self key:e down:e.isARepeat ? 2 : 1]; }
 - (void)keyUp:(NSEvent *)e { [self key:e down:0]; }
+- (void)flagsChanged:(NSEvent *)e {
+    for (size_t i = 0; i < MODIFIERS; i++)
+        if (modifiers[i].code == e.keyCode) [self key:e down:(e.modifierFlags & modifiers[i].flag) != 0];
+}
 - (BOOL)performKeyEquivalent:(NSEvent *)e {
-    if (!self.window.isKeyWindow || e.type != NSEventTypeKeyDown) return NO;
+    if (!self.window.isKeyWindow || e.type != NSEventTypeKeyDown || !(e.modifierFlags & NSEventModifierFlagCommand)) return NO;
     [self key:e down:1];
     [self key:e down:0];
     return YES;
@@ -93,70 +91,60 @@ static void say(NSString *line) {
 @implementation GuestWindow
 - (BOOL)canBecomeKeyWindow { return self.level == NSNormalWindowLevel; }
 - (BOOL)canBecomeMainWindow { return self.level == NSNormalWindowLevel; }
+/* A key held while another program takes over would stay down in the guest. */
+- (void)resignKeyWindow {
+    [super resignKeyWindow];
+    for (size_t i = 0; i < MODIFIERS; i++) say([NSString stringWithFormat:@"key %d 0 0\n", modifiers[i].code]);
+}
 @end
 
 static NSWindow *new_window(CGRect r, int layer) {
-    GuestWindow *w = [[GuestWindow alloc] initWithContentRect:NSMakeRect(0, 0, r.size.width, r.size.height) styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskMiniaturizable
-                                                      backing:NSBackingStoreBuffered defer:NO];
-    GuestView *v = [[GuestView alloc] initWithFrame:w.contentView.bounds];
+    GuestWindow *w = [[GuestWindow alloc] initWithContentRect:here(r) styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
+    GuestView *v = [[GuestView alloc] initWithFrame:NSMakeRect(0, 0, r.size.width, r.size.height)];
     v.layer = [CALayer layer];
     v.wantsLayer = YES;
     [v.layer addSublayer:[CALayer layer]];
     v.layer.masksToBounds = YES;
+    v.layer.backgroundColor = NSColor.blackColor.CGColor;
     if (!layer) v.layer.cornerRadius = 10;
     w.contentView = v;
+    [w makeFirstResponder:v];
     w.opaque = NO;
     w.backgroundColor = NSColor.clearColor;
+    w.ignoresMouseEvents = NO;
     w.hasShadow = YES;
     w.releasedWhenClosed = NO;
     w.level = layer ? NSPopUpMenuWindowLevel : NSNormalWindowLevel;
     return w;
 }
 
-/* Where a guest's window goes on this Mac: the first ones in the middle, menus and sheets where they are relative to the window behind them. */
-static NSPoint place_of(CGRect r, NSWindow *behind) {
-    if (behind) {
-        CGRect b = ((GuestView *)behind.contentView).guest;
-        return NSMakePoint(behind.frame.origin.x + r.origin.x - b.origin.x, NSMaxY(behind.frame) - (r.origin.y - b.origin.y) - r.size.height);
-    }
-    NSRect s = NSScreen.mainScreen.visibleFrame;
-    return NSMakePoint(NSMidX(s) - r.size.width / 2, NSMidY(s) - r.size.height / 2);
-}
-
 static void take_list(NSArray<NSString *> *lines, CGSize size) {
     static bool any;
     points = size;
     NSMutableSet *left = [NSMutableSet setWithArray:windows.allKeys];
-    NSWindow *behind = nil;
     for (NSString *l in lines.reverseObjectEnumerator) {
         int id, pid, layer, used = 0;
         double x, y, w, h;
-        if (sscanf(l.UTF8String, "%d %d %d %lf %lf %lf %lf %n", &id, &pid, &layer, &x, &y, &w, &h, &used) < 7) continue;
-        if (layer < 0 || layer == 24 || layer == 25 || w < 2 || h < 2) continue;
+        if (sscanf(l.UTF8String, "%d %d %d %lf %lf %lf %lf %n", &id, &pid, &layer, &x, &y, &w, &h, &used) < 7 || w < 2 || h < 2) continue;
         CGRect r = CGRectMake(x, y, w, h);
         NSWindow *win = windows[@(id)];
         [left removeObject:@(id)];
         if (!win) {
             win = windows[@(id)] = new_window(r, layer);
-            [win setFrameOrigin:place_of(r, layer ? behind : nil)];
-            [win orderFront:nil];
-            if (!layer) [win makeKeyWindow];
             if (!any) any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES];
-            printf("window %d of the guest, layer %d, %.0f x %.0f\n", id, layer, w, h);
+            [win orderFrontRegardless];
+            if (!layer) [win makeKeyWindow];
+            printf("window %d of the guest, layer %d, %.0f x %.0f at %.0f %.0f\n", id, layer, w, h, x, y);
+        }
+        if (!NSEqualRects(win.frame, here(r))) {
+            bool resized = !CGSizeEqualToSize(win.frame.size, r.size);
+            [win setFrame:here(r) display:NO];
+            if (resized) [win invalidateShadow];
         }
         GuestView *v = (GuestView *)win.contentView;
-        if (!CGSizeEqualToSize(v.guest.size, r.size)) {
-            NSRect f = win.frame;
-            [win setFrame:NSMakeRect(f.origin.x, NSMaxY(f) - h, w, h) display:NO];
-            [win invalidateShadow];
-        } else if (pressed && !layer) {
-            [win setFrameOrigin:NSMakePoint(win.frame.origin.x + r.origin.x - v.guest.origin.x, win.frame.origin.y - r.origin.y + v.guest.origin.y)];
-        }
         v.guest = r;
-        NSData *title = [NSData dataWithBytes:l.UTF8String + used length:strlen(l.UTF8String) - (size_t)used];
-        win.title = [[NSString alloc] initWithData:title encoding:NSUTF8StringEncoding] ?: @"";
+        win.title = @(l.UTF8String + used).stringByRemovingPercentEncoding ?: @"";
         [v show];
-        if (!layer) behind = win;
     }
     for (NSNumber *id in left) {
         [windows[id] close];
@@ -170,11 +158,16 @@ static void *talk(void *arg) {
     NSString *json = [NSString stringWithFormat:@"{\"op\":\"exec\",\"argv\":[\"%s\"]}", a[1]];
     NSMutableString *text = [NSMutableString string];
     for (int n;;) {
-        while ((channel = ask_open(a[0], 3, 7070, json.UTF8String)) < 0) usleep(100000);
-        while ((n = ask_next(channel, &kind, data, sizeof data)) >= 0) {
+        int fd;
+        while ((fd = ask_open(a[0], 3, 7070, json.UTF8String)) < 0) usleep(100000);
+        dispatch_sync(sender, ^{ channel = fd; });
+        while ((n = ask_next(fd, &kind, data, sizeof data)) >= 0) {
             @autoreleasepool {
                 if (kind == ASK_EXIT) break;
-                if (kind != ASK_STDOUT) continue;
+                if (kind != ASK_STDOUT) {
+                    printf("uvm-window: %s\n", data);
+                    continue;
+                }
                 [text appendString:@(data) ?: @""];
                 double w, h;
                 for (int count = 0, used = 0; sscanf(text.UTF8String, "windows %d %lf %lf\n%n", &count, &w, &h, &used) == 3 && used;) {
@@ -187,31 +180,54 @@ static void *talk(void *arg) {
                 }
             }
         }
-        close(channel);
-        channel = -1;
+        dispatch_sync(sender, ^{ channel = -1; });
+        close(fd);
         [text setString:@""];
         usleep(100000);
     }
     return NULL;
 }
 
+/* Only the newest frame matters, so a busy main thread gets one block and not one for each. */
 void windows_frame(void *surface) {
-    IOSurfaceRef s = surface;
-    CFRetain(s);
+    static _Atomic(void *) next;
+    void *older = atomic_exchange(&next, (void *)CFRetain(surface));
+    if (older) {
+        CFRelease(older);
+        return;
+    }
     dispatch_async(dispatch_get_main_queue(), ^{
-        if (screen) CFRelease(screen);
-        screen = s;
-        for (NSWindow *w in windows.allValues) [(GuestView *)w.contentView show];
+        @autoreleasepool {
+            IOSurfaceRef s = atomic_exchange(&next, NULL);
+            if (!s) return;
+            if (screen) CFRelease(screen);
+            screen = s;
+            for (NSWindow *w in windows.allValues) [(GuestView *)w.contentView show];
+        }
     });
 }
 
+/* Quit in the Dock ends the VM as TERM does. */
+@interface Quit : NSObject <NSApplicationDelegate>
+@end
+@implementation Quit
+- (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)a {
+    kill(getpid(), SIGTERM);
+    return NSTerminateCancel;
+}
+@end
+
 void windows_run(const char *vsock_dir, const char *helper) {
     static char *args[2];
+    static Quit *quit;
     args[0] = strdup(vsock_dir);
     args[1] = strdup(helper);
     windows = [NSMutableDictionary dictionary];
+    sender = dispatch_queue_create("uvm.input", DISPATCH_QUEUE_SERIAL);
+    home = NSScreen.mainScreen.frame;
     NSApplication *app = NSApplication.sharedApplication;
     app.activationPolicy = NSApplicationActivationPolicyAccessory;
+    app.delegate = quit = [Quit new];
     pthread_t t;
     pthread_create(&t, NULL, talk, args);
     [app run];
