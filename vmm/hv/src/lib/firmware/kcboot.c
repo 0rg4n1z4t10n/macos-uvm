@@ -446,22 +446,27 @@ static void
 pages_before_their_hash(const uint8_t *kc, size_t kc_size)
 {
 	static const uint8_t yes[] = {0xbe, 1, 0, 0, 0};	/* mov esi, 1 */
+	/* Apple's build has both vm_shared_region_create() and vm_map_cs_enforcement_set() inside vm_shared_region_lookup(). */
+	static const char *const makers[] = {"_vm_shared_region_lookup", "_vm_shared_region_create"};
+	static const char *const setters[] = {"_pmap_set_vm_map_cs_enforced", "_vm_map_cs_enforcement_set"};
 	const char *keep = getenv("UVM_VMM_KILL_UNSIGNED"), *secure = getenv("UVM_VMM_SECURE");
 	uint64_t start, end, set, set_end;
-	uint8_t *call = NULL;
+	uint8_t *call;
 
 	if ((keep != NULL && atoi(keep) != 0) || (secure != NULL && atoi(secure) != 0))
 		return;
-	if (symbol_range(kc, kc_size, "_vm_shared_region_create", &start, &end) && symbol_range(kc, kc_size, "_vm_map_cs_enforcement_set", &set, &set_end) &&
-	    start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem)
-		call = call_to(start, end, set);
-	for (int back = sizeof(yes); call != NULL && back <= 16; back++)
-		if (memcmp(call - back, yes, sizeof(yes)) == 0) {
-			call[1 - back] = 0;
-			if (strstr(config.cmdline, "uvm.hold=") == NULL)
-				add_argument("uvm.hold=0");
-			return;
-		}
+	for (int i = 0; i < 4; i++) {
+		if (!symbol_range(kc, kc_size, makers[i / 2], &start, &end) || !symbol_range(kc, kc_size, setters[i % 2], &set, &set_end) ||
+		    start < KERNEL_BASE || end - KERNEL_BASE > lowmem || (call = call_to(start, end, set)) == NULL)
+			continue;
+		for (int back = sizeof(yes); back <= 16; back++)
+			if (memcmp(call - back, yes, sizeof(yes)) == 0) {
+				call[1 - back] = 0;
+				if (strstr(config.cmdline, "uvm.hold=") == NULL)
+					add_argument("uvm.hold=0");
+				return;
+			}
+	}
 	fprintf(stderr, "kcboot: commands wait for the library cache's whole signature\n");
 }
 
