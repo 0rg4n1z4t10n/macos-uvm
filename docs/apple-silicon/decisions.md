@@ -105,7 +105,7 @@ again with new values, so the ten waits stay.
 
 | Choice | Why | State |
 |---|---|---|
-| Apple's recovery system as the base | It comes with the restore image we already use, is made to run without a login, and holds the shell, network tools, the library cache, Safari and WebKit. The restore RAM disk used before has none of the last three | Answers commands under emulation |
+| Apple's recovery system as the base | It comes with the restore image we already use, is made to run without a login, and holds the shell, network tools, the library cache, WebKit and a small browser of its own. The restore RAM disk used before has none of the last three | Answers commands under emulation |
 | Decrypted with the key Apple's key service hands out | The recovery system for virtual machines is encrypted. Its header names Apple's public key service, and macOS's own `aea` tool decrypts it. Nothing is worked around, and each Mac does it for itself | Works on GitHub's Macs. Pedro was told |
 | Written anew as one HFS+ volume | The kernel mounts it without APFS's containers and snapshots. We leave out drivers for real Macs, and the same input gives the same bytes | As on Intel |
 | Our two programs in the trust cache | The kernel runs only programs it knows before Apple's signature service is up. The list is ours to extend because we load it | Measured on a Mac for the first process |
