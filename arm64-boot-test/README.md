@@ -31,7 +31,8 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 ## Buttons
 
 - **Test Drawing** starts the VM once and draws in several ways, before and after the window server's first 35 seconds. Its report is short enough to paste. **Save Whole Report** writes every line to a file.
-- **Open in the VM** opens one app. "Terminal, window server 5 s later" gives the VM's graphics card time to get ready first. "Terminal, dark and solid" is Terminal with a dark look and without see-through parts.
+- **Open in the VM** opens one app. "Terminal, graphics card in its own process" lets the VM's graphics card run in its
+  newest mode and tells the window server not to wait for a switch of the root volume.
 - **Time Starts** is the long report with the times of many starts.
 
 ## Signing

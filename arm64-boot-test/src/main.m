@@ -696,10 +696,7 @@ static void end_app(const char *why, bool details) {
 
 static const struct { const char *name, *title, *json; } apps[] = {
     {"terminal", "Terminal", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true")},
-    {"terminal-late", "Terminal", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true")},
-    /* Dark, since recovery may only have the materials of the light look left out, and with solid backgrounds in place of see-through ones. */
-    {"terminal-dark", "Terminal", SHELL("cd /private/var/root/Library/Preferences && cp /usr/local/uvm/universalaccess.plist com.apple.universalaccess.plist && cp /usr/local/uvm/dark.plist .GlobalPreferences.plist; "
-                            TO_FILE("( " OPEN("Terminal") " -AppleInterfaceStyle Dark )", "/private/tmp/s") "true")},
+    {"terminal-card", "Terminal", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true")},
     {"disk-utility", "Disk Utility", SHELL(TO_FILE("( " OPEN("Disk*Utility") " )", "/private/tmp/s") "true")},
     {"calculator", "Calculator", SHELL(TO_FILE("( " OPEN("Calculator") " )", "/private/tmp/s") "true")},
     {"web-browser", "Web Browser", SHELL(TO_FILE("( " OPEN("Web*") " )", "/private/tmp/s") "true")},
@@ -729,8 +726,10 @@ static int open_app(const char *name) {
     vm.executableURL = [NSURL fileURLWithPath:folder_for(@(title))];
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=4" : !strcmp(name, "terminal-late") ? @"uvm.layers=1 uvm.late=1" : @"uvm.layers=1",
+    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=4" : !strcmp(name, "terminal-card") ? @"uvm.layers=1 uvm.pivot=1" : @"uvm.layers=1",
                                     @"WINDOWS": @BIN "uvm-window", @"UVM_HELPERS": [beside(@"uvm-start") stringByDeletingLastPathComponent], @"PICTURE": in_cache(@"screen.png")}];
+    /* The newest mode of the graphics card needs more address space than Apple's framework gives a program like this one, but not in a process of its own. */
+    if (!strcmp(name, "terminal-card")) env[@"UVM_GFX"] = @"frames=1,enableProcessIsolation=1,deviceFeatureLevel=0";
     vm.environment = env;
     if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
     child = vm.processIdentifier;
@@ -759,6 +758,7 @@ static int open_app(const char *name) {
             const int at[] = {10, 35};
             for (int i = 0; i < COUNT(at); i++) {
                 sleep(at[i] - (i ? at[i - 1] : 0));
+                if (!i && !in_guest(SHELL(BIN "uvm-where --texts /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight ebirth; " BIN "uvm-draw look"), said, sizeof said, 10000)) printf("== texts and look\n%s\n", said);
                 if (!in_guest(APP_WAITS, said, sizeof said, 10000)) printf("== where the app is, %d s after the window server started\n%s\n", at[i], busy_threads(said).UTF8String);
                 if (!in_guest(SERVER_WAITS, said, sizeof said, 10000)) printf("== where the window server is\n%s\n", busy_threads(said).UTF8String);
                 if (!in_guest(SERVER_NEWS, said, sizeof said, 5000) && strlen(said) > 2) printf("== what it said up to then\n%s\n", said);

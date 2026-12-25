@@ -1,7 +1,10 @@
 /* Runs in the guest: where each thread of some programs stands, to see what a program that does nothing waits for.
+ * uvm-where --texts LIBRARY WORD: the texts in a library that hold WORD, each with its neighbours, which mostly belong to the same function.
  * uvm-where PATTERN...: programs with one of these in their path. uvm-where --run PROGRAM ARGUMENT...: runs it and says where it crashes. Its entitlement comes with the trust cache. */
 #include <dlfcn.h>
 #include <libproc.h>
+#include <mach-o/dyld.h>
+#include <mach-o/getsect.h>
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
 #include <stdio.h>
@@ -93,6 +96,28 @@ static void show(pid_t pid, task_t t) {
     }
 }
 
+static int texts(const char *path, const char *word) {
+    const char *sections[] = {"__cstring", "__oslogstring"}, *near[9] = {0};
+    if (!dlopen(path, RTLD_LAZY)) return printf("%s\n", dlerror()), 1;
+    for (uint32_t i = 0; i < _dyld_image_count(); i++) {
+        if (strcmp(_dyld_get_image_name(i), path)) continue;
+        for (int s = 0; s < 2; s++) {
+            unsigned long size = 0;
+            const char *p = (const char *)getsectiondata((const void *)_dyld_get_image_header(i), "__TEXT", sections[s], &size), *end = p + size;
+            int left = 0, n = 0;
+            for (; p && p < end; p += strlen(p) + 1, n++) {
+                if (strstr(p, word)) {
+                    if (!left) for (int k = 8; k > 0; k--) if (n >= k && near[(n - k) % 9]) printf("  %.150s\n", near[(n - k) % 9]);
+                    left = 9;
+                }
+                if (left) printf("%s %.150s\n", strstr(p, word) ? "*" : " ", p), left--;
+                near[n % 9] = left ? NULL : p;
+            }
+        }
+    }
+    return 0;
+}
+
 typedef struct {
     mach_msg_header_t head;
     mach_msg_body_t body;
@@ -145,6 +170,7 @@ static int run(char **argv) {
 }
 
 int main(int argc, char **argv) {
+    if (argc == 4 && !strcmp(argv[1], "--texts")) return texts(argv[2], argv[3]);
     pid_t pids[4096];
     find_libraries();
     if (argc > 2 && !strcmp(argv[1], "--run")) return run(argv + 2);

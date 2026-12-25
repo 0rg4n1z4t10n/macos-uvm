@@ -107,16 +107,14 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
     for (NSString *p in e)
         if ([e.fileAttributes.fileType isEqual:NSFileTypeDirectory] && ![p hasPrefix:@"private/etc"]) [folders appendBytes:p.fileSystemRepresentation length:strlen(p.fileSystemRepresentation) + 1];
     [spec appendFormat:@"file\t%@\t/usr/local/uvm/folders\t644\n", write_file(@"folders", folders)];
-    /* The window server here draws no blurred backgrounds, and what lies behind shows through. With this setting programs ask for solid ones. Not on by default yet: "open terminal-dark" copies both files to their place. */
-    NSString *solid = write_file(@"universalaccess.plist", [NSPropertyListSerialization dataWithPropertyList:@{@"reduceTransparency": @YES} format:NSPropertyListXMLFormat_v1_0 options:0 error:nil]);
-    [spec appendFormat:@"file\t%@\t/usr/local/uvm/universalaccess.plist\t644\n", solid];
-    NSString *dark = write_file(@"dark.plist", [NSPropertyListSerialization dataWithPropertyList:@{@"AppleInterfaceStyle": @"Dark"} format:NSPropertyListXMLFormat_v1_0 options:0 error:nil]);
-    [spec appendFormat:@"file\t%@\t/usr/local/uvm/dark.plist\t644\n", dark];
     NSString *data = @"#!/bin/sh\ncd /System/Volumes/Data && xargs -0 mkdir -p < /usr/local/uvm/folders\n"
                       "mkdir -p private/var/root/Library/Keychains private/var/root/Library/Containers private/var/root/Library/Preferences private/var/db/mds\n"
                       "chmod 1777 private/var/db/mds private/tmp\n: > private/tmp/window-server\nchmod 666 private/tmp/window-server\n"
                       /* launchd starts its jobs after this script. With uvm.late=1 the graphics card has 5 s to get ready before the window server starts. */
-                      "case \"$(/usr/sbin/sysctl -n kern.bootargs)\" in *uvm.late=1*) sleep 5; echo 'log starts late, 5 s after the usual time' >> private/tmp/window-server;; esac\nexit 0\n";
+                      "case \"$(/usr/sbin/sysctl -n kern.bootargs)\" in *uvm.late=1*) sleep 5; echo 'log starts late, 5 s after the usual time' >> private/tmp/window-server;; esac\n"
+                      /* The window server puts something off until the root volume has been switched, or for 30 s. Nothing here switches it, so uvm.pivot=1 says that it's done. */
+                      "/usr/sbin/sysctl -a 2>/dev/null | grep -iE 'pivot|rebirth' >> private/tmp/window-server\n"
+                      "case \"$(/usr/sbin/sysctl -n kern.bootargs)\" in *uvm.pivot=1*) /usr/sbin/sysctl security.mac.acm.root_pivot_occurred=1 >> private/tmp/window-server 2>&1;; esac\nexit 0\n";
     [spec appendFormat:@"file\t%@\t/usr/libexec/rc.temporaryDataVolume.sh\t755\n", write_file(@"datavolume.sh", [data dataUsingEncoding:NSUTF8StringEncoding])];
     [spec appendFormat:@"file\t%@\t%@/private/etc/rc.cdrom.sh\t555\n", write_file(@"rc.cdrom.sh", [@"#!/bin/sh\nexit 0\n" dataUsingEncoding:NSUTF8StringEncoding]), template];
 }
@@ -199,7 +197,7 @@ int trust_folder(NSString *at, NSString *disk) {
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     /* A higher number whenever this file writes something else to the disk. */
-    NSMutableString *recipe = [[@"9 " stringByAppendingString:kept_jobs] mutableCopy];
+    NSMutableString *recipe = [[@"10 " stringByAppendingString:kept_jobs] mutableCopy];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;

@@ -8,7 +8,7 @@ static NSString *const facts[][2] = {
     {@"Load", @"Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download, about 2 for Test Drawing. An app opened in the VM ends when you quit it, when you press Stop, or by itself after 20 minutes."},
     {@"Report", @"Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."}};
 static NSString *const about = @"Starts macOS in a small virtual machine. Test Drawing checks the pictures it draws. Time Starts times each stage up to the first command answered inside it. Open in the VM shows an app of the virtual machine in windows of this Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser or Safari. If no window opens within a minute, it says so and stops.";
-static NSString *const apps[][2] = {{@"Terminal", @"terminal"}, {@"Terminal, window server 5 s later", @"terminal-late"}, {@"Terminal, dark and solid", @"terminal-dark"}, {@"Calculator (with Safari's files)", @"calculator"}, {@"Disk Utility", @"disk-utility"}, {@"Web Browser", @"web-browser"}, {@"Safari (2.5 GB more)", @"safari"}};
+static NSString *const apps[][2] = {{@"Terminal", @"terminal"}, {@"Terminal, graphics card in its own process", @"terminal-card"}, {@"Calculator (with Safari's files)", @"calculator"}, {@"Disk Utility", @"disk-utility"}, {@"Web Browser", @"web-browser"}, {@"Safari (2.5 GB more)", @"safari"}};
 #define COUNT(a) (sizeof(a) / sizeof *(a))
 
 @interface BootTest : NSObject <NSApplicationDelegate>

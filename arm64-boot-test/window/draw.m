@@ -3,6 +3,7 @@
  *   uvm-draw shader     a program for the card, which the compiler service has to translate first
  *   uvm-draw call NAME A B     what a function of SkyLight answers
  *   uvm-draw devices    the graphics cards that a program finds, as root and as the window server's user
+ *   uvm-draw look       light or dark, and whether backgrounds should be solid
  *   uvm-draw titlebar   the look that programs get, what a title bar is made of, and its color on the screen with red behind it
  *   uvm-draw keys       whether the key store answers
  *   uvm-draw window     a red window, as the window server shows it on the screen and as it keeps it */
@@ -220,6 +221,12 @@ static void layers(CALayer *l, int depth) {
     for (CALayer *k in l.sublayers) layers(k, depth + 1);
 }
 
+static void look(void) {
+    NSApplication *app = NSApplication.sharedApplication;
+    printf("look %s, solid backgrounds %s\n", [[app valueForKeyPath:@"effectiveAppearance.name"] description].UTF8String,
+           [[[NSClassFromString(@"NSWorkspace") valueForKey:@"sharedWorkspace"] valueForKey:@"accessibilityDisplayShouldReduceTransparency"] description].UTF8String);
+}
+
 static void titlebar(void) {
     NSApplication *app = NSApplication.sharedApplication;
     app.activationPolicy = NSApplicationActivationPolicyRegular;
@@ -231,8 +238,7 @@ static void titlebar(void) {
     for (NSWindow *x in @[red, w]) x.level = NSFloatingWindowLevel, [x orderFrontRegardless], [x display];
     [CATransaction flush];
     [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1.5]];
-    printf("look %s, solid backgrounds %s\n", [[app valueForKeyPath:@"effectiveAppearance.name"] description].UTF8String,
-           [[[NSClassFromString(@"NSWorkspace") valueForKey:@"sharedWorkspace"] valueForKey:@"accessibilityDisplayShouldReduceTransparency"] description].UTF8String);
+    look();
     CGImageRef (*list)(CGRect, uint32_t, uint32_t, uint32_t) = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
     CGRect f = w.frame, bar = CGRectMake(f.origin.x + 100, high - f.origin.y - f.size.height + 2, 200, 24), body = CGRectMake(f.origin.x + 100, high - f.origin.y - 100, 200, 50);
     for (int k = 0; k < 2; k++) {
@@ -303,6 +309,7 @@ int main(int argc, char **argv) {
             else if (!strcmp(argv[i], "keys")) keys();
             else if (!strcmp(argv[i], "devices")) devices();
             else if (!strcmp(argv[i], "titlebar")) titlebar();
+            else if (!strcmp(argv[i], "look")) look();
             else return 64;
         }
     }
