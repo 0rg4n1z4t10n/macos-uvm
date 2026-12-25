@@ -212,6 +212,27 @@ dt_defaults(struct dt *t, size_t node, const char *list)
 	exit(1);
 }
 
+/*
+ * Checks of the guest's that cost time are off. Each has a switch that leaves it on, and UVM_VMM_SECURE=1 leaves all of them on.
+ * UVM_VMM_AMFI=1: macOS's code signing driver decides about each program as on a Mac, which needs amfid for programs signed by a developer.
+ */
+static char *
+faster_arguments(char *cmdline)
+{
+	static const char *const off[][3] = {{"UVM_VMM_AMFI", "amfi", "amfi_get_out_of_my_way=1"}};
+	static char line[1024];
+	const char *secure = getenv("UVM_VMM_SECURE");
+
+	snprintf(line, sizeof(line), "%s", cmdline);
+	for (size_t i = 0; (secure == NULL || atoi(secure) == 0) && i < sizeof(off) / sizeof(off[0]); i++) {
+		const char *on = getenv(off[i][0]);
+		size_t used = strlen(line);
+		if ((on == NULL || atoi(on) == 0) && strstr(line, off[i][1]) == NULL)
+			snprintf(line + used, sizeof(line) - used, "%s%s", used ? " " : "", off[i][2]);
+	}
+	return line;
+}
+
 int
 kcboot_init(char *kc, char *uuid, char *cmdline)
 {
@@ -219,7 +240,7 @@ kcboot_init(char *kc, char *uuid, char *cmdline)
 		return 1;
 	config.kc = kc;
 	config.uuid = uuid;
-	config.cmdline = cmdline ? cmdline : "";
+	config.cmdline = faster_arguments(cmdline ? cmdline : "");
 	return 0;
 }
 

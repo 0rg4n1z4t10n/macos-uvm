@@ -1,4 +1,4 @@
-# From VM start to the first answer of GitHub's own Node: without code signing checks (free), and as today through launchd with amfid, trustd and dirhelper only (jobs), three starts each in turns. Then the runner's program with a disk it can write to.
+# From VM start to the first answer of GitHub's own Node: with the VMM's new default, no code signing checks (free), and with UVM_VMM_SECURE=1 through launchd with amfid, trustd and dirhelper only (secure), three starts each in turns. Then the runner's program with a disk it can write to.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
 export NET=1 KCARGS="serial=0 delay_above_gb=1 nbuf=2048"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"; export WARM=$W/vmm/guest/warm/24H241.txt
@@ -26,9 +26,13 @@ fi
 node() { # NAME: until node has answered over a new connection, from VM start
   local t=$1 i; for i in $(seq 60); do if sudo python3 "$B/uvmctl.py" --vsock "vm-$t" exec --timeout 20 -- /Volumes/tools/node --version > one.txt 2>&1; then break; fi; sleep 0.1; done
   python3 -c "import time; print('NODE $t %.2f s after VM start, try $i:' % (time.time() - float(open('vm-$t/t0').read())), open('one.txt').read().strip()[:80])" | tee -a log/node.txt; }
-for r in 1 2 3; do for v in free jobs; do t=hfs-node$v-$r; a=" $AMFI"; [ $v = free ] || a=""
-  HFS=hfsthree DISKS=tools.dmg:ro BOOT_ARGS="$KCARGS uvm.layers=1$a" one $t | cut -c1-60; [ $v = free ] || { sudo python3 "$B/uvmctl.py" --vsock "vm-$t" exec -- /bin/kill -USR1 1; sleep 0.3; }
-  node $t; node $t; down $t
+L=$(sed -n '/^printf/p' "$W/vmm/live/206.sh"); eval "$L"
+checks() { # NAME: the arguments, and which programs run
+  sudo python3 "$B/uvmctl.py" --vsock "vm-$1" put broken /private/var/tmp/broken; guest "$1" 'sysctl -n kern.bootargs vm.cs_enforcement vm.cs_system_enforcement; cd /private/var/tmp; chmod 755 broken; ./broken; echo "broken: $?"; /Volumes/tools/node --version; echo "node: $?"' 2>&1 | tr '\n' ' '; echo; }
+cp -c tools.dmg rw.dmg
+for r in 1 2 3; do for v in free secure; do t=hfs-node$v-$r; unset UVM_VMM_SECURE; [ $v = free ] || export UVM_VMM_SECURE=1
+  HFS=hfsthree DISKS=tools.dmg:ro BOOT_ARGS="$KCARGS uvm.layers=1" one $t | cut -c1-60; [ $v = free ] || { [ $r -gt 1 ] || checks $t; sudo python3 "$B/uvmctl.py" --vsock "vm-$t" exec -- /bin/kill -USR1 1; sleep 0.3; }
+  node $t; node $t; [ $r -gt 1 ] || checks $t; down $t
+  [ $t = hfs-nodefree-1 ] || continue; t=hfs-runner-1; HFS=hfsthree DISKS=rw.dmg BOOT_ARGS="$KCARGS uvm.layers=1" one $t | cut -c1-60
+  guest $t 'cd /Volumes/tools/runner; mount | grep tools; export HOME=/private/var/root; for i in 1 2; do time ./Runner.Listener --version; echo "status $?"; done; for i in 1 2; do time ./Runner.Listener --help | head -5; done' 2>&1 | cut -c1-300 | head -60; down $t
 done; done
-cp -c tools.dmg rw.dmg; t=hfs-runner-1; HFS=hfsthree DISKS=rw.dmg BOOT_ARGS="$KCARGS uvm.layers=1 $AMFI" one $t | cut -c1-60
-guest $t 'cd /Volumes/tools/runner; mount | grep tools; export HOME=/private/var/root; for i in 1 2; do time ./Runner.Listener --version; echo "status $?"; done; for i in 1 2; do time ./Runner.Listener --help | head -5; done' 2>&1 | cut -c1-300 | head -60; down $t
