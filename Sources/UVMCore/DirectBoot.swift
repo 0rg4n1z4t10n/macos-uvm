@@ -33,9 +33,12 @@ public enum DirectBoot {
         public var network: Bool
         public var bootArguments: String?
         public var environment: [String: String]
+        /// Where the guest's changes to `base` go (uvm-vmm's writes=); uvm-start's own default is VMDIR/disk.writes.
+        public var writes: URL?
 
         public init(uvmStart: URL, base: URL, vmDirectory: URL, disks: [Disk] = [], shares: [Share] = [], ports: [PublishedPort] = [],
-                    cpus: Int, memoryMB: Int, systemID: String, network: Bool = false, bootArguments: String? = nil, environment: [String: String] = [:]) {
+                    cpus: Int, memoryMB: Int, systemID: String, network: Bool = false, bootArguments: String? = nil, environment: [String: String] = [:],
+                    writes: URL? = nil) {
             self.uvmStart = uvmStart
             self.base = base
             self.vmDirectory = vmDirectory
@@ -48,6 +51,7 @@ public enum DirectBoot {
             self.network = network
             self.bootArguments = bootArguments
             self.environment = environment
+            self.writes = writes
         }
 
         public var serial: URL { vmDirectory.appendingPathComponent("serial.log") }
@@ -63,6 +67,7 @@ public enum DirectBoot {
             env["VSOCK"] = "1"
             if network { env["NET"] = "1" } else { env.removeValue(forKey: "NET") }
             if let bootArguments { env["BOOT_ARGS"] = bootArguments }
+            if let writes { env["WRITES"] = writes.path } else { env.removeValue(forKey: "WRITES") }
             if !disks.isEmpty { env["DISKS"] = disks.map { $0.readOnly ? "\($0.path):ro" : $0.path }.joined(separator: ",") }
             // Always set, so that the caller's own environment shares nothing.
             env["SHARES"] = shares.map { share in

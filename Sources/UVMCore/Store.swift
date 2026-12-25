@@ -16,6 +16,8 @@ public enum BundleFile {
     public static let disks = "disks"
     /// What a direct boot needs beside disk.img, made on this Mac and never pushed: boot/boot.kc, boot/boot-uuid.
     public static let boot = "boot"
+    /// An instance's own writable disk (/Volumes/uvmwork) on the recovery base, made at its first start, never in an image.
+    public static let workDisk = "uvmwork.img"
     public static let imageMeta = "image.json"
     public static let instanceMeta = "instance.json"
     public static let lock = "instance.lock"
@@ -175,7 +177,8 @@ public struct VMBundle: Sendable {
         let disksDir = url.appendingPathComponent(BundleFile.disks)
         let extra = (try? FileManager.default.contentsOfDirectory(at: disksDir, includingPropertiesForKeys: nil)) ?? []
         var total: UInt64 = 0
-        for file in [configURL, diskURL, nvramURL] + extra {
+        let kept = [DiskWrites.fileName, BundleFile.workDisk].map { url.appendingPathComponent($0) }
+        for file in [configURL, diskURL, nvramURL] + kept + extra {
             var st = stat()
             if stat(file.path, &st) == 0 { total += UInt64(st.st_blocks) * 512 }
         }
