@@ -1,0 +1,234 @@
+== 21
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+== live-1
+ROW live-1         33.48 33.62 3.83 | guest: start 2.904739 process-1 1.855486 init 2.149365 mounted 2.907200 services 2.919341 data 2.959375 agent start 2.964110 listen 2.969446 now 2.978044
+kcboot: kext list 222462 bytes, was 4326396 (88 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+round 1 mount wrote      158 bytes
+round 1 /usr/bin/ssh ended with 255
+round 1 /usr/bin/osascript ended with 134
+round 1 /usr/bin/defaults ended with 255
+round 2 mount wrote      158 bytes
+round 2 /usr/bin/ssh ended with 255
+round 2 /usr/bin/osascript ended with 134
+round 2 /usr/bin/defaults ended with 255
+round 3 mount wrote      158 bytes
+round 3 /usr/bin/ssh ended with 255
+round 3 /usr/bin/osascript ended with 134
+round 3 /usr/bin/defaults ended with 255
+   1 [   16.718783]: AMFI: [non-fatal] unable to accelerate context: com.apple.defaults | 245
+   1 [   15.428938]: AMFI: [non-fatal] unable to accelerate context: com.apple.spctl | 245
+   1 [   13.773672]: AMFI: [non-fatal] unable to accelerate context: com.apple.hdiutil | 245
+   1 [    3.085820]: CODE SIGNING: process 12[configd]: rejecting invalid page at address 0x7ff80577d000 from offset 0x1b9e000 in file "/System/Library/dyld/dyld_shared_cache_x86_64h" (cs_mtime:1793863868.0 == mtime:1793863868.0) (signed:1 
+   1 [    3.034516]: CODE SIGNING: process 12[configd]: rejecting invalid page at address 0x7ff80577e000 from offset 0x1b9f000 in file "/System/Library/dyld/dyld_shared_cache_x86_64h" (cs_mtime:1793863868.0 == mtime:1793863868.0) (signed:1 
+   1 [    3.034200]: CODE SIGNING: cs_invalid_page(0x7ff80577e000): p=12[configd] final status 0x23014a00, denying page sending SIGKILL
+   1 [    3.000465]: process_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashCODE SIGNING: cs_invalid_page(0x7ff805720000): p=11[bash] final status 0x22010800, allowing (remove VALID) page
+   1 [    2.937832]: CODE SIGNING: cs_invalid_page(0x7ff805707000): p=9[uvm-net] final status 0x22000000, allowing (remove VALID) page
+   1 [    2.906526]: system data volume mountedAMFI: [non-fatal] unable to accelerate context: uvm-net-55554944cc3ffb54e6da3197a056bd90157254c7 | 245
+   1 [    2.365993]: CODE SIGNING: cs_invalid_page(0x7ff803bdf000): p=2[uvm-init] final status 0x22000000, allowing (remove VALID) page
+   1 [    2.307245]: ASP: AMFI pointer initialized
+   1 [    1.286662]: AMFI: finished: 1 1
+/tmp/p.sh: line 9:   642 Terminated: 15          ( sleep 5; kill -9 $w ) 2> /dev/null
+4562581
+status 0
+== rec-1
+ROW rec-1          3.94 4.01 3.83 | guest: start 3.195328 process-1 2.405849 init 2.678927 mounted 3.198414 services 3.211933 data 3.261799 agent start 3.271072 listen 3.275977 now 3.281023
+kcboot: kext list 222462 bytes, was 4326396 (39 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+round 1 mount wrote      158 bytes
+round 1 /usr/bin/ssh ended with 255
+round 1 /usr/bin/defaults ended with 255
+round 2 mount wrote      158 bytes
+round 2 /usr/bin/ssh ended with 255
+round 2 /usr/bin/defaults ended with 255
+round 3 mount wrote      158 bytes
+round 3 /usr/bin/ssh ended with 255
+round 3 /usr/bin/defaults ended with 255
+   1 [   12.817520]: AMFI: [non-fatal] unable to accelerate context: com.apple.defaults | 245
+   1 [   11.461934]: AMFI: [non-fatal] unable to accelerate context: com.apple.spctl | 245
+   1 [    7.826163]: AMFI: [non-fatal] unable to accelerate context: com.apple.hdiutil | 245
+   1 [    3.327765]: CODE SIGNING: process 11[configd]: rejecting invalid page at address 0x7ff8070ab000 from offset 0x31f000 in file "/System/Library/dyld/dyld_shared_cache_x86_64" (cs_mtime:1793866981.0 == mtime:1793866981.0) (signed:1 va
+   1 [    3.322750]: CODE SIGNING: process 11[configd]: rejecting invalid page at address 0x7ff8070ac000 from offset 0x320000 in file "/System/Library/dyld/dyld_shared_cache_x86_64" (cs_mtime:1793866981.0 == mtime:1793866981.0) (signed:1 va
+   1 [    3.322593]: CODE SIGNING: cs_invalid_page(0x7ff8070ac000): p=11[configd] final status 0x23014a00, denying page sending SIGKILL
+   1 [    3.299991]: process_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashCODE SIGNING: cs_invalid_page(0x7ff80704e000): p=12[bash] final status 0x22010800, allowing (remove VALID) page
+   1 [    3.232430]: CODE SIGNING: cs_invalid_page(0x7ff807035000): p=9[uvm-net] final status 0x22000000, allowing (remove VALID) page
+   1 [    3.196870]: System Policy: uvm-init(2) allow file-mount /System/Volumes/Datasystem data volume mountedAMFI: [non-fatal] unable to accelerate context: uvm-net-55554944cc3ffb54e6da3197a056bd90157254c7 | 245
+   1 [    3.097668]: CODE SIGNING: cs_invalid_page(0x7ff806d8c000): p=2[uvm-init] final status 0x22000000, allowing (remove VALID) page
+   1 [    2.897018]: ASP: AMFI pointer initialized
+   1 [    1.516069]: AMFI: finished: 1 1
+/tmp/p.sh: line 9:   577 Terminated: 15          ( sleep 5; kill -9 $w ) 2> /dev/null
+3543656
+status 0
+== live-2
+ROW live-2         2.67 2.75 2.44 | guest: start 1.997803 process-1 1.574901 init 1.760652 mounted 2.000568 services 2.012972 data 2.056287 agent start 2.062048 listen 2.066766 now 2.072622
+kcboot: kext list 222462 bytes, was 4326396 (41 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+round 1 mount wrote      158 bytes
+round 1 /usr/bin/ssh ended with 255
+round 1 /usr/bin/osascript ended with 134
+round 1 /usr/bin/defaults ended with 255
+round 2 mount wrote      158 bytes
+round 2 /usr/bin/ssh ended with 255
+round 2 /usr/bin/osascript ended with 134
+round 2 /usr/bin/defaults ended with 255
+round 3 mount wrote      158 bytes
+round 3 /usr/bin/ssh ended with 255
+round 3 /usr/bin/osascript ended with 134
+/tmp/p.sh: line 9:   639 Terminated: 15          ( sleep 5; kill -9 $w ) 2> /dev/null
+round 3 /usr/bin/defaults ended with 255
+   1 [   14.496557]: AMFI: [non-fatal] unable to accelerate context: com.apple.defaults | 245
+   1 [   13.777007]: AMFI: [non-fatal] unable to accelerate context: com.apple.spctl | 245
+   1 [    8.542895]: AMFI: [non-fatal] unable to accelerate context: com.apple.hdiutil | 245
+   1 [    3.265886]: process_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashCODE SIGNING: cs_invalid_page(0x7ffd17a0d000): p=19[wc] final status 0x22010800, allowing (remove VALID) page
+   1 [    2.130587]: CODE SIGNING: process 12[configd]: rejecting invalid page at address 0x7ff8087e6000 from offset 0x1b9e000 in file "/System/Library/dyld/dyld_shared_cache_x86_64h" (cs_mtime:1793863868.0 == mtime:1793863868.0) (signed:1 
+   1 [    2.125133]: CODE SIGNING: process 12[configd]: rejecting invalid page at address 0x7ff8087e7000 from offset 0x1b9f000 in file "/System/Library/dyld/dyld_shared_cache_x86_64h" (cs_mtime:1793863868.0 == mtime:1793863868.0) (signed:1 
+   1 [    2.124984]: CODE SIGNING: cs_invalid_page(0x7ff8087e7000): p=12[configd] final status 0x23014a00, denying page sending SIGKILL
+   1 [    2.090030]: process_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashCODE SIGNING: cs_invalid_page(0x7ff808789000): p=11[bash] final status 0x22010800, allowing (remove VALID) page
+   1 [    2.038133]: CODE SIGNING: cs_invalid_page(0x7ff808770000): p=9[uvm-net] final status 0x22000000, allowing (remove VALID) page
+   1 [    1.999667]: system data volume mountedAMFI: [non-fatal] unable to accelerate context: uvm-net-55554944cc3ffb54e6da3197a056bd90157254c7 | 245
+   1 [    1.918573]: CODE SIGNING: cs_invalid_page(0x7ff806c48000): p=2[uvm-init] final status 0x22000000, allowing (remove VALID) page
+   1 [    1.867934]: ASP: AMFI pointer initialized
+3483177
+status 0
+== live-3
+ROW live-3         2.41 2.49 2.23 | guest: start 1.812003 process-1 1.434273 init 1.632157 mounted 1.814160 services 1.824680 data 1.863243 agent start 1.867739 listen 1.873388 now 1.878831
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+round 1 mount wrote      158 bytes
+round 1 /usr/bin/ssh ended with 255
+round 1 /usr/bin/osascript ended with 134
+round 1 /usr/bin/defaults ended with 255
+round 2 mount wrote      158 bytes
+round 2 /usr/bin/ssh ended with 255
+round 2 /usr/bin/osascript ended with 134
+round 2 /usr/bin/defaults ended with 255
+round 3 mount wrote      158 bytes
+round 3 /usr/bin/ssh ended with 255
+round 3 /usr/bin/osascript ended with 134
+round 3 /usr/bin/defaults ended with 255
+   1 [   11.140492]: AMFI: [non-fatal] unable to accelerate context: com.apple.defaults | 245
+   1 [   10.570420]: AMFI: [non-fatal] unable to accelerate context: com.apple.spctl | 245
+   1 [    7.058607]: AMFI: [non-fatal] unable to accelerate context: com.apple.hdiutil | 245
+   1 [    1.934089]: CODE SIGNING: process 12[configd]: rejecting invalid page at address 0x7ff81a02a000 from offset 0x1b9e000 in file "/System/Library/dyld/dyld_shared_cache_x86_64h" (cs_mtime:1793863868.0 == mtime:1793863868.0) (signed:1 
+   1 [    1.930900]: CODE SIGNING: process 12[configd]: rejecting invalid page at address 0x7ff81a02b000 from offset 0x1b9f000 in file "/System/Library/dyld/dyld_shared_cache_x86_64h" (cs_mtime:1793863868.0 == mtime:1793863868.0) (signed:1 
+   1 [    1.930710]: CODE SIGNING: cs_invalid_page(0x7ff81a02b000): p=12[configd] final status 0x23014a00, denying page sending SIGKILL
+   1 [    1.898349]: process_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashCODE SIGNING: cs_invalid_page(0x7ff819fcd000): p=11[bash] final status 0x22010800, allowing (remove VALID) page
+   1 [    1.844408]: CODE SIGNING: cs_invalid_page(0x7ff819fb4000): p=9[uvm-net] final status 0x22000000, allowing (remove VALID) page
+   1 [    1.813041]: system data volume mountedAMFI: [non-fatal] unable to accelerate context: uvm-net-55554944cc3ffb54e6da3197a056bd90157254c7 | 245
+   1 [    1.742164]: CODE SIGNING: cs_invalid_page(0x7ff81848c000): p=2[uvm-init] final status 0x22000000, allowing (remove VALID) page
+   1 [    1.688584]: ASP: AMFI pointer initialized
+   1 [    1.005903]: AMFI: unable to obtain local signing public key from AKS: e00002bc
+/tmp/p.sh: line 9:   640 Terminated: 15          ( sleep 5; kill -9 $w ) 2> /dev/null
+3071513
+status 0
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+/Users/runner/Library/Caches/macos-uvm/host/24H241-3ee1eef58368 made in 13 s:  "disk": {"volume": "7D995872-88F9-8D7B-B183-5FCFD7FE024D", "disk": 24679686144, "files": 291560, "folders": 157931, "links": 15246, "hostBytes": 23530152744, "ownBytes": 150996398, "changed": ["libnetwork"], "leftOut": {"private": 85, "names": 18}, "system": "937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2"}}
+/Users/runner/Library/Caches/macos-uvm/host/24H241-3ee1eef58368
+== live-code-1
+ROW live-code-1    4.88 4.96 3.57 | guest: start 2.976508 process-1 1.495672 init 1.700429 mounted 2.980136 services 2.996174 data 3.047436 agent start 3.052090 listen 3.059004 now 3.063596
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+round 1 mount wrote      158 bytes
+round 1 /usr/bin/ssh ended with 255
+round 1 /usr/bin/osascript ended with 134
+round 1 /usr/bin/defaults ended with 255
+round 2 mount wrote      158 bytes
+round 2 /usr/bin/ssh ended with 255
+round 2 /usr/bin/osascript ended with 134
+round 2 /usr/bin/defaults ended with 255
+round 3 mount wrote      158 bytes
+round 3 /usr/bin/ssh ended with 255
+round 3 /usr/bin/osascript ended with 134
+round 3 /usr/bin/defaults ended with 255
+   1 [   14.692692]: AMFI: [non-fatal] unable to accelerate context: com.apple.defaults | 245
+   1 [   13.856313]: AMFI: [non-fatal] unable to accelerate context: com.apple.spctl | 245
+   1 [    3.083468]: process_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashprocess_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashprocess_is_plugin_host: running
+   1 [    2.979397]: system data volume mountedAMFI: [non-fatal] unable to accelerate context: uvm-net-55554944cc3ffb54e6da3197a056bd90157254c7 | 245
+   1 [    1.954287]: ASP: AMFI pointer initialized
+   1 [    1.106197]: AMFI: finished: 1 1
+   1 [    1.104114]: AMFI: developer mode is force enabled on this platform
+   1 [    1.101351]: AMFI: unable to obtain local signing public key from AKS: e00002bc
+   1 [    0.910765]: virtual machine detectedApplied builtin kext configuration.disabling app bundle & container protections because amfi_get_out_of_my_way is setSecurity policy loaded: Seatbelt sandbox policy (Sandbox)
+   1 [    0.910464]: AMFI: Booted in a VM
+   1 [    0.909049]: Security policy loaded: Apple Mobile File Integrity (AMFI)
+   1 [    0.909042]: calling mpo_policy_init for AMFI
+/tmp/p.sh: line 9:   867 Terminated: 15          ( sleep 5; kill -9 $w ) 2> /dev/null
+cat: /var/run/uvm-signed: No such file or directory
+status 0
+== live-code-2
+ROW live-code-2    3.31 3.42 3.19 | guest: start 2.773724 process-1 1.323906 init 1.544352 mounted 2.776178 services 2.792595 data 2.833753 agent start 2.840301 listen 2.843791 now 2.859171
+kcboot: kext list 222462 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+round 1 mount wrote      158 bytes
+round 1 /usr/bin/ssh ended with 255
+round 1 /usr/bin/osascript ended with 134
+round 1 /usr/bin/defaults ended with 255
+round 2 mount wrote      158 bytes
+round 2 /usr/bin/ssh ended with 255
+round 2 /usr/bin/osascript ended with 134
+round 2 /usr/bin/defaults ended with 255
+round 3 mount wrote      158 bytes
+round 3 /usr/bin/ssh ended with 255
+round 3 /usr/bin/osascript ended with 134
+round 3 /usr/bin/defaults ended with 255
+   1 [   13.793415]: AMFI: [non-fatal] unable to accelerate context: com.apple.defaults | 245
+   1 [   13.172041]: AMFI: [non-fatal] unable to accelerate context: com.apple.spctl | 245
+   1 [    2.901176]: process_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashprocess_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashprocess_is_plugin_host: running
+   1 [    2.775647]: system data volume mountedAMFI: [non-fatal] unable to accelerate context: uvm-net-55554944cc3ffb54e6da3197a056bd90157254c7 | 245
+   1 [    1.822496]: ASP: AMFI pointer initialized
+   1 [    0.869276]: AMFI: unable to obtain local signing public key from AKS: e00002bc
+   1 [    0.862361]: AMFI: finished: 1 1
+   1 [    0.855621]: AMFI: developer mode is force enabled on this platform
+   1 [    0.674593]: virtual machine detectedApplied builtin kext configuration.disabling app bundle & container protections because amfi_get_out_of_my_way is setSecurity policy loaded: Seatbelt sandbox policy (Sandbox)
+   1 [    0.674307]: AMFI: Booted in a VM
+   1 [    0.673806]: Security policy loaded: Apple Mobile File Integrity (AMFI)
+   1 [    0.673801]: calling mpo_policy_init for AMFI
+/tmp/p.sh: line 9:   873 Terminated: 15          ( sleep 5; kill -9 $w ) 2> /dev/null
+cat: /var/run/uvm-signed: No such file or directory
+status 0
+== live-4
+ROW live-4         3.08 3.14 2.85 | guest: start 1.857640 process-1 1.451837 init 1.630537 mounted 1.859210 services 1.869826 data 1.907225 agent start 1.911340 listen 1.915773 now 1.925734
+kcboot: kext list 222462 bytes, was 4326396 (49 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+round 1 mount wrote      158 bytes
+round 1 /usr/bin/ssh ended with 255
+round 1 /usr/bin/osascript ended with 134
+round 1 /usr/bin/defaults ended with 255
+round 2 mount wrote      158 bytes
+round 2 /usr/bin/ssh ended with 255
+round 2 /usr/bin/osascript ended with 134
+round 2 /usr/bin/defaults ended with 255
+round 3 mount wrote      158 bytes
+round 3 /usr/bin/ssh ended with 255
+round 3 /usr/bin/osascript ended with 134
+round 3 /usr/bin/defaults ended with 255
+   1 [   13.788204]: AMFI: [non-fatal] unable to accelerate context: com.apple.defaults | 245
+   1 [   13.013436]: AMFI: [non-fatal] unable to accelerate context: com.apple.spctl | 245
+   1 [   10.038940]: AMFI: [non-fatal] unable to accelerate context: com.apple.hdiutil | 245
+   1 [    1.971456]: CODE SIGNING: process 12[configd]: rejecting invalid page at address 0x7ff802d0d000 from offset 0x1b9e000 in file "/System/Library/dyld/dyld_shared_cache_x86_64h" (cs_mtime:1793863868.0 == mtime:1793863868.0) (signed:1 
+   1 [    1.968423]: CODE SIGNING: process 12[configd]: rejecting invalid page at address 0x7ff802d0e000 from offset 0x1b9f000 in file "/System/Library/dyld/dyld_shared_cache_x86_64h" (cs_mtime:1793863868.0 == mtime:1793863868.0) (signed:1 
+   1 [    1.968278]: CODE SIGNING: cs_invalid_page(0x7ff802d0e000): p=12[configd] final status 0x23014a00, denying page sending SIGKILL
+   1 [    1.939026]: process_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashCODE SIGNING: cs_invalid_page(0x7ff802cb0000): p=11[bash] final status 0x22010800, allowing (remove VALID) page
+   1 [    1.897343]: CODE SIGNING: cs_invalid_page(0x7ff802c97000): p=9[uvm-net] final status 0x22000000, allowing (remove VALID) page
+   1 [    1.858742]: system data volume mountedAMFI: [non-fatal] unable to accelerate context: uvm-net-55554944cc3ffb54e6da3197a056bd90157254c7 | 245
+   1 [    1.780680]: CODE SIGNING: cs_invalid_page(0x7ff80116f000): p=2[uvm-init] final status 0x22000000, allowing (remove VALID) page
+   1 [    1.722320]: ASP: AMFI pointer initialized
+   1 [    1.097361]: AMFI: finished: 1 1
+/tmp/p.sh: line 9:   640 Terminated: 15          ( sleep 5; kill -9 $w ) 2> /dev/null
+3019168
+status 0
+[exit 127 after 371 s]

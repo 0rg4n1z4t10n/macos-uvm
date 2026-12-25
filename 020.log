@@ -1,0 +1,104 @@
+== 20
+make: `build/hostfs' is up to date.
+image-bad/uvm.yaml:from: host
+image-mine/uvm.yaml:from: host
+listing this Mac's macOS (full); about a minute the first time
+base host-files:15.8.3@sha256:937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2 ready after 48.9 s
+booting the recovery VM (vmm)
+guest shell ready after 57.7 s (macOS 15.8.3)
+step 1: copy hello.sh to /Volumes/uvmdata/bin/hello.sh
+step 2: run chmod 755 bin/hello.sh && bin/hello.sh > built.txt
+step 3: run i=0; while [ $i -lt 20000 ]; do printf 'UVM-DEL%sMARKER %d\n' ETED- $i; i=$((i + 1)); done > scratch.txt && sync
+step 4: run rm scratch.txt && sync
+layer uvmdata made anew from its files
+built local/host-test:latest in 104.0 s
+local/host-test:latest
+
+real	1m44.101s
+user	0m4.713s
+sys	0m49.372s
+PASS: build from the host's macOS
+{
+  "config" : {
+    "agent" : true,
+    "arch" : "amd64",
+    "base" : {
+      "changed" : [
+        "libnetwork"
+      ],
+      "kernel" : "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c",
+      "kind" : "host-files",
+      "layout" : "hfs-kcboot",
+      "osBuild" : "24H241",
+      "osVersion" : "15.8.3",
+      "recipe" : "6716a51f25ec74faa29a4ab9cf15d962b322cf3ed037544ed1024fc43651fdb4",
+      "selection" : "full",
+      "sha256" : "937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2",
+      "size" : 24679714816
+    },
+    "cpuCount" : 4,
+    "defaultUser" : "root",
+    "diskSize" : 0,
+    "disks" : [
+      {
+        "name" : "uvmdata",
+        "readOnly" : true,
+        "size" : 1073741824
+      }
+    ],
+    "display" : {
+      "height" : 800,
+uvm: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-48256 /Users/runner/work/mac
+uvm: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-48256 /Users/runner/work/mac
+uvm: error: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-48256 /Users/runner/w
+uvm: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-48980 /Users/runner/work/mac
+uvm: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-48980 /Users/runner/work/mac
+uvm: error: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-48980 /Users/runner/w
+uvm: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-49374 /Users/runner/work/mac
+uvm: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-49374 /Users/runner/work/mac
+uvm: error: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-49374 /Users/runner/w
+FAIL: push refuses a copy of the host's files
+uvm: error: not-found: image local/host-bad:latest not found
+layer files (no file of the base's, nothing under System/Library or dyld):
+disk uvmdata: 4 files
+  /bin/hello.sh (100 bytes, sha256 0707432f9b26)
+  /built.txt (41 bytes, sha256 cada9d35571c)
+  /uvm-layer.json (16 bytes, sha256 79e1edf94c61)
+  /uvm-session (0 bytes, sha256 e3b0c44298fc)
+push 25% (256 MiB of 1 GiB, 0 B transferred)
+push 75% (768 MiB of 1 GiB, 1.6 MiB transferred)
+push 100% (1 GiB of 1 GiB, 3.1 MiB transferred)
+pushed 127.0.0.1:5055/test/host:1 in 40 s
+sha256:d68d88b66e2e151475cc6b6058b30976a306f3d792d213ff19975230ba758908
+
+real	0m43.963s
+user	0m27.271s
+sys	0m1.903s
+3220	registry
+1.6M	registry/blobs/sha256_7d707f3e0e69e47310c0f3f2b4e4e53e60470396204aa611ded38de4c256eb01
+1.6M	registry/blobs/sha256_d13678a5c48a555958f131afc4bae084cb6ed0dc809f0162b57f0d564a4d288b
+3.1M	registry
+3.1M	registry/blobs
+PASS: all that was pushed is smaller than 5 MB
+uvm: error: not-found: image local/host-bad:latest not found
+pull 50% (256 MiB of 512 MiB, 1.6 MiB transferred)
+pull 100% (512 MiB of 512 MiB, 3.1 MiB transferred)
+listing this Mac's macOS (full); about a minute the first time
+pulled 127.0.0.1:5055/test/host:1 (sha256:d68d88b66e2e)
+
+real	5m45.866s
+user	0m28.584s
+sys	0m33.785s
+hello from macOS 15.8.3 recovery, x86_64
+timing: image 0.01s, clone 0.03s, start (vmm) 2.80s, boot 0.02s, command 2.04s, stop 0.61s, total 5.50s
+boot timeline: kernel at +0.83s, agent started +1.85s, agent answered +2.82s (macOS 15.8.3)
+PASS: run: output and exit code 7 come back (7)
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+
+real	0m4.409s
+user	0m0.433s
+sys	0m5.706s
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-20.sh: line 21: 49766 Terminated: 15          python3 "$H/ci/registry.py" 5055 registry
+[exit 0 after 603 s]

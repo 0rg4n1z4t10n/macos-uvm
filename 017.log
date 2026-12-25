@@ -1,0 +1,118 @@
+== 17
+note: vmm/hostbase/live/017.sh:11: macOS's sed wants a suffix: sed -i ''
+make: `build/hostfs' is up to date.
+Building for debugging...
+[212/220] Compiling UVMVirtualization Builder.swift
+[220/232] Compiling uvm InstanceCommands.swift
+[221/232] Compiling uvm Main.swift
+[222/232] Compiling uvm QEMUBackend.swift
+[223/232] Compiling uvm DirectBootSession.swift
+[224/232] Compiling uvm HostBase.swift
+[225/232] Compiling uvm ImageCommands.swift
+[227/232] Compiling uvm RecoveryBase.swift
+[228/232] Compiling uvm RecoveryBuilder.swift
+[229/232] Compiling uvm RunCommand.swift
+[230/234] Compiling uvm VMMBackend.swift
+[231/234] Compiling uvm Version.swift
+Build of product 'uvm' complete! (103.56s)
+real	2m8.679s
+image-bad/uvm.yaml:from: host
+image-mine/uvm.yaml:from: host
+listing this Mac's macOS (full); about a minute the first time
+uvm: hdiutil create -fs JHFS+ -volname uvmwork -size 8g -layout GPTSPUD -format UDTO -srcfolder /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/cache/disks/empty-19197 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/cache/disks/making-19197 failed (status 1): hdiutil: create failed - Resource busy; trying again
+base host-files:15.8.3@sha256:937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2 ready after 141.4 s
+booting the recovery VM (vmm)
+guest shell ready after 154.6 s (macOS 15.8.3)
+step 1: copy hello.sh to /Volumes/uvmdata/bin/hello.sh
+step 2: run chmod 755 bin/hello.sh && bin/hello.sh > built.txt
+step 3: run i=0; while [ $i -lt 20000 ]; do printf 'UVM-DEL%sMARKER %d\n' ETED- $i; i=$((i + 1)); done > scratch.txt && sync
+step 4: run rm scratch.txt && sync
+layer uvmdata made anew from its files
+built local/host-test:latest in 174.9 s
+local/host-test:latest
+
+real	2m54.989s
+user	0m5.101s
+sys	0m55.675s
+PASS: build from the host's macOS
+{
+  "config" : {
+    "agent" : true,
+    "arch" : "amd64",
+    "base" : {
+      "changed" : [
+        "libnetwork"
+      ],
+      "kernel" : "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c",
+      "kind" : "host-files",
+      "layout" : "hfs-kcboot",
+      "osBuild" : "24H241",
+      "osVersion" : "15.8.3",
+      "recipe" : "6e6539417d8df2cce3a6c1d1c916497d94a88bb291d260e8417a68a2b2c28bfc",
+      "selection" : "full",
+      "sha256" : "937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2",
+      "size" : 24679714816
+    },
+    "cpuCount" : 4,
+    "defaultUser" : "root",
+    "diskSize" : 0,
+    "disks" : [
+      {
+        "name" : "uvmdata",
+        "readOnly" : true,
+        "size" : 1073741824
+      }
+    ],
+    "display" : {
+      "height" : 800,
+uvm: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-23691 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/tmp/build-99905896/disks/uvmdata.img failed (status 1): hdiutil: attach failed - no mountable file systems; trying again
+uvm: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-23691 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/tmp/build-99905896/disks/uvmdata.img failed (status 1): hdiutil: attach failed - no mountable file systems; trying again
+uvm: error: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-23691 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/tmp/build-99905896/disks/uvmdata.img failed (status 1): hdiutil: attach failed - no mountable file systems
+FAIL: push refuses a copy of the host's files
+uvm: error: not-found: image local/host-bad:latest not found
+layer files (no file of the base's, nothing under System/Library or dyld):
+disk uvmdata: 4 files
+  /bin/hello.sh (100 bytes, sha256 0707432f9b26)
+  /built.txt (41 bytes, sha256 cada9d35571c)
+  /uvm-layer.json (16 bytes, sha256 79e1edf94c61)
+  /uvm-session (0 bytes, sha256 e3b0c44298fc)
+push 25% (256 MiB of 1 GiB, 1.6 MiB transferred)
+push 50% (512 MiB of 1 GiB, 1.6 MiB transferred)
+push 100% (1 GiB of 1 GiB, 3.1 MiB transferred)
+pushed 127.0.0.1:5055/test/host:1 in 72 s
+sha256:6c8bf1aa19cd4bdd91366340cf6c1bdb9189b07644bef2ed3ca5ee308ffe83ab
+
+real	1m18.606s
+user	0m39.126s
+sys	0m6.061s
+3220	registry
+1.6M	registry/blobs/sha256_5da2a22499d8ad1ef6902fe14d7e479e5fc8508f806ddcbaba8c3437bcff3f7f
+1.6M	registry/blobs/sha256_d1d08091bd2b0fe1b413649f41267c20a1e2ad5024e93450679665d73eabb58d
+3.1M	registry
+3.1M	registry/blobs
+PASS: all that was pushed is smaller than 5 MB
+uvm: error: not-found: image local/host-bad:latest not found
+pull 50% (256 MiB of 512 MiB, 1.6 MiB transferred)
+pull 100% (512 MiB of 512 MiB, 3.1 MiB transferred)
+listing this Mac's macOS (full); about a minute the first time
+uvm: error: the image host-files:15.8.3@sha256:937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2 needs a Mac with macOS 15.8.3 (24H241): bash /Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/hostbase.sh from /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-recipe-26543.json failed (status 3): made on build  of macOS, this Mac has 24H241
+
+real	0m18.277s
+user	0m22.592s
+sys	0m1.899s
+pulling 127.0.0.1:5055/test/host:1
+pull 50% (256 MiB of 512 MiB, 1.6 MiB transferred)
+pull 100% (512 MiB of 512 MiB, 3.1 MiB transferred)
+listing this Mac's macOS (full); about a minute the first time
+uvm: error: the image host-files:15.8.3@sha256:937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2 needs a Mac with macOS 15.8.3 (24H241): bash /Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/hostbase.sh from /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-recipe-27180.json failed (status 3): made on build  of macOS, this Mac has 24H241
+FAIL: run: output and exit code 7 come back (3)
+pull 50% (256 MiB of 512 MiB, 1.6 MiB transferred)
+pull 100% (512 MiB of 512 MiB, 3.1 MiB transferred)
+listing this Mac's macOS (full); about a minute the first time
+uvm: error: the image host-files:15.8.3@sha256:937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2 needs a Mac with macOS 15.8.3 (24H241): bash /Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/hostbase.sh from /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-recipe-27493.json failed (status 3): made on build  of macOS, this Mac has 24H241
+
+real	0m10.423s
+user	0m19.385s
+sys	0m0.864s
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-17.sh: line 23: 24414 Terminated: 15          python3 "$H/ci/registry.py" 5055 registry
+[exit 0 after 450 s]

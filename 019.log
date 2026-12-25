@@ -1,0 +1,44 @@
+== 19
+make: `build/hostfs' is up to date.
+/Users/runner/Library/Caches/macos-uvm/host/24H241-a26449818845
+ROW rec-a          1.84 1.90 1.75 | guest: start 1.439701 process-1 1.180515 init 1.313722 mounted 1.441755 services 1.450913 data 1.484067 net 1.630 agent start 1.488002 listen 1.494819 now 1.500016
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+       4
+mDNSResponder
+resolv.conf
+uvm-agent.sock
+Fri Dec 25 05:57:13 UTC 2026
+ROW live-a         2.66 2.73 2.44 | guest: start 1.910113 process-1 1.456708 init 1.704133 mounted 1.911925 services 1.921715 data 1.954776 net 2.111 agent start 1.958476 listen 1.962732 now 1.967516
+kcboot: kext list 222462 bytes, was 4326396 (58 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+       4
+mDNSResponder
+resolv.conf
+uvm-agent.sock
+Fri Dec 25 05:57:20 UTC 2026
+ROW rec-b          2.04 2.16 1.97 | guest: start 1.540994 process-1 1.229267 init 1.357720 mounted 1.543266 services 1.557172 data 1.617796 net 1.800 agent start 1.623701 listen 1.630296 now 1.634905
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (15 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+       4
+mDNSResponder
+resolv.conf
+uvm-agent.sock
+Fri Dec 25 05:57:25 UTC 2026
+ROW live-b         2.31 2.38 2.10 | guest: start 1.686244 process-1 1.284492 init 1.476066 mounted 1.688415 services 1.700194 data 1.738567 net 1.900 agent start 1.742826 listen 1.747243 now 1.751517
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+       0
+mDNSResponder
+resolv.conf
+uvm-agent.sock
+Fri Dec 25 05:57:30 UTC 2026
+[exit 127 after 118 s]

@@ -1,0 +1,64 @@
+== 16
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+   This disk is an APFS Volume Snapshot.  APFS Information:
+   APFS Snapshot Name:        com.apple.os.update-C3E67B36246419E7B5B942B642D438D3519D4097DAC68C5404EDFB8E838B91A8
+   APFS Snapshot UUID:        B1C20640-7202-43E7-9F07-802FC4C8D070
+   Sealed:                    Yes
+   APFS Snapshots are defined upon this APFS Volume.  Snapshot list:
+   Snapshot UUID:             B1C20640-7202-43E7-9F07-802FC4C8D070
+Authenticated Root status: disabled
+sat12-jr325-ef9f6809-3c90-4d7d-98dc-a7ce5d409c64-AE5F39402A5D.local
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+/Users/runner/Library/Caches/macos-uvm/host/24H241-a26449818845 made in 21 s:  "disk": {"volume": "AD5364AA-DAEA-841C-ADEA-94BFE5F9CD08", "disk": 24679714816, "files": 291560, "folders": 157931, "links": 15246, "hostBytes": 23530152744, "ownBytes": 151025070, "changed": ["libnetwork"], "leftOut": {"private": 85, "names": 18}, "system": "937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2"}}
+{"kind": "host-recipe", "macOS": "15.8.3", "build": "24H241", "arch": "x86_64", "files": "full", "system": "937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2", "kernel": "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c"}
+real	0m20.911s
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+/Users/runner/Library/Caches/macos-uvm/host/24H241-f5d5ba67e8b0 made in 2 s:  "disk": {"volume": "BD505F8C-248E-818D-A060-96AF1645BBD3", "disk": 7379144704, "files": 31165, "folders": 7750, "links": 1151, "hostBytes": 7259825356, "ownBytes": 29019185, "changed": ["libnetwork"], "leftOut": {"private": 85, "names": 0}, "system": "75aa55477a70602b6c04317a72c8486ebfa6b04b4896f0898a1998024e001a09"}}
+{"kind": "host-recipe", "macOS": "15.8.3", "build": "24H241", "arch": "x86_64", "files": "small", "system": "75aa55477a70602b6c04317a72c8486ebfa6b04b4896f0898a1998024e001a09", "kernel": "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c"}
+{"kind": "host-recipe", "macOS": "15.8.3", "build": "24H241", "arch": "x86_64", "files": "full", "system": "937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2", "kernel": "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c"}
+/Users/runner/Library/Caches/macos-uvm/host/24H241-a26449818845
+SAME: this Mac makes the base of the other Mac's recipe
+ROW live-0         5.99 6.08 3.04 | guest: start 2.577928 process-1 1.915801 init 2.141402 mounted 2.581168 services 2.601317 data 2.655431 net 2.892 agent start 2.660167 listen 2.665644 now 2.672057
+kcboot: kext list 222462 bytes, was 4326396 (52 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW rec-0          7.72 7.86 2.97 | guest: agent start 2.543559 listen 2.546227 now 2.551936
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW live-1         2.28 2.34 2.06 | guest: start 1.643568 process-1 1.258409 init 1.449430 mounted 1.645763 services 1.659037 data 1.689250 net 1.792 agent start 1.694140 listen 1.699136 now 1.704822
+kcboot: kext list 222462 bytes, was 4326396 (48 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW rec-1          2.71 2.84 2.65 | guest: agent start 2.249590 listen 2.251814 now 2.259313
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW live-2         2.13 2.18 1.93 | guest: start 1.536691 process-1 1.191344 init 1.368604 mounted 1.538776 services 1.548895 data 1.580145 net 1.728 agent start 1.583630 listen 1.587992 now 1.594711
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (7 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW rec-2          2.53 2.63 2.35 | guest: agent start 1.916361 listen 1.918656 now 1.924027
+kcboot: kext list 222462 bytes, was 4326396 (38 ms)
+kcboot: no __LINKEDIT in memory (6 ms)
+kcboot: 125 kexts left out (3 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW live-3         2.55 2.62 2.21 | guest: start 1.679066 process-1 1.306699 init 1.497314 mounted 1.680579 services 1.688414 data 1.722639 net 1.875 agent start 1.726745 listen 1.731920 now 1.738218
+kcboot: kext list 222462 bytes, was 4326396 (50 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW rec-3          2.23 2.34 2.16 | guest: agent start 1.657575 listen 1.660104 now 1.669945
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: no __LINKEDIT in memory (13 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+[exit 127 after 446 s]

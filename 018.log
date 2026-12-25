@@ -1,0 +1,19 @@
+== 18
+make: `build/hostfs' is up to date.
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-18.sh: line 10: speed.sums: No such file or directory
+BASE none: 98.78 s,  hashes, da39a3ee5e6b
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-18.sh: line 10: speed.sums: No such file or directory
+BASE four: 18.17 s,  hashes, da39a3ee5e6b
+BASE way: 82.46 s,    47391 hashes, 77ae6149ffaf
+hostfs: speed.map is not a map
+BASE after: 18.41 s,        0 hashes, da39a3ee5e6b
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-18.sh: line 10: speed.sums: No such file or directory
+BASE none: 24.92 s,  hashes, da39a3ee5e6b
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-18.sh: line 10: speed.sums: No such file or directory
+BASE four: 131.3 s,  hashes, da39a3ee5e6b
+BASE way: 24.96 s,    47391 hashes, 77ae6149ffaf
+hostfs: speed.map is not a map
+BASE after: 15.14 s,        0 hashes, da39a3ee5e6b
+[exit 0 after 458 s]

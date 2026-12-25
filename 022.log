@@ -1,0 +1,137 @@
+== 22
+make: `build/hostfs' is up to date.
+/Users/runner/Library/Caches/macos-uvm/host/24H241-69f1bef12cbf
+ROW live-0         3.19 5.38 5.06 | guest: start 2.441489 process-1 1.601573 init 1.849376 mounted 2.456161 services 2.489436 data 2.589151 agent start 2.595712 listen 2.619789 now 2.631925
+live-0: -n 0 
+live-0: -n 2 
+live-0: -n 0 
+live-0: -n 2 
+live-0: -n 0 
+live-0: -n 2 
+live-0: -n 0 
+live-0: -n 2 
+live-0: -n 0 
+live-0: -n 2 
+live-0: -n 0 
+live-0: -n 2 
+live-0: -n 0 
+live-0: -n 2 
+live-0: -n 0 
+live-0: -n 2 
+live-0: 
+live-0: killed: 1, signed at 4740225, 3 pages without a hash
+ROW live-hold-1    2.67 4.88 4.62 | guest: start 2.020673 process-1 1.287765 init 1.516344 mounted 2.023875 services 2.042604 data 2.144330 agent start 2.150924 listen 2.158242 now 2.182859
+live-hold-1: -n 0 
+live-hold-1: -n 2 
+live-hold-1: -n 0 
+live-hold-1: -n 2 
+live-hold-1: -n 0 
+live-hold-1: -n 2 
+live-hold-1: -n 0 
+live-hold-1: -n 2 
+live-hold-1: -n 0 
+live-hold-1: -n 2 
+live-hold-1: -n 0 
+live-hold-1: -n 2 
+live-hold-1: -n 0 
+live-hold-1: -n 2 
+live-hold-1: -n 0 
+live-hold-1: -n 2 
+live-hold-1: 
+live-hold-1: killed: 1, signed at 4333371, 3 pages without a hash
+ROW rec-1          2.35 2.42 2.27 | guest: start 1.863409 process-1 1.403668 init 1.657310 mounted 1.867100 services 1.880990 data 1.919061 agent start 1.923474 listen 1.930372 now 1.938742
+rec-1: -n 0 
+rec-1: -n 2 
+rec-1: -n 0 
+rec-1: -n 2 
+rec-1: -n 0 
+rec-1: -n 2 
+rec-1: -n 0 
+rec-1: -n 2 
+rec-1: -n 0 
+rec-1: -n 2 
+rec-1: -n 0 
+rec-1: -n 2 
+rec-1: -n 0 
+rec-1: -n 2 
+rec-1: -n 0 
+rec-1: -n 2 
+rec-1: 
+rec-1: killed: 1, signed at 2258040, 4 pages without a hash
+ROW live-free-1    3.81 4.11 3.66 | guest: start 2.927834 process-1 1.743858 init 2.080655 mounted 2.931607 services 2.948048 data 3.015915 agent start 3.022661 listen 3.032229 now 3.061634
+live-free-1: -n 0 
+live-free-1: -n 2 
+live-free-1: -n 0 
+live-free-1: -n 2 
+live-free-1: -n 0 
+live-free-1: -n 2 
+live-free-1: -n 0 
+live-free-1: -n 2 
+live-free-1: -n 0 
+live-free-1: -n 2 
+live-free-1: -n 0 
+live-free-1: -n 2 
+live-free-1: -n 0 
+live-free-1: -n 2 
+live-free-1: -n 0 
+live-free-1: -n 2 
+live-free-1: 
+live-free-1: killed: 1, signed at 3826718, 4 pages without a hash
+ROW live-hold-2    2.68 4.95 4.70 | guest: start 2.084262 process-1 1.489570 init 1.668745 mounted 2.087075 services 2.119245 data 2.171997 agent start 2.178609 listen 2.183599 now 2.191274
+live-hold-2: -n 0 
+live-hold-2: -n 2 
+live-hold-2: -n 0 
+live-hold-2: -n 2 
+live-hold-2: -n 0 
+live-hold-2: -n 2 
+live-hold-2: -n 0 
+live-hold-2: -n 2 
+live-hold-2: -n 0 
+live-hold-2: -n 2 
+live-hold-2: -n 0 
+live-hold-2: -n 2 
+live-hold-2: -n 0 
+live-hold-2: -n 2 
+live-hold-2: -n 0 
+live-hold-2: -n 2 
+live-hold-2: 
+live-hold-2: killed: 1, signed at 4415136, 3 pages without a hash
+ROW rec-2          2.28 2.35 2.16 | guest: start 1.773827 process-1 1.431989 init 1.584103 mounted 1.781020 services 1.798397 data 1.836893 agent start 1.840929 listen 1.845845 now 1.852786
+rec-2: -n 0 
+rec-2: -n 2 
+rec-2: -n 0 
+rec-2: -n 2 
+rec-2: -n 0 
+rec-2: -n 2 
+rec-2: -n 0 
+rec-2: -n 2 
+rec-2: -n 0 
+rec-2: -n 2 
+rec-2: -n 0 
+rec-2: -n 2 
+rec-2: -n 0 
+rec-2: -n 2 
+rec-2: -n 0 
+rec-2: -n 2 
+rec-2: 
+rec-2: killed: 1, signed at 2088619, 4 pages without a hash
+ROW live-free-2    2.98 3.18 2.91 | guest: start 2.140566 process-1 1.499835 init 1.699211 mounted 2.145002 services 2.171736 data 2.232504 agent start 2.437739 listen 2.448192 now 2.458274
+live-free-2: -n 0 
+live-free-2: -n 2 
+live-free-2: -n 0 
+live-free-2: -n 2 
+live-free-2: -n 0 
+live-free-2: -n 2 
+live-free-2: -n 0 
+live-free-2: -n 2 
+live-free-2: -n 0 
+live-free-2: -n 2 
+live-free-2: -n 0 
+live-free-2: -n 2 
+live-free-2: -n 0 
+live-free-2: -n 2 
+live-free-2: -n 0 
+live-free-2: -n 2 
+live-free-2: 
+live-free-2: killed: 1, signed at 3111599, 4 pages without a hash
+[exit 127 after 264 s]

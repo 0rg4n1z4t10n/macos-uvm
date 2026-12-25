@@ -1,0 +1,14 @@
+06:23:53
+System-wide memory free percentage: 89%
+Pages free:                             1955173.
+Pages wired down:                        381021.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   101Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+19011 318252  87.6   00:06 /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4G -s 0:0,hostbridge -s 3,vir
+ 6955  28300  84.6   08:00 /usr/libexec/duetexpertd
+  117  14592   6.3   13:06 /usr/libexec/coreduetd
+  985  33548   5.4   11:37 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd1332555822
+  389  17216   4.9   12:51 /System/Library/PrivateFrameworks/BiomeStreams.framework/Support/BiomeAgent
+ps: stdout: Broken pipe
