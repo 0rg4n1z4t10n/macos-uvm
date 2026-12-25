@@ -1,23 +1,37 @@
-name: The library cache in Apple's updates
+name: The library cache out of Apple's updates
 
-# compat/ci/cache-walk.py, on Linux.
+# compat/ci/library-cache.py on Linux: made-up updates, then Apple's. Nothing of Apple's is kept.
 on:
   push:
     branches: ['claude/**']
-    paths: [compat/ci/cache-walk.py, .github/workflows/compat-cache.yml]
+    paths: [compat/ci/library-cache.py, compat/ci/updates-of.py, compat/ci/cache-signed.py, .github/workflows/compat-cache.yml]
 
 permissions:
   contents: read
 
 jobs:
-  walk:
-    strategy:
-      fail-fast: false
-      matrix:
-        version: ['13.0', '14.8.10', '15.8.5', '26.7.5']
-    name: macOS ${{ matrix.version }}
+  addresses:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -u compat/ci/cache-walk.py ${{ matrix.version }}
+      - run: python3 -u compat/ci/updates-of.py 27.3.1 27.0 26.7.5
+
+  cache:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['11.0.1', '12.7.6', '13.0', '15.8.5', '26.7.5']
+    name: macOS ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 compat/ci/test_library_cache.py
+      - run: |
+          for arch in arm64e x86_64h; do
+            python3 compat/ci/library-cache.py ${{ matrix.version }} $arch "$RUNNER_TEMP/$arch"
+            python3 -c 'import json, sys; [print("  %s %d bytes" % (n, p["size"])) for n, p in json.load(open(sys.argv[1]))["parts"].items()]' "$RUNNER_TEMP/$arch/cache.json"
+            python3 compat/ci/cache-signed.py ${{ matrix.version }} "$RUNNER_TEMP/$arch/cache.json"
+            rm -rf "$RUNNER_TEMP/$arch"
+          done

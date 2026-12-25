@@ -3,7 +3,7 @@
 A proposal, 2026-12-25. Today a base is Apple's recovery system of a version (`from: recovery:15.0`), or all files of the macOS that the Mac itself runs (`from: host`, see
 `docs/host-base.md` on `claude/host-base-i8co8m`). This is about the case between them: **all of macOS, in a version that the Mac doesn't run.**
 
-Marks: **[L]** read from Apple's files on GitHub's Linux machines today (`compat/ci/full-facts.py`, `compat/ci/cryptex-facts.py`, [run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51804485973)),
+Marks: **[L]** read from Apple's files on GitHub's Linux machines today (`compat/ci/full-facts.py`, `compat/ci/cryptex-facts.py`, `compat/ci/cache-walk.py`, [run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51804485973)),
 **[M]** measured on a Mac, **[E]** expected.
 
 ## In short
@@ -54,9 +54,10 @@ one `from: host` has as `small`. Its download is nearly as large as the whole, s
 
 1. **Find the parts.** `AssetData/payloadv2/payload.NNN` are 36 to 51 archives of macOS's files (Apple's own format, packed in pieces with xz). `uvm` reads zips on Apple's server in ranges
    already. Archives that hold only the library caches for Apple silicon, Rosetta and Macs before 2013 are skipped.
-2. **The library cache** is in the archives in 11 and 12. From 13 on it is an image beside them, `image_patches/cryptex-system-x86_64`, as a patch to nothing in Apple's form "RIDIFF10". A Mac from 13 on
-   has Apple's own function for it (`RawImagePatch` in `libParallelCompression`, a private one) **[E]**. Without it: the last part of the patch holds the image's contents, and the
-   caches' files begin with their own headers **[L]**.
+2. **The library cache** is in the archives in 11 and 12. From 13 on it is an image beside them, `image_patches/cryptex-system-x86_64`, as a patch to nothing in Apple's form "RIDIFF10".
+   Its last part holds the contents of the image's files, one after another, and the cache's files lie whole in it: their own headers say where each ends. In 15.8.5 they are 7 files of 4.98 GB,
+   as on a Mac with 15; in 13.0 5 files of 3.46 GB, in 14.8.10 6 of 4.24 GB, in 26.7.5 7 of 5.79 GB (`compat/ci/cache-walk.py` **[L]**). So `uvm` needs no private function of Apple's for them. The other 50 to 220 MB of the image are WebKit and the like **[E]**;
+   their names stand in the patch's first part, whose form isn't worked out. Apple's `RawImagePatch` (private, in `libParallelCompression` from 13 on) makes the whole image from it **[E]**.
 3. **Check it.** Every update has a list of all files with their hashes (`*.mtree`, 51 to 65 MB) and Apple's signature on it for Intel Macs (`*.mtree.x86legacyap.im4m`) **[L]**. So each file can be
    checked against Apple's signature, not only against a hash of ours. Until that is written, `uvm` would carry a SHA-256 for each part that it reads, as for the recovery systems.
 4. **Make the disk.** `hostfs copy` and `base-spec.sh` make a base out of all of a macOS's files on an HFS+ volume today, for `from: host`. They would get the unpacked folder in place of `/`. The seal of

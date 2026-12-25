@@ -1,100 +1,19 @@
 #!/usr/bin/env python3
 """full-facts.py VERSION: what a base with all of macOS would cost, from Apple's whole update of that version, read as it streams by: sizes of its
-parts, and of the files in it by folder. Prints names and sizes only; nothing is kept.
+parts, and of the files in it by folder. Prints names and sizes only; nothing is kept."""
+import collections, concurrent.futures, multiprocessing, os, re, struct, sys, time
 
-The update's payloads (AssetData/payloadv2/payload.NNN) are pbzx around Apple's archive format: "YAA1" or "AA01", the header's size, then fields of
-a three-letter key, a type and a value; the contents follow the header."""
-import collections, concurrent.futures, json, lzma, multiprocessing, os, re, struct, sys, time, zipfile, io
+from wholeupdate import entries, entry as known, opened
 
-here = os.path.dirname(os.path.abspath(__file__))
-text = open(os.path.join(here, "base-from-zip.py")).read()
-exec(compile(text[:text.index("\nz = zipfile")], "base-from-zip.py", "exec"))
-version = sys.argv[1]
-entry = next(e for e in json.load(open(os.path.join(here, "..", "recoveries.json")))["recoveries"] if version in (e["version"], e["build"]) and e.get("update"))
-url, FIXED = entry["update"], {"1": 1, "2": 2, "4": 4, "8": 8, "F": 4, "G": 20, "H": 32, "I": 48, "J": 64, "S": 8, "T": 12, "*": 0}
-
-
-def opened():
-    return zipfile.ZipFile(io.BufferedReader(Remote(url), 1 << 20))
-
-
-class Stream:
-    """The unpacked bytes of a pbzx stream."""
-
-    def __init__(self, f):
-        self.f, self.b, self.at, self.kinds = f, b"", 0, collections.Counter()
-        self.magic = f.read(4)
-        if self.magic[:3] != b"pbz":
-            raise ValueError("no pbzx: %r" % self.magic)
-        f.read(8)
-
-    def more(self):
-        head = self.f.read(16)
-        if len(head) < 16:
-            return False
-        n, packed = struct.unpack(">2Q", head)
-        b = self.f.read(packed)
-        self.kinds[b[:4] if n != packed else b"raw"] += 1
-        if b[:6] == b"\xfd7zXZ\0":
-            b = lzma.decompress(b)
-        if len(b) != n:
-            raise ValueError("a piece that isn't xz: %r" % b[:8])
-        self.b, self.at = self.b[self.at:] + b, 0
-        return True
-
-    def read(self, n):
-        while len(self.b) - self.at < n:
-            if not self.more():
-                return b""
-        self.at += n
-        return self.b[self.at - n:self.at]
-
-    def skip(self, n):
-        while len(self.b) - self.at < n:
-            n -= len(self.b) - self.at
-            self.at = len(self.b)
-            if not self.more():
-                raise ValueError("ends in a file")
-        self.at += n
-
-
-def fields(h):
-    at, out, data = 0, {}, 0
-    while at < len(h):
-        key, kind = h[at:at + 3].decode("latin-1"), chr(h[at + 3])
-        at += 4
-        if kind in FIXED:
-            out[key] = h[at:at + FIXED[kind]]
-            at += FIXED[kind]
-        elif kind == "P":
-            n = struct.unpack_from("<H", h, at)[0]
-            out[key] = h[at + 2:at + 2 + n]
-            at += 2 + n
-        elif kind in "ABC":
-            size = {"A": 2, "B": 4, "C": 8}[kind]
-            n = int.from_bytes(h[at:at + size], "little")
-            out[key] = n
-            data += n
-            at += size
-        else:
-            raise ValueError("field %s of type %r" % (key, kind))
-    return out, data
+entry = known(sys.argv[1])
+url = entry["update"]
 
 
 def payload(name):
     files, sizes, kinds, first, last = 0, collections.Counter(), collections.Counter(), None, None
     big, keys = [], collections.Counter()
-    with opened().open(name) as f:
-        s = Stream(f)
-        while True:
-            head = s.read(6)
-            if not head:
-                break
-            if head[:4] not in (b"YAA1", b"AA01"):
-                raise ValueError("%s: %r in place of an entry" % (name, head))
-            h, data = fields(s.read(struct.unpack("<H", head[4:])[0] - 6))
-            path = h.get("PAT", b"").decode("utf-8", "replace")
-            kind = h.get("TYP", b"?").decode("latin-1")
+    with opened(url).open(name) as f:
+        for h, kind, path, s in entries(f):
             kinds[kind] += 1
             keys.update(h.keys())
             first, last = first or path, path or last
@@ -102,7 +21,6 @@ def payload(name):
             sizes[path] += n
             if n > 150 << 20:
                 big.append((n, path))
-            s.skip(data)
     return name, dict(sizes), dict(kinds), first, last, big, dict(keys), dict(s.kinds)
 
 
@@ -111,7 +29,7 @@ def mb(n):
 
 
 started = time.time()
-z = opened()
+z = opened(url)
 print("%s (%s): whole update %.2f GB" % (entry["version"], entry["build"], z.fp.raw.size / 1e9 if hasattr(z.fp, "raw") else 0))
 groups = collections.Counter()
 for i in z.infolist():
