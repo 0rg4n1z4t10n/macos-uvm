@@ -98,7 +98,7 @@ Where the time of one start goes today, stretch by stretch, is in
 | 44 | [The agent starts bash itself](#44-the-agent-starts-bash-itself) | default on the guest branch | 0.06 s for a first shell command | no switch |
 | 45 | [The kernel kept ready for the next start](#45-the-kernel-kept-ready-for-the-next-start) | off on GitHub's Macs: two Macs lost around its starts; to test on a physical Mac | 0.15 s of the VMM's own work | `UVM_VMM_READY=` |
 | 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six default, two dropped | 0.5 s on ordinary Macs, nothing on a quick one | each variable set to nothing |
-| 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default on the guest branch | 0.3 s | `CACHE_HASHES=code` when the image is made |
+| 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default after 0.0.5 | 0.3 s | `CACHE_HASHES=code` when the image is made |
 
 ## 1. Apple's recovery system as the base
 
@@ -641,10 +641,12 @@ Off unless set, except those marked "now 42", which became default with entry 42
 - **Why this way:** the boot argument `cs_enforcement_disable=1` turns the same check off for the VM's whole life and, in Apple's public source, also allows any signature. So the VMM turns off only this one check, and only before any command runs.
 - **Measured:** from process 1's making to the end of the first command 0.48 s against 0.76, middle of nine rounds in turns, faster in eight. From the VMM's start 2.10 s against 2.44, faster in seven (`rows.txt` on 51684846461-live, `later` and `new`, rounds
   251 to 259). In each start the check was on again at the first command, and a program with a broken signature was killed (`206.log`, the same).
-- **Risks and limits:** it needs a VMM that starts the kernel itself, so not the firmware path. Until the full signature is there, a program that insists on checked pages (`CS_ENFORCEMENT`) would be killed at a page without a hash; of 420 processes on an Intel Mac
+  With the defaults and nothing set, on another Mac: 3.10 s against 3.77, middle of four rounds in turns, faster in three; 64 commands after the switch to launchd all ran (`207.log` on 51700608396-live).
+- **Risks and limits:** such an image needs a VMM from 9429d43 on that starts the kernel itself, so not an older one and not the firmware path. An image with one signature starts under the new VMM as well (`207.log`, `mixed`, one start).
+  Until the full signature is there, a program that maps the library cache anew is refused, and one that insists on checked pages (`CS_ENFORCEMENT`) would be killed at a page without a hash; of 420 processes on an Intel Mac
   only one of Apple's had that (`181.log`, the guest thread's count, not checked). More in [`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md).
 - **Turn it off:** `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0`.
-- **State:** default on that branch.
+- **State:** default from the release after 0.0.5 on.
 
 ## Protections that are off by default
 
@@ -662,7 +664,7 @@ All of this is inside the VM. Nothing changes on the Mac that runs it. "Saves" i
 | S5 | The network driver accepts our entitlement beside Apple's | 14 | network 5 to 9 s sooner | any program signed ad hoc with that entitlement can name network cards | `NETKEY=` |
 | S6 | The library cache has our signature, not Apple's | 11 | 0.3 s | that the system libraries are Apple's. Changes made later are still noticed, by our hashes | `RESIGN=0` for an APFS disk (`mkrecovery.sh`); none for the HFS+ disk |
 | S7 | The library cache's data has no hashes, only its code | 43 | about 0.35 s from process 1 on, 0.5 s with the shorter list | a changed or damaged data page of the system libraries isn't noticed | `CACHE_HASHES=all` when the image is made |
-| S8 | One check of the kernel is off until the agent first calls: that a single signature covers the library cache | 47 | 0.3 s | nothing once commands run: the check is on again before the first one. Until the full signature is there, 2 s after the start at most, pages that the small one doesn't cover aren't checked | `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0` |
+| S8 | One check of the kernel is off until the agent first calls: that a single signature covers the library cache | 47 | 0.3 s | nothing once commands run: the check is on again before the first one. Until the full signature is there, 2 s after the start at most, pages that the small one doesn't cover aren't checked, and a program that maps the cache anew is refused | `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0` |
 | S9 | A byte of the system libraries is changed, so that name lookups don't load libnetwork | 38 | 1.2 s to the first web answer | a VPN that is set to start for certain names doesn't, so that traffic would go out without it | `LIBNETWORK=1` when the image is made |
 | S10 | Apple's services don't run, `amfid`, `trustd`, `securityd` and `tccd` among them | 4 | 3 to 5 s | nobody checks developers' certificates or asks for privacy permissions. The kernel refuses programs signed by a developer, but ran one without any signature and one whose content had been changed (`150.log` on 51576788335-live) | `uvm.launchd=1` or `kill -USR1 1`, with the services in the image (`KEEP`, `vmm/guest/README.md`) |
 | S11 | Programs can lock more memory than Apple allows, for the first seconds | 29 | 0.5 s or more | one program can take memory from all others in that time | `UVM_VMM_PAGES_LATER=` and `UVM_VMM_PAGES_PRIORITY=` |
