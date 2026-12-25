@@ -589,7 +589,7 @@ static NSString *short_form(NSString *out) {
         for (NSString *p in @[@"window_server took", @"first_command took", @"drawing took", @"drawing_again took", @"key_store took", @"key store",  @"terminal took", @"web_browser took", @"typed command", @"the guest's own picture", @"no picture", @"picture: ", @"error:",
                               @"stopped after", @"ended by", @"guest's panic", @"ended with", @"gfx: ", @"dyld["])
             keep |= [l hasPrefix:p];
-        keep |= [l hasPrefix:@"log "] && ([l rangeOfString:@"keystore" options:NSCaseInsensitiveSearch].length || [l rangeOfString:@"xart" options:NSCaseInsensitiveSearch].length);
+        keep |= [l hasPrefix:@"log "] && ([l containsString:@"KeyStore"] || [l containsString:@"xART"] || [l containsString:@"XART"]);
         if (!keep) continue;
         if (notes.length) line = [@"Apple's framework: " stringByAppendingString:[l substringFromIndex:NSMaxRange(notes) + 1]];
         [s appendFormat:@"  %@\n", line.length > 170 ? [line substringToIndex:170] : line];

@@ -202,7 +202,7 @@ static void window(void) {
 /* Opens the key store as containermanagerd does. Apps with a sandbox wait for that, so an open that never returns holds up all of them. */
 static void keys(void) {
     void *kit = dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW), *bag = dlopen("/System/Library/PrivateFrameworks/MobileKeyBag.framework/MobileKeyBag", RTLD_NOW);
-    CFMutableDictionaryRef (*named)(const char *) = dlsym(kit, "IOServiceMatching");
+    CFDictionaryRef (*named)(const char *) = dlsym(kit, "IOServiceMatching");
     uint32_t (*find)(uint32_t, CFDictionaryRef) = dlsym(kit, "IOServiceGetMatchingService");
     int (*open_it)(uint32_t, uint32_t, uint32_t, uint32_t *) = dlsym(kit, "IOServiceOpen");
     int (*locked)(CFDictionaryRef) = dlsym(bag, "MKBGetDeviceLockState");
