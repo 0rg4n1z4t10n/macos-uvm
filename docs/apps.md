@@ -5,7 +5,8 @@ tool in [layers/](../layers/README.md). 25 December 2026.
 
 The table's State says how far each one is:
 
-- **In the VM:** the recipe's test script ran in the VM on one of GitHub's Intel Macs, so many checks passed.
+- **In the VM:** the recipe made its layer in the VM on one of GitHub's Intel Macs and its test script ran there, so many checks passed. Last run: session 2, 51754281384, whose logs are on `vmm-logs/51754281384-tools`.
+- **Fix written:** the cause is taken from the log or the tool's source and the fix is tried on Linux as far as that goes. The next Mac session has to confirm it.
 - **Analysed:** the maker's macOS builds for both kinds of Mac were read on Linux (libraries, oldest macOS, signatures, commands they call) and compared with the whole list of what recovery
   has, taken from it on 25 December: 927 library files and 504 commands. The test script passed with a Linux copy of the same tool, sometimes an older version. That shows the test is right, not that the Mac build runs.
 
@@ -13,34 +14,35 @@ The table's State says how far each one is:
 
 | Tool | Version | Added to the base | Size on disk, Intel / ARM | Needs macOS | State | What fails or is open |
 |---|---|---|---|---|---|---|
-| Node.js, npm | 26.15.1 | nothing but the tool | 236 / 233 MB | 13.5 | analysed, test 9 of 9 | npm packages with C++ parts need the `cc` layer and `python` |
-| Python, uv | 3.14.11, 0.14.0 | nothing but the tool (standalone build) | 109 / 98 MB | 10.15 / 11 | analysed, test 14 of 14 | `curses.panel` (`libpanel` missing); tkinter needs windows; `uvm push` refuses `ctypes/macholib/dyld.py` because of its name |
-| Go | 1.27.5 | nothing but the tool | 261 / 255 MB | 13 | analysed, test 9 of 9 | cgo needs `cc` |
-| Rust, Cargo | 1.101.0 | `cc` as its linker | 531 / 454 MB | 13.1 to 14 | analysed, test 9 of 9 with a C compiler | without `cc`: `cargo check` and Clippy only |
-| Java (Temurin) | 25.0.5.1 | nothing but the tool | 192 / 254 MB | 11 | analysed, test 8 of 8 | sound (`CoreMIDI` missing) and the debugger for crashed programs (`JavaRuntimeSupport`); windows; whether text can be drawn without Apple's font service is for the Mac |
-| Git, Git LFS | 2.56.1, 3.8.1 | a self-contained build of Git (GitHub Desktop's); recovery has none | 124 MB, 120 on ARM | 13 | **in the VM, 12 of 12** | no keychain helper |
-| CMake, Ninja | 4.5.2, 1.13.2 | nothing but the tool | 140 MB, both in one | 11 | analysed, test 10 of 10 | compiling needs `cc`; Xcode projects need Xcode |
-| Ruby | 3.4.13 | nothing but the tool (portable build); `cc` for gems with C parts | 63 / 66 MB | 15 / 14 | analysed, test 10 of 10 | `fiddle` (`libffi` missing), which few programs use |
-| CocoaPods | 1.17.0 | Ruby, 48 gems of which 3 are compiled during the build, `git` | about 80 MB with Ruby | 15 / 14 | analysed, test 5 of 5 | building the app needs Xcode |
-| fastlane | 2.243.0 | Ruby, 107 gems of which 7 are compiled during the build | about 145 MB with Ruby | 15 / 14 | analysed, test 5 of 5 | notifications (`UserNotifications` missing); its script for signing an app again calls `openssl`, which recovery lacks; building, signing and TestFlight need Xcode |
-| Homebrew | 7.0.22 | its own Ruby 4.0.10, `git`, a writable `/usr/local` | 58 MB | 11 | analysed, test 8 of 8 | on Intel it installs nothing without a compiler in Apple's place (`homebrew-setup` puts `cc` or `clt` there), and has 2,514 of its 8,803 packages complete, not Node, Git, Python or CMake; on ARM 8,618. `uvm push` refuses `dyld.rb` because of its name |
+| Node.js, npm | 26.15.1 | nothing but the tool | 236 / 233 MB | 13.5 | **in the VM, 6 of 9** | node itself works, https too. Every npm command ended with an abort. Probable cause: npm first sets the process's title, for which node asks Apple's LaunchServices, a service recovery lacks. Fix written: a small script that makes the title a plain value. npm packages with C++ parts need the `cc` layer and `python` |
+| Python, uv | 3.14.11, 0.14.0 | nothing but the tool (standalone build) | 115 / 98 MB | 10.15 / 11 | **in the VM, 10 of 14** | Python passes, https too. uv couldn't download: it asks Apple's certificate service (`trustd`), which isn't there. Fix written: `SSL_CERT_FILE` points uv to the certificates that curl uses. `curses.panel` (`libpanel` missing); tkinter needs windows; `uvm push` refuses `ctypes/macholib/dyld.py` because of its name |
+| Go | 1.27.5 | nothing but the tool | 265 / 255 MB | 13 | **in the VM, 7 of 9** | https and `go install` fail the same way (OSStatus -26276): Go asks `trustd` too. Next try: Apple's certificate services as a layer. cgo needs `cc` and works with it |
+| Rust, Cargo | 1.101.0 | `cc` as its linker | 530 / 454 MB | 13.1 to 14 | **in the VM, 9 of 9** with `cc` | without `cc`: `cargo check` and Clippy only |
+| Java (Temurin) | 25.0.5.1 | nothing but the tool; for drawing an empty stand-in for `JavaRuntimeSupport` | 195 / 254 MB | 11 | **in the VM, 7 of 8** | drawing text failed for want of `JavaRuntimeSupport`; fix written: the stand-in. Sound (`CoreMIDI` missing); windows |
+| Git, Git LFS | 2.56.1, 3.8.1 | a self-contained build of Git (GitHub Desktop's); recovery has none | 116 MB, 120 on ARM | 13 | **in the VM, 12 of 12** | no keychain helper |
+| CMake, Ninja | 4.5.2, 1.13.2 | nothing but the tool | 145 MB, both in one | 11 | **in the VM, 10 of 10** with `cc` | compiling needs `cc`; Xcode projects need Xcode |
+| Ruby | 3.4.13 | nothing but the tool (portable build); `cc` for gems with C parts | 71 / 66 MB | 15 / 14 | **in the VM, 9 of 10** | a gem with C parts compiled, then called `/usr/bin/install`, which recovery lacks. Fix written: it takes the one of `basics`. `fiddle` (`libffi` missing), which few programs use |
+| CocoaPods | 1.17.0 | Ruby, 48 gems of which 3 are compiled during the build, `git` | about 80 MB with Ruby | 15 / 14 | **not made in the VM yet**; test 5 of 5 on Linux | the build stopped at the same `/usr/bin/install`, after 41 of its gems; same fix. Building the app needs Xcode |
+| fastlane | 2.243.0 | Ruby, 107 gems of which 7 are compiled during the build | about 145 MB with Ruby | 15 / 14 | **not made in the VM yet**; test 5 of 5 on Linux | the same, after 96 gems; same fix. Notifications (`UserNotifications` missing); its script for signing an app again calls `openssl`, which recovery lacks; building, signing and TestFlight need Xcode |
+| Homebrew | 7.0.22 | its own Ruby 4.0.10, `git`, a writable `/usr/local` | 67 MB | 11 | **in the VM, 2 of 9** | it refuses to run as root unless a file in `/` says it's in a container, and `/` is read-only; it also didn't find our Git. Both fixes written (`/var/run/.dockerenv`, `HOMEBREW_GIT_PATH`); no package has been installed yet. On Intel it installs nothing without a compiler in Apple's place (`homebrew-setup` puts `cc` or `clt` there), and has 2,514 of its 8,803 packages complete, not Node, Git, Python or CMake; on ARM 8,618. `uvm push` refuses `dyld.rb` because of its name |
 
 Two layers of our own fill what recovery lacks for nearly all of them:
 
 | Layer | What it adds | Size | State |
 |---|---|---|---|
-| `basics` | gzip, bzip2, xz, zstd, zip, make, rsync, du, sha256sum and its family, compiled from source; `shasum` and `sudo` as short scripts. New: diff, cmp, patch, base64, readlink, realpath, install, timeout, tac | 3 MB, 4 on ARM | **in the VM, 10 of 16.** The six others failed because the test called `cmp`, which recovery lacks too; the test and the layer have it now |
-| `cc` | a C and C++ compiler without Apple's SDK: zig 0.17.1's clang with its own headers, and `cc`, `clang`, `ar`, `strip`, `xcrun` as Rust, Go, CMake and RubyGems call them | 275 MB, and the C++ library built once | **in the VM, 14 of 14:** C, C++, libraries, and a program that uses CoreFoundation. Rust, cgo, CMake and gems with it are only tried on Linux; needs macOS 15 |
+| `basics` | gzip, bzip2, xz, zstd, zip, make, rsync, du, sha256sum and its family, compiled from source; `shasum` and `sudo` as short scripts. New: diff, cmp, patch, base64, readlink, realpath, install, timeout, tac | 5 MB, 4 on ARM | **in the VM, 21 of 21** |
+| `cc` | a C and C++ compiler without Apple's SDK: zig 0.17.1's clang with its own headers, and `cc`, `clang`, `ar`, `strip`, `xcrun` as Rust, Go, CMake and RubyGems call them | 359 MB with the C++ library, built once | **in the VM, 14 of 14:** C, C++, libraries, and a program that uses CoreFoundation. Rust, cgo and CMake work with it in the VM; needs macOS 15 |
 
 `cc` is not for code that includes headers of Apple's frameworks, nor for Swift. That needs `clt`, a third layer that copies Apple's Command Line Tools from your own Mac and must stay on your Macs, or Xcode.
 
 ### What recovery lacks that workflows expect
 - **Commands:** zsh, git, gzip, bzip2, xz, zstd, zip, shasum, openssl, python3, ruby, sudo, du, rsync, make, diff, cmp, patch, base64, readlink, install, iconv, ssh-keygen, osascript, open, xcrun, xcode-select, clang, file, nm, otool, lipo, dscacheutil. It has bash 3.2, tar,
   unzip, curl, jq, perl without Socket, Fcntl, Time::HiRes and Digest::SHA, ssh, codesign, hdiutil, ditto and plutil.
-- **A user database service:** opendirectoryd isn't running. Whether `getpwuid` answers from `/etc/passwd` is a question for the Mac; the tests of Python, Ruby and Go ask.
+- **A user database service:** opendirectoryd isn't running. Python and Go find root's name without it; new users need the `accounts` layer.
 - **A place for `/usr/local`:** it lies on the system disk, which is read-only and has no space left either: the first session failed there. Homebrew's Intel packages work nowhere else, so `homebrew-setup` now puts a small file system in memory over it, with links to the work disk.
 - **Signature checks:** Node and uv are signed with their makers' Developer IDs and the hardened runtime. In 0.0.5, where the checks are on, such programs need Apple's
-  signature service, which the base doesn't start. With the checks off, the coming default, they should start.
+  signature service, which the base doesn't start. With the checks off they start (session 2).
+- **A certificate service:** programs that ask macOS whether to trust a server, such as Go's and uv, get error -26276. Those with their own list or OpenSSL (curl, Python, Node, Java, Git, Ruby) work.
 
 ## Browsers without a window: Playwright
 
@@ -83,7 +85,7 @@ comes back in all of them, so one set of stand-ins or one macOS library file ser
 | MacPorts (no window) | 2.12.7 | 29 MB | one build per macOS | nothing; lives in `/opt/local`, compiling ports needs `cc` or `clt` | all of it |
 
 Firefox, Chrome, VS Code, Zed and MacPorts have recipes. The stand-ins for the four apps compile on Linux, with only the symbols that each app asks for; whether the apps accept them
-is for the Mac's third session. The tests of Firefox and Chrome pass with their Linux builds. Those of VS Code, Zed and MacPorts can only run in the VM.
+is for the Mac's fourth session. The tests of Firefox and Chrome pass with their Linux builds. Those of VS Code, Zed and MacPorts can only run in the VM.
 
 All of them are signed with the hardened runtime, which makes macOS ignore the setting that points a program to stand-ins. With them, an app has to be signed again in the VM.
 
@@ -101,12 +103,12 @@ Nothing is published yet. Our reading of each licence, not legal advice:
 
 ## What the Mac session has to show
 
-One Intel Mac at a time, one VM at a time, in three sessions of up to 45 minutes (`layers/mac/live/`, started by `.github/workflows/tools-mac.yml`):
+One Intel Mac at a time, one VM at a time, in sessions of up to 45 minutes (`layers/mac/live/`, started by `.github/workflows/tools-mac.yml`):
 
-1. Done in session 1: the full list of recovery's commands and libraries.
-2. Each recipe makes its layer inside the VM, with its size and time.
-3. The tests of the eleven tools pass there, above all: programs signed with a Developer ID start, user names are found, HTTPS works, Java draws text, `cc` links.
-4. Which tools need Apple's certificate services (`trustd`, `securityd`, a layer of their own), that Homebrew installs a package on the read-only base, and that the gems of CocoaPods and fastlane compile.
+1. Done in sessions 1 and 2: the list of recovery's commands and libraries, and the layers and tests above.
+2. Session 3: the fixes above work, Homebrew installs a package, and the gems of CocoaPods and fastlane compile.
+3. Session 3: Go's https works with Apple's certificate services (`trustd`, `securityd`) as a layer. In session 2 the VM stopped answering when Apple's launchd took over, so this wasn't tested; the base had no launchd job for our own agent, which is the likely cause. It has one now.
+4. Session 4: the rest of this list.
 5. Playwright's browsers, Firefox, Chrome, VS Code's command line and Zed start on the empty stand-ins, and MacPorts installs a package.
 6. Apple's Command Line Tools from the Mac compile Swift in the VM.
 7. `uvm build` with the published PKG makes the same Node layer, and what a program that uses the processor's `vmcall` instruction does to the VM.
