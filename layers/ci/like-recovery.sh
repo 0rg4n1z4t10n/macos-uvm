@@ -6,7 +6,7 @@ here=$(cd "$(dirname "$0")/.." && pwd) t=${RUNNER_TEMP:-/tmp}
 script=$1; shift
 if [ ! -x "$t/bash32/bash" ]; then
   mkdir -p "$t/bash32" && curl -fsSL --retry 3 https://ftp.gnu.org/gnu/bash/bash-3.2.57.tar.gz | tar -xz -C "$t/bash32" --strip-components 1
-  (cd "$t/bash32" && CFLAGS='-O1 -std=gnu89 -w' ./configure --without-bash-malloc && make -j4) > "$t/bash32.log" 2>&1 || { tail -5 "$t/bash32.log"; exit 1; }
+  (cd "$t/bash32" && CC='gcc -std=gnu89 -w -fcommon' CFLAGS=-O1 ./configure --without-bash-malloc && make) > "$t/bash32.log" 2>&1 || { grep -i -B2 "error" "$t/bash32.log" | tail -30; exit 1; }
 fi
 bin=$(mktemp -d "$t/bin.XXXX")
 PATH=$PATH:/usr/sbin:/sbin
