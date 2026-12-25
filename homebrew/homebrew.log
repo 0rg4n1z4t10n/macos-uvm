@@ -1,0 +1,199 @@
+homebrew: brew-7.0.22.tar.gz checked
+homebrew: portable-ruby-4.0.10.big_sur.bottle.tar.gz checked
+== homebrew x86_64: 58 MB in 4014 files
+-- x86_64: 1 programs, 31 libraries, needs macOS 11.0, 5 of Apple's libraries
+   signed: none (5)
+   missing: libffi.dylib < Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/extensions/x86_64-darwin-20/4.0.0-static/fiddle-1.1.8/fiddle.bundle
+   script needs ruby: 15 files, such as Homebrew/Library/Homebrew/.simplecov
+   script needs python3: 1 files, such as Homebrew/Library/Homebrew/attestation/tuf/update_trusted_root.py
+   named inside, recovery lacks: /bin/clang < Homebrew/Library/Homebrew/shims/super/cc, /bin/svn < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/clang < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/git < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/ld < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/make < Homebrew/Library/Homebrew/shims/mac/super/bin/make, /usr/bin/svn < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/xcode-select < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/xcrun < Homebrew/Library/Homebrew/shims/mac/super/bin/xcrun
+   named inside, not known: /bin/brew < Homebrew/.vscode/ruby-lsp-activate.sh, /bin/clang++ < Homebrew/Library/Homebrew/shims/super/cc, /bin/pkg-config < Homebrew/Library/Homebrew/shims/mac/super/bin/pkg-config, /usr/bin/clang++ < Homebrew/Library/Homebrew/shims/super/cc
+   uvm push would refuse 1 paths with dyld in them: Homebrew/Library/Homebrew/os/mac/ffi/dyld.rb
+  then
+    export "${VAR}=$((10#${!VAR}))"
+  else
+    unset "${VAR}"
+  fi
+done
+unset VAR
+
+check-run-command-as-root()
+{
+  [[ "${EUID}" == 0 ]] || return
+
+  # Allow Azure Pipelines/GitHub Actions/Docker/Podman/Concourse/Kubernetes to do everything as root (as it's normal there)
+  [[ -f /var/run/.dockerenv ]] && return
+  [[ -f /run/.containerenv ]] && return
+  [[ -f /proc/1/cgroup ]] && grep -E "azpl_job|actions_job|docker|garden|kubepods" -q /proc/1/cgroup && return
+
+  # These commands immediately dispatch as the selected user, including when
+  # invoked by root-owned MDM/Munki/Jamf workflows.
+  [[ "${HOMEBREW_COMMAND}" == "as-console-user" || "${HOMEBREW_COMMAND}" == "as-brew-user" ]] && return
+
+  # `brew setup-sandbox` is intended to be run with `sudo` to prepare the
+  # Homebrew sandbox.
+  [[ "${HOMEBREW_COMMAND}" == "setup-sandbox" ]] && return
+
+  # `brew services` may need `sudo` for system-wide daemons.
+  if [[ "${HOMEBREW_COMMAND}" == "services" ]]
+  then
+    # Need to disable Bootsnap when running as root to avoid permission errors:
+    # https://github.com/Homebrew/brew/issues/19904
+    export HOMEBREW_NO_BOOTSNAP="1"
+
+    return
+  fi
+
+  # It's fine to run this as root as it's not changing anything.
+  [[ "${HOMEBREW_COMMAND}" == "--prefix" ]] && return
+
+  odie <<EOS
+Running Homebrew as root is extremely dangerous and no longer supported.
+As Homebrew does not drop privileges on installation you would be giving all
+build scripts full access to your system.
+EOS
+}
+
+check-prefix-is-not-tmpdir()
+{
+  [[ -z "${HOMEBREW_MACOS}" ]] && return
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:193:check-run-command-as-root()
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:434:export HOMEBREW_GIT
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:651:check-run-command-as-root
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/git.rb:101:          ENV["HOMEBREW_GIT"] = (HOMEBREW_PREFIX/"opt/git/bin/git").to_s
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/git.sh:27:    "${system_git}" "${HOMEBREW_GIT_PATH}" "${HOMEBREW_FORCE_BREWED_GIT}"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/git.sh:28:  HOMEBREW_GIT="${HOMEBREW_SELECTED_TOOL:-/usr/bin/false}"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/git.sh:138:    git_revision=$("${HOMEBREW_GIT}" -C "${HOMEBREW_REPOSITORY}" rev-parse HEAD 2>/dev/null)
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/git.sh:157:      "${HOMEBREW_GIT}" -C "${HOMEBREW_REPOSITORY}" diff --quiet --no-ext-diff 2>/dev/null; }
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/git.sh:168:    HOMEBREW_VERSION="$("${HOMEBREW_GIT}" -C "${HOMEBREW_REPOSITORY}" describe --tags --dirty --abbrev=7 2>/dev/null)"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/shims/shared/git:3:# This script exists because we support $HOMEBREW_GIT, $HOMEBREW_SVN etc., and Xcode-only
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/shims/shared/git:8:# HOMEBREW_GIT is set by brew.sh
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/shims/shared/git:24:    if [[ -n "${HOMEBREW_GIT}" && "${HOMEBREW_GIT}" != git ]]
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/shims/shared/git:26:      safe_exec "$(type -P "${HOMEBREW_GIT}")" "$@"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/shims/shared/git:27:      echo "Could not execute the selected Git: ${HOMEBREW_GIT}" >&2
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/env_config.rb:498:      HOMEBREW_GIT_PATH:                         {
+#!/bin/bash -p
+
+# This script exists because we support $HOMEBREW_GIT, $HOMEBREW_SVN etc., and Xcode-only
+# or no Xcode/CLT configurations. Order is careful to be what the user would want.
+
+# HOMEBREW_LIBRARY is set by bin/brew
+# SHIM_FILE is set by shims/utils.sh
+# HOMEBREW_GIT is set by brew.sh
+# HOMEBREW_SVN is from the user environment
+# HOMEBREW_PREFIX is set by extend/ENV/super/setup.rb
+# shellcheck disable=SC2154
+if [[ -z "${HOMEBREW_LIBRARY}" ]]
+then
+  echo "${0##*/}: This shim is internal and must be run via brew." >&2
+  exit 1
+fi
+
+source "${HOMEBREW_LIBRARY}/Homebrew/shims/utils.sh"
+
+tool="$(lowercase "${SHIM_FILE}")"
+# shellcheck disable=SC2249
+case "${tool}" in
+  git)
+    if [[ -n "${HOMEBREW_GIT}" && "${HOMEBREW_GIT}" != git ]]
+    then
+      safe_exec "$(type -P "${HOMEBREW_GIT}")" "$@"
+      echo "Could not execute the selected Git: ${HOMEBREW_GIT}" >&2
+      exit 1
+    fi
+    ;;
+  svn)
+    source "${HOMEBREW_LIBRARY}/Homebrew/utils.sh"
+    # Subversion has no minimum version requirement.
+    if select_tool svn 0 "${HOMEBREW_PREFIX}/opt/subversion/bin/svn" /usr/bin/svn "${HOMEBREW_SVN}" ""
+    then
+      safe_exec "${HOMEBREW_SELECTED_TOOL}" "$@"
+    fi
+    echo "You must: brew install subversion" >&2
+    exit 1
+    ;;
+esac
+
+brew_prefix_version="${HOMEBREW_PREFIX}/bin/${SHIM_FILE}"
+safe_exec "${brew_prefix_version}" "$@"
+
+try_exec_non_system "${SHIM_FILE}" "$@"
+
+# Xcode has not shipped svn since 11.4.
+if [[ "${tool}" == "git" ]] && executable "/usr/bin/xcode-select"
+then
+  # /usr/bin/git is a popup stub when developer tools are not installed.
+  popup_stub=1
+  xcode_path="$(/usr/bin/xcode-select -print-path 2>/dev/null)"
+  if [[ -n "${xcode_path}" && "${xcode_path}" != "/" ]]
+  then
+    safe_exec "${xcode_path}/usr/bin/${SHIM_FILE}" "$@"
+  fi
+fi
+
+path="/Applications/Xcode.app/Contents/Developer/usr/bin/${SHIM_FILE}"
+safe_exec "${path}" "$@"
+
+if [[ -z "${popup_stub}" ]]
+then
+  path="/usr/bin/${SHIM_FILE}"
+  safe_exec "${path}" "$@"
+fi
+
+echo "You must: brew install ${SHIM_FILE}" >&2
+exit 1
+homebrew: brew-7.0.22.tar.gz checked
+homebrew: portable-ruby-4.0.10.arm64_big_sur.bottle.tar.gz checked
+== homebrew arm64: 58 MB in 4010 files
+-- arm64: 1 programs, 31 libraries, needs macOS 11.0, 5 of Apple's libraries
+   signed: adhoc (5)
+   missing: libffi.dylib < Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/extensions/arm64-darwin-20/4.0.0-static/fiddle-1.1.8/fiddle.bundle
+   script needs ruby: 15 files, such as Homebrew/Library/Homebrew/.simplecov
+   script needs python3: 1 files, such as Homebrew/Library/Homebrew/attestation/tuf/update_trusted_root.py
+   named inside, recovery lacks: /bin/clang < Homebrew/Library/Homebrew/shims/super/cc, /bin/svn < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/clang < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/git < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/ld < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/make < Homebrew/Library/Homebrew/shims/mac/super/bin/make, /usr/bin/svn < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/xcode-select < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/xcrun < Homebrew/Library/Homebrew/shims/mac/super/bin/xcrun
+   named inside, not known: /bin/brew < Homebrew/.vscode/ruby-lsp-activate.sh, /bin/clang++ < Homebrew/Library/Homebrew/shims/super/cc, /bin/pkg-config < Homebrew/Library/Homebrew/shims/mac/super/bin/pkg-config, /usr/bin/clang++ < Homebrew/Library/Homebrew/shims/super/cc
+   uvm push would refuse 1 paths with dyld in them: Homebrew/Library/Homebrew/os/mac/ffi/dyld.rb
+== homebrew: test script with this runner's own programs
+PASS version 0.57 s: Homebrew 7.0.21
+PASS config 19.93 s: xorg: N/A
+PASS install-relocatable 3.89 s: 🍺  /home/linuxbrew/.linuxbrew/Cellar/jq/1.8.2: 21 files, 1.5MB
+PASS jq 0.01 s: 2
+PASS install-with-libraries 20.26 s: 🍺  /home/linuxbrew/.linuxbrew/Cellar/wget/1.25.0_2: 92 files, 5.2MB
+PASS wget 0.10 s: 
+PASS list 0.02 s: zlib-ng-compat 2.3.3_1
+PASS uninstall 0.53 s: Uninstalling /home/linuxbrew/.linuxbrew/Cellar/oniguruma/6.9.10... (16 files, 1.8MB)
+DONE 8 passed, 0 failed
+== homebrew: the same with its folders as links to another place, as homebrew-setup makes them
+total 16
+drwxr-xr-x+  4 runner docker 4096 Dec 25 11:34 .
+drwxr-xr-x+  3 runner docker 4096 Dec 14 21:47 ..
+lrwxrwxrwx+  1 root   root     18 Dec 25 11:34 Caskroom -> /mnt/brew/Caskroom
+lrwxrwxrwx+  1 root   root     16 Dec 25 11:34 Cellar -> /mnt/brew/Cellar
+lrwxrwxrwx+  1 root   root     20 Dec 25 11:34 Frameworks -> /mnt/brew/Frameworks
+drwxrwxr-x+ 16 runner docker 4096 Dec 14 21:47 Homebrew
+lrwxrwxrwx+  1 root   root     13 Dec 25 11:34 bin -> /mnt/brew/bin
+lrwxrwxrwx+  1 root   root     13 Dec 25 11:34 etc -> /mnt/brew/etc
+lrwxrwxrwx+  1 root   root     17 Dec 25 11:34 include -> /mnt/brew/include
+lrwxrwxrwx+  1 root   root     13 Dec 25 11:34 lib -> /mnt/brew/lib
+drwxrwxr-x+  2 runner docker 4096 Dec 14 21:47 libexec
+lrwxrwxrwx+  1 root   root     13 Dec 25 11:34 opt -> /mnt/brew/opt
+lrwxrwxrwx+  1 root   root     14 Dec 25 11:34 sbin -> /mnt/brew/sbin
+lrwxrwxrwx+  1 root   root     15 Dec 25 11:34 share -> /mnt/brew/share
+lrwxrwxrwx+  1 root   root     13 Dec 25 11:34 var -> /mnt/brew/var
+FAIL version status 2
+  | brew: No such file or directory
+FAIL config status 2
+  | brew: No such file or directory
+FAIL install-relocatable status 2
+  | brew: No such file or directory
+/home/runner/work/macos-uvm/macos-uvm/layers/homebrew/test.sh: line 10: brew: command not found
+PASS jq 0.01 s: 2
+FAIL install-with-libraries status 2
+  | brew: No such file or directory
+/home/runner/work/macos-uvm/macos-uvm/layers/homebrew/test.sh: line 16: brew: command not found
+PASS wget 0.13 s: 
+FAIL list status 2
+  | brew: No such file or directory
+FAIL uninstall status 2
+  | brew: No such file or directory
+DONE 2 passed, 6 failed
