@@ -1,7 +1,4 @@
-# (Again, with the disks counted right; three rounds.) What each addition costs at the start of the VM, in turns: recovery's files, with full macOS's library cache, and everything with its disks.
+#now
+# Which disk gives input/output errors.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down; rt=$("$T/runtimedisk.sh"):ro; export MEM=4G LIMIT=40
-for r in 1 2 3; do for v in plain cache all; do
-  d=(); [ $v = all ] && d=(xcode/disk.map:ro "$rt" work.dmg)
-  echo "$r $v: $(up $v ${d[@]+"${d[@]}"} 2>&1 | tail -1)"; down
-done; done
+g -t 20 'grep "I/O error" /var/log/system.log | sed "s/.*: disk/disk/" | sort | uniq -c; mount | grep "^/dev/disk"; grep "I/O error" /var/log/system.log | sed -n "1p;\$p"; for d in /dev/disk?; do echo "$d $(ls -l /dev/r${d#/dev/} | cut -c1-10)"; done; tail -2 /tmp/bs.txt; ps axo %cpu,time,command | sort -rn | head -6 | cut -c1-140'
