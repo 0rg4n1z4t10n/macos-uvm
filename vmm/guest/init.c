@@ -642,7 +642,7 @@ int init_main(int argc, char **argv)
 		services[AGENT].argv[7] = layers;
 	}
 	in_parts = signature_in_parts();
-	if (in_parts && on("uvm.hold", false))
+	if (in_parts && on("uvm.hold", true))
 		services[AGENT].argv[services[AGENT].argv[6] ? 8 : 6] = "--signature";
 	services[SHELL].enabled = on("uvm.shell", false);
 	char later[16];
