@@ -170,6 +170,13 @@ int main(int argc, char **argv)
         write_resolv(argv[2], argv[3], &l);
         return 0;
     }
+    if (!strcmp(cmd, "lease") && argc == 4) {
+        struct net_lease l = { 0 };
+        if (parse_static(argv[3], &l))
+            return 1;
+        write_lease(argv[2], "en7", &l);
+        return 0;
+    }
     if (!strcmp(cmd, "options")) {
         struct options o;
         if (parse_options(argc - 1, argv + 1, &o)) {

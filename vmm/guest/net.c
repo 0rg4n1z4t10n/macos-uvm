@@ -20,6 +20,8 @@
 
 /* When the network was ready, in seconds of kernel uptime. */
 #define RUN_READY "/private/var/run/uvm-net.txt"
+/* What the network gave us, for layers that tell configd: configd removes resolv.conf and the default route. */
+#define RUN_LEASE "/private/var/run/uvm-lease.txt"
 #define RUN_RESOLV "/private/var/run/resolv.conf"
 #define ETC_RESOLV "/private/etc/resolv.conf"
 
@@ -98,6 +100,20 @@ static void write_resolv(const char *run, const char *etc, const struct net_leas
         return;
     if (write_file(etc, text))
         say("%s: %s", etc, strerror(errno));
+}
+
+static void write_lease(const char *path, const char *name, const struct net_lease *l)
+{
+    char text[1024], ip[INET_ADDRSTRLEN], mask[INET_ADDRSTRLEN];
+    size_t n = (size_t)snprintf(text, sizeof text, "interface %s\naddress %s\nmask %s\n", name, ip4(l->addr, ip), ip4(l->mask, mask));
+    if (l->router)
+        n += (size_t)snprintf(text + n, sizeof text - n, "router %s\n", ip4(l->router, ip));
+    for (int i = 0; i < l->ndns; i++)
+        n += (size_t)snprintf(text + n, sizeof text - n, "dns %s\n", ip4(l->dns[i], ip));
+    if (l->search[0])
+        snprintf(text + n, sizeof text - n, "search %s\n", l->search);
+    if (write_file(path, text))
+        say("%s: %s", path, strerror(errno));
 }
 
 static int parse_ip4(const char *s, uint32_t *out)
@@ -304,6 +320,7 @@ static int apply(int s, const char *name, const struct net_lease *old, const str
         say("default route: %s", strerror(errno));
     if (l->ndns && (!old || old->ndns != l->ndns || memcmp(old->dns, l->dns, sizeof l->dns) || strcmp(old->search, l->search)))
         write_resolv(RUN_RESOLV, ETC_RESOLV, l);
+    write_lease(RUN_LEASE, name, l);
     return 0;
 }
 
@@ -560,6 +577,7 @@ static int run(const struct options *o)
 {
     say("%s: only macOS is supported", o->ifname);
     (void)write_resolv;
+    (void)write_lease;
     (void)prefix_len;
     (void)use_given_dns;
     (void)nap;

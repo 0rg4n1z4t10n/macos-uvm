@@ -187,6 +187,10 @@ class Parts(unittest.TestCase):
                             (good[:14] + b"\x46" + good[15:34] + b"\0" * 4 + good[34:], "pass")):
             self.assertEqual(self.tool("filter", frame.hex()).strip(), want, frame[:40].hex())
 
+    def test_lease(self):
+        path = TMP + "/lease"; self.assertEqual(self.tool("lease", path, "10.1.2.3/20,10.1.0.1,9.9.9.9,8.8.8.8"), "")
+        self.assertEqual(open(path).read(), "interface en7\naddress 10.1.2.3\nmask 255.255.240.0\nrouter 10.1.0.1\ndns 9.9.9.9\ndns 8.8.8.8\n")
+
     def test_resolv_conf(self):
         want = "nameserver 9.9.9.9\nsearch a.example b\n"
         for kind in ("link", "file", "none", "dangling"):

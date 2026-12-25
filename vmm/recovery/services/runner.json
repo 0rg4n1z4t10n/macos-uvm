@@ -2,6 +2,6 @@
   "why": "GitHub's runner program: .NET asks trustd about GitHub's certificate",
   "jobs": ["com.apple.trustd", "com.apple.bsd.dirhelper"],
   "try": [
-    ["cd /Volumes/tools/runner && export HOME=/private/var/tmp RUNNER_ALLOW_RUNASROOT=1 && ./Runner.Listener configure --unattended --url https://github.com/0rg4n1z4t10n/macos-uvm --token none --name try", "NotFound|Unauthorized|Not configured|Bad credentials", 1]
+    ["cd /Volumes/tools/runner && export HOME=/private/var/tmp RUNNER_ALLOW_RUNASROOT=1 && ./Runner.Listener configure --unattended --url https://github.com/0rg4n1z4t10n/macos-uvm --token none --name try 2>&1 | grep -v '^[ |_-]*$' | tail -8", "NotFound|Unauthorized|Bad credentials"]
   ]
 }

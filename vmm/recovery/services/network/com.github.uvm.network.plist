@@ -11,6 +11,10 @@
 	</array>
 	<key>RunAtLoad</key>
 	<true/>
+	<key>WatchPaths</key>
+	<array>
+		<string>/private/var/run/uvm-lease.txt</string>
+	</array>
 	<key>StandardErrorPath</key>
 	<string>/private/var/log/uvm-network.log</string>
 </dict>

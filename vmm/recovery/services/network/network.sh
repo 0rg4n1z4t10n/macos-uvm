@@ -1,21 +1,19 @@
 #!/bin/bash
-# Tells configd about the network that our net service set up, so that mDNSResponder and Apple's libraries know of it too.
+# Tells configd about the network that our net service set up, so that mDNSResponder and Apple's libraries know of it too. Runs again when it changes.
 set -u
-until [ -s /var/run/uvm-net.txt ]; do sleep 0.05; done
-if=$(route -n get default | awk '/interface:/ {print $2}') gw=$(route -n get default | awk '/gateway:/ {print $2}')
-read -r ip hex < <(ifconfig "$if" | awk '$1 == "inet" {print $2, $4; exit}')
-mask=$((hex >> 24 & 255)).$((hex >> 16 & 255)).$((hex >> 8 & 255)).$((hex & 255))
-dns=$(awk '$1 == "nameserver" {print $2}' /etc/resolv.conf | tr '\n' ' ')
-launchctl bootout system/com.github.uvm.dns 2> /dev/null
+lease=${LEASE:-/var/run/uvm-lease.txt}
+until [ -s "$lease" ]; do sleep 0.05; done
+of() { awk -v name="$1" '$1 == name {printf "%s%s", sep, $2; sep = " "}' "$lease"; }
+launchctl bootout system/com.github.uvm.dns 2> /dev/null && first=1
 scutil <<S
 d.init
-d.add Addresses * $ip
-d.add SubnetMasks * $mask
-d.add Router $gw
-d.add InterfaceName $if
+d.add Addresses * $(of address)
+d.add SubnetMasks * $(of mask)
+d.add Router $(of router)
+d.add InterfaceName $(of interface)
 set State:/Network/Service/uvm/IPv4
 d.init
-d.add ServerAddresses * $dns
+d.add ServerAddresses * $(of dns)
 set State:/Network/Service/uvm/DNS
 S
-launchctl kickstart -k system/com.apple.mDNSResponder.reloaded
+[ -z "${first:-}" ] || launchctl kickstart -k system/com.apple.mDNSResponder.reloaded
