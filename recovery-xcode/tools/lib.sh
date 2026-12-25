@@ -74,6 +74,6 @@ u() {
 iosoff() {
   g "for d in /uvm/root/Library/Developer/CoreSimulator/Devices/*-*-*; do t=/private/var/tmp/com.apple.CoreSimulator.SimDevice.\${d##*/}; mkdir -p \$t; f=\$t/disabled.plist; { echo '<plist version=\"1.0\"><dict>'; for s in $(tr '\n' ' ' < "$1"); do echo \"<key>\$s</key><true/>\"; done; echo '</dict></plist>'; } > \$f; plutil -lint \$f; chown -R 501:20 \$t; done"
 }
-offlist() { cat "$T/ios-off.txt" "$T/ios-off-more.txt" | grep -E -f - log/ios-jobs.txt | grep -vE 'testmanager|instruments|UIKitApplication|\.(dmd|geod|navd)$'; }
+offlist() { cat "$T/ios-off.txt" "$T/ios-off-more.txt" | grep -E -f - log/ios-jobs.txt | grep -vE 'testmanager|instruments|UIKitApplication|\.(dmd|geod|navd|nanoregistry[a-z]*)$'; }
 ADDUSER=d0208780ce329a17a05ec943d3f2491c0325df95
 newer() { put "$X"/guest/*.sh && g "mkdir -p /uvm/bin; mv /tmp/*.sh /uvm/bin/"; }
