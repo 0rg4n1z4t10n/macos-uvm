@@ -86,11 +86,13 @@ static void refresh_if_top(const char *mount, void *arg)
 
 static void settle(const char *mount, void *arg)
 {
+	char path[PATH_MAX];
 	struct statfs s;
 
 	(void)arg;
-	/* uvm-vmm answers this one once it has passed on what the host's file events hold. */
-	statfs(mount, &s);
+	/* After the first, uvm-vmm answers the second once it has passed on what the host's file events hold. */
+	if ((size_t)snprintf(path, sizeof(path), "%s/.uvm-settle", mount) < sizeof(path) && access(path, F_OK) && errno == ENOENT)
+		statfs(mount, &s);
 }
 #endif
 

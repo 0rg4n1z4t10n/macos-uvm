@@ -957,7 +957,11 @@ static bool settled;
 static void *
 settler(void *arg)
 {
-	share_watch_settle(arg);
+	struct guest *g = guest_on(arg);
+
+	CHECK(look(g, 1, ".uvm-settle") == 0 && errno == ENOENT);
+	CHECK(call(g, STATFS, 1, NULL, 0, NULL, 0) == 0);
+	free(g);
 	__atomic_store_n(&settled, true, __ATOMIC_SEQ_CST);
 	return (NULL);
 }
@@ -969,7 +973,7 @@ test_watch(void)
 	struct finit in = { 7, 36, 16384, 0x60000000 };
 	struct sockaddr_un addr = { .sun_family = AF_UNIX };
 	struct share_watch *w = share_watch_new(top);
-	struct fuse_options o = { .cache_ms = 100, .never_looks = share_watch_begin, .arg = w };
+	struct fuse_options o = { .cache_ms = 100, .never_looks = share_watch_begin, .settle = share_watch_settle, .arg = w };
 	struct fuse_server *fs = fuse_server_open(top, &o);
 	struct guest *g = guest_on(fs);
 	char start[128], want[512], name[32];
@@ -1036,7 +1040,8 @@ test_watch(void)
 
 	/* statfs() comes back once the agent has answered. */
 	share_watch_changed(w, "f");
-	CHECK(pthread_create(&asker, NULL, settler, w) == 0);
+	CHECK(call(g, STATFS, 1, NULL, 0, NULL, 0) == 0);
+	CHECK(pthread_create(&asker, NULL, settler, fs) == 0);
 	msleep(100);
 	CHECK(!__atomic_load_n(&settled, __ATOMIC_SEQ_CST) && agent_asked(&a, 5000));
 	CHECK(pthread_join(asker, NULL) == 0 && __atomic_load_n(&settled, __ATOMIC_SEQ_CST));

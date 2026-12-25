@@ -73,6 +73,9 @@ must fail does that. `contents` is for files that a program in the guest has ope
 finds every place it is mounted at; `at` gives the place instead. The answer is a response `{"refreshed": 3}` with the number of
 paths.
 
+Before `exec` starts a command, the agent looks for the name `.uvm-settle` in each shared folder and then asks for its size
+(`statfs`). The VMM answers that once every change of the host's until then has been passed on.
+
 `uvm-vmm` sends this by itself when the host's file events tell of a change to something the guest knows. `ping` lists
 `refresh` among its `features`.
 
