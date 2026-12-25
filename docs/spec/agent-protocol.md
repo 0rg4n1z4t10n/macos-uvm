@@ -67,9 +67,10 @@ was before the host changed, replaced or removed it. The request
 
     {"op": "refresh", "top": "12888215676", "names": ["a", "src/b.c"], "contents": ["log"]}
 
-makes it forget. `names` are looked up again, which macOS then takes for new files with contents of their own: a `rename()` that
-must fail does that. `contents` is for files that a program in the guest has open, which would keep the old ones otherwise:
-`msync(MS_INVALIDATE)`. Paths are relative to the folder. `top` is the inode number of the folder itself, a decimal text, which
+makes it forget. `names` are looked up again, and lead to new files with contents of their own. For `src/b.c` the agent looks for
+`src/.uvm-forget:b.c`, after which the VMM calls `src/b.c` gone until it is looked up; macOS notices on the way to a `rename()`,
+which then fails for want of a target. `contents` is for files that a program in the guest has open, which would keep the old
+ones otherwise: `msync(MS_INVALIDATE)`. Paths are relative to the folder. `top` is the inode number of the folder itself, a decimal text, which
 finds every place it is mounted at; `at` gives the place instead. The answer is a response `{"refreshed": 3}` with the number of
 paths.
 

@@ -13,30 +13,39 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-/* The kernel looks up what is to be renamed without its cache and drops the name from there, and only then finds that there is
- * no such place to move it to. */
-static void forget_name(const char *path)
+#define FORGET ".uvm-forget:"
+
+/* Once uvm-vmm has been asked for the first name, it says of the file that it is gone, but macOS checks that only on the way to
+ * rename (or remove) something. Then it looks the name up again, and only after that it finds that there is no such place to
+ * move the file to. False if the name is too long. */
+static int forget_name(const char *path)
 {
+	const char *name = strrchr(path, '/') + 1;
+	char ask[PATH_MAX];
+
+	if (strlen(FORGET) + strlen(name) > NAME_MAX ||
+	    (size_t)snprintf(ask, sizeof(ask), "%.*s" FORGET "%s", (int)(name - path), path, name) >= sizeof(ask))
+		return 0;
+	(void)access(ask, F_OK);
 	(void)rename(path, "/dev/null/nowhere");
+	return 1;
 }
 
-/* For a file that a program has open. False if the name leads to none that can be read. */
-static int forget_contents(const char *path)
+/* For a file that a program has open. It stays open on the host's side as long as macOS remembers it. */
+static void forget_contents(const char *path)
 {
 	struct stat st;
 	int fd = open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
-	int file = 0;
 	void *p;
 
 	if (fd < 0)
-		return 0;
-	if (fstat(fd, &st) == 0 && (file = S_ISREG(st.st_mode)) && st.st_size > 0 &&
+		return;
+	if (fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size > 0 &&
 	    (p = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_SHARED, fd, 0)) != MAP_FAILED) {
 		msync(p, (size_t)st.st_size, MS_SYNC | MS_INVALIDATE);
 		munmap(p, (size_t)st.st_size);
 	}
 	close(fd);
-	return file;
 }
 
 static long refresh_at(const char *mount, const struct json *paths, int contents)
@@ -48,8 +57,8 @@ static long refresh_at(const char *mount, const struct json *paths, int contents
 		const char *name = json_string(p);
 		if (!name || (size_t)snprintf(path, sizeof(path), "%s/%s", mount, name) >= sizeof(path))
 			continue;
-		if (!contents || !forget_contents(path))
-			forget_name(path);
+		if (contents || !forget_name(path))
+			forget_contents(path);
 		n++;
 	}
 	return n;

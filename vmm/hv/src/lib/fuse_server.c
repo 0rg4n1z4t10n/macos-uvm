@@ -297,6 +297,7 @@ struct node {
 	dev_t dev;
 	ino_t ino;
 	mode_t type;
+	bool forget;		/* said to be gone until its name is looked up again */
 	bool found;		/* in by_file: the inode number still means this file */
 	uint64_t lookups;	/* the guest's references */
 	unsigned refs;		/* ours; all of the guest's count as one */
@@ -1011,6 +1012,43 @@ lookup_dots(struct request *r, bool up)
 	return (e);
 }
 
+/*
+ * macOS asks whether a file that it knows by a name is still there only when it looks for something to rename or remove, and looks
+ * the name up again if not. So our agent asks for this one and then tries to rename the file.
+ */
+static bool
+lookup_forget(struct request *r, const char *name)
+{
+	struct fuse_server *fs = r->fs;
+	struct place *p;
+
+	if (fs->auto_inval || r->arg_len <= sizeof(FUSE_FORGET_NAME) || strncmp(name, FUSE_FORGET_NAME, sizeof(FUSE_FORGET_NAME) - 1) != 0)
+		return (false);
+	name += sizeof(FUSE_FORGET_NAME) - 1;
+	pthread_mutex_lock(&fs->lock);
+	LIST_FOREACH(p, place_bucket(fs, r->node, name), next)
+		if (p->dir == r->node && strcmp(p->name, name) == 0) {
+			p->node->forget = true;
+			/* It has one set of contents for each number that we give a file. */
+			if (p->node->type == S_IFREG && TAILQ_EMPTY(&p->node->handles))
+				node_lose(p->node);
+		}
+	pthread_mutex_unlock(&fs->lock);
+	return (true);
+}
+
+static void
+forgotten(struct fuse_server *fs, struct node *dir, const char *name)
+{
+	struct place *p;
+
+	pthread_mutex_lock(&fs->lock);
+	LIST_FOREACH(p, place_bucket(fs, dir, name), next)
+		if (p->dir == dir && strcmp(p->name, name) == 0)
+			p->node->forget = false;
+	pthread_mutex_unlock(&fs->lock);
+}
+
 static int
 do_lookup(struct request *r)
 {
@@ -1018,6 +1056,8 @@ do_lookup(struct request *r)
 	struct at at;
 	int e;
 
+	if (memchr(name, '\0', r->arg_len) != NULL && lookup_forget(r, name))
+		return (ENOENT);
 	if (r->node == r->fs->root && r->fs->opt.settle != NULL && r->arg_len == sizeof(FUSE_SETTLE_NAME) &&
 	    memcmp(name, FUSE_SETTLE_NAME, sizeof(FUSE_SETTLE_NAME)) == 0) {
 		__atomic_store_n(&r->fs->to_settle, true, __ATOMIC_SEQ_CST);
@@ -1027,6 +1067,7 @@ do_lookup(struct request *r)
 		return (lookup_dots(r, name[1] == '.'));
 	if ((e = next_name(r, at.name)) != 0 || (e = open_dir(r->fs, r->node, &at)) != 0)
 		return (e);
+	forgotten(r->fs, r->node, at.name);
 	e = lookup(r, &at, reply(r, sizeof(struct entry_out)), NULL);
 	close_at(r->fs, &at);
 	return (e);
@@ -1045,6 +1086,8 @@ do_getattr(struct request *r)
 		handle_put(r->fs, h);
 	} else
 		e = node_stat(r->fs, r->node, &st);
+	if (!r->fs->auto_inval && (e == ESTALE || r->node->forget))
+		e = ENOENT;
 	return (e != 0 ? e : reply_attr(r, &st));
 }
 
@@ -2105,9 +2148,6 @@ fuse_server_stale(struct fuse_server *fs, const char *path)
 			what = FUSE_STALE_NOTHING;
 		else if (!TAILQ_EMPTY(&n->handles))
 			what = FUSE_STALE_CONTENTS;
-		else
-			/* macOS has one set of contents for each number that we give a file. */
-			node_lose(n);
 	}
 	pthread_mutex_unlock(&fs->lock);
 	return (what);
