@@ -1,0 +1,12 @@
+== 26
+make: `build/hostfs' is up to date.
+-rw-r--r--  1 root  admin  2179789 Nov  5 07:31 /System/Library/xpc/launchd.plist
+	<key>AppExtensions</key> 6
+	<key>SystemLibraryTreeState</key> 1
+	<key>LaunchDaemons</key> 845
+base-spec.sh: /System/Library/xpc/launchd.plist keeps jobs that aren't ours
+
+real	0m1.279s
+user	0m1.085s
+sys	0m0.198s
+[exit 1 after 147 s]

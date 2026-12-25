@@ -1,0 +1,19 @@
+== 25
+make: `build/hostfs' is up to date.
+Building for debugging...
+[212/220] Compiling UVMVirtualization Builder.swift
+[220/232] Compiling uvm DirectBootSession.swift
+[221/232] Compiling uvm HostBase.swift
+[222/232] Compiling uvm ImageCommands.swift
+[223/232] Compiling uvm InstanceCommands.swift
+[224/232] Compiling uvm Main.swift
+[225/232] Compiling uvm QEMUBackend.swift
+[226/232] Compiling uvm RecoveryBase.swift
+[227/232] Compiling uvm RecoveryBuilder.swift
+[228/232] Compiling uvm RunCommand.swift
+[230/234] Compiling uvm VMMBackend.swift
+[231/234] Compiling uvm Version.swift
+Build of product 'uvm' complete! (91.81s)
+real	1m56.344s
+image-bad/uvm.yaml:from: host
+image-mine/uvm.yaml:from: host

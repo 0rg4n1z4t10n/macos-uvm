@@ -1,0 +1,14 @@
+08:30:19
+System-wide memory free percentage: 89%
+Pages free:                                4763.
+Pages wired down:                        370765.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   102Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+10390  40464  94.0   01:03 /Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/build/hostfs copy /Users/runner/work/macos-uvm/macos-uvm/out/rec/hfs.ne
+  953  32504  41.4   05:52 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd2654455530
+  554  10852  12.4   06:37 /System/Library/PrivateFrameworks/ContextKit.framework/Versions/A/XPCServices/ContextService.xpc/Contents/MacOS/ContextServ
+  235  20780  12.1   07:00 /usr/libexec/nsurlsessiond --privileged
+  553  39880  11.7   06:38 /System/Library/PrivateFrameworks/AppleMediaServicesUI.framework/amsengagementd
+ps: stdout: Broken pipe

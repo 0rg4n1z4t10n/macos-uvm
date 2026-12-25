@@ -1,0 +1,63 @@
+== 25
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+Building for debugging...
+[216/221] Compiling UVMVirtualization Builder.swift
+[221/233] Compiling uvm InstanceCommands.swift
+[222/233] Compiling uvm Main.swift
+[223/233] Compiling uvm QEMUBackend.swift
+[224/236] Compiling uvm DirectBootSession.swift
+[225/236] Compiling uvm HostBase.swift
+[226/236] Compiling uvm ImageCommands.swift
+[228/236] Compiling uvm RecoveryBase.swift
+[229/236] Compiling uvm RecoveryBuilder.swift
+[230/236] Compiling uvm RunCommand.swift
+[231/236] Compiling uvm ServiceLayerMaker.swift
+[232/236] Compiling uvm VMMBackend.swift
+[233/236] Compiling uvm Version.swift
+Build of product 'uvm' complete! (83.14s)
+real	1m38.923s
+image-bad/uvm.yaml:from: host
+image-mine/uvm.yaml:from: host
+listing this Mac's macOS (full), some seconds the first time
+uvm: error: bash /Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/hostbase.sh map full failed (status 1): base-spec.sh: /System/Library/xpc/launchd.plist keeps jobs that aren't ours
+
+real	0m1.316s
+user	0m0.970s
+sys	0m0.175s
+FAIL: build from the host's macOS
+uvm: error: usage: invalid instance name 'local/host-test' (letters, digits, '.', '_', '-')
+listing this Mac's macOS (full), some seconds the first time
+uvm: error: bash /Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/hostbase.sh map full failed (status 1): base-spec.sh: /System/Library/xpc/launchd.plist keeps jobs that aren't ours
+listing this Mac's macOS (full), some seconds the first time
+uvm: error: bash /Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/hostbase.sh map full failed (status 1): base-spec.sh: /System/Library/xpc/launchd.plist keeps jobs that aren't ours
+listing this Mac's macOS (full), some seconds the first time
+uvm: error: bash /Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/hostbase.sh map full failed (status 1): base-spec.sh: /System/Library/xpc/launchd.plist keeps jobs that aren't ours
+FAIL: push refuses a copy of the host's files
+uvm: error: not-found: image local/host-bad:latest not found
+uvm: error: not-found: image local/host-test:latest not found
+
+real	0m0.035s
+user	0m0.020s
+sys	0m0.011s
+du: registry: No such file or directory
+du: registry: No such file or directory
+du: registry: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-25.sh: line 9: [: : integer expression expected
+FAIL: all that was pushed is smaller than 5 MB
+uvm: error: not-found: image local/host-test:latest not found
+uvm: error: not-found: manifest 1 (127.0.0.1:5055/test/host) not found
+
+real	0m35.162s
+user	0m0.053s
+sys	0m0.044s
+pulling 127.0.0.1:5055/test/host:1
+uvm: error: not-found: manifest 1 (127.0.0.1:5055/test/host) not found
+FAIL: run: output and exit code 7 come back (3)
+pulling 127.0.0.1:5055/test/host:1
+uvm: error: not-found: manifest 1 (127.0.0.1:5055/test/host) not found
+
+real	0m0.051s
+user	0m0.035s
+sys	0m0.010s
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-25.sh: line 23:  8086 Terminated: 15          python3 "$H/ci/registry.py" 5055 registry
+[exit 0 after 175 s]

@@ -1,0 +1,31 @@
+== 24
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+/Users/runner/Library/Caches/macos-uvm/host/24H241-9dbedf19b1d4
+ROW live-0         3.01 3.12 2.68 | guest: start 2.169581 process-1 1.468467 init 1.710833 mounted 2.175977 services 2.192690 data 2.283070 agent start 2.298358 listen 2.303297 now 2.313675
+live-0: 32 programs, ended by a signal: 
+live-0: signed at 2851235, 0 times SIGKILL, up { sec = 1798183647, usec = 0 }
+ROW live-kill-1    2.85 3.06 2.79 | guest: start 2.121927 process-1 1.501208 init 1.695643 mounted 2.125713 services 2.145293 data 2.248441 agent start 2.254985 listen 2.260000 now 2.287303
+live-kill-1: 32 programs, ended by a signal: 
+live-kill-1: signed at 2910343, 1 times SIGKILL, up { sec = 1798183671, usec = 0 }
+ROW live-1         5.64 6.54 6.18 | guest: start 4.644323 process-1 3.105867 init 3.532211 mounted 4.647808 services 4.675645 data 4.873232 agent start 4.906733 listen 4.911449 now 4.916830
+live-1: 32 programs, ended by a signal: 
+live-1: signed at 7038703, 0 times SIGKILL, up { sec = 1798183690, usec = 0 }
+ROW rec-kill-1     2.97 3.05 2.87 | guest: start 2.381708 process-1 1.858663 init 2.146315 mounted 2.385872 services 2.404539 data 2.447959 agent start 2.452371 listen 2.458265 now 2.462957
+rec-kill-1: 30 programs, ended by a signal: 
+rec-kill-1: signed at 2752402, 1 times SIGKILL, up { sec = 1798183714, usec = 0 }
+ROW rec-1          2.15 2.22 2.06 | guest: start 1.666023 process-1 1.372224 init 1.491262 mounted 1.668849 services 1.682026 data 1.766491 agent start 1.772649 listen 1.777050 now 1.783421
+rec-1: 30 programs, ended by a signal: 
+rec-1: signed at 2031163, 0 times SIGKILL, up { sec = 1798183734, usec = 0 }
+ROW live-kill-2    3.62 3.77 3.51 | guest: start 2.921006 process-1 2.148035 init 2.409720 mounted 2.925149 services 2.944353 data 3.069570 agent start 3.075888 listen 3.094019 now 3.131515
+live-kill-2: 32 programs, ended by a signal: 
+live-kill-2: signed at 3806898, 1 times SIGKILL, up { sec = 1798183750, usec = 0 }
+ROW live-2         2.72 2.89 2.64 | guest: start 2.068685 process-1 1.427527 init 1.673882 mounted 2.071152 services 2.100814 data 2.155062 agent start 2.165359 listen 2.177751 now 2.212779
+live-2: 32 programs, ended by a signal: 
+live-2: signed at 2886120, 0 times SIGKILL, up { sec = 1798183766, usec = 0 }
+ROW rec-kill-2     2.46 2.53 2.35 | guest: start 1.965432 process-1 1.649752 init 1.779554 mounted 1.967941 services 1.980641 data 2.016805 agent start 2.021436 listen 2.025436 now 2.032415
+rec-kill-2: 30 programs, ended by a signal: 
+rec-kill-2: signed at 2296339, 1 times SIGKILL, up { sec = 1798183785, usec = 0 }
+ROW rec-2          2.82 2.92 2.75 | guest: start 2.344499 process-1 1.736569 init 2.047044 mounted 2.350049 services 2.366754 data 2.415784 agent start 2.423223 listen 2.430640 now 2.438328
+rec-2: 30 programs, ended by a signal: 
+rec-2: signed at 2970429, 0 times SIGKILL, up { sec = 1798183803, usec = 0 }
+[exit 1 after 315 s]
