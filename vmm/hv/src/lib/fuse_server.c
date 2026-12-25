@@ -1559,6 +1559,11 @@ do_fsync(struct request *r)
 		return (EINVAL);
 	if ((h = handle_get(r->fs, in->fh, r->h->opcode == FUSE_FSYNCDIR)) == NULL)
 		return (EBADF);
+	/* macOS asks for it whenever a file is closed, some 10 ms each. The host has the data, whatever becomes of the VM. */
+	if (!r->fs->auto_inval) {
+		handle_put(r->fs, h);
+		return (0);
+	}
 #ifdef __linux__
 	if (in->flags & FSYNC_DATA)
 		e = fdatasync(h->fd);
