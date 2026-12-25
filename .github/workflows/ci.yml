@@ -80,6 +80,13 @@ jobs:
   firmware:
     uses: ./.github/workflows/firmware.yml
 
+  pkg:
+    needs: firmware
+    uses: ./.github/workflows/linux-pkg.yml
+    permissions:
+      contents: read
+      actions: read
+
   turn:
     needs: changes
     if: needs.changes.outputs.mac == 'true'
@@ -95,7 +102,7 @@ jobs:
     # Hosted Intel Macs: builds and tests everything that doesn't need Apple
     # silicon, and builds the universal PKG. Apple silicon runners are often
     # short of capacity, so the arm64 job below is best effort.
-    needs: [changes, check, firmware, turn]
+    needs: [changes, check, firmware, pkg, turn]
     if: needs.changes.outputs.mac == 'true' && needs.changes.outputs.released == 'true'
     runs-on: macos-15-intel
     timeout-minutes: 60

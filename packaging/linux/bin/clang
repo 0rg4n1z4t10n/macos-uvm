@@ -1,0 +1,18 @@
+#!/bin/bash
+set -euo pipefail
+# clang as the Makefiles call it on a Mac: zig's compiler with its headers for macOS, our declarations of Apple's frameworks and our stubs for the linker.
+here=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd) arch=x86_64 min=13.0 link=1 out=a.out args=()
+while [ $# -gt 0 ]; do
+  case $1 in
+    -arch) arch=$2; shift ;;
+    -mmacosx-version-min=*) min=${1#*=} ;;
+    -o) out=$2; args+=("$1" "$2"); shift ;;
+    -c) link=; args+=("$1") ;;
+    *) args+=("$1") ;;
+  esac
+  shift
+done
+[ "$arch" != arm64 ] || arch=aarch64
+[ -z "$link" ] || args+=(-Wl,-headerpad,0x400)
+"${ZIG:?}" cc -target "$arch-macos.$min" -isystem "$here/include" -isystem "${TREE:?}/vmm/hv/linux-check/include" -F"$here/stubs" -F"$TREE/vmm/hv/linux-check/frameworks" "${args[@]}"
+[ -z "$link" ] || "$here/bin/codesign" -s - --force "$out"
