@@ -150,10 +150,10 @@ func registerBackends() {
     vmm.availability = { VMM.unavailableReason() }
     vmm.imageFeatures = { config, features in
         guard let base = config.base else { return features.subtracting([.agent]) }
-        return features.union(base.layout == BaseImage.hfsKCBoot ? [.ports] : [.shares])
+        return features.union(base.layout == BaseImage.hfsKCBoot ? [.ports, .shares] : [.shares])
     }
     vmm.imageMountPoint = { config, share in
-        config.base?.layout == BaseImage.hfsKCBoot ? share.guestPath ?? "/Volumes/\(share.tag)" : nil
+        config.base?.layout == BaseImage.hfsKCBoot ? share.recoveryBaseMountPoint : nil
     }
     list.append(vmm)
     // QEMU runs as `uvm backend-qemu run ...` (the external backend contract).

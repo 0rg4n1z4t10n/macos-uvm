@@ -136,8 +136,6 @@ public enum DirectBoot {
     /// One signature for the library cache: the two-part form isn't safe yet in the first moments after a start.
     public static let cacheEnvironment = ["UVM_VMM_CACHE_LATER": "0"]
 
-    public static let volumesRefusal = "-v isn't available yet for images on the macOS recovery base; copy files in with `uvm cp`"
-
     public static func newSystemID() -> String {
         (0..<16).map { _ in String(format: "%02x", UInt8.random(in: 0...255)) }.joined()
     }

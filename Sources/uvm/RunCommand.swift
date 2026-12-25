@@ -23,7 +23,7 @@ struct Run: AsyncParsableCommand {
     @Flag(name: [.customShort("d"), .long], help: "Run in the background and print the instance name.") var detach = false
     @Option(name: .long, help: "Number of virtual CPUs.") var cpus: Int?
     @Option(name: .long, help: "Memory size, for example 8G.") var memory: String?
-    @Option(name: [.customShort("v"), .customLong("volume")], help: "Share a folder of this Mac: HOST_DIR:GUEST_DIR[:ro]. With HOST_DIR[:TAG][:ro] the guest sees /Volumes/My Shared Files/TAG. Not yet for images on the macOS recovery base.")
+    @Option(name: [.customShort("v"), .customLong("volume")], help: "Share a folder of this Mac, live, both ways: HOST_DIR:GUEST_DIR[:ro]. With HOST_DIR[:TAG][:ro] the guest sees /Volumes/My Shared Files/TAG (/Volumes/TAG on the macOS recovery base, where / is read-only: GUEST_DIR goes under /Users, /tmp, /opt or /Volumes, or is a folder that exists).")
     var volumes: [String] = []
     @Option(name: [.customShort("p"), .long], help: "Publish a TCP port of the guest: [IP:][HOST_PORT:]GUEST_PORT. On 127.0.0.1 unless an IP is given; without HOST_PORT on any free port (see uvm port).")
     var publish: [String] = []
@@ -80,10 +80,11 @@ struct Run: AsyncParsableCommand {
             throw UVMError.vmLimit("two VMs are already running on this Mac (macOS allows two at a time)")
         }
         let instanceName = name ?? store.uniqueInstanceName()
+        _ = try await VMSession.selectBackend(backend, for: localImage.config, shares: options.shares, ports: options.ports,
+                                              graphics: graphics, recovery: recovery, command: command)
+        try await RecoveryBase.remakeIfStale(store: store, bundle: localImage.bundle, shares: options.shares) { Console.info($0) }
 
         if detach && ProcessInfo.processInfo.environment["UVM_DETACHED"] == nil {
-            _ = try await VMSession.selectBackend(backend, for: localImage.config, shares: options.shares, ports: options.ports,
-                                            graphics: graphics, recovery: recovery, command: command)
             var args = Array(CommandLine.arguments.dropFirst())
             let end = args.firstIndex(of: "--") ?? args.count
             args = args[..<end].filter { $0 != "-d" && $0 != "--detach" } + args[end...]
@@ -123,6 +124,7 @@ struct StartOptions: ParsableArguments {
         let config = try inst.bundle.config()
         _ = try await VMSession.selectBackend(backend ?? inst.meta.backend, for: config, shares: inst.meta.shares, ports: inst.meta.ports ?? [],
                                               graphics: false, recovery: false, command: inst.meta.command ?? [])
+        try await RecoveryBase.remakeIfStale(store: store, bundle: inst.bundle, shares: inst.meta.shares) { Console.info($0) }
         if store.runningCount() >= 2 {
             throw UVMError.vmLimit("two VMs are already running on this Mac (macOS allows two at a time)")
         }
@@ -276,7 +278,6 @@ enum VMSession {
 
     static func selectBackend(_ name: String?, for config: VMConfig, shares: [Share], ports: [PublishedPort], graphics: Bool, recovery: Bool,
                               command: [String]) throws -> VMBackend {
-        if !shares.isEmpty, config.base?.layout == BaseImage.hfsKCBoot { throw UVMError.usage(DirectBoot.volumesRefusal) }
         let backend = try Backends.select(name, for: config)
         if !shares.isEmpty { try backend.require(.shares, for: config) }
         try Share.requireDistinct(shares)
@@ -303,10 +304,7 @@ enum VMSession {
                                                   stdinData: Data())
                 return (status, String(decoding: output, as: UTF8.self))
             }.value
-            guard status == 0 else {
-                throw UVMError("\(share.hostPath) can't be shared at \(share.guestPath ?? ""): \(output.trimmingCharacters(in: .whitespacesAndNewlines))",
-                               tag: "mount-failed")
-            }
+            guard status == 0 else { throw UVMError(Share.mountFailure(share, output: output), tag: "mount-failed") }
         }
     }
 
