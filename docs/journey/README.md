@@ -21,6 +21,7 @@ The history of this project from its first day, kept as the base for a write-up:
   12. [A shell in the VM on the owner's Mac](chapters/12-remote-session.md)
   13. [Working with few Macs](chapters/13-few-macs.md)
 - [data/](data/): every timed VM start and every workflow run, as tables
+- [pictures/](pictures/): the screenshots shown in the chapters
 - [dead-ends.md](dead-ends.md): ways that led nowhere and guesses that were wrong, with what disproved them
 - [open-questions.md](open-questions.md): what nobody has explained or checked yet
 - [notes/](notes/): short notes that a work stream writes when it finds something new

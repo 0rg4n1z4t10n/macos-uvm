@@ -283,3 +283,23 @@ path = [
 SPDX-FileCopyrightText = "2026 the macos-uvm authors"
 SPDX-License-Identifier = "GPL-2.0-or-later"
 SPDX-FileComment = "Our own, for tests only: becomes a part of https://github.com/qemu/qemu, whose licence it then has to share"
+
+[[annotations]]
+path = [
+  "docs/journey/pictures/01-recovery-screen-in-our-vmm.png",
+  "docs/journey/pictures/02-iphone-first-home-screen.png",
+  "docs/journey/pictures/03-iphone-with-widgets.png",
+  "docs/journey/pictures/04-window-all-black.png",
+  "docs/journey/pictures/05-first-drawing-seen-inside-the-guest.jpg",
+  "docs/journey/pictures/06-terminal-first-seen-on-the-mac.png",
+  "docs/journey/pictures/07-see-through-title-bar.png",
+  "docs/journey/pictures/08-see-through-window-over-another.png",
+  "docs/journey/pictures/09-the-hint-light-look-files-missing.png",
+  "docs/journey/pictures/10-dock-wrong-name.png",
+  "docs/journey/pictures/11-blurred-bar-without-color.png",
+  "docs/journey/pictures/12-title-bar-right.png",
+  "docs/journey/pictures/13-new-tab-works.png",
+]
+SPDX-FileCopyrightText = "Apple Inc. (the software shown)"
+SPDX-License-Identifier = "LicenseRef-Apple-screenshots"
+SPDX-FileComment = "Screenshots of Apple software, https://www.apple.com, that show what we saw"

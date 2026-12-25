@@ -41,6 +41,14 @@ The question on the first evening: can recovery compile and test an iOS app, or 
 
 Three layers: macOS's full library cache, Xcode with its SDKs, and iOS itself. They are lists of the Mac's own files, so nothing is copied but the phone's data.
 
+![The simulated iPhone inside recovery on 24 December, its widgets still empty](../pictures/02-iphone-first-home-screen.png)
+
+*The simulated iPhone inside recovery on 24 December, its widgets still empty*
+
+![The same on 25 December, started by a normal user: everything is drawn](../pictures/03-iphone-with-widgets.png)
+
+*The same on 25 December, started by a normal user: everything is drawn*
+
 **What went wrong, and why:**
 
 | What we saw | Cause |

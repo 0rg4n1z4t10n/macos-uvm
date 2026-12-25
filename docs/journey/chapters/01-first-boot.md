@@ -34,6 +34,10 @@ Before that: its private debugger port ends the VM on Intel, and telling the ker
 
 After the disk fix macOS's `launchd` ran at 32.8 s (run 51348963643), and at 17:05 the recovery screen was there.
 
+![macOS 15 recovery in our own VMM, 23 December 17:05 UTC: it asks for a mouse](../pictures/01-recovery-screen-in-our-vmm.png)
+
+*macOS 15 recovery in our own VMM, 23 December 17:05 UTC: it asks for a mouse*
+
 **A false trail that cost hours:** jobs that "hung" were not hanging. A `tail -f` left over in a script kept a pipe open, so the step never ended (4f0d8a80).
 
 ## The edk2 bug on the side

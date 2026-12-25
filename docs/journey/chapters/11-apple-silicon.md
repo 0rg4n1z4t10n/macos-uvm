@@ -26,16 +26,52 @@ The owner's goal: start an app in the VM and see it as a window of its own on th
 
 On 25 December at 14:56 the first windows opened on the owner's Mac, and every pixel was black. A typed command ran all the same.
 
+![Disk Utility on the Mac, all black (test 0.0.10)](../pictures/04-window-all-black.png)
+
+*Disk Utility on the Mac, all black (test 0.0.10)*
+
 The host's graphics framework says why only when a certain variable is set: "Task size too large", then "Invalid task" for everything after it. The virtual graphics card has levels. In our process the newest level, 0, fails, and 1 and 2 draw. Proof: a program in the VM fills a window with red and reads back 60,000 of 60,000 red points. That ran on GitHub's Mac, whose graphics framework works though its hypervisor doesn't.
 
 At 18:16 Terminal was seen for the first time, and took typing.
 
+![Terminal in the VM's own picture, before the Mac showed it (test 0.0.10)](../pictures/05-first-drawing-seen-inside-the-guest.jpg)
+
+*Terminal in the VM's own picture, before the Mac showed it (test 0.0.10)*
+
+![Terminal of the VM in a window of the Mac (test 0.0.11)](../pictures/06-terminal-first-seen-on-the-mac.png)
+
+*Terminal of the VM in a window of the Mac (test 0.0.11)*
+
 ### See-through title bars, and tabs that ended Terminal
+
+![A title bar without a background: the window behind shows through (test 0.0.11)](../pictures/07-see-through-title-bar.png)
+
+*A title bar without a background: the window behind shows through (test 0.0.11)*
+
+![Startup Disk over Terminal, with nothing drawn but its buttons (test 0.0.11)](../pictures/08-see-through-window-over-another.png)
+
+*Startup Disk over Terminal, with nothing drawn but its buttons (test 0.0.11)*
 
 Two causes, one behind the other:
 
 1. Blurred parts need the card's newest level, and that draws only when the card runs **in a process of its own**. Then the bars were blurred, but colorless.
 2. Recovery holds the drawings of the **dark look** only. Programs got the light one and found nothing. One call to the window server gives every program the dark look. Title bars, titles and new tabs were right at once (0.0.14): "It's perfect", the owner said at 21:10.
+
+![After the first cure: blurred, but without color (test 0.0.13)](../pictures/11-blurred-bar-without-color.png)
+
+*After the first cure: blurred, but without color (test 0.0.13)*
+
+![The hint to the second cause: "couldn't find VibrantLight.car" (test 0.0.11)](../pictures/09-the-hint-light-look-files-missing.png)
+
+*The hint to the second cause: "couldn't find VibrantLight.car" (test 0.0.11)*
+
+![After both: the title bar as it should be (test 0.0.14)](../pictures/12-title-bar-right.png)
+
+*After both: the title bar as it should be (test 0.0.14)*
+
+![A second tab, which had ended Terminal before (test 0.0.14)](../pictures/13-new-tab-works.png)
+
+*A second tab, which had ended Terminal before (test 0.0.14)*
 
 ### Thirty seconds of black
 
@@ -59,6 +95,11 @@ The lesson, in that stream's words: "we read the code from the symptom's side ('
 
 - The pointer was 10 points too low, only in windows at the top: the Mac pushes new windows below its menu bar.
 - The Dock shows the app's own name and icon; the name comes from the folder of the running program.
+
+  ![Terminal's icon with our test's name](../pictures/10-dock-wrong-name.png)
+
+  *Terminal's icon with our test's name, before that was cured (test 0.0.12)*
+
 - Closing the last window ended the app at first. The owner: "we shouldn't change any application behavior". Now the guest's app decides.
 - A click on the Dock icon failed with error -600 until one more of Apple's services ran.
 
