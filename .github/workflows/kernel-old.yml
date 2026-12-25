@@ -1,7 +1,7 @@
 name: Older kernels on Linux
 
 # Builds the Darwin kernels of older macOS versions from Apple's public source and starts them in our VMM with KVM (vmm/kernel/linux/old/README.md).
-# run 1
+# run 3
 
 on:
   workflow_dispatch:
@@ -54,7 +54,7 @@ jobs:
 
       - name: The kernel, if this source was built before
         id: kept
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/kernel/kept
           key: old-kernel-${{ matrix.version }}-${{ hashFiles(format('vmm/kernel/linux/old/{0}/**', matrix.version), 'vmm/kernel/linux/open/**', 'vmm/kernel/linux/files/**', 'vmm/kernel/linux/init/**', 'vmm/kernel/linux/setup.sh') }}
@@ -69,6 +69,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/kernel/kept"
           cp -R "$RUNNER_TEMP"/kernel/work/kernel{,.dSYM} "$RUNNER_TEMP/kernel/init" "$RUNNER_TEMP/kernel/kept/"
 
+      - name: Keep the kernel
+        if: steps.kept.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/kernel/kept
+          key: ${{ steps.kept.outputs.cache-primary-key }}
+
       - name: Start in QEMU with KVM
         run: |
           grep -m1 'model name' /proc/cpuinfo
@@ -79,11 +86,20 @@ jobs:
       - name: Start in our VMM
         if: always()
         run: |
+          set -o pipefail
           export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core"
           status=0
-          vmm/kernel/linux/old/test.sh "$RUNNER_TEMP/kernel/kept" "" || status=1
+          vmm/kernel/linux/old/test.sh "$RUNNER_TEMP/kernel/kept" "" | tee "$RUNNER_TEMP/kernel/kept/penryn.log" || status=1
           for model in ${{ matrix.models }}; do
             echo "== model $model"
-            vmm/kernel/linux/old/test.sh "$RUNNER_TEMP/kernel/kept" $model || status=1
+            vmm/kernel/linux/old/test.sh "$RUNNER_TEMP/kernel/kept" $model | tee "$RUNNER_TEMP/kernel/kept/$model.log" || status=1
           done
           exit $status
+
+      - name: Names for the addresses where it ended
+        if: failure()
+        run: |
+          grep -h "ended at" "$RUNNER_TEMP"/kernel/kept/*.log | sort | uniq -c | sort -rn | head -5 | while read -r _ _ _ _ _ list; do
+            echo "== $list"
+            llvm-symbolizer-18 -p -s --obj="$RUNNER_TEMP/kernel/kept/kernel.dSYM/Contents/Resources/DWARF/kernel" $list | grep .
+          done
