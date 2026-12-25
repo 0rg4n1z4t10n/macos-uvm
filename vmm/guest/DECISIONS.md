@@ -54,4 +54,6 @@ Tried and left out:
 - One static program for process 1, `uvm-init` and the agent, not written. Its most is measured with `uvm.quick` (off), where a static helper
   of process 1 answers the first command with a shell that runs `true`. Beside the usual start (1) it is slower, 1.54 s from process 1 on
   against 1.23 in the middle of nine each (live 239): all want the processors at once. With `uvm-init` only after it (2) it was quicker in
-  7 of 7 pairs, 0.20 s in the middle (live 241, one signature); that leaves out mounts and all that the agent does.
+  7 of 7 pairs, 0.20 s in the middle (live 241, one signature); that leaves out mounts and all that the agent does. With two signatures
+  it can't call the host before some program has mapped the library cache: the VMM turns the kernel's check of the cache on at that call,
+  and none of the helper's shells ran (none of 7, live 241).

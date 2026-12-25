@@ -25,7 +25,7 @@ Tried in one VM with none of Apple's services, then again after the hand-over (l
 | sh, perl, tar, curl over https, name lookups; GitHub's `node` and its runner program, Apple's `git` (live 208, 209) | programs signed by a developer (GitHub's own `node`), but only with `UVM_VMM_SECURE=1`: `amfid` checks them |
 | ad hoc signed programs, such as `node` after `codesign -f -s -`, which works too | `codesign -v`, `security`, GitHub's runner when it calls GitHub |
 | `launchctl`, `scutil`: start, but have nothing to ask | |
-| `defaults`: the agent has programs read and write settings files themselves (`__CFPREFERENCES_AVOID_DAEMON=1`) as long as no `cfprefsd` is there. `mktemp`, root's own temporary folder: made at the start, `dirhelper` makes other users' | `hdiutil`, `diskutil`: `diskarbitrationd` and others |
+| `defaults`: the agent has programs read and write settings files themselves (`__CFPREFERENCES_AVOID_DAEMON=1`) as long as no `cfprefsd` is there. `mktemp`, root's own temporary folder: made at the start, `dirhelper` makes other users' (both seen on a Mac without any of Apple's jobs, and with the `settings` layer after the switch to launchd: live 242) | `hdiutil`, `diskutil`: `diskarbitrationd` and others |
 | | `dscl`: `opendirectoryd` |
 
 `kill -USR1 1` makes process 1 Apple's launchd (`/sbin/launchd.apple`), with the jobs that the image
