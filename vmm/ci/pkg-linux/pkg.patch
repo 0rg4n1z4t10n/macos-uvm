@@ -1,4 +1,4 @@
-From f7e1a8e3fb7a43e8f40cb0f93541928f01e521f8 Mon Sep 17 00:00:00 2001
+From c5dca9ed4044daa5c5f9d86a1791cca31d7d2349 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:53:12 +0000
 Subject: [PATCH] Build and check the PKG on Linux
@@ -14,7 +14,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  packaging/linux/README.md                     |  27 ++
  packaging/linux/bin/cc                        |   1 +
  packaging/linux/bin/clang                     |  18 +
- packaging/linux/bin/codesign                  | 349 ++++++++++++++++++
+ packaging/linux/bin/codesign                  | 350 ++++++++++++++++++
  packaging/linux/bin/dtrace                    |   1 +
  packaging/linux/bin/hdiutil                   |  39 ++
  packaging/linux/bin/ld                        | 130 +++++++
@@ -30,7 +30,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  packaging/pkg.py                              | 289 +++++++++++++++
  packaging/test_packaging.py                   | 110 ++++++
  scripts/package.sh                            |  26 +-
- 23 files changed, 1359 insertions(+), 17 deletions(-)
+ 23 files changed, 1360 insertions(+), 17 deletions(-)
  create mode 100644 .github/workflows/linux-pkg.yml
  create mode 100755 packaging/check.py
  create mode 100644 packaging/linux/README.md
@@ -347,10 +347,10 @@ index 00000000..e5f5af0b
 +[ -z "$link" ] || "$here/bin/codesign" -s - --force "$out"
 diff --git a/packaging/linux/bin/codesign b/packaging/linux/bin/codesign
 new file mode 100755
-index 00000000..267905d5
+index 00000000..531ab23b
 --- /dev/null
 +++ b/packaging/linux/bin/codesign
-@@ -0,0 +1,349 @@
+@@ -0,0 +1,350 @@
 +#!/usr/bin/env python3
 +"""Ad hoc signatures as macOS's codesign makes them, for the options that our builds use. PATH is a program or an app.
 +
@@ -565,7 +565,8 @@ index 00000000..267905d5
 +            parts[5] = blob(ENTITLEMENTS, entitlements)
 +            parts[7] = blob(ENTITLEMENTS_DER, der(0x70, der_value(1) + der_value(plistlib.loads(entitlements))))
 +        special = {slot: hashlib.sha256(content).digest() for slot, content in {1: info, 3: resources, **parts}.items() if content}
-+        name = (name or "%s-55554944%s" % (self.path.name, self.uuid.hex())).encode() + b"\0"
++        mark = self.uuid or hashlib.sha256(self.data[:self.limit]).digest()[:16]
++        name = (name or "%s-55554944%s" % (self.path.name, mark.hex())).encode() + b"\0"
 +        runtime = flags & RUNTIME
 +        slots, pages = max(special), (self.limit + PAGE - 1) // PAGE
 +        header = 96 if runtime else 88

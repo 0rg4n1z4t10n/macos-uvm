@@ -48,7 +48,7 @@ def check(tree, tracked):
         if entry["SPDX-FileCopyrightText"] == "see each file" and (tree / path).is_file() and not NOTICE.search((tree / path).read_text(errors="replace")):
             problems.append("%s: has lost its authors' notice" % path)
     adapted = {path: lines(tree / path) for path in others if path.endswith(CODE) and (tree / path).is_file()}
-    top = {path.split("/")[0] for path in tracked} | {"arm64-boot-test"}
+    top = {path.split("/")[0] for path in tracked} | {"arm64-boot-test", "packaging", "scripts"}
     for path in tracked:
         file = tree / path
         if path in others or not file.is_file() or path.endswith(TEXT) or path.startswith(("packaging/licenses/", "LICENSE")):

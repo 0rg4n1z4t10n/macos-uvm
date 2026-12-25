@@ -1,4 +1,4 @@
-From 933528defd74d16a185ea016cf2bfe2ae58a9ecc Mon Sep 17 00:00:00 2001
+From 518875631db216cb1309481ecc2b49d8025fad7a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:31:22 +0000
 Subject: [PATCH] Boot test: the app and its DMG are built on Linux
@@ -19,9 +19,9 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  arm64-boot-test/linux/README.md               |  17 +
  arm64-boot-test/linux/bin/clang               |  20 ++
  arm64-boot-test/linux/bin/codesign            | 300 +++++++++++++++++
- arm64-boot-test/linux/bin/hdiutil             |  61 ++++
+ arm64-boot-test/linux/bin/hdiutil             |  87 +++++
  arm64-boot-test/linux/bin/lipo                |  18 ++
- arm64-boot-test/linux/check/mac.sh            |  40 +++
+ arm64-boot-test/linux/check/mac.sh            |  43 +++
  arm64-boot-test/linux/check/values.py         |  15 +
  arm64-boot-test/linux/include/AppKit/AppKit.h | 227 +++++++++++++
  .../include/CommonCrypto/CommonCryptor.h      |   6 +
@@ -42,7 +42,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  arm64-boot-test/linux/setup.sh                |   8 +
  arm64-boot-test/linux/stubs.py                |  37 +++
  arm64-boot-test/linux/symbols.txt             |  49 +++
- 33 files changed, 1721 insertions(+), 161 deletions(-)
+ 33 files changed, 1750 insertions(+), 161 deletions(-)
  create mode 100644 arm64-boot-test/app/App.m
  delete mode 100644 arm64-boot-test/app/App.swift
  create mode 100644 arm64-boot-test/app/mac-check
@@ -982,14 +982,14 @@ index 00000000..7c66d2bb
 +    main()
 diff --git a/arm64-boot-test/linux/bin/hdiutil b/arm64-boot-test/linux/bin/hdiutil
 new file mode 100755
-index 00000000..54a47aba
+index 00000000..80af4138
 --- /dev/null
 +++ b/arm64-boot-test/linux/bin/hdiutil
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,87 @@
 +#!/usr/bin/env python3
 +"""hdiutil create -volname NAME -srcfolder FOLDER -ov -format UDZO FILE, on Linux.
 +
-+hostfs (vmm/hostbase), built for this machine and named by HOSTFS, writes the HFS+ volume. This packs it as a compressed disk image."""
++hostfs (vmm/hostbase), built for this machine and named by HOSTFS, writes a disk with an HFS+ volume. This packs the volume as a compressed disk image."""
 +import argparse
 +import os
 +import pathlib
@@ -1000,30 +1000,54 @@ index 00000000..54a47aba
 +import uuid
 +import zlib
 +
-+SECTOR, CHUNK = 512, 1 << 20
-+ZERO, ZLIB, END = 0, 0x80000005, 0xFFFFFFFF
++SECTOR, CHUNK, TABLE = 512, 1 << 20, 32
++IGNORED, ZLIB, END = 2, 0x80000005, 0xFFFFFFFF
++HFS = uuid.UUID("48465300-0000-11aa-aa11-00306543ecac")
 +
 +
 +def checksum(value):
-+    return struct.pack(">II", 2, 32) + struct.pack(">I", value).ljust(128, b"\0")
++    return struct.pack(">III", 2, 32, value).ljust(136, b"\0")
 +
 +
-+def pack(disk):
++def partitioned(volume):
++    """The disk that hdiutil makes around a volume: (name, first sector, content, whether anything is there)."""
++    size, first = len(volume) // SECTOR, 40
++    end = first + size
++    last = end + 2 + TABLE
++    name = uuid.uuid5(uuid.NAMESPACE_OID, "%08x" % zlib.crc32(volume))
++    table = (HFS.bytes_le + uuid.uuid5(name, "volume").bytes_le + struct.pack("<QQQ", first, end - 1, 0) + "disk image".encode("utf-16le")).ljust(TABLE * SECTOR, b"\0")
++
++    def header(here, other, at):
++        text = lambda crc: struct.pack("<8s4I4Q16sQ3I", b"EFI PART", 0x10000, 92, crc, 0, here, other, 34, end + 1, name.bytes_le, at, 128, 128, zlib.crc32(table))
++        return text(zlib.crc32(text(0))).ljust(SECTOR, b"\0")
++
++    guard = bytes(446) + bytes.fromhex("00feffffeefeffff") + struct.pack("<II", 1, last) + bytes(48) + b"\x55\xaa"
++    return [("Protective Master Boot Record (MBR : 0)", 0, guard, True), ("GPT Header (Primary GPT Header : 1)", 1, header(1, last, 2), True),
++            ("GPT Partition Data (Primary GPT Table : 2)", 2, table, True), (" (Apple_Free : 3)", 34, bytes(6 * SECTOR), False), ("disk image (Apple_HFS : 4)", first, volume, True),
++            (" (Apple_Free : 5)", end, bytes(2 * SECTOR), False), ("GPT Partition Data (Backup GPT Table : 6)", end + 2, table, True),
++            ("GPT Header (Backup GPT Header : 7)", last, header(last, 1, end + 2), True)]
++
++
++def pack(volume):
 +    """The file's bytes: compressed runs, a property list that says where each one belongs, and the trailer."""
-+    data, runs, whole = bytearray(), b"", 0
-+    for at in range(0, len(disk), CHUNK):
-+        part = disk[at:at + CHUNK]
-+        whole = zlib.crc32(part, whole)
-+        packed = b"" if not any(part) else zlib.compress(part, 9)
-+        runs += struct.pack(">IIQQQQ", ZLIB if packed else ZERO, 0, at // SECTOR, len(part) // SECTOR, len(data), len(packed))
-+        data += packed
-+    sectors = len(disk) // SECTOR
-+    runs += struct.pack(">IIQQQQ", END, 0, sectors, 0, len(data), 0)
-+    table = b"mish" + struct.pack(">IQQQII24x", 1, 0, sectors, 0, CHUNK // SECTOR + 8, 0) + checksum(whole) + struct.pack(">I", len(runs) // 40) + runs
-+    listing = plistlib.dumps({"resource-fork": {"blkx": [{"Attributes": "0x0050", "CFName": "whole disk (GPT : 0)", "Data": table, "ID": "0", "Name": "whole disk (GPT : 0)"}], "plst": []}})
-+    name = uuid.uuid5(uuid.NAMESPACE_OID, "%08x" % whole).bytes
-+    trailer = b"koly" + struct.pack(">IIIQQQQQII", 4, 512, 1, 0, 0, len(data), 0, 0, 1, 1) + name + checksum(zlib.crc32(data)) + struct.pack(">QQ120x", len(data), len(listing)) \
-+        + checksum(zlib.crc32(struct.pack(">I", whole))) + struct.pack(">IQ12x", 1, sectors)
++    data, parts, sums, sectors = bytearray(), [], b"", 0
++    for number, (name, first, content, used) in enumerate(partitioned(volume)):
++        runs, crc, size = b"", 0, len(content) // SECTOR
++        for at in range(0, len(content), CHUNK):
++            part = content[at:at + CHUNK]
++            if used and any(part):
++                packed, crc, kind = zlib.compress(part, 9), zlib.crc32(part, crc), ZLIB
++            else:
++                packed, kind = b"", IGNORED
++            runs += struct.pack(">IIQQQQ", kind, 0, at // SECTOR, len(part) // SECTOR, len(data), len(packed))
++            data += packed
++        runs += struct.pack(">IIQQQQ", END, 0, size, 0, 0, 0)
++        table = b"mish" + struct.pack(">IQQQII24x", 1, first, size, 0, CHUNK // SECTOR + 8, number) + checksum(crc) + struct.pack(">I", len(runs) // 40) + runs
++        parts.append({"Attributes": "0x0050", "CFName": name, "Data": table, "ID": str(number - 1), "Name": name})
++        sums += struct.pack(">I", crc)
++        sectors += size
++    listing = plistlib.dumps({"resource-fork": {"blkx": parts, "plst": [{"Attributes": "0x0050", "Data": bytes(1032), "ID": "0", "Name": ""}]}})
++    trailer = b"koly" + struct.pack(">IIIQQQQQ160xQQ120x", 4, 512, 1, 0, 0, len(data), 0, 0, len(data), len(listing)) + checksum(zlib.crc32(sums)) + struct.pack(">IQ12x", 1, sectors)
 +    assert len(trailer) == 512
 +    return bytes(data) + listing + trailer
 +
@@ -1042,7 +1066,9 @@ index 00000000..54a47aba
 +        spec, disk = pathlib.Path(folder, "spec"), pathlib.Path(folder, "disk")
 +        spec.write_text("volume\t%s\ntree\t%s\t/\tall\n" % (given.volname, given.srcfolder.resolve()))
 +        subprocess.run([os.environ["HOSTFS"], "image", spec, disk], check=True, stdout=subprocess.DEVNULL)
-+        given.file.write_bytes(pack(disk.read_bytes()))
++        whole = disk.read_bytes()
++        first, last = struct.unpack_from("<QQ", whole, 2 * SECTOR + 32)
++        given.file.write_bytes(pack(whole[first * SECTOR:(last + 1) * SECTOR]))
 +
 +
 +if __name__ == "__main__":
@@ -1073,10 +1099,10 @@ index 00000000..607cdd6d
 +sys.exit("lipo: no arm64 in %s" % sys.argv[3])
 diff --git a/arm64-boot-test/linux/check/mac.sh b/arm64-boot-test/linux/check/mac.sh
 new file mode 100755
-index 00000000..4202587f
+index 00000000..96c79215
 --- /dev/null
 +++ b/arm64-boot-test/linux/check/mac.sh
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,43 @@
 +#!/bin/bash
 +# mac.sh DMG OUT: checks on a Mac what linux/ made: our declarations against Apple's, and the disk image, signatures and window of DMG. Pictures and notes go to OUT.
 +set -uo pipefail
@@ -1090,7 +1116,7 @@ index 00000000..4202587f
 +  "$t/values" > "$t/values.txt" && say "values: $(tail -1 "$t/values.txt")" || { cat "$t/values.txt"; no "some values aren't Apple's: $(tr '\n' ' ' < "$t/values.txt")"; }
 +else grep error: "$t/values.txt" | head; no "the list of values doesn't compile"; fi
 +
-+code() { objdump -d --no-show-raw-insn "$1" | sed '1,/^Disassembly/d; s/^ *[0-9a-f]*: *//'; }
++code() { objdump -d --no-show-raw-insn "$1" | sed '1,/^Disassembly/d; s/^ *[0-9a-f]*: *//; s/0x[0-9a-f]* <\([^+>]*\)[^>]*>/<\1>/; s/^[0-9a-f]* </</'; }
 +for f in src/*.m src/vmm.c src/probe.c src/aes.c gfx/gfx.m window/*.m window/where.c app/App.m; do
 +  arc=(); case $f in *.m) arc=(-fobjc-arc) ;; esac
 +  flags=(-arch arm64 -mmacosx-version-min=15.0 -Ipci -O2 -w '-DVERSION="x"' ${arc[@]+"${arc[@]}"} -c "$f")
@@ -1100,8 +1126,11 @@ index 00000000..4202587f
 +  else no "$f: $(diff "$t/apple.s" "$t/ours.s" | grep -c '^[<>]') lines of code differ"; diff "$t/apple.s" "$t/ours.s" | head -300 > "$out/$(basename "$f").diff"; fi
 +done
 +
-+hdiutil verify -quiet "$dmg" || no "hdiutil verify"
-+at=$t/dmg; hdiutil attach -quiet -nobrowse -readonly -mountpoint "$at" "$dmg" || { no "the disk image can't be opened"; exit 1; }
++hdiutil verify "$dmg" > "$t/log" 2>&1 || no "hdiutil verify: $(tail -3 "$t/log")"
++at=$t/dmg; hdiutil attach -nobrowse -readonly -mountpoint "$at" "$dmg" > "$t/log" 2>&1 || {
++  no "the disk image can't be opened: $(tail -3 "$t/log")"
++  7z x -y -o"$t/7z" "$dmg" > "$t/log" 2>&1 && at="$t/7z/macOS Boot Test" || exit 1
++}
 +app=$at/macOS\ Boot\ Test.app
 +codesign --verify --deep --strict --verbose=2 "$app" 2>&1 | tail -3 | tee -a "$out/result.txt"; codesign --verify --deep --strict "$app" || no "codesign --verify"
 +codesign -d --entitlements - "$app/Contents/Helpers/uvm-boot-test" 2>&1 | grep -q com.apple.security.hypervisor && say "the entitlement is there" || no "the entitlement is missing"
@@ -1114,7 +1143,7 @@ index 00000000..4202587f
 +for p in uvm-window uvm-where hello; do "$tool/$p" --ready > "$out/$p.txt" 2>&1 & pid=$!; sleep 3; kill $pid 2> /dev/null; wait $pid 2> /dev/null; grep -q dyld "$out/$p.txt" && no "$p doesn't start: $(head -3 "$out/$p.txt")"; done
 +"$app/Contents/MacOS/BootTest" --picture "$out/window.png" > "$out/window.txt" 2>&1 & pid=$!; for _ in $(seq 20); do kill -0 $pid 2> /dev/null || break; sleep 1; done; kill $pid 2> /dev/null
 +[ -s "$out/window.png" ] && say "the window opens" || no "the window: $(head -5 "$out/window.txt")"
-+hdiutil detach -quiet "$at"
++hdiutil detach -quiet "$at" 2> /dev/null
 +[ $bad = 0 ] && say "all right" || say "not all right"
 +exit $bad
 diff --git a/arm64-boot-test/linux/check/values.py b/arm64-boot-test/linux/check/values.py
@@ -1140,7 +1169,7 @@ index 00000000..a57064d7
 +print('    printf("%d compared, %d wrong\\n", all, wrong);\n    return wrong != 0;\n}')
 diff --git a/arm64-boot-test/linux/include/AppKit/AppKit.h b/arm64-boot-test/linux/include/AppKit/AppKit.h
 new file mode 100644
-index 00000000..d79bcb86
+index 00000000..afe71731
 --- /dev/null
 +++ b/arm64-boot-test/linux/include/AppKit/AppKit.h
 @@ -0,0 +1,227 @@
@@ -1353,7 +1382,7 @@ index 00000000..d79bcb86
 +
 +@interface NSColor : NSObject
 +@property (class, readonly, strong) NSColor *blackColor, *clearColor, *textColor;
-+@property (readonly) CGColorRef CGColor;
++@property (readonly) CGColorRef CGColor __attribute__((objc_returns_inner_pointer));
 ++ (NSColor *)colorWithSRGBRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:(CGFloat)a;
 +- (void)setFill;
 +@end
@@ -1365,7 +1394,7 @@ index 00000000..d79bcb86
 +@end
 +
 +@interface NSBitmapImageRep : NSObject
-+@property (readonly) unsigned char *bitmapData;
++@property (readonly) unsigned char *bitmapData __attribute__((objc_returns_inner_pointer));
 +- (instancetype)initWithCGImage:(CGImageRef)i;
 +- (instancetype)initWithBitmapDataPlanes:(unsigned char **)p pixelsWide:(NSInteger)w pixelsHigh:(NSInteger)h bitsPerSample:(NSInteger)b samplesPerPixel:(NSInteger)s hasAlpha:(BOOL)a
 +                                isPlanar:(BOOL)l colorSpaceName:(NSString *)c bytesPerRow:(NSInteger)r bitsPerPixel:(NSInteger)x;
@@ -1484,7 +1513,7 @@ index 00000000..53940041
 +#pragma clang arc_cf_code_audited end
 diff --git a/arm64-boot-test/linux/include/Foundation/Foundation.h b/arm64-boot-test/linux/include/Foundation/Foundation.h
 new file mode 100644
-index 00000000..fe457517
+index 00000000..00174709
 --- /dev/null
 +++ b/arm64-boot-test/linux/include/Foundation/Foundation.h
 @@ -0,0 +1,305 @@
@@ -1752,7 +1781,7 @@ index 00000000..fe457517
 +@property (readonly) int processIdentifier, terminationStatus;
 +@property (readonly, getter=isRunning) BOOL running;
 +@property (copy) void (^terminationHandler)(NSTask *);
-+- (BOOL)launchAndReturnError:(NSError **)e;
++- (BOOL)launchAndReturnError:(out NSError **)e;
 +- (void)waitUntilExit;
 +- (void)terminate;
 +@end
