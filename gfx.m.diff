@@ -1,0 +1,57 @@
+1095,1096c1095,1096
+< 	adrp	x20, <_set_mode>
+< 	ldr	w8, [x20]
+---
+> 	adrp	x19, <_set_mode>
+> 	ldr	w8, [x19]
+1099,1102c1099,1102
+< 	str	w8, [x20]
+< 	adrp	x19, <_set_mode>
+< 	add	x19, x19, #0x0
+< 	ldr	x0, [x19, x8, lsl #3]
+---
+> 	str	w8, [x19]
+> 	adrp	x20, <_set_mode>
+> 	add	x20, x20, #0x0
+> 	ldr	x0, [x20, x8, lsl #3]
+1106,1108c1106,1109
+< 	ldr	w8, [x20]
+< 	cbz	w0, <___add_display_block_invoke_2>
+< 	add	w8, w8, #0x1
+---
+> 	ldr	w9, [x19]
+> 	mov	x8, x9
+> 	tbz	w0, #0x0, <___add_display_block_invoke_2>
+> 	add	w8, w9, #0x1
+1110,1111c1111,1112
+< 	str	w8, [x20]
+< 	ldr	x0, [x19, x8, lsl #3]
+---
+> 	str	w8, [x19]
+> 	ldr	x0, [x20, x8, lsl #3]
+1115c1116,1117
+< 	ldr	w8, [x20]
+---
+> 	ldr	w9, [x19]
+> 	mov	x8, x9
+1117c1119
+< 	add	w8, w8, #0x1
+---
+> 	add	w8, w9, #0x1
+1119,1120c1121,1122
+< 	str	w8, [x20]
+< 	ldr	x0, [x19, x8, lsl #3]
+---
+> 	str	w8, [x19]
+> 	ldr	x0, [x20, x8, lsl #3]
+1124c1126
+< 	ldr	w8, [x20]
+---
+> 	ldr	w8, [x19]
+1128,1130c1130,1131
+< 	str	w8, [x20]
+< 	b	<___add_display_block_invoke_2>
+< 	ldr	x19, [x19, w8, uxtw #3]
+---
+> 	str	w8, [x19]
+> 	ldr	x19, [x20, w8, uxtw #3]

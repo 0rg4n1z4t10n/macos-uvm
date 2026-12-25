@@ -1,0 +1,26 @@
+values: 129 compared, 0 wrong
+src/base.m: the same code
+src/devices.m: the same code
+src/fetch.m: the same code
+src/image.m: the same code
+src/main.m: the same code
+src/start.m: the same code
+src/vmm.c: the same code
+src/probe.c: the same code
+src/aes.c: the same code
+WRONG: gfx/gfx.m: 39 lines of code differ
+window/draw.m: the same code
+window/guest.m: the same code
+window/hello.m: the same code
+WRONG: window/host.m: 2 lines of code differ
+window/where.c: the same code
+app/App.m: the same code
+--validated:/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/tmp.JX8B58wFI1/dmg/macOS Boot Test.app/Contents/Helpers/uvm-window
+/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/tmp.JX8B58wFI1/dmg/macOS Boot Test.app: valid on disk
+/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/tmp.JX8B58wFI1/dmg/macOS Boot Test.app: satisfies its Designated Requirement
+the entitlement is there
+Signed: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/tmp.JX8B58wFI1/signed.app
+the hypervisor answers as it does for our Mac builds
+uvm-draw metal: 0 right, 0 wrong
+the window opens
+not all right

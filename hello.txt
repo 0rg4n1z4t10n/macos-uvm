@@ -1,0 +1,27 @@
+connected, 1 screens
+screen {{0, 0}, {1024, 768}}
+window 24 visible 1, 24 windows in all
+  29 hello layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  28 hello layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  27 hello layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  24 hello layer 0 {    Height = 328;    Width = 480;    X = 100;    Y = 340;}
+  23 TextInputSwitcher layer 2147483628 {    Height = 100;    Width = 247;    X = 388;    Y = 316;}
+  22 CursorUIViewService layer 0 {    Height = 54;    Width = 54;    X = 0;    Y = 268;}
+  21 Finder layer 0 {    Height = 54;    Width = 54;    X = 0;    Y = 268;}
+  19 Spotlight layer 25 {    Height = 24;    Width = 31;    X = 813;    Y = 0;}
+  18 TextInputMenuAgent layer 25 {    Height = 24;    Width = 36;    X = 0;    Y = 0;}
+  17 Window Server layer 24 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  16 Finder layer -2147483603 {    Height = 768;    Width = 1024;    X = 0;    Y = 0;}
+  15 Finder layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  14 Finder layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  13 Finder layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  12 Finder layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  11 Control Center layer 25 {    Height = 24;    Width = 34;    X = 844;    Y = 0;}
+  10 Control Center layer 25 {    Height = 24;    Width = 146;    X = 878;    Y = 0;}
+  8 Dock layer -2147483624 {    Height = 768;    Width = 1024;    X = 0;    Y = 0;}
+  7 Dock layer 20 {    Height = 768;    Width = 1024;    X = 0;    Y = 0;}
+  6 Dock layer 20 {    Height = 768;    Width = 1024;    X = 0;    Y = 0;}
+  26 hello layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  3 Window Server layer 2147483630 {    Height = 23;    Width = 17;    X = 6;    Y = 6;}
+  25 Window Server layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  2 Window Server layer -2147483626 {    Height = 768;    Width = 1024;    X = 0;    Y = 0;}
