@@ -299,11 +299,17 @@ test_confined(void)
 	for (size_t i = 0; i < sizeof(bad) / sizeof(*bad); i++) {
 		size_t n = strlen(bad[i]) + 1;
 
-		CHECK(look(g, 1, bad[i]) == 0 && errno == EINVAL);
+		if (i == 1 || i == 2)
+			CHECK(look(g, 1, bad[i]) == 1);
+		else
+			CHECK(look(g, 1, bad[i]) == 0 && errno == EINVAL);
 		CHECK(call(g, UNLINK, 1, bad[i], n, NULL, 0) == EINVAL && call(g, RMDIR, 1, bad[i], n, NULL, 0) == EINVAL);
 		CHECK(call(g, MKDIR, 1, made, 8, bad[i], n) == EINVAL && call(g, CREATE, 1, made, 16, bad[i], n) == EINVAL);
 		CHECK(rename_it(g, 1, "d", 1, bad[i], 0) == EINVAL && rename_it(g, 1, bad[i], 1, "x", 0) == EINVAL);
 	}
+	CHECK((d = look(g, 1, "d")) > 1 && look(g, d, ".") == d && look(g, d, "..") == 1);
+	host_file("file", "x");
+	CHECK(look(g, look(g, 1, "file"), ".") == 0 && errno == ENOTDIR);
 	CHECK((link = look(g, 1, "link")) != 0 && S_ISLNK(REPLY(g, struct fentry)->attr.mode));
 	CHECK(look(g, link, "secret") == 0 && errno == ENOTDIR);
 	CHECK(open_it(g, OPENDIR, link, 0, &fh) == ENOTDIR && open_it(g, OPEN, link, 0, &fh) == ELOOP);

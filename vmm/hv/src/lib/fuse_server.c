@@ -920,6 +920,8 @@ do_init(struct request *r)
 		return (EINVAL);
 	if (in->major < FUSE_MAJOR || (in->major == FUSE_MAJOR && in->minor < FUSE_LEAST_MINOR))
 		return (EPROTO);
+	if (fs->opt.trace)
+		fprintf(stderr, "uvm-vmm: fs init: the guest speaks %u.%u, flags %#x, readahead %u\r\n", in->major, in->minor, in->flags, in->max_readahead);
 	o = reply(r, sizeof(*o));
 	o->major = FUSE_MAJOR;
 	o->minor = FUSE_MINOR;
@@ -950,12 +952,45 @@ lookup(struct request *r, const struct at *at, struct entry_out *e, struct node 
 	return (enter(r->fs, r->node, at->name, &st, e, got));
 }
 
+/* macOS asks for a folder by "." as well. */
+static int
+lookup_dots(struct request *r, bool up)
+{
+	struct fuse_server *fs = r->fs;
+	struct node *n = r->node;
+	struct stat st;
+	int e;
+
+	if (n->type != S_IFDIR)
+		return (ENOTDIR);
+	pthread_mutex_lock(&fs->lock);
+	if (up && n != fs->root)
+		n = n->places[0].dir;
+	n->refs++;
+	pthread_mutex_unlock(&fs->lock);
+	if ((e = node_stat(fs, n, &st)) == 0) {
+		struct entry_out *o = reply(r, sizeof(*o));
+
+		pthread_mutex_lock(&fs->lock);
+		if (n->lookups++ == 0)
+			n->refs++;
+		pthread_mutex_unlock(&fs->lock);
+		o->nodeid = n->id;
+		fill_entry(fs, &st, o);
+	}
+	node_put(fs, n);
+	return (e);
+}
+
 static int
 do_lookup(struct request *r)
 {
+	const char *name = (const char *)r->arg;
 	struct at at;
 	int e;
 
+	if ((r->arg_len == 2 && strcmp(name, ".") == 0) || (r->arg_len == 3 && strcmp(name, "..") == 0))
+		return (lookup_dots(r, name[1] == '.'));
 	if ((e = next_name(r, at.name)) != 0 || (e = open_dir(r->fs, r->node, &at)) != 0)
 		return (e);
 	e = lookup(r, &at, reply(r, sizeof(struct entry_out)), NULL);
