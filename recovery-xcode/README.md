@@ -121,6 +121,14 @@ Next session, run 51729042549, logs on `vmm-logs/51729042549-xcode`, a Mac about
 | 728 | what `backboardd` waits for then | itself, see below |
 | 728 | `readonly-disks.patch` | no more I/O errors, 421 before |
 | 730 | reading the iOS runtime's disk on this Mac beside the running VM | 9 to 25 ms for each 64 KB, 2 to 7 MB/s, through `/dev/rdiskN` and `/dev/diskN` alike |
+| 746 | a profile of the VM while iOS starts (`UVM_VMM_PROF`, `vmm/tools/kprof.py`) | each small read from the iOS disk stopped a virtual processor for 21 ms, 1,391 times in the first minute: `UVM_VMM_READ_NOW` reads on it, even from the Mac's slow disk. `reads-side-by-side.patch` |
+| 752 | the same with that patch, first 6 minutes | the disk is 2 % of the time; see "Where the time goes" |
+| 756 | after `purge` on the Mac | the Simulator gives up: `launchd failed to respond`, 60 s; `simboot.sh` tries three times now |
+| 759 | the first iPhone of a normal user, 245 services off, 3 processors, 5 GB | home screen complete with widgets, after 12 to 17 min |
+| 769 | what `diagnosticd` and `appprotectiond` do all the time then | clients call three of the services that are off (`com.apple.dmd`, `com.apple.geod`, `com.apple.navigationService`) 270 times a second, 68,000 log lines in 40 s. They're on again |
+| 771 | with those three, 4 processors, 6 GB | the calls are gone. From 640 to 750 s the VM is three quarters idle while `lsd` registers apps and extensions one by one, because iOS has another path than on the Mac, where this iPhone started first; its widgets are drawn again after that |
+| 771 | app and tests built beside the starting iPhone | 532 s, against 144 to 256 s without one. So build first |
+| 778 | iOS mounted at the Mac's path in the VM | not possible: `/Library` is a link to `/System/Volumes/Data/Library` there, so programs see that path. `guest/firststart.sh` starts the iPhone once in the VM instead |
 
 **The Simulator must not run as root.** iOS's `backboardd` answers questions about accessibility settings. If a program isn't
 the normal user, it asks `backboardd` "as mobile", and in a Simulator of root's `backboardd` isn't either, so its
@@ -131,17 +139,30 @@ name has the same cause. `guest/user.sh` runs commands as a user `runner`, made 
 
 ### Where the time goes
 
-The largest cost found is the VM's memory, not Recovery: the first write to
-each fresh 4 KB page takes about 0.7 ms (68 s for 400 MB; the host takes 0.9 s),
-and memory used before is fast. `guest/bench.sh` measures it.
+Not in iOS and not in Recovery, but in leaving the VM. GitHub's Intel Mac is a VM itself, so each time our VM needs its
+monitor (an exit) two hypervisors take turns. Profile 752, minutes 2 to 4 of an iPhone's start, 4 processors:
 
-The runner is itself a VM, so this is a VM in a VM with 4 virtual CPUs. The
-first start of a device takes 3 min on the runner's full macOS. While iOS was
-starting in our VM, `ps` showed iOS's `diagnosticd` at 80 to 96 % of a CPU,
-Recovery's own `diagnosticd` at 10 to 31 %, iOS's `lsd` (registering apps) at 20
-to 40 %, `CoreSimulatorBridge` at 10 to 21 %. Drawing (`backboardd` and
-`SimRenderServer`) took 60 to 85 % while the boot animation ran on a new
-device and 1 to 3 % later. So a log stream costs more than drawing.
+| What | Share of the processors' time |
+|---|---|
+| setting the APIC's timer, 730 times a second at three exits each, mostly at the end of a thread's 10 ms | 37 % |
+| copying pages that iOS's programs write to (copy on write), into memory the VM uses for the first time | 21 % |
+| zeroing new pages | 10 % |
+| programs themselves | 10 % |
+| checking the signatures of pages (SHA-256) | 5 % |
+| interrupts between processors | 3 % |
+| disk | 2 % |
+
+An exit costs 0.1 to 0.2 ms when the Mac is calm and up to 1 ms when all processors want one. So 90 to 97 % of the time
+`ps` shows for iOS's programs is "system" time. On a real Mac an exit takes some microseconds, and none of this should show; nobody has
+measured that yet. What helps on GitHub's Macs:
+
+- **Fewer programs:** `tools/ios-off.txt` and `ios-off-more.txt` leave out 242 of iOS's 360 services. A service whose clients never give up must stay; `log show` in the Simulator with `failed lookup` finds them.
+- **Memory that was used before is fast,** so the build should come before the iPhone. 4 processors are faster than 3.
+- **7 GB at most:** with 9 GB the runner's 14 GB run out, and its Mac falls silent.
+- **An iPhone that has started in a VM before,** see 771.
+- GitHub's own programs (an updater of its virtualization software that calls `diskutil` in a loop) take most of one of the Mac's 4 processors on the Mac of this session.
+
+`guest/bench.sh` measures the first use of memory: 68 s for 400 MB, against 0.9 s on the Mac.
 
 Problems on the way that weren't Xcode's:
 
