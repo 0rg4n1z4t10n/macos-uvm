@@ -4,12 +4,17 @@ name: GitHub runner in macOS Recovery
 # of macOS Recovery, booted in uvm-vmm. A push that changes
 # runner/recovery/ci/start opens a live session that runs
 # runner/recovery/live/NNN.sh as they are pushed. It waits on Linux until no
-# boot job and no other stream needs a Mac, and gives way if one comes first.
+# boot job and no other stream needs a Mac, and gives way if one comes first:
+# it then starts itself again as the next round, and from round 3 on keeps its place.
 on:
   push:
     branches: [claude/project-thread-b2nk1c]
     paths: [runner/recovery/ci/start]
   workflow_dispatch:
+    inputs:
+      round:
+        description: How many times this session has waited for a Mac so far, plus one
+        default: '1'
 
 permissions:
   contents: read
@@ -37,7 +42,7 @@ jobs:
           ref: ${{ env.VMM_REF }}
           path: vmm-src
       - run: |
-          git -C vmm-src apply "$PWD/runner/recovery/ci/vmm.patch"
+          git -C vmm-src apply "$PWD/runner/recovery/ci/vmm.patch" "$PWD/runner/recovery/ci/agent.patch"
           cd vmm-src && vmm/ci/check.sh --strict vmm/hv/Makefile vmm/guest/Makefile
 
   firmware:
@@ -86,9 +91,10 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - run: runner/recovery/ci/turn.sh "$GITHUB_RUN_ID"
+      - run: runner/recovery/ci/turn.sh "$GITHUB_RUN_ID" "$ROUND"
         env:
           GH_TOKEN: ${{ github.token }}
+          ROUND: ${{ inputs.round || '1' }}
 
   live:
     name: runner (ask ${{ matrix.ask }})
@@ -126,7 +132,7 @@ jobs:
         run: |
           git init -q osx-kvm
           git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
-          git -C "$VMM/.." apply "$GITHUB_WORKSPACE/runner/recovery/ci/vmm.patch"
+          git -C "$VMM/.." apply "$GITHUB_WORKSPACE/runner/recovery/ci/vmm.patch" "$GITHUB_WORKSPACE/runner/recovery/ci/agent.patch"
           make -C "$VMM/hv" -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
           make -C "$VMM/guest" > guest-make.log 2>&1 || { tail -30 guest-make.log; exit 1; }
       - name: Scripts from runner/recovery/live

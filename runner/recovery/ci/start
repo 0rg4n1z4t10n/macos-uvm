@@ -1,2 +1,2 @@
 first=019
-# 3: after giving way to a boot session, on the fast-boot defaults
+# 4: agent socket hand-over fix; rounds instead of ending when giving way
