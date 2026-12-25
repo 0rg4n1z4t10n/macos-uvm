@@ -1757,7 +1757,7 @@ do_fallocate(struct request *r)
 		e = ENOTSUP;
 	else if (fstat(h->fd, &st) != 0 || ((uint64_t)st.st_size < in->offset + in->length &&
 	    ftruncate(h->fd, (off_t)(in->offset + in->length)) != 0))
-		e = errno;
+		e = errno == EINVAL ? EBADF : errno;	/* what macOS says of a file open to read */
 #endif
 	handle_put(r->fs, h);
 	return (e);
