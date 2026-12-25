@@ -118,6 +118,56 @@ for the first use of a page there; on the quick Mac 36 to 38 ms and 1.35 to 1.9 
 
 A start that waits for a layer that never comes gives its first command after 15 s (`509-lost2.log`): the agent holds commands back for up to 13 s.
 
+The disk image with hashes for the code only and a shorter list of what to read in advance (`c4df134`), against the one before, taking turns on another ordinary Mac (`513.log` on
+`vmm-logs/51657793070-kernel`): 2.49, 2.59, 2.83, 2.84, 4.00, median **2.83**, against 2.74, 2.94, 3.03, 3.07, 3.72, median 3.03; quicker in four of five rounds, and 17,569 first uses of a page instead of 19,534.
+
+### Four more cuts, and what the start waits for
+
+`515.log` on `vmm-logs/51657793070-kernel`. Pages as below; then five rounds of all four against the product's set, on a Mac that went from quick to slow meanwhile (38 to 54 ms).
+
+| On top of the product's set | Pages | First command, s, one start |
+|---|---|---|
+| Nothing | 17,569 | |
+| Page tables that `vstart()` zeroes, left as they are (`UVM_VMM_FRESH_TABLES=1`) | 17,489 | 2.41 |
+| The start's own code kept (`UVM_VMM_KEEP_KLD=1`), without its 80 messages to every processor | 17,651 | 2.37 |
+| Two log buffers per processor (`lq_nslots=2`) | 17,308 | 2.25 |
+| 256 MB of page structs at the start (`UVM_VMM_LOWMEM=256`) | 16,438 | 3.48 |
+| All four | 16,319 | 2.86; then 2.55, 2.93, 3.12, 3.23, 3.61 against 2.21, 2.79, 3.28, 4.77, 6.06 |
+
+No clear gain: median 3.12 against 3.28. In the trace (`514.log`) `removeKextBootstrap()` hides the reason. While it gives the start's code back, AppleRTC reads the VM's clock chip: about 1,500
+bytes, two exits each, 990 of them the register that says whether an update is under way. `IOKitInitializeTime()` waits for that driver (`IORTC`) right after, so without the first the start waits for the second.
+`UVM_VMM_CLOCK_LATER=1` takes that wait out, and process 1 sets the time from `uvm.clock`. BSD's own setup comes next, 0.3 s in a row on one processor, most of it first uses: disk buffer headers 0.08,
+network buffers 0.08, name cache 0.04.
+
+All that together, `cut` in `trace.sh`: no wait for the clock, the start's own code kept, two log buffers per processor, 1 MB for the state after a panic not zeroed (`UVM_VMM_FRESH_PANIC=1`),
+64 MB for network buffers (`mbuf_pool=64`) and 1,024 disk buffers. `521.log` on `vmm-logs/51671074067-kernel`, a slow Mac (49 to 56 ms, 2.0 to 3.3 µs), taking turns:
+
+| | First command, s | Median | Pages |
+|---|---|---|---|
+| The product's set | 3.88, 3.28, 3.99, 5.74, 4.81 | 3.99 | 17,318 with the clock's wait out |
+| `cut` | 3.54, 3.44, 3.39, 3.66, 3.69 | **3.54** | 16,780 |
+
+Where it comes from: between the fourth processor and the disk buffers, where the start's code goes back, the product's set takes 0.35, 0.52, 0.91, 1.22 and 1.36 s, `cut` 0.21 to 0.26 each time. The slow
+starts of the product's set are slow there. The time in the VM is right (`date` and `kern.boottime` within the second).
+
+### The kernel that is ready from the last start
+
+Before the kernel runs, our VMM copied the collection (0.07 to 0.09 s on a quick Mac), then shortened, fixed up and changed it (0.05 to 0.06), the same way each time. `UVM_VMM_READY=FILE` keeps what comes out,
+51 MB, and the next start maps the file privately in place of that memory (`firmware/ready.c`). The file's key holds everything that the content depends on; another collection, setting or VMM makes it again.
+`523.log` on `vmm-logs/51671074067-kernel`, a Mac with 37 to 43 ms and 1.5 to 3.7 µs, taking turns:
+
+| | First command, s | Median | From the start of the VMM to the prepared kernel, s |
+|---|---|---|---|
+| The product's set | 6.86, 3.42, 3.20, 4.25, 3.01 | 3.42 | 0.22, 0.19, 0.18, 0.48, 0.19 |
+| With the kept kernel | 4.07, 2.90, 2.95, 2.67, 2.82 | **2.90** | 0.05, 0.07, 0.04, 0.05, 0.05 |
+
+### Page tables for memory that nothing uses
+
+The region for the library cache is 32 GB less 32 MB. For process 1, `pmap_nest()` makes one page of tables for each whole GB of it, but one for each 2 MB of what's left: 496 pages, one after the other, 0.06 to 0.1 s.
+The cache and its largest slide end within 9 GB. `UVM_VMM_WHOLE_NEST=1` ends the region after 31 GB: 15,848 first uses of a page instead of 16,780 (`524-lost2.log`, one start). Half the page structs at the
+start (`UVM_VMM_LOWMEM=256`) gives 15,258. With both and the kept kernel, one round on a quick Mac: 2.20 s, against 2.30 without the three and 2.54 for the product's set.
+Without AppleRTC altogether the kernel stops before process 1.
+
 ### What the smaller tables cost a long job
 
 `511.log`, the same Mac, two starts each.
@@ -129,6 +179,11 @@ A start that waits for a layer that never comes gives its first command after 15
 
 The kernel makes buffer headers one at a time while it has fewer than `kern.maxnbuf`, so starting with few costs nothing once process 1 has raised the limit (`raise_buffers()` in
 `vmm/guest/init.c`). An eighth of the page buckets makes reading a file that is in memory half as fast: 200 MB in 0.037 to 0.054 s instead of 0.018 to 0.035.
+
+A quarter of the buckets instead of an eighth (`516.log` on `vmm-logs/51657793070-kernel`), five starts each on two ordinary Macs, 200 MB read from memory eight times in each: 0.030, 0.024, 0.034, 0.024, 0.037 s in the
+middle with an eighth, 0.037, 0.035, 0.025, 0.034, 0.036 with a quarter; first command 2.43 to 4.71 s against 2.44 to 4.45. No difference in either, so an eighth stays.
+
+Five programs that fill and lock 500 MB each at once (`517.log`): all five get it, 3,757 MB wired of 4 GB. The agent's next answers take 18.6, 17.2, 13.9, 7.1 and 9.7 s, then 0.2 s again: the VM comes back by itself.
 
 ### Pages that each change saves
 

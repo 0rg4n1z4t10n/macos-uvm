@@ -17,6 +17,7 @@
  *   dir GUEST_FOLDER [MODE]
  *   link GUEST_FILE TARGET
  *   drop GUEST_PATH
+ *   owner root                        from here on everything taken belongs to root, for a source mounted without owners
  *
  * The disk has one HFS+ volume, which macOS's kernel can start from and which is simple enough to be
  * written in one pass: every file is one run of blocks. The same input gives the same bytes. */
@@ -65,10 +66,12 @@ struct item {
 	uint64_t size, mtime, inode, host_size, tail_at, page_at;
 	uint32_t id, uid, gid, block, children;
 	mode_t mode;
+	bool restricted;
 };
 
 static char volume[256] = "uvm";
 static struct item *root;
+static bool all_root;
 static bool changed_cache;      /* an image with changed code of Apple's says so, in /usr/local/uvm/changed and in what's printed */
 static uint64_t skipped_private, skipped_names, nfiles, nfolders, nlinks;
 
@@ -152,8 +155,11 @@ static bool plain(const char *name)
 static void take_stat(struct item *i, const struct stat *st)
 {
 	i->mode = st->st_mode;
-	i->uid = st->st_uid;
-	i->gid = st->st_gid;
+	i->uid = all_root ? 0 : st->st_uid;
+	i->gid = all_root ? 0 : st->st_gid;
+#ifdef SF_RESTRICTED
+	i->restricted = st->st_flags & SF_RESTRICTED;
+#endif
 	i->mtime = MTIME_NS(*st);
 	i->inode = st->st_ino;
 	i->size = i->host_size = S_ISREG(st->st_mode) ? (uint64_t)st->st_size : 0;
@@ -371,8 +377,8 @@ static bool read_at(int fd, void *to, size_t len, uint64_t at)
  * With CACHE_HASHES=later dyld is shown a signature of one page, the file's last as dyld wants it, which covers only
  * itself. The full one is in front of it, for uvm-pid1 to hand to the kernel beside the start, and reaches up to it. The
  * ranges don't overlap, so the kernel takes both. The last page ends with where the full one is and how long.
- * CACHE_HASHES=all,later does both. The kernel maps a cache like this only with the boot argument
- * cs_enforcement_disable=1, and until then kills programs with CS_ENFORCEMENT that need a page without a hash. */
+ * CACHE_HASHES=all,later does both. The kernel maps a cache like this only while the VMM has its check off
+ * (cache_check_off() in kcboot.c), and until it has the full one kills programs with CS_ENFORCEMENT that need a page without a hash. */
 static uint64_t code_pages(const uint8_t *head, uint64_t pages)
 {
 	uint64_t end = 0;
@@ -648,6 +654,8 @@ static void read_spec(const char *path)
 			at_path(a, S_IFDIR | 0755)->mode = S_IFDIR | (mode ? mode : 0755);
 		else if (!strcmp(what, "link"))
 			at_path(a, S_IFLNK | 0755)->target = need(strdup(b));
+		else if (!strcmp(what, "owner"))
+			all_root = !strcmp(a, "root");
 		else if (!strcmp(what, "drop")) {
 			struct item *i = at_path(a, 0);
 			if (i && i != root)
@@ -927,7 +935,7 @@ static void value(struct buf *b, const struct record *r)
 	be32(b, 0);
 	be32(b, i->uid);
 	be32(b, i->gid);
-	be16(b, 0);
+	be16(b, i->restricted ? 0x0800 : 0);
 	be16(b, (uint16_t)i->mode);
 	be32(b, dir ? 0 : 1);
 	be32(b, sym ? 0x736c6e6b : 0);
@@ -1225,7 +1233,7 @@ static uint64_t identity(void)
 	uint64_t h = 0xcbf29ce484222325u;
 	for (size_t n = 0; n < nrecords; n++) {
 		const struct item *i = records[n].item;
-		uint64_t facts[] = {i->id, i->mode, i->uid, i->gid, i->size, i->mtime};
+		uint64_t facts[] = {i->id, i->mode, i->uid, i->gid, i->size, i->mtime, i->restricted};
 		if (records[n].thread)
 			continue;
 		h = mix(mix(h, facts, sizeof facts), i->name, strlen(i->name));

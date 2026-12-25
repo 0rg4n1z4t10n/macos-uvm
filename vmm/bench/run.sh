@@ -44,7 +44,9 @@ start() {
   if [ "$way" != firmware ]; then
     local with=$B/direct-boot.sh; [ "$way" = program ] && with=$program
     dir=$OUT/vm-$tag; mkdir -p "$dir"; clone "image-$image/disk.img" "$dir/disk.img"
-    cp "image-$image/boot-uuid" "$dir/"; cp "kernel${key:+-net}.kc" "$dir/boot.kc"; touch "$dir/boot.kc"
+    cp "image-$image/boot-uuid" "$dir/"
+    if grep -q '^media=' "$dir/boot-uuid"; then ln -s "$OUT/kernel${key:+-net}.kc" "$dir/boot.kc"
+    else cp "kernel${key:+-net}.kc" "$dir/boot.kc"; touch "$dir/boot.kc"; fi
     outside "$dir" & w=$!
     boot "$tag" env "$@" NETKEY= "$with" "$dir/disk.img" "$dir"
     touch "$dir/over"; wait $w; cp "$dir/web.t" "log/web-$tag.txt" 2> /dev/null

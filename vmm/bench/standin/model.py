@@ -5,7 +5,7 @@ SECONDS = {"serial=0": 1.5, "delay_above_gb=1": 1.2, "keepsyms=1": 0.7}
 SLOWER = {"uvm.fork=0": 0.3, "uvm.warm=0": 0.6}
 SWITCHES = {("FRESH_MEMORY", "0"): 0.9, ("TRIM", "0"): 1.0, ("PAGE_CHUNK", "0"): 0.4,
             ("VMNET_WAIT", "1"): 0.3, ("MEM_UNALIGNED", "1"): 0.6}
-IMAGE = {"hfs": 0, "hfs-libnetwork": 0, "hfs-hashes": 0.5, "hfs-list": 0.3, "hfs-before": 0.8, "hfs-before-libnetwork": 0.8, "now": 0.6, "now-before": 1.1, "init-before": 1.9, "now-bigsig": 1.0, "now-packed": 1.8, "init": 1.4, "init-bigsig": 2.3, "init-packed": 3.1,
+IMAGE = {"hfs": 0, "hfs-libnetwork": 0, "hfs-one": 0.4, "hfs-one-list": 0.7, "hfs-hashes": 0.5, "hfs-list": 0.3, "hfs-before": 1.2, "hfs-before-libnetwork": 1.2, "now": 0.6, "now-before": 1.1, "init-before": 1.9, "now-bigsig": 1.0, "now-packed": 1.8, "init": 1.4, "init-bigsig": 2.3, "init-packed": 3.1,
          "launchd-only": 5.6, "launchd": 14.0}
 
 

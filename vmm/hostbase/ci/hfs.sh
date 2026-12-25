@@ -17,7 +17,7 @@ export UVM_VMM_TRIM=1 UVM_VMM_DROP_CLASSES="IOUSB*,IOHIDInterface,IOBluetooth*,A
 export UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootdev,rootvp,rootvnode
 one() {
   local disk=apfs.cdr dir=vm-$1; [ "${1%%-*}" = hfs ] && disk=${HFS:-hfs}/disk.img
-  mkdir -p "$dir"; cp "${KIT:-kit}/boot.kc" "$dir/"
+  mkdir -p "$dir"; ln -sf "$(cd "${KIT:-kit}" && pwd)/boot.kc" "$dir/"
   if [ "${1%%-*}" = hfs ]; then sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' "${HFS:-hfs}/image.json" | head -1; else cat kit/boot-uuid; fi > "$dir/boot-uuid"
   boot "$1" "$B/direct-boot.sh" "$disk" "$dir"; steps "$1"
 }

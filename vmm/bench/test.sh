@@ -28,7 +28,7 @@ check "its eight starts all answered" [ "$(grep -cE '^START [0-7] \S+ [0-9.]+ [0
 standin() { grep -h '^standin' "$dir/off1s1/log/vmm-$1.err"; }
 check "serial off reaches the kernel" [ "$(standin 2-off-serial | grep -c 'serial=3 delay')" = 1 ]
 check "the driver list off reaches the VMM" [ "$(standin 6-off-trim | grep -c ' TRIM=0')" = 1 ]
-check "the reference has every piece" [ "$(standin 1-ref-finished | grep -vE 'VMNET_WAIT|UNALIGNED|IOAPIC_ALWAYS|SMC_LATE|LATE_CPUS|TIMER_|ROTATING' | grep -c 'blind virtio-blk hfs serial=0 delay_above_gb=1 nbuf=2048 named 4 4G .*BOOT_FLAGS=0x49.*FAST_IPI=1.*FRESH_MEMORY=1.*KEXTS=.*product.txt.*LINKEDIT=0.*LOWMEM=512.*PAGES_LATER=5000.*PAGES_PRIORITY=20.*PAGE_CHUNK=1.*READ_NOW=128.*SET=vm_page.*TRIM=1')" = 1 ]
+check "the reference has every piece" [ "$(standin 1-ref-finished | grep -vE 'VMNET_WAIT|UNALIGNED|IOAPIC_ALWAYS|SMC_LATE|LATE_CPUS|TIMER_|ROTATING' | grep -c 'blind virtio-blk hfs serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2 named 4 4G .*BOOT_FLAGS=0x49.*CLOCK_LATER=1.*FAST_IPI=1.*FRESH_MEMORY=1.*FRESH_PANIC=1.*KEEP_KLD=1.*KEXTS=.*product.txt.*LINKEDIT=0.*LOWMEM=512.*PAGES_LATER=5000.*PAGES_PRIORITY=20.*PAGE_CHUNK=1.*READ_NOW=128.*SET=vm_page.*TRIM=1.*WHOLE_NEST=1')" = 1 ]
 check "nothing of a VM is left" [ -z "$(ls -d "$dir"/off1s1/vm-* 2> /dev/null)" ]
 check "the token isn't in the output" bash -c "! grep -rq secret-token '$dir/off1s1' '$dir/off1s1.txt'"
 check "the block isn't asked for again" bash -c "! grep -qw off1s1 <<< '$(left)'"
@@ -44,6 +44,9 @@ rm -rf "$dir/off1s5"; block off1s5
 check "the second try finishes it" bash -c "! grep -qw off1s5 <<< '$(left)'"
 block off1s3
 check "the VMM's own switches reach it" [ "$(cat "$dir"/off1s3/log/vmm-*.err | grep -cE 'TIMER_SIGNAL=always|MEM_UNALIGNED=1|VMNET_WAIT=1|IOAPIC_ALWAYS=1.*SMC_LATE=1|standin: screen')" = 5 ]
+block off1s7
+check "the clock's cut turned off reaches the VMM" [ "$(cat "$dir"/off1s7/log/vmm-*-off-clock.err | grep '^standin' | grep -vc 'CLOCK_LATER\|KEEP_KLD')" = 1 ]
+check "the signature in one part has its own disk" [ "$(cat "$dir"/off1s7/log/vmm-*-off-parts.err | grep -c ' hfs-one .*CACHE_LATER=0')" = 1 ]
 check "2 GB and 2 processors reach the VMM" [ "$(cat "$dir"/off1s5/log/vmm-*.err | grep -cE ' (4 2G|2 4G) ')" = 2 ]
 
 python3 "$here/bench.py" table "git:$dir/got" > "$dir/table.md"
