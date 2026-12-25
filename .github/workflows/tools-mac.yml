@@ -1,7 +1,7 @@
 name: Tools on a Mac
 
 # Runs the layers' test scripts in a VM: a live session (vmm/ci/live.sh) with layers/mac/live/NNN.sh,
-# in sessions that begin at 011 and 021. A push that changes
+# in sessions that begin at the number in vmm/ci/tools-start. A push that changes
 # vmm/ci/tools-start asks for a Mac, in turn with the other streams (mac-turn.yml).
 on:
   push:
@@ -18,7 +18,7 @@ concurrency:
 env:
   SERVICES_REF: 19cd87834a1a56e021b7b890fa07edbc99372d56
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
-  VMM_REF: 7866b8bbd67ba8274732232ae5e4b9e87eb10e3c
+  VMM_REF: 040f874e444e602ce0c4a661464f0ba6eb167724
 
 jobs:
   check:
