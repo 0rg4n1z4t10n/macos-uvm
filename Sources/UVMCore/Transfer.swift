@@ -230,6 +230,9 @@ public struct ImageTransfer: Sendable {
                   disk.name.unicodeScalars.allSatisfy({ allowed.contains($0) })
             else { throw UVMError("invalid disk name '\(disk.name)' (letters, digits, '.', '_', '-')") }
             guard seen.insert(disk.name).inserted else { throw UVMError("disk '\(disk.name)' is listed twice") }
+            guard disk.name != ServiceLayers.volumeName else {
+                throw UVMError("disk '\(disk.name)' is the layer of Apple's services, which each Mac makes for itself", tag: "service-layer")
+            }
         }
     }
 

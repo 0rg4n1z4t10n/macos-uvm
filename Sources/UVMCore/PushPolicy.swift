@@ -14,6 +14,15 @@ public enum PushPolicy {
         }
     }
 
+    /// Refuses an image that carries a layer of Apple's services: each Mac makes its own from the names in `services`.
+    public static func check(config: VMConfig) throws {
+        if let disk = config.disks.first(where: { $0.name == ServiceLayers.volumeName }) {
+            throw UVMError("this image carries \(disk.name), a layer of copies of Apple's job files; only the names of its services can be pushed",
+                           tag: "service-layer")
+        }
+        if let base = config.base { try check(base: base) }
+    }
+
     /// Paths no layer may hold, whatever their contents: they are where macOS keeps Apple's own files.
     public static func forbiddenPath(_ path: String) -> Bool {
         let parts = path.split(separator: "/").map(String.init)

@@ -208,6 +208,7 @@ struct Remove: AsyncParsableCommand {
                 guard force else { throw UVMError("instance \(name) is running; stop it first or use rm -f", tag: "running") }
                 try await stopInstance(store, inst, force: true, timeout: 0)
             }
+            DirectBootSession.discardRunDirectory(for: inst.bundle.url)
             try store.deleteInstanceFiles(name)
         }
     }

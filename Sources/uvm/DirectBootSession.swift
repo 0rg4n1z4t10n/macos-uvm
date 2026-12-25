@@ -107,6 +107,32 @@ final class DirectBootSession: @unchecked Sendable {
         return { done.wait() }
     }
 
+    /// A clone (APFS) in the VM's run folder, which goes with the VM.
+    private func clone(_ source: URL, as name: String) throws -> String {
+        guard FileManager.default.fileExists(atPath: source.path) else { throw UVMError("\(source.path) is missing") }
+        let disk = vmDirectory.appendingPathComponent(name)
+        try FileManager.default.copyItem(at: source, to: disk)
+        return disk.path
+    }
+
+    private func serviceLayer() throws -> URL {
+        guard let base = config.base, let names = config.services else { throw UVMError("this image names no services") }
+        try ServiceLayers.validate(names: names)
+        return try ServiceLayerMaker.ensure(base: base, baseDisk: ServiceLayerMaker.baseDisk(for: base, fallback: bundle.diskURL), names: names) {
+            FileHandle.standardError.write(Data("uvm-vmm: \($0)\n".utf8))
+        }
+    }
+
+    /// The run folder of an instance whose VM is gone, with the clones it was given.
+    static func discardRunDirectory(for instance: URL) {
+        let dir = runDirectory(for: instance)
+        if let text = try? String(contentsOf: dir.appendingPathComponent("uvm-vmm.pid"), encoding: .utf8),
+           let pid = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)), pid > 1, kill(pid, 0) == 0 {
+            return
+        }
+        try? FileManager.default.removeItem(at: dir)
+    }
+
     /// A clone of the template.
     func freshWorkDisk() throws -> String {
         let fm = FileManager.default
@@ -126,22 +152,33 @@ final class DirectBootSession: @unchecked Sendable {
             try fm.copyItem(at: bundle.bootDirectory.appendingPathComponent(name), to: dst)
             try fm.setAttributes([.modificationDate: Date()], ofItemAtPath: dst.path)
         }
-        var disks = config.disks.map { DirectBoot.Disk(path: bundle.diskURL(named: $0.name).path, readOnly: $0.readOnly) }
-        for disk in disks where !fm.fileExists(atPath: disk.path) { throw UVMError("\(disk.path) is missing") }
-        for share in shares {
-            disks.append(.init(path: try VMMShares.makeDisk(tag: share.tag, folder: share.path, in: vmDirectory), readOnly: true))
+        let plan = DirectBoot.startDisks(config: config, shares: shares.map(\.tag),
+                                         workDisk: ProcessInfo.processInfo.environment["UVM_WORK_DISK"] != "0")
+        for case let .image(name) in plan.map(\.source) where !fm.fileExists(atPath: bundle.diskURL(named: name).path) {
+            throw UVMError("\(bundle.diskURL(named: name).path) is missing")
         }
-        if !config.disks.contains(where: { !$0.readOnly }), ProcessInfo.processInfo.environment["UVM_WORK_DISK"] != "0" {
-            disks.append(.init(path: try freshWorkDisk(), readOnly: false))
-        }
-        disks = try disks.enumerated().map { i, disk in
+        var disks: [DirectBoot.Disk] = []
+        var nextShare = shares.makeIterator()
+        for (i, disk) in plan.enumerated() {
+            let path: String
+            switch disk.source {
+            case let .image(name):
+                path = bundle.diskURL(named: name).path
+            case let .clone(name):
+                path = try clone(bundle.diskURL(named: name), as: "layer\(i)-\(name).img")
+            case .services:
+                path = try clone(try serviceLayer(), as: "\(ServiceLayers.volumeName).img")
+            case .share:
+                guard let share = nextShare.next() else { throw UVMError("a shared folder is missing") }
+                path = try VMMShares.makeDisk(tag: share.tag, folder: share.path, in: vmDirectory)
+            case .work:
+                path = try freshWorkDisk()
+            }
             let link = vmDirectory.appendingPathComponent("disk\(i).img")
-            try fm.createSymbolicLink(atPath: link.path, withDestinationPath: disk.path)
-            return DirectBoot.Disk(path: link.path, readOnly: disk.readOnly)
+            try fm.createSymbolicLink(atPath: link.path, withDestinationPath: path)
+            disks.append(DirectBoot.Disk(path: link.path, readOnly: disk.readOnly))
         }
-        var more = disks.isEmpty ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks.count)"]
-        if config.base?.secure == true { more["UVM_VMM_SECURE"] = "1" }
-        if config.codeSigningChecks == true { more["UVM_VMM_AMFI"] = "1" }
+        let more = DirectBoot.environment(config: config, disks: disks.count)
         return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks,
                                cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
                                bootArguments: ProcessInfo.processInfo.environment["BOOT_ARGS"], environment: more)

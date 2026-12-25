@@ -137,6 +137,8 @@ enum RecoveryBase {
         let names = try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { !$0.hasPrefix(".") }.sorted()
         var parts = flags.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
         for name in names {
+            var isDir: ObjCBool = false
+            if FileManager.default.fileExists(atPath: dir.appendingPathComponent(name).path, isDirectory: &isDir), isDir.boolValue { continue }
             let data = try Data(contentsOf: dir.appendingPathComponent(name))
             parts.append(name + ":" + Digest.sha256(data))
         }
@@ -255,8 +257,12 @@ enum RecoveryBase {
         let config = try bundle.config()
         guard let want = config.base, !bundle.hasDisk else { return }
         guard want.kind == BaseImage.appleRecovery else { throw UVMError.usage("unknown image base \(want.kind)") }
-        let (_, dir) = try await prepare(store: store, want: want, version: want.osVersion) { if !quiet { Console.info($0) } }
+        let (made, dir) = try await prepare(store: store, want: want, version: want.osVersion) { if !quiet { Console.info($0) } }
         try install(base: dir, into: bundle)
+        if let services = config.services, !services.isEmpty {
+            try ServiceLayers.validate(names: services)
+            try ServiceLayerMaker.ensure(base: made, baseDisk: dir.appendingPathComponent("disk.img"), names: services) { if !quiet { Console.info($0) } }
+        }
     }
 
     /// Clones a prepared base into a bundle: disk.img, and boot/ for the direct boot.
