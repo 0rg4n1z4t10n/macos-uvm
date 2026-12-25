@@ -1,7 +1,6 @@
 until uvm-window --ready
-(uvm-draw as-dock 600 > /private/tmp/dock 2>&1 &); sleep 1; export HOME=/var/root; cd /; (/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/tmp/t 2>&1 &); uvm-window --wait 150
-sleep 5; p=$(ps -axo pid,command | grep "[T]erminal.app/" | head -1 | awk '{print $1}'); uvm-draw menu $p | cut -c1-130 | head -170; cat /private/tmp/dock
-(sleep 3; echo menus; sleep 6) | uvm-window | cut -c1-900 | tail -12; p=$(ps -axo pid,command | grep "[T]erminal.app/" | head -1 | awk '{print $1}'); uvm-draw menu $p "About Terminal" | grep -A1 chosen; sleep 8; (sleep 3) | uvm-window | cut -c1-200 | head -12; (sleep 3; echo reopen; sleep 6) | uvm-window 2>&1 | grep asked
-uvm-draw dock; uvm-draw dock 0 700 1280 100 2; uvm-draw dock
-export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; cd /; killall Terminal; ("/System/Applications/Web Browser.app/Contents/MacOS/Web Browser" > /private/tmp/s 2>&1 &); uvm-window --wait 150; ps -axo pid,stat,etime,command | grep -i "[W]eb\|[s]ecinit\|[c]ontainerm"; grep -v CoreUI /private/tmp/s | cut -c1-300 | tail -30
-uvm-where "Web Browser" WebKit secinitd containermanagerd 2>&1 | cut -c1-140 | head -150
+(uvm-draw as-dock 1200 > /private/tmp/dock 2>&1 &); sleep 1; launchctl list | grep appleevents; export HOME=/var/root; cd /; (uvm-where --run /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/tmp/t 2>&1 &); sleep 100; (sleep 2) | uvm-window | cut -c1-200 | head -6
+p=$(ps -axo pid,command | grep "[T]erminal.app/" | grep -v where | head -1 | awk '{print $1}'); echo "Terminal $p"; uvm-draw menu $p | cut -c1-130 | head -170; tail -3 /private/tmp/t | cut -c1-200
+cat /private/tmp/dock | cut -c1-300 | head -150
+(sleep 3; echo menus; sleep 8; echo reopen; sleep 8; echo "key 17 1 1048576"; echo "key 17 0 1048576"; sleep 20) | uvm-window 2>&1 | cut -c1-500 | tail -30; ps -axo pid,etime,command | grep "[T]erminal.app/\|[a]ppleevents"; grep -A40 "^crash" /private/tmp/t | cut -c1-160 | head -50
+p=$(ps -axo pid,command | grep "[T]erminal.app/" | grep -v where | head -1 | awk '{print $1}'); uvm-draw menu $p "About Terminal" | grep -A1 chosen; sleep 10; (sleep 3) | uvm-window | cut -c1-200 | head -12; uvm-window --picture /private/tmp/p | tail -2

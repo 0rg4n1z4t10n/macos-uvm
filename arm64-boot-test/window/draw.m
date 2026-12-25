@@ -353,6 +353,21 @@ static void menu(int pid, NSString *choose) {
     printf("%.0f ms\n", now() - t);
 }
 
+/* Asks a program for the menu of its Dock icon, message 97005, and prints it. */
+static void app_menu(mach_port_t app) {
+    mach_port_t reply = mig_get_reply_port();
+    union { mach_msg_header_t h; struct { mach_msg_header_t h; mach_msg_body_t body; mach_msg_ool_descriptor_t data; uint32_t rest[64]; } got; } m = {
+        .h = {MACH_MSGH_BITS(MACH_MSG_TYPE_COPY_SEND, MACH_MSG_TYPE_MAKE_SEND_ONCE), sizeof(mach_msg_header_t), app, reply, 0, 97005}};
+    double t = now();
+    kern_return_t bad = mach_msg(&m.h, MACH_SEND_MSG | MACH_RCV_MSG | MACH_SEND_TIMEOUT | MACH_RCV_TIMEOUT, sizeof m.h, sizeof m, reply, 10000, MACH_PORT_NULL);
+    printf("the app's Dock menu: status %#x, answer %d, %u bytes, %.0f ms\n", bad, m.h.msgh_id, m.h.msgh_size, now() - t);
+    if (bad || !(m.h.msgh_bits & MACH_MSGH_BITS_COMPLEX)) return;
+    NSData *d = [NSData dataWithBytes:m.got.data.address length:m.got.data.size];
+    NSError *e = nil;
+    id list = [NSPropertyListSerialization propertyListWithData:d options:0 format:NULL error:&e];
+    printf("%u bytes, rest %x %x %x %x\n%s\n", m.got.data.size, m.got.rest[0], m.got.rest[1], m.got.rest[2], m.got.rest[3], [[list ?: e ?: d description] UTF8String]);
+}
+
 /* Takes the Dock's name and prints what programs tell it, each message answered with "done". */
 static void listen_as_dock(int seconds) {
     kern_return_t (*add)(mach_port_t, const char *, mach_port_t) = dlsym(RTLD_DEFAULT, "bootstrap_register");
@@ -362,7 +377,10 @@ static void listen_as_dock(int seconds) {
     mach_port_insert_right(mach_task_self(), port, port, MACH_MSG_TYPE_MAKE_SEND);
     printf("the Dock's name: %d\n", add ? add(boot, "com.apple.dock.server", port) : -1);
     fflush(stdout);
+    mach_port_t app = MACH_PORT_NULL;
+    double next = 0;
     for (double end = now() + seconds * 1000; now() < end;) {
+        if (app && now() > next) app_menu(app), fflush(stdout), next = now() + 20000;
         union { mach_msg_header_t h; uint32_t w[2048]; uint8_t b[8192]; } m = {0};
         kern_return_t bad = mach_msg(&m.h, MACH_RCV_MSG | MACH_RCV_TIMEOUT, 0, sizeof m, port, 1000, MACH_PORT_NULL);
         if (bad == MACH_RCV_TIMED_OUT) continue;
@@ -370,6 +388,7 @@ static void listen_as_dock(int seconds) {
         for (uint32_t i = 24; i < m.h.msgh_size && i < 24 + 256; i += 4) printf("%08x%c", m.w[i / 4], i % 32 == 20 ? '\n' : ' ');
         puts("");
         fflush(stdout);
+        if (m.h.msgh_size == 56 && m.h.msgh_bits & MACH_MSGH_BITS_COMPLEX && ((mach_msg_port_descriptor_t *)&m.w[7])->type == MACH_MSG_PORT_DESCRIPTOR) app = ((mach_msg_port_descriptor_t *)&m.w[7])->name, next = now() + 5000;
         if (!m.h.msgh_remote_port) continue;
         struct { mach_msg_header_t h; NDR_record_t ndr; kern_return_t code; } r = {{MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(m.h.msgh_bits), 0), sizeof r, m.h.msgh_remote_port, MACH_PORT_NULL, 0, m.h.msgh_id + 100},
                                                                                      NDR_record, 0};

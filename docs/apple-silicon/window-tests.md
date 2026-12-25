@@ -34,7 +34,7 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The las
 | W3 | Cmd+` | Switches between the app's windows | Works | As before |
 | W4 | Cmd+T in Terminal | New tab | Broken: Terminal ends with signal 11 in `CA::Layer::set_sublayers` while AppKit makes the tab bar (0.0.13). `uvm-draw tabs` ends the same way without Terminal, in the light look; `uvm-draw tabs-dark` tries the dark one | Works in 0.0.14: two tabs, no crash. The dark look cured it |
 | W5 | Two guest windows that overlap | Each Mac window shows only its own content | Broken: each shows a cut-out of the guest's whole screen | Written for 0.0.16, not run: a covered window keeps a picture of its own, which takes only what shows. Which parts show is tested on Linux (`test/test_cover.c`) |
-| W6 | Zoom button and double-click on the top bar | The window grows and stops at the Dock and the menu bar | Partly: grows, but ignores the Dock | As before |
+| W6 | Zoom button and double-click on the top bar | The window grows and stops at the Dock and the menu bar | Partly: grows, but ignores the Dock | Written for 0.0.16: the Mac tells the guest where its Dock is. In the guest a Dock of 100 points at the bottom cuts the free place for windows from 770 to 670 points, under emulation. Not run on a Mac |
 | W7 | Zoom with the Dock left, right, bottom, hidden, and on a second display | As W6 | To write | As before |
 
 ## Pointer
