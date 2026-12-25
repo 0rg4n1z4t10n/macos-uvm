@@ -41,4 +41,4 @@ for text in sys.argv[2:]:
                     symbols.append((v, b[st + sx:b.index(b"\0", st + sx)].decode("utf-8", "replace")))
     symbols.sort()
     print("%x: %s %s+0x%x" % (want, name, seg, want - va), *(["%s+0x%x" % (s, want - v) for v, s in symbols[-1:]] or ["no symbols"]))
-    print("  bytes from -48:", b[fo + want - va - 48:fo + want - va + 32].hex())
+    print("  bytes from -420:", b[fo + want - va - 420:fo + want - va + 60].hex())
