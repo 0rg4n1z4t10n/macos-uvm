@@ -54,6 +54,7 @@ fi
   ls -d "$layer"/*.app "$layer"/*.app/Contents/MacOS/* 2> /dev/null
   if [ "$tool" = playwright ]; then for b in "$layer"/browsers/*; do python3 -I "$here/tools/analyze.py" "$here/base/24H241" "$b" "${b##*/} $arch"; done; ls -R "$layer/stubs" 2> /dev/null | head -80; fi
   [ "$tool-$arch" = ruby-x86_64 ] && "$here/ci/cross-gems.sh" "$layer/ruby" rbs:4.4.0 nkf:0.3.0 bigdecimal:4.1.4 json:3.3.2 json:2.21.2 erb:6.1.0 io-console:0.9.6
+  [ "$tool-$arch" = playwright-x86_64 ] && "$here/ci/chromium.sh" "$(find "$layer/browsers" -name 'chrome-headless-shell.real')" 0x24090a6 0x2408c98 0x3d44af6 0x3d45838
   [ -f "$here/$tool/inspect.sh" ] && [ "$arch" = x86_64 ] && bash "$here/$tool/inspect.sh" "$layer"
   [ "$arch" = x86_64 ] && (cd "$layer" && find . -maxdepth 7 \( -iname 'licen[cs]e*' -o -iname 'copying*' -o -iname 'copyright*' -o -iname 'legal*' \) -type f | awk -F/ '{print NF, $0}' | sort -n | head -8 | cut -d' ' -f2- |
     while read -r f; do echo "LICENCE $tool $f: $(tr -s ' \n\t' ' ' < "$f" | cut -c1-140)"; done)

@@ -48,11 +48,14 @@ void JRSFontSetRenderingStyleOnContext(void *context, uint32_t style)
 	CGContextSetShouldSubpixelQuantizeFonts(context, (style & FRACTIONAL) != 0);
 }
 
-void JRSFontGetBoundingBoxesForGlyphsAndStyle(Ref font, const Transform *t, uint32_t style, const uint16_t *glyphs, unsigned long count, Rect *boxes)
+/* Java ignores the result but calls it as a function that returns one, like CoreText's, which shifts every argument by one. */
+Rect JRSFontGetBoundingBoxesForGlyphsAndStyle(Ref font, const Transform *t, uint32_t style, const uint16_t *glyphs, unsigned long count, Rect *boxes)
 {
-	CTFontGetBoundingRectsForGlyphs(font, 0, glyphs, boxes, (long)count);
+	Rect all = CTFontGetBoundingRectsForGlyphs(font, 0, glyphs, boxes, (long)count);
+
 	for (unsigned long i = 0; i < count; i++)
 		boxes[i] = CGRectIsNull(boxes[i]) || CGRectIsInfinite(boxes[i]) ? (Rect){0, 0, 0, 0} : CGRectApplyAffineTransform(boxes[i], *t);
+	return CGRectApplyAffineTransform(all, *t);
 }
 
 Ref JRSFontCreateFallbackFontForCharacters(Ref font, const uint16_t *text, unsigned long count)
