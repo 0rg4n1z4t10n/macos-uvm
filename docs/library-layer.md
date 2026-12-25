@@ -34,7 +34,17 @@ To check: `_dyld_get_shared_cache_uuid()` in a small program gives another UUID 
 ## What it costs
 
 - 4.6 GB on the host's disk, and the time to copy it: 1 to 6 minutes on GitHub's Macs.
-- launchd is there later. A slow Mac, in turns: 27.8 and 13.3 s after the ask with the layer, 3.4 and 6.8 without it (live 245, two starts each, the
-  first one with the disk not read before). On a quicker Mac 8.7 s (live 243). Why is being looked into; the first guess is Apple's signature of the cache,
-  about 36 MB, which the kernel reads and copies before the first program can use it.
+- launchd is there later, by about 5 s here with Apple's signature of the cache. A Mac of middling speed, in turns, seconds from the ask to launchd's
+  first answer, asked from the host (live 245):
+
+  | Libraries | launchd answers after |
+  | --- | --- |
+  | the base's own | 7.7, 5.6, 6.4 |
+  | the layer, with Apple's signature, some 36 MB of hashes | 10.2, 11.9 |
+  | the layer, signed again for the code only, 16 MB (`sudo env CACHE_HASHES=code vmm/recovery/resign.py FILES`) | 5.9, 9.5 |
+  | the layer, hardly any signature and the kernel's check of it off, only to see what it costs | 4.9, 3.2 |
+
+  So the signature, which the kernel reads and copies before the first program can use the cache, is most of the difference, as far as so few starts tell.
+  Signing again takes the hashes of the data pages away, not those of the code, and Apple's own signature with them. A slower Mac took 27.8 and 13.3 s with the
+  layer and 3.4 and 6.8 without. Why even the base takes 3 to 8 s there, while the runner's services were there after 1.5 to 1.8 s, is being looked into.
 - Nothing before the switch: the first command runs on the base's cache.
