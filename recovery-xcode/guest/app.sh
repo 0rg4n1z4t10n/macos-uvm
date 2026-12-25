@@ -4,7 +4,7 @@
 here=$(cd "$(dirname "$0")" && pwd)
 : "${HOME:=/var/root}"; export HOME DEVELOPER_DIR=/uvm/Xcode.app/Contents/Developer TMPDIR=/uvm/tmp/
 cd /uvm/app || exit 1
-id=$(xcrun simctl list devices | grep uvm-iphone | grep -oE '[0-9A-F-]{36}' | head -1)
+id=$(/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl list devices | grep uvm-iphone | grep -oE '[0-9A-F-]{36}' | head -1)
 x=(xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO)
 case $1 in
   device) x+=(-configuration Release -destination generic/platform=iOS build) ;;
