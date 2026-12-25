@@ -76,13 +76,6 @@ public enum DirectBoot {
         return ""
     }
 
-    /// Intel Macs that run macOS 26 themselves don't start VMs with today's VMM; macOS 15 hosts are tested.
-    /// UVM_VMM_ANY_HOST=1 tries anyway.
-    public static func hostRefusal(hostMajor: Int, environment: [String: String] = ProcessInfo.processInfo.environment) -> String? {
-        guard hostMajor >= 26, environment["UVM_VMM_ANY_HOST"] != "1" else { return nil }
-        return "VMs on the macOS recovery base don't start yet on Intel Macs that run macOS \(hostMajor); uvm is tested on Intel Macs with macOS 15 (UVM_VMM_ANY_HOST=1 tries anyway)"
-    }
-
     /// One signature for the library cache: the two-part form isn't safe yet in the first moments after a start.
     public static let cacheEnvironment = ["UVM_VMM_CACHE_LATER": "0"]
 

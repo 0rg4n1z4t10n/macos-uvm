@@ -89,7 +89,7 @@ jobs:
     # short of capacity, so the arm64 job below is best effort.
     needs: [changes, check, firmware, turn]
     if: needs.changes.outputs.mac == 'true'
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -120,7 +120,7 @@ jobs:
     name: Installed PKG boots macOS recovery with uvm-vmm (Intel)
     needs: [changes, macos]
     if: github.event_name == 'workflow_dispatch' && inputs.vm
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     timeout-minutes: 50
     permissions:
       contents: write  # beacon.sh pushes logs to vmm-logs/<run>-vmm in case the runner hangs

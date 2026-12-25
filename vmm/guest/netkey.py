@@ -5,8 +5,8 @@ collection that is started directly (kcboot), so that nothing checks its signatu
 netkey.py KERNEL_COLLECTION KEY
 
 IONetworkingFamily asks IOUserClient::copyClientEntitlement for Apple's entitlement in two places. Both
-calls go to a few instructions put into unused space before the driver's code instead, which ask for ours if
-the program doesn't have Apple's.
+calls go to a few instructions put into unused space before the driver's code instead, or behind it where macOS 26
+leaves only 32 bytes before it, which ask for ours if the program doesn't have Apple's.
 """
 import mmap, struct, sys
 
@@ -31,7 +31,7 @@ def segments(m, header=0):
 
 
 def room(m, size):
-    """The zeros between the driver's load commands and its code: address, file offset."""
+    """The zeros between the driver's load commands and its code, or in the last page of its code: address, file offset."""
     for at in commands(m, 0, 0x80000035):
         header, name = struct.unpack_from("<QI", m, at + 16)
         if m[at + name:].startswith(DRIVER):
@@ -41,6 +41,13 @@ def room(m, size):
             where = (first - size) & ~15
             if where >= header + 32 + struct.unpack_from("<I", m, header + 20)[0] and not any(m[where:where + size]):
                 return address + where - offset, where
+            for s in commands(m, header, 0x19):
+                address, _, offset, length, _, prot = struct.unpack_from("<4Q2I", m, s + 24)
+                ends = [struct.unpack_from("<I", m, s + 72 + 80 * i + 48)[0] + struct.unpack_from("<Q", m, s + 72 + 80 * i + 40)[0]
+                        for i in range(struct.unpack_from("<I", m, s + 64)[0])]
+                where = (max(ends, default=0) + 15) & ~15
+                if prot & 4 and ends and where + size <= min((max(ends) + 4095) & ~4095, offset + length) and not any(m[where:where + size]):
+                    return address + where - offset, where
     sys.exit("no room for the second check")
 
 

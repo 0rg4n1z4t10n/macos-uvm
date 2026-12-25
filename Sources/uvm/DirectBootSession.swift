@@ -30,11 +30,6 @@ final class DirectBootSession: @unchecked Sendable {
         guard Arch.normalize(config.arch) == Arch.amd64 else {
             throw UVMError("the vmm backend runs amd64 guests; this image is \(config.arch)")
         }
-        #if arch(x86_64)
-        if let refusal = DirectBoot.hostRefusal(hostMajor: ProcessInfo.processInfo.operatingSystemVersion.majorVersion) {
-            throw UVMError(refusal)
-        }
-        #endif
         self.shares = try VMMShares.parse(shares)
         if recovery { throw UVMError("--recovery: this image starts its kernel directly and has no recovery mode") }
         if graphics { FileHandle.standardError.write(Data("uvm-vmm: no window for direct-boot images yet\n".utf8)) }
