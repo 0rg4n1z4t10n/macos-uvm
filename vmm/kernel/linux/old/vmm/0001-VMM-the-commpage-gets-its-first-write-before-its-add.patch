@@ -1,4 +1,4 @@
-From 333a2f7509ac558b98108c42e7456d600a80b97b Mon Sep 17 00:00:00 2001
+From 756d260cab9530ca984e1b82f0af057e46a9a7ce Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 08:46:33 +0000
 Subject: [PATCH] VMM: the commpage gets its first write before its address is
@@ -15,7 +15,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  2 files changed, 153 insertions(+), 2 deletions(-)
 
 diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
-index 91c55a5e..f726e9ec 100644
+index 6c9567b4..d2a19d94 100644
 --- a/vmm/hv/src/lib/firmware/kcboot.c
 +++ b/vmm/hv/src/lib/firmware/kcboot.c
 @@ -45,6 +45,8 @@
@@ -27,16 +27,16 @@ index 91c55a5e..f726e9ec 100644
  #define KERNEL_BASE 0xffffff8000000000ull
  #define MH_EXECUTE 2
  #define MH_FILESET 12
-@@ -722,7 +724,7 @@ static char *
+@@ -774,7 +776,7 @@ static char *
  ready_key(const struct stat *kc, bool drop_linkedit)
  {
  	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
--	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "CACHE_LATER"};
-+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "CACHE_LATER", "COMMPAGE", "COMMPAGE_TEST"};
+-	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "CACHE_LATER", "KILL_UNSIGNED", "AMFI"};
++	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "CACHE_LATER", "KILL_UNSIGNED", "AMFI", "COMMPAGE", "COMMPAGE_TEST"};
  	struct stat self = {0}, kexts = {0};
  	char program[4096] = "", *key = NULL;
  	size_t size = 0;
-@@ -964,6 +966,151 @@ lazy_timer(const uint8_t *kc, size_t kc_size)
+@@ -1016,6 +1018,151 @@ lazy_timer(const uint8_t *kc, size_t kc_size)
  	fprintf(stderr, "kcboot: the timer is only set when it has to go off earlier\n");
  }
  
@@ -188,7 +188,7 @@ index 91c55a5e..f726e9ec 100644
  /*
   * UVM_VMM_WATCH=NAME[,NAME...]: says when these variables of the kernel change, without slowing the guest down: a
   * thread looks at them every 0.5 ms for a minute. Seconds since UVM_T0 (an epoch), or since now.
-@@ -1309,6 +1456,9 @@ kcboot(void)
+@@ -1365,6 +1512,9 @@ kcboot(void)
  
  	if (getenv("UVM_VMM_FAST_IPI") != NULL && *getenv("UVM_VMM_FAST_IPI") == '1')
  		no_pending_ipi(kc, (size_t)st.st_size);
@@ -197,7 +197,7 @@ index 91c55a5e..f726e9ec 100644
 +		commpage_first_write(kc, (size_t)st.st_size, commpage == NULL || *commpage != '0', held);
  	if (getenv("UVM_VMM_LAZY_TIMER") != NULL && *getenv("UVM_VMM_LAZY_TIMER") == '1')
  		lazy_timer(kc, (size_t)st.st_size);
- 	if (getenv("UVM_VMM_CACHE_LATER") == NULL || atoi(getenv("UVM_VMM_CACHE_LATER")) != 0)
+ 	bool parts = getenv("UVM_VMM_CACHE_LATER") != NULL && atoi(getenv("UVM_VMM_CACHE_LATER")) != 0;
 diff --git a/vmm/hv/tests/kcload.c b/vmm/hv/tests/kcload.c
 index 6bd9a599..8ce20e83 100644
 --- a/vmm/hv/tests/kcload.c
