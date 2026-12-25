@@ -278,7 +278,7 @@ def main():
                 result["default"] = result["boots"]
                 result["boots"], result["settings"] = boots(dict(env, **PLAIN)), "every kernel change off"
                 if result["boots"][-1]["checks"].get("command", {}).get("ok"):
-                    result["runs_without"] = find_change(vm, b, base, folder, limit)
+                    result["runs_without"] = find_change(vm, b, base, folder, min(limit, 10 + 3 * result["boots"][0]["times"]["ready"]))
                 else:
                     check(vm, b, base, dict(env, **dict(PLAIN, BOOT_ARGS="serial=3 debug=8 -v keepsyms=1")), folder, limit, ("boot", "command"))
                     keep(folder, out, b["build"], "verbose.")
