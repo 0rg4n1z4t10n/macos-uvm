@@ -124,17 +124,24 @@ index cf164d38..28a8c660 100644
          self.layout = layout
          self.files = files
 diff --git a/Sources/uvm/DirectBootSession.swift b/Sources/uvm/DirectBootSession.swift
-index 701abd15..67a94ba6 100644
+index 701abd15..eb24efbe 100644
 --- a/Sources/uvm/DirectBootSession.swift
 +++ b/Sources/uvm/DirectBootSession.swift
-@@ -144,6 +144,7 @@ final class DirectBootSession: @unchecked Sendable {
+@@ -144,11 +144,12 @@ final class DirectBootSession: @unchecked Sendable {
  
      func spec(uvmStart: URL) throws -> DirectBoot.Spec {
          let fm = FileManager.default
 +        if let base = config.base { try HostBase.checkUnchanged(base) }
          try? fm.removeItem(at: vmDirectory)
          try fm.createDirectory(at: vmDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-         for name in ["boot.kc", "boot-uuid", "secure-base"] {
+-        for name in ["boot.kc", "boot-uuid", "secure-base"] {
++        for name in ["boot.kc", "boot-uuid", "secure-base", "cache-in-parts"] {
+             let dst = vmDirectory.appendingPathComponent(name)
+-            if name == "secure-base", !fm.fileExists(atPath: bundle.bootDirectory.appendingPathComponent(name).path) { continue }
++            if !name.hasPrefix("boot"), !fm.fileExists(atPath: bundle.bootDirectory.appendingPathComponent(name).path) { continue }
+             try fm.copyItem(at: bundle.bootDirectory.appendingPathComponent(name), to: dst)
+             try fm.setAttributes([.modificationDate: Date()], ofItemAtPath: dst.path)
+         }
 diff --git a/Sources/uvm/HostBase.swift b/Sources/uvm/HostBase.swift
 new file mode 100644
 index 00000000..bd0d60ee
@@ -268,7 +275,7 @@ index 167805e0..f2c5e64c 100644
      }
  }
 diff --git a/Sources/uvm/RecoveryBase.swift b/Sources/uvm/RecoveryBase.swift
-index a404bec4..f63932a1 100644
+index a404bec4..efeea801 100644
 --- a/Sources/uvm/RecoveryBase.swift
 +++ b/Sources/uvm/RecoveryBase.swift
 @@ -258,8 +258,13 @@ enum RecoveryBase {
@@ -287,7 +294,7 @@ index a404bec4..f63932a1 100644
          try install(base: dir, into: bundle)
          if let services = config.services, !services.isEmpty {
              try ServiceLayers.validate(names: services)
-@@ -270,7 +275,8 @@ enum RecoveryBase {
+@@ -270,11 +275,12 @@ enum RecoveryBase {
      /// Clones a prepared base into a bundle: disk.img, and boot/ for the direct boot.
      static func install(base dir: URL, into bundle: VMBundle) throws {
          let fm = FileManager.default
@@ -297,6 +304,11 @@ index a404bec4..f63932a1 100644
          guard fm.fileExists(atPath: dir.appendingPathComponent("boot.kc").path) else { return }
          try? fm.removeItem(at: bundle.bootDirectory)
          try fm.createDirectory(at: bundle.bootDirectory, withIntermediateDirectories: true)
+-        for name in ["boot.kc", "boot-uuid", "image.json", "sources.sha256", "secure-base"] where fm.fileExists(atPath: dir.appendingPathComponent(name).path) {
++        for name in ["boot.kc", "boot-uuid", "image.json", "sources.sha256", "secure-base", "cache-in-parts"] where fm.fileExists(atPath: dir.appendingPathComponent(name).path) {
+             try fm.copyItem(at: dir.appendingPathComponent(name), to: bundle.bootDirectory.appendingPathComponent(name))
+         }
+     }
 diff --git a/Sources/uvm/RecoveryBuilder.swift b/Sources/uvm/RecoveryBuilder.swift
 index 9ee10603..976ad150 100644
 --- a/Sources/uvm/RecoveryBuilder.swift
