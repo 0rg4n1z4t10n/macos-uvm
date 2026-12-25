@@ -2,6 +2,7 @@
 #include "../src/ask.h"
 #import <AppKit/AppKit.h>
 #import <QuartzCore/QuartzCore.h>
+#include "cover.h"
 #include "keys.h"
 #include "place.h"
 #include <IOSurface/IOSurfaceRef.h>
@@ -109,6 +110,8 @@ static void take_menus(NSString *line) {
 @interface GuestView : NSView
 @property CGRect guest; /* in points of the guest's screen, from its top left corner */
 @property double opened, pictured; /* when it opened, when it last had a picture that isn't black */
+@property (strong) NSData *fronts; /* the boxes of the windows in front of it that cover a part, in the guest's points */
+@property double moved; /* when those or its own place last changed */
 @end
 
 /* 64 points of the window, and 32 along its title bar with the buttons, are enough to tell. */
@@ -127,7 +130,83 @@ static bool black(CGRect r) {
     return !any;
 }
 
-@implementation GuestView
+/* The guest draws all windows on one screen, so the picture of a covered window would hold parts of the others. Such a window gets a picture of its own: what shows
+ * is copied from the screen, and what is covered stays as it was last seen. For that each window is also copied now and then while nothing covers it. */
+@implementation GuestView {
+    uint32_t *own, *newest;
+    size_t wide, high;
+    double copied;
+    bool later;
+    IOSurfaceRef shown[2];
+    int turn;
+}
+- (void)dealloc {
+    free(own);
+    free(newest);
+    for (int i = 0; i < 2; i++) if (shown[i]) CFRelease(shown[i]);
+}
+
+- (box)box:(CGRect)r by:(double)k { return (box){(int)lround(r.origin.x * k), (int)lround(r.origin.y * k), (int)lround(CGRectGetMaxX(r) * k), (int)lround(CGRectGetMaxY(r) * k)}; }
+
+- (void)copy:(const box *)b count:(int)n of:(box)w to:(uint32_t *)to {
+    if (IOSurfaceLock(screen, kIOSurfaceLockReadOnly, NULL)) return;
+    for (int i = 0; i < n; i++)
+        copy_box(IOSurfaceGetBaseAddress(screen), IOSurfaceGetBytesPerRow(screen), (int)IOSurfaceGetWidth(screen), (int)IOSurfaceGetHeight(screen), w, b[i], to);
+    IOSurfaceUnlock(screen, kIOSurfaceLockReadOnly, NULL);
+}
+
+/* The window's own picture if something covers it, else NULL. */
+- (IOSurfaceRef)alone {
+    double k = (double)IOSurfaceGetWidth(screen) / points.width, now = CFAbsoluteTimeGetCurrent();
+    box w = [self box:_guest by:k];
+    size_t x = (size_t)(w.x1 - w.x0), y = (size_t)(w.y1 - w.y0);
+    if (x != wide || y != high) {
+        free(own);
+        free(newest);
+        own = calloc(x * y, 4), newest = calloc(x * y, 4);
+        for (int i = 0; i < 2; i++) if (shown[i]) CFRelease(shown[i]), shown[i] = NULL;
+        wide = x, high = y, copied = 0;
+        if (!own || !newest) return wide = 0, NULL;
+        [self copy:&w count:1 of:w to:own];
+    }
+    int n = (int)(_fronts.length / sizeof(CGRect));
+    if (!n) {
+        /* The list of windows can come after the picture, so a copy counts only once some time has passed without news of a cover. */
+        if (now - copied >= 0.25 && now - _moved > 0.15) {
+            if (copied) { uint32_t *t = own; own = newest, newest = t; }
+            [self copy:&w count:1 of:w to:newest];
+            copied = now;
+        } else if (!later) {
+            later = true;
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 300000000), dispatch_get_main_queue(), ^{ self->later = false; [self show]; });
+        }
+        return NULL;
+    }
+    if (copied && _moved - copied > 0.1) { uint32_t *t = own; own = newest, newest = t; }
+    copied = 0;
+    box front[32], left[256];
+    /* While windows move, the picture and the list don't fit together to the point. */
+    bool moving = now - _moved < 0.15;
+    if (n > 32) n = 32;
+    for (int i = 0; i < n; i++) front[i] = [self box:CGRectInset(((const CGRect *)_fronts.bytes)[i], moving ? -12 : 0, moving ? -12 : 0) by:k];
+    [self copy:left count:left_of(w, front, n, left, 256) of:w to:own];
+    if (moving && !later) {
+        later = true;
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 200000000), dispatch_get_main_queue(), ^{ self->later = false; [self show]; });
+    }
+    turn = !turn;
+    if (!shown[turn]) {
+        size_t row = IOSurfaceAlignProperty(kIOSurfaceBytesPerRow, x * 4);
+        shown[turn] = IOSurfaceCreate((__bridge CFDictionaryRef)@{(__bridge id)kIOSurfaceWidth: @(x), (__bridge id)kIOSurfaceHeight: @(y), (__bridge id)kIOSurfaceBytesPerElement: @4,
+                                                                  (__bridge id)kIOSurfaceBytesPerRow: @(row), (__bridge id)kIOSurfacePixelFormat: @((uint32_t)'BGRA')});
+    }
+    IOSurfaceRef s = shown[turn];
+    if (!s || IOSurfaceLock(s, 0, NULL)) return NULL;
+    for (size_t i = 0; i < y; i++) memcpy((uint8_t *)IOSurfaceGetBaseAddress(s) + i * IOSurfaceGetBytesPerRow(s), own + i * x, x * 4);
+    IOSurfaceUnlock(s, 0, NULL);
+    return s;
+}
+
 - (BOOL)acceptsFirstResponder { return YES; }
 - (BOOL)acceptsFirstMouse:(NSEvent *)e { return YES; }
 
@@ -141,11 +220,12 @@ static bool black(CGRect r) {
         _pictured = now;
     }
     else if (_pictured && now - _pictured < 3) return;
+    IOSurfaceRef alone = [self alone];
     CALayer *whole = self.layer.sublayers.firstObject;
     [CATransaction begin];
     CATransaction.disableActions = YES;
-    whole.frame = CGRectMake(-_guest.origin.x, CGRectGetMaxY(_guest) - points.height, points.width, points.height);
-    whole.contents = (__bridge id)screen;
+    whole.frame = alone ? CGRectMake(0, 0, _guest.size.width, _guest.size.height) : CGRectMake(-_guest.origin.x, CGRectGetMaxY(_guest) - points.height, points.width, points.height);
+    whole.contents = (__bridge id)(alone ?: screen);
     [CATransaction commit];
 }
 
@@ -259,7 +339,18 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
             if (!NSEqualRects(win.frame, here(r)) && lines++ < 5) printf("window %d is at %s and not at %s\n", id, NSStringFromRect(win.frame).UTF8String, NSStringFromRect(here(r)).UTF8String);
         }
         GuestView *v = (GuestView *)win.contentView;
+        if (!CGRectEqualToRect(v.guest, r)) v.moved = CFAbsoluteTimeGetCurrent();
         v.guest = r;
+        NSMutableData *fronts = [NSMutableData data];
+        for (NSString *other in lines) {
+            int id2, layer2, pid2;
+            CGRect o;
+            if (other == l) break;
+            if (sscanf(other.UTF8String, "%d %d %d %lf %lf %lf %lf", &id2, &pid2, &layer2, &o.origin.x, &o.origin.y, &o.size.width, &o.size.height) == 7 && CGRectIntersectsRect(o, r))
+                [fronts appendBytes:&o length:sizeof o];
+        }
+        if (![fronts isEqual:v.fronts ?: [NSData data]]) v.moved = CFAbsoluteTimeGetCurrent();
+        v.fronts = fronts;
         win.title = @(l.UTF8String + used).stringByRemovingPercentEncoding ?: @"";
         [v show];
     }

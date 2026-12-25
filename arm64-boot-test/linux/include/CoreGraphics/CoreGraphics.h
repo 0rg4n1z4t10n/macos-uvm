@@ -13,6 +13,10 @@ static inline bool CGSizeEqualToSize(CGSize a, CGSize b) { return a.width == b.w
 #pragma clang arc_cf_code_audited begin
 FRAMEWORK const CGRect CGRectNull;
 FRAMEWORK CGFloat CGRectGetMaxY(CGRect);
+FRAMEWORK CGFloat CGRectGetMaxX(CGRect);
+FRAMEWORK CGRect CGRectInset(CGRect, CGFloat dx, CGFloat dy);
+FRAMEWORK bool CGRectIntersectsRect(CGRect, CGRect);
+FRAMEWORK bool CGRectEqualToRect(CGRect, CGRect);
 FRAMEWORK bool CGRectMakeWithDictionaryRepresentation(CFDictionaryRef, CGRect *);
 
 typedef struct CGColor *CGColorRef;

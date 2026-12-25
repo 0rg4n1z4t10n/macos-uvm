@@ -33,7 +33,7 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The las
 | W2 | Cmd+N in Terminal | Second window on the Mac, active in the guest too | Works | As before |
 | W3 | Cmd+` | Switches between the app's windows | Works | As before |
 | W4 | Cmd+T in Terminal | New tab | Broken: Terminal ends with signal 11 in `CA::Layer::set_sublayers` while AppKit makes the tab bar (0.0.13). `uvm-draw tabs` ends the same way without Terminal, in the light look; `uvm-draw tabs-dark` tries the dark one | Works in 0.0.14: two tabs, no crash. The dark look cured it |
-| W5 | Two guest windows that overlap | Each Mac window shows only its own content | Broken: each shows a cut-out of the guest's whole screen | As before |
+| W5 | Two guest windows that overlap | Each Mac window shows only its own content | Broken: each shows a cut-out of the guest's whole screen | Written for 0.0.16, not run: a covered window keeps a picture of its own, which takes only what shows. Which parts show is tested on Linux (`test/test_cover.c`) |
 | W6 | Zoom button and double-click on the top bar | The window grows and stops at the Dock and the menu bar | Partly: grows, but ignores the Dock | As before |
 | W7 | Zoom with the Dock left, right, bottom, hidden, and on a second display | As W6 | To write | As before |
 
@@ -60,8 +60,8 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The las
 | # | Test | Expected | 0.0.11 | 0.0.12 to 0.0.14 |
 |---|---|---|---|---|
 | A1 | Dock icon and name | The app's own | Broken: generic `exec` icon, named `uvm-boot-test` | Icon works; the name since 0.0.13 |
-| A2 | Dock menu | The app's own: its windows with the front one marked, and its entries (Terminal: New Window, New Window with Profile, New Command…, New Remote Connection…) | Missing | Missing in 0.0.13 too: only the Mac's Options, Show All Windows, Hide and Quit. Planned with A3: the guest's Dock menu and main menu are sent to the Mac, and the chosen entry back |
-| A3 | Menu bar while the VM app is in front | The app's own menus | Missing | As before |
+| A2 | Dock menu | The app's own: its windows with the front one marked, and its entries (Terminal: New Window, New Window with Profile, New Command…, New Remote Connection…) | Missing | Written for 0.0.16, not run: the app's windows, the front one marked, and those in its Dock. The app's own entries, such as New Window, are still missing |
+| A3 | Menu bar while the VM app is in front | The app's own menus | Missing | Written for 0.0.16, not run: the app's menus in the Mac's menu bar, read anew each time a menu opens; what is chosen goes to the app. Shortcuts are tested on Linux (`test/test_keys.c`) |
 | A4 | Close the last window of an app that quits with it (Disk Utility) | App and VM end, icon goes | Works | As before |
 | A5 | Close the last window of an app that stays open (Terminal), then click its Dock icon | A new window opens | Broken: the icon stays and does nothing | Works since 0.0.13, but through Cmd+N, because the guest refused the reopen event with error -600. Cause: Apple's event service (`appleeventsd`) wasn't running. With it the event is answered (running VM). In 0.0.15, not run |
 | A6 | Quit from the Dock | App and VM end, icon goes; an app that refuses to quit keeps its window | To write | As before |
