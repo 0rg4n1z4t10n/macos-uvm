@@ -139,6 +139,44 @@ def cache(rnd, pages=700, lookup=False):
     return bytes(data) + blob
 
 
+def same_system(hostfs):
+    """Two Macs with one macOS: other times and folders, names made in another order, and another version of what we add to it."""
+    work = tempfile.mkdtemp()
+
+    def system(mac, spec="", change=None, names=range(400)):
+        top = os.path.join(work, mac)
+        os.makedirs(top + "/usr/lib")
+        for i in names:
+            with open("%s/usr/lib/%s%d" % (top, "Ab_z"[i % 4], i), "w") as f:
+                f.write("x" * i)
+        os.symlink("lib/A0", top + "/usr/link")
+        if change:
+            change(top)
+        for i, (folder, _, files) in enumerate(os.walk(top)):
+            for j, name in enumerate(files + ["."]):
+                os.utime(os.path.join(folder, name), (len(mac) * 1000 + i * j, len(mac) * 5000 + i + j), follow_symlinks=False)
+        with open(work + "/spec", "w") as f:
+            f.write("volume\tuvm\ntree\t%s\t/\nsystem\n%s" % (top, spec))
+        return json.loads(subprocess.check_output([hostfs, "map", work + "/spec", work + "/map"]))["system"]
+
+    def longer(top):
+        with open(top + "/usr/lib/A0", "w") as f:
+            f.write("changed")
+
+    def target(top):
+        os.remove(top + "/usr/link")
+        os.symlink("lib/A4", top + "/usr/link")
+
+    one = system("one")
+    assert one == system("other", "drop\t/usr/lib/A4\ndir\t/more\nours\nlink\t/usr/lib/b1\tA0\n", names=reversed(range(400)))
+    changes = [longer, target, lambda top: os.chmod(top + "/usr/lib/A0", 0o755), lambda top: os.rename(top + "/usr/lib/A0", top + "/usr/lib/A"),
+               lambda top: os.remove(top + "/usr/lib/A0"), lambda top: os.mkdir(top + "/usr/lib/new")]
+    got = {system("changed%d" % i, change=c) for i, c in enumerate(changes)}
+    assert len(got | {one}) == len(changes) + 1, got
+    print("hostfs: the same system on two Macs has one hash, whatever its times, and %d changed ones have others" % len(changes))
+    shutil.rmtree(work)
+
+
 def main(hostfs):
     work = tempfile.mkdtemp()
     src, rnd = os.path.join(work, "src"), random.Random(1)
@@ -227,4 +265,5 @@ def main(hostfs):
 
 
 if __name__ == "__main__":
+    same_system(os.path.abspath(sys.argv[1]))
     main(os.path.abspath(sys.argv[1]))

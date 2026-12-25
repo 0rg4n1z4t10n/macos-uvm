@@ -43,7 +43,7 @@ if [ -z "${UVM_VMM_CACHE_LATER+set}" ] && sed -n 's/.*"cache_hashes": "\([^"]*\)
 fi
 
 extradev=virtio-blk
-older=$(sed -n 's/.*"macOS": "\(10\.[0-9.]*\)".*/\1/p' "$(dirname "$image")/image.json" 2> /dev/null | head -1)
+older=$(sed -n 's/.*"macOS": "\(10\.[0-9.]*\)".*/\1/p' "$(dirname "$image")/image.json" 2> /dev/null | head -1 || true)
 [ "$older" != 10.16 ] || older=
 if [ -n "$older" ]; then
   NETKEY='' VSOCK=${VSOCK-0} LINE=${LINE-1} DISKDEV=${DISKDEV:-ahci-hd} NETDEV=${NETDEV:-e1000} TRIM=${TRIM:-0}
