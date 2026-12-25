@@ -1,0 +1,31 @@
+{
+ "version": "14.0",
+ "build": "23A344",
+ "source": "update",
+ "when": "2026-12-25T06:33:17Z",
+ "passed": false,
+ "boots": [
+  {
+   "checks": {
+    "boot": {
+     "ok": false,
+     "detail": "the VMM ended before the guest was ready"
+    }
+   },
+   "times": {}
+  }
+ ],
+ "base_seconds": 82,
+ "settings": "every kernel change off",
+ "default": [
+  {
+   "checks": {
+    "boot": {
+     "ok": false,
+     "detail": "the VMM ended before the guest was ready"
+    }
+   },
+   "times": {}
+  }
+ ]
+}
