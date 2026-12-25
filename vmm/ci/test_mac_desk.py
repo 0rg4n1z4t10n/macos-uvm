@@ -33,21 +33,22 @@ def parked(stream):
 
 class Fake:
     def __init__(self):
-        self.all, self.sha, self.ended, self.started, self.now = {}, {}, [], [], T0
+        self.all, self.sha, self.files, self.pushed, self.ended, self.started, self.now = {}, {}, {}, {}, [], [], T0
 
     def add(self, i, jobs, minutes=1, status="in_progress", conclusion=None, attempt=1, path=".github/workflows/vmm.yml", branch=None):
         self.all[i] = {"id": i, "status": status, "conclusion": conclusion, "run_attempt": attempt, "path": path, "head_branch": branch or "b%d" % i,
-                       "created_at": text(self.now - 60 * minutes), "run_started_at": text(self.now - 60 * minutes), "jobs": jobs}
+                       "created_at": text(self.now - 60 * minutes), "run_started_at": text(self.now - 60 * minutes), "updated_at": text(self.now), "jobs": jobs}
 
     def park(self, i, stream, minutes=1, kinds=(), **more):
         self.add(i, parked(stream) + [job("x / %s (ask 0)" % k, "completed", conclusion="cancelled", label=k) for k in kinds], minutes, "completed", "cancelled", **more)
 
     def open_runs(self): return {i: r for i, r in self.all.items() if r["status"] != "completed"}
-    def cancelled_runs(self): return [r for r in self.all.values() if r["conclusion"] == "cancelled" and r["run_attempt"] == 1]
+    def cancelled_runs(self): return [r for r in self.all.values() if r["conclusion"] == "cancelled"]
     def history(self, path, branch): return [self.all[i] for i in sorted(self.all, reverse=True) if (self.all[i]["path"], self.all[i]["head_branch"]) == (path, branch)]
     def run(self, i): return self.all[i]
     def jobs(self, i, ended=False): return self.all[i]["jobs"]
     def tips(self): return dict(self.sha)
+    def log(self, name): return self.pushed.get(name, self.now), self.files.get(name, [])
 
     def end(self, i):
         self.ended.append(i)
@@ -208,7 +209,54 @@ class Watch(Case):
         self.busy(7)
         self.steps(3000)
         self.assertEqual(len(self.g.started), m.RETRIES)
-        self.assertIn("run 7: that was the last try", self.said)
+        self.assertIn("run 7: it lost its Mac 6 times, that was the last try", self.said)
+
+    def test_a_run_that_gets_on_is_started_again_each_time(self):
+        self.busy(7)
+        for n in range(12):
+            self.g.files["7-live"] = ["ready.txt", "0%02d.log" % n, "0%02d-lost2.log" % n, "003-lost1.log"]
+            self.steps(260)
+        self.assertGreater(len(self.g.started), 2 * m.RETRIES)
+
+    def test_a_script_that_always_loses_its_mac_is_given_up_by_a_new_desk_too(self):
+        self.busy(7)
+        self.g.files["7-live"] = ["040.log", "041.log"] + ["041-lost%d.log" % n for n in range(1, 6)]
+        self.steps(300)
+        self.assertEqual((self.g.ended, self.g.started), ([7], []))
+        self.assertIn("run 7: script 041 lost its Mac 6 times, that was the last try", self.said)
+
+    def cut(self, i, silent, name="x / live (ask 0)", **more):
+        self.g.add(i, [job(name, "completed", "Scripts from vmm/live", "cancelled")], status="completed", conclusion="cancelled", attempt=2, **more)
+        self.g.pushed["%d-live" % i] = self.g.now - silent
+
+    def test_a_new_desk_starts_what_the_old_one_only_ended(self):
+        self.cut(7, 130)
+        self.steps(100)
+        self.assertEqual(self.g.started, [(7, "rerun")])
+
+    def test_a_new_desk_leaves_what_somebody_else_cancelled(self):
+        self.cut(7, 30)
+        self.cut(8, 500, branch="b")
+        self.g.add(9, LIVE, attempt=2, branch="b")
+        self.g.sha["9-live"] = "a"
+        self.steps(100)
+        self.assertEqual(self.g.started, [])
+
+    def test_a_start_that_github_refuses_is_tried_again(self):
+        self.busy(7)
+        again, tries = self.g.again, []
+        def refuse(i, how):
+            tries.append(i)
+            if len(tries) < 3:
+                raise OSError("502")
+            again(i, how)
+        self.g.again = refuse
+        for _ in range(12):
+            try:
+                self.steps(20)
+            except OSError:
+                pass
+        self.assertEqual(self.g.started, [(7, "rerun")])
 
     def test_xcode_has_more_time(self):
         self.g.add(7, [job("xcode (ask 1)", step="Scripts from recovery-xcode/live")])

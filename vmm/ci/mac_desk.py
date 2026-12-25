@@ -10,8 +10,9 @@ mac_desk.py turn STREAM   before a job that needs a Mac (.github/workflows/mac-t
 mac_desk.py desk          one job for the whole repository (session-watch.yml): starts the waiting runs again in their turn, and watches the
                           sessions. They push their logs to vmm-logs/RUN-NAME every few seconds; the longest pause of a healthy
                           one was 89 s among 5,867 (docs/what-runs-where.md). When one has been silent for SILENT seconds its Mac is lost,
-                          which GitHub notices after some 45 minutes: the run is ended and started again, RETRIES times at most, and
-                          live.sh goes on where the lost Mac stopped. So is a run that GitHub gave up on before any Mac was free.
+                          which GitHub notices after some 45 minutes: the run is ended and started again, and live.sh goes on where the
+                          lost Mac stopped. After RETRIES Macs lost in the same script it isn't. A new desk looks for runs that the
+                          one before it ended and didn't start again. So is a run that GitHub gave up on before any Mac was free.
 Needs gh with GH_TOKEN (actions: write), GITHUB_REPOSITORY and, for turn, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT and GITHUB_OUTPUT."""
 import calendar, collections, concurrent.futures, json, os, re, subprocess, sys, time, urllib.parse
 
@@ -48,7 +49,18 @@ class GitHub:
 
     def cancelled_runs(self):
         since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 24 * 3600))
-        return [r for r in self.runs("cancelled", "&created=%3E" + since) if r["run_attempt"] == 1 and not NO_MACS.search(r["path"])]
+        found = {}
+        for page in range(1, 11):
+            runs = self.runs("cancelled", "&page=%d&created=%%3E%s" % (page, since))
+            found.update((r["id"], r) for r in runs)
+            if len(runs) < 100:
+                break
+        return [r for r in found.values() if not NO_MACS.search(r["path"])]
+
+    def log(self, name):
+        """When a session last pushed its logs, and the names of their files."""
+        commit = self.api("commits/vmm-logs/" + name)["commit"]
+        return when(commit["committer"]["date"]), [f["path"] for f in self.api("git/trees/" + commit["tree"]["sha"])["tree"]]
 
     def history(self, path, branch):
         """The runs of a workflow on a branch, the newest first."""
@@ -149,7 +161,7 @@ class Line:
             if r["run_attempt"] == 1 and any(TURN.match(j["name"]) and j["status"] != "completed" for j in jobs) and not macs(r, jobs, now):
                 self.waiting.append((r, streams(jobs), False))
                 since[i] = self.asked(r)[1]
-        cancelled = github.cancelled_runs()
+        cancelled = [r for r in github.cancelled_runs() if r["run_attempt"] == 1]
         for r, jobs in zip(cancelled, side_by_side(lambda r: github.jobs(r["id"], True), cancelled)):
             if is_parked(r, jobs):
                 parked[r["path"], r["head_branch"]] = max(r, parked.get((r["path"], r["head_branch"]), r), key=lambda r: r["id"])
@@ -214,13 +226,13 @@ def turn(github, run, attempt, clock=time.time, sleep=time.sleep, say=print):
         sleep(60)
 
 
-def sessions(jobs):
-    """{name of the log branch: how to start it again} of the sessions that push logs now."""
+def sessions(jobs, cut=False):
+    """{name of the log branch: how to start it again} of the sessions that push logs now, or with cut of those that were cancelled at it."""
     found = {}
     for job in jobs:
-        if job["status"] != "in_progress":
+        if job["conclusion"] != "cancelled" if cut else job["status"] != "in_progress":
             continue
-        steps = [s["name"] for s in job["steps"] if s["status"] == "in_progress"]
+        steps = [s["name"] for s in job["steps"] if (s["conclusion"] in ("cancelled", None) if cut else s["status"] == "in_progress")]
         ask = SESSION.match(job["name"])
         if ask and any(s.startswith("Scripts from") for s in steps):
             found[ask[1]] = "rerun"
@@ -240,21 +252,48 @@ def no_machine(jobs):
     return not ran and any(SESSION.match(j["name"]) and j["conclusion"] == "cancelled" and not j["steps"] for j in jobs)
 
 
+def cut_off(files):
+    """The script that ran when the Mac was lost, and how many Macs it had lost before; live.sh keeps those logs as NNN-lostK.log."""
+    scripts = [f[:3] for f in files if re.match(r"\d{3}\.log$", f)]
+    if not scripts:
+        return "", 0
+    return max(scripts), len([f for f in files if re.match(max(scripts) + r"-lost\d+\.log$", f)])
+
+
 class Desk:
     def __init__(self, github, clock=time.time, say=None):
         self.github, self.clock = github, clock
         self.say = say or (lambda text: print(time.strftime("%H:%M:%S", time.gmtime()), text, flush=True))
         self.seen, self.known, self.lost, self.ending = {}, set(), {}, {}
-        self.busy, self.told, self.line = clock(), "", None
+        self.busy, self.told, self.line, self.new = clock(), "", None, True
 
-    def restart(self, run, how):
-        self.lost[run] = self.lost.get(run, 0) + 1
-        if self.lost[run] > RETRIES:
-            self.say("run %d: that was the last try" % run)
+    def restart(self, run, how, name=None):
+        script, before = cut_off(self.github.log("%d-%s" % (run, name))[1]) if name else ("", 0)
+        lost = max(before, self.lost.get((run, script), 0)) + 1
+        if lost > RETRIES:
+            self.say("run %d: %s %d times, that was the last try" % (run, "script %s lost its Mac" % script if script else "it lost its Mac", lost))
             self.known.discard(run)
             return
         self.github.again(run, how)
+        self.lost[run, script] = lost
         self.say("run %d starts again" % run)
+
+    def left_over(self, now):
+        """Runs that a desk ended for a lost Mac and didn't start again, because it ended itself: their logs had stopped SILENT seconds before."""
+        for run in self.github.cancelled_runs():
+            if now - when(run["updated_at"]) > 3 * 3600:
+                continue
+            jobs = self.github.jobs(run["id"], True)
+            end = max([when(j["completed_at"]) for j in jobs if j["completed_at"]], default=0)
+            for name, how in sessions(jobs, True).items():
+                try:
+                    silent = end - self.github.log("%d-%s" % (run["id"], name))[0]
+                except OSError:
+                    continue
+                if silent >= PATIENT.get(name, SILENT) and self.line.asked(run)[0]:
+                    self.say("%d-%s was ended for a lost Mac and not started again" % (run["id"], name))
+                    self.ending[run["id"]] = how, name
+                    self.known.add(run["id"])
 
     def watch(self, runs, jobs, now):
         tips = None
@@ -275,7 +314,7 @@ class Desk:
                     self.seen[log] = (mark, now)
                 elif now - old[1] >= PATIENT.get(name, SILENT):
                     self.say("%s: no sign of life for %d s, its Mac is lost" % (log, now - old[1]))
-                    self.ending[run] = how
+                    self.ending[run] = how, name
                     self.github.end(run)
                     break
         for run in sorted(self.known - set(runs)):
@@ -283,9 +322,9 @@ class Desk:
             if state["status"] != "completed":
                 continue
             self.busy = now
-            how = self.ending.pop(run, None)
-            if how:
-                self.restart(run, how)
+            if run in self.ending:
+                self.restart(run, *self.ending[run])
+                del self.ending[run]
             elif state["conclusion"] == "failure" and no_machine(self.github.jobs(run)):
                 self.say("GitHub found no Mac for run %d" % run)
                 self.restart(run, "rerun")
@@ -307,6 +346,9 @@ class Desk:
         jobs = fetch(self.github, runs)
         self.watch(runs, jobs, now)
         self.line = Line(self.github, now, runs, jobs)
+        if self.new:
+            self.left_over(now)
+            self.new = False
         if str(self.line) != self.told:
             self.told = str(self.line)
             self.say(self.told)
