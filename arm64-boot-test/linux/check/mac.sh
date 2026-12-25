@@ -30,6 +30,10 @@ app=$at/macOS\ Boot\ Test.app
 codesign --verify --deep --strict --verbose=2 "$app" 2>&1 | tail -3 | tee -a "$out/result.txt"; codesign --verify --deep --strict "$app" || no "codesign --verify"
 codesign -d --entitlements - "$app/Contents/Helpers/uvm-boot-test" 2>&1 | grep -q com.apple.security.hypervisor && say "the entitlement is there" || no "the entitlement is missing"
 cp -R "$app" "$t/signed.app" && bash "$at/sign.sh" - "$t/signed.app" 2>&1 | tail -1 | tee -a "$out/result.txt" || no "sign.sh"
+zip=${dmg%.dmg}.zip
+if [ -f "$zip" ]; then
+  ditto -x -k "$zip" "$t/zip" && diff -r "$at" "$t/zip/macOS Boot Test" > "$t/log" 2>&1 && codesign --verify --deep --strict "$t/zip/macOS Boot Test/macOS Boot Test.app" && say "the zip holds the same" || no "the zip: $(head -3 "$t/log")"
+fi
 tool=$app/Contents/Helpers
 "$tool/uvm-boot-test" plan > "$out/plan.txt" 2>&1 || no "uvm-boot-test plan"
 "$tool/uvm-boot-test" probe > "$out/probe.txt" 2>&1; grep -q 0xfae9400f "$out/probe.txt" && say "the hypervisor answers as it does for our Mac builds" || no "probe"
