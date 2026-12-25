@@ -471,7 +471,8 @@ set_variables(const uint8_t *kc, size_t kc_size, const char *list)
  * The kernel checks that one signature covers each mapped part of the library cache. An image made with
  * CACHE_HASHES=later (vmm/hostbase/hostfs.c) has a small one for the first program and hands over the full one after the first
  * command. The check is off until the guest's agent first calls, before it takes a command; process 1's programs are all that ran by then.
- * UVM_VMM_CACHE_LATER=1 turns it off for such an image; without it the check stays on, for an image with one signature, today's default.
+ * UVM_VMM_CACHE_LATER=1 turns it off for such an image, which uvm-start and direct-boot.sh set when image.json says "cache_hashes": "later",
+ * hostbase.sh's default; without it the check stays on, for an image with one signature.
  */
 static volatile uint32_t *cache_check;
 

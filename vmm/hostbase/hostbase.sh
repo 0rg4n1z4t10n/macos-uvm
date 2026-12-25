@@ -10,14 +10,14 @@
 # DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file of macOS's taken.
 # Env: BUILD (refuse a Mac with another build of macOS, such as 24H241), those of ci/direct-boot.sh (CPUS, MEM, NET, NETKEY, BOOT_ARGS ...), CACHE (where maps are kept, one for each
 # version of macOS), KERNEL (a kernel collection to use in place of the host's, or the packed kernel of macOS up to 10.15), CACHE_HASHES (later: the library cache's signature in two parts,
-# for a VMM that starts the kernel itself, which image.json records for direct-boot.sh and uvm-start; code: in one; hostfs.c has more; by default later for
-# the host's files where they lie, whose cache is six times recovery's, and code for an image), FILES (live: full, the default, or small), WARM, KEEP and JOB (base-spec.sh).
+# for a VMM that starts the kernel itself, which image.json records for direct-boot.sh and uvm-start; code: in one; hostfs.c has more; later by default,
+# docs/boot-decisions.md §47), FILES (live: full, the default, or small), WARM, KEEP and JOB (base-spec.sh).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 hostfs=${HOSTFS:-$here/build/hostfs}
 kernel=${KERNEL:-/System/Library/KernelCollections/BootKernelExtensions.kc}
 CACHE=${CACHE:-$HOME/Library/Caches/macos-uvm/host}
-[ -n "${CACHE_HASHES:-}" ] || case ${1:-} in image) CACHE_HASHES=code ;; *) CACHE_HASHES=later ;; esac
+CACHE_HASHES=${CACHE_HASHES:-later}
 export CACHE_HASHES
 [ -x "$hostfs" ] || make -s -C "$here"
 if [ -n "${BUILD:-}" ] && [ "$(sw_vers -buildVersion)" != "$BUILD" ]; then

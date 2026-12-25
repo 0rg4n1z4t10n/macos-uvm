@@ -36,14 +36,14 @@ fi
 image=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 here_was=$PWD; mkdir -p "$2"; cd "$2"
 secure_base=; { [ -f "$(dirname "$image")/secure-base" ] || [ -f secure-base ]; } && secure_base=1
-grep -qs '"cache_hashes": "later"' "$(dirname "$image")/image.json" image.json && later=1 || later=0
-export UVM_VMM_CACHE_LATER=${UVM_VMM_CACHE_LATER-$later}
 [ "${UVM_VMM_SECURE:-}" = 1 ] && [ -n "$secure_base" ] && MORE_BOOT_ARGS="${MORE_BOOT_ARGS:+$MORE_BOOT_ARGS }uvm.launchd=1"
 [ "${UVM_VMM_SECURE:-}" = 1 ] && [ -z "$secure_base" ] && echo "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only and libnetwork stays changed (S7, S9)" >&2
 
 extradev=virtio-blk
 older=$(sed -n 's/.*"macOS": "\(10\.[0-9.]*\)".*/\1/p' "$(dirname "$image")/image.json" 2> /dev/null | head -1 || true)
 [ "$older" != 10.16 ] || older=
+{ [ -z "$older" ] && grep -qs '"cache_hashes": "later"' "$(dirname "$image")/image.json" image.json; } && later=1 || later=0
+export UVM_VMM_CACHE_LATER=${UVM_VMM_CACHE_LATER-$later}
 if [ -n "$older" ]; then
   NETKEY='' VSOCK=${VSOCK-0} LINE=${LINE-1} DISKDEV=${DISKDEV:-ahci-hd} NETDEV=${NETDEV:-e1000} TRIM=${TRIM:-0}
   extradev=$DISKDEV

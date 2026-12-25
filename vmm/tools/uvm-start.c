@@ -275,7 +275,7 @@ main(int argc, char **argv)
 		if (fd >= 0)
 			close(fd);
 		json[got > 0 ? got : 0] = '\0';
-		if (strstr(json, "\"cache_hashes\": \"later\"") != NULL)
+		if (strstr(json, "\"cache_hashes\": \"later\"") != NULL && strstr(json, "\"macOS\": \"10.") == NULL)
 			later = "1";
 	}
 	setenv("UVM_VMM_CACHE_LATER", env_or("UVM_VMM_CACHE_LATER", later), 1);
