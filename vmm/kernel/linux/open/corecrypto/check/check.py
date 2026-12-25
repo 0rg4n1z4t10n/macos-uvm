@@ -22,6 +22,9 @@ SOURCE = re.compile(r"\.(c|cc|cpp|m|s|S)$")
 # cc_load*_be and cc_store*_be are compiler built-ins in our headers, so these are scheduled differently.
 BYTE_ORDER = {"ccdigest_final_64be.o", "ccmode_gcm_gf_mult.o"}
 
+# XNU only passes these on, so their fields are our own; Apple's corecrypto needs the same size.
+OWN_FIELDS = {"ccchacha20_ctx", "ccpoly1305_ctx", "ccchacha20poly1305_ctx"}
+
 # An include, a constant, and a declaration without a single name of its own.
 FREE_OF_CHOICE = re.compile(r"#include <corecrypto/\w+\.h>$|#define \w+ \d+$|extern const struct \w+ ccsha256_ltc_di;$")
 
@@ -178,7 +181,7 @@ def layout(apple, ours, obj):
     for name, fields in records.items():
         tag = name if name in types else f"struct {name}"
         items += [(f"sizeof({name})", "n", f"sizeof({tag})"), (f"alignof({name})", "n", f"alignof({tag})")]
-        for f in fields:
+        for f in () if name in OWN_FIELDS else fields:
             items += [(f"offset of {name}.{f}", "n", f"__builtin_offsetof({tag}, {f})"),
                       (f"type of {name}.{f}", "t", f"decltype({name}::{f})")]
     items += [(f"value of {e}", "n", f"(long long){e}") for e in enumerators]

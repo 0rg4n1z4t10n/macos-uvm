@@ -30,7 +30,10 @@ The check reports a file that isn't in the list but holds somebody else's notice
 None of these conflicts with Apache-2.0 for the rest: BSD, ISC and RSA's licence only ask for their notices; the APSL covers its own files and leaves others alone; and nothing under the GPL is linked with our code or shipped.
 
 `vmm/kernel/linux/open/corecrypto` is our own work, written from the published standards and from what XNU's open source calls. Apple's headers of the same names, whose licence doesn't allow passing them on,
-were at hand while they were written, for names and sizes. The files were written in our own words, as the notes of that work say; this list didn't compare them with Apple's.
+were at hand while they were written, for names and sizes. On 25 December 2026 we compared our files, `uvm_crypto.c` and those for older releases included, with Apple's by their words, by their order and by the form of
+the code without its names. No comment is taken from Apple's. What is the same is what XNU's own source needs: names, prototypes, numbers, the fields that it reads (the GCM context's are named in sources under the
+APSL, `osfmk/corecrypto/ccmode/src/ccmode_internal.h` of 10.13), and one-line calls that only pass their arguments on. What went further was written anew: the contexts of ChaCha20-Poly1305, which now only have the
+size of Apple's, the start and the feeding of a hash, and the rounds of SHA-2. Results are the same in 80,000 random cases.
 
 ## How much of the adapted files is ours
 
