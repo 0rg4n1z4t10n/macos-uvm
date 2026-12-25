@@ -1,0 +1,102 @@
+== 13
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+/Users/runner/work/macos-uvm/macos-uvm/out/rec/hfs made in 80 s:  "disk": {"volume": "D4C69801-97A9-8BA0-AC77-747FEFB476
+MAP 32 hostfs: too many files for one volume
+MAP 32 real	3m51.219s
+MAP 8 hostfs: too many files for one volume
+MAP 8 real	1m49.985s
+MAP 8 hostfs: too many files for one volume
+MAP 8 real	1m47.847s
+MAP small {"volume": "496AEAEE-C2FC-839C-9696-917A53619EB5", "disk": 7386431488, "files": 31202, "folders": 7759, "links": 1159, "hostBytes": 7267010559, "ownBytes": 29011021, "changed": ["libnetwork"], "leftOut": {"private": 89, "names": 0}, "system": "d08d257a6bd7ff07e789590332688518e0875fee982047378f9d2ffa1ce693db"}
+MAP small real	0m2.714s
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+hostfs: too many files for one volume
+cat: /image.json: No such file or directory
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+hostfs: too many files for one volume
+live-1: not started
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+hostfs: too many files for one volume
+ROW live-1         - - - | guest: agent 
+grep: vm-live-1/vmm.err: No such file or directory
+last lines of live-1:
+tail: vm-live-1/serial.log: No such file or directory
+grep: vm-live-1/vmm.err: No such file or directory
+
+tail: vm-live-1/vmm.err: No such file or directory
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+hostfs: too many files for one volume
+ROW rec-1          5.63 5.69 2.66 | guest: start 2.248247 process-1 1.881005 init 2.051199 mounted 2.250721 services 2.260114 data 2.296891 net 2.503 agent start 2.300415 listen 2.303889 now 2.309962
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+3.782 pmap_initialized | 4.105 kernproc | 4.267 gIOCatalogue | 4.564 real_ncpus | 4.569 real_ncpus | 5.149 rootdev | 5.152 rootvp | 5.189 rootvnode | 
+ls: /Users/runner/work/macos-uvm/macos-uvm/out/disk.*: No such file or directory
+hdiutil: attach failed - image not recognized
+wc: log/warm-host.txt: open: No such file or directory
+live-2: not started
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 23172 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- ${WEB:-${FIRST:-/bin/sh} -c true} > "$dir/ready.json" 2> "$dir/ready.err"
+ROW live-2         - - - | guest: agent 
+grep: vm-live-2/vmm.err: No such file or directory
+last lines of live-2:
+tail: vm-live-2/serial.log: No such file or directory
+grep: vm-live-2/vmm.err: No such file or directory
+
+tail: vm-live-2/vmm.err: No such file or directory
+live-later-1: not started
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 23285 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- ${WEB:-${FIRST:-/bin/sh} -c true} > "$dir/ready.json" 2> "$dir/ready.err"
+ROW live-later-1   - - - | guest: agent 
+grep: vm-live-later-1/vmm.err: No such file or directory
+last lines of live-later-1:
+tail: vm-live-later-1/serial.log: No such file or directory
+grep: vm-live-later-1/vmm.err: No such file or directory
+
+tail: vm-live-later-1/vmm.err: No such file or directory
+ROW rec-2          2.86 2.94 2.77 | guest: start 2.395159 process-1 2.025697 init 2.154125 mounted 2.399505 services 2.417206 data 2.459165 net 2.637 agent start 2.463749 listen 2.468801 now 2.475922
+kcboot: kext list 222462 bytes, was 4326396 (25 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.671 pmap_initialized | 0.870 kernproc | 0.916 gIOCatalogue | 1.202 real_ncpus | 1.204 real_ncpus | 1.208 real_ncpus | 2.381 rootdev | 2.381 rootvp | 2.407 rootvnode | 
+live-later-2: not started
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 23667 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- ${WEB:-${FIRST:-/bin/sh} -c true} > "$dir/ready.json" 2> "$dir/ready.err"
+ROW live-later-2   - - - | guest: agent 
+grep: vm-live-later-2/vmm.err: No such file or directory
+last lines of live-later-2:
+tail: vm-live-later-2/serial.log: No such file or directory
+grep: vm-live-later-2/vmm.err: No such file or directory
+
+tail: vm-live-later-2/vmm.err: No such file or directory
+live-small: not started
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 23801 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- ${WEB:-${FIRST:-/bin/sh} -c true} > "$dir/ready.json" 2> "$dir/ready.err"
+ROW live-small     - - - | guest: agent 
+grep: vm-live-small/vmm.err: No such file or directory
+last lines of live-small:
+tail: vm-live-small/serial.log: No such file or directory
+grep: vm-live-small/vmm.err: No such file or directory
+
+tail: vm-live-small/vmm.err: No such file or directory
+real	0m0.017s
+/dev/disk1s1       324  208       102    68% 2217085 1071697120    0%   /System/Volumes/Data
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+uvmctl: no message from the guest in 100 s
+/Users/runner/work/macos-uvm/macos-uvm/out/image made in 443 s:  "disk": {"volume": "496AEAEE-C2FC-839C-9696-917A53619EB5", "disk": 7386431488, "files": 31202, "folders": 7759, "links": 1159, "hostBytes": 7267010559, "ownBytes": 29011021, "changed": ["libnetwork"], "leftOut": {"private": 89, "names": 0}, "system": "d08d257a6bd7ff07e789590332688518e0875fee982047378f9d2ffa1ce693db"}}
+
+real	7m23.352s
+user	0m25.541s
+sys	5m49.087s
+total 14568456
+       8 -rw-r--r--  1 runner  staff          43 Dec 25 05:00 boot-uuid
+  129152 -rwxr-xr-x  1 runner  staff    66125824 Dec 25 05:00 boot.kc
+14429584 -rw-------  1 runner  staff  7386431488 Dec 25 04:59 disk.img
+       8 -rw-r--r--  1 runner  staff         699 Dec 25 05:00 image.json
+    9696 -rw-r--r--  1 runner  staff     4960558 Dec 25 05:00 sources.sha256
+       8 -rw-r--r--  1 runner  staff        3029 Dec 25 04:53 spec
+ROW image-1        6.32 6.53 3.91 | guest: start 3.374033 process-1 1.233565 init 1.307803 mounted 3.380907 services 3.391502 data 3.476156 net 3.694 agent start 3.481706 listen 3.485811 now 3.495822
+kcboot: kext list 222462 bytes, was 4326396 (25 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+
+[exit 127 after 1371 s]

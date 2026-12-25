@@ -1,0 +1,14 @@
+05:14:12
+System-wide memory free percentage: 89%
+Pages free:                               39364.
+Pages wired down:                        357338.
+Pages stored in compressor:              118231.
+Pages occupied by compressor:             30076.
+/dev/disk1s5s1   325Gi    10Gi    93Gi    11%    426k  977M    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+   91   2168   6.3   38:03 /usr/sbin/systemstats --daemon
+57031   5156   5.4   00:07 /usr/libexec/InternetSharing
+  752   2012   5.4   37:08 /usr/libexec/sysmond
+  167   3404   4.0   38:00 /usr/libexec/symptomsd
+   94   5208   3.1   38:03 /usr/libexec/configd
+ps: stdout: Broken pipe

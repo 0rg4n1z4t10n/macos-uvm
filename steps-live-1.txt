@@ -1,0 +1,7 @@
+watch    3.738 pmap_initialized 0x1
+watch    3.966 kernproc 0xc92bf1a0
+watch    4.003 gIOCatalogue 0x2fbe32b0
+watch    4.253 real_ncpus 0x4
+watch    4.750 rootdev 0x1000001
+watch    4.752 rootvp 0x62e6d088
+watch    4.776 rootvnode 0x62e6d5b0

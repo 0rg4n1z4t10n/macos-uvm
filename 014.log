@@ -1,0 +1,89 @@
+== 14
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+/Users/runner/work/macos-uvm/macos-uvm/out/rec/hfs made in 80 s:  "disk": {"volume": "D4C69801-97A9-8BA0-AC77-747FEFB476
+MAP 8 {"volume": "145BF259-C7C8-82A8-8D01-107D0F8F8608", "disk": 24679682048, "files": 291559, "folders": 157931, "links": 15246, "hostBytes": 23530149355, "ownBytes": 150996398, "changed": ["libnetwork"], "leftOut": {"private": 85, "names": 18}, "system": "937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2"}
+MAP 8 real	0m28.965s
+MAP 32 {"volume": "145BF259-C7C8-82A8-8D01-107D0F8F8608", "disk": 24679682048, "files": 291559, "folders": 157931, "links": 15246, "hostBytes": 23530149355, "ownBytes": 150996398, "changed": ["libnetwork"], "leftOut": {"private": 85, "names": 18}, "system": "937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2"}
+MAP 32 real	0m15.175s
+MAP 1 {"volume": "145BF259-C7C8-82A8-8D01-107D0F8F8608", "disk": 24679682048, "files": 291559, "folders": 157931, "links": 15246, "hostBytes": 23530149355, "ownBytes": 150996398, "changed": ["libnetwork"], "leftOut": {"private": 85, "names": 18}, "system": "937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2"}
+MAP 1 real	0m25.957s
+MAP small {"volume": "926BBF2A-F8DA-82E2-A962-34DBE67AAF43", "disk": 7379111936, "files": 31164, "folders": 7750, "links": 1151, "hostBytes": 7259821967, "ownBytes": 28990513, "changed": ["libnetwork"], "leftOut": {"private": 85, "names": 0}, "system": "75aa55477a70602b6c04317a72c8486ebfa6b04b4896f0898a1998024e001a09"}
+MAP small real	0m1.192s
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+/Users/runner/Library/Caches/macos-uvm/host/24H241-913b891a16ab made in 13 s:  "disk": {"volume": "145BF259-C7C8-82A8-8D01-107D0F8F8608", "disk": 24679682048, "files": 291559, "folders": 157931, "links": 15246, "hostBytes": 23530149355, "ownBytes": 150996398, "changed": ["libnetwork"], "leftOut": {"private": 85, "names": 18}, "system": "937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2"}}
+{"format": 1, "macOS": "15.8.3", "build": "24H241", "arch": "x86_64", "files": "full", "volume": "145BF259-C7C8-82A8-8D01-107D0F8F8608",
+ "kernel": {"path": "/System/Library/KernelCollections/BootKernelExtensions.kc", "sha256": "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c"},
+ "disk": {"volume": "145BF259-C7C8-82A8-8D01-107D0F8F8608", "disk": 24679682048, "files": 291559, "folders": 157931, "links": 15246, "hostBytes": 23530149355, "ownBytes": 150996398, "changed": ["libnetwork"], "leftOut": {"private": 85, "names": 18}, "system": "937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2"}}
+{"kind": "host-recipe", "macOS": "15.8.3", "build": "24H241", "arch": "x86_64", "files": "full", "system": "937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2", "kernel": "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c"}
+ROW live-1         6.39 6.52 3.29 | guest: start 2.842269 process-1 1.327422 init 1.423170 mounted 2.846721 services 2.856233 data 2.920731 net 3.056 agent start 2.924282 listen 2.928223 now 2.935033
+kcboot: kext list 222462 bytes, was 4326396 (25 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+3.738 pmap_initialized | 3.966 kernproc | 4.003 gIOCatalogue | 4.253 real_ncpus | 4.750 rootdev | 4.752 rootvp | 4.776 rootvnode | 
+ROW rec-1          1.91 1.97 1.82 | guest: start 1.451486 process-1 1.137655 init 1.285896 mounted 1.453696 services 1.463287 data 1.489553 net 1.567 agent start 1.492406 listen 1.495428 now 1.499891
+kcboot: kext list 222462 bytes, was 4326396 (37 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.646 pmap_initialized | 0.811 kernproc | 0.850 gIOCatalogue | 1.049 real_ncpus | 1.052 real_ncpus | 1.514 rootdev | 1.518 rootvp | 1.540 rootvnode | 
+/Users/runner/work/macos-uvm/macos-uvm/out/log/warm-host.txt: 8.3 MB in 236 parts
+     236     434    3389 log/warm-host.txt
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+/Users/runner/Library/Caches/macos-uvm/host/24H241-ce48b6df0e1b made in 12 s:  "disk": {"volume": "A714F58E-0C2A-8976-80E2-8F6D5D293212", "disk": 24679686144, "files": 291560, "folders": 157931, "links": 15246, "hostBytes": 23530152744, "ownBytes": 150996398, "changed": ["libnetwork"], "leftOut": {"private": 85, "names": 18}, "system": "937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2"}}
+/Users/runner/Library/Caches/macos-uvm/host/24H241-ce48b6df0e1b
+ROW live-2         6.36 6.42 3.12 | guest: start 2.728116 process-1 1.476518 init 1.681245 mounted 2.729987 services 2.740036 data 2.772271 net 2.907 agent start 2.776055 listen 2.779702 now 2.785275
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+3.983 pmap_initialized | 4.183 kernproc | 4.226 gIOCatalogue | 4.452 real_ncpus | 4.457 real_ncpus | 5.017 rootdev | 5.017 rootvp | 5.044 rootvnode | 
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+/Users/runner/Library/Caches/macos-uvm/host/24H241-08d02499bb63 made in 12 s:  "disk": {"volume": "D32C816C-609A-82C6-9750-1F462878EF8E", "disk": 24679714816, "files": 291560, "folders": 157931, "links": 15246, "hostBytes": 23530152744, "ownBytes": 151025070, "changed": ["libnetwork"], "leftOut": {"private": 85, "names": 18}, "system": "937c6ddaa1c0d13b52fb6d42fc1f235475d152de9555bc675309d6de36d550f2"}}
+/Users/runner/Library/Caches/macos-uvm/host/24H241-08d02499bb63
+ROW live-later-1   4.61 4.68 2.01 | guest: start 1.623764 process-1 1.206225 init 1.431641 mounted 1.625562 services 1.637347 data 1.672735 net 1.827 agent start 1.676818 listen 1.680538 now 1.685342
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+3.200 pmap_initialized | 3.370 kernproc | 3.404 gIOCatalogue | 3.604 real_ncpus | 3.606 real_ncpus | 4.093 rootdev | 4.095 rootvp | 4.126 rootvnode | 
+ROW rec-2          2.14 2.20 2.03 | guest: start 1.622065 process-1 1.255693 init 1.409270 mounted 1.624494 services 1.630979 data 1.664778 net 1.754 agent start 1.672616 listen 1.677367 now 1.683401
+kcboot: kext list 222462 bytes, was 4326396 (46 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.754 pmap_initialized | 0.929 kernproc | 0.967 gIOCatalogue | 1.181 real_ncpus | 1.185 real_ncpus | 1.670 rootdev | 1.673 rootvp | 1.700 rootvnode | 
+ROW live-later-2   2.07 2.16 1.91 | guest: start 1.506786 process-1 1.212758 init 1.349983 mounted 1.508416 services 1.512479 data 1.539199 net 1.653 agent start 1.545906 listen 1.549708 now 1.553959
+kcboot: kext list 222462 bytes, was 4326396 (25 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.777 pmap_initialized | 0.957 kernproc | 0.998 gIOCatalogue | 1.211 real_ncpus | 1.214 real_ncpus | 1.696 rootdev | 1.697 rootvp | 1.722 rootvnode | 
+ROW live-small     7.03 7.09 2.76 | guest: start 2.432378 process-1 1.207991 init 1.364405 mounted 2.433983 services 2.446801 data 2.477792 net 2.610 agent start 2.480854 listen 2.483693 now 2.489432
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+4.803 pmap_initialized | 4.985 kernproc | 5.025 gIOCatalogue | 5.234 real_ncpus | 5.238 real_ncpus | 5.718 rootdev | 5.718 rootvp | 5.742 rootvnode | 
+real	7m0.023s
+/dev/disk1s1       324  216        94    70% 2212125 987579680    0%   /System/Volumes/Data
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/image made in 177 s:  "disk": {"volume": "F581681A-2FC7-8707-AC84-B48599010851", "disk": 7379144704, "files": 31165, "folders": 7750, "links": 1151, "hostBytes": 7259825356, "ownBytes": 29019185, "changed": ["libnetwork"], "leftOut": {"private": 85, "names": 0}, "system": "75aa55477a70602b6c04317a72c8486ebfa6b04b4896f0898a1998024e001a09"}}
+
+real	2m56.571s
+user	0m30.095s
+sys	1m30.354s
+total 14558208
+       8 -rw-r--r--  1 runner  staff          43 Dec 25 05:13 boot-uuid
+  129152 -rwxr-xr-x  1 runner  staff    66125824 Dec 25 05:13 boot.kc
+14419344 -rw-------  1 runner  staff  7379144704 Dec 25 05:12 disk.img
+       8 -rw-r--r--  1 runner  staff         699 Dec 25 05:13 image.json
+    9688 -rw-r--r--  1 runner  staff     4956837 Dec 25 05:13 sources.sha256
+       8 -rw-r--r--  1 runner  staff        3140 Dec 25 05:11 spec
+ROW image-1        8.95 9.05 3.68 | guest: start 2.445778 process-1 1.904875 init 2.187601 mounted 2.447717 services 2.456158 data 2.500398 net 3.242 agent start 2.505946 listen 2.512145 now 2.517938
+kcboot: kext list 222462 bytes, was 4326396 (87 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+
+[exit 127 after 792 s]
