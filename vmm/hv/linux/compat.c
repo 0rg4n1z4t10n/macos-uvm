@@ -216,8 +216,12 @@ kevent(int kq, const struct kevent *changes, int nchanges, struct kevent *events
 	return (out);
 }
 
+struct dispatch_queue {
+	pthread_mutex_t one;
+};
 struct dispatch_source {
 	int type, signal;
+	dispatch_queue_t queue;
 	dispatch_block_t block;
 	uint64_t start, every;
 };
@@ -231,6 +235,16 @@ sleep_ns(uint64_t ns)
 		;
 }
 
+static void
+run_block(struct dispatch_source *s)
+{
+	if (s->queue != NULL)
+		pthread_mutex_lock(&s->queue->one);
+	s->block();
+	if (s->queue != NULL)
+		pthread_mutex_unlock(&s->queue->one);
+}
+
 static void *
 source_thread(void *arg)
 {
@@ -242,17 +256,27 @@ source_thread(void *arg)
 		sigemptyset(&set);
 		sigaddset(&set, s->signal);
 		while (sigwait(&set, &sig) == 0)
-			s->block();
+			run_block(s);
 	}
 	sleep_ns(s->start);
-	s->block();
+	run_block(s);
 	while (s->every != 0) {
 		sleep_ns(s->every);
-		s->block();
+		run_block(s);
 	}
 	Block_release(s->block);
 	free(s);
 	return (NULL);
+}
+
+dispatch_queue_t
+dispatch_queue_create(const char *name, int kind)
+{
+	dispatch_queue_t q = calloc(1, sizeof(*q));
+
+	(void)name, (void)kind;
+	pthread_mutex_init(&q->one, NULL);
+	return (q);
 }
 
 dispatch_source_t
@@ -260,8 +284,9 @@ dispatch_source_create(int type, uintptr_t handle, unsigned long mask, dispatch_
 {
 	struct dispatch_source *s = calloc(1, sizeof(*s));
 
-	(void)mask, (void)q;
+	(void)mask;
 	s->type = type;
+	s->queue = q;
 	s->signal = (int)handle;
 	return (s);
 }
