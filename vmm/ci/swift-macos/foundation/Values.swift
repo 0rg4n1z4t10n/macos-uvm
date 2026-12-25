@@ -172,3 +172,26 @@ public final class ISO8601DateFormatter: @unchecked Sendable {
     public func string(from date: Date) -> String { date.formatted(.iso8601) }
     public func date(from text: String) -> Date? { try? Date(text, strategy: .iso8601) }
 }
+
+extension Error {
+    public var localizedDescription: String {
+        if let text = (self as? LocalizedError)?.errorDescription { return text }
+        if let error = self as? CocoaError { return "\(error)" }
+        return "The operation couldn’t be completed. (\(String(reflecting: Self.self)))"
+    }
+}
+
+extension Data {
+    public struct SearchOptions: OptionSet, Sendable {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+    }
+    public func range(of other: Data, options: SearchOptions = [], in place: Range<Index>? = nil) -> Range<Index>? {
+        let place = place ?? startIndex..<endIndex
+        guard !other.isEmpty, place.count >= other.count else { return nil }
+        let at = withUnsafeBytes { all in
+            other.withUnsafeBytes { memmem(all.baseAddress! + (place.lowerBound - startIndex), place.count, $0.baseAddress!, $0.count).map { UnsafeRawPointer($0) - all.baseAddress! } }
+        }
+        return at.map { startIndex + $0..<startIndex + $0 + other.count }
+    }
+}

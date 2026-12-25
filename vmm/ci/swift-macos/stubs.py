@@ -2,7 +2,7 @@
 """stubs.py OUT OBJECT...: linker stubs for the libraries of macOS that zig has none for, with the names that these objects use of them."""
 import pathlib
 import re
-import subprocess
+import struct
 import sys
 
 LIBRARIES = {
@@ -23,8 +23,21 @@ exports:
 """
 
 
+def undefined(data):
+    at = 32
+    for _ in range(struct.unpack_from("<I", data, 16)[0]):
+        command, size = struct.unpack_from("<II", data, at)
+        if command == 2:
+            table, count, strings, _ = struct.unpack_from("<4I", data, at + 8)
+            for i in range(count):
+                name, kind = struct.unpack_from("<IB", data, table + 16 * i)
+                if kind & 0x0F == 1:
+                    yield data[strings + name:data.index(b"\0", strings + name)].decode()
+        at += size
+
+
 def main(out, *objects):
-    used = {line.split()[-1] for line in subprocess.run(["llvm-nm", "-u", *objects], check=True, capture_output=True, text=True).stdout.splitlines() if line and not line.endswith(":")}
+    used = {name for o in objects for name in undefined(pathlib.Path(o).read_bytes())}
     for name, pattern in LIBRARIES.items():
         symbols = sorted(s for s in used if re.match(pattern, s))
         used -= set(symbols)

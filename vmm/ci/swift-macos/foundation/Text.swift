@@ -156,3 +156,11 @@ extension String {
 }
 
 public func NSHomeDirectory() -> String { FileManager.default.homeDirectoryForCurrentUser.path }
+
+extension String {
+    public func padding(toLength length: Int, withPad pad: String, startingAt start: Int) -> String {
+        guard count < length, !pad.isEmpty else { return String(prefix(length)) }
+        let pad = Array(pad)
+        return self + String((0..<length - count).map { pad[(start + $0) % pad.count] })
+    }
+}
