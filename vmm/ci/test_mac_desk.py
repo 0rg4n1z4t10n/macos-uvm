@@ -48,7 +48,11 @@ class Fake:
     def run(self, i): return self.all[i]
     def jobs(self, i, ended=False): return self.all[i]["jobs"]
     def tips(self): return dict(self.sha)
-    def log(self, name): return self.pushed.get(name, self.now), self.files.get(name, [])
+
+    def log(self, name):
+        if name not in self.sha and name not in self.pushed:
+            raise OSError("404")
+        return self.pushed.get(name, self.now), self.files.get(name, [])
 
     def end(self, i):
         self.ended.append(i)
@@ -285,6 +289,7 @@ class Watch(Case):
 
     def test_xcode_has_more_time(self):
         self.g.add(7, [job("xcode (ask 1)", step="Scripts from recovery-xcode/live")])
+        self.g.sha["7-xcode"] = "a"
         self.steps(200)
         self.assertEqual(self.g.ended, [])
         self.steps(60)
@@ -297,8 +302,14 @@ class Watch(Case):
 
     def test_the_package_test_keeps_its_build(self):
         self.g.add(7, [job("Installed PKG boots macOS recovery with uvm-vmm (Intel)", step="Recovery base round trip (build, pull, run)")])
+        self.steps(500)
+        self.assertEqual(self.g.started, [])
         self.steps(200)
         self.assertEqual(self.g.started, [(7, "rerun-failed-jobs")])
+
+    def test_the_package_test_on_macos_26_has_its_own_log(self):
+        self.g.add(7, [job("Installed PKG boots macOS recovery with uvm-vmm (Intel, macos-%d-intel)" % n, step="Recovery base round trip (full)") for n in (15, 26)])
+        self.assertEqual(sorted(m.sessions(self.g.jobs(7))), ["vmm", "vmm-26"])
 
     def test_a_run_that_never_got_a_mac_starts_again(self):
         self.g.add(7, [job("x / live (ask 0)", "queued")], status="queued")

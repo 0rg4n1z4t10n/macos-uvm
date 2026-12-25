@@ -19,13 +19,14 @@ import calendar, collections, concurrent.futures, json, os, re, subprocess, sys,
 ORDER = "uvm arm64 checks hostbase versions ports runner vmm channel xcode tools memory".split()
 MAC = "macos-15-intel"
 LINE, OTHER_LINE, AGE = {MAC: 7}, 5, 30 * 60
-SILENT, RETRIES, IDLE, STEP, LONGEST = 120, 5, 600, 20, 340 * 60
+SILENT, UNHEARD, RETRIES, IDLE, STEP, LONGEST = 120, 600, 5, 600, 20, 340 * 60
 # Copies tens of gigabytes at a time, and loses hours with a Mac.
 PATIENT = {"xcode": 200}
 SESSION = re.compile(r"(?:.* / )?([\w-]+) \(ask \d+\)$")
 TURN = re.compile(r"(?:.* / )?Mac turn ([\w-]+)$")
 # Jobs that log like a session but are none: job name, step, name of the log branch, how to start them again.
-OTHERS = [(re.compile("Installed PKG boots"), re.compile("Recovery base round trip|Plain Intel image"), "vmm", "rerun-failed-jobs")]
+OTHERS = [(re.compile("Installed PKG boots(?!.*macos-26)"), re.compile("Recovery base round trip|Plain Intel image"), "vmm", "rerun-failed-jobs"),
+          (re.compile("Installed PKG boots.*macos-26"), re.compile("Recovery base round trip|Plain Intel image"), "vmm-26", "rerun-failed-jobs")]
 NO_MACS = re.compile("linux|session-watch|ci-watch|bins|images|release|layers")
 PARKED = "Waits for its turn without a runner"
 
@@ -271,7 +272,10 @@ class Desk:
         self.busy, self.told, self.line, self.new = clock(), "", None, True
 
     def restart(self, run, how, name=None):
-        script, before = cut_off(self.github.log("%d-%s" % (run, name))[1]) if name else ("", 0)
+        try:
+            script, before = cut_off(self.github.log("%d-%s" % (run, name))[1]) if name else ("", 0)
+        except OSError:
+            script, before = "", 0
         lost = max(before, self.lost.get((run, script), 0)) + 1
         if lost > RETRIES:
             self.say("run %d: %s %d times, that was the last try" % (run, "script %s lost its Mac" % script if script else "it lost its Mac", lost))
@@ -315,25 +319,31 @@ class Desk:
                 mark = (tips.get(log), runs[run]["run_attempt"])
                 if old is None or old[0] != mark:
                     self.seen[log] = (mark, now)
-                elif now - old[1] >= PATIENT.get(name, SILENT):
+                elif now - old[1] >= (PATIENT.get(name, SILENT) if tips.get(log) else UNHEARD):
                     self.say("%s: no sign of life for %d s, its Mac is lost" % (log, now - old[1]))
                     self.ending[run] = how, name
                     self.github.end(run)
                     break
         for run in sorted(self.known - set(runs)):
-            state = self.github.run(run)
-            if state["status"] != "completed":
-                continue
-            self.busy = now
-            if run in self.ending:
-                self.restart(run, *self.ending[run])
-                del self.ending[run]
-            elif state["conclusion"] == "failure" and no_machine(self.github.jobs(run)):
-                self.say("GitHub found no Mac for run %d" % run)
-                self.restart(run, "rerun")
-            else:
-                self.say("run %d ended: %s" % (run, state["conclusion"]))
-                self.known.discard(run)
+            try:
+                self.ended(run, now)
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
+                self.say("run %d: GitHub didn't answer: %s" % (run, str(e)[:200]))
+
+    def ended(self, run, now):
+        state = self.github.run(run)
+        if state["status"] != "completed":
+            return
+        self.busy = now
+        if run in self.ending:
+            self.restart(run, *self.ending[run])
+            del self.ending[run]
+        elif state["conclusion"] == "failure" and no_machine(self.github.jobs(run)):
+            self.say("GitHub found no Mac for run %d" % run)
+            self.restart(run, "rerun")
+        else:
+            self.say("run %d ended: %s" % (run, state["conclusion"]))
+            self.known.discard(run)
 
     def start(self, entries):
         for run, names, parked in entries:
