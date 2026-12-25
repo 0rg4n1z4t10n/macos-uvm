@@ -4,7 +4,7 @@ name: Boot benchmark
 # A Mac that GitHub loses leaves its block unfinished; the next pass runs it again.
 on:
   push:
-    branches: [master, 'claude/**']
+    branches: [master, 'claude/**', '!claude/project-thread-41damb']
     paths: [vmm/bench/start]
 
 permissions:
