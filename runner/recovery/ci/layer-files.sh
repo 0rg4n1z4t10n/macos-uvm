@@ -3,7 +3,7 @@
 # per file with its mode, size and sha256, into OUT; fails on anything outside the layer's own folders or that looks like
 # Apple's (a path under System, usr or Library, or a dyld cache).
 set -euo pipefail
-dir=$1 out=$2
+dir=$1 out=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
 cd "$dir"
 find . -mindepth 1 \( -type f -o -type l \) -print0 | sort -z | while IFS= read -r -d '' f; do
   f=${f#./}
