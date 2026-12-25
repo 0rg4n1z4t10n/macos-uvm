@@ -12,6 +12,17 @@
 #include <xhyve/pci_emul.h>
 #include <xhyve/virtio.h>
 
+/* The device that a test is about; on macOS the only one linked into it */
+#ifdef __APPLE__
+#include <xhyve/support/linker_set.h>
+SET_DECLARE(pci_devemu_set, struct pci_devemu);
+#define TEST_DEVICE(sym) _Static_assert(1, #sym)
+#define DEVICE(sym) (*SET_BEGIN(pci_devemu_set))
+#else
+#define TEST_DEVICE(sym) extern const void *sym
+#define DEVICE(sym) sym
+#endif
+
 #ifndef RAM_SIZE
 #define RAM_SIZE (96u << 20)
 #endif

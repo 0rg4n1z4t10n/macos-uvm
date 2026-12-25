@@ -10,7 +10,7 @@ import model, test_uvmctl
 signal.signal(signal.SIGQUIT, signal.SIG_DFL)  # a shell starts its background programs with it ignored
 args = sys.argv[1:]
 slots = dict(args[i + 1].split(",", 1) for i, a in enumerate(args) if a == "-s" and "," in args[i + 1])
-kind, disk = slots["3"].split(",")
+kind, disk = slots["3"].split(",")[:2]
 _, kernel, uuid, bootargs = args[args.index("-f") + 1].split(",", 3)
 image = open(disk).read().strip()
 if not uuid.endswith(image):

@@ -52,7 +52,10 @@ def kernel(how, fileset):
     listing = b"""<dict><key>_PrelinkInfoDictionary</key><array><dict><key>_PrelinkBundlePath</key><string>a</string>
 <key>CFBundleIdentifier</key><string>com.apple.test</string><key>_PrelinkExecutableSize</key><integer size="64" ID="1">0x1000</integer>
 <key>_PrelinkExecutableSourceAddr</key><integer ID="2" size="64">%#x</integer>
-<key>_PrelinkExecutableLoadAddr</key><integer size="64" ID="3">0xffffff7f80800000</integer></dict></array></dict>""" % (BASE + 0x300000)
+<key>_PrelinkExecutableLoadAddr</key><integer size="64" ID="3">0xffffff7f80800000</integer><key>AppleSecurityExtension</key><true/></dict>
+<dict ID="4"><key>AppleSecurityExtension</key><true/><key>IOKitPersonalities</key><dict/><key>OSBundleLibraries</key><dict><key>com.apple.kpi.bsd</key><string>1</string></dict>
+<key>CFBundleIdentifier</key><string ID="5">com.apple.wall</string><key>More</key><dict><key>a</key><string>b</string></dict></dict>
+<dict><key>CFBundleIdentifier</key><string>com.apple.last</string><key>AppleSecurityExtension</key><true/></dict></array></dict>""" % (BASE + 0x300000)
     info = listing.ljust(0x1000, b"\0")
     hib = b"\xfa\xfc" + bytes(0xFFE)
     table, names = symbols({"_pstart": BASE + 0x100000, "_pmap_init": BASE + 0x201000, "_after": BASE + 0x201800, "_memset": BASE + 0x202000, "_last": BASE + 0x202800})
@@ -149,6 +152,18 @@ for fileset in (True, False):
                     want = want[:9] + bytes.fromhex("0f1f440000") + want[14:]
                 assert now == want, (how, now.hex())
         print("%-28s %-10s good" % ("collection" if fileset else "one program with drivers", how))
+
+for fileset in (True, False):
+    path = write("kernel", kernel("memset", fileset))
+    os.environ["UVM_VMM_NOT_LOADED"] = "com.apple.none,com.apple.wall"
+    _, text = load(path, "0", 1)
+    del os.environ["UVM_VMM_NOT_LOADED"]
+    assert "1 bytes changed" in text and "com.apple.wall isn't loaded" in text and "com.apple.none has no key" in text, text
+    with open(os.path.join(out, "memory"), "rb") as f:
+        f.seek(0x301000)
+        entries = f.read(0x1000).split(b"<key>CFBundleIdentifier</key>")
+    assert [e.count(b"XppleSecurityExtension") for e in entries] == [0, 1, 0, 0] and b"".join(entries).count(b"AppleSecurityExtension") == 2, entries
+print("%-28s %-10s good" % ("a security extension", "not loaded"))
 
 plain = kernel("memset", False)
 archive = write("packed", packed(plain))
