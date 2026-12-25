@@ -103,13 +103,17 @@ static NSString *icon(NSString *list) {
     return nil;
 }
 
-/* Recovery has the drawings of the dark look only (SystemAppearance.bundle). In the light one, which is the window server's default, windows get no backgrounds,
- * title bars no color, and a tab bar ends its app. The window server keeps this for all programs that start later. */
-static void dark(void) {
+/* What the window server needs from its first program, as nobody logs in here. It keeps both for all programs that start later.
+ * It shows nothing until loginwindow tells it to begin, or for 30 s. And recovery has the drawings of the dark look only (SystemAppearance.bundle): in the light
+ * one, the default, windows get no backgrounds, title bars no color, and a tab bar ends its app. */
+static void begin(void) {
     int (*me)(void) = dlsym(dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_NOW), "SLSMainConnectionID");
     void (*set)(int) = dlsym(RTLD_DEFAULT, "SLSSetAppearanceThemeLegacy");
-    if (me && set) me(), set(1);
-    else fputs("the dark look can't be set\n", stderr);
+    int (*show)(void) = dlsym(RTLD_DEFAULT, "SLSInitialEnableOfDisplayUpdates");
+    if (!me || !set || !show) return (void)fputs("the window server can't be told to begin\n", stderr);
+    me();
+    set(1);
+    show();
 }
 
 static int wait_for_window(int seconds) {
@@ -156,7 +160,7 @@ int main(int argc, char **argv) {
         mach_port_t server;
         kern_return_t bad = bootstrap_look_up(bootstrap_port, "com.apple.windowserver.active", &server);
         if (bad) return fprintf(stderr, "the window server isn't there: %d\n", bad), 75;
-        if (argc == 2 && !strcmp(argv[1], "--ready")) return listing() ? dark(), 0 : 75;
+        if (argc == 2 && !strcmp(argv[1], "--ready")) return listing() ? begin(), 0 : 75;
         if (argc == 3 && !strcmp(argv[1], "--wait")) return wait_for_window(atoi(argv[2]));
         if (argc == 3 && !strcmp(argv[1], "--picture")) return picture(argv[2]);
     }

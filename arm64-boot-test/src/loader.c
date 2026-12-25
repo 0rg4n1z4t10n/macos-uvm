@@ -92,17 +92,33 @@ static uint64_t symbol_in(const uint8_t *k, size_t klen, uint64_t fileoff, const
     return 0;
 }
 
+/* The place in the file of a function's first LEN bytes and its address VA, 0 if they aren't there. */
+static uint64_t code_of(const uint8_t *k, size_t klen, uint64_t fileoff, const char *name, uint64_t len, uint64_t *va) {
+    uint64_t off = 32;
+    if (!(*va = symbol_in(k, klen, fileoff, name))) return 0;
+    for (uint32_t i = 0, n = rd32(k + 16); i < n && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t sva = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+        if (rd32(k + off) == LC_SEGMENT_64 && *va >= sva && *va - sva + len <= fs && fo + (*va - sva) + len <= klen) return fo + (*va - sva);
+    }
+    return 0;
+}
+
+/* The virtual platform's stand-in for the key store's storage waits for an AppleNVMeEAN without a limit, mov x1, #-1 before the call. Without that
+ * device the key store never opens. */
+static void find_storage_wait(const uint8_t *k, size_t klen, uint64_t fileoff, uint64_t lo, boot_layout *out) {
+    uint64_t va, at = code_of(k, klen, fileoff, "__ZN24AppleVirtualPlatformXART3eanEv", 0xa0, &va);
+    for (uint64_t i = 0; at && i < 0xa0; i += 4)
+        if (rd32(k + at + i) == 0x92800001) {
+            out->storage_wait_va = va - lo + out->kc_va + i;
+            return;
+        }
+}
+
 /* At each start Image4 writes about ten settings, whether or not the store holds them, and polls every 10 ms for the end of each write. In its storageWrite
  * this finds the constant argument of the first call that has one, which is that sleep. */
 static void find_nonce_sleep(const uint8_t *k, size_t klen, uint64_t fileoff, uint64_t lo, boot_layout *out) {
-    uint64_t va = symbol_in(k, klen, fileoff, "_storageWrite"), at = 0;
-    if (!va) return;
-    uint64_t off = 32;
-    for (uint32_t i = 0, n = rd32(k + 16); i < n && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
-        uint64_t sva = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
-        if (rd32(k + off) == LC_SEGMENT_64 && va >= sva && va - sva + 0x200 <= fs) at = fo + (va - sva);
-    }
-    if (!at || at + 0x200 > klen) return;
+    uint64_t va, at = code_of(k, klen, fileoff, "_storageWrite", 0x200, &va);
+    if (!at) return;
     for (uint64_t i = 0; i < 0x200; i += 4) {
         uint32_t w = rd32(k + at + i);
         if (w == 0xd65f0fff || w == 0xd65f03c0) return;
@@ -217,10 +233,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
             snprintf(out->kexts[out->nkexts].name, sizeof out->kexts[0].name, "%s", (const char *)k + off + s);
             if (!strcmp(out->kexts[out->nkexts].name, "com.apple.security.Image4") && !in->sites) find_nonce_sleep(k, klen, rd64(k + off + 16), lo, out);
             if (!strcmp(out->kexts[out->nkexts].name, "com.apple.driver.AppleVirtualPlatform") && !in->sites)
-                for (int s = 0; s < 2; s++) {
-                    uint64_t va = symbol_in(k, klen, rd64(k + off + 16), s ? "__ZN24AppleVirtualPlatformXART4saveEv" : "__ZN24AppleVirtualPlatformXART4loadEv");
-                    out->storage_va[s] = va ? va - lo + out->kc_va : 0;
-                }
+                find_storage_wait(k, klen, rd64(k + off + 16), lo, out);
             entry_range(k, klen, rd64(k + off + 16), slide, &out->kexts[out->nkexts].lo, &out->kexts[out->nkexts].hi);
             if (out->kexts[out->nkexts].hi) out->nkexts++;
         }
@@ -232,7 +245,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
         out->sleep_va = in->sleep_at ? out->kc_va + in->sleep_at : 0;
         out->root_check_va = in->root_check_at ? out->kc_va + in->root_check_at : 0;
         out->halt_va = in->halt_at ? out->kc_va + in->halt_at : 0;
-        for (int s = 0; s < 2; s++) out->storage_va[s] = in->storage_at[s] ? out->kc_va + in->storage_at[s] : 0;
+        out->storage_wait_va = in->storage_wait_at ? out->kc_va + in->storage_wait_at : 0;
         return 0;
     }
     find_root_check(k, klen, lo, out);

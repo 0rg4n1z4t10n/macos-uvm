@@ -1,4 +1,5 @@
 until uvm-window --ready
-uvm-draw options 0x80000000 0x80000030; date
-uvm-draw look
-uvm-draw call SLSSetAppearanceThemeLegacy -1 1; uvm-draw look; uvm-draw call SLSGetAppearanceThemeLegacy -1 0
+date; uvm-draw keys; dmesg | grep -i "xart\|keystore\|aks" | cut -c1-200 | tail -20
+export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; cd /; ("/System/Applications/Web Browser.app/Contents/MacOS/Web Browser" > /private/tmp/s 2>&1 &); uvm-window --wait 90; cut -c1-300 /private/tmp/s | tail -30
+uvm-where "Web Browser" WebKit secinitd containermanagerd 2>&1 | cut -c1-140 | head -150
+uvm-draw tabs-dark

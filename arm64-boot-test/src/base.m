@@ -47,7 +47,7 @@ static NSString *write_file(NSString *name, NSData *data) {
  * fonts, copy and paste, sound, permissions. Recovery has about 240, and starting them all takes long. */
 static NSString *kept_jobs = @"^com\\.apple\\.(MobileFileIntegrity|trustd|trustd\\.agent|cfprefsd\\..*|notifyd|distnoted\\..*|coreservicesd|lsd|"
                              "coreservices\\.launchservicesd|syslogd|WindowServer|hidd|fontd\\..*|FontWorker|pboard|runningboardd|tccd|tccd\\.system|secinitd|"
-                             "containermanagerd|containermanagerd\\.system|displaypolicyd|DiskArbitration\\.diskarbitrationd|securityd|securityd\\.system|secd|iconservices\\..*|cvmsServ|audio\\..*|"
+                             "containermanagerd|containermanagerd\\.system|displaypolicyd|diskarbitrationd|storagekitd|startupdiskhelper|securityd|securityd\\.system|secd|iconservices\\..*|cvmsServ|audio\\..*|"
                              "powerd|UserEventAgent-System|systemstatusd|configd|sandboxd|security\\.authhost|bsd\\.dirhelper|xpc\\.smd|pluginkit\\.pkd)$";
 
 static NSDictionary *our_job(NSString *name, NSArray *args) {
@@ -193,7 +193,7 @@ int trust_folder(NSString *at, NSString *disk) {
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     /* A higher number whenever this file writes something else to the disk. */
-    NSMutableString *recipe = [[@"12 " stringByAppendingString:kept_jobs] mutableCopy];
+    NSMutableString *recipe = [[@"13 " stringByAppendingString:kept_jobs] mutableCopy];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-remote", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;

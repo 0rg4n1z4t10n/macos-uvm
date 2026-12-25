@@ -56,13 +56,12 @@ int prepare_kernel(void) {
     boot_layout l;
     uint8_t *ram = mmap(NULL, m.ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
     if (ram == MAP_FAILED || boot_place(&m, &in, ram, &l)) return fprintf(stderr, "error: the kernel can't be prepared\n"), 1;
-    uint32_t places[6 + MAX_SITES] = {l.sleep_va ? (uint32_t)(l.sleep_va - l.kc_va) : 0, l.sleep_ms, l.root_check_va ? (uint32_t)(l.root_check_va - l.kc_va) : 0,
-                                      l.halt_va ? (uint32_t)(l.halt_va - l.kc_va) : 0};
-    for (int s = 0; s < 2; s++) places[4 + s] = l.storage_va[s] ? (uint32_t)(l.storage_va[s] - l.kc_va) : 0;
-    for (int i = 0; i < l.nsites; i++) places[6 + i] = (uint32_t)(l.site_va[i] - l.kc_va);
+    uint32_t places[5 + MAX_SITES] = {l.sleep_va ? (uint32_t)(l.sleep_va - l.kc_va) : 0, l.sleep_ms, l.root_check_va ? (uint32_t)(l.root_check_va - l.kc_va) : 0,
+                                      l.halt_va ? (uint32_t)(l.halt_va - l.kc_va) : 0, l.storage_wait_va ? (uint32_t)(l.storage_wait_va - l.kc_va) : 0};
+    for (int i = 0; i < l.nsites; i++) places[5 + i] = (uint32_t)(l.site_va[i] - l.kc_va);
     NSData *k = [NSData dataWithBytesNoCopy:ram + (l.kc_pa - m.ram_base) length:l.kc_size freeWhenDone:NO];
     BOOL ok = [k writeToFile:in_cache(@"kernel-placed.raw") atomically:YES] &&
-              [[NSData dataWithBytes:places length:(NSUInteger)(6 + l.nsites) * 4] writeToFile:in_cache(@"kernel-places.raw") atomically:YES];
+              [[NSData dataWithBytes:places length:(NSUInteger)(5 + l.nsites) * 4] writeToFile:in_cache(@"kernel-places.raw") atomically:YES];
     munmap(ram, m.ram_size);
     return !ok;
 }
@@ -140,11 +139,11 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     else in.ramdisk = map_file(disk);
     blob sites = map_kernel ? map_file(@"kernel-places.raw") : (blob){NULL, 0};
     const uint32_t *places = (const uint32_t *)sites.data;
-    if (map_kernel && sites.len < 24) return fprintf(stderr, "error: the prepared kernel is missing\n"), -1;
+    if (map_kernel && sites.len < 20) return fprintf(stderr, "error: the prepared kernel is missing\n"), -1;
     if (map_kernel) {
-        in.sleep_at = places[0], in.sleep_ms = places[1], in.root_check_at = places[2], in.halt_at = places[3], in.storage_at[0] = places[4], in.storage_at[1] = places[5];
-        in.sites = places + 6;
-        in.nsites = (int)(sites.len / 4) - 6;
+        in.sleep_at = places[0], in.sleep_ms = places[1], in.root_check_at = places[2], in.halt_at = places[3], in.storage_wait_at = places[4];
+        in.sites = places + 5;
+        in.nsites = (int)(sites.len / 4) - 5;
     }
     if (!in.kernel.data || !in.devicetree.data || !in.trustcache.data || (!in.ramdisk.len && !g.base_disk)) {
         fprintf(stderr, "run \"fetch\" first\n");
@@ -167,9 +166,8 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     else if (!g.sleep) *wait &= ~(0xffffu << 5);
     if (g.base_disk && !l->root_check_va) printf("note the check of the root disk wasn't found in this kernel\n");
     else if (g.base_disk) *(uint32_t *)(*ram + (l->root_check_va - l->virt_base)) = 0xd503201f;
-    if (!l->storage_va[0] || !l->storage_va[1]) printf("note the key store's storage wasn't found in this kernel\n");
-    else if (g.no_storage)
-        for (int s = 0; s < 2; s++) memcpy(*ram + (l->storage_va[s] - l->virt_base), (const uint32_t[]){0x52800000, 0xd65f03c0}, 8); /* return 0 */
+    if (!l->storage_wait_va) printf("note the key store's wait for its storage wasn't found in this kernel\n");
+    else if (g.no_storage) *(uint32_t *)(*ram + (l->storage_wait_va - l->virt_base)) = 0xd2b00001; /* mov x1, #0x80000000: 2.1 s */
     if (!l->halt_va) printf("note the kernel's halt wasn't found, so the VM doesn't see its shutdown\n");
     else *(uint32_t *)(*ram + (l->halt_va - l->virt_base)) = 0xd4000002 | HALTED << 5;
     if (g.base) return map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, base_image(), VOLUME_AT);
