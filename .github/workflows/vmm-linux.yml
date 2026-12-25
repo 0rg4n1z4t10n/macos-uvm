@@ -244,6 +244,7 @@ jobs:
       - name: The changes to the loaded kernel, 20 starts with 4 CPUs
         if: ${{ !cancelled() }}
         env:
+          TAG: test-kernel-c66f7c58050d  # with symbols, by which the VMM finds the places
           UVM_VMM_FRESH_MEMORY: 1
           UVM_VMM_FRESH_TABLES: 1
           UVM_VMM_FRESH_PANIC: 1
@@ -256,9 +257,15 @@ jobs:
           UVM_VMM_LINKEDIT: 0
           UVM_VMM_SLIDE: 0
         run: |
-          start() { vmm/kvm/starts.py -t 60 -c 4 -m 4096 -r "$RUNNER_TEMP/init" -a "serial=0 delay_above_gb=1" -e 2 "$@" "$RUNNER_TEMP/open.kc"; }
-          UVM_VMM_MARKS=1 start -v
+          mkdir "$RUNNER_TEMP/tested" && cd "$RUNNER_TEMP/tested"
+          for f in uvm-test-kernel-plain.tar.zst init SHA256SUMS; do curl -fsSLO --retry 3 "https://github.com/0rg4n1z4t10n/macos-uvm/releases/download/$TAG/$f"; done
+          sha256sum -c --ignore-missing --quiet SHA256SUMS && tar --zstd -xf uvm-test-kernel-plain.tar.zst && chmod +x init
+          cd "$GITHUB_WORKSPACE" && "$RUNNER_TEMP/source/vmm/kernel/linux/boot/mkcollection.py" "$RUNNER_TEMP/tested/plain/kernel" "$RUNNER_TEMP/tested/open.kc"
+          start() { vmm/kvm/starts.py -t 60 -c 4 -m 4096 -r "$RUNNER_TEMP/tested/init" -a "serial=0 delay_above_gb=1" -e 2 "$@" "$RUNNER_TEMP/tested/open.kc"; }
+          UVM_VMM_MARKS=1 start -v | tee "$RUNNER_TEMP/changes.txt"
+          grep -q "slide of the kexts' headers found 1 times with 1 arguments, taken out" "$RUNNER_TEMP/changes.txt"
           start -n 20
+          echo "without the change to the headers"; UVM_VMM_SLIDE=1 start -n 20
       - name: Where a start's time goes
         if: ${{ !cancelled() }}
         run: |

@@ -37,7 +37,7 @@ sources() {
     test_kcprep) t="test_kcprep.c"; v="firmware/kcprep.c"; d="" ;;
     test_kcsym) t="test_kcsym.c"; v="firmware/kcsym.c"; d="" ;;
     test_ready) t="test_ready.c"; v="firmware/ready.c"; d="" ;;
-    test_blocks) t="test_blocks.c"; v=""; d="-I$hv/src/include -Wno-unused-function" ;;
+    test_blocks) t="test_blocks.c"; v=""; d="-I$here/shim-mach -I$hv/src/include -Wno-unused-function" ;;
     test_map) t="test_map.c"; v="block_map.c"; d="" ;;
     test_ahci) t="testvm.c test_ahci.c"; v="pci_ahci.c block_if.c block_map.c md5c.c"; d="" ;;
     test_board) t="board.c test_board.c"; v="$board"; d="" ;;
