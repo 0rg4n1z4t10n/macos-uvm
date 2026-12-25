@@ -1,10 +1,11 @@
-From 433772c8e46bf18edac60bc054e76a3437732fd3 Mon Sep 17 00:00:00 2001
+From d326b122927212bb86836e738f2662b6e9b1fff3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 09:33:57 +0000
 Subject: [PATCH] A halt that doesn't wait for our own first programs
 
-The kernel gives programs that catch SIGTERM 3 s to end, 30 s up to macOS 10.10. uvm-init caught it and then waited for the
-halt that waited for it. Where it isn't process 1 it now ends, and process 1 doesn't start it again but asks for the halt itself.
+The kernel gives programs that catch SIGTERM 3 s to end, 30 s up to macOS 10.10. uvm-init caught it and asked for the halt too,
+which fails with EBUSY and also bars every further signal, so that SIGKILL didn't end it either: 10 s more, up to 10.10 60.
+Where it isn't process 1 it now ends, and process 1 doesn't start it again but asks for the halt itself.
 ---
  vmm/guest/init.c |  9 ++++++---
  vmm/guest/pid1.c | 15 ++++++++++++---
