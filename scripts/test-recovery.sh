@@ -246,8 +246,17 @@ serve pt
 check "the port answers after restart" 'answer "127.0.0.1:$hp"'
 uvm stop pt; st=$?
 check "a stopped instance publishes nothing" '[ $st = 0 ] && ! curl -s --http0.9 -m 2 "http://127.0.0.1:$hp/" | grep -q uvm-port-ok'
-python3 -c 'import socket, sys, time; s = socket.socket(); s.bind(("127.0.0.1", int(sys.argv[1]))); s.listen(); time.sleep(120)' "$hp" & holder=$!
-sleep 1
+hold() { exec python3 -c 'import socket, sys, time
+s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+for i in range(100):
+    try: s.bind(("127.0.0.1", int(sys.argv[1]))); break
+    except OSError as e: err = e; time.sleep(0.1)
+else: print("cannot hold the port: %s" % err, flush=True); sys.exit(1)
+s.listen(); print("listening", flush=True); time.sleep(120)' "$1"; }
+hl=$(mktemp)
+hold "$hp" > "$hl" 2>&1 & holder=$!
+for i in $(seq 100); do grep -q listening "$hl" 2> /dev/null && break; kill -0 $holder 2> /dev/null || break; sleep 0.1; done
+check "a program on the Mac holds 127.0.0.1:$hp ($(cat "$hl"))" 'grep -q listening "$hl"'
 t0=$(python3 -c 'import time; print(time.time())')
 out=$(uvm start pt 2>&1); st=$?; s=$(t "$t0")
 echo "$out"
