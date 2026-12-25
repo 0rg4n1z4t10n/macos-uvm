@@ -112,6 +112,21 @@ What it shows so far:
 
 **Until a cause or a way round is found:** one VM at a time, the next one only after the old process is gone, results saved after every boot, the most important boots first. Keeping a second VM open does not help.
 
+## GitHub's own programs on its Macs
+
+Some of a Mac's time goes to programs that are neither ours nor macOS's. We only record them, and never stop them.
+
+| Program | What it is | Seen |
+|---|---|---|
+| `provjobd…`, under `hosted-compute-agent` | belongs to GitHub's own agent that runs the job | among the five busiest programs on 66 of 104 Macs, middle 8 %, up to 56 % of one processor |
+| `ankaupd.sh`, with `diskutil info` under it | an updater of Anka, the software in which GitHub's Macs run as VMs | on two Macs of the Xcode sessions, by name (`007.log` on 51430721232-xcode, `763.log` on 51729042549-xcode). `diskutil info` or a `diskutil` just ended was among the five busiest on 5 of 104 Macs, up to 19 %, at moments when none of our scripts should have asked. The Xcode thread saw it take most of a processor on one Mac |
+| `diskarbitrationd`, `storagekitd` | macOS's disk services, which answer `diskutil` | among the five busiest on 5 and 6 of 104 |
+
+Each figure is one look, the last heartbeat that a session pushed (`heartbeat.txt` on the `vmm-logs` branches), and `ps` counts there only what a process used itself in its last moments. A script such as `ankaupd.sh` does its work in short-lived
+children, so it reads as 0 % while they keep a processor busy. So these figures are too low for it, and say little about how many Macs have it.
+
+`vmm/hosts/others.py` therefore counts the ended children too. `live.sh` writes its line into `ready.txt` at a session's start, and into `others.txt` once a minute, with the time. A slow start can then be compared with the minute it ran in.
+
 ## Mac sessions that survive a lost Mac
 
 A workflow that calls `mac-session.yml` gets all of this; the scripts stay as they are.
