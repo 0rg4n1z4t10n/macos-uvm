@@ -29,6 +29,8 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include <stdlib.h>
+#include <time.h>
 #include <string.h>
 #include <errno.h>
 #include <pthread.h>
@@ -839,6 +841,44 @@ vm_handle_rendezvous(struct vm *vm, int vcpuid)
 	pthread_mutex_unlock(&vm->rendezvous_mtx);
 }
 
+static uint64_t
+now_ns(void)
+{
+	struct timespec t;
+
+	clock_gettime(CLOCK_MONOTONIC, &t);
+	return ((uint64_t)t.tv_sec * 1000000000 + (uint64_t)t.tv_nsec);
+}
+
+/*
+ * To put a thread to sleep and wake it again can take longer than what the guest waits for. UVM_VMM_HALT_POLL is for how many
+ * microseconds a halted vCPU looks for an interrupt before it sleeps.
+ */
+static void
+stay_awake(struct vm *vm, int vcpuid)
+{
+	static int64_t most = -1;
+	struct vcpu *vcpu = &vm->vcpu[vcpuid];
+	uint64_t until;
+
+	if (most < 0) {
+		const char *e = getenv("UVM_VMM_HALT_POLL");
+
+		most = e != NULL ? atoi(e) * 1000 : 0;
+	}
+	if (most <= 0)
+		return;
+	until = now_ns() + (uint64_t)most;
+	do {
+		for (int i = 0; i < 20; i++) {
+			if (vm->rendezvous_func != NULL || vm->suspend || vm_nmi_pending(vm, vcpuid) || vm_extint_pending(vm, vcpuid) ||
+			    vlapic_pending_intr(vcpu->vlapic, NULL))
+				return;
+			__asm__ __volatile__("pause");
+		}
+	} while (now_ns() < until);
+}
+
 /*
  * Emulate a guest 'hlt' by sleeping until the vcpu is ready to run.
  */
@@ -857,6 +897,8 @@ vm_handle_hlt(struct vm *vm, int vcpuid, bool intr_disabled)
 	vcpu_halted = 0;
 	vm_halted = 0;
 
+	if (!intr_disabled)
+		stay_awake(vm, vcpuid);
 	vcpu_lock(vcpu);
 	while (1) {
 		/*

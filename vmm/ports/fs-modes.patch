@@ -1,0 +1,192 @@
+--- a/vmm/hv/src/lib/pci_virtio_fs.c
++++ b/vmm/hv/src/lib/pci_virtio_fs.c
+@@ -43,10 +43,14 @@
+ 	pthread_mutex_t mtx;
+ 	pthread_cond_t work, idle;
+ 	int busy;
++	bool spins;
++	struct fuse_scratch *for_vcpu;	/* NULL while a vCPU uses it */
+ 	struct vtfs_config cfg;
+ 	struct fuse_server *fs;
+ };
+ 
++static int spin_us;
++
+ static void pci_vtfs_reset(void *);
+ static void pci_vtfs_notify(void *, struct vqueue_info *);
+ static int pci_vtfs_cfgread(void *, int, int, uint32_t *);
+@@ -77,14 +81,6 @@
+ 	vi_reset_dev(&sc->vs);
+ }
+ 
+-static void
+-pci_vtfs_notify(void *vsc, UNUSED struct vqueue_info *vq)
+-{
+-	struct pci_vtfs_softc *sc = vsc;
+-
+-	pthread_cond_signal(&sc->work);
+-}
+-
+ static struct vqueue_info *
+ vtfs_waiting(struct pci_vtfs_softc *sc)
+ {
+@@ -94,15 +90,90 @@
+ 	return (NULL);
+ }
+ 
++/*
++ * Whether the vCPU that asks may answer by itself: the host does this in some microseconds, far less than it takes to wake a
++ * thread and to interrupt the guest again afterwards.
++ */
++static bool
++vtfs_quick(const struct iovec *iov, int in)
++{
++	uint32_t opcode;
++
++	if (in < 1 || iov[0].iov_len < 40)
++		return (false);
++	memcpy(&opcode, (uint8_t *)iov[0].iov_base + 4, sizeof(opcode));
++	switch (opcode) {
++	case 1: case 3: case 4: case 5: case 14: case 18: case 22: case 23: case 25: case 27: case 29:
++		return (true);
++	default:
++		return (false);
++	}
++}
++
++/* Takes the first request that waits, if there is one. A vCPU takes only a quick one, and leaves the others. */
++static bool
++vtfs_serve(struct pci_vtfs_softc *sc, struct fuse_scratch *scratch, bool vcpu)
++{
++	struct vqueue_info *vq = vtfs_waiting(sc);
++	struct iovec iov[VTFS_MAXSEGS];
++	uint16_t flags[VTFS_MAXSEGS], idx;
++	int n, in;
++
++	if (vq == NULL)
++		return (false);
++	n = vq_getchain(vq, &idx, iov, VTFS_MAXSEGS, flags);
++	for (in = 0; in < n && in < VTFS_MAXSEGS && (flags[in] & VRING_DESC_F_WRITE) == 0; in++)
++		;
++	for (int i = in; i < n && i < VTFS_MAXSEGS; i++)
++		if ((flags[i] & VRING_DESC_F_WRITE) == 0)
++			n = -1;
++	if (n < 1 || n > VTFS_MAXSEGS) {
++		vq_disable(vq);
++		return (true);
++	}
++	if (vcpu && !vtfs_quick(iov, in)) {
++		vq_retchain(vq);
++		return (false);
++	}
++	if (!vcpu && vtfs_waiting(sc) != NULL)
++		pthread_cond_signal(&sc->work);
++	sc->busy++;
++	pthread_mutex_unlock(&sc->mtx);
++
++	size_t reply = fuse_server_request(sc->fs, scratch, iov, in, iov + in, n - in);
++
++	pthread_mutex_lock(&sc->mtx);
++	if (vq_ring_ready(vq)) {
++		vq_relchain(vq, idx, (uint32_t)reply);
++		vq_endchains_locked(vq, 0);
++	}
++	if (--sc->busy == 0)
++		pthread_cond_broadcast(&sc->idle);
++	return (true);
++}
++
++static void
++pci_vtfs_notify(void *vsc, UNUSED struct vqueue_info *vq)
++{
++	struct pci_vtfs_softc *sc = vsc;
++
++	if (sc->for_vcpu != NULL) {
++		struct fuse_scratch *scratch = sc->for_vcpu;
++
++		sc->for_vcpu = NULL;
++		vtfs_serve(sc, scratch, true);
++		sc->for_vcpu = scratch;
++	}
++	if (vtfs_waiting(sc) != NULL && !sc->spins)
++		pthread_cond_signal(&sc->work);
++}
++
+ static void *
+ pci_vtfs_worker(void *arg)
+ {
+ 	struct pci_vtfs_softc *sc = arg;
+ 	struct fuse_scratch *scratch = malloc(sizeof(*scratch));
+-	struct iovec iov[VTFS_MAXSEGS];
+-	uint16_t flags[VTFS_MAXSEGS], idx;
+-	struct vqueue_info *vq;
+-	int n, in;
++	bool worked = false;
+ 
+ 	if (scratch == NULL)
+ 		abort();
+@@ -110,36 +181,23 @@
+ 	pthread_setname_np("shared folder");
+ #endif
+ 	pthread_mutex_lock(&sc->mtx);
+-	for (;;) {
+-		if ((vq = vtfs_waiting(sc)) == NULL) {
++	for (;;)
++		if (!vtfs_serve(sc, scratch, false)) {
++			if (worked && spin_us > 0 && !sc->spins) {
++				uint64_t until = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) + (uint64_t)spin_us * 1000;
++
++				worked = false;
++				sc->spins = true;
++				pthread_mutex_unlock(&sc->mtx);
++				while (vtfs_waiting(sc) == NULL && clock_gettime_nsec_np(CLOCK_UPTIME_RAW) < until)
++					__builtin_ia32_pause();
++				pthread_mutex_lock(&sc->mtx);
++				sc->spins = false;
++				continue;
++			}
+ 			pthread_cond_wait(&sc->work, &sc->mtx);
+-			continue;
+-		}
+-		n = vq_getchain(vq, &idx, iov, VTFS_MAXSEGS, flags);
+-		for (in = 0; in < n && in < VTFS_MAXSEGS && (flags[in] & VRING_DESC_F_WRITE) == 0; in++)
+-			;
+-		for (int i = in; i < n && i < VTFS_MAXSEGS; i++)
+-			if ((flags[i] & VRING_DESC_F_WRITE) == 0)
+-				n = -1;
+-		if (n < 1 || n > VTFS_MAXSEGS) {
+-			vq_disable(vq);
+-			continue;
+-		}
+-		if (vtfs_waiting(sc) != NULL)
+-			pthread_cond_signal(&sc->work);
+-		sc->busy++;
+-		pthread_mutex_unlock(&sc->mtx);
+-
+-		size_t reply = fuse_server_request(sc->fs, scratch, iov, in, iov + in, n - in);
+-
+-		pthread_mutex_lock(&sc->mtx);
+-		if (vq_ring_ready(vq)) {
+-			vq_relchain(vq, idx, (uint32_t)reply);
+-			vq_endchains_locked(vq, 0);
+-		}
+-		if (--sc->busy == 0)
+-			pthread_cond_broadcast(&sc->idle);
+-	}
++		} else
++			worked = true;
+ 	return (NULL);
+ }
+ 
+@@ -235,6 +293,11 @@
+ 	pthread_cond_init(&sc->work, NULL);
+ 	pthread_cond_init(&sc->idle, NULL);
+ 
++	if (getenv("T_INLINE") != NULL && (sc->for_vcpu = malloc(sizeof(*sc->for_vcpu))) == NULL)
++		return (1);
++	if (getenv("T_SPIN") != NULL)
++		spin_us = atoi(getenv("T_SPIN"));
++
+ 	vi_softc_linkup(&sc->vs, &vtfs_vi_consts, sc, pi, sc->queues);
+ 	sc->vs.vs_mtx = &sc->mtx;
+ 	for (int i = 0; i < VTFS_QUEUES; i++)
