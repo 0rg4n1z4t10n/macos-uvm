@@ -1,4 +1,4 @@
-# How long launchd takes with the full library cache from a layer (243: 8.7 s, one start, a disk just written): full with Apple's signature, small with our shorter one for the code only (resign.py), base without the layer. Apple's covers 4.6 GB with 32 bytes for each 4 KB, some 36 MB that the kernel reads and copies.
+# Why launchd takes long with the full library cache from a layer (243: 8.7 s; 245 on a slow Mac, lost before the rest: 27.8 and 13.3 s against 3.4 and 6.8 with the base's). full: Apple's signature, some 36 MB for the 4.6 GB. small: ours, for the code only, 16 MB (resign.py). none: a page of it for each file and the kernel's check of the cache off for good, which only shows what the signature costs. base: without the layer.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; . "$W/vmm/live/bases.sh"; base hfslater; HFS=hfslater
 C=/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld; sw_vers -buildVersion
 if [ ! -f libs.done ]; then
@@ -28,6 +28,7 @@ go() { # VARIANT ROUND
   s=$(now); guest $t 'kill -USR1 1; /usr/bin/true'; for i in $(seq 200); do guest $t 'launchctl list > /dev/null' > one.txt 2>&1 && break; sleep 0.05; done; m=$(now); guest $t "/private/var/tmp/libs-test $F/WebKit.framework/WebKit" | cut -c1-100; e=$(now)
   python3 -c "print('LAUNCHD $v $2: %.2f s after the ask (asked $i times), WebKit %.2f s later' % ($m - $s, $e - $m))"; down $t; rm -f "vm-$t/boot.kc"
 }
-cat libs.dmg > /dev/null; go full 0; go base 0; go full 1; go base 1
-hdiutil attach -nobrowse -owners on -mountpoint "$PWD/lm" libs.dmg > /dev/null; sudo env CACHE_HASHES=code python3 "$W/vmm/recovery/resign.py" "$PWD"/lm/dyld_shared_cache_x86_64h* | cut -c1-200; ls -la lm | tail -9; hdiutil detach "$PWD/lm" > /dev/null
-cat libs.dmg > /dev/null; go small 0; go base 2; go small 1; go small 2
+sign() { hdiutil attach -nobrowse -owners on -mountpoint "$PWD/lm" libs.dmg > /dev/null; sudo env CACHE_HASHES=$1 python3 "$W/vmm/recovery/resign.py" "$PWD"/lm/dyld_shared_cache_x86_64h* | sed 's/.*lm.//' | cut -c1-80; hdiutil detach "$PWD/lm" > /dev/null; cat libs.dmg > /dev/null; }
+cat libs.dmg > /dev/null; go full 0; go base 0; go full 1
+sign code; go small 0; go base 1; go small 1
+export UVM_VMM_CACHE_LATER=0 UVM_VMM_SET="vm_page_bucket_count=131072,preheat_min_bytes=32768:262144,cs_system_enforcement_enable=1:0"; sign later; go none 0; go base 2; go none 1; grep -h cs_system vm-hfs-none-1/vmm.err
