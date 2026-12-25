@@ -40,6 +40,9 @@ struct RunVMM: AsyncParsableCommand {
             let session = try DirectBootSession(bundle: instance, control: control, shares: share, graphics: graphics, recovery: recovery)
             throw ExitCodeError(code: try session.run())
         }
+        guard Arch.host == Arch.amd64 else {
+            throw UVMError("the vmm backend on Apple silicon starts only images on its own recovery base (\(instance.bootDirectory.path) lacks its files)")
+        }
         #if os(macOS)
         let session = try VMMSession(bundle: VMBundle(url: URL(fileURLWithPath: bundle)), control: control,
                                      shares: share, graphics: graphics, recovery: recovery)
@@ -66,10 +69,24 @@ enum VMM {
 
     static func unavailableReason() -> String? {
         #if os(macOS)
+        if Arch.host == Arch.arm64 {
+            return DirectBootHost.arm64UnavailableReason(macOSMajor: ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
+                                                         insideVM: insideVM(), startFound: DirectBootSession.locateStart() != nil)
+        }
         if Arch.host != Arch.amd64 { return "runs on Intel Macs only" }
         return locateCore() == nil ? "\(coreName) is not installed (set UVM_VMM_CORE)" : nil
         #else
         return "runs on Intel Macs only"
+        #endif
+    }
+
+    static func insideVM() -> Bool {
+        #if os(macOS)
+        var value: Int32 = 0
+        var size = MemoryLayout<Int32>.size
+        return sysctlbyname("kern.hv_vmm_present", &value, &size, nil, 0) == 0 && value != 0
+        #else
+        return false
         #endif
     }
 

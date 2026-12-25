@@ -5,6 +5,8 @@
 #   FW_DIR  folder with BHYVE.fd (and licenses/) from vmm/firmware/build-edk2.sh
 #   OSXKVM  OSX-KVM checkout whose OpenCore tree goes into opencore.img
 #   UVM_REQUIRE_VMM=1  fail instead of leaving the VMM out when one of those is missing
+#   ARM64_PARTS  folder from the Apple silicon branch's `arm64-boot-test/build.sh parts DIR`: uvm-start for Apple
+#                silicon and what it needs beside it, placed in libexec/macos-uvm/arm64
 set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSION=$(tr -d ' \n' < VERSION)
@@ -94,6 +96,33 @@ else
   echo "leaving the Intel VMM out (missing:$vmm_missing)"
 fi
 
+# Apple silicon's uvm-start, its helpers and the programs that go into its base. The four guest programs keep the
+# signatures they were built with: their hashes are in each base's trust cache, and a new signature makes the next
+# `uvm-start --make-base` make the base anew.
+if [ -n "${ARM64_PARTS:-}" ]; then
+  arm64_guest="uvm-init uvm-net uvm-window uvm-where"
+  arm64_host="uvm-start uvm-base-key hostfs gvproxy"
+  for f in $arm64_host $arm64_guest; do
+    [ -f "$ARM64_PARTS/$f" ] || { echo "ARM64_PARTS has no $f" >&2; exit 1; }
+  done
+  mkdir -p "$LIBEXEC/arm64"
+  for f in $arm64_host $arm64_guest; do cp -p "$ARM64_PARTS/$f" "$LIBEXEC/arm64/$f"; done
+  codesign --force --sign - --options runtime --identifier uvm-start --entitlements vmm/hv/uvm-vmm.entitlements "$LIBEXEC/arm64/uvm-start"
+  for f in uvm-base-key hostfs gvproxy; do codesign --force --sign - --options runtime "$LIBEXEC/arm64/$f"; done
+  for f in $arm64_guest; do
+    cmp -s "$ARM64_PARTS/$f" "$LIBEXEC/arm64/$f" || { echo "arm64/$f changed while packaging" >&2; exit 1; }
+    codesign --verify "$LIBEXEC/arm64/$f" || { echo "arm64/$f has no valid signature" >&2; exit 1; }
+  done
+  lipo "$LIBEXEC/arm64/uvm-start" -verify_arch arm64 || { echo "arm64/uvm-start is not an arm64 program" >&2; exit 1; }
+  codesign --display --entitlements - "$LIBEXEC/arm64/uvm-start" 2>&1 | grep -q com.apple.security.hypervisor \
+    || { echo "arm64/uvm-start is missing the hypervisor entitlement" >&2; exit 1; }
+  for l in pci gvproxy; do
+    [ -f "$ARM64_PARTS/licenses/$l.txt" ] || { echo "ARM64_PARTS has no licenses/$l.txt" >&2; exit 1; }
+  done
+  cp "$ARM64_PARTS/licenses/pci.txt" "$SHARE/licenses/arm64-pci.txt"
+  cp "$ARM64_PARTS/licenses/gvproxy.txt" "$SHARE/licenses/gvproxy.txt"
+fi
+
 # Example manifests, the runner's guest script (examples/runner refers to it
 # as ../../runner/guest/install-runner.sh) and the benchmark, for `uvm build
 # --example NAME` and `uvm bench`.
@@ -166,6 +195,9 @@ usr/local/share/macos-uvm/licenses/NOTICE.md"
 usr/local/libexec/macos-uvm/firmware/BHYVE.fd usr/local/libexec/macos-uvm/opencore.img usr/local/share/macos-uvm/licenses/hyperkit.txt
 usr/local/libexec/macos-uvm/opencore-recovery.img usr/local/libexec/macos-uvm/recovery/mkrecovery.sh
 usr/local/libexec/macos-uvm/uvm-start usr/local/libexec/macos-uvm/direct-boot.sh usr/local/libexec/macos-uvm/vmm/ci/mkbase.sh"
+[ -f "$LIBEXEC/arm64/uvm-start" ] && need="$need usr/local/libexec/macos-uvm/arm64/uvm-start usr/local/libexec/macos-uvm/arm64/uvm-base-key
+usr/local/libexec/macos-uvm/arm64/hostfs usr/local/libexec/macos-uvm/arm64/gvproxy usr/local/libexec/macos-uvm/arm64/uvm-init
+usr/local/libexec/macos-uvm/arm64/uvm-net usr/local/libexec/macos-uvm/arm64/uvm-window usr/local/libexec/macos-uvm/arm64/uvm-where"
 for f in $need; do
   grep -q "$f" <<< "$payload" || { echo "PKG is missing $f" >&2; exit 1; }
 done

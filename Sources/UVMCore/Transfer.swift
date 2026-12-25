@@ -176,7 +176,7 @@ public struct ImageTransfer: Sendable {
             let nvramDigest = Digest.sha256(nvram)
             try await client.pushBlob(nvram, digest: nvramDigest)
             layers.append(Descriptor(mediaType: MediaType.auxStorage, digest: nvramDigest, size: Int64(nvram.count)))
-        } else if Arch.normalize(config.arch) == Arch.arm64 {
+        } else if config.needsAuxiliaryStorage {
             throw UVMError.notFound("\(bundle.nvramURL.path) (Apple silicon images need their auxiliary storage)")
         }
 
@@ -358,7 +358,7 @@ public struct ImageTransfer: Sendable {
 
         if let nvramLayer = manifest.layers.first(where: { [MediaType.auxStorage, MediaType.tartNVRAM].contains($0.mediaType) }) {
             try await client.fetchBlob(nvramLayer).write(to: bundle.nvramURL)
-        } else if Arch.normalize(config.arch) == Arch.arm64 {
+        } else if config.needsAuxiliaryStorage {
             throw UVMError("image has no auxiliary storage (NVRAM) layer")
         }
         try bundle.writeConfig(config)

@@ -6,7 +6,7 @@ import Darwin
 import Glibc
 #endif
 
-/// Builds images on the macOS recovery base (Intel): disk.img is the recovery boot
+/// Builds images on the macOS recovery base (Intel, and Apple silicon with arm64 images): disk.img is the recovery boot
 /// disk this Mac makes from Apple's file, and the steps' results live on the data
 /// disk (disks/uvmdata.img, /Volumes/uvmdata in the guest), the only disk pushed.
 /// Each step's data disk is cached under a key chained from the base and the steps.
@@ -41,7 +41,7 @@ final class RecoveryBuilder {
         var config = VMConfig(cpuCount: manifest.cpus ?? 4, memorySize: manifest.memory ?? 4 * 1024 * 1024 * 1024,
                               diskSize: 0, display: manifest.display ?? VMConfig.Display(width: 1280, height: 800, pixelsPerInch: 72),
                               defaultUser: "root", agent: true)
-        config.arch = Arch.amd64
+        config.arch = DirectBootHost.guestArch(layout: base.layout)
         config.base = base
         config.osVersion = base.osVersion
         config.osBuild = base.osBuild
@@ -143,7 +143,8 @@ final class RecoveryBuilder {
         try? fm.removeItem(at: mount)
         try fm.createDirectory(at: mount, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: mount) }
-        try HostTool.run(["/usr/bin/hdiutil", "attach", "-readonly", "-nobrowse", "-noverify", "-owners", "on",
+        let admin = DirectBootHost.layerRemakeNeedsAdministrator(host: Arch.host)
+        try HostTool.run(["/usr/bin/hdiutil", "attach", "-readonly", "-nobrowse", "-noverify", "-owners", admin ? "on" : "off",
                           "-imagekey", "diskimage-class=CRawDiskImage", "-mountpoint", mount.path, url.path])
         var attached = true
         defer { if attached { _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true) } }
@@ -151,8 +152,8 @@ final class RecoveryBuilder {
         try? fm.removeItem(at: out.appendingPathExtension("cdr"))
         let mb = max(64, size / (1024 * 1024))
         try HostTool.run(["/usr/bin/hdiutil", "create", "-fs", "JHFS+", "-volname", name, "-size", "\(mb)m", "-layout", "GPTSPUD",
-                          "-format", "UDTO", "-srcfolder", mount.path, out.path], sudo: true)
-        try HostTool.run(["/usr/sbin/chown", "\(getuid())", out.appendingPathExtension("cdr").path], sudo: true)
+                          "-format", "UDTO", "-srcfolder", mount.path, out.path], sudo: admin)
+        if admin { try HostTool.run(["/usr/sbin/chown", "\(getuid())", out.appendingPathExtension("cdr").path], sudo: true) }
         _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true)
         attached = false
         try fm.removeItem(at: url)

@@ -143,9 +143,10 @@ func registerBackends() {
     list.append(VZBackend())
     #endif
     let me = Executable.url
-    let vmm = ExternalBackend(name: "vmm", program: me, architectures: [Arch.amd64],
+    let vmm = ExternalBackend(name: "vmm", program: me, architectures: [DirectBootHost.guestArch(host: Arch.host)],
                               extraArguments: ["backend-vmm"], features: [.agent])
     vmm.availability = { VMM.unavailableReason() }
+    if Arch.host == Arch.arm64 { vmm.preference = { $0.base != nil } }
     vmm.imageFeatures = { config, features in config.base == nil ? features.subtracting([.agent]) : features.union([.shares]) }
     list.append(vmm)
     // QEMU runs as `uvm backend-qemu run ...` (the external backend contract).

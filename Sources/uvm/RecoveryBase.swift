@@ -23,6 +23,21 @@ enum HostTool {
         return try runOnce(argv, sudo: sudo, environment: environment, quiet: quiet)
     }
 
+    /// Runs a long tool with its output on stderr, where the user sees its progress.
+    static func runShowingOutput(_ argv: [String]) throws {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: argv[0])
+        p.arguments = Array(argv.dropFirst())
+        p.standardInput = FileHandle.nullDevice
+        p.standardOutput = FileHandle.standardError
+        p.standardError = FileHandle.standardError
+        try p.run()
+        p.waitUntilExit()
+        guard p.terminationStatus == 0 else {
+            throw UVMError("\(URL(fileURLWithPath: argv[0]).lastPathComponent) \(argv.dropFirst().joined(separator: " ")) failed (status \(p.terminationStatus))")
+        }
+    }
+
     private static func runOnce(_ argv: [String], sudo: Bool, environment: [String: String], quiet: Bool) throws -> String {
         var args = argv
         if sudo && getuid() != 0 {
@@ -98,7 +113,9 @@ enum RecoveryBase {
     }
 
     /// The layout new bases get: the direct boot when this Mac has mkbase.sh, unless UVM_BASE_LAYOUT=apfs-opencore.
+    /// Apple silicon has only its own.
     static func defaultLayout() -> String {
+        if Arch.host == Arch.arm64 { return BaseImage.arm64Direct }
         if ProcessInfo.processInfo.environment["UVM_BASE_LAYOUT"] == BaseImage.apfsOpenCore { return BaseImage.apfsOpenCore }
         return vmmTree() == nil ? BaseImage.apfsOpenCore : BaseImage.hfsKCBoot
     }
@@ -154,7 +171,8 @@ enum RecoveryBase {
     static func prepare(store: Store, want: BaseImage?, version: String?, secure: Bool = false,
                         log: (String) -> Void) async throws -> (BaseImage, URL) {
         #if os(macOS)
-        let layout = want?.layout ?? (want == nil ? defaultLayout() : BaseImage.apfsOpenCore)
+        let layout = try DirectBootHost.baseLayout(want: want, host: Arch.host, intelDefault: defaultLayout)
+        if layout == BaseImage.arm64Direct { return try prepareArm64(store: store, want: want, log: log) }
         let direct = layout == BaseImage.hfsKCBoot
         let secure = direct && (want?.secure ?? secure)
         let recipeHash = try (direct ? directRecipe(secure: secure) : recipe())
@@ -218,6 +236,24 @@ enum RecoveryBase {
         #endif
     }
 
+    /// Apple silicon: uvm-start --make-base makes the base in one folder of the cache and keeps its downloads there,
+    /// so a second run does nothing while uvm-start's guest programs stay the same.
+    static func prepareArm64(store: Store, want: BaseImage?, log: (String) -> Void) throws -> (BaseImage, URL) {
+        guard let start = DirectBootSession.locateStart() else {
+            throw UVMError.notFound("uvm-start for Apple silicon (libexec/macos-uvm/\(DirectBootHost.partsFolder)/uvm-start); reinstall macos-uvm or set UVM_START")
+        }
+        let dir = store.paths.cache.appendingPathComponent(DirectBootHost.arm64BaseFolder, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        log(DirectBootHost.makeBaseNotice(directory: dir, alreadyMade: DirectBootHost.isArm64Base(dir)))
+        try HostTool.runShowingOutput(DirectBootHost.makeBaseArguments(uvmStart: start, directory: dir))
+        let base = try DirectBootHost.arm64Base(directory: dir)
+        if let want, !want.sha256.isEmpty, want.sha256 != base.sha256 {
+            throw UVMError("this Mac's Apple silicon base (Apple's recovery system sha256 \(base.sha256.prefix(12))…) is not the one the image was built on (\(want.reference)); " +
+                           "rebuild the image on `from: recovery`", code: .notFound)
+        }
+        return (base, dir)
+    }
+
     /// An installed tree comes with its programs built, and apfs-volumes beside it in place of volumes.py,
     /// so that making a base needs neither make nor python3 (both are only stubs without the command line tools).
     static func prebuiltFlags(installed tree: URL?) -> [String: String] {
@@ -261,6 +297,7 @@ enum RecoveryBase {
 
     /// Clones a prepared base into a bundle: disk.img, and boot/ for the direct boot.
     static func install(base dir: URL, into bundle: VMBundle) throws {
+        if DirectBootHost.isArm64Base(dir) { return try DirectBootHost.installArm64(base: dir, into: bundle) }
         let fm = FileManager.default
         try fm.copyItem(at: dir.appendingPathComponent("disk.img"), to: bundle.diskURL)
         guard fm.fileExists(atPath: dir.appendingPathComponent("boot.kc").path) else { return }

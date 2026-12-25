@@ -57,6 +57,9 @@ public struct VMConfig: Codable, Equatable, Sendable {
     /// Further disks, attached after disk.img in this order (bundle file disks/NAME.img).
     public var disks: [DiskSpec]
 
+    /// Apple silicon images for Virtualization.framework carry their auxiliary storage (nvram.bin); those on a base don't.
+    public var needsAuxiliaryStorage: Bool { Arch.normalize(arch) == Arch.arm64 && base == nil }
+
     public init(
         cpuCount: Int = 4,
         memorySize: UInt64 = 8 * 1024 * 1024 * 1024,
@@ -128,8 +131,9 @@ public struct BaseImage: Codable, Equatable, Sendable {
     public var boardID: String?
     /// SHA-256 of the scripts and settings that turn the file into disk.img.
     public var recipe: String
-    /// How the base starts: "hfs-kcboot" (HFS+ disk, kernel collection booted directly by uvm-vmm) or
-    /// "apfs-opencore" (APFS disk through the firmware and OpenCore). Absent in older images: apfs-opencore.
+    /// How the base starts: "hfs-kcboot" (HFS+ disk, kernel collection booted directly by uvm-vmm),
+    /// "apfs-opencore" (APFS disk through the firmware and OpenCore) or "arm64-direct" (Apple silicon: base.img from
+    /// uvm-start --make-base, with the kernel and device tree beside it). Absent in older images: apfs-opencore.
     public var layout: String?
     /// SHA-256 of the base's sources.sha256 (every file taken, with its hash): what makes two bases the same.
     public var files: String?
@@ -140,6 +144,7 @@ public struct BaseImage: Codable, Equatable, Sendable {
 
     public static let hfsKCBoot = "hfs-kcboot"
     public static let apfsOpenCore = "apfs-opencore"
+    public static let arm64Direct = "arm64-direct"
 
     public init(kind: String = BaseImage.appleRecovery, sha256: String, size: UInt64, osVersion: String? = nil,
                 osBuild: String? = nil, boardID: String? = nil, recipe: String, layout: String? = nil,

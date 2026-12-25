@@ -27,9 +27,7 @@ final class DirectBootSession: @unchecked Sendable {
         self.bundle = bundle
         self.control = control
         config = try bundle.config()
-        guard Arch.normalize(config.arch) == Arch.amd64 else {
-            throw UVMError("the vmm backend runs amd64 guests; this image is \(config.arch)")
-        }
+        try DirectBootHost.checkGuest(arch: config.arch, host: Arch.host)
         self.shares = try VMMShares.parse(shares)
         if recovery { throw UVMError("--recovery: this image starts its kernel directly and has no recovery mode") }
         if graphics { FileHandle.standardError.write(Data("uvm-vmm: no window for direct-boot images yet\n".utf8)) }
@@ -47,12 +45,9 @@ final class DirectBootSession: @unchecked Sendable {
 
     static func locateStart() -> URL? {
         let fm = FileManager.default
-        var candidates: [URL] = []
-        if let env = ProcessInfo.processInfo.environment["UVM_START"] { candidates.append(URL(fileURLWithPath: env)) }
-        if let core = VMM.locateCore() { candidates.append(core.deletingLastPathComponent().appendingPathComponent("uvm-start")) }
-        let dir = Executable.url.deletingLastPathComponent()
-        candidates += [dir.appendingPathComponent("../libexec/macos-uvm/uvm-start").standardizedFileURL,
-                       URL(fileURLWithPath: "/usr/local/libexec/macos-uvm/uvm-start")]
+        let core = Arch.host == Arch.amd64 ? VMM.locateCore()?.deletingLastPathComponent() : nil
+        let candidates = DirectBootHost.startCandidates(host: Arch.host, environment: ProcessInfo.processInfo.environment,
+                                                        executableDirectory: Executable.url.deletingLastPathComponent(), coreDirectory: core)
         return candidates.first { fm.isExecutableFile(atPath: $0.path) }
     }
 
@@ -96,7 +91,7 @@ final class DirectBootSession: @unchecked Sendable {
 
     /// Makes the template on another thread, on a Mac whose bases boot directly; the result waits for it.
     static func workDiskTemplateInBackground() -> () -> Void {
-        guard RecoveryBase.defaultLayout() == BaseImage.hfsKCBoot,
+        guard DirectBootHost.isDirect(layout: RecoveryBase.defaultLayout()),
               !FileManager.default.fileExists(atPath: workDiskTemplatePath.path)
         else { return {} }
         let done = DispatchSemaphore(value: 0)
@@ -120,11 +115,17 @@ final class DirectBootSession: @unchecked Sendable {
         let fm = FileManager.default
         try? fm.removeItem(at: vmDirectory)
         try fm.createDirectory(at: vmDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        for name in ["boot.kc", "boot-uuid", "secure-base"] {
-            let dst = vmDirectory.appendingPathComponent(name)
-            if name == "secure-base", !fm.fileExists(atPath: bundle.bootDirectory.appendingPathComponent(name).path) { continue }
-            try fm.copyItem(at: bundle.bootDirectory.appendingPathComponent(name), to: dst)
-            try fm.setAttributes([.modificationDate: Date()], ofItemAtPath: dst.path)
+        let base: URL
+        if bundle.hasArm64DirectBoot {
+            base = try DirectBootHost.arm64StartImage(bundle: bundle)
+        } else {
+            for name in ["boot.kc", "boot-uuid", "secure-base"] {
+                let dst = vmDirectory.appendingPathComponent(name)
+                if name == "secure-base", !fm.fileExists(atPath: bundle.bootDirectory.appendingPathComponent(name).path) { continue }
+                try fm.copyItem(at: bundle.bootDirectory.appendingPathComponent(name), to: dst)
+                try fm.setAttributes([.modificationDate: Date()], ofItemAtPath: dst.path)
+            }
+            base = bundle.diskURL
         }
         var disks = config.disks.map { DirectBoot.Disk(path: bundle.diskURL(named: $0.name).path, readOnly: $0.readOnly) }
         for disk in disks where !fm.fileExists(atPath: disk.path) { throw UVMError("\(disk.path) is missing") }
@@ -141,7 +142,7 @@ final class DirectBootSession: @unchecked Sendable {
         }
         var more = disks.isEmpty ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks.count)"]
         if config.base?.secure == true { more["UVM_VMM_SECURE"] = "1" }
-        return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks,
+        return DirectBoot.Spec(uvmStart: uvmStart, base: base, vmDirectory: vmDirectory, disks: disks,
                                cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
                                bootArguments: ProcessInfo.processInfo.environment["BOOT_ARGS"], environment: more)
     }
@@ -170,7 +171,10 @@ final class DirectBootSession: @unchecked Sendable {
         stopLeftovers()
         let spec = try spec(uvmStart: uvmStart)
         try Data("\(getpid())\n".utf8).write(to: vmDirectory.appendingPathComponent("backend.pid"))
-        defer { try? FileManager.default.removeItem(at: vmDirectory) }
+        defer {
+            try? FileManager.default.removeItem(at: vmDirectory)
+            if bundle.hasArm64DirectBoot { unlink(DirectBootHost.arm64StartImageURL(bundle: bundle).path) }
+        }
         let deadline = Double(ProcessInfo.processInfo.environment["UVM_START_TIMEOUT"] ?? "") ?? 30
         let logs = bundle.url.appendingPathComponent("logs", isDirectory: true)
         let supervisor = DirectBootSupervisor(spec: spec, deadline: deadline, logs: logs) {
@@ -287,7 +291,8 @@ final class DirectBootSession: @unchecked Sendable {
             process?.powerOff()
         case "PAUSE", "RESUME":
             let sig = line.hasPrefix("PAUSE") ? SIGUSR1 : SIGUSR2
-            if let pid = vmmPID, kill(pid, sig) == 0 { reply(client, "OK") } else { reply(client, "ERR the VMM is not running") }
+            if !DirectBootHost.canPause(host: Arch.host) { reply(client, "ERR this VMM can't pause") }
+            else if let pid = vmmPID, kill(pid, sig) == 0 { reply(client, "OK") } else { reply(client, "ERR the VMM is not running") }
             close(client)
         case "AGENT":
             guard let guest = try? VsockHost.connect(vmDirectory: vmDirectory, port: AgentProtocol.port) else {

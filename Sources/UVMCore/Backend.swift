@@ -67,11 +67,15 @@ public protocol VMBackend {
     func features(for config: VMConfig) -> Set<BackendFeature>
     /// nil when usable here, else why not.
     func unavailableReason() -> String?
+    /// Chosen before backends registered ahead of it, for the images it is made for.
+    func prefers(_ config: VMConfig) -> Bool
     func launch(bundle: VMBundle, config: VMConfig, options: LaunchOptions) async throws -> VMHandle
 }
 
 extension VMBackend {
     public func features(for config: VMConfig) -> Set<BackendFeature> { features }
+
+    public func prefers(_ config: VMConfig) -> Bool { false }
 
     public func require(_ feature: BackendFeature, for config: VMConfig) throws {
         guard features(for: config).contains(feature) else {
@@ -104,6 +108,9 @@ public final class ExternalBackend: VMBackend {
     private var probedFeatures: Set<BackendFeature>?
     /// Narrows `features` for one image.
     public var imageFeatures: ((VMConfig, Set<BackendFeature>) -> Set<BackendFeature>)?
+    public var preference: ((VMConfig) -> Bool)?
+
+    public func prefers(_ config: VMConfig) -> Bool { preference?(config) ?? false }
 
     public func features(for config: VMConfig) -> Set<BackendFeature> {
         imageFeatures.map { $0(config, features) } ?? features
@@ -340,6 +347,10 @@ public enum Backends {
             return b
         }
         let arch = Arch.normalize(config.arch)
+        if let preferred = candidates.first(where: { $0.architectures.contains(arch) && $0.prefers(config) }) {
+            if let why = preferred.unavailableReason() { throw UVMError("backend \(preferred.name) can't run this image here: \(why)") }
+            return preferred
+        }
         guard let b = candidates.first(where: { $0.architectures.contains(arch) && $0.unavailableReason() == nil }) else {
             throw UVMError("no VM backend on this Mac can run \(arch) images")
         }

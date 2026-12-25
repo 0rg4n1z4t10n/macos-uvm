@@ -108,9 +108,14 @@ public struct VMBundle: Sendable {
     public var nvramURL: URL { url.appendingPathComponent(BundleFile.nvram) }
     public var hasDisk: Bool { FileManager.default.fileExists(atPath: diskURL.path) }
     public var bootDirectory: URL { url.appendingPathComponent(BundleFile.boot) }
-    /// disk.img starts by direct kernel boot: boot/boot.kc and boot/boot-uuid are there.
+    /// disk.img starts by direct kernel boot: boot/boot.kc and boot/boot-uuid are there (Intel), or the files
+    /// Apple silicon's uvm-start reads beside its image.
     public var hasDirectBoot: Bool {
         ["boot.kc", "boot-uuid"].allSatisfy { FileManager.default.fileExists(atPath: bootDirectory.appendingPathComponent($0).path) }
+            || hasArm64DirectBoot
+    }
+    public var hasArm64DirectBoot: Bool {
+        DirectBootHost.arm64BaseFiles.allSatisfy { FileManager.default.fileExists(atPath: bootDirectory.appendingPathComponent($0).path) }
     }
     public func diskURL(named name: String) -> URL {
         url.appendingPathComponent(BundleFile.disks).appendingPathComponent("\(name).img")
