@@ -9,6 +9,7 @@ static NSString *const facts[][2] = {
     {@"Report", @"Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."}};
 static NSString *const about = @"Starts macOS in a small virtual machine. Test Drawing checks the pictures it draws. Time Starts times each stage up to the first command answered inside it. Open in the VM shows an app of the virtual machine in windows of this Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser or Safari. If no window opens within a minute, it says so and stops.";
 static NSString *const apps[][2] = {{@"Terminal", @"terminal"}, {@"Terminal, graphics card in its own process", @"terminal-card"}, {@"Calculator (with Safari's files)", @"calculator"}, {@"Disk Utility", @"disk-utility"}, {@"Web Browser", @"web-browser"}, {@"Safari (2.5 GB more)", @"safari"}};
+static NSString *const remote_key = @"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMLbX6/YFC10rb+chUPq0CfEEqzHklSRnNPiMUGryLED uvm-remote"; /* its private half is only on the machine that Claude works on */
 #define COUNT(a) (sizeof(a) / sizeof *(a))
 
 @interface BootTest : NSObject <NSApplicationDelegate>
@@ -16,7 +17,8 @@ static NSString *const apps[][2] = {{@"Terminal", @"terminal"}, {@"Terminal, gra
 
 @implementation BootTest {
     NSWindow *window;
-    NSButton *check, *report, *stop, *copy, *save, *clean;
+    NSButton *check, *report, *remote, *stop, *copy, *save, *clean;
+    NSTextField *banner;
     NSPopUpButton *open;
     NSProgressIndicator *busy;
     NSTextView *text;
@@ -30,9 +32,18 @@ static NSString *in_caches(NSString *name) {
     return [folder stringByAppendingPathComponent:name];
 }
 
+static NSString *remote_name(void) {
+    NSString *folder = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"macos-uvm-boot-test"];
+    if (![NSFileManager.defaultManager fileExistsAtPath:[folder stringByAppendingPathComponent:@"tunnel"]]) return nil;
+    return [NSString stringWithContentsOfFile:[folder stringByAppendingPathComponent:@"name"] encoding:NSUTF8StringEncoding error:nil];
+}
+
 - (void)update {
     BOOL running = task != nil, empty = !text.string.length;
-    check.enabled = report.enabled = open.enabled = clean.enabled = !running;
+    check.enabled = report.enabled = remote.enabled = open.enabled = clean.enabled = !running;
+    BOOL session = running && [last isEqual:@"remote"];
+    banner.hidden = !session;
+    window.title = session ? @"macOS Boot Test: remote session open" : @"macOS Boot Test";
     stop.enabled = running;
     copy.enabled = !empty;
     save.enabled = !empty && !running;
@@ -80,6 +91,39 @@ static NSString *in_caches(NSString *name) {
 
 - (void)check:(id)sender { [self start:@[@"check"]]; }
 - (void)report:(id)sender { [self start:@[@"report"]]; }
+/* Asks with one line of text to edit. The number of the button that was pressed, from 0. */
+static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *buttons, NSString *hint, NSString **line) {
+    NSAlert *a = [NSAlert new];
+    NSTextField *field = [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, 420, 24)];
+    a.messageText = title;
+    a.informativeText = more;
+    for (NSString *b in buttons) [a addButtonWithTitle:b];
+    field.stringValue = *line;
+    field.placeholderString = hint;
+    a.accessoryView = field;
+    a.window.initialFirstResponder = field;
+    NSInteger pressed = [a runModal] - NSAlertFirstButtonReturn;
+    *line = [field.stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    return pressed;
+}
+
+- (void)remote:(id)sender {
+    NSString *name = remote_name(), *line = name ? remote_key : @"";
+    if (!name) {
+        NSInteger pressed = ask(@"Set up a remote session",
+            @"This makes a tunnel in your own Cloudflare account, on a new name of your domain, with Cloudflare's program cloudflared (18 MB from its makers' page on GitHub). "
+             "Your browser opens Cloudflare's sign-in, where you pick the domain. Names that exist already are left alone. Nothing is open until you start a session.",
+            @[@"Set Up in Browser", @"Cancel"], @"vm.example.com", &line);
+        if (!pressed && line.length) [self start:@[@"tunnel-set-up", line]];
+        return;
+    }
+    NSInteger pressed = ask(@"Start a remote session?",
+        [NSString stringWithFormat:@"The test VM starts, and whoever has the private half of this key can run commands inside it through %@. The VM has no network and sees no files of this Mac. "
+                                    "Each command shows in the window here. Stop, quitting the app or two hours end it.", name],
+        @[@"Start Session", @"Cancel", @"Remove Tunnel"], @"ssh-ed25519 …", &line);
+    if (!pressed) [self start:@[@"remote", line]];
+    else if (pressed == 2) [self start:@[@"tunnel-remove"]];
+}
 - (void)clean:(id)sender { [self start:@[@"clean"]]; }
 - (void)openApp:(NSMenuItem *)item { [self start:@[@"open", apps[item.tag][1]]]; }
 - (void)stop:(id)sender { [task terminate]; }
@@ -111,6 +155,9 @@ static NSTextField *label(NSString *s, BOOL bold) {
     check = [self button:@"Test Drawing" action:@selector(check:)];
     check.keyEquivalent = @"\r";
     report = [self button:@"Time Starts" action:@selector(report:)];
+    remote = [self button:@"Remote Session…" action:@selector(remote:)];
+    banner = label(@"Remote session open", YES);
+    banner.textColor = [NSColor colorWithSRGBRed:0.85 green:0.1 blue:0.1 alpha:1];
     open = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(0, 0, 0, 0) pullsDown:YES];
     [open addItemWithTitle:@"Open in the VM"];
     for (size_t i = 0; i < COUNT(apps); i++) {
@@ -127,7 +174,7 @@ static NSTextField *label(NSString *s, BOOL bold) {
     save = [self button:@"Save Whole Report…" action:@selector(save:)];
     clean = [self button:@"Remove Files" action:@selector(clean:)];
     NSStackView *row = [NSStackView stackViewWithViews:@[]];
-    for (NSView *v in @[check, report, open, stop, busy]) [row addView:v inGravity:NSStackViewGravityLeading];
+    for (NSView *v in @[check, report, open, remote, stop, busy, banner]) [row addView:v inGravity:NSStackViewGravityLeading];
     for (NSView *v in @[copy, save, clean]) [row addView:v inGravity:NSStackViewGravityTrailing];
     return row;
 }
@@ -143,11 +190,11 @@ static NSTextField *label(NSString *s, BOOL bold) {
 }
 
 - (void)makeWindow {
-    window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 900, 640) styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable
+    window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1000, 640) styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable
                                            backing:NSBackingStoreBuffered defer:NO];
     window.title = @"macOS Boot Test";
     window.releasedWhenClosed = NO;
-    window.contentMinSize = NSMakeSize(800, 560);
+    window.contentMinSize = NSMakeSize(900, 560);
     NSGridView *grid = [NSGridView gridViewWithNumberOfColumns:2 rows:0];
     for (size_t i = 0; i < COUNT(facts); i++) [grid addRowWithViews:@[label(facts[i][0], YES), label(facts[i][1], NO)]];
     grid.columnSpacing = 12;

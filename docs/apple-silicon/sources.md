@@ -7,6 +7,8 @@ Open source and research behind the start on Apple silicon and its windows. "Ada
 |---|---|---|---|
 | [HyperKit](https://github.com/moby/hyperkit), [xhyve](https://github.com/machyve/xhyve) and bhyve | BSD-2-Clause | Disk, network and vsock devices | Adapted, `arm64-boot-test/pci/LICENSES.txt` |
 | [gvisor-tap-vsock](https://github.com/containers/gvisor-tap-vsock) (`gvproxy`) | Apache-2.0 | The VM's network without rights on the Mac | Used |
+| [cloudflared](https://github.com/cloudflare/cloudflared) | Apache-2.0 | The way into the test VM for a remote session | Used: the app downloads it when a session is set up |
+| [golang.org/x/crypto](https://pkg.go.dev/golang.org/x/crypto/ssh) | BSD-3-Clause | The SSH server in the VM for a remote session | Used, `arm64-boot-test/guest/remote-licenses.txt` |
 | [QEMU](https://www.qemu.org/docs/master/system/arm/vmapple.html), its `vmapple` machine and the patches discussed on its list | GPL-2.0-or-later | The virtual Mac's devices, the graphics card's two parts, the emulation of our rig | Read; the program is used in tests only |
 | [XNU](https://github.com/apple-oss-distributions/xnu) | APSL-2.0 | Boot arguments, hand-over, key calls, root disk | Read |
 | [Ambrosia](https://github.com/steelbrain/ambrosia) | GPL-2.0-or-later or LGPL-3.0-or-later | Proof that Apple's kernel starts without Apple's firmware; the device tree's gaps; key calls | Read |

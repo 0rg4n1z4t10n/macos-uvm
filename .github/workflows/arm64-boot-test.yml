@@ -33,6 +33,7 @@ jobs:
           ASAN_OPTIONS=detect_leaks=0 /tmp/test_layers
           clang -g -D_GNU_SOURCE -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_ask test/test_ask.c src/ask.c
           sudo ASAN_OPTIONS=detect_leaks=0 /tmp/test_ask "$PWD/build/guest/vmm/guest/build/agent-linux agent"
+          (cd guest/remote && go vet . && go test .)
           for v in plain asan tsan; do pci/test/run.sh $v & p+=($!); done; for i in "${p[@]}"; do wait "$i"; done
 
   parts:
@@ -97,11 +98,13 @@ jobs:
           ./macOS Boot Test.app/Contents/Helpers/uvm-draw
           ./macOS Boot Test.app/Contents/Helpers/uvm-init
           ./macOS Boot Test.app/Contents/Helpers/uvm-net
+          ./macOS Boot Test.app/Contents/Helpers/uvm-remote
           ./macOS Boot Test.app/Contents/Helpers/uvm-where
           ./macOS Boot Test.app/Contents/Helpers/uvm-window
           ./macOS Boot Test.app/Contents/Info.plist
           ./macOS Boot Test.app/Contents/MacOS/BootTest
           ./macOS Boot Test.app/Contents/_CodeSignature/CodeResources
+          ./remote-licenses.txt
           ./sign.sh
           L
           cut -d' ' -f2- /tmp/files.txt | LC_ALL=C sort | diff - /tmp/expected.txt

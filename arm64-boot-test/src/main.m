@@ -1,3 +1,4 @@
+#import "remote.h"
 #import "base.h"
 #import "image.h"
 #import "start.h"
@@ -48,6 +49,7 @@ static int usage(void) {
     fprintf(stderr, "usage: uvm-boot-test check | report | open terminal|calculator|disk-utility|web-browser|safari | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
                     "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--check-us N] [--args \"BOOT ARGS\"]\n"
                     "                          [--process-keys] [--full-tree] [--map-disk] [--map-kernel] [--command] [--show]\n"
+                    "       uvm-boot-test tunnel-set-up NAME | tunnel-remove | remote \"PUBLIC KEY\"\n"
                     "       uvm-boot-test plan                         what each line of the report starts\n"
                     "       uvm-boot-test place DIR CPUS [BOOT ARGS]   write the loaded memory for QEMU's virt machine\n");
     return 64;
@@ -185,7 +187,7 @@ static int make_layer(int i) {
     NSString *tool = [bin stringByAppendingPathComponent:[NSString stringWithFormat:@"layer-%d", i]], *disk = layer_path(i);
     [NSFileManager.defaultManager createDirectoryAtPath:bin withIntermediateDirectories:YES attributes:nil error:nil];
     [[NSString stringWithFormat:@"{\"order\": %d, \"path\": [\"bin\"]}\n", i] writeToFile:[from stringByAppendingPathComponent:@"uvm-layer.json"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
-    for (NSString *n in @[@"hello", @"uvm-window", @"uvm-draw", @"uvm-where"]) {
+    for (NSString *n in @[@"hello", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-remote"]) {
         NSString *to = [bin stringByAppendingPathComponent:n];
         unlink(to.fileSystemRepresentation);
         [NSFileManager.defaultManager copyItemAtPath:beside(n) toPath:to error:nil];
@@ -776,6 +778,74 @@ static int open_app(const char *name) {
     return status;
 }
 
+/* What a remote session can start the VM with. "echo NAME > /private/tmp/next" in the guest picks one. */
+static const struct { const char *name, *card, *args; } remote_starts[] = {
+    {"usual", "frames=1", ""},
+    {"card", "frames=1,enableProcessIsolation=1,deviceFeatureLevel=0", ""},
+    {"level-2", "frames=1,deviceFeatureLevel=2", ""},
+    {"no-storage", "frames=1", " +no-storage"},
+    {"key-storage", "frames=1", " +key-storage"},
+    {"no-restore", "frames=1", " +no-restore"},
+};
+
+static int remote_session(NSString *key) {
+    char dir[32], out[4096];
+    signal(SIGINT, end_with_child);
+    signal(SIGPIPE, SIG_IGN);
+    if (!remote_name()) return printf("error: set the tunnel up first\n"), 1;
+    if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1)) return printf("stopped: the disks couldn't be made\n"), 1;
+    static atomic_bool stopping;
+    signal(SIGTERM, SIG_IGN);
+    dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
+    dispatch_source_set_event_handler(stop, ^{
+        atomic_store(&stopping, true);
+        remote_close();
+        if (child > 0) kill(child, SIGQUIT);
+    });
+    dispatch_resume(stop);
+    bool open = false;
+    double end = now_ms() + 2 * 3600 * 1000.0;
+    for (int start = 0; start >= 0 && !atomic_load(&stopping) && now_ms() < end;) {
+        if (!new_folder(dir)) break;
+        snprintf(app_socket, sizeof app_socket, "%s/vsock", dir);
+        mkdir(app_socket, 0700);
+        int ready = ask_listen(app_socket, 7071);
+        NSTask *vm = [NSTask new];
+        vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
+        vm.arguments = @[base_image(), @(dir)];
+        NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
+        [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"SECONDS": @"7200", @"DISKS": [layer_path(1) stringByAppendingString:@":ro"], @"UVM_GFX": @(remote_starts[start].card),
+                                        @"MORE_BOOT_ARGS": [@"uvm.layers=1" stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
+        [env removeObjectForKey:@"NET"];
+        vm.environment = env;
+        printf("the VM starts, \"%s\", without a network\n", remote_starts[start].name);
+        if (ready < 0 || ![vm launchAndReturnError:nil]) { printf("error: uvm-start didn't start\n"); break; }
+        child = vm.processIdentifier;
+        if (ask_ready(ready, 60000)) printf("note: the guest's agent didn't answer within a minute\n");
+        close(ready);
+        if (open) remote_vm(app_socket);
+        else if (remote_open(app_socket, key)) kill(child, SIGQUIT);
+        else open = true;
+        int next = -1;
+        while (vm.running && next < 0) {
+            sleep(1);
+            out[0] = 0;
+            if (getppid() == 1) atomic_store(&stopping, true);
+            if (atomic_load(&stopping)) break;
+            if (in_guest(SHELL("cat /private/tmp/next 2>/dev/null"), out, sizeof out, 5000)) continue;
+            out[strcspn(out, "\n")] = 0;
+            for (int i = 0; i < COUNT(remote_starts); i++) if (!strcmp(out, remote_starts[i].name)) next = i;
+        }
+        if (vm.running) kill(child, SIGQUIT);
+        [vm waitUntilExit];
+        child = 0;
+        start = next;
+    }
+    remote_close();
+    base_clean();
+    return 0;
+}
+
 static int report(void) {
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
@@ -862,6 +932,9 @@ int main(int argc, char **argv) {
         if ([cmd isEqual:@"report"] || [cmd isEqual:@"open"] || [cmd isEqual:@"check"]) setenv("OS_ACTIVITY_DT_MODE", "enable", 1);
         if ([cmd isEqual:@"report"]) return report();
         if ([cmd isEqual:@"check"]) return check();
+        if ([cmd isEqual:@"remote"] && argc > 2) return remote_session(@(argv[2]));
+        if ([cmd isEqual:@"tunnel-set-up"] && argc > 2) return remote_set_up(@(argv[2])) ? 1 : 0;
+        if ([cmd isEqual:@"tunnel-remove"]) return remote_remove() ? 1 : 0;
         if ([cmd isEqual:@"open"] && argc > 2) return open_app(argv[2]);
         if ([cmd isEqual:@"plan"]) return plan();
         if ([cmd isEqual:@"probe"]) { alarm(20); return probe_run(); }

@@ -22,6 +22,7 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 - **Files:** the guest sees none of this Mac's but a copy of its Calculator app. Its disks are read-only, and what it writes is gone when it ends.
 - **Dock:** a VM app gets a small app folder of its own next to the disks, such as `Terminal.app`, with a copy of this program, because the Dock takes
   the name from there. Remove Files deletes it too.
+- **Remote session:** nothing of it is there or runs until you press **Remote Session…**, see below.
 - **Report:** chip, power mode, macOS version, memory size, timings and the guest kernel's log. Copies stay in the same folder as
   `check.txt`, `check-whole.txt`, `report.txt` and one file for each app, with pictures of the guest's screen: `screen.png` as this
   Mac got it, `guest-*.jpg` as the guest sees it.
@@ -33,7 +34,26 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 - **Test Drawing** starts the VM once and draws in several ways, before and after the window server's first 35 seconds. Its report is short enough to paste. **Save Whole Report** writes every line to a file.
 - **Open in the VM** opens one app. "Terminal, graphics card in its own process" lets the VM's graphics card run in its
   newest mode.
+- **Remote Session…** lets one SSH key into the test VM from outside. See below.
 - **Time Starts** is the long report with the times of many starts.
+
+## Remote session
+
+It lets somebody whom you trust try things inside the test VM while it runs. It goes through a tunnel in your own Cloudflare account, for which the free plan is enough, on a name
+of a domain that you have there.
+
+- **Setting it up**, once: type a new name such as `vm.example.com`. The app downloads Cloudflare's program `cloudflared` (20 MB, from its makers' page on GitHub, checked against a
+  fixed checksum) and opens Cloudflare's sign-in in your browser, where you pick the domain. Then it makes a tunnel and one DNS entry for that name. A name that exists is refused, and no other entry is
+  touched. The certificate from the sign-in, which could change your DNS, is deleted right after that. If Cloudflare can't hand it to the app, your browser may save a `cert.pem`: delete it.
+- **Starting it:** the VM starts without a network, and `cloudflared` runs as long as the session. The public key in the box may use it. The first one belongs to the machine on which
+  Claude develops this test; paste your own to use the session yourself: `ssh -o ProxyCommand="cloudflared access ssh --hostname vm.example.com" root@vm`.
+- **What that key can do:** run commands as root inside the VM, and restart the VM with one of a few fixed settings (`remote_starts` in `src/main.m`). It can't reach your files, your shell or your network: the
+  tunnel ends at a port of the app on this Mac that leads only to the SSH server in the VM, over the VM's vsock, and any other name gets an error 404. That port is open to programs on this Mac too, but the key is needed there as well.
+- **What leaves this Mac:** what those commands print, among it pictures of the VM's screen, through Cloudflare. The connection is encrypted from the VM to the other end.
+- **What you see:** a red "Remote session open" and every command as it comes.
+- **Ending it:** **Stop**, quitting the app, or two hours. The tunnel then has no other end.
+- **Files:** `~/Library/Application Support/macos-uvm-boot-test`: `cloudflared`, the tunnel's credentials and the name. **Remove Files** keeps them; **Remove Tunnel**, in the same dialog as the start,
+  deletes the tunnel at Cloudflare after another sign-in. `cloudflared` can't delete the DNS entry, so do that in Cloudflare's dashboard. Then the folder can go.
 
 ## Signing
 

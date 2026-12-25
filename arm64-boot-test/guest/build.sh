@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds uvm-init, uvm-net, uvm-window, uvm-draw, uvm-where and, for this Mac, hostfs into the folder $1.
-# uvm-net is uvm-init with Apple's entitlement to name network cards, uvm-window may post events, uvm-draw may look at the screen, uvm-where may look into other programs. The guest accepts them because
+# uvm-net is uvm-init with Apple's entitlement to name network cards, uvm-window may post events, uvm-draw may look at the screen, uvm-where may look into other programs, uvm-remote is the SSH server of a remote session. The guest accepts them because
 # their hashes are in the trust cache. uvm-init is arm64e like Apple's own programs: the kernel keeps one mapping of the library cache for each kind of
 # processor code, and the first command would have to make a second one.
 set -euo pipefail
@@ -20,5 +20,7 @@ clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-dr
 codesign -s - --force --entitlements "$here/window-entitlements.plist" "$out/uvm-draw"
 clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-where" "$here/../window/where.c"
 codesign -s - --force --entitlements "$here/where-entitlements.plist" "$out/uvm-where"
+(cd "$here/remote" && CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w -buildid=" -o "$out/uvm-remote" .)
+codesign -s - --force "$out/uvm-remote"
 clang -O2 -Wall -arch "${2:-$(uname -m)}" -mmacosx-version-min=15.0 -o "$out/hostfs" hostbase/hostfs.c
 codesign -s - --force --options runtime "$out/hostfs"

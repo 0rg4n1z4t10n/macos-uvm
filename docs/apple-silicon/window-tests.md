@@ -59,11 +59,11 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The 0.0
 
 | # | Test | Expected | 0.0.11 | 0.0.12 |
 |---|---|---|---|---|
-| A1 | Dock icon and name | The app's own | Broken: generic `exec` icon, named `uvm-boot-test` | Fixed, not run |
-| A2 | Dock menu | The app's own options | Missing | As before |
+| A1 | Dock icon and name | The app's own | Broken: generic `exec` icon, named `uvm-boot-test` | Icon works; the name since 0.0.13 |
+| A2 | Dock menu | The app's own: its windows with the front one marked, and its entries (Terminal: New Window, New Window with Profile, New Command…, New Remote Connection…) | Missing | Missing in 0.0.13 too: only the Mac's Options, Show All Windows, Hide and Quit. Planned with A3: the guest's Dock menu and main menu are sent to the Mac, and the chosen entry back |
 | A3 | Menu bar while the VM app is in front | The app's own menus | Missing | As before |
 | A4 | Close the last window of an app that quits with it (Disk Utility) | App and VM end, icon goes | Works | As before |
-| A5 | Close the last window of an app that stays open (Terminal), then click its Dock icon | A new window opens | Broken: the icon stays and does nothing | In part, not run: the app ends with its last window, so no dead icon. Opening it again is missing |
+| A5 | Close the last window of an app that stays open (Terminal), then click its Dock icon | A new window opens | Broken: the icon stays and does nothing | Works since 0.0.13, but through Cmd+N: the guest refuses the reopen event with error -600, so an app where Cmd+N does something else would fail |
 | A6 | Quit from the Dock | App and VM end, icon goes; an app that refuses to quit keeps its window | To write | As before |
 | A7 | Close a window | It disappears at once, never black | Broken: black for about a second | Fixed, not run: the last good picture stays for up to 3 s |
 

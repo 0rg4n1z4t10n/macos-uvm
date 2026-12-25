@@ -49,7 +49,7 @@ FRAMEWORK NSString *NSStringFromClass(Class);
 - (id)valueForKeyPath:(NSString *)k;
 @end
 FRAMEWORK SEL NSSelectorFromString(NSString *);
-enum { NSCachesDirectory = 13, NSUserDomainMask = 1 };
+enum { NSCachesDirectory = 13, NSApplicationSupportDirectory = 14, NSUserDomainMask = 1 };
 enum { NSUTF8StringEncoding = 4, NSISOLatin1StringEncoding = 5 };
 enum { NSRegularExpressionSearch = 1024, NSDataReadingMappedIfSafe = 1, NSDataBase64DecodingIgnoreUnknownCharacters = 1 };
 enum { NSPropertyListMutableContainers = 1, NSPropertyListXMLFormat_v1_0 = 100, NSPropertyListBinaryFormat_v1_0 = 200 };
@@ -96,6 +96,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 - (BOOL)hasPrefix:(NSString *)s;
 - (BOOL)hasSuffix:(NSString *)s;
 - (BOOL)containsString:(NSString *)s;
+- (NSRange)rangeOfCharacterFromSet:(NSCharacterSet *)c;
 - (NSData *)dataUsingEncoding:(NSUInteger)c;
 - (BOOL)writeToFile:(NSString *)f atomically:(BOOL)a encoding:(NSUInteger)c error:(NSError **)e;
 @end
@@ -209,6 +210,8 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 
 @interface NSCharacterSet : NSObject
 @property (class, readonly, copy) NSCharacterSet *whitespaceCharacterSet, *whitespaceAndNewlineCharacterSet, *URLPathAllowedCharacterSet;
+@property (readonly, copy) NSCharacterSet *invertedSet;
++ (NSCharacterSet *)characterSetWithCharactersInString:(NSString *)s;
 @end
 @interface NSError : NSObject
 @property (readonly) NSInteger code;

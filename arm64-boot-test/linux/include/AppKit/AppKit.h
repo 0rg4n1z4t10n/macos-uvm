@@ -83,6 +83,8 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @property (strong) NSFont *font;
 @end
 @interface NSTextField : NSControl
+@property (copy) NSString *placeholderString;
+@property (copy) NSColor *textColor;
 @property (getter=isSelectable) BOOL selectable;
 + (instancetype)labelWithString:(NSString *)s;
 + (instancetype)wrappingLabelWithString:(NSString *)s;
@@ -191,6 +193,14 @@ FRAMEWORK NSString *const NSPasteboardTypeString;
 - (void)close;
 @end
 
+enum { NSAlertFirstButtonReturn = 1000 };
+@interface NSAlert : NSObject
+@property (copy) NSString *messageText, *informativeText;
+@property (strong) NSView *accessoryView;
+@property (readonly, strong) NSWindow *window;
+- (NSButton *)addButtonWithTitle:(NSString *)t;
+- (NSInteger)runModal;
+@end
 @interface NSSavePanel : NSWindow
 @property (copy) NSString *nameFieldStringValue;
 @property (readonly, copy) NSURL *URL;
