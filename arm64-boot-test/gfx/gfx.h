@@ -12,6 +12,8 @@ typedef struct {
     void *ctx;
     void (*frame)(void *surface); /* gets each new picture as an IOSurface; may be NULL */
     const char *picture; /* where gfx_finish leaves the frame with the most pixels that aren't black, as a PNG; may be NULL */
+    /* The guest's pointer, a CGImage in pixels and its hot spot, or NULL for none. With this set the pictures come without a pointer. */
+    void (*pointer)(void *image, int hot_x, int hot_y);
 } gfx_config;
 
 /* The graphics card of Apple's own virtual machines: the guest's driver talks to Apple's ParavirtualizedGraphics framework, which draws on

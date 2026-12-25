@@ -1,6 +1,8 @@
 #pragma once
 #import <Metal/Metal.h>
 
+@class NSBitmapImageRep;
+
 typedef struct { uint16_t x, y; } PGDisplayCoord_t;
 
 @interface PGDisplayMode : NSObject
@@ -12,6 +14,9 @@ typedef struct { uint16_t x, y; } PGDisplayCoord_t;
 @property (strong) dispatch_queue_t queue;
 @property (copy) void (^modeChangeHandler)(PGDisplayCoord_t, uint32_t format);
 @property (copy) void (^newFrameEventHandler)(void);
+@property (copy) void (^cursorGlyphHandler)(NSBitmapImageRep *, PGDisplayCoord_t);
+@property (copy) void (^cursorShowHandler)(BOOL);
+@property (copy) void (^cursorMoveHandler)(void);
 @end
 @protocol PGDisplay
 @property (readonly) MTLTextureUsage minimumTextureUsage;

@@ -37,6 +37,8 @@ static id<MTLCommandQueue> commands;
 #define SURFACES 4
 static id<MTLTexture> targets[SURFACES], target;
 static int turn;
+static NSBitmapImageRep *pointer;
+static PGDisplayCoord_t hot_spot;
 static dispatch_queue_t frames;
 /* "frames" in UVM_GFX: 0 fetches a picture only when the framework tells of one, 1 looks 60 times a second too, 2 also repeats the interrupts then. */
 static int way = 1;
@@ -162,6 +164,15 @@ static int add_display(void) {
     d.queue = frames;
     d.modeChangeHandler = ^(PGDisplayCoord_t size, uint32_t format) { set_mode(size); };
     d.newFrameEventHandler = ^{ new_frame(); };
+    if (C.pointer) {
+        d.cursorGlyphHandler = ^(NSBitmapImageRep *glyph, PGDisplayCoord_t hot) {
+            printf("gfx: pointer %ld x %ld, hot spot %u %u, at %.0f ms\n", (long)glyph.pixelsWide, (long)glyph.pixelsHigh, hot.x, hot.y, (CFAbsoluteTimeGetCurrent() - began) * 1000);
+            pointer = glyph, hot_spot = hot;
+            C.pointer(glyph.CGImage, hot.x, hot.y);
+        };
+        d.cursorShowHandler = ^(BOOL shown) { C.pointer(shown ? pointer.CGImage : NULL, hot_spot.x, hot_spot.y); };
+        d.cursorMoveHandler = ^{};
+    }
     display = [card newDisplayWithDescriptor:d port:0 serialNum:1];
     if (!display) return -1;
     PGDisplayCoord_t size = {(uint16_t)C.width, (uint16_t)C.height};

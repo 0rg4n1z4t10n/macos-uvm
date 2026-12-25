@@ -1,5 +1,6 @@
 /* Runs in the guest beside a program with windows, started through the agent. Its output lists the windows after each change:
  *   windows N WIDTH HEIGHT (of the screen), then N lines "ID PID LAYER X Y WIDTH HEIGHT TITLE", front to back, in points from the top left corner of the screen.
+ * and once a line "icon NAME DATA", the first program's name and its .icns file in base64.
  * Its input is what the host's windows get, one line each:
  *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY     key CODE DOWN FLAGS (DOWN is 2 for a repeat)     (types, codes and flags as in CGEventTypes.h)
  * uvm-window --ready             status 0 if the window server takes connections, else 75. It runs for a while before it does, and a program that starts then has no windows
@@ -7,6 +8,7 @@
  * uvm-window --picture FILE      a small JPEG of the screen as the window server sees it, in base64, and facts about the display */
 #import <AppKit/AppKit.h>
 #include <dlfcn.h>
+#include <libproc.h>
 #include <servers/bootstrap.h>
 
 /* Windows of programs, without the menu bar's strips, the pointer and the desktop. Ends when the window server can't be reached. */
@@ -63,6 +65,24 @@ static void input(const char *line) {
     }
 }
 
+/* "icon NAME DATA" for the first program with a window: its name and its .icns file in base64, read from its own folder. */
+static NSString *icon(NSString *list) {
+    int id, pid, layer;
+    double x, y, w, h;
+    char file[PROC_PIDPATHINFO_MAXSIZE];
+    for (NSString *l in [list componentsSeparatedByString:@"\n"]) {
+        if (sscanf(l.UTF8String, "%d %d %d %lf %lf %lf %lf", &id, &pid, &layer, &x, &y, &w, &h) != 7 || layer || proc_pidpath(pid, file, sizeof file) <= 0) continue;
+        NSString *contents = [[@(file) stringByDeletingLastPathComponent] stringByDeletingLastPathComponent];
+        NSDictionary *info = [NSDictionary dictionaryWithContentsOfFile:[contents stringByAppendingPathComponent:@"Info.plist"]];
+        NSString *name = info[@"CFBundleDisplayName"] ?: info[@"CFBundleName"] ?: [@(file) lastPathComponent], *from = info[@"CFBundleIconFile"] ?: @"AppIcon";
+        if (!from.pathExtension.length) from = [from stringByAppendingPathExtension:@"icns"];
+        NSData *data = [NSData dataWithContentsOfFile:[[contents stringByAppendingPathComponent:@"Resources"] stringByAppendingPathComponent:from]];
+        return [NSString stringWithFormat:@"icon %@ %@\n", [name stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLPathAllowedCharacterSet],
+                                          [data base64EncodedStringWithOptions:0] ?: @"-"];
+    }
+    return nil;
+}
+
 static int wait_for_window(int seconds) {
     for (int i = 0; i < seconds * 50; i++, usleep(20000)) {
         @autoreleasepool {
@@ -117,13 +137,14 @@ int main(int argc, char **argv) {
         while (fgets(line, sizeof line, stdin)) @autoreleasepool { input(line); }
         exit(0);
     });
-    NSString *last = @"";
+    NSString *last = @"", *told = nil;
     for (;; usleep(16000)) {
         @autoreleasepool {
             NSString *now = listing();
             if ([now isEqual:last]) continue;
             last = now;
             fputs(now.UTF8String, stdout);
+            if (!told && (told = icon(now))) fputs(told.UTF8String, stdout);
             fflush(stdout);
         }
     }

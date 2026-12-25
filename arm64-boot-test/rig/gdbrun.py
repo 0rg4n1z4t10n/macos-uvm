@@ -274,7 +274,7 @@ class Card(C.Structure):
 
 class Gfx(C.Structure):
     _fields_ = [("card", Card), ("mapper", Card), ("ram", C.c_void_p), ("ram_pa", C.c_uint64), ("ram_len", C.c_uint64), ("width", C.c_int), ("height", C.c_int), ("per_inch", C.c_int),
-                ("interrupt", Pci._fields_[8][1]), ("ctx", C.c_void_p), ("frame", C.c_void_p), ("picture", C.c_char_p)]
+                ("interrupt", Pci._fields_[8][1]), ("ctx", C.c_void_p), ("frame", C.c_void_p), ("picture", C.c_char_p), ("pointer", C.CFUNCTYPE(None, C.c_void_p, C.c_int, C.c_int))]
 
 
 counts = collections.Counter()
@@ -282,12 +282,14 @@ counts = collections.Counter()
 
 @Pci._fields_[8][1]
 def gfx_interrupt(_, i): counts[f"interrupt {i}"] += 1; raised.append(i)
+@Gfx._fields_[-1][1]
+def gfx_pointer(image, x, y): print(f"{time.time() - start:7.2f} pointer {'shown' if image else 'hidden'}, hot spot {x} {y}", flush=True)
 
 
 if lay.get("gfx0"):
     size = (1280, 800, 110) if lay.get("display") else (0, 0, 110)
     gfx = Gfx(Card(lay["gfx0"], lay["gfx0_len"], lay["gfx0_irq"]), Card(lay["gfx1"], lay["gfx1_len"], lay["gfx1_irq"]), base_pointer, RAM, RAM_SIZE, *size,
-              gfx_interrupt, None, None, f"{work}/picture.png".encode())
+              gfx_interrupt, None, None, f"{work}/picture.png".encode(), gfx_pointer)
     lib.gfx_access.restype, lib.gfx_frames.restype = C.c_bool, C.c_ulong
     lib.gfx_access.argtypes = [C.c_uint64, C.c_uint, C.c_bool, C.POINTER(C.c_uint64)]
     print("graphics card:", "made" if not lib.gfx_start(C.byref(gfx)) else "failed", size, flush=True)

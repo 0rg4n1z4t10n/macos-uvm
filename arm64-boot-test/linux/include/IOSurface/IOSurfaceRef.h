@@ -12,4 +12,6 @@ FRAMEWORK int IOSurfaceLock(IOSurfaceRef, uint32_t options, uint32_t *seed);
 FRAMEWORK int IOSurfaceUnlock(IOSurfaceRef, uint32_t options, uint32_t *seed);
 FRAMEWORK void *IOSurfaceGetBaseAddress(IOSurfaceRef);
 FRAMEWORK size_t IOSurfaceGetBytesPerRow(IOSurfaceRef);
+FRAMEWORK size_t IOSurfaceGetWidth(IOSurfaceRef);
+FRAMEWORK size_t IOSurfaceGetHeight(IOSurfaceRef);
 #pragma clang arc_cf_code_audited end

@@ -226,6 +226,7 @@ int start_vm(int argc, char **argv) {
         r.o.height = (int)screen.height * dots;
         r.o.per_inch = 110 * dots;
         r.o.frame = windows_frame;
+        r.o.pointer = windows_pointer;
         r.o.picture = setting("PICTURE", NULL);
     }
     snprintf(text, sizeof text, "{\"event\":\"started\",\"pid\":%d,\"system_id\":\"%016llx\",\"time\":%.6f}\n", getpid(), id, wall_clock());

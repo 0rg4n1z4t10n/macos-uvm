@@ -3,6 +3,7 @@
 #import <AppKit/AppKit.h>
 #import <QuartzCore/QuartzCore.h>
 #include <IOSurface/IOSurfaceRef.h>
+#include <dlfcn.h>
 #include <pthread.h>
 #include <signal.h>
 #include <stdatomic.h>
@@ -13,6 +14,8 @@ static IOSurfaceRef screen;
 static CGSize points; /* the guest's screen, as its programs count it */
 static NSMutableDictionary<NSNumber *, NSWindow *> *windows;
 static NSRect home; /* the screen that stands for the guest's; a window has the same place on both */
+
+static NSCursor *pointer; /* the guest's, once it has told of one */
 
 static NSRect here(CGRect r) { return NSMakeRect(NSMinX(home) + r.origin.x, NSMaxY(home) - CGRectGetMaxY(r), r.size.width, r.size.height); }
 
@@ -27,7 +30,23 @@ static const struct { unsigned short code; NSEventModifierFlags flag; } modifier
 
 @interface GuestView : NSView
 @property CGRect guest; /* in points of the guest's screen, from its top left corner */
+@property double pictured; /* when it last had a picture that isn't black */
 @end
+
+/* 64 points of the window are enough to tell. */
+static bool black(CGRect r) {
+    size_t w = IOSurfaceGetWidth(screen), h = IOSurfaceGetHeight(screen), row = IOSurfaceGetBytesPerRow(screen);
+    double k = w / points.width;
+    uint32_t any = 0;
+    IOSurfaceLock(screen, kIOSurfaceLockReadOnly, NULL);
+    const uint8_t *at = IOSurfaceGetBaseAddress(screen);
+    for (int i = 0; i < 64; i++) {
+        double x = (r.origin.x + r.size.width * (i % 8 + 0.5) / 8) * k, y = (r.origin.y + r.size.height * (i / 8 + 0.5) / 8) * k;
+        if (x >= 0 && y >= 0 && x < w && y < h) any |= *(const uint32_t *)(at + (size_t)y * row + (size_t)x * 4) & 0xffffff;
+    }
+    IOSurfaceUnlock(screen, kIOSurfaceLockReadOnly, NULL);
+    return !any;
+}
 
 @implementation GuestView
 - (BOOL)acceptsFirstResponder { return YES; }
@@ -36,6 +55,10 @@ static const struct { unsigned short code; NSEventModifierFlags flag; } modifier
 /* The layer holds the whole screen, moved so that the guest's window shows. */
 - (void)show {
     if (!screen || !points.width) return;
+    /* The guest's window server may draw a window black for a moment, such as while it closes. */
+    double now = CFAbsoluteTimeGetCurrent();
+    if (!black(_guest)) _pictured = now;
+    else if (_pictured && now - _pictured < 3) return;
     CALayer *whole = self.layer.sublayers.firstObject;
     [CATransaction begin];
     CATransaction.disableActions = YES;
@@ -44,10 +67,19 @@ static const struct { unsigned short code; NSEventModifierFlags flag; } modifier
     [CATransaction commit];
 }
 
-- (void)mouse:(NSEvent *)e as:(CGEventType)type {
+/* Counted from this window's corner, so it's right even when macOS didn't put the window where it should be. */
+- (CGPoint)place {
     NSPoint m = NSEvent.mouseLocation;
-    say([NSString stringWithFormat:@"mouse %d %ld %ld %.1f %.1f %lu\n", (int)type, (long)e.buttonNumber, type == kCGEventMouseMoved ? 0 : (long)e.clickCount, m.x - NSMinX(home),
-         NSMaxY(home) - m.y, (unsigned long)e.modifierFlags]);
+    NSRect f = self.window.frame;
+    return CGPointMake(_guest.origin.x + m.x - NSMinX(f), _guest.origin.y + NSMaxY(f) - m.y);
+}
+
+- (void)resetCursorRects { if (pointer) [self addCursorRect:self.bounds cursor:pointer]; }
+
+- (void)mouse:(NSEvent *)e as:(CGEventType)type {
+    CGPoint m = self.place;
+    say([NSString stringWithFormat:@"mouse %d %ld %ld %.1f %.1f %lu\n", (int)type, (long)e.buttonNumber, type == kCGEventMouseMoved ? 0 : (long)e.clickCount, m.x,
+         m.y, (unsigned long)e.modifierFlags]);
 }
 
 - (void)mouseDown:(NSEvent *)e { [self mouse:e as:kCGEventLeftMouseDown]; }
@@ -61,9 +93,9 @@ static const struct { unsigned short code; NSEventModifierFlags flag; } modifier
 - (void)otherMouseUp:(NSEvent *)e { [self mouse:e as:kCGEventOtherMouseUp]; }
 - (void)otherMouseDragged:(NSEvent *)e { [self mouse:e as:kCGEventOtherMouseDragged]; }
 - (void)scrollWheel:(NSEvent *)e {
-    NSPoint m = NSEvent.mouseLocation;
+    CGPoint m = self.place;
     double k = e.hasPreciseScrollingDeltas ? 1 : 10;
-    say([NSString stringWithFormat:@"scroll %.1f %.1f %.1f %.1f\n", m.x - NSMinX(home), NSMaxY(home) - m.y, e.scrollingDeltaX * k, e.scrollingDeltaY * k]);
+    say([NSString stringWithFormat:@"scroll %.1f %.1f %.1f %.1f\n", m.x, m.y, e.scrollingDeltaX * k, e.scrollingDeltaY * k]);
 }
 - (void)key:(NSEvent *)e down:(int)down { say([NSString stringWithFormat:@"key %d %d %lu\n", e.keyCode, down, (unsigned long)e.modifierFlags]); }
 - (void)keyDown:(NSEvent *)e { [self key:e down:e.isARepeat ? 2 : 1]; }
@@ -143,6 +175,8 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
             bool resized = !CGSizeEqualToSize(win.frame.size, r.size);
             [win setFrame:here(r) display:NO];
             if (resized) [win invalidateShadow];
+            static int lines;
+            if (!NSEqualRects(win.frame, here(r)) && lines++ < 5) printf("window %d is at %s and not at %s\n", id, NSStringFromRect(win.frame).UTF8String, NSStringFromRect(here(r)).UTF8String);
         }
         GuestView *v = (GuestView *)win.contentView;
         v.guest = r;
@@ -153,11 +187,38 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
         [windows[id] close];
         [windows removeObjectForKey:id];
     }
+    static bool shown;
+    static double without;
+    if (normal.count) shown = true, without = 0;
+    else if (shown && !without) {
+        double since = without = CFAbsoluteTimeGetCurrent();
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+            if (without != since) return;
+            printf("the last window closed, so the VM ends\n");
+            NSApp.activationPolicy = NSApplicationActivationPolicyAccessory;
+            kill(getpid(), SIGTERM);
+        });
+    }
     /* A click goes to whatever the guest has at that place, so both sides need the same order. */
     if ([normal isEqual:order]) return;
     order = normal;
     if (normal.count && NSApp.isActive) [windows[normal[0]] makeKeyAndOrderFront:nil];
     for (NSUInteger i = 1; i < normal.count; i++) [windows[normal[i]] orderWindow:NSWindowBelow relativeTo:windows[normal[i - 1]].windowNumber];
+}
+
+/* "icon NAME DATA": the program's name and its .icns file, from its own folder in the guest. */
+static void take_icon(NSString *line) {
+    NSArray<NSString *> *part = [line componentsSeparatedByString:@" "];
+    if (part.count < 3) return;
+    NSString *name = part[1].stringByRemovingPercentEncoding;
+    NSImage *i = [[NSImage alloc] initWithData:[[NSData alloc] initWithBase64EncodedString:part[2] options:0] ?: [NSData data]];
+    printf("the program is %s, %s\n", name.UTF8String, i ? "its icon came too" : "without an icon");
+    if (i) NSApp.applicationIconImage = i;
+    /* A program without a bundle gets its name in the Dock only this way. Not in the headers. */
+    CFTypeRef (*me)(void) = dlsym(RTLD_DEFAULT, "_LSGetCurrentApplicationASN");
+    int (*set)(int, CFTypeRef, CFStringRef, CFStringRef, CFDictionaryRef *) = dlsym(RTLD_DEFAULT, "_LSSetApplicationInformationItem");
+    CFStringRef *key = dlsym(RTLD_DEFAULT, "_kLSDisplayNameKey");
+    if (me && set && key && name.length) printf("its name in the Dock: status %d\n", set(-2, me(), *key, (__bridge CFStringRef)name, NULL));
 }
 
 static void *talk(void *arg) {
@@ -177,6 +238,11 @@ static void *talk(void *arg) {
                     continue;
                 }
                 [text appendString:@(data) ?: @""];
+                for (NSRange end; [text hasPrefix:@"icon "] && (end = [text rangeOfString:@"\n"]).length;) {
+                    NSString *line = [text substringToIndex:end.location];
+                    dispatch_async(dispatch_get_main_queue(), ^{ take_icon(line); });
+                    [text setString:[text substringFromIndex:end.location + 1]];
+                }
                 double w, h;
                 for (int count = 0, used = 0; sscanf(text.UTF8String, "windows %d %lf %lf\n%n", &count, &w, &h, &used) == 3 && used;) {
                     NSArray *lines = [text componentsSeparatedByString:@"\n"];
@@ -212,6 +278,17 @@ void windows_frame(void *surface) {
             screen = s;
             for (NSWindow *w in windows.allValues) [(GuestView *)w.contentView show];
         }
+    });
+}
+
+void windows_pointer(void *image, int hot_x, int hot_y) {
+    CGImageRef i = image ? CGImageRetain((CGImageRef)image) : NULL;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        double dots = NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1;
+        NSImage *n = i ? [[NSImage alloc] initWithCGImage:i size:NSMakeSize(CGImageGetWidth(i) / dots, CGImageGetHeight(i) / dots)] : [[NSImage alloc] initWithSize:NSMakeSize(1, 1)];
+        pointer = [[NSCursor alloc] initWithImage:n hotSpot:i ? NSMakePoint(hot_x / dots, hot_y / dots) : NSMakePoint(0, 0)];
+        CGImageRelease(i);
+        for (NSWindow *w in windows.allValues) [w invalidateCursorRectsForView:w.contentView];
     });
 }
 

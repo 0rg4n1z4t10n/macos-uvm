@@ -27,6 +27,8 @@ FRAMEWORK CGImageRef CGBitmapContextCreateImage(CGContextRef);
 FRAMEWORK void CGContextDrawImage(CGContextRef, CGRect, CGImageRef);
 FRAMEWORK size_t CGImageGetWidth(CGImageRef);
 FRAMEWORK size_t CGImageGetHeight(CGImageRef);
+FRAMEWORK CGImageRef CGImageRetain(CGImageRef);
+FRAMEWORK void CGImageRelease(CGImageRef);
 
 typedef uint32_t CGDirectDisplayID;
 FRAMEWORK CGDirectDisplayID CGMainDisplayID(void);

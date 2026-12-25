@@ -1,6 +1,7 @@
 /* Says whether drawing works: each line is a check, "right" or "WRONG" with what was seen. All checks draw red and read it back.
  *   uvm-draw metal      the graphics card without the window server: a copy, a cleared picture, one in a shared surface
  *   uvm-draw shader     a program for the card, which the compiler service has to translate first
+ *   uvm-draw call NAME A B     what a function of SkyLight answers
  *   uvm-draw keys       whether the key store answers
  *   uvm-draw window     a red window, as the window server shows it on the screen and as it keeps it */
 #import <AppKit/AppKit.h>
@@ -221,7 +222,16 @@ static void keys(void) {
     fflush(stdout);
 }
 
+/* A function of the window server's client library that no header has, with our connection and two numbers. */
+static void call(const char *name, int a, int b) {
+    void *sky = dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_NOW);
+    int (*me)(void) = dlsym(sky, "SLSMainConnectionID"), (*f)(int, int, int) = dlsym(sky, name);
+    if (!me || !f) printf("%s isn't there\n", name);
+    else printf("%s answered %d\n", name, f(me(), a, b));
+}
+
 int main(int argc, char **argv) {
+    if (argc == 5 && !strcmp(argv[1], "call")) return call(argv[2], atoi(argv[3]), atoi(argv[4])), 0;
     for (int i = 1; i < argc; i++) {
         @autoreleasepool {
             if (!strcmp(argv[i], "metal")) metal(false);

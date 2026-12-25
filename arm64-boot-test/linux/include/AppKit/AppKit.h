@@ -1,7 +1,7 @@
 #pragma once
 #import <Foundation/Foundation.h>
 
-@class CALayer, NSApplication, NSBitmapImageRep, NSColor, NSEvent, NSFont, NSView, NSWindow;
+@class CALayer, NSApplication, NSBitmapImageRep, NSColor, NSCursor, NSEvent, NSFont, NSView, NSWindow;
 
 FRAMEWORK void NSRectFill(NSRect);
 typedef NSUInteger NSEventModifierFlags;
@@ -21,6 +21,15 @@ enum { NSBitmapImageFileTypeJPEG = 3, NSBitmapImageFileTypePNG = 4 };
 FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor;
 
 @interface NSResponder : NSObject
+@end
+
+@interface NSImage : NSObject
+- (instancetype)initWithCGImage:(CGImageRef)i size:(NSSize)s;
+- (instancetype)initWithData:(NSData *)d;
+- (instancetype)initWithSize:(NSSize)s;
+@end
+@interface NSCursor : NSObject
+- (instancetype)initWithImage:(NSImage *)i hotSpot:(NSPoint)p;
 @end
 
 @interface NSEvent : NSObject
@@ -61,6 +70,8 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 - (void)addTrackingArea:(NSTrackingArea *)a;
 - (void)removeTrackingArea:(NSTrackingArea *)a;
 - (void)updateTrackingAreas;
+- (void)resetCursorRects;
+- (void)addCursorRect:(NSRect)r cursor:(NSCursor *)c;
 - (void)drawRect:(NSRect)r;
 @property (readonly, strong) NSLayoutDimension *widthAnchor, *heightAnchor;
 - (void)setContentCompressionResistancePriority:(float)p forOrientation:(NSInteger)o;
@@ -170,6 +181,7 @@ FRAMEWORK NSString *const NSPasteboardTypeString;
 - (void)layoutIfNeeded;
 - (void)display;
 - (void)invalidateShadow;
+- (void)invalidateCursorRectsForView:(NSView *)v;
 - (BOOL)makeFirstResponder:(NSResponder *)r;
 - (void)makeKeyWindow;
 - (void)makeKeyAndOrderFront:(id)s;
@@ -200,6 +212,7 @@ FRAMEWORK NSString *const NSPasteboardTypeString;
 @property (weak) id<NSApplicationDelegate> delegate;
 @property (readonly, getter=isActive) BOOL active;
 @property (strong) NSMenu *mainMenu;
+@property (strong) NSImage *applicationIconImage;
 - (void)activateIgnoringOtherApps:(BOOL)f;
 - (void)run;
 @end
@@ -219,6 +232,8 @@ FRAMEWORK NSApplication *NSApp;
 @end
 
 @interface NSBitmapImageRep : NSObject
+@property (readonly) CGImageRef CGImage;
+@property (readonly) NSInteger pixelsWide, pixelsHigh;
 @property (readonly) unsigned char *bitmapData __attribute__((objc_returns_inner_pointer));
 - (instancetype)initWithCGImage:(CGImageRef)i;
 - (instancetype)initWithBitmapDataPlanes:(unsigned char **)p pixelsWide:(NSInteger)w pixelsHigh:(NSInteger)h bitsPerSample:(NSInteger)b samplesPerPixel:(NSInteger)s hasAlpha:(BOOL)a

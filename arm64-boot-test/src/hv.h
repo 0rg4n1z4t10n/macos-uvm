@@ -39,6 +39,7 @@ typedef struct {
     int width, height, per_inch; /* of its display, 0 for none */
     const char *picture;
     void (*frame)(void *surface); /* each new picture of the display, an IOSurface */
+    void (*pointer)(void *image, int hot_x, int hot_y); /* the guest's pointer, as gfx_config has it */
 } vm_options;
 
 double now_ms(void);

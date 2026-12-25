@@ -5,3 +5,5 @@
 void windows_run(const char *vsock_dir, const char *helper);
 /* A new picture of the guest's whole screen, an IOSurface, from any thread. */
 void windows_frame(void *screen);
+/* The guest's pointer as gfx_config's pointer has it, from any thread. */
+void windows_pointer(void *image, int hot_x, int hot_y);

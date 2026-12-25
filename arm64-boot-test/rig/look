@@ -1,2 +1,3 @@
-codesign -d --xml --entitlements - /System/Library/Frameworks/Virtualization.framework/Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc 2>/dev/null | plutil -convert json -o - - ; echo
-sysctl -a machdep.virtual_address_size vm.compressor_available hw.model machdep.cpu.brand_string 2>/dev/null
+for l in SkyLight:SkyLight CoreDisplay:CoreDisplay QuartzCore:QuartzCore; do n=${l%:*}; for d in PrivateFrameworks Frameworks; do dyld_info -exports /System/Library/$d/$n.framework/$n 2>/dev/null; done | grep -iE "boot|login|freeze|progress|splash|firstframe|curtain|handoff" | awk -v n=$n '{print n, $NF}' | sort -u | head -120; done
+echo "== this Mac's own window server, after its start"
+sudo log show --last boot --info --style compact --predicate 'process == "WindowServer"' 2>/dev/null | head -4000 | grep -iE "boot|login|freeze|progress|timeout|timed|wait|first|display.*(on|state|power|ready)|begin|unblank" | cut -c1-260 | head -150

@@ -1,6 +1,7 @@
 until uvm-window --ready
-export HOME=/var/root; a="/System/Applications/Web Browser.app/Contents/MacOS/Web Browser"; (uvm-where --run "$a" > /private/tmp/s 2>&1; echo "ended with $?" >> /private/tmp/s) & uvm-window --wait 160; echo "waited: $?"; tail -c 2000 /private/tmp/s
-sleep 30; uvm-window --picture /private/tmp/p; rm -f /private/tmp/p; uvm-where Browser secinitd containermanagerd 2>&1 | head -c 12000
-tail -c 12000 /private/tmp/window-server; ps -axo pid,etime,time,command | cut -c1-120
+ls -la /private/tmp /private/var/log | head -40; id; ps -axo user,pid,etime,command | grep -i "windowserver\|displaypolicy\|powerd\|hidd" | cut -c1-140
+cut -c1-230 /private/tmp/window-server | head -150
+uvm-where WindowServer displaypolicyd 2>&1 | grep -vE 'wqthread|workq|sigsuspend|_pthread_start|thread_start' | cut -c1-120 | head -150
+uvm-draw window; date
+sleep 45; date; cut -c1-230 /private/tmp/window-server | tail -n +150 | head -200
 uvm-draw window; uvm-window --picture /private/tmp/p; rm -f /private/tmp/p
-uvm-draw shader
