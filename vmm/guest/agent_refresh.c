@@ -1,5 +1,5 @@
 /* macOS keeps what it knows of a shared folder (virtio-fs) without ever asking the host again: a name leads to the same file
- * even after the host has replaced or removed it, and contents that were read once stay. These two calls make it forget. */
+ * even after the host has replaced or removed it, and contents that were read once stay. */
 #include "agent_int.h"
 
 #include <errno.h>
@@ -20,20 +20,23 @@ static void forget_name(const char *path)
 	(void)rename(path, "/dev/null/nowhere");
 }
 
-static void forget_contents(const char *path)
+/* False if the name doesn't lead to a file any more, or to none that can be read. */
+static int forget_contents(const char *path)
 {
 	struct stat st;
 	int fd = open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+	int file = 0;
 	void *p;
 
 	if (fd < 0)
-		return;
-	if (fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size > 0 &&
+		return 0;
+	if (fstat(fd, &st) == 0 && (file = S_ISREG(st.st_mode)) && st.st_size > 0 &&
 	    (p = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_SHARED, fd, 0)) != MAP_FAILED) {
 		msync(p, (size_t)st.st_size, MS_SYNC | MS_INVALIDATE);
 		munmap(p, (size_t)st.st_size);
 	}
 	close(fd);
+	return file;
 }
 
 static long refresh_at(const char *mount, const struct json *paths)
@@ -45,8 +48,9 @@ static long refresh_at(const char *mount, const struct json *paths)
 		const char *name = json_string(p);
 		if (!name || (size_t)snprintf(path, sizeof(path), "%s/%s", mount, name) >= sizeof(path))
 			continue;
-		forget_name(path);
-		forget_contents(path);
+		/* A new name for the same file would be another one to macOS, and what holds it open would keep the old contents. */
+		if (!forget_contents(path))
+			forget_name(path);
 		n++;
 	}
 	return n;

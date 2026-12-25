@@ -1090,7 +1090,9 @@ do_setattr(struct request *r)
 		h = handle_get(fs, in->fh, r->node->type == S_IFDIR);
 	if ((in->valid & SET_SIZE) && (e = set_size(r, h, in->size)) != 0)
 		goto out;
-	if (in->valid & (SET_MODE | SET_ATIME | SET_MTIME | SET_ATIME_NOW | SET_MTIME_NOW)) {
+	/* macOS sets it for each write() and mmap(), which would change the host's ctime as well. */
+	bool only_read = !fs->auto_inval && (in->valid & ~SET_FH) == SET_ATIME;
+	if (!only_read && in->valid & (SET_MODE | SET_ATIME | SET_MTIME | SET_ATIME_NOW | SET_MTIME_NOW)) {
 		struct timespec ts[2] = {
 			time_to_set(in->valid, SET_ATIME, SET_ATIME_NOW, in->atime, in->atimensec),
 			time_to_set(in->valid, SET_MTIME, SET_MTIME_NOW, in->mtime, in->mtimensec),

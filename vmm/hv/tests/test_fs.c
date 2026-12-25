@@ -963,7 +963,7 @@ test_watch(void)
 	struct fuse_server *fs = fuse_server_open(top, &o);
 	struct guest *g = guest_on(fs);
 	char start[128], want[512], name[32];
-	struct stat st;
+	struct stat st, before;
 	uint64_t d;
 	int count = 0;
 
@@ -980,6 +980,13 @@ test_watch(void)
 	CHECK(mkdir(host("d"), 0755) == 0);
 	host_file("d/a \"b\"\n", "x");
 	CHECK(look(g, 1, "f") != 0 && (d = look(g, 1, "d")) != 0 && look(g, d, "a \"b\"\n") != 0);
+
+	/* What a read() or mmap() does to the access time isn't worth a change on the host. */
+	CHECK(stat(host("f"), &before) == 0);
+	CHECK(set(g, look(g, 1, "f"), (struct fsetattr){ .valid = 1 << 4, .atime = 1000 }) == 0);
+	CHECK(stat(host("f"), &st) == 0 && st.st_atime == before.st_atime && st.st_atime != 1000);
+	CHECK(set(g, look(g, 1, "f"), (struct fsetattr){ .valid = 3 << 4, .atime = 1000, .mtime = 2000 }) == 0);
+	CHECK(stat(host("f"), &st) == 0 && st.st_atime == 1000 && st.st_mtime == 2000);
 
 	/* Only what the guest knows, in one request for what came together, or at least in this order */
 	share_watch_changed(w, "never seen");
