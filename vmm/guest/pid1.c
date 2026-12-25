@@ -222,9 +222,11 @@ __attribute__((used, noreturn)) void start(void)
 	 * 8: they go on with what is needed later,
 	 * 16: but after the first command, 32: the first two begin with the signatures of the library cache,
 	 * 128: leave out the rest of the cache's signature,
-	 * 256: hand it over only after the first command,
+	 * 256: hand it over only after the first command, if the VMM lets programs use pages without a hash (uvm.hold=0),
 	 * 512: one helper less. */
 	int ahead = choice("uvm.warm=", 287);
+	if (choice("uvm.hold=", 1))
+		ahead &= ~256;
 	helpers -= ahead >> 9 & 1;
 	if (ahead & 2)
 		warm(ADVISE, 0, 0);

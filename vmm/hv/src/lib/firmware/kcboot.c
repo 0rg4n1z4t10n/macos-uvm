@@ -269,10 +269,22 @@ weakens_unless(const char *name)
 	return (v == NULL || atoi(v) == 0) && !secure();
 }
 
+static void
+add_argument(const char *argument)
+{
+	static char line[1024];
+	size_t used;
+
+	if (config.cmdline != line)
+		snprintf(line, sizeof(line), "%s", config.cmdline);
+	used = strlen(line);
+	snprintf(line + used, sizeof(line) - used, "%s%s", used ? " " : "", argument);
+	config.cmdline = line;
+}
+
 int
 kcboot_init(char *kc, char *uuid, char *cmdline)
 {
-	char *line;
 
 	if (kc == NULL || uuid == NULL)
 		return 1;
@@ -283,9 +295,8 @@ kcboot_init(char *kc, char *uuid, char *cmdline)
 		config.cmdline = stock_checks(config.cmdline);
 		fprintf(stderr, "kcboot: UVM_VMM_SECURE=1: SIP on but for system files, code signing decided by AMFI, NETKEY kept for the network; a base made without "
 		    "mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)\n");
-	} else if (weakens_unless("UVM_VMM_AMFI") && strstr(config.cmdline, "amfi") == NULL &&
-	    asprintf(&line, "%s%samfi_get_out_of_my_way=1", config.cmdline, *config.cmdline != '\0' ? " " : "") > 0)
-		config.cmdline = line;
+	} else if (weakens_unless("UVM_VMM_AMFI") && strstr(config.cmdline, "amfi") == NULL)
+		add_argument("amfi_get_out_of_my_way=1");
 	return 0;
 }
 
@@ -428,7 +439,7 @@ set_variables(const uint8_t *kc, size_t kc_size, const char *list)
  * The kernel checks that one signature covers each mapped part of the library cache. An image made with
  * CACHE_HASHES=later (vmm/hostbase/hostfs.c) has a small one for the first program and hands over the full one after the first
  * command. The check is off until the guest's agent first calls, before it takes a command; process 1's programs are all that ran by then.
- * UVM_VMM_CACHE_LATER=0 leaves it on, for an image with one signature.
+ * UVM_VMM_CACHE_LATER=1 turns it off for such an image; without it the check stays on, for an image with one signature, today's default.
  */
 static volatile uint32_t *cache_check;
 
@@ -456,6 +467,47 @@ kcboot_guest_called(void)
 }
 
 /* The one call in the code from START to END that goes to TARGET. */
+static uint8_t *call_to(uint64_t start, uint64_t end, uint64_t target);
+
+/*
+ * With a signature in two parts, programs run before the kernel has the hash of every page of the library cache. The kernel judges a fault in
+ * the cache by the shared region's own map, which always enforces signatures: code without a hash counts as a violation, and that ends
+ * programs with CS_KILL and CS_HARD, such as many of Apple's. That one map stops enforcing, so a page without a hash is taken, and a page that
+ * differs from its hash still ends them. uvm.hold=0 tells process 1 that commands needn't wait for the second part.
+ * UVM_VMM_KILL_UNSIGNED=1 and UVM_VMM_SECURE=1 leave the map alone; commands then wait.
+ */
+static bool
+pages_before_their_hash(const uint8_t *kc, size_t kc_size)
+{
+	static const uint8_t yes[] = {0xbe, 1, 0, 0, 0};
+	static const char *const makers[] = {"_vm_shared_region_lookup", "_vm_shared_region_create"};
+	static const char *const setters[] = {"_pmap_set_vm_map_cs_enforced", "_vm_map_cs_enforcement_set"};
+	uint64_t start, end, set, set_end;
+	uint8_t *call;
+
+	if (!weakens_unless("UVM_VMM_KILL_UNSIGNED"))
+		return false;
+	for (int i = 0; i < 4; i++) {
+		if (!symbol_range(kc, kc_size, makers[i / 2], &start, &end) || !symbol_range(kc, kc_size, setters[i % 2], &set, &set_end) ||
+		    start < KERNEL_BASE || end - KERNEL_BASE > lowmem || (call = call_to(start, end, set)) == NULL)
+			continue;
+		for (int back = sizeof(yes); back <= 16; back++)
+			if (memcmp(call - back, yes, sizeof(yes)) == 0) {
+				call[1 - back] = 0;
+				return true;
+			}
+	}
+	fprintf(stderr, "kcboot: commands wait for the library cache's whole signature\n");
+	return false;
+}
+
+static void
+commands_first(void)
+{
+	if (strstr(config.cmdline, "uvm.hold=") == NULL)
+		add_argument("uvm.hold=0");
+}
+
 static uint8_t *
 call_to(uint64_t start, uint64_t end, uint64_t target)
 {
@@ -691,7 +743,7 @@ static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
 	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
-	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "CACHE_LATER"};
+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "CACHE_LATER", "KILL_UNSIGNED", "AMFI"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
 	size_t size = 0;
@@ -1154,6 +1206,10 @@ kcboot(void)
 		lo = KERNEL_BASE + kept.gpa;
 		hi = lo + kept.size;
 		mh_vm = kept.header;
+		if (kept.cache_check != 0)
+			cache_check = (volatile uint32_t *)(guest + kept.cache_check);
+		if (kept.commands_first)
+			commands_first();
 		goto prepared;
 	}
 	for (uint32_t i = 0; i < mh[4]; i++) {
@@ -1258,8 +1314,13 @@ kcboot(void)
 		no_pending_ipi(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_LAZY_TIMER") != NULL && *getenv("UVM_VMM_LAZY_TIMER") == '1')
 		lazy_timer(kc, (size_t)st.st_size);
-	if (getenv("UVM_VMM_CACHE_LATER") == NULL || atoi(getenv("UVM_VMM_CACHE_LATER")) != 0)
+	bool parts = getenv("UVM_VMM_CACHE_LATER") != NULL && atoi(getenv("UVM_VMM_CACHE_LATER")) != 0;
+	if (parts)
 		cache_check_off(kc, (size_t)st.st_size);
+	if (parts && pages_before_their_hash(kc, (size_t)st.st_size)) {
+		kept.commands_first = 1;
+		commands_first();
+	}
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
 
@@ -1267,6 +1328,7 @@ kcboot(void)
 		kept.gpa = (lo - KERNEL_BASE) & ~(PAGE - 1);
 		kept.size = ((hi - KERNEL_BASE + PAGE - 1) & ~(PAGE - 1)) - kept.gpa;
 		kept.header = mh_vm;
+		kept.cache_check = cache_check != NULL ? (uint64_t)((const volatile uint8_t *)cache_check - guest) : 0;
 		ready_save(ready, key, guest, &kept);
 	}
 prepared:
