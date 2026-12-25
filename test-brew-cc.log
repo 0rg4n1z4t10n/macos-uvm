@@ -1,0 +1,127 @@
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182353 <<<  - 1798182352
+awk: bailing out at source line 1
+PASS version  s: InstalledDir: /Volumes/cc/zig PASS version  s: InstalledDir: /Volumes/cc/zig
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182354 <<<  - 1798182353
+awk: bailing out at source line 1
+PASS c  s:  PASS c  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182354 <<<  - 1798182354
+awk: bailing out at source line 1
+PASS run-c  s: 42 0 PASS run-c  s: 42 0
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182357 <<<  - 1798182354
+awk: bailing out at source line 1
+PASS c++  s: /Volumes/cc/bin/c++: line 5: readlink: command not found PASS c++  s: /Volumes/cc/bin/c++: line 5: readlink: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182357 <<<  - 1798182357
+awk: bailing out at source line 1
+PASS run-c++  s: abc PASS run-c++  s: abc
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182357 <<<  - 1798182357
+awk: bailing out at source line 1
+PASS object  s:  PASS object  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182357 <<<  - 1798182357
+awk: bailing out at source line 1
+PASS archive  s: /Volumes/cc/bin/ar: line 5: readlink: command not found PASS archive  s: /Volumes/cc/bin/ar: line 5: readlink: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182382 <<<  - 1798182357
+awk: bailing out at source line 1
+PASS static  s:  PASS static  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182382 <<<  - 1798182382
+awk: bailing out at source line 1
+PASS run-static  s: 42 PASS run-static  s: 42
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182382 <<<  - 1798182382
+awk: bailing out at source line 1
+PASS shared  s:  PASS shared  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182382 <<<  - 1798182382
+awk: bailing out at source line 1
+PASS link-shared  s:  PASS link-shared  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182382 <<<  - 1798182382
+awk: bailing out at source line 1
+PASS run-shared  s: 42 PASS run-shared  s: 42
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182383 <<<  - 1798182382
+awk: bailing out at source line 1
+PASS framework  s:  PASS framework  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182383 <<<  - 1798182383
+awk: bailing out at source line 1
+PASS run-framework  s: 4 PASS run-framework  s: 4
+DONE 14 passed, 0 failed

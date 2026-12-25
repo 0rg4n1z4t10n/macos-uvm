@@ -1,0 +1,13 @@
+== 3
+hdiutil: couldn't eject "disk3" - Resource busy
+/Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/hostbase/ci/lib.sh: line 23: 17299 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- ${WEB:-${FIRST:-/bin/sh} -c true} > "$dir/ready.json" 2> "$dir/ready.err"
+ROW again          - - - | guest: agent 
+last lines of again:
+ROUND again: the VM didn't start
+hdiutil: couldn't eject "disk2" - Resource busy
+/Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/hostbase/ci/lib.sh: line 23: 19556 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- ${WEB:-${FIRST:-/bin/sh} -c true} > "$dir/ready.json" 2> "$dir/ready.err"
+ROW rust           - - - | guest: agent 
+last lines of rust:
+ROUND rust: the VM didn't start
+grep: log/test-*.log: No such file or directory
+[exit 0 after 266 s]

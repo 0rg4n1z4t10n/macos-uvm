@@ -1,0 +1,3 @@
+vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/vm-rust/vsock, guest_cid = 00000003
+Could not lock backing file: Resource temporarily unavailable
+Could not open backing file: Resource temporarily unavailable

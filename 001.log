@@ -1,0 +1,62 @@
+== 1
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+prepared after 264 s
+ROW first          6.65 6.81 3.18 | guest: start 2.676024 process-1 1.872289 init 2.166933 mounted 2.680710 services 2.698602 data 2.746534 net 2.937 agent start 2.759492 listen 2.765314 now 2.769717
+kcboot: kext list 222462 bytes, was 4326396 (35 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+     504 log/commands.txt
+     927 log/libraries.txt
+    1431 total
+/Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/guest/warm:
+total 8
+drwxr-xr-x   3 runner  staff    96 Dec 25 06:49 .
+drwxr-xr-x  46 runner  staff  1472 Dec 25 06:50 ..
+-rw-r--r--   1 runner  staff  2595 Dec 25 06:49 24H241.txt
+
+base:
+total 7194128
+drwxr-xr-x  12 runner  staff         384 Dec 25 06:54 .
+drwxr-xr-x  11 runner  staff         352 Dec 25 06:54 ..
+-rw-r--r--   1 runner  staff  1342211584 Dec 25 06:51 BaseSystem.cdr
+-rw-r--r--   1 runner  staff         131 Dec 25 06:51 BaseSystem.origin
+-rwxr-xr-x   1 runner  staff    66125824 Dec 25 06:54 boot-net.kc
+-rw-r--r--   1 runner  staff          47 Dec 25 06:54 boot-net.key
+-rw-r--r--   1 runner  staff          43 Dec 25 06:53 boot-uuid
+-rwxr-xr-x   1 runner  staff    66125824 Dec 25 06:53 boot.kc
+-rw-------   1 runner  staff  2192089088 Dec 25 06:52 disk.img
+-rw-r--r--   1 runner  staff         626 Dec 25 06:53 image.json
+-rw-r--r--   1 runner  staff         321 Dec 25 06:51 kernel-origin
+-rw-r--r--   1 runner  staff    11253655 Dec 25 06:53 sources.sha256
+uid=0(root) gid=0(wheel) groups=0(wheel),1(daemon),2(kmem),3(sys),4(tty),5(operator),8(procview),9(procmod),20(staff),29(certusers),80(admin)
+root
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk0s2 on /Volumes/uvmwork (hfs, local, journaled)
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+root_device    2.0Gi   2.0Gi     0Bi   100%     66k  4.3G    0%   /
+devfs          173Ki   173Ki     0Bi   100%     598     0  100%   /dev
+tmpfs          1.0Gi    60Ki   1.0Gi     1%      81  1.0M    0%   /System/Volumes/Data
+tmpfs           32Mi     0Bi    32Mi     0%       2   998    0%   /Volumes
+/dev/disk0s2   7.7Gi    29Mi   7.7Gi     1%     162  4.3G    0%   /Volumes/uvmwork
+lrwxr-xr-x  1 root  admin  23 Nov  5 08:23 /opt -> System/Volumes/Data/opt
+
+/usr/local:
+total 0
+drwxr-xr-x  3 root  wheel  102 Jan  1  1970 .
+drwxr-xr-x  9 root  admin  306 Nov  5 08:23 ..
+drwxr-xr-x  8 root  wheel  272 Jan  1  1970 uvm
+dyld_shared_cache_x86_64
+dyld_shared_cache_x86_64.01
+dyld_shared_cache_x86_64.atlas
+dyld_shared_cache_x86_64.map
+perl lacks Socket
+perl lacks Fcntl
+perl lacks Time::HiRes
+perl lacks Digest::SHA
+mkdir: /usr/local/t: No space left on device
+and closed again
+[exit 127 after 288 s]

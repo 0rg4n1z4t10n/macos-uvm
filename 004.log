@@ -1,0 +1,400 @@
+== 4
+ROW brew           3.40 3.76 3.69 | guest: start 2.573080 process-1 1.954516 init 2.224513 mounted 2.575936 services 2.586187 data 2.675312 net 2.871 agent start 2.685173 listen 2.693261 now 2.706319
+kcboot: kext list 222462 bytes, was 4326396 (55 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER git: 124 MB on disk
+LAYER git: made in 17 s
+== git 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182200 <<<  - 1798182200
+awk: bailing out at source line 1
+PASS version  s: git version 2.56.1 PASS version  s: git version 2.56.1
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182201 <<<  - 1798182201
+awk: bailing out at source line 1
+PASS lfs-version  s: git-lfs/3.8.1 (GitHub; darwin amd64; go 1.27.3; git a662a6db) PASS lfs-version  s: git-lfs/3.8.1 (GitHub; darwin amd64; go 1.27.3; git a662a6db)
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182201 <<<  - 1798182201
+awk: bailing out at source line 1
+PASS init  s:  PASS init  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182201 <<<  - 1798182201
+awk: bailing out at source line 1
+PASS commit  s:  PASS commit  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182201 <<<  - 1798182201
+awk: bailing out at source line 1
+PASS merge  s:  create mode 100644 b.txt PASS merge  s:  create mode 100644 b.txt
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182201 <<<  - 1798182201
+awk: bailing out at source line 1
+PASS log  s: 3 PASS log  s: 3
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182202 <<<  - 1798182201
+awk: bailing out at source line 1
+PASS rebase-script  s:  PASS rebase-script  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182202 <<<  - 1798182202
+awk: bailing out at source line 1
+PASS lfs-install  s: Git LFS initialized. PASS lfs-install  s: Git LFS initialized.
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182204 <<<  - 1798182204
+awk: bailing out at source line 1
+PASS lfs-pointer  s: size 100000 PASS lfs-pointer  s: size 100000
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182204 <<<  - 1798182204
+awk: bailing out at source line 1
+PASS fsck  s:  PASS fsck  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182204 <<<  - 1798182204
+awk: bailing out at source line 1
+PASS worktree  s:  PASS worktree  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182208 <<<  - 1798182204
+awk: bailing out at source line 1
+PASS https-clone  s:  PASS https-clone  s: 
+DONE 12 passed, 0 failed
+LAYER basics: 4 MB on disk
+LAYER basics: made in 1 s
+== basics 
+FAIL gzip status 127
+  | bash: cmp: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182210 <<<  - 1798182210
+awk: bailing out at source line 1
+PASS tar-gz  s: t.txt PASS tar-gz  s: t.txt
+FAIL bzip2 status 127
+  | bash: cmp: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182210 <<<  - 1798182210
+awk: bailing out at source line 1
+PASS tar-bz2  s: t.txt PASS tar-bz2  s: t.txt
+FAIL xz status 127
+  | bash: cmp: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182211 <<<  - 1798182211
+awk: bailing out at source line 1
+PASS tar-xz  s: t.txt PASS tar-xz  s: t.txt
+FAIL zstd status 127
+  | t.txt                :  5.94%   (   204 KiB =>   12.1 KiB, t.txt.zst) 
+  | bash: cmp: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182211 <<<  - 1798182211
+awk: bailing out at source line 1
+PASS tar-zst  s: t.txt PASS tar-zst  s: t.txt
+FAIL zip status 127
+  | bash: cmp: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182211 <<<  - 1798182211
+awk: bailing out at source line 1
+PASS make  s: made PASS make  s: made
+FAIL rsync status 127
+  | bash: cmp: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182211 <<<  - 1798182211
+awk: bailing out at source line 1
+PASS du  s:  PASS du  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182212 <<<  - 1798182211
+awk: bailing out at source line 1
+PASS sha256sum  s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  - PASS sha256sum  s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182212 <<<  - 1798182212
+awk: bailing out at source line 1
+PASS shasum  s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  - PASS shasum  s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182212 <<<  - 1798182212
+awk: bailing out at source line 1
+PASS shasum-c  s: t.txt: OK PASS shasum-c  s: t.txt: OK
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182212 <<<  - 1798182212
+awk: bailing out at source line 1
+PASS sudo  s: 0 PASS sudo  s: 0
+DONE 10 passed, 6 failed
+LAYER cc: 367 MB on disk
+LAYER cc: made in 140 s
+== cc 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182353 <<<  - 1798182352
+awk: bailing out at source line 1
+PASS version  s: InstalledDir: /Volumes/cc/zig PASS version  s: InstalledDir: /Volumes/cc/zig
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182354 <<<  - 1798182353
+awk: bailing out at source line 1
+PASS c  s:  PASS c  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182354 <<<  - 1798182354
+awk: bailing out at source line 1
+PASS run-c  s: 42 0 PASS run-c  s: 42 0
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182357 <<<  - 1798182354
+awk: bailing out at source line 1
+PASS c++  s: /Volumes/cc/bin/c++: line 5: readlink: command not found PASS c++  s: /Volumes/cc/bin/c++: line 5: readlink: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182357 <<<  - 1798182357
+awk: bailing out at source line 1
+PASS run-c++  s: abc PASS run-c++  s: abc
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182357 <<<  - 1798182357
+awk: bailing out at source line 1
+PASS object  s:  PASS object  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182357 <<<  - 1798182357
+awk: bailing out at source line 1
+PASS archive  s: /Volumes/cc/bin/ar: line 5: readlink: command not found PASS archive  s: /Volumes/cc/bin/ar: line 5: readlink: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182382 <<<  - 1798182357
+awk: bailing out at source line 1
+PASS static  s:  PASS static  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182382 <<<  - 1798182382
+awk: bailing out at source line 1
+PASS run-static  s: 42 PASS run-static  s: 42
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182382 <<<  - 1798182382
+awk: bailing out at source line 1
+PASS shared  s:  PASS shared  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182382 <<<  - 1798182382
+awk: bailing out at source line 1
+PASS link-shared  s:  PASS link-shared  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182382 <<<  - 1798182382
+awk: bailing out at source line 1
+PASS run-shared  s: 42 PASS run-shared  s: 42
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182383 <<<  - 1798182382
+awk: bailing out at source line 1
+PASS framework  s:  PASS framework  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182383 <<<  - 1798182383
+awk: bailing out at source line 1
+PASS run-framework  s: 4 PASS run-framework  s: 4
+DONE 14 passed, 0 failed
+LAYER homebrew: 75 MB on disk
+LAYER homebrew: made in 8 s
+== homebrew 
+FAIL setup status 1
+  | ln: /usr/local/bin: No space left on device
+FAIL version status 2
+  | brew: No such file or directory
+FAIL config status 2
+  | brew: No such file or directory
+FAIL install-relocatable status 2
+  | brew: No such file or directory
+layers/homebrew/test.sh: line 10: brew: command not found
+FAIL jq status 1
+  | -: /bin/jq: No such file or directory
+  | 
+FAIL install-swift-tool status 2
+  | brew: No such file or directory
+layers/homebrew/test.sh: line 13: brew: command not found
+FAIL xcbeautify status 2
+  | /bin/xcbeautify: No such file or directory
+FAIL list status 2
+  | brew: No such file or directory
+FAIL uninstall status 2
+  | brew: No such file or directory
+DONE 0 passed, 9 failed
+brew-basics.log:FAIL gzip status 127
+brew-basics.log:FAIL bzip2 status 127
+brew-basics.log:FAIL xz status 127
+brew-basics.log:FAIL zstd status 127
+brew-basics.log:FAIL zip status 127
+brew-basics.log:FAIL rsync status 127
+brew-basics.log:DONE 10 passed, 6 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:FAIL setup status 1
+brew-homebrew.log:FAIL version status 2
+brew-homebrew.log:FAIL config status 2
+brew-homebrew.log:FAIL install-relocatable status 2
+brew-homebrew.log:FAIL jq status 1
+brew-homebrew.log:FAIL install-swift-tool status 2
+brew-homebrew.log:FAIL xcbeautify status 2
+brew-homebrew.log:FAIL list status 2
+brew-homebrew.log:FAIL uninstall status 2
+brew-homebrew.log:DONE 0 passed, 9 failed
+[exit 0 after 319 s]

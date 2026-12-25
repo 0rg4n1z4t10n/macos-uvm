@@ -1,0 +1,22 @@
+FAIL setup status 1
+  | ln: /usr/local/bin: No space left on device
+FAIL version status 2
+  | brew: No such file or directory
+FAIL config status 2
+  | brew: No such file or directory
+FAIL install-relocatable status 2
+  | brew: No such file or directory
+layers/homebrew/test.sh: line 10: brew: command not found
+FAIL jq status 1
+  | -: /bin/jq: No such file or directory
+  | 
+FAIL install-swift-tool status 2
+  | brew: No such file or directory
+layers/homebrew/test.sh: line 13: brew: command not found
+FAIL xcbeautify status 2
+  | /bin/xcbeautify: No such file or directory
+FAIL list status 2
+  | brew: No such file or directory
+FAIL uninstall status 2
+  | brew: No such file or directory
+DONE 0 passed, 9 failed

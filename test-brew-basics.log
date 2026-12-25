@@ -1,0 +1,104 @@
+FAIL gzip status 127
+  | bash: cmp: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182210 <<<  - 1798182210
+awk: bailing out at source line 1
+PASS tar-gz  s: t.txt PASS tar-gz  s: t.txt
+FAIL bzip2 status 127
+  | bash: cmp: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182210 <<<  - 1798182210
+awk: bailing out at source line 1
+PASS tar-bz2  s: t.txt PASS tar-bz2  s: t.txt
+FAIL xz status 127
+  | bash: cmp: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182211 <<<  - 1798182211
+awk: bailing out at source line 1
+PASS tar-xz  s: t.txt PASS tar-xz  s: t.txt
+FAIL zstd status 127
+  | t.txt                :  5.94%   (   204 KiB =>   12.1 KiB, t.txt.zst) 
+  | bash: cmp: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182211 <<<  - 1798182211
+awk: bailing out at source line 1
+PASS tar-zst  s: t.txt PASS tar-zst  s: t.txt
+FAIL zip status 127
+  | bash: cmp: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182211 <<<  - 1798182211
+awk: bailing out at source line 1
+PASS make  s: made PASS make  s: made
+FAIL rsync status 127
+  | bash: cmp: command not found
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182211 <<<  - 1798182211
+awk: bailing out at source line 1
+PASS du  s:  PASS du  s: 
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182212 <<<  - 1798182211
+awk: bailing out at source line 1
+PASS sha256sum  s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  - PASS sha256sum  s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182212 <<<  - 1798182212
+awk: bailing out at source line 1
+PASS shasum  s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  - PASS shasum  s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182212 <<<  - 1798182212
+awk: bailing out at source line 1
+PASS shasum-c  s: t.txt: OK PASS shasum-c  s: t.txt: OK
+awk: syntax error at source line 1
+ context is
+	BEGIN >>>  printf <<<  "%.2f"
+awk: bailing out at source line 1
+awk: syntax error at source line 1
+ context is
+	BEGIN  >>>  1798182212 <<<  - 1798182212
+awk: bailing out at source line 1
+PASS sudo  s: 0 PASS sudo  s: 0
+DONE 10 passed, 6 failed

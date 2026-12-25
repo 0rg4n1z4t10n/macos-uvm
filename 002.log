@@ -1,0 +1,8 @@
+== 2
+hdiutil: couldn't eject "disk2" - Resource busy
+/Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/hostbase/ci/lib.sh: line 23: 13117 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- ${WEB:-${FIRST:-/bin/sh} -c true} > "$dir/ready.json" 2> "$dir/ready.err"
+ROW one            - - - | guest: agent 
+last lines of one:
+ROUND one: the VM didn't start
+grep: log/test-*.log: No such file or directory
+[exit 0 after 124 s]

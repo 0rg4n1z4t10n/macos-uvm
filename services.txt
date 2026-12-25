@@ -1,0 +1,4 @@
+jobs/com.apple.securityd.plist
+jobs/com.apple.trustd.plist
+jobs/com.apple.bsd.dirhelper.plist
+commands/uvm-adduser

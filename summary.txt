@@ -1,0 +1,19 @@
+brew-basics.log:FAIL gzip status 127
+brew-basics.log:FAIL bzip2 status 127
+brew-basics.log:FAIL xz status 127
+brew-basics.log:FAIL zstd status 127
+brew-basics.log:FAIL zip status 127
+brew-basics.log:FAIL rsync status 127
+brew-basics.log:DONE 10 passed, 6 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:FAIL setup status 1
+brew-homebrew.log:FAIL version status 2
+brew-homebrew.log:FAIL config status 2
+brew-homebrew.log:FAIL install-relocatable status 2
+brew-homebrew.log:FAIL jq status 1
+brew-homebrew.log:FAIL install-swift-tool status 2
+brew-homebrew.log:FAIL xcbeautify status 2
+brew-homebrew.log:FAIL list status 2
+brew-homebrew.log:FAIL uninstall status 2
+brew-homebrew.log:DONE 0 passed, 9 failed
