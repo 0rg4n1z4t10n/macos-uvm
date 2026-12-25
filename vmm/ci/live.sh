@@ -33,6 +33,9 @@ push() {
   rm -rf "$t"
 }
 
+# What GitHub's own programs and macOS's disk services take on this Mac.
+others() { perl -e 'alarm 10; exec @ARGV' sudo -n python3 "$root/vmm/hosts/others.py" "$OUT/others.json" 2>&1 | tail -1; }
+
 # Syntax errors in script FILE and the Python in it; fails if there are any.
 sound() {
   bash -n "$root/$1" 2>&1 || return
@@ -59,7 +62,7 @@ if [ "$attempt" -gt 1 ] && tgit clone -q --depth 1 -b "vmm-logs/$GITHUB_RUN_ID-$
   done
   for s in ${setup:-}; do [ $((10#$s)) -lt $n ] && todo+=($((10#$s))); done
 fi
-{ echo "ready at $(date -u)"; perl -e 'alarm 30; exec @ARGV' "$root/vmm/hosts/whoami.sh"; } > "$OUT/log/ready.txt" 2>&1; push
+{ echo "ready at $(date -u)"; perl -e 'alarm 30; exec @ARGV' "$root/vmm/hosts/whoami.sh"; others; } > "$OUT/log/ready.txt" 2>&1; push
 while :; do
   if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
     wait "$pid"; echo "[exit $? after $((SECONDS - began)) s]" >> "$log"; cat "$log"; pid=""; idle=$SECONDS
@@ -89,6 +92,7 @@ while :; do
     pid=$!; n=$((n + 1))
   fi
   ((SECONDS - beat >= 60)) && { beat=$SECONDS
+    others >> "$OUT/log/others.txt"
     { date -u +%T; memory_pressure -Q 2>&1 | tail -1; vm_stat | grep -E "free|wired|compressor"; df -h / | tail -1
       ps -axo pid,rss,%cpu,etime,command -r | head -6 | cut -c1-150; } > "$OUT/log/heartbeat.txt" 2>&1; }
   echo "$(date -u +%T) $(vm_stat | awk '/Pages (free|wired|purgeable)|File-backed|stored in compressor/ {gsub("\\.", ""); printf "%s %d MB, ", ($0 ~ /free/ ? "free" : $0 ~ /wired/ ? "wired" : $0 ~ /File/ ? "files" : $0 ~ /purge/ ? "purgeable" : "compressed"), $NF * 4096 / 1048576}')" >> "$OUT/log/memory.txt"
