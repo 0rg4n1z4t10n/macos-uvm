@@ -34,7 +34,7 @@ for v; do
   t=$SECONDS; out=$("$uvm" run --rm "local/v$v" -- /bin/cat /System/Library/CoreServices/SystemVersion.plist /Volumes/uvmdata/built 2>&1); code=$?
   found=$(tr -d '\n\t' <<< "$out" | sed -E 's/.*ProductBuildVersion<\/key><string>([^<]*).*ProductVersion<\/key><string>([^<]*).*/\2 \1/' | cut -c1-200)
   echo "INFO: recovery:$v runs macOS $found, $((SECONDS - t)) s"
-  [ $code = 0 ] && case "$found" in "$v "*|*" $v") true ;; *) false ;; esac; check $? "a command in it, on the version asked for"
+  [ $code = 0 ] && { case "$found" in "$v "*|*" $v") true ;; "$v".*) [[ $v =~ ^(10\.)?[0-9]+$ ]] ;; *) false ;; esac; }; check $? "a command in it, on the version asked for"
 done
 # The last version again, as if the user had brought it: as an installer of 10.13 to 10.15 holds it, then one image deeper as up to 10.12.
 list=$(ls -t "$UVM_HOME"/cache/recovery/apple/download/*.chunklist 2> /dev/null | head -1) dmg=$(ls -t "$UVM_HOME"/cache/recovery/apple/*.dmg 2> /dev/null | head -1)
