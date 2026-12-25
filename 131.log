@@ -1,0 +1,114 @@
+== 131
+a5fa969 Session 131 on macOS 15 and 26 after the merges: default starts on a two
+15.8.3
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+no reads-side-by-side core
+make: *** No rule to make target `src/lib/../../../hostbase/hostfs.h', needed by `build/lib/block_map.o'.  Stop.
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 286 s:  "disk": {"vo
+"cache_hashes": "later"
+ROW d1             2.96 3.03 2.91 | guest: start 2.140155 process-1 1.700134 init 1.947622 mounted 2.142422 services 2.152500 data 2.193732 agent start 2.198511 listen 2.203127 now 2.207953
+kcboot: kext list 222462 bytes, was 4326396 (72 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (1 ms)
+d1 kcboot: the commpage gets its first write before its address is known
+d1 kcboot: the check of the library cache's signature is on
+ROW d2             2.15 2.22 2.19 | guest: start 1.841793 process-1 1.526143 init 1.667139 mounted 1.845213 services 1.855457 data 1.893895 agent start 1.898511 listen 1.904581 now 1.907587
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+d2 kcboot: the commpage gets its first write before its address is known
+d2 kcboot: the check of the library cache's signature is on
+ROW d3             2.10 2.17 2.13 | guest: start 1.765883 process-1 1.446562 init 1.569147 mounted 1.768971 services 1.773622 data 1.810471 agent start 1.814649 listen 1.819360 now 1.823357
+kcboot: kext list 222462 bytes, was 4326396 (26 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+d3 kcboot: the commpage gets its first write before its address is known
+d3 kcboot: the check of the library cache's signature is on
+ROW s1             2.18 2.27 2.23 | guest: start 1.848486 process-1 1.480012 init 1.618744 mounted 1.850468 services 1.861057 data 1.901824 agent start 1.906298 listen 1.917037 now 1.920743
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+GUEST s1 from-host
+GUEST s1 written
+host sees: from-guest
+GUEST s1 after the host changed it: changed
+ROW h1             39.71 39.88 3.11 | guest: start 2.524688 process-1 1.516936 init 1.867110 mounted 2.529877 services 2.549462 data 2.661633 agent start 2.667329 listen 2.681948 now 2.689409
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+h1 kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+h1 kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+h1 kcboot: no __LINKEDIT in memory (3 ms)
+ROW cold-a1        4.28 5.47 5.34 | guest: start 3.235088 process-1 2.496627 init 2.798853 mounted 3.237795 services 3.250363 data 3.294833 agent start 3.301388 listen 3.305416 now 3.311268
+kcboot: kext list 222462 bytes, was 4326396 (61 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (7 ms)
+kcboot: 125 kexts left out (0 ms)
+ROW cold-b1        2.77 2.87 2.76 | guest: start 2.151323 process-1 1.721979 init 1.915692 mounted 2.153628 services 2.167410 data 2.223809 agent start 2.229027 listen 2.235338 now 2.241571
+kcboot: kext list 222462 bytes, was 4326396 (44 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+ROW warm-a1        2.83 2.91 2.83 | guest: start 2.427311 process-1 1.945089 init 2.173488 mounted 2.433343 services 2.448793 data 2.504427 agent start 2.514908 listen 2.518711 now 2.524013
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+ROW warm-b1        2.46 2.77 2.74 | guest: start 2.057506 process-1 1.525978 init 1.693612 mounted 2.060565 services 2.077445 data 2.142770 agent start 2.150608 listen 2.158281 now 2.170364
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+ROW cold-b2        3.60 3.68 3.48 | guest: start 2.874929 process-1 2.363806 init 2.615665 mounted 2.877751 services 2.891176 data 2.954181 agent start 2.957211 listen 2.962450 now 2.969144
+kcboot: kext list 222462 bytes, was 4326396 (37 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+ROW cold-a2        3.21 3.32 3.24 | guest: start 2.626200 process-1 1.811469 init 2.157523 mounted 2.631525 services 2.663035 data 2.763935 agent start 2.769118 listen 2.773367 now 2.776564
+kcboot: kext list 222462 bytes, was 4326396 (58 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (6 ms)
+kcboot: 125 kexts left out (1 ms)
+ROW warm-b2        2.34 2.42 2.35 | guest: start 1.951956 process-1 1.604373 init 1.761866 mounted 1.953610 services 1.958432 data 2.003559 agent start 2.010524 listen 2.015389 now 2.019655
+kcboot: kext list 222462 bytes, was 4326396 (37 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+ROW warm-a2        2.22 2.30 2.27 | guest: start 1.892464 process-1 1.512946 init 1.654131 mounted 1.895239 services 1.908193 data 1.944801 agent start 1.949473 listen 1.953703 now 1.959213
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+ROW cold-a3        4.58 4.68 4.59 | guest: start 3.648616 process-1 2.993950 init 3.284781 mounted 3.650502 services 3.661962 data 3.843483 agent start 3.855535 listen 3.859114 now 3.895165
+kcboot: kext list 222462 bytes, was 4326396 (63 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (6 ms)
+kcboot: 125 kexts left out (1 ms)
+ROW cold-b3        6.20 6.27 6.21 | guest: start 5.779302 process-1 2.709712 init 5.586591 mounted 5.781517 services 5.791374 data 5.828764 agent start 5.833842 listen 5.838015 now 5.841062
+kcboot: kext list 222462 bytes, was 4326396 (39 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+ROW warm-a3        2.81 2.91 2.86 | guest: start 2.447232 process-1 1.949789 init 2.143918 mounted 2.449749 services 2.457240 data 2.515920 agent start 2.521822 listen 2.529850 now 2.540593
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+ROW warm-b3        3.22 3.33 3.30 | guest: start 2.866231 process-1 1.840375 init 2.220358 mounted 2.868747 services 2.881527 data 2.938395 agent start 2.944675 listen 2.950106 now 2.962820
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+first command cold-a: 5.47 3.32 4.68
+first command cold-b: 2.87 3.68 6.27
+first command warm-a: 2.91 2.30 2.91
+first command warm-b: 2.77 2.42 3.33
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-131.sh: line 36: stop: command not found
+[exit 127 after 542 s]

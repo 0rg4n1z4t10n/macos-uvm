@@ -1,0 +1,14 @@
+14:06:17
+System-wide memory free percentage: 89%
+Pages free:                             2728323.
+Pages wired down:                        385885.
+Pages stored in compressor:                  49.
+Pages occupied by compressor:                16.
+/dev/disk1s5s1   325Gi    10Gi    94Gi    11%    426k  989M    0%   /
+ps: stdout: Broken pipe
+  PID    RSS  %CPU ELAPSED COMMAND
+15657   9064  47.6   00:01 /usr/libexec/trustd
+  170  16696   8.4   10:52 /usr/libexec/mobileassetd
+  122   8584   3.4   10:55 /usr/libexec/opendirectoryd
+   88   7984   1.2   10:55 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+  353  13660   1.1   10:39 /System/Library/CoreServices/Finder.app/Contents/MacOS/Finder
