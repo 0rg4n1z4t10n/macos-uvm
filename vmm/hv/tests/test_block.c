@@ -360,6 +360,31 @@ test_blockif(void)
 	free(b);
 }
 
+static struct vm_dev *
+new_disk(const char *more)
+{
+	char name[] = "/tmp/test-block-XXXXXX", opts[64];
+	int fd = mkstemp(name);
+	struct vm_dev *d;
+
+	CHECK(fd >= 0 && ftruncate(fd, SIZE) == 0);
+	snprintf(opts, sizeof(opts), "%s%s", name, more);
+	d = vm_add_device(test_pci_de_vblk, opts);
+	unlink(name);
+	close(fd);
+	CHECK(d != NULL);
+	return (d);
+}
+
+static void
+test_read_only(void)
+{
+	struct vm_dev *rw = new_disk(""), *ro = new_disk(",ro");
+
+	CHECK(vio_read(ro, VTCFG_R_HOSTCAP, 4) & (1u << 5));
+	CHECK(!(vio_read(rw, VTCFG_R_HOSTCAP, 4) & (1u << 5)));
+}
+
 int
 main(void)
 {
@@ -397,6 +422,7 @@ main(void)
 	RUN(test_depth(IRQ_MSI));
 	RUN(test_out_of_range());
 	RUN(test_reset());
+	RUN(test_read_only());
 	unlink(image);
 	return (0);
 }
