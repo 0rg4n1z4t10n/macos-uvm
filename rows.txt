@@ -1,0 +1,10 @@
+HOST p1 first use of a page 1.33 us, arithmetic 36 ms free 2886 MB
+ROW p1             2.19 2.23 2.18 | guest: start 1.899698 process-1 1.650270 init 1.739193 mounted 1.901674 services 1.909664 data 1.933125 net 2.069 agent start 1.935678 listen 1.939858 now 1.944341
+HOST p2 first use of a page 1.58 us, arithmetic 37 ms free 2909 MB
+ROW p2             1.98 2.07 2.01 | guest: start 1.462980 process-1 1.122398 init 1.274592 mounted 1.468422 services 1.497142 data 1.545144 net 1.697 agent start 1.570142 listen 1.631160 now 1.655783
+HOST p3 first use of a page 1.43 us, arithmetic 37 ms free 2907 MB
+ROW p3             1.57 1.62 1.59 | guest: start 1.300365 process-1 1.083856 init 1.170387 mounted 1.301940 services 1.311585 data 1.340331 net 1.465 agent start 1.343568 listen 1.347283 now 1.350892
+HOST p4 first use of a page 1.53 us, arithmetic 37 ms free 2895 MB
+ROW p4             1.60 1.65 1.61 | guest: start 1.311509 process-1 1.099780 init 1.184521 mounted 1.313619 services 1.324171 data 1.351225 net 1.476 agent start 1.353774 listen 1.357408 now 1.360998
+HOST p5 first use of a page 1.87 us, arithmetic 36 ms free 2905 MB
+ROW p5             2.06 2.11 2.06 | guest: start 1.744052 process-1 1.359864 init 1.478243 mounted 1.745961 services 1.754986 data 1.784158 net 1.913 agent start 1.786690 listen 1.790144 now 1.795504

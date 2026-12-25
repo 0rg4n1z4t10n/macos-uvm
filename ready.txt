@@ -1,0 +1,12 @@
+ready at Fri Dec 25 03:19:40 UTC 2026
+HOST macOS 15.8.3, Macmini6,2, serial C02J80FDG1HW, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Fri Dec 25 03:17:49 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC 82:6c:e8:bb:50:e6, gateway MAC 16:9d:99:18:21:64, public address 13.105.49.238
+p1 {"host_time": 1798168922.027077, "t": 2.1863, "t_connected": 2.1836, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1935678002, "listenNs": 1939857666, "nowNs": 1944340917}}
+p1 {"command_ms": 44.3, "status": 0, "t": 2.231}
+p2 {"host_time": 1798168926.949581, "t": 1.9776, "t_connected": 1.9574, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1570142464, "listenNs": 1631159678, "nowNs": 1655782756}}
+p2 {"command_ms": 87.3, "status": 0, "t": 2.0654}
+p3 {"host_time": 1798168931.466108, "t": 1.5743, "t_connected": 1.5722, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1343567802, "listenNs": 1347283090, "nowNs": 1350892162}}
+p3 {"command_ms": 45.4, "status": 0, "t": 1.6206}
+p4 {"host_time": 1798168936.068026, "t": 1.5986, "t_connected": 1.596, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1353774341, "listenNs": 1357408392, "nowNs": 1360998240}}
+p4 {"command_ms": 49.6, "status": 0, "t": 1.6487}
+p5 {"host_time": 1798168941.127293, "t": 2.0636, "t_connected": 2.0608, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1786689871, "listenNs": 1790144174, "nowNs": 1795503539}}
+p5 {"command_ms": 43.7, "status": 0, "t": 2.1077}
