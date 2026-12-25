@@ -132,7 +132,15 @@ def check(vm, build, base, env, folder, limit, steps=CHECKS):
             f.write(data)
         run(vm.ctl + ["put", "--timeout", "60", there, "/private/var/tmp/uvm-test"], 70)
         vm.guest("cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync")
-        run(vm.ctl + ["get", "--timeout", "60", "/private/var/tmp/uvm-copy", back], 70)
+        try:
+            run(vm.ctl + ["get", "--timeout", "60", "/private/var/tmp/uvm-copy", back], 70)
+        except Failed:
+            vm.guest("cksum /private/var/tmp/uvm-test /private/var/tmp/uvm-copy")
+            run(["cksum", there], 10, log=vm.log)
+            for _ in range(2):
+                subprocess.run(["sudo", sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "frames.py"), vm.ci, vm.dir, "/private/var/tmp/uvm-copy", there],
+                               stdout=open(vm.log, "a"), stderr=subprocess.STDOUT, timeout=90)
+            raise
         with open(back, "rb") as f:
             if hashlib.sha256(f.read()).digest() != hashlib.sha256(data).digest():
                 raise Failed("the file came back changed")
