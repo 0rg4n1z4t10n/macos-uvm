@@ -1,0 +1,64 @@
+== 26
+prepared after 4 s
+rm: /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.Rb8QuX4Uht/mnt/Firefox.app/Contents/Resources: Read-only file system
+rm: /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.Rb8QuX4Uht/mnt/Firefox.app/Contents: Read-only file system
+rm: /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.Rb8QuX4Uht/mnt/Firefox.app: Read-only file system
+rm: /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.Rb8QuX4Uht/mnt: Resource busy
+rm: /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.Rb8QuX4Uht: Directory not empty
+LAYER firefox: download failed
+rm: /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.uey3SJ6dkx/mnt/Google Chrome.app/Contents/Resources: Read-only file system
+rm: /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.uey3SJ6dkx/mnt/Google Chrome.app/Contents: Read-only file system
+rm: /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.uey3SJ6dkx/mnt/Google Chrome.app: Read-only file system
+rm: /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.uey3SJ6dkx/mnt: Resource busy
+rm: /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.uey3SJ6dkx: Directory not empty
+LAYER chrome: download failed
+ROW browsers       2.02 2.15 2.11 | guest: start 1.686088 process-1 1.308472 init 1.397951 mounted 1.688596 services 1.699521 data 1.725169 net 1.831 agent start 1.728881 listen 1.733734 now 1.739229
+kcboot: kext list 222462 bytes, was 4326396 (39 ms)
+kcboot: no __LINKEDIT in memory (7 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+NOT MOUNTED: firefox
+NOT MOUNTED: chrome
+NOT MOUNTED: firefox
+NOT MOUNTED: chrome
+tmpfs on /System/Volumes/Data (tmpfs, local)
+/dev/disk1s1 on /Volumes/uvmwork (hfs, local)
+/dev/disk2s1 on /Volumes/basics (hfs, local)
+1.773 disk1s1 on /Volumes/uvmwork
+1.808 disk2s1 on /Volumes/basics
+ROUND browsers: the VM didn't start
+brew-basics.log:DONE 21 passed, 0 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:FAIL config status 1
+brew-homebrew.log:FAIL install-relocatable status 1
+brew-homebrew.log:FAIL jq status 1
+brew-homebrew.log:FAIL install-swift-tool status 1
+brew-homebrew.log:FAIL xcbeautify status 2
+brew-homebrew.log:FAIL uninstall status 1
+brew-homebrew.log:DONE 3 passed, 6 failed
+certs-basics.log:DONE 21 passed, 0 failed
+certs-git.log:DONE 12 passed, 0 failed
+certs-go.log:DONE 8 passed, 0 failed
+certs-python.log:DONE 14 passed, 0 failed
+fetches-go.log:FAIL https status 1
+fetches-go.log:DONE 7 passed, 1 failed
+fetches-node.log:FAIL javascript status 1
+fetches-node.log:FAIL sha256 status 1
+fetches-node.log:FAIL worker status 1
+fetches-node.log:FAIL subprocess status 1
+fetches-node.log:FAIL npm-version status 134
+fetches-node.log:FAIL npm-install status 134
+fetches-node.log:FAIL npm-test status 134
+fetches-node.log:FAIL https status 1
+fetches-node.log:DONE 1 passed, 8 failed
+fetches-python.log:DONE 14 passed, 0 failed
+gems-java.log:FAIL fonts status 1
+gems-java.log:DONE 7 passed, 1 failed
+gems-ruby.log:FAIL gem-with-c status 1
+gems-ruby.log:DONE 9 passed, 1 failed
+web-playwright.log:FAIL chromium status 1
+web-playwright.log:FAIL firefox status 1
+web-playwright.log:FAIL webkit status 1
+web-playwright.log:DONE 0 passed, 3 failed
+[exit 0 after 12 s]

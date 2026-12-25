@@ -1,0 +1,11 @@
+PASS version 0.00 s: go version go1.27.5 darwin/amd64
+PASS build 30.00 s: 
+PASS run 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad 6765
+PASS test 12.00 s: ok  	hello	0.027s
+PASS vet 8.00 s: 
+PASS user 0.00 s: root
+FAIL https status 1
+  | Get "https://proxy.golang.org/golang.org/x/text/@v/list": tls: failed to verify certificate: x509: OSStatus -26276
+PASS install 1.00 s: go: downloading golang.org/x/example v0.0.0-20250915201037-7f05d217867b
+SKIP cgo: no C compiler (needs the clt layer)
+DONE 7 passed, 1 failed

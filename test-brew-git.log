@@ -1,0 +1,13 @@
+PASS version 0.00 s: git version 2.56.1
+PASS lfs-version 0.00 s: git-lfs/3.8.1 (GitHub; darwin amd64; go 1.27.3; git a662a6db)
+PASS init 0.00 s: 
+PASS commit 0.00 s: 
+PASS merge 0.00 s:  create mode 100644 b.txt
+PASS log 0.00 s: 3
+PASS rebase-script 0.00 s: 
+PASS lfs-install 0.00 s: Git LFS initialized.
+PASS lfs-pointer 0.00 s: size 100000
+PASS fsck 0.00 s: 
+PASS worktree 0.00 s: 
+PASS https-clone 2.00 s: 
+DONE 12 passed, 0 failed

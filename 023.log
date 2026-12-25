@@ -1,0 +1,131 @@
+== 23
+cc: ziglang-0.17.1-py3-none-macosx_13_0_x86_64.whl checked
+prepared after 20 s
+ROW gems           1.94 2.17 2.14 | guest: start 1.612684 process-1 1.230350 init 1.366095 mounted 1.614383 services 1.621818 data 1.645603 net 1.731 agent start 1.650438 listen 1.654197 now 1.657356
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER ruby: 71 MB on disk
+LAYER ruby: made in 7 s
+== ruby 
+PASS version 0.00 s: ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [x86_64-darwin24]
+PASS ruby 0.00 s: 832040
+PASS modules 1.00 s: ok
+PASS user 0.00 s: root
+PASS gem-version 0.00 s: 3.6.9
+PASS https 0.00 s: 200
+PASS gem-install 1.00 s: 1 gem installed
+PASS bundle 7.00 s: Use `bundle info [gemname]` to see where a bundled gem is installed.
+FAIL gem-with-c status 1
+  | 	from /Volumes/ruby/ruby/lib/ruby/3.4.0/mkmf.rb:1069:in 'MakeMakefile#checking_for'
+  | 	from extconf.rb:5:in 'Object#have_builtin_func'
+  | 	from extconf.rb:18:in '<main>'
+  | 
+  | To see why this extension failed to compile, please check the mkmf.log which can be found here:
+  | 
+  |   /Volumes/uvmwork/tmp/uvm-layer-test.o222gs/gems/extensions/x86_64-darwin-24/3.4.0-static/bigdecimal-4.1.4/mkmf.log
+  | 
+  | extconf failed, exit code 1
+  | 
+  | Gem files will remain installed in /Volumes/uvmwork/tmp/uvm-layer-test.o222gs/gems/gems/bigdecimal-4.1.4 for inspection.
+  | Results logged to /Volumes/uvmwork/tmp/uvm-layer-test.o222gs/gems/extensions/x86_64-darwin-24/3.4.0-static/bigdecimal-4.1.4/gem_make.out
+  | Building native extensions. This could take a while...
+  | Successfully installed nkf-0.3.0
+  | 1 gem installed
+PASS gem-c-runs 0.00 s: 0.3e1
+DONE 9 passed, 1 failed
+LAYER cocoapods: 450 MB on disk
+LAYER cocoapods: FAILED, status 1
+
+      Further, minitest 6 will be dropping the following:
+
+      + MiniTest (it's been Minitest for >10 years)
+      + MiniTest::Unit
+      + MiniTest::Unit::TestCase
+      + assert_send (unless you argue for it well)
+      + assert_equal nil, obj
+      + mocks and stubs: moving minitest/mock.rb to its own gem
+Successfully installed minitest-5.27.0
+Successfully installed molinillo-0.8.0
+Successfully installed mutex_m-0.3.0
+Successfully installed nanaimo-0.4.0
+Successfully installed nap-1.2.0
+Successfully installed netrc-0.11.0
+Building native extensions. This could take a while...
+Successfully installed nkf-0.3.0
+Successfully installed public_suffix-4.0.7
+Successfully installed rexml-3.5.3
+Successfully installed ruby-macho-4.1.0
+Successfully installed securerandom-0.4.1
+Successfully installed typhoeus-1.8.0
+Successfully installed tzinfo-2.0.6
+Successfully installed xcodeproj-1.28.1
+42 gems installed
+LAYER fastlane: 524 MB on disk
+LAYER fastlane: FAILED, status 1
+Successfully installed representable-3.4.0
+Successfully installed retriable-5.0.2
+Successfully installed rexml-3.5.3
+Successfully installed rouge-3.28.0
+Successfully installed rubyzip-3.9.0
+Successfully installed security-0.4.0
+Successfully installed signet-0.22.6
+Successfully installed simctl-1.6.10
+Successfully installed terminal-notifier-3.1.0
+Successfully installed terminal-table-4.1.0
+Successfully installed timeout-0.6.1
+Successfully installed trailblazer-option-0.1.2
+Successfully installed tsort-0.2.0
+Successfully installed tty-cursor-0.7.1
+Successfully installed tty-screen-0.8.2
+Successfully installed tty-spinner-0.9.3
+Successfully installed uber-0.1.0
+Successfully installed unicode-display_width-3.3.0
+Successfully installed unicode-emoji-4.3.0
+Successfully installed uri-1.1.4
+Successfully installed word_wrap-1.0.0
+Successfully installed xcodeproj-1.28.1
+Successfully installed xcpretty-0.4.1
+Successfully installed xcpretty-travis-formatter-1.0.1
+98 gems installed
+LAYER java: 195 MB on disk
+LAYER java: made in 9 s
+== java 
+PASS version 1.00 s: OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+PASS javac 1.00 s: 
+PASS run 0.00 s: ba7816bf 500500
+PASS jar 0.00 s: 
+PASS run-jar 1.00 s: ba7816bf 500500
+PASS image 1.00 s: ba7816bf 500500
+FAIL fonts status 1
+  | empty
+PASS https 2.00 s: 200
+DONE 7 passed, 1 failed
+brew-basics.log:DONE 21 passed, 0 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:FAIL config status 1
+brew-homebrew.log:FAIL install-relocatable status 1
+brew-homebrew.log:FAIL jq status 1
+brew-homebrew.log:FAIL install-swift-tool status 1
+brew-homebrew.log:FAIL xcbeautify status 2
+brew-homebrew.log:FAIL uninstall status 1
+brew-homebrew.log:DONE 3 passed, 6 failed
+fetches-go.log:FAIL https status 1
+fetches-go.log:DONE 7 passed, 1 failed
+fetches-node.log:FAIL javascript status 1
+fetches-node.log:FAIL sha256 status 1
+fetches-node.log:FAIL worker status 1
+fetches-node.log:FAIL subprocess status 1
+fetches-node.log:FAIL npm-version status 134
+fetches-node.log:FAIL npm-install status 134
+fetches-node.log:FAIL npm-test status 134
+fetches-node.log:FAIL https status 1
+fetches-node.log:DONE 1 passed, 8 failed
+fetches-python.log:DONE 14 passed, 0 failed
+gems-java.log:FAIL fonts status 1
+gems-java.log:DONE 7 passed, 1 failed
+gems-ruby.log:FAIL gem-with-c status 1
+gems-ruby.log:DONE 9 passed, 1 failed
+[exit 0 after 229 s]

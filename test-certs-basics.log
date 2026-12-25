@@ -1,0 +1,22 @@
+PASS gzip 0.00 s: 
+PASS tar-gz 1.00 s: t.txt
+PASS bzip2 0.00 s: 
+PASS tar-bz2 0.00 s: t.txt
+PASS xz 0.00 s: 
+PASS tar-xz 0.00 s: t.txt
+PASS zstd 0.00 s: t.txt                :  5.94%   (   204 KiB =>   12.1 KiB, t.txt.zst) 
+PASS tar-zst 0.00 s: t.txt
+PASS zip 0.00 s: 
+PASS make 0.00 s: made
+PASS rsync 1.00 s: 
+PASS base64 0.00 s: a b
+PASS diff 0.00 s: 
+PASS links 0.00 s: 
+PASS install 0.00 s: 
+PASS timeout 1.00 s: 124
+PASS du 0.00 s: 
+PASS sha256sum 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum-c 0.00 s: t.txt: OK
+PASS sudo 0.00 s: 0
+DONE 21 passed, 0 failed

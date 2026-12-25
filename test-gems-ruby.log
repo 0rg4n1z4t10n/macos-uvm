@@ -1,0 +1,26 @@
+PASS version 0.00 s: ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [x86_64-darwin24]
+PASS ruby 0.00 s: 832040
+PASS modules 1.00 s: ok
+PASS user 0.00 s: root
+PASS gem-version 0.00 s: 3.6.9
+PASS https 0.00 s: 200
+PASS gem-install 1.00 s: 1 gem installed
+PASS bundle 7.00 s: Use `bundle info [gemname]` to see where a bundled gem is installed.
+FAIL gem-with-c status 1
+  | 	from /Volumes/ruby/ruby/lib/ruby/3.4.0/mkmf.rb:1069:in 'MakeMakefile#checking_for'
+  | 	from extconf.rb:5:in 'Object#have_builtin_func'
+  | 	from extconf.rb:18:in '<main>'
+  | 
+  | To see why this extension failed to compile, please check the mkmf.log which can be found here:
+  | 
+  |   /Volumes/uvmwork/tmp/uvm-layer-test.o222gs/gems/extensions/x86_64-darwin-24/3.4.0-static/bigdecimal-4.1.4/mkmf.log
+  | 
+  | extconf failed, exit code 1
+  | 
+  | Gem files will remain installed in /Volumes/uvmwork/tmp/uvm-layer-test.o222gs/gems/gems/bigdecimal-4.1.4 for inspection.
+  | Results logged to /Volumes/uvmwork/tmp/uvm-layer-test.o222gs/gems/extensions/x86_64-darwin-24/3.4.0-static/bigdecimal-4.1.4/gem_make.out
+  | Building native extensions. This could take a while...
+  | Successfully installed nkf-0.3.0
+  | 1 gem installed
+PASS gem-c-runs 0.00 s: 0.3e1
+DONE 9 passed, 1 failed

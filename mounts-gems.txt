@@ -1,0 +1,14 @@
+tmpfs on /System/Volumes/Data (tmpfs, local)
+/dev/disk1s1 on /Volumes/ruby (hfs, local)
+/dev/disk2s1 on /Volumes/fastlane (hfs, local)
+/dev/disk5s1 on /Volumes/basics (hfs, local)
+/dev/disk3s1 on /Volumes/cc (hfs, local)
+/dev/disk4s1 on /Volumes/uvmwork (hfs, local)
+/dev/disk7s1 on /Volumes/cocoapods (hfs, local)
+/dev/disk6s1 on /Volumes/java (hfs, local)
+/dev/disk8s1 on /Volumes/git (hfs, local)
+1.761 disk3s1 on /Volumes/cc
+1.789 disk4s1 on /Volumes/uvmwork
+1.812 disk7s1 on /Volumes/cocoapods
+1.833 disk6s1 on /Volumes/java
+1.852 disk8s1 on /Volumes/git

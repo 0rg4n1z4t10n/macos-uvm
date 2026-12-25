@@ -1,0 +1,155 @@
+== 21
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+base and disks after 61 s
+prepared after 61 s
+ROW brew           4.31 4.48 1.92 | guest: start 1.538989 process-1 1.148630 init 1.250435 mounted 1.540710 services 1.549867 data 1.577909 net 1.668 agent start 1.580935 listen 1.584773 now 1.589039
+kcboot: kext list 222462 bytes, was 4326396 (22 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER git: 116 MB on disk
+LAYER git: made in 9 s
+== git 
+PASS version 0.00 s: git version 2.56.1
+PASS lfs-version 0.00 s: git-lfs/3.8.1 (GitHub; darwin amd64; go 1.27.3; git a662a6db)
+PASS init 0.00 s: 
+PASS commit 0.00 s: 
+PASS merge 0.00 s:  create mode 100644 b.txt
+PASS log 0.00 s: 3
+PASS rebase-script 0.00 s: 
+PASS lfs-install 0.00 s: Git LFS initialized.
+PASS lfs-pointer 0.00 s: size 100000
+PASS fsck 0.00 s: 
+PASS worktree 0.00 s: 
+PASS https-clone 2.00 s: 
+DONE 12 passed, 0 failed
+LAYER basics: 5 MB on disk
+LAYER basics: made in 0 s
+== basics 
+PASS gzip 0.00 s: 
+PASS tar-gz 0.00 s: t.txt
+PASS bzip2 0.00 s: 
+PASS tar-bz2 0.00 s: t.txt
+PASS xz 0.00 s: 
+PASS tar-xz 0.00 s: t.txt
+PASS zstd 0.00 s: t.txt                :  5.94%   (   204 KiB =>   12.1 KiB, t.txt.zst) 
+PASS tar-zst 0.00 s: t.txt
+PASS zip 0.00 s: 
+PASS make 0.00 s: made
+PASS rsync 0.00 s: 
+PASS base64 0.00 s: a b
+PASS diff 0.00 s: 
+PASS links 0.00 s: 
+PASS install 0.00 s: 
+PASS timeout 1.00 s: 124
+PASS du 0.00 s: 
+PASS sha256sum 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum-c 0.00 s: t.txt: OK
+PASS sudo 0.00 s: 0
+DONE 21 passed, 0 failed
+LAYER cc: 359 MB on disk
+LAYER cc: made in 77 s
+== cc 
+PASS version 1.00 s: InstalledDir: /Volumes/cc/zig
+PASS c 0.00 s: 
+PASS run-c 0.00 s: 42 0
+PASS c++ 2.00 s: 
+PASS run-c++ 0.00 s: abc
+PASS object 0.00 s: 
+PASS archive 0.00 s: 
+PASS static 13.00 s: 
+PASS run-static 0.00 s: 42
+PASS shared 0.00 s: 
+PASS link-shared 0.00 s: 
+PASS run-shared 0.00 s: 42
+PASS framework 0.00 s: 
+PASS run-framework 0.00 s: 4
+DONE 14 passed, 0 failed
+LAYER homebrew: 67 MB on disk
+LAYER homebrew: made in 5 s
+== homebrew 
+PASS setup 0.00 s: Homebrew is in /usr/local
+PASS version 0.00 s: Homebrew >=4.3.0 (shallow or no git repository)
+FAIL config status 1
+  |   brew doctor
+  |   brew install --verbose --debug FORMULA|CASK
+  | 
+  | Contributing:
+  |   brew create URL [--no-fetch]
+  |   brew edit [FORMULA|CASK...]
+  | 
+  | Further help:
+  |   brew commands
+  |   brew help [COMMAND]
+  |   man brew
+  |   https://docs.brew.sh
+  | 
+  | Error: Invalid usage: Unknown command: brew config
+  | Did you mean --config?
+FAIL install-relocatable status 1
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:23:in '<module:API>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:19:in '<module:Homebrew>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:17:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/tap.rb:8:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/help.rb:6:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/brew.rb:163:in '<main>'
+  | /Volumes/homebrew/Homebrew/Library/Homebrew/brew.rb:160:in '<main>': Invalid usage: Unknown command: brew install (UsageError)
+  | Did you mean instal, reinstall or uninstall?
+FAIL jq status 1
+  | -: /usr/local/bin/jq: No such file or directory
+  | 
+FAIL install-swift-tool status 1
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:23:in '<module:API>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:19:in '<module:Homebrew>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:17:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/tap.rb:8:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/help.rb:6:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/brew.rb:163:in '<main>'
+  | /Volumes/homebrew/Homebrew/Library/Homebrew/brew.rb:160:in '<main>': Invalid usage: Unknown command: brew install (UsageError)
+  | Did you mean instal, reinstall or uninstall?
+FAIL xcbeautify status 2
+  | /usr/local/bin/xcbeautify: No such file or directory
+PASS list 0.00 s: 
+FAIL uninstall status 1
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:23:in '<module:API>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:19:in '<module:Homebrew>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:17:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/tap.rb:8:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/help.rb:6:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/brew.rb:163:in '<main>'
+  | /Volumes/homebrew/Homebrew/Library/Homebrew/brew.rb:160:in '<main>': Invalid usage: Unknown command: brew uninstall (UsageError)
+  | Did you mean uninstal or install?
+DONE 3 passed, 6 failed
+brew-basics.log:DONE 21 passed, 0 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:FAIL config status 1
+brew-homebrew.log:FAIL install-relocatable status 1
+brew-homebrew.log:FAIL jq status 1
+brew-homebrew.log:FAIL install-swift-tool status 1
+brew-homebrew.log:FAIL xcbeautify status 2
+brew-homebrew.log:FAIL uninstall status 1
+brew-homebrew.log:DONE 3 passed, 6 failed
+[exit 0 after 195 s]

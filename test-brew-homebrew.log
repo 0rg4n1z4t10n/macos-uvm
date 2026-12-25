@@ -1,0 +1,73 @@
+PASS setup 0.00 s: Homebrew is in /usr/local
+PASS version 0.00 s: Homebrew >=4.3.0 (shallow or no git repository)
+FAIL config status 1
+  |   brew doctor
+  |   brew install --verbose --debug FORMULA|CASK
+  | 
+  | Contributing:
+  |   brew create URL [--no-fetch]
+  |   brew edit [FORMULA|CASK...]
+  | 
+  | Further help:
+  |   brew commands
+  |   brew help [COMMAND]
+  |   man brew
+  |   https://docs.brew.sh
+  | 
+  | Error: Invalid usage: Unknown command: brew config
+  | Did you mean --config?
+FAIL install-relocatable status 1
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:23:in '<module:API>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:19:in '<module:Homebrew>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:17:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/tap.rb:8:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/help.rb:6:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/brew.rb:163:in '<main>'
+  | /Volumes/homebrew/Homebrew/Library/Homebrew/brew.rb:160:in '<main>': Invalid usage: Unknown command: brew install (UsageError)
+  | Did you mean instal, reinstall or uninstall?
+FAIL jq status 1
+  | -: /usr/local/bin/jq: No such file or directory
+  | 
+FAIL install-swift-tool status 1
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:23:in '<module:API>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:19:in '<module:Homebrew>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:17:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/tap.rb:8:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/help.rb:6:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/brew.rb:163:in '<main>'
+  | /Volumes/homebrew/Homebrew/Library/Homebrew/brew.rb:160:in '<main>': Invalid usage: Unknown command: brew install (UsageError)
+  | Did you mean instal, reinstall or uninstall?
+FAIL xcbeautify status 2
+  | /usr/local/bin/xcbeautify: No such file or directory
+PASS list 0.00 s: 
+FAIL uninstall status 1
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:23:in '<module:API>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:19:in '<module:Homebrew>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/api.rb:17:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/tap.rb:8:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/help.rb:6:in '<main>'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+  | 	from /Volumes/homebrew/Homebrew/Library/Homebrew/brew.rb:163:in '<main>'
+  | /Volumes/homebrew/Homebrew/Library/Homebrew/brew.rb:160:in '<main>': Invalid usage: Unknown command: brew uninstall (UsageError)
+  | Did you mean uninstal or install?
+DONE 3 passed, 6 failed

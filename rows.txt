@@ -1,0 +1,6 @@
+ROW brew           4.31 4.48 1.92 | guest: start 1.538989 process-1 1.148630 init 1.250435 mounted 1.540710 services 1.549867 data 1.577909 net 1.668 agent start 1.580935 listen 1.584773 now 1.589039
+ROW fetches        2.26 2.45 2.41 | guest: start 1.958096 process-1 1.337110 init 1.483784 mounted 1.960074 services 1.968986 data 1.993548 net 2.091 agent start 1.997086 listen 2.000791 now 2.003288
+ROW gems           1.94 2.17 2.14 | guest: start 1.612684 process-1 1.230350 init 1.366095 mounted 1.614383 services 1.621818 data 1.645603 net 1.731 agent start 1.650438 listen 1.654197 now 1.657356
+ROW certs          1.90 2.11 2.08 | guest: start 1.601461 process-1 1.248326 init 1.337232 mounted 1.603833 services 1.612705 data 1.635863 net 1.733 agent start 1.639519 listen 1.643798 now 1.647607
+ROW web            2.13 2.33 2.29 | guest: start 1.761241 process-1 1.362908 init 1.479522 mounted 1.763679 services 1.778332 data 1.810199 net 1.925 agent start 1.818247 listen 1.823569 now 1.828378
+ROW browsers       2.02 2.15 2.11 | guest: start 1.686088 process-1 1.308472 init 1.397951 mounted 1.688596 services 1.699521 data 1.725169 net 1.831 agent start 1.728881 listen 1.733734 now 1.739229
