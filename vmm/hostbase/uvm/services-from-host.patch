@@ -141,7 +141,7 @@ index d08de3ac..70ff79fd 100644
  clean: ; rm -rf build
  .PHONY: test clean
 diff --git a/vmm/hostbase/base-spec.sh b/vmm/hostbase/base-spec.sh
-index c4ef516b..5a868b2a 100755
+index c4ef516b..c333c39d 100755
 --- a/vmm/hostbase/base-spec.sh
 +++ b/vmm/hostbase/base-spec.sh
 @@ -109,7 +109,7 @@ apple_launchd() { file /sbin/launchd | sed 's|/sbin/launchd$|/sbin/launchd.apple
@@ -191,7 +191,15 @@ index c4ef516b..5a868b2a 100755
    line drop /System/Library/dyld
    if [ -z "$old" ] || [ -d "$root/System/Library/dyld" ]; then line cache "$root/System/Library/dyld" /System/Library/dyld; fi
    line drop /.fseventsd
-@@ -191,7 +200,7 @@ for d in /System/Volumes/{Data,Preboot,VM,Update,Hardware,xarts,iSCPreboot} /Vol
+@@ -185,13 +194,15 @@ done
+ line drop /System/Library/dyld/aot_shared_cache
+ # Two Macs with the same macOS agree on this much, also when they have different versions of what follows.
+ line system
++# /sbin/mount_virtiofs is a link to a program in here. "system" already says which macOS it is, so a longer list from here on refuses no image.
++[ "$what" = full ] || for d in "$root"/System/Library/Filesystems/*[vV]irt*.fs; do tree "${d#"$root"}"; done
+ 
+ # The folders that the kernel mounts on or looks for, and links to the Data volume, as Apple's recovery system has them.
+ for d in /System/Volumes/{Data,Preboot,VM,Update,Hardware,xarts,iSCPreboot} /Volumes /.vol /.nofollow /.resolve; do line dir $d; done
  line dir /dev 555
  while IFS=$'\t' read -r from to; do
    if [ "$from" = /usr/local ]; then line dir /usr/local; else line link "$from" "/System/Volumes/Data/$to"; fi
