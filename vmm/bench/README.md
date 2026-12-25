@@ -57,7 +57,7 @@ then, run the workflow again or change `parallel` and push: finished blocks aren
 
 ## When the finished set changes
 
-Open, and not in the set: what entry 36 of `docs/boot-decisions.md` doesn't mark as "now 42", such as `UVM_VMM_AHEAD`, and `mbuf_pool=64` of entry 46, which waits for a load test. They would go into `TRY`, or into `FINISHED` and `ADD` once chosen.
+Open, and not in the set: what entry 36 of `docs/boot-decisions.md` doesn't mark as "now 42", and `mbuf_pool=64` of entry 46, which waits for a load test. They would go into `TRY`, or into `FINISHED` and `ADD` once chosen.
 
 Change `FINISHED`, `ADD` and `OFF_SETTINGS`, `OFF_IMAGES` or `TRY` in `bench.py`. `test.sh` checks on Linux, in under a minute, that the last step is the finished set, that `direct-boot.sh`'s defaults are in it, that the
 scripts or the VMM read each setting, and that the entries exist in the record. It then runs `run.sh` with the real `direct-boot.sh` around a stand-in for the VMM (`standin/`), including a Mac lost
