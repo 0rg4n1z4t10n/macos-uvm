@@ -40,7 +40,7 @@ module() { # NAME FLAGS... -- FILES: compile a module, say how many errors
   local code=$?
   [ $code != 0 ] || echo "$stamp" > "modules/$name.stamp"
   echo "$name: exit $code, $(grep -c ': error:' "$out/$name.txt") errors, $((SECONDS - t)) s"
-  grep ': error:' "$out/$name.txt" | sed -E 's/.*error: //' | sort | uniq -c | sort -rn | head -"${SHOW:-15}"
+  grep ': error:' "$out/$name.txt" | sed -E 's/.*error: //' | sort | uniq -c | sort -rn | head -"${SHOW:-60}"
 }
 module Darwin -import-underlying-module -- "$here/overlay"
 module os -- "$here/os"
@@ -62,8 +62,6 @@ get arguments https://github.com/apple/swift-argument-parser "$(pin swift-argume
 module Yams -- yams/Sources/Yams
 module ArgumentParserToolInfo -- arguments/Sources/ArgumentParserToolInfo
 module ArgumentParser -package-name arguments -- arguments/Sources/ArgumentParser
-mkdir -p yams-for-now && echo 'import FoundationEssentials
-public struct YAMLDecoder { public init() {}; public func decode<T: Decodable>(_ type: T.Type = T.self, from text: String) throws -> T { fatalError() } }' > yams-for-now/Yams.swift
-[ -f modules/Yams.stamp ] || module Yams -- yams-for-now
 SHOW=100
+sed -i -E 's/\((\w+) as NSString\)\.expandingTildeInPath/\1.expandingTildeInPath/' uvm/Sources/UVMCore/*.swift
 module UVMCore -- uvm/Sources/UVMCore

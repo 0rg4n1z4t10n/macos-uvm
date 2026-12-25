@@ -58,5 +58,6 @@
 #include <time.h>
 #include <unistd.h>
 #include <util.h>
+#include <uvm_http.h>
 #include <wchar.h>
 #include <xlocale.h>
