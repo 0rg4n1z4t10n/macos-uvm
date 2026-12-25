@@ -5,7 +5,7 @@ while [ $# -gt 0 ]; do
   case $1 in
     --sdk|-sdk|--toolchain|-toolchain) shift ;;
     --show-sdk-path|-show-sdk-path) echo "$dev/SDKs/MacOSX.sdk"; exit ;;
-    --show-sdk-version|-show-sdk-version) sed -n 's/.*MacOSX\([0-9.]*\)\.sdk/\1/p' <<< "$(readlink "$dev/SDKs/MacOSX.sdk")"; exit ;;
+    --show-sdk-version|-show-sdk-version) sed -n 's/.*MacOSX\([0-9.]*\)\.sdk/\1/p' <<< "$(stat -f %Y "$dev/SDKs/MacOSX.sdk")"; exit ;;
     --show-sdk-platform-path|-show-sdk-platform-path) echo "$dev"; exit ;;
     -f|--find|-find) find=1 ;;
     -r|--run|-run|-v|--verbose|-n|--no-cache|-k|--kill-cache) ;;

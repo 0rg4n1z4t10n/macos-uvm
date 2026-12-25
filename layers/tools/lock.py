@@ -119,7 +119,7 @@ def basics():
         return max(set(re.findall(pattern, text(url))), key=lambda v: [int(x) for x in v.split(".")])
 
     rows = []
-    for name, suffix in (("gzip", "xz"), ("make", "gz"), ("coreutils", "xz")):
+    for name, suffix in (("gzip", "xz"), ("make", "gz"), ("coreutils", "xz"), ("diffutils", "xz"), ("patch", "xz")):
         v = newest("https://ftp.gnu.org/gnu/%s/" % name, name + r"-(\d+\.\d+(?:\.\d+)?)\.tar\." + suffix + '"')
         rows.append((name, v, "https://ftp.gnu.org/gnu/%s/%s-%s.tar.%s" % (name, name, v, suffix), None))
     v = newest("https://download.samba.org/pub/rsync/src/", r"rsync-(\d+\.\d+\.\d+)\.tar\.gz\"")

@@ -1,7 +1,7 @@
 name: Tools on a Mac
 
 # Runs the layers' test scripts in a VM: a live session (vmm/ci/live.sh) with layers/mac/live/NNN.sh,
-# in sessions that begin at 001, 011 and 021. A push that changes
+# in sessions that begin at 011 and 021. A push that changes
 # vmm/ci/tools-start asks for a Mac, in turn with the other streams (mac-turn.yml).
 on:
   push:
@@ -16,9 +16,9 @@ concurrency:
   group: tools-mac
 
 env:
-  SERVICES_REF: f2bb294fdf4509b500fee5960e458d8da6652591
+  SERVICES_REF: e33d0930e3cdbdb12e8bc106ead612191d803902
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
-  VMM_REF: 206adfb20b47313591b32ea32b5fc9fdc5b2d204
+  VMM_REF: 7866b8bbd67ba8274732232ae5e4b9e87eb10e3c
 
 jobs:
   check:
@@ -32,8 +32,10 @@ jobs:
           pip install -q --target "$RUNNER_TEMP/zig" ziglang==0.17.1
           ARCHES=x86_64 ZIG=$RUNNER_TEMP/zig/ziglang/zig layers/basics/build.sh layers/basics/files
           tar -C layers/basics/files -cf basics.tar x86_64
+          sudo apt-get install -qq hfsprogs gdisk > /dev/null
+          layers/mac/disks.sh disks.tar.gz
       - uses: actions/upload-artifact@v4
-        with: { name: basics, path: basics.tar, retention-days: 1 }
+        with: { name: basics, path: '*.tar*', retention-days: 1 }
   turn:
     needs: [check, basics]
     uses: ./.github/workflows/mac-turn.yml

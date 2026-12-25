@@ -8,7 +8,7 @@ mkdir t cc; tar -xf files/ruby-*.tar.gz -C t
 bin=$(find t -path '*/bin/ruby' | head -1)
 mv "$(dirname "$(dirname "$bin")")" ruby; rm -rf t
 mv cc-bin cc/bin; mv stubs.sh cc/; mkdir cc/files; mv files/ziglang-*.whl cc/files/
-(cd cc && UVM_DATA=$PWD bash ../cc-install.sh)
+(cd cc && CC_SEED=0 UVM_DATA=$PWD bash ../cc-install.sh)
 mkdir -p state bin
 export PATH=$PWD/ruby/bin:$PWD/cc/bin:$PWD/make-bin:$PATH UVM_STATE=$PWD/state CC=$PWD/cc/bin/cc CXX=$PWD/cc/bin/c++ HOME=$PWD/state
 ruby/bin/gem install --local --force --ignore-dependencies --no-document files/*.gem

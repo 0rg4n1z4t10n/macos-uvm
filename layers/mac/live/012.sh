@@ -1,5 +1,4 @@
-# Java and CMake, then all of this session read-only.
-. "$GITHUB_WORKSPACE/layers/mac/rounds.sh"; prepare && services runner accounts || exit 1
-round java basics cc java cmake
-SVC="trustd and securityd"; round again ruby cocoapods fastlane java cmake basics svc
+# The compiler and what needs it.
+. "$GITHUB_WORKSPACE/layers/mac/rounds.sh"; prepare || exit 1
+ALSO="go cmake" round two basics cc rust ruby git go cmake
 summary

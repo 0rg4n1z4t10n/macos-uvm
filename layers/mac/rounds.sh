@@ -1,32 +1,25 @@
 # Sourced by layers/mac/live's scripts, in $OUT. A VM gets several layers at once: those that this Mac doesn't have yet are made in it, then all are
-# tested, so that a session needs few VM starts (GitHub's Macs get lost after 15 to 20). Sessions begin at 001, 011 and 021.
+# tested, so that a session needs few VM starts (GitHub's Macs get lost after 15 to 20). Sessions begin at 011 and 021.
 L=$GITHUB_WORKSPACE/layers S=$GITHUB_WORKSPACE/svc-src/vmm/recovery
 mine=$GITHUB_WORKSPACE; GITHUB_WORKSPACE=$mine/vmm-src; . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; GITHUB_WORKSPACE=$mine
 export NET=1 LIMIT=100 CPUS=4 MEM=${MEM:-6G} UVM_LAYERS_CACHE=$OUT/cache
 APP=/Volumes/uvmwork/layers/tools/app-install.sh BASEPATH=/usr/bin:/bin:/usr/sbin:/sbin
 limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 uc() { sudo python3 "$B/uvmctl.py" --vsock "vm-$VM" "$@"; }
-# prepare: the VMM, the base and an empty work disk, once per Mac.
+# prepare [LAYER...]: the VMM, the base, the empty disks (disks.sh made them on Linux) and the LAYERs' downloads, once per Mac.
 prepare() {
-  [ -s uvmwork.img ] && return
-  build || return 1
-  cc -O2 -Wall -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c" || return 1
-  sudo mdutil -a -i off > /dev/null 2>&1
-  [ -s base/boot-uuid ] || "$B/mkbase.sh" base > mkbase.log 2>&1 || { tail -30 mkbase.log; return 1; }
-  mkdir -p "$L/basics/files" && tar -C "$L/basics/files" -xf "$GITHUB_WORKSPACE/basics-built/basics.tar" || return 1
-  disk making 8192 && mv making.img uvmwork.img || return 1
-  echo "prepared after $SECONDS s"
-}
-# disk NAME SIZE_MB [VOLUME]: an empty HFS+ disk NAME.img.
-disk() {
-  local dev st name=${3:-$1}
-  [ "$name" = making ] && name=uvmwork
-  : > "$1.img"; mkfile -n "$2m" "$1.img"
-  dev=$(limit 60 hdiutil attach -nomount -noverify -imagekey diskimage-class=CRawDiskImage "$1.img" | awk 'NR==1 {print $1}')
-  [ -n "$dev" ] || return 1
-  limit 90 diskutil quiet eraseDisk JHFS+ "$name" GPT "$dev"; st=$?
-  limit 60 hdiutil detach "$dev" > /dev/null 2>&1 || limit 60 hdiutil detach -force "$dev" > /dev/null
-  return $st
+  local l
+  case " $* " in *" playwright "*|*" firefox "*) zig || return 1 ;; esac
+  for l in "$@"; do [ -s "$l.img" ] || [ -e "log/fetch-$l.ok" ] || { download "$l" > "log/fetch-$l.log" 2>&1 && : > "log/fetch-$l.ok"; } & done
+  if [ ! -s base/boot-uuid ]; then
+    mkdir -p "$W/vmm/hostbase/build" && : > "$W/vmm/hostbase/build/no-sums"
+    sudo mdutil -a -i off > /dev/null 2>&1
+    build && cc -O2 -Wall -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c" || return 1
+    CACHE_HASHES=code WARMLIST=0 "$B/mkbase.sh" base > mkbase.log 2>&1 || { tail -30 mkbase.log; return 1; }
+    mkdir -p disks "$L/basics/files" && tar -C "$L/basics/files" -xf "$GITHUB_WORKSPACE/basics-built/basics.tar" && tar -C disks -xzf "$GITHUB_WORKSPACE/basics-built/disks.tar.gz" || return 1
+    echo "base and disks after $SECONDS s"
+  fi
+  wait; echo "prepared after $SECONDS s"
 }
 # services RECIPE...: the layer svc with Apple's services, from the recovery image, by the other stream's service-layer.py. Stays on this Mac.
 services() {
@@ -49,15 +42,14 @@ if m: d["order"] = int(m.group(1))
 print(json.dumps(d))
 P
 }
-size() { case $1 in basics) echo 64 ;; git) echo 256 ;; cc|rust|cocoapods|fastlane) echo 1024 ;; playwright) echo 2560 ;; clt) echo 5120 ;; chrome|vscode) echo 4096 ;; firefox) echo 1536 ;; *) echo 512 ;; esac; }
 zig() { [ -x zig/ziglang/zig ] || { "$L/tools/fetch.sh" cc x86_64 && mkdir -p zig && unzip -qo "$L"/cc/files/ziglang-*.whl -d zig && chmod 755 zig/ziglang/zig; }; }
 download() {
   [ "$1" = clt ] && { "$L/clt/copy.sh"; return; }
   "$L/tools/fetch.sh" "$1" x86_64 || return
   case $1 in
     macports) "$L/macports/files.sh" ;;
-    playwright) zig && "$L/playwright/stubs.sh" "$PWD/zig/ziglang/zig" --have "$L/base/24H241-seen.txt" ;;
-    firefox|chrome|vscode|zed) zig && "$L/tools/app-files.sh" "$1" "$PWD/zig/ziglang/zig" --have "$L/base/24H241-seen.txt" ;;
+    playwright) zig && "$L/playwright/stubs.sh" "$PWD/zig/ziglang/zig" --have "$L/base/24H241-libraries.txt" ;;
+    firefox|chrome|vscode|zed) zig && "$L/tools/app-files.sh" "$1" "$PWD/zig/ziglang/zig" --have "$L/base/24H241-libraries.txt" ;;
   esac
 }
 # start NAME LAYER...: a VM with those layers and an empty work disk; NEW is the list of those still to be made.
@@ -67,15 +59,16 @@ start() {
   for l in "$@"; do
     if [ -s "$l.img" ]; then disks+="$OUT/$l.img:ro,"
     else
-      case " basics " in *" $l "*) ;; *) download "$l" > "log/fetch-$l.log" 2>&1 || { tail -5 "log/fetch-$l.log"; echo "LAYER $l: download failed"; continue; } ;; esac
-      disk "new-$l" "$(size "$l")" "$l" || { echo "LAYER $l: no disk"; continue; }
+      [ "$l" = basics ] || [ -e "log/fetch-$l.ok" ] || download "$l" > "log/fetch-$l.log" 2>&1 || { tail -5 "log/fetch-$l.log"; echo "LAYER $l: download failed"; continue; }
+      cp -c "disks/$l.img" "new-$l.img" || { echo "LAYER $l: no disk"; continue; }
       disks+="$OUT/new-$l.img,"; NEW+=" $l"
     fi
     n=$((n + 1))
   done
-  cp -c uvmwork.img "work-$VM.img" 2> /dev/null || cp uvmwork.img "work-$VM.img"
+  cp -c disks/uvmwork.img "work-$VM.img" || return 1
   DISKS="$disks$OUT/work-$VM.img" MORE_BOOT_ARGS="uvm.layers=$n" NETKEY=$KEY boot "$VM" "$B/uvm-start" "$OUT/base/disk.img" "vm-$VM"
-  [ -s "vm-$VM/ready.json" ] || return 1
+  [ -s "vm-$VM/ready.json" ] || { cat "vm-$VM/vmm.err"; return 1; }
+  uc exec --timeout 20 -- /bin/bash -c 'for l; do [ -d "/Volumes/$l" ] || echo "NOT MOUNTED: $l"; done; mount | grep /Volumes/; cat /var/run/uvm-disks.log 2> /dev/null | tail -5' - "$@" uvmwork | tee "log/mounts-$VM.txt" | grep "NOT MOUNTED" && { cat "log/mounts-$VM.txt"; return 1; }
   tar -C "$GITHUB_WORKSPACE" --exclude '*/files' -cf - layers | uc exec -i --timeout 60 -- /usr/bin/tar -C /Volumes/uvmwork -xf -
 }
 stop() { down "$VM"; }
@@ -117,13 +110,14 @@ launchd() {
   for _ in $(seq 40); do uc exec --timeout 20 -- /bin/bash -c 'launchctl list 2> /dev/null | grep -q trustd' && break; sleep 0.5; done
   uc exec --timeout 20 -- /bin/bash -c 'launchctl list | tr "\n" ";"' | cut -c1-600; echo
 }
-# round NAME LAYER...: makes the missing layers and tests each right after it is made; tests all of them if none is missing.
+# round NAME LAYER... [with ALSO=LAYERS]: makes the missing layers and tests each right after it is made, then those in ALSO; tests all of them if none is missing.
 round() {
   local name=$1 l; shift; MADE= GUESTPATH=
   start "$name" "$@" || { echo "ROUND $name: the VM didn't start"; stop; return 1; }
   if [ -n "$NEW" ]; then
     GUESTPATH=$(for l in "$@"; do [ "$l" = svc ] || descriptor "$l" | python3 -c 'import json, sys; print(":".join("/Volumes/%s/%s" % (sys.argv[1], p) for p in json.load(sys.stdin)["path"]))' "$l"; done | tr '\n' ':')$BASEPATH
     for l in $NEW; do make_layer "$l" && test_layer "$l"; done
+    for l in ${ALSO:-}; do test_layer "$l" "with $*"; done
     for l in $MADE; do uc exec --timeout 60 -- /bin/bash -c "cd /; /bin/sync; /sbin/umount /Volumes/$l || /sbin/mount -ur /Volumes/$l" && mv "new-$l.img" "$l.img"; done
   else
     uc exec --timeout 20 -- /bin/bash -c 'echo "PATH $PATH"; mount | grep -c /Volumes/'

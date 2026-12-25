@@ -11,6 +11,11 @@ printf 'all: a b\n\t@echo made\na b: ; @touch $@\n' > Makefile
 same make made make -j4
 mkdir -p from/x && cp t.txt from/x/
 check rsync bash -c 'rsync -a from/ to/ && cmp to/x/t.txt t.txt'
+same base64 'a b' bash -c 'printf "a b" | base64 | base64 --decode'
+check diff bash -c 'cp t.txt u.txt; echo more >> u.txt; diff -u t.txt u.txt > d.patch; cp t.txt v.txt && patch -s v.txt d.patch && cmp u.txt v.txt'
+check links bash -c 'ln -sf t.txt l && [ "$(readlink l)" = t.txt ] && [ "$(realpath l)" = "$(realpath t.txt)" ]'
+check install bash -c 'install -d inst/x && install -m 755 t.txt inst/x/ && [ -x inst/x/t.txt ]'
+same timeout 124 bash -c 'timeout 1 sleep 5; echo $?'
 check du bash -c '[ "$(du -sk from | cut -f1)" -gt 100 ]'
 same sha256sum "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -" bash -c 'printf abc | sha256sum'
 same shasum "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -" bash -c 'printf abc | shasum -a 256'

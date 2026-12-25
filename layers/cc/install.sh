@@ -11,7 +11,7 @@ rm -rf zig/lib/libc/{glibc,musl,mingw,wasi,freebsd,netbsd,openbsd} zig/lib/libts
 for n in c++ clang clang++ gcc g++ ar ranlib; do ln -sf cc "bin/$n"; done
 chmod 755 bin/*
 # The C++ library is compiled at first use, which takes a minute; do it now and keep the result.
-if [ "$(uname)" = Darwin ]; then
+if [ "$(uname)" = Darwin ] && [ "${CC_SEED:-1}" = 1 ]; then
   mkdir seed
   printf '#include <iostream>\nint main() { std::cout << 1; }\n' > seed.cpp
   ZIG_GLOBAL_CACHE_DIR=$PWD/seed ZIG_LOCAL_CACHE_DIR=/tmp/zig-local bin/c++ -O2 -o /tmp/seed-cpp seed.cpp

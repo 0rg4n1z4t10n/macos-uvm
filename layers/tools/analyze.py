@@ -3,8 +3,8 @@
 
 analyze.py [--json FILE] BASE DIR [NAME]
 
-BASE is layers/base/BUILD: BASE-missing.txt lists Apple's libraries that recovery lacks (from the logs of the Xcode and
-runner sessions), BASE-seen.txt those that programs known to run there use, BASE-commands.txt the commands with + or -.
+BASE is layers/base/BUILD: BASE-libraries.txt lists all of Apple's libraries that recovery has, BASE-commands.txt all its commands with +,
+and with - usual ones that it lacks.
 Reads Mach-O files itself, so it runs anywhere.
 """
 import argparse, collections, json, os, re, stat, struct
@@ -28,7 +28,7 @@ def lines(suffix):
         return []
 
 
-missing, seen = set(lines("missing")), set(lines("seen"))
+have = set(lines("libraries"))
 commands = {l[1:].strip(): l[0] == "+" for l in lines("commands")}
 
 
@@ -162,13 +162,13 @@ for n, r in sorted(arch.items()):
     needs = collections.defaultdict(list)
     for lib, (weak, by) in sorted(r["needs"].items()):
         s = short(lib)
-        state = "missing" if s in missing else "seen" if s in seen else "unknown"
+        state = "there" if s in have else "missing"
         needs[state + (" (optional)" if weak else "")].append((s, by))
     out["arch"][n] = {k: [s for s, _ in v] for k, v in needs.items()} | {"minos": "%d.%d" % r["minos"], "sign": dict(r["sign"]),
                                                                          "programs": r["programs"], "unresolved": sorted(r["unresolved"])}
     print("-- %s: %d programs, %d libraries, needs macOS %d.%d, %d of Apple's libraries" % (n, r["programs"], r["libraries"], *r["minos"], len(r["needs"])))
     print("   signed: " + ", ".join("%s (%d)" % x for x in r["sign"].most_common(6)))
-    for k in ("missing", "missing (optional)", "missing (lazy)", "unknown", "unknown (optional)"):
+    for k in ("missing", "missing (optional)", "missing (lazy)"):
         if needs[k]:
             print("   %s: %s" % (k, ", ".join("%s < %s" % (s, by) for s, by in needs[k][:40])))
     for lib, (weak, by) in sorted(r["unresolved"].items())[:15]:

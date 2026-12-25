@@ -1,6 +1,6 @@
 #!/bin/bash
 # build.sh OUT: on Linux, compile for both kinds of Mac the small programs that workflows expect and Apple's recovery lacks:
-# gzip bzip2 xz zstd zip make rsync du and the sha*sum family. Needs zig on PATH or in ZIG. With SRC=DIR takes the archives from there.
+# gzip bzip2 xz zstd zip make rsync diff cmp patch, and of the coreutils du base64 readlink realpath install timeout tac and the sha*sum family. Needs zig on PATH or in ZIG. With SRC=DIR takes the archives from there.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 one=''; [ "$1" = --one ] && { one="$2 $3"; shift 3; }
@@ -37,9 +37,11 @@ build() { # ARCH NAME
     zip) make -f unix/Makefile zip CC="$CC" CPP="$CC -E" CFLAGS="-Os -I. -DUNIX -DUIDGID_NOT_16BIT -DLARGE_FILE_SUPPORT -DZIP64_SUPPORT -DUNICODE_SUPPORT -DSTORE_UNIX_UIDs_GIDs -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -DNO_BZIP2_SUPPORT -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-date-time -Wno-int-conversion" LFLAGS1= OBJA= OCRCU8= OCRCTB=; cp zip "$dest/bin/" ;;
     rsync) conf --disable-idn --disable-acl-support --disable-xattr-support --disable-openssl --disable-xxhash --disable-zstd --disable-lz4 --disable-md2man --with-included-popt --with-included-zlib --disable-iconv --disable-roll-simd --disable-md5-asm; make -j"$jobs" rsync; cp rsync "$dest/bin/" ;;
     coreutils) sed -i "s/t, leapsec)/t, (int) leapsec)/" lib/posixtm.c; FORCE_UNSAFE_CONFIGURE=1 ac_cv_func_pipe2=no conf --without-gmp --without-openssl --disable-acl --disable-xattr
-      local sums=(sha1sum sha224sum sha256sum sha384sum sha512sum md5sum)
-      printf 'uvm: $(BUILT_SOURCES)\n\t$(MAKE) %s\n' "$(printf 'src/%s ' du "${sums[@]}")" >> Makefile
-      make -j"$jobs" uvm; for l in du "${sums[@]}"; do cp "src/$l" "$dest/bin/"; done ;;
+      local l tools=(du sha1sum sha224sum sha256sum sha384sum sha512sum md5sum base64 readlink realpath tac timeout ginstall)
+      printf 'uvm: $(BUILT_SOURCES)\n\t$(MAKE) %s\n' "$(printf 'src/%s ' "${tools[@]}")" >> Makefile
+      make -j"$jobs" uvm; for l in "${tools[@]}"; do cp "src/$l" "$dest/bin/${l/ginstall/install}"; done ;;
+    diffutils) conf; make -j"$jobs"; cp src/cmp src/diff src/diff3 "$dest/bin/" ;;
+    patch) conf --disable-xattr; make -j"$jobs"; cp src/patch "$dest/bin/" ;;
   esac
   for l in COPYING LICENSE COPYING.GPLv2; do if [ -f "$l" ]; then cp "$l" "$dest/licences/$name-$l"; fi; done
 }
@@ -47,7 +49,7 @@ build() { # ARCH NAME
 if [ -n "$one" ]; then build $one; exit; fi
 
 failed=0
-for name in ${ONLY:-gzip bzip2 xz zstd zip make rsync coreutils}; do
+for name in ${ONLY:-gzip bzip2 xz zstd zip make rsync coreutils diffutils patch}; do
   for arch in ${ARCHES:-x86_64 arm64}; do
     if WORK=$work SRC=$src "$0" --one "$arch" "$name" "$out" > "$out/$name-$arch.log" 2>&1; then echo "$name $arch: built"; else echo "$name $arch: FAILED"; tail -5 "$out/$name-$arch.log"; failed=1; fi
   done &

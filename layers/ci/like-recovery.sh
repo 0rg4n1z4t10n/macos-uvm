@@ -1,0 +1,22 @@
+#!/bin/bash
+# like-recovery.sh SCRIPT [COMMAND...]: on Linux, runs SCRIPT with what Apple's recovery has for scripts: bash 3.2, and on PATH only the commands that
+# recovery has, those of our basics layer and the COMMANDs given. Finds what a Mac session would otherwise be spent on.
+set -uo pipefail
+here=$(cd "$(dirname "$0")/.." && pwd) t=${RUNNER_TEMP:-/tmp}
+script=$1; shift
+if [ ! -x "$t/bash32/bash" ]; then
+  mkdir -p "$t/bash32" && curl -fsSL --retry 3 https://ftp.gnu.org/gnu/bash/bash-3.2.57.tar.gz | tar -xz -C "$t/bash32" --strip-components 1
+  (cd "$t/bash32" && CFLAGS='-O1 -std=gnu89 -w' ./configure --without-bash-malloc && make -j4) > "$t/bash32.log" 2>&1 || { tail -5 "$t/bash32.log"; exit 1; }
+fi
+bin=$(mktemp -d "$t/bin.XXXX")
+PATH=$PATH:/usr/sbin:/sbin
+for c in $(sed -n 's/^+//p' "$here/base/24H241-commands.txt") $(sed -n 's/^# \(.*\): what workflow.*/\1/p' "$here/basics/uvm.yaml" | tr -d ',' | sed 's/ and / /') sha256sum gunzip unxz "$@"; do
+  p=$(type -P "$c") && ln -sf "$p" "$bin/$c"
+done
+rm -f "$bin/stat"
+printf '#!/bin/sh\n[ "$1 $2" = "-f %%Y" ] && exec /usr/bin/readlink "$3"\necho "stat: only -f %%Y here" >&2; exit 1\n' > "$bin/stat"; chmod 755 "$bin/stat"
+cp "$t/bash32/bash" "$bin/bash"; ln -sf bash "$bin/sh"
+sudo mount --bind "$bin/bash" /usr/bin/bash
+PATH=$bin "$bin/bash" "$script"; st=$?
+sudo umount /usr/bin/bash
+exit $st

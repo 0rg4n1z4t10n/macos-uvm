@@ -2,7 +2,7 @@
 # cc, c++, clang ... on zig's own copy of clang, with the C library's headers and stubs that zig brings, so neither Xcode nor
 # Apple's SDK is needed. Knows no frameworks but those in ../lib. The folder's links name the language and the tool.
 me=${0##*/} self=$0
-while [ -L "$self" ]; do l=$(readlink "$self"); case $l in /*) self=$l ;; *) self=${self%/*}/$l ;; esac; done
+while [ -L "$self" ]; do l=$(readlink "$self" 2> /dev/null || stat -f %Y "$self"); case $l in /*) self=$l ;; *) self=${self%/*}/$l ;; esac; done
 root=$(cd "${self%/*}/.." && pwd)
 zig=$root/zig/zig
 export ZIG_GLOBAL_CACHE_DIR=${ZIG_GLOBAL_CACHE_DIR:-${UVM_STATE:-/Volumes/uvmwork}/zig} ZIG_LOCAL_CACHE_DIR=${ZIG_LOCAL_CACHE_DIR:-${UVM_STATE:-/Volumes/uvmwork}/zig/local}

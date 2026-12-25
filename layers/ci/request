@@ -1,2 +1,2 @@
-lock:
-analyze: macports
+lock: basics
+analyze: basics node python git go cmake cc rust java ruby cocoapods fastlane homebrew playwright firefox chrome zed vscode

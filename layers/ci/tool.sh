@@ -18,13 +18,13 @@ fi
   layer=${RUNNER_TEMP:-/tmp}/layer/$tool-$arch
   if [ "$tool" = playwright ] && [ "$arch" = x86_64 ]; then
     pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang
-    "$here/playwright/stubs.sh" "${RUNNER_TEMP:-/tmp}/zig/ziglang/zig" --missing "$here/base/24H241-missing.txt"
+    "$here/playwright/stubs.sh" "${RUNNER_TEMP:-/tmp}/zig/ziglang/zig" --have "$here/base/24H241-libraries.txt"
   fi
   [ "$tool" = macports ] && { command -v 7z > /dev/null || sudo apt-get install -qq p7zip-full > /dev/null; "$here/macports/files.sh"; }
   case $tool in firefox|chrome|zed|vscode)
     command -v 7z > /dev/null || sudo apt-get install -qq p7zip-full > /dev/null
     [ -d "${RUNNER_TEMP:-/tmp}/zig" ] || pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang
-    "$here/tools/app-files.sh" "$tool" "${RUNNER_TEMP:-/tmp}/zig/ziglang/zig" --missing "$here/base/24H241-missing.txt" ;;
+    "$here/tools/app-files.sh" "$tool" "${RUNNER_TEMP:-/tmp}/zig/ziglang/zig" --have "$here/base/24H241-libraries.txt" ;;
   esac
   rm -rf "$layer"; mkdir -p "$layer"
   mv "$here/$tool/files" "$layer/files"
@@ -59,5 +59,12 @@ if [ -f "$here/$tool/test.sh" ]; then
     cocoapods|fastlane) sudo gem install --no-document "$tool" > /dev/null ;;
   esac
   LIMIT=300 timeout 900 bash "$here/$tool/test.sh"
+  case $tool in
+    node) more="node npm npx" ;; python) more="python3 uv" ;; git) more="git git-lfs" ;; go) more="go cc gcc as ld git" ;;
+    rust) more="cargo rustc rustup cc gcc as ld" ;; java) more="java javac jar" ;; cmake) more="cmake ninja ctest cc c++ gcc g++ as ld" ;;
+    cc) more="cc c++ gcc g++ ar ranlib as ld" ;; ruby) more="ruby gem bundle cc gcc as ld" ;; cocoapods) more="pod ruby git" ;; fastlane) more="fastlane ruby" ;;
+    basics) more="" ;; *) more=- ;;
+  esac
+  [ "$more" = - ] || { echo "== $tool: the same with bash 3.2 and only the commands that recovery and our basics layer have"; LIMIT=300 "$here/ci/like-recovery.sh" "$here/$tool/test.sh" $more; }
 fi
 exit 0
