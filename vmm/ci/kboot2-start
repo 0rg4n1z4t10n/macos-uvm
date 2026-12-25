@@ -1,1 +1,1 @@
-first=117  setup=""  # macOS 26: versions thread's patches against today's VMM, then configd under SECURE
+first=117  setup=""  # macOS 26: versions patches against today's VMM, then SECURE with NETKEY and a vmcall from a program
