@@ -41,3 +41,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: vmm/bench/test.sh
+
+  guest:
+    name: guest services, ${{ matrix.kind }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [plain, address, thread, services]
+    steps:
+      - uses: actions/checkout@v4
+      - run: vmm/guest/test-linux.sh ${{ matrix.kind }}

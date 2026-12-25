@@ -329,6 +329,94 @@ def t_files(A):
         assert wait_for(lambda: len(os.listdir(d)) == 3), os.listdir(d); eq(open(p, "rb").read(), b"new")
 
 
+def big(total, seed):
+    """The same MiB blocks for a seed, each one different from the one before."""
+    block = random.Random(seed).randbytes(1 << 20)
+    for i in range(total >> 20):
+        yield i.to_bytes(8, "big") + block[8:]
+
+
+def copy_both_ways(A, path, total, seed):
+    c = A.connect(); c.send(REQUEST, {"op": "put", "path": path}); pump(c, big(total, seed)); r = collect(c); c.close()
+    eq(r.response, {"bytes": total})
+    want, got = hashlib.sha256(), hashlib.sha256()
+    for b in big(total, seed):
+        want.update(b)
+    c = A.connect(); c.send(REQUEST, {"op": "get", "path": path})
+    while (f := c.recv()):
+        if f[0] == STDOUT:
+            got.update(f[1])
+        elif f[0] in (EXIT, ERROR):
+            eq((f[0], json.loads(f[1])), (EXIT, {"status": 0})); break
+    c.close(); eq(got.digest(), want.digest())
+
+
+def t_large_file(A):
+    with tempfile.TemporaryDirectory() as d:
+        t = time.time(); copy_both_ways(A, d + "/f", A.file, 1); t = time.time() - t
+        print("   %d MB there and back: %.2f s" % (A.file >> 20, t))
+
+
+def t_copies_beside_commands(A):
+    with tempfile.TemporaryDirectory() as d:
+        errs, slow = [], []
+
+        def one(i):
+            try:
+                copy_both_ways(A, "%s/%d" % (d, i), 32 << 20, i)
+            except BaseException as e:
+                errs.append((i, repr(e)))
+        ths = [threading.Thread(target=one, args=(i,)) for i in range(8)]
+        for x in ths:
+            x.start()
+        while any(x.is_alive() for x in ths):
+            t = time.time(); r = sh(A.connect, "echo hi"); slow.append(time.time() - t); eq((r.out, r.status), (b"hi\n", 0))
+        for x in ths:
+            x.join()
+        assert not errs, errs[:3]
+        print("   %d commands beside 8 copies, the slowest %.2f s" % (len(slow), max(slow))); assert max(slow) < 5
+
+
+def t_slow_reader(A):
+    """Output that the host takes its time to read waits in the command, not in the agent's memory."""
+    c = A.connect(); c.send(REQUEST, {"op": "exec", "argv": ["head", "-c", "300000000", "/dev/zero"]}); time.sleep(1)
+    t = time.time(); eq(sh(A.connect, "echo hi").out, b"hi\n"); assert time.time() - t < 1
+    if LINUX:
+        rss = int(open("/proc/%d/statm" % A.p.pid).read().split()[1]) * os.sysconf("SC_PAGE_SIZE"); assert rss < 64 << 20, rss
+    n = 0
+    while (f := c.recv()) and f[0] != EXIT:
+        n += len(f[1])
+        if n < 1000000:
+            time.sleep(0.02)
+    eq((n, json.loads(f[1])), (300000000, {"status": 0})); c.close()
+
+
+def t_lost_at_once(A):
+    """Many connections that end at any moment of a command or a copy, beside ones that go on."""
+    with tempfile.TemporaryDirectory() as d:
+        open(d + "/big", "wb").truncate(1 << 30); rng, errs = random.Random(5), []
+        m = "33%07d" % random.randrange(10 ** 7)
+        kinds = [{"op": "exec", "argv": ["yes"]}, {"op": "exec", "argv": ["cat"]}, {"op": "exec", "argv": ["sleep", m]},
+                 {"op": "exec", "argv": ["yes"], "tty": True}, {"op": "get", "path": d + "/big"}, {"op": "put", "path": d + "/new"}]
+
+        def lost(kind, wait):
+            c = A.connect(); c.send(REQUEST, kind)
+            if kind["op"] == "put" or kind.get("argv") == ["cat"]:
+                c.send(STDIN, b"z" * 5000)
+            time.sleep(wait); c.close()
+
+        def whole(i):
+            try:
+                r = sh(A.connect, "cat; sleep 0.3; exit 7", stdin=b"%d" % i); eq((r.out, r.status), (b"%d" % i, 7))
+            except BaseException as e:
+                errs.append(repr(e))
+        ths = [threading.Thread(target=lost, args=(kinds[i % len(kinds)], rng.random() / 2)) for i in range(300)]
+        ths += [threading.Thread(target=whole, args=(i,)) for i in range(30)]
+        rng.shuffle(ths); [x.start() for x in ths]; [x.join() for x in ths]
+        assert not errs, errs[:3]
+        assert wait_for(lambda: not alive(m), 10), alive(m); assert wait_for(lambda: os.listdir(d) == ["big"], 10), os.listdir(d)
+
+
 def t_bad_frames(A):
     for raw in (b"\x63\0\0\0\0", b"\x01\xff\xff\xff\xff", b"\0\0\0\0\0", frame(STDIN, b"x"), frame(REQUEST, b"{"),
                 frame(REQUEST, b"[]"), frame(REQUEST, b"{}"), frame(REQUEST, {"op": "fly"}), frame(REQUEST, {"op": 1}),
@@ -660,8 +748,8 @@ def bench(A):
 
 
 class Agent:
-    def __init__(self, cmd, bulk, fuzz):
-        self.cmd, self.bulk, self.fuzz = cmd, bulk << 20, fuzz
+    def __init__(self, cmd, bulk, fuzz, file=0):
+        self.cmd, self.bulk, self.fuzz, self.file = cmd, bulk << 20, fuzz, file << 20
         self.d = tempfile.TemporaryDirectory(); self.path = self.d.name + "/s"
         self.p = subprocess.Popen(cmd + ["--no-vsock", "--unix", self.path])
         assert wait_for(lambda: os.path.exists(self.path)); time.sleep(0.1)
@@ -677,8 +765,9 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("agent"); ap.add_argument("-k", default="")
     ap.add_argument("--bench", action="store_true"); ap.add_argument("--bulk", type=int, default=200)
     ap.add_argument("--fuzz", type=int, default=2000)
+    ap.add_argument("--file", type=int, default=1000)
     a = ap.parse_args()
-    A = Agent(shlex.split(a.agent), a.bulk, a.fuzz); failed = 0
+    A = Agent(shlex.split(a.agent), a.bulk, a.fuzz, a.file); failed = 0
     if a.bench:
         bench(A); A.p.terminate(); return
     for name, t in list(globals().items()):
