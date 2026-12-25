@@ -10,6 +10,7 @@
 #include <sys/file.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 #include <xhyve/block_if.h>
 
@@ -390,6 +391,53 @@ test_blockif(void)
 	free(b);
 }
 
+/* What a pause waits for before the host copies the disk files: every queued write written. */
+static void
+test_quiesce(void)
+{
+	enum { N = 32, LEN = 64 << 10 };
+	static uint8_t buf[N][LEN];
+	struct breq *b = calloc(N, sizeof(*b));
+	char name[] = "/tmp/test-block-XXXXXX";
+	int fd = mkstemp(name);
+	struct blockif_ctxt *bc;
+	struct timespec t0, t1;
+
+	CHECK(fd >= 0 && ftruncate(fd, SIZE) == 0);
+	bc = blockif_open(name, "q", 0);
+	CHECK(bc != NULL);
+	CHECK(blockif_quiesce_all(1000) == 0);
+	for (int i = 0; i < N; i++) {
+		memset(buf[i], 'a' + i % 26, LEN);
+		pthread_mutex_init(&b[i].mtx, NULL);
+		pthread_cond_init(&b[i].cond, NULL);
+		b[i].r.br_iov[0].iov_base = buf[i];
+		b[i].r.br_iov[0].iov_len = LEN;
+		b[i].r.br_iovcnt = 1;
+		b[i].r.br_resid = LEN;
+		b[i].r.br_offset = (off_t)(i % 16) * LEN;
+		b[i].r.br_callback = breq_done;
+		b[i].r.br_param = &b[i];
+		CHECK(blockif_write(bc, &b[i].r) == 0);
+	}
+	clock_gettime(CLOCK_MONOTONIC, &t0);
+	CHECK(blockif_quiesce_all(5000) == 0);
+	clock_gettime(CLOCK_MONOTONIC, &t1);
+	CHECK(t1.tv_sec - t0.tv_sec < 2);
+	for (int i = 0; i < N; i++)
+		CHECK(b[i].done == 1 && b[i].err == 0);
+	for (int i = 16; i < N; i++) {
+		uint8_t got[LEN];
+
+		CHECK(pread(fd, got, LEN, (off_t)(i % 16) * LEN) == LEN && memcmp(got, buf[i], LEN) == 0);
+	}
+	CHECK(blockif_close(bc) == 0);
+	CHECK(blockif_quiesce_all(1000) == 0);
+	unlink(name);
+	close(fd);
+	free(b);
+}
+
 static struct vm_dev *
 new_disk(const char *more)
 {
@@ -454,6 +502,7 @@ main(void)
 	RUN(test_out_of_range());
 	RUN(test_reset());
 	RUN(test_read_only());
+	RUN(test_quiesce());
 	unlink(image);
 	return (0);
 }

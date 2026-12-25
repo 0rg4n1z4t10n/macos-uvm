@@ -86,6 +86,7 @@ struct vcpu {
 	void *stats; /* (a,i) statistics */
 	struct vm_exit exitinfo; /* (x) exit reason and collateral */
 	uint64_t nextrip; /* (x) next instruction to execute */
+	volatile bool parked; /* waits in vm_check_for_unpause */
 };
 
 #define vcpu_lock_init(v) xpthread_mutex_init(&(v)->lock)
@@ -375,6 +376,33 @@ vm_signal_pause(struct vm *vm, bool pause) {
 }
 
 
+/* Waits up to MS until every processor of a paused VM waits for the resume or sleeps in HLT, so none can still hand a device a request; false if one doesn't. */
+bool
+vm_pause_quiet(struct vm *vm, int ms)
+{
+	for (int t = 0; t <= ms; t++) {
+		bool quiet = true;
+
+		for (int i = 0; i < VM_MAXCPU; i++) {
+			struct vcpu *v = &vm->vcpu[i];
+
+			if (!CPU_ISSET(((unsigned) i), &vm->active_cpus))
+				continue;
+			vcpu_lock(v);
+			if (!v->parked && v->state != VCPU_SLEEPING) {
+				quiet = false;
+				if (v->state == VCPU_RUNNING)
+					VCPU_INTERRUPT(i);
+			}
+			vcpu_unlock(v);
+		}
+		if (quiet)
+			return (true);
+		usleep(1000);
+	}
+	return (false);
+}
+
 static bool vm_is_paused(struct vm *vm) {
 	return atomic_load_acq_int(&vm->hv_is_paused) == TRUE;
 }
@@ -396,11 +424,13 @@ vm_check_for_unpause(struct vm *vm, int vcpuid) {
 
 			// Wait for signal
 			fprintf(stderr, "vcpu %d waiting for signal to resume\n", vcpuid);
+			vm->vcpu[vcpuid].parked = true;
 			do {
 				if (pthread_cond_wait(&vm->hv_pause_cnd, &vm->hv_pause_mtx) != 0) {
 					xhyve_abort("pthread_cond_wait failed");
 				}
 			} while (vm_is_paused(vm));
+			vm->vcpu[vcpuid].parked = false;
 			fprintf(stderr, "vcpu %d received signal, resuming\n", vcpuid);
 
 			vm_mem_unprotect(vm);

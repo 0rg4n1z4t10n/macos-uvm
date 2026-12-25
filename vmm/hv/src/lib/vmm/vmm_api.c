@@ -88,6 +88,12 @@ void xh_hv_pause(int pause) {
 	vm_signal_pause(vm, (pause != 0));
 }
 
+bool
+xh_hv_pause_quiet(int ms)
+{
+	return (vm_pause_quiet(vm, ms));
+}
+
 int
 xh_vm_create(void)
 {

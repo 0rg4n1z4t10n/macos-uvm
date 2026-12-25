@@ -8,7 +8,7 @@
 // with fw.fd (bhyve UEFI) and opencore.img (FAT image with OpenCore); without
 // them the installed firmware is used and an OpenCore image is made per memory size. Console goes to
 // stdout (uvm's vm.log). Control commands: STATUS, STOP (ACPI power button),
-// KILL, PAUSE/RESUME (the whole VMM process is stopped, so the disk is quiet),
+// KILL, PAUSE/RESUME (PAUSE answers OK once the processors stand still and the disks' requests are written),
 // AGENT (byte pipe to uvm-agent on guest vsock port 7070).
 import Darwin
 import Foundation
@@ -160,9 +160,11 @@ var coreArgs = ["-A", "-H", "-P", "-u", "-w",
                 "-f", "bootrom,\(fw)"]
 if graphics { FileHandle.standardError.write("uvm-vmm: no window yet; the framebuffer is headless\n".data(using: .utf8)!) }
 
+let pausedFile = run.appendingPathComponent("paused").path
 let proc = Process()
 proc.executableURL = URL(fileURLWithPath: core)
 proc.arguments = coreArgs
+proc.environment = ProcessInfo.processInfo.environment.merging(["UVM_VMM_PAUSED": pausedFile]) { _, b in b }
 // The core polls stdin with kqueue, which rejects /dev/null; give it a pipe.
 let stdinPipe = Pipe()
 proc.standardInput = stdinPipe
@@ -234,7 +236,14 @@ while true {
     case "STATUS": say(cfd, proc.isRunning ? "running" : "stopped"); close(cfd)
     case "STOP": cleanStop = true; kill(proc_pid, SIGTERM); say(cfd, "OK"); close(cfd)
     case "KILL": cleanStop = true; kill(proc_pid, SIGQUIT); say(cfd, "OK"); close(cfd)  // core powers off; SIGKILL can leave vCPUs stuck
-    case "PAUSE": say(cfd, kill(proc_pid, SIGUSR1) == 0 ? "OK" : "ERR \(String(cString: strerror(errno)))"); close(cfd)
+    case "PAUSE":
+        // OK only once the core says its processors stand still and every disk request is written, so the disk can be copied.
+        unlink(pausedFile)
+        if kill(proc_pid, SIGUSR1) != 0 { say(cfd, "ERR \(String(cString: strerror(errno)))"); close(cfd); break }
+        var waited = 0
+        while !fm.fileExists(atPath: pausedFile) && waited < 8000 { usleep(10_000); waited += 10 }
+        say(cfd, fm.fileExists(atPath: pausedFile) ? "OK" : "ERR the VM didn't come to rest; its disk may still change")
+        close(cfd)
     case "RESUME": say(cfd, kill(proc_pid, SIGUSR2) == 0 ? "OK" : "ERR \(String(cString: strerror(errno)))"); close(cfd)
     case "AGENT":
         if let gfd = agentConnection() { say(cfd, "OK"); pipe(cfd, gfd) } else { say(cfd, "ERR guest vsock not reachable"); close(cfd) }
