@@ -1,6 +1,6 @@
 # The host's files with none of Apple's launchd jobs: how the bases change, what a start takes, and whether process 1 can become Apple's launchd
 # (kill -USR1 1), with only our jobs. Then 40 programs at once as
-# the first command (guest/early.c), with the VMM's change for pages without a hash and without it. Fourteen starts, no network.
+# the first command (guest/early.c), with the VMM's change for pages without a hash and without it. The library cache signed in one part too (one). Sixteen starts, no network.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; build || exit 1; "$B/mkbase.sh" rec > mkbase.log 2>&1 || { tail -20 mkbase.log; exit 1; }
 unset NET; export LIMIT=60; mkdir -p log
 P=/System/Library/xpc/launchd.plist; ls -l $P; plutil -convert xml1 -o - $P | awk '/^\t<key>/ {s = $0} /<key>Label<\/key>/ {n[s]++} END {for (s in n) print s, n[s]}'
@@ -16,9 +16,11 @@ echo "launchd after $i tries: $(ps -p 1 -o comm=)"; launchctl list 2>&1 | head -
 S
 live() { "$H/hostbase.sh" live "$VMDIR"; }
 small() { FILES=small "$H/hostbase.sh" live "$VMDIR"; }
+one() { CACHE_HASHES=code "$H/hostbase.sh" live "$VMDIR"; }
+CACHE_HASHES=code "$H/hostbase.sh" map 2> /dev/null; ls "$("$H/hostbase.sh" map)" "$(CACHE_HASHES=code "$H/hostbase.sh" map)"
 rec() { "$B/direct-boot.sh" rec/disk.img "$VMDIR"; }
 ask() { python3 "$B/uvmctl.py" --vsock "vm-$1" exec --timeout 40 -- /bin/sh -c "$2" 2>&1 | sed "s/^/$1: /" | cut -c1-200; }
-for r in 1 2; do for w in live small rec; do
+for r in 1 2; do for w in live one small rec; do
   boot $w-$r $w; [ $r = 1 ] || { ask $w-$r "$(cat over.sh)"; ask $w-$r 'echo "still answers, process 1: $(ps -p 1 -o comm=)"'; }; cp "vm-$w-$r/serial.log" "log/serial-$w-$r.log"; down $w-$r
 done; done
 for f in early early-kill; do printf 'file\t%s\t/usr/local/uvm/%s\t755\n' "$W/vmm/guest/build/$f" $f; done > early.spec; export EXTRA=$PWD/early.spec; "$H/hostbase.sh" map 2> /dev/null
