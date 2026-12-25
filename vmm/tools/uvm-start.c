@@ -3,7 +3,9 @@
  * ../hv/build/uvm-vmm-core): direct-boot.sh's start of a prepared VM in one process, without a shell. Prepared means:
  * IMAGE is an HFS+ base whose boot.kc and boot-uuid lie beside it (and, with NETKEY, whose boot-net.kc direct-boot.sh
  * has patched for that key), or VMDIR already holds boot.kc and boot-uuid that are not older than IMAGE. Anything else, a base of macOS 10.x,
- * and --stop, is handed to direct-boot.sh. With NET=1 the VMM runs through sudo unless this program runs as root.
+ * and --stop, is handed to direct-boot.sh. With NET=1 the VMM runs through sudo unless this program runs as root (vmnet);
+ * NET=user gives the card a network without root: gvproxy, started here, at net.sock in VMDIR (../net/README.md), from
+ * UVM_GVPROXY, gvproxy beside this program or ../net/build/gvproxy; UVM_NET_LOCAL=1 opens the Mac and its networks.
  *
  * Environment: direct-boot.sh's (CPUS, MEM, NET, NETKEY, BOOT_ARGS, FRESH_MEMORY, TRIM, VSOCK, DISKDEV, VMM_CORE,
  * FOREGROUND, and the product's kernel setup with the same defaults: UVM_VMM_KEXTS from kexts.txt beside this program or
@@ -25,8 +27,8 @@
  * the agent's shutdown; SIGQUIT powers the VM off. uvm-start passes SIGTERM, SIGQUIT, SIGINT and SIGHUP on to the VMM.
  * Exit codes with EVENTS_FD: 0 the guest powered off or halted, 2 bad arguments or files, 10 the guest reset,
  * 11 the guest crashed (triple fault), 12 the VMM failed (its own error), 13 the VMM could not be run,
- * 14 power off forced after the processors didn't stop, 15 a port in PORTS can't be had (vmm.err says which), 128+N killed by
- * signal N.
+ * 14 power off forced after the processors didn't stop, 15 a port in PORTS can't be had (vmm.err says which), 16 NET=user's
+ * gvproxy didn't start (net.log), 128+N killed by signal N.
  */
 #include <errno.h>
 #include <stdint.h>
@@ -46,7 +48,7 @@ extern char **environ;
 
 static char here[1024], script[1100];
 static int start_dir = -1;
-static pid_t child;
+static pid_t child, net_switch = -1;
 
 static void
 fallback(char **argv)
@@ -150,6 +152,81 @@ now(void)
 	return (tv.tv_sec + tv.tv_usec / 1e6);
 }
 
+/* NET=user: the VM's network card on gvproxy as macos-uvm builds it (vmm/net/README.md), started here as this user, with
+ * no way to the Mac's 127.0.0.1 through 192.168.127.254 and its port API behind a token the VM never sees. Its socket
+ * is net.sock in the VM's folder; UVM_NET_LOCAL=1 in the environment opens the Mac and its networks to the VM. */
+static int
+start_switch(void)
+{
+	char gv[1200], token[65];
+	unsigned char raw[32];
+	FILE *f;
+	int fd;
+
+	snprintf(gv, sizeof(gv), "%s", env_or("UVM_GVPROXY", ""));
+	if (*gv == '\0') {
+		snprintf(gv, sizeof(gv), "%s/gvproxy", here);
+		if (access(gv, X_OK) != 0)
+			snprintf(gv, sizeof(gv), "%s/../net/build/gvproxy", here);
+	}
+	if (access(gv, X_OK) != 0) {
+		fprintf(stderr, "uvm-start: NET=user needs gvproxy (%s)\n", gv);
+		return (-1);
+	}
+	if ((fd = open("/dev/urandom", O_RDONLY)) < 0 || read(fd, raw, sizeof(raw)) != (ssize_t)sizeof(raw))
+		return (-1);
+	close(fd);
+	for (size_t i = 0; i < sizeof(raw); i++)
+		snprintf(token + 2 * i, 3, "%02x", raw[i]);
+	unlink("net.sock");
+	unlink("net.sock.vm");
+	if ((fd = open("net.token", O_WRONLY | O_CREAT | O_TRUNC, 0600)) < 0 || write(fd, token, 64) != 64)
+		return (-1);
+	close(fd);
+	if ((f = fopen("net.yaml", "w")) == NULL)
+		return (-1);
+	fprintf(f, "stack:\n  nat:\n    192.168.127.254: 192.0.2.1\napi-token-file: net.token\n");
+	fclose(f);
+	if ((net_switch = fork()) < 0)
+		return (-1);
+	if (net_switch == 0) {
+		if ((fd = open("net.log", O_WRONLY | O_CREAT | O_TRUNC, 0644)) >= 0) {
+			dup2(fd, 1);
+			dup2(fd, 2);
+		}
+		execl(gv, gv, "-config", "net.yaml", "-listen-vfkit", "unixgram://net.sock", "-ssh-port", "-1", (char *)NULL);
+		_exit(127);
+	}
+	return (0);
+}
+
+/* Waits up to 5 s for gvproxy's socket, which the VMM connects to as it sets up the card. */
+static int
+switch_ready(void)
+{
+	struct stat st;
+
+	for (int i = 0; i < 500; i++) {
+		if (stat("net.sock", &st) == 0 && S_ISSOCK(st.st_mode))
+			return (0);
+		if (waitpid(net_switch, NULL, WNOHANG) == net_switch)
+			break;
+		usleep(10000);
+	}
+	fprintf(stderr, "uvm-start: gvproxy didn't start (net.log)\n");
+	return (-1);
+}
+
+static void
+stop_switch(void)
+{
+	if (net_switch > 0) {
+		kill(net_switch, SIGTERM);
+		waitpid(net_switch, NULL, 0);
+		net_switch = -1;
+	}
+}
+
 static int
 supervise(pid_t pid, int efd, const char *sysid)
 {
@@ -166,8 +243,11 @@ supervise(pid_t pid, int efd, const char *sysid)
 	snprintf(line, sizeof(line), "{\"event\":\"started\",\"pid\":%d,\"system_id\":\"%s\",\"time\":%.6f}\n", (int)pid, sysid, now());
 	(void)write(efd, line, strlen(line));
 	while (waitpid(pid, &status, 0) < 0)
-		if (errno != EINTR)
+		if (errno != EINTR) {
+			stop_switch();
 			return (12);
+		}
+	stop_switch();
 	snprintf(line, sizeof(line), "{\"event\":\"exited\",\"code\":%d,\"signal\":%d,\"time\":%.6f}\n",
 	    WIFEXITED(status) ? WEXITSTATUS(status) : -1, WIFSIGNALED(status) ? WTERMSIG(status) : 0, now());
 	(void)write(efd, line, strlen(line));
@@ -312,7 +392,10 @@ main(int argc, char **argv)
 		if (access(core, X_OK) != 0)
 			snprintf(core, sizeof(core), "%s/../hv/build/uvm-vmm-core", here);
 	}
-	if (net != NULL && *net != '\0' && geteuid() != 0) {
+	int usernet = net != NULL && strcmp(net, "user") == 0;
+	if (usernet && start_switch() != 0)
+		return (16);
+	if (net != NULL && *net != '\0' && !usernet && geteuid() != 0) {
 		args[n++] = "sudo";
 		for (char **e = environ; *e != NULL; e++)
 			if (strncmp(*e, "UVM_", 4) == 0 && (p = strchr(*e, '=')) != NULL &&
@@ -333,7 +416,11 @@ main(int argc, char **argv)
 	static char diskarg[1400];
 	snprintf(diskarg, sizeof(diskarg), "3,%s,%s,writes=disk.writes", env_or("DISKDEV", "virtio-blk"), disk);
 	args[n++] = "-s"; args[n++] = diskarg;
-	if (net != NULL && *net != '\0') {
+	static char netarg[1300];
+	if (usernet) {
+		snprintf(netarg, sizeof(netarg), "6,virtio-tap,unixgram=%s/net.sock", vmdir);
+		args[n++] = "-s"; args[n++] = netarg;
+	} else if (net != NULL && *net != '\0') {
 		args[n++] = "-s"; args[n++] = "6,virtio-net";
 	}
 	static char disks[4096], diskargs[16][1300];
@@ -407,6 +494,11 @@ main(int argc, char **argv)
 
 	const char *events = getenv("EVENTS_FD");
 	int efd = events != NULL ? atoi(events) : -1;
+
+	if (usernet && switch_ready() != 0) {
+		stop_switch();
+		return (16);
+	}
 
 	if (events != NULL || getenv("FOREGROUND") == NULL) {
 		pid_t pid = fork();
