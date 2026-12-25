@@ -93,6 +93,7 @@ jobs:
           ./macOS Boot Test.app/Contents/Helpers/uvm-boot-test
           ./macOS Boot Test.app/Contents/Helpers/uvm-init
           ./macOS Boot Test.app/Contents/Helpers/uvm-net
+          ./macOS Boot Test.app/Contents/Helpers/uvm-window
           ./macOS Boot Test.app/Contents/Info.plist
           ./macOS Boot Test.app/Contents/MacOS/BootTest
           ./macOS Boot Test.app/Contents/_CodeSignature/CodeResources

@@ -2,6 +2,7 @@
 #include "../src/ask.h"
 #import <AppKit/AppKit.h>
 #import <QuartzCore/QuartzCore.h>
+#include <IOSurface/IOSurfaceRef.h>
 #include <pthread.h>
 
 static int channel = -1;
@@ -168,7 +169,8 @@ static void *talk(void *arg) {
         while ((channel = ask_open(a[0], 3, 7070, json.UTF8String)) < 0) usleep(100000);
         while ((n = ask_next(channel, &kind, data, sizeof data)) >= 0) {
             @autoreleasepool {
-                if (kind != ASK_STDOUT) { printf("window helper: %s\n", data); if (kind == ASK_EXIT) break; continue; }
+                if (kind == ASK_EXIT) break;
+                if (kind != ASK_STDOUT) continue;
                 [text appendString:@(data) ?: @""];
                 for (int count = 0, used = 0; sscanf(text.UTF8String, "windows %d\n%n", &count, &used) == 1 && used;) {
                     NSArray *lines = [text componentsSeparatedByString:@"\n"];
@@ -183,12 +185,13 @@ static void *talk(void *arg) {
         close(channel);
         channel = -1;
         [text setString:@""];
-        sleep(1);
+        usleep(100000);
     }
     return NULL;
 }
 
-void windows_frame(IOSurfaceRef s, double k) {
+void windows_frame(void *surface, double k) {
+    IOSurfaceRef s = surface;
     CFRetain(s);
     dispatch_async(dispatch_get_main_queue(), ^{
         if (screen) CFRelease(screen);

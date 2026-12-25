@@ -4,6 +4,9 @@
 #include "ask.h"
 #include "devices.h"
 #include "hv.h"
+#include "../window/host.h"
+#import <AppKit/AppKit.h>
+#include <pthread.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -24,6 +27,7 @@ static int usage(void) {
             "       uvm-start --make-base DIR   DIR/base.img and what belongs to it, from Apple's restore image\n"
             "IMAGE is base.img of such a folder. VMDIR keeps system-id, serial.log, vmm.err, uvm-vmm.pid and vsock/.\n"
             "Settings: CPUS (4), MEM (4G), DISKS (PATH[:ro],...), NET=1, BOOT_ARGS (serial=0), MORE_BOOT_ARGS, SERIAL (serial.log),\n"
+            "          WINDOWS (the program in the guest that tells about its windows; each one is shown as a window of this Mac),\n"
             "          ROOT (disk, or memory to map IMAGE as a RAM disk), EVENTS_FD (one line of JSON when it starts and when it ends)\n"
             "Signals: TERM asks the guest to shut down, QUIT powers it off. Status: 0 powered off, 2 bad settings, 10 restarted, 11 the kernel\n"
             "panicked, 12 the VMM failed, 13 it couldn't start, 14 powered off by force\n");
@@ -135,6 +139,22 @@ static void on_signals(void) {
     }
 }
 
+typedef struct { machine m; uint8_t *ram; boot_layout l; vm_options o; FILE *serial; const char *dir; int told; } running;
+
+static int until_end(running *r) {
+    char text[256];
+    int how = vm_boot(&r->m, r->ram, &r->l, &r->o);
+    fclose(r->serial);
+    fflush(stdout);
+    unlink("uvm-vmm.pid");
+    if (how == VM_NOT_RUN) dprintf(r->told, "uvm-start: the devices can't be made, see %s/vmm.err\n", r->dir);
+    snprintf(text, sizeof text, "{\"event\":\"exited\",\"code\":%d,\"signal\":0,\"time\":%.6f}\n", how, wall_clock());
+    tell(text);
+    return how;
+}
+
+static void *beside_windows(void *r) { _exit(until_end(r)); }
+
 int start_vm(int argc, char **argv) {
     char image[PATH_MAX], dir[PATH_MAX], text[256];
     if (argc == 3 && !strcmp(argv[1], "--stop")) return stop_vm(argv[2]);
@@ -145,6 +165,7 @@ int start_vm(int argc, char **argv) {
     if (events >= 0) events = fcntl(events, F_DUPFD_CLOEXEC, 10);
 
     bool memory_root = !strcmp(setting("ROOT", "disk"), "memory"), with_net = getenv("NET") && *getenv("NET");
+    const char *windows = setting("WINDOWS", NULL);
     uint64_t mb = memory_mb(setting("MEM", "4G"));
     int cpus = atoi(setting("CPUS", "4"));
     mkdir(argv[2], 0755);
@@ -166,33 +187,35 @@ int start_vm(int argc, char **argv) {
     dup2(notes, 1);
     if (with_net && device_network(vsock, id)) return fprintf(stderr, "uvm-start: the network can't start\n"), VM_NOT_RUN;
 
-    NSString *args = [NSString stringWithFormat:@"%s %s %s %s %s %s", KERNEL_NEEDS, memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
+    NSString *args = [NSString stringWithFormat:@"%s%s %s %s %s %s %s", KERNEL_NEEDS, windows ? " +gfx uvm.launchd=1" : "", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
                       with_net ? "" : "uvm.net=0", device_count() > !memory_root ? "" : "uvm.disks=0", setting("MORE_BOOT_ARGS", "")];
-    machine m;
-    boot_layout l;
-    uint8_t *ram;
-    vm_defaults(&m, mb, cpus);
-    m.minimal_tree = true;
-    vm_pci(&m);
-    make_room(&m, args.UTF8String);
+    static running r;
+    vm_defaults(&r.m, mb, cpus);
+    r.m.minimal_tree = true;
+    vm_pci(&r.m);
+    make_room(&r.m, args.UTF8String);
     bool mapped = !access(in_cache(@"kernel-placed.raw").fileSystemRepresentation, R_OK);
-    if (load(&m, args.UTF8String, 1 + arc4random_uniform(15), id, true, mapped, &ram, &l)) return VM_BAD_ARGUMENTS;
-    vm_create(&m, ram);
+    if (load(&r.m, args.UTF8String, 1 + arc4random_uniform(15), id, true, mapped, &r.ram, &r.l)) return VM_BAD_ARGUMENTS;
+    vm_create(&r.m, r.ram);
     on_signals();
 
     int pid_file = open("uvm-vmm.pid", O_WRONLY | O_CREAT | O_TRUNC, 0644);
     dprintf(pid_file, "%d\n", getpid());
     close(pid_file);
     dup2(notes, 2);
-    vm_options o = {.quiet = true, .shared_keys = true, .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = devices_add};
+    r.o = (vm_options){.quiet = true, .shared_keys = true, .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = devices_add, .graphics = windows != NULL};
+    r.serial = serial, r.dir = dir, r.told = told;
+    if (windows) {
+        NSSize screen = NSScreen.mainScreen.frame.size;
+        r.o.width = screen.width >= 800 ? (int)screen.width : 1440;
+        r.o.height = screen.height >= 600 ? (int)screen.height : 900;
+        r.o.frame = windows_frame;
+    }
     snprintf(text, sizeof text, "{\"event\":\"started\",\"pid\":%d,\"system_id\":\"%016llx\",\"time\":%.6f}\n", getpid(), id, wall_clock());
     tell(text);
-    int how = vm_boot(&m, ram, &l, &o);
-    fclose(serial);
-    fflush(stdout);
-    unlink("uvm-vmm.pid");
-    if (how == VM_NOT_RUN) dprintf(told, "uvm-start: the devices can't be made, see %s/vmm.err\n", dir);
-    snprintf(text, sizeof text, "{\"event\":\"exited\",\"code\":%d,\"signal\":0,\"time\":%.6f}\n", how, wall_clock());
-    tell(text);
-    return how;
+    if (!windows) return until_end(&r);
+    pthread_t vm;
+    pthread_create(&vm, NULL, beside_windows, &r);
+    windows_run(vsock, windows);
+    return VM_FAILED;
 }

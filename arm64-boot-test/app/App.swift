@@ -17,7 +17,7 @@ final class Runner: ObservableObject {
         p.standardError = pipe
         text = ""
         running = true
-        let copy = arguments == ["report"] ? reportFile() : nil
+        let copy = ["report", "safari"].contains(arguments.first) ? copyFile(arguments[0] + ".txt") : nil
         pipe.fileHandleForReading.readabilityHandler = { h in
             let d = h.availableData
             if d.isEmpty { h.readabilityHandler = nil; return }
@@ -29,11 +29,11 @@ final class Runner: ObservableObject {
         do { try p.run(); process = p } catch { text = error.localizedDescription; running = false }
     }
 
-    private func reportFile() -> FileHandle? {
+    private func copyFile(_ name: String) -> FileHandle? {
         guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
         let dir = caches.appendingPathComponent("macos-uvm-boot-test")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let file = dir.appendingPathComponent("report.txt")
+        let file = dir.appendingPathComponent(name)
         FileManager.default.createFile(atPath: file.path, contents: nil)
         return try? FileHandle(forWritingTo: file)
     }
@@ -45,16 +45,16 @@ struct ContentView: View {
     @StateObject private var runner = Runner()
 
     private let facts = [
-        ("Downloads", "@DOWNLOAD@ from Apple's download server, once. Nothing is uploaded."),
+        ("Downloads", "@DOWNLOAD@ from Apple's download server, once, and the key for one part from Apple's key server. Nothing is uploaded."),
         ("Disk", "@DISK@ in ~/Library/Caches/macos-uvm-boot-test. Remove Files deletes it."),
-        ("Permissions", "None. No administrator password and no change to system settings. The virtual machine has no network and sees no files of this Mac."),
-        ("Load", "Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download."),
+        ("Permissions", "None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac. It opens captive.apple.com and www.apple.com, and with Open Safari the pages you visit, through this Mac's connection."),
+        ("Load", "Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download. Open Safari runs until you quit Safari or press Stop."),
         ("Report", "Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."),
     ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Starts Apple's virtual machine kernel directly and times each stage up to the first command answered inside it.")
+            Text("Starts macOS in a small virtual machine and times each stage up to the first command answered inside it. Open Safari shows Safari from the virtual machine in a window of this Mac.")
             Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 4) {
                 ForEach(facts, id: \.0) { f in
                     GridRow { Text(f.0).bold(); Text(f.1) }
@@ -63,6 +63,7 @@ struct ContentView: View {
             HStack {
                 Button("Download and Run") { runner.start(["report"]) }
                     .keyboardShortcut(.defaultAction).disabled(runner.running)
+                Button("Open Safari in the VM") { runner.start(["safari"]) }.disabled(runner.running)
                 Button("Stop") { runner.stop() }.disabled(!runner.running)
                 if runner.running { ProgressView().controlSize(.small) }
                 Spacer()

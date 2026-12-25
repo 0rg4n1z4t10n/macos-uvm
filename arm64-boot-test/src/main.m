@@ -472,6 +472,48 @@ static void try_uvm_start(void) {
     [NSFileManager.defaultManager removeItemAtPath:@(dir) error:nil];
 }
 
+/* Safari in a VM, each of its windows a window of this Mac. The VM ends with Safari. */
+static int safari(const char *url) {
+    char dir[] = "/tmp/uvm-safari-XXXXXX", socket[64], out[4096], kind;
+    signal(SIGTERM, end_with_child);
+    signal(SIGINT, end_with_child);
+    if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@""))) return printf("stopped: the disks couldn't be made\n"), 1;
+    if (!mkdtemp(dir)) return 1;
+    snprintf(socket, sizeof socket, "%s/vsock", dir);
+    mkdir(socket, 0700);
+    double t = now_ms();
+    int listener = ask_listen(socket, 7071), status = 1, n;
+    NSTask *vm = [NSTask new];
+    vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
+    vm.arguments = @[base_image(), @(dir)];
+    NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
+    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"DISKS": [in_cache(@"safari.img") stringByAppendingString:@":ro"], @"MORE_BOOT_ARGS": @"uvm.layers=1",
+                                    @"WINDOWS": @"/Volumes/safari/uvm-window"}];
+    vm.environment = env;
+    if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
+    child = vm.processIdentifier;
+    if (ask_ready(listener, 60000)) printf("error: the guest's agent didn't answer\n");
+    else {
+        printf("agent after %.0f ms\n", now_ms() - t);
+        ask_run(socket, 3, 7070, window_steps[1].json, out, sizeof out, 40000);
+        printf("window server after %.0f ms\n", now_ms() - t);
+        NSString *json = [NSString stringWithFormat:@"{\"op\":\"exec\",\"argv\":[\"" SAFARI "\",\"%s\"],\"env\":{\"HOME\":\"/var/root\"}}", url];
+        int fd = ask_open(socket, 3, 7070, json.UTF8String);
+        while (fd >= 0 && (n = ask_next(fd, &kind, out, sizeof out)) >= 0) {
+            printf("%s%s", kind == ASK_EXIT ? "Safari ended: " : "", out);
+            if (kind == ASK_EXIT) { status = 0; break; }
+        }
+        ask_run(socket, 3, 7070, SHELL("tail -60 /private/var/log/com.apple.xpc.launchd/launchd.log | cut -c1-220"), out, sizeof out, 5000);
+        printf("\n%s\n", out);
+    }
+    kill(vm.processIdentifier, SIGQUIT);
+    [vm waitUntilExit];
+    child = 0;
+    printf("%s", [NSString stringWithContentsOfFile:[@(dir) stringByAppendingPathComponent:@"vmm.err"] encoding:NSUTF8StringEncoding error:nil].UTF8String ?: "");
+    [NSFileManager.defaultManager removeItemAtPath:@(dir) error:nil];
+    return status;
+}
+
 static int report(void) {
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
@@ -553,6 +595,7 @@ int main(int argc, char **argv) {
         NSString *cmd = @(argv[1]);
 #ifdef __arm64__
         if ([cmd isEqual:@"report"]) return report();
+        if ([cmd isEqual:@"safari"]) return safari(argc > 2 ? argv[2] : "https://www.apple.com/");
         if ([cmd isEqual:@"plan"]) return plan();
         if ([cmd isEqual:@"probe"]) { alarm(20); return probe_run(); }
         if ([cmd isEqual:@"boot"]) return boot(argc - 1, argv + 1);

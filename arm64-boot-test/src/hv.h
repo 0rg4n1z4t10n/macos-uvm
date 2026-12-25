@@ -33,6 +33,7 @@ typedef struct {
     bool graphics;
     int width, height; /* of its display, 0 for none */
     const char *picture;
+    void (*frame)(void *surface, double scale); /* each new picture of the display, an IOSurface */
 } vm_options;
 
 double now_ms(void);
