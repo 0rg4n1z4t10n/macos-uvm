@@ -11,7 +11,7 @@
  *
  * SPEC is a list of lines with fields separated by tabs; a later line replaces what an earlier one made:
  *   volume NAME
- *   room MEGABYTES                    free space, for a guest that writes to its own copy of the disk
+ *   room MEGABYTES                    free space, for a guest that writes to the volume; takes none in the file
  *   tree HOST_FOLDER GUEST_FOLDER [all]  everything below, on the same volume, that everyone may read,
  *                                     or with "all" that we may
  *   file HOST_FILE GUEST_FILE [MODE]  owned by root
@@ -1153,6 +1153,12 @@ static bool append(uint8_t *node, uint32_t node_size, size_t *at, const struct b
 	return true;
 }
 
+/* A new folder needs no more than a few of these, and the first change of the volume then doesn't have to make the catalog longer. */
+static uint32_t spare_nodes(void)
+{
+	return room ? 512 : 0;
+}
+
 static void header_node(struct tree *t, uint32_t total, unsigned max_key, uint32_t attributes)
 {
 	uint8_t *n = t->nodes;
@@ -1177,7 +1183,7 @@ static void header_node(struct tree *t, uint32_t total, unsigned max_key, uint32
 	zeros(&b, 128);
 	append(n, t->node_size, &at, &b);
 	size_t bytes = t->node_size - at - 8;
-	if (t->used > bytes * 8)
+	if (total > bytes * 8)
 		die("too many files for one volume");
 	for (size_t i = 0; i < bytes; i++)
 		be(&map, t->used >= 8 * (i + 1) ? 0xff : t->used > 8 * i ? 0xff00 >> (t->used - 8 * i) & 0xff : 0, 1);
@@ -1233,7 +1239,7 @@ static struct tree catalog(void)
 		below = start;
 	}
 	t.top = t.used - 1;
-	header_node(&t, t.used, 516, 6);
+	header_node(&t, t.used + spare_nodes(), 516, 6);
 	free(first);
 	free(above);
 	free(b.p);
@@ -1425,7 +1431,7 @@ static void make_disk(void)
 	struct tree cat = catalog(), ext = {.node_size = BLOCK};
 	new_node(&ext, 1, 0, 0);
 	header_node(&ext, 1, 10, 2);
-	uint32_t cat_at = used, cat_blocks = cat.used * (NODE / BLOCK);
+	uint32_t cat_at = used, cat_blocks = (cat.used + spare_nodes()) * (NODE / BLOCK);
 	uint32_t ext_at = cat_at + cat_blocks, map_at = ext_at + 1, total = map_at + 1, map_blocks;
 	do
 		map_blocks = (total + 8 * BLOCK - 1) / (8 * BLOCK);

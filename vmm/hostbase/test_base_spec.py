@@ -60,6 +60,13 @@ def files(disk):
     return {path: (mode, data) for path, mode, data in Volume(disk).tree()}
 
 
+def write_spec(work, what, env):
+    """With less room than a base has, as the disk is read here as a whole."""
+    spec = subprocess.check_output([HERE + "/base-spec.sh", what], env=env)
+    assert spec.count(b"room\t6144\n") == 1
+    write(work + "/spec", spec.replace(b"room\t6144\n", b"room\t8\n"))
+
+
 def check(hostfs, work, daemons, what):
     root, guest, out = work + "/root", work + "/guest", work + "/work"
     shutil.rmtree(work, ignore_errors=True)
@@ -69,16 +76,14 @@ def check(hostfs, work, daemons, what):
     if sys.platform != "darwin":
         write(work + "/bin/plutil", (PLUTIL % sys.executable).encode(), 0o755)
         env["PATH"] = work + "/bin:" + env["PATH"]
-    with open(work + "/spec", "w") as f:
-        subprocess.check_call([HERE + "/base-spec.sh", what], env=env, stdout=f)
+    write_spec(work, what, env)
     said = [json.loads(subprocess.check_output([hostfs, kind, work + "/spec", work + "/disk." + kind])) for kind in ("image", "map")]
     assert said[0] == said[1], said
     listed = subprocess.check_output([hostfs, "list", work + "/disk.map"], text=True)
     assert root + "/sbin/launchd\n" in listed and guest not in listed and out not in listed and RECOVERY not in listed, listed
     shutil.rmtree(out)
     time.sleep(0.01)
-    with open(work + "/spec", "w") as f:
-        subprocess.check_call([HERE + "/base-spec.sh", what], env=env, stdout=f)
+    write_spec(work, what, env)
     assert json.loads(subprocess.check_output([hostfs, "map", work + "/spec", work + "/disk.again"])) == said[0], "another disk from the same files"
     shutil.rmtree(out)
     subprocess.check_call([hostfs, "copy", work + "/disk.map", work + "/disk.copy"])

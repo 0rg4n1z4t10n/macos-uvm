@@ -80,8 +80,8 @@ def make(hostfs, work, keep):
     if sys.platform != "darwin":
         write(work + "/bin/plutil", (PLUTIL % sys.executable).encode(), 0o755)
         env["PATH"] = work + "/bin:" + env["PATH"]
-    with open(work + "/spec", "w") as f:
-        subprocess.check_call([HERE + "/base-spec.sh", "recovery"], env=env, stdout=f)
+    spec = subprocess.check_output([HERE + "/base-spec.sh", "recovery"], env=env)
+    write(work + "/spec", spec.replace(b"room\t6144\n", b"room\t8\n"))
     subprocess.check_call([hostfs, "image", work + "/spec", work + "/disk.img"], stdout=subprocess.DEVNULL)
     got = {path: (mode, data) for path, mode, data in Volume(open(work + "/disk.img", "rb").read()).tree()}
     return root, cache, got
