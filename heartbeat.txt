@@ -1,0 +1,14 @@
+12:13:50
+System-wide memory free percentage: 87%
+Pages free:                                     5646.
+Pages wired down:                             462394.
+Pages stored in compressor:                       63.
+Pages occupied by compressor:                     20.
+/dev/disk1s5s1   325Gi    12Gi   121Gi     9%    459k  1.3G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+ 1415  33876  42.6   11:14 /var/folders/sc/k_jj0cw97xl3c58x9snpn7480000gn/T/provjobd2311716911
+20917  41384  40.7   00:22 /Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/build/hostfs copy /Users/runner/work/macos-uvm/macos-uvm/out/basew/hfs.
+21539   6076  17.2   00:01 (diskutil)
+  251  11156  13.6   13:47 /usr/libexec/storagekitd
+  593  21432   6.2   13:05 /System/Library/PrivateFrameworks/AppStoreDaemon.framework/Support/appstoreagent
+ps: stdout: Broken pipe

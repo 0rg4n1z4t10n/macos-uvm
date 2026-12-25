@@ -1,0 +1,237 @@
+== 125
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+ProductName:		macOS ProductVersion:		26.7.3 BuildVersion:		25G342 Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz 4 15032385536 
+recovery image: /Volumes/Recovery/EC52D3DE-1EB4-3FE8-94C5-3846CFFEFEAE/BaseSystem.dmg (1.4G)
+BaseSystem.dmg sha256 a50b68cc5e3880a598dccc0dec09d2adc9ba00e2934acff85d8d380faf1b035b, Apple's signature on its chunklist checked
+warm lists before: 24H241.txt 
+/Users/runner/work/macos-uvm/macos-uvm/out/base0/hfs made in 63 s:  "disk": {"vo
+BaseSystem.dmg sha256 a50b68cc5e3880a598dccc0dec09d2adc9ba00e2934acff85d8d380faf1b035b, Apple's signature on its chunkli
+/Users/runner/work/macos-uvm/macos-uvm/out/basew/hfs made in 344 s:  "disk": {"volume": "0BCA0BE3-F492-84FB-9326-E468EC1
+/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/warm/25G342.txt: 7.3 MB in 179 parts
+/Users/runner/work/macos-uvm/macos-uvm/out/basew/hfs made in 29 s:  "disk": {"volume": "04EC55AE-3596-81DE-A5EB-787C1627
+NEW LIST 25G342.txt,      179 lines
+WARM ?/System/Library/dyld/dyld_shared_cache_x86_64.01
+WARM ?/System/Cryptexes/OS/usr/lib
+WARM ?/usr/lib/libSystem.B.dylib
+WARM ?/usr/local/uvm/Info.plist
+WARM ?/System/Library/CoreServices/AppleInternalVariant.plist
+WARM ?/System/Library/CoreServices/AppleFactoryVariant.plist
+WARM ?/System/Library/CoreServices/DarwinVariant.plist
+WARM ?/System/Library/BaseSystem
+WARM ?/System/Library/Templates/Data/private/etc/localtime
+WARM ?/System/Library/Templates/Data/private/etc/rc.cdrom
+WARM ?/System/Library/Templates/Data/private/etc/resolv.conf
+WARM ?/System/Library/Templates/Data/private/etc/ssh/crypto.conf
+WARM ?/System/Library/Templates/Data/private/etc/ssh/ssh_host_key
+WARM ?/System/Library/Templates/Data/private/etc/ssh/sshd_config.d
+WARM ?/System/Library/Templates/Data/private/var/select/sh
+WARM ?/bin/Info.plist
+WARM ?/usr/share/locale/en_US.UTF-8/LC_CTYPE
+WARM /usr/lib/dyld
+WARM 0 456
+WARM 524 52
+WARM 596 72
+WARM 692 52
+WARM /usr/local/uvm/uvm-init
+WARM 0 1024
+WARM /System/Library/dyld/dyld_shared_cache_x86_64
+WARM 602048 44
+WARM 0 24
+WARM 44 12
+WARM 3140 216
+WARM 3376 12
+WARM 3408 36
+WARM 3508 24
+WARM 3556 28
+WARM 3604 456
+WARM 4128 52
+WARM 4200 76
+WARM 4296 52
+WARM 4368 4
+WARM 4396 28
+WARM 4444 12
+WARM 4480 116
+WARM 4648 8
+WARM 4720 4
+WARM 4752 36
+WARM 4816 36
+WARM 4884 24
+WARM 4932 4
+WARM 5004 24
+WARM 5048 8
+WARM 5092 4
+WARM 5192 4
+WARM 5220 32
+WARM 5272 4
+WARM 5308 4
+WARM 5332 20
+WARM 5384 12
+WARM 5436 4
+WARM 5492 4
+WARM 5552 140
+WARM 5716 28
+WARM 5796 84
+WARM 5900 36
+WARM 5956 4
+WARM 5984 12
+WARM 6024 20
+WARM 6072 64
+WARM 6184 116
+WARM 6332 112
+WARM 6464 12
+WARM 6520 64
+WARM 6636 4
+WARM 6700 48
+WARM 7300 8
+WARM 7396 80
+WARM 7508 4
+WARM 7536 8
+WARM 7572 4
+WARM 7648 92
+WARM 7760 12
+WARM 7900 4
+WARM 64772 36
+WARM 69144 28
+WARM 69204 4
+WARM 103228 4
+WARM 103828 4
+WARM 103860 16
+WARM 103912 4
+WARM 130244 4
+WARM 181376 4
+WARM 181436 4
+WARM 201524 40
+WARM 227584 4
+WARM 228316 28
+WARM 231588 4
+WARM 232076 16
+WARM 232184 4
+WARM 232232 4
+WARM 232300 4
+WARM 232348 4
+WARM 232380 56
+WARM 232468 4
+WARM 232492 8
+WARM 479204 4
+WARM 522532 24
+WARM 522584 4
+WARM 529184 76
+WARM 529280 60
+WARM 529360 4
+WARM 529388 8
+WARM 529416 4
+WARM 529448 20
+WARM 529532 4
+WARM 529624 4
+WARM 529672 4
+WARM 529744 8
+WARM 529804 16
+WARM 529844 16
+WARM 529956 4
+WARM 530060 16
+WARM 530176 4
+WARM 530300 4
+WARM 530324 16
+WARM 530360 4
+WARM 530848 4
+WARM 531268 4
+WARM 531476 4
+WARM 593728 32
+WARM 596920 8
+WARM 596948 4
+WARM 596972 40
+WARM 597096 52
+WARM 599364 4
+WARM 599484 4
+WARM 599912 4
+WARM 599948 8
+WARM 601340 4
+WARM 601876 4
+WARM 601976 16
+WARM /System/Library/dyld/dyld_shared_cache_x86_64.01
+WARM 190832 4
+WARM 0 16
+WARM 109832 4
+WARM 122572 24
+WARM 122636 60
+WARM 144336 12
+WARM 144396 8
+WARM 158932 448
+WARM 161500 8
+WARM 161548 16
+WARM 183196 60
+WARM /usr/local/uvm/uvm-net
+WARM 0 1024
+WARM /bin/bash
+WARM 0 24
+WARM 48 180
+WARM 248 68
+WARM 408 48
+WARM 492 16
+WARM 560 4
+WARM /System/Library/Templates/Data/private/etc/group
+WARM 0 64
+WARM /System/Library/Templates/Data/private/etc/hosts
+WARM 0 64
+WARM /System/Library/Templates/Data/private/etc/master.passwd
+WARM 0 64
+WARM /System/Library/Templates/Data/private/etc/passwd
+WARM 0 64
+WARM /System/Library/Templates/Data/private/etc/shells
+WARM 0 64
+WARM /usr/share/locale/en_US.UTF-8/LC_COLLATE
+WARM 0 64
+WARM /usr/share/locale/en_US.UTF-8/LC_MONETARY
+WARM 0 64
+WARM /usr/share/locale/en_US.UTF-8/LC_NUMERIC
+WARM 0 64
+WARM /usr/share/locale/en_US.UTF-8/LC_TIME
+WARM 0 64
+WARM /usr/share/locale/en_US.UTF-8/LC_MESSAGES/LC_MESSAGES
+WARM 0 64
+HOST base0-1 first use of a page 2.51 us, arithmetic 51 ms
+ROW base0-1        4.88 5.05 4.98 | guest: start 4.252121 process-1 3.131530 init 3.202496 mounted 4.268400 services 4.288004 data 4.419995 net 4.579 agent start 4.426304 listen 4.430942 now 4.439947
+kcboot: kext list 221641 bytes, was 4526995 (54 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.098 pmap_initialized | 1.362 kernproc | 1.499 gIOCatalogue | 1.597 kernelcache_uuid_valid | 2.111 real_ncpus | 2.120 real_ncpus | 2.155 real_ncpus | 2.784 nbuf_headers | 3.480 rootdev | 3.490 rootvp | 3.544 rootvnode | 
+HOST basew-1 first use of a page 2.61 us, arithmetic 51 ms
+ROW basew-1        4.46 4.56 4.49 | guest: start 3.911776 process-1 3.063297 init 3.319391 mounted 3.915930 services 3.930296 data 3.974960 net 4.111 agent start 3.990033 listen 3.996475 now 4.005410
+kcboot: kext list 221641 bytes, was 4526995 (38 ms)
+kcboot: no __LINKEDIT in memory (6 ms)
+kcboot: 119 kexts left out (7 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.327 pmap_initialized | 1.721 kernproc | 1.826 gIOCatalogue | 1.895 kernelcache_uuid_valid | 2.699 real_ncpus | 2.704 real_ncpus | 3.062 nbuf_headers | 3.456 rootdev | 3.457 rootvp | 3.502 rootvnode | 
+HOST basew-2 first use of a page 2.70 us, arithmetic 54 ms
+ROW basew-2        3.84 3.94 3.87 | guest: start 3.356773 process-1 2.424212 init 2.697388 mounted 3.359653 services 3.374169 data 3.421432 net 3.564 agent start 3.427629 listen 3.432240 now 3.436746
+kcboot: kext list 221641 bytes, was 4526995 (34 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 119 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.015 pmap_initialized | 1.306 kernproc | 1.414 gIOCatalogue | 1.486 kernelcache_uuid_valid | 1.773 real_ncpus | 2.265 nbuf_headers | 2.767 rootdev | 2.768 rootvp | 2.812 rootvnode | 
+HOST base0-2 first use of a page 2.59 us, arithmetic 50 ms
+ROW base0-2        4.10 4.28 4.21 | guest: start 3.529596 process-1 2.565145 init 2.627840 mounted 3.540622 services 3.559307 data 3.664077 net 3.829 agent start 3.671685 listen 3.677505 now 3.683804
+kcboot: kext list 221641 bytes, was 4526995 (45 ms)
+kcboot: no __LINKEDIT in memory (13 ms)
+kcboot: 119 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.030 pmap_initialized | 1.298 kernproc | 1.412 gIOCatalogue | 1.574 kernelcache_uuid_valid | 1.991 real_ncpus | 1.995 real_ncpus | 2.415 nbuf_headers | 2.901 rootdev | 2.913 rootvp | 2.969 rootvnode | 
+HOST base0-3 first use of a page 2.47 us, arithmetic 51 ms
+ROW base0-3        3.72 3.93 3.87 | guest: start 3.193023 process-1 2.113054 init 2.188200 mounted 3.204318 services 3.222861 data 3.321948 net 3.510 agent start 3.329817 listen 3.334951 now 3.341392
+kcboot: kext list 221641 bytes, was 4526995 (39 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 119 kexts left out (2 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.929 pmap_initialized | 1.164 kernproc | 1.258 gIOCatalogue | 1.318 kernelcache_uuid_valid | 1.652 real_ncpus | 1.656 real_ncpus | 1.657 real_ncpus | 1.931 nbuf_headers | 2.417 rootdev | 2.423 rootvp | 2.468 rootvnode | 
+HOST basew-3 first use of a page 2.62 us, arithmetic 51 ms
+ROW basew-3        4.20 4.28 4.21 | guest: start 3.670626 process-1 2.929824 init 3.139156 mounted 3.673948 services 3.686640 data 3.732333 net 3.909 agent start 3.739405 listen 3.749857 now 3.757935
+kcboot: kext list 221641 bytes, was 4526995 (60 ms)
+kcboot: no __LINKEDIT in memory (9 ms)
+kcboot: 119 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.434 pmap_initialized | 1.823 kernproc | 2.028 gIOCatalogue | 2.138 kernelcache_uuid_valid | 2.589 real_ncpus | 2.592 real_ncpus | 2.596 real_ncpus | 2.796 nbuf_headers | 3.307 rootdev | 3.310 rootvp | 3.355 rootvnode | 
+             boots         memory drivers' lists     processors         to BSD      root disk          mount      process 1  first command
+base0            3           1.02           0.48           0.44           0.44           0.57           0.05
+basew            3           1.26           0.58           0.52           0.35           0.47           0.04
+[exit 0 after 633 s]
