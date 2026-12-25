@@ -60,8 +60,8 @@ static bool check(const char *raw)
 	pid_t pid;
 
 	posix_spawn_file_actions_init(&files);
-	posix_spawn_file_actions_addopen(&files, 1, "/dev/null", O_WRONLY, 0);
-	posix_spawn_file_actions_addopen(&files, 2, "/dev/null", O_WRONLY, 0);
+	posix_spawn_file_actions_addopen(&files, 1, CHECK_LOG, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+	posix_spawn_file_actions_adddup2(&files, 1, 2);
 	int e = posix_spawn(&pid, argv[0], &files, NULL, (char **)(uintptr_t)argv, environ);
 	posix_spawn_file_actions_destroy(&files);
 	if (e)

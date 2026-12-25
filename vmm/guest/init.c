@@ -631,9 +631,10 @@ int init_main(int argc, char **argv)
 	raise_buffers();
 	mount_data();
 	if (on("uvm.check", false)) {
-		if (!system_disk_check())
-			say("UVM-PID1 the system disk needs a repair that fsck_hfs can't make\n");
-		mark("checked");
+		bool good = system_disk_check();
+		if (!good)
+			say("UVM-PID1 the system disk needs a repair that fsck_hfs can't make, see %s\n", CHECK_LOG);
+		mark(good ? "checked" : "damaged");
 	}
 	services[NET].enabled = services[DNS].enabled = on("uvm.net", true);
 	if (!services[NET].enabled)
