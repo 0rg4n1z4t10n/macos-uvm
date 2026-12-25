@@ -80,7 +80,7 @@ driver_send(uint16_t op, uint32_t sport, uint32_t dport, const char *data)
 	CHECK(len == 0);
 }
 
-/* The next message with this op, skipping credit updates. */
+/* The next message with this op, skipping credit updates and requests that come again because this test was slow to answer. */
 static struct hdr
 driver_receive(uint16_t op, char *data)
 {
@@ -101,7 +101,7 @@ driver_receive(uint16_t op, char *data)
 		mmio_write(rxq.notify, 2, 0);
 		if (h.op == op)
 			return (h);
-		CHECK(h.op == 6);
+		CHECK(h.op == 6 || h.op == 1);
 	}
 	CHECK(!"no message");
 	abort();
