@@ -26,7 +26,7 @@ fi
 cat > try.sh <<'T'
 cd /Volumes/tools; export HOME=/private/var/root GIT_EXEC_PATH=/Volumes/tools/git/libexec/git-core; TIMEFORMAT='%2R s'
 while read -r c; do for i in 1 2; do
-  t=$( { time perl -e 'alarm 25; exec @ARGV' $c > /private/tmp/o 2>&1; echo "status $?"; } 2>&1 | tr '\n' ' '); echo "  $c: $t$(tr '\n' ' ' < /private/tmp/o | cut -c1-110)"
+  t=$( { time perl -e 'alarm 25; exec @ARGV' $c < /dev/null > /private/tmp/o 2>&1; echo "status $?"; } 2>&1 | tr '\n' ' '); echo "  $c: $t$(tr '\n' ' ' < /private/tmp/o | cut -c1-110)"
 done; done <<L
 ./node --version
 ./node -p 1+1
