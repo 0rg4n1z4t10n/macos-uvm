@@ -16,6 +16,40 @@ index d9b0edd3..28c24d8e 100644
  
    runner:
      name: uvm-runner
+diff --git a/README.md b/README.md
+index f4479618..5592a4e2 100644
+--- a/README.md
++++ b/README.md
+@@ -41,8 +41,18 @@ The PKG also installs the example manifests: `uvm build --example minimal -t NAM
+ builds the trimmed base, `uvm build --example runner -t NAME` the runner image
+ (files in /usr/local/share/macos-uvm).
+ 
+-Shared folders: `-v HOST_DIR[:TAG][:ro]` shows up in the guest at
+-`/Volumes/My Shared Files/TAG`.
++Shared folders: `-v HOST_DIR:GUEST_DIR[:ro]` is the live folder, to read and write
++unless `:ro` is there. With `-v HOST_DIR[:TAG][:ro]` it is at
++`/Volumes/My Shared Files/TAG` (`/Volumes/TAG` on Intel). On Intel seven per VM.
++
++Ports (Intel for now): `-p 8080:80` publishes the guest's TCP port 80 at the Mac's
++127.0.0.1:8080, without a network card or `sudo`. Unlike docker's it is not on every
++network interface unless you write `-p 0.0.0.0:8080:80`. `-p 80` takes any free port;
++`uvm port NAME` and `uvm ps` say which. No UDP.
++
++`ports:` and `volumes:` in uvm.yaml, written the same way, are what `uvm run` uses for
++the image without being asked. They stay with the image on the Mac that built it:
++an image from a registry never opens a port or shares a folder by itself.
+ 
+ ## Build images
+ 
+@@ -53,6 +63,8 @@ cpus: 4
+ memory: 4GiB
+ disk: 48GiB
+ user: { name: admin, password: admin, autologin: false }
++ports: ["8080:80"]           # run options of this Mac, not pushed (see "Shared folders")
++volumes: [".:/src:ro"]
+ provision:
+   - offline: ./strip.sh      # host-side, guest Data volume at $UVM_DATA, before boot
+   - disable: [system/com.apple.metadata.mds, user/com.apple.Siri.agent]
 diff --git a/Sources/UVMCore/AgentClient.swift b/Sources/UVMCore/AgentClient.swift
 index 58d66d15..c0bf7219 100644
 --- a/Sources/UVMCore/AgentClient.swift
@@ -1162,6 +1196,46 @@ index 00000000..08009506
 +        XCTAssertNil(try JSON.decoder().decode(InstanceMeta.self, from: Data(old.utf8)).ports)
 +    }
 +}
+diff --git a/docs/design.md b/docs/design.md
+index 7ad5d9db..823165ec 100644
+--- a/docs/design.md
++++ b/docs/design.md
+@@ -141,14 +141,17 @@ CMD` and `uvm exec` use it to run commands and stream output. SSH stays availabl
+ 
+ ```
+ uvm run --rm IMAGE -- sw_vers                           # fresh VM, run one command, exit with its status, delete
+-uvm run --name dev -v ~/src:src IMAGE                   # keep running until the guest powers off
++uvm run --name dev -v ~/src:/src -p 8080:80 IMAGE       # keep running until the guest powers off
+ uvm exec dev -- xcodebuild -version
+ uvm shell dev
+ uvm run --graphics IMAGE                                # window instead of headless
+ uvm stop dev && uvm rm dev
+ ```
+ 
+-- `-v HOST_DIR:TAG[:ro]` shares a directory with virtio-fs; the guest sees `/Volumes/My Shared Files/TAG`.
++- `-v HOST_DIR:GUEST_DIR[:ro]` shares a directory with virtio-fs, mounted by uvm through the agent (`mount_virtiofs`) before
++  the command runs. `-v HOST_DIR:TAG[:ro]` leaves it at `/Volumes/My Shared Files/TAG` (`/Volumes/TAG` on uvm-vmm).
++- `-p [IP:][HOST_PORT:]GUEST_PORT` publishes a TCP port, on 127.0.0.1 unless an IP is given (docker: every interface). uvm-vmm
++  only so far: it listens on the host and the agent connects in the guest. `uvm port`, and PORTS in `uvm ps`.
+ - `--rm` deletes the instance on every exit path. SIGINT/SIGTERM stop the guest gracefully, force after 30 s
+   (`--stop-timeout`), clean up, and exit 130/143.
+ - Exit codes: 0 ok, 1 general, 2 usage, 3 not found, 4 name in use, 75 VM limit.
+diff --git a/docs/uvm-direct-boot.md b/docs/uvm-direct-boot.md
+index 9abfcde7..968f9e81 100644
+--- a/docs/uvm-direct-boot.md
++++ b/docs/uvm-direct-boot.md
+@@ -76,8 +76,9 @@ Backend `vmm` = `uvm backend-vmm run --bundle DIR --control SOCKET` [done for th
+ - **Network:** off by default; `uvm run --network` (and images that ask for it) runs the core through `sudo -n` until the
+   root helper of docs/network-helper.md exists; I build that helper after the round trip works (PKG-installed LaunchDaemon,
+   hands back a vmnet fd, VMM runs as the user).
+-- **-v DIR:TAG:ro** [done]: a 0600 HFS+ disk made from DIR at start, in a 0700 run folder, attached read-only, deleted when the
+-  VM ends; never in the image or the step cache. Read-write shares later.
++- **-v DIR:GUEST_DIR[:ro]** [done]: the live folder as a virtio-fs device (`SHARES` for uvm-start); uvm mounts it through the agent
++  once that answers. A tag instead of GUEST_DIR means `/Volumes/TAG`.
++- **-p** [done]: `PORTS` for uvm-start; exit 15 and a line in vmm.err when a port is taken. No second start then.
+ 
+ ## push and pull
+ 
 diff --git a/scripts/test-cli.sh b/scripts/test-cli.sh
 index 33f0f5f4..6b185271 100755
 --- a/scripts/test-cli.sh
@@ -1185,7 +1259,7 @@ index 33f0f5f4..6b185271 100755
  exit $fail
 diff --git a/scripts/test-ports-start.py b/scripts/test-ports-start.py
 new file mode 100755
-index 00000000..417f229d
+index 00000000..5a9b3390
 --- /dev/null
 +++ b/scripts/test-ports-start.py
 @@ -0,0 +1,92 @@
@@ -1268,7 +1342,7 @@ index 00000000..417f229d
 +listener.bind("vsock/connect")
 +listener.listen()
 +threading.Thread(target=serve, args=(listener, to_agent), daemon=True).start()
-+agent = subprocess.Popen([os.environ["UVM_GUEST_AGENT"], "agent", "--unix", "vsock/agent.sock", "--ready", "vsock/00000002.00001b9f", "--no-vsock"])
++agent = subprocess.Popen([os.environ["UVM_GUEST_AGENT"], "agent", "--unix", vm + "/vsock/agent.sock", "--ready", vm + "/vsock/00000002.00001b9f", "--no-vsock"])
 +
 +
 +def off(*_):
