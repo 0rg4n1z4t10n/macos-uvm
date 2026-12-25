@@ -6,13 +6,14 @@
 #              {"kind": "update", "url": ...}      the same in a whole update that Apple serves by itself; only that part is read
 #              {"kind": "ipsw", "url": ..., "libraries": 1}   the system volume of a restore image for Apple silicon,
 #              which holds the Intel system too, small set of files; the library cache from another of its images (13 on)
-# Env: VMM, a checkout with vmm/. Needs macOS and sudo. Downloads go away with the work folder.
+# Env: VMM, a checkout with vmm/; MIN, the oldest macOS our programs are built for (11.0). Needs macOS and sudo. Downloads go away with the work folder.
 set -euo pipefail
 [ $# -eq 2 ] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" | grep -v '^set '; exit 64; }
 here=$(cd "$(dirname "$0")" && pwd)
 field() { python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get(sys.argv[2], ""))' "$source" "$1"; }
 source=$1; mkdir -p "$2"; out=$(cd "$2" && pwd)
-make -s -C "$VMM/vmm/guest" MIN=11.0 > /dev/null; make -s -C "$VMM/vmm/hostbase"
+[ -z "${MIN:-}" ] || rm -rf "$VMM/vmm/guest/build"
+make -s -C "$VMM/vmm/guest" MIN="${MIN:-11.0}" > /dev/null; make -s -C "$VMM/vmm/hostbase"
 [ "$(field kind)" != recovery ] || make -s -C "$VMM/vmm/guest" old > /dev/null
 work=$(mktemp -d "$out/work.XXXX"); mounted=() unmount=()
 cleanup() { for m in ${unmount[@]+"${unmount[@]}"}; do sudo umount "$m" 2> /dev/null || true; done; for m in ${mounted[@]+"${mounted[@]}"}; do sudo hdiutil detach -quiet "$m" 2> /dev/null || sudo hdiutil detach -quiet -force "$m" || true; done; sudo rm -rf "$work"; }
