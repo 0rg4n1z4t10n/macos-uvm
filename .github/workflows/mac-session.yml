@@ -14,7 +14,7 @@ on:
         type: string
         required: true
       stream:
-        description: Whose turn it is to have a Mac, a name in the ORDER of vmm/ci/turn.sh
+        description: Whose turn it is to have a Mac, a name in the ORDER of vmm/ci/mac_desk.py
         type: string
         required: true
       labels:
@@ -27,7 +27,7 @@ on:
         default: ""
 
 permissions:
-  actions: read    # turn.sh
+  actions: write   # mac_desk.py
   contents: write  # logs and claim.sh
 
 env:

@@ -17,7 +17,7 @@ on:
         default: "vz-boot uvm-vmm"
   push:
     branches: ['claude/**', '!claude/project-thread-jbhtcc']
-    paths: [vmm/**, '!vmm/**/*.md', '!vmm/live/**', '!vmm/kboot/**', .github/workflows/vmm.yml]
+    paths: [vmm/ci/live-start, vmm/ci/kboot-start, vmm/ci/kboot2-start]
 
 permissions:
   contents: read
@@ -243,7 +243,7 @@ jobs:
       group: vmm-live-${{ github.ref_name }}
       cancel-in-progress: false
     permissions:
-      actions: read
+      actions: write
       contents: write
     uses: ./.github/workflows/mac-session.yml
     with:
@@ -261,7 +261,7 @@ jobs:
       group: vmm-kboot-${{ github.ref_name }}
       cancel-in-progress: false
     permissions:
-      actions: read
+      actions: write
       contents: write
     uses: ./.github/workflows/mac-session.yml
     with:

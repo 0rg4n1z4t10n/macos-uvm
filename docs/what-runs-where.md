@@ -97,7 +97,8 @@ What it shows so far:
 A workflow that calls `mac-session.yml` gets all of this; the scripts stay as they are.
 
 - **Two asks, one Mac:** GitHub starts jobs in no particular order, so the session asks for two Macs, keeps the first (`claim.sh`), and the second ends within seconds. `labels:` says which kinds.
-- **A lost Mac is noticed in five minutes, not 45:** `session-watch.yml` watches the session's log branch from Linux, ends the run when it goes silent and starts it again, three times at most (`watch-session.sh`). It does the same for a run that GitHub gave up on before any Mac was free.
+- **A lost Mac is noticed in two minutes, not 45:** the Mac desk (`session-watch.yml`, `vmm/ci/mac_desk.py`), one job on Linux for all branches, watches the sessions' log branches, ends a run that goes silent for 120 s and starts it
+  again, five times at most. Xcode's sessions have 200 s. In 23 sessions of 24 and 25 December the longest pause of a healthy one was 89 s among 5,867. It does the same for a run that GitHub gave up on before any Mac was free.
 - **The next Mac carries on:** `live.sh` takes over the logs so far and runs the script that was cut off again. If later scripts need what an earlier one made (a disk, a build), name those scripts in the start file: `setup="014 016"`. The cut-off script's log is kept as `NNN-lost1.log`.
 - **One VM at a time:** `vm-up.sh` and `vmm-boot.sh` wait for the last VM to be gone, and refuse to start a second one (`onevm` in `stopvmm.sh`).
 - **Say `stop`** in a last script when the work is done, so the Mac goes back at once.
@@ -108,10 +109,11 @@ Waits with two asks, 11 starts from 07:41 to 10:20 UTC: 2.5 to 25 minutes, media
 
 `vmm/ci/test-session.sh` tests the carrying on without a Mac. `watch-selftest.yml` tests the watching on GitHub, also without one.
 
-## For the paused streams when they resume
+## Whose turn it is
 
-The Xcode, uvm, runner-in-VM and macOS versions streams are on hold until 2026-12-24 15:00 UTC. Each has a patch in the project's shared folder, `linux-runners/resume-<branch>.patch` (`git am`). All four put the Linux check ahead of their Mac jobs.
+GitHub runs twenty of our jobs at once, five of them on Macs. `mac-turn.yml` stands before each job that needs a Mac, `mac-session.yml` calls it by itself, and `stream:` names who asks. The order is the list `ORDER` in `mac_desk.py`.
 
-- **Xcode, runner in VM:** two asks, the watch and the carrying on, in their own `live.sh`, which also reports a script with a syntax error instead of running it. Name the scripts a new Mac needs first in `ci/start`: `setup="401 403"`. Their patched uvm-vmm is compiled on Linux first. The runner stream's `VMM_REF` (682de20) didn't compile; the patch moves it to the next commit (1169bc7), which does.
-- **uvm:** CI's job that boots VMs from the PKG is started again when its Mac is lost, without repeating the build (`ci-watch.yml`); one VM at a time in `vm-up.sh`; `trial.sh` makes its folder.
-- **macOS versions:** each version's result goes to `vmm-logs/<run>-boot<N>` as soon as it's there, and "Re-run failed jobs" skips the versions that came up. A lost Mac isn't noticed early here.
+- Seven sessions may run or wait at GitHub, as finding a Mac takes some ten minutes. The others wait with us, the first in the order first. Who has waited half an hour goes ahead of all that haven't.
+- **Nothing is ended for somebody else.** A run that has to wait stops before it asks for a Mac, so that it holds no Linux runner, and reads as cancelled. The desk starts it again when its turn comes. Without a desk it waits in its job.
+- To take a waiting run back, delete it, or push a newer one of the same workflow on the same branch: only the newest waits.
+- A session started again after a lost Mac keeps its place.
