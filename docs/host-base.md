@@ -24,12 +24,16 @@ Pedro's two modes, beside today's recovery image from Apple:
 
   On a second Mac, in turns with recovery (51729689984-hostbase, 016.log and 019.log): host's files 2.06, 1.93, 2.21, 2.44, 2.10 s, recovery 1.75, 1.97 s. The first runs,
   with neither, took 8.30 and 6.79 s against 2.94 and 3.75 (010.log), on a slower Mac and with older settings.
+  On a third, slower one (51759929634-hostbase, 029.log), two starts each: host's files 3.05 and 3.20 s, with the signature in one part 3.82 and 4.18 s, `small` 2.89 and
+  2.78 s, recovery (one part) 2.60 and 2.67 s. That is why the host's files keep two parts while images have one. A base in two parts has a file `cache-in-parts` beside it,
+  which has the VMM treat it so (`UVM_VMM_CACHE_LATER=1`).
 - **Programs that the kernel ends in the first second or two.** With the signature in two parts, commands may come before the kernel has the whole of it: after
   0.2 to 0.3 s with recovery's cache, 0.5 to 1.6 s with the host's **[M]** (021.log, 022.log). A hardened program that uses a page without a hash in that time is killed;
   with recovery's base it was 19 of 33 programs started at once, in 3 of 3 starts **[M]** (51727728503-live, 230.log). The VMM turns signature enforcement off for the
   library cache's own map (`pages_before_their_hash` in `kcboot.c`), so a page without a hash is taken and a changed one still ends the program; with recovery's base no
   program was ended any more **[M]** (`vmm/guest/README.md`). `UVM_VMM_KILL_UNSIGNED=1` or `UVM_VMM_SECURE=1` gives macOS's own rule back, and commands then wait for the
-  whole signature. Script 026 tries it with the host's files. Rejected: a wider change of ours that let changed pages through too (024: no program ended in 5 starts,
+  whole signature. With the host's files and 40 programs at once, 21 and 25 were killed in two starts with
+  macOS's rule and none in one with the change **[M]** (51759929634-hostbase, 029.log). Rejected: a wider change of ours that let changed pages through too (024: no program ended in 5 starts,
   one in each of 4 with macOS's rule), always holding commands back, as the first one comes after 4.6 and 4.7 s, and the signature in one part, 3.2 to 3.6 s.
 - **Why it was slower:** the host's library cache is six times recovery's and has seven files with other names (`dyld_shared_cache_x86_64h`), which process 1
   didn't know. It now hands over all their signatures beside the start (`vmm/guest/pid1.c`), and `vmm/guest/warm/24H241-host.txt` lists the 8.3 MB that the first
@@ -120,7 +124,8 @@ VM doesn't need them on the host any more, and an upgrade of uvm can't break a b
   `LaunchAgents.uvm-disabled`, and launchd's own list of jobs (`xpc/launchd.plist`) is a copy without them (`jobs()` in `base-spec.sh`, for all three
   kinds of base). A whole macOS has 852 there, a few of them under
   `AppExtensions` and `SystemLibraryTreeState`, which recovery doesn't have **[M]** (51739363921-hostbase, 026.log). An
-  image that needs one of Apple's services names it (`services:`). Not tried on a Mac yet with the host's files (026).
+  image that needs one of Apple's services names it (`services:`). With the host's files a VM starts with none of them: 3 job files of ours, 12 processes in
+  all **[M]** (51759929634-hostbase, 029.log). **Open:** `kill -USR1 1` ends such a VM, while it works with recovery's files.
 - **Nothing on the Mac changes.** Maps go to `~/Library/Caches/macos-uvm/host` (uvm: its own cache folder).
 - Names outside ASCII are left out for now, and counted: 18 of 291,577. So are 85 files that not every user may read.
 
@@ -278,6 +283,6 @@ Scripts are in `vmm/hostbase/live`; a push to `vmm/hostbase/ci/session-on` start
 | 018 | The base disk with and without hashes | done |
 | 021, 022 | Programs that end early while the signature is incomplete | done |
 | 024 | The VMM's change for that | done |
-| 025 | All of uvm again | next |
-| 026 | None of Apple's jobs in the host's bases, the hand-over to launchd, 40 programs at once | next |
+| 025 to 028 | All of uvm again: build, refusal of copies, push (3.1 MB), pull, run. Passed in 028, after three differences between a whole macOS and recovery were found | done |
+| 029, 030 | None of Apple's jobs in the host's bases, 40 programs at once, the hand-over to launchd | the hand-over is open |
 | 001 | What an Intel Mac has. No VM | waiting |
