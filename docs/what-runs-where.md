@@ -134,6 +134,8 @@ Waits with two asks, 11 starts from 07:41 to 10:20 UTC: 2.5 to 25 minutes, media
 GitHub runs twenty of our jobs at once, five of them on Macs. `mac-turn.yml` stands before each job that needs a Mac, `mac-session.yml` calls it by itself, and `stream:` names who asks. The order is the list `ORDER` in `mac_desk.py`.
 
 - Seven sessions may run or wait at GitHub, as finding a Mac takes some ten minutes. The others wait with us, the first in the order first. Who has waited half an hour goes ahead of all that haven't.
+- Each kind of Mac has its own line: seven for `macos-15-intel`, three for any other, such as `macos-26-intel`. A run that asks for two kinds waits until both have room, so ask for them in separate workflows.
 - **Nothing is ended for somebody else.** A run that has to wait stops before it asks for a Mac, so that it holds no Linux runner, and reads as cancelled. The desk starts it again when its turn comes. Without a desk it waits in its job.
-- To take a waiting run back, delete it, or push a newer one of the same workflow on the same branch: only the newest waits.
+- To take a waiting run back, delete it, or push a newer one of the same workflow on the same branch: only the newest waits. It takes over the time the older one has waited.
+- All branches use the newest rules, whatever version of `mac_desk.py` they carry: both workflows fetch it from `claude/project-thread-jbhtcc`.
 - A session started again after a lost Mac keeps its place.
