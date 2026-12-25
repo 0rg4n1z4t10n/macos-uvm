@@ -3,10 +3,13 @@
  */
 #include "check.h"
 #include <fcntl.h>
+#include <poll.h>
+#include <signal.h>
 #include <stdint.h>
 #include <pthread.h>
 #include <time.h>
 #include <string.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <xhyve/mevent.h>
 #include <xhyve/uart_emul.h>
@@ -74,6 +77,43 @@ test_input_ends(void)
 	test_output();
 }
 
+/* In a terminal, standard input and output are one file, and its reader may be slow. */
+static void
+test_terminal(void)
+{
+	static uint8_t got[60000];
+	int m = posix_openpt(O_RDWR | O_NOCTTY), status;
+	size_t n = 0;
+	pid_t pid;
+
+	CHECK(m >= 0 && grantpt(m) == 0 && unlockpt(m) == 0);
+	CHECK((pid = fork()) >= 0);
+	if (pid == 0) {
+		int s = open(ptsname(m), O_RDWR | O_NOCTTY);
+
+		close(m);
+		CHECK(dup2(s, 0) == 0 && dup2(s, 1) == 1);
+		com = uart_init(line, line, NULL);
+		CHECK(uart_set_backend(com, strdup("stdio"), "com1") == 0);
+		for (size_t i = 0; i < sizeof(got); i++)
+			uart_write(com, REG_DATA, (uint8_t)('a' + i % 23));
+		pause();
+	}
+	usleep(300000);
+	while (n < sizeof(got)) {
+		struct pollfd p = { .fd = m, .events = POLLIN };
+		ssize_t k;
+
+		CHECK(poll(&p, 1, 3000) == 1);
+		CHECK((k = read(m, got + n, sizeof(got) - n < 1000 ? sizeof(got) - n : 1000)) > 0);
+		for (; k > 0; k--, n++)
+			CHECK(got[n] == 'a' + n % 23);
+	}
+	kill(pid, SIGKILL);
+	waitpid(pid, &status, 0);
+	close(m);
+}
+
 int
 main(void)
 {
@@ -82,13 +122,14 @@ main(void)
 
 	setvbuf(say, NULL, _IOLBF, 0);
 	alarm(60);
+	stdout = say;
+	RUN(test_terminal());
 	CHECK(pipe(in) == 0 && pipe(out) == 0);
 	CHECK(dup2(in[0], 0) == 0 && dup2(out[1], 1) == 1);
 	close(in[0]);
 	com = uart_init(line, line, NULL);
 	CHECK(uart_set_backend(com, strdup("stdio"), "com1") == 0);
 	pthread_create(&t, NULL, dispatch, NULL);
-	stdout = say;
 	RUN(test_output());
 	RUN(test_input());
 	RUN(test_input_ends());
