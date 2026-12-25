@@ -1,0 +1,8 @@
+build/lib/vmm/io/vioapic.o: src/lib/vmm/io/vioapic.c \
+  linux/include/compat.h linux/include/sys/queue.h \
+  src/include/xhyve/support/misc.h src/include/xhyve/support/apicreg.h \
+  src/include/xhyve/vmm/vmm_ktr.h src/include/xhyve/vmm/io/vioapic.h \
+  src/include/xhyve/vmm/io/vlapic.h src/include/xhyve/vmm/vmm.h \
+  src/include/xhyve/support/cpuset.h src/include/xhyve/support/bitset.h \
+  src/include/xhyve/support/segments.h \
+  src/include/xhyve/vmm/vmm_common.h

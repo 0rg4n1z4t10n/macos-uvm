@@ -61,7 +61,7 @@ func TestUnknownFieldRejected(t *testing.T) {
 
 func TestSanitizeHostID(t *testing.T) {
 	cases := map[string]string{
-		"Pedros-Mac-mini.local":       "pedros-mac-mini",
+		"Owners-Mac-mini.local":       "owners-mac-mini",
 		"BUILD_HOST__01":              "build-host-01",
 		"a-very-long-hostname-indeed": "a-very-long-host",
 		"...":                         "host",

@@ -6,7 +6,7 @@ Research date: 2026-12-23. **[V]** = read in the cited source. **[I]** = our inf
 
 **Bottom line:** no hosted CI service, free or paid, lets a job boot a macOS guest on Apple Silicon. Every one of them
 already runs the job inside a macOS VM, and Apple does not support nested virtualization for macOS guests, by design
-[V, Apple forum 827663]. A macOS VM only boots on a bare-metal Mac: Pedro's own, a donated one, or a rented one.
+[V, Apple forum 827663]. A macOS VM only boots on a bare-metal Mac: the owner's own, a donated one, or a rented one.
 
 | Service | Free? | Hardware | Job runs in | Can boot a macOS VM? | GitHub Actions? | Source |
 |---|---|---|---|---|---|---|
@@ -29,12 +29,12 @@ already runs the job inside a macOS VM, and Apple does not support nested virtua
 
 ### Ranked: free and able to boot a macOS VM
 
-1. **Pedro's own Mac as a self-hosted runner** (current plan). The only free option that works today.
+1. **The owner's own Mac as a self-hosted runner** (current plan). The only free option that works today.
 2. **MacStadium open-source program.** Free bare-metal Mac mini, but the program is closed (waitlist) and needs at
    least 3 months of regular releases, so late March 2027 at the earliest [I].
 3. **AWS open-source credits spent on EC2 Mac.** Bare metal, confirmed to run VZ guests, but credits are discretionary,
    not issued in December, and each allocation bills 24 h. A workflow could allocate and release the host by API.
-- Cheapest paid fallback (needs Pedro's decision and payment details): Scaleway M1 at about €2.64 per 24 h lease.
+- Cheapest paid fallback (needs the owner's decision and payment details): Scaleway M1 at about €2.64 per 24 h lease.
 - Free VM-based minutes (CircleCI, Namespace OSS, Blacksmith) are fine for building and unit-testing `uvm` itself, not
   for booting guests.
 
@@ -78,7 +78,7 @@ already runs the job inside a macOS VM, and Apple does not support nested virtua
 - Treat Intel as time-limited: macOS 26 is the last Intel guest, GitHub drops Intel runners in August 2027, and Apple
   ends Intel security updates afterwards. Worth it for testing the `hvf` backend in CI on `macos-15-intel` while it
   lasts, and for anyone still running Intel Macs.
-- Pedro's call: whether Intel support is worth the second backend, given the end dates above.
+- the owner's call: whether Intel support is worth the second backend, given the end dates above.
 
 ## Sources
 

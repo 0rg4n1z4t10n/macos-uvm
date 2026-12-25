@@ -217,13 +217,13 @@ net_github() {
 	head -1 /tmp/github | grep -q '^HTTP/1\.[01] 30[178]'
 }
 
-# TCP and UDP to the host's own address and to gvproxy's way to the host (192.168.127.254), where the host listens on
-# PORT, are refused; linuxguest.sh checks on its side that nothing arrived.
+# TCP to the host's own address and to gvproxy's way to the host (192.168.127.254), where the host listens on PORT, is
+# refused; linuxguest.sh checks on its side that nothing arrived. (UDP: vmm/net/test/run.sh, as busybox's nc has no -u.)
 net_refused() { # host-address port
+	ip -4 addr show eth0 | grep -q 'inet 192\.168\.127\.' || { echo "no address from gvproxy"; return 1; }
 	bad=0
 	for ip in "$1" 192.168.127.254; do
 		if nc -w 3 "$ip" "$2" < /dev/null; then echo "tcp to $ip:$2 connected"; bad=1; else echo "tcp to $ip:$2 refused"; fi
-		echo "udp-from-the-vm" | nc -u -w 1 "$ip" "$2"
 	done
 	[ $bad = 0 ]
 }

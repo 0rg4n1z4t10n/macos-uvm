@@ -1,6 +1,6 @@
 # The GitHub runner as a layer on macOS Recovery
 
-Pedro's idea (2026-12-23): boot macOS Recovery as the runner VM and start a
+The owner's idea (2026-12-23): boot macOS Recovery as the runner VM and start a
 GitHub Actions runner from it. Recovery stays as it is; everything the runner
 needs is on a second disk, the layer, that the VM mounts at `/Volumes/<name>`.
 
@@ -63,7 +63,7 @@ tool would turn that into a small read-only disk named `uvm-runner`, which
 `guest/uvm-run.sh` already looks for. The layer is a second disk of the image.
 Nothing else in uvm-runner changes.
 
-## Open for Pedro
+## Open for the owner
 
 - A real job needs a way to register a runner. Neither this project's sessions
   nor a workflow's own token can. The smallest option is an Actions secret on

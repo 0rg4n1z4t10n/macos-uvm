@@ -111,7 +111,7 @@ uvm)
 	if [ "$tap" = user ]; then
 		# gvproxy as uvm-start runs it for NET=user (vmm/net): no root, no way to the host
 		[ -x "${UVM_GVPROXY:-}" ] || { echo "-n user needs UVM_GVPROXY, built by vmm/net/gvproxy/build.sh" >&2; exit 2; }
-		head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$sockets/net.token"
+		(umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$sockets/net.token")
 		printf 'stack:\n  nat:\n    192.168.127.254: 192.0.2.1\napi-token-file: %s\n' "$sockets/net.token" > "$sockets/net.yaml"
 		"$UVM_GVPROXY" -config "$sockets/net.yaml" -listen-vfkit "unixgram://$sockets/net.sock" -ssh-port -1 > "$out/gvproxy.log" 2>&1 &
 		pids+=($!)
