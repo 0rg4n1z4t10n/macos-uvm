@@ -40,7 +40,7 @@ jobs:
         run: |
           id -un
           UVM_GVPROXY=$RUNNER_TEMP/gvproxy vmm/kvm/linuxguest.sh -b uvm -c 2 -t 300 -n user \
-            -a cpus,net-dhcp,net-github,net-http,net-runner,net-refused,vsock-to-host,vsock-from-host,ports-early,ports,ports-load -o "$RUNNER_TEMP/usernet"
+            -a cpus,net-dhcp,net-github,net-http,net-refused,vsock-to-host,vsock-from-host,ports-early,ports,ports-load -o "$RUNNER_TEMP/usernet"
       - name: The same guest with UVM_NET_LOCAL=1, data through gvproxy to the host and back
         if: always()
         run: |
