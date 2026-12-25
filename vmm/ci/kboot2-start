@@ -1,1 +1,1 @@
-first=123  setup=""  # macOS 26 regression: today's defaults, all off, then each default alone, kernel messages on
+first=124  setup=""  # nothing: 123 has its answer (macOS 26 starts with every default)
