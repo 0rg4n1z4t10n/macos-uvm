@@ -1,0 +1,57 @@
+== 29
+make: `build/hostfs' is up to date.
+ROW l              2.23 2.32 2.29 | guest: start 1.853681 process-1 1.529777 init 1.639613 mounted 1.855828 services 1.865107 data 1.905940 agent start 1.912429 listen 1.922369 now 1.932443
+=== 300 files: first read
+c0a3b3eb8d5fbc73c6c1dc32dadcbb3c
+
+real	0m6.941s
+settled after 1.84 s
+ok   changed
+uvm-vmm: fs changes: 275 paths, 275 names and 0 contents passed on in 1763.7 ms
+uvm-vmm: fs changes: 18 paths, 18 names and 0 contents passed on in 108.7 ms
+=== 3000 files: first read
+f48c9d3d7cd7a48c5f865a9696fcb402
+
+real	0m33.495s
+settled after 10.32 s
+uvmctl: timed out
+BAD  changed:  (not 05a1c5f05bc2a205bde73f3aaff89053)
+uvm-vmm: fs changes: 614 paths, 614 names and 0 contents passed on in 5954.1 ms
+ROW m              2.40 2.50 2.47 | guest: start 2.021726 process-1 1.553609 init 1.764040 mounted 2.025060 services 2.041922 data 2.100195 agent start 2.109014 listen 2.116779 now 2.131553
+=== 20 files: first read
+bf0cddc902edc5e9c6a532adf1f6e12f
+
+real	0m0.459s
+settled after 0.26 s
+ok   changed
+uvm-vmm: fs changes: 9 paths, 9 names and 0 contents passed on in 118.5 ms
+uvm-vmm: fs changes: 12 paths, 12 names and 0 contents passed on in 123.3 ms
+ 1 node 4, 64 bytes, ".uvm-forget:2069671af:6": error 2, 0 bytes of 128
+ 3 node 4, 56 bytes, "": error 2, 0 bytes of 104
+ 3 node 30, 56 bytes, "": error 2, 0 bytes of 104
+ 1 node 4, 42 bytes, "6": error 2, 0 bytes of 128
+--
+ 1 node 4, 64 bytes, ".uvm-forget:20a6ef2dc:7": error 2, 0 bytes of 128
+ 3 node 4, 56 bytes, "": error 2, 0 bytes of 104
+ 3 node 31, 56 bytes, "": error 2, 0 bytes of 104
+ 1 node 4, 42 bytes, "7": error 2, 0 bytes of 128
+--
+ 1 node 4, 64 bytes, ".uvm-forget:20d338379:8": error 2, 0 bytes of 128
+ 3 node 4, 56 bytes, "": error 2, 0 bytes of 104
+ 3 node 32, 56 bytes, "": error 2, 0 bytes of 104
+ 1 node 4, 42 bytes, "8": error 2, 0 bytes of 128
+--
+ 1 node 4, 64 bytes, ".uvm-forget:211c8a5d3:9": error 2, 0 bytes of 128
+ 3 node 4, 56 bytes, "": error 2, 0 bytes of 104
+ 3 node 45, 56 bytes, "": error 2, 0 bytes of 104
+ 1 node 4, 42 bytes, "9": error 2, 0 bytes of 128
+--
+ 1 node 3, 64 bytes, ".uvm-forget:21699e124:m": error 2, 0 bytes of 128
+ 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 4, 56 bytes, "": error 2, 0 bytes of 104
+ 1 node 3, 42 bytes, "m": error 2, 0 bytes of 128
+   3 9
+   2 8
+   2 7
+   2 6
+[exit 0 after 148 s]

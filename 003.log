@@ -1,0 +1,14 @@
+== 3
+== fs
+tests/test_fs.c:641: CHECK failed: e == ENFILE && n > 100
+fs failed: status 134
+== publish
+tests/test_publish.c:610: CHECK failed: sent < 20000000
+echo of 200 MB: 66 MB/s each way
+round trip 320 us
+publish failed: status 134
+== vsock
+  287 us per round trip, 1.49 interrupts, 0.17 notifications
+tests/test_vsock.c:505: CHECK failed: (double)len / t2 / 1e6 * scale > 150
+vsock failed: status 134
+[exit 0 after 94 s]

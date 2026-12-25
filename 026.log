@@ -1,0 +1,61 @@
+== 26
+make: `build/hostfs' is up to date.
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 70 s:  "disk": {"vol
+ROW f              3.13 3.24 3.15 | guest: start 2.456742 process-1 2.045902 init 2.225675 mounted 2.459787 services 2.477169 data 2.540276 agent start 2.546626 listen 2.551387 now 2.558600
+=== 0 s after the change
+ok   a new file
+ok   same size
+BAD  longer: other (not rather longer)
+BAD  shorter: ot (not s)
+BAD  appended: ot (not s/t)
+ok   replaced
+ok   removed
+ok   made again
+ok   in a folder
+ok   another folder
+ok   no folder
+ok   a link
+ok   another link
+=== 0.05 s after the change
+ok   a new file
+BAD  same size: first (not other)
+BAD  longer: first (not rather longer)
+BAD  shorter: fi (not s)
+BAD  appended: fi (not s/t)
+ok   replaced
+ok   removed
+ok   made again
+ok   in a folder
+ok   another folder
+ok   no folder
+ok   a link
+ok   another link
+=== 0.2 s after the change
+ok   a new file
+BAD  same size: first (not other)
+BAD  longer: first (not rather longer)
+BAD  shorter: fi (not s)
+BAD  appended: fi (not s/t)
+ok   replaced
+ok   removed
+ok   made again
+ok   in a folder
+ok   another folder
+ok   no folder
+ok   a link
+ok   another link
+=== read all the time while the host replaces and changes it
+good 574, different        1, errors 25:    1 Binary file read.txt matches
+ok   at last
+=== how soon
+1 3 2 20 3 7 4 7 5 13 6 8 7 10 8 20 9 17 10 2 11 14 12 19 13 5 14 4 15 3 16 3 17 6 18 4 19 5 20 24 21 17 22 18 23 23 24 5 25 10 26 6 27 3 28 3 29 6 30 10 31 5 32 3 33 6 34 12 35 18 36 23 37 18 38 9 
+=== many
+f48c9d3d7cd7a48c5f865a9696fcb402
+3000 passed on after 0.38 s
+BAD  3000 changed: uvmctl: timed out (not 05a1c5f05bc2a205bde73f3aaff89053)
+=== a log that the host writes and the guest follows
+BAD  followed:  (not line 1/line 2/line 3/line 4/line 5/line 6/line 7/line 8/line)
+=== an open file, changed and replaced
+BAD  changed: one/one/one (not one/two/two)
+BAD  replaced: one/one/one (not one/one/two)
+[exit 0 after 295 s]

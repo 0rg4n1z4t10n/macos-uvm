@@ -1,0 +1,31 @@
+== 50
+make: `build/hostfs' is up to date.
+ROW al             2.10 2.17 2.14 | gues
+-rwxr-xr-x  1 root  wheel  54496 Oct 12 06:58 /usr/sbin/ioreg
+
+    | |   |   |   "CFBundleIdentifierKernel" = "com.apple.driver.AppleVirtIO"
+    | |   |   |   "IOProbeScore" = 10000
+    | |   |   |   "IOMatchedAtBoot" = Yes
+    | |   |   |   "IOMatchCategory" = "IODefaultMatchCategory"
+    | |   |   |   "built-in" = <00>
+    | |   |   | }
+    | |   |   | 
+    | |   |   +-o AppleVirtIOFS  <class AppleVirtIOFS, id 0x100000174, registered, matched, active, busy 0 (0 ms), retain 6>
+    | |   |       {
+    | |   |         "IOClass" = "AppleVirtIOFS"
+    | |   |         "CFBundleIdentifier" = "com.apple.driver.AppleVirtIO"
+    | |   |         "IOProviderClass" = "AppleVirtIOTransport"
+    | |   |         "AppleVirtIOFSTag" = "two"
+    | |   |         "IOResourceMatch" = "IOBSD"
+    | |   |         "IOVirtIOPrimaryMatch" = "0x001a1af4"
+    | |   |         "IOProbeScore" = 0
+    | |   |         "IOMatchedAtBoot" = Yes
+    | |   |         "IOMatchCategory" = "IODefaultMatchCategory"
+    | |   |         "AppleVirtIOFSUUID" = "5F7BEB4F-46CE-4B53-BDCA-AB9E718B12FB"
+    | |   |         "IOPersonalityPublisher" = "com.apple.driver.AppleVirtIO"
+    | |   |         "CFBundleIdentifierKernel" = "com.apple.driver.AppleVirtIO"
+    | |   |       }
+    | |   |       
+    | |   +-o pci1af4,103e@19  <class IOPCIDevice, id 0x100000162, registered, matched, active, busy 0 (387 ms), retain 10>
+    | |   | | {
+[exit 1 after 7 s]

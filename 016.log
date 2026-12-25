@@ -1,0 +1,25 @@
+== 16
+symbols 1736 text 141559
+0x7c000: 0 []
+0x7d000: 0 []
+0x7f000: 0 []
+0x80000: 3 ['0x1ae4d __ZN18AppleVirtIOConsole16checkRingBuffersEj', '0x1b9ce __ZN18AppleVirtIOConsole16dequeueDataGatedEPKNS_17DequeueDat', '0x2064e __ZN17AppleVirtIOSocket5startEP9IOService']
+0xff000: 0 []
+0x100000: 3 ['0x1a2fb __ZN18AppleVirtIOConsole18allocateSerialPortEj', '0x1a30a __ZN18AppleVirtIOConsole18allocateSerialPortEj', '0x1acd0 __ZN18AppleVirtIOConsole15setPortDefaultsEj']
+0x101000: 1 ['0xe459 __ZN21AppleVirtIOFS_FuseOps16convertOpenFlagsEj']
+=== queue of 512, features 0 << 28, max_write 0
+uvmctl: timed out
+=== queue of 2048, features 0 << 28, max_write 262144
+uvmctl: timed out
+=== queue of 128, features 1 << 28, max_write 65536
+AppleVirtIOFS from virtio-fs on /System/Volumes/Data/private/tmp/s, block 4096, best 1048576, inode 12888215676
+anonymous: 128 252 256 496 (500: -1 Invalid argument) (508: -1 Invalid argument) (512: -1 Invalid argument) (1024: -1 Invalid argument) (2048: -1 Invalid argument) (4096: -1 Invalid argument)
+=== times
+first
+sync: 11 bytes
+second one
+-rw-r--r--  1 runner  staff  11 Jan  1 00:00:00 2021 share/t/c
+uvm-vmm: fs request SETATTR 0x10\r\nuvm-vmm: fs request 4 pid 0 node 5, 128 bytes, "": error 0, 104 bytes of 104
+5
+309
+[exit 0 after 155 s]

@@ -1,0 +1,22 @@
+== 5
+=== open 2, write 1048576, cache 100 ms, stale 70
+head: stdout: Invalid argument
+ ok:w65536 ok:w131072 ok:w262144 BAD:w524288(0/) BAD:w1048576(0/) BAD:w2097152(0/) BAD:head(0/) BAD:read(0/) BAD:two-names(one/) ok:same-file BAD:removed-open(/) BAD:other-handle(/) ok:tar ok:run ok:files ok:gone
+HOST ok:first BAD:same-size(first/) BAD:longer(first/000000) BAD:longer-later(first/000000) BAD:shorter(fi) BAD:shorter-later(fi) BAD:replaced(cat: /private/tmp/s/t/h: Stale NFS file ) BAD:replaced-later(cat: /private/tmp/s/t/h: Stale NFS file ) BAD:made-again(cat: /private/tmp/s/t/h: Stale NFS file ) BAD:removed BAD:back(cat: /private/tmp/s/t/h: Stale NFS file )
+=== open 0, write 1048576, cache 100 ms, stale 70
+head: stdout: Invalid argument
+ ok:w65536 ok:w131072 ok:w262144 BAD:w524288(0/) BAD:w1048576(0/) BAD:w2097152(0/) BAD:head(0/) BAD:read(0/) BAD:two-names(one/) ok:same-file BAD:removed-open(/) BAD:other-handle(/) ok:tar ok:run ok:files ok:gone
+HOST ok:first BAD:same-size(first/) BAD:longer(first/000000) BAD:longer-later(first/000000) BAD:shorter(fi) BAD:shorter-later(fi) BAD:replaced(cat: /private/tmp/s/t/h: Stale NFS file ) BAD:replaced-later(cat: /private/tmp/s/t/h: Stale NFS file ) BAD:made-again(cat: /private/tmp/s/t/h: Stale NFS file ) BAD:removed BAD:back(cat: /private/tmp/s/t/h: Stale NFS file )
+=== open 0, write 524288, cache 1000 ms, stale 70
+head: stdout: Invalid argument
+ ok:w65536 ok:w131072 ok:w262144 BAD:w524288(0/) BAD:w1048576(0/) BAD:w2097152(0/) BAD:head(0/) BAD:read(0/) BAD:two-names(one/) ok:same-file BAD:removed-open(/) BAD:other-handle(/) ok:tar ok:run ok:files ok:gone
+HOST ok:first BAD:same-size(first/) BAD:longer(first/) BAD:longer-later(first/000000) BAD:shorter(first/000000) BAD:shorter-later(fi) BAD:replaced(cat: /private/tmp/s/t/h: Stale NFS file ) BAD:replaced-later(cat: /private/tmp/s/t/h: Stale NFS file ) BAD:made-again(cat: /private/tmp/s/t/h: Stale NFS file ) BAD:removed BAD:back(cat: /private/tmp/s/t/h: Stale NFS file )
+=== open 0, write 262144, cache 0 ms, stale 2
+head: stdout: Invalid argument
+ ok:w65536 ok:w131072 ok:w262144 BAD:w524288(0/) BAD:w1048576(0/) BAD:w2097152(0/) BAD:head(0/) BAD:read(0/) BAD:two-names(one/) ok:same-file BAD:removed-open(/) BAD:other-handle(/) ok:tar ok:run ok:files ok:gone
+HOST ok:first BAD:same-size(first/) BAD:longer(first/000000) BAD:longer-later(first/000000) BAD:shorter(fi) BAD:shorter-later(fi) BAD:replaced(cat: /private/tmp/s/t/h: Stale NFS file ) BAD:replaced-later(cat: /private/tmp/s/t/h: Stale NFS file ) BAD:made-again(cat: /private/tmp/s/t/h: Stale NFS file ) BAD:removed BAD:back(cat: /private/tmp/s/t/h: Stale NFS file )
+=== open 1, write 131072, cache 100 ms, stale 2
+head: stdout: Invalid argument
+ ok:w65536 ok:w131072 ok:w262144 BAD:w524288(0/) BAD:w1048576(0/) BAD:w2097152(0/) BAD:head(0/) BAD:read(0/) BAD:two-names(one/) ok:same-file BAD:removed-open(/) BAD:other-handle(/) ok:tar ok:run ok:files ok:gone
+HOST ok:first BAD:same-size(first/) BAD:longer(first/000000) BAD:longer-later(first/000000) BAD:shorter(fi) BAD:shorter-later(fi) BAD:replaced(cat: /private/tmp/s/t/h: Stale NFS file ) BAD:replaced-later(cat: /private/tmp/s/t/h: Stale NFS file ) BAD:made-again(cat: /private/tmp/s/t/h: Stale NFS file ) BAD:removed BAD:back(cat: /private/tmp/s/t/h: Stale NFS file )
+[exit 127 after 150 s]

@@ -1,0 +1,72 @@
+== 43
+make: `build/hostfs' is up to date.
+patching file 'hv/src/lib/pci_virtio_fs.c'
+=== T_NONE=1
+ROW h1             2.51 2.58 2.55 | gues
+us for a name: median 3989, tenth 3051, 99 of 100 25992
+us for a name: median 3278, tenth 2502, 99 of 100 7763
+real	0m1.959s
+real	0m11.867s
+idle for 5 s: processor time   0:48.56 to   0:51.04
+=== UVM_VMM_HALT_POLL=50
+ROW h2             2.26 2.35 2.32 | gues
+us for a name: median 4920, tenth 3206, 99 of 100 52555
+us for a name: median 4384, tenth 3488, 99 of 100 21476
+real	0m2.584s
+real	0m22.602s
+idle for 5 s: processor time   1:12.86 to   1:18.25
+=== UVM_VMM_HALT_POLL=200
+ROW h3             4.37 4.44 4.41 | gues
+us for a name: median 3947, tenth 2866, 99 of 100 100889
+us for a name: median 3588, tenth 2570, 99 of 100 17124
+real	0m1.984s
+real	0m13.535s
+idle for 5 s: processor time   1:16.28 to   1:22.06
+=== UVM_VMM_HALT_POLL=1000
+ROW h4             2.22 2.37 2.34 | gues
+us for a name: median 3968, tenth 2815, 99 of 100 30473
+us for a name: median 2928, tenth 2468, 99 of 100 7710
+real	0m2.099s
+real	0m11.814s
+idle for 5 s: processor time   1:10.05 to   1:14.20
+=== UVM_VMM_HALT_POLL=200 T_SPIN=200
+ROW h5             2.18 2.26 2.24 | gues
+us for a name: median 4395, tenth 3146, 99 of 100 25464
+us for a name: median 4229, tenth 3562, 99 of 100 6662
+real	0m2.201s
+real	0m13.999s
+idle for 5 s: processor time   1:06.21 to   1:11.96
+=== UVM_VMM_HALT_POLL=1000 T_SPIN=1000
+ROW h6             2.32 2.43 2.41 | gues
+us for a name: median 4564, tenth 2603, 99 of 100 32588
+us for a name: median 3633, tenth 2608, 99 of 100 12492
+real	0m2.127s
+real	0m15.269s
+idle for 5 s: processor time   1:29.15 to   1:35.91
+=== T_NONE=1
+ROW h7             2.22 2.29 2.25 | gues
+us for a name: median 4753, tenth 3126, 99 of 100 44258
+us for a name: median 3570, tenth 2558, 99 of 100 9668
+real	0m1.955s
+real	0m15.430s
+idle for 5 s: processor time   1:00.21 to   1:05.77
+=== UVM_VMM_HALT_POLL=50
+ROW h8             2.72 2.83 2.80 | gues
+us for a name: median 3951, tenth 2753, 99 of 100 29354
+us for a name: median 4334, tenth 2808, 99 of 100 15060
+real	0m2.092s
+real	0m11.045s
+idle for 5 s: processor time   0:50.08 to   0:53.01
+=== UVM_VMM_HALT_POLL=200
+ROW h9             2.32 2.41 2.38 | gues
+us for a name: median 4412, tenth 3003, 99 of 100 38717
+us for a name: median 3665, tenth 2847, 99 of 100 7343
+real	0m2.074s
+real	0m12.010s
+idle for 5 s: processor time   0:57.06 to   1:01.13
+=== UVM_VMM_HALT_POLL=1000
+ROW h10            2.14 2.21 2.18 | gues
+us for a name: median 5773, tenth 3422, 99 of 100 23908
+us for a name: median 2925, tenth 2364, 99 of 100 11068
+real	0m1.527s
+real	0m11.255s

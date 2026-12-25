@@ -1,0 +1,84 @@
+== 44
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 49 s:  "disk": {"vol
+4308240 -rw-------  1 runner  staff  10786545664 Dec 25 12:20 base/disk.img
+"disk": 
+"disk": 10786545664
+ROW ab             3.73 3.82 3.71 | guest: start 2.747422 process-1 2.216078 init 2.482278 mounted 2.750842 services 2.765830 data 2.809965 agent start 2.815889 listen 2.824603 now 2.830427
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+root_device    10531688 2248396   8283292    22%   66421 4294900858    0%   /
+mkdir: /src: Read-only file system
+/bin/sh: /usr/local/x: Read-only file system
+
+real	0m0.531s
+user	0m0.005s
+sys	0m0.415s
+/dev/disk0s1 on / (hfs, local, noatime)
+/dev/disk0s1    10531688 2253588   8278100    22%   66424 4294900855    0%   /
+mount_virtiofs: failed to mount /src: Resource busy
+
+real	0m0.016s
+user	0m0.005s
+sys	0m0.012s
+/bin/sh: /src/t/fromroot: No such file or directory
+
+real	0m0.031s
+user	0m0.004s
+sys	0m0.027s
+drwxr-xr-x  2 root  wheel  68 Dec 25 12:21 /deep/er/folder
+cat: share/t/fromroot: No such file or directory
+BAD  a folder in /:  (not root)
+314572800 bytes transferred in 18.906943 secs (16637951 bytes/sec)
+hello
+c0a3b3eb8d5fbc73c6c1dc32dadcbb3c
+. .. .dockerenv .file 627672 -rw-------  1 runner  staff  10786874876 Dec 25 12:22
+vtblk: write to bad offset/size 42/1
+vtblk: write to bad offset/size 43/1
+kcboot: the check of the library cache's signature is on
+ok   the base is as it was
+=== the same VM again
+ROW ab             4.37 4.47 4.38 | guest: start 3.698851 process-1 2.921543 init 3.461445 mounted 3.702323 services 3.712135 data 3.762283 agent start 3.767820 listen 3.774938 now 3.778779
+ok   still there
+
+real	0m0.032s
+user	0m0.007s
+sys	0m0.023s
+/dev/disk0s1 on / (hfs, local, noatime)
+=== stopped hard, and again
+ROW ab             2.56 2.71 2.68 | guest: start 2.166164 process-1 1.702779 init 1.935328 mounted 2.169050 services 2.180916 data 2.233050 agent start 2.239930 listen 2.251784 now 2.261448
+hello
+
+real	0m0.109s
+user	0m0.007s
+sys	0m0.106s
+/src
+/src2
+/src3
+/dev/disk0s1 on / (hfs, local, noatime)
+ERROR: volume / is mounted with write access. Re-run with (-l) to freeze volume.
+=== a read-only layer
+ROW ac             4.24 4.38 4.33 | guest: start 3.268830 process-1 2.785437 init 2.930314 mounted 3.271369 services 3.283932 data 3.330374 agent start 3.335931 listen 3.343260 now 3.352644
+/dev/disk0s1 on /Volumes/lay (hfs, local)
+/Volumes/lay:
+.fseventsd
+dir
+
+/Volumes/lay/dir:
+f
+sub
+l
+poke
+t
+/dev/disk0s1 on /Volumes/lay (hfs, local)
+virtio-fs on /Volumes/lay/src (AppleVirtIOFS, nodev, nosuid)
+=== starts, with the free space and without
+ROW ad             3.09 3.20 3.16 | gues
+ROW ad             2.78 2.86 2.83 | gues
+ROW ad             3.08 3.16 3.13 | gues
+ROW ad             2.60 2.74 2.71 | gues
+ROW ad             2.60 2.79 2.75 | gues
+[exit 1 after 358 s]

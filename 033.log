@@ -1,0 +1,16 @@
+== 33
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 417 s:  "disk": {"vo
+ROW r              3.41 3.52 3.25 | guest: start 2.470631 process-1 1.984003 init 2.208823 mounted 2.474315 services 2.493333 data 2.540702 agent start 2.545555 listen 2.551995 now 2.561637
+ 239 good
+  11 cat: r: Stale NFS file handle
+ok   at last
+=== a log
+BAD  followed: line 1/line 2/line 3/line 4/line 5/line 6/line 7/line 8/line 9/line 10/line 11/line 12/line 13/line  (not line 1/line 2/line 3/line 4/line 5/line 6/line 7/line 8/line)
+ROW s              2.66 2.87 2.83 | guest: start 2.291138 process-1 1.810895 init 2.055064 mounted 2.293644 services 2.311048 data 2.377268 agent start 2.384650 listen 2.390023 now 2.401139
+876.113684 fs request 1 node 1, 62 bytes, ".uvm-settle:11f1ed3f4": error 2, 0 bytes of 128\r\n876.11
+876.777260 fs request 3 node 1, 56 bytes, "": error 0, 104 bytes of 104\r\n876.778639 fs request 3 n
+876.898207 fs request 1 node 1, 62 bytes, ".uvm-settle:14de9d2ec": error 2, 0 bytes of 128\r\n876.90
+[exit 1 after 551 s]

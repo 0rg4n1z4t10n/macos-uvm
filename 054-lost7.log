@@ -1,0 +1,21 @@
+== 54
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+make: `build/hostfs' is up to date.
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 27 s:  "disk": {"vol
+ROW ao1            2.89 2.98 2.94 | gues
+real	0m0.046s
+ok   what the guest wrote
+
+real	0m21.514s
+   20001
+b
+314572800 bytes transferred in 19.541144 secs (16097973 bytes/sec)
+
+real	0m0.111s
+/dev/disk0s1   8.0Gi   2.5Gi   5.5Gi    32%     86k  4.3G    0%   /
+ROW ao2            2.22 2.30 2.26 | gues
+real	0m0.056s
+ok   what the guest wrote
+ROW ao3            2.04 2.12 2.09 | gues
+real	0m0.062s
+ok   what the guest wrote

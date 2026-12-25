@@ -1,0 +1,61 @@
+== 35
+make: `build/hostfs' is up to date.
+ROW u              4.05 4.16 4.10 | guest: start 2.776195 process-1 2.203164 init 2.383796 mounted 2.777612 services 2.829779 data 2.875148 agent start 2.879368 listen 2.888737 now 2.896817
+kcboot: kext list 222462 bytes, was 4326396 (66 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+uvm-vmm: port 127.0.0.1:8080 -> 80
+uvm-vmm: port 127.0.0.1:49269 -> 81
+uvm-vmm: port 127.0.0.1:49270 -> 82
+=== read-only
+ok   read
+ok   changed
+ok   gone
+/bin/sh: /private/tmp/l/x: Read-only file system
+/bin/sh: /private/tmp/l/r: Read-only file system
+rm: /private/tmp/l/r: Read-only file system
+ro
+mkdir: /private/tmp/l/d: Read-only file system
+r
+ok   a program runs from it
+=== another case
+BAD  both names: one/two/two/two (not two/two/two/two)
+=== trees
+
+real	0m51.750s
+uvmctl: timed out
+ok   copied inside
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-35.sh: line 4: cd: share/back: No such file or directory
+BAD  through the VM's disk:  (not 607ca099e13d9aee0062170a63f351dd3d18ba476af84de7ee2e426f8380)
+=== speed
+209715200 bytes transferred in 7.849407 secs (26717330 bytes/sec)
+209715200 bytes transferred in 0.030324 secs (6915815855 bytes/sec)
+209715200 bytes transferred in 2.554768 secs (82087767 bytes/sec)
+209715200 bytes transferred in 0.069862 secs (3001849360 bytes/sec)
+
+real	0m22.355s
+    1001
+
+real	0m8.661s
+uvmctl: timed out
+290 operations on up to 3104669 bytes
+281 operations on up to 3145728 bytes
+297 operations on up to 3145728 bytes
+328 operations on up to 3137495 bytes
+=== a command's start, with folders and without
+two folders 189.1 ms
+none        176.3 ms
+== fs
+tests/test_fs.c:1033: CHECK failed: strcmp(a.text, want) == 0 && unlink(host("d/Foo.h")) == 0 && unlink(host("d/foo.h")) == 0
+fs failed: status 134
+== publish
+tests/test_publish.c:607: CHECK failed: i < 1000
+echo of 200 MB: 65 MB/s each way
+round trip 269 us
+publish failed: status 134
+== vsock
+  368 us per round trip, 1.70 interrupts, 0.18 notifications
+  900 open at once (tries refused by the host 0, by the guest 0), 27856 round trips, the slowest 344 ms
+vsock: all passed
+[exit 0 after 314 s]

@@ -1,0 +1,42 @@
+== 54
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 128 s:  "disk": {"vo
+ROW ao1            1.76 1.81 1.77 | gues
+real	0m0.036s
+ok   what the guest wrote
+
+real	0m21.656s
+   20001
+b
+314572800 bytes transferred in 17.364330 secs (18116034 bytes/sec)
+
+real	0m0.129s
+/dev/disk0s1   8.0Gi   2.5Gi   5.5Gi    32%     86k  4.3G    0%   /
+ROW ao2            2.23 2.33 2.31 | gues
+real	0m0.042s
+ok   what the guest wrote
+ROW ao3            1.98 2.06 2.03 | gues
+real	0m0.043s
+ok   what the guest wrote
+ROW ao4            1.85 1.94 1.92 | gues
+real	0m0.038s
+ok   what the guest wrote
+ROW ao1            1.84 1.96 1.90 | gues
+   20002
+20000
+b
+-rw-r--r--  1 root  wheel  314572800 Dec 25 13:42 big
+** Checking volume information.
+** The volume uvm appears to be OK.
+ok   the base is as it was
+ROW hb             4.02 4.09 3.88 | gues
+
+real	0m0.043s
+ok   a folder in /
+ROW hb             2.36 2.44 2.25 | gues
+
+real	0m0.030s
+ok   a folder in /
+[exit 1 after 627 s]

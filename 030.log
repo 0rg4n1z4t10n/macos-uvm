@@ -1,0 +1,17 @@
+== 30
+make: `build/hostfs' is up to date.
+ROW n              2.51 2.59 2.56 | guest: start 2.158233 process-1 1.731822 init 1.906201 mounted 2.162863 services 2.175928 data 2.242534 agent start 2.250393 listen 2.259932 now 2.266536
+=== changed in place
+ 395 good
+different:       52
+=== changed in place, longer and shorter
+ 827 good
+different:       89
+=== replaced
+ 458 good
+  84 cat: r: Stale NFS file handle
+different:       57
+=== nothing changes
+ 442 good
+different:        1
+[exit 0 after 39 s]

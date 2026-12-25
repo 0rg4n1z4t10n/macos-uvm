@@ -1,0 +1,76 @@
+== 31
+make: `build/hostfs' is up to date.
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 52 s:  "disk": {"vol
+ROW o              3.89 4.03 3.99 | guest: start 3.438334 process-1 2.928251 init 3.154350 mounted 3.442695 services 3.465253 data 3.533118 agent start 3.549254 listen 3.567669 now 3.583453
+=== 0 s after the change
+ok   a new file
+ok   same size
+ok   longer
+ok   shorter
+ok   appended
+ok   replaced
+ok   removed
+ok   made again
+ok   in a folder
+ok   another folder
+ok   no folder
+ok   a link
+ok   another link
+=== 0.1 s after the change
+ok   a new file
+ok   same size
+ok   longer
+ok   shorter
+ok   appended
+ok   replaced
+ok   removed
+ok   made again
+ok   in a folder
+ok   another folder
+ok   no folder
+ok   a link
+ok   another link
+=== replaced
+ 306 good
+  29 cat: r: Stale NFS file handle
+different:       57
+ok   at last
+=== changed in place
+ 465 good
+different:       59
+ok   at last
+=== a log that the host writes and the guest follows
+BAD  followed: line 1/line 2/line 3/line 4/line 5/line 6/line 7/line 8/line 9/line 10/line 11/line 12/line 13/line  (not line 1/line 2/line 3/line 4/line 5/line 6/line 7/line 8/line)
+=== an open file, changed and replaced
+ok   changed
+ok   replaced
+=== 300 files
+settled after 1.63 s
+ok   changed
+uvm-vmm: fs changes: 9 paths, 9 names and 0 contents passed on in 106.4 ms
+uvm-vmm: fs changes: 167 paths, 167 names and 0 contents passed on in 1032.2 ms
+uvm-vmm: fs changes: 125 paths, 125 names and 0 contents passed on in 708.7 ms
+=== 3000 files
+settled after 10.64 s
+ok   changed
+uvm-vmm: fs changes: 32 paths, 32 names and 0 contents passed on in 364.9 ms
+uvm-vmm: fs changes: 577 paths, 577 names and 0 contents passed on in 3935.1 ms
+uvm-vmm: fs changes: 2391 paths, 2391 names and 0 contents passed on in 12692.5 ms
+=== native publish tests
+tests/mac.sh:2:# The tests of what the VMM does with the host's files and sockets, on macOS: mac.sh [fs] [publish] [vsock]
+uvm-vmm: published port 86: the agent in the guest says: unknown op connect
+tests/test_publish.c:610: CHECK failed: sent < 60000000
+in_child(never)                    3.00 s
+test_waits_for_guest()             0.92 s
+echo of 200 MB: 77 MB/s each way
+round trip 243 us
+connection 597 us
+test_both_ways()                   3.41 s
+test_half_close()                  1.37 s
+test_refused()                     1.51 s
+test_guest_resets()                1.25 s
+test_client_resets()               1.08 s
+a server that doesn't read: 68.9 MB on their way
+tests/mac.sh: line 15:  1582 Abort trap: 6           "$out/$t"
+publish failed: status 134
+[exit 0 after 319 s]

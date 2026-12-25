@@ -1,0 +1,26 @@
+== 55
+make: `build/hostfs' is up to date.
+ROW ap             1.62 1.67 1.65 | gues
+data 1.376608 
+fdc1909aa93096e7816e429df004cc35
+9f31a645f9d7af2fbd0b0458a1c3d49e
+ROW ap             4.32 4.39 3.50 | gues
+checked 2.061775 -- data 2.107778 
+** The volume uvm was found corrupt and needs to be repaired.
+before-1     7073
+x
+93547cbdf0f649648e8193fe324c9dd6
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 21513 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- ${WEB:-${FIRST:-/bin/sh} -c true} > "$dir/ready.json" 2> "$dir/ready.err"
+ROW ap             - - - | guest: start 
+checked 2.061775 -- data 2.107778 
+uvmctl: cannot connect to vm-ap/vsock/connect: Connection refused
+uvmctl: cannot connect to vm-ap/vsock/connect: Connection refused
+uvmctl: cannot connect to vm-ap/vsock/connect: Connection refused
+uvmctl: cannot connect to vm-ap/vsock/connect: Connection refused
+ROW ap             1.60 1.66 1.64 | gues
+checked 1.324742 -- data 1.359476 
+** The volume uvm was found corrupt and needs to be repaired.
+before-1 before-2 ls: /usr/local/n3: No such file or directory
+       0
+x
+93547cbdf0f649648e8193fe324c9dd6

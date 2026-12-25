@@ -1,0 +1,154 @@
+== 40
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 59 s:  "disk": {"vol
+ROW y              2.67 2.89 2.85 | guest: start 1.598588 process-1 1.179535 init 1.319830 mounted 1.601521 services 1.613444 data 2.330412 agent start 2.338796 listen 2.346240 now 2.357478
+real	0m0.142s
+=== made
+13 x op 1, 27 x op 3, 10 x op 4, 1 x op 9, 10 x op 14, 10 x op 16, 1 x op 17, 20 x op 18, 10 x op 20, 10 x op 35, 
+20 node 12, 56 bytes, "": error 0, 0 bytes of 0
+18 node 12, 64 bytes, "": error 0, 0 bytes of 0
+1 node 4, 42 bytes, "9": error 2, 0 bytes of 128
+3 node 4, 56 bytes, "": error 0, 104 bytes of 104
+35 node 4, 58 bytes, "9": error 0, 144 bytes of 144
+18 node 13, 64 bytes, "": error 0, 0 bytes of 0
+3 node 13, 56 bytes, "": error 0, 104 bytes of 104
+14 node 13, 48 bytes, "": error 0, 16 bytes of 16
+4 node 13, 128 bytes, "": error 0, 104 bytes of 104
+16 node 13, 82 bytes, "": error 0, 8 bytes of 8
+20 node 13, 56 bytes, "": error 0, 0 bytes of 0
+18 node 13, 64 bytes, "": error 0, 0 bytes of 0
+1 node 4, 43 bytes, "10": error 2, 0 bytes of 128
+3 node 4, 56 bytes, "": error 0, 104 bytes of 104
+35 node 4, 59 bytes, "10": error 0, 144 bytes of 144
+18 node 14, 64 bytes, "": error 0, 0 bytes of 0
+3 node 14, 56 bytes, "": error 0, 104 bytes of 104
+14 node 14, 48 bytes, "": error 0, 16 bytes of 16
+4 node 14, 128 bytes, "": error 0, 104 bytes of 104
+16 node 14, 83 bytes, "": error 0, 8 bytes of 8
+20 node 14, 56 bytes, "": error 0, 0 bytes of 0
+18 node 14, 64 bytes, "": error 0, 0 bytes of 0
+real	0m0.869s
+=== copied
+44 x op 1, 360 x op 3, 83 x op 4, 1 x op 9, 20 x op 14, 10 x op 15, 10 x op 16, 34 x op 17, 30 x op 18, 20 x op 20, 41 x op 22, 22 x op 23, 6 x op 27, 2 x op 28, 6 x op 29, 6 x op 30, 10 x op 35, 10 x op 46, 
+4 node 35, 128 bytes, "": error 0, 104 bytes of 104
+22 node 25, 69 bytes, "com.apple.quarantine": error 93, 0 bytes of 382
+3 node 25, 56 bytes, "": error 0, 104 bytes of 104
+22 node 25, 71 bytes, "com.apple.ResourceFork": error 93, 0 bytes of 8
+23 node 35, 48 bytes, "": error 0, 8 bytes of 8
+23 node 25, 48 bytes, "": error 0, 8 bytes of 8
+3 node 35, 56 bytes, "": error 0, 104 bytes of 104
+3 node 35, 56 bytes, "": error 0, 104 bytes of 104
+3 node 35, 56 bytes, "": error 0, 104 bytes of 104
+4 node 35, 128 bytes, "": error 0, 104 bytes of 104
+20 node 35, 56 bytes, "": error 0, 0 bytes of 0
+18 node 35, 64 bytes, "": error 0, 0 bytes of 0
+20 node 25, 56 bytes, """: error 0, 0 bytes of 0
+18 node 25, 64 bytes, """: error 0, 0 bytes of 0
+1 node 16, 42 bytes, "5": error 2, 0 bytes of 128
+3 node 16, 56 bytes, "": error 0, 104 bytes of 104
+1 node 16, 42 bytes, "5": error 2, 0 bytes of 128
+3 node 26, 56 bytes, "": error 0, 104 bytes of 104
+14 node 26, 48 bytes, "": error 0, 16 bytes of 16
+3 node 26, 56 bytes, "": error 0, 104 bytes of 104
+3 node 16, 56 bytes, "": error 0, 104 bytes of 104
+1 node 16, 42 bytes, "5": error 2, 0 bytes of 128
+3 node 16, 56 bytes, "": error 0, 104 bytes of 104
+35 node 16, 58 bytes, "5": error 0, 144 bytes of 144
+18 node 36, 64 bytes, "": error 0, 0 bytes of 0
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+14 node 36, 48 bytes, "": error 0, 16 bytes of 16
+17 node 1, 40 bytes, "": error 0, 80 bytes of 80
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+4 node 36, 128 bytes, "": error 0, 104 bytes of 104
+3 node 26, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+4 node 36, 128 bytes, "": error 0, 104 bytes of 104
+22 node 26, 69 bytes, "com.apple.quarantine": error 93, 0 bytes of 382
+17 node 1, 40 bytes, "": error 0, 80 bytes of 80
+17 node 1, 40 bytes, "": error 0, 80 bytes of 80
+46 node 26, 64 bytes, "": error 0, 8 bytes of 8
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+15 node 26, 80 bytes, "": error 0, 2 bytes of 2
+4 node 36, 128 bytes, "": error 0, 104 bytes of 104
+16 node 36, 82 bytes, "": error 0, 8 bytes of 8
+4 node 36, 128 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+4 node 36, 128 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+4 node 36, 128 bytes, "": error 0, 104 bytes of 104
+3 node 26, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+4 node 36, 128 bytes, "": error 0, 104 bytes of 104
+22 node 26, 69 bytes, "com.apple.quarantine": error 93, 0 bytes of 382
+3 node 26, 56 bytes, "": error 0, 104 bytes of 104
+22 node 26, 71 bytes, "com.apple.ResourceFork": error 93, 0 bytes of 8
+23 node 36, 48 bytes, "": error 0, 8 bytes of 8
+23 node 26, 48 bytes, "": error 0, 8 bytes of 8
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+3 node 36, 56 bytes, "": error 0, 104 bytes of 104
+4 node 36, 128 bytes, "": error 0, 104 bytes of 104
+20 node 36, 56 bytes, "": error 0, 0 bytes of 0
+18 node 36, 64 bytes, "": error 0, 0 bytes of 0
+20 node 26, 56 bytes, "#": error 0, 0 bytes of 0
+18 node 26, 64 bytes, "#": error 0, 0 bytes of 0
+real	0m0.057s
+=== read
+1 x op 1, 15 x op 3, 10 x op 14, 2 x op 17, 10 x op 18, 10 x op 20, 1 x op 27, 2 x op 28, 1 x op 29, 1 x op 30, 
+20 node 19, 56 bytes, "+": error 0, 0 bytes of 0
+18 node 19, 64 bytes, "+": error 0, 0 bytes of 0
+3 node 18, 56 bytes, "": error 0, 104 bytes of 104
+14 node 18, 48 bytes, "": error 0, 16 bytes of 16
+20 node 18, 56 bytes, ",": error 0, 0 bytes of 0
+18 node 18, 64 bytes, ",": error 0, 0 bytes of 0
+3 node 22, 56 bytes, "": error 0, 104 bytes of 104
+14 node 22, 48 bytes, "": error 0, 16 bytes of 16
+20 node 22, 56 bytes, "-": error 0, 0 bytes of 0
+18 node 22, 64 bytes, "-": error 0, 0 bytes of 0
+3 node 17, 56 bytes, "": error 0, 104 bytes of 104
+14 node 17, 48 bytes, "": error 0, 16 bytes of 16
+20 node 17, 56 bytes, ".": error 0, 0 bytes of 0
+18 node 17, 64 bytes, ".": error 0, 0 bytes of 0
+real	0m0.203s
+=== copied to the VM's disk
+1 x op 1, 71 x op 3, 10 x op 14, 14 x op 17, 10 x op 18, 10 x op 20, 41 x op 22, 11 x op 23, 2 x op 27, 2 x op 28, 2 x op 29, 2 x op 30, 10 x op 46, 
+22 node 25, 69 bytes, "com.apple.quarantine": error 93, 0 bytes of 382
+17 node 1, 40 bytes, "": error 0, 80 bytes of 80
+46 node 25, 64 bytes, "": error 0, 8 bytes of 8
+3 node 25, 56 bytes, "": error 0, 104 bytes of 104
+22 node 25, 69 bytes, "com.apple.quarantine": error 93, 0 bytes of 382
+3 node 25, 56 bytes, "": error 0, 104 bytes of 104
+22 node 25, 71 bytes, "com.apple.ResourceFork": error 93, 0 bytes of 8
+23 node 25, 48 bytes, "": error 0, 8 bytes of 8
+20 node 25, 56 bytes, "9": error 0, 0 bytes of 0
+18 node 25, 64 bytes, "9": error 0, 0 bytes of 0
+3 node 26, 56 bytes, "": error 0, 104 bytes of 104
+14 node 26, 48 bytes, "": error 0, 16 bytes of 16
+3 node 26, 56 bytes, "": error 0, 104 bytes of 104
+3 node 26, 56 bytes, "": error 0, 104 bytes of 104
+22 node 26, 69 bytes, "com.apple.quarantine": error 93, 0 bytes of 382
+17 node 1, 40 bytes, "": error 0, 80 bytes of 80
+46 node 26, 64 bytes, "": error 0, 8 bytes of 8
+3 node 26, 56 bytes, "": error 0, 104 bytes of 104
+22 node 26, 69 bytes, "com.apple.quarantine": error 93, 0 bytes of 382
+3 node 26, 56 bytes, "": error 0, 104 bytes of 104
+22 node 26, 71 bytes, "com.apple.ResourceFork": error 93, 0 bytes of 8
+23 node 26, 48 bytes, "": error 0, 8 bytes of 8
+20 node 26, 56 bytes, ":": error 0, 0 bytes of 0
+18 node 26, 64 bytes, ":": error 0, 0 bytes of 0
+[exit 1 after 126 s]

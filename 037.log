@@ -1,0 +1,62 @@
+== 37
+make: `build/hostfs' is up to date.
+ROW w              2.27 2.34 2.30 | guest: start 1.878745 process-1 1.505548 init 1.650977 mounted 1.881880 services 1.897459 data 1.942970 agent start 1.947974 listen 1.955323 now 1.965288
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+uvm-vmm: port 127.0.0.1:8080 -> 80
+uvm-vmm: port 127.0.0.1:49833 -> 81
+uvm-vmm: port 127.0.0.1:49834 -> 82
+=== read-only
+ok   read
+ok   changed
+ok   gone
+/bin/sh: /private/tmp/l/x: Read-only file system
+/bin/sh: /private/tmp/l/r: Read-only file system
+rm: /private/tmp/l/r: Read-only file system
+ro
+mkdir: /private/tmp/l/d: Read-only file system
+r
+ok   a program runs from it
+=== another case
+ok   both names
+=== trees
+
+real	0m29.407s
+
+real	0m8.819s
+uvmctl: timed out
+ok   copied inside
+BAD  through the VM's disk: 0d56f4d9620b804aaa98cb75622d1e49c646ccf610c513a88ddf4ac0d8c7adcc (not f21bd2716669cdee1e0b0d5463aa85bef612e46353202ed3804e66c82c23)
+=== speed
+209715200 bytes transferred in 8.611395 secs (24353220 bytes/sec)
+209715200 bytes transferred in 0.062894 secs (3334422997 bytes/sec)
+209715200 bytes transferred in 2.288770 secs (91627905 bytes/sec)
+209715200 bytes transferred in 0.036932 secs (5678414383 bytes/sec)
+
+real	0m22.273s
+    1001
+
+real	0m9.276s
+uvmctl: timed out
+348 operations on up to 3116439 bytes
+328 operations on up to 3145728 bytes
+296 operations on up to 3145728 bytes
+355 operations on up to 3145728 bytes
+=== a command's start, with folders and without
+two folders 169.3 ms
+none        143.9 ms
+== fs
+test_watch                         6.38 s
+  45056 open files
+test_most_files                    0.69 s
+== publish
+echo of 200 MB: 71 MB/s each way
+round trip 254 us
+test_publish: ok
+== vsock
+  197 us per round trip, 1.66 interrupts, 0.14 notifications
+  900 open at once (tries refused by the host 7, by the guest 0), 28243 round trips, the slowest 252 ms
+vsock: all passed
+[exit 0 after 269 s]

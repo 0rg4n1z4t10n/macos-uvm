@@ -1,0 +1,108 @@
+== 56
+make: `build/hostfs' is up to date.
+ROW ap             2.81 2.92 2.89 | gues
+mounted 2.434851 -- data 2.501250 
+root_device on / (hfs, local, read-only)
+fdc1909aa93096e7816e429df004cc35
+real	0m0.501s
+/dev/disk0s1 on / (hfs, local, journaled, noatime)
+fdc1909aa93096e7816e429df004cc35
+ROW ap             4.06 4.17 4.13 | gues
+mounted 3.652334 checked 3.664851 -- data 3.722941 
+root_device on / (hfs, local, read-only, journaled)
+482b0004800020004846534a00082cea
+** Checking extents overflow file.
+** Checking catalog file.
+** Checking multi-linked files.
+** Checking catalog hierarchy.
+** Checking extended attributes file.
+** Checking volume bitmap.
+** Checking volume information.
+** The volume uvm appears to be OK.
+     200
+     200
+/dev/disk0s1 on / (hfs, local, journaled, noatime)
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 13989 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- ${WEB:-${FIRST:-/bin/sh} -c true} > "$dir/ready.json" 2> "$dir/ready.err"
+ROW ap             - - - | guest: start 
+mounted 3.652334 checked 3.664851 -- data 3.722941 
+DIDN'T START
+kcboot: the wait for the clock's driver taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+kcboot: preheat_min_bytes = 262144
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2532 bytes
+vtblk: write to bad offset/size 40/1
+vtblk: write to bad offset/size 41/1
+vtblk: write to bad offset/size 42/1
+vtblk: write to bad offset/size 43/1
+kcboot: the check of the library cache's signature is on
+uvmctl: cannot connect to vm-ap/vsock/connect: Connection refused
+uvmctl: cannot connect to vm-ap/vsock/connect: Connection refused
+uvmctl: cannot connect to vm-ap/vsock/connect: Connection refused
+ROW ap             3.91 4.08 4.05 | gues
+mounted 3.444686 checked 3.455777 -- data 3.549020 
+root_device on / (hfs, local, read-only, journaled)
+482b0004800020004846534a00082cea
+** Checking extents overflow file.
+** Checking catalog file.
+** Checking multi-linked files.
+** Checking catalog hierarchy.
+** Checking extended attributes file.
+** Checking volume bitmap.
+** Checking volume information.
+** The volume uvm appears to be OK.
+     400
+ls: /usr/local/n3: No such file or directory
+       0
+/dev/disk0s1 on / (hfs, local, journaled, noatime)
+ROW ap             3.47 3.59 3.50 | gues
+mounted 2.893254 checked 2.903056 -- data 2.971017 
+root_device on / (hfs, local, read-only, journaled)
+482b0004800020004846534a00082cea
+** Checking extents overflow file.
+** Checking catalog file.
+** Checking multi-linked files.
+** Checking catalog hierarchy.
+** Checking extended attributes file.
+** Checking volume bitmap.
+** Checking volume information.
+** The volume uvm appears to be OK.
+     600
+     200
+/dev/disk0s1 on / (hfs, local, journaled, noatime)
+ROW ap             4.10 4.26 3.80 | gues
+mounted 3.114310 checked 3.125686 -- data 3.210505 
+root_device on / (hfs, local, read-only, journaled)
+482b0004800020004846534a00082cea
+** Checking extents overflow file.
+** Checking catalog file.
+** Checking multi-linked files.
+** Checking catalog hierarchy.
+** Checking extended attributes file.
+** Checking volume bitmap.
+** Checking volume information.
+** The volume uvm appears to be OK.
+     800
+     200
+/dev/disk0s1 on / (hfs, local, journaled, noatime)
+b'\n\x00\x00\x00\x02{}'
+a VM is still running
+16106 /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -
+after a shutdown
+ROW ap             2.97 3.10 3.07 | gues
+mounted 2.524436 checked 2.536942 -- data 2.613264 
+root_device on / (hfs, local, read-only, journaled)
+last
+482b0004800021004846534a00082cea
+** Checking extents overflow file.
+** Checking catalog file.
+** Checking multi-linked files.
+** Checking catalog hierarchy.
+** Checking extended attributes file.
+** Checking volume bitmap.
+** Checking volume information.
+** The volume uvm appears to be OK.
+93547cbdf0f649648e8193fe324c9dd6
+[exit 1 after 214 s]

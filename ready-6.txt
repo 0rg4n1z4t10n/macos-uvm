@@ -1,0 +1,40 @@
+ready at Fri Dec 25 12:18:26 UTC 2026
+HOST macOS 15.8.3, Macmini6,2, serial C02J5C49G1HW, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Fri Dec 25 12:15:19 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC ea:ab:6d:1d:4b:da, gateway MAC 16:9d:99:f7:d2:64, public address 13.105.117.57
+ab {"host_time": 1798201305.865803, "t": 3.7273, "t_connected": 3.7232, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2815889052, "listenNs": 2824602617, "nowNs": 2830426867}}
+ab {"command_ms": 95.6, "status": 0, "t": 3.8237}
+ab {"host_time": 1798201413.665842, "t": 4.3697, "t_connected": 4.3664, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3767820098, "listenNs": 3774937740, "nowNs": 3778778751}}
+ab {"command_ms": 96.6, "status": 0, "t": 4.468}
+ab {"host_time": 1798201423.019947, "t": 2.5579, "t_connected": 2.5545, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2239929787, "listenNs": 2251784090, "nowNs": 2261448360}}
+ab {"command_ms": 153.7, "status": 0, "t": 2.7127}
+ac {"host_time": 1798201440.34428, "t": 4.2432, "t_connected": 4.2383, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3335930751, "listenNs": 3343260305, "nowNs": 3352644044}}
+ac {"command_ms": 140.8, "status": 0, "t": 4.3849}
+ad {"host_time": 1798201450.084977, "t": 3.0949, "t_connected": 3.0874, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2742313444, "listenNs": 2752844362, "nowNs": 2764302933}}
+ad {"command_ms": 106.6, "status": 0, "t": 3.2024}
+ad {"host_time": 1798201455.218545, "t": 2.7773, "t_connected": 2.7674, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2461489228, "listenNs": 2469668304, "nowNs": 2485391471}}
+ad {"command_ms": 83.3, "status": 0, "t": 2.8614}
+ad {"host_time": 1798201460.577263, "t": 3.0814, "t_connected": 3.0728, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2762232633, "listenNs": 2775959708, "nowNs": 2799646485}}
+ad {"command_ms": 81.6, "status": 0, "t": 3.1639}
+ad {"host_time": 1798201465.446303, "t": 2.5966, "t_connected": 2.5938, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2324876716, "listenNs": 2334979801, "nowNs": 2340945680}}
+ad {"command_ms": 142.9, "status": 0, "t": 2.7404}
+ad {"host_time": 1798201470.4923, "t": 2.6042, "t_connected": 2.5888, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2156024790, "listenNs": 2163019381, "nowNs": 2305603035}}
+ad {"command_ms": 181.5, "status": 0, "t": 2.7866}
+ae1 {"host_time": 1798201623.712444, "t": 5.5561, "t_connected": 5.4974, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 4924304808, "listenNs": 4933613655, "nowNs": 4999964375}}
+ae1 {"command_ms": 369.6, "status": 0, "t": 5.9285}
+ae2 {"host_time": 1798201642.681089, "t": 4.714, "t_connected": 4.7059, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3057005333, "listenNs": 3068542750, "nowNs": 3080041166}}
+ae2 {"command_ms": 89.7, "status": 0, "t": 4.8048}
+ae3 {"host_time": 1798201650.529322, "t": 2.8788, "t_connected": 2.8737, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2524936713, "listenNs": 2532964200, "nowNs": 2541403823}}
+ae3 {"command_ms": 111.8, "status": 0, "t": 2.9917}
+ae4 {"host_time": 1798201663.770624, "t": 3.4263, "t_connected": 3.4156, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3032854153, "listenNs": 3037725653, "nowNs": 3095259045}}
+ae4 {"command_ms": 82.1, "status": 0, "t": 3.6549}
+af {"host_time": 1798201672.458783, "t": 3.2404, "t_connected": 3.2359, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2767106684, "listenNs": 2773896668, "nowNs": 2784360083}}
+af {"command_ms": 103.2, "status": 0, "t": 3.3452}
+ag1 {"host_time": 1798201818.024013, "t": 2.412, "t_connected": 2.4091, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2064152000, "listenNs": 2072613342, "nowNs": 2076505023}}
+ag1 {"command_ms": 77.4, "status": 0, "t": 2.49}
+ag2 {"host_time": 1798201826.78989, "t": 2.3044, "t_connected": 2.3003, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2025575736, "listenNs": 2030796093, "nowNs": 2038675743}}
+ag2 {"command_ms": 78.6, "status": 0, "t": 2.3843}
+ag3 {"host_time": 1798201835.874915, "t": 4.2616, "t_connected": 4.2568, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3966587748, "listenNs": 3995947345, "nowNs": 4002554384}}
+ag3 {"command_ms": 522.1, "status": 0, "t": 4.7847}
+ag4 {"host_time": 1798201848.953434, "t": 3.742, "t_connected": 3.7383, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3057366335, "listenNs": 3103525917, "nowNs": 3113678070}}
+ag4 {"command_ms": 136.5, "status": 0, "t": 3.8795}
+ah {"host_time": 1798201856.411998, "t": 2.5858, "t_connected": 2.5833, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2268536278, "listenNs": 2273439678, "nowNs": 2280911422}}
+ah {"command_ms": 100.8, "status": 0, "t": 2.6875}

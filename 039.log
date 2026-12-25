@@ -1,0 +1,278 @@
+== 39
+make: `build/hostfs' is up to date.
+patching file 'hv/src/lib/pci_virtio_fs.c'
+declare -x ACTIONS_ORCHESTRATION_ID="ec4d07d1-3067-8d80-8b32-771265d3dd4b.ports.session._0"
+declare -x ACTIONS_RUNNER_ACTION_ARCHIVE_CACHE="/Users/runner/actionarchivecache"
+declare -x AGENT_TOOLSDIRECTORY="/Users/runner/hostedtoolcache"
+declare -x ANDROID_HOME="/Users/runner/Library/Android/sdk"
+declare -x ANDROID_NDK="/Users/runner/Library/Android/sdk/ndk/27.3.13750724"
+declare -x ANDROID_NDK_HOME="/Users/runner/Library/Android/sdk/ndk/27.3.13750724"
+declare -x ANDROID_NDK_LATEST_HOME="/Users/runner/Library/Android/sdk/ndk/29.0.14206865"
+declare -x ANDROID_NDK_ROOT="/Users/runner/Library/Android/sdk/ndk/27.3.13750724"
+declare -x ANDROID_SDK_ROOT="/Users/runner/Library/Android/sdk"
+declare -x BOOTSTRAP_HASKELL_INSTALL_NO_STACK_HOOK="1"
+declare -x BOOTSTRAP_HASKELL_NONINTERACTIVE="1"
+declare -x CHROMEWEBDRIVER="/usr/local/share/chromedriver-mac-x64"
+declare -x CI="true"
+declare -x DOTNET_MULTILEVEL_LOOKUP="0"
+declare -x DOTNET_NOLOGO="1"
+declare -x DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1"
+declare -x EDGEWEBDRIVER="/usr/local/share/edge_driver"
+declare -x ENABLE_RUNNER_TRACING="true"
+declare -x FW="/Users/runner/work/macos-uvm/macos-uvm/out/bins"
+declare -x GECKOWEBDRIVER="/usr/local/opt/geckodriver/bin"
+declare -x GITHUB_ACTION="__run_2"
+declare -x GITHUB_ACTIONS="true"
+declare -x GITHUB_ACTION_REF=""
+declare -x GITHUB_ACTION_REPOSITORY=""
+declare -x GITHUB_ACTOR="4g3nts"
+declare -x GITHUB_ACTOR_ID="370939108"
+declare -x GITHUB_API_URL="https://api.github.com"
+declare -x GITHUB_ARTIFACTS="/Users/runner/work/_temp/_runner_file_commands/artifacts_1624e153-6782-48fd-80c4-fc8d7dfbe3ed"
+declare -x GITHUB_ARTIFACTS_LIST="/Users/runner/work/_temp/_runner_file_commands/artifacts_list_1624e153-6782-48fd-80c4-fc8d7dfbe3ed"
+declare -x GITHUB_BASE_REF=""
+declare -x GITHUB_ENV="/Users/runner/work/_temp/_runner_file_commands/set_env_1624e153-6782-48fd-80c4-fc8d7dfbe3ed"
+declare -x GITHUB_EVENT_NAME="push"
+declare -x GITHUB_EVENT_PATH="/Users/runner/work/_temp/_github_workflow/event.json"
+declare -x GITHUB_GRAPHQL_URL="https://api.github.com/graphql"
+declare -x GITHUB_HEAD_REF=""
+declare -x GITHUB_JOB="session"
+declare -x GITHUB_OUTPUT="/Users/runner/work/_temp/_runner_file_commands/set_output_1624e153-6782-48fd-80c4-fc8d7dfbe3ed"
+declare -x GITHUB_PATH="/Users/runner/work/_temp/_runner_file_commands/add_path_1624e153-6782-48fd-80c4-fc8d7dfbe3ed"
+declare -x GITHUB_REF="refs/heads/claude/project-thread-41damb"
+declare -x GITHUB_REF_NAME="claude/project-thread-41damb"
+declare -x GITHUB_REF_PROTECTED="false"
+declare -x GITHUB_REF_TYPE="branch"
+declare -x GITHUB_REPOSITORY="0rg4n1z4t10n/macos-uvm"
+declare -x GITHUB_REPOSITORY_ID="1507923524"
+declare -x GITHUB_REPOSITORY_OWNER="0rg4n1z4t10n"
+declare -x GITHUB_REPOSITORY_OWNER_ID="58446434"
+declare -x GITHUB_RETENTION_DAYS="90"
+declare -x GITHUB_RUN_ATTEMPT="4"
+declare -x GITHUB_RUN_ID="51740907341"
+declare -x GITHUB_RUN_NUMBER="1"
+declare -x GITHUB_SERVER_URL="https://github.com"
+declare -x GITHUB_SHA="0562b0d325a17a2d0b43206ca1af13a1a1dd3758"
+declare -x GITHUB_STATE="/Users/runner/work/_temp/_runner_file_commands/save_state_1624e153-6782-48fd-80c4-fc8d7dfbe3ed"
+declare -x GITHUB_STEP_SUMMARY="/Users/runner/work/_temp/_runner_file_commands/step_summary_1624e153-6782-48fd-80c4-fc8d7dfbe3ed"
+declare -x GITHUB_TRIGGERING_ACTOR="github-actions[bot]"
+declare -x GITHUB_WORKFLOW="Ports and folders on a Mac"
+declare -x GITHUB_WORKFLOW_REF="0rg4n1z4t10n/macos-uvm/.github/workflows/ports.yml@refs/heads/claude/project-thread-41damb"
+declare -x GITHUB_WORKFLOW_SHA="0562b0d325a17a2d0b43206ca1af13a1a1dd3758"
+declare -x GITHUB_WORKSPACE="/Users/runner/work/macos-uvm/macos-uvm"
+declare -x GOROOT_1_25_X64="/Users/runner/hostedtoolcache/go/1.25.14/x64"
+declare -x GOROOT_1_26_X64="/Users/runner/hostedtoolcache/go/1.26.12/x64"
+declare -x GOROOT_1_27_X64="/Users/runner/hostedtoolcache/go/1.27.5/x64"
+declare -x HOME="/Users/runner"
+declare -x HOMEBREW_CASK_OPTS="--no-quarantine"
+declare -x HOMEBREW_NO_AUTO_UPDATE="1"
+declare -x HOMEBREW_NO_INSTALL_CLEANUP="1"
+declare -x ImageOS="macos15"
+declare -x ImageVersion="20261215.0925.1"
+declare -x JAVA_HOME="/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-100000002.0/x64/Contents/Home/"
+declare -x JAVA_HOME_11_X64="/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/11.0.33-100000001/x64/Contents/Home/"
+declare -x JAVA_HOME_17_X64="/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/x64/Contents/Home/"
+declare -x JAVA_HOME_21_X64="/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-100000002.0/x64/Contents/Home/"
+declare -x JAVA_HOME_25_X64="/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0/x64/Contents/Home/"
+declare -x LANG="en_US.UTF-8"
+declare -x LC_ALL="en_US.UTF-8"
+declare -x LC_CTYPE="en_US.UTF-8"
+declare -x LIVE_DIR="vmm/ports"
+declare -x LIVE_NAME="ports"
+declare -x LOGNAME="runner"
+declare -x NUNIT3_PATH="/Library/Developer/nunit/3.6.0"
+declare -x NUNIT_BASE_PATH="/Library/Developer/nunit"
+declare -x OLDPWD="/Users/runner/work/macos-uvm/macos-uvm/out"
+declare -x OSXKVM="/Users/runner/work/macos-uvm/macos-uvm/osx-kvm"
+declare -x OSXKVM_COMMIT="4c378a4b5e0b219783683012bec680325eb40719"
+declare -x OUT="/Users/runner/work/macos-uvm/macos-uvm/out"
+declare -x PARALLELS_DMG_URL="https://download.parallels.com/desktop/v26/26.4.0-57513/ParallelsDesktop-26.4.0-57513.dmg"
+declare -x PATH="/usr/local/opt/rustup/bin:/usr/local/lib/ruby/gems/3.3.0/bin:/usr/local/opt/ruby@3.3/bin:/usr/local/opt/pipx_bin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/.yarn/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools"
+declare -x PIPX_BIN_DIR="/usr/local/opt/pipx_bin"
+declare -x PIPX_HOME="/usr/local/opt/pipx"
+declare -x PWD="/Users/runner/work/macos-uvm/macos-uvm/out"
+declare -x RCT_NO_LAUNCH_PACKAGER="1"
+declare -x RUNNER_ARCH="X64"
+declare -x RUNNER_ENVIRONMENT="github-hosted"
+declare -x RUNNER_NAME="GitHub Actions 1000013015"
+declare -x RUNNER_OS="macOS"
+declare -x RUNNER_TEMP="/Users/runner/work/_temp"
+declare -x RUNNER_TOOL_CACHE="/Users/runner/hostedtoolcache"
+declare -x RUNNER_TRACKING_ID="github_f8c31ed9-eed2-4c6f-8075-2cdb52d462ce"
+declare -x RUNNER_WORKSPACE="/Users/runner/work/macos-uvm"
+declare -x SHELL="/bin/bash"
+declare -x SHLVL="3"
+declare -x SSH_AUTH_SOCK="/private/tmp/com.apple.launchd.NPwgn9VpyC/Listeners"
+declare -x TMPDIR="/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/"
+declare -x USER="runner"
+declare -x VCPKG_INSTALLATION_ROOT="/usr/local/share/vcpkg"
+declare -x VMM_CORE="/Users/runner/work/macos-uvm/macos-uvm/out/vt/hv/build/uvm-vmm-core"
+declare -x VM_ASSETS="/usr/local/opt/runner/scripts"
+declare -x XCODE_16_DEVELOPER_DIR="/Applications/Xcode_16.4.app/Contents/Developer"
+declare -x XCODE_26_DEVELOPER_DIR="/Applications/Xcode_26.3.app/Contents/Developer"
+declare -x XPC_FLAGS="0x0"
+declare -x XPC_SERVICE_NAME="0"
+declare -x __CF_USER_TEXT_ENCODING="0x1F5:0x0:0x0"
+=== a thread that is woken
+us for a name: median 5403, tenth 4056, 99 of 100 37431
+real	0m9.113s
+user	0m0.063s
+=== T_SPIN=100
+us for a name: median 3902, tenth 2751, 99 of 100 27159
+real	0m4.516s
+user	0m0.024s
+real	0m40.245s
+user	0m0.058s
+real	0m2.902s
+user	0m0.005s
+=== T_SPIN=1000
+us for a name: median 3223, tenth 2549, 99 of 100 44195
+real	0m6.756s
+user	0m0.034s
+real	0m45.380s
+user	0m0.067s
+=== T_INLINE=1
+us for a name: median 3694, tenth 2895, 99 of 100 38189
+real	0m7.824s
+user	0m0.042s
+=== T_INLINE=1 T_SPIN=1000
+us for a name: median 2757, tenth 2240, 99 of 100 29639
+real	0m6.087s
+user	0m0.031s
+real	0m39.803s
+user	0m0.058s
+real	0m3.925s
+user	0m0.009s
+declare -x ACTIONS_ORCHESTRATION_ID="ec4d07d1-3067-8d80-8b32-771265d3dd4b.ports.session._0"
+declare -x ACTIONS_RUNNER_ACTION_ARCHIVE_CACHE="/Users/runner/actionarchivecache"
+declare -x AGENT_TOOLSDIRECTORY="/Users/runner/hostedtoolcache"
+declare -x ANDROID_HOME="/Users/runner/Library/Android/sdk"
+declare -x ANDROID_NDK="/Users/runner/Library/Android/sdk/ndk/27.3.13750724"
+declare -x ANDROID_NDK_HOME="/Users/runner/Library/Android/sdk/ndk/27.3.13750724"
+declare -x ANDROID_NDK_LATEST_HOME="/Users/runner/Library/Android/sdk/ndk/29.0.14206865"
+declare -x ANDROID_NDK_ROOT="/Users/runner/Library/Android/sdk/ndk/27.3.13750724"
+declare -x ANDROID_SDK_ROOT="/Users/runner/Library/Android/sdk"
+declare -x BOOTSTRAP_HASKELL_INSTALL_NO_STACK_HOOK="1"
+declare -x BOOTSTRAP_HASKELL_NONINTERACTIVE="1"
+declare -x CHROMEWEBDRIVER="/usr/local/share/chromedriver-mac-x64"
+declare -x CI="true"
+declare -x DOTNET_MULTILEVEL_LOOKUP="0"
+declare -x DOTNET_NOLOGO="1"
+declare -x DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1"
+declare -x EDGEWEBDRIVER="/usr/local/share/edge_driver"
+declare -x ENABLE_RUNNER_TRACING="true"
+declare -x FW="/Users/runner/work/macos-uvm/macos-uvm/out/bins"
+declare -x GECKOWEBDRIVER="/usr/local/opt/geckodriver/bin"
+declare -x GITHUB_ACTION="__run_2"
+declare -x GITHUB_ACTIONS="true"
+declare -x GITHUB_ACTION_REF=""
+declare -x GITHUB_ACTION_REPOSITORY=""
+declare -x GITHUB_ACTOR="4g3nts"
+declare -x GITHUB_ACTOR_ID="370939108"
+declare -x GITHUB_API_URL="https://api.github.com"
+declare -x GITHUB_ARTIFACTS="/Users/runner/work/_temp/_runner_file_commands/artifacts_1624e153-6782-48fd-80c4-fc8d7dfbe3ed"
+declare -x GITHUB_ARTIFACTS_LIST="/Users/runner/work/_temp/_runner_file_commands/artifacts_list_1624e153-6782-48fd-80c4-fc8d7dfbe3ed"
+declare -x GITHUB_BASE_REF=""
+declare -x GITHUB_ENV="/Users/runner/work/_temp/_runner_file_commands/set_env_1624e153-6782-48fd-80c4-fc8d7dfbe3ed"
+declare -x GITHUB_EVENT_NAME="push"
+declare -x GITHUB_EVENT_PATH="/Users/runner/work/_temp/_github_workflow/event.json"
+declare -x GITHUB_GRAPHQL_URL="https://api.github.com/graphql"
+declare -x GITHUB_HEAD_REF=""
+declare -x GITHUB_JOB="session"
+declare -x GITHUB_OUTPUT="/Users/runner/work/_temp/_runner_file_commands/set_output_1624e153-6782-48fd-80c4-fc8d7dfbe3ed"
+declare -x GITHUB_PATH="/Users/runner/work/_temp/_runner_file_commands/add_path_1624e153-6782-48fd-80c4-fc8d7dfbe3ed"
+declare -x GITHUB_REF="refs/heads/claude/project-thread-41damb"
+declare -x GITHUB_REF_NAME="claude/project-thread-41damb"
+declare -x GITHUB_REF_PROTECTED="false"
+declare -x GITHUB_REF_TYPE="branch"
+declare -x GITHUB_REPOSITORY="0rg4n1z4t10n/macos-uvm"
+declare -x GITHUB_REPOSITORY_ID="1507923524"
+declare -x GITHUB_REPOSITORY_OWNER="0rg4n1z4t10n"
+declare -x GITHUB_REPOSITORY_OWNER_ID="58446434"
+declare -x GITHUB_RETENTION_DAYS="90"
+declare -x GITHUB_RUN_ATTEMPT="4"
+declare -x GITHUB_RUN_ID="51740907341"
+declare -x GITHUB_RUN_NUMBER="1"
+declare -x GITHUB_SERVER_URL="https://github.com"
+declare -x GITHUB_SHA="0562b0d325a17a2d0b43206ca1af13a1a1dd3758"
+declare -x GITHUB_STATE="/Users/runner/work/_temp/_runner_file_commands/save_state_1624e153-6782-48fd-80c4-fc8d7dfbe3ed"
+declare -x GITHUB_STEP_SUMMARY="/Users/runner/work/_temp/_runner_file_commands/step_summary_1624e153-6782-48fd-80c4-fc8d7dfbe3ed"
+declare -x GITHUB_TRIGGERING_ACTOR="github-actions[bot]"
+declare -x GITHUB_WORKFLOW="Ports and folders on a Mac"
+declare -x GITHUB_WORKFLOW_REF="0rg4n1z4t10n/macos-uvm/.github/workflows/ports.yml@refs/heads/claude/project-thread-41damb"
+declare -x GITHUB_WORKFLOW_SHA="0562b0d325a17a2d0b43206ca1af13a1a1dd3758"
+declare -x GITHUB_WORKSPACE="/Users/runner/work/macos-uvm/macos-uvm"
+declare -x GOROOT_1_25_X64="/Users/runner/hostedtoolcache/go/1.25.14/x64"
+declare -x GOROOT_1_26_X64="/Users/runner/hostedtoolcache/go/1.26.12/x64"
+declare -x GOROOT_1_27_X64="/Users/runner/hostedtoolcache/go/1.27.5/x64"
+declare -x HOME="/Users/runner"
+declare -x HOMEBREW_CASK_OPTS="--no-quarantine"
+declare -x HOMEBREW_NO_AUTO_UPDATE="1"
+declare -x HOMEBREW_NO_INSTALL_CLEANUP="1"
+declare -x ImageOS="macos15"
+declare -x ImageVersion="20261215.0925.1"
+declare -x JAVA_HOME="/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-100000002.0/x64/Contents/Home/"
+declare -x JAVA_HOME_11_X64="/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/11.0.33-100000001/x64/Contents/Home/"
+declare -x JAVA_HOME_17_X64="/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/x64/Contents/Home/"
+declare -x JAVA_HOME_21_X64="/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-100000002.0/x64/Contents/Home/"
+declare -x JAVA_HOME_25_X64="/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0/x64/Contents/Home/"
+declare -x LANG="en_US.UTF-8"
+declare -x LC_ALL="en_US.UTF-8"
+declare -x LC_CTYPE="en_US.UTF-8"
+declare -x LIVE_DIR="vmm/ports"
+declare -x LIVE_NAME="ports"
+declare -x LOGNAME="runner"
+declare -x NUNIT3_PATH="/Library/Developer/nunit/3.6.0"
+declare -x NUNIT_BASE_PATH="/Library/Developer/nunit"
+declare -x OLDPWD="/Users/runner/work/macos-uvm/macos-uvm/out"
+declare -x OSXKVM="/Users/runner/work/macos-uvm/macos-uvm/osx-kvm"
+declare -x OSXKVM_COMMIT="4c378a4b5e0b219783683012bec680325eb40719"
+declare -x OUT="/Users/runner/work/macos-uvm/macos-uvm/out"
+declare -x PARALLELS_DMG_URL="https://download.parallels.com/desktop/v26/26.4.0-57513/ParallelsDesktop-26.4.0-57513.dmg"
+declare -x PATH="/usr/local/opt/rustup/bin:/usr/local/lib/ruby/gems/3.3.0/bin:/usr/local/opt/ruby@3.3/bin:/usr/local/opt/pipx_bin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/.yarn/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools"
+declare -x PIPX_BIN_DIR="/usr/local/opt/pipx_bin"
+declare -x PIPX_HOME="/usr/local/opt/pipx"
+declare -x PWD="/Users/runner/work/macos-uvm/macos-uvm/out"
+declare -x RCT_NO_LAUNCH_PACKAGER="1"
+declare -x RUNNER_ARCH="X64"
+declare -x RUNNER_ENVIRONMENT="github-hosted"
+declare -x RUNNER_NAME="GitHub Actions 1000013015"
+declare -x RUNNER_OS="macOS"
+declare -x RUNNER_TEMP="/Users/runner/work/_temp"
+declare -x RUNNER_TOOL_CACHE="/Users/runner/hostedtoolcache"
+declare -x RUNNER_TRACKING_ID="github_f8c31ed9-eed2-4c6f-8075-2cdb52d462ce"
+declare -x RUNNER_WORKSPACE="/Users/runner/work/macos-uvm"
+declare -x SHELL="/bin/bash"
+declare -x SHLVL="3"
+declare -x SSH_AUTH_SOCK="/private/tmp/com.apple.launchd.NPwgn9VpyC/Listeners"
+declare -x TMPDIR="/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/"
+declare -x USER="runner"
+declare -x VCPKG_INSTALLATION_ROOT="/usr/local/share/vcpkg"
+declare -x VMM_CORE="/Users/runner/work/macos-uvm/macos-uvm/out/vt/hv/build/uvm-vmm-core"
+declare -x VM_ASSETS="/usr/local/opt/runner/scripts"
+declare -x XCODE_16_DEVELOPER_DIR="/Applications/Xcode_16.4.app/Contents/Developer"
+declare -x XCODE_26_DEVELOPER_DIR="/Applications/Xcode_26.3.app/Contents/Developer"
+declare -x XPC_FLAGS="0x0"
+declare -x XPC_SERVICE_NAME="0"
+declare -x __CF_USER_TEXT_ENCODING="0x1F5:0x0:0x0"
+=== a thread that is woken
+us for a name: median 4491, tenth 3192, 99 of 100 46864
+real	0m7.482s
+user	0m0.040s
+=== T_SPIN=100
+us for a name: median 6455, tenth 3515, 99 of 100 39238
+real	0m7.867s
+user	0m0.041s
+=== T_SPIN=1000
+us for a name: median 5474, tenth 3686, 99 of 100 47476
+real	0m8.430s
+user	0m0.043s
+=== T_INLINE=1
+us for a name: median 3835, tenth 2917, 99 of 100 32719
+real	0m9.158s
+user	0m0.042s
+=== T_INLINE=1 T_SPIN=1000
+us for a name: median 5976, tenth 3601, 99 of 100 41515
+real	0m8.028s
+user	0m0.038s
+[exit 0 after 681 s]

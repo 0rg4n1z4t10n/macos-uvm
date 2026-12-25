@@ -1,0 +1,61 @@
+== 46
+make: `build/hostfs' is up to date.
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 53 s:  "disk": {"vol
+ROW ag1            2.41 2.49 2.46 | gues
+real	0m0.020s
+real	0m0.879s
+real	0m1.889s
+ok   a folder in /
+ok   changed
+real	0m0.162s
+real	0m0.076s
+10544 -rw---
+ROW ag2            2.30 2.38 2.35 | gues
+real	0m0.049s
+real	0m0.704s
+real	0m1.364s
+ok   a folder in /
+10424 -rw---
+ROW ag3            4.26 4.78 4.76 | gues
+real	0m0.039s
+real	0m1.018s
+real	0m4.188s
+ok   a folder in /
+10536 -rw---
+ROW ag4            3.74 3.88 3.83 | gues
+real	0m0.039s
+real	0m0.458s
+real	0m1.670s
+ok   a folder in /
+10536 -rw---
+=== a read-only layer
+ROW ah             2.59 2.69 2.66 | gues
+c04fb625bfd9c19d6fe1e2544eb880f1
+/dev/disk0s1 on /Volumes/lay (hfs, local, read-only)
+mkdir: /Volumes/lay/x: Read-only file system
+
+real	0m0.229s
+user	0m0.015s
+sys	0m0.184s
+/Volumes/lay:
+src
+
+/Volumes/lay/dir:
+sub
+l
+
+real	0m0.077s
+user	0m0.006s
+sys	0m0.071s
+sub2
+c
+from1
+from2
+from3
+from4
+/dev/disk0s1 on /Volumes/lay (hfs, local, read-only)
+tmpfs on /Volumes/lay (tmpfs, local, union)
+tmpfs on /Volumes/lay/dir (tmpfs, local, union)
+virtio-fs on /Volumes/lay/src (AppleVirtIOFS, nodev, nosuid)
+c04fb625bfd9c19d6fe1e2544eb880f1
+[exit 1 after 139 s]

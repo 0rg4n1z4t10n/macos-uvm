@@ -1,0 +1,55 @@
+== 17
+=== as it is
+two names (one/two): one/0000
+made, then written by name (still): 
+a log (a): a/
+a log (a/b): a/b/
+a log (a/b/c): a/b/c/
+opened, then written by name (more): 
+=== generation 1
+rm: ./f: Function not implemented
+rm: ./gone: Function not implemented
+rm: ./hard: Function not implemented
+rm: ./log: Function not implemented
+rm: ./old: Function not implemented
+ln: hard: File exists
+two names (one/two): one/0000
+made, then written by name (still): still/
+a log (a): a/
+a log (a/b): a/b/c/
+a log (a/b/c): a/b/c/
+opened, then written by name (more): more/
+=== generation is the inode number
+rm: ./f: Function not implemented
+rm: ./gone: Function not implemented
+rm: ./hard: Function not implemented
+rm: ./log: Function not implemented
+rm: ./old: Function not implemented
+ln: hard: File exists
+two names (one/two): one/0000
+made, then written by name (still): still/
+a log (a): a/
+a log (a/b): a/b/c/
+a log (a/b/c): a/b/c/
+opened, then written by name (more): more/
+=== no CREATE
+rm: ./f: Function not implemented
+rm: ./gone: Function not implemented
+rm: ./hard: Function not implemented
+rm: ./log: Function not implemented
+rm: ./old: Function not implemented
+ln: hard: File exists
+two names (one/two): one/0000
+made, then written by name (still): still/
+a log (a): a/
+a log (a/b): a/b/
+a log (a/b/c): a/b/c/
+opened, then written by name (more): more/
+=== on the VM's own disk
+two names (one/two): one/two/
+made, then written by name (still): still/
+a log (a): a/
+a log (a/b): a/b/
+a log (a/b/c): a/b/c/
+opened, then written by name (more): more/
+[exit 0 after 32 s]

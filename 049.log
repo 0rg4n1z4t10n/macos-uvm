@@ -1,0 +1,37 @@
+== 49
+make: `build/hostfs' is up to date.
+	/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit 
+	/usr/lib/libutil.dylib 
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation 
+	/usr/lib/libobjc.A.dylib 
+	/usr/lib/libSystem.B.dylib 
+	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation 
+=== on the host
+mount_virtiofs: fs_tag sometag not found
+ROW ak1            2.98 3.06 3.02 | gues
+mount(AppleVirtIOFS, /src, 0x0) after start
+data: 53465641f87f0000 0100000000000000 3635353042383241 2d354639312d3446 45392d424135372d 4435463042324235 44353737007f0000 0000000063000000 "SFVA............6550B82A-5F91-4FE9-BA57-"
+first: not readable
+= 0  in 12.46 ms
+
+real	0m2.478s
+mount(AppleVirtIOFS, /src2, 0x0) after start
+data: 53465641f87f0000 0100000000000000 4445443846363544 2d304230392d3433 30382d413730392d 3741464232393241 46374634007f0000 0000000063000000 "SFVA............DED8F65D-0B09-4308-A709-"
+first: not readable
+= 0  in 9.11 ms
+
+real	0m0.064s
+ROW ak2            2.38 2.44 2.37 | gues
+mount(AppleVirtIOFS, /src, 0x0) after start
+data: 53465641f87f0000 0100000000000000 3034304636453146 2d333031382d3433 30342d383134392d 4143384341413430 38424244007f0000 0000000063000000 "SFVA............040F6E1F-3018-4304-8149-"
+first: not readable
+= 0  in 12.58 ms
+
+real	0m1.512s
+mount(AppleVirtIOFS, /src2, 0x0) after start
+data: 53465641f87f0000 0100000000000000 3834413245343838 2d394642412d3438 35382d384535412d 4339393735464431 44393141007f0000 0000000063000000 "SFVA............84A2E488-9FBA-4858-8E5A-"
+first: not readable
+= 0  in 10.68 ms
+
+real	0m0.075s
+[exit 1 after 29 s]

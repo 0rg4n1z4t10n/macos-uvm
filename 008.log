@@ -1,0 +1,29 @@
+== 8
+no fs_tag found
+AppleVirtIOFSTag
+fs_tag %s not found
+usage: mount_virtiofs [-r] [-u uid] [-g gid] fs_tag directory
+== com.apple.driver.AppleVirtIO
+__cstring 272 strings, 21 about files:
+  AppleVirtIOFS_Locks.cpp
+  site.MountStatePrivate
+  AppleVirtIOFS
+  site.AppleVirtIOFS
+  AppleVirtIOFSUUID
+  AppleVirtIOFSTag
+  com.apple.virtio-fs.automount
+  AppleVirtIOFSTransaction
+  site.AppleVirtIOFSTransaction
+  "Adding invalid index %d to list!" @%s:%d
+  com.apple.virtio.fuse.mutex
+  AppleVirtIOFS_FuseOps
+  site.AppleVirtIOFS_FuseOps
+  AppleVirtIOFSDevice
+  site.AppleVirtIOFSDevice
+  AppleVirtIOFSNub
+  site.AppleVirtIOFSNub
+  "invalid file mode: %d" @%s:%d
+  AppleVirtIOFS_VFSOps.cpp
+  virtiofs
+  doSynchronizeCache
+[exit 0 after 5 s]

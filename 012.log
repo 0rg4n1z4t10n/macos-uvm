@@ -1,0 +1,19 @@
+== 12
+==> boot-x.txt <==
+another VM is still running, not starting a second one
+ROW x              - - - | guest: agent 
+grep: vm-x/vmm.err: No such file or directory
+last lines of x:
+tail: vm-x/serial.log: No such file or directory
+
+==> vm-x/start.log <==
+another VM is still running, not starting a second one
+48015 /Users/runner/work/macos-uvm/macos-uvm/out/vt/hv/build/uvm-vmm-core -A -H 
+x: not started
+another VM is still running, not starting a second one
+ROW x              - - - | guest: agent 
+grep: vm-x/vmm.err: No such file or directory
+last lines of x:
+tail: vm-x/serial.log: No such file or directory
+another VM is still running, not starting a second one
+[exit 1 after 127 s]

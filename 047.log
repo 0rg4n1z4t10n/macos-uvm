@@ -1,0 +1,54 @@
+== 47
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 38 s:  "disk": {"vol
+ROW ai1            2.28 2.35 2.10 | gues
+    0.00 ms nothing
+    0.01 ms stat
+    1.86 ms /dev/disk0s1
+    0.14 ms sync
+  430.95 ms mount
+    0.28 ms mkdir
+    0.24 ms mkdir
+    0.81 ms sync
+real	0m0.461s
+real	0m1.024s
+real	0m0.058s
+real	0m0.121s
+real	0m0.090s
+real	0m0.096s
+real	0m0.027s
+ROW ai2            2.32 2.39 2.35 | gues
+    0.10 ms nothing
+    0.01 ms stat
+    6.29 ms /dev/disk0s1
+    0.15 ms sync
+  407.70 ms mount
+    0.27 ms mkdir
+    0.04 ms mkdir
+    0.72 ms sync
+real	0m0.452s
+real	0m1.070s
+real	0m0.055s
+real	0m0.073s
+real	0m0.057s
+real	0m0.077s
+real	0m0.028s
+ROW ai3            2.32 2.39 2.37 | gues
+    0.00 ms nothing
+    0.01 ms stat
+    3.42 ms /dev/disk0s1
+    0.17 ms sync
+  338.65 ms mount
+    0.34 ms mkdir
+    0.05 ms mkdir
+    0.87 ms sync
+real	0m0.364s
+real	0m0.967s
+real	0m0.049s
+real	0m0.091s
+real	0m0.051s
+real	0m0.052s
+real	0m0.026s
+[exit 1 after 123 s]

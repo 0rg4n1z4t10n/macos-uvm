@@ -1,0 +1,51 @@
+== 45
+make: `build/hostfs' is up to date.
+ROW ae1            5.56 5.93 5.86 | gues
+real	0m2.210s
+real	0m5.687s
+ok   a folder in /
+ok   changed
+real	0m0.081s
+real	0m0.045s
+10544 -rw---
+ROW ae2            4.71 4.80 4.72 | gues
+real	0m0.907s
+real	0m1.619s
+ok   a folder in /
+10536 -rw---
+ROW ae3            2.88 2.99 2.95 | gues
+real	0m1.637s
+real	0m4.846s
+ok   a folder in /
+10536 -rw---
+ROW ae4            3.43 3.65 3.61 | gues
+real	0m0.530s
+real	0m2.254s
+ok   a folder in /
+10536 -rw---
+=== a read-only layer
+ROW af             3.24 3.35 3.31 | gues
+c04fb625bfd9c19d6fe1e2544eb880f1
+/dev/disk1s1 on /Volumes/lay (hfs, local, read-only)
+mkdir: /Volumes/lay/x: Read-only file system
+
+real	0m0.260s
+user	0m0.016s
+sys	0m0.205s
+/Volumes/lay:
+dir
+src
+
+/Volumes/lay/dir:
+sub
+l
+c
+from1
+from2
+from3
+from4
+/dev/disk1s1 on /Volumes/lay (hfs, local, read-only)
+tmpfs on /Volumes/lay (tmpfs, local, union)
+virtio-fs on /Volumes/lay/src (AppleVirtIOFS, nodev, nosuid)
+c04fb625bfd9c19d6fe1e2544eb880f1
+[exit 1 after 68 s]

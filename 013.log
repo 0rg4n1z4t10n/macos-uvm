@@ -1,0 +1,105 @@
+== 13
+48015 R<s    07:19   7:33.25 /Users/runner/work/macos-uvm/macos-uvm/out/vt/hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4G -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/work/macos-uvm/macos-uvm/out/base/disk.img -s 7,virtio-sock,guest_cid=3,path=/Users/runner/work/macos-uvm/macos-uvm/out/vm-r1024/vsock -s 24,virtio-fs,tag=share,path=/Users/runner/work/macos-uvm/macos-uvm/out/share -s 31,lpc -l c
+stop: 1
+total 200
+drwxr-xr-x  15 runner  staff    480 Dec 25 07:57 .
+drwxr-xr-x  59 runner  staff   1888 Dec 25 08:05 ..
+-rw-r--r--   1 runner  staff     43 Dec 25 07:57 boot-uuid
+lrwxr-xr-x   1 runner  staff     55 Dec 25 07:54 boot.kc -> /Users/runner/work/macos-uvm/macos-uvm/out/base/boot.kc
+-rw-r--r--   1 runner  staff     97 Dec 25 07:57 marks.txt
+-rw-r--r--   1 runner  staff      0 Dec 25 07:57 ready.err
+-rw-r--r--   1 runner  staff    236 Dec 25 07:57 ready.json
+-rw-r--r--   1 runner  staff      0 Dec 25 07:57 serial.log
+-rw-r--r--   1 runner  staff    142 Dec 25 07:57 start.log
+-rw-r--r--   1 runner  staff     32 Dec 25 07:54 system-id
+-rw-r--r--   1 runner  staff     17 Dec 25 07:57 t0
+-rw-r--r--   1 runner  staff      6 Dec 25 07:57 uvm-vmm.pid
+-rw-r--r--   1 runner  staff  65774 Dec 25 07:58 vmm.err
+-rw-r--r--   1 runner  staff     18 Dec 25 07:57 vmm.t
+drwxr-xr-x   3 runner  staff     96 Dec 25 07:57 vsock
+uvm-vmm: fs request 18 node 29, 64 bytes, "x": error 0, 0 bytes of 0
+uvm-vmm: fs request 3 node 29, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 14 node 29, 48 bytes, "": error 0, 16 bytes of 16
+uvm-vmm: fs request 20 node 29, 56 bytes, "y": error 0, 0 bytes of 0
+uvm-vmm: fs request 18 node 29, 64 bytes, "y": error 0, 0 bytes of 0
+Call graph:
+    518 Thread_122236   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 518 start  (in dyld) + 3056  [0x7ff8125c8530]
+    +   518 main  (in uvm-vmm-core) + 3135  [0x106d401ff]
+    +     518 mevent_dispatch  (in uvm-vmm-core) + 683  [0x106d150fb]
+    +       518 kevent  (in libsystem_kernel.dylib) + 10  [0x7ff812930822]
+    518 Thread_122239: callout
+    + 518 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff812969857]
+    +   518 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff81296de05]
+    +     517 callout_thread_func  (in uvm-vmm-core) + 535  [0x106cf6867]
+    +     ! 516 _pthread_cond_wait  (in libsystem_pthread.dylib) + 1039  [0x7ff81296e2e1]
+    +     ! : 516 __psynch_cvwait  (in libsystem_kernel.dylib) + 10  [0x7ff81292e6f6]
+    +     ! 1 _pthread_cond_wait  (in libsystem_pthread.dylib) + 1104  [0x7ff81296e322]
+    +     !   1 _pthread_cond_updateval  (in libsystem_pthread.dylib) + 219  [0x7ff81296b5f1]
+    +     1 callout_thread_func  (in uvm-vmm-core) + 429  [0x106cf67fd]
+    +       1 vlapic_callout_handler  (in uvm-vmm-core) + 99  [0x106d05223]
+    +         1 vcpu_notify_event  (in uvm-vmm-core) + 89  [0x106cfbbd9]
+    +           1 pthread_cond_signal  (in libsystem_pthread.dylib) + 794  [0x7ff81296d3d6]
+    +             1 __psynch_cvsignal  (in libsystem_kernel.dylib) + 10  [0x7ff81292f7b6]
+    518 Thread_122240: blk:3:0
+    + 518 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff812969857]
+    +   518 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff81296de05]
+    +     518 blockif_thr  (in uvm-vmm-core) + 458  [0x106d0b50a]
+    +       518 _pthread_cond_wait  (in libsystem_pthread.dylib) + 988  [0x7ff81296e2ae]
+    +         518 __psynch_cvwait  (in libsystem_kernel.dylib) + 10  [0x7ff81292e6f6]
+    518 Thread_122241: vsock
+    + 518 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff812969857]
+    +   518 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff81296de05]
+    +     518 pci_vtsock_thread  (in uvm-vmm-core) + 776  [0x106d26088]
+    +       518 poll  (in libsystem_kernel.dylib) + 10  [0x7ff8129328f2]
+    518 Thread_122242: shared folder
+    + 518 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff812969857]
+    +   518 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff81296de05]
+    +     518 pci_vtfs_worker  (in uvm-vmm-core) + 141  [0x106d229bd]
+    +       518 _pthread_cond_wait  (in libsystem_pthread.dylib) + 988  [0x7ff81296e2ae]
+    +         518 __psynch_cvwait  (in libsystem_kernel.dylib) + 10  [0x7ff81292e6f6]
+    518 Thread_122243: shared folder
+    + 518 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff812969857]
+    +   518 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff81296de05]
+    +     518 pci_vtfs_worker  (in uvm-vmm-core) + 141  [0x106d229bd]
+    +       518 _pthread_cond_wait  (in libsystem_pthread.dylib) + 988  [0x7ff81296e2ae]
+    +         518 __psynch_cvwait  (in libsystem_kernel.dylib) + 10  [0x7ff81292e6f6]
+    518 Thread_122244: shared folder
+    + 518 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff812969857]
+    +   518 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff81296de05]
+    +     518 pci_vtfs_worker  (in uvm-vmm-core) + 141  [0x106d229bd]
+    +       518 _pthread_cond_wait  (in libsystem_pthread.dylib) + 988  [0x7ff81296e2ae]
+    +         518 __psynch_cvwait  (in libsystem_kernel.dylib) + 10  [0x7ff81292e6f6]
+    518 Thread_122245: shared folder
+    + 518 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff812969857]
+    +   518 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff81296de05]
+    +     518 pci_vtfs_worker  (in uvm-vmm-core) + 141  [0x106d229bd]
+    +       518 _pthread_cond_wait  (in libsystem_pthread.dylib) + 988  [0x7ff81296e2ae]
+    +         518 __psynch_cvwait  (in libsystem_kernel.dylib) + 10  [0x7ff81292e6f6]
+    518 Thread_122247: vcpu:0
+    + 518 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff812969857]
+    +   518 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff81296de05]
+    +     518 vcpu_thread  (in uvm-vmm-core) + 677  [0x106d3f395]
+    +       518 vcpu_loop  (in uvm-vmm-core) + 119  [0x106d40877]
+    +         518 xh_vm_run  (in uvm-vmm-core) + 57  [0x106cf52b9]
+    +           511 vm_run  (in uvm-vmm-core) + 1037  [0x106cfc0bd]
+    +           ! 511 _pthread_cond_wait  (in libsystem_pthread.dylib) + 1039  [0x7ff81296e2e1]
+    +           !   511 __psynch_cvwait  (in libsystem_kernel.dylib) + 10  [0x7ff81292e6f6]
+    +           6 vm_run  (in uvm-vmm-core) + 248  [0x106cfbda8]
+    +           ! 6 vmx_run  (in uvm-vmm-core) + 1303  [0x106cff717]
+    +           !   6 hv_vmx_vcpu_run  (in Hypervisor) + 13  [0x7ffb1bdeee1d]
+    +           1 vm_run  (in uvm-vmm-core) + 1610  [0x106cfc2fa]
+    +             1 vmm_emulate_instruction  (in uvm-vmm-core) + 1589  [0x106cf6fc5]
+    +               1 vlapic_write  (in uvm-vmm-core) + 175  [0x106d067ef]
+    +                 1 vlapic_icrlo_write_handler  (in uvm-vmm-core) + 521  [0x106d05d39]
+    +                   1 lapic_set_intr  (in uvm-vmm-core) + 95  [0x106cfa62f]
+    +                     1 vcpu_notify_event  (in uvm-vmm-core) + 89  [0x106cfbbd9]
+    +                       1 pthread_cond_signal  (in libsystem_pthread.dylib) + 794  [0x7ff81296d3d6]
+    +                         1 __psynch_cvsignal  (in libsystem_kernel.dylib) + 10  [0x7ff81292f7b6]
+    518 Thread_122248: vcpu:1
+    + 518 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff812969857]
+    +   518 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff81296de05]
+    +     518 vcpu_thread  (in uvm-vmm-core) + 677  [0x106d3f395]
+    +       518 vcpu_loop  (in uvm-vmm-core) + 119  [0x106d40877]
+    +         518 xh_vm_run  (in uvm-vmm-core) + 57  [0x106cf52b9]
+[exit 0 after 7 s]

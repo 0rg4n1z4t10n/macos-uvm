@@ -1,0 +1,7 @@
+== 20
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+  File "<stdin>", line 5, in sub
+AssertionError: 	o->bsize = (uint32_t)s.f_bsize;
+
+[exit 1 after 7 s]

@@ -1,0 +1,6 @@
+== 48
+make: `build/hostfs' is up to date.
+ls: /Users/runner/Library/Caches/macos-uvm/host/*/disk.map: No such file or directory
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+hostfs: too many files for one volume
+[exit 1 after 405 s]

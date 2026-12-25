@@ -1,0 +1,65 @@
+== 28
+make: `build/hostfs' is up to date.
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 224 s:  "disk": {"vo
+ROW j              3.46 3.54 2.40 | guest: start 1.881113 process-1 1.576824 init 1.700116 mounted 1.884384 services 1.898518 data 1.943712 agent start 1.949520 listen 1.956891 now 1.963695
+=== 0 s after the change
+ok   a new file
+ok   same size
+ok   longer
+ok   shorter
+ok   appended
+ok   replaced
+ok   removed
+ok   made again
+ok   in a folder
+ok   another folder
+ok   no folder
+ok   a link
+ok   another link
+=== 0.1 s after the change
+ok   a new file
+ok   same size
+ok   longer
+ok   shorter
+ok   appended
+ok   replaced
+ok   removed
+ok   made again
+ok   in a folder
+ok   another folder
+ok   no folder
+ok   a link
+ok   another link
+=== read all the time while the host replaces and changes it
+good 560, different       95, errors 34:    1 Binary file read.txt matches
+ok   at last
+=== a name that wasn't there
+ok   not there
+ok   there
+ok   a program that waits for a name
+=== how soon
+1 15 2 4 3 15 4 6 5 16 6 20 7 27 8 7 9 24 19 2 11 24 12 16 13 10 14 29 15 9 16 15 17 30 18 19 19 29 20 33 21 12 22 7 23 12 
+=== many
+f48c9d3d7cd7a48c5f865a9696fcb402
+3000 passed on after 1.41 s
+BAD  3000 changed: uvmctl: timed out (not 05a1c5f05bc2a205bde73f3aaff89053)
+=== a log that the host writes and the guest follows
+BAD  followed: line 1/line 2/line 3/line 4/line 5/line 6/line 7 (not line 1/line 2/line 3/line 4/line 5/line 6/line 7/line 8/line)
+=== an open file, changed and replaced
+BAD  changed: two/two/two (not one/two/two)
+BAD  replaced: /bin/sh: /private/tmp/s/t/o: Stale NFS file handle (not one/one/two)
+ROW k              2.53 2.62 2.59 | guest: start 2.215983 process-1 1.757227 init 1.947010 mounted 2.219960 services 2.239333 data 2.288290 agent start 2.294541 listen 2.300476 now 2.307522
+0: cat: /private/tmp/s/t/e: Stale NFS file handle/second/
+-2: cat: /private/tmp/s/t/e: No such file or directory/second/
+-4: cat: /private/tmp/s/t/e: Interrupted system call/second/
+-11: cat: /private/tmp/s/t/e: Resource temporarily unavailable/second/
+-85: cat: /private/tmp/s/t/e: Bad executable (or shared library)/second/
+-116: cat: /private/tmp/s/t/e: Stale NFS file handle/second/
+-200: cat: /private/tmp/s/t/e: Unknown error: 200/second/
+-512: cat: /private/tmp/s/t/e: Unknown error: 512/second/
+-513: cat: /private/tmp/s/t/e: Unknown error: 513/second/
+-1000: cat: /private/tmp/s/t/e: Unknown error: 1000/second/
+1: cat: /private/tmp/s/t/e: Operation not permitted/second/
+6: cat: /private/tmp/s/t/e: Device not configured/second/
+7: cat: /private/tmp/s/t/e: Argument list too long/second/
+[exit 1 after 431 s]

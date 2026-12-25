@@ -1,0 +1,145 @@
+== 6
+uvm-vmm: fs init: the guest speaks 7.36, flags 0x60000000, readahead 16384
+=== v4, from the first request for h
+ 1 node 2, 42 bytes, "h": error 0, 128 bytes of 128
+ 3 node 6, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 45 bytes, "hard": error 0, 128 bytes of 128
+ 3 node 5, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 45 bytes, "open": error 0, 128 bytes of 128
+ 3 node 7, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 47 bytes, "run.sh": error 0, 128 bytes of 128
+ 3 node 8, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 49 bytes, "w1048576": error 0, 128 bytes of 128
+ 3 node 9, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 48 bytes, "w131072": error 0, 128 bytes of 128
+ 3 node 10, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 49 bytes, "w2097152": error 0, 128 bytes of 128
+ 3 node 11, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 48 bytes, "w262144": error 0, 128 bytes of 128
+ 3 node 12, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 48 bytes, "w524288": error 0, 128 bytes of 128
+ 3 node 13, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 47 bytes, "w65536": error 0, 128 bytes of 128
+ 3 node 14, 56 bytes, "": error 0, 104 bytes of 104
+ 27 node 2, 48 bytes, "": error 0, 16 bytes of 16
+ 3 node 2, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 2, 56 bytes, "": error 0, 104 bytes of 104
+ 10 node 2, 44 bytes, "big": error 0, 0 bytes of 0
+ 27 node 4, 48 bytes, "": error 0, 16 bytes of 16
+ 3 node 4, 56 bytes, "": error 0, 104 bytes of 104
+ 28 node 4, 80 bytes, "@": error 0, 96 bytes of 16384
+ 1 node 4, 42 bytes, "x": error 0, 128 bytes of 128
+ 3 node 15, 56 bytes, "": error 0, 104 bytes of 104
+ 28 node 4, 80 bytes, "@": error 0, 0 bytes of 16384
+ 3 node 4, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 2, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 15, 56 bytes, "": error 0, 104 bytes of 104
+ 30 node 4, 56 bytes, "": error 0, 0 bytes of 0
+ 29 node 4, 64 bytes, "": error 0, 0 bytes of 0
+ 27 node 15, 48 bytes, "": error 0, 16 bytes of 16
+ 3 node 15, 56 bytes, "": error 0, 104 bytes of 104
+ 28 node 15, 80 bytes, "@": error 0, 96 bytes of 16384
+ 1 node 15, 42 bytes, "a": error 0, 128 bytes of 128
+ 3 node 16, 56 bytes, "": error 0, 104 bytes of 104
+ 22 node 16, 71 bytes, "com.apple.ResourceFork": error 93, 0 bytes of 8
+ 28 node 15, 80 bytes, "@": error 0, 0 bytes of 16384
+ 3 node 15, 56 bytes, "": error 0, 104 bytes of 104
+ 27 node 4, 48 bytes, "": error 0, 16 bytes of 16
+ 3 node 4, 56 bytes, "": error 0, 104 bytes of 104
+ 30 node 4, 56 bytes, "": error 0, 0 bytes of 0
+ 29 node 4, 64 bytes, "": error 0, 0 bytes of 0
+ 30 node 15, 56 bytes, "": error 0, 0 bytes of 0
+ 29 node 15, 64 bytes, "": error 0, 0 bytes of 0
+ 3 node 16, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 16, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 16, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 15, 56 bytes, "": error 0, 104 bytes of 104
+ 10 node 15, 42 bytes, "a": error 0, 0 bytes of 0
+ 27 node 4, 48 bytes, "": error 0, 16 bytes of 16
+ 3 node 4, 56 bytes, "": error 0, 104 bytes of 104
+ 30 node 4, 56 bytes, "": error 0, 0 bytes of 0
+awk: write error on /dev/stdout
+ input record number 640, file t.txt
+ source line number 1
+=== v5, from the first request for h
+ 1 node 2, 42 bytes, "h": error 0, 128 bytes of 128
+ 3 node 6, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 45 bytes, "hard": error 0, 128 bytes of 128
+ 3 node 5, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 45 bytes, "open": error 0, 128 bytes of 128
+ 3 node 7, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 47 bytes, "run.sh": error 0, 128 bytes of 128
+ 3 node 8, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 49 bytes, "w1048576": error 0, 128 bytes of 128
+ 3 node 9, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 48 bytes, "w131072": error 0, 128 bytes of 128
+ 3 node 10, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 49 bytes, "w2097152": error 0, 128 bytes of 128
+ 3 node 11, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 48 bytes, "w262144": error 0, 128 bytes of 128
+ 3 node 12, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 48 bytes, "w524288": error 0, 128 bytes of 128
+ 3 node 13, 56 bytes, "": error 0, 104 bytes of 104
+ 1 node 2, 47 bytes, "w65536": error 0, 128 bytes of 128
+ 3 node 14, 56 bytes, "": error 0, 104 bytes of 104
+ 27 node 2, 48 bytes, "": error 0, 16 bytes of 16
+ 3 node 2, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 2, 56 bytes, "": error 0, 104 bytes of 104
+ 10 node 2, 44 bytes, "big": error 0, 0 bytes of 0
+ 27 node 4, 48 bytes, "": error 0, 16 bytes of 16
+ 3 node 4, 56 bytes, "": error 0, 104 bytes of 104
+ 28 node 4, 80 bytes, "@": error 0, 96 bytes of 16384
+ 1 node 4, 42 bytes, "x": error 0, 128 bytes of 128
+ 3 node 15, 56 bytes, "": error 0, 104 bytes of 104
+ 28 node 4, 80 bytes, "@": error 0, 0 bytes of 16384
+ 3 node 4, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 2, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 15, 56 bytes, "": error 0, 104 bytes of 104
+ 30 node 4, 56 bytes, "": error 0, 0 bytes of 0
+ 29 node 4, 64 bytes, "": error 0, 0 bytes of 0
+ 27 node 15, 48 bytes, "": error 0, 16 bytes of 16
+ 3 node 15, 56 bytes, "": error 0, 104 bytes of 104
+ 28 node 15, 80 bytes, "@": error 0, 96 bytes of 16384
+ 1 node 15, 42 bytes, "a": error 0, 128 bytes of 128
+ 3 node 16, 56 bytes, "": error 0, 104 bytes of 104
+ 22 node 16, 71 bytes, "com.apple.ResourceFork": error 93, 0 bytes of 8
+ 28 node 15, 80 bytes, "@": error 0, 0 bytes of 16384
+ 3 node 15, 56 bytes, "": error 0, 104 bytes of 104
+ 27 node 4, 48 bytes, "": error 0, 16 bytes of 16
+ 3 node 4, 56 bytes, "": error 0, 104 bytes of 104
+ 30 node 4, 56 bytes, "": error 0, 0 bytes of 0
+ 29 node 4, 64 bytes, "": error 0, 0 bytes of 0
+ 30 node 15, 56 bytes, "": error 0, 0 bytes of 0
+ 29 node 15, 64 bytes, "": error 0, 0 bytes of 0
+ 3 node 16, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 16, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 16, 56 bytes, "": error 0, 104 bytes of 104
+ 3 node 15, 56 bytes, "": error 0, 104 bytes of 104
+ 10 node 15, 42 bytes, "a": error 0, 0 bytes of 0
+ 27 node 4, 48 bytes, "": error 0, 16 bytes of 16
+ 3 node 4, 56 bytes, "": error 0, 104 bytes of 104
+ 30 node 4, 56 bytes, "": error 0, 0 bytes of 0
+awk: write error on /dev/stdout
+ input record number 640, file t.txt
+ source line number 1
+=== large writes in v1
+grep: stdout: Broken pipe
+=== two names in v1
+grep: stdout: Broken pipe
+/System/Library/Extensions/AppleVirtIO.kext
+/System/Library/Extensions/AppleVirtIO.kext/Contents/Resources/AppleVirtIOSignposts.plist
+/System/Library/Extensions/AppleVirtIONeuralEngineDevice.kext
+/System/Library/Extensions/AppleVirtIOStorage.kext
+/System/Library/Extensions/AppleParavirtIOSurface.kext
+/System/Library/Extensions/AppleVirtIOBiometrics.kext
+/System/Library/Filesystems/virtiofs.fs
+/System/Library/Filesystems/virtiofs.fs/Contents/Resources/mount_virtiofs
+/System/Library/Filesystems/virtiofs.fs/Contents/Resources/virtiofs.util
+driver: 
+[exit 0 after 6 s]

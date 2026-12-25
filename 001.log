@@ -1,0 +1,224 @@
+== 1
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+ProductName:		macOS ProductVersion:		15.8.3 BuildVersion:		24H241 
+== fs
+tests/test_fs.c:253: CHECK failed: call(g, FALLOCATE, c.entry.nodeid, &grow, sizeof(grow), NULL, 0) == EBADF
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hv/tests/mac.sh: line 15:  5077 Abort trap: 6           "$out/$t"
+fs failed: status 134
+== publish
+test_options()                     0.00 s
+in_child(taken)                    0.00 s
+in_child(not_ours)                 0.00 s
+in_child(used_before)              0.20 s
+in_child(six)                      0.00 s
+tests/test_publish.c:695: CHECK failed: read_all(fd[i], &b, 1)
+in_child(never)                    3.00 s
+test_waits_for_guest()             0.88 s
+echo of 200 MB: 73 MB/s each way
+round trip 303 us
+connection 777 us
+test_both_ways()                   3.66 s
+test_half_close()                  1.24 s
+test_refused()                     1.53 s
+test_guest_resets()                1.12 s
+test_client_resets()               1.03 s
+a server that doesn't read: 5.4 MB on their way
+test_slow_readers()                1.50 s
+test_many()                        0.63 s
+test_too_many()                    0.41 s
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hv/tests/mac.sh: line 15:  5086 Abort trap: 6           "$out/$t"
+publish failed: status 134
+== vsock
+vsock init 0:0 = /tmp/vsock-test-YVmZd0, guest_cid = 00000003
+early_client
+  answer 159 ms after the driver started (it registers after 30 ms)
+  ok, 1.7 s
+early_client_gone
+  ok, 0.1 s
+no_listener
+  refused after 57.3 ms
+  ok, 0.1 s
+no_answer
+  given up after 5.00 s
+  ok, 5.6 s
+no_rx_buffers
+  ok, 5.0 s
+latency
+  340 us per round trip, 1.90 interrupts, 0.10 notifications
+  ok, 1.0 s
+bulk
+  tx_seg  4096 rx_size  4096: in 49 MB/s, out 1346 MB/s, 23106 interrupts
+  tx_seg  2048 rx_size 65580: in 52 MB/s, out 804 MB/s, 23067 interrupts
+  tx_seg   512 rx_size  1500: in 45 MB/s, out 276 MB/s, 25374 interrupts
+  tx_seg 16384 rx_size 16428: in 46 MB/s, out 727 MB/s, 22733 interrupts
+  tx_seg 65536 rx_size    45: in 0 MB/s, out 586 MB/s, 65386 interrupts
+  ok, 33.9 s
+window
+  interrupts 1 ms late: in 47 MB/s, out 254 MB/s
+  ok, 1.9 s
+slow_readers
+  ok, 1.2 s
+parallel
+  ok, 2.4 s
+churn
+  926 us per connection
+  ok, 2.8 s
+many_open
+tests/test_vsock.c:177: CHECK failed: connect(fd, (struct sockaddr *)&un, sizeof(un)) == 0
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hv/tests/mac.sh: line 15:  5326 Abort trap: 6           "$out/$t"
+vsock failed: status 134
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 348 s:  "disk": {"vo
+host's tree e21d1d2b1c2292567332e0b7693fcf04cff3d1f73aafa91289190cecf97be8ff
+ROW a              2.92 3.11 3.01 | guest: start 2.259490 process-1 1.912838 init 2.089189 mounted 2.262952 services 2.276343 data 2.313746 agent start 2.317769 listen 2.324244 now 2.330392
+kcboot: kext list 222462 bytes, was 4326396 (46 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+uvm-vmm: port 127.0.0.1:8080 -> 80
+uvm-vmm: port 127.0.0.1:51298 -> 81
+uvm-vmm: port 127.0.0.1:51299 -> 82
+GUEST -rwxr-xr-x  1 root  wheel  38048 Oct 12 07:58 /sbin/mount_9p
+GUEST lrwxr-xr-x  1 root  wheel     75 Nov  5 08:23 /sbin/mount_virtiofs -> ../System/Library/Filesystems/virtiofs.fs/Contents/Resources/mount_virtiofs
+GUEST +-o AppleVirtIOFS  <class AppleVirtIOFS, id 0x100000175, registered, matched, active, busy 0 (2 ms), retain 6>
+GUEST     {
+GUEST       "IOClass" = "AppleVirtIOFS"
+GUEST       "CFBundleIdentifier" = "com.apple.driver.AppleVirtIO"
+GUEST       "AppleVirtIOFSTag" = "share"
+GUEST       "IOResourceMatch" = "IOBSD"
+GUEST       "IOVirtIOPrimaryMatch" = "0x001a1af4"
+GUEST       "AppleVirtIOFSUUID" = "F1C28B49-37BF-4FCF-B72E-9580DA242BE8"
+GUEST       "IOPersonalityPublisher" = "com.apple.driver.AppleVirtIO"
+GUEST       "CFBundleIdentifierKernel" = "com.apple.driver.AppleVirtIO"
+GUEST     }
+GUEST     
+GUEST 
+GUEST +-o AppleVirtIOFS  <class AppleVirtIOFS, id 0x100000173, registered, matched, active, busy 0 (0 ms), retain 6>
+GUEST     {
+GUEST       "IOClass" = "AppleVirtIOFS"
+GUEST       "CFBundleIdentifier" = "com.apple.driver.AppleVirtIO"
+GUEST       "AppleVirtIOFSTag" = "look"
+GUEST       "IOResourceMatch" = "IOBSD"
+GUEST       "IOVirtIOPrimaryMatch" = "0x001a1af4"
+GUEST       "AppleVirtIOFSUUID" = "B6E37A6E-0606-4EB7-9A2D-449EE6D46781"
+GUEST       "IOPersonalityPublisher" = "com.apple.driver.AppleVirtIO"
+GUEST       "CFBundleIdentifierKernel" = "com.apple.driver.AppleVirtIO"
+GUEST     }
+GUEST     
+GUEST 
+GUEST   |   "IOKitDiagnostics" = {"Instance allocation"=327792,"Container allocation"=227886,"Pageable allocation"=32768,"Classes"={"AppleACPIButt
+GUEST     | |   | +-o AppleVirtIOPCITransport  <class AppleVirtIOPCITransport, id 0x10000016d, registered, matched, active, busy 0 (486 ms), retai
+GUEST     | |   |   |   "CFBundleIdentifier" = "com.apple.driver.AppleVirtIO"
+GUEST     | |   |   |   "IOClass" = "AppleVirtIOPCITransport"
+GUEST     | |   |   |   "IOPersonalityPublisher" = "com.apple.driver.AppleVirtIO"
+GUEST     | |   |   |   "CFBundleIdentifierKernel" = "com.apple.driver.AppleVirtIO"
+GUEST     | |   |   +-o AppleVirtIOBlockStorageDevice  <class AppleVirtIOBlockStorageDevice, id 0x100000172, registered, matched, active, busy 0 (
+GUEST     | |   |     |   "IOClass" = "AppleVirtIOBlockStorageDevice"
+GUEST     | |   |     |   "IOPersonalityPublisher" = "com.apple.driver.AppleVirtIO"
+GUEST     | |   |     |   "IOProviderClass" = "AppleVirtIOTransport"
+GUEST     | |   |     |   "CFBundleIdentifierKernel" = "com.apple.driver.AppleVirtIO"
+GUEST     | |   |     |   "CFBundleIdentifier" = "com.apple.driver.AppleVirtIO"
+GUEST     | |   |     |   "IOVirtIOPrimaryMatch" = "0x00021af4"
+GUEST     | |   | +-o AppleVirtIOPCITransport  <class AppleVirtIOPCITransport, id 0x100000170, registered, matched, active, busy 0 (512 ms), retai
+GUEST     | |   |   |   "CFBundleIdentifier" = "com.apple.driver.AppleVirtIO"
+GUEST     | |   |   |   "IOClass" = "AppleVirtIOPCITransport"
+GUEST     | |   |   |   "IOPersonalityPublisher" = "com.apple.driver.AppleVirtIO"
+GUEST     | |   |   |   "CFBundleIdentifierKernel" = "com.apple.driver.AppleVirtIO"
+GUEST     | |   |   +-o AppleVirtIOSocket  <class AppleVirtIOSocket, id 0x100000174, registered, matched, active, busy 0 (0 ms), retain 8>
+GUEST     | |   |         "CFBundleIdentifier" = "com.apple.driver.AppleVirtIO"
+GUEST     | |   |         "IOProviderClass" = "AppleVirtIOTransport"
+GUEST     | |   |         "IOClass" = "AppleVirtIOSocket"
+GUEST     | |   |         "IOPersonalityPublisher" = "com.apple.driver.AppleVirtIO"
+GUEST     | |   |         "CFBundleIdentifierKernel" = "com.apple.driver.AppleVirtIO"
+GUEST     | |   |         "AppleVirtIOAgentDevice" = Yes
+GUEST     | |   |         "IOVirtIOPrimaryMatch" = "0x00131af4"
+GUEST     | |   | +-o AppleVirtIOPCITransport  <class AppleVirtIOPCITransport, id 0x100000171, registered, matched, active, busy 0 (493 ms), retai
+GUEST     | |   |   |   "CFBundleIdentifier" = "com.apple.driver.AppleVirtIO"
+GUEST     | |   |   |   "IOClass" = "AppleVirtIOPCITransport"
+GUEST     | |   |   |   "IOPersonalityPublisher" = "com.apple.driver.AppleVirtIO"
+GUEST mount rw: 0
+GUEST mount ro: 0
+GUEST virtio-fs on /System/Volumes/Data/private/tmp/s (AppleVirtIOFS, nodev, nosuid)
+GUEST virtio-fs on /System/Volumes/Data/private/tmp/l (AppleVirtIOFS, nodev, nosuid, read-only)
+GUEST /private/tmp/s:
+GUEST total 13
+GUEST drwxr-xr-x   4 root  wheel   128 Dec 25 07:40 .
+GUEST drwxrwxrwt   4 root  wheel   176 Dec 25 07:40 ..
+GUEST lrwxr-xr-x   1 root  wheel    49 Dec 25 07:40 etc-link -> /Users/runner/work/macos-uvm/macos-uvm/out/marked
+GUEST drwxr-xr-x  44 root  wheel  1408 Dec 25 07:40 from-host
+GUEST 
+GUEST /private/tmp/s/from-host:
+GUEST total 4224
+GUEST drwxr-xr-x  44 root  wheel    1408 Dec 25 07:40 .
+GUEST drwxr-xr-x   4 root  wheel     128 Dec 25 07:40 ..
+GUEST -rw-r--r--@  1 root  wheel      97 Dec 25 07:40 1
+GUEST -rw-r--r--   1 root  wheel    9700 Dec 25 07:40 10
+GUEST -rw-r--r--   1 root  wheel   11737 Dec 25 07:40 11
+GUEST -rw-r--r--   1 root  wheel   13968 Dec 25 07:40 12
+GUEST -rw-r--r--   1 root  wheel   16393 Dec 25 07:40 13
+GUEST -rw-r--r--   1 root  wheel   19012 Dec 25 07:40 14
+GUEST -rw-r--r--   1 root  wheel   21825 Dec 25 07:40 15
+GUEST -rw-r--r--   1 root  wheel   24832 Dec 25 07:40 16
+GUEST -rw-r--r--   1 root  wheel   28033 Dec 25 07:40 17
+uvm-vmm: fs request 26 node 0, 104 bytes, "`": error 0, 64 bytes of 64
+uvm-vmm: fs request 17 node 1, 40 bytes, "": error 0, 80 bytes of 80
+uvm-vmm: fs request 17 node 1, 40 bytes, "": error 0, 80 bytes of 80
+uvm-vmm: fs request 17 node 1, 40 bytes, "": error 0, 80 bytes of 80
+uvm-vmm: fs request 26 node 0, 104 bytes, "`": error 0, 64 bytes of 64
+uvm-vmm: fs request 17 node 1, 40 bytes, "": error 0, 80 bytes of 80
+uvm-vmm: fs request 17 node 1, 40 bytes, "": error 0, 80 bytes of 80
+uvm-vmm: fs request 17 node 1, 40 bytes, "": error 0, 80 bytes of 80
+uvm-vmm: fs request 17 node 1, 40 bytes, "": error 0, 80 bytes of 80
+uvm-vmm: fs request 17 node 1, 40 bytes, "": error 0, 80 bytes of 80
+uvm-vmm: fs request 3 node 1, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 1 node 1, 50 bytes, "from-host": error 0, 128 bytes of 128
+uvm-vmm: fs request 3 node 2, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 17 node 1, 40 bytes, "": error 0, 80 bytes of 80
+uvm-vmm: fs request 27 node 1, 48 bytes, "": error 0, 16 bytes of 16
+uvm-vmm: fs request 3 node 1, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 28 node 1, 80 bytes, "@": error 0, 136 bytes of 16384
+uvm-vmm: fs request 1 node 1, 49 bytes, "etc-link": error 0, 128 bytes of 128
+uvm-vmm: fs request 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 22 node 3, 71 bytes, "com.apple.ResourceFork": error 93, 0 bytes of 8
+uvm-vmm: fs request 3 node 2, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 28 node 1, 80 bytes, "@": error 0, 0 bytes of 16384
+uvm-vmm: fs request 3 node 1, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 3 node 1, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 3 node 2, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 30 node 1, 56 bytes, "": error 0, 0 bytes of 0
+uvm-vmm: fs request 29 node 1, 64 bytes, "": error 0, 0 bytes of 0
+uvm-vmm: fs request 23 node 1, 48 bytes, "": error 0, 8 bytes of 8
+uvm-vmm: fs request 3 node 1, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 23 node 3, 48 bytes, "": error 45, 0 bytes of 8
+uvm-vmm: fs request 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 23 node 2, 48 bytes, "": error 0, 8 bytes of 8
+uvm-vmm: fs request 3 node 2, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 5 node 3, 40 bytes, "": error 0, 49 bytes of 1024
+uvm-vmm: fs request 27 node 2, 48 bytes, "": error 0, 16 bytes of 16
+uvm-vmm: fs request 3 node 2, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 28 node 2, 80 bytes, "@": error 0, 1408 bytes of 16384
+uvm-vmm: fs request 1 node 2, 43 bytes, "32": error 0, 128 bytes of 128
+uvm-vmm: fs request 3 node 4, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 22 node 4, 71 bytes, "com.apple.ResourceFork": error 93, 0 bytes of 8
+uvm-vmm: fs request 1 node 2, 43 bytes, "35": error 0, 128 bytes of 128
+uvm-vmm: fs request 3 node 5, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 22 node 5, 71 bytes, "com.apple.ResourceFork": error 93, 0 bytes of 8
+uvm-vmm: fs request 1 node 2, 43 bytes, "34": error 0, 128 bytes of 128
+uvm-vmm: fs request 3 node 6, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 22 node 6, 71 bytes, "com.apple.ResourceFork": error 93, 0 bytes of 8
+uvm-vmm: fs request 1 node 2, 43 bytes, "33": error 0, 128 bytes of 128
+uvm-vmm: fs request 3 node 7, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 22 node 7, 71 bytes, "com.apple.ResourceFork": error 93, 0 bytes of 8
+uvm-vmm: fs request 1 node 2, 43 bytes, "20": error 0, 128 bytes of 128
+uvm-vmm: fs request 3 node 8, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 22 node 8, 71 bytes, "com.apple.ResourceFork": error 93, 0 bytes of 8
+uvm-vmm: fs request 1 node 2, 43 bytes, "18": error 0, 128 bytes of 128
+uvm-vmm: fs request 3 node 9, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 22 node 9, 71 bytes, "com.apple.ResourceFork": error 93, 0 bytes of 8
+uvm-vmm: fs request 1 node 2, 43 bytes, "27": error 0, 128 bytes of 128
+uvm-vmm: fs request 3 node 10, 56 bytes, "": error 0, 104 bytes of 104
+uvm-vmm: fs request 22 node 10, 71 bytes, "com.apple.ResourceFork": error 93, 0 bytes of 8
+uvm-vmm: fs request 1 node 2, 42 bytes, "9": error 0, 128 bytes of 128
+uvm-vmm: fs request 3 node 11, 56 bytes, "": error 0, 104 bytes of 104
+[exit 0 after 506 s]

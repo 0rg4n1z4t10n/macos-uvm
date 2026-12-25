@@ -1,0 +1,35 @@
+== 11
+=== as it is (2 2 0 0 0 100 0 0 0 0 0 0 0)
+uvmctl: cannot connect to vm-x/vsock/connect: No such file or directory
+=== at most 64 KB (2 2 0 0 0 100 65536 0 0 0 0 0 0)
+uvmctl: cannot connect to vm-x/vsock/connect: No such file or directory
+=== at most 4 KB (2 2 0 0 0 100 4096 0 0 0 0 0 0)
+uvmctl: cannot connect to vm-x/vsock/connect: No such file or directory
+=== speaks 7.36 (2 2 0 0 0 100 0 36 1610612736 0 0 0 0)
+uvmctl: cannot connect to vm-x/vsock/connect: No such file or directory
+=== big writes and pages (2 2 0 0 0 100 0 0 4194336 32 0 0 0)
+uvmctl: cannot connect to vm-x/vsock/connect: No such file or directory
+=== 16 pages, 7.36 (2 2 0 0 0 100 65536 36 1614807072 16 0 0 0)
+uvmctl: cannot connect to vm-x/vsock/connect: No such file or directory
+grep: vm-x/vmm.err: No such file or directory
+=== a second request while one waits
+uvmctl: cannot connect to vm-x/vsock/connect: No such file or directory
+grep: vm-x/vmm.err: No such file or directory
+uvmctl: cannot connect to vm-x/vsock/connect: No such file or directory
+grep: vm-x/vmm.err: No such file or directory
+=== unlink of what the host removed
+grep: vm-x/vmm.err: No such file or directory
+uvmctl: cannot connect to vm-x/vsock/connect: No such file or directory
+grep: vm-x/vmm.err: No such file or directory
+=== unlink of what the host replaced
+uvmctl: cannot connect to vm-x/vsock/connect: No such file or directory
+grep: vm-x/vmm.err: No such file or directory
+uvmctl: cannot connect to vm-x/vsock/connect: No such file or directory
+grep: vm-x/vmm.err: No such file or directory
+=== the same while a request waits
+uvmctl: cannot connect to vm-x/vsock/connect: No such file or directory
+grep: vm-x/vmm.err: No such file or directory
+uvmctl: cannot connect to vm-x/vsock/connect: No such file or directory
+grep: vm-x/vmm.err: No such file or directory
+grep: vm-x/serial.log: No such file or directory
+[exit 0 after 132 s]

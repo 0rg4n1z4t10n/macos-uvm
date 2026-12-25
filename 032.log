@@ -1,0 +1,111 @@
+== 32
+make: `build/hostfs' is up to date.
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 27 s:  "disk": {"vol
+ROW p              1.99 2.10 2.08 | guest: start 1.631511 process-1 1.279480 init 1.424295 mounted 1.633431 services 1.648952 data 1.702583 agent start 1.709731 listen 1.718735 now 1.726655
+=== 300 files
+settled after 1.70 s
+ok   changed
+uvm-vmm: fs changes: 9 paths, 9 names and 0 contents passed on in 112.7 ms
+uvm-vmm: fs changes: 138 paths, 138 names and 0 contents passed on in 959.5 ms
+uvm-vmm: fs changes: 155 paths, 155 names and 0 contents passed on in 895.9 ms
+=== 3000 files
+settled after 10.39 s
+ok   changed
+uvm-vmm: fs changes: 26 paths, 26 names and 0 contents passed on in 320.9 ms
+uvm-vmm: fs changes: 421 paths, 421 names and 0 contents passed on in 3292.6 ms
+uvm-vmm: fs changes: 2555 paths, 2555 names and 0 contents passed on in 15929.1 ms
+=== a log
+0a1,30
+> line 1
+> line 2
+> line 3
+> line 4
+> line 5
+> line 6
+> line 7
+> line 8
+> line 9
+> line 10
+> line 11
+> line 12
+> line 13
+> line 14
+> line 15
+> line 16
+> line 17
+> line 18
+> line 19
+ROW q              2.12 2.21 2.18 | guest: start 1.734176 process-1 1.411092 init 1.540564 mounted 1.736287 services 1.755280 data 1.797867 agent start 1.802064 listen 1.807454 now 1.821571
+ 209 good
+   7 cat: r: Stale NFS file handle
+opens that failed: 7
+request 3 node 1, 56 bytes, "": error 0, 104 bytes of 104
+request 1 node 3, 42 bytes, "r": error 0, 128 bytes of 128
+request 3 node 31, 56 bytes, "": error 2, 0 bytes of 104
+request 3 node 31, 56 bytes, "": error 2, 0 bytes of 104
+request 1 node 3, 42 bytes, "r": error 0, 128 bytes of 128
+request 14 node 31, 48 bytes, "": error 70, 0 bytes of 16
+changes: 2 paths, 1 names and 0 contents passed on in 94.5 ms
+request 1 node 3, 44 bytes, "end": error 2, 0 bytes of 128
+request 3 node 1, 56 bytes, "": error 0, 104 bytes of 104
+--
+request 1 node 3, 42 bytes, "r": error 0, 128 bytes of 128
+request 3 node 54, 56 bytes, "": error 0, 104 bytes of 104
+request 14 node 54, 48 bytes, "": error 0, 16 bytes of 16
+request 15 node 54, 80 bytes, "": error 0, 4 bytes of 4
+request 20 node 54, 56 bytes, "": error 0, 0 bytes of 0
+request 18 node 54, 64 bytes, "": error 0, 0 bytes of 0
+request 1 node 3, 44 bytes, "end": error 2, 0 bytes of 128
+request 3 node 1, 56 bytes, "": error 0, 104 bytes of 104
+request 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+request 3 node 54, 56 bytes, "": error 2, 0 bytes of 104
+request 3 node 54, 56 bytes, "": error 2, 0 bytes of 104
+request 1 node 3, 42 bytes, "r": error 0, 128 bytes of 128
+request 14 node 54, 48 bytes, "": error 70, 0 bytes of 16
+changes: 2 paths, 1 names and 0 contents passed on in 49.8 ms
+request 1 node 3, 44 bytes, "end": error 2, 0 bytes of 128
+request 3 node 1, 56 bytes, "": error 0, 104 bytes of 104
+--
+request 3 node 62, 56 bytes, "": error 0, 104 bytes of 104
+request 14 node 62, 48 bytes, "": error 0, 16 bytes of 16
+request 20 node 62, 56 bytes, "": error 0, 0 bytes of 0
+request 18 node 62, 64 bytes, "": error 0, 0 bytes of 0
+request 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+request 1 node 3, 44 bytes, "end": error 2, 0 bytes of 128
+request 3 node 1, 56 bytes, "": error 0, 104 bytes of 104
+request 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+request 3 node 62, 56 bytes, "": error 2, 0 bytes of 104
+request 1 node 3, 42 bytes, "r": error 0, 128 bytes of 128
+request 3 node 62, 56 bytes, "": error 2, 0 bytes of 104
+changes: 2 paths, 1 names and 0 contents passed on in 19.2 ms
+request 14 node 62, 48 bytes, "": error 70, 0 bytes of 16
+request 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+request 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+request 1 node 3, 42 bytes, "r": error 0, 128 bytes of 128
+--
+request 3 node 65, 56 bytes, "": error 0, 104 bytes of 104
+request 14 node 65, 48 bytes, "": error 0, 16 bytes of 16
+request 20 node 65, 56 bytes, "": error 0, 0 bytes of 0
+request 18 node 65, 64 bytes, "": error 0, 0 bytes of 0
+request 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+request 1 node 3, 44 bytes, "end": error 2, 0 bytes of 128
+request 3 node 1, 56 bytes, "": error 0, 104 bytes of 104
+request 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+request 3 node 65, 56 bytes, "": error 2, 0 bytes of 104
+request 1 node 3, 42 bytes, "r": error 0, 128 bytes of 128
+changes: 2 paths, 1 names and 0 contents passed on in 8.9 ms
+request 3 node 65, 56 bytes, "": error 2, 0 bytes of 104
+request 14 node 65, 48 bytes, "": error 70, 0 bytes of 16
+request 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+request 3 node 3, 56 bytes, "": error 0, 104 bytes of 104
+request 1 node 3, 42 bytes, "r": error 0, 128 bytes of 128
+GETATTR that failed: 60
+others:
+  60 3 104 request 3  56 bytes, "": error 2, 0 bytes of 104
+  57 1 128 request 1  44 bytes, "end": error 2, 0 bytes of 128
+   7 14 16 request 14  48 bytes, "": error 70, 0 bytes of 16
+   2 22 382 request 22  69 bytes, "com.apple.quarantine": error 93, 0 byte
+   1 22 8 request 22  71 bytes, "com.apple.ResourceFork": error 93, 0 byte
+   1 1 128 request 1  62 bytes, ".uvm-settle:10ecd1675": error 2, 0 bytes 
+   1 1 128 request 1  62 bytes, ".uvm-settle:10417acf1": error 2, 0 bytes 
+[exit 0 after 208 s]

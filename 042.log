@@ -1,0 +1,161 @@
+== 42
+make: `build/hostfs' is up to date.
+ROW aa             2.24 2.36 2.32 | guest: start 1.881469 process-1 1.491361 init 1.656152 mounted 1.884699 services 1.899657 data 1.954491 agent start 1.964465 listen 1.970732 now 1.982989
+real	0m0.145s
+real	0m0.135s
+real	0m0.110s
+real	0m0.042s
+real	0m0.037s
+real	0m0.112s
+real	0m0.039s
+235.794887 1 node 1, 62 ".uvm-settle:12f878a37": error 2, 0 bytes of 1
+  2.55 ms  235.797437 17 node 1, 40 "": error 0, 80 bytes of 80
+  8.51 ms  235.805951 3 node 1, 56 "": error 0, 104 bytes of 104
+  1.90 ms  235.807846 3 node 3, 56 "": error 0, 104 bytes of 104
+  3.44 ms  235.811282 3 node 3, 56 "": error 0, 104 bytes of 104
+  1.88 ms  235.813160 3 node 3, 56 "": error 0, 104 bytes of 104
+ 18.44 ms  235.831599 1 node 3, 42 "b": error 2, 0 bytes of 128
+  3.58 ms  235.835181 3 node 3, 56 "": error 0, 104 bytes of 104
+  1.92 ms  235.837102 3 node 3, 56 "": error 0, 104 bytes of 104
+  1.91 ms  235.839008 9 node 3, 50 "b": error 0, 128 bytes of 128
+  4.10 ms  235.843105 3 node 3, 56 "": error 0, 104 bytes of 104
+ 23.33 ms  235.866433 1 node 8, 42 "1": error 2, 0 bytes of 128
+  1.90 ms  235.868336 3 node 5, 56 "": error 0, 104 bytes of 104
+  1.93 ms  235.870268 3 node 5, 56 "": error 0, 104 bytes of 104
+  1.91 ms  235.872179 3 node 8, 56 "": error 0, 104 bytes of 104
+  1.84 ms  235.874019 3 node 8, 56 "": error 0, 104 bytes of 104
+  1.96 ms  235.875979 3 node 5, 56 "": error 0, 104 bytes of 104
+  1.92 ms  235.877901 14 node 5, 48 "": error 0, 16 bytes of 16
+  1.91 ms  235.879812 3 node 5, 56 "": error 0, 104 bytes of 104
+  1.66 ms  235.881470 3 node 8, 56 "": error 0, 104 bytes of 104
+  1.66 ms  235.883126 1 node 8, 42 "1": error 2, 0 bytes of 128
+  1.70 ms  235.884824 3 node 8, 56 "": error 0, 104 bytes of 104
+  3.62 ms  235.888442 3 node 8, 56 "": error 0, 104 bytes of 104
+  2.18 ms  235.890620 35 node 8, 58 "1": error 0, 144 bytes of 144
+  2.00 ms  235.892616 18 node 9, 64 "": error 0, 0 bytes of 0
+  2.11 ms  235.894722 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.64 ms  235.896359 14 node 9, 48 "": error 0, 16 bytes of 16
+  1.56 ms  235.897918 17 node 1, 40 "": error 0, 80 bytes of 80
+  1.69 ms  235.899605 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.82 ms  235.901425 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.74 ms  235.903170 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.70 ms  235.904867 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.80 ms  235.906662 4 node 9, 128 "": error 0, 104 bytes of 104
+  1.55 ms  235.908209 3 node 5, 56 "": error 0, 104 bytes of 104
+  1.76 ms  235.909966 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.82 ms  235.911787 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.91 ms  235.913696 3 node 9, 56 "": error 0, 104 bytes of 104
+  3.47 ms  235.917169 3 node 9, 56 "": error 0, 104 bytes of 104
+  2.01 ms  235.919178 4 node 9, 128 "": error 0, 104 bytes of 104
+  2.01 ms  235.921191 22 node 5, 69 "com.apple.quarantine": error 93, 0 bytes of 
+  1.83 ms  235.923026 17 node 1, 40 "": error 0, 80 bytes of 80
+  1.76 ms  235.924789 17 node 1, 40 "": error 0, 80 bytes of 80
+  1.85 ms  235.926642 46 node 5, 64 "": error 0, 8 bytes of 8
+  1.69 ms  235.928332 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.98 ms  235.930311 4 node 9, 128 "": error 0, 104 bytes of 104
+  2.05 ms  235.932356 16 node 9, 82 "": error 0, 8 bytes of 8
+  1.86 ms  235.934218 4 node 9, 128 "": error 0, 104 bytes of 104
+  1.74 ms  235.935954 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.62 ms  235.937575 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.70 ms  235.939277 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.82 ms  235.941102 4 node 9, 128 "": error 0, 104 bytes of 104
+  3.83 ms  235.944927 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.83 ms  235.946756 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.62 ms  235.948372 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.77 ms  235.950146 4 node 9, 128 "": error 0, 104 bytes of 104
+  2.33 ms  235.952478 3 node 5, 56 "": error 0, 104 bytes of 104
+  1.82 ms  235.954295 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.73 ms  235.956025 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.80 ms  235.957822 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.73 ms  235.959556 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.69 ms  235.961242 4 node 9, 128 "": error 0, 104 bytes of 104
+  1.69 ms  235.962935 22 node 5, 69 "com.apple.quarantine": error 93, 0 bytes of 
+  1.64 ms  235.964579 3 node 5, 56 "": error 0, 104 bytes of 104
+  2.10 ms  235.966676 22 node 5, 71 "com.apple.ResourceFork": error 93, 0 bytes o
+  1.62 ms  235.968296 23 node 9, 48 "": error 0, 8 bytes of 8
+  2.00 ms  235.970296 23 node 5, 48 "": error 0, 8 bytes of 8
+  2.38 ms  235.972677 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.77 ms  235.974450 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.82 ms  235.976272 3 node 9, 56 "": error 0, 104 bytes of 104
+  1.82 ms  235.978091 4 node 9, 128 "": error 0, 104 bytes of 104
+  1.90 ms  235.979995 20 node 9, 56 "": error 0, 0 bytes of 0
+  1.61 ms  235.981609 18 node 9, 64 "": error 0, 0 bytes of 0
+  1.65 ms  235.983260 20 node 5, 56 "": error 0, 0 bytes of 0
+  1.58 ms  235.984837 18 node 5, 64 "": error 0, 0 bytes of 0
+  8.72 ms  235.993559 1 node 8, 42 "2": error 2, 0 bytes of 128
+  3.56 ms  235.997123 3 node 7, 56 "": error 0, 104 bytes of 104
+  2.23 ms  235.999356 3 node 7, 56 "": error 0, 104 bytes of 104
+  1.95 ms  236.001301 3 node 8, 56 "": error 0, 104 bytes of 104
+  2.17 ms  236.003476 1 node 8, 42 "2": error 2, 0 bytes of 128
+  1.81 ms  236.005282 3 node 8, 56 "": error 0, 104 bytes of 104
+  2.23 ms  236.007515 3 node 7, 56 "": error 0, 104 bytes of 104
+  1.92 ms  236.009439 14 node 7, 48 "": error 0, 16 bytes of 16
+  1.91 ms  236.011344 3 node 7, 56 "": error 0, 104 bytes of 104
+  1.77 ms  236.013115 3 node 8, 56 "": error 0, 104 bytes of 104
+  1.95 ms  236.015061 1 node 8, 42 "2": error 2, 0 bytes of 128
+  3.76 ms  236.018817 3 node 8, 56 "": error 0, 104 bytes of 104
+  2.48 ms  236.021299 35 node 8, 58 "2": error 0, 144 bytes of 144
+  1.95 ms  236.023251 18 node 10, 64 "": error 0, 0 bytes of 0
+  2.01 ms  236.025257 3 node 10, 56 "": error 0, 104 bytes of 104
+  2.08 ms  236.027336 14 node 10, 48 "": error 0, 16 bytes of 16
+  2.06 ms  236.029399 17 node 1, 40 "": error 0, 80 bytes of 80
+  2.19 ms  236.031593 3 node 10, 56 "": error 0, 104 bytes of 104
+  1.69 ms  236.033287 3 node 10, 56 "": error 0, 104 bytes of 104
+  2.13 ms  236.035421 3 node 10, 56 "": error 0, 104 bytes of 104
+  2.17 ms  236.037589 3 node 10, 56 "": error 0, 104 bytes of 104
+  3.19 ms  236.040774 4 node 10, 128 "": error 0, 104 bytes of 104
+  2.02 ms  236.042797 3 node 7, 56 "": error 0, 104 bytes of 104
+  1.92 ms  236.044720 3 node 10, 56 "": error 0, 104 bytes of 104
+  1.95 ms  236.046667 3 node 10, 56 "": error 0, 104 bytes of 104
+  1.97 ms  236.048638 3 node 10, 56 "": error 0, 104 bytes of 104
+  1.96 ms  236.050600 3 node 10, 56 "": error 0, 104 bytes of 104
+  1.83 ms  236.052433 4 node 10, 128 "": error 0, 104 bytes of 104
+  1.74 ms  236.054172 22 node 7, 69 "com.apple.quarantine": error 93, 0 bytes of 
+  1.60 ms  236.055772 17 node 1, 40 "": error 0, 80 bytes of 80
+  2.19 ms  236.057966 17 node 1, 40 "": error 0, 80 bytes of 80
+  1.95 ms  236.059915 46 node 7, 64 "": error 0, 8 bytes of 8
+  1.56 ms  236.061473 3 node 10, 56 "": error 0, 104 bytes of 104
+  1.72 ms  236.063197 4 node 10, 128 "": error 0, 104 bytes of 104
+  2.03 ms  236.065229 16 node 10, 82 "": error 0, 8 bytes of 8
+  3.04 ms  236.068264 4 node 10, 128 "": error 0, 104 bytes of 104
+  1.94 ms  236.070205 3 node 10, 56 "": error 0, 104 bytes of 104
+  2.04 ms  236.072244 3 node 10, 56 "": error 0, 104 bytes of 104
+  1.74 ms  236.073980 3 node 10, 56 "": error 0, 104 bytes of 104
+  2.08 ms  236.076062 4 node 10, 128 "": error 0, 104 bytes of 104
+  2.13 ms  236.078188 3 node 10, 56 "": error 0, 104 bytes of 104
+  1.64 ms  236.079829 3 node 10, 56 "": error 0, 104 bytes of 104
+  1.50 ms  236.081324 3 node 10, 56 "": error 0, 104 bytes of 104
+  1.72 ms  236.083043 4 node 10, 128 "": error 0, 104 bytes of 104
+  1.85 ms  236.084889 3 node 7, 56 "": error 0, 104 bytes of 104
+  2.13 ms  236.087019 3 node 10, 56 "": error 0, 104 bytes of 104
+  1.87 ms  236.088884 3 node 10, 56 "": error 0, 104 bytes of 104
+  2.13 ms  236.091011 3 node 10, 56 "": error 0, 104 bytes of 104
+  1.60 ms  236.092613 3 node 10, 56 "": error 0, 104 bytes of 104
+  2.23 ms  236.094844 4 node 10, 128 "": error 0, 104 bytes of 104
+  2.34 ms  236.097185 22 node 7, 69 "com.apple.quarantine": error 93, 0 bytes of 
+  1.71 ms  236.098896 3 node 7, 56 "": error 0, 104 bytes of 104
+  2.92 ms  236.101820 22 node 7, 71 "com.apple.ResourceFork": error 93, 0 bytes o
+  1.66 ms  236.103480 23 node 10, 48 "": error 0, 8 bytes of 8
+  2.18 ms  236.105661 23 node 7, 48 "": error 0, 8 bytes of 8
+  1.71 ms  236.107375 3 node 10, 56 "": error 0, 104 bytes of 104
+  1.84 ms  236.109217 3 node 10, 56 "": error 0, 104 bytes of 104
+  1.79 ms  236.111007 3 node 10, 56 "": error 0, 104 bytes of 104
+  1.73 ms  236.112741 4 node 10, 128 "": error 0, 104 bytes of 104
+  1.36 ms  236.114101 20 node 10, 56 "": error 0, 0 bytes of 0
+  1.51 ms  236.115616 18 node 10, 64 "": error 0, 0 bytes of 0
+  1.46 ms  236.117080 20 node 7, 56 "": error 0, 0 bytes of 0
+  1.91 ms  236.118986 18 node 7, 64 "": error 0, 0 bytes of 0
+  8.10 ms  236.127086 1 node 8, 42 "3": error 2, 0 bytes of 128
+  1.71 ms  236.128793 3 node 6, 56 "": error 0, 104 bytes of 104
+  1.58 ms  236.130373 3 node 6, 56 "": error 0, 104 bytes of 104
+  1.91 ms  236.132286 3 node 8, 56 "": error 0, 104 bytes of 104
+  1.59 ms  236.133876 1 node 8, 42 "3": error 2, 0 bytes of 128
+  1.61 ms  236.135482 3 node 8, 56 "": error 0, 104 bytes of 104
+  1.37 ms  236.136856 3 node 6, 56 "": error 0, 104 bytes of 104
+  2.61 ms  236.139461 14 node 6, 48 "": error 0, 16 bytes of 16
+  1.37 ms  236.140834 3 node 6, 56 "": error 0, 104 bytes of 104
+  1.87 ms  236.142702 3 node 8, 56 "": error 0, 104 bytes of 104
+  2.76 ms  236.145459 1 node 8, 42 "3": error 2, 0 bytes of 128
+  1.99 ms  236.147446 3 node 8, 56 "": error 0, 104 bytes of 104
+  2.25 ms  236.149692 35 node 8, 58 "3": error 0, 144 bytes of 144
+[exit 1 after 26 s]

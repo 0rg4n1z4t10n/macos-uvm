@@ -1,0 +1,281 @@
+== 19
+[notice] To update, run: /Users/runner/work/macos-uvm/macos-uvm/out/ve/bin/python3.14 -m pip install --upgrade pip
+AppleVirtIONetworkCTRLTransaction::initMulticastTransaction(bool) | mov 0x100
+AppleVirtIONetwork::inputPacket(AppleVirtIONetworkTransaction*, unsigned int) | cmp 0x800
+AppleVirtIOTransaction::_RESERVEDAppleVirtIOTransaction22() | mov 0x16
+AppleVirtIO9PVFSMount(mount*, vnode*, unsigned long long, vfs_context*) | mov 0x200, mov 0x400, mov 0x400, mov 0x16
+AppleVirtIOSoundStreamTransaction::~AppleVirtIOSoundStreamTransaction() | add 0x80
+AppleVirtIOSoundStreamTransaction::~AppleVirtIOSoundStreamTransaction() | add 0x80
+AppleVirtIOFS::start(IOService*) | mov 0x80
+AppleVirtIO9PReadTransaction::initWithRequest(buf*, bool) | mov 0x80
+AppleVirtIOFSTransaction::~AppleVirtIOFSTransaction() | mov 0x80
+AppleVirtIOFSTransaction::MetaClass::alloc() const | mov 0x80
+AppleVirtIOFSTransaction::withRequest(IOMemoryDescriptor*, IOMemoryDescriptor*, bool) | mov 0x80
+AppleVirtIOFSTransaction::initWithRequest(IOMemoryDescriptor*, IOMemoryDescriptor*, bool) | mov 0x80
+__GLOBAL__sub_I_AppleVirtIOFSTransaction.cpp | mov 0x80
+AppleVirtIOQueue::prepareTransaction(AppleVirtIOTransaction*) | mov 0xe00002c2, mov 0xe00002c2
+AppleVirtIOQueue::addTransaction(AppleVirtIOTransaction*, bool) | mov 0xe00002c2
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue22() | mov 0x16
+AppleVirtIO9PWriteTransaction::initWithRequest(buf*, bool) | mov 0x80
+AppleVirtIOFS_FuseOps::withProvider(AppleVirtIOFS*, bool) | mov 0x200
+AppleVirtIOFS_FuseOps::convertOpenFlags(unsigned int) | and 0x200, and 0x800
+AppleVirtIOFS_FuseOps::ExecCommon(AppleVirtIOFSTransaction*, bool) | mov 0x16, mov 0x16
+AppleVirtIOFS_FuseOps::Lookup(unsigned long long, char const*, int, fuse_entry_out*) | mov 0x80, mov 0x80
+AppleVirtIOFS_FuseOps::GetXAttr(unsigned long long, char const*, uio*, unsigned int*) | mov 0x16
+AppleVirtIOFS_FuseOps::Create(unsigned long long, unsigned int, unsigned int, unsigned int, char const*, int,  | mov 0x80, mov 0x80
+AppleVirtIOFS_FuseOps::MkDir(unsigned long long, unsigned int, unsigned int, char const*, int, fuse_entry_out* | mov 0x80, mov 0x80
+AppleVirtIOFS_FuseOps::ReadUIO(unsigned long long, unsigned long long, uio*) | mov 0x16
+AppleVirtIOFS_FuseOps::Read(unsigned long long, unsigned long long, buf*) | mov 0x16
+AppleVirtIOFS_FuseOps::WriteUIO(unsigned long long, unsigned long long, uio*) | mov 0x16
+AppleVirtIOFS_FuseOps::Write(unsigned long long, unsigned long long, buf*) | mov 0x16
+AppleVirtIOFS_FuseOps::ReadDir(unsigned long long, unsigned long long, unsigned long long, void*, unsigned int | mov 0x16
+AppleVirtIOFS_FuseOps::LSeek(unsigned long long, unsigned long long, unsigned long long, unsigned int, unsigne | mov 0x16
+AppleVirtIOFS_FuseOps::Readlink(unsigned long long, uio*) | mov 0x400, mov 0x16
+AppleVirtIOFS_FuseOps::Symlink(unsigned long long, char const*, unsigned long, char const*, int, fuse_entry_ou | mov 0x80, mov 0x80
+AppleVirtIOFS_FuseOps::Link(unsigned long long, unsigned long long, char const*, int, fuse_entry_out*) | mov 0x80, mov 0x80
+AppleVirtIOPCITransport::start(IOService*) | mov 0x800
+AppleVirtIOPCITransport::getQueueInterruptEnabled(unsigned short) | mov 0x16
+AppleVirtIOPCITransport::setQueueInterruptVector(unsigned short, unsigned short) | mov 0x16, mov 0x16
+AppleVirtIOPCITransport::_RESERVEDAppleVirtIOPCITransport22() | mov 0x16
+AppleVirtIOSoundControlTransaction::withPcmInfoTransaction(unsigned int, unsigned int) | mov 0x100
+AppleVirtIOSoundControlTransaction::withChannelMapInfoTransaction(unsigned int, unsigned int) | mov 0x200
+AppleVirtIOMbufTransaction::initWithSize(unsigned int, bool, bool, unsigned long) | mov 0x80
+AppleVirtIOFSVFSMount(mount*, vnode*, unsigned long long, vfs_context*) | mov 0x16, mov 0x400
+AppleVirtIOFSVFSGetAttr(mount*, vfs_attr*, vfs_context*) | mov 0x16
+AppleVirtIOConsole::controlReceiveQueueEventHandler(AppleVirtIOQueue*, void*) | cmp 0x7f, mov 0x7f
+AppleVirtIOSound::sendStreamTransactionGated(AppleVirtIOSoundStreamTransaction*, AppleVirtIOQueue*) | mov 0xe00002c2
+AppleVirtIOSocket::processReceiveTransaction(AppleVirtIOSocketTransaction*, unsigned int, bool*) | mov 0xe00002c2, mov 0xe00002c2
+AppleVirtIOSocket::processEventTransaction(AppleVirtIOSocketEventTransaction*) | mov 0xe00002c2
+AppleVirtIO9PTransaction::initWithRequest(unsigned int, unsigned int, bool) | mov 0x80
+== names
+AppleVirtIONetwork::receiveQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIONetwork::transmitQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIONetwork::controlQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOFS::queueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOFS::executeTransactionGated(AppleVirtIOFSTransaction*)
+AppleVirtIOFS::doRequestGated(AppleVirtIOFSTransaction*, unsigned int)
+AppleVirtIOFS::executeTransactionSync(AppleVirtIOFSTransaction*, bool)
+AppleVirtIOInput::eventQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOInput::statusQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOFSTransaction::MetaClass::~MetaClass()
+AppleVirtIOFSTransaction::~AppleVirtIOFSTransaction()
+AppleVirtIOFSTransaction::~AppleVirtIOFSTransaction()
+AppleVirtIOFSTransaction::getMetaClass() const
+AppleVirtIOFSTransaction::MetaClass::alloc() const
+AppleVirtIOFSTransaction::AppleVirtIOFSTransaction()
+AppleVirtIOFSTransaction::withRequest(IOMemoryDescriptor*, IOMemoryDescriptor*, bool)
+AppleVirtIOFSTransaction::initWithRequest(IOMemoryDescriptor*, IOMemoryDescriptor*, bool)
+AppleVirtIOFSTransaction::free()
+AppleVirtIOFSTransaction::getMemoryDescriptorCount()
+AppleVirtIOFSTransaction::getMemoryDescriptorAtIndex(unsigned int)
+AppleVirtIOFSTransaction::getInHeader()
+AppleVirtIOFSTransaction::getOutHeader()
+AppleVirtIOFSTransaction::setResponseActualLength(unsigned int)
+AppleVirtIOFSTransaction::getResponseActualLength()
+AppleVirtIOFSTransaction::MetaClass::~MetaClass()
+__GLOBAL__sub_I_AppleVirtIOFSTransaction.cpp
+AppleVirtIOQueue::MetaClass::MetaClass()
+AppleVirtIOQueue::MetaClass::~MetaClass()
+AppleVirtIOQueue::AppleVirtIOQueue(OSMetaClass const*)
+AppleVirtIOQueue::AppleVirtIOQueue(OSMetaClass const*)
+AppleVirtIOQueue::~AppleVirtIOQueue()
+AppleVirtIOQueue::~AppleVirtIOQueue()
+AppleVirtIOQueue::~AppleVirtIOQueue()
+AppleVirtIOQueue::operator delete(void*, unsigned long)
+AppleVirtIOQueue::getMetaClass() const
+AppleVirtIOQueue::MetaClass::MetaClass()
+AppleVirtIOQueue::MetaClass::alloc() const
+AppleVirtIOQueue::operator new(unsigned long)
+AppleVirtIOQueue::AppleVirtIOQueue()
+AppleVirtIOQueue::AppleVirtIOQueue()
+AppleVirtIOQueue::init()
+AppleVirtIOQueue::withTransport(AppleVirtIOTransport*, unsigned int, OSObject*, void (*)(OSObject*, AppleVirtIOQueue*, v
+AppleVirtIOQueue::initWithTransport(AppleVirtIOTransport*, unsigned int, OSObject*, void (*)(OSObject*, AppleVirtIOQueue
+AppleVirtIOQueue::free()
+AppleVirtIOQueue::usedDataPresent()
+AppleVirtIOQueue::freeDescriptorChain(int)
+AppleVirtIOQueueFreeIndexList::addFreeIndex(unsigned short)
+AppleVirtIOQueue::setDescriptor(vring_desc*, unsigned long long, unsigned int, unsigned short)
+AppleVirtIOQueue::getPhysicalAddress()
+AppleVirtIOQueue::getPhysicalDescriptorAddress()
+AppleVirtIOQueue::getPhysicalAvailableAddress()
+AppleVirtIOQueue::getPhysicalUsedAddress()
+AppleVirtIOQueue::getQueueSize()
+AppleVirtIOQueue::prepareTransaction(AppleVirtIOTransaction*)
+AppleVirtIOQueue::prepareDescriptors(AppleVirtIOTransaction*, unsigned int)
+AppleVirtIOQueueFreeIndexList::getFreeIndex()
+AppleVirtIOQueue::addPreparedTransaction(AppleVirtIOTransaction*, bool)
+AppleVirtIOQueue::sendNotify()
+AppleVirtIOQueue::addTransaction(AppleVirtIOTransaction*, bool)
+AppleVirtIOQueue::getTransaction(unsigned int*)
+AppleVirtIOQueue::setInterruptEnable(bool)
+AppleVirtIOQueue::interruptOccurred(IOInterruptEventSource*, int)
+AppleVirtIOQueue::handleEvent()
+AppleVirtIOQueue::notify()
+AppleVirtIOQueue::setAvailableFlags(unsigned short)
+AppleVirtIOQueue::getFreeSegmentCount() const
+AppleVirtIOQueue::setNotifyAddress(unsigned short volatile*)
+AppleVirtIOQueue::getNotifyAddress()
+AppleVirtIOQueue::getQueueIndex()
+AppleVirtIOQueue::isEmpty()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue0()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue1()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue2()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue3()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue4()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue5()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue6()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue7()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue8()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue9()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue10()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue11()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue12()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue13()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue14()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue15()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue16()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue17()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue18()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue19()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue20()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue21()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue22()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue23()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue24()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue25()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue26()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue27()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue28()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue29()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue30()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue31()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue32()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue33()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue34()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue35()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue36()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue37()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue38()
+AppleVirtIOQueue::_RESERVEDAppleVirtIOQueue39()
+AppleVirtIOQueue::MetaClass::~MetaClass()
+AppleVirtIOQueueFreeIndexList::~AppleVirtIOQueueFreeIndexList()
+AppleVirtIOQueueFreeIndexList::~AppleVirtIOQueueFreeIndexList()
+__GLOBAL__sub_I_AppleVirtIOQueue.cpp
+AppleVirtIO9P::queueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOFS_FuseOps::MetaClass::~MetaClass()
+AppleVirtIOFS_FuseOps::~AppleVirtIOFS_FuseOps()
+AppleVirtIOFS_FuseOps::~AppleVirtIOFS_FuseOps()
+AppleVirtIOFS_FuseOps::getMetaClass() const
+AppleVirtIOFS_FuseOps::MetaClass::alloc() const
+AppleVirtIOFS_FuseOps::withProvider(AppleVirtIOFS*, bool)
+AppleVirtIOFS_FuseOps::setDefaultOwner(unsigned int, unsigned int)
+AppleVirtIOFS_FuseOps::free()
+AppleVirtIOFS_FuseOps::newStringMemoryDescriptor(char const*, unsigned long)
+AppleVirtIOFS_FuseOps::convertOpenFlags(unsigned int)
+AppleVirtIOFS_FuseOps::convertSetXAttrFlags(int)
+AppleVirtIOFS_FuseOps::convertWhence(unsigned int)
+AppleVirtIOFS_FuseOps::convertError(int)
+AppleVirtIOFS_FuseOps::ExecCommon(AppleVirtIOFSTransaction*, bool)
+AppleVirtIOFS_FuseOps::GetRootNodeID()
+AppleVirtIOFS_FuseOps::GetBlockSize()
+AppleVirtIOFS_FuseOps::GetNegotiatedFlags()
+AppleVirtIOFS_FuseOps::Init(fuse_init_in const*, fuse_init_out*)
+AppleVirtIOFS_FuseOps::Destroy()
+AppleVirtIOFS_FuseOps::StatFS(fuse_statfs_out*)
+AppleVirtIOFS_FuseOps::Lookup(unsigned long long, char const*, int, fuse_entry_out*)
+AppleVirtIOFS_FuseOps::Forget(unsigned long long)
+AppleVirtIOFS_FuseOps::GetAttr(unsigned long long, fuse_attr_out*)
+AppleVirtIOFS_FuseOps::SetAttr(unsigned long long, fuse_setattr_in const*, fuse_attr_out*)
+AppleVirtIOFS_FuseOps::GetXAttr(unsigned long long, char const*, uio*, unsigned int*)
+AppleVirtIOFS_FuseOps::SetXAttr(unsigned long long, char const*, uio*, int)
+AppleVirtIOFS_FuseOps::RemoveXAttr(unsigned long long, char const*)
+AppleVirtIOFS_FuseOps::ListXAttr(unsigned long long, uio*, unsigned int*)
+AppleVirtIOFS_FuseOps::Create(unsigned long long, unsigned int, unsigned int, unsigned int, char const*, int, fuse_entry
+AppleVirtIOFS_FuseOps::Unlink(unsigned long long, char const*, int)
+AppleVirtIOFS_FuseOps::MkDir(unsigned long long, unsigned int, unsigned int, char const*, int, fuse_entry_out*)
+AppleVirtIOFS_FuseOps::RmDir(unsigned long long, char const*, int)
+AppleVirtIOFS_FuseOps::Open(unsigned long long, unsigned int, unsigned long long*)
+AppleVirtIOFS_FuseOps::Release(unsigned long long, unsigned long long)
+AppleVirtIOFS_FuseOps::ReadUIO(unsigned long long, unsigned long long, uio*)
+AppleVirtIOFS_FuseOps::Read(unsigned long long, unsigned long long, buf*)
+AppleVirtIOFS_FuseOps::WriteUIO(unsigned long long, unsigned long long, uio*)
+AppleVirtIOFS_FuseOps::Write(unsigned long long, unsigned long long, buf*)
+AppleVirtIOFS_FuseOps::OpenDir(unsigned long long, unsigned long long*)
+AppleVirtIOFS_FuseOps::ReleaseDir(unsigned long long, unsigned long long)
+AppleVirtIOFS_FuseOps::ReadDir(unsigned long long, unsigned long long, unsigned long long, void*, unsigned int*)
+AppleVirtIOFS_FuseOps::Fsync(unsigned long long, unsigned long long, unsigned int)
+AppleVirtIOFS_FuseOps::FsyncDir(unsigned long long, unsigned long long, unsigned int)
+AppleVirtIOFS_FuseOps::LSeek(unsigned long long, unsigned long long, unsigned long long, unsigned int, unsigned long lon
+AppleVirtIOFS_FuseOps::Readlink(unsigned long long, uio*)
+AppleVirtIOFS_FuseOps::Rename(unsigned long long, unsigned long long, char const*, int, char const*, int)
+AppleVirtIOFS_FuseOps::Symlink(unsigned long long, char const*, unsigned long, char const*, int, fuse_entry_out*)
+AppleVirtIOFS_FuseOps::Link(unsigned long long, unsigned long long, char const*, int, fuse_entry_out*)
+AppleVirtIOFS_FuseOps::MetaClass::~MetaClass()
+__GLOBAL__sub_I_AppleVirtIOFS_FuseOps.cpp
+AppleVirtIOPCITransport::setQueueAddress(unsigned short, AppleVirtIOQueue*)
+AppleVirtIOPCITransport::allocateQueue(unsigned short, OSObject*, void (*)(OSObject*, AppleVirtIOQueue*, void*), void*)
+AppleVirtIOPCITransport::freeQueue(AppleVirtIOQueue*)
+AppleVirtIOPCITransport::notifyQueue(AppleVirtIOQueue*)
+AppleVirtIOFSDevice::MetaClass::~MetaClass()
+AppleVirtIOFSDevice::~AppleVirtIOFSDevice()
+AppleVirtIOFSDevice::~AppleVirtIOFSDevice()
+AppleVirtIOFSDevice::getMetaClass() const
+AppleVirtIOFSDevice::MetaClass::alloc() const
+AppleVirtIOFSDevice::create()
+AppleVirtIOFSDevice::start(IOService*)
+AppleVirtIOFSDevice::attachNub()
+AppleVirtIOFSDevice::detachNub()
+AppleVirtIOFSDevice::doEjectMedia()
+AppleVirtIOFSDevice::doFormatMedia(unsigned long long)
+AppleVirtIOFSDevice::doGetFormatCapacities(unsigned long long*, unsigned int) const
+AppleVirtIOFSDevice::getVendorString()
+AppleVirtIOFSDevice::getProductString()
+AppleVirtIOFSDevice::getRevisionString()
+AppleVirtIOFSDevice::getAdditionalDeviceInfoString()
+AppleVirtIOFSDevice::getBSDName()
+AppleVirtIOFSDevice::reportBlockSize(unsigned long long*)
+AppleVirtIOFSDevice::reportEjectability(bool*)
+AppleVirtIOFSDevice::reportMaxValidBlock(unsigned long long*)
+AppleVirtIOFSDevice::reportMediaState(bool*, bool*)
+AppleVirtIOFSDevice::reportRemovability(bool*)
+AppleVirtIOFSDevice::reportWriteProtection(bool*)
+AppleVirtIOFSDevice::doAsyncReadWrite(IOMemoryDescriptor*, unsigned long long, unsigned long long, IOStorageAttributes*,
+AppleVirtIOFSDevice::MetaClass::~MetaClass()
+AppleVirtIOEntropy::queueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOConsole::controlReceiveQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOConsole::controlTransmitQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOConsole::fillQueueWithReceiveTransactions(AppleVirtIOQueue*, AppleVirtIOConsoleTransaction**, unsigned int)
+AppleVirtIOConsole::transmitQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOConsole::receiveQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOSound::controlQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOSound::eventQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOSound::streamQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOSound::sendStreamTransactionGated(AppleVirtIOSoundStreamTransaction*, AppleVirtIOQueue*)
+AppleVirtIOBlockStorageDevice::queueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOTransport::allocateQueue(unsigned short, OSObject*, void (*)(OSObject*, AppleVirtIOQueue*, void*), void*)
+AppleVirtIOTransport::freeQueue(AppleVirtIOQueue*)
+AppleVirtIOSocket::receiveQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOSocket::transmitQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOSocket::eventQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOSocket::constructTransactions(unsigned int, AppleVirtIOQueue*, AppleVirtIOTransaction* (*)(OSObject*))
+AppleVirtIOSocket::constructTransaction(AppleVirtIOQueue*, AppleVirtIOTransaction* (*)(OSObject*))
+AppleVirtIOBalloon::inflateQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOBalloon::deflateQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOBalloon::statsQueueEventHandler(AppleVirtIOQueue*, void*)
+AppleVirtIOFS::executeTransactionGated(AppleVirtIOFSTransaction*) (.cold.1)
+AppleVirtIOFS::executeTransactionGated(AppleVirtIOFSTransaction*) (.cold.2)
+AppleVirtIOFS::executeTransactionGated(AppleVirtIOFSTransaction*) (.cold.3)
+AppleVirtIOQueue::initWithTransport(AppleVirtIOTransport*, unsigned int, OSObject*, void (*)(OSObject*, AppleVirtIOQueue
+cp: t/large2: Function not implemented
+
+real	0m0.085s
+user	0m0.002s
+sys	0m0.045s
+-rw-r--r--  1 root  wheel  0 Dec 25 08:16 t/large2
+/bin/sh: t/large3: Function not implemented
+-rw-r--r--  1 root  wheel  0 Dec 25 08:16 t/large3
+large: Can't create 'large': Function not implemented
+tar: Error exit delayed from previous errors.
+-rw-r--r--  1 root  wheel  0 Dec 25 08:16 t/large
+[exit 0 after 26 s]

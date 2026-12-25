@@ -1,0 +1,68 @@
+== 21
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 44 s:  "disk": {"vol
+ROW b              3.62 3.69 3.64 | guest: start 3.280160 process-1 2.997184 init 3.129477 mounted 3.282451 services 3.290384 data 3.325629 agent start 3.330341 listen 3.335123 now 3.345170
+AppleVirtIOFS from virtio-fs on /System/Volumes/Data/private/tmp/s, block 4096, best 262144, inode 12888215333
+anonymous: 128 512 1024 4096 100000
+one byte off: 128 512 1024 4096 100000
+wired: 128 512 1024 4096 100000
+
+real	0m0.646s
+sys	0m0.302s
+20971520 bytes transferred in 0.207484 secs (101075360 bytes/sec)
+20971520 bytes transferred in 0.006447 secs (3252911432 bytes/sec)
+ok   2 is the same
+ok   3 is the same
+ok   4 is the same
+ok   large is the same
+=== 0 s after the change
+ok   a new file
+ok   same size
+ok   longer
+ok   shorter
+ok   appended
+BAD  replaced: s/t (not fourth)
+BAD  removed: s/t/there (not cat: /private/tmp/s/t/a: No such file or directory)
+BAD  made again: s/t (not again)
+ok   in a folder
+BAD  another folder: cat: /private/tmp/s/t/d/e/x: Stale NFS file handle/x (not y/x)
+BAD  no folder: /private/tmp/s/t/d (not )
+BAD  a link: s/t (not again)
+BAD  another link: cat: /private/tmp/s/t/l: Stale NFS file handle (not bee)
+=== 0.05 s after the change
+BAD  a new file: s/t (not first)
+BAD  same size: s/t (not other)
+BAD  longer: s/t (not rather longer)
+BAD  shorter: s/t (not s)
+ok   appended
+BAD  replaced: s/t (not fourth)
+BAD  removed: s/t/there (not cat: /private/tmp/s/t/a: No such file or directory)
+BAD  made again: s/t (not again)
+BAD  in a folder: cat: /private/tmp/s/t/d/e/x: No such file or directory (not x)
+BAD  another folder: cat: /private/tmp/s/t/d/e/x: Stale NFS file handle/x (not y/x)
+BAD  no folder: /private/tmp/s/t/d (not )
+BAD  a link: s/t (not again)
+BAD  another link: cat: /private/tmp/s/t/l: Stale NFS file handle (not bee)
+=== 0.2 s after the change
+BAD  a new file: s/t (not first)
+BAD  same size: s/t (not other)
+BAD  longer: s/t (not rather longer)
+BAD  shorter: s/t (not s)
+ok   appended
+BAD  replaced: s/t (not fourth)
+BAD  removed: s/t/there (not cat: /private/tmp/s/t/a: No such file or directory)
+BAD  made again: s/t (not again)
+BAD  in a folder: cat: /private/tmp/s/t/d/e/x: No such file or directory (not x)
+BAD  another folder: cat: /private/tmp/s/t/d/e/x: Stale NFS file handle/x (not y/x)
+BAD  no folder: /private/tmp/s/t/d (not )
+BAD  a link: s/t (not again)
+BAD  another link: cat: /private/tmp/s/t/l: Stale NFS file handle (not bee)
+=== how soon
+2 10 3 12 4 15 5 6 6 6 7 8 8 3 9 6 9 2 11 13 12 13 13 5 14 14 15 7 16 6 17 8 18 5 19 9 20 6 21 10 22 7 23 13 24 13 25 12 26 15 27 6 28 14 29 10 30 9 31 13 32 12 33 7 34 7 35 12 36 15 37 13 38 9 39 10 40 29 
+=== many
+f48c9d3d7cd7a48c5f865a9696fcb402
+all 3000 new after 171.84 s
+ok   3000 changed
+[exit 0 after 398 s]

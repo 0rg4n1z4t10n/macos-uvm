@@ -1,0 +1,63 @@
+== 22
+make: `build/hostfs' is up to date.
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 60 s:  "disk": {"vol
+ROW c              1.75 1.82 1.79 | guest: start 1.460384 process-1 1.208657 init 1.316231 mounted 1.462802 services 1.473217 data 1.504868 agent start 1.509076 listen 1.512147 now 1.516436
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+uvm-vmm: port 127.0.0.1:8080 -> 80
+uvm-vmm: port 127.0.0.1:49334 -> 81
+uvm-vmm: port 127.0.0.1:49335 -> 82
+=== read-only
+ok   read
+BAD  changed: first (not second)
+BAD  gone:  (not gone)
+/bin/sh: /private/tmp/l/x: Read-only file system
+=== trees
+
+real	0m39.731s
+
+real	0m12.030s
+uvmctl: timed out
+ok   copied inside
+BAD  through the VM's disk: bfa6f78f1c83e4d9f1e9dce912ca90d1a7dcace28a8f2598645c97e2fff82a43 (not 7b75ad3c9e39c88cc11dff8ebacef58385d39f30e080e813048aedc8f54a)
+=== speed
+209715200 bytes transferred in 7.119175 secs (29457795 bytes/sec)
+209715200 bytes transferred in 0.029375 secs (7139240851 bytes/sec)
+209715200 bytes transferred in 2.597722 secs (80730425 bytes/sec)
+209715200 bytes transferred in 0.026369 secs (7953096439 bytes/sec)
+
+real	0m18.105s
+    1001
+
+real	0m6.535s
+
+real	0m13.168s
+364 operations on up to 3145728 bytes
+396 operations on up to 3145728 bytes
+377 operations on up to 3145728 bytes
+407 operations on up to 3145728 bytes
+=== a command's start, with folders and without
+two folders 117.9 ms
+none        124.4 ms
+=== ports: 81 at 127.0.0.1:49334, 82 at 127.0.0.1:49335
+served
+4 x 50000000 bytes there and back in 5790 ms, 69.1 MB/s
+2000 round trips, us: median 2929, 99% 8792, longest 40225
+500 connections, us: median 5766, 99% 11972, longest 15561
+reset
+== fs
+test_watch                         3.15 s
+  45056 open files
+test_most_files                    0.51 s
+== publish
+tests/test_publish.c:610: CHECK failed: sent < 60000000
+echo of 200 MB: 84 MB/s each way
+round trip 244 us
+publish failed: status 134
+== vsock
+  242 us per round trip, 1.56 interrupts, 0.10 notifications
+  900 open at once (tries refused by the host 0, by the guest 57), 38870 round trips, the slowest 146 ms
+vsock: all passed
+[exit 0 after 370 s]

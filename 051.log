@@ -1,0 +1,32 @@
+== 51
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 44 s:  "disk": {"vol
+ROW am1            2.32 2.38 2.35 | gues
+
+real	0m0.661s
+/dev/disk0s1 on / (hfs, local, noatime)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+virtio-fs on /src (AppleVirtIOFS, nodev, nosuid)
+virtio-fs on /deep/er (AppleVirtIOFS, nodev, nosuid)
+from the host
+ok   what the guest wrote
+ROW am2            2.31 2.39 2.36 | gues
+
+real	0m0.481s
+
+real	0m0.057s
+
+real	0m0.051s
+mount_virtiofs: fs_tag nothere not found
+1
+mount_virtiofs: failed to mount /src5: Resource busy
+1
+ok   what the guest wrote
+ROW am3            2.03 2.09 2.06 | gues
+real	0m1.106s
+real	0m0.122s
+real	0m0.062s
+ok   what the guest wrote
+[exit 1 after 99 s]

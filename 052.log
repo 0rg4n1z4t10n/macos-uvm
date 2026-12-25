@@ -1,0 +1,31 @@
+== 52
+make: `build/hostfs' is up to date.
+3149208 -rw-------  1 runner  staff  1612394254 Dec 25 13:06
+ROW hb             4.74 4.92 4.60 | gues
+
+real	0m3.528s
+user	0m0.004s
+sys	0m2.827s
+
+real	0m0.126s
+user	0m0.005s
+sys	0m0.095s
+1
+/dev/disk0s1   408338432 402323460   6014972    99% 3177641 4291789638    0%   /
+ok   a folder in /
+ROW hb             2.93 2.98 2.71 | gues
+
+real	0m0.046s
+user	0m0.003s
+sys	0m0.043s
+
+real	0m0.039s
+user	0m0.004s
+sys	0m0.027s
+2
+/dev/disk0s1   408338432 402323460   6014972    99% 3177641 4291789638    0%   /
+ok   a folder in /
+ok   the map is as it was
+thaw signal received, but we are not frozen
+uvm-vmm: power off (SIGQUIT)
+[exit 0 after 359 s]

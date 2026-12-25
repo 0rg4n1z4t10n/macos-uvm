@@ -1,0 +1,37 @@
+== 38
+make: `build/hostfs' is up to date.
+ROW x              2.31 2.39 2.36 | guest: start 1.946231 process-1 1.595988 init 1.750126 mounted 1.949187 services 1.961155 data 2.012896 agent start 2.017544 listen 2.024687 now 2.033734
+=== 0 s after the change
+ok   a new file
+ok   same size
+ok   longer
+ok   shorter
+ok   appended
+ok   replaced
+ok   removed
+ok   made again
+ok   in a folder
+ok   another folder
+ok   no folder
+ok   a link
+ok   another link
+=== 0.1 s after the change
+ok   a new file
+ok   same size
+ok   longer
+ok   shorter
+ok   appended
+ok   replaced
+ok   removed
+ok   made again
+ok   in a folder
+ok   another folder
+ok   no folder
+ok   a link
+ok   another link
+=== a log that the host writes and the guest follows
+ok   followed
+=== an open file, changed and replaced
+ok   changed
+ok   replaced
+[exit 1 after 27 s]
