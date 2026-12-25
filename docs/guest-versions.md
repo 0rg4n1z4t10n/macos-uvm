@@ -12,8 +12,8 @@ that is feasible to the newest. For now the oldest and the newest build of each 
 **Supported from: 10.9.** 10.8 is tried right after it, because the same work covers it. 10.7 stays on the way through firmware (menu
 reached, below), as its clock needs work of its own. 10.4 to 10.6 can't be had from Apple as complete systems.
 
-**State:** no version but 15.8.3 has started with today's fast start (`direct-boot.sh`). Everything about the others here is read or
-inferred unless it says tested. Macs come in once the boot time target is reached.
+**State:** every build in "Results of the fast start" below starts and runs with today's fast start (`direct-boot.sh`): 10.8.5 to 26.7.5.
+What else is said of the versions here is read or inferred unless it says tested.
 
 ### The builds, and what Apple still offers
 
@@ -51,7 +51,7 @@ come from Wikipedia and The Apple Wiki, and from Apple's own list for 2024 on. T
    for both processors, and in 11.0.1 the Intel library cache. 12.0.1 and 14.0 are built the same way by their list of contents (inferred). It is the only way
    left at Apple to the first Intel builds of 11 to 14, since their installers are gone from its servers.
 3. The App Store's packages of these two still answer, but they are encrypted and of no use.
-4. **Apple still serves the whole update of these builds**, though their installers are gone: a zip of 11 to 17 GB, the same one that the installer carries inside. The addresses are in the lists of
+4. **Apple still serves the whole update of these builds**, and of the newest ones ([list](recovery-versions.md)), though the installers of the first ones are gone: a zip of 11 to 17 GB, the same one that the installer carries inside. The addresses are in the lists of
    [The Apple Wiki](https://theapplewiki.com/wiki/OTA_Updates/Mac), one page for each version from 11.0.1 on, in the rows without a prerequisite. `compat/ci/base-from-zip.py` reads only the Intel
    recovery system out of it, in under a minute, and checks Apple's signature on its chunk list and every chunk ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51737036693): all six, 11.0.1 to 26.0). So the Wayback Machine isn't needed.
    From 12.0.1 on that recovery system isn't a disk image in the zip but a "patch" to nothing, `basesystem_patches/x86_64BaseSystem.dmg`: 60 bytes of header, then the image in pbzx.
@@ -250,7 +250,7 @@ more slowly than its `macos-15-intel` ones (15.8.5: 8.96 s against 4.54 s to the
 | 10.11.6 | 15G31 | macos-15-intel | 3 of 3 | 7.68 s | 11.26 s | nothing |
 | 10.10.5 | 14F27 | macos-15-intel | 3 of 3 | 11.70 s | 16.58 s | nothing |
 | 10.9.5 | 13F34 | macos-15-intel | 3 of 3 | 5.22 s | 9.28 s | nothing |
-| 10.8.5 | 12F45 | macos-15-intel | 6 of 6 | 8.50 s | 15.02 s | nothing with the kernel's serial messages on; without them, 3 of 6 earlier starts stopped before the first program (before patch 0022), being repeated |
+| 10.8.5 | 12F45 | macos-15-intel | 21 of 21 | 8.50 s | 15.02 s | nothing since patch 0022; before it 3 of 6 starts stopped before the first program |
 
 ### Order of work
 
