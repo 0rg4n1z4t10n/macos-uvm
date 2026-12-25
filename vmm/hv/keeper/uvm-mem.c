@@ -88,26 +88,26 @@ clear(void *unused)
 	return NULL;
 }
 
-static struct block *
-lend(pid_t pid)
+static unsigned
+lend(pid_t pid, struct keeper_answer *answer)
 {
-	struct block *b = NULL;
 	struct kevent e;
+	unsigned n = 0;
 
 	EV_SET(&e, (uintptr_t)pid, EVFILT_PROC, EV_ADD | EV_ONESHOT, NOTE_EXIT, 0, NULL);
 	pthread_mutex_lock(&lock);
 	if (pid != watched && kevent(exits, &e, 1, NULL, 0, NULL) != 0) {
 		pthread_mutex_unlock(&lock);
-		return NULL;
+		return 0;
 	}
 	watched = pid;
-	for (size_t i = 0; i < nblocks && b == NULL; i++)
-		if (blocks[i].owner == 0)
-			b = &blocks[i];
-	if (b != NULL)
-		b->owner = pid;
+	for (size_t i = 0; i < nblocks && n < KEEPER_MOST; i++)
+		if (blocks[i].owner == 0) {
+			blocks[i].owner = pid;
+			answer->block[n++] = (mach_msg_port_descriptor_t){ .name = blocks[i].entry, .disposition = MACH_MSG_TYPE_COPY_SEND, .type = MACH_MSG_PORT_DESCRIPTOR };
+		}
 	pthread_mutex_unlock(&lock);
-	return b;
+	return n;
 }
 
 int
@@ -149,7 +149,7 @@ main(int argc, char **argv)
 			uint8_t room[256];
 		} ask = { 0 };
 		struct keeper_answer answer = { 0 };
-		struct block *b = NULL;
+		unsigned n;
 		uid_t who;
 
 		kr = mach_msg(&ask.header, MACH_RCV_MSG | MACH_RCV_TRAILER_TYPE(MACH_MSG_TRAILER_FORMAT_0) | MACH_RCV_TRAILER_ELEMENTS(MACH_RCV_TRAILER_AUDIT),
@@ -162,14 +162,12 @@ main(int argc, char **argv)
 			mach_msg_destroy(&ask.header);
 			continue;
 		}
-		b = lend((pid_t)ask.trailer.msgh_audit.val[5]);
-		answer.header.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_MOVE_SEND_ONCE, 0) | (b != NULL ? MACH_MSGH_BITS_COMPLEX : 0);
-		answer.header.msgh_size = b != NULL ? sizeof(answer) : sizeof(answer.header);
+		n = lend((pid_t)ask.trailer.msgh_audit.val[5], &answer);
+		answer.header.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_MOVE_SEND_ONCE, 0) | (n != 0 ? MACH_MSGH_BITS_COMPLEX : 0);
+		answer.header.msgh_size = n != 0 ? KEEPER_ANSWER(n) : sizeof(answer.header);
 		answer.header.msgh_remote_port = ask.header.msgh_remote_port;
 		answer.header.msgh_id = KEEPER_ASK + 1;
-		answer.body.msgh_descriptor_count = 1;
-		answer.block = (mach_msg_port_descriptor_t){ .name = b != NULL ? b->entry : MACH_PORT_NULL, .disposition = MACH_MSG_TYPE_COPY_SEND,
-			.type = MACH_MSG_PORT_DESCRIPTOR };
+		answer.body.msgh_descriptor_count = n;
 		if (mach_msg(&answer.header, MACH_SEND_MSG | MACH_SEND_TIMEOUT, answer.header.msgh_size, 0, MACH_PORT_NULL, 0, MACH_PORT_NULL) != KERN_SUCCESS)
 			mach_msg_destroy(&answer.header);
 	}
