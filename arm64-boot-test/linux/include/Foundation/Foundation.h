@@ -161,6 +161,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 - (void)addObject:(T)o;
 - (void)addObjectsFromArray:(NSArray<T> *)a;
 - (void)insertObject:(T)o atIndex:(NSUInteger)i;
+- (void)removeObjectAtIndex:(NSUInteger)i;
 @end
 
 @interface NSDictionary<__covariant K, __covariant V> : NSObject <NSCopying, NSFastEnumeration>

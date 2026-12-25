@@ -56,6 +56,7 @@ static void fill_menu(NSMenu *m, NSArray<NSDictionary *> *entries, NSString *pla
         bool line = !entries[n][@"t"], after_line = !shown.count || !entries[shown.lastObject.unsignedIntegerValue][@"t"];
         if (m == NSApp.mainMenu ? n > 0 && !line : !line || !after_line) [shown addObject:@(n)]; /* the first menu of the bar is Apple's */
     }
+    if (shown.count && !entries[shown.lastObject.unsignedIntegerValue][@"t"]) [shown removeObjectAtIndex:shown.count - 1];
     bool same = (NSUInteger)m.numberOfItems == shown.count;
     for (NSUInteger i = 0; same && i < shown.count; i++) same = [m itemAtIndex:(NSInteger)i].isSeparatorItem ? !entries[shown[i].unsignedIntegerValue][@"t"]
                                                                                                               : [[m itemAtIndex:(NSInteger)i].title isEqual:entries[shown[i].unsignedIntegerValue][@"t"] ?: @""];
