@@ -2,8 +2,112 @@
  "version": "10.14.6",
  "build": "18G87",
  "source": "recovery",
- "when": "2026-12-25T08:32:11Z",
+ "when": "2026-12-25T08:43:21Z",
  "passed": false,
- "boots": [],
- "error": "base.sh ended with 1: unterminated-string-initialization]\n   61 |                     {\"UVMKTRC1\", tb.numer, tb.denom, 0, 0, n_names, len};\n      |                      ^~~~~~~~~~\n1 warning generated.\nmacOS - recovery 041-94410: 480292242 bytes, 46 chunks verified\n/dev/disk20: no APFS volumes\nkernel: /system/System/Library/PrelinkedKernels/prelinkedkernel\nunpacked to 71766016 bytes of 71766016, or with a wrong checksum"
+ "boots": [
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": false,
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 17.54,
+    "command": 21.8,
+    "layer": 30.24,
+    "name": 70.68,
+    "shutdown": 15.0
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": false,
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 11.12,
+    "command": 11.84,
+    "layer": 17.82,
+    "name": 58.21,
+    "shutdown": 15.75
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": false,
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 10.82,
+    "command": 11.69,
+    "layer": 17.49,
+    "name": 57.91,
+    "shutdown": 14.99
+   }
+  }
+ ],
+ "base_seconds": 126,
+ "settings": "default"
 }
