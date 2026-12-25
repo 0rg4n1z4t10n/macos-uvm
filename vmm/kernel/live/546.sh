@@ -1,4 +1,4 @@
-# One large entry for each 2 MB block (large): earlier starts with them lost their Mac, so last, and not again if this one does.
-ls "$OUT"/log/546-lost* 2> /dev/null && exit
+# The same without the holding process: each VM takes its own 2 MB pages (fast), or takes them all from 0.5 s on (rest500).
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-try new+large z1; try fast z1; try new+large z2; try fast z2; job new+large z3; cat log/rows.txt
+TURN=e turns 3 fast new fast+rest500; job fast+rest500 j7; job fast j7; job new j7; supply
+grep -H "2 MB page\|of memory made" "$main"/log/vmm-fast*.txt | sed 's/.*vmm-//'; cat log/rows.txt
