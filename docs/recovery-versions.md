@@ -13,6 +13,8 @@ What `uvm` needs so that a manifest can name any macOS from 10.8 to 26 as its ba
 - **Interface:** the spelling that exists, `recovery:VERSION`, taken at its word, a table in `uvm` that knows Apple's address and the SHA-256 for each version, and one
   new command, `uvm recovery add FILE`, for the rest.
 
+All of macOS as a base, in a version that the Mac doesn't run, would be the next step: [full-macos.md](full-macos.md).
+
 ## What the user writes
 
 ```yaml

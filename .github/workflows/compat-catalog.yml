@@ -1,0 +1,24 @@
+name: Which macOS versions Apple serves
+
+# compat/ci/catalog.py for each major release, on Linux; its ENTRY lines go into uvm's list with compat/ci/catalog-table.py.
+on:
+  push:
+    branches: ['claude/**']
+    paths: [compat/ci/catalog.py, .github/workflows/compat-catalog.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    strategy:
+      fail-fast: false
+      matrix:
+        major: ['11', '12', '13', '14', '15', '26']
+    name: macOS ${{ matrix.major }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img p7zip-full sleuthkit lzfse > /dev/null
+      - run: python3 -u compat/ci/catalog.py ${{ matrix.major }}

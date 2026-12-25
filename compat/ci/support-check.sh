@@ -5,7 +5,7 @@
 # Prints the version, the build and the SHA-256 of BaseSystem.dmg, by which uvm names a base. Nothing is kept.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-sudo mkdir -p /mnt/w; sudo chown "$(id -u)" /mnt/w; cd /mnt/w; rm -rf ./*
+w=${WORK:-/mnt/w}; sudo mkdir -p "$w"; sudo chown "$(id -u)" "$w"; cd "$w" || exit 1; rm -rf ./*
 case $1 in
   service-*)
     # The boards that uvm asks with (Sources/UVMCore/AppleRecovery.swift): BOARD SERIAL OS
