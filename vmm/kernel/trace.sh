@@ -101,6 +101,7 @@ as() {
       reuse) args+=" colors=1 clump_size=2" ;;
       old) env+="HFS=hfsold"$'\n' ;;
       tables) env+="UVM_VMM_FRESH_TABLES=1"$'\n' ;;
+      slide) env+="UVM_VMM_SLIDE=0"$'\n' ;;
       panic) env+="UVM_VMM_FRESH_PANIC=1"$'\n' ;;
       kld) env+="UVM_VMM_KEEP_KLD=1"$'\n' ;;
       nest) env+="UVM_VMM_WHOLE_NEST=1"$'\n' ;;

@@ -526,6 +526,40 @@ skip_zeroing_tables(const uint8_t *kc, size_t kc_size)
 	fprintf(stderr, "kcboot: zeroing of the first page tables found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
 }
 
+/*
+ * UVM_VMM_SLIDE=0: vstart() goes over the headers of all kexts and adds the collection's slide, which is 0 here, to each address in them.
+ * kernel_collection_adjust_mh_addrs() leaves the headers alone if its third argument is true: xorl %edx, %edx becomes movb $1, %dl, between
+ * the one place in vstart() with the address of kc_highest_nonlinkedit_vmaddr and the call that follows it.
+ */
+static void
+no_slide(const uint8_t *kc, size_t kc_size)
+{
+	uint64_t start, end, highest, after;
+	uint8_t *p, *place = NULL;
+	int32_t offset;
+	int calls = 0, found = 0;
+
+	if (kc_symbol_range(kc, kc_size, kernel_header(kc), "_vstart", &start, &end) &&
+	    kc_symbol_range(kc, kc_size, kernel_header(kc), "_kc_highest_nonlinkedit_vmaddr", &highest, &after) &&
+	    start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x10000) {
+		p = gpa(start - KERNEL_BASE);
+		for (uint64_t i = 32; i + 40 <= end - start; i++) {
+			memcpy(&offset, p + i, 4);
+			if (start + i + 4 + (uint64_t)(int64_t)offset != highest)
+				continue;
+			calls++;
+			for (uint64_t j = i - 32; j < i + 32 && (j < i || p[j] != 0xe8); j++)
+				if ((p[j] == 0x31 || p[j] == 0x33) && p[j + 1] == 0xd2) {
+					place = p + j;
+					found++;
+				}
+		}
+	}
+	if (calls == 1 && found == 1)
+		memcpy(place, (uint8_t[]){0xb2, 0x01}, 2);
+	fprintf(stderr, "kcboot: slide of the kexts' headers found %d times with %d arguments, %s\n", calls, found, calls == 1 && found == 1 ? "taken out" : "left as it is");
+}
+
 /* UVM_VMM_SKIP=[BUNDLE:]SYMBOL[,...]: these functions of the kernel, or of a kext, return 0 at once. For trying out what a part of the kernel costs. */
 static void
 skip_functions(const uint8_t *kc, size_t kc_size, const char *names)
@@ -606,7 +640,7 @@ static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
 	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
-	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "PANIC_KEXTS", "DTRACE", "SELF_TESTS", "SANDBOX", "SECURE", "SKIP", "SET"};
+	    "FRESH_TABLES", "SLIDE", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "PANIC_KEXTS", "DTRACE", "SELF_TESTS", "SANDBOX", "SECURE", "SKIP", "SET"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
 	size_t size = 0;
@@ -1178,6 +1212,8 @@ kcboot(void)
 		skip_zeroing(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_FRESH_TABLES") != NULL && *getenv("UVM_VMM_FRESH_TABLES") == '1')
 		skip_zeroing_tables(kc, (size_t)st.st_size);
+	if (getenv("UVM_VMM_SLIDE") != NULL && *getenv("UVM_VMM_SLIDE") == '0')
+		no_slide(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_KEEP_KLD") != NULL && *getenv("UVM_VMM_KEEP_KLD") == '1')
 		keep_bootstrap(kc);
 	if (getenv("UVM_VMM_FRESH_PANIC") != NULL && *getenv("UVM_VMM_FRESH_PANIC") == '1')

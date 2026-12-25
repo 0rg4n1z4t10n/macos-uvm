@@ -241,6 +241,24 @@ jobs:
           done
           for f in $(ls "$RUNNER_TEMP"/tk/[124]/*.txt 2>/dev/null | head -3); do echo "== $f"; tail -60 "$f"; done
           exit $status
+      - name: The changes to the loaded kernel, 20 starts with 4 CPUs
+        if: ${{ !cancelled() }}
+        env:
+          UVM_VMM_FRESH_MEMORY: 1
+          UVM_VMM_FRESH_TABLES: 1
+          UVM_VMM_FRESH_PANIC: 1
+          UVM_VMM_KEEP_KLD: 1
+          UVM_VMM_WHOLE_NEST: 1
+          UVM_VMM_CLOCK_LATER: 1
+          UVM_VMM_PAGES_PRIORITY: 20
+          UVM_VMM_PAGE_CHUNK: 1
+          UVM_VMM_FAST_IPI: 1
+          UVM_VMM_LINKEDIT: 0
+          UVM_VMM_SLIDE: 0
+        run: |
+          start() { vmm/kvm/starts.py -t 60 -c 4 -m 4096 -r "$RUNNER_TEMP/init" -a "serial=0 delay_above_gb=1" -e 2 "$@" "$RUNNER_TEMP/open.kc"; }
+          UVM_VMM_MARKS=1 start -v
+          start -n 20
       - name: Where a start's time goes
         if: ${{ !cancelled() }}
         run: |
