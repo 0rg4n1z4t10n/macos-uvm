@@ -704,7 +704,7 @@ Off unless set, except those marked "now 42", which became default with entry 42
 | quick to average, `blocks` | 2.22, 2.38 s | 1.10, 1.75 s | `548.log` |
 | average, `uvm-mem` | 2.24, 2.14, 2.39 s | 1.16, 1.00, 1.06 s | `543.log` |
 | quick to average, `uvm-mem`, ten starts | none beside it | 0.92 to 1.96 s, middle 1.36 | `546.log` |
-| average, `uvm-mem`, each start followed by a job | 3.11, 2.75 s | 2.26, 2.60, 1.32 s | the same |
+| average, `uvm-mem`, each start followed by a job | 3.11, 2.75 s | 2.26, 2.60, 1.32 s | `543.log` |
 
   The ten starts of `546.log` were to compare two settings that turned out the same. Their two halves have middle values of 1.23 and 1.57 s, so with five starts each a difference of 0.3 s says nothing.
   The job (1,000 MB used for the first time, 12 C files compiled) took 23.5, 25.7 and 15.2 s with `uvm-mem` against 62.5 and 45.9 (`543.log`).
