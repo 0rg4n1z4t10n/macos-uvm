@@ -1,0 +1,16 @@
+.
+./env.sh
+./go
+./go/CONTRIBUTING.md
+./go/LICENSE
+./go/PATENTS
+./go/README.md
+./go/SECURITY.md
+./go/VERSION
+./go/bin
+./go/codereview.cfg
+./go/go.env
+./go/lib
+./go/misc
+./go/pkg
+./go/src

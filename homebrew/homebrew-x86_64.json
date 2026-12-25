@@ -1,0 +1,50 @@
+{
+ "name": "homebrew x86_64",
+ "mb": 58,
+ "files": 4014,
+ "arch": {
+  "x86_64": {
+   "there": [
+    "CoreFoundation.framework",
+    "libSystem.B.dylib",
+    "libobjc.A.dylib",
+    "libz.1.dylib"
+   ],
+   "missing": [
+    "libffi.dylib"
+   ],
+   "minos": "11.0",
+   "sign": {
+    "none": 5
+   },
+   "programs": 1,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "/bin/bash": 26,
+  "ruby": 15,
+  "python3": 1,
+  "Bundler.settings[:shebang]": 2,
+  "bash": 1,
+  "/bin/sh": 11
+ },
+ "commands": {
+  "/bin/brew": "Homebrew/.vscode/ruby-lsp-activate.sh",
+  "/bin/clang": "Homebrew/Library/Homebrew/shims/super/cc",
+  "/usr/bin/clang": "Homebrew/Library/Homebrew/shims/super/cc",
+  "/usr/bin/clang++": "Homebrew/Library/Homebrew/shims/super/cc",
+  "/usr/bin/ld": "Homebrew/Library/Homebrew/shims/super/cc",
+  "/bin/clang++": "Homebrew/Library/Homebrew/shims/super/cc",
+  "/usr/bin/xcode-select": "Homebrew/Library/Homebrew/shims/shared/git",
+  "/usr/bin/svn": "Homebrew/Library/Homebrew/shims/shared/git",
+  "/usr/bin/git": "Homebrew/Library/Homebrew/shims/shared/git",
+  "/bin/svn": "Homebrew/Library/Homebrew/shims/shared/git",
+  "/usr/bin/xcrun": "Homebrew/Library/Homebrew/shims/mac/super/bin/xcrun",
+  "/bin/pkg-config": "Homebrew/Library/Homebrew/shims/mac/super/bin/pkg-config",
+  "/usr/bin/make": "Homebrew/Library/Homebrew/shims/mac/super/bin/make"
+ },
+ "dyld": [
+  "Homebrew/Library/Homebrew/os/mac/ffi/dyld.rb"
+ ]
+}
