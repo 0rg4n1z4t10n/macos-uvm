@@ -13,7 +13,7 @@
  *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
  *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
- *   UVM_VMM_SECURE=1      on a base made with mkbase.sh's SECURE=1 adds uvm.net=0 uvm.launchd=1: Apple's launchd, configd and mDNSResponder run the network
+ *   UVM_VMM_SECURE=1      on a base made with mkbase.sh's SECURE=1 adds uvm.launchd=1: Apple's launchd runs amfid and the services the checks need
  *   UVM_VMM_SECURE=1      the stock kernel's security checks (docs/boot-decisions.md, "Security checks"); NETKEY is then ignored
  *   EVENTS_FD=N           stay the VMM's parent and write one JSON line per event to descriptor N:
  *                         {"event":"started","pid":P,"time":T} and {"event":"exited","code":C,"signal":S,"time":T}
@@ -184,7 +184,7 @@ main(int argc, char **argv)
 	char image[1024], vmdir[1024], src[1024], path[1200], kc[1200], uuid[256], sysid[64], buf[256];
 	char core[1200], cpus[16], disk[1200], vsock[1300], kcarg[2048], kexts[1200], fast[128], preserve[4096] = "--preserve-env=";
 	const char *secure = getenv("UVM_VMM_SECURE"), *net = getenv("NET");
-	const char *netkey = secure != NULL && strcmp(secure, "1") == 0 ? NULL : getenv("NETKEY");
+	const char *netkey = getenv("NETKEY");
 	char *args[64];
 	int n = 0, fd;
 	char *p;
@@ -340,7 +340,7 @@ main(int argc, char **argv)
 	if (bootargs == NULL)
 		bootargs = atoi(cpus) <= 1 ? "serial=0" : fast;
 	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s%s", vmdir, uuid, bootargs,
-	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "", secure_base ? " uvm.net=0 uvm.launchd=1" : "");
+	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "", secure_base ? " uvm.launchd=1" : "");
 	args[n++] = "-f"; args[n++] = kcarg;
 	args[n] = NULL;
 

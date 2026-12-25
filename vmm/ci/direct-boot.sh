@@ -17,8 +17,8 @@
 # UVM_VMM_PAGES_LATER (5000 ms) and UVM_VMM_PAGES_PRIORITY (20: the rest of the page structs by a thread of that priority),
 # UVM_VMM_CLOCK_LATER, UVM_VMM_KEEP_KLD, UVM_VMM_FRESH_PANIC, UVM_VMM_WHOLE_NEST (1 each: §42), UVM_VMM_READY (off; 1: the kernel as prepared by the first start, kept beside the collection for the next, one file for each set of settings, §44),
 # DISKS (more raw images after the base, such as layers and a data disk, separated by commas or spaces, PATH:ro read-only), DISKDEV (virtio-blk, or ahci-hd), PAUSE_EXIT=1 (an exit at each PAUSE, which the VMM only counts: 7,000 in a boot, 084), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout),
-# UVM_VMM_SECURE=1 (the stock kernel's security checks, NETKEY ignored: docs/boot-decisions.md, "Security checks"; on a base made with mkbase.sh's
-# SECURE=1 it adds uvm.net=0 uvm.launchd=1, so Apple's launchd, configd and mDNSResponder run the network).
+# UVM_VMM_SECURE=1 (the stock kernel's security checks, NETKEY kept as a named exception: docs/boot-decisions.md, "Security checks"; on a base made
+# with mkbase.sh's SECURE=1 it adds uvm.launchd=1, so Apple's launchd runs amfid and the other services that the checks need).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 [ $# -eq 2 ] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" | grep -v '^set '; exit 2; }
@@ -29,8 +29,7 @@ if [ "$1" = --stop ]; then
 fi
 image=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 here_was=$PWD; mkdir -p "$2"; cd "$2"
-[ "${UVM_VMM_SECURE:-}" = 1 ] && NETKEY=
-[ "${UVM_VMM_SECURE:-}" = 1 ] && [ -f "$(dirname "$image")/secure-base" ] && MORE_BOOT_ARGS="${MORE_BOOT_ARGS:+$MORE_BOOT_ARGS }uvm.net=0 uvm.launchd=1"
+[ "${UVM_VMM_SECURE:-}" = 1 ] && [ -f "$(dirname "$image")/secure-base" ] && MORE_BOOT_ARGS="${MORE_BOOT_ARGS:+$MORE_BOOT_ARGS }uvm.launchd=1"
 [ "${UVM_VMM_SECURE:-}" = 1 ] && [ ! -f "$(dirname "$image")/secure-base" ] && echo "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only and libnetwork stays changed (S7, S9)" >&2
 
 disk=$image

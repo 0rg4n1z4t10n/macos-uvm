@@ -281,7 +281,7 @@ kcboot_init(char *kc, char *uuid, char *cmdline)
 	config.cmdline = cmdline ? cmdline : "";
 	if (secure()) {
 		config.cmdline = stock_checks(config.cmdline);
-		fprintf(stderr, "kcboot: UVM_VMM_SECURE=1: SIP on but for system files, code signing decided by AMFI, no network driver change; a base made without "
+		fprintf(stderr, "kcboot: UVM_VMM_SECURE=1: SIP on but for system files, code signing decided by AMFI, NETKEY kept for the network; a base made without "
 		    "mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)\n");
 	} else if (weakens_unless("UVM_VMM_AMFI") && strstr(config.cmdline, "amfi") == NULL &&
 	    asprintf(&line, "%s%samfi_get_out_of_my_way=1", config.cmdline, *config.cmdline != '\0' ? " " : "") > 0)
