@@ -180,7 +180,7 @@ class Table(unittest.TestCase):
         for title, planted in (("Direct kernel boot", 8), ("Files asked for ahead", 0.6), ("Trimmed firmware", 6)):
             self.assertAlmostEqual(float(add[title][2]) / 1.25, planted, delta=0.45 * planted + 0.2, msg=title)
         self.assertGreater(float(add["Network card named by our program"][6]), 4)
-        self.assertAlmostEqual(float(add["Only used pages read ahead"][5]) / 1.25, seconds(bench.FINISHED), delta=1)
+        self.assertAlmostEqual(float(add["Cache signature in two parts"][5]) / 1.25, seconds(bench.FINISHED), delta=1)
         first = float(re.search(r"\| Recovery as it was .*?\| - \| \| +\| ([\d.]+) \|", text)[1])
         self.assertAlmostEqual(first / 1.25 / seconds(bench.FIRST), 1, delta=0.35)
 

@@ -2,7 +2,7 @@
 
 From over a minute to about 2 seconds on a quick Mac, 3 to 4 on a slow one, one change at a time. One entry for each setting, change, patch and decision that touches boot time, in use or dropped.
 The target since 24 December, 15:52 UTC: 2.5 s inside a VM, as on GitHub's Macs, and 1 s on a Mac itself.
-State of 2026-12-24, 23:45 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, 75d750c) unless an entry says otherwise.
+State of 2026-12-25, 02:00 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, ffcd143) unless an entry says otherwise.
 
 Apple silicon has its own record, `docs/apple-silicon/decisions.md` on the branch
 [`claude/apple-silicon-boot-wmwqgu`](https://github.com/0rg4n1z4t10n/macos-uvm/tree/claude/apple-silicon-boot-wmwqgu/docs/apple-silicon).
@@ -96,7 +96,8 @@ Where the time of one start goes today, stretch by stretch, is in
 | 43 | [Hashes for the code only, a shorter list to read ahead](#43-hashes-for-the-code-only-and-a-shorter-list-to-read-ahead) | default | 0.5 s from process 1 on | `CACHE_HASHES=all`, `WARM=` with the old list, when the image is made |
 | 44 | [The agent starts bash itself](#44-the-agent-starts-bash-itself) | default on the guest branch | 0.06 s for a first shell command | no switch |
 | 45 | [The kernel kept ready for the next start](#45-the-kernel-kept-ready-for-the-next-start) | off on GitHub's Macs: two Macs lost around its starts; to test on a physical Mac | 0.15 s of the VMM's own work | `UVM_VMM_READY=` |
-| 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six chosen and default, one waits, one dropped | 0.5 s through plain `uvm-start` (`100.log`) | each variable set to nothing |
+| 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six default, two dropped | 0.5 s on ordinary Macs, nothing on a quick one | each variable set to nothing |
+| 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default on the guest branch | 0.3 s | `CACHE_HASHES=code` when the image is made |
 
 ## 1. Apple's recovery system as the base
 
@@ -449,6 +450,7 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 | A quarter of the page buckets, not an eighth | the smaller table of entry 42 makes reading from memory slower | no difference in three rounds here: first command 2.5 to 4.7 s against 3.3 to 4.5 (`516.log` on 51657793070-kernel). The eighth stays |
 | No driver for the clock at all (AppleRTC left out) | the kernel's start waits for it, see entry 46 | the kernel stops before process 1 (`524.log` on 51671074067-kernel, one start) |
 | 24 more drivers left out for runners (`vmm/kernel/sets/runner.txt`) | fewer pages at the start | the start stops before the disk (`525.log` on 51671074067-kernel) |
+| Fewer settings of the timer (`UVM_VMM_LAZY_TIMER=1`) | each switch between threads sets it, five stops a time | on top of entries 45 and 46 3.54 s against 3.31, middle of five rounds in turns on a slow Mac, faster in two (`527.log` on 51687036025-kernel) |
 | x2APIC with timer deadlines (`-x`, `UVM_VMM_TSC_DEADLINE=1`) | three memory accesses for each timer become one register write | two Macs were lost at the third such boot (`058-lost1.log` on 51576032300-kboot, `052-lost2.log` on 51563823844-kboot). The deadlines alone: one good boot, 7.3 s, then the Mac was lost at the next start, which was without them (`496-lost2.log` on 51597840138-kernel). Stopped |
 | `nbuf=1024` and `nbuf=4096`, fewer buffer headers | 7 MB less to touch | process 1 took 3.5 s to start with it against 2.1 (`466.log` on 51563408947-kernel, `args` and `plain`), cause unknown. Taken out with 4588c2b. 4096 was slower too: 9.9 and 13.8 s against 5.9 and 7.7, two boots each (`494.log` on 51597840138-kernel, `nbuf` and `best`) |
 | A smaller collection through Apple's tool (79 drivers) | less to load and read | 9.8 s against 10.3, five boots each (`440.log`, `chosen` and `shipped`), but it needs Apple's debug kit, which we can't ship. Entry 23 gives more |
@@ -556,7 +558,7 @@ Off unless set, except those marked "now 42", which became default with entry 42
   And the list of files that process 1 asks for ahead (entry 37) names only pages that a start really used, 7.2 MB in place of 16.5 (`vmm/ci/warmlist.sh`).
 - **Problem:** the kernel reads the whole signature before the first program with libraries runs, and uses new memory for it twice. The old list held everything that was in memory after a start, also what the kernel had only read
   around the pages it needed.
-- **Why this way:** a signature in two parts, the large one handed over later, saved about the same but needs a boot argument that loosens the kernel's checks, and more code ([`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md)).
+- **Why this way:** a signature in two parts, the large one handed over later, saved about the same but needs a boot argument that loosens the kernel's checks, and more code ([`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md)). Entry 47 does it without that argument since.
 - **Measured:** five rounds in turns, middle values: first command 3.33 s against 5.31 with neither, faster in four of five; from process 1's making to the first command 0.58 s against 1.07, faster in all five (`rows.txt` on 51646760006-live,
   `both` and `all`, rounds 151 to 155). The hashes alone: 0.72 s from process 1, faster in four of four. The list alone: 0.90 s, faster in two of four. The 2 s in the whole start are mostly this Mac's spread; the
   half second from process 1 on is the change. An earlier comparison of the hashes alone had shown no gain.
@@ -603,27 +605,45 @@ Off unless set, except those marked "now 42", which became default with entry 42
 | `UVM_VMM_WHOLE_NEST=1` | the library cache's region ends after 31 GB, not at 32 GB less 32 MB | the odd end takes 496 page tables that stay empty; the cache ends within 9 GB | chosen |
 | `lq_nslots=2` | two log buffers for each processor, not nine | about 260 pages fewer | chosen |
 | `nbuf=1024` | half of entry 42's disk buffers | fewer to set up; process 1 raises the number again | chosen |
-| `mbuf_pool=64` | a smaller pool of network buffers | a 32nd of the pool is written at the start | waits for a test with a heavy network load, as it halves the most memory these buffers can take |
+| `mbuf_pool=64` | a smaller pool of network buffers | a 32nd of the pool is written at the start | dropped: it stands a heavy network load, but saves no time |
 | `UVM_VMM_LOWMEM=256` | page records for 256 MB at the start, not 512 | the rest is set up later, as in entry 29 | dropped: 600 pages fewer, but no time saved |
 
-- **Measured:** middle values of starts in turns, first command from the VMM's start (all on 51671074067-kernel):
+- **Measured:** middle values of starts in turns, first command from the VMM's start (on 51671074067-kernel unless it says otherwise):
 
-| Session | Today's defaults | With | |
+| Session | Without | With | |
 |---|---|---|---|
 | `521.log`, a slow Mac, five rounds | 3.99 s | 3.54 s | without `UVM_VMM_WHOLE_NEST` and `UVM_VMM_LOWMEM`; faster in four |
 | `524.log`, an ordinary Mac, five rounds | 4.65 s (2.96 to 7.07) | 2.93 s (2.73 to 3.47) | without `UVM_VMM_LOWMEM`, with entry 45; faster in all five |
 | the same | 4.65 s | 2.92 s (2.69 to 6.12) | all eight, with entry 45; faster in four |
 | `524-lost3.log`, another ordinary Mac, four rounds until the Mac was lost | 3.19 s | 3.48 s (2.44 to 4.18) | all eight, with entry 45: **slower**, faster in two of four |
 | the same, three of its rounds | 3.30 s | 3.02 s | without `UVM_VMM_WHOLE_NEST`, `UVM_VMM_LOWMEM` and entry 45; faster in two |
+| `529.log` on 51687036025-kernel, a quick Mac, five and four starts | 2.09 s | 2.12 s | the chosen six with entry 45: **no difference** |
+| the same, four starts | 2.09 s | 2.14 s | with `mbuf_pool=64` as well |
 | `100.log` on 51689845087-kboot, plain `uvm-start`, five rounds | 3.29 s (2.90 to 5.38) | 2.81 s (2.44 to 3.46) | the chosen six alone, without entry 45 and `mbuf_pool=64`; faster in four |
 
   So the gain isn't the same on every Mac, and the 1.7 s of `524.log` come mostly from two very slow starts of the defaults: the three quick ones took 2.96 to 4.65 s. The chosen six alone, without entry 45 and `mbuf_pool=64`, were timed in `100.log`: faster in four of five rounds, though two of that session's starts with today's defaults fell into a slow stretch of the Mac (5.38 and 4.91 s, first use of a page 2.5 to 3.8 µs). The guest's clock was within two seconds of the host's in every start.
   The step in which the start's code goes back takes 0.21 to 0.37 s with them against 0.34 to 1.36 (`521.log`), and the time in the VM is right to the second.
   Pages used up to the first command, one start each: 16,780 with the first set, 15,848 with `UVM_VMM_WHOLE_NEST` too, 15,258 with the first set and `UVM_VMM_LOWMEM=256`.
 - **Earlier try:** four cuts without the clock's one showed no clear gain, 3.12 s against 3.28 (`515.log` on 51657793070-kernel), because the start then waits for the clock's driver.
+- **`mbuf_pool=64` under load:** eight downloads of 400 MB at once took 27 and 31 s with it (`528.log` on 51687036025-kernel) and 31 s without, and 40 of 20 MB and four uploads came through too. In the first try three of eight downloads never connected
+  (`526.log`, the same). That wasn't the setting: the first start of the next session, without it, had to wait 67 s to connect as well, and the test's own server had a queue of only five connections.
 - **Risks and limits:** `UVM_VMM_CLOCK_LATER` needs a disk whose process 1 knows `uvm.clock`, or the VM's clock starts in 1970.
 - **Turn it off:** each variable set to nothing; `BOOT_ARGS` for the boot arguments.
 - **State:** the six marked chosen are the default of `direct-boot.sh` and `uvm-start` since 25 Dec, 00:45.
+
+## 47. The library cache's signature in two parts
+
+- **What and where:** the image's library cache shows the first program a signature of one page. Process 1 hands the kernel the full one of entry 43 after the first command, 2 s after the start at most (`CACHE_HASHES=later` in `vmm/hostbase`,
+  `sign_rest()` in `vmm/guest/pid1.c`). Until the agent first calls, the VMM keeps one check of the kernel off in memory, the one that a single signature covers the whole cache (`cache_check_off()` in `kcboot.c`).
+  On `claude/guest-init-zojnqy`: 9429d43, 25 Dec 01:13.
+- **Problem:** reading the full signature costs some 1,450 first uses of a page before the first program runs.
+- **Why this way:** the boot argument `cs_enforcement_disable=1` turns the same check off for the VM's whole life and, in Apple's public source, also allows any signature. So the VMM turns off only this one check, and only before any command runs.
+- **Measured:** from process 1's making to the end of the first command 0.48 s against 0.76, middle of nine rounds in turns, faster in eight. From the VMM's start 2.10 s against 2.44, faster in seven (`rows.txt` on 51684846461-live, `later` and `new`, rounds
+  251 to 259). In each start the check was on again at the first command, and a program with a broken signature was killed (`206.log`, the same).
+- **Risks and limits:** it needs a VMM that starts the kernel itself, so not the firmware path. Until the full signature is there, a program that insists on checked pages (`CS_ENFORCEMENT`) would be killed at a page without a hash; of 420 processes on an Intel Mac
+  only one of Apple's had that (`181.log`, the guest thread's count, not checked). More in [`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md).
+- **Turn it off:** `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0`.
+- **State:** default on that branch.
 
 ## The benchmark
 
