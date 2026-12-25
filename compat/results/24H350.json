@@ -2,7 +2,7 @@
  "version": "15.8.5",
  "build": "24H350",
  "source": "installer",
- "when": "2026-12-25T08:57:46Z",
+ "when": "2026-12-25T12:36:48Z",
  "passed": true,
  "boots": [
   {
@@ -31,15 +31,83 @@
     }
    },
    "times": {
-    "ready": 8.06,
-    "command": 8.96,
-    "layer": 13.05,
-    "name": 13.92,
-    "web": 13.92,
-    "shutdown": 14.1
+    "ready": 4.7,
+    "command": 5.02,
+    "layer": 6.35,
+    "name": 6.59,
+    "web": 6.59,
+    "shutdown": 0.56
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "with curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 2.36,
+    "command": 2.94,
+    "layer": 4.23,
+    "name": 4.44,
+    "web": 4.44,
+    "shutdown": 0.56
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "with curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 2.32,
+    "command": 2.69,
+    "layer": 4.27,
+    "name": 4.53,
+    "web": 4.53,
+    "shutdown": 0.6
    }
   }
  ],
- "base_seconds": 311,
+ "base_seconds": 186,
  "settings": "default"
 }
