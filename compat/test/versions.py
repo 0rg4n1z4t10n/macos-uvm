@@ -151,7 +151,7 @@ def check(vm, build, base, env, folder, limit, steps=CHECKS):
             # For the log: what the guest's own programs say of the network.
             vm.guest("cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; if ifconfig en0; then g=`sed -n 's/^nameserver //p' /etc/resolv.conf`; "
                      "for a in $g 1.1.1.1; do ping -c 2 -t 3 $a; done; /usr/local/uvm/uvm-init dns -v --socket /private/var/tmp/d 2>&1 & sleep 1; "
-                     "DNSSD_UDS_PATH=/private/var/tmp/d RES_OPTIONS=debug /usr/local/uvm/lookup %s; kill $!; else ioreg -w 200 -rc IONetworkController | head -70; "
+                     "DNSSD_UDS_PATH=/private/var/tmp/d RES_OPTIONS=debug /usr/local/uvm/lookup %s; kill $!; netstat -s -p udp; else ioreg -w 200 -rc IONetworkController | head -70; "
                      "n=/usr/local/uvm/uvm-net; [ -x $n ] || n=/usr/local/uvm/uvm-init; $n net en0 --timeout 5000 & sleep 7; kill $!; fi; true" % WEB[0], 60)
             raise Failed("no address: " + out[:200])
 
