@@ -1,5 +1,8 @@
 [
- [],
+ [
+  "12F45",
+  "14F27"
+ ],
  [
   "18G87",
   "13F34 HALT=75",
@@ -7,19 +10,14 @@
   "17G65",
   "16G29",
   "15G31",
-  "14F27",
-  "12F45"
+  "14F27"
  ],
  [
-  "18G87 BOOTS=1 QUICK=1 UVM_VMM_NET_LOG=1",
-  "23J643 BOOTS=1 QUICK=1 UVM_VMM_NET_LOG=1 BOOT_ARGS=serial=3",
-  "18G87 BOOTS=1 QUICK=1 TRIM=1 UVM_VMM_DROP_DRIVERS=com.apple.nke.applicationfirewall",
-  "23J643 BOOTS=1 QUICK=1 UVM_VMM_DROP_DRIVERS=com.apple.nke.applicationfirewall",
-  "24A335",
-  "23A344",
-  "22H730",
-  "23J643 TRY=3",
-  "21H1320"
+  "20G1443 TRY=2",
+  "20B29",
+  "21A559",
+  "25A354",
+  "24H350"
  ],
  [
   "21H1320",
@@ -28,10 +26,6 @@
   "22H730",
   "20G1443 BOOTS=1 UVM_VMM_VSOCK_DEBUG=1",
   "22A380",
-  "21A559",
-  "20G1443 FRESH=1 TRY=2",
-  "20B29",
-  "25A354",
-  "24H350"
+  "21A559"
  ]
 ]
