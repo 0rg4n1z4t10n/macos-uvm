@@ -11,7 +11,7 @@ fi
 rm -f build/agent-linux
 case $kind in plain) make -s build/agent-linux;; *) make -s build/agent-linux CFLAGS="-O1 -g -std=gnu11 -fsanitize=$kind,undefined -fno-sanitize-recover=undefined";; esac
 export TSAN_OPTIONS=halt_on_error=1 ASAN_OPTIONS=detect_leaks=1
-small=(); [ "$kind" = plain ] || small=(--file 200 --fuzz 500 --bulk 50)
+small=(); [ "$kind" = plain ] || { small=(--file 200 --fuzz 500 --bulk 50); export AGENT_MB=300; }
 python3 test_agent.py "build/agent-linux agent" ${small[@]+"${small[@]}"}
 [ "$kind" = plain ] || exit 0
 

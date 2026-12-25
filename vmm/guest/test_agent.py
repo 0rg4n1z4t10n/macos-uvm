@@ -382,7 +382,7 @@ def t_slow_reader(A):
     c = A.connect(); c.send(REQUEST, {"op": "exec", "argv": ["head", "-c", "300000000", "/dev/zero"]}); time.sleep(1)
     t = time.time(); eq(sh(A.connect, "echo hi").out, b"hi\n"); assert time.time() - t < 1
     if LINUX:
-        rss = int(open("/proc/%d/statm" % A.p.pid).read().split()[1]) * os.sysconf("SC_PAGE_SIZE"); assert rss < 64 << 20, rss
+        rss = int(open("/proc/%d/statm" % A.p.pid).read().split()[1]) * os.sysconf("SC_PAGE_SIZE"); assert rss < int(os.environ.get("AGENT_MB", 64)) << 20, rss
     n = 0
     while (f := c.recv()) and f[0] != EXIT:
         n += len(f[1])
@@ -754,6 +754,7 @@ class Agent:
         self.p = subprocess.Popen(cmd + ["--no-vsock", "--unix", self.path])
         assert wait_for(lambda: os.path.exists(self.path)); time.sleep(0.1)
         if LINUX:
+            eq(sh(self.connect, "exit 3").status, 3); time.sleep(0.2)
             self.base_fds = len(os.listdir("/proc/%d/fd" % self.p.pid))
             self.base_threads = len(os.listdir("/proc/%d/task" % self.p.pid))
 
