@@ -1,0 +1,32 @@
+cmake: cmake-4.5.2-macos-universal.tar.gz checked
+cmake: ninja-mac.zip checked
+== cmake x86_64: 140 MB in 4278 files
+-- arm64: 5 programs, 0 libraries, needs macOS 11.0, 9 of Apple's libraries
+   signed: developer W38PE5Y733 hardened (4), adhoc (1)
+   unknown: CoreFoundation.framework < bin/ctest, CoreServices.framework < bin/ctest, libSystem.B.dylib < bin/ctest, libc++.1.dylib < bin/ctest, libcharset.1.dylib < bin/ctest, libcurl.4.dylib < bin/ctest, libiconv.2.dylib < bin/ctest, libncurses.5.4.dylib < bin/ccmake, libz.1.dylib < bin/ctest
+-- x86_64: 5 programs, 0 libraries, needs macOS 11.0, 9 of Apple's libraries
+   signed: developer W38PE5Y733 hardened (4), adhoc (1)
+   unknown: CoreFoundation.framework < bin/ctest, CoreServices.framework < bin/ctest, libSystem.B.dylib < bin/ctest, libc++.1.dylib < bin/ctest, libcharset.1.dylib < bin/ctest, libcurl.4.dylib < bin/ctest, libiconv.2.dylib < bin/ctest, libncurses.5.4.dylib < bin/ccmake, libz.1.dylib < bin/ctest
+   named inside, not known: /bin/cmake-gui < bin/ctest, /bin/llvm-nm < share/cmake-4.5/Modules/Platform/AIX/ExportImportList, /usr/bin/strip < bin/ctest
+cmake: cmake-4.5.2-macos-universal.tar.gz checked
+cmake: ninja-mac.zip checked
+== cmake arm64: 140 MB in 4278 files
+-- arm64: 5 programs, 0 libraries, needs macOS 11.0, 9 of Apple's libraries
+   signed: developer W38PE5Y733 hardened (4), adhoc (1)
+   unknown: CoreFoundation.framework < bin/ctest, CoreServices.framework < bin/ctest, libSystem.B.dylib < bin/ctest, libc++.1.dylib < bin/ctest, libcharset.1.dylib < bin/ctest, libcurl.4.dylib < bin/ctest, libiconv.2.dylib < bin/ctest, libncurses.5.4.dylib < bin/ccmake, libz.1.dylib < bin/ctest
+-- x86_64: 5 programs, 0 libraries, needs macOS 11.0, 9 of Apple's libraries
+   signed: developer W38PE5Y733 hardened (4), adhoc (1)
+   unknown: CoreFoundation.framework < bin/ctest, CoreServices.framework < bin/ctest, libSystem.B.dylib < bin/ctest, libc++.1.dylib < bin/ctest, libcharset.1.dylib < bin/ctest, libcurl.4.dylib < bin/ctest, libiconv.2.dylib < bin/ctest, libncurses.5.4.dylib < bin/ccmake, libz.1.dylib < bin/ctest
+   named inside, not known: /bin/cmake-gui < bin/ctest, /bin/llvm-nm < share/cmake-4.5/Modules/Platform/AIX/ExportImportList, /usr/bin/strip < bin/ctest
+== cmake: test script with this runner's own programs
+PASS version 0.04 s: CMake suite maintained and supported by Kitware (kitware.com/cmake).
+PASS ninja-version 0.02 s: 1.13.2
+PASS script 0.02 s: 42
+PASS configure 0.05 s: -- Build files have been written to: /tmp/uvm-layer-test.cG45Wm/plain/b
+PASS build 0.02 s: built
+PASS archive 0.06 s: 
+PASS configure-c++ 0.62 s: -- Build files have been written to: /tmp/uvm-layer-test.cG45Wm/c/b
+PASS build-c++ 0.73 s: [2/2] Linking CXX executable m
+PASS run 0.01 s: 70
+PASS ctest 0.39 s: Total Test time (real) =   0.04 sec
+DONE 10 passed, 0 failed

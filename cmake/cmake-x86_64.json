@@ -1,0 +1,58 @@
+{
+ "name": "cmake x86_64",
+ "mb": 140,
+ "files": 4278,
+ "arch": {
+  "arm64": {
+   "unknown": [
+    "CoreFoundation.framework",
+    "CoreServices.framework",
+    "libSystem.B.dylib",
+    "libc++.1.dylib",
+    "libcharset.1.dylib",
+    "libcurl.4.dylib",
+    "libiconv.2.dylib",
+    "libncurses.5.4.dylib",
+    "libz.1.dylib"
+   ],
+   "minos": "11.0",
+   "sign": {
+    "developer W38PE5Y733 hardened": 4,
+    "adhoc": 1
+   },
+   "programs": 5,
+   "unresolved": []
+  },
+  "x86_64": {
+   "unknown": [
+    "CoreFoundation.framework",
+    "CoreServices.framework",
+    "libSystem.B.dylib",
+    "libc++.1.dylib",
+    "libcharset.1.dylib",
+    "libcurl.4.dylib",
+    "libiconv.2.dylib",
+    "libncurses.5.4.dylib",
+    "libz.1.dylib"
+   ],
+   "minos": "11.0",
+   "sign": {
+    "developer W38PE5Y733 hardened": 4,
+    "adhoc": 1
+   },
+   "programs": 5,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "/bin/sh": 5,
+  "gbuild": 2,
+  "bash": 1
+ },
+ "commands": {
+  "/bin/llvm-nm": "share/cmake-4.5/Modules/Platform/AIX/ExportImportList",
+  "/bin/cmake-gui": "bin/ctest",
+  "/usr/bin/strip": "bin/ctest"
+ },
+ "dyld": []
+}

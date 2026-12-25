@@ -1,0 +1,30 @@
+git: dugite-native-v2.56.1-43cd244-macOS-x64.tar.gz checked
+git: git-lfs-darwin-amd64-v3.8.1.zip checked
+== git x86_64: 116 MB in 297 files
+-- x86_64: 14 programs, 0 libraries, needs macOS 13.0, 10 of Apple's libraries
+   signed: none (12), developer UBF8T346G9 hardened (1), developer VEKTX9H2N7 hardened (1)
+   unknown: CoreFoundation.framework < git/libexec/git-core/git, CoreServices.framework < git/libexec/git-core/scalar, Security.framework < git/libexec/git-core/git-lfs, libSystem.B.dylib < git/libexec/git-core/scalar, libc++.1.dylib < git/libexec/git-core/createdump, libcurl.4.dylib < git/libexec/git-core/git-http-fetch, libexpat.1.dylib < git/libexec/git-core/git-http-push, libiconv.2.dylib < git/libexec/git-core/scalar, libresolv.9.dylib < git/libexec/git-core/git-lfs, libz.1.dylib < git/libexec/git-core/scalar
+   named inside, recovery lacks: /bin/git < bin/git
+   named inside, not known: /bin/git-credential-manager < git/libexec/git-core/uninstall.sh, /bin/git-credential-manager-core < git/libexec/git-core/uninstall.sh, /bin/start < git/libexec/git-core/git-web--browse, /usr/bin/cygstart < git/libexec/git-core/git-web--browse, /usr/bin/logname < git/libexec/git-core/uninstall.sh, /usr/bin/tr < git/share/git-core/templates/hooks/pre-commit.sample
+git: dugite-native-v2.56.1-43cd244-macOS-arm64.tar.gz checked
+git: git-lfs-darwin-arm64-v3.8.1.zip checked
+== git arm64: 120 MB in 297 files
+-- arm64: 14 programs, 0 libraries, needs macOS 13.0, 10 of Apple's libraries
+   signed: adhoc (12), developer UBF8T346G9 hardened (1), developer VEKTX9H2N7 hardened (1)
+   unknown: CoreFoundation.framework < git/libexec/git-core/git, CoreServices.framework < git/libexec/git-core/scalar, Security.framework < git/libexec/git-core/git-lfs, libSystem.B.dylib < git/libexec/git-core/scalar, libc++.1.dylib < git/libexec/git-core/createdump, libcurl.4.dylib < git/libexec/git-core/git-http-fetch, libexpat.1.dylib < git/libexec/git-core/git-http-push, libiconv.2.dylib < git/libexec/git-core/scalar, libresolv.9.dylib < git/libexec/git-core/git-lfs, libz.1.dylib < git/libexec/git-core/scalar
+   named inside, recovery lacks: /bin/git < bin/git
+   named inside, not known: /bin/git-credential-manager < git/libexec/git-core/uninstall.sh, /bin/git-credential-manager-core < git/libexec/git-core/uninstall.sh, /bin/start < git/libexec/git-core/git-web--browse, /usr/bin/cygstart < git/libexec/git-core/git-web--browse, /usr/bin/logname < git/libexec/git-core/uninstall.sh, /usr/bin/tr < git/share/git-core/templates/hooks/pre-commit.sample
+== git: test script with this runner's own programs
+PASS version 0.01 s: git version 2.56.1
+PASS lfs-version 0.06 s: git-lfs/3.8.1 (GitHub; linux amd64; go 1.27.3)
+PASS init 0.01 s: 
+PASS commit 0.01 s: 
+PASS merge 0.03 s:  create mode 100644 b.txt
+PASS log 0.01 s: 3
+PASS rebase-script 0.03 s: 
+PASS lfs-install 0.04 s: Git LFS initialized.
+PASS lfs-pointer 0.01 s: size 100000
+PASS fsck 0.01 s: 
+PASS worktree 0.10 s: 
+PASS https-clone 0.75 s: 
+DONE 12 passed, 0 failed

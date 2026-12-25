@@ -1,0 +1,5 @@
+# git v2.56.1-1, LFS v3.8.1
+x86_64 dugite-native-v2.56.1-43cd244-macOS-x64.tar.gz 4522e2bdcc52c8f205f5fe561d337a24fa0a16d190ac47eb85fcc09a5fdb9da4 https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-macOS-x64.tar.gz github
+arm64 dugite-native-v2.56.1-43cd244-macOS-arm64.tar.gz 50d3cc0c2370304a137f52083912607b458fd05b2e1fed323379a8d264b5582a https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-macOS-arm64.tar.gz github
+x86_64 git-lfs-darwin-amd64-v3.8.1.zip 4292b3518e717e53c20a6c2c0696e2069a21e97500ad14b80b06bd52de8f3b72 https://github.com/git-lfs/git-lfs/releases/download/v3.8.1/git-lfs-darwin-amd64-v3.8.1.zip maker
+arm64 git-lfs-darwin-arm64-v3.8.1.zip 0ba10e897e0496412cd86eacaed4ed554c97ddc29bc5c709d28faa5eaaa2222c https://github.com/git-lfs/git-lfs/releases/download/v3.8.1/git-lfs-darwin-arm64-v3.8.1.zip maker

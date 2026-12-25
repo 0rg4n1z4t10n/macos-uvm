@@ -1,0 +1,55 @@
+{
+ "name": "go x86_64",
+ "mb": 261,
+ "files": 12105,
+ "arch": {
+  "arm64": {
+   "minos": "0.0",
+   "sign": {},
+   "programs": 0,
+   "unresolved": []
+  },
+  "x86_64": {
+   "unknown": [
+    "CoreFoundation.framework",
+    "Security.framework",
+    "libSystem.B.dylib",
+    "libresolv.9.dylib"
+   ],
+   "minos": "13.0",
+   "sign": {
+    "developer EQHXZ8M8AV hardened": 10
+   },
+   "programs": 10,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "bash": 17,
+  "/bin/rc": 4,
+  "/bin/bash": 12,
+  "/usr/bin/perl": 1,
+  "perl": 8,
+  "/bin/sh": 3
+ },
+ "commands": {
+  "/bin/go": "go/src/make.rc",
+  "/bin/go.": "go/src/make.rc",
+  "/bin/rc": "go/src/make.rc",
+  "/usr/sbin/selinuxenabled": "go/src/make.bash",
+  "/bin/clang": "go/src/crypto/internal/boring/build-boring.sh",
+  "/bin/clang++": "go/src/crypto/internal/boring/build-boring.sh",
+  "/usr/bin/ld": "go/pkg/tool/darwin_amd64/link",
+  "/usr/libexec/ld-elf.so.2": "go/pkg/tool/darwin_amd64/link",
+  "/usr/libexec/ld-elf.so.1": "go/pkg/tool/darwin_amd64/link",
+  "/bin/linker64enable": "go/pkg/tool/darwin_amd64/link",
+  "/usr/libexec/ld.elf_so": "go/pkg/tool/darwin_amd64/link",
+  "/usr/libexec/ld.so": "go/pkg/tool/darwin_amd64/link",
+  "/usr/bin/opengoogle-chromeLetter_NumberGunjala_GondiMasaram_GondiMende_KikakuiOld_HungarianTulu_Tigalariinvalid": "go/pkg/tool/darwin_amd64/cover",
+  "/bin/quux": "go/bin/go",
+  "/bin/foo": "go/bin/go",
+  "/usr/bin/opengoogle-chromename": "go/bin/go",
+  "/bin/mytool": "go/bin/go"
+ },
+ "dyld": []
+}

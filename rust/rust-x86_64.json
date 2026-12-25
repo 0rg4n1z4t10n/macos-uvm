@@ -1,0 +1,53 @@
+{
+ "name": "rust x86_64",
+ "mb": 531,
+ "files": 147,
+ "arch": {
+  "arm64": {
+   "unknown": [
+    "libSystem.B.dylib",
+    "libc++.1.dylib",
+    "libc++abi.dylib",
+    "libobjc.A.dylib"
+   ],
+   "minos": "14.0",
+   "sign": {
+    "adhoc": 8
+   },
+   "programs": 0,
+   "unresolved": []
+  },
+  "x86_64": {
+   "unknown": [
+    "CoreFoundation.framework",
+    "Foundation.framework",
+    "Security.framework",
+    "libSystem.B.dylib",
+    "libc++.1.dylib",
+    "libc++abi.dylib",
+    "libcurl.4.dylib",
+    "libiconv.2.dylib",
+    "libobjc.A.dylib",
+    "libz.1.dylib"
+   ],
+   "minos": "13.1",
+   "sign": {
+    "none": 35,
+    "adhoc": 16
+   },
+   "programs": 15,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "/bin/sh": 3
+ },
+ "commands": {
+  "/usr/bin/atos": "lib/librustc-stable_rt.lsan.dylib",
+  "/usr/bin/strip-x-X32_64-l-rno": "lib/librustc_driver-568c0c6a76644e9a.dylib",
+  "/bin/lldb": "bin/rust-lldb",
+  "/bin/cargo": "bin/cargo",
+  "/bin/main.rs": "bin/rustfmt"
+ },
+ "dyld": []
+}

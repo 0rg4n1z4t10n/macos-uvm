@@ -1,0 +1,36 @@
+go: go1.27.5.darwin-amd64.tar.gz checked
+== go x86_64: 261 MB in 12105 files
+-- arm64: 0 programs, 1 libraries, needs macOS 0.0, 0 of Apple's libraries
+   signed: 
+-- x86_64: 10 programs, 3 libraries, needs macOS 13.0, 4 of Apple's libraries
+   signed: developer EQHXZ8M8AV hardened (10)
+   unknown: CoreFoundation.framework < go/bin/go, Security.framework < go/bin/go, libSystem.B.dylib < go/pkg/tool/darwin_amd64/compile, libresolv.9.dylib < go/pkg/tool/darwin_amd64/compile
+   script needs /bin/rc: 4 files, such as go/src/make.rc
+   named inside, recovery lacks: /bin/clang < go/src/crypto/internal/boring/build-boring.sh, /bin/clang++ < go/src/crypto/internal/boring/build-boring.sh, /usr/bin/ld < go/pkg/tool/darwin_amd64/link
+   named inside, not known: /bin/foo < go/bin/go, /bin/go < go/src/make.rc, /bin/go. < go/src/make.rc, /bin/linker64enable < go/pkg/tool/darwin_amd64/link, /bin/mytool < go/bin/go, /bin/quux < go/bin/go, /bin/rc < go/src/make.rc, /usr/bin/opengoogle-chromeLetter_NumberGunjala_GondiMasaram_GondiMende_KikakuiOld_HungarianTulu_Tigalariinvalid < go/pkg/tool/darwin_amd64/cover, /usr/bin/opengoogle-chromename < go/bin/go, /usr/libexec/ld-elf.so.1 < go/pkg/tool/darwin_amd64/link, /usr/libexec/ld-elf.so.2 < go/pkg/tool/darwin_amd64/link, /usr/libexec/ld.elf_so < go/pkg/tool/darwin_amd64/link, /usr/libexec/ld.so < go/pkg/tool/darwin_amd64/link, /usr/sbin/selinuxenabled < go/src/make.bash
+go: go1.27.5.darwin-arm64.tar.gz checked
+== go arm64: 255 MB in 12105 files
+-- arm64: 10 programs, 1 libraries, needs macOS 13.0, 4 of Apple's libraries
+   signed: developer EQHXZ8M8AV hardened (10)
+   unknown: CoreFoundation.framework < go/bin/go, Security.framework < go/bin/go, libSystem.B.dylib < go/pkg/tool/darwin_arm64/compile, libresolv.9.dylib < go/pkg/tool/darwin_arm64/compile
+-- x86_64: 0 programs, 3 libraries, needs macOS 0.0, 0 of Apple's libraries
+   signed: 
+   script needs /bin/rc: 4 files, such as go/src/make.rc
+   named inside, recovery lacks: /bin/clang < go/src/crypto/internal/boring/build-boring.sh, /bin/clang++ < go/src/crypto/internal/boring/build-boring.sh
+   named inside, not known: /bin/foo < go/bin/go, /bin/go < go/src/make.rc, /bin/go. < go/src/make.rc, /bin/linker64enable < go/pkg/tool/darwin_arm64/link, /bin/mytool < go/bin/go, /bin/quux < go/bin/go, /bin/rc < go/src/make.rc, /usr/bin/opengoogle-chromeLetter_NumberGunjala_GondiMasaram_GondiMende_KikakuiOld_HungarianTulu_Tigalariinvalid < go/pkg/tool/darwin_arm64/cover, /usr/bin/opengoogle-chromename < go/bin/go, /usr/libexec/ld-elf.so.1 < go/pkg/tool/darwin_arm64/link, /usr/libexec/ld-elf.so.2 < go/pkg/tool/darwin_arm64/link, /usr/libexec/ld.elf_so < go/pkg/tool/darwin_arm64/link, /usr/libexec/ld.so < go/pkg/tool/darwin_arm64/link, /usr/sbin/selinuxenabled < go/src/make.bash
+== go: test script with this runner's own programs
+PASS version 0.49 s: go version go1.26.12 linux/amd64
+PASS build 9.21 s: 
+PASS run 0.01 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad 6765
+PASS test 2.52 s: ok  	hello	0.001s
+PASS vet 1.32 s: 
+PASS user 0.01 s: runner
+PASS https 0.03 s: 200
+FAIL install status 1
+  | go: downloading golang.org/x/tools v0.24.0
+  | go: downloading golang.org/x/sync v0.8.0
+  | go: downloading golang.org/x/mod v0.20.0
+  | # golang.org/x/tools/internal/tokeninternal
+  | /home/runner/go/pkg/mod/golang.org/x/tools@v0.24.0/internal/tokeninternal/tokeninternal.go:64:9: invalid array length -delta * delta (constant -256 of type int64)
+PASS cgo 2.89 s: 42
+DONE 8 passed, 1 failed
