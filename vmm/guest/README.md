@@ -24,8 +24,8 @@ Tried in one VM with none of Apple's services, then again after the hand-over (l
 |---|---|
 | sh, perl, tar, curl over https, name lookups; GitHub's `node` and its runner program, Apple's `git` (live 208, 209) | programs signed by a developer (GitHub's own `node`), but only with `UVM_VMM_SECURE=1`: `amfid` checks them |
 | ad hoc signed programs, such as `node` after `codesign -f -s -`, which works too | `codesign -v`, `security`, GitHub's runner when it calls GitHub |
-| `launchctl`, `scutil`: start, but have nothing to ask | `defaults`: `cfprefsd` |
-| `mktemp`, but in /var/tmp: no per-user folders | `hdiutil`, `diskutil`: `diskarbitrationd` and others |
+| `launchctl`, `scutil`: start, but have nothing to ask | |
+| `defaults`: the agent has programs read and write settings files themselves (`__CFPREFERENCES_AVOID_DAEMON=1`) as long as no `cfprefsd` is there. `mktemp`, root's own temporary folder: made at the start, `dirhelper` makes other users' | `hdiutil`, `diskutil`: `diskarbitrationd` and others |
 | | `dscl`: `opendirectoryd` |
 
 `kill -USR1 1` makes process 1 Apple's launchd (`/sbin/launchd.apple`), with the jobs that the image
@@ -98,7 +98,8 @@ A layer is an extra disk (HFS+ or APFS). The `disks` service mounts it as `/Volu
 - `path`: folders of the layer, put before the default PATH of the agent's commands. A command that brings its own PATH
   keeps it.
 - `mount`: a folder of the system that the layer's volume is mounted on, read-only, in place of `/Volumes/NAME`.
-- `libraries`: true if the layer brings another library cache of Apple's, by its `mount`. Programs use it from the moment that
+- `libraries`: true if the layer brings another library cache of Apple's, by its `mount` (`/System/Library/dyld`). Its files have to be root's, or the
+  kernel refuses them and programs keep the base's. Programs use it from the moment that
   launchd takes over, since what runs before keeps the first one.
 - `services`: launchd job files of the layer, loaded when launchd runs (`kill -USR1 1`), also when it already does. Programs in them
   are named by their full path, `/Volumes/NAME/...`. launchd wants its files to be root's, so it gets a copy.
