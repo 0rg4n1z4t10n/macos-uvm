@@ -1,0 +1,86 @@
+== 209
+make: `build/hostfs' is up to date.
+ROW hfs-off-291    2.73 2.84 2.65 | guest: start 2.146656 pr
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (15 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.838 pmap_initialized | 1.056 kernproc | 1.135 gIOCatalogue
+ROW hfs-now-291    3.58 3.65 3.45 | guest: start 2.873264 pr
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.024 pmap_initialized | 1.245 kernproc | 1.348 gIOCatalogue
+ROW hfs-cs-291     3.15 3.22 3.04 | guest: start 2.525701 pr
+kcboot: kext list 222462 bytes, was 4326396 (51 ms)
+kcboot: no __LINKEDIT in memory (11 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.965 pmap_initialized | 1.449 kernproc | 1.580 gIOCatalogue
+ROW hfs-amfi-291   2.97 3.05 2.89 | guest: start 2.412674 pr
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.812 pmap_initialized | 1.050 kernproc | 1.129 gIOCatalogue
+ROW hfs-now-292    3.08 3.16 3.00 | guest: start 2.509334 pr
+kcboot: kext list 222462 bytes, was 4326396 (35 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.822 pmap_initialized | 1.043 kernproc | 1.125 gIOCatalogue
+ROW hfs-off-292    2.95 3.06 2.85 | guest: start 2.333518 pr
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.845 pmap_initialized | 1.092 kernproc | 1.170 gIOCatalogue
+ROW hfs-amfi-292   2.76 2.84 2.66 | guest: start 2.152302 pr
+kcboot: kext list 222462 bytes, was 4326396 (35 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.856 pmap_initialized | 1.092 kernproc | 1.184 gIOCatalogue
+ROW hfs-cs-292     3.22 3.32 3.06 | guest: start 2.464796 pr
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.241 pmap_initialized | 1.520 kernproc | 1.608 gIOCatalogue
+ROW hfs-cs-293     3.01 3.13 2.97 | guest: start 2.433106 pr
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.796 pmap_initialized | 1.025 kernproc | 1.098 gIOCatalogue
+ROW hfs-amfi-293   3.64 3.79 3.62 | guest: start 2.972158 pr
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.106 pmap_initialized | 1.513 kernproc | 1.626 gIOCatalogue
+ROW hfs-off-293    3.13 3.22 3.02 | guest: start 2.479378 pr
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.910 pmap_initialized | 1.218 kernproc | 1.381 gIOCatalogue
+ROW hfs-now-293    2.84 2.90 2.73 | guest: start 2.288038 pr
+kcboot: kext list 222462 bytes, was 4326396 (26 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.823 pmap_initialized | 1.053 kernproc | 1.150 gIOCatalogue
+ROW hfs-amfi-294   2.65 2.77 2.62 | guest: start 2.073857 pr
+kcboot: kext list 222462 bytes, was 4326396 (56 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.851 pmap_initialized | 1.119 kernproc | 1.198 gIOCatalogue
+ROW hfs-cs-294     4.08 4.15 3.99 | guest: start 3.548026 pr
+kcboot: kext list 222462 bytes, was 4326396 (41 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.780 pmap_initialized | 0.984 kernproc | 1.051 gIOCatalogue

@@ -1,0 +1,200 @@
+== 208
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfslater made in 131 s:  "disk": {"volume": "2CEDADE1-2345-80F0-8CC9-E32C8AAFE187", "disk": 2191761408, "files": 4745
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+237M	tools
+Identifier=node CodeDirectory v=20500 size=974736 flags=0x10000(runtime) hashes=30450+7 location=embedded TeamIdentifier=HX7739G8FX 
+Identifier=apphost-55554944947e52f5a9193b61aa41565deea0a2a7 CodeDirectory v=20400 size=873 flags=0x2(adhoc) hashes=21+2 location=embedded TeamIdentifier=not set 
+Identifier=com.apple.git CodeDirectory v=20400 size=27537 flags=0x2000(library-validation) hashes=855+2 location=embedded TeamIdentifier=59GAB85EFG 
+ROW hfs-toolsoff-1 3.50 3.61 3.34 | guest: start 2.572313 pr
+kcboot: kext list 222462 bytes, was 4326396 (228 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.303 pmap_initialized | 1.599 kernproc | 1.696 gIOCatalogue
+== off, no launchd
+  ./node --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./node --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./node -e console.log(require("crypto").createHash("sha256").update("a").digest("hex").length): Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./node -e console.log(require("crypto").createHash("sha256").update("a").digest("hex").length): Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  curl -sS -o /dev/null -w %{http_code} https://github.com: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  curl -sS -o /dev/null -w %{http_code} https://github.com: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./runner/Runner.Listener --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./runner/Runner.Listener --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v ./node: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v ./node: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v /bin/ls: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v /bin/ls: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+ROW hfs-toolsamfi-1 3.55 3.67 3.49 | guest: start 2.990824 p
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.775 pmap_initialized | 0.980 kernproc | 1.057 gIOCatalogue
+== amfi, no launchd
+  ./node --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./node --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./node -e console.log(require("crypto").createHash("sha256").update("a").digest("hex").length): Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./node -e console.log(require("crypto").createHash("sha256").update("a").digest("hex").length): Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  curl -sS -o /dev/null -w %{http_code} https://github.com: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  curl -sS -o /dev/null -w %{http_code} https://github.com: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./runner/Runner.Listener --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./runner/Runner.Listener --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v ./node: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v ./node: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v /bin/ls: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v /bin/ls: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+ROW hfs-toolsoff-2 2.58 2.69 2.52 | guest: start 2.002833 pr
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.770 pmap_initialized | 1.033 kernproc | 1.102 gIOCatalogue
+== off, no launchd
+  ./node --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./node --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./node -e console.log(require("crypto").createHash("sha256").update("a").digest("hex").length): Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./node -e console.log(require("crypto").createHash("sha256").update("a").digest("hex").length): Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  curl -sS -o /dev/null -w %{http_code} https://github.com: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  curl -sS -o /dev/null -w %{http_code} https://github.com: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./runner/Runner.Listener --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./runner/Runner.Listener --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v ./node: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v ./node: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v /bin/ls: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v /bin/ls: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+ROW hfs-toolsamfi-2 2.85 2.97 2.78 | guest: start 2.296281 p
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (18 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.774 pmap_initialized | 0.977 kernproc | 1.045 gIOCatalogue
+== amfi, no launchd
+  ./node --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./node --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./node -e console.log(require("crypto").createHash("sha256").update("a").digest("hex").length): Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./node -e console.log(require("crypto").createHash("sha256").update("a").digest("hex").length): Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  curl -sS -o /dev/null -w %{http_code} https://github.com: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  curl -sS -o /dev/null -w %{http_code} https://github.com: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./runner/Runner.Listener --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./runner/Runner.Listener --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v ./node: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v ./node: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v /bin/ls: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v /bin/ls: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+ROW hfs-toolsnow-1 2.38 2.46 2.30 | guest: start 1.856074 pr
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.685 pmap_initialized | 0.885 kernproc | 0.949 gIOCatalogue
+== now, launchd and trustd up after 9.4 s
+  ./node --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./node --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./node -e console.log(require("crypto").createHash("sha256").update("a").digest("hex").length): Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./node -e console.log(require("crypto").createHash("sha256").update("a").digest("hex").length): Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  curl -sS -o /dev/null -w %{http_code} https://github.com: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  curl -sS -o /dev/null -w %{http_code} https://github.com: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./runner/Runner.Listener --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  ./runner/Runner.Listener --version: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v ./node: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v ./node: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v /bin/ls: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+  codesign -v /bin/ls: Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-t
+ROW hfs-cs-281     2.87 2.93 2.78 | guest: start 2.331022 pr
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: no __LINKEDIT in memory (15 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.790 pmap_initialized | 0.988 kernproc | 1.064 gIOCatalogue
+ROW hfs-amfi-281   2.28 2.34 2.19 | guest: start 1.790046 pr
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.691 pmap_initialized | 0.896 kernproc | 0.960 gIOCatalogue
+ROW hfs-off-281    2.24 2.30 2.16 | guest: start 1.759899 pr
+kcboot: kext list 222462 bytes, was 4326396 (26 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.707 pmap_initialized | 0.898 kernproc | 0.960 gIOCatalogue
+ROW hfs-now-281    2.54 2.64 2.49 | guest: start 1.911074 pr
+kcboot: kext list 222462 bytes, was 4326396 (54 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.836 pmap_initialized | 1.018 kernproc | 1.088 gIOCatalogue
+ROW hfs-amfi-282   2.53 2.58 2.40 | guest: start 1.993041 pr
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.818 pmap_initialized | 1.070 kernproc | 1.139 gIOCatalogue
+ROW hfs-cs-282     2.32 2.38 2.20 | guest: start 1.780704 pr
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.747 pmap_initialized | 0.935 kernproc | 1.001 gIOCatalogue
+ROW hfs-now-282    2.27 2.33 2.16 | guest: start 1.750339 pr
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.713 pmap_initialized | 0.931 kernproc | 0.995 gIOCatalogue
+ROW hfs-off-282    2.65 2.71 2.47 | guest: start 2.061195 pr
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.842 pmap_initialized | 1.051 kernproc | 1.118 gIOCatalogue
+ROW hfs-off-283    2.34 2.43 2.29 | guest: start 1.801704 pr
+kcboot: kext list 222462 bytes, was 4326396 (26 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.724 pmap_initialized | 0.910 kernproc | 0.972 gIOCatalogue
+ROW hfs-now-283    3.03 3.20 3.05 | guest: start 2.478566 pr
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.733 pmap_initialized | 0.933 kernproc | 1.001 gIOCatalogue
+ROW hfs-cs-283     2.39 2.44 2.30 | guest: start 1.893320 pr
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.710 pmap_initialized | 0.944 kernproc | 1.031 gIOCatalogue
+ROW hfs-amfi-283   2.87 2.97 2.81 | guest: start 2.313444 pr
+kcboot: kext list 222462 bytes, was 4326396 (44 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.727 pmap_initialized | 0.974 kernproc | 1.054 gIOCatalogue

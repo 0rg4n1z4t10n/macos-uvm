@@ -1,0 +1,12 @@
+NODE hfs-nodefree-1 8.00 s after VM start, try 1: v24.22.1
+NODE hfs-nodefree-1 8.67 s after VM start, try 1: v24.22.1
+NODE hfs-nodesecure-1 13.95 s after VM start, try 5: v24.22.1
+NODE hfs-nodesecure-1 14.32 s after VM start, try 1: v24.22.1
+NODE hfs-nodefree-2 13.74 s after VM start, try 1: v24.22.1
+NODE hfs-nodefree-2 14.35 s after VM start, try 1: v24.22.1
+NODE hfs-nodesecure-2 13.52 s after VM start, try 5: v24.22.1
+NODE hfs-nodesecure-2 13.95 s after VM start, try 1: v24.22.1
+NODE hfs-nodefree-3 6.88 s after VM start, try 1: v24.22.1
+NODE hfs-nodefree-3 7.70 s after VM start, try 1: v24.22.1
+NODE hfs-nodesecure-3 17.61 s after VM start, try 5: v24.22.1
+NODE hfs-nodesecure-3 18.88 s after VM start, try 1: v24.22.1

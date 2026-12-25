@@ -1,0 +1,96 @@
+== 207
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 190 s:  "disk": {"volume": "5F21D2E3-64A6-8D21-A567-3CB163614E08", "disk": 2191753216, "files": 47451,
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfslater made in 162 s:  "disk": {"volume": "E9DAA175-3C52-87DE-A19A-0839116869F3", "disk": 2191761408, "files": 4745
+broken: invalid signature (code or signature have been modified)
+In architecture: x86_64
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-207.sh: line 9: 14088 Killed: 9               ./broken
+on the host: 137
+ROW hfs-code-271   4.51 4.67 4.32 | guest: start 3.708744 pr
+kcboot: kext list 222462 bytes, was 4326396 (46 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.225 pmap_initialized | 1.535 kernproc | 1.662 gIOCatalogue
+check 1 whole program whole: 0 /bin/sh: line 1:    21 Killed: 9               ./broken broken: 137 cat: /var/run/uvm-signed: No such file or directory 
+hfs-code-271: 0 of 8 failed
+ROW hfs-now-271    3.10 3.22 3.01 | guest: start 2.452273 pr
+kcboot: kext list 222462 bytes, was 4326396 (39 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.914 pmap_initialized | 1.156 kernproc | 1.241 gIOCatalogue
+kcboot: the check of the library cache's signature is on
+check 1 whole program whole: 0 /bin/sh: line 1:    21 Killed: 9               ./broken broken: 137 2970784 
+hfs-now-271: 0 of 8 failed
+ROW hfs-now-272    3.19 3.29 3.04 | guest: start 2.484963 pr
+kcboot: kext list 222462 bytes, was 4326396 (37 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.026 pmap_initialized | 1.268 kernproc | 1.355 gIOCatalogue
+kcboot: the check of the library cache's signature is on
+check 1 whole program whole: 0 /bin/sh: line 1:    21 Killed: 9               ./broken broken: 137 2990312 
+hfs-now-272: 0 of 8 failed
+ROW hfs-code-272   3.78 3.86 3.54 | guest: start 2.977438 pr
+kcboot: kext list 222462 bytes, was 4326396 (75 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.124 pmap_initialized | 1.421 kernproc | 1.520 gIOCatalogue
+check 1 whole program whole: 0 /bin/sh: line 1:    21 Killed: 9               ./broken broken: 137 cat: /var/run/uvm-signed: No such file or directory 
+hfs-code-272: 0 of 8 failed
+ROW hfs-code-273   4.07 4.16 4.00 | guest: start 3.461149 pr
+kcboot: kext list 222462 bytes, was 4326396 (56 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.884 pmap_initialized | 1.204 kernproc | 1.361 gIOCatalogue
+check 1 whole program whole: 0 /bin/sh: line 1:    21 Killed: 9               ./broken broken: 137 cat: /var/run/uvm-signed: No such file or directory 
+hfs-code-273: 0 of 8 failed
+ROW hfs-now-273    3.61 3.72 3.53 | guest: start 2.782334 pr
+kcboot: kext list 222462 bytes, was 4326396 (62 ms)
+kcboot: no __LINKEDIT in memory (15 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.021 pmap_initialized | 1.287 kernproc | 1.374 gIOCatalogue
+kcboot: the check of the library cache's signature is on
+check 1 whole program whole: 0 /bin/sh: line 1:    21 Killed: 9               ./broken broken: 137 3378258 
+hfs-now-273: 0 of 8 failed
+ROW hfs-now-274    3.17 3.34 3.15 | guest: start 2.500790 pr
+kcboot: kext list 222462 bytes, was 4326396 (61 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.925 pmap_initialized | 1.181 kernproc | 1.267 gIOCatalogue
+kcboot: the check of the library cache's signature is on
+check 1 whole program whole: 0 /bin/sh: line 1:    21 Killed: 9               ./broken broken: 137 3115707 
+hfs-now-274: 0 of 8 failed
+ROW hfs-code-274   2.99 3.08 2.89 | guest: start 2.365943 pr
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: no __LINKEDIT in memory (21 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.880 pmap_initialized | 1.123 kernproc | 1.204 gIOCatalogue
+check 1 whole program whole: 0 /bin/sh: line 1:    21 Killed: 9               ./broken broken: 137 cat: /var/run/uvm-signed: No such file or directory 
+hfs-code-274: 0 of 8 failed
+ROW hfs-mixed-271  4.56 4.67 4.49 | guest: start 3.538989 pr
+kcboot: kext list 222462 bytes, was 4326396 (57 ms)
+kcboot: no __LINKEDIT in memory (8 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.050 pmap_initialized | 1.380 kernproc | 1.550 gIOCatalogue
+kcboot: the check of the library cache's signature is on
+check 1 whole program whole: 0 /bin/sh: line 1:    21 Killed: 9               ./broken broken: 137 cat: /var/run/uvm-signed: No such file or directory 
+hfs-mixed-271: 0 of 8 failed
+             init    start services   listen      now  command start on
+code          235      847      867      931      940     1025     4010  4 starts, first command faster than code in 0 of 4
+now           249      575      597      673      682      827     3315  4 starts, first command faster than code in 3 of 4
+          kernproc  root-cmd per speed
+code          1.31      1.04      0.79  4 starts
+now           1.22      0.84      0.72  4 starts
+[exit 0 after 609 s]

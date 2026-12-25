@@ -1,0 +1,83 @@
+== 208
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfslater made in 58 s:  "disk": {"volume": "6979F349-9EE3-8266-80AC-2D5F4EAE91BF", "disk": 2191761408, "files": 47451
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+237M	tools
+Identifier=node CodeDirectory v=20500 size=974736 flags=0x10000(runtime) hashes=30450+7 location=embedded TeamIdentifier=HX7739G8FX 
+Identifier=apphost-55554944947e52f5a9193b61aa41565deea0a2a7 CodeDirectory v=20400 size=873 flags=0x2(adhoc) hashes=21+2 location=embedded TeamIdentifier=not set 
+Identifier=com.apple.git CodeDirectory v=20400 size=27537 flags=0x2000(library-validation) hashes=855+2 location=embedded TeamIdentifier=59GAB85EFG 
+ROW hfs-toolsamfi-1 3.37 3.54 3.30 | guest: start 2.773642 p
+kcboot: kext list 222462 bytes, was 4326396 (43 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.912 pmap_initialized | 1.214 kernproc | 1.303 gIOCatalogue
+== amfi, no launchd
+  ./node --version: 2.03 s status 0 v24.22.1 
+  ./node --version: 0.05 s status 0 v24.22.1 
+  ./node -p 1+1: 1.90 s status 0 2 
+  ./node -p 1+1: 1.14 s status 0 2 
+  curl -sS -o /dev/null -w %{http_code} https://github.com: 2.45 s status 0 200
+  curl -sS -o /dev/null -w %{http_code} https://github.com: 0.30 s status 0 200
+  ./git/bin/git --version: 0.06 s status 0 git version 2.39.5 (Apple Git-154) 
+  ./git/bin/git --version: 0.03 s status 0 git version 2.39.5 (Apple Git-154) 
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: 0.48 s status 0 4fbf9dfb0cb46038d024dc28baeea3b242a6d8af	HEAD 
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: 0.32 s status 0 4fbf9dfb0cb46038d024dc28baeea3b242a6d8af	HEAD 
+  ./runner/Runner.Listener --version: /private/var/tmp/try.sh: line 3:    94 Abort trap: 6           perl -e 'alarm 25; exec @ARGV' $c < /dev/null > /private/tmp/o 2>&1 2.35 s status 134 Unhandled exception. System.IO.DirectoryNotFoundException: Could not find a part of the path '/Volumes/tools/_
+  ./runner/Runner.Listener --version: /private/var/tmp/try.sh: line 3:   101 Abort trap: 6           perl -e 'alarm 25; exec @ARGV' $c < /dev/null > /private/tmp/o 2>&1 0.24 s status 134 Unhandled exception. System.IO.DirectoryNotFoundException: Could not find a part of the path '/Volumes/tools/_
+  codesign -v ./node: 0.21 s status 1 ./node: invalid signature (code or signature have been modified) In architecture: x86_64 
+  codesign -v ./node: 0.05 s status 1 ./node: invalid signature (code or signature have been modified) In architecture: x86_64 
+  codesign -v /bin/ls: 0.06 s status 1 /bin/ls: CSSMERR_TP_NOT_TRUSTED In architecture: x86_64 
+  codesign -v /bin/ls: 0.03 s status 1 /bin/ls: CSSMERR_TP_NOT_TRUSTED In architecture: x86_64 
+ROW hfs-toolsamfi-2 5.15 5.31 5.04 | guest: start 4.324665 p
+kcboot: kext list 222462 bytes, was 4326396 (26 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.928 pmap_initialized | 1.202 kernproc | 1.292 gIOCatalogue
+== amfi, no launchd
+  ./node --version: 9.77 s status 0 v24.22.1 
+  ./node --version: 0.26 s status 0 v24.22.1 
+  ./node -p 1+1: 1.78 s status 0 2 
+  ./node -p 1+1: 0.39 s status 0 2 
+  curl -sS -o /dev/null -w %{http_code} https://github.com: 1.28 s status 0 200
+  curl -sS -o /dev/null -w %{http_code} https://github.com: 0.31 s status 0 200
+  ./git/bin/git --version: 0.07 s status 0 git version 2.39.5 (Apple Git-154) 
+  ./git/bin/git --version: 0.08 s status 0 git version 2.39.5 (Apple Git-154) 
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: 0.57 s status 0 4fbf9dfb0cb46038d024dc28baeea3b242a6d8af	HEAD 
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: 0.45 s status 0 4fbf9dfb0cb46038d024dc28baeea3b242a6d8af	HEAD 
+  ./runner/Runner.Listener --version: /private/var/tmp/try.sh: line 3:    94 Abort trap: 6           perl -e 'alarm 25; exec @ARGV' $c < /dev/null > /private/tmp/o 2>&1 2.37 s status 134 Unhandled exception. System.IO.DirectoryNotFoundException: Could not find a part of the path '/Volumes/tools/_
+  ./runner/Runner.Listener --version: /private/var/tmp/try.sh: line 3:   100 Abort trap: 6           perl -e 'alarm 25; exec @ARGV' $c < /dev/null > /private/tmp/o 2>&1 0.24 s status 134 Unhandled exception. System.IO.DirectoryNotFoundException: Could not find a part of the path '/Volumes/tools/_
+  codesign -v ./node: 0.21 s status 1 ./node: invalid signature (code or signature have been modified) In architecture: x86_64 
+  codesign -v ./node: 0.08 s status 1 ./node: invalid signature (code or signature have been modified) In architecture: x86_64 
+  codesign -v /bin/ls: 0.05 s status 1 /bin/ls: CSSMERR_TP_NOT_TRUSTED In architecture: x86_64 
+  codesign -v /bin/ls: 0.04 s status 1 /bin/ls: CSSMERR_TP_NOT_TRUSTED In architecture: x86_64 
+ROW hfs-toolsnow-1 3.30 3.47 3.26 | guest: start 2.674685 pr
+kcboot: kext list 222462 bytes, was 4326396 (43 ms)
+kcboot: no __LINKEDIT in memory (6 ms)
+kcboot: 125 kexts left out (2 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.870 pmap_initialized | 1.115 kernproc | 1.211 gIOCatalogue
+== now, launchd and trustd up after 16.5 s
+  ./node --version: 1.78 s status 0 v24.22.1 
+  ./node --version: 0.18 s status 0 v24.22.1 
+  ./node -p 1+1: 1.64 s status 0 2 
+  ./node -p 1+1: 0.38 s status 0 2 
+  curl -sS -o /dev/null -w %{http_code} https://github.com: 2.34 s status 0 200
+  curl -sS -o /dev/null -w %{http_code} https://github.com: 0.38 s status 0 200
+  ./git/bin/git --version: 0.08 s status 0 git version 2.39.5 (Apple Git-154) 
+  ./git/bin/git --version: 0.05 s status 0 git version 2.39.5 (Apple Git-154) 
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: 0.49 s status 0 4fbf9dfb0cb46038d024dc28baeea3b242a6d8af	HEAD 
+  ./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD: 0.41 s status 0 4fbf9dfb0cb46038d024dc28baeea3b242a6d8af	HEAD 
+  ./runner/Runner.Listener --version: /private/var/tmp/try.sh: line 3:   150 Abort trap: 6           perl -e 'alarm 25; exec @ARGV' $c < /dev/null > /private/tmp/o 2>&1 2.00 s status 134 Unhandled exception. System.IO.DirectoryNotFoundException: Could not find a part of the path '/Volumes/tools/_
+  ./runner/Runner.Listener --version: /private/var/tmp/try.sh: line 3:   157 Abort trap: 6           perl -e 'alarm 25; exec @ARGV' $c < /dev/null > /private/tmp/o 2>&1 0.22 s status 134 Unhandled exception. System.IO.DirectoryNotFoundException: Could not find a part of the path '/Volumes/tools/_
+  codesign -v ./node: /private/var/tmp/try.sh: line 3:   164 Alarm clock: 14         perl -e 'alarm 25; exec @ARGV' $c < /dev/null > /private/tmp/o 2>&1 25.03 s status 142 
+  codesign -v ./node: /private/var/tmp/try.sh: line 3:   171 Alarm clock: 14         perl -e 'alarm 25; exec @ARGV' $c < /dev/null > /private/tmp/o 2>&1 25.02 s status 142 
+  codesign -v /bin/ls: 0.06 s status 0 
+  codesign -v /bin/ls: 0.06 s status 0 
+[exit 127 after 292 s]
