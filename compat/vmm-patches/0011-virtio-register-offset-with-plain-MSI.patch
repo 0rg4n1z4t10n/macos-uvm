@@ -1,21 +1,22 @@
-From 44e5d0ddc5c779f5efd19de7301688f3fc36e476 Mon Sep 17 00:00:00 2001
+From 8a7ed4e8c96ea646feef9d7f512fdc0f49605020 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 06:39:23 +0000
-Subject: [PATCH] virtio: the register offset that macOS 13 to 15's drivers
+Subject: [PATCH] virtio: the register offset that macOS 12 to 15.0's drivers
  take with plain MSI
 
-14.0 and 15.0 stopped in AppleVirtIOBlockStorageDevice::start with a division by zero.
+14.0 and 15.0 stopped in AppleVirtIOBlockStorageDevice::start with a division by zero, 12.0.1 and 13.0 in
+AppleVirtIOSocket::stop after its start had failed. UVM_VMM_VIRTIO_LOG=1 shows what a driver does with the registers.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- vmm/hv/src/include/xhyve/virtio.h   |  2 ++
+ vmm/hv/src/include/xhyve/virtio.h   |  4 +++
  vmm/hv/src/lib/pci_virtio_console.c |  1 +
- vmm/hv/src/lib/virtio.c             | 26 ++++++++++++++++++--------
- vmm/hv/tests/test_block.c           | 23 +++++++++++++++++++++++
- 4 files changed, 44 insertions(+), 8 deletions(-)
+ vmm/hv/src/lib/virtio.c             | 48 ++++++++++++++++++++++++-----
+ vmm/hv/tests/test_block.c           | 31 +++++++++++++++++++
+ 4 files changed, 76 insertions(+), 8 deletions(-)
 
 diff --git a/vmm/hv/src/include/xhyve/virtio.h b/vmm/hv/src/include/xhyve/virtio.h
-index 6334e43e..3871eeb3 100644
+index 6334e43e..92f1a446 100644
 --- a/vmm/hv/src/include/xhyve/virtio.h
 +++ b/vmm/hv/src/include/xhyve/virtio.h
 @@ -330,6 +330,7 @@ struct vqueue_info;
@@ -26,11 +27,13 @@ index 6334e43e..3871eeb3 100644
  
  struct virtio_softc {
  	struct virtio_consts *vs_vc; /* constants (see below) */
-@@ -342,6 +343,7 @@ struct virtio_softc {
+@@ -342,6 +343,9 @@ struct virtio_softc {
  	uint8_t vs_status; /* value from last status write */
  	uint8_t vs_isr; /* ISR flags, if not MSI-X */
  	uint16_t vs_msix_cfg_idx; /* MSI-X vector for config event */
-+	uint8_t vs_cfg_at; /* where the driver looks for the device's own registers, 0 before its first read */
++	uint8_t vs_cfg_at; /* where this driver looks for the device's own registers, 0: not known yet */
++	uint16_t vs_logged;
++	uint8_t vs_cfg_read; /* the driver has used them since the last reset */
  };
  
  #define	VS_LOCK(vs) \
@@ -47,33 +50,53 @@ index 45d471c8..09009073 100644
  	if (pipe(pipefds) < 0)
  		return (1);
 diff --git a/vmm/hv/src/lib/virtio.c b/vmm/hv/src/lib/virtio.c
-index e29989e8..fb8f001b 100644
+index e29989e8..482df94d 100644
 --- a/vmm/hv/src/lib/virtio.c
 +++ b/vmm/hv/src/lib/virtio.c
-@@ -102,6 +102,22 @@ vi_reset_dev(struct virtio_softc *vs)
+@@ -102,6 +102,42 @@ vi_reset_dev(struct virtio_softc *vs)
  		pci_lintr_deassert(vs->vs_pi);
  	vs->vs_isr = 0;
  	vs->vs_msix_cfg_idx = VIRTIO_MSI_NO_VECTOR;
-+	vs->vs_cfg_at = 0;
++	vs->vs_cfg_read = 0;
 +}
 +
 +/*
-+ * The device's own registers begin at 24 with MSI-X and at 20 without. The drivers of macOS 14.0 and 15.0 take 24 with plain MSI
-+ * too: they read the whole block from there, byte by byte, and divide by a block size of 0. No other driver begins at 24, the
-+ * middle of the capacity, the MAC address or the vsock address, so the first read tells. A console's driver may (number of ports).
++ * The device's own registers begin at 24 with MSI-X and at 20 without. The drivers of macOS 12 to 15.0 take 24 with plain MSI
++ * too: they read the whole block from there, byte by byte, and divide by a block size of 0. The first use after a reset tells
++ * them apart, as no other driver begins at 24, the middle of the capacity, the MAC address or the vsock address (a console's may:
++ * number of ports), or uses 20 and 22, the vectors' numbers with MSI-X, as 2 bytes.
 + */
 +static uint64_t
-+vi_config_at(struct virtio_softc *vs, uint64_t offset)
++vi_config_at(struct virtio_softc *vs, uint64_t offset, int size)
 +{
 +	if (pci_msix_enabled(vs->vs_pi))
 +		return (VTCFG_R_CFG1);
-+	if (!vs->vs_cfg_at && offset >= VTCFG_R_CFG0)
-+		vs->vs_cfg_at = offset == VTCFG_R_CFG1 && !(vs->vs_flags & VIRTIO_CFG_AT_20) ? VTCFG_R_CFG1 : VTCFG_R_CFG0;
-+	return (vs->vs_cfg_at == VTCFG_R_CFG1 ? VTCFG_R_CFG1 : VTCFG_R_CFG0);
++	if (!vs->vs_cfg_read && offset >= VTCFG_R_CFG0 && !(vs->vs_flags & VIRTIO_CFG_AT_20)) {
++		if (offset == VTCFG_R_CFG1 || (size == 2 && (offset == VTCFG_R_CFGVEC || offset == VTCFG_R_QVEC)))
++			vs->vs_cfg_at = VTCFG_R_CFG1;
++		else if (offset == VTCFG_R_CFG0)
++			vs->vs_cfg_at = VTCFG_R_CFG0;
++		vs->vs_cfg_read = 1;
++	}
++	return (vs->vs_cfg_at ? vs->vs_cfg_at : VTCFG_R_CFG0);
++}
++
++/* UVM_VMM_VIRTIO_LOG=1: what a driver does with a device, without its queues' work. */
++static void
++vi_log(struct virtio_softc *vs, const char *what, uint64_t offset, int size, uint64_t value)
++{
++	static int on = -1;
++
++	if (on < 0)
++		on = getenv("UVM_VMM_VIRTIO_LOG") != NULL;
++	if (on && vs->vs_logged < 200 && offset != VTCFG_R_QNOTIFY && offset != VTCFG_R_ISR && !(size == 1 && offset > VTCFG_R_CFG1)) {
++		vs->vs_logged++;
++		fprintf(stderr, "%s: %s %d/%d %jx\r\n", vs->vs_vc->vc_name, what, (int)offset, size, (uintmax_t)value);
++	}
  }
  
  /*
-@@ -675,10 +691,7 @@ vi_pci_read(UNUSED int vcpu, struct pci_devinst *pi, int baridx,
+@@ -675,10 +711,7 @@ vi_pci_read(UNUSED int vcpu, struct pci_devinst *pi, int baridx,
  	if (size != 1 && size != 2 && size != 4)
  		goto bad;
  
@@ -81,11 +104,19 @@ index e29989e8..fb8f001b 100644
 -		virtio_config_size = VTCFG_R_CFG1;
 -	else
 -		virtio_config_size = VTCFG_R_CFG0;
-+	virtio_config_size = vi_config_at(vs, offset);
++	virtio_config_size = vi_config_at(vs, offset, size);
  
  	if (offset >= virtio_config_size) {
  		/*
-@@ -798,10 +811,7 @@ vi_pci_write(UNUSED int vcpu, struct pci_devinst *pi, int baridx,
+@@ -754,6 +787,7 @@ bad:
+ 		break;
+ 	}
+ done:
++	vi_log(vs, "read", offset, size, value);
+ 	if (vs->vs_mtx)
+ 		pthread_mutex_unlock(vs->vs_mtx);
+ 	return (value);
+@@ -798,10 +832,8 @@ vi_pci_write(UNUSED int vcpu, struct pci_devinst *pi, int baridx,
  	if (size != 1 && size != 2 && size != 4)
  		goto bad;
  
@@ -93,15 +124,16 @@ index e29989e8..fb8f001b 100644
 -		virtio_config_size = VTCFG_R_CFG1;
 -	else
 -		virtio_config_size = VTCFG_R_CFG0;
-+	virtio_config_size = vs->vs_cfg_at || pci_msix_enabled(pi) ? vi_config_at(vs, offset) : VTCFG_R_CFG0;
++	virtio_config_size = vi_config_at(vs, offset, size);
++	vi_log(vs, "write", offset, size, value);
  
  	if (offset >= virtio_config_size) {
  		/*
 diff --git a/vmm/hv/tests/test_block.c b/vmm/hv/tests/test_block.c
-index 34c130eb..82065a0a 100644
+index 34c130eb..2fa4f714 100644
 --- a/vmm/hv/tests/test_block.c
 +++ b/vmm/hv/tests/test_block.c
-@@ -45,6 +45,28 @@ driver_start(enum irq_mode mode)
+@@ -45,6 +45,36 @@ driver_start(enum irq_mode mode)
  	vio_write(dev, VTCFG_R_STATUS, 1, 7);
  }
  
@@ -123,14 +155,22 @@ index 34c130eb..82065a0a 100644
 +		CHECK(sectors == SECTORS && block == 512);
 +	}
 +	vio_write(dev, VTCFG_R_STATUS, 1, 0);
-+	CHECK(vio_read(dev, VTCFG_R_CFG0 + 20, 4) == 512 && vio_read(dev, VTCFG_R_CFG1, 4) == 0);
++	CHECK(vio_read(dev, VTCFG_R_CFG1 + 20, 4) == 512);
 +	vio_write(dev, VTCFG_R_STATUS, 1, 0);
++	CHECK(vio_read(dev, VTCFG_R_CFG0, 4) == SECTORS && vio_read(dev, VTCFG_R_CFG1, 4) == 0);
++	vio_write(dev, VTCFG_R_STATUS, 1, 0);
++	CHECK(vio_read(dev, VTCFG_R_CFG0 + 20, 4) == 512);
++	vio_write(dev, VTCFG_R_STATUS, 1, 0);
++	vio_write(dev, VTCFG_R_QVEC, 2, 0);
++	CHECK(vio_read(dev, VTCFG_R_QVEC, 2) == 0 && vio_read(dev, VTCFG_R_CFG1 + 20, 4) == 512);
++	vio_write(dev, VTCFG_R_STATUS, 1, 0);
++	CHECK(vio_read(dev, VTCFG_R_CFG0, 4) == SECTORS);
 +}
 +
  static struct req *
  new_req(uint32_t max)
  {
-@@ -372,6 +394,7 @@ main(void)
+@@ -372,6 +402,7 @@ main(void)
  	RUN(test_blockif());
  	dev = vm_add_device(test_pci_de_vblk, image);
  	CHECK(dev != NULL && vio_read(dev, VTCFG_R_CFG0, 4) == SECTORS);
