@@ -2,8 +2,8 @@
  "version": "15.0",
  "build": "24A335",
  "source": "update",
- "when": "2026-12-25T08:12:29Z",
- "passed": false,
+ "when": "2026-12-25T10:12:37Z",
+ "passed": true,
  "boots": [
   {
    "checks": {
@@ -20,23 +20,23 @@
      "ok": true
     },
     "name": {
-     "ok": false,
-     "detail": "no address: started\n"
+     "ok": true
     },
     "web": {
-     "ok": false,
-     "detail": "no answer: started\n"
+     "ok": true,
+     "detail": "with curl"
     },
     "shutdown": {
      "ok": true
     }
    },
    "times": {
-    "ready": 9.36,
-    "command": 10.2,
-    "layer": 12.29,
-    "name": 52.62,
-    "shutdown": 14.18
+    "ready": 6.86,
+    "command": 7.53,
+    "layer": 9.41,
+    "name": 9.81,
+    "web": 9.81,
+    "shutdown": 0.89
    }
   },
   {
@@ -54,23 +54,23 @@
      "ok": true
     },
     "name": {
-     "ok": false,
-     "detail": "no address: started\n"
+     "ok": true
     },
     "web": {
-     "ok": false,
-     "detail": "no answer: started\n"
+     "ok": true,
+     "detail": "with curl"
     },
     "shutdown": {
      "ok": true
     }
    },
    "times": {
-    "ready": 4.53,
-    "command": 5.24,
-    "layer": 7.8,
-    "name": 48.21,
-    "shutdown": 14.13
+    "ready": 6.31,
+    "command": 6.76,
+    "layer": 8.99,
+    "name": 9.34,
+    "web": 9.34,
+    "shutdown": 1.45
    }
   },
   {
@@ -88,26 +88,26 @@
      "ok": true
     },
     "name": {
-     "ok": false,
-     "detail": "no address: started\n"
+     "ok": true
     },
     "web": {
-     "ok": false,
-     "detail": "no answer: started\n"
+     "ok": true,
+     "detail": "with curl"
     },
     "shutdown": {
      "ok": true
     }
    },
    "times": {
-    "ready": 3.76,
-    "command": 4.39,
-    "layer": 6.66,
-    "name": 47.05,
-    "shutdown": 14.15
+    "ready": 3.11,
+    "command": 3.98,
+    "layer": 5.87,
+    "name": 6.15,
+    "web": 6.15,
+    "shutdown": 1.39
    }
   }
  ],
- "base_seconds": 104,
+ "base_seconds": 105,
  "settings": "default"
 }
