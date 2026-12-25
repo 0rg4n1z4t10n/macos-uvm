@@ -67,12 +67,12 @@ today's pages, 25 older copies of them in the Wayback Machine, Apple's update ca
 
 | Build | Apple today | Wayback Machine | How it is checked |
 |---|---|---|---|
-| 26.0, 25A354 | installer gone (403 or 404) | **kept whole by its list**, 16.9 GB | being read: signature up to Apple's root certificate, then the checksum of every file in it |
-| 15.0, 24A335 | installer gone (403 or 404) | **kept whole by its list**, 14.5 GB | being read: signature up to Apple's root certificate, then the checksum of every file in it |
-| 14.0, 23A344 | installer gone (403 or 404) | **kept whole by its list**, 12.8 GB | being read: signature up to Apple's root certificate, then the checksum of every file in it |
-| 13.0, 22A380 | installer gone (403 or 404) | **kept whole by its list**, 12.2 GB | Apple's signature good up to its root certificate, size right, small files good ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51681758053)); the large file is being read |
-| 12.0.1, 21A559 | installer gone (403 or 404) | **kept whole by its list**, 12.1 GB | being read: signature up to Apple's root certificate, then the checksum of every file in it |
-| 11.0.1, 20B29 | installer gone (403 or 404) | **kept whole by its list**, 12.2 GB | being read: signature up to Apple's root certificate, then the checksum of every file in it |
+| 26.0, 25A354 | installer gone (403 or 404) | **kept whole by its list**, 16.9 GB | not handed out so far: 25 tries, only server errors ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51684044014)); needed, since Apple's restore image is encrypted |
+| 15.0, 24A335 | installer gone (403 or 404) | **kept whole by its list**, 14.5 GB | not handed out so far: 25 tries, only server errors ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51684044014)); needed, since Apple's restore image is encrypted |
+| 14.0, 23A344 | installer gone (403 or 404) | **kept whole by its list**, 12.8 GB | not handed out: 25 tries, only server errors ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51684044014)); not needed, Apple's restore image holds the system |
+| 13.0, 22A380 | installer gone (403 or 404) | **kept whole by its list**, 12.2 GB | **whole and Apple's**: signature good up to Apple's root certificate, every byte read, all checksums good ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51684044014)) |
+| 12.0.1, 21A559 | installer gone (403 or 404) | **kept whole by its list**, 12.1 GB | not handed out: 25 tries, only server errors ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51684044014)); not needed, Apple's restore image holds the system |
+| 11.0.1, 20B29 | installer gone (403 or 404) | **kept whole by its list**, 12.2 GB | not handed out: 25 tries, only server errors ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51684044014)); not needed, Apple's restore image holds the system |
 | 10.15, 19A583 | gone (403): product 061-18881 of 2019-10-07 | not kept | |
 | 10.14, 18A391 | gone (403): product 041-08708 | not kept | |
 | 10.13, 17A365 | no address: the oldest catalog copy with installers is of April 2018 (10.13.4) | not kept | |
