@@ -11,7 +11,7 @@ uc() { sudo python3 "$B/uvmctl.py" --vsock "vm-$VM" "$@"; }
 prepare() {
   local l
   case " $* " in *" playwright "*|*" firefox "*|*" java "*) zig || return 1 ;; esac
-  for l in "$@"; do [ -s "$l.img" ] || [ -e "log/fetch-$l.ok" ] || { download "$l" > "log/fetch-$l.log" 2>&1 && : > "log/fetch-$l.ok"; } & done
+  for l in "$@"; do [ -s "$l.img" ] || [ -e "fetched-$l" ] || { download "$l" > "log/fetch-$l.log" 2>&1 && : > "fetched-$l"; } & done
   if [ ! -s base/boot-uuid ]; then
     mkdir -p "$W/vmm/hostbase/build" && : > "$W/vmm/hostbase/build/no-sums"
     sudo mdutil -a -i off > /dev/null 2>&1
@@ -63,7 +63,7 @@ start() {
   for l in "$@"; do
     if [ -s "$l.img" ]; then disks+="$OUT/$l.img:ro,"
     else
-      [ "$l" = basics ] || [ -e "log/fetch-$l.ok" ] || download "$l" > "log/fetch-$l.log" 2>&1 || { tail -5 "log/fetch-$l.log"; echo "LAYER $l: download failed"; continue; }
+      [ "$l" = basics ] || [ -e "fetched-$l" ] || download "$l" > "log/fetch-$l.log" 2>&1 || { tail -5 "log/fetch-$l.log"; echo "LAYER $l: download failed"; continue; }
       cp -c "disks/$l.img" "new-$l.img" || { echo "LAYER $l: no disk"; continue; }
       disks+="$OUT/new-$l.img,"; NEW+=" $l"
     fi
@@ -102,16 +102,16 @@ make_layer() {
   uc exec --timeout 60 -- /bin/bash -c "/bin/sync; /bin/df -k /Volumes/$tool | tail -1" 2>&1 | awk -v t="$tool" '/Volumes/ {printf "LAYER %s: %d MB on disk\n", t, $3 / 1024}'
   if [ $st = 0 ]; then echo "LAYER $tool: made in $((SECONDS - t0)) s"; MADE+=" $tool"; else echo "LAYER $tool: FAILED, status $st"; tail -25 "log/make-$tool.log" | cut -c1-300; return 1; fi
 }
-# test_layer TOOL [NOTE]: its test script in the running VM.
+# test_layer TOOL [NOTE]: its test script in the running VM, with the settings of all layers but WITHOUT.
 test_layer() {
   echo "== $1 ${2:-}"
   uc exec --timeout 900 -e UVM_STATE=/Volumes/uvmwork/state -e TMPDIR=/Volumes/uvmwork/tmp ${GUESTPATH:+-e "PATH=$GUESTPATH"} -w /Volumes/uvmwork -- /bin/bash -c \
-    "mkdir -p \$TMPDIR; for e in /Volumes/*/env.sh; do [ -f \$e ] && . \$e; done; exec /bin/bash layers/$1/test.sh" 2>&1 | tee "log/test-$VM-$1.log" | cut -c1-400
+    "mkdir -p \$TMPDIR; for e in /Volumes/*/env.sh; do [ -f \$e ] && . \$e; done; unset ${WITHOUT:-UVM_NONE}; exec /bin/bash layers/$1/test.sh" 2>&1 | tee "log/test-$VM-$1.log" | cut -c1-400
 }
 # launchd: Apple's launchd takes over in the running VM, with the jobs of svc.
 launchd() {
   uc exec --timeout 20 -- /bin/kill -USR1 1
-  for _ in $(seq 40); do uc exec --timeout 20 -- /bin/bash -c 'launchctl list 2> /dev/null | grep -q trustd' && break; sleep 0.5; done
+  for _ in $(seq 40); do uc exec --timeout 20 -- /bin/bash -c 'launchctl list 2> /dev/null | grep -q trustd' 2> /dev/null && break; sleep 0.5; done
   uc exec --timeout 20 -- /bin/bash -c 'launchctl list | tr "\n" ";"' | cut -c1-600; echo
 }
 # round NAME LAYER... [with ALSO=LAYERS]: makes the missing layers and tests each right after it is made, then those in ALSO; tests all of them if none is missing.

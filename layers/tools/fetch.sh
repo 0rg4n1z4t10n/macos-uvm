@@ -14,10 +14,10 @@ while read -r a file sum url _; do
   if [ ! -f "$kept" ]; then
     auth=()
     case $url in https://ghcr.io/*) auth=(-H 'Authorization: Bearer QQ==') ;; esac
-    curl -fsSL --retry 4 ${auth[@]+"${auth[@]}"} -o "$kept.part" "$url"
-    got=$(sha256 "$kept.part")
+    curl -fsSL --retry 4 ${auth[@]+"${auth[@]}"} -o "$kept.$$" "$url"
+    got=$(sha256 "$kept.$$")
     [ "$got" = "$sum" ] || { echo "$tool: $file has checksum $got, expected $sum" >&2; exit 1; }
-    mv "$kept.part" "$kept"
+    mv "$kept.$$" "$kept"
   fi
   cp "$kept" "files/$file"
   echo "$tool: $file checked"

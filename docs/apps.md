@@ -16,7 +16,7 @@ The table's State says how far each one is:
 |---|---|---|---|---|---|---|
 | Node.js, npm | 26.15.1 | nothing but the tool | 236 / 233 MB | 13.5 | **in the VM, 6 of 9** | node itself works, https too. Every npm command ended with an abort. Probable cause: npm first sets the process's title, for which node asks Apple's LaunchServices, a service recovery lacks. Fix written: a small script that makes the title a plain value. npm packages with C++ parts need the `cc` layer and `python` |
 | Python, uv | 3.14.11, 0.14.0 | nothing but the tool (standalone build) | 115 / 98 MB | 10.15 / 11 | **in the VM, 10 of 14** | Python passes, https too. uv couldn't download: it asks Apple's certificate service (`trustd`), which isn't there. Fix written: `SSL_CERT_FILE` points uv to the certificates that curl uses. `curses.panel` (`libpanel` missing); tkinter needs windows; `uvm push` refuses `ctypes/macholib/dyld.py` because of its name |
-| Go | 1.27.5 | nothing but the tool | 265 / 255 MB | 13 | **in the VM, 7 of 9** | https and `go install` fail the same way (OSStatus -26276): Go asks `trustd` too. Next try: Apple's certificate services as a layer. cgo needs `cc` and works with it |
+| Go | 1.27.5 | nothing but the tool | 265 / 255 MB | 13 | **in the VM, 7 of 9** | https and `go install` fail the same way (OSStatus -26276): Go asks `trustd` too. Fix written: with `SSL_CERT_FILE` set, Go 1.27 checks certificates itself (its `crypto/x509/cert_pool.go`); programs built with an older Go need the service as a layer. cgo needs `cc` and works with it |
 | Rust, Cargo | 1.101.0 | `cc` as its linker | 530 / 454 MB | 13.1 to 14 | **in the VM, 9 of 9** with `cc` | without `cc`: `cargo check` and Clippy only |
 | Java (Temurin) | 25.0.5.1 | nothing but the tool; for drawing an empty stand-in for `JavaRuntimeSupport` | 195 / 254 MB | 11 | **in the VM, 7 of 8** | drawing text failed for want of `JavaRuntimeSupport`; fix written: the stand-in. Sound (`CoreMIDI` missing); windows |
 | Git, Git LFS | 2.56.1, 3.8.1 | a self-contained build of Git (GitHub Desktop's); recovery has none | 116 MB, 120 on ARM | 13 | **in the VM, 12 of 12** | no keychain helper |
@@ -107,7 +107,7 @@ One Intel Mac at a time, one VM at a time, in sessions of up to 45 minutes (`lay
 
 1. Done in sessions 1 and 2: the list of recovery's commands and libraries, and the layers and tests above.
 2. Session 3: the fixes above work, Homebrew installs a package, and the gems of CocoaPods and fastlane compile.
-3. Session 3: Go's https works with Apple's certificate services (`trustd`, `securityd`) as a layer. In session 2 the VM stopped answering when Apple's launchd took over, so this wasn't tested; the base had no launchd job for our own agent, which is the likely cause. It has one now.
+3. Session 3: programs that do ask work with Apple's certificate services (`trustd`, `securityd`) as a layer. In session 2 the VM stopped answering when Apple's launchd took over, so this wasn't tested; the base had no launchd job for our own agent, which is the likely cause. It has one now, and the layer is the control channel stream's recipe `runner`, whose switch to launchd works on a Mac by its own sessions.
 4. Session 4: the rest of this list.
 5. Playwright's browsers, Firefox, Chrome, VS Code's command line and Zed start on the empty stand-ins, and MacPorts installs a package.
 6. Apple's Command Line Tools from the Mac compile Swift in the VM.
@@ -118,5 +118,7 @@ One Intel Mac at a time, one VM at a time, in sessions of up to 45 minutes (`lay
 - A `fetch` step with address and SHA-256, done on the host. Today `layers/tools/fetch.sh` has to run before `uvm build`.
 - `env` and links in `uvm-layer.json`. Today a layer's settings are in an `env.sh` that the user has to source.
 - Other layers attached while one is built, so that CocoaPods and fastlane needn't carry a compiler along and drop it again.
-- A writable `/usr/local`, for Homebrew on Intel.
+- A writable `/usr/local`, for Homebrew on Intel. What `layers/homebrew/setup.sh` does today, inside the VM and with no change to the base: it copies what is there to the work disk, mounts a 32 MB file system
+  in memory over `/usr/local` (`mount_tmpfs -s 33554432 /usr/local`), copies the old content back, and links `bin`, `etc`, `include`, `lib`, `opt`, `sbin`, `share`, `var`, `Cellar`, `Caskroom` and `Frameworks` to
+  folders on the work disk. The mount and the links worked in session 2. As a setting of the image, process 1 could do the same before the first command, with the folder's disk named in `uvm.yaml`.
 - `uvm push` refuses every path with "dyld" in it. Python and Homebrew each have a harmless file with that name.

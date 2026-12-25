@@ -1,5 +1,4 @@
-# With Apple's certificate services as a layer: Go's https needs them.
-. "$GITHUB_WORKSPACE/layers/mac/rounds.sh"; prepare && services runner accounts || exit 1
-[ -s go.img ] || round go basics go
-SVC="trustd and securityd" round again git basics python go svc
+# Gems with C parts, Java's drawing.
+. "$GITHUB_WORKSPACE/layers/mac/rounds.sh"; prepare git cc ruby cocoapods fastlane java || exit 1
+round gems git basics cc ruby cocoapods fastlane java
 summary
