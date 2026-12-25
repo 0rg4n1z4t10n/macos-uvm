@@ -18,6 +18,6 @@ for arch in x86_64 arm64; do
   echo "== $arch"
   swiftc -target "$arch-apple-macosx14.0" -sdk "$work/sdk" -resource-dir "$lib" -parse-as-library -O -c hello.swift -o "$work/hello-$arch.o" 2>&1 | head -40
   [ -f "$work/hello-$arch.o" ] || continue
-  python3 -m ziglang cc -target "${arch/arm64/aarch64}-macos.14.0" -o "$work/hello-$arch" "$work/hello-$arch.o" -L"$lib/macosx" -L"$lib/macosx/$arch" 2>&1 | head -30
-  file "$work/hello-$arch"
+  python3 -m ziglang cc -target "${arch/arm64/aarch64}-macos.14.0" -o "$work/hello-$arch" "$work/hello-$arch.o" -L"$lib/macosx" -lswiftCore -lswift_Concurrency -lswift_StringProcessing 2>&1 | head -30
+  file "$work/hello-$arch"; strings "$work/hello-$arch" | grep '\.dylib$' 
 done
