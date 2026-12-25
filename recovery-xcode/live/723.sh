@@ -1,7 +1,8 @@
-# The VMM tells the guest which disks can only be read (readonly-disks.patch); then the layer for /System/Library with kernel messages on, one command after another.
+# An iPhone that has started once in a VM before: 718's disk, unmounted cleanly, in a new VM. iOS then finds its apps at the paths its database has.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down > /dev/null 2>&1; git -C "$VMM/.." apply "$X/readonly-disks.patch" && make -C "$VMM/hv" > make.log 2>&1 || { tail make.log; exit 1; }
-cp -c fresh.dmg work.dmg; export BOOT_ARGS="serial=3 delay_above_gb=1 nbuf=2048 max_valid_dma_addr=512 -v"
-once rest syslib/disk.map:ro xcode/disk.map:ro "$("$T/runtimedisk.sh"):ro" work.dmg
-for c in 'mount | cut -c1-120' 'cat /var/run/uvm-disks.log /var/run/uvm-layers/*' 'ls /System/Library/dyld | head -4' 'ls -l /uvm; ps ax | head -30'; do echo "-- $c"; g -t 20 "$c" 2>&1; done
-sudo cat vm/serial.log > log/723-serial.log; tail -c 5000 log/723-serial.log | cut -c1-220; sudo grep -v "bad offset\|msr" vm/vmm.err | tail -5; down
+g -t 100 'S=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl; $S shutdown all; killall Simulator CoreSimulatorService 2> /dev/null; sleep 2; cd /; rm -rf /uvm/tmp/*; sync; umount /Volumes/uvmdev || umount -f /Volumes/uvmdev; mount | grep -c uvmdev'
+down; cp -c work.dmg warm.dmg
+simvm > /dev/null || { savelogs 723; exit 1; }
+g 'rm -f /private/var/tmp/com.apple.CoreSimulator.SimDevice.*/disabled*.plist'
+g -t 800 "WAIT=700 /usr/local/uvm/simboot.sh" > log/boot723.txt; grep -E "^boot|where the time" -A40 log/boot723.txt | grep -v "^PNG\|Detected" | cut -c1-150; ctl get /uvm/tmp/shot.png log/shot723.png
+for t in test uitest; do g -t 600 "/usr/local/uvm/app.sh $t"; done; ctl get /uvm/work/uitest.log log/uitest723.log; savelogs 723
