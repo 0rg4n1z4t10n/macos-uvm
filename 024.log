@@ -1,0 +1,37 @@
+== 24
+ROW tag                fw kernel  load1  ready    cmd
+registered runner 24
+layer: actions runner 2.339.1
+layer: git 2.39.5 from the Command Line Tools
+layer: 16 programs and libraries signed ad hoc
+layer: 322M
+mkdisk: /Users/runner/work/macos-uvm/macos-uvm/out/layer.cdr, 4g
+ROW runner-a            -      -      -   7.35   7.46 | guest: start 6.297664 process-1 4.403979 init 4.558018 mounted 6.314962 services 6.330339 data 6.424734 net 6.670 disk 6.530  start 6.44 listen 6.45 now 6.45 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent net dns TRIM=1 BOOT_ARGS=serial=0 amfi_get_out_of_my_way=1 KEEP=securityd$|trustd|dirhelper
+ROW runner-job          -      -      -   7.89   7.96 | guest: start 6.865645 process-1 5.025245 init 5.250402 mounted 6.879206 services 6.890319 data 6.958202 net 7.197 disk 7.166  start 7.03 listen 7.04 now 7.05 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 amfi_get_out_of_my_way=1
+uvm-probe.yml started for uvm-51829880629-20355
+-- 18:38:47 job asked for; VM command starts
+18:41:06 uvm-run: process 1 becomes launchd
+18:41:06 uvm-run: job started after 6 s
+18:41:06 services: securityd ready
+18:41:06 services: trustd ready
+18:41:06 services: bsd.dirhelper ready
+18:41:06 services: done in 1 s
+18:41:06 
+18:41:06 √ Connected to GitHub
+18:41:06 
+18:41:06 Current runner version: '2.339.1'
+18:41:06 2026-12-25 18:39:12Z: Listening for Jobs
+18:41:06 2026-12-25 18:39:14Z: Running job: probe
+18:41:06 2026-12-25 18:41:04Z: Job probe completed with result: Succeeded
+18:41:06 √ Removed .credentials
+18:41:06 √ Removed .runner
+18:41:06 Runner listener exit with 0 return code, stop the service, no retry needed.
+18:41:06 Exiting runner...
+-- the job's VM command ended after 139 s
+probe run 51830546588 completed success 2026-12-25T18:38:47Z
+probe run 51803286939 completed skipped 2026-12-25T14:57:33Z
+probe run 51724675807 completed skipped 2026-12-25T04:29:08Z
+-- runners still registered with uvm-51829880629-20355: 0
+024 done
+-- runner 24 removed
+[exit 0 after 293 s]
