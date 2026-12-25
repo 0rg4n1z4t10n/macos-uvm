@@ -2,7 +2,7 @@
  "version": "10.8.5",
  "build": "12F45",
  "source": "recovery",
- "when": "2026-12-25T12:25:34Z",
+ "when": "2026-12-25T12:58:40Z",
  "passed": true,
  "boots": [
   {
@@ -31,12 +31,12 @@
     }
    },
    "times": {
-    "ready": 7.14,
-    "command": 7.77,
-    "layer": 13.7,
-    "name": 14.17,
-    "web": 14.17,
-    "shutdown": 2.22
+    "ready": 9.24,
+    "command": 10.01,
+    "layer": 16.7,
+    "name": 17.18,
+    "web": 17.18,
+    "shutdown": 2.68
    }
   },
   {
@@ -65,12 +65,12 @@
     }
    },
    "times": {
-    "ready": 8.89,
-    "command": 10.32,
-    "layer": 17.55,
-    "name": 18.18,
-    "web": 18.18,
-    "shutdown": 2.39
+    "ready": 14.0,
+    "command": 15.33,
+    "layer": 29.4,
+    "name": 30.03,
+    "web": 30.03,
+    "shutdown": 2.38
    }
   },
   {
@@ -99,117 +99,15 @@
     }
    },
    "times": {
-    "ready": 7.25,
-    "command": 8.2,
-    "layer": 14.11,
-    "name": 14.55,
-    "web": 14.55,
-    "shutdown": 2.22
-   }
-  },
-  {
-   "checks": {
-    "boot": {
-     "ok": true
-    },
-    "command": {
-     "ok": true
-    },
-    "files": {
-     "ok": true
-    },
-    "layer": {
-     "ok": true
-    },
-    "name": {
-     "ok": true
-    },
-    "web": {
-     "ok": true,
-     "detail": "without curl"
-    },
-    "shutdown": {
-     "ok": true
-    }
-   },
-   "times": {
-    "ready": 7.74,
-    "command": 8.37,
-    "layer": 14.14,
-    "name": 14.63,
-    "web": 14.63,
-    "shutdown": 2.93
-   }
-  },
-  {
-   "checks": {
-    "boot": {
-     "ok": true
-    },
-    "command": {
-     "ok": true
-    },
-    "files": {
-     "ok": true
-    },
-    "layer": {
-     "ok": true
-    },
-    "name": {
-     "ok": true
-    },
-    "web": {
-     "ok": true,
-     "detail": "without curl"
-    },
-    "shutdown": {
-     "ok": true
-    }
-   },
-   "times": {
-    "ready": 8.3,
-    "command": 9.24,
-    "layer": 15.01,
-    "name": 15.41,
-    "web": 15.41,
-    "shutdown": 2.4
-   }
-  },
-  {
-   "checks": {
-    "boot": {
-     "ok": true
-    },
-    "command": {
-     "ok": true
-    },
-    "files": {
-     "ok": true
-    },
-    "layer": {
-     "ok": true
-    },
-    "name": {
-     "ok": true
-    },
-    "web": {
-     "ok": true,
-     "detail": "without curl"
-    },
-    "shutdown": {
-     "ok": true
-    }
-   },
-   "times": {
-    "ready": 7.74,
-    "command": 8.63,
-    "layer": 14.87,
-    "name": 15.4,
-    "web": 15.4,
-    "shutdown": 2.5
+    "ready": 11.68,
+    "command": 12.73,
+    "layer": 20.97,
+    "name": 21.37,
+    "web": 21.37,
+    "shutdown": 2.74
    }
   }
  ],
- "base_seconds": 125,
+ "base_seconds": 181,
  "settings": "default"
 }
