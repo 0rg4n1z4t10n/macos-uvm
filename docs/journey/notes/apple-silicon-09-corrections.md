@@ -15,4 +15,4 @@ Read against our logs on 25 December, 21:46 UTC. Everything not listed here agre
 
 - "The VM's own picture can't be used to time the black, since it can be taken before the window shows anything": before the *window server* shows anything. The time came from
   the graphics driver's entry for the window server, which says when it last handed over a picture.
-- That a safety check stopped the building session at first isn't in our notes, so we can't confirm it.
+- The safety check at the start: it stopped the hand-over to the session that was to build it, before any work, because Pedro had only asked whether it would help. His "Yes, build it" came at 19:26:35 UTC.
