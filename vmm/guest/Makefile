@@ -6,7 +6,7 @@ CFLAGS += -std=gnu11 -Wall -Wextra
 MIN    := 12.0
 # make old: build/old has what a macOS 10.9 to 10.15 needs (UVM_OLD in uvm.h)
 OLD    := 10.9
-SRC    := main.c init.c disks.c agent.c agent_conn.c agent_connect.c agent_exec.c agent_file.c agent_line.c agent_mux.c agent_spawn.c layers.c json.c \
+SRC    := main.c init.c disks.c agent.c agent_conn.c agent_connect.c agent_exec.c agent_file.c agent_line.c agent_mux.c agent_refresh.c agent_spawn.c layers.c json.c \
           net.c net_dhcp.c net_iokit.c dns.c dns_msg.c
 HDR    := $(wildcard *.h)
 
@@ -76,7 +76,7 @@ build/old/uvm-pid1: build/old/uvm-pid1.o
 	ld -arch x86_64 -static -platform_version macos $(OLD) $(OLD) -e _begin -o $@ $<
 	codesign -f -s - $@
 
-build/agent-linux: agent.c agent_conn.c agent_connect.c agent_exec.c agent_file.c agent_line.c agent_mux.c agent_spawn.c layers.c json.c $(HDR)
+build/agent-linux: agent.c agent_conn.c agent_connect.c agent_exec.c agent_file.c agent_line.c agent_mux.c agent_refresh.c agent_spawn.c layers.c json.c $(HDR)
 	mkdir -p build
 	printf '#include "uvm.h"\n#include <string.h>\nint main(int c, char **v) { if (c < 3 || strcmp(v[1], "layer")) return agent_main(c - 1, v + 1); int bad = 0; for (int i = 2; i < c; i++) bad += layer_found(v[i]); return bad; }' > build/agent-main.c
 	$(CC) $(CFLAGS) -D_GNU_SOURCE -DLAYERS='"/tmp/uvm-layers"' -I. -o $@ $(filter %.c,$^) build/agent-main.c -lpthread -lutil -lm

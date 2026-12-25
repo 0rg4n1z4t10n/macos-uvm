@@ -11,6 +11,7 @@
  * UVM_VMM_PAGES_LATER, UVM_VMM_PAGES_PRIORITY, UVM_VMM_CLOCK_LATER, UVM_VMM_KEEP_KLD, UVM_VMM_FRESH_PANIC, UVM_VMM_WHOLE_NEST,
  * UVM_VMM_READY (off), each one empty to turn it off), and
  *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
+ *   SHARES=TAG=PATH[:ro]  folders of the host, one to a line, seven at most; mount_virtiofs TAG FOLDER mounts one in the guest
  *   PORTS=[IP:]HOSTPORT:GUESTPORT ...   TCP ports to publish on the host (commas or spaces; ../hv/README.md); needs VSOCK
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
  *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
@@ -337,8 +338,32 @@ main(int argc, char **argv)
 		snprintf(vsock, sizeof(vsock), "7,virtio-sock,guest_cid=3,path=%s/vsock", vmdir);
 		args[n++] = "-s"; args[n++] = vsock;
 	}
-	static char ports[8192];
+	static char shares[16384], shareargs[7][2200], ports[8192];
 
+	snprintf(shares, sizeof(shares), "%s", env_or("SHARES", ""));
+	d = 0;
+	for (char *tok = strtok(shares, "\n"); tok != NULL; tok = strtok(NULL, "\n"), d++) {
+		char real[1024], *folder = strchr(tok, '='), *ro = strrchr(tok, ':');
+
+		if (folder == NULL || d == 7) {
+			fprintf(stderr, "uvm-start: %s\n", d == 7 ? "too many shares" : "a share is TAG=PATH or TAG=PATH:ro");
+			return (2);
+		}
+		*folder++ = '\0';
+		if (ro != NULL && strcmp(ro, ":ro") == 0)
+			*ro = '\0';
+		else
+			ro = NULL;
+		if (start_dir >= 0)
+			fchdir(start_dir);
+		if (realpath(folder, real) == NULL) {
+			fprintf(stderr, "uvm-start: no folder %s\n", folder);
+			return (2);
+		}
+		chdir(vmdir);
+		snprintf(shareargs[d], sizeof(shareargs[d]), "%d,virtio-fs,%stag=%s,path=%s", 24 + d, ro != NULL ? "ro," : "", tok, real);
+		args[n++] = "-s"; args[n++] = shareargs[d];
+	}
 	snprintf(ports, sizeof(ports), "%s", env_or("PORTS", ""));
 	for (char *tok = strtok(ports, ", "); tok != NULL; tok = strtok(NULL, ", ")) {
 		if (n > 580) {

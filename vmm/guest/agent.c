@@ -2,7 +2,7 @@
  *
  * One operation per connection. A frame is a type byte, a big-endian 32-bit
  * length and the payload. The first is a request: {"op": "ping" | "exec" |
- * "put" | "get" | "connect" | "shutdown", ...}. Names not known here are ignored.
+ * "put" | "get" | "connect" | "refresh" | "shutdown", ...}. Names not known here are ignored.
  *
  * exec: argv, env, user (a name or a number, with an optional :GID), cwd, tty,
  *   rows, cols, started. The host then sends stdin, stdinClose, resize {"rows",
@@ -21,6 +21,8 @@
  *   the answer, a response {"connected": true}, there are no more frames: the
  *   connection carries the bytes of a TCP connection to that port, and either
  *   side may end its own direction. Closing instead resets the TCP connection.
+ * refresh: names and contents, two lists of paths in a shared folder that changed on the host, and top (the folder's inode
+ *   number as text) or at (where it is mounted). macOS then looks again. The answer is a response {"refreshed"}, a number.
  *   An error starts with "refused: " if nothing listens on the port. Not on a
  *   serial line.
  *
@@ -223,7 +225,7 @@ int agent_info_json(char *out, size_t cap)
 #endif
 	return snprintf(out, cap, "{\"version\":%d,\"osVersion\":%s,\"hostname\":%s,%s\"agentStartTime\":%.6f,"
 			"\"pid\":%d,\"startNs\":%llu,\"listenNs\":%llu,\"nowNs\":%llu,\"features\":[\"put\",\"get\","
-			"\"started\",\"connect\"]}", AGENT_VERSION, qversion, qhost, boot, agent_times.start_wall, (int)getpid(),
+			"\"started\",\"connect\",\"refresh\"]}", AGENT_VERSION, qversion, qhost, boot, agent_times.start_wall, (int)getpid(),
 			(unsigned long long)agent_times.start_ns, (unsigned long long)__atomic_load_n(&agent_times.listen_ns, __ATOMIC_RELAXED),
 			(unsigned long long)now_ns());
 }

@@ -115,7 +115,8 @@ static int open_address(const char *text, bool listening)
 	}
 	double end = now() + 10;
 	while (connect(fd, &u.sa, len)) {
-		if (now() > end || (errno != ECONNREFUSED && errno != ENOENT && errno != ECONNRESET && errno != EAGAIN))
+		if (now() > end || (errno != ECONNREFUSED && errno != ENOENT && errno != ECONNRESET && errno != EAGAIN &&
+		    errno != ETIMEDOUT))
 			die("connect", text);
 		close(fd);
 		usleep(50000);
