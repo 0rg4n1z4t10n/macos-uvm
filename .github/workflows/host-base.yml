@@ -27,7 +27,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           f=$(gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename')
-          on=[]; grep -qx vmm/hostbase/ci/facts-on <<< "$f" && on=$(grep -v '^#' vmm/hostbase/ci/facts-on | jq -Rnc '[inputs | select(length > 0)]')
+          on=[]; grep -qx vmm/hostbase/ci/facts-on <<< "$f" && on=$(grep -v "^#\|^script=" vmm/hostbase/ci/facts-on | jq -Rnc '[inputs | select(length > 0)]')
           echo "facts=$on" >> "$GITHUB_OUTPUT"
           grep -qx vmm/hostbase/ci/session-on <<< "$f" && echo "session=1" >> "$GITHUB_OUTPUT"
           . vmm/ci/hostbase-start
@@ -46,7 +46,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p log && vmm/hostbase/ci/facts.sh > "log/facts-${{ matrix.on }}.txt" 2>&1 || true
+      - run: mkdir -p log && "vmm/hostbase/ci/$(sed -n "s/^script=//p" vmm/hostbase/ci/facts-on)" > "log/facts-${{ matrix.on }}.txt" 2>&1 || true
       - name: Push the list
         env:
           TOKEN: ${{ github.token }}
