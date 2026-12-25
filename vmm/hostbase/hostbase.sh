@@ -2,6 +2,8 @@
 # A microVM from this Mac's own system: nothing is downloaded, and nothing on the Mac is changed.
 #   hostbase.sh live VMDIR           start a VM that uses the host's kernel and reads the host's files as it runs
 #   hostbase.sh map [full|small]     only the base of live, which is kept: prints its folder
+#   hostbase.sh recipe [full|small]  what another Mac needs to make the same base from its own files, without any of Apple's: JSON, for an image's manifest
+#   hostbase.sh from RECIPE          makes that base and prints its folder; exit 3 if this Mac's macOS is another one
 #   hostbase.sh image DIR [small|full]   make an image that holds its own kernel and files, for any Intel Mac
 #   hostbase.sh boot DIR VMDIR       start a VM from such an image
 #   hostbase.sh stop VMDIR
@@ -50,7 +52,7 @@ make_base() { # KIND WHAT DIR
 # The kept map for this macOS and these guest programs, made if it isn't there: sets base.
 mapped() {
   local what=${1:-${FILES:-full}}; hashes "$what"
-  base=$CACHE/$(sw_vers -buildVersion)-$("$here/base-spec.sh" "$what" | cat - <(echo "$CACHE_HASHES $kernel") "$hostfs" "$here"/../guest/build/uvm-* ${WARM:+"$WARM"} 2> /dev/null | shasum | cut -c1-12)
+  base=$CACHE/$(sw_vers -buildVersion)-$("$here/base-spec.sh" "$what" | cat - <(echo "$CACHE_HASHES $kernel") "$hostfs" "${GUEST:-$here/../guest/build}"/uvm-* ${WARM:+"$WARM"} 2> /dev/null | shasum | cut -c1-12)
   mkdir -p "$CACHE"
   [ -f "$base/image.json" ] || make_base map "$what" "$base" >&2
 }
@@ -59,6 +61,18 @@ start() { "$here/../ci/direct-boot.sh" "$(ls "$1"/disk.*)" "$2"; }
 case ${1:-} in
   live) mapped; start "$base" "$2" ;;
   map) mapped "${2:-}"; echo "$base" ;;
+  recipe)
+    mapped "${2:-}"; f=$base/image.json
+    printf '{"kind": "host-recipe", "macOS": "%s", "build": "%s", "arch": "%s", "files": "%s", "system": "%s", "kernel": "%s"}\n' \
+      "$(field macOS "$f")" "$(field build "$f")" "$(field arch "$f")" "$(field files "$f")" "$(field system "$f")" "$(sed -n 's/.*"sha256": "\([0-9a-f]*\)".*/\1/p' "$f" | head -1)" ;;
+  from)
+    build=$(field build "$2") here_build=$(sw_vers -buildVersion)
+    [ "$build" = "$here_build" ] || { echo "made on build $build of macOS, this Mac has $here_build" >&2; exit 3; }
+    mapped "$(field files "$2")"
+    mine=$(field system "$base/image.json") sum=$(sed -n 's/.*"sha256": "\([0-9a-f]*\)".*/\1/p' "$base/image.json" | head -1)
+    [ "$(field system "$2")" = "$mine" ] || { echo "this Mac's system files differ from the recipe's ($mine)" >&2; exit 3; }
+    [ "$(field kernel "$2")" = "$sum" ] || { echo "this Mac's kernel differs from the recipe's ($sum)" >&2; exit 3; }
+    echo "$base" ;;
   image) mkdir -p "$(dirname "$2")"; make_base image "${3:-small}" "$(cd "$(dirname "$2")" && pwd)/$(basename "$2")" ;;
   boot) start "$(cd "$2" && pwd)" "$3" ;;
   stop) "$here/../ci/direct-boot.sh" --stop "$2" ;;

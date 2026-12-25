@@ -11,7 +11,7 @@ once() { boot "$1" "${1%%-*}"; steps "$1"; [ -s "vm-$1/ready.json" ] || { tail -
 for n in 32 8 8; do [ "$n" = "${last:-}" ] || sudo purge; last=$n; ( time CACHE_HASHES=code HOSTFS_WALKERS=$n "$H/build/hostfs" map full.spec full.map ) 2>&1 | grep "volume\|real" | sed "s/^/MAP $n /"; done
 ( time CACHE_HASHES=code "$H/build/hostfs" map small.spec small.map ) 2>&1 | grep "volume\|real" | sed "s/^/MAP small /"
 rm -f *.map
-base=$("$H/hostbase.sh" map); cat "$base/image.json"
+base=$("$H/hostbase.sh" map); cat "$base/image.json"; "$H/hostbase.sh" recipe
 once live-1; once rec-1
 "$B/warmlist.sh" "$base" "$PWD/log/warm-host.txt"; wc log/warm-host.txt; export WARM=$PWD/log/warm-host.txt
 "$H/hostbase.sh" map; once live-2

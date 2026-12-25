@@ -1,0 +1,17 @@
+#!/bin/bash
+# hostbase.sh recipe and from, with a made-up system in place of the Mac's: the same system is accepted, another build or changed files aren't.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd) t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+mkdir -p "$t"/{bin,guest,root/{bin,sbin,usr/bin,System/Library/CoreServices}}
+printf '#!/bin/sh\necho ${FAKE:-24H241}\n' > "$t/bin/sw_vers"; printf '#!/bin/sh\necho 24H241\n' > "$t/bin/plutil"; chmod +x "$t"/bin/*
+echo kernel > "$t/kc"; echo a > "$t/root/bin/a"; for f in uvm-pid1 uvm-init; do echo $f > "$t/guest/$f"; done
+export PATH=$t/bin:$PATH ROOT=$t/root GUEST=$t/guest KERNEL=$t/kc CACHE=$t/cache
+from() { local rc=0; "$here/hostbase.sh" from "$t/recipe.json" > "$t/out" 2>&1 || rc=$?; [ $rc = "$1" ] || { echo "$2: exit $rc, not $1"; cat "$t/out"; exit 1; }; }
+"$here/hostbase.sh" recipe small > "$t/recipe.json" 2> /dev/null
+python3 -c 'import json, sys; r = json.load(open(sys.argv[1])); assert r["kind"] == "host-recipe" and len(r["system"]) == len(r["kernel"]) == 64' "$t/recipe.json"
+from 0 "the same Mac"
+echo other > "$t/guest/uvm-init"; from 0 "other guest programs"
+FAKE=24H300 from 3 "another build"
+echo other > "$KERNEL"; rm -rf "$CACHE"; from 3 "another kernel"; echo kernel > "$KERNEL"
+echo longer > "$t/root/bin/a"; rm -rf "$CACHE"; from 3 "other files"
+echo "recipe: ok"
