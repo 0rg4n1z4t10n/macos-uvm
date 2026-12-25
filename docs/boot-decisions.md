@@ -677,11 +677,12 @@ Off unless set, except those marked "now 42", which became default with entry 42
 - **Problem:** with entry 47, library code has no hash until the second part of the signature arrives, 0.2 to 0.3 s after the first command by the guest thread's count, 0.5 to 1.6 s with a whole macOS's cache.
   The kernel judges each such page by that one map, and ends any program marked `CS_KILL` or `CS_HARD` that uses it, whether AMFI is on or off (entry 48).
 - **Why this way:** holding commands until the second part is there (`uvm.hold=1`) is safe too, but gives back what entry 47 saves. Letting the kernel take every bad page (`cs_invalid_page`) would also let changed code run.
-- **Measured:** 33 programs at once as the first command, 23 of them with one of the two marks. Without the change those are killed (all 23 in `kill-31`), with it none in nine starts, and with commands held none in three
-  (`new`, `kill` and `hold` in `233.log` and `234.log` on 51723695857-live). The guest thread counts four starts without the change, ten with it and 17 with commands held over all its sessions; ten more with it are to come. What it saves against holding commands isn't timed yet.
+- **Measured:** 33 programs at once as the first command, 23 of them with one of the two marks. With the change none of the 23 was killed in **20 of 20 starts** (`new` in `233.log`, `234-lost4.log` and `237.log` on 51723695857-live:
+  three, six and eleven). In 17 of these the hashes came only after all 33 had answered, in the other three while they ran. Without the change all 23 were killed (`kill-31` in `234-lost4.log`), and with commands held none in three starts.
+  The time isn't known yet: against an image with one signature it took 5.86 and 3.68 s to the first command, and 6.14 and 7.54 with one, before GitHub lost the Mac after two rounds (`238.log`, the same). Two rounds that far apart say nothing.
 - **Risks and limits:** a library page that has no hash at all isn't noticed. One that differs from its hash still ends the program, by the thread's account. With a kernel that the VMM doesn't know it says so, and commands wait.
 - **Turn it off:** `UVM_VMM_KILL_UNSIGNED=1`, or `UVM_VMM_SECURE=1` with the others; commands then wait for the second part.
-- **State:** open, not a default yet. It waits for the last ten starts and the timing.
+- **State:** open, not a default yet. The 20 starts are done; it waits for the timing.
 
 ## 50. Guest memory from the Mac's 2 MB pages
 
