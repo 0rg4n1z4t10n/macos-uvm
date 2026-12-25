@@ -5,4 +5,4 @@ layer: { name: vscode, path: [bin] }
 provision:
   - copy: { src: ./files, dst: files }
   - script: ../tools/app-install.sh
-    args: [vscode, code-app, VisualStudioCode.app/Contents/MacOS/Electron]
+    args: [vscode, code-app, VisualStudioCode.app/Contents/MacOS/Code]

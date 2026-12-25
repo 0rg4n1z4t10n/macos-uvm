@@ -92,7 +92,7 @@ recipe() {
       in_layer "$tool" /Volumes/uvmwork/layers/tools/gems.sh "$tool" "$(if [ "$tool" = cocoapods ]; then echo pod; else echo fastlane; fi)" ;;
     firefox) in_layer firefox "$APP" firefox firefox Firefox.app/Contents/MacOS/firefox ;;
     chrome) in_layer chrome "$APP" chrome chrome "GoogleChrome.app/Contents/MacOS/Google Chrome" ;;
-    vscode) in_layer vscode "$APP" vscode code-app VisualStudioCode.app/Contents/MacOS/Electron ;;
+    vscode) in_layer vscode "$APP" vscode code-app VisualStudioCode.app/Contents/MacOS/Code ;;
     zed) in_layer zed "$APP" zed zed Zed.app/Contents/MacOS/zed ;;
     basics) in_layer basics -c 'cp -R files/x86_64/. . && mv files /Volumes/uvmwork/basics-files' ;;
     *) in_layer "$tool" -c "for f in bin stubs.sh setup.sh; do [ -e /Volumes/uvmwork/layers/$tool/\$f ] && cp -R /Volumes/uvmwork/layers/$tool/\$f .; done; exec /bin/bash /Volumes/uvmwork/layers/$tool/install.sh" ;;

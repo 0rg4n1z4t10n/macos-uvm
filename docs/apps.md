@@ -72,14 +72,17 @@ supports it for Linux guests only, on the M5 Max too. Sources and the ways aroun
 Read on Linux only. They also need Apple's window server and a screen, which the window work brings. "Lacks" are the frameworks that the app can't start without; the same small group
 comes back in all of them, so one set of stand-ins or one macOS library file serves them all.
 
-| App | Version | Size | Needs macOS | Lacks |
-|---|---|---|---|---|
-| Android Studio | Rabbit 3 patch 1 | 3.5 GB | 13.3, 26 for one part on ARM | nothing it starts with; sound, and Python in the debugger |
-| Firefox | 162.0.2 | 558 MB | 11 | AVFoundation, AddressBook, CoreMIDI, MetalKit, Vision |
-| Zed | 1.33.0 | 234 / 201 MB | 12 | AVFAudio, AVFoundation, MetalKit, UserNotifications |
-| Google Chrome | 159 | 793 MB | 13 | AVFAudio, AVFoundation, CoreMIDI, CoreML, CoreMediaIO, MetalKit and more |
-| Visual Studio Code | 1.151.1 | 1.5 GB | 15 | AVFAudio, AVFoundation, CoreMIDI, CoreML, CoreMediaIO, MetalKit, Quartz |
-| MacPorts (no window) | 2.12.7 | 29 MB | one build per macOS | nothing; lives in `/opt/local`, and compiling ports needs `cc` or `clt` |
+| App | Version | Size | Needs macOS | Lacks | Without a window |
+|---|---|---|---|---|---|
+| Firefox | 162.0.2 | 556 MB | 11 on ARM, 10.15 on Intel | AVFoundation, AddressBook, CoreMIDI, MetalKit, Vision | `--headless` opens pages and takes pictures |
+| Google Chrome | 159 | 793 MB | 13 | AVFAudio, AVFoundation, CoreMIDI, CoreML, CoreMediaIO, MetalKit, Quartz, UserNotifications, Vision | `--headless`, the same |
+| Visual Studio Code | 1.151.1 | 1.5 GB | 15 | Chrome's nine and QuickLookUI | its command line, extensions and Node.js |
+| Zed | 1.33.0 | 234 / 201 MB | 12 | AVFAudio, AVFoundation, MetalKit, UserNotifications | `--version` only; it draws with Metal |
+| Android Studio | Rabbit 3 patch 1 | 3.5 GB | 13.3, 26 for one part on ARM | nothing it starts with; sound, and Python in the debugger | its SDK tools |
+| MacPorts (no window) | 2.12.7 | 29 MB | one build per macOS | nothing; lives in `/opt/local`, compiling ports needs `cc` or `clt` | all of it |
+
+Firefox, Chrome, VS Code, Zed and MacPorts have recipes. The stand-ins for the four apps compile on Linux, with only the symbols that each app asks for; whether the apps accept them
+is for the Mac's third session. The tests for Firefox and Chrome pass with the Linux builds.
 
 All of them are signed with the hardened runtime, which makes macOS ignore the setting that points a program to stand-ins. With them, an app has to be signed again in the VM.
 
@@ -97,13 +100,13 @@ Nothing is published yet. Our reading of each licence, not legal advice:
 
 ## What the Mac session has to show
 
-One Intel Mac, one VM at a time, about two hours: `layers/mac/live/001.sh` to `007.sh`, started by `.github/workflows/tools-mac.yml`.
+One Intel Mac at a time, one VM at a time, in three sessions of up to 45 minutes (`layers/mac/live/`, started by `.github/workflows/tools-mac.yml`):
 
 1. The full list of recovery's commands and libraries, which turns every "unknown" above into yes or no.
 2. Each recipe makes its layer inside the VM, with its size and time.
 3. The tests of the eleven tools pass there, above all: programs signed with a Developer ID start, user names are found, HTTPS works, Java draws text, `cc` links.
-4. Homebrew installs a package on the read-only base, and the gems of CocoaPods and fastlane compile.
-5. Playwright's browsers start on the empty stand-ins.
+4. Which tools need Apple's certificate services (`trustd`, `securityd`, a layer of their own), that Homebrew installs a package on the read-only base, and that the gems of CocoaPods and fastlane compile.
+5. Playwright's browsers, Firefox, Chrome, VS Code's command line and Zed start on the empty stand-ins, and MacPorts installs a package.
 6. Apple's Command Line Tools from the Mac compile Swift in the VM.
 7. `uvm build` with the published PKG makes the same Node layer, and what a program that uses the processor's `vmcall` instruction does to the VM.
 
