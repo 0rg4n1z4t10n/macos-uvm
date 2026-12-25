@@ -1963,6 +1963,14 @@ ahci_handle_port(struct ahci_port *p)
 	}
 }
 
+/* The driver stopped the port with only a part of the command done, so nothing may say that it completed. */
+static void
+ahci_cut_short(struct ahci_port *p, int slot)
+{
+	p->pending &= ~(1u << slot);
+	ahci_check_stopped(p);
+}
+
 /*
  * blockif callback routine - this runs in the context of the blockif
  * i/o thread, so the mutex needs to be acquired.
@@ -2012,8 +2020,10 @@ ata_ioreq_cb(struct blockif_req *br, int err)
 	if (!err)
 		hdr->prdbc = aior->done;
 
-	if (!err && aior->more && (p->cmd & AHCI_P_CMD_ST)) {
-		if (dsm)
+	if (!err && aior->more) {
+		if (!(p->cmd & AHCI_P_CMD_ST))
+			ahci_cut_short(p, slot);
+		else if (dsm)
 			ahci_handle_dsm_trim(p, slot, cfis, aior->done);
 		else
 			ahci_handle_rw(p, slot, cfis, aior->done);
@@ -2076,8 +2086,11 @@ atapi_ioreq_cb(struct blockif_req *br, int err)
 	if (!err)
 		hdr->prdbc = aior->done;
 
-	if (!err && aior->more && (p->cmd & AHCI_P_CMD_ST)) {
-		atapi_read(p, slot, cfis, aior->done);
+	if (!err && aior->more) {
+		if (!(p->cmd & AHCI_P_CMD_ST))
+			ahci_cut_short(p, slot);
+		else
+			atapi_read(p, slot, cfis, aior->done);
 		goto out;
 	}
 
