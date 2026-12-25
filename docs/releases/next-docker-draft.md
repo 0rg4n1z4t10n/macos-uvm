@@ -59,7 +59,12 @@ folder that the guest can write to, unless `:ro` is given.
   `connect`) is tested on Linux: its unit tests, and a Linux guest under KVM in the VMM's own CI.
 - **The VMM thread's other fixes since 0.0.6** (AHCI writes, vsock, network bursts, the serial console, older
   kernels) come with this release.
-- MAC_CHECK: the Intel Mac check of the installed PKG (RESULT).
+- **On an Intel Mac** (GitHub's macos-15-intel, the installed PKG, the full round trip with push and pull): on top
+  of 0.0.6's checks, `-p` from this Mac to a TCP server in the guest, `uvm port` and `uvm ps` showing it, a second
+  instance on the same port stopping with `port-taken` and leaving nothing running, the port answering again after
+  `uvm restart` and after `uvm stop` and `uvm start`, the command of an instance running again at each start with
+  its output added to `uvm logs`, `uvm cp` of folders in and out (`SRC/.`, into an existing folder, out to `-` as
+  tar), and the `-v` and `volumes:` refusals (RESULT).
 
 ### Needs
 
