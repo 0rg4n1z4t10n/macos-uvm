@@ -194,7 +194,7 @@ start_switch(void)
 			dup2(fd, 1);
 			dup2(fd, 2);
 		}
-		execl(gv, gv, "-config", "net.yaml", "-listen-vfkit", "unixgram://net.sock", "-ssh-port", "-1", (char *)NULL);
+		execl(gv, gv, "-config", "net.yaml", "-listen-vfkit", "unixgram://net.sock", (char *)NULL);
 		_exit(127);
 	}
 	return (0);

@@ -113,7 +113,7 @@ uvm)
 		[ -x "${UVM_GVPROXY:-}" ] || { echo "-n user needs UVM_GVPROXY, built by vmm/net/gvproxy/build.sh" >&2; exit 2; }
 		(umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$sockets/net.token")
 		printf 'stack:\n  nat:\n    192.168.127.254: 192.0.2.1\napi-token-file: %s\n' "$sockets/net.token" > "$sockets/net.yaml"
-		"$UVM_GVPROXY" -config "$sockets/net.yaml" -listen-vfkit "unixgram://$sockets/net.sock" -ssh-port -1 > "$out/gvproxy.log" 2>&1 &
+		"$UVM_GVPROXY" -config "$sockets/net.yaml" -listen-vfkit "unixgram://$sockets/net.sock" > "$out/gvproxy.log" 2>&1 &
 		pids+=($!)
 		for _ in $(seq 50); do [ -S "$sockets/net.sock" ] && break; sleep 0.1; done
 		hostip=$(python3 -c 'import socket; s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(("192.0.2.1", 1)); print(s.getsockname()[0])')
