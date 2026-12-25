@@ -194,6 +194,8 @@ done
 line drop /System/Library/dyld/aot_shared_cache
 # Two Macs with the same macOS agree on this much, also when they have different versions of what follows.
 line system
+# /sbin/mount_virtiofs is a link to a program in here. "system" already says which macOS it is, so a longer list from here on refuses no image.
+[ "$what" = full ] || for d in "$root"/System/Library/Filesystems/*[vV]irt*.fs; do tree "${d#"$root"}"; done
 
 # The folders that the kernel mounts on or looks for, and links to the Data volume, as Apple's recovery system has them.
 for d in /System/Volumes/{Data,Preboot,VM,Update,Hardware,xarts,iSCPreboot} /Volumes /.vol /.nofollow /.resolve; do line dir $d; done
