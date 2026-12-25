@@ -231,6 +231,34 @@ final class ServiceLayerTests: XCTestCase {
         }
     }
 
+    func testAllGivesEveryJobTheBaseKeepsSwitchedOff() throws {
+        let dir = try temporary("svc-every")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let root = dir.appendingPathComponent("root")
+        let off = try ServiceLayers.recipe("network", in: recipes).jobs + ["com.apple.trustd"]
+        try system(off, folder: "LaunchDaemons.uvm-disabled", in: root)
+        try system(["com.github.uvm.agent"], in: root)
+        XCTAssertEqual(try ServiceLayers.resolve(["all"], in: recipes), ["all"])
+        let services = try ServiceLayers.make(root: root, out: dir.appendingPathComponent("l"), names: ["all", "network"], recipes: recipes)
+        XCTAssertEqual(services, (off.sorted() + ["com.github.uvm.network"]).map { "jobs/\($0).plist" },
+                       "every switched-off job once, none of the base's own, and a named recipe's own files")
+
+        let old = dir.appendingPathComponent("old")
+        try system(["com.apple.trustd"], in: old)
+        XCTAssertThrowsError(try ServiceLayers.make(root: old, out: dir.appendingPathComponent("n"), names: ["all"], recipes: recipes)) {
+            XCTAssertTrue("\($0)".contains("keeps no jobs switched off"), "\($0)")
+        }
+        XCTAssertThrowsError(try ServiceLayers.resolve(["nothing"], in: recipes)) { XCTAssertTrue("\($0)".contains(", all"), "\($0)") }
+        XCTAssertNoThrow(try BuildManifest.parse("from: recovery\nservices: [all]\nlayer: {name: x}\n", baseDirectory: repo))
+
+        let k = try ServiceLayers.cacheKey(base: base, names: ["all"], recipes: recipes)
+        var otherRecipe = base
+        otherRecipe.recipe = "r2"
+        XCTAssertNotEqual(try ServiceLayers.cacheKey(base: otherRecipe, names: ["all"], recipes: recipes), k,
+                          "which jobs are switched off is the base recipe's choice")
+        XCTAssertNotEqual(try ServiceLayers.cacheKey(base: base, names: ["all", "network"], recipes: recipes), k)
+    }
+
     func testNeedsComeFirstAndOnce() throws {
         let dir = try temporary("svc-needs")
         defer { try? FileManager.default.removeItem(at: dir) }
