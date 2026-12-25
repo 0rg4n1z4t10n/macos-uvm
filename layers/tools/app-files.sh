@@ -9,7 +9,7 @@ mkdir "$work/in" "$work/out"
 for f in "$files"/*; do
   case $f in
     *.dmg) if [ "$(uname)" = Darwin ]; then
-        mkdir "$work/mnt"; yes | hdiutil attach -quiet -nobrowse -readonly -noverify -mountpoint "$work/mnt" "$f" > /dev/null
+        mkdir "$work/mnt"; { yes 2> /dev/null || true; } | hdiutil attach -quiet -nobrowse -readonly -noverify -mountpoint "$work/mnt" "$f" > /dev/null
         cp -R "$work"/mnt/*.app "$work/in/"; hdiutil detach -quiet "$work/mnt"
       else "$here/tools/unpack.sh" "$f" "$work/in"; fi ;;
     *) "$here/tools/unpack.sh" "$f" "$work/in" ;;

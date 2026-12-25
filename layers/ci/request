@@ -1,2 +1,2 @@
 lock:
-analyze: homebrew
+analyze: ruby homebrew node go
