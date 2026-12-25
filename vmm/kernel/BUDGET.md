@@ -168,6 +168,48 @@ The cache and its largest slide end within 9 GB. `UVM_VMM_WHOLE_NEST=1` ends the
 start (`UVM_VMM_LOWMEM=256`) gives 15,258. With both and the kept kernel, one round on a quick Mac: 2.20 s, against 2.30 without the three and 2.54 for the product's set.
 Without AppleRTC altogether the kernel stops before process 1.
 
+### Everything new together, against the product's set
+
+The four cuts and the smaller ones (`cut`), the shorter region and the kept kernel. `524.log` on `vmm-logs/51671074067-kernel`, an ordinary Mac (37 to 52 ms, 1.8 to 12.8 µs), taking turns:
+
+| | First command, s | Median |
+|---|---|---|
+| The product's set | 2.96, 7.07, 3.09, 6.18, 4.65 | 4.65 |
+| `new+ready` | 2.73, 2.93, 2.93, 3.33, 3.47 | **2.93** |
+| The same with `UVM_VMM_LOWMEM=256` | 6.12, 2.88, 2.69, 4.63, 2.92 | 2.92 |
+
+Quicker in five of five rounds; 0.2 s in the two rounds where neither start was slow. 256 MB of page structs save 600 first uses but no time, and the start was behind with them on another ordinary Mac
+(`524-lost3.log`: 4.18, 4.14, 2.81, 2.44 against 3.30, 3.08, 3.46, 2.90), so they stay out.
+
+Where the time goes now, one start with the VMM's samples on such a Mac (`trace-new+ready-p`, 2.70 s):
+
+| From the VMM's start | s | What |
+|---|---|---|
+| 0 to 0.07 | 0.07 | The VMM; 0.003 of it for the kernel |
+| to 0.26 | 0.19 | `vstart`: headers of the kexts 0.06, page tables 0.07 (their pages are used again later) |
+| to 0.94 | 0.68 | Memory setup: page structs 0.26, allocation types 0.11, zeroing 0.09, `pmap_init` 0.05 |
+| to 1.12 | 0.18 | I/O Kit, the drivers' lists |
+| to 1.42 | 0.30 | Drivers, on all processors |
+| to 1.88 | 0.46 | BSD; disk buffers 0.1, network buffers 0.04, name cache 0.03, some thirty others |
+| to 2.55 | 0.67 | From process 1 to the agent's answer; the library cache's signature 0.25 |
+| to 2.70 | 0.15 | The command |
+
+No single stretch stands out any more. 24 drivers less than the product's list (`sets/runner.txt`) stops before the disk (`525.log`).
+
+On a quick Mac (36 to 38 ms) there is no difference (`529-lost2.log` on `vmm-logs/51687036025-kernel`, in turns): product's set 2.18, 2.08, 2.05, 2.24, 2.09, median **2.09**; new set 2.08, 2.04, 2.15,
+2.35, median 2.12; with `mbuf_pool=64` 2.14, 2.14, 2.46, 2.04, median 2.14. All 13 are under 2.5 s. The kept kernel is ready 0.10 s sooner there and has lost it by `pmap_init`.
+
+### Fewer network buffers under load
+
+`mbuf_pool=64` halves the ceiling of the pool (32,768 clusters instead of 49,152). `528.log` on `vmm-logs/51687036025-kernel`: 8 downloads of 400 MB at once from the Mac in 27 and 31 s with it, 31 s without; 40 of
+20 MB in 9 and 10 s against 8; four uploads of 100 MB at once with the right SHA-256 both ways. 9 % of the pool is in use at the end. In the first VM on a fresh Mac a connection to the Mac itself takes 67 s
+to come up, with the setting or without; `526.log` had put that down to the setting.
+
+### Timers set only when they go off earlier
+
+`UVM_VMM_LAZY_TIMER=1` keeps every timer on time (`519.log`) but saves nothing: on top of the new set, a slow Mac (48 to 55 ms), five rounds in turns (`527.log` on `vmm-logs/51687036025-kernel`), 4.26, 2.93,
+3.26, 3.54, 7.02 s, median 3.54, against 3.31, 3.03, 4.29, 3.09, 3.70, median 3.31. The exits it saves are spread over four processors, and most of them run beside the path that decides the end. It stays out.
+
 ### What the smaller tables cost a long job
 
 `511.log`, the same Mac, two starts each.
