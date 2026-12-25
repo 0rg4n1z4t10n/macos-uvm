@@ -1,4 +1,4 @@
-From 52285f6632c8373e42427e42e1e2ead19509c9c4 Mon Sep 17 00:00:00 2001
+From 0fce18139461e864d3c0ab7c973b8599cb51e1ef Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 14:00:21 +0000
 Subject: [PATCH 3/3] from: recovery:10.8 to 10.15, from Apple's recovery
@@ -54,7 +54,7 @@ index 828ace61..2060df94 100644
          guard let first = parts.first else { return version }
          if first == "10", parts.count > 1 { return "10.\(parts[1])" }
 diff --git a/Sources/UVMCore/Manifest.swift b/Sources/UVMCore/Manifest.swift
-index 1b019b89..7717b24a 100644
+index 1b019b89..d1a1f2aa 100644
 --- a/Sources/UVMCore/Manifest.swift
 +++ b/Sources/UVMCore/Manifest.swift
 @@ -266,6 +266,15 @@ public struct BuildManifest: Equatable, Sendable {
@@ -62,7 +62,7 @@ index 1b019b89..7717b24a 100644
          }
  
 +        if case let .recovery(version?, _) = source, case let major = try RecoveryCatalog.Request(version).major, major.hasPrefix("10.") {
-+            if manifest.layer?.services.isEmpty == false {
++            if !manifest.layer.services.isEmpty {
 +                throw UVMError.usage("services: needs macOS 11 or later; on macOS \(major) uvm doesn't start Apple's launchd")
 +            }
 +            if !manifest.run.ports.isEmpty {

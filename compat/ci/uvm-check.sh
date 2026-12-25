@@ -35,4 +35,17 @@ for v; do
   echo "INFO: recovery:$v runs macOS $found, $((SECONDS - t)) s"
   [ $code = 0 ] && case "$found" in "$v "*|*" $v") true ;; *) false ;; esac; check $? "a command in it, on the version asked for"
 done
+# The last version again, as if the user had brought it: as an installer of 10.13 to 10.15 holds it, then one image deeper as up to 10.12.
+list=$UVM_HOME/cache/recovery/apple/download/BaseSystem.chunklist dmg=$(ls -t "$UVM_HOME"/cache/recovery/apple/*.dmg 2> /dev/null | head -1)
+if [ -f "$list" ] && [ -n "$dmg" ]; then
+  export UVM_HOME=$dir/home2; support="$dir/Install macOS Test.app/Contents/SharedSupport"; rm -rf "$UVM_HOME" "$dir/Install macOS Test.app"; mkdir -p "$support" "$dir/esd"
+  cp -c "$dmg" "$support/BaseSystem.dmg"; cp "$list" "$support/"
+  t=$SECONDS; "$uvm" recovery add "$dir/Install macOS Test.app"; check $? "uvm recovery add with an installer ($((SECONDS - t)) s)"
+  "$uvm" recovery ls | grep yes; check $? "uvm recovery ls shows it"
+  rm -rf "$UVM_HOME" "$dir/esd"/*; mv "$support"/BaseSystem.* "$dir/esd/"; hdiutil create -quiet -fs HFS+ -srcfolder "$dir/esd" -format UDRO -o "$support/InstallESD.dmg"
+  "$uvm" recovery add "$dir/Install macOS Test.app"; check $? "the same inside InstallESD.dmg"
+  rm -rf "$UVM_HOME"; printf X | dd of="$dir/esd/BaseSystem.dmg" bs=1 seek=20000000 conv=notrunc 2> /dev/null
+  "$uvm" recovery add "$dir/esd/BaseSystem.dmg" > "$dir/bad.log" 2>&1; code=$?; tail -1 "$dir/bad.log"; [ $code != 0 ] && [ -z "$(ls "$UVM_HOME"/cache/recovery/apple/*.dmg 2> /dev/null)" ]; check $? "a changed one is refused"
+  rm -rf "$UVM_HOME" "$dir/esd" "$dir/Install macOS Test.app"
+fi
 exit $bad
