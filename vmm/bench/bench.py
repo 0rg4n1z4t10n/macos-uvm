@@ -173,6 +173,12 @@ LEFT_OUT = [
     (44, "The agent starts bash itself", "only for shell commands, and the first command here is none; it has no switch"),
 ]
 
+# Not a default yet, and not measured here: (entry, title, how to turn it off in the finished set, what it waits for). Once it is one, it goes
+# into FINISHED if it has a setting that turns it on, and into OFF_SETTINGS and ADD.
+LATER = [
+    (49, "Library code without a hash yet ends no program", {"UVM_VMM_KILL_UNSIGNED": "1"}, "ten more clean starts, its timing and the merge of claude/guest-init-zojnqy"),
+]
+
 
 def apply(config, change):
     return {k: v for k, v in {**config, **change}.items() if v is not None}
@@ -442,6 +448,8 @@ def table(logs):
     print("\n## Not in these tables\n")
     for entry, title, why in LEFT_OUT:
         print("- %s (entry %d): %s" % (title, entry, why))
+    for entry, title, _, why in LATER:
+        print("- %s (entry %d): not a default yet, waits for %s" % (title, entry, why))
     print("\n## The Macs\n\nFirst touch of 1 GB, filling it, 300 million multiply-adds and reading 512 MB, in ms, before and after the starts.\n")
     print("| Block | Mac | Before | After |\n|---|---|---|---|")
     for block, d in known.items():
@@ -474,6 +482,9 @@ def show_pieces():
     print("Left out:")
     for entry, title, why in LEFT_OUT:
         print("  entry %-3d %s: %s" % (entry, title, why))
+    print("Later steps, not a default yet:")
+    for entry, title, change, why in LATER:
+        print("  entry %-3d %s (%s): waits for %s" % (entry, title, changes(change, {}), why))
 
 
 def show_block(name):

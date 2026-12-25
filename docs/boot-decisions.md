@@ -100,6 +100,7 @@ Where the time of one start goes today, stretch by stretch, is in
 | 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six default, two dropped | 0.5 s on ordinary Macs, nothing on a quick one | each variable set to nothing |
 | 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default after 0.0.5 | 0.3 s | `CACHE_HASHES=code` when the image is made |
 | 48 | [The code signing driver is off](#48-the-code-signing-driver-is-off) | default after 0.0.5 | nothing at the start; 6 s to the first answer of a program signed by a developer | `UVM_VMM_AMFI=1` |
+| 49 | [Library code without a hash yet ends no program](#49-library-code-without-a-hash-yet-ends-no-program) | open | nothing by itself; keeps entry 47's saving without holding commands back. Not timed yet | `UVM_VMM_KILL_UNSIGNED=1` |
 
 ## 1. Apple's recovery system as the base
 
@@ -647,8 +648,8 @@ Off unless set, except those marked "now 42", which became default with entry 42
   251 to 259). In each start the check was on again at the first command, and a program with a broken signature was killed (`206.log`, the same).
   With the defaults and nothing set, on another Mac: 3.10 s against 3.77, middle of four rounds in turns, faster in three; 64 commands after the switch to launchd all ran (`207.log` on 51700608396-live).
 - **Risks and limits:** such an image needs a VMM from 9429d43 on that starts the kernel itself, so not an older one and not the firmware path. An image with one signature starts under the new VMM as well (`207.log`, `mixed`, one start).
-  Until the full signature is there, a program that maps the library cache anew is refused, and one that insists on checked pages (`CS_ENFORCEMENT`) would be killed at a page without a hash; of 420 processes on an Intel Mac
-  only one of Apple's had that (`181.log`, the guest thread's count, not checked). More in [`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md).
+  Until the full signature is there, a program that maps the library cache anew is refused. Pages without a hash end more programs than first thought: this entry said that only those marked
+  `CS_ENFORCEMENT` were hit, but it's all that are marked `CS_KILL` or `CS_HARD`, many of Apple's among them. Entry 49 is the answer to that. More in [`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md).
 - **Turn it off:** `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0`.
 - **State:** default from the release after 0.0.5 on.
 
@@ -663,6 +664,19 @@ Off unless set, except those marked "now 42", which became default with entry 42
   didn't end within 25 s for a developer's program (`208.log`); the guest thread is looking into it.
 - **Turn it off:** `UVM_VMM_AMFI=1`, or `UVM_VMM_SECURE=1` with the others.
 - **State:** default from the release after 0.0.5 on.
+
+## 49. Library code without a hash yet ends no program
+
+- **What and where:** the VMM changes one byte of the loaded kernel, so that the map of the shared region, where the library cache lies, doesn't enforce signatures (`pages_before_their_hash()` in `kcboot.c`), and tells process 1 so with `uvm.hold=0`.
+  On `claude/guest-init-zojnqy`: 19cd878, and 692d78f of 25 Dec 07:26, which finds the place in Apple's own build. Not merged here yet.
+- **Problem:** with entry 47, library code has no hash until the second part of the signature arrives, 0.2 to 0.3 s after the first command by the guest thread's count, 0.5 to 1.6 s with a whole macOS's cache.
+  The kernel judges each such page by that one map, and ends any program marked `CS_KILL` or `CS_HARD` that uses it, whether AMFI is on or off (entry 48).
+- **Why this way:** holding commands until the second part is there (`uvm.hold=1`) is safe too, but gives back what entry 47 saves. Letting the kernel take every bad page (`cs_invalid_page`) would also let changed code run.
+- **Measured:** 33 programs at once as the first command, 23 of them with one of the two marks. Without the change those are killed (all 23 in `kill-31`), with it none in nine starts, and with commands held none in three
+  (`new`, `kill` and `hold` in `233.log` and `234.log` on 51723695857-live). The guest thread counts four starts without the change, ten with it and 17 with commands held over all its sessions; ten more with it are to come. What it saves against holding commands isn't timed yet.
+- **Risks and limits:** a library page that has no hash at all isn't noticed. One that differs from its hash still ends the program, by the thread's account. With a kernel that the VMM doesn't know it says so, and commands wait.
+- **Turn it off:** `UVM_VMM_KILL_UNSIGNED=1`, or `UVM_VMM_SECURE=1` with the others; commands then wait for the second part.
+- **State:** open, not a default yet. It waits for the last ten starts and the timing.
 
 ## Protections that are off by default
 
@@ -686,6 +700,7 @@ All of this is inside the VM. Nothing changes on the Mac that runs it. "Saves" i
 | S11 | Programs can lock more memory than Apple allows, for the first seconds | 29 | 0.5 s or more | one program can take memory from all others in that time | `UVM_VMM_PAGES_LATER=` and `UVM_VMM_PAGES_PRIORITY=` |
 | S12 | The code that the kernel uses only at its start stays in memory, 320 KB | 46 | part of that entry's 0.5 s | a little more kernel code for an attack to use | `UVM_VMM_KEEP_KLD=` |
 | S13 | macOS's code signing driver, AMFI, is off | 48 | nothing at the start; 6 s to the first answer of GitHub's Node | a program runs whoever signed it, also with entitlements it has no right to | `UVM_VMM_AMFI=1` |
+| S14, **not a default yet** | The map of the library cache doesn't enforce signatures | 49 | not timed; without it commands have to wait for the cache's full signature | library code that has no hash is taken for every program, also one marked to be ended for it. After the second part of the signature that is only a page that never got a hash. A page that differs from its hash still ends the program | `UVM_VMM_KILL_UNSIGNED=1`; commands then wait |
 
 **Still on:** the kernel's own check of each page against its signature. A program signed to insist on its signature was killed after one word in it was changed, in each start of `206.log` (51684846461-live), and with S13 as well (`209.log` on
 51700608396-live). Turning that check off too saved nothing, see below. Apple's drivers for the sandbox, quarantine, system policy
@@ -718,6 +733,7 @@ A release should be checked once on a normal Mac, or in a VM with all of it on, 
 | S8: the kernel checks the library cache's signature from the start (`UVM_VMM_CACHE_LATER` is ignored). A disk with the signature in two parts then probably doesn't start; the VMM says so | S2, S6, S7, S9 and S10 are part of the disk image. `SECURE=1` for `mkbase.sh` makes the HFS+ disk with `CACHE_HASHES=all LIBNETWORK=1` (S7, S8's one-part signature, S9) and marks it with `secure-base`; a secure start on a disk without that mark says which checks stay off and goes on. Apple's own signature needs an APFS disk with `RESIGN=0`, Apple's launchd `PID1=` |
 | S11: no page records put off, so the limit for locked memory stays Apple's | |
 | S12 | |
+| S14, on `claude/guest-init-zojnqy`, where the change is | |
 | boot arguments that turn checks off (`amfi…`, `-amfi…`, `cs_enforcement_disable`, `cs_debug`, `-no_compat_check`) are dropped, S13's among them | |
 
 - With SIP on it isn't known whether our base starts at all, as its system files are changed and process 1 is ours.

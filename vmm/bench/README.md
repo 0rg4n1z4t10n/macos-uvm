@@ -58,6 +58,9 @@ then, run the workflow again or change `parallel` and push: finished blocks aren
 
 ## When the finished set changes
 
+`LATER` in `bench.py` holds what is to become a step once it's a default: entry 49, that library code without a hash yet ends no program. It's turned off with `UVM_VMM_KILL_UNSIGNED=1`, and commands then wait, so that
+pair shows what it saves. Nothing times it before the VMM here has the change.
+
 Open, and not in the set: what entry 36 of `docs/boot-decisions.md` doesn't mark as "now 42", and `mbuf_pool=64` of entry 46, which waits for a load test. They would go into `TRY`, or into `FINISHED` and `ADD` once chosen.
 
 Change `FINISHED`, `ADD` and `OFF_SETTINGS`, `OFF_IMAGES` or `TRY` in `bench.py`. `test.sh` checks on Linux, in under a minute, that the last step is the finished set, that `direct-boot.sh`'s defaults are in it, that the
