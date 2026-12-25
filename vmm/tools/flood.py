@@ -6,6 +6,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 BLOCK = os.urandom(1 << 20)
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128
+
+
 class Flood(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -37,6 +41,6 @@ class Flood(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     print(hashlib.sha256(BLOCK * 100).hexdigest(), flush=True)
-    server = ThreadingHTTPServer(("", int(sys.argv[1])), Flood)
+    server = Server(("", int(sys.argv[1])), Flood)
     server.daemon_threads = True
     server.serve_forever()
