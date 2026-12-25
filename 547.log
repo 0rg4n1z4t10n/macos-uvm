@@ -1,0 +1,80 @@
+== 547
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+hv_vm_create 0x0
+32 blocks one by one: mach_vm_map 0.1 ms, hv_vm_map 0.1 ms (0x0), a write to each page 0.5 ms, a write to each page 0.2 ms, 50 MB of a file 11.4 ms, 50 MB of a file 9.7 ms
+32 blocks at once: mach_vm_map 0.1 ms, hv_vm_map 0.1 ms (0x0), a write to each page 0.2 ms, a write to each page 0.2 ms, 50 MB of a file 10.1 ms, 50 MB of a file 10.2 ms
+hv_vm_destroy 0x0
+uvm-mem: 512 blocks of 2 MB in 538 ms
+uvm-mem: ready
+uvm-vmm: no more memory from the keeper after 512 blocks (0x0)
+round 1: 512 blocks, 0 of them not empty
+uvm-vmm: no more memory from the keeper after 512 blocks (0x0)
+round 2: 512 blocks, 0 of them not empty
+uvm-vmm: no more memory from the keeper after 512 blocks (0x0)
+round 3: 512 blocks, 0 of them not empty
+uvm-vmm: no more memory from the keeper after 512 blocks (0x0)
+round 4: 512 blocks, 0 of them not empty
+uvm-vmm: no more memory from the keeper after 512 blocks (0x0)
+round 5: 512 blocks, 0 of them not empty
+uvm-vmm: no more memory from the keeper after 512 blocks (0x0)
+round 6: 512 blocks, 0 of them not empty
+uvm-vmm: no more memory from the keeper after 512 blocks (0x0)
+round 7: 512 blocks, 0 of them not empty
+uvm-vmm: no more memory from the keeper after 512 blocks (0x0)
+round 8: 512 blocks, 0 of them not empty
+uvm-vmm: no more memory from the keeper after 512 blocks (0x0)
+round 9: 512 blocks, 0 of them not empty
+uvm-vmm: no more memory from the keeper after 512 blocks (0x0)
+round 10: 512 blocks, 0 of them not empty
+KEPT empty each time: 10 rounds, at most 512 blocks
+uvm-mem: 512 blocks back from 10858, cleared in 79 ms
+uvm-mem: 512 blocks back from 10930, cleared in 65 ms
+uvm-mem: 512 blocks back from 10933, cleared in 82 ms
+uvm-mem: 512 blocks back from 10976, cleared in 125 ms
+uvm-mem: 512 blocks back from 10977, cleared in 63 ms
+no change hchash
+no change hchash
+after 729: 3 ((os/kern) no space available), took 1354.2 ms
+HOST new+kept+ask-f1 first use of a page 2.60 us, arithmetic 40 ms
+ROW hfs-new+kept+ask-f1 2.05 2.10 1.80 | guest: start 1.474972 process-1 0.764617 init 1.174608 mounted 1.475631 services 1.477087 data 1.498611 net 1.765 agent start 1.505967 listen 1.506600 now 1.509310
+AFTER new+kept+ask-f1 3.24 mlock 1 MB 2.693 ok, wired 3756 MB | 3.25 started | 3.27 lookup (30 ms) | 3.46 connected | 3.53 answer HTTP/1.1 301
+HOST new+kept-f1 first use of a page 2.54 us, arithmetic 44 ms
+ROW hfs-new+kept-f1 2.04 2.08 1.86 | guest: start 1.590189 process-1 1.229703 init 1.323034 mounted 1.590770 services 1.591790 data 1.609458 net 1.663 agent start 1.611922 listen 1.613539 now 1.616532
+AFTER new+kept-f1 3.16 mlock 1 MB 2.737 ok, wired 3755 MB | 3.18 started | 3.20 lookup (26 ms) | 3.27 connected | 3.34 answer HTTP/1.1 301
+HOST new+kept-f2 first use of a page 10.01 us, arithmetic 120 ms
+ROW hfs-new+kept-f2 2.01 2.05 1.57 | guest: start 1.046766 process-1 0.799122 init 0.906095 mounted 1.047505 services 1.049091 data 1.084654 net 1.141 agent start 1.088634 listen 1.091706 now 1.096500
+AFTER new+kept-f2 2.89 mlock 1 MB 1.977 ok, wired 3755 MB | 2.90 started | 2.92 lookup (20 ms) | 2.98 connected | 3.04 answer HTTP/1.1 301
+HOST new+kept+ask-f2 first use of a page 1.47 us, arithmetic 38 ms
+ROW hfs-new+kept+ask-f2 1.23 1.30 1.17 | guest: start 0.822418 process-1 0.558912 init 0.640733 mounted 0.823688 services 0.825811 data 0.893373 net 0.979 agent start 0.897403 listen 0.898611 now 0.902924
+AFTER new+kept+ask-f2 2.27 mlock 1 MB 1.939 ok, wired 3755 MB | 2.27 started | 2.30 lookup (23 ms) | 2.37 connected | 2.43 answer HTTP/1.1 301
+HOST new+kept+ask-f3 first use of a page 1.40 us, arithmetic 37 ms
+ROW hfs-new+kept+ask-f3 1.01 1.04 0.92 | guest: start 0.667206 process-1 0.494052 init 0.569048 mounted 0.667763 services 0.668881 data 0.688018 net 0.776 agent start 0.688933 listen 0.690013 now 0.692293
+AFTER new+kept+ask-f3 2.20 mlock 1 MB 1.885 ok, wired 3755 MB | 2.21 started | 2.23 lookup (23 ms) | 2.30 connected | 2.37 answer HTTP/1.1 301
+HOST new+kept-f3 first use of a page 1.77 us, arithmetic 40 ms
+ROW hfs-new+kept-f3 2.09 2.14 1.96 | guest: start 1.632381 process-1 1.363560 init 1.488479 mounted 1.634012 services 1.635732 data 1.659135 net 1.767 agent start 1.661517 listen 1.662846 now 1.666063
+AFTER new+kept-f3 3.49 mlock 1 MB 3.065 ok, wired 3755 MB | 3.51 started | 3.54 lookup (31 ms) | 3.60 connected | 3.66 answer HTTP/1.1 301
+HOST new+kept+ask-f4 first use of a page 1.73 us, arithmetic 37 ms
+ROW hfs-new+kept+ask-f4 1.40 1.43 1.23 | guest: start 0.904247 process-1 0.692581 init 0.809831 mounted 0.904852 services 0.910048 data 0.930830 net 1.027 agent start 0.932092 listen 0.933698 now 0.936826
+AFTER new+kept+ask-f4 2.25 mlock 1 MB 1.789 ok, wired 3755 MB | 2.26 started | 2.28 lookup (20 ms) | 2.35 connected | 2.41 answer HTTP/1.1 301
+HOST new+kept-f4 first use of a page 2.50 us, arithmetic 45 ms
+ROW hfs-new+kept-f4 1.47 1.52 1.38 | guest: start 1.043607 process-1 0.741823 init 0.863979 mounted 1.044749 services 1.047724 data 1.081277 net 1.200 agent start 1.083522 listen 1.085357 now 1.094936
+AFTER new+kept-f4 2.65 mlock 1 MB 2.269 ok, wired 3755 MB | 2.66 started | 2.68 lookup (29 ms) | 2.75 connected | 2.82 answer HTTP/1.1 301
+HOST new+kept-f5 first use of a page 1.47 us, arithmetic 42 ms
+ROW hfs-new+kept-f5 1.27 1.32 1.15 | guest: start 0.842946 process-1 0.636221 init 0.745198 mounted 0.843652 services 0.845010 data 0.867536 net 0.928 agent start 0.868890 listen 0.870167 now 0.874137
+AFTER new+kept-f5 2.08 mlock 1 MB 1.689 ok, wired 3755 MB | 2.09 started | 2.52 lookup (430 ms) | 2.58 connected | 2.65 answer HTTP/1.1 301
+HOST new+kept+ask-f5 first use of a page 1.79 us, arithmetic 37 ms
+ROW hfs-new+kept+ask-f5 1.42 1.50 1.33 | guest: start 0.962896 process-1 0.712524 init 0.841151 mounted 0.963574 services 0.965302 data 0.996443 net 1.092 agent start 0.997570 listen 0.999362 now 1.010360
+AFTER new+kept+ask-f5 2.56 mlock 1 MB 2.141 ok, wired 3755 MB | 2.68 started | 2.77 lookup (88 ms) | 2.85 connected | 2.92 answer HTTP/1.1 301
+round 1: 512 blocks, 0 of them not empty
+round 2: 512 blocks, 0 of them not empty
+round 3: 512 blocks, 0 of them not empty
+round 4: 512 blocks, 0 of them not empty
+round 5: 512 blocks, 0 of them not empty
+round 6: 512 blocks, 0 of them not empty
+round 7: 512 blocks, 0 of them not empty
+round 8: 512 blocks, 0 of them not empty
+round 9: 512 blocks, 0 of them not empty
+round 10: 512 blocks, 0 of them not empty
+KEPT empty each time: 10 rounds, at most 512 blocks
+[exit 0 after 43 s]

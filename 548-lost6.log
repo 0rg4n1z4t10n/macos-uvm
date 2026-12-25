@@ -1,0 +1,66 @@
+== 548
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+HOST fast-g1 first use of a page 1.77 us, arithmetic 43 ms
+ROW hfs-fast-g1    1.26 1.28 1.10 | guest: start 0.724944 process-1 0.552452 init 0.630362 mounted 0.725479 services 0.726821 data 0.743535 net 0.835 agent start 0.744547 listen 0.745644 now 0.747642
+kcboot: kext list 222462 bytes, was 4326396 (44 ms)
+kcboot: 338 ms for memory and 17 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+0.592 pmap_initialized | 0.629 kernproc | 0.646 gIOCatalogue | 0.657 kernelcache_uuid_valid | 0.732 real_ncpus | 0.736 real_ncpus | 0.830 nbuf_headers | 1.042 rootdev | 1.046 rootvp | 1.059 rootvnode | 
+AFTER fast-g1 2.03 mlock 1 MB 1.517 ok, wired 3755 MB | 2.03 started | 2.05 lookup (18 ms) | 2.11 connected | 2.18 answer HTTP/1.1 301
+AFTER fast-g1 2.03 mlock 1 MB 1.517 ok, wired 3755 MB | 2.03 started | 2.05 lookup (18 ms) | 2.11 connected | 2.18 answer HTTP/1.1 301
+HOST new-g1 first use of a page 1.59 us, arithmetic 41 ms
+ROW hfs-new-g1     2.32 2.39 2.22 | guest: start 1.827381 process-1 1.336740 init 1.493426 mounted 1.829392 services 1.834764 data 1.877174 net 1.953 agent start 1.881534 listen 1.884487 now 1.889352
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: 2 ms for memory and 68 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+0.691 pmap_initialized | 0.868 kernproc | 0.911 gIOCatalogue | 0.954 kernelcache_uuid_valid | 1.145 real_ncpus | 1.146 real_ncpus | 1.322 nbuf_headers | 1.719 rootdev | 1.723 rootvp | 1.755 rootvnode | 
+AFTER new-g1 3.22 mlock 1 MB 2.782 ok, wired 3755 MB | 3.24 started | 3.26 lookup (20 ms) | 3.33 connected | 3.39 answer HTTP/1.1 301
+AFTER new-g1 3.22 mlock 1 MB 2.782 ok, wired 3755 MB | 3.24 started | 3.26 lookup (20 ms) | 3.33 connected | 3.39 answer HTTP/1.1 301
+HOST fast+rest500-g1 first use of a page 1.50 us, arithmetic 38 ms
+ROW hfs-fast+rest500-g1 1.95 2.00 1.80 | guest: start 1.489861 process-1 1.201595 init 1.338333 mounted 1.490743 services 1.493010 data 1.521326 net 1.650 agent start 1.535733 listen 1.537317 now 1.540619
+kcboot: kext list 222462 bytes, was 4326396 (40 ms)
+kcboot: 210 ms for memory and 28 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+0.573 pmap_initialized | 0.625 kernproc | 0.637 gIOCatalogue | 0.648 kernelcache_uuid_valid | 1.201 real_ncpus | 1.209 real_ncpus | 1.351 nbuf_headers | 1.589 rootdev | 1.589 rootvp | 1.604 rootvnode | 
+AFTER fast+rest500-g1 3.38 mlock 1 MB 2.971 ok, wired 3755 MB | 3.38 started | 4.19 lookup (805 ms) | 4.26 connected | 4.32 answer HTTP/1.1 301
+AFTER fast+rest500-g1 3.38 mlock 1 MB 2.971 ok, wired 3755 MB | 3.38 started | 4.19 lookup (805 ms) | 4.26 connected | 4.32 answer HTTP/1.1 301
+HOST new-g2 first use of a page 1.84 us, arithmetic 42 ms
+ROW hfs-new-g2     2.54 2.64 2.38 | guest: start 1.951511 process-1 1.345880 init 1.500175 mounted 1.953271 services 1.959438 data 2.009732 net 2.121 agent start 2.015348 listen 2.020667 now 2.026209
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: 0 ms for memory and 64 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+0.867 pmap_initialized | 1.053 kernproc | 1.091 gIOCatalogue | 1.134 kernelcache_uuid_valid | 1.309 real_ncpus | 1.312 real_ncpus | 1.516 nbuf_headers | 1.826 rootdev | 1.827 rootvp | 1.853 rootvnode | 
+AFTER new-g2 4.01 mlock 1 MB 3.475 ok, wired 3755 MB | 4.03 started | 4.08 lookup (50 ms) | 4.15 connected | 4.21 answer HTTP/1.1 301
+AFTER new-g2 4.01 mlock 1 MB 3.475 ok, wired 3755 MB | 4.03 started | 4.08 lookup (50 ms) | 4.15 connected | 4.21 answer HTTP/1.1 301
+HOST fast+rest500-g2 first use of a page 1.41 us, arithmetic 36 ms
+ROW hfs-fast+rest500-g2 1.09 1.13 1.00 | guest: start 0.705646 process-1 0.510132 init 0.594071 mounted 0.706273 services 0.707500 data 0.723663 net 0.845 agent start 0.727770 listen 0.728642 now 0.732612
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: 206 ms for memory and 14 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+0.439 pmap_initialized | 0.471 kernproc | 0.481 gIOCatalogue | 0.493 kernelcache_uuid_valid | 0.549 real_ncpus | 0.637 nbuf_headers | 0.847 rootdev | 0.847 rootvp | 0.861 rootvnode | 
+AFTER fast+rest500-g2 2.02 mlock 1 MB 1.656 ok, wired 3755 MB | 2.02 started | 2.04 lookup (21 ms) | 2.11 connected | 2.17 answer HTTP/1.1 301
+AFTER fast+rest500-g2 2.02 mlock 1 MB 1.656 ok, wired 3755 MB | 2.02 started | 2.04 lookup (21 ms) | 2.11 connected | 2.17 answer HTTP/1.1 301
+HOST fast-g2 first use of a page 2.40 us, arithmetic 53 ms
+ROW hfs-fast-g2    1.87 1.99 1.75 | guest: start 1.326926 process-1 0.948052 init 1.106695 mounted 1.327765 services 1.329582 data 1.358374 net 1.475 agent start 1.369474 listen 1.370734 now 1.376874
+kcboot: kext list 222462 bytes, was 4326396 (46 ms)
+kcboot: 320 ms for memory and 17 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+0.614 pmap_initialized | 0.672 kernproc | 0.684 gIOCatalogue | 0.697 kernelcache_uuid_valid | 0.798 real_ncpus | 0.800 real_ncpus | 1.003 nbuf_headers | 1.391 rootdev | 1.394 rootvp | 1.428 rootvnode | 
+AFTER fast-g2 2.92 mlock 1 MB 2.431 ok, wired 3755 MB | 2.93 started | 2.96 lookup (26 ms) | 3.02 connected | 3.09 answer HTTP/1.1 301
+AFTER fast-g2 2.92 mlock 1 MB 2.431 ok, wired 3755 MB | 2.93 started | 2.96 lookup (26 ms) | 3.02 connected | 3.09 answer HTTP/1.1 301
+HOST fast+rest500-g3 first use of a page 1.45 us, arithmetic 37 ms
+ROW hfs-fast+rest500-g3 1.43 1.47 1.33 | guest: start 1.035272 process-1 0.546288 init 0.837458 mounted 1.036239 services 1.037865 data 1.060624 net 1.118 agent start 1.064365 listen 1.066196 now 1.071334
+kcboot: kext list 222462 bytes, was 4326396 (47 ms)
+kcboot: 130 ms for memory and 11 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+0.432 pmap_initialized | 0.475 kernproc | 0.482 gIOCatalogue | 0.497 kernelcache_uuid_valid | 0.557 real_ncpus | 0.651 nbuf_headers | 0.882 rootdev | 0.882 rootvp | 0.900 rootvnode | 
+AFTER fast+rest500-g3 2.35 mlock 1 MB 1.993 ok, wired 3755 MB | 2.36 started | 2.91 lookup (546 ms) | 2.97 connected | 3.04 answer HTTP/1.1 301
+AFTER fast+rest500-g3 2.35 mlock 1 MB 1.993 ok, wired 3755 MB | 2.36 started | 2.91 lookup (546 ms) | 2.97 connected | 3.04 answer HTTP/1.1 301

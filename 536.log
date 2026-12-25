@@ -1,0 +1,28 @@
+== 536
+hv_vm_create 0x0
+plain, 32 MB                                               0x0  [region +0 KB, 32768 KB, prot 3/7, share mode 5, wired 0, offset 0]
+one block, lined up                                        0x0  [region +0 KB, 2048 KB, prot 3/7, share mode 8, wired 1, offset 0]
+one block, 1 MB off                                        0xfae94001  [region +0 KB, 2048 KB, prot 3/7, share mode 8, wired 1, offset 0]
+one block, read and write only                             0x0  [region +0 KB, 2048 KB, prot 3/7, share mode 8, wired 1, offset 0]
+one block, read only                                       0x0  [region +0 KB, 2048 KB, prot 3/7, share mode 8, wired 1, offset 0]
+half a block                                               0xfae94001  [region +0 KB, 2048 KB, prot 3/7, share mode 8, wired 1, offset 0]
+the other half                                             0xfae94001  [region -1024 KB, 2048 KB, prot 3/7, share mode 8, wired 1, offset 0]
+4 KB of a block                                            0xfae94001  [region +0 KB, 2048 KB, prot 3/7, share mode 8, wired 1, offset 0]
+four blocks in one call                                    0x0  [region +0 KB, 2048 KB, prot 3/7, share mode 8, wired 1, offset 0]
+mprotect rwx: 0
+one block, executable for the host too                     0x0  [region +0 KB, 2048 KB, prot 7/7, share mode 8, wired 1, offset 0]
+mach_vm_remap: 0 ((os/kern) successful), prot 3/7
+the remapped memory is the same
+a block's second mapping, 1 MB off                         0xfae94001  [region +0 KB, 2048 KB, prot 3/7, share mode 8, wired 0, offset 0]
+mach_make_memory_entry_64: 2 ((os/kern) protection failure), 2048 KB
+mach_vm_map: 2 ((os/kern) protection failure)
+thread 0 of 4, 16 pieces of 512 KB at the same time: 0 refused, 0x0
+thread 1 of 4, 16 pieces of 512 KB at the same time: 0 refused, 0x0
+thread 2 of 4, 16 pieces of 512 KB at the same time: 0 refused, 0x0
+thread 3 of 4, 16 pieces of 512 KB at the same time: 0 refused, 0x0
+plain, locked, 2 MB                                        0x0  [region +0 KB, 2048 KB, prot 3/7, share mode 5, wired 1, offset 0]
+hv_vm_destroy 0x0
+exit 0
+ls: /System/Library/Extensions/AppleHV.kext/Contents/MacOS/AppleHV: No such file or directory
+ls: /System/Library/Frameworks/Hypervisor.framework/Versions/A/Hypervisor: No such file or directory
+[exit 0 after 6 s]

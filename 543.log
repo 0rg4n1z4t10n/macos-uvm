@@ -1,0 +1,215 @@
+== 543
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+make: `build/hostfs' is up to date.
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs made in 77 s:  "disk": {"volume": "2605582F-5876-816A-95B0-17A156F4D9AC", "disk": 2192080896, "files": 47447, "folders": 12729, "links": 6245, "hostBytes": 1992006765, "ownBytes": 25589630, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+-rw-------  1 runner  staff  2192080896 Dec 25 08:58 hfs/disk.img
+
+kit:
+total 129176
+-rw-r--r--  1 runner  staff        37 Dec 25 08:57 boot-uuid
+-rwxr-xr-x  1 runner  staff  66125824 Dec 25 08:57 boot.kc
+-rw-r--r--  1 runner  staff         0 Dec 25 08:57 serial.log
+-rw-r--r--  1 runner  staff        32 Dec 25 08:57 system-id
+-rw-r--r--  1 runner  staff         5 Dec 25 08:57 uvm-vmm.pid
+-rw-r--r--  1 runner  staff         0 Dec 25 08:57 vmm.err
+drwxr-xr-x  2 runner  staff        64 Dec 25 08:57 vsock
+after 830: 3 ((os/kern) no space available), took 1307.0 ms
+uvm-mem: 830 blocks of 2 MB in 2205 ms
+uvm-mem: ready
+HOST new+kept-d1 first use of a page 2.07 us, arithmetic 44 ms
+ROW hfs-new+kept-d1 1.38 1.43 1.16 | guest: start 0.885465 process-1 0.657758 init 0.773003 mounted 0.886179 services 0.887577 data 0.908091 net 1.036 agent start 0.909814 listen 0.911317 now 0.913788
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.565 pmap_initialized | 0.629 kernproc | 0.640 gIOCatalogue | 0.653 kernelcache_uuid_valid | 0.771 real_ncpus | 0.776 real_ncpus | 0.779 real_ncpus | 0.884 nbuf_headers | 1.101 rootdev | 1.101 rootvp | 1.118 rootvnode | 
+AFTER new+kept-d1 2.34 mlock 1 MB 1.871 ok, wired 3755 MB | 2.35 started | 2.37 lookup (26 ms) | 2.39 connected | 2.41 answer HTTP/1.1 301
+AFTER new+kept-d1 2.34 mlock 1 MB 1.871 ok, wired 3755 MB | 2.35 started | 2.37 lookup (26 ms) | 2.39 connected | 2.41 answer HTTP/1.1 301
+HOST new-d1 first use of a page 1.66 us, arithmetic 42 ms
+ROW hfs-new-d1     2.43 2.52 2.24 | guest: start 1.842934 process-1 1.246518 init 1.435083 mounted 1.845279 services 1.850781 data 1.894625 net 1.978 agent start 1.897785 listen 1.905351 now 1.909046
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.813 pmap_initialized | 0.992 kernproc | 1.029 gIOCatalogue | 1.071 kernelcache_uuid_valid | 1.244 real_ncpus | 1.246 real_ncpus | 1.401 nbuf_headers | 1.737 rootdev | 1.738 rootvp | 1.763 rootvnode | 
+AFTER new-d1 3.57 mlock 1 MB 3.041 ok, wired 3755 MB | 3.60 started | 3.63 lookup (33 ms) | 3.66 connected | 3.68 answer HTTP/1.1 301
+AFTER new-d1 3.57 mlock 1 MB 3.041 ok, wired 3755 MB | 3.60 started | 3.63 lookup (33 ms) | 3.66 connected | 3.68 answer HTTP/1.1 301
+HOST new-d2 first use of a page 1.97 us, arithmetic 42 ms
+ROW hfs-new-d2     2.19 2.27 2.14 | guest: start 1.708986 process-1 1.239362 init 1.422961 mounted 1.710774 services 1.715447 data 1.752165 net 1.820 agent start 1.759717 listen 1.764437 now 1.767174
+kcboot: kext list 222462 bytes, was 4326396 (46 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.740 pmap_initialized | 0.917 kernproc | 0.956 gIOCatalogue | 0.997 kernelcache_uuid_valid | 1.158 real_ncpus | 1.160 real_ncpus | 1.318 nbuf_headers | 1.637 rootdev | 1.638 rootvp | 1.659 rootvnode | 
+AFTER new-d2 3.34 mlock 1 MB 2.909 ok, wired 3755 MB | 3.36 started | 3.39 lookup (28 ms) | 3.42 connected | 3.44 answer HTTP/1.1 301
+AFTER new-d2 3.34 mlock 1 MB 2.909 ok, wired 3755 MB | 3.36 started | 3.39 lookup (28 ms) | 3.42 connected | 3.44 answer HTTP/1.1 301
+HOST new+kept-d2 first use of a page 1.89 us, arithmetic 44 ms
+ROW hfs-new+kept-d2 1.11 1.14 1.00 | guest: start 0.717654 process-1 0.540933 init 0.621628 mounted 0.718310 services 0.720116 data 0.738671 net 0.832 agent start 0.741854 listen 0.744326 now 0.748072
+kcboot: kext list 222462 bytes, was 4326396 (45 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.436 pmap_initialized | 0.475 kernproc | 0.484 gIOCatalogue | 0.495 kernelcache_uuid_valid | 0.555 real_ncpus | 0.557 real_ncpus | 0.655 nbuf_headers | 0.883 rootdev | 0.883 rootvp | 0.896 rootvnode | 
+AFTER new+kept-d2 1.90 mlock 1 MB 1.541 ok, wired 3755 MB | 1.91 started | 2.08 lookup (167 ms) | 2.10 connected | 2.12 answer HTTP/1.1 301
+AFTER new+kept-d2 1.90 mlock 1 MB 1.541 ok, wired 3755 MB | 1.91 started | 2.08 lookup (167 ms) | 2.10 connected | 2.12 answer HTTP/1.1 301
+HOST new+kept-d3 first use of a page 1.67 us, arithmetic 43 ms
+ROW hfs-new+kept-d3 1.14 1.18 1.06 | guest: start 0.772082 process-1 0.554932 init 0.668804 mounted 0.772731 services 0.776112 data 0.798063 net 0.896 agent start 0.799158 listen 0.800455 now 0.804748
+kcboot: kext list 222462 bytes, was 4326396 (49 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.419 pmap_initialized | 0.456 kernproc | 0.465 gIOCatalogue | 0.475 kernelcache_uuid_valid | 0.547 real_ncpus | 0.549 real_ncpus | 0.642 nbuf_headers | 0.878 rootdev | 0.878 rootvp | 0.889 rootvnode | 
+AFTER new+kept-d3 2.05 mlock 1 MB 1.703 ok, wired 3755 MB | 2.05 started | 2.08 lookup (23 ms) | 2.10 connected | 2.12 answer HTTP/1.1 301
+AFTER new+kept-d3 2.05 mlock 1 MB 1.703 ok, wired 3755 MB | 2.05 started | 2.08 lookup (23 ms) | 2.10 connected | 2.12 answer HTTP/1.1 301
+HOST new-d3 first use of a page 1.63 us, arithmetic 43 ms
+ROW hfs-new-d3     2.42 2.52 2.39 | guest: start 1.955314 process-1 1.442702 init 1.625064 mounted 1.957094 services 1.962171 data 2.005194 net 2.122 agent start 2.011755 listen 2.015210 now 2.023182
+kcboot: kext list 222462 bytes, was 4326396 (44 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.676 pmap_initialized | 0.911 kernproc | 0.981 gIOCatalogue | 1.029 kernelcache_uuid_valid | 1.234 real_ncpus | 1.238 real_ncpus | 1.408 nbuf_headers | 1.784 rootdev | 1.787 rootvp | 1.819 rootvnode | 
+AFTER new-d3 3.45 mlock 1 MB 3.053 ok, wired 3755 MB | 3.47 started | 3.50 lookup (27 ms) | 3.53 connected | 3.55 answer HTTP/1.1 301
+AFTER new-d3 3.45 mlock 1 MB 3.053 ok, wired 3755 MB | 3.47 started | 3.50 lookup (27 ms) | 3.53 connected | 3.55 answer HTTP/1.1 301
+356M	tools
+HOST new+kept-j4 first use of a page 2.90 us, arithmetic 46 ms
+ROW hfs-new+kept-j4 2.49 2.63 2.26 | guest: start 1.064996 process-1 0.730092 init 0.876276 mounted 1.066430 services 1.068978 data 1.241787 net 1.359 agent start 1.243583 listen 1.246027 now 1.251065
+kcboot: kext list 222462 bytes, was 4326396 (133 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.360 pmap_initialized | 1.408 kernproc | 1.426 gIOCatalogue | 1.442 kernelcache_uuid_valid | 1.547 real_ncpus | 1.551 real_ncpus | 1.650 nbuf_headers | 1.941 rootdev | 1.941 rootvp | 1.960 rootvnode | 
+AFTER new+kept-j4 4.10 mlock 1 MB 2.862 ok, wired 3755 MB | 4.11 started | 4.15 lookup (39 ms) | 4.17 connected | 4.20 answer HTTP/1.1 301
+AFTER new+kept-j4 4.10 mlock 1 MB 2.862 ok, wired 3755 MB | 4.11 started | 4.15 lookup (39 ms) | 4.17 connected | 4.20 answer HTTP/1.1 301
+mlock 1 MB 3.874 ok, wired 3755 MB
+use 3.874 1000 MB in 12.351 s, 0 pages wrong
+mlock 1 MB 26.913 ok, wired 231 MB
+use 26.917 1 MB in 0.003 s, 0 pages wrong
+exit 0
+JOB new+kept j4 fill 12684 compile 10785 all 23469 ms
+HOST new-j4 first use of a page 2.73 us, arithmetic 49 ms
+ROW hfs-new-j4     3.60 3.77 3.11 | guest: start 2.366357 process-1 1.741505 init 1.944187 mounted 2.369545 services 2.376815 data 2.430356 net 2.561 agent start 2.437126 listen 2.443475 now 2.453104
+kcboot: kext list 222462 bytes, was 4326396 (53 ms)
+kcboot: no __LINKEDIT in memory (13 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.560 pmap_initialized | 1.806 kernproc | 1.858 gIOCatalogue | 1.906 kernelcache_uuid_valid | 2.158 real_ncpus | 2.161 real_ncpus | 2.356 nbuf_headers | 2.848 rootdev | 2.849 rootvp | 2.880 rootvnode | 
+AFTER new-j4 4.97 mlock 1 MB 3.786 ok, wired 3755 MB | 5.00 started | 5.03 lookup (37 ms) | 5.06 connected | 5.08 answer HTTP/1.1 301
+AFTER new-j4 4.97 mlock 1 MB 3.786 ok, wired 3755 MB | 5.00 started | 5.03 lookup (37 ms) | 5.06 connected | 5.08 answer HTTP/1.1 301
+mlock 1 MB 4.823 ok, wired 3755 MB
+use 4.835 1000 MB in 50.866 s, 0 pages wrong
+mlock 1 MB 66.899 ok, wired 231 MB
+use 66.900 1 MB in 0.000 s, 0 pages wrong
+exit 0
+JOB new j4 fill 51437 compile 11015 all 62453 ms
+HOST new+kept-j5 first use of a page 15.85 us, arithmetic 51 ms
+ROW hfs-new+kept-j5 2.97 3.09 2.60 | guest: start 2.005191 process-1 1.461473 init 1.809567 mounted 2.006017 services 2.008056 data 2.043984 net 2.239 agent start 2.065088 listen 2.066198 now 2.079132
+kcboot: kext list 222462 bytes, was 4326396 (62 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.023 pmap_initialized | 1.112 kernproc | 1.128 gIOCatalogue | 1.150 kernelcache_uuid_valid | 1.239 real_ncpus | 1.246 real_ncpus | 1.249 real_ncpus | 1.883 nbuf_headers | 2.319 rootdev | 2.319 rootvp | 2.347 rootvnode | 
+AFTER new+kept-j5 4.62 mlock 1 MB 3.719 ok, wired 3755 MB | 4.63 started | 4.67 lookup (44 ms) | 4.69 connected | 4.72 answer HTTP/1.1 301
+AFTER new+kept-j5 4.62 mlock 1 MB 3.719 ok, wired 3755 MB | 4.63 started | 4.67 lookup (44 ms) | 4.69 connected | 4.72 answer HTTP/1.1 301
+mlock 1 MB 4.758 ok, wired 3755 MB
+use 4.759 1000 MB in 19.170 s, 0 pages wrong
+mlock 1 MB 30.161 ok, wired 231 MB
+use 30.161 1 MB in 0.002 s, 0 pages wrong
+exit 0
+JOB new+kept j5 fill 19621 compile 6093 all 25715 ms
+HOST new-j5 first use of a page 3.48 us, arithmetic 59 ms
+ROW hfs-new-j5     2.80 2.94 2.75 | guest: start 2.208038 process-1 1.572038 init 1.784893 mounted 2.215372 services 2.226661 data 2.286511 net 2.409 agent start 2.291208 listen 2.297776 now 2.305388
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.817 pmap_initialized | 0.998 kernproc | 1.043 gIOCatalogue | 1.087 kernelcache_uuid_valid | 1.270 real_ncpus | 1.274 real_ncpus | 1.559 nbuf_headers | 1.996 rootdev | 1.999 rootvp | 2.047 rootvnode | 
+AFTER new-j5 4.17 mlock 1 MB 3.677 ok, wired 3755 MB | 4.19 started | 4.22 lookup (37 ms) | 4.25 connected | 4.27 answer HTTP/1.1 301
+AFTER new-j5 4.17 mlock 1 MB 3.677 ok, wired 3755 MB | 4.19 started | 4.22 lookup (37 ms) | 4.25 connected | 4.27 answer HTTP/1.1 301
+mlock 1 MB 4.519 ok, wired 3755 MB
+use 4.525 1000 MB in 39.544 s, 0 pages wrong
+mlock 1 MB 50.130 ok, wired 231 MB
+use 50.131 1 MB in 0.001 s, 0 pages wrong
+exit 0
+JOB new j5 fill 39848 compile 6035 all 45884 ms
+HOST new+kept-j6 first use of a page 2.29 us, arithmetic 45 ms
+ROW hfs-new+kept-j6 1.46 1.53 1.32 | guest: start 0.907069 process-1 0.662329 init 0.788912 mounted 0.907932 services 0.909797 data 0.934853 net 1.003 agent start 0.936919 listen 0.938919 now 0.944719
+kcboot: kext list 222462 bytes, was 4326396 (57 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.610 pmap_initialized | 0.655 kernproc | 0.664 gIOCatalogue | 0.679 kernelcache_uuid_valid | 0.745 real_ncpus | 0.749 real_ncpus | 0.876 nbuf_headers | 1.150 rootdev | 1.153 rootvp | 1.172 rootvnode | 
+AFTER new+kept-j6 2.48 mlock 1 MB 1.969 ok, wired 3755 MB | 2.49 started | 2.51 lookup (24 ms) | 2.53 connected | 2.55 answer HTTP/1.1 301
+AFTER new+kept-j6 2.48 mlock 1 MB 1.969 ok, wired 3755 MB | 2.49 started | 2.51 lookup (24 ms) | 2.53 connected | 2.55 answer HTTP/1.1 301
+mlock 1 MB 2.699 ok, wired 3755 MB
+use 2.699 1000 MB in 8.219 s, 0 pages wrong
+mlock 1 MB 17.663 ok, wired 231 MB
+use 17.664 1 MB in 0.001 s, 0 pages wrong
+exit 0
+JOB new+kept j6 fill 8533 compile 6685 all 15219 ms
+after 830: 3 ((os/kern) no space available), took 2574.2 ms
+/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/trace.sh: line 136:  7119 Terminated: 15          sudo "$W/vmm/hv/build/uvm-mem" "$1" > "$main/log/keeper.txt" 2>&1
+uvm-mem: 830 blocks of 2 MB in 2205 ms
+uvm-mem: ready
+uvm-mem: 65 blocks back from 7203, cleared in 119 ms
+uvm-mem: 65 blocks back from 7762, cleared in 174 ms
+uvm-mem: 66 blocks back from 7978, cleared in 143 ms
+uvm-mem: 627 blocks back from 13013, cleared in 2695 ms
+uvm-mem: 619 blocks back from 15460, cleared in 2694 ms
+uvm-mem: 624 blocks back from 17917, cleared in 2797 ms
+new+kept-j4.txt:uvm-vmm: 128 blocks of memory made, 431 ms
+new+kept-j4.txt:uvm-vmm: 256 blocks of memory made, 963 ms
+new+kept-j4.txt:uvm-vmm: 384 blocks of memory made, 2222 ms
+new+kept-j4.txt:uvm-vmm: 512 blocks of memory made, 2482 ms
+new+kept-j5.txt:uvm-vmm: 128 blocks of memory made, 621 ms
+new+kept-j5.txt:uvm-vmm: 256 blocks of memory made, 1146 ms
+new+kept-j5.txt:uvm-vmm: 384 blocks of memory made, 1462 ms
+new+kept-j5.txt:uvm-vmm: 512 blocks of memory made, 1616 ms
+new+kept-j6.txt:uvm-vmm: 128 blocks of memory made, 124 ms
+new+kept-j6.txt:uvm-vmm: 256 blocks of memory made, 226 ms
+new+kept-j6.txt:uvm-vmm: 384 blocks of memory made, 318 ms
+new+kept-j6.txt:uvm-vmm: 512 blocks of memory made, 395 ms
+after 830: 3 ((os/kern) no space available), took 1307.0 ms
+HOST new+kept-d1 first use of a page 2.07 us, arithmetic 44 ms
+ROW hfs-new+kept-d1 1.38 1.43 1.16 | guest: start 0.885465 process-1 0.657758 init 0.773003 mounted 0.886179 services 0.887577 data 0.908091 net 1.036 agent start 0.909814 listen 0.911317 now 0.913788
+AFTER new+kept-d1 2.34 mlock 1 MB 1.871 ok, wired 3755 MB | 2.35 started | 2.37 lookup (26 ms) | 2.39 connected | 2.41 answer HTTP/1.1 301
+HOST new-d1 first use of a page 1.66 us, arithmetic 42 ms
+ROW hfs-new-d1     2.43 2.52 2.24 | guest: start 1.842934 process-1 1.246518 init 1.435083 mounted 1.845279 services 1.850781 data 1.894625 net 1.978 agent start 1.897785 listen 1.905351 now 1.909046
+AFTER new-d1 3.57 mlock 1 MB 3.041 ok, wired 3755 MB | 3.60 started | 3.63 lookup (33 ms) | 3.66 connected | 3.68 answer HTTP/1.1 301
+HOST new-d2 first use of a page 1.97 us, arithmetic 42 ms
+ROW hfs-new-d2     2.19 2.27 2.14 | guest: start 1.708986 process-1 1.239362 init 1.422961 mounted 1.710774 services 1.715447 data 1.752165 net 1.820 agent start 1.759717 listen 1.764437 now 1.767174
+AFTER new-d2 3.34 mlock 1 MB 2.909 ok, wired 3755 MB | 3.36 started | 3.39 lookup (28 ms) | 3.42 connected | 3.44 answer HTTP/1.1 301
+HOST new+kept-d2 first use of a page 1.89 us, arithmetic 44 ms
+ROW hfs-new+kept-d2 1.11 1.14 1.00 | guest: start 0.717654 process-1 0.540933 init 0.621628 mounted 0.718310 services 0.720116 data 0.738671 net 0.832 agent start 0.741854 listen 0.744326 now 0.748072
+AFTER new+kept-d2 1.90 mlock 1 MB 1.541 ok, wired 3755 MB | 1.91 started | 2.08 lookup (167 ms) | 2.10 connected | 2.12 answer HTTP/1.1 301
+HOST new+kept-d3 first use of a page 1.67 us, arithmetic 43 ms
+ROW hfs-new+kept-d3 1.14 1.18 1.06 | guest: start 0.772082 process-1 0.554932 init 0.668804 mounted 0.772731 services 0.776112 data 0.798063 net 0.896 agent start 0.799158 listen 0.800455 now 0.804748
+AFTER new+kept-d3 2.05 mlock 1 MB 1.703 ok, wired 3755 MB | 2.05 started | 2.08 lookup (23 ms) | 2.10 connected | 2.12 answer HTTP/1.1 301
+HOST new-d3 first use of a page 1.63 us, arithmetic 43 ms
+ROW hfs-new-d3     2.42 2.52 2.39 | guest: start 1.955314 process-1 1.442702 init 1.625064 mounted 1.957094 services 1.962171 data 2.005194 net 2.122 agent start 2.011755 listen 2.015210 now 2.023182
+AFTER new-d3 3.45 mlock 1 MB 3.053 ok, wired 3755 MB | 3.47 started | 3.50 lookup (27 ms) | 3.53 connected | 3.55 answer HTTP/1.1 301
+HOST new+kept-j4 first use of a page 2.90 us, arithmetic 46 ms
+ROW hfs-new+kept-j4 2.49 2.63 2.26 | guest: start 1.064996 process-1 0.730092 init 0.876276 mounted 1.066430 services 1.068978 data 1.241787 net 1.359 agent start 1.243583 listen 1.246027 now 1.251065
+AFTER new+kept-j4 4.10 mlock 1 MB 2.862 ok, wired 3755 MB | 4.11 started | 4.15 lookup (39 ms) | 4.17 connected | 4.20 answer HTTP/1.1 301
+JOB new+kept j4 fill 12684 compile 10785 all 23469 ms
+HOST new-j4 first use of a page 2.73 us, arithmetic 49 ms
+ROW hfs-new-j4     3.60 3.77 3.11 | guest: start 2.366357 process-1 1.741505 init 1.944187 mounted 2.369545 services 2.376815 data 2.430356 net 2.561 agent start 2.437126 listen 2.443475 now 2.453104
+AFTER new-j4 4.97 mlock 1 MB 3.786 ok, wired 3755 MB | 5.00 started | 5.03 lookup (37 ms) | 5.06 connected | 5.08 answer HTTP/1.1 301
+JOB new j4 fill 51437 compile 11015 all 62453 ms
+HOST new+kept-j5 first use of a page 15.85 us, arithmetic 51 ms
+ROW hfs-new+kept-j5 2.97 3.09 2.60 | guest: start 2.005191 process-1 1.461473 init 1.809567 mounted 2.006017 services 2.008056 data 2.043984 net 2.239 agent start 2.065088 listen 2.066198 now 2.079132
+AFTER new+kept-j5 4.62 mlock 1 MB 3.719 ok, wired 3755 MB | 4.63 started | 4.67 lookup (44 ms) | 4.69 connected | 4.72 answer HTTP/1.1 301
+JOB new+kept j5 fill 19621 compile 6093 all 25715 ms
+HOST new-j5 first use of a page 3.48 us, arithmetic 59 ms
+ROW hfs-new-j5     2.80 2.94 2.75 | guest: start 2.208038 process-1 1.572038 init 1.784893 mounted 2.215372 services 2.226661 data 2.286511 net 2.409 agent start 2.291208 listen 2.297776 now 2.305388
+AFTER new-j5 4.17 mlock 1 MB 3.677 ok, wired 3755 MB | 4.19 started | 4.22 lookup (37 ms) | 4.25 connected | 4.27 answer HTTP/1.1 301
+JOB new j5 fill 39848 compile 6035 all 45884 ms
+HOST new+kept-j6 first use of a page 2.29 us, arithmetic 45 ms
+ROW hfs-new+kept-j6 1.46 1.53 1.32 | guest: start 0.907069 process-1 0.662329 init 0.788912 mounted 0.907932 services 0.909797 data 0.934853 net 1.003 agent start 0.936919 listen 0.938919 now 0.944719
+AFTER new+kept-j6 2.48 mlock 1 MB 1.969 ok, wired 3755 MB | 2.49 started | 2.51 lookup (24 ms) | 2.53 connected | 2.55 answer HTTP/1.1 301
+JOB new+kept j6 fill 8533 compile 6685 all 15219 ms
+after 830: 3 ((os/kern) no space available), took 2574.2 ms
+[exit 0 after 653 s]

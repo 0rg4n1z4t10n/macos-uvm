@@ -1,0 +1,14 @@
+== 535
+hypervisor under this host: "AKNAAKNAAKNA", last leaf 0x40000010
+
+without a VM: one write to each 4 KB (again = a second pass)
+pages              MB  setup ms  write ms  us/page  again ms   free ms
+small            1024       0.0    2122.3    8.096       9.7      54.3
+superpage        1024    1597.7       7.4    0.028       5.9      20.0
+hypervisor under this host: "AKNAAKNAAKNA", last leaf 0x40000010
+
+without a VM: one write to each 4 KB (again = a second pass)
+pages              MB  setup ms  write ms  us/page  again ms   free ms
+small            1024       0.0     498.2    1.900       7.1      36.5
+superpage        1024     611.2       9.1    0.035       7.6      26.0
+[exit 0 after 12 s]

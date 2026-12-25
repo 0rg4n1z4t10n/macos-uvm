@@ -1,0 +1,15 @@
+Pages free: 2940 MB, Pages wired 1216 MB, Pages purgeable: 66 MB, File-backed pages: 8091 MB, 
+128: 53 ms, the slowest 24.9
+256: 30 ms, the slowest 2.3
+after 288: 3 ((os/kern) no space available), took 819.3 ms
+Pages free: 2686 MB, Pages wired 1215 MB, Pages purgeable: 66 MB, File-backed pages: 8338 MB, 
+128: 60 ms, the slowest 27.6
+after 220: 3 ((os/kern) no space available), took 804.2 ms
+
+real	0m1.278s
+user	0m0.009s
+sys	0m1.111s
+Pages free: 10925 MB, Pages wired 1223 MB, Pages purgeable: 66 MB, File-backed pages: 95 MB, 
+128: 62 ms, the slowest 29.5
+after 220: 3 ((os/kern) no space available), took 893.3 ms
+Pages free: 10725 MB, Pages wired 1227 MB, Pages purgeable: 66 MB, File-backed pages: 282 MB, 

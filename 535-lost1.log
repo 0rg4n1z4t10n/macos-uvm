@@ -1,0 +1,29 @@
+== 535
+hw.model: Macmini6,2
+hw.memsize: 15032385536
+hw.ncpu: 4
+kern.hv_vmm_present: 1
+kern.hv.vmx_mitigations: 0
+kern.hv.vmx_supported_mitigations: 32
+kern.hv.clock.tsc_base: 63237535018
+kern.hv.clock.tsc_clock_last: 0
+kern.hv.clock.generation: 1
+vm.user_wire_limit: 10973641441
+vm.global_user_wire_limit: 10973641441
+vm.global_no_user_wire_amount: 4058744095
+System Integrity Protection status: disabled.
+System-wide memory free percentage: 91%
+
+== 04:51:02 hvbench -m 1024 host
+hypervisor under this host: "AKNAAKNAAKNA", last leaf 0x40000010
+
+without a VM: one write to each 4 KB (again = a second pass)
+pages              MB  setup ms  write ms  us/page  again ms   free ms
+small            1024       0.0    2739.3   10.450       9.3      56.1
+superpage        1024    1858.3       7.6    0.029       6.4      31.2
+
+== 04:51:19 hvbench -m 256 -b valloc -r run mem
+hypervisor under this host: "AKNAAKNAAKNA", last leaf 0x40000010
+
+first write to each 4 KB page of 256 MB (again = a second pass over the same pages)
+backing        call    setup ms   map ms  guest ms    exits      ept    irq  us/page  again ms  exits

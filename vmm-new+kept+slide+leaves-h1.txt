@@ -1,0 +1,10 @@
+uvm-vmm: mark       0 us (+     0) main
+uvm-vmm: mark   40482 us (+ 40482) started
+uvm-vmm: mark   40591 us (+   109) arguments
+uvm-vmm: mark   40626 us (+    35) options
+uvm-vmm: mark   41437 us (+   810) VM
+uvm-vmm: mark   43266 us (+  1829) memory
+uvm-vmm: mark   44117 us (+   850) chips
+uvm-vmm: mark   44150 us (+    33) hostbridge
+uvm-vmm: mark   44414 us (+   263) virtio-blk
+uvm-vmm: mark   44473 us (+    59) virtio-net

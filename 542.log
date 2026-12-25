@@ -1,0 +1,246 @@
+== 542
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+356M	tools
+HOST new+blocks+made-j1 first use of a page 1.67 us, arithmetic 38 ms
+ROW hfs-new+blocks+made-j1 14.96 14.99 14.71 | guest: start 7.939955 process-1 5.956190 init 6.815362 mounted 7.940499 services 7.941659 data 7.956058 net 8.043 agent start 7.958962 listen 7.960236 now 8.697315
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+6.324 pmap_initialized | 6.800 kernproc | 6.808 gIOCatalogue | 6.821 kernelcache_uuid_valid | 7.575 real_ncpus | 9.728 nbuf_headers | 12.167 rootdev | 12.167 rootvp | 12.215 rootvnode | 
+AFTER new+blocks+made-j1 16.35 mlock 1 MB 10.090 ok, wired 3756 MB | 16.36 started | 16.88 lookup (528 ms) | 16.90 connected | 16.92 answer HTTP/1.1 301
+AFTER new+blocks+made-j1 16.35 mlock 1 MB 10.090 ok, wired 3756 MB | 16.36 started | 16.88 lookup (528 ms) | 16.90 connected | 16.92 answer HTTP/1.1 301
+mlock 1 MB 14.322 ok, wired 228 MB
+use 14.345 1000 MB in 34.768 s, 0 pages wrong
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+clang: error: no such file or directory: 'memnow.c'
+exit 1
+JOB new+blocks+made j1 fill 35040 compile 1289 all 36330 ms
+HOST new+blocks+made-j2 first use of a page 1.62 us, arithmetic 38 ms
+ROW hfs-new+blocks+made-j2 16.10 16.23 15.75 | guest: start 10.824731 process-1 8.280776 init 9.202179 mounted 10.825305 services 10.826607 data 10.850809 net 10.973 agent start 10.853031 listen 10.859324 now 10.867607
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (734 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+5.363 pmap_initialized | 6.010 kernproc | 6.027 gIOCatalogue | 6.048 kernelcache_uuid_valid | 6.828 real_ncpus | 6.831 real_ncpus | 8.635 nbuf_headers | 13.491 rootdev | 13.491 rootvp | 13.516 rootvnode | 
+AFTER new+blocks+made-j2 17.06 mlock 1 MB 11.825 ok, wired 3756 MB | 17.07 started | 17.09 lookup (23 ms) | 17.13 connected | 17.15 answer HTTP/1.1 301
+AFTER new+blocks+made-j2 17.06 mlock 1 MB 11.825 ok, wired 3756 MB | 17.07 started | 17.09 lookup (23 ms) | 17.13 connected | 17.15 answer HTTP/1.1 301
+mlock 1 MB 13.031 ok, wired 3757 MB
+use 13.033 1000 MB in 33.715 s, 0 pages wrong
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+clang: error: no such file or directory: 'memnow.c'
+exit 1
+JOB new+blocks+made j2 fill 33949 compile 1209 all 35158 ms
+HOST new-j2 first use of a page 1.62 us, arithmetic 36 ms
+ROW hfs-new-j2     1.92 2.02 1.88 | guest: start 1.457881 process-1 1.081914 init 1.208880 mounted 1.459551 services 1.463616 data 1.502791 net 1.580 agent start 1.507602 listen 1.514324 now 1.519939
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.628 pmap_initialized | 0.790 kernproc | 0.820 gIOCatalogue | 0.855 kernelcache_uuid_valid | 1.016 real_ncpus | 1.137 nbuf_headers | 1.453 rootdev | 1.453 rootvp | 1.477 rootvnode | 
+AFTER new-j2 2.78 mlock 1 MB 2.368 ok, wired 3755 MB | 2.79 started | 2.82 lookup (26 ms) | 2.84 connected | 2.86 answer HTTP/1.1 301
+AFTER new-j2 2.78 mlock 1 MB 2.368 ok, wired 3755 MB | 2.79 started | 2.82 lookup (26 ms) | 2.84 connected | 2.86 answer HTTP/1.1 301
+mlock 1 MB 3.682 ok, wired 3756 MB
+use 3.704 1000 MB in 25.491 s, 0 pages wrong
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+clang: error: no such file or directory: 'memnow.c'
+exit 1
+JOB new j2 fill 25713 compile 1030 all 26743 ms
+HOST new-j3 first use of a page 1.40 us, arithmetic 37 ms
+ROW hfs-new-j3     2.37 2.48 2.36 | guest: start 1.929655 process-1 1.502957 init 1.647104 mounted 1.931595 services 1.936851 data 1.969939 net 2.045 agent start 1.973198 listen 1.976575 now 1.980665
+kcboot: kext list 222462 bytes, was 4326396 (37 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.634 pmap_initialized | 0.795 kernproc | 0.856 gIOCatalogue | 0.902 kernelcache_uuid_valid | 1.093 real_ncpus | 1.094 real_ncpus | 1.627 nbuf_headers | 1.865 rootdev | 1.867 rootvp | 1.888 rootvnode | 
+AFTER new-j3 3.26 mlock 1 MB 2.856 ok, wired 3755 MB | 3.29 started | 3.31 lookup (23 ms) | 3.33 connected | 3.35 answer HTTP/1.1 301
+AFTER new-j3 3.26 mlock 1 MB 2.856 ok, wired 3755 MB | 3.29 started | 3.31 lookup (23 ms) | 3.33 connected | 3.35 answer HTTP/1.1 301
+mlock 1 MB 4.198 ok, wired 3756 MB
+use 4.217 1000 MB in 25.393 s, 0 pages wrong
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+clang: error: no such file or directory: 'memnow.c'
+exit 1
+JOB new j3 fill 25604 compile 1050 all 26654 ms
+HOST new+blocks+made-j3 first use of a page 1.47 us, arithmetic 40 ms
+ROW hfs-new+blocks+made-j3 11.92 12.87 12.61 | guest: start 8.831970 process-1 6.510630 init 7.347534 mounted 8.832459 services 8.835054 data 9.594127 net 9.732 agent start 9.596501 listen 9.597316 now 9.602595
+kcboot: kext list 222462 bytes, was 4326396 (810 ms)
+kcboot: no __LINKEDIT in memory (835 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+2.377 pmap_initialized | 3.080 kernproc | 3.091 gIOCatalogue | 3.098 kernelcache_uuid_valid | 3.157 real_ncpus | 7.077 nbuf_headers | 8.805 rootdev | 8.806 rootvp | 8.827 rootvnode | 
+AFTER new+blocks+made-j3 13.66 mlock 1 MB 11.337 ok, wired 3756 MB | 13.66 started | 13.68 lookup (19 ms) | 13.70 connected | 13.71 answer HTTP/1.1 301
+AFTER new+blocks+made-j3 13.66 mlock 1 MB 11.337 ok, wired 3756 MB | 13.66 started | 13.68 lookup (19 ms) | 13.70 connected | 13.71 answer HTTP/1.1 301
+mlock 1 MB 14.628 ok, wired 228 MB
+use 14.646 1000 MB in 36.089 s, 0 pages wrong
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+sed: memnow.c: No such file or directory
+clang: error: no such file or directory: 'memnow.c'
+exit 1
+JOB new+blocks+made j3 fill 36342 compile 1160 all 37502 ms
+uvm-vmm: no 2 MB page after 102 (3, 0x0; 776 ms), plain memory instead
+uvm-vmm: no 2 MB page after 104 (3, 0x0; 773 ms), plain memory instead
+uvm-vmm: no 2 MB page after 108 (3, 0x0; 735 ms), plain memory instead
+uvm-vmm: no 2 MB page after 108 (3, 0x0; 798 ms), plain memory instead
+uvm-vmm: no 2 MB page after 108 (3, 0x0; 781 ms), plain memory instead
+uvm-vmm: 128 blocks of memory in small pages, 7667 ms
+uvm-vmm: no 2 MB page after 108 (3, 0x0; 756 ms), plain memory instead
+uvm-vmm: no 2 MB page after 108 (3, 0x0; 885 ms), plain memory instead
+uvm-vmm: no 2 MB page after 108 (3, 0x0; 800 ms), plain memory instead
+uvm-vmm: no 2 MB page after 108 (3, 0x0; 746 ms), plain memory instead
+uvm-vmm: 256 blocks of memory in small pages, 8756 ms
+uvm-vmm: no 2 MB page after 109 (3, 0x0; 769 ms), plain memory instead
+uvm-vmm: no 2 MB page after 109 (3, 0x0; 747 ms), plain memory instead
+uvm-vmm: no 2 MB page after 118 (3, 0x0; 866 ms), plain memory instead
+uvm-vmm: no 2 MB page after 118 (3, 0x0; 815 ms), plain memory instead
+uvm-vmm: 384 blocks of memory in small pages, 11502 ms
+uvm-vmm: no 2 MB page after 119 (3, 0x0; 902 ms), plain memory instead
+uvm-vmm: no 2 MB page after 119 (3, 0x0; 907 ms), plain memory instead
+uvm-vmm: no 2 MB page after 119 (3, 0x0; 892 ms), plain memory instead
+uvm-vmm: no 2 MB page after 119 (3, 0x0; 913 ms), plain memory instead
+uvm-vmm: 512 blocks of memory in small pages, 11701 ms
+uvm-vmm: no 2 MB page after 119 (3, 0x0; 885 ms), plain memory instead
+uvm-vmm: no 2 MB page after 119 (3, 0x0; 924 ms), plain memory instead
+uvm-vmm: no 2 MB page after 119 (3, 0x0; 933 ms), plain memory instead
+uvm-vmm: no 2 MB page after 125 (3, 0x0; 882 ms), plain memory instead
+uvm-vmm: 640 blocks of memory in small pages, 12550 ms
+uvm-vmm: no 2 MB page after 125 (3, 0x0; 890 ms), plain memory instead
+uvm-vmm: no 2 MB page after 125 (3, 0x0; 890 ms), plain memory instead
+uvm-vmm: 128 blocks of memory made, 368 ms
+uvm-vmm: no 2 MB page after 142 (3, 0x0; 888 ms), plain memory instead
+uvm-vmm: no 2 MB page after 143 (3, 0x0; 724 ms), plain memory instead
+uvm-vmm: no 2 MB page after 143 (3, 0x0; 731 ms), plain memory instead
+uvm-vmm: no 2 MB page after 143 (3, 0x0; 827 ms), plain memory instead
+uvm-vmm: no 2 MB page after 143 (3, 0x0; 734 ms), plain memory instead
+uvm-vmm: 128 blocks of memory in small pages, 5703 ms
+uvm-vmm: no 2 MB page after 143 (3, 0x0; 893 ms), plain memory instead
+uvm-vmm: no 2 MB page after 144 (3, 0x0; 920 ms), plain memory instead
+uvm-vmm: no 2 MB page after 151 (3, 0x0; 759 ms), plain memory instead
+uvm-vmm: no 2 MB page after 151 (3, 0x0; 750 ms), plain memory instead
+uvm-vmm: no 2 MB page after 151 (3, 0x0; 838 ms), plain memory instead
+uvm-vmm: 256 blocks of memory in small pages, 12463 ms
+uvm-vmm: no 2 MB page after 151 (3, 0x0; 766 ms), plain memory instead
+uvm-vmm: no 2 MB page after 151 (3, 0x0; 765 ms), plain memory instead
+uvm-vmm: no 2 MB page after 151 (3, 0x0; 1009 ms), plain memory instead
+uvm-vmm: no 2 MB page after 151 (3, 0x0; 911 ms), plain memory instead
+uvm-vmm: 384 blocks of memory in small pages, 13399 ms
+uvm-vmm: no 2 MB page after 151 (3, 0x0; 895 ms), plain memory instead
+uvm-vmm: no 2 MB page after 151 (3, 0x0; 897 ms), plain memory instead
+uvm-vmm: no 2 MB page after 151 (3, 0x0; 894 ms), plain memory instead
+uvm-vmm: no 2 MB page after 151 (3, 0x0; 905 ms), plain memory instead
+uvm-vmm: 512 blocks of memory in small pages, 13532 ms
+uvm-vmm: no 2 MB page after 151 (3, 0x0; 880 ms), plain memory instead
+uvm-vmm: no 2 MB page after 151 (3, 0x0; 909 ms), plain memory instead
+uvm-vmm: no 2 MB page after 151 (3, 0x0; 891 ms), plain memory instead
+uvm-vmm: no 2 MB page after 151 (3, 0x0; 939 ms), plain memory instead
+uvm-vmm: 128 blocks of memory made, 166 ms
+uvm-vmm: no 2 MB page after 157 (3, 0x0; 831 ms), plain memory instead
+uvm-vmm: no 2 MB page after 158 (3, 0x0; 749 ms), plain memory instead
+uvm-vmm: no 2 MB page after 158 (3, 0x0; 949 ms), plain memory instead
+uvm-vmm: no 2 MB page after 159 (3, 0x0; 805 ms), plain memory instead
+uvm-vmm: 128 blocks of memory in small pages, 5140 ms
+uvm-vmm: no 2 MB page after 159 (3, 0x0; 755 ms), plain memory instead
+uvm-vmm: no 2 MB page after 159 (3, 0x0; 873 ms), plain memory instead
+uvm-vmm: no 2 MB page after 159 (3, 0x0; 746 ms), plain memory instead
+uvm-vmm: no 2 MB page after 161 (3, 0x0; 813 ms), plain memory instead
+uvm-vmm: 256 blocks of memory in small pages, 6740 ms
+uvm-vmm: no 2 MB page after 161 (3, 0x0; 760 ms), plain memory instead
+uvm-vmm: no 2 MB page after 161 (3, 0x0; 878 ms), plain memory instead
+uvm-vmm: no 2 MB page after 162 (3, 0x0; 978 ms), plain memory instead
+uvm-vmm: no 2 MB page after 162 (3, 0x0; 907 ms), plain memory instead
+uvm-vmm: 384 blocks of memory in small pages, 8446 ms
+uvm-vmm: no 2 MB page after 162 (3, 0x0; 969 ms), plain memory instead
+uvm-vmm: no 2 MB page after 162 (3, 0x0; 920 ms), plain memory instead
+uvm-vmm: no 2 MB page after 162 (3, 0x0; 923 ms), plain memory instead
+uvm-vmm: no 2 MB page after 162 (3, 0x0; 887 ms), plain memory instead
+uvm-vmm: 512 blocks of memory in small pages, 8587 ms
+uvm-vmm: no 2 MB page after 162 (3, 0x0; 1088 ms), plain memory instead
+uvm-vmm: no 2 MB page after 162 (3, 0x0; 886 ms), plain memory instead
+uvm-vmm: no 2 MB page after 162 (3, 0x0; 950 ms), plain memory instead
+uvm-vmm: no 2 MB page after 162 (3, 0x0; 949 ms), plain memory instead
+uvm-vmm: 640 blocks of memory in small pages, 8724 ms
+uvm-vmm: no 2 MB page after 162 (3, 0x0; 893 ms), plain memory instead
+HOST new+blocks-a1 first use of a page 1.34 us, arithmetic 36 ms
+ROW hfs-new+blocks-a1 1.09 1.11 0.96 | guest: start 0.702910 process-1 0.526060 init 0.608919 mounted 0.703411 services 0.704346 data 0.722949 net 0.807 agent start 0.724055 listen 0.725331 now 0.728075
+AFTER new+blocks-a1 1.75 mlock 1 MB 1.386 ok, wired 3755 MB | 1.76 started | 1.93 lookup (171 ms) | 1.95 connected | 1.97 answer HTTP/1.1 301 | 1.98 mlock 1 MB 1.615 ok, wired 3755 MB | 2.51 mlock 100 MB 1.619 ok, wired 3755 MB | 2.51 limit 6181 MB
+HOST new-a1 first use of a page 2.38 us, arithmetic 36 ms
+ROW hfs-new-a1     1.91 2.00 1.88 | guest: start 1.515542 process-1 1.091999 init 1.265104 mounted 1.517364 services 1.521567 data 1.556898 net 1.641 agent start 1.559865 listen 1.562927 now 1.567468
+AFTER new-a1 2.79 mlock 1 MB 2.447 ok, wired 3755 MB | 2.80 started | 2.82 lookup (20 ms) | 2.84 connected | 2.86 answer HTTP/1.1 301 | 2.90 mlock 1 MB 2.544 ok, wired 3755 MB | 5.24 mlock 100 MB 2.564 ok, wired 3755 MB | 5.25 limit 6181 MB | 27.98 use 4.909 1000 MB in 22.729 s, 0 pages wrong
+HOST new+blocks+made-b1 first use of a page 3.06 us, arithmetic 37 ms
+ROW hfs-new+blocks+made-b1 0.99 1.02 0.90 | guest: start 0.634596 process-1 0.467122 init 0.548908 mounted 0.635138 services 0.635999 data 0.653361 net 0.702 agent start 0.654459 listen 0.655636 now 0.660224
+AFTER new+blocks+made-b1 1.78 mlock 1 MB 1.441 ok, wired 3755 MB | 1.79 started | 1.80 lookup (18 ms) | 1.82 connected | 1.84 answer HTTP/1.1 301 | 1.85 mlock 1 MB 1.513 ok, wired 3755 MB | 2.31 mlock 100 MB 1.516 ok, wired 3755 MB | 2.32 limit 6181 MB
+HOST new+blocks+made-j1 first use of a page 1.67 us, arithmetic 38 ms
+ROW hfs-new+blocks+made-j1 14.96 14.99 14.71 | guest: start 7.939955 process-1 5.956190 init 6.815362 mounted 7.940499 services 7.941659 data 7.956058 net 8.043 agent start 7.958962 listen 7.960236 now 8.697315
+AFTER new+blocks+made-j1 16.35 mlock 1 MB 10.090 ok, wired 3756 MB | 16.36 started | 16.88 lookup (528 ms) | 16.90 connected | 16.92 answer HTTP/1.1 301
+JOB new+blocks+made j1 fill 35040 compile 1289 all 36330 ms
+HOST new+blocks+made-j2 first use of a page 1.62 us, arithmetic 38 ms
+ROW hfs-new+blocks+made-j2 16.10 16.23 15.75 | guest: start 10.824731 process-1 8.280776 init 9.202179 mounted 10.825305 services 10.826607 data 10.850809 net 10.973 agent start 10.853031 listen 10.859324 now 10.867607
+AFTER new+blocks+made-j2 17.06 mlock 1 MB 11.825 ok, wired 3756 MB | 17.07 started | 17.09 lookup (23 ms) | 17.13 connected | 17.15 answer HTTP/1.1 301
+JOB new+blocks+made j2 fill 33949 compile 1209 all 35158 ms
+HOST new-j2 first use of a page 1.62 us, arithmetic 36 ms
+ROW hfs-new-j2     1.92 2.02 1.88 | guest: start 1.457881 process-1 1.081914 init 1.208880 mounted 1.459551 services 1.463616 data 1.502791 net 1.580 agent start 1.507602 listen 1.514324 now 1.519939
+AFTER new-j2 2.78 mlock 1 MB 2.368 ok, wired 3755 MB | 2.79 started | 2.82 lookup (26 ms) | 2.84 connected | 2.86 answer HTTP/1.1 301
+JOB new j2 fill 25713 compile 1030 all 26743 ms
+HOST new-j3 first use of a page 1.40 us, arithmetic 37 ms
+ROW hfs-new-j3     2.37 2.48 2.36 | guest: start 1.929655 process-1 1.502957 init 1.647104 mounted 1.931595 services 1.936851 data 1.969939 net 2.045 agent start 1.973198 listen 1.976575 now 1.980665
+AFTER new-j3 3.26 mlock 1 MB 2.856 ok, wired 3755 MB | 3.29 started | 3.31 lookup (23 ms) | 3.33 connected | 3.35 answer HTTP/1.1 301
+JOB new j3 fill 25604 compile 1050 all 26654 ms
+HOST new+blocks+made-j3 first use of a page 1.47 us, arithmetic 40 ms
+ROW hfs-new+blocks+made-j3 11.92 12.87 12.61 | guest: start 8.831970 process-1 6.510630 init 7.347534 mounted 8.832459 services 8.835054 data 9.594127 net 9.732 agent start 9.596501 listen 9.597316 now 9.602595
+AFTER new+blocks+made-j3 13.66 mlock 1 MB 11.337 ok, wired 3756 MB | 13.66 started | 13.68 lookup (19 ms) | 13.70 connected | 13.71 answer HTTP/1.1 301
+JOB new+blocks+made j3 fill 36342 compile 1160 all 37502 ms
+[exit 0 after 590 s]

@@ -1,0 +1,291 @@
+== 549
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+make: `build/hostfs' is up to date.
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs made in 61 s:  "disk": {"volume": "21B2ED23-E366-8C1F-9EE3-37060DA6FB38", "disk": 2192080896, "files": 47447, "folders": 12729, "links": 6245, "hostBytes": 1992006765, "ownBytes": 25589630, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+-rw-------  1 runner  staff  2192080896 Dec 25 10:17 hfs/disk.img
+
+kit:
+total 129176
+-rw-r--r--  1 runner  staff        37 Dec 25 10:16 boot-uuid
+-rwxr-xr-x  1 runner  staff  66125824 Dec 25 10:16 boot.kc
+-rw-r--r--  1 runner  staff         0 Dec 25 10:16 serial.log
+-rw-r--r--  1 runner  staff        32 Dec 25 10:16 system-id
+-rw-r--r--  1 runner  staff         5 Dec 25 10:16 uvm-vmm.pid
+-rw-r--r--  1 runner  staff         0 Dec 25 10:16 vmm.err
+drwxr-xr-x  2 runner  staff        64 Dec 25 10:16 vsock
+HOST alone-1 first use of a page 1.36 us, arithmetic 36 ms
+HOST alone-2 first use of a page 1.32 us, arithmetic 37 ms
+HOST alone-3 first use of a page 1.35 us, arithmetic 36 ms
+HOST alone-4 first use of a page 1.39 us, arithmetic 36 ms
+HOST alone-5 first use of a page 1.36 us, arithmetic 36 ms
+HOST alone-6 first use of a page 1.36 us, arithmetic 36 ms
+HOST alone-7 first use of a page 1.40 us, arithmetic 36 ms
+CLASS not slow (36 ms)
+uvm-mem: 528 blocks of 2 MB in 3308 ms
+uvm-mem: ready
+PROOF uvm-mem-dirty, after a process
+uvm-vmm: no more memory from the keeper after 528 blocks (0x0)
+round 1: 528 blocks, 0 of them not empty
+uvm-vmm: no more memory from the keeper after 528 blocks (0x0)
+round 2: 528 blocks, 528 of them not empty
+KEPT NOT EMPTY: 2 rounds, at most 528 blocks
+uvm-mem: 528 blocks of 2 MB in 3308 ms
+uvm-mem: ready
+uvm-mem: 528 blocks back from 6691, cleared in 0 ms
+uvm-mem: 528 blocks back from 6692, cleared in 0 ms
+/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/trace.sh: line 144:  6604 Terminated: 15          sudo "$W/vmm/hv/build/${KEEPER:-uvm-mem}" "$1" > "$main/log/keeper.txt" 2>&1
+uvm-mem: 530 blocks of 2 MB in 2383 ms
+uvm-mem: ready
+356M	tools
+HOST new+kept-x13 first use of a page 2.43 us, arithmetic 39 ms
+ROW hfs-new+kept-x13 1.96 2.07 1.59 | guest: start 1.198339 process-1 0.727826 init 0.865071 mounted 1.199198 services 1.201261 data 1.246701 net 1.372 agent start 1.255983 listen 1.258083 now 1.262476
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: 182 ms for memory and 18 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+0.797 pmap_initialized | 0.868 kernproc | 0.878 gIOCatalogue | 0.904 kernelcache_uuid_valid | 1.019 real_ncpus | 1.023 real_ncpus | 1.171 nbuf_headers | 1.411 rootdev | 1.411 rootvp | 1.426 rootvnode | 
+AFTER new+kept-x13 3.16 mlock 1 MB 2.462 ok, wired 3755 MB | 3.18 started | 3.21 lookup (32 ms) | 3.27 connected | 3.34 answer HTTP/1.1 301
+AFTER new+kept-x13 3.16 mlock 1 MB 2.462 ok, wired 3755 MB | 3.18 started | 3.21 lookup (32 ms) | 3.27 connected | 3.34 answer HTTP/1.1 301
+mlock 1 MB 3.756 ok, wired 3755 MB
+use 3.757 1000 MB in 18.301 s, 0 pages wrong
+mlock 1 MB 28.743 ok, wired 231 MB
+use 28.743 1 MB in 0.000 s, 0 pages wrong
+exit 0
+JOB new+kept x13 fill 18667 compile 6635 all 25303 ms
+PROOF uvm-mem-dirty, after a VM
+uvm-vmm: no more memory from the keeper after 530 blocks (0x0)
+round 1: 530 blocks, 528 of them not empty
+KEPT NOT EMPTY: 1 rounds, at most 530 blocks
+uvm-mem: 530 blocks of 2 MB in 2383 ms
+uvm-mem: ready
+uvm-mem: 530 blocks back from 9971, cleared in 0 ms
+uvm-mem: 530 blocks back from 10759, cleared in 0 ms
+/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/trace.sh: line 141:  6840 Terminated: 15          sudo "$W/vmm/hv/build/${KEEPER:-uvm-mem}" "$1" > "$main/log/keeper.txt" 2>&1
+uvm-mem: 522 blocks of 2 MB in 3795 ms
+uvm-mem: ready
+PROOF uvm-mem, after a process
+uvm-vmm: no more memory from the keeper after 522 blocks (0x0)
+round 1: 522 blocks, 0 of them not empty
+uvm-vmm: no more memory from the keeper after 522 blocks (0x0)
+round 2: 522 blocks, 0 of them not empty
+KEPT empty each time: 2 rounds, at most 522 blocks
+uvm-mem: 522 blocks of 2 MB in 3795 ms
+uvm-mem: ready
+uvm-mem: 522 blocks back from 10912, cleared in 88 ms
+uvm-mem: 522 blocks back from 10914, cleared in 82 ms
+/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/trace.sh: line 144: 10765 Terminated: 15          sudo "$W/vmm/hv/build/${KEEPER:-uvm-mem}" "$1" > "$main/log/keeper.txt" 2>&1
+uvm-mem: 511 blocks of 2 MB in 1574 ms
+uvm-mem: ready
+HOST new+kept-x7 first use of a page 1.67 us, arithmetic 37 ms
+ROW hfs-new+kept-x7 2.23 2.41 2.20 | guest: start 1.729178 process-1 1.352275 init 1.569671 mounted 1.729787 services 1.731569 data 1.758485 net 1.926 agent start 1.761145 listen 1.773196 now 1.779155
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: 163 ms for memory and 33 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+0.550 pmap_initialized | 0.591 kernproc | 0.604 gIOCatalogue | 0.614 kernelcache_uuid_valid | 0.688 real_ncpus | 0.693 real_ncpus | 0.798 nbuf_headers | 1.759 rootdev | 1.759 rootvp | 1.799 rootvnode | 
+AFTER new+kept-x7 3.64 mlock 1 MB 3.191 ok, wired 3755 MB | 3.65 started | 3.67 lookup (22 ms) | 3.75 connected | 3.81 answer HTTP/1.1 301
+AFTER new+kept-x7 3.64 mlock 1 MB 3.191 ok, wired 3755 MB | 3.65 started | 3.67 lookup (22 ms) | 3.75 connected | 3.81 answer HTTP/1.1 301
+mlock 1 MB 4.328 ok, wired 3755 MB
+use 4.329 1000 MB in 13.531 s, 0 pages wrong
+mlock 1 MB 22.344 ok, wired 231 MB
+use 22.344 1 MB in 0.000 s, 0 pages wrong
+exit 0
+JOB new+kept x7 fill 13815 compile 4455 all 18271 ms
+PROOF uvm-mem, after a VM
+uvm-vmm: no more memory from the keeper after 511 blocks (0x0)
+round 1: 511 blocks, 0 of them not empty
+KEPT empty each time: 1 rounds, at most 511 blocks
+uvm-mem: 511 blocks of 2 MB in 1574 ms
+uvm-mem: ready
+uvm-mem: 511 blocks back from 11206, cleared in 1406 ms
+23310 symbols
+_clock_initialize_calendar: 1104 bytes
+  +0x67 call __rtc_nanotime_read
+  +0xb4 call _kernel_sysctlbyname
+  +0xec call __os_log_internal
+  +0x157 call __os_log_internal
+  +0x174 call _lck_ticket_lock
+  +0x226 call __os_log_internal
+  +0x38b call _lck_ticket_unlock
+_PEGetUTCTimeOfDay: 80 bytes
+_IOKitInitializeTime: 160 bytes
+  +0x1d call __ZN9IOService16resourceMatchingEPKcP12OSDictionary
+  +0x2d call __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken
+  +0x55 call __ZN9IOService16resourceMatchingEPKcP12OSDictionary
+  +0x65 call __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken
+  +0x8e jump _clock_initialize_calendar
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-549.sh: line 12: 11112 Terminated: 15          sudo "$W/vmm/hv/build/${KEEPER:-uvm-mem}" "$1" > "$main/log/keeper.txt" 2>&1
+uvm-mem: 488 blocks of 2 MB in 3635 ms
+uvm-mem: ready
+HOST new+kept-h1 first use of a page 2.24 us, arithmetic 40 ms
+ROW hfs-new+kept-h1 2.52 2.57 1.75 | guest: start 1.161760 process-1 0.907476 init 1.031932 mounted 1.162533 services 1.164031 data 1.188673 net 1.313 agent start 1.190590 listen 1.191803 now 1.197238
+kcboot: kext list 222462 bytes, was 4326396 (39 ms)
+kcboot: 433 ms for memory and 133 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+1.428 pmap_initialized | 1.499 kernproc | 1.518 gIOCatalogue | 1.541 kernelcache_uuid_valid | 1.633 real_ncpus | 1.637 real_ncpus | 1.740 nbuf_headers | 2.190 rootdev | 2.190 rootvp | 2.222 rootvnode | 
+AFTER new+kept-h1 3.53 mlock 1 MB 2.209 ok, wired 3755 MB | 3.54 started | 3.56 lookup (21 ms) | 3.62 connected | 3.68 answer HTTP/1.1 301
+AFTER new+kept-h1 3.53 mlock 1 MB 2.209 ok, wired 3755 MB | 3.54 started | 3.56 lookup (21 ms) | 3.62 connected | 3.68 answer HTTP/1.1 301
+HOST new+kept+slide+leaves-h1 first use of a page 1.42 us, arithmetic 38 ms
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 12347 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- "${FIRST:-/bin/sh}" -c true > "$dir/ready.json" 2> "$dir/ready.err"
+ROW hfs-new+kept+slide+leaves-h1 - - - | guest: agent 
+last lines of hfs-new+kept+slide+leaves-h1:
+virtio-sock: path too long
+
+ROW hfs-new+kept+slide+leaves-h1 - - - | guest: agent 
+HOST new+kept+slide+leaves-h2 first use of a page 1.48 us, arithmetic 37 ms
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 12462 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- "${FIRST:-/bin/sh}" -c true > "$dir/ready.json" 2> "$dir/ready.err"
+ROW hfs-new+kept+slide+leaves-h2 - - - | guest: agent 
+last lines of hfs-new+kept+slide+leaves-h2:
+virtio-sock: path too long
+
+ROW hfs-new+kept+slide+leaves-h2 - - - | guest: agent 
+HOST new+kept-h2 first use of a page 1.67 us, arithmetic 41 ms
+ROW hfs-new+kept-h2 1.71 1.76 1.59 | guest: start 1.246335 process-1 0.932651 init 1.090103 mounted 1.247022 services 1.248439 data 1.272045 net 1.386 agent start 1.274383 listen 1.278121 now 1.282924
+kcboot: kext list 222462 bytes, was 4326396 (58 ms)
+kcboot: 143 ms for memory and 15 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+0.608 pmap_initialized | 0.651 kernproc | 0.712 gIOCatalogue | 0.748 kernelcache_uuid_valid | 0.880 real_ncpus | 0.887 real_ncpus | 0.996 nbuf_headers | 1.342 rootdev | 1.342 rootvp | 1.359 rootvnode | 
+AFTER new+kept-h2 2.87 mlock 1 MB 2.438 ok, wired 3755 MB | 2.88 started | 2.92 lookup (40 ms) | 2.99 connected | 3.05 answer HTTP/1.1 301
+AFTER new+kept-h2 2.87 mlock 1 MB 2.438 ok, wired 3755 MB | 2.88 started | 2.92 lookup (40 ms) | 2.99 connected | 3.05 answer HTTP/1.1 301
+HOST new+kept-h3 first use of a page 1.92 us, arithmetic 40 ms
+ROW hfs-new+kept-h3 1.80 1.84 1.53 | guest: start 0.909848 process-1 0.717698 init 0.798020 mounted 0.910466 services 0.911738 data 0.933196 net 1.031 agent start 0.934168 listen 0.935975 now 0.938753
+kcboot: kext list 222462 bytes, was 4326396 (185 ms)
+kcboot: 432 ms for memory and 35 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (6 ms)
+kcboot: 125 kexts left out (0 ms)
+1.052 pmap_initialized | 1.115 kernproc | 1.128 gIOCatalogue | 1.142 kernelcache_uuid_valid | 1.221 real_ncpus | 1.224 real_ncpus | 1.313 nbuf_headers | 1.563 rootdev | 1.566 rootvp | 1.579 rootvnode | 
+AFTER new+kept-h3 3.08 mlock 1 MB 2.210 ok, wired 3755 MB | 3.09 started | 3.10 lookup (19 ms) | 3.17 connected | 3.23 answer HTTP/1.1 301
+AFTER new+kept-h3 3.08 mlock 1 MB 2.210 ok, wired 3755 MB | 3.09 started | 3.10 lookup (19 ms) | 3.17 connected | 3.23 answer HTTP/1.1 301
+HOST new+kept+slide+leaves-h3 first use of a page 1.59 us, arithmetic 37 ms
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 12961 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- "${FIRST:-/bin/sh}" -c true > "$dir/ready.json" 2> "$dir/ready.err"
+ROW hfs-new+kept+slide+leaves-h3 - - - | guest: agent 
+last lines of hfs-new+kept+slide+leaves-h3:
+virtio-sock: path too long
+
+ROW hfs-new+kept+slide+leaves-h3 - - - | guest: agent 
+HOST new+kept+slide+leaves-h4 first use of a page 1.84 us, arithmetic 39 ms
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 13116 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- "${FIRST:-/bin/sh}" -c true > "$dir/ready.json" 2> "$dir/ready.err"
+ROW hfs-new+kept+slide+leaves-h4 - - - | guest: agent 
+last lines of hfs-new+kept+slide+leaves-h4:
+virtio-sock: path too long
+
+ROW hfs-new+kept+slide+leaves-h4 - - - | guest: agent 
+HOST new+kept-h4 first use of a page 1.69 us, arithmetic 38 ms
+ROW hfs-new+kept-h4 1.16 1.20 1.07 | guest: start 0.779641 process-1 0.593070 init 0.691800 mounted 0.780202 services 0.781341 data 0.802667 net 0.848 agent start 0.803584 listen 0.805029 now 0.808857
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: 126 ms for memory and 14 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+0.475 pmap_initialized | 0.508 kernproc | 0.518 gIOCatalogue | 0.529 kernelcache_uuid_valid | 0.590 real_ncpus | 0.594 real_ncpus | 0.741 nbuf_headers | 0.926 rootdev | 0.929 rootvp | 0.943 rootvnode | 
+AFTER new+kept-h4 1.95 mlock 1 MB 1.595 ok, wired 3755 MB | 1.95 started | 2.38 lookup (425 ms) | 2.44 connected | 2.50 answer HTTP/1.1 301
+AFTER new+kept-h4 1.95 mlock 1 MB 1.595 ok, wired 3755 MB | 1.95 started | 2.38 lookup (425 ms) | 2.44 connected | 2.50 answer HTTP/1.1 301
+HOST new+kept-h5 first use of a page 1.41 us, arithmetic 36 ms
+ROW hfs-new+kept-h5 1.16 1.30 1.18 | guest: start 0.767221 process-1 0.537745 init 0.649371 mounted 0.767902 services 0.783133 data 0.807567 net 1.025 agent start 0.808923 listen 0.810613 now 0.815755
+kcboot: kext list 222462 bytes, was 4326396 (49 ms)
+kcboot: 128 ms for memory and 9 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+0.431 pmap_initialized | 0.472 kernproc | 0.480 gIOCatalogue | 0.491 kernelcache_uuid_valid | 0.560 real_ncpus | 0.563 real_ncpus | 0.651 nbuf_headers | 0.869 rootdev | 0.869 rootvp | 0.883 rootvnode | 
+AFTER new+kept-h5 3.17 mlock 1 MB 2.829 ok, wired 3755 MB | 3.18 started | 3.21 lookup (28 ms) | 3.28 connected | 3.34 answer HTTP/1.1 301
+AFTER new+kept-h5 3.17 mlock 1 MB 2.829 ok, wired 3755 MB | 3.18 started | 3.21 lookup (28 ms) | 3.28 connected | 3.34 answer HTTP/1.1 301
+HOST new+kept+slide+leaves-h5 first use of a page 2.16 us, arithmetic 38 ms
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 13651 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- "${FIRST:-/bin/sh}" -c true > "$dir/ready.json" 2> "$dir/ready.err"
+ROW hfs-new+kept+slide+leaves-h5 - - - | guest: agent 
+last lines of hfs-new+kept+slide+leaves-h5:
+virtio-sock: path too long
+
+ROW hfs-new+kept+slide+leaves-h5 - - - | guest: agent 
+ROW hfs-new+kept+slide+leaves-p 2.00 2.04 1.76 | guest: start 1.050873 process-1 0.779398 init 0.915418 mounted 1.051589 services 1.053683 data 1.079262 net 1.173 agent start 1.081131 listen 1.081972 now 1.084882
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: 1365 ms for memory and 341 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+1.096 pmap_initialized | 1.156 kernproc | 1.171 gIOCatalogue | 1.190 kernelcache_uuid_valid | 1.282 real_ncpus | 1.285 real_ncpus | 1.399 nbuf_headers | 1.669 rootdev | 1.669 rootvp | 1.691 rootvnode | 
+ROW hfs-new+kept+slide+leaves-p 2.00 2.04 1.76 | guest: start 1.050873 process-1 0.779398 init 0.915418 mounted 1.051589 services 1.053683 data 1.079262 net 1.173 agent start 1.081131 listen 1.081972 now 1.084882
+-rw-r--r--  1 runner  staff  67149 Dec 25 10:25 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-new+kept+slide+leaves-p.prof.json.gz
+-rw-r--r--  1 runner  staff   1144 Dec 25 10:25 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-new+kept+slide+leaves-p.txt
+   1 kcboot: 105 ms for memory and 8 ms for the file, all threads together
+   1 kcboot: 126 ms for memory and 14 ms for the file, all threads together
+   1 kcboot: 128 ms for memory and 9 ms for the file, all threads together
+   1 kcboot: 135 ms for memory and 18 ms for the file, all threads together
+   1 kcboot: 1365 ms for memory and 341 ms for the file, all threads together
+   1 kcboot: 137 ms for memory and 14 ms for the file, all threads together
+   1 kcboot: 139 ms for memory and 15 ms for the file, all threads together
+   1 kcboot: 141 ms for memory and 12 ms for the file, all threads together
+   1 kcboot: 143 ms for memory and 15 ms for the file, all threads together
+   1 kcboot: 147 ms for memory and 13 ms for the file, all threads together
+   1 kcboot: 163 ms for memory and 33 ms for the file, all threads together
+   1 kcboot: 164 ms for memory and 17 ms for the file, all threads together
+   1 kcboot: 175 ms for memory and 19 ms for the file, all threads together
+   1 kcboot: 182 ms for memory and 18 ms for the file, all threads together
+   1 kcboot: 207 ms for memory and 20 ms for the file, all threads together
+   1 kcboot: 432 ms for memory and 35 ms for the file, all threads together
+   1 kcboot: 433 ms for memory and 133 ms for the file, all threads together
+   1 kcboot: 98 ms for memory and 8 ms for the file, all threads together
+   1 kcboot: slide of the kexts' headers found 1 times with 1 arguments, taken out
+   5 kcboot: the kernel asks the clock's driver for the time
+   8 kcboot: the kernel asks the clock's driver for the time: no single call
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-549.sh: line 13: 11989 Terminated: 15          sudo "$W/vmm/hv/build/${KEEPER:-uvm-mem}" "$1" > "$main/log/keeper.txt" 2>&1
+HOST alone-1 first use of a page 1.36 us, arithmetic 36 ms
+HOST alone-2 first use of a page 1.32 us, arithmetic 37 ms
+HOST alone-3 first use of a page 1.35 us, arithmetic 36 ms
+HOST alone-4 first use of a page 1.39 us, arithmetic 36 ms
+HOST alone-5 first use of a page 1.36 us, arithmetic 36 ms
+HOST alone-6 first use of a page 1.36 us, arithmetic 36 ms
+HOST alone-7 first use of a page 1.40 us, arithmetic 36 ms
+CLASS not slow (36 ms)
+PROOF uvm-mem-dirty, after a process
+round 1: 528 blocks, 0 of them not empty
+round 2: 528 blocks, 528 of them not empty
+KEPT NOT EMPTY: 2 rounds, at most 528 blocks
+HOST new+kept-x13 first use of a page 2.43 us, arithmetic 39 ms
+ROW hfs-new+kept-x13 1.96 2.07 1.59 | guest: start 1.198339 process-1 0.727826 init 0.865071 mounted 1.199198 services 1.201261 data 1.246701 net 1.372 agent start 1.255983 listen 1.258083 now 1.262476
+AFTER new+kept-x13 3.16 mlock 1 MB 2.462 ok, wired 3755 MB | 3.18 started | 3.21 lookup (32 ms) | 3.27 connected | 3.34 answer HTTP/1.1 301
+JOB new+kept x13 fill 18667 compile 6635 all 25303 ms
+PROOF uvm-mem-dirty, after a VM
+round 1: 530 blocks, 528 of them not empty
+KEPT NOT EMPTY: 1 rounds, at most 530 blocks
+PROOF uvm-mem, after a process
+round 1: 522 blocks, 0 of them not empty
+round 2: 522 blocks, 0 of them not empty
+KEPT empty each time: 2 rounds, at most 522 blocks
+HOST new+kept-x7 first use of a page 1.67 us, arithmetic 37 ms
+ROW hfs-new+kept-x7 2.23 2.41 2.20 | guest: start 1.729178 process-1 1.352275 init 1.569671 mounted 1.729787 services 1.731569 data 1.758485 net 1.926 agent start 1.761145 listen 1.773196 now 1.779155
+AFTER new+kept-x7 3.64 mlock 1 MB 3.191 ok, wired 3755 MB | 3.65 started | 3.67 lookup (22 ms) | 3.75 connected | 3.81 answer HTTP/1.1 301
+JOB new+kept x7 fill 13815 compile 4455 all 18271 ms
+PROOF uvm-mem, after a VM
+round 1: 511 blocks, 0 of them not empty
+KEPT empty each time: 1 rounds, at most 511 blocks
+HOST new+kept-h1 first use of a page 2.24 us, arithmetic 40 ms
+ROW hfs-new+kept-h1 2.52 2.57 1.75 | guest: start 1.161760 process-1 0.907476 init 1.031932 mounted 1.162533 services 1.164031 data 1.188673 net 1.313 agent start 1.190590 listen 1.191803 now 1.197238
+AFTER new+kept-h1 3.53 mlock 1 MB 2.209 ok, wired 3755 MB | 3.54 started | 3.56 lookup (21 ms) | 3.62 connected | 3.68 answer HTTP/1.1 301
+HOST new+kept+slide+leaves-h1 first use of a page 1.42 us, arithmetic 38 ms
+ROW hfs-new+kept+slide+leaves-h1 - - - | guest: agent 
+HOST new+kept+slide+leaves-h2 first use of a page 1.48 us, arithmetic 37 ms
+ROW hfs-new+kept+slide+leaves-h2 - - - | guest: agent 
+HOST new+kept-h2 first use of a page 1.67 us, arithmetic 41 ms
+ROW hfs-new+kept-h2 1.71 1.76 1.59 | guest: start 1.246335 process-1 0.932651 init 1.090103 mounted 1.247022 services 1.248439 data 1.272045 net 1.386 agent start 1.274383 listen 1.278121 now 1.282924
+AFTER new+kept-h2 2.87 mlock 1 MB 2.438 ok, wired 3755 MB | 2.88 started | 2.92 lookup (40 ms) | 2.99 connected | 3.05 answer HTTP/1.1 301
+HOST new+kept-h3 first use of a page 1.92 us, arithmetic 40 ms
+ROW hfs-new+kept-h3 1.80 1.84 1.53 | guest: start 0.909848 process-1 0.717698 init 0.798020 mounted 0.910466 services 0.911738 data 0.933196 net 1.031 agent start 0.934168 listen 0.935975 now 0.938753
+AFTER new+kept-h3 3.08 mlock 1 MB 2.210 ok, wired 3755 MB | 3.09 started | 3.10 lookup (19 ms) | 3.17 connected | 3.23 answer HTTP/1.1 301
+HOST new+kept+slide+leaves-h3 first use of a page 1.59 us, arithmetic 37 ms
+ROW hfs-new+kept+slide+leaves-h3 - - - | guest: agent 
+HOST new+kept+slide+leaves-h4 first use of a page 1.84 us, arithmetic 39 ms
+ROW hfs-new+kept+slide+leaves-h4 - - - | guest: agent 
+HOST new+kept-h4 first use of a page 1.69 us, arithmetic 38 ms
+ROW hfs-new+kept-h4 1.16 1.20 1.07 | guest: start 0.779641 process-1 0.593070 init 0.691800 mounted 0.780202 services 0.781341 data 0.802667 net 0.848 agent start 0.803584 listen 0.805029 now 0.808857
+AFTER new+kept-h4 1.95 mlock 1 MB 1.595 ok, wired 3755 MB | 1.95 started | 2.38 lookup (425 ms) | 2.44 connected | 2.50 answer HTTP/1.1 301
+HOST new+kept-h5 first use of a page 1.41 us, arithmetic 36 ms
+ROW hfs-new+kept-h5 1.16 1.30 1.18 | guest: start 0.767221 process-1 0.537745 init 0.649371 mounted 0.767902 services 0.783133 data 0.807567 net 1.025 agent start 0.808923 listen 0.810613 now 0.815755
+AFTER new+kept-h5 3.17 mlock 1 MB 2.829 ok, wired 3755 MB | 3.18 started | 3.21 lookup (28 ms) | 3.28 connected | 3.34 answer HTTP/1.1 301
+HOST new+kept+slide+leaves-h5 first use of a page 2.16 us, arithmetic 38 ms
+ROW hfs-new+kept+slide+leaves-h5 - - - | guest: agent 
+ROW hfs-new+kept+slide+leaves-p 2.00 2.04 1.76 | guest: start 1.050873 process-1 0.779398 init 0.915418 mounted 1.051589 services 1.053683 data 1.079262 net 1.173 agent start 1.081131 listen 1.081972 now 1.084882
+[exit 0 after 584 s]

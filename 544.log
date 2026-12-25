@@ -1,0 +1,67 @@
+== 544
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+uvm-mem: 512 blocks of 2 MB in 162 ms
+uvm-mem: ready
+ROW hfs-new+kept-p 1.41 1.45 1.21 | guest: start 0.870916 process-1 0.651929 init 0.745028 mounted 0.871514 services 0.873031 data 0.898239 net 0.951 agent start 0.899192 listen 0.900880 now 0.903903
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.646 pmap_initialized | 0.701 kernproc | 0.715 gIOCatalogue | 0.724 kernelcache_uuid_valid | 0.799 real_ncpus | 0.807 real_ncpus | 0.911 nbuf_headers | 1.133 rootdev | 1.133 rootvp | 1.148 rootvnode | 
+ROW hfs-new+kept-p 1.41 1.45 1.21 | guest: start 0.870916 process-1 0.651929 init 0.745028 mounted 0.871514 services 0.873031 data 0.898239 net 0.951 agent start 0.899192 listen 0.900880 now 0.903903
+-rw-r--r--  1 runner  staff  62412 Dec 25 09:10 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-new+kept-p.prof.json.gz
+-rw-r--r--  1 runner  staff   1093 Dec 25 09:10 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-new+kept-p.txt
+ROW hfs-new+kept-k 2.46 2.56 2.34 | guest: start 1.876326 process-1 1.380923 init 1.642469 mounted 1.877767 services 1.880152 data 1.906321 net 2.006 agent start 1.907993 listen 1.908870 now 1.914883
+kcboot: kext list 222462 bytes, was 4326396 (69 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (3 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.699 pmap_initialized | 1.213 kernproc | 1.231 gIOCatalogue | 1.244 kernelcache_uuid_valid | 1.350 real_ncpus | 1.357 real_ncpus | 1.495 nbuf_headers | 1.878 rootdev | 1.878 rootvp | 1.926 rootvnode | 
+-rw-r--r--  1 runner  staff  6224816 Dec 25 09:10 vm-hfs-new+kept-k/kt
+ROW hfs-new+kept-k 2.46 2.56 2.34 | guest: start 1.876326 process-1 1.380923 init 1.642469 mounted 1.877767 services 1.880152 data 1.906321 net 2.006 agent start 1.907993 listen 1.908870 now 1.914883
+-rw-r--r--  1 runner  staff  395492 Dec 25 09:10 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-new+kept-k.kt.xz
+-rw-r--r--  1 runner  staff    1093 Dec 25 09:10 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-new+kept-k.txt
+after 830: 3 ((os/kern) no space available), took 1307.0 ms
+HOST new+kept-d1 first use of a page 2.07 us, arithmetic 44 ms
+ROW hfs-new+kept-d1 1.38 1.43 1.16 | guest: start 0.885465 process-1 0.657758 init 0.773003 mounted 0.886179 services 0.887577 data 0.908091 net 1.036 agent start 0.909814 listen 0.911317 now 0.913788
+AFTER new+kept-d1 2.34 mlock 1 MB 1.871 ok, wired 3755 MB | 2.35 started | 2.37 lookup (26 ms) | 2.39 connected | 2.41 answer HTTP/1.1 301
+HOST new-d1 first use of a page 1.66 us, arithmetic 42 ms
+ROW hfs-new-d1     2.43 2.52 2.24 | guest: start 1.842934 process-1 1.246518 init 1.435083 mounted 1.845279 services 1.850781 data 1.894625 net 1.978 agent start 1.897785 listen 1.905351 now 1.909046
+AFTER new-d1 3.57 mlock 1 MB 3.041 ok, wired 3755 MB | 3.60 started | 3.63 lookup (33 ms) | 3.66 connected | 3.68 answer HTTP/1.1 301
+HOST new-d2 first use of a page 1.97 us, arithmetic 42 ms
+ROW hfs-new-d2     2.19 2.27 2.14 | guest: start 1.708986 process-1 1.239362 init 1.422961 mounted 1.710774 services 1.715447 data 1.752165 net 1.820 agent start 1.759717 listen 1.764437 now 1.767174
+AFTER new-d2 3.34 mlock 1 MB 2.909 ok, wired 3755 MB | 3.36 started | 3.39 lookup (28 ms) | 3.42 connected | 3.44 answer HTTP/1.1 301
+HOST new+kept-d2 first use of a page 1.89 us, arithmetic 44 ms
+ROW hfs-new+kept-d2 1.11 1.14 1.00 | guest: start 0.717654 process-1 0.540933 init 0.621628 mounted 0.718310 services 0.720116 data 0.738671 net 0.832 agent start 0.741854 listen 0.744326 now 0.748072
+AFTER new+kept-d2 1.90 mlock 1 MB 1.541 ok, wired 3755 MB | 1.91 started | 2.08 lookup (167 ms) | 2.10 connected | 2.12 answer HTTP/1.1 301
+HOST new+kept-d3 first use of a page 1.67 us, arithmetic 43 ms
+ROW hfs-new+kept-d3 1.14 1.18 1.06 | guest: start 0.772082 process-1 0.554932 init 0.668804 mounted 0.772731 services 0.776112 data 0.798063 net 0.896 agent start 0.799158 listen 0.800455 now 0.804748
+AFTER new+kept-d3 2.05 mlock 1 MB 1.703 ok, wired 3755 MB | 2.05 started | 2.08 lookup (23 ms) | 2.10 connected | 2.12 answer HTTP/1.1 301
+HOST new-d3 first use of a page 1.63 us, arithmetic 43 ms
+ROW hfs-new-d3     2.42 2.52 2.39 | guest: start 1.955314 process-1 1.442702 init 1.625064 mounted 1.957094 services 1.962171 data 2.005194 net 2.122 agent start 2.011755 listen 2.015210 now 2.023182
+AFTER new-d3 3.45 mlock 1 MB 3.053 ok, wired 3755 MB | 3.47 started | 3.50 lookup (27 ms) | 3.53 connected | 3.55 answer HTTP/1.1 301
+HOST new+kept-j4 first use of a page 2.90 us, arithmetic 46 ms
+ROW hfs-new+kept-j4 2.49 2.63 2.26 | guest: start 1.064996 process-1 0.730092 init 0.876276 mounted 1.066430 services 1.068978 data 1.241787 net 1.359 agent start 1.243583 listen 1.246027 now 1.251065
+AFTER new+kept-j4 4.10 mlock 1 MB 2.862 ok, wired 3755 MB | 4.11 started | 4.15 lookup (39 ms) | 4.17 connected | 4.20 answer HTTP/1.1 301
+JOB new+kept j4 fill 12684 compile 10785 all 23469 ms
+HOST new-j4 first use of a page 2.73 us, arithmetic 49 ms
+ROW hfs-new-j4     3.60 3.77 3.11 | guest: start 2.366357 process-1 1.741505 init 1.944187 mounted 2.369545 services 2.376815 data 2.430356 net 2.561 agent start 2.437126 listen 2.443475 now 2.453104
+AFTER new-j4 4.97 mlock 1 MB 3.786 ok, wired 3755 MB | 5.00 started | 5.03 lookup (37 ms) | 5.06 connected | 5.08 answer HTTP/1.1 301
+JOB new j4 fill 51437 compile 11015 all 62453 ms
+HOST new+kept-j5 first use of a page 15.85 us, arithmetic 51 ms
+ROW hfs-new+kept-j5 2.97 3.09 2.60 | guest: start 2.005191 process-1 1.461473 init 1.809567 mounted 2.006017 services 2.008056 data 2.043984 net 2.239 agent start 2.065088 listen 2.066198 now 2.079132
+AFTER new+kept-j5 4.62 mlock 1 MB 3.719 ok, wired 3755 MB | 4.63 started | 4.67 lookup (44 ms) | 4.69 connected | 4.72 answer HTTP/1.1 301
+JOB new+kept j5 fill 19621 compile 6093 all 25715 ms
+HOST new-j5 first use of a page 3.48 us, arithmetic 59 ms
+ROW hfs-new-j5     2.80 2.94 2.75 | guest: start 2.208038 process-1 1.572038 init 1.784893 mounted 2.215372 services 2.226661 data 2.286511 net 2.409 agent start 2.291208 listen 2.297776 now 2.305388
+AFTER new-j5 4.17 mlock 1 MB 3.677 ok, wired 3755 MB | 4.19 started | 4.22 lookup (37 ms) | 4.25 connected | 4.27 answer HTTP/1.1 301
+JOB new j5 fill 39848 compile 6035 all 45884 ms
+HOST new+kept-j6 first use of a page 2.29 us, arithmetic 45 ms
+ROW hfs-new+kept-j6 1.46 1.53 1.32 | guest: start 0.907069 process-1 0.662329 init 0.788912 mounted 0.907932 services 0.909797 data 0.934853 net 1.003 agent start 0.936919 listen 0.938919 now 0.944719
+AFTER new+kept-j6 2.48 mlock 1 MB 1.969 ok, wired 3755 MB | 2.49 started | 2.51 lookup (24 ms) | 2.53 connected | 2.55 answer HTTP/1.1 301
+JOB new+kept j6 fill 8533 compile 6685 all 15219 ms
+after 830: 3 ((os/kern) no space available), took 2574.2 ms
+ROW hfs-new+kept-p 1.41 1.45 1.21 | guest: start 0.870916 process-1 0.651929 init 0.745028 mounted 0.871514 services 0.873031 data 0.898239 net 0.951 agent start 0.899192 listen 0.900880 now 0.903903
+ROW hfs-new+kept-k 2.46 2.56 2.34 | guest: start 1.876326 process-1 1.380923 init 1.642469 mounted 1.877767 services 1.880152 data 1.906321 net 2.006 agent start 1.907993 listen 1.908870 now 1.914883
+[exit 0 after 190 s]

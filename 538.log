@@ -1,0 +1,16 @@
+hv_vm_create 0x0
+one block, lined up                                        0x0  [region +0 KB, 2048 KB, prot 3/7, share mode 8, wired 1, offset 0]
+its last 4 KB not executable: 0x0
+and executable again: 0x0
+its first 4 KB not executable: 0x0
+its first half read only: 0x0
+without its last 4 KB: 0x0
+without its first half: 0x0
+without the rest: 0x0
+four blocks in one call                                    0x0  [region +0 KB, 2048 KB, prot 3/7, share mode 8, wired 1, offset 0]
+4 KB of number 0 not executable: 0x0
+4 KB of number 1 not executable: 0x0
+4 KB of number 2 not executable: 0x0
+4 KB of number 3 not executable: 0x0
+hv_vm_destroy 0x0
+exit 0

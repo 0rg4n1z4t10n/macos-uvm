@@ -1,0 +1,42 @@
+== 539
+== 06:26:17 hvmap alias
+hv_vm_create 0x0
+mprotect rwx: 0
+mach_make_memory_entry_64: 0 ((os/kern) successful), 2048 KB
+mach_vm_map: 0 ((os/kern) successful)
+the second mapping has the same memory
+2048 KB of it, 1024 KB off                                 0x0  [region +0 KB, 2048 KB, prot 3/7, share mode 3, wired 0, offset 0]
+mprotect rwx: 0
+mach_make_memory_entry_64: 0 ((os/kern) successful), 2048 KB
+mach_vm_map: 0 ((os/kern) successful)
+the second mapping has the same memory
+1024 KB of it, 0 KB off                                    0x0  [region +0 KB, 2048 KB, prot 3/7, share mode 3, wired 0, offset 0]
+mprotect rwx: 0
+mach_make_memory_entry_64: 0 ((os/kern) successful), 2048 KB
+mach_vm_map: 0 ((os/kern) successful)
+the second mapping has the same memory
+2048 KB of it, 0 KB off                                    0x0  [region +0 KB, 2048 KB, prot 3/7, share mode 3, wired 0, offset 0]
+hv_vm_destroy 0x0
+exit 0
+== 06:26:26 hvmap refused
+hv_vm_create 0x0
+one block, 1 MB off                                        0xfae94001  [region +0 KB, 2048 KB, prot 3/7, share mode 8, wired 1, offset 0]
+plain memory there                                         0xfae94001  [region +0 KB, 2048 KB, prot 3/7, share mode 2, wired 0, offset 0]
+one block, 1 MB off                                        0xfae94001  [region +0 KB, 2048 KB, prot 3/7, share mode 8, wired 1, offset 0]
+plain memory in its place
+and mapped there                                           0xfae94001  [region +0 KB, 2048 KB, prot 3/7, share mode 2, wired 0, offset 0]
+hv_vm_destroy 0x0
+exit 0
+== 06:26:35 hvmap 4
+hv_vm_create 0x0
+one block with flags 4                                     0x0  [region +0 KB, 2048 KB, prot 3/7, share mode 8, wired 1, offset 0]
+in two parts: 0x0 0x0
+hv_vm_destroy 0x0
+exit 0
+== 06:26:44 hvmap 1
+hv_vm_create 0x0
+one block with flags 1                                     0x0  [region +0 KB, 2048 KB, prot 3/7, share mode 8, wired 1, offset 0]
+in two parts: 0x0 0x0
+hv_vm_destroy 0x0
+exit 0
+[exit 0 after 41 s]

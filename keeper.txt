@@ -1,0 +1,8 @@
+uvm-mem: 488 blocks of 2 MB in 3635 ms
+uvm-mem: ready
+uvm-mem: 64 blocks back from 12108, cleared in 148 ms
+uvm-mem: 96 blocks back from 12586, cleared in 127 ms
+uvm-mem: 64 blocks back from 12890, cleared in 158 ms
+uvm-mem: 96 blocks back from 13438, cleared in 128 ms
+uvm-mem: 64 blocks back from 13575, cleared in 175 ms
+uvm-mem: 64 blocks back from 16927, cleared in 156 ms

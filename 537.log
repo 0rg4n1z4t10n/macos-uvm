@@ -1,0 +1,34 @@
+== 537
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+make: `build/hostfs' is up to date.
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs made in 48 s:  "disk": {"volume": "BB31D328-3A55-855A-8EFD-E138941D6F6C", "disk": 2192080896, "files": 47447, "folders": 12729, "links": 6245, "hostBytes": 1992006765, "ownBytes": 25589630, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+-rw-------  1 runner  staff  2192080896 Dec 25 05:59 hfs/disk.img
+
+kit:
+total 129176
+-rw-r--r--  1 runner  staff        37 Dec 25 05:59 boot-uuid
+-rwxr-xr-x  1 runner  staff  66125824 Dec 25 05:59 boot.kc
+-rw-r--r--  1 runner  staff         0 Dec 25 05:59 serial.log
+-rw-r--r--  1 runner  staff        32 Dec 25 05:59 system-id
+-rw-r--r--  1 runner  staff         5 Dec 25 05:59 uvm-vmm.pid
+-rw-r--r--  1 runner  staff         0 Dec 25 05:59 vmm.err
+drwxr-xr-x  2 runner  staff        64 Dec 25 05:59 vsock
+HOST new+blocks-a1 first use of a page 1.47 us, arithmetic 42 ms
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23:  6135 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- "${FIRST:-/bin/sh}" -c true > "$dir/ready.json" 2> "$dir/ready.err"
+ROW hfs-new+blocks-a1 - - - | guest: agent 
+last lines of hfs-new+blocks-a1:
+
+ROW hfs-new+blocks-a1 - - - | guest: agent 
+HOST new-a1 first use of a page 1.43 us, arithmetic 39 ms
+ROW hfs-new-a1     2.18 2.28 2.16 | guest: start 1.779920 process-1 1.241036 init 1.422439 mounted 1.782133 services 1.788180 data 1.840842 net 1.945 agent start 1.843555 listen 1.847237 now 1.850203
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.578 pmap_initialized | 0.753 kernproc | 0.787 gIOCatalogue | 0.830 kernelcache_uuid_valid | 0.995 real_ncpus | 0.997 real_ncpus | 1.139 nbuf_headers | 1.535 rootdev | 1.538 rootvp | 1.563 rootvnode | 
+AFTER new-a1 3.29 mlock 1 MB 2.957 ok, wired 3755 MB | 3.30 started | 3.32 lookup (22 ms) | 3.34 connected | 3.37 answer HTTP/1.1 301 | 3.40 mlock 1 MB 3.056 ok, wired 3755 MB | 5.99 mlock 100 MB 3.072 ok, wired 3755 MB | 6.00 limit 6181 MB
+[exit 143 after 100 s]

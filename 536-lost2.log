@@ -1,0 +1,20 @@
+== 536
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+make: `build/hostfs' is up to date.
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs made in 66 s:  "disk": {"volume": "AA5564FF-7D73-8B73-B1E6-0447914BF55E", "disk": 2192080896, "files": 47447, "folders": 12729, "links": 6245, "hostBytes": 1992006765, "ownBytes": 25589630, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+-rw-------  1 runner  staff  2192080896 Dec 25 05:17 hfs/disk.img
+
+kit:
+total 129176
+-rw-r--r--  1 runner  staff        37 Dec 25 05:17 boot-uuid
+-rwxr-xr-x  1 runner  staff  66125824 Dec 25 05:17 boot.kc
+-rw-r--r--  1 runner  staff         0 Dec 25 05:17 serial.log
+-rw-r--r--  1 runner  staff        32 Dec 25 05:17 system-id
+-rw-r--r--  1 runner  staff         5 Dec 25 05:17 uvm-vmm.pid
+-rw-r--r--  1 runner  staff         0 Dec 25 05:17 vmm.err
+drwxr-xr-x  2 runner  staff        64 Dec 25 05:17 vsock
+HOST new+blocks-a1 first use of a page 1.58 us, arithmetic 41 ms

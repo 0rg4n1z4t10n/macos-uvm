@@ -1,0 +1,122 @@
+== 543
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+HOST new+blocks+made-l0 first use of a page 1.33 us, arithmetic 36 ms
+ROW hfs-new+blocks+made-l0 2.91 2.93 2.81 | guest: start 2.432611 process-1 2.276347 init 2.354932 mounted 2.433188 services 2.434266 data 2.448608 net 2.532 agent start 2.449796 listen 2.451492 now 2.453910
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.509 pmap_initialized | 0.694 kernproc | 0.702 gIOCatalogue | 0.712 kernelcache_uuid_valid | 1.300 real_ncpus | 1.300 real_ncpus | 2.409 nbuf_headers | 2.693 rootdev | 2.693 rootvp | 2.709 rootvnode | 
+AFTER new+blocks+made-l0 3.77 mlock 1 MB 3.314 ok, wired 3755 MB | 3.78 started | 3.79 lookup (18 ms) | 3.81 connected | 3.83 answer HTTP/1.1 301
+AFTER new+blocks+made-l0 3.77 mlock 1 MB 3.314 ok, wired 3755 MB | 3.78 started | 3.79 lookup (18 ms) | 3.81 connected | 3.83 answer HTTP/1.1 301
+HOST new-c1 first use of a page 1.53 us, arithmetic 36 ms
+ROW hfs-new-c1     1.82 1.89 1.73 | guest: start 1.422772 process-1 1.058424 init 1.189624 mounted 1.424278 services 1.428136 data 1.462489 net 1.540 agent start 1.465888 listen 1.469235 now 1.473557
+kcboot: kext list 222462 bytes, was 4326396 (21 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.566 pmap_initialized | 0.702 kernproc | 0.733 gIOCatalogue | 0.778 kernelcache_uuid_valid | 0.933 real_ncpus | 0.937 real_ncpus | 1.055 nbuf_headers | 1.363 rootdev | 1.369 rootvp | 1.396 rootvnode | 
+AFTER new-c1 2.65 mlock 1 MB 2.296 ok, wired 3755 MB | 2.68 started | 2.71 lookup (29 ms) | 2.73 connected | 2.75 answer HTTP/1.1 301
+AFTER new-c1 2.65 mlock 1 MB 2.296 ok, wired 3755 MB | 2.68 started | 2.71 lookup (29 ms) | 2.73 connected | 2.75 answer HTTP/1.1 301
+HOST new+blocks-c1 first use of a page 1.39 us, arithmetic 36 ms
+ROW hfs-new+blocks-c1 1.11 1.14 0.97 | guest: start 0.721650 process-1 0.520161 init 0.624877 mounted 0.722210 services 0.723443 data 0.738841 net 0.782 agent start 0.739787 listen 0.741301 now 0.745147
+kcboot: kext list 222462 bytes, was 4326396 (26 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.436 pmap_initialized | 0.472 kernproc | 0.479 gIOCatalogue | 0.489 kernelcache_uuid_valid | 0.538 real_ncpus | 0.542 real_ncpus | 0.616 nbuf_headers | 0.868 rootdev | 0.868 rootvp | 0.880 rootvnode | 
+AFTER new+blocks-c1 1.80 mlock 1 MB 1.439 ok, wired 3755 MB | 1.81 started | 2.73 lookup (918 ms) | 2.75 connected | 2.76 answer HTTP/1.1 301
+AFTER new+blocks-c1 1.80 mlock 1 MB 1.439 ok, wired 3755 MB | 1.81 started | 2.73 lookup (918 ms) | 2.75 connected | 2.76 answer HTTP/1.1 301
+HOST new+blocks+made-c1 first use of a page 1.60 us, arithmetic 36 ms
+ROW hfs-new+blocks+made-c1 3.09 3.12 3.00 | guest: start 2.444570 process-1 2.237724 init 2.330268 mounted 2.445220 services 2.447016 data 2.464498 net 2.628 agent start 2.465876 listen 2.467220 now 2.470209
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.726 pmap_initialized | 0.990 kernproc | 0.997 gIOCatalogue | 1.008 kernelcache_uuid_valid | 2.355 real_ncpus | 2.356 real_ncpus | 2.523 nbuf_headers | 2.836 rootdev | 2.839 rootvp | 2.856 rootvnode | 
+AFTER new+blocks+made-c1 3.94 mlock 1 MB 3.318 ok, wired 3755 MB | 3.95 started | 3.97 lookup (21 ms) | 3.99 connected | 4.01 answer HTTP/1.1 301
+AFTER new+blocks+made-c1 3.94 mlock 1 MB 3.318 ok, wired 3755 MB | 3.95 started | 3.97 lookup (21 ms) | 3.99 connected | 4.01 answer HTTP/1.1 301
+HOST new+blocks+made+rest500-c1 first use of a page 1.54 us, arithmetic 36 ms
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 36477 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- "${FIRST:-/bin/sh}" -c true > "$dir/ready.json" 2> "$dir/ready.err"
+ROW hfs-new+blocks+made+rest500-c1 - - - | guest: agent 
+last lines of hfs-new+blocks+made+rest500-c1:
+virtio-sock: path too long
+
+ROW hfs-new+blocks+made+rest500-c1 - - - | guest: agent 
+HOST new+blocks-c2 first use of a page 1.60 us, arithmetic 36 ms
+ROW hfs-new+blocks-c2 1.04 1.08 0.96 | guest: start 0.687727 process-1 0.508894 init 0.598903 mounted 0.688373 services 0.689537 data 0.706887 net 0.750 agent start 0.707836 listen 0.708947 now 0.711314
+kcboot: kext list 222462 bytes, was 4326396 (26 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.408 pmap_initialized | 0.445 kernproc | 0.450 gIOCatalogue | 0.459 kernelcache_uuid_valid | 0.512 real_ncpus | 0.515 real_ncpus | 0.628 nbuf_headers | 0.830 rootdev | 0.830 rootvp | 0.841 rootvnode | 
+AFTER new+blocks-c2 1.77 mlock 1 MB 1.428 ok, wired 3755 MB | 1.77 started | 1.79 lookup (16 ms) | 1.81 connected | 1.83 answer HTTP/1.1 301
+AFTER new+blocks-c2 1.77 mlock 1 MB 1.428 ok, wired 3755 MB | 1.77 started | 1.79 lookup (16 ms) | 1.81 connected | 1.83 answer HTTP/1.1 301
+HOST new+blocks+made-c2 first use of a page 1.71 us, arithmetic 36 ms
+ROW hfs-new+blocks+made-c2 4.80 5.06 4.94 | guest: start 4.104696 process-1 3.519166 init 3.763941 mounted 4.106080 services 4.110194 data 4.165398 net 4.589 agent start 4.169300 listen 4.173503 now 4.191102
+kcboot: kext list 222462 bytes, was 4326396 (35 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (181 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.666 pmap_initialized | 0.840 kernproc | 0.852 gIOCatalogue | 0.863 kernelcache_uuid_valid | 1.133 real_ncpus | 3.665 nbuf_headers | 4.058 rootdev | 4.061 rootvp | 4.119 rootvnode | 
+AFTER new+blocks+made-c2 5.94 mlock 1 MB 5.335 ok, wired 3755 MB | 5.95 started | 5.97 lookup (18 ms) | 5.99 connected | 6.01 answer HTTP/1.1 301
+AFTER new+blocks+made-c2 5.94 mlock 1 MB 5.335 ok, wired 3755 MB | 5.95 started | 5.97 lookup (18 ms) | 5.99 connected | 6.01 answer HTTP/1.1 301
+HOST new+blocks+made+rest500-c2 first use of a page 1.60 us, arithmetic 36 ms
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 37189 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- "${FIRST:-/bin/sh}" -c true > "$dir/ready.json" 2> "$dir/ready.err"
+ROW hfs-new+blocks+made+rest500-c2 - - - | guest: agent 
+last lines of hfs-new+blocks+made+rest500-c2:
+virtio-sock: path too long
+
+ROW hfs-new+blocks+made+rest500-c2 - - - | guest: agent 
+HOST new-c2 first use of a page 1.39 us, arithmetic 36 ms
+ROW hfs-new-c2     1.90 2.00 1.88 | guest: start 1.492451 process-1 1.079749 init 1.228138 mounted 1.494463 services 1.499128 data 1.534102 net 1.624 agent start 1.538488 listen 1.541999 now 1.548311
+kcboot: kext list 222462 bytes, was 4326396 (22 ms)
+kcboot: no __LINKEDIT in memory (6 ms)
+kcboot: 125 kexts left out (5 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.574 pmap_initialized | 0.738 kernproc | 0.771 gIOCatalogue | 0.811 kernelcache_uuid_valid | 0.959 real_ncpus | 0.963 real_ncpus | 1.081 nbuf_headers | 1.399 rootdev | 1.400 rootvp | 1.424 rootvnode | 
+AFTER new-c2 2.77 mlock 1 MB 2.420 ok, wired 3755 MB | 2.80 started | 2.82 lookup (22 ms) | 2.85 connected | 2.87 answer HTTP/1.1 301
+AFTER new-c2 2.77 mlock 1 MB 2.420 ok, wired 3755 MB | 2.80 started | 2.82 lookup (22 ms) | 2.85 connected | 2.87 answer HTTP/1.1 301
+HOST new+blocks+made-c3 first use of a page 1.64 us, arithmetic 36 ms
+ROW hfs-new+blocks+made-c3 3.60 3.68 3.57 | guest: start 2.996856 process-1 2.800685 init 2.882466 mounted 2.998365 services 3.001502 data 3.026146 net 3.134 agent start 3.028762 listen 3.029931 now 3.039852
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.630 pmap_initialized | 0.891 kernproc | 0.899 gIOCatalogue | 0.909 kernelcache_uuid_valid | 1.520 real_ncpus | 1.522 real_ncpus | 3.007 nbuf_headers | 3.342 rootdev | 3.342 rootvp | 3.359 rootvnode | 
+AFTER new+blocks+made-c3 4.48 mlock 1 MB 3.920 ok, wired 3755 MB | 4.49 started | 4.51 lookup (18 ms) | 4.53 connected | 4.55 answer HTTP/1.1 301
+AFTER new+blocks+made-c3 4.48 mlock 1 MB 3.920 ok, wired 3755 MB | 4.49 started | 4.51 lookup (18 ms) | 4.53 connected | 4.55 answer HTTP/1.1 301
+HOST new+blocks+made+rest500-c3 first use of a page 1.77 us, arithmetic 36 ms
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 37802 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- "${FIRST:-/bin/sh}" -c true > "$dir/ready.json" 2> "$dir/ready.err"
+ROW hfs-new+blocks+made+rest500-c3 - - - | guest: agent 
+last lines of hfs-new+blocks+made+rest500-c3:
+virtio-sock: path too long
+
+ROW hfs-new+blocks+made+rest500-c3 - - - | guest: agent 
+HOST new-c3 first use of a page 1.76 us, arithmetic 36 ms
+ROW hfs-new-c3     1.90 1.97 1.86 | guest: start 1.501302 process-1 1.071490 init 1.224316 mounted 1.503014 services 1.507752 data 1.538947 net 1.620 agent start 1.542303 listen 1.547485 now 1.552799
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (8 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.579 pmap_initialized | 0.721 kernproc | 0.763 gIOCatalogue | 0.809 kernelcache_uuid_valid | 0.969 real_ncpus | 0.972 real_ncpus | 1.099 nbuf_headers | 1.389 rootdev | 1.390 rootvp | 1.410 rootvnode | 
+AFTER new-c3 2.74 mlock 1 MB 2.385 ok, wired 3755 MB | 2.76 started | 2.78 lookup (23 ms) | 2.80 connected | 2.82 answer HTTP/1.1 301
+AFTER new-c3 2.74 mlock 1 MB 2.385 ok, wired 3755 MB | 2.76 started | 2.78 lookup (23 ms) | 2.80 connected | 2.82 answer HTTP/1.1 301
+HOST new+blocks-c3 first use of a page 1.68 us, arithmetic 37 ms
+ROW hfs-new+blocks-c3 1.46 1.52 1.39 | guest: start 1.081178 process-1 0.687797 init 0.868651 mounted 1.082239 services 1.083536 data 1.106458 net 1.160 agent start 1.108035 listen 1.110411 now 1.114565
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.431 pmap_initialized | 0.467 kernproc | 0.479 gIOCatalogue | 0.490 kernelcache_uuid_valid | 0.546 real_ncpus | 0.595 real_ncpus | 0.787 nbuf_headers | 0.996 rootdev | 0.999 rootvp | 1.024 rootvnode | 
+AFTER new+blocks-c3 2.20 mlock 1 MB 1.849 ok, wired 3755 MB | 2.21 started | 2.23 lookup (18 ms) | 2.24 connected | 2.26 answer HTTP/1.1 301
+AFTER new+blocks-c3 2.20 mlock 1 MB 1.849 ok, wired 3755 MB | 2.21 started | 2.23 lookup (18 ms) | 2.24 connected | 2.26 answer HTTP/1.1 301
+HOST new+blocks+made+rest500-c4 first use of a page 1.79 us, arithmetic 36 ms
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 38401 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- "${FIRST:-/bin/sh}" -c true > "$dir/ready.json" 2> "$dir/ready.err"
+ROW hfs-new+blocks+made+rest500-c4 - - - | guest: agent 
+last lines of hfs-new+blocks+made+rest500-c4:
+virtio-sock: path too long
+
+ROW hfs-new+blocks+made+rest500-c4 - - - | guest: agent 
+HOST new-c4 first use of a page 1.57 us, arithmetic 36 ms
