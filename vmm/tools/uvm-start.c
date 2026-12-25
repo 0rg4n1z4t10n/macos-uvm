@@ -48,7 +48,7 @@ extern char **environ;
 
 static char here[1024], script[1100];
 static int start_dir = -1;
-static pid_t child, net_switch = -1;
+static pid_t child;
 
 static void
 fallback(char **argv)
@@ -152,80 +152,7 @@ now(void)
 	return (tv.tv_sec + tv.tv_usec / 1e6);
 }
 
-/* NET=user: the VM's network card on gvproxy as macos-uvm builds it (vmm/net/README.md), started here as this user, with
- * no way to the Mac's 127.0.0.1 through 192.168.127.254 and its port API behind a token the VM never sees. Its socket
- * is net.sock in the VM's folder; UVM_NET_LOCAL=1 in the environment opens the Mac and its networks to the VM. */
-static int
-start_switch(void)
-{
-	char gv[1200], token[65];
-	unsigned char raw[32];
-	FILE *f;
-	int fd;
-
-	snprintf(gv, sizeof(gv), "%s", env_or("UVM_GVPROXY", ""));
-	if (*gv == '\0') {
-		snprintf(gv, sizeof(gv), "%s/gvproxy", here);
-		if (access(gv, X_OK) != 0)
-			snprintf(gv, sizeof(gv), "%s/../net/build/gvproxy", here);
-	}
-	if (access(gv, X_OK) != 0) {
-		fprintf(stderr, "uvm-start: NET=user needs gvproxy (%s)\n", gv);
-		return (-1);
-	}
-	if ((fd = open("/dev/urandom", O_RDONLY)) < 0 || read(fd, raw, sizeof(raw)) != (ssize_t)sizeof(raw))
-		return (-1);
-	close(fd);
-	for (size_t i = 0; i < sizeof(raw); i++)
-		snprintf(token + 2 * i, 3, "%02x", raw[i]);
-	unlink("net.sock");
-	unlink("net.sock.vm");
-	if ((fd = open("net.token", O_WRONLY | O_CREAT | O_TRUNC, 0600)) < 0 || write(fd, token, 64) != 64)
-		return (-1);
-	close(fd);
-	if ((f = fopen("net.yaml", "w")) == NULL)
-		return (-1);
-	fprintf(f, "stack:\n  nat:\n    192.168.127.254: 192.0.2.1\napi-token-file: net.token\n");
-	fclose(f);
-	if ((net_switch = fork()) < 0)
-		return (-1);
-	if (net_switch == 0) {
-		if ((fd = open("net.log", O_WRONLY | O_CREAT | O_TRUNC, 0644)) >= 0) {
-			dup2(fd, 1);
-			dup2(fd, 2);
-		}
-		execl(gv, gv, "-config", "net.yaml", "-listen-vfkit", "unixgram://net.sock", (char *)NULL);
-		_exit(127);
-	}
-	return (0);
-}
-
-/* Waits up to 5 s for gvproxy's socket, which the VMM connects to as it sets up the card. */
-static int
-switch_ready(void)
-{
-	struct stat st;
-
-	for (int i = 0; i < 500; i++) {
-		if (stat("net.sock", &st) == 0 && S_ISSOCK(st.st_mode))
-			return (0);
-		if (waitpid(net_switch, NULL, WNOHANG) == net_switch)
-			break;
-		usleep(10000);
-	}
-	fprintf(stderr, "uvm-start: gvproxy didn't start (net.log)\n");
-	return (-1);
-}
-
-static void
-stop_switch(void)
-{
-	if (net_switch > 0) {
-		kill(net_switch, SIGTERM);
-		waitpid(net_switch, NULL, 0);
-		net_switch = -1;
-	}
-}
+#include "net_switch.c"
 
 static int
 supervise(pid_t pid, int efd, const char *sysid)
@@ -244,10 +171,10 @@ supervise(pid_t pid, int efd, const char *sysid)
 	(void)write(efd, line, strlen(line));
 	while (waitpid(pid, &status, 0) < 0)
 		if (errno != EINTR) {
-			stop_switch();
+			net_switch_stop();
 			return (12);
 		}
-	stop_switch();
+	net_switch_stop();
 	snprintf(line, sizeof(line), "{\"event\":\"exited\",\"code\":%d,\"signal\":%d,\"time\":%.6f}\n",
 	    WIFEXITED(status) ? WEXITSTATUS(status) : -1, WIFSIGNALED(status) ? WTERMSIG(status) : 0, now());
 	(void)write(efd, line, strlen(line));
@@ -393,7 +320,7 @@ main(int argc, char **argv)
 			snprintf(core, sizeof(core), "%s/../hv/build/uvm-vmm-core", here);
 	}
 	int usernet = net != NULL && strcmp(net, "user") == 0;
-	if (usernet && start_switch() != 0)
+	if (usernet && net_switch_start(here, vmdir) != 0)
 		return (16);
 	if (net != NULL && *net != '\0' && !usernet && geteuid() != 0) {
 		args[n++] = "sudo";
@@ -495,8 +422,8 @@ main(int argc, char **argv)
 	const char *events = getenv("EVENTS_FD");
 	int efd = events != NULL ? atoi(events) : -1;
 
-	if (usernet && switch_ready() != 0) {
-		stop_switch();
+	if (usernet && net_switch_ready() != 0) {
+		net_switch_stop();
 		return (16);
 	}
 
