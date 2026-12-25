@@ -106,18 +106,18 @@ int main(int argc, char **argv)
 				left--;
 			}
 	}
-	printf("%d programs in %.2f s, all hashes there %s;", started, spawned - start, before ? "before" : after ? "meanwhile" : "later");
+	fprintf(stderr, "%d programs in %.2f s, all hashes there %s;", started, spawned - start, before ? "before" : after ? "meanwhile" : "later");
 	for (unsigned i = 0; i < COUNT; i++) {
 		const char *name = strrchr(programs[i], '/') ? strrchr(programs[i], '/') + 1 : programs[i];
 		kills += (flags[i] & 0x300) != 0;
 		if (pid[i]) {
 			kill(pid[i], SIGKILL);
-			printf(" %s still runs", name);
+			fprintf(stderr, " %s still runs", name);
 		} else if (status[i] != -1 && WIFSIGNALED(status[i])) {
 			bad++;
-			printf(" %s(%#x) ended by signal %d", name, flags[i], WTERMSIG(status[i]));
+			fprintf(stderr, " %s(%#x) ended by signal %d", name, flags[i], WTERMSIG(status[i]));
 		}
 	}
-	printf("; %d with kill or hard, %d ended by a signal\n", kills, bad);
+	fprintf(stderr, "; %d with kill or hard, %d ended by a signal\n", kills, bad);
 	return 0;
 }
