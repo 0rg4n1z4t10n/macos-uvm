@@ -1,4 +1,4 @@
-# Code signing checks off from the start, which Pedro allows for speed: today's defaults (now), cs_enforcement_disable=1 (cs), amfi_get_out_of_my_way=1 (amfi) and both (off), five starts each in turns. Then, with a disk that has them: do GitHub's own Node, curl, git and the runner work without launchd and its three services, against now with launchd, and how long does each first start take?
+# Without code signing checks (amfi_get_out_of_my_way=1): do GitHub's own Node, curl, git and the runner work without launchd and its three services, against today's way with launchd, and how long do the first and the second start of each take?
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
 export NET=1 KCARGS="serial=0 delay_above_gb=1 nbuf=2048"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"; export WARM=$W/vmm/guest/warm/24H241.txt
@@ -23,13 +23,24 @@ if [ ! -f tools.dmg ]; then
   for f in tools/node tools/runner/Runner.Listener tools/git/bin/git; do codesign -dv "$f" 2>&1 | grep -E "^(Identifier|CodeDirectory|TeamIdentifier)" | tr '\n' ' '; echo; done
   hdiutil create -quiet -srcfolder tools -fs HFS+ -volname tools -layout GPTSPUD -format UDRW tools.dmg
 fi
-try() { # NAME: each first start and a second one
-  guest "$1" 'cd /Volumes/tools && export HOME=/private/var/root GIT_EXEC_PATH=/Volumes/tools/git/libexec/git-core TIMEFORMAT=%2R; for c in "./node --version" "./node -e console.log(require(\"crypto\").createHash(\"sha256\").update(\"a\").digest(\"hex\").length)" "curl -sS -o /dev/null -w %{http_code} https://github.com" "./git/bin/git --version" "./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD" "./runner/Runner.Listener --version" "codesign -v ./node" "codesign -v /bin/ls"; do for i in 1 2; do s=$(perl -MTime::HiRes=time -e "\$t = time; \$SIG{ALRM} = sub { kill 9, \$p; }; \$p = fork; if (!\$p) { exec @ARGV } alarm 25; waitpid \$p, 0; printf qq( [status %d signal %d, %.2f s]), \$? >> 8, \$? & 127, time - \$t" $c 2>&1 | tr "\n" " " | cut -c1-200); echo "  $c: $s"; done; done' 2>&1
-}
-for r in 1 2; do for v in off amfi; do t=hfs-tools$v-$r; a=$AMFI; [ $v = amfi ] || a="$CS $AMFI"
+cat > try.sh <<'T'
+cd /Volumes/tools; export HOME=/private/var/root GIT_EXEC_PATH=/Volumes/tools/git/libexec/git-core; TIMEFORMAT='%2R s'
+while read -r c; do for i in 1 2; do
+  t=$( { time perl -e 'alarm 25; exec @ARGV' $c < /dev/null > /private/tmp/o 2>&1; echo "status $?"; } 2>&1 | tr '\n' ' '); echo "  $c: $t$(tr '\n' ' ' < /private/tmp/o | cut -c1-110)"
+done; done <<L
+./node --version
+./node -p 1+1
+curl -sS -o /dev/null -w %{http_code} https://github.com
+./git/bin/git --version
+./git/bin/git ls-remote https://github.com/0rg4n1z4t10n/macos-uvm HEAD
+./runner/Runner.Listener --version
+codesign -v ./node
+codesign -v /bin/ls
+L
+T
+try() { sudo python3 "$B/uvmctl.py" --vsock "vm-$1" put try.sh /private/var/tmp/try.sh; sudo python3 "$B/uvmctl.py" --vsock "vm-$1" exec --timeout 150 -- /bin/bash /private/var/tmp/try.sh 2>&1; }
+for r in 1 2; do for v in amfi; do t=hfs-tools$v-$r; a=$AMFI; [ $v = amfi ] || a="$CS $AMFI"
   HFS=hfslater DISKS=tools.dmg:ro BOOT_ARGS="$KCARGS uvm.layers=1 $a" one $t | cut -c1-60; echo "== $v, no launchd"; try $t; down $t
 done; done
 t=hfs-toolsnow-1; HFS=hfslater DISKS=tools.dmg:ro BOOT_ARGS="$KCARGS uvm.layers=1" one $t | cut -c1-60
 guest $t 'kill -USR1 1'; s=$(now); until guest $t 'launchctl print system/com.apple.trustd' 2> /dev/null | grep -q "state = running"; do sleep 0.2; python3 -c "import sys, time; sys.exit(time.time() - $s > 40)" || break; done; python3 -c "import time; print('== now, launchd and trustd up after %.1f s' % (time.time() - $s))"; try $t; down $t
-turns "281 282 283 284 285" "now cs amfi off" none
-python3 "$H/ci/marks.py" <(grep -E -- "-28[1-5] " log/rows.txt) now cs amfi off; python3 "$H/ci/hostspeed.py" <(grep -E -- "-28[1-5] " log/rows.txt) log now cs amfi off
