@@ -10,6 +10,7 @@
 #include <sys/file.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 #include <xhyve/block_if.h>
 
@@ -43,6 +44,36 @@ driver_start(enum irq_mode mode)
 	vio_write(dev, VTCFG_R_GUESTCAP, 4, vio_read(dev, VTCFG_R_HOSTCAP, 4) & ~(uint32_t)VIRTIO_RING_F_EVENT_IDX);
 	gvq_setup(&vq, dev, 0);
 	vio_write(dev, VTCFG_R_STATUS, 1, 7);
+}
+
+/* macOS 14.0's driver reads the device's registers from 24, as with MSI-X, without having that on. */
+static void
+test_registers(void)
+{
+	static const int at[] = { VTCFG_R_CFG1, VTCFG_R_CFG0, VTCFG_R_CFG1 };
+	uint8_t c[60];
+	uint32_t sectors, block;
+
+	for (int i = 0; i < 3; i++) {
+		vio_write(dev, VTCFG_R_STATUS, 1, 0);
+		vm_irq_mode(dev, IRQ_MSI);
+		for (int n = 0; n < 60; n++)
+			c[n] = (uint8_t)vio_read(dev, at[i] + n, 1);
+		memcpy(&sectors, c, 4);
+		memcpy(&block, c + 20, 4);
+		CHECK(sectors == SECTORS && block == 512);
+	}
+	vio_write(dev, VTCFG_R_STATUS, 1, 0);
+	CHECK(vio_read(dev, VTCFG_R_CFG1 + 20, 4) == 512);
+	vio_write(dev, VTCFG_R_STATUS, 1, 0);
+	CHECK(vio_read(dev, VTCFG_R_CFG0, 4) == SECTORS && vio_read(dev, VTCFG_R_CFG1, 4) == 0);
+	vio_write(dev, VTCFG_R_STATUS, 1, 0);
+	CHECK(vio_read(dev, VTCFG_R_CFG0 + 20, 4) == 512);
+	vio_write(dev, VTCFG_R_STATUS, 1, 0);
+	vio_write(dev, VTCFG_R_QVEC, 2, 0);
+	CHECK(vio_read(dev, VTCFG_R_QVEC, 2) == 0 && vio_read(dev, VTCFG_R_CFG1 + 20, 4) == 512);
+	vio_write(dev, VTCFG_R_STATUS, 1, 0);
+	CHECK(vio_read(dev, VTCFG_R_CFG0, 4) == SECTORS);
 }
 
 static struct req *
@@ -360,6 +391,78 @@ test_blockif(void)
 	free(b);
 }
 
+/* What a pause waits for before the host copies the disk files: every queued write written. */
+static void
+test_quiesce(void)
+{
+	enum { N = 32, LEN = 64 << 10 };
+	static uint8_t buf[N][LEN];
+	struct breq *b = calloc(N, sizeof(*b));
+	char name[] = "/tmp/test-block-XXXXXX";
+	int fd = mkstemp(name);
+	struct blockif_ctxt *bc;
+	struct timespec t0, t1;
+
+	CHECK(fd >= 0 && ftruncate(fd, SIZE) == 0);
+	bc = blockif_open(name, "q", 0);
+	CHECK(bc != NULL);
+	CHECK(blockif_quiesce_all(1000) == 0);
+	for (int i = 0; i < N; i++) {
+		memset(buf[i], 'a' + i % 26, LEN);
+		pthread_mutex_init(&b[i].mtx, NULL);
+		pthread_cond_init(&b[i].cond, NULL);
+		b[i].r.br_iov[0].iov_base = buf[i];
+		b[i].r.br_iov[0].iov_len = LEN;
+		b[i].r.br_iovcnt = 1;
+		b[i].r.br_resid = LEN;
+		b[i].r.br_offset = (off_t)(i % 16) * LEN;
+		b[i].r.br_callback = breq_done;
+		b[i].r.br_param = &b[i];
+		CHECK(blockif_write(bc, &b[i].r) == 0);
+	}
+	clock_gettime(CLOCK_MONOTONIC, &t0);
+	CHECK(blockif_quiesce_all(5000) == 0);
+	clock_gettime(CLOCK_MONOTONIC, &t1);
+	CHECK(t1.tv_sec - t0.tv_sec < 2);
+	for (int i = 0; i < N; i++)
+		CHECK(b[i].done == 1 && b[i].err == 0);
+	for (int i = 16; i < N; i++) {
+		uint8_t got[LEN];
+
+		CHECK(pread(fd, got, LEN, (off_t)(i % 16) * LEN) == LEN && memcmp(got, buf[i], LEN) == 0);
+	}
+	CHECK(blockif_close(bc) == 0);
+	CHECK(blockif_quiesce_all(1000) == 0);
+	unlink(name);
+	close(fd);
+	free(b);
+}
+
+static struct vm_dev *
+new_disk(const char *more)
+{
+	char name[] = "/tmp/test-block-XXXXXX", opts[64];
+	int fd = mkstemp(name);
+	struct vm_dev *d;
+
+	CHECK(fd >= 0 && ftruncate(fd, SIZE) == 0);
+	snprintf(opts, sizeof(opts), "%s%s", name, more);
+	d = vm_add_device(test_pci_de_vblk, opts);
+	unlink(name);
+	close(fd);
+	CHECK(d != NULL);
+	return (d);
+}
+
+static void
+test_read_only(void)
+{
+	struct vm_dev *rw = new_disk(""), *ro = new_disk(",ro");
+
+	CHECK(vio_read(ro, VTCFG_R_HOSTCAP, 4) & (1u << 5));
+	CHECK(!(vio_read(rw, VTCFG_R_HOSTCAP, 4) & (1u << 5)));
+}
+
 int
 main(void)
 {
@@ -372,6 +475,7 @@ main(void)
 	RUN(test_blockif());
 	dev = vm_add_device(test_pci_de_vblk, image);
 	CHECK(dev != NULL && vio_read(dev, VTCFG_R_CFG0, 4) == SECTORS);
+	RUN(test_registers());
 	RUN(test_small_requests(IRQ_MSI));
 	RUN(test_small_requests(IRQ_INTX));
 	RUN(test_small_requests(IRQ_MSIX));
@@ -397,6 +501,8 @@ main(void)
 	RUN(test_depth(IRQ_MSI));
 	RUN(test_out_of_range());
 	RUN(test_reset());
+	RUN(test_read_only());
+	RUN(test_quiesce());
 	unlink(image);
 	return (0);
 }

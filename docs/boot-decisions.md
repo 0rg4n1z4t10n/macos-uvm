@@ -98,7 +98,8 @@ Where the time of one start goes today, stretch by stretch, is in
 | 44 | [The agent starts bash itself](#44-the-agent-starts-bash-itself) | default on the guest branch | 0.06 s for a first shell command | no switch |
 | 45 | [The kernel kept ready for the next start](#45-the-kernel-kept-ready-for-the-next-start) | off on GitHub's Macs: two Macs lost around its starts; to test on a physical Mac | 0.15 s of the VMM's own work | `UVM_VMM_READY=` |
 | 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six default, two dropped | 0.5 s on ordinary Macs, nothing on a quick one | each variable set to nothing |
-| 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default after 0.0.5 | 0.3 s | `CACHE_HASHES=code` when the image is made |
+| 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | off again since 25 Dec 09:10 | 0.3 s | `CACHE_HASHES=later` and `UVM_VMM_CACHE_LATER=1` to turn it on |
+| 48 | [The commpage's first write before its address is known](#48-the-commpages-first-write-before-its-address-is-known) | default | nothing; against a rare panic | `UVM_VMM_COMMPAGE=0` |
 
 ## 1. Apple's recovery system as the base
 
@@ -648,8 +649,28 @@ Off unless set, except those marked "now 42", which became default with entry 42
 - **Risks and limits:** such an image needs a VMM from 9429d43 on that starts the kernel itself, so not an older one and not the firmware path. An image with one signature starts under the new VMM as well (`207.log`, `mixed`, one start).
   Until the full signature is there, a program that maps the library cache anew is refused, and one that insists on checked pages (`CS_ENFORCEMENT`) would be killed at a page without a hash; of 420 processes on an Intel Mac
   only one of Apple's had that (`181.log`, the guest thread's count, not checked). More in [`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md).
-- **Turn it off:** `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0`.
-- **State:** default from the release after 0.0.5 on.
+- **Programs ended at a page without a hash:** the kernel judges a fault in the cache by the shared region's own map, which always enforces signatures, so until the full signature is there any program with `CS_KILL` or `CS_HARD` that uses such code is ended or crashes; Apple's `configd` in ten of ten starts (control channel, run 51729689984). Either commands wait for the full signature (`uvm.hold`, process 1's default since 19cd878), or the VMM stops that one map enforcing (`pages_before_their_hash()` in `kcboot.c`, 692d78f) and says so with `uvm.hold=0`; a page that differs from its hash still ends the program. `UVM_VMM_KILL_UNSIGNED=1` or `UVM_VMM_SECURE=1` leave the map alone, and commands then wait. Never neither.
+- **Turn it on:** `CACHE_HASHES=later` when the image is made, and `UVM_VMM_CACHE_LATER=1`.
+- **State:** the default of the release after 0.0.5 until 25 Dec 09:10; since then one signature is the default again (`CACHE_HASHES=code`, the check left on), as in 0.0.6, until the control channel's last starts with the kernel change (live 234, 236) are in. A kept kernel (`UVM_VMM_READY`) now keeps the place of the check and `uvm.hold=0` too, so the check comes back on and commands don't wait there either.
+
+## 48. The commpage's first write before its address is known
+
+- **What and where:** `commpage_first_write()` in `vmm/hv/src/lib/firmware/kcboot.c`. The first instructions of Apple's `commpage_allocate()` move to the unused end of the kernel's text, in the loaded copy only, behind a
+  few that call them and then write one zero byte to the new page.
+- **Problem:** a fault in Apple's source, from 10.13 to 15.6 at least (`commpage_populate_one()`, `osfmk/i386/commpage/commpage.c`). It puts the address of the page with the system's shared data into `commPagePtr32`, later `commPagePtr64`, and
+  then writes to the page for the first time. The page is still mapped read-only, so that write takes a page fault. Whatever ends a thread's time slice or switches threads until then, on any processor, writes the time to
+  the page as well (`commpage_update_mach_approximate_time()`), where the kernel can't take a fault: `panic: Kernel trap … type 14=page fault`.
+- **How wide the window is:** the length of that page fault, 2 to 4.5 µs (one 5.5) under KVM on GitHub's Linux runners, twice per start. It only hurts when the host takes the processor away in it, or another processor switches threads in it. So the busier the
+  machine, the likelier: 13 of 6,336 starts with 32 at once under KVM, 51 of 360 in emulation with 12 at once on 4 processors. Not measured on a Mac.
+- **Why this way:** the write then faults while nobody else knows the page. Holding back the timer's interrupt until the page exists would leave the other processors' thread switches, and would need a look into the guest's memory
+  at each interrupt. Changing the function that writes the time could miss copies of it, as Apple's builds move small functions into their callers.
+  `commpage_allocate()` has no symbol: the VMM takes the function whose result `commpage_text_populate()` stores in `commPageTextPtr32`, and leaves the kernel as it is, with a line in the log, if it doesn't find it.
+- **Measured, with kernels built from Apple's public source, on Linux only** (last run [51764823028](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51764823028), all of them together below): with `UVM_VMM_COMMPAGE_TEST=30`, which publishes the address and holds the kernel for 30 ms
+  before the write, all starts of 10.13, 10.15, 11, 12, 13, 14 and 15.6 panic, with 1 and 4 processors. With the change and the same hold none does (720 starts each). Without the hold, 32 starts at once: no panic in 5,952 starts with it.
+  In emulation, 12 at once: none in 360, 120 each of 11, 12 and 15.6. Exits up to process 1 are the same with and without it, within 2% either way.
+- **Risks and limits:** that Apple's own kernels have the same places is only read from the source. On a Mac the log has to say `kcboot: the commpage gets its first write before its address is known`. No Mac has started with it yet.
+- **Turn it off:** `UVM_VMM_COMMPAGE=0`. It turns no protection off, so `UVM_VMM_SECURE=1` keeps it.
+- **To see it on a Mac:** `UVM_VMM_COMMPAGE=0 UVM_VMM_COMMPAGE_TEST=30` should panic Apple's kernel at each start, `UVM_VMM_COMMPAGE_TEST=0` prints how long the two first writes take there.
 
 ## Protections that are off by default
 
@@ -667,7 +688,7 @@ All of this is inside the VM. Nothing changes on the Mac that runs it. "Saves" i
 | S5 | The network driver accepts our entitlement beside Apple's | 14 | network 5 to 9 s sooner | any program signed ad hoc with that entitlement can name network cards | `NETKEY=` |
 | S6 | The library cache has our signature, not Apple's | 11 | 0.3 s | that the system libraries are Apple's. Changes made later are still noticed, by our hashes | `RESIGN=0` for an APFS disk (`mkrecovery.sh`); none for the HFS+ disk |
 | S7 | The library cache's data has no hashes, only its code | 43 | about 0.35 s from process 1 on, 0.5 s with the shorter list | a changed or damaged data page of the system libraries isn't noticed | `CACHE_HASHES=all` when the image is made |
-| S8 | One check of the kernel is off until the agent first calls: that a single signature covers the library cache | 47 | 0.3 s | nothing once commands run: the check is on again before the first one. Until the full signature is there, 2 s after the start at most, pages that the small one doesn't cover aren't checked, and a program that maps the cache anew is refused | `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0` |
+| S8 | Only with the signature in two parts, off by default again since 25 Dec (47): one check of the kernel is off until the agent first calls: that a single signature covers the library cache | 47 | 0.3 s | nothing once commands run: the check is on again before the first one. Until the full signature is there, 2 s after the start at most, pages that the small one doesn't cover aren't checked, and a program that maps the cache anew is refused | `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0` |
 | S9 | A byte of the system libraries is changed, so that name lookups don't load libnetwork | 38 | 1.2 s to the first web answer | a VPN that is set to start for certain names doesn't, so that traffic would go out without it | `LIBNETWORK=1` when the image is made |
 | S10 | Apple's services don't run, `amfid`, `trustd`, `securityd` and `tccd` among them | 4 | 3 to 5 s | nobody checks developers' certificates or asks for privacy permissions. The kernel refuses programs signed by a developer, but ran one without any signature and one whose content had been changed (`150.log` on 51576788335-live) | `uvm.launchd=1` or `kill -USR1 1`, with the services in the image (`KEEP`, `vmm/guest/README.md`) |
 | S11 | Programs can lock more memory than Apple allows, for the first seconds | 29 | 0.5 s or more | one program can take memory from all others in that time | `UVM_VMM_PAGES_LATER=` and `UVM_VMM_PAGES_PRIORITY=` |

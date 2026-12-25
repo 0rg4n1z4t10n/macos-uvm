@@ -42,7 +42,7 @@ static void say(const char *fmt, ...)
 {
 	char line[512];
 	va_list ap;
-	int n = snprintf(line, sizeof line, "%.3f ", (double)clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e9);
+	int n = snprintf(line, sizeof line, "%.3f ", (double)uptime_ns() / 1e9);
 	va_start(ap, fmt);
 	vsnprintf(line + n, sizeof line - (size_t)n, fmt, ap);
 	va_end(ap);
@@ -161,7 +161,7 @@ static bool mount_unclean(const char *raw, const char *dev, const char *path)
 
 static void record(const char *disk, const char *path)
 {
-	double at = (double)clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e9;
+	double at = (double)uptime_ns() / 1e9;
 	char line[512];
 	int n = snprintf(line, sizeof line, "%s %s %.3f\n", disk, path, at);
 	int fd = open(LIST, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);

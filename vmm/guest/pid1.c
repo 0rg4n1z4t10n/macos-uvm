@@ -20,10 +20,13 @@
 static int helpers = HELPERS;
 #define LAUNCHD "/sbin/launchd.apple"
 #define FORCE_CUSTOMER_CACHE 1ull
+#ifndef RB_HALT
+#define RB_HALT 8
+#endif
 
 enum {
-	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_write = 4, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
-	SYS_fcntl = 92, SYS_gettimeofday = 116, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
+	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_write = 4, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_reboot = 55, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
+	SYS_fcntl = 92, SYS_sysctl = 202, SYS_gettimeofday = 116, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
 };
 
 static long call(long number, long a, long b, long c, long d, long e, long f)
@@ -71,13 +74,25 @@ static void run(const char *path, const char *arg)
 	SYS(SYS_execve, path, argv, env, 0, 0, 0);
 }
 
+static long sysctl_read(const char *name, size_t len, void *out, size_t *size)
+{
+	long r = SYS(SYS_sysctlbyname, name, len, out, size, 0, 0);
+#if UVM_OLD	/* macOS 10.9 has no such system call; its libc asks for the name's number first, as here */
+	int number[12];
+	size_t bytes = sizeof number;
+	if (r < 0 && SYS(SYS_sysctl, ((int[]){0, 3}), 2, number, &bytes, name, len) >= 0)
+		r = SYS(SYS_sysctl, number, bytes / sizeof *number, out, size, 0, 0);
+#endif
+	return r;
+}
+
 /* The number after NAME= in the boot arguments, or OTHERWISE. */
 static int choice(const char *name, int otherwise)
 {
 	static char args[1024];
 	size_t size = sizeof args - 1;
 	static const char bootargs[] = "kern.bootargs";
-	SYS(SYS_sysctlbyname, bootargs, sizeof bootargs - 1, args, &size, 0, 0);
+	sysctl_read(bootargs, sizeof bootargs - 1, args, &size);
 	for (const char *p = args; *p; p++) {
 		const char *a = name, *q = p;
 		while (*a && *a == *q)
@@ -222,13 +237,15 @@ __attribute__((used, noreturn)) void start(void)
 	 * 8: they go on with what is needed later,
 	 * 16: but after the first command, 32: the first two begin with the signatures of the library cache,
 	 * 128: leave out the rest of the cache's signature,
-	 * 256: hand it over only after the first command,
+	 * 256: hand it over only after the first command, if the VMM lets programs use pages without a hash (uvm.hold=0),
 	 * 512: one helper less. */
 	int ahead = choice("uvm.warm=", 287);
+	if (choice("uvm.hold=", 1))
+		ahead &= ~256;
 	helpers -= ahead >> 9 & 1;
 	if (ahead & 2)
 		warm(ADVISE, 0, 0);
-	for (int first = 1;; first = 0, sleep_us(1000000)) {
+	for (int first = 1, halting = 0;; first = 0, sleep_us(1000000)) {
 		int status = 0;
 		long pid = fork_(), ended;
 		if (pid == 0) {
@@ -252,9 +269,15 @@ __attribute__((used, noreturn)) void start(void)
 			long wait[2] = {5, 0};
 			while ((ended = SYS(SYS_wait4, -1, &status, WNOHANG, 0, 0, 0)) > 0 && ended != pid)
 				;
-			if (ended != pid && SYS(SYS_kevent, kq, 0, 0, &e, 1, wait) == 1 && e.ident != SIGCHLD)
+			if (ended != pid && SYS(SYS_kevent, kq, 0, 0, &e, 1, wait) == 1 && e.ident != SIGCHLD) {
+				halting |= e.ident == SIGTERM || e.ident == SIGINT;
 				SYS(SYS_kill, pid, e.ident, 1, 0, 0, 0);
+			}
 		} while (pid > 0 && ended != pid);
+		while (halting) {
+			SYS(SYS_reboot, RB_HALT, 0, 0, 0, 0, 0);
+			sleep_us(1000000);
+		}
 		if (WIFEXITED(status) && WEXITSTATUS(status) == EXIT_FOR_LAUNCHD) {
 			run(LAUNCHD, 0);
 			handle_all((void *)SIG_IGN);

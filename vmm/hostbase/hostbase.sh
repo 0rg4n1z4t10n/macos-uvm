@@ -7,14 +7,14 @@
 # DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file taken
 # (none with build/no-sums, for the test sessions: hashing takes as long as the copy).
 # Env: BUILD (refuse a Mac with another build of macOS, such as 24H241), those of ci/direct-boot.sh (CPUS, MEM, NET, NETKEY, BOOT_ARGS ...), CACHE (where maps are kept, one for each
-# version of macOS), KERNEL (a kernel collection to use in place of the host's), CACHE_HASHES (later: the library cache's signature in two parts,
-# for a VMM that starts the kernel itself; code: in one; hostfs.c has more).
+# version of macOS), KERNEL (a kernel collection to use in place of the host's, or the packed kernel of macOS up to 10.15), CACHE_HASHES (later: the library cache's signature in two parts,
+# for a VMM that starts the kernel itself; code: in one, the default; hostfs.c has more), KEEP and JOB (base-spec.sh recovery).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 hostfs=${HOSTFS:-$here/build/hostfs}
 kernel=${KERNEL:-/System/Library/KernelCollections/BootKernelExtensions.kc}
 CACHE=${CACHE:-$HOME/Library/Caches/macos-uvm/host}
-export CACHE_HASHES=${CACHE_HASHES:-later}
+export CACHE_HASHES=${CACHE_HASHES:-code}
 [ -x "$hostfs" ] || make -s -C "$here"
 if [ -n "${BUILD:-}" ] && [ "$(sw_vers -buildVersion)" != "$BUILD" ]; then
   echo "this Mac has build $(sw_vers -buildVersion) of macOS, not $BUILD" >&2; exit 3
@@ -27,7 +27,7 @@ field() { sed -n "s/.*\"$1\": \"\{0,1\}\([^\",}]*\).*/\1/p" "$2" | head -1; }
 make_base() { # KIND WHAT DIR
   local new=$3.new t0=$SECONDS
   rm -rf "$new"; mkdir -p "$new"
-  "$here/base-spec.sh" "$2" > "$new/spec"
+  WORK=$new/work "$here/base-spec.sh" "$2" > "$new/spec"
   "$hostfs" map "$new/spec" "$new/disk.map" > "$new/disk.json"
   if [ "$1" = image ]; then
     if [ -e "$here/build/no-sums" ]; then
@@ -37,9 +37,15 @@ make_base() { # KIND WHAT DIR
       { "$hostfs" list "$new/disk.map" | cut -f2-; echo "$kernel"; } | tr '\n' '\0' |
         xargs -0 shasum -a 256 | LC_ALL=C sort -k2 > "$new/sources.sha256"
     fi
-    rm "$new/disk.map"
+    rm -rf "$new/disk.map" "$new/work"
   fi
-  [ "$1" = map ] || { cp "$kernel" "$new/boot.kc"; chmod u+w "$new/boot.kc"; }
+  if [ "$1" != map ]; then
+    case $(head -c 4 "$kernel" | od -An -tx1 | tr -d ' ') in
+      636f6d70|cafebabe) python3 "$here/../tools/unpack-kernel.py" "$kernel" "$new/boot.kc" ;;
+      *) cp "$kernel" "$new/boot.kc" ;;
+    esac
+    chmod u+w "$new/boot.kc"
+  fi
   { printf '{"format": 1, "macOS": "%s", "build": "%s", "arch": "%s", "files": "%s", "volume": "%s",\n' \
       "$(version ProductVersion)" "$(version ProductBuildVersion)" "$(uname -m)" "$2" "$(field volume "$new/disk.json")"
     printf ' "kernel": {"path": "%s", "sha256": "%s"},\n' "$kernel" "$(shasum -a 256 "$kernel" | cut -c1-64)"

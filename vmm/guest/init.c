@@ -13,6 +13,7 @@
  *   uvm.fork=0       start the services as programs of their own, not as copies of this one
  *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need; other values: README.md
  *   uvm.clock=MS     the time at the VM's start, in milliseconds since 1970, for a kernel that didn't wait for its clock
+ *   uvm.line=DEVICE  the agent has no vsock and serves this device, or "disk" (agent_line.c)
  *   uvm.launchd=1    hand process 1 over to Apple's launchd as soon as our services run
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
  * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
@@ -50,6 +51,12 @@ extern char **environ;
 #define LAUNCHD "/sbin/launchd.apple"
 #define READY_PORT "7071"
 #define GATE_FD "9"
+#if UVM_OLD
+/* Up to macOS 10.14 the writable folders are in the system volume itself. */
+static const char *data_at = DATA;
+#else
+#define data_at DATA
+#endif
 #define AGENT_SOCKET "/private/var/run/uvm-agent.sock"
 
 int reboot(int);
@@ -62,7 +69,7 @@ static volatile sig_atomic_t want_launchd, want_halt;
 
 static uint64_t now_ns(void)
 {
-	return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+	return uptime_ns();
 }
 
 static void mark_at(const char *name, uint64_t us)
@@ -167,6 +174,10 @@ static pid_t branch(int (*run)(int, char **), char *const argv[], char *const en
 		if (run != dns_main || i != dns_listener)
 			close(i);
 	environ = (char **)env;
+	if (!run) {
+		execve(argv[0], argv, env);
+		_exit(127);
+	}
 	exit(run(argc - 1, (char **)argv + 1));
 }
 
@@ -174,7 +185,8 @@ static pid_t spawn(int (*run)(int, char **), char *const argv[])
 {
 	char *env[] = {"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "HOME=/var/root", "USER=root",
 	    "LOGNAME=root", "SHELL=/bin/bash", "TERM=vt100", gate >= 0 ? gate_env : NULL, NULL};
-	if (run && on("uvm.fork", true))
+	/* Older ones' posix_spawn can't make a session. */
+	if (UVM_OLD || (run && on("uvm.fork", true)))
 		return branch(run, argv, env);
 	posix_spawnattr_t attr;
 	posix_spawn_file_actions_t files;
@@ -310,11 +322,42 @@ static bool mount_tmpfs(const char *path, uint64_t bytes, uint64_t nodes)
 	return false;
 }
 
+#if UVM_OLD
+/* What mount -uw / does. The VM's disk has to be a copy of its own. */
+static bool root_writable(void)
+{
+	struct {
+		const char *device;
+		uid_t uid;
+		gid_t gid;
+		mode_t mask;
+		uint32_t encoding;
+		struct timezone zone;
+		int flags, journal_buffer, journal_flags, journal_disable;
+	} args = {NULL, (uid_t)-1, (gid_t)-1, (mode_t)-1, (uint32_t)-1, {-1, -1}, 0, 0, 0, 0};
+	if (mount("hfs", "/", MNT_UPDATE | MNT_NOATIME, &args) == 0)
+		return true;
+	say("UVM-PID1 the system volume stays read-only: %s\n", strerror(errno));
+	return false;
+}
+#endif
+
 static void mount_data(void)
 {
 	char v[16];
 	unsigned long long mb = bootarg("uvm.data", v, sizeof v) ? strtoull(v, NULL, 10) : 0;
+#if UVM_OLD
+	struct stat private;
+	if (lstat("/private", &private) == 0 && !S_ISLNK(private.st_mode))
+		data_at = "";
+	if (!*data_at || !mount_tmpfs(DATA, (mb ? mb : 1024) << 20, 1000000)) {
+		root_writable();
+		mark("writable");
+		return;
+	}
+#else
 	mount_tmpfs(DATA, (mb ? mb : 1024) << 20, 1000000);
+#endif
 	mount_tmpfs("/Volumes", 32 << 20, 1000);
 	mark("mounted");
 }
@@ -335,10 +378,14 @@ static void fill_data(void)
 	char v[16];
 	for (size_t i = 0; i < sizeof dirs / sizeof *dirs; i++) {
 		char p[256];
-		snprintf(p, sizeof p, DATA "/%s", dirs[i].path);
+		snprintf(p, sizeof p, "%s/%s", data_at, dirs[i].path);
 		mkdir(p, dirs[i].mode);
 		if (dirs[i].mode & 01022)
 			chmod(p, dirs[i].mode);
+	}
+	if (!*data_at) {
+		mark("data");
+		return;
 	}
 	if (bootarg("uvm.etc", v, sizeof v) && !strcmp(v, "copy"))
 		copy_tree(TEMPLATE "/private/etc", DATA "/private/etc");
@@ -358,11 +405,23 @@ static struct service {
 } services[] = {
 	{agent_main, {SELF, "agent", "--ready", READY_PORT, "--take-over", AGENT_SOCKET}, .enabled = true},
 	{dns_main, {SELF, "dns"}, .enabled = false},
+#if UVM_OLD	/* They have no check for its entitlement. */
+	{.run = net_main, .argv = {SELF, "net", "en0"}},
+#else
 	{.argv = {NET_SELF, "net", "en0"}},
+#endif
 	{disks_main, {SELF, "disks"}, .once = true},
 	{.argv = {"/bin/bash", "/usr/local/uvm/shell.sh"}},
 };
 enum { AGENT, DNS, NET, DISKS, SHELL, SERVICES };
+
+static void add_arg(struct service *s, char *arg)
+{
+	int n = 0;
+	while (s->argv[n])
+		n++;
+	s->argv[n] = arg;
+}
 
 static void start(struct service *s)
 {
@@ -580,9 +639,12 @@ static void catch_signals(sigset_t *blocked)
 static void halt(void)
 {
 	sync();
-	if (reboot(RB_HALT) == 0 || errno == EBUSY)
-		while (1)
-			pause();
+	int busy = reboot(RB_HALT) && errno == EBUSY;
+	/* The kernel waits for whoever catches SIGTERM: 3 s, up to macOS 10.10 for 30. */
+	if (busy && getpid() != 1)
+		_exit(0);
+	while (busy)
+		pause();
 	say("UVM-PID1 can't halt: %s\n", strerror(errno));
 }
 
@@ -636,14 +698,16 @@ int init_main(int argc, char **argv)
 	if (on("uvm.look", false))
 		services[DNS].argv[2] = "--look";
 	services[DISKS].enabled = on("uvm.disks", true);
-	static char layers[8];
+	static char layers[8], line[64];
+	if (bootarg("uvm.line", line, sizeof line))
+		services[AGENT] = (struct service){agent_main, {SELF, "agent", "--no-vsock", "--mux", line}, .enabled = true};
 	if (services[DISKS].enabled && bootarg("uvm.layers", layers, sizeof layers)) {
-		services[AGENT].argv[6] = "--layers";
-		services[AGENT].argv[7] = layers;
+		add_arg(&services[AGENT], "--layers");
+		add_arg(&services[AGENT], layers);
 	}
 	in_parts = signature_in_parts();
-	if (in_parts && on("uvm.hold", false))
-		services[AGENT].argv[services[AGENT].argv[6] ? 8 : 6] = "--signature";
+	if (in_parts && on("uvm.hold", true))
+		add_arg(&services[AGENT], "--signature");
 	services[SHELL].enabled = on("uvm.shell", false);
 	char later[16];
 	uint64_t wait = bootarg("uvm.later", later, sizeof later) ? now_ns() + strtoull(later, NULL, 10) * 1000000 : 0;
@@ -662,7 +726,7 @@ int init_main(int argc, char **argv)
 		mark("services");
 	}
 	pthread_t rest;
-	bool beside = gate >= 0 && !wait && services[NET].enabled && on("uvm.beside", true) && pthread_create(&rest, NULL, start_net, NULL) == 0;
+	bool beside = gate >= 0 && !wait && services[NET].enabled && !services[NET].run && on("uvm.beside", true) && pthread_create(&rest, NULL, start_net, NULL) == 0;
 	if (gate >= 0 && !beside)
 		start_all();
 	fill_data();
@@ -693,7 +757,9 @@ int init_main(int argc, char **argv)
 		}
 		start_all();
 		if (!written) {
-			int f = open(DATA "/private/var/run/uvm-init.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+			char report[64];
+			snprintf(report, sizeof report, "%s/private/var/run/uvm-init.txt", data_at);
+			int f = open(report, O_WRONLY | O_CREAT | O_TRUNC, 0644);
 			if (f >= 0) {
 				(void)!write(f, marks, marks_len);
 				close(f);

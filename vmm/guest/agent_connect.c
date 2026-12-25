@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/socket.h>
+#include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -131,9 +132,9 @@ static enum end wait_for_server(struct pipe *p)
 	int done = 0;
 
 	while (!done) {
-		struct timespec ts;
-		clock_gettime(CLOCK_REALTIME, &ts);
-		ts.tv_sec += CHECK_MS / 1000;
+		struct timeval now;
+		gettimeofday(&now, NULL);
+		struct timespec ts = { now.tv_sec + CHECK_MS / 1000, now.tv_usec * 1000 };
 		pthread_mutex_lock(&p->lock);
 		if (!p->done)
 			pthread_cond_timedwait(&p->cond, &p->lock, &ts);

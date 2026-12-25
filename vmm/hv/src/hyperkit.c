@@ -54,6 +54,7 @@
 #include <xhyve/support/segments.h>
 #include <xhyve/support/cpuset.h>
 #include <xhyve/vmm/vmm_api.h>
+#include <xhyve/block_if.h>
 
 #include <xhyve/xhyve.h>
 #include <xhyve/acpi.h>
@@ -64,6 +65,7 @@
 #include <xhyve/mevent.h>
 #include <xhyve/mptbl.h>
 #include <xhyve/pci_emul.h>
+#include <xhyve/virtio.h>
 #include <xhyve/pci_irq.h>
 #include <xhyve/pci_lpc.h>
 #include <xhyve/smbiostbl.h>
@@ -1243,15 +1245,27 @@ main(int argc, char *argv[])
 	rip = 0;
 
 	// Use GCD to register signal handlers. These are not reentrant, so can call xhyve directly
-	dispatch_source_t sigusr1_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGUSR1, 0, dispatch_get_global_queue(0, 0));
-	dispatch_source_t sigusr2_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGUSR2, 0, dispatch_get_global_queue(0, 0));
+	dispatch_queue_t pause_queue = dispatch_queue_create("uvm.pause", DISPATCH_QUEUE_SERIAL);
+	dispatch_source_t sigusr1_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGUSR1, 0, pause_queue);
+	dispatch_source_t sigusr2_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGUSR2, 0, pause_queue);
 
+	/* UVM_VMM_PAUSED=FILE: made once the processors stand still and the disks' requests are written, so the disk files can be copied; gone on resume. */
 	dispatch_source_set_event_handler(sigusr1_source, ^{
+			const char *paused = getenv("UVM_VMM_PAUSED");
+			bool still, idle;
+
 			fprintf(stderr, "received sigusr1, pausing\n");
 			xh_hv_pause(1);
+			still = xh_hv_pause_quiet(2000);
+			idle = blockif_quiesce_all(5000) == 0;
+			fprintf(stderr, "uvm-vmm: paused: processors %s, disks %s\n", still ? "stopped" : "STILL RUNNING", idle ? "written" : "STILL BUSY");
+			if (paused != NULL && still && idle)
+				close(open(paused, O_WRONLY | O_CREAT | O_TRUNC, 0644));
 		});
 	dispatch_source_set_event_handler(sigusr2_source, ^{
 			fprintf(stderr, "received sigusr2, unpausing\n");
+			if (getenv("UVM_VMM_PAUSED") != NULL)
+				unlink(getenv("UVM_VMM_PAUSED"));
 			xh_hv_pause(0);
 		});
 
@@ -1280,6 +1294,7 @@ main(int argc, char *argv[])
 	dispatch_source_t sigquit_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGQUIT, 0, dispatch_get_global_queue(0, 0));
 	dispatch_source_set_event_handler(sigquit_source, ^{
 			fprintf(stderr, "uvm-vmm: power off (SIGQUIT)\n");
+			vi_report();
 			uvm_power_off();
 		});
 	signal(SIGQUIT, SIG_IGN);
