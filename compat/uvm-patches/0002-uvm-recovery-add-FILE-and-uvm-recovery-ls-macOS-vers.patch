@@ -1,0 +1,733 @@
+From 24a87be52ff9ab6823aad749ddee377de9b56787 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 13:47:49 +0000
+Subject: [PATCH 2/2] uvm recovery add FILE and uvm recovery ls: macOS versions
+ from an installer that the user has
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ Sources/UVMCore/AppleUpdate.swift             | 24 +++++
+ Sources/UVMCore/RecoveryCatalog.swift         | 21 ++++-
+ Sources/UVMCore/RecoveryFile.swift            | 94 +++++++++++++++++++
+ Sources/uvm/Main.swift                        |  2 +-
+ Sources/uvm/RecoveryBase.swift                | 66 ++++++++++++-
+ Sources/uvm/RecoveryCommand.swift             | 63 +++++++++++++
+ Tests/UVMCoreTests/AppleUpdateTests.swift     |  2 +-
+ Tests/UVMCoreTests/RecoveryCatalogTests.swift |  6 +-
+ Tests/UVMCoreTests/RecoveryFileTests.swift    | 73 ++++++++++++++
+ docs/uvm-direct-boot.md                       |  8 +-
+ vmm/ci/direct-boot.sh                         |  3 +
+ vmm/guest/DECISIONS.md                        |  1 +
+ vmm/guest/agent_conn.c                        | 14 ++-
+ vmm/hv/src/lib/firmware/kcboot.c              | 54 ++++++++++-
+ vmm/hv/tests/test_kcboot.py                   | 17 +++-
+ 15 files changed, 429 insertions(+), 19 deletions(-)
+ create mode 100644 Sources/UVMCore/RecoveryFile.swift
+ create mode 100644 Sources/uvm/RecoveryCommand.swift
+ create mode 100644 Tests/UVMCoreTests/RecoveryFileTests.swift
+
+diff --git a/Sources/UVMCore/AppleUpdate.swift b/Sources/UVMCore/AppleUpdate.swift
+index 1d930e14..e85e4117 100644
+--- a/Sources/UVMCore/AppleUpdate.swift
++++ b/Sources/UVMCore/AppleUpdate.swift
+@@ -25,6 +25,9 @@ public enum AppleUpdate {
+     /// every chunk of the image has to match it.
+     public static func download(_ update: URL, to directory: URL,
+                                 progress: (@Sendable (UInt64, UInt64) -> Void)? = nil) async throws -> URL {
++        if update.isFileURL {
++            return try await download(from: LocalFile(update), to: directory, modulus: AppleRecovery.appleEFIROMKey, progress: progress)
++        }
+         let session = AppleRecovery.makeSession()
+         defer { session.finishTasksAndInvalidate() }
+         return try await download(from: try await WebFile.open(update, session: session), to: directory,
+@@ -261,6 +264,27 @@ protocol RandomAccessSource: Sendable {
+     func read(_ range: Range<UInt64>) async throws -> Data
+ }
+ 
++/// A file on this Mac.
++struct LocalFile: RandomAccessSource {
++    let url: URL
++    let size: UInt64
++
++    init(_ url: URL) throws {
++        guard let size = AppleRecovery.fileSize(url) else { throw UVMError.notFound(url.path) }
++        self.url = url
++        self.size = size
++    }
++
++    func read(_ range: Range<UInt64>) async throws -> Data {
++        let handle = try FileHandle(forReadingFrom: url)
++        defer { try? handle.close() }
++        try handle.seek(toOffset: range.lowerBound)
++        let data = handle.readData(ofLength: Int(range.upperBound - range.lowerBound))
++        guard data.count == Int(range.upperBound - range.lowerBound) else { throw UVMError("\(url.lastPathComponent) ends too early") }
++        return data
++    }
++}
++
+ struct WebFile: RandomAccessSource {
+     let url: URL
+     let session: URLSession
+diff --git a/Sources/UVMCore/RecoveryCatalog.swift b/Sources/UVMCore/RecoveryCatalog.swift
+index a30cd136..bc53cf04 100644
+--- a/Sources/UVMCore/RecoveryCatalog.swift
++++ b/Sources/UVMCore/RecoveryCatalog.swift
+@@ -9,8 +9,16 @@ public enum RecoveryCatalog {
+         /// Of BaseSystem.dmg.
+         public var sha256: String
+         public var size: UInt64
+-        /// Apple's whole update, a zip that holds the recovery system.
+-        public var update: URL
++        /// Apple's whole update, a zip that holds the recovery system; nil for one that the user added.
++        public var update: URL?
++
++        public init(version: String, build: String, sha256: String, size: UInt64, update: URL?) {
++            self.version = version
++            self.build = build
++            self.sha256 = sha256
++            self.size = size
++            self.update = update
++        }
+ 
+         public var name: String { "\(version) (\(build))" }
+     }
+@@ -66,6 +74,12 @@ public enum RecoveryCatalog {
+ 
+     public static func entry(sha256: String) -> Entry? { entries.first { $0.sha256 == sha256 } }
+ 
++    /// The list with what the user added.
++    public static func entries(with added: AddedRecoveries) -> [Entry] {
++        let own = added.entries.filter { entry(sha256: $0.sha256) == nil }
++        return own.isEmpty ? entries : (entries + own).sorted { isOlder($1, $0) }
++    }
++
+     /// The newest build that fits; the error names the nearest versions there are.
+     public static func find(_ request: Request, in entries: [Entry] = entries) throws -> Entry {
+         if let found = entries.first(where: { request.fits(version: $0.version, build: $0.build) }) { return found }
+@@ -87,7 +101,8 @@ public enum RecoveryCatalog {
+         case let .newest(text), let .exact(text): what = text
+         case let .build(text): what = "build " + text
+         }
+-        return UVMError("uvm knows no download of macOS \(what); \(choices)", code: .notFound, tag: "macos-version")
++        return UVMError("uvm knows no download of macOS \(what); \(choices). With its installer at hand: uvm recovery add \"Install macOS ….app\"",
++                        code: .notFound, tag: "macos-version")
+     }
+ 
+     /// "15.0" and "15.0.0" are the same version.
+diff --git a/Sources/UVMCore/RecoveryFile.swift b/Sources/UVMCore/RecoveryFile.swift
+new file mode 100644
+index 00000000..232025b4
+--- /dev/null
++++ b/Sources/UVMCore/RecoveryFile.swift
+@@ -0,0 +1,94 @@
++import Foundation
++
++/// A recovery system in something the user has: an installer app of any macOS, a disk image or package that holds one,
++/// Apple's whole update, or BaseSystem.dmg with its chunk list.
++public enum RecoveryFile {
++    public enum Found: Equatable, Sendable {
++        case system(dmg: URL, chunklist: URL)
++        /// Apple's whole update, a zip.
++        case update(URL)
++        /// A disk image to look into.
++        case image(URL)
++        /// InstallAssistant.pkg.
++        case package(URL)
++    }
++
++    /// `place` is a file, an app or a folder, such as a mounted disk image.
++    public static func look(at place: URL) throws -> Found {
++        let fm = FileManager.default
++        var isFolder: ObjCBool = false
++        guard fm.fileExists(atPath: place.path, isDirectory: &isFolder) else { throw UVMError.notFound(place.path) }
++        guard isFolder.boolValue else {
++            switch place.pathExtension.lowercased() {
++            case "zip": return .update(place)
++            case "pkg": return .package(place)
++            case "dmg":
++                let folder = place.deletingLastPathComponent()
++                let lists = [place.deletingPathExtension().appendingPathExtension("chunklist"), folder.appendingPathComponent("BaseSystem.chunklist")]
++                if let list = lists.first(where: { fm.fileExists(atPath: $0.path) }), place.lastPathComponent != "InstallESD.dmg" {
++                    return .system(dmg: place, chunklist: list)
++                }
++                return .image(place)
++            default: throw nothing(in: place)
++            }
++        }
++        let names = ((try? fm.contentsOfDirectory(atPath: place.path)) ?? []).sorted()
++        // Up to 10.12 an installer's files lie one image deeper; from 11 on the recovery system is inside Apple's update.
++        for folder in [place, place.appendingPathComponent("Contents/SharedSupport")] {
++            let dmg = folder.appendingPathComponent("BaseSystem.dmg"), list = folder.appendingPathComponent("BaseSystem.chunklist")
++            if fm.fileExists(atPath: dmg.path), fm.fileExists(atPath: list.path) { return .system(dmg: dmg, chunklist: list) }
++            for name in ["InstallESD.dmg", "SharedSupport.dmg"] where fm.fileExists(atPath: folder.appendingPathComponent(name).path) {
++                return .image(folder.appendingPathComponent(name))
++            }
++        }
++        let updates = place.appendingPathComponent("com_apple_MobileAsset_MacSoftwareUpdate")
++        if let zip = ((try? fm.contentsOfDirectory(atPath: updates.path)) ?? []).sorted().first(where: { $0.hasSuffix(".zip") }) {
++            return .update(updates.appendingPathComponent(zip))
++        }
++        if let app = names.first(where: { $0.hasPrefix("Install ") && $0.hasSuffix(".app") }), place.pathExtension != "app" {
++            return try look(at: place.appendingPathComponent(app))
++        }
++        throw nothing(in: place)
++    }
++
++    /// Checks that the recovery system is as Apple signed it.
++    public static func check(dmg: URL, chunklist: URL) throws {
++        let list = try AppleRecovery.Chunklist(data: Data(contentsOf: chunklist))
++        try list.verifySignature()
++        try list.verify(fileAt: dmg)
++    }
++
++    static func nothing(in place: URL) -> UVMError {
++        UVMError("\(place.lastPathComponent) holds no recovery system that uvm knows; give it \"Install macOS ….app\" (gigabytes, not the 20 MB one), "
++            + "InstallAssistant.pkg, InstallESD.dmg, or BaseSystem.dmg beside BaseSystem.chunklist", code: .notFound, tag: "no-recovery-system")
++    }
++}
++
++/// The recovery systems that the user added, kept in uvm's cache as SHA256.dmg beside those that uvm downloaded.
++public struct AddedRecoveries: Sendable {
++    let folder: URL
++    private var list: URL { folder.appendingPathComponent("added.json") }
++
++    private struct Item: Codable {
++        var version: String
++        var build: String
++        var sha256: String
++        var size: UInt64
++    }
++
++    public init(folder: URL) { self.folder = folder }
++
++    /// Only those whose file is still there.
++    public var entries: [RecoveryCatalog.Entry] {
++        guard let data = try? Data(contentsOf: list), let items = try? JSONDecoder().decode([Item].self, from: data) else { return [] }
++        return items.filter { FileManager.default.fileExists(atPath: folder.appendingPathComponent("\($0.sha256).dmg").path) }
++            .map { RecoveryCatalog.Entry(version: $0.version, build: $0.build, sha256: $0.sha256, size: $0.size, update: nil) }
++    }
++
++    public func add(_ entry: RecoveryCatalog.Entry) throws {
++        let all = entries.filter { $0.sha256 != entry.sha256 } + [entry]
++        let encoder = JSONEncoder()
++        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
++        try encoder.encode(all.map { Item(version: $0.version, build: $0.build, sha256: $0.sha256, size: $0.size) }).write(to: list, options: .atomic)
++    }
++}
+diff --git a/Sources/uvm/Main.swift b/Sources/uvm/Main.swift
+index 61f23fdb..b286f61c 100644
+--- a/Sources/uvm/Main.swift
++++ b/Sources/uvm/Main.swift
+@@ -13,7 +13,7 @@ struct UVM: AsyncParsableCommand {
+         version: uvmVersion,
+         subcommands: [
+             Run.self, Start.self, Restart.self, Exec.self, Copy.self, Shell.self, Stop.self, Kill.self, Wait.self, Remove.self, List.self, IP.self, Port.self, Logs.self,
+-            Build.self, Pull.self, Push.self, Images.self, Tag.self, RemoveImage.self, Inspect.self, Import.self,
++            Build.self, Pull.self, Push.self, Images.self, Tag.self, RemoveImage.self, Inspect.self, Import.self, RecoveryCommand.self,
+             Login.self, Logout.self, Prune.self, Bench.self, BackendsCommand.self, QEMUBackendCommand.self, VMMBackendCommand.self,
+         ]
+     )
+diff --git a/Sources/uvm/RecoveryBase.swift b/Sources/uvm/RecoveryBase.swift
+index 66d2b7ee..62645bb8 100644
+--- a/Sources/uvm/RecoveryBase.swift
++++ b/Sources/uvm/RecoveryBase.swift
+@@ -166,7 +166,7 @@ enum RecoveryBase {
+             return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
+         }
+         let request = try version.flatMap { want == nil ? try RecoveryCatalog.Request($0) : nil }
+-        if let request, request != .newest(request.major), let entry = try? RecoveryCatalog.find(request), let ready = cached(root: root, sha: entry.sha256, recipe: recipeHash) {
++        if let request, request != .newest(request.major), let entry = try? RecoveryCatalog.find(request, in: RecoveryCatalog.entries(with: added(store))), let ready = cached(root: root, sha: entry.sha256, recipe: recipeHash) {
+             return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
+         }
+         let dmg = try await fetch(root: store.paths.cache.appendingPathComponent("recovery", isDirectory: true),
+@@ -290,6 +290,10 @@ enum RecoveryBase {
+             && fm.fileExists(atPath: dir.appendingPathComponent("base.json").path) ? dir : nil
+     }
+ 
++    static func added(_ store: Store) -> AddedRecoveries {
++        AddedRecoveries(folder: store.paths.cache.appendingPathComponent("recovery/apple", isDirectory: true))
++    }
++
+     static func sha256(of url: URL) throws -> String {
+         try Digest.sha256(file: url)
+     }
+@@ -322,7 +326,8 @@ enum RecoveryBase {
+         let asked = want == nil ? try version.map(RecoveryCatalog.Request.init)
+             : version.flatMap { try? RecoveryCatalog.Request($0) }.map { RecoveryCatalog.Request.newest($0.major) }
+         let request = asked ?? hostMajor
+-        let entry = want.map { RecoveryCatalog.entry(sha256: $0.sha256) } ?? (try? RecoveryCatalog.find(request))
++        let known = RecoveryCatalog.entries(with: AddedRecoveries(folder: downloads))
++        let entry = want.map { RecoveryCatalog.entry(sha256: $0.sha256) } ?? (try? RecoveryCatalog.find(request, in: known))
+         if case .newest = request {} else if let entry, let file = kept(entry.sha256) { return file }
+ 
+         var tried: [String] = []
+@@ -344,10 +349,11 @@ enum RecoveryBase {
+         }
+         let dir = downloads.appendingPathComponent("download", isDirectory: true)
+         if want == nil || entry != nil {
+-            let entry = try entry ?? RecoveryCatalog.find(request)
++            let entry = try entry ?? RecoveryCatalog.find(request, in: known)
+             if let file = kept(entry.sha256) { return file }
++            guard let update = entry.update else { throw UVMError.notFound("the recovery system of macOS \(entry.name) that was added") }
+             log("fetching the recovery system of macOS \(entry.name) from Apple (\(ByteSize.format(entry.size)))")
+-            let dmg = try await AppleUpdate.download(entry.update, to: dir)
++            let dmg = try await AppleUpdate.download(update, to: dir)
+             let sha = hex(try sha256(of: dmg))
+             guard sha == entry.sha256 else {
+                 try? fm.removeItem(at: dmg)
+@@ -372,6 +378,58 @@ enum RecoveryBase {
+         return try keep(dmg, sha)
+     }
+ 
++    /// Takes the recovery system out of a file of the user's, checks Apple's signature on it and keeps it for `from: recovery:VERSION`.
++    static func add(_ file: URL, store: Store, log: (String) -> Void) async throws -> RecoveryCatalog.Entry {
++        let fm = FileManager.default
++        let downloads = store.paths.cache.appendingPathComponent("recovery/apple", isDirectory: true)
++        let work = downloads.appendingPathComponent("add-\(getpid())", isDirectory: true)
++        try fm.createDirectory(at: work, withIntermediateDirectories: true)
++        var mounted: [URL] = []
++        defer {
++            for mount in mounted.reversed() { _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true) }
++            try? fm.removeItem(at: work)
++        }
++        var found = try RecoveryFile.look(at: file), depth = 0
++        while true {
++            depth += 1
++            guard depth < 6 else { throw UVMError.notFound("a recovery system in \(file.lastPathComponent)") }
++            switch found {
++            case let .package(package):
++                log("taking SharedSupport.dmg out of \(package.lastPathComponent)")
++                try HostTool.run(["/usr/bin/xar", "-x", "-f", package.path, "-C", work.path, "SharedSupport.dmg"])
++                found = .image(work.appendingPathComponent("SharedSupport.dmg"))
++            case let .image(image):
++                let mount = work.appendingPathComponent("image-\(depth)", isDirectory: true)
++                try fm.createDirectory(at: mount, withIntermediateDirectories: true)
++                try HostTool.run(["/usr/bin/hdiutil", "attach", "-readonly", "-nobrowse", "-noverify", "-mountpoint", mount.path, image.path])
++                mounted.append(mount)
++                found = try RecoveryFile.look(at: mount)
++            case let .update(zip):
++                log("reading the recovery system out of \(zip.lastPathComponent)")
++                let dmg = try await AppleUpdate.download(zip, to: work)
++                return try keepAdded(dmg, in: downloads)
++            case let .system(dmg, chunklist):
++                log("checking Apple's signature on \(dmg.lastPathComponent)")
++                let copy = work.appendingPathComponent("copy.dmg")
++                try fm.copyItem(at: dmg, to: copy)
++                try RecoveryFile.check(dmg: copy, chunklist: chunklist)
++                return try keepAdded(copy, in: downloads)
++            }
++        }
++    }
++
++    private static func keepAdded(_ dmg: URL, in downloads: URL) throws -> RecoveryCatalog.Entry {
++        let sha = hex(try sha256(of: dmg))
++        guard case let (version?, build?) = try systemVersion(of: dmg) else { throw UVMError("the recovery system doesn't say which macOS it is") }
++        let size = (try FileManager.default.attributesOfItem(atPath: dmg.path)[.size] as? NSNumber)?.uint64Value ?? 0
++        let entry = RecoveryCatalog.Entry(version: version, build: build, sha256: sha, size: size, update: nil)
++        let to = downloads.appendingPathComponent("\(sha).dmg")
++        try? FileManager.default.removeItem(at: to)
++        try FileManager.default.moveItem(at: dmg, to: to)
++        try AddedRecoveries(folder: downloads).add(entry)
++        return entry
++    }
++
+     /// Only a request for one version needs a look into the file.
+     private static func fits(_ dmg: URL, _ request: RecoveryCatalog.Request) -> Bool {
+         if case .newest = request { return true }
+diff --git a/Sources/uvm/RecoveryCommand.swift b/Sources/uvm/RecoveryCommand.swift
+new file mode 100644
+index 00000000..ddc455ff
+--- /dev/null
++++ b/Sources/uvm/RecoveryCommand.swift
+@@ -0,0 +1,63 @@
++import ArgumentParser
++import Foundation
++import UVMCore
++
++struct RecoveryCommand: ParsableCommand {
++    static let configuration = CommandConfiguration(
++        commandName: "recovery",
++        abstract: "The macOS versions that `from: recovery:VERSION` can name.",
++        subcommands: [Add.self, List.self])
++
++    struct Add: AsyncParsableCommand {
++        static let configuration = CommandConfiguration(
++            abstract: "Add a macOS version from its installer.",
++            discussion: """
++            For versions that Apple no longer offers. FILE is "Install macOS ….app", InstallAssistant.pkg, InstallESD.dmg,
++            or BaseSystem.dmg beside its BaseSystem.chunklist. uvm keeps a copy of the recovery system in it, if Apple's
++            signature on it is good; FILE isn't changed and isn't needed afterwards.
++            """)
++
++        @Argument(help: "The installer.") var file: String
++
++        func run() async throws {
++            #if os(macOS)
++            let url = URL(fileURLWithPath: (file as NSString).expandingTildeInPath)
++            let entry = try await RecoveryBase.add(url, store: try openStore()) { Console.info($0) }
++            Console.output("macOS \(entry.name) is there: from: recovery:\(entry.build)")
++            #else
++            throw UVMError.usage("recovery-based images run on Intel Macs")
++            #endif
++        }
++    }
++
++    struct List: AsyncParsableCommand {
++        static let configuration = CommandConfiguration(commandName: "ls", abstract: "List the versions, newest first.")
++
++        @Option(name: .long, help: "table or json.") var format: OutputFormat = .table
++
++        private struct Row: Encodable {
++            var version: String
++            var build: String
++            var bytes: UInt64
++            /// "apple" or "added".
++            var source: String
++            var here: Bool
++        }
++
++        func run() async throws {
++            let store = try openStore()
++            let folder = store.paths.cache.appendingPathComponent("recovery/apple", isDirectory: true)
++            let rows = RecoveryCatalog.entries(with: RecoveryBase.added(store)).map { entry in
++                Row(version: entry.version, build: entry.build, bytes: entry.size, source: entry.update == nil ? "added" : "apple",
++                    here: FileManager.default.fileExists(atPath: folder.appendingPathComponent("\(entry.sha256).dmg").path))
++            }
++            switch format {
++            case .json: Console.output(String(decoding: try JSON.encoder().encode(rows), as: UTF8.self))
++            case .table:
++                Table.print(["MACOS", "BUILD", "SIZE", "FROM", "ON THIS MAC"], rows.map {
++                    [$0.version, $0.build, ByteSize.format($0.bytes), $0.source == "added" ? "added file" : "Apple", $0.here ? "yes" : "-"]
++                })
++            }
++        }
++    }
++}
+diff --git a/Tests/UVMCoreTests/AppleUpdateTests.swift b/Tests/UVMCoreTests/AppleUpdateTests.swift
+index 25043607..411a2235 100644
+--- a/Tests/UVMCoreTests/AppleUpdateTests.swift
++++ b/Tests/UVMCoreTests/AppleUpdateTests.swift
+@@ -153,7 +153,7 @@ final class AppleUpdateTests: XCTestCase {
+         for version in versions.split(separator: " ") {
+             let entry = try RecoveryCatalog.find(try RecoveryCatalog.Request(String(version)))
+             let start = Date()
+-            let file = try await AppleUpdate.download(entry.update, to: directory)
++            let file = try await AppleUpdate.download(entry.update!, to: directory)
+             XCTAssertEqual(try Digest.sha256(file: file), "sha256:" + entry.sha256, entry.name)
+             print("\(entry.name): \(entry.size) bytes, \(Int(Date().timeIntervalSince(start))) s")
+         }
+diff --git a/Tests/UVMCoreTests/RecoveryCatalogTests.swift b/Tests/UVMCoreTests/RecoveryCatalogTests.swift
+index 21a04882..3fe499f2 100644
+--- a/Tests/UVMCoreTests/RecoveryCatalogTests.swift
++++ b/Tests/UVMCoreTests/RecoveryCatalogTests.swift
+@@ -26,7 +26,7 @@ final class RecoveryCatalogTests: XCTestCase {
+ 
+     func testAMissingVersionNamesTheNearest() {
+         XCTAssertEqual(failure("15.3"), "macos-version: uvm knows no download of macOS 15.3; the nearest that uvm can fetch from Apple: "
+-            + "15.1 (24B2083), 15.2 (24C101), 15.8.5 (24H350); `recovery:15` is the newest, 15.8.5 (24H350)")
++            + "15.1 (24B2083), 15.2 (24C101), 15.8.5 (24H350); `recovery:15` is the newest, 15.8.5 (24H350). With its installer at hand: uvm recovery add \"Install macOS ….app\"")
+         XCTAssertTrue(failure("14.1").contains("macOS 14.1; the nearest that uvm can fetch from Apple: 14.0 (23A344);"), failure("14.1"))
+         XCTAssertTrue(failure("24A336").contains("build 24A336; the nearest that uvm can fetch from Apple: 15.0 (24A335), 15.0.1 (24A348), 15.1 (24B83);"), failure("24A336"))
+         XCTAssertTrue(failure("12").contains("uvm can fetch macOS 11 to 26 from Apple"), failure("12"))
+@@ -69,8 +69,8 @@ final class RecoveryCatalogTests: XCTestCase {
+         for entry in entries {
+             XCTAssertEqual(entry.sha256.count, 64, entry.name)
+             XCTAssertTrue((400 << 20..<2 << 30).contains(Int(entry.size)), entry.name)
+-            XCTAssertEqual(entry.update.host, "updates.cdn-apple.com")
+-            XCTAssertTrue(entry.update.path.contains("/com_apple_MobileAsset_MacSoftwareUpdate/") && entry.update.pathExtension == "zip", entry.name)
++            XCTAssertEqual(entry.update?.host, "updates.cdn-apple.com")
++            XCTAssertTrue(entry.update!.path.contains("/com_apple_MobileAsset_MacSoftwareUpdate/") && entry.update!.pathExtension == "zip", entry.name)
+             XCTAssertEqual(try RecoveryCatalog.find(.build(entry.build)), entry)
+             XCTAssertEqual(try RecoveryCatalog.Request(entry.build).major, AppleRecovery.majorVersion(entry.version))
+             XCTAssertEqual(RecoveryCatalog.entry(sha256: entry.sha256), entry)
+diff --git a/Tests/UVMCoreTests/RecoveryFileTests.swift b/Tests/UVMCoreTests/RecoveryFileTests.swift
+new file mode 100644
+index 00000000..12dba8fd
+--- /dev/null
++++ b/Tests/UVMCoreTests/RecoveryFileTests.swift
+@@ -0,0 +1,73 @@
++import Foundation
++import XCTest
++@testable import UVMCore
++
++final class RecoveryFileTests: XCTestCase {
++    private let directory = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-recovery-file-\(UUID().uuidString)", isDirectory: true)
++
++    override func tearDown() { try? FileManager.default.removeItem(at: directory) }
++
++    private func put(_ paths: String...) throws {
++        for path in paths {
++            let file = directory.appendingPathComponent(path)
++            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
++            try Data("x".utf8).write(to: file)
++        }
++    }
++
++    private func look(_ path: String) -> String {
++        func short(_ url: URL) -> String { String(url.path.dropFirst(directory.path.count + 1)) }
++        do {
++            switch try RecoveryFile.look(at: directory.appendingPathComponent(path)) {
++            case let .system(dmg, chunklist): return "system \(short(dmg)) \(short(chunklist))"
++            case let .update(zip): return "update \(short(zip))"
++            case let .image(image): return "image \(short(image))"
++            case let .package(package): return "package \(short(package))"
++            }
++        } catch { return "\(error)" }
++    }
++
++    func testInstallersOfEveryAge() throws {
++        try put("Install macOS High Sierra.app/Contents/SharedSupport/BaseSystem.dmg", "Install macOS High Sierra.app/Contents/SharedSupport/BaseSystem.chunklist",
++                "Install macOS High Sierra.app/Contents/SharedSupport/InstallESD.dmg", "Install OS X Mavericks.app/Contents/SharedSupport/InstallESD.dmg",
++                "Install macOS Sequoia.app/Contents/SharedSupport/SharedSupport.dmg", "Install macOS Tahoe.app/Contents/Info.plist", "InstallAssistant.pkg")
++        let support = "Install macOS High Sierra.app/Contents/SharedSupport"
++        XCTAssertEqual(look("Install macOS High Sierra.app"), "system \(support)/BaseSystem.dmg \(support)/BaseSystem.chunklist")
++        XCTAssertEqual(look("Install OS X Mavericks.app"), "image Install OS X Mavericks.app/Contents/SharedSupport/InstallESD.dmg")
++        XCTAssertEqual(look("Install macOS Sequoia.app"), "image Install macOS Sequoia.app/Contents/SharedSupport/SharedSupport.dmg")
++        XCTAssertEqual(look("InstallAssistant.pkg"), "package InstallAssistant.pkg")
++        XCTAssertTrue(look("Install macOS Tahoe.app").hasPrefix("no-recovery-system: Install macOS Tahoe.app holds no recovery system"), look("Install macOS Tahoe.app"))
++    }
++
++    func testImagesAndWhatIsInThem() throws {
++        try put("esd/BaseSystem.dmg", "esd/BaseSystem.chunklist", "esd/InstallESD.dmg", "support/com_apple_MobileAsset_MacSoftwareUpdate/abc.zip",
++                "support/com_apple_MobileAsset_MacSoftwareUpdate/com_apple_MobileAsset_MacSoftwareUpdate.xml",
++                "usb/Install macOS Catalina.app/Contents/SharedSupport/SharedSupport.dmg", "alone/BaseSystem.dmg", "own/15.dmg", "own/15.chunklist", "odd/readme.txt")
++        XCTAssertEqual(look("esd"), "system esd/BaseSystem.dmg esd/BaseSystem.chunklist")
++        XCTAssertEqual(look("esd/BaseSystem.dmg"), "system esd/BaseSystem.dmg esd/BaseSystem.chunklist")
++        XCTAssertEqual(look("esd/InstallESD.dmg"), "image esd/InstallESD.dmg")
++        XCTAssertEqual(look("own/15.dmg"), "system own/15.dmg own/15.chunklist")
++        XCTAssertEqual(look("support"), "update support/com_apple_MobileAsset_MacSoftwareUpdate/abc.zip")
++        XCTAssertEqual(look("usb"), "image usb/Install macOS Catalina.app/Contents/SharedSupport/SharedSupport.dmg")
++        XCTAssertEqual(look("alone/BaseSystem.dmg"), "image alone/BaseSystem.dmg")
++        for bad in ["odd", "odd/readme.txt"] { XCTAssertTrue(look(bad).hasPrefix("no-recovery-system: "), look(bad)) }
++        XCTAssertFalse(look("missing.dmg").hasPrefix("image"))
++    }
++
++    func testAddedVersionsAreFoundWhileTheirFileIsThere() throws {
++        try put("cafe.dmg")
++        let added = AddedRecoveries(folder: directory)
++        XCTAssertEqual(added.entries, [])
++        XCTAssertThrowsError(try RecoveryCatalog.find(.build("17A365"), in: RecoveryCatalog.entries(with: added)))
++        let first = RecoveryCatalog.Entry(version: "10.13", build: "17A365", sha256: "cafe", size: 1, update: nil)
++        try added.add(first)
++        try added.add(first)
++        XCTAssertEqual(added.entries, [first])
++        for request in ["17A365", "10.13"] {
++            XCTAssertEqual(try RecoveryCatalog.find(RecoveryCatalog.Request(request), in: RecoveryCatalog.entries(with: added)), first)
++        }
++        XCTAssertEqual(try RecoveryCatalog.find(.newest("15"), in: RecoveryCatalog.entries(with: added)), try RecoveryCatalog.find(.newest("15")))
++        try FileManager.default.removeItem(at: directory.appendingPathComponent("cafe.dmg"))
++        XCTAssertEqual(added.entries, [])
++    }
++}
+diff --git a/docs/uvm-direct-boot.md b/docs/uvm-direct-boot.md
+index bf53331c..a3a404cf 100644
+--- a/docs/uvm-direct-boot.md
++++ b/docs/uvm-direct-boot.md
+@@ -114,9 +114,13 @@ uvm looks, in order, and stops at the first that gives the same files:
+    would have to be downloaded.
+ 3. For an image whose recovery system isn't in the table: Apple's recovery service, for each board ID known to offer that
+    macOS version (chunk list and Apple's signature checked).
+-4. A file the user points at (`UVM_RECOVERY_DMG`, `--base-dmg`), for example kept from an earlier pull on their own Mac. uvm never
++4. What the user added with `uvm recovery add FILE`, for versions Apple no longer offers: an installer app,
++   `InstallAssistant.pkg`, `InstallESD.dmg` or `BaseSystem.dmg` with its chunk list. uvm finds the recovery system in it, checks
++   Apple's signature as for a download, and keeps a copy in its cache, where step 1 finds it. The manifest names the version
++   or build, never the file, so it is the same for everybody.
++5. A file the user points at (`UVM_RECOVERY_DMG`, `--base-dmg`), for example kept from an earlier pull on their own Mac. uvm never
+    uploads or shares it.
+-5. Otherwise a clear error, exit code 3: the build needed, where uvm looked, the builds this Mac can make, and the two ways on:
++6. Otherwise a clear error, exit code 3: the build needed, where uvm looked, the builds this Mac can make, and the two ways on:
+    `uvm pull --base-build 24H241` takes a neighbouring build explicitly (same macOS major and minor only; the instance records
+    which base it really runs on, and `uvm inspect` shows both), or rebuild the image from its uvm.yaml on a build that is still
+    available. Never a silent substitute: reproducible means the same files or a refusal.
+diff --git a/vmm/ci/direct-boot.sh b/vmm/ci/direct-boot.sh
+index 3d0d9e98..6f38e924 100755
+--- a/vmm/ci/direct-boot.sh
++++ b/vmm/ci/direct-boot.sh
+@@ -16,6 +16,8 @@
+ # UVM_VMM_SET (an eighth of the page buckets, reads of 256 KB at a page fault), UVM_VMM_FAST_IPI (1), UVM_VMM_READ_NOW (128 KB),
+ # UVM_VMM_PAGES_LATER (5000 ms) and UVM_VMM_PAGES_PRIORITY (20: the rest of the page structs by a thread of that priority),
+ # UVM_VMM_CLOCK_LATER, UVM_VMM_KEEP_KLD, UVM_VMM_FRESH_PANIC, UVM_VMM_WHOLE_NEST (1 each: §42), UVM_VMM_READY (off; 1: the kernel as prepared by the first start, kept beside the collection for the next, one file for each set of settings, §44),
++# UVM_VMM_NOT_LOADED (com.apple.nke.applicationfirewall: security extensions that the kernel leaves alone; up to macOS 14 this one drops every UDP
++# packet that comes in while Apple's firewall service isn't running; empty, or UVM_VMM_SECURE=1, loads it),
+ # DISKS (more raw images after the base, such as layers and a data disk, separated by commas or spaces, PATH:ro read-only),
+ # PORTS ([IP:]HOSTPORT:GUESTPORT, separated by commas or spaces, as in vmm/hv/README.md), DISKDEV (virtio-blk, or ahci-hd), MSIX (1: virtio devices offer MSI-X; else MSI and a pin), PAUSE_EXIT=1 (an exit at each PAUSE, which the VMM only counts: 7,000 in a boot, 084), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout),
+ # A base of macOS 10.x (image.json beside it says so; base-spec.sh made it, boot.kc is from tools/unpack-kernel.py) starts otherwise: on a copy of
+@@ -114,6 +116,7 @@ bootargs=${BOOT_ARGS:-$fast}${MORE_BOOT_ARGS:+ $MORE_BOOT_ARGS}
+ export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1 UVM_VMM_FRESH_MEMORY=${FRESH_MEMORY:-1} UVM_VMM_TRIM=${TRIM:-1}
+ export UVM_VMM_PAGE_CHUNK=${UVM_VMM_PAGE_CHUNK-1}
+ export UVM_VMM_DROP_CLASSES=${UVM_VMM_DROP_CLASSES-IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*}
++[ "${UVM_VMM_SECURE:-}" = 1 ] || export UVM_VMM_NOT_LOADED=${UVM_VMM_NOT_LOADED-com.apple.nke.applicationfirewall}
+ UVM_VMM_SYSTEM_ID=$(cat system-id)
+ 
+ onevm
+diff --git a/vmm/guest/DECISIONS.md b/vmm/guest/DECISIONS.md
+index 771b39f1..4898071f 100644
+--- a/vmm/guest/DECISIONS.md
++++ b/vmm/guest/DECISIONS.md
+@@ -18,6 +18,7 @@ longer than on a Mac of your own. "Live N" is `vmm/live/N.sh`; its log is on the
+ | macOS's code signing driver is off: the VMM adds `amfi_get_out_of_my_way=1` (`faster_arguments()` in `hv/src/lib/firmware/kcboot.c`) | With it on, a program signed by a developer, such as GitHub's own `node`, needs launchd, `amfid`, `trustd` and `dirhelper` | on, as on a normal Mac, with those services; `amfi_allow_any_signature=1`: loosens less, not measured | Node's first answer 8.0 s after the VM's start against 14.0 through launchd (medians of three each, in turns, a slow Mac, live 209). The start itself gets no faster: ten rounds, median 0.16 s less, mean the same (live 208 to 210) | Any program runs, whoever signed it and whatever entitlements it claims, so a job can pass here and fail on a normal Mac. Tests of signing, entitlements or library validation need it on | `UVM_VMM_AMFI=1`, or `UVM_VMM_SECURE=1` for all such checks |
+ | With the driver on, launchd has three jobs for developers' programs: `amfid`, `trustd`, `dirhelper` | The kernel asks `amfid` about a program signed by a developer, that asks `trustd` about the certificate, and that needs `dirhelper` for its folder | `amfid` and `trustd` alone: `node` waited for minutes (live 198); configd, notifyd, logd and securityd added didn't change that | first `node --version` 3.7 s, later 0.06 s (live 199) | tried with `node --version` only; other programs may ask for more services | leave the jobs out |
+ | At the switch to launchd the old agent keeps its listening socket until the new one says that it has it (`hand_over_thread()`, `take_over()` in `agent.c`) | In 3 of 12 starts each command after the switch ended at once with status 129. XNU's `unp_gc()` shuts the reading side of a socket that only a message refers to, and every connection accepted from it starts out shut | a new socket for the new agent: the port stays taken while a connection is open | with a program that makes `unp_gc()` run all the time, commands failed after 2 of 8 switches before the fix and after none of 8 with it (live 204); with a pause of 0.2 s before the socket is taken, 1 of 1 and 0 of 1 (205) | no known one; an agent that dies before its answer now leaves the old one serving | none |
++| The agent never writes more than 64 KB at once to a vsock (`write_all()` in `agent_conn.c`) | macOS 11 passes on only the first 64 KB of a longer write and says that all of it went out: of an 8 MB file 2 MB came back (11.7.11, 6 of 6 tries). Its `sosend()` cuts a write into packets of 64 KB and fills in the length of the first only; macOS 12 and later do it for all |
+ | The Data volume is in memory | Every start is a fresh one | a disk of its own | not measured by itself | Files there use the VM's memory | no switch; `uvm.data=MB` sets its limit |
+ | Services are copies of `uvm-init`, not new programs (`branch()` in `init.c`) | Each new program costs dyld's start and its pages | `exec` for each service | 0.1 to 0.15 s until the agent listens, together with the next row (live 169) | They share one program file, so `ps` shows names we write ourselves; `net` stays a program of its own for its entitlement | `uvm.fork=0` |
+ | Process 1 asks the disk for all it knows will be needed (`F_RDADVISE`), then three helpers read it on idle processors (`/usr/local/uvm/warm`) | A page that a program meets first is a wait of about 2 ms for the disk, one after the other | reading in order as it's needed | 0.37 s from process 1 to the first command with the row above: 1.09 s against 1.46, faster in 4 of 4 rounds (live 169) | The list belongs to one macOS build; with another it helps less or not at all, nothing fails | `uvm.warm=0`; `WARM=` empty leaves the list out |
+diff --git a/vmm/guest/agent_conn.c b/vmm/guest/agent_conn.c
+index 06cf5691..e35bd724 100644
+--- a/vmm/guest/agent_conn.c
++++ b/vmm/guest/agent_conn.c
+@@ -149,11 +149,21 @@ int conn_next(struct conn *c, struct parser_ev *ev)
+  * data otherwise: when the peer's credit runs out, a non-blocking or an
+  * interrupted write reports bytes as written that it has dropped (vsock_send
+  * frees them, and write() sees EWOULDBLOCK or EINTR after progress). Nor does
+- * poll's POLLOUT take the credit into account. */
++ * poll's POLLOUT take the credit into account.
++ *
++ * No write is longer than 64 KB either: sosend() makes a packet of each 64 KB,
++ * and in macOS 11 only a write's first packet has its length filled in; the
++ * others go out empty, and the write still reports all bytes as written. */
++#define VSOCK_WRITE 65536
++
+ static int write_all(int fd, struct iovec *iov, int cnt)
+ {
+ 	while (cnt) {
+-		ssize_t r = writev(fd, iov, cnt);
++		size_t whole = iov->iov_len, len = whole < VSOCK_WRITE ? whole : VSOCK_WRITE;
++		int n = cnt > 1 && whole + iov[1].iov_len <= VSOCK_WRITE ? 2 : 1;
++		iov->iov_len = len;
++		ssize_t r = writev(fd, iov, n);
++		iov->iov_len = whole;
+ 		if (r < 0) {
+ 			if (errno == EINTR)
+ 				continue;
+diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
+index d2a19d94..2bacb676 100644
+--- a/vmm/hv/src/lib/firmware/kcboot.c
++++ b/vmm/hv/src/lib/firmware/kcboot.c
+@@ -775,7 +775,7 @@ tell_the_time(void)
+ static char *
+ ready_key(const struct stat *kc, bool drop_linkedit)
+ {
+-	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
++	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "NOT_LOADED", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
+ 	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "CACHE_LATER", "KILL_UNSIGNED", "AMFI", "COMMPAGE", "COMMPAGE_TEST"};
+ 	struct stat self = {0}, kexts = {0};
+ 	char program[4096] = "", *key = NULL;
+@@ -1358,6 +1358,52 @@ trim_kext_list(const uint8_t *segment)
+ 	fprintf(stderr, "kcboot: kext list %zu bytes, was %zu (%.0f ms)\n", now, was, (seconds() - before) * 1e3);
+ }
+ 
++/*
++ * UVM_VMM_NOT_LOADED=BUNDLE,...: security extensions that the kernel doesn't load by itself any more: their key in the kext list
++ * gets another name of the same length. They stay in the list and can still be loaded by name.
++ */
++static void
++not_loaded(const uint8_t *segment, const char *bundles)
++{
++	static const char key[] = "<key>AppleSecurityExtension</key>";
++	uint64_t at = *(const uint64_t *)(segment + 24);
++
++	for (uint32_t i = 0; i < *(const uint32_t *)(segment + 64); i++)
++		if (strncmp((const char *)segment + 72 + 80 * i, "__info", 16) == 0)
++			at = *(const uint64_t *)(segment + 72 + 80 * i + 32);
++	if (at < KERNEL_BASE || at - KERNEL_BASE >= lowmem)
++		return;
++	char *list = gpa(at - KERNEL_BASE), *end = list + strnlen(list, *(const uint64_t *)(segment + 24) + *(const uint64_t *)(segment + 32) - at);
++	for (const char *b = bundles; *b; b += strcspn(b, ","), b += *b == ',') {
++		int len = (int)strcspn(b, ","), found = 0;
++		char *name;
++		if (len == 0 || asprintf(&name, ">%.*s</string>", len, b) < 0)
++			continue;
++		for (char *p = list; !found && (p = memmem(p, (size_t)(end - p), name, strlen(name))) != NULL; p++) {
++			char *tag = p, *from, *to;
++			while (tag > list && *tag != '<')
++				tag--;
++			while (tag > list && (tag[-1] == ' ' || tag[-1] == '\t' || tag[-1] == '\n'))
++				tag--;
++			if (tag - list < 29 || memcmp(tag - 29, "<key>CFBundleIdentifier</key>", 29) != 0)
++				continue;
++			int depth = 0;
++			for (from = tag; from > list && depth >= 0; from--)
++				depth += strncmp(from - 1, "</dict>", 7) == 0 ? 1 : strncmp(from - 1, "<dict", 5) == 0 && from[4] != '/' ? -1 : 0;
++			depth = 0;
++			for (to = tag; to < end && depth >= 0; to++)
++				depth += strncmp(to, "</dict>", 7) == 0 ? -1 : strncmp(to, "<dict", 5) == 0 && to[5] != '/' ? 1 : 0;
++			char *k = memmem(from, (size_t)(to - from), key, sizeof(key) - 1);
++			if (k != NULL) {
++				k[5] = 'X';
++				found = 1;
++			}
++		}
++		fprintf(stderr, "kcboot: %.*s %s\n", len, b, found ? "isn't loaded at the start" : "has no key to take away");
++		free(name);
++	}
++}
++
+ uint64_t
+ kcboot(void)
+ {
+@@ -1384,7 +1430,7 @@ kcboot(void)
+ 		exit(1);
+ 	}
+ 	bool fileset = mh[3] == MH_FILESET;
+-	const uint8_t *lc = kc + 32, *kext_list = NULL;
++	const uint8_t *lc = kc + 32, *kext_list = NULL, *prelink = NULL;
+ 	pthread_t copier[COPY_THREADS];
+ 	const char *trim = getenv("UVM_VMM_TRIM"), *linkedit = getenv("UVM_VMM_LINKEDIT");
+ 	bool drop_linkedit = linkedit != NULL && *linkedit == '0' && strstr(config.cmdline, "keepsyms=1") == NULL;
+@@ -1429,6 +1475,8 @@ kcboot(void)
+ 				}
+ 				if (strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0)
+ 					loaded_link[0] = vmaddr, loaded_link[1] = fileoff, loaded_link[2] = filesize;
++				if (strncmp((const char *)lc + 8, "__PRELINK_INFO", 16) == 0)
++					prelink = lc;
+ 				if (strncmp((const char *)lc + 8, "__PRELINK_INFO", 16) == 0 && trim != NULL && *trim == '1')
+ 					kext_list = lc;
+ 				else if (copies.count < 64) {
+@@ -1462,6 +1510,8 @@ kcboot(void)
+ 	for (int i = 0; i < COPY_THREADS; i++)
+ 		if (copier[i] != 0)
+ 			pthread_join(copier[i], NULL);
++	if (prelink != NULL && getenv("UVM_VMM_NOT_LOADED") != NULL)
++		not_loaded(prelink, getenv("UVM_VMM_NOT_LOADED"));
+ 	/* UVM_VMM_LINKEDIT=0 leaves __LINKEDIT out, so the kernel has nothing to free there. */
+ 	if (link_size != 0) {
+ 		const char *why = "as usual";
+diff --git a/vmm/hv/tests/test_kcboot.py b/vmm/hv/tests/test_kcboot.py
+index ea14372f..ce9de1bb 100644
+--- a/vmm/hv/tests/test_kcboot.py
++++ b/vmm/hv/tests/test_kcboot.py
+@@ -52,7 +52,10 @@ def kernel(how, fileset):
+     listing = b"""<dict><key>_PrelinkInfoDictionary</key><array><dict><key>_PrelinkBundlePath</key><string>a</string>
+ <key>CFBundleIdentifier</key><string>com.apple.test</string><key>_PrelinkExecutableSize</key><integer size="64" ID="1">0x1000</integer>
+ <key>_PrelinkExecutableSourceAddr</key><integer ID="2" size="64">%#x</integer>
+-<key>_PrelinkExecutableLoadAddr</key><integer size="64" ID="3">0xffffff7f80800000</integer></dict></array></dict>""" % (BASE + 0x300000)
++<key>_PrelinkExecutableLoadAddr</key><integer size="64" ID="3">0xffffff7f80800000</integer><key>AppleSecurityExtension</key><true/></dict>
++<dict ID="4"><key>AppleSecurityExtension</key><true/><key>IOKitPersonalities</key><dict/><key>OSBundleLibraries</key><dict><key>com.apple.kpi.bsd</key><string>1</string></dict>
++<key>CFBundleIdentifier</key><string ID="5">com.apple.wall</string><key>More</key><dict><key>a</key><string>b</string></dict></dict>
++<dict><key>CFBundleIdentifier</key><string>com.apple.last</string><key>AppleSecurityExtension</key><true/></dict></array></dict>""" % (BASE + 0x300000)
+     info = listing.ljust(0x1000, b"\0")
+     hib = b"\xfa\xfc" + bytes(0xFFE)
+     table, names = symbols({"_pstart": BASE + 0x100000, "_pmap_init": BASE + 0x201000, "_after": BASE + 0x201800, "_memset": BASE + 0x202000, "_last": BASE + 0x202800})
+@@ -150,6 +153,18 @@ for fileset in (True, False):
+                 assert now == want, (how, now.hex())
+         print("%-28s %-10s good" % ("collection" if fileset else "one program with drivers", how))
+ 
++for fileset in (True, False):
++    path = write("kernel", kernel("memset", fileset))
++    os.environ["UVM_VMM_NOT_LOADED"] = "com.apple.none,com.apple.wall"
++    _, text = load(path, "0", 1)
++    del os.environ["UVM_VMM_NOT_LOADED"]
++    assert "1 bytes changed" in text and "com.apple.wall isn't loaded" in text and "com.apple.none has no key" in text, text
++    with open(os.path.join(out, "memory"), "rb") as f:
++        f.seek(0x301000)
++        entries = f.read(0x1000).split(b"<key>CFBundleIdentifier</key>")
++    assert [e.count(b"XppleSecurityExtension") for e in entries] == [0, 1, 0, 0] and b"".join(entries).count(b"AppleSecurityExtension") == 2, entries
++print("%-28s %-10s good" % ("a security extension", "not loaded"))
++
+ plain = kernel("memset", False)
+ archive = write("packed", packed(plain))
+ code, text = load(archive, "0", 0)
+-- 
+2.43.0
+
