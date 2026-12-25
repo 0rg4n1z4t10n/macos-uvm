@@ -411,7 +411,8 @@ public final class Store: @unchecked Sendable {
 
     /// Clones `image` into a new instance with a fresh MAC address.
     public func createInstance(name: String, from image: LocalImage, ephemeral: Bool, shares: [Share],
-                               ports: [PublishedPort] = [], cpus: Int? = nil, memory: UInt64? = nil) throws -> Instance {
+                               ports: [PublishedPort] = [], cpus: Int? = nil, memory: UInt64? = nil,
+                               bootArguments: [String] = []) throws -> Instance {
         try Self.validateInstanceName(name)
         let url = instanceURL(name)
         guard !fm.fileExists(atPath: url.path) else { throw UVMError.alreadyExists("instance \(name)") }
@@ -422,6 +423,7 @@ public final class Store: @unchecked Sendable {
             config.macAddress = VMConfig.randomMACAddress()
             if let cpus { config.cpuCount = cpus }
             if let memory { config.memorySize = memory }
+            if !bootArguments.isEmpty { config.bootArguments = (config.bootArguments ?? []) + bootArguments }
             try bundle.writeConfig(config)
             let meta = InstanceMeta(name: name, image: image.reference.description, ephemeral: ephemeral, shares: shares, ports: ports)
             try JSON.write(meta, to: staging.appendingPathComponent(BundleFile.instanceMeta))

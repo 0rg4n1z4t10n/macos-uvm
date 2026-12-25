@@ -43,8 +43,11 @@ builds the trimmed base, `uvm build --example runner -t NAME` the runner image
 
 Shared folders: `-v HOST_DIR:GUEST_DIR[:ro]` is the live folder, to read and write
 unless `:ro` is there. With `-v HOST_DIR[:TAG][:ro]` it is at
-`/Volumes/My Shared Files/TAG`. Images on the macOS recovery base (Intel) refuse `-v`
-for now, and `uvm build` refuses `volumes:` for them: copy files in with `uvm cp`.
+`/Volumes/My Shared Files/TAG`. Images on the macOS recovery base (Intel) take only
+`-v HOST_DIR:TAG:ro` for now: the VM gets a read-only copy of the folder, up to 256 MiB,
+at `/Volumes/TAG`, made when it starts, readable only by you on the Mac and deleted with
+the VM. Later changes on the Mac don't reach it. `uvm build` refuses `volumes:` for them:
+copy files in with `uvm cp`.
 
 Ports: `-p 8080:80` publishes the guest's TCP port 80 at the Mac's
 127.0.0.1:8080, without a network card or `sudo`. Unlike docker's it is not on every
@@ -130,7 +133,21 @@ uvm push ghcr.io/ORG/hello:1
   `System/Library` or `dyld`. At the end of a build zeros are written over a layer's
   free space, so nothing a step deleted is left in it.
 - The image's layers are read-only in a VM. Each VM gets its own empty writable disk,
-  `/Volumes/uvmwork`, fresh at every start.
+  `/Volumes/uvmwork`, fresh at every start. A layer with `writable: true` is instead
+  given to each VM as its own clone, read-write, thrown away when the VM stops; such an
+  image gets no `/Volumes/uvmwork`.
+- The base starts none of Apple's services, even after the switch to Apple's launchd
+  (`kill -USR1 1`): only uvm's own jobs are in its list, and Apple's job files are kept
+  aside in `System/Library/LaunchDaemons.uvm-disabled`. An image names the ones it needs:
+  `services: [runner]` names layers of Apple's services by recipe (`vmm/recovery/services`),
+  and `services: [all]` gives every job of recovery's list.
+  Each Mac makes them from its own base and keeps them in its cache; an image carries
+  only the names, `uvm pull` makes them again, and `uvm push` refuses an image that
+  holds one. They are attached read-only at every start, after the image's own layers,
+  and launchd loads them when it takes over.
+- `boot-args: [debug=0x100]` adds kernel boot arguments to every start of the image and
+  its build steps; `uvm run --boot-arg ARG` adds more for one VM, after the image's.
+  They come after the VMM's own, and uvm keeps the `uvm.*` arguments for itself.
 - Build steps run in the VM through the agent; every step's layer is cached.
 - Making the base needs `sudo` (it reads the Recovery volume); running a VM doesn't,
   except with a network card (`NET=1`), which needs root for now.

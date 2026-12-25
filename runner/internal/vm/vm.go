@@ -103,6 +103,17 @@ func FindUVM(configured string) (string, error) {
 	return p, nil
 }
 
+// RunEnv is the environment of `uvm run`: a runner VM needs a network card to reach GitHub (NET=1).
+func RunEnv(env []string) []string {
+	out := make([]string, 0, len(env)+1)
+	for _, e := range env {
+		if !strings.HasPrefix(e, "NET=") {
+			out = append(out, e)
+		}
+	}
+	return append(out, "NET=1")
+}
+
 // RunArgs is the `uvm run` command line for spec.
 func RunArgs(spec RunSpec) []string {
 	args := []string{"run", "--rm", "--headless", "--name", spec.Name}
@@ -174,6 +185,7 @@ func (c *CLI) Run(ctx context.Context, spec RunSpec, log io.Writer) error {
 	var tail tailBuffer
 	out := &syncWriter{w: log}
 	cmd := exec.Command(c.Path, RunArgs(spec)...)
+	cmd.Env = RunEnv(os.Environ())
 	cmd.Stdout = out
 	cmd.Stderr = io.MultiWriter(out, &tail)
 	if err := cmd.Start(); err != nil {

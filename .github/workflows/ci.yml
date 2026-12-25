@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     # master, plus the VM tool's work branch (other work branches run CI through pull requests).
-    branches: [master, claude/project-thread-nnsngh]
+    branches: [master, claude/project-thread-nnsngh, claude/uvm-runners-nnsngh]
     paths-ignore: [.github/workflows/vmm.yml, docs/**, '**/*.md']
   pull_request:
     paths-ignore: [.github/workflows/vmm.yml, docs/**, '**/*.md']
@@ -215,12 +215,12 @@ jobs:
       UVM_INSECURE_REGISTRIES: registry:5000
     steps:
       - uses: actions/checkout@v4
-      - run: apt-get update -qq && apt-get install -y -qq make curl python3 > /dev/null && make -C vmm/guest CC=clang build/agent-linux
+      - run: apt-get update -qq && apt-get install -y -qq make curl python3 > /dev/null && make -C vmm/guest CC=clang build/agent-linux && make -C vmm/hostbase CC=clang build/hostfs
       - run: swift build --build-tests
       - run: UVM_GUEST_AGENT=$PWD/vmm/guest/build/agent-linux swift test --skip-build
       - run: UVM=.build/debug/uvm scripts/test-cli.sh
       - name: Published ports and shared folders, from the command line to the guest's agent
-        run: UVM_GUEST_AGENT=$PWD/vmm/guest/build/agent-linux scripts/test-ports.sh
+        run: UVM_GUEST_AGENT=$PWD/vmm/guest/build/agent-linux UVM_VMM_TREE=$PWD/vmm scripts/test-ports.sh
 
   runner:
     name: uvm-runner
@@ -236,3 +236,14 @@ jobs:
       - name: Unit and end-to-end tests (real binary, fake GitHub, fake uvm)
         working-directory: runner
         run: go test -race ./...
+      - name: The runner image's layer as uvm build makes it, file by file (GitHub's runner and our scripts only)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          GIT=none bash runner/recovery/layer.sh "$RUNNER_TEMP/layer"
+          runner/recovery/ci/layer-files.sh "$RUNNER_TEMP/layer" runner-layer-files.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sed 's/^/file: /' runner-layer-files.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runner-layer-files
+          path: runner-layer-files.txt

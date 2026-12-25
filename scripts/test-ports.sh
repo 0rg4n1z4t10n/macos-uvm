@@ -1,5 +1,5 @@
 #!/bin/bash
-# `uvm run -p` from the command line to the guest's agent, and -v refused, on Linux as root: uvm-start is stood in for by a
+# `uvm run -p` from the command line to the guest's agent, and -v as a copy or refused, on Linux as root: uvm-start is stood in for by a
 # program (test-ports-start.py) that runs the recovery base's agent on this machine as "the guest". Needs UVM_GUEST_AGENT.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
@@ -23,7 +23,20 @@ web() { "$uvm" exec -d "$1" -- /bin/sh -c "cd $W/look && echo \$\$ >> $W/pids &&
 fetch() { for _ in $(seq 50); do curl -sf -m 5 "http://$1/hello" && return; sleep 0.1; done; return 1; }
 echo hello > "$W/look/hello"
 
-check "-v is refused before a VM starts" '"$uvm" run -d --name a -p 18080:18081 -v "$W/src:/tmp/guest-src" local/x:1 2> "$W/err"; [ $? -eq 2 ] && grep -q "isn.t available yet for images on the macOS recovery base" "$W/err" && ! "$uvm" ps -a | grep -q "^a "'
+check "-v to a guest folder is refused before a VM starts" '"$uvm" run -d --name a -p 18080:18081 -v "$W/src:/tmp/guest-src" local/x:1 2> "$W/err"; [ $? -eq 2 ] && grep -q "takes only HOST_DIR:TAG:ro" "$W/err" && ! "$uvm" ps -a | grep -q "^a "'
+check "-v HOST_DIR:TAG without :ro is refused" '"$uvm" run --rm -v "$W/src:uvm-runner" local/x:1 -- true 2>&1 | grep -q "takes only HOST_DIR:TAG:ro"'
+if [ -x "${UVM_VMM_TREE:-}/hostbase/build/hostfs" ]; then
+	mkdir -p "$W/job" "$W/rec"; echo "jit-$$-config" > "$W/job/jitconfig"; chmod 600 "$W/job/jitconfig"
+	check "-v HOST_DIR:TAG:ro gives the VM a read-only copy as a disk named TAG" 'TEST_RECORD=$W/rec "$uvm" run --rm --boot-arg debug=0x100 -v "$W/job:uvm-runner:ro" local/x:1 -- true &&
+		python3 -c "import json,sys; s=json.load(open(sys.argv[1])); print(s); assert s[\"SHARES\"] == \"\"; assert s[\"MORE_BOOT_ARGS\"] == \"debug=0x100 uvm.layers=1\"; assert s[\"DISKS\"].endswith(\"disk0.img:ro\")" "$W/rec/start.json" &&
+		grep -qa "jit-$$-config" "$W/rec/share-uvm-runner.img" && python3 -c "import sys; d=open(sys.argv[1],\"rb\").read(); assert \"uvm-runner\".encode(\"utf-16-be\") in d and \"jitconfig\".encode(\"utf-16-be\") in d" "$W/rec/share-uvm-runner.img" && [ "$(cat "$W/rec/share-uvm-runner.img.mode")" = 0o600 ]'
+	check "the copy goes with the VM" '! ls /tmp/uvm-$(id -u)/*/share-uvm-runner.img 2> /dev/null'
+	dd if=/dev/zero of="$W/job/big" bs=1M count=0 seek=300 2> /dev/null
+	check "a folder over 256 MiB is refused" '"$uvm" run --rm -v "$W/job:uvm-runner:ro" local/x:1 -- true 2>&1 | grep -q "more than 256 MiB"'
+	rm -f "$W/job/big"
+else
+	echo "SKIP: copies of folders (no UVM_VMM_TREE with hostbase/build/hostfs)"; [ -z "${CI:-}" ] || fail=1
+fi
 check "a VM starts with ports" '"$uvm" run -d --name a -p 18080:18081 -p 18082 local/x:1'
 web a 18081; web a 18082
 check "the published port answers" 'fetch 127.0.0.1:18080 | grep hello'

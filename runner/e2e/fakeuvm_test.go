@@ -29,6 +29,9 @@ type fakeVM struct {
 
 var errStopped = errors.New("stopped")
 
+// errDeleted: the runner's registration is gone, as when uvm-runner removes it while the VM starts; a real runner exits.
+var errDeleted = errors.New("registration deleted")
+
 func fakeUVM(args []string) int {
 	api := os.Getenv("E2E_API")
 	if len(args) == 0 {
@@ -149,6 +152,10 @@ func fakeRun(api string, args []string) int {
 		v.report("sigterm", "")
 		return 0
 	}
+	if errors.Is(err, errDeleted) {
+		v.report("deleted", "")
+		return 1
+	}
 	if err != nil {
 		v.report("error", err.Error())
 		return 1
@@ -162,7 +169,11 @@ func (v *fakeVM) report(ev, detail string) {
 }
 
 func (v *fakeVM) state(s string) error {
-	return call(v.api, "POST", "/_test/state", map[string]string{"jit": v.jit, "state": s}, nil)
+	err := call(v.api, "POST", "/_test/state", map[string]string{"jit": v.jit, "state": s}, nil)
+	if err != nil && strings.HasSuffix(err.Error(), "HTTP 404") {
+		return errDeleted
+	}
+	return err
 }
 
 func (v *fakeVM) sleep(d time.Duration) error {
