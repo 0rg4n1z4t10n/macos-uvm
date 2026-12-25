@@ -154,6 +154,12 @@ again with new values, so the ten waits stay.
 | The window server's own messages go to `/private/tmp/window-server` (`OS_ACTIVITY_DT_MODE`) | The base has no `logd`, so whatever the window server says to the log was lost | In boot test 0.0.10 |
 | Our process says from where it is ended (`atexit` and crash signals, only with the card) | Apple's framework runs inside it. Under emulation the process once ended with a clean exit that nothing of ours asked for | In boot test 0.0.10 |
 | `has-xart` and `ean-storage-present` are taken out of the device tree. `+key-storage` keeps them | They promise a storage for keys that this machine doesn't have. The key store's driver waits for it without end, `containermanagerd` waits for the driver, and each app in a sandbox (Web Browser, Safari) for that | In boot test 0.0.10, with and without |
+| The guest's pointer becomes the Mac's own cursor over the window, and its place is counted from where the window really is | Two pointers showed. The Mac keeps windows below its menu bar, so a window can be lower than in the guest | In boot test 0.0.12 |
+| A window that turns black keeps its last good picture for up to 3 s | The guest's window server draws a window black while it closes | In boot test 0.0.12 |
+| The program with the windows ends with the guest app's last window | A Dock icon that opens nothing is worse than none, until a click on it can ask the guest for a new window | In boot test 0.0.12 |
+| Name and icon in the Dock come from the app in the guest at run time | Apple's icons don't go into our app | In boot test 0.0.12 |
+| `uvm.late=1` starts launchd's jobs 5 s later | Only to find out whether the window server starts before the graphics card is ready. Its code waits up to 30 s for one, as long as each window stayed black in 0.0.11 | In boot test 0.0.12, as an extra entry |
+| The key store's driver isn't changed yet | Without the endless wait for its storage it gets ready, but process 1 then waits for ever in `AppleImage4`. With no storage device at all the VM starts and the key store still gives no answer | Under emulation |
 
 ## Still to separate
 

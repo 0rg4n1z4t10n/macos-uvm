@@ -1,5 +1,16 @@
 # Measured on a real Apple silicon Mac
 
+## Boot test 0.0.11: Terminal in a window of the Mac
+
+Pedro's M5 Max, macOS 26.7.2, 2026-12-25, by hand, a handful of starts.
+
+- **Terminal shows, takes typing and runs commands.** Its window opens at 2.7 s and stays black until 31.3 to 31.5 s, the same in every start and
+  whether or not he clicks or types.
+- **The drawing check saw only black** in all five ways to fetch pictures. It ended at 26 s, too early to see the first picture.
+- **Card mode 1 ran without a crash.** Mode 2 had ended the process in 0.0.10.
+- **The key store gave no answer within 8 s**, with and without promised storage and `-restore`.
+- What else he found is in [window-tests.md](window-tests.md).
+
 ## Boot tests 0.0.8 and 0.0.9: windows, and the first command at once
 
 Pedro's M5 Max, macOS 26.7.2, 2026-12-25, both in **low power mode**, so not comparable with 0.0.7 below. Same guest. Medians of five starts,
