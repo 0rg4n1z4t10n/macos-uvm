@@ -2,30 +2,112 @@
  "version": "14.0",
  "build": "23A344",
  "source": "update",
- "when": "2026-12-25T08:17:35Z",
+ "when": "2026-12-25T10:15:20Z",
  "passed": false,
  "boots": [
   {
    "checks": {
     "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
      "ok": false,
-     "detail": "not ready after 60 s"
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
     }
    },
-   "times": {}
-  }
- ],
- "base_seconds": 96,
- "settings": "every kernel change off",
- "default": [
+   "times": {
+    "ready": 9.07,
+    "command": 10.11,
+    "layer": 13.4,
+    "name": 54.17,
+    "shutdown": 0.9
+   }
+  },
   {
    "checks": {
     "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
      "ok": false,
-     "detail": "not ready after 60 s"
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
     }
    },
-   "times": {}
+   "times": {
+    "ready": 3.68,
+    "command": 4.29,
+    "layer": 6.58,
+    "name": 47.0,
+    "shutdown": 1.09
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": false,
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 3.6,
+    "command": 4.39,
+    "layer": 6.55,
+    "name": 47.22,
+    "shutdown": 1.04
+   }
   }
- ]
+ ],
+ "base_seconds": 118,
+ "settings": "default"
 }
