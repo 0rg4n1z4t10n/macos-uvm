@@ -35,7 +35,7 @@ ram(void)
 int
 main(void)
 {
-	struct ready what = {.gpa = 0x100000, .size = 0x123000, .header = 0xffffff8000200000, .clock_later = 1}, got = {0};
+	struct ready what = {.gpa = 0x100000, .size = 0x123000, .header = 0xffffff8000200000, .clock_later = 1, .commands_first = 1}, got = {0};
 	uint8_t *a = ram(), *b = ram(), *c = ram();
 	char *long_key = malloc(5000);
 
@@ -47,7 +47,7 @@ main(void)
 	CHECK(!ready_map(FILE_NAME, "other key", b, RAM, &got) && !ready_map(FILE_NAME, "ke", b, RAM, &got));
 	CHECK(!ready_map(FILE_NAME, "key", b, 0x200000, &got) && maps == 0);
 	CHECK(ready_map(FILE_NAME, "key", b, RAM, &got) && maps == 1);
-	CHECK(got.gpa == what.gpa && got.size == what.size && got.header == what.header && got.clock_later == 1);
+	CHECK(got.gpa == what.gpa && got.size == what.size && got.header == what.header && got.clock_later == 1 && got.commands_first == 1);
 	CHECK(memcmp(b + what.gpa, a + what.gpa, what.size) == 0);
 	CHECK(b[what.gpa - 1] == 0 && b[what.gpa + what.size] == 0);
 	memset(b + what.gpa, 0x55, what.size);

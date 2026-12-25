@@ -9,7 +9,7 @@ export UVM_VMM_CORE=$W/vmm/hv/build/uvm-vmm-core UVM_START=$B/uvm-start UVM_VMM_
 check() { if eval "$2"; then echo "PASS: $1"; else echo "FAIL: $1"; fi; }
 for i in recovery:mine apple-copy:bad; do f=${i%:*}; cp -R uvm-src/examples/$f "image-${i#*:}" 2> /dev/null || cp -R uvm-src/scripts/test-images/$f "image-${i#*:}"; done
 perl -pi -e 's/^from: recovery.*/from: host/' image-*/uvm.yaml; grep from: image-*/uvm.yaml
-( time uvm build -t local/host-test image-mine ) 2>&1 | tail -30; check "build from the host's macOS" 'uvm images | grep -q host-test'
+( time uvm build -t local/host-test image-mine ) 2>&1 | tail -30; check "build from the host's macOS" 'uvm images | grep -q host-test'; uvm images | grep -q host-test || exit 1
 uvm inspect local/host-test | head -30
 for i in 1 2 3; do uvm build -t local/host-bad image-bad 2>&1 | tail -2 | cut -c1-250; uvm images | grep -q host-bad && uvm rmi local/host-bad && echo "layer $i mounts"; done; uvm build -t local/host-bad image-bad > /dev/null 2>&1; uvm push --dry-run local/host-bad > bad.log 2>&1; check "push refuses a copy of the host's files" 'grep -q "apple-file\|Apple" bad.log'; tail -2 bad.log
 python3 "$H/ci/registry.py" 5055 registry & reg=$!; sleep 1

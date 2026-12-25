@@ -28,7 +28,8 @@ ours() {
   [ -z "${EXTRA:-}" ] || cat "$EXTRA"
 }
 
-# CACHE OUT JOB...: launchd's job cache without the jobs whose label isn't ours, with JOBs in its LaunchDaemons.
+# CACHE OUT JOB...: launchd's job cache with JOBs in its LaunchDaemons, and without every dictionary, at any depth, whose Label isn't ours: a whole
+# macOS also has some under AppExtensions and SystemLibraryTreeState.
 launchd_cache() {
   local in=$1 out=$2 j; shift 2
   for j; do
@@ -36,24 +37,41 @@ launchd_cache() {
     plutil -convert xml1 -o - "$j" | awk '/^<dict>$/, /^<\/dict>$/ {print "\t\t" $0}'
   done > "$out.ours"
   plutil -convert xml1 -o - "$in" | awk -v ours="$out.ours" '
-    function add(l) { while ((getline l < ours) > 0) print l; close(ours) }
-    function flush(i) {
-      if (n && !(entry[2] == "\t\t<dict>" && label != "" && label !~ /^com\.github\.uvm\./)) for (i = 1; i <= n; i++) print entry[i]
-      n = 0; label = ""; next_label = 0
+    function bare(i, t) { t = line[i]; sub(/^[ \t]+/, "", t); return t }
+    # Copies the value that begins at line I to the result and returns the line after it; GONE says that it was left out.
+    function value(i, depth, start, mark, name, apple, t, end) {
+      t = bare(i); start = n
+      if (t != "<dict>" && t != "<array>") {
+        kept[++n] = line[i]
+        if (match(t, /^<(string|data)>/)) {
+          end = "</" substr(t, 2, RLENGTH - 1)
+          while (!index(line[i], end) && i < lines) kept[++n] = line[++i]
+        }
+        GONE = 0; return i + 1
+      }
+      kept[++n] = line[i++]
+      while (i <= lines && (t = bare(i)) != "</dict>" && t != "</array>") {
+        mark = n; name = ""
+        if (t ~ /^<key>/) { name = t; kept[++n] = line[i++] }
+        if (name == "<key>Label</key>" && bare(i) ~ /^<string>/ && bare(i) !~ /^<string>com\.github\.uvm\./) apple = 1
+        i = value(i, depth + 1)
+        if (GONE) n = mark
+        else if (depth == 0 && name == "<key>LaunchDaemons</key>") {
+          if (kept[n] ~ /<dict\/>/) kept[n] = "\t<dict>"; else n--
+          while ((getline t < ours) > 0) kept[++n] = t
+          kept[++n] = "\t</dict>"
+        }
+      }
+      kept[++n] = line[i]
+      if (GONE = apple + 0) n = start
+      return i + 1
     }
-    /^\t<key>.*<\/key>$/ { flush(); section = substr($0, 7, length($0) - 12); print; next }
-    /^\t<dict>$/ { flush(); inside = 1; print; next }
-    /^\t<dict\/>$/ && section == "LaunchDaemons" { print "\t<dict>"; add(); print "\t</dict>"; next }
-    /^\t<\/dict>$/ { flush(); if (inside && section == "LaunchDaemons") add(); inside = 0; print; next }
-    inside && /^\t\t<key>/ { flush(); entry[++n] = $0; next }
-    n {
-      entry[++n] = $0
-      if (next_label) { label = $0; sub(/^\t\t\t<string>/, "", label); sub(/<\/string>$/, "", label); next_label = 0 }
-      else if ($0 == "\t\t\t<key>Label</key>") next_label = 1
-      next
-    }
-    { print }' > "$out.xml"
-  [ "$(grep -c '<key>Label</key>' "$out.xml")" = $# ] || { echo "base-spec.sh: $in keeps jobs that aren't ours" >&2; exit 1; }
+    { line[++lines] = $0 }
+    END {
+      for (i = 1; i <= lines; i++) if (line[i] == "<dict>") { i = value(i, 0) - 1 } else kept[++n] = line[i]
+      for (i = 1; i <= n; i++) print kept[i]
+    }' > "$out.xml"
+  [ "$(grep -c '<key>Label</key>' "$out.xml")" = $# ] || { echo "base-spec.sh: $in keeps jobs that aren't ours:" >&2; grep -A1 '<key>Label</key>' "$out.xml" | head -20 >&2; exit 1; }
   plutil -convert binary1 -o "$out" "$out.xml"
   rm "$out.ours" "$out.xml"
   touch -r "$in" "$out"

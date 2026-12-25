@@ -4,6 +4,7 @@
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; build || exit 1; "$B/mkbase.sh" rec > mkbase.log 2>&1 || { tail -20 mkbase.log; exit 1; }
 unset NET; export LIMIT=60; mkdir -p log
 P=/System/Library/xpc/launchd.plist; ls -l $P; plutil -convert xml1 -o - $P | awk '/^\t<key>/ {s = $0} /<key>Label<\/key>/ {n[s]++} END {for (s in n) print s, n[s]}'
+plutil -convert xml1 -o - $P | awk '/^\t<key>/ {s = $0; k = 0; print s} s !~ /LaunchDaemons|LaunchAgents/ && /^\t+<(key|dict|array)>/ && ++k <= 14 {print substr($0, 1, 90)}' | head -60
 for f in full small; do
   time WORK=$PWD/work-$f "$H/base-spec.sh" $f > spec-$f || exit 1
   plutil -p work-$f/launchd.plist | grep -c '"Label"'; plutil -p work-$f/launchd.plist | grep '^  "'; "$H/hostbase.sh" map $f; "$H/hostbase.sh" recipe $f
@@ -21,5 +22,5 @@ for r in 1 2; do for w in live small rec; do
   boot $w-$r $w; [ $r = 1 ] || { ask $w-$r "$(cat over.sh)"; ask $w-$r 'echo "still answers, process 1: $(ps -p 1 -o comm=)"'; }; cp "vm-$w-$r/serial.log" "log/serial-$w-$r.log"; down $w-$r
 done; done
 for f in early early-kill; do printf 'file\t%s\t/usr/local/uvm/%s\t755\n' "$W/vmm/guest/build/$f" $f; done > early.spec; export EXTRA=$PWD/early.spec; "$H/hostbase.sh" map 2> /dev/null
-early() { WEB="/usr/local/uvm/early $2" boot live-$1 live | grep "ROW\|without a hash" | cut -c1-120; tail -1 vm-live-$1/ready.json | cut -c1-900; ask live-$1 "dmesg | grep -c 'sending SIGKILL'"; down live-$1; }
-for r in 1 2 3; do UVM_VMM_KILL_UNSIGNED=1 early ends-$r $r; early goes-$r $r; done; early goes-4 4; early goes-5 5
+early() { WEB="/usr/local/uvm/early $2" boot live-$1 live | grep "ROW\|commands wait" | cut -c1-120; tail -1 vm-live-$1/ready.json | cut -c1-900; ask live-$1 "dmesg | grep -c 'sending SIGKILL'"; down live-$1; }
+for r in 1 2 3; do MORE_BOOT_ARGS=uvm.hold=0 UVM_VMM_KILL_UNSIGNED=1 early ends-$r $r; early goes-$r $r; done; early goes-4 4; early goes-5 5

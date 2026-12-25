@@ -3,3 +3,4 @@
 2026-12-25T04:14:06Z 013 and 014
 2026-12-25T05:09:45Z 016 (another Mac) and 017 (uvm with from: host)
 2026-12-25T06:25:43Z 024, programs that the kernel ends early, and 025, uvm
+2026-12-25T09:04:03Z 025, uvm with from: host, and 026, none of Apple's jobs, after the fix of launchd's list

@@ -475,26 +475,6 @@ cache_check_off(const uint8_t *kc, size_t kc_size)
 		fprintf(stderr, "kcboot: the check of the library cache's signature stays on\n");
 }
 
-/*
- * The kernel ends a hardened program when it uses a page whose hash is missing or wrong (cs_invalid_page says so). That hits Apple's own programs, such as
- * mount, between the first command and the moment when the kernel has the library cache's whole signature: 0.3 s with recovery's cache, up to
- * 2 s with a whole macOS's. The function's start becomes "no program was ended, use the page". UVM_VMM_KILL_UNSIGNED=1 leaves it as it is.
- */
-static void
-keep_programs(const uint8_t *kc, size_t kc_size)
-{
-	static const uint8_t frame[] = {0x55, 0x48, 0x89, 0xe5};	/* push rbp; mov rbp, rsp */
-	static const uint8_t none[] = {0xc7, 0x06, 0, 0, 0, 0, 0x31, 0xc0, 0xc3};	/* *cs_killed = 0; return 0 */
-	uint64_t start, end;
-
-	if (symbol_range(kc, kc_size, "_cs_invalid_page", &start, &end) && start >= KERNEL_BASE && end - start > sizeof(none) &&
-	    start + sizeof(none) - KERNEL_BASE <= lowmem && memcmp(gpa(start - KERNEL_BASE), frame, sizeof(frame)) == 0) {
-		memcpy(gpa(start - KERNEL_BASE), none, sizeof(none));
-		fprintf(stderr, "kcboot: programs that use pages without a hash go on\n");
-	} else
-		fprintf(stderr, "kcboot: programs that use pages without a hash are ended\n");
-}
-
 void
 kcboot_guest_called(void)
 {
@@ -521,6 +501,47 @@ call_to(uint64_t start, uint64_t end, uint64_t target)
 		}
 	}
 	return found == 1 ? place : NULL;
+}
+
+/*
+ * With a signature in two parts, programs run before the kernel has the hash of every page of the library cache. The kernel judges a fault in
+ * the cache by the shared region's own map, which always enforces signatures: code without a hash counts as a violation, and that ends
+ * programs with CS_KILL and CS_HARD, such as many of Apple's. That one map stops enforcing, so a page without a hash is taken, and a page that
+ * differs from its hash still ends them. uvm.hold=0 tells process 1 that commands needn't wait for the second part.
+ * UVM_VMM_KILL_UNSIGNED=1 and UVM_VMM_SECURE=1 leave the map alone; commands then wait.
+ * True if it could be changed.
+ */
+static bool
+pages_before_their_hash(const uint8_t *kc, size_t kc_size)
+{
+	static const uint8_t yes[] = {0xbe, 1, 0, 0, 0};	/* mov esi, 1 */
+	/* Apple's build has both vm_shared_region_create() and vm_map_cs_enforcement_set() inside vm_shared_region_lookup(). */
+	static const char *const makers[] = {"_vm_shared_region_lookup", "_vm_shared_region_create"};
+	static const char *const setters[] = {"_pmap_set_vm_map_cs_enforced", "_vm_map_cs_enforcement_set"};
+	uint64_t start, end, set, set_end;
+	uint8_t *call;
+
+	for (int i = 0; i < 4; i++) {
+		if (!symbol_range(kc, kc_size, makers[i / 2], &start, &end) || !symbol_range(kc, kc_size, setters[i % 2], &set, &set_end) ||
+		    start < KERNEL_BASE || end - KERNEL_BASE > lowmem || (call = call_to(start, end, set)) == NULL)
+			continue;
+		for (int back = sizeof(yes); back <= 16; back++)
+			if (memcmp(call - back, yes, sizeof(yes)) == 0) {
+				call[1 - back] = 0;
+				return true;
+			}
+	}
+	fprintf(stderr, "kcboot: commands wait for the library cache's whole signature\n");
+	return false;
+}
+
+static void
+commands_first(void)
+{
+	char *line;
+
+	if (strstr(config.cmdline, "uvm.hold=") == NULL && asprintf(&line, "%s uvm.hold=0", config.cmdline) > 0)
+		config.cmdline = line;
 }
 
 /* The end of the code in the kernel's segment that holds INSIDE, if SIZE more bytes fit into its last page; START is its beginning. */
@@ -1334,7 +1355,7 @@ kcboot(void)
 	if (getenv("UVM_VMM_CACHE_LATER") == NULL || atoi(getenv("UVM_VMM_CACHE_LATER")) != 0)
 		cache_check_off(kc, (size_t)st.st_size);
 	if (weakens_unless("UVM_VMM_KILL_UNSIGNED"))
-		keep_programs(kc, (size_t)st.st_size);
+		kept.commands_first = pages_before_their_hash(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
 
@@ -1348,6 +1369,8 @@ prepared:
 	free(key);
 	if (kept.clock_later)
 		tell_the_time();
+	if (kept.commands_first)
+		commands_first();
 	uvm_mark("kernel prepared");
 	if (getenv("UVM_VMM_WATCH") != NULL)
 		watch(kc, (size_t)st.st_size, getenv("UVM_VMM_WATCH"));

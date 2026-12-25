@@ -26,10 +26,11 @@ Pedro's two modes, beside today's recovery image from Apple:
   with neither, took 8.30 and 6.79 s against 2.94 and 3.75 (010.log), on a slower Mac and with older settings.
 - **Programs that the kernel ends in the first second or two.** With the signature in two parts, commands may come before the kernel has the whole of it: after
   0.2 to 0.3 s with recovery's cache, 0.5 to 1.6 s with the host's **[M]** (021.log, 022.log). A hardened program that uses a page without a hash in that time is killed;
-  with recovery's base it was 19 of 33 programs started at once, in 3 of 3 starts **[M]** (51727728503-live, 230.log). The VMM lets such programs go on (`keep_programs` in
-  `kcboot.c`; `UVM_VMM_KILL_UNSIGNED=1` or `UVM_VMM_SECURE=1` gives macOS's own rule back). With 30 to 32 programs in turn none was killed in 5 starts, and one in each of 4
-  starts with macOS's rule, live and recovery alike **[M]** (51739363921-hostbase, 024.log). Script 026 repeats it with the harder test. Rejected: holding commands back
-  until then (`uvm.hold=1`), as the first one comes after 4.6 and 4.7 s, and the signature in one part, 3.2 to 3.6 s.
+  with recovery's base it was 19 of 33 programs started at once, in 3 of 3 starts **[M]** (51727728503-live, 230.log). The VMM turns signature enforcement off for the
+  library cache's own map (`pages_before_their_hash` in `kcboot.c`), so a page without a hash is taken and a changed one still ends the program; with recovery's base no
+  program was ended any more **[M]** (`vmm/guest/README.md`). `UVM_VMM_KILL_UNSIGNED=1` or `UVM_VMM_SECURE=1` gives macOS's own rule back, and commands then wait for the
+  whole signature. Script 026 tries it with the host's files. Rejected: a wider change of ours that let changed pages through too (024: no program ended in 5 starts,
+  one in each of 4 with macOS's rule), always holding commands back, as the first one comes after 4.6 and 4.7 s, and the signature in one part, 3.2 to 3.6 s.
 - **Why it was slower:** the host's library cache is six times recovery's and has seven files with other names (`dyld_shared_cache_x86_64h`), which process 1
   didn't know. It now hands over all their signatures beside the start (`vmm/guest/pid1.c`), and `vmm/guest/warm/24H241-host.txt` lists the 8.3 MB that the first
   command needs. Another build of macOS needs a list of its own (`vmm/ci/warmlist.sh BASE LIST`, one start); without one a start takes longer, nothing else.
@@ -116,7 +117,9 @@ VM doesn't need them on the host any more, and an upgrade of uvm can't break a b
 - `small`: command line tools, their libraries and what those read. `full`: all of the system volume, which has what recovery lacks (zsh, git's
   stub, the Simulator's services). None of it is started: process 1 is ours, as with the recovery base, and
   if it becomes Apple's launchd (`kill -USR1 1`), that finds only our three jobs. Apple's job files are in `/System/Library/LaunchDaemons.uvm-disabled` and
-  `LaunchAgents.uvm-disabled`, and launchd's own list of jobs (`xpc/launchd.plist`) is a copy without them (`jobs()` in `base-spec.sh`, for all three kinds of base). An
+  `LaunchAgents.uvm-disabled`, and launchd's own list of jobs (`xpc/launchd.plist`) is a copy without them (`jobs()` in `base-spec.sh`, for all three
+  kinds of base). A whole macOS has 852 there, a few of them under
+  `AppExtensions` and `SystemLibraryTreeState`, which recovery doesn't have **[M]** (51739363921-hostbase, 026.log). An
   image that needs one of Apple's services names it (`services:`). Not tried on a Mac yet with the host's files (026).
 - **Nothing on the Mac changes.** Maps go to `~/Library/Caches/macos-uvm/host` (uvm: its own cache folder).
 - Names outside ASCII are left out for now, and counted: 18 of 291,577. So are 85 files that not every user may read.
