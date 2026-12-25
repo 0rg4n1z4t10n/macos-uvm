@@ -110,7 +110,7 @@ static void take_menus(NSString *line) {
 @interface GuestView : NSView
 @property CGRect guest; /* in points of the guest's screen, from its top left corner */
 @property double opened, pictured; /* when it opened, when it last had a picture that isn't black */
-@property (strong) NSData *fronts; /* the boxes of the windows in front of it that cover a part, in the guest's points */
+@property (nonatomic, strong) NSData *fronts; /* the boxes of the windows in front of it that cover a part, in the guest's points */
 @property double moved; /* when those or its own place last changed */
 @end
 
