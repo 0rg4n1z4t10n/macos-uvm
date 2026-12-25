@@ -1,4 +1,6 @@
-#now
-# Beside the build: what fills the VM's system log, and who uses the processors.
+# A new VM with that disk: iOS finds its apps where its database has them. The iPhone's start, both tests, signing by certificate name.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-g -t 50 'ls -la /var/log/system.log; wc -l < /var/log/system.log; tail -4000 /var/log/system.log | sed -E "s/^[A-Z][a-z]+ +[0-9]+ [0-9:]+ [^ ]+ //; s/[0-9]+/N/g" | cut -c1-130 | sort | uniq -c | sort -rn | head -14; ps axo time,%cpu,rss,command | sort -rn | head -12 | cut -c1-130; sysctl vm.swapusage vm.page_free_count; uptime'
+down > /dev/null 2>&1; cp -c warm.dmg work.dmg; simvm > /dev/null || { savelogs 719; exit 1; }
+g -t 1100 "WAIT=900 /usr/local/uvm/simboot.sh" > log/boot719.txt; grep -E "^boot|where the time" -A40 log/boot719.txt | grep -v "^PNG\|Detected" | cut -c1-150; ctl get /uvm/tmp/shot.png log/shot719.png
+for t in test uitest; do g -t 600 "/usr/local/uvm/app.sh $t"; ctl get "/uvm/work/$t.log" "log/$t-719.log"; done; savelogs 719
+g -t 300 /usr/local/uvm/sign.sh | sed -n "/== certificate/,\$p"

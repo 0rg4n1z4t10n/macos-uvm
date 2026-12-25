@@ -1,9 +1,8 @@
-# The app built for the Simulator, the iPhone's first start in a new VM with all of iOS's services, unit tests, UI test, signing by certificate name.
+# The iPhone's first start in a VM, with all of iOS's services; the disk it leaves, unmounted cleanly, is what later VMs start from.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
 down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; simvm || { savelogs 718; exit 1; }
-g 'rm -f /private/var/tmp/com.apple.CoreSimulator.SimDevice.*/disabled*.plist; ls /private/var/tmp/com.apple.CoreSimulator.SimDevice.*'
-g -t 1200 "/usr/local/uvm/app.sh sim"
-g -t 800 "WAIT=700 /usr/local/uvm/simboot.sh" > log/boot718.txt; grep -E "^boot|where the time" -A40 log/boot718.txt | grep -v "^PNG\|Detected" | cut -c1-150; ctl get /uvm/tmp/shot.png log/shot718.png
-for t in test uitest; do g -t 600 "/usr/local/uvm/app.sh $t"; done; ctl get /uvm/work/uitest.log log/uitest718.log
-g "/usr/local/uvm/census.sh" > log/census718.txt; savelogs 718
-g -t 300 /usr/local/uvm/sign.sh | sed -n "/== certificate/,\$p"
+g 'rm -f /uvm/disabled.plist /private/var/tmp/com.apple.CoreSimulator.SimDevice.*/disabled*.plist; grep -c "I/O error" /var/log/system.log; mount | grep uvmxcode'
+g -t 1300 "WAIT=1000 /usr/local/uvm/simboot.sh" > log/boot718.txt; grep -E "^boot|where the time" -A45 log/boot718.txt | grep -v "^PNG\|Detected" | cut -c1-150
+g -t 600 "/usr/local/uvm/app.sh sim"
+g -t 100 'S=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl; $S shutdown all; killall Simulator CoreSimulatorService 2> /dev/null; sleep 2; cd /; rm -rf /uvm/tmp/*; sync; umount /Volumes/uvmdev || umount -f /Volumes/uvmdev; mount | grep -c uvmdev'
+down; cp -c work.dmg warm.dmg; du -sm warm.dmg
