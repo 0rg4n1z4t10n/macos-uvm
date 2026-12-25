@@ -196,6 +196,15 @@ Where the time goes now, one start with the VMM's samples on such a Mac (`trace-
 
 No single stretch stands out any more. 24 drivers less than the product's list (`sets/runner.txt`) stops before the disk (`525.log`).
 
+On a quick Mac (36 to 38 ms) there is no difference (`529-lost2.log` on `vmm-logs/51687036025-kernel`, in turns): product's set 2.18, 2.08, 2.05, 2.24, 2.09, median **2.09**; new set 2.08, 2.04, 2.15,
+2.35, median 2.12; with `mbuf_pool=64` 2.14, 2.14, 2.46, 2.04, median 2.14. All 13 are under 2.5 s. The kept kernel is ready 0.10 s sooner there and has lost it by `pmap_init`.
+
+### Fewer network buffers under load
+
+`mbuf_pool=64` halves the ceiling of the pool (32,768 clusters instead of 49,152). `528.log` on `vmm-logs/51687036025-kernel`: 8 downloads of 400 MB at once from the Mac in 27 and 31 s with it, 31 s without; 40 of
+20 MB in 9 and 10 s against 8; four uploads of 100 MB at once with the right SHA-256 both ways. 9 % of the pool is in use at the end. In the first VM on a fresh Mac a connection to the Mac itself takes 67 s
+to come up, with the setting or without; `526.log` had put that down to the setting.
+
 ### Timers set only when they go off earlier
 
 `UVM_VMM_LAZY_TIMER=1` keeps every timer on time (`519.log`) but saves nothing: on top of the new set, a slow Mac (48 to 55 ms), five rounds in turns (`527.log` on `vmm-logs/51687036025-kernel`), 4.26, 2.93,
