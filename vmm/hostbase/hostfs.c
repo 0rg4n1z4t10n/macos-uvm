@@ -39,6 +39,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#ifdef __APPLE__
+#include <sys/mount.h>
+#else
+#include <sys/vfs.h>
+#endif
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -177,6 +182,7 @@ static struct {
 	struct job *first;
 	uint64_t open;
 	dev_t dev;
+	struct statfs volume;
 	bool all;
 	pthread_mutex_t lock;
 	pthread_cond_t more;
@@ -192,15 +198,21 @@ static void add_job(struct item *dir, char *host)
 	walk.open++;
 }
 
-/* In a folder that was empty before, no name has to be looked up, which makes a large one fast. */
+/* In a folder that was empty before, no name has to be looked up, which makes a large one fast. A Mac's Data volume has the
+ * same st_dev as its system volume, but not the same f_fsid. */
 static void take_folder(struct item *dir, const char *host)
 {
 	DIR *d = opendir(host);
 	bool fresh = dir->child == NULL;
 	struct item *folders = NULL;
+	struct statfs volume_of;
 	uint64_t private = 0, names = 0;
 	if (d == NULL) {
 		__atomic_add_fetch(&skipped_private, 1, __ATOMIC_RELAXED);
+		return;
+	}
+	if (fstatfs(dirfd(d), &volume_of) < 0 || memcmp(&volume_of.f_fsid, &walk.volume.f_fsid, sizeof volume_of.f_fsid)) {
+		closedir(d);
 		return;
 	}
 	for (struct dirent *e; (e = readdir(d));) {
@@ -291,6 +303,8 @@ static void take_tree(struct item *dir, const char *host, dev_t dev, bool all)
 	int n = want ? atoi(want) : 8;
 	n = n < 1 ? 1 : n > WALKERS ? WALKERS : n;
 	walk.dev = dev;
+	if (statfs(host, &walk.volume) < 0)
+		die("%s: %s", host, strerror(errno));
 	walk.all = all;
 	add_job(dir, need(strdup(host)));
 	for (int i = 0; i < n; i++)

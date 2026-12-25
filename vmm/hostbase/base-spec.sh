@@ -30,6 +30,7 @@ line volume uvm
 # Folders of the system volume that lead to the Data volume.
 links() { [ "$what" != full ] || [ ! -f "$root/usr/share/firmlinks" ] || grep '^/usr/\|^/System/' "$root/usr/share/firmlinks"; }
 while IFS=$'\t' read -r from to; do line skip "$root$from"; done < <(links)
+line skip "$root/System/Volumes"
 if [ "${1:-}" = recovery ]; then
   line tree "$root" / all
   line drop /System/Library/dyld
