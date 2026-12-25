@@ -100,8 +100,24 @@ Results, GitHub's `macos-15-intel`, VM with 4 processors, logs on branch
 | 632 | app built for iPhone | 57 s |
 | 632 | signing, ad hoc: a macOS program, the Simulator app with Xcode, the iPhone app | sign and verify; a changed program is refused |
 | 632 | signing with a certificate made in the VM | refused, its trust can't be stored (error 13) |
-| 704 | iPhone's start with and without `diagnosticd` | not measured yet |
-| 709 | the VM's start with each addition | one start so far with everything, 4.4 s to the first command |
+
+Next session, run 51729042549, logs on `vmm-logs/51729042549-xcode`, a Mac about half as fast (its first Mac was
+lost after 109 minutes). The scripts were renumbered during the session; the numbers are those of the logs:
+
+| Script | Step | Result in the VM |
+|---|---|---|
+| 708 | the three layers of `layers.md` | compile and build pass; the Simulator's iPhone hung, see the next row |
+| 708 to 713 | iPhone start without 71 of iOS's services (`tools/ios-off.txt`) | not up after 20 min: iOS's `backboardd` never answers, and from 425 to 650 s hardly anything runs. On the Mac the same list costs nothing (38 s for a start) |
+| 715 | the audio service with the components it lacked | runs and waits for work, no more crashes |
+| 718 to 722 | iPhone start with all of iOS's services | past that point in under 102 s; the whole start took more than 700 s |
+| 722 | where that goes | up to 240 s everything needs the processors; from 260 to 500 s they're half idle while `lsd` and `CoreSimulatorBridge` register iOS's built-in apps one after the other |
+| 718 | app and tests built, unit tests | 256 s; all 4 pass, 225 s |
+| 718 | UI test | cut off with the Mac |
+| 719, 720 | what fills the system log | `vfs_xattr: doubleagentd port not valid` (1,717 of 5,108 lines), and 421 I/O errors on Xcode's disk: the VMM doesn't tell the guest that a disk is read-only, so it mounts it for writing. `readonly-disks.patch` |
+
+The iPhone had its first start on the Mac, where iOS is at `/Library/Developer/CoreSimulator/Volumes/iOS_22F77`. In the
+VM it's at `/Volumes/ios`, so the paths in iOS's app database are wrong, which is probably why the apps are registered
+again (inferred). Script 718 of the second Mac makes the disk with a first start in the VM, 719 starts from it.
 
 ### Where the time goes
 
