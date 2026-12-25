@@ -2,30 +2,112 @@
  "version": "13.7.8",
  "build": "22H730",
  "source": "installer",
- "when": "2026-12-25T07:09:44Z",
+ "when": "2026-12-25T10:22:38Z",
  "passed": false,
  "boots": [
   {
    "checks": {
     "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
      "ok": false,
-     "detail": "not ready after 60 s"
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
     }
    },
-   "times": {}
-  }
- ],
- "base_seconds": 135,
- "settings": "every kernel change off",
- "default": [
+   "times": {
+    "ready": 2.78,
+    "command": 3.4,
+    "layer": 5.25,
+    "name": 45.54,
+    "shutdown": 1.11
+   }
+  },
   {
    "checks": {
     "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
      "ok": false,
-     "detail": "not ready after 60 s"
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
     }
    },
-   "times": {}
+   "times": {
+    "ready": 3.19,
+    "command": 3.76,
+    "layer": 5.63,
+    "name": 45.9,
+    "shutdown": 1.02
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": false,
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 3.26,
+    "command": 3.77,
+    "layer": 5.52,
+    "name": 45.82,
+    "shutdown": 1.02
+   }
   }
- ]
+ ],
+ "base_seconds": 183,
+ "settings": "default"
 }
