@@ -1,2 +1,2 @@
 first=024
-# 3: image without repack.sh
+# 4: umask back to the default before the image build

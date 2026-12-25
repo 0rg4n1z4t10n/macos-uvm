@@ -6,13 +6,14 @@ export NETKEY=com.apple.security.uvm-names-network-interfaces KCBOOT=1 NET=1
 api="https://api.github.com/repos/$GITHUB_REPOSITORY/actions"
 gh() { curl -fsS -H @"$1" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" "${@:2}"; }
 label=uvm-$GITHUB_RUN_ID-$RANDOM
-umask 077; mkdir -p jit
+mask=$(umask); umask 077; mkdir -p jit
 gh "$UVM_GH_HEADER" -X POST "$api/runners/generate-jitconfig" -d "{\"name\":\"$label\",\"runner_group_id\":1,\"labels\":[\"self-hosted\",\"macOS\",\"X64\",\"$label\"],\"work_folder\":\"_work\"}" > jit/reply.json ||
   { echo "the one-time registration was refused (runner-token-check.yml says why)"; rm -f jit/reply.json; exit 1; }
 python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); open(sys.argv[2],"w").write(d["encoded_jit_config"]); open(sys.argv[3],"w").write(str(d["runner"]["id"])); print("registered runner", d["runner"]["id"])' jit/reply.json jit/jitconfig jit/id
 rm -f jit/reply.json
 id=$(cat jit/id); gone() { gh "$UVM_GH_HEADER" -X DELETE "$api/runners/$id" > /dev/null 2>&1 && echo "-- runner $id removed"; }
 trap 'rm -f jit/jitconfig; gone' EXIT
+umask "$mask"
 [ -f layer.cdr ] || { "$R/layer.sh" "$OUT/layer" && rm -rf layerdir && mkdir layerdir && ditto layer layerdir && "$R/mkdisk.sh" "$OUT/layerdir" "$OUT/layer.cdr" actions-runner 4g; } ||
   { echo "024: the layer build failed, see above; stopping"; exit 1; }
 [ -f rec-runner.cdr ] || image runner JOB="agent net dns" TRIM=1 BOOT_ARGS="serial=0 amfi_get_out_of_my_way=1" KEEP='securityd$|trustd|dirhelper' ||
