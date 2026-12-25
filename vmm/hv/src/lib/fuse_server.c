@@ -279,6 +279,7 @@ xattr_remove(int fd, const char *name)
 #define BUCKETS 16384
 #define MOST_PLACES 16
 #define MOST_HANDLES 65536
+#define MOST_KEPT 256
 #define FILES_TO_SPARE 1024
 /* A name of 255 UTF-16 units on APFS. */
 #define NAME_SIZE 1024
@@ -297,13 +298,15 @@ struct node {
 	dev_t dev;
 	ino_t ino;
 	mode_t type;
-	bool forget;		/* said to be gone until its name is looked up again */
+	bool forget;		/* said to be gone until its name is looked up again, for our agent (docs/spec/agent-protocol.md) */
 	bool found;		/* in by_file: the inode number still means this file */
 	uint64_t lookups;	/* the guest's references */
 	unsigned refs;		/* ours; all of the guest's count as one */
 	struct place **places;	/* where it was last seen, the newest first; more than one only with hard links */
 	int nplaces;
 	TAILQ_HEAD(, handle) handles;
+	TAILQ_ENTRY(node) by_age;
+	int kept;		/* the file as the guest last had it open, in by_age; -1 for none */
 };
 
 struct handle {
@@ -348,7 +351,8 @@ struct fuse_server {
 	struct bucket *by_id, *by_file;
 	struct place_bucket *by_place;
 	uint64_t next_id;
-	unsigned nnodes, nhandles;
+	unsigned nnodes, nhandles, nkept;
+	TAILQ_HEAD(, node) by_age;
 	struct handle **handles;
 	uint32_t *handle_use;
 	unsigned handle_slots, handle_hint;
@@ -404,6 +408,7 @@ node_new(struct fuse_server *fs, const struct stat *st)
 	n->type = st->st_mode & S_IFMT;
 	n->found = true;
 	TAILQ_INIT(&n->handles);
+	n->kept = -1;
 	LIST_INSERT_HEAD(id_bucket(fs, n->id), n, by_id);
 	LIST_INSERT_HEAD(file_bucket(fs, n->dev, n->ino), n, by_file);
 	fs->nnodes++;
@@ -418,6 +423,33 @@ node_lose(struct node *n)
 		LIST_REMOVE(n, by_file);
 		n->found = false;
 	}
+}
+
+static void
+keep_no_more(struct fuse_server *fs, struct node *n)
+{
+	if (n->kept < 0)
+		return;
+	TAILQ_REMOVE(&fs->by_age, n, by_age);
+	fs->nkept--;
+	close(n->kept);
+	n->kept = -1;
+}
+
+/*
+ * macOS opens a file that it knows by a name without looking the name up, and fails if the host has just put another file there.
+ * With the old one still at hand it gets that until it learns of the change.
+ */
+static bool
+keep(struct fuse_server *fs, struct node *n, int fd)
+{
+	if (fs->auto_inval || n->type != S_IFREG || !n->found || n->kept >= 0)
+		return (false);
+	n->kept = fd;
+	TAILQ_INSERT_TAIL(&fs->by_age, n, by_age);
+	if (++fs->nkept > MOST_KEPT)
+		keep_no_more(fs, TAILQ_FIRST(&fs->by_age));
+	return (true);
 }
 
 static void node_unref(struct fuse_server *fs, struct node *n);
@@ -439,6 +471,7 @@ node_unref(struct fuse_server *fs, struct node *n)
 	if (--n->refs > 0)
 		return;
 	node_lose(n);
+	keep_no_more(fs, n);
 	LIST_REMOVE(n, by_id);
 	fs->nnodes--;
 	while (n->nplaces > 0)
@@ -688,9 +721,10 @@ handle_unref(struct fuse_server *fs, struct handle *h)
 	if (--h->refs > 0)
 		return;
 	TAILQ_REMOVE(&h->node->handles, h, next);
+	if (h->dir || !keep(fs, h->node, h->fd))
+		close(h->fd);
 	node_unref(fs, h->node);
 	fs->nhandles--;
-	close(h->fd);
 	pthread_mutex_destroy(&h->lock);
 	free(h->entries);
 	free(h->at);
@@ -784,6 +818,8 @@ node_stat(struct fuse_server *fs, struct node *n, struct stat *st)
 	pthread_mutex_lock(&fs->lock);
 	if ((h = TAILQ_FIRST(&n->handles)) != NULL)
 		e = fstat(h->fd, st) == 0 ? 0 : errno;
+	else if (n->kept >= 0)
+		e = fstat(n->kept, st) == 0 ? 0 : errno;
 	pthread_mutex_unlock(&fs->lock);
 	return (e);
 }
@@ -1012,32 +1048,7 @@ lookup_dots(struct request *r, bool up)
 	return (e);
 }
 
-/*
- * macOS asks whether a file that it knows by a name is still there only when it looks for something to rename or remove, and looks
- * the name up again if not. So our agent asks for this one and then tries to rename the file.
- */
-static bool
-lookup_forget(struct request *r, const char *name)
-{
-	struct fuse_server *fs = r->fs;
-	struct place *p;
-
-	if (fs->auto_inval || strncmp(name, FUSE_FORGET_NAME, sizeof(FUSE_FORGET_NAME) - 1) != 0 ||
-	    (name = strchr(name + sizeof(FUSE_FORGET_NAME) - 1, ':')) == NULL)
-		return (false);
-	name++;
-	pthread_mutex_lock(&fs->lock);
-	LIST_FOREACH(p, place_bucket(fs, r->node, name), next)
-		if (p->dir == r->node && strcmp(p->name, name) == 0) {
-			p->node->forget = true;
-			/* It has one set of contents for each number that we give a file. */
-			if (p->node->type == S_IFREG && TAILQ_EMPTY(&p->node->handles))
-				node_lose(p->node);
-		}
-	pthread_mutex_unlock(&fs->lock);
-	return (true);
-}
-
+/* The guest looks a name up again. */
 static void
 forgotten(struct fuse_server *fs, struct node *dir, const char *name)
 {
@@ -1045,8 +1056,10 @@ forgotten(struct fuse_server *fs, struct node *dir, const char *name)
 
 	pthread_mutex_lock(&fs->lock);
 	LIST_FOREACH(p, place_bucket(fs, dir, name), next)
-		if (p->dir == dir && strcmp(p->name, name) == 0)
+		if (p->dir == dir && strcmp(p->name, name) == 0) {
 			p->node->forget = false;
+			keep_no_more(fs, p->node);
+		}
 	pthread_mutex_unlock(&fs->lock);
 }
 
@@ -1057,8 +1070,6 @@ do_lookup(struct request *r)
 	struct at at;
 	int e;
 
-	if (memchr(name, '\0', r->arg_len) != NULL && lookup_forget(r, name))
-		return (ENOENT);
 	if (r->node == r->fs->root && r->fs->opt.settle != NULL && !r->fs->auto_inval && r->arg_len > sizeof(FUSE_SETTLE_NAME) &&
 	    memcmp(name, FUSE_SETTLE_NAME, sizeof(FUSE_SETTLE_NAME) - 1) == 0) {
 		__atomic_store_n(&r->fs->to_settle, true, __ATOMIC_SEQ_CST);
@@ -1282,8 +1293,10 @@ lose_name(struct fuse_server *fs, const struct stat *st)
 	struct node *n;
 
 	pthread_mutex_lock(&fs->lock);
-	if ((S_ISDIR(st->st_mode) || st->st_nlink <= 1) && (n = node_find(fs, st)) != NULL && n != fs->root)
+	if ((S_ISDIR(st->st_mode) || st->st_nlink <= 1) && (n = node_find(fs, st)) != NULL && n != fs->root) {
 		node_lose(n);
+		keep_no_more(fs, n);
+	}
 	pthread_mutex_unlock(&fs->lock);
 }
 
@@ -1423,6 +1436,12 @@ do_open(struct request *r)
 	e = open_node(fs, r->node, flags | (dir ? O_DIRECTORY : 0), &fd);
 	if (e == EACCES && flags == O_RDWR)
 		e = open_node(fs, r->node, (in->flags & GUEST_ACCMODE) == 1 ? O_WRONLY : O_RDWR, &fd);
+	if ((e == ESTALE || e == ENOENT) && flags == O_RDONLY) {
+		pthread_mutex_lock(&fs->lock);
+		if (r->node->kept >= 0 && (fd = fcntl(r->node->kept, F_DUPFD_CLOEXEC, 0)) >= 0)
+			e = 0;
+		pthread_mutex_unlock(&fs->lock);
+	}
 	if (e != 0)
 		return (e);
 	if ((e = handle_new(fs, r->node, fd, dir, &fh)) != 0) {
@@ -2149,7 +2168,12 @@ fuse_server_stale(struct fuse_server *fs, const char *path)
 			what = FUSE_STALE_NOTHING;
 		else if (!TAILQ_EMPTY(&n->handles))
 			what = FUSE_STALE_CONTENTS;
+		else
+			/* It has one set of contents for each number that we give a file. */
+			node_lose(n);
 	}
+	if (what == FUSE_STALE_NAME)
+		n->forget = true;
 	pthread_mutex_unlock(&fs->lock);
 	return (what);
 }
@@ -2192,6 +2216,7 @@ fuse_server_open(const char *path, const struct fuse_options *options)
 	fs->by_file = calloc(BUCKETS, sizeof(*fs->by_file));
 	fs->by_place = calloc(BUCKETS, sizeof(*fs->by_place));
 	fs->next_id = FUSE_ROOT;
+	TAILQ_INIT(&fs->by_age);
 	pthread_rwlock_init(&fs->paths, NULL);
 	pthread_mutex_init(&fs->lock, NULL);
 	fs->top = open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC);

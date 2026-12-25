@@ -67,17 +67,15 @@ was before the host changed, replaced or removed it. The request
 
     {"op": "refresh", "top": "12888215676", "names": ["a", "src/b.c"], "contents": ["log"]}
 
-makes it forget. `names` are looked up again, and lead to new files with contents of their own. For `src/b.c` the agent looks for
-`src/.uvm-forget:N:b.c`, after which the VMM calls `src/b.c` gone until it is looked up; macOS notices on the way to a `rename()`,
-which then fails for want of a target. `contents` is for files that a program in the guest has open, which would keep the old
-ones otherwise: `msync(MS_INVALIDATE)`. Paths are relative to the folder. `top` is the inode number of the folder itself, a decimal text, which
+makes it forget. `names` are looked up again, and lead to new files with contents of their own. The VMM calls such a file gone
+from the request on until its name is looked up; macOS notices on the way to a `rename()`, which the agent tries to a place that
+can't exist. `contents` is for files that a program in the guest has open, which would keep the old ones otherwise:
+`msync(MS_INVALIDATE)`. Paths are relative to the folder. `top` is the inode number of the folder itself, a decimal text, which
 finds every place it is mounted at; `at` gives the place instead. The answer is a response `{"refreshed": 3}` with the number of
 paths.
 
-(`N` is another number each time, because macOS remembers that a name led nowhere.)
-
 Before `exec` starts a command, the agent looks for the name `.uvm-settle:N` in each shared folder and then asks for its size
-(`statfs`). The VMM answers that once every change of the host's until then has been passed on.
+(`statfs`). `N` is another number each time, because macOS remembers that a name led nowhere. The VMM answers that once every change of the host's until then has been passed on.
 
 `uvm-vmm` sends this by itself when the host's file events tell of a change to something the guest knows. `ping` lists
 `refresh` among its `features`.

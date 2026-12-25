@@ -14,24 +14,13 @@
 #include <unistd.h>
 
 /* macOS remembers that a name led nowhere, so each is asked for once only. */
-#define FORGET ".uvm-forget:%llx:"
 #define SETTLE ".uvm-settle:%llx"
-#define NUMBER 16
 
-/* Once uvm-vmm has been asked for the first name, it says of the file that it is gone, but macOS checks that only on the way to
- * rename (or remove) something. Then it looks the name up again, and only after that it finds that there is no such place to
- * move the file to. False if the name is too long. */
-static int forget_name(const char *path)
+/* uvm-vmm says of the file that it is gone, but macOS checks that only on the way to rename (or remove) something. Then it looks
+ * the name up again, and only after that it finds that there is no such place to move the file to. */
+static void forget_name(const char *path)
 {
-	const char *name = strrchr(path, '/') + 1;
-	char ask[PATH_MAX];
-
-	if (strlen(FORGET) + NUMBER + strlen(name) > NAME_MAX || (size_t)snprintf(ask, sizeof(ask), "%.*s" FORGET "%s",
-	    (int)(name - path), path, (unsigned long long)now_ns(), name) >= sizeof(ask))
-		return 0;
-	(void)access(ask, F_OK);
 	(void)rename(path, "/dev/null/nowhere");
-	return 1;
 }
 
 /* For a file that a program has open. It stays open on the host's side as long as macOS remembers it. */
@@ -60,8 +49,7 @@ static long refresh_at(const char *mount, const struct json *paths, int contents
 		const char *name = json_string(p);
 		if (!name || (size_t)snprintf(path, sizeof(path), "%s/%s", mount, name) >= sizeof(path))
 			continue;
-		if (contents || !forget_name(path))
-			forget_contents(path);
+		(contents ? forget_contents : forget_name)(path);
 		n++;
 	}
 	return n;
