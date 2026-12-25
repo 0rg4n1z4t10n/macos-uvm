@@ -1,11 +1,11 @@
-# The runner's list (few) stops before the disk (525). What do the kept drivers link against that it leaves out? With that back in, does it start?
-# If not, which of three groups does it need? Then pages with 128 MB of page structs at the start, the rest of them made one by one when needed.
-. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-export EXTRA=+nest; list=$W/vmm/kernel/sets/runner.txt; plist() { python3 "$W/vmm/kernel/kcplist.py" kit/boot.kc --needs "$list"; }
-for _ in 1 2 3 4; do plist | sed 's/^/NEEDS /'; plist | cut -d' ' -f1 | sort -u > more.txt; [ -s more.txt ] || break; cat more.txt >> "$list"; done
-short=$(cat "$list"); all=$W/vmm/kernel/sets/product.txt; grep -vxFf "$list" "$all" > out.txt; wc -l < out.txt
-starts() { pages new+ready+few; grep "^ROW" log/rows.txt | tail -1 | grep -q "few-p  *[0-9]"; }
-if starts; then cat out.txt; else
-  for g in 'Storage|SCSI|KeyStore|SEP|SSE|Slave|Xsan' 'USB|HID|Bluetooth|GameController' 'ACPI|BusPower|Cyrus|mDNS|watchdog|TimeSync'; do
-    { echo "$short"; grep -E "$g" out.txt; } > "$list"; if starts; then echo "STARTS with $g"; else echo "STOPS with $g"; fi; done; fi
-pages new+ready+low128; cat log/rows.txt
+# A traced start (both-1 in 497) ended by itself 0.4 s after the kernel's entry. Short starts, traced and not, each stopped after 2 s:
+# does it come back, and only with tracing? The VMM's messages are in log/short-*.txt.
+. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; hfs_disk || exit 1
+short() {
+  local n=$1 d=vm-hfs-short; mkdir -p "$d"; ln -sf "$main/log/short-$n-$2.txt" "$d/vmm.err"; cp kit/boot.kc "$d/"; sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' hfs/image.json | head -1 > "$d/boot-uuid"
+  if [ "$2" = traced ]; then export UVM_VMM_PROF="$PWD/$d/prof" UVM_VMM_PROF_SLICE_MS=10 BOOT_ARGS="$bootargs $kdebug"; else unset UVM_VMM_PROF BOOT_ARGS; fi
+  VMDIR=$d "$B/direct-boot.sh" hfs/disk.img "$d" > /dev/null; sleep 2.2
+  if pgrep '^uvm-vmm-core' > /dev/null; then echo "$n $2 ok"; else echo "$n $2 ENDED"; tail -40 "$d/vmm.err"; fi
+  "$B/direct-boot.sh" --stop "$d" > /dev/null 2>&1; rm -f "$d/prof"
+}
+for i in $(seq 12); do short "$i" traced; short "$i" plain; done
