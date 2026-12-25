@@ -39,6 +39,7 @@
 #include <xhyve/vmm/vmm_mem.h>
 #include <xhyve/firmware/kcboot.h>
 #include <xhyve/firmware/kcprep.h>
+#include <xhyve/firmware/kcsym.h>
 #include <xhyve/firmware/kctrim.h>
 #include <xhyve/firmware/ready.h>
 #include <xhyve/marks.h>
@@ -48,7 +49,6 @@
 #define ACPI_RSDP 0xf2400ull
 #define SMBIOS_EP 0xf1000ull
 #define LC_SEGMENT_64 0x19
-#define LC_SYMTAB 0x2
 #define LC_UNIXTHREAD 0x5
 #define LC_FILESET_ENTRY 0x80000035
 #define FSB_FREQUENCY 134217000ull
@@ -283,42 +283,10 @@ kernel_header(const uint8_t *kc)
 	return entry_header(kc, "com.apple.kernel");
 }
 
-/* The address range from symbol NAME in the Mach-O at MH to the next symbol; false unless NAME is there once. */
-static bool
-symbol_range_in(const uint8_t *kc, size_t kc_size, const uint8_t *mh, const char *name, uint64_t *start, uint64_t *end)
-{
-	struct nlist { uint32_t strx; uint8_t type, sect; uint16_t desc; uint64_t value; };
-	const uint8_t *lc;
-	const uint32_t *symtab = NULL;
-	int found = 0;
-
-	if (mh == NULL)
-		return false;
-	lc = mh + 32;
-	for (uint32_t i = 0; i < ((const uint32_t *)mh)[4]; i++, lc += ((const uint32_t *)lc)[1])
-		if (((const uint32_t *)lc)[0] == LC_SYMTAB)
-			symtab = (const uint32_t *)lc;
-	if (symtab == NULL || symtab[2] + (uint64_t)symtab[3] * sizeof(struct nlist) > kc_size ||
-	    (uint64_t)symtab[4] + symtab[5] > kc_size || symtab[5] == 0 || kc[symtab[4] + symtab[5] - 1] != 0)
-		return false;
-	const struct nlist *sym = (const struct nlist *)(kc + symtab[2]);
-	const char *strings = (const char *)kc + symtab[4];
-	for (uint32_t i = 0; i < symtab[3]; i++)
-		if ((sym[i].type & 0xee) == 0xe && sym[i].strx < symtab[5] && strcmp(strings + sym[i].strx, name) == 0) {
-			*start = sym[i].value;
-			found++;
-		}
-	*end = ~0ull;
-	for (uint32_t i = 0; i < symtab[3]; i++)
-		if ((sym[i].type & 0xee) == 0xe && sym[i].value > *start && sym[i].value < *end)
-			*end = sym[i].value;
-	return found == 1 && *end != ~0ull;
-}
-
 static bool
 symbol_range(const uint8_t *kc, size_t kc_size, const char *name, uint64_t *start, uint64_t *end)
 {
-	return symbol_range_in(kc, kc_size, kernel_header(kc), name, start, end);
+	return kc_symbol_range(kc, kc_size, kernel_header(kc), name, start, end);
 }
 
 /*
@@ -387,10 +355,10 @@ call_to(uint64_t start, uint64_t end, uint64_t target)
 	int32_t offset;
 	int found = 0;
 
-	for (uint64_t i = 0; i + 5 <= end - start; i++) {
-		memcpy(&offset, p + i + 1, 4);
-		if (p[i] == 0xe8 && start + i + 5 + (uint64_t)(int64_t)offset == target) {
-			place = p + i;
+	for (uint8_t *at = p, *last = p + (end - start); last - at >= 5 && (at = memchr(at, 0xe8, (size_t)(last - at) - 4)) != NULL; at++) {
+		memcpy(&offset, at + 1, 4);
+		if (start + (uint64_t)(at - p) + 5 + (uint64_t)(int64_t)offset == target) {
+			place = at;
 			found++;
 		}
 	}
@@ -505,22 +473,25 @@ small_page_chunks(const uint8_t *kc, size_t kc_size)
 		return;
 	}
 	p = gpa(text - KERNEL_BASE);
-	for (uint64_t i = 64; i + 68 <= end - text; i++) {
-		uint32_t value;
-		int32_t offset;
-		bool near = false;
-		memcpy(&value, p + i, 4);
-		if (value != chunk && value != chunk - 1)
-			continue;
-		for (uint64_t j = i - 64; j < i + 64 && !near; j++) {
-			memcpy(&offset, p + j, 4);
-			uint64_t to = text + j + 4 + (uint64_t)(int64_t)offset;
-			near = to == count || to + 4 == count;
+	/* The third byte of either number is rare in code. */
+	for (int third = 3; third <= 4; third++)
+		for (uint8_t *at = p + 66, *last = p + (end - text) - 66; at < last && (at = memchr(at, third, (size_t)(last - at))) != NULL; at++) {
+			uint64_t i = (uint64_t)(at - 2 - p);
+			uint32_t value;
+			int32_t offset;
+			bool near = false;
+			memcpy(&value, p + i, 4);
+			if (value != chunk && value != chunk - 1)
+				continue;
+			for (uint64_t j = i - 64; j < i + 64 && !near; j++) {
+				memcpy(&offset, p + j, 4);
+				uint64_t to = text + j + 4 + (uint64_t)(int64_t)offset;
+				near = to == count || to + 4 == count;
+			}
+			if (near && found++ < 2)
+				places[found - 1] = p + i;
 		}
-		if (near && found++ < 2)
-			places[found - 1] = p + i;
-	}
-	bool one = found == 1 || (found == 2 && places[1] - places[0] < 128);
+	bool one = found == 1 || (found == 2 && labs(places[1] - places[0]) < 128);
 	for (int i = 0; one && i < found; i++) {
 		uint32_t value;
 		memcpy(&value, places[i], 4);
@@ -567,7 +538,7 @@ skip_functions(const uint8_t *kc, size_t kc_size, const char *names)
 		char *symbol = strchr(name, ':');
 		if (symbol != NULL)
 			*symbol++ = '\0';
-		bool ok = symbol_range_in(kc, kc_size, entry_header(kc, symbol != NULL ? name : "com.apple.kernel"), symbol != NULL ? symbol : name, &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start >= sizeof(code);
+		bool ok = kc_symbol_range(kc, kc_size, entry_header(kc, symbol != NULL ? name : "com.apple.kernel"), symbol != NULL ? symbol : name, &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start >= sizeof(code);
 		if (ok)
 			memcpy(gpa(start - KERNEL_BASE), code, sizeof(code));
 		fprintf(stderr, "kcboot: %s %s\n", symbol != NULL ? symbol : name, ok ? "is left out" : "not found, stays");
@@ -1454,6 +1425,7 @@ prepared:
 	xh_vm_set_register(0, VM_REG_GUEST_RAX, ba_pa);
 	xh_vm_set_register(0, VM_REG_GUEST_RIP, entry);
 
+	kc_symbols_done();
 	munmap((void *)(uintptr_t)kc, (size_t)st.st_size);
 	close(fd);
 	fprintf(stderr, "kcboot: kernel collection at %#llx-%#llx, boot_args at %#llx, %d memory ranges, device tree %zu bytes\n",
