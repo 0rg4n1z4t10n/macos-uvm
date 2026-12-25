@@ -1,6 +1,6 @@
 name: Read an artifact
 
-# Puts the text files of the artifact named in vmm/ci/read-artifact ("RUN NAME") on the branch vmm-logs/artifact.
+# Puts files of the artifact named in vmm/ci/read-artifact ("RUN NAME PATTERN") on the branch vmm-logs/artifact.
 on:
   push:
     branches: [claude/project-thread-jbhtcc]
@@ -20,8 +20,8 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          read -r run name < vmm/ci/read-artifact
+          read -r run name files < vmm/ci/read-artifact
           gh run download "$run" -n "$name" -D /tmp/out
-          cd /tmp/out && git init -q -b vmm-logs/artifact && git add '*.txt'
+          cd /tmp/out && git init -q -b vmm-logs/artifact && git add "$files"
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "$run $name"
           git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD
