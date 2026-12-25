@@ -198,7 +198,12 @@ int uvm_relay(int tcp, int tunnel, const void *first, size_t length, unsigned li
         /* What the server said before it stopped listening gets lost if the tunnel closes with data nobody read. */
         struct pollfd p = { .fd = tunnel, .events = POLLIN };
         char rest[4096];
-        while (poll(&p, 1, CHECK_MS) == 1 && recv(tunnel, rest, sizeof(rest), 0) > 0) {}
+        struct timespec now, until;
+        clock_gettime(CLOCK_MONOTONIC, &until);
+        until.tv_sec += CHECK_MS / 1000;
+        do clock_gettime(CLOCK_MONOTONIC, &now);
+        while ((now.tv_sec < until.tv_sec || (now.tv_sec == until.tv_sec && now.tv_nsec < until.tv_nsec)) &&
+               poll(&p, 1, CHECK_MS) == 1 && recv(tunnel, rest, sizeof(rest), 0) > 0);
     }
     if (end == ENDED) close(tcp);
     else uvm_tcp_reset(tcp);
