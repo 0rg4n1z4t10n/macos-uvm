@@ -1,0 +1,5 @@
+testmanager
+instruments
+UIKitApplication
+com\.apple\.(dmd|geod|navd)$
+com\.apple\.nanoregistry

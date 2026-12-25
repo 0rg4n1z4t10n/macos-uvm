@@ -39,7 +39,7 @@ ios_cache() {
 }
 # The iOS runtime's files from where macOS has them mounted.
 runtime_files() { line tree "$(mount | awk -v at="/iOS_$IOS_BUILD\$" '$3 ~ at {print $3; exit}')" / all; line drop /.fseventsd; }
-guest_scripts() { local p; for p in "${2:-$T/../guest}"/*; do line file "$p" "$1/${p##*/}" 755; done; }
+guest_scripts() { local p; for p in "${2:-$T/../guest}"/* "$VMM"/recovery/services/accounts/uvm-adduser*; do [ ! -f "$p" ] || line file "$p" "$1/${p##*/}" 755; done; }
 # base_extra NAME PART...: changes to recovery's system, mounted at ROOT; mkmap.sh says what the parts are. NAME (a full
 # path) begins the names of files that the lines refer to, so they have to stay.
 base_extra() {

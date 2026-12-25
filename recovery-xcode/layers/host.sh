@@ -24,7 +24,7 @@ for what in $PARTS; do case $what in
     dev=$("$T/runtimedisk.sh")
     if [ "${RUNTIME:-device}" = map ]; then disk ios runtime_files; else plan device ios "$dev"; fi ;;
   iphone)
-    OUT=$out DEVICES=$out/devices "$T/iphone.sh"; [ -s "$out/work.dmg" ] || exit 1
+    OUT=$out DEVICES=$out/devices OFF=1 "$T/iphone.sh"; [ -s "$out/work.dmg" ] || exit 1
     rm -r "$out/devices"; plan work uvmwork "$out/work.dmg" ;;
   *) echo "host.sh: $what?" >&2; exit 64 ;;
 esac; done

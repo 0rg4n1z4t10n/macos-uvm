@@ -128,6 +128,9 @@ Next session, run 51729042549, logs on `vmm-logs/51729042549-xcode`, a Mac about
 | 769 | what `diagnosticd` and `appprotectiond` do all the time then | clients call three of the services that are off (`com.apple.dmd`, `com.apple.geod`, `com.apple.navigationService`) 270 times a second, 68,000 log lines in 40 s. They're on again |
 | 771 | with those three, 4 processors, 6 GB | the calls are gone. From 640 to 750 s the VM is three quarters idle while `lsd` registers apps and extensions one by one, because iOS has another path than on the Mac, where this iPhone started first; its widgets are drawn again after that |
 | 771 | app and tests built beside the starting iPhone | 532 s, against 144 to 256 s without one. So build first |
+| 780 to 787 | the first start in a VM with the app built before, on a Mac that had become slow | iOS up and idle after 1,260 s, but `simctl bootstatus` never ended: `CoreSimulatorBridge` waited for `nanoregistryd`, which was off. With it switched on by `simctl spawn booted launchctl bootstrap` and the bridge restarted, app installs worked at once |
+| 788 | unit tests as the normal user, 240 services off | all 4 pass, 457 s beside iOS redrawing its widgets |
+| 788 | UI test | the message to `backboardd` gets its answer now; then `Timed out waiting for AX loaded notification` |
 | 778 | iOS mounted at the Mac's path in the VM | not possible: `/Library` is a link to `/System/Volumes/Data/Library` there, so programs see that path. `guest/firststart.sh` starts the iPhone once in the VM instead |
 
 **The Simulator must not run as root.** iOS's `backboardd` answers questions about accessibility settings. If a program isn't
@@ -156,7 +159,7 @@ An exit costs 0.1 to 0.2 ms when the Mac is calm and up to 1 ms when all process
 `ps` shows for iOS's programs is "system" time. On a real Mac an exit takes some microseconds, and none of this should show; nobody has
 measured that yet. What helps on GitHub's Macs:
 
-- **Fewer programs:** `tools/ios-off.txt` and `ios-off-more.txt` leave out 242 of iOS's 360 services. A service whose clients never give up must stay; `log show` in the Simulator with `failed lookup` finds them.
+- **Fewer programs:** `tools/iosoff.sh` leaves out 240 of iOS's 360 services. A service whose clients never give up, or wait for it, must stay (`ios-keep.txt`); `log show` in the Simulator with `failed lookup` finds the first kind, `guest/stacks.sh` the second.
 - **Memory that was used before is fast,** so the build should come before the iPhone. 4 processors are faster than 3.
 - **7 GB at most:** with 9 GB the runner's 14 GB run out, and its Mac falls silent.
 - **An iPhone that has started in a VM before,** see 771.

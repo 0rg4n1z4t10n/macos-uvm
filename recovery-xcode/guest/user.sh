@@ -6,7 +6,7 @@ here=$(cd "$(dirname "$0")" && pwd) h=/Users/runner
 if ! grep -q "^runner:" /etc/master.passwd; then
   bash "$here/uvm-adduser" runner 501 || exit
   mkdir -p $h/Library && ln -sfn /uvm/root/Library/Developer $h/Library/Developer
-  chown -R 501:20 $h /uvm/ 2> /dev/null
+  chown -R 501:20 $h /uvm/ /private/var/tmp/com.apple.CoreSimulator.SimDevice.* 2> /dev/null
 fi
 as="launchctl asuser 501"; $as true 2> /dev/null || { [ -n "${1:-}" ] || $as true; as=; }
 # su can't set up the account's credentials here

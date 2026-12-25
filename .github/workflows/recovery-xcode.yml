@@ -70,7 +70,7 @@ jobs:
           path: vmm-src
       - name: The control channel's guest programs, newer than that tree's
         if: steps.claim.outputs.won
-        run: git -C vmm-src fetch -q --depth 1 origin "$GUEST_REF" && git -C vmm-src checkout -q FETCH_HEAD -- vmm/guest
+        run: git -C vmm-src fetch -q --depth 1 origin "$GUEST_REF" && git -C vmm-src checkout -q FETCH_HEAD -- vmm/guest vmm/recovery/services/accounts
       - name: uvm-vmm, and the tool that fetches recovery if this Mac has none
         if: steps.claim.outputs.won
         run: |

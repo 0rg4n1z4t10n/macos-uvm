@@ -31,9 +31,10 @@ check_build() {
   g -t 1800 "/Volumes/uvmbuild/guest/app.sh device"
 }
 check_simulator() {
-  ready simulator && g -t 1200 "/Volumes/uvmbuild/guest/app.sh sim" || return
-  g -t 1300 "WAIT=1200 /Volumes/uvmbuild/guest/simboot.sh" > log/simboot.txt; grep -E "^boot" log/simboot.txt
-  g -t 1500 "/Volumes/uvmbuild/guest/app.sh test"
+  local s=/Volumes/uvmbuild/guest
+  ready simulator && g -t 1200 "$s/user.sh '$s/app.sh sim'" || return
+  g -t 1300 "$s/user.sh 'WAIT=1200 $s/simboot.sh'" > log/simboot.txt; grep -E "^boot" log/simboot.txt
+  g -t 1000 "$s/user.sh '$s/app.sh test'" && g -t 1000 "$s/user.sh '$s/app.sh uitest'"
 }
 one() {
   local t=$SECONDS disks work RUN

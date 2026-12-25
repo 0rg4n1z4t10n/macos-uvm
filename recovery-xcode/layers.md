@@ -104,7 +104,7 @@ uvm parses the recipes today, but `RecoveryBuilder` refuses `offline` steps. `to
 
 - User lookups fail: Recovery's opendirectoryd serves no `libinfo`. No build stopped for it.
 - `Install Failed: There is not enough space available on "uvm"` before each `xcodebuild`; it goes on.
-- 9 GB of memory is what was tested; less wasn't tried.
+- 6 GB of memory is enough for the build and unit tests; with 9 GB GitHub's Macs run out of memory.
 - The recipes are for Xcode 16.4 and iOS 18.5 (`IOS_ID`, `IOS_BUILD`).
 - Which of Recovery's services Xcode uses: `services-used.md`.
 

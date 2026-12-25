@@ -2,7 +2,7 @@
 # cache. It has iOS's library cache too, or the VM makes one during its first build. Run /Volumes/uvmbuild/guest/ready.sh first (../../layers.md).
 from: recovery:15
 cpus: 4
-memory: 9GiB
+memory: 6GiB
 provision:
   - offline: ../host.sh
     env: { PARTS: "base xcode support ioscache runtime" }

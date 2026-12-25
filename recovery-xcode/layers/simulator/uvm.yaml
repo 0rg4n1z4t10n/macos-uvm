@@ -1,8 +1,8 @@
 # The build recipe's disks, iOS's library cache, and a writable disk with an iPhone that has already started once: unit
-# and UI tests. Run /Volumes/uvmbuild/guest/ready.sh first, then guest/simboot.sh (../../layers.md).
+# and UI tests. Run /Volumes/uvmbuild/guest/ready.sh first, then as the user runner (guest/user.sh COMMAND) guest/simboot.sh (../../layers.md).
 from: recovery:15
 cpus: 4
-memory: 9GiB
+memory: 6GiB
 provision:
   - offline: ../host.sh
     env: { PARTS: "base xcode support iphone ioscache runtime" }

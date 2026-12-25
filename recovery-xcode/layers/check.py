@@ -152,7 +152,7 @@ def disks(work, xcode, vmm):
     assert mapped.names == ["uvmxcode", "uvmbuild", "uvmsim", "ios"], mapped.names
     assert compile_.disks[0] == build.disks[0] == simulator.disks[0] and build.disks[1] == simulator.disks[1], "disks aren't shared"
     assert build.base == simulator.base != compile_.base, "bases"
-    assert build.work == compile_.work == "disks/uvmwork.img" and simulator.work.endswith("/simulator/work.dmg") and build.memory == "9G"
+    assert build.work == compile_.work == "disks/uvmwork.img" and simulator.work.endswith("/simulator/work.dmg") and build.memory == "6G"
 
     developer = "/Xcode.app/Contents/Developer"
     x, b, s = read(simulator.disks[0]), read(simulator.disks[1]), read(simulator.disks[2])
