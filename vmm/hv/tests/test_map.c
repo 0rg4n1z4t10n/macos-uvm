@@ -144,6 +144,11 @@ test_writes(void)
 			len = MIN((len + 511) & ~511ul, LEN);
 			at = MIN(at, DISK - LEN) & ~511ul;
 			cut &= ~511ul;
+			if (len >= 4096 && rand() % 2 == 0) {
+				len &= ~4095ul;
+				at &= ~4095ul;
+				cut = MIN(cut, len);
+			}
 		}
 		struct iovec iov[2] = { { buf, cut }, { buf + cut, len - cut } };
 		if (round < 300 ? round % 10 == 9 : rand() % 8 == 0 && round < 10000) {
