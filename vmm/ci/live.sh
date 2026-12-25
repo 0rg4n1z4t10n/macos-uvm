@@ -5,7 +5,7 @@
 # runner then serves many experiments instead of one queue wait each. Stops after IDLE_MIN minutes without a new
 # script, or on a script that contains only "stop". A script whose first line
 # is "#now" starts while the previous one is still running.
-# On a re-run (watch-session.sh starts one when the Mac is lost) it takes the logs
+# On a re-run (mac_desk.py starts one when the Mac is lost) it takes the logs
 # so far, runs the scripts in the start file's setup="NNN NNN" again and goes on
 # with the script that was cut off.
 set -uo pipefail
