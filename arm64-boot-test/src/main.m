@@ -111,8 +111,12 @@ static const vm_command steps[] = {
 #define PICTURE_FILE SHELL("cat /private/tmp/p; rm /private/tmp/p")
 /* What a program without a window waits for. */
 #define STUCK SHELL("ps -axo pid,etime,time,command | cut -c1-140; " BIN "uvm-where Terminal Utility Calculator Browser Safari WebKit secinitd containermanagerd 2>&1 | head -c 60000")
+/* A click in the middle of the window, then "touch /tmp/typed" and Return, on the same way as from the host's window. */
+#define TYPE "sleep 2; ( set -- $w; echo mouse 1 0 1 $(($4 + $6 / 2)) $(($5 + $7 / 2)) 0; echo mouse 2 0 1 $(($4 + $6 / 2)) $(($5 + $7 / 2)) 0; sleep 0.5; " \
+             "for k in 17 31 32 8 4 49 44 17 46 35 44 17 16 35 14 2 36; do echo key $k 1 0; echo key $k 0 0; done; sleep 1 ) | " BIN "uvm-window > /dev/null; " \
+             "ls /private/tmp/typed > /dev/null 2>&1 && echo typed command ran || echo typed command did not run; "
 /* Up to 10 s for a window, else where the app stands. Then the app is ended. */
-#define TRY(app, word) SHELL(TO_FILE("( " OPEN(app) " )", "/private/tmp/s") BIN "uvm-window --wait 10 || { echo no window; " BIN "uvm-where " word " secinitd 2>&1 | head -c 20000; }; " \
+#define TRY(app, word, then) SHELL(TO_FILE("( " OPEN(app) " )", "/private/tmp/s") "w=$(" BIN "uvm-window --wait 10) && { echo $w; " then "true; } || { echo no window; " BIN "uvm-where " word " secinitd 2>&1 | head -c 20000; }; " \
                              "sleep 1; " BIN "uvm-window --picture /private/tmp/p; tail -c 3000 /private/tmp/s; ps -axo pid,command | grep [.]app/Contents/MacOS | while read p c; do kill -9 $p; done; sleep 0.5")
 #define JOURNAL SHELL("grep -vE 'com.apple.logd|opendirectoryd|diskarbitrationd|Last log' /private/var/log/com.apple.xpc.launchd/launchd.log | tail -60 | cut -c1-220; ls /Library/Logs/DiagnosticReports")
 static vm_command window_steps[] = {
@@ -123,11 +127,11 @@ static vm_command window_steps[] = {
     {"guest_picture_file", PICTURE_FILE, 5000},
     {"own_window_end", SHELL("sleep 9; tail -14 /private/tmp/h"), 20000},
     {"apps", SHELL("ls -d /System/Applications/*.app /System/Applications/Utilities/*.app"), 5000},
-    {"terminal", TRY("Terminal", "Terminal"), 40000},
+    {"terminal", TRY("Terminal", "Terminal", TYPE), 40000},
     {"terminal_picture_file", PICTURE_FILE, 5000},
-    {"disk_utility", TRY("Disk*Utility", "Utility"), 40000},
-    {"calculator", TRY("Calculator", "Calculator"), 40000},
-    {"web_browser", TRY("Web*", "Browser"), 40000},
+    {"disk_utility", TRY("Disk*Utility", "Utility", ""), 40000},
+    {"calculator", TRY("Calculator", "Calculator", ""), 40000},
+    {"web_browser", TRY("Web*", "Browser", ""), 40000},
     {"processes", STUCK, 30000},
     {"journal", JOURNAL, 20000},
 };
