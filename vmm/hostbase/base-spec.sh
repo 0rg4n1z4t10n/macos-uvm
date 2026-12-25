@@ -2,11 +2,16 @@
 # Which files of this Mac make a microVM's system: prints a spec for hostfs.
 #   base-spec.sh [full|small|recovery]
 # recovery: all of Apple's recovery system, mounted at ROOT. The disk then has its library cache unpacked and
-# signed again, like repack.sh's and mkrecovery.sh's, but no APFS, and launchd's job list as Apple made it.
+# signed again, like repack.sh's and mkrecovery.sh's, but no APFS, and launchd's job list as Apple made it, unless KEEP is set.
 # full: all of the host's system. For a VM that reads the host's files as it runs, where a file costs nothing.
 # small: command line tools, their libraries and what those read. For an image that is copied.
 # Env: ROOT (the system to take from, default the running one), GUEST (our guest programs, vmm/guest/build),
-# EXTRA (a file with more lines for the spec), WARM (the list of what process 1 reads ahead, default guest/warm/BUILD.txt).
+# EXTRA (a file with more lines for the spec), WARM (the list of what process 1 reads ahead, default guest/warm/BUILD.txt),
+# KEEP (recovery: an extended regular expression; launchd's job cache and System/Library/LaunchDaemons and LaunchAgents keep only
+# Apple's jobs whose label matches it, the others' files go to LaunchDaemons.uvm-disabled and LaunchAgents.uvm-disabled, and our
+# JOB jobs are added, default "agent net dns": what recovery/jobs.sh and launchd-edit.py --keep do, for mkbase.sh's SECURE=1),
+# WORK (with KEEP: a folder for the files it changes, which have to stay until hostfs has read them; default a new one in TMPDIR).
+# Needs nothing a Mac lacks without Xcode's tools: plutil, awk, grep, find.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 root=${ROOT:-} guest=${GUEST:-$here/../guest/build}
@@ -25,12 +30,77 @@ ours() {
   [ -z "${EXTRA:-}" ] || cat "$EXTRA"
 }
 
+keeps() { [ -n "$1" ] && printf '%s\n' "$1" | grep -Eq -- "^com\.github\.uvm\.|$KEEP"; }
+
+# CACHE OUT JOB...: launchd's job cache with only the jobs that keeps() takes, and JOBs in its LaunchDaemons.
+launchd_cache() {
+  local in=$1 out=$2 j; shift 2
+  for j; do
+    printf '\t\t<key>/System/Library/LaunchDaemons/%s</key>\n' "${j##*/}"
+    plutil -convert xml1 -o - "$j" | awk '/^<dict>$/, /^<\/dict>$/ {print "\t\t" $0}'
+  done > "$out.ours"
+  plutil -convert xml1 -o - "$in" | KEEP_RE="^com\.github\.uvm\.|$KEEP" awk -v ours="$out.ours" '
+    function add(l) { while ((getline l < ours) > 0) print l; close(ours) }
+    function flush(i) {
+      if (n && !(entry[2] == "\t\t<dict>" && label !~ ENVIRON["KEEP_RE"])) for (i = 1; i <= n; i++) print entry[i]
+      n = 0; label = ""; next_label = 0
+    }
+    /^\t<key>.*<\/key>$/ { flush(); section = substr($0, 7, length($0) - 12); print; next }
+    /^\t<dict>$/ { flush(); inside = 1; print; next }
+    /^\t<dict\/>$/ && section == "LaunchDaemons" { print "\t<dict>"; add(); print "\t</dict>"; next }
+    /^\t<\/dict>$/ { flush(); if (inside && section == "LaunchDaemons") add(); inside = 0; print; next }
+    inside && /^\t\t<key>/ { flush(); entry[++n] = $0; next }
+    n {
+      entry[++n] = $0
+      if (next_label) { label = $0; sub(/^\t\t\t<string>/, "", label); sub(/<\/string>$/, "", label); next_label = 0 }
+      else if ($0 == "\t\t\t<key>Label</key>") next_label = 1
+      next
+    }
+    { print }' > "$out.xml"
+  awk '/^\t\t\t<key>Label<\/key>$/ {getline; sub(/^\t\t\t<string>/, ""); sub(/<\/string>$/, ""); print}' "$out.xml" | while read -r j; do
+    keeps "$j" || { echo "base-spec.sh: $in keeps the job $j" >&2; exit 1; }
+  done
+  plutil -convert binary1 -o "$out" "$out.xml"
+  rm "$out.ours" "$out.xml"
+}
+
+# Apple's jobs that KEEP names, ours for the hand-over to launchd (guest/init.c), and what launchd runs at its start for our RAM Data volume.
+jobs() {
+  local work=${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/uvm-base.XXXXXX")} d f xml j ours
+  mkdir -p "$work"; ours=()
+  for j in ${JOB:-agent net dns}; do ours+=("$here/../recovery/com.github.uvm.$j.plist"); done
+  for d in LaunchDaemons LaunchAgents; do
+    [ -d "$root/System/Library/$d" ] || continue
+    line drop "/System/Library/$d"
+    line tree "$root/System/Library/$d" "/System/Library/$d.uvm-disabled" all
+    line dir "/System/Library/$d"
+    for f in "$root/System/Library/$d"/*; do
+      [ -f "$f" ] || continue
+      if xml=$(plutil -convert xml1 -o - "$f" 2> /dev/null) && ! keeps "$(printf '%s\n' "$xml" | awk '/^\t<key>Label<\/key>$/ {getline; sub(/^\t<string>/, ""); sub(/<\/string>$/, ""); print; exit}')"; then
+        continue
+      fi
+      line file "$f" "/System/Library/$d/${f##*/}" 644
+      line drop "/System/Library/$d.uvm-disabled/${f##*/}"
+    done
+  done
+  for f in "${ours[@]}"; do line file "$f" "/System/Library/LaunchDaemons/${f##*/}" 644; done
+  launchd_cache "$root/System/Library/xpc/launchd.plist" "$work/launchd.plist" "${ours[@]}"
+  line file "$work/launchd.plist" /System/Library/xpc/launchd.plist 644
+  (cd "$root/System/Library/Templates/Data" && find . -type d ! -path './private/etc*' -print0) > "$work/folders"
+  line file "$work/folders" /usr/local/uvm/folders 644
+  (cd "$root" && find System/Library/Filesystems/apfs.fs usr/libexec -name apfs_boot_util; ls usr/libexec/cc_fips_test usr/sbin/BootCacheControl 2> /dev/null || true) |
+    while read -r f; do line file "$root/usr/bin/true" "/$f" 755; done
+  line file "$here/../recovery/datavolume.sh" /usr/libexec/rc.temporaryDataVolume.sh 755
+  line file "$here/../recovery/rc.cdrom.sh" /System/Library/Templates/Data/private/etc/rc.cdrom.sh 555
+}
+
 line volume uvm
 if [ "${1:-}" = recovery ]; then
   line tree "$root" / all
   line drop /System/Library/dyld
   line cache "$root/System/Library/dyld" /System/Library/dyld
   line drop /.fseventsd
+  if [ -n "${KEEP:-}" ]; then jobs; fi
   ours; exit
 fi
 case ${1:-full} in

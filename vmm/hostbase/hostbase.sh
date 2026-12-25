@@ -7,7 +7,7 @@
 # DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file taken.
 # Env: BUILD (refuse a Mac with another build of macOS, such as 24H241), those of ci/direct-boot.sh (CPUS, MEM, NET, NETKEY, BOOT_ARGS ...), CACHE (where maps are kept, one for each
 # version of macOS), KERNEL (a kernel collection to use in place of the host's), CACHE_HASHES (later: the library cache's signature in two parts,
-# for a VMM that starts the kernel itself; code: in one; hostfs.c has more).
+# for a VMM that starts the kernel itself; code: in one; hostfs.c has more), KEEP and JOB (base-spec.sh recovery).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 hostfs=${HOSTFS:-$here/build/hostfs}
@@ -26,13 +26,13 @@ field() { sed -n "s/.*\"$1\": \"\{0,1\}\([^\",}]*\).*/\1/p" "$2" | head -1; }
 make_base() { # KIND WHAT DIR
   local new=$3.new t0=$SECONDS
   rm -rf "$new"; mkdir -p "$new"
-  "$here/base-spec.sh" "$2" > "$new/spec"
+  WORK=$new/work "$here/base-spec.sh" "$2" > "$new/spec"
   "$hostfs" map "$new/spec" "$new/disk.map" > "$new/disk.json"
   if [ "$1" = image ]; then
     "$hostfs" copy "$new/disk.map" "$new/disk.img"
     { "$hostfs" list "$new/disk.map" | cut -f2-; echo "$kernel"; } | tr '\n' '\0' |
       xargs -0 shasum -a 256 | LC_ALL=C sort -k2 > "$new/sources.sha256"
-    rm "$new/disk.map"
+    rm -rf "$new/disk.map" "$new/work"
   fi
   [ "$1" = map ] || { cp "$kernel" "$new/boot.kc"; chmod u+w "$new/boot.kc"; }
   { printf '{"format": 1, "macOS": "%s", "build": "%s", "arch": "%s", "files": "%s", "volume": "%s",\n' \

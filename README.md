@@ -122,9 +122,24 @@ uvm push ghcr.io/ORG/hello:1
   signed by a developer, ad hoc or not at all. `uvm run --code-signing-checks`, or
   `code-signing-checks: true` in uvm.yaml for every start of an image and its build
   steps, turns them back on; programs signed by a developer then also need Apple's
-  services in the image (`layer: {services: ...}`). System Integrity Protection, Apple's
-  own signature on the shared library cache and a few others have no switch yet. Every
-  check is in [docs/boot-decisions.md](docs/boot-decisions.md), "Protections that are off by default".
+  services in the image (`layer: {services: ...}`).
+- **Security checks back on:** `secure: true` in uvm.yaml makes a second base for the
+  image (about a minute, once per Mac; the default base stays) and starts every VM of it,
+  and its build steps, with the stock kernel's checks on. `uvm run --secure` asks for them
+  for one run of such an image. On: AMFI deciding about each program as on a Mac, System
+  Integrity Protection except its protection of system files, hashes for all of the shared
+  library cache, libnetwork as Apple made it, Apple's limit on locked memory, the kernel's
+  start code freed, no boot argument that turns a check off, and amfid, trustd and dirhelper
+  running under Apple's launchd. Still off: SIP's protection of system files (our process 1
+  is signed ad hoc), the system disk's seal, Apple's signature on the kernel at each start
+  (it is checked once, on the recovery image, before the base is made; a failed check makes
+  no base), the kernel's random address, uvm's network entitlement, uvm's signature on the
+  library cache in place of Apple's, tccd and securityd. It costs little at start (2.93
+  against 2.90 s to the first command on a GitHub Mac, about 30 MB more memory); a program
+  signed by a developer takes about 3.7 s on its first run while amfid and trustd check it.
+  An image whose base wasn't made with `secure: true` is refused, never started with fewer
+  checks. Every check is in [docs/boot-decisions.md](docs/boot-decisions.md),
+  "Protections that are off by default".
 
 ## Registries
 

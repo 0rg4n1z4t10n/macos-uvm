@@ -125,9 +125,12 @@ final class DirectBootSession: @unchecked Sendable {
         let fm = FileManager.default
         try? fm.removeItem(at: vmDirectory)
         try fm.createDirectory(at: vmDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        for name in ["boot.kc", "boot-uuid", "secure-base"] {
+        let hasMarker = fm.fileExists(atPath: bundle.bootDirectory.appendingPathComponent(SecureBase.marker).path)
+        let checks = try SecureBase.startEnvironment(wanted: config.base?.secure == true || SecureBase.requested(), hasMarker: hasMarker,
+                                                     codeSigningChecks: config.codeSigningChecks == true)
+        for name in ["boot.kc", "boot-uuid", SecureBase.marker] {
             let dst = vmDirectory.appendingPathComponent(name)
-            if name == "secure-base", !fm.fileExists(atPath: bundle.bootDirectory.appendingPathComponent(name).path) { continue }
+            if name == SecureBase.marker, !hasMarker { continue }
             try fm.copyItem(at: bundle.bootDirectory.appendingPathComponent(name), to: dst)
             try fm.setAttributes([.modificationDate: Date()], ofItemAtPath: dst.path)
         }
@@ -145,8 +148,7 @@ final class DirectBootSession: @unchecked Sendable {
             return DirectBoot.Disk(path: link.path, readOnly: disk.readOnly)
         }
         var more = disks.isEmpty ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks.count)"]
-        if config.base?.secure == true { more["UVM_VMM_SECURE"] = "1" }
-        if config.codeSigningChecks == true { more["UVM_VMM_AMFI"] = "1" }
+        more.merge(checks) { _, new in new }
         for (k, v) in DirectBoot.cacheEnvironment where ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
         return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks,
                                cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),

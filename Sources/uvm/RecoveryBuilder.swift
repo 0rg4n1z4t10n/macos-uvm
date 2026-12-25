@@ -33,7 +33,7 @@ final class RecoveryBuilder {
         let start = Date()
         let waitForWorkDisk = DirectBootSession.workDiskTemplateInBackground()
         var want: BaseImage?
-        if let sha { want = BaseImage(sha256: sha, size: 0, osVersion: version, recipe: "") }
+        if let sha { want = BaseImage(sha256: sha, size: 0, osVersion: version, recipe: "", layout: manifest.secure ? RecoveryBase.defaultLayout() : nil) }
         let (base, baseDirectory) = try await RecoveryBase.prepare(store: store, want: want, version: version, secure: manifest.secure, log: log)
         log("base \(base.reference) ready after \(Self.seconds(since: start))")
 

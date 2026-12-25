@@ -28,6 +28,8 @@ struct Run: AsyncParsableCommand {
     @Option(name: .long, help: "VM backend (see `uvm backends`; default: the first that runs the image here).") var backend: String?
     @Flag(name: .long, help: "Print how long each start phase took.") var timing = false
     @Flag(name: .long, help: "Intel recovery images: the kernel checks programs' code signatures as on a Mac (off by default for speed).") var codeSigningChecks = false
+    @Flag(name: .long, help: ArgumentHelp("Intel recovery images built with `secure: true`: start with the stock kernel's security checks on (those images always do).",
+                                          discussion: "On: AMFI, SIP but for system files, all hashes of the library cache, libnetwork as Apple made it, Apple's limit on locked memory, the kernel's start code freed, no boot arguments that turn checks off, amfid, trustd and dirhelper under Apple's launchd. Still off: SIP for system files, the system disk's seal, Apple's signature on the kernel at start (checked once, when the base is made), the kernel's random address, uvm's network entitlement, uvm's signature on the library cache in place of Apple's, tccd and securityd. An image whose base isn't made for it is refused, never started with fewer checks.")) var secure = false
     @Option(name: .long, help: "Seconds to wait for a clean shutdown before forcing the VM off.") var stopTimeout: Double = 30
     @Option(name: .long, help: "Seconds to wait for the guest agent.") var agentTimeout: Double = 600
     @Option(name: [.customShort("u"), .long], help: "Guest user for the command (default: the image's user).") var user: String?
@@ -46,6 +48,7 @@ struct Run: AsyncParsableCommand {
     func run() async throws {
         let timing = Timing(enabled: self.timing)
         if codeSigningChecks { setenv("UVM_VMM_AMFI", "1", 1) }
+        if secure { setenv(SecureBase.runEnvironment, "1", 1) }
         let store = try openStore()
         let ref = try ImageReference(parsing: image)
         let shares = try volumes.map(Share.parse)
@@ -61,6 +64,9 @@ struct Run: AsyncParsableCommand {
             throw UVMError.notFound("image \(ref)")
         }
         timing.mark("image")
+        if secure, let refusal = SecureBase.refusal(config: localImage.config) {
+            throw UVMError(refusal, code: .usage, tag: "no-secure-base")
+        }
 
         if store.runningCount() >= 2 {
             throw UVMError.vmLimit("two VMs are already running on this Mac (macOS allows two at a time)")

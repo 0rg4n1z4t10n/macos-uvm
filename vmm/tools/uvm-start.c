@@ -13,7 +13,9 @@
  *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
  *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
- *   UVM_VMM_SECURE=1      the stock kernel's security checks (docs/boot-decisions.md, "Security checks"); NETKEY is then ignored
+ *   UVM_VMM_SECURE=1      the stock kernel's security checks (docs/boot-decisions.md, "Security checks"), NETKEY kept as a named
+ *                         exception; on a base made with mkbase.sh's SECURE=1 (secure-base beside IMAGE or in VMDIR) it adds
+ *                         uvm.launchd=1: Apple's launchd runs amfid and the services the checks need
  *   EVENTS_FD=N           stay the VMM's parent and write one JSON line per event to descriptor N:
  *                         {"event":"started","pid":P,"time":T} and {"event":"exited","code":C,"signal":S,"time":T}
  * Stopping: SIGTERM presses the guest's ACPI power button, which macOS recovery ignores, so a graceful stop goes through
@@ -183,7 +185,7 @@ main(int argc, char **argv)
 	char image[1024], vmdir[1024], src[1024], path[1200], kc[1200], uuid[256], sysid[64], buf[256];
 	char core[1200], cpus[16], disk[1200], vsock[1300], kcarg[2048], kexts[1200], fast[128], preserve[4096] = "--preserve-env=";
 	const char *secure = getenv("UVM_VMM_SECURE"), *net = getenv("NET");
-	const char *netkey = secure != NULL && strcmp(secure, "1") == 0 ? NULL : getenv("NETKEY");
+	const char *netkey = getenv("NETKEY");
 	char *args[64];
 	int n = 0, fd;
 	char *p;
@@ -205,7 +207,8 @@ main(int argc, char **argv)
 	snprintf(src, sizeof(src), "%s", image);
 	*strrchr(src, '/') = '\0';
 	snprintf(path, sizeof(path), "%s/secure-base", src);
-	if (secure != NULL && strcmp(secure, "1") == 0 && access(path, F_OK) != 0)
+	int secure_base = secure != NULL && strcmp(secure, "1") == 0 && (access(path, F_OK) == 0 || access("secure-base", F_OK) == 0);
+	if (secure != NULL && strcmp(secure, "1") == 0 && !secure_base)
 		fprintf(stderr, "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only "
 		    "and libnetwork stays changed (S7, S9)\n");
 
@@ -337,8 +340,8 @@ main(int argc, char **argv)
 	const char *bootargs = getenv("BOOT_ARGS"), *more = getenv("MORE_BOOT_ARGS");
 	if (bootargs == NULL)
 		bootargs = atoi(cpus) <= 1 ? "serial=0" : fast;
-	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s", vmdir, uuid, bootargs,
-	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "");
+	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s%s", vmdir, uuid, bootargs,
+	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "", secure_base ? " uvm.launchd=1" : "");
 	args[n++] = "-f"; args[n++] = kcarg;
 	args[n] = NULL;
 

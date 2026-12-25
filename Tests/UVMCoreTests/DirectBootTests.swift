@@ -196,8 +196,13 @@ final class LayerManifestTests: XCTestCase {
     }
 
     func testSecureKey() throws {
-        XCTAssertThrowsError(try BuildManifest.parse("from: recovery\nsecure: true", baseDirectory: dir), "not offered until the VMM's secure start works")
+        XCTAssertTrue(try BuildManifest.parse("from: recovery\nsecure: true", baseDirectory: dir).secure)
+        XCTAssertTrue(try BuildManifest.parse("from: recovery:15\nsecure: yes", baseDirectory: dir).secure)
+        XCTAssertFalse(try BuildManifest.parse("from: recovery\nsecure: false", baseDirectory: dir).secure)
         XCTAssertFalse(try BuildManifest.parse("from: recovery", baseDirectory: dir).secure)
+        XCTAssertThrowsError(try BuildManifest.parse("from: recovery\nsecure: maybe", baseDirectory: dir))
+        XCTAssertThrowsError(try BuildManifest.parse("from: ghcr.io/o/i:1\nsecure: true", baseDirectory: dir))
+        XCTAssertFalse(try BuildManifest.parse("from: ghcr.io/o/i:1\nsecure: false", baseDirectory: dir).secure)
         XCTAssertTrue(try BuildManifest.parse("from: recovery\ncode-signing-checks: true", baseDirectory: dir).codeSigningChecks)
         XCTAssertFalse(try BuildManifest.parse("from: recovery", baseDirectory: dir).codeSigningChecks)
         XCTAssertThrowsError(try BuildManifest.parse("from: recovery\ncode-signing-checks: maybe", baseDirectory: dir))

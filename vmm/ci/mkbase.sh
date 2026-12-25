@@ -7,7 +7,12 @@
 # image again with it (WARMLIST=0: not). Commit the new list.
 # LIBNETWORK=1, CACHE_HASHES and WARM go on to hostbase.sh (vmm/hostbase/hostfs.c, base-spec.sh); they apply to HFS+.
 # SECURE=1 makes a base for UVM_VMM_SECURE=1: the library cache signed in one part with hashes for all of it, and libnetwork as Apple made it
-# (CACHE_HASHES=all LIBNETWORK=1, HFS+); DIR/secure-base says so. Our process 1 and our signature on the cache stay (docs/boot-decisions.md, S6, S10).
+# (CACHE_HASHES=all LIBNETWORK=1, HFS+), and launchd jobs for what a start with the checks on needs: amfid, trustd and dirhelper check
+# developers' programs, our agent, net and dns go on under launchd (KEEP for hostbase/base-spec.sh, with plutil and awk). It stops unless
+# DIR/BaseSystem.origin says that Apple's signature on the recovery image's chunklist was checked (get-basesystem.sh, or uvm itself).
+# DIR/secure-base says so. Our process 1 and our signature on the cache stay (docs/boot-decisions.md, S6, S10).
+# DIR/kernel-origin: the recovery image's SHA-256 and whether Apple's signature on it was checked, and the SHA-256 of Apple's kernel
+# collection as it was before any change, the way back to the unchanged kernel.
 # direct-boot.sh patches NETKEY into its own copy of boot.kc. Needs sudo.
 # PREBUILT=1 uses the guest programs and hostfs already built (an installed tree); VOLUMES=CMD lists a disk's APFS
 # volumes in place of recovery/volumes.py, so that neither make nor python3 is needed.
@@ -18,6 +23,10 @@ mkdir -p "$1"; out=$(cd "$1" && pwd); cd "$out"
 [ "${SECURE:-}" = 1 ] && CACHE_HASHES=all LIBNETWORK=1
 [ "${PREBUILT:-}" = 1 ] || make -s -C "$here/../guest" > /dev/null
 "$here/get-basesystem.sh"
+if [ "${SECURE:-}" = 1 ] && ! grep -q "Apple's signature on its chunklist checked" BaseSystem.origin 2> /dev/null; then
+  echo "SECURE=1 needs a recovery image whose chunklist Apple's signature was checked against: $(cat BaseSystem.origin 2> /dev/null || echo "BaseSystem.origin is missing")" >&2
+  exit 1
+fi
 if [ "${ROOTFS:-hfs}" = apfs ]; then
   PID1=${PID1:-uvm} EARLY='' JOB="agent net dns" UNCOMPRESS="System/Library/dyld usr/lib/dyld" INSPECT=0 \
     "$here/../recovery/mkrecovery.sh" BaseSystem.cdr disk.cdr facts.txt
@@ -33,9 +42,11 @@ sudo mount -t apfs -o rdonly,nobrowse "/dev/$(echo "$vols" | awk -F'\t' '$2 == "
 kc=$(sudo find "$pre" -path "*/boot/System/Library/KernelCollections/BootKernelExtensions.kc" | head -1)
 [ -n "$kc" ] || { echo "no kernel collection in BaseSystem.cdr" >&2; exit 1; }
 sudo cp "$kc" boot.kc.src && sudo chown "$(id -u)" boot.kc.src
+{ cat BaseSystem.origin 2> /dev/null || echo "BaseSystem.dmg: origin not recorded"; echo "kernel collection ${kc#"$pre"} sha256 $(shasum -a 256 boot.kc.src | cut -d' ' -f1)"; } > kernel-origin
 sudo mount -t apfs -o rdonly,nobrowse "/dev/$(echo "$vols" | awk -F'\t' '$2 != "Preboot" {print $1; exit}')" "$mnt"
+KEEP=; [ "${SECURE:-}" = 1 ] && KEEP='amfid|MobileFileIntegrity|trustd|dirhelper|notifyd|syslogd|logd|cfprefsd|opendirectoryd|securityd|securityd_service|diskarbitrationd|coreservicesd|secinitd|containermanagerd|UserEventAgent'
 image() {
-  sudo env ROOT="$mnt" KERNEL="$out/boot.kc.src" ${LIBNETWORK:+LIBNETWORK=$LIBNETWORK} ${CACHE_HASHES:+CACHE_HASHES=$CACHE_HASHES} ${WARM:+WARM=$WARM} "$here/../hostbase/hostbase.sh" image "$out/hfs" recovery
+  sudo env ROOT="$mnt" KERNEL="$out/boot.kc.src" ${KEEP:+KEEP="$KEEP"} ${LIBNETWORK:+LIBNETWORK=$LIBNETWORK} ${CACHE_HASHES:+CACHE_HASHES=$CACHE_HASHES} ${WARM:+WARM=$WARM} "$here/../hostbase/hostbase.sh" image "$out/hfs" recovery
   sudo chown -R "$(id -u)" "$out/hfs"
   mv hfs/disk.img hfs/image.json hfs/sources.sha256 . && mv hfs/boot.kc boot.kc && rm -rf hfs
   sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' image.json | head -1 > boot-uuid
