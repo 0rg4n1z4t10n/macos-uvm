@@ -1,0 +1,58 @@
+{
+ "name": "python x86_64",
+ "mb": 109,
+ "files": 1788,
+ "arch": {
+  "x86_64": {
+   "there": [
+    "AppKit.framework",
+    "ApplicationServices.framework",
+    "Carbon.framework",
+    "Cocoa.framework",
+    "CoreFoundation.framework",
+    "CoreGraphics.framework",
+    "CoreServices.framework",
+    "CoreText.framework",
+    "Foundation.framework",
+    "IOKit.framework",
+    "QuartzCore.framework",
+    "Security.framework",
+    "SystemConfiguration.framework",
+    "libSystem.B.dylib",
+    "libedit.3.dylib",
+    "libiconv.2.dylib",
+    "libncurses.5.4.dylib",
+    "libobjc.A.dylib",
+    "libz.1.dylib"
+   ],
+   "there (optional)": [
+    "UniformTypeIdentifiers.framework"
+   ],
+   "missing": [
+    "libpanel.5.4.dylib"
+   ],
+   "minos": "10.15",
+   "sign": {
+    "developer 2DC432GLL2 hardened": 2,
+    "none": 70
+   },
+   "programs": 3,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "/bin/sh": 10,
+  "python3": 1,
+  "python": 3
+ },
+ "commands": {
+  "/bin/sH1": "bin/uv",
+  "/usr/bin/ld": "bin/uv",
+  "/bin/python3": "bin/uv",
+  "/bin/pythonFT": "python/bin/python3.14",
+  "/usr/sbin/cupsfilter": "python/lib/libtcl9tk9.0.dylib"
+ },
+ "dyld": [
+  "python/lib/python3.14/ctypes/macholib/dyld.py"
+ ]
+}

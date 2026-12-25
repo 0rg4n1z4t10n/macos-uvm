@@ -1,0 +1,9 @@
+.
+./Zed.app
+./Zed.app/Contents
+./files
+./stubs
+./stubs/AVFAudio.framework
+./stubs/AVFoundation.framework
+./stubs/MetalKit.framework
+./stubs/UserNotifications.framework

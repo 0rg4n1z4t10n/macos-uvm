@@ -1,0 +1,31 @@
+node: node-v26.15.1-darwin-x64.tar.xz checked
+== node x86_64: 236 MB in 4741 files
+-- x86_64: 1 programs, 0 libraries, needs macOS 13.5, 4 of Apple's libraries
+   signed: developer HX7739G8FX hardened (1)
+   script needs python3: 14 files, such as lib/node_modules/npm/node_modules/node-gyp/gyp/test_gyp.py
+   named inside, recovery lacks: /bin/clang < lib/node_modules/npm/node_modules/node-gyp/gyp/pylib/gyp/common_test.py
+   named inside, not known: /bin/linker < bin/node, /bin/linker64 < bin/node, /bin/node < bin/node, /bin/node-gyp.js < lib/node_modules/npm/bin/node-gyp-bin/node-gyp, /bin/npm-cli.js < lib/node_modules/npm/bin/npm, /bin/npm-prefix.js < lib/node_modules/npm/bin/npx, /bin/npx-cli.js < lib/node_modules/npm/bin/npx
+node: node-v26.15.1-darwin-arm64.tar.xz checked
+== node arm64: 233 MB in 4741 files
+-- arm64: 1 programs, 0 libraries, needs macOS 13.5, 4 of Apple's libraries
+   signed: developer HX7739G8FX hardened (1)
+   script needs python3: 14 files, such as lib/node_modules/npm/node_modules/node-gyp/gyp/test_gyp.py
+   named inside, recovery lacks: /bin/clang < lib/node_modules/npm/node_modules/node-gyp/gyp/pylib/gyp/common_test.py
+   named inside, not known: /bin/linker < bin/node, /bin/linker64 < bin/node, /bin/node < bin/node, /bin/node-gyp.js < lib/node_modules/npm/bin/node-gyp-bin/node-gyp, /bin/npm-cli.js < lib/node_modules/npm/bin/npm, /bin/npm-prefix.js < lib/node_modules/npm/bin/npx, /bin/npx-cli.js < lib/node_modules/npm/bin/npx
+== node: test script with this runner's own programs
+PASS version 0.04 s: v24.24.0
+PASS javascript 0.12 s: 832040
+PASS sha256 0.10 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+PASS worker 0.18 s: 42
+PASS subprocess 0.05 s: hi
+PASS npm-version 0.63 s: 11.21.3
+PASS npm-install 1.74 s: added 2 packages in 2s
+PASS npm-test 0.16 s: odd
+PASS https 0.34 s: 200
+DONE 9 passed, 0 failed
+== node: the same with bash 3.2 and only the commands that recovery and our basics layer have
+make[1]: Leaving directory '/home/runner/work/_temp/bash32/builtins'
+make: *** [Makefile:664: builtins/builtext.h] Error 1
+make: *** Waiting for unfinished jobs....
+touch parser-built
+touch parser-built

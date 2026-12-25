@@ -1,0 +1,28 @@
+java: OpenJDK25U-jdk_x64_mac_hotspot_25.0.5.1_2.tar.gz checked
+== java x86_64: 192 MB in 369 files
+-- x86_64: 31 programs, 42 libraries, needs macOS 11.0, 29 of Apple's libraries
+   signed: developer JCDTMS22B4 hardened (73)
+   missing: CoreMIDI.framework < Contents/Home/lib/libjsound.dylib, JavaRuntimeSupport.framework < Contents/Home/lib/libsaproc.dylib
+   named inside, not known: /bin/java < Contents/Home/lib/libsaproc.dylib
+java: OpenJDK25U-jdk_aarch64_mac_hotspot_25.0.5.1_2.tar.gz checked
+== java arm64: 254 MB in 374 files
+-- arm64: 31 programs, 43 libraries, needs macOS 11.0, 29 of Apple's libraries
+   signed: developer JCDTMS22B4 hardened (74)
+   missing: CoreMIDI.framework < Contents/Home/lib/libjsound.dylib, JavaRuntimeSupport.framework < Contents/Home/lib/libsaproc.dylib
+   named inside, not known: /bin/java < Contents/Home/lib/libsaproc.dylib
+== java: test script with this runner's own programs
+PASS version 1.28 s: OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+PASS javac 1.60 s: 
+PASS run 0.24 s: ba7816bf 500500
+PASS jar 0.31 s: 
+PASS run-jar 0.09 s: ba7816bf 500500
+PASS image 0.71 s: ba7816bf 500500
+PASS fonts 1.96 s: drawn
+PASS https 2.13 s: 200
+DONE 8 passed, 0 failed
+== java: the same with bash 3.2 and only the commands that recovery and our basics layer have
+make[1]: Leaving directory '/home/runner/work/_temp/bash32/builtins'
+make: *** [Makefile:664: builtins/builtext.h] Error 1
+make: *** Waiting for unfinished jobs....
+touch parser-built
+touch parser-built

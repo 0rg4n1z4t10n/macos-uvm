@@ -1,0 +1,21 @@
+/tmp/tmp.5wO3DlMY7p/x86_64/bzip2-tools/cc -Os -D_FILE_OFFSET_BITS=64 -c huffman.c
+/tmp/tmp.5wO3DlMY7p/x86_64/bzip2-tools/cc -Os -D_FILE_OFFSET_BITS=64 -c crctable.c
+/tmp/tmp.5wO3DlMY7p/x86_64/bzip2-tools/cc -Os -D_FILE_OFFSET_BITS=64 -c randtable.c
+
+If compilation produces errors, or a large number of warnings,
+please read README.COMPILATION.PROBLEMS -- you might be able to
+adjust the flags in this Makefile to improve matters.
+
+Also in README.COMPILATION.PROBLEMS are some hints that may help
+if your build produces an executable which is unable to correctly
+handle so-called 'large files' -- files of size 2GB or more.
+
+/tmp/tmp.5wO3DlMY7p/x86_64/bzip2-tools/cc -Os -D_FILE_OFFSET_BITS=64 -c blocksort.c
+/tmp/tmp.5wO3DlMY7p/x86_64/bzip2-tools/cc -Os -D_FILE_OFFSET_BITS=64 -c compress.c
+/tmp/tmp.5wO3DlMY7p/x86_64/bzip2-tools/cc -Os -D_FILE_OFFSET_BITS=64 -c decompress.c
+/tmp/tmp.5wO3DlMY7p/x86_64/bzip2-tools/cc -Os -D_FILE_OFFSET_BITS=64 -c bzlib.c
+/tmp/tmp.5wO3DlMY7p/x86_64/bzip2-tools/cc -Os -D_FILE_OFFSET_BITS=64 -c bzip2.c
+rm -f libbz2.a
+/tmp/tmp.5wO3DlMY7p/x86_64/bzip2-tools/ar cq libbz2.a blocksort.o huffman.o crctable.o randtable.o compress.o decompress.o bzlib.o
+/tmp/tmp.5wO3DlMY7p/x86_64/bzip2-tools/ranlib libbz2.a
+/tmp/tmp.5wO3DlMY7p/x86_64/bzip2-tools/cc -Os -D_FILE_OFFSET_BITS=64  -o bzip2 bzip2.o -L. -lbz2

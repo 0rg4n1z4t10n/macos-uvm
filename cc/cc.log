@@ -1,0 +1,34 @@
+cc: ziglang-0.17.1-py3-none-macosx_13_0_x86_64.whl checked
+== cc x86_64: 275 MB in 3161 files
+-- x86_64: 1 programs, 0 libraries, needs macOS 15.0, 1 of Apple's libraries
+   signed: none (1)
+   named inside, recovery lacks: /bin/ld < zig/zig, /usr/bin/ld < zig/zig
+   named inside, not known: /bin/ldH < zig/zig, /bin/linker < zig/zig, /bin/linker64 < zig/zig, /usr/libexec/ld-elf.so.2 < zig/zig, /usr/libexec/ld.so < zig/zig
+   uvm push would refuse 3 paths with dyld in them: zig/lib/libc/include/any-darwin-any/mach-o/dyld.h, zig/lib/libc/include/any-darwin-any/mach-o/dyld_images.h, zig/lib/libc/include/any-darwin-any/mach/dyld_kernel.h
+cc: ziglang-0.17.1-py3-none-macosx_13_0_arm64.whl checked
+== cc arm64: 264 MB in 3161 files
+-- arm64: 1 programs, 0 libraries, needs macOS 15.0, 1 of Apple's libraries
+   signed: adhoc (1)
+   named inside, recovery lacks: /bin/ld < zig/zig, /usr/bin/ld < zig/zig
+   named inside, not known: /bin/linker < zig/zig, /bin/linker64 < zig/zig, /bin/linker_hwasan64 < zig/zig, /usr/libexec/ld-elf.so.2 < zig/zig, /usr/libexec/ld.so < zig/zig
+   uvm push would refuse 3 paths with dyld in them: zig/lib/libc/include/any-darwin-any/mach-o/dyld.h, zig/lib/libc/include/any-darwin-any/mach-o/dyld_images.h, zig/lib/libc/include/any-darwin-any/mach/dyld_kernel.h
+== cc: test script with this runner's own programs
+PASS version 0.02 s: 
+PASS c 0.18 s: 
+PASS run-c 0.01 s: 42 0
+PASS c++ 0.62 s: 
+PASS run-c++ 0.01 s: abc
+PASS object 0.02 s: 
+PASS archive 0.67 s: 
+PASS static 0.03 s: 
+PASS run-static 0.01 s: 42
+PASS shared 0.02 s: 
+PASS link-shared 0.03 s: 
+PASS run-shared 0.01 s: 42
+DONE 12 passed, 0 failed
+== cc: the same with bash 3.2 and only the commands that recovery and our basics layer have
+make[1]: Leaving directory '/home/runner/work/_temp/bash32/builtins'
+make: *** [Makefile:664: builtins/builtext.h] Error 1
+make: *** Waiting for unfinished jobs....
+touch parser-built
+touch parser-built

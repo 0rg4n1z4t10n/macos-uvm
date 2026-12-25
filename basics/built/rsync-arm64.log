@@ -1,0 +1,1293 @@
+configure.sh: WARNING: unrecognized options: --disable-nls
+checking for aarch64-apple-darwin22-gcc... /tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... yes
+checking for suffix of object files... o
+checking whether the compiler supports GNU C... yes
+checking whether /tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc accepts -g... yes
+checking for /tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc option to enable C11 features... none needed
+checking for stdio.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for strings.h... yes
+checking for sys/stat.h... yes
+checking for sys/types.h... yes
+checking for unistd.h... yes
+checking for utime.h... yes
+checking whether byte ordering is bigendian... no
+checking for dirent.h that defines DIR... yes
+checking for library containing opendir... none required
+checking for sys/wait.h that is POSIX.1 compatible... yes
+checking for poll.h... yes
+checking for sys/fcntl.h... yes
+checking for sys/select.h... yes
+checking for fcntl.h... yes
+checking for sys/time.h... yes
+checking for sys/unistd.h... yes
+checking for unistd.h... (cached) yes
+checking for utime.h... (cached) yes
+checking for compat.h... no
+checking for sys/param.h... yes
+checking for ctype.h... yes
+checking for sys/wait.h... (cached) yes
+checking for sys/stat.h... (cached) yes
+checking for sys/ioctl.h... yes
+checking for sys/filio.h... yes
+checking for string.h... (cached) yes
+checking for stdlib.h... (cached) yes
+checking for sys/socket.h... yes
+checking for sys/mode.h... no
+checking for grp.h... yes
+checking for sys/un.h... yes
+checking for sys/attr.h... yes
+checking for arpa/inet.h... yes
+checking for arpa/nameser.h... no
+checking for locale.h... yes
+checking for sys/types.h... (cached) yes
+checking for netdb.h... yes
+checking for malloc.h... no
+checking for float.h... yes
+checking for limits.h... yes
+checking for iconv.h... yes
+checking for libcharset.h... no
+checking for langinfo.h... yes
+checking for mcheck.h... no
+checking for sys/acl.h... yes
+checking for acl/libacl.h... no
+checking for attr/xattr.h... no
+checking for sys/xattr.h... no
+checking for sys/extattr.h... no
+checking for dl.h... no
+checking for popt.h... no
+checking for popt/popt.h... no
+checking for linux/falloc.h... no
+checking for netinet/in_systm.h... yes
+checking for netgroup.h... no
+checking for zlib.h... yes
+checking for xxhash.h... no
+checking for openssl/md4.h... no
+checking for openssl/md5.h... no
+checking for zstd.h... no
+checking for lz4.h... no
+checking for sys/file.h... yes
+checking for sys/resource.h... yes
+checking for bsd/string.h... no
+checking for idn2.h... no
+checking for wchar.h... yes
+checking for linux/ioprio.h... no
+checking for sys/syscall.h... no
+checking for netinet/ip.h... yes
+checking whether sys/types.h defines makedev... yes
+configure.sh: Configuring rsync 3.5.2
+checking build system type... x86_64-pc-linux-gnu
+checking host system type... aarch64-apple-darwin22
+checking whether to include debugging symbols... yes
+checking for aarch64-apple-darwin22-gcc... (cached) /tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc
+checking whether the compiler supports GNU C... (cached) yes
+checking whether /tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc accepts -g... (cached) yes
+checking for /tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc option to enable C11 features... (cached) none needed
+checking how to run the C preprocessor... /tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -E
+checking for aarch64-apple-darwin22-g++... no
+checking for aarch64-apple-darwin22-c++... no
+checking for aarch64-apple-darwin22-gpp... no
+checking for aarch64-apple-darwin22-aCC... no
+checking for aarch64-apple-darwin22-CC... no
+checking for aarch64-apple-darwin22-cxx... no
+checking for aarch64-apple-darwin22-cc++... no
+checking for aarch64-apple-darwin22-cl.exe... no
+checking for aarch64-apple-darwin22-FCC... no
+checking for aarch64-apple-darwin22-KCC... no
+checking for aarch64-apple-darwin22-RCC... no
+checking for aarch64-apple-darwin22-xlC_r... no
+checking for aarch64-apple-darwin22-xlC... no
+checking for aarch64-apple-darwin22-clang++... no
+checking for g++... g++
+configure.sh: WARNING: using cross tools not prefixed with host triplet
+checking whether the compiler supports GNU C++... yes
+checking whether g++ accepts -g... yes
+checking for g++ option to enable C++11 features... none needed
+checking for gawk... gawk
+checking for grep that handles long lines and -e... /usr/bin/grep
+checking for egrep... /usr/bin/grep -E
+checking for a BSD-compatible install... /usr/bin/install -c
+checking for aarch64-apple-darwin22-strip... no
+checking for strip... strip
+checking for a race-free mkdir -p... /usr/bin/mkdir -p
+checking for perl... /usr/bin/perl
+checking for python3... /usr/bin/python3
+checking if md2man can create manpages... no
+Failed to find cmarkgfm or commonmark for python3.
+checking if we require man-page building... no
+checking for remsh... 0
+checking for sh... /usr/bin/sh
+checking for fakeroot... /usr/bin/fakeroot
+checking the group for user "nobody"... nogroup
+checking whether to enable rolling-checksum SIMD optimizations... no
+checking if assembler accepts noexecstack... yes
+checking for openat2... no
+checking for broken largefile support... cross
+checking for  option for large files... none needed
+checking whether to enable ipv6... yes
+checking whether to call shutdown on all sockets... no
+checking whether to use included zlib... ./zlib
+checking whether to enable use of openssl crypto library... no
+checking whether to enable MD5 ASM optimizations... no
+checking whether to enable rolling-checksum ASM optimizations... no
+checking whether to enable xxhash checksum support... no
+checking whether to enable zstd compression... no
+checking whether to enable LZ4 compression... no
+checking whether to enable IDN support... no
+checking if makedev takes 3 args... no
+checking size of int... 4
+checking size of long... 8
+checking size of long long... 8
+checking size of short... 2
+checking size of int16_t... 2
+checking size of uint16_t... 2
+checking size of int32_t... 4
+checking size of uint32_t... 4
+checking size of int64_t... 8
+checking size of off_t... 8
+checking size of off64_t... 0
+checking size of time_t... 8
+checking size of char*... 8
+checking for inline... inline
+checking for long double with more range or precision than double... no
+checking for uid_t... yes
+checking for gid_t... yes
+checking for mode_t... yes
+checking for off_t... yes
+checking for size_t... yes
+checking for pid_t... yes
+checking for id_t... yes
+checking for struct stat.st_rdev... yes
+checking for struct stat.st_mtimensec... no
+checking for struct stat.st_mtimespec.tv_nsec... yes
+checking for struct stat.st_mtim.tv_nsec... no
+checking for socklen_t... yes
+checking for errno in errno.h... yes
+checking for connect... yes
+checking for library containing inet_ntop... none required
+checking for library containing iconv_open... no
+checking for library containing libiconv_open... no
+checking for iconv declaration... 
+         extern size_t iconv (iconv_t cd, char * *inbuf, size_t *inbytesleft, char * *outbuf, size_t *outbytesleft);
+checking for inet_ntop... yes
+checking for inet_pton... yes
+checking for struct addrinfo... yes
+checking for struct sockaddr_storage... yes
+checking for egrep -e... (cached) /usr/bin/grep -E
+checking whether defines needed by getaddrinfo exist... yes
+checking for getaddrinfo... yes
+checking for struct sockaddr.sa_len... yes
+checking for struct sockaddr_in.sin_len... yes
+checking for struct sockaddr_un.sun_len... no
+checking for struct sockaddr_in6.sin6_scope_id... yes
+checking for struct stat64... no
+checking for poll... yes
+checking for strcasecmp... yes
+checking for aclsort... no
+checking for aclsort in -lsec... no
+checking whether utime accepts a null argument... guessing yes
+checking for size_t... (cached) yes
+checking for working alloca.h... yes
+checking for alloca... yes
+checking for waitpid... yes
+checking for wait4... yes
+checking for getcwd... yes
+checking for chown... yes
+checking for chmod... yes
+checking for lchmod... yes
+checking for mknod... yes
+checking for mkfifo... yes
+checking for fdopendir... yes
+checking for getrlimit... yes
+checking for setrlimit... yes
+checking for fchmod... yes
+checking for fstat... yes
+checking for ftruncate... yes
+checking for strchr... yes
+checking for readlink... yes
+checking for link... yes
+checking for utime... yes
+checking for utimes... yes
+checking for lutimes... yes
+checking for strftime... yes
+checking for chflags... yes
+checking for getattrlist... yes
+checking for mktime... yes
+checking for innetgr... yes
+checking for linkat... yes
+checking for mknodat... yes
+checking for mkfifoat... yes
+checking for memmove... yes
+checking for lchown... yes
+checking for vsnprintf... yes
+checking for snprintf... yes
+checking for vasprintf... yes
+checking for asprintf... yes
+checking for setsid... yes
+checking for strpbrk... yes
+checking for strlcat... yes
+checking for strlcpy... yes
+checking for stpcpy... yes
+checking for strtol... yes
+checking for mallinfo... no
+checking for mallinfo2... no
+checking for getgroups... yes
+checking for setgroups... yes
+checking for geteuid... yes
+checking for getegid... yes
+checking for setlocale... yes
+checking for setmode... yes
+checking for open64... no
+checking for lseek64... no
+checking for mkstemp64... no
+checking for mtrace... no
+checking for va_copy... no
+checking for __va_copy... no
+checking for seteuid... yes
+checking for strerror... yes
+checking for putenv... yes
+checking for iconv_open... no
+checking for locale_charset... no
+checking for nl_langinfo... yes
+checking for getxattr... yes
+checking for extattr_get_link... no
+checking for sigaction... yes
+checking for sigprocmask... yes
+checking for setattrlist... yes
+checking for getgrouplist... yes
+checking for initgroups... yes
+checking for utimensat... yes
+checking for futimens... yes
+checking for posix_fallocate... no
+checking for attropen... no
+checking for setvbuf... yes
+checking for nanosleep... yes
+checking for usleep... yes
+checking for setenv... yes
+checking for unsetenv... yes
+checking for mbrtowc... yes
+checking for setpriority... yes
+checking for dirfd... yes
+checking for libiconv_open... no
+checking for useable fallocate... no
+checking for FALLOC_FL_PUNCH_HOLE... no
+checking for FALLOC_FL_ZERO_RANGE... no
+checking for SYS_fallocate... no
+checking for getpgrp... yes
+checking for tcgetpgrp... yes
+checking whether getpgrp requires zero arguments... yes
+checking whether chown() modifies symlinks... no
+checking whether link() can hard-link symlinks... no
+checking whether link() can hard-link special files... no
+checking for working socketpair... cross
+checking for getpass... yes
+checking whether to use included libpopt... ./popt
+checking for unsigned char... yes
+checking for broken readdir... cross
+checking for utimbuf... yes
+checking if gettimeofday takes tz argument... yes
+checking for C99 vsnprintf... cross
+checking for secure mkstemp... cross
+checking whether -c -o works... yes
+checking for _acl... no
+checking for __acl... no
+checking for _facl... no
+checking for __facl... no
+checking whether to support ACLs... no
+checking whether to support extended attributes... no
+checking whether /tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc supports -Wno-unused-parameter... yes
+configure.sh: creating ./config.status
+config.status: creating Makefile
+config.status: creating lib/dummy
+config.status: creating zlib/dummy
+config.status: creating popt/dummy
+config.status: creating shconfig
+config.status: creating config.h
+configure.sh: WARNING: unrecognized options: --disable-nls
+
+    rsync 3.5.2 configuration successful
+
+gawk -f ./daemon-parm.awk ./daemon-parm.txt
+gawk -f ./help-from-md.awk -v hfile=help-rsync.h ./rsync.1.md
+gawk -f ./help-from-md.awk -v hfile=help-rsyncd.h ./rsync.1.md
+./mkgitver
+gawk -f ./define-from-md.awk -v hfile=default-cvsignore.h ./rsync.1.md
+gawk -f ./define-from-md.awk -v hfile=default-dont-compress.h ./rsync.1.md
+gawk -f ./mkproto.awk ./*.c ./lib/compat.c daemon-parm.h
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c rsync.c -o rsync.o
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c generator.c -o generator.o
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c receiver.c -o receiver.o
+In file included from generator.c:23:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from generator.c:23:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from receiver.c:22:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from receiver.c:22:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from rsync.c:22:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from rsync.c:22:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c cleanup.c -o cleanup.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c sender.c -o sender.o
+In file included from cleanup.c:23:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from cleanup.c:23:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from sender.c:22:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from sender.c:22:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c exclude.c -o exclude.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c util1.c -o util1.o
+In file included from exclude.c:23:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from exclude.c:23:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from util1.c:23:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from util1.c:23:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c util2.c -o util2.o
+util1.c:1728:6: warning: variable 'len' set but not used [-Wunused-but-set-variable]
+ 1728 |         int len;
+      |             ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c checksum.c -o checksum.o
+In file included from util2.c:23:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from util2.c:23:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c match.c -o match.o
+In file included from checksum.c:29:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from checksum.c:29:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from match.c:22:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from match.c:22:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c syscall.c -o syscall.o
+In file included from syscall.c:23:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from syscall.c:23:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c log.c -o log.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c backup.c -o backup.o
+syscall.c:2364:7: warning: 'mktemp' is deprecated: This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of mktemp(3), it is highly recommended that you use mkstemp(3) instead. [-Wdeprecated-declarations]
+ 2364 |         if (!mktemp(template))
+      |              ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/_stdlib.h:236:1: note: 'mktemp' has been explicitly marked deprecated here
+  236 | __deprecated_msg("This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of mktemp(3), it is highly recommended that you use mkstemp(3) instead.")
+      | ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/sys/cdefs.h:227:48: note: expanded from macro '__deprecated_msg'
+  227 |         #define __deprecated_msg(_msg) __attribute__((__deprecated__(_msg)))
+      |                                                       ^
+In file included from log.c:22:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from log.c:22:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from backup.c:21:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from backup.c:21:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+3 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c delete.c -o delete.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c main.c -o main.o
+In file included from delete.c:23:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from delete.c:23:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+In file included from main.c:23:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from main.c:23:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c options.c -o options.o
+In file included from options.c:22:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from options.c:22:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c io.c -o io.o
+In file included from io.c:30:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from io.c:30:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+3 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c compat.c -o compat.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c hlink.c -o hlink.o
+In file included from compat.c:22:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from compat.c:22:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from hlink.c:23:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from hlink.c:23:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c token.c -o token.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c uidlist.c -o uidlist.o
+In file included from token.c:22:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from token.c:22:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from uidlist.c:26:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from uidlist.c:26:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c socket.c -o socket.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c hashtable.c -o hashtable.o
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c usage.c -o usage.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c fileio.c -o fileio.o
+In file included from socket.c:27:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from socket.c:27:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from hashtable.c:20:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from hashtable.c:20:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from fileio.c:22:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from fileio.c:22:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from usage.c:20:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from usage.c:20:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c batch.c -o batch.o
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c clientname.c -o clientname.o
+2 warnings generated.
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c chmod.c -o chmod.o
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c acls.c -o acls.o
+In file included from batch.c:22:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from batch.c:22:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from clientname.c:29:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from clientname.c:29:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c xattrs.c -o xattrs.o
+In file included from chmod.c:21:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from chmod.c:21:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+In file included from acls.c:22:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from acls.c:22:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c progress.c -o progress.o
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c pipe.c -o pipe.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c niceness.c -o niceness.o
+In file included from xattrs.c:22:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from xattrs.c:22:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c params.c -o params.o
+In file included from progress.c:23:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from progress.c:23:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+progress.c:122:21: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  122 |         rate_str = rate >= INT64_MAX ? ">MAX "
+      |                         ~~ ^~~~~~~~~
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+In file included from niceness.c:1:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from niceness.c:1:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+3 warnings generated.
+In file included from params.c:76:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from params.c:76:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c loadparm.c -o loadparm.o
+In file included from pipe.c:23:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from pipe.c:23:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c clientserver.c -o clientserver.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c access.c -o access.o
+In file included from loadparm.c:43:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from loadparm.c:43:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c connection.c -o connection.o
+In file included from clientserver.c:22:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from clientserver.c:22:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from access.c:21:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from access.c:21:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from connection.c:21:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from connection.c:21:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c authenticate.c -o authenticate.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c lib/wildmatch.c -o lib/wildmatch.o
+In file included from authenticate.c:21:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from authenticate.c:21:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from lib/wildmatch.c:12:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from lib/wildmatch.c:12:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c lib/compat.c -o lib/compat.o
+2 warnings generated.
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c lib/snprintf.c -o lib/snprintf.o
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c lib/mdfour.c -o lib/mdfour.o
+In file included from lib/compat.c:22:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from lib/compat.c:22:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from lib/mdfour.c:23:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from lib/mdfour.c:23:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c lib/md5.c -o lib/md5.o
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c lib/permstring.c -o lib/permstring.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c lib/pool_alloc.c -o lib/pool_alloc.o
+In file included from lib/md5.c:21:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from lib/md5.c:21:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from lib/permstring.c:23:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from lib/permstring.c:23:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c lib/sysacls.c -o lib/sysacls.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c lib/sysxattrs.c -o lib/sysxattrs.o
+In file included from lib/pool_alloc.c:1:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from lib/pool_alloc.c:1:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from lib/sysacls.c:24:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from lib/sysacls.c:24:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c lib/acl.c -o lib/acl.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c zlib/deflate.c -o zlib/deflate.o
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c zlib/inffast.c -o zlib/inffast.o
+In file included from lib/sysxattrs.c:22:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from lib/sysxattrs.c:22:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c zlib/inflate.c -o zlib/inflate.o
+In file included from lib/acl.c:32:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from lib/acl.c:32:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c zlib/inftrees.c -o zlib/inftrees.o
+In file included from zlib/deflate.c:52:
+In file included from zlib/deflate.h:16:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from zlib/deflate.c:52:
+In file included from zlib/deflate.h:16:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from zlib/inffast.c:6:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from zlib/inffast.c:6:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from zlib/inflate.c:83:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from zlib/inflate.c:83:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from zlib/inftrees.c:6:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from zlib/inftrees.c:6:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c zlib/trees.c -o zlib/trees.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c zlib/zutil.c -o zlib/zutil.o
+In file included from zlib/trees.c:37:
+In file included from zlib/deflate.h:16:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from zlib/trees.c:37:
+In file included from zlib/deflate.h:16:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from zlib/zutil.c:8:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from zlib/zutil.c:8:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c zlib/adler32.c -o zlib/adler32.o
+In file included from zlib/adler32.c:8:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from zlib/adler32.c:8:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c zlib/compress.c -o zlib/compress.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c zlib/crc32.c -o zlib/crc32.o
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c popt/popt.c -o popt/popt.o
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c popt/poptconfig.c -o popt/poptconfig.o
+In file included from zlib/crc32.c:31:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from zlib/crc32.c:31:
+In file included from zlib/zutil.h:17:
+zlib/../rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+popt/popt.c:453:9: warning: variable 'rc' set but not used [-Wunused-but-set-variable]
+  453 |     int rc;
+      |         ^
+popt/poptconfig.c:440:17: warning: unused variable 'sb' [-Wunused-variable]
+  440 |     struct stat sb;
+      |                 ^~
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c popt/popthelp.c -o popt/popthelp.o
+2 warnings generated.
+1 warning generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c popt/poptparse.c -o popt/poptparse.o
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c popt/poptint.c -o popt/poptint.o
+popt/poptint.c:147:24: warning: unused variable 'ob' [-Wunused-variable]
+  147 |     char * b = NULL, * ob = NULL;
+      |                        ^~
+1 warning generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I. -I. -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -c flist.c -o flist.o
+In file included from flist.c:23:
+./rsync.h:1276:9: warning: 'vsnprintf' macro redefined [-Wmacro-redefined]
+ 1276 | #define vsnprintf rsync_vsnprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:124:9: note: previous definition is here
+  124 | #define vsnprintf(str, len, ...) __vsnprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+In file included from flist.c:23:
+./rsync.h:1281:9: warning: 'snprintf' macro redefined [-Wmacro-redefined]
+ 1281 | #define snprintf rsync_snprintf
+      |         ^
+/home/runner/work/_temp/zig/ziglang/lib/libc/include/any-darwin-any/secure/_stdio.h:119:9: note: previous definition is here
+  119 | #define snprintf(str, len, ...) __snprintf_chk_func (str, len, 0, __VA_ARGS__)
+      |         ^
+1 warning generated.
+2 warnings generated.
+/tmp/tmp.5wO3DlMY7p/arm64/rsync-tools/cc -I./popt -I./zlib -Os -std=gnu11 -Wno-error -DHAVE_CONFIG_H -Wall -W -Wno-unused-parameter  -o rsync flist.o rsync.o generator.o receiver.o cleanup.o sender.o exclude.o util1.o util2.o checksum.o match.o syscall.o log.o backup.o delete.o main.o options.o io.o compat.o hlink.o token.o uidlist.o socket.o hashtable.o usage.o fileio.o batch.o clientname.o chmod.o acls.o xattrs.o progress.o pipe.o niceness.o    params.o loadparm.o clientserver.o access.o connection.o authenticate.o lib/wildmatch.o lib/compat.o lib/snprintf.o lib/mdfour.o lib/md5.o lib/permstring.o lib/pool_alloc.o lib/sysacls.o lib/sysxattrs.o lib/acl.o  zlib/deflate.o zlib/inffast.o zlib/inflate.o zlib/inftrees.o zlib/trees.o zlib/zutil.o zlib/adler32.o zlib/compress.o zlib/crc32.o popt/popt.o  popt/poptconfig.o popt/popthelp.o popt/poptparse.o popt/poptint.o 

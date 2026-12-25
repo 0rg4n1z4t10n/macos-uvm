@@ -1,0 +1,13 @@
+.
+./LICENSE
+./bin
+./bin/node
+./bin/npm
+./bin/npx
+./env.sh
+./include
+./include/node
+./lib
+./lib/node_modules
+./share
+./share/man

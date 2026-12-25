@@ -1,0 +1,24 @@
+{
+ "name": "basics x86_64",
+ "mb": 4,
+ "files": 36,
+ "arch": {
+  "x86_64": {
+   "there": [
+    "libSystem.B.dylib"
+   ],
+   "minos": "13.0",
+   "sign": {
+    "none": 21
+   },
+   "programs": 21,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "/bin/sh": 2,
+  "/bin/bash": 2
+ },
+ "commands": {},
+ "dyld": []
+}

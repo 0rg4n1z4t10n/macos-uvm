@@ -1,0 +1,87 @@
+{
+ "name": "zed x86_64",
+ "mb": 234,
+ "files": 12,
+ "arch": {
+  "x86_64": {
+   "missing": [
+    "AVFAudio.framework",
+    "AVFoundation.framework",
+    "MetalKit.framework",
+    "UserNotifications.framework"
+   ],
+   "there": [
+    "AppKit.framework",
+    "ApplicationServices.framework",
+    "AudioToolbox.framework",
+    "Carbon.framework",
+    "ColorSync.framework",
+    "CoreAudio.framework",
+    "CoreFoundation.framework",
+    "CoreGraphics.framework",
+    "CoreImage.framework",
+    "CoreMedia.framework",
+    "CoreServices.framework",
+    "CoreText.framework",
+    "CoreVideo.framework",
+    "Foundation.framework",
+    "IOKit.framework",
+    "IOSurface.framework",
+    "Metal.framework",
+    "OpenGL.framework",
+    "QuartzCore.framework",
+    "Security.framework",
+    "SystemConfiguration.framework",
+    "UniformTypeIdentifiers.framework",
+    "VideoToolbox.framework",
+    "libSystem.B.dylib",
+    "libc++.1.dylib",
+    "libiconv.2.dylib",
+    "libobjc.A.dylib",
+    "libz.1.dylib"
+   ],
+   "missing (optional)": [
+    "ReplayKit.framework",
+    "ScreenCaptureKit.framework"
+   ],
+   "minos": "13.0",
+   "sign": {
+    "developer MQ55VZLNZQ hardened": 3,
+    "none": 4
+   },
+   "programs": 3,
+   "unresolved": []
+  }
+ },
+ "interpreters": {},
+ "commands": {
+  "/bin/zed": "Zed.app/Contents/MacOS/cli",
+  "/bin/program": "Zed.app/Contents/MacOS/zed",
+  "/bin/sh-c-volume": "Zed.app/Contents/MacOS/zed",
+  "/bin/vscode-json-language-servernode_modules": "Zed.app/Contents/MacOS/zed",
+  "/usr/bin/python2executable_countworkspace_foldertry_from_locatorSS": "Zed.app/Contents/MacOS/zed",
+  "/usr/bin/sandbox-execfatal": "Zed.app/Contents/MacOS/zed",
+  "/bin/bash-c": "Zed.app/Contents/MacOS/zed",
+  "/bin/zshWINDOWIDinternal": "Zed.app/Contents/MacOS/zed",
+  "/bin/pytH": "Zed.app/Contents/MacOS/zed",
+  "/usr/bin/login.hushlogin-qflp-fcALACRITTY_WINDOW_IDXDG_ACTIVATION_TOKENDESKTOP_STARTUP_IDfatal": "Zed.app/Contents/MacOS/zed",
+  "/bin/metallib": "Zed.app/Contents/MacOS/zed",
+  "/bin/pI": "Zed.app/Contents/MacOS/zed",
+  "/usr/bin/...": "Zed.app/Contents/MacOS/zed",
+  "/bin/vscode-css-language-servernode_modules": "Zed.app/Contents/MacOS/zed",
+  "/bin/shcalled": "Zed.app/Contents/MacOS/zed",
+  "/usr/bin/osascript-eUser": "Zed.app/Contents/MacOS/zed",
+  "/bin/python": "Zed.app/Contents/MacOS/zed",
+  "/bin/python3": "Zed.app/Contents/MacOS/zed",
+  "/bin/pM": "Zed.app/Contents/MacOS/zed",
+  "/bin/activate": "Zed.app/Contents/MacOS/zed",
+  "/bin/home": "Zed.app/Contents/MacOS/zed",
+  "/usr/bin/lsofgit_ui": "Zed.app/Contents/MacOS/zed",
+  "/bin/css-language-serverbinnode_modules": "Zed.app/Contents/MacOS/zed",
+  "/bin/shKEYTOKENPASSWORDSECRETPASSCREDENTIALSLICENSE": "Zed.app/Contents/MacOS/zed",
+  "/bin/opt": "Zed.app/Contents/MacOS/zed",
+  "/bin/yaml-language-servernode_modules": "Zed.app/Contents/MacOS/zed",
+  "/bin/vtsls.jsnode_modules": "Zed.app/Contents/MacOS/zed"
+ },
+ "dyld": []
+}

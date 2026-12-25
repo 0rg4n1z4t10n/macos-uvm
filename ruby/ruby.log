@@ -1,0 +1,32 @@
+ruby: ruby-3.4.13.ventura.tar.gz checked
+== ruby x86_64: 63 MB in 3171 files
+-- x86_64: 1 programs, 225 libraries, needs macOS 15.0, 5 of Apple's libraries
+   signed: none (101)
+   missing: libffi.dylib < ruby/lib/ruby/3.4.0/x86_64-darwin24/fiddle.bundle
+   script needs ruby: 22 files, such as ruby/lib/ruby/3.4.0/bundler/templates/newgem/exe/newgem.tt
+   script needs /usr/local/bin/ruby: 3 files, such as ruby/lib/ruby/gems/3.4.0/gems/bigdecimal-3.1.8/sample/pi.rb
+ruby: ruby-3.4.13.arm64_sonoma.tar.gz checked
+== ruby arm64: 66 MB in 3171 files
+-- arm64: 1 programs, 225 libraries, needs macOS 14.0, 5 of Apple's libraries
+   signed: adhoc (101)
+   missing: libffi.dylib < ruby/lib/ruby/3.4.0/arm64-darwin23/fiddle.bundle
+   script needs ruby: 22 files, such as ruby/lib/ruby/3.4.0/bundler/templates/newgem/exe/newgem.tt
+   script needs /usr/local/bin/ruby: 3 files, such as ruby/lib/ruby/gems/3.4.0/gems/bigdecimal-3.1.8/sample/pi.rb
+== ruby: test script with this runner's own programs
+PASS version 0.02 s: ruby 3.3.8 (2025-04-09 revision b200bad6cd) [x86_64-linux-gnu]
+PASS ruby 0.06 s: 832040
+PASS modules 0.12 s: ok
+PASS user 0.05 s: runner
+PASS gem-version 0.06 s: 3.6.7
+PASS https 0.34 s: 200
+PASS gem-install 0.23 s: 1 gem installed
+PASS bundle 0.91 s: Use `bundle info [gemname]` to see where a bundled gem is installed.
+PASS gem-with-c 8.83 s: 2 gems installed
+PASS gem-c-runs 0.06 s: 0.3e1
+DONE 10 passed, 0 failed
+== ruby: the same with bash 3.2 and only the commands that recovery and our basics layer have
+make[1]: Leaving directory '/home/runner/work/_temp/bash32/builtins'
+make: *** [Makefile:664: builtins/builtext.h] Error 1
+make: *** Waiting for unfinished jobs....
+touch parser-built
+touch parser-built
