@@ -1752,10 +1752,10 @@ index 352ee8e6..68a3b79e 100644
  
 diff --git a/Tests/UVMCoreTests/PortPublisherTests.swift b/Tests/UVMCoreTests/PortPublisherTests.swift
 new file mode 100644
-index 00000000..0601ee79
+index 00000000..be7b74dc
 --- /dev/null
 +++ b/Tests/UVMCoreTests/PortPublisherTests.swift
-@@ -0,0 +1,294 @@
+@@ -0,0 +1,295 @@
 +import CUVMShims
 +import Foundation
 +import XCTest
@@ -1822,7 +1822,8 @@ index 00000000..0601ee79
 +        for (name, start) in Self.agents {
 +            guard let agent = try? start() else { continue }
 +            self.agent = agent
-+            guard name == "uvm-agent" || (try AgentClient.ping(try agent.connect())).features?.contains("connect") ?? false else {
++            let features = try AgentClient.ping(try agent.connect()).features ?? []
++            guard name == "uvm-agent" || features.contains("connect") else {
 +                agent.stop()
 +                continue
 +            }
