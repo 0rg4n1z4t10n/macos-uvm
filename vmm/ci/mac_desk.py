@@ -197,9 +197,8 @@ class Line:
             self.first, back = [], {}
         for r in cancelled:
             if back.get(r["id"]) == r["run_attempt"] and r["id"] not in since:
-                newest, since[r["id"]] = self.asked(r)
-                if newest:
-                    self.waiting.append((r, streams(github.jobs(r["id"], True)), True))
+                since[r["id"]] = self.asked(r)[1]
+                self.waiting.append((r, streams(github.jobs(r["id"], True)), True))
 
         def rank(entry):
             run = entry[0]["id"]

@@ -197,7 +197,8 @@ class Turns(Case):
 
     def test_a_run_taken_back_starts_again_once(self):
         self.busy(1, 2, 3, 4, 5, 6)
-        self.g.add(8, [job("x / turn / Mac turn ports", "completed", conclusion="success"), job("x / ports (ask 0)", "completed", conclusion="cancelled")], 9, "completed", "cancelled", 4)
+        self.g.add(8, [job("x / turn / Mac turn ports", "completed", conclusion="success"), job("x / ports (ask 0)", "completed", conclusion="cancelled")], 9, "completed", "cancelled", 4, branch="b")
+        self.g.add(10, [job("y / turn / Mac turn ports", "completed", conclusion="success")], 5, "completed", "success", branch="b")
         self.g.ahead, self.g.back = ["9"], {8: 4}
         self.g.add(9, [job("runner (ask 0)", "queued")])
         self.steps(40)
