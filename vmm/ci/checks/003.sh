@@ -8,4 +8,5 @@ base() { # NAME COPIERS
   sudo env HOSTFS_COPIERS="$2" ROOT="$PWD/mnt" KERNEL="$PWD/kit/boot.kc" "$H/hostbase.sh" image "$1" recovery | cut -c1-110
   sudo umount "$PWD/mnt"; sudo hdiutil detach "$d" > /dev/null; echo "BASE $1: $((SECONDS - t)) s from attaching"; sudo shasum "$1/disk.img"; sudo rm -rf "$1"
 }
+t=$SECONDS; rm -f BaseSystem.cdr; "$B/get-basesystem.sh"; echo "TOOK $((SECONDS - t)) s: get-basesystem.sh"; ls -l BaseSystem.cdr; [ -d /Volumes/Recovery ] || sudo diskutil mount -mountOptions nobrowse,rdonly "$dev"
 base c1-1 1; base c2-1 2; base c4-1 4; base c4-2 4; base c2-2 2; base c1-2 1
