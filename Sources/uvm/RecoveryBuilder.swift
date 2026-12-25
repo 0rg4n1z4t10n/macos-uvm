@@ -42,24 +42,21 @@ final class RecoveryBuilder {
         default: throw UVMError("not a recovery or host manifest")
         }
         log("base \(base.reference) ready after \(Self.seconds(since: start))")
+        if manifest.layer.writable, base.layout != BaseImage.hfsKCBoot {
+            throw UVMError.usage("layer.writable needs a base that starts directly (\(BaseImage.hfsKCBoot))")
+        }
+        if !manifest.services.isEmpty {
+            try ServiceLayerMaker.ensure(base: base, baseDisk: baseDirectory.appendingPathComponent("disk.img"), names: manifest.services, log: log)
+        }
 
-        let dataSize = manifest.disk ?? 2 * 1024 * 1024 * 1024
-        var config = VMConfig(cpuCount: manifest.cpus ?? 4, memorySize: manifest.memory ?? 4 * 1024 * 1024 * 1024,
-                              diskSize: 0, display: manifest.display ?? VMConfig.Display(width: 1280, height: 800, pixelsPerInch: 72),
-                              defaultUser: "root", agent: true)
-        config.arch = Arch.amd64
-        config.base = base
-        if manifest.codeSigningChecks { config.codeSigningChecks = true }
-        config.osVersion = base.osVersion
-        config.osBuild = base.osBuild
-        config.disks = [DiskSpec(name: dataDisk, size: dataSize)]
-        config.labels = manifest.labels
-        config.created = nil
+        let dataSize = manifest.layerSize
+        let config = manifest.recoveryBuildConfig(base: base)
 
         var keys: [String] = []
         let descriptor = manifest.layer.descriptor.map { String(decoding: $0, as: UTF8.self) } ?? ""
         var key = Self.hash("recovery", base.sha256, base.recipe, String(dataSize), String(config.cpuCount), String(config.memorySize),
                             dataDisk, descriptor)
+        if !manifest.services.isEmpty { key = Self.hash(key, "services", manifest.services.joined(separator: ",")) }
         keys.append(key)
         for step in manifest.steps {
             key = Self.hash(key, try describe(step))
@@ -143,7 +140,7 @@ final class RecoveryBuilder {
             throw error
         }
         var final = try bundle.config()
-        final.disks = final.disks.map { DiskSpec(name: $0.name, size: $0.size, readOnly: true) }
+        final.disks = manifest.recoveryImageDisks(final.disks)
         try bundle.writeConfig(final)
         let image = try store.saveImage(from: bundle, as: tag,
                                         meta: ImageMeta(reference: tag.description, source: "build:\(manifest.baseDirectory.path)",

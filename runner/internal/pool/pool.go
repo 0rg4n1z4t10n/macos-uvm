@@ -239,7 +239,10 @@ func (s *Supervisor) cycle(ctx context.Context, p config.Pool, key string, log *
 	s.Status.Update(key, func(st *status.Slot) {
 		st.State, st.RunnerName, st.RunnerID, st.VMStartedAt = status.Starting, name, 0, time.Time{}
 	})
-	jit, err := s.GH.GenerateJIT(ctx, name, s.GroupID, p.Labels, p.WorkFolder)
+	// A shutdown must not cut off a registration GitHub has already made.
+	rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Minute)
+	jit, err := s.GH.GenerateJIT(rctx, name, s.GroupID, p.Labels, p.WorkFolder)
+	cancel()
 	if err != nil {
 		return fmt.Errorf("registering runner: %w", err)
 	}
@@ -258,6 +261,9 @@ func (s *Supervisor) cycle(ctx context.Context, p config.Pool, key string, log *
 		deregistered = true
 	}
 	defer deregister()
+	if ctx.Err() != nil {
+		return nil
+	}
 
 	dir := filepath.Join(s.SlotsDir, name)
 	if err := os.MkdirAll(dir, 0o700); err != nil {

@@ -71,6 +71,60 @@ public enum DirectBoot {
             env["PORTS"] = ports.map(\.description).joined(separator: " ")
             return env
         }
+
+        /// Whether the VMM adds amfi_get_out_of_my_way=1 for this start, by kcboot_init's rule (kcboot.c), given the
+        /// environment uvm-start inherits.
+        public func codeSigningChecksOff(inherited: [String: String]) -> Bool {
+            var env = inherited
+            for (k, v) in startEnvironment(eventsFD: 3) { env[k] = v }
+            let amfi = Int(env["UVM_VMM_AMFI"].map { String($0.prefix { $0.isNumber }) } ?? "") ?? 0
+            let cmdline = (env["BOOT_ARGS"] ?? "") + " " + (env["MORE_BOOT_ARGS"] ?? "")
+            return env["UVM_VMM_SECURE"] != "1" && amfi == 0 && !cmdline.contains("amfi")
+        }
+    }
+
+    /// A disk a start attaches, in the order the guest gets them.
+    public struct StartDisk: Equatable, Sendable {
+        public enum Source: Equatable, Sendable {
+            /// The bundle's disk itself.
+            case image(String)
+            /// A fresh clone of the bundle's disk, thrown away with the VM.
+            case clone(String)
+            /// A clone of the layer of Apple's services this Mac made for the image.
+            case services
+            case share(String)
+            /// The VM's own empty disk, /Volumes/uvmwork.
+            case work
+        }
+
+        public var source: Source
+        public var readOnly: Bool
+
+        public init(_ source: Source, readOnly: Bool) {
+            self.source = source
+            self.readOnly = readOnly
+        }
+    }
+
+    /// The image's layers keep their places; Apple's services come after them, then shared folders, then the work disk,
+    /// which only VMs without a writable disk of their image get.
+    public static func startDisks(config: VMConfig, shares: [String], workDisk: Bool) -> [StartDisk] {
+        var disks = config.disks.map { disk in
+            disk.ephemeral == true ? StartDisk(.clone(disk.name), readOnly: false) : StartDisk(.image(disk.name), readOnly: disk.readOnly)
+        }
+        if !(config.services ?? []).isEmpty { disks.append(StartDisk(.services, readOnly: true)) }
+        disks += shares.map { StartDisk(.share($0), readOnly: true) }
+        if workDisk, !config.disks.contains(where: { !$0.readOnly }) { disks.append(StartDisk(.work, readOnly: false)) }
+        return disks
+    }
+
+    /// What uvm adds to uvm-start's environment for an image. The VMM turns macOS's code signing checks off
+    /// (amfi_get_out_of_my_way=1) unless UVM_VMM_AMFI=1 or UVM_VMM_SECURE=1.
+    public static func environment(config: VMConfig, disks: Int) -> [String: String] {
+        var env = disks == 0 ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks)"]
+        if config.base?.secure == true { env["UVM_VMM_SECURE"] = "1" }
+        if config.codeSigningChecks == true { env["UVM_VMM_AMFI"] = "1" }
+        return env
     }
 
     /// The VMM's lines about its ports: "uvm-vmm: port 127.0.0.1:49152 -> 80".

@@ -324,7 +324,10 @@ enum VMSession {
             guard !cleanedUp else { return }
             cleanedUp = true
             lock = nil
-            if ephemeral { try? store.deleteInstanceFiles(name) }
+            if ephemeral {
+                DirectBootSession.discardRunDirectory(for: instance.bundle.url)
+                try? store.deleteInstanceFiles(name)
+            }
         }
         defer { cleanup() }
         try store.updateInstanceMeta(name) {

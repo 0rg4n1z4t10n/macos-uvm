@@ -12,6 +12,10 @@ set -uo pipefail
 IDLE_MIN=${IDLE_MIN:-15}
 root=$GITHUB_WORKSPACE; branch=$GITHUB_REF_NAME
 token=$GITHUB_TOKEN; unset GITHUB_TOKEN
+export UVM_GH_HEADER=${RUNNER_TEMP:-/tmp}/uvm-gh.h UVM_ACTIONS_HEADER=${RUNNER_TEMP:-/tmp}/uvm-actions.h
+( umask 077; printf 'Authorization: Bearer %s\n' "$token" > "$UVM_ACTIONS_HEADER"
+  [ -n "${UVM_RUNNER_TOKEN:-}" ] && printf 'Authorization: Bearer %s\n' "$UVM_RUNNER_TOKEN" > "$UVM_GH_HEADER" )
+unset UVM_RUNNER_TOKEN
 export OUT=$root/out; mkdir -p "$OUT/log"
 logurl="https://x-access-token:$token@github.com/$GITHUB_REPOSITORY"
 . "$root/runner/recovery/ci/start"

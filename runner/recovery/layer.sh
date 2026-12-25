@@ -1,10 +1,10 @@
 #!/bin/bash
-# layer.sh DIR: put the GitHub Actions runner layer for a Recovery VM in DIR,
-# to be made into its own disk. Recovery stays as it is; the VM mounts this
-# disk at /Volumes/<name> and runs run-job.sh from it.
+# layer.sh DIR: put the GitHub Actions runner layer for a Recovery VM in DIR, on a Mac (then made into a
+# disk) or in the VM while `uvm build` runs (examples/runner-recovery/uvm.yaml). The VM mounts it at
+# /Volumes/actions-runner and runs uvm-run.sh from it.
 #   RUNNER_VERSION  actions/runner version, or latest (default)
-#   GIT=clt         take git from this Mac's Command Line Tools (CI only: it is
-#                   Apple's, so such a disk is never published); GIT=none skips git
+#   GIT=clt         take git, gzip, bzip2, du and zip from this Mac (CI only: they are Apple's, so such a
+#                   disk is never published); GIT=none (default in a VM) takes nothing of Apple's
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 dir=$1; mkdir -p "$dir"
@@ -17,13 +17,12 @@ sha=$(printf '%s' "$json" | grep -o 'BEGIN SHA osx-x64 -->[0-9a-f]\{64\}' | head
 [ -n "$ver" ] && [ -n "$sha" ] || { echo "layer: cannot read the runner release" >&2; exit 1; }
 tgz=$(mktemp -d)/runner.tgz
 curl -fsSL --retry 5 -o "$tgz" "https://github.com/actions/runner/releases/download/v$ver/actions-runner-osx-x64-$ver.tar.gz"
-echo "$sha  $tgz" | shasum -a 256 -c - > /dev/null || { echo "layer: checksum mismatch" >&2; exit 1; }
+[ "$(openssl dgst -sha256 -r "$tgz" | cut -c1-64)" = "$sha" ] || { echo "layer: checksum mismatch" >&2; exit 1; }
 rm -rf "$dir/actions-runner" "$dir/tools"; mkdir -p "$dir/actions-runner"
 tar -xzf "$tgz" -C "$dir/actions-runner"; rm -f "$tgz"
 echo "layer: actions runner $ver"
-
-
-case ${GIT:-clt} in
+[ -e /Library/Developer/CommandLineTools/usr/bin/git ] && git=${GIT:-clt} || git=${GIT:-none}
+case $git in
   clt)
     clt=/Library/Developer/CommandLineTools/usr
     rm -rf "$dir/git"; mkdir -p "$dir/git/bin" "$dir/git/libexec" "$dir/git/share"
@@ -38,37 +37,32 @@ esac
 # these from this Mac (CI only, never published). sudo is a stand-in: the
 # runner already runs as root.
 mkdir -p "$dir/tools/bin"
-if [ "${GIT:-clt}" = clt ]; then
+if [ "$git" = clt ]; then
   for t in gzip gunzip zcat bzip2 bunzip2 du zip; do
     [ -e "/usr/bin/$t" ] && cp "/usr/bin/$t" "$dir/tools/bin/$t"
   done
 fi
-install -m 755 "$here/guest/sudo" "$dir/tools/bin/sudo"
+put() { local m=$1 to=$2; shift 2; local f; for f; do cp "$f" "$to/" && chmod "$m" "$to/${f##*/}"; done; }
+put 755 "$dir/tools/bin" "$here/guest/sudo"
 # Recovery's Perl lacks the modules /usr/bin/shasum needs; this one uses Node.
 rm -f "$dir/tools/bin/shasum"
-install -m 755 "$here/guest/shasum" "$dir/tools/bin/shasum"
-install -m 644 "$here/guest/shasum.js" "$dir/tools/bin/shasum.js"
+put 755 "$dir/tools/bin" "$here/guest/shasum"
+put 644 "$dir/tools/bin" "$here/guest/shasum.js"
 ln -sf shasum "$dir/tools/bin/sha256sum"; ln -sf shasum "$dir/tools/bin/sha1sum"
-# Addresses for GitHub's hosts, resolved on this host, for VMs without name
-# lookups yet (net-dns.sh puts them in /etc/hosts).
-: > "$dir/hosts"
-for h in github.com api.github.com codeload.github.com objects.githubusercontent.com raw.githubusercontent.com \
-         pipelines.actions.githubusercontent.com results-receiver.actions.githubusercontent.com \
-         broker.actions.githubusercontent.com pkg.actions.githubusercontent.com ghcr.io; do
-  a=$(dscacheutil -q host -a name "$h" 2>/dev/null | awk '/^ip_address:/ {print $2; exit}')
-  [ -n "$a" ] && echo "$a $h" >> "$dir/hosts"
-done
-echo "layer: $(wc -l < "$dir/hosts" | tr -d ' ') host addresses"
-# The runner stays as GitHub ships it: with amfid, trustd and dirhelper under launchd, Developer ID
-# programs run. An ad hoc signed copy is the fallback, for Recovery's library validation. git and the
-# tools come from Apple's own disks and are signed ad hoc.
-ditto "$dir/actions-runner" "$dir/actions-runner.adhoc"
-n=0
-while IFS= read -r -d '' f; do
-  file -b "$f" | grep -q Mach-O || continue
-  codesign -f -s - "$f" 2> /dev/null && n=$((n + 1))
-done < <(find "$dir/actions-runner.adhoc" "$dir/git" "$dir/tools" -type f -print0 2> /dev/null)
-echo "layer: $n programs and libraries signed ad hoc"
-printf '%s\n' MobileFileIntegrity trustd bsd.dirhelper > "$dir/jobs"
-install -m 755 "$here/guest/runner-env.sh" "$here/guest/run-job.sh" "$here/guest/uvm-run.sh" "$here/guest/services.sh" "$here/guest/net-dns.sh" "$dir/"
-du -sh "$dir" | awk '{print "layer: " $1}'
+# The runner stays as GitHub ships it (live 019, 020). git and the tools come from Apple's own disks
+# and are signed ad hoc. The VM boots with amfi_get_out_of_my_way=1; the runner's TLS needs trustd,
+# trustd needs dirhelper, and .NET reads certificates with securityd (runner/recovery/README.md).
+if [ "$git" = clt ]; then
+  n=0
+  while IFS= read -r -d '' f; do
+    file -b "$f" | grep -q Mach-O || continue
+    codesign -f -s - "$f" 2> /dev/null && n=$((n + 1))
+  done < <(find "$dir/git" "$dir/tools" -type f -print0 2> /dev/null)
+  echo "layer: $n programs and libraries signed ad hoc"
+fi
+printf '%s\n' securityd trustd bsd.dirhelper > "$dir/jobs"
+mkdir -p "$dir/jobs.d"
+put 644 "$dir" "$here/guest/uvm-layer.json"
+put 644 "$dir/jobs.d" "$here/guest/jobs/com.github.uvm.runner-job.plist"
+put 755 "$dir" "$here/guest/runner-env.sh" "$here/guest/run-job.sh" "$here/guest/uvm-run.sh" "$here/guest/job.sh" "$here/guest/services.sh"
+! command -v du > /dev/null || du -sh "$dir" | awk '{print "layer: " $1}'

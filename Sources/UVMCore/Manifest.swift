@@ -14,6 +14,8 @@ import Yams
 /// user: { name: admin, password: admin, autologin: true }
 /// sip: disabled              # turn System Integrity Protection off (via recoveryOS)
 /// code-signing-checks: true # recovery base on Intel: the kernel checks code signatures as on a Mac (off by default)
+/// services: [runner]         # recovery base: layers of Apple's services by recipe (vmm/recovery/services), made on each Mac, never pushed
+/// layer: { name: tools, writable: true }  # recovery base: the layer; writable gives each VM its own clone, read-write
 /// recovery:                  # optional keystroke script for that, replaces the built-in ones
 ///   - wait 45
 ///   - key cmd+shift+t
@@ -90,12 +92,16 @@ public struct BuildManifest: Equatable, Sendable {
     public var baseDirectory: URL
     /// The disk a recovery-based build writes, and what it adds to the guest (uvm-layer.json, vmm/guest/README.md).
     public var layer = Layer()
+    /// Recovery base: recipes of Apple's services whose layer each Mac makes for itself (ServiceLayers).
+    public var services: [String] = []
 
     public struct Layer: Equatable, Sendable {
         public var name = "uvmdata"
         public var path: [String] = []
         public var services: [String] = []
         public var order: Int?
+        /// Each VM gets its own clone of the layer, attached read-write and thrown away with it.
+        public var writable = false
 
         public init() {}
 
@@ -111,7 +117,7 @@ public struct BuildManifest: Equatable, Sendable {
 
         static func parse(_ node: Any) throws -> Layer {
             guard let map = node as? [String: Any] else { throw UVMError.usage("layer must be a mapping") }
-            if let unknown = map.keys.first(where: { !["name", "path", "services", "order"].contains($0) }) {
+            if let unknown = map.keys.first(where: { !["name", "path", "services", "order", "writable"].contains($0) }) {
                 throw UVMError.usage("unknown key layer.\(unknown)")
             }
             var layer = Layer()
@@ -121,6 +127,7 @@ public struct BuildManifest: Equatable, Sendable {
                       layer.name.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" || $0 == ".") }),
                       !layer.name.hasPrefix(".")
                 else { throw UVMError.usage("layer.name is a volume name: up to 27 letters, digits, '-', '_' or '.'") }
+                guard layer.name != ServiceLayers.volumeName else { throw UVMError.usage("layer.name \(layer.name) is the volume of Apple's services") }
             }
             func paths(_ key: String) throws -> [String] {
                 guard let value = map[key] else { return [] }
@@ -136,6 +143,7 @@ public struct BuildManifest: Equatable, Sendable {
                 guard let n = Int("\(order)"), (0...999).contains(n) else { throw UVMError.usage("layer.order is 0 to 999") }
                 layer.order = n
             }
+            if let writable = map["writable"] { layer.writable = try BuildManifest.bool(writable, "layer.writable") }
             return layer
         }
     }
@@ -171,7 +179,7 @@ public struct BuildManifest: Equatable, Sendable {
             throw UVMError.usage("manifest must be a YAML mapping")
         }
         let known: Set<String> = ["apiVersion", "kind", "from", "cpus", "memory", "disk", "display", "user",
-                                  "env", "labels", "provision", "metadata", "sip", "recovery", "layer", "code-signing-checks", "ports", "volumes"]
+                                  "env", "labels", "provision", "metadata", "sip", "recovery", "layer", "code-signing-checks", "ports", "volumes", "services"]
         let from = root["from"].map { "\($0)" } ?? ""
         if from == "host" || from.hasPrefix("host:"), root["services"] != nil || (root["layer"] as? [String: Any])?["services"] != nil {
             throw UVMError.usage("services: doesn't work with from: host yet, because macOS's launchd can't take over in such a VM; use from: recovery")
@@ -256,6 +264,12 @@ public struct BuildManifest: Equatable, Sendable {
             default: throw UVMError.usage("layer: is for images built from recovery or host")
             }
             manifest.layer = try Layer.parse(layer)
+        }
+        if let services = root["services"] {
+            guard case .recovery = source else { throw UVMError.usage("services: is for images built from recovery") }
+            guard let list = services as? [Any] else { throw UVMError.usage("services must be a list of recipe names") }
+            manifest.services = list.map { "\($0)" }
+            try ServiceLayers.validate(names: manifest.services)
         }
         manifest.env = try stringMap(root["env"], "env")
         manifest.labels = try stringMap(root["labels"], "labels")
@@ -350,5 +364,35 @@ public struct BuildManifest: Equatable, Sendable {
         if path.hasPrefix("/") { return URL(fileURLWithPath: path) }
         if path.hasPrefix("~") { return URL(fileURLWithPath: (path as NSString).expandingTildeInPath) }
         return baseDirectory.appendingPathComponent(path).standardizedFileURL
+    }
+}
+
+extension BuildManifest {
+    public var layerSize: UInt64 { disk ?? 2 * 1024 * 1024 * 1024 }
+
+    /// The config a recovery-based build starts its VM with: the layer is written in place.
+    public func recoveryBuildConfig(base: BaseImage) -> VMConfig {
+        var config = VMConfig(cpuCount: cpus ?? 4, memorySize: memory ?? 4 * 1024 * 1024 * 1024,
+                              diskSize: 0, display: display ?? VMConfig.Display(width: 1280, height: 800, pixelsPerInch: 72),
+                              defaultUser: "root", agent: true)
+        config.arch = Arch.amd64
+        config.base = base
+        if codeSigningChecks { config.codeSigningChecks = true }
+        config.osVersion = base.osVersion
+        config.osBuild = base.osBuild
+        config.disks = [DiskSpec(name: layer.name, size: layerSize)]
+        if !services.isEmpty { config.services = services }
+        config.labels = labels
+        config.created = nil
+        return config
+    }
+
+    /// The image's disks once built: read-only, or the writable layer as each VM's own clone.
+    public func recoveryImageDisks(_ disks: [DiskSpec]) -> [DiskSpec] {
+        disks.map { disk in
+            layer.writable && disk.name == layer.name
+                ? DiskSpec(name: disk.name, size: disk.size, readOnly: false, ephemeral: true)
+                : DiskSpec(name: disk.name, size: disk.size, readOnly: true)
+        }
     }
 }

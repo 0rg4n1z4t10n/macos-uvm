@@ -122,6 +122,32 @@ final class DirectBootSession: @unchecked Sendable {
         return { done.wait() }
     }
 
+    /// A clone (APFS) in the VM's run folder, which goes with the VM.
+    private func clone(_ source: URL, as name: String) throws -> String {
+        guard FileManager.default.fileExists(atPath: source.path) else { throw UVMError("\(source.path) is missing") }
+        let disk = vmDirectory.appendingPathComponent(name)
+        try FileManager.default.copyItem(at: source, to: disk)
+        return disk.path
+    }
+
+    private func serviceLayer() throws -> URL {
+        guard let base = config.base, let names = config.services else { throw UVMError("this image names no services") }
+        try ServiceLayers.validate(names: names)
+        return try ServiceLayerMaker.ensure(base: base, baseDisk: ServiceLayerMaker.baseDisk(for: base, fallback: bundle.diskURL), names: names) {
+            FileHandle.standardError.write(Data("uvm-vmm: \($0)\n".utf8))
+        }
+    }
+
+    /// The run folder of an instance whose VM is gone, with the clones it was given.
+    static func discardRunDirectory(for instance: URL) {
+        let dir = runDirectory(for: instance)
+        if let text = try? String(contentsOf: dir.appendingPathComponent("uvm-vmm.pid"), encoding: .utf8),
+           let pid = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)), pid > 1, kill(pid, 0) == 0 {
+            return
+        }
+        try? FileManager.default.removeItem(at: dir)
+    }
+
     /// A clone of the template.
     func freshWorkDisk() throws -> String {
         let fm = FileManager.default
@@ -142,20 +168,32 @@ final class DirectBootSession: @unchecked Sendable {
             try fm.copyItem(at: bundle.bootDirectory.appendingPathComponent(name), to: dst)
             try fm.setAttributes([.modificationDate: Date()], ofItemAtPath: dst.path)
         }
-        var disks = config.disks.map { DirectBoot.Disk(path: bundle.diskURL(named: $0.name).path, readOnly: $0.readOnly) }
-        for disk in disks where !fm.fileExists(atPath: disk.path) { throw UVMError("\(disk.path) is missing") }
-        if !config.disks.contains(where: { !$0.readOnly }), ProcessInfo.processInfo.environment["UVM_WORK_DISK"] != "0" {
-            disks.append(.init(path: try freshWorkDisk(), readOnly: false))
+        let plan = DirectBoot.startDisks(config: config, shares: [],
+                                         workDisk: ProcessInfo.processInfo.environment["UVM_WORK_DISK"] != "0")
+        for case let .image(name) in plan.map(\.source) where !fm.fileExists(atPath: bundle.diskURL(named: name).path) {
+            throw UVMError("\(bundle.diskURL(named: name).path) is missing")
         }
-        for disk in disks { try DirectBoot.waitForDisk(disk.path, readOnly: disk.readOnly) }
-        disks = try disks.enumerated().map { i, disk in
+        var disks: [DirectBoot.Disk] = []
+        for (i, disk) in plan.enumerated() {
+            let path: String
+            switch disk.source {
+            case let .image(name):
+                path = bundle.diskURL(named: name).path
+                try DirectBoot.waitForDisk(path, readOnly: disk.readOnly)
+            case let .clone(name):
+                path = try clone(bundle.diskURL(named: name), as: "layer\(i)-\(name).img")
+            case .services:
+                path = try clone(try serviceLayer(), as: "\(ServiceLayers.volumeName).img")
+            case .share:
+                throw UVMError("-v isn't available yet for images on the macOS recovery base")
+            case .work:
+                path = try freshWorkDisk()
+            }
             let link = vmDirectory.appendingPathComponent("disk\(i).img")
-            try fm.createSymbolicLink(atPath: link.path, withDestinationPath: disk.path)
-            return DirectBoot.Disk(path: link.path, readOnly: disk.readOnly)
+            try fm.createSymbolicLink(atPath: link.path, withDestinationPath: path)
+            disks.append(DirectBoot.Disk(path: link.path, readOnly: disk.readOnly))
         }
-        var more = disks.isEmpty ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks.count)"]
-        if config.base?.secure == true { more["UVM_VMM_SECURE"] = "1" }
-        if config.codeSigningChecks == true { more["UVM_VMM_AMFI"] = "1" }
+        var more = DirectBoot.environment(config: config, disks: disks.count)
         let cache = DirectBoot.cacheEnvironment(hostFiles: config.base?.kind == BaseImage.hostFiles)
         for (k, v) in cache where ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
         more.merge(pause.environment) { _, ours in ours }

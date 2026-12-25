@@ -1,15 +1,9 @@
 #!/bin/bash
-# services.sh: start the Apple services listed in the layer's jobs file (one label suffix per line,
-# such as trustd). On the base, process 1 is ours: it hands over to Apple's launchd on SIGUSR1, with
-# the jobs the image keeps; a listed job the image keeps switched off is added with launchctl.
+# services.sh: under launchd, starts the Apple services listed in the layer's jobs file (one label suffix
+# per line, such as trustd) that the image keeps switched off. The image's own jobs are already there.
 here=$(cd "$(dirname "$0")" && pwd)
 t0=$(date +%s)
 loaded() { launchctl print "system/com.apple.$1" > /dev/null 2>&1; }
-if ! launchctl print system > /dev/null 2>&1; then
-  echo "services: handing process 1 over to launchd"
-  kill -USR1 1
-  for _ in $(seq 150); do launchctl print system > /dev/null 2>&1 && break; sleep 0.2; done
-fi
 rc=0
 while read -r j; do
   [ -n "$j" ] || continue
@@ -19,6 +13,6 @@ while read -r j; do
     done
   fi
   loaded "$j" && echo "services: $j ready" || { echo "services: $j missing"; rc=1; }
-done < "$here/jobs"
+done < <(cat "$here/jobs" 2> /dev/null)
 echo "services: done in $(( $(date +%s) - t0 )) s"
 exit $rc

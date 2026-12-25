@@ -73,3 +73,62 @@ Nothing else in uvm-runner changes.
 - git, gzip, du and zip come from the CI Mac's own copies, which is fine for
   experiments but can't be published. A layer we ship needs open-source builds
   of them.
+
+## Live 019 and 020 (run 51715364543, fast-boot base at VMM 9b694a0)
+
+- GitHub's runner and its Node run as shipped, without re-signing: with amfid's job kept (019) and with
+  `amfi_get_out_of_my_way=1` and no launchd (020). The ad hoc copy is gone from the layer.
+- A job's steps work without any of Apple's services: the repository tarball over the REST API, a git clone,
+  a Node action with inputs and `GITHUB_OUTPUT`, bash steps with sha256sum and gzip. Node's first start 1 to 3 s,
+  then instant.
+- The runner's own connection to GitHub fails: "The SSL connection could not be established". .NET checks
+  certificates only through Security.framework, which asks trustd.
+- The switch to launchd from the test's own command didn't help: only programs that launchd starts find its
+  services, and the command was started before. So the job now runs as launchd's job of the layer
+  (`uvm-layer.json` → `jobs.d/com.github.uvm.runner-job.plist` → `job.sh`), and `uvm-run.sh` hands process 1 over,
+  then passes the job's output and exit status back to `uvm run`. Live 022 checks it.
+- A shutdown from inside ends the VM in 0 to 1 s.
+
+The runner's normal way: boot argument `amfi_get_out_of_my_way=1`, image keeps securityd, trustd and dirhelper
+(.NET reads the certificate with securityd: control channel thread's finding), the switch to launchd at the
+job's start. What a job still misses there: every other Apple service (configd, opendirectoryd, cfprefsd, logd, notifyd, diskarbitrationd, mDNSResponder), so `security`,
+the keychain, codesign with real identities, `defaults`, `dscl`, `hdiutil` and `diskutil` don't work; the
+layer's jobs file adds any of them that a job needs.
+
+## What the runner itself calls on macOS (2.339.1, from its libraries; read on Linux, not traced)
+
+| Call | Where | Service behind it | In the VM |
+|---|---|---|---|
+| TLS to GitHub (broker, pipelines, results): SecureTransport and `SecTrustEvaluate` | System.Net.Security, libSystem.Security.Cryptography.Native.Apple | trustd (which needs dirhelper); trustd also fetches OCSP and intermediate certificates over the network | kept, with securityd, which .NET needs to read the certificate |
+| the runner's RSA key (`.credentials_rsaparams`), signing its token requests: `SecKeyCreateWithData` | System.Security.Cryptography | none, in the process | works |
+| system proxy settings: `CFNetworkCopySystemProxySettings`, `CFNetworkCopyProxiesForURL` | System.Net.Http | configd | not kept: the call finds no configd and means no proxy |
+| proxy authentication: GSS (Kerberos, NTLM) | System.Net.Security | GSS, Heimdal | only with an authenticating proxy |
+| names: `getaddrinfo` | libSystem.Native | mDNSResponder's socket | our `dns` service answers it |
+| ICU for text | libSystem.Globalization.Native | none | works (`--version`, `--help`) |
+| keychain (`SecKeychain`) | Azure.Core, MSAL | securityd | only for Azure sign-in in jobs, not by the runner |
+
+The runner writes `.runner`, `.credentials`, `_diag` and `_work` inside its own folder, so that folder has to be
+writable.
+
+## The product path: an image uvm builds, uvm-runner, the uvm command line
+
+- `examples/runner-recovery/uvm.yaml`: `from: recovery`, its layer named `actions-runner` with the runner, our
+  scripts and `jobs.d/com.github.uvm.runner-job.plist` as the layer's service. `layer.sh` runs in the build VM
+  (`GIT=none`): it checks the runner's SHA-256 with `openssl`, takes nothing of Apple's, so the pushed layer passes
+  the push policy. Without git, actions/checkout downloads the repository over the REST API (019: works).
+- `runner/examples/recovery.json`: a uvm-runner pool on that image with
+  `"command": ["/Volumes/actions-runner/uvm-run.sh"]`; uvm-runner gives each VM its one-time config as
+  `-v DIR:uvm-runner:ro`, which `uvm-run.sh` finds at `/Volumes/uvm-runner/jitconfig`.
+
+What this path still needs from uvm and its base, none of it tried yet:
+1. `amfi_get_out_of_my_way=1` for runner VMs: uvm takes boot arguments only from `BOOT_ARGS` today; kcboot's
+   default (guest-init 32e8f91) or a manifest or `uvm run` field would do.
+2. Fewer of Apple's jobs: uvm's base keeps launchd's job list as Apple made it, so the switch starts all of
+   Recovery's jobs (about 12 s, vmm/guest/README.md) where the runner needs three. The "runner" recipe of
+   vmm/recovery/service-layer.py, made on each Mac and never pushed, is the way; uvm would need to make and
+   attach it.
+3. A writable runner folder: the runner writes `.runner`, `.credentials`, `_diag` and `_work` into its own folder.
+   If uvm gives a VM the layer read-only, `run-job.sh` copies the runner (about 290 MB) to /private/var/tmp, which is
+   on the RAM Data volume. A clone of the layer's disk for each VM avoids that.
+4. uvm-runner's `command` field (`Command` in config.Pool, passed as `uvm run ... IMAGE -- CMD`) is on
+   claude/project-thread-b2nk1c, not on master yet.

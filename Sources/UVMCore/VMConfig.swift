@@ -58,6 +58,9 @@ public struct VMConfig: Codable, Equatable, Sendable {
     public var disks: [DiskSpec]
     /// Recovery base on Intel: the kernel checks programs' code signatures as on a Mac (UVM_VMM_AMFI=1); off by default.
     public var codeSigningChecks: Bool?
+    /// Layers of Apple's services by recipe name (vmm/recovery/services): each Mac makes them from its own base and
+    /// attaches them read-only at every start; like the base, only the names are pushed.
+    public var services: [String]?
 
     public init(
         cpuCount: Int = 4,
@@ -82,7 +85,7 @@ public struct VMConfig: Codable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case version, os, arch, hardwareModel, machineIdentifier, cpuCount, memorySize, diskSize,
-             macAddress, display, defaultUser, agent, osVersion, osBuild, labels, created, base, disks, codeSigningChecks
+             macAddress, display, defaultUser, agent, osVersion, osBuild, labels, created, base, disks, codeSigningChecks, services
     }
 
     public init(from decoder: Decoder) throws {
@@ -106,6 +109,7 @@ public struct VMConfig: Codable, Equatable, Sendable {
         base = try c.decodeIfPresent(BaseImage.self, forKey: .base)
         disks = try c.decodeIfPresent([DiskSpec].self, forKey: .disks) ?? []
         codeSigningChecks = try c.decodeIfPresent(Bool.self, forKey: .codeSigningChecks)
+        services = try c.decodeIfPresent([String].self, forKey: .services)
     }
 
     /// A locally administered, unicast MAC address in the range Apple uses for VMs.
@@ -179,11 +183,15 @@ public struct DiskSpec: Codable, Equatable, Sendable {
     public var name: String
     public var size: UInt64
     public var readOnly: Bool
+    /// Each start gets a fresh clone of the disk, attached read-write and thrown away with the VM; the image's copy
+    /// never changes.
+    public var ephemeral: Bool?
 
-    public init(name: String, size: UInt64, readOnly: Bool = false) {
+    public init(name: String, size: UInt64, readOnly: Bool = false, ephemeral: Bool? = nil) {
         self.name = name
         self.size = size
         self.readOnly = readOnly
+        self.ephemeral = ephemeral
     }
 
     public init(from decoder: Decoder) throws {
@@ -191,6 +199,7 @@ public struct DiskSpec: Codable, Equatable, Sendable {
         name = try c.decode(String.self, forKey: .name)
         size = try c.decodeIfPresent(UInt64.self, forKey: .size) ?? 0
         readOnly = try c.decodeIfPresent(Bool.self, forKey: .readOnly) ?? false
+        ephemeral = try c.decodeIfPresent(Bool.self, forKey: .ephemeral)
     }
 }
 

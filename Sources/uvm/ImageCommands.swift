@@ -66,8 +66,8 @@ struct Push: AsyncParsableCommand {
         let remote = try ImageReference(parsing: target ?? image)
         if !dryRun { _ = try remote.requireRemote() }
         let config = try local.bundle.config()
+        try PushPolicy.check(config: config)
         if let base = config.base {
-            try PushPolicy.check(base: base)
             let sources = local.bundle.bootDirectory.appendingPathComponent("sources.sha256")
             var baseFiles = FileManager.default.fileExists(atPath: sources.path) ? try PushPolicy.baseFiles(sources) : [:]
             var basePaths: Set<String> = []
@@ -77,6 +77,9 @@ struct Push: AsyncParsableCommand {
                 Console.info("base: \(base.reference) (each Mac with build \(base.osBuild ?? "?") makes it from its own macOS; not pushed)")
             } else {
                 Console.info("base: \(base.reference) (each Mac makes it from Apple's file; not pushed)")
+            }
+            if let services = config.services, !services.isEmpty {
+                Console.info("services: \(services.joined(separator: ", ")) (each Mac makes their layer from its own base; not pushed)")
             }
             Console.info("layer files (no file of the base's, nothing under System/Library or dyld):")
             for (disk, entries) in layers {
@@ -302,6 +305,7 @@ struct Prune: AsyncParsableCommand {
     func run() async throws {
         let store = try openStore()
         for inst in store.instances() where inst.state == .stopped && inst.meta.ephemeral {
+            DirectBootSession.discardRunDirectory(for: inst.bundle.url)
             try? store.deleteInstanceFiles(inst.name)
         }
         store.pruneTemporary()
