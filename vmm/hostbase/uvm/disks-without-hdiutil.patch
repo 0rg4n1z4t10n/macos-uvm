@@ -996,10 +996,25 @@ index 00000000..c113c72b
 +if __name__ == "__main__":
 +    main(os.path.abspath(sys.argv[1]))
 diff --git a/vmm/hostbase/test_hostfs.py b/vmm/hostbase/test_hostfs.py
-index 31677bc3..f8744854 100755
+index 31677bc3..bdbcca3d 100755
 --- a/vmm/hostbase/test_hostfs.py
 +++ b/vmm/hostbase/test_hostfs.py
-@@ -313,6 +313,27 @@ def main(hostfs):
+@@ -198,8 +198,13 @@ def fsck(path, volume):
+         f.write(volume)
+     if not shutil.which("fsck.hfsplus"):
+         return False
+-    check = subprocess.run(["fsck.hfsplus", "-n", "-f", "-d", path], capture_output=True, text=True)
++    # With -n Debian's 540.1.linux3-6 calls every volume with a journal corrupt, its own new ones too, so those are repaired: nothing may change.
++    journal = volume[1024 + 6] & 0x20
++    check = subprocess.run(["fsck.hfsplus", "-y" if journal else "-n", "-f", "-d", path], capture_output=True, text=True)
+     assert check.returncode == 0 and "appears to be OK" in check.stdout, check.stdout + check.stderr
++    if journal:
++        with open(path, "rb") as f:
++            assert f.read() == volume, check.stdout
+     return True
+ 
+ 
+@@ -313,6 +318,27 @@ def main(hostfs):
      assert struct.unpack_from(">I", roomy.v, 1024 + 48)[0] == 300 * 256
      fsck(work + "/volume", roomy.v)
      print("hostfs: with free space" + written(work, roomy))

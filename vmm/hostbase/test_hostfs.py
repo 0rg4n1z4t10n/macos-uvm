@@ -198,8 +198,13 @@ def fsck(path, volume):
         f.write(volume)
     if not shutil.which("fsck.hfsplus"):
         return False
-    check = subprocess.run(["fsck.hfsplus", "-n", "-f", "-d", path], capture_output=True, text=True)
+    # With -n Debian's 540.1.linux3-6 calls every volume with a journal corrupt, its own new ones too, so those are repaired: nothing may change.
+    journal = volume[1024 + 6] & 0x20
+    check = subprocess.run(["fsck.hfsplus", "-y" if journal else "-n", "-f", "-d", path], capture_output=True, text=True)
     assert check.returncode == 0 and "appears to be OK" in check.stdout, check.stdout + check.stderr
+    if journal:
+        with open(path, "rb") as f:
+            assert f.read() == volume, check.stdout
     return True
 
 
