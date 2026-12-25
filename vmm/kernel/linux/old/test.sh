@@ -21,22 +21,26 @@ else
 fi
 
 try() {
-	local name=$1 folder=$2 args="debug=8 $3" log status=0
+	local name=$1 folder=$2 args="debug=8 $3" log waits status=0
 	shift 3
 	log=$(env "$@" "$here/../boot/vmm-try.sh" "$folder" "$work/init" "$args" 2>&1) || status=1
 	if [ "$folder" = "$work/packed" ] && ! grep -q "UVM-KEXT [1-5]: runs where it was linked for" <<< "$log"; then status=1; fi
-	if [ $status = 0 ]; then echo "ok    $name"; else echo "FAIL  $name"; failed=1; fi
+	waits=$(sed -nE 's/^== .* to the end: ([0-9.]+) ([0-9.]+)$/\1 \2/p' <<< "$log" | awk '{ print int(1000 * ($2 - $1)) }')
+	if [ "${waits:-0}" -lt 280 ]; then status=1; fi
+	if [ $status = 0 ]; then echo "ok    $name, process 1's three waits of 100 ms took $waits ms"; else echo "FAIL  $name"; failed=1; fi
 	{ [ $status = 0 ] && [ -z "${SHOW:-}" ]; } || sed 's/^/      /' <<< "$log"
 }
 several() {
-	local name=$1 n good=0 last=
+	local name=$1 n good=0 last= longest=0 took
 	shift
 	for ((n = 0; n < rounds; n++)); do
 		last=$(try "$name" "$@")
 		if [[ $last == ok* ]]; then good=$((good + 1)); else failed=1; fi
 		[[ $last == ok* ]] || bad=$last
+		took=${last% ms*} took=${took##* }
+		[[ $last == ok* ]] && [ "$took" -gt $longest ] && longest=$took
 	done
-	echo "$good of $rounds  $name"
+	echo "$good of $rounds  $name, the three waits took up to $longest ms"
 	[ $good = "$rounds" ] || echo "$bad"
 	bad=
 }
