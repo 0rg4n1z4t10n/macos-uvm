@@ -32,11 +32,6 @@ final class DirectBootSession: @unchecked Sendable {
         guard Arch.normalize(config.arch) == Arch.amd64 else {
             throw UVMError("the vmm backend runs amd64 guests; this image is \(config.arch)")
         }
-        #if arch(x86_64)
-        if let refusal = DirectBoot.hostRefusal(hostMajor: ProcessInfo.processInfo.operatingSystemVersion.majorVersion) {
-            throw UVMError(refusal)
-        }
-        #endif
         self.shares = try shares.map { spec in
             guard let eq = spec.firstIndex(of: "=") else { throw UVMError.usage("bad share \(spec)") }
             let tag = String(spec[..<eq]), path = spec[spec.index(after: eq)...], readOnly = path.hasSuffix(":ro")
@@ -161,16 +156,17 @@ final class DirectBootSession: @unchecked Sendable {
 
     func spec(uvmStart: URL) throws -> DirectBoot.Spec {
         let fm = FileManager.default
+        if let base = config.base { try HostBase.checkUnchanged(base) }
         try? fm.removeItem(at: vmDirectory)
         try fm.createDirectory(at: vmDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         let hasMarker = fm.fileExists(atPath: bundle.bootDirectory.appendingPathComponent(SecureBase.marker).path)
         let checks = try SecureBase.startEnvironment(wanted: config.base?.secure == true || SecureBase.requested(), hasMarker: hasMarker,
                                                      codeSigningChecks: config.codeSigningChecks == true)
-        let cache = try DirectBoot.cacheEnvironment(imageJSON: DirectBoot.cacheHashes(imageJSON: bundle.bootDirectory.appendingPathComponent("image.json")),
+        let cache = DirectBoot.cacheEnvironment(imageJSON: DirectBoot.cacheHashes(imageJSON: bundle.bootDirectory.appendingPathComponent("image.json")),
                                                     recorded: config.base?.cacheHashes)
-        for name in ["boot.kc", "boot-uuid", SecureBase.marker] {
+        for name in ["boot.kc", "boot-uuid", SecureBase.marker, "image.json"] {
             let dst = vmDirectory.appendingPathComponent(name)
-            if name == SecureBase.marker, !hasMarker { continue }
+            if !name.hasPrefix("boot"), !fm.fileExists(atPath: bundle.bootDirectory.appendingPathComponent(name).path) { continue }
             try fm.copyItem(at: bundle.bootDirectory.appendingPathComponent(name), to: dst)
             try fm.setAttributes([.modificationDate: Date()], ofItemAtPath: dst.path)
         }
@@ -249,10 +245,9 @@ final class DirectBootSession: @unchecked Sendable {
         lock.unlock()
         FileHandle.standardError.write(Data(String(format: "uvm-vmm: uvm's own preparation %.2f s, uvm-start to the guest agent's answer %.2f s (try %d)\n",
                                                    prepared, started.seconds, started.attempt).utf8))
-        if let log = try? String(contentsOf: vmDirectory.appendingPathComponent("uvm-start.log"), encoding: .utf8) {
-            let drivers = DirectBoot.kextSummary(log: log)
-            if !drivers.isEmpty { FileHandle.standardError.write(Data("uvm-vmm: kernel drivers: \(drivers)\n".utf8)) }
-        }
+        let log = ["vmm.err", "uvm-start.log"].compactMap { try? String(contentsOf: vmDirectory.appendingPathComponent($0), encoding: .utf8) }.joined(separator: "\n")
+        let drivers = DirectBoot.kextSummary(log: log)
+        if !drivers.isEmpty { FileHandle.standardError.write(Data("uvm-vmm: kernel drivers: \(drivers)\n".utf8)) }
         for sig in [SIGTERM, SIGINT] {
             signal(sig, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: sig, queue: .global())

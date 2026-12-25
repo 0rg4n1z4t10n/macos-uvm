@@ -63,5 +63,13 @@ for path in glob.glob(sys.argv[1] + "/images/*/config.json"):
     config["base"].pop("cacheHashes", None)
     json.dump(config, open(path, "w"))
 P
-check "a base that doesn't say how its cache is signed is refused" '! cache && grep -q "base-cache-unknown" "$W/err" && [ ! -s "$W/env" ]'
+check "a base that doesn't say how its cache is signed (0.0.5's and 0.0.6's) starts with the cache check on" 'cache && grep -qx UVM_VMM_CACHE_LATER=0 "$W/env"'
+python3 - "$UVM_HOME" <<'P'
+import glob, json, sys
+for path in glob.glob(sys.argv[1] + "/images/*/config.json"):
+    config = json.load(open(path))
+    config["base"].update({"kind": "host-files", "cacheHashes": "later", "selection": "full", "kernel": "00"})
+    json.dump(config, open(path, "w"))
+P
+check "a from: host base, its cache signed in two parts, starts with the cache check off" 'cache && grep -qx UVM_VMM_CACHE_LATER=1 "$W/env"'
 exit $fail

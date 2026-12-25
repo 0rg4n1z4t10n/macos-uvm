@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Tests base-spec.sh recovery on Linux or macOS: test_base_spec.py HOSTFS. Makes a disk from a small recovery-like tree
+"""Tests base-spec.sh on Linux or macOS: test_base_spec.py HOSTFS. Makes a disk from a small recovery-like tree
 with hostfs and reads it back: launchd's job cache holds only our jobs, Apple's job files are in the .uvm-disabled folders.
 Off macOS a stand-in for plutil converts with plistlib."""
-import os, plistlib, shutil, stat, subprocess, sys, tempfile
+import json, os, plistlib, shutil, stat, subprocess, sys, tempfile, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_hostfs import Volume  # noqa: E402
@@ -39,11 +39,16 @@ def recovery(root, daemons):
     write(lib + "/LaunchAgents/com.apple.Installer.plist", plistlib.dumps(job("com.apple.Installer")))
     cache = {"LaunchDaemons": daemons,
              "LaunchAgents": {"/System/Library/LaunchAgents/com.apple.Installer.plist": job("com.apple.Installer")},
+             "AppExtensions": {"com.apple.point": {"/System/Library/A.appex": {"Plist": job("com.apple.A"), "Order": [1, 2], "Label": {"text": "deep"}}},
+                               "com.apple.list": [job("com.apple.B"), "a string"]},
+             "SystemLibraryTreeState": job("com.apple.state"), "Text": "two\nlines of text", "Data": bytes(range(200)),
              "Paths": ["/System/Library/LaunchDaemons"], "Version": 3}
     write(lib + "/xpc/launchd.plist", plistlib.dumps(cache, fmt=plistlib.FMT_BINARY))
     write(lib + "/CoreServices/SystemVersion.plist", plistlib.dumps({"ProductBuildVersion": "0TEST"}))
     write(lib + "/Templates/Data/private/etc/hosts", b"127.0.0.1 localhost\n")
     os.makedirs(lib + "/Templates/Data/Library/Keychains")
+    os.makedirs(lib + "/Templates/Data/private/var/root/deeper")
+    os.chmod(lib + "/Templates/Data/private/var/root", 0)
     write(lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", b"apple", 0o755)
     write(lib + "/dyld/notes", b"no cache here")
     write(root + "/usr/bin/true", b"true", 0o755)
@@ -55,7 +60,7 @@ def files(disk):
     return {path: (mode, data) for path, mode, data in Volume(disk).tree()}
 
 
-def check(hostfs, work, daemons):
+def check(hostfs, work, daemons, what):
     root, guest, out = work + "/root", work + "/guest", work + "/work"
     shutil.rmtree(work, ignore_errors=True)
     recovery(root, daemons)
@@ -65,9 +70,22 @@ def check(hostfs, work, daemons):
         write(work + "/bin/plutil", (PLUTIL % sys.executable).encode(), 0o755)
         env["PATH"] = work + "/bin:" + env["PATH"]
     with open(work + "/spec", "w") as f:
-        subprocess.check_call([HERE + "/base-spec.sh", "recovery"], env=env, stdout=f)
-    subprocess.check_call([hostfs, "image", work + "/spec", work + "/disk.img"], stdout=subprocess.DEVNULL)
-    got = files(open(work + "/disk.img", "rb").read())
+        subprocess.check_call([HERE + "/base-spec.sh", what], env=env, stdout=f)
+    said = [json.loads(subprocess.check_output([hostfs, kind, work + "/spec", work + "/disk." + kind])) for kind in ("image", "map")]
+    assert said[0] == said[1], said
+    listed = subprocess.check_output([hostfs, "list", work + "/disk.map"], text=True)
+    assert root + "/sbin/launchd\n" in listed and guest not in listed and out not in listed and RECOVERY not in listed, listed
+    shutil.rmtree(out)
+    time.sleep(0.01)
+    with open(work + "/spec", "w") as f:
+        subprocess.check_call([HERE + "/base-spec.sh", what], env=env, stdout=f)
+    assert json.loads(subprocess.check_output([hostfs, "map", work + "/spec", work + "/disk.again"])) == said[0], "another disk from the same files"
+    shutil.rmtree(out)
+    subprocess.check_call([hostfs, "copy", work + "/disk.map", work + "/disk.copy"])
+    disk = open(work + "/disk.image", "rb").read()
+    assert disk == open(work + "/disk.copy", "rb").read()
+    got = files(disk)
+    os.chmod(root + "/System/Library/Templates/Data/private/var/root", 0o700)
     lib = "/System/Library"
     listed = lambda d: sorted(p[len(d) + 1:] for p in got if p.startswith(d + "/") and "/" not in p[len(d) + 1:])
     assert listed(lib + "/LaunchDaemons") == [label + ".plist" for label in OURS], listed(lib + "/LaunchDaemons")
@@ -82,11 +100,13 @@ def check(hostfs, work, daemons):
     cache = plistlib.loads(got[lib + "/xpc/launchd.plist"][1])
     assert cache["Paths"] == ["/System/Library/LaunchDaemons"] and cache["Version"] == 3, cache
     assert cache["LaunchAgents"] == {}, cache["LaunchAgents"]
+    assert cache["AppExtensions"] == {"com.apple.point": {"/System/Library/A.appex": {"Order": [1, 2], "Label": {"text": "deep"}}}, "com.apple.list": ["a string"]}, cache["AppExtensions"]
+    assert "SystemLibraryTreeState" not in cache and cache["Text"] == "two\nlines of text" and cache["Data"] == bytes(range(200)), cache
     wanted = {"%s/LaunchDaemons/%s.plist" % (lib, label): plistlib.load(open("%s/%s.plist" % (RECOVERY, label), "rb")) for label in OURS}
-    kept = {k: v for k, v in daemons.items() if not (isinstance(v, dict) and "Label" in v)}
+    kept = {k: v for k, v in daemons.items() if not isinstance(v, dict)}
     assert cache["LaunchDaemons"] == dict(kept, **wanted), cache["LaunchDaemons"]
     folders = got["/usr/local/uvm/folders"][1].split(b"\0")
-    assert b"./Library/Keychains" in folders and not [f for f in folders if f.startswith(b"./private/etc")], folders
+    assert b"./Library/Keychains" in folders and b"./private/var/root" in folders and not [f for f in folders if f.startswith(b"./private/etc")], folders
     for f in (lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", "/usr/libexec/cc_fips_test"):
         assert got[f] == (stat.S_IFREG | 0o755, b"true"), f
     assert got["/usr/libexec/rc.temporaryDataVolume.sh"][1] == open(RECOVERY + "/datavolume.sh", "rb").read()
@@ -101,11 +121,14 @@ def main(hostfs):
                  for n in ("trustd", "configd")}
         apple["/System/Library/LaunchDaemons/notes"] = {"no label": True}
         apple["/System/Library/LaunchDaemons/text"] = "kept"
-        n = check(hostfs, work + "/a", apple)
-        check(hostfs, work + "/b", {})
+        found = {}
+        for what in ("full", "small", "recovery"):
+            found[what] = check(hostfs, work + "/a", apple, what)
+            check(hostfs, work + "/b", {}, what)
     finally:
         shutil.rmtree(work)
-    print("base-spec.sh recovery: %d files, folders and links; none of Apple's jobs in launchd's cache or LaunchDaemons" % n)
+    print("base-spec.sh: %s files, folders and links; none of Apple's jobs in launchd's cache or LaunchDaemons" %
+          ", ".join("%s %d" % (what, n) for what, n in found.items()))
 
 
 if __name__ == "__main__":

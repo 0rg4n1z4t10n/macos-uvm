@@ -41,6 +41,21 @@ public enum PushPolicy {
         return files
     }
 
+    /// A host-files base has no list of hashes, since hashing a whole macOS takes minutes. LISTING is what `hostfs list` says of
+    /// it, "SIZE<tab>PATH" lines; only files as large as one of the layers' are hashed, as no other can be a copy.
+    public static func hostFiles(listing: String, layerSizes: Set<UInt64>, hash: (String) throws -> String) rethrows
+        -> (files: [String: String], paths: Set<String>) {
+        var files: [String: String] = [:], paths: Set<String> = []
+        for line in listing.split(separator: "\n") {
+            let parts = line.split(separator: "\t", maxSplits: 1)
+            guard parts.count == 2, let size = UInt64(parts[0]) else { continue }
+            let path = String(parts[1])
+            paths.insert(path)
+            if size > 0, layerSizes.contains(size) { files[try hash(path).lowercased()] = path }
+        }
+        return (files, paths)
+    }
+
     /// What identifies a base's files: the SHA-256 of their sorted hashes. The list's paths name the temporary
     /// mount the files were read from, so they differ from one build to the next.
     public static func contentHash(sourcesList: URL) throws -> String {
@@ -53,8 +68,9 @@ public enum PushPolicy {
 
     /// Throws if a layer file is one of the base's (Apple's) files, by contents or by path, or lies where Apple's
     /// files live (System/Library, dyld).
-    public static func checkLayer(name: String, files: [(path: String, sha256: String)], baseFiles: [String: String]) throws {
-        let basePaths = Set(baseFiles.values.map(relativeBasePath))
+    public static func checkLayer(name: String, files: [(path: String, sha256: String)], baseFiles: [String: String],
+                                  basePaths: Set<String> = []) throws {
+        let basePaths = basePaths.union(baseFiles.values.map(relativeBasePath))
         for f in files {
             if f.sha256.lowercased() != emptySHA256, let apple = baseFiles[f.sha256.lowercased()] {
                 throw UVMError("layer \(name) holds a copy of the base's \(apple) (\(f.path)); Apple's files can't be pushed",

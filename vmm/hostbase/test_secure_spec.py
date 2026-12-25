@@ -2,9 +2,8 @@
 """Tests base-spec.sh recovery with KEEP, as mkbase.sh's SECURE=1 runs it, on Linux or macOS: test_secure_spec.py HOSTFS.
 Makes a disk from a small recovery-like tree with hostfs and reads it back: launchd's job cache and job folders hold the jobs
 whose label matches mkbase.sh's KEEP and ours, the rest of Apple's job files are in the .uvm-disabled folders, as
-recovery/launchd-edit.py --keep leaves an APFS disk. Without KEEP none of Apple's jobs stay (test_base_spec.py), not even
-a file that isn't a property list. An entry of the cache without a label isn't a job and stays. Off macOS a stand-in for plutil
-converts with plistlib."""
+recovery/launchd-edit.py --keep leaves an APFS disk. Without KEEP the jobs stay as Apple made them. Off macOS a stand-in
+for plutil converts with plistlib."""
 import os, plistlib, re, shutil, stat, subprocess, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -109,7 +108,7 @@ def check_secure(hostfs, work):
     assert got[LIB + name][1] == open(root + LIB + name, "rb").read()
     jobs = plistlib.loads(got[LIB + "/xpc/launchd.plist"][1])
     assert jobs["Paths"] == cache["Paths"] and jobs["Version"] == 3, jobs
-    daemons = {k: v for k, v in cache["LaunchDaemons"].items() if not k.endswith("configd.plist")}
+    daemons = {k: v for k, v in cache["LaunchDaemons"].items() if not k.endswith("configd.plist") and not k.endswith("nolabel.plist")}
     assert jobs["LaunchDaemons"] == dict(daemons, **ours()), jobs["LaunchDaemons"]
     assert list(jobs["LaunchAgents"]) == [LIB + "/LaunchAgents/com.apple.cfprefsd.agent.plist"], jobs["LaunchAgents"]
     folders = got["/usr/local/uvm/folders"][1].split(b"\0")
@@ -126,18 +125,7 @@ def check_only_ours(hostfs, work):
     _, cache, got = make(hostfs, work, "^none of apple's$")
     assert listed(got, LIB + "/LaunchDaemons") == ["broken.plist"] + [label + ".plist" for label in OURS], listed(got, LIB + "/LaunchDaemons")
     jobs = plistlib.loads(got[LIB + "/xpc/launchd.plist"][1])
-    unlabeled = {k: v for k, v in cache["LaunchDaemons"].items() if not isinstance(v, dict) or "Label" not in v}
-    assert jobs["LaunchDaemons"] == dict(unlabeled, **ours()) and jobs["LaunchAgents"] == {}, jobs
-
-
-def check_default(hostfs, work):
-    _, cache, got = make(hostfs, work, None)
-    assert listed(got, LIB + "/LaunchDaemons") == [label + ".plist" for label in OURS], listed(got, LIB + "/LaunchDaemons")
-    assert listed(got, LIB + "/LaunchDaemons.uvm-disabled") == sorted(n + ".plist" for n in list(DAEMONS) + ["broken"])
-    assert listed(got, LIB + "/LaunchAgents") == []
-    jobs = plistlib.loads(got[LIB + "/xpc/launchd.plist"][1])
-    unlabeled = {k: v for k, v in cache["LaunchDaemons"].items() if not isinstance(v, dict) or "Label" not in v}
-    assert jobs["LaunchDaemons"] == dict(unlabeled, **ours()) and jobs["LaunchAgents"] == {}, jobs
+    assert jobs["LaunchDaemons"] == dict({LIB + "/LaunchDaemons/text": "kept"}, **ours()) and jobs["LaunchAgents"] == {}, jobs
 
 
 def main(hostfs):
@@ -145,7 +133,6 @@ def main(hostfs):
     try:
         n = check_secure(hostfs, work + "/a")
         check_only_ours(hostfs, work + "/b")
-        check_default(hostfs, work + "/c")
     finally:
         shutil.rmtree(work)
     print("base-spec.sh recovery with mkbase.sh's KEEP: %d files, folders and links; launchd keeps the services the checks need, ours added" % n)

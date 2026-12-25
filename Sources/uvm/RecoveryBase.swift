@@ -260,8 +260,15 @@ enum RecoveryBase {
     static func materialize(store: Store, bundle: VMBundle, quiet: Bool) async throws {
         let config = try bundle.config()
         guard let want = config.base, !bundle.hasDisk else { return }
-        guard want.kind == BaseImage.appleRecovery else { throw UVMError.usage("unknown image base \(want.kind)") }
-        let (made, dir) = try await prepare(store: store, want: want, version: want.osVersion) { if !quiet { Console.info($0) } }
+        let log: (String) -> Void = { if !quiet { Console.info($0) } }
+        let made: BaseImage, dir: URL
+        switch want.kind {
+        case BaseImage.appleRecovery: (made, dir) = try await prepare(store: store, want: want, version: want.osVersion, log: log)
+        case BaseImage.hostFiles:
+            if config.services?.isEmpty == false { throw UVMError.usage("services: doesn't work with from: host yet; this image can't run") }
+            (made, dir) = try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log)
+        default: throw UVMError.usage("unknown image base \(want.kind)")
+        }
         try install(base: dir, into: bundle)
         if let services = config.services, !services.isEmpty {
             try ServiceLayers.validate(names: services)
@@ -272,7 +279,8 @@ enum RecoveryBase {
     /// Clones a prepared base into a bundle: disk.img, and boot/ for the direct boot.
     static func install(base dir: URL, into bundle: VMBundle) throws {
         let fm = FileManager.default
-        try fm.copyItem(at: dir.appendingPathComponent("disk.img"), to: bundle.diskURL)
+        let map = dir.appendingPathComponent("disk.map")
+        try fm.copyItem(at: fm.fileExists(atPath: map.path) ? map : dir.appendingPathComponent("disk.img"), to: bundle.diskURL)
         guard fm.fileExists(atPath: dir.appendingPathComponent("boot.kc").path) else { return }
         try? fm.removeItem(at: bundle.bootDirectory)
         try fm.createDirectory(at: bundle.bootDirectory, withIntermediateDirectories: true)
