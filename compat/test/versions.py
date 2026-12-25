@@ -243,6 +243,14 @@ def main():
         os.environ["BOOT_ARGS"] = os.environ["BOOT_ARGS"].replace("+", " ")
     vmm, out = os.path.abspath(a.vmm), os.path.abspath(a.out)
     os.makedirs(os.path.join(out, "results"), exist_ok=True)
+    if a.builds == ["uvm"]:  # not a build of the plan: uvm itself, with VERSIONS=15.0+20B29
+        began = time.time()
+        with open(os.path.join(out, "results", "uvm.log"), "w") as log:
+            code = subprocess.call([os.path.join(HERE, "..", "ci", "uvm-check.sh"), os.path.join(out, "uvm")] + os.environ.get("VERSIONS", "").replace("+", " ").split(),
+                                   stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+        with open(os.path.join(out, "results", "uvm.json"), "w") as f:
+            json.dump({"passed": code == 0, "seconds": round(time.time() - began)}, f)
+        sys.exit(code)
     lock = open(os.path.join(out, "lock"), "w")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

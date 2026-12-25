@@ -7,6 +7,8 @@ rows = {}
 for path in sys.argv[1:]:
     with open(path) as f:
         r = json.load(f)
+    if "build" not in r:
+        continue
     if r["build"] not in rows or r["when"] > rows[r["build"]]["when"]:
         rows[r["build"]] = r
 
