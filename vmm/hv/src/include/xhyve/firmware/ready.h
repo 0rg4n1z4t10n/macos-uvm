@@ -5,7 +5,7 @@
 
 /* What the start needs to know about the memory that ready_map() gives back. */
 struct ready {
-	uint64_t gpa, size, header, clock_later, commands_first;
+	uint64_t gpa, size, header, clock_later, cache_check, commands_first;
 };
 
 #define READY_KEEP 4

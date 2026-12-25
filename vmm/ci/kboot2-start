@@ -1,1 +1,1 @@
-first=123  setup=""  # macOS 26 regression: today's defaults, all off, then each default alone, kernel messages on
+first=125  setup=""  # macOS 26: where its 7 s go, read-ahead list or not, kernel stages

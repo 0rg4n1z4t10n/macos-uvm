@@ -57,6 +57,7 @@ int blockif_sectsz(struct blockif_ctxt *bc);
 void blockif_psectsz(struct blockif_ctxt *bc, int *size, int *off);
 int blockif_queuesz(struct blockif_ctxt *bc);
 int blockif_is_ro(struct blockif_ctxt *bc);
+int blockif_quiesce_all(int ms);
 int blockif_candelete(struct blockif_ctxt *bc);
 int blockif_read(struct blockif_ctxt *bc, struct blockif_req *breq);
 int blockif_read_now(struct blockif_ctxt *bc, struct blockif_req *breq, int *err);

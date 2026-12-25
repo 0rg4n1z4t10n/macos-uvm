@@ -10,13 +10,15 @@
 # DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file of macOS's taken.
 # Env: BUILD (refuse a Mac with another build of macOS, such as 24H241), those of ci/direct-boot.sh (CPUS, MEM, NET, NETKEY, BOOT_ARGS ...), CACHE (where maps are kept, one for each
 # version of macOS), KERNEL (a kernel collection to use in place of the host's), CACHE_HASHES (later: the library cache's signature in two parts,
-# for a VMM that starts the kernel itself; code: in one; hostfs.c has more), FILES (live: full, the default, or small), WARM (base-spec.sh).
+# for a VMM that starts the kernel itself, and DIR/cache-in-parts tells direct-boot.sh and uvm-start; code: in one; hostfs.c has more; by default later for
+# the host's files where they lie, whose cache is six times recovery's, and code for an image), FILES (live: full, the default, or small), WARM (base-spec.sh).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 hostfs=${HOSTFS:-$here/build/hostfs}
 kernel=${KERNEL:-/System/Library/KernelCollections/BootKernelExtensions.kc}
 CACHE=${CACHE:-$HOME/Library/Caches/macos-uvm/host}
-export CACHE_HASHES=${CACHE_HASHES:-later}
+[ -n "${CACHE_HASHES:-}" ] || case ${1:-} in image) CACHE_HASHES=code ;; *) CACHE_HASHES=later ;; esac
+export CACHE_HASHES
 [ -x "$hostfs" ] || make -s -C "$here"
 if [ -n "${BUILD:-}" ] && [ "$(sw_vers -buildVersion)" != "$BUILD" ]; then
   echo "this Mac has build $(sw_vers -buildVersion) of macOS, not $BUILD" >&2; exit 3
@@ -38,6 +40,7 @@ make_base() { # KIND WHAT DIR
   fi
   cp "$kernel" "$new/boot.kc"; chmod u+w "$new/boot.kc"
   echo "media=$(field volume "$new/disk.json")" > "$new/boot-uuid"
+  case $CACHE_HASHES in *later*) : > "$new/cache-in-parts" ;; esac
   { printf '{"format": 1, "macOS": "%s", "build": "%s", "arch": "%s", "files": "%s", "volume": "%s",\n' \
       "$(version ProductVersion)" "$(version ProductBuildVersion)" "$(uname -m)" "$2" "$(field volume "$new/disk.json")"
     printf ' "kernel": {"path": "%s", "sha256": "%s"},\n' "$kernel" "$(shasum -a 256 "$kernel" | cut -c1-64)"

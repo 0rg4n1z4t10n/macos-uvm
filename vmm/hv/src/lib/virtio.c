@@ -102,6 +102,42 @@ vi_reset_dev(struct virtio_softc *vs)
 		pci_lintr_deassert(vs->vs_pi);
 	vs->vs_isr = 0;
 	vs->vs_msix_cfg_idx = VIRTIO_MSI_NO_VECTOR;
+	vs->vs_cfg_read = 0;
+}
+
+/*
+ * The device's own registers begin at 24 with MSI-X and at 20 without. The drivers of macOS 12 to 15.0 take 24 with plain MSI
+ * too: they read the whole block from there, byte by byte, and divide by a block size of 0. The first use after a reset tells
+ * them apart, as no other driver begins at 24, the middle of the capacity, the MAC address or the vsock address (a console's may:
+ * number of ports), or uses 20 and 22, the vectors' numbers with MSI-X, as 2 bytes.
+ */
+static uint64_t
+vi_config_at(struct virtio_softc *vs, uint64_t offset, int size)
+{
+	if (pci_msix_enabled(vs->vs_pi))
+		return (VTCFG_R_CFG1);
+	if (!vs->vs_cfg_read && offset >= VTCFG_R_CFG0 && !(vs->vs_flags & VIRTIO_CFG_AT_20)) {
+		if (offset == VTCFG_R_CFG1 || (size == 2 && (offset == VTCFG_R_CFGVEC || offset == VTCFG_R_QVEC)))
+			vs->vs_cfg_at = VTCFG_R_CFG1;
+		else if (offset == VTCFG_R_CFG0)
+			vs->vs_cfg_at = VTCFG_R_CFG0;
+		vs->vs_cfg_read = 1;
+	}
+	return (vs->vs_cfg_at ? vs->vs_cfg_at : VTCFG_R_CFG0);
+}
+
+/* UVM_VMM_VIRTIO_LOG=1: what a driver does with a device, without its queues' work. */
+static void
+vi_log(struct virtio_softc *vs, const char *what, uint64_t offset, int size, uint64_t value)
+{
+	static int on = -1;
+
+	if (on < 0)
+		on = getenv("UVM_VMM_VIRTIO_LOG") != NULL;
+	if (on && vs->vs_logged < 200 && offset != VTCFG_R_QNOTIFY && offset != VTCFG_R_ISR && !(size == 1 && offset > VTCFG_R_CFG1)) {
+		vs->vs_logged++;
+		fprintf(stderr, "%s: %s %d/%d %jx\r\n", vs->vs_vc->vc_name, what, (int)offset, size, (uintmax_t)value);
+	}
 }
 
 /*
@@ -675,10 +711,7 @@ vi_pci_read(UNUSED int vcpu, struct pci_devinst *pi, int baridx,
 	if (size != 1 && size != 2 && size != 4)
 		goto bad;
 
-	if (pci_msix_enabled(pi))
-		virtio_config_size = VTCFG_R_CFG1;
-	else
-		virtio_config_size = VTCFG_R_CFG0;
+	virtio_config_size = vi_config_at(vs, offset, size);
 
 	if (offset >= virtio_config_size) {
 		/*
@@ -754,6 +787,7 @@ bad:
 		break;
 	}
 done:
+	vi_log(vs, "read", offset, size, value);
 	if (vs->vs_mtx)
 		pthread_mutex_unlock(vs->vs_mtx);
 	return (value);
@@ -798,10 +832,8 @@ vi_pci_write(UNUSED int vcpu, struct pci_devinst *pi, int baridx,
 	if (size != 1 && size != 2 && size != 4)
 		goto bad;
 
-	if (pci_msix_enabled(pi))
-		virtio_config_size = VTCFG_R_CFG1;
-	else
-		virtio_config_size = VTCFG_R_CFG0;
+	virtio_config_size = vi_config_at(vs, offset, size);
+	vi_log(vs, "write", offset, size, value);
 
 	if (offset >= virtio_config_size) {
 		/*
