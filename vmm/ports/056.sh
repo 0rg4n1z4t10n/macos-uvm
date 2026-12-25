@@ -1,14 +1,23 @@
-# Attributes of files that macOS keeps for a second (hold=), against none, in turns.
+# The system disk with a journal: what enabling it costs, then kills while the VM writes, then a shutdown.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
-pkill -f uvm-vmm-core; gone; h=share/t; mkdir -p $h; rm -rf vt; cp -R "$W/vmm" vt; rm -rf vt/hv/build
-python3 - <<'P' || exit 1
-p = "vt/hv/src/lib/pci_virtio_fs.c"; s = open(p).read(); a = "	watch = share_watch_new(path);\n"; assert s.count(a) == 1
-open(p, "w").write(s.replace(a, "	if (getenv(\"T_HOLD\") != NULL)\n		o.hold_ms = (unsigned)atoi(getenv(\"T_HOLD\"));\n" + a))
+pkill -f uvm-vmm-core; gone; w=/usr/local/uvm/uvm-init; k=ap; rm -rf vm-$k; i=0
+g() { guest $k "$@" 2>&1; }
+up() { boot $k "$B/uvm-start" base/disk.img vm-$k | grep ROW | cut -c1-40; tr ' ' '\n' < vm-$k/marks.txt | grep -A1 "^data\|^checked\|^damaged\|^mounted" | tr '\n' ' '; echo
+  [ -s vm-$k/ready.json ] || { echo "DIDN'T START"; grep -v msr vm-$k/vmm.err | tail -12 | cut -c1-200; tail -c 1500 vm-$k/serial.log; cp vm-$k/vmm.err log/vmm-lost$i.err; pkill -9 -f uvm-vmm-core; gone; }
+  g "cat /var/run/uvm-fsck.txt; mount | head -1" | grep -v "No such"; }
+whole='perl -e "open F, q(/dev/rdisk0s1); sysread F, \$b, 4096; print unpack(q(H32), substr(\$b, 1024)), qq(\\n)"; /sbin/fsck_hfs -fn /dev/rdisk0s1 2>&1 | tail -8'
+up; g "ls -R /usr /System/Library/LaunchDaemons | md5" > first.txt; cat first.txt
+g "time $w writable /usr/local; mount | head -1; ls -laO / | grep journal; ls -R /usr /System/Library/LaunchDaemons | md5" | grep -v "^user\|^sys\|^$"
+for i in 1 2 3 4 5; do
+  g "$w writable /usr/local; mkdir -p /usr/local/n$i; cd /usr/local/n$i; for f in \$(seq 200); do echo \$f > kept\$f; done; sync"
+  (guest $k "cd /usr/local/n$i; (dd if=/dev/zero of=big bs=1m count=900 2> /dev/null) & (while :; do cp -R /usr/share/zoneinfo z; rm -r z; done) & for i in \$(seq 90000); do echo \$i > f\$i; done" > /dev/null 2>&1) &
+  sleep "$(python3 -c 'import random; print(round(random.uniform(1, 7), 1))')"; pkill -9 -f uvm-vmm-core; gone; wait
+  up; g "$whole; cat /usr/local/n*/kept* | wc -l; ls /usr/local/n$i | wc -l; $w writable /usr/local && echo x > /usr/local/after && mount | head -1; rm -rf /usr/local/n$i/f* /usr/local/n$i/big /usr/local/n$i/z; sync"; done
+g "echo last > /usr/local/last"; python3 - "vm-$k/vsock/connect" <<'P'
+import json, socket, struct, sys
+s = socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); m = json.dumps({"op": "shutdown"}).encode()
+s.sendall(b"%08x.%08x\n" % (3, 7070) + b"\1" + struct.pack(">I", len(m)) + m); s.settimeout(5); print(s.recv(100))
 P
-make -C vt/hv -j4 > vt.log 2>&1 || { grep -A3 error: vt.log | head -40; exit 1; }
-export VMM_CORE=$PWD/vt/hv/build/uvm-vmm-core
-t() { guest $k "cd $T; time ($1) > /dev/null 2>&1" 2>&1 | awk '/real/ {sub("0m", "", $2); printf "%s ", $2}'; }
-for i in 1 2 3 4; do for T_HOLD in 0 1000; do export T_HOLD; k=aq$i-$T_HOLD; begin $k > /dev/null
-  mkdir $h/a; for f in $(seq 50); do echo $f > $h/a/$f; done; rm -rf $h/z; cp -R /usr/share/zoneinfo/America $h/z
-  echo "hold $T_HOLD: 50 made $(t 'mkdir n; for f in $(seq 50); do echo $f > n/$f; done')read $(t 'cat a/*')again $(t 'cat a/*')copied $(t 'cp -R a b')listed $(t 'ls -lR z')tar $(t 'tar cf /private/tmp/z.tar z')untar $(t 'mkdir u; tar xf /private/tmp/z.tar -C u')removed $(t 'rm -r u b n')"
-  "$B/direct-boot.sh" --stop vm-$k > /dev/null 2>&1; gone; done; done
+gone; pgrep -f uvm-vmm-core > /dev/null && { sleep 5; "$B/direct-boot.sh" --stop vm-$k > /dev/null 2>&1; gone; }
+echo "after a shutdown"; up; g "cat /usr/local/last; $whole; ls -R /usr /System/Library/LaunchDaemons | sed '/^.usr.local/,/^\$/d' | md5"
+"$B/direct-boot.sh" --stop vm-$k > /dev/null 2>&1; gone

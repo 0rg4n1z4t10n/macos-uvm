@@ -17,6 +17,7 @@
 #include <string.h>
 #include <sys/mount.h>
 #include <sys/stat.h>
+#include <sys/sysctl.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -39,17 +40,17 @@ static bool update(const char *device, const char *place)
 	return mount("hfs", place, MNT_UPDATE | MNT_NOATIME, &args) == 0;
 }
 
-/* The bit that HFS+ takes away while a volume is in use, in the volume's header */
+/* The bit that HFS+ takes away while a volume is in use, in the volume's header. With a journal that is no reason for a check. */
 static bool in_use(const char *raw)
 {
-	enum { HEADER = 1024, UNMOUNTED = 1 << 8 };
+	enum { HEADER = 1024, UNMOUNTED = 1 << 8, JOURNALED = 1 << 13 };
 	uint8_t block[4096] = {0};
 	int fd = open(raw, O_RDONLY | O_CLOEXEC);
 	bool read_it = fd >= 0 && pread(fd, block, sizeof block, 0) == sizeof block;
 
 	if (fd >= 0)
 		close(fd);
-	return read_it && block[HEADER] == 'H' && !((block[HEADER + 6] << 8 | block[HEADER + 7]) & UNMOUNTED);
+	return read_it && block[HEADER] == 'H' && !((block[HEADER + 6] << 8 | block[HEADER + 7]) & (UNMOUNTED | JOURNALED));
 }
 
 static bool check(const char *raw)
@@ -80,6 +81,47 @@ static const char *device_of(const char *place)
 	return stat(place, &st) ? NULL : devname(st.st_dev, S_IFBLK);
 }
 
+/* The first of its blocks on the disk, in blocks of BLOCK bytes, for a file whose SIZE bytes lie in one piece; 0 if there's no such place. */
+static int lay_out(const char *path, off_t size, uint32_t block)
+{
+	fstore_t whole = {.fst_flags = F_ALLOCATECONTIG | F_ALLOCATEALL, .fst_posmode = F_PEOFPOSMODE, .fst_length = size};
+	struct log2phys at = {0};
+	int fd = open(path, O_RDWR | O_CREAT | O_TRUNC | O_CLOEXEC, 0400);
+
+	if (fd < 0)
+		return 0;
+	/* F_SETSIZE doesn't fill the file with zeros. */
+	bool ok = fcntl(fd, F_PREALLOCATE, &whole) == 0 && fcntl(fd, F_SETSIZE, &size) == 0 && fsync(fd) == 0 && fcntl(fd, F_LOG2PHYS, &at) == 0;
+	close(fd);
+	chflags(path, UF_HIDDEN);
+	return ok ? (int)(at.l2p_devoffset / block) : 0;
+}
+
+/* From the first write on, the volume has a journal, as macOS's own disks do ("diskutil enableJournal" asks the kernel the same). If the VM
+ * is stopped hard, the kernel completes or drops what was under way when it mounts the volume again. A volume that nobody writes to
+ * does without one, whose opening would take time at each start. */
+static void keep_journal(const struct statfs *fs)
+{
+	enum { ENABLE_JOURNALING = 0x082969, JOURNAL = 8 << 20 };
+	int info, journal, here = open(".", O_RDONLY | O_CLOEXEC);
+	struct vfsconf hfs;
+
+	if ((fs->f_flags & MNT_JOURNALED) || getvfsbyname("hfs", &hfs) || chdir(fs->f_mntonname))
+		goto out;
+	if ((info = lay_out(".journal_info_block", fs->f_bsize, fs->f_bsize)) != 0 && (journal = lay_out(".journal", JOURNAL, fs->f_bsize)) != 0) {
+		int name[] = {CTL_VFS, hfs.vfc_typenum, ENABLE_JOURNALING, info, journal, JOURNAL};
+
+		if (sysctl(name, sizeof name / sizeof *name, NULL, NULL, NULL, 0) == 0)
+			goto out;
+	}
+	fprintf(stderr, "%s has no journal: %s\n", fs->f_mntonname, strerror(errno));
+out:
+	if (here >= 0) {
+		(void)!fchdir(here);
+		close(here);
+	}
+}
+
 static bool make_writable(const struct statfs *fs)
 {
 	const char *name;
@@ -89,7 +131,10 @@ static bool make_writable(const struct statfs *fs)
 		return false;
 	snprintf(device, sizeof device, "/dev/%s", name);
 	snprintf(raw, sizeof raw, "/dev/r%s", name);
-	return (!in_use(raw) || check(raw)) && update(device, fs->f_mntonname);
+	if ((in_use(raw) && !check(raw)) || !update(device, fs->f_mntonname))
+		return false;
+	keep_journal(fs);
+	return true;
 }
 
 bool system_disk_check(void)
