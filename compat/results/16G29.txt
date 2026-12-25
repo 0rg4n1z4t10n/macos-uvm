@@ -1,0 +1,161 @@
+run 51764420559, 15.8.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+== log
+$ /Users/runner/work/macos-uvm/macos-uvm/compat/test/base.sh {"kind": "recovery", "board": "Mac-77F17D7DA9285301", "mlb": "00000000000J0DX00"} /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/base
+macOS - recovery 061-31101: 482075478 bytes, 46 chunks verified
+/dev/disk2: no APFS volumes
+kernel: /system/System/Library/PrelinkedKernels/prelinkedkernel
+/Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/base/hfs made in 53 s:  "disk": {"volume": "24EAC3A7-2CE2-8DC9-8CA7-C95C2A89596C", "disk": 2328326144, "files": 37576, "folders": 10376, "links": 832, "hostBytes": 1120648336, "ownBytes": 16240117, "changed": [], "leftOut": {"private": 0, "names": 0}}}
+/Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/base:  "disk": {"volume": "24EAC3A7-2CE2-8DC9-8CA7-C95C2A89596C", "disk": 2328326144, "files": 37576, "folders": 10376, "links": 832, "hostBytes": 1120648336, "ownBytes": 16240117, "changed": [], "leftOut":
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm
+uvm-vmm 21571: disk.img, system-id 3307b682e660a07bbb104352ca77dfe7, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ProductBuildVersion</key>
+	<string>16G29</string>
+	<key>ProductCopyright</key>
+	<string>1983-2017 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>Mac OS X</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>10.12.6</string>
+	<key>ProductVersion</key>
+	<string>10.12.6</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+lookup (55 ms)
+connected
+answer HTTP/1.1 200
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm shutdown
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm
+uvm-vmm 21992: disk.img, system-id f5f2793db92f17bada92866a2b4e91b7, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ProductBuildVersion</key>
+	<string>16G29</string>
+	<key>ProductCopyright</key>
+	<string>1983-2017 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>Mac OS X</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>10.12.6</string>
+	<key>ProductVersion</key>
+	<string>10.12.6</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+lookup (27 ms)
+connected
+answer HTTP/1.1 200
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm shutdown
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm
+uvm-vmm 22686: disk.img, system-id e8e40c5fb470b9e039ec5b38065d2120, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ProductBuildVersion</key>
+	<string>16G29</string>
+	<key>ProductCopyright</key>
+	<string>1983-2017 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>Mac OS X</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>10.12.6</string>
+	<key>ProductVersion</key>
+	<string>10.12.6</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+lookup (38 ms)
+connected
+answer HTTP/1.1 200
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/vm shutdown
+
+
+== 16G29.vmm.err
+/Users/runner/work/macos-uvm/macos-uvm/out/work/16G29/base/layer.cdr: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
+Error return from kevent change: Invalid argument
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: 100 KB of the kernel's start stay in memory
+kcboot: the panic buffer isn't zeroed any more in 0 places
+kcboot: size of the library cache's region in vm_shared_region_lookup: 0 times
+kcboot: size of the library cache's region in vm_shared_region_enter: 0 times
+kcboot: 30 s in IOKitInitializeTime: 0 on the stack, 1 in registers
+kcboot: the wait for the clock's driver taken out
+kcboot: no symbol _vm_free_delayed_pages, pages are freed as usual
+kcboot: page chunks as usual, no symbols
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: the commpage gets its first write before its address is known
+kcboot: vm_page_bucket_count = 131072
+kcboot: preheat_min_bytes = 262144
+kcboot: kernel collection at 0x100000-0x5b3f000, boot_args at 0x5b3f000, 7 memory ranges, device tree 2516 bytes
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x35 on vcpu 0
