@@ -2,30 +2,112 @@
  "version": "12.0.1",
  "build": "21A559",
  "source": "update",
- "when": "2026-12-25T06:38:30Z",
- "passed": false,
+ "when": "2026-12-25T12:33:23Z",
+ "passed": true,
  "boots": [
   {
    "checks": {
     "boot": {
-     "ok": false,
-     "detail": "the VMM ended before the guest was ready"
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "with curl"
+    },
+    "shutdown": {
+     "ok": true
     }
    },
-   "times": {}
-  }
- ],
- "base_seconds": 63,
- "settings": "every kernel change off",
- "default": [
+   "times": {
+    "ready": 2.78,
+    "command": 3.44,
+    "layer": 4.77,
+    "name": 4.98,
+    "web": 4.98,
+    "shutdown": 0.61
+   }
+  },
   {
    "checks": {
     "boot": {
-     "ok": false,
-     "detail": "the VMM ended before the guest was ready"
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "with curl"
+    },
+    "shutdown": {
+     "ok": true
     }
    },
-   "times": {}
+   "times": {
+    "ready": 2.78,
+    "command": 3.37,
+    "layer": 4.81,
+    "name": 5.0,
+    "web": 5.0,
+    "shutdown": 0.65
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "with curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 2.81,
+    "command": 3.47,
+    "layer": 4.98,
+    "name": 5.19,
+    "web": 5.19,
+    "shutdown": 0.77
+   }
   }
- ]
+ ],
+ "base_seconds": 57,
+ "settings": "default"
 }
