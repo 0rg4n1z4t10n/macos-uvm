@@ -390,6 +390,10 @@ for a, n in syms:
     elif n in TEXTS: actions[a] = ("text", n)
     elif LOOKUPS.get(n): actions[a] = ("lookup", n)
     if n in CALLS: actions[a] = ("call", n)
+# rig/skip: "RUN SYMBOL VALUE": that function answers VALUE at once in the run of that name.
+for l in open("rig/skip") if os.path.exists("rig/skip") else ():
+    run, name, value = l.split()
+    if run == os.path.basename(work): actions.update({a: ("skip", name, int(value, 0)) for a, n in syms if n == name})
 for va in [v for v in actions if actions[v][0] == "reg"]: actions[va + to_pa] = actions[va]
 for a in actions: cmd(f"Z0,{a:x},4")
 print(f"started, {len(actions)} stops, {len(syms)} names; lookups:", *[k[1] for k in actions.values() if k[0] == "lookup"], flush=True)
@@ -465,6 +469,12 @@ while time.time() < deadline:
         if w >> 21 & 1 and w & 31 != 31: setreg(w & 31, 0)
         setreg(32, pc + 4)
         continue
+    if kind[0] == "skip":
+        if seen[kind] < 4: print(f"{time.time() - start:7.2f} SKIPPED {kind[1]} with {kind[2]:#x} for " + " < ".join(trace(8)), flush=True)
+        seen[kind] += 1
+        setreg(0, kind[2])
+        setreg(32, reg(30) | 0xffff800000000000)
+        continue
     if kind[0] == "call":
         shown = []
         for i, c in enumerate(CALLS[kind[1]]):
@@ -500,7 +510,6 @@ while time.time() < deadline:
         if not seen[key] and any(m in kind[1] for m in MATCHES) and any("XART" in k or "KeyStore" in k for k in key):
             print(f"        it waits for {names_in(reg(0))}, limit {reg(1):#x}, all of it: " + " < ".join(trace(24)), flush=True)
         seen[key] += 1
-        if any("XART3ean" in k for k in key) and reg(1) == (1 << 64) - 1: setreg(1, 0); print("        its wait without end becomes none", flush=True)
     step(pc)
 
 pc = reg(32)

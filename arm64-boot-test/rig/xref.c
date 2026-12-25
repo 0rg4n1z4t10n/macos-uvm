@@ -4,6 +4,7 @@
 #include <mach-o/dyld.h>
 #include <mach-o/getsect.h>
 #include <mach-o/loader.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -124,13 +125,47 @@ int main(int argc, char **argv) {
     setvbuf(stdout, NULL, _IOLBF, 0);
     for (int t = 3; t < argc; t++) {
         /* "=NAME": the functions whose name holds NAME, found among those that a text or another function led to, or by asking for all. */
-        if (argv[t][0] == '=') {
+        if (!strcmp(argv[t], "+30")) {
+            for (size_t i = 0; i < nstarts; i++) {
+                const uint32_t *q = (const uint32_t *)starts[i], *end = i + 1 < nstarts ? (const uint32_t *)starts[i + 1] : q;
+                for (const uint32_t *w = q; w < end; w++)
+                    if ((*w & 0xffffffe0) == 0xd2958000 && (w[1] & 0xffffffe0) == 0xf2bf8460) printf("30 s in ns: %s\n", name((uint64_t)w));
+                    else if ((*w & 0xffffffe0) == 0x1e67d000) printf("30.0: %s\n", name((uint64_t)w));
+            }
+            continue;
+        }
+        /* "@N": who sets the first argument to N, and whom it then calls. */
+        if (argv[t][0] == '@') {
+            uint32_t v = (uint32_t)strtoul(argv[t] + 1, NULL, 0);
+            for (size_t i = 0; i + 14 < words; i++) {
+                if (code[i] != (0x52800000 | v << 5)) continue;
+                for (int j = 1; j < 14; j++) {
+                    uint32_t w = code[i + j];
+                    if ((w & 0x7c000000) != 0x14000000) continue;
+                    char from[300];
+                    snprintf(from, sizeof from, "%s", name((uint64_t)(code + i)));
+                    printf("%s: %s calls %s\n", argv[t], from, name((uint64_t)(code + i + j) + (uint64_t)((int64_t)((uint64_t)w << 38) >> 36)));
+                    break;
+                }
+            }
+            continue;
+        }
+        /* "!NAME": the constants and calls of the functions of that name. */
+        bool look = argv[t][0] == '!';
+        if (argv[t][0] == '=' || look) {
             static char line[400];
             char cmd[300];
             snprintf(cmd, sizeof cmd, "/tmp/names.sh %d '%s'", getpid(), argv[t] + 1);
             FILE *f = popen(cmd, "r");
             unsigned long long a;
-            while (f && fgets(line, sizeof line, f)) if (sscanf(line, "%llx", &a) == 1) printf("function %s\n", strchr(line, ' ') + 1), up(a, 1);
+            while (f && fgets(line, sizeof line, f)) if (sscanf(line, "%llx", &a) == 1) {
+                printf("function %s", strchr(line, ' ') + 1);
+                if (!look) { up(a, 1); continue; }
+                for (const uint32_t *w = (const uint32_t *)(uintptr_t)a; function_of((uint64_t)w) == a && w < (const uint32_t *)(uintptr_t)a + 200; w++) {
+                    if ((*w & 0x7fe0001f) < 0x52800008 && (*w & 0x7fe00000) == 0x52800000) printf("  +%#x x%u = %#x\n", (int)((uint64_t)w - a), *w & 31, *w >> 5 & 0xffff);
+                    if ((*w & 0xfc000000) == 0x94000000) printf("  +%#x calls %s\n", (int)((uint64_t)w - a), name((uint64_t)w + (uint64_t)((int64_t)((uint64_t)*w << 38) >> 36)));
+                }
+            }
             if (f) pclose(f);
             continue;
         }

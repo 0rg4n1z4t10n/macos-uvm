@@ -1,3 +1,4 @@
-AppleVirtualPlatform(EAN|XART|Ean|Aux|Storage|NVRAM)
-AppleParavirtGPU.*(rror|eset|estart|nterrupt|andle|vent)
-IOGPU(Scheduler|Channel|).*(rror|estart|nterrupt)
+EAN
+AppleVirtualPlatformXART
+xart_
+AppleVirtIOStorage.*(robe|tart|ublish)
