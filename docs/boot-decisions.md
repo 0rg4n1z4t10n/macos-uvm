@@ -694,15 +694,16 @@ A release should be checked once on a normal Mac, or in a VM with all of it on, 
 
 ### All at once
 
-`UVM_VMM_SECURE=1` for `direct-boot.sh`, `uvm-start` or the VMM itself (`secure()` and `weakens()` in `kcboot.c`, 1a01e55, 25 Dec 01:44). It's a first version: **no macOS has started with it yet**, and what it costs isn't measured.
+`UVM_VMM_SECURE=1` for `direct-boot.sh`, `uvm-start` or the VMM itself (`secure()` and `weakens()` in `kcboot.c`, 1a01e55, 25 Dec 01:44; S8 and S11 since 02:45). It's a first version: **no macOS has started with it yet**, and what it costs isn't measured.
 
 | It switches back | It doesn't yet |
 |---|---|
 | S1: SIP on, all of it | S3: the check of Apple's signature on the kernel |
 | S5: `NETKEY` is ignored. Nothing in the base can name the network card then, so the VM has **no network** | S4: the random kernel address |
-| S12 | S11: the limit for locked memory |
-| boot arguments that turn checks off (`amfi…`, `-amfi…`, `cs_enforcement_disable`, `cs_debug`, `-no_compat_check`) are dropped; none is a default today | S8: a disk with the signature in two parts still starts with the check off |
-| | S2, S6, S7, S9 and S10 are part of the disk image. They need one made with other settings: `CACHE_HASHES=all LIBNETWORK=1` for the HFS+ disk; an APFS disk with `RESIGN=0` for Apple's own signature and `PID1=` for Apple's launchd |
+| S8: the kernel checks the library cache's signature from the start (`UVM_VMM_CACHE_LATER` is ignored). A disk with the signature in two parts then probably doesn't start; the VMM says so | S2, S6, S7, S9 and S10 are part of the disk image. `SECURE=1` for `mkbase.sh` makes the HFS+ disk with `CACHE_HASHES=all LIBNETWORK=1` (S7, S8's one-part signature, S9) and marks it with `secure-base`; a secure start on a disk without that mark says which checks stay off and goes on. Apple's own signature needs an APFS disk with `RESIGN=0`, Apple's launchd `PID1=` |
+| S11: no page records put off, so the limit for locked memory stays Apple's | |
+| S12 | |
+| boot arguments that turn checks off (`amfi…`, `-amfi…`, `cs_enforcement_disable`, `cs_debug`, `-no_compat_check`) are dropped; none is a default today | |
 
 - With SIP on it isn't known whether our base starts at all, as its system files are changed and process 1 is ours.
 - A VM folder that was made from an APFS image with `NETKEY` keeps its changed kernel file. Make the folder again for a secure start.

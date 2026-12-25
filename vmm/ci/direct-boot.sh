@@ -29,6 +29,7 @@ fi
 image=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 here_was=$PWD; mkdir -p "$2"; cd "$2"
 [ "${UVM_VMM_SECURE:-}" = 1 ] && NETKEY=
+[ "${UVM_VMM_SECURE:-}" = 1 ] && [ ! -f "$(dirname "$image")/secure-base" ] && echo "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only, in two parts, and changed libnetwork (S7, S8, S9); with the check on from the start it may not start" >&2
 
 disk=$image
 if [ "${image##*.}" = dmg ]; then
