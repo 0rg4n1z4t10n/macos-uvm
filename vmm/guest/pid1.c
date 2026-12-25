@@ -23,7 +23,7 @@ static int helpers = HELPERS;
 
 enum {
 	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_write = 4, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
-	SYS_dup2 = 90, SYS_accept = 30, SYS_socket = 97, SYS_connect = 98, SYS_bind = 104, SYS_listen = 106, SYS_fcntl = 92, SYS_gettimeofday = 116, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
+	SYS_fcntl = 92, SYS_gettimeofday = 116, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
 };
 
 static long call(long number, long a, long b, long c, long d, long e, long f)
