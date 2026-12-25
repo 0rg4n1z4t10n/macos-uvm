@@ -62,7 +62,7 @@ if [ -f "$here/$tool/test.sh" ]; then
   case $tool in
     node) more="node npm npx" ;; python) more="python3 uv" ;; git) more="git git-lfs" ;; go) more="go cc gcc as ld git" ;;
     rust) more="cargo rustc rustup cc gcc as ld" ;; java) more="java javac jar" ;; cmake) more="cmake ninja ctest cc c++ gcc g++ as ld" ;;
-    cc) more="cc c++ gcc g++ ar ranlib as ld" ;; ruby) more="ruby gem bundle cc gcc as ld" ;; cocoapods) more="pod ruby git" ;; fastlane) more="fastlane ruby" ;;
+    cc) more="cc c++ gcc g++ ar ranlib as ld" ;; ruby) more="ruby gem bundle cc gcc x86_64-linux-gnu-gcc x86_64-linux-gnu-g++ g++ as ld" ;; cocoapods) more="pod ruby git" ;; fastlane) more="fastlane ruby" ;;
     basics) more="" ;; *) more=- ;;
   esac
   [ "$more" = - ] || { echo "== $tool: the same with bash 3.2 and only the commands that recovery and our basics layer have"; LIMIT=300 "$here/ci/like-recovery.sh" "$here/$tool/test.sh" $more; }

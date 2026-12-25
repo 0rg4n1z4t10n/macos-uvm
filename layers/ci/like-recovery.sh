@@ -13,10 +13,10 @@ PATH=$PATH:/usr/sbin:/sbin
 for c in $(sed -n 's/^+//p' "$here/base/24H241-commands.txt") $(sed -n 's/^# \(.*\): what workflow.*/\1/p' "$here/basics/uvm.yaml" | tr -d ',' | sed 's/ and / /') sha256sum gunzip unxz "$@"; do
   p=$(type -P "$c") && ln -sf "$p" "$bin/$c"
 done
-rm -f "$bin/stat"
+rm -f "$bin/stat" "$bin/bash" "$bin/sh"
 printf '#!/bin/sh\n[ "$1 $2" = "-f %%Y" ] && exec /usr/bin/readlink "$3"\necho "stat: only -f %%Y here" >&2; exit 1\n' > "$bin/stat"; chmod 755 "$bin/stat"
-cp "$t/bash32/bash" "$bin/bash"; ln -sf bash "$bin/sh"
-sudo mount --bind "$bin/bash" /usr/bin/bash
+cp "$t/bash32/bash" "$bin/bash" && ln -s bash "$bin/sh" && sudo mount --bind "$bin/bash" /usr/bin/bash || exit 1
+case $(/bin/bash -c 'echo $BASH_VERSION') in 3.2.*) echo "bash $(/bin/bash -c 'echo $BASH_VERSION')" ;; *) echo "not bash 3.2"; sudo umount /usr/bin/bash; exit 1 ;; esac
 PATH=$bin "$bin/bash" "$script"; st=$?
 sudo umount /usr/bin/bash
 exit $st
