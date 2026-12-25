@@ -46,7 +46,7 @@ while [ $SECONDS -lt $end ]; do
   fi
   idle=0; read -ra parts <<< "$item"; build=${parts[0]}
   key=$(cat compat/vmm-ref compat/vmm-patches/* | shasum | cut -c1-12)
-  if [ "$key" != "$prepared" ]; then rm -rf "$top/vmm-src"; compat/ci/mac-prepare.sh && prepared=$key || { sleep 30; continue; }; fi
+  if [ "$key" != "$prepared" ]; then rm -rf "$top/vmm-src"; rm -rf out/work; compat/ci/mac-prepare.sh && prepared=$key || { sleep 30; continue; }; fi
   done_items+=$item$'\n'
   echo "::group::$item"; begins "$item"
   case " $item " in *" FRESH=1 "*) rm -rf "out/work/$build" ;; esac
