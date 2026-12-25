@@ -104,7 +104,7 @@ source offered beside it, and a closed app never goes into a public layer. Our r
 | `rust` | MIT or Apache 2.0, LLVM: Apache 2.0 with exception | yes |
 | `cmake` | CMake: BSD 3-clause; Ninja: Apache 2.0 | yes |
 | `ruby` | Ruby or BSD 2-clause, with OpenSSL (Apache 2.0) and libyaml (MIT) inside | yes |
-| `cocoapods`, `fastlane` | both MIT; their gems nearly all MIT, Ruby or BSD | after a check of every gem |
+| `cocoapods`, `fastlane` | both MIT; their gems nearly all MIT, Ruby, BSD or Apache 2.0 | after a check of every gem |
 | `homebrew` | BSD 2-clause; its Ruby as above | yes; what it installs has its own licences |
 | `macports` | BSD 3-clause | yes; the same |
 | `git` | Git: GPL 2; Git LFS: MIT | only with Git's source beside it |
