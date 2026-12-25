@@ -56,10 +56,12 @@ class Layer(unittest.TestCase):
         etc = pathlib.Path(self.dir.name, "etc"); etc.mkdir(); env = dict(os.environ, ETC=str(etc), HOMES=self.dir.name)
         for f in ("master.passwd", "passwd"):
             (etc / f"{f}.apple").write_text("root:*:0:0:\n"); (etc / f).symlink_to(f"{f}.apple")
+        (etc / "apple").mkdir(); (etc / "apple/su").write_text("apple\n"); (etc / "apple/login").write_text("login\n"); (etc / "pam.d").symlink_to("apple")
         add = lambda *a: subprocess.run([HERE / "services/accounts/uvm-adduser", *a], env=env, capture_output=True, text=True)
         r = add("try", str(os.getuid() or 1501)); self.assertEqual((r.returncode, r.stderr), (0, ""))
         self.assertIn(f"\ntry:*:{os.getuid() or 1501}:20::0:0:try:{self.dir.name}/try:/bin/bash\n", (etc / "master.passwd").read_text())
         self.assertEqual((etc / "passwd.apple").read_text(), "root:*:0:0:\n")
+        self.assertIn("pam_rootok", (etc / "pam.d/su").read_text()); self.assertEqual([(etc / f).read_text() for f in ("apple/su", "pam.d/login")], ["apple\n", "login\n"])
         self.assertEqual([add(*a).returncode for a in (("try", "7"), ("other", str(os.getuid() or 1501)), ("a b", "8"), ("x", "y"))], [1, 1, 2, 2])
 
     def test_try(self):
