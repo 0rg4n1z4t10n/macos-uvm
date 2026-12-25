@@ -1,8 +1,7 @@
 c=~/Library/Caches/macos-uvm-boot-test
-for n in safari base; do mkdir -p /tmp/look-$n; hdiutil attach -quiet -nobrowse -noverify -readonly -mountpoint /tmp/look-$n $c/$n.dmg; done
-echo "-- safari: folders"; cd /tmp/look-safari; du -k -d 5 . | sort -rn | head -70
-echo "-- Safari.framework"; find /tmp/look-safari /tmp/look-base -name "Safari*.framework" -o -name "WebKit*.framework" -o -name "*SafariShared*" 2>/dev/null | head -40
-find /tmp/look-safari -name "*.dylib" -o -name "Safari" | head; find /tmp/look-safari -path "*dyld*" | head
-echo "-- caches"; ls -la /tmp/look-base/System/Library/dyld /tmp/look-base/System/Cryptexes/OS/System/Library/dyld /tmp/look-base/System/Library/dyld* 2>/dev/null | head -40
-otool -L "/tmp/look-safari/System/Applications/Safari.app/Contents/MacOS/Safari"
-cd /; for n in safari base; do hdiutil detach -quiet /tmp/look-$n; done
+mkdir -p /tmp/look-base; hdiutil attach -quiet -nobrowse -noverify -readonly -mountpoint /tmp/look-base $c/base.dmg; cd /tmp/look-base
+echo "-- cache"; grep -a -i "safari\|webkit\|webcore\|javascriptcore" System/Library/dyld/dyld_shared_cache_arm64e.map | sort -u | head -60; grep -c "^/" System/Library/dyld/dyld_shared_cache_arm64e.map
+echo "-- apps"; find . -iname "*safari*" -maxdepth 9 2>/dev/null | head -40; ls -laR System/Cryptexes/OS/System/Library/PrivateFrameworks/Safari.framework | head -40
+ls System/Cryptexes/OS System/Cryptexes/OS/System/Library; find . -name "*.app" -maxdepth 6 | head -60
+cd /; hdiutil detach -quiet /tmp/look-base
+build/uvm-boot-test list 2>/dev/null || (cd "$GITHUB_WORKSPACE/arm64-boot-test" && build/uvm-boot-test list) | sort -t= -k4 | awk '{print}' | cut -c1-170 | grep -i "cryptex\|system\|OS" | head -60
