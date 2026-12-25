@@ -40,7 +40,7 @@ build() { # ARCH NAME
       local l tools=(du sha1sum sha224sum sha256sum sha384sum sha512sum md5sum base64 readlink realpath tac timeout ginstall)
       printf 'uvm: $(BUILT_SOURCES)\n\t$(MAKE) %s\n' "$(printf 'src/%s ' "${tools[@]}")" >> Makefile
       make -j"$jobs" uvm; for l in "${tools[@]}"; do cp "src/$l" "$dest/bin/${l/ginstall/install}"; done ;;
-    diffutils) conf; make -j"$jobs"; cp src/cmp src/diff src/diff3 "$dest/bin/" ;;
+    diffutils) printf "#include <unistd.h>\n#include <mach/mach.h>\n" > lib/libc.h; : > lib/nlist.h; gl_cv_func_strcasecmp_works=yes conf; make -j"$jobs"; cp src/cmp src/diff src/diff3 "$dest/bin/" ;;
     patch) conf --disable-xattr; make -j"$jobs"; cp src/patch "$dest/bin/" ;;
   esac
   for l in COPYING LICENSE COPYING.GPLv2; do if [ -f "$l" ]; then cp "$l" "$dest/licences/$name-$l"; fi; done
