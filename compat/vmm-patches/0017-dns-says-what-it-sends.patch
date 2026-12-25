@@ -1,0 +1,114 @@
+From 726831e2aa8bf91355efcd7758883018f1780afb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 09:14:48 +0000
+Subject: [PATCH] dns -v says what it sent and got, and lookup asks a DNS
+ server over a plain, a bound and a connected socket
+
+The name service gets no answers on macOS 10.14 and 14, though res_query does; this shows which kind of socket fails there.
+---
+ vmm/guest/dns.c    |  7 ++++++-
+ vmm/guest/lookup.c | 49 ++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 55 insertions(+), 1 deletion(-)
+
+diff --git a/vmm/guest/dns.c b/vmm/guest/dns.c
+index e1b3df46..f0f4dec8 100644
+--- a/vmm/guest/dns.c
++++ b/vmm/guest/dns.c
+@@ -703,7 +703,10 @@ static void attempt(struct query *q)
+             prepare_fd(q->udp);
+     }
+     size_t len = dns_build_query(msg, q->id, q->name, q->type, q->class);
+-    if (q->udp < 0 || sendto(q->udp, msg, len, 0, (const struct sockaddr *)&s->addr, s->len) < 0) {
++    int failed = q->udp < 0 || sendto(q->udp, msg, len, 0, (const struct sockaddr *)&s->addr, s->len) < 0;
++    if (verbose)
++        say("query %u, try %d: %s", q->id, q->attempt, failed ? strerror(errno) : "sent");
++    if (failed) {
+         /* The interface may not have its address yet. */
+         if (wait > SEND_FAILED_MS)
+             wait = SEND_FAILED_MS;
+@@ -811,6 +814,8 @@ static void read_udp(struct query *q)
+         ssize_t n = recvfrom(q->udp, msg, sizeof msg, 0, (struct sockaddr *)&from, &flen);
+         if (n < 0)
+             return;
++        if (verbose)
++            say("query %u: %ld bytes for %u", q->id, (long)n, n < 2 ? 0 : get16(msg));
+         for (int i = 0; i < nservers; i++) {
+             if (same_address(&from, &servers[i].addr)) {
+                 if (dns_is_response(msg, (size_t)n, q->id, q->name, q->type, q->class))
+diff --git a/vmm/guest/lookup.c b/vmm/guest/lookup.c
+index f21abd15..c4189d14 100644
+--- a/vmm/guest/lookup.c
++++ b/vmm/guest/lookup.c
+@@ -13,6 +13,7 @@
+ #include <ifaddrs.h>
+ #include <net/if.h>
+ #include <netdb.h>
++#include <poll.h>
+ #include <pthread.h>
+ #include <signal.h>
+ #include <stdint.h>
+@@ -118,6 +119,53 @@ static void check_res_query(const char *name)
+     printf("%-22s %s: %.2f ms, %d bytes\n", "res_query", name, now() - t, n);
+ }
+ 
++/* One question to the first server in /etc/resolv.conf, over a socket that is left as it is, bound or connected. */
++static void check_udp(const char *name)
++{
++    static const char *const kinds[] = { "plain", "bound", "connected" };
++    static const unsigned char head[12] = { 0x12, 0x34, 1, 0, 0, 1 };
++    struct sockaddr_in to = { .sin_family = AF_INET, .sin_port = htons(53) }, any = { .sin_family = AF_INET };
++    char line[256], server[64] = "";
++    FILE *f = fopen("/etc/resolv.conf", "r");
++    while (f && !server[0] && fgets(line, sizeof line, f))
++        sscanf(line, "nameserver %63s", server);
++    if (f)
++        fclose(f);
++    if (inet_pton(AF_INET, server, &to.sin_addr) != 1)
++        return;
++#ifdef __APPLE__
++    to.sin_len = any.sin_len = sizeof to;
++#endif
++    for (int i = 0; i < 3; i++) {
++        unsigned char m[1024];
++        size_t n = sizeof head;
++        memcpy(m, head, n);
++        for (const char *p = name; *p; p += strcspn(p, "."), p += *p == '.') {
++            size_t l = strcspn(p, ".");
++            if (n + l + 6 > sizeof m)
++                return;
++            m[n++] = (unsigned char)l;
++            memcpy(m + n, p, l);
++            n += l;
++        }
++        memcpy(m + n, "\0\0\1\0\1", 5);
++        n += 5;
++        int s = socket(AF_INET, SOCK_DGRAM, 0), bad = 0;
++        struct pollfd wait = { .fd = s, .events = POLLIN };
++        if (i == 1)
++            bad = bind(s, (struct sockaddr *)&any, sizeof any);
++        else if (i == 2)
++            bad = connect(s, (struct sockaddr *)&to, sizeof to);
++        double t = now();
++        errno = 0;
++        ssize_t sent = bad ? -1 : i == 2 ? send(s, m, n, 0) : sendto(s, m, n, 0, (struct sockaddr *)&to, sizeof to);
++        int err = errno, ready = sent < 0 ? 0 : poll(&wait, 1, 2000);
++        ssize_t got = ready == 1 ? recv(s, m, sizeof m, MSG_DONTWAIT) : -1;
++        printf("udp %-18s %s: %.2f ms, sent %ld (%s), poll %d, got %ld\n", kinds[i], name, now() - t, (long)sent, strerror(err), ready, (long)got);
++        close(s);
++    }
++}
++
+ static void *resolve_one(void *arg)
+ {
+     struct addrinfo hints = { .ai_socktype = SOCK_STREAM }, *list = NULL;
+@@ -237,6 +285,7 @@ int main(int argc, char **argv)
+         in_child("getaddrinfo", check_getaddrinfo, argv[i]);
+         in_child("gethostbyname", check_gethostbyname, argv[i]);
+         in_child("res_query", check_res_query, argv[i]);
++        in_child("udp", check_udp, argv[i]);
+         if (parallel)
+             in_child("parallel", check_parallel, argv[i]);
+     }
+-- 
+2.43.0
+
