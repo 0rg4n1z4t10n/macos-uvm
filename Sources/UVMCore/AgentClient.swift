@@ -64,12 +64,13 @@ public enum AgentClient {
         _ = try? channel.receive()
     }
 
-    /// Runs sync(8) in the guest, so that a VM turned off afterwards keeps what it wrote; gives up after `seconds` without an answer.
-    public static func sync(_ channel: FrameChannel, seconds: Int = 5) {
+    /// Runs sync(8) in the guest, so that a VM turned off afterwards keeps what it wrote; false without an answer within `seconds`.
+    @discardableResult
+    public static func sync(_ channel: FrameChannel, seconds: Int = 5) -> Bool {
         var tv = timeval(tv_sec: seconds, tv_usec: 0)
         setsockopt(channel.fd, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
-        _ = try? exec(channel, AgentProtocol.Request(op: .exec, argv: ["/bin/sync"], user: "root"),
-                      io: .init(stdin: nil, stdout: { _ in }, stderr: { _ in }), stdinData: Data())
+        return (try? exec(channel, AgentProtocol.Request(op: .exec, argv: ["/bin/sync"], user: "root"),
+                          io: .init(stdin: nil, stdout: { _ in }, stderr: { _ in }), stdinData: Data())) == 0
     }
 
     /// Writes a file in the guest from `source` (read until end of file). The file appears only once complete.

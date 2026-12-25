@@ -13,6 +13,8 @@ public enum DiskWrites {
     public static let fileName = "disk.writes"
     /// Which base disk the file was made for, written by uvm beside it.
     public static let recordName = "disk.writes.json"
+    /// There while a VM runs, removed after a stop that synced the guest's disks first.
+    public static let runningName = "running"
     static let page: UInt64 = 4096
     static let magic = Array("UVMCOW1".utf8) + [0]
     static let trailerSize: UInt64 = 32
@@ -44,6 +46,8 @@ public enum DiskWrites {
         case fresh
         case keep
         case refuse(String)
+        /// Written to, and the VM was turned off without a sync: the volume may be damaged.
+        case unclean(String)
     }
 
     public static func stamp(of disk: URL, base: BaseImage?) throws -> Stamp {
@@ -93,10 +97,11 @@ public enum DiskWrites {
         return count
     }
 
-    public static func decide(writes: URL, record: URL, current: Stamp) -> Decision {
+    public static func decide(writes: URL, record: URL, current: Stamp, wasRunning: Bool = false) -> Decision {
         let pages = writtenPages(of: writes)
         guard pages > 0 else { return .fresh }
         let written = ByteSize.format(pages * page)
+        if wasRunning { return .unclean(written) }
         guard let data = try? Data(contentsOf: record), let was = try? JSON.decoder().decode(Stamp.self, from: data) else {
             return .refuse("\(written) of changes to the system disk, with no record of which base disk they belong to")
         }
@@ -122,7 +127,7 @@ public enum DiskWrites {
             throw UVMError("the VM's folder \(directory.path) has a comma in its path, which the VMM's disk options can't take; set UVM_HOME to another folder")
         }
         let current = try stamp(of: disk, base: base)
-        switch decide(writes: writes, record: record, current: current) {
+        switch decide(writes: writes, record: record, current: current, wasRunning: wasRunning(in: directory)) {
         case .keep:
             return writes
         case .fresh:
@@ -133,7 +138,28 @@ public enum DiskWrites {
             throw UVMError("instance \(instance) has \(why); the VMM would empty \(writes.path), so the VM isn't started. "
                            + "`uvm rm \(instance)` and `uvm run` again start fresh; to keep the instance and lose only these changes, delete \(writes.path)",
                            tag: "writes-mismatch")
+        case let .unclean(written):
+            throw UVMError(uncleanRefusal(instance: instance, written: written, writes: writes), tag: "writes-unclean")
         }
+    }
+
+    public static func uncleanRefusal(instance: String, written: String, writes: URL) -> String {
+        "instance \(instance) was turned off without syncing its disks (uvm kill, uvm stop -f, or uvm or this Mac ended while it ran) "
+            + "after it had written \(written) to its system disk, so macOS may find that volume damaged and the VM isn't started with those changes. "
+            + "`uvm rm \(instance)` and `uvm run` again start fresh; to keep the instance, its /Volumes/uvmwork included, and lose only "
+            + "the changes to the system disk, delete \(writes.path)"
+    }
+
+    public static func wasRunning(in directory: URL) -> Bool {
+        FileManager.default.fileExists(atPath: directory.appendingPathComponent(runningName).path)
+    }
+
+    public static func markRunning(in directory: URL) throws {
+        try Data("\(getpid())\n".utf8).write(to: directory.appendingPathComponent(runningName))
+    }
+
+    public static func markStopped(in directory: URL) {
+        try? FileManager.default.removeItem(at: directory.appendingPathComponent(runningName))
     }
 
     /// Whether the guest has changed the system disk of the VM whose folder this is.
