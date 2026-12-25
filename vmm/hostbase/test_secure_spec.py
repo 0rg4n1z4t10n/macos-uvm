@@ -2,7 +2,8 @@
 """Tests base-spec.sh recovery with KEEP, as mkbase.sh's SECURE=1 runs it, on Linux or macOS: test_secure_spec.py HOSTFS.
 Makes a disk from a small recovery-like tree with hostfs and reads it back: launchd's job cache and job folders hold the jobs
 whose label matches mkbase.sh's KEEP and ours, the rest of Apple's job files are in the .uvm-disabled folders, as
-recovery/launchd-edit.py --keep leaves an APFS disk. Without KEEP the jobs stay as Apple made them. Off macOS a stand-in
+recovery/launchd-edit.py --keep leaves an APFS disk. Without KEEP launchd starts none of Apple's jobs: all their files are in the
+.uvm-disabled folders and its cache holds only ours. Off macOS a stand-in
 for plutil converts with plistlib."""
 import os, plistlib, re, shutil, stat, subprocess, sys, tempfile
 
@@ -128,14 +129,30 @@ def check_only_ours(hostfs, work):
     assert jobs["LaunchDaemons"] == dict({LIB + "/LaunchDaemons/text": "kept"}, **ours()) and jobs["LaunchAgents"] == {}, jobs
 
 
+def check_default(hostfs, work):
+    root, cache, got = make(hostfs, work, None)
+    apple = sorted(n + ".plist" for n in list(DAEMONS) + ["broken"])
+    assert listed(got, LIB + "/LaunchDaemons") == [label + ".plist" for label in OURS], listed(got, LIB + "/LaunchDaemons")
+    assert listed(got, LIB + "/LaunchDaemons.uvm-disabled") == apple, listed(got, LIB + "/LaunchDaemons.uvm-disabled")
+    assert listed(got, LIB + "/LaunchAgents") == [] and listed(got, LIB + "/LaunchAgents.uvm-disabled") == sorted(n + ".plist" for n in AGENTS)
+    name = "/LaunchDaemons.uvm-disabled/com.apple.trustd.plist"
+    assert got[LIB + name][1] == open(root + LIB + name.replace(".uvm-disabled", ""), "rb").read()
+    jobs = plistlib.loads(got[LIB + "/xpc/launchd.plist"][1])
+    assert jobs["Paths"] == cache["Paths"] and jobs["Version"] == 3, jobs
+    assert jobs["LaunchDaemons"] == dict({LIB + "/LaunchDaemons/text": "kept"}, **ours()) and jobs["LaunchAgents"] == {}, jobs
+    assert got["/sbin/launchd.apple"][1] == b"apple's launchd" and got["/sbin/launchd"][1] == b"ours"
+    assert b"./Library/Keychains" in got["/usr/local/uvm/folders"][1].split(b"\0")
+
+
 def main(hostfs):
     work = tempfile.mkdtemp()
     try:
         n = check_secure(hostfs, work + "/a")
         check_only_ours(hostfs, work + "/b")
+        check_default(hostfs, work + "/c")
     finally:
         shutil.rmtree(work)
-    print("base-spec.sh recovery with mkbase.sh's KEEP: %d files, folders and links; launchd keeps the services the checks need, ours added" % n)
+    print("base-spec.sh recovery with mkbase.sh's KEEP: %d files, folders and links; launchd keeps the services the checks need, ours added; without KEEP only ours" % n)
 
 
 if __name__ == "__main__":
