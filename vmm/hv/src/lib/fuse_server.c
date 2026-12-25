@@ -284,6 +284,8 @@ xattr_remove(int fd, const char *name)
 #define FILES_TO_SPARE 1024
 /* A name of 255 UTF-16 units on APFS. */
 #define NAME_SIZE 1024
+/* After a change on the host, for as many ms as our agent needs to make the guest look */
+#define STILL_ASKS 5000
 
 struct node;
 
@@ -309,6 +311,8 @@ struct node {
 	TAILQ_HEAD(, handle) handles;
 	TAILQ_ENTRY(node) by_age;
 	int kept;		/* the file as the guest last had it open, in by_age; -1 for none */
+	uint64_t held_until;	/* the guest may use the size and times that it has without asking; in ms */
+	uint64_t ask_until;	/* no such answer before then */
 	bool left, long_ago;	/* its name has been looked up again; and that before the last fuse_server_let_go() */
 };
 
@@ -876,12 +880,47 @@ fill_attr(struct fuse_server *fs, const struct stat *st, struct attr *a)
 	a->blksize = (uint32_t)st->st_blksize;
 }
 
-static void
-fill_entry(struct fuse_server *fs, const struct stat *st, struct entry_out *e)
+static uint64_t
+now_ms(void)
 {
+	struct timespec t;
+
+	clock_gettime(CLOCK_MONOTONIC, &t);
+	return ((uint64_t)t.tv_sec * 1000 + (uint64_t)t.tv_nsec / 1000000);
+}
+
+/*
+ * How long the guest may use a file's size and times. macOS asks for them some 35 times while it copies one file. It has them
+ * separately for each name that it came to the file by, so a second name could show what was true before a write by the first.
+ */
+static unsigned
+holds(struct fuse_server *fs, struct node *n, const struct stat *st)
+{
+	unsigned ms = fs->opt.cache_ms;
+
+	if (fs->auto_inval || fs->opt.hold_ms <= ms)
+		return (ms);
+	pthread_mutex_lock(&fs->lock);
+	uint64_t now = now_ms();
+
+	if (S_ISREG(st->st_mode) && st->st_nlink == 1 && n->lookups <= 1 && n->forget == 0 && now >= n->ask_until) {
+		ms = fs->opt.hold_ms;
+		n->held_until = now + ms;
+	}
+	pthread_mutex_unlock(&fs->lock);
+	return (ms);
+}
+
+static void
+fill_entry(struct fuse_server *fs, struct node *n, const struct stat *st, struct entry_out *e)
+{
+	unsigned ms = holds(fs, n, st);
+
 	e->generation = 0;
-	e->entry_valid = e->attr_valid = fs->opt.cache_ms / 1000;
-	e->entry_nsec = e->attr_nsec = fs->opt.cache_ms % 1000 * 1000000;
+	e->entry_valid = fs->opt.cache_ms / 1000;
+	e->entry_nsec = fs->opt.cache_ms % 1000 * 1000000;
+	e->attr_valid = ms / 1000;
+	e->attr_nsec = ms % 1000 * 1000000;
 	fill_attr(fs, st, &e->attr);
 }
 
@@ -907,12 +946,12 @@ enter(struct fuse_server *fs, struct node *dir, const char *name, const struct s
 	if (n->lookups++ == 0)
 		n->refs++;
 	e->nodeid = n->id;
+	pthread_mutex_unlock(&fs->lock);
+	fill_entry(fs, n, st, e);
 	if (got != NULL)
 		*got = n;
 	else
-		node_unref(fs, n);
-	pthread_mutex_unlock(&fs->lock);
-	fill_entry(fs, st, e);
+		node_put(fs, n);
 	return (0);
 }
 
@@ -930,8 +969,10 @@ reply_attr(struct request *r, const struct stat *st)
 {
 	struct attr_out *o = reply(r, sizeof(*o));
 
-	o->valid = r->fs->opt.cache_ms / 1000;
-	o->nsec = r->fs->opt.cache_ms % 1000 * 1000000;
+	unsigned ms = holds(r->fs, r->node, st);
+
+	o->valid = ms / 1000;
+	o->nsec = ms % 1000 * 1000000;
 	fill_attr(r->fs, st, &o->attr);
 	return (0);
 }
@@ -1049,7 +1090,7 @@ lookup_dots(struct request *r, bool up)
 			n->refs++;
 		pthread_mutex_unlock(&fs->lock);
 		o->nodeid = n->id;
-		fill_entry(fs, &st, o);
+		fill_entry(fs, n, &st, o);
 	}
 	node_put(fs, n);
 	return (e);
@@ -2208,7 +2249,7 @@ fuse_server_alike(struct fuse_server *fs, const char *path, void (*tell)(void *,
 }
 
 enum fuse_stale
-fuse_server_stale(struct fuse_server *fs, const char *path)
+fuse_server_stale(struct fuse_server *fs, const char *path, unsigned *wait)
 {
 	enum fuse_stale what = FUSE_STALE_NAME;
 	struct place *p;
@@ -2230,6 +2271,13 @@ fuse_server_stale(struct fuse_server *fs, const char *path)
 		else
 			/* It has one set of contents for each number that we give a file. */
 			node_lose(n);
+	}
+	if (what != FUSE_STALE_NOTHING) {
+		uint64_t now = now_ms();
+
+		if (n->held_until > now)
+			*wait = MAX(*wait, (unsigned)(n->held_until - now));
+		n->ask_until = MAX(n->held_until, now) + STILL_ASKS;
 	}
 	if (what == FUSE_STALE_NAME && !p->forget) {
 		p->forget = true;

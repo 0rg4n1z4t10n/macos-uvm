@@ -31,6 +31,8 @@
 #define VTFS_QUEUES 2
 #define VTFS_WORKERS 4
 #define VTFS_CACHE_MS 100
+/* What macOS makes of less than a second is none. */
+#define VTFS_HOLD_MS 1000
 
 struct vtfs_config {
 	char tag[36];
@@ -176,7 +178,7 @@ vtfs_number(const char *s, uint32_t *out)
 static int
 vtfs_options(char *opts, struct fuse_options *o, const char **tag, const char **path)
 {
-	uint32_t cache = VTFS_CACHE_MS;
+	uint32_t cache = VTFS_CACHE_MS, hold = VTFS_HOLD_MS;
 	char *word;
 
 	*tag = *path = NULL;
@@ -192,12 +194,14 @@ vtfs_options(char *opts, struct fuse_options *o, const char **tag, const char **
 			*tag = word + 4;
 		else if (!(strncmp(word, "uid=", 4) == 0 && vtfs_number(word + 4, &o->uid) == 0) &&
 		    !(strncmp(word, "gid=", 4) == 0 && vtfs_number(word + 4, &o->gid) == 0) &&
-		    !(strncmp(word, "cache=", 6) == 0 && vtfs_number(word + 6, &cache) == 0)) {
+		    !(strncmp(word, "cache=", 6) == 0 && vtfs_number(word + 6, &cache) == 0) &&
+		    !(strncmp(word, "hold=", 5) == 0 && vtfs_number(word + 5, &hold) == 0)) {
 			fprintf(stderr, "virtio-fs: unknown option '%s'\n", word);
 			return (-1);
 		}
 	}
 	o->cache_ms = cache;
+	o->hold_ms = hold;
 	if (*path == NULL || **path == '\0' || *tag == NULL || **tag == '\0' ||
 	    strlen(*tag) > sizeof(((struct vtfs_config *)0)->tag)) {
 		fprintf(stderr, "virtio-fs: expected tag=TAG,path=FOLDER, with at most 36 bytes for the tag\n");

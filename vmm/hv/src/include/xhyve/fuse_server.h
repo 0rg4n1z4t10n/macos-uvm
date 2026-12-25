@@ -18,6 +18,7 @@ struct fuse_options {
 	bool trace;		/* each request on stderr */
 	uint32_t uid, gid;	/* who owns the host user's files in the guest */
 	unsigned cache_ms;	/* how long the guest may go without asking again */
+	unsigned hold_ms;	/* the same for the size and times of a file, if the guest never looks and so has to be told of changes */
 	/* Called when a guest introduces itself that keeps names and contents without ever checking them, as macOS does. */
 	void (*never_looks)(void *arg, uint64_t top_inode);
 	/* Called when the guest asks for the file system's size (statfs) after it looked for the name FUSE_SETTLE_NAME in the folder,
@@ -45,10 +46,10 @@ void fuse_server_reset(struct fuse_server *fs);
 /*
  * After a change on the host: what a guest that never looks should forget of a path, which is relative to the folder. A file
  * that it doesn't have open gets a new number once its name is looked up again, and so new contents, too. From now on the server
- * says of what this name led to that it's gone, until then.
+ * says of what this name led to that it's gone, until then. WAIT is raised to the ms for which the guest won't ask about it yet.
  */
 enum fuse_stale { FUSE_STALE_NOTHING, FUSE_STALE_NAME, FUSE_STALE_CONTENTS };
-enum fuse_stale fuse_server_stale(struct fuse_server *fs, const char *path);
+enum fuse_stale fuse_server_stale(struct fuse_server *fs, const char *path, unsigned *wait);
 /*
  * Closes files that the host has replaced, those whose names were looked up again before the last call: until then a program in
  * the guest may still be on its way from the name to the file. Says whether there are others.

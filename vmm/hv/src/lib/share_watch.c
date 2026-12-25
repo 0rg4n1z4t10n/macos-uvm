@@ -280,7 +280,8 @@ teller(void *arg)
 	pthread_setname_np("folder changes");
 #endif
 	for (;;) {
-		struct paths changed, batch = { 0 }, open = { 0 };
+		struct paths changed, batch = { 0 }, gone = { 0 }, open = { 0 };
+		unsigned held = 0;
 
 		pthread_mutex_lock(&w->mtx);
 		w->done = w->started;
@@ -308,15 +309,11 @@ teller(void *arg)
 		for (size_t i = 0; i < changed.count; i++)
 			fuse_server_alike(w->fs, changed.list[i], add_path, &batch);
 		only_once(&batch);
-		size_t names = 0;
 		double began = seconds();
-		w->in_contents = false;
-		text_begin(w);
 		for (size_t i = 0; i < batch.count; i++)
-			switch (fuse_server_stale(w->fs, batch.list[i])) {
+			switch (fuse_server_stale(w->fs, batch.list[i], &held)) {
 			case FUSE_STALE_NAME:
-				text_add(w, batch.list[i]);
-				names++;
+				add_path(&gone, batch.list[i]);
 				break;
 			case FUSE_STALE_CONTENTS:
 				add_path(&open, batch.list[i]);
@@ -324,6 +321,12 @@ teller(void *arg)
 			case FUSE_STALE_NOTHING:
 				break;
 			}
+		if (held > 0)
+			usleep(held * 1000);
+		w->in_contents = false;
+		text_begin(w);
+		for (size_t i = 0; i < gone.count; i++)
+			text_add(w, gone.list[i]);
 		text_send(w);
 		w->in_contents = true;
 		text_begin(w);
@@ -331,10 +334,11 @@ teller(void *arg)
 			text_add(w, open.list[i]);
 		text_send(w);
 		if (trace != NULL && *trace != '\0' && *trace != '0')
-			fprintf(stderr, "uvm-vmm: fs changes: %zu paths, %zu names and %zu contents passed on in %.1f ms\r\n", changed.count, names,
+			fprintf(stderr, "uvm-vmm: fs changes: %zu paths, %zu names and %zu contents passed on in %.1f ms\r\n", changed.count, gone.count,
 				open.count, (seconds() - began) * 1000);
 		paths_clear(&changed);
 		paths_clear(&batch);
+		paths_clear(&gone);
 		paths_clear(&open);
 		left = true;
 	}

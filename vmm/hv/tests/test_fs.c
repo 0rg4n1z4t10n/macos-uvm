@@ -1159,6 +1159,41 @@ test_watch(void)
 	free(g);
 }
 
+static uint64_t
+attr_valid(struct guest *g, uint64_t node)
+{
+	CHECK(call(g, GETATTR, node, NULL, 0, NULL, 0) == 0);
+	return (REPLY(g, struct fattr_out)->valid);
+}
+
+static void
+test_hold(void)
+{
+	struct finit mac = { 7, 36, 16384, 0x60000000 };
+	struct fuse_options o = { .cache_ms = 100, .hold_ms = 1000 };
+	struct fuse_server *fs = fuse_server_open(top, &o);
+	struct guest *g = guest_on(fs);
+	unsigned wait = 0;
+	uint64_t d, f;
+
+	CHECK(call(g, INIT, 0, &mac, sizeof(mac), NULL, 0) == 0);
+	host_file("f", "x");
+	CHECK(mkdir(host("d"), 0755) == 0);
+	CHECK((d = look(g, 1, "d")) != 0 && attr_valid(g, d) == 0 && attr_valid(g, 1) == 0);
+	CHECK((f = look(g, 1, "f")) != 0 && attr_valid(g, f) == 1);
+	CHECK(fuse_server_stale(fs, "d", &wait) == FUSE_STALE_NOTHING && fuse_server_stale(fs, "never", &wait) == FUSE_STALE_NOTHING && wait == 0);
+
+	/* A change on the host: the guest has to look again as soon as what it was told no longer holds. */
+	CHECK(fuse_server_stale(fs, "f", &wait) == FUSE_STALE_NAME && wait > 500 && wait <= 1000);
+	CHECK(call(g, GETATTR, f, NULL, 0, NULL, 0) == ENOENT && (f = look(g, 1, "f")) != 0 && attr_valid(g, f) == 1);
+
+	/* Two names, or two ways to one */
+	CHECK(look(g, 1, "f") == f && attr_valid(g, f) == 0);
+	host_file("a", "x");
+	CHECK(link(host("a"), host("b")) == 0 && (f = look(g, 1, "a")) != 0 && attr_valid(g, f) == 0);
+	free(g);
+}
+
 int
 main(void)
 {
@@ -1180,6 +1215,7 @@ main(void)
 	FOLDER(test_threads);
 	FOLDER(test_options);
 	FOLDER(test_watch);
+	FOLDER(test_hold);
 
 	folder_new();
 	pattern(9, 0, data, sizeof(data));
