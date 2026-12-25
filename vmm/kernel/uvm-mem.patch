@@ -359,7 +359,7 @@ index 1c3a8b78..ee96c915 100644
  void vmm_mem_free(uint64_t gpa, size_t size, void *object);
  void vmm_mem_protect(uint64_t gpa, size_t size);
 diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
-index d2a19d94..ebe550f9 100644
+index d2a19d94..c2ffeed1 100644
 --- a/vmm/hv/src/lib/firmware/kcboot.c
 +++ b/vmm/hv/src/lib/firmware/kcboot.c
 @@ -39,6 +39,7 @@
@@ -370,14 +370,36 @@ index d2a19d94..ebe550f9 100644
  #include <xhyve/firmware/kcboot.h>
  #include <xhyve/firmware/kcprep.h>
  #include <xhyve/firmware/kctrim.h>
-@@ -1222,6 +1223,7 @@ watch(const uint8_t *kc, size_t kc_size, const char *names)
+@@ -1218,14 +1219,21 @@ watch(const uint8_t *kc, size_t kc_size, const char *names)
+ 		pthread_detach(thread);
+ }
+ 
++static uint64_t copy_us[2];
++
+ /* The rest of the segment stays as it is: the VM's memory is new, so it's zero. */
  static void
  load_segment(int fd, uint64_t vmaddr, uint64_t fileoff, uint64_t filesize)
  {
++	double before = seconds();
 +	vmm_mem_use(vmaddr - KERNEL_BASE, filesize, true);
++	double have = seconds();
  	if (pread(fd, gpa(vmaddr - KERNEL_BASE), filesize, (off_t)fileoff) != (ssize_t)filesize) {
  		fprintf(stderr, "kcboot: %s ends early\n", config.kc);
  		exit(1);
+ 	}
++	__atomic_fetch_add(&copy_us[0], (uint64_t)((have - before) * 1e6), __ATOMIC_RELAXED);
++	__atomic_fetch_add(&copy_us[1], (uint64_t)((seconds() - have) * 1e6), __ATOMIC_RELAXED);
+ }
+ 
+ /* Most of the time goes into the host's page faults on new memory, which several threads can take at once. */
+@@ -1462,6 +1470,7 @@ kcboot(void)
+ 	for (int i = 0; i < COPY_THREADS; i++)
+ 		if (copier[i] != 0)
+ 			pthread_join(copier[i], NULL);
++	fprintf(stderr, "kcboot: %.0f ms for memory and %.0f ms for the file, all threads together\n", (double)copy_us[0] / 1e3, (double)copy_us[1] / 1e3);
+ 	/* UVM_VMM_LINKEDIT=0 leaves __LINKEDIT out, so the kernel has nothing to free there. */
+ 	if (link_size != 0) {
+ 		const char *why = "as usual";
 diff --git a/vmm/hv/src/lib/vmm/intel/vmx.c b/vmm/hv/src/lib/vmm/intel/vmx.c
 index 434e3be0..b1c9cf6a 100644
 --- a/vmm/hv/src/lib/vmm/intel/vmx.c
@@ -440,14 +462,16 @@ index d8c9aef3..852b3c32 100644
  	}
 diff --git a/vmm/hv/src/lib/vmm/vmm_keeper.c b/vmm/hv/src/lib/vmm/vmm_keeper.c
 new file mode 100644
-index 00000000..63812cec
+index 00000000..ede4a08c
 --- /dev/null
 +++ b/vmm/hv/src/lib/vmm/vmm_keeper.c
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,93 @@
 +#ifndef __linux__
 +#include <pthread.h>
 +#include <stdbool.h>
++#include <stdint.h>
 +#include <stdio.h>
++#include <time.h>
 +#include <servers/bootstrap.h>
 +#include <xhyve/vmm/vmm_keeper.h>
 +
@@ -455,9 +479,17 @@ index 00000000..63812cec
 +static mach_port_t had[KEEPER_MOST];
 +static unsigned nhad;
 +
++/*
++ * A VM waits for uvm-mem half a second in all, then goes on with plain memory: uvm-mem may be stopped, or the Mac too busy to run it. An answer
++ * within SOON doesn't count. For 64 MB, what one answer brings, plain memory costs more than a second on a Mac that is a VM itself.
++ */
++#define PATIENCE 500
++#define SOON 20
++
 +static void
 +ask(void)
 +{
++	static unsigned waited;
 +	static mach_port_t keeper, reply;
 +	static bool over;
 +	static unsigned given;
@@ -466,6 +498,7 @@ index 00000000..63812cec
 +		mach_msg_trailer_t trailer;
 +	} m = { 0 };
 +	kern_return_t kr = KERN_SUCCESS;
++	uint64_t began = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
 +
 +	if (nhad != 0 || over)
 +		return;
@@ -480,8 +513,8 @@ index 00000000..63812cec
 +		m.answer.header.msgh_remote_port = keeper;
 +		m.answer.header.msgh_local_port = reply;
 +		m.answer.header.msgh_id = KEEPER_ASK;
-+		kr = mach_msg(&m.answer.header, MACH_SEND_MSG | MACH_RCV_MSG | MACH_SEND_TIMEOUT | MACH_RCV_TIMEOUT, sizeof(mach_msg_header_t), sizeof(m), reply, 1000,
-+		    MACH_PORT_NULL);
++		kr = mach_msg(&m.answer.header, MACH_SEND_MSG | MACH_RCV_MSG | MACH_SEND_TIMEOUT | MACH_RCV_TIMEOUT, sizeof(mach_msg_header_t), sizeof(m), reply,
++		    PATIENCE - waited, MACH_PORT_NULL);
 +	}
 +	if (kr == KERN_SUCCESS && (m.answer.header.msgh_bits & MACH_MSGH_BITS_COMPLEX) != 0 && m.answer.body.msgh_descriptor_count <= KEEPER_MOST &&
 +	    m.answer.header.msgh_size == KEEPER_ANSWER(m.answer.body.msgh_descriptor_count))
@@ -489,7 +522,12 @@ index 00000000..63812cec
 +			if (m.answer.block[i].type == MACH_MSG_PORT_DESCRIPTOR && m.answer.block[i].name != MACH_PORT_NULL)
 +				had[nhad++] = m.answer.block[i].name;
 +	given += nhad;
-+	if (nhad == 0) {
++	unsigned ms = (unsigned)((clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - began) / 1000000);
++	if (ms > SOON) {
++		waited = ms < PATIENCE - waited ? waited + ms : PATIENCE;
++		fprintf(stderr, "uvm-vmm: uvm-mem took %u ms to answer\n", ms);
++	}
++	if (nhad == 0 || waited == PATIENCE) {
 +		over = true;
 +		fprintf(stderr, "uvm-vmm: %s uvm-mem after %u MB (0x%x), plain memory from here on\n", given != 0 ? "no more memory from" : "no memory from",
 +		    given * (unsigned)(KEEPER_BLOCK >> 20), (unsigned)kr);
@@ -845,7 +883,7 @@ index 00000000..ddd90e8f
 +	return bad != 0 || most == 0;
 +}
 diff --git a/vmm/hv/tests/run.sh b/vmm/hv/tests/run.sh
-index e96cfddb..efc518b4 100755
+index e96cfddb..141e8de2 100755
 --- a/vmm/hv/tests/run.sh
 +++ b/vmm/hv/tests/run.sh
 @@ -20,7 +20,7 @@ warn="-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare"
@@ -853,30 +891,58 @@ index e96cfddb..efc518b4 100755
  vmm_warn="-w"
  inc="-I$here/shim -I$hv/linux/include -isystem $hv/src/include"
 -units=${UNITS:-"vsock publish console block map ahci callout chips mevent uart board insn vmx kcprep ready net_vmnet net_tap"}
-+units=${UNITS:-"vsock publish console block map ahci callout chips mevent uart board insn vmx kcprep ready blocks net_vmnet net_tap"}
++units=${UNITS:-"vsock publish console block map ahci callout chips mevent uart board insn vmx kcprep ready blocks keeper net_vmnet net_tap"}
  targets="virtio_blk virtio_rnd virtio_net virtio_console virtio_sock ahci_hd ahci_cd board chipset insn"
  
  sources() {
-@@ -37,6 +37,7 @@ sources() {
+@@ -37,6 +37,8 @@ sources() {
      test_block) t="testvm.c test_block.c"; v="$virtio pci_virtio_block.c block_if.c block_map.c md5c.c"; d="" ;;
      test_kcprep) t="test_kcprep.c"; v="firmware/kcprep.c"; d="" ;;
      test_ready) t="test_ready.c"; v="firmware/ready.c"; d="" ;;
 +    test_blocks) t="test_blocks.c"; v=""; d="-I$here/shim-mach -I$hv/src/include -Wno-unused-function" ;;
++    test_keeper) t="test_keeper.c"; v=""; d="-I$here/shim-mach -I$hv/src/include" ;;
      test_map) t="test_map.c"; v="block_map.c"; d="" ;;
      test_ahci) t="testvm.c test_ahci.c"; v="pci_ahci.c block_if.c block_map.c md5c.c"; d="" ;;
      test_board) t="board.c test_board.c"; v="$board"; d="" ;;
 diff --git a/vmm/hv/tests/shim-mach/mach/mach.h b/vmm/hv/tests/shim-mach/mach/mach.h
 new file mode 100644
-index 00000000..9a232ceb
+index 00000000..81343bd3
 --- /dev/null
 +++ b/vmm/hv/tests/shim-mach/mach/mach.h
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,26 @@
 +#pragma once
 +#include <mach/mach_vm.h>
++#ifndef KERN_SUCCESS
++#define KERN_SUCCESS 0
++#endif
 +#define KERN_FAILURE 5
 +#define mach_task_self() 0
-+typedef struct { int unused; } mach_msg_header_t, mach_msg_body_t, mach_msg_port_descriptor_t;
++typedef unsigned mach_msg_size_t;
++typedef struct { unsigned msgh_bits; mach_msg_size_t msgh_size; mach_port_t msgh_remote_port, msgh_local_port, msgh_voucher_port; int msgh_id; } mach_msg_header_t;
++typedef struct { mach_msg_size_t msgh_descriptor_count; } mach_msg_body_t;
++typedef struct { mach_port_t name; mach_msg_size_t pad; unsigned pad2 : 16, disposition : 8, type : 8; } mach_msg_port_descriptor_t;
++typedef struct { unsigned type; mach_msg_size_t size; } mach_msg_trailer_t;
++#define MACH_MSGH_BITS_COMPLEX 0x80000000u
++#define MACH_MSGH_BITS(remote, local) ((remote) | (local) << 8)
++#define MACH_MSG_TYPE_COPY_SEND 19
++#define MACH_MSG_TYPE_MAKE_SEND_ONCE 21
++#define MACH_MSG_PORT_DESCRIPTOR 0
++#define MACH_SEND_MSG 1
++#define MACH_RCV_MSG 2
++#define MACH_SEND_TIMEOUT 0x10
++#define MACH_RCV_TIMEOUT 0x100
++#define MACH_RCV_TIMED_OUT 0x10004003
++#define MACH_PORT_RIGHT_RECEIVE 1
++int mach_port_allocate(int task, int right, mach_port_t *name);
 +int mach_port_deallocate(int task, mach_port_t name);
++kern_return_t mach_msg(mach_msg_header_t *m, int option, mach_msg_size_t send, mach_msg_size_t receive, mach_port_t from, unsigned timeout, mach_port_t notify);
+diff --git a/vmm/hv/tests/shim-mach/servers/bootstrap.h b/vmm/hv/tests/shim-mach/servers/bootstrap.h
+new file mode 100644
+index 00000000..cd0ee5a3
+--- /dev/null
++++ b/vmm/hv/tests/shim-mach/servers/bootstrap.h
+@@ -0,0 +1 @@
++#include "../../../linux-check/include/servers/bootstrap.h"
 diff --git a/vmm/hv/tests/shim/mach/mach_vm.h b/vmm/hv/tests/shim/mach/mach_vm.h
 new file mode 100644
 index 00000000..d9ff9cab
@@ -1044,6 +1110,109 @@ index 00000000..0dc614b1
 +		if (fork() == 0) {
 +			setenv(i == 0 ? "UVM_VMM_MEM_CHECK" : "NOTHING_THERE", "1", 1);
 +			execv(argv[0], argv);
++		}
++		CHECK(wait(&status) > 0 && status == 0);
++	}
++	return 0;
++}
+diff --git a/vmm/hv/tests/test_keeper.c b/vmm/hv/tests/test_keeper.c
+new file mode 100644
+index 00000000..5afc7a18
+--- /dev/null
++++ b/vmm/hv/tests/test_keeper.c
+@@ -0,0 +1,97 @@
++/* vmm/vmm_keeper.c: how long a VM waits for uvm-mem, and what it does with its answers. */
++#include "check.h"
++#include <stdlib.h>
++#include <string.h>
++#include <sys/wait.h>
++#include <unistd.h>
++#include <mach/mach.h>
++#undef __linux__
++#define CLOCK_UPTIME_RAW 0
++static uint64_t now;
++#define clock_gettime_nsec_np(c) now
++#include "../src/lib/vmm/vmm_keeper.c"
++
++mach_port_t bootstrap_port;
++static bool there = true;
++static unsigned takes, blocks, asked;
++
++int bootstrap_look_up(mach_port_t bp, const char *name, mach_port_t *service) { (void)bp; (void)name; *service = 7; return there ? 0 : 1102; }
++int mach_port_allocate(int task, int right, mach_port_t *name) { (void)task; (void)right; *name = 8; return 0; }
++
++kern_return_t
++mach_msg(mach_msg_header_t *m, int option, mach_msg_size_t send, mach_msg_size_t receive, mach_port_t from, unsigned timeout, mach_port_t notify)
++{
++	struct keeper_answer *a = (struct keeper_answer *)m;
++	unsigned n = blocks < KEEPER_MOST ? blocks : KEEPER_MOST;
++
++	(void)option; (void)notify;
++	CHECK(m->msgh_id == KEEPER_ASK && m->msgh_remote_port == 7 && send == sizeof(*m) && receive > sizeof(*a) && from == 8 && timeout > 0 && timeout <= 500);
++	asked++;
++	now += (takes < timeout ? takes : timeout) * 1000000ull;
++	if (takes >= timeout)
++		return MACH_RCV_TIMED_OUT;
++	memset(a, 0, sizeof(*a));
++	a->header.msgh_bits = n != 0 ? MACH_MSGH_BITS_COMPLEX : 0;
++	a->header.msgh_size = n != 0 ? KEEPER_ANSWER(n) : sizeof(*m);
++	a->body.msgh_descriptor_count = n;
++	for (unsigned i = 0; i < n; i++)
++		a->block[i].name = (int)(1000 + blocks--);
++	return 0;
++}
++
++static unsigned
++take_all(void)
++{
++	unsigned n = 0;
++
++	while (vmm_keeper_block() != MACH_PORT_NULL)
++		n++;
++	CHECK(vmm_keeper_block() == MACH_PORT_NULL && !vmm_keeper_there());
++	return n;
++}
++
++/* Each case in a process of its own: a VM asks one uvm-mem for all its life. */
++static void
++scenario(int which)
++{
++	switch (which) {
++	case 0:	/* quick answers don't add up */
++		blocks = 32 * 100 + 5, takes = 20;
++		CHECK(vmm_keeper_there() && take_all() == 32 * 100 + 5 && asked == 102);
++		break;
++	case 1:	/* never answers */
++		blocks = 100, takes = 100000;
++		CHECK(!vmm_keeper_there() && take_all() == 0 && asked == 1 && now == 500 * 1000000ull);
++		break;
++	case 2:	/* slow each time: what came is used, and the wait ends */
++		blocks = 1000, takes = 200;
++		CHECK(take_all() == 64 && asked == 3 && now == 500 * 1000000ull);
++		break;
++	case 3:	/* stops answering while the VM runs */
++		blocks = 1000;
++		for (int i = 0; i < 32; i++)
++			CHECK(vmm_keeper_block() != MACH_PORT_NULL);
++		takes = 100000;
++		CHECK(take_all() == 0 && asked == 2 && now == 500 * 1000000ull);
++		break;
++	case 4:	/* isn't there */
++		there = false;
++		CHECK(!vmm_keeper_there() && take_all() == 0 && asked == 0);
++		break;
++	}
++}
++
++int
++main(void)
++{
++	for (int i = 0; i < 5; i++) {
++		int status;
++
++		if (fork() == 0) {
++			scenario(i);
++			exit(0);
 +		}
 +		CHECK(wait(&status) > 0 && status == 0);
 +	}

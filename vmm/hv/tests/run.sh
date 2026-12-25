@@ -20,7 +20,7 @@ warn="-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare"
 # The VMM's own Makefile leaves these off too.
 vmm_warn="-w"
 inc="-I$here/shim -I$hv/linux/include -isystem $hv/src/include"
-units=${UNITS:-"vsock console block map ahci callout chips mevent uart board insn vmx kcprep kcsym kcclock ready blocks net_vmnet net_tap"}
+units=${UNITS:-"vsock console block map ahci callout chips mevent uart board insn vmx kcprep kcsym kcclock ready blocks keeper net_vmnet net_tap"}
 targets="virtio_blk virtio_rnd virtio_net virtio_console virtio_sock ahci_hd ahci_cd board chipset insn"
 
 sources() {
@@ -39,6 +39,7 @@ sources() {
     test_kcclock) t="test_kcclock.c"; v="firmware/kcclock.c"; d=""; lib=-no-pie ;;
     test_ready) t="test_ready.c"; v="firmware/ready.c"; d="" ;;
     test_blocks) t="test_blocks.c"; v=""; d="-I$here/shim-mach -I$hv/src/include -Wno-unused-function" ;;
+    test_keeper) t="test_keeper.c"; v=""; d="-I$here/shim-mach -I$hv/src/include" ;;
     test_map) t="test_map.c"; v="block_map.c"; d="" ;;
     test_ahci) t="testvm.c test_ahci.c"; v="pci_ahci.c block_if.c block_map.c md5c.c"; d="" ;;
     test_board) t="board.c test_board.c"; v="$board"; d="" ;;

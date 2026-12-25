@@ -178,13 +178,16 @@ kill_rounds() {
   done
   keeper 0
 }
-# keeper_gone: a start without uvm-mem, and a VM whose uvm-mem ends while it runs: both have to go on with plain memory.
+# keeper_gone: a start without uvm-mem, a VM whose uvm-mem ends while it runs, and one whose uvm-mem is stopped and never answers: all have to go on with plain
+# memory, the last after half a second.
 keeper_gone() {
   local d=vm-hfs-new+kept-q2 uc; uc=(sudo python3 "$B/uvmctl.py" --vsock "$d")
   keeper 0; try new+kept q1; echo "GONE q1: $(grep -c "no memory from uvm-mem" "$main/log/vmm-new+kept-q1.txt") says that there is none" | tee -a log/rows.txt
   keeper 1024; ( export HELD=1; try new+kept q2 ); "${uc[@]}" put -m 755 "$W/vmm/guest/build/memnow" /tmp/memnow
   "${uc[@]}" exec --timeout 200 -- /tmp/memnow 200; keeper 0; echo "GONE q2: $("${uc[@]}" exec --timeout 200 -- /tmp/memnow 600 2>&1 | tail -1); $(grep "more memory from" "$d/vmm.err")" | tee -a log/rows.txt
   down hfs-new+kept-q2
+  keeper 512; sudo pkill -STOP -x uvm-mem; try new+kept q3; sudo pkill -CONT -x uvm-mem; keeper 0
+  echo "GONE q3: $(grep -h "to answer\|memory from" "$main/log/vmm-new+kept-q3.txt" | paste -sd";" -)" | tee -a log/rows.txt
 }
 vm_fill() { # TURN HOW KEEPER BEFORE
   local d=vm-hfs-new+kept-$1 done uc; uc=(sudo python3 "$B/uvmctl.py" --vsock "$d")
