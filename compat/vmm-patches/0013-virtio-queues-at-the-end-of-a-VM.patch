@@ -1,10 +1,9 @@
-From c04be6b5faf932a96e59d095cd8c7cd3b92cb20a Mon Sep 17 00:00:00 2001
+From aa3551bf8fa495b4e0b9f25efeaeed8a7911ac1c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 07:32:48 +0000
-Subject: [PATCH] virtio: the state of every device's queues at the end of a VM
- (UVM_VMM_VIRTIO_LOG=1)
+Date: Fri, 25 Dec 2026 07:56:09 +0000
+Subject: [PATCH 6/6] virtio: the state of every device's queues at the end of
+ a VM
 
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  vmm/hv/src/hyperkit.c             |  2 ++
  vmm/hv/src/include/xhyve/virtio.h |  3 +++
@@ -12,7 +11,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  3 files changed, 46 insertions(+)
 
 diff --git a/vmm/hv/src/hyperkit.c b/vmm/hv/src/hyperkit.c
-index d125dd8a..6dfadd21 100644
+index 07b0699b..1f469e4e 100644
 --- a/vmm/hv/src/hyperkit.c
 +++ b/vmm/hv/src/hyperkit.c
 @@ -64,6 +64,7 @@
@@ -23,7 +22,7 @@ index d125dd8a..6dfadd21 100644
  #include <xhyve/pci_irq.h>
  #include <xhyve/pci_lpc.h>
  #include <xhyve/smbiostbl.h>
-@@ -1232,6 +1233,7 @@ main(int argc, char *argv[])
+@@ -1260,6 +1261,7 @@ main(int argc, char *argv[])
  	dispatch_source_t sigquit_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGQUIT, 0, dispatch_get_global_queue(0, 0));
  	dispatch_source_set_event_handler(sigquit_source, ^{
  			fprintf(stderr, "uvm-vmm: power off (SIGQUIT)\n");

@@ -5,8 +5,8 @@ set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd); v=$1
 . "$here/unpack-recovery.sh"
 grep -A1 -E "ProductVersion<|ProductBuildVersion<" "$root/System/Library/CoreServices/SystemVersion.plist" | grep string
-(cd "$here/../.." && git apply --include=vmm/tools/unpack-kernel.py compat/vmm-patches/0003-*.patch) || exit 1
-kernel=$(python3 -I "$here/find-kernel.py" "$root") && python3 -I "$here/../../vmm/tools/unpack-kernel.py" "$kernel" kernel.raw
+git -C "$here" fetch -q --no-tags --depth 1 origin "$(cat "$here/../vmm-ref")" && git -C "$here" show FETCH_HEAD:vmm/tools/unpack-kernel.py > unpack-kernel.py || exit 1
+kernel=$(python3 -I "$here/find-kernel.py" "$root") && python3 -I unpack-kernel.py "$kernel" kernel.raw
 for id in com.apple.driver.AppleIntel8254XEthernet com.apple.driver.AppleAHCIPort com.apple.iokit.IOAHCIBlockStorage com.apple.driver.Apple16X50Serial \
   com.apple.driver.AppleVirtIO com.apple.filesystems.hfs.kext com.apple.filesystems.apfs com.apple.driver.AppleACPIPlatform com.apple.iokit.IONetworkingFamily; do
   in=no; [ -f kernel.raw ] && grep -aq "<string[^>]*>$id</string>" kernel.raw && in=yes

@@ -1,17 +1,16 @@
-From e588b71a69d7c15aa91a504eecff0fa5a60c98a9 Mon Sep 17 00:00:00 2001
+From 1af7e3668794e4c2376304a08a7d5c5662345b1e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 07:19:48 +0000
-Subject: [PATCH] direct-boot.sh: MSIX=1, and virtio devices with a pin alone
- (UVM_VMM_VIRTIO_MSI=0)
+Date: Fri, 25 Dec 2026 07:56:09 +0000
+Subject: [PATCH 5/6] direct-boot.sh: MSIX=1, and virtio devices with a pin
+ alone
 
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  vmm/ci/direct-boot.sh   | 5 +++--
  vmm/hv/src/lib/virtio.c | 6 ++++--
  2 files changed, 7 insertions(+), 4 deletions(-)
 
 diff --git a/vmm/ci/direct-boot.sh b/vmm/ci/direct-boot.sh
-index 19169cd9..a02d61da 100755
+index 6b6372ae..b49b73ce 100755
 --- a/vmm/ci/direct-boot.sh
 +++ b/vmm/ci/direct-boot.sh
 @@ -16,7 +16,7 @@
@@ -23,7 +22,7 @@ index 19169cd9..a02d61da 100755
  # A base of macOS 10.x (image.json beside it says so; base-spec.sh made it, boot.kc is from tools/unpack-kernel.py) starts otherwise: on a copy of
  # its own, VMDIR/disk.img, new at each start, as the guest writes to it; disks at ahci-hd; NETDEV (e1000; virtio-net from 10.15 on); no vsock but
  # LINE=1, a disk that carries the agent's stream (guest/agent_line.c; uvmctl.py --vsock VMDIR finds it); of the changes to the kernel only
-@@ -116,7 +116,8 @@ onevm
+@@ -115,7 +115,8 @@ onevm
  asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env="$(env | sed -n 's/^\(UVM_[A-Z0-9_]*\)=.*/\1/p' | paste -sd, -)")
  mkdir -p vsock; rm -f vsock/line
  if [ "${LINE:-}" = 1 ]; then python3 "$here/uvmctl.py" line vsock/line; bootargs+=" uvm.line=disk"; fi

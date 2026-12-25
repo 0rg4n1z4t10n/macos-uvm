@@ -1,13 +1,8 @@
-From d8d92881a38c4bfb309c599e03f6986ca9d1558f Mon Sep 17 00:00:00 2001
+From 56a25abb40321c514f85dae9702d7061d20bf8c0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 18:30:51 +0000
-Subject: [PATCH 1/2] uvm-vmm: e1000 network card (Intel 82545EM) on vmnet
+Date: Fri, 25 Dec 2026 07:56:08 +0000
+Subject: [PATCH 1/6] uvm-vmm: e1000 network card (Intel 82545EM) on vmnet
 
-Port of bhyve's 82545 emulation. Mac OS X 10.4 to macOS 14 have Apple's
-driver for this card built in; virtio-net only works from macOS 11 on.
-'-s N,e1000'; vmnet needs root or the com.apple.vm.networking entitlement.
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  vmm/hv/src/include/xhyve/net_vmnet.h          |   20 +
  .../src/include/xhyve/support/e1000_defines.h | 1616 +++++++++++
@@ -25,7 +20,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 
 diff --git a/vmm/hv/src/include/xhyve/net_vmnet.h b/vmm/hv/src/include/xhyve/net_vmnet.h
 new file mode 100644
-index 0000000..5293f26
+index 00000000..5293f26f
 --- /dev/null
 +++ b/vmm/hv/src/include/xhyve/net_vmnet.h
 @@ -0,0 +1,20 @@
@@ -51,7 +46,7 @@ index 0000000..5293f26
 +ssize_t net_vmnet_discard(struct net_vmnet *n);
 diff --git a/vmm/hv/src/include/xhyve/support/e1000_defines.h b/vmm/hv/src/include/xhyve/support/e1000_defines.h
 new file mode 100644
-index 0000000..050b244
+index 00000000..050b2446
 --- /dev/null
 +++ b/vmm/hv/src/include/xhyve/support/e1000_defines.h
 @@ -0,0 +1,1616 @@
@@ -1673,7 +1668,7 @@ index 0000000..050b244
 +#endif /* _E1000_DEFINES_H_ */
 diff --git a/vmm/hv/src/include/xhyve/support/e1000_regs.h b/vmm/hv/src/include/xhyve/support/e1000_regs.h
 new file mode 100644
-index 0000000..b70fc4a
+index 00000000..b70fc4aa
 --- /dev/null
 +++ b/vmm/hv/src/include/xhyve/support/e1000_regs.h
 @@ -0,0 +1,752 @@
@@ -2431,7 +2426,7 @@ index 0000000..b70fc4a
 +#endif
 diff --git a/vmm/hv/src/include/xhyve/support/mii.h b/vmm/hv/src/include/xhyve/support/mii.h
 new file mode 100644
-index 0000000..37545e6
+index 00000000..37545e61
 --- /dev/null
 +++ b/vmm/hv/src/include/xhyve/support/mii.h
 @@ -0,0 +1,239 @@
@@ -2676,7 +2671,7 @@ index 0000000..37545e6
 +#endif /* _DEV_MII_MII_H_ */
 diff --git a/vmm/hv/src/lib/net_vmnet.c b/vmm/hv/src/lib/net_vmnet.c
 new file mode 100644
-index 0000000..1fa3e2c
+index 00000000..1fa3e2c2
 --- /dev/null
 +++ b/vmm/hv/src/lib/net_vmnet.c
 @@ -0,0 +1,107 @@
@@ -2789,7 +2784,7 @@ index 0000000..1fa3e2c
 +}
 diff --git a/vmm/hv/src/lib/pci_e82545.c b/vmm/hv/src/lib/pci_e82545.c
 new file mode 100644
-index 0000000..18ef55e
+index 00000000..18ef55ed
 --- /dev/null
 +++ b/vmm/hv/src/lib/pci_e82545.c
 @@ -0,0 +1,2413 @@

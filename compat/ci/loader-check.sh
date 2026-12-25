@@ -8,7 +8,7 @@ here=$(cd "$(dirname "$0")" && pwd); v=$1; repo=$here/../..; failed=0
 git -C "$repo" fetch -q --no-tags --depth 1 origin "$(cat "$here/../vmm-ref")" || exit 1
 src=$(mktemp -d)
 git -C "$repo" worktree add -q --detach "$src/vmm" FETCH_HEAD || exit 1
-git -C "$src/vmm" apply --index "$here"/../vmm-patches/000[3-8]-*.patch || exit 1
+git -C "$src/vmm" apply --index "$here"/../vmm-patches/{0001,0009,00[1-9][0-9]}-*.patch || exit 1
 echo "loader: $(cat "$here/../vmm-ref") with our patches"
 hv=$src/vmm/vmm/hv
 cc -std=gnu11 -w -g -D_GNU_SOURCE -fsanitize=address,undefined -fno-sanitize=alignment -include "$hv/linux/include/compat.h" -I"$hv/linux/include" \

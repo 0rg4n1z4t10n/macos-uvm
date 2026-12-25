@@ -1,13 +1,9 @@
-From 8a7ed4e8c96ea646feef9d7f512fdc0f49605020 Mon Sep 17 00:00:00 2001
+From dfe1b703d38afcd3e1143d1d71d8695dde255cd9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 06:39:23 +0000
-Subject: [PATCH] virtio: the register offset that macOS 12 to 15.0's drivers
- take with plain MSI
+Date: Fri, 25 Dec 2026 07:56:08 +0000
+Subject: [PATCH 4/6] virtio: the register offset that macOS 12 to 15.0's
+ drivers
 
-14.0 and 15.0 stopped in AppleVirtIOBlockStorageDevice::start with a division by zero, 12.0.1 and 13.0 in
-AppleVirtIOSocket::stop after its start had failed. UVM_VMM_VIRTIO_LOG=1 shows what a driver does with the registers.
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  vmm/hv/src/include/xhyve/virtio.h   |  4 +++
  vmm/hv/src/lib/pci_virtio_console.c |  1 +

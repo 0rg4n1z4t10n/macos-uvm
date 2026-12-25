@@ -118,7 +118,7 @@ that kind of file and leave out the collection's address. Entry point, hand-over
 further work. With an HFS+ root, `media=UUID` works everywhere.
 
 **Patches for `vmm/`**, in `compat/vmm-patches`, not merged. They go on top of `claude/project-thread-zzi2w0` at the commit in `compat/vmm-ref`.
-0003 to 0008 are merged there since. What has run on a Mac is under "Results of the fast start".
+0003 to 0008 are merged there and no longer in the folder. What has run on a Mac is under "Results of the fast start".
 
 | Patch | What it does | Why this way | Checked on Linux |
 |---|---|---|---|
