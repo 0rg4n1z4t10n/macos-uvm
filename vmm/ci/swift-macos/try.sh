@@ -78,12 +78,13 @@ for f in foundation/Sources/_FoundationCShims/*.c yams/Sources/CYaml/src/*.c uvm
 done
 echo '.section __TEXT,__info_plist
 .incbin "uvm/Resources/Info.plist"' > c/plist.s
+mkdir -p bin && rm -f bin/*
 program() { # NAME MODULE FILE...: link a program with uvm's core and what that needs
   local name=$1 main=$2; shift 2
   [ -e "modules/$main.stamp" ] || return 0
   python3 "$here/stubs.py" stubs "$main.o" ./*.o c/*.o
-  "${cc[@]}" -o "$name" "$main.o" "$@" -Lstubs -Fstubs -Llib/swift/macosx -Wl,-dead_strip -lswiftCore -lswift_Concurrency -lswift_StringProcessing -framework Foundation -framework CoreFoundation -framework Security -lcompression -lobjc > "$out/link-$name.txt" 2>&1
-  echo "link $name: exit $?"; sort -u "$out/link-$name.txt" | cut -c1-200 | head -50; ls -l "$name"
+  "${cc[@]}" -o "bin/$name" "$main.o" "$@" -Lstubs -Fstubs -Llib/swift/macosx -Wl,-dead_strip -lswiftCore -lswift_Concurrency -lswift_StringProcessing -framework Foundation -framework CoreFoundation -framework Security -lcompression -lobjc > "$out/link-$name.txt" 2>&1
+  echo "link $name: exit $?"; sort -u "$out/link-$name.txt" | cut -c1-200 | head -50; ls -l "bin/$name"
 }
 core=(UVMCore.o Yams.o Crypto.o Security.o Foundation.o FoundationEssentials.o OrderedCollections.o _RopeModule.o InternalCollectionsUtilities.o os.o Darwin.o c/*.o)
 GO_ON=1
@@ -95,3 +96,4 @@ module UVMVirtualization -- uvm/Sources/UVMVirtualization
 module uvm -- uvm/Sources/uvm
 "${cc[@]}" -c c/plist.s -o c/plist.o
 program uvm uvm UVMVirtualization.o ArgumentParser.o ArgumentParserToolInfo.o "${core[@]}" c/plist.o
+cp -R bin "$out/" 2> /dev/null

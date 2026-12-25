@@ -25,6 +25,12 @@ jobs:
           key: swift-library-for-macos-${{ github.run_id }}
           restore-keys: swift-library-for-macos-
       - run: mkdir -p /tmp/out; vmm/ci/swift-macos/try.sh /tmp/out 2>&1 | tee /tmp/out/log.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swift-programs-from-linux
+          path: /tmp/out/bin
+          if-no-files-found: ignore
+          retention-days: 14
       - if: always()
         run: |
           cd /tmp/out && git init -q -b "vmm-logs/swift-macos" && git add '*.txt'
