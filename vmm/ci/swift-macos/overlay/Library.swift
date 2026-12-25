@@ -63,3 +63,5 @@ public var CLOCK_UPTIME_RAW: clockid_t { _CLOCK_UPTIME_RAW }
 public var TIOCGWINSZ: UInt { 0x40087468 }
 public var TIOCSWINSZ: UInt { 0x80087467 }
 public var TIOCSCTTY: UInt { 0x20007461 }
+
+public var environ: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?> { _NSGetEnviron().pointee! }

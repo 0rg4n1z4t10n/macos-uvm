@@ -67,7 +67,7 @@ module Yams -DSWIFT_PACKAGE -- yams/Sources/Yams
 module ArgumentParserToolInfo -- arguments/Sources/ArgumentParserToolInfo
 module ArgumentParser -package-name arguments -- arguments/Sources/ArgumentParser
 SHOW=100
-sed -i -E 's/\((\w+) as NSString\)\.expandingTildeInPath/\1.withHomeForTilde/' uvm/Sources/UVMCore/*.swift
+sed -i -E 's/\((\w+(\[[^]]*\])?) as NSString\)\.expandingTildeInPath/\1.withHomeForTilde/; s/\((\w+(\[[^]]*\])?) as NSString\)\.lastPathComponent/\1.lastPathPart/' uvm/Sources/*/*.swift
 module UVMCore -- uvm/Sources/UVMCore
 
 mkdir -p c && rm -f c/*.o

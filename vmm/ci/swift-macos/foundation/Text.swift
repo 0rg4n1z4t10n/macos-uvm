@@ -145,6 +145,7 @@ public final class NSRegularExpression: @unchecked Sendable {
 }
 
 extension String {
+    public var lastPathPart: String { split(separator: "/").last.map(String.init) ?? (hasPrefix("/") ? "/" : "") }
     public var withHomeForTilde: String {
         guard hasPrefix("~") else { return self }
         let end = firstIndex(of: "/") ?? endIndex, name = self[index(after: startIndex)..<end]
