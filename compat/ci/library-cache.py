@@ -14,7 +14,7 @@ nothing: a header with the places of its three pbzx parts, the last of which hol
 lie whole in it, each says itself how long it is, and the first one names the others by UUID.
 
 Runs on macOS and Linux with nothing but Python 3.8."""
-import argparse, collections, concurrent.futures, hashlib, json, lzma, mmap, os, re, struct, sys, time, urllib.error, urllib.request, zipfile
+import argparse, collections, concurrent.futures, hashlib, json, lzma, mmap, os, re, struct, sys, time, urllib.error, urllib.request, zipfile, zlib
 
 HEAD = 0x200
 
@@ -94,7 +94,7 @@ class Reader:
         parts = []
         while n:
             if self.at == len(self.b):
-                self.b, self.at = next(self.blocks, b""), 0
+                self.b, self.at = next((b for b in self.blocks if b), b""), 0
                 if not self.b:
                     break
             part = self.b[self.at:self.at + n]
@@ -220,14 +220,20 @@ def fields(h):
     return out, data
 
 
-def place(z, remote, name):
-    """Where a stored file of the zip lies on the server."""
+def contents(z, remote, name, skip=0, most=None):
+    """A file of the zip in blocks, from byte SKIP on, fetched ahead; or only what the first MOST bytes on the server hold."""
     i = z.getinfo(name)
-    if i.compress_type:
-        sys.exit("%s is packed in the zip" % name)
     n, m = struct.unpack("<2H", remote.range(i.header_offset + 26, i.header_offset + 30))
     start = i.header_offset + 30 + n + m
-    return start, start + i.file_size
+    end = start + min(i.compress_size, most or i.compress_size)
+    if i.compress_type == zipfile.ZIP_STORED:
+        yield from [remote.range(start, end)] if most else remote.stream(start + skip, end)
+        return
+    d = zlib.decompressobj(-15)
+    for b in [remote.range(start, end)] if most else remote.stream(start, end):
+        b = d.decompress(b)
+        yield b[skip:]
+        skip = max(0, skip - len(b))
 
 
 def from_payloads(z, remote, arch, folder, pool):
@@ -236,17 +242,16 @@ def from_payloads(z, remote, arch, folder, pool):
     names = sorted((n for n in z.namelist() if re.search(r"payloadv2/payload\.\d+$", n)), key=lambda n: -z.getinfo(n).file_size)
 
     def begins(name):
-        start, end = place(z, remote, name)
-        b = remote.range(start, min(end, start + (64 << 10)))
+        b = b"".join(contents(z, remote, name, most=64 << 10))
         d = lzma.LZMADecompressor()
         b = d.decompress(b[28:], 4096) if b[28:34] == b"\xfd7zXZ\0" else b[28:28 + 4096]
-        return (start, end), fields(b[6:struct.unpack_from("<H", b, 4)[0]])[0].get("PAT", "")
+        return name, fields(b[6:struct.unpack_from("<H", b, 4)[0]])[0].get("PAT", "")
     with concurrent.futures.ThreadPoolExecutor(16) as many:
         firsts = list(many.map(begins, names))
     alone = [(p, n) for p, n in firsts if "/dyld/" in n]
     took = []
-    for (start, end), first in [x for x in alone if file.match(x[1])] or firsts:
-        blocks = remote.stream(start, end)
+    for name, _ in [x for x in alone if file.match(x[1])] or firsts:
+        blocks = contents(z, remote, name)
         r = Reader(pbzx(Reader(blocks), pool))
         while True:
             head = r.read(6)
@@ -274,11 +279,10 @@ def from_payloads(z, remote, arch, folder, pool):
 
 
 def from_image(z, remote, name, arch, folder, pool):
-    start, end = place(z, remote, name)
-    head = remote.range(start, start + 62)
+    head = next(contents(z, remote, name, most=62))
     if head[:8] != b"RIDIFF10":
         sys.exit("an image of another form: %r" % head[:8])
-    blocks = remote.stream(start + struct.unpack_from("<Q", head, 46)[0], end)
+    blocks = contents(z, remote, name, skip=struct.unpack_from("<Q", head, 46)[0])
     it = Collector(folder, arch)
     for piece in pbzx(Reader(blocks), pool):
         if not it.feed(piece):

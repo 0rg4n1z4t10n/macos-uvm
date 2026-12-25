@@ -45,8 +45,8 @@ def file(path, b, kind=b"F"):
     return b"AA01" + struct.pack("<H", len(h) + 6) + h + (b if kind == b"F" else b"")
 
 
-def update(path, files):
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as z:
+def update(path, files, form=zipfile.ZIP_STORED):
+    with zipfile.ZipFile(path, "w", form) as z:
         for n, b in files.items():
             z.writestr(n, b)
 
@@ -96,6 +96,6 @@ with tempfile.TemporaryDirectory() as d:
     r = run(d + "/12.zip", "arm64e", d + "/12")
     check("12's, which has a payload for each file", r.returncode == 0 and open(d + "/12/dyld_shared_cache_arm64e.1", "rb").read() == two and open(d + "/12/dyld_shared_cache_arm64e", "rb").read() == one, r)
     update(d + "/11.zip", {"AssetData/payloadv2/payload.%03d" % n: pbzx(b) for n, b in enumerate((file("bin", b"", b"D"), file("System/Library/a", rnd.randbytes(5000)) + file("System/Library/dyld", b"", b"D") +
-           file("System/Library/dyld/dyld_shared_cache_arm64e", two) + file("System/Library/dyld/dyld_shared_cache_x86_64h", others) + file("System/z", b"1")))})
+           file("System/Library/dyld/dyld_shared_cache_arm64e", two) + file("System/Library/dyld/dyld_shared_cache_x86_64h", others) + file("System/z", b"1")))}, zipfile.ZIP_DEFLATED)
     r = run(d + "/11.zip", "arm64e", d + "/11")
-    check("11's, among other files", r.returncode == 0 and open(d + "/11/dyld_shared_cache_arm64e", "rb").read() == two, r)
+    check("11's, among other files, in a zip that packs them once more", r.returncode == 0 and open(d + "/11/dyld_shared_cache_arm64e", "rb").read() == two, r)

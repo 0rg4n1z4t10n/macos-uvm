@@ -10,18 +10,21 @@ permissions:
   contents: read
 
 jobs:
-  addresses:
+  signers:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -u compat/ci/updates-of.py 27.3.1 27.0 26.7.5
+      - run: |
+          for v in 13.0 15.8.5 26.7.5 "$A27"; do echo "== $v"; python3 -u compat/ci/manifest-facts.py "$v" | sort | awk '!/trustcache\.j/ || n++ < 3'; done
+        env:
+          A27: https://updates.cdn-apple.com/2026FallFCS/da650190-9572-4eb8-a71b-5fa5f99ce636/com_apple_MobileAsset_MacSoftwareUpdate/8a5408729ce6a060c1d88a5e6e9bdbc72117df7b.zip
 
   cache:
     strategy:
       fail-fast: false
       matrix:
-        version: ['11.0.1', '12.7.6', '13.0', '15.8.5', '26.7.5']
+        version: ['11.0.1', '12.7.6', '14.8.10', '15.8.5', '26.7.5', '27.3.1']
     name: macOS ${{ matrix.version }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -30,8 +33,12 @@ jobs:
       - run: python3 compat/ci/test_library_cache.py
       - run: |
           for arch in arm64e x86_64h; do
-            python3 compat/ci/library-cache.py ${{ matrix.version }} $arch "$RUNNER_TEMP/$arch"
+            v=${{ matrix.version }}
+            if [ $v = 27.3.1 ]; then [ $arch = arm64e ] || continue; v=$A27; fi
+            python3 compat/ci/library-cache.py $v $arch "$RUNNER_TEMP/$arch"
             python3 -c 'import json, sys; [print("  %s %d bytes" % (n, p["size"])) for n, p in json.load(open(sys.argv[1]))["parts"].items()]' "$RUNNER_TEMP/$arch/cache.json"
-            python3 compat/ci/cache-signed.py ${{ matrix.version }} "$RUNNER_TEMP/$arch/cache.json"
+            python3 compat/ci/cache-signed.py $v "$RUNNER_TEMP/$arch/cache.json" | grep -v ": 0 of"
             rm -rf "$RUNNER_TEMP/$arch"
           done
+        env:
+          A27: https://updates.cdn-apple.com/2026FallFCS/da650190-9572-4eb8-a71b-5fa5f99ce636/com_apple_MobileAsset_MacSoftwareUpdate/8a5408729ce6a060c1d88a5e6e9bdbc72117df7b.zip
