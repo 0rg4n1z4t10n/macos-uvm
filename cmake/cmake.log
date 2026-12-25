@@ -1,0 +1,43 @@
+cmake: cmake-4.5.2-macos-universal.tar.gz checked
+cmake: ninja-mac.zip checked
+== cmake x86_64: 140 MB in 4278 files
+-- arm64: 5 programs, 0 libraries, needs macOS 11.0, 9 of Apple's libraries
+   signed: developer W38PE5Y733 hardened (4), adhoc (1)
+-- x86_64: 5 programs, 0 libraries, needs macOS 11.0, 9 of Apple's libraries
+   signed: developer W38PE5Y733 hardened (4), adhoc (1)
+   named inside, recovery lacks: /usr/bin/strip < bin/ctest
+   named inside, not known: /bin/cmake-gui < bin/ctest, /bin/llvm-nm < share/cmake-4.5/Modules/Platform/AIX/ExportImportList
+cmake: cmake-4.5.2-macos-universal.tar.gz checked
+cmake: ninja-mac.zip checked
+== cmake arm64: 140 MB in 4278 files
+-- arm64: 5 programs, 0 libraries, needs macOS 11.0, 9 of Apple's libraries
+   signed: developer W38PE5Y733 hardened (4), adhoc (1)
+-- x86_64: 5 programs, 0 libraries, needs macOS 11.0, 9 of Apple's libraries
+   signed: developer W38PE5Y733 hardened (4), adhoc (1)
+   named inside, recovery lacks: /usr/bin/strip < bin/ctest
+   named inside, not known: /bin/cmake-gui < bin/ctest, /bin/llvm-nm < share/cmake-4.5/Modules/Platform/AIX/ExportImportList
+== cmake: test script with this runner's own programs
+PASS version 0.06 s: CMake suite maintained and supported by Kitware (kitware.com/cmake).
+PASS ninja-version 0.00 s: 1.13.2
+PASS script 0.02 s: 42
+PASS configure 0.07 s: -- Build files have been written to: /tmp/uvm-layer-test.OsARpF/plain/b
+PASS build 0.01 s: built
+PASS archive 0.01 s: 
+PASS configure-c++ 2.45 s: -- Build files have been written to: /tmp/uvm-layer-test.OsARpF/c/b
+PASS build-c++ 1.19 s: [2/2] Linking CXX executable m
+PASS run 0.01 s: 70
+PASS ctest 0.07 s: Total Test time (real) =   0.01 sec
+DONE 10 passed, 0 failed
+== cmake: the same with bash 3.2 and only the commands that recovery and our basics layer have
+bash 3.2.57(1)-release
+PASS version 0.00 s: CMake suite maintained and supported by Kitware (kitware.com/cmake).
+PASS ninja-version 0.01 s: 1.13.2
+PASS script 0.00 s: 42
+PASS configure 0.02 s: -- Build files have been written to: /tmp/uvm-layer-test.Pj3GYt/plain/b
+PASS build 0.01 s: built
+PASS archive 0.01 s: 
+PASS configure-c++ 0.12 s: -- Build files have been written to: /tmp/uvm-layer-test.Pj3GYt/c/b
+PASS build-c++ 0.22 s: [2/2] Linking CXX executable m
+PASS run 0.01 s: 70
+PASS ctest 0.01 s: Total Test time (real) =   0.00 sec
+DONE 10 passed, 0 failed

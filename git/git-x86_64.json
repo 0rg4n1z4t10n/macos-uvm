@@ -1,0 +1,42 @@
+{
+ "name": "git x86_64",
+ "mb": 116,
+ "files": 297,
+ "arch": {
+  "x86_64": {
+   "there": [
+    "CoreFoundation.framework",
+    "CoreServices.framework",
+    "Security.framework",
+    "libSystem.B.dylib",
+    "libc++.1.dylib",
+    "libcurl.4.dylib",
+    "libexpat.1.dylib",
+    "libiconv.2.dylib",
+    "libresolv.9.dylib",
+    "libz.1.dylib"
+   ],
+   "minos": "13.0",
+   "sign": {
+    "none": 12,
+    "developer UBF8T346G9 hardened": 1,
+    "developer VEKTX9H2N7 hardened": 1
+   },
+   "programs": 14,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "/bin/sh": 29,
+  "/bin/bash": 3,
+  "/usr/bin/perl": 1
+ },
+ "commands": {
+  "/bin/git-credential-manager-core": "git/libexec/git-core/uninstall.sh",
+  "/bin/git-credential-manager": "git/libexec/git-core/uninstall.sh",
+  "/usr/bin/cygstart": "git/libexec/git-core/git-web--browse",
+  "/bin/start": "git/libexec/git-core/git-web--browse",
+  "/bin/git": "bin/git"
+ },
+ "dyld": []
+}

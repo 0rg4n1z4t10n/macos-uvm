@@ -1,0 +1,35 @@
+{
+ "name": "cc arm64",
+ "mb": 264,
+ "files": 3161,
+ "arch": {
+  "arm64": {
+   "there": [
+    "libSystem.B.dylib"
+   ],
+   "minos": "15.0",
+   "sign": {
+    "adhoc": 1
+   },
+   "programs": 1,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "/bin/bash": 4
+ },
+ "commands": {
+  "/usr/bin/ld": "zig/zig",
+  "/bin/linker64": "zig/zig",
+  "/bin/linker_hwasan64": "zig/zig",
+  "/bin/ld": "zig/zig",
+  "/usr/libexec/ld.so": "zig/zig",
+  "/bin/linker": "zig/zig",
+  "/usr/libexec/ld-elf.so.2": "zig/zig"
+ },
+ "dyld": [
+  "zig/lib/libc/include/any-darwin-any/mach/dyld_kernel.h",
+  "zig/lib/libc/include/any-darwin-any/mach-o/dyld_images.h",
+  "zig/lib/libc/include/any-darwin-any/mach-o/dyld.h"
+ ]
+}

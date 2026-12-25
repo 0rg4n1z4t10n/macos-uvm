@@ -1,0 +1,37 @@
+cc: ziglang-0.17.1-py3-none-macosx_13_0_x86_64.whl checked
+== cc x86_64: 275 MB in 3161 files
+-- x86_64: 1 programs, 0 libraries, needs macOS 15.0, 1 of Apple's libraries
+   signed: none (1)
+   named inside, recovery lacks: /bin/ld < zig/zig, /usr/bin/ld < zig/zig
+   named inside, not known: /bin/ldH < zig/zig, /bin/linker < zig/zig, /bin/linker64 < zig/zig, /usr/libexec/ld-elf.so.2 < zig/zig, /usr/libexec/ld.so < zig/zig
+   uvm push would refuse 3 paths with dyld in them: zig/lib/libc/include/any-darwin-any/mach/dyld_kernel.h, zig/lib/libc/include/any-darwin-any/mach-o/dyld_images.h, zig/lib/libc/include/any-darwin-any/mach-o/dyld.h
+cc: ziglang-0.17.1-py3-none-macosx_13_0_arm64.whl checked
+== cc arm64: 264 MB in 3161 files
+-- arm64: 1 programs, 0 libraries, needs macOS 15.0, 1 of Apple's libraries
+   signed: adhoc (1)
+   named inside, recovery lacks: /bin/ld < zig/zig, /usr/bin/ld < zig/zig
+   named inside, not known: /bin/linker < zig/zig, /bin/linker64 < zig/zig, /bin/linker_hwasan64 < zig/zig, /usr/libexec/ld-elf.so.2 < zig/zig, /usr/libexec/ld.so < zig/zig
+   uvm push would refuse 3 paths with dyld in them: zig/lib/libc/include/any-darwin-any/mach/dyld_kernel.h, zig/lib/libc/include/any-darwin-any/mach-o/dyld_images.h, zig/lib/libc/include/any-darwin-any/mach-o/dyld.h
+== cc: test script with this runner's own programs
+PASS version 0.06 s: 
+PASS c 1.66 s: 
+PASS run-c 0.00 s: 42 0
+PASS c++ 2.39 s: 
+PASS run-c++ 0.01 s: abc
+PASS object 0.02 s: 
+PASS archive 10.69 s: 
+PASS static 0.03 s: 
+PASS run-static 0.01 s: 42
+PASS shared 0.01 s: 
+PASS link-shared 0.03 s: 
+PASS run-shared 0.00 s: 42
+DONE 12 passed, 0 failed
+== cc: the same with bash 3.2 and only the commands that recovery and our basics layer have
+curl: (28) Failed to connect to ftp.gnu.org port 443 after 133481 ms: Could not connect to server
+curl: (28) Failed to connect to ftp.gnu.org port 443 after 134165 ms: Could not connect to server
+curl: (28) Failed to connect to ftp.gnu.org port 443 after 133164 ms: Could not connect to server
+curl: (28) Failed to connect to ftp.gnu.org port 443 after 135258 ms: Could not connect to server
+
+gzip: stdin: unexpected end of file
+tar: Child returned status 1
+tar: Error is not recoverable: exiting now
