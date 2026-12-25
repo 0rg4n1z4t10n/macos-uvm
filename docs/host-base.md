@@ -160,8 +160,9 @@ Since the volume has spare room for new folders in its catalog, making it writab
 ## Disks without hdiutil
 
 A first `uvm build` ran `hdiutil` up to six times: `create` for the empty disk of all VMs, for the layer, for the layer of Apple's services and for the layer's second making, and `attach` and
-`detach` around that last one, the first two at the same moment. In three sessions of six that had such a build GitHub's Mac went silent right there (12:15, 12:36 and 15:31 UTC on December 25). At 15:30:54 the busiest programs on the last one were
-`fskitd` and `fskit_agent`, which work for `hdiutil`. That isn't a proof, as the Macs then say nothing any more.
+`detach` around that last one, the first two at the same moment. It was suspected of silencing GitHub's Macs, which it doesn't explain: at 16:10:37 UTC on December 25 a Mac went silent within seconds
+of a first build that no longer used `hdiutil` (51794149465-hostbase, 048). Four more logs end at that place (028-lost2, 034-lost5 and 034-lost6 on vmm-logs/51759929634-hostbase, 044-lost2),
+and five sessions got through it (031, 035, 040, 044, 046). The cause is open. What stays is the time: with the base there, a build without steps takes 0.5 to 0.7 s **[M]** (046.log).
 
 `hostfs` writes HFS+ already, so uvm asks it now (`vmm/hostbase/uvm/disks-without-hdiutil.patch`):
 
@@ -344,8 +345,9 @@ Scripts are in `vmm/hostbase/live`; a push to `vmm/hostbase/ci/session-on` start
 | 043 | `-v` with `host:small` | 2 of 2 passed |
 | 044 | `uvm build` without hdiutil: five first builds, Apple's `fsck_hfs` on the disks | 5 of 5 built, no hdiutil seen, `fsck_hfs` agrees also after writes |
 | 045 | What launchd runs at the takeover on recovery's files and not on the host's | done: recovery has `rc.temporaryDataVolume`, a whole macOS none, so some folders were missing |
-| 047 | The same with a program of ours under that name | waiting |
-| 046 | `services:` through `uvm exec` | waiting |
+| 047 | The same with a program of ours under that name | the folders are there, 2 of 2 |
+| 048 | `services:`, waited for from outside, with a beacon every second | first Mac lost at the first build |
+| 046 | `services:` through `uvm exec` | asked too early again: the command itself waited, on the side from before the takeover; 048 waits outside |
 | 001 | What an Intel Mac has. No VM | waiting |
 
 ## What helped
