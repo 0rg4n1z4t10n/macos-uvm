@@ -115,9 +115,20 @@ lost after 109 minutes). The scripts were renumbered during the session; the num
 | 718 | UI test | cut off with the Mac |
 | 719, 720 | what fills the system log | `vfs_xattr: doubleagentd port not valid` (1,717 of 5,108 lines), and 421 I/O errors on Xcode's disk: the VMM doesn't tell the guest that a disk is read-only, so it mounts it for writing. `readonly-disks.patch` |
 
-The iPhone had its first start on the Mac, where iOS is at `/Library/Developer/CoreSimulator/Volumes/iOS_22F77`. In the
-VM it's at `/Volumes/ios`, so the paths in iOS's app database are wrong, which is probably why the apps are registered
-again (inferred). Script 718 of the second Mac makes the disk with a first start in the VM, 719 starts from it.
+| 723 | the same start again in a new VM | 817 s. `lsd` says itself what it does: `__LAUNCH_SERVICES_IS_REBUILDING_THE_DATABASE_BECAUSE_IT_DID_NOT_EXIST__`, until 9 min into the start |
+| 724 | what `backboardd` waits for meanwhile | an answer from `lsd` |
+| 727 | why that database didn't exist | the Mac's iPhone has it as `com.apple.LaunchServices-6291460-v2.csstore`; a Simulator that root runs looks for `System-com.apple.LaunchServices-...` |
+| 728 | a start from 723's disk, which has that one | the database is used as it is, but still 825 s; now 60 to 105 programs are ready to run for most of the time while the four processors are 50 to 90 % busy |
+| 728 | what `backboardd` waits for then | itself, see below |
+| 728 | `readonly-disks.patch` | no more I/O errors, 421 before |
+| 730 | reading the iOS runtime's disk on this Mac beside the running VM | 9 to 25 ms for each 64 KB, 2 to 7 MB/s, through `/dev/rdiskN` and `/dev/diskN` alike |
+
+**The Simulator must not run as root.** iOS's `backboardd` answers questions about accessibility settings. If a program isn't
+the normal user, it asks `backboardd` "as mobile", and in a Simulator of root's `backboardd` isn't either, so its
+main thread sends the question to itself and waits for the answer until it times out, again and again
+(`_axPreferenceAsMobile`, `_copyValuePreferenceApp`, `accessibilityPreferenceAsMobile`, `_AXIPCSendData`, log `backboardd728.txt`). XCTest's
+first message for a UI test goes to that thread: `Timed out while loading Accessibility`. The app database's other
+name has the same cause. `guest/user.sh` runs commands as a user `runner`, made by the control channel's `uvm-adduser`.
 
 ### Where the time goes
 
