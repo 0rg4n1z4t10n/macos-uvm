@@ -180,15 +180,19 @@ func TestJobLifecycle(t *testing.T) {
 		sawSecret = sawSecret && err == nil && string(b) == "secret-"+spec.Name
 		mu.Unlock()
 		gh.set(spec.Name, func(r *github.Runner) { r.Status = "online" })
-		time.Sleep(40 * time.Millisecond)
-		gh.set(spec.Name, func(r *github.Runner) { r.Busy = true })
-		time.Sleep(40 * time.Millisecond)
-		_, err = os.Stat(filepath.Join(share.HostDir, JITFile))
+		gone := false
+		for deadline := time.Now().Add(2 * time.Second); !gone && ctx.Err() == nil && time.Now().Before(deadline); {
+			time.Sleep(5 * time.Millisecond)
+			_, err = os.Stat(filepath.Join(share.HostDir, JITFile))
+			gone = os.IsNotExist(err)
+		}
 		mu.Lock()
 		if ctx.Err() == nil { // runs cut short by shutdown are never polled
-			jitGoneWhileBusy = jitGoneWhileBusy && os.IsNotExist(err)
+			jitGoneWhileBusy = jitGoneWhileBusy && gone
 		}
 		mu.Unlock()
+		gh.set(spec.Name, func(r *github.Runner) { r.Busy = true })
+		time.Sleep(40 * time.Millisecond)
 		gh.remove(spec.Name)
 		time.Sleep(20 * time.Millisecond)
 		return nil

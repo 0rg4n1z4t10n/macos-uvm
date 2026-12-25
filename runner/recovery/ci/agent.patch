@@ -1,0 +1,35 @@
+diff --git a/vmm/guest/agent.c b/vmm/guest/agent.c
+index 53ee64e7..8e49f1cc 100644
+--- a/vmm/guest/agent.c
++++ b/vmm/guest/agent.c
+@@ -405,7 +405,11 @@ static int listen_vsock(void)
+  *
+  * macOS keeps a vsock port taken as long as a connection to it is open, so an agent can't bind
+  * the port of one that still serves. It gets the listening socket itself, through a socket at
+- * the path of --take-over. The old one accepts nothing more and ends with its last connection. */
++ * the path of --take-over. The old one accepts nothing more and ends with its last connection.
++ *
++ * It must keep its own reference until the new one says that it has the socket: XNU's unp_gc(), which runs whenever some
++ * AF_UNIX socket goes away, takes a socket that only a message refers to for lost and shuts its reading side. Each
++ * connection accepted from it would then be at its end from the start. */
+ 
+ static int listener = -1;
+ 
+@@ -423,7 +427,7 @@ static void *hand_over_thread(void *arg)
+ 	do {
+ 		while ((c = accept(fd, NULL, NULL)) < 0)
+ 			sleep_ms(10);
+-	} while (sendmsg(c, &m, 0) != 1 && (close(c), 1));
++	} while ((sendmsg(c, &m, 0) != 1 || read(c, &byte, 1) != 1) && (close(c), 1));
+ 	__atomic_store_n(&state, RETIRING, __ATOMIC_RELEASE);
+ 	while (__atomic_load_n(&state, __ATOMIC_ACQUIRE) != RETIRED) {
+ 		pthread_kill(acceptor, SIGUSR2);
+@@ -448,6 +452,8 @@ static int take_over(const char *path)
+ 		if (h && h->cmsg_level == SOL_SOCKET && h->cmsg_type == SCM_RIGHTS) {
+ 			memcpy(&got, CMSG_DATA(h), sizeof(int));
+ 			set_cloexec(got);
++			if (write(fd, &byte, 1) != 1)
++				agent_log("the agent before is gone: %s", strerror(errno));
+ 			while (read(fd, &byte, 1) < 0 && errno == EINTR)
+ 				;
+ 		}
