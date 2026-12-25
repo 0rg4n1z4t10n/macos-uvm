@@ -19,7 +19,7 @@ Everything in the docker-like release, plus a second base for Intel images: the 
 ### What is pushed
 
 An image built `from: host` holds none of Apple's files. Its base is a recipe: the macOS version and build, a
-hash of what the system volume holds and the kernel's hash. Only the image's own disks are uploaded, as with
+hash of what the system volume holds (names, modes, owners and sizes, no times) and the kernel's hash. Only the image's own disks are uploaded, as with
 `from: recovery`. `uvm push` hashes the Mac's system files that are as large as a file in one of the image's
 disks, and refuses the push if a disk holds a copy of one of them or a file at one of their paths.
 
