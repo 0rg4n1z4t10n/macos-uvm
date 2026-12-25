@@ -128,3 +128,25 @@ turns() {
   local rounds=$1 r i; shift; local names=("$@")
   for ((r = 1; r <= rounds; r++)); do for ((i = 0; i < ${#names[@]}; i++)); do try "${names[$(((i + r - 1) % ${#names[@]}))]}" "${TURN:-}$r"; done; done
 }
+# A layer with this Mac's clang, linker and the SDK's C headers, for job. It stays on this Mac.
+tools_layer() {
+  [ -f tools.dmg ] && return
+  local c sdk f; c=$(dirname "$(xcrun -f clang)"); sdk=$(xcrun --show-sdk-path); rm -rf tools; mkdir -p tools/bin tools/lib tools/sdk/usr
+  for f in clang ld; do lipo -thin x86_64 "$c/$f" -output "tools/bin/$f" 2> /dev/null || cp "$c/$f" "tools/bin/$f"; done
+  cp -R "$c/../lib/clang" tools/lib/; rm -rf tools/lib/clang/*/lib; for f in "$c"/../lib/*.dylib; do otool -L "$c/clang" "$c/ld" | grep -q "$(basename "$f")" && cp "$f" tools/lib/; done
+  cp -R "$sdk/usr/include" "$sdk/usr/lib" tools/sdk/usr/; cp "$sdk"/SDKSettings.* tools/sdk/; echo '{"path": ["bin"]}' > tools/uvm-layer.json; du -sh tools
+  hdiutil create -quiet -srcfolder tools -volname tools -fs HFS+ -format UDRW -layout GPTSPUD tools.dmg
+}
+# job NAME TURN: a start of NAME, then the same small job each time: 1000 MB used for the first time, 12 C files compiled and linked. JOB lines, in ms.
+job() {
+  local d=vm-hfs-$1-$2; tools_layer; ( export DISKS=tools.dmg:ro HELD=1; bootargs="$bootargs uvm.layers=1"; try "$1" "$2" )
+  if [ -s "$d/ready.json" ]; then
+    local uc=(sudo python3 "$B/uvmctl.py" --vsock "$d") t0 t1 t2; "${uc[@]}" put -m 755 "$W/vmm/guest/build/memnow" /tmp/memnow
+    tar -C "$W/vmm/guest" -cf - memnow.c | "${uc[@]}" exec -- /usr/bin/tar -C /tmp -xf -
+    t0=$(now); "${uc[@]}" exec --timeout 280 -- /tmp/memnow 1000; t1=$(now)
+    "${uc[@]}" exec --timeout 280 -- /bin/sh -c 'cd /tmp; o=; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do sed "s/main(int/main$i(int/" memnow.c > f$i.c; clang -O2 -isysroot /Volumes/tools/sdk -c f$i.c -o f$i.o || exit 1; o="$o f$i.o"; done
+      clang -O2 -isysroot /Volumes/tools/sdk memnow.c $o -o built 2> link.txt || { sort -u link.txt | head -5; exit 1; }; ./built 1'; echo "exit $?"; t2=$(now)
+    python3 -c 'import sys; a, b, c = map(float, sys.argv[3:]); print("JOB %s %s fill %d compile %d all %d ms" % (sys.argv[1], sys.argv[2], (b - a) * 1e3, (c - b) * 1e3, (c - a) * 1e3))' "$1" "$2" "$t0" "$t1" "$t2" | tee -a log/rows.txt
+  fi
+  down "hfs-$1-$2"
+}
