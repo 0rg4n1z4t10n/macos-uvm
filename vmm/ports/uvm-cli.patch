@@ -1357,7 +1357,7 @@ index 00000000..5a9b3390
 +off()
 diff --git a/scripts/test-ports.sh b/scripts/test-ports.sh
 new file mode 100755
-index 00000000..21e0aeaa
+index 00000000..0448cf4e
 --- /dev/null
 +++ b/scripts/test-ports.sh
 @@ -0,0 +1,55 @@
@@ -1373,7 +1373,7 @@ index 00000000..21e0aeaa
 +check() { if eval "$2" > "$W/out" 2>&1; then echo "PASS: $1"; else echo "FAIL: $1"; head -c 1500 "$W/out"; fail=1; fi; }
 +end() { for i in a b c d; do "$uvm" rm -f $i; done > /dev/null 2>&1; rm -rf "$UVM_HOME" "$W" /tmp/guest-src /tmp/guest-look; [ -z "${made:-}" ] || rm -f /sbin/mount_virtiofs; }
 +trap end EXIT
-+[ -e /sbin/mount_virtiofs ] || { made=1; printf '#!/bin/sh\nrmdir "$2" && ln -s "$(cat "/tmp/uvm-share-$1")" "$2"\n' > /sbin/mount_virtiofs; chmod 755 /sbin/mount_virtiofs; }
++[ -e /sbin/mount_virtiofs ] || { made=1; printf '#!/bin/sh\n[ -L "$2" ] && exit\nrmdir "$2" && ln -s "$(cat "/tmp/uvm-share-$1")" "$2"\n' > /sbin/mount_virtiofs; chmod 755 /sbin/mount_virtiofs; }
 +image() { # name [image.json's run]
 +	local d="$UVM_HOME/new"; mkdir -p "$d/boot"; : > "$d/disk.img"; echo kc > "$d/boot/boot.kc"; echo uuid > "$d/boot/boot-uuid"
 +	echo '{"arch":"amd64","agent":true,"defaultUser":"root","memorySize":1073741824,"cpuCount":1,
