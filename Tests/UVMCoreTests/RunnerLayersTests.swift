@@ -238,10 +238,11 @@ final class ServiceLayerTests: XCTestCase {
         let off = try ServiceLayers.recipe("network", in: recipes).jobs + ["com.apple.trustd"]
         try system(off, folder: "LaunchDaemons.uvm-disabled", in: root)
         try system(["com.github.uvm.agent"], in: root)
-        XCTAssertEqual(try ServiceLayers.resolve(["all"], in: recipes), ["all"])
+        XCTAssertEqual(try ServiceLayers.resolve(["all"], in: recipes), ["network", "all"], "configd takes the route away; network puts it back")
         let services = try ServiceLayers.make(root: root, out: dir.appendingPathComponent("l"), names: ["all", "network"], recipes: recipes)
-        XCTAssertEqual(services, (off.sorted() + ["com.github.uvm.network"]).map { "jobs/\($0).plist" },
-                       "every switched-off job once, none of the base's own, and a named recipe's own files")
+        XCTAssertEqual(Set(services), Set((off + ["com.github.uvm.network"]).map { "jobs/\($0).plist" }),
+                       "every switched-off job once, none of the base's own, and the network recipe's own files")
+        XCTAssertEqual(services.count, off.count + 1)
 
         let old = dir.appendingPathComponent("old")
         try system(["com.apple.trustd"], in: old)
@@ -256,7 +257,7 @@ final class ServiceLayerTests: XCTestCase {
         otherRecipe.recipe = "r2"
         XCTAssertNotEqual(try ServiceLayers.cacheKey(base: otherRecipe, names: ["all"], recipes: recipes), k,
                           "which jobs are switched off is the base recipe's choice")
-        XCTAssertNotEqual(try ServiceLayers.cacheKey(base: base, names: ["all", "network"], recipes: recipes), k)
+        XCTAssertEqual(try ServiceLayers.cacheKey(base: base, names: ["all", "network"], recipes: recipes), k, "all brings network along")
     }
 
     func testNeedsComeFirstAndOnce() throws {
