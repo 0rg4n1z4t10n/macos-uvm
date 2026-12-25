@@ -41,6 +41,7 @@
 #include <xhyve/vmm/vmm_mem.h>
 
 #define LARGE_PAGE ((size_t)2 << 20)
+#define SMALL_PAGE ((size_t)4096)
 
 #define EVERYTHING (HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC)
 
@@ -53,17 +54,19 @@ void uvm_kvm_memory(void *object, size_t size);
 
 /*
  * UVM_VMM_MEM=blocks|large: guest memory comes from 2 MB pages of the host, each made at the first use of anything in it.
- * macOS enters a whole one into the guest's tables at one exit, where plain memory takes an exit for each 4 KB. With "blocks"
- * they lie 1 MB off in the guest's memory, so that it takes 512 small entries for one; with "large" it takes one large entry.
+ * macOS enters the whole mapping of such a page into the guest's tables at one exit, where plain memory takes an exit for each 4 KB:
+ * as one large entry with "large". With "blocks" one of its 512 small pages (odd) isn't executable, which makes two mappings of it, and
+ * those become small entries. The guest seldom runs code there; when it does, another page takes its place.
  * That memory is wired on the host: for hosts that are VMs themselves, where an exit costs 0.1 ms.
  * UVM_VMM_MEM_LIST=FILE: a start uses the same blocks each time. If FILE isn't there, their guest addresses are written to it as they
  * are made. If it is, two threads make them ahead of the guest, in that order, but for the first 128 MB: loaders write there.
  */
 static struct ram {
 	uint8_t *object;
-	uint64_t gpa, first;	/* first: where the first block begins, from gpa on */
+	uint64_t gpa;
 	size_t blocks;
 	atomic_uchar *made;
+	uint16_t *odd;
 } rams[2];
 static int nrams;
 static atomic_bool running;
@@ -126,14 +129,17 @@ start_ahead(void)
 }
 
 #ifndef __linux__
-static pthread_mutex_t mapping = PTHREAD_MUTEX_INITIALIZER;
+static pthread_mutex_t mapping = PTHREAD_MUTEX_INITIALIZER, locks[16] = { [0 ... 15] = PTHREAD_MUTEX_INITIALIZER };
 
-static void
+/* Whether it's a 2 MB page of the host. */
+static bool
 make_block(struct ram *r, size_t n)
 {
-	uint8_t *hva = r->object + r->first + n * LARGE_PAGE, *kept = NULL;
+	bool whole;
+	uint8_t *hva = r->object + n * LARGE_PAGE, *kept = NULL;
+	uint64_t gpa = r->gpa + n * LARGE_PAGE;
 	mach_vm_address_t at = (mach_vm_address_t)hva;
-	char used[LARGE_PAGE / 4096];
+	char used[LARGE_PAGE / SMALL_PAGE];
 
 	if (mincore(hva, LARGE_PAGE, used) != 0)
 		xhyve_abort("mincore of guest memory failed\n");
@@ -155,12 +161,19 @@ make_block(struct ram *r, size_t n)
 			memcpy(hva, kept, LARGE_PAGE);
 		if (got == KERN_SUCCESS) {
 			pthread_mutex_lock(&mapping);
-			for (int i = 0; i < 1000 && (mapped = hv_vm_map(hva, r->gpa + r->first + n * LARGE_PAGE, LARGE_PAGE, EVERYTHING)) == HV_BUSY; i++)
-				usleep(10);
+			/* Until it is in two, nobody may use it: that would be a large entry. */
+			mapped = hv_vm_map(hva, gpa, LARGE_PAGE, large && kind == MEM_BLOCKS ? 0 : EVERYTHING);
+			if (mapped == HV_SUCCESS && large && kind == MEM_BLOCKS &&
+			    (hv_vm_protect(gpa + LARGE_PAGE - SMALL_PAGE, SMALL_PAGE, HV_MEMORY_READ | HV_MEMORY_WRITE) != HV_SUCCESS ||
+			    hv_vm_protect(gpa, LARGE_PAGE - SMALL_PAGE, EVERYTHING) != HV_SUCCESS)) {
+				hv_vm_unmap(gpa, LARGE_PAGE);
+				mapped = HV_ERROR;
+			}
 			pthread_mutex_unlock(&mapping);
 		}
 		if (got == KERN_SUCCESS && mapped == HV_SUCCESS) {
 			atomic_fetch_add(large ? &made : &plain, 1);
+			whole = large;
 			break;
 		}
 		if (!large)
@@ -169,20 +182,19 @@ make_block(struct ram *r, size_t n)
 			fprintf(stderr, "uvm-vmm: no 2 MB page after %u (%d, 0x%x), plain memory instead\n", atomic_load(&made), got, (unsigned)mapped);
 	}
 	free(kept);
+	return whole;
 }
 
 static void
 use_block(struct ram *r, size_t n)
 {
-	static pthread_mutex_t locks[16] = { [0 ... 15] = PTHREAD_MUTEX_INITIALIZER };
-
 	if (atomic_load(&r->made[n]))
 		return;
 	pthread_mutex_lock(&locks[n % 16]);
 	if (!atomic_load(&r->made[n])) {
-		make_block(r, n);
+		r->odd[n] = make_block(r, n) ? LARGE_PAGE / SMALL_PAGE - 1 : LARGE_PAGE / SMALL_PAGE;
 		if (listing != NULL)
-			fprintf(listing, "%llx\n", (unsigned long long)(r->gpa + r->first + n * LARGE_PAGE));
+			fprintf(listing, "%llx\n", (unsigned long long)(r->gpa + n * LARGE_PAGE));
 		atomic_store(&r->made[n], 1);
 	}
 	pthread_mutex_unlock(&locks[n % 16]);
@@ -200,7 +212,7 @@ vmm_mem_use(uint64_t gpa, size_t len, bool guest)
 		start_ahead();
 	for (int i = 0; i < nrams; i++) {
 		struct ram *r = &rams[i];
-		uint64_t from = r->gpa + r->first, to = from + r->blocks * LARGE_PAGE;
+		uint64_t from = r->gpa, to = from + r->blocks * LARGE_PAGE;
 
 		if (gpa + len <= from || gpa >= to)
 			continue;
@@ -217,7 +229,7 @@ void *
 vmm_mem_alloc(uint64_t gpa, size_t size)
 {
 	uint8_t *all, *object;
-	size_t whole = size + LARGE_PAGE, before, shift = kind == MEM_BLOCKS ? LARGE_PAGE / 2 : 0;
+	size_t whole = size + LARGE_PAGE, before;
 	bool blocks = kind != MEM_PLAIN && gpa % (4ull << 30) == 0 && size >= 2 * LARGE_PAGE && nrams < 2;
 
 	all = mmap(NULL, whole, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON | MAP_NORESERVE, -1, 0);
@@ -225,7 +237,7 @@ vmm_mem_alloc(uint64_t gpa, size_t size)
 		xhyve_abort("vmm_mem_alloc failed\n");
 	/* A large page can only back guest memory that lies the same way in it on both sides. */
 	before = getenv("UVM_VMM_MEM_UNALIGNED") != NULL && !blocks ? 0 :
-	    (size_t)(gpa - (blocks ? shift : 0) - (uintptr_t)all) & (LARGE_PAGE - 1);
+	    (size_t)(gpa - (uintptr_t)all) & (LARGE_PAGE - 1);
 	object = all + before;
 	if (before != 0)
 		munmap(all, before);
@@ -238,12 +250,11 @@ vmm_mem_alloc(uint64_t gpa, size_t size)
 		struct ram *r = &rams[nrams];
 		size_t end;
 
-		*r = (struct ram){ .object = object, .gpa = gpa, .first = shift, .blocks = (size - shift) / LARGE_PAGE };
-		if ((r->made = calloc(r->blocks, 1)) == NULL)
+		*r = (struct ram){ .object = object, .gpa = gpa, .blocks = size / LARGE_PAGE };
+		if ((r->made = calloc(r->blocks, 1)) == NULL || (r->odd = calloc(r->blocks, sizeof(*r->odd))) == NULL)
 			xhyve_abort("no memory\n");
-		end = r->first + r->blocks * LARGE_PAGE;
-		if ((shift != 0 && hv_vm_map(object, gpa, shift, EVERYTHING)) ||
-		    (end != size && hv_vm_map(object + end, gpa + end, size - end, EVERYTHING)))
+		end = r->blocks * LARGE_PAGE;
+		if (end != size && hv_vm_map(object + end, gpa + end, size - end, EVERYTHING))
 			xhyve_abort("hv_vm_map failed\n");
 		nrams++;
 		return object;
@@ -254,6 +265,33 @@ vmm_mem_alloc(uint64_t gpa, size_t size)
 		xhyve_abort("hv_vm_map failed\n");
 
 	return object;
+}
+
+/* The guest runs code at gpa and may not yet. */
+void
+vmm_mem_run(uint64_t gpa)
+{
+#ifndef __linux__
+	for (int i = 0; i < nrams && kind == MEM_BLOCKS; i++) {
+		struct ram *r = &rams[i];
+		size_t n = (gpa - r->gpa) / LARGE_PAGE, page = gpa % LARGE_PAGE / SMALL_PAGE;
+		uint64_t block = r->gpa + n * LARGE_PAGE;
+
+		if (gpa < r->gpa || n >= r->blocks || !atomic_load(&r->made[n]))
+			continue;
+		pthread_mutex_lock(&locks[n % 16]);
+		if (page == r->odd[n]) {
+			/* The next one first: the block never is whole again. */
+			r->odd[n] = (page + 257) % (LARGE_PAGE / SMALL_PAGE);
+			if (hv_vm_protect(block + r->odd[n] * SMALL_PAGE, SMALL_PAGE, HV_MEMORY_READ | HV_MEMORY_WRITE) ||
+			    hv_vm_protect(block + page * SMALL_PAGE, SMALL_PAGE, EVERYTHING))
+				xhyve_abort("hv_vm_protect failed\n");
+		}
+		pthread_mutex_unlock(&locks[n % 16]);
+	}
+#else
+	(void)gpa;
+#endif
 }
 
 /* Guest memory at GPA, now at OBJECT, comes from FD instead, privately. Nonzero: it's as before. */

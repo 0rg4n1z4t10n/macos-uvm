@@ -71,6 +71,8 @@ static void *several(void *arg)
 }
 
 /* A mapping that no longer is the whole block can't become one large entry. */
+static int split;
+
 static void parts(void)
 {
 	uint64_t at = next;
@@ -84,6 +86,12 @@ static void parts(void)
 	printf("without its last 4 KB: 0x%x\n", (unsigned)hv_vm_unmap(at + 2 * MB - 4096, 4096));
 	printf("without its first half: 0x%x\n", (unsigned)hv_vm_unmap(at, MB));
 	printf("without the rest: 0x%x\n", (unsigned)hv_vm_unmap(at + MB, MB - 4096));
+	at = next;
+	if (map("one block, not to be used yet", block(2 * MB), 0, 2 * MB, 0) == HV_SUCCESS) {
+		hv_return_t a = hv_vm_protect(at + 2 * MB - 4096, 4096, HV_MEMORY_READ | HV_MEMORY_WRITE), b = hv_vm_protect(at, 2 * MB - 4096, ALL);
+		printf("in two parts: 0x%x 0x%x\n", (unsigned)a, (unsigned)b);
+		split = a == HV_SUCCESS && b == HV_SUCCESS;
+	}
 	at = next;
 	if (map("four blocks in one call", block(8 * MB), 0, 8 * MB, ALL) == HV_SUCCESS)
 		for (int i = 0; i < 4; i++)
@@ -105,7 +113,7 @@ int main(int argc, char **argv)
 	if (argc > 1 && strcmp(argv[1], "parts") == 0) {
 		parts();
 		printf("hv_vm_destroy 0x%x\n", (unsigned)hv_vm_destroy());
-		return 0;
+		return !split;
 	}
 	map("plain, 32 MB", plain, 0, 32 * MB, ALL);
 	map("one block, lined up", block(2 * MB), 0, 2 * MB, ALL);

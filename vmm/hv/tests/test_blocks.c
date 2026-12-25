@@ -19,6 +19,8 @@
 #define LIST "/tmp/test_blocks.list"
 
 static struct { uint64_t gpa, size; const uint8_t *hva; } maps[64];
+static uint8_t allowed[2][9 * MB / 4096 + 32 * MB / 4096];
+static uint8_t *may(uint64_t gpa) { return &allowed[gpa >> 32][(gpa & 0xffffffff) / 4096]; }
 static atomic_int nmaps, taken, left = 1000;
 
 hv_return_t
@@ -26,13 +28,22 @@ hv_vm_map(const void *hva, uint64_t gpa, size_t size, unsigned flags)
 {
 	int i = atomic_fetch_add(&nmaps, 1);
 
-	CHECK(flags == EVERYTHING);
+	CHECK(flags == EVERYTHING || flags == 0);
+	for (uint64_t at = gpa; at < gpa + size; at += 4096)
+		*may(at) = (uint8_t)flags;
 	maps[i].gpa = gpa, maps[i].size = size, maps[i].hva = hva;
 	return 0;
 }
 
 hv_return_t hv_vm_unmap(uint64_t gpa, size_t size) { (void)gpa; (void)size; return 0; }
-hv_return_t hv_vm_protect(uint64_t gpa, size_t size, unsigned flags) { (void)gpa; (void)size; (void)flags; return 0; }
+
+hv_return_t
+hv_vm_protect(uint64_t gpa, size_t size, unsigned flags)
+{
+	for (uint64_t at = gpa; at < gpa + size; at += 4096)
+		*may(at) = (uint8_t)flags;
+	return 0;
+}
 
 int
 mach_vm_allocate(int task, mach_vm_address_t *at, uint64_t size, int flags)
@@ -63,7 +74,7 @@ main(int argc, char **argv)
 {
 	(void)argc;
 	bool large = getenv("UVM_VMM_MEM") != NULL;
-	uint64_t shift = large ? 0 : MB;
+	const uint64_t shift = 0;
 	pthread_t t[4];
 	uint64_t top = (4ull << 30) + shift, wanted[] = { top + 6 * MB, 6 * MB, top, top + 2 * MB };
 	bool listed = getenv("LISTED") != NULL;
@@ -78,7 +89,7 @@ main(int argc, char **argv)
 	high = vmm_mem_alloc(4ull << 30, 9 * MB);
 	/* What isn't in a block is there from the start. */
 	int before = atomic_load(&nmaps);
-	CHECK(before == (large ? 1 : 3));
+	CHECK(before == 1);
 	memset(low + 5 * MB, 0xa5, 4 * MB);
 	vmm_mem_use(5 * MB, 4 * MB, false);
 	CHECK(taken == 0);
@@ -91,7 +102,7 @@ main(int argc, char **argv)
 		usleep(20000);
 		CHECK(atomic_load(&nmaps) == before + 3);
 		for (int i = 0; i < 4; i++)
-			CHECK(atomic_load(i == 1 ? &rams[0].made[2] : &rams[1].made[(wanted[i] - top) / (2 * MB)]) == (i != 1));
+			CHECK(atomic_load(i == 1 ? &rams[0].made[3] : &rams[1].made[(wanted[i] - top) / (2 * MB)]) == (i != 1));
 		unlink(LIST);
 		return 0;
 	}
@@ -103,7 +114,16 @@ main(int argc, char **argv)
 	vmm_mem_use(shift + 10 * MB - 1, 2, false);
 	CHECK(taken == 3);
 	vmm_mem_use((4ull << 30) + 8 * MB + 4096, 1, true);
-	CHECK(taken == (large ? 3 : 4));
+	CHECK(taken == 3);
+	/* one page of each block may not run code, another one takes its place, and it never is whole */
+	for (int i = 0, odd = 511; i < 1500; i++, odd = (odd + 257) % 512) {
+		vmm_mem_run(6 * MB + 4096 * (uint64_t)((odd + 1) % 512));
+		for (int k = 0; k < 512; k++)
+			CHECK(*may(6 * MB + 4096 * (uint64_t)k) == (k == odd && !large ? HV_MEMORY_READ | HV_MEMORY_WRITE : EVERYTHING));
+		vmm_mem_run(6 * MB + 4096 * (uint64_t)odd + 9);
+	}
+	vmm_mem_run(0);
+	vmm_mem_run(1ull << 40);
 	vmm_mem_use(0, 32 * MB + 1, false);
 	vmm_mem_use(1ull << 40, 1, true);
 	vmm_mem_use(5 * MB, 4 * MB, false);

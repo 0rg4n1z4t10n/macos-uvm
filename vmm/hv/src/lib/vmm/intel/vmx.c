@@ -2165,6 +2165,8 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
 			vmexit->u.paging.fault_type = ept_fault_type(qual);
 			vmm_stat_incr(vmx->vm, vcpu, VMEXIT_NESTED_FAULT, 1);
 			vmm_mem_use(gpa, 1, true);
+			if (qual & EPT_VIOLATION_INST_FETCH)
+				vmm_mem_run(gpa);
 			uvm_ahead_saw(gpa);
 		} else if (ept_emulation_fault(qual)) {
 			/* The address only serves to check the decoded instruction against. */

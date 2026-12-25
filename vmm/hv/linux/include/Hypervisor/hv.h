@@ -4,7 +4,7 @@
 typedef int hv_return_t;
 typedef unsigned hv_vcpuid_t;
 #define HV_SUCCESS 0
-#define HV_BUSY 0xfae94002
+#define HV_ERROR 0xfae94001
 #define HV_MEMORY_READ 1
 #define HV_MEMORY_WRITE 2
 #define HV_MEMORY_EXEC 4
