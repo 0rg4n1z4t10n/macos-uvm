@@ -101,8 +101,8 @@ Results, GitHub's `macos-15-intel`, VM with 4 processors, logs on branch
 | 632 | signing, ad hoc: a macOS program, the Simulator app with Xcode, the iPhone app | sign and verify; a changed program is refused |
 | 632 | signing with a certificate made in the VM | refused, its trust can't be stored (error 13) |
 
-Next session, run 51729042549, logs on `vmm-logs/51729042549-xcode`, a Mac about half as fast (its first Mac was
-lost after 109 minutes). The scripts were renumbered during the session; the numbers are those of the logs:
+Next session, run 51729042549, logs on `vmm-logs/51729042549-xcode`, a Mac about half as fast, lost after
+2 h 47 min. The scripts were renumbered during the session; the numbers are those of the logs:
 
 | Script | Step | Result in the VM |
 |---|---|---|
@@ -112,9 +112,8 @@ lost after 109 minutes). The scripts were renumbered during the session; the num
 | 718 to 722 | iPhone start with all of iOS's services | past that point in under 102 s; the whole start took more than 700 s |
 | 722 | where that goes | up to 240 s everything needs the processors; from 260 to 500 s they're half idle while `lsd` and `CoreSimulatorBridge` register iOS's built-in apps one after the other |
 | 718 | app and tests built, unit tests | 256 s; all 4 pass, 225 s |
-| 718 | UI test | cut off with the Mac |
+| 718 | UI test | failed as before, `Timed out while loading Accessibility` |
 | 719, 720 | what fills the system log | `vfs_xattr: doubleagentd port not valid` (1,717 of 5,108 lines), and 421 I/O errors on Xcode's disk: the VMM doesn't tell the guest that a disk is read-only, so it mounts it for writing. `readonly-disks.patch` |
-
 | 723 | the same start again in a new VM | 817 s. `lsd` says itself what it does: `__LAUNCH_SERVICES_IS_REBUILDING_THE_DATABASE_BECAUSE_IT_DID_NOT_EXIST__`, until 9 min into the start |
 | 724 | what `backboardd` waits for meanwhile | an answer from `lsd` |
 | 727 | why that database didn't exist | the Mac's iPhone has it as `com.apple.LaunchServices-6291460-v2.csstore`; a Simulator that root runs looks for `System-com.apple.LaunchServices-...` |
