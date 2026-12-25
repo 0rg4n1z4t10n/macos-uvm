@@ -173,10 +173,14 @@ LEFT_OUT = [
     (44, "The agent starts bash itself", "only for shell commands, and the first command here is none; it has no switch"),
 ]
 
-# Not a default yet, and not measured here: (entry, title, how to turn it off in the finished set, what it waits for). Once it is one, it goes
-# into FINISHED if it has a setting that turns it on, and into OFF_SETTINGS and ADD.
-LATER = [
+# Not a default yet, and not measured here: (entry, title, how the finished set changes for the pair's other side, what it waits for). Once it is
+# one, it goes into FINISHED if a setting turns it on, and into OFF_SETTINGS and ADD.
+WAITING = [
     (49, "Library code without a hash yet ends no program", {"UVM_VMM_KILL_UNSIGNED": "1"}, "ten more clean starts, its timing and the merge of claude/guest-init-zojnqy"),
+    (50, "Guest memory from the Mac's 2 MB pages", {"UVM_VMM_MEM": "blocks", "UVM_VMM_MEM_KEEPER": "1"}, "more starts and Macs. It needs uvm-mem started first, on a Mac that has just come up"),
+    (51, "No slide added to the kexts' headers", {"UVM_VMM_SLIDE": "0"}, "its timing (live 546 and 547)"),
+    (51, "No search for Apple's own hypervisor", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + " hcalls=0"}, "its timing (live 546 and 547)"),
+    (51, "The kernel's first time from the VMM", {"UVM_VMM_CLOCK_ASK": "1"}, "its timing (live 546 and 547)"),
 ]
 
 
@@ -448,7 +452,7 @@ def table(logs):
     print("\n## Not in these tables\n")
     for entry, title, why in LEFT_OUT:
         print("- %s (entry %d): %s" % (title, entry, why))
-    for entry, title, _, why in LATER:
+    for entry, title, _, why in WAITING:
         print("- %s (entry %d): not a default yet, waits for %s" % (title, entry, why))
     print("\n## The Macs\n\nFirst touch of 1 GB, filling it, 300 million multiply-adds and reading 512 MB, in ms, before and after the starts.\n")
     print("| Block | Mac | Before | After |\n|---|---|---|---|")
@@ -483,7 +487,7 @@ def show_pieces():
     for entry, title, why in LEFT_OUT:
         print("  entry %-3d %s: %s" % (entry, title, why))
     print("Later steps, not a default yet:")
-    for entry, title, change, why in LATER:
+    for entry, title, change, why in WAITING:
         print("  entry %-3d %s (%s): waits for %s" % (entry, title, changes(change, {}), why))
 
 

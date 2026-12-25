@@ -101,6 +101,8 @@ Where the time of one start goes today, stretch by stretch, is in
 | 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default, not in the uvm tool yet | 0.3 s | `CACHE_HASHES=code` when the image is made |
 | 48 | [The code signing driver is off](#48-the-code-signing-driver-is-off) | default after 0.0.5 | nothing at the start; 6 s to the first answer of a program signed by a developer | `UVM_VMM_AMFI=1` |
 | 49 | [Library code without a hash yet ends no program](#49-library-code-without-a-hash-yet-ends-no-program) | open | nothing by itself; keeps entry 47's saving without holding commands back. Not timed yet | `UVM_VMM_KILL_UNSIGNED=1` |
+| 50 | [Guest memory from the Mac's 2 MB pages](#50-guest-memory-from-the-macs-2-mb-pages) | open, by choice only | 0.5 to 1.3 s on two of GitHub's Macs, few starts | leave `UVM_VMM_MEM` out |
+| 51 | [Four small cuts not timed on a Mac yet](#51-four-small-cuts-not-timed-on-a-mac-yet) | open | not timed | each has its own switch |
 
 ## 1. Apple's recovery system as the base
 
@@ -277,7 +279,8 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 - **What and where:** guest memory starts at an address that both sides can map in 2 MB pieces. 4702972, 24 Dec 09:06.
 - **Problem:** a large page can back guest memory only where both addresses agree in their low 21 bits.
 - **Measured:** on Linux with KVM it cut the cost of memory to a quarter (the kernel's start from 455 to 174 ms together with asking for such pages, `vmm/kernel/linux/BOOT-COST.md` on
-  `claude/project-thread-iwph1p`, not checked). On a Mac only in the batch of entry 17. Whether Apple's hypervisor then uses 2 MB pages isn't known.
+  `claude/project-thread-iwph1p`, not checked). On a Mac only in the batch of entry 17. By Apple's public source it doesn't by itself: each stop
+  brings in one page of 4 KB, whatever the memory looks like (the kernel thread's reading, `vmm/kernel/FIRST-USE.md` on `claude/own-kernel-e8u16e`). Entry 50 is the way around that.
 - **Turn it off:** `UVM_VMM_MEM_UNALIGNED=1`.
 
 ## 19. Disks on virtio
@@ -443,7 +446,8 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 
 | What | Why it was tried | What happened |
 |---|---|---|
-| 2 MB pages for guest memory (`UVM_VMM_MEM=superpage`) | the first touch of each 4 KB page is dear | the Mac went silent at both starts with it, and again on 24 Dec (`192-lost-1017.log` on 51555284666-live). Removed with 381223b |
+| 2 MB pages for guest memory (`UVM_VMM_MEM=superpage`) | the first touch of each 4 KB page is dear | the Mac went silent at both starts with it, and again on 24 Dec (`192-lost-1017.log` on 51555284666-live). Removed with 381223b. One large entry for each 2 MB is the likely cause; it came back as `UVM_VMM_MEM=large` in entry 50 and lost its Mac again |
+| The 2 MB pages of the last start made ahead from a list, by two threads (`UVM_VMM_MEM_LIST`, on top of entry 50) | a start uses the same ones each time | 3.00, 4.94 and 3.57 s to the first command against 0.97, 0.96 and 1.39 without the list, and 1.73, 1.88 and 1.86 without 2 MB pages at all (`543-lost4.log` on 51723313648-kernel). One start of an earlier session took 0.90 s (`542.log`, the same). The guess is that both threads search at once and use up the Mac's 2 MB pages sooner |
 | `hv_vcpu_run_until` (`UVM_VMM_RUN_UNTIL=1`) | the older call comes back for every first touch | 400 MB of first touches in 33.1 s against 40.5, one run each (commit 5770cbf, not checked); several Macs went silent during VMs with it, cause unknown. Removed with 381223b |
 | Touching memory ahead from threads (`prefault`) or extra processors (`warm`) | the work would happen beside the boot | `prefault`: no gain. `warm`: the hypervisor refused the extra processors on the Mac that ran it; 15.4 against 14.6 to 15.7 s (`193.log` to `196.log` on 51555284666-live) |
 | A hidden processor of the VMM that uses each guest page once from a low-priority thread (`UVM_VMM_FILL`) | first touches cost 0.12 ms each, one after the other; the work could happen while the guest doesn't ask | the host gives out first touches about one at a time, so it only takes turns with the guest: first command 6.62 s against 6.21 over six starts each, 512 MB used after the start 25.5 against 22.7 s (`082-lost1.log` and `082.log` on 51635485941-kboot); after 60 s of an idle guest it had made 1.5 GB real, and 512 MB then took 18.0 against 18.9 s (`084.log` on 51643710407-kboot). Removed on 24 Dec; hvbench, which would have measured it alone, loses GitHub's Macs |
@@ -633,6 +637,7 @@ Off unless set, except those marked "now 42", which became default with entry 42
 - **Earlier try:** four cuts without the clock's one showed no clear gain, 3.12 s against 3.28 (`515.log` on 51657793070-kernel), because the start then waits for the clock's driver.
 - **`mbuf_pool=64` under load:** eight downloads of 400 MB at once took 27 and 31 s with it (`528.log` on 51687036025-kernel) and 31 s without, and 40 of 20 MB and four uploads came through too. In the first try three of eight downloads never connected
   (`526.log`, the same). That wasn't the setting: the first start of the next session, without it, had to wait 67 s to connect as well, and the test's own server had a queue of only five connections.
+- **Later addition, not timed:** the VMM also gives the kernel its first time, entry 51.
 - **Risks and limits:** `UVM_VMM_CLOCK_LATER` needs a disk whose process 1 knows `uvm.clock`, or the VM's clock starts in 1970.
 - **Turn it off:** each variable set to nothing; `BOOT_ARGS` for the boot arguments.
 - **State:** the six marked chosen are the default of `direct-boot.sh` and `uvm-start` since 25 Dec, 00:45.
@@ -677,6 +682,46 @@ Off unless set, except those marked "now 42", which became default with entry 42
 - **Risks and limits:** a library page that has no hash at all isn't noticed. One that differs from its hash still ends the program, by the thread's account. With a kernel that the VMM doesn't know it says so, and commands wait.
 - **Turn it off:** `UVM_VMM_KILL_UNSIGNED=1`, or `UVM_VMM_SECURE=1` with the others; commands then wait for the second part.
 - **State:** open, not a default yet. It waits for the last ten starts and the timing.
+
+## 50. Guest memory from the Mac's 2 MB pages
+
+- **What and where:** the VMM takes guest memory in blocks of 2 MB of the Mac's memory, each at the first use of anything in it (`vmm/hv/src/lib/vmm/vmm_mem.c` on `claude/own-kernel-e8u16e`, 25 Dec; not merged here). The kernel thread's reasons are in `vmm/kernel/FIRST-USE.md` there.
+
+| Setting | What it does | State |
+|---|---|---|
+| `UVM_VMM_MEM=blocks` | the VMM looks for the blocks itself. They lie 1 MB off, so that the VM's tables hold 512 small entries for each and none for 2 MB | open |
+| `UVM_VMM_MEM_KEEPER=1`, with `uvm-mem MB` running | a process takes the blocks early, lends each to one VM at a time and clears it once that VM's process has ended | open, by choice only |
+| `UVM_VMM_MEM_REST=MS` | a thread makes all other blocks, from MS after the start on | no result: all four starts failed on a path in the test that was too long |
+| `UVM_VMM_MEM=large` | one entry for 2 MB in place of 512 | dropped: each trial lost its Mac, the last one today (`545.log` ends after its first lines) |
+| `UVM_VMM_MEM_LIST=FILE` | blocks made ahead from a list | dropped, entry 35 |
+
+- **Problem:** on GitHub's Macs, which are VMs themselves, each first use of a 4 KB page stops the VM, and a start uses some 19,500 pages. Finding the memory is the small part, the stop the large one. With a block, 512 pages share one stop.
+- **Measured:** first command from the VMM's start, starts in turns; `new` is `direct-boot.sh` as on that branch. All logs are on 51723313648-kernel.
+
+| Mac | `new` | With 2 MB pages | Log |
+|---|---|---|---|
+| quick, `blocks` | 1.73, 1.88, 1.86 s | 0.97, 0.96, 1.39 s | `543-lost4.log` |
+| average, `uvm-mem` | 2.24, 2.14, 2.39 s | 1.16, 1.00, 1.06 s | `543.log` |
+| average, `uvm-mem`, each start followed by a job | 3.11, 2.75 s | 2.26, 2.60, 1.32 s | the same |
+
+  The job (1,000 MB used for the first time, 12 C files compiled) took 23.5, 25.7 and 15.2 s with `uvm-mem` against 62.5 and 45.9 (`543.log`).
+- **Risks and limits:** a Mac runs out of 2 MB pages. After some 25 minutes of use it had about 100 left, and each search that finds none takes 0.8 s. The start then took 12.6 to 15.8 s against 1.9 and 2.4 of `new`, and the job 35 to 37 s against 27
+  (`542.log`, with the list of `UVM_VMM_MEM_LIST` too). Since then the VMM uses ordinary memory after the first search in vain.
+  A block counts in full on the Mac even if the guest uses one page of it. `uvm-mem` keeps its memory from the Mac as long as it runs, VM or not, and has only eight starts behind it.
+- **Isolation between VMs:** `uvm-mem` hands memory from one VM to the next, so clearing it is what keeps them apart. By its description it takes a block back only after macOS says that the VM's process has exited, and clears it before it lends it again. No test shows that yet.
+- **Turn it off:** it's off unless `UVM_VMM_MEM` is set.
+- **State:** open. It isn't meant for a physical Mac, where a page costs far less (the kernel thread's estimate).
+
+## 51. Four small cuts not timed on a Mac yet
+
+All on `claude/own-kernel-e8u16e`, 25 Dec, for the loaded copy of the kernel. None is a default here; sessions 546 and 547 are to time the first three.
+
+| Switch | What | Why | Known so far |
+|---|---|---|---|
+| `UVM_VMM_CLOCK_LATER=1` does more; `UVM_VMM_CLOCK_ASK=1` for as before | the VMM also gives the kernel its first time | after the two waits that entry 46 takes out, the kernel still asked for the time, and in one trace waited 0.15 s for the clock's driver | not timed. dcf0550 |
+| `UVM_VMM_SLIDE=0` | the kernel doesn't go over the headers of all kexts to add its slide | the slide is 0 (S4), so this adds nothing to anything | not timed. 8227af7. It has to go if the kernel ever gets a random address |
+| boot argument `hcalls=0` | the kernel doesn't search 255 CPUID leaves for Apple's own hypervisor | each question stops the VM, and ours isn't there | about 22 ms by the kernel thread's estimate |
+| none | the VMM finds the places it changes with a table of the symbols and `memchr` | the search ran over the whole kernel for each place | 18 ms down to 7 on Linux, and the same memory byte for byte by its sum (the kernel thread's account). bdbc191 |
 
 ## Protections that are off by default
 

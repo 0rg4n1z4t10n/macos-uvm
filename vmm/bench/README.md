@@ -58,8 +58,11 @@ then, run the workflow again or change `parallel` and push: finished blocks aren
 
 ## When the finished set changes
 
-`LATER` in `bench.py` holds what is to become a step once it's a default: entry 49, that library code without a hash yet ends no program. It's turned off with `UVM_VMM_KILL_UNSIGNED=1`, and commands then wait, so that
-pair shows what it saves. Nothing times it before the VMM here has the change.
+`WAITING` in `bench.py` holds what may become a step once it's a default. Nothing times these before the VMM here has them:
+
+- Entry 49, library code without a hash yet ends no program. `UVM_VMM_KILL_UNSIGNED=1` turns it off, and commands then wait, so that pair shows what it saves.
+- Entry 50, guest memory from the Mac's 2 MB pages. A Mac runs out of them as it's used, so its block has to start `uvm-mem` before anything else and its share depends on the Mac's age.
+- Entry 51, three small cuts in the kernel's start.
 
 Open, and not in the set: what entry 36 of `docs/boot-decisions.md` doesn't mark as "now 42", and `mbuf_pool=64` of entry 46, which waits for a load test. They would go into `TRY`, or into `FINISHED` and `ADD` once chosen.
 

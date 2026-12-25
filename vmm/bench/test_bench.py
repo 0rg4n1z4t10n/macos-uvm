@@ -88,7 +88,7 @@ class Plan(unittest.TestCase):
 
     def test_entries_are_in_the_record(self):
         text = read("docs", "boot-decisions.md")
-        for entry in [x[0] for x in bench.OFF.values()] + [x[1] for x in bench.ADD] + [x[0] for x in bench.LEFT_OUT + bench.LATER] + [x[0] for x in bench.TRY.values()]:
+        for entry in [x[0] for x in bench.OFF.values()] + [x[1] for x in bench.ADD] + [x[0] for x in bench.LEFT_OUT + bench.WAITING] + [x[0] for x in bench.TRY.values()]:
             self.assertIn("\n## %d. " % entry, text)
 
 
