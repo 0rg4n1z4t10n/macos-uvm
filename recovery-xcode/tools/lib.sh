@@ -12,7 +12,7 @@ down() { sudo VMM_CORE="$VMM/hv/build/uvm-vmm-core" "$B/direct-boot.sh" --stop "
 savelogs() { local n=${VM:-vm} f; for f in serial.log vmm.err; do sudo tail -c 200000 "$n/$f" > "log/$1-$f" 2> /dev/null; done; }
 
 # up ROOTDIR [DISK[:ro]...]: start the VM and wait for its agent. A start that shows no life in LIMIT seconds is
-# stopped and tried once more. Env: MEM (7G: with 9 a Mac with 14 runs short, and GitHub's then falls silent), CPUS, SET=product (the product's shorter list of
+# stopped and tried once more. Env: MEM (7G: with 9 a Mac with 14 runs short, and GitHub's then falls silent), CPUS, PROF (a file for a profile of the guest, vmm/tools/kprof.py reads it), SET=product (the product's shorter list of
 # drivers in place of all of them).
 up() {
   local root=$1 try; shift
@@ -31,6 +31,7 @@ once() {
   for _ in $(seq 100); do [ -S "$d/vsock/00000002.00001b9f" ] && break; sleep 0.05; done
   python3 -c 'import time; print(time.time())' > "$d/t0"
   sudo env VMM_CORE="$VMM/hv/build/uvm-vmm-core" MEM="${MEM:-7G}" CPUS="${CPUS:-4}" DISKS="$*" "${drivers[@]}" ${BOOT_ARGS:+BOOT_ARGS="$BOOT_ARGS"} \
+    ${PROF:+UVM_VMM_PROF="$PROF" UVM_VMM_PROF_US=2000 UVM_VMM_PROF_SLICE_MS=1000} \
     MORE_BOOT_ARGS="uvm.net=0 uvm.layers=$(tr ' ' '\n' <<< "$*" | grep -c "[.]map")" \
     "$B/direct-boot.sh" "$root/disk.map" "$d" > "$d/start.log" 2>&1 || { sudo kill $w; return 1; }
   wait $w; python3 - "$d/ready.json" <<'P'
@@ -69,5 +70,10 @@ u() {
   }
   ctl exec --timeout "$t" -- /bin/bash /tmp/user.sh "$1" < /dev/null
 }
+# iosoff FILE: iOS in the VM starts without the services named in FILE, one a line (after user.sh)
+iosoff() {
+  g "for d in /uvm/root/Library/Developer/CoreSimulator/Devices/*-*-*; do t=/private/var/tmp/com.apple.CoreSimulator.SimDevice.\${d##*/}; mkdir -p \$t; f=\$t/disabled.plist; { echo '<plist version=\"1.0\"><dict>'; for s in $(tr '\n' ' ' < "$1"); do echo \"<key>\$s</key><true/>\"; done; echo '</dict></plist>'; } > \$f; plutil -lint \$f; chown -R 501:20 \$t; done"
+}
+offlist() { cat "$T/ios-off.txt" "$T/ios-off-more.txt" | grep -E -f - log/ios-jobs.txt | grep -vE 'testmanager|instruments|UIKitApplication'; }
 ADDUSER=d0208780ce329a17a05ec943d3f2491c0325df95
 newer() { put "$X"/guest/*.sh && g "mkdir -p /uvm/bin; mv /tmp/*.sh /uvm/bin/"; }
