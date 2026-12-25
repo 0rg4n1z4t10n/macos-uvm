@@ -53,8 +53,8 @@ come from Wikipedia and The Apple Wiki, and from Apple's own list for 2024 on. T
 3. The App Store's packages of these two still answer, but they are encrypted and of no use.
 4. **Apple still serves the whole update of these builds**, though their installers are gone: a zip of 11 to 17 GB, the same one that the installer carries inside. The addresses are in the lists of
    [The Apple Wiki](https://theapplewiki.com/wiki/OTA_Updates/Mac), one page for each version from 11.0.1 on, in the rows without a prerequisite. `compat/ci/base-from-zip.py` reads only the Intel
-   recovery system out of it, in under a minute, and checks Apple's signature on its chunk list and every chunk ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51737036693): 26.0, 15.0, 13.0 so far). So the Wayback Machine isn't needed.
-   From 13 on, or a little before, that recovery system isn't a disk image in the zip but a "patch" to nothing, `basesystem_patches/x86_64BaseSystem.dmg`: 60 bytes of header, then the image in pbzx.
+   recovery system out of it, in under a minute, and checks Apple's signature on its chunk list and every chunk ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51737036693): all six, 11.0.1 to 26.0). So the Wayback Machine isn't needed.
+   From 12.0.1 on that recovery system isn't a disk image in the zip but a "patch" to nothing, `basesystem_patches/x86_64BaseSystem.dmg`: 60 bytes of header, then the image in pbzx.
 5. Apple's address is known and answers 403, and the Wayback Machine hasn't kept the files.
 6. Not even an address is known.
 7. It was only ever in the App Store, encrypted for each buyer.
@@ -63,6 +63,8 @@ For Intel, Apple offers something complete of every major release from 10.7 on. 
 the newest restore image of 11 to 27, though the last ones made for older releases are 11.6, 12.6.1, 13.6, 14.6.1, 15.6.1 and 26.6.2.
 
 ### First builds: who still has them
+
+**For 11.0.1 to 26.0 this is settled another way:** Apple still serves their whole updates (note 4 above). What follows is how the installers were looked for.
 
 Asked on 2026-12-24, starting from the [lists of full installers](https://mrmacintosh.com/how-to-download-macos-catalina-mojave-or-high-sierra-full-installers/) at mrmacintosh.com:
 today's pages, 25 older copies of them in the Wayback Machine, Apple's update catalogs as the Wayback Machine copied them in 2018 to 2020, and its list of files under Apple's download hosts

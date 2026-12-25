@@ -3,7 +3,7 @@
 which Apple serves by itself and which an installer carries. ZIP may be an address: then only the parts needed are read.
 Without OUT it only says which file that is.
 
-Up to 12 or so it is AssetData/Restore/BaseSystem.dmg. Later ones have it as basesystem_patches/x86_64BaseSystem.dmg: a "BXDIFF50" patch to
+In 11 it is AssetData/Restore/BaseSystem.dmg. From 12.0.1 on it is there as basesystem_patches/x86_64BaseSystem.dmg: a "BXDIFF50" patch to
 nothing, which is 60 bytes (magic, 8 unknown, size of the result, size of the control part, here 0, size of the rest, SHA-1 of the
 result) and then the whole result in pbzx: "pbzx", 8 bytes, and for each piece its size, its packed size, both big-endian, and an xz stream.
 Either way the result has to match the chunk list beside it, AssetData/Restore/BaseSystem.chunklist."""
