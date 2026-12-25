@@ -40,7 +40,7 @@ check "nothing of a deleted file is left in the layer (marker found $n times)" '
 for bad in apple-copy dyld-path; do
   uvm build -t "local/refused-$bad" "$here/scripts/test-images/$bad" > "refused-$bad.log" 2>&1; bst=$?
   uvm push --dry-run "local/refused-$bad" >> "refused-$bad.log" 2>&1; st=$?
-  tail -3 "refused-$bad.log"
+  if [ $bst = 0 ]; then tail -3 "refused-$bad.log"; else cat "refused-$bad.log"; ls -la "$store/cache/build-logs/last" 2>/dev/null && tail -30 "$store/cache/build-logs/last"/*/serial.log 2>/dev/null; fi
   check "push refuses a layer with Apple's files ($bad)" '[ $bst = 0 ] && [ $st != 0 ] && grep -q "apple-file" "refused-$bad.log"'
   uvm rmi "local/refused-$bad" > /dev/null 2>&1
 done
