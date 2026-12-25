@@ -43,8 +43,8 @@ static NSString *write_file(NSString *name, NSData *data) {
 
 /* The jobs of recovery that a program with windows needs: signatures, settings, accounts, notes between programs, the window server and input,
  * fonts, copy and paste, sound, permissions. Recovery has about 240, and starting them all takes long. */
-static NSString *kept_jobs = @"^com\\.apple\\.(MobileFileIntegrity|trustd|trustd\\.agent|cfprefsd\\..*|opendirectoryd|notifyd|distnoted\\..*|coreservicesd|lsd|"
-                             "coreservices\\.launchservicesd|logd|syslogd|WindowServer|hidd|fontd\\..*|FontWorker|pboard|runningboardd|tccd|tccd\\.system|secinitd|"
+static NSString *kept_jobs = @"^com\\.apple\\.(MobileFileIntegrity|trustd|trustd\\.agent|cfprefsd\\..*|notifyd|distnoted\\..*|coreservicesd|lsd|"
+                             "coreservices\\.launchservicesd|syslogd|WindowServer|hidd|fontd\\..*|FontWorker|pboard|runningboardd|tccd|tccd\\.system|secinitd|"
                              "containermanagerd|containermanagerd\\.system|displaypolicyd|DiskArbitration\\.diskarbitrationd|securityd|securityd\\.system|secd|iconservices\\..*|cvmsServ|audio\\..*|"
                              "powerd|UserEventAgent-System|systemstatusd|configd|sandboxd|security\\.authhost|bsd\\.dirhelper|xpc\\.smd|pluginkit\\.pkd)$";
 
