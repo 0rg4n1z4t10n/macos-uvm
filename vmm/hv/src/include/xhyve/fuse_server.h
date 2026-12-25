@@ -49,6 +49,11 @@ void fuse_server_reset(struct fuse_server *fs);
  */
 enum fuse_stale { FUSE_STALE_NOTHING, FUSE_STALE_NAME, FUSE_STALE_CONTENTS };
 enum fuse_stale fuse_server_stale(struct fuse_server *fs, const char *path);
+/*
+ * Closes files that the host has replaced, those whose names were looked up again before the last call: until then a program in
+ * the guest may still be on its way from the name to the file. Says whether there are others.
+ */
+bool fuse_server_let_go(struct fuse_server *fs);
 /* Calls tell() with the path of everything the guest knows. */
 void fuse_server_known(struct fuse_server *fs, void (*tell)(void *arg, const char *path), void *arg);
 /* For tests: files the guest has open, and files and folders it knows besides the shared folder itself. */

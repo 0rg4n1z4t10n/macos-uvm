@@ -1043,7 +1043,11 @@ test_watch(void)
 	release(g, RELEASE, fh);
 	share_watch_changed(w, "f");
 	CHECK(agent_asked(&a, 5000) && look(g, 1, "f") != d);
-	CHECK(call(g, GETATTR, d, NULL, 0, NULL, 0) == ENOENT && open_it(g, OPEN, d, O_RDONLY, &fh) == ESTALE);
+	CHECK(open_it(g, OPEN, d, O_RDONLY, &fh) == 0);
+	release(g, RELEASE, fh);
+	for (count = 0; count < 50 && open_it(g, OPEN, d, O_RDONLY, &fh) == 0; count++, usleep(100000))
+		release(g, RELEASE, fh);
+	CHECK(count > 5 && count < 50 && call(g, GETATTR, d, NULL, 0, NULL, 0) == ENOENT);
 
 	/* What the guest removes isn't kept. */
 	host_file("big", "x");
