@@ -5,6 +5,7 @@
  *   menus                    answered by a line "menus JSON", the first program's menu bar and its windows in the Dock
  *   choose TITLE PLACE...    the entry of that name at that place of the menu bar
  *   raise WINDOW             that window in front of the program's others
+ *   dock X Y WIDTH HEIGHT SIDE   where the Mac's Dock is, so that zoomed windows stop there; SIDE is 2 for the bottom, 3 left, 4 right
  *   reopen     quit     (what the Dock sends to a program: open a window if there is none, and end)
  *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY     key CODE DOWN FLAGS (DOWN is 2 for a repeat)     (types, codes and flags as in CGEventTypes.h)
  * uvm-window --ready             status 0 if the window server takes connections, else 75. It runs for a while before it does, and a program that starts then has no windows
@@ -156,8 +157,16 @@ static void choose(NSString *line, bool window) {
     });
 }
 
+static void put_dock(const char *place) {
+    double x, y, w, h;
+    int side;
+    int (*me)(void) = dlsym(RTLD_DEFAULT, "SLSMainConnectionID"), (*set)(int, CGRect, int) = dlsym(RTLD_DEFAULT, "SLSSetDockRectWithReason");
+    if (me && set && sscanf(place, "%lf %lf %lf %lf %d", &x, &y, &w, &h, &side) == 5) set(me(), CGRectMake(x, y, w, h), side);
+}
+
 static void input(const char *line) {
     if (!strncmp(line, "menus", 5)) return tell_menus();
+    if (!strncmp(line, "dock ", 5)) return put_dock(line + 5);
     if (!strncmp(line, "choose ", 7) || !strncmp(line, "raise ", 6)) {
         bool window = *line == 'r';
         return choose([@(line + (window ? 6 : 7)) stringByTrimmingCharactersInSet:NSCharacterSet.newlineCharacterSet], window);

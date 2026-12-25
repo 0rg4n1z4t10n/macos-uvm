@@ -1,6 +1,5 @@
 printf "%s\n" "#!/bin/bash" "[ -s /tmp/named ] || atos -p \$1 -f /tmp/starts | paste -d\" \" /tmp/starts - > /tmp/named" "grep -F -- \"\$2\" /tmp/named" > /tmp/names.sh; chmod +x /tmp/names.sh
 clang -O1 -Wall -o /tmp/xref rig/xref.c && codesign -s - -f /tmp/xref 2> /dev/null
 F=/System/Library/Frameworks; H=$F/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/HIServices T=$F/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/HIToolbox
-rm -f /tmp/named; /tmp/xref $T 1 "!DockCallback+1156" "!DockCallback+1472" "!_FlattenMenuItems2" 2>&1 | cut -c1-170 | head -400
-rm -f /tmp/named; /tmp/xref $H 2 "!registerWithDock" "!registerForDockMessagesAndDeath" "!getDockPort" "!dockClientNotificationProc" "!DockClientDefs_server_routine" "!MSHCreateMIGServerSource" 2>&1 | cut -c1-170 | head -300
-grep -E " (_X|_DS|DS[A-Z]|_DC|DC[A-Z]|.*Client.*)" /tmp/named | cut -d" " -f2- | cut -c1-120 | head -250
+rm -f /tmp/named; /tmp/xref $H 1 "&DockClientDefs_server_routine" "!_DSRegisterClient" "! _XCopyAppMenu" "!_DCXCopyAppMenu" "! _XDoMenuCommandWithDisplay" "!_DCXDoMenuCommandWithDisplay" "! _XSetCurrentRectAndTrashWindow" "!_DSSetProcessLabel" "!_DSBounceAppTile" 2>&1 | cut -c1-170 | head -420
+rm -f /tmp/named; /tmp/xref $T 1 "=FlattenMenu" "!FlattenOneMenuItem" 2>&1 | cut -c1-150 | head -200

@@ -161,6 +161,33 @@ int main(int argc, char **argv) {
             }
             continue;
         }
+        /* "&NAME": the messages that a server made by MIG takes, from the table that the function NAME uses. */
+        if (argv[t][0] == '&') {
+            char cmd[300], line[400];
+            snprintf(cmd, sizeof cmd, "/tmp/names.sh %d '%s'", getpid(), argv[t] + 1);
+            FILE *f = popen(cmd, "r");
+            unsigned long long a;
+            while (f && fgets(line, sizeof line, f)) if (sscanf(line, "%llx", &a) == 1) {
+                printf("server %s", strchr(line, ' ') + 1);
+                const uint32_t *w = (const uint32_t *)(uintptr_t)a;
+                uint64_t page[32] = {0};
+                for (int i = 0; i < 40; i++) {
+                    if ((w[i] & 0x9f000000) == 0x90000000) page[w[i] & 31] = ((uint64_t)(w + i) & ~0xfffull) + (uint64_t)((int64_t)(((uint64_t)(w[i] >> 5 & 0x7ffff) << 2 | (w[i] >> 29 & 3)) << 43) >> 31);
+                    if ((w[i] & 0xffc00000) != 0x91000000 || !page[w[i] >> 5 & 31]) continue;
+                    const uint8_t *s = (const uint8_t *)(uintptr_t)(page[w[i] >> 5 & 31] + (w[i] >> 10 & 0xfff));
+                    int from = ((const int *)s)[2], to = ((const int *)s)[3];
+                    printf(" table: messages %d to %d, at most %u bytes\n", from, to, ((const uint32_t *)s)[4]);
+                    for (int k = 0; k < to - from && k < 60; k++) {
+                        const uint64_t *r = (const uint64_t *)(s + 32 + 40 * k);
+                        uint64_t stub = r[1] & 0x7fffffffffull;
+                        printf("  %d: %s, %u arguments, %u descriptors, answer at most %u bytes\n", from + k, stub ? name(stub) : "none", (unsigned)r[2], (unsigned)(r[2] >> 32), (unsigned)r[4]);
+                    }
+                    break;
+                }
+            }
+            if (f) pclose(f);
+            continue;
+        }
         /* "!NAME": the constants and calls of the functions of that name. */
         /* "!NAME" with "+OFFSET" behind it: only around that place. */
         bool look = argv[t][0] == '!';
@@ -187,6 +214,7 @@ int main(int argc, char **argv) {
                     if ((*w & 0xffc00000) == 0x91000000 && page[*w >> 5 & 31]) said = text_at(page[*w >> 5 & 31] + (*w >> 10 & 0xfff));
                     if (said) printf("  +%#x \"%.90s\"\n", (int)((uint64_t)w - a), said);
                     if ((*w & 0x7fe0001f) < 0x52800008 && (*w & 0x7fe00000) == 0x52800000) printf("  +%#x x%u = %#x\n", (int)((uint64_t)w - a), *w & 31, *w >> 5 & 0xffff);
+                    if ((*w & 0x7f80001f) == 0x7100001f) printf("  +%#x compares x%u with %#x\n", (int)((uint64_t)w - a), *w >> 5 & 31, *w >> 10 & 0xfff);
                     if ((*w & 0xff000010) == 0x54000000 || (*w & 0x7e000000) == 0x34000000) printf("  +%#x if to +%#x\n", (int)((uint64_t)w - a), (int)((uint64_t)w - a) + ((int32_t)(*w << 8) >> 13) * 4);
                     if ((*w & 0x7e000000) == 0x36000000) printf("  +%#x bit to +%#x\n", (int)((uint64_t)w - a), (int)((uint64_t)w - a) + ((int32_t)(*w << 13) >> 18) * 4);
                     if ((*w & 0xfffff000) == 0xd73f0000 || (*w & 0xfffffc1f) == 0xd63f0000) printf("  +%#x calls a pointer\n", (int)((uint64_t)w - a));

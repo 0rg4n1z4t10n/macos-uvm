@@ -311,6 +311,14 @@ static NSWindow *new_window(CGRect r, int layer) {
     return w;
 }
 
+/* Where the Mac's Dock is on the screen that stands for the guest's, as far as it keeps windows off there. */
+static void tell_dock(void) {
+    NSRect v = NSScreen.mainScreen.visibleFrame;
+    double left = NSMinX(v) - NSMinX(home), right = NSMaxX(home) - NSMaxX(v), below = NSMinY(v) - NSMinY(home), high = home.size.height, across = home.size.width;
+    CGRect r = left > 5 ? CGRectMake(0, 0, left, high) : right > 5 ? CGRectMake(across - right, 0, right, high) : CGRectMake(0, high - below, across, below);
+    say([NSString stringWithFormat:@"dock %.0f %.0f %.0f %.0f %d\n", r.origin.x, r.origin.y, r.size.width, r.size.height, left > 5 ? 3 : right > 5 ? 4 : 2]);
+}
+
 static void take_list(NSArray<NSString *> *lines, CGSize size) {
     static bool any;
     NSMutableArray<NSNumber *> *normal = [NSMutableArray array]; /* front to back */
@@ -389,6 +397,7 @@ static void *talk(void *arg) {
         int fd;
         while ((fd = ask_open(a[0], 3, 7070, json.UTF8String)) < 0) usleep(100000);
         dispatch_sync(sender, ^{ channel = fd; });
+        dispatch_async(dispatch_get_main_queue(), ^{ tell_dock(); });
         while ((n = ask_next(fd, &kind, data, sizeof data)) >= 0) {
             @autoreleasepool {
                 if (kind == ASK_EXIT) break;
@@ -468,6 +477,7 @@ void windows_pointer(void *image, int hot_x, int hot_y) {
     if (!asked) asked = now;
     return NSTerminateCancel;
 }
+- (void)applicationDidChangeScreenParameters:(NSNotification *)n { tell_dock(); }
 - (BOOL)applicationShouldHandleReopen:(NSApplication *)a hasVisibleWindows:(BOOL)any {
     if (!any) say(@"reopen\n");
     return YES;

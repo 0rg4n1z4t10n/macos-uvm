@@ -353,6 +353,31 @@ static void menu(int pid, NSString *choose) {
     printf("%.0f ms\n", now() - t);
 }
 
+/* Takes the Dock's name and prints what programs tell it, each message answered with "done". */
+static void listen_as_dock(int seconds) {
+    kern_return_t (*add)(mach_port_t, const char *, mach_port_t) = dlsym(RTLD_DEFAULT, "bootstrap_register");
+    mach_port_t boot = MACH_PORT_NULL, port = MACH_PORT_NULL;
+    task_get_special_port(mach_task_self(), TASK_BOOTSTRAP_PORT, &boot);
+    mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &port);
+    mach_port_insert_right(mach_task_self(), port, port, MACH_MSG_TYPE_MAKE_SEND);
+    printf("the Dock's name: %d\n", add ? add(boot, "com.apple.dock.server", port) : -1);
+    fflush(stdout);
+    for (double end = now() + seconds * 1000; now() < end;) {
+        union { mach_msg_header_t h; uint32_t w[2048]; uint8_t b[8192]; } m = {0};
+        kern_return_t bad = mach_msg(&m.h, MACH_RCV_MSG | MACH_RCV_TIMEOUT, 0, sizeof m, port, 1000, MACH_PORT_NULL);
+        if (bad == MACH_RCV_TIMED_OUT) continue;
+        printf("message %d, status %#x, %u bytes, bits %#x, %u parts\n", m.h.msgh_id, bad, m.h.msgh_size, m.h.msgh_bits, m.h.msgh_bits & MACH_MSGH_BITS_COMPLEX ? m.w[6] : 0);
+        for (uint32_t i = 24; i < m.h.msgh_size && i < 24 + 256; i += 4) printf("%08x%c", m.w[i / 4], i % 32 == 20 ? '\n' : ' ');
+        puts("");
+        fflush(stdout);
+        if (!m.h.msgh_remote_port) continue;
+        struct { mach_msg_header_t h; NDR_record_t ndr; kern_return_t code; } r = {{MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(m.h.msgh_bits), 0), sizeof r, m.h.msgh_remote_port, MACH_PORT_NULL, 0, m.h.msgh_id + 100},
+                                                                                     NDR_record, 0};
+        bad = mach_msg(&r.h, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof r, 0, MACH_PORT_NULL, 1000, MACH_PORT_NULL);
+        if (bad) printf("answer: %#x\n", bad);
+    }
+}
+
 /* Where programs think the Dock is, which keeps zoomed windows off it. With a rectangle: says that it is there. */
 static void dock(int argc, char **argv) {
     int (*me)(void) = dlsym(RTLD_DEFAULT, "SLSMainConnectionID"), (*get)(int, CGRect *, int *) = dlsym(RTLD_DEFAULT, "SLSGetDockRectWithReason");
@@ -378,6 +403,7 @@ static void devices(void) {
 }
 
 int main(int argc, char **argv) {
+    if (argc == 3 && !strcmp(argv[1], "as-dock")) return listen_as_dock(atoi(argv[2])), 0;
     if (argc >= 2 && !strcmp(argv[1], "dock")) return dock(argc, argv), 0;
     if (argc >= 3 && !strcmp(argv[1], "menu")) return menu(atoi(argv[2]), argc > 3 ? @(argv[3]) : nil), 0;
     if (argc == 4 && !strcmp(argv[1], "options")) return options((uint32_t)strtoul(argv[2], NULL, 0), (uint32_t)strtoul(argv[3], NULL, 0)), 0;
