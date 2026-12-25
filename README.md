@@ -190,3 +190,11 @@ Layout: `Sources/UVMCore` (store, manifests, OCI, agent protocol; portable),
 `Sources/UVMVirtualization` (VM lifecycle, install, build; macOS),
 `Sources/uvm` (CLI), `Sources/uvm-agent` (guest agent, vsock port 7070),
 `runner/` (uvm-runner, Go), `docs/` (design notes).
+
+## Licence
+
+macos-uvm is licensed under the Apache License 2.0 (`LICENSE`). Parts adapted from other
+projects keep their own licences and notices: the VMM in `vmm/hv` (hyperkit, xhyve, bhyve), and the
+firmware and boot parts built from edk2, OpenCore, Lilu and VirtualSMC; Yams and the other libraries
+linked into `uvm` keep theirs too. `packaging/licenses/NOTICE.md` lists each one, and the PKG
+installs their texts.

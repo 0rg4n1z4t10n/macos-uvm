@@ -237,7 +237,7 @@ check "the command's output is in uvm logs ($n time)" '[ "$n" = 1 ]'
 t0=$(python3 -c 'import time; print(time.time())')
 out=$(uvm run -d --name pt2 -p "127.0.0.1:$hp:8081" "$IMG" 2>&1); st=$?; s=$(t "$t0")
 echo "$out"
-check "a second instance on the same host port fails with port-taken, exit $st ($s s)" '[ $st = 1 ] && grep -q "port-taken: cannot publish port 127.0.0.1:$hp" <<< "$out" && ! uvm ps -q | grep -qx pt2'
+check "a second VM is refused at once while one runs, exit $st ($s s)" '[ $st = 1 ] && grep -q "vm-running: another VM is running on this Mac" <<< "$out" && ! uvm ps -q | grep -qx pt2'
 uvm rm -f pt2 > /dev/null 2>&1
 t0=$(python3 -c 'import time; print(time.time())')
 uvm restart pt; st=$?; s=$(t "$t0"); n=$(started 2)
@@ -246,6 +246,13 @@ serve pt
 check "the port answers after restart" 'answer "127.0.0.1:$hp"'
 uvm stop pt; st=$?
 check "a stopped instance publishes nothing" '[ $st = 0 ] && ! curl -s --http0.9 -m 2 "http://127.0.0.1:$hp/" | grep -q uvm-port-ok'
+python3 -c 'import socket, sys, time; s = socket.socket(); s.bind(("127.0.0.1", int(sys.argv[1]))); s.listen(); time.sleep(120)' "$hp" & holder=$!
+sleep 1
+t0=$(python3 -c 'import time; print(time.time())')
+out=$(uvm start pt 2>&1); st=$?; s=$(t "$t0")
+echo "$out"
+check "start fails with port-taken while another program holds the port, exit $st ($s s)" '[ $st = 1 ] && grep -q "port-taken: cannot publish port 127.0.0.1:$hp" <<< "$out" && ! uvm ps -q | grep -qx pt'
+kill $holder 2> /dev/null; wait $holder 2> /dev/null
 t0=$(python3 -c 'import time; print(time.time())')
 uvm start pt; st=$?; s=$(t "$t0"); n=$(started 3)
 check "start runs the command again ($n times in uvm logs, $s s)" '[ $st = 0 ] && [ "$n" = 3 ]'

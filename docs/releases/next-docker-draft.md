@@ -12,7 +12,8 @@ Everything in 0.0.6, plus a command line that works the way `docker` does, publi
   - `uvm logs -f` follows the output and `uvm logs -n N` shows the last N lines.
   - `-w`, `-i` and `--env-file` work on `run` and `exec`, and `exec -d` runs a command in the background.
   - `ps -q` and `images -q` print only names, `stop -t SECONDS` sets the wait, and `rmi -f` ignores a missing image.
-  - `uvm kill` powers an instance off, and `uvm wait` waits for it to stop and prints its exit status.
+  - `uvm kill` powers an instance off, and `uvm wait` waits for it to stop and prints its exit status. What the guest
+    had already synced to a disk is still there after `uvm kill`, and the disk checks clean; only unsynced writes are lost.
   - `uvm ps -a` shows how each command ended.
 - **`uvm start` and `uvm restart`:** a stopped instance starts again in the background from its own disk. An
   instance created with a command runs that command again, with the same user, environment and working
@@ -69,3 +70,13 @@ folder that the guest can write to, unless `:ro` is given.
 ### Needs
 
 As in 0.0.6: an Intel Mac with macOS 15 and a Recovery volume, and `sudo` once to make the base.
+
+### Licence
+
+macos-uvm is now licensed under the Apache License 2.0. The PKG also installs the notices that the licences of its
+third-party parts ask for, and a release stops if one is missing.
+
+### Known limits
+
+- uvm starts one VM at a time on an Intel Mac; a second `uvm run` or `uvm start` while one runs stops at once with
+  `vm-running`.

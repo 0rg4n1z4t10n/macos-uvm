@@ -86,8 +86,6 @@ if [ -z "$vmm_missing" ]; then
   install -m 644 vmm/kernel/sets/product.txt "$LIBEXEC/kexts.txt"
   clang -O2 -arch x86_64 -o "$LIBEXEC/smc-osk" vmm/tools/smc-osk.c -framework IOKit
   codesign --force --sign - "$LIBEXEC/smc-osk"
-  cp vmm/hv/LICENSE.hyperkit "$SHARE/licenses/hyperkit.txt"
-  [ -d "$FW_DIR/licenses" ] && cp "$FW_DIR"/licenses/* "$SHARE/licenses/"
 elif [ "${UVM_REQUIRE_VMM:-0}" = 1 ]; then
   echo "missing for the Intel VMM:$vmm_missing" >&2; exit 1
 else
@@ -100,11 +98,8 @@ fi
 cp -R examples "$SHARE/examples"
 cp scripts/bench.sh "$SHARE/bench.sh"
 [ -f runner/guest/install-runner.sh ] && cp runner/guest/install-runner.sh "$SHARE/runner/guest/"
-cp packaging/licenses/* "$SHARE/licenses/"
-for dep in swift-argument-parser:LICENSE.txt swift-crypto:LICENSE.txt swift-asn1:LICENSE.txt Yams:LICENSE; do
-  f=".build/checkouts/${dep%%:*}/${dep##*:}"
-  [ -f "$f" ] && cp "$f" "$SHARE/licenses/${dep%%:*}.txt"
-done
+VMM=$([ -z "$vmm_missing" ] && echo 1 || echo 0) RUNNER=$([ -f "$BIN_DIR/uvm-runner" ] && echo 1 || echo 0) FW_DIR="${FW_DIR:-}" \
+  STRICT="${UVM_REQUIRE_VMM:-0}" scripts/licences.sh "$SHARE/licenses"
 chmod -R a+rX "$SHARE" "$LIBEXEC"
 
 ENTITLEMENTS=$(codesign --display --entitlements - "$BIN_DIR/uvm" 2>&1)
