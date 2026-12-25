@@ -46,6 +46,8 @@ provision:
 ```
 
 1. Base: cached, or made with mkbase.sh (needs sudo once, about 1 min) [next: switch from mkrecovery.sh to mkbase.sh].
+   The base's record keeps how its library cache is signed (`cacheHashes`, as image.json's `cache_hashes`): a start gets
+   `UVM_VMM_CACHE_LATER=1` only for one with "later" (two parts), 0 otherwise, and a base that says neither is refused.
 2. Layer: a fresh HFS+ disk from `hdiutil create` [done], or the cached disk of the last unchanged step.
 3. Steps run in the booted VM through the vsock agent: `exec` for `run`/`script`, the agent's `put` op for `copy` [next;
    today they go through the serial shell at 1 MB/min].

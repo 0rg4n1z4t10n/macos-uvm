@@ -198,6 +198,7 @@ enum RecoveryBase {
             if FileManager.default.fileExists(atPath: work.appendingPathComponent("kernel-origin").path) { outputs.append("kernel-origin") }
             base.files = try PushPolicy.contentHash(sourcesList: work.appendingPathComponent("sources.sha256"))
             base.changed = try changedFiles(imageJSON: work.appendingPathComponent("image.json"))
+            base.cacheHashes = DirectBoot.cacheHashes(imageJSON: work.appendingPathComponent("image.json")) ?? BaseRecipe.cacheHashes(secure: secure)
             if let info = try? JSONSerialization.jsonObject(with: Data(contentsOf: work.appendingPathComponent("image.json"))) as? [String: Any] {
                 if base.osVersion == nil, let v = info["macOS"] as? String, !v.isEmpty { base.osVersion = v }
                 if base.osBuild == nil, let b = info["build"] as? String, !b.isEmpty { base.osBuild = b }

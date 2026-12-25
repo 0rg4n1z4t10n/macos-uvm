@@ -140,14 +140,18 @@ public struct BaseImage: Codable, Equatable, Sendable {
     public var changed: [String]?
     /// Made for the stock kernel's security checks (mkbase.sh SECURE=1); its VMs start with them (UVM_VMM_SECURE=1).
     public var secure: Bool?
+    /// How the base's library cache is signed (mkbase.sh's CACHE_HASHES: code, all, later); "later" starts with
+    /// UVM_VMM_CACHE_LATER=1. Absent in images made before uvm recorded it.
+    public var cacheHashes: String?
 
     public static let hfsKCBoot = "hfs-kcboot"
     public static let apfsOpenCore = "apfs-opencore"
 
     public init(kind: String = BaseImage.appleRecovery, sha256: String, size: UInt64, osVersion: String? = nil,
                 osBuild: String? = nil, boardID: String? = nil, recipe: String, layout: String? = nil,
-                files: String? = nil, changed: [String]? = nil, secure: Bool? = nil) {
+                files: String? = nil, changed: [String]? = nil, secure: Bool? = nil, cacheHashes: String? = nil) {
         self.secure = secure
+        self.cacheHashes = cacheHashes
         self.layout = layout
         self.files = files
         self.changed = changed

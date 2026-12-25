@@ -133,8 +133,35 @@ public enum DirectBoot {
         return "VMs on the macOS recovery base don't start yet on Intel Macs that run macOS \(hostMajor); uvm is tested on Intel Macs with macOS 15 (UVM_VMM_ANY_HOST=1 tries anyway)"
     }
 
-    /// One signature for the library cache: the two-part form isn't safe yet in the first moments after a start.
-    public static let cacheEnvironment = ["UVM_VMM_CACHE_LATER": "0"]
+    public static let cacheLaterVariable = "UVM_VMM_CACHE_LATER"
+
+    /// image.json's cache_hashes (hostbase.sh's CACHE_HASHES), from the line at its top; nil without the file or the field.
+    public static func cacheHashes(imageJSON: URL) -> String? {
+        guard let handle = FileHandle(forReadingAtPath: imageJSON.path) else { return nil }
+        defer { try? handle.close() }
+        guard let head = String(data: handle.readData(ofLength: 2048), encoding: .utf8),
+              let start = head.range(of: "\"cache_hashes\": \"") else { return nil }
+        let rest = head[start.upperBound...]
+        guard let end = rest.firstIndex(of: "\"") else { return nil }
+        return String(rest[..<end])
+    }
+
+    /// "later" among the comma-separated choices: the library cache's signature in two parts.
+    public static func cacheInParts(_ hashes: String) -> Bool {
+        hashes.split(separator: ",").contains { $0.trimmingCharacters(in: .whitespaces) == "later" }
+    }
+
+    /// UVM_VMM_CACHE_LATER for a start: 1 for a base whose cache is signed in two parts, which the kernel's check would
+    /// refuse, 0 otherwise. Taken from the base's image.json, else from the image's base record; none when the caller
+    /// set it. A base that says neither stops the start rather than risk the check on a two-part signature.
+    public static func cacheEnvironment(imageJSON: String?, recorded: String?,
+                                        environment: [String: String] = ProcessInfo.processInfo.environment) throws -> [String: String] {
+        if environment[cacheLaterVariable] != nil { return [:] }
+        guard let hashes = imageJSON ?? recorded else {
+            throw UVMError("can't tell how this image's base signs its library cache (no cache_hashes in its boot/image.json or its base record): an older uvm made it. Build or pull the image again so that its base is made anew, or set \(cacheLaterVariable)=0 for a base with one signature, as uvm 0.0.5 and 0.0.6 made them", tag: "base-cache-unknown")
+        }
+        return [cacheLaterVariable: cacheInParts(hashes) ? "1" : "0"]
+    }
 
     public static let volumesRefusal = "-v isn't available yet for images on the macOS recovery base; copy files in with `uvm cp`"
 

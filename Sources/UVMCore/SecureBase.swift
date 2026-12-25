@@ -75,6 +75,11 @@ public enum BaseRecipe {
         secure ? flags.merging(["SECURE": "1"], uniquingKeysWith: { a, _ in a }) : flags
     }
 
+    /// What mkbase.sh signs the library cache with for these flags: SECURE=1 makes it CACHE_HASHES=all.
+    public static func cacheHashes(secure: Bool) -> String {
+        secure ? "all" : flags["CACHE_HASHES"] ?? "code"
+    }
+
     /// Files and folders of the vmm tree that go into the base.
     public static let inputs = ["ci/mkbase.sh", "ci/get-basesystem.sh"]
         + ["volumes.py", "com.github.uvm.agent.plist", "com.github.uvm.net.plist", "com.github.uvm.dns.plist", "datavolume.sh", "rc.cdrom.sh"].map { "recovery/" + $0 }

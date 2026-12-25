@@ -283,7 +283,43 @@ final class BaseIdentityTests: XCTestCase {
         XCTAssertNil(DirectBoot.hostRefusal(hostMajor: 15, environment: [:]))
         XCTAssertNotNil(DirectBoot.hostRefusal(hostMajor: 26, environment: [:]))
         XCTAssertNil(DirectBoot.hostRefusal(hostMajor: 26, environment: ["UVM_VMM_ANY_HOST": "1"]))
-        XCTAssertEqual(DirectBoot.cacheEnvironment["UVM_VMM_CACHE_LATER"], "0")
+    }
+
+    func testCacheCheckFollowsTheBase() throws {
+        func env(_ json: String?, _ recorded: String?, _ caller: [String: String] = [:]) throws -> [String: String] {
+            try DirectBoot.cacheEnvironment(imageJSON: json, recorded: recorded, environment: caller)
+        }
+        XCTAssertEqual(try env(nil, "code"), ["UVM_VMM_CACHE_LATER": "0"], "0.0.6's bases keep the check on")
+        XCTAssertEqual(try env(nil, "all"), ["UVM_VMM_CACHE_LATER": "0"], "a secure base is signed in one part")
+        XCTAssertEqual(try env(nil, "later"), ["UVM_VMM_CACHE_LATER": "1"])
+        XCTAssertEqual(try env("all,later", "code"), ["UVM_VMM_CACHE_LATER": "1"], "the base's own image.json goes first")
+        XCTAssertEqual(try env("code", "later"), ["UVM_VMM_CACHE_LATER": "0"])
+        XCTAssertEqual(try env(nil, nil, ["UVM_VMM_CACHE_LATER": "1"]), [:], "the caller's own choice is kept")
+        XCTAssertThrowsError(try env(nil, nil)) { XCTAssertEqual(($0 as? UVMError)?.tag, "base-cache-unknown") }
+        XCTAssertEqual(BaseRecipe.cacheHashes(secure: false), "code")
+        XCTAssertEqual(BaseRecipe.cacheHashes(secure: true), "all")
+    }
+
+    func testCacheHashesFromImageJSON() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-cache-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("image.json")
+        XCTAssertNil(DirectBoot.cacheHashes(imageJSON: file))
+        try Data(("{\"format\": 1, \"macOS\": \"15.6\", \"volume\": \"X\", \"cache_hashes\": \"all,later\",\n \"disk\": {\"changed\": [" +
+                  String(repeating: "\"x\", ", count: 2000) + "\"y\"]}}\n").utf8).write(to: file)
+        XCTAssertEqual(DirectBoot.cacheHashes(imageJSON: file), "all,later")
+        try Data("{\"format\": 1, \"volume\": \"X\",\n \"disk\": {}}\n".utf8).write(to: file)
+        XCTAssertNil(DirectBoot.cacheHashes(imageJSON: file), "a base made before uvm recorded it")
+    }
+
+    func testBaseRecordKeepsCacheHashes() throws {
+        let base = BaseImage(sha256: "00", size: 1, recipe: "r", layout: BaseImage.hfsKCBoot, cacheHashes: "code")
+        let data = try JSONEncoder().encode(base)
+        XCTAssertTrue(String(decoding: data, as: UTF8.self).contains("\"cacheHashes\":\"code\""))
+        XCTAssertEqual(try JSONDecoder().decode(BaseImage.self, from: data).cacheHashes, "code")
+        let old = try JSONDecoder().decode(BaseImage.self, from: Data(#"{"kind":"apple-recovery","sha256":"00","size":1,"recipe":"r"}"#.utf8))
+        XCTAssertNil(old.cacheHashes)
     }
 
     func testKextSummary() {

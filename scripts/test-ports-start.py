@@ -8,6 +8,9 @@ os.chdir(vm)
 os.makedirs("vsock", exist_ok=True)
 events = os.fdopen(int(os.environ["EVENTS_FD"]), "w", buffering=1)
 err = open("vmm.err", "w", buffering=1)
+if os.environ.get("TEST_ENV_LOG"):
+    with open(os.environ["TEST_ENV_LOG"], "a") as log:
+        log.write("UVM_VMM_CACHE_LATER=%s\n" % os.environ.get("UVM_VMM_CACHE_LATER", "unset"))
 
 
 def say(event, **more):

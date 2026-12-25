@@ -140,6 +140,8 @@ final class DirectBootSession: @unchecked Sendable {
         let hasMarker = fm.fileExists(atPath: bundle.bootDirectory.appendingPathComponent(SecureBase.marker).path)
         let checks = try SecureBase.startEnvironment(wanted: config.base?.secure == true || SecureBase.requested(), hasMarker: hasMarker,
                                                      codeSigningChecks: config.codeSigningChecks == true)
+        let cache = try DirectBoot.cacheEnvironment(imageJSON: DirectBoot.cacheHashes(imageJSON: bundle.bootDirectory.appendingPathComponent("image.json")),
+                                                    recorded: config.base?.cacheHashes)
         for name in ["boot.kc", "boot-uuid", SecureBase.marker] {
             let dst = vmDirectory.appendingPathComponent(name)
             if name == SecureBase.marker, !hasMarker { continue }
@@ -159,7 +161,7 @@ final class DirectBootSession: @unchecked Sendable {
         }
         var more = disks.isEmpty ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks.count)"]
         more.merge(checks) { _, new in new }
-        for (k, v) in DirectBoot.cacheEnvironment where ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
+        more.merge(cache) { _, new in new }
         more.merge(pause.environment) { _, ours in ours }
         return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: shares,
                                ports: ports, cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
