@@ -1,7 +1,4 @@
-# A new VM with that disk: iOS finds its apps where its database has them. The iPhone's start, what backboardd waits on (the UI test's message to it isn't taken), both tests, signing by certificate name.
+#now
+# iOS's app database: which files the iPhone from the Mac brought (fresh.dmg), and which the VM made.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down > /dev/null 2>&1; cp -c warm.dmg work.dmg; simvm > /dev/null || { savelogs 726; exit 1; }
-g -t 1100 "WAIT=900 /usr/local/uvm/simboot.sh" > log/boot726.txt; grep -E "^boot|where the time" -A40 log/boot726.txt | grep -v "^PNG\|Detected" | cut -c1-150; ctl get /uvm/tmp/shot.png log/shot726.png
-put "$X"/guest/{app,stuck,stacks,sign}.sh; g -t 400 "/tmp/stacks.sh backboardd" > log/backboardd726.txt; wc -l log/backboardd726.txt; grep -E "Thread_|AX|Accessib|Audio|mach_msg2_trap|semaphore|xpc" log/backboardd726.txt | head -90
-for t in test uitest; do g -t 600 "/tmp/app.sh $t"; ctl get "/uvm/work/$t.log" "log/$t-726.log"; done; savelogs 726
-g -t 300 "/tmp/sign.sh certificate"
+g -t 50 'cd /uvm/root/Library/Developer/CoreSimulator/Devices/*-*-*/data; find . -iname "*csstore*" -o -iname "*LaunchServices*" -o -iname "*lsd*" | grep -v "\.app/" | head -30 | while read -r f; do ls -ldT "$f"; done; ls -laT Library/Caches | head -20; tail -2 /tmp/bs.txt; tail -3 /tmp/profile.txt | cut -c1-130'
