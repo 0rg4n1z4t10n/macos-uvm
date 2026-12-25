@@ -1,2 +1,2 @@
 lock:
-analyze: java
+analyze: node python go rust java git cmake cc ruby cocoapods fastlane homebrew playwright macports firefox zed basics

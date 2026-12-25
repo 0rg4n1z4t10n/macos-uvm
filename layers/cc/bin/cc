@@ -14,7 +14,7 @@ case $me in
   *++*) lang=c++ ;;
   *) lang=cc ;;
 esac
-cpu=${UVM_CC_ARCH:-$(uname -m)} min=${MACOSX_DEPLOYMENT_TARGET:-13.0} args=() frameworks=() stubs=() link=1 stdin=0 language=c
+cpu=${UVM_CC_ARCH:-$(uname -m)} min=${MACOSX_DEPLOYMENT_TARGET:-13.0} args=() frameworks=() stubs=() link=1 shared=0 out=a.out stdin=0 language=c
 while [ $# -gt 0 ]; do
   case $1 in
     -arch) cpu=$2; shift ;;
@@ -30,7 +30,10 @@ while [ $# -gt 0 ]; do
     -multiply_defined|-bundle_loader|-undefined) [ "$1" = -undefined ] && args+=(-Wl,-undefined,dynamic_lookup); shift ;;
     -Wl,-undefined,suppress|-Wl,-undefined,warning) args+=(-Wl,-undefined,dynamic_lookup) ;;
     # This zig crashes on -bundle; programs load a library just as well.
-    -bundle) args+=(-shared) ;;
+    -bundle) args+=(-shared); shared=1 ;;
+    -shared|-dynamiclib|-Wl,-undefined,dynamic_lookup) args+=("$1"); shared=1 ;;
+    -o) out=$2; args+=("$1" "$2"); shift ;;
+    -o?*) out=${1#-o}; args+=("$1") ;;
     -) stdin=1 ;;
     -x) language=$2; args+=("$1" "$2"); shift ;;
     -framework|-weak_framework|-Wl,-framework) frameworks+=("${2#-Wl,}"); shift ;;
@@ -59,5 +62,13 @@ if [ $stdin = 1 ]; then
   dir=$(mktemp -d "${TMPDIR:-/tmp}/cc.XXXXXX") && cat > "$dir/stdin.$end"
   "$zig" "$lang" -target "$cpu-macos.$min" "${args[@]}" "$dir/stdin.$end"; code=$?
   rm -rf "$dir"; exit $code
+fi
+if [ $link$shared = 10 ] && [ $((${#frameworks[@]} + ${#stubs[@]})) -gt 0 ] && [ -x "$root/libexec/check-symbols" ]; then
+  "$zig" "$lang" -target "$cpu-macos.$min" "${args[@]}" || exit
+  real=()
+  for f in ${frameworks[@]+"${frameworks[@]}"}; do real+=("/System/Library/Frameworks/$f.framework/$f"); done
+  for f in ${stubs[@]+"${stubs[@]}"}; do real+=("$(sed -n "s/^install-name: '\(.*\)'/\1/p" "$root/lib/lib${f#-l}.tbd")"); done
+  "$root/libexec/check-symbols" "$out" "${real[@]}" || { rm -f "$out"; exit 1; }
+  exit 0
 fi
 exec "$zig" "$lang" -target "$cpu-macos.$min" "${args[@]}"

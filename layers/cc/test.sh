@@ -42,5 +42,7 @@ if [ "$(uname)" = Darwin ]; then
   int main(void) { printf("%ld\n", CFStringGetLength(CFStringCreateWithCString(0, "abcd", 0x08000100))); return 0; }' > cf.c
   check framework cc -o cf cf.c -framework CoreFoundation
   same run-framework 4 ./cf
+  echo 'extern int no_such_function(void); int main(void) { return no_such_function(); }' > no.c
+  check refuses-missing bash -c '! cc -o no no.c -framework CoreFoundation && [ ! -e no ]'
 fi
 finish

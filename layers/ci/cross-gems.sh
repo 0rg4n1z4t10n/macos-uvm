@@ -5,7 +5,7 @@ here=$(cd "$(dirname "$0")/.." && pwd) ruby=$1; shift
 t=$(mktemp -d); mkdir "$t/cc" "$t/gems"
 pip download -q ziglang==0.17.1 --no-deps -d "$t/zig"
 (cd "$t/cc" && unzip -q "$t"/zig/ziglang-*.whl 'ziglang/*' && mv ziglang zig && chmod 755 zig/zig && cp -R "$here/cc/bin" bin && "$here/cc/stubs.sh" lib
- for n in c++ clang clang++ gcc g++ ar ranlib; do ln -sf cc "bin/$n"; done)
+ rm -f bin/check-symbols.c; for n in c++ clang clang++ gcc g++ ar ranlib; do ln -sf cc "bin/$n"; done)
 "$here/tools/rbconfig.sh" "$ruby"
 grep -E '"(CC|CXX|CFLAGS|LDFLAGS|DLDFLAGS|LIBS|LIBRUBYARG|LIBRUBYARG_STATIC|MAINLIBS|LDSHARED|INSTALL|AR|ARCH_FLAG|LIBPATHFLAG|RPATHFLAG|LIBPATHENV)"' "$ruby"/lib/ruby/*/*/rbconfig.rb | cut -c1-400
 grep -n "LIBPATHFLAG" "$ruby"/lib/ruby/*/mkmf.rb
