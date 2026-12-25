@@ -1,2 +1,2 @@
 lock:
-analyze: basics node python git go cmake cc rust java ruby cocoapods fastlane
+analyze: homebrew go

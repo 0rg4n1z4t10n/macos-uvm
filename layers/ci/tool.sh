@@ -48,6 +48,7 @@ fi
   ls -d "$layer"/*.app "$layer"/*.app/Contents/MacOS/* 2> /dev/null
   if [ "$tool" = playwright ]; then for b in "$layer"/browsers/*; do python3 -I "$here/tools/analyze.py" "$here/base/24H241" "$b" "${b##*/} $arch"; done; ls -R "$layer/stubs" 2> /dev/null | head -80; fi
   [ -f "$here/$tool/inspect.sh" ] && [ "$arch" = x86_64 ] && bash "$here/$tool/inspect.sh" "$layer"
+  [ "$tool-$arch" = go-x86_64 ] && { grep -rn "SSL_CERT_FILE" "$layer/go/src/crypto/x509"/*.go | grep -v _test | head; sed -n '/^func (c \*Certificate) systemVerify/,/^}/p' "$layer/go/src/crypto/x509/root_darwin.go" | head -60; }
   (cd "$layer" && find . -maxdepth 2 | sort | head -60) > "$out/$tool-$arch.files"
 done
 if [ -f "$here/$tool/test.sh" ]; then
