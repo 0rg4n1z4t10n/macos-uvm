@@ -1,0 +1,60 @@
+ROLE kboot UVM_VMM_READY=1 on Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+HOST s1 first use of a page 1.51 us, arithmetic 38 ms free 2874 MB
+ROW s1             2.28 2.38 2.33 | guest: start 1.730107 process-1 1.269227 init 1.398934 mounted 1.731513 services 1.740724 data 1.772603 net 1.887 agent start 1.776079 listen 1.781179 now 1.784756
+START 1 ready=1 file-used=0 times 2.28 2.38 2.33 first use of a page 1.51 us, arithmetic 38 ms free 2874 MB stop forced
+HOST s2 first use of a page 1.67 us, arithmetic 42 ms free 2643 MB
+ROW s2             4.93 5.06 4.97 | guest: start 4.451992 process-1 3.754804 init 3.993083 mounted 4.455235 services 4.467743 data 4.534258 net 4.631 agent start 4.538570 listen 4.547178 now 4.552093
+START 2 ready=1 file-used=1 times 4.93 5.06 4.97 first use of a page 1.67 us, arithmetic 42 ms free 2643 MB stop forced
+HOST s3 first use of a page 2.29 us, arithmetic 37 ms free 2540 MB
+ROW s3             2.31 2.40 2.37 | guest: start 2.029867 process-1 1.250935 init 1.396037 mounted 2.032876 services 2.064895 data 2.105743 net 2.194 agent start 2.109854 listen 2.114646 now 2.121244
+START 3 ready=1 file-used=1 times 2.31 2.40 2.37 first use of a page 2.29 us, arithmetic 37 ms free 2540 MB stop forced
+HOST s4 first use of a page 3.28 us, arithmetic 56 ms free 2480 MB
+ROW s4             2.12 2.23 2.18 | guest: start 1.774817 process-1 1.332887 init 1.441953 mounted 1.779329 services 1.793435 data 1.845000 net 1.997 agent start 1.850823 listen 1.855885 now 1.865092
+START 4 ready=1 file-used=1 times 2.12 2.23 2.18 first use of a page 3.28 us, arithmetic 56 ms free 2480 MB stop forced
+HOST s5 first use of a page 2.20 us, arithmetic 37 ms free 2464 MB
+ROW s5             2.16 2.30 2.26 | guest: start 1.831429 process-1 1.314616 init 1.439121 mounted 1.834191 services 1.846529 data 1.901797 net 2.034 agent start 1.907500 listen 1.912095 now 1.923592
+START 5 ready=1 file-used=1 times 2.16 2.30 2.26 first use of a page 2.20 us, arithmetic 37 ms free 2464 MB stop forced
+HOST s6 first use of a page 2.58 us, arithmetic 39 ms free 2458 MB
+ROW s6             2.18 2.27 2.22 | guest: start 1.854267 process-1 1.387340 init 1.506653 mounted 1.857138 services 1.869535 data 1.913606 net 2.018 agent start 1.917192 listen 1.923104 now 1.929698
+START 6 ready=1 file-used=1 times 2.18 2.27 2.22 first use of a page 2.58 us, arithmetic 39 ms free 2458 MB stop forced
+HOST s7 first use of a page 2.42 us, arithmetic 40 ms free 2458 MB
+ROW s7             2.34 2.44 2.40 | guest: start 2.018861 process-1 1.529623 init 1.648418 mounted 2.021921 services 2.032005 data 2.087314 net 2.185 agent start 2.091741 listen 2.096690 now 2.103859
+START 7 ready=1 file-used=1 times 2.34 2.44 2.40 first use of a page 2.42 us, arithmetic 40 ms free 2458 MB stop forced
+HOST s8 first use of a page 2.11 us, arithmetic 36 ms free 2437 MB
+ROW s8             2.10 2.19 2.16 | guest: start 1.817277 process-1 1.345761 init 1.460295 mounted 1.819265 services 1.831352 data 1.887504 net 1.984 agent start 1.891891 listen 1.896491 now 1.902154
+START 8 ready=1 file-used=1 times 2.10 2.19 2.16 first use of a page 2.11 us, arithmetic 36 ms free 2437 MB stop forced
+HOST s9 first use of a page 2.31 us, arithmetic 38 ms free 2235 MB
+ROW s9             2.30 2.40 2.35 | guest: start 1.923943 process-1 1.432374 init 1.552018 mounted 1.926504 services 1.938156 data 1.984387 net 2.095 agent start 1.989622 listen 1.995070 now 2.001448
+START 9 ready=1 file-used=1 times 2.30 2.40 2.35 first use of a page 2.31 us, arithmetic 38 ms free 2235 MB stop forced
+HOST s10 first use of a page 2.19 us, arithmetic 38 ms free 1742 MB
+ROW s10            2.29 2.41 2.37 | guest: start 1.926142 process-1 1.395185 init 1.502501 mounted 1.930257 services 1.947673 data 2.017754 net 2.126 agent start 2.021813 listen 2.028410 now 2.037229
+START 10 ready=1 file-used=1 times 2.29 2.41 2.37 first use of a page 2.19 us, arithmetic 38 ms free 1742 MB stop forced
+HOST s11 first use of a page 2.29 us, arithmetic 38 ms free 1658 MB
+ROW s11            5.37 5.96 5.92 | guest: start 5.002165 process-1 4.311757 init 4.582306 mounted 5.004944 services 5.016889 data 5.075484 net 5.573 agent start 5.079984 listen 5.086586 now 5.092470
+START 11 ready=1 file-used=1 times 5.37 5.96 5.92 first use of a page 2.29 us, arithmetic 38 ms free 1658 MB stop forced
+HOST s12 first use of a page 2.09 us, arithmetic 36 ms free 1655 MB
+ROW s12            2.41 2.71 2.66 | guest: start 2.036795 process-1 1.469151 init 1.622367 mounted 2.040542 services 2.053934 data 2.113962 net 2.315 agent start 2.122854 listen 2.129708 now 2.151613
+START 12 ready=1 file-used=1 times 2.41 2.71 2.66 first use of a page 2.09 us, arithmetic 36 ms free 1655 MB stop forced
+HOST s13 first use of a page 2.22 us, arithmetic 39 ms free 1659 MB
+ROW s13            2.61 2.71 2.65 | guest: start 2.188728 process-1 1.672246 init 1.806454 mounted 2.192305 services 2.204759 data 2.257841 net 2.365 agent start 2.262762 listen 2.271259 now 2.278477
+START 13 ready=1 file-used=1 times 2.61 2.71 2.65 first use of a page 2.22 us, arithmetic 39 ms free 1659 MB stop forced
+HOST s14 first use of a page 2.81 us, arithmetic 38 ms free 1664 MB
+ROW s14            2.61 2.73 2.69 | guest: start 2.205379 process-1 1.493500 init 1.682706 mounted 2.209036 services 2.227887 data 2.305892 net 2.437 agent start 2.313095 listen 2.325242 now 2.336538
+START 14 ready=1 file-used=1 times 2.61 2.73 2.69 first use of a page 2.81 us, arithmetic 38 ms free 1664 MB stop forced
+HOST s15 first use of a page 2.46 us, arithmetic 38 ms free 1666 MB
+ROW s15            2.55 2.70 2.65 | guest: start 2.171448 process-1 1.625337 init 1.807148 mounted 2.173839 services 2.190949 data 2.252930 net 2.393 agent start 2.260253 listen 2.267519 now 2.276416
+START 15 ready=1 file-used=1 times 2.55 2.70 2.65 first use of a page 2.46 us, arithmetic 38 ms free 1666 MB stop forced
+HOST s16 first use of a page 2.89 us, arithmetic 38 ms free 1664 MB
+ROW s16            2.80 2.97 2.93 | guest: start 2.353937 process-1 1.677209 init 1.839913 mounted 2.358862 services 2.375460 data 2.491974 net 2.619 agent start 2.497537 listen 2.502442 now 2.509947
+START 16 ready=1 file-used=1 times 2.80 2.97 2.93 first use of a page 2.89 us, arithmetic 38 ms free 1664 MB stop forced
+HOST s17 first use of a page 2.49 us, arithmetic 36 ms free 1667 MB
+ROW s17            2.23 2.33 2.30 | guest: start 1.923391 process-1 1.397651 init 1.520208 mounted 1.926215 services 1.939747 data 1.997680 net 2.111 agent start 2.002330 listen 2.008543 now 2.014510
+START 17 ready=1 file-used=1 times 2.23 2.33 2.30 first use of a page 2.49 us, arithmetic 36 ms free 1667 MB stop forced
+HOST s18 first use of a page 2.39 us, arithmetic 37 ms free 1675 MB
+ROW s18            2.48 2.64 2.60 | guest: start 2.087693 process-1 1.475690 init 1.627210 mounted 2.090511 services 2.109562 data 2.169463 net 2.328 agent start 2.175471 listen 2.180868 now 2.195673
+START 18 ready=1 file-used=1 times 2.48 2.64 2.60 first use of a page 2.39 us, arithmetic 37 ms free 1675 MB stop forced
+HOST s19 first use of a page 3.08 us, arithmetic 37 ms free 1680 MB
+ROW s19            2.71 2.90 2.86 | guest: start 2.292375 process-1 1.635128 init 1.786817 mounted 2.296894 services 2.324645 data 2.415040 net 2.570 agent start 2.420411 listen 2.433049 now 2.443168
+START 19 ready=1 file-used=1 times 2.71 2.90 2.86 first use of a page 3.08 us, arithmetic 37 ms free 1680 MB stop forced
+HOST s20 first use of a page 2.26 us, arithmetic 39 ms free 1671 MB
+ROW s20            2.77 2.87 2.82 | guest: start 2.272706 process-1 1.782849 init 1.925839 mounted 2.275552 services 2.288558 data 2.376969 net 2.494 agent start 2.386836 listen 2.392496 now 2.402751
