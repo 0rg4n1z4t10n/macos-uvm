@@ -227,6 +227,16 @@ final class HostFilesTests: XCTestCase {
                              layout: BaseImage.hfsKCBoot, selection: "full", kernel: "k")
         XCTAssertNoThrow(try PushPolicy.check(base: base))
         XCTAssertEqual(try JSONDecoder().decode(BaseImage.self, from: JSONEncoder().encode(base)), base)
+
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-host-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: home) }
+        let bundle = try makeFakeBundle(at: home, diskSize: 1024 * 1024)
+        var config = try bundle.config()
+        config.base = base
+        config.disks = [DiskSpec(name: "data", size: 1024)]
+        XCTAssertEqual(try ImageTransfer.pushSources(bundle: bundle, config: config).map(\.name), ["data"])
+        let pushed = String(decoding: try ImageTransfer.pushedConfig(config, diskSizes: [("data", 1024)]).data, as: UTF8.self)
+        XCTAssertTrue(pushed.contains("host-files") && !pushed.contains("/System/") && !pushed.contains("disk.map"), pushed)
     }
 
     func testCopiesOfHostFilesAreRefused() throws {

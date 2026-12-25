@@ -153,8 +153,8 @@ final class DirectBootSession: @unchecked Sendable {
         var more = disks.isEmpty ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks.count)"]
         if config.base?.secure == true { more["UVM_VMM_SECURE"] = "1" }
         if config.codeSigningChecks == true { more["UVM_VMM_AMFI"] = "1" }
-        // Those bases say in image.json that their library cache is signed in two parts.
-        for (k, v) in DirectBoot.cacheEnvironment where config.base?.kind != BaseImage.hostFiles && ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
+        let cache = config.base?.kind == BaseImage.hostFiles ? ["UVM_VMM_CACHE_LATER": "1"] : DirectBoot.cacheEnvironment
+        for (k, v) in cache where ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
         more.merge(pause.environment) { _, ours in ours }
         return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: shares,
                                ports: ports, cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),

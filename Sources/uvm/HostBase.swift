@@ -24,9 +24,10 @@ enum HostBase {
                                                         "kernel": want.kernel ?? ""], options: [.sortedKeys]).write(to: file)
             do {
                 output = try HostTool.run(["/bin/bash", tool, "from", file.path], environment: environment)
-            } catch {
-                throw UVMError("the image \(want.reference) needs a Mac with macOS \(want.osVersion ?? "?") (\(want.osBuild ?? "?")): \(error)",
-                               code: .notFound)
+            } catch let error as UVMError where error.message.contains("failed (status 3)") {
+                let why = error.message.components(separatedBy: "failed (status 3): ").last ?? error.message
+                throw UVMError("the image's base is this Mac's own macOS, and it was made on macOS \(want.osVersion ?? "?") (build \(want.osBuild ?? "?")): it runs only on Intel Macs with that build and the same system files (\(why))",
+                               code: .notFound, tag: "host-build")
             }
         } else {
             output = try HostTool.run(["/bin/bash", tool, "map", selection], environment: environment)
@@ -56,7 +57,7 @@ enum HostBase {
         #if os(macOS)
         let now = try HostTool.run(["/usr/bin/sw_vers", "-buildVersion"]).trimmingCharacters(in: .whitespacesAndNewlines)
         guard now == build else {
-            throw UVMError("this image reads the files of macOS build \(build), and this Mac now has \(now): build it again", code: .notFound)
+            throw UVMError("this image reads the files of macOS build \(build), and this Mac now has \(now): build it again", code: .notFound, tag: "host-build")
         }
         #endif
     }
