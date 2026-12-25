@@ -60,5 +60,7 @@ jobs:
           name: bhyve-firmware
           path: fw
       - run: apt-get update -qq && apt-get install -y -qq python3 > /dev/null && swift package resolve
-      - run: VMM=1 RUNNER=1 FW_DIR=fw STRICT=1 scripts/licences.sh /tmp/licences && ls /tmp/licences
+      - run: |
+          vmm/net/gvproxy/build.sh - /tmp/gvproxy-licences.txt
+          VMM=1 RUNNER=1 FW_DIR=fw STRICT=1 GVPROXY_LICENCES=/tmp/gvproxy-licences.txt scripts/licences.sh /tmp/licences && ls /tmp/licences
 

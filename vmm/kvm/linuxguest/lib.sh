@@ -200,3 +200,30 @@ share_speed() {
 	find small -type f -exec cat {} + && took "read in"
 	rm -r small && took "removed in"
 }
+
+# NET=user (gvproxy): an address by DHCP in its subnet, with its gateway and name server.
+net_dhcp() {
+	udhcpc -i eth0 -n -q -t 5 -T 2 -s /bin/dhcp.sh
+	ip -4 addr show eth0 | grep inet
+	ip route | grep default
+	cat /etc/resolv.conf
+	ip -4 addr show eth0 | grep -q 'inet 192\.168\.127\.' && ip route | grep -q 'default via 192.168.127.1'
+}
+
+# GitHub answers through gvproxy, by name.
+net_github() {
+	printf 'HEAD / HTTP/1.0\r\nHost: github.com\r\n\r\n' | nc -w 10 github.com 80 > /tmp/github
+	head -3 /tmp/github
+	head -1 /tmp/github | grep -q '^HTTP/1\.[01] 30[178]'
+}
+
+# TCP and UDP to the host's own address and to gvproxy's way to the host (192.168.127.254), where the host listens on
+# PORT, are refused; linuxguest.sh checks on its side that nothing arrived.
+net_refused() { # host-address port
+	bad=0
+	for ip in "$1" 192.168.127.254; do
+		if nc -w 3 "$ip" "$2" < /dev/null; then echo "tcp to $ip:$2 connected"; bad=1; else echo "tcp to $ip:$2 refused"; fi
+		echo "udp-from-the-vm" | nc -u -w 1 "$ip" "$2"
+	done
+	[ $bad = 0 ]
+}

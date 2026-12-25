@@ -14,7 +14,8 @@ licence; the texts are in this folder.
 | OpenCore configuration and SSDT-EC | `opencore.img` | OpenCorePkg's sample configuration and ACPI sample as set up by github.com/kholia/OSX-KVM at 4c378a4b, changed by `vmm/ci/mkopencore.py` | BSD-3-Clause for the samples (`OpenCorePkg.txt`); OSX-KVM states no licence for its changes |
 | swift-argument-parser, swift-crypto, swift-asn1 | linked into `uvm` | github.com/apple | Apache-2.0 (`swift-*.txt`, `swift-*-NOTICE.txt`) |
 | Yams, with libyaml in it | linked into `uvm` | github.com/jpsim/Yams, github.com/yaml/libyaml | MIT (`Yams.txt`, `libyaml.txt`) |
-| Go's runtime and standard library | linked into `uvm-runner` | go.dev | BSD-3-Clause (`Go.txt`) |
+| Go's runtime and standard library | linked into `uvm-runner` and `gvproxy` | go.dev | BSD-3-Clause (`Go.txt`) |
+| gvproxy (gvisor-tap-vsock v0.9.1), with gVisor and the other modules built into it | `libexec/macos-uvm/gvproxy` | github.com/containers/gvisor-tap-vsock, changed by `vmm/net/gvproxy` of this project | Apache-2.0 for gvproxy and gVisor; each module's own licence (`gvisor-tap-vsock.txt`) |
 
 `opencore.img` holds only the drivers, kexts and ACPI tables that its
 config.plist turns on.
