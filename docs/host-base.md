@@ -131,14 +131,19 @@ VM doesn't need them on the host any more, and an upgrade of uvm can't break a b
   starting" and leaves those steps out **[M]** (029.log, serial-over-live-stubs.log and serial-over-rec-1.log). What tells it so is `/System/Library/BaseSystem`, the only path of
   that kind in launchd's libraries that recovery has and a whole macOS lacks (032.log). So a base from a whole macOS has that name as a link that leads nowhere, and
   process 1 makes its target just before launchd takes over (`AS_RECOVERY` in `vmm/guest/init.c`). Until then programs see a whole macOS. launchd then ran and started Apple's jobs in six starts of six **[M]**
-  (51759929634-hostbase, 033-lost4.log and 034.log). **Open:** `trustd` ends at once there with 78, which it doesn't with recovery's files, so `codesign -v` gets no answer; 038 looks for the setting. Rejected: a stand-in for `fsck`, as launchd then stops at its next step, mounting all disks (032.log).
+  (51759929634-hostbase, 033-lost4.log and 034.log). Rejected: a stand-in for `fsck`, as launchd then stops at its next step, mounting all disks (032.log).
+- **Users have names.** Only root may read `master.passwd` on a Mac, so the list of files left it out, and a program that asked for a user got none: `trustd` ended with 78,
+  as there was no `_trustd` (51794149465-hostbase, 038.log), and `codesign -v` had no answer. The base now has a `master.passwd` made from `passwd`, which everyone may read and
+  which holds no passwords. After launchd has taken over, `codesign -v` accepts Apple's `ls` and refuses a changed copy, with all of the host's files and with `host:small`, one start each **[M]** (042.log).
+- **Two Macs, one hash.** An Intel Mac and an Apple silicon Mac with 15.8.3, installed separately, agree on 171 of 179 folders; the 8 others are in `Preboot/Cryptexes/OS`, where Apple ships other files for each kind of processor **[M]** (037.log).
 - **Nothing on the Mac changes.** Maps go to `~/Library/Caches/macos-uvm/host` (uvm: its own cache folder).
 - Names outside ASCII are left out for now, and counted: 18 of 291,577. So are 85 files that not every user may read.
 
 ## What doesn't work yet
 
 - **`services:`** in uvm's first release with `from: host`, which refuses them. Apple's launchd can take over since then (above), and `vmm/hostbase/uvm/services-from-host.patch`
-  allows them (for the commit in `vmm/hostbase/uvm/onto`); 040 is its test on a Mac.
+  allows them (for the commit in `vmm/hostbase/uvm/onto`); 046 is its test on a Mac. launchd did start them in 040, but only commands
+  that were started after the takeover can reach them (`uvm exec`), and that test asked from an older shell.
 - **Sharing between different builds of macOS.** An image made on 24H241 only runs on Macs with 24H241, and only as long as they stay on it: after an update of macOS `uvm`
   says that the image has to be built again.
 
@@ -148,6 +153,25 @@ VM doesn't need them on the host any more, and an upgrade of uvm can't break a b
 Outside `/Volumes` the folder to mount on has to be made first, which makes the system disk writable (`uvm-init writable`). That is why every base has 6 GB of room in its volume (`room` in
 `base-spec.sh`); it takes no space in the map, and what the VM writes goes to a file of its own. `/src`, `/opt/ro` and files in `/usr/local` worked with all of the host's files in one start,
 which took 4.7 s for three folders **[M]** (036.log). With room the volume is 29 GB, above the 10 GB from which macOS sets a zone apart for often read files; there was none after that start.
+
+`host:small` had only the link `mount_virtiofs`, not the file system it leads to, so `-v` failed there (039.log); with it two starts of two passed **[M]** (51794149465-hostbase, 043.log).
+Since the volume has spare room for new folders in its catalog, making it writable takes 0.08 s instead of 4.7 **[M]** (039.log, one start with all files).
+
+## Disks without hdiutil
+
+A first `uvm build` ran `hdiutil` up to six times: `create` for the empty disk of all VMs, for the layer, for the layer of Apple's services and for the layer's second making, and `attach` and
+`detach` around that last one, the first two at the same moment. In three sessions of six that had such a build GitHub's Mac went silent right there (12:15, 12:36 and 15:31 UTC on December 25). At 15:30:54 the busiest programs on the last one were
+`fskitd` and `fskit_agent`, which work for `hdiutil`. That isn't a proof, as the Macs then say nothing any more.
+
+`hostfs` writes HFS+ already, so uvm asks it now (`vmm/hostbase/uvm/disks-without-hdiutil.patch`):
+
+- **New disks:** `hostfs image`, with an empty journal as on macOS's own disks (from the KVM thread). An 8 GB disk takes a few MB and no time, as only what is in use is written.
+- **Deleted files:** the layer was made anew from its files so that nothing a step deleted goes to a registry. `hostfs clean` writes zeros over free blocks, the ends of last blocks, unused parts of the three trees and
+  the old journal, in place. It refuses a volume that wasn't unmounted cleanly, or that has a file which was deleted while open, and changes nothing then; uvm falls back to `hdiutil`.
+- **Tests:** Linux writes to a volume of ours and to two of Apple's `newfs_hfs`, and deletes; afterwards no deleted name or content is in the disk, all files are as before and Apple's `fsck_hfs` agrees
+  (`test_hfsclean.py`).
+
+`uvm push` and `uvm base` still attach disks: to look for Apple's programs in a layer, and to unpack Apple's recovery.
 
 ## Mode 2 and registries
 
@@ -313,8 +337,25 @@ Scripts are in `vmm/hostbase/live`; a push to `vmm/hostbase/ci/session-on` start
 | 031 | uvm as handed over: the same as 028, and it compiles for Apple silicon | done |
 | 032 to 034 | What makes launchd start as it does with recovery's files, and that it does | done |
 | 035 | `services:` and `-v` with `from: host` in uvm | `-v` passed; the services were asked before launchd ran, 040 asks again |
-| 036, 039 | A shared folder outside `/Volumes`, a writable `/usr/local` | one start passed, more to come |
-| 037 | `system` folder by folder, to compare with another Mac (`ci/system.sh`) | waiting |
-| 038 | Why `trustd` ends on the host's files | waiting |
-| 040 | `services:` with `from: host` in uvm, once launchd runs | waiting |
+| 036, 039 | A shared folder outside `/Volumes`, a writable `/usr/local` | passed with all files in both; 0.08 s in 039. `host:small` lacked `mount_virtiofs` |
+| 037 | `system` folder by folder, to compare with another Mac (`ci/system.sh`) | done: 171 of 179 agree |
+| 038, 042 | Why `trustd` ends on the host's files, and that it stays with users' names | done, `codesign -v` works |
+| 040 | `services:` with `from: host` in uvm, once launchd runs | launchd started them; the test's shell couldn't see it, 046 asks again |
+| 043 | `-v` with `host:small` | 2 of 2 passed |
+| 044 | `uvm build` without hdiutil: five first builds, Apple's `fsck_hfs` on the disks | running |
+| 045 | What launchd runs at the takeover on recovery's files and not on the host's | waiting |
+| 046 | `services:` through `uvm exec` | waiting |
 | 001 | What an Intel Mac has. No VM | waiting |
+
+## What helped
+
+Everything under `vmm/hostbase` is our own code. For `docs/credits.md`:
+
+| What | Where | Licence | How |
+|---|---|---|---|
+| HFS Plus Volume Format, Technical Note TN1150 (Apple) | developer.apple.com/library/archive/technotes/tn/tn1150.html | Apple's documentation | read: `hostfs.c` and `hfsclean.c` write and read the format from it |
+| Apple's `newfs_hfs` and `fsck_hfs`, as Debian's hfsprogs | packages.debian.org/hfsprogs | APSL 2.0 | used: the tests let them make and check volumes |
+| Linux's hfsplus file system | kernel.org, fs/hfsplus | GPL-2.0 | used: the tests write to our volumes with it; its code wasn't read for this |
+| XNU, Apple's published kernel source | github.com/apple-oss-distributions/xnu | APSL 2.0 | read: the journal's header (KVM thread) and the short kind of hash that the library cache's smaller signature uses |
+| SHA-256, FIPS 180-4 | csrc.nist.gov/pubs/fips/180-4/upd1/final | public domain (US government) | read: `hostfs.c` has its own on Linux |
+| GUID partition table, UEFI specification | uefi.org/specifications | UEFI Forum | read: the table around the volume |
