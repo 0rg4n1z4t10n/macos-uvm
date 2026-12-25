@@ -1,0 +1,27 @@
+From 90c5404e9d59de9fe7d198b75a527f4d7c0e98f1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 09:54:46 +0000
+Subject: [PATCH 2/2] uvm-vmm on Linux builds again: without the e1000 card,
+ which needs vmnet
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vmm/hv/linux/linux.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/vmm/hv/linux/linux.mk b/vmm/hv/linux/linux.mk
+index 40546fdc..961c3219 100644
+--- a/vmm/hv/linux/linux.mk
++++ b/vmm/hv/linux/linux.mk
+@@ -5,7 +5,7 @@ CFLAGS  := $(filter-out -arch $(ARCH) -std=c11,$(CFLAGS)) -std=gnu11 -D_GNU_SOUR
+            -include linux/include/compat.h -Wno-format -Wno-deprecated-non-prototype
+ LDFLAGS := $(LINUX_LDFLAGS)
+ INC     := -Ilinux/include $(INC)
+-SRC     := $(filter-out src/lib/vmm/intel/% src/lib/pci_virtio_net_vmnet.c src/lib/uvm_prof.c,$(SRC))
++SRC     := $(filter-out src/lib/vmm/intel/% src/lib/pci_virtio_net_vmnet.c src/lib/net_vmnet.c src/lib/pci_e82545.c src/lib/uvm_prof.c,$(SRC))
+ OBJ     := $(SRC:src/%.c=build/%.o) build/linux/kvm.o build/linux/compat.o
+ 
+ all: build/uvm-vmm-core
+-- 
+2.43.0
+
