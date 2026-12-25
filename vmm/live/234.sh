@@ -5,7 +5,7 @@ export NET=1 KCARGS="serial=0 delay_above_gb=1 nbuf=2048"; eval "$(sed -n '/^mou
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
 T=$PWD/theirs; [ -d "$T/vmm" ] || { git -C "$W" fetch -q --depth 1 origin 908e31d2e3e0278926a173faa6849b71fa3681ed && mkdir -p "$T" && git -C "$W" archive FETCH_HEAD vmm | tar -x -C "$T"; }; make -s -C "$T/vmm/hostbase"
 theirs() { sudo rm -rf hfsnone; sudo env ROOT="$PWD/mnt" KERNEL="$PWD/kit/boot.kc" GUEST="$W/vmm/guest/build" WARM="$WARM" "$T/vmm/hostbase/hostbase.sh" image hfsnone recovery | cut -c1-160; sudo chown -R "$(id -u)" hfsnone
-  sudo rm -rf svc; sudo python3 "$W/vmm/recovery/service-layer.py" "$PWD/mnt" svc runner code-signing; }
+  sudo rm -rf svc; sudo python3 "$W/vmm/recovery/service-layer.py" "$PWD/mnt" svc runner code-signing; sudo chown -R "$(id -u)" svc; }
 mounted theirs; hdiutil create -quiet -ov -srcfolder svc -fs HFS+ -volname svc -layout GPTSPUD -format UDRW svc.dmg
 python3 "$W/vmm/recovery/service-layer.py" --try code-signing > try.sh
 for t in hfs-base-1 hfs-base-2; do
