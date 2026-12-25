@@ -1,7 +1,7 @@
 name: Older kernels on Linux
 
 # Builds the Darwin kernels of older macOS versions from Apple's public source and starts them in our VMM with KVM (vmm/kernel/linux/old/README.md).
-# run 16
+# run 17
 
 on:
   workflow_dispatch:
@@ -26,8 +26,13 @@ jobs:
       max-parallel: 4
       matrix:
         include:
+          - {version: '10.9', models: '306a9'}
+          - {version: '10.13', models: '306a9 906ea'}
+          - {version: '10.15', models: '306a9 906ea'}
           - {version: '11', models: '906ea'}
           - {version: '12', models: '906ea'}
+          - {version: '13', models: '906ea'}
+          - {version: '14', models: '906ea'}
           - {version: '15.6', models: ''}
     name: ${{ matrix.version }}
     runs-on: ubuntu-24.04
@@ -94,10 +99,10 @@ jobs:
         if: matrix.version != '10.9'
         run: |
           case ${{ matrix.version }} in 10.*) export RAW=1 ;; esac
-          VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" vmm/kernel/linux/old/test-commpage.sh "$RUNNER_TEMP/kernel/kept" 10
+          VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" vmm/kernel/linux/old/test-commpage.sh "$RUNNER_TEMP/kernel/kept"
 
       - name: Start in our VMM
-        if: false
+        if: always() && matrix.version != '15.6'
         run: |
           set -o pipefail
           export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core"
@@ -115,7 +120,8 @@ jobs:
           export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" RAW=1 SMP=4 MEM=4096 UVM_VMM_CPU_MODEL=306a9
           k=$RUNNER_TEMP/kernel/kept/packed
           case ${{ matrix.version }} in 10.*) ;; *) export RAW=0 COLLECTION=200 UVM_VMM_CPU_MODEL=906ea; k=$RUNNER_TEMP/kernel/kept ;; esac
-          sudo -E vmm/kernel/linux/boot/bench.py compare --init "$RUNNER_TEMP/kernel/kept/init" --rounds 24 --args "serial=3 rd=md0 debug=8" now="$k" commpage="$k,UVM_VMM_COMMPAGE=0"
+          sudo -E vmm/kernel/linux/boot/bench.py compare --init "$RUNNER_TEMP/kernel/kept/init" --rounds 16 --args "serial=3 rd=md0 debug=8" now="$k" commpage="$k,UVM_VMM_COMMPAGE=0" \
+            ipi="$k,UVM_VMM_FAST_IPI=1" timer="$k,UVM_VMM_FAST_IPI=1,UVM_VMM_LAZY_TIMER=1" keepsyms="$k,UVM_VMM_FAST_IPI=1,UVM_VMM_LAZY_TIMER=1,keepsyms=1"
 
       - name: Names for the addresses where it ended
         if: failure()
