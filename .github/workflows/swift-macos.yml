@@ -24,6 +24,7 @@ jobs:
             /tmp/swift-macos/*.o
           key: swift-library-for-macos-${{ github.run_id }}
           restore-keys: swift-library-for-macos-
+      - run: mkdir -p /tmp/out; vmm/ci/swift-macos/checks/compare.sh > /tmp/out/compare.txt 2>&1 || true
       - run: mkdir -p /tmp/out; vmm/ci/swift-macos/try.sh /tmp/out 2>&1 | tee /tmp/out/log.txt
       - uses: actions/upload-artifact@v4
         with:

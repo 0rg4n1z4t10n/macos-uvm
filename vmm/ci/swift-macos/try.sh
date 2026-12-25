@@ -37,7 +37,7 @@ module() { # NAME FLAGS... -- FILES: compile a module, say how many errors
   stamp=$( (cat "flat/$name"/*.swift; echo "${flags[*]} ${swiftc[*]}"; [ "$name" = Darwin ] && cat sdk/usr/include/{module.modulemap,darwin.h,darwin_shims.h}; cat modules/Darwin.stamp 2> /dev/null) | sha256sum)
   [ "$stamp" != "$(cat "modules/$name.stamp" 2> /dev/null)" ] || { echo "$name: as before"; return; }
   rm -f "modules/$name.stamp"
-  "${swiftc[@]}" $([ -e "flat/$name/main.swift" ] || echo -parse-as-library) "${flags[@]}" -module-name "$name" -emit-module -emit-module-path "modules/$name.swiftmodule" -c "flat/$name"/*.swift -o "$name.o" > "$out/$name.txt" 2>&1
+  "${swiftc[@]}" $([ -e "flat/$name/main.swift" ] || echo -parse-as-library) "${flags[@]}" -module-name "$name" $(case $name in uvm*|UVM*) ;; *) echo -module-abi-name "uvm_$name" ;; esac) -emit-module -emit-module-path "modules/$name.swiftmodule" -c "flat/$name"/*.swift -o "$name.o" > "$out/$name.txt" 2>&1
   local code=$?
   [ $code != 0 ] || echo "$stamp" > "modules/$name.stamp"
   echo "$name: exit $code, $(grep -c ': error:' "$out/$name.txt") errors, $((SECONDS - t)) s"
@@ -96,4 +96,6 @@ module UVMVirtualization -- uvm/Sources/UVMVirtualization
 module uvm -- uvm/Sources/uvm
 "${cc[@]}" -c c/plist.s -o c/plist.o
 program uvm uvm UVMVirtualization.o ArgumentParser.o ArgumentParserToolInfo.o "${core[@]}" c/plist.o
+module checks -- "$here/checks"
+program swift-check checks "${core[@]}"
 cp -R bin "$out/" 2> /dev/null
