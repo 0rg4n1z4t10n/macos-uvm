@@ -52,6 +52,7 @@ jobs:
             f=$(gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename' 2>/dev/null)
             j=$(echo "$f" | grep -qx vmm/ci/live-start && echo live || true)
             echo "$f" | grep -qx vmm/ci/kboot-start && j="$j kboot"
+            echo "$f" | grep -qx vmm/ci/kboot2-start && j="$j kboot2"
             [ -n "$j" ] || j=$(grep -v '^#' vmm/ci/push-jobs | tr '\n' ' ')
           fi
           echo "jobs=$j" >> "$GITHUB_OUTPUT"; echo "jobs: $j"
@@ -254,7 +255,7 @@ jobs:
   kboot:
     name: Direct kernel boot session
     needs: [plan, firmware]
-    if: contains(needs.plan.outputs.jobs, 'kboot')
+    if: contains(format('{0} ', needs.plan.outputs.jobs), 'kboot ')
     concurrency:
       group: vmm-kboot-${{ github.ref_name }}
       cancel-in-progress: false
@@ -263,6 +264,22 @@ jobs:
     uses: ./.github/workflows/mac-session.yml
     with:
       name: kboot
+      dir: vmm/kboot
+      firmware: firmware
+
+  # The same scripts on a second Mac at the same time, from vmm/ci/kboot2-start; a script tells the two apart by LIVE_NAME.
+  kboot2:
+    name: Direct kernel boot, second Mac
+    needs: [plan, firmware]
+    if: contains(format('{0} ', needs.plan.outputs.jobs), 'kboot2 ')
+    concurrency:
+      group: vmm-kboot2-${{ github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    uses: ./.github/workflows/mac-session.yml
+    with:
+      name: kboot2
       dir: vmm/kboot
       firmware: firmware
 

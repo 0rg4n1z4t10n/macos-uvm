@@ -46,6 +46,7 @@ jobs:
         run: vmm/ci/claim.sh
         env:
           GH_TOKEN: ${{ github.token }}
+          CLAIM_NAME: ${{ inputs.name }}
       - if: steps.claim.outputs.won && inputs.firmware
         uses: actions/download-artifact@v4
         with:
