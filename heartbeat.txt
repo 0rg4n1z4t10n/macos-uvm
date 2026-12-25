@@ -1,0 +1,14 @@
+13:34:50
+System-wide memory free percentage: 91%
+Pages free:                              995552.
+Pages wired down:                        323282.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   104Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+ 4717   9164  80.2   00:04 /usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python -
+  263 119476  33.2   02:31 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+  111  43732  18.2   02:36 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ 4221  17884  17.9   00:35 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdwor
+ 4665  15964  17.2   00:08 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdwor
+ps: stdout: Broken pipe

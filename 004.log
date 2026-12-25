@@ -1,0 +1,73 @@
+== 4
+OTHERS 13:33:46 ankaupd 13% (8 s old), anka 11% (84 s old), provjobd 32% (30 s old), agent 1% (31 s old), runner 112% (29 s old), diskarbitrationd 1% (91 s old), storagekitd 2% (89 s old), mds 6% (91 s old), fseventsd 6% (91 s old)
+OTHERS 13:33:48 ankaupd 10% (10 s old), anka 11% (86 s old), provjobd 35% (32 s old), agent 1% (33 s old), runner 105% (31 s old), diskarbitrationd 1% (93 s old), storagekitd 2% (91 s old), mds 6% (93 s old), fseventsd 6% (93 s old)
+
+real	0m0.130s
+user	0m0.066s
+sys	0m0.057s
+  114     1   01:33   0:00.58 /usr/libexec/diskarbitrationd
+  219     1   01:31   0:02.22 /usr/libexec/storagekitd
+  296     1   01:26   0:00.03 /Library/Application Support/Veertu/Anka/addons/addonsd -l/var/run/anka
+  497     1   01:19   0:00.04 /Library/Application Support/Veertu/Anka/addons/ankarund
+  499     1   01:19   0:00.02 /Library/Application Support/Veertu/Anka/addons/ankacpd
+  501     1   01:19   0:00.02 /Library/Application Support/Veertu/Anka/addons/copypaste
+  930   927   00:33   0:00.13 /opt/hca/hosted-compute-agent
+  933   930   00:32   0:00.01 sudo -n PROVJOBD_E2E=1 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd1113550437
+  935   933   00:32   0:10.41 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd1113550437
+ 3391     1   00:10   0:00.02 /bin/bash /Library/Application Support/Veertu/Anka/addons/ankaupd.sh
+263   mds_stores       50.7 00:08.49
+161   trustd           42.9 00:27.65
+111   mds              29.1 00:08.43
+0     kernel_task      13.7 00:18.48
+93    accessoryupdater 9.8  00:06.48
+169   contextstored    7.6  00:01.91
+484   cloudd           6.5  00:02.89
+935   provjobd11135504 3.1  00:10.86
+946   Runner.Worker    2.2  00:04.17
+552   networkservicepr 1.6  00:02.34
+3851  top              1.0  00:00.27
+1     launchd          0.7  00:06.02
+OTHERS 13:34:03 anka 0% (101 s old), provjobd 6% (47 s old), agent 0% (48 s old), runner 2% (46 s old), diskarbitrationd 0% (108 s old), storagekitd 0% (106 s old), mds 80% (108 s old), fseventsd 0% (108 s old)
+263   mds_stores       73.7 00:19.35
+161   trustd           44.8 00:34.37
+111   mds              25.5 00:12.31
+4015  mdworker_shared  15.8 00:02.45
+4032  mdworker_shared  15.4 00:02.43
+4031  mdworker_shared  15.3 00:02.38
+4025  mdworker_shared  15.2 00:02.40
+4026  mdworker_shared  14.8 00:02.32
+93    accessoryupdater 9.9  00:07.99
+0     kernel_task      6.2  00:19.48
+169   contextstored    4.0  00:02.50
+484   cloudd           3.2  00:03.35
+OTHERS 13:34:18 anka 0% (116 s old), provjobd 5% (62 s old), agent 0% (63 s old), runner 2% (61 s old), diskarbitrationd 0% (123 s old), storagekitd 0% (121 s old), mds 99% (123 s old), fseventsd 0% (123 s old)
+263   mds_stores      96.5 00:33.53
+161   trustd          46.8 00:41.29
+111   mds             26.8 00:16.23
+4015  mdworker_shared 16.6 00:04.90
+4031  mdworker_shared 16.6 00:04.84
+4221  mdworker_shared 16.6 00:02.78
+4032  mdworker_shared 16.6 00:04.86
+4220  mdworker_shared 16.5 00:02.78
+4025  mdworker_shared 16.2 00:04.79
+4090  mdworker_shared 16.2 00:03.92
+4222  mdworker_shared 16.1 00:02.69
+4219  mdworker_shared 16.1 00:02.69
+OTHERS 13:34:32 anka 0% (130 s old), provjobd 10% (76 s old), agent 0% (77 s old), runner 2% (75 s old), diskarbitrationd 0% (137 s old), storagekitd 0% (135 s old), mds 123% (137 s old), fseventsd 0% (137 s old)
+263   mds_stores       67.6 00:43.61
+111   mds              30.3 00:20.70
+4221  mdworker_shared  17.4 00:05.38
+169   contextstored    5.4  00:04.01
+935   provjobd11135504 2.6  00:12.31
+543   homed            2.4  00:01.86
+0     kernel_task      2.1  00:20.17
+946   Runner.Worker    1.6  00:04.97
+4512  top              1.5  00:00.42
+1     launchd          1.2  00:06.56
+122   opendirectoryd   0.5  00:07.96
+144   notifyd          0.4  00:01.22
+OTHERS 13:34:47 anka 0% (145 s old), provjobd 6% (91 s old), agent 0% (92 s old), runner 2% (90 s old), diskarbitrationd 0% (152 s old), storagekitd 0% (150 s old), mds 99% (152 s old), fseventsd 0% (152 s old)
+a busy loop of 5 s reads as 4.5 s
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-4.sh: line 13:  4717 Terminated: 15          python3 -c "while True: pass"
+an ended child of 3 s reads as 3.0 s
+[exit 0 after 74 s]
