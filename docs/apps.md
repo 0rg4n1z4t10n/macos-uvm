@@ -119,7 +119,7 @@ source offered beside it, and a closed app never goes into a public layer. Our r
 | Android Studio and SDK | Google's terms | no, recipe only |
 | `svc` | copies of Apple's job files, made from the recovery image | no, never |
 
-A layer that is published has to carry the licence texts of what's in it. The recipes of `node`, `go`, `java` and `git` remove folders to save space, so that has to be checked for each before it goes out.
+A layer that is published has to carry the licence texts of what's in it. Looked up in the layers' files on 25 December: `node`, `python`, `go`, `java`, `cc`, `ruby`, `homebrew` and the gems have theirs; `rust`, `git`, `cmake`, `macports`, `playwright` and uv in `python` don't, because the download lacks them or the recipe removes the documentation. Their recipes have to add them first.
 
 ## What helped
 
