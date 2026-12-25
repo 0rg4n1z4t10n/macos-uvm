@@ -36,14 +36,14 @@ rows.sort(key=order, reverse=True)
 with open(path, "w") as f:
     json.dump(known, f, indent=1)
     f.write("\n")
-table = [r for r in rows if r.get("update")]
+table = [r for r in rows if r.get("update") or r["version"].startswith("10.")]
 builds = [r["build"] for r in table]
 twice = sorted({b for b in builds if builds.count(b) > 1})
 if twice:
     sys.exit("two files for one build: " + " ".join(twice))
 with open(os.path.join(sys.argv[1], "Sources/UVMCore/RecoveryCatalogTable.swift"), "w") as f:
-    f.write('extension RecoveryCatalog {\n    /// Version, build, size and SHA-256 of BaseSystem.dmg, and the whole update\'s path on updates.cdn-apple.com.\n    static let table = """\n')
+    f.write('extension RecoveryCatalog {\n    /// Version, build, size and SHA-256 of BaseSystem.dmg, and the whole update\'s path on updates.cdn-apple.com, or \"service\" for the recovery service.\n    static let table = """\n')
     for r in table:
-        f.write("        %s %s %d %s %s\n" % (r["version"], r["build"], r["size"], r["sha256"], r["update"][len(PREFIX):]))
+        f.write("        %s %s %d %s %s\n" % (r["version"], r["build"], r["size"], r["sha256"], r["update"][len(PREFIX):] if r.get("update") else "service"))
     f.write('        """\n}\n')
 print(len(table), "versions:", " ".join(r["version"] for r in table))

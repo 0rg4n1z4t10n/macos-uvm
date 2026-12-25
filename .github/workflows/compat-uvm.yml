@@ -32,4 +32,10 @@ jobs:
           restore-keys: compat-uvm-
       - run: cd "$UVM" && swift build --build-tests
       - run: cd "$UVM" && swift test --skip-build
-      - run: cd "$UVM" && UVM_TEST_APPLE="11.0.1 12.0.1 13 15.0 26" swift test --skip-build --filter testAppleStillServesTheVersions
+      - name: What Apple serves, several versions at once
+        run: |
+          cd "$UVM"; test=$(ls -d .build/debug/*.xctest | head -1); [ -x "$test" ]
+          for v in 11.0.1 12.0.1 13 15.0 26 10.8 10.13; do
+            (UVM_TEST_APPLE=$v "$test" UVMCoreTests.AppleUpdateTests/testAppleStillServesTheVersions > "/tmp/$v.log" 2>&1; echo $? > "/tmp/$v.code") & done; wait
+          bad=0; for v in 11.0.1 12.0.1 13 15.0 26 10.8 10.13; do
+            if [ "$(cat "/tmp/$v.code")" = 0 ] && grep " bytes, " "/tmp/$v.log"; then :; else echo "FAIL: $v"; cat "/tmp/$v.log"; bad=1; fi; done; exit $bad

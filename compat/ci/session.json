@@ -1,6 +1,7 @@
 [
  [
-  "uvm VERSIONS=13.0+26.0"
+  "uvm VERSIONS=13.0+26.0",
+  "uvm VERSIONS=10.13+10.9+10.15"
  ],
  [],
  [
