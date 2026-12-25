@@ -1,7 +1,8 @@
 until uvm-window --ready
-(uvm-draw as-dock 1200 > /private/tmp/dock 2>&1 &); sleep 1; launchctl list | grep appleevents; export HOME=/var/root; cd /; (uvm-where --run /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/tmp/t 2>&1 &); sleep 1
-until uvm-window --wait 170
-sleep 60; p=$(ps -axo pid,command | grep "[T]erminal.app/" | grep -v where | head -1 | awk '{print $1}'); echo "Terminal $p"; uvm-draw menu $p | cut -c1-130 | head -170; grep -v CoreUI /private/tmp/t | tail -5 | cut -c1-200
+(uvm-draw as-dock 1200 > /private/tmp/dock 2>&1 &); sleep 1; export HOME=/var/root; cd /; (uvm-where --run /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/tmp/t 2>&1 &); sleep 130
+ps -axo pid,etime,command | tail -45 | cut -c1-110; (sleep 20) | uvm-window 2>&1 | cut -c1-120 | head -12; grep -v CoreUI /private/tmp/t | tail -9 | cut -c1-200
+uvm-where Terminal 2>&1 | cut -c1-150 | grep -A30 "thread 0" | head -32
+sleep 45; (sleep 20) | uvm-window 2>&1 | cut -c1-300 | head -12; uvm-draw menu $(ps -axo pid,command | grep "[T]erminal.app/" | grep -v where | head -1 | awk '{print $1}') | cut -c1-130 | head -170
 cat /private/tmp/dock | cut -c1-300 | tail -90
 (sleep 20; echo "key 17 1 1048576"; echo "key 17 0 1048576"; sleep 60) | uvm-window 2>&1 | cut -c1-300 | tail -30; uvm-window --picture /private/tmp/p | tail -2
-(sleep 10; echo reopen; sleep 30) | uvm-window 2>&1 | cut -c1-200 | tail -12; ps -axo pid,etime,command | grep "[T]erminal.app/\|[a]ppleevents"
+(sleep 10; echo reopen; sleep 30) | uvm-window 2>&1 | cut -c1-200 | tail -12; ps -axo pid,etime,command | grep "[T]erminal.app/\|[a]ppleevents"; grep -v CoreUI /private/tmp/t | tail -5 | cut -c1-200
