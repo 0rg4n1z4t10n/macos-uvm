@@ -96,7 +96,8 @@ On the same M5 Max, 2026-12-25, each start opening Terminal. Seconds from the VM
 | The title bar | See-through | See-through | See-through | See-through | Blurred, without its color |
 
 - **The picture comes 30 s after the window server's start, whatever the age of the VM.** The same under emulation on a GitHub Mac, there about 35 s after it takes connections.
-- **Cmd+T ends Terminal** in `CA::Layer::set_sublayers`, called while AppKit builds the tab bar.
+- **Boot test 0.0.14**, with the dark look and the card in a process of its own: window server 1.4 s, first window 3.7 s, first picture 31.9 s. Title bar and new tabs are right.
+- **Cmd+T ended Terminal** in 0.0.13 in `CA::Layer::set_sublayers`, called while AppKit builds the tab bar.
 
 ## The real base, under emulation only
 

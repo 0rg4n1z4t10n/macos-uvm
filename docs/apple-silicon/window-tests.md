@@ -3,23 +3,23 @@
 Collected from Pedro's tests of boot test 0.0.11 on an Apple M5 Max (macOS 26.7.2, guest 27.3.1, 2026-12-25).
 The logs, screenshots and photos are kept outside the repository.
 
-Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The 0.0.12 column names what that build is meant to change, until it has been run. "Cause" says whether it is confirmed or suspected.
+Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The last column holds what a later build changed, or is meant to change until it has been run. "Cause" says whether it is confirmed or suspected.
 
 ## Start and picture
 
-| # | Test | Expected | 0.0.11 | 0.0.12 |
+| # | Test | Expected | 0.0.11 | 0.0.12 to 0.0.14 |
 |---|---|---|---|---|
-| S1 | Start Terminal, touch nothing | The first real picture shows within 1 s of the guest's first window (about 3 s after the start) | Broken: window at 2.7 s, picture at 31.3 to 31.5 s in every start. The guest makes no picture for its display until 30 s after the window server is up; Terminal is already drawn inside and gets keys. Suspected, from the code of SkyLight: the window server waits for word that its first picture was shown, never gets it, and drops it after 30 s (`display_present_skipped_present_check`) | Two ways to compare: usual, and window server started 5 s later. Suspected: it starts before the graphics card is ready, and waits up to 30 s for one |
+| S1 | Start Terminal, touch nothing | The first real picture shows within 1 s of the guest's first window (about 3 s after the start) | Broken: window at 2.7 s, picture at 31.3 to 31.5 s in every start. The guest makes no picture for its display until 30 s after the window server is up; Terminal is already drawn inside and gets keys. Suspected, from the code of SkyLight: the window server waits for word that its first picture was shown, never gets it, and drops it after 30 s (`display_present_skipped_present_check`) | Still 30 s in 0.0.14 (31.2 to 36.7 s, always 30 s after the window server's start, whatever the age of the VM). A window server started 5 s later is 5 s later with its picture too, so a late graphics card isn't the cause |
 | S2 | Start Terminal, click and press a key at 5 s | Same time as S1 | Broken, same 31.5 s: input doesn't matter | As before |
 | S3 | Start, stop at 10 to 15 s | Clean stop, no leftover process | Stops; leftovers not checked | As before |
 | S4 | Run any drawing test for longer than 35 s | It can tell a late picture from none | The old test stopped at 26 s and reported a failure | Fixed, not run: draws again after the 35th second |
 
 ## Drawing
 
-| # | Test | Expected | 0.0.11 | 0.0.12 |
+| # | Test | Expected | 0.0.11 | 0.0.12 to 0.0.14 |
 |---|---|---|---|---|
 | D1 | Terminal's text, colors and cursor | Same as in the guest | Works | As before |
-| D2 | Terminal's title bar | Opaque, with the title | Broken: see-through, no title | 0.0.13 with the graphics card in a process of its own at its newest level: blurred instead of see-through, so that is the usual way from 0.0.14. Still without the material's color, because programs got the light look and recovery has only the dark one's files. From 0.0.14 they get the dark look, not run yet; and another guest window or the guest's black desktop shows in the blur |
+| D2 | Terminal's title bar | Opaque, with the title | Broken: see-through, no title | Works in 0.0.14, title text included. Two causes: blurred parts need the graphics card in a process of its own at its newest level (0.0.13: blurred, but without color), and programs got the light look, of which recovery has no files |
 | D3 | Terminal's translucent body over another window | What's behind is blurred | Broken: shows through sharply. Blur and material layers suspected | As D2 |
 | D4 | Disk Utility | Whole window drawn | Broken: only the close and zoom buttons | As before |
 | D5 | Startup Disk, opened from the VM's Terminal | Whole window drawn | Broken: see-through, only the buttons | As before |
@@ -27,19 +27,19 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The 0.0
 
 ## Windows
 
-| # | Test | Expected | 0.0.11 | 0.0.12 |
+| # | Test | Expected | 0.0.11 | 0.0.12 to 0.0.14 |
 |---|---|---|---|---|
 | W1 | A second app opened from Terminal | Gets its own window on the Mac | Works | As before |
 | W2 | Cmd+N in Terminal | Second window on the Mac, active in the guest too | Works | As before |
 | W3 | Cmd+` | Switches between the app's windows | Works | As before |
-| W4 | Cmd+T in Terminal | New tab | Broken: Terminal ends with signal 11 in `CA::Layer::set_sublayers` while AppKit makes the tab bar (0.0.13). `uvm-draw tabs` ends the same way without Terminal, in the light look; `uvm-draw tabs-dark` tries the dark one | As before. Dark look from 0.0.14, not run yet |
+| W4 | Cmd+T in Terminal | New tab | Broken: Terminal ends with signal 11 in `CA::Layer::set_sublayers` while AppKit makes the tab bar (0.0.13). `uvm-draw tabs` ends the same way without Terminal, in the light look; `uvm-draw tabs-dark` tries the dark one | Works in 0.0.14: two tabs, no crash. The dark look cured it |
 | W5 | Two guest windows that overlap | Each Mac window shows only its own content | Broken: each shows a cut-out of the guest's whole screen | As before |
 | W6 | Zoom button and double-click on the top bar | The window grows and stops at the Dock and the menu bar | Partly: grows, but ignores the Dock | As before |
 | W7 | Zoom with the Dock left, right, bottom, hidden, and on a second display | As W6 | To write | As before |
 
 ## Pointer
 
-| # | Test | Expected | 0.0.11 | 0.0.12 |
+| # | Test | Expected | 0.0.11 | 0.0.12 to 0.0.14 |
 |---|---|---|---|---|
 | P1 | Pointer over the window | Only one pointer | Broken: the Mac's and the guest's both show | Fixed, not run |
 | P2 | Pointer in Terminal's first window, right after it opens at the top of the screen | Guest position equals Mac position, within 1 point | Broken: about 10 points too low. The Mac's menu bar pushes the window down and the guest isn't told. Confirmed: moving the window fixes it | Fixed, not run. The arithmetic is tested on Linux (`test/test_place.c`) |
@@ -50,14 +50,14 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The 0.0
 
 ## Keyboard
 
-| # | Test | Expected | 0.0.11 | 0.0.12 |
+| # | Test | Expected | 0.0.11 | 0.0.12 to 0.0.14 |
 |---|---|---|---|---|
 | K1 | Type `whoami` and `uname -a` in Terminal | `root`, and the arm64 VM kernel | Works | As before |
 | K2 | Cmd shortcuts reach the guest app (Cmd+C, Cmd+V, Cmd+N, Cmd+W, Cmd+Q) | The app acts on them | Cmd+N and Cmd+T arrive; the others to write | As before |
 
 ## Dock, menus and closing
 
-| # | Test | Expected | 0.0.11 | 0.0.12 |
+| # | Test | Expected | 0.0.11 | 0.0.12 to 0.0.14 |
 |---|---|---|---|---|
 | A1 | Dock icon and name | The app's own | Broken: generic `exec` icon, named `uvm-boot-test` | Icon works; the name since 0.0.13 |
 | A2 | Dock menu | The app's own: its windows with the front one marked, and its entries (Terminal: New Window, New Window with Profile, New Command…, New Remote Connection…) | Missing | Missing in 0.0.13 too: only the Mac's Options, Show All Windows, Hide and Quit. Planned with A3: the guest's Dock menu and main menu are sent to the Mac, and the chosen entry back |
@@ -69,7 +69,7 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The 0.0
 
 ## Key store
 
-| # | Test | Expected | 0.0.11 | 0.0.12 |
+| # | Test | Expected | 0.0.11 | 0.0.12 to 0.0.14 |
 |---|---|---|---|---|
 | T1 | Start Calculator, Web Browser and Safari | A window opens | Broken: the app waits for ever on the guest's key store (seen for Calculator on 0.0.11 and for all three on 0.0.10) | As before |
 | T2 | Open the guest's key store directly, with and without promised storage and `-restore` | An answer within 1 s | Broken: none of the four answers within 8 s | As before |
@@ -86,7 +86,7 @@ In the order they are worked on. "Given" is what the app needed beyond the minim
 
 | App | Starts | Draws | Usable | Given |
 |---|---|---|---|---|
-| Terminal | Yes | Text yes, title bar no; picture 30 s late | Yes, except Cmd+T | Nothing yet |
+| Terminal | Yes | Yes, from 0.0.14; picture 30 s late | Yes | The dark look, and the graphics card in a process of its own |
 | Disk Utility | Yes | Only its window buttons | No | |
 | Startup Disk | Yes, from Terminal | Only its window buttons | No | |
 | Web Browser | Waits for the key store | | No | |
