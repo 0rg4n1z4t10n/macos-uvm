@@ -47,7 +47,7 @@ static NSString *write_file(NSString *name, NSData *data) {
  * fonts, copy and paste, sound, permissions. Recovery has about 240, and starting them all takes long. */
 static NSString *kept_jobs = @"^com\\.apple\\.(MobileFileIntegrity|trustd|trustd\\.agent|cfprefsd\\..*|notifyd|distnoted\\..*|coreservicesd|lsd|"
                              "coreservices\\.launchservicesd|syslogd|WindowServer|hidd|fontd\\..*|FontWorker|pboard|runningboardd|tccd|tccd\\.system|secinitd|"
-                             "containermanagerd|containermanagerd\\.system|displaypolicyd|diskarbitrationd|storagekitd|startupdiskhelper|coreservices\\.appleevents|securityd|securityd\\.system|secd|iconservices\\..*|cvmsServ|audio\\..*|"
+                             "containermanagerd|containermanagerd\\.system|displaypolicyd|diskarbitrationd|storagekitd|startupdiskhelper|securityd|securityd\\.system|secd|iconservices\\..*|cvmsServ|audio\\..*|"
                              "powerd|UserEventAgent-System|systemstatusd|configd|sandboxd|security\\.authhost|bsd\\.dirhelper|xpc\\.smd|pluginkit\\.pkd)$";
 
 static NSDictionary *our_job(NSString *name, NSArray *args) {
@@ -91,8 +91,11 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
     }
     NSDictionary *ours = @{@"agent": @[@"agent", @"--ready", @"7071", @"--take-over", @"/private/var/run/uvm-agent.sock", @"--layer-services"],
                            @"net": @[@"follow", @"net"], @"dns": @[@"follow", @"dns"]};
-    for (NSString *n in @[@"agent", @"dns", @"net"]) {
-        NSDictionary *j = our_job(n, ours[n]);
+    /* Recovery has the program but no job for it. It brings a program the wishes of the Dock and of others, such as "open a window" and "quit". */
+    NSDictionary *events = @{@"Label": @"com.apple.coreservices.appleevents", @"MachServices": @{@"com.apple.coreservices.appleevents": @YES},
+                             @"ProgramArguments": @[@"/System/Library/CoreServices/appleeventsd", @"--server"]};
+    for (NSString *n in @[@"agent", @"dns", @"net", @"events"]) {
+        NSDictionary *j = ours[n] ? our_job(n, ours[n]) : events;
         NSString *to = [NSString stringWithFormat:@"%@/%@.plist", daemons, j[@"Label"]];
         all[@"LaunchDaemons"][to] = j;
         NSString *file = write_file([j[@"Label"] stringByAppendingString:@".plist"], [NSPropertyListSerialization dataWithPropertyList:j format:NSPropertyListXMLFormat_v1_0 options:0 error:nil]);
@@ -193,7 +196,7 @@ int trust_folder(NSString *at, NSString *disk) {
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     /* A higher number whenever this file writes something else to the disk. */
-    NSMutableString *recipe = [[@"13 " stringByAppendingString:kept_jobs] mutableCopy];
+    NSMutableString *recipe = [[@"14 " stringByAppendingString:kept_jobs] mutableCopy];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-remote", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;
