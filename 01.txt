@@ -1,0 +1,679 @@
+ae2dc71 Rig: what the window server's 30 seconds wait for
+[32m==>[0m [1mInstalling [32mqemu[39m[0m
+[34m==>[0m [1mPouring qemu--11.1.4.arm64_tahoe.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/qemu/11.1.4: 170 files, 729.3MB
+[QEMU ready at 34 s]
+build/uvm-boot-test: replacing existing signature
+[built at 52 s]
+image version 27.3.1 build 26C91, 333 MB downloaded
+== drawing on this Mac itself
+cp: build/helpers/uvm-draw: No such file or directory
+arm64-boot-test/rig/check.sh: line 37: /tmp/uvm-rig/draw: No such file or directory
+== look
+function WSPerformBlockOnMainThreadAfterVnodeRebirth (in SkyLight) + 0
+  +0x38 "/Library/Preferences/com.apple.windowserver.displays.plist"
+  +0x40 x1 = 0x8000
+  +0x44 calls DYLD-STUB$$open (in SkyLight) + 0
+  +0x5c calls DYLD-STUB$$_Block_copy (in SkyLight) + 0
+  +0x8c x2 = 0x1
+  +0x90 calls DYLD-STUB$$dispatch_source_create (in SkyLight) + 0
+  +0xec calls DYLD-STUB$$dispatch_source_set_event_handler (in SkyLight) + 0
+  +0x13c calls DYLD-STUB$$dispatch_source_set_cancel_handler (in SkyLight) + 0
+  +0x144 calls DYLD-STUB$$dispatch_activate (in SkyLight) + 0
+  +0x160 x1 = 0
+  +0x164 x2 = 0
+  +0x168 calls DYLD-STUB$$dispatch_source_create (in SkyLight) + 0
+  +0x170 x1 = 0xac00
+  +0x17c x0 = 0
+  +0x180 calls DYLD-STUB$$dispatch_time (in SkyLight) + 0
+  +0x190 x3 = 0
+  +0x194 calls DYLD-STUB$$dispatch_source_set_timer (in SkyLight) + 0
+  +0x1e0 calls DYLD-STUB$$dispatch_source_set_event_handler (in SkyLight) + 0
+  +0x1e8 calls DYLD-STUB$$dispatch_activate (in SkyLight) + 0
+  +0x234 calls DYLD-STUB$$dispatch_once (in SkyLight) + 0
+  +0x24c calls DYLD-STUB$$dispatch_once (in SkyLight) + 0
+  +0x254 calls DYLD-STUB$$__stack_chk_fail (in SkyLight) + 0
+function __WSPerformBlockOnMainThreadAfterVnodeRebirth_block_invoke (in SkyLight) + 0
+  +0x30 calls DYLD-STUB$$dispatch_source_testcancel (in SkyLight) + 0
+  +0x3c calls DYLD-STUB$$dispatch_source_cancel (in SkyLight) + 0
+  +0x44 calls DYLD-STUB$$dispatch_release (in SkyLight) + 0
+  +0x70 calls DYLD-STUB$$stat (in SkyLight) + 0
+  +0x80 x0 = 0x1
+  +0x84 calls DYLD-STUB$$sleep (in SkyLight) + 0
+  +0xa0 calls WSMainThreadBlockHoistEnqueueBlock (in SkyLight) + 0
+  +0xd0 "WSMainThreadGetGlobalHoister"
+  +0xd8 "BlockHoist.cc"
+  +0xe0 "sGlobalHoister != nullptr"
+  +0xe4 x2 = 0x1f
+  +0xe8 calls DYLD-STUB$$__assert_rtn (in SkyLight) + 0
+  +0xec calls DYLD-STUB$$__stack_chk_fail (in SkyLight) + 0
+function __WSPerformBlockOnMainThreadAfterVnodeRebirth_block_invoke.1 (in SkyLight) + 0
+  +0x18 calls DYLD-STUB$$_Block_release (in SkyLight) + 0
+function __WSPerformBlockOnMainThreadAfterVnodeRebirth_block_invoke.2 (in SkyLight) + 0
+  +0x1c calls DYLD-STUB$$dispatch_source_testcancel (in SkyLight) + 0
+  +0x28 calls DYLD-STUB$$dispatch_source_cancel (in SkyLight) + 0
+  +0x30 calls DYLD-STUB$$dispatch_release (in SkyLight) + 0
+  +0x38 calls DYLD-STUB$$dispatch_source_cancel (in SkyLight) + 0
+function WSPerformBlockOnMainThreadAfterVnodeRebirth (in SkyLight) + 0
+  < invocation function for block in WS::Displays::Prefs::load_uuid_map() (in SkyLight) + 292
+    < WS::Displays::Prefs::load_uuid_map() (in SkyLight) + 156
+      < GenerateClientUUIDForDisplay (in SkyLight) + 152
+        < WS::Displays::SLCADisplay::process_display_connect(unsigned int) (in SkyLight) + 1868
+        < WS::Displays::SLCADisplay::process_display_connect(unsigned int) (in SkyLight) + 2044
+        < WS::Displays::CAVirtualDisplay::make_display(std::__1::vector<WS::Displays::Mode, std::__1::allocator<WS::Displays::Mode>>&, unsigned int, unsigned int, unsigned int, unsigned int) (in SkyLight) + 812
+      < EnsureVersionedInternalUUID (in SkyLight) + 496
+        < WS::Displays::SLCADisplay::process_display_connect(unsigned int) (in SkyLight) + 1852
+        < WS::Displays::CAVirtualDisplay::make_display(std::__1::vector<WS::Displays::Mode, std::__1::allocator<WS::Displays::Mode>>&, unsigned int, unsigned int, unsigned int, unsigned int) (in SkyLight) + 804
+  < WS::Displays::configuration_engine_dependencies::UpdatePrebootAfterPreferencesChange() const (in SkyLight) + 0
+  < std::__1::__function::__func<WS::Displays::SLCADisplay::update_preset_support()::$_5, void ()>::operator()() (in SkyLight) + 140
+  < std::__1::__function::__func<WS::Displays::SLCADisplay::update_preset_support()::$_3, void ()>::operator()() (in SkyLight) + 140
+function __WSPerformBlockOnMainThreadAfterVnodeRebirth_block_invoke (in SkyLight) + 0
+  < WSPerformBlockOnMainThreadAfterVnodeRebirth (in SkyLight) + 200 [30 s in ns at +0x170]
+function __WSPerformBlockOnMainThreadAfterVnodeRebirth_block_invoke.1 (in SkyLight) + 0
+  < WSPerformBlockOnMainThreadAfterVnodeRebirth (in SkyLight) + 288 [30 s in ns at +0x170]
+function __WSPerformBlockOnMainThreadAfterVnodeRebirth_block_invoke.2 (in SkyLight) + 0
+  < WSPerformBlockOnMainThreadAfterVnodeRebirth (in SkyLight) + 456 [30 s in ns at +0x170]
+@0x12f: WSAddCursorManagerInfoToExternalDebuggingDictionary (in SkyLight) + 700 calls WSDebugGetExternalKey (in SkyLight) + 0
+@0x12f: _XSetPerUserConfigurationData (in SkyLight) + 504 calls WSPostLocalNotification (in SkyLight) + 0
+== graphics framework
+2026-12-25 19:35:12.833579+0000 gfx-levels[2448:10656] [renderer] Incorrect protected content entitlement
+2026-12-25 19:35:12.842923+0000 gfx-levels[2448:10656] fopen failed for data file: errno = 2 (No such file or directory)
+without changes: deviceFeatureLevel=0 enableArgumentBuffers=1 enableProcessIsolation=0 enableProtectedContent=0 enableResourceDetachment=1
+level -1: enableProtectedContent=1 binaryVersion=0 runState=0 supportsSharedTextures=1 supportsBufferWithIOSurface=1 supportsLargeUserTasks=0 supportsLargeKernelTasks=0 supportsRangeBuffer=1 supportsSharedMemoryHeap=1 supportsArgumentBuffers=0 deviceFeatureLevel=0
+    features 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 00000000
+2026-12-25 19:35:13.029803+0000 gfx-levels[2448:10656] [renderer] Incorrect protected content entitlement
+2026-12-25 19:35:13.041817+0000 gfx-levels[2448:10656] [renderer] Incorrect protected content entitlement
+2026-12-25 19:35:13.053075+0000 gfx-levels[2448:10656] [renderer] Process isolation mode cannot be enabled without a provided memory map
+level -1 with enableProcessIsolation: no device
+2026-12-25 19:35:13.053747+0000 gfx-levels[2448:10656] [renderer] Incorrect protected content entitlement
+level -1 with enableProtectedContent: enableProtectedContent=1 binaryVersion=0 runState=0 supportsSharedTextures=1 supportsBufferWithIOSurface=1 supportsLargeUserTasks=0 supportsLargeKernelTasks=0 supportsRangeBuffer=1 supportsSharedMemoryHeap=1 supportsArgumentBuffers=0 deviceFeatureLevel=0
+    features 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 00000000
+2026-12-25 19:35:13.064567+0000 gfx-levels[2448:10656] [renderer] Incorrect protected content entitlement
+2026-12-25 19:35:13.075596+0000 gfx-levels[2448:10656] [renderer] Incorrect protected content entitlement
+2026-12-25 19:35:13.085895+0000 gfx-levels[2448:10656] [renderer] Incorrect protected content entitlement
+level 1: enableProtectedContent=1 binaryVersion=0 runState=0 supportsSharedTextures=1 supportsBufferWithIOSurface=1 supportsLargeUserTasks=0 supportsLargeKernelTasks=0 supportsRangeBuffer=1 supportsSharedMemoryHeap=1 supportsArgumentBuffers=0 deviceFeatureLevel=1
+    features 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 00000000
+2026-12-25 19:35:13.095751+0000 gfx-levels[2448:10656] [renderer] Incorrect protected content entitlement
+level 2: enableProtectedContent=1 binaryVersion=0 runState=0 supportsSharedTextures=1 supportsBufferWithIOSurface=1 supportsLargeUserTasks=0 supportsLargeKernelTasks=0 supportsRangeBuffer=1 supportsSharedMemoryHeap=1 supportsArgumentBuffers=0 deviceFeatureLevel=2
+    features 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 00000000
+2026-12-25 19:35:13.104627+0000 gfx-levels[2448:10656] [renderer] Incorrect protected content entitlement
+level 3: enableProtectedContent=1 binaryVersion=0 runState=0 supportsSharedTextures=1 supportsBufferWithIOSurface=1 supportsLargeUserTasks=0 supportsLargeKernelTasks=0 supportsRangeBuffer=1 supportsSharedMemoryHeap=1 supportsArgumentBuffers=0 deviceFeatureLevel=3
+    features 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 00000000
+2026-12-25 19:35:13.115488+0000 gfx-levels[2448:10656] [renderer] Incorrect protected content entitlement
+level 4: enableProtectedContent=1 binaryVersion=0 runState=0 supportsSharedTextures=1 supportsBufferWithIOSurface=1 supportsLargeUserTasks=0 supportsLargeKernelTasks=0 supportsRangeBuffer=1 supportsSharedMemoryHeap=1 supportsArgumentBuffers=0 deviceFeatureLevel=4
+    features 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 00000000
+2026-12-25 19:35:13.125911+0000 gfx-levels[2448:10656] [renderer] Incorrect protected content entitlement
+2026-12-25 19:35:13.139542+0000 gfx-levels[2448:10656] [renderer] Invalid device feature level: 5
+level 5: enableProtectedContent=1 binaryVersion=0 runState=0 supportsSharedTextures=1 supportsBufferWithIOSurface=1 supportsLargeUserTasks=0 supportsLargeKernelTasks=0 supportsRangeBuffer=1 supportsSharedMemoryHeap=1 supportsArgumentBuffers=0 deviceFeatureLevel=5
+    features 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 00000000
+-- with extended-virtual-addressing
+arm64-boot-test/rig/check.sh: line 44:  2451 Killed: 9               build/gfx-levels short
+-- with increased-memory-limit
+arm64-boot-test/rig/check.sh: line 44:  2454 Killed: 9               build/gfx-levels short
+Version 26.7.3 (Build 25G342)
+metal Apple Paravirtual device
+58 classes: PGDeserializerComputeDecoder PGDeserializerRenderDecoder PGResource PGMemoryMapSegment PGDeserializerBlitDecoder PGDeviceDescriptor PGIOSurfaceHostDeviceDescriptor PGIOSurfaceHostDevice PGLocalTask PGDeserializerInfoDecoder PGBaseTask PGDisplayPipelineDescriptor PGDisplayPipelineCache PGPageTableIterator _PGDevice _PGDisplayNub PGHeapResource PGLegacyHeapResource PGDetachHeapResource PGEFIDisplay PGSerializerTextureResource PGDiscardableSerializerTextureResource PGTextureResource PGSinglePlaneTextureResource PGDualPlaneBlitTextureResource PGDualPlaneComputeTextureResource PGRefTextureResource PGBackingResource PGMapperRefTextureResource PGSharedTextureResource PGSinglePlaneSharedTextureBackingResource PGDualPlaneSharedTextureBackingResource _PGDeserializer PGBufferResource PGSharedBufferResource PGPrivateBufferResource PGDetachBufferResource PGHeapBufferResource PGDiscardableHeapBufferResource PGMapperRefBufferResource PGMapMapping PGMemoryMap PGRemoteTaskDeviceDelegate PGRemoteTask PGFIFO PGRootFIFO PGChildFIFO PGMapping PGRootTaskMapping PGTaskMapping PGDisplayDescriptor PGDisplayMode _PGDisplay PGMappingTask PGMemoryMapDescriptor PGIndirectCommandBufferResource PGResourceManagerDelegate PGResourceManagerDeserializationContext
+class PGMemoryMapSegment : NSObject
+  <NSSecureCoding>
+  @physicalAddress TQ,R,V_physicalAddress
+  @physicalLength TQ,R,V_physicalLength
+  @virtualAddress T^v,R,V_virtualAddress
+  +supportsSecureCoding B16@0:8
+  -virtualAddress ^v16@0:8
+  -encodeWithCoder: v24@0:8@16
+  -initWithRange: @24@0:8^{?=QQQ^v}16
+  -initWithCoder: @24@0:8@16
+  -dealloc v16@0:8
+  -physicalAddress Q16@0:8
+  -physicalLength Q16@0:8
+class PGDeviceDescriptor : NSObject
+  @device T@"<MTLDevice>",&,N,Vdevice
+  @mmioLength TQ,N,VmmioLength
+  @createTask T@?,C,N,VcreateTask
+  @destroyTask T@?,C,N,VdestroyTask
+  @mapMemory T@?,C,N,VmapMemory
+  @unmapMemory T@?,C,N,VunmapMemory
+  @readMemory T@?,C,N,VreadMemory
+  @raiseInterrupt T@?,C,N,VraiseInterrupt
+  @addTraceRange T@?,C,N,VaddTraceRange
+  @removeTraceRange T@?,C,N,VremoveTraceRange
+  @displayPortCount TI,N,VdisplayPortCount
+  -setDevice: v24@0:8@16
+  -device @16@0:8
+  -init @16@0:8
+  -dealloc v16@0:8
+  -setDestroyTask: v24@0:8@?16
+  -setUnmapMemory: v24@0:8@?16
+  -addTraceRange @?16@0:8
+  -createTask @?16@0:8
+  -destroyTask @?16@0:8
+  -deviceFeatureLevel Q16@0:8
+  -displayPortConnectionTypes I16@0:8
+  -displayPortCount I16@0:8
+  -enableArgumentBuffers B16@0:8
+  -enableProcessIsolation B16@0:8
+  -enableProtectedContent B16@0:8
+  -enableResourceDetachment B16@0:8
+  -externalDisplayPortMask I16@0:8
+  -mapMemory @?16@0:8
+  -memoryMapDescriptor @16@0:8
+  -mmioLength Q16@0:8
+  -raiseInterrupt @?16@0:8
+  -readMemory @?16@0:8
+  -removeTraceRange @?16@0:8
+  -setAddTraceRange: v24@0:8@?16
+  -setCreateTask: v24@0:8@?16
+  -setDeviceFeatureLevel: v24@0:8Q16
+  -setDisplayPortConnectionTypes: v20@0:8I16
+  -setDisplayPortCount: v20@0:8I16
+  -setEnableArgumentBuffers: v20@0:8B16
+  -setEnableProcessIsolation: v20@0:8B16
+  -setEnableProtectedContent: v20@0:8B16
+  -setEnableResourceDetachment: v20@0:8B16
+  -setExternalDisplayPortMask: v20@0:8I16
+  -setMapMemory: v24@0:8@?16
+  -setMemoryMapDescriptor: v24@0:8@16
+  -setMmioLength: v24@0:8Q16
+  -setRaiseInterrupt: v24@0:8@?16
+  -setReadMemory: v24@0:8@?16
+  -setRemoveTraceRange: v24@0:8@?16
+  -setUsingIOSurfaceMapper: v20@0:8B16
+  -unmapMemory @?16@0:8
+  -usingIOSurfaceMapper B16@0:8
+class PGIOSurfaceHostDeviceDescriptor : NSObject
+  @mmioLength TQ,V_mmioLength
+  @raiseInterrupt T@?,C,V_raiseInterrupt
+  @memoryMapDescriptor T@"PGMemoryMapDescriptor",&,V_memoryMapDescriptor
+  -init @16@0:8
+  -dealloc v16@0:8
+  -memoryMapDescriptor @16@0:8
+  -mmioLength Q16@0:8
+  -raiseInterrupt @?16@0:8
+  -setMemoryMapDescriptor: v24@0:8@16
+  -setMmioLength: v24@0:8Q16
+  -setRaiseInterrupt: v24@0:8@?16
+class PGIOSurfaceHostDevice : NSObject
+  +ioSurfaceHostDevice @16@0:8
+  -saveState @16@0:8
+  -initWithDescriptor: @24@0:8@16
+  -wakeDevice v16@0:8
+  -dealloc v16@0:8
+  -reset v16@0:8
+  -setRingSize: v24@0:8Q16
+  -createPlaneDictionaries: @24@0:8^{IOSurfaceDeviceDescriptor2={IOSurfaceDeviceBaseDescriptor2=b1b1b30IQQQQQQSSCCCCCb1b1b6[2C]IIIIIQ[8I]}[7{IOSurfaceDevicePlaneDescriptor2=[2I]QQQQQQSCCCCCCIIII[4C][4C][4C][4C][4C][7I]}]}16
+  -createPlaneDictionary: @24@0:8^{IOSurfaceDevicePlaneDescriptor2=[2I]QQQQQQSCCCCCCIIII[4C][4C][4C][4C][4C][7I]}16
+  -createSurfaceDictionaryWithDescriptor:hostData: @32@0:8^{IOSurfaceDeviceDescriptor2={IOSurfaceDeviceBaseDescriptor2=b1b1b30IQQQQQQSSCCCCCb1b1b6[2C]IIIIIQ[8I]}[7{IOSurfaceDevicePlaneDescriptor2=[2I]QQQQQQSCCCCCCIIII[4C][4C][4C][4C][4C][7I]}]}16^{?=^QQQ^{__IOSurface}BB}24
+  -mapSurface: i20@0:8I16
+  -mmioReadAtOffset: Q24@0:8Q16
+  -mmioWriteAtOffset:value: v32@0:8Q16Q24
+  -resetWithMemoryMap: B24@0:8@16
+  -restoreWithSavedState:error: B32@0:8@16^@24
+  -retainSurfaceWithMappingID: ^{__IOSurface=}24@0:8Q16
+  -setDescriptorBase: v24@0:8Q16
+  -setDescriptorEnable: v24@0:8Q16
+  -setRingBase: v24@0:8Q16
+  -teardownSurfaces v16@0:8
+  -testSurface: i20@0:8I16
+  -unmapSurface: i20@0:8I16
+class PGDisplayPipelineDescriptor : NSObject
+  <NSCopying>
+  @renderTargetPixelFormat TQ,VrenderTargetPixelFormat
+  @hasGamma TB,VhasGamma
+  -copyWithZone: @24@0:8^{_NSZone=}16
+  -isEqual: B24@0:8@16
+  -hash Q16@0:8
+  -hasGamma B16@0:8
+  -renderTargetPixelFormat Q16@0:8
+  -setHasGamma: v20@0:8B16
+  -setRenderTargetPixelFormat: v24@0:8Q16
+class PGDisplayPipelineCache : NSObject
+  -initWithDevice: @24@0:8@16
+  -dealloc v16@0:8
+  -pipelineForDescriptor: @24@0:8@16
+class _PGDisplayNub : NSObject
+  @client T@"_PGDisplay",N,V_client
+  @modeList T@"NSArray",C,N,V_modeList
+  @protectionOptions TQ,N
+  @cursorPosition T{?=SS},R,N
+  @compositorSupportsLiveResize TB,R,N,V_compositorSupportsLiveResize
+  @guestColorSpace T^{CGColorSpace=},R,N,V_guestColorSpace
+  -pause v16@0:8
+  -setProtectionOptions: v24@0:8Q16
+  -cursorPosition {?=SS}16@0:8
+  -protectionOptions Q16@0:8
+  -.cxx_destruct v16@0:8
+  -client @16@0:8
+  -sharedState ^v16@0:8
+  -setClient: v24@0:8@16
+  -.cxx_construct @16@0:8
+  -dealloc v16@0:8
+  -unpause v16@0:8
+  -guestColorSpace ^{CGColorSpace=}16@0:8
+  -presentSurface: v20@0:8I16
+  -_cursorGlyphVirtualOffset:mappedLength:stride:width:height:hotSpotX:hotSpotY:sum: v60@0:8Q16Q24Q32S40S44S48S52I56
+  -_cursorShow: v20@0:8B16
+  -_presentMappedSurface:gammaTableVirtualOffset:gammaTableMappedLength:gammaTableEntryCount:gammaTableSum: v48@0:8Q16Q24Q32I40I44
+  -_presentSurface:gammaTableVirtualOffset:gammaTableMappedLength:gammaTableEntryCount:gammaTableSum: v44@0:8I16Q20Q28I36I40
+  -_sleepState: v20@0:8B16
+  -ack: v20@0:8I16
+  -compositorParametersConfigEpoch:origin:scaleFactor: v32@0:8Q16{?=SS}24C28
+  -compositorSupportsLiveResize B16@0:8
+  -copy_GuestBGRA_ToHostBGRA_Task:virtualOffset:mappedLength:stride:buffer:width:height:sum: v68@0:8@16Q24Q32Q40^I48S56S60I64
+  -copy_GuestBGRA_toHostRGBA_Task:virtualOffset:mappedLength:stride:buffer:width:height:sum: v68@0:8@16Q24Q32Q40^I48S56S60I64
+  -cursorGlyphVirtualOffset:mappedLength:stride:width:height:hotSpotX:hotSpotY:sum: v60@0:8Q16Q24Q32S40S44S48S52I56
+  -cursorShow: v20@0:8B16
+  -doorbell v16@0:8
+  -finishRestore v16@0:8
+  -getDirtyColorMatrix ^[3[4f]]16@0:8
+  -initWithDevice:port:sharedStatePage: @36@0:8@16Q24I32
+  -modeList @16@0:8
+  -presentMappedSurface:gammaTableVirtualOffset:gammaTableMappedLength:gammaTableEntryCount:gammaTableSum: v48@0:8Q16Q24Q32I40I44
+  -presentSurface:gammaTableVirtualOffset:gammaTableMappedLength:gammaTableEntryCount:gammaTableSum: v44@0:8I16Q20Q28I36I40
+  -setGammaTableVirtualOffset:mappedLength:entryCount:sum: v40@0:8Q16Q24I32I36
+  -setGuestICCProfileLength:virtualOffset: v28@0:8I16Q20
+  -setModeList: v24@0:8@16
+  -setProperty:value:wordCount: v32@0:8i16^I20I28
+  -sleepState: v20@0:8B16
+  -stateMachineWithCaller: v24@0:8r*16
+  -testUpdateModeList: B24@0:8r*16
+  -testUpdateSettings: B24@0:8r*16
+  -updateGuestColorSpace v16@0:8
+  -willRestore v16@0:8
+class PGEFIDisplay : NSObject
+  -initWithDevice: @24@0:8@16
+  -present v16@0:8
+  -.cxx_destruct v16@0:8
+  -teardown v16@0:8
+  -setDisplay: v24@0:8@16
+  -dealloc v16@0:8
+  -cancelFramePresents v16@0:8
+  -getModeCount I16@0:8
+  -getModeValue I16@0:8
+  -getStrideAlignment I16@0:8
+  -scheduleFramePresents v16@0:8
+  -setFramebufferDepth: v20@0:8I16
+  -setFramebufferLength: v20@0:8I16
+  -setFramebufferMode: v20@0:8I16
+  -setFramebufferStart: v20@0:8I16
+  -setFramebufferStride: v20@0:8I16
+  -setModeSelect: v20@0:8I16
+  -stopPresentation v16@0:8
+  -updateFramebufferMapping v16@0:8
+  -updateFramebufferMode v16@0:8
+class PGMemoryMap : NSObject
+  <NSSecureCoding>
+  <NSCopying>
+  +supportsSecureCoding B16@0:8
+  -.cxx_destruct v16@0:8
+  -initWithDescriptor: @24@0:8@16
+  -copyWithZone: @24@0:8^{_NSZone=}16
+  -encodeWithCoder: v24@0:8@16
+  -.cxx_construct @16@0:8
+  -initWithCoder: @24@0:8@16
+  -dealloc v16@0:8
+  -mapMemoryAtVirtualAddress:ranges:rangeCount:readOnly: B40@0:8^v16^{PGPhysicalMemoryRange_s=QQ}24I32B36
+  -newContiguousMapping:length:readOnly: @36@0:8Q16Q24I32
+  -newRangeMapping:rangeCount:totalLength:readOnly: @40@0:8^{PGPhysicalMemoryRange_s=QQ}16I24Q28I36
+  -read:length:dst: B40@0:8Q16Q24^v32
+  -virtualAddressForPhysical:length: ^v32@0:8Q16Q24
+  -write:length:src: B40@0:8Q16Q24r^v32
+class PGDisplayDescriptor : NSObject
+  @cursorGlyphHandler2 T@?,C,N
+  @sleepHandler T@?,C,N
+  @modeListResponsivenessChangeHandler T@?,C,N
+  @compositorParametersHandler T@?,C,N
+  @colorSpace T{?={?=ff}{?=ff}{?=ff}{?=ff}},N
+  @configEpoch TQ,N
+  @origin T{?=SS},N
+  @scaleFactor TC,N
+  @optIntoUsingUnplugMethod TB,N
+  @connectionType Ti,N
+  @displayUUID T@"NSString",C,N
+  @minNits Tf,N
+  @maxNits Tf,N
+  @maxSDRNits Tf,N
+  @name T@"NSString",C,N,V_name
+  @sizeInMillimeters T{CGSize=dd},N,V_sizeInMillimeters
+  @queue T@"NSObject<OS_dispatch_queue>",&,N,V_queue
+  @modeChangeHandler T@?,C,N,V_modeChangeHandler
+  @newFrameEventHandler T@?,C,N,V_newFrameEventHandler
+  @cursorGlyphHandler T@?,C,N,V_cursorGlyphHandler
+  @cursorShowHandler T@?,C,N,V_cursorShowHandler
+  @cursorMoveHandler T@?,C,N,V_cursorMoveHandler
+  -setDisplayUUID: v24@0:8@16
+  -colorSpace {?={?=ff}{?=ff}{?=ff}{?=ff}}16@0:8
+  -displayUUID @16@0:8
+  -setScaleFactor: v20@0:8C16
+  -setQueue: v24@0:8@16
+  -setName: v24@0:8@16
+  -name @16@0:8
+  -setColorSpace: v48@0:8{?={?=ff}{?=ff}{?=ff}{?=ff}}16
+  -setConnectionType: v20@0:8i16
+  -connectionType i16@0:8
+  -setOrigin: v20@0:8{?=SS}16
+  -scaleFactor C16@0:8
+  -init @16@0:8
+  -origin {?=SS}16@0:8
+  -queue @16@0:8
+  -dealloc v16@0:8
+  -sizeInMillimeters {CGSize=dd}16@0:8
+  -setSizeInMillimeters: v32@0:8{CGSize=dd}16
+  -maxNits f16@0:8
+  -minNits f16@0:8
+  -setCompositorParametersHandler: v24@0:8@?16
+  -setConfigEpoch: v24@0:8Q16
+  -compositorParametersHandler @?16@0:8
+  -configEpoch Q16@0:8
+  -cursorGlyphHandler @?16@0:8
+  -cursorGlyphHandler2 @?16@0:8
+  -cursorMoveHandler @?16@0:8
+  -cursorShowHandler @?16@0:8
+  -maxSDRNits f16@0:8
+  -modeChangeHandler @?16@0:8
+  -modeListResponsivenessChangeHandler @?16@0:8
+  -newFrameEventHandler @?16@0:8
+  -optIntoUsingUnplugMethod B16@0:8
+  -setCursorGlyphHandler2: v24@0:8@?16
+  -setCursorGlyphHandler: v24@0:8@?16
+  -setCursorMoveHandler: v24@0:8@?16
+  -setCursorShowHandler: v24@0:8@?16
+  -setMaxNits: v20@0:8f16
+  -setMaxSDRNits: v20@0:8f16
+  -setMinNits: v20@0:8f16
+  -setModeChangeHandler: v24@0:8@?16
+  -setModeListResponsivenessChangeHandler: v24@0:8@?16
+  -setNewFrameEventHandler: v24@0:8@?16
+  -setOptIntoUsingUnplugMethod: v20@0:8B16
+  -setSleepHandler: v24@0:8@?16
+  -sleepHandler @?16@0:8
+class PGDisplayMode : NSObject
+  @supportsEDR TB,N
+  @supports10bpc TB,N
+  @sizeInPixels T{?=SS},R,N,V_sizeInPixels
+  @refreshRate Td,R,N,V_refreshRate
+  -sizeInPixels {?=SS}16@0:8
+  -refreshRate d16@0:8
+  -supportsEDR B16@0:8
+  -setSupportsEDR: v20@0:8B16
+  -initWithSizeInPixels:refreshRateInHz: @28@0:8{?=SS}16d20
+  -setSupports10bpc: v20@0:8B16
+  -supports10bpc B16@0:8
+class _PGDisplay : NSObject
+  <PGDisplay>
+  <PGDisplayPrivate>
+  @name T@"NSString",R,N,V_name
+  @sizeInMillimeters T{CGSize=dd},R,N,V_sizeInMillimeters
+  @queue T@"NSObject<OS_dispatch_queue>",R,N,V_queue
+  @newFrameEventHandler T@?,R,N,V_newFrameEventHandler
+  @cursorGlyphHandler T@?,R,N,V_cursorGlyphHandler
+  @cursorShowHandler T@?,R,N,V_cursorShowHandler
+  @cursorMoveHandler T@?,R,N,V_cursorMoveHandler
+  @cursorPosition T{?=SS},R,N
+  @serialNum TI,R,N,V_serialNum
+  @minimumTextureUsage TQ,R,N,V_minimumTextureUsage
+  @guestPresentCount TQ,R,N,V_guestPresentCount
+  @hostPresentCount TQ,R,N,V_hostPresentCount
+  @port TQ,R,N,V_port
+  @modeList T@"NSArray",C,N,V_modeList
+  @cursorGlyphHandler2 T@?,R,N,V_cursorGlyphHandler2
+  @sleepHandler T@?,R,N,V_sleepHandler
+  @modeListResponsivenessChangeHandler T@?,R,N,V_modeListResponsivenessChangeHandler
+  @modeListResponsiveness Ti,R,N,V_modeListResponsiveness
+  @colorSpace T{?={?=ff}{?=ff}{?=ff}{?=ff}},R,N
+  @configEpoch TQ,R,N
+  @origin T{?=SS},R,N
+  @scaleFactor TC,R,N
+  @optIntoUsingUnplugMethod TB,R,N
+  @guestColorSpaceDirty TB,N,V_guestColorSpaceDirty
+  @nub T@"_PGDisplayNub",N,V_nub
+  @modeChangeHandler T@?,R,N,V_modeChangeHandler
+  @hash TQ,R
+  @superclass T#,R
+  @description T@"NSString",R,C
+  @debugDescription T@"NSString",?,R,C
+  @compositorParametersHandler T@?,R,N
+  @minNits Tf,R,N
+  @maxNits Tf,R,N
+  @maxSDRNits Tf,R,N
+  @connectionType Ti,R,N
+  @displayUUID T@"NSString",R,N
+  @protectionOptions TQ,N
+  @protectionRequirements TQ,R,N
+  @guestColorSpace T^{CGColorSpace=},R,N
+  +initSerialNumDB v16@0:8
+  +reserveSerialNum: B20@0:8I16
+  +unreserveSerialNum: v20@0:8I16
+  -setProtectionOptions: v24@0:8Q16
+  -cursorPosition {?=SS}16@0:8
+  -protectionOptions Q16@0:8
+  -.cxx_destruct v16@0:8
+  -colorSpace {?={?=ff}{?=ff}{?=ff}{?=ff}}16@0:8
+  -displayUUID @16@0:8
+  -port Q16@0:8
+  -name @16@0:8
+  -.cxx_construct @16@0:8
+  -connectionType i16@0:8
+  -scaleFactor C16@0:8
+  -origin {?=SS}16@0:8
+  -queue @16@0:8
+  -dealloc v16@0:8
+  -unplug v16@0:8
+  -sizeInMillimeters {CGSize=dd}16@0:8
+  -serialNum I16@0:8
+  -maxNits f16@0:8
+  -minNits f16@0:8
+  -guestColorSpace ^{CGColorSpace=}16@0:8
+  -setNub: v24@0:8@16
+  -nub @16@0:8
+  -compositorParametersHandler @?16@0:8
+  -configEpoch Q16@0:8
+  -cursorGlyphHandler @?16@0:8
+  -cursorGlyphHandler2 @?16@0:8
+  -cursorMoveHandler @?16@0:8
+  -cursorShowHandler @?16@0:8
+  -encodeCurrentFrameToCommandBuffer:texture:region: B80@0:8@16@24{?={?=QQQ}{?=QQQ}}32
+  -encodeRenderFrame:toDisplay:withCmdBuf:viewport: v88@0:8@16@24@32{?=dddddd}40
+  -guestColorSpaceDirty B16@0:8
+  -guestPresentCount Q16@0:8
+  -hostPresentCount Q16@0:8
+  -initWithDevice:descriptor:port:serialNum: @44@0:8@16@24Q32I40
+  -internalEncodeCurrentFrameToCommandBuffer:texture:region: v80@0:8@16@24{?={?=QQQ}{?=QQQ}}32
+  -maxSDRNits f16@0:8
+  -minimumTextureUsage Q16@0:8
+  -modeChangeHandler @?16@0:8
+  -modeChangeWidth:height:iosurfacePixelFormat:protectionRequirements: v44@0:8Q16Q24I32Q36
+  -modeList @16@0:8
+  -modeListResponsiveness i16@0:8
+  -modeListResponsivenessChangeHandler @?16@0:8
+  -newFrameEventHandler @?16@0:8
+  -optIntoUsingUnplugMethod B16@0:8
+  -presentFrame:iosurfacePixelFormat:protectionRequirements:task:gammaTableVirtualOffset:gammaTableMappedLength:gammaTableEntryCount:gammaTableSum:colorMatrix:completionBlock: v84@0:8@16I24Q28@36Q44Q52I60I64[3[4f]]68@?76
+  -protectionRequirements Q16@0:8
+  -setGuestColorSpaceDirty: v20@0:8B16
+  -setModeList: v24@0:8@16
+  -signalCurrentFrame v16@0:8
+  -signalResponsiveness v16@0:8
+  -sleepHandler @?16@0:8
+  -updateColorMatrix: v24@0:8[3[4f]]16
+  -updateGammaSlopesRedSlopeAtZero:greenSlopeAtZero:blueSlopeAtZero:redSlopeAtOne:greenSlopeAtOne:blueSlopeAtOne: v40@0:8f16f20f24f28f32f36
+  -updateGammaTable:virtualOffset:mappedLength:entryCount:sum: v48@0:8@16Q24Q32I40I44
+  -updateResponsiveness v16@0:8
+  -waitForPendingFrames: v24@0:8^v16
+class PGMemoryMapDescriptor : NSObject
+  -.cxx_destruct v16@0:8
+  -.cxx_construct @16@0:8
+  -addRange: v40@0:8{PGGuestPhysicalRange_s=QQ^v}16
+  -getRanges {vector<PGGuestPhysicalRange_s, std::allocator<PGGuestPhysicalRange_s>>=^{PGGuestPhysicalRange_s}^{PGGuestPhysicalRange_s}{?=^{PGGuestPhysicalRange_s}}}16@0:8
+function PGNewDevice no
+function PGCreateDeviceWithDescriptor yes
+function PGCreateIOSurfaceHostDevice no
+function PGNewDeviceDescriptor no
+function PGNewIOSurfaceHostDevice no
+function PGNewIOSurfaceHostDeviceDescriptor no
+function PGCopyOptionROMURL yes
+mmio length 0x4000
+device _PGDevice
+class _PGDevice : NSObject
+  <PGDevice>
+  @enableProtectedContent TB,R,N,V_enableProtectedContent
+  @mtlDevice T@"<MTLDevice>",R,V_mtlDevice
+  @blitDownQueue T@"<MTLCommandQueue>",R,V_blitDownQueue
+  @blitUpQueue T@"<MTLCommandQueue>",R,V_blitUpQueue
+  @execQueue T@"<MTLCommandQueue>",R,V_execQueue
+  @blitInRGB_2P_XR10_A8_pipeline T@"<MTLComputePipelineState>",R,V_blitInRGB_2P_XR10_A8_pipeline
+  @blitOutRGB_2P_XR10_A8_pipeline T@"<MTLComputePipelineState>",R,V_blitOutRGB_2P_XR10_A8_pipeline
+  @binaryVersion Ti,R,V_binaryVersion
+  @features Tr^{APVFeatures=BBBBBBBBBBBBBBBBBIIBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB},R
+  @runState Ti,R,V_runState
+  @deviceTraceId TQ,R,VdeviceTraceId
+  @mapperService T@"PGIOSurfaceHostDevice",R
+  @displayPortCount TI,R,N,V_displayPortCount
+  @displayPortConnectionTypes TI,R,N,V_displayPortConnectionTypes
+  @memoryMap T@"PGMemoryMap",R,V_memoryMap
+  @supportsSharedTextures TB,R,V_supportsSharedTextures
+  @supportsBufferWithIOSurface TB,R,V_supportsBufferWithIOSurface
+  @supportsLargeUserTasks TB,R,V_supportsLargeUserTasks
+  @supportsLargeKernelTasks TB,R,V_supportsLargeKernelTasks
+  @supportsRangeBuffer TB,R,V_supportsRangeBuffer
+  @supportsSharedMemoryHeap TB,R,V_supportsSharedMemoryHeap
+  @supportsArgumentBuffers TB,R,V_supportsArgumentBuffers
+  @deviceFeatureLevel TQ,R,V_deviceFeatureLevel
+  @hash TQ,R
+  @superclass T#,R
+  @description T@"NSString",R,C
+  @debugDescription T@"NSString",?,R,C
+  -runState i16@0:8
+  -pause v16@0:8
+  -supportsBufferWithIOSurface B16@0:8
+  -saveState @16@0:8
+  -features r^{APVFeatures=BBBBBBBBBBBBBBBBBIIBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB}16@0:8
+  -.cxx_destruct v16@0:8
+  -supportsArgumentBuffers B16@0:8
+  -initWithDescriptor: @24@0:8@16
+  -.cxx_construct @16@0:8
+  -stop v16@0:8
+  -interrupt v16@0:8
+  -binaryVersion i16@0:8
+  -dealloc v16@0:8
+  -reset v16@0:8
+  -didResume v16@0:8
+  -unpause v16@0:8
+  -getEFIModeCount I16@0:8
+  -fifoFaultOffset I16@0:8
+  -getEFIModeValue I16@0:8
+  -guestDisplayPortConnectionTypes I16@0:8
+  -initWaitingInfo v16@0:8
+  -setFifoWritten: v20@0:8I16
+  -addTraceRange:handler: ^{PGTraceRange_s=}32@0:8^{PGPhysicalMemoryRange_s=QQ}16@?24
+  -addWait:waitingFor:value: v28@0:8I16I20I24
+  -attachDisplay:port: B32@0:8@16Q24
+  -blitDownQueue @16@0:8
+  -blitInRGB_2P_XR10_A8_pipeline @16@0:8
+  -blitOutRGB_2P_XR10_A8_pipeline @16@0:8
+  -blitUpQueue @16@0:8
+  -checkEnableProtectedContent B16@0:8
+  -checkSuspendDeviceInfo:error: B32@0:8r^{PGSuspendStateSerialized_t=II(?={PGSuspendStateSerializedPayloadV1_t=[0{APVKeyValuePair=II}]}{PGSuspendStateSerializedPayloadV2_t=II[0{APVKeyValuePair=II}]})}16^@24
+  -createFIFO: B20@0:8I16
+  -createFIFOInternal:restoring: B24@0:8I16B20
+  -createRootFifo v16@0:8
+  -createTask:taskInfo: B32@0:8Q16^{PGTaskInfo_s=^{PGTask_s}^v}24
+  -createTaskID:taskRoot:length:restoring: v36@0:8I16I20Q24B32
+  -deleteFIFO: B20@0:8I16
+  -deleteTaskID: B20@0:8I16
+  -destroyTask: v24@0:8^{PGTaskInfo_s=^{PGTask_s}^v}16
+  -detachDisplay:port: v32@0:8@16Q24
+  -deviceFeatureLevel Q16@0:8
+  -deviceTraceId Q16@0:8
+  -displayPokePort: v24@0:8Q16
+  -displayPortConnectionTypes I16@0:8
+  -displayPortCount I16@0:8
+  -enableFifo v16@0:8
+  -enableProtectedContent B16@0:8
+  -execQueue @16@0:8
+  -fifoForStampIndex: @20@0:8I16
+  -finishSuspend @16@0:8
+  -finishWait: v20@0:8I16
+  -getDeviceInfo:length:dst: v28@0:8I16I20I24
+  -getDisplayAtPort: @24@0:8Q16
+  -getDisplayNubAtPort: @24@0:8Q16
+  -getEFIStrideAlignment I16@0:8
+  -getKernelTask @16@0:8
+  -getTaskID: @20@0:8I16
+  -getUserTaskID: @20@0:8I16
+  -guestDisplayPortCount I16@0:8
+  -logDeviceFeatureLevel v16@0:8
+  -mapMemoryInTask:segmentCount:offset:readonly:ranges: B48@0:8^{PGTask_s=}16I24Q28B36^{PGPhysicalMemoryRange_s=QQ}40
+  -mapperService @16@0:8
+  -memoryMap @16@0:8
+  -mmioReadAtOffset: I24@0:8Q16
+  -mmioWriteAtOffset:value: v28@0:8Q16I24
+  -mtlDevice @16@0:8
+  -newContiguousMapping:length: @28@0:8I16Q20
+  -newDisplayWithDescriptor:port:serialNum: @36@0:8@16Q24I32
+  -newRangeMapping:rangeCount:totalLength:readOnly: @40@0:8^{PGPhysicalMemoryRange_s=QQ}16I24Q28B36
+  -newTaskMapping:ranges:rangeCount:totalLength:offset:readOnly: @56@0:8^{PGTaskInfo_s=^{PGTask_s}^v}16^{PGPhysicalMemoryRange_s=QQ}24I32Q36Q44B52
+  -nextTraceID Q16@0:8
+  -readFromPhysicalAddress:length:dst: B36@0:8Q16I24^v28
+  -readInterruptFault I16@0:8
+  -removeTraceRange: v24@0:8^{PGTraceRange_s=}16
+  -reportStampWaitTimeout v16@0:8
+  -resetWithMemoryMap: B24@0:8@16
+  -resumeChildFifo: v20@0:8I16
+  -resumeFifo v16@0:8
+  -ringDisplayDoorbellAtPort: v20@0:8I16
+  -serializeSuspendState @16@0:8
+  -setBinaryVersion: v20@0:8I16
+  -setEFIDisplay: v20@0:8I16
+  -setEFIFramebufferDepth: v20@0:8I16
+  -setEFIFramebufferLength: v20@0:8I16
+  -setEFIFramebufferMode: v20@0:8I16
+  -setEFIFramebufferStart: v20@0:8I16
+  -setEFIFramebufferStride: v20@0:8I16
+  -setEFIModeSelect: v20@0:8I16
+  -setFifoBasePage: v20@0:8I16
+  -setFifoLength: v20@0:8I16
+  -setFifoStart: v20@0:8I16
+  -setRootPage: v20@0:8I16
+  -setSharedDisplayStatePage:forPort:restoring: v32@0:8I16Q20B28
+  -setupBlitPipelines B16@0:8
+  -setupReporting B16@0:8
+  -signalFIFOs v16@0:8
+  -signalFaultInFIFO: v24@0:8@16
+  -signalStamp:value: v24@0:8I16I20
+  -supportsLargeKernelTasks B16@0:8
+  -supportsLargeUserTasks B16@0:8
+  -supportsRangeBuffer B16@0:8
+  -supportsSharedMemoryHeap B16@0:8
+  -supportsSharedTextures B16@0:8
+  -teardownDisplays v16@0:8
+  -teardownFifos v16@0:8
+  -teardownRoot v16@0:8
+  -teardownTasks v16@0:8
+  -unmap: v24@0:8@16
+  -unmapMemoryInTask:offset:length: B40@0:8^{PGTask_s=}16Q24Q32
+  -waitStamp:waitingFIFO: B32@0:8^{?=II}16@24
+  -waitStamps:barriers:waitingFIFO: B36@0:8I16^{?=II}20@28
+  -wakeFifo: v20@0:8I16
+  -willResumeWithSuspendState:error: B32@0:8@16^@24
+  -willSuspend v16@0:8
+display _PGDisplay
+== functions
+grep: /tmp/uvm-rig//symbols.txt: No such file or directory
+== arm-io/gfx
+interrupt-parent 0x39
+compatible 0x61726170 0x74726976 0x696c6175 0x6764657a 0x68706172 0x2c736369 0x757067
+AAPL,phandle 0x42
+interrupts 0x31 0
+role 0x5f565041 0x584647
+reg 0x20200000 0 0x10000 0
+gpu-sysmem-reserve-percent 0x63737973 0x672f6766 0x707273
+name 0x786667
+== arm-io/iosurface-mapper
+interrupt-parent 0x39
+compatible 0x61726170 0x74726976 0x696c6175 0x6764657a 0x68706172 0x2c736369 0x75736f69 0x63616672
+interrupts 0x30 0
+role 0x5f565041 0x46534f49
+reg 0x20210000 0 0x10000 0
+AAPL,phandle 0x41
+name 0x75736f69 0x63616672 0x616d2d65 0x72657070
+[try 1 took 75 s]
