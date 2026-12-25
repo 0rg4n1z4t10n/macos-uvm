@@ -17,6 +17,7 @@ while sleep 5; kill -0 $p 2> /dev/null; do
   echo "-- $((SECONDS - t)) s: $(tail -1 "/uvm/work/$1.log" | cut -c1-160)"
   grep -aE "roleaccountd|rbiter|DTServiceHub" /var/log/system.log | grep -v "window system\|server port\|port lookup\|Invalid display" | tail -3 | cut -c1-260
   ps axo %cpu,time,command | sort -rn | head -4 | sed -E 's|/[^ ]*/||' | cut -c1-90
+  [ -n "${stuck:-}" ] || [ $((SECONDS - t)) -lt 480 ] || { stuck=1; L=45 /usr/local/uvm/stuck.sh 2>&1; }
 done
 wait $p; rc=$?
 echo "$1: rc $rc after $((SECONDS - t)) s"
