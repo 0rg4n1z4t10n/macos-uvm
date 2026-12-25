@@ -28,15 +28,22 @@ CUTS = {"UVM_VMM_CLOCK_LATER": "1", "UVM_VMM_KEEP_KLD": "1", "UVM_VMM_FRESH_PANI
 FINISHED = {
     "START": "direct", "IMAGE": "hfs", "CPUS": "4", "MEM": "4G", "NETKEY": "1", "DISKDEV": "virtio-blk",
     "BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2", "FRESH_MEMORY": "1", "TRIM": "1", "UVM_VMM_BOOT_FLAGS": "0x49",
-    "UVM_VMM_PAGE_CHUNK": "1", **PRODUCT, **CUTS,
+    "UVM_VMM_PAGE_CHUNK": "1", "UVM_VMM_CACHE_LATER": "1", **PRODUCT, **CUTS,
 }
+
+
+def one_part(image):
+    """The library cache with one signature, as before 47, which the kernel may check from the start."""
+    return {"IMAGE": image, "UVM_VMM_CACHE_LATER": "0"}
+
+
 # The VMM's ways of before, each with a switch. The VMM only looks whether they are set, so None in a change takes one out.
 OLD_WAYS = {
     "UVM_VMM_MEM_UNALIGNED": "1", "UVM_VMM_AHCI_ROTATING": "1", "UVM_VMM_TIMER_THREAD": "ordinary", "UVM_VMM_TIMER_SIGNAL": "always",
     "UVM_VMM_VMNET_WAIT": "1", "UVM_VMM_IOAPIC_ALWAYS": "1", "UVM_VMM_SMC_LATE": "1", "UVM_VMM_LATE_CPUS": "1", "PAUSE_EXIT": "1",
 }
 # Images that differ in more than HFS+ are APFS ones, so these are compared with the finished set on APFS.
-ON_APFS = {**FINISHED, "IMAGE": "now"}
+ON_APFS = {**FINISHED, **one_part("now")}
 
 UNPACK = "System/Library/dyld usr/lib/dyld"
 OURS = {"EARLY": "", "JOB": "agent net dns", "INSPECT": "0"}
@@ -53,11 +60,12 @@ IMAGES = {
     "launchd": {**OURS, "PID1": "", "JOB": "agent"},
 }
 
-# mkbase.sh's settings. "before" is before entry 43.
+# mkbase.sh's settings. "before" is before entry 43, "one" before 47.
 OLD_LIST = {"WARM": os.path.join(HERE, "..", "kernel", "sets", "warm-before.txt")}
 OLD_HASHES = {"CACHE_HASHES": "all"}
 HFS_IMAGES = {
-    "hfs": {}, "hfs-libnetwork": {"LIBNETWORK": "1"}, "hfs-hashes": OLD_HASHES, "hfs-list": OLD_LIST,
+    "hfs": {}, "hfs-libnetwork": {"LIBNETWORK": "1"}, "hfs-hashes": {"CACHE_HASHES": "all,later"}, "hfs-list": OLD_LIST,
+    "hfs-one": {"CACHE_HASHES": "code"}, "hfs-one-list": {"CACHE_HASHES": "code", **OLD_LIST},
     "hfs-before": {**OLD_HASHES, **OLD_LIST}, "hfs-before-libnetwork": {**OLD_HASHES, **OLD_LIST, "LIBNETWORK": "1"},
 }
 
@@ -82,7 +90,7 @@ OFF_SETTINGS = {
     "stops": (25, "Fewer stops before the disk", {"UVM_VMM_IOAPIC_ALWAYS": "1", "UVM_VMM_SMC_LATE": "1"}),
     "screen": (5, "No screen", {"FB": "1"}),
     "cpus-first": (24, "Processors made first", {"UVM_VMM_LATE_CPUS": "1"}),
-    "hfs": (30, "HFS+ root disk", {"IMAGE": "now"}),
+    "hfs": (30, "HFS+ root disk, with 47", one_part("now")),
     "fork": (37, "Services as copies of process 1", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + " uvm.fork=0"}),
     "warm": (37, "Files asked for ahead", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + " uvm.warm=0"}),
     "lookups": (38, "Name lookups without libnetwork", {"IMAGE": "hfs-libnetwork"}),
@@ -97,8 +105,13 @@ OFF_SETTINGS = {
     "pause": (40, "No exit at each PAUSE", {"PAUSE_EXIT": "1"}),
     "hashes": (43, "Cache hashes for the code only", {"IMAGE": "hfs-hashes"}),
     "list": (43, "Only used pages read ahead", {"IMAGE": "hfs-list"}),
+    "parts": (47, "Cache signature in two parts", one_part("hfs-one")),
     "nbuf": (42, "Few disk buffers at the start", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace(" nbuf=1024", "")}),
-    "cuts": (46, "Six smaller cuts in the kernel's start, together", {**dict.fromkeys(CUTS, ""), "BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=2048"}),
+    "clock": (46, "No wait for the clock, the start's code kept", {"UVM_VMM_CLOCK_LATER": "", "UVM_VMM_KEEP_KLD": ""}),
+    "panic": (46, "No zeroing of the memory for a panic", {"UVM_VMM_FRESH_PANIC": ""}),
+    "nest": (46, "No page tables for an unused region", {"UVM_VMM_WHOLE_NEST": ""}),
+    "logs": (46, "Two log buffers a processor", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace(" lq_nslots=2", "")}),
+    "nbuf-1024": (46, "1,024 disk buffers at the start, not 2,048", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace("nbuf=1024", "nbuf=2048")}),
 }
 OFF_IMAGES = {
     "static": (27, "Process 1 without libraries", {"IMAGE": "init"}),
@@ -109,10 +122,7 @@ OFF_IMAGES = {
 }
 OFF = {**OFF_SETTINGS, **OFF_IMAGES}
 # Not in the finished set: each is added to it in the same rounds.
-TRY = {
-    "program": (39, "uvm-start in place of direct-boot.sh", {"START": "program"}),
-    "ready": (45, "The kernel kept ready for the next start", {"UVM_VMM_READY": "1"}),
-}
+TRY = {"program": (39, "uvm-start in place of direct-boot.sh", {"START": "program"})}
 
 # Added one by one, in the order they came. FIRST is recovery on 23 December, before any of them.
 FIRST = {**FIRMWARE, "IMAGE": "launchd", "FWNAME": "BHYVE", "SMC": "", "FB": "1", "BOOT_ARGS": "serial=3" + OLD_ARGS, "NETKEY": "", **OLD_WAYS}
@@ -146,9 +156,10 @@ ADD = [
     ("lookups", 38, "Name lookups without libnetwork", {"IMAGE": "hfs-before"}),
     ("pause", 40, "No exit at each PAUSE", {"PAUSE_EXIT": None}),
     ("product", 42, "The kernel thread's product setup", {"BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=2048", **PRODUCT}),
-    ("hashes", 43, "Cache hashes for the code only", {"IMAGE": "hfs-list"}),
-    ("list", 43, "Only used pages read ahead", {"IMAGE": "hfs"}),
+    ("hashes", 43, "Cache hashes for the code only", {"IMAGE": "hfs-one-list"}),
+    ("list", 43, "Only used pages read ahead", {"IMAGE": "hfs-one"}),
     ("cuts", 46, "Six smaller cuts in the kernel's start", {**CUTS, "BOOT_ARGS": FINISHED["BOOT_ARGS"]}),
+    ("parts", 47, "Cache signature in two parts", {"IMAGE": "hfs", "UVM_VMM_CACHE_LATER": "1"}),
 ]
 
 LEFT_OUT = [
@@ -156,6 +167,7 @@ LEFT_OUT = [
     (13, "Machine ID and settings store", "no boot without them"),
     (16, "Disk says it is an SSD", "only among the steps: the finished set's disk is on virtio, which it doesn't touch"),
     (41, "Interrupt routes for slots 9 to 30", "not for speed: a VM with more than two disks needs them"),
+    (45, "The kernel kept ready for the next start", "off, as two of GitHub's Macs were lost around its starts; to be tried on a Mac of one's own"),
     (44, "The agent starts bash itself", "only for shell commands, and the first command here is none; it has no switch"),
 ]
 
@@ -172,7 +184,7 @@ def steps():
         if name == "direct":
             config = {"START": "direct", "IMAGE": config["IMAGE"], "CPUS": "4", "MEM": "4G", "NETKEY": "", "DISKDEV": "ahci-hd",
                       "BOOT_ARGS": "serial=0" + OLD_ARGS, "FRESH_MEMORY": "0", "TRIM": "0", "UVM_VMM_BOOT_FLAGS": "0x79",
-                      "UVM_VMM_PAGE_CHUNK": "0", **OLD_WAYS, **dict.fromkeys({**PRODUCT, **CUTS}, "")}
+                      "UVM_VMM_PAGE_CHUNK": "0", "UVM_VMM_CACHE_LATER": "0", **OLD_WAYS, **dict.fromkeys({**PRODUCT, **CUTS}, "")}
         else:
             config = apply(config, change)
         out.append((name, config))

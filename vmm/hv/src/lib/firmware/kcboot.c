@@ -269,8 +269,11 @@ kcboot_init(char *kc, char *uuid, char *cmdline)
 	config.kc = kc;
 	config.uuid = uuid;
 	config.cmdline = cmdline ? cmdline : "";
-	if (secure())
+	if (secure()) {
 		config.cmdline = stock_checks(config.cmdline);
+		fprintf(stderr, "kcboot: UVM_VMM_SECURE=1: SIP on, the library cache checked from the start, no network driver change; a base made without "
+		    "mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)\n");
+	}
 	return 0;
 }
 
@@ -676,7 +679,7 @@ static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
 	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
-	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE"};
+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "CACHE_LATER"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
 	size_t size = 0;
@@ -1232,7 +1235,8 @@ kcboot(void)
 		kept.clock_later = clock_later(kc, (size_t)st.st_size);
 	uint32_t later = getenv("UVM_VMM_PAGES_LATER") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_LATER")) : 0;
 	uint32_t priority = getenv("UVM_VMM_PAGES_PRIORITY") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_PRIORITY")) : 0;
-	if (later > 0 || priority > 0)
+	/* The memory set up later counts as wired meanwhile, and process 1 raises the limit for locked memory to make up for it. */
+	if ((later > 0 || priority > 0) && !secure())
 		free_pages_later(kc, (size_t)st.st_size, later, priority);
 
 	if (getenv("UVM_VMM_PAGE_CHUNK") != NULL && *getenv("UVM_VMM_PAGE_CHUNK") == '1')
@@ -1242,7 +1246,7 @@ kcboot(void)
 		no_pending_ipi(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_LAZY_TIMER") != NULL && *getenv("UVM_VMM_LAZY_TIMER") == '1')
 		lazy_timer(kc, (size_t)st.st_size);
-	if (getenv("UVM_VMM_CACHE_LATER") == NULL || atoi(getenv("UVM_VMM_CACHE_LATER")) != 0)
+	if ((getenv("UVM_VMM_CACHE_LATER") == NULL || atoi(getenv("UVM_VMM_CACHE_LATER")) != 0) && !secure())
 		cache_check_off(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));

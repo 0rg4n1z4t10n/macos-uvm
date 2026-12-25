@@ -7,7 +7,7 @@ Two measurements of the finished set, because the pieces' savings overlap:
 
 Why each piece is there is in [`docs/boot-decisions.md`](../../docs/boot-decisions.md); the entry numbers are the same. `bench.py pieces` lists the pieces and their settings.
 
-It hasn't run on a Mac; the whole workflow ran on Linux with stand-ins (run 51608015294). It's meant for the end of the boot work, as it takes 81 Macs in turn, roughly 10 to 20 minutes each.
+It hasn't run on a Mac; the whole workflow ran on Linux with stand-ins (run 51608015294). It's meant for the end of the boot work, as it takes 87 Macs in turn, roughly 10 to 20 minutes each.
 
 ## Run it
 
@@ -30,7 +30,8 @@ then, run the workflow again or change `parallel` and push: finished blocks aren
 
 - One block is one Mac with at most eight starts, one VM at a time. The first start is a warm-up and doesn't count.
 - Turned off: the finished set runs before and after the five pieces, and each piece is compared with the line between the two. The pieces change places from round to round.
-  The APFS disk loads libnetwork at the first lookup, so the web answer without HFS+ (30) holds entry 38 as well.
+  The APFS disk loads libnetwork at the first lookup, so the web answer without HFS+ (30) holds entry 38 as well, and its cache has one signature, not two parts (47).
+  The wait for the clock and the start's own code (both 46) are turned off together, as either alone hides behind the other.
   The smaller signature (11) is measured there against Apple's, so it holds entry 43's hashes too; those are also turned off by themselves.
   Pieces that need another image are compared on APFS, as the HFS+ disk always has the unpacked cache, the smaller signature and the process 1 without libraries.
 - Added: four neighbouring steps there and back (A B C D C B A), so that a Mac that slows down counts for neither. The next block begins with the last step of this one.
@@ -48,14 +49,11 @@ then, run the workflow again or change `parallel` and push: finished blocks aren
 - The early start of the serial shell (entry 3): it starts nothing that answers over vsock.
 - The machine ID with the settings store (13): without them the kernel doesn't start.
 - The interrupt routes for more disks (41): they aren't for speed.
+- The kernel kept ready for the next start (45): it's off, as two of GitHub's Macs were lost around its starts.
 - Bash started by the agent itself (44): only shell commands gain, and the benchmark's first command is none.
 - The disk that says it is an SSD (16) is only among the steps, as the finished set's disk is on virtio.
 
-Three things aren't in the finished set. Each is added to it in the same rounds, and they have a table of their own:
-
-- `uvm-start` (39), in `direct-boot.sh`'s place.
-- The kernel kept ready for the next start (45). A start that doesn't count makes the file first, so what's measured is every start but the first. A Mac was lost at such a start once: settle that before the benchmark runs, or take the piece out.
-- Six smaller cuts in the kernel's start (46), those that the kernel thread chose, together. Once `direct-boot.sh` sets them, each goes into `OFF_SETTINGS` by itself. They need a disk with process 1 of this branch, which sets the clock.
+`uvm-start` (39) isn't in the finished set. It's put in `direct-boot.sh`'s place in the same rounds and has a table of its own.
 
 ## When the finished set changes
 

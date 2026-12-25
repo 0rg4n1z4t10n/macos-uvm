@@ -45,8 +45,8 @@ check "the second try finishes it" bash -c "! grep -qw off1s5 <<< '$(left)'"
 block off1s3
 check "the VMM's own switches reach it" [ "$(cat "$dir"/off1s3/log/vmm-*.err | grep -cE 'TIMER_SIGNAL=always|MEM_UNALIGNED=1|VMNET_WAIT=1|IOAPIC_ALWAYS=1.*SMC_LATE=1|standin: screen')" = 5 ]
 block off1s7
-check "the cuts turned off and what isn't in the set yet reach the VMM" [ "$(cat "$dir"/off1s7/log/vmm-[1-9]*-off-cuts.err | grep '^standin' | grep ' nbuf=2048 ' | grep -vc 'CLOCK_LATER\|KEEP_KLD\|FRESH_PANIC\|WHOLE_NEST')" = 1 ] && [ "$(cat "$dir"/off1s7/log/vmm-[1-9]*.err | grep -c 'READY=1')" = 1 ]
-check "the kept kernel is made by a start that doesn't count" bash -c "grep -q ROW '$dir'/off1s7/log/make-*-try-ready.txt && ! grep -q make '$dir/off1s7/log/bench.txt'"
+check "the clock's cut turned off reaches the VMM" [ "$(cat "$dir"/off1s7/log/vmm-*-off-clock.err | grep '^standin' | grep -vc 'CLOCK_LATER\|KEEP_KLD')" = 1 ]
+check "the signature in one part has its own disk" [ "$(cat "$dir"/off1s7/log/vmm-*-off-parts.err | grep -c ' hfs-one .*CACHE_LATER=0')" = 1 ]
 check "2 GB and 2 processors reach the VMM" [ "$(cat "$dir"/off1s5/log/vmm-*.err | grep -cE ' (4 2G|2 4G) ')" = 2 ]
 
 python3 "$here/bench.py" table "git:$dir/got" > "$dir/table.md"

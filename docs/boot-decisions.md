@@ -2,7 +2,7 @@
 
 From over a minute to about 2 seconds on a quick Mac, 3 to 4 on a slow one, one change at a time. One entry for each setting, change, patch and decision that touches boot time, in use or dropped.
 The target since 24 December, 15:52 UTC: 2.5 s inside a VM, as on GitHub's Macs, and 1 s on a Mac itself.
-State of 2026-12-24, 23:45 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, 75d750c) unless an entry says otherwise.
+State of 2026-12-25, 02:00 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, ffcd143) unless an entry says otherwise.
 
 Apple silicon has its own record, `docs/apple-silicon/decisions.md` on the branch
 [`claude/apple-silicon-boot-wmwqgu`](https://github.com/0rg4n1z4t10n/macos-uvm/tree/claude/apple-silicon-boot-wmwqgu/docs/apple-silicon).
@@ -19,6 +19,7 @@ How to read it:
   expected to take 0.2 s off, but doesn't: from "agent ready" to the command's end it takes 0.31 s now (20 starts, `170.log` on 51617151300-live) and took 0.32 to 0.35 before (47 starts of the same session). So older and newer figures
   can be compared.
 - **Precision:** the sessions that timed starts with `vmm/hostbase/ci/lib.sh` (`007.log`, `071.log`) looked for the VM's answer every 0.1 s, so their times can be up to 0.1 s too long, on both sides alike.
+- **Protections of macOS** that a change turns off, who needs them and how to switch them back: [Protections that are off by default](#protections-that-are-off-by-default).
 - **State:** *default* (in `vmm/ci/direct-boot.sh`, `vmm/ci/mkbase.sh` or the code), *image* (part of the documented image build, `vmm/recovery/README.md`),
   *fallback*, *open* (written, not settled) or *dropped*.
 - **Reasons** come from the commits, scripts and READMEs. Where nobody had written one down, the thread that made the change was asked on 24 December, and the entry says so.
@@ -96,7 +97,8 @@ Where the time of one start goes today, stretch by stretch, is in
 | 43 | [Hashes for the code only, a shorter list to read ahead](#43-hashes-for-the-code-only-and-a-shorter-list-to-read-ahead) | default | 0.5 s from process 1 on | `CACHE_HASHES=all`, `WARM=` with the old list, when the image is made |
 | 44 | [The agent starts bash itself](#44-the-agent-starts-bash-itself) | default on the guest branch | 0.06 s for a first shell command | no switch |
 | 45 | [The kernel kept ready for the next start](#45-the-kernel-kept-ready-for-the-next-start) | off on GitHub's Macs: two Macs lost around its starts; to test on a physical Mac | 0.15 s of the VMM's own work | `UVM_VMM_READY=` |
-| 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six chosen and default, one waits, one dropped | 0.5 s through plain `uvm-start` (`100.log`) | each variable set to nothing |
+| 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six default, two dropped | 0.5 s on ordinary Macs, nothing on a quick one | each variable set to nothing |
+| 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default after 0.0.5 | 0.3 s | `CACHE_HASHES=code` when the image is made |
 
 ## 1. Apple's recovery system as the base
 
@@ -106,7 +108,7 @@ Where the time of one start goes today, stretch by stretch, is in
 - **Why this way:** recovery is a small macOS (1.1 GB) without a seal, so its files can be changed, and every Mac has it or can get it from Apple (`vmm/README.md`).
   Considered: a trimmed full macOS, and since 24 Dec the Mac's own files (`docs/host-base.md`), whose library cache alone is 5 GB against 0.9.
 - **Measured:** nothing against a full macOS.
-- **Risks and limits:** few tools and a fifth of macOS's libraries. A changed system volume needs System Integrity Protection off in the guest (`0xFEF`). Code signing checks stay on.
+- **Risks and limits:** few tools and a fifth of macOS's libraries. A changed system volume needs System Integrity Protection off in the guest (`0xFEF`). Code signing checks stay on in the kernel. See [Protections that are off by default](#protections-that-are-off-by-default).
 - **Turn it off:** no switch; it is the design.
 
 ## 2. Our own VMM
@@ -449,6 +451,7 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 | A quarter of the page buckets, not an eighth | the smaller table of entry 42 makes reading from memory slower | no difference in three rounds here: first command 2.5 to 4.7 s against 3.3 to 4.5 (`516.log` on 51657793070-kernel). The eighth stays |
 | No driver for the clock at all (AppleRTC left out) | the kernel's start waits for it, see entry 46 | the kernel stops before process 1 (`524.log` on 51671074067-kernel, one start) |
 | 24 more drivers left out for runners (`vmm/kernel/sets/runner.txt`) | fewer pages at the start | the start stops before the disk (`525.log` on 51671074067-kernel) |
+| Fewer settings of the timer (`UVM_VMM_LAZY_TIMER=1`) | each switch between threads sets it, five stops a time | on top of entries 45 and 46 3.54 s against 3.31, middle of five rounds in turns on a slow Mac, faster in two (`527.log` on 51687036025-kernel) |
 | x2APIC with timer deadlines (`-x`, `UVM_VMM_TSC_DEADLINE=1`) | three memory accesses for each timer become one register write | two Macs were lost at the third such boot (`058-lost1.log` on 51576032300-kboot, `052-lost2.log` on 51563823844-kboot). The deadlines alone: one good boot, 7.3 s, then the Mac was lost at the next start, which was without them (`496-lost2.log` on 51597840138-kernel). Stopped |
 | `nbuf=1024` and `nbuf=4096`, fewer buffer headers | 7 MB less to touch | process 1 took 3.5 s to start with it against 2.1 (`466.log` on 51563408947-kernel, `args` and `plain`), cause unknown. Taken out with 4588c2b. 4096 was slower too: 9.9 and 13.8 s against 5.9 and 7.7, two boots each (`494.log` on 51597840138-kernel, `nbuf` and `best`) |
 | A smaller collection through Apple's tool (79 drivers) | less to load and read | 9.8 s against 10.3, five boots each (`440.log`, `chosen` and `shipped`), but it needs Apple's debug kit, which we can't ship. Entry 23 gives more |
@@ -556,7 +559,7 @@ Off unless set, except those marked "now 42", which became default with entry 42
   And the list of files that process 1 asks for ahead (entry 37) names only pages that a start really used, 7.2 MB in place of 16.5 (`vmm/ci/warmlist.sh`).
 - **Problem:** the kernel reads the whole signature before the first program with libraries runs, and uses new memory for it twice. The old list held everything that was in memory after a start, also what the kernel had only read
   around the pages it needed.
-- **Why this way:** a signature in two parts, the large one handed over later, saved about the same but needs a boot argument that loosens the kernel's checks, and more code ([`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md)).
+- **Why this way:** a signature in two parts, the large one handed over later, saved about the same but needs a boot argument that loosens the kernel's checks, and more code ([`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md)). Entry 47 does it without that argument since.
 - **Measured:** five rounds in turns, middle values: first command 3.33 s against 5.31 with neither, faster in four of five; from process 1's making to the first command 0.58 s against 1.07, faster in all five (`rows.txt` on 51646760006-live,
   `both` and `all`, rounds 151 to 155). The hashes alone: 0.72 s from process 1, faster in four of four. The list alone: 0.90 s, faster in two of four. The 2 s in the whole start are mostly this Mac's spread; the
   half second from process 1 on is the change. An earlier comparison of the hashes alone had shown no gain.
@@ -590,6 +593,9 @@ Off unless set, except those marked "now 42", which became default with entry 42
 - **State:** open, off by default since 0b1d8d5, 24 Dec 23:09. The kernel thread wants it as a default. But in the VMM thread's session the Mac was lost at the second start, the first one that mapped the file (`098.log` on 51678303673-kboot).
   In the kernel thread's sessions more than 15 such starts went well, and GitHub's Macs are lost without it too, so the cause isn't known. In `100.log` (51689845087-kboot) it mapped its file at 4 GB, 2 GB, 8 GB and with one processor, 7 starts, each with its own machine ID and boot session and the clock right; the second ready start was 2.13 s. Then the Mac was lost after the second start with one processor, around the first with two, which would have mapped the file too.
   So it stays off on GitHub's Macs, and it is to be tried on a physical Mac.
+- **On a quick Mac it saves nothing:** 2.83 s with the kept kernel against 2.78 without, middle of four rounds in turns on a Mac whose starts differ by more than a second. The kernel's first write to each mapped page
+  costs what the VMM saved, the kernel thread thinks. Two ways round that, tried in the same rounds and no default: copy the pages that the kernel writes beforehand (`UVM_VMM_READY_HOW=own`), 3.61 s, middle of three; or read
+  the whole file in place of mapping it (`whole`), 2.60 s, middle of three (`529-lost3.log` on 51687036025-kernel, first round left out). Neither is clear of the spread.
 
 ## 46. Eight smaller cuts in the kernel's start
 
@@ -603,47 +609,125 @@ Off unless set, except those marked "now 42", which became default with entry 42
 | `UVM_VMM_WHOLE_NEST=1` | the library cache's region ends after 31 GB, not at 32 GB less 32 MB | the odd end takes 496 page tables that stay empty; the cache ends within 9 GB | chosen |
 | `lq_nslots=2` | two log buffers for each processor, not nine | about 260 pages fewer | chosen |
 | `nbuf=1024` | half of entry 42's disk buffers | fewer to set up; process 1 raises the number again | chosen |
-| `mbuf_pool=64` | a smaller pool of network buffers | a 32nd of the pool is written at the start | waits for a test with a heavy network load, as it halves the most memory these buffers can take |
+| `mbuf_pool=64` | a smaller pool of network buffers | a 32nd of the pool is written at the start | dropped: it stands a heavy network load, but saves no time |
 | `UVM_VMM_LOWMEM=256` | page records for 256 MB at the start, not 512 | the rest is set up later, as in entry 29 | dropped: 600 pages fewer, but no time saved |
 
-- **Measured:** middle values of starts in turns, first command from the VMM's start (all on 51671074067-kernel):
+- **Measured:** middle values of starts in turns, first command from the VMM's start (on 51671074067-kernel unless it says otherwise):
 
-| Session | Today's defaults | With | |
+| Session | Without | With | |
 |---|---|---|---|
 | `521.log`, a slow Mac, five rounds | 3.99 s | 3.54 s | without `UVM_VMM_WHOLE_NEST` and `UVM_VMM_LOWMEM`; faster in four |
 | `524.log`, an ordinary Mac, five rounds | 4.65 s (2.96 to 7.07) | 2.93 s (2.73 to 3.47) | without `UVM_VMM_LOWMEM`, with entry 45; faster in all five |
 | the same | 4.65 s | 2.92 s (2.69 to 6.12) | all eight, with entry 45; faster in four |
 | `524-lost3.log`, another ordinary Mac, four rounds until the Mac was lost | 3.19 s | 3.48 s (2.44 to 4.18) | all eight, with entry 45: **slower**, faster in two of four |
 | the same, three of its rounds | 3.30 s | 3.02 s | without `UVM_VMM_WHOLE_NEST`, `UVM_VMM_LOWMEM` and entry 45; faster in two |
+| `529.log` on 51687036025-kernel, a quick Mac, five and four starts | 2.09 s | 2.12 s | the chosen six with entry 45: **no difference** |
+| the same, four starts | 2.09 s | 2.14 s | with `mbuf_pool=64` as well |
 | `100.log` on 51689845087-kboot, plain `uvm-start`, five rounds | 3.29 s (2.90 to 5.38) | 2.81 s (2.44 to 3.46) | the chosen six alone, without entry 45 and `mbuf_pool=64`; faster in four |
 
   So the gain isn't the same on every Mac, and the 1.7 s of `524.log` come mostly from two very slow starts of the defaults: the three quick ones took 2.96 to 4.65 s. The chosen six alone, without entry 45 and `mbuf_pool=64`, were timed in `100.log`: faster in four of five rounds, though two of that session's starts with today's defaults fell into a slow stretch of the Mac (5.38 and 4.91 s, first use of a page 2.5 to 3.8 µs). The guest's clock was within two seconds of the host's in every start.
   The step in which the start's code goes back takes 0.21 to 0.37 s with them against 0.34 to 1.36 (`521.log`), and the time in the VM is right to the second.
   Pages used up to the first command, one start each: 16,780 with the first set, 15,848 with `UVM_VMM_WHOLE_NEST` too, 15,258 with the first set and `UVM_VMM_LOWMEM=256`.
 - **Earlier try:** four cuts without the clock's one showed no clear gain, 3.12 s against 3.28 (`515.log` on 51657793070-kernel), because the start then waits for the clock's driver.
+- **`mbuf_pool=64` under load:** eight downloads of 400 MB at once took 27 and 31 s with it (`528.log` on 51687036025-kernel) and 31 s without, and 40 of 20 MB and four uploads came through too. In the first try three of eight downloads never connected
+  (`526.log`, the same). That wasn't the setting: the first start of the next session, without it, had to wait 67 s to connect as well, and the test's own server had a queue of only five connections.
 - **Risks and limits:** `UVM_VMM_CLOCK_LATER` needs a disk whose process 1 knows `uvm.clock`, or the VM's clock starts in 1970.
 - **Turn it off:** each variable set to nothing; `BOOT_ARGS` for the boot arguments.
 - **State:** the six marked chosen are the default of `direct-boot.sh` and `uvm-start` since 25 Dec, 00:45.
 
-## Security checks
+## 47. The library cache's signature in two parts
 
-Pedro, 25 Dec 01:41 UTC: the guest's security features may be off where that saves time, as long as each can be switched back on and is written down here.
-`UVM_VMM_SECURE=1` (for `uvm-vmm`, `uvm-start` and `direct-boot.sh`) undoes every change of ours that weakens a check of the stock kernel, whatever that change's own switch says.
-New changes of that kind go through `weakens()` in `kcboot.c`, so that this one setting keeps covering them. The isolation between guest and host is the same either way.
+- **What and where:** the image's library cache shows the first program a signature of one page. Process 1 hands the kernel the full one of entry 43 after the first command, 2 s after the start at most (`CACHE_HASHES=later` in `vmm/hostbase`,
+  `sign_rest()` in `vmm/guest/pid1.c`). Until the agent first calls, the VMM keeps one check of the kernel off in memory, the one that a single signature covers the whole cache (`cache_check_off()` in `kcboot.c`).
+  On `claude/guest-init-zojnqy`: 9429d43, 25 Dec 01:13.
+- **Problem:** reading the full signature costs some 1,450 first uses of a page before the first program runs.
+- **Why this way:** the boot argument `cs_enforcement_disable=1` turns the same check off for the VM's whole life and, in Apple's public source, also allows any signature. So the VMM turns off only this one check, and only before any command runs.
+- **Measured:** from process 1's making to the end of the first command 0.48 s against 0.76, middle of nine rounds in turns, faster in eight. From the VMM's start 2.10 s against 2.44, faster in seven (`rows.txt` on 51684846461-live, `later` and `new`, rounds
+  251 to 259). In each start the check was on again at the first command, and a program with a broken signature was killed (`206.log`, the same).
+  With the defaults and nothing set, on another Mac: 3.10 s against 3.77, middle of four rounds in turns, faster in three; 64 commands after the switch to launchd all ran (`207.log` on 51700608396-live).
+- **Risks and limits:** such an image needs a VMM from 9429d43 on that starts the kernel itself, so not an older one and not the firmware path. An image with one signature starts under the new VMM as well (`207.log`, `mixed`, one start).
+  Until the full signature is there, a program that maps the library cache anew is refused, and one that insists on checked pages (`CS_ENFORCEMENT`) would be killed at a page without a hash; of 420 processes on an Intel Mac
+  only one of Apple's had that (`181.log`, the guest thread's count, not checked). More in [`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md).
+- **Turn it off:** `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0`.
+- **State:** default from the release after 0.0.5 on.
 
-| Change in today's defaults | What it weakens | Its own switch | With `UVM_VMM_SECURE=1` | Same base? |
-|---|---|---|---|---|
-| `csrActiveConfig` 0xfef in the hand-over (entry 1, `kcboot.c`) | System Integrity Protection is off: protected files, kexts, debugging of system processes | `UVM_VMM_CSR=VALUE` | 0, Apple's default | yes, but whether our base starts with it on hasn't been tried: its system volume is changed and process 1 is ours |
-| The network driver changed to take our program's entitlement (entry 14, `NETKEY`) | one entitlement check in Apple's network driver | `NETKEY=` | `NETKEY` is ignored | yes, but then no program of the base names the card, so the VM has no network |
-| The start's own code kept (entry 46, `UVM_VMM_KEEP_KLD=1`) | 320 KB of the kernel's start stay mapped instead of being given back | `UVM_VMM_KEEP_KLD=` | given back, as in the stock kernel | yes |
-| Boot arguments that turn checks off (`amfi…`, `-amfi…`, `cs_enforcement_disable`, `cs_debug`, `-no_compat_check`) | code signing and AMFI | `BOOT_ARGS` | dropped from the line; none is in the defaults today | yes |
-| The library cache signed again by us, hashes for its code only (entries 11 and 43) | the data part of the cache isn't checked when a page is read; the signature is ours, not Apple's | `CACHE_HASHES=all` when the base is made | not changed | no: a base made with `CACHE_HASHES=all` checks the whole file. Apple's own signature needs the APFS base with `RESIGN=0` |
-| One byte of libnetwork changed (entry 38) | the cache's code differs from Apple's | `LIBNETWORK=1` when the base is made | not changed | no: a base made with `LIBNETWORK=1` |
-| Our process 1 in place of launchd (entries 4 and 27) | launchd's own policies for the services it starts | `PID1=` (APFS base) | not changed | no |
+## Protections that are off by default
 
-Not in the list because they weaken no check: no zeroing of memory that is zero already (entries 22 and 46), no `__LINKEDIT` (entry 42), the shorter kext list (it keeps AMFI, the sandbox, CoreTrust and AppleSystemPolicy, `vmm/kernel/sets/product.txt`),
-and the kept kernel (entry 45), whose file holds the kernel after our changes and is part of the key, so a secure start never takes a file made without it.
-None of this has started a macOS yet: `UVM_VMM_SECURE=1` was written and compiled on 25 Dec, and what it costs in time is still to be measured.
+**The decision, 25 December 2026:** speed comes first for now, even where that turns off a protection of macOS, code signing checks included. Two conditions go with it: each change can be switched back for work that needs the
+protection, and each is written down here. The project's owner decided this; before, signature checks stayed as they were (`vmm/guest/DECISIONS.md`).
+
+All of this is inside the VM. Nothing changes on the Mac that runs it. "Saves" is what the entry measured, and "not measured" means just that.
+
+| # | What is off or changed | Entry | Saves | What is no longer protected | Switch back by itself |
+|---|---|---|---|---|---|
+| S1 | System Integrity Protection: `csr-active-config` is 0xFEF, which turns off every part of it | 1 | nothing by itself; without it changed system files aren't expected to work | a program that runs as root can change system files, look into any process, set any NVRAM value and trace the kernel; kernel extensions without Apple's approval are allowed | `UVM_VMM_CSR=0` (1a01e55, not tried on a Mac yet). On the firmware path `OC_FLAGS="--csr 0"` for `vm-up.sh`, not tried |
+| S2 | The system disk has no seal. Recovery comes without one, and HFS+ can't have one | 1, 30 | 0.37 s for HFS+ | macOS doesn't notice a changed system file when it reads it | none. An image from a registry is checked as a whole when it's fetched |
+| S3 | The kernel isn't checked before it starts: the VMM loads it and changes it in memory | 12, and 14, 22, 23, 28, 29, 42, 46, 47 | 8 to 15 s for the direct boot | nobody checks Apple's signature on the kernel file at a start. Whoever can write that file on the Mac decides what runs in the VM | each change has its switch in its entry; the signature check has **no switch yet**. The firmware path doesn't check it either |
+| S4 | The kernel always starts at the same address (`kslide` 0) | 12 | not measured | attacks on the kernel don't have to guess where it lies | **no switch yet** |
+| S5 | The network driver accepts our entitlement beside Apple's | 14 | network 5 to 9 s sooner | any program signed ad hoc with that entitlement can name network cards | `NETKEY=` |
+| S6 | The library cache has our signature, not Apple's | 11 | 0.3 s | that the system libraries are Apple's. Changes made later are still noticed, by our hashes | `RESIGN=0` for an APFS disk (`mkrecovery.sh`); none for the HFS+ disk |
+| S7 | The library cache's data has no hashes, only its code | 43 | about 0.35 s from process 1 on, 0.5 s with the shorter list | a changed or damaged data page of the system libraries isn't noticed | `CACHE_HASHES=all` when the image is made |
+| S8 | One check of the kernel is off until the agent first calls: that a single signature covers the library cache | 47 | 0.3 s | nothing once commands run: the check is on again before the first one. Until the full signature is there, 2 s after the start at most, pages that the small one doesn't cover aren't checked, and a program that maps the cache anew is refused | `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0` |
+| S9 | A byte of the system libraries is changed, so that name lookups don't load libnetwork | 38 | 1.2 s to the first web answer | a VPN that is set to start for certain names doesn't, so that traffic would go out without it | `LIBNETWORK=1` when the image is made |
+| S10 | Apple's services don't run, `amfid`, `trustd`, `securityd` and `tccd` among them | 4 | 3 to 5 s | nobody checks developers' certificates or asks for privacy permissions. The kernel refuses programs signed by a developer, but ran one without any signature and one whose content had been changed (`150.log` on 51576788335-live) | `uvm.launchd=1` or `kill -USR1 1`, with the services in the image (`KEEP`, `vmm/guest/README.md`) |
+| S11 | Programs can lock more memory than Apple allows, for the first seconds | 29 | 0.5 s or more | one program can take memory from all others in that time | `UVM_VMM_PAGES_LATER=` and `UVM_VMM_PAGES_PRIORITY=` |
+| S12 | The code that the kernel uses only at its start stays in memory, 320 KB | 46 | part of that entry's 0.5 s | a little more kernel code for an attack to use | `UVM_VMM_KEEP_KLD=` |
+
+**Still on:** the kernel's own code signing check. A program signed to insist on its signature was killed after one word in it was changed, in each start of `206.log` (51684846461-live). Apple's drivers for code signing, the sandbox, quarantine, system policy
+and Endpoint Security stay in the kernel (`vmm/kernel/sets/product.txt`). Each VM gets a new random seed at each start. The wall between the VM and the Mac is the same with and without all this.
+
+**Not in the table, because they weaken nothing:** no zeroing of memory that is zero already (22, 46), no symbol table (42), the shorter driver list (23, 42) and the kernel kept for the next start (45), whose file is named by the settings it was made with, `UVM_VMM_SECURE` included.
+
+### Who needs which
+
+| Work | Needs back | Why |
+|---|---|---|
+| Building, unit tests, scripts, tools signed ad hoc | nothing | none of it asks for these protections |
+| Signing an app, `codesign --verify`, `security` | S10 | they ask `trustd` and `securityd` |
+| Running programs signed by a developer, such as GitHub's Node | S10: `amfid`, `trustd` and `dirhelper` are enough | without `amfid` the kernel stops them (`vmm/guest/README.md`) |
+| Tests of entitlements | S1, S5, S10 | with SIP off some checks are looser, so a test can pass here and fail on a user's Mac |
+| Notarisation and Gatekeeper | S1, S10 | sending an app to Apple needs only the network and signing. How Gatekeeper treats a downloaded app in this VM hasn't been tried |
+| Security software and tests: SIP, kernel address, system extensions, privacy permissions | all | they test the very things that are off |
+| VPN software | S9, S10 | see S9; system extensions haven't been tried |
+
+A release should be checked once on a normal Mac, or in a VM with all of it on, whatever was used to build it.
+
+### All at once
+
+`UVM_VMM_SECURE=1` for `direct-boot.sh`, `uvm-start` or the VMM itself (`secure()` and `weakens()` in `kcboot.c`, 1a01e55, 25 Dec 01:44; S8 and S11 since 02:45). It's a first version: **no macOS has started with it yet**, and what it costs isn't measured.
+
+| It switches back | It doesn't yet |
+|---|---|
+| S1: SIP on, all of it | S3: the check of Apple's signature on the kernel |
+| S5: `NETKEY` is ignored. Nothing in the base can name the network card then, so the VM has **no network** | S4: the random kernel address |
+| S8: the kernel checks the library cache's signature from the start (`UVM_VMM_CACHE_LATER` is ignored). A disk with the signature in two parts then probably doesn't start; the VMM says so | S2, S6, S7, S9 and S10 are part of the disk image. They need one made with other settings: `CACHE_HASHES=all LIBNETWORK=1` for the HFS+ disk; an APFS disk with `RESIGN=0` for Apple's own signature and `PID1=` for Apple's launchd |
+| S11: no page records put off, so the limit for locked memory stays Apple's | |
+| S12 | |
+| boot arguments that turn checks off (`amfi…`, `-amfi…`, `cs_enforcement_disable`, `cs_debug`, `-no_compat_check`) are dropped; none is a default today | |
+
+- With SIP on it isn't known whether our base starts at all, as its system files are changed and process 1 is ours.
+- A VM folder that was made from an APFS image with `NETKEY` keeps its changed kernel file. Make the folder again for a secure start.
+- A new change that weakens a check has to go through `weakens()`, so that this one setting keeps covering it, and gets a row in the table above.
+
+### Tried, and left on
+
+The kernel's own protections stay, because turning them off saved nothing. The kernel thread tried it after the decision (`claude/own-kernel-e8u16e`, 5087fb9 and 033333b, 25 Dec; its list with the share of each is
+`vmm/kernel/PROTECTIONS.md` there). The switches exist on that branch for a Mac or a macOS version where it is different.
+
+| What was turned off | Switch | Result |
+|---|---|---|
+| The read-only list of kexts for panic reports, the kernel's own tests of its cryptography, and DTrace's probes, which protect nothing | `UVM_VMM_PANIC_KEXTS=0`, `UVM_VMM_SELF_TESTS=0`, `UVM_VMM_DTRACE=0` | all three together 2.47 s against 2.54, middle of six rounds in turns, but one start took 4.28 s and the rest overlap: no difference (`531.log` on 51707019342-kernel) |
+| The sandbox and six other policy drivers: AppleMatch, quarantine, system policy, KextAudit, Endpoint Security, the application firewall | `UVM_VMM_SANDBOX=0` | the kernel stops before it finds the system disk, in both starts that were tried (`532.log`, the same) |
+
+### Not off, but possible now
+
+These were left alone because of the signature checks. After the decision they can be tried. None is a default, and none has a measured saving yet.
+
+| Change | What it would turn off | Known so far |
+|---|---|---|
+| `amfi_allow_any_signature=1` | the kernel accepts any signature | GitHub's Node, signed by its developer, runs with it without `amfid` (`150.log` on 51576788335-live). Its time isn't measured |
+| `cs_enforcement_disable=1` | the check of S8 for the VM's whole life, and in Apple's public source also what the row above does | used in the first tries of entry 47. No time of its own against S8's way |
+| No hashes for the library cache at all | that changed code in the system libraries is noticed | not tried |
 
 ## The benchmark
 
