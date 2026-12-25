@@ -107,9 +107,11 @@ static CGWindowID number_of(id window) {
     return get && !get((__bridge AXUIElementRef)window, &n) ? n : 0;
 }
 
-static void tell_menus(void) {
+/* A program that still starts doesn't answer yet, so it's asked again for a while. */
+static void tell_menus(int tries) {
     dispatch_async(menus, ^{
         id a = application(), bar = ax(a, @"AXMenuBar");
+        if (!bar && tries > 1) return dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), menus, ^{ tell_menus(tries - 1); });
         if (!bar) return (void)fputs("the program's menus can't be read\n", stderr);
         NSMutableArray *list = [NSMutableArray array];
         for (id w in ax(a, @"AXWindows")) if ([ax(w, @"AXMinimized") boolValue]) [list addObject:@{@"t": ax(w, @"AXTitle") ?: @"", @"n": @(number_of(w))}];
@@ -165,7 +167,7 @@ static void put_dock(const char *place) {
 }
 
 static void input(const char *line) {
-    if (!strncmp(line, "menus", 5)) return tell_menus();
+    if (!strncmp(line, "menus", 5)) return tell_menus(1);
     if (!strncmp(line, "dock ", 5)) return put_dock(line + 5);
     if (!strncmp(line, "choose ", 7) || !strncmp(line, "raise ", 6)) {
         bool window = *line == 'r';
@@ -297,7 +299,7 @@ int main(int argc, char **argv) {
             if (first) fputs(told.UTF8String, stdout);
             fflush(stdout);
             funlockfile(stdout);
-            if (first) tell_menus();
+            if (first) tell_menus(60);
         }
     }
 }
