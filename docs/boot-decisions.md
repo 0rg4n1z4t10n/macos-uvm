@@ -707,6 +707,8 @@ A release should be checked once on a normal Mac, or in a VM with all of it on, 
 
 - With SIP on it isn't known whether our base starts at all, as its system files are changed and process 1 is ours.
 - A VM folder that was made from an APFS image with `NETKEY` keeps its changed kernel file. Make the folder again for a secure start.
+- The way back to Apple's kernel: `get-basesystem.sh` checks Apple's signature on the recovery image's chunklist and every chunk against the image (`chunklist.py`), and `mkbase.sh` writes `kernel-origin` beside the base with the image's SHA-256, the result of that check and the SHA-256 of the kernel collection as Apple made it, before any change. With `SECURE=1` a signature that doesn't match stops the base. The S3 check at start, done by Apple's boot loader on a Mac, isn't done by our loader.
+- Hostfs keeps Apple's restricted mark (`SF_RESTRICTED`) on the files it writes (Apple silicon thread's patch, 25 Dec), as the kernel wants it on the library cache with SIP on.
 - A new change that weakens a check has to go through `weakens()`, so that this one setting keeps covering it, and gets a row in the table above.
 
 ### Tried, and left on

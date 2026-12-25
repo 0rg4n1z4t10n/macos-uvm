@@ -10,6 +10,8 @@
 # (CACHE_HASHES=all LIBNETWORK=1, HFS+), and launchd jobs for Apple's services that a start with the checks on needs: configd names the network
 # card, mDNSResponder looks names up, amfid, trustd and dirhelper check developers' programs (recovery/jobs.sh, needs python3). DIR/secure-base
 # says so. Our process 1 and our signature on the cache stay (docs/boot-decisions.md, S6, S10).
+# DIR/kernel-origin: the recovery image's SHA-256 and whether Apple's signature on it was checked, and the SHA-256 of Apple's kernel
+# collection as it was before any change, the way back to the unchanged kernel.
 # direct-boot.sh patches NETKEY into its own copy of boot.kc. Needs sudo.
 # PREBUILT=1 uses the guest programs and hostfs already built (an installed tree); VOLUMES=CMD lists a disk's APFS
 # volumes in place of recovery/volumes.py, so that neither make nor python3 is needed.
@@ -35,6 +37,7 @@ sudo mount -t apfs -o rdonly,nobrowse "/dev/$(echo "$vols" | awk -F'\t' '$2 == "
 kc=$(sudo find "$pre" -path "*/boot/System/Library/KernelCollections/BootKernelExtensions.kc" | head -1)
 [ -n "$kc" ] || { echo "no kernel collection in BaseSystem.cdr" >&2; exit 1; }
 sudo cp "$kc" boot.kc.src && sudo chown "$(id -u)" boot.kc.src
+{ cat BaseSystem.origin 2> /dev/null || echo "BaseSystem.dmg: origin not recorded"; echo "kernel collection ${kc#"$pre"} sha256 $(shasum -a 256 boot.kc.src | cut -d' ' -f1)"; } > kernel-origin
 sudo mount -t apfs -o rdonly,nobrowse "/dev/$(echo "$vols" | awk -F'\t' '$2 != "Preboot" {print $1; exit}')" "$mnt"
 secure_jobs='amfid|MobileFileIntegrity|trustd|dirhelper|configd|mDNSResponder|notifyd|syslogd|logd|cfprefsd|opendirectoryd|securityd|securityd_service|diskarbitrationd|coreservicesd|secinitd|containermanagerd|UserEventAgent'
 image() {
