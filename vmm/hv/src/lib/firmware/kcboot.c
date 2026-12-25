@@ -445,6 +445,26 @@ cache_check_off(const uint8_t *kc, size_t kc_size)
 		fprintf(stderr, "kcboot: the check of the library cache's signature stays on\n");
 }
 
+/*
+ * The kernel ends a hardened program when it uses a page whose hash is missing or wrong (cs_invalid_page says so). That hits Apple's own programs, such as
+ * mount, between the first command and the moment when the kernel has the library cache's whole signature: 0.3 s with recovery's cache, up to
+ * 2 s with a whole macOS's. The function's start becomes "no program was ended, use the page". UVM_VMM_KILL_UNSIGNED=1 leaves it as it is.
+ */
+static void
+keep_programs(const uint8_t *kc, size_t kc_size)
+{
+	static const uint8_t frame[] = {0x55, 0x48, 0x89, 0xe5};	/* push rbp; mov rbp, rsp */
+	static const uint8_t none[] = {0xc7, 0x06, 0, 0, 0, 0, 0x31, 0xc0, 0xc3};	/* *cs_killed = 0; return 0 */
+	uint64_t start, end;
+
+	if (symbol_range(kc, kc_size, "_cs_invalid_page", &start, &end) && start >= KERNEL_BASE && end - start > sizeof(none) &&
+	    start + sizeof(none) - KERNEL_BASE <= lowmem && memcmp(gpa(start - KERNEL_BASE), frame, sizeof(frame)) == 0) {
+		memcpy(gpa(start - KERNEL_BASE), none, sizeof(none));
+		fprintf(stderr, "kcboot: programs that use pages without a hash go on\n");
+	} else
+		fprintf(stderr, "kcboot: programs that use pages without a hash are ended\n");
+}
+
 void
 kcboot_guest_called(void)
 {
@@ -691,7 +711,7 @@ static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
 	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
-	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "CACHE_LATER"};
+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "KILL_UNSIGNED", "SECURE", "CACHE_LATER"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
 	size_t size = 0;
@@ -1260,6 +1280,8 @@ kcboot(void)
 		lazy_timer(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_CACHE_LATER") == NULL || atoi(getenv("UVM_VMM_CACHE_LATER")) != 0)
 		cache_check_off(kc, (size_t)st.st_size);
+	if (weakens_unless("UVM_VMM_KILL_UNSIGNED"))
+		keep_programs(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
 
