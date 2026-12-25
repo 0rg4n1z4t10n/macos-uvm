@@ -33,7 +33,7 @@ Pedro's two modes, beside today's recovery image from Apple:
   library cache's own map (`pages_before_their_hash` in `kcboot.c`), so a page without a hash is taken and a changed one still ends the program; with recovery's base no
   program was ended any more **[M]** (`vmm/guest/README.md`). `UVM_VMM_KILL_UNSIGNED=1` or `UVM_VMM_SECURE=1` gives macOS's own rule back, and commands then wait for the
   whole signature. With the host's files and 40 programs at once, 21 and 25 were killed in two starts with
-  macOS's rule and none in one with the change **[M]** (51759929634-hostbase, 029.log). Rejected: a wider change of ours that let changed pages through too (024: no program ended in 5 starts,
+  macOS's rule and 25 in a third, none in five with the change **[M]** (51759929634-hostbase, 029.log, 030.log). Rejected: a wider change of ours that let changed pages through too (024: no program ended in 5 starts,
   one in each of 4 with macOS's rule), always holding commands back, as the first one comes after 4.6 and 4.7 s, and the signature in one part, 3.2 to 3.6 s.
 - **Why it was slower:** the host's library cache is six times recovery's and has seven files with other names (`dyld_shared_cache_x86_64h`), which process 1
   didn't know. It now hands over all their signatures beside the start (`vmm/guest/pid1.c`), and `vmm/guest/warm/24H241-host.txt` lists the 8.3 MB that the first
@@ -125,14 +125,20 @@ VM doesn't need them on the host any more, and an upgrade of uvm can't break a b
   kinds of base). A whole macOS has 852 there, a few of them under
   `AppExtensions` and `SystemLibraryTreeState`, which recovery doesn't have **[M]** (51739363921-hostbase, 026.log). An
   image that needs one of Apple's services names it (`services:`). With the host's files a VM starts with none of them: 3 job files of ours, 12 processes in
-  all **[M]** (51759929634-hostbase, 029.log). **Open:** `kill -USR1 1` ends such a VM, while it works with recovery's files.
+  all **[M]** (51759929634-hostbase, 029.log).
+- **Switching to Apple's launchd** (`kill -USR1 1`) ended a VM on the host's files: a whole macOS makes launchd do all the steps of a Mac's start, and its
+  disk check (`fsck -qL -R 1`) fails on a read-only HFS+ disk, which panics the kernel ("fsck[20] exited"). With recovery's files launchd says "BaseSystem environment
+  starting" and leaves those steps out **[M]** (029.log, serial-over-live-stubs.log and serial-over-rec-1.log). What tells it so is `/System/Library/BaseSystem`, the only path of
+  that kind in launchd's libraries that recovery has and a whole macOS lacks (032.log). So a base from a whole macOS has that name as a link that leads nowhere, and
+  process 1 makes its target just before launchd takes over (`AS_RECOVERY` in `vmm/guest/init.c`). Until then programs see a whole macOS. launchd then ran and started Apple's jobs in two starts of two **[M]**
+  (033-lost5.log; the Mac was lost after them). Rejected: a stand-in for `fsck`, as launchd then stops at its next step, mounting all disks (032.log).
 - **Nothing on the Mac changes.** Maps go to `~/Library/Caches/macos-uvm/host` (uvm: its own cache folder).
 - Names outside ASCII are left out for now, and counted: 18 of 291,577. So are 85 files that not every user may read.
 
 ## What doesn't work yet
 
-- **`services:`**, Apple's services as a layer, and a layer's own launchd jobs. Both need Apple's launchd as process 1, and the switch to it (`kill -USR1 1`) ends a VM on the
-  host's files **[M]** (51759929634-hostbase, 029.log). `uvm` refuses `services:` with `from: host`; `from: recovery` has them.
+- **`services:`** in uvm's first release with `from: host`, which refuses them. Apple's launchd can take over since then (above), and `vmm/hostbase/uvm/services-from-host.patch`
+  allows them (for the commit in `vmm/hostbase/uvm/onto`); 034 is its test on a Mac.
 - **Sharing between different builds of macOS.** An image made on 24H241 only runs on Macs with 24H241, and only as long as they stay on it: after an update of macOS `uvm`
   says that the image has to be built again.
 - Shared folders (`-v`), as with recovery's base.
@@ -159,11 +165,10 @@ from: host          # all of this Mac's macOS
 from: host:small    # its command line tools
 ```
 
-`vmm/hostbase/uvm/from-host.patch` adds this to the uvm tool (for the commit in `vmm/hostbase/uvm/onto`): the base has kind `host-files`, push sends the layers and
+The uvm tool has this on its branch `claude/uvm-from-host-nnsngh`: the base has kind `host-files`, push sends the layers and
 the recipe, pull makes the base from the puller's own files, and a start after an update of macOS stops with "build it again". Push compares the layers' files
 with the host's: it lists the host's files, hashes only those as large as a layer's file, and refuses copies. All of it worked on a Mac with a registry on the Mac itself
-**[M]** (51729689984-hostbase, 017.log and 020.log): 3.1 MB went to the registry, and the pulled image ran a program and gave its exit code. The refusal of copies is tested
-on Linux only so far **[L]**.
+**[M]** (51729689984-hostbase, 017.log and 020.log; 51759929634-hostbase, 028.log and 031.log): 3.1 MB went to the registry, and the pulled image ran a program and gave its exit code. A layer with a copy of one of Apple's programs was refused.
 
 ## Comparison
 
@@ -292,5 +297,8 @@ Scripts are in `vmm/hostbase/live`; a push to `vmm/hostbase/ci/session-on` start
 | 021, 022 | Programs that end early while the signature is incomplete | done |
 | 024 | The VMM's change for that | done |
 | 025 to 028 | All of uvm again: build, refusal of copies, push (3.1 MB), pull, run. Passed in 028, after three differences between a whole macOS and recovery were found | done |
-| 029, 030 | None of Apple's jobs in the host's bases, 40 programs at once, the hand-over to launchd | the hand-over is open |
+| 029, 030 | None of Apple's jobs in the host's bases, 40 programs at once, why launchd ends the VM | done |
+| 031 | uvm as handed over: the same as 028, and it compiles for Apple silicon | done |
+| 032, 033 | What makes launchd start as it does with recovery's files, and that it does | two starts, more to come |
+| 034 | `services:` with `from: host` in uvm | waiting |
 | 001 | What an Intel Mac has. No VM | waiting |

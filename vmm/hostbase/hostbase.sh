@@ -7,7 +7,8 @@
 #   hostbase.sh image DIR [small|full]   make an image that holds its own kernel and files, for any Intel Mac
 #   hostbase.sh boot DIR VMDIR       start a VM from such an image
 #   hostbase.sh stop VMDIR
-# DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file of macOS's taken.
+# DIR/image.json says which macOS it was made from and how its library cache is signed (cache_hashes: uvm-start turns the
+# cache check off for "later"); DIR/sources.sha256 has the hash of every file of macOS's taken.
 # Env: BUILD (refuse a Mac with another build of macOS, such as 24H241), those of ci/direct-boot.sh (CPUS, MEM, NET, NETKEY, BOOT_ARGS ...), CACHE (where maps are kept, one for each
 # version of macOS), KERNEL (a kernel collection to use in place of the host's, or the packed kernel of macOS up to 10.15), CACHE_HASHES (later: the library cache's signature in two parts,
 # for a VMM that starts the kernel itself, which image.json records for direct-boot.sh and uvm-start; code: in one; hostfs.c has more; by default later for
@@ -44,10 +45,9 @@ make_base() { # KIND WHAT DIR
   esac
   chmod u+w "$new/boot.kc"
   echo "media=$(field volume "$new/disk.json")" > "$new/boot-uuid"
-  { printf '{"format": 1, "macOS": "%s", "build": "%s", "arch": "%s", "files": "%s", "volume": "%s",\n' \
-      "$(version ProductVersion)" "$(version ProductBuildVersion)" "$(uname -m)" "$2" "$(field volume "$new/disk.json")"
+  { printf '{"format": 1, "macOS": "%s", "build": "%s", "arch": "%s", "files": "%s", "volume": "%s", "cache_hashes": "%s",\n' \
+      "$(version ProductVersion)" "$(version ProductBuildVersion)" "$(uname -m)" "$2" "$(field volume "$new/disk.json")" "$CACHE_HASHES"
     printf ' "kernel": {"path": "%s", "sha256": "%s"},\n' "$kernel" "$(shasum -a 256 "$kernel" | cut -c1-64)"
-    printf ' "cache_hashes": "%s",\n' "$CACHE_HASHES"
     [ "$1" = map ] || printf ' "sources": "%s",\n' "$(shasum -a 256 "$new/sources.sha256" | cut -c1-64)"
     printf ' "disk": %s}\n' "$(cat "$new/disk.json")"; } > "$new/image.json"
   rm "$new/disk.json"

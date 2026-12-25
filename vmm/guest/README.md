@@ -23,9 +23,9 @@ Tried in one VM with none of Apple's services, then again after the hand-over (l
 | Works without | Needs launchd's jobs |
 |---|---|
 | sh, perl, tar, curl over https, name lookups; GitHub's `node` and its runner program, Apple's `git` (live 208, 209) | programs signed by a developer (GitHub's own `node`), but only with `UVM_VMM_SECURE=1`: `amfid` checks them |
-| ad hoc signed programs, such as `node` after `codesign -f -s -` | `codesign -v`, `security`: `trustd`, `securityd` |
-| `launchctl`, `scutil`: start, but have nothing to ask | `defaults`: `cfprefsd` |
-| `mktemp`, but in /var/tmp: no per-user folders | `hdiutil`, `diskutil`: `diskarbitrationd` and others |
+| ad hoc signed programs, such as `node` after `codesign -f -s -`, which works too | `codesign -v`, `security`, GitHub's runner when it calls GitHub |
+| `launchctl`, `scutil`: start, but have nothing to ask | |
+| `defaults`: the agent has programs read and write settings files themselves (`__CFPREFERENCES_AVOID_DAEMON=1`) as long as no `cfprefsd` is there. `mktemp`, root's own temporary folder: made at the start, `dirhelper` makes other users' | `hdiutil`, `diskutil`: `diskarbitrationd` and others |
 | | `dscl`: `opendirectoryd` |
 
 `kill -USR1 1` makes process 1 Apple's launchd (`/sbin/launchd.apple`), with the jobs that the image
@@ -58,8 +58,34 @@ nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in
 page against its signature stays on by default (`cs_enforcement_disable=1` saved nothing): a changed program that was signed
 with `codesign -o kill` is killed either way (live 209).
 
-Checking a signature (`codesign -v`, `security`, notarisation) is done by programs and services, not by the driver: it needs launchd
-with `trustd`, `securityd` and what they ask for, with or without `UVM_VMM_SECURE=1`.
+## Apple's services as layers
+
+The base has none of Apple's services. `vmm/recovery/service-layer.py ROOT OUT RECIPE...` makes a layer with those that a group of programs needs, from
+a mounted system; the recipes are in `vmm/recovery/services`, each with its jobs, the reason and commands that try it (`--try RECIPE`). They are
+there once launchd runs (`kill -USR1 1`). A layer holds copies of Apple's job files, so it's made where it's used and not published.
+
+| Recipe | For | Jobs | There after |
+|---|---|---|---|
+| `code-signing` | `codesign -v` of a developer's or Apple's program; with `UVM_VMM_SECURE=1` also to run a developer's program | `amfid`, `trustd`, `dirhelper` | |
+| `keychain` | `security`, `codesign -s` with a certificate from a keychain | the three and `securityd` | |
+| `runner` | GitHub's runner program: .NET reads GitHub's certificate with `securityd`; without it "The SSL connection could not be established" | `securityd`, `trustd`, `dirhelper` | 1.5 to 1.8 s |
+| `network` | programs that ask macOS about the network (`scutil`, reachability, `URLSession`) | `configd`, `mDNSResponder`, its helper, `notifyd`, and ours that tells `configd` what our `net` set up | 3.1 to 3.5 s |
+| `disk-images` | `hdiutil`, `diskutil` | `network`'s and `diskarbitrationd`, `storagekitd`, `hdiejectd`, `diskimagesiod` | 3.3 to 6.7 s |
+| `accounts` | commands as another user, `id` and `su` by name | none: `uvm-adduser NAME [UID]` puts the user into `/etc/master.passwd` | at once |
+
+The times are from the ask until all jobs are there, seen from the host on GitHub's Macs (live 220, 221). Without any layer these work: sh, perl, tar, curl, git,
+node, name lookups, ad hoc signing (`codesign -f -s -`) and `codesign -v` of the result.
+
+- Without launchd `codesign -v` says "invalid signature" about a developer's program and "not trusted" about Apple's: it got no answer about the
+  certificate (live 210). With the jobs, it accepts them and refuses a changed copy (live 216, 218).
+- `codesign -v` turns the file cache off and reads a program 4 KB at a time. On a GitHub Mac, where our VM runs inside another one, each read took about
+  1 ms, so node's 120 MB took 30 s. Pages that are in memory are used: after `cat node > /dev/null` it took 0.5 s (live 214, 215).
+- `configd` removes the default route and `/etc/resolv.conf` that our `net` made, and names are no longer found (live 211, 219). `network.sh` gives it the
+  address, router and name servers from `/var/run/uvm-lease.txt`, again whenever they change; `mDNSResponder` then takes our `dns`'s place.
+- `diskarbitrationd` ends itself without `configd` (live 219).
+- Recovery's `opendirectoryd` only has the local database and not the part that answers `getpwnam`, so it's of no use for `id` or `su` (live 220). macOS reads
+  `/etc/master.passwd` when nobody answers.
+- `spctl` doesn't work ("internal error in Code Signing subsystem"), as recovery has no `syspolicyd`. Notarisation wasn't tried.
 
 ## Layers
 
@@ -72,6 +98,10 @@ A layer is an extra disk (HFS+ or APFS). The `disks` service mounts it as `/Volu
 
 - `path`: folders of the layer, put before the default PATH of the agent's commands. A command that brings its own PATH
   keeps it.
+- `mount`: a folder of the system that the layer's volume is mounted on, read-only, in place of `/Volumes/NAME`.
+- `libraries`: true if the layer brings another library cache of Apple's, by its `mount` (`/System/Library/dyld`). Its files have to be root's, or the
+  kernel refuses them and programs keep the base's. Programs use it from the moment that
+  launchd takes over, since what runs before keeps the first one.
 - `services`: launchd job files of the layer, loaded when launchd runs (`kill -USR1 1`), also when it already does. Programs in them
   are named by their full path, `/Volumes/NAME/...`. launchd wants its files to be root's, so it gets a copy.
 - `order`: 0 to 999, 100 if absent. Lower comes first in PATH and is loaded first; then the order of mounting decides.

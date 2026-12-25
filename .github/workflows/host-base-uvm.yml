@@ -1,6 +1,6 @@
 name: Host base in uvm
 
-# Builds and tests uvm with vmm/hostbase/uvm/from-host.patch on the commit in vmm/hostbase/uvm/onto,
+# Builds and tests uvm with vmm/hostbase/uvm/services-from-host.patch on the commit in vmm/hostbase/uvm/onto,
 # and with this branch's vmm/hostbase and vmm/guest, before the uvm tool's branch takes it.
 on:
   push:
@@ -29,6 +29,6 @@ jobs:
         with:
           path: uvm
           ref: ${{ steps.at.outputs.onto }}
-      - run: cd uvm && git apply --index ../ours/vmm/hostbase/uvm/from-host.patch && cp -R ../ours/vmm/hostbase ../ours/vmm/guest vmm/
+      - run: cd uvm && git apply --index ../ours/vmm/hostbase/uvm/services-from-host.patch && cp -R ../ours/vmm/hostbase ../ours/vmm/guest vmm/
       - run: cd uvm && swift build --build-tests
       - run: cd uvm && swift test --skip-build

@@ -1,0 +1,90 @@
+diff --git a/Sources/UVMCore/Manifest.swift b/Sources/UVMCore/Manifest.swift
+index c2a1e3cb..c860646f 100644
+--- a/Sources/UVMCore/Manifest.swift
++++ b/Sources/UVMCore/Manifest.swift
+@@ -182,9 +182,6 @@ public struct BuildManifest: Equatable, Sendable {
+         let known: Set<String> = ["apiVersion", "kind", "from", "cpus", "memory", "disk", "display", "user",
+                                   "env", "labels", "provision", "metadata", "sip", "recovery", "layer", "code-signing-checks", "secure", "ports", "volumes", "services"]
+         let from = root["from"].map { "\($0)" } ?? ""
+-        if from == "host" || from.hasPrefix("host:"), root["services"] != nil || (root["layer"] as? [String: Any])?["services"] != nil {
+-            throw UVMError.usage("services: doesn't work with from: host yet, because macOS's launchd can't take over in such a VM; use from: recovery")
+-        }
+         if let unknown = root.keys.first(where: { !known.contains($0) }) {
+             throw UVMError.usage("unknown manifest key '\(unknown)'")
+         }
+diff --git a/Sources/uvm/RecoveryBase.swift b/Sources/uvm/RecoveryBase.swift
+index 1e83c1ce..4c27f6ad 100644
+--- a/Sources/uvm/RecoveryBase.swift
++++ b/Sources/uvm/RecoveryBase.swift
+@@ -264,9 +264,7 @@ enum RecoveryBase {
+         let made: BaseImage, dir: URL
+         switch want.kind {
+         case BaseImage.appleRecovery: (made, dir) = try await prepare(store: store, want: want, version: want.osVersion, log: log)
+-        case BaseImage.hostFiles:
+-            if config.services?.isEmpty == false { throw UVMError.usage("services: doesn't work with from: host yet; this image can't run") }
+-            (made, dir) = try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log)
++        case BaseImage.hostFiles: (made, dir) = try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log)
+         default: throw UVMError.usage("unknown image base \(want.kind)")
+         }
+         try install(base: dir, into: bundle)
+diff --git a/Sources/uvm/ServiceLayerMaker.swift b/Sources/uvm/ServiceLayerMaker.swift
+index da574524..d9247238 100644
+--- a/Sources/uvm/ServiceLayerMaker.swift
++++ b/Sources/uvm/ServiceLayerMaker.swift
+@@ -49,7 +49,14 @@ enum ServiceLayerMaker {
+         try fm.createDirectory(at: mount, withIntermediateDirectories: true)
+         defer { try? fm.removeItem(at: mount) }
+         let files = work.appendingPathComponent("files", isDirectory: true)
+-        do {
++        if base.kind == BaseImage.hostFiles {
++            // The base is this Mac's own system, with its jobs in the folder where a base keeps them switched off.
++            let folder = work.appendingPathComponent("host/System/Library", isDirectory: true)
++            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
++            try fm.createSymbolicLink(atPath: folder.appendingPathComponent("LaunchDaemons.uvm-disabled").path,
++                                      withDestinationPath: "/System/Library/LaunchDaemons")
++            try ServiceLayers.make(root: work.appendingPathComponent("host", isDirectory: true), out: files, names: names, recipes: recipes)
++        } else {
+             let clone = try LayerMount.attachReplayed(baseDisk, at: mount, owners: false)
+             defer { try? fm.removeItem(at: clone) }
+             defer { _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true) }
+diff --git a/Tests/UVMCoreTests/DirectBootTests.swift b/Tests/UVMCoreTests/DirectBootTests.swift
+index 20af3a5a..217d290d 100644
+--- a/Tests/UVMCoreTests/DirectBootTests.swift
++++ b/Tests/UVMCoreTests/DirectBootTests.swift
+@@ -223,10 +223,22 @@ final class HostFilesTests: XCTestCase {
+         XCTAssertEqual(try BuildManifest.parse("from: host:small\nlayer: {path: [bin]}", baseDirectory: dir).source, .host(selection: "small"))
+         XCTAssertThrowsError(try BuildManifest.parse("from: host:everything", baseDirectory: dir))
+         for text in ["from: host\nservices: [all]", "from: host:small\nlayer: {services: [jobs/a.plist]}"] {
+-            XCTAssertThrowsError(try BuildManifest.parse(text, baseDirectory: dir)) { XCTAssertTrue("\($0)".contains("from: host yet"), "\($0)") }
++            XCTAssertNoThrow(try BuildManifest.parse(text, baseDirectory: dir))
+         }
+     }
+ 
++    func testServicesComeFromTheHostsOwnFolder() throws {
++        let fm = FileManager.default
++        let work = fm.temporaryDirectory.appendingPathComponent("uvm-host-jobs-\(UUID().uuidString)")
++        defer { try? fm.removeItem(at: work) }
++        let host = work.appendingPathComponent("LaunchDaemons"), library = work.appendingPathComponent("root/System/Library")
++        for dir in [host, library] { try fm.createDirectory(at: dir, withIntermediateDirectories: true) }
++        try PropertyListSerialization.data(fromPropertyList: ["Label": "com.apple.example"], format: .xml, options: 0)
++            .write(to: host.appendingPathComponent("com.apple.example.plist"))
++        try fm.createSymbolicLink(atPath: library.appendingPathComponent("LaunchDaemons.uvm-disabled").path, withDestinationPath: host.path)
++        XCTAssertEqual(Array(ServiceLayers.switchedOff(root: work.appendingPathComponent("root")).keys), ["com.apple.example"])
++    }
++
+     func testBaseIsPushedAsARecipeOnly() throws {
+         let base = BaseImage(kind: BaseImage.hostFiles, sha256: String(repeating: "a", count: 64), size: 1, osBuild: "24H241", recipe: "r",
+                              layout: BaseImage.hfsKCBoot, selection: "full", kernel: "k")
+diff --git a/docs/releases/from-host-draft.md b/docs/releases/from-host-draft.md
+index f675485e..ad56b9f1 100644
+--- a/docs/releases/from-host-draft.md
++++ b/docs/releases/from-host-draft.md
+@@ -28,8 +28,6 @@ disks, and refuses the push if a disk holds a copy of one of them or a file at o
+ - **An image runs only on Intel Macs with the same build of macOS** (for example 24H241) and the same system files.
+   `uvm pull` and `uvm run` on another Mac say which build the image needs and stop with exit code 3. After a
+   macOS update, `uvm run` says that the image has to be built again.
+-- **`services:` doesn't work with `from: host` yet.** `uvm build` refuses it, because handing the VM over to
+-  Apple's launchd ends a VM on the Mac's files. Use `from: recovery` for images that need Apple's services.
+ - `secure: true` and `uvm run --secure` need `from: recovery`.
+ - `-v` isn't available, as with recovery's base.
+ - Files whose names aren't ASCII (18 of a whole macOS's 291,577) and files that this user can't read (85) are
