@@ -1,7 +1,7 @@
 /* Which memory hv_vm_map takes, without a processor in the VM: blocks of 2 MB from VM_FLAGS_SUPERPAGE_SIZE_2MB, lined up in the guest's
  * memory or not, whole or in part, and as another mapping of the same memory. One line each with what every call answered.
  * hvmap parts: whether a part of a mapped block can be changed. hvmap FLAGS: a block that is mapped with FLAGS first, then split.
- * hvmap alias: blocks through a second mapping. hvmap refused: plain memory where a block was refused. Build like hvbench.c. */
+ * hvmap count [MOST]: how many there are. hvmap alias: blocks through a second mapping. hvmap refused: plain memory where a block was refused. Build like hvbench.c. */
 #include <Hypervisor/hv.h>
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <time.h>
 
 #define MB (1ull << 20)
 #define ALL (HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC)
@@ -151,6 +152,38 @@ static void refused(void)
 	map("and mapped there", p, MB, 2 * MB, ALL);
 }
 
+static double ms(void)
+{
+	struct timespec t;
+
+	clock_gettime(CLOCK_MONOTONIC, &t);
+	return (double)t.tv_sec * 1e3 + (double)t.tv_nsec / 1e6;
+}
+
+/* How many blocks the Mac has to give, and how long each 128 of them take. */
+static void count(int most)
+{
+	double start = ms(), worst = 0;
+	int n = 0;
+
+	for (; n < most; n++) {
+		mach_vm_address_t a = 0;
+		double t = ms();
+		kern_return_t kr = mach_vm_allocate(mach_task_self(), &a, 2 * MB, VM_FLAGS_ANYWHERE | VM_FLAGS_SUPERPAGE_SIZE_2MB);
+
+		t = ms() - t;
+		if (kr != KERN_SUCCESS) {
+			printf("after %d: %d (%s), took %.1f ms\n", n, kr, mach_error_string(kr), t);
+			break;
+		}
+		worst = t > worst ? t : worst;
+		if (n % 128 == 127) {
+			printf("%d: %.0f ms, the slowest %.1f\n", n + 1, ms() - start, worst);
+			start = ms(), worst = 0;
+		}
+	}
+}
+
 int main(int argc, char **argv)
 {
 	int failed = 0;
@@ -163,6 +196,10 @@ int main(int argc, char **argv)
 	kern_return_t kr;
 
 	setvbuf(stdout, NULL, _IOLBF, 0);
+	if (argc > 1 && strcmp(argv[1], "count") == 0) {
+		count(argc > 2 ? atoi(argv[2]) : 2048);
+		return 0;
+	}
 	printf("hv_vm_create 0x%x\n", (unsigned)hv_vm_create(HV_VM_DEFAULT));
 	if (argc > 1 && strcmp(argv[1], "parts") == 0) {
 		parts();

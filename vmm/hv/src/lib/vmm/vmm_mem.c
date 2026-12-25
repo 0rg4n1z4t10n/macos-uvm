@@ -34,6 +34,7 @@
 #include <pthread.h>
 #include <stdatomic.h>
 #include <sys/mman.h>
+#include <time.h>
 #include <Hypervisor/hv.h>
 #include <Hypervisor/hv_vmx.h>
 #include <xhyve/support/misc.h>
@@ -68,6 +69,8 @@ static struct ram {
 static int nrams;
 static atomic_bool running;
 static atomic_uint made, plain;
+static atomic_int resting;	/* so many blocks don't ask for a 2 MB page: the host has none, and looking takes long */
+static atomic_ullong spent;
 static FILE *listing;
 static uint64_t *ahead;
 static size_t nahead;
@@ -169,9 +172,10 @@ make_block(struct ram *r, size_t n)
 				xhyve_abort("no memory\n");
 			memcpy(kept, hva, LARGE_PAGE);
 		}
-	for (int large = 1; ; large = 0) {
+	for (int large = atomic_fetch_sub(&resting, 1) <= 0; ; large = 0) {
 		kern_return_t got = KERN_SUCCESS;
 		hv_return_t mapped = HV_SUCCESS;
+		uint64_t began = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
 
 		if (large)
 			got = mach_vm_allocate(mach_task_self(), &at, LARGE_PAGE, VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE | VM_FLAGS_SUPERPAGE_SIZE_2MB);
@@ -182,13 +186,20 @@ make_block(struct ram *r, size_t n)
 		if (got == KERN_SUCCESS)
 			got = map_block(hva, r->gpa + r->first + n * LARGE_PAGE, large, &mapped);
 		if (got == KERN_SUCCESS && mapped == HV_SUCCESS) {
-			atomic_fetch_add(large ? &made : &plain, 1);
+			unsigned all = atomic_fetch_add(large ? &made : &plain, 1) + 1;
+			unsigned long long ns = atomic_fetch_add(&spent, clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - began);
+
+			if (large)
+				atomic_store(&resting, 0);
+			if (all % 128 == 0)
+				fprintf(stderr, "uvm-vmm: %u blocks of memory %s, %llu ms\n", all, large ? "made" : "in small pages", ns / 1000000);
 			break;
 		}
 		if (!large)
 			xhyve_abort("hv_vm_map of guest memory failed: 0x%x\n", (unsigned)mapped);
-		if (atomic_load(&plain) == 0)
-			fprintf(stderr, "uvm-vmm: no 2 MB page after %u (%d, 0x%x), plain memory instead\n", atomic_load(&made), got, (unsigned)mapped);
+		if (atomic_exchange(&resting, 32) <= 0)
+			fprintf(stderr, "uvm-vmm: no 2 MB page after %u (%d, 0x%x; %llu ms), plain memory instead\n", atomic_load(&made), got, (unsigned)mapped,
+			    (unsigned long long)(clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - began) / 1000000);
 	}
 	free(kept);
 }

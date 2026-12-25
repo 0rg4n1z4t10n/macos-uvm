@@ -12,6 +12,8 @@
 #define KERN_SUCCESS 0
 #endif
 #define mach_task_self() 0
+#define CLOCK_UPTIME_RAW 0
+#define clock_gettime_nsec_np(c) 0ull
 #define mincore(a, b, c) mincore(a, b, (unsigned char *)(c))
 #include "../src/lib/vmm/vmm_mem.c"
 
