@@ -24,6 +24,9 @@ final class DirectBootSession: @unchecked Sendable {
     private let lock = NSLock()
     private var process: DirectBootProcess?
     private var stopRequested = false
+    private var killRequested = false
+    private var syncedStop = false
+    private var syncAnswered = false
     private var signalSources: [DispatchSourceSignal] = []
 
     init(bundle: VMBundle, control: String, shares: [String], ports: [String], graphics: Bool, recovery: Bool) throws {
@@ -236,6 +239,7 @@ final class DirectBootSession: @unchecked Sendable {
         }
         signal(SIGPIPE, SIG_IGN)
         let prepared = Date().timeIntervalSince(t0)
+        try DiskWrites.markRunning(in: bundle.url)
         let started = try supervisor.start()
         let process = started.process
         lock.lock()
@@ -260,6 +264,7 @@ final class DirectBootSession: @unchecked Sendable {
         }
         Thread.detachNewThread { [self] in serve(listener) }
         let exit = process.wait() ?? .poweredOff
+        if locked({ syncedStop || (exit == .poweredOff && !killRequested) }) { DiskWrites.markStopped(in: bundle.url) }
         close(listener)
         unlink(control)
         keepSerial(logs: logs)
@@ -297,14 +302,16 @@ final class DirectBootSession: @unchecked Sendable {
         guard first, let process = locked({ self.process }) else { return }
         let vm = vmDirectory
         let synced = DispatchSemaphore(value: 0)
-        Thread.detachNewThread {
+        Thread.detachNewThread { [self] in
             if let fd = try? VsockHost.connect(vmDirectory: vm, port: AgentProtocol.port) {
-                AgentClient.sync(FrameChannel(fd: fd))
+                let ok = AgentClient.sync(FrameChannel(fd: fd))
+                locked { syncAnswered = ok }
             }
             synced.signal()
         }
-        Thread.detachNewThread {
-            _ = synced.wait(timeout: .now() + 5)
+        Thread.detachNewThread { [self] in
+            let inTime = synced.wait(timeout: .now() + 5) == .success
+            locked { if inTime && syncAnswered && !killRequested { syncedStop = true } }
             process.powerOff()
         }
     }
@@ -336,7 +343,7 @@ final class DirectBootSession: @unchecked Sendable {
             reply(client, "OK"); close(client)
             requestStop()
         case "KILL":
-            locked { stopRequested = true }
+            locked { stopRequested = true; killRequested = true; syncedStop = false }
             reply(client, "OK"); close(client)
             process?.powerOff()
         case "PAUSE":

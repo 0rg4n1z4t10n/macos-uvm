@@ -141,3 +141,62 @@ kernel_log() {
 	head -c 1200 /tmp/bad
 	[ ! -s /tmp/bad ]
 }
+
+tree_sum() { (cd "$1" && find . -type f -exec sha256sum {} + | sort | sha256sum | cut -c1-64); }
+
+share() { # checksum of what the host put there
+	mkdir -p /share /look
+	mount -t virtiofs share /share && mount -t virtiofs look /look || return 1
+	got=$(tree_sum /share/from-host)
+	[ "$got" = "$1" ] || { echo "read $got, the host wrote $1"; return 1; }
+	[ "$(tree_sum /look/from-host)" = "$1" ] || { echo "the read-only one differs"; return 1; }
+	[ "$(stat -c %u:%g /share/from-host)" = 0:0 ] || { echo "belongs to $(stat -c %u:%g /share/from-host)"; return 1; }
+	for f in new from-host/1; do (echo x > /look/$f) 2> /dev/null && { echo "wrote to $f of the read-only one"; return 1; }; done
+	rm /look/from-host/1 2> /dev/null && { echo "removed from the read-only one"; return 1; }
+	# Links are the guest's.
+	[ "$(cat /share/etc-link/marker 2> /dev/null)" != host ] || { echo "a link led out of the folder"; return 1; }
+
+	cd /share && mkdir -p from-guest/a/b && cd from-guest || return 1
+	head -c 5000000 /dev/urandom > big && cp big a/copy && cmp big a/copy || return 1
+	mv a c && mv c/b d && cmp big c/copy || return 1
+	echo one > f && ln f c/hard && echo two >> c/hard && [ "$(cat f)" = "one
+two" ] || { echo "hard links"; return 1; }
+	rm f && [ "$(stat -c %h c/hard)" = 1 ] || { echo "a hard link's count"; return 1; }
+	ln -s c/hard soft && [ "$(cat soft)" = "one
+two" ] || { echo "symbolic links"; return 1; }
+	exec 5<> gone; echo still > gone; rm gone; [ "$(cat <&5)" = still ] || { echo "a removed file that is open"; return 1; }
+	exec 5>&-
+	echo 1 > swap && echo 22 > swap.new && mv swap.new swap && [ "$(cat swap)" = 22 ] || { echo "a file replaced"; return 1; }
+	chmod 700 swap && [ "$(stat -c %a swap)" = 700 ] && touch -d '2001-02-03 04:05:06' swap && [ "$(stat -c %Y swap)" = 981173106 ] ||
+		{ echo "mode and time: $(stat -c '%a %Y' swap)"; return 1; }
+	mkdir many && i=0 && while [ $i -lt 1000 ]; do echo $i > many/$i; i=$((i + 1)); done
+	[ "$(ls many | wc -l)" = 1000 ] && rm many/1* && [ "$(ls many | wc -l)" = 888 ] || { echo "$(ls many | wc -l) files"; return 1; }
+	rmdir many 2> /dev/null && { echo "removed a full folder"; return 1; }
+	tar -c -C /share/from-host . | tar -x -C d && [ "$(tree_sum d)" = "$1" ] || { echo "unpacked something else"; return 1; }
+	cd /
+	df /share | tail -1
+	echo "share-sum $(tree_sum /share/from-guest)" > /dev/ttyS0
+}
+
+share_random() { # several files at once, one of them on two mounts of the same folder
+	pids=
+	for i in 1 2 3 4; do tool files /share/random$i "$1" & pids="$pids $!"; done
+	for p in $pids; do wait $p || return 1; done
+	rm /share/random*
+}
+
+share_speed() {
+	cd /share || return 1
+	ms() { awk '{ printf "%d", $1 * 1000 }' /proc/uptime; }
+	took() { echo "$1 $(($(ms) - begin)) ms;"; begin=$(ms); }
+	begin=$(ms)
+	dd if=/dev/zero of=speed bs=1M count=200 2> /dev/null && took "200 MB written in"
+	cached_out; begin=$(ms)
+	dd if=speed of=/dev/null bs=1M 2> /dev/null && took "read in"
+	rm speed; begin=$(ms)
+	mkdir small && (cd small && i=0 && while [ $i -lt 2000 ]; do : > $i; i=$((i + 1)); done) && took "2000 files made in"
+	cached_out; begin=$(ms)
+	ls -l small | wc -l > /dev/null && took "listed with their attributes in"
+	find small -type f -exec cat {} + && took "read in"
+	rm -r small && took "removed in"
+}

@@ -1,1 +1,1 @@
-first=125  setup=""  # macOS 26: where its 7 s go, read-ahead list or not, kernel stages
+first=131  setup=""  # macOS 26: the same as kboot

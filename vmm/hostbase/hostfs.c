@@ -11,7 +11,7 @@
  *
  * SPEC is a list of lines with fields separated by tabs; a later line replaces what an earlier one made:
  *   volume NAME
- *   room MEGABYTES                    free space, for a guest that writes to its own copy of the disk
+ *   room MEGABYTES                    free space, for a guest that writes to the volume; takes none in the file
  *   tree HOST_FOLDER GUEST_FOLDER [all]  everything below, on the same volume, that everyone may read,
  *                                     or with "all" that we may
  *   file HOST_FILE GUEST_FILE [MODE]  owned by root

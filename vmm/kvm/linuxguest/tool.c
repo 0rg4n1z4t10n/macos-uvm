@@ -8,6 +8,7 @@
 //   tool calls ADDRESS COUNT               a new connection each time, 100 bytes there and back
 //   tool refused ADDRESS                   a connection that is made and reset at once
 //   tool speed FILE BLOCK MEGABYTES [r]    reads past the cache, in order or at random
+//   tool files FILE SECONDS                writes, reads, maps and cuts a file at random and compares it with a copy
 //   tool tsc                               the TSC's rate against CLOCK_MONOTONIC
 //   tool ticks SECONDS                     sleeps and signals on every CPU at once
 //
@@ -26,7 +27,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/un.h>
 #include <sys/wait.h>
 #include <termios.h>
@@ -115,8 +118,7 @@ static int open_address(const char *text, bool listening)
 	}
 	double end = now() + 10;
 	while (connect(fd, &u.sa, len)) {
-		if (now() > end || (errno != ECONNREFUSED && errno != ENOENT && errno != ECONNRESET && errno != EAGAIN &&
-		    errno != ETIMEDOUT))
+		if (now() > end || (errno != ECONNREFUSED && errno != ENOENT && errno != ECONNRESET && errno != EAGAIN))
 			die("connect", text);
 		close(fd);
 		usleep(50000);
@@ -310,6 +312,86 @@ static void refused(const char *address)
 	printf("reset\n");
 }
 
+static void wrong(const char *path, const char *how, size_t at)
+{
+	fprintf(stderr, "%s: wrong at %zu, read by %s\n", path, at, how);
+	exit(1);
+}
+
+static void files(const char *path, double seconds)
+{
+	enum { MOST = 3 << 20, PIECE = 200000 };
+	int fd = open(path, O_RDWR | O_CREAT | O_TRUNC, 0644), again;
+	unsigned char *copy = calloc(1, MOST), *buf = malloc(PIECE);
+	double end = now() + seconds;
+	size_t size = 0, most = 0;
+	long n = 0;
+
+	srand((unsigned)getpid());
+	for (; now() < end; n++) {
+		size_t at = (size_t)rand() % MOST, len = 1 + (size_t)rand() % (rand() % 4 ? 5000 : PIECE);
+		int what = rand() % 16;
+
+		if (fd < 0)
+			die("open", path);
+		if (len > MOST - at)
+			len = MOST - at;
+		if (what < 6) {
+			for (size_t i = 0; i < len; i++)
+				buf[i] = (unsigned char)rand();
+			memcpy(copy + at, buf, len);
+			if (pwrite(fd, buf, len, (off_t)at) != (ssize_t)len)
+				die("write", path);
+			if (at + len > size)
+				size = at + len;
+		} else if (what < 12) {
+			ssize_t want = at >= size ? 0 : (ssize_t)(at + len > size ? size - at : len);
+			if (pread(fd, buf, len, (off_t)at) != want)
+				die("short read of", path);
+			if (memcmp(buf, copy + at, (size_t)want))
+				wrong(path, "read", at);
+		} else if (what == 12) {
+			if (ftruncate(fd, (off_t)at))
+				die("truncate", path);
+			if (at < size)
+				memset(copy + at, 0, size - at);
+			size = at;
+		} else if (what == 13 && size > 0) {
+			unsigned char *map = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+			if (map == MAP_FAILED)
+				die("mmap", path);
+			at %= size;
+			if (len > size - at)
+				len = size - at;
+			if (memcmp(map + at, copy + at, len))
+				wrong(path, "mapping", at);
+			memset(map + at, n & 255, len);
+			memset(copy + at, n & 255, len);
+			munmap(map, size);
+		} else if (what == 14) {
+			if (fsync(fd) || close(fd))
+				die("fsync", path);
+			fd = open(path, O_RDWR);
+		} else if (n % 5 == 0) {
+			if ((again = open(path, O_RDONLY | O_DIRECT)) >= 0) {
+				void *block = aligned_alloc(4096, 65536);
+				ssize_t got = pread(again, block, 65536, (off_t)(at & ~4095ul));
+				at &= ~4095ul;
+				if (got > 0 && memcmp(block, copy + at, (size_t)got))
+					wrong(path, "a direct read", at);
+				free(block);
+				close(again);
+			}
+		}
+		if (size > most)
+			most = size;
+	}
+	struct stat st;
+	if (fstat(fd, &st) || (size_t)st.st_size != size)
+		die("wrong size of", path);
+	printf("%ld operations on up to %zu bytes\n", n, most);
+}
+
 static void speed(const char *path, size_t block, uint64_t megabytes, bool random)
 {
 	int fd = open(path, O_RDONLY | O_DIRECT), count = (int)((megabytes << 20) / block);
@@ -388,6 +470,10 @@ int main(int argc, char **argv)
 		refused(argv[2]);
 		return 0;
 	}
+	if (argc == 4 && !strcmp(what, "files")) {
+		files(argv[2], atof(argv[3]));
+		return 0;
+	}
 	if (argc >= 5 && !strcmp(what, "speed")) {
 		speed(argv[2], strtoul(argv[3], NULL, 0), strtoull(argv[4], NULL, 0), argc > 5);
 		return 0;
@@ -402,6 +488,6 @@ int main(int argc, char **argv)
 		printf("%.0f\n", (double)(b - a) / (now() - t0) / 1000);
 		return 0;
 	}
-	fprintf(stderr, "tool serve|reflect|echo|trips|calls|refused|speed|tsc|ticks ...\n");
+	fprintf(stderr, "tool serve|reflect|echo|trips|calls|refused|files|speed|tsc|ticks ...\n");
 	return 2;
 }

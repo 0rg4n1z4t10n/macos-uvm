@@ -148,9 +148,16 @@ def t_clean_child(A):
     """Default signals, empty mask, own session, and no descriptors but 0 to 2."""
     if not LINUX:
         return
-    r = sh(A.connect, "grep -E 'SigBlk|SigIgn' /proc/self/status; ls /proc/self/fd; ps -o pid=,pgid=,sid= -p $$")
-    l = r.out.decode().split()
-    eq(int(l[1], 16), 0); eq(int(l[3], 16), 0); eq(l[4:8], ["0", "1", "2", "3"])  # 3 is ls's own
+    signals = "grep -E 'SigBlk|SigIgn' /proc/self/status"
+    r = sh(A.connect, signals + "; ls /proc/self/fd; ps -o pid=,pgid=,sid= -p $$")
+    l = r.out.decode().split(); masks = int(l[1], 16), int(l[3], 16)
+    if any(masks):  # Where a container refuses clone3, glibc's posix_spawn leaves its own two signals ignored.
+        with tempfile.TemporaryFile("w+") as f:
+            os.waitpid(os.posix_spawn("/bin/sh", ["sh", "-c", signals], {"PATH": "/usr/bin:/bin"}, setsigmask=[], setsigdef=signal.valid_signals(),
+                                      file_actions=[(os.POSIX_SPAWN_DUP2, f.fileno(), 1)]), 0)
+            f.seek(0); own = f.read().split()
+        eq(masks, (int(own[1], 16), int(own[3], 16))); print("   skipped: posix_spawn itself leaves signals blocked or ignored on this machine: %x %x" % masks)
+    eq(l[4:8], ["0", "1", "2", "3"])  # 3 is ls's own
     eq(l[8], l[9]); eq(l[9], l[10])
 
 
@@ -794,7 +801,9 @@ def t_mux(A):
         s = M.connect(); s.send(REQUEST, {"op": "exec", "argv": ["sleep", M.mark + "4"]})
         assert wait_for(lambda: alive(M.mark + "4"))
         M.plug(); assert wait_for(lambda: not alive(M.mark + "4")); eq(sh(M.connect, "echo ok").out, b"ok\n")
-        eq(subprocess.run(["pgrep", "-P", str(M.p.pid)], capture_output=True, text=True).stdout, "")
+        left = lambda: subprocess.run(["ps", "-o", "pid=,stat=,args=", "--ppid", str(M.p.pid)] if LINUX else ["pgrep", "-lP", str(M.p.pid)],
+                                      capture_output=True, text=True).stdout
+        assert wait_for(lambda: not left()), left()
         eq(M.p.poll(), None)
     finally:
         M.p.terminate(); M.p.wait()

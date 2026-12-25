@@ -1,0 +1,521 @@
+From 2236f61e91353b8c9d97038c613ef7c6c0f32626 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 10:35:01 +0000
+Subject: [PATCH] Disks: several reads at once, and no slow read on the guest's
+ processor
+
+UVM_VMM_READ_NOW reads up to 128 KB in the processor's own exit. Where the host takes the read from its disk, that
+stopped the processor for 21 ms each while iOS started in a VM on GitHub's Macs, 1,391 times in the first 57 s
+(vmm-logs/51729042549-xcode, kprof746-map.txt). After a read of more than 0.5 ms the next 64 go to the threads now.
+A disk has 8 of those in place of 1: reads run side by side, writes, flushes and discards still one by one in order.
+A map of host files opens and closes its files under a lock.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vmm/hv/src/lib/block_if.c  | 77 +++++++++++++++----------------
+ vmm/hv/src/lib/block_map.c | 92 ++++++++++++++++++++++++++------------
+ vmm/hv/tests/run.sh        |  2 +-
+ vmm/hv/tests/test_block.c  | 63 ++++++++++++++++++++++++++
+ vmm/hv/tests/test_map.c    | 35 +++++++++++----
+ 5 files changed, 190 insertions(+), 79 deletions(-)
+
+diff --git a/vmm/hv/src/lib/block_if.c b/vmm/hv/src/lib/block_if.c
+index 56586604..74633c65 100644
+--- a/vmm/hv/src/lib/block_if.c
++++ b/vmm/hv/src/lib/block_if.c
+@@ -63,14 +63,11 @@
+ #define ALIGNDOWN(x, a) (-(a) & (x))
+ #endif
+ 
+-/* xhyve: FIXME
+- *
+- * // #define BLOCKIF_NUMTHR 8
+- *
+- * OS X does not support preadv/pwritev, we need to serialize reads and writes
+- * for the time being until we find a better solution.
++/*
++ * The Mac's disk answers several reads at once in the time of one, and a request that waits for another file's
++ * read holds up the guest for no reason. Only reads run side by side: the rest goes one by one, as it came.
+  */
+-#define BLOCKIF_NUMTHR	1
++#define BLOCKIF_NUMTHR	8
+ #define BLOCKIF_MAXREQ	(128 + BLOCKIF_NUMTHR)
+ 
+ enum blockop {
+@@ -111,6 +108,8 @@ struct blockif_ctxt {
+ 	int			bc_candelete;
+ 	int			bc_rdonly;
+ 	ssize_t			bc_read_now;	/* reads up to this size needn't go to the thread */
++	int			bc_not_now;	/* so many of them do, as one took long */
++	int			bc_changing;	/* a write, flush or delete is under way */
+ 	off_t			bc_size;
+ 	int			bc_sectsz;
+ 	int			bc_psectsz;
+@@ -130,28 +129,6 @@ struct blockif_ctxt {
+ 	struct blockif_elem	bc_reqs[BLOCKIF_MAXREQ];
+ };
+ 
+-static ssize_t
+-_preadv(int fd, const struct iovec *iov, int iovcnt, off_t offset)
+-{
+-	off_t res;
+-
+-	res = lseek(fd, offset, SEEK_SET);
+-	assert(res == offset);
+-	return (readv(fd, iov, iovcnt));
+-}
+-
+-
+-static ssize_t
+-_pwritev(int fd, const struct iovec *iov, int iovcnt, off_t offset)
+-{
+-	off_t res;
+-
+-	res = lseek(fd, offset, SEEK_SET);
+-	assert(res == offset);
+-	return (writev(fd, iov, iovcnt));
+-}
+-
+-
+ static inline size_t iovec_len(const struct iovec *iov, int iovcnt)
+ {
+ 	size_t len = 0;
+@@ -178,7 +155,7 @@ block_preadv(struct blockif_ctxt *bc, const struct iovec *iov, int iovcnt,
+ 	else if (bc->bc_map != NULL)
+ 		ret = block_map_preadv(bc->bc_map, iov, iovcnt, offset);
+ 	else if (bc->bc_fd >= 0)
+-		ret = _preadv(bc->bc_fd, iov, iovcnt, offset);
++		ret = preadv(bc->bc_fd, iov, iovcnt, offset);
+ 
+ #ifdef HAVE_OCAML_QCOW
+ 	else if (bc->bc_mbh >= 0)
+@@ -204,7 +181,7 @@ block_pwritev(struct blockif_ctxt *bc, const struct iovec *iov, int iovcnt,
+ 	if (bc->bc_cow != NULL)
+ 		ret = block_cow_pwritev(bc->bc_cow, iov, iovcnt, offset);
+ 	else if (bc->bc_fd >= 0)
+-		ret = _pwritev(bc->bc_fd, iov, iovcnt, offset);
++		ret = pwritev(bc->bc_fd, iov, iovcnt, offset);
+ 
+ #ifdef HAVE_OCAML_QCOW
+ 	else if (bc->bc_mbh >= 0)
+@@ -412,11 +389,14 @@ blockif_enqueue(struct blockif_ctxt *bc, struct blockif_req *breq,
+ 		off = OFF_MAX;
+ 	}
+ 	be->be_block = off;
+-	TAILQ_FOREACH(tbe, &bc->bc_pendq, be_link) {
+-		if (tbe->be_block == breq->br_offset)
+-			break;
++	tbe = NULL;
++	if (op != BOP_READ) {
++		TAILQ_FOREACH(tbe, &bc->bc_pendq, be_link) {
++			if (tbe->be_block == breq->br_offset)
++				break;
++		}
+ 	}
+-	if (tbe == NULL) {
++	if (tbe == NULL && op != BOP_READ) {
+ 		TAILQ_FOREACH(tbe, &bc->bc_busyq, be_link) {
+ 			if (tbe->be_block == breq->br_offset)
+ 				break;
+@@ -436,12 +416,13 @@ blockif_dequeue(struct blockif_ctxt *bc, pthread_t t, struct blockif_elem **bep)
+ 	struct blockif_elem *be;
+ 
+ 	TAILQ_FOREACH(be, &bc->bc_pendq, be_link) {
+-		if (be->be_status == BST_PEND)
++		if (be->be_status == BST_PEND && (be->be_op == BOP_READ || !bc->bc_changing))
+ 			break;
+-		assert(be->be_status == BST_BLOCK);
+ 	}
+ 	if (be == NULL)
+ 		return (0);
++	if (be->be_op != BOP_READ)
++		bc->bc_changing = 1;
+ 	TAILQ_REMOVE(&bc->bc_pendq, be, be_link);
+ 	be->be_status = BST_BUSY;
+ 	be->be_tid = t;
+@@ -455,9 +436,11 @@ blockif_complete(struct blockif_ctxt *bc, struct blockif_elem *be)
+ {
+ 	struct blockif_elem *tbe;
+ 
+-	if (be->be_status == BST_DONE || be->be_status == BST_BUSY)
++	if (be->be_status == BST_DONE || be->be_status == BST_BUSY) {
+ 		TAILQ_REMOVE(&bc->bc_busyq, be, be_link);
+-	else
++		if (be->be_op != BOP_READ)
++			bc->bc_changing = 0;
++	} else
+ 		TAILQ_REMOVE(&bc->bc_pendq, be, be_link);
+ 	TAILQ_FOREACH(tbe, &bc->bc_pendq, be_link) {
+ 		if (tbe->be_req->br_offset == be->be_block)
+@@ -641,7 +624,7 @@ read_map(void *map, const struct iovec *iov, int iovcnt, off_t offset)
+ static ssize_t
+ read_file(void *fd, const struct iovec *iov, int iovcnt, off_t offset)
+ {
+-	return (_preadv((int)(intptr_t)fd, iov, iovcnt, offset));
++	return (preadv((int)(intptr_t)fd, iov, iovcnt, offset));
+ }
+ 
+ struct blockif_ctxt *
+@@ -981,21 +964,33 @@ blockif_read(struct blockif_ctxt *bc, struct blockif_req *breq)
+ /*
+  * UVM_VMM_READ_NOW=KB: a small read is mostly a copy from the host's memory, which takes less time than waking the thread
+  * for it. Reads it here if nothing else is under way and returns 1, with 0 or an errno in ERR; there's no callback.
++ * A read that the host takes from its disk keeps the processor from everything else (21 ms each on GitHub's Macs), and
++ * more of them follow: after one that took longer than READ_SLOW_NS the next READ_SLOW_SKIP go to the thread.
+  */
++#define READ_SLOW_NS	500000
++#define READ_SLOW_SKIP	64
++
+ int
+ blockif_read_now(struct blockif_ctxt *bc, struct blockif_req *breq, int *err)
+ {
++	struct timespec t0, t1;
+ 	ssize_t len;
+ 
+ 	if (breq->br_resid <= 0 || breq->br_resid > bc->bc_read_now || bc->bc_isgeom ||
+ 	    breq->br_offset < 0 || breq->br_offset > bc->bc_size || breq->br_resid > bc->bc_size - breq->br_offset)
+ 		return (0);
+ 	pthread_mutex_lock(&bc->bc_mtx);
+-	if (!TAILQ_EMPTY(&bc->bc_pendq) || !TAILQ_EMPTY(&bc->bc_busyq)) {
++	if (bc->bc_not_now > 0 || !TAILQ_EMPTY(&bc->bc_pendq) || !TAILQ_EMPTY(&bc->bc_busyq)) {
++		if (bc->bc_not_now > 0)
++			bc->bc_not_now--;
+ 		pthread_mutex_unlock(&bc->bc_mtx);
+ 		return (0);
+ 	}
++	clock_gettime(CLOCK_MONOTONIC, &t0);
+ 	len = block_preadv(bc, breq->br_iov, breq->br_iovcnt, breq->br_offset);
++	clock_gettime(CLOCK_MONOTONIC, &t1);
++	if ((t1.tv_sec - t0.tv_sec) * 1000000000L + t1.tv_nsec - t0.tv_nsec > READ_SLOW_NS)
++		bc->bc_not_now = READ_SLOW_SKIP;
+ 	*err = len < 0 ? errno : (breq->br_resid -= len) != 0 ? EIO : 0;
+ 	pthread_mutex_unlock(&bc->bc_mtx);
+ 	return (1);
+diff --git a/vmm/hv/src/lib/block_map.c b/vmm/hv/src/lib/block_map.c
+index d3c10996..f129cd10 100644
+--- a/vmm/hv/src/lib/block_map.c
++++ b/vmm/hv/src/lib/block_map.c
+@@ -4,6 +4,7 @@
+  */
+ #include <errno.h>
+ #include <fcntl.h>
++#include <pthread.h>
+ #include <stdbool.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -27,8 +28,12 @@ struct block_map {
+ 	struct map_file *files;
+ 	char *names;
+ 	int fd;
+-	int *fds;			/* by file: -1 closed, -2 not usable */
+-	uint32_t opened[MAX_OPEN];	/* the files that are open, the oldest at NEXT */
++	int *slots;			/* by file: its place in OPENED, -1 closed, -2 not usable */
++	pthread_mutex_t mtx;		/* for SLOTS, OPENED and NEXT */
++	struct {
++		uint32_t file;		/* 0: nothing here */
++		int fd, users;
++	} opened[MAX_OPEN];		/* the files that are open, the oldest at NEXT */
+ 	unsigned next;
+ };
+ 
+@@ -94,6 +99,7 @@ block_map_open(int fd, off_t *size, int *bad)
+ 	*bad = 0;
+ 	if ((m = calloc(1, sizeof(*m))) == NULL)
+ 		return (NULL);
++	pthread_mutex_init(&m->mtx, NULL);
+ 	if (fstat(fd, &st) < 0 || !S_ISREG(st.st_mode) || pread(fd, &m->h, sizeof(m->h), 0) != sizeof(m->h) ||
+ 	    memcmp(m->h.magic, MAP_MAGIC, sizeof(m->h.magic)) != 0) {
+ 		free(m);
+@@ -105,9 +111,9 @@ block_map_open(int fd, off_t *size, int *bad)
+ 	m->files = load(fd, m->h.files_at, m->h.nfiles, sizeof(*m->files), end);
+ 	m->names = load(fd, m->h.names_at, m->h.names_len, 1, end);
+ 	if (m->runs != NULL && m->files != NULL && m->names != NULL && sound(m, end) &&
+-	    (m->fds = malloc((m->h.nfiles + 1) * sizeof(*m->fds))) != NULL) {
++	    (m->slots = malloc((m->h.nfiles + 1) * sizeof(*m->slots))) != NULL) {
+ 		for (uint64_t i = 0; i < m->h.nfiles; i++)
+-			m->fds[i] = -1;
++			m->slots[i] = -1;
+ 		*size = (off_t)m->h.disk;
+ 		return (m);
+ 	}
+@@ -120,41 +126,68 @@ block_map_open(int fd, off_t *size, int *bad)
+ void
+ block_map_close(struct block_map *m)
+ {
+-	for (uint64_t i = 0; m->fds != NULL && i < m->h.nfiles; i++)
+-		if (m->fds[i] >= 0)
+-			close(m->fds[i]);
+-	free(m->fds);
++	for (unsigned i = 0; i < MAX_OPEN; i++)
++		if (m->opened[i].file != 0)
++			close(m->opened[i].fd);
++	free(m->slots);
+ 	free(m->names);
+ 	free(m->files);
+ 	free(m->runs);
+ 	free(m);
+ }
+ 
++/* The place in OPENED of FILE, which stays there until file_done(); -1 where it can't be read. */
+ static int
+-file_fd(struct block_map *m, uint32_t file)
++file_use(struct block_map *m, uint32_t file)
+ {
+ 	const struct map_file *f = &m->files[file - 1];
+-	int *fd = &m->fds[file - 1];
++	int *slot = &m->slots[file - 1], fd, now;
+ 	struct stat st;
+ 
+-	if (*fd >= 0 || *fd == -2)
+-		return (*fd);
+-	uint32_t *slot = &m->opened[m->next];
+-	if (*slot != 0) {
+-		close(m->fds[*slot - 1]);
+-		m->fds[*slot - 1] = -1;
+-		*slot = 0;
+-	}
+-	*fd = open(m->names + f->name, O_RDONLY | O_CLOEXEC);
+-	if (*fd < 0 || fstat(*fd, &st) < 0 || (uint64_t)st.st_size != f->size || MTIME_NS(st) != f->mtime) {
+-		fprintf(stderr, "%s: %s\n", m->names + f->name, *fd < 0 ? strerror(errno) : "changed since the map was made");
+-		if (*fd >= 0)
+-			close(*fd);
+-		return (*fd = -2);
++	pthread_mutex_lock(&m->mtx);
++	if (*slot == -1) {
++		/* The host may have to look the name up on its disk; meanwhile others go on. */
++		pthread_mutex_unlock(&m->mtx);
++		fd = open(m->names + f->name, O_RDONLY | O_CLOEXEC);
++		if (fd < 0 || fstat(fd, &st) < 0 || (uint64_t)st.st_size != f->size || MTIME_NS(st) != f->mtime) {
++			fprintf(stderr, "%s: %s\n", m->names + f->name, fd < 0 ? strerror(errno) : "changed since the map was made");
++			if (fd >= 0)
++				close(fd);
++			fd = -1;
++		}
++		pthread_mutex_lock(&m->mtx);
++		if (*slot != -1) {
++			if (fd >= 0)
++				close(fd);
++		} else if (fd < 0) {
++			*slot = -2;
++		} else {
++			/* More places than threads: one is free. */
++			while (m->opened[m->next].users > 0)
++				m->next = (m->next + 1) % MAX_OPEN;
++			if (m->opened[m->next].file != 0) {
++				close(m->opened[m->next].fd);
++				m->slots[m->opened[m->next].file - 1] = -1;
++			}
++			m->opened[m->next].file = file;
++			m->opened[m->next].fd = fd;
++			*slot = (int)m->next;
++			m->next = (m->next + 1) % MAX_OPEN;
++		}
+ 	}
+-	*slot = file;
+-	m->next = (m->next + 1) % MAX_OPEN;
+-	return (*fd);
++	now = *slot;
++	if (now >= 0)
++		m->opened[now].users++;
++	pthread_mutex_unlock(&m->mtx);
++	return (now < 0 ? -1 : now);
++}
++
++static void
++file_done(struct block_map *m, int slot)
++{
++	pthread_mutex_lock(&m->mtx);
++	m->opened[slot].users--;
++	pthread_mutex_unlock(&m->mtx);
+ }
+ 
+ /* The first run that ends after OFFSET. */
+@@ -194,8 +227,11 @@ block_map_preadv(struct block_map *m, const struct iovec *iov, int iovcnt, off_t
+ 			}
+ 			if (r->disk + r->len - at < n)
+ 				n = r->disk + r->len - at;
+-			int fd = r->file == 0 ? m->fd : file_fd(m, r->file);
++			int slot = r->file == 0 ? -1 : file_use(m, r->file);
++			int fd = r->file == 0 ? m->fd : slot < 0 ? -1 : m->opened[slot].fd;
+ 			ssize_t got = fd < 0 ? -1 : pread(fd, to, n, (off_t)(r->where + (at - r->disk)));
++			if (slot >= 0)
++				file_done(m, slot);
+ 			if (got <= 0) {
+ 				errno = EIO;
+ 				return (-1);
+diff --git a/vmm/hv/tests/run.sh b/vmm/hv/tests/run.sh
+index 382344b9..aa5297ed 100755
+--- a/vmm/hv/tests/run.sh
++++ b/vmm/hv/tests/run.sh
+@@ -35,7 +35,7 @@ sources() {
+     test_publish) t="test_publish.c"; v="publish.c"; d="-DBOOT_WAIT=3000 -DANSWER_WAIT=1500" ;;
+     test_fs) t="testvm.c test_fs.c"; v="$virtio pci_virtio_fs.c fuse_server.c share_watch.c"; d="" ;;
+     test_console) t="testvm.c test_console.c"; v="$virtio pci_virtio_console.c"; d="" ;;
+-    test_block) t="testvm.c test_block.c"; v="$virtio pci_virtio_block.c block_if.c block_map.c block_cow.c md5c.c"; d="" ;;
++    test_block) t="testvm.c test_block.c"; v="$virtio pci_virtio_block.c block_if.c block_map.c block_cow.c md5c.c"; d=""; lib=-Wl,--wrap=preadv ;;
+     test_kcprep) t="test_kcprep.c"; v="firmware/kcprep.c"; d="" ;;
+     test_ready) t="test_ready.c"; v="firmware/ready.c"; d="" ;;
+     test_map) t="test_map.c"; v="block_map.c block_cow.c"; d="" ;;
+diff --git a/vmm/hv/tests/test_block.c b/vmm/hv/tests/test_block.c
+index 5945cd52..dbd32203 100644
+--- a/vmm/hv/tests/test_block.c
++++ b/vmm/hv/tests/test_block.c
+@@ -6,10 +6,12 @@
+ #include <fcntl.h>
+ #include <pthread.h>
+ #include <signal.h>
++#include <stdatomic.h>
+ #include <string.h>
+ #include <sys/file.h>
+ #include <sys/resource.h>
+ #include <sys/stat.h>
++#include <sys/uio.h>
+ #include <time.h>
+ #include <unistd.h>
+ #include <xhyve/block_if.h>
+@@ -325,6 +327,27 @@ struct breq {
+ 	bool cancelled;
+ };
+ 
++static _Atomic int slow_ms, reading, most;
++static _Atomic pthread_t reader;
++extern ssize_t __real_preadv(int, const struct iovec *, int, off_t);
++
++ssize_t
++__wrap_preadv(int fd, const struct iovec *iov, int iovcnt, off_t offset)
++{
++	int now = ++reading, was = most;
++	ssize_t n;
++
++	while (now > was && !atomic_compare_exchange_weak(&most, &was, now))
++		;
++	if (slow_ms > 0) {
++		reader = pthread_self();
++		usleep((useconds_t)slow_ms * 1000);
++	}
++	n = __real_preadv(fd, iov, iovcnt, offset);
++	reading--;
++	return (n);
++}
++
+ static void
+ breq_done(struct blockif_req *br, int err)
+ {
+@@ -454,6 +477,44 @@ new_disk(const char *more)
+ 	return (d);
+ }
+ 
++/* A slow read on the guest's processor sends the next ones to the thread; fast ones come back. */
++static void
++test_slow_reads(void)
++{
++	struct req *r = new_req(4096);
++	int here = 0;
++
++	driver_start(IRQ_MSI);
++	slow_ms = 2;
++	for (int i = 0; i < 70; i++) {
++		CHECK(request(r, READ, (uint64_t)i * 8, 4096, 1) == S_OK);
++		here += pthread_equal(reader, pthread_self()) != 0;
++	}
++	CHECK(here >= 1 && here <= 2);
++	slow_ms = 0;
++	free(r);
++}
++
++/* Reads run side by side, writes never. */
++static void
++test_side_by_side(void)
++{
++	struct req *r[16];
++
++	driver_start(IRQ_MSI);
++	slow_ms = 20;
++	most = 0;
++	for (int i = 0; i < 16; i++)
++		CHECK(submit(r[i] = new_req(4096), READ, (uint64_t)i * 8, 4096, 1));
++	gvq_kick(&vq);
++	for (int i = 0; i < 16; i++)
++		CHECK(STATUS(complete()) == S_OK);
++	CHECK(most > 1);
++	slow_ms = 0;
++	for (int i = 0; i < 16; i++)
++		free(r[i]);
++}
++
+ static void
+ test_read_only(void)
+ {
+@@ -501,6 +562,8 @@ main(void)
+ 	RUN(test_depth(IRQ_MSI));
+ 	RUN(test_out_of_range());
+ 	RUN(test_reset());
++	RUN(test_slow_reads());
++	RUN(test_side_by_side());
+ 	RUN(test_read_only());
+ 	RUN(test_quiesce());
+ 	unlink(image);
+diff --git a/vmm/hv/tests/test_map.c b/vmm/hv/tests/test_map.c
+index 745bbb8a..bb601391 100644
+--- a/vmm/hv/tests/test_map.c
++++ b/vmm/hv/tests/test_map.c
+@@ -4,6 +4,7 @@
+ #include "check.h"
+ #include <errno.h>
+ #include <fcntl.h>
++#include <pthread.h>
+ #include <stdbool.h>
+ #include <string.h>
+ #include <sys/param.h>
+@@ -94,23 +95,39 @@ start(int *fd, int *bad)
+ 	return (m);
+ }
+ 
+-static void
+-test_reads(void)
++static void *
++reads(void *arg)
+ {
+-	static uint8_t buf[LEN];
+-	int fd, bad;
+-	struct block_map *m = start(&fd, &bad);
++	struct block_map *m = arg;
++	uint8_t *buf = malloc(LEN);
++	unsigned seed = (unsigned)(uintptr_t)buf;
+ 
+-	CHECK(m != NULL);
+-	for (int round = 0; round < 20000; round++) {
+-		size_t len = 1 + (size_t)rand() % LEN, cut = (size_t)rand() % len, cut2 = cut + (size_t)rand() % (len - cut);
+-		uint64_t at = (uint64_t)rand() % (DISK - len + 1);
++	for (int round = 0; round < 5000; round++) {
++		size_t len = 1 + (size_t)rand_r(&seed) % LEN, cut = (size_t)rand_r(&seed) % len;
++		size_t cut2 = cut + (size_t)rand_r(&seed) % (len - cut);
++		uint64_t at = (uint64_t)rand_r(&seed) % (DISK - len + 1);
+ 		struct iovec iov[3] = { { buf, cut }, { buf + cut, cut2 - cut }, { buf + cut2, len - cut2 } };
+ 
+ 		memset(buf, 0x55, len);
+ 		CHECK(block_map_preadv(m, iov, 3, (off_t)at) == (ssize_t)len);
+ 		CHECK(memcmp(buf, disk + at, len) == 0);
+ 	}
++	free(buf);
++	return (NULL);
++}
++
++static void
++test_reads(void)
++{
++	pthread_t t[8];
++	int fd, bad;
++	struct block_map *m = start(&fd, &bad);
++
++	CHECK(m != NULL);
++	for (int i = 0; i < 8; i++)
++		CHECK(pthread_create(&t[i], NULL, reads, m) == 0);
++	for (int i = 0; i < 8; i++)
++		pthread_join(t[i], NULL);
+ 	block_map_close(m);
+ 	close(fd);
+ }
+-- 
+2.43.0
+

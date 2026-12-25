@@ -64,12 +64,7 @@ Each device gives the guest one folder of the host, as it is at every moment, bo
 - What the host changes, a Linux guest sees within 100 ms (`cache=`). macOS as the guest would never see it, because Apple's
   driver asks only once for a name and for contents. So `src/lib/share_watch.c` listens to the host's file events, and has the
   agent in the guest refresh what the guest knows (the operation `refresh` of `../../docs/spec/agent-protocol.md`). A command
-  that starts through the agent sees everything the host changed before it; it waits for that, some hundredths of a second as a
-  rule, and 10 s at most: on GitHub's slow Macs 4 ms go into each changed file that the guest knew, 12 s into 3,000. Without our
-  agent in the guest, only new files show.
-- A program in a macOS guest that opens a file at the very moment the host replaces it gets the old one. If the host keeps
-  replacing it, an open may fail with `ESTALE` once in a while (2 of 973 with 20 replacements a second), and a read with `EIO` if
-  the host has just made the file shorter. It never gets the wrong contents.
+  that starts through the agent sees everything the host changed before it. Without our agent in the guest, only new files show.
 - Programs in the guest that watch files (fsevents, inotify) don't learn of the host's changes.
 - Apple's driver treats two names of one file (hard links) as two files, and so a file that a program holds open since it made
   it and the same file opened by its name: each keeps the contents it has read. Nothing the device answers changes that.

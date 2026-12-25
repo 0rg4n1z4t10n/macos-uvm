@@ -101,6 +101,12 @@ touch -d 2001-01-01 "$inst/disk.img"
 check "a start on a base disk that changed is refused and keeps disk.writes" '! "$uvm" start w 2> "$W/err"; cat "$W/err"; grep -q "writes-mismatch: instance w has 4 KiB of changes to the system disk, made on a base disk that has changed since" "$W/err" && grep -q "uvm rm w" "$W/err" && [ "$(head -c 17 "$inst/disk.writes")" = kept-across-start ]'
 check "uvm rm deletes it" '"$uvm" rm w && [ ! -e "$inst" ]'
 check "a new instance of the same name starts with none" '"$uvm" run -d --name w local/x:1 && [ "$(head -c 17 "$inst/disk.writes" | tr -d "\0")" = "" ]'
+mark "$inst/disk.writes" written-before-kill
+check "a running VM has its marker" '[ -s "$inst/running" ]'
+check "a VM turned off by uvm kill after it wrote to its system disk isn't started again with those writes" '"$uvm" kill w && [ -e "$inst/running" ] && ! "$uvm" start w 2> "$W/err"; cat "$W/err"; grep -q "writes-unclean: instance w was turned off without syncing its disks (uvm kill, uvm stop -f, or uvm or this Mac ended while it ran) after it had written 4 KiB to its system disk" "$W/err" && grep -q "\`uvm rm w\` and \`uvm run\` again start fresh" "$W/err" && grep -q "delete $inst/disk.writes" "$W/err" && [ "$(head -c 19 "$inst/disk.writes")" = written-before-kill ]'
+check "after disk.writes is deleted as the message says, it starts" 'rm "$inst/disk.writes" && "$uvm" start w && "$uvm" exec w -- true'
+mark "$inst/disk.writes" written-before-stop
+check "a stop that synced clears the marker, and the next start keeps the writes" '"$uvm" stop w && [ ! -e "$inst/running" ] && "$uvm" start w && [ "$(head -c 19 "$inst/disk.writes")" = written-before-stop ]'
 "$uvm" rm -f w > /dev/null
 check "run --rm deletes it" '"$uvm" run --rm --name e local/x:1 -- /bin/sh -c "test -s $UVM_HOME/instances/e/disk.writes" && [ ! -e "$UVM_HOME/instances/e" ]'
 d=$UVM_HOME/new; mkdir -p "$d/boot" "$d/disks"; truncate -s 1M "$d/disk.img" "$d/disks/tools.img"; echo kc > "$d/boot/boot.kc"; echo uuid > "$d/boot/boot-uuid"
