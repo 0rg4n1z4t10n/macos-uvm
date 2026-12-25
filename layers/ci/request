@@ -1,2 +1,2 @@
-lock: ruby cocoapods fastlane playwright firefox chrome vscode zed macports dockercli android
-analyze: playwright macports dockercli firefox chrome vscode zed android
+lock: java basics ruby cocoapods fastlane homebrew playwright firefox chrome vscode zed macports dockercli android
+analyze: java basics ruby cocoapods fastlane homebrew rust go playwright macports dockercli firefox chrome vscode zed android

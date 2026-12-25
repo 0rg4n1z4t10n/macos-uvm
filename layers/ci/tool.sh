@@ -10,7 +10,7 @@ if [ "$tool" = basics ]; then
   pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang
   ZIG=${RUNNER_TEMP:-/tmp}/zig/ziglang/zig "$here/basics/build.sh" "$out/built"
   for arch in x86_64 arm64; do python3 -I "$here/tools/analyze.py" --json "$out/$tool-$arch.json" "$here/base/24H241" "$out/built/$arch" "$tool $arch"; done
-  tar -C "$out/built" -czf "$out/basics.tar.gz" x86_64 arm64; rm -rf "$out/built/x86_64" "$out/built/arm64"
+  rm -rf "$out/built/x86_64" "$out/built/arm64"
 fi
 [ -f "$here/$tool/sources.txt" ] && for arch in x86_64 arm64; do
   grep -qE "^($arch|universal) " "$here/$tool/sources.txt" || { echo "== $tool $arch: the maker has no build"; continue; }

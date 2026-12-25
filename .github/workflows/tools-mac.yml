@@ -1,0 +1,75 @@
+name: Tools on a Mac
+
+# Runs the layers' test scripts in a VM: a live session (vmm/ci/live.sh) with layers/mac/live/NNN.sh. A push that changes
+# vmm/ci/tools-start asks for a Mac, in turn with the other streams (mac-turn.yml).
+on:
+  push:
+    branches: [claude/project-thread-apw05t]
+    paths: [vmm/ci/tools-start]
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: tools-mac
+
+env:
+  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
+  VMM_REF: 206adfb20b47313591b32ea32b5fc9fdc5b2d204
+
+jobs:
+  check:
+    uses: ./.github/workflows/linux-checks.yml
+  basics:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q --target "$RUNNER_TEMP/zig" ziglang==0.17.1
+          ARCHES=x86_64 ZIG=$RUNNER_TEMP/zig/ziglang/zig layers/basics/build.sh layers/basics/files
+          tar -C layers/basics/files -cf basics.tar x86_64
+      - uses: actions/upload-artifact@v4
+        with: { name: basics, path: basics.tar, retention-days: 1 }
+  turn:
+    needs: [check, basics]
+    uses: ./.github/workflows/mac-turn.yml
+    with:
+      stream: tools
+  session:
+    needs: turn
+    name: tools (ask ${{ matrix.ask }})
+    strategy:
+      fail-fast: false
+      matrix:
+        ask: [0, 1]
+    runs-on: macos-15-intel
+    timeout-minutes: 240
+    env:
+      OSXKVM: ${{ github.workspace }}/osx-kvm
+    steps:
+      - uses: actions/checkout@v4
+      - id: claim
+        run: vmm/ci/claim.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v4
+        if: steps.claim.outputs.won
+        with:
+          ref: ${{ env.VMM_REF }}
+          path: vmm-src
+      - if: steps.claim.outputs.won
+        run: |
+          git init -q osx-kvm
+          git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
+      - uses: actions/download-artifact@v4
+        if: steps.claim.outputs.won
+        with: { name: basics, path: basics-built }
+      - name: Scripts from layers/mac/live
+        if: steps.claim.outputs.won
+        env:
+          LIVE_DIR: layers/mac/live
+          LIVE_NAME: tools
+          GITHUB_TOKEN: ${{ github.token }}
+        run: vmm/ci/live.sh
