@@ -4,10 +4,6 @@ module Darwin [system] {
   explicit module uuid { header "uuid/uuid.h" export * }
   explicit module sysdir { header "sysdir.h" export * }
 }
-module os [system] {
-  header "os/lock.h"
-  export *
-}
 module MachO [system] {
   explicit module dyld { header "mach-o/dyld.h" export * }
   export *

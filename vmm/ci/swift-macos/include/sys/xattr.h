@@ -15,3 +15,6 @@ int removexattr(const char *path, const char *name, int options);
 int fremovexattr(int fd, const char *name, int options);
 ssize_t listxattr(const char *path, char *names, size_t size, int options);
 ssize_t flistxattr(int fd, char *names, size_t size, int options);
+
+#define XATTR_FINDERINFO_NAME "com.apple.FinderInfo"
+#define XATTR_RESOURCEFORK_NAME "com.apple.ResourceFork"

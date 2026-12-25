@@ -4,6 +4,7 @@
 #include <arpa/inet.h>
 #include <copyfile.h>
 #include <crt_externs.h>
+#include <darwin_shims.h>
 #include <ctype.h>
 #include <dirent.h>
 #include <dlfcn.h>
@@ -17,6 +18,7 @@
 #include <limits.h>
 #include <locale.h>
 #include <mach/mach.h>
+#include <malloc/malloc.h>
 #include <mach/mach_time.h>
 #include <math.h>
 #include <netdb.h>
@@ -36,6 +38,7 @@
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 #include <sys/mount.h>
+#include <sys/quota.h>
 #include <sys/param.h>
 #include <sys/resource.h>
 #include <sys/socket.h>

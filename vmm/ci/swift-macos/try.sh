@@ -32,11 +32,12 @@ module() { # NAME FLAGS... -- FILES: compile a module, say how many errors
   echo "$name: exit $?, $(grep -c ': error:' "$out/$name.txt") errors, $((SECONDS - t)) s"
   grep ': error:' "$out/$name.txt" | sed -E 's/.*error: //' | sort | uniq -c | sort -rn | head -"${SHOW:-15}"
 }
+module Darwin -import-underlying-module -- "$here/overlay"
 c=collections/Sources
 module InternalCollectionsUtilities -- $c/InternalCollectionsUtilities
 module _RopeModule -- $c/RopeModule
 module OrderedCollections -- $c/OrderedCollections
 flags=(-enable-experimental-feature VariadicGenerics -enable-experimental-feature AccessLevelOnImport)
 for n in 0.1 0.2 0.3 0.4; do flags+=(-enable-experimental-feature "AvailabilityMacro=FoundationPreview $n:macOS 13.3" -enable-experimental-feature "AvailabilityMacro=FoundationPredicate $n:macOS 14" -enable-experimental-feature "AvailabilityMacro=FoundationPredicateRegex $n:macOS 15"); done
-module FoundationEssentials "${flags[@]}" -disable-availability-checking -I foundation/Sources/_FoundationCShims/include -Xcc -fmodule-map-file=foundation/Sources/_FoundationCShims/include/module.modulemap \
+module FoundationEssentials -package-name foundation "${flags[@]}" -disable-availability-checking -I foundation/Sources/_FoundationCShims/include -Xcc -fmodule-map-file=foundation/Sources/_FoundationCShims/include/module.modulemap \
   -- foundation/Sources/FoundationEssentials
