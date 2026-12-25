@@ -88,10 +88,12 @@ def write_spec(work, what, env):
     write(work + "/spec", spec.replace(b"room\t6144\n", b"room\t8\n"))
 
 
-def check(hostfs, work, daemons, what):
+def check(hostfs, work, daemons, what, true=True):
     root, guest, out = work + "/root", work + "/guest", work + "/work"
     shutil.rmtree(work, ignore_errors=True)
     recovery(root, daemons)
+    if not true:  # as in macOS 11.0.1's recovery
+        os.remove(root + "/usr/bin/true")
     write(guest + "/uvm-pid1", b"ours", 0o755)
     env = dict(os.environ, ROOT=root, GUEST=guest, WORK=out, WARM=work + "/none")
     if sys.platform != "darwin":
@@ -135,7 +137,7 @@ def check(hostfs, work, daemons, what):
     folders = got["/usr/local/uvm/folders"][1].split(b"\0")
     assert b"./Library/Keychains" in folders and b"./private/var/root" in folders and not [f for f in folders if f.startswith(b"./private/etc")], folders
     for f in (lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", "/usr/libexec/cc_fips_test"):
-        assert got[f] == (stat.S_IFREG | 0o755, b"true"), f
+        assert got[f] == (stat.S_IFREG | 0o755, b"true" if true else b"#!/bin/sh\nexit 0\n"), f
     assert got["/usr/libexec/rc.temporaryDataVolume.sh"][1] == open(RECOVERY + "/datavolume.sh", "rb").read()
     assert got["/sbin/launchd.apple"][1] == b"apple's launchd" and got["/sbin/launchd"][1] == b"ours"
     return len(got)
@@ -155,7 +157,7 @@ def main(hostfs):
         found = {}
         for what in ("full", "small", "recovery"):
             found[what] = check(hostfs, work + "/a", apple, what)
-            check(hostfs, work + "/b", {}, what)
+            check(hostfs, work + "/b", {}, what, true=False)
     finally:
         shutil.rmtree(work)
     print("base-spec.sh: %s files, folders and links; none of Apple's jobs in launchd's cache or LaunchDaemons" %
