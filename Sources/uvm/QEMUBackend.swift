@@ -233,6 +233,7 @@ final class QEMUControl: @unchecked Sendable {
         case "STOP":
             reply(client, "OK"); close(client)
             stoppedCleanly = true
+            if let fd = try? connectAgent() { AgentClient.sync(FrameChannel(fd: fd)) }
             if let fd = try? connectAgent() {
                 let channel = FrameChannel(fd: fd)
                 try? AgentClient.shutdown(channel)
