@@ -4,13 +4,43 @@ Pedro's two modes, beside today's recovery image from Apple:
 
 1. **Live:** the VM uses the host's kernel and reads the host's files as it runs. Nothing is downloaded or copied, and the VM's
    macOS is always the host's.
-2. **Image:** an image made from the host's files, with its own kernel. It runs on another Mac with the same kind of processor,
-   whatever macOS that Mac has.
+2. **Shared:** an image that others can pull. It holds a recipe and our own layers, and none of Apple's files: each Mac makes the base out of its
+   own macOS (see "Mode 2 and registries").
 
-**State, 2026-12-24:** both are written and pass their tests on Linux. A Mac has started VMs from the same kind of disk with recovery's files
-in it, faster than from APFS (see "HFS+ or APFS for the base"). **No VM has started from the host's own files or kernel yet.** What is measured,
-read or only expected is marked below: **[M]** measured on a Mac, with the log, **[L]** tested on
-Linux, **[S]** read in Apple's published source, **[E]** expected.
+**State, 2026-12-25, 05:30Z: both the host's own kernel and all of its files start a VM on Intel [M], as fast as recovery's.**
+
+- **Kernel:** the host's `BootKernelExtensions.kc` is byte for byte the one in recovery of the same build (24H241, SHA-256 de0a0249…). First command after 2.76 s,
+  2.94 with the copy from recovery (51673436211-hostbase, 010.log).
+- **All of the host's system volume** (23.5 GB, 291,559 files, 157,931 folders) as the root, nothing copied. On one Mac, times from the VMM's start
+  to the first command, in the order they ran (51722817714-hostbase, 014.log):
+
+| Start | First command |
+|---|---|
+| Host's files, the cache's signature in one part | 3.29 s |
+| Recovery | 1.82 s |
+| Host's files, with a list of what process 1 reads ahead | 3.12 s |
+| Host's files, that list and the signature in two parts (**the default now**) | 2.01 s, 1.91 s |
+| Recovery | 2.03 s |
+
+  On a second Mac, in turns with recovery (51729689984-hostbase, 016.log and 019.log): host's files 2.06, 1.93, 2.21, 2.44, 2.10 s, recovery 1.75, 1.97 s. The first runs,
+  with neither, took 8.30 and 6.79 s against 2.94 and 3.75 (010.log), on a slower Mac and with older settings.
+  On a third, slower one (51759929634-hostbase, 029.log), two starts each: host's files 3.05 and 3.20 s, with the signature in one part 3.82 and 4.18 s, `small` 2.89 and
+  2.78 s, recovery (one part) 2.60 and 2.67 s. That is why the host's files keep two parts while images have one. `image.json` says which it is
+  (`cache_hashes`), and `direct-boot.sh` and `uvm-start` have the VMM treat it so (`UVM_VMM_CACHE_LATER=1`).
+- **Programs that the kernel ends in the first second or two.** With the signature in two parts, commands may come before the kernel has the whole of it: after
+  0.2 to 0.3 s with recovery's cache, 0.5 to 1.6 s with the host's **[M]** (021.log, 022.log). A hardened program that uses a page without a hash in that time is killed;
+  with recovery's base it was 19 of 33 programs started at once, in 3 of 3 starts **[M]** (51727728503-live, 230.log). The VMM turns signature enforcement off for the
+  library cache's own map (`pages_before_their_hash` in `kcboot.c`), so a page without a hash is taken and a changed one still ends the program; with recovery's base no
+  program was ended any more **[M]** (`vmm/guest/README.md`). `UVM_VMM_KILL_UNSIGNED=1` or `UVM_VMM_SECURE=1` gives macOS's own rule back, and commands then wait for the
+  whole signature. With the host's files and 40 programs at once, 21 and 25 were killed in two starts with
+  macOS's rule and none in one with the change **[M]** (51759929634-hostbase, 029.log). Rejected: a wider change of ours that let changed pages through too (024: no program ended in 5 starts,
+  one in each of 4 with macOS's rule), always holding commands back, as the first one comes after 4.6 and 4.7 s, and the signature in one part, 3.2 to 3.6 s.
+- **Why it was slower:** the host's library cache is six times recovery's and has seven files with other names (`dyld_shared_cache_x86_64h`), which process 1
+  didn't know. It now hands over all their signatures beside the start (`vmm/guest/pid1.c`), and `vmm/guest/warm/24H241-host.txt` lists the 8.3 MB that the first
+  command needs. Another build of macOS needs a list of its own (`vmm/ci/warmlist.sh BASE LIST`, one start); without one a start takes longer, nothing else.
+- **The first start of a base** takes about 2.5 s more, once: our network program's name is written into a copy of the kernel.
+
+Marks below: **[M]** measured on a Mac, with the log, **[L]** tested on Linux, **[S]** read in Apple's published source, **[E]** expected.
 
 ## What a Mac has on its disk
 
@@ -18,7 +48,7 @@ Linux, **[S]** read in Apple's published source, **[E]** expected.
 |---|---|---|
 | Recovery's disk image, on the Recovery volume | 1.2 GB **[M]** (59 of our runs took it from there) | today's base, no download needed |
 | The same on macOS 26.7.3 | 1.46 GB **[M]** (51532098847-hosts, 006.log) | the same; `get-basesystem.sh` once missed it there and downloaded |
-| Kernel collection for starting up, `BootKernelExtensions.kc` | 66 MB in recovery **[M]** (51445212982-uvm-vmm); the host's own not looked at yet | the kernel |
+| Kernel collection for starting up, `BootKernelExtensions.kc` | 66 MB, the same file in recovery and on the system volume **[M]** (51673436211-hostbase, 010.log) | the kernel |
 | Library cache, `dyld_shared_cache_x86_64h*` | **4.98 GB** in 7 files **[M]** (51430721232-xcode, 001.log); recovery's is 0.89 GB **[M]** | every program needs it |
 
 - The library cache decides an image's size. The host's holds the libraries of all of macOS, recovery's a fifth of that. All parts have
@@ -59,75 +89,102 @@ That also skips the search for a volume group that APFS needs.
 ### The library cache's signature
 
 Before the first program starts, the kernel reads the cache's signature, 32 bytes for each 4 KB. For the host's cache that is 39 MB,
-against 7 MB for recovery's, where cutting it to 4.3 MB saved 0.25 s. `hostfs` gives the guest a signature with 20-byte hashes, made from
-the old one without reading the cache: 25 MB. It is the same as what `recovery/resign.py` makes **[L]**. The larger cache will still
-cost start-up time, perhaps 1 to 2 s **[E]**. That is the first thing to measure.
+against 7 MB for recovery's. `hostfs` gives the guest a signature with 20-byte hashes for the code only, in two parts, made from
+the old one without reading the cache. That and the list to read ahead took the difference to recovery from 1.5 s to nothing **[M]** (see State).
+
+### Listing the files
+
+| All of macOS, 291,559 files, on GitHub's Mac with nothing in memory | Seconds **[M]** |
+|---|---|
+| One thread that asked for each folder's volume by its path (010) | 81 |
+| One thread (014) | 26 |
+| 8 threads | 29 |
+| 32 threads (**the default**) | 15 |
+| 32 threads, folders already in memory | 12 to 13 |
+| Only the command line tools (`small`, 31,164 files) | 1.2 |
+
+It happens once for each version of macOS. One mistake on the way: the Data volume has the same device number as the system volume, so a version that
+compared only that listed the users' folders too and stopped with "too many files" (013). `hostfs` compares the file system's ID, and stays out of
+`/System/Volumes`. A map holds no contents of macOS's files but the changed pages of the library cache; our own programs and lists, up to 8 MB each, are in it, so a
+VM doesn't need them on the host any more, and an upgrade of uvm can't break a base that is in use.
 
 ## Commands
 
     vmm/hostbase/hostbase.sh live VMDIR                 # mode 1
-    vmm/hostbase/hostbase.sh image DIR [small|full]     # mode 2: disk.img, boot.kc, image.json, sources.sha256
-    vmm/hostbase/hostbase.sh boot DIR VMDIR             # start from such an image
+    vmm/hostbase/hostbase.sh map [full|small]           # only its base; prints the folder
+    vmm/hostbase/hostbase.sh recipe [full|small]        # mode 2: what another Mac needs, as JSON
+    vmm/hostbase/hostbase.sh from RECIPE                # makes that base from this Mac's files, or says why it can't
+    vmm/hostbase/hostbase.sh image DIR [small|full]     # a copy with the contents, for this Mac's owner only
+    vmm/hostbase/hostbase.sh boot DIR VMDIR
     vmm/hostbase/hostbase.sh stop VMDIR
 
-- `base-spec.sh small`: command line tools, their libraries and what those read. For images.
-- `base-spec.sh full`: all of the system volume. Costs nothing in live mode but the list, and gives the VM what recovery lacks (zsh, git's
-  stub, the Simulator's services). None of it is started: process 1 is ours, as with the recovery base.
-- **Nothing on the Mac changes.** Maps go to `~/Library/Caches/macos-uvm/host`, one for each version of macOS.
-- Names outside ASCII are left out for now, and counted. They need Unicode's decomposed form.
+- `small`: command line tools, their libraries and what those read. `full`: all of the system volume, which has what recovery lacks (zsh, git's
+  stub, the Simulator's services). None of it is started: process 1 is ours, as with the recovery base, and
+  if it becomes Apple's launchd (`kill -USR1 1`), that finds only our three jobs. Apple's job files are in `/System/Library/LaunchDaemons.uvm-disabled` and
+  `LaunchAgents.uvm-disabled`, and launchd's own list of jobs (`xpc/launchd.plist`) is a copy without them (`jobs()` in `base-spec.sh`, for all three
+  kinds of base). A whole macOS has 852 there, a few of them under
+  `AppExtensions` and `SystemLibraryTreeState`, which recovery doesn't have **[M]** (51739363921-hostbase, 026.log). An
+  image that needs one of Apple's services names it (`services:`). With the host's files a VM starts with none of them: 3 job files of ours, 12 processes in
+  all **[M]** (51759929634-hostbase, 029.log). **Open:** `kill -USR1 1` ends such a VM, while it works with recovery's files.
+- **Nothing on the Mac changes.** Maps go to `~/Library/Caches/macos-uvm/host` (uvm: its own cache folder).
+- Names outside ASCII are left out for now, and counted: 18 of 291,577. So are 85 files that not every user may read.
+
+## What doesn't work yet
+
+- **`services:`**, Apple's services as a layer, and a layer's own launchd jobs. Both need Apple's launchd as process 1, and the switch to it (`kill -USR1 1`) ends a VM on the
+  host's files **[M]** (51759929634-hostbase, 029.log). `uvm` refuses `services:` with `from: host`; `from: recovery` has them.
+- **Sharing between different builds of macOS.** An image made on 24H241 only runs on Macs with 24H241, and only as long as they stay on it: after an update of macOS `uvm`
+  says that the image has to be built again.
+- Shared folders (`-v`), as with recovery's base.
 
 ## Mode 2 and registries
 
-- **The image refers to nothing on the Mac it came from.** It has its own kernel collection, so kernel and files always match, and a Mac
-  with an older or newer macOS can run it. What limits it is the processor: Intel images need an Intel Mac.
-- **Reproducible:** the same build of macOS and the same list give the same bytes **[L]**, up to our own guest programs. `image.json` records
-  the version, the build, the kernel's hash and the hash of `sources.sha256`, which lists every file taken. `BUILD=24H241` refuses any
-  other Mac, instead of making something else.
-- **Push and pull** need no new kind of registry. The disk goes up in the chunks of `docs/spec/oci-image.md`, which skip empty
-  space. One layer has to be added: the kernel collection, `application/vnd.uvm.kernelcollection.v1`, beside the disk.
-- **The image holds Apple's files.** We push none to our repository, its releases or GHCR. Users choose their registry; Apple's licence
-  doesn't allow passing macOS on, so a private one is the sane default, and `uvm push` should say so once for such an image.
-- **Option, not built:** a layer could hold only the list with each file's hash. Pulling it would need a Mac with exactly that build, so it
-  can't replace mode 2. It would suit a team whose Macs are all on one version.
+**An image with the host's files stays off every registry**, because it would put Apple's files there. `uvm push` refuses one. What is shared:
 
-## Choosing the source in `uvm.yaml` (proposal for the uvm tool)
+- **the recipe:** macOS version and build, which files, the SHA-256 of what the system volume holds (`system`: every name, mode, owner, size and time, in order) and of
+  the kernel. `hostbase.sh from` refuses another build, other files or another kernel, so nobody gets a base that differs without knowing.
+- **our own layers**, as with the recovery base.
+
+`system` doesn't read the contents, since hashing 23.5 GB takes more than 7 minutes **[M]** (014.log). macOS seals the system volume with a hash of
+everything, so on a Mac whose seal is whole the same build has the same contents. Two of GitHub's Macs gave the same `system` and the same kernel for `full` and `small`,
+with a whole seal on the second **[M]** (014.log, 016.log). They start from the same image of GitHub's, so a Mac that somebody updated by hand is still to be compared.
+
+**The limit:** only a Mac with the same build can make the same base. An image that has to run on Macs with other versions uses `from: recovery`, which each Mac can
+fetch from Apple. This replaces the first plan, an image with everything in it for any Intel Mac.
+
+## In `uvm.yaml`
 
 ```yaml
-from: host                  # an image from this Mac's files (mode 2)
-from: { host: { files: small, build: 24H241 } }   # refuses another build
-from: recovery              # this Mac's recovery image; downloaded from Apple only if it isn't there
-from: { recovery: { version: "15.8" } }           # always from Apple
+from: host          # all of this Mac's macOS
+from: host:small    # its command line tools
 ```
 
-Mode 1 is a way to run, not something to build or push: `uvm run --host`, with `provision` steps as layers on top. Such a layer notes the
-host's build it was made on, and `uvm` refuses it after an update of macOS.
+`vmm/hostbase/uvm/from-host.patch` adds this to the uvm tool (for the commit in `vmm/hostbase/uvm/onto`): the base has kind `host-files`, push sends the layers and
+the recipe, pull makes the base from the puller's own files, and a start after an update of macOS stops with "build it again". Push compares the layers' files
+with the host's: it lists the host's files, hashes only those as large as a layer's file, and refuses copies. All of it worked on a Mac with a registry on the Mac itself
+**[M]** (51729689984-hostbase, 017.log and 020.log): 3.1 MB went to the registry, and the pulled image ran a program and gave its exit code. The refusal of copies is tested
+on Linux only so far **[L]**.
 
 ## Comparison
 
-Rows with **[E]** wait for a Mac. Recovery's figures are the other threads' and mostly from one or two boots.
+| | Recovery (default) | Live | A copy of the host's files, small |
+|---|---|---|---|
+| Download | none, the Mac keeps it on its Recovery volume; else 0.9 GB for 15 **[M]** (51532098847-hosts, 002.log) | none | none |
+| Extra disk | 2.2 GB **[M]** | 0.34 GB: the map 0.21, two copies of the kernel 0.13 **[M]** | 7.4 GB **[M]** |
+| Time to make, once | 53 to 80 s **[M]** | 13 to 15 s; small 1 to 3 s **[M]** | 177 and 443 s **[M]** (014.log, 013.log) |
+| First command, same Mac | 1.82, 2.03 s | 2.01, 1.91 s | 3.68, 3.91 s, with the signature in one part and no list |
+| macOS version | any that Apple offers | the host's; make it again after an update | the host's when it was made |
+| Same on other Macs | wherever Apple's file is the same | with the same build | stays on this Mac |
+| What's in it | few tools, a fifth of the libraries | all of macOS | tools and all libraries |
 
-| | Recovery image from Apple | Recovery image on this Mac | Live | Image, small | Image, full |
-|---|---|---|---|---|---|
-| Download | 0.9 GB for 15 **[M]** (51532098847-hosts, 002.log) | none | none | none | none |
-| Extra disk | 3 GB, 0.75 GB packed **[M]** | the same | tens of MB **[E]** | about 5.5 GB, 1.5 to 2 packed **[E]** | about 15 GB **[E]** |
-| Time to make | download + 80 to 90 s **[M]** | 80 to 90 s, once **[M]** | seconds, once for each macOS version **[E]** | under a minute **[E]** | minutes **[E]** |
-| First command | 6.0 and 6.4 s on a fast Mac **[M]** (51582079753-kboot, 061.log), 8.9 to 10.5 s on a slow one **[M]** (51585467719-kboot, 063.log, 5 boots) | the same | to be measured | to be measured | to be measured |
-| macOS version | any Apple offers | the host's | the host's, always | the host's when it was made | the same |
-| Runs on another Mac | yes | yes | no | yes | yes |
-| What's in it | few tools, a fifth of the libraries | the same | all of macOS | tools and all libraries | all of macOS |
-
-**Recommendation so far:** live mode for a user's own Mac. For images, start from the recovery image that the Mac already has: it is
-a sixth of the size of the host's own files and downloads nothing either. The host's files are worth it for an image that needs
-libraries recovery doesn't have.
+**Recommendation:** recovery for images that are shared or have to run on several versions of macOS. The host's own files where a job needs what recovery lacks, or
+where the 2 GB matter. The copy has no use left: the map does the same in a tenth of the time and disk.
 
 ## Intel: still open
 
-1. Does the host's own kernel collection start a VM? It is made to start any Mac of its processor type, and the KDK for 15.8.3 and recovery
-   on that Mac are the same build, so probably **[E]**. Which drivers for VMs it holds shows in the first test. Apple's virtio driver is
-   in the start-up set of recovery's.
-2. Does macOS 26's kernel take an HFS+ volume of ours as its root, as 15's does?
-3. What the 5 GB library cache costs at start.
-4. Must kernel and files match? Mode 1 and 2 always take both from one system. The host's kernel with recovery's files is only a test.
+1. Live mode on macOS 26 and on 14 and older, whose library cache lies elsewhere.
+2. What runs in it that doesn't in recovery: git and Xcode's tools need a developer folder, which is on the Data volume.
+3. A Mac whose macOS is updated while a VM runs: the VMM gives errors for files that changed **[L]**.
 
 ## Apple silicon
 
@@ -161,7 +218,7 @@ Compared with today's APFS disk: same files, same kernel, network card on, in tu
 | First command answered | 0.35 | 0.34 | 4 of 6 |
 | **In all, from the command that starts the VM** | **3.92** (3.78 to 3.97) | **3.55** (3.50 to 4.01) | 4 of 6 |
 
-- **Apple's kernel takes our HFS+ disk as its root**, 16 of 16 starts on two Macs, and mounts it read-only.
+- **Apple's kernel takes our HFS+ disk as its root**, 16 of 16 starts on two Macs with macOS 15, and mounts it read-only. macOS 26 does too, see below.
 - **The gain is the 0.25 s between disk and root.** No APFS container has to be opened, and APFS starts only when BSD has come up
   (`vmm/kernel/linux/DISK-WAIT.md`), while HFS+ has nothing to prepare. The kernel thread has a setting that lets APFS start earlier
   (`UVM_VMM_EARLY_CLASSES`); it may get part of the same gain and wasn't on here.
@@ -170,7 +227,30 @@ Compared with today's APFS disk: same files, same kernel, network card on, in tu
 - **The guest needed one fix.** With an HFS+ root the kernel calls the root "root_device". Our disk service didn't recognise it and mounted the
   disk a second time, with programs of its own that ran beside the first command and cost 0.2 to 0.3 s (51595025038-hostbase, 005's trace, 006.log).
   `vmm/guest/disks.c` now compares device numbers.
-- **Making the disk** took 33 and 54 s against 263 and 238 s for `repack.sh` and `mkrecovery.sh` on the same two Macs.
+- These starts had `UVM_VMM_PAGES_LATER=5000`, which isn't a default any more because locking memory (`mlock`) fails with it. So the times aren't today's.
+
+### macOS 26
+
+macOS 26.7.3's kernel takes the HFS+ disk as its root as well, 4 of 4 starts on a Mac with that version, with the files and the kernel of its own recovery system
+**[M]** (51604713045-hostbase, 008.log, which ran on another branch by accident). Three rounds in turns, medians: disk to mounted root 0.31 s against 0.75
+on APFS, faster in 3 of 3; first command 6.53 s against 7.23, faster in 2 of 3. The totals aren't a fair race: the APFS disk had its library cache still
+packed, `UVM_VMM_PAGES_LATER=5000` was on, and that Mac was slow and uneven.
+
+### The time to make the disk
+
+| Version of the tool | Times on GitHub's Macs, seconds **[M]** |
+|---|---|
+| One thread copies, then `shasum` (before a60899c) | 20 to 155 in 12 disks, most 33 to 90 |
+| Eight threads copy while four `shasum` run (a60899c) | 382 to 781 in 8 disks on macOS 15, 585 on macOS 26 |
+| `repack.sh` and `mkrecovery.sh`, for APFS | 238 and 263 |
+
+- **The threads made it about ten times slower.** They were added without a measurement on a Mac. Only about 30 s of the ten minutes were spent
+  computing (kboot 077), the rest was waiting. For what isn't known yet: the reads through the mounted disk image, or the writes in any order into one file.
+- **One thread is the fastest** **[M]** (51673436211-hostbase, 011.log, recovery's 2 GB): 32 s with one, 74 with two, 63 with four, 56 with eight. From Apple's
+  packed image it takes 51 s, so unpacking it first is right.
+- **The hashes cost nothing that shows** (51729689984-hostbase, 018.log, one thread, in turns): without them 98.8, 24.9, 18.4 and 15.1 s, with them, made on the way, 82.5 and
+  25.0 s. The first of each is slow whatever it does. Four threads took 18 and 131 s, so one stays the default.
+- It happens once for each macOS version on a Mac. Every image after that starts from a clone of the base, which takes no time.
 
 ### What HFS+ can't do
 
@@ -197,12 +277,20 @@ version's base has to be APFS again. The image format needs no change for that, 
 
 ## The Mac sessions
 
-004 to 007 have run. Written and waiting: 008, 010, then 001 and 003, in `vmm/hostbase/live`, each session started by a push to `vmm/hostbase/ci/session-on` (the first one's number is in `vmm/ci/hostbase-start`).
+Scripts are in `vmm/hostbase/live`; a push to `vmm/hostbase/ci/session-on` starts a session with the number in `vmm/ci/hostbase-start`. The Mac desk gives it its turn (`vmm/ci/mac_desk.py`).
 
-| Script | Settles | Time |
+| Script | Settles | State |
 |---|---|---|
-| 001 | What the host has, and how long the map takes. No VM | about 8 min |
-| 003 | Live against recovery, then an image made and started. 5 starts | about 8 min |
-| 004 to 007 | HFS+ against APFS with the same recovery files. 007 is the one to run again: it stands alone, 14 starts | about 7 min |
-| 008 | macOS 26 from an HFS+ disk, on macos-26-intel. 8 starts | about 8 min |
-| 010 | Host's kernel with recovery's files, then live mode, first with messages. 7 starts | about 8 min |
+| 004 to 007 | HFS+ against APFS with recovery's files, macOS 15. 007 is the one to run again | done |
+| 008 | The same with macOS 26 | done |
+| 010 | The host's own kernel with recovery's files, live mode against recovery's base | done |
+| 011 | What the time to make the disk goes into. No VM | done |
+| 013, 014 | Listing with threads, the signature in two parts, the list to read ahead, a copy of the small set | done |
+| 016, 019 | The same base and the same times on a second Mac | done |
+| 017, 020 | uvm with `from: host`: build, push to a registry on the Mac itself, pull, run | done but for the refusal of copies |
+| 018 | The base disk with and without hashes | done |
+| 021, 022 | Programs that end early while the signature is incomplete | done |
+| 024 | The VMM's change for that | done |
+| 025 to 028 | All of uvm again: build, refusal of copies, push (3.1 MB), pull, run. Passed in 028, after three differences between a whole macOS and recovery were found | done |
+| 029, 030 | None of Apple's jobs in the host's bases, 40 programs at once, the hand-over to launchd | the hand-over is open |
+| 001 | What an Intel Mac has. No VM | waiting |
