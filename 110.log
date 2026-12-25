@@ -1,0 +1,448 @@
+== 110
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 66 s:  "disk": {"vol
+base/secure-base
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23:  7480 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- ${WEB:-${FIRST:-/bin/sh} -c true} > "$dir/ready.json" 2> "$dir/ready.err"
+ROW c0             - - - | guest: agent 
+kcboot: UVM_VMM_SECURE=1: SIP on, code signing decided by AMFI, no network driver change; a base made without mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+last lines of c0:
+nitialization
+Hibernation exit count: 0
+
+System uptime in nanoseconds: 6243499452
+Last Sleep:           absolute           base_tsc          base_nano
+  Uptime  : 0x0000000174fdc4f5
+  Sleep   : 0x0000000000000000 0x0000000000000000 0x0000000000000000
+  Wake    : 0x0000000000000000 0x000000f17970cf74 0x0000000000000000
+Compressor Info: 0% of compressed pages limit (OK) and 0% of segments limit (OK) with 0 swapfiles and OK swap space
+Zone info:
+  Zone map: 0xffffff9098cf5000 - 0xffffffb098cf5000
+  . PGZ   : 0xffffff9098cf5000 - 0xffffff90994f6000
+  . VM    : 0xffffff90994f6000 - 0xffffff956608e000
+  . RO    : 0xffffff956608e000 - 0xffffff96ff9cb000
+  . GEN0  : 0xffffff96ff9cb000 - 0xffffff9bcc563000
+  . GEN1  : 0xffffff9bcc563000 - 0xffffffa0990fc000
+  . GEN2  : 0xffffffa0990fc000 - 0xffffffa565c95000
+  . GEN3  : 0xffffffa565c95000 - 0xffffffaa3282e000
+  . DATA  : 0xffffffaa3282e000 - 0xffffffb098cf5000
+  Metadata: 0xffffffd7794c5000 - 0xffffffd7994c5000
+  Bitmaps : 0xffffffd7994c5000 - 0xffffffd79a0c5000
+  Extra   : 0 - 0
+
+last started kext at 4523017436: @filesystems.tmpfs	1 (addr 0xffffff80032a8000, size 40960)
+loaded kexts:
+@filesystems.tmpfs	1
+@filesystems.lifs	1
+@filesystems.hfs.kext	683.120.3
+@BootCache	40
+@!AFSCompression.!AFSCompressionTypeZlib	1.0.0
+@!AFSCompression.!AFSCompressionTypeDataless	1.0.0d1
+@private.KextAudit	1.0
+@filesystems.apfs	2332.140.13
+>!AACPIButtons	6.1
+>!AHPET	1.8
+>!ARTC	2.0.1
+>!ASMBIOS	2.1
+>!AAPIC	1.7
+@!ASystemPolicy	2.0.0
+@nke.applicationfirewall	406
+|IOKitRegistryCompatibility	1
+|EndpointSecurity	1
+@Dont_Steal_Mac_OS_X	7.0.0
+>!ADiskImages2	385.140.4
+@kec.!AEncryptedArchive	1
+>!ABSDKextStarter	3
+|IOSurface	372.5.4
+@filesystems.hfs.encodings.kext	1
+>!ASyntheticGame!C	12.6.1
+>usb.!UHostPacketFilter	1.0
+|IOUSB!F	900.4.2
+>!AXsanScheme	3
+>!AEFINVRAM	2.1
+>!AVirtIO	230.100.3
+|IOSerial!F	11
+|IOHID!F	2.0.0
+>!AEFIRuntime	2.1
+|IOTimeSync!F	1340.15
+|IOSkywalk!F	1.0
+>mDNSOffloadUserClient	1.0.1b8
+|IONetworking!F	3.4
+>DiskImages	493.0.0
+|IO!B!F	9.0.0
+|IOReport!F	47
+$quarantine	4
+$sandbox	300.0
+@kext.!AMatch	1.0.0d1
+>!ASSE	1.0
+>!ALockdownMode	1
+>!AKeyStore	2
+>!UTDM	556
+|IOUSBMass!SDriver	259.100.1
+|IOUSBHost!F	1.2
+>!UHostMergeProperties	1.2
+>usb.!UCommon	1.0
+>!ABusPower!C	1.0
+|IOSCSIBlockCommandsDevice	500.120.2
+|IOSCSIArchitectureModel!F	500.120.2
+>!AFDEKeyStore	28.30
+>!AEffaceable!S	1.0
+|IO!S!F	2.1
+>!ACyrus	1
+>!AMobileFileIntegrity	1.0.5
+$!AImage4	7.0.0
+@kext.CoreTrust	1
+>!ACredentialManager	1.0
+|CoreAnalytics!F	1
+>!ASEPManager	1.0.1
+>IOSlaveProcessor	1
+>!AACPIPlatform	6.1
+>!ASMC	3.1.9
+|IOPCI!F	2.9
+|IOACPI!F	1.4
+>watchdog	1
+@kec.pthread	1
+@kec.XrtHostedXnu	1
+@kec.Libm	1
+@kec.Compression	1.0
+@kec.corecrypto	14.0
+
+** In Memory Panic Stackshot Succeeded ** Bytes Traced 9713 (Uncompressed 26192) **
+SMCWDT::setWatchdogTimer ERROR: smcWriteKey failed (kSMCBadCommand)
+SMCWDT::setWatchdogTimer ERROR: smcWriteKey failed (kSMCBadCommand)
+SERIAL c0,      343 lines:
+AMFI: queried model name from device tree: BHYVE
+calling mpo_policy_init for AMFI
+Security policy loaded: Apple Mobile File Integrity (AMFI)
+AMFI: Booted in a VM
+calling mpo_policy_init for Sandbox
+Security policy loaded: Seatbelt sandbox policy (Sandbox)
+AMFI: unable to obtain local signing public key from AKS: e00002bc
+AMFI: developer mode is force enabled on this platform
+AMFI: finished: 1 1
+load_init_program: attempting to load /sbin/launchd
+AMFI: '/sbin/launchd' is adhoc signed.tformPolicy<1>: no registered daemon port
+AMFI: code signature validation failed.
+AMFI: When validating /sbin/launchd:
+mac_vnode_check_signature: /sbin/launchd: code signature validation failed fatally: When validating /sbin/launchd:
+validation of code signature failed through MACF policy: 1
+proc 1: load code signature error 4 for file "launchd"
+AMFI: hook..execve() killing init (pid 1): Attempt to execute completely unsigned code (must be at least ad-hoc signed).
+panic(cpu 3 caller 0xffffff8000910075): unexpected SIGKILL of launchd  with reason -- namespace 9 code 0x8 description none
+Backtrace (CPU 3), panicked thread: 0xffffffaa3274d0c8, Frame : Return Address
+Boot args: serial=3 delay_above_gb=1 nbuf=1024 lq_nslots=2 uvm.net=0 uvm.launchd=1 uvm.clock=1798172055534
+Panic diags file unavailable, panic occurred prior to initialization
+@kec.XrtHostedXnu	1
+@kec.Libm	1
+@kec.Compression	1.0
+@kec.corecrypto	14.0
+
+** In Memory Panic Stackshot Succeeded ** Bytes Traced 9713 (Uncompressed 26192) **
+SMCWDT::setWatchdogTimer ERROR: smcWriteKey failed (kSMCBadCommand)
+SMCWDT::setWatchdogTimer ERROR: smcWriteKey failed (kSMCBadCommand)
+ROW c2             7.04 7.20 7.13 | guest: start 6.609341 process-1 5.154501 init 5.435638 mounted 6.614013 services 6.628753 data 6.669535 agent start 6.670585 listen 6.676740 now 6.692389
+kcboot: UVM_VMM_SECURE=1: SIP on, code signing decided by AMFI, no network driver change; a base made without mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+GUEST c2 System Integrity Protection status: unknown (Custom Configuration).
+GUEST c2 serial=3 delay_above_gb=1 nbuf=1024 lq_nslots=2 uvm.net=0 uvm.launchd=1 uvm.clock=1798172065527
+GUEST c2 web after 60 tries: 000 0.014066
+GUEST c2    1 /sbin/launchd.apple    1 /usr/libexec/amfid    1 /usr/libexec/configd    1 /usr/local/uvm/uvm-init    1 /usr/sbin/mDNSResponder    1 /usr/sbin/mDNSResponderHelper 
+GUEST c2 /bin/sh: line 6:   710 Segmentation fault: 11  /private/tmp/e "changed program ran"
+GUEST c2 changed program status 139
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 10191 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- ${WEB:-${FIRST:-/bin/sh} -c true} > "$dir/ready.json" 2> "$dir/ready.err"
+ROW c800           - - - | guest: agent 
+kcboot: UVM_VMM_SECURE=1: SIP on, code signing decided by AMFI, no network driver change; a base made without mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: no __LINKEDIT in memory (16 ms)
+kcboot: 125 kexts left out (1 ms)
+last lines of c800:
+nitialization
+Hibernation exit count: 0
+
+System uptime in nanoseconds: 3111391896
+Last Sleep:           absolute           base_tsc          base_nano
+  Uptime  : 0x00000000ba4c6d69
+  Sleep   : 0x0000000000000000 0x0000000000000000 0x0000000000000000
+  Wake    : 0x0000000000000000 0x00000147c45b28b3 0x0000000000000000
+Compressor Info: 0% of compressed pages limit (OK) and 0% of segments limit (OK) with 0 swapfiles and OK swap space
+Zone info:
+  Zone map: 0xffffff800eb9b000 - 0xffffffa00eb9b000
+  . PGZ   : 0xffffff800eb9b000 - 0xffffff800f39c000
+  . VM    : 0xffffff800f39c000 - 0xffffff84dbf34000
+  . RO    : 0xffffff84dbf34000 - 0xffffff8675871000
+  . GEN0  : 0xffffff8675871000 - 0xffffff8b42409000
+  . GEN1  : 0xffffff8b42409000 - 0xffffff900efa2000
+  . GEN2  : 0xffffff900efa2000 - 0xffffff94dbb3b000
+  . GEN3  : 0xffffff94dbb3b000 - 0xffffff99a86d4000
+  . DATA  : 0xffffff99a86d4000 - 0xffffffa00eb9b000
+  Metadata: 0xffffffb01b801000 - 0xffffffb03b801000
+  Bitmaps : 0xffffffb03b801000 - 0xffffffb03c401000
+  Extra   : 0 - 0
+
+last started kext at 2639326438: @filesystems.tmpfs	1 (addr 0xffffff80032a8000, size 40960)
+loaded kexts:
+@filesystems.tmpfs	1
+@filesystems.lifs	1
+@filesystems.hfs.kext	683.120.3
+@BootCache	40
+@!AFSCompression.!AFSCompressionTypeZlib	1.0.0
+@!AFSCompression.!AFSCompressionTypeDataless	1.0.0d1
+@filesystems.apfs	2332.140.13
+@private.KextAudit	1.0
+>!AACPIButtons	6.1
+>!AHPET	1.8
+>!ARTC	2.0.1
+>!ASMBIOS	2.1
+>!AAPIC	1.7
+@!ASystemPolicy	2.0.0
+@nke.applicationfirewall	406
+|IOKitRegistryCompatibility	1
+|EndpointSecurity	1
+@Dont_Steal_Mac_OS_X	7.0.0
+>!ADiskImages2	385.140.4
+@kec.!AEncryptedArchive	1
+>!ABSDKextStarter	3
+|IOSurface	372.5.4
+@filesystems.hfs.encodings.kext	1
+>!ASyntheticGame!C	12.6.1
+>usb.!UHostPacketFilter	1.0
+|IOUSB!F	900.4.2
+>!AXsanScheme	3
+>!AVirtIO	230.100.3
+|IOSerial!F	11
+>!AEFINVRAM	2.1
+|IOHID!F	2.0.0
+>!AEFIRuntime	2.1
+|IOTimeSync!F	1340.15
+|IOSkywalk!F	1.0
+>mDNSOffloadUserClient	1.0.1b8
+|IONetworking!F	3.4
+>DiskImages	493.0.0
+|IO!B!F	9.0.0
+|IOReport!F	47
+$quarantine	4
+$sandbox	300.0
+@kext.!AMatch	1.0.0d1
+>!ASSE	1.0
+>!ALockdownMode	1
+>!AKeyStore	2
+>!UTDM	556
+|IOUSBMass!SDriver	259.100.1
+|IOUSBHost!F	1.2
+>!UHostMergeProperties	1.2
+>usb.!UCommon	1.0
+>!ABusPower!C	1.0
+|IOSCSIBlockCommandsDevice	500.120.2
+|IOSCSIArchitectureModel!F	500.120.2
+>!AFDEKeyStore	28.30
+>!AEffaceable!S	1.0
+|IO!S!F	2.1
+>!ACyrus	1
+>!AMobileFileIntegrity	1.0.5
+$!AImage4	7.0.0
+@kext.CoreTrust	1
+>!ACredentialManager	1.0
+|CoreAnalytics!F	1
+>!ASEPManager	1.0.1
+>IOSlaveProcessor	1
+>!AACPIPlatform	6.1
+>!ASMC	3.1.9
+|IOPCI!F	2.9
+|IOACPI!F	1.4
+>watchdog	1
+@kec.pthread	1
+@kec.XrtHostedXnu	1
+@kec.Libm	1
+@kec.Compression	1.0
+@kec.corecrypto	14.0
+
+** In Memory Panic Stackshot Succeeded ** Bytes Traced 9886 (Uncompressed 26704) **
+SMCWDT::setWatchdogTimer ERROR: smcWriteKey failed (kSMCBadCommand)
+SMCWDT::setWatchdogTimer ERROR: smcWriteKey failed (kSMCBadCommand)
+SERIAL c800,      344 lines:
+AMFI: queried model name from device tree: ACPI
+calling mpo_policy_init for AMFI
+Security policy loaded: Apple Mobile File Integrity (AMFI)
+AMFI: Booted in a VM
+calling mpo_policy_init for Sandbox
+Security policy loaded: Seatbelt sandbox policy (Sandbox)
+AMFI: unable to obtain local signing public key from AKS: e00002bc
+AMFI: developer mode is force enabled on this platform
+AMFI: finished: 1 1
+load_init_program: attempting to load /sbin/launchd
+AMFI: '/sbin/launchd' is adhoc signed.
+AMFI: code signature validation failed.
+AMFI: When validating /sbin/launchd:
+mac_vnode_check_signature: /sbin/launchd: code signature validation failed fatally: When validating /sbin/launchd:
+validation of code signature failed through MACF policy: 1
+proc 1: load code signature error 4 for file "launchd"
+AMFI: hook..execve() killing init (pid 1): Attempt to execute completely unsigned code (must be at least ad-hoc signed).
+panic(cpu 3 caller 0xffffff8000910075): unexpected SIGKILL of launchd  with reason -- namespace 9 code 0x8 description none
+Backtrace (CPU 3), panicked thread: 0xffffff8b424b50c8, Frame : Return Address
+Boot args: serial=3 delay_above_gb=1 nbuf=1024 lq_nslots=2 uvm.net=0 uvm.launchd=1 uvm.clock=1798172171651
+Panic diags file unavailable, panic occurred prior to initialization
+@kec.XrtHostedXnu	1
+@kec.Libm	1
+@kec.Compression	1.0
+@kec.corecrypto	14.0
+
+** In Memory Panic Stackshot Succeeded ** Bytes Traced 9886 (Uncompressed 26704) **
+SMCWDT::setWatchdogTimer ERROR: smcWriteKey failed (kSMCBadCommand)
+SMCWDT::setWatchdogTimer ERROR: smcWriteKey failed (kSMCBadCommand)
+ROW c802           3.90 4.05 4.00 | guest: start 3.562291 process-1 2.715462 init 2.884931 mounted 3.566487 services 3.579714 data 3.619154 agent start 3.620592 listen 3.626465 now 3.630781
+kcboot: UVM_VMM_SECURE=1: SIP on, code signing decided by AMFI, no network driver change; a base made without mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: no __LINKEDIT in memory (11 ms)
+kcboot: 125 kexts left out (5 ms)
+GUEST c802 System Integrity Protection status: unknown (Custom Configuration).
+GUEST c802 serial=3 delay_above_gb=1 nbuf=1024 lq_nslots=2 uvm.net=0 uvm.launchd=1 uvm.clock=1798172177273
+GUEST c802 web after 60 tries: 000 0.012716
+GUEST c802    1 /sbin/launchd.apple    1 /usr/libexec/amfid    1 /usr/libexec/configd    1 /usr/local/uvm/uvm-init    1 /usr/sbin/mDNSResponder    1 /usr/sbin/mDNSResponderHelper 
+GUEST c802 /bin/sh: line 6:   736 Segmentation fault: 11  /private/tmp/e "changed program ran"
+GUEST c802 changed program status 139
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 12838 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- ${WEB:-${FIRST:-/bin/sh} -c true} > "$dir/ready.json" 2> "$dir/ready.err"
+ROW d1             - - - | guest: agent 
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (15 ms)
+kcboot: 125 kexts left out (3 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+last lines of d1:
+itialization
+Hibernation exit count: 0
+
+System uptime in nanoseconds: 3167457106
+Last Sleep:           absolute           base_tsc          base_nano
+  Uptime  : 0x00000000be676787
+  Sleep   : 0x0000000000000000 0x0000000000000000 0x0000000000000000
+  Wake    : 0x0000000000000000 0x000001990c2d6d09 0x0000000000000000
+Compressor Info: 0% of compressed pages limit (OK) and 0% of segments limit (OK) with 0 swapfiles and OK swap space
+Zone info:
+  Zone map: 0xffffff8031a39000 - 0xffffffa031a39000
+  . PGZ   : 0xffffff8031a39000 - 0xffffff803223a000
+  . VM    : 0xffffff803223a000 - 0xffffff84fedd2000
+  . RO    : 0xffffff84fedd2000 - 0xffffff869870f000
+  . GEN0  : 0xffffff869870f000 - 0xffffff8b652a7000
+  . GEN1  : 0xffffff8b652a7000 - 0xffffff9031e40000
+  . GEN2  : 0xffffff9031e40000 - 0xffffff94fe9d9000
+  . GEN3  : 0xffffff94fe9d9000 - 0xffffff99cb572000
+  . DATA  : 0xffffff99cb572000 - 0xffffffa031a39000
+  Metadata: 0xffffff800ce29000 - 0xffffff802ce29000
+  Bitmaps : 0xffffff802ce29000 - 0xffffff802da29000
+  Extra   : 0 - 0
+
+last started kext at 2709033093: @filesystems.tmpfs	1 (addr 0xffffff80032a8000, size 40960)
+loaded kexts:
+@filesystems.tmpfs	1
+@filesystems.lifs	1
+@filesystems.hfs.kext	683.120.3
+@BootCache	40
+@!AFSCompression.!AFSCompressionTypeZlib	1.0.0
+@!AFSCompression.!AFSCompressionTypeDataless	1.0.0d1
+@filesystems.apfs	2332.140.13
+@private.KextAudit	1.0
+>!AACPIButtons	6.1
+>!AHPET	1.8
+>!ARTC	2.0.1
+>!ASMBIOS	2.1
+>!AAPIC	1.7
+@!ASystemPolicy	2.0.0
+@nke.applicationfirewall	406
+|IOKitRegistryCompatibility	1
+|EndpointSecurity	1
+@Dont_Steal_Mac_OS_X	7.0.0
+>!ADiskImages2	385.140.4
+@kec.!AEncryptedArchive	1
+>!ABSDKextStarter	3
+|IOSurface	372.5.4
+@filesystems.hfs.encodings.kext	1
+>!ASyntheticGame!C	12.6.1
+>usb.!UHostPacketFilter	1.0
+|IOUSB!F	900.4.2
+>!AXsanScheme	3
+>!AVirtIO	230.100.3
+|IOSerial!F	11
+>!AEFINVRAM	2.1
+>!AEFIRuntime	2.1
+|IOHID!F	2.0.0
+|IOTimeSync!F	1340.15
+|IOSkywalk!F	1.0
+>mDNSOffloadUserClient	1.0.1b8
+|IONetworking!F	3.4
+>DiskImages	493.0.0
+|IO!B!F	9.0.0
+|IOReport!F	47
+$quarantine	4
+$sandbox	300.0
+@kext.!AMatch	1.0.0d1
+>!ASSE	1.0
+>!ALockdownMode	1
+>!AKeyStore	2
+>!UTDM	556
+|IOUSBMass!SDriver	259.100.1
+|IOUSBHost!F	1.2
+>!UHostMergeProperties	1.2
+>usb.!UCommon	1.0
+>!ABusPower!C	1.0
+|IOSCSIBlockCommandsDevice	500.120.2
+|IOSCSIArchitectureModel!F	500.120.2
+>!AFDEKeyStore	28.30
+>!AEffaceable!S	1.0
+|IO!S!F	2.1
+>!ACyrus	1
+>!AMobileFileIntegrity	1.0.5
+$!AImage4	7.0.0
+@kext.CoreTrust	1
+>!ACredentialManager	1.0
+|CoreAnalytics!F	1
+>!ASEPManager	1.0.1
+>IOSlaveProcessor	1
+>!AACPIPlatform	6.1
+>!ASMC	3.1.9
+|IOPCI!F	2.9
+|IOACPI!F	1.4
+>watchdog	1
+@kec.pthread	1
+@kec.XrtHostedXnu	1
+@kec.Libm	1
+@kec.Compression	1.0
+@kec.corecrypto	14.0
+
+** In Memory Panic Stackshot Succeeded ** Bytes Traced 10720 (Uncompressed 29472) **
+SMCWDT::setWatchdogTimer ERROR: smcWriteKey failed (kSMCBadCommand)
+SMCWDT::setWatchdogTimer ERROR: smcWriteKey failed (kSMCBadCommand)
+SERIAL d1,      345 lines:
+AMFI: queried model name from device tree: ACPI
+calling mpo_policy_init for AMFI
+Security policy loaded: Apple Mobile File Integrity (AMFI)
+AMFI: Booted in a VM
+calling mpo_policy_init for Sandbox
+Security policy loaded: Seatbelt sandbox policy (Sandbox)
+AMFI: unable to obtain local signing public key from AKS: e00002bc
+AMFI: developer mode is force enabled on this platform
+AMFI: finished: 1 1
+load_init_program: attempting to load /sbin/launchd
+AMFI: '/sbin/launchd' is adhoc signed.
+AMFI: code signature validation failed.
+AMFI: When validating /sbin/launchd:
+mac_vnode_check_signature: /sbin/launchd: code signature validation failed fatally: When validating /sbin/launchd:
+validation of code signature failed through MACF policy: 1
+proc 1: load code signature error 4 for file "launchd"
+AMFI: hook..execve() killing init (pid 1): Attempt to execute completely unsigned code (must be at least ad-hoc signed).
+panic(cpu 2 caller 0xffffff8000910075): unexpected SIGKILL of launchd  with reason -- namespace 9 code 0x8 description none
+Backtrace (CPU 2), panicked thread: 0xffffff9031d97598, Frame : Return Address
+Panic diags file unavailable, panic occurred prior to initialization
+@kec.XrtHostedXnu	1
+@kec.Libm	1
+@kec.Compression	1.0
+@kec.corecrypto	14.0
+
+** In Memory Panic Stackshot Succeeded ** Bytes Traced 10720 (Uncompressed 29472) **
+SMCWDT::setWatchdogTimer ERROR: smcWriteKey failed (kSMCBadCommand)
+SMCWDT::setWatchdogTimer ERROR: smcWriteKey failed (kSMCBadCommand)
+[exit 1 after 377 s]
