@@ -1,0 +1,14 @@
+== 24
+ROW tag                fw kernel  load1  ready    cmd
+layer: actions runner 2.339.1
+layer: git 2.39.5 from the Command Line Tools
+layer: 16 programs and libraries signed ad hoc
+layer: 321M
+mkdisk: /Users/runner/work/macos-uvm/macos-uvm/out/layer.cdr, 4g
+ROW runner-a            -      -      -   6.19   6.29 | guest: start 5.129722 process-1 4.323963 init 4.473468 mounted 5.140337 services 5.155404 data 5.247363 net 5.576 disk 5.352  start 5.26 listen 5.27 now 5.28 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent net dns TRIM=1 BOOT_ARGS=serial=0 amfi_get_out_of_my_way=1 KEEP=securityd$|trustd|dirhelper
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 280 s
+curl: (22) The requested URL returned error: 403
+the one-time registration was refused
+[exit 1 after 401 s]
