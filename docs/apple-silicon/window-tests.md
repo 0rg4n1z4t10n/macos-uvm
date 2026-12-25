@@ -1,6 +1,6 @@
 # End-to-end tests for VM apps in Mac windows
 
-Collected from Pedro's tests of boot test 0.0.11 on an Apple M5 Max (macOS 26.7.2, guest 27.3.1, 2026-12-25).
+Collected from the owner's tests of boot test 0.0.11 on an Apple M5 Max (macOS 26.7.2, guest 27.3.1, 2026-12-25).
 The logs, screenshots and photos are kept outside the repository.
 
 Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The last column holds what a later build changed, or is meant to change until it has been run. "Cause" says whether it is confirmed or suspected.

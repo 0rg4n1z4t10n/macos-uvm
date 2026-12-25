@@ -2,7 +2,7 @@
 
 ## Boot test 0.0.11: Terminal in a window of the Mac
 
-Pedro's M5 Max, macOS 26.7.2, 2026-12-25, by hand, a handful of starts.
+The owner's M5 Max, macOS 26.7.2, 2026-12-25, by hand, a handful of starts.
 
 - **Terminal shows, takes typing and runs commands.** Its window opens at 2.7 s and stays black until 31.3 to 31.5 s, the same in every start and
   whether or not he clicks or types.
@@ -13,7 +13,7 @@ Pedro's M5 Max, macOS 26.7.2, 2026-12-25, by hand, a handful of starts.
 
 ## Boot tests 0.0.8 and 0.0.9: windows, and the first command at once
 
-Pedro's M5 Max, macOS 26.7.2, 2026-12-25, both in **low power mode**, so not comparable with 0.0.7 below. Same guest. Medians of five starts,
+The owner's M5 Max, macOS 26.7.2, 2026-12-25, both in **low power mode**, so not comparable with 0.0.7 below. Same guest. Medians of five starts,
 milliseconds from the start of our tool.
 
 | Start | 0.0.8: agent ready, command | 0.0.9: agent ready, command | 0.0.9: web answer, https |
@@ -37,7 +37,7 @@ milliseconds from the start of our tool.
 
 ## Boot test 0.0.7: the real base, with network and layers
 
-Pedro's M5 Max, macOS 26.7.2, 2026-12-25, high power mode. Guest: Apple's recovery system 27.3.1 as the base, our first process, 4
+The owner's M5 Max, macOS 26.7.2, 2026-12-25, high power mode. Guest: Apple's recovery system 27.3.1 as the base, our first process, 4
 processors, 4 GB. Milliseconds from the start of our tool, lowest to highest of five starts.
 
 | Start | Kernel entered | Agent ready | First command answered | First web answer | First https answer |
@@ -61,7 +61,7 @@ processors, 4 GB. Milliseconds from the start of our tool, lowest to highest of 
 
 ## Boot test 0.0.6: our first process answers a command
 
-Pedro's M5 Max, macOS 26.7.2, 2026-12-24. Same guest, with our own first process in front of Apple's launchd. Milliseconds from the start
+The owner's M5 Max, macOS 26.7.2, 2026-12-24. Same guest, with our own first process in front of Apple's launchd. Milliseconds from the start
 of our tool, five starts each, no network and no real disk.
 
 | Start | Kernel entered | First program | Agent ready | First command answered |
@@ -109,7 +109,7 @@ one.
 
 ## Boot test 0.0.5
 
-Boot test 0.0.5 on Pedro's Mac, 2026-12-24: M5 Max, 128 GB, macOS 26.7.2. Guest: Apple's kernel from macOS 27.3.1 with recovery's RAM
+Boot test 0.0.5 on the owner's Mac, 2026-12-24: M5 Max, macOS 26.7.2. Guest: Apple's kernel from macOS 27.3.1 with recovery's RAM
 disk. "First program" is the first instruction of macOS's own launchd. No command of ours ran in the guest yet.
 
 | Milliseconds, 4 processors, 4 GB | On battery, low power mode | Plugged in, high power mode |

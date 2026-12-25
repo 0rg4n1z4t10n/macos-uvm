@@ -93,7 +93,7 @@ https://raw.githubusercontent.com/tmc/apple/main/private/virtualization/
 - **[V] The service's refusal message:** "FATAL: Unable to create a virtual machine with restricted devices." khronokernel (above)
 - **boot-args from the host:** the setter exists, and MacVisor ships it (`mvz nvram <vm> set <name> <value>`), but its docs say
   "`nvram` doesn't work on macOS 27. Set boot-args in recoveryOS instead", host or guest not stated.
-  https://scaleninja.com/docs/macvisor/cli/ [V]. So it plausibly works on Pedro's 26.7.2 host [I]. Without `sip3` in the guest's
+  https://scaleninja.com/docs/macvisor/cli/ [V]. So it plausibly works on the owner's 26.7.2 host [I]. Without `sip3` in the guest's
   LocalPolicy, iBoot still filters what it passes on [V, Apple]; `bputil --disable-boot-args-restriction` in the guest's
   recovery sets it [V for the command, khronokernel; in a VM, I].
 
@@ -153,7 +153,7 @@ https://raw.githubusercontent.com/tmc/apple/main/private/virtualization/
   https://joshuawarren.com/blog/macos-27-gpu-vm-t3-code-omarchy-apple-silicon/ . reims-vgpu's docs: SSH 9-10 s on Linux hosts.
 - [I] 2.22 s for the firmware is unoptimised (412 small reads, LZFSE). A VMM that maps a pre-unpacked, pre-patched kernel collection and enters it directly
   should cost tens of ms, as vphone-hv's 36 ms does. Licence note: Ambrosia is GPL/LGPL, QEMU GPL-2.0; reuse in our PKG means honouring those.
-- [I] Apple's macOS licence terms and the two-VM allowance apply whatever VMM is used; whether non-Apple firmware sits within them is Pedro's call.
+- [I] Apple's macOS licence terms and the two-VM allowance apply whatever VMM is used; whether non-Apple firmware sits within them is the owner's call.
 
 ## Open questions only a test on a Mac can answer
 

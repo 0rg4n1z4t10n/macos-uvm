@@ -150,7 +150,7 @@ Sources: https://github.com/kido-sh/kido (`vmm/kido-vmm.m`, `internal/runtime/vz
   own XNU should look for the same `waitQuiet`/IORTC waits.
 - **[V]** PID 1 is open launchd-842; agent on TCP port 1023 over vmnet, not vsock.
 - **[V]** Speed: README "a single `kido run` takes under a second"; site "< 1s" for boot, `sw_vers` and exit. **No per-stage times
-  published.** Release 0.6.0: snapshot 138 ms and fork 265 ms on an M5 Max, but that is saved state, which Pedro ruled out.
+  published.** Release 0.6.0: snapshot 138 ms and fork 265 ms on an M5 Max, but that is saved state, which the owner ruled out.
 - **[V]** Hard limit: "Apple's own binaries don't run because they target arm64e." So no Xcode, codesign or Simulator.
 - **Reuse:** loader BSD-3-Clause, kido files Apache-2.0, Apple parts APSL-2.0. Its corecrypto is an unaudited fork.
 

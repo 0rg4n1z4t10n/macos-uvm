@@ -59,7 +59,7 @@ https://github.com/blacktop/darwin-xnu-build (README.md, build.sh)
   stand-in. JJTech0130 said in the same issue that "you can boot a patched kernelcache with `kmutil configure-boot`".
   https://github.com/utmapp/UTM/issues/4026
 - [V] auxKC does work after patching AVPBooter (host SIP + authenticated-root off), LLB, iBoot and kernelcache: macOS 12-15, 26,
-  and 27.0-27.2.1 confirmed Oct/Nov 2026. Needs the host's protection off: **not acceptable on Pedro's Mac [I]**.
+  and 27.0-27.2.1 confirmed Oct/Nov 2026. Needs the host's protection off: **not acceptable on the owner's Mac [I]**.
   https://gist.github.com/steven-michaud/fda019a4ae2df3a9295409053a53a65c , https://github.com/openzfsonosx/vz-kext-loader
 - [V] Apple DTS (Kevin Elliott, Sep-Oct 2025, bare metal): no need to build XNU, the KDK already holds development kernels; versions
   must match exactly. Booted on M2 with 15.6. On newest hardware the *development* kernel panics or loops (M5 Pro 26.3.1, M6

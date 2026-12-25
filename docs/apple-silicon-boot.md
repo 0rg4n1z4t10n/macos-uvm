@@ -120,9 +120,9 @@ Details: [limits-and-licences.md](apple-silicon/limits-and-licences.md)
 
 ## Decisions
 
-These are Pedro's.
+These are the owner's.
 
-1. **Changing Apple's kernel in memory: accepted by Pedro on 2026-12-24.** Route 1 changes 19 instructions in the guest's memory
+1. **Changing Apple's kernel in memory: accepted by the owner on 2026-12-24.** Route 1 changes 19 instructions in the guest's memory
    and nothing on disk. The macOS licence says closed parts may not be modified [V].
 2. **Public images.** Both macOS licences forbid redistributing macOS, and Xcode's forbids hosting it [V]. An image on GHCR
    that contains either conflicts with that on its face [I]. A manifest that fetches macOS from Apple on the user's Mac doesn't.

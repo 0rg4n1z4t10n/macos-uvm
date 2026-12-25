@@ -68,7 +68,7 @@ XNU = https://raw.githubusercontent.com/apple-oss-distributions/xnu/main/ (store
 - [V] Usual recipe: `csrutil disable`, `csrutil authenticated-root disable`, mount the system volume elsewhere, edit, `bless --mount M --bootefi --create-snapshot`;
   undo with `--last-sealed-snapshot`. FileVault must be off [M].
 - [V] Not possible under unpatched VZ: own kernel collections (`bputil`/`kmutil` can't reach the SEP). Published way round patches AVPBooter, iBoot stage 2 and the kernelcache
-  (https://gist.github.com/steven-michaud/fda019a4ae2df3a9295409053a53a65c), with the AVPBooter part needing **host** SIP and SSV off. Not acceptable on Pedro's Mac.
+  (https://gist.github.com/steven-michaud/fda019a4ae2df3a9295409053a53a65c), with the AVPBooter part needing **host** SIP and SSV off. Not acceptable on the owner's Mac.
 - **Offline editing:** [V] Data volume yes: vz-macos mounts it from the host and writes a LaunchDaemon, script and `.AppleSetupDone` before first boot (https://pkg.go.dev/github.com/tmc/vz-macos);
   plists must be root:wheel. [I] System volume can be edited offline too, but a host-made snapshot must be the one iBoot boots; with our own monitor we name the root ourselves.
 - **Modified BaseSystem:** [V] with `CSR_ALLOW_ANY_RECOVERY_OS` in the SIP flags a RELEASE kernel sets `skip_signature_check` and will also try `arm64eBaseSystem.rooted.dmg` before the normal one

@@ -52,7 +52,7 @@ What stopped the kernel, in order, is in [direct-boot-notes.md](direct-boot-note
 
 ### Protection that is off for speed, and how to get it back
 
-Pedro's rule from 25 December: speed first, also where that turns protection off, as long as each change can be taken back and is written
+The owner's rule from 25 December: speed first, also where that turns protection off, as long as each change can be taken back and is written
 down. `uvm-start` has one setting for each. `UVM_VMM_SECURE=1` takes back all of them, as on Intel, for workloads that need them. What it
 costs in time is one line of the next report. Nothing here changes a file of Apple's.
 
@@ -110,7 +110,7 @@ again with new values, so the ten waits stay.
 | Choice | Why | State |
 |---|---|---|
 | Apple's recovery system as the base | It comes with the restore image we already use, is made to run without a login, and holds the shell, network tools, the library cache, WebKit and a small browser of its own. The restore RAM disk used before has none of the last three | Answers commands under emulation |
-| Decrypted with the key Apple's key service hands out | The recovery system for virtual machines is encrypted. Its header names Apple's public key service, and macOS's own `aea` tool decrypts it. Nothing is worked around, and each Mac does it for itself | Works on GitHub's Macs. Pedro was told |
+| Decrypted with the key Apple's key service hands out | The recovery system for virtual machines is encrypted. Its header names Apple's public key service, and macOS's own `aea` tool decrypts it. Nothing is worked around, and each Mac does it for itself | Works on GitHub's Macs. The owner was told |
 | Written anew as one HFS+ volume | The kernel mounts it without APFS's containers and snapshots. We leave out drivers for real Macs, and the same input gives the same bytes | As on Intel |
 | Our two programs in the trust cache | The kernel runs only programs it knows before Apple's signature service is up. The list is ours to extend because we load it | Measured on a Mac for the first process |
 | `uvm-net` signed with Apple's network entitlement | macOS lets only entitled programs name a network card. The trust cache makes the kernel accept the entitlement, so no kernel change is needed. The Intel route changes a string in the driver | Under emulation: `en0` is there |
@@ -156,7 +156,7 @@ again with new values, so the ten waits stay.
 | `has-xart` and `ean-storage-present` are taken out of the device tree. `+key-storage` keeps them | They promise a storage for keys that this machine doesn't have. The key store's driver waits for it without end, `containermanagerd` waits for the driver, and each app in a sandbox (Web Browser, Safari) for that | In boot test 0.0.10, with and without |
 | The guest's pointer becomes the Mac's own cursor over the window, and its place is counted from where the window really is | Two pointers showed. The Mac keeps windows below its menu bar, so a window can be lower than in the guest | In boot test 0.0.12 |
 | A window that turns black keeps its last good picture for up to 3 s | The guest's window server draws a window black while it closes | In boot test 0.0.12 |
-| The Mac's program stays in the Dock for as long as the guest's app runs. A click on its icon asks the app for a window, Quit asks the app to quit, a second Quit after 3 s ends the VM | Pedro's rule: "we shouldn't change any application behavior". The app decides whether it ends with its last window | On a real Mac in 0.0.13. The guest refuses the event for the click with error -600, so the request falls back to Cmd+N |
+| The Mac's program stays in the Dock for as long as the guest's app runs. A click on its icon asks the app for a window, Quit asks the app to quit, a second Quit after 3 s ends the VM | The owner's rule: "we shouldn't change any application behavior". The app decides whether it ends with its last window | On a real Mac in 0.0.13. The guest refuses the event for the click with error -600, so the request falls back to Cmd+N |
 | The name in the Dock comes from a small app folder beside the disks, such as `Terminal.app`, with a copy of our program | The Dock reads the name from the folder of the running program, and setting it later has no effect | On a real Mac in 0.0.13 |
 | Name and icon in the Dock come from the app in the guest at run time | Apple's icons don't go into our app | In boot test 0.0.12 |
 | The guest's window server is told to use the dark look (`SLSSetAppearanceThemeLegacy(1)`, by `uvm-window --ready`) before the first app starts | Recovery has the drawings of the dark look only (`SystemAppearance.bundle` without `Aqua`, `VibrantLight` and `FauxVibrantLight`), but programs get the light one. Then windows have no backgrounds, title bars no color, and a new tab ends Terminal. The setting `AppleInterfaceStyle` has no effect there. The light look needs those files from a full system; a user's Mac has them, so a base made from the Mac's own system can use either | On a real Mac in 0.0.14: title bars and new tabs of Terminal are right |
@@ -166,7 +166,7 @@ again with new values, so the ten waits stay.
 
 ## Remote session
 
-For trying things in the test VM on Pedro's Mac without a new build for each question. Only in the test app, never in uvm.
+For trying things in the test VM on the owner's Mac without a new build for each question. Only in the test app, never in uvm.
 
 | Choice | Why | State |
 |---|---|---|

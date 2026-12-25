@@ -1,6 +1,6 @@
 # Getting to 1 s on a physical Apple silicon Mac
 
-Pedro's target of 2026-12-24: 1 s on bare metal. The end point is a first command answered inside the guest. **First results are in
+The owner's target of 2026-12-24: 1 s on bare metal. The end point is a first command answered inside the guest. **First results are in
 [measured.md](measured.md): 200 ms from the start of our tool to macOS's first program**, on an M5 Max that is plugged in. The two rows
 after that are still an estimate.
 
