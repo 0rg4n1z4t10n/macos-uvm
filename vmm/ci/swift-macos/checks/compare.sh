@@ -11,4 +11,5 @@ swiftc -swift-version 5 -D OURS_ON_LINUX -I . "$here/main.swift" Small.o -lFound
 swiftc -swift-version 5 "$here/main.swift" -o real
 ./ours > ours.txt || echo "ours ended with $?"
 ./real > real.txt || echo "the real one ended with $?"
-diff real.txt ours.txt && echo "all $(wc -l < ours.txt) lines alike"
+{ diff real.txt ours.txt && echo "all $(wc -l < ours.txt) lines alike"; } || true
+swiftc -swift-version 5 -D ALL_ON_LINUX "$here/main.swift" -o all && "$here/run.sh" ./all | tail -n +"$(($(wc -l < real.txt) + 1))"

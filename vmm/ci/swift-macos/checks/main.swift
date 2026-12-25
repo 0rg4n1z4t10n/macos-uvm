@@ -4,8 +4,10 @@ import Small
 #else
 import Foundation
 #endif
+#if ALL_ON_LINUX
+import FoundationNetworking
+#endif
 #if os(macOS)
-import Compression
 import Darwin
 #else
 import Glibc
@@ -100,7 +102,7 @@ let file = URL(fileURLWithPath: "/tmp/a b/../c.tar.gz")
 show("file url", [file.absoluteString, file.path, file.standardizedFileURL.path, file.deletingLastPathComponent().path, file.deletingPathExtension().lastPathComponent, file.appendingPathComponent("d/e").path, file.appendingPathExtension("z").path])
 show("file url from a base", URL(fileURLWithPath: "../x", relativeTo: URL(fileURLWithPath: "/a/b/", isDirectory: true)).standardizedFileURL.path)
 
-#if os(macOS)
+#if os(macOS) || ALL_ON_LINUX
 let fm = FileManager.default, work = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 try? fm.removeItem(at: work)
 try fm.createDirectory(at: work.appendingPathComponent("sub/deep"), withIntermediateDirectories: true)
