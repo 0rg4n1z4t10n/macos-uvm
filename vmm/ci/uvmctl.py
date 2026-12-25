@@ -14,6 +14,7 @@ Transports:
 
 Commands:
   ping [-n COUNT]                     the agent's information, and the round trip time
+  shutdown                            tell the guest to halt; it does so after the answer
   exec [-i] [-t] [-u USER] [-w DIR] [-e K=V]... [--timeout SECONDS] -- ARGV...
                                       -i passes standard input, -t gives the command a
                                       terminal. Exits with the command's exit code
@@ -481,18 +482,18 @@ def request(op, **fields):
     return r
 
 
-def ping(ep, timeout=CONNECT_TIMEOUT):
+def ping(ep, timeout=CONNECT_TIMEOUT, op="ping"):
     deadline = after(timeout)
     conn = ep.connect(deadline)
     try:
-        conn.send(REQUEST, request("ping"), deadline)
+        conn.send(REQUEST, request(op), deadline)
         got = conn.recv(deadline)
         if not got:
             raise Closed(getattr(conn, "why", None) or "nobody is listening in the guest (connection closed without an answer)")
         if got[0] == ERROR:
             raise AgentError(got[1].decode("utf-8", "replace"))
         if got[0] != RESPONSE:
-            raise Failure("unexpected answer to a ping (frame type %d)" % got[0])
+            raise Failure("unexpected answer to a %s (frame type %d)" % (op, got[0]))
         return json.loads(got[1])
     finally:
         conn.close()
@@ -802,6 +803,11 @@ def cmd_ping(ep, a):
     return 0
 
 
+def cmd_shutdown(ep, a):
+    ping(ep, op="shutdown")
+    return 0
+
+
 def cmd_exec(ep, a):
     env = {}
     for item in a.env:
@@ -999,6 +1005,7 @@ def main(args):
     sub = ap.add_subparsers(dest="command", required=True)
     p = sub.add_parser("ping")
     p.add_argument("-n", "--count", type=int, default=1)
+    sub.add_parser("shutdown")
     p = sub.add_parser("exec")
     p.add_argument("-i", "--interactive", action="store_true")
     p.add_argument("-t", "--tty", action="store_true")
@@ -1053,7 +1060,7 @@ def main(args):
         else:
             ep = endpoint(a)
         try:
-            return {"ping": cmd_ping, "exec": cmd_exec, "put": cmd_put, "get": cmd_get,
+            return {"ping": cmd_ping, "shutdown": cmd_shutdown, "exec": cmd_exec, "put": cmd_put, "get": cmd_get,
                     "proxy": cmd_proxy}[a.command](ep, a)
         finally:
             if getattr(ep, "skipped", 0):

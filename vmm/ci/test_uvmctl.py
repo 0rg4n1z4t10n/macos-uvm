@@ -38,6 +38,8 @@ class FakeAgent:
         r = json.loads(got[1])
         if r["op"] == "ping":
             return send(10, json.dumps({"version": 1, "osVersion": "fake", "hostname": "fake"}).encode())
+        if r["op"] == "shutdown":
+            return send(10, b"{}")
         if r["op"] != "exec":
             return send(8, b"unknown operation")
         argv = r["argv"] or ["/bin/sh"]
@@ -334,6 +336,10 @@ class Operations:
         lines = r.stdout.splitlines()
         self.assertEqual(len(lines), 3)
         self.assertEqual(json.loads(lines[0].rsplit(b" ", 2)[0])["version"], 1)
+
+    def test_shutdown(self):
+        r = self.tool("shutdown")
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (0, b"", b""))
 
     def test_streams_and_status(self):
         r = self.tool("exec", "-e", "A=b c", "-w", "/usr", "--", "/bin/sh", "-c", 'echo "$A"; pwd; echo bad >&2; exit 7')
