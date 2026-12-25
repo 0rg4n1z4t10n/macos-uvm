@@ -1,0 +1,4 @@
+18:30:50 vm-down: done
+18:30:51 vm-down: done
+18:30:51 vm-up: preparing
+18:31:56 vm-down: done
