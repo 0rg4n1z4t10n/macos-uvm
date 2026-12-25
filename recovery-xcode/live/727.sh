@@ -1,7 +1,6 @@
-# A new VM with that disk: iOS finds its apps where its database has them. The iPhone's start, what backboardd waits on (the UI test's message to it isn't taken), both tests, signing by certificate name.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down > /dev/null 2>&1; cp -c warm.dmg work.dmg; simvm > /dev/null || { savelogs 727; exit 1; }
-g -t 1100 "WAIT=900 /usr/local/uvm/simboot.sh" > log/boot727.txt; grep -E "^boot|where the time" -A40 log/boot727.txt | grep -v "^PNG\|Detected" | cut -c1-150; ctl get /uvm/tmp/shot.png log/shot727.png
-put "$X"/guest/{app,stuck,stacks,sign}.sh; g -t 400 "/tmp/stacks.sh backboardd" > log/backboardd727.txt; wc -l log/backboardd727.txt; grep -E "Thread_|AX|Accessib|Audio|mach_msg2_trap|semaphore|xpc" log/backboardd727.txt | head -90
-for t in test uitest; do g -t 600 "/tmp/app.sh $t"; ctl get "/uvm/work/$t.log" "log/$t-727.log"; done; savelogs 727
-g -t 300 "/tmp/sign.sh certificate"
+#now
+# Does the iPhone's disk made on the Mac hold iOS's app database? And the Mac's own copy of that iPhone?
+cd "$OUT" || exit; m=$(mktemp -d); d=$(hdiutil attach -readonly -nobrowse -mountpoint "$m" fresh.dmg | awk 'NR==1 {print $1}')
+sudo find "$m/root" -path "*db/lsd*" -exec ls -ldT {} +; hdiutil detach "$d" > /dev/null
+sudo find ~/Library/Developer/CoreSimulator/Devices -path "*db/lsd*" -exec ls -ldT {} +
+sudo find ~/Library/Developer/CoreSimulator/Devices -name "*.csstore" -exec ls -ldT {} +; sudo find /private/var/folders -name "*LaunchServices*csstore*" 2> /dev/null | head

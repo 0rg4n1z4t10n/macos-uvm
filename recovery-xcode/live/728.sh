@@ -1,12 +1,7 @@
-# Full builds as a layer again: recovery's own boot disk, and a layer that stands in for /System/Library. If the VM falls silent, once more with the kernel's messages.
+# A new VM with that disk: iOS finds its apps where its database has them. The iPhone's start, what backboardd waits on (the UI test's message to it isn't taken), both tests, signing by certificate name.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down > /dev/null 2>&1; DEMAND=1 REST=1 "$T/mkmap.sh" rest cache jobs files 2>&1 | tail -1 | cut -c1-200; DEMAND=1 "$T/mkmap.sh" syslib syslib cache jobs files 2>&1 | tail -1 | cut -c1-200
-export BOOT=rest SYSLIB=syslib; cp -c warm.dmg work.dmg
-if simvm; then
-  g "mount | grep -E 'System/Library|uvmsyslib'; cat /var/run/uvm-layers/*; sysctl vm.shared_region_pivot; launchctl list | wc -l"
-  g -t 600 "/usr/local/uvm/app.sh device"; savelogs 728; exit
-fi
-down; export BOOT_ARGS="serial=3 delay_above_gb=1 nbuf=2048 max_valid_dma_addr=512 -v"
-once rest syslib/disk.map:ro xcode/disk.map:ro "$("$T/runtimedisk.sh"):ro" work.dmg
-for c in 'mount | cut -c1-120' 'cat /var/run/uvm-disks.log /var/run/uvm-layers/*' 'ls /System/Library/dyld | head -4' 'ls -l /uvm; ps ax | head -30'; do echo "-- $c"; g -t 20 "$c" 2>&1; done
-sudo cat vm/serial.log > log/728-serial.log; tail -c 5000 log/728-serial.log | cut -c1-220; sudo grep -v "bad offset\|msr" vm/vmm.err | tail -5; down
+down > /dev/null 2>&1; cp -c warm.dmg work.dmg; simvm > /dev/null || { savelogs 728; exit 1; }
+g -t 1100 "WAIT=900 /usr/local/uvm/simboot.sh" > log/boot728.txt; grep -E "^boot|where the time" -A40 log/boot728.txt | grep -v "^PNG\|Detected" | cut -c1-150; ctl get /uvm/tmp/shot.png log/shot728.png
+put "$X"/guest/{app,stuck,stacks,sign}.sh; g -t 400 "/tmp/stacks.sh backboardd" > log/backboardd728.txt; wc -l log/backboardd728.txt; grep -E "Thread_|AX|Accessib|Audio|mach_msg2_trap|semaphore|xpc" log/backboardd728.txt | head -90
+for t in test uitest; do g -t 600 "/tmp/app.sh $t"; ctl get "/uvm/work/$t.log" "log/$t-728.log"; done; savelogs 728
+g -t 300 "/tmp/sign.sh certificate"
