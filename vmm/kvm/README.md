@@ -84,6 +84,21 @@ the `handover-*` checks read what is there the way XNU does: boot_args, the EFI 
 machine's ID, the ACPI and SMBIOS tables, a disk in memory, the empty settings store, and that all memory marked free
 is zero, which `uvm-fresh-memory` promises.
 
+`ring3-instructions` (last, always on) checks that a program in ring 3 cannot end the VM with one instruction, since
+jobs from strangers run in these VMs. It maps a code and a stack page for ring 3, enters it with `iretq` once per
+instruction and prints a `ring3` line with what came back: `vmcall`, `cpuid`, `rdmsr`, `wrmsr`, `in`, `out`, `hlt`,
+`monitor`, `mwait`, `xsetbv`, `invd`, `wbinvd`, the VMX instructions, `getsec`, `rdpmc`, `rdtsc`, `rdtscp` and `int3`.
+Each must give what the CPU gives outside a VM (`#GP(0)` or `#UD`, `#BP` for `int3`, nothing for `cpuid`, `rdtsc` and
+`rdtscp`), with CR4.TSD and CR4.PCE clear (so `rdtsc` runs and `rdpmc` faults) and CR4.OSXSAVE set where the CPU has
+XSAVE (so `xsetbv` gives `#GP`, not `#UD`). Two exceptions: `vmcall` always goes to the hypervisor, which may answer
+`#UD` or `#GP`, and `rdtscp` may give `#UD` where CPUID hides it. If the VM ends on one, `testkernel.sh` names it.
+Under KVM, KVM answers `vmcall` itself (`#GP(0)` from `kvm_amd` under `local-kvm.sh`; KVM's hypercall code puts -1 in
+rax for ring 3, which the check also takes) and never passes it or the VMX instructions to uvm-vmm, so a KVM run
+checks the test and the port, not the macOS path, where Hypervisor.framework hands every `vmcall` and VMX instruction
+from any ring to uvm-vmm. That needs a run of the same kernel on a Mac with the macOS uvm-vmm-core (`-b uvm`; `-d` is
+the `kcboot` start, not a Mac switch, and the kernel has to be built on Linux, since the script calls GNU `ld` and
+`objcopy`).
+
 If the VMM stops the guest, the last `run` or `form` line names what it was at.
 CI runs it on QEMU with KVM as well, to tell a wrong check from a wrong VMM.
 

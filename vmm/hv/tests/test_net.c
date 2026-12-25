@@ -183,6 +183,45 @@ test_host_refuses(void)
 }
 #endif
 
+#ifdef NET_VMNET
+/* Many connections at once: more frames than the guest has buffers for, and it is slow to give them back. */
+static void
+test_burst(void)
+{
+	enum { FRAMES = 200, LEN = 300 };
+	uint8_t f[BUF_SIZE];
+	unsigned long kicks = 0;
+	int lost = 0, stuck = 0;
+
+	start(IRQ_MSI);
+	net_once = 1;
+	for (int round = 0; round < 20; round++) {
+		int got = 0, last = -1;
+
+		kicks -= STAT(dev->notifies);
+		for (int i = 0; i < FRAMES; i++) {
+			pattern((uint32_t)i, 0, f, LEN);
+			f[0] = (uint8_t)i;
+			net_send(f, LEN);
+		}
+		usleep(3000);
+		/* rx_get() gives each buffer back, but tells the device only if it asked to be told. */
+		for (int n; last != FRAMES - 1 && (n = rx_get(f)) >= 0; got++) {
+			CHECK(n == LEN && f[0] > last);
+			last = f[0];
+			gvq_kick(&rx);
+		}
+		stuck += last != FRAMES - 1;
+		lost += FRAMES - got;
+		kicks += STAT(dev->notifies);
+	}
+	net_once = 0;
+	printf("  %d frames, %d lost, %d bursts stuck, %lu notifications\n", 20 * FRAMES, lost, stuck, kicks);
+	CHECK(stuck == 0);
+	works();
+}
+#endif
+
 static void
 test_frame_too_long(void)
 {
@@ -287,6 +326,7 @@ main(void)
 	RUN(test_frames());
 #ifdef NET_VMNET
 	RUN(test_host_refuses());
+	RUN(test_burst());
 #endif
 	RUN(test_frame_too_long());
 	RUN(test_nonsense());

@@ -1,1 +1,1 @@
-first=114  setup=""  # SECURE with SIP 0x2: the network through configd, two programs AMFI has to refuse
+first=121  setup=""  # macOS 15 (with 123 on kboot2): SECURE with NETKEY (web answer) and a vmcall from a program in SECURE and default starts

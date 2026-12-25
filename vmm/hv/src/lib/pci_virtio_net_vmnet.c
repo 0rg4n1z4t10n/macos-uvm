@@ -166,6 +166,8 @@ struct pci_vtnet_softc {
 	int		rx_in_progress;
 	int		rx_vhdrlen;
 	int		rx_merge;	/* merged rx bufs in use */
+	int		rx_starved;	/* frames may wait for the guest's next buffers */
+	dispatch_queue_t rx_q;
 
 	pthread_t 	tx_tid;
 	pthread_mutex_t	tx_mtx;
@@ -239,7 +241,6 @@ vmn_create(struct pci_vtnet_softc *sc)
 	__block vmnet_return_t iface_status;
 	dispatch_semaphore_t iface_created;
 	dispatch_queue_t if_create_q;
-	dispatch_queue_t if_q;
 	struct vmnet_state *vms;
 	uint32_t uuid_status;
 
@@ -324,10 +325,10 @@ vmn_create(struct pci_vtnet_softc *sc)
 	if (nstarted == 1)
 		atexit(vmn_stop_all);
 
-	if_q = dispatch_queue_create("org.xhyve.vmnet.iface_q", 0);
+	sc->rx_q = dispatch_queue_create("org.xhyve.vmnet.iface_q", 0);
 
 	vmnet_interface_set_event_callback(iface, VMNET_INTERFACE_PACKETS_AVAILABLE,
-		if_q, ^(UNUSED interface_event_t event_id, UNUSED xpc_object_t event)
+		sc->rx_q, ^(UNUSED interface_event_t event_id, UNUSED xpc_object_t event)
 	{
 		pci_vtnet_tap_callback(sc);
 	});
@@ -471,6 +472,7 @@ pci_vtnet_reset(void *vsc)
 	pthread_mutex_lock(&sc->vsc_mtx);
 
 	sc->vsc_rx_ready = 0;
+	__atomic_store_n(&sc->rx_starved, 0, __ATOMIC_SEQ_CST);
 	sc->rx_merge = 1;
 	sc->rx_vhdrlen = sizeof(struct virtio_net_rxhdr);
 
@@ -538,7 +540,8 @@ rx_iov_trim(struct iovec *iov, int *niov, int tlen)
 	return (riov);
 }
 
-static void
+/* True if it ended because the guest has no buffers. */
+static int
 pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 {
 	struct iovec iov[VTNET_MAXSEGS], *riov;
@@ -563,7 +566,7 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 		iov[0].iov_base = dummybuf;
 		iov[0].iov_len = sizeof(dummybuf);
 		(void) vmn_read(sc->vms, iov, 1);
-		return;
+		return (0);
 	}
 
 	/*
@@ -579,7 +582,7 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 		iov[0].iov_len = sizeof(dummybuf);
 		(void) vmn_read(sc->vms, iov, 1);
 		vq_endchains(vq, 1);
-		return;
+		return (1);
 	}
 
 	do {
@@ -589,7 +592,7 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 		n = vq_getchain(vq, &idx, iov, VTNET_MAXSEGS, NULL);
 		if (n < 1 || n > VTNET_MAXSEGS) {
 			vq_disable(vq);
-			return;
+			return (0);
 		}
 
 		/*
@@ -600,7 +603,7 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 		riov = rx_iov_trim(iov, &n, sc->rx_vhdrlen);
 		if (riov == NULL) {
 			vq_disable(vq);
-			return;
+			return (0);
 		}
 
 		len = (int) vmn_read(sc->vms, riov, n);
@@ -624,7 +627,7 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 			 * entries.  Interrupt if needed/appropriate.
 			 */
 			vq_endchains(vq, 0);
-			return;
+			return (0);
 		}
 
 		/*
@@ -648,6 +651,28 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 
 	/* Interrupt if needed, including for NOTIFY_ON_EMPTY. */
 	vq_endchains(vq, 1);
+	return (1);
+}
+
+/*
+ * vmnet tells of new frames, not of those that were left when the guest's buffers ran out: they would wait until another
+ * one comes, which after a burst can take until the sender repeats itself. So the guest has to say when it has buffers
+ * again. True if it has some already.
+ */
+static int
+pci_vtnet_rx_starve(struct pci_vtnet_softc *sc)
+{
+	struct vqueue_info *vq = &sc->vsc_queues[VTNET_RXQ];
+
+	if (!vq_ring_ready(vq))
+		return (0);
+	__atomic_store_n(&sc->rx_starved, 1, __ATOMIC_SEQ_CST);
+	vq->vq_used->vu_flags &= ~VRING_USED_F_NO_NOTIFY;
+	mb();
+	if (!vq_has_descs(vq) || !__atomic_exchange_n(&sc->rx_starved, 0, __ATOMIC_SEQ_CST))
+		return (0);
+	vq->vq_used->vu_flags |= VRING_USED_F_NO_NOTIFY;
+	return (1);
 }
 
 static void
@@ -655,7 +680,8 @@ pci_vtnet_tap_callback(struct pci_vtnet_softc *sc)
 {
 	pthread_mutex_lock(&sc->rx_mtx);
 	sc->rx_in_progress = 1;
-	pci_vtnet_tap_rx(sc);
+	while (pci_vtnet_tap_rx(sc) && pci_vtnet_rx_starve(sc))
+		;
 	sc->rx_in_progress = 0;
 	pthread_mutex_unlock(&sc->rx_mtx);
 
@@ -672,6 +698,10 @@ pci_vtnet_ping_rxq(void *vsc, struct vqueue_info *vq)
 	if (sc->vsc_rx_ready == 0 && vq_ring_ready(vq)) {
 		sc->vsc_rx_ready = 1;
 		vq->vq_used->vu_flags |= VRING_USED_F_NO_NOTIFY;
+	}
+	if (vq_ring_ready(vq) && __atomic_exchange_n(&sc->rx_starved, 0, __ATOMIC_SEQ_CST)) {
+		vq->vq_used->vu_flags |= VRING_USED_F_NO_NOTIFY;
+		dispatch_async(sc->rx_q, ^{ pci_vtnet_tap_callback(sc); });
 	}
 }
 

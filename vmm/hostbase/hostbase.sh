@@ -7,7 +7,7 @@
 #   hostbase.sh image DIR [small|full]   make an image that holds its own kernel and files, for any Intel Mac
 #   hostbase.sh boot DIR VMDIR       start a VM from such an image
 #   hostbase.sh stop VMDIR
-# DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file taken.
+# DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file of macOS's taken.
 # Env: BUILD (refuse a Mac with another build of macOS, such as 24H241), those of ci/direct-boot.sh (CPUS, MEM, NET, NETKEY, BOOT_ARGS ...), CACHE (where maps are kept, one for each
 # version of macOS), KERNEL (a kernel collection to use in place of the host's), CACHE_HASHES (later: the library cache's signature in two parts,
 # for a VMM that starts the kernel itself; code: in one; hostfs.c has more), FILES (live: full, the default, or small), WARM (base-spec.sh).

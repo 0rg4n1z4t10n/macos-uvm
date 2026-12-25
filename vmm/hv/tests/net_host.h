@@ -5,6 +5,8 @@
 #include "testvm.h"
 
 extern int net_write_fails, net_read_fails;
+/* vmnet reports a frame when it comes, and not again if it is left. */
+extern int net_once;
 
 struct vm_dev *net_add_device(void);
 void net_send(const void *frame, size_t len);
