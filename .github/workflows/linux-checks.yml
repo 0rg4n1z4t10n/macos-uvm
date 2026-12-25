@@ -49,4 +49,4 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: for kind in plain address thread services; do echo "== $kind"; vmm/guest/test-linux.sh $kind || exit 1; done
+      - run: for kind in plain address thread services; do echo "== $kind"; sudo vmm/guest/test-linux.sh $kind || exit 1; done

@@ -40,7 +40,7 @@ cat > look.sh <<'T'
 dscl localhost -list . 2>&1 | tr '\n' ' '; echo; dscl . -list /Users 2>&1 | tr '\n' ' '; echo; dscl . -read /Users/try 2>&1 | tr '\n' ' '; echo; dscl /Search -read /Users/try 2>&1 | tr '\n' ' '; echo; dscl /Search -read / 2>&1 | tr '\n' ' '; echo
 ls -laR /private/var/db/dslocal 2>&1 | head -30; dscacheutil -q user -a name try; dscacheutil -q user -a name root; odutil show nodenames 2>&1 | head -20; cat /var/run/uvm-lease.txt; netstat -rn | head -8; tail -5 /var/log/uvm-network.log
 T
-for r in $ONLY; do [ -s "$r.dmg" ] || { echo "== $r: no layer"; continue; }; t=hfs-svc$r-2; python3 "$W/vmm/recovery/service-layer.py" --try "$r" > try.sh; want=$(tr ',' '\n' < "$r/uvm-layer.json" | grep -c plist)
+for r in $ONLY; do [ -s "$r.dmg" ] || { echo "== $r: no layer"; continue; }; t=hfs-svc$r-2; python3 "$W/vmm/recovery/service-layer.py" --try "$r" > try.sh; want=$(tr ',' '\n' < "$r/uvm-layer.json" | grep -c plist || true)
   rm -f rw.dmg; cp -c tools.dmg rw.dmg; HFS=hfsnone DISKS="rw.dmg $r.dmg:ro" BOOT_ARGS="$KCARGS uvm.layers=2" one $t | cut -c1-60; for f in try.sh look.sh; do sudo python3 "$B/uvmctl.py" --vsock "vm-$t" put $f /private/var/tmp/$f; done
   vm() { sudo python3 "$B/uvmctl.py" --vsock "vm-$t" exec --timeout 100 -- /bin/bash "$@" 2>&1 | cut -c1-700; }
   [ $r != runner ] || { echo "== without launchd"; vm /private/var/tmp/try.sh; }

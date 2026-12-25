@@ -8,13 +8,14 @@
 A recipe is services/NAME.json beside this file:
   why    what needs it            needs  other recipes that come along
   jobs   labels of Apple's jobs   own    our files from services/NAME/, @LAYER@ in them becomes the layer's folder; a .plist is a job too
+  commands  our files for the command path
   try    [command, pattern its output has to match] or [command, pattern, status]
   cost   what it takes, once measured, and where it was
 The layer holds copies of Apple's job files: make it where it's used, don't publish it. The programs are the base's own."""
 import argparse, json, pathlib, plistlib, shlex, shutil, sys
 
 HERE = pathlib.Path(__file__).resolve().parent / "services"
-FIELDS = {"why", "needs", "jobs", "own", "try", "cost"}
+FIELDS = {"why", "needs", "jobs", "own", "commands", "try", "cost"}
 
 
 def recipe(name):
@@ -52,6 +53,7 @@ def make(root, out, names, volume):
     missing = [label for label in labels if label not in found]
     if missing:
         sys.exit("service-layer: the system has no job " + ", ".join(missing))
+    commands = [(name, f) for name in names for f in recipe(name).get("commands", [])]
     (out / "jobs").mkdir(parents=True)
     services = []
     for label in labels:
@@ -66,8 +68,11 @@ def make(root, out, names, volume):
             shutil.copymode(source, target)
             if f.endswith(".plist"):
                 services.append("jobs/" + f)
-    (out / "uvm-layer.json").write_text(json.dumps({"order": 10, "services": services}) + "\n")
-    print("\n".join(services))
+    for name, f in commands:
+        (out / "commands").mkdir(exist_ok=True)
+        shutil.copy(HERE / name / f, out / "commands" / f)
+    (out / "uvm-layer.json").write_text(json.dumps({"order": 10, "services": services, "path": ["commands"] if commands else []}) + "\n")
+    print("\n".join(services + [f"commands/{f}" for _, f in commands]))
 
 
 def tries(name):
