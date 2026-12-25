@@ -1,0 +1,89 @@
+name: Older kernels on Linux
+
+# Builds the Darwin kernels of older macOS versions from Apple's public source and starts them in our VMM with KVM (vmm/kernel/linux/old/README.md).
+# run 1
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: [.github/workflows/kernel-old.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kernel-old-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VMM_COMMIT: "f766c9e4"
+
+jobs:
+  old:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {version: '10.9', models: '306a9'}
+          - {version: '10.13', models: '306a9 906ea'}
+          - {version: '10.15', models: '306a9 906ea'}
+    name: ${{ matrix.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q clang-18 llvm-18 lld-18 gcc g++ bison flex m4 unifdef original-awk tcsh perl qemu-system-x86 bc libblocksruntime-dev > /dev/null
+          sudo ln -sf /usr/lib/llvm-18/bin/clang /usr/local/bin/clang
+          sudo ln -sf /usr/lib/llvm-18/bin/ld.lld /usr/local/bin/ld.lld
+
+      - name: Our VMM
+        run: |
+          git fetch -q --depth 1 origin "$(gh api "repos/$GITHUB_REPOSITORY/commits/$VMM_COMMIT" -q .sha)"
+          mkdir "$RUNNER_TEMP/vmm"
+          git archive FETCH_HEAD vmm VERSION | tar -x -C "$RUNNER_TEMP/vmm"
+          cat vmm/kernel/linux/old/vmm/*.patch | git -C "$RUNNER_TEMP/vmm" apply
+          make -C "$RUNNER_TEMP/vmm/vmm/hv" -j4 core > "$RUNNER_TEMP/vmm.log" 2>&1 || { tail -30 "$RUNNER_TEMP/vmm.log"; exit 1; }
+          python3 "$RUNNER_TEMP/vmm/vmm/hv/tests/test_kcboot.py" | tail -1
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: The kernel, if this source was built before
+        id: kept
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/kernel/kept
+          key: old-kernel-${{ matrix.version }}-${{ hashFiles(format('vmm/kernel/linux/old/{0}/**', matrix.version), 'vmm/kernel/linux/open/**', 'vmm/kernel/linux/files/**', 'vmm/kernel/linux/init/**', 'vmm/kernel/linux/setup.sh') }}
+
+      - name: Build
+        if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          "$CONDA/bin/conda" create -y -q -p "$RUNNER_TEMP/cctools" --override-channels -c conda-forge ld64_osx-64=956.6 cctools_osx-64=1030.6.3 > /dev/null
+          export CCTOOLS="$RUNNER_TEMP/cctools"
+          time vmm/kernel/linux/old/${{ matrix.version }}/build.sh "$RUNNER_TEMP/kernel/work"
+          CLANG=clang-18 vmm/kernel/linux/init/build.sh "$RUNNER_TEMP/kernel/init"
+          mkdir -p "$RUNNER_TEMP/kernel/kept"
+          cp -R "$RUNNER_TEMP"/kernel/work/kernel{,.dSYM} "$RUNNER_TEMP/kernel/init" "$RUNNER_TEMP/kernel/kept/"
+
+      - name: Start in QEMU with KVM
+        run: |
+          grep -m1 'model name' /proc/cpuinfo
+          sudo chmod 666 /dev/kvm
+          echo 1 | sudo tee /sys/module/kvm/parameters/ignore_msrs
+          for smp in 1 4; do RAW=1 SMP=$smp LINES_SHOWN=12 INIT="$RUNNER_TEMP/kernel/kept/init" vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel/kept"; done
+
+      - name: Start in our VMM
+        if: always()
+        run: |
+          export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core"
+          status=0
+          vmm/kernel/linux/old/test.sh "$RUNNER_TEMP/kernel/kept" "" || status=1
+          for model in ${{ matrix.models }}; do
+            echo "== model $model"
+            vmm/kernel/linux/old/test.sh "$RUNNER_TEMP/kernel/kept" $model || status=1
+          done
+          exit $status
