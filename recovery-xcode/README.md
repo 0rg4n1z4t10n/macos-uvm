@@ -128,10 +128,10 @@ Next session, run 51729042549, logs on `vmm-logs/51729042549-xcode`, a Mac about
 | 769 | what `diagnosticd` and `appprotectiond` do all the time then | clients call three of the services that are off (`com.apple.dmd`, `com.apple.geod`, `com.apple.navigationService`) 270 times a second, 68,000 log lines in 40 s. They're on again |
 | 771 | with those three, 4 processors, 6 GB | the calls are gone. From 640 to 750 s the VM is three quarters idle while `lsd` registers apps and extensions one by one, because iOS has another path than on the Mac, where this iPhone started first; its widgets are drawn again after that |
 | 771 | app and tests built beside the starting iPhone | 532 s, against 144 to 256 s without one. So build first |
+| 778 | iOS mounted at the Mac's path in the VM | not possible: `/Library` is a link to `/System/Volumes/Data/Library` there, so programs see that path. `guest/firststart.sh` starts the iPhone once in the VM instead |
 | 780 to 787 | the first start in a VM with the app built before, on a Mac that had become slow | iOS up and idle after 1,260 s, but `simctl bootstatus` never ended: `CoreSimulatorBridge` waited for `nanoregistryd`, which was off. With it switched on by `simctl spawn booted launchctl bootstrap` and the bridge restarted, app installs worked at once |
 | 788 | unit tests as the normal user, 240 services off | all 4 pass, 457 s beside iOS redrawing its widgets |
 | 788 | UI test | the message to `backboardd` gets its answer now; then `Timed out waiting for AX loaded notification` |
-| 778 | iOS mounted at the Mac's path in the VM | not possible: `/Library` is a link to `/System/Volumes/Data/Library` there, so programs see that path. `guest/firststart.sh` starts the iPhone once in the VM instead |
 
 **The Simulator must not run as root.** iOS's `backboardd` answers questions about accessibility settings. If a program isn't
 the normal user, it asks `backboardd` "as mobile", and in a Simulator of root's `backboardd` isn't either, so its
