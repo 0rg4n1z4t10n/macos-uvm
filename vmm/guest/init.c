@@ -49,6 +49,7 @@ extern char **environ;
 #define DATA "/System/Volumes/Data"
 #define TEMPLATE "/System/Library/Templates/Data"
 #define LAUNCHD "/sbin/launchd.apple"
+#define AS_RECOVERY "/private/var/run/uvm-as-recovery"
 #define READY_PORT "7071"
 #define GATE_FD "9"
 #if UVM_OLD
@@ -592,6 +593,9 @@ static void to_launchd(void)
 		(void)!write(fd, pid, (size_t)snprintf(pid, sizeof pid, "%d", services[i].pid));
 		close(fd);
 	}
+	/* With a whole macOS's files launchd would check and mount disks as at a Mac's start and stop the VM when that fails. A base made of them has
+	 * a link here that says "recovery's system" from now on (hostbase/base-spec.sh), so launchd starts as it does with recovery's. */
+	close(open(AS_RECOVERY, O_WRONLY | O_CREAT, 0644));
 	usleep(20000);
 	reap();
 	if (limit_at && fork() == 0) {

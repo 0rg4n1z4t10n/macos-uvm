@@ -105,6 +105,7 @@ def check(hostfs, work, daemons, what):
     wanted = {"%s/LaunchDaemons/%s.plist" % (lib, label): plistlib.load(open("%s/%s.plist" % (RECOVERY, label), "rb")) for label in OURS}
     kept = {k: v for k, v in daemons.items() if not isinstance(v, dict)}
     assert cache["LaunchDaemons"] == dict(kept, **wanted), cache["LaunchDaemons"]
+    assert (got.get(lib + "/BaseSystem", (0, None))[1] == b"/private/var/run/uvm-as-recovery") == (what != "recovery")
     folders = got["/usr/local/uvm/folders"][1].split(b"\0")
     assert b"./Library/Keychains" in folders and b"./private/var/root" in folders and not [f for f in folders if f.startswith(b"./private/etc")], folders
     for f in (lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", "/usr/libexec/cc_fips_test"):
