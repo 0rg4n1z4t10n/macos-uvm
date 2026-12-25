@@ -283,7 +283,7 @@ def main():
                 if result["boots"][-1]["checks"].get("command", {}).get("ok"):
                     result["runs_without"] = find_change(vm, b, base, folder, limit)
                 else:
-                    check(vm, b, base, dict(env, **dict(PLAIN, BOOT_ARGS="serial=3 -v keepsyms=1")), folder, limit, ("boot", "command"))
+                    check(vm, b, base, dict(env, **dict(PLAIN, BOOT_ARGS="serial=3 debug=8 -v keepsyms=1")), folder, limit, ("boot", "command"))
                     keep(folder, out, b["build"], "verbose.")
             result["passed"] = passed(result["boots"])
         except Failed as e:

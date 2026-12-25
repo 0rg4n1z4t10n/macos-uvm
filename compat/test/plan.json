@@ -13,10 +13,10 @@
  {"version": "11.0.1", "build": "20B29", "source": {"kind": "ipsw", "url": "https://updates.cdn-apple.com/2020FallFCS/fullrestores/001-79706/93A4C43C-2B45-47AF-84EA-794F8886B85C/UniversalMac_11.0.1_20B29_Restore.ipsw"}, "env": {"NETKEY": ""}},
  {"version": "10.15.7", "build": "19H2", "source": {"kind": "recovery", "board": "Mac-00BE6ED71E35EB86"}, "limit": 120},
  {"version": "10.14.6", "build": "18G87", "source": {"kind": "recovery", "board": "Mac-7BA5B2DFE22DDD8C", "mlb": "00000000000KXPG00"}, "limit": 120},
- {"version": "10.13.6", "build": "17G65", "source": {"kind": "recovery", "board": "Mac-7BA5B2D9E42DDD94", "mlb": "00000000000J80300"}, "limit": 120},
- {"version": "10.12.6", "build": "16G29", "source": {"kind": "recovery", "board": "Mac-77F17D7DA9285301", "mlb": "00000000000J0DX00"}, "limit": 120},
- {"version": "10.11.6", "build": "15G31", "source": {"kind": "recovery", "board": "Mac-FFE5EF870D7BA81A", "mlb": "00000000000GQRX00"}, "limit": 120},
- {"version": "10.10.5", "build": "14F27", "source": {"kind": "recovery", "board": "Mac-E43C1C25D4880AD6", "mlb": "00000000000GDVW00"}, "limit": 120},
- {"version": "10.9.5", "build": "13F34", "source": {"kind": "recovery", "board": "Mac-F60DEB81FF30ACF6", "mlb": "00000000000FNN100"}, "limit": 120},
- {"version": "10.8.5", "build": "12F45", "source": {"kind": "recovery", "board": "Mac-7DF2A3B5E5D671ED", "mlb": "00000000000F65100"}, "limit": 120}
+ {"version": "10.13.6", "build": "17G65", "source": {"kind": "recovery", "board": "Mac-7BA5B2D9E42DDD94", "mlb": "00000000000J80300"}, "limit": 120, "env": {"MEM": "2G"}},
+ {"version": "10.12.6", "build": "16G29", "source": {"kind": "recovery", "board": "Mac-77F17D7DA9285301", "mlb": "00000000000J0DX00"}, "limit": 120, "env": {"MEM": "2G"}},
+ {"version": "10.11.6", "build": "15G31", "source": {"kind": "recovery", "board": "Mac-FFE5EF870D7BA81A", "mlb": "00000000000GQRX00"}, "limit": 120, "env": {"MEM": "2G"}},
+ {"version": "10.10.5", "build": "14F27", "source": {"kind": "recovery", "board": "Mac-E43C1C25D4880AD6", "mlb": "00000000000GDVW00"}, "limit": 120, "env": {"MEM": "2G"}},
+ {"version": "10.9.5", "build": "13F34", "source": {"kind": "recovery", "board": "Mac-F60DEB81FF30ACF6", "mlb": "00000000000FNN100"}, "limit": 120, "env": {"MEM": "2G"}},
+ {"version": "10.8.5", "build": "12F45", "source": {"kind": "recovery", "board": "Mac-7DF2A3B5E5D671ED", "mlb": "00000000000F65100"}, "limit": 120, "env": {"MEM": "2G"}}
 ]
