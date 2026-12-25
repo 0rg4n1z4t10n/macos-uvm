@@ -5,6 +5,7 @@
 #include <uuid/uuid.h>
 #include <vmnet/vmnet.h>
 #include <xhyve/support/misc.h>
+#include <xhyve/net_log.h>
 #include <xhyve/net_vmnet.h>
 #include <xhyve/xhyve.h>
 
@@ -80,9 +81,13 @@ transfer(struct net_vmnet *n, struct iovec *iov, int iovcnt, int out)
 		return (-1);
 	d.vm_pkt_iov = iov;
 	d.vm_pkt_iovcnt = (uint32_t) iovcnt;
+	if (out)
+		net_log("out", iov, iovcnt, d.vm_pkt_size);
 	r = out ? vmnet_write(n->iface, &d, &count) : vmnet_read(n->iface, &d, &count);
 	if (r != VMNET_SUCCESS)
 		return (-1);
+	if (!out && count > 0)
+		net_log("in", iov, iovcnt, d.vm_pkt_size);
 	return (count < 1 ? 0 : (ssize_t) d.vm_pkt_size);
 }
 

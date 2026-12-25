@@ -122,7 +122,7 @@ static void check_res_query(const char *name)
 /* One question to the first server in /etc/resolv.conf, over a socket that is left as it is, bound or connected. */
 static void check_udp(const char *name)
 {
-    static const char *const kinds[] = { "plain", "bound", "connected" };
+    static const char *const kinds[] = { "plain", "bound", "connected", "as libresolv does" };
     static const unsigned char head[12] = { 0x12, 0x34, 1, 0, 0, 1 };
     struct sockaddr_in to = { .sin_family = AF_INET, .sin_port = htons(53) }, any = { .sin_family = AF_INET };
     char line[256], server[64] = "";
@@ -136,7 +136,7 @@ static void check_udp(const char *name)
 #ifdef __APPLE__
     to.sin_len = any.sin_len = sizeof to;
 #endif
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 4; i++) {
         unsigned char m[1024];
         size_t n = sizeof head;
         memcpy(m, head, n);
@@ -150,18 +150,28 @@ static void check_udp(const char *name)
         }
         memcpy(m + n, "\0\0\1\0\1", 5);
         n += 5;
-        int s = socket(AF_INET, SOCK_DGRAM, 0), bad = 0;
+        int s = socket(AF_INET, SOCK_DGRAM, 0), bad = 0, on = 1;
+        socklen_t len = sizeof any;
         struct pollfd wait = { .fd = s, .events = POLLIN };
-        if (i == 1)
+        if (i == 3) {
+            any.sin_port = htons((uint16_t)(49152 + getpid() * 7 % 16000));
+#ifdef __APPLE__
+            setsockopt(s, IPPROTO_IP, IP_RECVIF, &on, sizeof on);
+#endif
+        }
+        if (i & 1)
             bad = bind(s, (struct sockaddr *)&any, sizeof any);
-        else if (i == 2)
-            bad = connect(s, (struct sockaddr *)&to, sizeof to);
+        if (i & 2)
+            bad |= connect(s, (struct sockaddr *)&to, sizeof to);
+        (void)on;
         double t = now();
         errno = 0;
-        ssize_t sent = bad ? -1 : i == 2 ? send(s, m, n, 0) : sendto(s, m, n, 0, (struct sockaddr *)&to, sizeof to);
+        ssize_t sent = bad ? -1 : i >= 2 ? send(s, m, n, 0) : sendto(s, m, n, 0, (struct sockaddr *)&to, sizeof to);
         int err = errno, ready = sent < 0 ? 0 : poll(&wait, 1, 2000);
-        ssize_t got = ready == 1 ? recv(s, m, sizeof m, MSG_DONTWAIT) : -1;
-        printf("udp %-18s %s: %.2f ms, sent %ld (%s), poll %d, got %ld\n", kinds[i], name, now() - t, (long)sent, strerror(err), ready, (long)got);
+        ssize_t got = recv(s, m, sizeof m, MSG_DONTWAIT);
+        getsockname(s, (struct sockaddr *)&any, &len);
+        printf("udp %-18s %s: %.2f ms from port %d, sent %ld (%s), poll %d, got %ld\n", kinds[i], name, now() - t, ntohs(any.sin_port), (long)sent, strerror(err), ready, (long)got);
+        any.sin_port = 0;
         close(s);
     }
 }
