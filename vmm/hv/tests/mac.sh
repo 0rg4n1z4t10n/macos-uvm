@@ -6,10 +6,10 @@ cd "$(dirname "$0")/.."
 out=${OUT:-$(mktemp -d)}
 [ $# -gt 0 ] || set -- fs publish vsock
 cc=(cc -arch x86_64)
-[ -z "${ZIG:-}" ] || cc=("$ZIG" cc -target x86_64-macos.13.0 -Ilinux-check/include)
+[ -z "${ZIG:-}" ] || cc=("$ZIG" cc -target x86_64-macos.13.0 -Ilinux-check/include -Flinux-check/frameworks)
 build() { # OUTPUT SOURCE...
   local bin=$1; shift
-  "${cc[@]}" -std=gnu11 -O2 -g -w -DXHYVE_CONFIG_ASSERT -DBOOT_WAIT=3000 -DANSWER_WAIT=1500 -Isrc/include -o "$bin" "$@"
+  "${cc[@]}" -std=gnu11 -O2 -g -w -DXHYVE_CONFIG_ASSERT -DBOOT_WAIT=3000 -DANSWER_WAIT=1500 -Isrc/include -o "$bin" "$@" -framework CoreFoundation
 }
 status=0
 for t in "$@"; do
