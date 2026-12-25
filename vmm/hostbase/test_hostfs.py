@@ -203,7 +203,9 @@ def main(hostfs):
     assert said[0] == said[1], said
     assert said[0]["leftOut"]["private"] == 1
     assert said[0]["changed"] == ([] if os.environ.get("LIBNETWORK") == "1" else ["libnetwork"])
-    subprocess.check_call([hostfs, "copy", work + "/map", work + "/copy"])
+    subprocess.check_call([hostfs, "copy", work + "/map", work + "/copy", work + "/sums"])
+    listed = sorted({l.split("\t", 1)[1] for l in subprocess.check_output([hostfs, "list", work + "/map"], text=True).splitlines()})
+    assert open(work + "/sums").read() == "".join("%s  %s\n" % (hashlib.sha256(open(f, "rb").read()).hexdigest(), f) for f in listed)
     disk = open(work + "/image", "rb").read()
     assert disk == flat(work + "/map") == open(work + "/copy", "rb").read()
     volume = Volume(disk)
@@ -224,4 +226,5 @@ def main(hostfs):
     shutil.rmtree(work)
 
 
-main(os.path.abspath(sys.argv[1]))
+if __name__ == "__main__":
+    main(os.path.abspath(sys.argv[1]))

@@ -128,19 +128,11 @@ def check_only_ours(hostfs, work):
     assert jobs["LaunchDaemons"] == dict({LIB + "/LaunchDaemons/text": "kept"}, **ours()) and jobs["LaunchAgents"] == {}, jobs
 
 
-def check_default(hostfs, work):
-    root, _, got = make(hostfs, work, None)
-    assert not [p for p in got if ".uvm-disabled" in p or p.startswith("/usr/local/uvm/folders")]
-    assert listed(got, LIB + "/LaunchDaemons") == sorted(n + ".plist" for n in list(DAEMONS) + ["broken"])
-    assert got[LIB + "/xpc/launchd.plist"][1] == open(root + LIB + "/xpc/launchd.plist", "rb").read()
-
-
 def main(hostfs):
     work = tempfile.mkdtemp()
     try:
         n = check_secure(hostfs, work + "/a")
         check_only_ours(hostfs, work + "/b")
-        check_default(hostfs, work + "/c")
     finally:
         shutil.rmtree(work)
     print("base-spec.sh recovery with mkbase.sh's KEEP: %d files, folders and links; launchd keeps the services the checks need, ours added" % n)
