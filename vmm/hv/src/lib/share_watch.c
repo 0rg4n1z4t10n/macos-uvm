@@ -50,7 +50,8 @@ struct share_watch {
 	uint64_t top_inode;
 	pthread_mutex_t mtx;
 	pthread_cond_t work, idle;
-	bool begun, telling;
+	bool begun;
+	uint64_t started, done;		/* batches passed on */
 	void (*flush)(struct share_watch *);
 #ifdef __APPLE__
 	FSEventStreamRef stream;
@@ -282,7 +283,7 @@ teller(void *arg)
 		struct paths changed, batch = { 0 }, open = { 0 };
 
 		pthread_mutex_lock(&w->mtx);
-		w->telling = false;
+		w->done = w->started;
 		pthread_cond_broadcast(&w->idle);
 		while (w->changed.count == 0 && !w->changed.all) {
 			struct timespec until;
@@ -296,7 +297,7 @@ teller(void *arg)
 			if (pthread_cond_timedwait(&w->work, &w->mtx, &until) == ETIMEDOUT)
 				left = fuse_server_let_go(w->fs);
 		}
-		w->telling = true;
+		w->started++;
 		changed = w->changed;
 		memset(&w->changed, 0, sizeof(w->changed));
 		pthread_mutex_unlock(&w->mtx);
@@ -442,6 +443,7 @@ share_watch_settle(void *arg)
 	struct share_watch *w = arg;
 	void (*flush)(struct share_watch *);
 	struct timespec until;
+	uint64_t upto;
 
 	pthread_mutex_lock(&w->mtx);
 	flush = w->begun ? w->flush : NULL;
@@ -451,7 +453,8 @@ share_watch_settle(void *arg)
 	clock_gettime(CLOCK_REALTIME, &until);
 	until.tv_sec += SETTLE_MOST;
 	pthread_mutex_lock(&w->mtx);
-	while (w->begun && (w->telling || w->changed.count > 0 || w->changed.all) &&
+	upto = w->started + (w->changed.count > 0 || w->changed.all);
+	while (w->begun && w->done < upto &&
 	    pthread_cond_timedwait(&w->idle, &w->mtx, &until) == 0)
 		;
 	pthread_mutex_unlock(&w->mtx);

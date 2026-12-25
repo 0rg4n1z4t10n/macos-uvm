@@ -1031,6 +1031,14 @@ test_watch(void)
 	CHECK(agent_asked(&a, 5000));
 	snprintf(want, sizeof(want), "%s\"d/Foo.h\",\"d/foo.h\"]}", start);
 	CHECK(strcmp(a.text, want) == 0 && unlink(host("d/Foo.h")) == 0 && unlink(host("d/foo.h")) == 0);
+	host_file("Case", "x");
+	CHECK((fh = look(g, 1, "Case")) != 0 && rename(host("Case"), host("case")) == 0 && look(g, 1, "case") == fh);
+	share_watch_changed(w, "case");
+	CHECK(agent_asked(&a, 5000));
+	snprintf(want, sizeof(want), "%s\"Case\",\"case\"]}", start);
+	CHECK(strcmp(a.text, want) == 0);
+	CHECK(call(g, GETATTR, fh, NULL, 0, NULL, 0) == ENOENT && look(g, 1, "case") != fh && call(g, GETATTR, fh, NULL, 0, NULL, 0) == ENOENT);
+	CHECK(look(g, 1, "Case") == 0 && call(g, GETATTR, fh, NULL, 0, NULL, 0) == 0 && unlink(host("case")) == 0);
 
 	/* The host's events were lost. */
 	share_watch_changed(w, NULL);
@@ -1062,6 +1070,18 @@ test_watch(void)
 		release(g, RELEASE, fh);
 	CHECK(count > 5 && count < 50 && call(g, GETATTR, d, NULL, 0, NULL, 0) == ENOENT);
 
+	/* Nor does it matter if the host replaces the file twice before the guest opens it again. */
+	CHECK(open_it(g, OPEN, d = look(g, 1, "f"), O_RDONLY, &fh) == 0);
+	release(g, RELEASE, fh);
+	host_file("new", "second");
+	CHECK(rename(host("new"), host("f")) == 0);
+	share_watch_changed(w, "f");
+	CHECK(agent_asked(&a, 5000) && (d = look(g, 1, "f")) != 0);
+	host_file("new", "third");
+	CHECK(rename(host("new"), host("f")) == 0 && open_it(g, OPEN, d, O_RDONLY, &fh) == 0);
+	CHECK(io(g, READ, fh, 0, 100, NULL) == 0 && g->reply == 6 && memcmp(g->out, "second", 6) == 0);
+	release(g, RELEASE, fh);
+
 	/* What the guest removes isn't kept. */
 	host_file("big", "x");
 	CHECK(open_it(g, OPEN, d = look(g, 1, "big"), O_RDONLY, &fh) == 0);
@@ -1088,7 +1108,7 @@ test_watch(void)
 	CHECK(agent_asked(&a, 5000) && strstr(a.text, "\"names\":[\"f\"]}") != NULL);
 	/* The program that has the old file open keeps it. */
 	CHECK(call(g, GETATTR, d, NULL, 0, NULL, 0) == ENOENT && look(g, 1, "f") != d);
-	CHECK(call(g, GETATTR, d, NULL, 0, NULL, 0) == 0 && REPLY(g, struct fattr_out)->attr.size == 11);
+	CHECK(call(g, GETATTR, d, NULL, 0, NULL, 0) == 0 && REPLY(g, struct fattr_out)->attr.size == 5);
 	CHECK(rmdir(host("d")) == 0);
 	host_file("d", "a file now");
 	share_watch_changed(w, "d");
