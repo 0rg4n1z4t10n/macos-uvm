@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """windowed.py CTL VM JOBS START APP...: start only WindowServer and an app under launchd, and load a job of Apple's when a program looks up
-its service in vain, as launchd's log says. JOBS is the folder of all job files on this side, START the labels to begin with, by commas.
+its service in vain, as launchd's log says. JOBS is the folder of all job files on this side, START the labels to begin with, by commas, or a pattern that begins with ^.
 The layer with the same files is /Volumes/apps in the guest. The end is a list of who asked for what. SERIAL
 names the VM's serial log if launchd writes there."""
 import os, pathlib, plistlib, re, subprocess, sys, time
@@ -35,10 +35,15 @@ def load(label, why):
 
 # launchd takes only files that are root's.
 print(guest("mkdir -p /private/var/tmp/jobs && cp /Volumes/apps/jobs/* /private/var/tmp/jobs/ && chown -R 0:0 /private/var/tmp/jobs && chmod 644 /private/var/tmp/jobs/*; ls -la %s" % LOG)[1].strip()[-200:])
-for label in start:
-    load(label, "the start")
+if start[0].startswith("^"):
+    start = [label for label in files if re.search(",".join(start), label)]
+print("%6.1f load %d jobs for the start: %s" % (time.time() - t0, len(start), " ".join(sorted(start))), flush=True)
+loaded += [label for label in start if label in files]
+for i in range(0, len(loaded), 20):
+    st, out, err = guest("cd /private/var/tmp/jobs; for f in %s; do launchctl bootstrap system $f || echo \"  $f\"; done 2>&1" % " ".join(files[x] for x in loaded[i:i + 20]), 90)
+    print((out + err).strip()[-1500:], flush=True)
 seen, quiet, launched = 0, time.time(), False
-while time.time() - t0 < 150 and (time.time() - quiet < 15 or not launched):
+while time.time() - t0 < 100 and (time.time() - quiet < 15 or not launched):
     if not launched and (time.time() - t0 > 20 or guest("/private/var/tmp/win ready")[0] == 0):
         launched = True
         print("%6.1f the window server %s; %s starts" % (time.time() - t0, "answers" if time.time() - t0 <= 20 else "doesn't answer", app[0].split("/")[-1]), flush=True)

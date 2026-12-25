@@ -1,4 +1,4 @@
-# Which of Apple's services an app with windows asks for on Intel, in a VM without a screen: WindowServer and Terminal alone at first, each further job loaded when a program looks for its service in vain (windowed.py). Then Terminal once more with that list from the start. (252) 247 had no log of launchd's: here its folder is there before launchd, in the second start it also writes to the serial line.
+# An app with windows on Intel, in a VM without a screen, with the jobs that Terminal and Disk Utility opened their windows with on Apple silicon (kept_jobs, claude/apple-silicon-boot-wmwqgu): what of it is there, and which further services programs ask for in vain (windowed.py). In the second start launchd also writes to the serial line.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; . "$W/vmm/live/bases.sh"; base hfslater; HFS=hfslater
 take() { rm -rf apps; mkdir -p apps/jobs; cp "$PWD"/mnt/System/Library/LaunchAgents/*.plist "$PWD"/mnt/System/Library/LaunchDaemons/*.plist apps/jobs/; echo '{"order": 10}' > apps/uvm-layer.json; ls -d mnt/System/Applications/*.app mnt/System/Applications/Utilities/*.app mnt/Applications/*.app; ls apps/jobs | wc -l; }
 [ -f apps.dmg ] || { mounted take 2> /dev/null; hdiutil create -quiet -ov -srcfolder apps -fs HFS+ -volname apps -layout GPTSPUD -format UDRW apps.dmg; }
@@ -23,10 +23,11 @@ int main(int c, char **v) {
 X
 cc -O1 -w -arch x86_64 -mmacosx-version-min=11.0 -o win win.c -framework ApplicationServices && codesign -f -s - win
 sudo -n python3 "$W/vmm/hosts/others.py"; start=com.apple.WindowServer
+KEPT='^com\.apple\.(MobileFileIntegrity|trustd|trustd\.agent|cfprefsd\..*|notifyd|distnoted\..*|coreservicesd|lsd|coreservices\.launchservicesd|syslogd|WindowServer|hidd|fontd\..*|FontWorker|pboard|runningboardd|tccd|tccd\.system|secinitd|containermanagerd|containermanagerd\.system|displaypolicyd|diskarbitrationd|DiskArbitration\.diskarbitrationd|securityd|securityd\.system|secd|iconservices\..*|cvmsServ|audio\..*|powerd|UserEventAgent-System|systemstatusd|configd|sandboxd|security\.authhost|bsd\.dirhelper|xpc\.smd|pluginkit\.pkd)$'
 for r in 0 1; do
   t=hfs-win-$r; args="$KCARGS uvm.layers=1"; unset SERIAL; [ $r = 0 ] || { args="serial=3 launchd_log_serial=1 ${KCARGS#serial=0} uvm.layers=1"; export SERIAL=$PWD/vm-$t/serial.log; }
   DISKS=apps.dmg:ro BOOT_ARGS="$args" one $t | grep ROW | cut -c1-60; sudo python3 "$B/uvmctl.py" --vsock "vm-$t" put win /private/var/tmp/win; guest $t 'chmod 755 /private/var/tmp/win; mkdir -p /private/var/log/com.apple.xpc.launchd /Library/Logs/DiagnosticReports; ls -la /private/var/log; sysctl kern.bootargs'
   guest $t 'kill -USR1 1'; for i in $(seq 80); do guest $t 'launchctl list > /dev/null' > one.txt 2>&1 && break; sleep 0.1; done; guest $t 'ls -laR /private/var/log | head -30'; grep -a "xpc.launchd" "vm-$t/serial.log" | head -5 | cut -c1-200
-  python3 "$W/vmm/live/windowed.py" "$B/uvmctl.py" "vm-$t" apps/jobs com.apple.WindowServer /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal | tee windowed-$r.txt; cp windowed-$r.txt log/
+  python3 "$W/vmm/live/windowed.py" "$B/uvmctl.py" "vm-$t" apps/jobs "$KEPT" /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal | tee windowed-$r.txt; cp windowed-$r.txt log/
   down $t
 done
