@@ -1,42 +1,32 @@
-# Where launchd's time goes after the ask, seen from inside the VM: 245 asked from the Mac, each time with a new Python, and gave 5.6 to 7.7 s even for the base. A perl loop that runs across the switch tries launchctl; launchd's own log gives the steps. base first, then the full library cache with Apple's signature and with ours for the code only.
+# Which of Apple's services an app with windows asks for on Intel, in a VM without a screen: WindowServer and Terminal alone at first, each further job loaded when a program looks for its service in vain (windowed.py). Then Terminal once more with that list from the start. (252) 247 had no log of launchd's: here its folder is there before launchd, in the second start it also writes to the serial line.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; . "$W/vmm/live/bases.sh"; base hfslater; HFS=hfslater
-cat > watch.pl <<'X'
-use Time::HiRes qw(time sleep); $| = 1; my $t = time; my ($n, $first) = (0); printf "asked at %.3f\n", $t; kill "USR1", 1;
-while (time - $t < 60) { $n++; my $s = time; my $st = system("/bin/launchctl list > /dev/null 2>&1"); $first = time - $s if $n == 1; last if $st == 0; sleep 0.02 }
-printf "LAUNCHCTL %.2f s after the ask, try %d, the first took %.2f s\n", time - $t, $n, $first;
-for (1, 2) { my $s = time; system("/private/var/tmp/libs-test /System/Library/Frameworks/WebKit.framework/WebKit"); printf "WEBKIT %.2f s\n", time - $s }
-X
-cat > libs.c <<'X'
-#include <dlfcn.h>
-#include <mach-o/dyld.h>
+take() { rm -rf apps; mkdir -p apps/jobs; cp "$PWD"/mnt/System/Library/LaunchAgents/*.plist "$PWD"/mnt/System/Library/LaunchDaemons/*.plist apps/jobs/; echo '{"order": 10}' > apps/uvm-layer.json; ls -d mnt/System/Applications/*.app mnt/System/Applications/Utilities/*.app mnt/Applications/*.app; ls apps/jobs | wc -l; }
+[ -f apps.dmg ] || { mounted take 2> /dev/null; hdiutil create -quiet -ov -srcfolder apps -fs HFS+ -volname apps -layout GPTSPUD -format UDRW apps.dmg; }
+cat > win.c <<'X'
+#include <ApplicationServices/ApplicationServices.h>
+#include <servers/bootstrap.h>
 #include <stdio.h>
-#include <string.h>
-#include <uuid/uuid.h>
-extern int _dyld_get_shared_cache_uuid(uuid_t); extern const char *dyld_shared_cache_file_path(void);
-int main(int argc, char **argv) {
-	uuid_t u; char t[40] = "none"; if (_dyld_get_shared_cache_uuid(u)) uuid_unparse(u, t);
-	printf("cache %s %s\n", t, dyld_shared_cache_file_path());
-	for (int i = 1; i < argc; i++) { void *h = dlopen(argv[i], RTLD_LAZY); const char *e = h ? "" : dlerror(); printf("%s %s %.90s\n", h ? "ok  " : "no  ", strrchr(argv[i], '/') + 1, e); }
+int main(int c, char **v) {
+	mach_port_t p; kern_return_t bad = bootstrap_look_up(bootstrap_port, "com.apple.windowserver.active", &p);
+	if (c > 1) return bad != 0;
+	printf("active window server: %d; ", bad); fflush(stdout);
+	CGDirectDisplayID d[8]; uint32_t n = 0; CGError e = CGGetOnlineDisplayList(8, d, &n); printf("displays %d (%d); ", n, e); fflush(stdout);
+	CFArrayRef a = CGWindowListCopyWindowInfo(kCGWindowListOptionAll, kCGNullWindowID); printf("windows %ld\n", a ? CFArrayGetCount(a) : -1L);
+	for (long i = 0; a && i < CFArrayGetCount(a); i++) {
+		CFDictionaryRef w = CFArrayGetValueAtIndex(a, i); char o[80] = "", t[80] = ""; CFStringRef s; CGRect r = CGRectZero; CFDictionaryRef b;
+		if ((s = CFDictionaryGetValue(w, kCGWindowOwnerName))) CFStringGetCString(s, o, sizeof o, kCFStringEncodingUTF8);
+		if ((s = CFDictionaryGetValue(w, kCGWindowName))) CFStringGetCString(s, t, sizeof t, kCFStringEncodingUTF8);
+		if ((b = CFDictionaryGetValue(w, kCGWindowBounds))) CGRectMakeWithDictionaryRepresentation(b, &r);
+		printf("  %s '%s' %.0fx%.0f at %.0f,%.0f\n", o, t, r.size.width, r.size.height, r.origin.x, r.origin.y);
+	}
 	return 0; }
 X
-cc -O1 -arch x86_64 -mmacosx-version-min=11.0 -o libs-test libs.c && codesign -f -s - libs-test
-F=/System/Library/Frameworks; L="$F/Foundation.framework/Foundation $F/WebKit.framework/WebKit $F/SwiftUI.framework/SwiftUI $F/SafariServices.framework/SafariServices $F/MapKit.framework/MapKit $F/PDFKit.framework/PDFKit $F/Metal.framework/Metal"
-go() { # VARIANT ROUND
-  local v=$1 t=hfs-$1-$2 d="" a="" f
-  [ $v = base ] || { d=libs.dmg:ro; a=" uvm.layers=1"; }
-  DISKS=$d BOOT_ARGS="$KCARGS$a" one $t | grep ROW | cut -c1-60; for f in libs-test watch.pl; do sudo python3 "$B/uvmctl.py" --vsock "vm-$t" put $f /private/var/tmp/$f; done; guest $t "chmod 755 /private/var/tmp/libs-test; perl -MTime::HiRes -e 1; launchctl help > /dev/null 2>&1"
-  echo "SWITCH $v $2"; guest $t "perl /private/var/tmp/watch.pl"; guest $t "head -4 /private/var/log/com.apple.xpc.launchd/launchd.log; grep -i 'uvm' /private/var/log/com.apple.xpc.launchd/launchd.log | head -8; tail -4 /private/var/log/uvm-agent.log" | cut -c1-200; grep -a "starting launchd" "vm-$t/serial.log" | tail -1
-  down $t; rm -f "vm-$t/boot.kc"
-}
-sudo -n python3 "$W/vmm/hosts/others.py"
-go base 0; go base 1; go base 2
-rm -f libs.dmg libs.done
-C=/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld; sw_vers -buildVersion
-if [ ! -f libs.done ]; then
-  hdiutil create -quiet -ov -size 5200m -fs HFS+ -volname libs -layout GPTSPUD -type UDIF libs.dmg; mkdir -p lm; hdiutil attach -nobrowse -owners on -mountpoint "$PWD/lm" libs.dmg > /dev/null
-  for f in $C/dyld_shared_cache_x86_64h*; do case $f in *.map | *.symbols | *.atlas) ;; *) sudo cp "$f" lm/; sync;; esac; done
-  echo '{"order": 10, "mount": "/System/Library/dyld", "libraries": true}' | sudo tee lm/uvm-layer.json > /dev/null; sudo chown -R 0:0 lm; ls -la lm | head -12; hdiutil detach "$PWD/lm" > /dev/null && touch libs.done
-fi
-cat libs.dmg > /dev/null; go full 0; go full 1; go base 3; sudo -n python3 "$W/vmm/hosts/others.py"
-hdiutil attach -nobrowse -owners on -mountpoint "$PWD/lm" libs.dmg > /dev/null; sudo env CACHE_HASHES=code python3 "$W/vmm/recovery/resign.py" "$PWD"/lm/dyld_shared_cache_x86_64h* | wc -l; hdiutil detach "$PWD/lm" > /dev/null
-cat libs.dmg > /dev/null; go small 0; go small 1; go small 2
+cc -O1 -w -arch x86_64 -mmacosx-version-min=11.0 -o win win.c -framework ApplicationServices && codesign -f -s - win
+sudo -n python3 "$W/vmm/hosts/others.py"; start=com.apple.WindowServer
+for r in 0 1; do
+  t=hfs-win-$r; args="$KCARGS uvm.layers=1"; unset SERIAL; [ $r = 0 ] || { args="serial=3 launchd_log_serial=1 ${KCARGS#serial=0} uvm.layers=1"; export SERIAL=$PWD/vm-$t/serial.log; }
+  DISKS=apps.dmg:ro BOOT_ARGS="$args" one $t | grep ROW | cut -c1-60; sudo python3 "$B/uvmctl.py" --vsock "vm-$t" put win /private/var/tmp/win; guest $t 'chmod 755 /private/var/tmp/win; mkdir -p /private/var/log/com.apple.xpc.launchd /Library/Logs/DiagnosticReports; ls -la /private/var/log; sysctl kern.bootargs'
+  guest $t 'kill -USR1 1'; for i in $(seq 80); do guest $t 'launchctl list > /dev/null' > one.txt 2>&1 && break; sleep 0.1; done; guest $t 'ls -laR /private/var/log | head -30'; grep -a "xpc.launchd" "vm-$t/serial.log" | head -5 | cut -c1-200
+  python3 "$W/vmm/live/windowed.py" "$B/uvmctl.py" "vm-$t" apps/jobs com.apple.WindowServer /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal | tee windowed-$r.txt; cp windowed-$r.txt log/
+  down $t
+done
