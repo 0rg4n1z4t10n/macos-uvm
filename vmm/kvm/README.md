@@ -94,14 +94,23 @@ CI runs it on QEMU with KVM as well, to tell a wrong check from a wrong VMM.
 
 Boots Ubuntu's kernel (downloaded by `fetch-kernel.sh`, never part of this
 repository) with an initramfs of busybox and `linuxguest/`: virtio-blk and AHCI read, written and compared on
-both sides, TCP over the network card, vsock in both directions and under load, disk speed (printed, not
+both sides, TCP over the network card, vsock in both directions and under load, published ports (`-p`, through our agent,
+which is in the initramfs: a client from before the start, echo, round trips, a port where nothing listens), disk speed (printed, not
 judged), virtio-console, virtio-rng, serial output and input, every clocksource against the TSC, timers on
 each CPU, `/proc/interrupts` and the kernel's log. Then a second start that ends in a reboot. Same
 `ok`/`FAIL`/`DONE` lines; `problem:` lines at the end say what the host side found.
 
-Under QEMU vsock runs over the guest's own loopback only. `-a cpus,ahci` runs
+Under QEMU vsock runs over the guest's own loopback only, and no ports are published. `-a cpus,ahci` runs
 those checks alone. `-n tap0` gives uvm-vmm a network card (needs root or sudo
 once). Needs `busybox-static`, `cpio`, `kmod`, `zstd` and a static libc.
+
+On a slow machine `UVM_LESS=40` sends less. In `local-kvm.sh`, keep the output folder in the VM's memory, since
+files that grow while others read them lose pieces over 9p:
+
+    vmm/kvm/local-kvm.sh -c 2 -m 3500 -t 590 env UVM_LESS=40 UVM_AGENT=AGENT vmm/kvm/linuxguest.sh -b uvm -c 1 -m 512 \
+        -t 500 -k uvm.patience=100 -a vsock-from-host,ports-early,ports,ports-load -o /dev/shm/lg
+
+`UVM_AGENT` is `vmm/guest/build/agent-linux`, built with `CFLAGS="-Os -static"`, to save building it in there.
 
 ## Load
 

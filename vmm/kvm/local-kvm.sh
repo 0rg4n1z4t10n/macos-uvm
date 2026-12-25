@@ -49,6 +49,7 @@ $b mount -t devtmpfs dev /dev
 $b mkdir -p /dev/pts /dev/shm
 $b mount -t devpts devpts /dev/pts
 $b mount -t tmpfs shm /dev/shm
+$b ln -s /proc/self/fd /dev/fd
 while read -r ko; do $b insmod /mod/$ko $($b test $ko != kvm-amd.ko || echo npt=0) || echo "insmod $ko failed"; done < /mod/order
 $b chmod 666 /dev/kvm
 $b ip link set lo up
