@@ -21,6 +21,8 @@ public enum BundleFile {
     public static let lock = "instance.lock"
     public static let control = "control.sock"
     public static let log = "vm.log"
+    /// Output of the command given to `uvm run -d IMAGE -- COMMAND`, which `uvm logs` prints.
+    public static let output = "output.log"
 }
 
 /// Metadata about a local image.
@@ -30,8 +32,10 @@ public struct ImageMeta: Codable, Equatable, Sendable {
     public var manifestDigest: String?
     public var created: Date
     public var source: String?
+    public var run: RunDefaults?
 
-    public init(reference: String, manifestDigest: String? = nil, created: Date = Date(), source: String? = nil) {
+    public init(reference: String, manifestDigest: String? = nil, created: Date = Date(), source: String? = nil, run: RunDefaults? = nil) {
+        self.run = run?.isEmpty == false ? run : nil
         self.reference = reference
         self.manifestDigest = manifestDigest
         self.created = created
@@ -41,34 +45,69 @@ public struct ImageMeta: Codable, Equatable, Sendable {
 
 public struct Share: Codable, Equatable, Sendable {
     public var hostPath: String
+    /// The name of the virtio-fs device or shared folder the guest sees.
     public var tag: String
     public var readOnly: Bool
+    /// Where uvm mounts the folder in the guest; nil leaves it where the backend puts folders named by a tag.
+    public var guestPath: String?
 
-    public init(hostPath: String, tag: String, readOnly: Bool) {
+    public init(hostPath: String, tag: String, readOnly: Bool, guestPath: String? = nil) {
         self.hostPath = hostPath
         self.tag = tag
         self.readOnly = readOnly
+        self.guestPath = guestPath
     }
 
-    /// Parses HOST_DIR[:TAG][:ro|:rw].
-    public static func parse(_ text: String) throws -> Share {
+    /// Parses HOST_DIR:GUEST_DIR[:ro|:rw], or HOST_DIR[:TAG][:ro|:rw]. A relative HOST_DIR starts at `directory`
+    /// (default: the current one).
+    public static func parse(_ text: String, relativeTo directory: URL? = nil) throws -> Share {
         var parts = text.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
         var readOnly = false
         if let last = parts.last, parts.count > 1, last == "ro" || last == "rw" {
             readOnly = last == "ro"
             parts.removeLast()
         }
-        guard let host = parts.first, !host.isEmpty, parts.count <= 2 else {
-            throw UVMError.usage("volume must look like HOST_DIR[:TAG][:ro], got \(text)")
+        guard let host = parts.first, !host.isEmpty, parts.count <= 2, !text.contains("\n") else {
+            throw UVMError.usage("volume must look like HOST_DIR:GUEST_DIR[:ro] or HOST_DIR[:TAG][:ro], got \(text)")
         }
-        let url = URL(fileURLWithPath: (host as NSString).expandingTildeInPath).standardizedFileURL
+        let url = URL(fileURLWithPath: (host as NSString).expandingTildeInPath, relativeTo: directory).standardizedFileURL
+        guard parts.count == 2, parts[1].hasPrefix("/") else {
+            let tag = parts.count == 2 && !parts[1].isEmpty ? parts[1] : url.lastPathComponent
+            guard !tag.contains("/") else { throw UVMError.usage("a folder in the guest starts with /, and a tag has no / (\(tag))") }
+            return Share(hostPath: url.path, tag: tag, readOnly: readOnly)
+        }
+        let names = parts[1].split(separator: "/")
+        guard !names.isEmpty, !names.contains(".."), !names.contains(".") else {
+            throw UVMError.usage("\(parts[1]) can't be a shared folder's place in the guest")
+        }
+        let guestPath = "/" + names.joined(separator: "/")
+        let digest = Digest.sha256(Data(guestPath.utf8)).dropFirst("sha256:".count).prefix(16)
+        return Share(hostPath: url.path, tag: "uvm-\(digest)", readOnly: readOnly, guestPath: guestPath)
+    }
+
+    public func requireFolder() throws {
         var isDir: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
-            throw UVMError.notFound("directory \(url.path)")
+        guard FileManager.default.fileExists(atPath: hostPath, isDirectory: &isDir), isDir.boolValue else {
+            throw UVMError.notFound("directory \(hostPath)")
         }
-        let tag = parts.count == 2 && !parts[1].isEmpty ? parts[1] : url.lastPathComponent
-        guard !tag.contains("/") else { throw UVMError.usage("share tag cannot contain '/'") }
-        return Share(hostPath: url.path, tag: tag, readOnly: readOnly)
+    }
+
+    /// docker's -v form, as uvm takes it back.
+    public var argument: String { "\(hostPath):\(guestPath ?? tag)\(readOnly ? ":ro" : "")" }
+
+    /// Refuses two folders for one place in the guest (or one tag).
+    public static func requireDistinct(_ shares: [Share]) throws {
+        var seen = Set<String>()
+        for share in shares where !seen.insert(share.tag).inserted {
+            throw UVMError.usage("two shared folders for \(share.guestPath ?? share.tag) in the guest")
+        }
+    }
+
+    /// The commands that mount shares (with a guestPath) in the guest, outer folders first.
+    public static func mountCommands(_ shares: [Share]) -> [(share: Share, argv: [String])] {
+        shares.filter { $0.guestPath != nil }.sorted { $0.guestPath!.utf8.count < $1.guestPath!.utf8.count }.map { share in
+            (share, ["/bin/sh", "-c", "/bin/mkdir -p \"$2\" && exec /sbin/mount_virtiofs \"$1\" \"$2\"", "uvm", share.tag, share.guestPath!])
+        }
     }
 }
 
@@ -78,6 +117,9 @@ public struct InstanceMeta: Codable, Equatable, Sendable {
     public var created: Date
     public var ephemeral: Bool
     public var shares: [Share]
+    /// Ports asked for, and where they are published while the VM runs.
+    public var ports: [PublishedPort]?
+    public var publishedPorts: [PublishedPort]?
     /// PID of the process that owns the running VM (only meaningful while running).
     public var pid: Int32?
     /// Seconds from starting the VM until its guest agent answered (the boot time).
@@ -85,14 +127,21 @@ public struct InstanceMeta: Codable, Equatable, Sendable {
     /// Backend that runs the VM, and whether uvm can reach its guest agent.
     public var backend: String?
     public var agentReachable: Bool?
+    /// The command given to `uvm run`, how it was run (`uvm start` runs it again), and its exit status once it ended.
+    public var command: [String]?
+    public var commandUser: String?
+    public var commandWorkdir: String?
+    public var commandEnv: [String: String]?
+    public var exitCode: Int32?
 
     public init(name: String, image: String, created: Date = Date(), ephemeral: Bool = false, shares: [Share] = [],
-                pid: Int32? = nil) {
+                ports: [PublishedPort] = [], pid: Int32? = nil) {
         self.name = name
         self.image = image
         self.created = created
         self.ephemeral = ephemeral
         self.shares = shares
+        self.ports = ports.isEmpty ? nil : ports
         self.pid = pid
     }
 }
@@ -209,6 +258,7 @@ public struct Instance: Sendable {
     public var controlSocket: URL { bundle.url.appendingPathComponent(BundleFile.control) }
     public var lockURL: URL { bundle.url.appendingPathComponent(BundleFile.lock) }
     public var logURL: URL { bundle.url.appendingPathComponent(BundleFile.log) }
+    public var outputURL: URL { bundle.url.appendingPathComponent(BundleFile.output) }
 }
 
 /// Holds an exclusive flock on an instance while its VM runs. Other processes
@@ -361,7 +411,7 @@ public final class Store: @unchecked Sendable {
 
     /// Clones `image` into a new instance with a fresh MAC address.
     public func createInstance(name: String, from image: LocalImage, ephemeral: Bool, shares: [Share],
-                               cpus: Int? = nil, memory: UInt64? = nil) throws -> Instance {
+                               ports: [PublishedPort] = [], cpus: Int? = nil, memory: UInt64? = nil) throws -> Instance {
         try Self.validateInstanceName(name)
         let url = instanceURL(name)
         guard !fm.fileExists(atPath: url.path) else { throw UVMError.alreadyExists("instance \(name)") }
@@ -373,7 +423,7 @@ public final class Store: @unchecked Sendable {
             if let cpus { config.cpuCount = cpus }
             if let memory { config.memorySize = memory }
             try bundle.writeConfig(config)
-            let meta = InstanceMeta(name: name, image: image.reference.description, ephemeral: ephemeral, shares: shares)
+            let meta = InstanceMeta(name: name, image: image.reference.description, ephemeral: ephemeral, shares: shares, ports: ports)
             try JSON.write(meta, to: staging.appendingPathComponent(BundleFile.instanceMeta))
             try fm.moveItem(at: staging, to: url)
         } catch {

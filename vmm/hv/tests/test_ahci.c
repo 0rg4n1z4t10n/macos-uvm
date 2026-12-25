@@ -170,6 +170,39 @@ test_stop(void)
 	works();
 }
 
+/* A write that takes several trips to the disk is reported done only once all of it is there. */
+static void
+test_stop_writing(void)
+{
+	static const uint8_t cmds[] = { WRITE_DMA, WRITE_NCQ };
+	uint8_t file[DMA];
+	int done = 0, cut = 0;
+
+	for (int round = 0; round < 600 / scale; round++) {
+		uint8_t cmd = cmds[round & 1], *fis = vm_ram + hd.fb + (round & 1 ? 0x58 : 0x40);
+		uint32_t seed = 1000 + (uint32_t)round;
+
+		port_start(&hd);
+		rw(0, cmd, 0, 256, 200);
+		pattern(seed, 0, data(0), DMA);
+		memset(vm_ram + hd.fb, 0, 256);
+		port_put(&hd, AHCI_P_SACT, round & 1);
+		port_put(&hd, AHCI_P_CI, 1);
+		for (double end = now_s() + rand() % 100 * 1e-6; now_s() < end;)
+			;
+		port_stop(&hd);
+		/* The status of the FIS that raises an interrupt. */
+		bool said = (fis[1] & 0x40) != 0 && (fis[2] & 1) == 0;
+		CHECK(pread(image_fd, file, DMA, 0) == DMA);
+		bool there = pattern_ok(seed, 0, file, DMA);
+		CHECK(there || !said);
+		done += there;
+		cut += !there;
+	}
+	printf("  %d writes done, %d cut short\n", done, cut);
+	works();
+}
+
 static void
 test_past_the_end(void)
 {
@@ -393,6 +426,7 @@ main(void)
 	RUN(test_identify());
 	RUN(test_queue());
 	RUN(test_stop());
+	RUN(test_stop_writing());
 	RUN(test_past_the_end());
 	RUN(test_registers());
 	RUN(test_bad_memory());

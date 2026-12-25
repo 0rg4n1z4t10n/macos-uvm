@@ -27,7 +27,9 @@ uvm run -d --name dev ghcr.io/0rg4n1z4t10n/macos-minimal:latest      # backgroun
 uvm shell dev                                                        # interactive login shell
 uvm exec dev -- xcodebuild -version                                  # stdin/stdout/exit code pass through
 uvm run --graphics --name gui IMAGE                                  # with a window
+uvm cp ./project dev:/Users/admin/                                   # files or folders, both ways, docker cp's rules
 uvm ls                                                               # BOOT column = seconds to agent ready
+uvm stop dev && uvm start dev                                        # boots dev's own disk again (uvm restart dev)
 uvm stop dev && uvm rm dev
 ```
 
@@ -39,8 +41,21 @@ The PKG also installs the example manifests: `uvm build --example minimal -t NAM
 builds the trimmed base, `uvm build --example runner -t NAME` the runner image
 (files in /usr/local/share/macos-uvm).
 
-Shared folders: `-v HOST_DIR[:TAG][:ro]` shows up in the guest at
-`/Volumes/My Shared Files/TAG`.
+Shared folders: `-v HOST_DIR:GUEST_DIR[:ro]` is the live folder, to read and write
+unless `:ro` is there. With `-v HOST_DIR[:TAG][:ro]` it is at
+`/Volumes/My Shared Files/TAG`. Images on the macOS recovery base (Intel) refuse `-v`
+for now, and `uvm build` refuses `volumes:` for them: copy files in with `uvm cp`.
+
+Ports: `-p 8080:80` publishes the guest's TCP port 80 at the Mac's
+127.0.0.1:8080, without a network card or `sudo`. Unlike docker's it is not on every
+network interface unless you write `-p 0.0.0.0:8080:80`. `-p 80` takes any free port;
+`uvm port NAME` and `uvm ps` say which. No UDP. On Apple silicon the image needs an
+agent of this version: build older images again.
+
+`ports:` and `volumes:` in uvm.yaml, written the same way, are what `uvm run` uses for
+the image without being asked. They stay with the image on the Mac that built it
+and never go to a registry: an image that you pull opens no port and shares no folder
+unless you say so with `-p` and `-v`. `uvm build` says so when a uvm.yaml has them.
 
 ## Build images
 
@@ -51,6 +66,8 @@ cpus: 4
 memory: 4GiB
 disk: 48GiB
 user: { name: admin, password: admin, autologin: false }
+ports: ["8080:80"]           # run options of this Mac, not pushed (see "Shared folders")
+volumes: [".:/src:ro"]
 provision:
   - offline: ./strip.sh      # host-side, guest Data volume at $UVM_DATA, before boot
   - disable: [system/com.apple.metadata.mds, user/com.apple.Siri.agent]
@@ -160,13 +177,18 @@ images (ghcr.io/cirruslabs/...) can be pulled too (experimental). Details:
 
 | | |
 |---|---|
-| `run`, `exec`, `shell`, `cp`, `stop`, `rm`, `ls`, `ip`, `logs` | instances |
+| `run`, `exec`, `shell`, `cp`, `stop`, `kill`, `wait`, `rm`, `ls` (`ps`), `ip`, `logs` | instances |
 | `build`, `pull`, `push`, `images`, `tag`, `rmi`, `inspect`, `import` | images |
 | `login`, `logout`, `prune` | housekeeping |
 
 Exit codes: 0 ok, 1 failure, 2 usage, 3 not found, 4 name in use,
 75 macOS VM limit reached (Apple allows two macOS VMs per Mac). `uvm run`
 and `uvm exec` with a command exit with the command's status.
+
+The flags follow docker's where they mean the same: `run -d IMAGE -- COMMAND` runs
+the command in the background and `uvm logs [-f] [-n N] NAME` prints its output;
+`-e`, `--env-file`, `-w`, `-u`, `-t`, `-i` on `run` and `exec`; `exec -d`; `ps -a -q`;
+`images -q`; `stop -t SECONDS`; `rmi -f`; `wait NAME` prints the command's exit status.
 
 State lives in `~/Library/Application Support/macos-uvm` (`UVM_HOME` to move it).
 

@@ -8,7 +8,7 @@ services. `uvm-pid1` uses nothing, see "Libraries at the start of a program".
 | Part | What it does | Why the base can't do without it |
 |---|---|---|
 | process 1 (`pid1.c`, and its child `init.c`; on Apple silicon `init.c` alone) | RAM volumes for Data and /Volumes, starts and restarts the services below, reaps orphans, halts | the kernel panics without a process 1; the system volume is read-only |
-| `agent` | runs commands for the host over vsock: separate stdin, stdout and stderr, terminals with resize, signals, exit codes, files in and out | the only way in |
+| `agent` | runs commands for the host over vsock: separate stdin, stdout and stderr, terminals with resize, signals, exit codes, files in and out; passes connections on to TCP ports of the guest (`connect`, for `uvm-vmm-core -p`) | the only way in |
 | `net` | has the kernel name the network card (configd's job otherwise), DHCP, default route, resolv.conf | macOS doesn't create en0 by itself |
 | `dns` | answers name lookups on mDNSResponder's socket, from /etc/hosts and the DHCP server's DNS | libSystem's getaddrinfo asks only that socket |
 | `disks` | mounts extra disks (layers) under /Volumes by name, then ends | diskarbitrationd does it 105 s after the shell |
@@ -40,7 +40,7 @@ With the code signing driver on (`UVM_VMM_SECURE=1`), a developer's program, suc
 `trustd` finds no folder for its files, ends itself after 0.1 s and is started again every 10 s, and the program waits (live 198). With the three, the first
 start of `node --version` took 3.7 s on a GitHub Mac and later ones 0.06 s; the three and trustd's helper use 30 MB (live 199).
 
-Boot arguments: `uvm.net=0`, `uvm.disks=0`, `uvm.shell=1` (serial shell), `uvm.hostname=NAME`,
+Boot arguments: `uvm.net=0` (`lo0` still works), `uvm.disks=0`, `uvm.shell=1` (serial shell), `uvm.hostname=NAME`,
 `uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`, `uvm.layers=N`, `uvm.launchd=1` (launchd takes
 over as soon as our services run; on Apple silicon process 1 takes no signals). Marks in
 nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in

@@ -7,6 +7,9 @@
 # -a names the checks to run (comma separated; all by default). -n gives uvm a
 # tap interface, made with sudo if it does not exist (10.0.77.1/24). The kernel
 # comes from fetch-kernel.sh; the initramfs lives in the output folder.
+# UVM_LESS=N divides the data that the host sends in its checks by N, for a slow machine, and
+# -k uvm.patience=SECONDS lets the guest wait longer for the host's side of a check (60 by default).
+# UVM_AGENT is a static vmm/guest/build/agent-linux (built here if not set).
 # UVM_VMM, UVM_VMM_OPTIONS, UVM_QEMU_ACCEL and UVM_QEMU_OPTIONS as in testkernel.sh.
 set -euo pipefail
 
@@ -37,7 +40,7 @@ pids=()
 cleanup() {
 	exec 3>&- || true
 	[ ${#pids[@]} -eq 0 ] || kill "${pids[@]}" 2> /dev/null || true
-	rm -rf "$sockets" "$out/tree" "$out/blk" "$out/ahci" "$out/initrd" "$tool"
+	rm -rf "$sockets" "$out/tree" "$out/blk" "$out/ahci" "$out/initrd" "$out/agent" "$tool"
 }
 trap cleanup EXIT
 
@@ -49,6 +52,13 @@ kernel=$root/boot/vmlinuz-$version
 rm -rf "$out/tree"
 mkdir -p "$out/tree"/{bin,mod,proc,sys,dev,tmp}
 cp "$(command -v busybox)" "$tool" "$out/tree/bin/"
+if [ -z "${UVM_AGENT:-}" ]; then
+	mkdir -p "$out/agent"
+	cp "$here"/../guest/{Makefile,*.c,*.h} "$out/agent/"
+	CFLAGS="-Os -static" make -s -C "$out/agent" build/agent-linux > "$out/agent.log" 2>&1 || { cat "$out/agent.log"; exit 1; }
+	UVM_AGENT=$out/agent/build/agent-linux
+fi
+cp "$UVM_AGENT" "$out/tree/bin/agent"
 cp "$here/linuxguest/init" "$here/linuxguest/lib.sh" "$out/tree/"
 chmod +x "$out/tree/init"
 for mod in virtio_pci virtio_blk virtio_net virtio_console sd_mod ahci virtio-rng vmw_vsock_virtio_transport vsock_loopback; do
@@ -88,7 +98,7 @@ qemu)
 	reboot_status=0
 	;;
 uvm)
-	arguments+=" uvm.vsock=1026"
+	arguments+=" uvm.vsock=1026 uvm.ports=1"
 	network=()
 	if [ -n "$tap" ]; then
 		if ! ip link show "$tap" > /dev/null 2>&1; then
@@ -105,6 +115,7 @@ uvm)
 		run=("$vmm" -A -c "$cpus" -m "${mem}M" -s 0:0,hostbridge -s 31,lpc -l com1,stdio
 			-s "2,virtio-blk,$out/blk" -s "4,ahci-hd,$out/ahci" -s 5,virtio-rnd "${network[@]}"
 			-s "7,virtio-sock,guest_cid=3,path=$sockets" -s "8,virtio-console,hvc=$sockets/hvc"
+			-p 127.0.0.1:0:80 -p 0:81/tcp -p 127.0.0.1:0:82
 			${UVM_VMM_OPTIONS:-} -f "kexec,$kernel,$out/initrd,$1")
 	}
 	reboot_status=2
@@ -133,19 +144,43 @@ from_host() { # check command...: runs once the guest is ready for it, and tells
 	local note name=$1
 	shift
 	wait_for "ready $name"
-	if note=$("$@" 2>&1); then echo "ok $(echo "$note" | paste -sd ' ')" >&3; else echo "failed: $(echo "$note" | paste -sd ' ')" >&3; fi
+	if note=$("$@" 2>&1); then note="ok $note"; else note="failed: $note"; fi
+	echo "$note" | paste -sd ' ' | tee "$out/host-$name.txt" >&3
 }
 into_guest="unix:$sockets/connect!00000003.00000401"
-in_turn() { "$tool" echo "$into_guest" 8000000 4 && "$tool" echo "$into_guest" 1000 40 && "$tool" trips "$into_guest" 1000 && "$tool" calls "$into_guest" 300; }
+less=${UVM_LESS:-1}
+in_turn() {
+	"$tool" echo "$into_guest" $((8000000 / less)) 4 && "$tool" echo "$into_guest" 1000 40 &&
+		"$tool" trips "$into_guest" $((1000 / less)) && "$tool" calls "$into_guest" $((300 / less))
+}
 at_once() {
-	"$tool" calls "$into_guest" 300 &
+	"$tool" calls "$into_guest" $((300 / less)) &
 	local calls=$!
-	"$tool" echo "$into_guest" 8000000 16 && wait $calls
+	"$tool" echo "$into_guest" $((8000000 / less)) 16 && wait $calls
 }
 from_host vsock-from-host in_turn &
 pids+=($!)
 from_host vsock-load at_once &
 pids+=($!)
+published() { # guest's port
+	grep -a -m1 "^uvm-vmm: port .* -> $1" "$log" | sed 's/.* port \([^ ]*\) .*/tcp:\1/' | tr -d '\r'
+}
+if [ "$backend" = uvm ]; then
+	# Made before the guest runs, so it waits for the agent.
+	(
+		wait_for "uvm-vmm: port .* -> 82"
+		"$tool" trips "$(published 80)" 1 > "$sockets/early" 2>&1 || echo failed >> "$sockets/early"
+		from_host ports-early eval 'cat "$sockets/early"; ! grep -q failed "$sockets/early"'
+	) &
+	pids+=($!)
+	(
+		wait_for "uvm-vmm: port .* -> 82"
+		into_guest=$(published 80)
+		from_host ports eval '"$tool" refused "$(published 82)" && "$tool" trips "$(published 81)" 10 && in_turn'
+		from_host ports-load at_once
+	) &
+	pids+=($!)
+fi
 (
 	wait_for "ready serial-input"
 	sleep 0.3

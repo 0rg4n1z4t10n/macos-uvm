@@ -31,15 +31,18 @@ struct RunVMM: AsyncParsableCommand {
     @Option var bundle: String
     @Option var control: String
     @Option var share: [String] = []
+    @Option var publish: [String] = []
     @Flag var graphics = false
     @Flag var recovery = false
 
     func run() async throws {
         let instance = VMBundle(url: URL(fileURLWithPath: bundle))
         if instance.hasDirectBoot {
-            let session = try DirectBootSession(bundle: instance, control: control, shares: share, graphics: graphics, recovery: recovery)
+            let session = try DirectBootSession(bundle: instance, control: control, shares: share, ports: publish, graphics: graphics,
+                                                recovery: recovery)
             throw ExitCodeError(code: try session.run())
         }
+        guard publish.isEmpty else { throw UVMError.usage("this image's base is too old to publish ports: build the image again") }
         #if os(macOS)
         let session = try VMMSession(bundle: VMBundle(url: URL(fileURLWithPath: bundle)), control: control,
                                      shares: share, graphics: graphics, recovery: recovery)
@@ -69,7 +72,7 @@ enum VMM {
         if Arch.host != Arch.amd64 { return "runs on Intel Macs only" }
         return locateCore() == nil ? "\(coreName) is not installed (set UVM_VMM_CORE)" : nil
         #else
-        return "runs on Intel Macs only"
+        return ProcessInfo.processInfo.environment["UVM_START"] == nil ? "runs on Intel Macs only" : nil
         #endif
     }
 
@@ -152,7 +155,7 @@ final class VMMSession: @unchecked Sendable {
             guard let eq = spec.firstIndex(of: "=") else { throw UVMError.usage("bad share \(spec)") }
             var path = String(spec[spec.index(after: eq)...])
             guard path.hasSuffix(":ro") else {
-                throw UVMError.usage("the vmm backend shares folders read-only for now: add :ro to the volume (\(spec))")
+                throw UVMError.usage("this image's base is too old to share folders to write to: build the image again, or add :ro (\(spec))")
             }
             path.removeLast(3)
             let tag = String(spec[..<eq])

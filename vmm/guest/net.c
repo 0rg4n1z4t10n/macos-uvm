@@ -259,6 +259,15 @@ static void loopback_up(int s)
         close(s6);
 }
 
+void net_loopback_up(void)
+{
+    int s = socket(AF_INET, SOCK_DGRAM, 0);
+    if (s < 0)
+        return;
+    loopback_up(s);
+    close(s);
+}
+
 static int route_msg(int type, uint32_t router)
 {
     struct {

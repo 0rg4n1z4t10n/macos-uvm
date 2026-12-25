@@ -10,7 +10,8 @@
 
 #define MAX_FRAME 1518
 
-int net_write_fails, net_read_fails;
+int net_write_fails, net_read_fails, net_once;
+static int arrived;
 int print_mac;
 char *guest_uuid_str;
 const char *vmname = "test";
@@ -33,6 +34,7 @@ net_send(const void *frame, size_t len)
 {
 	while (write(host_fd, frame, len) < 0)
 		CHECK(errno == EAGAIN && usleep(50) == 0);
+	__atomic_fetch_add(&arrived, 1, __ATOMIC_SEQ_CST);
 }
 
 ssize_t net_recv(void *buf, size_t len) { return (read(host_fd, buf, len)); }
@@ -51,6 +53,7 @@ net_taken(void)
 
 #ifdef NET_VMNET
 #include <Block.h>
+#include <dispatch/dispatch.h>
 #include <vmnet/vmnet.h>
 
 extern const void *test_pci_de_vnet_vmnet;
@@ -85,9 +88,13 @@ events(void *arg)
 	struct pollfd p = { .fd = dev_fd, .events = POLLIN };
 
 	(void)arg;
-	for (;;)
-		if (poll(&p, 1, -1) == 1)
+	for (int told = 0;;)
+		if (__atomic_load_n(&net_once, __ATOMIC_SEQ_CST) && told == __atomic_load_n(&arrived, __ATOMIC_SEQ_CST))
+			usleep(20);
+		else if (poll(&p, 1, 1) == 1) {
+			told = __atomic_load_n(&arrived, __ATOMIC_SEQ_CST);
 			callback(VMNET_INTERFACE_PACKETS_AVAILABLE, NULL);
+		}
 	return (NULL);
 }
 
@@ -102,6 +109,26 @@ vmnet_interface_set_event_callback(interface_ref i, interface_event_t e, const c
 	__atomic_store_n((void **)&callback, (void *)Block_copy(cb), __ATOMIC_RELEASE);
 	pthread_create(&t, NULL, events, NULL);
 	return (VMNET_SUCCESS);
+}
+
+static void *
+run_block(void *arg)
+{
+	void (^block)(void) = arg;
+
+	block();
+	Block_release(block);
+	return (NULL);
+}
+
+void
+dispatch_async(dispatch_queue_t q, void (^block)(void))
+{
+	pthread_t t;
+
+	(void)q;
+	CHECK(pthread_create(&t, NULL, run_block, (void *)Block_copy(block)) == 0);
+	pthread_detach(t);
 }
 
 vmnet_return_t

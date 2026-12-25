@@ -631,6 +631,8 @@ int init_main(int argc, char **argv)
 	raise_buffers();
 	mount_data();
 	services[NET].enabled = services[DNS].enabled = on("uvm.net", true);
+	if (!services[NET].enabled)
+		net_loopback_up();
 	if (on("uvm.look", false))
 		services[DNS].argv[2] = "--look";
 	services[DISKS].enabled = on("uvm.disks", true);

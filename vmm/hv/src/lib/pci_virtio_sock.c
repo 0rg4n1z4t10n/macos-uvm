@@ -450,6 +450,14 @@ conn_lookup(struct pci_vtsock_softc *sc, struct vsock_addr local_addr,
 	return (NULL);
 }
 
+/* A new connection doesn't wait for the turns of all others: beside hundreds that takes longer than Linux waits for an answer. */
+static void
+conn_first(struct pci_vtsock_softc *sc, struct vtsock_conn *c)
+{
+	TAILQ_REMOVE(&sc->conns, c, link);
+	TAILQ_INSERT_HEAD(&sc->conns, c, link);
+}
+
 /* The connection is over for the guest. */
 static void
 conn_drain(struct vtsock_conn *c, bool rst)
@@ -661,6 +669,7 @@ conn_start(struct pci_vtsock_softc *sc, struct vtsock_conn *c, uint32_t port)
 	c->local_addr.port = sc->next_port;
 	c->since = now_ms();
 	c->state = CONN_WAITING;
+	conn_first(sc, c);
 	DPRINTF("host connects "PRIaddr" <> "PRIaddr"%s", FMTADDR(c->local_addr),
 		FMTADDR(c->peer_addr),
 		sc->driver_ok ? "" : " (waits for the guest's driver)");
@@ -1039,6 +1048,7 @@ tx_message(struct pci_vtsock_softc *sc, const struct virtio_sock_hdr *hdr,
 		c->state = CONN_CONNECTED;
 		c->want_response = true;
 		c->rd_ready = true;
+		conn_first(sc, c);
 		return;
 	}
 
@@ -1611,6 +1621,19 @@ copy_up_to_comma(const char *from)
 	return tmp;
 }
 
+static struct pci_vtsock_softc *first;
+
+/* The folder with the "connect" socket, or NULL without a device. */
+const char *uvm_vsock_dir(uint32_t *cid);
+const char *
+uvm_vsock_dir(uint32_t *cid)
+{
+	if (first == NULL)
+		return (NULL);
+	*cid = (uint32_t)first->vssc_cfg.guest_cid;
+	return (first->path);
+}
+
 static int
 pci_vtsock_init(struct pci_devinst *pi, char *opts)
 {
@@ -1753,6 +1776,8 @@ pci_vtsock_init(struct pci_devinst *pi, char *opts)
 
 	if (pthread_create(&sc->thread, NULL, pci_vtsock_thread, sc))
 		return (1);
+	if (first == NULL)
+		first = sc;
 
 	return (0);
 }

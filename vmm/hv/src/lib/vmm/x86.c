@@ -88,6 +88,22 @@ log2(u_int x)
 	return (fls((int) (x << (1 - powerof2(x)))) - 1);
 }
 
+/*
+ * UVM_VMM_CPU_MODEL=306a9: the family, model and stepping that the guest sees. A kernel panics on a model that it doesn't
+ * know. Up to macOS 10.12 none knows Coffee Lake (GitHub's Macs), up to 10.15 none knows Ice Lake; all from 10.7.5 on know
+ * this one, an Ivy Bridge. The features stay the Mac's own.
+ */
+static uint32_t
+cpu_model(uint32_t host)
+{
+	static uint32_t model = UINT32_MAX;
+	const char *e;
+
+	if (model == UINT32_MAX)
+		model = (e = getenv("UVM_VMM_CPU_MODEL")) != NULL ? (uint32_t)strtoul(e, NULL, 16) & 0x0fff3fff : 0;
+	return (model != 0 ? model : host);
+}
+
 int
 x86_emulate_cpuid(struct vm *vm, int vcpu_id,
 		  uint32_t *eax, uint32_t *ebx, uint32_t *ecx, uint32_t *edx)
@@ -222,6 +238,7 @@ x86_emulate_cpuid(struct vm *vm, int vcpu_id,
 
 		case CPUID_0000_0001:
 			do_cpuid(1, regs);
+			regs[0] = cpu_model(regs[0]);
 
 			error = vm_get_x2apic_state(vm, vcpu_id, &x2apic_state);
 			if (error) {

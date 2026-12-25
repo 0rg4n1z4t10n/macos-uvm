@@ -1,1 +1,1 @@
-first=104  setup=""  # READY count, roles swapped: kboot2 runs with UVM_VMM_READY
+first=124  setup=""  # nothing: 123 has its answer (macOS 26 starts with every default)

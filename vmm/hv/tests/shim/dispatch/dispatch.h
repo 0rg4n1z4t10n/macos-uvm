@@ -24,3 +24,4 @@ dispatch_semaphore_create(long n)
 }
 #define dispatch_semaphore_signal(s) sem_post(s)
 #define dispatch_semaphore_wait(s, t) sem_wait(s)
+void dispatch_async(dispatch_queue_t q, void (^block)(void));

@@ -244,9 +244,9 @@ static void ping_serve(struct conn *c)
 
 /* Closing a vsock socket sends a reset at once, and the host may throw away
  * what it hasn't passed on yet; so the host closes first. */
-static void linger(struct conn *c)
+void conn_linger(struct conn *c, int ms)
 {
-	uint64_t end = now_ns() + LINGER_MS * 1000000ull;
+	uint64_t end = now_ns() + (uint64_t)ms * 1000000;
 	if (c->mux || c->dead)
 		return;
 	shutdown(c->fd, SHUT_WR);
@@ -289,6 +289,8 @@ void conn_serve(int fd, struct mux_stream *mux)
 			put_serve(&c, doc.root);
 		else if (!strcmp(op, "get"))
 			get_serve(&c, doc.root);
+		else if (!strcmp(op, "connect"))
+			connect_serve(&c, doc.root);
 		else if (!strcmp(op, "shutdown"))
 			shutdown_serve(&c);
 		else
@@ -298,7 +300,7 @@ void conn_serve(int fd, struct mux_stream *mux)
 	}
 	json_free(&doc);
 	if (c.in)
-		linger(&c);
+		conn_linger(&c, LINGER_MS);
 	buf_put(c.in);
 	frame_free(&c.fp);
 	if (mux)

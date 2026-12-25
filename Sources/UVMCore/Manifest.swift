@@ -20,6 +20,8 @@ import Yams
 ///   - key cmd+shift+t
 ///   - type csrutil disable
 /// env: { CI: "true" }
+/// ports: ["8080:80"]         # what `uvm run` publishes and shares on this Mac without being asked, written as for
+/// volumes: [".:/src:ro"]     # its -p and -v; relative to this file, and not part of what is pushed
 /// labels: { org.opencontainers.image.source: https://github.com/... }
 /// provision:
 ///   - run: softwareupdate --install-rosetta --agree-to-license
@@ -73,6 +75,7 @@ public struct BuildManifest: Equatable, Sendable {
     public var user: User
     public var env: [String: String]
     public var labels: [String: String]
+    public var run = RunDefaults()
     public var steps: [Step]
     /// nil leaves SIP as the base has it; false turns it off.
     public var sipEnabled: Bool?
@@ -167,7 +170,7 @@ public struct BuildManifest: Equatable, Sendable {
             throw UVMError.usage("manifest must be a YAML mapping")
         }
         let known: Set<String> = ["apiVersion", "kind", "from", "cpus", "memory", "disk", "display", "user",
-                                  "env", "labels", "provision", "metadata", "sip", "recovery", "layer", "code-signing-checks", "secure"]
+                                  "env", "labels", "provision", "metadata", "sip", "recovery", "layer", "code-signing-checks", "secure", "ports", "volumes"]
         if let unknown = root.keys.first(where: { !known.contains($0) }) {
             throw UVMError.usage("unknown manifest key '\(unknown)'")
         }
@@ -250,6 +253,11 @@ public struct BuildManifest: Equatable, Sendable {
         }
         manifest.env = try stringMap(root["env"], "env")
         manifest.labels = try stringMap(root["labels"], "labels")
+        manifest.run.ports = try strings(text, "ports").flatMap(PublishedPort.parse)
+        manifest.run.shares = try strings(text, "volumes").map { try Share.parse($0, relativeTo: baseDirectory) }
+        if !manifest.run.shares.isEmpty, case .recovery = source {
+            throw UVMError.usage("volumes: isn't available yet for images on the macOS recovery base; copy files in with a copy: step or `uvm cp`")
+        }
 
         if let provision = root["provision"] {
             guard let list = provision as? [Any] else { throw UVMError.usage("provision must be a list") }
@@ -315,6 +323,15 @@ public struct BuildManifest: Equatable, Sendable {
         case "false", "no", "0": return false
         default: throw UVMError.usage("\(name) must be true or false")
         }
+    }
+
+    /// A list as it was written: YAML would read 2222:22 as a number in base 60.
+    private static func strings(_ yaml: String, _ key: String) throws -> [String] {
+        guard let node = try Yams.compose(yaml: yaml)?.mapping?[Node(key)] else { return [] }
+        guard let list = node.sequence?.map(\.scalar?.string), !list.contains(nil) else {
+            throw UVMError.usage("\(key) must be a list of strings")
+        }
+        return list.compactMap { $0 }
     }
 
     private static func stringMap(_ value: Any?, _ name: String) throws -> [String: String] {

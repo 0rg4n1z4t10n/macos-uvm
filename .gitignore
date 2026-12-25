@@ -4,3 +4,4 @@
 *.pkg
 .build-*/
 __pycache__/
+vmm/*/build/

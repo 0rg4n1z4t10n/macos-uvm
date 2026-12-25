@@ -11,6 +11,7 @@
  * UVM_VMM_PAGES_LATER, UVM_VMM_PAGES_PRIORITY, UVM_VMM_CLOCK_LATER, UVM_VMM_KEEP_KLD, UVM_VMM_FRESH_PANIC, UVM_VMM_WHOLE_NEST,
  * UVM_VMM_READY (off), each one empty to turn it off), and
  *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
+ *   PORTS=[IP:]HOSTPORT:GUESTPORT ...   TCP ports to publish on the host (commas or spaces; ../hv/README.md); needs VSOCK
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
  *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
  *   UVM_VMM_SECURE=1      the stock kernel's security checks (docs/boot-decisions.md, "Security checks"), NETKEY kept as a named
@@ -22,7 +23,8 @@
  * the agent's shutdown; SIGQUIT powers the VM off. uvm-start passes SIGTERM, SIGQUIT, SIGINT and SIGHUP on to the VMM.
  * Exit codes with EVENTS_FD: 0 the guest powered off or halted, 2 bad arguments or files, 10 the guest reset,
  * 11 the guest crashed (triple fault), 12 the VMM failed (its own error), 13 the VMM could not be run,
- * 14 power off forced after the processors didn't stop, 128+N killed by signal N.
+ * 14 power off forced after the processors didn't stop, 15 a port in PORTS can't be had (vmm.err says which), 128+N killed by
+ * signal N.
  */
 #include <errno.h>
 #include <stdint.h>
@@ -173,6 +175,7 @@ supervise(pid_t pid, int efd, const char *sysid)
 	case 0: return (0);
 	case 2: return (10);
 	case 3: return (11);
+	case 69: return (15);
 	case 124: return (14);
 	case 127: return (13);
 	default: return (code > 128 ? code : 12);
@@ -186,7 +189,7 @@ main(int argc, char **argv)
 	char core[1200], cpus[16], disk[1200], vsock[1300], kcarg[2048], kexts[1200], fast[128], preserve[4096] = "--preserve-env=";
 	const char *secure = getenv("UVM_VMM_SECURE"), *net = getenv("NET");
 	const char *netkey = getenv("NETKEY");
-	char *args[64];
+	static char *args[640];
 	int n = 0, fd;
 	char *p;
 
@@ -333,6 +336,16 @@ main(int argc, char **argv)
 		mkdir("vsock", 0755);
 		snprintf(vsock, sizeof(vsock), "7,virtio-sock,guest_cid=3,path=%s/vsock", vmdir);
 		args[n++] = "-s"; args[n++] = vsock;
+	}
+	static char ports[8192];
+
+	snprintf(ports, sizeof(ports), "%s", env_or("PORTS", ""));
+	for (char *tok = strtok(ports, ", "); tok != NULL; tok = strtok(NULL, ", ")) {
+		if (n > 580) {
+			fprintf(stderr, "uvm-start: too many ports\n");
+			return (2);
+		}
+		args[n++] = "-p"; args[n++] = tok;
 	}
 	args[n++] = "-s"; args[n++] = "31,lpc"; args[n++] = "-l"; args[n++] = "com1,stdio";
 	snprintf(fast, sizeof(fast), "serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2%s%s", getenv("UVM_VMM_LOWMEM") == NULL ? " max_valid_dma_addr=512" : "",
