@@ -1040,7 +1040,7 @@ index 69bd6e85..06ba4196 100644
          try c.validate()
          return c
 diff --git a/Sources/UVMVirtualization/VMRunner.swift b/Sources/UVMVirtualization/VMRunner.swift
-index f1ccedb6..138aca12 100644
+index f1ccedb6..55bf586d 100644
 --- a/Sources/UVMVirtualization/VMRunner.swift
 +++ b/Sources/UVMVirtualization/VMRunner.swift
 @@ -3,6 +3,14 @@ import Foundation
@@ -1072,7 +1072,7 @@ index f1ccedb6..138aca12 100644
          try startControlServer()
 +        publisher?.start(log: { FileHandle.standardError.write(Data("uvm: \($0)\n".utf8)) }) { [weak self] in
 +            let opened = Opened()
-+            Task { @MainActor in
++            Task { @MainActor [weak self] in
 +                do { opened.set(.success(try await self?.agentFD() ?? -1)) } catch { opened.set(.failure(error)) }
 +            }
 +            return try opened.wait()
