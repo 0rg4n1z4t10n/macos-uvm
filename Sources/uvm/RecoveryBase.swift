@@ -49,7 +49,7 @@ enum HostTool {
         guard p.terminationStatus == 0 else {
             let detail = (String(decoding: errData, as: UTF8.self) + text).split(separator: "\n").suffix(5).joined(separator: "\n")
             let sudoHint = sudo && detail.contains("password") ? " (uvm needs sudo without a password prompt here, or run `sudo -v` first)" : ""
-            throw UVMError("\(URL(fileURLWithPath: argv[0]).lastPathComponent) failed (status \(p.terminationStatus))\(sudoHint): \(detail.isEmpty ? text.suffix(400).description : detail)")
+            throw UVMError("\(URL(fileURLWithPath: argv[0]).lastPathComponent) \(argv.dropFirst().joined(separator: " ").suffix(300)) failed (status \(p.terminationStatus))\(sudoHint): \(detail.isEmpty ? text.suffix(400).description : detail)")
         }
         return text
     }
@@ -103,7 +103,7 @@ enum RecoveryBase {
         return vmmTree() == nil ? BaseImage.apfsOpenCore : BaseImage.hfsKCBoot
     }
 
-    static let directFlags = ["WARMLIST": "0"]
+    static let directFlags = ["WARMLIST": "0", "CACHE_HASHES": "code"]
 
     /// SHA-256 of what turns Apple's file into a direct-boot base: mkbase.sh and what it runs.
     static func directFlags(secure: Bool) -> [String: String] {

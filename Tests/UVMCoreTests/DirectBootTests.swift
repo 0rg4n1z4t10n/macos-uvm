@@ -196,9 +196,14 @@ final class LayerManifestTests: XCTestCase {
     }
 
     func testSecureKey() throws {
-        XCTAssertTrue(try BuildManifest.parse("from: recovery\nsecure: true", baseDirectory: dir).secure)
+        XCTAssertThrowsError(try BuildManifest.parse("from: recovery\nsecure: true", baseDirectory: dir), "not offered until the VMM's secure start works")
         XCTAssertFalse(try BuildManifest.parse("from: recovery", baseDirectory: dir).secure)
-        XCTAssertThrowsError(try BuildManifest.parse("from: recovery\nsecure: maybe", baseDirectory: dir))
+        XCTAssertTrue(try BuildManifest.parse("from: recovery\ncode-signing-checks: true", baseDirectory: dir).codeSigningChecks)
+        XCTAssertFalse(try BuildManifest.parse("from: recovery", baseDirectory: dir).codeSigningChecks)
+        XCTAssertThrowsError(try BuildManifest.parse("from: recovery\ncode-signing-checks: maybe", baseDirectory: dir))
+        var config = VMConfig()
+        config.codeSigningChecks = true
+        XCTAssertEqual(try JSONDecoder().decode(VMConfig.self, from: JSONEncoder().encode(config)).codeSigningChecks, true)
         let base = BaseImage(sha256: "ab", size: 1, recipe: "r", secure: true)
         let decoded = try JSONDecoder().decode(BaseImage.self, from: JSONEncoder().encode(base))
         XCTAssertEqual(decoded.secure, true)
@@ -267,6 +272,13 @@ final class BaseIdentityTests: XCTestCase {
         }
         DispatchQueue.global().asyncAfter(deadline: .now() + 0.4) { close(holder) }
         XCTAssertNoThrow(try DirectBoot.waitForDisk(file.path, readOnly: false, timeout: 5))
+    }
+
+    func testHostRefusal() {
+        XCTAssertNil(DirectBoot.hostRefusal(hostMajor: 15, environment: [:]))
+        XCTAssertNotNil(DirectBoot.hostRefusal(hostMajor: 26, environment: [:]))
+        XCTAssertNil(DirectBoot.hostRefusal(hostMajor: 26, environment: ["UVM_VMM_ANY_HOST": "1"]))
+        XCTAssertEqual(DirectBoot.cacheEnvironment["UVM_VMM_CACHE_LATER"], "0")
     }
 
     func testKextSummary() {

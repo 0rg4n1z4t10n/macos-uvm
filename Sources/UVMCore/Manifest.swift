@@ -13,7 +13,7 @@ import Yams
 /// display: 1920x1200
 /// user: { name: admin, password: admin, autologin: true }
 /// sip: disabled              # turn System Integrity Protection off (via recoveryOS)
-/// secure: true              # recovery base on Intel: keep the stock kernel's security checks (slower start)
+/// code-signing-checks: true # recovery base on Intel: the kernel checks code signatures as on a Mac (off by default)
 /// recovery:                  # optional keystroke script for that, replaces the built-in ones
 ///   - wait 45
 ///   - key cmd+shift+t
@@ -77,6 +77,8 @@ public struct BuildManifest: Equatable, Sendable {
     public var sipEnabled: Bool?
     /// Recovery base on Intel: true keeps the stock kernel's security checks, which the fast start turns off.
     public var secure = false
+    /// Recovery base on Intel: the kernel checks code signatures as on a Mac; they are off by default for speed.
+    public var codeSigningChecks = false
     /// Custom recoveryOS keystroke script ("wait N", "key COMBO", "type TEXT").
     public var recoveryScript: [String]?
     /// Directory relative paths are resolved against.
@@ -164,7 +166,7 @@ public struct BuildManifest: Equatable, Sendable {
             throw UVMError.usage("manifest must be a YAML mapping")
         }
         let known: Set<String> = ["apiVersion", "kind", "from", "cpus", "memory", "disk", "display", "user",
-                                  "env", "labels", "provision", "metadata", "sip", "recovery", "layer", "secure"]
+                                  "env", "labels", "provision", "metadata", "sip", "recovery", "layer", "code-signing-checks"]
         if let unknown = root.keys.first(where: { !known.contains($0) }) {
             throw UVMError.usage("unknown manifest key '\(unknown)'")
         }
@@ -228,7 +230,7 @@ public struct BuildManifest: Equatable, Sendable {
                 throw UVMError.usage("sip: enabled is the default for new installs; only `sip: disabled` is supported")
             }
         }
-        if let secure = root["secure"] { manifest.secure = try bool(secure, "secure") }
+        if let checks = root["code-signing-checks"] { manifest.codeSigningChecks = try bool(checks, "code-signing-checks") }
         if let recovery = root["recovery"] {
             guard let list = recovery as? [Any] else { throw UVMError.usage("recovery must be a list of steps") }
             manifest.recoveryScript = list.map { "\($0)" }

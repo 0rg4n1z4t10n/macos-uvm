@@ -27,7 +27,7 @@ struct Run: AsyncParsableCommand {
     @Flag(name: .long, help: "Boot into macOS Recovery.") var recovery = false
     @Option(name: .long, help: "VM backend (see `uvm backends`; default: the first that runs the image here).") var backend: String?
     @Flag(name: .long, help: "Print how long each start phase took.") var timing = false
-    @Flag(name: .long, help: "Intel recovery images: start with the stock kernel's security checks on (images built with `secure: true` always do).") var secure = false
+    @Flag(name: .long, help: "Intel recovery images: the kernel checks programs' code signatures as on a Mac (off by default for speed).") var codeSigningChecks = false
     @Option(name: .long, help: "Seconds to wait for a clean shutdown before forcing the VM off.") var stopTimeout: Double = 30
     @Option(name: .long, help: "Seconds to wait for the guest agent.") var agentTimeout: Double = 600
     @Option(name: [.customShort("u"), .long], help: "Guest user for the command (default: the image's user).") var user: String?
@@ -48,7 +48,7 @@ struct Run: AsyncParsableCommand {
 
     func run() async throws {
         let timing = Timing(enabled: self.timing)
-        if secure { setenv("UVM_VMM_SECURE", "1", 1) }
+        if codeSigningChecks { setenv("UVM_VMM_AMFI", "1", 1) }
         let store = try openStore()
         let ref = try ImageReference(parsing: image)
         let shares = try volumes.map(Share.parse)
@@ -90,13 +90,13 @@ struct Run: AsyncParsableCommand {
 
 struct StartOptions: ParsableArguments {
     @Option(name: .long, help: "VM backend (default: the one the instance ran on).") var backend: String?
-    @Flag(name: .long, help: "Intel recovery images: start with the stock kernel's security checks on.") var secure = false
+    @Flag(name: .long, help: "Intel recovery images: the kernel checks programs' code signatures as on a Mac (off by default for speed).") var codeSigningChecks = false
     @Option(name: .long, help: "Seconds to wait for a clean shutdown before forcing the VM off.") var stopTimeout: Double = 30
     @Option(name: .long, help: "Seconds to wait for the guest agent.") var agentTimeout: Double = 600
 
     /// Starts a stopped instance in the background and prints its name once it is up.
     func start(_ store: Store, _ name: String) async throws {
-        if secure { setenv("UVM_VMM_SECURE", "1", 1) }
+        if codeSigningChecks { setenv("UVM_VMM_AMFI", "1", 1) }
         let inst = try store.instance(name)
         if ProcessInfo.processInfo.environment["UVM_DETACHED"] != nil {
             let status = try await VMSession.start(store: store, instance: inst, stopTimeout: stopTimeout,
