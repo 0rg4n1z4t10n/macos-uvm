@@ -5,7 +5,7 @@
  *
  * path comes last and may hold commas. The files of the user who runs the VMM belong to UID and GID in the guest (0 and 0),
  * and the guest may use what it knows of a file for MS milliseconds before it asks again (100).
- * UVM_VMM_FS_TRACE=1 prints each request.
+ * UVM_VMM_FS_TRACE=1 prints each request and each batch of changes on the host, 2 only those.
  *
  * The device moves requests between the queues and fuse_server.c. The guest puts those that mustn't wait behind others into
  * queue 0. A few threads serve both, so that a slow file doesn't hold up the rest.

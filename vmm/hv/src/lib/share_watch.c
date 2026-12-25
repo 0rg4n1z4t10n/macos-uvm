@@ -34,7 +34,7 @@
 #define ANSWER_WAIT 20
 #define TRIES 5
 #define TRY_AGAIN 200000
-#define SETTLE_MOST 1
+#define SETTLE_MOST 10
 
 const char *uvm_vsock_dir(uint32_t *cid);
 
@@ -236,10 +236,43 @@ text_add(struct share_watch *w, const char *path)
 	w->text[w->len++] = '"';
 }
 
+static int
+by_name(const void *a, const void *b)
+{
+	return (strcmp(*(char *const *)a, *(char *const *)b));
+}
+
+/* Making a file and writing to it are several events. */
+static void
+only_once(struct paths *p)
+{
+	size_t n = 0;
+
+	if (p->count == 0)
+		return;
+	qsort(p->list, p->count, sizeof(*p->list), by_name);
+	for (size_t i = 1; i < p->count; i++)
+		if (strcmp(p->list[i], p->list[n]) == 0)
+			free(p->list[i]);
+		else
+			p->list[++n] = p->list[i];
+	p->count = n + 1;
+}
+
+static double
+seconds(void)
+{
+	struct timespec t;
+
+	clock_gettime(CLOCK_MONOTONIC, &t);
+	return ((double)t.tv_sec + (double)t.tv_nsec / 1e9);
+}
+
 static void *
 teller(void *arg)
 {
 	struct share_watch *w = arg;
+	const char *trace = getenv("UVM_VMM_FS_TRACE");
 
 #ifdef __APPLE__
 	pthread_setname_np("folder changes");
@@ -259,12 +292,16 @@ teller(void *arg)
 
 		if (batch.all)
 			fuse_server_known(w->fs, add_path, &batch);
+		only_once(&batch);
+		size_t names = 0;
+		double began = seconds();
 		w->in_contents = false;
 		text_begin(w);
 		for (size_t i = 0; i < batch.count; i++)
 			switch (fuse_server_stale(w->fs, batch.list[i])) {
 			case FUSE_STALE_NAME:
 				text_add(w, batch.list[i]);
+				names++;
 				break;
 			case FUSE_STALE_CONTENTS:
 				add_path(&open, batch.list[i]);
@@ -278,6 +315,9 @@ teller(void *arg)
 		for (size_t i = 0; i < open.count; i++)
 			text_add(w, open.list[i]);
 		text_send(w);
+		if (trace != NULL && *trace != '\0' && *trace != '0')
+			fprintf(stderr, "uvm-vmm: fs changes: %zu paths, %zu names and %zu contents passed on in %.1f ms\r\n", batch.count, names,
+				open.count, (seconds() - began) * 1000);
 		paths_clear(&batch);
 		paths_clear(&open);
 	}
