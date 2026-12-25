@@ -67,8 +67,9 @@ loads into holes. A layer doesn't store them and a sparse file has no blocks for
 | Smaller cache: all three | about 1,215 | 1.7 to 2.3 GB | **estimated**: Recovery's 0.9 GB, 537 more at the average 1.5 MB, up to 0.6 GB of shared tables. Packed like the full one (1.8 GB) that is 0.6 to 0.85 GB |
 
 It hasn't run on Apple's files yet, only on the made-up cache of
-`tools/test_slimcache.py`. The logs have the names of the 333, but only counts of
-the 204 and of Recovery's 681; on a Mac both come from the cache itself.
+`tools/test_slimcache.py`. That run's logs name the 333 (015.log) and, for the
+smaller programs, the weakly linked ones (003.log); of Recovery's 681 there is only the count. On a
+Mac the last two come from the caches themselves.
 
 **What stays.** For each library to keep and all it links to: its segments, symbol
 table, export list and the pages of the string pool its symbols use. Everything
