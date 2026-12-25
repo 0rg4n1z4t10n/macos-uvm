@@ -5,6 +5,8 @@
  *                    to its port 80 is open and an HTTP request is answered; tries until then.
  * Every check runs in its own process, so that one that hangs or crashes is reported as that.
  */
+#include "uvm.h"
+
 #include <arpa/inet.h>
 #include <dlfcn.h>
 #include <errno.h>
@@ -28,9 +30,13 @@
 
 static double now(void)
 {
+#if UVM_OLD
+    return (double)uptime_ns() / 1e6;
+#else
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (double)ts.tv_sec * 1e3 + (double)ts.tv_nsec / 1e6;
+#endif
 }
 
 static void in_child(const char *what, void (*fn)(const char *), const char *arg)

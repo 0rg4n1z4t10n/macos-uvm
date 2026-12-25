@@ -4,6 +4,8 @@
 #include <sys/types.h>
 
 #define ETHER_ADDR_LEN 6
+#define ETHER_CRC_LEN 4
+#define ETHER_MIN_LEN 64
 
 struct ether_addr {
 	unsigned char octet[ETHER_ADDR_LEN];

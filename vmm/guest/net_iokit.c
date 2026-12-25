@@ -1,5 +1,6 @@
 #ifdef __APPLE__
 #include "net_iokit.h"
+#include "uvm.h"
 
 #include <mach/mach.h>
 #include <mach/mig_errors.h>
@@ -14,7 +15,7 @@ mach_port_t mig_get_reply_port(void);
 
 /* Two calls of XNU's osfmk/device/device.defs (subsystem 2800), written out so that IOKit and
    CoreFoundation needn't be loaded. */
-enum { SET_PROPERTIES = 2828, GET_MATCHING_SERVICE_BIN = 2880 };
+enum { SET_PROPERTIES = 2828, GET_MATCHING_SERVICE = 2873, GET_MATCHING_SERVICE_BIN = 2880 };
 
 static const char match[] = "<dict><key>IOProviderClass</key><string>IONetworkStack</string></dict>";
 static const char command[] =
@@ -28,6 +29,12 @@ union match_msg {
         mach_msg_type_number_t count;
         char data[(sizeof match + 3) & ~3u];
     } in;
+    struct {
+        mach_msg_header_t head;
+        NDR_record_t ndr;
+        mach_msg_type_number_t offset, count;
+        char data[(sizeof match + 3) & ~3u];
+    } in_string;
     struct {
         mach_msg_header_t head;
         mach_msg_body_t body;
@@ -57,6 +64,7 @@ union set_msg {
 #pragma pack(pop)
 
 _Static_assert(offsetof(union match_msg, in.data) == 36, "MIG layout");
+_Static_assert(offsetof(union match_msg, in_string.data) == 40, "MIG layout");
 _Static_assert(offsetof(union match_msg, out.trailer) == 40, "MIG layout");
 _Static_assert(offsetof(union set_msg, in.count) == 52, "MIG layout");
 _Static_assert(offsetof(union set_msg, out.result) == 36, "MIG layout");
@@ -107,6 +115,14 @@ int net_name_interfaces(void)
         memcpy(m.in.data, match, sizeof match);
         if ((kr = call(&m.in.head, io, GET_MATCHING_SERVICE_BIN, 0, sizeof m.in, sizeof m)) != KERN_SUCCESS)
             return kr;
+#if UVM_OLD /* macOS 10.9 */
+        if (!(m.out.head.msgh_bits & MACH_MSGH_BITS_COMPLEX) && m.fail.err.RetCode == MIG_BAD_ID) {
+            m = (union match_msg){ .in_string = { .ndr = NDR_record, .count = sizeof match } };
+            memcpy(m.in_string.data, match, sizeof match);
+            if ((kr = call(&m.in_string.head, io, GET_MATCHING_SERVICE, 0, sizeof m.in_string, sizeof m)) != KERN_SUCCESS)
+                return kr;
+        }
+#endif
         if (!(m.out.head.msgh_bits & MACH_MSGH_BITS_COMPLEX))
             return m.fail.err.RetCode ? m.fail.err.RetCode : MIG_TYPE_ERROR;
         stack = m.out.service.name;

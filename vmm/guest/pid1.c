@@ -23,7 +23,7 @@ static int helpers = HELPERS;
 
 enum {
 	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_write = 4, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
-	SYS_fcntl = 92, SYS_gettimeofday = 116, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
+	SYS_fcntl = 92, SYS_sysctl = 202, SYS_gettimeofday = 116, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
 };
 
 static long call(long number, long a, long b, long c, long d, long e, long f)
@@ -71,13 +71,25 @@ static void run(const char *path, const char *arg)
 	SYS(SYS_execve, path, argv, env, 0, 0, 0);
 }
 
+static long sysctl_read(const char *name, size_t len, void *out, size_t *size)
+{
+	long r = SYS(SYS_sysctlbyname, name, len, out, size, 0, 0);
+#if UVM_OLD	/* macOS 10.9 has no such system call; its libc asks for the name's number first, as here */
+	int number[12];
+	size_t bytes = sizeof number;
+	if (r < 0 && SYS(SYS_sysctl, ((int[]){0, 3}), 2, number, &bytes, name, len) >= 0)
+		r = SYS(SYS_sysctl, number, bytes / sizeof *number, out, size, 0, 0);
+#endif
+	return r;
+}
+
 /* The number after NAME= in the boot arguments, or OTHERWISE. */
 static int choice(const char *name, int otherwise)
 {
 	static char args[1024];
 	size_t size = sizeof args - 1;
 	static const char bootargs[] = "kern.bootargs";
-	SYS(SYS_sysctlbyname, bootargs, sizeof bootargs - 1, args, &size, 0, 0);
+	sysctl_read(bootargs, sizeof bootargs - 1, args, &size);
 	for (const char *p = args; *p; p++) {
 		const char *a = name, *q = p;
 		while (*a && *a == *q)

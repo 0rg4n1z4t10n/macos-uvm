@@ -4,6 +4,7 @@
  * and asks ordinary DNS servers.
  */
 #include "dns_msg.h"
+#include "uvm.h"
 
 #include <arpa/inet.h>
 #include <errno.h>
@@ -134,9 +135,13 @@ static void say(const char *fmt, ...)
 
 static uint64_t now_ms(void)
 {
+#if UVM_OLD
+    return uptime_ns() / 1000000;
+#else
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (uint64_t)ts.tv_sec * 1000 + (uint64_t)ts.tv_nsec / 1000000;
+#endif
 }
 
 static uint16_t random16(void)

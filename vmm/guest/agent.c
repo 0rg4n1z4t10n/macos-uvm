@@ -114,7 +114,7 @@ void agent_log(const char *fmt, ...)
 uint64_t now_ns(void)
 {
 #ifdef __APPLE__
-	return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+	return uptime_ns();
 #else
 	struct timespec ts;
 	clock_gettime(CLOCK_MONOTONIC, &ts);
