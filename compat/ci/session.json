@@ -1,7 +1,8 @@
 [
  [
   "12F45",
-  "14F27"
+  "14F27",
+  "12F45 TRY=2 BOOTS=6 QUICK=1 BOOT_ARGS=serial=3+debug=8"
  ],
  [
   "18G87",

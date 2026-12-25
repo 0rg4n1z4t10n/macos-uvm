@@ -1,0 +1,39 @@
+From 5289adccb8f19b4374d5c90d5be01fbb35cbfe49 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 12:23:29 +0000
+Subject: [PATCH] The guest's programs for 10.8 to 10.15 without
+ _FORTIFY_SOURCE
+
+Its strlcpy goes to __strlcpy_chk, which came with 10.9, though the program is built for a system that lacks it: on 10.8.5 the network helper
+ended at its first use, and with it everything that needs the network.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vmm/guest/Makefile | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/vmm/guest/Makefile b/vmm/guest/Makefile
+index 7564ce91..d8536adc 100644
+--- a/vmm/guest/Makefile
++++ b/vmm/guest/Makefile
+@@ -4,7 +4,7 @@
+ CFLAGS ?= -Os -g0
+ CFLAGS += -std=gnu11 -Wall -Wextra
+ MIN    := 12.0
+-# make old: build/old has what a macOS 10.9 to 10.15 needs (UVM_OLD in uvm.h)
++# make old: build/old has what a macOS 10.8 to 10.15 needs (UVM_OLD in uvm.h). 10.8's libSystem lacks __strlcpy_chk, so no _FORTIFY_SOURCE.
+ OLD    := 10.9
+ SRC    := main.c init.c disks.c agent.c agent_conn.c agent_connect.c agent_exec.c agent_file.c agent_line.c agent_mux.c agent_spawn.c layers.c json.c \
+           net.c net_dhcp.c net_iokit.c dns.c dns_msg.c
+@@ -67,7 +67,7 @@ build/old/uvm-init: $(SRC) $(HDR)
+ build/old/lookup: lookup.c uvm.h
+ build/old/uvm-init build/old/lookup:
+ 	@mkdir -p build/old
+-	$(CC_old) $(CFLAGS) -Werror=unguarded-availability -o $@ $(filter %.c,$^)
++	$(CC_old) $(CFLAGS) -D_FORTIFY_SOURCE=0 -Werror=unguarded-availability -o $@ $(filter %.c,$^)
+ 	$(if $(CROSS),,strip $@ && codesign -f -s - $@)
+ build/old/uvm-pid1.o: pid1.c uvm.h
+ 	@mkdir -p build/old
+-- 
+2.43.0
+

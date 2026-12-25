@@ -193,6 +193,9 @@ def check(vm, build, base, env, folder, limit, steps=CHECKS):
             except Failed as e:
                 done[step] = {"ok": False, "detail": str(e)}
                 if step in ("boot", "command"):
+                    serial, n = os.path.join(vm.dir, "serial.log"), len(glob.glob(vm.log[:-4] + ".stopped*"))
+                    if os.path.exists(serial) and n < 4:
+                        shutil.copy(serial, "%s.stopped%d.serial.log" % (vm.log[:-4], n))
                     break
     finally:
         vm.stop()
