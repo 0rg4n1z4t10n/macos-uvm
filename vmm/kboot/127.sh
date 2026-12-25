@@ -1,6 +1,8 @@
 # On macOS 15: (1) today's starts with versions patch 0011 (virtio register offset) against session 106's 2.07 s; (2) the PAUSE
 # that waits (f634ebb4): a layer disk is written and partly deleted in the guest, remounted read-only, then the VMM gets SIGUSR1;
-# a clone made at once (as the uvm tool did) and one made after UVM_VMM_PAUSED appears are checked with fsck_hfs.
+# a clone made at once (as the uvm tool did) and one made after UVM_VMM_PAUSED appears are checked with fsck_hfs; (3) the commpage's first
+# write (Linux kernel thread's 01c587c2): plain starts say so, held 30 ms at the worst moment it still starts, TEST=0 gives the window's
+# length, and without the change but held (last, on purpose) it panics.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"
 cd "$OUT"; build || exit 1
 cc -O2 -Wall -Wextra -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c" || exit 1
@@ -8,7 +10,7 @@ guard
 "$B/get-basesystem.sh"
 export LIMIT=70
 "$B/mkbase.sh" base > mkbase.log 2>&1; grep -a "made in" mkbase.log | cut -c1-80; [ -f base/disk.img ] || { tail -20 mkbase.log; exit 1; }
-for r in 1 2 3; do guard; boot "d$r" "$B/uvm-start" base/disk.img "vm-d$r"; down "d$r"; done
+for r in 1 2 3; do guard; boot "d$r" "$B/uvm-start" base/disk.img "vm-d$r"; grep -a "commpage" "vm-d$r/vmm.err" | sed "s/^/d$r /"; down "d$r"; done
 fsck_copy() {
   local dev; dev=$(hdiutil attach -nomount -readonly -imagekey diskimage-class=CRawDiskImage "$1" | awk 'NR==1 {print $1}')
   [ -n "$dev" ] || { echo "$1: no attach"; return; }
@@ -35,5 +37,17 @@ for r in 1 2 3; do
   down "p$r"; unset DISKS UVM_VMM_PAUSED
   fsck_copy early.img "p$r at once"; fsck_copy late.img "p$r after the file"; fsck_copy layer.img "p$r after stop"
   rm -f early.img late.img
+done
+for tag in t30 t0 off30; do
+  guard
+  case $tag in
+    t30) export UVM_VMM_COMMPAGE_TEST=30;;
+    t0) export UVM_VMM_COMMPAGE_TEST=0;;
+    off30) export UVM_VMM_COMMPAGE=0 UVM_VMM_COMMPAGE_TEST=30 LIMIT=30;;
+  esac
+  boot "$tag" "$B/uvm-start" base/disk.img "vm-$tag"
+  grep -a "commpage" "vm-$tag/vmm.err" | sed "s/^/$tag /"
+  grep -aE "panic|commpage|Backtrace|0x[0-9a-f]{16} : 0x" "vm-$tag/serial.log" | head -12 | cut -c1-200 | sed "s/^/SERIAL $tag /"
+  down "$tag"; unset UVM_VMM_COMMPAGE UVM_VMM_COMMPAGE_TEST
 done
 stop
