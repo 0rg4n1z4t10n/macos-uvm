@@ -135,9 +135,9 @@ static int start_devices(void) {
     c.raiseInterrupt = ^(uint32_t v) { C.interrupt(C.ctx, C.card.irq); };
     [(id)c setMemoryMapDescriptor:memory_map()];
     [(id)c setUsingIOSurfaceMapper:YES];
-    /* At level 0, the framework's own choice, it refuses the memory space that macOS 27's driver asks for ("Task size too large"), and
+    /* From level 3 on, and at 0, its newest, macOS 27's driver asks for a memory space that the framework refuses us ("Task size too large"), and
      * then each drawing command. */
-    if ([(id)c respondsToSelector:NSSelectorFromString(@"setDeviceFeatureLevel:")]) [(id)c setValue:@1 forKey:@"deviceFeatureLevel"];
+    if ([(id)c respondsToSelector:NSSelectorFromString(@"setDeviceFeatureLevel:")]) [(id)c setValue:@2 forKey:@"deviceFeatureLevel"];
     for (NSString *one in [@(getenv("UVM_GFX") ?: "") componentsSeparatedByString:@","]) {
         NSArray<NSString *> *part = [one componentsSeparatedByString:@"="];
         if (part.count == 2) [(id)c setValue:@(part[1].longLongValue) forKey:part[0]], printf("gfx: %s\n", one.UTF8String);
