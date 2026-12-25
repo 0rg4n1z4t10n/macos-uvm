@@ -23,7 +23,7 @@ struct Run: AsyncParsableCommand {
     @Flag(name: [.customShort("d"), .long], help: "Run in the background and print the instance name.") var detach = false
     @Option(name: .long, help: "Number of virtual CPUs.") var cpus: Int?
     @Option(name: .long, help: "Memory size, for example 8G.") var memory: String?
-    @Option(name: [.customShort("v"), .customLong("volume")], help: "Share a folder of this Mac, live, both ways: HOST_DIR:GUEST_DIR[:ro]. With HOST_DIR[:TAG][:ro] the guest sees /Volumes/My Shared Files/TAG (/Volumes/TAG on the macOS recovery base, where / is read-only: GUEST_DIR goes under /Users, /tmp, /opt or /Volumes, or is a folder that exists).")
+    @Option(name: [.customShort("v"), .customLong("volume")], help: "Share a folder of this Mac, live, both ways: HOST_DIR:GUEST_DIR[:ro]. With HOST_DIR[:TAG][:ro] the guest sees /Volumes/My Shared Files/TAG (/Volumes/TAG on the macOS recovery base). GUEST_DIR may be any folder of the guest; uvm makes it if it is missing.")
     var volumes: [String] = []
     @Option(name: [.customShort("p"), .long], help: "Publish a TCP port of the guest: [IP:][HOST_PORT:]GUEST_PORT. On 127.0.0.1 unless an IP is given; without HOST_PORT on any free port (see uvm port).")
     var publish: [String] = []
@@ -294,8 +294,8 @@ enum VMSession {
         return backend
     }
 
-    private static func mount(_ shares: [Share], through runner: VMHandle) async throws {
-        for (share, argv) in Share.mountCommands(shares) {
+    private static func mount(_ shares: [Share], through runner: VMHandle, config: VMConfig) async throws {
+        for (share, argv) in Share.mountCommands(shares, recoveryBase: config.base?.layout == BaseImage.hfsKCBoot) {
             let channel = try await runner.connectAgent()
             let (status, output) = try await Task.detached {
                 var output = Data()
@@ -381,7 +381,7 @@ enum VMSession {
                 timing.mark("boot")
                 timing.guest(start: bootStart, info: info)
                 try? store.updateInstanceMeta(name) { $0.bootSeconds = seconds }
-                try await mount(shares, through: runner)
+                try await mount(shares, through: runner, config: imageConfig)
             } catch {
                 if !command.isEmpty || (error as? UVMError)?.tag == "mount-failed" { await runner.stop(timeout: 0, force: true); throw error }
                 Console.info("uvm: \(error)")
@@ -391,7 +391,7 @@ enum VMSession {
                 if (try? await runner.waitForAgent(timeout: agentTimeout)) != nil {
                     let seconds = Date().timeIntervalSince(bootStart)
                     try? store.updateInstanceMeta(name) { $0.bootSeconds = seconds }
-                    do { try await mount(shares, through: runner) } catch { Console.info("uvm: \(error)") }
+                    do { try await mount(shares, through: runner, config: imageConfig) } catch { Console.info("uvm: \(error)") }
                 }
             }
         }

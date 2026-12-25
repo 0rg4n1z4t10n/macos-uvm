@@ -21,14 +21,17 @@ final class SharedFoldersTests: XCTestCase {
 
     func testWhatABaseLacks() {
         let hfs = BaseImage.hfsKCBoot
-        XCTAssertEqual(BaseAgent.missing(for: [share], layout: hfs, marker: nil), ["connect", "refresh"])
-        XCTAssertEqual(BaseAgent.missing(for: [share], layout: hfs, marker: "put get connect\n"), ["refresh"])
-        XCTAssertEqual(BaseAgent.missing(for: [share], layout: hfs, marker: BaseAgent.marker(["put", "connect", "refresh"])), [])
+        XCTAssertEqual(BaseAgent.missing(for: [share], layout: hfs, marker: nil), ["connect", "refresh", "writable"])
+        XCTAssertEqual(BaseAgent.missing(for: [share], layout: hfs, marker: "put get connect\n"), ["refresh", "writable"])
+        XCTAssertEqual(BaseAgent.missing(for: [share], layout: hfs, marker: "put get connect refresh\n"), ["writable"])
+        XCTAssertEqual(BaseAgent.missing(for: [share], layout: hfs, marker: BaseAgent.marker(["put", "connect", "refresh", "writable"])), [])
         XCTAssertEqual(BaseAgent.missing(for: [], layout: hfs, marker: nil), [])
         XCTAssertEqual(BaseAgent.missing(for: [share], layout: BaseImage.apfsOpenCore, marker: nil), [])
         XCTAssertEqual(BaseAgent.missing(for: [share], layout: nil, marker: nil), [])
         XCTAssertTrue(BaseAgent.remakeNotice(missing: ["refresh"]).hasPrefix("uvm: "))
         XCTAssertFalse(BaseAgent.remakeNotice(missing: ["connect", "refresh"]).contains("\n"))
+        XCTAssertTrue(BaseAgent.remakeNotice(missing: ["writable"]).contains("(its agent lacks writable)"))
+        XCTAssertTrue(BaseAgent.remakeNotice(missing: ["connect", "refresh", "writable"]).contains("lacks connect, refresh and writable)"))
     }
 
     func testMarkerRoundTrip() {
@@ -46,8 +49,7 @@ final class SharedFoldersTests: XCTestCase {
 
     func testMountFailures() {
         let s = Share(hostPath: "/h", tag: "uvm-1", readOnly: false, guestPath: "/src")
-        let ro = Share.mountFailure(s, output: "mkdir: /src: Read-only file system\n")
-        XCTAssertTrue(ro.hasPrefix("/h can't be shared at /src: mkdir: /src: Read-only file system (the guest's / is read-only"), ro)
+        XCTAssertEqual(Share.mountFailure(s, output: "/src: Read-only file system\n"), "/h can't be shared at /src: /src: Read-only file system")
         XCTAssertEqual(Share.mountFailure(s, output: "no such tag\n"), "/h can't be shared at /src: no such tag")
     }
 
@@ -62,5 +64,14 @@ final class SharedFoldersTests: XCTestCase {
         XCTAssertEqual(commands.count, 1)
         XCTAssertFalse(commands[0].argv.contains("-r"))
         XCTAssertTrue(commands[0].argv[2].contains("/sbin/mount_virtiofs \"$1\" \"$2\""))
+    }
+
+    func testFoldersOnTheRecoveryBaseAreMadeByUVMInit() throws {
+        let src = try Share.parse("/h:/src")
+        let commands = Share.mountCommands([src], recoveryBase: true)
+        XCTAssertEqual(commands.count, 1)
+        XCTAssertEqual(commands[0].argv, ["/bin/sh", "-c", "/usr/local/uvm/uvm-init writable \"$2\" && exec /sbin/mount_virtiofs \"$1\" \"$2\"", "uvm", src.tag, "/src"])
+        XCTAssertFalse(commands[0].argv.contains("-r"))
+        XCTAssertTrue(Share.mountCommands([src])[0].argv[2].hasPrefix("/bin/mkdir -p \"$2\" && "))
     }
 }

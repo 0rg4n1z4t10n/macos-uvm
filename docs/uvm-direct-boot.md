@@ -81,10 +81,13 @@ Backend `vmm` = `uvm backend-vmm run --bundle DIR --control SOCKET` [done for th
   most); uvm mounts it through the agent once that answers, with `mount_virtiofs TAG GUEST_DIR` and never `-r`: macOS checks
   nothing again in a folder it mounted read-only, so the VMM refuses the writes of a `:ro` folder instead. A tag instead of
   GUEST_DIR means `/Volumes/TAG` (the runner's `-v DIR:uvm-runner:ro`, a disk image copied at each start before, is such a
-  folder now). The guest's `/` is read-only, so GUEST_DIR has to be under a writable place (`/Users`, `/private`, `/opt`,
-  `/Library`, `/Applications`, `/Volumes`) or exist already; a mount that fails on it says so. What the Mac changes reaches
-  the guest through the agent's `refresh` (docs/spec/agent-protocol.md) before each command. A base whose agent lacks
-  `connect` or `refresh` is made again before the VM starts: bases record their agent's features in `agent-features` (read
+  folder now). GUEST_DIR can be any path: before the mount uvm runs `/usr/local/uvm/uvm-init writable GUEST_DIR` through
+  the agent in place of `mkdir -p`. The guest's system disk starts read-only; the first folder that needs it has it mounted
+  writable (hostfs leaves 6 GB of room in the volume, `room` in vmm/hostbase/base-spec.sh), and the VMM writes what changes
+  to `disk.writes` in the VM's run folder (uvm-vmm's `writes=`, set by uvm-start), so the base stays as it is; the run folder
+  is removed when the VM ends and push never reads it. What the Mac changes reaches the guest through the agent's `refresh`
+  (docs/spec/agent-protocol.md) before each command. A base whose agent lacks `connect`, `refresh` or `writable` is made
+  again before the VM starts: bases record their agent's features in `agent-features` (read
   from vmm/guest/agent.c when uvm makes the base, copied into the image's `boot/`), and an image without the file has an older
   base. A `from: host` base records the same file, written by `HostBase.prepare` beside hostbase.sh's map (its guest programs
   come from the same tree), and is listed again from the Mac's files when it lacks it, never made from recovery. `volumes:` in
