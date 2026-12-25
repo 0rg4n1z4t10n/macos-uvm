@@ -1,7 +1,7 @@
 #!/bin/bash
 # The runner image (examples/runner-recovery) with the installed PKG on an Intel Mac: build it, list what a push uploads,
 # with PUSH=1 push it to REF and pull it back into an empty store, then what uvm-runner relies on: the job's one-time
-# config at /Volumes/uvm-runner, read-only; --boot-arg in the kernel's arguments; each VM writing to its own copy of the
+# config at /Volumes/uvm-runner, read-only; (with NET=1) --boot-arg in the kernel's arguments; each VM writing to its own copy of the
 # layer; uvm-run.sh doing nothing without a config; no copy of the config left on the Mac.
 set -uo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -14,6 +14,10 @@ secs() { python3 -c 'import time; print(round(time.time() - '"$1"', 1))'; }
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 
 uvm --version
+# layer.sh downloads GitHub's runner in the build's VM, and a runner VM reaches GitHub: both need a network card,
+# which needs root for now (sudo without a password, as on GitHub's Macs).
+sudo -n true 2> /dev/null || { echo "FAIL: a network card (NET=1) needs sudo without a password"; exit 1; }
+export NET=1
 s=$(python3 -c 'import time; print(time.time())')
 uvm build -t "$img" "$here/examples/runner-recovery" > "$work/build.log" 2>&1; st=$?
 tail -15 "$work/build.log"
