@@ -26,11 +26,33 @@ From Apple's public source, macOS 15.6 (`osfmk/vm`, `osfmk/i386`):
 - Memory from `VM_FLAGS_SUPERPAGE_SIZE_2MB` is one object for each 2 MB, contiguous in the Mac's memory. For such an object `vm_fault` enters the whole mapping at once (`pmap_map_block`).
 - If the mapping begins at a multiple of 2 MB in the guest's memory, it becomes one large entry. Otherwise the same call writes 512 small ones. Both take one stop.
 - Large entries are what the starts with `UVM_VMM_MEM=superpage` used on 24 December, and each lost its Mac. Small entries go through nothing new for Anka: its hypervisor sees the kind of table it sees today.
+- `hv_vm_map` takes such a block only whole and lined up with 2 MB in the guest's memory; anything else is `0xfae94001`, and after one refusal it refuses other memory at that place too (`536`, `538`, `539.log` on `vmm-logs/51723313648-kernel`). Mapping it without rights first and splitting it then most likely lost a Mac (`539-lost3.log`).
+- What works: a second mapping of the block through `mach_make_memory_entry_64` and `mach_vm_map`. It doesn't carry the mark of a large page, so `hv_vm_map` takes it anywhere, 1 MB off as well, and the guest may use it as program memory if the block was `mprotect`ed to read, write and execute before.
 
-## UVM_VMM_MEM=blocks
+## Where the Mac takes them from
 
-`vmm/hv/src/lib/vmm/vmm_mem.c`. Guest memory is made in blocks of 2 MB, each at the first use of anything in it, 1 MB off the multiples of 2 MB. `large` is the same without the 1 MB, so with large entries.
+- `cpm_allocate` looks for 2 MB in a row that it can empty. Memory that is wired anywhere in them rules them out, so a Mac has fewer the longer it runs. GitHub's Macs gave 512 or more right after their start, 363 in their first VM, 288 and then 220 after some 30 minutes with 90 % of the memory free, and 104 to 125 after 40 minutes. `purge` doesn't bring them back (`541.log`).
+- A search that finds none takes 0.8 to 0.9 s and holds up the VM. So after the first one our VMM uses ordinary memory.
+- One block takes 0.4 ms to find, and some 2 to 3 ms more when Anka hasn't given the Mac that memory yet.
 
-- A start uses some 19,500 pages, and they lie in **72 blocks** (`pages-new.txt` on `vmm-logs/51687036025-kernel`), nearly the same ones each time.
-- `UVM_VMM_MEM_LIST=FILE` keeps the list of blocks, and the next start has two threads make them ahead of the guest.
-- What it costs: each block takes the Mac about 3.6 ms the first time (0.03 ms once Anka has given the memory), a VM's memory is wired on the host, and a page used alone takes 2 MB. So it is for Macs that are VMs. A physical Mac needs 0.005 ms a page (estimate), and gains little.
+## The settings, all in `vmm/hv/src/lib/vmm/vmm_mem.c`
+
+| Setting | What it does | Why it is, or isn't, worth it |
+|---|---|---|
+| `UVM_VMM_MEM=blocks` | Guest memory is made in blocks of 2 MB, each at the first use of anything in it, 1 MB off the multiples of 2 MB, so with 512 small entries | A start uses some 19,500 pages, and they lie in 72 blocks (`pages-new.txt` on `vmm-logs/51687036025-kernel`) |
+| `UVM_VMM_MEM=large` | The same without the 1 MB, so with one large entry | Not tried again since each start with large entries lost its Mac |
+| `UVM_VMM_MEM_KEEPER=1` | The blocks come from `uvm-mem MB`, which takes them once and lends them to one VM after the other | The Mac has them only early, and finding one takes longer than using it |
+| `UVM_VMM_MEM_REST=MS` | A thread makes all other blocks, from MS after the start on | Takes them before the job does, without a second process |
+| `UVM_VMM_MEM_LIST=FILE` | Keeps the list of a start's blocks; the next start has two threads make them ahead | Slower: 3.0, 4.9 and 3.6 s to the first command against 0.97, 0.96 and 1.39 without (`543-lost4.log`). The two threads search at the same time and the Mac runs out sooner |
+
+What they cost: a VM's memory is wired on the host, and a page used alone takes 2 MB. A physical Mac needs 0.005 ms a page (estimate), and gains little. So they are for Macs that are VMs.
+
+## uvm-mem and the isolation between VMs
+
+`vmm/hv/keeper/uvm-mem.c`, `vmm/hv/src/lib/vmm/vmm_keeper.c`.
+
+- It holds memory and nothing else: no VM, no processor, no guest state. Each job still gets a new VM.
+- It lends each block to one process at a time. It takes a block back only when macOS says that this process has exited, which it does after all its threads are gone, so no processor of the old VM can still write.
+- Then it clears the block, and only then can another VM get it. The next VM finds zeroes, as in new memory.
+- It answers only root and its own user, and it passes a right to that one block, not to its own memory.
+- What is left: the memory stays wired as long as `uvm-mem` runs, VM or not.
