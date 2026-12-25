@@ -2,7 +2,7 @@
  "version": "11.7.11",
  "build": "20G1443",
  "source": "installer",
- "when": "2026-12-25T11:17:58Z",
+ "when": "2026-12-25T11:26:10Z",
  "passed": false,
  "boots": [
   {
@@ -32,85 +32,14 @@
     }
    },
    "times": {
-    "ready": 3.75,
-    "command": 4.24,
-    "layer": 6.12,
-    "name": 6.47,
-    "web": 6.47,
-    "shutdown": 2.06
-   }
-  },
-  {
-   "checks": {
-    "boot": {
-     "ok": true
-    },
-    "command": {
-     "ok": true
-    },
-    "files": {
-     "ok": false,
-     "detail": "sudo ended with 255: uvmctl: only 2097272 of 8388608 bytes arrived"
-    },
-    "layer": {
-     "ok": true
-    },
-    "name": {
-     "ok": true
-    },
-    "web": {
-     "ok": true,
-     "detail": "with curl"
-    },
-    "shutdown": {
-     "ok": true
-    }
-   },
-   "times": {
-    "ready": 2.68,
-    "command": 3.17,
-    "layer": 4.97,
-    "name": 5.27,
-    "web": 5.27,
-    "shutdown": 0.73
-   }
-  },
-  {
-   "checks": {
-    "boot": {
-     "ok": true
-    },
-    "command": {
-     "ok": true
-    },
-    "files": {
-     "ok": false,
-     "detail": "sudo ended with 255: uvmctl: only 2097272 of 8388608 bytes arrived"
-    },
-    "layer": {
-     "ok": true
-    },
-    "name": {
-     "ok": true
-    },
-    "web": {
-     "ok": true,
-     "detail": "with curl"
-    },
-    "shutdown": {
-     "ok": true
-    }
-   },
-   "times": {
-    "ready": 2.96,
-    "command": 3.42,
-    "layer": 5.21,
-    "name": 5.49,
-    "web": 5.49,
-    "shutdown": 0.76
+    "ready": 3.51,
+    "command": 4.22,
+    "layer": 6.78,
+    "name": 7.06,
+    "web": 7.06,
+    "shutdown": 2.1
    }
   }
  ],
- "base_seconds": 137,
  "settings": "default"
 }

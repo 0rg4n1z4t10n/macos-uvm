@@ -1,26 +1,7 @@
 run 51773281094, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
-$ /Users/runner/work/macos-uvm/macos-uvm/compat/test/base.sh {"kind": "installer", "url": "https://swcdn.apple.com/content/downloads/10/18/047-32248-A_Y7S9K47C9M/rqg3zuwb6dkofsdilmz22awvxtq2sxwr15/InstallAssistant.pkg"} /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/base
-PKG https://swcdn.apple.com/content/downloads/10/18/047-32248-A_Y7S9K47C9M/rqg3zuwb6dkofsdilmz22awvxtq2sxwr15/InstallAssistant.pkg
-PKG table's checksum good, signature good, chain to Apple's root good, subject=CN=Software Update, O=Apple Inc., C=US
-PKG 12413681835 bytes there, 12413680811 by the table: whole
-PKG   /Bom, 55814 bytes: good
-PKG   /Payload, 15986922 bytes: good
-PKG   /Scripts, 642 bytes: good
-PKG   /PackageInfo, 435 bytes: good
-PKG   /SharedSupport.dmg, 12397632348 bytes: good
-PKG every byte read after 83 s
-PKG result: good
-recovery system: AssetData/Restore/BaseSystem.dmg, 620623024 bytes
-written, Apple's signature on the chunk list good, 60 chunks match
-/dev/disk20: disk21s1	macOS Base System
-disk21s2	Preboot
-kernel: /system/System/Library/KernelCollections/BootKernelExtensions.kc
-/Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/base/hfs made in 38 s:  "disk": {"volume": "F03CEDC9-7A02-8D11-9B05-95BC95C82FCD", "disk": 1583616000, "files": 39666, "folders": 11026, "links": 2336, "hostBytes": 1430341228, "ownBytes": 19467380, "changed": [], "leftOut": {"private": 0, "names": 0}}}
-/Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/base:  "disk": {"volume": "F03CEDC9-7A02-8D11-9B05-95BC95C82FCD", "disk": 1583616000, "files": 39666, "folders": 11026, "links": 2336, "hostBytes": 1430341228, "ownBytes": 19467380, "changed": [], "leftOut"
-
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm
-uvm-vmm 15733: disk.img, system-id f40608078e002abd0d3d43f251747f70, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm/serial.log
+uvm-vmm 27224: disk.img, system-id 070bc2d71d1a823290964759dd8da7d8, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -44,90 +25,25 @@ $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/ma
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
 
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm exec --timeout 30 -- /bin/sh -c cksum /private/var/tmp/uvm-test /private/var/tmp/uvm-copy
+1580214357 8388608 /private/var/tmp/uvm-test
+1580214357 8388608 /private/var/tmp/uvm-copy
+
+$ cksum /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/there
+1580214357 8388608 /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/there
+
+answer {'size': 8388608, 'mode': 420}, status 0, 2097272 of 8388608 bytes
+0: 65531 bytes from 0 on
+65531: not in the file: 040003fffbbcf1df5ff95e80bfa9e311c34d122c3757774955363f077636cf12
+answer {'size': 8388608, 'mode': 420}, status 0, 2097272 of 8388608 bytes
+0: 65531 bytes from 0 on
+65531: not in the file: 040003fffbbcf1df5ff95e80bfa9e311c34d122c3757774955363f077636cf12
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
 from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
-lookup (51 ms)
-connected
-answer HTTP/1.1 200
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
-<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm shutdown
-
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm
-uvm-vmm 16105: disk.img, system-id d49c10a0967d917b25d65e7eca2f6ce1, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm/serial.log
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>ProductBuildVersion</key>
-	<string>20G1443</string>
-	<key>ProductCopyright</key>
-	<string>1983-2026 Apple Inc.</string>
-	<key>ProductName</key>
-	<string>macOS</string>
-	<key>ProductUserVisibleVersion</key>
-	<string>11.7.11</string>
-	<key>ProductVersion</key>
-	<string>11.7.11</string>
-	<key>iOSSupportVersion</key>
-	<string>14.7</string>
-</dict>
-</plist>
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
-from the layer
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
-started
-lookup (29 ms)
-connected
-answer HTTP/1.1 200
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
-<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm shutdown
-
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm
-uvm-vmm 16406: disk.img, system-id 829eca0bb791e9b33f6047f481dfddcf, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm/serial.log
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>ProductBuildVersion</key>
-	<string>20G1443</string>
-	<key>ProductCopyright</key>
-	<string>1983-2026 Apple Inc.</string>
-	<key>ProductName</key>
-	<string>macOS</string>
-	<key>ProductUserVisibleVersion</key>
-	<string>11.7.11</string>
-	<key>ProductVersion</key>
-	<string>11.7.11</string>
-	<key>iOSSupportVersion</key>
-	<string>14.7</string>
-</dict>
-</plist>
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
-from the layer
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
-started
-lookup (29 ms)
+lookup (25 ms)
 connected
 answer HTTP/1.1 200
 
@@ -139,6 +55,8 @@ $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/ma
 
 == 20G1443.vmm.err
 vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm/vsock, guest_cid = 00000003
+vsock 996.313 Connect socket is /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm/vsock/connect
+vsock 996.314 Connect socket /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/vm/vsock/connect is fd 4
 /Users/runner/work/macos-uvm/macos-uvm/out/work/20G1443/base/layer.cdr: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
 Error return from kevent change: Invalid argument
 vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
@@ -157,7 +75,7 @@ vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
-kcboot: kext list 202902 bytes, was 3831590 (30 ms)
+kcboot: kext list 202902 bytes, was 3831590 (33 ms)
 kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
 kcboot: no __LINKEDIT in memory (3 ms)
 kcboot: 144 kexts left out (0 ms)
@@ -195,12 +113,165 @@ vtblk: write to bad offset/size 44/1
 vtblk: write to bad offset/size 45/1
 vtblk: write to bad offset/size 46/1
 vtblk: write to bad offset/size 47/1
+vsock 998.204 guest resets the device
+vsock 998.204 guest sets status 0x1
 vtblk: write to bad offset/size 44/1
 vtblk: write to bad offset/size 45/1
 vtblk: write to bad offset/size 46/1
 vtblk: write to bad offset/size 47/1
+vsock 998.844 guest sets status 0x1
+vsock 998.844 guest sets status 0x3
+vsock 998.845 guest sets status 0xb
+vsock 998.846 vtsock: 1 byte read pci reg 0
+vsock 998.846 vtsock: 1 byte read pci reg 1
+vsock 998.846 vtsock: 1 byte read pci reg 2
+vsock 998.846 vtsock: 1 byte read pci reg 3
+vsock 998.846 vtsock: 1 byte read pci reg 4
 vtnet: read from bad offset/size 36/1
 vtnet: read from bad offset/size 37/1
 vtnet: read from bad offset/size 38/1
 vtnet: read from bad offset/size 39/1
 vtnet: read from bad offset/size 40/1
+vsock 998.846 vtsock: 1 byte read pci reg 5
+vsock 998.853 vtsock: 1 byte read pci reg 6
+vsock 998.854 vtsock: 1 byte read pci reg 7
+vsock 998.874 guest sets status 0xf
+vsock 998.874 the guest's driver is up
+vsock 999.530 guest>host 00000003.00000400 > 00000002.00001b9f REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 999.530 host>guest 00000002.00001b9f > 00000003.00000400 RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 999.535 guest>host 00000003.00000400 > 00000002.00001b9f RW len 100 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 999.535 guest>host 00000003.00000400 > 00000002.00001b9f SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 0
+vsock 999.537 host>guest 00000002.00001b9f > 00000003.00000400 SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 100
+vsock 999.545 guest>host 00000003.00000400 > 00000002.00001b9f RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 999.545 closed 00000002.00001b9f <> 00000003.00000400
+vsock 1000.082 host connects 00000002.00010000 <> 00000003.00001b9e
+vsock 1000.083 host>guest 00000002.00010000 > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 1000.084 guest>host 00000003.00001b9e > 00000002.00010000 RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 1000.084 host>guest 00000002.00010000 > 00000003.00001b9e RW len 156 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 1000.235 guest>host 00000003.00001b9e > 00000002.00010000 RW len 537 type 1 flags 0 buf_alloc 524288 fwd_cnt 156
+vsock 1000.236 guest>host 00000003.00001b9e > 00000002.00010000 RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 156
+vsock 1000.237 guest>host 00000003.00001b9e > 00000002.00010000 SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 156
+vsock 1000.237 host>guest 00000002.00010000 > 00000003.00
+...
+e 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.392 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.392 host>guest 00000002.00010006 > 00000003.00001b9e CREDIT_UPDATE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 1048608
+vsock 1002.392 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.392 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.392 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.392 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.392 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.392 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.392 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.392 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.392 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.392 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.392 host>guest 00000002.00010006 > 00000003.00001b9e CREDIT_UPDATE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 1179680
+vsock 1002.392 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.392 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.393 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.393 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.393 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.393 host>guest 00000002.00010006 > 00000003.00001b9e CREDIT_UPDATE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 1310752
+vsock 1002.393 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.393 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.393 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.393 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.393 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.393 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.393 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.394 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.394 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.394 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.394 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.394 host>guest 00000002.00010006 > 00000003.00001b9e CREDIT_UPDATE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 1441824
+vsock 1002.394 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.394 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.394 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.394 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.395 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.395 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.395 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.395 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 host>guest 00000002.00010006 > 00000003.00001b9e CREDIT_UPDATE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 1638432
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.396 host>guest 00000002.00010006 > 00000003.00001b9e CREDIT_UPDATE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 1835040
+vsock 1002.397 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.397 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.397 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.397 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.397 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.397 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.397 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.397 host>guest 00000002.00010006 > 00000003.00001b9e CREDIT_UPDATE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 1966112
+vsock 1002.397 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.398 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.398 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.398 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.398 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.398 guest>host 00000003.00001b9e > 00000002.00010006 RW len 65536 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.398 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.398 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.398 host>guest 00000002.00010006 > 00000003.00001b9e CREDIT_UPDATE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 2097184
+vsock 1002.400 guest>host 00000003.00001b9e > 00000002.00010006 RW len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.400 guest>host 00000003.00001b9e > 00000002.00010006 RW len 165 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.400 guest>host 00000003.00001b9e > 00000002.00010006 RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.400 guest>host 00000003.00001b9e > 00000002.00010006 SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 121
+vsock 1002.400 host>guest 00000002.00010006 > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 2097366
+vsock 1002.401 guest>host 00000003.00001b9e > 00000002.00010006 RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 121
+vsock 1002.401 closed 00000002.00010006 <> 00000003.00001b9e
+vsock 1002.726 host connects 00000002.00010007 <> 00000003.00001b9e
+vsock 1002.726 host>guest 00000002.00010007 > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 1002.727 guest>host 00000003.00001b9e > 00000002.00010007 RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 1002.727 host>guest 00000002.00010007 > 00000003.00001b9e RW len 119 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 1002.801 guest>host 00000003.00001b9e > 00000002.00010007 RW len 37 type 1 flags 0 buf_alloc 524288 fwd_cnt 119
+vsock 1002.801 guest>host 00000003.00001b9e > 00000002.00010007 SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 119
+vsock 1002.801 host>guest 00000002.00010007 > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 37
+vsock 1002.802 guest>host 00000003.00001b9e > 00000002.00010007 RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 119
+vsock 1002.802 closed 00000002.00010007 <> 00000003.00001b9e
+vsock 1002.988 host connects 00000002.00010008 <> 00000003.00001b9e
+vsock 1002.989 host>guest 00000002.00010008 > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 1002.989 guest>host 00000003.00001b9e > 00000002.00010008 RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 1002.989 host>guest 00000002.00010008 > 00000003.00001b9e RW len 152 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 1003.029 guest>host 00000003.00001b9e > 00000002.00010008 RW len 13 type 1 flags 0 buf_alloc 524288 fwd_cnt 152
+vsock 1003.055 guest>host 00000003.00001b9e > 00000002.00010008 RW len 20 type 1 flags 0 buf_alloc 524288 fwd_cnt 152
+vsock 1003.066 guest>host 00000003.00001b9e > 00000002.00010008 RW len 15 type 1 flags 0 buf_alloc 524288 fwd_cnt 152
+vsock 1003.073 guest>host 00000003.00001b9e > 00000002.00010008 RW len 25 type 1 flags 0 buf_alloc 524288 fwd_cnt 152
+vsock 1003.074 guest>host 00000003.00001b9e > 00000002.00010008 RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 152
+vsock 1003.074 guest>host 00000003.00001b9e > 00000002.00010008 SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 152
+vsock 1003.074 host>guest 00000002.00010008 > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 90
+vsock 1003.075 guest>host 00000003.00001b9e > 00000002.00010008 RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 152
+vsock 1003.076 closed 00000002.00010008 <> 00000003.00001b9e
+vsock 1003.244 host connects 00000002.00010009 <> 00000003.00001b9e
+vsock 1003.244 host>guest 00000002.00010009 > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 1003.245 guest>host 00000003.00001b9e > 00000002.00010009 RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 1003.245 host>guest 00000002.00010009 > 00000003.00001b9e RW len 219 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 1004.085 guest>host 00000003.00001b9e > 00000002.00010009 RW len 74 type 1 flags 0 buf_alloc 524288 fwd_cnt 219
+vsock 1004.098 guest>host 00000003.00001b9e > 00000002.00010009 RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 219
+vsock 1004.098 guest>host 00000003.00001b9e > 00000002.00010009 SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 219
+vsock 1004.099 host>guest 00000002.00010009 > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 91
+vsock 1004.100 guest>host 00000003.00001b9e > 00000002.00010009 RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 219
+vsock 1004.100 closed 00000002.00010009 <> 00000003.00001b9e
+vsock 1004.383 host connects 00000002.0001000a <> 00000003.00001b9e
+vsock 1004.384 host>guest 00000002.0001000a > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 1004.384 guest>host 00000003.00001b9e > 00000002.0001000a RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 1004.384 host>guest 00000002.0001000a > 00000003.00001b9e RW len 84 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 1004.386 guest>host 00000003.00001b9e > 00000002.0001000a RW len 7 type 1 flags 0 buf_alloc 524288 fwd_cnt 84
+vsock 1004.386 host>guest 00000002.0001000a > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 7
+vsock 1004.387 guest>host 00000003.00001b9e > 00000002.0001000a RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 84
+vsock 1004.388 closed 00000002.0001000a <> 00000003.00001b9e
