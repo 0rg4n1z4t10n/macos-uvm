@@ -1,5 +1,9 @@
 # Who gets the next free Mac ahead of everybody, the first line first: a stream (uvm, runner ...), the number of a run, or a workflow's file name.
-# The Mac desk reads this file from this branch every half minute or so, whichever desk it is. A run's number does nothing once that run has ended.
+# "back RUN ATTEMPT" is a run that was cancelled while it waited at GitHub, to let those go first; the desk starts it again in its turn.
+# The Mac desk reads this file from this branch at each step, whichever desk it is. A run's number does nothing once that run has ended.
 release.yml
 51790346079  # the check of 0.0.7
 51803286909  # the first real job of the GitHub runner
+back 51740907341 10  # ports
+back 51723695857 9  # live
+back 51802534534 2  # the versions thread's package test

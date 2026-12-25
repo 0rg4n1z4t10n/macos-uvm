@@ -34,7 +34,7 @@ def parked(stream):
 class Fake:
     def __init__(self):
         self.all, self.sha, self.files, self.pushed, self.ended, self.started, self.now = {}, {}, {}, {}, [], [], T0
-        self.ahead = []
+        self.ahead, self.back = [], {}
 
     def add(self, i, jobs, minutes=1, status="in_progress", conclusion=None, attempt=1, path=".github/workflows/vmm.yml", branch=None):
         self.all[i] = {"id": i, "status": status, "conclusion": conclusion, "run_attempt": attempt, "path": path, "head_branch": branch or "b%d" % i,
@@ -45,7 +45,7 @@ class Fake:
 
     def open_runs(self): return {i: r for i, r in self.all.items() if r["status"] != "completed"}
     def cancelled_runs(self): return [r for r in self.all.values() if r["conclusion"] == "cancelled"]
-    def first(self): return self.ahead
+    def first(self): return self.ahead, self.back
     def history(self, path, branch): return [self.all[i] for i in sorted(self.all, reverse=True) if (self.all[i]["path"], self.all[i]["head_branch"]) == (path, branch)]
     def run(self, i): return self.all[i]
     def jobs(self, i, ended=False): return self.all[i]["jobs"]
@@ -195,6 +195,21 @@ class Turns(Case):
         self.steps(20)
         self.assertEqual(self.g.started[2:], [(8, "rerun")])
 
+    def test_a_run_taken_back_starts_again_once(self):
+        self.busy(1, 2, 3, 4, 5, 6)
+        self.g.add(8, [job("x / turn / Mac turn ports", "completed", conclusion="success"), job("x / ports (ask 0)", "completed", conclusion="cancelled")], 9, "completed", "cancelled", 4)
+        self.g.ahead, self.g.back = ["9"], {8: 4}
+        self.g.add(9, [job("runner (ask 0)", "queued")])
+        self.steps(40)
+        self.assertEqual(self.g.started, [])
+        self.g.all[9]["jobs"][0]["status"] = "in_progress"
+        self.g.all[1].update(status="completed", conclusion="success")
+        self.steps(20)
+        self.assertEqual(self.g.started, [(8, "rerun")])
+        self.g.all[8].update(status="completed", conclusion="cancelled")
+        self.steps(100)
+        self.assertEqual(self.g.started.count((8, "rerun")), 1)
+
     def test_first_by_number_and_by_workflow(self):
         self.busy(1, 2, 3, 4, 5, 6)
         self.g.add(7, [job("release", "queued")], path=".github/workflows/release.yml")
@@ -315,6 +330,13 @@ class Watch(Case):
                 pass
         self.assertEqual(self.g.started, [(7, "rerun")])
 
+    def test_a_log_from_before_the_scripts_began_says_nothing(self):
+        self.busy(7)
+        self.g.all[7]["jobs"] = [dict(j, steps=[dict(s, started_at=text(T0)) for s in j["steps"]]) for j in LIVE]
+        self.g.pushed["7-live"] = T0 - 50
+        self.steps(3000)
+        self.assertEqual(self.g.ended, [])
+
     def test_xcode_has_more_time(self):
         self.g.add(7, [job("xcode (ask 1)", step="Scripts from recovery-xcode/live")])
         self.g.sha["7-xcode"] = "a"
@@ -330,8 +352,9 @@ class Watch(Case):
 
     def test_the_package_test_keeps_its_build(self):
         self.g.add(7, [job("Installed PKG boots macOS recovery with uvm-vmm (Intel)", step="Recovery base round trip (build, pull, run)")])
-        self.steps(500)
-        self.assertEqual(self.g.started, [])
+        self.steps(3000)
+        self.assertEqual(self.g.ended, [])
+        self.g.sha["7-vmm"] = "a"
         self.steps(200)
         self.assertEqual(self.g.started, [(7, "rerun-failed-jobs")])
 

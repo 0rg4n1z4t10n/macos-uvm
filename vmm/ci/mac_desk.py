@@ -19,7 +19,7 @@ import base64, calendar, collections, concurrent.futures, json, os, re, subproce
 ORDER = "uvm arm64 checks hostbase versions ports runner vmm channel xcode tools memory".split()
 MAC = "macos-15-intel"
 LINE, OTHER_LINE, AGE = {MAC: 7}, 5, 30 * 60
-SILENT, UNHEARD, RETRIES, IDLE, STEP, LONGEST = 120, 600, 5, 600, 20, 340 * 60
+SILENT, RETRIES, IDLE, STEP, LONGEST = 120, 5, 600, 20, 340 * 60
 # Copies tens of gigabytes at a time, and loses hours with a Mac.
 PATIENT = {"xcode": 200}
 SESSION = re.compile(r"(?:.* / )?([\w-]+) \(ask \d+\)$")
@@ -69,9 +69,10 @@ class GitHub:
         return when(commit["committer"]["date"]), [f["path"] for f in self.api("git/trees/" + commit["tree"]["sha"])["tree"]]
 
     def first(self):
+        """Who goes first, and {run: attempt} of those that gave up their place at GitHub for them."""
         file = self.api("contents/%s?ref=%s" % FIRST)
-        lines = base64.b64decode(file["content"]).decode().splitlines()
-        return [line.split("#")[0].strip() for line in lines if line.split("#")[0].strip()]
+        lines = [line.split("#")[0].split() for line in base64.b64decode(file["content"]).decode().splitlines()]
+        return [w[0] for w in lines if len(w) == 1], {int(w[1]): int(w[2]) for w in lines if len(w) == 3 and w[0] == "back"}
 
     def runs_of(self, workflow, more=""):
         return self.api("actions/workflows/%s/runs?per_page=30%s" % (workflow, more))["workflow_runs"]
@@ -181,7 +182,7 @@ class Line:
             if r["run_attempt"] == 1 and any(TURN.match(j["name"]) and j["status"] != "completed" for j in jobs) and not macs(r, jobs, now):
                 self.waiting.append((r, streams(jobs), False))
                 since[i] = self.asked(r)[1]
-        cancelled = [r for r in github.cancelled_runs() if r["run_attempt"] == 1]
+        cancelled = github.cancelled_runs()
         for r, jobs in zip(cancelled, side_by_side(lambda r: github.jobs(r["id"], True), cancelled)):
             if is_parked(r, jobs):
                 parked[r["path"], r["head_branch"]] = max(r, parked.get((r["path"], r["head_branch"]), r), key=lambda r: r["id"])
@@ -191,9 +192,14 @@ class Line:
                 self.waiting.append((r, streams(github.jobs(r["id"], True)), True))
 
         try:
-            self.first = github.first()
+            self.first, back = github.first()
         except (OSError, ValueError, KeyError):
-            self.first = []
+            self.first, back = [], {}
+        for r in cancelled:
+            if back.get(r["id"]) == r["run_attempt"] and r["id"] not in since:
+                newest, since[r["id"]] = self.asked(r)
+                if newest:
+                    self.waiting.append((r, streams(github.jobs(r["id"], True)), True))
 
         def rank(entry):
             run = entry[0]["id"]
@@ -354,7 +360,7 @@ class Desk:
                 mark = (tips.get(log), runs[run]["run_attempt"])
                 if old is None or old[0] != mark:
                     self.seen[log] = (mark, now)
-                elif now - old[1] >= (PATIENT.get(name, SILENT) if tips.get(log) else UNHEARD):
+                elif now - old[1] >= PATIENT.get(name, SILENT) and tips.get(log) and self.heard(log, jobs[run]):
                     self.say("%s: no sign of life for %d s, its Mac is lost" % (log, now - old[1]))
                     self.ending[run] = how, name
                     self.github.end(run)
@@ -379,6 +385,11 @@ class Desk:
         else:
             self.say("run %d ended: %s" % (run, state["conclusion"]))
             self.known.discard(run)
+
+    def heard(self, log, jobs):
+        """Whether the session has pushed this log since its scripts began. If not, it may write to another one, and is left alone."""
+        began = [s.get("started_at") for j in jobs if on_mac(j) and j["status"] == "in_progress" for s in j["steps"] if s["status"] == "in_progress"]
+        return self.github.log(log)[0] >= min((when(t) for t in began if t), default=0)
 
     def start(self, entries):
         for run, names, parked in entries:
