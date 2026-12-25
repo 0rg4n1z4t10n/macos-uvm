@@ -353,6 +353,18 @@ static void menu(int pid, NSString *choose) {
     printf("%.0f ms\n", now() - t);
 }
 
+/* Where programs think the Dock is, which keeps zoomed windows off it. With a rectangle: says that it is there. */
+static void dock(int argc, char **argv) {
+    int (*me)(void) = dlsym(RTLD_DEFAULT, "SLSMainConnectionID"), (*get)(int, CGRect *, int *) = dlsym(RTLD_DEFAULT, "SLSGetDockRectWithReason");
+    int (*set)(int, CGRect, int) = dlsym(RTLD_DEFAULT, "SLSSetDockRectWithReason"), reason = -1;
+    CGRect r = CGRectNull;
+    printf("there: %s %s %s\n", me ? "me" : "-", get ? "get" : "-", set ? "set" : "-");
+    if (argc > 6 && set) printf("set: %d\n", set(me(), CGRectMake(atof(argv[2]), atof(argv[3]), atof(argv[4]), atof(argv[5])), atoi(argv[6])));
+    if (get) printf("get: %d", get(me(), &r, &reason)), printf(" %.0f %.0f %.0f %.0f reason %d\n", r.origin.x, r.origin.y, r.size.width, r.size.height, reason);
+    NSRect f = NSScreen.mainScreen.frame, v = NSScreen.mainScreen.visibleFrame;
+    printf("screen %.0f %.0f %.0f %.0f visible %.0f %.0f %.0f %.0f\n", f.origin.x, f.origin.y, f.size.width, f.size.height, v.origin.x, v.origin.y, v.size.width, v.size.height);
+}
+
 static void devices(void) {
     void *(*all)(void) = dlsym(RTLD_DEFAULT, "MTLCopyAllDevices");
     for (int k = 0; k < 2; k++) {
@@ -366,6 +378,7 @@ static void devices(void) {
 }
 
 int main(int argc, char **argv) {
+    if (argc >= 2 && !strcmp(argv[1], "dock")) return dock(argc, argv), 0;
     if (argc >= 3 && !strcmp(argv[1], "menu")) return menu(atoi(argv[2]), argc > 3 ? @(argv[3]) : nil), 0;
     if (argc == 4 && !strcmp(argv[1], "options")) return options((uint32_t)strtoul(argv[2], NULL, 0), (uint32_t)strtoul(argv[3], NULL, 0)), 0;
     if (argc >= 5 && !strcmp(argv[1], "call")) return call(argv[2], atoi(argv[3]), atoi(argv[4])), 0;

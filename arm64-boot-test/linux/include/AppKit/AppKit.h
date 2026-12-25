@@ -184,7 +184,7 @@ FRAMEWORK NSString *const NSPasteboardTypeString;
 @interface NSScreen : NSObject
 @property (class, readonly, strong) NSScreen *mainScreen;
 @property (class, readonly, copy) NSArray<NSScreen *> *screens;
-@property (readonly) NSRect frame;
+@property (readonly) NSRect frame, visibleFrame;
 @property (readonly) CGFloat backingScaleFactor;
 @end
 

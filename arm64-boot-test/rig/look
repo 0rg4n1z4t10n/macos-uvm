@@ -4,3 +4,5 @@ clang -O1 -Wall -o /tmp/xref rig/xref.c && codesign -s - -f /tmp/xref 2> /dev/nu
 rm -f /tmp/named; /tmp/xref /System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/HIToolbox 3 "=DockMenu" "=DockTile" "!DockMenu" "!DockTileMenu" 2>&1 | cut -c1-200 | head -200
 rm -f /tmp/named; /tmp/xref /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/HIServices 3 "=DockMenu" "=DockExtra" "!DockMenu" "!DockExtra" "DockMenu" 2>&1 | cut -c1-200 | head -200
 rm -f /tmp/named
+rm -f /tmp/named; /tmp/xref /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight 2 "=DockRect" "!SLSSetDockRect" 2>&1 | cut -c1-200 | head -120
+rm -f /tmp/named; /tmp/xref /System/Library/Frameworks/AppKit.framework/Versions/C/AppKit 2 "=DockRect" "!visibleFrame]" 2>&1 | cut -c1-200 | head -120
