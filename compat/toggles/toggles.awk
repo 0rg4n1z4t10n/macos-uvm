@@ -14,7 +14,7 @@ function within(spans, goes_on,    n, all, i, ends, high) {
   return 0
 }
 BEGIN { FS = "\t" }
-$1 == "#NEWEST" { newest = $2 }
+$1 == "#NEWEST" { newest = $2; if (version == "") version = newest }
 /^#/ || $3 != when { next }
 {
   on = within($7, $2 != "speed"); value = on ? $5 : $6; if (value == "-") value = ""

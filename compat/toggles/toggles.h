@@ -42,7 +42,8 @@ version_in(const char *version, const char *spans, const char *newest)
 	return false;
 }
 
-/* Sets each setting of WHEN ("start" or "image") that isn't in the environment. An empty one is set to nothing. False: no list.
+/* VERSION may be "", for a base that doesn't say: it counts as the newest one of the list.
+ * Sets each setting of WHEN ("start" or "image") that isn't in the environment. An empty one is set to nothing. False: no list.
  * Of several lines with one setting the last that is on counts; those of UVM_VMM_SET and BOOT_ARGS go together. */
 static bool
 toggles_set(const char *file, const char *version, const char *when)
@@ -61,6 +62,8 @@ toggles_set(const char *file, const char *version, const char *when)
 
 			if (pass == 0 && strncmp(line, "#NEWEST\t", 8) == 0)
 				sscanf(line + 8, "%31s", newest);
+			if (*version == '\0')
+				version = newest;
 			if (pass == 0 || *line == '#')
 				continue;
 			line[strcspn(line, "\n")] = '\0';

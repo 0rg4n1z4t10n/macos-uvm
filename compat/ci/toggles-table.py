@@ -83,7 +83,7 @@ def spans(test):
 
 def on(t):
     proven = {major(r["version"]) for r in builds if started(t, r)}
-    return lambda r: bool(fits(t, r)) and major(r["version"]) in proven and not ("fails" in t and within(r["version"], t["fails"]))
+    return lambda r: bool(fits(t, r)) and (major(r["version"]) in proven or within(r["version"], t.get("also", "0"))) and not ("fails" in t and within(r["version"], t["fails"]))
 
 
 def table(rows):
