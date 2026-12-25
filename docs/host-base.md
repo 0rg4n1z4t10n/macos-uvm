@@ -141,9 +141,9 @@ VM doesn't need them on the host any more, and an upgrade of uvm can't break a b
 
 ## What doesn't work yet
 
-- **`services:`** in uvm's first release with `from: host`, which refuses them. Apple's launchd can take over since then (above), and `vmm/hostbase/uvm/services-from-host.patch`
-  allows them (for the commit in `vmm/hostbase/uvm/onto`); 046 is its test on a Mac. launchd did start them in 040, but only commands
-  that were started after the takeover can reach them (`uvm exec`), and that test asked from an older shell.
+- **`services:`** in uvm's first release with `from: host`, which refuses them. `vmm/hostbase/uvm/services-from-host.patch` allows them (for the commit in `vmm/hostbase/uvm/onto`):
+  `code-signing`, `runner` and `disk-images` each passed two starts of two, with the services there 6.3 to 10.5 s after `kill -USR1 1` **[M]** (51794149465-hostbase, 048.log). Only commands started after
+  that reach them, so the waiting belongs outside the VM: ask with a new `uvm exec` until `launchctl print system/NAME` succeeds.
 - **Sharing between different builds of macOS.** An image made on 24H241 only runs on Macs with 24H241, and only as long as they stay on it: after an update of macOS `uvm`
   says that the image has to be built again.
 
@@ -346,7 +346,7 @@ Scripts are in `vmm/hostbase/live`; a push to `vmm/hostbase/ci/session-on` start
 | 044 | `uvm build` without hdiutil: five first builds, Apple's `fsck_hfs` on the disks | 5 of 5 built, no hdiutil seen, `fsck_hfs` agrees also after writes |
 | 045 | What launchd runs at the takeover on recovery's files and not on the host's | done: recovery has `rc.temporaryDataVolume`, a whole macOS none, so some folders were missing |
 | 047 | The same with a program of ours under that name | the folders are there, 2 of 2 |
-| 048 | `services:`, waited for from outside, with a beacon every second | first Mac lost at the first build |
+| 048 | `services:`, waited for from outside, with a beacon every second | first Mac lost at the first build; the second: 6 of 6 passed (`codesign -v`, GitHub's runner's services, `hdiutil`) |
 | 046 | `services:` through `uvm exec` | asked too early again: the command itself waited, on the side from before the takeover; 048 waits outside |
 | 001 | What an Intel Mac has. No VM | waiting |
 
