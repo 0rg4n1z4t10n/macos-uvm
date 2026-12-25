@@ -1,2 +1,3 @@
+printf "%s\n" "#!/bin/bash" "[ -s /tmp/named ] || atos -p \$1 -f /tmp/starts | paste -d\" \" /tmp/starts - > /tmp/named" "grep -F -- \"\$2\" /tmp/named" > /tmp/names.sh; chmod +x /tmp/names.sh
 clang -O1 -Wall -o /tmp/xref rig/xref.c && codesign -s - -f /tmp/xref 2> /dev/null
-/tmp/xref /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight 5 "deferring display configuration" "Performing deferred" "per-user display prefs-based" "set as loginwindow" 2>&1 | cut -c1-200 | head -260
+/tmp/xref /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight 6 "=display_prefs_loaded_callback" "=RegisterNotif" "=load_prefs" "=PrefsLoaded" "=::perform_deferred_configuration()" "=::perform_initial_configuration()" "prefs loaded" "references loaded" "timed out waiting" "loginwindow" 2>&1 | cut -c1-200 | head -300

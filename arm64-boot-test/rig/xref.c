@@ -118,8 +118,22 @@ int main(int argc, char **argv) {
     code = part("__TEXT", "__text", &n);
     words = n / 4;
     find_starts();
+    FILE *all = fopen("/tmp/starts", "w");
+    for (size_t i = 0; i < nstarts; i++) fprintf(all, "%#llx\n", starts[i]);
+    fclose(all);
     setvbuf(stdout, NULL, _IOLBF, 0);
     for (int t = 3; t < argc; t++) {
+        /* "=NAME": the functions whose name holds NAME, found among those that a text or another function led to, or by asking for all. */
+        if (argv[t][0] == '=') {
+            static char line[400];
+            char cmd[300];
+            snprintf(cmd, sizeof cmd, "/tmp/names.sh %d '%s'", getpid(), argv[t] + 1);
+            FILE *f = popen(cmd, "r");
+            unsigned long long a;
+            while (f && fgets(line, sizeof line, f)) if (sscanf(line, "%llx", &a) == 1) printf("function %s\n", strchr(line, ' ') + 1), up(a, 1);
+            if (f) pclose(f);
+            continue;
+        }
         const char *places[] = {"__oslogstring", "__cstring"};
         for (int s = 0; s < 2; s++) {
             const char *p = part("__TEXT", places[s], &n), *end = p + n;

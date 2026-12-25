@@ -500,6 +500,7 @@ while time.time() < deadline:
         if not seen[key] and any(m in kind[1] for m in MATCHES) and any("XART" in k or "KeyStore" in k for k in key):
             print(f"        it waits for {names_in(reg(0))}, limit {reg(1):#x}, all of it: " + " < ".join(trace(24)), flush=True)
         seen[key] += 1
+        if any("XART3ean" in k for k in key) and reg(1) == (1 << 64) - 1: setreg(1, 0); print("        its wait without end becomes none", flush=True)
     step(pc)
 
 pc = reg(32)
