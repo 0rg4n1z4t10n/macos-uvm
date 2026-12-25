@@ -1,0 +1,27 @@
+c536fbf The crash check aborts only its own shell
+scripts/probe/install-qemu.sh: line 11: auth[@]: unbound variable
+MacPorts: https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-15-Sequoia.pkg
+--->  Computing dependencies for qemu
+--->  Scanning binaries for linking errors
+--->  No broken files found.
+--->  No broken ports found.
+QEMU emulator version 11.2.0
+[QEMU ready at 1715 s]
+build/uvm-boot-test: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/dmg/macOS Boot Test.app/Contents/Helpers/uvm-init: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/dmg/macOS Boot Test.app/Contents/Helpers/uvm-net: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/dmg/macOS Boot Test.app/Contents/Helpers/uvm-window: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/dmg/macOS Boot Test.app/Contents/Helpers/uvm-where: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/dmg/macOS Boot Test.app/Contents/Helpers/hostfs: replacing existing signature
+Undefined symbols for architecture arm64:
+  "_OBJC_CLASS_$_CATransaction", referenced from:
+       in hello-3f6a41.o
+ld: symbol(s) not found for architecture arm64
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+[whole app at 1739 s]
+[built at 1745 s]
+image version 27.3.1 build 26C91, 333 MB downloaded
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-init: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-net: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-window: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-where: replacing existing signature
