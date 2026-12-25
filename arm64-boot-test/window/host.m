@@ -88,7 +88,7 @@ static void fill_menu(NSMenu *m, NSArray<NSDictionary *> *entries, NSString *pla
             item.representedObject = [NSString stringWithFormat:@"%@ %@", coded(e[@"t"]), here];
             item.target = act ? NSApp : menus;
             item.action = act ? NSSelectorFromString(act) : @selector(choose:);
-            if (act) [own addObject:item];
+            if (act) [local_entries addObject:item];
         }
     }
 }
@@ -97,7 +97,7 @@ static void take_menus(NSString *line) {
     NSDictionary *d = [NSJSONSerialization JSONObjectWithData:[line dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil];
     if (![d isKindOfClass:NSDictionary.class]) return;
     away = d[@"away"];
-    own = [NSMutableArray array];
+    local_entries = [NSMutableArray array];
     if (!NSApp.mainMenu) {
         printf("the program's menu bar has %lu menus\n", (unsigned long)[d[@"bar"] count]);
         NSMenu *m = [[NSMenu alloc] initWithTitle:@""];
@@ -264,7 +264,7 @@ static bool black(CGRect r) {
 - (BOOL)performKeyEquivalent:(NSEvent *)e {
     if (!self.window.isKeyWindow || e.type != NSEventTypeKeyDown || !(e.modifierFlags & NSEventModifierFlagCommand)) return NO;
     const NSEventModifierFlags all = NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption | NSEventModifierFlagControl;
-    for (NSMenuItem *i in own)
+    for (NSMenuItem *i in local_entries)
         if (i.keyEquivalent.length && [i.keyEquivalent isEqual:e.charactersIgnoringModifiers.lowercaseString] && i.keyEquivalentModifierMask == (e.modifierFlags & all)) return [NSApp sendAction:i.action to:i.target from:i];
     [self key:e down:1];
     [self key:e down:0];
