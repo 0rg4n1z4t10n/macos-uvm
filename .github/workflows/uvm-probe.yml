@@ -1,8 +1,11 @@
 name: uvm runner probe
 
 # The job a runner VM of runner/recovery takes: started by live/024.sh with the label of that VM's
-# one-time registration. Checkout, a Node action, a downloaded Developer ID signed program, bash steps.
+# one-time registration (a push only makes GitHub know the workflow, for dispatches). Checkout, a Node action, a downloaded Developer ID signed program, bash steps.
 on:
+  push:
+    branches: [claude/project-thread-b2nk1c]
+    paths: [.github/workflows/uvm-probe.yml]
   workflow_dispatch:
     inputs:
       label:
@@ -14,6 +17,7 @@ permissions:
 
 jobs:
   probe:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, "${{ inputs.label }}"]
     timeout-minutes: 15
     steps:
