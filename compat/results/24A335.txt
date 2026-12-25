@@ -1,384 +1,109 @@
-run 51735273488, 15.8.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+run 51750571911, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
-$ /Users/runner/work/macos-uvm/macos-uvm/compat/test/base.sh {"kind": "update", "url": "https://updates.cdn-apple.com/2024FallFCS/patches/062-78498/22C3E101-2A4E-4B47-B5AC-7C8A2D7B85F1/com_apple_MobileAsset_MacSoftwareUpdate/7d763b0793c8e214f2d9bb078a0cba7b470e57e2.zip"} /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/base
-recovery system: AssetData/payloadv2/basesystem_patches/x86_64BaseSystem.dmg, 729143664 bytes
-written, Apple's signature on the chunk list good, 123 chunks match
-/dev/disk2: disk3s1	macOS Base System
-disk3s2	Preboot
-kernel: /system/System/Library/KernelCollections/BootKernelExtensions.kc
-hostfs: name lookups don't load libnetwork (0x7ff800443ce0, 96 bytes before its name is used)
-/Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/base/hfs made in 51 s:  "disk": {"volume": "9880BEAE-C3B0-8462-92E8-DE3A91E35288", "disk": 2053251072, "files": 46491, "folders": 12464, "links": 5682, "hostBytes": 1859416926, "ownBytes": 24793047, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
-/Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/base:  "disk": {"volume": "9880BEAE-C3B0-8462-92E8-DE3A91E35288", "disk": 2053251072, "files": 46491, "folders": 12464, "links": 5682, "hostBytes": 1859416926, "ownBytes": 24793047, "changed": ["libnetwork"
+ystem/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BuildID</key>
+	<string>A2BB314E-6BC0-11EF-9288-D6EF2EB7C8EA</string>
+	<key>ProductBuildVersion</key>
+	<string>24A335</string>
+	<key>ProductCopyright</key>
+	<string>1983-2024 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>macOS</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>15.0</string>
+	<key>ProductVersion</key>
+	<string>15.0</string>
+	<key>iOSSupportVersion</key>
+	<string>18.0</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm shutdown
 
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm
-uvm-vmm 11925: disk.img, system-id 80428065ecfbdf1894ed07fd4ef76a54, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm/serial.log
+uvm-vmm 25909: disk.img, system-id f0e4ecbd8da02a8c2a74a398f1d44586, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BuildID</key>
+	<string>A2BB314E-6BC0-11EF-9288-D6EF2EB7C8EA</string>
+	<key>ProductBuildVersion</key>
+	<string>24A335</string>
+	<key>ProductCopyright</key>
+	<string>1983-2024 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>macOS</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>15.0</string>
+	<key>ProductVersion</key>
+	<string>15.0</string>
+	<key>iOSSupportVersion</key>
+	<string>18.0</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm shutdown
 
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm
-uvm-vmm 12243: disk.img, system-id 66204fe614df7cc93bb4cad0b73f7d9e, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm/serial.log
+uvm-vmm 27846: disk.img, system-id cf7e4c209a64f1286677d16026873198, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm/serial.log
 
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm
-uvm-vmm 12538: disk.img, system-id ff1f7690baaf299fe7c1179190c652e7, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm/serial.log
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BuildID</key>
+	<string>A2BB314E-6BC0-11EF-9288-D6EF2EB7C8EA</string>
+	<key>ProductBuildVersion</key>
+	<string>24A335</string>
+	<key>ProductCopyright</key>
+	<string>1983-2024 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>macOS</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>15.0</string>
+	<key>ProductVersion</key>
+	<string>15.0</string>
+	<key>iOSSupportVersion</key>
+	<string>18.0</string>
+</dict>
+</plist>
 
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh --stop /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm shutdown
 
 
-== 24A335.serial.log
-kprintf initialized
-Serial mode specified: 00000003
-version_variant = 0
-version         = Darwin Kernel Version 24.0.0: Mon Aug 12 20:54:30 PDT 2024; root:xnu-11215.1.10~2/RELEASE_X86_64
-KASLR slide: 0x0000000000000000 static and ignored
-Hiding local relocations
-WARNING: ignoring first page in [0x0:0x9f]
-Physical memory 4096 MB
-avail_remaining = 0xffd91
-PMAP: PCID enabled
-Kernel virtual space from 0xffffff8000000000 to 0xffffffffffffefff.
-Available physical space from 0x40cf000 to 0x13ffff000
-initialize_screen: b=00000000, w=00000000, h=00000000, r=00000000, d=00000001
-initialize_screen: No video - forcing serial mode
-Darwin Kernel Version 24.0.0: Mon Aug 12 20:54:30 PDT 2024; root:xnu-11215.1.10~2/RELEASE_X86_64
-pmap_startup() delaying init/free of page nums > 0x200000
-pmap_startup() init/release time: 1687368 microsec
-pmap_startup() delayed init/release of 0 pages
-vm_page_bootstrap: 1008520 free pages, 31864 wired pages, (up to 0 of which are delayed free)
-VM boostrap: 73 maps, 153 entries and 128 holes available
-Maximum number of VM swap files: 100
-kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
-"vm_compressor_mode" is 4
-VM bootstrap done: 57 maps, 110 entries and 118 holes left
-IOKit IOMD setownership ENABLED
-ATM subsystem is initialized
-Log queues configured: slot count: 32, per-slot size: 32768, total size: 1048576
-OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
-Long logs support configured: size: 16384
-Firehose configured: 16 chunks, 8 io pages
-Telemetry: Sampling all tasks once per 1 second
-Scheduler: Default of dualq
-Setting scheduler priority decay band limit 18
-standard timeslicing quantum is 10000 us
-standard background quantum is 2500 us
-mig_table_max_displ = 54 mach_kobj_count = 377
-IPC_PTHREAD_PRIORITY subsystem is initialized
-BANK subsystem is initialized
-Reallocated master cpu data: 0xffffff80010dea80, interrupt stack: 0xffffffdb42d6c000, fault stack: 0xffffff800010c800
-CPU identification: Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
-CPU features: FPU VME DE PSE TSC MSR PAE MCE CX8 APIC SEP MTRR PGE MCA CMOV PAT PSE36 CLFSH MMX FXSR SSE SSE2 SS HTT PBE SSE3 PCLMULQDQ DTES64 DSCPL SSSE3 FMA CX16 TPR SSE4.1 SSE4.2 MOVBE POPCNT AES VMM PCID XSAVE SEGLIM64 AVX1.0 RDRAND F16C RDWRFSGS BMI1 HLE AVX2 BMI2 ERMS RTM
-  HTT: 1 core per package; 1 logical cpu per package
-CPU extended features: SYSCALL XD 1GBPAGE EM64T LAHF LZCNT PREFETCHW TSCI
-Initializing EFI runtime services
-MSR_IA32_APIC_BASE 0xfee00000 enabled legacy mode BSP
-ID: 0x0 LDR: 0x0
-Boot cpu local APIC id 0x0
-TSC sync margin disabled
-fpu_state: AVX, state_size: 832
-Kernel text 0xffffff80002e4000-0xffffff8000ce4000 to be write-protected
-Marking (0xffffff8000210000, 0xffffff80002e1000) as rwx
-Marking (0xffffff8001352000, 0xffffff800138f000) as rwx
-Marking (0xffffff800138f000, 0xffffff8001390000) as rwx
-Marking (0xffffff8000ce4000, 0xffffff8000cf6000) as rwx
-Marking (0xffffff80002e1000, 0xffffff80002e2000) as rwx
-Marking (0xffffff8001390000, 0xffffff8001390000) as rwx
-Marking (0xffffff8000cf6000, 0xffffff8000cf6000) as rwx
-Marking (0xffffff8001390000, 0xffffff8001390000) as rwx
-Marking (0xffffff800320c000, 0xffffff8003258000) as rwx
-Marking (0xffffff8000210000, 0xffffff8000210000) as rwx
-Marking (0xffffff80032a0000, 0xffffff8003e38000) as rwx
-[RTCLOCK] frequency 3190000000 (3192000000)
-maxDec: 16000086777
-suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
-kdp_core zlib memory 0x7000
-Registered coredump handler for kernel
-Kernel boot args: 'serial=3 debug=8 -v keepsyms=1 uvm.layers=1 amfi_get_out_of_my_way=1'
-corecrypto_kext_start (tracing disabled)
-FIPSPOST_KEXT [5047190132] fipspost_post:154: [FIPSPOST][Module-ID] Apple corecrypto Module v14.0 [Intel, Kernel, Software, SL1]
-FIPSPOST_KEXT [5066602303] fipspost_post:162: PASSED: (4 ms) - fipspost_post_hmac
-FIPSPOST_KEXT [5084965286] fipspost_post:166: PASSED: (8 ms) - fipspost_post_integrity
-FIPSPOST_KEXT [5096129228] fipspost_post:170: PASSED: (0 ms) - fipspost_post_indicator
-FIPSPOST_KEXT [5106460734] fipspost_post:171: PASSED: (0 ms) - fipspost_post_aes_ecb
-FIPSPOST_KEXT [5116397445] fipspost_post:172: PASSED: (0 ms) - fipspost_post_aes_cbc
-FIPSPOST_KEXT [5129050451] fipspost_post:173: PASSED: (2 ms) - fipspost_post_rsa_sig
-FIPSPOST_KEXT [5145422447] fipspost_post:174: PASSED: (6 ms) - fipspost_post_ecdsa
-FIPSPOST_KEXT [5157505248] fipspost_post:175: PASSED: (1 ms) - fipspost_post_ecdh
-FIPSPOST_KEXT [5170868015] fipspost_post:176: PASSED: (0 ms) - fipspost_post_aes_ccm
-FIPSPOST_KEXT [5184806686] fipspost_post:177: PASSED: (0 ms) - fipspost_post_aes_cmac
-FIPSPOST_KEXT [5197906096] fipspost_post:178: PASSED: (0 ms) - fipspost_post_hkdf
-FIPSPOST_KEXT [5214016819] fipspost_post:179: PASSED: (6 ms) - fipspost_post_pbkdf
-FIPSPOST_KEXT [5223793765] fipspost_post:180: PASSED: (0 ms) - fipspost_post_drbg_hmac
-FIPSPOST_KEXT [5233829347] fipspost_post:182: PASSED: (0 ms) - fipspost_post_kdf_ctr
-FIPSPOST_KEXT [5243549203] fipspost_post:183: PASSED: (0 ms) - fipspost_post_kdf_ctr_cmac
-FIPSPOST_KEXT [5253963806] fipspost_post:184: PASSED: (0 ms) - fipspost_post_aes_gcm
-FIPSPOST_KEXT [5264373166] fipspost_post:185: PASSED: (0 ms) - fipspost_post_aes_xts
-FIPSPOST_KEXT [5274084851] fipspost_post:186: PASSED: (0 ms) - fipspost_post_tdes_ecb
-FIPSPOST_KEXT [5284500107] fipspost_post:187: PASSED: (0 ms) - fipspost_post_drbg_ctr
-FIPSPOST_KEXT [5294834831] fipspost_post:211: all tests PASSED (247 ms)
-corecrypto_kext_start completed successfully
-Matching service count = 0
-Matching service count = 0
-ulock_initialize>thread_max=10240, ull_hash_buckets=4096
-Darwin Image4 Extension Version 7.0.0ACPI: RSDP 0x00000000000F2400 000024 (v02 BHYVE )
-ACPI: XSDT 0x00000000000F2480 00004C (v01 BHYVE  BVXSDT   00000001 INTL 20140828): Mon Aug 12 20:49:55 PDT 2024; root:AppleImage4-320.0.11~3276/AppleImage4/RELEASE_X86
-ACPI: APIC 0x00000000000F2500 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)
-ACPI: _64
-ACPI: RSDP 0x00000000000F2400 000024 (v02 BHYVE )
-ACPI: XSDT 0x00000000000F2480FACP 0x00000000000F2A00 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)
-ACPI: DSDT 0x00000000000F2C00 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828) 00004C (v01 BHYVE  BVXSDT   00000001 INTL 20140828)
-ACPI: A
-ACPI: FACS 0x00000000000F2BC0 000040
-ACPI: FACS 0x00000000000F2BC0 000040PIC 0x00000000000F2500 000072 (v01 BHYVE  BVMADT   00000001 INTL 201
-ACPI: HPET 0x00000000000F2B40 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
-ACPI: 40828)
-ACPI: FACP 0x00000000000F2A00 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828MCFG 0x00000000000F2B80 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
-ACPI: SSDT 0x00000000000F3800 00058A (v02 UVM    UVMCPUS  00000001 UVM  00000001))
-ACPI: DSDT 0x00000000000F2C00 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)
-AC
-ACPI: 2 ACPI AML tables successfully acquired and loadedPI: FACS 0x00000000000F2BC0 000040
-ACPI: FACS 0x00000000000F2BC0 000040
-ACPI: HPET 0x0
-0000000000F2B40 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
-ACPI: MCFG 0x00000000000F2B80 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
-ACPI: SSDT 0x00000000000F3800 00058A (v02 UVM    UVMCPUS  00000001 UVM  00000001)
-ACPI: 2 ACPI AML tables successfully acquired and loaded
-calling mpo_policy_init for AppleImage4
-Security policy loaded: AppleImage4 hooks (AppleImage4)
-kern_return_t _initializeAppleMobileFileIntegrity(): signature enforcement disabled by boot-arg
-AMFI: queried model name from device tree: BHYVE
-calling mpo_policy_init for AMFI
-Security policy loaded: Apple Mobile File Integrity (AMFI)
-AMFI: Booted in a VM
-calling mpo_policy_init for Sandbox
-Security policy loaded: Seatbelt sandbox policy (Sandbox)
-calling mpo_policy_init for Quarantine
-Security policy loaded: Quarantine policy (Quarantine)
-ACMKernelUtils: initValueFromBootApci (build 20:47:01 Aug 12 2024), flags 0xc3080
-rgU32: acm_fastsim = 0xffffffff <--- not found.
-pci (build 20:47cpu_data_alloc(1) 0xffffff80010dfc80 desc_table: 0xffffff800012c320 ldt: 0xffffffa051c33000 int_stack: 0xffffffa0503fc000-0xffffffa050400000
-:01 Aug 12 2024), flags 0xc3080
-AppleACPICPU: ProcessorId=0 LocalApicId=0 Enabled
-AppleACPIcpu_data_alloc(2) 0xffffff80010e0e80 desc_table: 0xffffff800012c640 ldt: 0xffffffa051c43000 int_stack: 0xffffffa050404000-0xffffffa050408000
-CPU: ProcessorId=1 LocalApicId=1 Enabled
-AppleACPICPU: ProcessorId=2 LocalApicId=2 Enabledcpu_data_alloc(3) 0xffffff80010e2080 desc_table: 0xffffff800012c960 ldt: 0xffffffa051c53000 int_stack: 0xffffffa050414000-0xffffffa050418000
-
-AppleACPICPU: ProcessorId=3 LocalApicId=3 Enabled
-ACMKernelUtils: initValueFromDTPropertyU32: /defaults/insecure_hpr = 0x0 <--- not found.
-ASP: initializing bastion sandbox callback
-no external trust caches found (segment length is zero)
-ACMKernelUtils: isFastSimTStaratregde tc:p ui s1F a(sltaSpiimc  =i dN O0.00
-00A0C0M1K)e
-rnelUtils: initValueFromDTPSrtartoepde rctpyuU 322 :( l/aepfiic/ pilda t0f0o0r0m0/0a0p2p)l
-e-coprocessor-version = 0xStar0 t<e-d- -c pnuo t3  f(oluanpdic. i
-dA C0M0K0e0r0n0e0l3U)t
-ils: getEOSrDeevsiucemTey_pcel:u setoesrD_epvoiwceerTdyopwen _=l oc0ked>.ca
-lAlpipnlge Csrcehdeedn_tuipadlaMtaena_gpeorw:e riendi_tc:o riensi tteod  rKeEs[u1m]e  (proewaedryd=oNwOn A
-VP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
-IOAPIC: Version 0x11 VkePcEtDoirssa b6l4e:S8c7re
-eAnC P-I1
-: sleep states S5
-[addMemoryRange()] AppleVTD is not yet installed as gSystem
-[addMemoryRange()] AppleVTD is not yet installed as gSystem
-[ PCI configuration wbeagticnh ]do
-g[ IdOiPsCabled byI Cpolnaftifgourramt ocro:n:fcigounrfaitgiuorneH(P)E]T :P CpIr coonbfeHiPgEuT(r)a tfiaoinl ePdC
-00
-AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=M0a)t.ch
-eHd PaEgTa:i pnrsotb SeMHCP E(Ts(t)ar tfed)
-No Gaeinleerdat
-i[o nP CfIr omc oSnMfiCg.u
-ration end, bridges 1, devices 6 ]
-Previous shutdown cause: 3
-AppleCyrus::probe(IOResources)
-AppleKeyStoreTest::probe(IOResources)
-AppleCredentiaDleMbaungaggeerr::  Usnteaxrpte:c tsetda rkteirnnge lK Et[r1a]p  (nruemabder: 0xy0=,N OR)I P-: 0>x ftfrffuffe8.00
-1deAdp9p5lbe,C rCeRd2e:n t0ixa0l
-MaDneabguegrg:e ri:n iUtnIemxpple:c tceadl lkeedr,n eKlE [t1r]a.p n
-umAbpepr:l e0Cxre0d,e RIP: 0nxtfifaflfMfaf8n0a0g1edre:d 9i5nibt,I mCpRl2: :e o0sxD0
-evCPiUc e1T pyapnei=c0 ,t ruaspe Onputmiboenra l0SxE0P,= NrOi.p 
-0xffAfCfMf:f 8E0n0v1_dSeedt9V5abr
-iCPU 3a bplaneWiict htPraarpa mnsu:m bseert  0vxa0r,[ 6r]i pl e0nx=f1f f<f0f0f>8.001
-ded9A5CbM
-: cIr0n i0txC0r0e0d0e0n0t00i8a0l0E1n0g0i2nbe :c r2 0xGflfofbfaflf aac3r8e4dde5n00t0 icarl3  s0ext0 0c0r0e0a0te0d0,0 40cCS2[02000] .cr
-4A C0Mx:0 0E0n0v0_0S0e0t0V0a0r6i0a6bel0e
-Wictrh0 0x000000008001002b cr2 0xffffffaa384d5000 cr3 0x00000000040c2000 cr4 0x00000000000606e0
-mp_kdp_enter() timed-out on cpu 1, NMI-ing
-
-== 24A335.verbose.serial.log
-kprintf initialized
-Serial mode specified: 00000003
-version_variant = 0
-version         = Darwin Kernel Version 24.0.0: Mon Aug 12 20:54:30 PDT 2024; root:xnu-11215.1.10~2/RELEASE_X86_64
-KASLR slide: 0x0000000000000000 static and ignored
-Hiding local relocations
-WARNING: ignoring first page in [0x0:0x9f]
-Physical memory 4096 MB
-avail_remaining = 0xffd91
-PMAP: PCID enabled
-Kernel virtual space from 0xffffff8000000000 to 0xffffffffffffefff.
-Available physical space from 0x40cf000 to 0x13ffff000
-initialize_screen: b=00000000, w=00000000, h=00000000, r=00000000, d=00000001
-initialize_screen: No video - forcing serial mode
-Darwin Kernel Version 24.0.0: Mon Aug 12 20:54:30 PDT 2024; root:xnu-11215.1.10~2/RELEASE_X86_64
-pmap_startup() delaying init/free of page nums > 0x200000
-pmap_startup() init/release time: 1687368 microsec
-pmap_startup() delayed init/release of 0 pages
-vm_page_bootstrap: 1008520 free pages, 31864 wired pages, (up to 0 of which are delayed free)
-VM boostrap: 73 maps, 153 entries and 128 holes available
-Maximum number of VM swap files: 100
-kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
-"vm_compressor_mode" is 4
-VM bootstrap done: 57 maps, 110 entries and 118 holes left
-IOKit IOMD setownership ENABLED
-ATM subsystem is initialized
-Log queues configured: slot count: 32, per-slot size: 32768, total size: 1048576
-OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
-Long logs support configured: size: 16384
-Firehose configured: 16 chunks, 8 io pages
-Telemetry: Sampling all tasks once per 1 second
-Scheduler: Default of dualq
-Setting scheduler priority decay band limit 18
-standard timeslicing quantum is 10000 us
-standard background quantum is 2500 us
-mig_table_max_displ = 54 mach_kobj_count = 377
-IPC_PTHREAD_PRIORITY subsystem is initialized
-BANK subsystem is initialized
-Reallocated master cpu data: 0xffffff80010dea80, interrupt stack: 0xffffffdb42d6c000, fault stack: 0xffffff800010c800
-CPU identification: Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
-CPU features: FPU VME DE PSE TSC MSR PAE MCE CX8 APIC SEP MTRR PGE MCA CMOV PAT PSE36 CLFSH MMX FXSR SSE SSE2 SS HTT PBE SSE3 PCLMULQDQ DTES64 DSCPL SSSE3 FMA CX16 TPR SSE4.1 SSE4.2 MOVBE POPCNT AES VMM PCID XSAVE SEGLIM64 AVX1.0 RDRAND F16C RDWRFSGS BMI1 HLE AVX2 BMI2 ERMS RTM
-  HTT: 1 core per package; 1 logical cpu per package
-CPU extended features: SYSCALL XD 1GBPAGE EM64T LAHF LZCNT PREFETCHW TSCI
-Initializing EFI runtime services
-MSR_IA32_APIC_BASE 0xfee00000 enabled legacy mode BSP
-ID: 0x0 LDR: 0x0
-Boot cpu local APIC id 0x0
-TSC sync margin disabled
-fpu_state: AVX, state_size: 832
-Kernel text 0xffffff80002e4000-0xffffff8000ce4000 to be write-protected
-Marking (0xffffff8000210000, 0xffffff80002e1000) as rwx
-Marking (0xffffff8001352000, 0xffffff800138f000) as rwx
-Marking (0xffffff800138f000, 0xffffff8001390000) as rwx
-Marking (0xffffff8000ce4000, 0xffffff8000cf6000) as rwx
-Marking (0xffffff80002e1000, 0xffffff80002e2000) as rwx
-Marking (0xffffff8001390000, 0xffffff8001390000) as rwx
-Marking (0xffffff8000cf6000, 0xffffff8000cf6000) as rwx
-Marking (0xffffff8001390000, 0xffffff8001390000) as rwx
-Marking (0xffffff800320c000, 0xffffff8003258000) as rwx
-Marking (0xffffff8000210000, 0xffffff8000210000) as rwx
-Marking (0xffffff80032a0000, 0xffffff8003e38000) as rwx
-[RTCLOCK] frequency 3190000000 (3192000000)
-maxDec: 16000086777
-suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
-kdp_core zlib memory 0x7000
-Registered coredump handler for kernel
-Kernel boot args: 'serial=3 debug=8 -v keepsyms=1 uvm.layers=1 amfi_get_out_of_my_way=1'
-corecrypto_kext_start (tracing disabled)
-FIPSPOST_KEXT [5047190132] fipspost_post:154: [FIPSPOST][Module-ID] Apple corecrypto Module v14.0 [Intel, Kernel, Software, SL1]
-FIPSPOST_KEXT [5066602303] fipspost_post:162: PASSED: (4 ms) - fipspost_post_hmac
-FIPSPOST_KEXT [5084965286] fipspost_post:166: PASSED: (8 ms) - fipspost_post_integrity
-FIPSPOST_KEXT [5096129228] fipspost_post:170: PASSED: (0 ms) - fipspost_post_indicator
-FIPSPOST_KEXT [5106460734] fipspost_post:171: PASSED: (0 ms) - fipspost_post_aes_ecb
-FIPSPOST_KEXT [5116397445] fipspost_post:172: PASSED: (0 ms) - fipspost_post_aes_cbc
-FIPSPOST_KEXT [5129050451] fipspost_post:173: PASSED: (2 ms) - fipspost_post_rsa_sig
-FIPSPOST_KEXT [5145422447] fipspost_post:174: PASSED: (6 ms) - fipspost_post_ecdsa
-FIPSPOST_KEXT [5157505248] fipspost_post:175: PASSED: (1 ms) - fipspost_post_ecdh
-FIPSPOST_KEXT [5170868015] fipspost_post:176: PASSED: (0 ms) - fipspost_post_aes_ccm
-FIPSPOST_KEXT [5184806686] fipspost_post:177: PASSED: (0 ms) - fipspost_post_aes_cmac
-FIPSPOST_KEXT [5197906096] fipspost_post:178: PASSED: (0 ms) - fipspost_post_hkdf
-FIPSPOST_KEXT [5214016819] fipspost_post:179: PASSED: (6 ms) - fipspost_post_pbkdf
-FIPSPOST_KEXT [5223793765] fipspost_post:180: PASSED: (0 ms) - fipspost_post_drbg_hmac
-FIPSPOST_KEXT [5233829347] fipspost_post:182: PASSED: (0 ms) - fipspost_post_kdf_ctr
-FIPSPOST_KEXT [5243549203] fipspost_post:183: PASSED: (0 ms) - fipspost_post_kdf_ctr_cmac
-FIPSPOST_KEXT [5253963806] fipspost_post:184: PASSED: (0 ms) - fipspost_post_aes_gcm
-FIPSPOST_KEXT [5264373166] fipspost_post:185: PASSED: (0 ms) - fipspost_post_aes_xts
-FIPSPOST_KEXT [5274084851] fipspost_post:186: PASSED: (0 ms) - fipspost_post_tdes_ecb
-FIPSPOST_KEXT [5284500107] fipspost_post:187: PASSED: (0 ms) - fipspost_post_drbg_ctr
-FIPSPOST_KEXT [5294834831] fipspost_post:211: all tests PASSED (247 ms)
-corecrypto_kext_start completed successfully
-Matching service count = 0
-Matching service count = 0
-ulock_initialize>thread_max=10240, ull_hash_buckets=4096
-Darwin Image4 Extension Version 7.0.0ACPI: RSDP 0x00000000000F2400 000024 (v02 BHYVE )
-ACPI: XSDT 0x00000000000F2480 00004C (v01 BHYVE  BVXSDT   00000001 INTL 20140828): Mon Aug 12 20:49:55 PDT 2024; root:AppleImage4-320.0.11~3276/AppleImage4/RELEASE_X86
-ACPI: APIC 0x00000000000F2500 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)
-ACPI: _64
-ACPI: RSDP 0x00000000000F2400 000024 (v02 BHYVE )
-ACPI: XSDT 0x00000000000F2480FACP 0x00000000000F2A00 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)
-ACPI: DSDT 0x00000000000F2C00 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828) 00004C (v01 BHYVE  BVXSDT   00000001 INTL 20140828)
-ACPI: A
-ACPI: FACS 0x00000000000F2BC0 000040
-ACPI: FACS 0x00000000000F2BC0 000040PIC 0x00000000000F2500 000072 (v01 BHYVE  BVMADT   00000001 INTL 201
-ACPI: HPET 0x00000000000F2B40 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
-ACPI: 40828)
-ACPI: FACP 0x00000000000F2A00 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828MCFG 0x00000000000F2B80 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
-ACPI: SSDT 0x00000000000F3800 00058A (v02 UVM    UVMCPUS  00000001 UVM  00000001))
-ACPI: DSDT 0x00000000000F2C00 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)
-AC
-ACPI: 2 ACPI AML tables successfully acquired and loadedPI: FACS 0x00000000000F2BC0 000040
-ACPI: FACS 0x00000000000F2BC0 000040
-ACPI: HPET 0x0
-0000000000F2B40 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
-ACPI: MCFG 0x00000000000F2B80 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
-ACPI: SSDT 0x00000000000F3800 00058A (v02 UVM    UVMCPUS  00000001 UVM  00000001)
-ACPI: 2 ACPI AML tables successfully acquired and loaded
-calling mpo_policy_init for AppleImage4
-Security policy loaded: AppleImage4 hooks (AppleImage4)
-kern_return_t _initializeAppleMobileFileIntegrity(): signature enforcement disabled by boot-arg
-AMFI: queried model name from device tree: BHYVE
-calling mpo_policy_init for AMFI
-Security policy loaded: Apple Mobile File Integrity (AMFI)
-AMFI: Booted in a VM
-calling mpo_policy_init for Sandbox
-Security policy loaded: Seatbelt sandbox policy (Sandbox)
-calling mpo_policy_init for Quarantine
-Security policy loaded: Quarantine policy (Quarantine)
-ACMKernelUtils: initValueFromBootApci (build 20:47:01 Aug 12 2024), flags 0xc3080
-rgU32: acm_fastsim = 0xffffffff <--- not found.
-pci (build 20:47cpu_data_alloc(1) 0xffffff80010dfc80 desc_table: 0xffffff800012c320 ldt: 0xffffffa051c33000 int_stack: 0xffffffa0503fc000-0xffffffa050400000
-:01 Aug 12 2024), flags 0xc3080
-AppleACPICPU: ProcessorId=0 LocalApicId=0 Enabled
-AppleACPIcpu_data_alloc(2) 0xffffff80010e0e80 desc_table: 0xffffff800012c640 ldt: 0xffffffa051c43000 int_stack: 0xffffffa050404000-0xffffffa050408000
-CPU: ProcessorId=1 LocalApicId=1 Enabled
-AppleACPICPU: ProcessorId=2 LocalApicId=2 Enabledcpu_data_alloc(3) 0xffffff80010e2080 desc_table: 0xffffff800012c960 ldt: 0xffffffa051c53000 int_stack: 0xffffffa050414000-0xffffffa050418000
-
-AppleACPICPU: ProcessorId=3 LocalApicId=3 Enabled
-ACMKernelUtils: initValueFromDTPropertyU32: /defaults/insecure_hpr = 0x0 <--- not found.
-ASP: initializing bastion sandbox callback
-no external trust caches found (segment length is zero)
-ACMKernelUtils: isFastSimTStaratregde tc:p ui s1F a(sltaSpiimc  =i dN O0.00
-00A0C0M1K)e
-rnelUtils: initValueFromDTPSrtartoepde rctpyuU 322 :( l/aepfiic/ pilda t0f0o0r0m0/0a0p2p)l
-e-coprocessor-version = 0xStar0 t<e-d- -c pnuo t3  f(oluanpdic. i
-dA C0M0K0e0r0n0e0l3U)t
-ils: getEOSrDeevsiucemTey_pcel:u setoesrD_epvoiwceerTdyopwen _=l oc0ked>.ca
-lAlpipnlge Csrcehdeedn_tuipadlaMtaena_gpeorw:e riendi_tc:o riensi tteod  rKeEs[u1m]e  (proewaedryd=oNwOn A
-VP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
-IOAPIC: Version 0x11 VkePcEtDoirssa b6l4e:S8c7re
-eAnC P-I1
-: sleep states S5
-[addMemoryRange()] AppleVTD is not yet installed as gSystem
-[addMemoryRange()] AppleVTD is not yet installed as gSystem
-[ PCI configuration wbeagticnh ]do
-g[ IdOiPsCabled byI Cpolnaftifgourramt ocro:n:fcigounrfaitgiuorneH(P)E]T :P CpIr coonbfeHiPgEuT(r)a tfiaoinl ePdC
-00
-AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=M0a)t.ch
-eHd PaEgTa:i pnrsotb SeMHCP E(Ts(t)ar tfed)
-No Gaeinleerdat
-i[o nP CfIr omc oSnMfiCg.u
-ration end, bridges 1, devices 6 ]
-Previous shutdown cause: 3
-AppleCyrus::probe(IOResources)
-AppleKeyStoreTest::probe(IOResources)
-AppleCredentiaDleMbaungaggeerr::  Usnteaxrpte:c tsetda rkteirnnge lK Et[r1a]p  (nruemabder: 0xy0=,N OR)I P-: 0>x ftfrffuffe8.00
-1deAdp9p5lbe,C rCeRd2e:n t0ixa0l
-MaDneabguegrg:e ri:n iUtnIemxpple:c tceadl lkeedr,n eKlE [t1r]a.p n
-umAbpepr:l e0Cxre0d,e RIP: 0nxtfifaflfMfaf8n0a0g1edre:d 9i5nibt,I mCpRl2: :e o0sxD0
-evCPiUc e1T pyapnei=c0 ,t ruaspe Onputmiboenra l0SxE0P,= NrOi.p 
-0xffAfCfMf:f 8E0n0v1_dSeedt9V5abr
-iCPU 3a bplaneWiict htPraarpa mnsu:m bseert  0vxa0r,[ 6r]i pl e0nx=f1f f<f0f0f>8.001
-ded9A5CbM
-: cIr0n i0txC0r0e0d0e0n0t00i8a0l0E1n0g0i2nbe :c r2 0xGflfofbfaflf aac3r8e4dde5n00t0 icarl3  s0ext0 0c0r0e0a0te0d0,0 40cCS2[02000] .cr
-4A C0Mx:0 0E0n0v0_0S0e0t0V0a0r6i0a6bel0e
-Wictrh0 0x000000008001002b cr2 0xffffffaa384d5000 cr3 0x00000000040c2000 cr4 0x00000000000606e0
-mp_kdp_enter() timed-out on cpu 1, NMI-ing
-
-== 24A335.default.vmm.err
+== 24A335.vmm.err
 vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm/vsock, guest_cid = 00000003
 /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/base/layer.cdr: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
 Error return from kevent change: Invalid argument
@@ -398,9 +123,9 @@ vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
-kcboot: kext list 222364 bytes, was 3945691 (26 ms)
-kcboot: no __LINKEDIT in memory (3 ms)
-kcboot: 125 kexts left out (1 ms)
+kcboot: kext list 222364 bytes, was 3945691 (42 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
 kcboot: pmap_init's zeroing found 1 times, taken out
 kcboot: 316 KB of the kernel's start stay in memory
 kcboot: the panic buffer isn't zeroed any more in 0 places
@@ -430,161 +155,17 @@ rdmsr to register 0x1d9 on vcpu 2
 wrmsr to register 0x1d9(0) on vcpu 2
 rdmsr to register 0x1d9 on vcpu 3
 wrmsr to register 0x1d9(0) on vcpu 3
-vtblk: read from bad offset/size 80/1
-vtblk: read from bad offset/size 81/1
-vtblk: read from bad offset/size 82/1
-vtblk: read from bad offset/size 83/1
-
-== 24A335.verbose.vmm.err
-vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm/vsock, guest_cid = 00000003
-/Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/base/layer.cdr: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
-Error return from kevent change: Invalid argument
-vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
-kcboot: kernel collection at 0x100000-0x3ec0000, boot_args at 0x3ec0000, 7 memory ranges, device tree 2452 bytes
-rdmsr to register 0x35 on vcpu 0
-rdmsr to register 0x1d9 on vcpu 0
-wrmsr to register 0x1d9(0) on vcpu 0
-rdmsr to register 0x199 on vcpu 0
-rdmsr to register 0x198 on vcpu 0
-rdmsr to register 0x199 on vcpu 0
-rdmsr to register 0x198 on vcpu 0
-rdmsr to register 0x35 on vcpu 0
-rdmsr to register 0x1d9 on vcpu 0
-wrmsr to register 0x1d9(0) on vcpu 0
-rdmsr to register 0x1d9 on vcpu 1
-wrmsr to register 0x1d9(0) on vcpu 1
-rdmsr to register 0x1d9 on vcpu 2
-wrmsr to register 0x1d9(0) on vcpu 2
-rdmsr to register 0x1d9 on vcpu 3
-wrmsr to register 0x1d9(0) on vcpu 3
-vtblk: read from bad offset/size 80/1
-vtblk: read from bad offset/size 81/1
-vtblk: read from bad offset/size 82/1
-vtblk: read from bad offset/size 83/1
-vtblk: read from bad offset/size 80/1
-vtblk: read from bad offset/size 81/1
-vtblk: read from bad offset/size 82/1
-vtblk: read from bad offset/size 83/1
-uvm-vmm: power off (SIGQUIT)
-uvm-vmm: vcpu0 exits=123385 last rip=0xffffff8000553dfb reason=1 qual=0 ioport=0x3fd | r1=66565 r7=29 r10=314 r12=1 r28=4 r30=19549 r31=24 r32=7 r48=36891 r55=1
-uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x86 activity=0 intr=0 code=00 00 00 00 00 00 00 00
-uvm-vmm: vcpu0 injected: v221=56 v222=35
-uvm-vmm: vcpu0 mmio pages: 0xfe036000=4 0xfe034000=4 0xfee00000=973 0xe0000000=50 0xe00f8000=51 0xfed00000=1 0xe0018000=57 0xe0020000=1 0xe0028000=1 0xe0030000=57 0xe0038000=57 0xe0040000=57 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
-uvm-vmm: vcpu0 io ports: 0x3ff=8 0x3fc=4 0x3f9=4 0x3fa=2 0x3fb=8 0x3f8=9762 0x3fd=9759 0x21=1 0xa1=1
-uvm-vmm: vcpu0 local apic registers: 0x20=2 0x30=1 0x80=1 0xb0=90 0xd0=2 0xe0=1 0xf0=1 0x280=2 0x300=74 0x310=74 0x320=479 0x330=1 0x340=1 0x350=2 0x370=1 0x380=238 0x3e0=3
-uvm-vmm: vcpu1 exits=63729 last rip=0xffffff8000556762 reason=1 qual=0 ioport=0x3f8 | r1=61275 r7=12 r10=1 r28=5 r30=1967 r31=11 r32=4 r48=453 r55=1
-uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x46 activity=0 intr=0 code=00 00 00 00 00 00 00 00
-uvm-vmm: vcpu1 injected: v221=12 v222=34
-uvm-vmm: vcpu1 mmio pages: 0xfee00000=343 0xfec00000=6 0xe0018000=23 0xe0038000=23
-uvm-vmm: vcpu1 io ports: 0x3f8=894 0x3fd=894 0x304=79 0x31e=12 0x300=11 0x2012=11 0x20d2=5 0x2053=1 0x2018=1 0x2019=1 0x201a=1 0x201b=1 0x201c=1 0x201d=1 0x201e=1 0x201f=1
-uvm-vmm: vcpu1 local apic registers: 0x20=1 0x80=1 0xb0=46 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=74 0x310=74 0x320=91 0x330=1 0x340=1 0x350=2 0x370=1 0x380=44 0x3e0=2
-uvm-vmm: vcpu2 exits=63750 last rip=0xffffff8000553dfb reason=1 qual=0 ioport=0x71 | r1=61318 r7=33 r10=1 r12=6 r28=5 r30=1767 r31=11 r32=4 r48=604 r55=1
-uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x82 activity=0 intr=0 code=00 00 00 00 00 00 00 00
-uvm-vmm: vcpu2 injected: v221=12 v222=36
-uvm-vmm: vcpu2 mmio pages: 0xfee00000=419 0xfec00000=6 0xe00f8000=17
-uvm-vmm: vcpu2 io ports: 0x404=3 0xb2=1 0x402=16 0x304=29 0x300=11 0x31e=2 0x3fd=43 0x3f8=43 0x400=1 0x70=673 0x71=673 0x72=136 0x73=136
-uvm-vmm: vcpu2 local apic registers: 0x20=1 0x80=1 0xb0=47 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=78 0x310=78 0x320=133 0x330=1 0x340=1 0x370=1 0x380=65 0x3e0=8
-uvm-vmm: vcpu2 cmos bank 0 bytes selected: 0xa=530 0xb=4 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=1 0x31=1 0x32=1 0x33=1 0x34=1 0x35=1 0x36=1 0x37=1 0x38=1 0x39=1 0x3a=1 0x3b=1 0x3c=1 0x3d
-uvm-vmm: vcpu2 cmos bank 1 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=1 0xb=1 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=2 0x31=2 0x32=2 0x33=2 0x34=2 0x35
-uvm-vmm: vcpu3 exits=66221 last rip=0xffffff80003ec7c0 reason=1 qual=0 ioport=0x3f8 | r1=64138 r7=32 r10=1 r12=4 r28=5 r30=1007 r31=11 r32=4 r48=1018 r55=1
-uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x82 activity=0 intr=0 code=00 00 00 00 00 00 00 00
-uvm-vmm: vcpu3 injected: v221=9 v222=42
-uvm-vmm: vcpu3 mmio pages: 0xfee00000=481 0xfec00000=102 0xe0000000=50 0xe0018000=57 0xe0030000=83 0xe0038000=60 0xe0040000=80 0xe00f8000=30
-uvm-vmm: vcpu3 io ports: 0x70=238 0x71=238 0x2092=5 0x2112=11 0x3f8=1 0x2118=1 0x2119=1 0x211a=1 0x211b=1 0x211c=1 0x211d=1 0x211e=1 0x211f=1 0x2120=1 0x2121=1 0x2122=1
-uvm-vmm: vcpu3 local apic registers: 0x20=1 0x80=1 0xb0=51 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=88 0x310=88 0x320=159 0x330=1 0x340=1 0x370=1 0x380=78 0x3e0=7
-uvm-vmm: vcpu3 cmos bank 0 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=159 0xb=1 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=1 0x31=1 0x32=1 0x33=1 0x34=1 0x
-uvm-vmm: ioapic pin6 vec=70 edge unmasked acnt=0 sent=0
-uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
-thaw signal received, but we are not frozen
-
-== 24A335.vmm.err
-vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/vm/vsock, guest_cid = 00000003
-/Users/runner/work/macos-uvm/macos-uvm/out/work/24A335/base/layer.cdr: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
-Error return from kevent change: Invalid argument
-vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
-vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
-kcboot: kernel collection at 0x100000-0x3ec0000, boot_args at 0x3ec0000, 7 memory ranges, device tree 2452 bytes
-rdmsr to register 0x35 on vcpu 0
-rdmsr to register 0x1d9 on vcpu 0
-wrmsr to register 0x1d9(0) on vcpu 0
-rdmsr to register 0x199 on vcpu 0
-rdmsr to register 0x198 on vcpu 0
-rdmsr to register 0x199 on vcpu 0
-rdmsr to register 0x198 on vcpu 0
-rdmsr to register 0x35 on vcpu 0
-rdmsr to register 0x1d9 on vcpu 0
-wrmsr to register 0x1d9(0) on vcpu 0
-rdmsr to register 0x1d9 on vcpu 1
-wrmsr to register 0x1d9(0) on vcpu 1
-rdmsr to register 0x1d9 on vcpu 2
-wrmsr to register 0x1d9(0) on vcpu 2
-rdmsr to register 0x1d9 on vcpu 3
-wrmsr to register 0x1d9(0) on vcpu 3
-vtblk: read from bad offset/size 80/1
-vtblk: read from bad offset/size 81/1
-vtblk: read from bad offset/size 82/1
-vtblk: read from bad offset/size 83/1
-vtblk: read from bad offset/size 80/1
-vtblk: read from bad offset/size 81/1
-vtblk: read from bad offset/size 82/1
-vtblk: read from bad offset/size 83/1
-uvm-vmm: power off (SIGQUIT)
-uvm-vmm: vcpu0 exits=123385 last rip=0xffffff8000553dfb reason=1 qual=0 ioport=0x3fd | r1=66565 r7=29 r10=314 r12=1 r28=4 r30=19549 r31=24 r32=7 r48=36891 r55=1
-uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x86 activity=0 intr=0 code=00 00 00 00 00 00 00 00
-uvm-vmm: vcpu0 injected: v221=56 v222=35
-uvm-vmm: vcpu0 mmio pages: 0xfe036000=4 0xfe034000=4 0xfee00000=973 0xe0000000=50 0xe00f8000=51 0xfed00000=1 0xe0018000=57 0xe0020000=1 0xe0028000=1 0xe0030000=57 0xe0038000=57 0xe0040000=57 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
-uvm-vmm: vcpu0 io ports: 0x3ff=8 0x3fc=4 0x3f9=4 0x3fa=2 0x3fb=8 0x3f8=9762 0x3fd=9759 0x21=1 0xa1=1
-uvm-vmm: vcpu0 local apic registers: 0x20=2 0x30=1 0x80=1 0xb0=90 0xd0=2 0xe0=1 0xf0=1 0x280=2 0x300=74 0x310=74 0x320=479 0x330=1 0x340=1 0x350=2 0x370=1 0x380=238 0x3e0=3
-uvm-vmm: vcpu1 exits=63729 last rip=0xffffff8000556762 reason=1 qual=0 ioport=0x3f8 | r1=61275 r7=12 r10=1 r28=5 r30=1967 r31=11 r32=4 r48=453 r55=1
-uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x46 activity=0 intr=0 code=00 00 00 00 00 00 00 00
-uvm-vmm: vcpu1 injected: v221=12 v222=34
-uvm-vmm: vcpu1 mmio pages: 0xfee00000=343 0xfec00000=6 0xe0018000=23 0xe0038000=23
-uvm-vmm: vcpu1 io ports: 0x3f8=894 0x3fd=894 0x304=79 0x31e=12 0x300=11 0x2012=11 0x20d2=5 0x2053=1 0x2018=1 0x2019=1 0x201a=1 0x201b=1 0x201c=1 0x201d=1 0x201e=1 0x201f=1
-uvm-vmm: vcpu1 local apic registers: 0x20=1 0x80=1 0xb0=46 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=74 0x310=74 0x320=91 0x330=1 0x340=1 0x350=2 0x370=1 0x380=44 0x3e0=2
-uvm-vmm: vcpu2 exits=63750 last rip=0xffffff8000553dfb reason=1 qual=0 ioport=0x71 | r1=61318 r7=33 r10=1 r12=6 r28=5 r30=1767 r31=11 r32=4 r48=604 r55=1
-uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x82 activity=0 intr=0 code=00 00 00 00 00 00 00 00
-uvm-vmm: vcpu2 injected: v221=12 v222=36
-uvm-vmm: vcpu2 mmio pages: 0xfee00000=419 0xfec00000=6 0xe00f8000=17
-uvm-vmm: vcpu2 io ports: 0x404=3 0xb2=1 0x402=16 0x304=29 0x300=11 0x31e=2 0x3fd=43 0x3f8=43 0x400=1 0x70=673 0x71=673 0x72=136 0x73=136
-uvm-vmm: vcpu2 local apic registers: 0x20=1 0x80=1 0xb0=47 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=78 0x310=78 0x320=133 0x330=1 0x340=1 0x370=1 0x380=65 0x3e0=8
-uvm-vmm: vcpu2 cmos bank 0 bytes selected: 0xa=530 0xb=4 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=1 0x31=1 0x32=1 0x33=1 0x34=1 0x35=1 0x36=1 0x37=1 0x38=1 0x39=1 0x3a=1 0x3b=1 0x3c=1 0x3d
-uvm-vmm: vcpu2 cmos bank 1 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=1 0xb=1 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=2 0x31=2 0x32=2 0x33=2 0x34=2 0x35
-uvm-vmm: vcpu3 exits=66221 last rip=0xffffff80003ec7c0 reason=1 qual=0 ioport=0x3f8 | r1=64138 r7=32 r10=1 r12=4 r28=5 r30=1007 r31=11 r32=4 r48=1018 r55=1
-uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x82 activity=0 intr=0 code=00 00 00 00 00 00 00 00
-uvm-vmm: vcpu3 injected: v221=9 v222=42
-uvm-vmm: vcpu3 mmio pages: 0xfee00000=481 0xfec00000=102 0xe0000000=50 0xe0018000=57 0xe0030000=83 0xe0038000=60 0xe0040000=80 0xe00f8000=30
-uvm-vmm: vcpu3 io ports: 0x70=238 0x71=238 0x2092=5 0x2112=11 0x3f8=1 0x2118=1 0x2119=1 0x211a=1 0x211b=1 0x211c=1 0x211d=1 0x211e=1 0x211f=1 0x2120=1 0x2121=1 0x2122=1
-uvm-vmm: vcpu3 local apic registers: 0x20=1 0x80=1 0xb0=51 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=88 0x310=88 0x320=159 0x330=1 0x340=1 0x370=1 0x380=78 0x3e0=7
-uvm-vmm: vcpu3 cmos bank 0 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=159 0xb=1 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=1 0x31=1 0x32=1 0x33=1 0x34=1 0x
-uvm-vmm: ioapic pin6 vec=70 edge unmasked acnt=0 sent=0
-uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
-thaw signal received, but we are not frozen
+vtblk: write to bad offset/size 44/1
+vtblk: write to bad offset/size 45/1
+vtblk: write to bad offset/size 46/1
+vtblk: write to bad offset/size 47/1
+vtblk: write to bad offset/size 44/1
+vtblk: write to bad offset/size 45/1
+vtblk: write to bad offset/size 46/1
+vtblk: write to bad offset/size 47/1
+vtnet: read from bad offset/size 36/1
+vtnet: read from bad offset/size 37/1
+vtnet: read from bad offset/size 38/1
+vtnet: read from bad offset/size 39/1
+vtnet: read from bad offset/size 40/1
+kcboot: the check of the library cache's signature is on

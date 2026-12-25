@@ -2,30 +2,112 @@
  "version": "15.0",
  "build": "24A335",
  "source": "update",
- "when": "2026-12-25T06:29:36Z",
+ "when": "2026-12-25T08:12:29Z",
  "passed": false,
  "boots": [
   {
    "checks": {
     "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
      "ok": false,
-     "detail": "the VMM ended before the guest was ready"
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
     }
    },
-   "times": {}
-  }
- ],
- "base_seconds": 114,
- "settings": "every kernel change off",
- "default": [
+   "times": {
+    "ready": 9.36,
+    "command": 10.2,
+    "layer": 12.29,
+    "name": 52.62,
+    "shutdown": 14.18
+   }
+  },
   {
    "checks": {
     "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
      "ok": false,
-     "detail": "the VMM ended before the guest was ready"
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
     }
    },
-   "times": {}
+   "times": {
+    "ready": 4.53,
+    "command": 5.24,
+    "layer": 7.8,
+    "name": 48.21,
+    "shutdown": 14.13
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": false,
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 3.76,
+    "command": 4.39,
+    "layer": 6.66,
+    "name": 47.05,
+    "shutdown": 14.15
+   }
   }
- ]
+ ],
+ "base_seconds": 104,
+ "settings": "default"
 }
