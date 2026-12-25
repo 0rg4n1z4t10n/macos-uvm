@@ -1,43 +1,48 @@
-run 51795324648, 15.8.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+run 51795324732, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
 PASS: uvm and its tests compile
 PASS: its tests of the version list
-	 Executed 7 tests, with 0 failures (0 unexpected) in 24.791 (24.792) seconds
-	 Executed 5 tests, with 0 failures (0 unexpected) in 0.042 (0.042) seconds
-	 Executed 12 tests, with 0 failures (0 unexpected) in 24.832 (24.834) seconds
-	 Executed 12 tests, with 0 failures (0 unexpected) in 24.832 (24.837) seconds
-11.0.1 (20B29): 652236311 bytes, 12 s
+	 Executed 7 tests, with 0 failures (0 unexpected) in 25.716 (25.719) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.039 (0.041) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 25.755 (25.760) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 25.755 (25.765) seconds
+11.0.1 (20B29): 652236311 bytes, 14 s
 PASS: the VMM compiles
 PASS: uvm-start compiles
 uvm: error: macos-version: uvm knows no download of macOS 15.3.7; the nearest that uvm can fetch from Apple: 15.0 (24A335), 15.8.5 (24H350); `recovery:15` is the newest, 15.8.5 (24H350). With its installer at hand: uvm recovery add "Install macOS ….app"
 PASS: a version that isn't there is refused with the nearest ones
-fetching the recovery system of macOS 10.13.6 (17G65) from Apple (463.7 MiB)
-making the recovery base (macOS 10.13.6 17G65, direct boot, needs sudo)
-base apple-recovery:10.13.6@sha256:34c21af3049424ae1270dd78a620a8b210bef3e636e99b5dc2924e02195a665d ready after 85.6 s
+making the recovery base (macOS 11.0.1 20B29, direct boot, needs sudo)
+base apple-recovery:11.0.1@sha256:a5041f36e4b6bf07b109a969578cb6c56403224ef0c2c39a96948e3d6e5edd0a ready after 52.1 s
 booting the recovery VM (vmm)
-uvm: error: VM backend exited with status 1: uvm: error: boot-failed: the VM did not start (try 1: no answer from the guest within 30 s; try 2: no answer from the guest within 30 s); logs in /Users/runner/work/macos-uvm/macos-uvm/out/uvm/home/tmp/build-1a9b17ab/logs
-INFO: build from recovery:10.13 took 152 s
-FAIL: an image from: recovery:10.13
-fetching the recovery system of macOS 10.15.7 (19H2) from Apple (475.5 MiB)
-making the recovery base (macOS 10.15.7 19H2, direct boot, needs sudo)
-base apple-recovery:10.15.7@sha256:16d25e469399880002045c46ce0b032711984782ef4de21073aac8b230274399 ready after 113.2 s
+guest shell ready after 61.7 s (macOS 11.0.1)
+step 1: run sw_vers -buildVersion > /Volumes/uvmdata/built || cat /System/Library/CoreServices/SystemVersion.plist > /Volumes/uvmdata/built
+layer uvmdata made anew from its files
+built local/v11.0.1:latest in 69.4 s
+local/v11.0.1:latest
+INFO: build from recovery:11.0.1 took 70 s
+PASS: an image from: recovery:11.0.1
+INFO: recovery:11.0.1 runs macOS 11.0.1 20B29, 3 s
+PASS: a command in it, on the version asked for
+fetching the recovery system of macOS 12.0.1 (21A559) from Apple (1.0 GiB)
+making the recovery base (macOS 12.0.1 21A559, direct boot, needs sudo)
+base apple-recovery:12.0.1@sha256:27a628505a713f91554d59e736abfd82455db825903aba2ba3a3b9cbb51937b3 ready after 91.3 s
 booting the recovery VM (vmm)
-uvm: error: VM backend exited with status 1: uvm: error: boot-failed: the VM did not start (try 1: no answer from the guest within 30 s; try 2: no answer from the guest within 30 s); logs in /Users/runner/work/macos-uvm/macos-uvm/out/uvm/home/tmp/build-699e9ad2/logs
-INFO: build from recovery:10.15 took 179 s
-FAIL: an image from: recovery:10.15
-fetching the recovery system of macOS 10.9.5 (13F34) from Apple (470.5 MiB)
-making the recovery base (macOS 10.9.5 13F34, direct boot, needs sudo)
-base apple-recovery:10.9.5@sha256:4e33ed34db869189bec60dc2334573e5d5e420037fc18e7f0f4b1251a396ad6d ready after 140.9 s
-booting the recovery VM (vmm)
-uvm: error: VM backend exited with status 1: uvm: error: boot-failed: the VM did not start (try 1: the guest powered off; try 2: the guest powered off); logs in /Users/runner/work/macos-uvm/macos-uvm/out/uvm/home/tmp/build-2847c94b/logs
-INFO: build from recovery:10.9 took 158 s
-FAIL: an image from: recovery:10.9
+guest shell ready after 100.3 s (macOS 12.0.1)
+step 1: run sw_vers -buildVersion > /Volumes/uvmdata/built || cat /System/Library/CoreServices/SystemVersion.plist > /Volumes/uvmdata/built
+layer uvmdata made anew from its files
+built local/v12.0.1:latest in 108.6 s
+local/v12.0.1:latest
+INFO: build from recovery:12.0.1 took 109 s
+PASS: an image from: recovery:12.0.1
+INFO: recovery:12.0.1 runs macOS 12.0.1 21A559, 3 s
+PASS: a command in it, on the version asked for
 checking Apple's signature on BaseSystem.dmg
-uvm: error: BaseSystem image chunk 1 of 48 does not match its chunklist SHA-256
-FAIL: uvm recovery add with an installer (2 s)
-FAIL: uvm recovery ls shows it
+macOS 12.0.1 (21A559) is there: from: recovery:21A559
+PASS: uvm recovery add with an installer (13 s)
+12.0.1   21A559   1.0 GiB    Apple  yes
+PASS: uvm recovery ls shows it
 checking Apple's signature on BaseSystem.dmg
-uvm: error: BaseSystem image chunk 1 of 48 does not match its chunklist SHA-256
-FAIL: the same inside InstallESD.dmg
-uvm: error: BaseSystem image chunk 1 of 48 does not match its chunklist SHA-256
+macOS 12.0.1 (21A559) is there: from: recovery:21A559
+PASS: the same inside InstallESD.dmg
+uvm: error: BaseSystem image chunk 2 of 105 does not match its chunklist SHA-256
 PASS: a changed one is refused
