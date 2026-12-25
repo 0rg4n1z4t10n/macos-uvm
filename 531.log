@@ -1,0 +1,163 @@
+== 531
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+ROW hfs-light-p    3.37 3.51 3.27 | guest: start 2.777499 process-1 1.508334 init 2.132117 mounted 2.781410 services 2.789092 data 2.838740 net 2.983 agent start 2.844058 listen 2.847742 now 2.852816
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.914 pmap_initialized | 1.068 kernproc | 1.118 gIOCatalogue | 1.170 kernelcache_uuid_valid | 1.353 real_ncpus | 1.357 real_ncpus | 1.358 real_ncpus | 1.577 nbuf_headers | 1.980 rootdev | 1.980 rootvp | 2.014 rootvnode | 
+ROW hfs-light-p    3.37 3.51 3.27 | guest: start 2.777499 process-1 1.508334 init 2.132117 mounted 2.781410 services 2.789092 data 2.838740 net 2.983 agent start 2.844058 listen 2.847742 now 2.852816
+-rw-r--r--  1 runner  staff  137546 Dec 25 02:27 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-light-p.prof.json.gz
+-rw-r--r--  1 runner  staff    1091 Dec 25 02:27 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-light-p.txt
+kcboot: __ZN6OSKext25updateLoadedKextSummariesEv is left out
+kcboot: _dtrace_postinit is left out
+kcboot: _fbt_init is left out
+kcboot: _sdt_init is left out
+kcboot: _fipspost_post is left out
+HOST light-l1 first use of a page 1.98 us, arithmetic 52 ms
+ROW hfs-light-l1   1.92 2.05 1.92 | guest: start 1.459615 process-1 1.074663 init 1.166969 mounted 1.462472 services 1.467657 data 1.509216 net 1.781 agent start 1.513810 listen 1.516628 now 1.521538
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.639 pmap_initialized | 0.799 kernproc | 0.837 gIOCatalogue | 0.874 kernelcache_uuid_valid | 1.006 real_ncpus | 1.009 real_ncpus | 1.130 nbuf_headers | 1.436 rootdev | 1.437 rootvp | 1.463 rootvnode | 
+AFTER light-l1 3.77 real	0m0.709s user	0m0.123s sys	0m0.496s | 3.78 kern.boottime: { sec = 1798165641, usec = 0 } Fri Dec 25 02:27:21 2026 | 3.79 started | 3.82 lookup (33 ms) | 3.85 connected | 3.88 answer HTTP/1.1 301
+AFTER light-l1 3.77 real	0m0.709s user	0m0.123s sys	0m0.496s | 3.78 kern.boottime: { sec = 1798165641, usec = 0 } Fri Dec 25 02:27:21 2026 | 3.79 started | 3.82 lookup (33 ms) | 3.85 connected | 3.88 answer HTTP/1.1 301
+HOST new-l1 first use of a page 1.65 us, arithmetic 38 ms
+ROW hfs-new-l1     2.67 2.76 2.61 | guest: start 2.044575 process-1 1.434022 init 1.696514 mounted 2.046880 services 2.052448 data 2.162181 net 2.255 agent start 2.166541 listen 2.170340 now 2.175146
+kcboot: kext list 222462 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.758 pmap_initialized | 0.917 kernproc | 0.979 gIOCatalogue | 1.062 kernelcache_uuid_valid | 1.302 real_ncpus | 1.307 real_ncpus | 1.329 real_ncpus | 1.502 nbuf_headers | 1.878 rootdev | 1.880 rootvp | 1.907 rootvnode | 
+AFTER new-l1 4.40 real	0m0.755s user	0m0.137s sys	0m0.540s | 4.42 kern.boottime: { sec = 1798165647, usec = 0 } Fri Dec 25 02:27:27 2026 | 4.42 started | 4.44 lookup (22 ms) | 4.47 connected | 4.50 answer HTTP/1.1 301
+AFTER new-l1 4.40 real	0m0.755s user	0m0.137s sys	0m0.540s | 4.42 kern.boottime: { sec = 1798165647, usec = 0 } Fri Dec 25 02:27:27 2026 | 4.42 started | 4.44 lookup (22 ms) | 4.47 connected | 4.50 answer HTTP/1.1 301
+HOST new-l2 first use of a page 1.71 us, arithmetic 37 ms
+ROW hfs-new-l2     2.15 2.28 2.16 | guest: start 1.702383 process-1 1.175311 init 1.307742 mounted 1.705781 services 1.713486 data 1.767186 net 1.897 agent start 1.772143 listen 1.775960 now 1.791393
+kcboot: kext list 222462 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.597 pmap_initialized | 0.750 kernproc | 0.805 gIOCatalogue | 0.846 kernelcache_uuid_valid | 1.017 real_ncpus | 1.020 real_ncpus | 1.154 nbuf_headers | 1.494 rootdev | 1.499 rootvp | 1.524 rootvnode | 
+AFTER new-l2 4.53 real	0m1.206s user	0m0.238s sys	0m0.841s | 4.58 kern.boottime: { sec = 1798165653, usec = 0 } Fri Dec 25 02:27:33 2026 | 4.60 started | 4.64 lookup (44 ms) | 4.68 connected | 4.70 answer HTTP/1.1 301
+AFTER new-l2 4.53 real	0m1.206s user	0m0.238s sys	0m0.841s | 4.58 kern.boottime: { sec = 1798165653, usec = 0 } Fri Dec 25 02:27:33 2026 | 4.60 started | 4.64 lookup (44 ms) | 4.68 connected | 4.70 answer HTTP/1.1 301
+HOST light-l2 first use of a page 10.54 us, arithmetic 41 ms
+ROW hfs-light-l2   2.73 2.86 2.45 | guest: start 1.914366 process-1 1.442566 init 1.574315 mounted 1.917863 services 1.923279 data 1.973913 net 2.108 agent start 1.979522 listen 1.985784 now 1.990156
+kcboot: kext list 222462 bytes, was 4326396 (35 ms)
+kcboot: no __LINKEDIT in memory (7 ms)
+kcboot: 125 kexts left out (10 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.150 pmap_initialized | 1.388 kernproc | 1.441 gIOCatalogue | 1.486 kernelcache_uuid_valid | 1.663 real_ncpus | 1.667 real_ncpus | 1.671 real_ncpus | 1.812 nbuf_headers | 2.140 rootdev | 2.141 rootvp | 2.174 rootvnode | 
+AFTER light-l2 5.08 real	0m1.117s user	0m0.216s sys	0m0.773s | 5.10 kern.boottime: { sec = 1798165661, usec = 0 } Fri Dec 25 02:27:41 2026 | 5.11 started | 5.14 lookup (29 ms) | 5.17 connected | 5.20 answer HTTP/1.1 301
+AFTER light-l2 5.08 real	0m1.117s user	0m0.216s sys	0m0.773s | 5.10 kern.boottime: { sec = 1798165661, usec = 0 } Fri Dec 25 02:27:41 2026 | 5.11 started | 5.14 lookup (29 ms) | 5.17 connected | 5.20 answer HTTP/1.1 301
+HOST light-l3 first use of a page 1.87 us, arithmetic 40 ms
+ROW hfs-light-l3   2.08 2.21 2.06 | guest: start 1.576989 process-1 1.174948 init 1.270971 mounted 1.579674 services 1.585398 data 1.639219 net 1.761 agent start 1.643953 listen 1.651353 now 1.658666
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.685 pmap_initialized | 0.878 kernproc | 0.919 gIOCatalogue | 0.959 kernelcache_uuid_valid | 1.108 real_ncpus | 1.111 real_ncpus | 1.240 nbuf_headers | 1.558 rootdev | 1.562 rootvp | 1.589 rootvnode | 
+AFTER light-l3 5.31 real	0m0.880s user	0m0.145s sys	0m0.660s | 5.32 kern.boottime: { sec = 1798165668, usec = 0 } Fri Dec 25 02:27:48 2026 | 5.33 started | 5.35 lookup (21 ms) | 5.38 connected | 5.40 answer HTTP/1.1 301
+AFTER light-l3 5.31 real	0m0.880s user	0m0.145s sys	0m0.660s | 5.32 kern.boottime: { sec = 1798165668, usec = 0 } Fri Dec 25 02:27:48 2026 | 5.33 started | 5.35 lookup (21 ms) | 5.38 connected | 5.40 answer HTTP/1.1 301
+HOST new-l3 first use of a page 2.90 us, arithmetic 39 ms
+ROW hfs-new-l3     2.64 2.75 2.48 | guest: start 1.966461 process-1 1.436251 init 1.562423 mounted 1.968316 services 1.973228 data 2.024113 net 2.139 agent start 2.028916 listen 2.035214 now 2.042090
+kcboot: kext list 222462 bytes, was 4326396 (59 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.968 pmap_initialized | 1.143 kernproc | 1.182 gIOCatalogue | 1.222 kernelcache_uuid_valid | 1.375 real_ncpus | 1.379 real_ncpus | 1.554 nbuf_headers | 1.985 rootdev | 1.988 rootvp | 2.023 rootvnode | 
+AFTER new-l3 4.29 real	0m0.693s user	0m0.121s sys	0m0.506s | 4.30 kern.boottime: { sec = 1798165676, usec = 0 } Fri Dec 25 02:27:56 2026 | 4.30 started | 4.32 lookup (22 ms) | 4.35 connected | 4.38 answer HTTP/1.1 301
+AFTER new-l3 4.29 real	0m0.693s user	0m0.121s sys	0m0.506s | 4.30 kern.boottime: { sec = 1798165676, usec = 0 } Fri Dec 25 02:27:56 2026 | 4.30 started | 4.32 lookup (22 ms) | 4.35 connected | 4.38 answer HTTP/1.1 301
+HOST new-l4 first use of a page 1.81 us, arithmetic 36 ms
+ROW hfs-new-l4     2.36 2.51 2.37 | guest: start 1.884081 process-1 1.315131 init 1.441857 mounted 1.886337 services 1.893390 data 1.944137 net 2.108 agent start 1.948237 listen 1.952430 now 1.956982
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.675 pmap_initialized | 0.857 kernproc | 0.896 gIOCatalogue | 0.939 kernelcache_uuid_valid | 1.121 real_ncpus | 1.123 real_ncpus | 1.277 nbuf_headers | 1.678 rootdev | 1.680 rootvp | 1.709 rootvnode | 
+AFTER new-l4 4.64 real	0m0.838s user	0m0.143s sys	0m0.610s | 4.65 kern.boottime: { sec = 1798165682, usec = 0 } Fri Dec 25 02:28:02 2026 | 4.66 started | 4.69 lookup (26 ms) | 4.72 connected | 4.74 answer HTTP/1.1 301
+AFTER new-l4 4.64 real	0m0.838s user	0m0.143s sys	0m0.610s | 4.65 kern.boottime: { sec = 1798165682, usec = 0 } Fri Dec 25 02:28:02 2026 | 4.66 started | 4.69 lookup (26 ms) | 4.72 connected | 4.74 answer HTTP/1.1 301
+HOST light-l4 first use of a page 1.89 us, arithmetic 41 ms
+ROW hfs-light-l4   4.36 4.48 4.28 | guest: start 3.738747 process-1 2.287952 init 2.477237 mounted 3.751759 services 3.766647 data 3.844724 net 3.980 agent start 3.849536 listen 3.860210 now 3.867719
+kcboot: kext list 222462 bytes, was 4326396 (26 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.828 pmap_initialized | 1.027 kernproc | 1.074 gIOCatalogue | 1.123 kernelcache_uuid_valid | 1.309 real_ncpus | 1.313 real_ncpus | 1.525 nbuf_headers | 2.717 rootdev | 2.723 rootvp | 2.769 rootvnode | 
+AFTER light-l4 6.57 real	0m1.092s user	0m0.207s sys	0m0.736s | 6.59 kern.boottime: { sec = 1798165688, usec = 0 } Fri Dec 25 02:28:08 2026 | 6.59 started | 6.63 lookup (33 ms) | 6.66 connected | 6.68 answer HTTP/1.1 301
+AFTER light-l4 6.57 real	0m1.092s user	0m0.207s sys	0m0.736s | 6.59 kern.boottime: { sec = 1798165688, usec = 0 } Fri Dec 25 02:28:08 2026 | 6.59 started | 6.63 lookup (33 ms) | 6.66 connected | 6.68 answer HTTP/1.1 301
+HOST light-l5 first use of a page 1.74 us, arithmetic 39 ms
+ROW hfs-light-l5   2.56 2.65 2.49 | guest: start 2.042952 process-1 1.494928 init 1.614955 mounted 2.046407 services 2.051598 data 2.099387 net 2.187 agent start 2.103832 listen 2.108912 now 2.115674
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.766 pmap_initialized | 0.949 kernproc | 0.997 gIOCatalogue | 1.039 kernelcache_uuid_valid | 1.208 real_ncpus | 1.210 real_ncpus | 1.497 nbuf_headers | 1.899 rootdev | 1.901 rootvp | 1.934 rootvnode | 
+AFTER light-l5 5.19 real	0m1.285s user	0m0.217s sys	0m0.889s | 5.20 kern.boottime: { sec = 1798165697, usec = 0 } Fri Dec 25 02:28:17 2026 | 5.20 started | 5.22 lookup (22 ms) | 5.25 connected | 5.28 answer HTTP/1.1 301
+AFTER light-l5 5.19 real	0m1.285s user	0m0.217s sys	0m0.889s | 5.20 kern.boottime: { sec = 1798165697, usec = 0 } Fri Dec 25 02:28:17 2026 | 5.20 started | 5.22 lookup (22 ms) | 5.25 connected | 5.28 answer HTTP/1.1 301
+HOST new-l5 first use of a page 2.28 us, arithmetic 39 ms
+ROW hfs-new-l5     2.70 2.82 2.67 | guest: start 2.176589 process-1 1.657415 init 1.802581 mounted 2.179021 services 2.185981 data 2.241567 net 2.341 agent start 2.246866 listen 2.265436 now 2.271171
+kcboot: kext list 222462 bytes, was 4326396 (35 ms)
+kcboot: no __LINKEDIT in memory (15 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.758 pmap_initialized | 0.971 kernproc | 1.022 gIOCatalogue | 1.070 kernelcache_uuid_valid | 1.264 real_ncpus | 1.268 real_ncpus | 1.508 nbuf_headers | 2.051 rootdev | 2.052 rootvp | 2.079 rootvnode | 
+AFTER new-l5 5.16 real	0m1.315s user	0m0.212s sys	0m0.930s | 5.18 kern.boottime: { sec = 1798165704, usec = 0 } Fri Dec 25 02:28:24 2026 | 5.18 started | 5.22 lookup (38 ms) | 5.26 connected | 5.28 answer HTTP/1.1 301
+AFTER new-l5 5.16 real	0m1.315s user	0m0.212s sys	0m0.930s | 5.18 kern.boottime: { sec = 1798165704, usec = 0 } Fri Dec 25 02:28:24 2026 | 5.18 started | 5.22 lookup (38 ms) | 5.26 connected | 5.28 answer HTTP/1.1 301
+HOST new-l6 first use of a page 1.88 us, arithmetic 40 ms
+ROW hfs-new-l6     2.82 2.92 2.72 | guest: start 2.201435 process-1 1.596553 init 1.745715 mounted 2.204351 services 2.211368 data 2.287432 net 2.416 agent start 2.291087 listen 2.297703 now 2.303220
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.905 pmap_initialized | 1.119 kernproc | 1.164 gIOCatalogue | 1.209 kernelcache_uuid_valid | 1.463 real_ncpus | 1.468 real_ncpus | 1.470 real_ncpus | 1.699 nbuf_headers | 2.077 rootdev | 2.079 rootvp | 2.107 rootvnode | 
+AFTER new-l6 5.17 real	0m0.937s user	0m0.156s sys	0m0.689s | 5.18 kern.boottime: { sec = 1798165712, usec = 0 } Fri Dec 25 02:28:32 2026 | 5.19 started | 5.23 lookup (40 ms) | 5.26 connected | 5.28 answer HTTP/1.1 301
+AFTER new-l6 5.17 real	0m0.937s user	0m0.156s sys	0m0.689s | 5.18 kern.boottime: { sec = 1798165712, usec = 0 } Fri Dec 25 02:28:32 2026 | 5.19 started | 5.23 lookup (40 ms) | 5.26 connected | 5.28 answer HTTP/1.1 301
+HOST light-l6 first use of a page 5.02 us, arithmetic 82 ms
+ROW hfs-light-l6   2.94 3.04 2.87 | guest: start 2.367717 process-1 1.827877 init 1.961784 mounted 2.371512 services 2.377668 data 2.431522 net 2.539 agent start 2.436349 listen 2.442030 now 2.449436
+kcboot: kext list 222462 bytes, was 4326396 (38 ms)
+kcboot: no __LINKEDIT in memory (20 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.895 pmap_initialized | 1.178 kernproc | 1.233 gIOCatalogue | 1.279 kernelcache_uuid_valid | 1.578 real_ncpus | 1.581 real_ncpus | 1.900 nbuf_headers | 2.280 rootdev | 2.282 rootvp | 2.313 rootvnode | 
+AFTER light-l6 5.20 real	0m1.126s user	0m0.191s sys	0m0.794s | 5.22 kern.boottime: { sec = 1798165719, usec = 0 } Fri Dec 25 02:28:39 2026 | 5.22 started | 5.33 lookup (105 ms) | 5.39 connected | 5.41 answer HTTP/1.1 301
+AFTER light-l6 5.20 real	0m1.126s user	0m0.191s sys	0m0.794s | 5.22 kern.boottime: { sec = 1798165719, usec = 0 } Fri Dec 25 02:28:39 2026 | 5.22 started | 5.33 lookup (105 ms) | 5.39 connected | 5.41 answer HTTP/1.1 301
+ROW hfs-light-p    3.37 3.51 3.27 | guest: start 2.777499 process-1 1.508334 init 2.132117 mounted 2.781410 services 2.789092 data 2.838740 net 2.983 agent start 2.844058 listen 2.847742 now 2.852816
+HOST light-l1 first use of a page 1.98 us, arithmetic 52 ms
+ROW hfs-light-l1   1.92 2.05 1.92 | guest: start 1.459615 process-1 1.074663 init 1.166969 mounted 1.462472 services 1.467657 data 1.509216 net 1.781 agent start 1.513810 listen 1.516628 now 1.521538
+AFTER light-l1 3.77 real	0m0.709s user	0m0.123s sys	0m0.496s | 3.78 kern.boottime: { sec = 1798165641, usec = 0 } Fri Dec 25 02:27:21 2026 | 3.79 started | 3.82 lookup (33 ms) | 3.85 connected | 3.88 answer HTTP/1.1 301
+HOST new-l1 first use of a page 1.65 us, arithmetic 38 ms
+ROW hfs-new-l1     2.67 2.76 2.61 | guest: start 2.044575 process-1 1.434022 init 1.696514 mounted 2.046880 services 2.052448 data 2.162181 net 2.255 agent start 2.166541 listen 2.170340 now 2.175146
+AFTER new-l1 4.40 real	0m0.755s user	0m0.137s sys	0m0.540s | 4.42 kern.boottime: { sec = 1798165647, usec = 0 } Fri Dec 25 02:27:27 2026 | 4.42 started | 4.44 lookup (22 ms) | 4.47 connected | 4.50 answer HTTP/1.1 301
+HOST new-l2 first use of a page 1.71 us, arithmetic 37 ms
+ROW hfs-new-l2     2.15 2.28 2.16 | guest: start 1.702383 process-1 1.175311 init 1.307742 mounted 1.705781 services 1.713486 data 1.767186 net 1.897 agent start 1.772143 listen 1.775960 now 1.791393
+AFTER new-l2 4.53 real	0m1.206s user	0m0.238s sys	0m0.841s | 4.58 kern.boottime: { sec = 1798165653, usec = 0 } Fri Dec 25 02:27:33 2026 | 4.60 started | 4.64 lookup (44 ms) | 4.68 connected | 4.70 answer HTTP/1.1 301
+HOST light-l2 first use of a page 10.54 us, arithmetic 41 ms
+ROW hfs-light-l2   2.73 2.86 2.45 | guest: start 1.914366 process-1 1.442566 init 1.574315 mounted 1.917863 services 1.923279 data 1.973913 net 2.108 agent start 1.979522 listen 1.985784 now 1.990156
+AFTER light-l2 5.08 real	0m1.117s user	0m0.216s sys	0m0.773s | 5.10 kern.boottime: { sec = 1798165661, usec = 0 } Fri Dec 25 02:27:41 2026 | 5.11 started | 5.14 lookup (29 ms) | 5.17 connected | 5.20 answer HTTP/1.1 301
+HOST light-l3 first use of a page 1.87 us, arithmetic 40 ms
+ROW hfs-light-l3   2.08 2.21 2.06 | guest: start 1.576989 process-1 1.174948 init 1.270971 mounted 1.579674 services 1.585398 data 1.639219 net 1.761 agent start 1.643953 listen 1.651353 now 1.658666
+AFTER light-l3 5.31 real	0m0.880s user	0m0.145s sys	0m0.660s | 5.32 kern.boottime: { sec = 1798165668, usec = 0 } Fri Dec 25 02:27:48 2026 | 5.33 started | 5.35 lookup (21 ms) | 5.38 connected | 5.40 answer HTTP/1.1 301
+HOST new-l3 first use of a page 2.90 us, arithmetic 39 ms
+ROW hfs-new-l3     2.64 2.75 2.48 | guest: start 1.966461 process-1 1.436251 init 1.562423 mounted 1.968316 services 1.973228 data 2.024113 net 2.139 agent start 2.028916 listen 2.035214 now 2.042090
+AFTER new-l3 4.29 real	0m0.693s user	0m0.121s sys	0m0.506s | 4.30 kern.boottime: { sec = 1798165676, usec = 0 } Fri Dec 25 02:27:56 2026 | 4.30 started | 4.32 lookup (22 ms) | 4.35 connected | 4.38 answer HTTP/1.1 301
+HOST new-l4 first use of a page 1.81 us, arithmetic 36 ms
+ROW hfs-new-l4     2.36 2.51 2.37 | guest: start 1.884081 process-1 1.315131 init 1.441857 mounted 1.886337 services 1.893390 data 1.944137 net 2.108 agent start 1.948237 listen 1.952430 now 1.956982
+AFTER new-l4 4.64 real	0m0.838s user	0m0.143s sys	0m0.610s | 4.65 kern.boottime: { sec = 1798165682, usec = 0 } Fri Dec 25 02:28:02 2026 | 4.66 started | 4.69 lookup (26 ms) | 4.72 connected | 4.74 answer HTTP/1.1 301
+HOST light-l4 first use of a page 1.89 us, arithmetic 41 ms
+ROW hfs-light-l4   4.36 4.48 4.28 | guest: start 3.738747 process-1 2.287952 init 2.477237 mounted 3.751759 services 3.766647 data 3.844724 net 3.980 agent start 3.849536 listen 3.860210 now 3.867719
+AFTER light-l4 6.57 real	0m1.092s user	0m0.207s sys	0m0.736s | 6.59 kern.boottime: { sec = 1798165688, usec = 0 } Fri Dec 25 02:28:08 2026 | 6.59 started | 6.63 lookup (33 ms) | 6.66 connected | 6.68 answer HTTP/1.1 301
+HOST light-l5 first use of a page 1.74 us, arithmetic 39 ms
+ROW hfs-light-l5   2.56 2.65 2.49 | guest: start 2.042952 process-1 1.494928 init 1.614955 mounted 2.046407 services 2.051598 data 2.099387 net 2.187 agent start 2.103832 listen 2.108912 now 2.115674
+AFTER light-l5 5.19 real	0m1.285s user	0m0.217s sys	0m0.889s | 5.20 kern.boottime: { sec = 1798165697, usec = 0 } Fri Dec 25 02:28:17 2026 | 5.20 started | 5.22 lookup (22 ms) | 5.25 connected | 5.28 answer HTTP/1.1 301
+HOST new-l5 first use of a page 2.28 us, arithmetic 39 ms
+ROW hfs-new-l5     2.70 2.82 2.67 | guest: start 2.176589 process-1 1.657415 init 1.802581 mounted 2.179021 services 2.185981 data 2.241567 net 2.341 agent start 2.246866 listen 2.265436 now 2.271171
+AFTER new-l5 5.16 real	0m1.315s user	0m0.212s sys	0m0.930s | 5.18 kern.boottime: { sec = 1798165704, usec = 0 } Fri Dec 25 02:28:24 2026 | 5.18 started | 5.22 lookup (38 ms) | 5.26 connected | 5.28 answer HTTP/1.1 301
+HOST new-l6 first use of a page 1.88 us, arithmetic 40 ms
+ROW hfs-new-l6     2.82 2.92 2.72 | guest: start 2.201435 process-1 1.596553 init 1.745715 mounted 2.204351 services 2.211368 data 2.287432 net 2.416 agent start 2.291087 listen 2.297703 now 2.303220
+AFTER new-l6 5.17 real	0m0.937s user	0m0.156s sys	0m0.689s | 5.18 kern.boottime: { sec = 1798165712, usec = 0 } Fri Dec 25 02:28:32 2026 | 5.19 started | 5.23 lookup (40 ms) | 5.26 connected | 5.28 answer HTTP/1.1 301
+HOST light-l6 first use of a page 5.02 us, arithmetic 82 ms
+ROW hfs-light-l6   2.94 3.04 2.87 | guest: start 2.367717 process-1 1.827877 init 1.961784 mounted 2.371512 services 2.377668 data 2.431522 net 2.539 agent start 2.436349 listen 2.442030 now 2.449436
+AFTER light-l6 5.20 real	0m1.126s user	0m0.191s sys	0m0.794s | 5.22 kern.boottime: { sec = 1798165719, usec = 0 } Fri Dec 25 02:28:39 2026 | 5.22 started | 5.33 lookup (105 ms) | 5.39 connected | 5.41 answer HTTP/1.1 301
+[exit 0 after 257 s]

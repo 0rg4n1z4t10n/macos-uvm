@@ -1,0 +1,58 @@
+== 532
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+HOST light-p first use of a page 1.99 us, arithmetic 42 ms
+ROW hfs-light-p    2.69 2.81 2.63 | guest: start 2.058280 process-1 1.480414 init 1.598195 mounted 2.062829 services 2.068555 data 2.120580 net 2.268 agent start 2.125238 listen 2.130049 now 2.133933
+kcboot: kext list 222462 bytes, was 4326396 (82 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.917 pmap_initialized | 1.114 kernproc | 1.164 gIOCatalogue | 1.212 kernelcache_uuid_valid | 1.399 real_ncpus | 1.402 real_ncpus | 1.620 nbuf_headers | 1.991 rootdev | 1.993 rootvp | 2.026 rootvnode | 
+PAGES light-p    16201 first uses of a page up to the first command
+AFTER light-p 4.78 real	0m0.841s user	0m0.133s sys	0m0.615s | 4.79 kern.boottime: { sec = 1798165735, usec = 0 } Fri Dec 25 02:28:55 2026 | 7.52 HTTP/2 200 | 7.65 started | 7.65 lookup (6 ms) | 7.68 connected | 7.71 answer HTTP/1.1 301
+AFTER light-p 4.78 real	0m0.841s user	0m0.133s sys	0m0.615s | 4.79 kern.boottime: { sec = 1798165735, usec = 0 } Fri Dec 25 02:28:55 2026 | 7.52 HTTP/2 200 | 7.65 started | 7.65 lookup (6 ms) | 7.68 connected | 7.71 answer HTTP/1.1 301
+HOST light+nobox-p first use of a page 1.35 us, arithmetic 36 ms
+ROW hfs-light+nobox-p - - - | guest: agent 
+kcboot: kext list 211153 bytes, was 4326396 (21 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 132 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+last lines of hfs-light+nobox-p:
+0.618 pmap_initialized | 0.800 kernproc | 0.840 gIOCatalogue | 0.881 kernelcache_uuid_valid | 1.031 real_ncpus | 1.035 real_ncpus | 
+PAGES light+nobox-p     6827 first uses of a page up to the first command
+PAGES light+nobox-p     6827 first uses of a page up to the first command
+kcboot: 132 kexts left out (0 ms)
+HOST light-b1 first use of a page 1.91 us, arithmetic 38 ms
+ROW hfs-light-b1   2.76 2.89 2.75 | guest: start 2.292973 process-1 1.393838 init 1.863458 mounted 2.297454 services 2.304244 data 2.352926 net 2.483 agent start 2.358194 listen 2.362954 now 2.373209
+kcboot: kext list 222462 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.701 pmap_initialized | 0.975 kernproc | 1.013 gIOCatalogue | 1.058 kernelcache_uuid_valid | 1.219 real_ncpus | 1.224 real_ncpus | 1.389 nbuf_headers | 1.734 rootdev | 1.735 rootvp | 1.770 rootvnode | 
+AFTER light-b1 5.08 real	0m1.154s user	0m0.196s sys	0m0.841s | 5.10 kern.boottime: { sec = 1798165845, usec = 0 } Fri Dec 25 02:30:45 2026 | 6.70 HTTP/2 200 | 6.73 started | 6.74 lookup (4 ms) | 6.76 connected | 6.79 answer HTTP/1.1 301
+AFTER light-b1 5.08 real	0m1.154s user	0m0.196s sys	0m0.841s | 5.10 kern.boottime: { sec = 1798165845, usec = 0 } Fri Dec 25 02:30:45 2026 | 6.70 HTTP/2 200 | 6.73 started | 6.74 lookup (4 ms) | 6.76 connected | 6.79 answer HTTP/1.1 301
+HOST light+nobox-b1 first use of a page 1.83 us, arithmetic 36 ms
+ROW hfs-light+nobox-b1 - - - | guest: agent 
+kcboot: kext list 211153 bytes, was 4326396 (69 ms)
+kcboot: no __LINKEDIT in memory (11 ms)
+kcboot: 132 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+last lines of hfs-light+nobox-b1:
+0.886 pmap_initialized | 1.111 kernproc | 1.160 gIOCatalogue | 1.207 kernelcache_uuid_valid | 1.444 real_ncpus | 1.447 real_ncpus | 1.450 real_ncpus | 
+ROW hfs-light+nobox-b1 - - - | guest: agent 
+HOST light+nobox-b2 first use of a page 5.51 us, arithmetic 40 ms
+ROW hfs-light+nobox-b2 - - - | guest: agent 
+kcboot: kext list 211153 bytes, was 4326396 (43 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 132 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+last lines of hfs-light+nobox-b2:
+1.024 pmap_initialized | 1.192 kernproc | 1.235 gIOCatalogue | 1.280 kernelcache_uuid_valid | 1.465 real_ncpus | 1.467 real_ncpus | 
+ROW hfs-light+nobox-b2 - - - | guest: agent 
+HOST light-b2 first use of a page 2.69 us, arithmetic 41 ms
+ROW hfs-light-b2   2.64 2.76 2.60 | guest: start 2.065835 process-1 1.486449 init 1.650807 mounted 2.068526 services 2.074006 data 2.151223 net 2.287 agent start 2.162859 listen 2.172751 now 2.180152
+kcboot: kext list 222462 bytes, was 4326396 (25 ms)
+kcboot: no __LINKEDIT in memory (14 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.790 pmap_initialized | 0.982 kernproc | 1.033 gIOCatalogue | 1.080 kernelcache_uuid_valid | 1.253 real_ncpus | 1.257 real_ncpus | 1.261 real_ncpus | 1.547 nbuf_headers | 1.910 rootdev | 1.914 rootvp | 1.940 rootvnode | 

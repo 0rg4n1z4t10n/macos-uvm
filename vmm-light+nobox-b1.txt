@@ -1,0 +1,85 @@
+uvm-vmm: mark       0 us (+     0) main
+uvm-vmm: mark   40770 us (+ 40770) started
+uvm-vmm: mark   40878 us (+   108) arguments
+uvm-vmm: mark   40904 us (+    25) options
+uvm-vmm: mark   41549 us (+   645) VM
+uvm-vmm: mark   43106 us (+  1556) memory
+uvm-vmm: mark   43940 us (+   834) chips
+uvm-vmm: mark   43968 us (+    27) hostbridge
+uvm-vmm: mark   44247 us (+   279) virtio-blk
+uvm-vmm: mark   44312 us (+    64) virtio-net
+vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/trace/vm-hfs-light+nobox-b1/vsock, guest_cid = 00000003
+uvm-vmm: mark   44520 us (+   207) virtio-sock
+uvm-vmm: mark   44656 us (+   135) lpc
+uvm-vmm: mark   44697 us (+    41) SMBIOS
+uvm-vmm: mark   44739 us (+    42) ACPI
+uvm-vmm: mark   44793 us (+    53) signals
+Error return from kevent change: Invalid argument
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-vmm: mark   45269 us (+   476) first processor
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-vmm: mark   47352 us (+  2083) other processors
+kcboot: kext list 211153 bytes, was 4326396 (69 ms)
+kcboot: no __LINKEDIT in memory (11 ms)
+kcboot: 132 kexts left out (0 ms)
+uvm-vmm: mark  172105 us (+124752) kernel collection copied
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: 320 KB of the kernel's start stay in memory
+kcboot: the panic buffer isn't zeroed any more in 2 places
+kcboot: size of the library cache's region in vm_shared_region_lookup: 1 times
+kcboot: size of the library cache's region in vm_shared_region_enter: 0 times
+kcboot: 30 s in IOKitInitializeTime: 0 on the stack, 1 in registers
+kcboot: the wait for the clock's driver taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: __ZN6OSKext25updateLoadedKextSummariesEv is left out
+kcboot: _dtrace_postinit is left out
+kcboot: _fbt_init is left out
+kcboot: _sdt_init is left out
+kcboot: _fipspost_post is left out
+kcboot: vm_page_bucket_count = 131072
+kcboot: preheat_min_bytes = 262144
+uvm-vmm: mark  259566 us (+ 87461) kernel prepared
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2512 bytes
+uvm-vmm: mark  269458 us (+  9891) hand-over
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+watch    0.886 pmap_initialized 0x1
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+watch    1.111 kernproc 0x1f071a0
+watch    1.160 gIOCatalogue 0x6882abb0
+watch    1.207 kernelcache_uuid_valid 0x1
+watch    1.444 real_ncpus 0x2
+watch    1.447 real_ncpus 0x3
+watch    1.450 real_ncpus 0x4
+uvm-vmm: power off (SIGQUIT)
+uvm-vmm: vcpu0 exits=129513 last rip=0xffffff800053cf00 reason=1 qual=0 ioport=0x3f8 | r1=122021 r7=1 r10=314 r28=4 r30=15 r31=24 r32=7 r48=7126 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x46 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v221=16
+uvm-vmm: vcpu0 mmio pages: 0xfe036000=2 0xfe034000=2 0xfee00000=310
+uvm-vmm: vcpu0 io ports: 0x3ff=4 0x3fc=2 0x3f9=2 0x3fa=1 0x3fb=4 0x3f8=2
+uvm-vmm: vcpu0 local apic registers: 0x20=2 0x30=1 0x80=1 0xb0=16 0xd0=2 0xe0=1 0xf0=1 0x280=2 0x320=185 0x330=1 0x340=1 0x350=2 0x370=1 0x380=91 0x3e0=3
+thaw signal received, but we are not frozen
+uvm-vmm: power off (SIGQUIT)
