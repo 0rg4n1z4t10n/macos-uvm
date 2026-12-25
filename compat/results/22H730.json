@@ -2,8 +2,8 @@
  "version": "13.7.8",
  "build": "22H730",
  "source": "installer",
- "when": "2026-12-25T10:22:38Z",
- "passed": false,
+ "when": "2026-12-25T11:22:58Z",
+ "passed": true,
  "boots": [
   {
    "checks": {
@@ -20,23 +20,23 @@
      "ok": true
     },
     "name": {
-     "ok": false,
-     "detail": "no address: started\n"
+     "ok": true
     },
     "web": {
-     "ok": false,
-     "detail": "no answer: started\n"
+     "ok": true,
+     "detail": "with curl"
     },
     "shutdown": {
      "ok": true
     }
    },
    "times": {
-    "ready": 2.78,
-    "command": 3.4,
-    "layer": 5.25,
-    "name": 45.54,
-    "shutdown": 1.11
+    "ready": 2.62,
+    "command": 3.31,
+    "layer": 4.96,
+    "name": 5.22,
+    "web": 5.22,
+    "shutdown": 0.69
    }
   },
   {
@@ -54,23 +54,23 @@
      "ok": true
     },
     "name": {
-     "ok": false,
-     "detail": "no address: started\n"
+     "ok": true
     },
     "web": {
-     "ok": false,
-     "detail": "no answer: started\n"
+     "ok": true,
+     "detail": "with curl"
     },
     "shutdown": {
      "ok": true
     }
    },
    "times": {
-    "ready": 3.19,
-    "command": 3.76,
-    "layer": 5.63,
-    "name": 45.9,
-    "shutdown": 1.02
+    "ready": 2.88,
+    "command": 3.62,
+    "layer": 5.46,
+    "name": 5.76,
+    "web": 5.76,
+    "shutdown": 4.01
    }
   },
   {
@@ -88,26 +88,26 @@
      "ok": true
     },
     "name": {
-     "ok": false,
-     "detail": "no address: started\n"
+     "ok": true
     },
     "web": {
-     "ok": false,
-     "detail": "no answer: started\n"
+     "ok": true,
+     "detail": "with curl"
     },
     "shutdown": {
      "ok": true
     }
    },
    "times": {
-    "ready": 3.26,
-    "command": 3.77,
-    "layer": 5.52,
-    "name": 45.82,
-    "shutdown": 1.02
+    "ready": 4.67,
+    "command": 5.35,
+    "layer": 7.28,
+    "name": 7.55,
+    "web": 7.55,
+    "shutdown": 1.6
    }
   }
  ],
- "base_seconds": 183,
+ "base_seconds": 151,
  "settings": "default"
 }
