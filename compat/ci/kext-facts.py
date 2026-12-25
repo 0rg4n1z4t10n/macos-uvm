@@ -42,5 +42,5 @@ root = ET.fromstring(re.sub(rb"<!DOCTYPE[^>]*>", b"", text))
 root = value(root[0] if root.tag == "plist" else root)
 for b in root.get("_PrelinkInfoDictionary", root) if isinstance(root, dict) else root:
     if b.get("CFBundleIdentifier") in sys.argv[2:]:
-        print("KEXT %s %s, required: %s, matching: %s, needs: %s" % (b["CFBundleIdentifier"], b.get("CFBundleVersion"), b.get("OSBundleRequired"),
-              b.get("IOKitPersonalities"), ", ".join(sorted(b.get("OSBundleLibraries", {})))))
+        print("KEXT %s %s, required: %s, matching: %s, needs: %s, yes to: %s" % (b["CFBundleIdentifier"], b.get("CFBundleVersion"), b.get("OSBundleRequired"),
+              b.get("IOKitPersonalities"), ", ".join(sorted(b.get("OSBundleLibraries", {}))), ", ".join(sorted(k for k, v in b.items() if v is True))))

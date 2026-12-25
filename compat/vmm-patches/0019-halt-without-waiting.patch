@@ -1,7 +1,7 @@
-From 7a5f4f93f967c56051d138e6c9d2fca70b6ddeeb Mon Sep 17 00:00:00 2001
+From 23d170c4b6e105267f91e9caa40ed724aeae3d5b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 09:33:57 +0000
-Subject: [PATCH 8/8] A halt that doesn't wait for our own first programs
+Subject: [PATCH 1/2] A halt that doesn't wait for our own first programs
 
 The kernel gives programs that catch SIGTERM 3 s to end, 30 s up to macOS 10.10. uvm-init caught it and asked for the halt too,
 which fails with EBUSY and also bars every further signal, so that SIGKILL didn't end it either: 10 s more, up to 10.10 60.
