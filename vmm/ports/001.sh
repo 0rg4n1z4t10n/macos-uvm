@@ -4,6 +4,7 @@
 cd "$OUT"; build || exit 1
 cc -O2 -Wall -Wextra -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c" && cc -O2 -arch x86_64 -o tool "$W/vmm/kvm/linuxguest/tool.c" || exit 1
 sw_vers | tr '\n' ' '; echo
+perl -e 'alarm shift; exec @ARGV' 400 "$W/vmm/hv/tests/mac.sh" 2>&1 | grep -v "^virtio-fs:\|^vtsock:\|^vsock:\|^uvm-vmm:" | tail -120
 guard
 "$B/get-basesystem.sh"
 WARMLIST=0 "$B/mkbase.sh" base > mkbase.log 2>&1; grep -a "made in" mkbase.log | cut -c1-80; [ -f base/disk.img ] || { tail -20 mkbase.log; exit 1; }

@@ -10,3 +10,4 @@ ssize_t fgetxattr(int fd, const char *name, void *value, size_t size, uint32_t p
 int fsetxattr(int fd, const char *name, const void *value, size_t size, uint32_t position, int options);
 ssize_t flistxattr(int fd, char *names, size_t size, int options);
 int fremovexattr(int fd, const char *name, int options);
+int setxattr(const char *path, const char *name, const void *value, size_t size, uint32_t position, int options);

@@ -1,7 +1,28 @@
 #pragma once
 /* The guest's side of the FUSE protocol, as much of it as the tests say. */
+#include <errno.h>
 #include <stdint.h>
 #include <xhyve/fuse_server.h>
+
+#ifdef __APPLE__
+/* Errors reach the guest as Linux's numbers. */
+#undef ENAMETOOLONG
+#define ENAMETOOLONG 36
+#undef ENOSYS
+#define ENOSYS 38
+#undef ENOTEMPTY
+#define ENOTEMPTY 39
+#undef ELOOP
+#define ELOOP 40
+#undef ENODATA
+#define ENODATA 61
+#undef EPROTO
+#define EPROTO 71
+#undef ENOTSUP
+#define ENOTSUP 95
+#undef ESTALE
+#define ESTALE 116
+#endif
 
 enum {
 	LOOKUP = 1, FORGET = 2, GETATTR = 3, SETATTR = 4, READLINK = 5, SYMLINK = 6, MKNOD = 8, MKDIR = 9, UNLINK = 10, RMDIR = 11,

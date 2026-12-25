@@ -11,6 +11,12 @@
 #include <sys/xattr.h>
 #include <unistd.h>
 
+#ifdef __APPLE__
+#define st_mtim st_mtimespec
+#define setxattr(path, name, value, size, flags) setxattr(path, name, value, size, 0, flags)
+#endif
+TEST_DEVICE(test_pci_de_vfs);
+
 #define SCALE (getenv("TEST_SCALE") ? atoi(getenv("TEST_SCALE")) : 1)
 #define NAMED(s) s, sizeof(s)
 
@@ -540,7 +546,9 @@ test_xattrs(void)
 	get[0] = 100;
 	CHECK(call(g, GETXATTR, f, get, 8, NAMED("user.a")) == 0 && g->reply == 3 && memcmp(g->out, "one", 3) == 0);
 	CHECK(call(g, GETXATTR, f, get, 8, NAMED("security.capability")) == ENODATA);
+#ifndef __APPLE__
 	CHECK(call(g, SETXATTR, f, in, 8, "trusted.a\0one", 13) == ENOTSUP);
+#endif
 	CHECK(call(g, LISTXATTR, f, get, 8, NULL, 0) == 0 && g->reply == 17);
 	in[1] = 1;
 	CHECK(call(g, SETXATTR, f, in, 8, "user.a\0two", 10) == EEXIST);
@@ -725,8 +733,6 @@ test_threads(void)
 
 /* --- as a device --- */
 
-extern const void *test_pci_de_vfs;
-
 enum { SLOTS = 64, ROOM = 65536 };
 struct slot { uint64_t gpa; bool done; uint32_t len; };
 
@@ -871,10 +877,10 @@ test_options(void)
 	char opts[256];
 
 	for (size_t i = 0; i < sizeof(bad) / sizeof(*bad); i++)
-		CHECK(vm_add_device(test_pci_de_vfs, bad[i]) == NULL);
+		CHECK(vm_add_device(DEVICE(test_pci_de_vfs), bad[i]) == NULL);
 	CHECK(mkdir(host("a,b"), 0755) == 0);
 	snprintf(opts, sizeof(opts), "ro,uid=501,gid=20,cache=0,tag=012345678901234567890123456789012345,path=%s", host("a,b"));
-	CHECK(vm_add_device(test_pci_de_vfs, opts) != NULL);
+	CHECK(vm_add_device(DEVICE(test_pci_de_vfs), opts) != NULL);
 }
 
 static void
@@ -915,7 +921,7 @@ main(void)
 	CHECK((fd = open(host("data"), O_WRONLY | O_CREAT, 0644)) >= 0 && write(fd, data, sizeof(data)) == sizeof(data));
 	close(fd);
 	snprintf(opts, sizeof(opts), "tag=share,path=%s", top);
-	CHECK((dev = vm_add_device(test_pci_de_vfs, opts)) != NULL);
+	CHECK((dev = vm_add_device(DEVICE(test_pci_de_vfs), opts)) != NULL);
 	CHECK(vio_read(dev, VTCFG_R_CFG0, 4) == 0x72616873 && vio_read(dev, VTCFG_R_CFG0 + 4, 4) == 'e' && vio_read(dev, VTCFG_R_CFG0 + 36, 4) == 1);
 	for (int i = 0; i <= SLOTS; i++)
 		slots[i].gpa = vm_alloc(8192 + ROOM);
