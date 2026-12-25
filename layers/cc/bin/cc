@@ -14,7 +14,7 @@ case $me in
   *++*) lang=c++ ;;
   *) lang=cc ;;
 esac
-cpu=${UVM_CC_ARCH:-$(uname -m)} min=${MACOSX_DEPLOYMENT_TARGET:-13.0} args=() frameworks=() stubs=() link=1
+cpu=${UVM_CC_ARCH:-$(uname -m)} min=${MACOSX_DEPLOYMENT_TARGET:-13.0} args=() frameworks=() stubs=() link=1 stdin=0 language=c
 while [ $# -gt 0 ]; do
   case $1 in
     -arch) cpu=$2; shift ;;
@@ -26,7 +26,13 @@ while [ $# -gt 0 ]; do
     --target=*) cpu=x86_64 ;;
     -Wl,-exported_symbols_list*|-Wl,-exported_symbol,*|-Wl,-unexported_symbol*|-Wl,-no_warn_duplicate_libraries|-Wl,-ld_classic|-Wl,-no_compact_unwind|-Wl,-reproducible|-Wl,-no_uuid|-Wl,-random_uuid|-Wl,-object_path_lto*) ;;
     -Wl,-exported_symbols_list) shift ;;
-    -lgcc_s*|-lcompiler_rt) ;;
+    -lgcc_s*|-lcompiler_rt|-dynamic|-flat_namespace|-Wl,-flat_namespace|-Wl,-multiply_defined,*|-Wl,-single_module) ;;
+    -multiply_defined|-bundle_loader|-undefined) [ "$1" = -undefined ] && args+=(-Wl,-undefined,dynamic_lookup); shift ;;
+    -Wl,-undefined,suppress|-Wl,-undefined,warning) args+=(-Wl,-undefined,dynamic_lookup) ;;
+    # This zig crashes on -bundle; programs load a library just as well.
+    -bundle) args+=(-shared) ;;
+    -) stdin=1 ;;
+    -x) language=$2; args+=("$1" "$2"); shift ;;
     -framework|-weak_framework|-Wl,-framework) frameworks+=("${2#-Wl,}"); shift ;;
     -Wl,-framework,*) frameworks+=("${1##*,}") ;;
     -lresolv|-lobjc|-lz|-lbsm|-lcurses|-lncurses|-lxml2|-lsqlite3|-lexpat|-lbz2|-lpam|-lcurl|-licucore|-ledit)
@@ -46,5 +52,12 @@ if [ $link = 1 ]; then
     for f in ${frameworks[@]+"${frameworks[@]}"}; do args+=("-Wl,-needed_framework,$f"); done
     for f in ${stubs[@]+"${stubs[@]}"}; do args+=("$f"); done
   fi
+fi
+if [ $stdin = 1 ]; then
+  # From standard input zig doesn't find the system's headers.
+  case $language in c++) end=cc ;; assembler*) end=S ;; objective-c) end=m ;; *) end=c ;; esac
+  dir=$(mktemp -d "${TMPDIR:-/tmp}/cc.XXXXXX") && cat > "$dir/stdin.$end"
+  "$zig" "$lang" -target "$cpu-macos.$min" "${args[@]}" "$dir/stdin.$end"; code=$?
+  rm -rf "$dir"; exit $code
 fi
 exec "$zig" "$lang" -target "$cpu-macos.$min" "${args[@]}"
