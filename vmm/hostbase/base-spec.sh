@@ -149,6 +149,8 @@ jobs() {
 }
 
 line volume uvm
+# For a guest that makes the volume writable (uvm-init writable). Recovery's stays below 10 GB, from where on macOS sets a zone apart for often read files.
+line room 6144
 # Folders of the system volume that lead to the Data volume.
 links() { [ "$what" != full ] || [ ! -f "$root/usr/share/firmlinks" ] || grep '^/usr/\|^/System/' "$root/usr/share/firmlinks"; }
 while IFS=$'\t' read -r from to; do line skip "$root$from"; done < <(links)
