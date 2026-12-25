@@ -1,0 +1,86 @@
+== 26
+ROW tag                fw kernel  load1  ready    cmd
+layer: actions runner 2.339.1
+layer: git 2.39.5 from the Command Line Tools
+layer: 10 host addresses
+layer: 16 programs and libraries signed ad hoc
+layer: 336M
+mkdisk: /Users/runner/work/macos-uvm/macos-uvm/out/layer.cdr, 4g
+== image runner: KEEP='securityd$|trustd|dirhelper'
+ROW runner-a            -      -      -   9.04   9.13 | guest: start 7.919278 process-1 6.853517 init 7.053748 mounted 7.930036 services 7.946120 data 8.044656 net 8.263 disk 8.127  start 8.05 listen 8.06 now 8.07 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent net dns TRIM=1 BOOT_ARGS=serial=0 amfi_get_out_of_my_way=1 KEEP=securityd$|trustd|dirhelper
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 237 s
+ROW runner-1            -      -      -   8.12   8.22 | guest: start 6.945705 process-1 5.805721 init 5.988459 mounted 6.958953 services 6.979472 data 7.068337 net 7.258 disk 7.161  start 7.08 listen 7.08 now 7.09 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 amfi_get_out_of_my_way=1
+-- part 1: process 1 is /sbin/launchd; layer after 1 s; serial=0 amfi_get_out_of_my_way=1
+-- the layer's notes: path /Volumes/actions-runner/tools/bin path /Volumes/actions-runner/git/bin service /Volumes/actions-runner/jobs.d/com.github.uvm.runner-job.plist 
+-- PATH of this command: /Volumes/actions-runner/tools/bin:/Volumes/actions-runner/git/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+-- uvm-run.sh with a config that isn't a real one: the job runs as launchd's job
+services: securityd ready
+services: trustd ready
+services: bsd.dirhelper ready
+services: done in 0 s
+Unexpected character encountered while parsing value: n. Path '', line 0, position 0.
+Runner listener exit with terminated error, stop the service, no retry needed.
+Exiting runner...
+   [rc=0, 13000 ms]
+   config gone
+-- part 2: process 1 is /sbin/launchd.apple; layer after 1 s; serial=0 amfi_get_out_of_my_way=1
+-- launchd's jobs: com.apple.securityd com.github.uvm.net com.apple.trustdFileHelper com.github.uvm.agent com.apple.trustd com.apple.bsd.dirhelper com.github.uvm.runner-job com.github.uvm.dns 
+-- the runner's connection to GitHub with a made-up token
+Http response code: NotFound from 'POST https://api.github.com/actions/runner-registration' (Request Id: BF43:16AE36:3120C4:347C05:6B2E08DD)
+{"message":"Not Found","documentation_url":"https://docs.github.com/rest","status":"404"}
+Response status code does not indicate success: 404 (Not Found).
+   [rc=0, 6000 ms]
+Http response code: NotFound from 'POST https://api.github.com/actions/runner-registration' (Request Id: 9351:10D6CB:2EC9CB:321E47:6B2E08E1)
+{"message":"Not Found","documentation_url":"https://docs.github.com/rest","status":"404"}
+Response status code does not indicate success: 404 (Not Found).
+   [rc=0, 1000 ms]
+-- TLS through Security.framework from a shell
+403
+   [rc=0, 1000 ms]
+-- a second job in the same VM: uvm-run.sh again, launchd already running
+services: done in 0 s
+Unexpected character encountered while parsing value: n. Path '', line 0, position 0.
+Runner listener exit with terminated error, stop the service, no retry needed.
+Exiting runner...
+   [rc=0, 1000 ms]
+-- VM gone 0 s after shutdown
+ROW runner-2            -      -      -   7.28   7.37 | guest: start 6.040888 process-1 5.110427 init 5.292462 mounted 6.053020 services 6.070254 data 6.148709 net 6.391 disk 6.260  start 6.16 listen 6.17 now 6.18 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 amfi_get_out_of_my_way=1
+-- part 1: process 1 is /sbin/launchd; layer after 1 s; serial=0 amfi_get_out_of_my_way=1
+-- the layer's notes: path /Volumes/actions-runner/tools/bin path /Volumes/actions-runner/git/bin service /Volumes/actions-runner/jobs.d/com.github.uvm.runner-job.plist 
+-- PATH of this command: /Volumes/actions-runner/tools/bin:/Volumes/actions-runner/git/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+-- uvm-run.sh with a config that isn't a real one: the job runs as launchd's job
+services: securityd ready
+services: trustd ready
+services: bsd.dirhelper ready
+services: done in 0 s
+Unexpected character encountered while parsing value: n. Path '', line 0, position 0.
+Runner listener exit with terminated error, stop the service, no retry needed.
+Exiting runner...
+   [rc=0, 12000 ms]
+   config gone
+-- part 2: process 1 is /sbin/launchd.apple; layer after 1 s; serial=0 amfi_get_out_of_my_way=1
+-- launchd's jobs: com.apple.securityd com.github.uvm.net com.apple.trustdFileHelper com.github.uvm.agent com.apple.trustd com.apple.bsd.dirhelper com.github.uvm.runner-job com.github.uvm.dns 
+-- the runner's connection to GitHub with a made-up token
+Http response code: NotFound from 'POST https://api.github.com/actions/runner-registration' (Request Id: B540:3F6F07:32C191:3623C2:6B2E0902)
+{"message":"Not Found","documentation_url":"https://docs.github.com/rest","status":"404"}
+Response status code does not indicate success: 404 (Not Found).
+   [rc=0, 6000 ms]
+Http response code: NotFound from 'POST https://api.github.com/actions/runner-registration' (Request Id: 8112:32B9F4:3227F2:358ECB:6B2E0906)
+{"message":"Not Found","documentation_url":"https://docs.github.com/rest","status":"404"}
+Response status code does not indicate success: 404 (Not Found).
+   [rc=0, 1000 ms]
+-- TLS through Security.framework from a shell
+403
+   [rc=0, 0 ms]
+-- a second job in the same VM: uvm-run.sh again, launchd already running
+services: done in 1 s
+Unexpected character encountered while parsing value: n. Path '', line 0, position 0.
+Runner listener exit with terminated error, stop the service, no retry needed.
+Exiting runner...
+   [rc=0, 2000 ms]
+-- VM gone 1 s after shutdown
+== runner: the runner reached GitHub
+026 done
+[exit 0 after 465 s]
