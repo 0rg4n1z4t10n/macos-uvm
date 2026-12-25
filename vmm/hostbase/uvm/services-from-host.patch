@@ -1,5 +1,5 @@
 diff --git a/Sources/UVMCore/Manifest.swift b/Sources/UVMCore/Manifest.swift
-index c2a1e3cb..c860646f 100644
+index f961796d..22f90962 100644
 --- a/Sources/UVMCore/Manifest.swift
 +++ b/Sources/UVMCore/Manifest.swift
 @@ -182,9 +182,6 @@ public struct BuildManifest: Equatable, Sendable {
@@ -12,21 +12,32 @@ index c2a1e3cb..c860646f 100644
          if let unknown = root.keys.first(where: { !known.contains($0) }) {
              throw UVMError.usage("unknown manifest key '\(unknown)'")
          }
+@@ -275,7 +272,10 @@ public struct BuildManifest: Equatable, Sendable {
+             manifest.layer = try Layer.parse(layer)
+         }
+         if let services = root["services"] {
+-            guard case .recovery = source else { throw UVMError.usage("services: is for images built from recovery") }
++            switch source {
++            case .recovery, .host: break
++            default: throw UVMError.usage("services: is for images built from recovery or host")
++            }
+             guard let list = services as? [Any] else { throw UVMError.usage("services must be a list of recipe names") }
+             manifest.services = list.map { "\($0)" }
+             try ServiceLayers.validate(names: manifest.services)
 diff --git a/Sources/uvm/RecoveryBase.swift b/Sources/uvm/RecoveryBase.swift
-index 1e83c1ce..4c27f6ad 100644
+index 889bca9d..b7cdccec 100644
 --- a/Sources/uvm/RecoveryBase.swift
 +++ b/Sources/uvm/RecoveryBase.swift
-@@ -264,9 +264,7 @@ enum RecoveryBase {
-         let made: BaseImage, dir: URL
-         switch want.kind {
-         case BaseImage.appleRecovery: (made, dir) = try await prepare(store: store, want: want, version: want.osVersion, log: log)
--        case BaseImage.hostFiles:
--            if config.services?.isEmpty == false { throw UVMError.usage("services: doesn't work with from: host yet; this image can't run") }
--            (made, dir) = try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log)
-+        case BaseImage.hostFiles: (made, dir) = try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log)
-         default: throw UVMError.usage("unknown image base \(want.kind)")
-         }
+@@ -264,9 +264,6 @@ enum RecoveryBase {
+         let config = try bundle.config()
+         guard let want = config.base, !bundle.hasDisk else { return }
+         let log: (String) -> Void = { if !quiet { Console.info($0) } }
+-        if want.kind == BaseImage.hostFiles, config.services?.isEmpty == false {
+-            throw UVMError.usage("services: doesn't work with from: host yet; this image can't run")
+-        }
+         let (made, dir) = try await prepared(store: store, want: want, log: log)
          try install(base: dir, into: bundle)
+         if let services = config.services, !services.isEmpty {
 diff --git a/Sources/uvm/ServiceLayerMaker.swift b/Sources/uvm/ServiceLayerMaker.swift
 index da574524..d9247238 100644
 --- a/Sources/uvm/ServiceLayerMaker.swift
@@ -88,3 +99,243 @@ index f675485e..ad56b9f1 100644
  - `secure: true` and `uvm run --secure` need `from: recovery`.
  - `-v` isn't available, as with recovery's base.
  - Files whose names aren't ASCII (18 of a whole macOS's 291,577) and files that this user can't read (85) are
+diff --git a/vmm/guest/init.c b/vmm/guest/init.c
+index 3e5bb152..e45e2e2c 100644
+--- a/vmm/guest/init.c
++++ b/vmm/guest/init.c
+@@ -49,6 +49,7 @@ extern char **environ;
+ #define DATA "/System/Volumes/Data"
+ #define TEMPLATE "/System/Library/Templates/Data"
+ #define LAUNCHD "/sbin/launchd.apple"
++#define AS_RECOVERY "/private/var/run/uvm-as-recovery"
+ #define READY_PORT "7071"
+ #define GATE_FD "9"
+ #if UVM_OLD
+@@ -592,6 +593,9 @@ static void to_launchd(void)
+ 		(void)!write(fd, pid, (size_t)snprintf(pid, sizeof pid, "%d", services[i].pid));
+ 		close(fd);
+ 	}
++	/* With a whole macOS's files launchd would check and mount disks as at a Mac's start and stop the VM when that fails. A base made of them has
++	 * a link here that says "recovery's system" from now on (hostbase/base-spec.sh), so launchd starts as it does with recovery's. */
++	close(open(AS_RECOVERY, O_WRONLY | O_CREAT, 0644));
+ 	usleep(20000);
+ 	reap();
+ 	if (limit_at && fork() == 0) {
+diff --git a/vmm/hostbase/base-spec.sh b/vmm/hostbase/base-spec.sh
+index 995a29d8..eaeaf4d6 100755
+--- a/vmm/hostbase/base-spec.sh
++++ b/vmm/hostbase/base-spec.sh
+@@ -142,6 +142,8 @@ jobs() {
+   fi
+   (cd "$root/" && find System/Library/Filesystems/apfs.fs usr/libexec -name apfs_boot_util 2> /dev/null || true; ls usr/libexec/cc_fips_test usr/sbin/BootCacheControl 2> /dev/null || true) |
+     while read -r f; do line file "$root/usr/bin/true" "/$f" 755; done
++  # What programs take for recovery's system: launchd then skips the checks and mounts of a Mac's start. The link leads nowhere until it takes over.
++  [ -e "$root/System/Library/BaseSystem" ] || [ "$what" = recovery ] || line link /System/Library/BaseSystem /private/var/run/uvm-as-recovery
+   line file "$here/../recovery/datavolume.sh" /usr/libexec/rc.temporaryDataVolume.sh 755
+   line file "$here/../recovery/rc.cdrom.sh" /System/Library/Templates/Data/private/etc/rc.cdrom.sh 555
+ }
+@@ -181,6 +183,8 @@ for d in $cryptex/System/Library/dyld /System/Library/dyld; do
+   if [ -d "$root$d" ]; then line cache "$root$d" /System/Library/dyld; break; fi
+ done
+ line drop /System/Library/dyld/aot_shared_cache
++# Two Macs with the same macOS agree on this much, also when they have different versions of what follows.
++line system
+ 
+ # The folders that the kernel mounts on or looks for, and links to the Data volume, as Apple's recovery system has them.
+ for d in /System/Volumes/{Data,Preboot,VM,Update,Hardware,xarts,iSCPreboot} /Volumes /.vol /.nofollow /.resolve; do line dir $d; done
+diff --git a/vmm/hostbase/hostfs.c b/vmm/hostbase/hostfs.c
+index 97d067e6..164a6608 100644
+--- a/vmm/hostbase/hostfs.c
++++ b/vmm/hostbase/hostfs.c
+@@ -20,8 +20,9 @@
+  *   link GUEST_FILE TARGET
+  *   drop GUEST_PATH
+  *   skip HOST_FOLDER                  trees taken from here on leave it out (a firmlink, which leads to another volume)
+- *   ours                              from here on nothing counts as macOS's in "system", the hash of what macOS gave,
+- *                                     and a map holds the contents of files up to 8 MB itself
++ *   system                            what is there now makes "system", the hash of what macOS gave (names, modes, owners, sizes), whatever follows;
++ *                                     without this line, all that isn't ours at the end
++ *   ours                              from here on a map holds the contents of files up to 8 MB itself
+  *   owner root                        from here on everything taken belongs to root, for a source mounted without owners
+  *
+  * The disk has one HFS+ volume, which macOS's kernel can start from and which is simple enough to be
+@@ -705,6 +706,52 @@ static void keep_contents(struct item *i, const char *path)
+ 	close(fd);
+ }
+ 
++static int by_bytes(const void *a, const void *b)
++{
++	return strcmp((*(struct item *const *)a)->name, (*(struct item *const *)b)->name);
++}
++
++/* What macOS gave the disk, whatever we add: every Mac with the same system volume gets the same value. Times are left out, as they say nothing
++ * about a file, and the order in which a folder's names are read too. */
++static uint8_t macos_id[32];
++static bool macos_known;
++
++static void host_identity(const struct item *dir, sha *s)
++{
++	size_t n = 0, k = 0;
++	const struct item **list;
++	for (const struct item *i = dir->child; i; i = i->next)
++		n += !i->ours;
++	list = need(malloc((n + 1) * sizeof *list));
++	for (const struct item *i = dir->child; i; i = i->next)
++		if (!i->ours)
++			list[k++] = i;
++	qsort(list, n, sizeof *list, by_bytes);
++	for (k = 0; k < n; k++) {
++		const struct item *i = list[k];
++		uint64_t facts[] = {i->mode, i->uid, i->gid, i->host_size, i->restricted, strlen(i->name)};
++		sha_add(s, (const uint8_t *)facts, sizeof facts);
++		sha_add(s, (const uint8_t *)i->name, strlen(i->name));
++		if (i->target)
++			sha_add(s, (const uint8_t *)i->target, strlen(i->target) + 1);
++		if (S_ISDIR(i->mode))
++			host_identity(i, s);
++	}
++	free(list);
++	sha_add(s, (const uint8_t *)"..", 3);
++}
++
++static void know_macos(void)
++{
++	sha s;
++	if (macos_known)
++		return;
++	sha_begin(&s);
++	host_identity(root, &s);
++	sha_end(&s, macos_id);
++	macos_known = true;
++}
++
+ static void read_spec(const char *path)
+ {
+ 	FILE *f = fopen(path, "r");
+@@ -729,6 +776,10 @@ static void read_spec(const char *path)
+ 			ours = true;
+ 			continue;
+ 		}
++		if (!strcmp(what, "system")) {
++			know_macos();
++			continue;
++		}
+ 		if (!a || ((!strcmp(what, "tree") || !strcmp(what, "cache") || !strcmp(what, "file") || !strcmp(what, "link")) && !b))
+ 			die("%s:%d: a field is missing", path, number);
+ 		if (!strcmp(what, "skip")) {
+@@ -1353,23 +1404,6 @@ static uint64_t identity(void)
+ 	return h;
+ }
+ 
+-/* What macOS gave the disk, whatever we add: two Macs whose system volumes are the same get the same value. */
+-static void host_identity(const struct item *dir, sha *s)
+-{
+-	for (const struct item *i = dir->child; i; i = i->next) {
+-		uint64_t facts[] = {i->mode, i->uid, i->gid, i->host_size, i->mtime, i->restricted, strlen(i->name)};
+-		if (i->ours)
+-			continue;
+-		sha_add(s, (const uint8_t *)facts, sizeof facts);
+-		sha_add(s, (const uint8_t *)i->name, strlen(i->name));
+-		if (i->target)
+-			sha_add(s, (const uint8_t *)i->target, strlen(i->target) + 1);
+-		if (S_ISDIR(i->mode))
+-			host_identity(i, s);
+-	}
+-	sha_add(s, (const uint8_t *)"..", 3);
+-}
+-
+ static void make_disk(void)
+ {
+ 	uint32_t id = FIRST_ID, used = 1;
+@@ -1386,11 +1420,7 @@ static void make_disk(void)
+ 	for (size_t i = 0; i < nrecords; i++)
+ 		newest = records[i].item->mtime > newest ? records[i].item->mtime : newest;
+ 	uint64_t hash = identity();
+-	sha macos;
+-	uint8_t macos_id[32];
+-	sha_begin(&macos);
+-	host_identity(root, &macos);
+-	sha_end(&macos, macos_id);
++	know_macos();
+ 
+ 	struct tree cat = catalog(), ext = {.node_size = BLOCK};
+ 	new_node(&ext, 1, 0, 0);
+diff --git a/vmm/hostbase/test_base_spec.py b/vmm/hostbase/test_base_spec.py
+index 8105cdc1..ec3e2872 100644
+--- a/vmm/hostbase/test_base_spec.py
++++ b/vmm/hostbase/test_base_spec.py
+@@ -105,6 +105,7 @@ def check(hostfs, work, daemons, what):
+     wanted = {"%s/LaunchDaemons/%s.plist" % (lib, label): plistlib.load(open("%s/%s.plist" % (RECOVERY, label), "rb")) for label in OURS}
+     kept = {k: v for k, v in daemons.items() if not isinstance(v, dict)}
+     assert cache["LaunchDaemons"] == dict(kept, **wanted), cache["LaunchDaemons"]
++    assert (got.get(lib + "/BaseSystem", (0, None))[1] == b"/private/var/run/uvm-as-recovery") == (what != "recovery")
+     folders = got["/usr/local/uvm/folders"][1].split(b"\0")
+     assert b"./Library/Keychains" in folders and b"./private/var/root" in folders and not [f for f in folders if f.startswith(b"./private/etc")], folders
+     for f in (lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", "/usr/libexec/cc_fips_test"):
+diff --git a/vmm/hostbase/test_hostfs.py b/vmm/hostbase/test_hostfs.py
+index 25a15843..c1da331b 100755
+--- a/vmm/hostbase/test_hostfs.py
++++ b/vmm/hostbase/test_hostfs.py
+@@ -139,6 +139,44 @@ def cache(rnd, pages=700, lookup=False):
+     return bytes(data) + blob
+ 
+ 
++def same_system(hostfs):
++    """Two Macs with one macOS: other times and folders, names made in another order, and another version of what we add to it."""
++    work = tempfile.mkdtemp()
++
++    def system(mac, spec="", change=None, names=range(400)):
++        top = os.path.join(work, mac)
++        os.makedirs(top + "/usr/lib")
++        for i in names:
++            with open("%s/usr/lib/%s%d" % (top, "Ab_z"[i % 4], i), "w") as f:
++                f.write("x" * i)
++        os.symlink("lib/A0", top + "/usr/link")
++        if change:
++            change(top)
++        for i, (folder, _, files) in enumerate(os.walk(top)):
++            for j, name in enumerate(files + ["."]):
++                os.utime(os.path.join(folder, name), (len(mac) * 1000 + i * j, len(mac) * 5000 + i + j), follow_symlinks=False)
++        with open(work + "/spec", "w") as f:
++            f.write("volume\tuvm\ntree\t%s\t/\nsystem\n%s" % (top, spec))
++        return json.loads(subprocess.check_output([hostfs, "map", work + "/spec", work + "/map"]))["system"]
++
++    def longer(top):
++        with open(top + "/usr/lib/A0", "w") as f:
++            f.write("changed")
++
++    def target(top):
++        os.remove(top + "/usr/link")
++        os.symlink("lib/A4", top + "/usr/link")
++
++    one = system("one")
++    assert one == system("other", "drop\t/usr/lib/A4\ndir\t/more\nours\nlink\t/usr/lib/b1\tA0\n", names=reversed(range(400)))
++    changes = [longer, target, lambda top: os.chmod(top + "/usr/lib/A0", 0o755), lambda top: os.rename(top + "/usr/lib/A0", top + "/usr/lib/A"),
++               lambda top: os.remove(top + "/usr/lib/A0"), lambda top: os.mkdir(top + "/usr/lib/new")]
++    got = {system("changed%d" % i, change=c) for i, c in enumerate(changes)}
++    assert len(got | {one}) == len(changes) + 1, got
++    print("hostfs: the same system on two Macs has one hash, whatever its times, and %d changed ones have others" % len(changes))
++    shutil.rmtree(work)
++
++
+ def main(hostfs):
+     work = tempfile.mkdtemp()
+     src, rnd = os.path.join(work, "src"), random.Random(1)
+@@ -227,4 +265,5 @@ def main(hostfs):
+ 
+ 
+ if __name__ == "__main__":
++    same_system(os.path.abspath(sys.argv[1]))
+     main(os.path.abspath(sys.argv[1]))
+diff --git a/vmm/hostbase/test_recipe.sh b/vmm/hostbase/test_recipe.sh
+index 0f7333e6..e480d714 100755
+--- a/vmm/hostbase/test_recipe.sh
++++ b/vmm/hostbase/test_recipe.sh
+@@ -13,6 +13,7 @@ from 0 "the same Mac"; grep -q '"cache_hashes": "later"' "$(tail -1 "$t/out")/im
+ "$here/hostbase.sh" image "$t/image" small > /dev/null; grep -q '"cache_hashes": "code"' "$t/image/image.json" || { echo "an image is signed in one part"; exit 1; }
+ python3 -c 'import json, sys; p = sys.argv[1]; r = json.load(open(p)); json.dump(r, open(p, "w"), separators=(",", ":"))' "$t/recipe.json"; from 0 "JSON without spaces"
+ echo other > "$t/guest/uvm-init"; from 0 "other guest programs"
++find "$t/root" -exec touch -h -d '2001-02-03' {} +; rm -rf "$CACHE"; from 0 "other times, as on another Mac"
+ FAKE=24H300 from 3 "another build"
+ echo other > "$KERNEL"; rm -rf "$CACHE"; from 3 "another kernel"; echo kernel > "$KERNEL"
+ echo longer > "$t/root/bin/a"; rm -rf "$CACHE"; from 3 "other files"

@@ -183,6 +183,8 @@ for d in $cryptex/System/Library/dyld /System/Library/dyld; do
   if [ -d "$root$d" ]; then line cache "$root$d" /System/Library/dyld; break; fi
 done
 line drop /System/Library/dyld/aot_shared_cache
+# Two Macs with the same macOS agree on this much, also when they have different versions of what follows.
+line system
 
 # The folders that the kernel mounts on or looks for, and links to the Data volume, as Apple's recovery system has them.
 for d in /System/Volumes/{Data,Preboot,VM,Update,Hardware,xarts,iSCPreboot} /Volumes /.vol /.nofollow /.resolve; do line dir $d; done

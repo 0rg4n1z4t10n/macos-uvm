@@ -20,8 +20,9 @@
  *   link GUEST_FILE TARGET
  *   drop GUEST_PATH
  *   skip HOST_FOLDER                  trees taken from here on leave it out (a firmlink, which leads to another volume)
- *   ours                              from here on nothing counts as macOS's in "system", the hash of what macOS gave,
- *                                     and a map holds the contents of files up to 8 MB itself
+ *   system                            what is there now makes "system", the hash of what macOS gave (names, modes, owners, sizes), whatever follows;
+ *                                     without this line, all that isn't ours at the end
+ *   ours                              from here on a map holds the contents of files up to 8 MB itself
  *   owner root                        from here on everything taken belongs to root, for a source mounted without owners
  *
  * The disk has one HFS+ volume, which macOS's kernel can start from and which is simple enough to be
@@ -705,6 +706,52 @@ static void keep_contents(struct item *i, const char *path)
 	close(fd);
 }
 
+static int by_bytes(const void *a, const void *b)
+{
+	return strcmp((*(struct item *const *)a)->name, (*(struct item *const *)b)->name);
+}
+
+/* What macOS gave the disk, whatever we add: every Mac with the same system volume gets the same value. Times are left out, as they say nothing
+ * about a file, and the order in which a folder's names are read too. */
+static uint8_t macos_id[32];
+static bool macos_known;
+
+static void host_identity(const struct item *dir, sha *s)
+{
+	size_t n = 0, k = 0;
+	const struct item **list;
+	for (const struct item *i = dir->child; i; i = i->next)
+		n += !i->ours;
+	list = need(malloc((n + 1) * sizeof *list));
+	for (const struct item *i = dir->child; i; i = i->next)
+		if (!i->ours)
+			list[k++] = i;
+	qsort(list, n, sizeof *list, by_bytes);
+	for (k = 0; k < n; k++) {
+		const struct item *i = list[k];
+		uint64_t facts[] = {i->mode, i->uid, i->gid, i->host_size, i->restricted, strlen(i->name)};
+		sha_add(s, (const uint8_t *)facts, sizeof facts);
+		sha_add(s, (const uint8_t *)i->name, strlen(i->name));
+		if (i->target)
+			sha_add(s, (const uint8_t *)i->target, strlen(i->target) + 1);
+		if (S_ISDIR(i->mode))
+			host_identity(i, s);
+	}
+	free(list);
+	sha_add(s, (const uint8_t *)"..", 3);
+}
+
+static void know_macos(void)
+{
+	sha s;
+	if (macos_known)
+		return;
+	sha_begin(&s);
+	host_identity(root, &s);
+	sha_end(&s, macos_id);
+	macos_known = true;
+}
+
 static void read_spec(const char *path)
 {
 	FILE *f = fopen(path, "r");
@@ -727,6 +774,10 @@ static void read_spec(const char *path)
 		mode_t mode = (mode_t)strtoul(field[3] ? field[3] : !strcmp(what, "dir") && b ? b : "0", NULL, 8);
 		if (!strcmp(what, "ours")) {
 			ours = true;
+			continue;
+		}
+		if (!strcmp(what, "system")) {
+			know_macos();
 			continue;
 		}
 		if (!a || ((!strcmp(what, "tree") || !strcmp(what, "cache") || !strcmp(what, "file") || !strcmp(what, "link")) && !b))
@@ -1353,23 +1404,6 @@ static uint64_t identity(void)
 	return h;
 }
 
-/* What macOS gave the disk, whatever we add: two Macs whose system volumes are the same get the same value. */
-static void host_identity(const struct item *dir, sha *s)
-{
-	for (const struct item *i = dir->child; i; i = i->next) {
-		uint64_t facts[] = {i->mode, i->uid, i->gid, i->host_size, i->mtime, i->restricted, strlen(i->name)};
-		if (i->ours)
-			continue;
-		sha_add(s, (const uint8_t *)facts, sizeof facts);
-		sha_add(s, (const uint8_t *)i->name, strlen(i->name));
-		if (i->target)
-			sha_add(s, (const uint8_t *)i->target, strlen(i->target) + 1);
-		if (S_ISDIR(i->mode))
-			host_identity(i, s);
-	}
-	sha_add(s, (const uint8_t *)"..", 3);
-}
-
 static void make_disk(void)
 {
 	uint32_t id = FIRST_ID, used = 1;
@@ -1386,11 +1420,7 @@ static void make_disk(void)
 	for (size_t i = 0; i < nrecords; i++)
 		newest = records[i].item->mtime > newest ? records[i].item->mtime : newest;
 	uint64_t hash = identity();
-	sha macos;
-	uint8_t macos_id[32];
-	sha_begin(&macos);
-	host_identity(root, &macos);
-	sha_end(&macos, macos_id);
+	know_macos();
 
 	struct tree cat = catalog(), ext = {.node_size = BLOCK};
 	new_node(&ext, 1, 0, 0);
