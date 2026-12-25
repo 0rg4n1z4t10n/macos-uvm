@@ -1,8 +1,6 @@
 until uvm-window --ready
-uvm-draw metal
-uvm-draw window
-uvm-draw shader
-uvm-draw window; uvm-window --picture /private/tmp/p; rm -f /private/tmp/p
 export HOME=/var/root; a="/System/Applications/Web Browser.app/Contents/MacOS/Web Browser"; (uvm-where --run "$a" > /private/tmp/s 2>&1; echo "ended with $?" >> /private/tmp/s) & uvm-window --wait 160; echo "waited: $?"; tail -c 2000 /private/tmp/s
 sleep 30; uvm-window --picture /private/tmp/p; rm -f /private/tmp/p; uvm-where Browser secinitd containermanagerd 2>&1 | head -c 12000
 tail -c 12000 /private/tmp/window-server; ps -axo pid,etime,time,command | cut -c1-120
+uvm-draw window; uvm-window --picture /private/tmp/p; rm -f /private/tmp/p
+uvm-draw shader

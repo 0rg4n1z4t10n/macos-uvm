@@ -1,1 +1,1 @@
-stop
+window 3 +base-disk +pci +net +gfx +display uvm.launchd=1 uvm.layers=1
