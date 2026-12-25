@@ -1,7 +1,7 @@
 name: Older kernels on Linux
 
 # Builds the Darwin kernels of older macOS versions from Apple's public source and starts them in our VMM with KVM (vmm/kernel/linux/old/README.md).
-# run 8
+# run 9
 
 on:
   workflow_dispatch:
@@ -17,17 +17,22 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  VMM_COMMIT: "f766c9e4"
+  VMM_COMMIT: "43360b44"
 
 jobs:
   old:
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         include:
           - {version: '10.9', models: '306a9'}
           - {version: '10.13', models: '306a9 906ea'}
           - {version: '10.15', models: '306a9 906ea'}
+          - {version: '11', models: '906ea'}
+          - {version: '12', models: '906ea'}
+          - {version: '13', models: '906ea'}
+          - {version: '14', models: '906ea'}
     name: ${{ matrix.version }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -37,7 +42,7 @@ jobs:
       - name: Tools
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q clang-18 llvm-18 lld-18 gcc g++ bison flex m4 unifdef original-awk tcsh perl qemu-system-x86 bc libblocksruntime-dev > /dev/null
+          sudo apt-get install -y -q clang-18 llvm-18 lld-18 gcc g++ bison flex m4 unifdef original-awk tcsh perl cmake ninja-build qemu-system-x86 bc libblocksruntime-dev > /dev/null
           sudo ln -sf /usr/lib/llvm-18/bin/clang /usr/local/bin/clang
           sudo ln -sf /usr/lib/llvm-18/bin/ld.lld /usr/local/bin/ld.lld
 
@@ -46,7 +51,7 @@ jobs:
           git fetch -q --depth 1 origin "$(gh api "repos/$GITHUB_REPOSITORY/commits/$VMM_COMMIT" -q .sha)"
           mkdir "$RUNNER_TEMP/vmm"
           git archive FETCH_HEAD vmm VERSION | tar -x -C "$RUNNER_TEMP/vmm"
-          cat vmm/kernel/linux/old/vmm/*.patch | git -C "$RUNNER_TEMP/vmm" apply
+          for p in vmm/kernel/linux/old/vmm/*.patch; do [ ! -f "$p" ] || git -C "$RUNNER_TEMP/vmm" apply < "$p"; done
           make -C "$RUNNER_TEMP/vmm/vmm/hv" -j4 core > "$RUNNER_TEMP/vmm.log" 2>&1 || { tail -30 "$RUNNER_TEMP/vmm.log"; exit 1; }
           python3 "$RUNNER_TEMP/vmm/vmm/hv/tests/test_kcboot.py" | tail -1
         env:
@@ -57,7 +62,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/kernel/kept
-          key: old-kernel-${{ matrix.version }}-${{ hashFiles(format('vmm/kernel/linux/old/{0}/**', matrix.version), 'vmm/kernel/linux/open/**', 'vmm/kernel/linux/files/**', 'vmm/kernel/linux/init/**', 'vmm/kernel/linux/setup.sh') }}
+          key: old-kernel-${{ matrix.version }}-${{ hashFiles(format('vmm/kernel/linux/old/{0}/**', matrix.version), 'vmm/kernel/linux/old/common/**', 'vmm/kernel/linux/old/10.15/**', 'vmm/kernel/linux/old/11/**', 'vmm/kernel/build-xnu.sh', 'vmm/kernel/linux/open/**', 'vmm/kernel/linux/files/**', 'vmm/kernel/linux/init/**', 'vmm/kernel/linux/setup.sh') }}
 
       - name: Build
         if: steps.kept.outputs.cache-hit != 'true'
@@ -81,7 +86,8 @@ jobs:
           grep -m1 'model name' /proc/cpuinfo
           sudo chmod 666 /dev/kvm
           echo 1 | sudo tee /sys/module/kvm/parameters/ignore_msrs
-          for smp in 1 4; do RAW=1 SMP=$smp LINES_SHOWN=12 INIT="$RUNNER_TEMP/kernel/kept/init" vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel/kept"; done
+          case ${{ matrix.version }} in 10.*) raw=1 ;; *) raw=0 ;; esac
+          for smp in 1 4; do RAW=$raw SMP=$smp LINES_SHOWN=12 INIT="$RUNNER_TEMP/kernel/kept/init" vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel/kept"; done
 
       - name: Start in our VMM
         if: always()
@@ -101,6 +107,7 @@ jobs:
           sudo mount -o remount,mode=755 /sys/kernel/debug
           export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" RAW=1 SMP=4 MEM=4096 UVM_VMM_CPU_MODEL=306a9
           k=$RUNNER_TEMP/kernel/kept/packed
+          case ${{ matrix.version }} in 10.*) ;; *) export RAW=0 COLLECTION=200 UVM_VMM_CPU_MODEL=906ea; k=$RUNNER_TEMP/kernel/kept ;; esac
           sudo -E vmm/kernel/linux/boot/bench.py compare --init "$RUNNER_TEMP/kernel/kept/init" --rounds 10 --args "serial=3 rd=md0 debug=8" now="$k" \
             ipi="$k,UVM_VMM_FAST_IPI=1" timer="$k,UVM_VMM_FAST_IPI=1,UVM_VMM_LAZY_TIMER=1" keepsyms="$k,UVM_VMM_FAST_IPI=1,UVM_VMM_LAZY_TIMER=1,keepsyms=1"
 
