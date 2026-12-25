@@ -6,11 +6,12 @@
 //   tool echo ADDRESS BYTES [CONNECTIONS]  send data, compare what comes back
 //   tool trips ADDRESS COUNT               one byte there and back, COUNT times
 //   tool calls ADDRESS COUNT               a new connection each time, 100 bytes there and back
+//   tool refused ADDRESS                   a connection that is made and reset at once
 //   tool speed FILE BLOCK MEGABYTES [r]    reads past the cache, in order or at random
 //   tool tsc                               the TSC's rate against CLOCK_MONOTONIC
 //   tool ticks SECONDS                     sleeps and signals on every CPU at once
 //
-// ADDRESS: tcp:HOST:PORT, vsock:CID:PORT, unix:PATH, unix:PATH!LINE (LINE is
+// ADDRESS: tcp:HOST:PORT, tcp6:HOST:PORT, vsock:CID:PORT, unix:PATH, unix:PATH!LINE (LINE is
 // sent first), file:PATH (a terminal, put in raw mode)
 #define _GNU_SOURCE
 #include <arpa/inet.h>
@@ -48,6 +49,7 @@ static double now(void)
 union address {
 	struct sockaddr sa;
 	struct sockaddr_in in;
+	struct sockaddr_in6 in6;
 	struct sockaddr_un un;
 	struct sockaddr_vm vm;
 };
@@ -82,7 +84,7 @@ static int open_address(const char *text, bool listening)
 		if (listening)
 			unlink(a);
 	} else {
-		if (!(b = strchr(a, ':')))
+		if (!(b = strrchr(a, ':')))
 			die("no port in", text);
 		*b++ = 0;
 		if (!strcmp(copy, "tcp")) {
@@ -90,6 +92,11 @@ static int open_address(const char *text, bool listening)
 			u.in.sin_port = htons((uint16_t)atoi(b));
 			inet_pton(AF_INET, a, &u.in.sin_addr);
 			len = sizeof(u.in);
+		} else if (!strcmp(copy, "tcp6")) {
+			u.in6.sin6_family = AF_INET6;
+			u.in6.sin6_port = htons((uint16_t)atoi(b));
+			inet_pton(AF_INET6, a, &u.in6.sin6_addr);
+			len = sizeof(u.in6);
 		} else {
 			u.vm.svm_family = AF_VSOCK;
 			u.vm.svm_cid = (unsigned)strtoul(a, NULL, 0);
@@ -293,6 +300,15 @@ static void trips(const char *address, int count, bool connect_each)
 	print_times(connect_each ? "connections" : "round trips", took, count);
 }
 
+static void refused(const char *address)
+{
+	int fd = open_address(address, false);
+	char c;
+	if (read(fd, &c, 1) != -1 || errno != ECONNRESET)
+		die("no reset from", address);
+	printf("reset\n");
+}
+
 static void speed(const char *path, size_t block, uint64_t megabytes, bool random)
 {
 	int fd = open(path, O_RDONLY | O_DIRECT), count = (int)((megabytes << 20) / block);
@@ -367,6 +383,10 @@ int main(int argc, char **argv)
 		trips(argv[2], atoi(argv[3]), what[0] == 'c');
 		return 0;
 	}
+	if (argc == 3 && !strcmp(what, "refused")) {
+		refused(argv[2]);
+		return 0;
+	}
 	if (argc >= 5 && !strcmp(what, "speed")) {
 		speed(argv[2], strtoul(argv[3], NULL, 0), strtoull(argv[4], NULL, 0), argc > 5);
 		return 0;
@@ -381,6 +401,6 @@ int main(int argc, char **argv)
 		printf("%.0f\n", (double)(b - a) / (now() - t0) / 1000);
 		return 0;
 	}
-	fprintf(stderr, "tool serve|reflect|echo|trips|calls|speed|tsc|ticks ...\n");
+	fprintf(stderr, "tool serve|reflect|echo|trips|calls|refused|speed|tsc|ticks ...\n");
 	return 2;
 }

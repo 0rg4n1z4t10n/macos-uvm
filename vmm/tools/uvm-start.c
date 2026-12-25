@@ -11,8 +11,10 @@
  * UVM_VMM_PAGES_LATER, UVM_VMM_PAGES_PRIORITY, UVM_VMM_CLOCK_LATER, UVM_VMM_KEEP_KLD, UVM_VMM_FRESH_PANIC, UVM_VMM_WHOLE_NEST,
  * UVM_VMM_READY (off), each one empty to turn it off), and
  *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
+ *   PORTS=[IP:]HOSTPORT:GUESTPORT ...   TCP ports to publish on the host (commas or spaces; ../hv/README.md); needs VSOCK
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
  *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
+ *   UVM_VMM_SECURE=1      on a base made with mkbase.sh's SECURE=1 adds uvm.launchd=1: Apple's launchd runs amfid and the services the checks need
  *   UVM_VMM_SECURE=1      the stock kernel's security checks (docs/boot-decisions.md, "Security checks"); NETKEY is then ignored
  *   EVENTS_FD=N           stay the VMM's parent and write one JSON line per event to descriptor N:
  *                         {"event":"started","pid":P,"time":T} and {"event":"exited","code":C,"signal":S,"time":T}
@@ -20,7 +22,8 @@
  * the agent's shutdown; SIGQUIT powers the VM off. uvm-start passes SIGTERM, SIGQUIT, SIGINT and SIGHUP on to the VMM.
  * Exit codes with EVENTS_FD: 0 the guest powered off or halted, 2 bad arguments or files, 10 the guest reset,
  * 11 the guest crashed (triple fault), 12 the VMM failed (its own error), 13 the VMM could not be run,
- * 14 power off forced after the processors didn't stop, 128+N killed by signal N.
+ * 14 power off forced after the processors didn't stop, 15 a port in PORTS can't be had (vmm.err says which), 128+N killed by
+ * signal N.
  */
 #include <errno.h>
 #include <stdint.h>
@@ -171,6 +174,7 @@ supervise(pid_t pid, int efd, const char *sysid)
 	case 0: return (0);
 	case 2: return (10);
 	case 3: return (11);
+	case 69: return (15);
 	case 124: return (14);
 	case 127: return (13);
 	default: return (code > 128 ? code : 12);
@@ -183,8 +187,8 @@ main(int argc, char **argv)
 	char image[1024], vmdir[1024], src[1024], path[1200], kc[1200], uuid[256], sysid[64], buf[256];
 	char core[1200], cpus[16], disk[1200], vsock[1300], kcarg[2048], kexts[1200], fast[128], preserve[4096] = "--preserve-env=";
 	const char *secure = getenv("UVM_VMM_SECURE"), *net = getenv("NET");
-	const char *netkey = secure != NULL && strcmp(secure, "1") == 0 ? NULL : getenv("NETKEY");
-	char *args[64];
+	const char *netkey = getenv("NETKEY");
+	static char *args[640];
 	int n = 0, fd;
 	char *p;
 
@@ -205,7 +209,8 @@ main(int argc, char **argv)
 	snprintf(src, sizeof(src), "%s", image);
 	*strrchr(src, '/') = '\0';
 	snprintf(path, sizeof(path), "%s/secure-base", src);
-	if (secure != NULL && strcmp(secure, "1") == 0 && access(path, F_OK) != 0)
+	int secure_base = secure != NULL && strcmp(secure, "1") == 0 && access(path, F_OK) == 0;
+	if (secure != NULL && strcmp(secure, "1") == 0 && !secure_base)
 		fprintf(stderr, "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only "
 		    "and libnetwork stays changed (S7, S9)\n");
 
@@ -331,14 +336,24 @@ main(int argc, char **argv)
 		snprintf(vsock, sizeof(vsock), "7,virtio-sock,guest_cid=3,path=%s/vsock", vmdir);
 		args[n++] = "-s"; args[n++] = vsock;
 	}
+	static char ports[8192];
+
+	snprintf(ports, sizeof(ports), "%s", env_or("PORTS", ""));
+	for (char *tok = strtok(ports, ", "); tok != NULL; tok = strtok(NULL, ", ")) {
+		if (n > 580) {
+			fprintf(stderr, "uvm-start: too many ports\n");
+			return (2);
+		}
+		args[n++] = "-p"; args[n++] = tok;
+	}
 	args[n++] = "-s"; args[n++] = "31,lpc"; args[n++] = "-l"; args[n++] = "com1,stdio";
 	snprintf(fast, sizeof(fast), "serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2%s%s", getenv("UVM_VMM_LOWMEM") == NULL ? " max_valid_dma_addr=512" : "",
 	    getenv("UVM_VMM_LINKEDIT") == NULL ? " keepsyms=1" : "");
 	const char *bootargs = getenv("BOOT_ARGS"), *more = getenv("MORE_BOOT_ARGS");
 	if (bootargs == NULL)
 		bootargs = atoi(cpus) <= 1 ? "serial=0" : fast;
-	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s", vmdir, uuid, bootargs,
-	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "");
+	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s%s", vmdir, uuid, bootargs,
+	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "", secure_base ? " uvm.launchd=1" : "");
 	args[n++] = "-f"; args[n++] = kcarg;
 	args[n] = NULL;
 

@@ -66,6 +66,8 @@ judge() {
 	local file=$1 status=$2
 	if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
 		echo "timed out after $limit s, last line: $(tail -1 "$file")"
+	elif grep -q '^ring3 ' "$file" && ! grep -q '^[a-zA-Z]* ring3-instructions ' "$file"; then
+		echo "the VM ended at the ring-3 instruction $(grep -o '^ring3 [a-z0-9]*' "$file" | tail -1 | cut -d' ' -f2), VMM status $status"
 	elif [ "$status" -ge 128 ]; then
 		echo "the VMM died from signal $((status - 128)), last line: $(tail -1 "$file")"
 	elif grep -q '^FAIL' "$file"; then

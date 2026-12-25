@@ -438,7 +438,7 @@ supported(const struct kvm_cpuid2 *s, uint32_t leaf, uint32_t sub, int reg)
 
 /*
  * UVM_KVM_INTEL=1: show the guest an Intel Penryn with the host's instructions.
- * XNU starts only on the Intel models that Macs had.
+ * XNU starts only on the Intel models that Macs had. UVM_VMM_CPU_MODEL names another one.
  */
 static void
 pose_as_intel(struct kvm_cpuid2 *t)
@@ -454,7 +454,8 @@ pose_as_intel(struct kvm_cpuid2 *t)
 			e->ebx = 0x756e6547, e->edx = 0x49656e69, e->ecx = 0x6c65746e;
 			break;
 		case 1:
-			e->eax = 0x10677;
+			if (getenv("UVM_VMM_CPU_MODEL") == NULL)
+				e->eax = 0x10677;
 			break;
 		case 2:
 			e->eax = 1, e->ebx = e->ecx = 0, e->edx = 0x2c307d;

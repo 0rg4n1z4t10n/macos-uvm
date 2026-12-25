@@ -451,7 +451,7 @@ static void run(struct exec *x, struct out *o)
 		close(x->ch.err);
 	x->ch.out = x->ch.err = -1;
 
-	/* See linger(): the host closes first. On a mux link there is nothing to
+	/* See conn_linger(): the host closes first. On a mux link there is nothing to
 	 * wait for, and the end of the stream has to be reported. */
 	shutdown(x->c->fd, x->c->mux ? SHUT_RDWR : SHUT_WR);
 	uint64_t deadline = now_ns() + LINGER_MS * 1000000ull;
