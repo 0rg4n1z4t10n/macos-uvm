@@ -1,7 +1,7 @@
 From 2cee2de6b5d3470ccddf830b50558cc3f8a69492 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 16:50:27 +0000
-Subject: [PATCH 2/9] kcboot: kernels of macOS 10.15 and older, one program
+Subject: [PATCH 02/11] kcboot: kernels of macOS 10.15 and older, one program
  with its drivers inside
 
 They are packed on disk; tools/unpack-kernel.py unpacks them once. The kernel moves its drivers itself, so

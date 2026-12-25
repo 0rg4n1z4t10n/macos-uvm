@@ -1,7 +1,7 @@
 From d2bef8deda10e7afda296fd1b26b4239e187dce3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 05:21:54 +0000
-Subject: [PATCH 9/9] UVM_VMM_STACK=1: where each processor was when the VM
+Subject: [PATCH 09/11] UVM_VMM_STACK=1: where each processor was when the VM
  ended
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

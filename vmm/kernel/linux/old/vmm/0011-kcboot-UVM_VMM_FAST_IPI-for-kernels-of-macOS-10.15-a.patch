@@ -1,0 +1,53 @@
+From 69dde1e775c09f77a2387088ac24041997c4ee95 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 05:39:17 +0000
+Subject: [PATCH 11/11] kcboot: UVM_VMM_FAST_IPI for kernels of macOS 10.15 and
+ older
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vmm/hv/src/lib/firmware/kcboot.c | 17 ++++++++++++++---
+ 1 file changed, 14 insertions(+), 3 deletions(-)
+
+diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
+index df65685e..03cb4d1b 100644
+--- a/vmm/hv/src/lib/firmware/kcboot.c
++++ b/vmm/hv/src/lib/firmware/kcboot.c
+@@ -838,13 +838,13 @@ static void
+ no_pending_ipi(const uint8_t *kc, size_t kc_size)
+ {
+ 	uint64_t start, end, x2apic, x2apic_end;
+-	uint8_t *p, *place = NULL;
++	uint8_t *p = NULL, *place = NULL;
+ 	int32_t offset;
+ 	int found = 0;
+ 
+-	if (symbol_range(kc, kc_size, "_lapic_send_ipi", &start, &end) && symbol_range(kc, kc_size, "_is_x2apic", &x2apic, &x2apic_end) &&
+-	    start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x1000) {
++	if (symbol_range(kc, kc_size, "_lapic_send_ipi", &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x1000)
+ 		p = gpa(start - KERNEL_BASE);
++	if (p != NULL && symbol_range(kc, kc_size, "_is_x2apic", &x2apic, &x2apic_end)) {
+ 		/* cmpl $0, _is_x2apic(%rip), then jne past the wait or je to it */
+ 		for (uint64_t i = 0; i + 9 <= end - start; i++) {
+ 			memcpy(&offset, p + i + 2, 4);
+@@ -859,6 +859,17 @@ no_pending_ipi(const uint8_t *kc, size_t kc_size)
+ 		place[0] = 0xeb;
+ 	else if (found == 1)
+ 		place[0] = place[1] = 0x90;
++	/* Up to macOS 10.15 the kernel waits on an x2APIC too: call *8(%reg), then a test of bit 12. The call becomes xorl %eax, %eax. */
++	if (found == 0 && p != NULL) {
++		for (uint64_t i = 0; i + 8 <= end - start; i++)
++			if (p[i] == 0xff && (p[i + 1] & 0xf8) == 0x50 && p[i + 1] != 0x54 &&
++			    (memcmp(p + i + 3, "\xa9\0\x10\0\0", 5) == 0 || memcmp(p + i + 3, "\xf6\xc4\x10", 3) == 0)) {
++				place = p + i;
++				found++;
++			}
++		if (found == 1)
++			memcpy(place, "\x31\xc0\x90", 3);
++	}
+ 	fprintf(stderr, "kcboot: wait before interrupts between processors found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
+ }
+ 
+-- 
+2.43.0
+

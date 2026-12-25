@@ -38,6 +38,8 @@ for folder in "$work" "$work/packed"; do
 done
 p=$work/packed
 try "8 GB, memory used and locked" "$p" "uvm_press=1 uvm_touch=1" MEM=8192
+SHOW=1 try "the APIC through MSRs, not memory" "$p" "-x2apic uvm_press=1"
+SHOW=1 try "the same, without the wait before interrupts" "$p" "-x2apic uvm_press=1" UVM_VMM_FAST_IPI=1
 for one in FRESH_MEMORY=1 FRESH_TABLES=1 PAGE_CHUNK=1 FAST_IPI=1 LAZY_TIMER=1 KEEP_KLD=1 FRESH_PANIC=1 WHOLE_NEST=1 CLOCK_LATER=1 LINKEDIT=0 PAGES_LATER=500 TRIM=1 LOWMEM=512 \
 	SET=vm_page_bucket_count=131072 SET=preheat_min_bytes=32768:262144; do
 	SHOW=1 try "UVM_VMM_$one" "$p" "" "UVM_VMM_$one"
@@ -51,5 +53,6 @@ SHOW=1 try "direct-boot.sh's defaults" "$p" "$fast uvm_press=1" "${all[@]}"
 several "plain, 4 processors" "$p" "" SMP=4
 several "plain, 1 processor" "$p" "" SMP=1
 several "direct-boot.sh's defaults, 4 processors" "$p" "$fast" SMP=4 "${all[@]}"
+several "direct-boot.sh's defaults and -x2apic, 4 processors" "$p" "$fast -x2apic" SMP=4 "${all[@]}"
 several "direct-boot.sh's defaults, 1 processor" "$p" "$fast" SMP=1 "${all[@]}"
 exit $failed
