@@ -1,6 +1,7 @@
 name: vmm-linux
 
-# uvm-vmm on Linux with KVM: device tests, fuzzing, hundreds of starts and our own XNU, started directly.
+# uvm-vmm on Linux with KVM: device tests, fuzzing, load on every device, hundreds of starts and our own XNU,
+# started directly.
 # Every push to a branch that has this file and changes the VMM runs it. "gate" sums it up; a workflow with
 # Mac jobs can call this one ahead of them. It takes about 10 minutes.
 on:
@@ -104,6 +105,31 @@ jobs:
         with:
           name: ${{ github.job }}
           path: ${{ runner.temp }}/tk/**/*.txt
+
+  load:
+    name: load on every device
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - *open-kvm
+      - *build
+      - name: Packages
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends cpio zstd > /dev/null
+      - name: Nine disks, 1200 connections, 4 CPUs
+        if: ${{ !cancelled() }}
+        run: vmm/kvm/load.py -c 4 -m 5120 -T uvmload -o "$RUNNER_TEMP/tk/load" load
+      - name: The same without message-signalled interrupts, 1 CPU
+        if: ${{ !cancelled() }}
+        run: vmm/kvm/load.py -c 1 -m 2048 -T uvmload -k pci=nomsi -s many=100 -s short=300 -o "$RUNNER_TEMP/tk/lines" load
+      - name: 60 stops in the middle of writes, 4 at a time
+        if: ${{ !cancelled() }}
+        run: vmm/kvm/load.py -n 60 -j 4 -c 2 -m 1024 -o "$RUNNER_TEMP/tk/stop" stop
+      - name: 200 starts with every device, 4 at a time
+        if: ${{ !cancelled() }}
+        run: vmm/kvm/load.py -n 200 -j 4 -c 2 -m 1024 -t 60 -T uvmload -o "$RUNNER_TEMP/tk/starts" starts
+      - *keep-output
 
   uvm-vmm:
     name: test kernel on uvm-vmm
@@ -251,7 +277,7 @@ jobs:
 
   gate:
     name: gate
-    needs: [devices, uvm-vmm-linux, uvm-vmm, firmware, xnu]
+    needs: [devices, uvm-vmm-linux, load, uvm-vmm, firmware, xnu]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
