@@ -290,6 +290,7 @@ struct node;
 struct place {
 	LIST_ENTRY(place) next;	/* in by_place */
 	struct node *node, *dir;
+	bool forget;		/* to be looked up again, for our agent (docs/spec/agent-protocol.md) */
 	char name[];
 };
 
@@ -299,7 +300,7 @@ struct node {
 	dev_t dev;
 	ino_t ino;
 	mode_t type;
-	bool forget;		/* said to be gone until its name is looked up again, for our agent (docs/spec/agent-protocol.md) */
+	int forget;		/* said to be gone as long as so many of its names are to be looked up again */
 	bool found;		/* in by_file: the inode number still means this file */
 	uint64_t lookups;	/* the guest's references */
 	unsigned refs;		/* ours; all of the guest's count as one */
@@ -462,6 +463,7 @@ place_drop(struct fuse_server *fs, struct node *n, int i)
 	struct place *p = n->places[i];
 
 	LIST_REMOVE(p, next);
+	n->forget -= p->forget;
 	memmove(&n->places[i], &n->places[i + 1], (size_t)(--n->nplaces - i) * sizeof(p));
 	node_unref(fs, p->dir);
 	free(p);
@@ -548,13 +550,16 @@ node_seen(struct fuse_server *fs, struct node *n, struct node *dir, const char *
 		return (false);
 	p->node = n;
 	p->dir = dir;
+	p->forget = false;
 	memcpy(p->name, name, size);
 	LIST_INSERT_HEAD(place_bucket(fs, dir, name), p, next);
 	dir->refs++;
 	memmove(&n->places[1], &n->places[0], (size_t)n->nplaces++ * sizeof(p));
 	n->places[0] = p;
-	while (n->nplaces > (links ? MOST_PLACES : 1))
-		place_drop(fs, n, n->nplaces - 1);
+	/* Without links a file has one name, but a Mac's disk finds it by that in any case. */
+	for (i = n->nplaces - 1; i > 0; i--)
+		if (i >= MOST_PLACES || (!links && (n->places[i]->dir != dir || strcasecmp(n->places[i]->name, name) != 0)))
+			place_drop(fs, n, i);
 	return (true);
 }
 
@@ -1050,27 +1055,33 @@ lookup_dots(struct request *r, bool up)
 	return (e);
 }
 
-/* The guest looks a name up again. */
-static void
+/* The guest looks a name up again. Says whether it has read the file that the name led to. */
+static bool
 forgotten(struct fuse_server *fs, struct node *dir, const char *name)
 {
 	struct place *p;
+	bool reads = false;
 
 	pthread_mutex_lock(&fs->lock);
 	LIST_FOREACH(p, place_bucket(fs, dir, name), next)
 		if (p->dir == dir && strcmp(p->name, name) == 0) {
-			p->node->forget = false;
+			reads |= p->forget && p->node->kept >= 0;
+			p->node->forget -= p->forget;
+			p->forget = false;
 			p->node->left = true;
 		}
 	pthread_mutex_unlock(&fs->lock);
+	return (reads);
 }
 
 static int
 do_lookup(struct request *r)
 {
 	const char *name = (const char *)r->arg;
+	struct node *n;
 	struct at at;
-	int e;
+	bool reads;
+	int e, fd;
 
 	if (r->node == r->fs->root && r->fs->opt.settle != NULL && !r->fs->auto_inval && r->arg_len > sizeof(FUSE_SETTLE_NAME) &&
 	    memcmp(name, FUSE_SETTLE_NAME, sizeof(FUSE_SETTLE_NAME) - 1) == 0) {
@@ -1081,9 +1092,19 @@ do_lookup(struct request *r)
 		return (lookup_dots(r, name[1] == '.'));
 	if ((e = next_name(r, at.name)) != 0 || (e = open_dir(r->fs, r->node, &at)) != 0)
 		return (e);
-	forgotten(r->fs, r->node, at.name);
-	e = lookup(r, &at, reply(r, sizeof(struct entry_out)), NULL);
+	reads = forgotten(r->fs, r->node, at.name);
+	e = lookup(r, &at, reply(r, sizeof(struct entry_out)), reads ? &n : NULL);
 	close_at(r->fs, &at);
+	if (reads && e == 0) {
+		/* The host may replace this one, too, before the guest gets to open it. */
+		bool open = open_node(r->fs, n, O_RDONLY, &fd) == 0;
+
+		pthread_mutex_lock(&r->fs->lock);
+		if (open && !keep(r->fs, n, fd))
+			close(fd);
+		node_unref(r->fs, n);
+		pthread_mutex_unlock(&r->fs->lock);
+	}
 	return (e);
 }
 
@@ -1100,7 +1121,7 @@ do_getattr(struct request *r)
 		handle_put(r->fs, h);
 	} else
 		e = node_stat(r->fs, r->node, &st);
-	if (!r->fs->auto_inval && (e == ESTALE || r->node->forget))
+	if (!r->fs->auto_inval && (e == ESTALE || r->node->forget > 0))
 		e = ENOENT;
 	return (e != 0 ? e : reply_attr(r, &st));
 }
@@ -2130,14 +2151,14 @@ again:
 	pthread_rwlock_unlock(&fs->paths);
 }
 
-/* The file that the guest knows by a path, NULL if it knows none */
-static struct node *
+/* What the guest knows by a path, NULL if nothing. With tell() also what it knows by the same in another case. */
+static struct place *
 known_by(struct fuse_server *fs, const char *path, void (*tell)(void *, const char *), void *arg)
 {
 	char buf[PATH_MAX + 1];
 	const char *known;
 	struct node *n = fs->root;
-	struct place *p, *alike;
+	struct place *p = NULL, *alike;
 	char name[NAME_SIZE];
 
 	for (size_t len; *path != '\0'; path += len + (path[len] == '/')) {
@@ -2159,7 +2180,7 @@ known_by(struct fuse_server *fs, const char *path, void (*tell)(void *, const ch
 			return (NULL);
 		n = p->node;
 	}
-	return (n != fs->root ? n : NULL);
+	return (p);
 }
 
 bool
@@ -2190,14 +2211,18 @@ enum fuse_stale
 fuse_server_stale(struct fuse_server *fs, const char *path)
 {
 	enum fuse_stale what = FUSE_STALE_NAME;
+	struct place *p;
 	struct node *n;
 	struct stat st;
 	bool there = fstatat(fs->top, path, &st, AT_SYMLINK_NOFOLLOW) == 0;
 
 	pthread_mutex_lock(&fs->lock);
-	if ((n = known_by(fs, path, NULL, NULL)) == NULL)
-		what = FUSE_STALE_NOTHING;
-	else if (there && st.st_dev == n->dev && st.st_ino == n->ino && (st.st_mode & S_IFMT) == n->type) {
+	if ((p = known_by(fs, path, NULL, NULL)) == NULL) {
+		pthread_mutex_unlock(&fs->lock);
+		return (FUSE_STALE_NOTHING);
+	}
+	n = p->node;
+	if (there && st.st_dev == n->dev && st.st_ino == n->ino && (st.st_mode & S_IFMT) == n->type) {
 		if (n->type != S_IFREG)
 			what = FUSE_STALE_NOTHING;
 		else if (!TAILQ_EMPTY(&n->handles))
@@ -2206,8 +2231,10 @@ fuse_server_stale(struct fuse_server *fs, const char *path)
 			/* It has one set of contents for each number that we give a file. */
 			node_lose(n);
 	}
-	if (what == FUSE_STALE_NAME)
-		n->forget = true;
+	if (what == FUSE_STALE_NAME && !p->forget) {
+		p->forget = true;
+		n->forget++;
+	}
 	pthread_mutex_unlock(&fs->lock);
 	return (what);
 }
