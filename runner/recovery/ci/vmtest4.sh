@@ -1,5 +1,5 @@
 # vmtest4.sh PART: in the VM over the agent, layer at /Volumes/actions-runner, booted with
-# amfi_get_out_of_my_way=1, image KEEP='trustd|dirhelper'. Part 1 before launchd, part 2 over a new connection after it.
+# amfi_get_out_of_my_way=1, image keeps securityd, trustd and dirhelper. Part 1 before launchd, part 2 over a new connection after it.
 L=/Volumes/actions-runner
 for i in $(seq 30); do [ -e $L/runner-env.sh ] && break; sleep 1; done
 . $L/runner-env.sh

@@ -89,9 +89,9 @@ Nothing else in uvm-runner changes.
   then passes the job's output and exit status back to `uvm run`. Live 022 checks it.
 - A shutdown from inside ends the VM in 0 to 1 s.
 
-The runner's normal way: boot argument `amfi_get_out_of_my_way=1`, image `KEEP='trustd|dirhelper'`, the
-switch to launchd at the job's start. What a job still misses there: every other Apple service (configd,
-securityd, opendirectoryd, cfprefsd, logd, notifyd, diskarbitrationd, mDNSResponder), so `security`,
+The runner's normal way: boot argument `amfi_get_out_of_my_way=1`, image keeps securityd, trustd and dirhelper
+(.NET reads the certificate with securityd: control channel thread's finding), the switch to launchd at the
+job's start. What a job still misses there: every other Apple service (configd, opendirectoryd, cfprefsd, logd, notifyd, diskarbitrationd, mDNSResponder), so `security`,
 the keychain, codesign with real identities, `defaults`, `dscl`, `hdiutil` and `diskutil` don't work; the
 layer's jobs file adds any of them that a job needs.
 
@@ -99,7 +99,7 @@ layer's jobs file adds any of them that a job needs.
 
 | Call | Where | Service behind it | In the VM |
 |---|---|---|---|
-| TLS to GitHub (broker, pipelines, results): SecureTransport and `SecTrustEvaluate` | System.Net.Security, libSystem.Security.Cryptography.Native.Apple | trustd (which needs dirhelper); trustd also fetches OCSP and intermediate certificates over the network | kept: `KEEP='trustd\|dirhelper'` |
+| TLS to GitHub (broker, pipelines, results): SecureTransport and `SecTrustEvaluate` | System.Net.Security, libSystem.Security.Cryptography.Native.Apple | trustd (which needs dirhelper); trustd also fetches OCSP and intermediate certificates over the network | kept, with securityd, which .NET needs to read the certificate |
 | the runner's RSA key (`.credentials_rsaparams`), signing its token requests: `SecKeyCreateWithData` | System.Security.Cryptography | none, in the process | works |
 | system proxy settings: `CFNetworkCopySystemProxySettings`, `CFNetworkCopyProxiesForURL` | System.Net.Http | configd | not kept: the call finds no configd and means no proxy |
 | proxy authentication: GSS (Kerberos, NTLM) | System.Net.Security | GSS, Heimdal | only with an authenticating proxy |

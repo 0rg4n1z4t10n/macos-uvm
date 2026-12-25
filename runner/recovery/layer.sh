@@ -61,14 +61,14 @@ done
 echo "layer: $(wc -l < "$dir/hosts" | tr -d ' ') host addresses"
 # The runner stays as GitHub ships it (live 019, 020). git and the tools come from Apple's own disks
 # and are signed ad hoc. The VM boots with amfi_get_out_of_my_way=1; the runner's TLS needs trustd,
-# and trustd needs dirhelper (runner/recovery/README.md).
+# trustd needs dirhelper, and .NET reads certificates with securityd (runner/recovery/README.md).
 n=0
 while IFS= read -r -d '' f; do
   file -b "$f" | grep -q Mach-O || continue
   codesign -f -s - "$f" 2> /dev/null && n=$((n + 1))
 done < <(find "$dir/git" "$dir/tools" -type f -print0 2> /dev/null)
 echo "layer: $n programs and libraries signed ad hoc"
-printf '%s\n' trustd bsd.dirhelper > "$dir/jobs"
+printf '%s\n' securityd trustd bsd.dirhelper > "$dir/jobs"
 mkdir -p "$dir/jobs.d"
 install -m 644 "$here/guest/uvm-layer.json" "$dir/"
 install -m 644 "$here/guest/jobs/com.github.uvm.runner-job.plist" "$dir/jobs.d/"
