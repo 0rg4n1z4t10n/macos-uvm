@@ -17,6 +17,8 @@ Runs on macOS and Linux with nothing but Python 3.8."""
 import argparse, collections, concurrent.futures, hashlib, json, lzma, mmap, os, re, struct, sys, time, urllib.error, urllib.request, zipfile, zlib
 
 HEAD = 0x200
+# "T8012Mac-TssLive-ManifestKeyGlobal-RevB-DataCenter", issued by "Apple X86 Secure Boot Root CA - G1": the same in the updates of 13.0 to 26.7.5.
+SIGNER = "a2769aedf7dcfbcb644241029a9f1f42e02af2bbbc2d37956afbaa1ea8740888"
 
 
 class Remote:
@@ -113,8 +115,9 @@ def unpack(b, n):
 
 def pbzx(r, pool):
     """The unpacked pieces of a pbzx stream."""
-    if r.read(12)[:4] != b"pbzx":
-        raise ValueError("no pbzx")
+    head = r.read(12)
+    if head[:4] != b"pbzx":
+        raise ValueError("packed in another way: %s, then %s" % (head.hex(" "), r.read(48).hex(" ")))
     waiting, more = collections.deque(), True
     while more or waiting:
         while more and len(waiting) < 2 * (os.cpu_count() or 4):
@@ -329,6 +332,75 @@ def checked(path):
     return whole, directory
 
 
+def der(b, at=0):
+    """(tag, start of the value, end) of the DER element at AT."""
+    tag, at = b[at], at + 1
+    if tag & 31 == 31:
+        while b[at] & 128:
+            at += 1
+        at += 1
+    n, at = b[at], at + 1
+    if n & 128:
+        k = n & 127
+        n, at = int.from_bytes(b[at:at + k], "big"), at + k
+    return tag, at, at + n
+
+
+def inside(b, at, end):
+    """The elements in a DER value, whole."""
+    found = []
+    while at < end:
+        stop = der(b, at)[2]
+        found.append(b[at:stop])
+        at = stop
+    return found
+
+
+def by_apple(manifest, signer=SIGNER):
+    """What a manifest (im4m) signs, if the key of Apple's that signs those for Intel Macs did."""
+    _, at, end = der(manifest)
+    name, _, body, signature, certificates = inside(manifest, at, end)
+    _, at, end = der(certificates)
+    certificate = inside(certificates, at, end)[0]
+    if name[2:] != b"IM4M" or hashlib.sha256(certificate).hexdigest() != signer:
+        raise ValueError("signed by somebody else")
+    _, at, end = der(certificate)
+    _, at, end = der(inside(certificate, at, end)[0])
+    key = next(x for x in inside(certificate[der(certificate)[1]:], at, end) if bytes.fromhex("06092a864886f70d010101") in x[:32])
+    _, at, end = der(key)
+    bits = inside(key, at, end)[1]
+    _, at, end = der(bits)
+    _, at, end = der(bits, at + 1)
+    n, e = (int.from_bytes(x[der(x)[1]:], "big") for x in inside(bits, at, end))
+    mark = int.from_bytes(signature[der(signature)[1]:], "big")
+    length = (n.bit_length() + 7) // 8
+    right = bytes.fromhex("3041300d060960864801650304020205000430") + hashlib.sha384(body).digest()
+    if pow(mark, e, n).to_bytes(length, "big") != b"\0\1" + b"\xff" * (length - len(right) - 3) + b"\0" + right:
+        raise ValueError("the signature doesn't fit")
+    return body
+
+
+def vouched(z, parts):
+    """Compares the parts with the trust cache, Apple's list of the hashes of what the image holds. For Intel Macs the update has Apple's signature on that list; for
+    Apple silicon Apple signs it for each Mac on its own, at the time of the update, so there it only shows that the parts belong to this update."""
+    hashes, there = [bytes.fromhex(p["cdhash"]) for p in parts.values()], False
+    for name in z.namelist():
+        if not re.search(r"^AssetData/boot/Firmware/[^/]*\.trustcache$", name):
+            continue
+        b = z.read(name)
+        if not all(h in b for h in hashes):
+            continue
+        there, manifest = True, "%s/Manifests/Boot/Firmware/%s.x86legacyap.im4m" % tuple(name.rsplit("/", 1))
+        if manifest not in z.namelist():
+            continue
+        if hashlib.sha384(b).digest() not in by_apple(z.read(manifest)):
+            raise ValueError("the trust cache isn't the one that Apple signed")
+        return "in the trust cache that Apple signed"
+    if not there:
+        raise ValueError("the hashes aren't in the update's trust caches")
+    return "in the update's trust cache, which has no signature"
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("source"), p.add_argument("arch", choices=("arm64e", "x86_64h", "x86_64")), p.add_argument("dir")
@@ -357,10 +429,11 @@ def main():
     for n in parts:
         with open(os.path.join(a.dir, n), "rb") as f:
             parts[n]["uuid"] = f.read(HEAD)[0x58:0x68].hex()
+    word = "not checked" if a.no_check else vouched(z, parts)
     with open(os.path.join(a.dir, "cache.json"), "w") as f:
-        json.dump({"update": url if url.startswith("https://") else os.path.basename(url), "arch": a.arch, "parts": parts}, f, indent=1)
+        json.dump({"signature": word, "update": url if url.startswith("https://") else os.path.basename(url), "arch": a.arch, "parts": parts}, f, indent=1)
     print("%d files, %.2f GB, from %.2f GB of an update of %.2f GB, in %.0f s%s" % (len(parts), sum(p["size"] for p in parts.values()) / 1e9, remote.got / 1e9, remote.size / 1e9, fetched - start,
-          "" if a.no_check else ", checked in %.0f s" % (time.time() - fetched)))
+          "" if a.no_check else "; checked in %.0f s: %s" % (time.time() - fetched, word)))
 
 
 if __name__ == "__main__":

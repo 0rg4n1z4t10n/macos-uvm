@@ -38,7 +38,7 @@ for n in names:
     top = list(parts(b, at, end))
     certificates = [b[s:e] for t, s, a, e in parts(b, top[4][2], top[4][3])]
     key = tuple(hashlib.sha256(c).hexdigest() for c in certificates)
-    im4p = re.sub(r"Manifests/\w+/", "", n).rsplit(".", 2)[0]
+    im4p = re.sub(r"Manifests/\w+/Firmware/", "", n).rsplit(".", 2)[0]
     if im4p in z.NameToInfo:
         p = z.read(im4p)
         digests = [a for a in ("sha256", "sha384") if hashlib.new(a, p).digest() in b]
