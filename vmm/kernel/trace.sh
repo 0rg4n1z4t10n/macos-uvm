@@ -102,7 +102,7 @@ as() {
       old) env+="HFS=hfsold"$'\n' ;;
       tables) env+="UVM_VMM_FRESH_TABLES=1"$'\n' ;;
       ask) env+="UVM_VMM_CLOCK_ASK=1"$'\n' ;;
-      hcalls) args+=" hcalls=0" ;;
+      leaves) args+=" hcalls=0" ;;
       slide) env+="UVM_VMM_SLIDE=0"$'\n' ;;
       panic) env+="UVM_VMM_FRESH_PANIC=1"$'\n' ;;
       kld) env+="UVM_VMM_KEEP_KLD=1"$'\n' ;;
@@ -139,12 +139,20 @@ hvmap() { [ -x hvmap ] || { clang -O2 -o hvmap "$T/hvmap.c" -framework Hyperviso
 supply() { hvmap count "${1:-4096}" | tail -1 | tee -a log/rows.txt; }
 # keeper MB: a process that holds that much memory in 2 MB pages for the starts to come (kept in as()). keeper 0 ends it.
 keeper() {
-  sudo pkill -x uvm-mem; [ "$1" = 0 ] && return
-  sudo "$W/vmm/hv/build/uvm-mem" "$1" > "$main/log/keeper.txt" 2>&1 &
+  sudo pkill -x 'uvm-mem|uvm-mem-dirty'; [ "$1" = 0 ] && return
+  sudo "$W/vmm/hv/build/${KEEPER:-uvm-mem}" "$1" > "$main/log/keeper.txt" 2>&1 &
   for _ in $(seq 100); do sleep 0.2; grep -q "ready\|no service" "$main/log/keeper.txt" && break; done; cat "$main/log/keeper.txt"
 }
 # kept_test ROUNDS: is a block that one process filled empty for the next? Needs keeper.
 kept_test() { make -s -C "$W/vmm/hv" build/kept && sudo "$W/vmm/hv/build/kept" "$1" | tee -a log/rows.txt; tail -5 "$main/log/keeper.txt"; }
+# kept_proof: the same after a process and after a VM that filled 1,000 MB, first with a uvm-mem that doesn't clear, which must be found NOT EMPTY.
+kept_proof() {
+  local k; make -s -C "$W/vmm/hv" build/uvm-mem-dirty || return
+  for k in uvm-mem-dirty uvm-mem; do
+    KEEPER=$k keeper 1536; echo "PROOF $k, after a process" | tee -a log/rows.txt; kept_test 2
+    KEEPER=$k keeper 1536; job new+kept "x${#k}"; sleep 6; echo "PROOF $k, after a VM" | tee -a log/rows.txt; kept_test 1; keeper 0
+  done
+}
 # A layer with this Mac's clang, linker and the SDK's C headers, for job. It stays on this Mac.
 tools_layer() {
   [ -f tools.dmg ] && return

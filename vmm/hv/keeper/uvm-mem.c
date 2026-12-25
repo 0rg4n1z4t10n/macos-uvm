@@ -77,7 +77,9 @@ clear(void *unused)
 			pthread_mutex_unlock(&lock);
 			if (!dirty)
 				continue;
+#ifndef TEST_LEAVES_DIRTY
 			memset(blocks[i].at, 0, KEEPER_BLOCK);
+#endif
 			pthread_mutex_lock(&lock);
 			blocks[i].owner = 0;
 			pthread_mutex_unlock(&lock);

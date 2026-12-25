@@ -48,6 +48,11 @@ build/kept: tests/kept.c src/lib/vmm/vmm_keeper.c src/include/xhyve/vmm/vmm_keep
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(INC) -o $@ tests/kept.c src/lib/vmm/vmm_keeper.c
 
+# uvm-mem without the clearing: build/kept has to find what is left there, or its test proves nothing.
+build/uvm-mem-dirty: keeper/uvm-mem.c src/include/xhyve/vmm/vmm_keeper.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) -DTEST_LEAVES_DIRTY $(INC) -o $@ $<
+
 # uvm backend front end (bundle + control socket); runs uvm-vmm-core.
 build/uvm-vmm: ../launcher/main.swift
 	@mkdir -p build

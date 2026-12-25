@@ -630,7 +630,7 @@ clock_from_us(const uint8_t *kc, size_t kc_size, uint32_t secs)
 {
 	/* xorl %eax, %eax; movl %eax, (%rsi); movl $secs, %eax; movq %rax, (%rdi); ret */
 	uint8_t code[] = {0x31, 0xc0, 0x89, 0x06, 0xb8, 0, 0, 0, 0, 0x48, 0x89, 0x07, 0xc3}, *call = NULL;
-	uint64_t start, end, asked, asked_end, text = 0, room = 0;
+	uint64_t start, end, asked, asked_end = 0, text = 0, room = 0;
 
 	if (kc_symbol_range(kc, kc_size, kernel_header(kc), "_clock_initialize_calendar", &start, &end) &&
 	    kc_symbol_range(kc, kc_size, kernel_header(kc), "_PEGetUTCTimeOfDay", &asked, &asked_end) &&
@@ -642,7 +642,9 @@ clock_from_us(const uint8_t *kc, size_t kc_size, uint32_t secs)
 		memcpy(gpa(room - KERNEL_BASE), code, sizeof(code));
 		memcpy(call + 1, &to, 4);
 	}
-	fprintf(stderr, "kcboot: the kernel %s\n", call != NULL ? "gets its first time from us" : "asks the clock's driver for the time");
+	fprintf(stderr, "kcboot: the kernel %s\n", call != NULL ? "gets its first time from us" :
+	    asked_end == 0 ? "asks the clock's driver for the time: no such symbols" : room == 0 ? "asks the clock's driver for the time: no room" :
+	    "asks the clock's driver for the time: no single call");
 }
 
 static void

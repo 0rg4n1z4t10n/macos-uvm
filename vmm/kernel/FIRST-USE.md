@@ -55,6 +55,11 @@ On GitHub's Intel Macs, from the VMM's start to the first command's answer, star
 |---|---|---|---|
 | Quick, the VMM's own blocks | 1.73, 1.88, 1.86 | 0.97, 0.96, 1.39 | `543-lost4.log` |
 | Average, `uvm-mem` | 2.24, 2.14, 2.39 | 1.16, 1.00, 1.06 | `543.log` |
+| Quick to average, `uvm-mem`, no `new` beside it | | 0.92, 1.15, 1.17, 1.23, 1.33, 1.38, 1.57, 1.80, 1.86, 1.96 (median 1.36) | `546.log` |
+| Quick to average, the VMM's own blocks | 2.22, 2.38 | 1.10, 1.75 | `548.log`, cut off |
+| The same, all other blocks from 0.5 s on (`rest500`) | | 1.80, 1.00, 1.33 | `548.log` |
+
+The ten of `546` were meant to compare two settings, but the change found no place in Apple's kernel, so all ten are the same start. Their two halves have medians of 1.23 and 1.57 s: with five starts each, a difference of 0.3 s means nothing.
 
 One fixed job (`job` in `trace.sh`): 1,000 MB used for the first time, then 12 C files compiled and linked with the Mac's own clang from a layer.
 
@@ -66,7 +71,7 @@ One fixed job (`job` in `trace.sh`): 1,000 MB used for the first time, then 12 C
 
 - 8 to 19 s for 1,000 MB are still far from the 0.5 s of a program without a VM. Our VM isn't stopped for each 4 KB any more, but Anka has tables of its own for a VM inside its VM and most likely fills them 4 KB at a time: about 0.03 to 0.08 ms a page.
 - In `542` the start itself took 12.6 to 15.8 s with the VMM's own blocks and the list, against 1.9 to 2.4: some 105 to 125 pages were left, and the VMM went on looking for more, most of a second each time.
-  Since then it uses plain memory after the first search in vain. The last starts of `548` show whether that is enough.
+  Since then it uses plain memory after the first search in vain. Not tried on a used Mac: `548` lost its Mac in round 3, as `543` did in round 4, both in rounds where VMs took their own blocks. No more starts of that kind are planned.
 - Large entries could end that too. The two trials with them lost their Macs (24 December, and `545`), so they're out.
 - `uvm-mem` got 830 blocks (1.6 GB) in 2.2 s on a Mac that had been up for some minutes. It clears 1.2 GB in 2.7 s, and a VM that starts meanwhile starts slower (2.60 s instead of some 1.3 with a layer).
 
@@ -78,5 +83,5 @@ One fixed job (`job` in `trace.sh`): 1,000 MB used for the first time, then 12 C
 - It lends each block to one process at a time. It takes a block back only when macOS says that this process has exited, which it does after all its threads are gone, so no processor of the old VM can still write.
 - Then it clears the block, and only then can another VM get it. The next VM finds zeroes, as in new memory.
 - It answers only root and its own user, and it passes a right to that one block, not to its own memory.
-- The test is `vmm/hv/tests/kept.c`, on a Mac: a process fills all blocks with four threads, is killed while they write, and the next one, started at once, looks for anything but zeroes. Not run yet; it comes in `547`, and `uvm` offers the memory to nobody before it has passed.
+- The test is `vmm/hv/tests/kept.c`, on a Mac: a process fills all blocks with four threads, is killed while they write, and the next one, started at once, looks for anything but zeroes. In `547` ten rounds of 512 blocks found only zeroes. That doesn't prove the test yet: it was never shown memory that isn't empty. `549` runs it against a `uvm-mem` that doesn't clear (`build/uvm-mem-dirty`), and after a VM too. `uvm` offers the memory to nobody before that has passed.
 - What is left: the memory stays wired as long as `uvm-mem` runs, VM or not.

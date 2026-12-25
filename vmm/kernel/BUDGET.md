@@ -302,8 +302,8 @@ A traced start of 1.21 s with `uvm-mem` on the average Mac (`544`, `trace-new+ke
 
 | | ms | What to do |
 |---|---|---|
-| Our VMM | 160 | 138 of it until the collection is in memory. `hvmap steps` measures what the 2 MB pages cost there; `uvm-mem` hands over 32 at a time now |
-| The kernel, to process 1 | 651 | 150 of it every processor but one waited for that one to read the clock chip, in spite of `UVM_VMM_CLOCK_LATER=1`: the platform's driver asks a second time. The VMM answers that now |
+| Our VMM | 160 | 138 of it until the collection is in memory. Mapping isn't what costs: 32 blocks take 0.2 ms (`hvmap steps`, `547`), and the file 10 to 14 ms. Trimming the kext list takes 30 to 50 ms on one thread meanwhile |
+| The kernel, to process 1 | 651 | 150 of it every processor but one waited for that one to read the clock chip, in spite of `UVM_VMM_CLOCK_LATER=1`: the platform's driver asks a second time. A change that has the VMM answer works in our own kernel, but **doesn't find its place in Apple's** (`546`: all starts were the same), so nothing is gained yet; `549` looks for the reason |
 | Process 1 | 93 | |
 | To the agent | 125 | |
 | To its answer | 134 | |
