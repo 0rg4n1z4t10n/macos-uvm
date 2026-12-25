@@ -2,7 +2,7 @@
 # "back RUN ATTEMPT" is a run that was cancelled while it waited at GitHub, to let those go first; the desk starts it again in its turn.
 # "hold STREAM ..." gives these streams no Mac, unless a run of theirs has a line here; the desk starts what waits when the line goes.
 # The Mac desk reads this file from this branch at each step, whichever desk it is. A run's number does nothing once that run has ended.
-51830835317  # 0.0.8's Mac check
+51832348407  # 0.0.8's Mac check, second try
 release.yml
 arm64-boot-test.yml  # the test app that Pedro waits for
 
