@@ -1,0 +1,69 @@
+# 11. Apple silicon: 0.14 s, and windows
+
+24 December 01:30 to 25 December 21:33 UTC. The notes that the Apple silicon stream wrote itself, with more detail, are in [notes/](../notes/).
+
+## Apple's kernel without Apple's firmware
+
+On Apple silicon Virtualization.framework runs macOS well, but always through a boot ROM and two boot stages. We wanted what we had on Intel: put the kernel in memory and jump to it.
+
+**The working condition was odd.** GitHub's Apple silicon Macs refuse the hypervisor. So the kernel first ran there in software emulation, where times mean nothing, and only finished test apps went to the owner's M5 Max.
+
+**What the kernel missed**, each found at the next stop: the machine's identity and a random number for the signature checker, a seed, an empty settings store, the list of trusted programs below the kernel, an encryption device for the key store, and answers to 19 kinds of calls to the monitor.
+
+- 24 December 07:09: **launchd runs**, under emulation (run 51527671518).
+- 21:47: **first command on the real Mac after 0.136 to 0.146 s**, 30 of 30 starts (boot test 0.0.6; a small disk in memory, no network).
+- 25 December 04:05: **with the real base, disk, layers and network 0.141 to 0.150 s**, a web page after 0.6 s, 45 of 45 (0.0.7).
+
+**The 100 ms that came and went.** Quiet starts fell into two groups, 100 ms apart. A profile showed the first processor waiting for 59 % of a slow start. The driver that checks signatures writes about ten settings and looks only every 10 ms whether each is done. Filling them in beforehand didn't help; setting the wait to 0 did.
+
+**Protections on.** The start with all of them on failed three times: the kernel asks the monitor for a default key, and we answered 0, which to XNU means "don't sign". Emulation had hidden it, as all processes share one set of keys there.
+
+## Windows of the Mac, programs of the VM
+
+The owner's goal: start an app in the VM and see it as a window of its own on the Mac. Terminal first.
+
+### Everything black
+
+On 25 December at 14:56 the first windows opened on the owner's Mac, and every pixel was black. A typed command ran all the same.
+
+The host's graphics framework says why only when a certain variable is set: "Task size too large", then "Invalid task" for everything after it. The virtual graphics card has levels. In our process the newest level, 0, fails, and 1 and 2 draw. Proof: a program in the VM fills a window with red and reads back 60,000 of 60,000 red points. That ran on GitHub's Mac, whose graphics framework works though its hypervisor doesn't.
+
+At 18:16 Terminal was seen for the first time, and took typing.
+
+### See-through title bars, and tabs that ended Terminal
+
+Two causes, one behind the other:
+
+1. Blurred parts need the card's newest level, and that draws only when the card runs **in a process of its own**. Then the bars were blurred, but colorless.
+2. Recovery holds the drawings of the **dark look** only. Programs got the light one and found nothing. One call to the window server gives every program the dark look. Title bars, titles and new tabs were right at once (0.0.14): "It's perfect", the owner said at 21:10.
+
+### Thirty seconds of black
+
+Terminal's window opened after 2.7 s and stayed black until 31.3 to 31.5 s, whatever one did. This took most of an evening and seven guesses.
+
+| Guess | Ruled out by |
+|---|---|
+| A click or key wakes it | The same without any |
+| It waits 30 s for a graphics card; its code has such a wait | It didn't stand there |
+| The card is ready too late | A window server started 5 s later was 5 s later with its picture too |
+| It waits for "VnodeRebirth" | Its threads never stood there |
+| It doesn't take the VM for a recovery system | A test in the VM says that it does |
+| It waits for word that the first picture was shown | Clearing that list is refused; it wasn't the cause |
+| A setting to ignore the display's readiness | No effect |
+
+**Cause:** the window server shows nothing until it is told to begin. On a Mac the login window does that, and our base has none. A safety timer does it after 30.0 s. **Cure:** one call, without any special right: the first picture came 1.2 s after the window server's start, 2 of 2, against 30 s without, 3 of 3. It is built into test 0.0.15, which hasn't run yet.
+
+The lesson, in that stream's words: "we read the code from the symptom's side ('what waits 30 s?') and found several such waits, all innocent. The answer came from listing everything that calls the function which switches pictures on."
+
+### Smaller things that make it feel real
+
+- The pointer was 10 points too low, only in windows at the top: the Mac pushes new windows below its menu bar.
+- The Dock shows the app's own name and icon; the name comes from the folder of the running program.
+- Closing the last window ended the app at first. The owner: "we shouldn't change any application behavior". Now the guest's app decides.
+- A click on the Dock icon failed with error -600 until one more of Apple's services ran.
+
+## What doesn't work yet
+
+- **Web Browser, Safari and Calculator** wait for the key store, and that for a storage our VM doesn't have. A shorter wait is being tried.
+- Overlapping windows show parts of each other. An app's own menus and Dock menu are missing.
+- `uvm` itself still runs full macOS images on Apple silicon; the fast start lives in the test app so far.

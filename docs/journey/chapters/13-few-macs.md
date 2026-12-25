@@ -1,0 +1,65 @@
+# 13. Working with few Macs
+
+The whole project ran on GitHub's free machines, without an Intel Mac at hand. This chapter is about how.
+
+## The bottleneck
+
+GitHub gives a public project up to five Macs at a time. In the first day our jobs **waited 48 hours in total for 52 hours of work**, and 43 of those hours passed while fewer than five of ours ran. So the supply of Intel Macs was the limit, not our share. Between 23 and 25 December the project started 2,268 workflow runs ([data/runs.tsv](../data/runs.tsv)) and logged some 3,000 timed VM starts ([data/rows.tsv](../data/rows.tsv)).
+
+## Live sessions
+
+A job that starts one VM and ends wastes a Mac that took minutes to get. So a session keeps a Mac for up to five hours and looks for new numbered scripts on its branch, runs them and pushes the log after each. The logs are the branches named `vmm-logs/…`. That is where the figures in this history come from.
+
+Its trap: a session doesn't rebuild the VMM by itself. Eleven scripts once ran an old build.
+
+## Macs that fall silent
+
+Some Macs stopped answering in the middle of a script, and GitHub noticed after 44 minutes.
+
+| Suspect | What cleared it |
+|---|---|
+| Memory running out | Losses with 1.3 to 4.4 GB free |
+| `vmnet`, the network | Losses without it |
+| `hdiutil` | Lost all the same after we stopped using it |
+| Our VMM | A program of 300 lines that only creates a VM's processors silenced a Mac in about 30 s (run 51544570957) |
+| macOS 26 instead of 15 | The same there |
+
+- **What remains:** it follows VM starts, about **one lost Mac in 13 starts** of sessions that start many (20 in 267). GitHub's Macs are VMs themselves, run by a product called Anka. The Lima project measured something like it without our code: two VMs at once lost 15 of 24 machines, one VM none of 7.
+- **Rule since then:** one VM at a time on a Mac, and wait for the old one's process to end.
+- The cause inside Apple's or Anka's software is unknown. It says nothing about real Macs.
+
+**What we built around it:**
+
+- Results are saved after each start, the important ones first.
+- A desk, one job on Linux, watches all sessions. When one is silent for 120 s, it ends it and starts it again, and the new Mac goes on with the same script.
+- The desk also keeps the line: which stream gets the next Mac, in the owner's order.
+
+## Linux first
+
+At 03:58 on 24 December the owner asked whether Linux machines could speed things up. GitHub gives far more of those. Where we ended:
+
+| Moved to Linux | How long |
+|---|---|
+| Building and checking the scripts, the guest's programs and the VMM before a Mac is asked for | under 30 s |
+| Our VMM itself, with KVM: 200 of 200 starts of a test kernel, about 35 faults in its devices fixed | about 10 min a change |
+| Our own kernel | [chapter 3](03-own-kernel.md) |
+| Loading Apple's kernels of all versions into memory and checking every driver's place, without running them | minutes |
+| The test app for the owner's Mac | 20 s |
+| The whole package, all but the Swift programs | 81 s |
+
+**What must stay on a Mac:** anything that runs Apple's code. The licence of macOS allows VMs only on Apple's hardware, so Linux machines never run it. Our own build of the public kernel is another matter.
+
+**The Swift programs** were the last part. The first ones built on Linux stopped at their first use of a type: the linker had left out parts that the Swift runtime looks for by name (inferred). With another linker all 109 answers that can be compared are right. Whether they run on a Mac comes out with the next release's check.
+
+**Found only on Linux:** timers that came late, memory not lined up, a missing wait in the interrupt code, a crash in Apple's published kernel source.
+
+## Ten streams side by side
+
+From 24 December 01:34 the work was split into streams with a branch each: VMM, firmware, kernel, first process, Apple silicon, Xcode, tools, runners and more. What that taught:
+
+- **It hits limits.** Everything stood still from 04:23 to 06:32 and from 11:11 to 11:32 UTC that day, when the account's allowance was used up.
+- **Changes to shared code go through one stream.** The others hand over patches.
+- **A figure isn't true because a report says so.** The later rule was to read the log again before telling the owner. Several "gains" ended there.
+- **Test on turns.** Two settings are only compared on the same Mac, one start each in turns, because Macs differ by a factor of two and slow down during a session.
+
+Source: [what-runs-where.md](../../what-runs-where.md), [pkg-on-linux.md](../../pkg-on-linux.md).
