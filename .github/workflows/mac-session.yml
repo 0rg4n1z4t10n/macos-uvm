@@ -78,6 +78,7 @@ jobs:
         if: steps.claim.outputs.won
         run: |
           [ ! -d vmm/hv/build ] || { make -C vmm/hv src/include/xhyve/dtrace.h && find vmm/hv/build -type f -exec touch {} +; }
+          mkdir -p vmm/hostbase/build && touch vmm/hostbase/build/no-sums
           git init -q osx-kvm
           git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
           make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
