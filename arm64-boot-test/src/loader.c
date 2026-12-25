@@ -114,11 +114,12 @@ static void find_nonce_sleep(const uint8_t *k, size_t klen, uint64_t fileoff, ui
     }
 }
 
-/* A macOS kernel starts only from a volume that Apple sealed, or from a RAM disk. This finds the branch that leads
- * to the code with the panic text. */
-static void find_root_check(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
-    const char *text = memmem(k, klen, "rootvp not authenticated after mounting", 39);
-    if (!text) return;
+/* Where code of the kernel takes the address of a text: P is its offset in the segment whose file offset, size and address are given. */
+typedef struct { uint64_t p, va, fo, fs; } text_use;
+
+static bool find_use(const uint8_t *k, size_t klen, const char *words, text_use *u) {
+    const char *text = memmem(k, klen, words, strlen(words));
+    if (!text) return false;
     while (text > (const char *)k && text[-1]) text--;
     uint64_t at = (uint64_t)((const uint8_t *)text - k), text_va = 0, off = 32;
     uint32_t n = rd32(k + 16);
@@ -134,18 +135,39 @@ static void find_root_check(const uint8_t *k, size_t klen, uint64_t lo, boot_lay
             uint32_t a = rd32(k + fo + p), b = rd32(k + fo + p + 4);
             if ((a & 0x9f000000) != 0x90000000 || (b & 0xffc00000) != 0x91000000 || (b >> 5 & 31) != (a & 31)) continue;
             int64_t page = (int64_t)((uint64_t)((a >> 5 & 0x7ffff) << 2 | (a >> 29 & 3)) << 43) >> 31;
-            if (((va + p) & ~0xfffull) + (uint64_t)page + (b >> 10 & 0xfff) == text_va) {
-                while (p >= 4 && rd32(k + fo + p - 4) >> 26 != 0x25) p -= 4;
-                uint64_t from = p > 0x100000 ? p - 0x100000 : 0, to = fs - p > 0x100000 ? p + 0x100000 : fs - 4;
-                for (uint64_t q = from; q < to; q += 4) {
-                    uint32_t w = rd32(k + fo + q);
-                    if ((w & 0x7e000000) != 0x34000000 && (w & 0xff000010) != 0x54000000) continue;
-                    if (q + (uint64_t)((int64_t)((uint64_t)(w >> 5 & 0x7ffff) << 45) >> 43) == p) out->root_check_va = va + q - lo + out->kc_va;
-                }
-                return;
-            }
+            if (((va + p) & ~0xfffull) + (uint64_t)page + (b >> 10 & 0xfff) != text_va) continue;
+            *u = (text_use){p, va, fo, fs};
+            return true;
         }
     }
+    return false;
+}
+
+/* A macOS kernel starts only from a volume that Apple sealed, or from a RAM disk. This finds the branch that leads
+ * to the code with the panic text. */
+static void find_root_check(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
+    text_use u;
+    if (!find_use(k, klen, "rootvp not authenticated after mounting", &u)) return;
+    uint64_t p = u.p;
+    while (p >= 4 && rd32(k + u.fo + p - 4) >> 26 != 0x25) p -= 4;
+    uint64_t from = p > 0x100000 ? p - 0x100000 : 0, to = u.fs - p > 0x100000 ? p + 0x100000 : u.fs - 4;
+    for (uint64_t q = from; q < to; q += 4) {
+        uint32_t w = rd32(k + u.fo + q);
+        if ((w & 0x7e000000) != 0x34000000 && (w & 0xff000010) != 0x54000000) continue;
+        if (q + (uint64_t)((int64_t)((uint64_t)(w >> 5 & 0x7ffff) << 45) >> 43) == p) out->root_check_va = u.va + q - lo + out->kc_va;
+    }
+}
+
+/* At the end of a shutdown the kernel prints "CPU halted", asks its platform driver to switch off, which here has no way to do so, and
+ * loops. This finds the instruction after that printf. */
+static void find_halt(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
+    text_use u;
+    if (!find_use(k, klen, "CPU halted\n", &u)) return;
+    for (uint64_t q = u.p + 8; q < u.p + 24 && q + 8 <= u.fs; q += 4)
+        if (rd32(k + u.fo + q) >> 26 == 0x25) {
+            out->halt_va = u.va + q + 4 - lo + out->kc_va;
+            return;
+        }
 }
 
 static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) {
@@ -193,15 +215,22 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
         } else if (c == LC_FILESET_ENTRY && out->nkexts < MAX_KEXTS) {
             uint32_t s = rd32(k + off + 24);
             snprintf(out->kexts[out->nkexts].name, sizeof out->kexts[0].name, "%s", (const char *)k + off + s);
-            if (!strcmp(out->kexts[out->nkexts].name, "com.apple.security.Image4")) find_nonce_sleep(k, klen, rd64(k + off + 16), lo, out);
+            if (!strcmp(out->kexts[out->nkexts].name, "com.apple.security.Image4") && !in->sites) find_nonce_sleep(k, klen, rd64(k + off + 16), lo, out);
             entry_range(k, klen, rd64(k + off + 16), slide, &out->kexts[out->nkexts].lo, &out->kexts[out->nkexts].hi);
             if (out->kexts[out->nkexts].hi) out->nkexts++;
         }
     }
 
-    if (in->root_volume) find_root_check(k, klen, lo, out);
     for (int i = 0; i < in->nsites && in->sites; i++) out->site_va[out->nsites++] = out->kc_va + in->sites[i];
-    if (in->sites) return 0;
+    if (in->sites) {
+        out->sleep_ms = in->sleep_ms;
+        out->sleep_va = in->sleep_at ? out->kc_va + in->sleep_at : 0;
+        out->root_check_va = in->root_check_at ? out->kc_va + in->root_check_at : 0;
+        out->halt_va = in->halt_at ? out->kc_va + in->halt_at : 0;
+        return 0;
+    }
+    find_root_check(k, klen, lo, out);
+    find_halt(k, klen, lo, out);
     const uint8_t *mem = ram + kc_off;
     for (uint64_t o = 0; o + 8 <= out->kc_size; o += 4) {
         if (rd32(mem + o) != 0xd4000002 || rd32(mem + o + 4) != 0xb5000000) continue;

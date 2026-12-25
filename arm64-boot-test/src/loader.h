@@ -29,12 +29,14 @@ typedef struct {
     bool ramdisk_elsewhere;
     const uint32_t *sites; /* offsets of the key calls, when the kernel is put in place by the caller */
     int nsites;
+    uint32_t sleep_at, sleep_ms, root_check_at, halt_at; /* likewise, for the places below; 0 if there is none */
     const char *root_volume; /* the UUID of the partition to start from; NULL starts the RAM disk */
     bool graphics; /* keep the graphics card and its surface mapper in the tree */
     const char *tree_values; /* "node/property=number ...", set last */
 } boot_inputs;
 
 #define MAX_SITES 64
+#define HALTED 2 /* the number of the hypervisor call put where the kernel halts; 1 asks for keys */
 #define MAX_KEXTS 512
 
 typedef struct {
@@ -47,7 +49,8 @@ typedef struct {
     uint64_t site_va[MAX_SITES];
     uint64_t sleep_va; /* the instruction that sets how long Image4 sleeps after each write, 0 if it wasn't found */
     unsigned sleep_ms;
-    uint64_t root_check_va; /* the branch taken when the root disk isn't sealed by Apple; only looked for with root_volume */
+    uint64_t root_check_va; /* the branch taken when the root disk isn't sealed by Apple, 0 if it wasn't found */
+    uint64_t halt_va; /* the instruction after the kernel's last word at a shutdown, 0 if it wasn't found */
     int nkexts;
     struct { char name[96]; uint64_t lo, hi; } kexts[MAX_KEXTS];
     char kernel_uuid[40];

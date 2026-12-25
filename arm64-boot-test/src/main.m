@@ -325,7 +325,7 @@ static int place(const char *dir, int cpus, const char *extra) {
         if (!found[0] && (w[i] & ~31u) == 0xd5184020) found[0] = 1, [j appendFormat:@"set_elr %#llx\nset_elr_reg %#x\n", l.kc_va + i * 4, w[i] & 31];
         if (!found[1] && w[i] == 0xd69f03e0) found[1] = 1, [j appendFormat:@"eret %#llx\n", l.kc_va + i * 4];
     }
-    printf("nonce slot wait %u ms at %#llx\n", l.sleep_ms, l.sleep_va);
+    printf("nonce slot wait %u ms at %#llx, root check at %#llx, halt at %#llx\n", l.sleep_ms, l.sleep_va, l.root_check_va, l.halt_va);
     printf("aes %#llx %#llx interrupt %#x, helper instructions %d %d\n", l.aes_pa[0], l.aes_pa[1], l.aes_irq, found[0], found[1]);
     for (int i = 0; i < l.nkexts; i++) [j appendFormat:@"kext %#llx %#llx %s\n", l.kexts[i].lo, l.kexts[i].hi, l.kexts[i].name];
     [j writeToFile:[d stringByAppendingPathComponent:@"layout.txt"] atomically:NO encoding:NSUTF8StringEncoding error:nil];

@@ -40,6 +40,13 @@ static blob make_kernel(void) {
     w32(w32(b.data + 0x4200, 0xd4000002), 0xb5000000);
     w32(w32(b.data + 0x4300, 0xd4000002), 0xd503201f);
     w32(b.data + 0x9000, 0x12345678);
+    /* __TEXT may run here. The text's address, a call, then the end; and a branch to a call for the panic. */
+    w32(b.data + 32 + 60, 5);
+    strcpy((char *)b.data + 0x5011, "CPU halted\n");
+    strcpy((char *)b.data + 0x5101, "%s: rootvp not authenticated after mounting @%s");
+    w32(w32(w32(w32(b.data + 0x4400, 0xb0000000), 0x91004400), 0x94000100), 0x52800000);
+    w32(b.data + 0x4500, 0xb4000100);
+    w32(w32(w32(w32(b.data + 0x451c, 0x94000100), 0xb0000001), 0x91040421), 0x94000100);
     return b;
 }
 
@@ -95,6 +102,7 @@ int main(void) {
     assert(l.entry_pa == l.kc_pa + 0x4100);
     assert(rd(P(l.kc_pa + 0x9000)) == 0x12345678 && rd(P(l.kc_pa + 0x10000)) == 0);
     assert(l.nsites == 1 && l.site_va[0] == l.kc_va + 0x4200);
+    assert(l.halt_va == l.kc_va + 0x440c && l.root_check_va == l.kc_va + 0x4500 && !l.sleep_va);
     assert(l.nkexts == 1 && !strcmp(boot_symbol(&l, l.kc_va + 0x4200), "com.apple.kernel") && !boot_symbol(&l, l.kc_va));
     assert(l.tc_pa < l.kc_pa && l.load_start < l.tc_pa && l.dt_pa >= l.kc_pa + 0x14000 && l.ramdisk_pa > l.bootargs_pa);
     assert(rd(P(l.tc_pa)) == 0x800000001ull && *P(l.tc_pa + 8) == 0xaa);
@@ -119,6 +127,9 @@ int main(void) {
     assert(strstr((char *)dt_get(dt_path(t, "chosen"), "root-matching")->data, "<string>0A66D747-") && !strcmp((char *)P(l.bootargs_pa) + 108, "-v"));
     dt_prop *disk = dt_get(dt_path(t, "chosen/memory-map"), "RAMDisk");
     assert(!disk || rd(disk->data) == ~0ull);
+    uint32_t site = 0x4200;
+    in.sites = &site, in.nsites = 1, in.halt_at = 0x440c, in.sleep_at = 0x4600, in.sleep_ms = 10;
+    assert(!boot_place(&m, &in, ram, &l) && l.halt_va == l.kc_va + 0x440c && !l.root_check_va && l.sleep_va == l.kc_va + 0x4600 && l.sleep_ms == 10 && l.nsites == 1);
     for (size_t n = 0; n < in.devicetree.len; n += 7) dt_free(dt_parse(in.devicetree.data, n));
     puts("loader tests passed");
     return 0;

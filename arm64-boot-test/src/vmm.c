@@ -492,7 +492,7 @@ static void *cpu_main(void *arg) {
             set_pc(c, pc + 4);
             if (!(esr & 1)) usleep(50);
             break;
-        case 0x16: if ((esr & 0xffff) == 1) key_call(c); else hypercall(c); break;
+        case 0x16: if ((esr & 0xffff) == 1) key_call(c); else if ((esr & 0xffff) == HALTED) vm_stop(VM_POWERED_OFF, "the guest powered off"); else hypercall(c); break;
         case 0x17: set_reg(c, 0, (uint64_t)-1); set_pc(c, pc + 4); break;
         case 0x18: system_register(c, esr); break;
         case 0x24: data_abort(c, esr, c->exit->exception.physical_address); break;
