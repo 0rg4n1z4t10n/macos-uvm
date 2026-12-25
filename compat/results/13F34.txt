@@ -1,24 +1,6 @@
 run 51750571911, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
-        0     0     0
-stf0* 1280  <Link#3>                             0     0        0     0     0
-  PID   TT  STAT      TIME COMMAND
-    1   ??  S      0:00.22 /sbin/launchd
-    2   ??  S      0:00.62 /usr/local/uvm/uvm-init init                                                                 
-    7   ??  Ss     0:09.28 /usr/local/uvm/uvm-init agent --no-vsock --mux disk --layers 1                               
-    9   ??  Ss     0:03.63 /usr/local/uvm/uvm-init dns 
-   18   ??  Ss     0:00.85 /usr/local/uvm/uvm-init net en0                                                              
-   19   ??  Ss     0:00.01 /bin/sh -c cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; netstat -i; ps ax; true
-   24   ??  R      0:00.01 ps ax
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm shutdown
-
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh --stop /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm
-
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm
-uvm-vmm 18432: disk.img, system-id 00e341086ae44d3d8b6386cc504d57b7, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm/serial.log
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+acos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -44,15 +26,15 @@ from the layer
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
 
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 30 -- /bin/sh -c cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; netstat -i; ps ax; true
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm exec --timeout 30 -- /bin/sh -c cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; ps ax; ioreg -w 200 -rc IONetworkController | head -70; n=/usr/local/uvm/uvm-net; [ -x $n ] || n=/usr/local/uvm/uvm-init; $n net en0 --timeout 5000 & sleep 7; kill $!; true
 cat: /etc/resolv.conf: No such file or directory
-disk2s1 /Volumes/uvmtest 6.268
-start 5.547692
-process-1 4.310260
-init 4.442369
-writable 6.092486
-services 6.101178
-data 6.135750
+disk1s1 /Volumes/uvmtest 3.844
+start 3.351166
+process-1 2.670345
+init 2.700916
+writable 3.688189
+services 3.701585
+data 3.752398
 lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
 	options=3<RXCSUM,TXCSUM>
 	inet6 ::1 prefixlen 128 
@@ -74,21 +56,45 @@ fe80::%lo0/64                           fe80::1%lo0                     UcI     
 fe80::1%lo0                             link#1                          UHLI            lo0
 ff01::%lo0/32                           ::1                             UmCI            lo0
 ff02::%lo0/32                           ::1                             UmCI            lo0
-Name  Mtu   Network       Address            Ipkts Ierrs    Opkts Oerrs  Coll
-lo0   16384 <Link#1>                             0     0        0     0     0
-lo0   16384 localhost   ::1                      0     -        0     -     -
-lo0   16384 127           localhost              0     -        0     -     -
-lo0   16384 localhost   fe80:1::1                0     -        0     -     -
-gif0* 1280  <Link#2>                             0     0        0     0     0
-stf0* 1280  <Link#3>                             0     0        0     0     0
   PID   TT  STAT      TIME COMMAND
-    1   ??  S      0:00.04 /sbin/launchd
-    2   ??  S      0:00.63 /usr/local/uvm/uvm-init init                                                                 
-    7   ??  Ss     0:08.18 /usr/local/uvm/uvm-init agent --no-vsock --mux disk --layers 1                               
-    9   ??  Ss     0:03.85 /usr/local/uvm/uvm-init dns 
-   18   ??  Ss     0:01.07 /usr/local/uvm/uvm-init net en0                                                              
-   19   ??  Ss     0:00.03 /bin/sh -c cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; netstat -i; ps ax; true
-   24   ??  R      0:00.01 ps ax
+    1   ??  S      0:00.02 /sbin/launchd
+    2   ??  S      0:00.33 /usr/local/uvm/uvm-init init                                                                 
+    7   ??  Ss     0:07.05 /usr/local/uvm/uvm-init agent --no-vsock --mux disk --layers 1                               
+    9   ??  Ss     0:02.93 /usr/local/uvm/uvm-init dns 
+   18   ??  Ss     0:00.48 /usr/local/uvm/uvm-init net en0                                                              
+   19   ??  Ss     0:00.01 /bin/sh -c cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; ps ax; ioreg -w 200 -rc IONetworkController | head -70; n=/usr/local/uvm/uvm-net; [ -x $n ] || n=/usr/local/uvm/uvm-init; $n net en0 --timeout 5000 & sleep 7; kill $!; true
+   23   ??  R      0:00.01 ps ax
++-o AppleIntel8254XEthernet  <class AppleIntel8254XEthernet, id 0x100000154, !registered, !matched, active, busy 0 (0 ms), retain 7>
+  | {
+  |   "IOClass" = "AppleIntel8254XEthernet"
+  |   "IOActiveMedium" = ""
+  |   "IOMinPacketSize" = 64
+  |   "IOPowerManagement" = {"MaxPowerState"=1,"CurrentPowerState"=1}
+  |   "IOProviderClass" = "IOPCIDevice"
+  |   "IOLinkStatus" = 1
+  |   "IOVendor" = "Intel"
+  |   "IOPacketFilters" = {"IONetworkFilterGroup"=275,"IOEthernetWakeOnLANFilterGroup"=0}
+  |   "Driver Parameters" = {"EnableLowPwr"=1,"RxAbsoluteTimer100"=300,"Maximum Interrupt Rate"=4000,"RxAbsoluteTimer10"=300,"Dump EEPROM"=No,"Offload TCP/IP Checksum"=Yes,"RxDelayTimer1000"=0,"IODef$
+  |   "IOProbeScore" = 10000
+  |   "IOMediumDictionary" = {"00500026"={"Index"=10,"Type"=5242918,"Flags"=0,"Speed"=100000000},"00100026"={"Index"=8,"Type"=1048614,"Flags"=0,"Speed"=100000000},"08100023"={"Index"=5,"Type"=1352663$
+  |   "IOPCIPrimaryMatch" = "0x10968086&0xffffffff 0x100f8086&0xffffffff 0x105e8086&0xffffffff"
+  |   "IOMACAddress" = <264ae71a59e1>
+  |   "IOMatchCategory" = "IODefaultMatchCategory"
+  |   "CFBundleIdentifier" = "com.apple.driver.AppleIntel8254XEthernet"
+  |   "IOMaxPacketSize" = 9018
+  |   "IOModel" = "82545EM Copper"
+  |   "IOSelectedMedium" = ""
+  |   "IOLinkSpeed" = 0
+  |   "IOFeatures" = 26
+  |   "IOPCIClassMatch" = "0x02000000&0xffff0000"
+  | }
+  | 
+  +-o IOEthernetInterface  <class IOEthernetInterface, id 0x10000018d, registered, matched, active, busy 0 (0 ms), retain 8>
+    +-o IONetworkStack  <class IONetworkStack, id 0x100000183, registered, matched, active, busy 0 (1 ms), retain 6>
+
+net: naming interfaces: 0xe00002bd
+net: en0 didn't appear in 5000 ms
+/bin/sh: line 0: kill: (26) - No such process
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/13F34/vm shutdown
 
@@ -130,54 +136,56 @@ kcboot: kernel collection at 0x100000-0x23dc000, boot_args at 0x23dc000, 7 memor
 rdmsr to register 0x35 on vcpu 0
 rdmsr to register 0x35 on vcpu 0
 uvm-vmm: power off (SIGQUIT)
-uvm-vmm: vcpu0 exits=297537 last rip=0xffffff7f81f5c954 reason=48 qual=0xd81 ioport=0x71 | r1=11317 r7=5371 r10=91 r12=17150 r28=4 r30=565 r31=15 r32=5 r48=263018 r55=1
-uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
-uvm-vmm: vcpu0 injected: v82=486 v84=12862 v87=32 v221=6920 v222=3562
-uvm-vmm: vcpu0 mmio pages: 0xfee00000=136810 0xe0018000=38 0xe0028000=44 0xe0030000=31 0xe0040000=38 0xe00f8000=31 0xc0000000=97632 0xfec00000=6 0xc0050000=111 0xc0020000=2369
-uvm-vmm: vcpu0 io ports: 0x21=1 0xa1=1 0x402=6 0x400=1 0x70=189 0x71=189 0x72=89 0x73=89
-uvm-vmm: vcpu0 local apic registers: 0x20=2 0x30=1 0x80=1 0xb0=24382 0xd0=2 0xe0=1 0xf0=1 0x280=2 0x300=15981 0x310=15981 0x320=53623 0x330=1 0x340=1 0x350=2 0x370=1 0x380=26810 0x3e0=18
-uvm-vmm: vcpu0 cmos bank 0 bytes selected: 0=1 0x2=1 0x4=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=180 0x58=1 0x59=1
-uvm-vmm: vcpu0 cmos bank 1 bytes selected: 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=1 0x31=1 0x32=1 0x33=1 0x34=1 0x35=1 0x36=1 0x37=1 0x38=1 0x39=1 0x3a=1 0x3b=1 0x3c=1 0x3d=1 0x3e=1 0x3f=1 0x40=1 0x41=1 0x42=1 0x43=1 0x44=1 0x45=1 0x46=1 0x47=1 0x48=1 0x49=1 0x4a=1 0x4b=1 0x4c=1 0x4d=1 0x4e=1 0x4f=1 0x50=1 0x51=1 0x52=1 0x53=1 0x54=1 0x55=1 0x56=1 0x57=1 0x58=1 0x59=1 
-uvm-vmm: vcpu1 exits=197933 last rip=0xffffff80002ddcff reason=12 qual=0 ioport=0 | r1=8210 r7=1313 r10=52 r12=16419 r28=5 r31=6 r32=3 r48=171924 r55=1
-uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x46 activity=0 intr=0 code=00 00 00 00 00 00 00 00
-uvm-vmm: vcpu1 injected: v221=6995 v222=11192
-uvm-vmm: vcpu1 mmio pages: 0xfee00000=121751 0xfec00000=108 0xfed00000=1 0xe0030000=8 0xe0040000=26 0xe00f8000=18 0xc0000000=46223 0xc0050000=138 0xc0020000=3034 0xc0025000=1
-uvm-vmm: vcpu1 io ports: none
-uvm-vmm: vcpu1 local apic registers: 0x20=1 0x80=1 0xb0=18650 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=6285 0x310=6285 0x320=55259 0x330=1 0x340=1 0x370=1 0x380=27628 0x3e0=7634
-uvm-vmm: vcpu2 exits=147936 last rip=0xffffff80002ddcff reason=12 qual=0 ioport=0x71 | r1=6358 r7=1167 r10=27 r12=12816 r28=5 r30=2469 r31=6 r32=3 r48=125084 r55=1
+uvm-vmm: vcpu0 exits=293294 last rip=0xffffff80002ddcff reason=12 qual=0 ioport=0x71 | r1=9272 r7=5350 r10=101 r12=18252 r28=4 r30=20 r31=15 r32=5 r48=260274 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v82=570 v84=13126 v87=48 v221=7064 v222=3895
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=139708 0xe0000000=69 0xe00f8000=75 0xc0000000=90763 0xe0018000=100 0xfec00000=12 0xe0028000=94 0xe0030000=80 0xc0050000=400 0xe0040000=100 0xc0020000=3123 0xe0050000=2 0xe0058000=2 0xe0060000=2 0xe0068000=2 0xe0070000=2
+uvm-vmm: vcpu0 io ports: 0x21=1 0xa1=1 0x70=9 0x71=9
+uvm-vmm: vcpu0 local apic registers: 0x20=2 0x30=1 0x80=1 0xb0=25226 0xd0=2 0xe0=1 0xf0=1 0x280=2 0x300=16457 0x310=16457 0x320=54355 0x330=1 0x340=1 0x350=2 0x370=1 0x380=27176 0x3e0=22
+uvm-vmm: vcpu0 cmos bank 0 bytes selected: 0=1 0x2=1 0x4=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=2
+uvm-vmm: vcpu1 exits=192053 last rip=0xffffff80002ddcff reason=12 qual=0 ioport=0x71 | r1=5519 r7=1340 r10=57 r12=15455 r28=5 r30=1438 r31=6 r32=3 r48=168229 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=6438 v222=10800
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=116222 0xfec00000=108 0xe0018000=7 0xc0000000=45830 0xc0050000=177 0xc0020000=2669
+uvm-vmm: vcpu1 io ports: 0x70=591 0x71=591 0x72=128 0x73=128
+uvm-vmm: vcpu1 local apic registers: 0x20=1 0x80=1 0xb0=17611 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=6263 0x310=6263 0x320=52259 0x330=1 0x340=1 0x370=1 0x380=26128 0x3e0=7688
+uvm-vmm: vcpu1 cmos bank 0 bytes selected: 0xa=478 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=1 0x31=1 0x32=1 0x33=1 0x34=1 0x35=1 0x36=1 0x37=1 0x38=1 0x39=1 0x3a=1 0x3b=1 0x3c=1 0x3d=1 0x3e=1 0x3f=1 0x40=1 
+uvm-vmm: vcpu1 cmos bank 1 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=1 0xb=1 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=1 0x31=1 0x32=1 0x33=1 0x34=1 0x35
+uvm-vmm: vcpu2 exits=150605 last rip=0xffffff80002ddcff reason=12 qual=0 ioport=0x402 | r1=4236 r7=1119 r10=35 r12=12962 r28=5 r30=7 r31=6 r32=3 r48=132231 r55=1
 uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
-uvm-vmm: vcpu2 injected: v221=5797 v222=8597
-uvm-vmm: vcpu2 mmio pages: 0xfee00000=91707 0xe00f8000=1 0xc0000000=26945 0xc0050000=180 0xc0020000=2994 0xc0025000=2
-uvm-vmm: vcpu2 io ports: 0x70=1058 0x71=1058 0x72=175 0x73=175 0x402=3
-uvm-vmm: vcpu2 local apic registers: 0x20=1 0x80=1 0xb0=14770 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=3923 0x310=3923 0x320=42313 0x330=1 0x340=1 0x370=1 0x380=21155 0x3e0=5613
-uvm-vmm: vcpu2 cmos bank 0 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=813 0xb=5 0xc=2 0xd=2 0xe=2 0xf=2 0x10=2 0x11=2 0x12=2 0x13=2 0x14=2 0x15=2 0x16=2 0x17=2 0x18=2 0x19=2 0x1a=2 0x1b=2 0x1c=2 0x1d=2 0x1e=2 0x1f=2 0x20=2 0x21=2 0x22=2 0x23=2 0x24=2 0x25=2 0x26=2 0x27=2 0x28=2 0x29=2 0x2a=2 0x2b=2 0x2c=2 0x2d=2 0x2e=2 0x2f=2 0x30=2 0x31=2 0x32=2 0x33=2 0x34=2 0x
-uvm-vmm: vcpu2 cmos bank 1 bytes selected: 0=2 0x1=2 0x2=2 0x3=2 0x4=2 0x5=2 0x6=2 0x7=2 0x8=2 0x9=2 0xa=2 0xb=2 0xc=2 0xd=2 0xe=2 0xf=2 0x10=2 0x11=2 0x12=2 0x13=2 0x14=2 0x15=2 0x16=2 0x17=2 0x18=2 0x19=2 0x1a=2 0x1b=2 0x1c=2 0x1d=2 0x1e=2 0x1f=2 0x20=2 0x21=2 0x22=2 0x23=2 0x24=2 0x25=2 0x26=2 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=2 0x31=2 0x32=2 0x33=2 0x34=2 0x35
-uvm-vmm: vcpu3 exits=100603 last rip=0xffffff80002ddcff reason=12 qual=0 ioport=0x402 | r1=4871 r7=928 r10=55 r12=8499 r28=5 r30=17 r31=6 r32=3 r48=86218 r55=1
-uvm-vmm: vcpu3 injected: v221=4098 v222=5634
-uvm-vmm: vcpu3 mmio pages: 0xfee00000=64753 0xfec00000=18 0xe00f8000=41 0xe0000000=70 0xc0000000=17521 0xc0050000=91 0xe0018000=69 0xc0020000=2669 0xe0028000=63 0xe0030000=47 0xe0038000=2 0xe0040000=43 0xe0048000=2 0xe0050000=2 0xe0058000=2 0xe0060000=2
-uvm-vmm: vcpu3 io ports: 0x404=3 0xb2=1 0x402=13
-uvm-vmm: vcpu3 local apic registers: 0x20=1 0x80=1 0xb0=9928 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=2885 0x310=2885 0x320=29859 0x330=1 0x340=1 0x370=1 0x380=14928 0x3e0=4258
+uvm-vmm: vcpu2 injected: v221=5246 v222=9246
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=94556 0xfed00000=1 0xe0000000=1 0xe0028000=13 0xe0030000=6 0xe0040000=7 0xc0000000=33921 0xc0050000=177 0xfec00000=6 0xc0020000=2815 0xc0025000=1
+uvm-vmm: vcpu2 io ports: 0x402=6 0x400=1
+uvm-vmm: vcpu2 local apic registers: 0x20=1 0x80=1 0xb0=14766 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=4944 0x310=4944 0x320=42539 0x330=1 0x340=1 0x370=1 0x380=21268 0x3e0=6085
+uvm-vmm: vcpu3 exits=113771 last rip=0xffffff80002ddcff reason=12 qual=0 ioport=0x71 | r1=3319 r7=1089 r10=59 r12=9769 r28=5 r30=1586 r31=6 r32=3 r48=97934 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=4116 v222=7001
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=71469 0xfec00000=6 0xe00f8000=16 0xc0000000=22660 0xc0050000=74 0xc0020000=2459 0xc0025000=2
+uvm-vmm: vcpu3 io ports: 0x404=3 0xb2=1 0x402=16 0x70=647 0x71=647 0x72=136 0x73=136
+uvm-vmm: vcpu3 local apic registers: 0x20=1 0x80=1 0xb0=11312 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=3377 0x310=3377 0x320=32537 0x330=1 0x340=1 0x370=1 0x380=16267 0x3e0=4589
+uvm-vmm: vcpu3 cmos bank 0 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=513 0xb=5 0xc=2 0xd=2 0xe=2 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=1 0x31=1 0x32=1 0x33=1 0x34=1 0x
+uvm-vmm: vcpu3 cmos bank 1 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=1 0xb=1 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=2 0x31=2 0x32=2 0x33=2 0x34=2 0x35
 uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
-uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=487
-uvm-vmm: ioapic pin20 vec=84 level unmasked acnt=0 sent=12865
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=570
+uvm-vmm: ioapic pin20 vec=84 level unmasked acnt=0 sent=13128
 uvm-vmm: ioapic pin21 vec=85 level unmasked acnt=0 sent=0
-uvm-vmm: ioapic pin23 vec=87 level unmasked acnt=0 sent=32
-uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=2405 msi_sent=0 assert=486 deassert=486 writes(is,pis,pie,other)=489,488,976,0
-uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1c617 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ioapic pin23 vec=87 level unmasked remote-irr acnt=0 sent=49
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=2738 msi_sent=0 assert=570 deassert=570 writes(is,pis,pie,other)=572,571,1142,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1dc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
 uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
 uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
 uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
 uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
 uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot5 msi=0 ghc=0x80000002 is=0 lintr=0 gen=51452 msi_sent=0 assert=12862 deassert=12862 writes(is,pis,pie,other)=12864,12863,25725,0
-uvm-vmm: ahci slot5 port0 is=0 ie=0 cmd=0x1db17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot5 msi=0 ghc=0x80000002 is=0 lintr=0 gen=52509 msi_sent=0 assert=13126 deassert=13126 writes(is,pis,pie,other)=13128,13127,26254,0
+uvm-vmm: ahci slot5 port0 is=0 ie=0x7c80004b cmd=0x1c317 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
 uvm-vmm: ahci slot5 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
 uvm-vmm: ahci slot5 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
 uvm-vmm: ahci slot5 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
 uvm-vmm: ahci slot5 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
 uvm-vmm: ahci slot5 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
-uvm-vmm: ahci slot8 msi=0 ghc=0x80000002 is=0 lintr=0 gen=134 msi_sent=0 assert=32 deassert=32 writes(is,pis,pie,other)=34,38,66,0
-uvm-vmm: ahci slot8 port0 is=0 ie=0x7c80004b cmd=0x1d917 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot8 msi=0 ghc=0x80000002 is=0 lintr=0 gen=204 msi_sent=0 assert=49 deassert=49 writes(is,pis,pie,other)=52,65,101,0
+uvm-vmm: ahci slot8 port0 is=0x1 ie=0 cmd=0x1de17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
 uvm-vmm: ahci slot8 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
 uvm-vmm: ahci slot8 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
 uvm-vmm: ahci slot8 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
