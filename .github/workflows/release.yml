@@ -23,12 +23,16 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       needed: ${{ steps.version.outputs.needed }}
+      round_trip: ${{ steps.version.outputs.round_trip }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - id: version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          echo "round_trip=$(scripts/round-trip-kind.sh)" >> "$GITHUB_OUTPUT"
           VERSION=$(tr -d ' \n' < VERSION)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           if gh release view "v$VERSION" >/dev/null 2>&1; then
@@ -43,8 +47,42 @@ jobs:
     if: needs.check.outputs.needed == 'true'
     uses: ./.github/workflows/firmware.yml
 
+  linux-checks:
+    needs: check
+    if: needs.check.outputs.needed == 'true'
+    uses: ./.github/workflows/linux-checks.yml
+
+  pkg:
+    needs: firmware
+    uses: ./.github/workflows/linux-pkg.yml
+    permissions:
+      contents: read
+      actions: read
+
+  swift-on-linux:
+    name: uvm's Swift programs built on Linux, a trial that nothing waits for
+    needs: check
+    if: needs.check.outputs.needed == 'true'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d295f068e808b28a3318bb57f8aa9ef6e16d962c # claude/project-thread-jbhtcc
+      - run: |
+          python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
+          echo "$GITHUB_SHA" > vmm/ci/swift-macos/uvm
+          mkdir -p out && vmm/ci/swift-macos/try.sh "$PWD/out"
+          cp -R vmm/ci/swift-macos/checks out/ && rm -f out/*.txt && [ -f out/bin/uvm ]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swift-from-linux
+          path: out
+          retention-days: 14
+
   release:
-    needs: [check, firmware]
+    needs: [check, linux-checks, firmware, pkg]
     if: needs.check.outputs.needed == 'true'
     # Intel Macs are reliably available; the PKG is universal (arm64 cross-built).
     runs-on: macos-15-intel
@@ -66,11 +104,117 @@ jobs:
         run: swift build --build-tests && swift test --skip-build
       - name: Package
         run: UVM_REQUIRE_VMM=1 FW_DIR=$PWD/fw OSXKVM=$PWD/osx-kvm scripts/package.sh
+      - run: (cd dist && shasum -a 256 *.pkg > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-pkg
+          path: dist/
+          retention-days: 30
+
+  mac-check:
+    name: Installed PKG on an Intel Mac (quick, or the full round trip when the VMM, base, layers or push/pull changed)
+    needs: [check, release]
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-pkg
+          path: dist
+      - run: (cd dist && shasum -a 256 -c SHA256SUMS) && sudo installer -pkg dist/*.pkg -target /
+      - name: Fetch OSX-KVM (recovery download fallback)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
+          echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
+      - name: ${{ needs.check.outputs.round_trip == 'full' && 'Full round trip (build, push, pull, run)' || 'Quick check (build, run, exec, stop)' }}
+        timeout-minutes: 35
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          QUICK: ${{ needs.check.outputs.round_trip == 'full' && '0' || '1' }}
+          PUSH: ${{ needs.check.outputs.round_trip == 'full' && '1' || '0' }}
+          REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:release-${{ needs.check.outputs.version }}
+        run: scripts/test-recovery.sh 2>&1 | tee mac-check.txt; exit "${PIPESTATUS[0]}"
+      - if: always()
+        run: '{ echo "### ${{ needs.check.outputs.round_trip }} check of the installed PKG"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|kernel drivers|preparation" mac-check.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+
+  mac-check-26:
+    name: Installed PKG on an Intel Mac with macOS 26, not needed to publish (quick, or the full round trip when the VMM, base, layers or push/pull changed)
+    needs: [check, release]
+    runs-on: macos-26-intel
+    continue-on-error: true
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-pkg
+          path: dist
+      - run: (cd dist && shasum -a 256 -c SHA256SUMS) && sudo installer -pkg dist/*.pkg -target /
+      - name: Fetch OSX-KVM (recovery download fallback)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
+          echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
+      - name: ${{ needs.check.outputs.round_trip == 'full' && 'Full round trip (build, push, pull, run)' || 'Quick check (build, run, exec, stop)' }}
+        timeout-minutes: 35
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          QUICK: ${{ needs.check.outputs.round_trip == 'full' && '0' || '1' }}
+          PUSH: ${{ needs.check.outputs.round_trip == 'full' && '1' || '0' }}
+          REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:release-${{ needs.check.outputs.version }}-macos-26
+        run: scripts/test-recovery.sh 2>&1 | tee mac-check-26.txt; exit "${PIPESTATUS[0]}"
+      - if: always()
+        run: '{ echo "### ${{ needs.check.outputs.round_trip }} check of the installed PKG on macOS 26"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|kernel drivers|preparation" mac-check-26.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+      - uses: actions/download-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          pattern: "{macos-uvm-pkg-linux,pkg-with-older-uvm}"
+          path: from-linux/pkg
+      - uses: actions/download-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: swift-from-linux
+          path: from-linux/swift
+      - name: The PKG and the Swift programs that Linux built, a trial
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          packaging/linux/mac-trial.sh "$PWD/from-linux/pkg" "$PWD/from-linux/swift" 2>&1 | tee from-linux.txt
+          { echo "### What Linux built"; echo '```'; grep -hE "PASS|FAIL|INFO" from-linux.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: from-linux-on-a-mac
+          path: from-linux.txt
+          retention-days: 14
+
+  publish:
+    needs: [check, mac-check]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-pkg
+          path: dist
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.check.outputs.version }}
         run: |
-          (cd dist && shasum -a 256 *.pkg > SHA256SUMS)
+          notes=(--generate-notes)
+          [ -f "docs/releases/$VERSION.md" ] && notes=(--notes-file "docs/releases/$VERSION.md")
           gh release create "v$VERSION" dist/*.pkg dist/SHA256SUMS \
-            --target "$GITHUB_SHA" --title "macos-uvm $VERSION" --generate-notes
+            --target "$GITHUB_SHA" --title "macos-uvm $VERSION" "${notes[@]}"

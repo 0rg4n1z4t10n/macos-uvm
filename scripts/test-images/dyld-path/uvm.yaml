@@ -1,0 +1,5 @@
+# Must be refused by push: a layer with files where Apple's library cache lives.
+from: recovery
+disk: 256MiB
+provision:
+  - run: mkdir -p System/Library/dyld && echo ours > System/Library/dyld/notes.txt

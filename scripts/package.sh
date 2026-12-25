@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds dist/macos-uvm-<version>.pkg on macOS: universal (Apple silicon and Intel) uvm,
+# Builds dist/macos-uvm-<version>.pkg, on macOS or Linux (packaging/linux/README.md): universal (Apple silicon and Intel) uvm,
 # uvm-agent and uvm-runner, plus the Intel VMM (uvm-vmm, uvm-vmm-core, bhyve UEFI and an
 # OpenCore image) when vmm/hv exists.
 #   FW_DIR  folder with BHYVE.fd (and licenses/) from vmm/firmware/build-edk2.sh
@@ -8,6 +8,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSION=$(tr -d ' \n' < VERSION)
+mac=$([ "$(uname -s)" = Darwin ] && echo 1 || true)
+# shellcheck source=packaging/linux/setup.sh
+[ -n "$mac" ] || . packaging/linux/setup.sh
 echo "let uvmVersion = \"$VERSION\"" > Sources/uvm/Version.swift
 
 ROOT=$(mktemp -d)
@@ -51,23 +54,41 @@ if [ -z "$vmm_missing" ]; then
   codesign --force --sign - --entitlements vmm/hv/uvm-vmm.entitlements "$LIBEXEC/uvm-vmm-core"
   mkdir -p "$LIBEXEC/firmware"
   cp "$FW_DIR/BHYVE.fd" "$LIBEXEC/firmware/BHYVE.fd"
-  # OpenCore image with placeholder memory sizes; uvm-vmm writes the VM's size into a clone at start.
-  python3 vmm/ci/mkopencore.py "$OSXKVM/OpenCore" "$WORK/oc" --memory-template --boot-args "serial=3" --log ""
-  python3 scripts/opencore-prune.py "$WORK/oc"
-  # hdiutil sometimes fails on CI runners with "Resource busy"; try again.
-  for try in 1 2 3; do
-    rm -f "$WORK/opencore.cdr"
-    hdiutil create -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO \
-      -srcfolder "$WORK/oc" "$WORK/opencore" && break
-    [ "$try" = 3 ] && { echo "hdiutil could not make opencore.img" >&2; exit 1; }
-    sleep 5
-  done
-  mv "$WORK/opencore.cdr" "$LIBEXEC/opencore.img"
-  [ "$(grep -c '<integer>999999</integer>' "$LIBEXEC/opencore.img")" -ge 1 ] || { echo "opencore.img has no memory placeholders" >&2; exit 1; }
+  # OpenCore images with placeholder memory sizes; uvm writes the VM's size into a clone at start.
+  # opencore-recovery.img boots the recovery base with SIP off (csr 0xFEF), as vmm/ci/vm-up.sh does.
+  make_oc() {
+    local name=$1; shift
+    python3 vmm/ci/mkopencore.py "$OSXKVM/OpenCore" "$WORK/oc-$name" --memory-template --boot-args "serial=3" --log "" "$@"
+    python3 scripts/opencore-prune.py "$WORK/oc-$name"
+    # hdiutil sometimes fails on CI runners with "Resource busy"; try again.
+    for try in 1 2 3; do
+      rm -f "$WORK/$name.cdr"
+      hdiutil create -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO \
+        -srcfolder "$WORK/oc-$name" "$WORK/$name" && break
+      [ "$try" = 3 ] && { echo "hdiutil could not make $name.img" >&2; exit 1; }
+      sleep 5
+    done
+    mv "$WORK/$name.cdr" "$LIBEXEC/$name.img"
+    [ "$(grep -c '<integer>999999</integer>' "$LIBEXEC/$name.img")" -ge 1 ] || { echo "$name.img has no memory placeholders" >&2; exit 1; }
+  }
+  make_oc opencore
+  make_oc opencore-recovery --csr 0xFEF
+  mkdir -p "$LIBEXEC/recovery"
+  install -m 755 vmm/recovery/*.sh vmm/recovery/*.py vmm/recovery/*.pl "$LIBEXEC/recovery/"
+  # Direct kernel boot: uvm-start (with direct-boot.sh and its kext list beside it), and the tree mkbase.sh runs to make
+  # a base, its programs built here so that a user's Mac needs no compiler, make or python3.
+  clang -O2 -arch x86_64 -o "$LIBEXEC/uvm-start" vmm/tools/uvm-start.c
+  codesign --force --sign - "$LIBEXEC/uvm-start"
+  install -m 755 vmm/ci/direct-boot.sh vmm/ci/stopvmm.sh "$LIBEXEC/"
+  mkdir -p "$LIBEXEC/vmm"
+  tar -C vmm --exclude 'build' --exclude '__pycache__' --exclude '*.log' -cf - ci recovery hostbase guest | tar -C "$LIBEXEC/vmm" -xf -
+  make -s -C "$LIBEXEC/vmm/guest" > "$WORK/guest-make.log" 2>&1 || { tail -30 "$WORK/guest-make.log"; exit 1; }
+  make -s -C "$LIBEXEC/vmm/hostbase" > "$WORK/hostbase-make.log" 2>&1 || { tail -30 "$WORK/hostbase-make.log"; exit 1; }
+  clang -O2 -arch x86_64 -o "$LIBEXEC/apfs-volumes" tools/apfs-volumes.c -framework CoreFoundation
+  codesign --force --sign - "$LIBEXEC/apfs-volumes"
+  install -m 644 vmm/kernel/sets/product.txt "$LIBEXEC/kexts.txt"
   clang -O2 -arch x86_64 -o "$LIBEXEC/smc-osk" vmm/tools/smc-osk.c -framework IOKit
   codesign --force --sign - "$LIBEXEC/smc-osk"
-  cp vmm/hv/LICENSE.hyperkit "$SHARE/licenses/hyperkit.txt"
-  [ -d "$FW_DIR/licenses" ] && cp "$FW_DIR"/licenses/* "$SHARE/licenses/"
 elif [ "${UVM_REQUIRE_VMM:-0}" = 1 ]; then
   echo "missing for the Intel VMM:$vmm_missing" >&2; exit 1
 else
@@ -80,11 +101,8 @@ fi
 cp -R examples "$SHARE/examples"
 cp scripts/bench.sh "$SHARE/bench.sh"
 [ -f runner/guest/install-runner.sh ] && cp runner/guest/install-runner.sh "$SHARE/runner/guest/"
-cp packaging/licenses/* "$SHARE/licenses/"
-for dep in swift-argument-parser:LICENSE.txt swift-crypto:LICENSE.txt swift-asn1:LICENSE.txt Yams:LICENSE; do
-  f=".build/checkouts/${dep%%:*}/${dep##*:}"
-  [ -f "$f" ] && cp "$f" "$SHARE/licenses/${dep%%:*}.txt"
-done
+VMM=$([ -z "$vmm_missing" ] && echo 1 || echo 0) RUNNER=$([ -f "$BIN_DIR/uvm-runner" ] && echo 1 || echo 0) FW_DIR="${FW_DIR:-}" \
+  STRICT="${UVM_REQUIRE_VMM:-0}" scripts/licences.sh "$SHARE/licenses"
 chmod -R a+rX "$SHARE" "$LIBEXEC"
 
 ENTITLEMENTS=$(codesign --display --entitlements - "$BIN_DIR/uvm" 2>&1)
@@ -92,8 +110,7 @@ case "$ENTITLEMENTS" in *com.apple.security.virtualization*) ;; *) echo "uvm is 
 for f in "$BIN_DIR/uvm" "$LIBEXEC/uvm-agent"; do
   lipo "$f" -verify_arch arm64 x86_64 || { echo "$f is not universal" >&2; exit 1; }
 done
-"$BIN_DIR/uvm" --version
-"$BIN_DIR/uvm" backends
+[ -z "$mac" ] || { "$BIN_DIR/uvm" --version; "$BIN_DIR/uvm" backends; }
 if [ -f "$LIBEXEC/uvm-vmm-core" ]; then
   codesign --display --entitlements - "$LIBEXEC/uvm-vmm-core" 2>&1 | grep -q com.apple.security.hypervisor \
     || { echo "uvm-vmm-core is missing the hypervisor entitlement" >&2; exit 1; }
@@ -101,16 +118,17 @@ fi
 
 # The release is public: nothing from Apple may ship (Recovery, kernels, boot.efi, Apple kexts or
 # Apple-signed programs). opencore.img holds only acidanthera's OpenCore, Lilu and VirtualSMC.
-if [ -d "$WORK/oc" ]; then
-  found=$(cd "$WORK/oc" && find . -type f | sed 's|^\./||' | grep -Ev '^EFI/OC/Kexts/(Lilu|VirtualSMC)\.kext/' | LC_ALL=C sort | tr '\n' ' ')
+for oc in "$WORK"/oc-*; do
+  [ -d "$oc" ] || continue
+  found=$(cd "$oc" && find . -type f | sed 's|^\./||' | grep -Ev '^EFI/OC/Kexts/(Lilu|VirtualSMC)\.kext/' | LC_ALL=C sort | tr '\n' ' ')
   want="EFI/BOOT/BOOTx64.efi EFI/OC/ACPI/SSDT-EC.aml EFI/OC/Drivers/OpenHfsPlus.efi EFI/OC/Drivers/OpenRuntime.efi EFI/OC/Drivers/ResetNvramEntry.efi EFI/OC/Drivers/ToggleSipEntry.efi EFI/OC/OpenCore.efi EFI/OC/config.plist "
-  [ "$found" = "$want" ] || { echo "opencore.img would hold unexpected files: $found" >&2; exit 1; }
-  for plist in $(find "$WORK/oc" -name Info.plist); do
-    id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$plist")
-    case "$id" in as.vit9696.*) ;; *) echo "unexpected kext $id in opencore.img" >&2; exit 1 ;; esac
+  [ "$found" = "$want" ] || { echo "$(basename "$oc") would hold unexpected files: $found" >&2; exit 1; }
+  for plist in $(find "$oc" -name Info.plist); do
+    id=$(python3 -c 'import plistlib, sys; print(plistlib.load(open(sys.argv[1], "rb"))["CFBundleIdentifier"])' "$plist")
+    case "$id" in as.vit9696.*) ;; *) echo "unexpected kext $id in $(basename "$oc")" >&2; exit 1 ;; esac
   done
-fi
-if find "$ROOT" "$WORK/oc" \( -iname 'boot.efi' -o -iname '*kernelcache*' -o -iname 'prelinkedkernel' -o -iname 'BaseSystem*' \
+done
+if find "$ROOT" "$WORK"/oc-* \( -iname 'boot.efi' -o -iname '*kernelcache*' -o -iname 'prelinkedkernel' -o -iname 'BaseSystem*' \
      -o -iname '*.chunklist' -o -iname '*.dmg' -o -iname 'kernel' -o -iname '*.ipsw' \) 2>/dev/null | grep .; then
   echo "Apple files in the payload" >&2; exit 1
 fi
@@ -122,6 +140,7 @@ done < <(find "$ROOT" -type f)
 find "$ROOT" -type f | sed "s|^$ROOT/||" | sort
 
 mkdir -p dist
+if [ -n "$mac" ]; then
 pkgbuild --root "$ROOT" --identifier dev.uvm.macos-uvm --version "$VERSION" --install-location / dist/component.pkg
 productbuild --synthesize --package dist/component.pkg dist/distribution.xml
 # Native on both kinds of Mac, so Installer doesn't ask for Rosetta.
@@ -137,13 +156,8 @@ open(p, "w").write(s)
 PY
 productbuild --distribution dist/distribution.xml --package-path dist "dist/macos-uvm-$VERSION.pkg"
 rm dist/component.pkg dist/distribution.xml
-payload=$(pkgutil --payload-files "dist/macos-uvm-$VERSION.pkg")
-need="usr/local/bin/uvm usr/local/libexec/macos-uvm/uvm-agent usr/local/share/macos-uvm/bench.sh
-usr/local/share/macos-uvm/examples/minimal/uvm.yaml usr/local/share/macos-uvm/runner/guest/install-runner.sh
-usr/local/share/macos-uvm/licenses/NOTICE.md"
-[ -f "$LIBEXEC/uvm-vmm" ] && need="$need usr/local/libexec/macos-uvm/uvm-vmm usr/local/libexec/macos-uvm/uvm-vmm-core
-usr/local/libexec/macos-uvm/firmware/BHYVE.fd usr/local/libexec/macos-uvm/opencore.img usr/local/share/macos-uvm/licenses/hyperkit.txt"
-for f in $need; do
-  grep -q "$f" <<< "$payload" || { echo "PKG is missing $f" >&2; exit 1; }
-done
+else
+  python3 packaging/pkg.py "$ROOT" dev.uvm.macos-uvm "$VERSION" "dist/macos-uvm-$VERSION.pkg"
+fi
+UVM_REQUIRE_VMM=${UVM_REQUIRE_VMM:-0} python3 packaging/check.py "dist/macos-uvm-$VERSION.pkg" "$VERSION"
 echo "dist/macos-uvm-$VERSION.pkg"

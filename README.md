@@ -15,7 +15,8 @@ and nothing carries over between runs.
 Download `macos-uvm-<version>.pkg` from the
 [latest release](https://github.com/0rg4n1z4t10n/macos-uvm/releases/latest)
 and open it. It installs `uvm`, `uvm-runner` and the guest agent into
-`/usr/local`. Needs an Apple silicon Mac with macOS 14 or later.
+`/usr/local`. Needs macOS 14 or later: an Apple silicon Mac for full macOS
+images, or an Intel Mac for images on the macOS recovery base (below).
 
 ## Use
 
@@ -26,7 +27,9 @@ uvm run -d --name dev ghcr.io/0rg4n1z4t10n/macos-minimal:latest      # backgroun
 uvm shell dev                                                        # interactive login shell
 uvm exec dev -- xcodebuild -version                                  # stdin/stdout/exit code pass through
 uvm run --graphics --name gui IMAGE                                  # with a window
+uvm cp ./project dev:/Users/admin/                                   # files or folders, both ways, docker cp's rules
 uvm ls                                                               # BOOT column = seconds to agent ready
+uvm stop dev && uvm start dev                                        # boots dev's own disk again (uvm restart dev)
 uvm stop dev && uvm rm dev
 ```
 
@@ -38,8 +41,21 @@ The PKG also installs the example manifests: `uvm build --example minimal -t NAM
 builds the trimmed base, `uvm build --example runner -t NAME` the runner image
 (files in /usr/local/share/macos-uvm).
 
-Shared folders: `-v HOST_DIR[:TAG][:ro]` shows up in the guest at
-`/Volumes/My Shared Files/TAG`.
+Shared folders: `-v HOST_DIR:GUEST_DIR[:ro]` is the live folder, to read and write
+unless `:ro` is there. With `-v HOST_DIR[:TAG][:ro]` it is at
+`/Volumes/My Shared Files/TAG`. Images on the macOS recovery base (Intel) refuse `-v`
+for now, and `uvm build` refuses `volumes:` for them: copy files in with `uvm cp`.
+
+Ports: `-p 8080:80` publishes the guest's TCP port 80 at the Mac's
+127.0.0.1:8080, without a network card or `sudo`. Unlike docker's it is not on every
+network interface unless you write `-p 0.0.0.0:8080:80`. `-p 80` takes any free port;
+`uvm port NAME` and `uvm ps` say which. No UDP. On Apple silicon the image needs an
+agent of this version: build older images again.
+
+`ports:` and `volumes:` in uvm.yaml, written the same way, are what `uvm run` uses for
+the image without being asked. They stay with the image on the Mac that built it
+and never go to a registry: an image that you pull opens no port and shares no folder
+unless you say so with `-p` and `-v`. `uvm build` says so when a uvm.yaml has them.
 
 ## Build images
 
@@ -50,6 +66,8 @@ cpus: 4
 memory: 4GiB
 disk: 48GiB
 user: { name: admin, password: admin, autologin: false }
+ports: ["8080:80"]           # run options of this Mac, not pushed (see "Shared folders")
+volumes: [".:/src:ro"]
 provision:
   - offline: ./strip.sh      # host-side, guest Data volume at $UVM_DATA, before boot
   - disable: [system/com.apple.metadata.mds, user/com.apple.Siri.agent]
@@ -79,6 +97,52 @@ uvm push ghcr.io/0rg4n1z4t10n/macos-minimal:latest
 - `uvm import DIR NAME` adds a VM bundle made elsewhere (config.json, disk.img,
   nvram.bin) as an image; `from: disk:DIR` builds on one directly.
 
+## Intel Macs: images on the macOS recovery base
+
+On Intel Macs uvm starts a small macOS made from the Mac's own recovery system by
+direct kernel boot: no firmware, no boot loader, our own first process and a
+control agent over vsock. A command answers about 2.5 to 5.5 s after the VM's start
+on GitHub's Intel runners, which are VMs themselves.
+
+```yaml
+# uvm.yaml
+from: recovery               # this Mac's recovery; recovery:15 or recovery@sha256:HEX to pin one
+disk: 1GiB                   # size of the image's own layer
+layer:
+  path: [bin]                # folders of the layer put first on PATH
+provision:
+  - copy: { src: ./hello.sh, dst: bin/hello.sh }   # paths in the layer, /Volumes/uvmdata in the guest
+  - run: chmod 755 bin/hello.sh
+```
+
+```sh
+uvm build -t ghcr.io/ORG/hello:1 .     # the first build makes the base once (about 2 minutes, needs sudo)
+uvm run --rm ghcr.io/ORG/hello:1 -- hello.sh
+uvm run -d --name h ghcr.io/ORG/hello:1 && uvm cp ./in.txt h:/Volumes/uvmwork/in.txt
+uvm push --dry-run ghcr.io/ORG/hello:1  # lists every file that would leave this Mac
+uvm push ghcr.io/ORG/hello:1
+```
+
+- **No file of Apple's leaves your Mac.** An image holds only its own layers and the
+  name and SHA-256 of the Apple recovery it needs. Each Mac makes the base itself from
+  its Recovery volume. `uvm push` lists every file it would upload and refuses a
+  layer that holds a file of the base's (by contents or path) or anything under
+  `System/Library` or `dyld`. At the end of a build zeros are written over a layer's
+  free space, so nothing a step deleted is left in it.
+- The image's layers are read-only in a VM. Each VM gets its own empty writable disk,
+  `/Volumes/uvmwork`, fresh at every start.
+- Build steps run in the VM through the agent; every step's layer is cached.
+- Making the base needs `sudo` (it reads the Recovery volume); running a VM doesn't,
+  except with a network card (`NET=1`), which needs root for now.
+- For speed the guest runs with some of the stock kernel's security checks off. Code
+  signing checks are off by default: the kernel runs programs whatever their signature,
+  signed by a developer, ad hoc or not at all. `uvm run --code-signing-checks`, or
+  `code-signing-checks: true` in uvm.yaml for every start of an image and its build
+  steps, turns them back on; programs signed by a developer then also need Apple's
+  services in the image (`layer: {services: ...}`). System Integrity Protection, Apple's
+  own signature on the shared library cache and a few others have no switch yet. Every
+  check is in [docs/boot-decisions.md](docs/boot-decisions.md), "Protections that are off by default".
+
 ## Registries
 
 References always include the registry (`ghcr.io/org/name:tag`); names
@@ -98,13 +162,18 @@ images (ghcr.io/cirruslabs/...) can be pulled too (experimental). Details:
 
 | | |
 |---|---|
-| `run`, `exec`, `shell`, `stop`, `rm`, `ls`, `ip`, `logs` | instances |
+| `run`, `exec`, `shell`, `cp`, `stop`, `kill`, `wait`, `rm`, `ls` (`ps`), `ip`, `logs` | instances |
 | `build`, `pull`, `push`, `images`, `tag`, `rmi`, `inspect`, `import` | images |
 | `login`, `logout`, `prune` | housekeeping |
 
 Exit codes: 0 ok, 1 failure, 2 usage, 3 not found, 4 name in use,
 75 macOS VM limit reached (Apple allows two macOS VMs per Mac). `uvm run`
 and `uvm exec` with a command exit with the command's status.
+
+The flags follow docker's where they mean the same: `run -d IMAGE -- COMMAND` runs
+the command in the background and `uvm logs [-f] [-n N] NAME` prints its output;
+`-e`, `--env-file`, `-w`, `-u`, `-t`, `-i` on `run` and `exec`; `exec -d`; `ps -a -q`;
+`images -q`; `stop -t SECONDS`; `rmi -f`; `wait NAME` prints the command's exit status.
 
 State lives in `~/Library/Application Support/macos-uvm` (`UVM_HOME` to move it).
 
@@ -121,3 +190,14 @@ Layout: `Sources/UVMCore` (store, manifests, OCI, agent protocol; portable),
 `Sources/UVMVirtualization` (VM lifecycle, install, build; macOS),
 `Sources/uvm` (CLI), `Sources/uvm-agent` (guest agent, vsock port 7070),
 `runner/` (uvm-runner, Go), `docs/` (design notes).
+
+[docs/credits.md](docs/credits.md) lists the open source and research that this
+project is built on or learned from.
+
+## Licence
+
+macos-uvm is licensed under the Apache License 2.0 (`LICENSE`). Parts adapted from other
+projects keep their own licences and notices: the VMM in `vmm/hv` (hyperkit, xhyve, bhyve), and the
+firmware and boot parts built from edk2, OpenCore, Lilu and VirtualSMC; Yams and the other libraries
+linked into `uvm` keep theirs too. `packaging/licenses/NOTICE.md` lists each one, `REUSE.toml` names every file that
+isn't Apache-2.0, and the PKG installs their texts.

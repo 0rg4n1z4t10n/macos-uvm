@@ -27,6 +27,13 @@ public enum ControlSocket {
         return readLine(fd: fd) ?? ""
     }
 
+    /// The VM's published ports, with the host ports that were chosen for 0.
+    public static func publishedPorts(_ path: String) throws -> [PublishedPort] {
+        let line = try command(path, "PORTS")
+        guard line == "OK" || line.hasPrefix("OK ") else { throw UVMError("the backend doesn't say which ports it published: \(line)") }
+        return try line.dropFirst(2).split(separator: " ").flatMap { try PublishedPort.parse(String($0)) }
+    }
+
     /// Opens an agent connection through the control socket.
     public static func openAgent(_ path: String) throws -> FrameChannel {
         let fd = try UnixSocket.connect(path: path)
@@ -57,6 +64,54 @@ public enum AgentClient {
     public static func shutdown(_ channel: FrameChannel) throws {
         try channel.send(Frame.json(.request, AgentProtocol.Request(op: .shutdown)))
         _ = try? channel.receive()
+    }
+
+    /// Writes a file in the guest from `source` (read until end of file). The file appears only once complete.
+    @discardableResult
+    public static func put(_ channel: FrameChannel, path: String, mode: UInt16 = 0o644, user: String? = nil,
+                           from source: Int32) throws -> UInt64 {
+        do {
+            try channel.send(Frame.json(.request, AgentProtocol.Request(op: .put, user: user, path: path, mode: mode)))
+            while let data = try FD.read(source, max: 1024 * 1024) {
+                try channel.send(Frame(.stdin, data))
+            }
+            try channel.send(Frame(.stdinClose))
+        } catch {
+            if let reply = try? channel.receive(), reply.type == .error {
+                throw UVMError(String(decoding: reply.payload, as: UTF8.self), tag: "agent")
+            }
+            throw error
+        }
+        guard let reply = try channel.receive() else { throw UVMError("agent closed the connection", tag: "agent") }
+        if reply.type == .error { throw UVMError(String(decoding: reply.payload, as: UTF8.self), tag: "agent") }
+        guard reply.type == .response else { throw UVMError("unexpected agent reply to put", tag: "agent") }
+        return try reply.decode(AgentProtocol.PutResult.self).bytes
+    }
+
+    /// Reads a file from the guest, handing its contents to `sink` in order.
+    @discardableResult
+    public static func get(_ channel: FrameChannel, path: String, to sink: (Data) throws -> Void) throws -> AgentProtocol.FileInfo {
+        try channel.send(Frame.json(.request, AgentProtocol.Request(op: .get, path: path)))
+        guard let first = try channel.receive() else { throw UVMError("agent closed the connection", tag: "agent") }
+        if first.type == .error { throw UVMError(String(decoding: first.payload, as: UTF8.self), tag: "agent") }
+        guard first.type == .response else { throw UVMError("unexpected agent reply to get", tag: "agent") }
+        let info = try first.decode(AgentProtocol.FileInfo.self)
+        var received: UInt64 = 0
+        while let frame = try channel.receive() {
+            switch frame.type {
+            case .stdout:
+                received += UInt64(frame.payload.count)
+                try sink(frame.payload)
+            case .exit:
+                guard received == info.size else {
+                    throw UVMError("\(path) changed while it was read (\(received) of \(info.size) bytes)", tag: "agent")
+                }
+                return info
+            case .error: throw UVMError(String(decoding: frame.payload, as: UTF8.self), tag: "agent")
+            default: break
+            }
+        }
+        throw UVMError("agent connection closed before \(path) was read", tag: "agent")
     }
 
     public struct IO {

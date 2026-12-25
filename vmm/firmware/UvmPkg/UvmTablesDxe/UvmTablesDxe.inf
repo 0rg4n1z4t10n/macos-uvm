@@ -1,0 +1,40 @@
+## @file
+# Hands the VMM's ACPI and SMBIOS tables to the operating system.
+#
+# SPDX-License-Identifier: Apache-2.0
+##
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = UvmTablesDxe
+  FILE_GUID      = 9c8d5b02-5a5f-4a0b-8d7c-6a3f0d1f2c02
+  MODULE_TYPE    = DXE_DRIVER
+  VERSION_STRING = 1.0
+  ENTRY_POINT    = UvmTablesEntry
+
+[Sources]
+  UvmTablesDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  UvmPkg/UvmPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+
+
+[Guids]
+  gEfiAcpi10TableGuid
+  gEfiAcpi20TableGuid
+  gEfiSmbiosTableGuid
+
+[Pcd]
+
+
+[Depex]
+  TRUE

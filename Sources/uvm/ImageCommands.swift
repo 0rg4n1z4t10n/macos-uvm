@@ -17,10 +17,15 @@ enum ImageOps {
             image = local
         } else {
             let staging = try store.paths.makeTemporaryDirectory(prefix: "pull")
+            #if canImport(Darwin)
+            let waitForWorkDisk = DirectBootSession.workDiskTemplateInBackground()
+            defer { waitForWorkDisk() }
+            #endif
             do {
                 let transfer = ImageTransfer()
                 _ = try await transfer.pull(manifest: manifest, digest: digest, client: client, into: staging,
                                             progress: quiet ? nil : Console.progress("pull"))
+                try await RecoveryBase.materialize(store: store, bundle: VMBundle(url: staging), quiet: quiet)
                 image = try store.commitImage(from: staging, as: remote,
                                               meta: ImageMeta(reference: remote.description, manifestDigest: digest, source: remote.description))
             } catch {
@@ -50,6 +55,7 @@ struct Push: AsyncParsableCommand {
 
     @Option(name: .long, help: "Additional tags to point at the same manifest.") var tag: [String] = []
     @Option(name: .long, help: "Parallel uploads.") var concurrency: Int = 4
+    @Flag(name: .long, help: "Run the checks and list what would be uploaded, without uploading.") var dryRun = false
     @Argument(help: "Local image.") var image: String
     @Argument(help: "Remote reference (default: the local name).") var target: String?
 
@@ -57,7 +63,32 @@ struct Push: AsyncParsableCommand {
         let store = try openStore()
         let ref = try ImageReference(parsing: image)
         let local = try store.image(ref)
-        let remote = try ImageReference(parsing: target ?? image).requireRemote()
+        let remote = try ImageReference(parsing: target ?? image)
+        if !dryRun { _ = try remote.requireRemote() }
+        let config = try local.bundle.config()
+        if let base = config.base {
+            try PushPolicy.check(base: base)
+            let sources = local.bundle.bootDirectory.appendingPathComponent("sources.sha256")
+            var baseFiles = FileManager.default.fileExists(atPath: sources.path) ? try PushPolicy.baseFiles(sources) : [:]
+            var basePaths: Set<String> = []
+            let layers = try config.disks.map { ($0, try DiskContents.list(local.bundle.diskURL(named: $0.name))) }
+            if base.kind == BaseImage.hostFiles {
+                (baseFiles, basePaths) = try HostBase.files(of: local.bundle.diskURL, layerSizes: Set(layers.flatMap { $0.1.map(\.size) }))
+                Console.info("base: \(base.reference) (each Mac with build \(base.osBuild ?? "?") makes it from its own macOS; not pushed)")
+            } else {
+                Console.info("base: \(base.reference) (each Mac makes it from Apple's file; not pushed)")
+            }
+            Console.info("layer files (no file of the base's, nothing under System/Library or dyld):")
+            for (disk, entries) in layers {
+                try PushPolicy.checkLayer(name: disk.name, files: entries.map { ($0.path, $0.sha256) }, baseFiles: baseFiles, basePaths: basePaths)
+                Console.info("disk \(disk.name): \(entries.count) files")
+                for e in entries { Console.info("  \(e.path) (\(e.size) bytes, sha256 \(e.sha256.prefix(12)))") }
+            }
+        }
+        if dryRun {
+            Console.info("dry run: nothing uploaded")
+            return
+        }
         let start = Date()
         let digest = try await ImageTransfer(concurrency: max(1, concurrency))
             .push(bundle: local.bundle, to: remote, extraTags: tag, progress: Console.progress("push"))
@@ -86,9 +117,14 @@ struct Images: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "List local images.")
 
     @Option(name: .long, help: "table or json.") var format: OutputFormat = .table
+    @Flag(name: [.customShort("q"), .long], help: "Only print references.") var quiet = false
 
     func run() async throws {
         let store = try openStore()
+        if quiet {
+            for img in store.images() { Console.output(img.reference.description) }
+            return
+        }
         let rows = store.images().map { img in
             ImageRow(reference: img.reference.description, digest: img.meta.manifestDigest, created: iso(img.meta.created),
                      os_version: img.config.osVersion, cpus: img.config.cpuCount, memory_bytes: img.config.memorySize,
@@ -117,11 +153,18 @@ struct Tag: AsyncParsableCommand {
 
 struct RemoveImage: AsyncParsableCommand {
     static let configuration = CommandConfiguration(commandName: "rmi", abstract: "Delete local images.")
+    @Flag(name: [.customShort("f"), .long], help: "Ignore images that are missing.") var force = false
     @Argument var images: [String]
 
     func run() async throws {
         let store = try openStore()
-        for image in images { try store.removeImage(try ImageReference(parsing: image)) }
+        for image in images {
+            do {
+                try store.removeImage(try ImageReference(parsing: image))
+            } catch let e as UVMError where e.code == .notFound && force {
+                continue
+            }
+        }
     }
 }
 
@@ -163,8 +206,9 @@ struct Build: AsyncParsableCommand {
     @Argument(help: "Context directory (default: current directory).") var context: String = "."
 
     func run() async throws {
-        try requireMacOS()
-        #if os(macOS) && arch(arm64)
+        #if !os(macOS)
+        throw UVMError("building images needs macOS")
+        #endif
         let store = try openStore()
         var dir = URL(fileURLWithPath: (context as NSString).expandingTildeInPath).standardizedFileURL
         if let example {
@@ -184,6 +228,26 @@ struct Build: AsyncParsableCommand {
         var manifest = try BuildManifest.load(from: manifestURL)
         if file != nil, context != "." { manifest.baseDirectory = dir }
         let target = try ImageReference(parsing: tag)
+        if !manifest.run.isEmpty {
+            Console.info("ports and volumes of \(manifestURL.lastPathComponent) are for \(target) on this Mac only; they are never pushed")
+        }
+        var ownBase = false
+        switch manifest.source {
+        case .recovery, .host: ownBase = true
+        default: break
+        }
+        if ownBase {
+            let builder = await RecoveryBuilder(store: store, manifest: manifest, log: { Console.info($0) })
+            await MainActor.run { builder.useCache = !noCache }
+            let image = try await builder.build(tag: target)
+            Console.output(image.reference.description)
+            if push {
+                var p = try Push.parse([target.description])
+                try await p.run()
+            }
+            return
+        }
+        #if os(macOS) && arch(arm64)
         let builder = await ImageBuilder(store: store, manifest: manifest, log: { Console.info($0) }) { ref in
             try await ImageOps.pull(store: store, ref: ref, quiet: false)
         }
@@ -194,6 +258,8 @@ struct Build: AsyncParsableCommand {
             var p = try Push.parse([target.description])
             try await p.run()
         }
+        #else
+        throw UVMError.usage("this manifest builds on Apple silicon Macs; on Intel Macs use `from: recovery` or `from: host`")
         #endif
     }
 }

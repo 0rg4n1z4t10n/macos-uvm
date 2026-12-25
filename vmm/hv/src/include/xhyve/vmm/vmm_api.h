@@ -28,6 +28,7 @@
 
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
 #include <sys/time.h>
 #include <xhyve/support/cpuset.h>
@@ -46,6 +47,7 @@ enum vm_mmap_style {
 };
 
 void xh_hv_pause(int pause);
+bool xh_hv_pause_quiet(int ms);
 int xh_vm_create(void);
 void xh_vm_destroy(void);
 int xh_vcpu_create(int vcpu);
@@ -108,6 +110,7 @@ int xh_vcpu_reset(int vcpu);
 int xh_vm_active_cpus(cpuset_t *cpus);
 int xh_vm_suspended_cpus(cpuset_t *cpus);
 int xh_vm_activate_cpu(int vcpu);
+void xh_vm_deactivate_cpu(int vcpu);
 int xh_vm_restart_instruction(int vcpu);
 int xh_vm_emulate_instruction(int vcpu, uint64_t gpa, struct vie *vie,
 	struct vm_guest_paging *paging, mem_region_read_t memread,

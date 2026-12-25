@@ -60,6 +60,7 @@
 #include <errno.h>
 
 #include <xhyve/acpi.h>
+#include <xhyve/applesmc.h>
 #include <xhyve/pci_emul.h>
 #include <xhyve/support/misc.h>
 #include <xhyve/vmm/vmm_api.h>
@@ -1051,8 +1052,8 @@ acpitbl_build_dsdt(void)
 		0x01, 0x01, 0x47, 0x01, 0x00, 0x04, 0x00, 0x04,
 		0x01, 0x08, 0x47, 0x01, 0xb2, 0x00, 0xb2, 0x00,
 		0x01, 0x01, 0x47, 0x01, 0x84, 0x00, 0x84, 0x00,
-		0x01, 0x01, 0x47, 0x01, 0x72, 0x00, 0x72, 0x00,
-		0x01, 0x06, 0x79, 0x00, 0x5b, 0x82, 0x2c, 0x43,
+		0x01, 0x01, 0x47, 0x01, 0x80, 0x00, 0x80, 0x00,
+		0x01, 0x01, 0x79, 0x00, 0x5b, 0x82, 0x2c, 0x43,
 		0x4f, 0x4d, 0x31, 0x08, 0x5f, 0x48, 0x49, 0x44,
 		0x0c, 0x41, 0xd0, 0x05, 0x01, 0x08, 0x5f, 0x55,
 		0x49, 0x44, 0x0a, 0x01, 0x08, 0x5f, 0x43, 0x52,
@@ -1068,7 +1069,7 @@ acpitbl_build_dsdt(void)
 		0x5f, 0x48, 0x49, 0x44, 0x0c, 0x41, 0xd0, 0x0b,
 		0x00, 0x08, 0x5f, 0x43, 0x52, 0x53, 0x11, 0x10,
 		0x0a, 0x0d, 0x47, 0x01, 0x70, 0x00, 0x70, 0x00,
-		0x01, 0x02, 0x22, 0x00, 0x01, 0x79, 0x00, 0x5b,
+		0x01, 0x08, 0x22, 0x00, 0x01, 0x79, 0x00, 0x5b,
 		0x82, 0x2b, 0x50, 0x49, 0x43, 0x5f, 0x08, 0x5f,
 		0x48, 0x49, 0x44, 0x0b, 0x41, 0xd0, 0x08, 0x5f,
 		0x43, 0x52, 0x53, 0x11, 0x18, 0x0a, 0x15, 0x47,
@@ -1094,9 +1095,20 @@ acpitbl_build_dsdt(void)
 	memcpy(dsdt, dsdt_tmpl, 2604);
 
 	pci_write_dsdt();
+	for (uint8_t *d = dsdt; d + 5 <= (uint8_t *)dsdt + sizeof(dsdt_tmpl); d++)
+		if (d[0] == 0xa4 && (memcmp(d + 1, "APRT", 4) == 0 || memcmp(d + 1, "PPRT", 4) == 0))
+			d[4] = '2';
+
+	/* UVM_VMM_SMALL_RTC=1: the clock without its second 128 bytes, which only OpenCore's VirtualSMC needs. */
+	static const uint8_t rtc_ports[] = {0x47, 0x01, 0x70, 0x00, 0x70, 0x00, 0x01, 0x08};
+	const char *small = getenv("UVM_VMM_SMALL_RTC");
+	for (size_t i = 0; small != NULL && *small == '1' && i + sizeof(rtc_ports) <= sizeof(dsdt_tmpl); i++)
+		if (memcmp((uint8_t *)dsdt + i, rtc_ports, sizeof(rtc_ports)) == 0)
+			acpitbl_write8(dsdt, i + 7, 2);
 
 	/* write checksum */
-	acpitbl_write8(dsdt, 0x9, acpitbl_checksum(dsdt, 2604));
+	acpitbl_write8(dsdt, 0x9, 0);
+	acpitbl_write8(dsdt, 0x9, acpitbl_checksum(dsdt, *(uint32_t *)(dsdt + 4)));
 }
 
 /*
@@ -1104,6 +1116,71 @@ acpitbl_build_dsdt(void)
  * starts only CPUs it finds as ACPI Processor objects:
  * Scope (\_SB) { Processor (CPnn, nn, 0, 0) {} ... }, one per MADT entry.
  */
+static size_t
+pkglength(uint8_t *p, size_t inner)
+{
+	if (inner + 1 < 64) {
+		p[0] = (uint8_t)(inner + 1);
+		return (1);
+	}
+	p[0] = (uint8_t)(0x40 | ((inner + 2) & 0x0f));
+	p[1] = (uint8_t)((inner + 2) >> 4);
+	return (2);
+}
+
+/*
+ * The DSDT routes INTA of slots 1 to 8 only, so a device in slot 9 or higher got no interrupt, and macOS never finished its
+ * driver (a third disk stayed "!registered"). Scope (\_SB.PC00) { Name (APR2, Package () { slots 1 to 30 }) Name (PPR2, ...) },
+ * with slot N's INTA on GSI 16 + (N - 1) % 8 and link LNKA + (N - 1) % 8 as pci_lintr_route() gives it; the DSDT's _PRT
+ * returns these instead of APRT and PPRT.
+ */
+#define ROUTED_SLOTS 30
+
+static size_t
+acpitbl_routes(uint8_t *t)
+{
+	static uint8_t body[2 * (4 + ROUTED_SLOTS * 29) + 16];
+	uint8_t pkg[ROUTED_SLOTS * 29];
+	size_t n = 0, k, m;
+
+	for (int which = 0; which < 2; which++) {
+		m = 0;
+		for (int slot = 1; slot <= ROUTED_SLOTS; slot++) {
+			uint8_t e[32];
+			size_t c = 0;
+			uint32_t addr = ((uint32_t)slot << 16) | 0xffff;
+
+			e[c++] = 0x04;
+			e[c++] = 0x0c;
+			memcpy(e + c, &addr, 4), c += 4;
+			e[c++] = 0x00;
+			if (which == 0) {
+				e[c++] = 0x00;
+				e[c++] = 0x0a;
+				e[c++] = (uint8_t)(16 + (slot - 1) % 8);
+			} else {
+				memcpy(e + c, "\\\x2f\x04_SB_PC00ISA_LNK", 18), c += 18;
+				e[c++] = (uint8_t)('A' + (slot - 1) % 8);
+				e[c++] = 0x00;
+			}
+			pkg[m++] = 0x12;
+			m += pkglength(pkg + m, c);
+			memcpy(pkg + m, e, c), m += c;
+		}
+		body[n++] = 0x08;
+		memcpy(body + n, which == 0 ? "APR2" : "PPR2", 4), n += 4;
+		body[n++] = 0x12;
+		n += pkglength(body + n, 1 + m);
+		body[n++] = ROUTED_SLOTS;
+		memcpy(body + n, pkg, m), n += m;
+	}
+	t[0] = 0x10;
+	k = 1 + pkglength(t + 1, 10 + n);
+	memcpy(t + k, "\\\x2e_SB_PC00", 10), k += 10;
+	memcpy(t + k, body, n);
+	return (k + n);
+}
+
 static void
 acpitbl_build_ssdt(void)
 {
@@ -1113,8 +1190,20 @@ acpitbl_build_ssdt(void)
 
 	memcpy(t, "SSDT\0\0\0\0\x02\0UVM   UVMCPUS \x01\0\0\0UVM \x01\0\0\0", 36);
 	scope = t + 36;
+	/*
+	 * Device (SMC) { Name (_HID, EisaId ("APP0001")) Name (_CID, "smc-napa")
+	 *   Name (_STA, 0x0B) Name (_CRS, ResourceTemplate () {
+	 *   IO (Decode16, 0x300, 0x300, 1, 0x20) IRQNoFlags () {6} }) }
+	 * for applesmc.c.
+	 */
+	static const uint8_t smc_dev[61] = { 0x5b, 0x82, 0x3b, 0x53, 0x4d, 0x43, 0x5f, 0x08, 0x5f, 0x48, 0x49, 0x44, 0x0c, 0x06, 0x10, 0x00, 0x01, 0x08, 0x5f, 0x43, 0x49, 0x44, 0x0d, 0x73, 0x6d, 0x63, 0x2d, 0x6e, 0x61, 0x70, 0x61, 0x00, 0x08, 0x5f, 0x53, 0x54, 0x41, 0x0a, 0x0b, 0x08, 0x5f, 0x43, 0x52, 0x53, 0x11, 0x10, 0x0a, 0x0d, 0x47, 0x01, 0x00, 0x03, 0x00, 0x03, 0x01, 0x20, 0x22, 0x40, 0x00, 0x79, 0x00 };
 	/* each Processor: 5B 83 PkgLength(1) NameSeg(4) ProcID(1) PblkAddr(4) PblkLen(1) */
-	body = 5 + (size_t)acpi_ncpu * 13;
+	/* UVM_VMM_SMC=1: OpenCore's VirtualSMC would clash with a second SMC */
+	const char *e = getenv("UVM_VMM_SMC");
+	size_t smc_len = (e && strcmp(e, "1") == 0) ? sizeof smc_dev : 0;
+	if (smc_len != 0 && getenv("UVM_VMM_SMC_LATE") == NULL)
+		applesmc_load();
+	body = 5 + (size_t)acpi_ncpu * 13 + smc_len;
 	scope[0] = 0x10;	/* ScopeOp */
 	scope[1] = (uint8_t)(0x40 | ((body + 2) & 0x0f));	/* 2-byte PkgLength */
 	scope[2] = (uint8_t)((body + 2) >> 4);
@@ -1128,7 +1217,9 @@ acpitbl_build_ssdt(void)
 		p[7] = (uint8_t)i;
 		memset(p + 8, 0, 5);
 	}
+	memcpy(scope + 8 + 13 * acpi_ncpu, smc_dev, smc_len);
 	len = 36 + 3 + body;
+	len += acpitbl_routes(t + len);
 	acpitbl_write32(t, 4, (uint32_t)len);
 	acpitbl_write8(t, 9, acpitbl_checksum(t, len));
 }

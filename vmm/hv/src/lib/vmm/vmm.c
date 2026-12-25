@@ -28,6 +28,7 @@
  */
 
 #include <stdint.h>
+#include <unistd.h>
 #include <stdbool.h>
 #include <string.h>
 #include <errno.h>
@@ -71,7 +72,6 @@ struct vcpu {
 	pthread_mutex_t lock; /* (o) protects 'state' */
 	pthread_mutex_t state_sleep_mtx;
 	pthread_cond_t state_sleep_cnd;
-	pthread_mutex_t vcpu_sleep_mtx;
 	pthread_cond_t vcpu_sleep_cnd;
 	enum vcpu_state state; /* (o) vcpu state */
 	struct vlapic *vlapic; /* (i) APIC device model */
@@ -87,6 +87,7 @@ struct vcpu {
 	void *stats; /* (a,i) statistics */
 	struct vm_exit exitinfo; /* (x) exit reason and collateral */
 	uint64_t nextrip; /* (x) next instruction to execute */
+	volatile bool parked; /* waits in vm_check_for_unpause */
 };
 
 #define vcpu_lock_init(v) xpthread_mutex_init(&(v)->lock)
@@ -207,7 +208,6 @@ vcpu_init(struct vm *vm, int vcpu_id, bool create)
 		vcpu_lock_init(vcpu);
 		pthread_mutex_init(&vcpu->state_sleep_mtx, NULL);
 		pthread_cond_init(&vcpu->state_sleep_cnd, NULL);
-		pthread_mutex_init(&vcpu->vcpu_sleep_mtx, NULL);
 		pthread_cond_init(&vcpu->vcpu_sleep_cnd, NULL);
 		vcpu->state = VCPU_IDLE;
 		vcpu->stats = vmm_stat_alloc();
@@ -377,6 +377,33 @@ vm_signal_pause(struct vm *vm, bool pause) {
 }
 
 
+/* Waits up to MS until every processor of a paused VM waits for the resume or sleeps in HLT, so none can still hand a device a request; false if one doesn't. */
+bool
+vm_pause_quiet(struct vm *vm, int ms)
+{
+	for (int t = 0; t <= ms; t++) {
+		bool quiet = true;
+
+		for (int i = 0; i < VM_MAXCPU; i++) {
+			struct vcpu *v = &vm->vcpu[i];
+
+			if (!CPU_ISSET(((unsigned) i), &vm->active_cpus))
+				continue;
+			vcpu_lock(v);
+			if (!v->parked && v->state != VCPU_SLEEPING) {
+				quiet = false;
+				if (v->state == VCPU_RUNNING)
+					VCPU_INTERRUPT(i);
+			}
+			vcpu_unlock(v);
+		}
+		if (quiet)
+			return (true);
+		usleep(1000);
+	}
+	return (false);
+}
+
 static bool vm_is_paused(struct vm *vm) {
 	return atomic_load_acq_int(&vm->hv_is_paused) == TRUE;
 }
@@ -398,11 +425,13 @@ vm_check_for_unpause(struct vm *vm, int vcpuid) {
 
 			// Wait for signal
 			fprintf(stderr, "vcpu %d waiting for signal to resume\n", vcpuid);
+			vm->vcpu[vcpuid].parked = true;
 			do {
 				if (pthread_cond_wait(&vm->hv_pause_cnd, &vm->hv_pause_mtx) != 0) {
 					xhyve_abort("pthread_cond_wait failed");
 				}
 			} while (vm_is_paused(vm));
+			vm->vcpu[vcpuid].parked = false;
 			fprintf(stderr, "vcpu %d received signal, resuming\n", vcpuid);
 
 			vm_mem_unprotect(vm);
@@ -908,12 +937,8 @@ vm_handle_hlt(struct vm *vm, int vcpuid, bool intr_disabled)
 		 * XXX msleep_spin() cannot be interrupted by signals so
 		 * wake up periodically to check pending signals.
 		 */
-		pthread_mutex_lock(&vcpu->vcpu_sleep_mtx);
-		vcpu_unlock(vcpu);
 		pthread_cond_timedwait_relative_np(&vcpu->vcpu_sleep_cnd,
-			&vcpu->vcpu_sleep_mtx, &ts);
-		vcpu_lock(vcpu);
-		pthread_mutex_unlock(&vcpu->vcpu_sleep_mtx);
+			&vcpu->lock, &ts);
 		//msleep_spin(vcpu, &vcpu->mtx, wmesg, hz);
 		vcpu_require_state_locked(vcpu, VCPU_FROZEN);
 		//vmm_stat_incr(vm, vcpuid, VCPU_IDLE_TICKS, ticks - t);
@@ -1041,12 +1066,8 @@ vm_handle_suspend(struct vm *vm, int vcpuid, bool *retu)
 			VCPU_CTR0(vm, vcpuid, "Sleeping during suspend");
 			vcpu_require_state_locked(vcpu, VCPU_SLEEPING);
 
-			pthread_mutex_lock(&vcpu->vcpu_sleep_mtx);
-			vcpu_unlock(vcpu);
 			pthread_cond_timedwait_relative_np(&vcpu->vcpu_sleep_cnd,
-				&vcpu->vcpu_sleep_mtx, &ts);
-			vcpu_lock(vcpu);
-			pthread_mutex_unlock(&vcpu->vcpu_sleep_mtx);
+				&vcpu->lock, &ts);
 			//msleep_spin(vcpu, &vcpu->mtx, "vmsusp", hz);
 
 			vcpu_require_state_locked(vcpu, VCPU_FROZEN);
@@ -1725,6 +1746,12 @@ vm_activate_cpu(struct vm *vm, int vcpuid)
 	VCPU_CTR0(vm, vcpuid, "activated");
 	CPU_SET_ATOMIC(((unsigned) vcpuid), &vm->active_cpus);
 	return (0);
+}
+
+void
+vm_deactivate_cpu(struct vm *vm, int vcpuid)
+{
+	CPU_CLR_ATOMIC(((unsigned) vcpuid), &vm->active_cpus);
 }
 
 cpuset_t

@@ -24,6 +24,10 @@ public enum Annotation {
     public static let chunkSize = "dev.uvm.disk.chunk.uncompressed-size"
     public static let chunkDigest = "dev.uvm.disk.chunk.uncompressed-digest"
     public static let diskSize = "dev.uvm.disk.size"
+    /// On a disk chunk: the disk in config.disks it belongs to; absent means disk.img.
+    public static let diskName = "dev.uvm.disk.name"
+    /// On the manifest of an image whose disk.img each Mac makes for itself: BaseImage.reference.
+    public static let base = "dev.uvm.base"
     public static let created = "org.opencontainers.image.created"
     public static let tartUncompressedSize = "org.cirruslabs.tart.uncompressed-size"
     public static let tartUncompressedDisk = "org.cirruslabs.tart.uncompressed-disk-size"

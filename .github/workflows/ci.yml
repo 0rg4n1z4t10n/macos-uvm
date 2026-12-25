@@ -7,9 +7,23 @@ on:
     paths-ignore: [.github/workflows/vmm.yml, docs/**, '**/*.md']
   pull_request:
     paths-ignore: [.github/workflows/vmm.yml, docs/**, '**/*.md']
+  workflow_dispatch:
+    inputs:
+      vm:
+        description: Also boot VMs (build, run, cp and stop on the recovery base)
+        type: boolean
+        default: false
+      push:
+        description: With vm, push the image to GHCR and pull it back even when nothing that needs it changed since the last release
+        type: boolean
+        default: false
+      plain:
+        description: With vm, also run the plain Intel image test
+        type: boolean
+        default: false
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:
@@ -20,15 +34,76 @@ env:
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
 
 jobs:
+  changes:
+    name: Does this change need a Mac
+    # Macs are shared with the boot work: the work branch asks for one only when started by hand.
+    runs-on: ubuntu-latest
+    outputs:
+      mac: ${{ steps.diff.outputs.mac }}
+      released: ${{ steps.diff.outputs.released }}
+      round_trip: ${{ steps.diff.outputs.round_trip }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          from=${BASE:-$BEFORE}
+          echo "round_trip=$(scripts/round-trip-kind.sh)" >> "$GITHUB_OUTPUT"
+          # release.yml builds, tests and checks the PKG of a new version on an Intel Mac itself.
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/master ] && ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$(tr -d ' \n' < VERSION)" --silent 2> /dev/null; then
+            echo released=false >> "$GITHUB_OUTPUT"
+          else
+            echo released=true >> "$GITHUB_OUTPUT"
+          fi
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then echo mac=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" != refs/heads/master ]; then echo mac=false >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$from" ] || ! git cat-file -e "$from^{commit}" 2>/dev/null; then
+            echo mac=true >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          files=$(git diff --name-only "$from" "$GITHUB_SHA")
+          echo "$files"
+          if echo "$files" | grep -v '^vmm/hv/linux-check/' |
+             grep -Eq '^(Sources|Tests|scripts|examples|vmm)/|^Package\.(swift|resolved)$|^\.github/workflows/(ci|firmware)\.yml$'; then
+            echo mac=true >> "$GITHUB_OUTPUT"
+          else
+            echo mac=false >> "$GITHUB_OUTPUT"
+          fi
+
+  check:
+    uses: ./.github/workflows/linux-checks.yml
+
   firmware:
     uses: ./.github/workflows/firmware.yml
+
+  pkg:
+    needs: firmware
+    uses: ./.github/workflows/linux-pkg.yml
+    permissions:
+      contents: read
+      actions: read
+
+  turn:
+    needs: changes
+    if: needs.changes.outputs.mac == 'true'
+    uses: ./.github/workflows/mac-turn.yml
+    permissions:
+      actions: write
+      contents: read
+    with:
+      stream: uvm
 
   macos:
     name: macOS build, tests and PKG
     # Hosted Intel Macs: builds and tests everything that doesn't need Apple
     # silicon, and builds the universal PKG. Apple silicon runners are often
     # short of capacity, so the arm64 job below is best effort.
-    needs: firmware
+    needs: [changes, check, firmware, pkg, turn]
+    if: needs.changes.outputs.mac == 'true' && needs.changes.outputs.released == 'true'
     runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
@@ -57,10 +132,18 @@ jobs:
           retention-days: 14
 
   vmm:
-    name: Installed PKG boots macOS recovery with uvm-vmm (Intel)
-    needs: macos
-    runs-on: macos-15-intel
-    timeout-minutes: 40
+    name: Installed PKG boots macOS recovery with uvm-vmm (Intel, ${{ matrix.os }})
+    needs: [changes, macos]
+    if: github.event_name == 'workflow_dispatch' && inputs.vm
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    permissions:
+      contents: write  # beacon.sh pushes logs to vmm-logs/<run>-vmm in case the runner hangs
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -74,15 +157,43 @@ jobs:
           git init -q osx-kvm && cd osx-kvm
           git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
           echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
-      - name: End-to-end
+      - name: Start log beacon
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p logs
+          nohup bash -c 'while sleep 10; do
+            for f in "$HOME/Library/Application Support/macos-uvm"/instances/*/vm.log "$HOME/Library/Application Support/macos-uvm"/tmp/*/console.log \
+                     "$HOME/Library/Application Support/macos-uvm"/instances/*/logs/*/* "$HOME/Library/Application Support/macos-uvm"/tmp/*/logs/*/* \
+                     "$HOME/Library/Application Support/macos-uvm"/cache/build-logs/last/*/* \
+                     /tmp/uvm-$(id -u)/*/serial.log /tmp/uvm-$(id -u)/*/events.jsonl /tmp/uvm-$(id -u)/*/uvm-start.log; do
+              [ -f "$f" ] && cp "$f" "logs/$(basename "$(dirname "$(dirname "$f")")")-$(basename "$(dirname "$f")")-$(basename "$f")"; done; done' >/dev/null 2>&1 &
+          GITHUB_JOB=vmm${{ matrix.os == 'macos-26-intel' && '-26' || '' }} nohup vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "logs/*" >/dev/null 2>&1 &
+      - name: Recovery base round trip (full when the VMM, base, layers or push/pull changed since the last release, else quick)
+        timeout-minutes: 30
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PUSH: ${{ (inputs.push || needs.changes.outputs.round_trip == 'full') && '1' || '0' }}
+          QUICK: ${{ (inputs.push || needs.changes.outputs.round_trip == 'full') && '0' || '1' }}
+          REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:ci-${{ github.run_id }}-${{ matrix.os }}
+        run: scripts/test-recovery.sh 2>&1 | tee recovery-test.txt; exit "${PIPESTATUS[0]}"
+      - name: Plain Intel image on uvm-vmm
+        if: always() && inputs.plain
+        timeout-minutes: 12
         run: scripts/test-vmm.sh 2>&1 | tee vmm-test.txt; exit "${PIPESTATUS[0]}"
+      - name: Final log beacon
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: GITHUB_JOB=vmm${{ matrix.os == 'macos-26-intel' && '-26' || '' }} ONCE=1 vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "logs/*"
       - if: always()
-        run: '{ echo "### uvm-vmm from the PKG"; echo "\`\`\`"; grep -E "PASS|FAIL|after|Darwin|launchd" vmm-test.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+        run: '{ echo "### uvm-vmm from the PKG"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|after|Darwin|launchd|kernel drivers|preparation" vmm-test.txt recovery-test.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
 
   macos-arm64:
     name: Apple silicon build and tests (best effort)
     # GitHub's hosted Apple silicon Macs have no nested virtualization, so
     # nothing here boots a VM; it compiles and tests the Virtualization code.
+    if: github.ref == 'refs/heads/master'
     runs-on: macos-15
     timeout-minutes: 60
     continue-on-error: true
@@ -90,6 +201,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: swift build --build-tests
       - run: swift test --skip-build
+      - run: UVM=.build/debug/uvm scripts/test-cli.sh
 
   linux:
     name: Portable core and registry round trip (Linux)
@@ -103,8 +215,12 @@ jobs:
       UVM_INSECURE_REGISTRIES: registry:5000
     steps:
       - uses: actions/checkout@v4
+      - run: apt-get update -qq && apt-get install -y -qq make curl python3 > /dev/null && make -C vmm/guest CC=clang build/agent-linux
       - run: swift build --build-tests
-      - run: swift test --skip-build
+      - run: UVM_GUEST_AGENT=$PWD/vmm/guest/build/agent-linux swift test --skip-build
+      - run: UVM=.build/debug/uvm scripts/test-cli.sh
+      - name: Published ports and shared folders, from the command line to the guest's agent
+        run: UVM_GUEST_AGENT=$PWD/vmm/guest/build/agent-linux scripts/test-ports.sh
 
   runner:
     name: uvm-runner

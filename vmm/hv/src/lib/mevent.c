@@ -33,6 +33,7 @@
 
 #include <assert.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -46,10 +47,9 @@
 
 #define	MEVENT_MAX	64
 
-#define	MEV_ADD		1
-#define	MEV_ENABLE	2
-#define	MEV_DISABLE	3
-#define	MEV_DEL_PENDING	4
+#define	MEV_ENABLE	1
+#define	MEV_DISABLE	2
+#define	MEV_DEL_PENDING	3
 
 extern char *vmname;
 
@@ -103,7 +103,7 @@ mevent_pipe_read(int fd, UNUSED enum ev_type type, UNUSED void *param)
 static void
 mevent_notify(void)
 {
-	char c;
+	char c = 0;
 
 	/*
 	 * If calling from outside the i/o thread, write a byte on the
@@ -142,14 +142,12 @@ mevent_kq_flags(struct mevent *mevp)
 	int ret;
 
 	switch (mevp->me_state) {
-	case MEV_ADD:
-		ret = EV_ADD;		/* implicitly enabled */
-		break;
+	/* EV_ADD changes an event that is already there. */
 	case MEV_ENABLE:
-		ret = EV_ENABLE;
+		ret = EV_ADD | EV_ENABLE;
 		break;
 	case MEV_DISABLE:
-		ret = EV_DISABLE;
+		ret = EV_ADD | EV_DISABLE;
 		break;
 	case MEV_DEL_PENDING:
 		ret = EV_DELETE;
@@ -283,7 +281,7 @@ mevent_add(int tfd, enum ev_type type,
 
 	LIST_INSERT_HEAD(&change_head, mevp, me_list);
 	mevp->me_cq = 1;
-	mevp->me_state = MEV_ADD;
+	mevp->me_state = MEV_ENABLE;
 	mevent_notify();
 
 exit:
@@ -295,19 +293,25 @@ exit:
 static int
 mevent_update(struct mevent *evp, int newstate)
 {
+	int error;
+
+	error = 0;
+
+	mevent_qlock();
+
 	/*
 	 * It's not possible to enable/disable a deleted event
 	 */
-	if (evp->me_state == MEV_DEL_PENDING)
-		return (EINVAL);
+	if (evp->me_state == MEV_DEL_PENDING) {
+		error = EINVAL;
+		goto done;
+	}
 
 	/*
 	 * No update needed if state isn't changing
 	 */
 	if (evp->me_state == newstate)
-		return (0);
-
-	mevent_qlock();
+		goto done;
 
 	evp->me_state = newstate;
 
@@ -321,9 +325,10 @@ mevent_update(struct mevent *evp, int newstate)
 		mevent_notify();
 	}
 
+done:
 	mevent_qunlock();
 
-	return (0);
+	return (error);
 }
 
 int
@@ -390,11 +395,11 @@ mevent_dispatch(void)
 	struct kevent changelist[MEVENT_MAX];
 	struct kevent eventlist[MEVENT_MAX];
 	struct mevent *pipev;
-	int mfd;
+	int pipefd[2];
+	int i, mfd;
 	int numev;
 	int ret;
 
-	mevent_tid = pthread_self();
 	mevent_set_name();
 
 	mfd = kqueue();
@@ -405,16 +410,22 @@ mevent_dispatch(void)
 	 * the blocking kqueue call to exit by writing to it. Set the
 	 * descriptor to non-blocking.
 	 */
-	ret = pipe(mevent_pipefd);
-	if (ret < 0) {
+	ret = pipe(pipefd);
+	if (ret < 0 || fcntl(pipefd[0], F_SETFL, O_NONBLOCK) < 0 ||
+	    fcntl(pipefd[1], F_SETFL, O_NONBLOCK) < 0) {
 		perror("pipe");
 		exit(1);
 	}
+	mevent_qlock();
+	mevent_tid = pthread_self();
+	mevent_pipefd[0] = pipefd[0];
+	mevent_pipefd[1] = pipefd[1];
+	mevent_qunlock();
 
 	/*
 	 * Add internal event handler for the pipe write fd
 	 */
-	pipev = mevent_add(mevent_pipefd[0], EVF_READ, mevent_pipe_read, NULL);
+	pipev = mevent_add(pipefd[0], EVF_READ, mevent_pipe_read, NULL);
 	assert(pipev != NULL);
 
 	for (;;) {
@@ -425,8 +436,12 @@ mevent_dispatch(void)
 		 * debug.
 		 */
 		numev = mevent_build(mfd, changelist);
-		if (numev) {
-			ret = kevent(mfd, changelist, numev, NULL, 0, NULL);
+		/*
+		 * One at a time: a change that fails, such as watching a
+		 * stdin that is /dev/null, would drop those after it.
+		 */
+		for (i = 0; i < numev; i++) {
+			ret = kevent(mfd, &changelist[i], 1, NULL, 0, NULL);
 			if (ret == -1) {
 				perror("Error return from kevent change");
 			}

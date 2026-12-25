@@ -1,0 +1,68 @@
+diff --git a/osfmk/x86_64/pmap.c b/osfmk/x86_64/pmap.c
+index 9807032..3648762 100644
+--- a/osfmk/x86_64/pmap.c
++++ b/osfmk/x86_64/pmap.c
+@@ -146,6 +146,7 @@
+ #include <libkern/kernel_mach_header.h>
+ 
+ #include <pexpert/i386/efi.h>
++#include <pexpert/device_tree.h>
+ #include <libkern/section_keywords.h>
+ #if MACH_ASSERT
+ int pmap_stats_assert = 1;
+@@ -794,6 +795,38 @@ KMEM_RANGE_REGISTER_DYNAMIC(pmap_struct, &pmap_struct_range, ^() {
+ 	return pmap_struct_size;
+ });
+ 
++/*
++ * A VMM that starts the kernel without firmware sets /chosen/uvm-fresh-memory to 1 when all
++ * free memory in the memory map it hands over reads as zero. Nothing gives back a page
++ * that it wrote to before pmap_init(). Boot arguments can't replace the property.
++ */
++static __startup_func bool
++pmap_memory_is_fresh(void)
++{
++	DTEntry chosen;
++	const uint32_t *value;
++	unsigned int size;
++
++	return SecureDTLookupEntry(NULL, "/chosen", &chosen) == kSuccess &&
++	       SecureDTGetProperty(chosen, "uvm-fresh-memory", (const void **)&value, &size) == kSuccess &&
++	       size == sizeof(*value) && *value == 1;
++}
++
++static __startup_func void
++pmap_check_fresh_memory(vm_offset_t addr, vm_map_size_t size, bool stated)
++{
++	uint64_t dirty = 0;
++
++	for (vm_offset_t page = addr; page < addr + size; page += PAGE_SIZE) {
++		if (!memcmp_zero_ptr_aligned((const void *)page, PAGE_SIZE)) {
++			continue;
++		}
++		dirty++;
++		bzero((void *)page, PAGE_SIZE);
++	}
++	printf("fresh_memory: %llu of %llu pages were not zero, hand-over says %s\n", dirty, size / PAGE_SIZE, stated ? "fresh" : "nothing");
++}
++
+ /*
+  *	Initialize the pmap module.
+  *	Called by vm_init, to initialize any structures that the pmap
+@@ -837,9 +870,15 @@ pmap_init(void)
+ 	    pmap_struct_size, VM_MAP_CREATE_NEVER_FAULTS,
+ 	    VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE, KMS_NOFAIL | KMS_PERMANENT,
+ 	    VM_KERN_MEMORY_PMAP).kmr_submap;
++	bool fresh = pmap_memory_is_fresh();
++	uint32_t fresh_memory = 1;
++	PE_parse_boot_argn("fresh_memory", &fresh_memory, sizeof(fresh_memory));
+ 	kmem_alloc(pmap_struct_map, &addr, pmap_struct_size,
+-	    KMA_NOFAIL | KMA_ZERO | KMA_KOBJECT | KMA_PERMANENT,
++	    KMA_NOFAIL | (fresh_memory == 2 || (fresh_memory && fresh) ? KMA_NONE : KMA_ZERO) | KMA_KOBJECT | KMA_PERMANENT,
+ 	    VM_KERN_MEMORY_PMAP);
++	if (fresh_memory == 2) {
++		pmap_check_fresh_memory(addr, pmap_struct_size, fresh);
++	}
+ 
+ 	vaddr = addr;
+ 	vsize = pmap_struct_size;
