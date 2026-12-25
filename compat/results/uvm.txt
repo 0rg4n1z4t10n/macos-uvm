@@ -1,3 +1,41 @@
-run 51795324648, 15.8.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+run 51795324732, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
-error: docs/releases/recovery-versions-draft.md: already exists in working directory
+PASS: uvm and its tests compile
+PASS: its tests of the version list
+	 Executed 7 tests, with 0 failures (0 unexpected) in 70.025 (70.029) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.049 (0.052) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 70.074 (70.081) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 70.074 (70.087) seconds
+11.0.1 (20B29): 652236311 bytes, 54 s
+PASS: the VMM compiles
+PASS: uvm-start compiles
+uvm: error: macos-version: uvm knows no download of macOS 15.3.7; the nearest that uvm can fetch from Apple: 15.0 (24A335), 15.8.5 (24H350); `recovery:15` is the newest, 15.8.5 (24H350). With its installer at hand: uvm recovery add "Install macOS ….app"
+PASS: a version that isn't there is refused with the nearest ones
+fetching the recovery system of macOS 15.0 (24A335) from Apple (1.2 GiB)
+making the recovery base (macOS 15.0 24A335, direct boot, needs sudo)
+base apple-recovery:15.0@sha256:9b2b75213c760462d73e1cc32f5303bae8992de4412f38b60127f70e2f5c8091 ready after 184.4 s
+booting the recovery VM (vmm)
+guest shell ready after 210.4 s (macOS 15.0)
+step 1: run sw_vers -buildVersion > /Volumes/uvmdata/built || cat /System/Library/CoreServices/SystemVersion.plist > /Volumes/uvmdata/built
+layer uvmdata made anew from its files
+built local/v15.0:latest in 227.2 s
+local/v15.0:latest
+INFO: build from recovery:15.0 took 228 s
+PASS: an image from: recovery:15.0
+INFO: recovery:15.0 runs macOS 15.0 24A335, 5 s
+PASS: a command in it, on the version asked for
+fetching the recovery system of macOS 11.0.1 (20B29) from Apple (622.0 MiB)
+making the recovery base (macOS 11.0.1 20B29, direct boot, needs sudo)
+uvm: error: bash /Users/runner/work/macos-uvm/macos-uvm/out/uvm/uvm-src/vmm/ci/mkbase.sh /Users/runner/work/macos-uvm/macos-uvm/out/uvm/home/cache/bases/work-20734 failed (status 1): hostfs: /Users/runner/work/macos-uvm/macos-uvm/out/uvm/home/cache/bases/work-20734/hfs.new/spec:20: no file /var/folders/sc/k_jj0cw97xl3c58x9snpn7480000gn/T/tmp.3b7oDfsAii/usr/bin/true
+INFO: build from recovery:11.0.1 took 84 s
+FAIL: an image from: recovery:11.0.1
+checking Apple's signature on BaseSystem.dmg
+macOS 11.0.1 (20B29) is there: from: recovery:20B29
+PASS: uvm recovery add with an installer (10 s)
+11.0.1   20B29    622.0 MiB  Apple  yes
+PASS: uvm recovery ls shows it
+checking Apple's signature on BaseSystem.dmg
+uvm: error: The file “SystemVersion.plist” couldn’t be opened because there is no such file.
+FAIL: the same inside InstallESD.dmg
+uvm: error: BaseSystem image chunk 2 of 63 does not match its chunklist SHA-256
+PASS: a changed one is refused
