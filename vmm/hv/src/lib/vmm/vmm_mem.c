@@ -34,6 +34,7 @@
 #include <pthread.h>
 #include <stdatomic.h>
 #include <sys/mman.h>
+#include <unistd.h>
 #include <Hypervisor/hv.h>
 #include <Hypervisor/hv_vmx.h>
 #include <xhyve/support/misc.h>
@@ -125,6 +126,8 @@ start_ahead(void)
 }
 
 #ifndef __linux__
+static pthread_mutex_t mapping = PTHREAD_MUTEX_INITIALIZER;
+
 static void
 make_block(struct ram *r, size_t n)
 {
@@ -150,8 +153,12 @@ make_block(struct ram *r, size_t n)
 			xhyve_abort("guest memory is gone\n");
 		if (got == KERN_SUCCESS && kept != NULL)
 			memcpy(hva, kept, LARGE_PAGE);
-		if (got == KERN_SUCCESS)
-			mapped = hv_vm_map(hva, r->gpa + r->first + n * LARGE_PAGE, LARGE_PAGE, EVERYTHING);
+		if (got == KERN_SUCCESS) {
+			pthread_mutex_lock(&mapping);
+			for (int i = 0; i < 1000 && (mapped = hv_vm_map(hva, r->gpa + r->first + n * LARGE_PAGE, LARGE_PAGE, EVERYTHING)) == HV_BUSY; i++)
+				usleep(10);
+			pthread_mutex_unlock(&mapping);
+		}
 		if (got == KERN_SUCCESS && mapped == HV_SUCCESS) {
 			atomic_fetch_add(large ? &made : &plain, 1);
 			break;

@@ -4,6 +4,7 @@
 #include <Hypervisor/hv.h>
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
+#include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -53,8 +54,25 @@ static hv_return_t map(const char *what, uint8_t *p, uint64_t shift, size_t size
 	return r;
 }
 
+static uint8_t *shared;
+
+static void *several(void *arg)
+{
+	uint64_t i = (uint64_t)(uintptr_t)arg;
+	unsigned bad = 0, last = 0;
+
+	for (uint64_t k = i; k < 64; k += 4) {
+		hv_return_t r = hv_vm_map(shared + k * MB / 2, 8192 * MB + k * MB / 2, MB / 2, ALL);
+		if (r != HV_SUCCESS)
+			bad++, last = (unsigned)r;
+	}
+	printf("thread %llu of 4, 16 pieces of 512 KB at the same time: %u refused, 0x%x\n", i, bad, last);
+	return NULL;
+}
+
 int main(void)
 {
+	pthread_t t[4];
 	uint8_t *p, *q, *plain = mmap(NULL, 32 * MB, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
 	mach_vm_address_t a = 0;
 	mach_vm_size_t size = 2 * MB;
@@ -98,6 +116,11 @@ int main(void)
 		if (kr == KERN_SUCCESS)
 			map("a block through a memory entry, 1 MB off", (uint8_t *)a, MB, 2 * MB, ALL);
 	}
+	shared = plain;
+	for (uintptr_t i = 0; i < 4; i++)
+		pthread_create(&t[i], NULL, several, (void *)i);
+	for (int i = 0; i < 4; i++)
+		pthread_join(t[i], NULL);
 	mlock(plain, 2 * MB);
 	map("plain, locked, 2 MB", plain, 0, 2 * MB, ALL);
 	printf("hv_vm_destroy 0x%x\n", (unsigned)hv_vm_destroy());
