@@ -18,6 +18,10 @@ cp "$a"/com.apple.dt.Xcode.plist /Library/Preferences/
 p=/Library/Apple/System/Library/Receipts; mkdir -p $p; cp -p "$a"/Receipts/* $p/
 [ -d "$a"/receipts-db ] && cp -p "$a"/receipts-db/* /var/db/receipts/
 while read -r p; do mkdir -p "$(dirname "$p")"; ln -sfn "${p#/Library/Apple}" "$p"; done < /usr/local/uvm/xcode-links
+# launchd_sim keeps the list of switched-off services outside the iPhone
+for d in /uvm/root/Library/Developer/CoreSimulator/Devices/*-*-*; do
+  [ -f /uvm/disabled.plist ] && t=/private/var/tmp/com.apple.CoreSimulator.SimDevice.${d##*/} && mkdir -p "$t" && cp /uvm/disabled.plist "$t/"
+done
 # xpcroleaccountd refuses another mode, and then Xcode's dtarbiter, which every test needs, never starts
 a=/private/var/db/com.apple.xpc.roleaccountd.staging; mkdir -p $a; chown 0:0 $a; chmod 700 $a
 DevToolsSecurity -enable 2>&1 | tail -1

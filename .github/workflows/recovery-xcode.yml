@@ -1,8 +1,7 @@
 name: Xcode in macOS Recovery
 
 # Experiments of recovery-xcode/: Xcode inside macOS Recovery, booted in uvm-vmm.
-# A push to recovery-xcode/ci/start starts one session, which waits on Linux until no
-# boot job and no other resumed stream needs a Mac, and gives way if one comes first.
+# A push to recovery-xcode/ci/start starts one session on one Mac.
 on:
   push:
     branches: [claude/recovery-xcode-uhz9gc]
@@ -18,7 +17,7 @@ concurrency:
 
 env:
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
-  VMM_REF: 9b694a008b2cc5d73c0ad680fe4c2baff3c8239d
+  VMM_REF: 242f74c4c12bc4dc47d824cd76785d44f9dafb1f
 
 jobs:
   check:
@@ -34,37 +33,9 @@ jobs:
           ref: ${{ env.VMM_REF }}
       - run: vmm/ci/check.sh --strict vmm/hv/Makefile
 
-  turn:
-    name: Wait for our turn
-    needs: [check, vmm]
-    runs-on: ubuntu-latest
-    timeout-minutes: 350
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - run: recovery-xcode/ci/turn.sh
-        env:
-          GH_TOKEN: ${{ github.token }}
-
-  yield:
-    name: Give way while we wait
-    needs: turn
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      actions: write
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - run: recovery-xcode/ci/turn.sh "$GITHUB_RUN_ID"
-        env:
-          GH_TOKEN: ${{ github.token }}
-
   live:
     name: xcode (ask ${{ matrix.ask }})
-    needs: turn
+    needs: [check, vmm]
     strategy:
       fail-fast: false
       matrix:

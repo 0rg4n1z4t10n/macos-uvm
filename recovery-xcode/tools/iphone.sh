@@ -24,5 +24,7 @@ to=$m/root/Library/Developer/CoreSimulator/Devices
 sudo mkdir -p "$to" "$m/tmp" "$m/work"; sudo touch "$m/.uvm-work"
 sudo ditto "$set/$id" "$to/$id"
 sudo cp "$set/device_set.plist" "$to/"
+off=$(sudo find /private/var/tmp /private/tmp "${TMPDIR:-/tmp}" -path "*SimDevice.$id/disabled*.plist" 2> /dev/null | head -1)
+[ -n "$off" ] && sudo cp "$off" "$m/disabled.plist" || echo "launchd_sim's list of switched-off services not found"
 sudo cp ios-off.txt "$m/"; sudo ditto "$T/../app" "$m/app"; sudo chown -R 0:0 "$m"
 sudo du -sm "$to" "$m/app"; hdiutil detach "$d" > /dev/null || hdiutil detach -force "$d" > /dev/null

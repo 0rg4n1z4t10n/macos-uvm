@@ -31,7 +31,7 @@ once() {
   for _ in $(seq 100); do [ -S "$d/vsock/00000002.00001b9f" ] && break; sleep 0.05; done
   python3 -c 'import time; print(time.time())' > "$d/t0"
   sudo env VMM_CORE="$VMM/hv/build/uvm-vmm-core" MEM="${MEM:-9G}" CPUS="${CPUS:-4}" DISKS="$*" "${drivers[@]}" \
-    BOOT_ARGS="serial=0 delay_above_gb=1 nbuf=2048 $([ "${SET:-}" = product ] || echo keepsyms=1) uvm.net=0 uvm.layers=$(tr ' ' '\n' <<< "$*" | grep -c "[.]map")" \
+    MORE_BOOT_ARGS="uvm.net=0 uvm.layers=$(tr ' ' '\n' <<< "$*" | grep -c "[.]map")" \
     "$B/direct-boot.sh" "$root/disk.map" "$d" > "$d/start.log" 2>&1 || { sudo kill $w; return 1; }
   wait $w; python3 - "$d/ready.json" <<'P'
 import json, sys
@@ -50,11 +50,11 @@ tolaunchd() {
   g "launchctl list | wc -l" && echo "launchd up after about $((SECONDS - t)) s"
 }
 
-# simvm: the VM with Xcode's layer, launchd and the disks, unless it already runs
+# simvm: the VM from the boot disk BOOT (all) with Xcode's layer, launchd and the disks, unless it already runs
 simvm() {
   g -t 10 "[ -d /uvm/Xcode.app/Contents ] && [ -d /uvm/runtime/Library ]" > /dev/null 2>&1 && return
   down > /dev/null 2>&1
-  up all xcode/disk.map:ro "$("$T/runtimedisk.sh"):ro" work.dmg || return
+  up "${BOOT:-all}" xcode/disk.map:ro "$("$T/runtimedisk.sh"):ro" work.dmg || return
   g /usr/local/uvm/mounts.sh || return
   tolaunchd || return
   local t=$SECONDS; g -t 120 /usr/local/uvm/setup.sh || return; echo "set up in $((SECONDS - t)) s"
