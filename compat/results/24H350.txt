@@ -1,7 +1,7 @@
 run 51791679815, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm
-uvm-vmm 12883: disk.img, system-id 93f5460ef51ceb99e15a381cf8494189, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm/serial.log
+uvm-vmm 14020: disk.img, system-id e5816787fbcca0ec1b7bacf58587e606, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -32,7 +32,7 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
-lookup (49 ms)
+lookup (34 ms)
 connected
 answer HTTP/1.1 200
 
@@ -42,7 +42,7 @@ $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/ma
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm shutdown
 
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm
-uvm-vmm 13275: disk.img, system-id 08493aea58a66a0de22a3bc30f310c1a, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm/serial.log
+uvm-vmm 14387: disk.img, system-id d09087358d130a445cd917e5276010ec, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -73,7 +73,7 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
-lookup (36 ms)
+lookup (40 ms)
 connected
 answer HTTP/1.1 200
 
@@ -103,8 +103,7 @@ vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
-kcboot: kext list 222462 bytes, was 4325542 (26 ms)
-kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: kext list 222462 bytes, was 4325542 (30 ms)
 kcboot: no __LINKEDIT in memory (3 ms)
 kcboot: 125 kexts left out (0 ms)
 kcboot: pmap_init's zeroing found 1 times, taken out
