@@ -109,3 +109,26 @@ layer's jobs file adds any of them that a job needs.
 
 The runner writes `.runner`, `.credentials`, `_diag` and `_work` inside its own folder, so that folder has to be
 writable.
+
+## The product path: an image uvm builds, uvm-runner, the uvm command line
+
+- `examples/runner-recovery/uvm.yaml`: `from: recovery`, its layer named `actions-runner` with the runner, our
+  scripts and `jobs.d/com.github.uvm.runner-job.plist` as the layer's service. `layer.sh` runs in the build VM
+  (`GIT=none`): it checks the runner's SHA-256 with `openssl`, takes nothing of Apple's, so the pushed layer passes
+  the push policy. Without git, actions/checkout downloads the repository over the REST API (019: works).
+- `runner/examples/recovery.json`: a uvm-runner pool on that image with
+  `"command": ["/Volumes/actions-runner/uvm-run.sh"]`; uvm-runner gives each VM its one-time config as
+  `-v DIR:uvm-runner:ro`, which `uvm-run.sh` finds at `/Volumes/uvm-runner/jitconfig`.
+
+What this path still needs from uvm and its base, none of it tried yet:
+1. `amfi_get_out_of_my_way=1` for runner VMs: uvm takes boot arguments only from `BOOT_ARGS` today; kcboot's
+   default (guest-init 32e8f91) or a manifest or `uvm run` field would do.
+2. Fewer of Apple's jobs: uvm's base keeps launchd's job list as Apple made it, so the switch starts all of
+   Recovery's jobs (about 12 s, vmm/guest/README.md) where the runner needs three. The "runner" recipe of
+   vmm/recovery/service-layer.py, made on each Mac and never pushed, is the way; uvm would need to make and
+   attach it.
+3. A writable runner folder: the runner writes `.runner`, `.credentials`, `_diag` and `_work` into its own folder.
+   If uvm gives a VM the layer read-only, `run-job.sh` copies the runner (about 290 MB) to /private/var/tmp, which is
+   on the RAM Data volume. A clone of the layer's disk for each VM avoids that.
+4. uvm-runner's `command` field (`Command` in config.Pool, passed as `uvm run ... IMAGE -- CMD`) is on
+   claude/project-thread-b2nk1c, not on master yet.

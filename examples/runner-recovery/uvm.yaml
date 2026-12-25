@@ -1,0 +1,19 @@
+# GitHub Actions runner on the macOS recovery base (Intel), for uvm-runner (runner/examples/recovery.json).
+#   uvm build examples/runner-recovery -t ghcr.io/0rg4n1z4t10n/macos-uvm/runner-recovery:latest
+# The layer holds GitHub's runner as GitHub ships it and our scripts, nothing of Apple's. A job runs as launchd's
+# job of the layer (jobs.d), because the runner's TLS needs securityd, trustd and dirhelper (runner/recovery/README.md).
+from: recovery
+cpus: 4
+memory: 4GiB
+disk: 4GiB
+labels:
+  org.opencontainers.image.source: https://github.com/0rg4n1z4t10n/macos-uvm
+  org.opencontainers.image.description: GitHub Actions runner on the macOS recovery base
+layer:
+  name: actions-runner
+  path: [tools/bin, git/bin]
+  services: [jobs.d/com.github.uvm.runner-job.plist]
+provision:
+  - copy: { src: ../../runner/recovery/layer.sh, dst: .src/layer.sh }
+  - copy: { src: ../../runner/recovery/guest, dst: .src/guest }
+  - run: GIT=none bash .src/layer.sh "$UVM_DATA" && rm -rf .src && sync
