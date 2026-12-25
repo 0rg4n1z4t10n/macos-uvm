@@ -1,0 +1,45 @@
+== 121
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/sbase/hfs made in 36 s:  "disk": {"vo
+sbase/secure-base
+ROW s1             7.45 7.65 2.93 | guest: start 2.411569 process-1 1.556839 init 1.720048 mounted 2.416099 services 2.429221 data 2.474367 net 2.735 agent start 2.497494 listen 2.502576 now 2.507380
+kcboot: UVM_VMM_SECURE=1: SIP on but for system files, code signing decided by AMFI, NETKEY kept for the network; a base made without mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+GUEST s1 web after 1 tries: 200 0.671312
+GUEST s1 serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2 uvm.launchd=1 uvm.clock=1798188193861
+GUEST s1 lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384 	inet 127.0.0.1 netmask 0xff000000 gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280 stf0: flags=0<> mtu 1280 en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500 	inet 192.168.65.2 netmask 0xffffff00 broadcast 192.168.65.255 
+GUEST s1 +-o en0  <class IOEthernetInterface, id 0x10000019b, registered, matched, active, busy 0 (2 ms), retain 10>
+GUEST s1       "BSD Name" = "en0"
+GUEST s1       "IOInterfaceUnit" = 0
+GUEST s1       "IOInterfaceNamePrefix" = "en"
+GUEST s1 +-o AppleVirtIONetwork  <class AppleVirtIONetwork, id 0x10000016e, registered, matched, active, busy 0 (15 ms), retain 9>
+GUEST s1       "IOMACAddress" = <2a0316276efd>
+GUEST s1 
+GUEST s1 log: Could not open local log store: Connection to logd failed
+GUEST s1 /bin/sh: line 1:    66 Illegal instruction: 4  /private/tmp/vmcall
+GUEST s1 vmcall status 132
+GUEST s1 still here
+ROW d1             2.89 2.96 2.90 | guest: start 2.478334 process-1 1.576766 init 1.727625 mounted 2.487333 services 2.525386 data 2.562162 net 2.716 agent start 2.566334 listen 2.571342 now 2.575745
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+GUEST d1 web after 1 tries: 200 0.576915
+GUEST d1 serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2 amfi_get_out_of_my_way=1 uvm.clock=1798188205748
+GUEST d1 lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384 	inet 127.0.0.1 netmask 0xff000000 gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280 stf0: flags=0<> mtu 1280 en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500 	inet 192.168.65.3 netmask 0xffffff00 broadcast 192.168.65.255 
+GUEST d1 +-o en0  <class IOEthernetInterface, id 0x10000019b, registered, matched, active, busy 0 (3 ms), retain 10>
+GUEST d1       "BSD Name" = "en0"
+GUEST d1       "IOInterfaceUnit" = 0
+GUEST d1       "IOInterfaceNamePrefix" = "en"
+GUEST d1 +-o AppleVirtIONetwork  <class AppleVirtIONetwork, id 0x100000170, registered, matched, active, busy 0 (4 ms), retain 9>
+GUEST d1       "IOMACAddress" = <f68569d3297f>
+GUEST d1 
+GUEST d1 log: Could not open local log store: Connection to logd failed
+GUEST d1 /bin/sh: line 1:    39 Illegal instruction: 4  /private/tmp/vmcall
+GUEST d1 vmcall status 132
+GUEST d1 still here
+[exit 127 after 131 s]

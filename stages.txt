@@ -1,0 +1,2 @@
+08:43:39 vm-down: done
+10:40:54 vm-down: done
