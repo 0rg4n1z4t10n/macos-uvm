@@ -1,10 +1,11 @@
-# cocoapods with a Ruby of its own. First: layers/tools/fetch.sh cocoapods
+# cocoapods with a Ruby of its own. First: layers/basics/build.sh layers/basics/files, layers/tools/fetch.sh cocoapods
 from: recovery
 disk: 1GiB
 layer: { name: cocoapods, path: [bin] }
 provision:
   - copy: { src: ./files, dst: files }
   - copy: { src: ../cc/bin, dst: cc-bin }
+  - copy: { src: ../basics/files/x86_64/bin, dst: make-bin }
   - copy: { src: ../cc/stubs.sh, dst: stubs.sh }
   - copy: { src: ../cc/install.sh, dst: cc-install.sh }
   - script: ../tools/gems.sh

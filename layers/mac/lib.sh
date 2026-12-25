@@ -31,7 +31,7 @@ start() {
   cp -c uvmwork.img "work-$VM.img" 2> /dev/null || cp uvmwork.img "work-$VM.img"
   DISKS="$disks$OUT/work-$VM.img" MORE_BOOT_ARGS="uvm.layers=$((n + 1))" NETKEY=$KEY boot "$VM" "$B/uvm-start" "$OUT/base/disk.img" "vm-$VM"
   [ -s "vm-$VM/ready.json" ] || return 1
-  tar -C "$GITHUB_WORKSPACE" --exclude files -cf - layers | uc exec -i --timeout 60 -- /usr/bin/tar -C /Volumes/uvmwork -xf -
+  tar -C "$GITHUB_WORKSPACE" --exclude '*/files' -cf - layers | uc exec -i --timeout 60 -- /usr/bin/tar -C /Volumes/uvmwork -xf -
 }
 stop() { down "$VM"; rm -f "work-$VM.img"; }
 # make_layer TOOL SIZE_MB [with READY=1: its files are downloaded already]: what `uvm build` does with the recipe, in the running way of these scripts.
@@ -43,7 +43,8 @@ make_layer() {
   tar -C "$L/$tool" -cf - files | uc exec -i --timeout 300 -- /usr/bin/tar -C "/Volumes/$tool" -xf -
   descriptor "$tool" | uc exec -i --timeout 20 -- /bin/bash -c "cat > /Volumes/$tool/uvm-layer.json"
   case $tool in
-    cocoapods|fastlane) uc exec --timeout 60 -- /bin/bash -c "cd /Volumes/uvmwork/layers && cp -R cc/bin /Volumes/$tool/cc-bin && cp cc/stubs.sh /Volumes/$tool/ && cp cc/install.sh /Volumes/$tool/cc-install.sh"
+    cocoapods|fastlane) tar -C "$L/basics/files/x86_64/bin" -cf - . | uc exec -i --timeout 60 -- /bin/bash -c "mkdir -p /Volumes/$tool/make-bin && /usr/bin/tar -C /Volumes/$tool/make-bin -xf -"
+      uc exec --timeout 60 -- /bin/bash -c "cd /Volumes/uvmwork/layers && cp -R cc/bin /Volumes/$tool/cc-bin && cp cc/stubs.sh /Volumes/$tool/ && cp cc/install.sh /Volumes/$tool/cc-install.sh"
       uc exec --timeout 1200 -e UVM_DATA=/Volumes/$tool -w "/Volumes/$tool" -- /bin/bash /Volumes/uvmwork/layers/tools/gems.sh "$tool" $([ "$tool" = cocoapods ] && echo pod || echo fastlane) ;;
     basics) uc exec --timeout 60 -- /bin/bash -c 'cd /Volumes/basics && cp -R files/x86_64/. . && rm -rf files' ;;
     *) uc exec --timeout 60 -- /bin/bash -c "cd /Volumes/uvmwork/layers/$tool; for f in bin stubs.sh setup.sh; do [ -e \$f ] && cp -R \$f /Volumes/$tool/; done; true"

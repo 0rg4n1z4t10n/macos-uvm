@@ -10,10 +10,10 @@ mv "$(dirname "$(dirname "$bin")")" ruby; rm -rf t
 mv cc-bin cc/bin; mv stubs.sh cc/; mkdir cc/files; mv files/ziglang-*.whl cc/files/
 (cd cc && UVM_DATA=$PWD bash ../cc-install.sh)
 mkdir -p state bin
-export PATH=$PWD/ruby/bin:$PWD/cc/bin:$PATH UVM_STATE=$PWD/state CC=$PWD/cc/bin/cc CXX=$PWD/cc/bin/c++ HOME=$PWD/state
+export PATH=$PWD/ruby/bin:$PWD/cc/bin:$PWD/make-bin:$PATH UVM_STATE=$PWD/state CC=$PWD/cc/bin/cc CXX=$PWD/cc/bin/c++ HOME=$PWD/state
 ruby/bin/gem install --local --force --ignore-dependencies --no-document files/*.gem
 for p in "$@"; do
   printf '#!/bin/bash\nexport LANG=${LANG:-en_US.UTF-8} LC_ALL=${LC_ALL:-en_US.UTF-8}\nexec /Volumes/%s/ruby/bin/ruby /Volumes/%s/ruby/bin/%s "$@"\n' "$name" "$name" "$p" > "bin/$p"
 done
 chmod 755 bin/*
-rm -rf cc state files cc-install.sh ruby/lib/ruby/gems/*/cache
+rm -rf cc make-bin state files cc-install.sh ruby/lib/ruby/gems/*/cache
