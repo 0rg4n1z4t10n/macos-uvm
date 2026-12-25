@@ -1178,6 +1178,12 @@ kcboot(void)
 	pthread_t copier[COPY_THREADS];
 	const char *trim = getenv("UVM_VMM_TRIM"), *linkedit = getenv("UVM_VMM_LINKEDIT");
 	bool drop_linkedit = linkedit != NULL && *linkedit == '0' && strstr(config.cmdline, "keepsyms=1") == NULL;
+	char *line;
+	/* Up to macOS 10.15 the kernel copies __LINKEDIT out and back at the end of its start, unless it is told to keep it where it is. */
+	if (drop_linkedit && !fileset && asprintf(&line, "%s keepsyms=1", config.cmdline) > 0) {
+		config.cmdline = line;
+		drop_linkedit = false;
+	}
 	const char *ready = getenv("UVM_VMM_READY");
 	char *key = ready != NULL && *ready != '\0' ? ready_key(&st, drop_linkedit) : NULL, ready_file[PATH_MAX];
 	if (key == NULL || !ready_path(ready, config.kc, key, ready_file, sizeof(ready_file)))
@@ -1202,7 +1208,7 @@ kcboot(void)
 					fprintf(stderr, "kcboot: segment at %#llx outside guest memory\n", (unsigned long long)vmaddr);
 					exit(1);
 				}
-				if (fileset && drop_linkedit && strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0) {
+				if (drop_linkedit && strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0) {
 					link_vm = vmaddr, link_size = vmsize, link_off = fileoff, link_file = filesize;
 					lc += size;
 					continue;
