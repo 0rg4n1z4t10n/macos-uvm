@@ -1,0 +1,44 @@
+uvm-vmm: mark       0 us (+     0) main
+uvm-vmm: mark      67 us (+    67) started
+uvm-prof: sampling every 1000 us into /Users/runner/work/macos-uvm/macos-uvm/out/trace/vm-hfs-short/prof
+uvm-vmm: mark     434 us (+   366) arguments
+uvm-vmm: mark     455 us (+    21) options
+uvm-vmm: mark    1163 us (+   708) VM
+uvm-vmm: mark    2318 us (+  1154) memory
+uvm-vmm: mark    3699 us (+  1381) chips
+uvm-vmm: mark    3733 us (+    34) hostbridge
+uvm-vmm: mark    4023 us (+   289) virtio-blk
+uvm-vmm: mark    4110 us (+    87) virtio-net
+vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/trace/vm-hfs-short/vsock, guest_cid = 00000003
+uvm-vmm: mark    4531 us (+   420) virtio-sock
+uvm-vmm: mark    4618 us (+    87) lpc
+uvm-vmm: mark    4678 us (+    60) SMBIOS
+uvm-vmm: mark    4809 us (+   130) ACPI
+uvm-vmm: mark    4916 us (+   106) signals
+Error return from kevent change: Invalid argument
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-vmm: mark    7065 us (+  2148) first processor
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-vmm: mark   11620 us (+  4555) other processors
+kcboot: kext list 636383 bytes, was 4326396 (64 ms)
+uvm-vmm: mark  137570 us (+125949) kernel collection copied
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+uvm-vmm: mark  168624 us (+ 31054) kernel prepared
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2532 bytes
+uvm-vmm: mark  172745 us (+  4121) hand-over

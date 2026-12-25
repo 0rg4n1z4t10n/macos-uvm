@@ -1,0 +1,106 @@
+== 526
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+make: `build/hostfs' is up to date.
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs made in 79 s:  "disk": {"volume": "542A62D4-B51F-81DC-ADB1-DC80812DD69A", "disk": 2192080896, "files": 47447, "folders": 12729, "links": 6245, "hostBytes": 1992006765, "ownBytes": 25589630, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+-rw-------  1 runner  staff  2192080896 Dec 24 23:58 hfs/disk.img
+
+kit:
+total 129176
+-rw-r--r--  1 runner  staff        37 Dec 24 23:57 boot-uuid
+-rwxr-xr-x  1 runner  staff  66125824 Dec 24 23:57 boot.kc
+-rw-r--r--  1 runner  staff         0 Dec 24 23:57 serial.log
+-rw-r--r--  1 runner  staff        32 Dec 24 23:57 system-id
+-rw-r--r--  1 runner  staff         5 Dec 24 23:57 uvm-vmm.pid
+-rw-r--r--  1 runner  staff         0 Dec 24 23:57 vmm.err
+drwxr-xr-x  2 runner  staff        64 Dec 24 23:57 vsock
+sent: 5f0fff3252e397f443a1e02a4806109fabeacadf8f7fd6d26b10d85d4efb44b0
+HOST new+ready-f first use of a page 2.10 us, arithmetic 49 ms
+ROW hfs-new+ready-f 7.86 7.99 7.79 | guest: start 6.752840 process-1 6.195284 init 6.383292 mounted 6.755064 services 6.761434 data 6.873041 net 7.337 agent start 6.901679 listen 7.228179 now 7.242343
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.211 pmap_initialized | 3.188 kernproc | 3.510 gIOCatalogue | 3.565 kernelcache_uuid_valid | 4.382 real_ncpus | 4.387 real_ncpus | 4.402 real_ncpus | 6.289 nbuf_headers | 6.774 rootdev | 6.775 rootvp | 6.803 rootvnode | 
+AFTER new+ready-f 9.31 mlock 1 MB 8.682 ok, wired 3817 MB | 9.34 started | 9.38 lookup (36 ms) | 9.45 connected | 9.51 answer HTTP/1.1 301
+AFTER new+ready-f 9.31 mlock 1 MB 8.682 ok, wired 3817 MB | 9.34 started | 9.38 lookup (36 ms) | 9.45 connected | 9.51 answer HTTP/1.1 301
+host 192.168.65.1
+FLOOD new+ready    1 000 0 bytes 75.576812 s
+FLOOD new+ready    1 000 0 bytes 75.601663 s
+FLOOD new+ready    1 000 0 bytes 75.624101 s
+FLOOD new+ready    1 200 419430400 bytes 105.573218 s
+FLOOD new+ready    1 200 419430400 bytes 105.798193 s
+FLOOD new+ready    1 200 419430400 bytes 105.821604 s
+FLOOD new+ready    1 200 419430400 bytes 105.841676 s
+FLOOD new+ready    1 200 419430400 bytes 105.877616 s
+FLOOD new+ready 8 of 400 MB 113 s
+FLOOD new+ready   40 200 20971520 bytes
+FLOOD new+ready 40 of 20 MB 19 s
+FLOOD new+ready 5f0fff3252e397f443a1e02a4806109fabeacadf8f7fd6d26b10d85d4efb44b0
+FLOOD new+ready 5f0fff3252e397f443a1e02a4806109fabeacadf8f7fd6d26b10d85d4efb44b0
+FLOOD new+ready 5f0fff3252e397f443a1e02a4806109fabeacadf8f7fd6d26b10d85d4efb44b0
+FLOOD new+ready 5f0fff3252e397f443a1e02a4806109fabeacadf8f7fd6d26b10d85d4efb44b0
+FLOOD new+ready 4 uploads of 100 MB 6 s
+FLOOD new+ready 548/3168 mbufs in use:
+FLOOD new+ready 	547 mbufs allocated to data
+FLOOD new+ready 	1 mbufs allocated to packet headers
+FLOOD new+ready 	2620 mbufs allocated to caches
+FLOOD new+ready 513/2748 mbuf 2KB clusters in use
+FLOOD new+ready 0/769 mbuf 4KB clusters in use
+FLOOD new+ready 32/617 mbuf 16KB clusters in use
+FLOOD new+ready 20755 KB allocated to network (9.2% in use)
+FLOOD new+ready 3 calls to drain routines
+FLOOD new+ready kern.ipc.nmbclusters: 32768
+dyld[95]: Library not loaded: /usr/lib/libsbuf.dylib
+  Referenced from: <8ADD15FD-81AA-3370-B1BB-8FE8DCC15D1B> /usr/bin/uptime
+  Reason: tried: '/usr/lib/libsbuf.dylib' (no such file), '/System/Cryptexes/OS/usr/lib/libsbuf.dylib' (no such file), '/usr/lib/libsbuf.dylib' (no such file, not in dyld cache)
+HOST best-f first use of a page 3.34 us, arithmetic 49 ms
+ROW hfs-best-f     2.91 3.03 2.86 | guest: start 2.322489 process-1 1.596213 init 1.868226 mounted 2.325023 services 2.331836 data 2.380427 net 2.515 agent start 2.391883 listen 2.407133 now 2.412997
+kcboot: kext list 222462 bytes, was 4326396 (35 ms)
+kcboot: no __LINKEDIT in memory (20 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.838 pmap_initialized | 1.058 kernproc | 1.130 gIOCatalogue | 1.177 kernelcache_uuid_valid | 1.380 real_ncpus | 1.382 real_ncpus | 1.692 nbuf_headers | 2.032 rootdev | 2.033 rootvp | 2.085 rootvnode | 
+AFTER best-f 4.01 mlock 1 MB 3.491 ok, wired 3756 MB | 4.04 started | 4.08 lookup (40 ms) | 4.15 connected | 4.23 answer HTTP/1.1 301
+AFTER best-f 4.01 mlock 1 MB 3.491 ok, wired 3756 MB | 4.04 started | 4.08 lookup (40 ms) | 4.15 connected | 4.23 answer HTTP/1.1 301
+host 192.168.65.1
+FLOOD best    1 200 419430400 bytes 27.495799 s
+FLOOD best    1 200 419430400 bytes 34.756468 s
+FLOOD best    1 200 419430400 bytes 40.135113 s
+FLOOD best    1 200 419430400 bytes 43.785300 s
+FLOOD best    1 200 419430400 bytes 43.837360 s
+FLOOD best    1 200 419430400 bytes 44.844664 s
+FLOOD best    1 200 419430400 bytes 44.851473 s
+FLOOD best    1 200 419430400 bytes 46.012454 s
+FLOOD best 8 of 400 MB 55 s
+FLOOD best   40 200 20971520 bytes
+FLOOD best 40 of 20 MB 17 s
+FLOOD best 5f0fff3252e397f443a1e02a4806109fabeacadf8f7fd6d26b10d85d4efb44b0
+FLOOD best 5f0fff3252e397f443a1e02a4806109fabeacadf8f7fd6d26b10d85d4efb44b0
+FLOOD best 5f0fff3252e397f443a1e02a4806109fabeacadf8f7fd6d26b10d85d4efb44b0
+FLOOD best 5f0fff3252e397f443a1e02a4806109fabeacadf8f7fd6d26b10d85d4efb44b0
+FLOOD best 4 uploads of 100 MB 6 s
+FLOOD best 548/3092 mbufs in use:
+FLOOD best 	547 mbufs allocated to data
+FLOOD best 	1 mbufs allocated to packet headers
+FLOOD best 	2544 mbufs allocated to caches
+FLOOD best 513/2670 mbuf 2KB clusters in use
+FLOOD best 0/445 mbuf 4KB clusters in use
+FLOOD best 32/626 mbuf 16KB clusters in use
+FLOOD best 19466 KB allocated to network (9.8% in use)
+FLOOD best 9 calls to drain routines
+FLOOD best kern.ipc.nmbclusters: 49152
+dyld[95]: Library not loaded: /usr/lib/libsbuf.dylib
+  Referenced from: <8ADD15FD-81AA-3370-B1BB-8FE8DCC15D1B> /usr/bin/uptime
+  Reason: tried: '/usr/lib/libsbuf.dylib' (no such file), '/System/Cryptexes/OS/usr/lib/libsbuf.dylib' (no such file), '/usr/lib/libsbuf.dylib' (no such file, not in dyld cache)
+HOST new+ready-f first use of a page 2.10 us, arithmetic 49 ms
+ROW hfs-new+ready-f 7.86 7.99 7.79 | guest: start 6.752840 process-1 6.195284 init 6.383292 mounted 6.755064 services 6.761434 data 6.873041 net 7.337 agent start 6.901679 listen 7.228179 now 7.242343
+AFTER new+ready-f 9.31 mlock 1 MB 8.682 ok, wired 3817 MB | 9.34 started | 9.38 lookup (36 ms) | 9.45 connected | 9.51 answer HTTP/1.1 301
+HOST best-f first use of a page 3.34 us, arithmetic 49 ms
+ROW hfs-best-f     2.91 3.03 2.86 | guest: start 2.322489 process-1 1.596213 init 1.868226 mounted 2.325023 services 2.331836 data 2.380427 net 2.515 agent start 2.391883 listen 2.407133 now 2.412997
+AFTER best-f 4.01 mlock 1 MB 3.491 ok, wired 3756 MB | 4.04 started | 4.08 lookup (40 ms) | 4.15 connected | 4.23 answer HTTP/1.1 301
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-526.sh: line 17:  6836 Terminated: 15          python3 "$T/flood.py" 8977 > flood.txt
+[exit 0 after 371 s]

@@ -1,0 +1,156 @@
+== 529
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+make: `build/hostfs' is up to date.
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs made in 76 s:  "disk": {"volume": "68928065-7F13-8D2C-A22B-B9037D41B17F", "disk": 2192080896, "files": 47447, "folders": 12729, "links": 6245, "hostBytes": 1992006765, "ownBytes": 25589630, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+-rw-------  1 runner  staff  2192080896 Dec 25 01:37 hfs/disk.img
+
+kit:
+total 129176
+-rw-r--r--  1 runner  staff        37 Dec 25 01:36 boot-uuid
+-rwxr-xr-x  1 runner  staff  66125824 Dec 25 01:36 boot.kc
+-rw-r--r--  1 runner  staff         0 Dec 25 01:36 serial.log
+-rw-r--r--  1 runner  staff        32 Dec 25 01:36 system-id
+-rw-r--r--  1 runner  staff         5 Dec 25 01:36 uvm-vmm.pid
+-rw-r--r--  1 runner  staff         0 Dec 25 01:36 vmm.err
+drwxr-xr-x  2 runner  staff        64 Dec 25 01:36 vsock
+HOST new+ready-q0 first use of a page 2.12 us, arithmetic 44 ms
+ROW hfs-new+ready-q0 2.63 2.72 2.53 | guest: start 2.001508 process-1 1.538555 init 1.666525 mounted 2.003174 services 2.007404 data 2.052884 net 2.145 agent start 2.056599 listen 2.060934 now 2.065233
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.888 pmap_initialized | 1.046 kernproc | 1.084 gIOCatalogue | 1.123 kernelcache_uuid_valid | 1.301 real_ncpus | 1.304 real_ncpus | 1.719 nbuf_headers | 2.072 rootdev | 2.073 rootvp | 2.097 rootvnode | 
+AFTER new+ready-q0 3.63 mlock 1 MB 3.064 ok, wired 3753 MB | 3.66 started | 3.70 lookup (34 ms) | 3.76 connected | 3.83 answer HTTP/1.1 301
+AFTER new+ready-q0 3.63 mlock 1 MB 3.064 ok, wired 3753 MB | 3.66 started | 3.70 lookup (34 ms) | 3.76 connected | 3.83 answer HTTP/1.1 301
+HOST new+ready+own-q0 first use of a page 1.62 us, arithmetic 39 ms
+ROW hfs-new+ready+own-q0 3.34 3.44 3.30 | guest: start 2.639222 process-1 1.756833 init 1.879267 mounted 2.642113 services 2.648689 data 2.748356 net 2.869 agent start 2.773463 listen 2.776942 now 2.781425
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (11 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.902 pmap_initialized | 1.106 kernproc | 1.154 gIOCatalogue | 1.211 kernelcache_uuid_valid | 1.419 real_ncpus | 1.421 real_ncpus | 1.835 nbuf_headers | 1.837 nbuf_headers | 2.285 rootdev | 2.286 rootvp | 2.309 rootvnode | 
+AFTER new+ready+own-q0 5.15 mlock 1 MB 4.585 ok, wired 3753 MB | 5.17 started | 5.19 lookup (28 ms) | 5.26 connected | 5.33 answer HTTP/1.1 301
+AFTER new+ready+own-q0 5.15 mlock 1 MB 4.585 ok, wired 3753 MB | 5.17 started | 5.19 lookup (28 ms) | 5.26 connected | 5.33 answer HTTP/1.1 301
+HOST new+ready+whole-q0 first use of a page 1.57 us, arithmetic 37 ms
+ROW hfs-new+ready+whole-q0 2.99 3.11 3.00 | guest: start 2.085647 process-1 1.416782 init 1.565559 mounted 2.087738 services 2.095380 data 2.171536 net 2.295 agent start 2.192278 listen 2.196823 now 2.203710
+kcboot: kext list 222462 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.192 pmap_initialized | 1.382 kernproc | 1.428 gIOCatalogue | 1.477 kernelcache_uuid_valid | 1.654 real_ncpus | 1.656 real_ncpus | 1.807 nbuf_headers | 2.159 rootdev | 2.163 rootvp | 2.187 rootvnode | 
+AFTER new+ready+whole-q0 4.04 mlock 1 MB 3.247 ok, wired 3753 MB | 4.05 started | 4.08 lookup (25 ms) | 4.15 connected | 4.21 answer HTTP/1.1 301
+AFTER new+ready+whole-q0 4.04 mlock 1 MB 3.247 ok, wired 3753 MB | 4.05 started | 4.08 lookup (25 ms) | 4.15 connected | 4.21 answer HTTP/1.1 301
+HOST new+ready-q1 first use of a page 1.84 us, arithmetic 38 ms
+ROW hfs-new+ready-q1 2.18 2.26 2.12 | guest: start 1.738251 process-1 1.308094 init 1.418775 mounted 1.741332 services 1.746916 data 1.801887 net 1.889 agent start 1.805894 listen 1.810380 now 1.815592
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2492 bytes
+0.623 pmap_initialized | 0.840 kernproc | 0.889 gIOCatalogue | 0.954 kernelcache_uuid_valid | 1.130 real_ncpus | 1.132 real_ncpus | 1.274 nbuf_headers | 1.633 rootdev | 1.634 rootvp | 1.660 rootvnode | 
+AFTER new+ready-q1 3.18 mlock 1 MB 2.801 ok, wired 3753 MB | 3.18 started | 3.21 lookup (32 ms) | 3.28 connected | 3.34 answer HTTP/1.1 301
+AFTER new+ready-q1 3.18 mlock 1 MB 2.801 ok, wired 3753 MB | 3.18 started | 3.21 lookup (32 ms) | 3.28 connected | 3.34 answer HTTP/1.1 301
+HOST new+ready+own-q1 first use of a page 2.16 us, arithmetic 39 ms
+ROW hfs-new+ready+own-q1 3.83 3.93 3.61 | guest: start 2.989464 process-1 2.547032 init 2.658190 mounted 2.991673 services 2.996371 data 3.067694 net 3.163 agent start 3.071636 listen 3.075897 now 3.084106
+kcboot: 3992 pages of the kernel copied beforehand
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2492 bytes
+1.268 pmap_initialized | 1.621 kernproc | 1.813 gIOCatalogue | 1.877 kernelcache_uuid_valid | 2.099 real_ncpus | 2.110 real_ncpus | 2.130 real_ncpus | 2.652 nbuf_headers | 3.246 rootdev | 3.247 rootvp | 3.278 rootvnode | 
+AFTER new+ready+own-q1 5.04 mlock 1 MB 4.297 ok, wired 3753 MB | 5.07 started | 5.10 lookup (34 ms) | 5.17 connected | 5.24 answer HTTP/1.1 301
+AFTER new+ready+own-q1 5.04 mlock 1 MB 4.297 ok, wired 3753 MB | 5.07 started | 5.10 lookup (34 ms) | 5.17 connected | 5.24 answer HTTP/1.1 301
+HOST new+ready+whole-q1 first use of a page 1.98 us, arithmetic 47 ms
+ROW hfs-new+ready+whole-q1 2.40 2.58 2.43 | guest: start 1.961920 process-1 1.242595 init 1.341168 mounted 1.964296 services 1.969936 data 2.013904 net 2.214 agent start 2.018413 listen 2.023153 now 2.027175
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2492 bytes
+0.639 pmap_initialized | 0.818 kernproc | 0.856 gIOCatalogue | 0.897 kernelcache_uuid_valid | 1.074 real_ncpus | 1.078 real_ncpus | 1.242 nbuf_headers | 1.583 rootdev | 1.585 rootvp | 1.609 rootvnode | 
+AFTER new+ready+whole-q1 3.93 mlock 1 MB 3.536 ok, wired 3753 MB | 3.96 started | 3.98 lookup (25 ms) | 4.05 connected | 4.12 answer HTTP/1.1 301
+AFTER new+ready+whole-q1 3.93 mlock 1 MB 3.536 ok, wired 3753 MB | 3.96 started | 3.98 lookup (25 ms) | 4.05 connected | 4.12 answer HTTP/1.1 301
+HOST new-q1 first use of a page 1.90 us, arithmetic 37 ms
+ROW hfs-new-q1     2.41 2.51 2.36 | guest: start 1.930315 process-1 1.441333 init 1.547061 mounted 1.932549 services 1.937452 data 1.977917 net 2.084 agent start 1.983922 listen 1.988433 now 1.992376
+kcboot: kext list 222462 bytes, was 4326396 (38 ms)
+kcboot: no __LINKEDIT in memory (7 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.697 pmap_initialized | 0.959 kernproc | 1.006 gIOCatalogue | 1.055 kernelcache_uuid_valid | 1.249 real_ncpus | 1.251 real_ncpus | 1.252 real_ncpus | 1.503 nbuf_headers | 1.824 rootdev | 1.824 rootvp | 1.853 rootvnode | 
+AFTER new-q1 3.45 mlock 1 MB 3.018 ok, wired 3753 MB | 3.46 started | 3.50 lookup (31 ms) | 3.56 connected | 3.63 answer HTTP/1.1 301
+AFTER new-q1 3.45 mlock 1 MB 3.018 ok, wired 3753 MB | 3.46 started | 3.50 lookup (31 ms) | 3.56 connected | 3.63 answer HTTP/1.1 301
+HOST new+ready+own-q2 first use of a page 19.39 us, arithmetic 104 ms
+ROW hfs-new+ready+own-q2 4.48 4.63 4.41 | guest: start 3.742590 process-1 2.922165 init 3.076736 mounted 3.745484 services 3.753405 data 3.877629 net 4.179 agent start 3.882928 listen 3.889877 now 4.043743
+kcboot: 3992 pages of the kernel copied beforehand
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2492 bytes
+0.798 pmap_initialized | 1.214 kernproc | 1.272 gIOCatalogue | 1.335 kernelcache_uuid_valid | 1.753 real_ncpus | 1.756 real_ncpus | 1.758 real_ncpus | 2.995 nbuf_headers | 3.316 rootdev | 3.317 rootvp | 3.353 rootvnode | 
+AFTER new+ready+own-q2 6.03 mlock 1 MB 5.580 ok, wired 3753 MB | 6.06 started | 6.09 lookup (38 ms) | 6.16 connected | 6.22 answer HTTP/1.1 301
+AFTER new+ready+own-q2 6.03 mlock 1 MB 5.580 ok, wired 3753 MB | 6.06 started | 6.09 lookup (38 ms) | 6.16 connected | 6.22 answer HTTP/1.1 301
+HOST new+ready+whole-q2 first use of a page 2.11 us, arithmetic 42 ms
+ROW hfs-new+ready+whole-q2 4.20 4.30 4.13 | guest: start 3.602864 process-1 2.852598 init 3.138180 mounted 3.605027 services 3.613096 data 3.790140 net 3.886 agent start 3.795726 listen 3.802789 now 3.811075
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2492 bytes
+0.856 pmap_initialized | 1.061 kernproc | 1.110 gIOCatalogue | 1.171 kernelcache_uuid_valid | 1.388 real_ncpus | 1.391 real_ncpus | 2.270 nbuf_headers | 3.169 rootdev | 3.187 rootvp | 3.229 rootvnode | 
+AFTER new+ready+whole-q2 5.21 mlock 1 MB 4.803 ok, wired 3753 MB | 5.25 started | 5.28 lookup (32 ms) | 5.35 connected | 5.41 answer HTTP/1.1 301
+AFTER new+ready+whole-q2 5.21 mlock 1 MB 4.803 ok, wired 3753 MB | 5.25 started | 5.28 lookup (32 ms) | 5.35 connected | 5.41 answer HTTP/1.1 301
+HOST new-q2 first use of a page 2.09 us, arithmetic 39 ms
+ROW hfs-new-q2     3.70 3.81 3.64 | guest: start 3.187699 process-1 2.497606 init 2.636405 mounted 3.190226 services 3.196220 data 3.248192 net 3.349 agent start 3.254390 listen 3.258672 now 3.263276
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.872 pmap_initialized | 1.400 kernproc | 1.711 gIOCatalogue | 1.778 kernelcache_uuid_valid | 2.159 real_ncpus | 2.163 real_ncpus | 2.165 real_ncpus | 2.466 nbuf_headers | 2.895 rootdev | 2.902 rootvp | 2.929 rootvnode | 
+AFTER new-q2 5.01 mlock 1 MB 4.561 ok, wired 3753 MB | 5.05 started | 5.08 lookup (32 ms) | 5.15 connected | 5.21 answer HTTP/1.1 301
+AFTER new-q2 5.01 mlock 1 MB 4.561 ok, wired 3753 MB | 5.05 started | 5.08 lookup (32 ms) | 5.15 connected | 5.21 answer HTTP/1.1 301
+HOST new+ready-q2 first use of a page 2.22 us, arithmetic 42 ms
+ROW hfs-new+ready-q2 3.30 3.57 3.35 | guest: start 2.680285 process-1 2.123941 init 2.266148 mounted 2.683055 services 2.690919 data 2.786574 net 3.069 agent start 2.811813 listen 2.818064 now 2.829312
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2492 bytes
+0.936 pmap_initialized | 1.213 kernproc | 1.332 gIOCatalogue | 1.469 kernelcache_uuid_valid | 1.721 real_ncpus | 1.725 real_ncpus | 2.020 nbuf_headers | 2.551 rootdev | 2.553 rootvp | 2.585 rootvnode | 
+AFTER new+ready-q2 4.76 mlock 1 MB 4.269 ok, wired 3753 MB | 4.77 started | 4.81 lookup (35 ms) | 4.88 connected | 5.20 answer HTTP/1.1 301
+AFTER new+ready-q2 4.76 mlock 1 MB 4.269 ok, wired 3753 MB | 4.77 started | 4.81 lookup (35 ms) | 4.88 connected | 5.20 answer HTTP/1.1 301
+HOST new+ready+whole-q3 first use of a page 2.54 us, arithmetic 44 ms
+ROW hfs-new+ready+whole-q3 2.69 2.81 2.60 | guest: start 2.158643 process-1 1.615977 init 1.767224 mounted 2.161031 services 2.167055 data 2.212523 net 2.334 agent start 2.216174 listen 2.220321 now 2.226597
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2492 bytes
+0.842 pmap_initialized | 1.062 kernproc | 1.105 gIOCatalogue | 1.147 kernelcache_uuid_valid | 1.347 real_ncpus | 1.351 real_ncpus | 1.578 nbuf_headers | 2.039 rootdev | 2.043 rootvp | 2.072 rootvnode | 
+AFTER new+ready+whole-q3 4.06 mlock 1 MB 3.572 ok, wired 3753 MB | 4.16 started | 4.22 lookup (93 ms) | 4.29 connected | 4.36 answer HTTP/1.1 301
+AFTER new+ready+whole-q3 4.06 mlock 1 MB 3.572 ok, wired 3753 MB | 4.16 started | 4.22 lookup (93 ms) | 4.29 connected | 4.36 answer HTTP/1.1 301
+HOST new-q3 first use of a page 1.54 us, arithmetic 38 ms
+ROW hfs-new-q3     3.26 3.35 3.19 | guest: start 2.059104 process-1 1.503653 init 1.633605 mounted 2.061621 services 2.068281 data 2.118051 net 2.219 agent start 2.122758 listen 2.127832 now 2.134355
+kcboot: kext list 222462 bytes, was 4326396 (225 ms)
+kcboot: no __LINKEDIT in memory (74 ms)
+kcboot: 125 kexts left out (2 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.475 pmap_initialized | 1.681 kernproc | 1.724 gIOCatalogue | 1.775 kernelcache_uuid_valid | 1.990 real_ncpus | 1.994 real_ncpus | 2.147 nbuf_headers | 2.580 rootdev | 2.582 rootvp | 2.615 rootvnode | 
+AFTER new-q3 4.33 mlock 1 MB 3.185 ok, wired 3753 MB | 4.34 started | 4.37 lookup (37 ms) | 4.45 connected | 4.51 answer HTTP/1.1 301
+AFTER new-q3 4.33 mlock 1 MB 3.185 ok, wired 3753 MB | 4.34 started | 4.37 lookup (37 ms) | 4.45 connected | 4.51 answer HTTP/1.1 301
+HOST new+ready-q3 first use of a page 1.89 us, arithmetic 40 ms
+ROW hfs-new+ready-q3 2.43 2.58 2.44 | guest: start 1.966829 process-1 1.454211 init 1.580913 mounted 1.969452 services 1.976273 data 2.038502 net 2.166 agent start 2.042894 listen 2.048029 now 2.061774
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2492 bytes
+0.676 pmap_initialized | 0.913 kernproc | 0.963 gIOCatalogue | 1.035 kernelcache_uuid_valid | 1.238 real_ncpus | 1.395 nbuf_headers | 1.783 rootdev | 1.784 rootvp | 1.815 rootvnode | 
+AFTER new+ready-q3 3.64 mlock 1 MB 3.263 ok, wired 3753 MB | 3.68 started | 3.72 lookup (39 ms) | 3.79 connected | 3.86 answer HTTP/1.1 301
+AFTER new+ready-q3 3.64 mlock 1 MB 3.263 ok, wired 3753 MB | 3.68 started | 3.72 lookup (39 ms) | 3.79 connected | 3.86 answer HTTP/1.1 301
+HOST new+ready+own-q3 first use of a page 1.84 us, arithmetic 38 ms
+ROW hfs-new+ready+own-q3 2.38 2.48 2.33 | guest: start 1.930012 process-1 1.419529 init 1.533943 mounted 1.931712 services 1.937401 data 1.985663 net 2.079 agent start 1.990624 listen 1.996736 now 2.004112
+kcboot: 3992 pages of the kernel copied beforehand
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2492 bytes
+0.645 pmap_initialized | 0.856 kernproc | 0.906 gIOCatalogue | 0.967 kernelcache_uuid_valid | 1.183 real_ncpus | 1.186 real_ncpus | 1.434 nbuf_headers | 1.764 rootdev | 1.766 rootvp | 1.794 rootvnode | 
+AFTER new+ready+own-q3 3.37 mlock 1 MB 2.984 ok, wired 3753 MB | 3.38 started | 3.41 lookup (31 ms) | 3.48 connected | 3.55 answer HTTP/1.1 301
+AFTER new+ready+own-q3 3.37 mlock 1 MB 2.984 ok, wired 3753 MB | 3.38 started | 3.41 lookup (31 ms) | 3.48 connected | 3.55 answer HTTP/1.1 301
+HOST new-q4 first use of a page 1.60 us, arithmetic 42 ms
+ROW hfs-new-q4     2.23 2.32 2.19 | guest: start 1.772432 process-1 1.327894 init 1.432936 mounted 1.776320 services 1.784925 data 1.834471 net 1.933 agent start 1.838200 listen 1.843344 now 1.849150
+kcboot: kext list 222462 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.632 pmap_initialized | 0.818 kernproc | 0.865 gIOCatalogue | 0.915 kernelcache_uuid_valid | 1.126 real_ncpus | 1.129 real_ncpus | 1.286 nbuf_headers | 1.673 rootdev | 1.677 rootvp | 1.699 rootvnode | 
+AFTER new-q4 3.20 mlock 1 MB 2.810 ok, wired 3752 MB | 3.22 started | 3.25 lookup (27 ms) | 3.32 connected | 3.38 answer HTTP/1.1 301
+AFTER new-q4 3.20 mlock 1 MB 2.810 ok, wired 3752 MB | 3.22 started | 3.25 lookup (27 ms) | 3.32 connected | 3.38 answer HTTP/1.1 301
+HOST new+ready-q4 first use of a page 1.93 us, arithmetic 37 ms
+ROW hfs-new+ready-q4 3.20 3.35 3.21 | guest: start 2.692064 process-1 1.983164 init 2.221137 mounted 2.696320 services 2.704549 data 2.780038 net 2.949 agent start 2.787394 listen 2.792255 now 2.818765
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2492 bytes
+0.648 pmap_initialized | 0.883 kernproc | 0.954 gIOCatalogue | 1.062 kernelcache_uuid_valid | 1.295 real_ncpus | 1.298 real_ncpus | 1.300 real_ncpus | 1.848 nbuf_headers | 2.309 rootdev | 2.313 rootvp | 2.350 rootvnode | 
+AFTER new+ready-q4 4.79 mlock 1 MB 4.391 ok, wired 3753 MB | 4.83 started | 4.87 lookup (36 ms) | 4.94 connected | 5.01 answer HTTP/1.1 301
+AFTER new+ready-q4 4.79 mlock 1 MB 4.391 ok, wired 3753 MB | 4.83 started | 4.87 lookup (36 ms) | 4.94 connected | 5.01 answer HTTP/1.1 301
+HOST new+ready+own-q4 first use of a page 2.68 us, arithmetic 43 ms

@@ -1,0 +1,113 @@
+== 527
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+HOST new+ready-z1 first use of a page 5.03 us, arithmetic 49 ms
+ROW hfs-new+ready-z1 3.25 3.47 3.31 | guest: start 2.595378 process-1 1.841067 init 2.016469 mounted 2.603721 services 2.615729 data 2.701165 net 3.004 agent start 2.709832 listen 2.763176 now 2.792168
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2508 bytes
+0.796 pmap_initialized | 1.082 kernproc | 1.146 gIOCatalogue | 1.225 kernelcache_uuid_valid | 1.509 real_ncpus | 1.513 real_ncpus | 1.517 real_ncpus | 1.702 nbuf_headers | 2.195 rootdev | 2.195 rootvp | 2.249 rootvnode | 
+AFTER new+ready-z1 4.91 mlock 1 MB 4.482 ok, wired 3817 MB | 4.95 started | 4.98 lookup (34 ms) | 5.05 connected | 5.12 answer HTTP/1.1 301
+AFTER new+ready-z1 4.91 mlock 1 MB 4.482 ok, wired 3817 MB | 4.95 started | 4.98 lookup (34 ms) | 5.05 connected | 5.12 answer HTTP/1.1 301
+HOST new+ready+lazy-z1 first use of a page 2.57 us, arithmetic 50 ms
+ROW hfs-new+ready+lazy-z1 4.17 4.43 4.26 | guest: start 3.365780 process-1 2.568845 init 2.742395 mounted 3.368326 services 3.376344 data 3.467749 net 3.737 agent start 3.474295 listen 3.492199 now 3.499208
+kcboot: kext list 222462 bytes, was 4326396 (41 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.120 pmap_initialized | 1.637 kernproc | 1.702 gIOCatalogue | 1.855 kernelcache_uuid_valid | 2.178 real_ncpus | 2.615 nbuf_headers | 3.175 rootdev | 3.175 rootvp | 3.224 rootvnode | 
+AFTER new+ready+lazy-z1 6.79 mlock 1 MB 6.090 ok, wired 3817 MB | 6.86 started | 6.91 lookup (49 ms) | 6.98 connected | 7.04 answer HTTP/1.1 301
+AFTER new+ready+lazy-z1 6.79 mlock 1 MB 6.090 ok, wired 3817 MB | 6.86 started | 6.91 lookup (49 ms) | 6.98 connected | 7.04 answer HTTP/1.1 301
+HOST new+ready+lazy-z2 first use of a page 2.42 us, arithmetic 49 ms
+ROW hfs-new+ready+lazy-z2 2.97 3.09 2.93 | guest: start 2.412388 process-1 1.646333 init 1.951595 mounted 2.417245 services 2.423561 data 2.502940 net 2.629 agent start 2.509624 listen 2.518000 now 2.522275
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2508 bytes
+0.804 pmap_initialized | 1.057 kernproc | 1.111 gIOCatalogue | 1.192 kernelcache_uuid_valid | 1.391 real_ncpus | 1.394 real_ncpus | 1.603 nbuf_headers | 2.023 rootdev | 2.027 rootvp | 2.072 rootvnode | 
+AFTER new+ready+lazy-z2 5.45 mlock 1 MB 4.985 ok, wired 3817 MB | 5.47 started | 5.51 lookup (47 ms) | 5.59 connected | 5.66 answer HTTP/1.1 301
+AFTER new+ready+lazy-z2 5.45 mlock 1 MB 4.985 ok, wired 3817 MB | 5.47 started | 5.51 lookup (47 ms) | 5.59 connected | 5.66 answer HTTP/1.1 301
+HOST new+ready-z2 first use of a page 2.32 us, arithmetic 50 ms
+ROW hfs-new+ready-z2 3.09 3.20 3.03 | guest: start 2.541027 process-1 1.951546 init 2.100287 mounted 2.545696 services 2.551934 data 2.614659 net 2.746 agent start 2.619945 listen 2.624917 now 2.630555
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2508 bytes
+0.834 pmap_initialized | 1.112 kernproc | 1.175 gIOCatalogue | 1.289 kernelcache_uuid_valid | 1.687 real_ncpus | 1.690 real_ncpus | 1.908 nbuf_headers | 2.355 rootdev | 2.358 rootvp | 2.394 rootvnode | 
+AFTER new+ready-z2 4.26 mlock 1 MB 3.790 ok, wired 3817 MB | 4.28 started | 4.31 lookup (33 ms) | 4.39 connected | 4.45 answer HTTP/1.1 301
+AFTER new+ready-z2 4.26 mlock 1 MB 3.790 ok, wired 3817 MB | 4.28 started | 4.31 lookup (33 ms) | 4.39 connected | 4.45 answer HTTP/1.1 301
+HOST new+ready-z3 first use of a page 2.22 us, arithmetic 49 ms
+ROW hfs-new+ready-z3 4.21 4.45 4.29 | guest: start 3.411496 process-1 2.157360 init 2.514650 mounted 3.415640 services 3.424384 data 3.553670 net 3.957 agent start 3.565852 listen 3.727989 now 3.739177
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2508 bytes
+0.852 pmap_initialized | 1.139 kernproc | 1.232 gIOCatalogue | 1.347 kernelcache_uuid_valid | 1.722 real_ncpus | 1.725 real_ncpus | 1.987 nbuf_headers | 1.989 nbuf_headers | 1.990 nbuf_headers | 1.991 nbuf_headers | 2.488 rootdev | 2.490 rootvp | 2.541 rootvnode | 
+AFTER new+ready-z3 6.19 mlock 1 MB 5.709 ok, wired 3817 MB | 6.21 started | 6.26 lookup (46 ms) | 6.32 connected | 6.39 answer HTTP/1.1 301
+AFTER new+ready-z3 6.19 mlock 1 MB 5.709 ok, wired 3817 MB | 6.21 started | 6.26 lookup (46 ms) | 6.32 connected | 6.39 answer HTTP/1.1 301
+HOST new+ready+lazy-z3 first use of a page 2.59 us, arithmetic 48 ms
+ROW hfs-new+ready+lazy-z3 3.29 3.42 3.26 | guest: start 2.704744 process-1 2.007457 init 2.173846 mounted 2.708414 services 2.715700 data 2.794853 net 2.937 agent start 2.800762 listen 2.809426 now 2.817833
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2508 bytes
+0.865 pmap_initialized | 1.162 kernproc | 1.231 gIOCatalogue | 1.341 kernelcache_uuid_valid | 1.716 real_ncpus | 1.720 real_ncpus | 1.953 nbuf_headers | 2.420 rootdev | 2.423 rootvp | 2.461 rootvnode | 
+AFTER new+ready+lazy-z3 4.66 mlock 1 MB 4.168 ok, wired 3817 MB | 4.69 started | 4.73 lookup (40 ms) | 4.80 connected | 4.87 answer HTTP/1.1 301
+AFTER new+ready+lazy-z3 4.66 mlock 1 MB 4.168 ok, wired 3817 MB | 4.69 started | 4.73 lookup (40 ms) | 4.80 connected | 4.87 answer HTTP/1.1 301
+HOST new+ready+lazy-z4 first use of a page 2.94 us, arithmetic 53 ms
+ROW hfs-new+ready+lazy-z4 3.59 3.77 3.54 | guest: start 2.680092 process-1 2.025520 init 2.210379 mounted 2.685124 services 2.693300 data 2.785389 net 2.946 agent start 2.796370 listen 2.813089 now 2.821884
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2508 bytes
+1.315 pmap_initialized | 1.626 kernproc | 1.714 gIOCatalogue | 1.823 kernelcache_uuid_valid | 2.073 real_ncpus | 2.076 real_ncpus | 2.252 nbuf_headers | 2.255 nbuf_headers | 2.738 rootdev | 2.743 rootvp | 2.776 rootvnode | 
+AFTER new+ready+lazy-z4 5.09 mlock 1 MB 4.309 ok, wired 3817 MB | 5.10 started | 5.15 lookup (44 ms) | 5.22 connected | 5.28 answer HTTP/1.1 301
+AFTER new+ready+lazy-z4 5.09 mlock 1 MB 4.309 ok, wired 3817 MB | 5.10 started | 5.15 lookup (44 ms) | 5.22 connected | 5.28 answer HTTP/1.1 301
+HOST new+ready-z4 first use of a page 2.93 us, arithmetic 53 ms
+ROW hfs-new+ready-z4 3.15 3.28 3.09 | guest: start 2.546334 process-1 1.899768 init 2.091254 mounted 2.549833 services 2.556758 data 2.649278 net 2.774 agent start 2.655887 listen 2.661243 now 2.668088
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2508 bytes
+0.900 pmap_initialized | 1.188 kernproc | 1.251 gIOCatalogue | 1.332 kernelcache_uuid_valid | 1.605 real_ncpus | 1.609 real_ncpus | 1.808 nbuf_headers | 2.325 rootdev | 2.327 rootvp | 2.369 rootvnode | 
+AFTER new+ready-z4 4.76 mlock 1 MB 4.261 ok, wired 3817 MB | 4.78 started | 4.84 lookup (63 ms) | 4.91 connected | 4.98 answer HTTP/1.1 301
+AFTER new+ready-z4 4.76 mlock 1 MB 4.261 ok, wired 3817 MB | 4.78 started | 4.84 lookup (63 ms) | 4.91 connected | 4.98 answer HTTP/1.1 301
+HOST new+ready-z5 first use of a page 3.01 us, arithmetic 51 ms
+ROW hfs-new+ready-z5 3.70 3.89 3.70 | guest: start 2.935054 process-1 2.151178 init 2.448815 mounted 2.943572 services 2.958070 data 3.101522 net 3.296 agent start 3.124782 listen 3.131182 now 3.137285
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2508 bytes
+0.999 pmap_initialized | 1.306 kernproc | 1.393 gIOCatalogue | 1.517 kernelcache_uuid_valid | 1.768 real_ncpus | 1.772 real_ncpus | 2.073 nbuf_headers | 2.659 rootdev | 2.661 rootvp | 2.697 rootvnode | 
+AFTER new+ready-z5 5.44 mlock 1 MB 4.863 ok, wired 3817 MB | 5.45 started | 5.49 lookup (35 ms) | 5.56 connected | 5.62 answer HTTP/1.1 301
+AFTER new+ready-z5 5.44 mlock 1 MB 4.863 ok, wired 3817 MB | 5.45 started | 5.49 lookup (35 ms) | 5.56 connected | 5.62 answer HTTP/1.1 301
+HOST new+ready+lazy-z5 first use of a page 7.68 us, arithmetic 55 ms
+ROW hfs-new+ready+lazy-z5 7.71 7.91 7.02 | guest: start 6.052802 process-1 5.222375 init 5.440011 mounted 6.058192 services 6.068116 data 6.179795 net 6.399 agent start 6.195218 listen 6.209917 now 6.216843
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2508 bytes
+2.924 pmap_initialized | 4.214 kernproc | 4.710 gIOCatalogue | 4.850 kernelcache_uuid_valid | 5.194 real_ncpus | 5.200 real_ncpus | 5.201 real_ncpus | 5.825 nbuf_headers | 6.606 rootdev | 6.610 rootvp | 6.700 rootvnode | 
+AFTER new+ready+lazy-z5 10.44 mlock 1 MB 8.908 ok, wired 3817 MB | 10.48 started | 10.59 lookup (101 ms) | 10.67 connected | 10.75 answer HTTP/1.1 301
+AFTER new+ready+lazy-z5 10.44 mlock 1 MB 8.908 ok, wired 3817 MB | 10.48 started | 10.59 lookup (101 ms) | 10.67 connected | 10.75 answer HTTP/1.1 301
+kcboot: the timer is only set when it has to go off earlier
+HOST new+ready-f first use of a page 2.10 us, arithmetic 49 ms
+ROW hfs-new+ready-f 7.86 7.99 7.79 | guest: start 6.752840 process-1 6.195284 init 6.383292 mounted 6.755064 services 6.761434 data 6.873041 net 7.337 agent start 6.901679 listen 7.228179 now 7.242343
+AFTER new+ready-f 9.31 mlock 1 MB 8.682 ok, wired 3817 MB | 9.34 started | 9.38 lookup (36 ms) | 9.45 connected | 9.51 answer HTTP/1.1 301
+HOST best-f first use of a page 3.34 us, arithmetic 49 ms
+ROW hfs-best-f     2.91 3.03 2.86 | guest: start 2.322489 process-1 1.596213 init 1.868226 mounted 2.325023 services 2.331836 data 2.380427 net 2.515 agent start 2.391883 listen 2.407133 now 2.412997
+AFTER best-f 4.01 mlock 1 MB 3.491 ok, wired 3756 MB | 4.04 started | 4.08 lookup (40 ms) | 4.15 connected | 4.23 answer HTTP/1.1 301
+HOST new+ready-z1 first use of a page 5.03 us, arithmetic 49 ms
+ROW hfs-new+ready-z1 3.25 3.47 3.31 | guest: start 2.595378 process-1 1.841067 init 2.016469 mounted 2.603721 services 2.615729 data 2.701165 net 3.004 agent start 2.709832 listen 2.763176 now 2.792168
+AFTER new+ready-z1 4.91 mlock 1 MB 4.482 ok, wired 3817 MB | 4.95 started | 4.98 lookup (34 ms) | 5.05 connected | 5.12 answer HTTP/1.1 301
+HOST new+ready+lazy-z1 first use of a page 2.57 us, arithmetic 50 ms
+ROW hfs-new+ready+lazy-z1 4.17 4.43 4.26 | guest: start 3.365780 process-1 2.568845 init 2.742395 mounted 3.368326 services 3.376344 data 3.467749 net 3.737 agent start 3.474295 listen 3.492199 now 3.499208
+AFTER new+ready+lazy-z1 6.79 mlock 1 MB 6.090 ok, wired 3817 MB | 6.86 started | 6.91 lookup (49 ms) | 6.98 connected | 7.04 answer HTTP/1.1 301
+HOST new+ready+lazy-z2 first use of a page 2.42 us, arithmetic 49 ms
+ROW hfs-new+ready+lazy-z2 2.97 3.09 2.93 | guest: start 2.412388 process-1 1.646333 init 1.951595 mounted 2.417245 services 2.423561 data 2.502940 net 2.629 agent start 2.509624 listen 2.518000 now 2.522275
+AFTER new+ready+lazy-z2 5.45 mlock 1 MB 4.985 ok, wired 3817 MB | 5.47 started | 5.51 lookup (47 ms) | 5.59 connected | 5.66 answer HTTP/1.1 301
+HOST new+ready-z2 first use of a page 2.32 us, arithmetic 50 ms
+ROW hfs-new+ready-z2 3.09 3.20 3.03 | guest: start 2.541027 process-1 1.951546 init 2.100287 mounted 2.545696 services 2.551934 data 2.614659 net 2.746 agent start 2.619945 listen 2.624917 now 2.630555
+AFTER new+ready-z2 4.26 mlock 1 MB 3.790 ok, wired 3817 MB | 4.28 started | 4.31 lookup (33 ms) | 4.39 connected | 4.45 answer HTTP/1.1 301
+HOST new+ready-z3 first use of a page 2.22 us, arithmetic 49 ms
+ROW hfs-new+ready-z3 4.21 4.45 4.29 | guest: start 3.411496 process-1 2.157360 init 2.514650 mounted 3.415640 services 3.424384 data 3.553670 net 3.957 agent start 3.565852 listen 3.727989 now 3.739177
+AFTER new+ready-z3 6.19 mlock 1 MB 5.709 ok, wired 3817 MB | 6.21 started | 6.26 lookup (46 ms) | 6.32 connected | 6.39 answer HTTP/1.1 301
+HOST new+ready+lazy-z3 first use of a page 2.59 us, arithmetic 48 ms
+ROW hfs-new+ready+lazy-z3 3.29 3.42 3.26 | guest: start 2.704744 process-1 2.007457 init 2.173846 mounted 2.708414 services 2.715700 data 2.794853 net 2.937 agent start 2.800762 listen 2.809426 now 2.817833
+AFTER new+ready+lazy-z3 4.66 mlock 1 MB 4.168 ok, wired 3817 MB | 4.69 started | 4.73 lookup (40 ms) | 4.80 connected | 4.87 answer HTTP/1.1 301
+HOST new+ready+lazy-z4 first use of a page 2.94 us, arithmetic 53 ms
+ROW hfs-new+ready+lazy-z4 3.59 3.77 3.54 | guest: start 2.680092 process-1 2.025520 init 2.210379 mounted 2.685124 services 2.693300 data 2.785389 net 2.946 agent start 2.796370 listen 2.813089 now 2.821884
+AFTER new+ready+lazy-z4 5.09 mlock 1 MB 4.309 ok, wired 3817 MB | 5.10 started | 5.15 lookup (44 ms) | 5.22 connected | 5.28 answer HTTP/1.1 301
+HOST new+ready-z4 first use of a page 2.93 us, arithmetic 53 ms
+ROW hfs-new+ready-z4 3.15 3.28 3.09 | guest: start 2.546334 process-1 1.899768 init 2.091254 mounted 2.549833 services 2.556758 data 2.649278 net 2.774 agent start 2.655887 listen 2.661243 now 2.668088
+AFTER new+ready-z4 4.76 mlock 1 MB 4.261 ok, wired 3817 MB | 4.78 started | 4.84 lookup (63 ms) | 4.91 connected | 4.98 answer HTTP/1.1 301
+HOST new+ready-z5 first use of a page 3.01 us, arithmetic 51 ms
+ROW hfs-new+ready-z5 3.70 3.89 3.70 | guest: start 2.935054 process-1 2.151178 init 2.448815 mounted 2.943572 services 2.958070 data 3.101522 net 3.296 agent start 3.124782 listen 3.131182 now 3.137285
+AFTER new+ready-z5 5.44 mlock 1 MB 4.863 ok, wired 3817 MB | 5.45 started | 5.49 lookup (35 ms) | 5.56 connected | 5.62 answer HTTP/1.1 301
+HOST new+ready+lazy-z5 first use of a page 7.68 us, arithmetic 55 ms
+ROW hfs-new+ready+lazy-z5 7.71 7.91 7.02 | guest: start 6.052802 process-1 5.222375 init 5.440011 mounted 6.058192 services 6.068116 data 6.179795 net 6.399 agent start 6.195218 listen 6.209917 now 6.216843
+AFTER new+ready+lazy-z5 10.44 mlock 1 MB 8.908 ok, wired 3817 MB | 10.48 started | 10.59 lookup (101 ms) | 10.67 connected | 10.75 answer HTTP/1.1 301
+[exit 0 after 86 s]

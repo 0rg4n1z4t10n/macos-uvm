@@ -1,0 +1,110 @@
+== 529
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+make: `build/hostfs' is up to date.
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs made in 52 s:  "disk": {"volume": "02D59EF8-B004-8626-858A-EBBA61970D3D", "disk": 2192080896, "files": 47447, "folders": 12729, "links": 6245, "hostBytes": 1992006765, "ownBytes": 25589630, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+-rw-------  1 runner  staff  2192080896 Dec 25 02:00 hfs/disk.img
+
+kit:
+total 129176
+-rw-r--r--  1 runner  staff        37 Dec 25 02:00 boot-uuid
+-rwxr-xr-x  1 runner  staff  66125824 Dec 25 02:00 boot.kc
+-rw-r--r--  1 runner  staff         0 Dec 25 02:00 serial.log
+-rw-r--r--  1 runner  staff        32 Dec 25 02:00 system-id
+-rw-r--r--  1 runner  staff         5 Dec 25 02:00 uvm-vmm.pid
+-rw-r--r--  1 runner  staff         0 Dec 25 02:00 vmm.err
+drwxr-xr-x  2 runner  staff        64 Dec 25 02:00 vsock
+HOST new-p first use of a page 1.94 us, arithmetic 46 ms
+ROW hfs-new-p      3.00 3.12 2.91 | guest: start 2.468150 process-1 1.835672 init 1.997793 mounted 2.470928 services 2.477260 data 2.532345 net 2.656 agent start 2.537907 listen 2.543263 now 2.548921
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.864 pmap_initialized | 1.069 kernproc | 1.118 gIOCatalogue | 1.175 kernelcache_uuid_valid | 1.499 real_ncpus | 1.505 real_ncpus | 1.528 real_ncpus | 1.777 nbuf_headers | 2.243 rootdev | 2.246 rootvp | 2.277 rootvnode | 
+PAGES new-p    16166 first uses of a page up to the first command
+AFTER new-p 5.32 real	0m1.130s user	0m0.190s sys	0m0.830s | 5.33 kern.boottime: { sec = 1798164086, usec = 0 } Fri Dec 25 02:01:26 2026 | 5.35 started | 5.38 lookup (36 ms) | 5.41 connected | 5.43 answer HTTP/1.1 301
+AFTER new-p 5.32 real	0m1.130s user	0m0.190s sys	0m0.830s | 5.33 kern.boottime: { sec = 1798164086, usec = 0 } Fri Dec 25 02:01:26 2026 | 5.35 started | 5.38 lookup (36 ms) | 5.41 connected | 5.43 answer HTTP/1.1 301
+HOST new+sums-p first use of a page 1.97 us, arithmetic 43 ms
+ROW hfs-new+sums-p 2.96 3.07 2.92 | guest: start 2.424850 process-1 1.842453 init 1.977945 mounted 2.427330 services 2.434308 data 2.488799 net 2.602 agent start 2.493444 listen 2.499231 now 2.504198
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.803 pmap_initialized | 1.212 kernproc | 1.264 gIOCatalogue | 1.316 kernelcache_uuid_valid | 1.577 real_ncpus | 1.581 real_ncpus | 1.774 nbuf_headers | 2.244 rootdev | 2.248 rootvp | 2.285 rootvnode | 
+PAGES new+sums-p    16397 first uses of a page up to the first command
+AFTER new+sums-p 5.27 real	0m1.111s user	0m0.192s sys	0m0.788s | 5.29 kern.boottime: { sec = 1798164093, usec = 0 } Fri Dec 25 02:01:33 2026 | 5.30 started | 5.34 lookup (37 ms) | 5.37 connected | 5.39 answer HTTP/1.1 301
+AFTER new+sums-p 5.27 real	0m1.111s user	0m0.192s sys	0m0.788s | 5.29 kern.boottime: { sec = 1798164093, usec = 0 } Fri Dec 25 02:01:33 2026 | 5.30 started | 5.34 lookup (37 ms) | 5.37 connected | 5.39 answer HTTP/1.1 301
+HOST new+nodt-p first use of a page 2.50 us, arithmetic 47 ms
+ROW hfs-new+nodt-p 2.74 2.85 2.68 | guest: start 2.168633 process-1 1.586724 init 1.753766 mounted 2.172141 services 2.178925 data 2.227165 net 2.345 agent start 2.231857 listen 2.237354 now 2.246123
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.848 pmap_initialized | 1.060 kernproc | 1.115 gIOCatalogue | 1.169 kernelcache_uuid_valid | 1.419 real_ncpus | 1.423 real_ncpus | 1.425 real_ncpus | 1.587 nbuf_headers | 2.032 rootdev | 2.035 rootvp | 2.066 rootvnode | 
+PAGES new+nodt-p    15938 first uses of a page up to the first command
+AFTER new+nodt-p 5.18 real	0m1.069s user	0m0.173s sys	0m0.804s | 5.20 kern.boottime: { sec = 1798164100, usec = 0 } Fri Dec 25 02:01:40 2026 | 5.20 started | 5.23 lookup (27 ms) | 5.26 connected | 5.28 answer HTTP/1.1 301
+AFTER new+nodt-p 5.18 real	0m1.069s user	0m0.173s sys	0m0.804s | 5.20 kern.boottime: { sec = 1798164100, usec = 0 } Fri Dec 25 02:01:40 2026 | 5.20 started | 5.23 lookup (27 ms) | 5.26 connected | 5.28 answer HTTP/1.1 301
+HOST new+fips-p first use of a page 2.00 us, arithmetic 46 ms
+ROW hfs-new+fips-p 3.33 3.44 3.25 | guest: start 2.604913 process-1 2.020080 init 2.159261 mounted 2.611618 services 2.619706 data 2.672408 net 2.786 agent start 2.676910 listen 2.683367 now 2.691449
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (20 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.051 pmap_initialized | 1.256 kernproc | 1.331 gIOCatalogue | 1.476 kernelcache_uuid_valid | 1.964 real_ncpus | 1.970 real_ncpus | 2.180 nbuf_headers | 2.595 rootdev | 2.600 rootvp | 2.642 rootvnode | 
+PAGES new+fips-p    16281 first uses of a page up to the first command
+AFTER new+fips-p 6.67 real	0m1.397s user	0m0.211s sys	0m1.062s | 6.69 kern.boottime: { sec = 1798164108, usec = 0 } Fri Dec 25 02:01:48 2026 | 6.70 started | 6.73 lookup (31 ms) | 6.75 connected | 6.78 answer HTTP/1.1 301
+AFTER new+fips-p 6.67 real	0m1.397s user	0m0.211s sys	0m1.062s | 6.69 kern.boottime: { sec = 1798164108, usec = 0 } Fri Dec 25 02:01:48 2026 | 6.70 started | 6.73 lookup (31 ms) | 6.75 connected | 6.78 answer HTTP/1.1 301
+HOST new+nobox-p first use of a page 2.31 us, arithmetic 45 ms
+ROW hfs-new+nobox-p 3.25 3.38 3.23 | guest: start 2.608030 process-1 1.773442 init 1.960717 mounted 2.612113 services 2.619596 data 2.709640 net 2.897 agent start 2.763419 listen 2.768829 now 2.774814
+kcboot: kext list 218809 bytes, was 4326396 (35 ms)
+kcboot: no __LINKEDIT in memory (18 ms)
+kcboot: 127 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.852 pmap_initialized | 1.073 kernproc | 1.126 gIOCatalogue | 1.186 kernelcache_uuid_valid | 1.450 real_ncpus | 1.455 real_ncpus | 1.457 real_ncpus | 1.743 nbuf_headers | 2.198 rootdev | 2.201 rootvp | 2.235 rootvnode | 
+PAGES new+nobox-p    16090 first uses of a page up to the first command
+AFTER new+nobox-p 5.58 real	0m1.032s user	0m0.185s sys	0m0.750s | 5.60 kern.boottime: { sec = 1798164116, usec = 0 } Fri Dec 25 02:01:56 2026 | 5.61 started | 5.64 lookup (36 ms) | 5.67 connected | 5.69 answer HTTP/1.1 301
+AFTER new+nobox-p 5.58 real	0m1.032s user	0m0.185s sys	0m0.750s | 5.60 kern.boottime: { sec = 1798164116, usec = 0 } Fri Dec 25 02:01:56 2026 | 5.61 started | 5.64 lookup (36 ms) | 5.67 connected | 5.69 answer HTTP/1.1 301
+kcboot: __ZN6OSKext25updateLoadedKextSummariesEv is left out
+kcboot: _dtrace_postinit is left out
+kcboot: _fbt_init is left out
+kcboot: _sdt_init is left out
+ROW hfs-new+sums+nodt+fips-p 4.65 4.80 4.61 | guest: start 3.097404 process-1 1.556501 init 2.160710 mounted 3.103729 services 3.111494 data 3.247628 net 3.392 agent start 3.251254 listen 3.259087 now 3.271299
+kcboot: kext list 222462 bytes, was 4326396 (77 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.732 pmap_initialized | 1.911 kernproc | 1.959 gIOCatalogue | 2.011 kernelcache_uuid_valid | 2.219 real_ncpus | 2.228 real_ncpus | 2.431 nbuf_headers | 2.880 rootdev | 2.885 rootvp | 2.922 rootvnode | 
+ROW hfs-new+sums+nodt+fips-p 4.65 4.80 4.61 | guest: start 3.097404 process-1 1.556501 init 2.160710 mounted 3.103729 services 3.111494 data 3.247628 net 3.392 agent start 3.251254 listen 3.259087 now 3.271299
+-rw-r--r--  1 runner  staff  152461 Dec 25 02:05 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-new+sums+nodt+fips-p.prof.json.gz
+-rw-r--r--  1 runner  staff    1094 Dec 25 02:05 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-new+sums+nodt+fips-p.txt
+HOST new-s1 first use of a page 1.64 us, arithmetic 44 ms
+ROW hfs-new-s1     3.42 3.54 3.35 | guest: start 2.792115 process-1 2.292136 init 2.417204 mounted 2.794393 services 2.800999 data 2.873776 net 3.027 agent start 2.881376 listen 2.900719 now 2.909047
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.853 pmap_initialized | 1.053 kernproc | 1.147 gIOCatalogue | 1.196 kernelcache_uuid_valid | 1.459 real_ncpus | 1.463 real_ncpus | 1.466 real_ncpus | 2.315 nbuf_headers | 2.752 rootdev | 2.755 rootvp | 2.785 rootvnode | 
+AFTER new-s1 5.48 real	0m0.898s user	0m0.158s sys	0m0.646s | 5.50 kern.boottime: { sec = 1798164324, usec = 0 } Fri Dec 25 02:05:24 2026 | 5.51 started | 5.55 lookup (32 ms) | 5.57 connected | 5.59 answer HTTP/1.1 301
+AFTER new-s1 5.48 real	0m0.898s user	0m0.158s sys	0m0.646s | 5.50 kern.boottime: { sec = 1798164324, usec = 0 } Fri Dec 25 02:05:24 2026 | 5.51 started | 5.55 lookup (32 ms) | 5.57 connected | 5.59 answer HTTP/1.1 301
+HOST new+sums-s1 first use of a page 2.04 us, arithmetic 42 ms
+ROW hfs-new+sums-s1 2.53 2.65 2.48 | guest: start 1.985433 process-1 1.357982 init 1.511206 mounted 1.988030 services 1.994617 data 2.054563 net 2.175 agent start 2.059545 listen 2.064052 now 2.072229
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.739 pmap_initialized | 0.929 kernproc | 0.974 gIOCatalogue | 1.017 kernelcache_uuid_valid | 1.201 real_ncpus | 1.204 real_ncpus | 1.382 nbuf_headers | 1.776 rootdev | 1.776 rootvp | 1.804 rootvnode | 
+AFTER new+sums-s1 5.13 real	0m1.242s user	0m0.209s sys	0m0.919s | 5.15 kern.boottime: { sec = 1798164330, usec = 0 } Fri Dec 25 02:05:30 2026 | 5.16 started | 5.19 lookup (30 ms) | 5.21 connected | 5.24 answer HTTP/1.1 301
+AFTER new+sums-s1 5.13 real	0m1.242s user	0m0.209s sys	0m0.919s | 5.15 kern.boottime: { sec = 1798164330, usec = 0 } Fri Dec 25 02:05:30 2026 | 5.16 started | 5.19 lookup (30 ms) | 5.21 connected | 5.24 answer HTTP/1.1 301
+HOST new+nodt-s1 first use of a page 2.89 us, arithmetic 46 ms
+ROW hfs-new+nodt-s1 2.60 2.75 2.58 | guest: start 2.062595 process-1 1.498774 init 1.639666 mounted 2.066766 services 2.073046 data 2.117948 net 2.333 agent start 2.122653 listen 2.127807 now 2.135719
+kcboot: kext list 222462 bytes, was 4326396 (42 ms)
+kcboot: no __LINKEDIT in memory (8 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.751 pmap_initialized | 0.952 kernproc | 0.997 gIOCatalogue | 1.048 kernelcache_uuid_valid | 1.250 real_ncpus | 1.252 real_ncpus | 1.447 nbuf_headers | 1.907 rootdev | 1.909 rootvp | 1.948 rootvnode | 
+AFTER new+nodt-s1 5.17 real	0m0.971s user	0m0.173s sys	0m0.635s | 5.19 kern.boottime: { sec = 1798164338, usec = 0 } Fri Dec 25 02:05:38 2026 | 5.19 started | 5.22 lookup (26 ms) | 5.24 connected | 5.27 answer HTTP/1.1 301
+AFTER new+nodt-s1 5.17 real	0m0.971s user	0m0.173s sys	0m0.635s | 5.19 kern.boottime: { sec = 1798164338, usec = 0 } Fri Dec 25 02:05:38 2026 | 5.19 started | 5.22 lookup (26 ms) | 5.24 connected | 5.27 answer HTTP/1.1 301
+HOST new+fips-s1 first use of a page 1.75 us, arithmetic 43 ms

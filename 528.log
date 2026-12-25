@@ -1,0 +1,282 @@
+== 528
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+make: `build/hostfs' is up to date.
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs made in 68 s:  "disk": {"volume": "ADCD3AFB-0836-8A1E-87D3-9AC587BEB159", "disk": 2192080896, "files": 47447, "folders": 12729, "links": 6245, "hostBytes": 1992006765, "ownBytes": 25589630, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+-rw-------  1 runner  staff  2192080896 Dec 25 00:48 hfs/disk.img
+
+kit:
+total 129176
+-rw-r--r--  1 runner  staff        37 Dec 25 00:47 boot-uuid
+-rwxr-xr-x  1 runner  staff  66125824 Dec 25 00:47 boot.kc
+-rw-r--r--  1 runner  staff         0 Dec 25 00:47 serial.log
+-rw-r--r--  1 runner  staff        32 Dec 25 00:47 system-id
+-rw-r--r--  1 runner  staff         6 Dec 25 00:47 uvm-vmm.pid
+-rw-r--r--  1 runner  staff         0 Dec 25 00:47 vmm.err
+drwxr-xr-x  2 runner  staff        64 Dec 25 00:47 vsock
+sent: 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+HOST new+ready-f1 first use of a page 1.85 us, arithmetic 37 ms
+ROW hfs-new+ready-f1 2.68 2.75 2.54 | guest: start 2.101240 process-1 1.718912 init 1.814443 mounted 2.102785 services 2.107492 data 2.164770 net 2.257 agent start 2.168709 listen 2.174395 now 2.186084
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.108 pmap_initialized | 1.334 kernproc | 1.373 gIOCatalogue | 1.414 kernelcache_uuid_valid | 1.620 real_ncpus | 1.623 real_ncpus | 1.775 nbuf_headers | 2.170 rootdev | 2.171 rootvp | 2.202 rootvnode | 
+AFTER new+ready-f1 3.96 mlock 1 MB 3.466 ok, wired 3753 MB | 3.99 started | 4.03 lookup (40 ms) | 4.07 connected | 4.09 answer HTTP/1.1 301
+AFTER new+ready-f1 3.96 mlock 1 MB 3.466 ok, wired 3753 MB | 3.99 started | 4.03 lookup (40 ms) | 4.07 connected | 4.09 answer HTTP/1.1 301
+host 192.168.65.1
+FLOOD new+ready-1    1 200 419430400 bytes 67.579940 95.121039 s
+FLOOD new+ready-1    1 200 419430400 bytes 67.597462 94.986932 s
+FLOOD new+ready-1    1 200 419430400 bytes 67.600931 95.137033 s
+FLOOD new+ready-1    1 200 419430400 bytes 67.606854 94.557384 s
+FLOOD new+ready-1    1 200 419430400 bytes 67.609473 94.942864 s
+FLOOD new+ready-1    1 200 419430400 bytes 67.629104 95.169265 s
+FLOOD new+ready-1    1 200 419430400 bytes 67.629425 94.550095 s
+FLOOD new+ready-1    1 200 419430400 bytes 67.649480 95.007677 s
+FLOOD new+ready-1 8 of 400 MB 100 s
+FLOOD new+ready-1   40 200 20971520 bytes
+FLOOD new+ready-1 40 of 20 MB 10 s
+FLOOD new+ready-1 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready-1 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready-1 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready-1 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready-1 4 uploads of 100 MB 3 s
+FLOOD new+ready-1 548/2920 mbufs in use:
+FLOOD new+ready-1 	547 mbufs allocated to data
+FLOOD new+ready-1 	1 mbufs allocated to packet headers
+FLOOD new+ready-1 	2372 mbufs allocated to caches
+FLOOD new+ready-1 513/2426 mbuf 2KB clusters in use
+FLOOD new+ready-1 0/531 mbuf 4KB clusters in use
+FLOOD new+ready-1 32/776 mbuf 16KB clusters in use
+FLOOD new+ready-1 21682 KB allocated to network (9.0% in use)
+FLOOD new+ready-1 1 requests for memory delayed
+FLOOD new+ready-1 6 calls to drain routines
+FLOOD new+ready-1 kern.ipc.nmbclusters: 49152
+		850 data packets (856766 bytes) retransmitted
+		0 received packet dropped due to low memory
+	0 listen queue overflow
+	1 connection closed (including 0 drop)
+	0 embryonic connection dropped
+	81 retransmit timeouts
+		0 connection dropped by rexmit timeout
+		0 connection dropped after retransmitting FIN
+	0 persist timeout
+		0 connection dropped by persist timeout
+	0 keepalive timeout
+		0 connection dropped by keepalive
+		0 connection dropped by keepalive offload
+	0 segment retransmitted in RACK recovery episodes
+	0 RACK recovery episode due to reordering timeout
+	1 early retransmit done
+	5 probe timeouts
+		0 time retransmit timeout triggered after probe
+		1 SACK based rescue retransmit
+		0 connection fell back caused by connection drop due to RST
+		0 connection fell back due to drop after multiple retransmits 
+	0 connection were dropped after long sleep
+	0 FIN_WAIT timeout drop
+dyld[98]: Library not loaded: /usr/lib/libsbuf.dylib
+  Referenced from: <8ADD15FD-81AA-3370-B1BB-8FE8DCC15D1B> /usr/bin/uptime
+  Reason: tried: '/usr/lib/libsbuf.dylib' (no such file), '/System/Cryptexes/OS/usr/lib/libsbuf.dylib' (no such file), '/usr/lib/libsbuf.dylib' (no such file, not in dyld cache)
+/bin/sh: line 1:    98 Abort trap: 6           /usr/bin/uptime
+HOST new+ready+pool-f2 first use of a page 2.02 us, arithmetic 37 ms
+ROW hfs-new+ready+pool-f2 2.15 2.25 2.08 | guest: start 1.600159 process-1 1.095411 init 1.207989 mounted 1.602184 services 1.607054 data 1.661102 net 1.750 agent start 1.668116 listen 1.673496 now 1.681802
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.691 pmap_initialized | 0.857 kernproc | 0.895 gIOCatalogue | 0.930 kernelcache_uuid_valid | 1.080 real_ncpus | 1.083 real_ncpus | 1.204 nbuf_headers | 1.523 rootdev | 1.528 rootvp | 1.551 rootvnode | 
+AFTER new+ready+pool-f2 3.20 mlock 1 MB 2.719 ok, wired 3817 MB | 3.22 started | 3.24 lookup (24 ms) | 3.27 connected | 3.30 answer HTTP/1.1 301
+AFTER new+ready+pool-f2 3.20 mlock 1 MB 2.719 ok, wired 3817 MB | 3.22 started | 3.24 lookup (24 ms) | 3.27 connected | 3.30 answer HTTP/1.1 301
+host 192.168.65.1
+FLOOD new+ready+pool-2    1 200 419430400 bytes 0.464877 21.170818 s
+FLOOD new+ready+pool-2    1 200 419430400 bytes 0.466342 20.805766 s
+FLOOD new+ready+pool-2    1 200 419430400 bytes 0.471102 21.670037 s
+FLOOD new+ready+pool-2    1 200 419430400 bytes 0.473521 22.811198 s
+FLOOD new+ready+pool-2    1 200 419430400 bytes 0.479080 18.516241 s
+FLOOD new+ready+pool-2    1 200 419430400 bytes 0.479349 21.232819 s
+FLOOD new+ready+pool-2    1 200 419430400 bytes 0.479468 22.556920 s
+FLOOD new+ready+pool-2    1 200 419430400 bytes 0.483246 19.210646 s
+FLOOD new+ready+pool-2 8 of 400 MB 27 s
+FLOOD new+ready+pool-2   40 200 20971520 bytes
+FLOOD new+ready+pool-2 40 of 20 MB 9 s
+FLOOD new+ready+pool-2 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready+pool-2 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready+pool-2 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready+pool-2 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready+pool-2 4 uploads of 100 MB 3 s
+FLOOD new+ready+pool-2 548/3452 mbufs in use:
+FLOOD new+ready+pool-2 	547 mbufs allocated to data
+FLOOD new+ready+pool-2 	1 mbufs allocated to packet headers
+FLOOD new+ready+pool-2 	2904 mbufs allocated to caches
+FLOOD new+ready+pool-2 513/3004 mbuf 2KB clusters in use
+FLOOD new+ready+pool-2 0/420 mbuf 4KB clusters in use
+FLOOD new+ready+pool-2 32/765 mbuf 16KB clusters in use
+FLOOD new+ready+pool-2 22342 KB allocated to network (8.6% in use)
+FLOOD new+ready+pool-2 3 calls to drain routines
+FLOOD new+ready+pool-2 kern.ipc.nmbclusters: 32768
+		516 data packets (737278 bytes) retransmitted
+		0 received packet dropped due to low memory
+	0 listen queue overflow
+	1 connection closed (including 0 drop)
+	0 embryonic connection dropped
+	0 retransmit timeout
+		0 connection dropped by rexmit timeout
+		0 connection dropped after retransmitting FIN
+	0 persist timeout
+		0 connection dropped by persist timeout
+	0 keepalive timeout
+		0 connection dropped by keepalive
+		0 connection dropped by keepalive offload
+	0 segment retransmitted in RACK recovery episodes
+	0 RACK recovery episode due to reordering timeout
+	0 early retransmit done
+	10 probe timeouts
+		0 time retransmit timeout triggered after probe
+		3 SACK based rescue retransmits
+		0 connection fell back caused by connection drop due to RST
+		0 connection fell back due to drop after multiple retransmits 
+	0 connection were dropped after long sleep
+	0 FIN_WAIT timeout drop
+dyld[98]: Library not loaded: /usr/lib/libsbuf.dylib
+  Referenced from: <8ADD15FD-81AA-3370-B1BB-8FE8DCC15D1B> /usr/bin/uptime
+  Reason: tried: '/usr/lib/libsbuf.dylib' (no such file), '/System/Cryptexes/OS/usr/lib/libsbuf.dylib' (no such file), '/usr/lib/libsbuf.dylib' (no such file, not in dyld cache)
+/bin/sh: line 1:    98 Abort trap: 6           /usr/bin/uptime
+HOST new+ready+pool-f3 first use of a page 1.72 us, arithmetic 36 ms
+ROW hfs-new+ready+pool-f3 2.05 2.15 2.03 | guest: start 1.599683 process-1 1.168827 init 1.270414 mounted 1.601881 services 1.607504 data 1.697369 net 1.794 agent start 1.704000 listen 1.716393 now 1.723790
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2508 bytes
+0.568 pmap_initialized | 0.777 kernproc | 0.821 gIOCatalogue | 0.876 kernelcache_uuid_valid | 1.058 real_ncpus | 1.061 real_ncpus | 1.171 nbuf_headers | 1.464 rootdev | 1.466 rootvp | 1.490 rootvnode | 
+AFTER new+ready+pool-f3 3.15 mlock 1 MB 2.818 ok, wired 3817 MB | 3.17 started | 3.20 lookup (30 ms) | 3.23 connected | 3.26 answer HTTP/1.1 301
+AFTER new+ready+pool-f3 3.15 mlock 1 MB 2.818 ok, wired 3817 MB | 3.17 started | 3.20 lookup (30 ms) | 3.23 connected | 3.26 answer HTTP/1.1 301
+host 192.168.65.1
+FLOOD new+ready+pool-3    1 200 419430400 bytes 0.523830 26.489054 s
+FLOOD new+ready+pool-3    1 200 419430400 bytes 0.529835 22.314204 s
+FLOOD new+ready+pool-3    1 200 419430400 bytes 0.530010 22.391386 s
+FLOOD new+ready+pool-3    1 200 419430400 bytes 0.533415 25.975219 s
+FLOOD new+ready+pool-3    1 200 419430400 bytes 0.544908 23.855867 s
+FLOOD new+ready+pool-3    1 200 419430400 bytes 0.549001 25.456795 s
+FLOOD new+ready+pool-3    1 200 419430400 bytes 0.550467 17.724603 s
+FLOOD new+ready+pool-3    1 200 419430400 bytes 0.555198 26.090137 s
+FLOOD new+ready+pool-3 8 of 400 MB 31 s
+FLOOD new+ready+pool-3   40 200 20971520 bytes
+FLOOD new+ready+pool-3 40 of 20 MB 10 s
+FLOOD new+ready+pool-3 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready+pool-3 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready+pool-3 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready+pool-3 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready+pool-3 4 uploads of 100 MB 5 s
+FLOOD new+ready+pool-3 548/3057 mbufs in use:
+FLOOD new+ready+pool-3 	547 mbufs allocated to data
+FLOOD new+ready+pool-3 	1 mbufs allocated to packet headers
+FLOOD new+ready+pool-3 	2509 mbufs allocated to caches
+FLOOD new+ready+pool-3 513/2486 mbuf 2KB clusters in use
+FLOOD new+ready+pool-3 0/247 mbuf 4KB clusters in use
+FLOOD new+ready+pool-3 32/1055 mbuf 16KB clusters in use
+FLOOD new+ready+pool-3 25262 KB allocated to network (7.9% in use)
+FLOOD new+ready+pool-3 3 calls to drain routines
+FLOOD new+ready+pool-3 kern.ipc.nmbclusters: 32768
+		2220 data packets (2872644 bytes) retransmitted
+		0 received packet dropped due to low memory
+	0 listen queue overflow
+	1 connection closed (including 0 drop)
+	0 embryonic connection dropped
+	4 retransmit timeouts
+		0 connection dropped by rexmit timeout
+		0 connection dropped after retransmitting FIN
+	0 persist timeout
+		0 connection dropped by persist timeout
+	0 keepalive timeout
+		0 connection dropped by keepalive
+		0 connection dropped by keepalive offload
+	0 segment retransmitted in RACK recovery episodes
+	0 RACK recovery episode due to reordering timeout
+	2 early retransmits done
+	14 probe timeouts
+		0 time retransmit timeout triggered after probe
+		2 SACK based rescue retransmits
+		0 connection fell back caused by connection drop due to RST
+		0 connection fell back due to drop after multiple retransmits 
+	0 connection were dropped after long sleep
+	0 FIN_WAIT timeout drop
+dyld[98]: Library not loaded: /usr/lib/libsbuf.dylib
+  Referenced from: <8ADD15FD-81AA-3370-B1BB-8FE8DCC15D1B> /usr/bin/uptime
+  Reason: tried: '/usr/lib/libsbuf.dylib' (no such file), '/System/Cryptexes/OS/usr/lib/libsbuf.dylib' (no such file), '/usr/lib/libsbuf.dylib' (no such file, not in dyld cache)
+/bin/sh: line 1:    98 Abort trap: 6           /usr/bin/uptime
+HOST new+ready-f4 first use of a page 1.86 us, arithmetic 37 ms
+ROW hfs-new+ready-f4 1.97 2.03 1.92 | guest: start 1.596058 process-1 1.198133 init 1.314717 mounted 1.598525 services 1.602132 data 1.640551 net 1.716 agent start 1.643915 listen 1.646965 now 1.651595
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2492 bytes
+0.553 pmap_initialized | 0.751 kernproc | 0.795 gIOCatalogue | 0.850 kernelcache_uuid_valid | 1.035 real_ncpus | 1.158 nbuf_headers | 1.480 rootdev | 1.483 rootvp | 1.509 rootvnode | 
+AFTER new+ready-f4 2.81 mlock 1 MB 2.485 ok, wired 3753 MB | 2.83 started | 2.85 lookup (23 ms) | 2.89 connected | 2.91 answer HTTP/1.1 301
+AFTER new+ready-f4 2.81 mlock 1 MB 2.485 ok, wired 3753 MB | 2.83 started | 2.85 lookup (23 ms) | 2.89 connected | 2.91 answer HTTP/1.1 301
+host 192.168.65.1
+FLOOD new+ready-4    1 200 419430400 bytes 0.538961 25.389884 s
+FLOOD new+ready-4    1 200 419430400 bytes 0.544927 18.220058 s
+FLOOD new+ready-4    1 200 419430400 bytes 0.545908 23.693887 s
+FLOOD new+ready-4    1 200 419430400 bytes 0.547822 25.307517 s
+FLOOD new+ready-4    1 200 419430400 bytes 0.552685 19.444602 s
+FLOOD new+ready-4    1 200 419430400 bytes 0.558928 25.311453 s
+FLOOD new+ready-4    1 200 419430400 bytes 0.561683 23.911275 s
+FLOOD new+ready-4    1 200 419430400 bytes 0.573200 24.967163 s
+FLOOD new+ready-4 8 of 400 MB 31 s
+FLOOD new+ready-4   40 200 20971520 bytes
+FLOOD new+ready-4 40 of 20 MB 8 s
+FLOOD new+ready-4 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready-4 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready-4 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready-4 8d000ef4eacf64384a50985262e43aee40d3d362047092b647417ed869956f5c
+FLOOD new+ready-4 4 uploads of 100 MB 3 s
+FLOOD new+ready-4 548/3249 mbufs in use:
+FLOOD new+ready-4 	547 mbufs allocated to data
+FLOOD new+ready-4 	1 mbufs allocated to packet headers
+FLOOD new+ready-4 	2701 mbufs allocated to caches
+FLOOD new+ready-4 513/2626 mbuf 2KB clusters in use
+FLOOD new+ready-4 0/402 mbuf 4KB clusters in use
+FLOOD new+ready-4 32/717 mbuf 16KB clusters in use
+FLOOD new+ready-4 20746 KB allocated to network (9.7% in use)
+FLOOD new+ready-4 kern.ipc.nmbclusters: 49152
+		4447 data packets (3991444 bytes) retransmitted
+		0 received packet dropped due to low memory
+	0 listen queue overflow
+	1 connection closed (including 0 drop)
+	0 embryonic connection dropped
+	3 retransmit timeouts
+		0 connection dropped by rexmit timeout
+		0 connection dropped after retransmitting FIN
+	0 persist timeout
+		0 connection dropped by persist timeout
+	0 keepalive timeout
+		0 connection dropped by keepalive
+		0 connection dropped by keepalive offload
+	0 segment retransmitted in RACK recovery episodes
+	0 RACK recovery episode due to reordering timeout
+	1 early retransmit done
+	12 probe timeouts
+		0 time retransmit timeout triggered after probe
+		1 SACK based rescue retransmit
+		0 connection fell back caused by connection drop due to RST
+		0 connection fell back due to drop after multiple retransmits 
+	0 connection were dropped after long sleep
+	0 FIN_WAIT timeout drop
+dyld[98]: Library not loaded: /usr/lib/libsbuf.dylib
+  Referenced from: <8ADD15FD-81AA-3370-B1BB-8FE8DCC15D1B> /usr/bin/uptime
+  Reason: tried: '/usr/lib/libsbuf.dylib' (no such file), '/System/Cryptexes/OS/usr/lib/libsbuf.dylib' (no such file), '/usr/lib/libsbuf.dylib' (no such file, not in dyld cache)
+/bin/sh: line 1:    98 Abort trap: 6           /usr/bin/uptime
+HOST new+ready-f1 first use of a page 1.85 us, arithmetic 37 ms
+ROW hfs-new+ready-f1 2.68 2.75 2.54 | guest: start 2.101240 process-1 1.718912 init 1.814443 mounted 2.102785 services 2.107492 data 2.164770 net 2.257 agent start 2.168709 listen 2.174395 now 2.186084
+AFTER new+ready-f1 3.96 mlock 1 MB 3.466 ok, wired 3753 MB | 3.99 started | 4.03 lookup (40 ms) | 4.07 connected | 4.09 answer HTTP/1.1 301
+HOST new+ready+pool-f2 first use of a page 2.02 us, arithmetic 37 ms
+ROW hfs-new+ready+pool-f2 2.15 2.25 2.08 | guest: start 1.600159 process-1 1.095411 init 1.207989 mounted 1.602184 services 1.607054 data 1.661102 net 1.750 agent start 1.668116 listen 1.673496 now 1.681802
+AFTER new+ready+pool-f2 3.20 mlock 1 MB 2.719 ok, wired 3817 MB | 3.22 started | 3.24 lookup (24 ms) | 3.27 connected | 3.30 answer HTTP/1.1 301
+HOST new+ready+pool-f3 first use of a page 1.72 us, arithmetic 36 ms
+ROW hfs-new+ready+pool-f3 2.05 2.15 2.03 | guest: start 1.599683 process-1 1.168827 init 1.270414 mounted 1.601881 services 1.607504 data 1.697369 net 1.794 agent start 1.704000 listen 1.716393 now 1.723790
+AFTER new+ready+pool-f3 3.15 mlock 1 MB 2.818 ok, wired 3817 MB | 3.17 started | 3.20 lookup (30 ms) | 3.23 connected | 3.26 answer HTTP/1.1 301
+HOST new+ready-f4 first use of a page 1.86 us, arithmetic 37 ms
+ROW hfs-new+ready-f4 1.97 2.03 1.92 | guest: start 1.596058 process-1 1.198133 init 1.314717 mounted 1.598525 services 1.602132 data 1.640551 net 1.716 agent start 1.643915 listen 1.646965 now 1.651595
+AFTER new+ready-f4 2.81 mlock 1 MB 2.485 ok, wired 3753 MB | 2.83 started | 2.85 lookup (23 ms) | 2.89 connected | 2.91 answer HTTP/1.1 301
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-528.sh: line 17: 26895 Terminated: 15          python3 "$T/flood.py" 8977 > flood.txt
+[exit 0 after 388 s]
