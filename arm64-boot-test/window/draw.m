@@ -1,12 +1,14 @@
 /* Says whether drawing works: each line is a check, "right" or "WRONG" with what was seen. All checks draw red and read it back.
  *   uvm-draw metal      the graphics card without the window server: a copy, a cleared picture, one in a shared surface
  *   uvm-draw shader     a program for the card, which the compiler service has to translate first
+ *   uvm-draw keys       whether the key store answers
  *   uvm-draw window     a red window, as the window server shows it on the screen and as it keeps it */
 #import <AppKit/AppKit.h>
 #import <IOSurface/IOSurfaceRef.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/QuartzCore.h>
 #include <dlfcn.h>
+#include <mach/mach.h>
 
 #define SIDE 64
 static int wrong;
@@ -197,12 +199,35 @@ static void window(void) {
     }
 }
 
+/* Opens the key store as containermanagerd does. Apps with a sandbox wait for that, so an open that never returns holds up all of them. */
+static void keys(void) {
+    void *kit = dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW), *bag = dlopen("/System/Library/PrivateFrameworks/MobileKeyBag.framework/MobileKeyBag", RTLD_NOW);
+    CFMutableDictionaryRef (*named)(const char *) = dlsym(kit, "IOServiceMatching");
+    uint32_t (*find)(uint32_t, CFDictionaryRef) = dlsym(kit, "IOServiceGetMatchingService");
+    int (*open_it)(uint32_t, uint32_t, uint32_t, uint32_t *) = dlsym(kit, "IOServiceOpen");
+    int (*locked)(CFDictionaryRef) = dlsym(bag, "MKBGetDeviceLockState");
+    for (NSString *name in @[@"AppleKeyStore", @"AppleVirtualPlatformXART", @"AppleFDEKeyStore"]) printf("key store: %s is %s\n", name.UTF8String, find(0, named(name.UTF8String)) ? "there" : "missing");
+    __block double since = now();
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    dispatch_async(dispatch_get_global_queue(0, 0), ^{
+        uint32_t client = 0;
+        int bad = open_it(find(0, named("AppleKeyStore")), mach_task_self(), 0, &client);
+        printf("key store: open answered %#x after %.0f ms\n", bad, now() - since);
+        since = now();
+        if (locked) bad = locked(NULL), printf("key store: lock state %d after %.0f ms\n", bad, now() - since);
+        dispatch_semaphore_signal(done);
+    });
+    if (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 8 * NSEC_PER_SEC))) wrong++, printf("key store: NO ANSWER within 8 s\n");
+    fflush(stdout);
+}
+
 int main(int argc, char **argv) {
     for (int i = 1; i < argc; i++) {
         @autoreleasepool {
             if (!strcmp(argv[i], "metal")) metal(false);
             else if (!strcmp(argv[i], "shader")) metal(true);
             else if (!strcmp(argv[i], "window")) window();
+            else if (!strcmp(argv[i], "keys")) keys();
             else return 64;
         }
     }

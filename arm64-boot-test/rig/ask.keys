@@ -1,0 +1,2 @@
+uvm-draw keys
+ps -axo pid,etime,time,command | cut -c1-100 | tail -5

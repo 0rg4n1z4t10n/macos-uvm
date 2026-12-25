@@ -38,6 +38,11 @@ static id<MTLCommandQueue> commands;
 static id<MTLTexture> targets[SURFACES], target;
 static int turn;
 static dispatch_queue_t frames;
+/* "frames" in UVM_GFX: 0 fetches a picture only when the framework tells of one, 1 looks 60 times a second too, 2 also repeats the interrupts then. */
+static int way = 1;
+static bool waiting;
+static unsigned long told, fetched, refused, ticks;
+static double began;
 static struct { uint8_t *pixels; size_t w, h, lit; unsigned long frame; } fullest;
 static unsigned long measured;
 
@@ -48,6 +53,12 @@ static void measure(id<MTLTexture> t) {
     [t getBytes:p bytesPerRow:w * 4 fromRegion:MTLRegionMake2D(0, 0, w, h) mipmapLevel:0];
     for (size_t i = 0; i < w * h; i++) lit += (p[i] & 0xffffff) != 0;
     measured++;
+    static size_t before = ~0ul;
+    static int lines;
+    if (lit != before && lines++ < 25)
+        printf("gfx: picture %lu at %.0f ms, %zu pixels aren't black; told %lu, fetched %lu, refused %lu, presents %lu\n", measured, (CFAbsoluteTimeGetCurrent() - began) * 1000, lit, told,
+               fetched, refused, (unsigned long)display.guestPresentCount);
+    before = lit;
     if (fullest.pixels && lit <= fullest.lit) return free(p);
     free(fullest.pixels);
     fullest = (typeof(fullest)){(uint8_t *)p, w, h, lit, measured};
@@ -78,6 +89,7 @@ void gfx_finish(void) {
     finished = true;
     if (!C.picture || !display) return;
     dispatch_sync(frames, ^{
+        printf("gfx: at the end told %lu, fetched %lu, refused %lu, presents %lu, looked %lu times\n", told, fetched, refused, (unsigned long)display.guestPresentCount, ticks);
         size_t w = fullest.w, h = fullest.h;
         printf("picture: %zu of %zu pixels aren't black in the fullest frame, number %lu of %lu\n", fullest.lit, w * h, fullest.frame, measured);
         if (!fullest.pixels) return;
@@ -89,14 +101,16 @@ void gfx_finish(void) {
     });
 }
 
-static void new_frame(void) {
-    if (!C.frame && !C.picture) return;
+/* False when there was no picture to take. */
+static bool fetch(void) {
+    if (!C.frame && !C.picture) return true;
     turn = (turn + 1) % SURFACES;
     for (int i = 1; i < SURFACES && targets[turn] && IOSurfaceIsInUse(targets[turn].iosurface); i++) turn = (turn + 1) % SURFACES;
     id<MTLTexture> to = target = targets[turn];
-    if (!to) return;
+    if (!to) return true;
     id<MTLCommandBuffer> b = [commands commandBuffer];
-    if (![display encodeCurrentFrameToCommandBuffer:b texture:to region:MTLRegionMake2D(0, 0, to.width, to.height)]) return;
+    if (![display encodeCurrentFrameToCommandBuffer:b texture:to region:MTLRegionMake2D(0, 0, to.width, to.height)]) return refused++, false;
+    fetched++;
     [b addCompletedHandler:^(id<MTLCommandBuffer> done) {
         static bool told;
         if (done.error && !told) told = true, printf("gfx: %s\n", done.error.localizedDescription.UTF8String);
@@ -106,6 +120,22 @@ static void new_frame(void) {
         if (C.picture && now > atomic_load(&next)) atomic_store(&next, now + (C.frame ? 0.5 : 0.1)), dispatch_async(frames, ^{ measure(to); });
     }];
     [b commit];
+    return true;
+}
+
+static void new_frame(void) {
+    told++;
+    waiting = !fetch();
+}
+
+static void look_again(void) {
+    static unsigned long presents;
+    unsigned long now = display.guestPresentCount;
+    ticks++;
+    if (way > 1) C.interrupt(C.ctx, C.card.irq), C.interrupt(C.ctx, C.mapper.irq);
+    if (!waiting && now == presents && ticks % 15) return;
+    presents = now;
+    waiting = !fetch();
 }
 
 static void set_mode(PGDisplayCoord_t size) {
@@ -137,6 +167,13 @@ static int add_display(void) {
     PGDisplayCoord_t size = {(uint16_t)C.width, (uint16_t)C.height};
     set_mode(size);
     display.modeList = @[[[PGDisplayMode alloc] initWithSizeInPixels:size refreshRateInHz:60]];
+    if (way) {
+        static dispatch_source_t clock;
+        clock = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, frames);
+        dispatch_source_set_timer(clock, DISPATCH_TIME_NOW, NSEC_PER_SEC / 60, NSEC_PER_MSEC);
+        dispatch_source_set_event_handler(clock, ^{ look_again(); });
+        dispatch_resume(clock);
+    }
     return 0;
 }
 
@@ -160,11 +197,12 @@ static int start_devices(void) {
     [(id)c setMemoryMapDescriptor:memory_map()];
     [(id)c setUsingIOSurfaceMapper:YES];
     /* From level 3 on, and at 0, its newest, macOS 27's driver asks for a memory space that the framework refuses us ("Task size too large"), and
-     * then each drawing command. */
-    if ([(id)c respondsToSelector:NSSelectorFromString(@"setDeviceFeatureLevel:")]) [(id)c setValue:@2 forKey:@"deviceFeatureLevel"];
+     * then each drawing command. At level 2 the framework ends our program (abort in newWritableMemoryCursorForBuffer). */
+    if ([(id)c respondsToSelector:NSSelectorFromString(@"setDeviceFeatureLevel:")]) [(id)c setValue:@1 forKey:@"deviceFeatureLevel"];
     for (NSString *one in [@(getenv("UVM_GFX") ?: "") componentsSeparatedByString:@","]) {
         NSArray<NSString *> *part = [one componentsSeparatedByString:@"="];
-        if (part.count == 2) [(id)c setValue:@(part[1].longLongValue) forKey:part[0]], printf("gfx: %s\n", one.UTF8String);
+        if (part.count == 2 && [part[0] isEqual:@"frames"]) way = part[1].intValue, printf("gfx: %s\n", one.UTF8String);
+        else if (part.count == 2) [(id)c setValue:@(part[1].longLongValue) forKey:part[0]], printf("gfx: %s\n", one.UTF8String);
     }
     id<PGDevice> (*make)(PGDeviceDescriptor *) = dlsym(RTLD_DEFAULT, "PGCreateDeviceWithDescriptor");
     card = make ? make(c) : nil;
@@ -174,6 +212,7 @@ static int start_devices(void) {
 int gfx_start(const gfx_config *c) {
     @autoreleasepool {
         C = *c;
+        began = CFAbsoluteTimeGetCurrent();
         atexit(on_exit);
         for (const int *s = (const int[]){SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGABRT, 0}; *s; s++) signal(*s, on_crash);
         if (!NSClassFromString(@"PGMemoryMapDescriptor") || !NSClassFromString(@"PGIOSurfaceHostDevice"))

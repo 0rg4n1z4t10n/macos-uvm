@@ -75,7 +75,7 @@ void also_trust(NSString *disk) {
     [more_trust addObject:list];
 }
 
-typedef struct { bool own, sleep, base, base_disk, graphics, sip, key_storage; } words_given;
+typedef struct { bool own, sleep, base, base_disk, graphics, sip, key_storage, no_restore; } words_given;
 
 static NSString *take_words(NSString *args, NSMutableString *tree, words_given *g) {
     NSMutableArray *rest = [NSMutableArray array];
@@ -87,9 +87,11 @@ static NSString *take_words(NSString *args, NSMutableString *tree, words_given *
         else if ([w isEqual:@"+base-disk"]) g->base_disk = true;
         else if ([w isEqual:@"+gfx"]) g->graphics = true;
         else if ([w isEqual:@"+key-storage"]) g->key_storage = true;
+        else if ([w isEqual:@"+no-restore"]) g->no_restore = true;
         else if ([w hasPrefix:@"+"] && [w containsString:@"="]) [tree appendFormat:@" %@", [w substringFromIndex:1]];
         else if (![w hasPrefix:@"+"]) [rest addObject:w];
     }
+    if (g->no_restore) [rest removeObject:@"-restore"];
     return [rest componentsJoinedByString:@" "];
 }
 

@@ -66,6 +66,7 @@ typedef struct {
     const char *screen; /* the graphics card, Apple's launchd and window server, a browser: "none" or "WIDTHxHEIGHT" */
     const char *card; /* changes to the graphics card's description: "name=value,..." */
     bool check; /* the short list of commands, which looks at the drawing first */
+    bool keys; /* no window, only the key store */
 } variant;
 
 static const char *root_names[] = {"restore", "disk", "memory"};
@@ -74,7 +75,7 @@ static NSString *describe(const variant *v) {
     return [NSString stringWithFormat:@"%d cpu, %d MB, %s, keys %s, %s, disk %s, kernel %s, first process %s, checks every %d us, root %s%s, network %s, %d layers, screen %s, card %s%s, extra \"%s\"",
             v->cpus, v->mem, v->log ? "log" : "quiet", v->own_keys ? "per process" : "shared", v->full_tree ? "every device" : "needed devices",
             v->map_disk ? "mapped" : "copied", v->map_kernel ? "mapped" : "copied", v->command ? "ours" : "Apple's", v->check_us, root_names[v->root], v->cold ? " read anew" : "",
-            v->net ? "yes" : "no", v->layers, v->screen ?: "not asked for", v->card ?: "as always", v->check ? ", drawing first" : "", v->words ?: ""];
+            v->net ? "yes" : "no", v->layers, v->screen ?: "not asked for", v->card ?: "as always", v->check ? ", drawing first" : v->keys ? ", key store" : "", v->words ?: ""];
 }
 
 static NSArray<NSString *> *options_of(const variant *v) {
@@ -92,6 +93,7 @@ static NSArray<NSString *> *options_of(const variant *v) {
     if (v->screen) [a addObjectsFromArray:@[@"--screen", @(v->screen)]];
     if (v->card) [a addObjectsFromArray:@[@"--card", @(v->card)]];
     if (v->check) [a addObject:@"--check"];
+    if (v->keys) [a addObject:@"--keys"];
     if (v->words) [a addObjectsFromArray:@[@"--args", @(v->words)]];
     return a;
 }
@@ -144,14 +146,23 @@ static vm_command window_steps[] = {
     {"window_server_says", SHELL("tail -c 20000 /private/tmp/window-server"), 5000},    /* Last, since under emulation the VM's program ended right when this began. */
     {"translated_program", SHELL(BIN "uvm-draw shader"), 20000},
 };
+/* Where the window server waits, without the threads that have nothing to do. */
+#define SERVER_WAITS SHELL(BIN "uvm-where WindowServer 2>&1 | grep -vE 'wqthread|workq|sigsuspend|_pthread_start|thread_start' | cut -c1-110 | head -70")
 static vm_command check_steps[] = {
     {"first_command", "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}", 30000},
+    {"open_folder", SHELL("chmod 1777 /private/tmp; ls -ld /private/tmp"), 5000},
     {"window_server", SERVER_RUNS, 20000, .again = true},
-    {"drawing", SHELL(BIN "uvm-draw metal window"), 40000},
+    {"drawing", SHELL(BIN "uvm-draw window"), 30000},
+    {"window_server_waits", SERVER_WAITS, 10000},
     {"terminal", TRY("Terminal", "Terminal", TYPE), 30000},
     {"terminal_picture_file", PICTURE_FILE, 5000},
-    {"web_browser", TRY("Web*", "Browser", ""), 40000},
-    {"window_server_says", SHELL("tail -c 20000 /private/tmp/window-server"), 5000},    {"translated_program", SHELL(BIN "uvm-draw shader"), 20000},
+    {"drawing_again", SHELL(BIN "uvm-draw window"), 30000},
+    {"window_server_waits_now", SERVER_WAITS, 10000},
+    {"window_server_says", SHELL("tail -c 6000 /private/tmp/window-server"), 5000},
+};
+static vm_command key_steps[] = {
+    {"first_command", "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}", 30000},
+    {"key_store", SHELL(BIN "uvm-draw keys"), 15000},
 };
 #define COUNT(a) ((int)(sizeof(a) / sizeof *(a)))
 
@@ -195,7 +206,7 @@ static int boot(int argc, char **argv) {
     static struct option opts[] = {{"log", 0, 0, 'l'}, {"cpus", 1, 0, 'c'}, {"memory", 1, 0, 'm'}, {"seconds", 1, 0, 's'},
                                    {"check-us", 1, 0, 'u'}, {"args", 1, 0, 'a'}, {"after-ms", 1, 0, 'w'}, {"process-keys", 0, 0, 'p'},
                                    {"full-tree", 0, 0, 't'}, {"map-disk", 0, 0, 'd'}, {"map-kernel", 0, 0, 'k'}, {"command", 0, 0, 'x'},
-                                   {"show", 0, 0, 'h'}, {"root", 1, 0, 'r'}, {"cold", 0, 0, 'z'}, {"network", 0, 0, 'n'}, {"layers", 1, 0, 'y'}, {"screen", 1, 0, 'g'}, {"card", 1, 0, 'C'}, {"check", 0, 0, 'q'}, {0, 0, 0, 0}};
+                                   {"show", 0, 0, 'h'}, {"root", 1, 0, 'r'}, {"cold", 0, 0, 'z'}, {"network", 0, 0, 'n'}, {"layers", 1, 0, 'y'}, {"screen", 1, 0, 'g'}, {"card", 1, 0, 'C'}, {"check", 0, 0, 'q'}, {"keys", 0, 0, 'K'}, {0, 0, 0, 0}};
     for (int c; (c = getopt_long(argc, argv, "", opts, NULL)) != -1;) {
         switch (c) {
         case 'l': v.log = true; break;
@@ -218,6 +229,7 @@ static int boot(int argc, char **argv) {
         case 'g': v.screen = optarg; break;
         case 'C': v.card = optarg; break;
         case 'q': v.check = true; break;
+        case 'K': v.keys = true; break;
         default: return usage();
         }
     }
@@ -253,10 +265,11 @@ static int boot(int argc, char **argv) {
             sscanf(v.screen, "%dx%d", &o.width, &o.height);
             o.picture = in_cache(@"screen.png").fileSystemRepresentation;
             if (v.check) o.commands = check_steps, o.ncommands = COUNT(check_steps);
-            check_steps[4].save = strdup(in_cache(@"guest-terminal.b64").fileSystemRepresentation);
+            check_steps[6].save = strdup(in_cache(@"guest-terminal.b64").fileSystemRepresentation);
             window_steps[5].save = strdup(in_cache(@"guest-window.b64").fileSystemRepresentation);
             window_steps[9].save = strdup(in_cache(@"guest-terminal.b64").fileSystemRepresentation);
         }
+        if (v.keys) o.commands = key_steps, o.ncommands = COUNT(key_steps);
         words = v.layers ? [words stringByAppendingFormat:@" uvm.layers=%d", v.layers] : [words stringByAppendingString:@" uvm.disks=0"];
     }
     if (v.root && v.cold) {
@@ -526,15 +539,18 @@ static const variant windows[] = {
 };
 
 /* Each question of this build as a start of its own. */
+#define PICTURES QUICK, .root = BASE_ON_DISK, .net = true, .screen = "1440x900", .check = true
+#define KEYS 4, 4096, 0, .log = true, .map_disk = true, .map_kernel = true, .command = true, .root = BASE_ON_DISK, .layers = 1, .keys = true
 static const variant checks[] = {
-    {"card at level 2", QUICK, .root = BASE_ON_DISK, .net = true, .screen = "1440x900", .check = true},
-    {"card at level 1", QUICK, .root = BASE_ON_DISK, .net = true, .screen = "1440x900", .check = true, .card = "deviceFeatureLevel=1"},
-    {"card in a process of its own, newest level", QUICK, .root = BASE_ON_DISK, .net = true, .screen = "1440x900", .check = true, .card = "enableProcessIsolation=1,deviceFeatureLevel=0"},
-    {"card at level 2, storage for the key store promised", QUICK, .root = BASE_ON_DISK, .net = true, .screen = "1440x900", .check = true, .words = "+key-storage"},
-    {"card at level 3", QUICK, .root = BASE_ON_DISK, .net = true, .screen = "1440x900", .check = true, .card = "deviceFeatureLevel=3"},
-    {"no window, protection on, one key set for all", QUICK, .root = BASE_IN_MEMORY, .words = "+sip +sleep"},
-    {"no window, keys per process", QUICK, .root = BASE_IN_MEMORY, .own_keys = true},
-    {"no window, all protection on", QUICK, .root = BASE_IN_MEMORY, .own_keys = true, .words = "+sip +sleep"},
+    {"pictures fetched 60 times a second", PICTURES, .card = "frames=1"},
+    {"pictures fetched when told", PICTURES, .card = "frames=0"},
+    {"60 times a second, and interrupts repeated", PICTURES, .card = "frames=2"},
+    {"card in a process of its own, 60 times a second", PICTURES, .card = "frames=1,enableProcessIsolation=1,deviceFeatureLevel=0"},
+    {"card in a process of its own, interrupts repeated", PICTURES, .card = "frames=2,enableProcessIsolation=1,deviceFeatureLevel=0"},
+    {"key store, as the apps start: storage not promised", KEYS},
+    {"key store, storage promised", KEYS, .words = "+key-storage"},
+    {"key store, without the kernel's -restore", KEYS, .words = "+no-restore"},
+    {"key store, storage promised, without -restore", KEYS, .words = "+key-storage +no-restore"},
 };
 
 static NSString *run_variant(const variant *v, NSArray<NSString *> *more, int limit, bool show) {
@@ -567,10 +583,13 @@ static NSString *short_form(NSString *out) {
         NSString *line = l;
         NSRange notes = [l rangeOfString:@"[renderer]"];
         if ([l hasSuffix:@", from:"]) crash = 16;
+        if ([l hasPrefix:@"window_server_waits"] || [l hasPrefix:@"window_server_says"]) crash = 40;
+        if (!l.length) crash = 0;
         bool keep = crash-- > 0 || notes.length || [l containsString:@": right, "] || [l containsString:@": WRONG, "];
-        for (NSString *p in @[@"window_server took", @"first_command took", @"terminal took", @"web_browser took", @"typed command", @"the guest's own picture", @"no picture", @"picture: ", @"error:",
+        for (NSString *p in @[@"window_server took", @"first_command took", @"drawing took", @"drawing_again took", @"key_store took", @"key store",  @"terminal took", @"web_browser took", @"typed command", @"the guest's own picture", @"no picture", @"picture: ", @"error:",
                               @"stopped after", @"ended by", @"guest's panic", @"ended with", @"gfx: ", @"dyld["])
             keep |= [l hasPrefix:p];
+        keep |= [l hasPrefix:@"log "] && ([l rangeOfString:@"keystore" options:NSCaseInsensitiveSearch].length || [l rangeOfString:@"xart" options:NSCaseInsensitiveSearch].length);
         if (!keep) continue;
         if (notes.length) line = [@"Apple's framework: " stringByAppendingString:[l substringFromIndex:NSMaxRange(notes) + 1]];
         [s appendFormat:@"  %@\n", line.length > 170 ? [line substringToIndex:170] : line];
@@ -587,7 +606,7 @@ static int check(void) {
     NSMutableString *whole = [NSMutableString string];
     for (int i = 0; i < COUNT(checks); i++) {
         printf("\n%d. %s\n", i + 1, checks[i].label);
-        NSString *out = run_variant(&checks[i], checks[i].screen ? @[@"--seconds", @"110"] : @[], 130, false);
+        NSString *out = run_variant(&checks[i], @[@"--seconds", checks[i].screen ? @"110" : @"30"], 130, false);
         printf("%s", short_form(out).UTF8String);
         [whole appendFormat:@"\n== %d. %s\n%@", i + 1, checks[i].label, out];
         [whole writeToFile:in_cache(@"check-whole.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
@@ -699,8 +718,6 @@ static int open_app(const char *name) {
         printf("agent after %.0f ms\n", now_ms() - t);
         while (now_ms() - t < 20000 && in_guest(SERVER_RUNS, out, sizeof out, 5000)) usleep(20000);
         printf("window server after %.0f ms\n", now_ms() - t);
-        int drawn = in_guest(SHELL(BIN "uvm-draw metal window"), out, sizeof out, 60000);
-        printf("%s\n%s", drawn ? "DRAWING FAILS in the VM. A red window should be red:" : "DRAWING WORKS in the VM: a red window is red.", out);
         signal(SIGTERM, SIG_IGN);
         dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
         dispatch_source_set_event_handler(stop, ^{ end_app("stopped by hand", !atomic_load(&window_seen)); });

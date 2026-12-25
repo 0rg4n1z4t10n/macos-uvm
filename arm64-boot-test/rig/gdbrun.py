@@ -407,7 +407,8 @@ while time.time() < deadline:
     if held and r.startswith("T02"): continue
     pc = reg(32)
     if answered.is_set() and not dropped:
-        dropped = {a for a, k in actions.items() if k[0] in ("wait", "lookup")} | set(pending)
+        # With rig/keep the waits stay in sight while the questions are answered.
+        dropped = {a for a, k in actions.items() if k[0] == "lookup" or k[0] == "wait" and not os.path.exists("rig/keep")} | set(pending)
         for a in dropped:
             cmd(f"z0,{a:x},4"); actions.pop(a, None)
         pending.clear()
@@ -480,7 +481,7 @@ while time.time() < deadline:
         if kind[1] == "IOSleep":
             before = read64((reg(30) | 0xffff800000000000) - 16)
             slept[(key[1], reg(0), first_program, " ".join(f"{w >> k & 0xffffffff:08x}" for w in before for k in (0, 32)))] += 1
-        if not seen[key] and len(seen) < 900: print(f"{time.time() - start:7.2f} {key[0]} < " + " < ".join(key[1:]), flush=True)
+        if not seen[key] and len(seen) < 3000: print(f"{time.time() - start:7.2f} {key[0]} < " + " < ".join(key[1:]), flush=True)
         seen[key] += 1
     step(pc)
 
