@@ -1,0 +1,80 @@
+== 129
+2d7ad5d The guest's programs for 10.8 to 10.15 without _FORTIFY_SOURCE
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 61 s:  "disk": {"vol
+ROW p1             10.46 11.06 10.90 | guest: start 9.865047 process-1 7.420838 init 9.103267 mounted 9.868419 services 9.911882 data 9.952101 agent start 9.964197 listen 9.969504 now 9.974399
+kcboot: kext list 222462 bytes, was 4326396 (38 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+GUEST p1 mount_hfs: Resource busy
+GUEST p1 mount_hfs: error on mount(): error = -1.
+GUEST p1 mount: /System/Volumes/Data/private/tmp/l failed with 1
+GUEST p1 brw-r-----  1 root  operator  0x1000000 Dec 25 12:42 /dev/disk0
+GUEST p1 brw-r-----  1 root  operator  0x1000001 Dec 25 12:42 /dev/disk1
+GUEST p1 brw-r-----  1 root  operator  0x1000002 Dec 25 12:42 /dev/disk1s1
+GUEST p1 root_device on / (hfs, local, read-only)
+GUEST p1 devfs on /dev (devfs, local, nobrowse)
+GUEST p1 tmpfs on /System/Volumes/Data (tmpfs, local)
+GUEST p1 tmpfs on /Volumes (tmpfs, local)
+p1: paused file after 0.727 s: yes
+p1 vcpu 3 waiting for signal to resume
+p1 vcpu 0 waiting for signal to resume
+p1 vcpu 2 waiting for signal to resume
+GUEST p1 alive after resume
+p1 at once: ** Checking volume information. ** The volume L appears to be OK. 
+p1 after the file: ** Checking volume information. ** The volume L appears to be OK. 
+p1 after stop: ** Checking volume information. ** The volume L appears to be OK. 
+ROW p2             4.23 4.31 4.28 | guest: start 3.653316 process-1 3.062240 init 3.212455 mounted 3.656185 services 3.669600 data 3.708719 agent start 3.713052 listen 3.719180 now 3.727825
+kcboot: kext list 222462 bytes, was 4326396 (45 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+GUEST p2 layer /dev/disk1 written, read-only:       20 files
+p2: paused file after 1.487 s: yes
+p2 vcpu 0 waiting for signal to resume
+p2 uvm-vmm: paused: processors stopped, disks written
+GUEST p2 alive after resume
+p2 at once: ** Checking volume information. ** The volume L appears to be OK. 
+p2 after the file: ** Checking volume information. ** The volume L appears to be OK. 
+p2 after stop: ** Checking volume information. ** The volume L appears to be OK. 
+ROW p3             3.14 3.53 3.50 | guest: start 2.590752 process-1 1.828849 init 1.995004 mounted 2.593590 services 2.610075 data 2.671723 agent start 2.681581 listen 2.728402 now 2.790607
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+GUEST p3 layer /dev/disk1 written, read-only:       20 files
+p3: paused file after 1.104 s: yes
+p3 vcpu 2 waiting for signal to resume
+p3 uvm-vmm: paused: processors stopped, disks written
+GUEST p3 alive after resume
+p3 at once: ** Checking volume information. ** The volume L appears to be OK. 
+p3 after the file: ** Checking volume information. ** The volume L appears to be OK. 
+p3 after stop: ** Checking volume information. ** The volume L appears to be OK. 
+ROW t30            2.82 2.90 2.87 | guest: start 2.457458 process-1 1.850085 init 1.997263 mounted 2.460798 services 2.475042 data 2.520922 agent start 2.525284 listen 2.534725 now 2.543148
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+t30 kcboot: the commpage gets its first write before its address is known
+t30 kcboot: test: the commpage's address is known 30 ms before the kernel goes on
+t30 kcboot: the commpages' first writes took 3.3 and 5.0 us
+ROW t0             4.04 4.12 4.04 | guest: start 3.458384 process-1 2.388699 init 2.661932 mounted 3.462120 services 3.486622 data 3.545596 agent start 3.552128 listen 3.561219 now 3.565996
+kcboot: kext list 222462 bytes, was 4326396 (60 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+t0 kcboot: the commpage gets its first write before its address is known
+t0 kcboot: test: the commpage's address is known 0 ms before the kernel goes on
+t0 kcboot: the commpages' first writes took 6.6 and 106.6 us
+ROW off30          - - - | guest: agent 
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+last lines of off30:
+off30 kcboot: test: the commpage's address is known 30 ms before the kernel goes on
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-129.sh: line 55: stop: command not found
+[exit 127 after 280 s]
