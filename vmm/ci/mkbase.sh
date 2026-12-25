@@ -13,6 +13,9 @@
 # DIR/secure-base says so. Our process 1 and our signature on the cache stay (docs/boot-decisions.md, S6, S10).
 # DIR/kernel-origin: the recovery image's SHA-256 and whether Apple's signature on it was checked, and the SHA-256 of Apple's kernel
 # collection as it was before any change, the way back to the unchanged kernel.
+# Apple's recovery image is an APFS container with a Preboot volume (this Mac's, and those inside Apple's updates from 11 on), or one HFS+
+# volume with its kernel in the system folder (all to 10.15, and everything from Apple's recovery service); either makes a base.
+# macOS 10.8 to 10.15 gets the guest programs of `make old`.
 # direct-boot.sh patches NETKEY into its own copy of boot.kc. Needs sudo.
 # PREBUILT=1 uses the guest programs and hostfs already built (an installed tree); VOLUMES=CMD lists a disk's APFS
 # volumes in place of recovery/volumes.py, so that neither make nor python3 is needed.
@@ -33,17 +36,33 @@ if [ "${ROOTFS:-hfs}" = apfs ]; then
   exit
 fi
 [ "${PREBUILT:-}" = 1 ] || make -s -C "$here/../hostbase"
-dev=$(hdiutil attach -nobrowse -noverify -nomount -readonly -imagekey diskimage-class=CRawDiskImage BaseSystem.cdr | awk 'NR==1 {print $1}')
+attached=$(hdiutil attach -nobrowse -noverify -nomount -readonly -imagekey diskimage-class=CRawDiskImage BaseSystem.cdr)
+dev=$(awk 'NR==1 {print $1}' <<< "$attached")
 mnt=$(mktemp -d) pre=$(mktemp -d)
 cleanup() { sudo umount "$mnt" "$pre" 2> /dev/null || true; hdiutil detach "$dev" > /dev/null 2>&1 || true; rmdir "$mnt" "$pre" 2> /dev/null || true; }
 trap cleanup EXIT
-vols=$(${VOLUMES:-python3 "$here/../recovery/volumes.py"} "$dev")
-sudo mount -t apfs -o rdonly,nobrowse "/dev/$(echo "$vols" | awk -F'\t' '$2 == "Preboot" {print $1}')" "$pre"
+vols=$(${VOLUMES:-python3 "$here/../recovery/volumes.py"} "$dev" || true)
+if [ -n "$vols" ]; then
+  preboot=$(awk -F'\t' '$2 == "Preboot" {print $1}' <<< "$vols")
+  [ -z "$preboot" ] || sudo mount -t apfs -o rdonly,nobrowse "/dev/$preboot" "$pre"
+  sudo mount -t apfs -o rdonly,nobrowse "/dev/$(awk -F'\t' '$2 != "Preboot" {print $1; exit}' <<< "$vols")" "$mnt"
+else
+  hfs=$(awk '/Apple_HFS/ {print $1; exit}' <<< "$attached")
+  sudo mount -t hfs -o rdonly,nobrowse "${hfs:-$dev}" "$mnt"
+fi
+version=$(plutil -extract ProductVersion xml1 -o - "$mnt/System/Library/CoreServices/SystemVersion.plist" | sed -n 's/.*<string>\(.*\)<.*/\1/p')
+[ -n "$version" ] || { echo "no macOS in BaseSystem.cdr" >&2; exit 1; }
 kc=$(sudo find "$pre" -path "*/boot/System/Library/KernelCollections/BootKernelExtensions.kc" | head -1)
-[ -n "$kc" ] || { echo "no kernel collection in BaseSystem.cdr" >&2; exit 1; }
+for f in KernelCollections/BootKernelExtensions.kc PrelinkedKernels/prelinkedkernel Caches/com.apple.kext.caches/Startup/kernelcache; do
+  [ -n "$kc" ] || ! sudo test -f "$mnt/System/Library/$f" || kc=$mnt/System/Library/$f; done
+[ -n "$kc" ] || { echo "no kernel for macOS $version in BaseSystem.cdr" >&2; exit 1; }
+case $version in 10.16*) old= ;; 10.*) old=1 ;; *) old= ;; esac
+if [ -n "$old" ]; then
+  [ "${SECURE:-}" != 1 ] || { echo "SECURE=1 is for macOS 11 and later, this is $version" >&2; exit 1; }
+  [ "${PREBUILT:-}" = 1 ] || make -s -C "$here/../guest" old > /dev/null
+fi
 sudo cp "$kc" boot.kc.src && sudo chown "$(id -u)" boot.kc.src
-{ cat BaseSystem.origin 2> /dev/null || echo "BaseSystem.dmg: origin not recorded"; echo "kernel collection ${kc#"$pre"} sha256 $(shasum -a 256 boot.kc.src | cut -d' ' -f1)"; } > kernel-origin
-sudo mount -t apfs -o rdonly,nobrowse "/dev/$(echo "$vols" | awk -F'\t' '$2 != "Preboot" {print $1; exit}')" "$mnt"
+{ cat BaseSystem.origin 2> /dev/null || echo "BaseSystem.dmg: origin not recorded"; kc=${kc#"$pre"}; echo "kernel collection ${kc#"$mnt"} sha256 $(shasum -a 256 boot.kc.src | cut -d' ' -f1)"; } > kernel-origin
 KEEP=; [ "${SECURE:-}" = 1 ] && KEEP='amfid|MobileFileIntegrity|trustd|dirhelper|notifyd|syslogd|logd|cfprefsd|opendirectoryd|securityd|securityd_service|diskarbitrationd|coreservicesd|secinitd|containermanagerd|UserEventAgent'
 image() {
   sudo env ROOT="$mnt" KERNEL="$out/boot.kc.src" ${KEEP:+KEEP="$KEEP"} ${LIBNETWORK:+LIBNETWORK=$LIBNETWORK} ${CACHE_HASHES:+CACHE_HASHES=$CACHE_HASHES} ${WARM:+WARM=$WARM} "$here/../hostbase/hostbase.sh" image "$out/hfs" recovery
@@ -53,7 +72,7 @@ image() {
 }
 image
 build=$(plutil -extract ProductBuildVersion raw "$mnt/System/Library/CoreServices/SystemVersion.plist")
-if [ "${WARMLIST:-1}" = 1 ] && [ ! -f "$here/../guest/warm/$build.txt" ] && "$here/warmlist.sh" "$out" "$here/../guest/warm/$build.txt"; then image; fi
+if [ -z "$old" ] && [ "${WARMLIST:-1}" = 1 ] && [ ! -f "$here/../guest/warm/$build.txt" ] && "$here/warmlist.sh" "$out" "$here/../guest/warm/$build.txt"; then image; fi
 rm -f boot.kc.src secure-base
 [ "${SECURE:-}" = 1 ] && echo "CACHE_HASHES=all LIBNETWORK=1" > secure-base
 echo "$out/disk.img: $(cat boot-uuid)"

@@ -98,7 +98,7 @@ Where the time of one start goes today, stretch by stretch, is in
 | 44 | [The agent starts bash itself](#44-the-agent-starts-bash-itself) | default on the guest branch | 0.06 s for a first shell command | no switch |
 | 45 | [The kernel kept ready for the next start](#45-the-kernel-kept-ready-for-the-next-start) | off on GitHub's Macs: two Macs lost around its starts; to test on a physical Mac | 0.15 s of the VMM's own work | `UVM_VMM_READY=` |
 | 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six default, two dropped | 0.5 s on ordinary Macs, nothing on a quick one | each variable set to nothing |
-| 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default since 25 Dec after release 0.0.7: 0.16 s from process 1 to the first command in 11 of 12 pairs on three Macs, 20 of 20 starts clean; bases record it in image.json and the VMM follows | 0.16 s | `CACHE_HASHES=code` for a base with one signature; `UVM_VMM_CACHE_LATER=0` |
+| 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default since 25 Dec after release 0.0.7 up to macOS 15: 0.16 s from process 1 to the first command in 11 of 12 pairs on three Macs, 20 of 20 starts clean; bases record it in image.json and the VMM follows. macOS 26 keeps one part: the change to its shared region isn't found there yet, so commands would wait (131) | 0.16 s | `CACHE_HASHES=code` for a base with one signature; `UVM_VMM_CACHE_LATER=0` |
 | 48 | [The commpage's first write before its address is known](#48-the-commpages-first-write-before-its-address-is-known) | default | nothing; against a rare panic | `UVM_VMM_COMMPAGE=0` |
 
 ## 1. Apple's recovery system as the base

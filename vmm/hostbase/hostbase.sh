@@ -17,13 +17,15 @@ here=$(cd "$(dirname "$0")" && pwd)
 hostfs=${HOSTFS:-$here/build/hostfs}
 kernel=${KERNEL:-/System/Library/KernelCollections/BootKernelExtensions.kc}
 CACHE=${CACHE:-$HOME/Library/Caches/macos-uvm/host}
-CACHE_HASHES=${CACHE_HASHES:-later}
-export CACHE_HASHES
 [ -x "$hostfs" ] || make -s -C "$here"
 if [ -n "${BUILD:-}" ] && [ "$(sw_vers -buildVersion)" != "$BUILD" ]; then
   echo "this Mac has build $(sw_vers -buildVersion) of macOS, not $BUILD" >&2; exit 3
 fi
 version() { plutil -extract "$1" raw "${ROOT:-}/System/Library/CoreServices/SystemVersion.plist"; }
+# Two parts need the VMM's change to the kernel's shared region, which isn't found in macOS 26's yet: there commands would wait for the whole
+# signature, slower than one part (131 on 26.7.3).
+[ -n "${CACHE_HASHES:-}" ] || { major=$(version ProductVersion 2> /dev/null || echo 0); [ "${major%%.*}" -ge 26 ] 2> /dev/null && CACHE_HASHES=code || CACHE_HASHES=later; }
+export CACHE_HASHES
 field() { sed -n "s/.*\"$1\" *: *\"\{0,1\}\([^\",}]*\).*/\1/p" "$2" | head -1; }
 
 # A folder with image.json and disk.map, or disk.img and boot.kc.

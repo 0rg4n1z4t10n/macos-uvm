@@ -52,9 +52,9 @@ For the command line:
 ## Sharing a folder
 
 `uvm-vmm-core -s SLOT,virtio-fs,[ro,]tag=TAG,path=FOLDER`; with `uvm-start`, `SHARES` with one `TAG=FOLDER[:ro]` per line, seven at
-most. In the guest `mount_virtiofs TAG FOLDER` puts it in its place; until the agent does that by itself, uvm runs
-`mkdir -p FOLDER && /sbin/mount_virtiofs TAG FOLDER` through `exec` before the user's command. It replaces the disk image that
-`-v` makes today, which takes time for each start and holds a copy.
+most. In the guest `/usr/local/uvm/uvm-init share TAG FOLDER` puts it in its place, which uvm runs through `exec` before the user's
+command (`share` in the agent's features). It replaces the disk image that `-v` made before, which took time for each start and
+held a copy.
 
 For the command line:
 
@@ -62,9 +62,9 @@ For the command line:
 - docker creates a missing host folder; the VMM refuses it.
 - Files that the user owns on the host belong to root in the guest. For a command with `-u`, the options `uid=` and `gid=` of the
   device say whom they should belong to.
-- Any path works as GUEST: `/usr/local/uvm/uvm-init writable GUEST` before the mount makes the folder, also in `/` and on a shared
-  layer ([../vmm/guest/README.md](../vmm/guest/README.md)); in place of `mkdir -p`. The agent's features list `writable` then.
-- `:ro` is the VMM's to enforce. `mount_virtiofs` goes without `-r` even then: macOS checks nothing again in a folder that it
+- Any path works as GUEST: `uvm-init share` makes the folder, also in `/` and on a shared layer
+  ([../vmm/guest/README.md](../vmm/guest/README.md)). `uvm-init writable FOLDER...` does only that part, for `/usr/local`.
+- `:ro` is the VMM's to enforce. The mount in the guest isn't read-only even then: macOS checks nothing again in a folder that it
   mounted read-only, and so keeps showing what the host has changed since.
 - What the host changes shows in the next command that `exec` starts, for which the base image needs an agent with `refresh`.
   A command waits for it, some hundredths of a second after a few changes, 10 s at most after thousands.
