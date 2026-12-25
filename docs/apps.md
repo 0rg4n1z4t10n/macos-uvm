@@ -4,7 +4,7 @@ What each tool needs on top of the smallest macOS we have: Apple's recovery syst
 tool in [layers/](../layers/README.md). 25 December 2026.
 
 **Nothing here has run in the VM yet.** "Analysed" means: the maker's macOS builds for both kinds of Mac were read on Linux (libraries, oldest macOS, signatures, commands
-they call), compared with what recovery holds, and the recipe's test script passed with the Linux build of the same tool. The base list is
+they call), compared with what recovery holds, and the recipe's test script passed with a Linux copy of the same tool, sometimes an older version. That shows the test is right, not that the Mac build runs. The base list is
 incomplete: recovery has 681 of macOS's 3,258 cached libraries, and we know 443 of the missing ones by name. A library that is on neither list counts as unknown. The first
 script of the Mac session (`layers/mac/live/001.sh`) takes the full list.
 
@@ -28,8 +28,8 @@ Two layers of our own fill what recovery lacks for nearly all of them:
 
 | Layer | What it adds | Size | State |
 |---|---|---|---|
-| `basics` | gzip, bzip2, xz, zstd, zip, make, rsync, du, sha256sum and its family, compiled from source; `shasum` and `sudo` as short scripts | 3 MB, 4 on ARM | compiled for both kinds of Mac; test 15 of 15 on Linux |
-| `cc` | a C and C++ compiler without Apple's SDK: zig 0.17.1's clang with its own headers, and `cc`, `clang`, `ar`, `strip`, `xcrun` as Rust, Go, CMake and RubyGems call them | 275 MB, and the C++ library built once | test 12 of 12 on Linux; programs for macOS from C, C++, Rust, cgo and CMake projects link there; needs macOS 15 |
+| `basics` | gzip, bzip2, xz, zstd, zip, make, rsync, du, sha256sum and its family, compiled from source; `shasum` and `sudo` as short scripts | 3 MB, 4 on ARM | compiled for both kinds of Mac, not run; its test passes with the Linux machine's own copies |
+| `cc` | a C and C++ compiler without Apple's SDK: zig 0.17.1's clang with its own headers, and `cc`, `clang`, `ar`, `strip`, `xcrun` as Rust, Go, CMake and RubyGems call them | 275 MB, and the C++ library built once | on Linux it links programs for macOS from C, C++, Rust, cgo and CMake projects, none run yet; its test passes with the Linux machine's own compiler; needs macOS 15 |
 
 `cc` is not for code that includes headers of Apple's frameworks, nor for Swift. That needs `clt`, a third layer that copies Apple's Command Line Tools from your own Mac and must stay on your Macs, or Xcode.
 
