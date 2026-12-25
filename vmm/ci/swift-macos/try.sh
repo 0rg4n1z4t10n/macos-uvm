@@ -67,7 +67,7 @@ module Yams -DSWIFT_PACKAGE -- yams/Sources/Yams
 module ArgumentParserToolInfo -- arguments/Sources/ArgumentParserToolInfo
 module ArgumentParser -package-name arguments -- arguments/Sources/ArgumentParser
 SHOW=100
-sed -i -E 's/\((\w+(\[[^]]*\])?) as NSString\)\.expandingTildeInPath/\1.withHomeForTilde/; s/\((\w+(\[[^]]*\])?) as NSString\)\.lastPathComponent/\1.lastPathPart/' uvm/Sources/*/*.swift
+sed -i -E 's/\(([[:alnum:]_.]+(\[[^]]*\])?) as NSString\)\.expandingTildeInPath/\1.withHomeForTilde/; s/\(([[:alnum:]_.]+(\[[^]]*\])?) as NSString\)\.lastPathComponent/\1.lastPathPart/' uvm/Sources/*/*.swift
 module UVMCore -- uvm/Sources/UVMCore
 
 mkdir -p c && rm -f c/*.o
@@ -80,11 +80,13 @@ echo '.section __TEXT,__info_plist
 .incbin "uvm/Resources/Info.plist"' > c/plist.s
 program() { # NAME MODULE FILE...: link a program with uvm's core and what that needs
   local name=$1 main=$2; shift 2
+  [ -e "modules/$main.stamp" ] || return 0
   python3 "$here/stubs.py" stubs "$main.o" ./*.o c/*.o
   "${cc[@]}" -o "$name" "$main.o" "$@" -Lstubs -Fstubs -Llib/swift/macosx -Wl,-dead_strip -lswiftCore -lswift_Concurrency -lswift_StringProcessing -framework Foundation -framework CoreFoundation -framework Security -lcompression -lobjc > "$out/link-$name.txt" 2>&1
   echo "link $name: exit $?"; sort -u "$out/link-$name.txt" | cut -c1-200 | head -50; ls -l "$name"
 }
 core=(UVMCore.o Yams.o Crypto.o Security.o Foundation.o FoundationEssentials.o OrderedCollections.o _RopeModule.o InternalCollectionsUtilities.o os.o Darwin.o c/*.o)
+GO_ON=1
 module uvm_agent -- uvm/Sources/uvm-agent
 program uvm-agent uvm_agent "${core[@]}"
 module uvm_vmm -- uvm/vmm/launcher
