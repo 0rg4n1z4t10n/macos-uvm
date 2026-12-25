@@ -1,1 +1,2 @@
-0d24f17d45aacec43ca5a2e8804828682de8a2c6
+0d6e146b56a2266fb0d3a49bbeb6f97f5fc48244 disks-without-hdiutil.patch
+ba6fc1953a4c6fdfe2139858124a084da1392728 services-from-host.patch

@@ -1,6 +1,6 @@
 name: Host base in uvm
 
-# Builds and tests uvm with vmm/hostbase/uvm/services-from-host.patch on the commit in vmm/hostbase/uvm/onto,
+# Builds and tests uvm with each patch in vmm/hostbase/uvm on the commit that vmm/hostbase/uvm/onto names for it,
 # before the uvm tool's branch takes it.
 on:
   push:
@@ -20,6 +20,11 @@ jobs:
           sudo apt-get update -qq; sudo apt-get install -y -qq hfsprogs "linux-modules-extra-$(uname -r)" > /dev/null; sudo modprobe hfsplus
           make -s -C vmm/hostbase && python3 vmm/hostbase/test_hfsclean.py vmm/hostbase/build/hostfs | tee said && grep -q 'theirs-1k: nothing deleted' said
   linux:
+    name: ${{ matrix.patch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        patch: [disks-without-hdiutil, services-from-host]
     runs-on: ubuntu-latest
     container: swift:6.0-noble
     services:
@@ -31,12 +36,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {path: ours}
-      - run: echo "onto=$(cat ours/vmm/hostbase/uvm/onto)" >> "$GITHUB_OUTPUT"
+      - run: echo "onto=$(sed -n 's/ ${{ matrix.patch }}.patch//p' ours/vmm/hostbase/uvm/onto)" >> "$GITHUB_OUTPUT"
         id: at
       - uses: actions/checkout@v4
         with:
           path: uvm
           ref: ${{ steps.at.outputs.onto }}
-      - run: cd uvm && git apply --index ../ours/vmm/hostbase/uvm/services-from-host.patch
+      - run: cd uvm && git apply --index ../ours/vmm/hostbase/uvm/${{ matrix.patch }}.patch
       - run: cd uvm && swift build --build-tests
       - run: cd uvm && swift test --skip-build
