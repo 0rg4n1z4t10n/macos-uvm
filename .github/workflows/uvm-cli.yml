@@ -33,7 +33,7 @@ jobs:
           key: uvm-cli-${{ github.sha }}
           restore-keys: uvm-cli-
       - run: apt-get update -qq && apt-get install -y -qq make curl python3 git > /dev/null
-      - run: git config --global --add safe.directory "$PWD/uvm" && git -C uvm apply ../ours/vmm/ports/uvm-cli.patch && make -C uvm/vmm/guest build/agent-linux
+      - run: git config --global --add safe.directory "$PWD/uvm" && git -C uvm apply ../ours/vmm/ports/uvm-cli.patch && make -C uvm/vmm/guest CC=clang build/agent-linux
       - run: swift build --build-tests 2>&1 | grep -vE '^\[[0-9]+/[0-9]+\] (Comp|Emit|Wrap|Write|Merg)' | tail -80; exit "${PIPESTATUS[0]}"
         shell: bash
         working-directory: uvm
