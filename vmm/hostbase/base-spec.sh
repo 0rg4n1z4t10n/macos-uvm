@@ -6,6 +6,8 @@
 # leaves an APFS disk.
 # recovery: all of Apple's recovery system, mounted at ROOT. The disk then has its library cache unpacked and
 # signed again, like repack.sh's and mkrecovery.sh's, but no APFS.
+# Up to macOS 10.15 there is no such cache, and process 1 writes to the system volume: it gets free space, and our
+# programs come from guest/build/old (make old). Apple's job files and launchd's list stay as they are there.
 # full: all of the host's system. For a VM that reads the host's files as it runs, where a file costs nothing.
 # small: command line tools, their libraries and what those read. For an image that is copied.
 # Env: ROOT (the system to take from, default the running one), GUEST (our guest programs, vmm/guest/build),
@@ -14,7 +16,11 @@
 # Needs nothing a Mac lacks without Xcode's tools: plutil, awk, find.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-what=${1:-full} root=${ROOT:-} guest=${GUEST:-$here/../guest/build}
+what=${1:-full} root=${ROOT:-} old=
+if [ "${1:-}" = recovery ]; then
+  case $(sed -n '/<key>ProductVersion</{n;s/.*<string>\(.*\)<.*/\1/p;}' "$root/System/Library/CoreServices/SystemVersion.plist" 2> /dev/null) in 10.*) old=1 ;; esac
+fi
+guest=${GUEST:-$here/../guest/build${old:+/old}}
 line() { local IFS=$'\t'; printf '%s\n' "$*"; }
 tree() { [ ! -d "$root$1" ] || line tree "$root$1" "${2:-$1}"; }
 file() { [ ! -f "$root$1" ] || line file "$root$1" "$1"; }
@@ -81,6 +87,9 @@ launchd_cache() {
   touch -r "$in" "$out"
 }
 
+# Apple's launchd stays beside ours, for when a VM needs it (vmm/guest/README.md).
+apple_launchd() { file /sbin/launchd | sed 's|/sbin/launchd$|/sbin/launchd.apple|'; }
+
 # None of Apple's jobs, ours for the hand-over to launchd (guest/init.c), and what launchd runs at its start for our RAM Data volume.
 jobs() {
   local work=${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/uvm-base.XXXXXX")} d f
@@ -91,8 +100,7 @@ jobs() {
     line tree "$root/System/Library/$d" "/System/Library/$d.uvm-disabled" all
     line dir "/System/Library/$d"
   done
-  # Apple's launchd stays beside ours, for when a VM needs it (vmm/guest/README.md).
-  file /sbin/launchd | sed 's|/sbin/launchd$|/sbin/launchd.apple|'
+  apple_launchd
   line ours
   for f in agent net dns; do line file "$here/../recovery/com.github.uvm.$f.plist" "/System/Library/LaunchDaemons/com.github.uvm.$f.plist" 644; done
   if [ -f "$root/System/Library/xpc/launchd.plist" ]; then
@@ -118,10 +126,11 @@ while IFS=$'\t' read -r from to; do line skip "$root$from"; done < <(links)
 [ "$what" = recovery ] || line skip "$root/System/Volumes"
 if [ "${1:-}" = recovery ]; then
   line tree "$root" / all
+  [ -z "$old" ] || line room 1024
   line drop /System/Library/dyld
-  line cache "$root/System/Library/dyld" /System/Library/dyld
+  if [ -z "$old" ] || [ -d "$root/System/Library/dyld" ]; then line cache "$root/System/Library/dyld" /System/Library/dyld; fi
   line drop /.fseventsd
-  jobs
+  if [ -n "$old" ]; then apple_launchd; line ours; else jobs; fi
   ours; exit
 fi
 case ${1:-full} in

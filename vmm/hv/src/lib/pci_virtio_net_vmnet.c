@@ -65,6 +65,7 @@
 #include <net/ethernet.h>
 #include <dispatch/dispatch.h>
 #include <vmnet/vmnet.h>
+#include <xhyve/net_log.h>
 #include <xhyve/support/misc.h>
 #include <xhyve/support/atomic.h>
 #include <xhyve/support/linker_set.h>
@@ -389,6 +390,7 @@ vmn_read(struct vmnet_state *vms, struct iovec *iov, int n) {
 	if (r != VMNET_SUCCESS || pktcnt < 1) {
 		return (-1);
 	}
+	net_log("in", iov, n, v.vm_pkt_size);
 
 	return ((ssize_t) v.vm_pkt_size);
 }
@@ -414,6 +416,7 @@ vmn_write(struct vmnet_state *vms, struct iovec *iov, int n) {
 
 	pktcnt = 1;
 
+	net_log("out", iov, n, v.vm_pkt_size);
 	/* A frame the host can't take now is lost, as on a real network. */
 	(void) vmnet_write(vms->iface, &v, &pktcnt);
 }

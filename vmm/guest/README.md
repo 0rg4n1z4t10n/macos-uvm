@@ -187,5 +187,8 @@ Host side: `vmm/ci/uvmctl.py` (`exec`, `put`, `get`, `ping`, `wait-ready`, `prox
 `--ready PORT` the agent connects to the host as soon as it runs, so nothing has to poll.
 
 Build: `make` on macOS, `make CROSS=1 build/uvm-init-x86_64` elsewhere (ziglang from PyPI).
+`make old` makes `build/old` for macOS 10.9 to 10.15 (Intel): other clock calls, `fork` for each program, an older message to
+name the network card, no program of its own for the network. `ci/direct-boot.sh` and `hostbase/base-spec.sh recovery` see from the base which one it needs.
+
 Tests on Linux: `test_net.py`, `test_dns.py`, and `make build/agent-linux && ./test_agent.py
 "build/agent-linux agent"`.

@@ -421,6 +421,7 @@ struct vqueue_info {
 	uint16_t vq_msix_idx;
 	/* PFN of virt queue (not shifted!) */
 	uint32_t vq_pfn;
+	uint32_t vq_kicks;	/* how often the guest announced work */
 	/* descriptor array */
 	volatile struct virtio_desc *vq_desc;
 	/* the "avail" ring */
@@ -510,6 +511,8 @@ void vi_softc_linkup(struct virtio_softc *vs, struct virtio_consts *vc,
 	void *dev_softc, struct pci_devinst *pi, struct vqueue_info *queues);
 int vi_intr_init(struct virtio_softc *vs, int barnum, int use_msix);
 void vi_reset_dev(struct virtio_softc *);
+/* With UVM_VMM_VIRTIO_LOG=1: the state of every device's queues, for the end of a VM. */
+void vi_report(void);
 void vi_set_io_bar(struct virtio_softc *, int);
 int vq_getchain(struct vqueue_info *vq, uint16_t *pidx, struct iovec *iov,
 	int n_iov, uint16_t *flags);

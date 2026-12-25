@@ -704,6 +704,77 @@ class TestMuxFifoLog(MuxBase, Base):
         return uvmctl.StreamEndpoint(self.fifo + "," + self.log)
 
 
+@unittest.skipUnless(REAL, "the guest's end is only in the C agent")
+class TestLine(Operations, Base):
+    """A VM without vsock: the agent's stream goes through a disk's file, and --vsock finds it."""
+
+    def setUp(self):
+        super().setUp()
+        self.path = self.dir + "/vsock/line"
+        self.transport = ["--vsock", self.dir]
+        uvmctl.DiskLine.make(self.path)
+        self.agent = self.agent_process("--mux", self.path)
+
+    def open(self):
+        return uvmctl.StreamEndpoint(self.path)
+
+    test_library_flow_control = MuxBase.test_library_flow_control
+
+    def test_library_client_died_in_a_frame(self):
+        for left_behind in (4000, 60000):
+            ep = self.open()
+            uvmctl.ping(ep)
+            ep.line.write(MAGIC + struct.pack(">IBI", 77, 2, left_behind) + b"cut off")
+            ep.close()
+            ep = self.open()
+            self.assertEqual(uvmctl.wait_ping(ep, 20, attempt=5)["version"], 1)
+            ep.close()
+
+    def test_ready_before_the_vm(self):
+        for left in (False, True):      # a line of a VM before may still be there
+            self.agent.kill()
+            self.agent.wait()
+            if not left:
+                os.unlink(self.path)
+            p = subprocess.Popen(TOOL + self.transport + ["wait-ready", "--timeout", "15", "--", "/bin/echo"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            time.sleep(0.7)
+            uvmctl.DiskLine.make(self.path)
+            time.sleep(0.7)
+            self.agent = self.agent_process("--mux", self.path)
+            out, err = p.communicate(timeout=20)
+            ready, first = map(json.loads, out.splitlines())
+            self.assertEqual((ready["guest"]["event"], first["status"], err), ("ready", 0, b""))
+            self.assertEqual(ready["guest"]["pid"], self.agent.pid)
+
+    def test_agent_restarts(self):
+        for n in range(3):
+            self.assertEqual(self.tool("exec", "--", "echo", "x" * 5000).stdout, b"x" * 5000 + b"\n")
+            self.agent.kill()
+            self.agent.wait()
+            self.agent = self.agent_process("--mux", self.path)
+        self.assertEqual(self.tool("--wait", "10", "ping").returncode, 0)
+
+    def test_library_whole_ring(self):
+        """More than the rings hold, both ways at once, by a reader that is late."""
+        ep = self.open()
+        self.addCleanup(ep.close)
+        data, got = os.urandom(3 << 20), bytearray()
+
+        def late(some):
+            if not got:
+                time.sleep(0.5)
+            got.extend(some)
+        self.assertEqual(uvmctl.run(ep, ["cat"], stdin=data, stdout=late, timeout=50), 0)
+        self.assertEqual(bytes(got), data)
+
+    def test_one_at_a_time(self):
+        t = [threading.Thread(target=lambda: self.assertEqual(self.tool("exec", "--", "sleep", "0.3").returncode, 0)) for _ in range(4)]
+        start = time.time()
+        [x.start() for x in t]
+        [x.join() for x in t]
+        self.assertGreater(time.time() - start, 1.2)
+
+
 def copy(r, w):
     try:
         while True:

@@ -11,6 +11,7 @@
  *
  * SPEC is a list of lines with fields separated by tabs; a later line replaces what an earlier one made:
  *   volume NAME
+ *   room MEGABYTES                    free space, for a guest that writes to its own copy of the disk
  *   tree HOST_FOLDER GUEST_FOLDER [all]  everything below, on the same volume, that everyone may read,
  *                                     or with "all" that we may
  *   file HOST_FILE GUEST_FILE [MODE]  owned by root
@@ -74,6 +75,7 @@ struct item {
 };
 
 static char volume[256] = "uvm";
+static uint32_t room;           /* in blocks */
 static struct item *root;
 static bool all_root;
 static bool ours;               /* what the spec adds from now on is ours, not macOS's */
@@ -734,6 +736,8 @@ static void read_spec(const char *path)
 			skips[nskips++] = need(strdup(a));
 		} else if (!strcmp(what, "volume"))
 			snprintf(volume, sizeof volume, "%s", a);
+		else if (!strcmp(what, "room"))
+			room = (uint32_t)strtoul(a, NULL, 10) * ((1u << 20) / BLOCK);
 		else if (!strcmp(what, "tree") || !strcmp(what, "cache")) {
 			if (stat(a, &st) < 0 || !S_ISDIR(st.st_mode))
 				die("%s:%d: no folder %s", path, number, a);
@@ -1395,7 +1399,7 @@ static void make_disk(void)
 	uint32_t ext_at = cat_at + cat_blocks, map_at = ext_at + 1, total = map_at + 1, map_blocks;
 	do
 		map_blocks = (total + 8 * BLOCK - 1) / (8 * BLOCK);
-	while (total != map_at + map_blocks + 1 && (total = map_at + map_blocks + 1));
+	while (total != map_at + map_blocks + room + 1 && (total = map_at + map_blocks + room + 1));
 
 	be16(&vh, 0x482b);
 	be16(&vh, 4);
@@ -1408,8 +1412,8 @@ static void make_disk(void)
 	be32(&vh, nfolders);
 	be32(&vh, BLOCK);
 	be32(&vh, total);
-	be32(&vh, 0);
-	be32(&vh, 0);
+	be32(&vh, room);
+	be32(&vh, room ? map_at + map_blocks : 0);
 	be32(&vh, BLOCK);
 	be32(&vh, BLOCK);
 	be32(&vh, id);
@@ -1429,6 +1433,8 @@ static void make_disk(void)
 	memset(bits, 0xff, total / 8);
 	if (total % 8)
 		bits[total / 8] = (uint8_t)(0xff00 >> total % 8);
+	for (uint32_t i = map_at + map_blocks; i < total - 1; i++)
+		bits[i / 8] &= (uint8_t)~(0x80 >> i % 8);
 	put(volume_at + (uint64_t)map_at * BLOCK, bits, (size_t)map_blocks * BLOCK);
 	put(volume_at + 1024, vh.p, vh.len);
 	put(volume_at + (uint64_t)total * BLOCK - 1024, vh.p, vh.len);

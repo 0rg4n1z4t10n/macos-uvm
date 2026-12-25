@@ -114,7 +114,7 @@ void agent_log(const char *fmt, ...)
 uint64_t now_ns(void)
 {
 #ifdef __APPLE__
-	return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+	return uptime_ns();
 #else
 	struct timespec ts;
 	clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -289,13 +289,14 @@ void shutdown_serve(struct conn *c)
 	agent_log("shutdown requested by the host");
 	sync();
 #ifdef __APPLE__
-	/* shutdown(8) works through launchd. */
+	/* shutdown(8) works through launchd, and hangs where our own process 1 is in launchd's place. */
 	if (bootstrap_port != MACH_PORT_NULL && !access("/sbin/shutdown", X_OK)) {
 		if (!fork()) {
 			execl("/sbin/shutdown", "shutdown", "-h", "now", NULL);
 			_exit(127);
 		}
-		return;
+		sleep_ms(20000);
+		sync();
 	}
 	sleep_ms(20);
 	reboot(RB_HALT);
