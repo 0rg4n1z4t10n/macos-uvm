@@ -1,0 +1,3 @@
+uvm: start 1 failed: no answer from the guest within 30 s; logs in /Users/runner/Library/Application Support/macos-uvm/instances/cs/logs/attempt-1
+uvm-vmm: uvm's own preparation 0.23 s, uvm-start to the guest agent's answer 19.62 s (try 2)
+uvm-vmm: kernel drivers: 119 left out (0 ms)
