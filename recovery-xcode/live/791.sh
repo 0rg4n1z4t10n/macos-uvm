@@ -1,7 +1,7 @@
-# From started.dmg, whose iPhone started once in a VM: the start, both tests, the certificate's signature.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; [ -s ios/disk.map ] && export IOSDISK=ios/disk.map; export MEM=6G
-down > /dev/null 2>&1; [ -s started.dmg ] || exit 1; cp -c started.dmg work.dmg; simvm | grep -E "VM ready|set up" || { savelogs 791; exit 1; }
-u true > /dev/null 2>&1; iosoff off.txt > /dev/null
-u -t 1000 "WAIT=900 /tmp/simboot.sh" > log/boot791.txt; sed -n '/^boot/,/== phases/p' log/boot791.txt | cut -c1-140; sed -n '/== phases/,/== proc/p' log/boot791.txt | tail -5; ctl get /uvm/tmp/shot.png log/shot791.png
-for t in test uitest; do u -t 900 "/tmp/app.sh $t"; ctl get "/uvm/work/$t.log" "log/$t-791.log"; done; savelogs 791
-u -t 200 "/tmp/sign.sh certificate"
+#now
+# 780's iPhone shut down and its disk kept as started.dmg, for the next VM.
+. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
+while pgrep -f cmd-788.sh > /dev/null; do sleep 3; done
+u -t 100 "/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl shutdown all"
+g -t 60 'killall CoreSimulatorService simctl; sleep 2; w=$(cd -P /uvm && pwd); cd /; rm -rf /uvm/tmp/*; sync; umount "$w" || umount -f "$w"; mount | grep -c uvmdev'
+pkill -KILL -f cmd-780.sh; down > /dev/null 2>&1; sleep 2; mv work.dmg started.dmg; ls -l started.dmg
