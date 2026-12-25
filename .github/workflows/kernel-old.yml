@@ -1,7 +1,7 @@
 name: Older kernels on Linux
 
 # Builds the Darwin kernels of older macOS versions from Apple's public source and starts them in our VMM with KVM (vmm/kernel/linux/old/README.md).
-# run 10
+# run 11
 
 on:
   workflow_dispatch:
@@ -87,7 +87,7 @@ jobs:
           sudo chmod 666 /dev/kvm
           echo 1 | sudo tee /sys/module/kvm/parameters/ignore_msrs
           case ${{ matrix.version }} in 10.*) raw=1 ;; *) raw=0 ;; esac
-          for smp in 1 4; do RAW=$raw SMP=$smp LINES_SHOWN=12 INIT="$RUNNER_TEMP/kernel/kept/init" vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel/kept"; done
+          for smp in 1 4; do WAITS=12 RAW=$raw SMP=$smp LINES_SHOWN=12 INIT="$RUNNER_TEMP/kernel/kept/init" vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel/kept"; done
 
       - name: Start in our VMM
         if: always()
