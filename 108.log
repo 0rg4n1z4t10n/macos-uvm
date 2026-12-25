@@ -1,0 +1,68 @@
+== 108
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 83 s:  "disk": {"vol
+base/secure-base
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+kernel collection /6AD8D0E2-EF2D-48D7-944B-470389D3FF1F/boot/System/Library/KernelCollections/BootKernelExtensions.kc sha256 de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c
+425
+         LaunchDaemons com.apple.coreservicesd                                      /System/Library/CoreServic
+         LaunchDaemons com.apple.logd_helper                                        /usr/libexec/logd_helper
+         LaunchDaemons com.apple.trustd                                             /usr/libexec/trustd
+         LaunchDaemons com.apple.recoverylogd                                       /usr/libexec/recoverylogd
+         LaunchDaemons com.apple.securityd                                          /usr/sbin/securityd -i
+         LaunchDaemons com.apple.MobileFileIntegrity                                /usr/libexec/amfid
+         LaunchDaemons com.apple.trustdFileHelper                                   /usr/libexec/trustdFileHel
+         LaunchDaemons com.apple.UserEventAgent-System                              /usr/libexec/UserEventAgen
+         LaunchDaemons com.apple.cfprefsd.xpc.daemon                                /usr/sbin/cfprefsd daemon
+         LaunchDaemons com.apple.notifyd                                            /usr/sbin/notifyd
+         LaunchDaemons com.apple.mDNSResponder.reloaded                             /usr/sbin/mDNSResponder
+         LaunchDaemons com.apple.installer.instlogd                                 /System/Installation/CDIS/
+         LaunchDaemons com.apple.mDNSResponderHelper.reloaded                       /usr/sbin/mDNSResponderHel
+         LaunchDaemons com.apple.UserEventAgent-CryptexContainer                    /usr/libexec/UserEventAgen
+         LaunchDaemons com.apple.configd                                            /usr/libexec/configd
+         LaunchDaemons com.apple.syslogd                                            /usr/sbin/syslogd
+         LaunchDaemons com.apple.opendirectoryd                                     /usr/libexec/opendirectory
+         LaunchDaemons com.apple.bsd.dirhelper                                      /usr/libexec/dirhelper
+         LaunchDaemons com.apple.securityd.system                                   /usr/libexec/securityd_sys
+         LaunchDaemons com.apple.cfprefsd.xpc.agent                                 /usr/sbin/cfprefsd agent
+         LaunchDaemons com.apple.trustd.agent                                       /usr/libexec/trustd --agen
+         LaunchDaemons com.apple.secinitd                                           /usr/libexec/secinitd
+         LaunchDaemons com.apple.logd                                               /usr/libexec/logd
+         LaunchDaemons com.apple.containermanagerd.system                           /usr/libexec/containermana
+         LaunchDaemons com.apple.diskarbitrationd                                   /usr/libexec/diskarbitrati
+         LaunchDaemons com.apple.logd_reporter                                      /usr/libexec/logd_reporter
+         LaunchDaemons com.apple.containermanagerd                                  /usr/libexec/containermana
+System/Library/LaunchDaemons: 23 plists left
+System/Library/LaunchAgents: 8 plists left
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23:  9280 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- ${WEB:-${FIRST:-/bin/sh} -c true} > "$dir/ready.json" 2> "$dir/ready.err"
+ROW s1             - - - | guest: agent 
+kcboot: UVM_VMM_SECURE=1: SIP on, code signing decided by AMFI, no network driver change; a base made without mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)
+kcboot: kext list 222462 bytes, was 4326396 (62 ms)
+kcboot: no __LINKEDIT in memory (7 ms)
+kcboot: 125 kexts left out (2 ms)
+last lines of s1:
+ROW d1             2.62 2.72 2.66 | guest: start 2.189242 process-1 1.539733 init 1.673144 mounted 2.191637 services 2.206587 data 2.252259 net 4.278 agent start 2.258000 listen 2.263379 now 2.269715
+kcboot: kext list 222462 bytes, was 4326396 (35 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+GUEST d1 pid1 /sbin/launchd
+GUEST d1 System Integrity Protection status: unknown (Custom Configuration).
+GUEST d1 serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2 amfi_get_out_of_my_way=1 uvm.clock=1798170580243
+GUEST d1 web after 1 tries: 200 1.697999
+GUEST d1 en0 192.168.65.2
+GUEST d1    3 /usr/local/uvm/uvm-init    1 /usr/local/uvm/uvm-net 
+GUEST d1 changed byte at 4160
+GUEST d1 /bin/sh: line 6:    46 Segmentation fault: 11  /private/tmp/e "changed program ran"
+GUEST d1 changed program status 139
+GUEST d1 unchanged program ran
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23:  9713 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- ${WEB:-${FIRST:-/bin/sh} -c true} > "$dir/ready.json" 2> "$dir/ready.err"
+ROW s2             - - - | guest: agent 
+kcboot: UVM_VMM_SECURE=1: SIP on, code signing decided by AMFI, no network driver change; a base made without mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (11 ms)
+kcboot: 125 kexts left out (2 ms)
+last lines of s2:
+[exit 1 after 190 s]
