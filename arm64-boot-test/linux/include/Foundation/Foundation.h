@@ -134,6 +134,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 + (NSNumber *)numberWithLong:(long)v;
 + (NSNumber *)numberWithUnsignedLong:(unsigned long)v;
 + (NSNumber *)numberWithLongLong:(long long)v;
++ (NSNumber *)numberWithUnsignedInteger:(NSUInteger)v;
 + (NSNumber *)numberWithUnsignedLongLong:(unsigned long long)v;
 + (NSNumber *)numberWithFloat:(float)v;
 + (NSNumber *)numberWithDouble:(double)v;

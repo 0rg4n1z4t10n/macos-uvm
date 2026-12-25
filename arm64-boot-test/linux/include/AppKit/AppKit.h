@@ -33,6 +33,7 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @end
 
 @interface NSEvent : NSObject
+@property (readonly, copy) NSString *charactersIgnoringModifiers;
 @property (class, readonly) NSPoint mouseLocation;
 @property (readonly) NSUInteger type;
 @property (readonly) NSEventModifierFlags modifierFlags;
