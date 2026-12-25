@@ -35,12 +35,14 @@
 #include <stdatomic.h>
 #include <sys/mman.h>
 #include <time.h>
+#include <unistd.h>
 #include <Hypervisor/hv.h>
 #include <Hypervisor/hv_vmx.h>
 #include <xhyve/support/misc.h>
 #include <xhyve/vmm/vmm_mem.h>
 
 #define LARGE_PAGE ((size_t)2 << 20)
+#define LOADED (128u << 20)
 
 #define EVERYTHING (HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC)
 
@@ -58,7 +60,9 @@ void uvm_kvm_memory(void *object, size_t size);
  * hv_vm_map takes such a page only whole and lined up, so it gets a second mapping of it that doesn't look like one.
  * That memory is wired on the host: for hosts that are VMs themselves, where an exit costs 0.1 ms.
  * UVM_VMM_MEM_LIST=FILE: a start uses the same blocks each time. If FILE isn't there, their guest addresses are written to it as they
- * are made. If it is, two threads make them ahead of the guest, in that order, but for the first 128 MB: loaders write there.
+ * are made. If it is, two threads make them ahead of the guest, in that order, but for LOADED: loaders write there.
+ * UVM_VMM_MEM_REST=MS: so long after the start, a thread makes all the others, from the top of each part of memory down, as the guest
+ * uses them. The longer the host runs, the fewer 2 MB pages it has to give.
  */
 static struct ram {
 	uint8_t *object;
@@ -100,11 +104,22 @@ make_ahead(void *unused)
 	return NULL;
 }
 
+static void *
+make_rest(void *after)
+{
+	usleep((useconds_t)(uintptr_t)after * 1000);
+	for (int i = 0; i < nrams; i++)
+		for (size_t n = rams[i].blocks; n-- > 0 && !atomic_load(&none_left);)
+			if (rams[i].gpa + rams[i].first + n * LARGE_PAGE >= LOADED)
+				vmm_mem_use(rams[i].gpa + rams[i].first + n * LARGE_PAGE, 1, true);
+	fprintf(stderr, "uvm-vmm: %u blocks of memory made, %u not\n", atomic_load(&made), atomic_load(&plain));
+	return NULL;
+}
+
 static void
-start_ahead(void)
+read_list(void)
 {
 	const char *name = getenv("UVM_VMM_MEM_LIST");
-	pthread_t t;
 	FILE *f;
 	char line[32];
 
@@ -120,12 +135,23 @@ start_ahead(void)
 	if ((ahead = calloc(4096, sizeof(*ahead))) == NULL)
 		xhyve_abort("no memory\n");
 	while (nahead < 4096 && fgets(line, sizeof(line), f) != NULL)
-		if ((ahead[nahead] = strtoull(line, NULL, 16)) >= 128 << 20)
+		if ((ahead[nahead] = strtoull(line, NULL, 16)) >= LOADED)
 			nahead++;
 	fclose(f);
-	for (int i = 0; i < 2; i++)
+}
+
+static void
+start_ahead(void)
+{
+	const char *rest = getenv("UVM_VMM_MEM_REST");
+	pthread_t t;
+
+	read_list();
+	for (int i = 0; i < 2 && nahead != 0; i++)
 		if (pthread_create(&t, NULL, make_ahead, NULL) == 0)
 			pthread_detach(t);
+	if (rest != NULL && pthread_create(&t, NULL, make_rest, (void *)(uintptr_t)strtoul(rest, NULL, 10)) == 0)
+		pthread_detach(t);
 }
 
 #ifndef __linux__

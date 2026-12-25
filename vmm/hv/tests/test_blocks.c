@@ -121,6 +121,14 @@ main(int argc, char **argv)
 		unlink(LIST);
 		return 0;
 	}
+	if (getenv("UVM_VMM_MEM_REST") != NULL) {
+		vmm_mem_use(1ull << 40, 1, true);
+		while (atomic_load(&taken) < (int)rams[1].blocks)
+			usleep(1000);
+		usleep(20000);
+		CHECK(atomic_load(&nmaps) == before + (int)rams[1].blocks);
+		return 0;
+	}
 	/* the guest's first use, then a device's */
 	vmm_mem_use(shift + 6 * MB + 5, 1, true);
 	CHECK(taken == 1 && maps[before].gpa == shift + 6 * MB && maps[before].size == 2 * MB && maps[before].hva == low + maps[before].gpa);
@@ -169,6 +177,12 @@ main(int argc, char **argv)
 			execv(argv[0], argv);
 		}
 		int status;
+		CHECK(wait(&status) > 0 && status == 0);
+		if (fork() == 0) {
+			setenv("UVM_VMM_MEM_REST", "5", 1);
+			unsetenv("UVM_VMM_MEM");
+			execv(argv[0], argv);
+		}
 		CHECK(wait(&status) > 0 && status == 0);
 		setenv("UVM_VMM_MEM", "large", 1);
 		execv(argv[0], argv);
