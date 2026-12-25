@@ -67,7 +67,10 @@ c_code() {
   pypi "zig-$ZIG_VERSION" "ziglang==$ZIG_VERSION" || { skip "C for macOS" "no ziglang $ZIG_VERSION from PyPI"; return; }
   ZIG_GLOBAL_CACHE_DIR=$cache/zig-objects "$here/check/build.sh" "$tree" "$cache/zig-$ZIG_VERSION/ziglang/zig" "${all[@]}"
 }
-licences() { python3 "$here/check/licences.py" "$tree" ${files[@]+"${files[@]}"}; }
+licences() {
+  python3 "$here/check/licences.py" "$tree" ${files[@]+"${files[@]}"}
+  [ -z "$whole" ] || python3 "$here/check/test_licences.py" > "$out/licences.log" 2>&1 || { echo "vmm/ci/check/licences.py: its tests fail:"; tail -4 "$out/licences.log"; }
+}
 swift_code() {
   local list f; list=$(picked '\.swift$') || return
   command -v swiftc > /dev/null || { echo "note: Swift not checked: no swiftc here"; return; }
