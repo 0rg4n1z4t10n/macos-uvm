@@ -1,330 +1,316 @@
-diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
-index d9b0edd3..28c24d8e 100644
---- a/.github/workflows/ci.yml
-+++ b/.github/workflows/ci.yml
-@@ -183,8 +183,12 @@ jobs:
-       UVM_INSECURE_REGISTRIES: registry:5000
-     steps:
-       - uses: actions/checkout@v4
-+      - run: apt-get update -qq && apt-get install -y -qq make curl python3 > /dev/null && make -C vmm/guest CC=clang build/agent-linux
-       - run: swift build --build-tests
--      - run: swift test --skip-build
-+      - run: UVM_GUEST_AGENT=$PWD/vmm/guest/build/agent-linux swift test --skip-build
-+      - run: UVM=.build/debug/uvm scripts/test-cli.sh
-+      - name: Published ports and shared folders, from the command line to the guest's agent
-+        run: UVM_GUEST_AGENT=$PWD/vmm/guest/build/agent-linux scripts/test-ports.sh
+diff --git a/Sources/CUVMShims/include/CUVMShims.h b/Sources/CUVMShims/include/CUVMShims.h
+index 92483f46..43e497e0 100644
+--- a/Sources/CUVMShims/include/CUVMShims.h
++++ b/Sources/CUVMShims/include/CUVMShims.h
+@@ -1,6 +1,7 @@
+ #ifndef CUVMSHIMS_H
+ #define CUVMSHIMS_H
  
-   runner:
-     name: uvm-runner
-diff --git a/README.md b/README.md
-index f4479618..5592a4e2 100644
---- a/README.md
-+++ b/README.md
-@@ -41,8 +41,18 @@ The PKG also installs the example manifests: `uvm build --example minimal -t NAM
- builds the trimmed base, `uvm build --example runner -t NAME` the runner image
- (files in /usr/local/share/macos-uvm).
++#include <stddef.h>
+ #include <stdint.h>
+ #include <sys/types.h>
  
--Shared folders: `-v HOST_DIR[:TAG][:ro]` shows up in the guest at
--`/Volumes/My Shared Files/TAG`.
-+Shared folders: `-v HOST_DIR:GUEST_DIR[:ro]` is the live folder, to read and write
-+unless `:ro` is there. With `-v HOST_DIR[:TAG][:ro]` it is at
-+`/Volumes/My Shared Files/TAG` (`/Volumes/TAG` on Intel). On Intel seven per VM.
+@@ -15,6 +16,23 @@ int uvm_vsock_listen(uint32_t port, int backlog);
+ /// Creates a TCP listening socket on all IPv4 addresses. Returns the fd or -1.
+ int uvm_tcp_listen(uint16_t port, int backlog);
+ 
++/// Listens on a numeric IPv4 or IPv6 address (`backlog` > 0), or connects to it (0). Returns the fd, or -1 with errno
++/// set (EINVAL for a name).
++int uvm_tcp_open(const char *address, uint16_t port, int backlog);
 +
-+Ports (Intel for now): `-p 8080:80` publishes the guest's TCP port 80 at the Mac's
-+127.0.0.1:8080, without a network card or `sudo`. Unlike docker's it is not on every
-+network interface unless you write `-p 0.0.0.0:8080:80`. `-p 80` takes any free port;
-+`uvm port NAME` and `uvm ps` say which. No UDP.
++/// The port a TCP socket is bound to, 0 on error.
++uint16_t uvm_tcp_port(int fd);
 +
-+`ports:` and `volumes:` in uvm.yaml, written the same way, are what `uvm run` uses for
-+the image without being asked. They stay with the image on the Mac that built it:
-+an image from a registry never opens a port or shares a folder by itself.
- 
- ## Build images
- 
-@@ -53,6 +63,8 @@ cpus: 4
- memory: 4GiB
- disk: 48GiB
- user: { name: admin, password: admin, autologin: false }
-+ports: ["8080:80"]           # run options of this Mac, not pushed (see "Shared folders")
-+volumes: [".:/src:ro"]
- provision:
-   - offline: ./strip.sh      # host-side, guest Data volume at $UVM_DATA, before boot
-   - disable: [system/com.apple.metadata.mds, user/com.apple.Siri.agent]
-diff --git a/Sources/UVMCore/AgentClient.swift b/Sources/UVMCore/AgentClient.swift
-index 58d66d15..c0bf7219 100644
---- a/Sources/UVMCore/AgentClient.swift
-+++ b/Sources/UVMCore/AgentClient.swift
-@@ -27,6 +27,13 @@ public enum ControlSocket {
-         return readLine(fd: fd) ?? ""
++/// Closes a TCP connection so that the other side sees it break off, not end.
++void uvm_tcp_reset(int fd);
++
++/// Carries bytes between a TCP connection and a tunnel to the other machine (vsock or a Unix socket) until both
++/// directions have ended, and closes both. Each direction ends on its own; a connection that breaks off on one side
++/// does on the other. `first` goes to the TCP connection ahead of what the tunnel brings. The tunnel is closed only
++/// `linger_ms` after an orderly end, as closing a vsock can cost the host what it hasn't taken yet.
++/// Returns 0 after an orderly end.
++int uvm_relay(int tcp, int tunnel, const void *first, size_t length, unsigned linger_ms);
++
+ /// Spawns `path` with `argv` and `envp` (both NULL-terminated).
+ /// If `use_pty` is non-zero, the child gets a new session with a pseudo-terminal
+ /// as its controlling terminal; `*fd_in` and `*fd_out` are both the pty master
+diff --git a/Sources/CUVMShims/tcp.c b/Sources/CUVMShims/tcp.c
+new file mode 100644
+index 00000000..4b47d21b
+--- /dev/null
++++ b/Sources/CUVMShims/tcp.c
+@@ -0,0 +1,208 @@
++#include "include/CUVMShims.h"
++
++#include <errno.h>
++#include <fcntl.h>
++#include <netdb.h>
++#include <netinet/in.h>
++#include <netinet/tcp.h>
++#include <poll.h>
++#include <pthread.h>
++#include <stdbool.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/socket.h>
++#include <time.h>
++#include <unistd.h>
++
++#define BLOCK (256 * 1024)
++#define CHECK_MS 1000 /* how often a side that waits looks whether the tunnel is still there */
++
++#ifdef MSG_NOSIGNAL
++#define QUIET MSG_NOSIGNAL
++#else
++#define QUIET 0
++#endif
++
++static void no_sigpipe(int fd) {
++#ifdef SO_NOSIGPIPE
++    int one = 1;
++    setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
++#else
++    (void)fd;
++#endif
++}
++
++int uvm_tcp_open(const char *address, uint16_t port, int backlog) {
++    struct addrinfo hints = { .ai_flags = AI_NUMERICHOST | AI_NUMERICSERV, .ai_socktype = SOCK_STREAM }, *a;
++    char service[8];
++    int one = 1;
++    snprintf(service, sizeof(service), "%u", port);
++    if (getaddrinfo(address, service, &hints, &a) != 0) {
++        errno = EINVAL;
++        return -1;
++    }
++    int fd = socket(a->ai_family, SOCK_STREAM, 0), failed = fd < 0;
++    if (!failed) fcntl(fd, F_SETFD, FD_CLOEXEC);
++    if (!failed && backlog > 0) {
++        setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
++        if (a->ai_family == AF_INET6) setsockopt(fd, IPPROTO_IPV6, IPV6_V6ONLY, &one, sizeof(one));
++        failed = bind(fd, a->ai_addr, a->ai_addrlen) != 0 || listen(fd, backlog) != 0;
++    } else if (!failed) {
++        failed = connect(fd, a->ai_addr, a->ai_addrlen) != 0;
++        setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
++    }
++    int saved = errno;
++    freeaddrinfo(a);
++    if (failed && fd >= 0) close(fd);
++    errno = saved;
++    return failed ? -1 : fd;
++}
++
++uint16_t uvm_tcp_port(int fd) {
++    struct sockaddr_storage a;
++    socklen_t n = sizeof(a);
++    if (getsockname(fd, (struct sockaddr *)&a, &n) != 0) return 0;
++    return ntohs(a.ss_family == AF_INET6 ? ((struct sockaddr_in6 *)&a)->sin6_port : ((struct sockaddr_in *)&a)->sin_port);
++}
++
++void uvm_tcp_reset(int fd) {
++    struct linger none = { 1, 0 };
++    setsockopt(fd, SOL_SOCKET, SO_LINGER, &none, sizeof(none));
++    close(fd);
++}
++
++struct relay {
++    int tcp, tunnel;
++    pthread_mutex_t lock;
++    pthread_cond_t cond;
++    bool done;   /* the TCP side has ended, and the tunnel's sending side is shut */
++    bool broken; /* not in an orderly way */
++};
++
++static bool is_broken(struct relay *r) {
++    pthread_mutex_lock(&r->lock);
++    bool broken = r->broken;
++    pthread_mutex_unlock(&r->lock);
++    return broken;
++}
++
++/* The far end has closed the tunnel, not just its sending side. Says nothing once the sending side is shut here. */
++static bool tunnel_gone(struct relay *r) {
++    struct pollfd p = { .fd = r->tunnel, .events = POLLOUT };
++    pthread_mutex_lock(&r->lock);
++    bool gone = r->broken || (!r->done && poll(&p, 1, 0) == 1 && (p.revents & (POLLHUP | POLLERR | POLLNVAL)));
++    pthread_mutex_unlock(&r->lock);
++    return gone;
++}
++
++static void *from_tcp(void *arg) {
++    struct relay *r = arg;
++    char *block = malloc(BLOCK);
++    bool broken = block == NULL;
++    while (!broken) {
++        ssize_t n = recv(r->tcp, block, BLOCK, 0);
++        if (n < 0 && errno == EINTR) continue;
++        if (n == 0) break;
++        broken = n < 0;
++        for (ssize_t at = 0; !broken && at < n;) {
++            ssize_t sent = send(r->tunnel, block + at, (size_t)(n - at), QUIET);
++            if (sent > 0) at += sent;
++            else broken = errno != EINTR;
++        }
++    }
++    free(block);
++    pthread_mutex_lock(&r->lock);
++    r->done = true;
++    r->broken |= broken;
++    shutdown(r->tunnel, broken ? SHUT_RDWR : SHUT_WR);
++    pthread_cond_signal(&r->cond);
++    pthread_mutex_unlock(&r->lock);
++    return NULL;
++}
++
++enum end { ENDED, REFUSED, GONE };
++
++/* The TCP side is written to without blocking, as only closing it would wake a thread that blocks there. */
++static enum end to_tcp(struct relay *r, const char *data, size_t n) {
++    while (n > 0) {
++        struct pollfd p = { .fd = r->tcp, .events = POLLOUT };
++        ssize_t sent = send(r->tcp, data, n, QUIET | MSG_DONTWAIT);
++        if (sent > 0) {
++            data += sent;
++            n -= (size_t)sent;
++        } else if (errno != EINTR && errno != EAGAIN && errno != EWOULDBLOCK) {
++            return REFUSED;
++        } else if (poll(&p, 1, CHECK_MS) == 0 && tunnel_gone(r)) {
++            return GONE;
++        }
++    }
++    return ENDED;
++}
++
++static enum end from_tunnel(struct relay *r, const void *first, size_t length) {
++    char *block = malloc(BLOCK);
++    enum end end = block ? to_tcp(r, first, length) : GONE;
++    while (end == ENDED) {
++        ssize_t n = recv(r->tunnel, block, BLOCK, 0);
++        if (n < 0 && errno == EINTR) continue;
++        if (n < 0) end = GONE;
++        if (n <= 0) break;
++        end = to_tcp(r, block, (size_t)n);
++    }
++    free(block);
++    return end == ENDED && is_broken(r) ? GONE : end;
++}
++
++static enum end wait_for_tcp(struct relay *r) {
++    for (bool done = false; !done;) {
++        struct timespec until;
++        clock_gettime(CLOCK_REALTIME, &until);
++        until.tv_sec += CHECK_MS / 1000;
++        pthread_mutex_lock(&r->lock);
++        if (!r->done) pthread_cond_timedwait(&r->cond, &r->lock, &until);
++        done = r->done;
++        pthread_mutex_unlock(&r->lock);
++        if (!done && tunnel_gone(r)) return GONE;
++    }
++    return is_broken(r) ? GONE : ENDED;
++}
++
++int uvm_relay(int tcp, int tunnel, const void *first, size_t length, unsigned linger_ms) {
++    struct relay r = { .tcp = tcp, .tunnel = tunnel, .lock = PTHREAD_MUTEX_INITIALIZER, .cond = PTHREAD_COND_INITIALIZER };
++    pthread_t back;
++    int one = 1;
++    no_sigpipe(tcp);
++    no_sigpipe(tunnel);
++    setsockopt(tcp, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
++    if (pthread_create(&back, NULL, from_tcp, &r) != 0) {
++        uvm_tcp_reset(tcp);
++        close(tunnel);
++        return -1;
++    }
++    enum end end = from_tunnel(&r, first, length);
++    if (end == ENDED) {
++        shutdown(tcp, SHUT_WR);
++        end = wait_for_tcp(&r);
++    }
++    if (end == GONE) {
++        pthread_mutex_lock(&r.lock);
++        r.broken = true;
++        pthread_mutex_unlock(&r.lock);
++        shutdown(tunnel, SHUT_RDWR);
++        /* Only wakes the thread: ending the other side would look like an orderly end. */
++        shutdown(tcp, SHUT_RD);
++    }
++    pthread_join(back, NULL);
++    if (end == REFUSED && !is_broken(&r)) {
++        /* What the server said before it stopped listening gets lost if the tunnel closes with data nobody read. */
++        struct pollfd p = { .fd = tunnel, .events = POLLIN };
++        char rest[4096];
++        while (poll(&p, 1, CHECK_MS) == 1 && recv(tunnel, rest, sizeof(rest), 0) > 0) {}
++    }
++    if (end == ENDED) close(tcp);
++    else uvm_tcp_reset(tcp);
++    if (end == ENDED) usleep(linger_ms * 1000);
++    close(tunnel);
++    return end == ENDED ? 0 : -1;
++}
+diff --git a/Sources/UVMCore/AgentProtocol.swift b/Sources/UVMCore/AgentProtocol.swift
+index 58b9f343..17cad3c6 100644
+--- a/Sources/UVMCore/AgentProtocol.swift
++++ b/Sources/UVMCore/AgentProtocol.swift
+@@ -26,7 +26,7 @@ public enum AgentProtocol {
      }
  
-+    /// The VM's published ports, with the host ports that were chosen for 0.
-+    public static func publishedPorts(_ path: String) throws -> [PublishedPort] {
-+        let line = try command(path, "PORTS")
-+        guard line == "OK" || line.hasPrefix("OK ") else { throw UVMError("the backend doesn't say which ports it published: \(line)") }
-+        return try line.dropFirst(2).split(separator: " ").flatMap { try PublishedPort.parse(String($0)) }
+     public struct Request: Codable, Equatable, Sendable {
+-        public enum Operation: String, Codable, Sendable { case ping, exec, shutdown, put, get }
++        public enum Operation: String, Codable, Sendable { case ping, exec, shutdown, put, get, connect }
+         public var op: Operation
+         public var argv: [String]
+         public var env: [String: String]
+@@ -37,10 +37,15 @@ public enum AgentProtocol {
+         public var cols: UInt16
+         public var path: String?
+         public var mode: UInt16?
++        /// connect: a TCP port of the guest, and a numeric address (default: its loopback).
++        public var port: UInt16?
++        public var host: String?
+ 
+         public init(op: Operation, argv: [String] = [], env: [String: String] = [:], user: String? = nil,
+                     cwd: String? = nil, tty: Bool = false, rows: UInt16 = 24, cols: UInt16 = 80,
+-                    path: String? = nil, mode: UInt16? = nil) {
++                    path: String? = nil, mode: UInt16? = nil, port: UInt16? = nil, host: String? = nil) {
++            self.port = port
++            self.host = host
+             self.path = path
+             self.mode = mode
+             self.op = op
+@@ -89,8 +94,11 @@ public enum AgentProtocol {
+         /// which starts from the host's clock), for boot timelines.
+         public var kernelBootTime: Double?
+         public var agentStartTime: Double?
++        /// Operations beyond the first version's, such as "connect".
++        public var features: [String]?
+         public init(version: Int, osVersion: String, hostname: String,
+-                    kernelBootTime: Double? = nil, agentStartTime: Double? = nil) {
++                    kernelBootTime: Double? = nil, agentStartTime: Double? = nil, features: [String]? = nil) {
++            self.features = features
+             self.version = version
+             self.osVersion = osVersion
+             self.hostname = hostname
+@@ -177,6 +185,12 @@ public final class FrameChannel: @unchecked Sendable {
+         }
+     }
+ 
++    /// Takes the bytes that came behind the last frame, for what isn't framed.
++    public func takeBuffered() -> Data {
++        defer { buffer = Data() }
++        return buffer
 +    }
 +
-     /// Opens an agent connection through the control socket.
-     public static func openAgent(_ path: String) throws -> FrameChannel {
-         let fd = try UnixSocket.connect(path: path)
-diff --git a/Sources/UVMCore/Backend.swift b/Sources/UVMCore/Backend.swift
-index 1f19a71f..552500f8 100644
---- a/Sources/UVMCore/Backend.swift
-+++ b/Sources/UVMCore/Backend.swift
-@@ -8,6 +8,7 @@ import Glibc
- /// Options for starting a VM, whatever runs it.
- public struct LaunchOptions: Sendable {
-     public var shares: [Share] = []
-+    public var ports: [PublishedPort] = []
-     public var graphics = false
-     public var recovery = false
-     /// Unix socket the backend serves (see ControlSocket for the protocol).
-@@ -41,6 +42,8 @@ public enum BackendFeature: String, CaseIterable, Sendable {
-     case agent
-     /// Host folders shared into the guest (--volume).
-     case shares
-+    /// TCP ports of the guest published on the host (--publish).
-+    case ports
-     /// A window with the VM's display (--graphics).
-     case graphics
-     /// Booting into macOS Recovery (--recovery).
-@@ -50,6 +53,7 @@ public enum BackendFeature: String, CaseIterable, Sendable {
-         switch self {
-         case .agent: return "can't reach the guest agent yet, so it can't run commands in the guest (run COMMAND, exec, shell, logs, build)"
-         case .shares: return "can't share host folders with the guest yet (--volume)"
-+        case .ports: return "can't publish the guest's ports yet (--publish)"
-         case .graphics: return "can't show the VM's display yet (--graphics)"
-         case .recovery: return "can't boot into Recovery yet (--recovery)"
-         }
-@@ -67,11 +71,14 @@ public protocol VMBackend {
-     func features(for config: VMConfig) -> Set<BackendFeature>
-     /// nil when usable here, else why not.
-     func unavailableReason() -> String?
-+    /// Where uvm mounts a shared folder in the guest once its agent answers; nil when the backend or the guest does it.
-+    func mountPoint(for share: Share, config: VMConfig) -> String?
-     func launch(bundle: VMBundle, config: VMConfig, options: LaunchOptions) async throws -> VMHandle
+     public func shutdownWrite() { _ = shutdown(fd, Int32(SHUT_WR)) }
  }
  
- extension VMBackend {
-     public func features(for config: VMConfig) -> Set<BackendFeature> { features }
-+    public func mountPoint(for share: Share, config: VMConfig) -> String? { share.guestPath }
- 
-     public func require(_ feature: BackendFeature, for config: VMConfig) throws {
-         guard features(for: config).contains(feature) else {
-@@ -82,13 +89,16 @@ extension VMBackend {
- 
- /// A backend that is a separate program. Contract (also what uvm-vmm implements):
- ///
--///     <program> run --bundle DIR --control SOCKET [--share TAG=PATH[:ro]]... [--graphics] [--recovery]
-+///     <program> run --bundle DIR --control SOCKET [--share TAG=PATH[:ro]]...
-+///         [--publish IP:HOSTPORT:GUESTPORT]... [--graphics] [--recovery]
- ///
- /// - DIR holds config.json, disk.img, nvram.bin and any backend files (firmware/).
- /// - The program boots the VM, then listens on SOCKET and serves one command
- ///   line per connection: STATUS -> "running"; STOP -> "OK", clean shutdown;
-+///   PORTS -> "OK" and the published ports as IP:HOSTPORT:GUESTPORT, with the host ports taken for 0;
- ///   KILL -> "OK", power off; PAUSE / RESUME -> "OK" or "ERR msg";
- ///   AGENT -> "OK" then the connection is a byte pipe to uvm-agent in the guest.
-+/// - Each --share is a virtio-fs device named TAG; uvm mounts it through the agent (mountPoint).
- /// - It exits when the VM stops: 0 after a clean stop, 75 when the host's VM
- ///   limit is reached, anything else on error (message on stderr).
- /// - Optionally, `<program> features` prints the BackendFeature names it
-@@ -104,13 +114,18 @@ public final class ExternalBackend: VMBackend {
-     private var probedFeatures: Set<BackendFeature>?
-     /// Narrows `features` for one image.
-     public var imageFeatures: ((VMConfig, Set<BackendFeature>) -> Set<BackendFeature>)?
-+    public var imageMountPoint: ((VMConfig, Share) -> String?)?
-+
-+    public func mountPoint(for share: Share, config: VMConfig) -> String? {
-+        imageMountPoint.map { $0(config, share) } ?? share.guestPath
-+    }
- 
-     public func features(for config: VMConfig) -> Set<BackendFeature> {
-         imageFeatures.map { $0(config, features) } ?? features
-     }
- 
-     public init(name: String, program: URL, architectures: [String], extraArguments: [String] = [],
--                features: Set<BackendFeature> = Set(BackendFeature.allCases)) {
-+                features: Set<BackendFeature> = Set(BackendFeature.allCases).subtracting([.ports])) {
-         self.name = name
-         self.program = program
-         self.architectures = architectures
-@@ -151,6 +166,7 @@ public final class ExternalBackend: VMBackend {
-     public func launch(bundle: VMBundle, config: VMConfig, options: LaunchOptions) async throws -> VMHandle {
-         var args = extraArguments + ["run", "--bundle", bundle.url.path, "--control", options.controlPath]
-         for s in options.shares { args += ["--share", "\(s.tag)=\(s.hostPath)\(s.readOnly ? ":ro" : "")"] }
-+        for p in options.ports { args += ["--publish", p.description] }
-         if options.graphics { args.append("--graphics") }
-         if options.recovery { args.append("--recovery") }
-         let p = Process()
-diff --git a/Sources/UVMCore/DirectBoot.swift b/Sources/UVMCore/DirectBoot.swift
-index e1011ad9..bff3717f 100644
---- a/Sources/UVMCore/DirectBoot.swift
-+++ b/Sources/UVMCore/DirectBoot.swift
-@@ -24,6 +24,9 @@ public enum DirectBoot {
-         public var base: URL
-         public var vmDirectory: URL
-         public var disks: [Disk]
-+        /// Folders of the host, each a virtio-fs device named by its tag.
-+        public var shares: [Share]
-+        public var ports: [PublishedPort]
-         public var cpus: Int
-         public var memoryMB: Int
-         public var systemID: String
-@@ -31,12 +34,14 @@ public enum DirectBoot {
-         public var bootArguments: String?
-         public var environment: [String: String]
- 
--        public init(uvmStart: URL, base: URL, vmDirectory: URL, disks: [Disk] = [], cpus: Int, memoryMB: Int,
--                    systemID: String, network: Bool = false, bootArguments: String? = nil, environment: [String: String] = [:]) {
-+        public init(uvmStart: URL, base: URL, vmDirectory: URL, disks: [Disk] = [], shares: [Share] = [], ports: [PublishedPort] = [],
-+                    cpus: Int, memoryMB: Int, systemID: String, network: Bool = false, bootArguments: String? = nil, environment: [String: String] = [:]) {
-             self.uvmStart = uvmStart
-             self.base = base
-             self.vmDirectory = vmDirectory
-             self.disks = disks
-+            self.shares = shares
-+            self.ports = ports
-             self.cpus = cpus
-             self.memoryMB = memoryMB
-             self.systemID = systemID
-@@ -59,10 +64,29 @@ public enum DirectBoot {
-             if network { env["NET"] = "1" } else { env.removeValue(forKey: "NET") }
-             if let bootArguments { env["BOOT_ARGS"] = bootArguments }
-             if !disks.isEmpty { env["DISKS"] = disks.map { $0.readOnly ? "\($0.path):ro" : $0.path }.joined(separator: ",") }
-+            // Always set, so that the caller's own environment shares nothing.
-+            env["SHARES"] = shares.map { share in
-+                "\(share.tag)=\(share.hostPath)\(share.readOnly ? ":ro" : share.hostPath.hasSuffix(":ro") ? "/" : "")"
-+            }.joined(separator: "\n")
-+            env["PORTS"] = ports.map(\.description).joined(separator: " ")
-             return env
-         }
-     }
- 
-+    /// The VMM's lines about its ports: "uvm-vmm: port 127.0.0.1:49152 -> 80".
-+    public static func publishedPorts(log: String) -> [PublishedPort] {
-+        log.split(whereSeparator: \.isNewline).flatMap { line -> [PublishedPort] in
-+            let words = line.split(separator: " ")
-+            guard words.count == 5, words[0] == "uvm-vmm:", words[1] == "port", words[3] == "->" else { return [] }
-+            return (try? PublishedPort.parse("\(words[2]):\(words[4])")) ?? []
-+        }
-+    }
-+
-+    /// Why a port couldn't be published: "uvm-vmm: cannot publish port 127.0.0.1:8080: Address already in use".
-+    static func portFailure(log: String) -> String? {
-+        log.split(whereSeparator: \.isNewline).last { $0.hasPrefix("uvm-vmm: cannot publish") }.map { String($0.dropFirst("uvm-vmm: ".count)) }
-+    }
-+
-     /// A 16-byte system id as uvm-vmm takes it (32 hex digits), new for each instance.
-     /// The VMM's own account of the kernel driver list it used: "N left out" with a short list, "all" without one.
-     public static func kextSummary(log: String) -> String {
-@@ -82,7 +106,7 @@ public enum DirectBoot {
- 
-     /// How uvm-start ended (exit codes documented at the top of uvm-start.c).
-     public enum Exit: Equatable, Sendable, CustomStringConvertible {
--        case poweredOff, badArguments, reset, tripleFault, vmmFailed, vmmNotRun, forcedOff
-+        case poweredOff, badArguments, reset, tripleFault, vmmFailed, vmmNotRun, forcedOff, portTaken
-         case signal(Int32)
-         case other(Int32)
- 
-@@ -95,6 +119,7 @@ public enum DirectBoot {
-             case 12: self = .vmmFailed
-             case 13: self = .vmmNotRun
-             case 14: self = .forcedOff
-+            case 15: self = .portTaken
-             case 129...191: self = .signal(code - 128)
-             default: self = .other(code)
-             }
-@@ -114,6 +139,7 @@ public enum DirectBoot {
-             case .vmmFailed: return "the VMM failed"
-             case .vmmNotRun: return "the VMM could not be run"
-             case .forcedOff: return "the VM was powered off by force"
-+            case .portTaken: return "a port of this Mac can't be published"
-             case .signal(let s): return "uvm-start was killed by signal \(s)"
-             case .other(let c): return "uvm-start exited with status \(c)"
-             }
-@@ -122,7 +148,7 @@ public enum DirectBoot {
-         /// Worth a second start: the guest didn't come up, but uvm's inputs were fine.
-         public var retryable: Bool {
-             switch self {
--            case .badArguments, .vmmNotRun: return false
-+            case .badArguments, .vmmNotRun, .portTaken: return false
-             default: return true
-             }
-         }
-@@ -389,6 +415,10 @@ public struct DirectBootSupervisor {
-                 exit = process.stopForGood()
-                 reason = "no answer from the guest within \(Int(deadline)) s"
-             }
-+            if exit == .portTaken {
-+                let log = (try? String(contentsOf: spec.vmDirectory.appendingPathComponent("vmm.err"), encoding: .utf8)) ?? ""
-+                throw UVMError(DirectBoot.portFailure(log: log) ?? exit.description, tag: "port-taken")
-+            }
-             let kept = keepLogs(attempt: attempt)
-             reasons.append("try \(attempt): \(reason)")
-             log("uvm: start \(attempt) failed: \(reason); logs in \(kept.path)")
-diff --git a/Sources/UVMCore/Manifest.swift b/Sources/UVMCore/Manifest.swift
-index 4886ca0d..20e429ac 100644
---- a/Sources/UVMCore/Manifest.swift
-+++ b/Sources/UVMCore/Manifest.swift
-@@ -19,6 +19,8 @@ import Yams
- ///   - key cmd+shift+t
- ///   - type csrutil disable
- /// env: { CI: "true" }
-+/// ports: ["8080:80"]         # what `uvm run` publishes and shares on this Mac without being asked, written as for
-+/// volumes: [".:/src:ro"]     # its -p and -v; relative to this file, and not part of what is pushed
- /// labels: { org.opencontainers.image.source: https://github.com/... }
- /// provision:
- ///   - run: softwareupdate --install-rosetta --agree-to-license
-@@ -72,6 +74,7 @@ public struct BuildManifest: Equatable, Sendable {
-     public var user: User
-     public var env: [String: String]
-     public var labels: [String: String]
-+    public var run = RunDefaults()
-     public var steps: [Step]
-     /// nil leaves SIP as the base has it; false turns it off.
-     public var sipEnabled: Bool?
-@@ -164,7 +167,7 @@ public struct BuildManifest: Equatable, Sendable {
-             throw UVMError.usage("manifest must be a YAML mapping")
-         }
-         let known: Set<String> = ["apiVersion", "kind", "from", "cpus", "memory", "disk", "display", "user",
--                                  "env", "labels", "provision", "metadata", "sip", "recovery", "layer", "secure"]
-+                                  "env", "labels", "provision", "metadata", "sip", "recovery", "layer", "secure", "ports", "volumes"]
-         if let unknown = root.keys.first(where: { !known.contains($0) }) {
-             throw UVMError.usage("unknown manifest key '\(unknown)'")
-         }
-@@ -239,6 +242,8 @@ public struct BuildManifest: Equatable, Sendable {
-         }
-         manifest.env = try stringMap(root["env"], "env")
-         manifest.labels = try stringMap(root["labels"], "labels")
-+        manifest.run.ports = try strings(text, "ports").flatMap(PublishedPort.parse)
-+        manifest.run.shares = try strings(text, "volumes").map { try Share.parse($0, relativeTo: baseDirectory) }
- 
-         if let provision = root["provision"] {
-             guard let list = provision as? [Any] else { throw UVMError.usage("provision must be a list") }
-@@ -306,6 +311,15 @@ public struct BuildManifest: Equatable, Sendable {
-         }
-     }
- 
-+    /// A list as it was written: YAML would read 2222:22 as a number in base 60.
-+    private static func strings(_ yaml: String, _ key: String) throws -> [String] {
-+        guard let node = try Yams.compose(yaml: yaml)?.mapping?[Node(key)] else { return [] }
-+        guard let list = node.sequence?.map(\.scalar?.string), !list.contains(nil) else {
-+            throw UVMError.usage("\(key) must be a list of strings")
-+        }
-+        return list.compactMap { $0 }
-+    }
-+
-     private static func stringMap(_ value: Any?, _ name: String) throws -> [String: String] {
-         guard let value else { return [:] }
-         guard let map = value as? [String: Any] else { throw UVMError.usage("\(name) must be a mapping") }
-diff --git a/Sources/UVMCore/PublishedPort.swift b/Sources/UVMCore/PublishedPort.swift
+diff --git a/Sources/UVMCore/PortPublisher.swift b/Sources/UVMCore/PortPublisher.swift
 new file mode 100644
-index 00000000..90723f1e
+index 00000000..113a5836
 --- /dev/null
-+++ b/Sources/UVMCore/PublishedPort.swift
-@@ -0,0 +1,95 @@
++++ b/Sources/UVMCore/PortPublisher.swift
+@@ -0,0 +1,126 @@
++import CUVMShims
 +import Foundation
 +#if canImport(Darwin)
 +import Darwin
@@ -332,1087 +318,678 @@ index 00000000..90723f1e
 +import Glibc
 +#endif
 +
-+/// A TCP port of the guest that is reached at an address of the host, as docker's `-p` writes it.
-+public struct PublishedPort: Codable, Equatable, Sendable, CustomStringConvertible {
-+    public static let localhost = "127.0.0.1"
++/// Publishes TCP ports of a guest on this machine for a VM whose agent is reached in this process; uvm-vmm has its own
++/// (vmm/hv/src/lib/publish.c). Each connection becomes one agent connection with the operation `connect`.
++public final class PortPublisher: @unchecked Sendable {
++    /// The ports, with those chosen for 0.
++    public let published: [PublishedPort]
++    private let listeners: [Int32]
++    private let lock = NSLock()
++    private var stopped = false
++    private var answered = false
++    private var complained = Set<UInt16>()
 +
-+    public var address: String
-+    /// 0: any free port, chosen when the VM starts.
-+    public var hostPort: UInt16
-+    public var guestPort: UInt16
++    /// How long a connection waits for the first answer of the guest's agent, and for one later.
++    static let startWait = 120.0, laterWait = 5.0
 +
-+    public init(address: String = PublishedPort.localhost, hostPort: UInt16, guestPort: UInt16) {
-+        self.address = address
-+        self.hostPort = hostPort
-+        self.guestPort = guestPort
++    /// Takes the ports, so that one that can't be had is known before the VM starts.
++    public init(_ ports: [PublishedPort]) throws {
++        var fds: [Int32] = [], taken: [PublishedPort] = []
++        for var port in ports {
++            let fd = uvm_tcp_open(port.address, port.hostPort, 128)
++            guard fd >= 0 else {
++                let why = String(cString: strerror(errno))
++                for fd in fds { close(fd) }
++                throw UVMError("cannot publish port \(port.hostAddress): \(why)", tag: "port-taken")
++            }
++            _ = fcntl(fd, F_SETFL, O_NONBLOCK)
++            port.hostPort = uvm_tcp_port(fd)
++            fds.append(fd)
++            taken.append(port)
++        }
++        listeners = fds
++        published = taken
 +    }
 +
-+    /// Where the host listens, with an IPv6 address in brackets.
-+    public var hostAddress: String { "\(address.contains(":") ? "[\(address)]" : address):\(hostPort)" }
-+
-+    /// What parse, uvm-start's PORTS and `uvm-vmm-core -p` take.
-+    public var description: String { "\(hostAddress):\(guestPort)" }
-+
-+    /// Parses [IP:][HOST_PORT:]GUEST_PORT[/tcp]; a range FIRST-LAST on both sides publishes each port of it.
-+    public static func parse(_ text: String) throws -> [PublishedPort] {
-+        func bad(_ why: String) -> UVMError { UVMError.usage("cannot publish '\(text)': \(why)") }
-+        var spec = Substring(text)
-+        if let slash = spec.lastIndex(of: "/") {
-+            guard spec[spec.index(after: slash)...].lowercased() == "tcp" else { throw bad("only TCP ports can be published") }
-+            spec = spec[..<slash]
-+        }
-+        var address = localhost
-+        if spec.hasPrefix("[") {
-+            guard let end = spec.firstIndex(of: "]"), spec[end...].hasPrefix("]:") else {
-+                throw bad("expected [IPv6 address]:HOST_PORT:GUEST_PORT")
++    /// Serves until `stop`. `openAgent` gives a new connection to the guest's agent, or throws while there is none.
++    public func start(log: @escaping @Sendable (String) -> Void = { _ in }, openAgent: @escaping @Sendable () throws -> Int32) {
++        signal(SIGPIPE, SIG_IGN)
++        Thread.detachNewThread { [self] in
++            var polled = listeners.map { pollfd(fd: $0, events: Int16(POLLIN), revents: 0) }
++            while !isStopped {
++                guard poll(&polled, nfds_t(polled.count), 250) > 0 else { continue }
++                for (i, p) in polled.enumerated() where p.revents != 0 {
++                    let client = accept(p.fd, nil, nil)
++                    guard client >= 0 else {
++                        if errno == EMFILE || errno == ENFILE { usleep(100_000) }
++                        continue
++                    }
++                    _ = fcntl(client, F_SETFD, FD_CLOEXEC)
++                    _ = fcntl(client, F_SETFL, 0)
++                    let port = published[i].guestPort
++                    Thread.detachNewThread { [self] in serve(client, port, log, openAgent) }
++                }
 +            }
-+            address = String(spec[spec.index(after: spec.startIndex)..<end])
-+            var a = in6_addr()
-+            guard inet_pton(AF_INET6, address, &a) == 1 else { throw bad("\(address) is not an IPv6 address") }
-+            spec = spec[spec.index(end, offsetBy: 2)...]
-+            guard spec.contains(":") else { throw bad("expected [IPv6 address]:HOST_PORT:GUEST_PORT") }
++            for fd in listeners { close(fd) }
 +        }
-+        var parts = spec.split(separator: ":", omittingEmptySubsequences: false)
-+        if parts.count == 3, !text.hasPrefix("[") {
-+            address = String(parts.removeFirst())
-+            var a = in_addr()
-+            guard inet_pton(AF_INET, address, &a) == 1 else { throw bad("'\(address)' is not an IP address of this Mac") }
-+        }
-+        guard parts.count <= 2, let last = parts.last else { throw bad("expected [IP:][HOST_PORT:]GUEST_PORT[/tcp]") }
++    }
 +
-+        func range(_ text: Substring, from least: UInt16) throws -> ClosedRange<UInt16> {
-+            let ends = text.split(separator: "-", omittingEmptySubsequences: false).map { end -> UInt16? in
-+                end.allSatisfy { $0.isASCII && $0.isNumber } ? UInt16(end) : nil
++    public func stop() {
++        lock.lock()
++        stopped = true
++        lock.unlock()
++    }
++
++    private var isStopped: Bool {
++        lock.lock()
++        defer { lock.unlock() }
++        return stopped
++    }
++
++    private func serve(_ client: Int32, _ port: UInt16, _ log: (String) -> Void, _ openAgent: () throws -> Int32) {
++        let began = Date()
++        while !isStopped {
++            if let guest = try? openAgent(), guest >= 0 {
++                if let answer = Self.ask(guest, port) {
++                    lock.lock()
++                    answered = true
++                    let news = answer.type != .response && !answer.payload.starts(with: Data("refused:".utf8)) && complained.insert(port).inserted
++                    lock.unlock()
++                    if answer.type == .response {
++                        _ = uvm_relay(client, guest, nil, 0, 0)
++                        return
++                    }
++                    close(guest)
++                    if news {
++                        log("published port \(port): the agent in the guest says: \(String(decoding: answer.payload.prefix(500), as: UTF8.self))"
++                            + " (an image made by an older uvm has to be built again to publish ports)")
++                    }
++                    break
++                }
++                close(guest)
 +            }
-+            guard ends.count <= 2, let first = ends.first ?? nil, let last = ends.last ?? nil, first >= least, first <= last else {
-+                throw bad("'\(text)' is not a port from \(least) to 65535")
-+            }
-+            return first...last
++            lock.lock()
++            let wait = answered ? Self.laterWait : Self.startWait
++            lock.unlock()
++            if Date().timeIntervalSince(began) > wait { break }
++            usleep(100_000)
 +        }
-+        let guest = try range(last, from: 1)
-+        guard parts.count == 2, !parts[0].isEmpty else {
-+            return guest.map { PublishedPort(address: address, hostPort: 0, guestPort: $0) }
++        uvm_tcp_reset(client)
++    }
++
++    /// The agent's answer, read to its last byte and no further, or nil when there is none.
++    private static func ask(_ guest: Int32, _ port: UInt16) -> Frame? {
++        var wait = timeval(tv_sec: 10, tv_usec: 0)
++        setsockopt(guest, SOL_SOCKET, SO_RCVTIMEO, &wait, socklen_t(MemoryLayout<timeval>.size))
++        guard let request = try? Frame.json(.request, AgentProtocol.Request(op: .connect, port: port)),
++              (try? FD.writeAll(guest, request.encoded())) != nil
++        else { return nil }
++        var data = Data(), want = 5
++        while data.count < want {
++            guard let more = try? FD.read(guest, max: want - data.count) else { return nil }
++            data.append(more)
++            if data.count == 5 { want += data.dropFirst().reduce(0) { $0 << 8 | Int($1) } }
++            if want > 65536 { return nil }
 +        }
-+        let host = try range(parts[0], from: 0)
-+        guard host.count == guest.count, host.count == 1 || host.lowerBound > 0 else {
-+            throw bad("the ranges of host and guest ports differ in length")
-+        }
-+        return zip(host, guest).map { PublishedPort(address: address, hostPort: $0, guestPort: $1) }
++        wait.tv_sec = 0
++        setsockopt(guest, SOL_SOCKET, SO_RCVTIMEO, &wait, socklen_t(MemoryLayout<timeval>.size))
++        return try? Frame.parse(data)?.0
 +    }
 +}
-+
-+/// `ports:` and `volumes:` of the uvm.yaml an image was built from. They name this Mac's ports and folders, so they are
-+/// kept in the local image (image.json) and never pushed: an image from a registry opens no port and shares no folder.
-+public struct RunDefaults: Codable, Equatable, Sendable {
-+    public var ports: [PublishedPort]
-+    public var shares: [Share]
-+
-+    public init(ports: [PublishedPort] = [], shares: [Share] = []) {
-+        self.ports = ports
-+        self.shares = shares
-+    }
-+
-+    public var isEmpty: Bool { ports.isEmpty && shares.isEmpty }
-+
-+    /// The defaults with the command line's options in place of those for the same guest port or guest folder.
-+    public func merged(ports more: [PublishedPort], shares moreShares: [Share]) -> RunDefaults {
-+        RunDefaults(ports: ports.filter { p in !more.contains { $0.guestPort == p.guestPort } } + more,
-+                    shares: shares.filter { s in !moreShares.contains { $0.tag == s.tag } } + moreShares)
-+    }
-+}
-diff --git a/Sources/UVMCore/Store.swift b/Sources/UVMCore/Store.swift
-index f319abcb..2d501511 100644
---- a/Sources/UVMCore/Store.swift
-+++ b/Sources/UVMCore/Store.swift
-@@ -32,8 +32,10 @@ public struct ImageMeta: Codable, Equatable, Sendable {
-     public var manifestDigest: String?
-     public var created: Date
-     public var source: String?
-+    public var run: RunDefaults?
- 
--    public init(reference: String, manifestDigest: String? = nil, created: Date = Date(), source: String? = nil) {
-+    public init(reference: String, manifestDigest: String? = nil, created: Date = Date(), source: String? = nil, run: RunDefaults? = nil) {
-+        self.run = run?.isEmpty == false ? run : nil
-         self.reference = reference
-         self.manifestDigest = manifestDigest
-         self.created = created
-@@ -43,34 +45,58 @@ public struct ImageMeta: Codable, Equatable, Sendable {
- 
- public struct Share: Codable, Equatable, Sendable {
-     public var hostPath: String
-+    /// The name of the virtio-fs device or shared folder the guest sees.
-     public var tag: String
-     public var readOnly: Bool
-+    /// Where uvm mounts the folder in the guest; nil leaves it where the backend puts folders named by a tag.
-+    public var guestPath: String?
- 
--    public init(hostPath: String, tag: String, readOnly: Bool) {
-+    public init(hostPath: String, tag: String, readOnly: Bool, guestPath: String? = nil) {
-         self.hostPath = hostPath
-         self.tag = tag
-         self.readOnly = readOnly
-+        self.guestPath = guestPath
-     }
- 
--    /// Parses HOST_DIR[:TAG][:ro|:rw].
--    public static func parse(_ text: String) throws -> Share {
-+    /// Parses HOST_DIR:GUEST_DIR[:ro|:rw], or HOST_DIR[:TAG][:ro|:rw]. A relative HOST_DIR starts at `directory`
-+    /// (default: the current one).
-+    public static func parse(_ text: String, relativeTo directory: URL? = nil) throws -> Share {
-         var parts = text.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
-         var readOnly = false
-         if let last = parts.last, parts.count > 1, last == "ro" || last == "rw" {
-             readOnly = last == "ro"
-             parts.removeLast()
-         }
--        guard let host = parts.first, !host.isEmpty, parts.count <= 2 else {
--            throw UVMError.usage("volume must look like HOST_DIR[:TAG][:ro], got \(text)")
-+        guard let host = parts.first, !host.isEmpty, parts.count <= 2, !text.contains("\n") else {
-+            throw UVMError.usage("volume must look like HOST_DIR:GUEST_DIR[:ro] or HOST_DIR[:TAG][:ro], got \(text)")
-         }
--        let url = URL(fileURLWithPath: (host as NSString).expandingTildeInPath).standardizedFileURL
-+        let url = URL(fileURLWithPath: (host as NSString).expandingTildeInPath, relativeTo: directory).standardizedFileURL
-+        guard parts.count == 2, parts[1].hasPrefix("/") else {
-+            let tag = parts.count == 2 && !parts[1].isEmpty ? parts[1] : url.lastPathComponent
-+            guard !tag.contains("/") else { throw UVMError.usage("a folder in the guest starts with /, and a tag has no / (\(tag))") }
-+            return Share(hostPath: url.path, tag: tag, readOnly: readOnly)
-+        }
-+        let names = parts[1].split(separator: "/")
-+        guard !names.isEmpty, !names.contains(".."), !names.contains(".") else {
-+            throw UVMError.usage("\(parts[1]) can't be a shared folder's place in the guest")
-+        }
-+        let guestPath = "/" + names.joined(separator: "/")
-+        let digest = Digest.sha256(Data(guestPath.utf8)).dropFirst("sha256:".count).prefix(16)
-+        return Share(hostPath: url.path, tag: "uvm-\(digest)", readOnly: readOnly, guestPath: guestPath)
-+    }
-+
-+    public func requireFolder() throws {
-         var isDir: ObjCBool = false
--        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
--            throw UVMError.notFound("directory \(url.path)")
-+        guard FileManager.default.fileExists(atPath: hostPath, isDirectory: &isDir), isDir.boolValue else {
-+            throw UVMError.notFound("directory \(hostPath)")
-+        }
-+    }
-+
-+    /// The commands that mount shares (with a guestPath) in the guest, outer folders first.
-+    public static func mountCommands(_ shares: [Share]) -> [(share: Share, argv: [String])] {
-+        shares.filter { $0.guestPath != nil }.sorted { $0.guestPath!.utf8.count < $1.guestPath!.utf8.count }.map { share in
-+            (share, ["/bin/sh", "-c", "/bin/mkdir -p \"$2\" && exec /sbin/mount_virtiofs \"$1\" \"$2\"", "uvm", share.tag, share.guestPath!])
-         }
--        let tag = parts.count == 2 && !parts[1].isEmpty ? parts[1] : url.lastPathComponent
--        guard !tag.contains("/") else { throw UVMError.usage("share tag cannot contain '/'") }
--        return Share(hostPath: url.path, tag: tag, readOnly: readOnly)
-     }
- }
- 
-@@ -80,6 +106,9 @@ public struct InstanceMeta: Codable, Equatable, Sendable {
-     public var created: Date
-     public var ephemeral: Bool
-     public var shares: [Share]
-+    /// Ports asked for, and where they are published while the VM runs.
-+    public var ports: [PublishedPort]?
-+    public var publishedPorts: [PublishedPort]?
-     /// PID of the process that owns the running VM (only meaningful while running).
-     public var pid: Int32?
-     /// Seconds from starting the VM until its guest agent answered (the boot time).
-@@ -95,12 +124,13 @@ public struct InstanceMeta: Codable, Equatable, Sendable {
-     public var exitCode: Int32?
- 
-     public init(name: String, image: String, created: Date = Date(), ephemeral: Bool = false, shares: [Share] = [],
--                pid: Int32? = nil) {
-+                ports: [PublishedPort] = [], pid: Int32? = nil) {
-         self.name = name
-         self.image = image
-         self.created = created
-         self.ephemeral = ephemeral
-         self.shares = shares
-+        self.ports = ports.isEmpty ? nil : ports
-         self.pid = pid
-     }
- }
-@@ -370,7 +400,7 @@ public final class Store: @unchecked Sendable {
- 
-     /// Clones `image` into a new instance with a fresh MAC address.
-     public func createInstance(name: String, from image: LocalImage, ephemeral: Bool, shares: [Share],
--                               cpus: Int? = nil, memory: UInt64? = nil) throws -> Instance {
-+                               ports: [PublishedPort] = [], cpus: Int? = nil, memory: UInt64? = nil) throws -> Instance {
-         try Self.validateInstanceName(name)
-         let url = instanceURL(name)
-         guard !fm.fileExists(atPath: url.path) else { throw UVMError.alreadyExists("instance \(name)") }
-@@ -382,7 +412,7 @@ public final class Store: @unchecked Sendable {
-             if let cpus { config.cpuCount = cpus }
-             if let memory { config.memorySize = memory }
-             try bundle.writeConfig(config)
--            let meta = InstanceMeta(name: name, image: image.reference.description, ephemeral: ephemeral, shares: shares)
-+            let meta = InstanceMeta(name: name, image: image.reference.description, ephemeral: ephemeral, shares: shares, ports: ports)
-             try JSON.write(meta, to: staging.appendingPathComponent(BundleFile.instanceMeta))
-             try fm.moveItem(at: staging, to: url)
+diff --git a/Sources/UVMCore/SerialShell.swift b/Sources/UVMCore/SerialShell.swift
+index 5729322d..0726a9e4 100644
+--- a/Sources/UVMCore/SerialShell.swift
++++ b/Sources/UVMCore/SerialShell.swift
+@@ -242,7 +242,7 @@ public enum AgentBridge {
+                 } else {
+                     try session.command()
+                 }
+-            case .put, .get:
++            case .put, .get, .connect:
+                 fail(channel, "copying files needs the vsock agent; this VM was started through the serial shell")
+             }
          } catch {
-diff --git a/Sources/UVMVirtualization/Builder.swift b/Sources/UVMVirtualization/Builder.swift
-index 0ba42956..02bad817 100644
---- a/Sources/UVMVirtualization/Builder.swift
-+++ b/Sources/UVMVirtualization/Builder.swift
-@@ -114,7 +114,7 @@ public final class ImageBuilder {
-         for (k, v) in manifest.labels { config.labels[k] = v }
-         try bundle.writeConfig(config)
-         let image = try store.commitImage(from: staging, as: tag,
--                                          meta: ImageMeta(reference: tag.description, source: describeSource()))
-+                                          meta: ImageMeta(reference: tag.description, source: describeSource(), run: manifest.run))
-         log("built \(tag) in \(Self.seconds(since: started))")
-         return image
-     }
-diff --git a/Sources/UVMVirtualization/VMFactory.swift b/Sources/UVMVirtualization/VMFactory.swift
-index 69bd6e85..06ba4196 100644
---- a/Sources/UVMVirtualization/VMFactory.swift
-+++ b/Sources/UVMVirtualization/VMFactory.swift
-@@ -58,11 +58,17 @@ public enum VMFactory {
-         c.entropyDevices = [VZVirtioEntropyDeviceConfiguration()]
-         c.socketDevices = [VZVirtioSocketDeviceConfiguration()]
+diff --git a/Sources/UVMVirtualization/VMRunner.swift b/Sources/UVMVirtualization/VMRunner.swift
+index f1ccedb6..138aca12 100644
+--- a/Sources/UVMVirtualization/VMRunner.swift
++++ b/Sources/UVMVirtualization/VMRunner.swift
+@@ -3,6 +3,14 @@ import Foundation
+ import UVMCore
+ import Virtualization
  
--        if !options.shares.isEmpty {
-+        let named = options.shares.filter { $0.guestPath == nil }
-+        if !named.isEmpty {
-             let fs = VZVirtioFileSystemDeviceConfiguration(tag: VZVirtioFileSystemDeviceConfiguration.macOSGuestAutomountTag)
--            fs.share = share(options.shares)
-+            fs.share = share(named)
-             c.directorySharingDevices = [fs]
++/// Hands a result from the main actor to a thread that waits for it.
++private final class Opened: @unchecked Sendable {
++    private let done = DispatchSemaphore(value: 0)
++    private var result: Result<Int32, Error> = .failure(UVMError("no connection"))
++    func set(_ r: Result<Int32, Error>) { result = r; done.signal() }
++    func wait() throws -> Int32 { done.wait(); return try result.get() }
++}
++
+ /// Owns one running VM: starts it, serves its control socket, and stops it.
+ /// All Virtualization.framework calls happen on the main queue.
+ @MainActor
+@@ -16,6 +24,7 @@ public final class VMRunner: NSObject, VZVirtualMachineDelegate, VMHandle {
+     public private(set) var stopError: Error?
+     public private(set) var stopped = false
+     private var controlFD: Int32 = -1
++    var publisher: PortPublisher?
+     private var liveConnections: [ObjectIdentifier: VZVirtioSocketConnection] = [:]
+     /// Called on the main actor when the guest stops by itself or after `stop`.
+     public var onStop: ((Error?) -> Void)?
+@@ -82,6 +91,13 @@ public final class VMRunner: NSObject, VZVirtualMachineDelegate, VMHandle {
+             throw VMFactory.translate(error)
          }
-+        for share in options.shares where share.guestPath != nil {
-+            let fs = VZVirtioFileSystemDeviceConfiguration(tag: share.tag)
-+            fs.share = VZSingleDirectoryShare(directory: VZSharedDirectory(url: URL(fileURLWithPath: share.hostPath), readOnly: share.readOnly))
-+            c.directorySharingDevices.append(fs)
+         try startControlServer()
++        publisher?.start(log: { FileHandle.standardError.write(Data("uvm: \($0)\n".utf8)) }) { [weak self] in
++            let opened = Opened()
++            Task { @MainActor in
++                do { opened.set(.success(try await self?.agentFD() ?? -1)) } catch { opened.set(.failure(error)) }
++            }
++            return try opened.wait()
 +        }
+     }
  
-         try c.validate()
-         return c
+     public func waitUntilStopped() async {
+@@ -93,6 +109,7 @@ public final class VMRunner: NSObject, VZVirtualMachineDelegate, VMHandle {
+         guard !stopped else { return }
+         stopped = true
+         stopError = error
++        publisher?.stop()
+         if controlFD >= 0 {
+             close(controlFD)
+             controlFD = -1
+@@ -154,12 +171,14 @@ public final class VMRunner: NSObject, VZVirtualMachineDelegate, VMHandle {
+         }
+     }
+ 
+-    public func connectAgent() async throws -> FrameChannel {
++    public func connectAgent() async throws -> FrameChannel { FrameChannel(fd: try await agentFD()) }
++
++    private func agentFD() async throws -> Int32 {
+         let connection = try await connectAgentConnection()
+         let fd = dup(connection.fileDescriptor)
+         connection.close()
+         guard fd >= 0 else { throw UVMError("cannot duplicate agent connection") }
+-        return FrameChannel(fd: fd)
++        return fd
+     }
+ 
+     /// Waits until the agent answers a ping.
+@@ -219,6 +238,9 @@ public final class VMRunner: NSObject, VZVirtualMachineDelegate, VMHandle {
+             reply(client, "OK")
+             close(client)
+             await stop(timeout: 0, force: true)
++        case "PORTS":
++            reply(client, (["OK"] + (publisher?.published ?? []).map(\.description)).joined(separator: " "))
++            close(client)
+         case "AGENT":
+             do {
+                 let connection = try await connectAgentConnection()
 diff --git a/Sources/UVMVirtualization/VZBackend.swift b/Sources/UVMVirtualization/VZBackend.swift
-index 8baf64cc..c05fc6c5 100644
+index c05fc6c5..d78134b9 100644
 --- a/Sources/UVMVirtualization/VZBackend.swift
 +++ b/Sources/UVMVirtualization/VZBackend.swift
 @@ -9,7 +9,7 @@ public final class VZBackend: VMBackend {
      public init() {}
      public var name: String { "vz" }
      public var architectures: [String] { [Arch.arm64] }
--    public var features: Set<BackendFeature> { Set(BackendFeature.allCases) }
-+    public var features: Set<BackendFeature> { Set(BackendFeature.allCases).subtracting([.ports]) }
+-    public var features: Set<BackendFeature> { Set(BackendFeature.allCases).subtracting([.ports]) }
++    public var features: Set<BackendFeature> { Set(BackendFeature.allCases) }
  
      public func unavailableReason() -> String? {
          VZVirtualMachine.isSupported ? nil : "Virtualization.framework is not supported on this Mac"
-diff --git a/Sources/uvm/DirectBootSession.swift b/Sources/uvm/DirectBootSession.swift
-index be8d608f..81823ccf 100644
---- a/Sources/uvm/DirectBootSession.swift
-+++ b/Sources/uvm/DirectBootSession.swift
-@@ -16,21 +16,31 @@ final class DirectBootSession: @unchecked Sendable {
-     let bundle: VMBundle
-     let config: VMConfig
-     let control: String
--    let shares: [(tag: String, path: String)]
-+    let shares: [Share]
-+    let ports: [PublishedPort]
-     let vmDirectory: URL
-     private let lock = NSLock()
-     private var process: DirectBootProcess?
-     private var stopRequested = false
-     private var signalSources: [DispatchSourceSignal] = []
- 
--    init(bundle: VMBundle, control: String, shares: [String], graphics: Bool, recovery: Bool) throws {
-+    init(bundle: VMBundle, control: String, shares: [String], ports: [String], graphics: Bool, recovery: Bool) throws {
-         self.bundle = bundle
-         self.control = control
-         config = try bundle.config()
-         guard Arch.normalize(config.arch) == Arch.amd64 else {
-             throw UVMError("the vmm backend runs amd64 guests; this image is \(config.arch)")
+@@ -19,7 +19,9 @@ public final class VZBackend: VMBackend {
+         var run = RunOptions()
+         run.shares = options.shares
+         run.graphics = options.graphics
++        let publisher = options.ports.isEmpty ? nil : try PortPublisher(options.ports)
+         let runner = try VMRunner(bundle: bundle, config: config, options: run, controlPath: options.controlPath)
++        runner.publisher = publisher
+         try await runner.start(recovery: options.recovery)
+         return runner
+     }
+diff --git a/Sources/uvm-agent/main.swift b/Sources/uvm-agent/main.swift
+index 64058af3..45485cb1 100644
+--- a/Sources/uvm-agent/main.swift
++++ b/Sources/uvm-agent/main.swift
+@@ -138,7 +138,8 @@ final class Session: @unchecked Sendable {
+         case .ping:
+             let info = AgentProtocol.Info(version: AgentProtocol.version, osVersion: osVersion(),
+                                           hostname: ProcessInfo.processInfo.hostName,
+-                                          kernelBootTime: kernelBootTime(), agentStartTime: agentStartTime)
++                                          kernelBootTime: kernelBootTime(), agentStartTime: agentStartTime,
++                                          features: ["connect"])
+             if let frame = try? Frame.json(.response, info) { try? channel.send(frame) }
+         case .shutdown:
+             try? channel.send(Frame(.response, Data("{}".utf8)))
+@@ -155,6 +156,8 @@ final class Session: @unchecked Sendable {
+             put(request)
+         case .get:
+             get(request)
++        case .connect:
++            connect(request)
          }
--        self.shares = try VMMShares.parse(shares)
-+        self.shares = try shares.map { spec in
-+            guard let eq = spec.firstIndex(of: "=") else { throw UVMError.usage("bad share \(spec)") }
-+            let tag = String(spec[..<eq]), path = spec[spec.index(after: eq)...], readOnly = path.hasSuffix(":ro")
-+            guard !tag.isEmpty, tag.utf8.count <= 36, tag.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" || $0 == "." }) else {
-+                throw UVMError.usage("a tag has up to 36 letters, digits, '-', '_' and '.' (\(tag)); name a folder in the guest instead, HOST_DIR:/GUEST_DIR")
-+            }
-+            return Share(hostPath: String(readOnly ? path.dropLast(3) : path), tag: tag, readOnly: readOnly)
+     }
+ 
+@@ -211,6 +214,28 @@ final class Session: @unchecked Sendable {
+         }
+     }
+ 
++    /// The connection becomes that of a TCP port of this machine (docs/spec/agent-protocol.md).
++    func connect(_ request: AgentProtocol.Request) {
++        guard let port = request.port, port > 0 else { fail("connect needs a port from 1 to 65535"); return }
++        let host = request.host ?? PublishedPort.localhost
++        var fd = uvm_tcp_open(host, port, 0)
++        if fd < 0, errno == ECONNREFUSED, request.host == nil {
++            fd = uvm_tcp_open("::1", port, 0)
++            if fd < 0 { errno = ECONNREFUSED }
 +        }
-+        guard shares.count <= 7 else { throw UVMError.usage("a VM takes up to seven shared folders") }
-+        self.ports = try ports.flatMap(PublishedPort.parse)
-         if recovery { throw UVMError("--recovery: this image starts its kernel directly and has no recovery mode") }
-         if graphics { FileHandle.standardError.write(Data("uvm-vmm: no window for direct-boot images yet\n".utf8)) }
-         vmDirectory = Self.runDirectory(for: bundle.url)
-@@ -128,9 +138,6 @@ final class DirectBootSession: @unchecked Sendable {
-         }
-         var disks = config.disks.map { DirectBoot.Disk(path: bundle.diskURL(named: $0.name).path, readOnly: $0.readOnly) }
-         for disk in disks where !fm.fileExists(atPath: disk.path) { throw UVMError("\(disk.path) is missing") }
--        for share in shares {
--            disks.append(.init(path: try VMMShares.makeDisk(tag: share.tag, folder: share.path, in: vmDirectory), readOnly: true))
--        }
-         if !config.disks.contains(where: { !$0.readOnly }), ProcessInfo.processInfo.environment["UVM_WORK_DISK"] != "0" {
-             disks.append(.init(path: try freshWorkDisk(), readOnly: false))
-         }
-@@ -141,8 +148,8 @@ final class DirectBootSession: @unchecked Sendable {
-         }
-         var more = disks.isEmpty ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks.count)"]
-         if config.base?.secure == true { more["UVM_VMM_SECURE"] = "1" }
--        return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks,
--                               cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
-+        return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: shares,
-+                               ports: ports, cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
-                                bootArguments: ProcessInfo.processInfo.environment["BOOT_ARGS"], environment: more)
-     }
- 
-@@ -289,61 +296,23 @@ final class DirectBootSession: @unchecked Sendable {
-             let sig = line.hasPrefix("PAUSE") ? SIGUSR1 : SIGUSR2
-             if let pid = vmmPID, kill(pid, sig) == 0 { reply(client, "OK") } else { reply(client, "ERR the VMM is not running") }
-             close(client)
-+        case "PORTS":
-+            let log = (try? String(contentsOf: vmDirectory.appendingPathComponent("vmm.err"), encoding: .utf8)) ?? ""
-+            reply(client, (["OK"] + DirectBoot.publishedPorts(log: log).map(\.description)).joined(separator: " ")); close(client)
-         case "AGENT":
-             guard let guest = try? VsockHost.connect(vmDirectory: vmDirectory, port: AgentProtocol.port) else {
-                 reply(client, "ERR guest vsock not reachable"); close(client); return
-             }
-             reply(client, "OK")
--            VMMShares.bridge(client, guest)
-+            SocketPair.bridge(client, guest)
-         case let other:
-             reply(client, "ERR unknown command \(other)"); close(client)
-         }
-     }
- }
- 
--/// Read-only folders given to the guest as disks made at start, and the byte pump between two sockets.
--enum VMMShares {
--    static func parse(_ specs: [String]) throws -> [(tag: String, path: String)] {
--        try specs.map { spec in
--            guard let eq = spec.firstIndex(of: "=") else { throw UVMError.usage("bad share \(spec)") }
--            var path = String(spec[spec.index(after: eq)...])
--            guard path.hasSuffix(":ro") else {
--                throw UVMError.usage("the vmm backend shares folders read-only for now: add :ro to the volume (\(spec))")
--            }
--            path.removeLast(3)
--            let tag = String(spec[..<eq])
--            guard !tag.isEmpty, tag.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" || $0 == "." }) else {
--                throw UVMError.usage("share tags for the vmm backend use letters, digits, '-', '_' and '.' (\(tag))")
--            }
--            return (tag, path)
--        }
--    }
--
--    /// A disk (volume name = tag) made from the folder, readable only by this user, in `directory` (deleted with it).
--    static func makeDisk(tag: String, folder: String, in directory: URL) throws -> String {
--        var isDir: ObjCBool = false
--        guard FileManager.default.fileExists(atPath: folder, isDirectory: &isDir), isDir.boolValue else {
--            throw UVMError.notFound("folder \(folder)")
--        }
--        #if os(macOS)
--        let out = directory.appendingPathComponent("share-\(tag)")
--        let p = Process()
--        p.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
--        p.arguments = ["create", "-quiet", "-fs", "JHFS+", "-volname", tag, "-layout", "GPTSPUD", "-format", "UDTO",
--                       "-srcfolder", folder, out.path]
--        try p.run()
--        p.waitUntilExit()
--        let image = out.appendingPathExtension("cdr")
--        guard p.terminationStatus == 0, FileManager.default.fileExists(atPath: image.path) else {
--            throw UVMError("could not make a disk from \(folder)")
--        }
--        chmod(image.path, 0o600)
--        return image.path
--        #else
--        throw UVMError("shared folders need macOS")
--        #endif
--    }
--
-+/// The byte pump between two sockets.
-+enum SocketPair {
-     static func bridge(_ client: Int32, _ guest: Int32) {
-         let done = DispatchSemaphore(value: 0)
-         Thread.detachNewThread {
-diff --git a/Sources/uvm/InstanceCommands.swift b/Sources/uvm/InstanceCommands.swift
-index 81f6469f..ccee5e00 100644
---- a/Sources/uvm/InstanceCommands.swift
-+++ b/Sources/uvm/InstanceCommands.swift
-@@ -331,6 +331,7 @@ struct InstanceRow: Codable {
-     var ephemeral: Bool
-     var boot_seconds: Double?
-     var exit_code: Int32?
-+    var ports: [PublishedPort]
- }
- 
- struct List: AsyncParsableCommand {
-@@ -351,15 +352,17 @@ struct List: AsyncParsableCommand {
-             return InstanceRow(name: inst.name, image: inst.meta.image, state: inst.state.rawValue,
-                                pid: inst.state == .running ? inst.meta.pid : nil, created: iso(inst.meta.created),
-                                cpus: config?.cpuCount ?? 0, memory_bytes: config?.memorySize ?? 0,
--                               ephemeral: inst.meta.ephemeral, boot_seconds: inst.meta.bootSeconds, exit_code: inst.meta.exitCode)
-+                               ephemeral: inst.meta.ephemeral, boot_seconds: inst.meta.bootSeconds, exit_code: inst.meta.exitCode,
-+                               ports: inst.state == .running ? inst.meta.publishedPorts ?? [] : [])
-         }
-         switch format {
-         case .json:
-             Console.output(String(decoding: try JSON.encoder().encode(rows), as: UTF8.self))
-         case .table:
--            Table.print(["NAME", "IMAGE", "STATE", "BOOT", "CPUS", "MEMORY", "CREATED"], rows.map {
-+            Table.print(["NAME", "IMAGE", "STATE", "BOOT", "CPUS", "MEMORY", "CREATED", "PORTS"], rows.map {
-                 [$0.name, $0.image, $0.state + ($0.state == "stopped" ? $0.exit_code.map { " (\($0))" } ?? "" : ""), $0.boot_seconds.map { String(format: "%.1fs", $0) } ?? "-",
--                 String($0.cpus), ByteSize.format($0.memory_bytes), $0.created]
-+                 String($0.cpus), ByteSize.format($0.memory_bytes), $0.created,
-+                 $0.ports.map { "\($0.hostAddress)->\($0.guestPort)/tcp" }.joined(separator: ", ")]
-             })
-         }
-     }
-@@ -387,6 +390,27 @@ struct IP: AsyncParsableCommand {
-     }
- }
- 
-+struct Port: AsyncParsableCommand {
-+    static let configuration = CommandConfiguration(abstract: "Print where a running instance's ports are published on this Mac.")
-+
-+    @Argument(help: "Instance name.") var name: String
-+    @Argument(help: "Port in the guest, to print only its address on the host.") var port: String?
-+
-+    func run() async throws {
-+        let inst = try openStore().instance(name)
-+        guard inst.state == .running else { throw UVMError("instance \(name) is not running", tag: "not-running") }
-+        let published = inst.meta.publishedPorts ?? []
-+        guard let port else {
-+            for p in published { Console.output("\(p.guestPort)/tcp -> \(p.hostAddress)") }
++        guard fd >= 0 else {
++            let why = errno
++            fail(why == ECONNREFUSED ? "refused: nothing listens on port \(port)" + (request.host.map { " of \($0)" } ?? "")
++                : why == EINVAL ? "connect takes a host only as a numeric address"
++                : "failed: \(host) port \(port): \(String(cString: strerror(why)))")
 +            return
 +        }
-+        let wanted = try PublishedPort.parse(port).map(\.guestPort)
-+        let found = published.filter { wanted.contains($0.guestPort) }
-+        guard !found.isEmpty else { throw UVMError.notFound("published port \(port) of \(name)") }
-+        for p in found { Console.output(p.hostAddress) }
-+    }
-+}
-+
- struct Logs: AsyncParsableCommand {
-     static let configuration = CommandConfiguration(
-         abstract: "Print the output of the command an instance was started with, its guest agent log, or its console.",
-diff --git a/Sources/uvm/Main.swift b/Sources/uvm/Main.swift
-index 5187e879..48ec02b3 100644
---- a/Sources/uvm/Main.swift
-+++ b/Sources/uvm/Main.swift
-@@ -12,7 +12,7 @@ struct UVM: AsyncParsableCommand {
-         abstract: "Isolated, reproducible macOS VMs: build from a manifest, push and pull from OCI registries, run like containers.",
-         version: uvmVersion,
-         subcommands: [
--            Run.self, Start.self, Restart.self, Exec.self, Copy.self, Shell.self, Stop.self, Kill.self, Wait.self, Remove.self, List.self, IP.self, Logs.self,
-+            Run.self, Start.self, Restart.self, Exec.self, Copy.self, Shell.self, Stop.self, Kill.self, Wait.self, Remove.self, List.self, IP.self, Port.self, Logs.self,
-             Build.self, Pull.self, Push.self, Images.self, Tag.self, RemoveImage.self, Inspect.self, Import.self,
-             Login.self, Logout.self, Prune.self, Bench.self, BackendsCommand.self, QEMUBackendCommand.self, VMMBackendCommand.self,
-         ]
-@@ -146,7 +146,13 @@ func registerBackends() {
-     let vmm = ExternalBackend(name: "vmm", program: me, architectures: [Arch.amd64],
-                               extraArguments: ["backend-vmm"], features: [.agent])
-     vmm.availability = { VMM.unavailableReason() }
--    vmm.imageFeatures = { config, features in config.base == nil ? features.subtracting([.agent]) : features.union([.shares]) }
-+    vmm.imageFeatures = { config, features in
-+        guard let base = config.base else { return features.subtracting([.agent]) }
-+        return features.union(base.layout == BaseImage.hfsKCBoot ? [.shares, .ports] : [.shares])
-+    }
-+    vmm.imageMountPoint = { config, share in
-+        config.base?.layout == BaseImage.hfsKCBoot ? share.guestPath ?? "/Volumes/\(share.tag)" : nil
-+    }
-     list.append(vmm)
-     // QEMU runs as `uvm backend-qemu run ...` (the external backend contract).
-     let qemu = ExternalBackend(name: "qemu", program: me, architectures: [Arch.amd64, Arch.arm64],
-diff --git a/Sources/uvm/RecoveryBuilder.swift b/Sources/uvm/RecoveryBuilder.swift
-index f29dc3ea..f28ebdee 100644
---- a/Sources/uvm/RecoveryBuilder.swift
-+++ b/Sources/uvm/RecoveryBuilder.swift
-@@ -129,7 +129,8 @@ final class RecoveryBuilder {
-         final.disks = final.disks.map { DiskSpec(name: $0.name, size: $0.size, readOnly: true) }
-         try bundle.writeConfig(final)
-         let image = try store.saveImage(from: bundle, as: tag,
--                                        meta: ImageMeta(reference: tag.description, source: "build:\(manifest.baseDirectory.path)"))
-+                                        meta: ImageMeta(reference: tag.description, source: "build:\(manifest.baseDirectory.path)",
-+                                                        run: manifest.run))
-         waitForWorkDisk()
-         log("built \(tag) in \(Self.seconds(since: start))")
-         return image
-diff --git a/Sources/uvm/RunCommand.swift b/Sources/uvm/RunCommand.swift
-index 08ab48f2..dee7f422 100644
---- a/Sources/uvm/RunCommand.swift
-+++ b/Sources/uvm/RunCommand.swift
-@@ -13,6 +13,9 @@ struct Run: AsyncParsableCommand {
-         The image is cloned (APFS copy-on-write, instant) and cold booted. With a
-         command after --, uvm waits for the guest agent, runs the command and exits
-         with its status. --timing prints how long cloning and booting took.
-+
-+        An image built on this Mac with ports: or volumes: in its uvm.yaml gets them too; -p for the same guest port
-+        and -v for the same guest folder go first.
-         """)
- 
-     @Option(name: .long, help: "Instance name (default: random).") var name: String?
-@@ -20,8 +23,10 @@ struct Run: AsyncParsableCommand {
-     @Flag(name: [.customShort("d"), .long], help: "Run in the background and print the instance name.") var detach = false
-     @Option(name: .long, help: "Number of virtual CPUs.") var cpus: Int?
-     @Option(name: .long, help: "Memory size, for example 8G.") var memory: String?
--    @Option(name: [.customShort("v"), .customLong("volume")], help: "Share a host directory: HOST_DIR[:TAG][:ro]. The guest sees /Volumes/My Shared Files/TAG.")
-+    @Option(name: [.customShort("v"), .customLong("volume")], help: "Share a folder of this Mac: HOST_DIR:GUEST_DIR[:ro]. With HOST_DIR[:TAG][:ro] the guest sees /Volumes/My Shared Files/TAG (/Volumes/TAG on Intel).")
-     var volumes: [String] = []
-+    @Option(name: [.customShort("p"), .long], help: "Publish a TCP port of the guest: [IP:][HOST_PORT:]GUEST_PORT. On 127.0.0.1 unless an IP is given; without HOST_PORT on any free port (see uvm port).")
-+    var publish: [String] = []
-     @Flag(name: .long, help: "Run without a window (default).") var headless = false
-     @Flag(name: .long, help: "Show the VM's display in a window.") var graphics = false
-     @Flag(name: .long, help: "Boot into macOS Recovery.") var recovery = false
-@@ -51,7 +56,8 @@ struct Run: AsyncParsableCommand {
-         if secure { setenv("UVM_VMM_SECURE", "1", 1) }
-         let store = try openStore()
-         let ref = try ImageReference(parsing: image)
--        let shares = try volumes.map(Share.parse)
-+        let shares = try volumes.map { try Share.parse($0) }
-+        let ports = try publish.flatMap(PublishedPort.parse)
-         let memoryBytes = try memory.map(ByteSize.parse)
- 
-         var localImage: LocalImage
-@@ -64,6 +70,7 @@ struct Run: AsyncParsableCommand {
-             throw UVMError.notFound("image \(ref)")
-         }
-         timing.mark("image")
-+        let options = (localImage.meta.run ?? RunDefaults()).merged(ports: ports, shares: shares)
- 
-         if store.runningCount() >= 2 {
-             throw UVMError.vmLimit("two VMs are already running on this Mac (macOS allows two at a time)")
-@@ -80,7 +87,7 @@ struct Run: AsyncParsableCommand {
-         }
- 
-         let status = try await VMSession.run(
--            store: store, image: localImage, name: instanceName, ephemeral: rm, shares: shares,
-+            store: store, image: localImage, name: instanceName, ephemeral: rm, shares: options.shares, ports: options.ports,
-             cpus: cpus, memory: memoryBytes, graphics: graphics, recovery: recovery,
-             stopTimeout: stopTimeout, agentTimeout: agentTimeout, command: command, user: user, workdir: workdir,
-             env: try mergedEnv(env, files: envFile), tty: tty, timing: timing, backendName: backend)
-@@ -108,7 +115,7 @@ struct StartOptions: ParsableArguments {
-             return
-         }
-         let config = try inst.bundle.config()
--        _ = try await VMSession.selectBackend(backend ?? inst.meta.backend, for: config, shares: inst.meta.shares,
-+        _ = try await VMSession.selectBackend(backend ?? inst.meta.backend, for: config, shares: inst.meta.shares, ports: inst.meta.ports ?? [],
-                                               graphics: false, recovery: false, command: inst.meta.command ?? [])
-         if store.runningCount() >= 2 {
-             throw UVMError.vmLimit("two VMs are already running on this Mac (macOS allows two at a time)")
-@@ -232,17 +239,17 @@ func parseEnv(_ items: [String]) throws -> [String: String] {
- /// Runs one VM in this process from creation (or start) to cleanup.
- @MainActor
- enum VMSession {
--    static func run(store: Store, image: LocalImage, name: String, ephemeral: Bool, shares: [Share], cpus: Int?,
-+    static func run(store: Store, image: LocalImage, name: String, ephemeral: Bool, shares: [Share], ports: [PublishedPort], cpus: Int?,
-                     memory: UInt64?, graphics: Bool, recovery: Bool, stopTimeout: Double,
-                     agentTimeout: Double, command: [String], user: String?, workdir: String? = nil, env: [String: String], tty: Bool,
-                     timing: Timing, backendName: String?) async throws -> Int32 {
--        let backend = try selectBackend(backendName, for: image.config, shares: shares, graphics: graphics,
-+        let backend = try selectBackend(backendName, for: image.config, shares: shares, ports: ports, graphics: graphics,
-                                         recovery: recovery, command: command)
--        let instance = try store.createInstance(name: name, from: image, ephemeral: ephemeral, shares: shares,
-+        let instance = try store.createInstance(name: name, from: image, ephemeral: ephemeral, shares: shares, ports: ports,
-                                                 cpus: cpus, memory: memory)
-         timing.mark("clone")
-         return try await boot(store: store, instance: instance, imageConfig: image.config, title: "\(name) (\(image.reference))",
--                              backend: backend, ephemeral: ephemeral, shares: shares, graphics: graphics, recovery: recovery,
-+                              backend: backend, ephemeral: ephemeral, shares: shares, ports: ports, graphics: graphics, recovery: recovery,
-                               stopTimeout: stopTimeout, agentTimeout: agentTimeout, command: command, user: user,
-                               workdir: workdir, env: env, tty: tty, timing: timing)
-     }
-@@ -253,26 +260,45 @@ enum VMSession {
-         let meta = instance.meta
-         let config = try instance.bundle.config()
-         let command = meta.command ?? []
--        let backend = try selectBackend(backendName ?? meta.backend, for: config, shares: meta.shares, graphics: false,
-+        let backend = try selectBackend(backendName ?? meta.backend, for: config, shares: meta.shares, ports: meta.ports ?? [], graphics: false,
-                                         recovery: false, command: command)
-         return try await boot(store: store, instance: instance, imageConfig: config, title: "\(meta.name) (\(meta.image))",
--                              backend: backend, ephemeral: meta.ephemeral, shares: meta.shares, graphics: false, recovery: false,
-+                              backend: backend, ephemeral: meta.ephemeral, shares: meta.shares, ports: meta.ports ?? [], graphics: false, recovery: false,
-                               stopTimeout: stopTimeout, agentTimeout: agentTimeout, command: command, user: meta.commandUser,
-                               workdir: meta.commandWorkdir, env: meta.commandEnv ?? [:], tty: false, timing: Timing(enabled: false))
-     }
- 
--    static func selectBackend(_ name: String?, for config: VMConfig, shares: [Share], graphics: Bool, recovery: Bool,
-+    static func selectBackend(_ name: String?, for config: VMConfig, shares: [Share], ports: [PublishedPort], graphics: Bool, recovery: Bool,
-                               command: [String]) throws -> VMBackend {
-         let backend = try Backends.select(name, for: config)
-         if !shares.isEmpty { try backend.require(.shares, for: config) }
-+        for share in shares { try share.requireFolder() }
-+        if !ports.isEmpty { try backend.require(.ports, for: config) }
-         if graphics { try backend.require(.graphics, for: config) }
-         if recovery { try backend.require(.recovery, for: config) }
-         if !command.isEmpty { try backend.require(.agent, for: config) }
-         return backend
-     }
- 
-+    private static func mount(_ shares: [Share], through runner: VMHandle) async throws {
-+        for (share, argv) in Share.mountCommands(shares) {
-+            let channel = try await runner.connectAgent()
-+            let (status, output) = try await Task.detached {
-+                var output = Data()
-+                let status = try AgentClient.exec(channel, AgentProtocol.Request(op: .exec, argv: argv, user: "root"),
-+                                                  io: .init(stdin: nil, stdout: { output.append($0) }, stderr: { output.append($0) }),
-+                                                  stdinData: Data())
-+                return (status, String(decoding: output, as: UTF8.self))
-+            }.value
-+            guard status == 0 else {
-+                throw UVMError("\(share.hostPath) can't be shared at \(share.guestPath ?? ""): \(output.trimmingCharacters(in: .whitespacesAndNewlines))",
-+                               tag: "mount-failed")
-+            }
-+        }
++        guard (try? channel.send(Frame(.response, Data(#"{"connected":true}"#.utf8)))) != nil else { uvm_tcp_reset(fd); return }
++        let first = channel.takeBuffered(), tunnel = fcntl(channel.fd, F_DUPFD_CLOEXEC, 0)
++        guard tunnel >= 0 else { uvm_tcp_reset(fd); return }
++        _ = first.withUnsafeBytes { uvm_relay(fd, tunnel, $0.baseAddress, first.count, 500) }
 +    }
 +
-     private static func boot(store: Store, instance: Instance, imageConfig: VMConfig, title: String, backend: VMBackend,
--                             ephemeral: Bool, shares: [Share], graphics: Bool, recovery: Bool, stopTimeout: Double,
-+                             ephemeral: Bool, shares: [Share], ports: [PublishedPort], graphics: Bool, recovery: Bool, stopTimeout: Double,
-                              agentTimeout: Double, command: [String], user: String?, workdir: String?, env: [String: String],
-                              tty: Bool, timing: Timing) async throws -> Int32 {
-         let name = instance.name
-@@ -297,13 +323,20 @@ enum VMSession {
-             $0.commandWorkdir = command.isEmpty ? nil : workdir
-             $0.commandEnv = command.isEmpty || env.isEmpty ? nil : env
-             $0.exitCode = nil
-+            $0.publishedPorts = nil
-         }
-         if imageConfig.agent && !agentReachable && !detached {
-             Console.info("uvm: the \(backend.name) backend \(BackendFeature.agent.missingMessage); `uvm logs --console \(name)` shows the console, `uvm stop \(name)` presses the power button")
-         }
- 
-         var options = LaunchOptions(controlPath: ControlSocket.path(for: instance.bundle.url, name: name))
-+        let shares = shares.map { share in
-+            var share = share
-+            share.guestPath = backend.mountPoint(for: share, config: imageConfig)
-+            return share
+     func exec(_ request: AgentProtocol.Request) {
+         let userName = request.user ?? "root"
+         guard let account = lookupAccount(userName) else { fail("no such user in guest: \(userName)"); return }
+@@ -323,6 +348,7 @@ while true {
+         sleep(1)
+         continue
+     }
++    _ = fcntl(client, F_SETFD, FD_CLOEXEC)
+     Thread.detachNewThread {
+         Session(fd: client).run()
+     }
+diff --git a/Sources/uvm/ImageCommands.swift b/Sources/uvm/ImageCommands.swift
+index c3dd5b16..e3f4830f 100644
+--- a/Sources/uvm/ImageCommands.swift
++++ b/Sources/uvm/ImageCommands.swift
+@@ -222,6 +222,9 @@ struct Build: AsyncParsableCommand {
+         var manifest = try BuildManifest.load(from: manifestURL)
+         if file != nil, context != "." { manifest.baseDirectory = dir }
+         let target = try ImageReference(parsing: tag)
++        if !manifest.run.isEmpty {
++            Console.info("ports and volumes of \(manifestURL.lastPathComponent) are for \(target) on this Mac only; they are never pushed")
 +        }
-         options.shares = shares
-+        options.ports = ports
-         options.graphics = graphics
-         options.recovery = recovery
-         options.logPath = instance.logURL.path
-@@ -311,6 +344,15 @@ enum VMSession {
-         let bootStart = Date()
-         let runner = try await backend.launch(bundle: instance.bundle, config: config, options: options)
-         timing.mark("start (\(backend.name))")
-+        if !ports.isEmpty {
-+            let published = (try? ControlSocket.publishedPorts(options.controlPath)) ?? ports
-+            try? store.updateInstanceMeta(name) { $0.publishedPorts = published }
-+            if !detached {
-+                for p in published where ports.contains(where: { $0.hostPort == 0 && $0.guestPort == p.guestPort }) {
-+                    Console.info("uvm: port \(p.guestPort) of the VM is at \(p.hostAddress)")
-+                }
-+            }
-+        }
- 
-         // The boot time is until the agent answers. Wait for it when something
-         // needs the guest; otherwise record it in the background for `uvm ls`.
-@@ -322,8 +364,9 @@ enum VMSession {
-                 timing.mark("boot")
-                 timing.guest(start: bootStart, info: info)
-                 try? store.updateInstanceMeta(name) { $0.bootSeconds = seconds }
-+                try await mount(shares, through: runner)
-             } catch {
--                if !command.isEmpty { await runner.stop(timeout: 0, force: true); throw error }
-+                if !command.isEmpty || (error as? UVMError)?.tag == "mount-failed" { await runner.stop(timeout: 0, force: true); throw error }
-                 Console.info("uvm: \(error)")
-             }
-         } else if agentReachable && !recovery {
-@@ -331,6 +374,7 @@ enum VMSession {
-                 if (try? await runner.waitForAgent(timeout: agentTimeout)) != nil {
-                     let seconds = Date().timeIntervalSince(bootStart)
-                     try? store.updateInstanceMeta(name) { $0.bootSeconds = seconds }
-+                    do { try await mount(shares, through: runner) } catch { Console.info("uvm: \(error)") }
-                 }
-             }
-         }
-diff --git a/Sources/uvm/VMMBackend.swift b/Sources/uvm/VMMBackend.swift
-index 65774527..eb94629c 100644
---- a/Sources/uvm/VMMBackend.swift
-+++ b/Sources/uvm/VMMBackend.swift
-@@ -31,15 +31,18 @@ struct RunVMM: AsyncParsableCommand {
-     @Option var bundle: String
-     @Option var control: String
-     @Option var share: [String] = []
-+    @Option var publish: [String] = []
-     @Flag var graphics = false
-     @Flag var recovery = false
- 
-     func run() async throws {
-         let instance = VMBundle(url: URL(fileURLWithPath: bundle))
-         if instance.hasDirectBoot {
--            let session = try DirectBootSession(bundle: instance, control: control, shares: share, graphics: graphics, recovery: recovery)
-+            let session = try DirectBootSession(bundle: instance, control: control, shares: share, ports: publish, graphics: graphics,
-+                                                recovery: recovery)
-             throw ExitCodeError(code: try session.run())
-         }
-+        guard publish.isEmpty else { throw UVMError.usage("this image's base is too old to publish ports: build the image again") }
-         #if os(macOS)
-         let session = try VMMSession(bundle: VMBundle(url: URL(fileURLWithPath: bundle)), control: control,
-                                      shares: share, graphics: graphics, recovery: recovery)
-@@ -69,7 +72,7 @@ enum VMM {
-         if Arch.host != Arch.amd64 { return "runs on Intel Macs only" }
-         return locateCore() == nil ? "\(coreName) is not installed (set UVM_VMM_CORE)" : nil
-         #else
--        return "runs on Intel Macs only"
-+        return ProcessInfo.processInfo.environment["UVM_START"] == nil ? "runs on Intel Macs only" : nil
-         #endif
+         if case .recovery = manifest.source {
+             let builder = await RecoveryBuilder(store: store, manifest: manifest, log: { Console.info($0) })
+             await MainActor.run { builder.useCache = !noCache }
+diff --git a/Tests/UVMCoreTests/IntegrationTests.swift b/Tests/UVMCoreTests/IntegrationTests.swift
+index 352ee8e6..68a3b79e 100644
+--- a/Tests/UVMCoreTests/IntegrationTests.swift
++++ b/Tests/UVMCoreTests/IntegrationTests.swift
+@@ -19,6 +19,24 @@ final class AgentProcess {
+         for _ in 0..<50 where !FileManager.default.fileExists(atPath: socketPath) { usleep(100_000) }
      }
  
-@@ -152,7 +155,7 @@ final class VMMSession: @unchecked Sendable {
-             guard let eq = spec.firstIndex(of: "=") else { throw UVMError.usage("bad share \(spec)") }
-             var path = String(spec[spec.index(after: eq)...])
-             guard path.hasSuffix(":ro") else {
--                throw UVMError.usage("the vmm backend shares folders read-only for now: add :ro to the volume (\(spec))")
-+                throw UVMError.usage("this image's base is too old to share folders to write to: build the image again, or add :ro (\(spec))")
-             }
-             path.removeLast(3)
-             let tag = String(spec[..<eq])
-diff --git a/Tests/UVMCoreTests/CoreTests.swift b/Tests/UVMCoreTests/CoreTests.swift
-index 3dacf20c..2bb3672d 100644
---- a/Tests/UVMCoreTests/CoreTests.swift
-+++ b/Tests/UVMCoreTests/CoreTests.swift
-@@ -195,7 +195,7 @@ final class ProtocolTests: XCTestCase {
-         XCTAssertEqual(try Share.parse("\(dir.path):uvm-runner:ro"), Share(hostPath: dir.path, tag: "uvm-runner", readOnly: true))
-         XCTAssertEqual(try Share.parse(dir.path).tag, dir.lastPathComponent)
-         XCTAssertFalse(try Share.parse("\(dir.path):x:rw").readOnly)
--        XCTAssertThrowsError(try Share.parse("/does/not/exist:x"))
-+        XCTAssertThrowsError(try Share.parse("/does/not/exist:x").requireFolder())
++    /// uvm's own agent, built by swift build.
++    static func uvmAgent() throws -> AgentProcess {
++        let here = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
++        let candidates = [here, here.deletingLastPathComponent(), here.deletingLastPathComponent().deletingLastPathComponent(),
++                          here.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()]
++            .map { $0.appendingPathComponent("uvm-agent") }
++        guard let executable = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
++            throw XCTSkip("uvm-agent not built (run swift build first)")
++        }
++        return try AgentProcess(executable: executable) { ["--unix", $0] }
++    }
++
++    /// The recovery base's agent (vmm/guest/agent.c, `make build/agent-linux`), named by UVM_GUEST_AGENT.
++    static func guestAgent() throws -> AgentProcess {
++        guard let path = ProcessInfo.processInfo.environment["UVM_GUEST_AGENT"] else { throw XCTSkip("UVM_GUEST_AGENT not set") }
++        return try AgentProcess(executable: URL(fileURLWithPath: path)) { ["agent", "--unix", $0, "--no-vsock"] }
++    }
++
+     func stop() {
+         process.terminate()
+         process.waitUntilExit()
+@@ -159,21 +177,11 @@ struct AgentContract {
      }
+ }
  
-     func testMACAddress() {
-diff --git a/Tests/UVMCoreTests/PortsAndFoldersTests.swift b/Tests/UVMCoreTests/PortsAndFoldersTests.swift
+-/// uvm's own agent, built by swift build.
+ final class AgentIntegrationTests: XCTestCase {
+     var agent: AgentProcess!
+     var contract: AgentContract { AgentContract(agent: agent) }
+ 
+-    override func setUpWithError() throws {
+-        let here = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
+-        let candidates = [here, here.deletingLastPathComponent(), here.deletingLastPathComponent().deletingLastPathComponent(),
+-                          here.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()]
+-            .map { $0.appendingPathComponent("uvm-agent") }
+-        guard let executable = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
+-            throw XCTSkip("uvm-agent not built (run swift build first)")
+-        }
+-        agent = try AgentProcess(executable: executable) { ["--unix", $0] }
+-    }
++    override func setUpWithError() throws { agent = try AgentProcess.uvmAgent() }
+ 
+     override func tearDown() { agent?.stop() }
+ 
+@@ -188,17 +196,11 @@ final class AgentIntegrationTests: XCTestCase {
+     func testFolderRoundTrip() throws { try contract.folderRoundTrip() }
+ }
+ 
+-/// The recovery base's agent (vmm/guest/agent.c, `make build/agent-linux`), named by UVM_GUEST_AGENT.
+ final class GuestAgentIntegrationTests: XCTestCase {
+     var agent: AgentProcess!
+     var contract: AgentContract { AgentContract(agent: agent) }
+ 
+-    override func setUpWithError() throws {
+-        guard let path = ProcessInfo.processInfo.environment["UVM_GUEST_AGENT"] else {
+-            throw XCTSkip("UVM_GUEST_AGENT not set")
+-        }
+-        agent = try AgentProcess(executable: URL(fileURLWithPath: path)) { ["agent", "--unix", $0, "--no-vsock"] }
+-    }
++    override func setUpWithError() throws { agent = try AgentProcess.guestAgent() }
+ 
+     override func tearDown() { agent?.stop() }
+ 
+diff --git a/Tests/UVMCoreTests/PortPublisherTests.swift b/Tests/UVMCoreTests/PortPublisherTests.swift
 new file mode 100644
-index 00000000..08009506
+index 00000000..0601ee79
 --- /dev/null
-+++ b/Tests/UVMCoreTests/PortsAndFoldersTests.swift
-@@ -0,0 +1,115 @@
++++ b/Tests/UVMCoreTests/PortPublisherTests.swift
+@@ -0,0 +1,294 @@
++import CUVMShims
 +import Foundation
 +import XCTest
 +@testable import UVMCore
 +
-+final class PublishedPortTests: XCTestCase {
-+    func one(_ text: String) throws -> String {
-+        let ports = try PublishedPort.parse(text)
-+        XCTAssertEqual(ports.count, 1, text)
-+        return ports[0].description
-+    }
++/// A TCP server on this machine, which is also "the guest": it serves each connection on a thread and closes it.
++final class TestServer: @unchecked Sendable {
++    let port: UInt16
++    private let fd: Int32
 +
-+    func testDockersForms() throws {
-+        XCTAssertEqual(try one("8080:80"), "127.0.0.1:8080:80")
-+        XCTAssertEqual(try one("127.0.0.1:8080:80"), "127.0.0.1:8080:80")
-+        XCTAssertEqual(try one("0.0.0.0:8080:80/tcp"), "0.0.0.0:8080:80")
-+        XCTAssertEqual(try one("80"), "127.0.0.1:0:80")
-+        XCTAssertEqual(try one("192.168.1.5::80"), "192.168.1.5:0:80")
-+        XCTAssertEqual(try one("[::1]:8080:80"), "[::1]:8080:80")
-+        XCTAssertEqual(try one("[::1]::80"), "[::1]:0:80")
-+        XCTAssertEqual(try PublishedPort.parse("8000-8002:9000-9002").map(\.description),
-+                       ["127.0.0.1:8000:9000", "127.0.0.1:8001:9001", "127.0.0.1:8002:9002"])
-+        XCTAssertEqual(try PublishedPort.parse("90-91").map(\.hostPort), [0, 0])
-+    }
-+
-+    func testRefusals() {
-+        for bad in ["", ":", "80:", "a:80", "8080:0", "8080:65536", "8080:80/udp", "localhost:8080:80", "1:2:3:4", "::1:8080:80", "[::1]:80",
-+                    "[::1:8080:80", "[127.0.0.1]:8080:80", "8000-8001:80", "8002-8000:80-82", "+80:80", "8080:-80", "0-1:80-81", "8080:80-", "8080:٣"] {
-+            XCTAssertThrowsError(try PublishedPort.parse(bad), bad) { XCTAssertEqual(($0 as? UVMError)?.code, .usage) }
++    init(_ address: String = "127.0.0.1", serve: @escaping @Sendable (Int32) -> Void) throws {
++        fd = uvm_tcp_open(address, 0, 128)
++        guard fd >= 0 else { throw XCTSkip("no \(address) here") }
++        port = uvm_tcp_port(fd)
++        Thread.detachNewThread { [fd] in
++            while true {
++                let client = accept(fd, nil, nil)
++                if client < 0 { return }
++                Thread.detachNewThread { serve(client) }
++            }
 +        }
 +    }
 +
-+    func testRoundTrip() throws {
-+        let ports = try ["8080:80", "[::]:0:22"].flatMap(PublishedPort.parse)
-+        XCTAssertEqual(try ports.flatMap { try PublishedPort.parse($0.description) }, ports)
-+        XCTAssertEqual(ports[1].hostAddress, "[::]:0")
++    func stop() {
++        shutdown(fd, Int32(SHUT_RDWR))
++        close(fd)
 +    }
 +
-+    func testTheVMMsLines() {
-+        let log = "uvm-vmm: port 127.0.0.1:49152 -> 80\nkcboot: x\nuvm-vmm: port [::1]:8080 -> 81\nuvm-vmm: port x\n"
-+        XCTAssertEqual(DirectBoot.publishedPorts(log: log).map(\.description), ["127.0.0.1:49152:80", "[::1]:8080:81"])
-+        XCTAssertEqual(DirectBoot.portFailure(log: "a\nuvm-vmm: cannot publish port 127.0.0.1:80: Permission denied\n"),
-+                       "cannot publish port 127.0.0.1:80: Permission denied")
-+        XCTAssertEqual(DirectBoot.Exit(code: 15), .portTaken)
-+        XCTAssertFalse(DirectBoot.Exit.portTaken.retryable)
++    static let echo: @Sendable (Int32) -> Void = { fd in
++        FD.pump(from: fd, to: fd)
++        close(fd)
 +    }
 +}
 +
-+final class SharedFolderTests: XCTestCase {
-+    func testDockersForm() throws {
-+        let share = try Share.parse("/tmp/src:/work//src/:ro")
-+        XCTAssertEqual(share.hostPath, "/tmp/src")
-+        XCTAssertEqual(share.guestPath, "/work/src")
-+        XCTAssertTrue(share.readOnly)
-+        XCTAssertLessThanOrEqual(share.tag.utf8.count, 36)
-+        XCTAssertEqual(share.tag, try Share.parse("/elsewhere:/work/src").tag, "one folder of the guest has one tag")
-+        XCTAssertNotEqual(share.tag, try Share.parse("/tmp/src:/work/src2").tag)
-+        XCTAssertFalse(try Share.parse("/tmp/src:/work").readOnly)
-+        XCTAssertNil(try Share.parse("/tmp/src:work").guestPath)
-+        XCTAssertEqual(try Share.parse("sub:/work", relativeTo: URL(fileURLWithPath: "/base", isDirectory: true)).hostPath, "/base/sub")
-+        XCTAssertEqual(try Share.parse(".:/work", relativeTo: URL(fileURLWithPath: "/base", isDirectory: true)).hostPath, "/base")
-+        for bad in ["/tmp:/", "/tmp:/a/../b", "/tmp:/a:rx", ":/a", "", "/tmp:a/b", "/tmp:/a\n/b"] {
-+            XCTAssertThrowsError(try Share.parse(bad), bad)
++func readAll(_ fd: Int32) -> Data? {
++    var data = Data()
++    var buffer = [UInt8](repeating: 0, count: 65536)
++    while true {
++        let n = recv(fd, &buffer, buffer.count, 0)
++        if n < 0 { return nil }
++        if n == 0 { return data }
++        data.append(contentsOf: buffer[..<n])
++    }
++}
++
++func pattern(_ count: Int, _ seed: Int) -> Data { Data((0..<count).map { UInt8(truncatingIfNeeded: ($0 &* 31) ^ ($0 >> 9) &+ seed) }) }
++
++final class PortPublisherTests: XCTestCase {
++    static let agents: [(name: String, start: () throws -> AgentProcess)] = [
++        ("uvm-agent", { try AgentProcess.uvmAgent() }), ("the recovery base's", { try AgentProcess.guestAgent() }),
++    ]
++    var agent: AgentProcess!
++    var publisher: PortPublisher?
++
++    override func setUp() { signal(SIGPIPE, SIG_IGN) }
++    override func tearDown() {
++        publisher?.stop()
++        agent?.stop()
++    }
++
++    /// Runs a test against each agent there is.
++    func eachAgent(_ body: (String) throws -> Void) throws {
++        var ran = 0
++        for (name, start) in Self.agents {
++            guard let agent = try? start() else { continue }
++            self.agent = agent
++            guard name == "uvm-agent" || (try AgentClient.ping(try agent.connect())).features?.contains("connect") ?? false else {
++                agent.stop()
++                continue
++            }
++            try body(name)
++            publisher?.stop()
++            publisher = nil
++            agent.stop()
++            self.agent = nil
++            ran += 1
++        }
++        if ran == 0 { throw XCTSkip("no agent built") }
++    }
++
++    func publish(_ guest: UInt16, log: @escaping @Sendable (String) -> Void = { _ in }) throws -> UInt16 {
++        let publisher = try PortPublisher([PublishedPort(hostPort: 0, guestPort: guest)])
++        let path = agent.socketPath
++        publisher.start(log: log) { try UnixSocket.connect(path: path) }
++        self.publisher = publisher
++        XCTAssertNotEqual(publisher.published[0].hostPort, 0)
++        return publisher.published[0].hostPort
++    }
++
++    func dial(_ port: UInt16) -> Int32 {
++        let fd = uvm_tcp_open("127.0.0.1", port, 0)
++        XCTAssertGreaterThanOrEqual(fd, 0)
++        var wait = timeval(tv_sec: 20, tv_usec: 0)
++        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &wait, socklen_t(MemoryLayout<timeval>.size))
++        return fd
++    }
++
++    func testBytesBothWaysAndHalfClose() throws {
++        try eachAgent { name in
++            let server = try TestServer(serve: TestServer.echo)
++            defer { server.stop() }
++            let port = try publish(server.port)
++            let group = DispatchGroup()
++            for i in 0..<8 {
++                let fd = dial(port), data = pattern(3_000_000 + i, i)
++                Thread.detachNewThread {
++                    try? FD.writeAll(fd, data)
++                    shutdown(fd, Int32(SHUT_WR))
++                }
++                group.enter()
++                Thread.detachNewThread {
++                    XCTAssertEqual(readAll(fd), data, "\(name), connection \(i)")
++                    close(fd)
++                    group.leave()
++                }
++            }
++            XCTAssertEqual(group.wait(timeout: .now() + 60), .success)
 +        }
 +    }
 +
-+    func testOuterFoldersAreMountedFirst() throws {
-+        let shares = try ["/tmp:/a/b", "/tmp:/a", "/tmp:tag"].map { try Share.parse($0) }
-+        XCTAssertEqual(Share.mountCommands(shares).map { $0.argv.last }, ["/a", "/a/b"])
-+    }
-+
-+    func testStartEnvironment() throws {
-+        let file = URL(fileURLWithPath: "/x")
-+        let spec = DirectBoot.Spec(uvmStart: file, base: file, vmDirectory: file,
-+                                   shares: [Share(hostPath: "/a b", tag: "s", readOnly: false), Share(hostPath: "/c", tag: "r", readOnly: true),
-+                                            Share(hostPath: "/d:ro", tag: "d", readOnly: false)],
-+                                   ports: try PublishedPort.parse("8080:80") + PublishedPort.parse("81"), cpus: 1, memoryMB: 1, systemID: "00")
-+        XCTAssertEqual(spec.startEnvironment(eventsFD: 3)["SHARES"], "s=/a b\nr=/c:ro\nd=/d:ro/")
-+        XCTAssertEqual(spec.startEnvironment(eventsFD: 3)["PORTS"], "127.0.0.1:8080:80 127.0.0.1:0:81")
-+        let none = DirectBoot.Spec(uvmStart: file, base: file, vmDirectory: file, cpus: 1, memoryMB: 1, systemID: "00", environment: ["PORTS": "1:1"])
-+        XCTAssertEqual(none.startEnvironment(eventsFD: 3)["PORTS"], "")
-+        XCTAssertEqual(none.startEnvironment(eventsFD: 3)["SHARES"], "")
-+    }
-+}
-+
-+final class RunDefaultsTests: XCTestCase {
-+    let dir = URL(fileURLWithPath: "/project", isDirectory: true)
-+
-+    func testManifest() throws {
-+        let m = try BuildManifest.parse("from: recovery\nports: [22:22, 8080, '127.0.0.1:1:2']\nvolumes:\n  - .:/src:ro\n  - /opt:/opt", baseDirectory: dir)
-+        XCTAssertEqual(m.run.ports.map(\.description), ["127.0.0.1:22:22", "127.0.0.1:0:8080", "127.0.0.1:1:2"])
-+        XCTAssertEqual(m.run.shares.map(\.hostPath), ["/project", "/opt"])
-+        XCTAssertEqual(m.run.shares.map(\.guestPath), ["/src", "/opt"])
-+        XCTAssertTrue(try BuildManifest.parse("from: recovery", baseDirectory: dir).run.isEmpty)
-+        for bad in ["ports: 80", "ports: [[80]]", "ports: ['80/udp']", "volumes: {a: b}", "volumes: ['/a:/b:/c']"] {
-+            XCTAssertThrowsError(try BuildManifest.parse("from: recovery\n" + bad, baseDirectory: dir), bad)
++    func testManyConnections() throws {
++        try eachAgent { name in
++            let server = try TestServer { fd in
++                try? FD.writeAll(fd, Data("hello".utf8))
++                close(fd)
++            }
++            defer { server.stop() }
++            let port = try publish(server.port)
++            for i in 0..<200 {
++                let fd = dial(port)
++                XCTAssertEqual(readAll(fd), Data("hello".utf8), "\(name), connection \(i)")
++                close(fd)
++            }
 +        }
 +    }
 +
-+    func testTheCommandLineGoesFirst() throws {
-+        let defaults = RunDefaults(ports: try ["8080:80", "2222:22"].flatMap(PublishedPort.parse), shares: [try Share.parse("/a:/src")])
-+        let merged = defaults.merged(ports: try PublishedPort.parse("9090:80"), shares: [try Share.parse("/b:/src:ro"), try Share.parse("/c:/c")])
-+        XCTAssertEqual(merged.ports.map(\.description), ["127.0.0.1:2222:22", "127.0.0.1:9090:80"])
-+        XCTAssertEqual(merged.shares.map(\.hostPath), ["/b", "/c"])
++    func testNothingListens() throws {
++        try eachAgent { name in
++            let server = try TestServer(serve: TestServer.echo)
++            server.stop()
++            let log = Collector()
++            let fd = dial(try publish(server.port) { log.add(Data($0.utf8)) })
++            XCTAssertNil(readAll(fd), "\(name): the connection breaks off")
++            close(fd)
++            XCTAssertEqual(log.text, "", "a closed port is nothing to report")
++        }
 +    }
 +
-+    func testKeptWithTheLocalImageOnly() throws {
-+        let meta = ImageMeta(reference: "a:1", run: RunDefaults(ports: try PublishedPort.parse("8080:80")))
-+        let data = try JSON.encoder().encode(meta)
-+        XCTAssertEqual(try JSON.decoder().decode(ImageMeta.self, from: data).run, meta.run)
-+        XCTAssertNil(ImageMeta(reference: "a:1", run: RunDefaults()).run)
-+        XCTAssertFalse(String(decoding: try JSON.encoder().encode(VMConfig()), as: UTF8.self).contains("ports"))
-+        let old = #"{"name":"i","image":"a:1","created":"2026-01-01T00:00:00Z","ephemeral":false,"shares":[{"hostPath":"/a","tag":"t","readOnly":true}]}"#
-+        XCTAssertNil(try JSON.decoder().decode(InstanceMeta.self, from: Data(old.utf8)).ports)
++    func testAServerThatBreaksOff() throws {
++        try eachAgent { name in
++            let server = try TestServer { fd in
++                var byte: UInt8 = 0
++                _ = recv(fd, &byte, 1, 0)
++                uvm_tcp_reset(fd)
++            }
++            defer { server.stop() }
++            let fd = dial(try publish(server.port))
++            try FD.writeAll(fd, Data([1]))
++            _ = readAll(fd)
++            let deadline = Date().addingTimeInterval(10)
++            var failed = false
++            while !failed, Date() < deadline {
++                failed = (try? FD.writeAll(fd, Data([1]))) == nil
++                usleep(50_000)
++            }
++            XCTAssertTrue(failed, "\(name): what the client still sends fails")
++            close(fd)
++        }
++    }
++
++    func testAClientThatBreaksOff() throws {
++        try eachAgent { name in
++            let ended = DispatchSemaphore(value: 0)
++            let server = try TestServer { fd in
++                var byte: UInt8 = 0
++                while recv(fd, &byte, 1, 0) > 0 {}
++                ended.signal()
++                close(fd)
++            }
++            defer { server.stop() }
++            let fd = dial(try publish(server.port))
++            try FD.writeAll(fd, Data([1]))
++            usleep(300_000)
++            uvm_tcp_reset(fd)
++            XCTAssertEqual(ended.wait(timeout: .now() + 10), .success, name)
++        }
++    }
++
++    func testAClientThatStopsReadingGoesAway() throws {
++        try eachAgent { name in
++            let ended = DispatchSemaphore(value: 0)
++            let server = try TestServer { fd in
++                let block = Data(count: 1 << 20)
++                while (try? FD.writeAll(fd, block)) != nil {}
++                ended.signal()
++                close(fd)
++            }
++            defer { server.stop() }
++            let fd = dial(try publish(server.port))
++            sleep(1)
++            uvm_tcp_reset(fd)
++            XCTAssertEqual(ended.wait(timeout: .now() + 10), .success, name)
++        }
++    }
++
++    func testIPv6LoopbackOfTheGuest() throws {
++        try eachAgent { name in
++            let server = try TestServer("::1", serve: TestServer.echo)
++            defer { server.stop() }
++            let fd = dial(try publish(server.port))
++            try FD.writeAll(fd, Data("six".utf8))
++            shutdown(fd, Int32(SHUT_WR))
++            XCTAssertEqual(readAll(fd), Data("six".utf8), name)
++            close(fd)
++        }
++    }
++
++    func testConnectOfTheAgentItself() throws {
++        try eachAgent { name in
++            let server = try TestServer(serve: TestServer.echo)
++            defer { server.stop() }
++            XCTAssertTrue(try AgentClient.ping(try agent.connect()).features?.contains("connect") ?? false, name)
++
++            let channel = try agent.connect()
++            let request = try Frame.json(.request, AgentProtocol.Request(op: .connect, port: server.port))
++            try FD.writeAll(channel.fd, request.encoded() + Data("right behind".utf8))
++            channel.shutdownWrite()
++            let answer = try XCTUnwrap(try channel.receive())
++            XCTAssertEqual(answer.type, .response, name)
++            XCTAssertEqual(channel.takeBuffered() + (readAll(channel.fd) ?? Data()), Data("right behind".utf8), name)
++
++            for (bad, text) in [(AgentProtocol.Request(op: .connect), "port"), (.init(op: .connect, port: 80, host: "localhost"), "numeric"),
++                                (.init(op: .connect, port: 1), "refused: "), (.init(op: .connect, port: 1, host: "127.0.0.1"), "refused: ")] {
++                let channel = try agent.connect()
++                try channel.send(Frame.json(.request, bad))
++                let answer = try XCTUnwrap(try channel.receive())
++                XCTAssertEqual(answer.type, .error)
++                XCTAssertTrue(String(decoding: answer.payload, as: UTF8.self).contains(text), "\(name): \(String(decoding: answer.payload, as: UTF8.self))")
++            }
++        }
++    }
++
++    func testConnectionsWaitForTheAgent() throws {
++        let server = try TestServer(serve: TestServer.echo)
++        defer { server.stop() }
++        agent = try AgentProcess.uvmAgent()
++        let path = agent.socketPath, begin = Date().addingTimeInterval(1)
++        let publisher = try PortPublisher([PublishedPort(hostPort: 0, guestPort: server.port)])
++        self.publisher = publisher
++        publisher.start { if Date() < begin { throw UVMError("not yet") }; return try UnixSocket.connect(path: path) }
++        let fd = dial(publisher.published[0].hostPort)
++        try FD.writeAll(fd, Data("early".utf8))
++        shutdown(fd, Int32(SHUT_WR))
++        XCTAssertEqual(readAll(fd), Data("early".utf8))
++        close(fd)
++    }
++
++    func testAnAgentWithoutConnect() throws {
++        let path = "/tmp/uvm-old-\(UUID().uuidString.prefix(6))", listener = try UnixSocket.listen(path: path)
++        defer { unlink(path) }
++        Thread.detachNewThread {
++            while true {
++                let client = accept(listener, nil, nil)
++                if client < 0 { return }
++                let channel = FrameChannel(fd: client)
++                _ = try? channel.receive()
++                try? channel.send(Frame(.error, Data("expected a request frame".utf8)))
++            }
++        }
++        let log = Collector(), publisher = try PortPublisher([PublishedPort(hostPort: 0, guestPort: 80)])
++        self.publisher = publisher
++        publisher.start(log: { log.add(Data(($0 + "\n").utf8)) }) { try UnixSocket.connect(path: path) }
++        for _ in 0..<3 {
++            let fd = dial(publisher.published[0].hostPort)
++            XCTAssertNil(readAll(fd))
++            close(fd)
++        }
++        XCTAssertEqual(log.text.split(separator: "\n").count, 1, log.text)
++        XCTAssertTrue(log.text.contains("built again"))
++    }
++
++    func testAPortThatIsTaken() throws {
++        let first = try PortPublisher([PublishedPort(hostPort: 0, guestPort: 80)])
++        let port = first.published[0].hostPort
++        XCTAssertThrowsError(try PortPublisher([PublishedPort(hostPort: 0, guestPort: 1), PublishedPort(hostPort: port, guestPort: 80)])) {
++            XCTAssertEqual(($0 as? UVMError)?.tag, "port-taken")
++            XCTAssertTrue("\($0)".contains("127.0.0.1:\(port)"), "\($0)")
++        }
++        first.start { throw UVMError("none") }
++        first.stop()
++        usleep(600_000)
++        publisher = try PortPublisher([PublishedPort(hostPort: port, guestPort: 80)])
 +    }
 +}
-diff --git a/docs/design.md b/docs/design.md
-index 7ad5d9db..823165ec 100644
---- a/docs/design.md
-+++ b/docs/design.md
-@@ -141,14 +141,17 @@ CMD` and `uvm exec` use it to run commands and stream output. SSH stays availabl
- 
- ```
- uvm run --rm IMAGE -- sw_vers                           # fresh VM, run one command, exit with its status, delete
--uvm run --name dev -v ~/src:src IMAGE                   # keep running until the guest powers off
-+uvm run --name dev -v ~/src:/src -p 8080:80 IMAGE       # keep running until the guest powers off
- uvm exec dev -- xcodebuild -version
- uvm shell dev
- uvm run --graphics IMAGE                                # window instead of headless
- uvm stop dev && uvm rm dev
- ```
- 
--- `-v HOST_DIR:TAG[:ro]` shares a directory with virtio-fs; the guest sees `/Volumes/My Shared Files/TAG`.
-+- `-v HOST_DIR:GUEST_DIR[:ro]` shares a directory with virtio-fs, mounted by uvm through the agent (`mount_virtiofs`) before
-+  the command runs. `-v HOST_DIR:TAG[:ro]` leaves it at `/Volumes/My Shared Files/TAG` (`/Volumes/TAG` on uvm-vmm).
-+- `-p [IP:][HOST_PORT:]GUEST_PORT` publishes a TCP port, on 127.0.0.1 unless an IP is given (docker: every interface). uvm-vmm
-+  only so far: it listens on the host and the agent connects in the guest. `uvm port`, and PORTS in `uvm ps`.
- - `--rm` deletes the instance on every exit path. SIGINT/SIGTERM stop the guest gracefully, force after 30 s
-   (`--stop-timeout`), clean up, and exit 130/143.
- - Exit codes: 0 ok, 1 general, 2 usage, 3 not found, 4 name in use, 75 VM limit.
-diff --git a/docs/uvm-direct-boot.md b/docs/uvm-direct-boot.md
-index 9abfcde7..968f9e81 100644
---- a/docs/uvm-direct-boot.md
-+++ b/docs/uvm-direct-boot.md
-@@ -76,8 +76,9 @@ Backend `vmm` = `uvm backend-vmm run --bundle DIR --control SOCKET` [done for th
- - **Network:** off by default; `uvm run --network` (and images that ask for it) runs the core through `sudo -n` until the
-   root helper of docs/network-helper.md exists; I build that helper after the round trip works (PKG-installed LaunchDaemon,
-   hands back a vmnet fd, VMM runs as the user).
--- **-v DIR:TAG:ro** [done]: a 0600 HFS+ disk made from DIR at start, in a 0700 run folder, attached read-only, deleted when the
--  VM ends; never in the image or the step cache. Read-write shares later.
-+- **-v DIR:GUEST_DIR[:ro]** [done]: the live folder as a virtio-fs device (`SHARES` for uvm-start); uvm mounts it through the agent
-+  once that answers. A tag instead of GUEST_DIR means `/Volumes/TAG`.
-+- **-p** [done]: `PORTS` for uvm-start; exit 15 and a line in vmm.err when a port is taken. No second start then.
- 
- ## push and pull
- 
-diff --git a/scripts/test-cli.sh b/scripts/test-cli.sh
-index 33f0f5f4..6b185271 100755
---- a/scripts/test-cli.sh
-+++ b/scripts/test-cli.sh
-@@ -6,7 +6,7 @@ export UVM_HOME=$(mktemp -d)
- trap 'rm -rf "$UVM_HOME"' EXIT
- fail=0
- check() { if eval "$2" > /dev/null 2>&1; then echo "PASS: $1"; else echo "FAIL: $1"; fail=1; fi; }
--for flag in --env-file --workdir --interactive; do
-+for flag in --env-file --workdir --interactive --publish --volume; do
-   check "run --help lists $flag" '"$uvm" run --help | grep -q -- "$flag"'
- done
- for flag in --env-file --detach --interactive; do
-@@ -39,4 +39,7 @@ check "start refuses a backend that isn't here, before booting" '"$uvm" start st
- check "start --backend overrides the instance's backend" '"$uvm" start --backend other stopped1 2>&1 | grep -q "backend other (have"'
- check "restart of a stopped instance goes to start" '"$uvm" restart stopped1 2>&1 | grep -q "backend none-here (have"'
- check "cp of a folder needs a running instance" '"$uvm" cp "$UVM_HOME" stopped1:/tmp/x 2>&1 | grep -q "not running"'
-+check "port of a stopped instance fails" '"$uvm" port stopped1 2>&1 | grep -q "not running"'
-+check "ps has a PORTS column" '"$uvm" ps | grep -q "PORTS"'
-+check "run -p refuses UDP before pulling" '"$uvm" run -p 53:53/udp example.invalid/x:1; [ $? -eq 2 ]'
- exit $fail
-diff --git a/scripts/test-ports-start.py b/scripts/test-ports-start.py
-new file mode 100755
-index 00000000..5a9b3390
---- /dev/null
-+++ b/scripts/test-ports-start.py
-@@ -0,0 +1,92 @@
-+#!/usr/bin/env python3
-+"""uvm-start for test-ports.sh: the recovery base's agent on this machine is the guest, and this program is the VMM's
-+part: vsock/connect, the published ports (to this machine's own ports, as guest and host are the same) and vmm.err."""
-+import json, os, re, signal, socket, subprocess, sys, threading, time
-+
-+base, vm = sys.argv[1:3]
-+os.chdir(vm)
-+os.makedirs("vsock", exist_ok=True)
-+events = os.fdopen(int(os.environ["EVENTS_FD"]), "w", buffering=1)
-+err = open("vmm.err", "w", buffering=1)
-+
-+
-+def say(event, **more):
-+    events.write(json.dumps({"event": event, "time": time.time(), **more}) + "\n")
-+
-+
-+def pump(a, b):
-+    try:
-+        while data := a.recv(65536):
-+            b.sendall(data)
-+        b.shutdown(socket.SHUT_WR)
-+    except OSError:
-+        pass
-+
-+
-+def join(a, b):
-+    back = threading.Thread(target=pump, args=(b, a), daemon=True)
-+    back.start()
-+    pump(a, b)
-+    back.join()
-+    a.close(), b.close()
-+
-+
-+def serve(listener, connect):
-+    def one(client):
-+        try:
-+            there = connect(client)
-+        except OSError:
-+            return client.close()
-+        join(client, there)
-+    while True:
-+        threading.Thread(target=one, args=(listener.accept()[0],), daemon=True).start()
-+
-+
-+def to_agent(client):
-+    line = b""
-+    while not line.endswith(b"\n"):
-+        line += client.recv(1)
-+    assert line == b"00000003.00001b9e\n", line
-+    there = socket.socket(socket.AF_UNIX)
-+    there.connect("vsock/agent.sock")
-+    return there
-+
-+
-+say("started", pid=os.getpid(), system_id=open("system-id").read().strip())
-+shares = [line for line in os.environ["SHARES"].split("\n") if line]
-+for line in shares:
-+    tag, path = line.split("=", 1)
-+    path = re.sub(":ro$", "", path)
-+    open("/tmp/uvm-share-" + tag, "w").write(path)
-+    open(os.path.join(os.path.dirname(path.rstrip("/")), "shares"), "w").write("\n".join(shares) + "\n")
-+for spec in os.environ["PORTS"].split():
-+    ip, host, guest = re.fullmatch(r"\[?([^]]*)\]?:(\d+):(\d+)", spec).groups()
-+    listener = socket.socket(socket.AF_INET6 if ":" in ip else socket.AF_INET)
-+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-+    try:
-+        listener.bind((ip, int(host)))
-+    except OSError as e:
-+        err.write(f"uvm-vmm: cannot publish port {ip}:{host}: {e.strerror}\n")
-+        say("exited", code=15)
-+        sys.exit(15)
-+    listener.listen()
-+    err.write(f"uvm-vmm: port {ip}:{listener.getsockname()[1]} -> {guest}\n")
-+    threading.Thread(target=serve, args=(listener, lambda _, port=int(guest): socket.create_connection(("127.0.0.1", port))), daemon=True).start()
-+
-+listener = socket.socket(socket.AF_UNIX)
-+listener.bind("vsock/connect")
-+listener.listen()
-+threading.Thread(target=serve, args=(listener, to_agent), daemon=True).start()
-+agent = subprocess.Popen([os.environ["UVM_GUEST_AGENT"], "agent", "--unix", vm + "/vsock/agent.sock", "--ready", vm + "/vsock/00000002.00001b9f", "--no-vsock"])
-+
-+
-+def off(*_):
-+    agent.kill()
-+    say("exited", code=0)
-+    os._exit(0)
-+
-+
-+for s in (signal.SIGTERM, signal.SIGQUIT, signal.SIGINT):
-+    signal.signal(s, off)
-+agent.wait()
-+off()
-diff --git a/scripts/test-ports.sh b/scripts/test-ports.sh
-new file mode 100755
-index 00000000..0448cf4e
---- /dev/null
-+++ b/scripts/test-ports.sh
-@@ -0,0 +1,55 @@
-+#!/bin/bash
-+# `uvm run -p` and `-v` from the command line to the guest's agent, on Linux as root: uvm-start is stood in for by a
-+# program (test-ports-start.py) that runs the recovery base's agent on this machine as "the guest". Needs UVM_GUEST_AGENT.
-+set -u
-+here=$(cd "$(dirname "$0")" && pwd)
-+uvm=${UVM:-$here/../.build/debug/uvm}
-+UVM_HOME=$(mktemp -d /tmp/uvmports.XXXX); W=$(mktemp -d /tmp/uvmw.XXXX)
-+export UVM_HOME UVM_START=$here/test-ports-start.py UVM_WORK_DISK=0
-+fail=0
-+check() { if eval "$2" > "$W/out" 2>&1; then echo "PASS: $1"; else echo "FAIL: $1"; head -c 1500 "$W/out"; fail=1; fi; }
-+end() { for i in a b c d; do "$uvm" rm -f $i; done > /dev/null 2>&1; rm -rf "$UVM_HOME" "$W" /tmp/guest-src /tmp/guest-look; [ -z "${made:-}" ] || rm -f /sbin/mount_virtiofs; }
-+trap end EXIT
-+[ -e /sbin/mount_virtiofs ] || { made=1; printf '#!/bin/sh\n[ -L "$2" ] && exit\nrmdir "$2" && ln -s "$(cat "/tmp/uvm-share-$1")" "$2"\n' > /sbin/mount_virtiofs; chmod 755 /sbin/mount_virtiofs; }
-+image() { # name [image.json's run]
-+	local d="$UVM_HOME/new"; mkdir -p "$d/boot"; : > "$d/disk.img"; echo kc > "$d/boot/boot.kc"; echo uuid > "$d/boot/boot-uuid"
-+	echo '{"arch":"amd64","agent":true,"defaultUser":"root","memorySize":1073741824,"cpuCount":1,
-+	       "base":{"kind":"apple-recovery","sha256":"00","size":1,"recipe":"r","layout":"hfs-kcboot"}}' > "$d/config.json"
-+	"$uvm" import "$d" "$1" > /dev/null || exit 1
-+	rm -rf "$d"
-+}
-+image local/x:1
-+mkdir -p "$W/src" "$W/look"; echo from-host > "$W/src/file"
-+web() { "$uvm" exec -d "$1" -- /bin/sh -c "cd $W/look && exec python3 -m http.server $2 --bind 127.0.0.1"; }
-+fetch() { for _ in $(seq 50); do curl -sf -m 5 "http://$1/hello" && return; sleep 0.1; done; return 1; }
-+echo hello > "$W/look/hello"
-+
-+check "a VM starts with ports and folders" '"$uvm" run -d --name a -p 18080:18081 -p 18082 -v "$W/src:/tmp/guest-src" -v "$W/look:/tmp/guest-look:ro" local/x:1'
-+web a 18081; web a 18082
-+check "the published port answers" 'fetch 127.0.0.1:18080 | grep hello'
-+check "uvm port prints it" '[ "$("$uvm" port a 18081)" = 127.0.0.1:18080 ]'
-+check "a port without a host port gets a free one" 'p=$("$uvm" port a 18082); echo "$p"; [ "${p##*:}" -gt 1023 ] && fetch "$p" | grep hello'
-+check "uvm port lists all" '"$uvm" port a | grep "^18081/tcp -> 127.0.0.1:18080$"'
-+check "uvm port of another port is not found" '"$uvm" port a 1; [ $? -eq 3 ]'
-+check "uvm ps shows the ports" '"$uvm" ps | grep "127.0.0.1:18080->18081/tcp, 127.0.0.1:"'
-+check "the folder is mounted where asked" '[ "$("$uvm" exec a -- cat /tmp/guest-src/file)" = from-host ]'
-+check "the guest writes to it" '"$uvm" exec a -- /bin/sh -c "echo from-guest > /tmp/guest-src/new" && grep from-guest "$W/src/new"'
-+check "the VMM is told which folder is read-only" 'cat "$W/shares"; grep -q "look:ro$" "$W/shares" && ! grep -q "src:ro$" "$W/shares"'
-+check "a port that is taken is named" '! "$uvm" run -d --name b -p 18080:80 local/x:1 2> "$W/err"; cat "$W/err"; grep -q "port-taken: cannot publish port 127.0.0.1:18080" "$W/err"'
-+check "a stopped VM has no ports" '"$uvm" stop a; "$uvm" ps -a | grep "^a " | grep -v "18080"'
-+check "uvm start publishes them again" '"$uvm" start a && [ "$("$uvm" port a 18081)" = 127.0.0.1:18080 ]'
-+"$uvm" rm -f a
-+check "run --rm with a command sees the folder" 'rm -rf /tmp/guest-src; [ "$("$uvm" run --rm -v "$W/src:/tmp/guest-src" local/x:1 -- cat /tmp/guest-src/file)" = from-host ]'
-+check "a missing folder is refused" '"$uvm" run --rm -v "$W/none:/tmp/x" local/x:1; [ $? -eq 3 ]'
-+check "UDP is refused" '"$uvm" run --rm -p 53:53/udp local/x:1 2>&1 | grep "only TCP"'
-+check "0.0.0.0 is passed on" 'rm -rf /tmp/guest-src; "$uvm" run -d --name c -p 0.0.0.0:18090:80 local/x:1 && [ "$("$uvm" port c 80)" = 0.0.0.0:18090 ]'
-+"$uvm" rm -f c
-+python3 - "$UVM_HOME" "$W" <<'P'
-+import glob, json, sys
-+for path in glob.glob(sys.argv[1] + "/images/*/image.json"):
-+    meta = json.load(open(path))
-+    meta["run"] = {"ports": [{"address": "127.0.0.1", "hostPort": 18070, "guestPort": 81}, {"address": "127.0.0.1", "hostPort": 18071, "guestPort": 82}], "shares": []}
-+    json.dump(meta, open(path, "w"))
-+P
-+check "uvm.yaml's ports are used, and -p goes first" '"$uvm" run -d --name d -p 18072:82 local/x:1 && [ "$("$uvm" port d | sort | tr "\n" " ")" = "81/tcp -> 127.0.0.1:18070 82/tcp -> 127.0.0.1:18072 " ]'
-+exit $fail
