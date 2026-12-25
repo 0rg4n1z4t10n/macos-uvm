@@ -126,7 +126,7 @@ static int open_image(NSString *helpers) {
     return unlink(sealed.fileSystemRepresentation);
 }
 
-static void unmount(NSString *at) {
+static void close_image(NSString *at) {
     if (run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", at], NULL)) run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", @"-force", at], NULL);
 }
 
@@ -140,7 +140,7 @@ static bool is_mounted(NSString *at) {
 
 void base_clean(void) {
     for (NSString *n in @[@"uvm-base", @"uvm-safari", @"uvm-own"])
-        if (is_mounted(temporary(n))) unmount(temporary(n));
+        if (is_mounted(temporary(n))) close_image(temporary(n));
     for (NSString *n in @[@"uvm-base", @"uvm-safari", @"uvm-own", @"uvm-layer-1", @"uvm-layer-2"])
         if (!is_mounted(temporary(n))) [NSFileManager.defaultManager removeItemAtPath:temporary(n) error:nil];
     [NSFileManager.defaultManager removeItemAtPath:@FOLDERS error:nil];
@@ -154,7 +154,7 @@ bool new_folder(char *path) {
 
 static NSString *mounted(NSString *image, NSString *name) {
     NSString *at = temporary(name);
-    if (is_mounted(at)) unmount(at);
+    if (is_mounted(at)) close_image(at);
     [NSFileManager.defaultManager createDirectoryAtPath:at withIntermediateDirectories:YES attributes:nil error:nil];
     if (run_tool(@[@"/usr/bin/hdiutil", @"attach", @"-quiet", @"-nobrowse", @"-noverify", @"-readonly", @"-mountpoint", at, in_cache(image)], NULL))
         return fprintf(stderr, "error: %s can't be opened\n", image.UTF8String), nil;
@@ -169,7 +169,7 @@ static int make_safari(NSString *helpers) {
     NSString *spec = write_file(@"safari-spec.txt", [[NSString stringWithFormat:@"volume\tsafari\nowner\troot\ntree\t%@\t/\tall\ndrop\t/.fseventsd\n"
                                                          "file\t%@/uvm-window\t/uvm-window\t755\n", at, helpers] dataUsingEncoding:NSUTF8StringEncoding]);
     int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, in_cache(@"safari.img")], &made);
-    unmount(at);
+    close_image(at);
     if (!bad) printf("safari %s", made.UTF8String);
     return bad;
 }
@@ -200,7 +200,7 @@ int base_prepare(NSString *helpers) {
     if (!at || make_safari(helpers)) return -1;
     [spec_of(at, helpers) writeToFile:spec atomically:YES encoding:NSUTF8StringEncoding error:nil];
     int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, disk], &made);
-    unmount(at);
+    close_image(at);
     NSDictionary *facts = made ? [NSJSONSerialization JSONObjectWithData:[made dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil] : nil;
     if (bad || !facts[@"volume"]) return fprintf(stderr, "error: the base disk couldn't be made\n"), -1;
     printf("base %s", made.UTF8String);
