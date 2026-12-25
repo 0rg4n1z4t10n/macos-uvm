@@ -1,6 +1,4 @@
 until uvm-window --ready
-date; ls -ld /System/Library/BaseSystem /System/Installation /private/var/db/os_variant*; sysctl kern.osvariant_status; uvm-where --run /Volumes/layer-1/bin/uvm-draw settle; date
-uvm-remote 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMLbX6/YFC10rb+chUPq0CfEEqzHklSRnNPiMUGryLED uvm-remote' < /dev/null; echo status $?; ls -l /private/var/run/uvm-remote.seed
-uvm-where --run /Volumes/layer-1/bin/uvm-draw tabs-dark
-uvm-where --run /Volumes/layer-1/bin/uvm-draw tabs
+uvm-draw options 0x80000000 0x80000030; date
+uvm-draw look
 uvm-draw call SLSSetAppearanceThemeLegacy -1 1; uvm-draw look; uvm-draw call SLSGetAppearanceThemeLegacy -1 0

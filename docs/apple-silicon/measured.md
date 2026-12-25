@@ -84,6 +84,20 @@ of our tool, five starts each, no network and no real disk.
 - **The start with every device of Apple's tree panicked** in the driver of the PCI bus's interrupts. That start had no PCI bus from us, so
   the test was wrong, not the tree. The whole tree must always come with our bus.
 
+## Boot tests 0.0.12 and 0.0.13
+
+On the same M5 Max, 2026-12-25, each start opening Terminal. Seconds from the VM's start.
+
+| | 0.0.12, usual | Window server 5 s later | Dark look asked for | 0.0.13, usual | 0.0.13, card in a process of its own |
+|---|---|---|---|---|---|
+| The window server is up | 1.2 | 6.2 | 1.3 | 1.5 | 1.2 |
+| Terminal's first window | | | | 3.1 | 3.1 |
+| The first real picture | 31.2 | 36.7 | 31.4 | 31.3 | 31.8 |
+| The title bar | See-through | See-through | See-through | See-through | Blurred, without its color |
+
+- **The picture comes 30 s after the window server's start, whatever the age of the VM.** The same under emulation on a GitHub Mac, there about 35 s after it takes connections.
+- **Cmd+T ends Terminal** in `CA::Layer::set_sublayers`, called while AppKit builds the tab bar.
+
 ## The real base, under emulation only
 
 Apple's recovery system 27.3.1 as the base, on GitHub's Macs under QEMU, where times mean nothing. It answers commands with the base mapped

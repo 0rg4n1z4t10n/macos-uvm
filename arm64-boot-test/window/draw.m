@@ -303,6 +303,19 @@ static void settle(void) {
     printf("the window server got the settings of the user after %.0f ms\n", now() - t);
 }
 
+/* One option of the window server's debugging after the other. One of them drops the pictures that it still counts as under way. */
+static void options(uint32_t from, uint32_t to) {
+    int (*set)(uint32_t) = dlsym(dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_NOW), "SLSSetDebugOptions");
+    int (*me)(void) = dlsym(RTLD_DEFAULT, "SLSMainConnectionID");
+    if (!me || !set) return (void)puts("SLSSetDebugOptions isn't there");
+    me();
+    for (uint32_t n = from; n <= to; n++) {
+        printf("%.0f option %#x answered %d\n", now(), n, set(n));
+        fflush(stdout);
+        usleep(300000);
+    }
+}
+
 /* Two windows as tabs of one, as Terminal makes them for Cmd+T. */
 static void tabs(bool dark) {
     NSApplication *app = NSApplication.sharedApplication;
@@ -329,6 +342,7 @@ static void devices(void) {
 }
 
 int main(int argc, char **argv) {
+    if (argc == 4 && !strcmp(argv[1], "options")) return options((uint32_t)strtoul(argv[2], NULL, 0), (uint32_t)strtoul(argv[3], NULL, 0)), 0;
     if (argc >= 5 && !strcmp(argv[1], "call")) return call(argv[2], atoi(argv[3]), atoi(argv[4])), 0;
     for (int i = 1; i < argc; i++) {
         if (argv[i][0] == '-') { i++; continue; } /* a setting for this program alone, such as -AppleInterfaceStyle Dark */

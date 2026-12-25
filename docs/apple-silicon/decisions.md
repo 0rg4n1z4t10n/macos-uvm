@@ -150,16 +150,33 @@ again with new values, so the ten waits stay.
 | Only the arm64e files of the cache, without `.map` and `.symbols` | The rest is for Intel programs and debuggers | Written, not run yet |
 | Safari and the full system's other WebKit files in one volume on `/System/Volumes/Preboot/Cryptexes`, with links to it in the base | The same paths as on a normal Mac, which sandbox profiles and `dyld` name. The base gets an empty folder and two links | hostfs makes both volumes as wanted, on Linux |
 | A disk's list of trusted programs lies beside it (`DISK.trust`), and `uvm-start` adds it to the kernel's | Apple signs these programs through a list, not each by itself. A VM without that disk doesn't trust them | Written, not run yet |
-| The graphics card says it can do feature level 2 (`deviceFeatureLevel`), not the newest | At the newest level macOS 27's driver asks for a memory space that Apple's framework refuses to a process like ours ("Task size too large"). Every drawing command after it fails, and all windows are black. Levels 1 and 2 draw, 0 (the newest), 3 and 4 don't. The newest level also draws with the card in a process of its own (`enableProcessIsolation`); that is the way to it if level 2 ever lacks something. `UVM_GFX="NAME=VALUE,..."` sets either | Under emulation on macOS 26: a red window is red, all 60,000 points. On a real Mac: in boot test 0.0.10 |
+| The graphics card runs in a process of its own (`enableProcessIsolation`) at its newest level (`deviceFeatureLevel=0`) | Only there are blurred parts of windows drawn: with the card in our process at level 1, title bars were see-through. At the newest level macOS 27's driver asks for a memory space that Apple's framework refuses to a process like ours ("Task size too large"), and every drawing command fails; Apple's own process for the card may have it. Level 2 crashed our process on a real Mac, level 1 didn't. `UVM_GFX="NAME=VALUE,..."` sets either, and "Terminal, graphics card in the VM's own process" is the older way | On a real Mac in boot test 0.0.13. The usual way from 0.0.14 |
 | The window server's own messages go to `/private/tmp/window-server` (`OS_ACTIVITY_DT_MODE`) | The base has no `logd`, so whatever the window server says to the log was lost | In boot test 0.0.10 |
 | Our process says from where it is ended (`atexit` and crash signals, only with the card) | Apple's framework runs inside it. Under emulation the process once ended with a clean exit that nothing of ours asked for | In boot test 0.0.10 |
 | `has-xart` and `ean-storage-present` are taken out of the device tree. `+key-storage` keeps them | They promise a storage for keys that this machine doesn't have. The key store's driver waits for it without end, `containermanagerd` waits for the driver, and each app in a sandbox (Web Browser, Safari) for that | In boot test 0.0.10, with and without |
 | The guest's pointer becomes the Mac's own cursor over the window, and its place is counted from where the window really is | Two pointers showed. The Mac keeps windows below its menu bar, so a window can be lower than in the guest | In boot test 0.0.12 |
 | A window that turns black keeps its last good picture for up to 3 s | The guest's window server draws a window black while it closes | In boot test 0.0.12 |
-| The program with the windows ends with the guest app's last window | A Dock icon that opens nothing is worse than none, until a click on it can ask the guest for a new window | In boot test 0.0.12 |
+| The Mac's program stays in the Dock for as long as the guest's app runs. A click on its icon asks the app for a window, Quit asks the app to quit, a second Quit after 3 s ends the VM | Pedro's rule: "we shouldn't change any application behavior". The app decides whether it ends with its last window | On a real Mac in 0.0.13. The guest refuses the event for the click with error -600, so the request falls back to Cmd+N |
+| The name in the Dock comes from a small app folder beside the disks, such as `Terminal.app`, with a copy of our program | The Dock reads the name from the folder of the running program, and setting it later has no effect | On a real Mac in 0.0.13 |
 | Name and icon in the Dock come from the app in the guest at run time | Apple's icons don't go into our app | In boot test 0.0.12 |
 | `uvm.late=1` starts launchd's jobs 5 s later | Only to find out whether the window server starts before the graphics card is ready. Its code waits up to 30 s for one, as long as each window stayed black in 0.0.11 | In boot test 0.0.12, as an extra entry |
 | The key store's driver isn't changed yet | Without the endless wait for its storage it gets ready, but process 1 then waits for ever in `AppleImage4`. With no storage device at all the VM starts and the key store still gives no answer | Under emulation |
+
+## Remote session
+
+For trying things in the test VM on Pedro's Mac without a new build for each question. Only in the test app, never in uvm.
+
+| Choice | Why | State |
+|---|---|---|
+| Off until its button is pressed, and a red line in the window while it is open | Nobody should be able to reach a machine by surprise | Built |
+| The user's own Cloudflare tunnel under a new DNS name, `cloudflared` as the app's child | No port has to be opened, and the free plan is enough. Cloudflare's quick tunnels need no account but aren't reachable from the machine that works on this | Built; the set-up isn't tried yet |
+| `cloudflared` is downloaded at the set-up, a fixed version with a fixed checksum | 20 MB that no other test needs | Built |
+| The certificate of the sign-in is deleted after the set-up | It could change every DNS entry of the domain. The tunnel's own credentials can only run this tunnel | Built |
+| No `--overwrite-dns`, and the name that Cloudflare says it made is compared with the wanted one | An entry that exists stays as it is. With another domain picked at the sign-in, `cloudflared` makes `NAME.THAT-DOMAIN` | Built |
+| The tunnel ends at a port of `127.0.0.1` from which each connection goes to a program of its own in the VM, through the agent's vsock channel | The VM has no network, and no way leads from there to the Mac's files or shell | Checked on Linux with the real agent |
+| Our own SSH server, 200 lines of Go (`guest/remote`), and not recovery's `sshd` | Apple's needs keys and settings on a disk, a user database and launchd. Ours takes one key, runs commands and refuses passwords and forwarding | Its tests run on Linux |
+| `cloudflared` runs under a shell that ends it when a pipe from our program closes | So it also ends when our program is killed | Checked on Linux |
+| Other starts only from a fixed list (`remote_starts`) | The other end can't choose what runs on the Mac | Built |
 
 ## Still to separate
 

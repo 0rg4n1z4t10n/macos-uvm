@@ -1,6 +1,6 @@
 printf "%s\n" "#!/bin/bash" "[ -s /tmp/named ] || atos -p \$1 -f /tmp/starts | paste -d\" \" /tmp/starts - > /tmp/named" "grep -F -- \"\$2\" /tmp/named" > /tmp/names.sh; chmod +x /tmp/names.sh
 clang -O1 -Wall -o /tmp/xref rig/xref.c && codesign -s - -f /tmp/xref 2> /dev/null
 S=/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight
-/tmp/xref $S 4 "!config_for_first_boot(+1880" "!SLSGetAppearanceThemeLegacy" "!SLSSetAppearanceThemeLegacy" "!_XSetAppearanceThemeLegacy" "=perform_deferred_configuration" "!wait_for_user_home_dir" 2>&1 | cut -c1-200 | head -260
-/tmp/xref /System/Library/Frameworks/AppKit.framework/Versions/C/AppKit 4 "=SLSGetAppearanceThemeLegacy" 2>&1 | cut -c1-200 | head -60
-/tmp/xref /usr/lib/system/libsystem_darwin.dylib 4 "!os_variant_is_basesystem" "!_check_base_system" 2>&1 | cut -c1-200 | head -60
+/tmp/xref $S 4 "!set_debug_options(+700" "!set_debug_options(+1100" "!WSDisplayPresentDebug" "!display_present_clear_all" "!display_present_clear_console_presents" "=WSDisplayPresentDebug" 2>&1 | cut -c1-200 | head -260
+/tmp/xref $S 4 "!WSInitialize+8700" "!SLSSetDebugOptions" "!SLSSetDebugOptionsWithData" "=set_debug_options" "=SLSSetDebugOptions" 2>&1 | cut -c1-200 | head -200
+/tmp/xref $S 4 "!invocation function for block in display_present_skipped_present_check" "!display_present_register" "=display_present_handler" "!UpdateDisplays(CGXConnection*+18900" 2>&1 | cut -c1-200 | grep -v "__func<" | head -200

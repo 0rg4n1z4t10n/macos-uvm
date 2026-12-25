@@ -155,7 +155,7 @@ int remote_open(const char *dir, NSString *key) {
     fcntl(hold[1], F_SETFD, FD_CLOEXEC);
     posix_spawn_file_actions_init(&fa);
     posix_spawn_file_actions_adddup2(&fa, hold[0], 0);
-    char *argv[] = {"/bin/sh", "-c", "\"$0\" \"$@\" & p=$!; read x; kill $p; wait $p", (char *)mine(@"cloudflared").fileSystemRepresentation, "tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:0", "--loglevel", "warn",
+    char *argv[] = {"/bin/sh", "-c", "\"$0\" \"$@\" & p=$!; read x; kill $p; wait $p", (char *)mine(@"cloudflared").fileSystemRepresentation, "tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:0", "--loglevel", "warn", "--grace-period", "1s",
                     "--config", (char *)mine(@"tunnel.yml").fileSystemRepresentation, "run", NULL};
     int failed = posix_spawn(&tunnel_pid, argv[0], &fa, NULL, argv, environ);
     posix_spawn_file_actions_destroy(&fa);
@@ -167,8 +167,12 @@ int remote_open(const char *dir, NSString *key) {
 }
 
 void remote_close(void) {
-    if (tunnel_pid > 0) close(held), waitpid(tunnel_pid, NULL, 0), printf("the remote session is closed\n");
-    tunnel_pid = 0;
-    if (listener >= 0) close(listener);
-    listener = -1;
+    static dispatch_once_t once;
+    if (tunnel_pid <= 0) return;
+    dispatch_once(&once, ^{
+        close(listener);
+        close(held);
+        waitpid(tunnel_pid, NULL, 0);
+        printf("the remote session is closed\n");
+    });
 }
