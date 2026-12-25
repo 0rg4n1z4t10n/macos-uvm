@@ -221,4 +221,5 @@ def main(hostfs):
     shutil.rmtree(work)
 
 
-main(os.path.abspath(sys.argv[1]))
+if __name__ == "__main__":
+    main(os.path.abspath(sys.argv[1]))

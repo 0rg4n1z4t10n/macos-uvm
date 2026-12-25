@@ -19,7 +19,8 @@
  *   link GUEST_FILE TARGET
  *   drop GUEST_PATH
  *   skip HOST_FOLDER                  trees taken from here on leave it out (a firmlink, which leads to another volume)
- *   ours                              from here on nothing counts as macOS's in "system", the hash of what macOS gave
+ *   ours                              from here on nothing counts as macOS's in "system", the hash of what macOS gave,
+ *                                     and a map holds the contents of files up to 8 MB itself
  *   owner root                        from here on everything taken belongs to root, for a source mounted without owners
  *
  * The disk has one HFS+ volume, which macOS's kernel can start from and which is simple enough to be
@@ -691,6 +692,17 @@ end:
 	return done;
 }
 
+/* Ours are few and small, and may be gone or another version when the disk is used. */
+#define OWN_MAX (8u << 20)
+static void keep_contents(struct item *i, const char *path)
+{
+	int fd = open(path, O_RDONLY);
+	i->tail = need(malloc(i->size + 1));
+	if (fd < 0 || !read_at(fd, i->tail, i->size, 0))
+		die("%s can't be read", path);
+	close(fd);
+}
+
 static void read_spec(const char *path)
 {
 	FILE *f = fopen(path, "r");
@@ -740,7 +752,10 @@ static void read_spec(const char *path)
 			i->uid = i->gid = 0;
 			if (mode)
 				i->mode = S_IFREG | mode;
-			i->host = need(realpath(a, NULL));
+			if (ours && i->size <= OWN_MAX)
+				keep_contents(i, a);
+			else
+				i->host = need(realpath(a, NULL));
 		} else if (!strcmp(what, "dir"))
 			at_path(a, S_IFDIR | 0755)->mode = S_IFDIR | (mode ? mode : 0755);
 		else if (!strcmp(what, "link"))

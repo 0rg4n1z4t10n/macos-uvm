@@ -24,11 +24,12 @@ Pedro's two modes, beside today's recovery image from Apple:
 
   On a second Mac, in turns with recovery (51729689984-hostbase, 016.log and 019.log): host's files 2.06, 1.93, 2.21, 2.44, 2.10 s, recovery 1.75, 1.97 s. The first runs,
   with neither, took 8.30 and 6.79 s against 2.94 and 3.75 (010.log), on a slower Mac and with older settings.
-- **Open: programs that the kernel ends in the first second or two.** With the signature in two parts, commands may come before the kernel has the whole of it: after
-  0.2 to 0.3 s with recovery's cache, 0.5 to 1.6 s with the host's **[M]** (021.log, 022.log). A hardened program that uses a page without a hash in that time is killed.
-  Once in four starts of 019 `mount` printed nothing, probably for that reason **[E]**. Holding commands back until then (`uvm.hold=1`) makes the first one come after 4.6 and
-  4.7 s, and the signature in one part after 3.2 to 3.6 s. So the VMM now lets such programs go on (`keep_programs` in `kcboot.c`; `UVM_VMM_KILL_UNSIGNED=1` or
-  `UVM_VMM_SECURE=1` gives macOS's own rule back). Script 024 tests it.
+- **Programs that the kernel ends in the first second or two.** With the signature in two parts, commands may come before the kernel has the whole of it: after
+  0.2 to 0.3 s with recovery's cache, 0.5 to 1.6 s with the host's **[M]** (021.log, 022.log). A hardened program that uses a page without a hash in that time is killed;
+  with recovery's base it was 19 of 33 programs started at once, in 3 of 3 starts **[M]** (51727728503-live, 230.log). The VMM lets such programs go on (`keep_programs` in
+  `kcboot.c`; `UVM_VMM_KILL_UNSIGNED=1` or `UVM_VMM_SECURE=1` gives macOS's own rule back). With 30 to 32 programs in turn none was killed in 5 starts, and one in each of 4
+  starts with macOS's rule, live and recovery alike **[M]** (51739363921-hostbase, 024.log). Script 026 repeats it with the harder test. Rejected: holding commands back
+  until then (`uvm.hold=1`), as the first one comes after 4.6 and 4.7 s, and the signature in one part, 3.2 to 3.6 s.
 - **Why it was slower:** the host's library cache is six times recovery's and has seven files with other names (`dyld_shared_cache_x86_64h`), which process 1
   didn't know. It now hands over all their signatures beside the start (`vmm/guest/pid1.c`), and `vmm/guest/warm/24H241-host.txt` lists the 8.3 MB that the first
   command needs. Another build of macOS needs a list of its own (`vmm/ci/warmlist.sh BASE LIST`, one start); without one a start takes longer, nothing else.
@@ -99,7 +100,8 @@ the old one without reading the cache. That and the list to read ahead took the 
 
 It happens once for each version of macOS. One mistake on the way: the Data volume has the same device number as the system volume, so a version that
 compared only that listed the users' folders too and stopped with "too many files" (013). `hostfs` compares the file system's ID, and stays out of
-`/System/Volumes`. A map never holds file contents.
+`/System/Volumes`. A map holds no contents of macOS's files but the changed pages of the library cache; our own programs and lists, up to 8 MB each, are in it, so a
+VM doesn't need them on the host any more, and an upgrade of uvm can't break a base that is in use.
 
 ## Commands
 
@@ -112,7 +114,10 @@ compared only that listed the users' folders too and stopped with "too many file
     vmm/hostbase/hostbase.sh stop VMDIR
 
 - `small`: command line tools, their libraries and what those read. `full`: all of the system volume, which has what recovery lacks (zsh, git's
-  stub, the Simulator's services). None of it is started: process 1 is ours, as with the recovery base.
+  stub, the Simulator's services). None of it is started: process 1 is ours, as with the recovery base, and
+  if it becomes Apple's launchd (`kill -USR1 1`), that finds only our three jobs. Apple's job files are in `/System/Library/LaunchDaemons.uvm-disabled` and
+  `LaunchAgents.uvm-disabled`, and launchd's own list of jobs (`xpc/launchd.plist`) is a copy without them (`jobs()` in `base-spec.sh`, for all three kinds of base). An
+  image that needs one of Apple's services names it (`services:`). Not tried on a Mac yet with the host's files (026).
 - **Nothing on the Mac changes.** Maps go to `~/Library/Caches/macos-uvm/host` (uvm: its own cache folder).
 - Names outside ASCII are left out for now, and counted: 18 of 291,577. So are 85 files that not every user may read.
 
@@ -269,5 +274,7 @@ Scripts are in `vmm/hostbase/live`; a push to `vmm/hostbase/ci/session-on` start
 | 017, 020 | uvm with `from: host`: build, push to a registry on the Mac itself, pull, run | done but for the refusal of copies |
 | 018 | The base disk with and without hashes | done |
 | 021, 022 | Programs that end early while the signature is incomplete | done |
-| 024, 025 | The VMM's change for that, and all of uvm again | next |
+| 024 | The VMM's change for that | done |
+| 025 | All of uvm again | next |
+| 026 | None of Apple's jobs in the host's bases, the hand-over to launchd, 40 programs at once | next |
 | 001 | What an Intel Mac has. No VM | waiting |

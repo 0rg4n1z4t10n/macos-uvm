@@ -28,8 +28,9 @@ field() { sed -n "s/.*\"$1\" *: *\"\{0,1\}\([^\",}]*\).*/\1/p" "$2" | head -1; }
 make_base() { # KIND WHAT DIR
   local new=$3.new t0=$SECONDS
   rm -rf "$new"; mkdir -p "$new"
-  "$here/base-spec.sh" "$2" > "$new/spec"
+  WORK=$new/work "$here/base-spec.sh" "$2" > "$new/spec"
   "$hostfs" map "$new/spec" "$new/disk.map" > "$new/disk.json"
+  rm -rf "$new/work"
   if [ "$1" = image ]; then
     "$hostfs" copy "$new/disk.map" "$new/disk.img" "$new/sources.sha256"
     shasum -a 256 "$kernel" >> "$new/sources.sha256"
@@ -47,10 +48,19 @@ make_base() { # KIND WHAT DIR
   echo "$3 made in $((SECONDS - t0)) s: $(tail -1 "$3/image.json")"
 }
 
+# All that decides what a map holds, but for the host's own files, which hostfs and the VMM check.
+inputs() {
+  local guest=${GUEST:-$here/../guest/build}
+  echo "$1 $CACHE_HASHES $kernel ${ROOT:-} ${LIBNETWORK:-}"
+  cat "$here/base-spec.sh" "$here"/../recovery/{com.github.uvm.*.plist,datavolume.sh,rc.cdrom.sh} "$here"/../guest/warm/*.txt \
+    "$hostfs" "$guest"/{uvm-*,lookup} ${WARM:+"$WARM"} ${EXTRA:+"$EXTRA"} 2> /dev/null || true
+  [ -z "${EXTRA:-}" ] || awk -F '\t' '$1 == "file" {print $2}' "$EXTRA" | tr '\n' '\0' | xargs -0 cat 2> /dev/null || true
+}
+
 # The kept map for this macOS and these guest programs, made if it isn't there: sets base.
 mapped() {
   local what=${1:-${FILES:-full}}
-  base=$CACHE/$(sw_vers -buildVersion)-$("$here/base-spec.sh" "$what" | cat - <(echo "$CACHE_HASHES $kernel") "$hostfs" "${GUEST:-$here/../guest/build}"/uvm-* ${WARM:+"$WARM"} 2> /dev/null | shasum | cut -c1-12)
+  base=$CACHE/$(sw_vers -buildVersion)-$(inputs "$what" | shasum | cut -c1-12)
   mkdir -p "$CACHE"
   [ -f "$base/image.json" ] || make_base map "$what" "$base" >&2
 }
