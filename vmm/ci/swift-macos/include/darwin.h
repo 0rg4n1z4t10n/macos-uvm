@@ -60,5 +60,6 @@
 #include <unistd.h>
 #include <util.h>
 #include <uvm_http.h>
+#include <uvm_keychain.h>
 #include <wchar.h>
 #include <xlocale.h>

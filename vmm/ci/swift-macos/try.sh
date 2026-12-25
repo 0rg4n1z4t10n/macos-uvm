@@ -22,7 +22,8 @@ get foundation https://github.com/swiftlang/swift-foundation swift-6.0.3-RELEASE
 zig=$(python3 -c 'import os, ziglang; print(os.path.dirname(ziglang.__file__))')/lib/libc/include/any-macos-any
 mkdir -p sdk/usr/lib modules
 rm -rf sdk/usr/include && cp -R "$zig" sdk/usr/include && cp -R "$here/include/." sdk/usr/include/
-swiftc=(swiftc -target "$arch-apple-macosx14.0" -sdk "$work/sdk" -resource-dir "$work/lib/swift" -I modules -I maps -I foundation/Sources/_FoundationCShims/include -swift-version 5 -O -wmo -parse-as-library -disable-bridging-pch)
+swiftc=(swiftc -target "$arch-apple-macosx14.0" -sdk "$work/sdk" -resource-dir "$work/lib/swift" -I modules -I maps -I foundation/Sources/_FoundationCShims/include -swift-version 5 -O -wmo -disable-bridging-pch)
+cc=(python3 -m ziglang cc -target "$arch-macos.14.0" -O2)
 mkdir -p maps/CYaml && echo "module CYaml { header \"$work/yams/Sources/CYaml/include/CYaml.h\" header \"$work/yams/Sources/CYaml/include/yaml.h\" export * }" > maps/CYaml/module.modulemap
 for map in CUVMShims:uvm/Sources/CUVMShims; do
   mkdir -p "maps/${map%%:*}"
@@ -36,7 +37,7 @@ module() { # NAME FLAGS... -- FILES: compile a module, say how many errors
   stamp=$( (cat "flat/$name"/*.swift; echo "${flags[*]} ${swiftc[*]}"; [ "$name" = Darwin ] && cat sdk/usr/include/{module.modulemap,darwin.h,darwin_shims.h}; cat modules/Darwin.stamp 2> /dev/null) | sha256sum)
   [ "$stamp" != "$(cat "modules/$name.stamp" 2> /dev/null)" ] || { echo "$name: as before"; return; }
   rm -f "modules/$name.stamp"
-  "${swiftc[@]}" "${flags[@]}" -module-name "$name" -emit-module -emit-module-path "modules/$name.swiftmodule" -c "flat/$name"/*.swift -o "$name.o" > "$out/$name.txt" 2>&1
+  "${swiftc[@]}" $([ -e "flat/$name/main.swift" ] || echo -parse-as-library) "${flags[@]}" -module-name "$name" -emit-module -emit-module-path "modules/$name.swiftmodule" -c "flat/$name"/*.swift -o "$name.o" > "$out/$name.txt" 2>&1
   local code=$?
   [ $code != 0 ] || echo "$stamp" > "modules/$name.stamp"
   echo "$name: exit $code, $(grep -c ': error:' "$out/$name.txt") errors, $((SECONDS - t)) s"
@@ -55,8 +56,9 @@ module FoundationEssentials -package-name foundation "${flags[@]}" -disable-avai
   -- foundation/Sources/FoundationEssentials
 module Foundation -- "$here/foundation"
 module Crypto -- "$here/crypto"
+module Security -- "$here/security"
 tree=$(git -C "$here" rev-parse --show-toplevel) uvm=$(cat "$here/uvm")
-git -C "$tree" fetch -q --depth 1 origin "$uvm" && rm -rf uvm && mkdir uvm && git -C "$tree" archive "$uvm" Sources Package.resolved | tar -xf - -C uvm
+git -C "$tree" fetch -q --depth 1 origin "$uvm" && rm -rf uvm && mkdir uvm && git -C "$tree" archive "$uvm" Sources Resources vmm/launcher Package.resolved | tar -xf - -C uvm
 pin() { python3 -c 'import json, sys; print(next(p["state"]["version"] for p in json.load(open("uvm/Package.resolved"))["pins"] if p["identity"] == sys.argv[1]))' "$1"; }
 get yams https://github.com/jpsim/Yams "$(pin yams)"
 get arguments https://github.com/apple/swift-argument-parser "$(pin swift-argument-parser)"
@@ -67,3 +69,27 @@ module ArgumentParser -package-name arguments -- arguments/Sources/ArgumentParse
 SHOW=100
 sed -i -E 's/\((\w+) as NSString\)\.expandingTildeInPath/\1.withHomeForTilde/' uvm/Sources/UVMCore/*.swift
 module UVMCore -- uvm/Sources/UVMCore
+
+mkdir -p c && rm -f c/*.o
+i=0
+for f in foundation/Sources/_FoundationCShims/*.c yams/Sources/CYaml/src/*.c uvm/Sources/CUVMShims/*.c "$here"/system/system.m; do
+  i=$((i + 1))
+  "${cc[@]}" -w -fobjc-arc -DYAML_DECLARE_STATIC -Ifoundation/Sources/_FoundationCShims/include -Iyams/Sources/CYaml/include -Iuvm/Sources/CUVMShims/include -I"$here/include" -c "$f" -o "c/$i.o" || exit 0
+done
+echo '.section __TEXT,__info_plist
+.incbin "uvm/Resources/Info.plist"' > c/plist.s
+program() { # NAME MODULE FILE...: link a program with uvm's core and what that needs
+  local name=$1 main=$2; shift 2
+  python3 "$here/stubs.py" stubs "$main.o" ./*.o c/*.o
+  "${cc[@]}" -o "$name" "$main.o" "$@" -Lstubs -Fstubs -Llib/swift/macosx -Wl,-dead_strip -lswiftCore -lswift_Concurrency -lswift_StringProcessing -framework Foundation -framework CoreFoundation -framework Security -lcompression -lobjc > "$out/link-$name.txt" 2>&1
+  echo "link $name: exit $?"; sort -u "$out/link-$name.txt" | cut -c1-200 | head -50; ls -l "$name"
+}
+core=(UVMCore.o Yams.o Crypto.o Security.o Foundation.o FoundationEssentials.o OrderedCollections.o _RopeModule.o InternalCollectionsUtilities.o os.o Darwin.o c/*.o)
+module uvm_agent -- uvm/Sources/uvm-agent
+program uvm-agent uvm_agent "${core[@]}"
+module uvm_vmm -- uvm/vmm/launcher
+program uvm-vmm uvm_vmm "${core[@]}"
+module UVMVirtualization -- uvm/Sources/UVMVirtualization
+module uvm -- uvm/Sources/uvm
+"${cc[@]}" -c c/plist.s -o c/plist.o
+program uvm uvm UVMVirtualization.o ArgumentParser.o ArgumentParserToolInfo.o "${core[@]}" c/plist.o

@@ -8,3 +8,4 @@ module MachO [system] {
   explicit module dyld { header "mach-o/dyld.h" export * }
   export *
 }
+module Compression [system] { header "compression.h" export * }
