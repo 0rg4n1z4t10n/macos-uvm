@@ -1,1 +1,1 @@
-first=121  setup=""  # macOS 15: SECURE with NETKEY (web answer) and a vmcall from a program in SECURE and default starts
+first=121  setup=""  # macOS 15 (with 123 on kboot2): SECURE with NETKEY (web answer) and a vmcall from a program in SECURE and default starts
