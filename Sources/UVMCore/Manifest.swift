@@ -6,7 +6,7 @@ import Yams
 /// ```yaml
 /// apiVersion: uvm/v1alpha1   # optional
 /// kind: Image                # optional
-/// from: ipsw:latest          # or ipsw:<url|path>, disk:<bundle dir>, recovery[:<macOS version>][@sha256:<hex>], or an image reference
+/// from: ipsw:latest          # or ipsw:<url|path>, disk:<bundle dir>, recovery[:<macOS version>][@sha256:<hex>], host[:full|:small], or an image reference
 /// cpus: 4
 /// memory: 8GiB
 /// disk: 80GiB
@@ -46,6 +46,8 @@ public struct BuildManifest: Equatable, Sendable {
         /// macOS recovery (Intel), fetched by this Mac from Apple; `disk` sizes the data disk,
         /// the only disk that is kept and pushed.
         case recovery(version: String?, sha256: String?)
+        /// This Mac's own macOS (Intel): "full", all of its system volume, or "small", the command line tools.
+        case host(selection: String)
     }
 
     public struct User: Equatable, Sendable {
@@ -171,6 +173,10 @@ public struct BuildManifest: Equatable, Sendable {
         }
         let known: Set<String> = ["apiVersion", "kind", "from", "cpus", "memory", "disk", "display", "user",
                                   "env", "labels", "provision", "metadata", "sip", "recovery", "layer", "code-signing-checks", "secure", "ports", "volumes"]
+        let from = root["from"].map { "\($0)" } ?? ""
+        if from == "host" || from.hasPrefix("host:"), root["services"] != nil || (root["layer"] as? [String: Any])?["services"] != nil {
+            throw UVMError.usage("services: doesn't work with from: host yet, because macOS's launchd can't take over in such a VM; use from: recovery")
+        }
         if let unknown = root.keys.first(where: { !known.contains($0) }) {
             throw UVMError.usage("unknown manifest key '\(unknown)'")
         }
@@ -204,6 +210,12 @@ public struct BuildManifest: Equatable, Sendable {
             }
             let version = rest.hasPrefix(":") ? String(rest.dropFirst()) : nil
             source = .recovery(version: version?.isEmpty == true ? nil : version, sha256: sha)
+        } else if fromText == "host" || fromText.hasPrefix("host:") {
+            let selection = fromText == "host" ? "full" : String(fromText.dropFirst("host:".count))
+            guard ["full", "small"].contains(selection) else {
+                throw UVMError.usage("from: host takes full (all of this Mac's macOS) or small (its command line tools)")
+            }
+            source = .host(selection: selection)
         } else {
             source = .image(try ImageReference(parsing: fromText))
         }
@@ -248,7 +260,10 @@ public struct BuildManifest: Equatable, Sendable {
             manifest.recoveryScript = list.map { "\($0)" }
         }
         if let layer = root["layer"] {
-            guard case .recovery = source else { throw UVMError.usage("layer: is for images built from recovery") }
+            switch source {
+            case .recovery, .host: break
+            default: throw UVMError.usage("layer: is for images built from recovery or host")
+            }
             manifest.layer = try Layer.parse(layer)
         }
         manifest.env = try stringMap(root["env"], "env")

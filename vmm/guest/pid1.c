@@ -17,6 +17,7 @@
 #define INIT "/usr/local/uvm/uvm-init"
 #define WARM "/usr/local/uvm/warm"
 #define HELPERS 3
+#define SIGNERS 3
 static int helpers = HELPERS;
 #define LAUNCHD "/sbin/launchd.apple"
 #define FORCE_CUSTOMER_CACHE 1ull
@@ -157,17 +158,33 @@ static void warm(int which, int names, int more)
 	}
 }
 
+/* File N of the library cache: recovery has two, a whole macOS seven, named for processors since Haswell. */
+static const char *cache(int n)
+{
+	static char path[] = CACHE "h.00";
+	char *end = path + sizeof CACHE - 1;
+	*end = 'h', end[1] = 0;
+	if (SYS(SYS_access, path, 0, 0, 0, 0, 0) >= 0)
+		end++;
+	end[0] = n ? '.' : 0;
+	end[1] = (char)('0' + n / 10);
+	end[2] = (char)('0' + n % 10);
+	end[3] = 0;
+	return path;
+}
+
 /* The kernel reads a cache file's signature, up to 4 MB, when the first program asks for it, and doesn't read it again
  * for the next. dyld would only ask once uvm-init is loaded. */
-static void sign(const char *path)
+static bool sign(const char *path)
 {
 	uint64_t head[8];
 	long fd = SYS(SYS_open, path, O_RDONLY, 0, 0, 0, 0);
 	if (fd < 0 || SYS(SYS_pread, fd, head, sizeof head, 0, 0, 0) != sizeof head)
-		return;
+		return false;
 	fsignatures_t all = {.fs_blob_start = (void *)head[5], .fs_blob_size = head[6]};
 	SYS(SYS_fcntl, fd, F_ADDFILESIGS_RETURN, &all, 0, 0, 0);
 	SYS(SYS_close, fd, 0, 0, 0, 0, 0);
+	return true;
 }
 
 /* An image made with CACHE_HASHES=later (hostfs.c) shows dyld one page of a signature, which ends with where the full one is.
@@ -191,14 +208,31 @@ static bool sign_rest(const char *path, bool at_once)
 	return done;
 }
 
-/* SIGNED holds the time at which both files' signatures were complete, in us of the kernel's clock. */
+static bool sign_share(int which, int files, bool at_once)
+{
+	for (int i = which; i < files; i += SIGNERS)
+		if (!sign_rest(cache(i), i ? true : at_once))
+			return false;
+	return true;
+}
+
+/* SIGNED holds the time at which all files' signatures were complete, in us of the kernel's clock. Until then the kernel kills hardened
+ * programs that use a page without a hash, so several processes share the files. */
 static void sign_all(bool at_once)
 {
 	uint64_t now = 0;
 	long day[2];
 	char text[24];
-	int n = sizeof text;
-	if (!sign_rest(CACHE, at_once) || !sign_rest(CACHE ".01", true))
+	int n = sizeof text, files = 1, status = 0;
+	while (SYS(SYS_access, cache(files), 0, 0, 0, 0, 0) >= 0)
+		files++;
+	for (int i = 1; i < SIGNERS && i < files; i++)
+		if (fork_() == 0)
+			SYS(SYS_exit, sign_share(i, files, at_once) ? 0 : 1, 0, 0, 0, 0, 0);
+	bool all = sign_share(0, files, at_once);
+	while (SYS(SYS_wait4, -1, &status, 0, 0, 0, 0) > 0)
+		all = all && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+	if (!all)
 		return;
 	SYS(SYS_gettimeofday, day, 0, &now, 0, 0, 0);
 	now /= 1000;
@@ -254,9 +288,8 @@ __attribute__((used, noreturn)) void start(void)
 		}
 		for (int i = 0; first && (ahead & 1) && i < helpers; i++)
 			if (fork_() == 0) {
-				static const char *const caches[HELPERS] = {CACHE, CACHE ".01"};
-				if (ahead & 32 && caches[i])
-					sign(caches[i]);
+				for (int n = i; ahead & 32 && sign(cache(n)); n += helpers)
+					;
 				warm(i, ahead & 4, !(ahead & 8) ? 0 : ahead & 16 ? LATER : 1);
 				SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
 			}

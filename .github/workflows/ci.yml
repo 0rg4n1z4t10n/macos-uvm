@@ -119,10 +119,14 @@ jobs:
           retention-days: 14
 
   vmm:
-    name: Installed PKG boots macOS recovery with uvm-vmm (Intel)
+    name: Installed PKG boots macOS recovery with uvm-vmm (Intel, ${{ matrix.os }})
     needs: [changes, macos]
     if: github.event_name == 'workflow_dispatch' && inputs.vm
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-26-intel]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     permissions:
       contents: write  # beacon.sh pushes logs to vmm-logs/<run>-vmm in case the runner hangs
@@ -151,14 +155,14 @@ jobs:
                      "$HOME/Library/Application Support/macos-uvm"/cache/build-logs/last/*/* \
                      /tmp/uvm-$(id -u)/*/serial.log /tmp/uvm-$(id -u)/*/events.jsonl /tmp/uvm-$(id -u)/*/uvm-start.log; do
               [ -f "$f" ] && cp "$f" "logs/$(basename "$(dirname "$(dirname "$f")")")-$(basename "$(dirname "$f")")-$(basename "$f")"; done; done' >/dev/null 2>&1 &
-          nohup vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "secure-test.txt" "logs/*" >/dev/null 2>&1 &
+          GITHUB_JOB=vmm${{ matrix.os == 'macos-26-intel' && '-26' || '' }} nohup vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "secure-test.txt" "logs/*" >/dev/null 2>&1 &
       - name: Recovery base round trip (full when the VMM, base, layers or push/pull changed since the last release, else quick)
         timeout-minutes: 30
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PUSH: ${{ (inputs.push || needs.changes.outputs.round_trip == 'full') && '1' || '0' }}
           QUICK: ${{ (inputs.push || needs.changes.outputs.round_trip == 'full') && '0' || '1' }}
-          REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:ci-${{ github.run_id }}
+          REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:ci-${{ github.run_id }}-${{ matrix.os }}
         run: scripts/test-recovery.sh 2>&1 | tee recovery-test.txt; exit "${PIPESTATUS[0]}"
       - name: uvm run --secure and secure true (with the full round trip, or when files that --secure touches changed since the last release)
         if: ${{ !cancelled() && (inputs.push || needs.changes.outputs.secure == 'yes') }}
@@ -174,7 +178,7 @@ jobs:
         if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: ONCE=1 vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "secure-test.txt" "logs/*"
+        run: GITHUB_JOB=vmm${{ matrix.os == 'macos-26-intel' && '-26' || '' }} ONCE=1 vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "secure-test.txt" "logs/*"
       - if: always()
         run: '{ echo "### uvm-vmm from the PKG"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|after|Darwin|launchd|kernel drivers|preparation" vmm-test.txt recovery-test.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
       - if: ${{ always() && hashFiles('secure-test.txt') != '' }}

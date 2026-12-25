@@ -69,12 +69,18 @@ struct Push: AsyncParsableCommand {
         if let base = config.base {
             try PushPolicy.check(base: base)
             let sources = local.bundle.bootDirectory.appendingPathComponent("sources.sha256")
-            let baseFiles = FileManager.default.fileExists(atPath: sources.path) ? try PushPolicy.baseFiles(sources) : [:]
-            Console.info("base: \(base.reference) (each Mac makes it from Apple's file; not pushed)")
+            var baseFiles = FileManager.default.fileExists(atPath: sources.path) ? try PushPolicy.baseFiles(sources) : [:]
+            var basePaths: Set<String> = []
+            let layers = try config.disks.map { ($0, try DiskContents.list(local.bundle.diskURL(named: $0.name))) }
+            if base.kind == BaseImage.hostFiles {
+                (baseFiles, basePaths) = try HostBase.files(of: local.bundle.diskURL, layerSizes: Set(layers.flatMap { $0.1.map(\.size) }))
+                Console.info("base: \(base.reference) (each Mac with build \(base.osBuild ?? "?") makes it from its own macOS; not pushed)")
+            } else {
+                Console.info("base: \(base.reference) (each Mac makes it from Apple's file; not pushed)")
+            }
             Console.info("layer files (no file of the base's, nothing under System/Library or dyld):")
-            for disk in config.disks {
-                let entries = try DiskContents.list(local.bundle.diskURL(named: disk.name))
-                try PushPolicy.checkLayer(name: disk.name, files: entries.map { ($0.path, $0.sha256) }, baseFiles: baseFiles)
+            for (disk, entries) in layers {
+                try PushPolicy.checkLayer(name: disk.name, files: entries.map { ($0.path, $0.sha256) }, baseFiles: baseFiles, basePaths: basePaths)
                 Console.info("disk \(disk.name): \(entries.count) files")
                 for e in entries { Console.info("  \(e.path) (\(e.size) bytes, sha256 \(e.sha256.prefix(12)))") }
             }
@@ -225,7 +231,12 @@ struct Build: AsyncParsableCommand {
         if !manifest.run.isEmpty {
             Console.info("ports and volumes of \(manifestURL.lastPathComponent) are for \(target) on this Mac only; they are never pushed")
         }
-        if case .recovery = manifest.source {
+        var ownBase = false
+        switch manifest.source {
+        case .recovery, .host: ownBase = true
+        default: break
+        }
+        if ownBase {
             let builder = await RecoveryBuilder(store: store, manifest: manifest, log: { Console.info($0) })
             await MainActor.run { builder.useCache = !noCache }
             let image = try await builder.build(tag: target)
@@ -248,7 +259,7 @@ struct Build: AsyncParsableCommand {
             try await p.run()
         }
         #else
-        throw UVMError.usage("this manifest builds on Apple silicon Macs; on Intel Macs use `from: recovery`")
+        throw UVMError.usage("this manifest builds on Apple silicon Macs; on Intel Macs use `from: recovery` or `from: host`")
         #endif
     }
 }
