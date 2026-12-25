@@ -1,4 +1,4 @@
-From cc285dc41fd1903dc151352b60da79c89d7840cf Mon Sep 17 00:00:00 2001
+From 0aa123656757b4841c4676f2635c55233b2e3a08 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 14:00:21 +0000
 Subject: [PATCH 3/3] from: recovery:10.8 to 10.15, from Apple's recovery
@@ -12,7 +12,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  Sources/UVMCore/RecoveryCatalog.swift         | 22 +++++++++-----
  Sources/UVMCore/RecoveryCatalogTable.swift    | 10 ++++++-
  Sources/UVMCore/RecoveryFile.swift            |  2 +-
- Sources/uvm/RecoveryBase.swift                | 14 +++++----
+ Sources/uvm/RecoveryBase.swift                | 17 +++++++----
  Sources/uvm/RecoveryCommand.swift             |  2 +-
  Tests/UVMCoreTests/AppleUpdateTests.swift     |  6 +++-
  Tests/UVMCoreTests/RecoveryCatalogTests.swift | 29 ++++++++++++++-----
@@ -20,7 +20,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  docs/releases/recovery-versions-draft.md      | 11 +++++--
  docs/uvm-direct-boot.md                       |  1 +
  scripts/package.sh                            |  2 +-
- 14 files changed, 89 insertions(+), 35 deletions(-)
+ 14 files changed, 91 insertions(+), 36 deletions(-)
 
 diff --git a/README.md b/README.md
 index 3971e46b..da964aa7 100644
@@ -169,11 +169,16 @@ index 232025b4..3ce39bef 100644
  
      public func add(_ entry: RecoveryCatalog.Entry) throws {
 diff --git a/Sources/uvm/RecoveryBase.swift b/Sources/uvm/RecoveryBase.swift
-index 62645bb8..3c2b15a6 100644
+index 62645bb8..f4cfb935 100644
 --- a/Sources/uvm/RecoveryBase.swift
 +++ b/Sources/uvm/RecoveryBase.swift
-@@ -183,8 +183,8 @@ enum RecoveryBase {
-         let (osVersion, osBuild) = (try? systemVersion(of: dmg)) ?? (nil, nil)
+@@ -180,11 +180,12 @@ enum RecoveryBase {
+         if let ready = cached(root: root, sha: sha, recipe: recipeHash) {
+             return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
+         }
+-        let (osVersion, osBuild) = (try? systemVersion(of: dmg)) ?? (nil, nil)
++        let known = RecoveryCatalog.entries(with: added(store)).first { $0.sha256 == sha }
++        let (osVersion, osBuild) = known.map { ($0.version, $0.build) } ?? (try? systemVersion(of: dmg)) ?? (nil, nil)
          var base = BaseImage(sha256: sha, size: size, osVersion: osVersion, osBuild: osBuild,
                               boardID: want?.boardID, recipe: recipeHash, layout: layout, secure: secure ? true : nil)
 -        if base.boardID == nil, let v = osVersion, let major = v.split(separator: ".").first {
@@ -183,7 +188,7 @@ index 62645bb8..3c2b15a6 100644
          }
          log("making the recovery base (macOS \(osVersion ?? "?") \(osBuild ?? ""), \(direct ? "direct boot" : "firmware boot"), needs sudo)")
          let work = root.appendingPathComponent("work-\(getpid())", isDirectory: true)
-@@ -351,9 +351,13 @@ enum RecoveryBase {
+@@ -351,9 +352,13 @@ enum RecoveryBase {
          if want == nil || entry != nil {
              let entry = try entry ?? RecoveryCatalog.find(request, in: known)
              if let file = kept(entry.sha256) { return file }
@@ -199,7 +204,7 @@ index 62645bb8..3c2b15a6 100644
              let sha = hex(try sha256(of: dmg))
              guard sha == entry.sha256 else {
                  try? fm.removeItem(at: dmg)
-@@ -422,7 +426,7 @@ enum RecoveryBase {
+@@ -422,7 +427,7 @@ enum RecoveryBase {
          let sha = hex(try sha256(of: dmg))
          guard case let (version?, build?) = try systemVersion(of: dmg) else { throw UVMError("the recovery system doesn't say which macOS it is") }
          let size = (try FileManager.default.attributesOfItem(atPath: dmg.path)[.size] as? NSNumber)?.uint64Value ?? 0

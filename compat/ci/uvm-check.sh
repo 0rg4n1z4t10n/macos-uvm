@@ -10,7 +10,7 @@ if [ ! -d "$src" ]; then
   git init -q "$src" && cd "$src" && git fetch -q --depth 1 $repo "$(cat "$here/uvm-ref")" && git checkout -q FETCH_HEAD &&
     git fetch -q --depth 1 $repo "$(cat "$here/uvm-vmm-ref")" && rm -rf vmm && git checkout -q FETCH_HEAD -- vmm || exit 1
 fi
-cd "$src" && git checkout -q -f . && git clean -fdq Sources Tests scripts vmm/tools vmm/ci && git apply --exclude='vmm/*' "$here"/uvm-patches/*.patch || exit 1
+cd "$src" && git checkout -q -f . && git clean -fdq && git apply --exclude='vmm/*' "$here"/uvm-patches/*.patch || exit 1
 for p in "$here"/uvm-vmm-patches/*.patch; do git apply "$p" || exit 1; done
 (make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > "$dir/hv.log" 2>&1; echo $? > "$dir/hv.code") &
 swift build --build-tests > "$dir/build.log" 2>&1; code=$?
