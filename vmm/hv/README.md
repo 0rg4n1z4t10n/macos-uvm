@@ -59,7 +59,8 @@ Each device gives the guest one folder of the host, as it is at every moment, bo
 - Apple's driver treats two names of one file (hard links) as two files, and so a file that a program holds open since it made
   it and the same file opened by its name: each keeps the contents it has read. Nothing the device answers changes that.
 - Locks (`flock`, `fcntl`) work among the guest's programs, not between guest and host.
-- `fsync` in the guest is `fsync` on the host.
+- `fsync` in a Linux guest is `fsync` on the host. macOS as the guest does it whenever a file is closed, 10 ms each, so there it does
+  nothing: what the guest has written survives the guest and the VMM, not a power cut of the host just after it.
 - A macOS guest doesn't change a file's access time by reading it or by `touch -a`.
 - macOS asks the user before it lets the VMM into Desktop, Documents, Downloads or a removable disk.
 

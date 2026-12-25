@@ -6,7 +6,7 @@ if [ ! -f base/disk.img ] || [ "$(cat base/agent.sum 2> /dev/null)" != "$(cat "$
   cc -O2 -Wall -Wextra -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c" && cc -O2 -arch x86_64 -o tool "$W/vmm/kvm/linuxguest/tool.c" &&
     cc -O2 -Wall -arch x86_64 -o poke "$W/vmm/ports/poke.c" || exit 1
   [ -f vm-prep/system-id ] || "$B/get-basesystem.sh"
-  WARMLIST=0 "$B/mkbase.sh" base > mkbase.log 2>&1; grep -a "made in" mkbase.log | cut -c1-80; [ -f base/disk.img ] || { tail -20 mkbase.log; exit 1; }
+  rm -rf base; WARMLIST=0 "$B/mkbase.sh" base > mkbase.log 2>&1; grep -a "made in" mkbase.log | cut -c1-80; [ -f base/boot-uuid ] || { tail -20 mkbase.log; exit 1; }
   VMM_CORE=/usr/bin/true FOREGROUND=1 "$B/direct-boot.sh" base/disk.img vm-prep > /dev/null 2>&1
   cat "$W"/vmm/guest/*.[ch] | md5 > base/agent.sum
 fi
