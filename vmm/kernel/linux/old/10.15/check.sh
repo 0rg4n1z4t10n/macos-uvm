@@ -1,9 +1,12 @@
 #!/bin/bash
-# Usage: check.sh WORKDIR    Fails when the compiler read, in the build of build.sh, a file with the content of one of the headers without
+# Usage: check.sh WORKDIR [FOLDER...]    Fails when the compiler read, in the build of build.sh, a file with the content of one of the headers without
 # an open licence: by the dependency files it wrote, and by content anywhere in the source tree and in the installed headers.
+# FOLDER: the folders of EXTERNAL_HEADERS that hold them, by default those of 10.15.
 set -euo pipefail
 work=$(cd "$1" && pwd -P) xnu=$(cd "$1/lx/work/src/xnu" && pwd -P)
-closed=$(git -C "$xnu" ls-tree -r HEAD EXTERNAL_HEADERS/corecrypto EXTERNAL_HEADERS/img4 | awk '{print $3}' | sort -u)
+shift
+[ $# -gt 0 ] || set -- corecrypto img4
+closed=$(git -C "$xnu" ls-tree -r HEAD "${@/#/EXTERNAL_HEADERS/}" | awk '{print $3}' | sort -u)
 [ "$(wc -l <<<"$closed")" -gt 30 ]
 same() { xargs -r -d '\n' git hash-object --no-filters -- | sort -u | comm -12 - <(echo "$closed"); }
 deps=$(find "$work/obj" \( -name '*.d' -o -name '*.cpd' \) -type f)

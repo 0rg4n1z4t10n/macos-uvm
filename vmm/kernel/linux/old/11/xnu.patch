@@ -1,0 +1,142 @@
+diff --git a/Makefile b/Makefile
+index 9b62aad..5cd39e6 100644
+--- a/Makefile
++++ b/Makefile
+@@ -234,7 +234,7 @@ ALL_SUBDIRS = \
+ 	config \
+ 	san
+ 
+-CONFIG_SUBDIRS = config tools san
++CONFIG_SUBDIRS = config san
+ 
+ INSTINC_SUBDIRS = $(ALL_SUBDIRS) EXTERNAL_HEADERS
+ INSTINC_SUBDIRS_X86_64 = $(INSTINC_SUBDIRS)
+diff --git a/bsd/miscfs/mockfs/mockfs_vfsops.c b/bsd/miscfs/mockfs/mockfs_vfsops.c
+index 588fa7a..6a077f7 100644
+--- a/bsd/miscfs/mockfs/mockfs_vfsops.c
++++ b/bsd/miscfs/mockfs/mockfs_vfsops.c
+@@ -102,7 +102,7 @@ mockfs_mountroot(mount_t mp, vnode_t rvp, __unused vfs_context_t ctx)
+ 		 * For the moment, we won't try to optimize when mi_phys is true.
+ 		 */
+ 		if (!mockfs_mount_data->mockfs_physical_memory) {
+-			mockfs_mount_data->mockfs_memory_backed = memdev_info.mi_mdev;
++			mockfs_mount_data->mockfs_memory_backed = FALSE;
+ 			mockfs_mount_data->mockfs_physical_memory = memdev_info.mi_phys;
+ 			mockfs_mount_data->mockfs_memdev_base = memdev_info.mi_base;
+ 			mockfs_mount_data->mockfs_memdev_size = memdev_info.mi_size;
+diff --git a/config/Libkern.exports b/config/Libkern.exports
+index eb6d0f4..0b5d987 100644
+--- a/config/Libkern.exports
++++ b/config/Libkern.exports
+@@ -690,7 +690,6 @@ _copyin
+ _copyinstr
+ _copyout
+ _copyoutstr
+-_coretrust_interface_register
+ _crc32
+ _debug_ivars_size
+ _deflate
+@@ -705,7 +704,6 @@ _ffs
+ _flush_dcache
+ _flush_dcache64
+ _gOSKextUnresolved
+-_img4_interface_register
+ _inet_ntop
+ _inflate
+ _inflateEnd
+diff --git a/config/MASTER.x86_64 b/config/MASTER.x86_64
+index 71d961e..5a7fd27 100644
+--- a/config/MASTER.x86_64
++++ b/config/MASTER.x86_64
+@@ -58,7 +58,7 @@
+ #  SCHED_DEBUG =    [ SCHED_BASE config_sched_grrr config_sched_proto ]
+ #  VM =             [ vm_pressure_events memorystatus dynamic_codesigning config_code_decryption encrypted_swap config_background_queue dirtystatus_tracking ]
+ #  SECURITY =       [ config_macf config_audit config_csr config_arcade config_setuid config_kas_info ]
+-#  RELEASE =        [ KERNEL_RELEASE BSD_RELEASE FILESYS_RELEASE NFS SKYWALK_RELEASE NETWORKING_RELEASE PF VPN IOKIT_RELEASE LIBKERN_RELEASE PERF_DBG_RELEASE MACH_RELEASE SCHED_RELEASE VM SECURITY ]
++#  RELEASE =        [ KERNEL_RELEASE BSD_RELEASE FILESYS_RELEASE NFS SKYWALK_RELEASE NETWORKING_RELEASE PF VPN IOKIT_RELEASE LIBKERN_RELEASE PERF_DBG_RELEASE MACH_RELEASE SCHED_RELEASE VM SECURITY mockfs ]
+ #  DEVELOPMENT =    [ KERNEL_DEV     BSD_DEV     FILESYS_DEV     NFS SKYWALK_DEV     NETWORKING_DEV PF VPN IOKIT_DEV     LIBKERN_DEV     PERF_DBG_DEV MACH_DEV     SCHED_DEV     VM SECURITY ]
+ #  DEBUG =          [ KERNEL_DEBUG   BSD_DEBUG   FILESYS_DEBUG   NFS SKYWALK_DEBUG   NETWORKING_DEBUG PF VPN IOKIT_DEBUG   LIBKERN_DEBUG   PERF_DBG_DEBUG MACH_DEBUG   SCHED_DEBUG   VM SECURITY ]
+ #  KASAN =          [ DEVELOPMENT config_kasan config_ubsan config_ksancov ]
+diff --git a/iokit/KernelConfigTables.cpp b/iokit/KernelConfigTables.cpp
+index 2b14eda..0580218 100644
+--- a/iokit/KernelConfigTables.cpp
++++ b/iokit/KernelConfigTables.cpp
+@@ -35,6 +35,16 @@
+ const char * gIOKernelConfigTables =
+     "("
+     "   {"
++    "     'IOClass'         = UVMPlatformExpert;"
++    "     'IOProviderClass' = IOPlatformExpertDevice;"
++    "     'IOProbeScore'    = 1000:32;"
++    "   },"
++    "   {"
++    "     'IOClass'         = UVMResources;"
++    "     'IOProviderClass' = IOResources;"
++    "     'IOMatchCategory' = UVMResources;"
++    "   },"
++    "   {"
+     "     'IOClass'         = IOPanicPlatform;"
+     "     'IOProviderClass' = IOPlatformExpertDevice;"
+     "     'IOProbeScore'    = 0:32;"
+diff --git a/libkern/conf/files b/libkern/conf/files
+index 0ffca5b..6d7d869 100644
+--- a/libkern/conf/files
++++ b/libkern/conf/files
+@@ -98,10 +98,6 @@ libkern/crypto/corecrypto_rand.c		optional crypto
+ libkern/crypto/corecrypto_rsa.c		    optional crypto
+ libkern/crypto/corecrypto_chacha20poly1305.c	optional	crypto
+ 
+-libkern/coretrust/coretrust.c   standard
+-
+-libkern/img4/interface.c 		standard
+-
+ libkern/stack_protector.c       standard
+ libkern/ptrauth_utils.c         standard
+ 
+diff --git a/makedefs/MakeInc.def b/makedefs/MakeInc.def
+index bf2b6f8..5abcadc 100644
+--- a/makedefs/MakeInc.def
++++ b/makedefs/MakeInc.def
+@@ -311,7 +311,6 @@ CFLAGS_GEN = $(DEBUG_CFLAGS) -nostdinc \
+ 	-fno-builtin \
+ 	-fno-common \
+ 	-ftrivial-auto-var-init=zero \
+-	-enable-trivial-auto-var-init-zero-knowing-it-will-be-removed-from-clang \
+ 	-fsigned-bitfields \
+ 	-fmerge-all-constants \
+ 	-fno-c++-static-destructors \
+diff --git a/osfmk/ipc/mach_kernelrpc.c b/osfmk/ipc/mach_kernelrpc.c
+index 49eb981..fb715fa 100644
+--- a/osfmk/ipc/mach_kernelrpc.c
++++ b/osfmk/ipc/mach_kernelrpc.c
+@@ -319,7 +319,7 @@ _kernelrpc_mach_port_get_attributes_trap(struct _kernelrpc_mach_port_get_attribu
+ #define MACH_PORT_INFO_STACK_LIMIT 80 // current size is 68 == 17 * sizeof(integer_t)
+ 	_Static_assert(sizeof(MACH_PORT_INFO_OUT) < MACH_PORT_INFO_STACK_LIMIT,
+ 	    "mach_port_info_t has grown significantly, reevaluate stack usage");
+-	const mach_msg_type_number_t max_count = (sizeof(MACH_PORT_INFO_OUT) / sizeof(MACH_PORT_INFO_OUT[0]));
++	enum { max_count = (sizeof(MACH_PORT_INFO_OUT) / sizeof(MACH_PORT_INFO_OUT[0])) };
+ 	typeof(MACH_PORT_INFO_OUT[0]) info[max_count];
+ 
+ 	/*
+diff --git a/osfmk/kern/startup.h b/osfmk/kern/startup.h
+index 83f26c4..a53b40e 100644
+--- a/osfmk/kern/startup.h
++++ b/osfmk/kern/startup.h
+@@ -127,7 +127,7 @@ extern startup_debug_t startup_debug;
+  */
+ __enum_decl(startup_rank_t, uint32_t, {
+ #define STARTUP_RANK_NTH(n) \
+-	(enum startup_rank)(n)
++	(startup_rank_t)(n)
+ 	STARTUP_RANK_FIRST          = 0,
+ 	STARTUP_RANK_SECOND         = 1,
+ 	STARTUP_RANK_THIRD          = 2,
+@@ -136,7 +136,7 @@ __enum_decl(startup_rank_t, uint32_t, {
+ 	STARTUP_RANK_MIDDLE         = 0x7fffffff,
+ 
+ #define STARTUP_RANK_LATE_NTH(n) \
+-	(enum startup_rank)(STARTUP_RANK_MIDDLE + 1 + (n))
++	(startup_rank_t)(STARTUP_RANK_MIDDLE + 1 + (n))
+ 
+ 	STARTUP_RANK_LAST           = 0xffffffff,
+ });

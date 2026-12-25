@@ -5,6 +5,7 @@
 #include <corecrypto/cc_config.h>
 #include <corecrypto/cc_error.h>
 
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>

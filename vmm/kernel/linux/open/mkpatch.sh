@@ -20,7 +20,7 @@ line iokit iokit/Kernel/uvm_platform.cpp "optional iokitcpp"
 mkdir -p "$t"/{a,b}/{EXTERNAL_HEADERS/corecrypto,osfmk/corecrypto,iokit}
 cp "$xnu"/EXTERNAL_HEADERS/corecrypto/* "$t/a/EXTERNAL_HEADERS/corecrypto/"
 cp "$here"/corecrypto/*.h "$t/b/EXTERNAL_HEADERS/corecrypto/"
-for f in "$here"/corecrypto-internal/*.h; do cp "$xnu/osfmk/corecrypto/${f##*/}" "$t/a/osfmk/corecrypto/"; cp "$f" "$t/b/osfmk/corecrypto/"; done
+for f in "$here"/corecrypto-internal/*.h; do [ -f "$xnu/osfmk/corecrypto/${f##*/}" ] || continue; cp "$xnu/osfmk/corecrypto/${f##*/}" "$t/a/osfmk/corecrypto/"; cp "$f" "$t/b/osfmk/corecrypto/"; done
 cp "$xnu/iokit/KernelConfigTables.cpp" "$t/a/iokit/"
 python3 -I - "$t" <<'E2'
 import sys

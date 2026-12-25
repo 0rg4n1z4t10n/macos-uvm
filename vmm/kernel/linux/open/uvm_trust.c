@@ -558,12 +558,14 @@ static const img4_interface_t uvm_img4 = {
 		.chip_select_cryptex1_boot = i4_select_chip,
 		.chip_select_cryptex1_preboot = i4_select_chip,
 	},
+#if IMG4_INTERFACE_VERSION >= 19
 	.i4if_v19 = {
 		.nonce_domain_peek_nonce = i4_copy_nonce,
 	},
 	.i4if_v20 = {
 		.nonce_domain_get_from_handle = i4_domain_from_handle,
 	},
+#endif
 };
 
 #pragma mark CoreTrust

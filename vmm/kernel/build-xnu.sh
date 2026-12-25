@@ -16,6 +16,8 @@ Stages, in order (default: all). A stage that is already done is skipped:
 
 Environment:
   HOST_PATH, XNU_MAKE_ARGS  set by linux/setup.sh
+  XNU_SOURCES    a file that names another release's tags, commits and version
+                 (linux/old/14/sources.sh)
   KDKROOT        an installed Kernel Debug Kit; read by check, never downloaded
   WORK           work directory; must not contain spaces
   KERNEL_CONFIG  RELEASE (default) or DEVELOPMENT
@@ -54,6 +56,8 @@ TRUSTCACHE_SHA256='a8e2994a5b6ec61e3aaab6516d82041f629322a76bb4ee1339a172aaea144
 d15cae97bb0c7cfa690b6ffa71805c7aa0c774e7c0bd23095d6684f564674b44  Return.h
 8a00ff78528dcb7b512b8143d49ac097b2d671746dceeb33985804d7fef43275  Types.h
 b46f595b3744cf0de5d25ec6f32bdf559f23d3bc25bd4aaf4696cd6e9d1f2e62  TypesConfig.h'
+
+[ -z "${XNU_SOURCES:-}" ] || . "$XNU_SOURCES"
 
 case "${1:-}" in
 -h | --help) usage; exit 0 ;;

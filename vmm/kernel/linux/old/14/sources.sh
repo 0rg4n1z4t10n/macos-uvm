@@ -1,0 +1,11 @@
+# macOS 14.6: read by ../../../build-xnu.sh through XNU_SOURCES. The tags are those of apple-oss-distributions/distribution-macOS, macos-146.
+DARWIN_VERSION=23.6.0
+XNU_TAG=xnu-10063.141.1
+XNU_COMMIT=d8b80295118ef25ac3a784134bcf95cd8e88109f
+XNU_DATE='Tue Aug 20 06:08:01 UTC 2024'
+MIG_TAG=bootstrap_cmds-133.140.1
+MIG_COMMIT=619db33806b11b58fa14078bc7a811958312e52d
+AVAILABILITY_TAG=AvailabilityVersions-141.1
+AVAILABILITY_COMMIT=933f9360f1b70dfbda5548386a3d65e0358b4f7d
+DISPATCH_TAG=libdispatch-1477.100.9
+DISPATCH_COMMIT=30fe6a7d945340ce69cef121132f049e810089a5

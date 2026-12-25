@@ -1,16 +1,24 @@
 #!/bin/bash
-# Starts an older kernel in our VMM with KVM: the plain file and one with drivers inside, as Apple packs them, without and with each of
-# the VMM's changes to the kernel. Usage: VMM=uvm-vmm-core test.sh WORKDIR MODEL [ROUNDS]
+# Starts an older kernel in our VMM with KVM: up to 10.15 the plain file and one with drivers inside, as Apple packs them, from 11 on a collection;
+# without and with each of the VMM's changes to the kernel. Usage: VMM=uvm-vmm-core test.sh WORKDIR MODEL [ROUNDS]
 # WORKDIR holds kernel and init. MODEL is UVM_VMM_CPU_MODEL (306a9 for an Ivy Bridge); an empty one shows a Penryn.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd -P) work=$(cd "$1" && pwd -P) rounds=${3:-10} failed=0
 [ -z "$2" ] || export UVM_VMM_CPU_MODEL=$2
 # Up to 10.14 serial=3 alone prints nothing: debug=8 opens the port.
-export UVM_VMM_STACK=1 RAW=1 MEM=${MEM:-4096} SECS=30
-mkdir -p "$work/packed"
-others=$(for i in $(seq 60); do echo "<dict><key>CFBundleIdentifier</key><string>org.uvm.usb$i</string><key>CFBundleVersion</key><string>1.0</string><key>_PrelinkBundlePath</key><string>/System/Library/Extensions/usb$i.kext</string><key>IOKitPersonalities</key><dict><key>usb</key><dict><key>CFBundleIdentifier</key><string>org.uvm.usb$i</string><key>IOClass</key><string>UVMAbsent$i</string><key>IOProviderClass</key><string>IOUSBDevice</string></dict></dict></dict>"; done)
-"$here/../boot/mkprelink.py" "$work/kernel" "$work/packed/kernel" <(echo "$others")
-printf '%s\n' org.uvm.moved com.apple.kpi.{bsd,iokit,libkern,mach} > "$work/kept.txt"
+export UVM_VMM_STACK=1 MEM=${MEM:-4096} SECS=30
+if grep -qaE "Darwin Kernel Version 1[0-9]\." "$work/kernel"; then
+	export RAW=1
+	p=$work/packed folders="$work $work/packed"
+	mkdir -p "$p"
+	others=$(for i in $(seq 60); do echo "<dict><key>CFBundleIdentifier</key><string>org.uvm.usb$i</string><key>CFBundleVersion</key><string>1.0</string><key>_PrelinkBundlePath</key><string>/System/Library/Extensions/usb$i.kext</string><key>IOKitPersonalities</key><dict><key>usb</key><dict><key>CFBundleIdentifier</key><string>org.uvm.usb$i</string><key>IOClass</key><string>UVMAbsent$i</string><key>IOProviderClass</key><string>IOUSBDevice</string></dict></dict></dict>"; done)
+	"$here/../boot/mkprelink.py" "$work/kernel" "$p/kernel" <(echo "$others")
+	printf '%s\n' org.uvm.moved com.apple.kpi.{bsd,iokit,libkern,mach} > "$work/kept.txt"
+else
+	export RAW=0
+	p=$work folders=$work
+	echo org.uvm.none > "$work/kept.txt"
+fi
 
 try() {
 	local name=$1 folder=$2 args="debug=8 $3" log status=0
@@ -33,10 +41,9 @@ several() {
 	bad=
 }
 bad=
-for folder in "$work" "$work/packed"; do
+for folder in $folders; do
 	for smp in 1 4; do SHOW=1 try "${folder##*/}, $smp processors" "$folder" "" SMP=$smp; done
 done
-p=$work/packed
 try "8 GB, memory used and locked" "$p" "uvm_press=1 uvm_touch=1" MEM=8192
 for one in FRESH_MEMORY=1 FRESH_TABLES=1 PAGE_CHUNK=1 FAST_IPI=1 LAZY_TIMER=1 KEEP_KLD=1 FRESH_PANIC=1 WHOLE_NEST=1 CLOCK_LATER=1 LINKEDIT=0 PAGES_LATER=500 TRIM=1 LOWMEM=512 \
 	SET=vm_page_bucket_count=131072 SET=preheat_min_bytes=32768:262144; do

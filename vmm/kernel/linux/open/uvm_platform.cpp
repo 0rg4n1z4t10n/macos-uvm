@@ -172,6 +172,7 @@ UVMPlatformExpert::getGMTTimeOfDay(void)
 	return 0;
 }
 
+#ifdef IOService_CreatePMAssertion_ID
 kern_return_t
 IOService::CreatePMAssertion_Impl(uint32_t assertionBits, uint64_t *assertionID, bool synced)
 {
@@ -183,6 +184,7 @@ IOService::ReleasePMAssertion_Impl(uint64_t assertionID)
 {
 	return kIOReturnUnsupported;
 }
+#endif
 
 extern "C" uint64_t
 __llvm_profile_get_size_for_buffer_internal(const char *, const char *, const char *, const char *, const char *, const char *)
