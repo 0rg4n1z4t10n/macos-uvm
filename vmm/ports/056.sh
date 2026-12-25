@@ -3,6 +3,7 @@
 pkill -f uvm-vmm-core; gone; w=/usr/local/uvm/uvm-init; k=ap; rm -rf vm-$k; i=0
 g() { guest $k "$@" 2>&1; }
 up() { boot $k "$B/uvm-start" base/disk.img vm-$k | grep ROW | cut -c1-40; tr ' ' '\n' < vm-$k/marks.txt | grep -A1 "^data\|^checked\|^damaged\|^mounted" | tr '\n' ' '; echo
+  grep -a "another process" vm-$k/vmm.err | cut -c1-150
   [ -s vm-$k/ready.json ] || { echo "DIDN'T START"; grep -v msr vm-$k/vmm.err | tail -12 | cut -c1-200; tail -c 1500 vm-$k/serial.log; cp vm-$k/vmm.err log/vmm-lost$i.err; pkill -9 -f uvm-vmm-core; gone; }
   g "cat /var/run/uvm-fsck.txt; mount | head -1" | grep -v "No such"; }
 whole='perl -e "open F, q(/dev/rdisk0s1); sysread F, \$b, 4096; print unpack(q(H32), substr(\$b, 1024)), qq(\\n)"; /sbin/fsck_hfs -fn /dev/rdisk0s1 2>&1 | tail -8'

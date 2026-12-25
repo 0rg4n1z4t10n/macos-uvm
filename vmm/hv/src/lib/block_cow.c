@@ -18,6 +18,11 @@
 
 #define PAGE 4096u
 
+/* In ms: a VMM that was killed still has its files for a while when it no longer shows as a process. */
+#ifndef LOCK_WAIT
+#define LOCK_WAIT 5000
+#endif
+
 struct belongs {
 	char magic[8];
 	uint64_t size, base_size, base_mtime;
@@ -59,6 +64,23 @@ there(const struct block_cow *c, uint64_t page)
 	return ((c->there[page / 8] >> page % 8 & 1) != 0);
 }
 
+int
+block_lock(const char *path, int fd, int how)
+{
+	enum { STEP = 5 };
+	int waited = 0;
+
+	while (flock(fd, how | LOCK_NB) != 0) {
+		if (errno != EWOULDBLOCK || waited >= LOCK_WAIT)
+			return (-1);
+		usleep(STEP * 1000);
+		waited += STEP;
+	}
+	if (waited > 0)
+		fprintf(stderr, "%s: another process had it for %d ms\r\n", path, waited);
+	return (0);
+}
+
 struct block_cow *
 block_cow_open(const char *path, int base, off_t size, block_cow_read *read, void *disk)
 {
@@ -76,7 +98,7 @@ block_cow_open(const char *path, int base, off_t size, block_cow_read *read, voi
 	bytes = (size_t)(c->pages + 7) / 8;
 	c->there = calloc(1, bytes);
 	c->fd = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
-	if (c->there == NULL || c->fd < 0 || flock(c->fd, LOCK_EX | LOCK_NB) != 0 || fstat(base, &st) != 0 || fstat(c->fd, &own) != 0)
+	if (c->there == NULL || c->fd < 0 || block_lock(path, c->fd, LOCK_EX) != 0 || fstat(base, &st) != 0 || fstat(c->fd, &own) != 0)
 		goto err;
 	want.base_size = (uint64_t)st.st_size;
 #ifdef __APPLE__

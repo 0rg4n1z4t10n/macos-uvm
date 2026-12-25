@@ -4,6 +4,7 @@ pkill -f uvm-vmm-core; gone; k=ax; rm -rf vm-$k empty work*; mkdir empty
 hdiutil create -quiet -fs JHFS+ -volname Work -size 16g -layout GPTSPUD -format UDTO -srcfolder empty work && mv work.cdr work.img || exit 1
 g() { guest $k "$@" 2>&1; }
 up() { DISKS=$PWD/work.img boot $k "$B/uvm-start" base/disk.img vm-$k | grep ROW | cut -c1-40
+  grep -a "another process\|Could not\|disk" vm-$k/vmm.err | grep -v PUNCHHOLE | head -3 | cut -c1-150; [ -s vm-$k/ready.json ] || { echo "DIDN'T START"; tail -5 vm-$k/vmm.err | cut -c1-150; }
   g "for i in \$(seq 100); do [ -d /Volumes/Work ] && break; sleep 0.1; done; mount | grep Work; grep -h unmounted /var/log/uvm* /var/run/uvm* 2> /dev/null"; }
 up
 for i in 1 2 3 4 5; do
