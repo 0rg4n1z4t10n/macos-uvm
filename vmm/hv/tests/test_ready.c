@@ -8,6 +8,7 @@
 #include <xhyve/vmm/vmm_mem.h>
 
 #define RAM (4u << 20)
+#define PAGE_SIZE_4K 4096
 #define FILE_NAME "/tmp/test_ready.bin"
 
 static int maps;
@@ -53,6 +54,36 @@ main(void)
 	ready_save(FILE_NAME, "new", b, &what);
 	CHECK(!ready_map(FILE_NAME, "key", b, RAM, &got) && memcmp(c + what.gpa, a + what.gpa, what.size) == 0);
 	CHECK(ready_map(FILE_NAME, "new", c, RAM, &got) && c[what.gpa + 5] == 0x55);
+
+	/* read instead of mapped */
+	setenv("UVM_VMM_READY_HOW", "read", 1);
+	uint8_t *d = ram();
+	int before = maps;
+	CHECK(ready_map(FILE_NAME, "new", d, RAM, &got) && maps == before && memcmp(d + what.gpa, b + what.gpa, what.size) == 0);
+	CHECK(d[what.gpa - 1] == 0 && d[what.gpa + what.size] == 0);
+	unsetenv("UVM_VMM_READY_HOW");
+
+	/* two writable pages, a read-only segment, a kext's header; nothing outside, whatever the header says */
+	uint8_t *mh = d + 0x200000, *lc = mh + 32;
+	uint32_t n = 4, seg[2] = {0x19, 72}, kext[2] = {0x80000035, 40}, rw = 3, ro = 1;
+	uint64_t at = 0xffffff8000180010, length = PAGE_SIZE_4K;
+	memset(mh, 0, 4096);
+	memcpy(mh + 16, &n, 4);
+	for (int i = 0; i < 3; i++, lc += 72) {
+		memcpy(lc, seg, 8), memcpy(lc + 24, &at, 8), memcpy(lc + 32, &length, 8), memcpy(lc + 60, i == 1 ? &ro : &rw, 4);
+		at = 0xffffff8000180000, length = i == 0 ? PAGE_SIZE_4K : ~0ull >> 1;
+		if (i == 1)
+			at = 0xffffff8000900000;
+	}
+	at = 0xffffff8000190000;
+	memcpy(lc, kext, 8), memcpy(lc + 8, &at, 8);
+	CHECK(ready_own(d, &what) == 3);
+	n = ~0u;
+	memcpy(mh + 16, &n, 4);
+	CHECK(ready_own(d, &what) == 3);
+	what.header = 0;
+	CHECK(ready_own(d, &what) == 0);
+	what.header = 0xffffff8000200000;
 
 	/* a file that lost its end, and a key that is too long, count as none */
 	CHECK(truncate(FILE_NAME, 0x100000) == 0 && !ready_map(FILE_NAME, "new", b, RAM, &got));
