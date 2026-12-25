@@ -11,7 +11,7 @@ if [ -z "${SRC:-}$one" ]; then
   while read -r name _ url sum; do
     case $name in ''|\#*) continue ;; esac
     f=$src/${name}_${url##*/}
-    curl -fsSL --retry 4 -o "$f" "$url"
+    curl -fsSL --connect-timeout 20 --retry 2 -o "$f" "$url" || curl -fsSL --retry 2 -o "$f" "${url/ftp.gnu.org/mirrors.kernel.org}"
     echo "$sum  $f" | sha256sum -c --quiet
   done < "$here/sources.lock"
 fi
