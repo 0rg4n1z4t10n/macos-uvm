@@ -123,6 +123,36 @@ final class DiskWritesTests: XCTestCase {
         XCTAssertTrue(why.contains("no record"), why)
     }
 
+    func testTurnedOffWithoutSyncIsRefused() throws {
+        let disk = try makeDisk()
+        let stamp = try DiskWrites.stamp(of: disk, base: nil)
+        try JSON.write(stamp, to: record)
+        let writes = try makeWrites(for: stamp, written: [4, 5])
+        try DiskWrites.markRunning(in: dir)
+        XCTAssertTrue(DiskWrites.wasRunning(in: dir))
+        XCTAssertEqual(DiskWrites.decide(writes: writes, record: record, current: stamp, wasRunning: true), .unclean("8 KiB"))
+        XCTAssertThrowsError(try DiskWrites.prepare(directory: dir, disk: disk, base: nil, instance: "web")) { error in
+            let e = error as? UVMError
+            XCTAssertEqual(e?.tag, "writes-unclean")
+            XCTAssertTrue(e?.message.contains("turned off without syncing") == true, e?.message ?? "")
+            XCTAssertTrue(e?.message.contains("`uvm rm web` and `uvm run` again start fresh") == true)
+            XCTAssertTrue(e?.message.contains("delete \(writes.path)") == true)
+        }
+        XCTAssertEqual(DiskWrites.writtenPages(of: writes), 2)
+        DiskWrites.markStopped(in: dir)
+        XCTAssertFalse(DiskWrites.wasRunning(in: dir))
+        XCTAssertEqual(try DiskWrites.prepare(directory: dir, disk: disk, base: nil, instance: "web"), writes)
+    }
+
+    func testTurnedOffWithNothingWrittenStarts() throws {
+        let disk = try makeDisk()
+        try DiskWrites.markRunning(in: dir)
+        let writes = try makeWrites(for: try DiskWrites.stamp(of: disk, base: nil), written: [])
+        XCTAssertEqual(try DiskWrites.prepare(directory: dir, disk: disk, base: nil, instance: "a"), writes)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: writes.path))
+        XCTAssertEqual(DiskWrites.decide(writes: writes, record: record, current: try DiskWrites.stamp(of: disk, base: nil), wasRunning: true), .fresh)
+    }
+
     func testCommaInThePathIsRefused() throws {
         let odd = dir.appendingPathComponent("a,b")
         try FileManager.default.createDirectory(at: odd, withIntermediateDirectories: true)

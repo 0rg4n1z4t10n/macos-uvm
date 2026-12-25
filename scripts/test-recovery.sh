@@ -226,6 +226,24 @@ out=$(uvm exec rt -- /bin/cat /opt/uvm-kept.txt /Volumes/uvmwork/uvm-kept.txt 2>
 check "they are gone after uvm rm and a new uvm run (run $st, cat $cst)" '[ $st = 0 ] && [ $cst != 0 ] && ! grep -q "kept-$$\|work-$$" <<< "$out"'
 uvm rm -f rt
 
+kinst="$store/instances/kt"
+uvm run -d --name kt "$IMG"; st=$?
+uvm exec kt -- /bin/sh -c "/usr/local/uvm/uvm-init writable /opt && echo first > /opt/uvm-kill-first.txt && sync"; wst=$?
+uvm exec -d kt -- /bin/sh -c 'i=0; while :; do i=$((i + 1)); echo "$i" > /opt/uvm-kill-$((i % 50)).txt; dd if=/dev/zero of=/Volumes/uvmwork/kill-$((i % 20)).bin bs=64k count=16 2> /dev/null; done' > /dev/null
+sleep 3
+uvm kill kt; kst=$?
+out=$(uvm start kt 2>&1); sst=$?
+echo "$out" | tail -3
+check "a VM killed while writing to its system disk isn't started again with those writes (run $st, writable $wst, kill $kst, start $sst)" '[ $st = 0 ] && [ $wst = 0 ] && [ $kst = 0 ] && [ $sst != 0 ] && grep -q "writes-unclean: instance kt was turned off without syncing" <<< "$out" && grep -q "uvm rm kt" <<< "$out" && [ -e "$kinst/running" ]'
+rm -f "$kinst/disk.writes"
+uvm start kt; st=$?
+out=$(uvm exec kt -- /bin/sh -c 'mount | grep uvmwork; touch /Volumes/uvmwork/after-kill && echo uvmwork-writable; ls /Volumes/uvmwork | wc -l' 2>&1)
+uvm stop kt > /dev/null
+echo "INFO: after the kill, the guest says about uvmwork: $(echo $out)"
+echo "INFO: its serial line: $(grep -h 'disks:' "$kinst/logs/last-serial.log" 2> /dev/null | grep -i 'uvmwork\|unmounted' | tr '\n' ' ')"
+check "after deleting disk.writes as the message says, uvm start works and /Volumes/uvmwork mounts (start $st)" '[ $st = 0 ] && grep -q "/Volumes/uvmwork" <<< "$out" && [ ! -e "$kinst/running" ]'
+uvm rm -f kt
+
 cat > port-server.c <<'C'
 #include <netinet/in.h>
 #include <stdio.h>
