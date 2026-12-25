@@ -1,0 +1,294 @@
+uvm-vmm: mark       1 us (+     1) main
+uvm-vmm: mark   38485 us (+ 38484) started
+uvm-vmm: mark   38605 us (+   119) arguments
+uvm-vmm: mark   38644 us (+    39) options
+uvm-vmm: mark   39667 us (+  1023) VM
+uvm-vmm: mark   43134 us (+  3467) memory
+uvm-vmm: mark   44319 us (+  1184) chips
+uvm-vmm: mark   44362 us (+    43) hostbridge
+uvm-vmm: mark   44674 us (+   312) virtio-blk
+uvm-vmm: mark   44789 us (+   114) virtio-net
+vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/trace/vm-hfs-new+kept-k2/vsock, guest_cid = 00000003
+uvm-vmm: mark   45095 us (+   306) virtio-sock
+uvm-vmm: mark   45291 us (+   196) lpc
+uvm-vmm: mark   45349 us (+    58) SMBIOS
+uvm-vmm: mark   45415 us (+    65) ACPI
+uvm-vmm: mark   45493 us (+    78) signals
+Error return from kevent change: Invalid argument
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-vmm: mark   46231 us (+   738) first processor
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-vmm: mark   48667 us (+  2435) other processors
+uvm-vmm: 1 blocks looked through, 0 not empty
+uvm-vmm: 2 blocks looked through, 0 not empty
+uvm-vmm: 3 blocks looked through, 0 not empty
+uvm-vmm: 4 blocks looked through, 0 not empty
+uvm-vmm: 5 blocks looked through, 0 not empty
+uvm-vmm: 6 blocks looked through, 0 not empty
+uvm-vmm: 7 blocks looked through, 0 not empty
+uvm-vmm: 8 blocks looked through, 0 not empty
+uvm-vmm: 9 blocks looked through, 0 not empty
+uvm-vmm: 10 blocks looked through, 0 not empty
+uvm-vmm: 11 blocks looked through, 0 not empty
+uvm-vmm: 12 blocks looked through, 0 not empty
+uvm-vmm: 13 blocks looked through, 0 not empty
+uvm-vmm: 14 blocks looked through, 0 not empty
+uvm-vmm: 15 blocks looked through, 0 not empty
+uvm-vmm: 16 blocks looked through, 0 not empty
+uvm-vmm: 17 blocks looked through, 0 not empty
+uvm-vmm: 18 blocks looked through, 0 not empty
+uvm-vmm: 19 blocks looked through, 0 not empty
+uvm-vmm: 20 blocks looked through, 0 not empty
+uvm-vmm: 21 blocks looked through, 0 not empty
+uvm-vmm: 22 blocks looked through, 0 not empty
+uvm-vmm: 23 blocks looked through, 0 not empty
+uvm-vmm: 24 blocks looked through, 0 not empty
+uvm-vmm: 25 blocks looked through, 0 not empty
+kcboot: kext list 222462 bytes, was 4326396 (59 ms)
+kcboot: 159 ms for memory and 25 ms for the file, all threads together
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+uvm-vmm: mark  203371 us (+154703) kernel collection copied
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: 320 KB of the kernel's start stay in memory
+kcboot: the panic buffer isn't zeroed any more in 2 places
+kcboot: size of the library cache's region in vm_shared_region_lookup: 1 times
+kcboot: size of the library cache's region in vm_shared_region_enter: 0 times
+kcboot: 30 s in IOKitInitializeTime: 0 on the stack, 1 in registers
+kcboot: the wait for the clock's driver taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: the commpage gets its first write before its address is known
+kcboot: vm_page_bucket_count = 131072
+kcboot: preheat_min_bytes = 262144
+uvm-vmm: mark  235649 us (+ 32277) kernel prepared
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2520 bytes
+uvm-vmm: mark  239351 us (+  3702) hand-over
+uvm-vmm: 26 blocks looked through, 0 not empty
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+uvm-vmm: 27 blocks looked through, 0 not empty
+uvm-vmm: 28 blocks looked through, 0 not empty
+uvm-vmm: 29 blocks looked through, 0 not empty
+uvm-vmm: 30 blocks looked through, 0 not empty
+uvm-vmm: 31 blocks looked through, 0 not empty
+uvm-vmm: 32 blocks looked through, 0 not empty
+uvm-vmm: 33 blocks looked through, 0 not empty
+uvm-vmm: 34 blocks looked through, 0 not empty
+uvm-vmm: 35 blocks looked through, 0 not empty
+watch    0.648 pmap_initialized 0x1
+uvm-vmm: 36 blocks looked through, 0 not empty
+uvm-vmm: 37 blocks looked through, 0 not empty
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+watch    0.697 kernproc 0x3a5021a0
+uvm-vmm: 38 blocks looked through, 0 not empty
+watch    0.713 gIOCatalogue 0xd3c55f40
+watch    0.726 kernelcache_uuid_valid 0x1
+uvm-vmm: 39 blocks looked through, 0 not empty
+watch    0.820 real_ncpus 0x2
+uvm-vmm: 40 blocks looked through, 0 not empty
+uvm-vmm: 41 blocks looked through, 0 not empty
+watch    0.853 real_ncpus 0x3
+watch    0.854 real_ncpus 0x4
+uvm-vmm: 42 blocks looked through, 0 not empty
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+rdmsr to register 0x1d9 on vcpu 2
+wrmsr to register 0x1d9(0) on vcpu 2
+uvm-vmm: 43 blocks looked through, 0 not empty
+rdmsr to register 0x1d9 on vcpu 3
+wrmsr to register 0x1d9(0) on vcpu 3
+uvm-vmm: 44 blocks looked through, 0 not empty
+uvm-vmm: 45 blocks looked through, 0 not empty
+watch    1.128 nbuf_headers 0x400
+vtblk: write to bad offset/size 40/1
+vtblk: write to bad offset/size 41/1
+vtblk: write to bad offset/size 42/1
+vtblk: write to bad offset/size 43/1
+uvm-vmm: 46 blocks looked through, 0 not empty
+uvm-vmm: 47 blocks looked through, 0 not empty
+uvm-vmm: 48 blocks looked through, 0 not empty
+uvm-vmm: 49 blocks looked through, 0 not empty
+uvm-vmm: 50 blocks looked through, 0 not empty
+vtnet: read from bad offset/size 32/1
+vtnet: read from bad offset/size 33/1
+vtnet: read from bad offset/size 34/1
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+watch    2.238 rootdev 0x1000001
+watch    2.241 rootvp 0x7364f80
+uvm-vmm: 51 blocks looked through, 0 not empty
+watch    2.259 rootvnode 0x7365be0
+uvm-vmm: 52 blocks looked through, 0 not empty
+uvm-vmm: 53 blocks looked through, 0 not empty
+uvm-vmm: 54 blocks looked through, 0 not empty
+uvm-vmm: 55 blocks looked through, 0 not empty
+uvm-vmm: 56 blocks looked through, 0 not empty
+uvm-vmm: 57 blocks looked through, 0 not empty
+uvm-vmm: 58 blocks looked through, 0 not empty
+uvm-vmm: 59 blocks looked through, 0 not empty
+uvm-vmm: 60 blocks looked through, 0 not empty
+uvm-vmm: 61 blocks looked through, 0 not empty
+uvm-vmm: 62 blocks looked through, 0 not empty
+uvm-vmm: 63 blocks looked through, 0 not empty
+uvm-vmm: 64 blocks looked through, 0 not empty
+uvm-vmm: 65 blocks looked through, 0 not empty
+uvm-vmm: 66 blocks looked through, 0 not empty
+uvm-vmm: 67 blocks looked through, 0 not empty
+uvm-vmm: 68 blocks looked through, 0 not empty
+uvm-vmm: 69 blocks looked through, 0 not empty
+uvm-vmm: 70 blocks looked through, 0 not empty
+uvm-vmm: 71 blocks looked through, 0 not empty
+uvm-vmm: 72 blocks looked through, 0 not empty
+uvm-vmm: 73 blocks looked through, 0 not empty
+uvm-vmm: 74 blocks looked through, 0 not empty
+uvm-vmm: 75 blocks looked through, 0 not empty
+uvm-vmm: 76 blocks looked through, 0 not empty
+uvm-vmm: 77 blocks looked through, 0 not empty
+uvm-vmm: 78 blocks looked through, 0 not empty
+uvm-vmm: 79 blocks looked through, 0 not empty
+uvm-vmm: 80 blocks looked through, 0 not empty
+uvm-vmm: 81 blocks looked through, 0 not empty
+uvm-vmm: 82 blocks looked through, 0 not empty
+uvm-vmm: 83 blocks looked through, 0 not empty
+uvm-vmm: 84 blocks looked through, 0 not empty
+uvm-vmm: 85 blocks looked through, 0 not empty
+uvm-vmm: 86 blocks looked through, 0 not empty
+uvm-vmm: 87 blocks looked through, 0 not empty
+uvm-vmm: 88 blocks looked through, 0 not empty
+uvm-vmm: 89 blocks looked through, 0 not empty
+uvm-vmm: 90 blocks looked through, 0 not empty
+uvm-vmm: 91 blocks looked through, 0 not empty
+uvm-vmm: 92 blocks looked through, 0 not empty
+uvm-vmm: 93 blocks looked through, 0 not empty
+uvm-vmm: 94 blocks looked through, 0 not empty
+uvm-vmm: 95 blocks looked through, 0 not empty
+uvm-vmm: 96 blocks looked through, 0 not empty
+uvm-vmm: 97 blocks looked through, 0 not empty
+uvm-vmm: 98 blocks looked through, 0 not empty
+uvm-vmm: 99 blocks looked through, 0 not empty
+uvm-vmm: 100 blocks looked through, 0 not empty
+uvm-vmm: 101 blocks looked through, 0 not empty
+uvm-vmm: 102 blocks looked through, 0 not empty
+uvm-vmm: 103 blocks looked through, 0 not empty
+uvm-vmm: 104 blocks looked through, 0 not empty
+uvm-vmm: 105 blocks looked through, 0 not empty
+uvm-vmm: 106 blocks looked through, 0 not empty
+uvm-vmm: 107 blocks looked through, 0 not empty
+uvm-vmm: 108 blocks looked through, 0 not empty
+uvm-vmm: 109 blocks looked through, 0 not empty
+uvm-vmm: 110 blocks looked through, 0 not empty
+uvm-vmm: 111 blocks looked through, 0 not empty
+uvm-vmm: 112 blocks looked through, 0 not empty
+uvm-vmm: 113 blocks looked through, 0 not empty
+uvm-vmm: 114 blocks looked through, 0 not empty
+uvm-vmm: 115 blocks looked through, 0 not empty
+uvm-vmm: 116 blocks looked through, 0 not empty
+uvm-vmm: 117 blocks looked through, 0 not empty
+uvm-vmm: 118 blocks looked through, 0 not empty
+uvm-vmm: 119 blocks looked through, 0 not empty
+uvm-vmm: 120 blocks looked through, 0 not empty
+uvm-vmm: 121 blocks looked through, 0 not empty
+uvm-vmm: 122 blocks looked through, 0 not empty
+uvm-vmm: 123 blocks looked through, 0 not empty
+uvm-vmm: 124 blocks looked through, 0 not empty
+uvm-vmm: 125 blocks looked through, 0 not empty
+uvm-vmm: 126 blocks looked through, 0 not empty
+uvm-vmm: 127 blocks looked through, 0 not empty
+uvm-vmm: 128 blocks looked through, 0 not empty
+uvm-vmm: 129 blocks looked through, 0 not empty
+uvm-vmm: 130 blocks looked through, 0 not empty
+uvm-vmm: 131 blocks looked through, 0 not empty
+uvm-vmm: 132 blocks looked through, 0 not empty
+uvm-vmm: 133 blocks looked through, 0 not empty
+uvm-vmm: 134 blocks looked through, 0 not empty
+uvm-vmm: 135 blocks looked through, 0 not empty
+uvm-vmm: 136 blocks looked through, 0 not empty
+uvm-vmm: 137 blocks looked through, 0 not empty
+uvm-vmm: 138 blocks looked through, 0 not empty
+uvm-vmm: 139 blocks looked through, 0 not empty
+uvm-vmm: 140 blocks looked through, 0 not empty
+uvm-vmm: 141 blocks looked through, 0 not empty
+uvm-vmm: 142 blocks looked through, 0 not empty
+uvm-vmm: 143 blocks looked through, 0 not empty
+uvm-vmm: 144 blocks looked through, 0 not empty
+uvm-vmm: 145 blocks looked through, 0 not empty
+uvm-vmm: 146 blocks looked through, 0 not empty
+uvm-vmm: 147 blocks looked through, 0 not empty
+uvm-vmm: 148 blocks looked through, 0 not empty
+uvm-vmm: 149 blocks looked through, 0 not empty
+uvm-vmm: 150 blocks looked through, 0 not empty
+uvm-vmm: 151 blocks looked through, 0 not empty
+uvm-vmm: 152 blocks looked through, 0 not empty
+uvm-vmm: 153 blocks looked through, 0 not empty
+uvm-vmm: 154 blocks looked through, 0 not empty
+uvm-vmm: 155 blocks looked through, 0 not empty
+uvm-vmm: 156 blocks looked through, 0 not empty
+uvm-vmm: 157 blocks looked through, 0 not empty
+uvm-vmm: 158 blocks looked through, 0 not empty
+uvm-vmm: 159 blocks looked through, 0 not empty
+uvm-vmm: 160 blocks looked through, 0 not empty
+uvm-vmm: 161 blocks looked through, 0 not empty
+uvm-vmm: 162 blocks looked through, 0 not empty
+uvm-vmm: 163 blocks looked through, 0 not empty
+uvm-vmm: 164 blocks looked through, 0 not empty
+uvm-vmm: 165 blocks looked through, 0 not empty
+uvm-vmm: 166 blocks looked through, 0 not empty
+uvm-vmm: 167 blocks looked through, 0 not empty
+uvm-vmm: 168 blocks looked through, 0 not empty
+uvm-vmm: 169 blocks looked through, 0 not empty
+uvm-vmm: 170 blocks looked through, 0 not empty
+uvm-vmm: 171 blocks looked through, 0 not empty
+uvm-vmm: 172 blocks looked through, 0 not empty
+uvm-vmm: 173 blocks looked through, 0 not empty
+uvm-vmm: 174 blocks looked through, 0 not empty
+uvm-vmm: 175 blocks looked through, 0 not empty
+uvm-vmm: 176 blocks looked through, 0 not empty
+uvm-vmm: 177 blocks looked through, 0 not empty
+uvm-vmm: 178 blocks looked through, 0 not empty
+uvm-vmm: 179 blocks looked through, 0 not empty
+uvm-vmm: 180 blocks looked through, 0 not empty
+uvm-vmm: 181 blocks looked through, 0 not empty
+uvm-vmm: 182 blocks looked through, 0 not empty
+uvm-vmm: 183 blocks looked through, 0 not empty
+uvm-vmm: 184 blocks looked through, 0 not empty
+uvm-vmm: 185 blocks looked through, 0 not empty
+uvm-vmm: 186 blocks looked through, 0 not empty
+uvm-vmm: 187 blocks looked through, 0 not empty
+uvm-vmm: 188 blocks looked through, 0 not empty
+uvm-vmm: 189 blocks looked through, 0 not empty
+uvm-vmm: 190 blocks looked through, 0 not empty
+uvm-vmm: 191 blocks looked through, 0 not empty
+uvm-vmm: 192 blocks looked through, 0 not empty
+uvm-vmm: 193 blocks looked through, 0 not empty
+uvm-vmm: 194 blocks looked through, 0 not empty
+uvm-vmm: 195 blocks looked through, 0 not empty
+uvm-vmm: 196 blocks looked through, 0 not empty
+uvm-vmm: 197 blocks looked through, 0 not empty
+uvm-vmm: 198 blocks looked through, 0 not empty
+uvm-vmm: 199 blocks looked through, 0 not empty
+uvm-vmm: 200 blocks looked through, 0 not empty
+uvm-vmm: 201 blocks looked through, 0 not empty
+uvm-vmm: 202 blocks looked through, 0 not empty

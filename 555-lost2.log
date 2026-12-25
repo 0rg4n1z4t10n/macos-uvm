@@ -1,0 +1,8 @@
+== 555
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+uvm-mem: 384 blocks of 2 MB in 3397 ms
+uvm-mem: ready
+VMTOVM uvm-mem-dirty v1 after a VM that was: none; 384 blocks looked through, 0 not empty; fill finished: 1
+uvm-mem: 384 blocks back from 29634, cleared in 0 ms
+VMTOVM uvm-mem-dirty v2 after a VM that was: full; 384 blocks looked through, 383 not empty; fill finished: 1
