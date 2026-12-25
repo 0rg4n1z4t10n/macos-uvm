@@ -29,9 +29,8 @@ docker's rules and `-` for a stream, `start`, `stop -t`, `restart`, `kill`, `wai
 Two differences stay: a Mac runs two macOS VMs at a time at most (Apple's licence, enforced on Apple silicon), and a VM takes
 seconds to start, not a tenth of one.
 
-**uvm's side of `-p` and `-v` is written** (25 December 2026): `vmm/ports/uvm-cli.patch` for
-`claude/uvm-docker-parity-nnsngh`, with `uvm port`, the PORTS column and `ports:` and `volumes:` in uvm.yaml. It binds to 127.0.0.1
-where docker binds to every interface. The sections below say what it builds on.
+**uvm's side of `-p` and `-v` is written** (25 December 2026): branch `claude/uvm-ports-folders-nnsngh`, with `uvm port`, the PORTS
+column and `ports:` and `volumes:` in uvm.yaml. It binds to 127.0.0.1 where docker binds to every interface. The sections below say what it builds on.
 
 ## Publishing a port
 
@@ -63,3 +62,7 @@ For the command line:
 - docker creates a missing host folder; the VMM refuses it.
 - Files that the user owns on the host belong to root in the guest. For a command with `-u`, the options `uid=` and `gid=` of the
   device say whom they should belong to.
+- `:ro` is the VMM's to enforce. `mount_virtiofs` goes without `-r` even then: macOS checks nothing again in a folder that it
+  mounted read-only, and so keeps showing what the host has changed since.
+- What the host changes shows in the next command that `exec` starts, for which the base image needs an agent with `refresh`.
+  A command waits for it, some hundredths of a second after a few changes, 10 s at most after thousands.

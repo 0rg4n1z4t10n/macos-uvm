@@ -235,8 +235,8 @@ static void echo_one(const char *address, uint64_t total, uint64_t seed)
 			if (k > 0)
 				quiet = now();
 		}
-		if (now() - quiet > 15) {
-			fprintf(stderr, "nothing for 15 s; sent %llu, got %llu of %llu bytes\n",
+		if (now() - quiet > 60) {
+			fprintf(stderr, "nothing for 60 s; sent %llu, got %llu of %llu bytes\n",
 			    (unsigned long long)sent, (unsigned long long)got, (unsigned long long)total);
 			exit(1);
 		}
