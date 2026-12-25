@@ -197,49 +197,6 @@ static void sign_all(bool at_once)
 		}
 }
 
-/* An experiment, uvm.quick=1: a helper of process 1 answers the first command itself, whatever it is with `true`, while uvm-init
- * and the agent still start, with 2 before they do. What that saves is the most that one static program for all three could. */
-static void quick(int how)
-{
-	struct { uint8_t len, family; uint16_t reserved; uint32_t port, cid; } any = {12, 40, 0, 7070, ~0u}, host = {12, 40, 0, 7071, 2};
-	static const char ready[] = "{\"event\":\"ready\",\"version\":1}\n";
-	static const char over[] = "\6\0\0\0\14{\"status\":0}";
-	static uint8_t in[4096];
-	int status = 0;
-	long l, c, got = 0, n = 0;
-	for (int i = 0; (l = SYS(SYS_socket, 40, 1, 0, 0, 0, 0)) < 0; i++, sleep_us(1000))
-		if (i == 4000)
-			return;
-	if (SYS(SYS_bind, l, &any, sizeof any, 0, 0, 0) < 0 || SYS(SYS_listen, l, 8, 0, 0, 0, 0) < 0 || (c = SYS(SYS_socket, 40, 1, 0, 0, 0, 0)) < 0 ||
-	    SYS(SYS_connect, c, &host, sizeof host, 0, 0, 0) < 0)
-		return;
-	SYS(SYS_write, c, ready, sizeof ready - 1, 0, 0, 0);
-	SYS(SYS_close, c, 0, 0, 0, 0, 0);
-	if ((c = SYS(SYS_accept, l, 0, 0, 0, 0, 0)) < 0)
-		return;
-	while ((n = SYS(SYS_read, c, in + got, sizeof in - (size_t)got, 0, 0, 0)) > 0 && ((got += n) < 5 || got < 5 + (in[3] << 8 | in[4])))
-		;
-	long pid = fork_();
-	if (pid == 0) {
-		const char *argv[] = {"sh", "-c", "true", 0}, *env[] = {"PATH=/usr/bin:/bin:/usr/sbin:/sbin", 0};
-		long null = SYS(SYS_open, "/dev/null", O_RDWR, 0, 0, 0, 0);
-		for (int i = 0; i < 3; i++)
-			SYS(SYS_dup2, null, i, 0, 0, 0, 0);
-		handle_all((void *)SIG_DFL);
-		SYS(SYS_execve, "/bin/bash", argv, env, 0, 0, 0);
-		SYS(SYS_exit, 1, 0, 0, 0, 0, 0);
-	}
-	SYS(SYS_wait4, pid, &status, 0, 0, 0, 0);
-	if (status == 0)
-		SYS(SYS_write, c, over, sizeof over - 1, 0, 0, 0);
-	while (SYS(SYS_read, c, in, sizeof in, 0, 0, 0) > 0)
-		;
-	SYS(SYS_close, c, 0, 0, 0, 0, 0);
-	SYS(SYS_close, l, 0, 0, 0, 0, 0);
-	for (int i = 0; how == 1 && i < 400 && (c = SYS(SYS_open, FIRST_COMMAND, O_WRONLY | O_CREAT, 0644, 0, 0, 0)) < 0; i++)
-		sleep_us(5000);
-}
-
 void *memset(void *p, int c, unsigned long n)
 {
 	for (volatile char *q = p; n--; q++)
@@ -274,18 +231,10 @@ __attribute__((used, noreturn)) void start(void)
 	helpers -= ahead >> 9 & 1;
 	if (ahead & 2)
 		warm(ADVISE, 0, 0);
-	int how = choice("uvm.quick=", 0);
-	long helper = how ? fork_() : -1;
-	if (helper == 0) {
-		quick(how);
-		SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
-	}
 	for (int first = 1;; first = 0, sleep_us(1000000)) {
 		int status = 0;
 		long pid = fork_(), ended;
 		if (pid == 0) {
-			while (first && how == 2 && helper > 0 && SYS(SYS_kill, helper, 0, 1, 0, 0, 0) >= 0)
-				sleep_us(1000);
 			run(INIT, "init");
 			SYS(SYS_exit, 1, 0, 0, 0, 0, 0);
 		}

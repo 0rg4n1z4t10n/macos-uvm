@@ -51,9 +51,13 @@ Tried and left out:
   the cache's signature (186 ms). Mapping without waiting (`UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1`) saved 6 ms with today's settings, and
   handing the signature to the kernel from a helper (`uvm.warm=32`) cost 0.1 s (live 170, five starts each).
 - Network, disks and name service 150 ms after the agent (`uvm.later=150`): 1.10 s to the first command against 1.09 (live 170).
-- One static program for process 1, `uvm-init` and the agent, not written. Its most is measured with `uvm.quick` (off), where a static helper
-  of process 1 answers the first command with a shell that runs `true`. Beside the usual start (1) it is slower, 1.54 s from process 1 on
-  against 1.23 in the middle of nine each (live 239): all want the processors at once. With `uvm-init` only after it (2) it was quicker in
-  7 of 7 pairs, 0.20 s in the middle (live 241, one signature); that leaves out mounts and all that the agent does. With two signatures
-  it can't call the host before some program has mapped the library cache: the VMM turns the kernel's check of the cache on at that call,
-  and none of the helper's shells ran (none of 7, live 241).
+- Possible, parked (25 Dec): a static part in process 1 that answers the first command itself, before `uvm-init` runs. Its most was measured
+  with a helper that ran `true` whatever was asked (`uvm.quick`, in `pid1.c` up to 971b5298): with one signature 0.20 s less from process 1
+  to the answer, less in 7 of 7 pairs (live 241); with two 0.35 s less, in 7 of 8 pairs on a slow Mac (live 244, the kernel's check of the
+  cache off in both forms). Beside `uvm-init` instead of before it: slower, 1.54 s against 1.23 (live 239), as all want the processors at once.
+  A real one would mount the data volume, take one plain command (arguments, environment, folder, input, output, status) and pass anything
+  else on to the agent; 0.15 to 0.25 s is a guess. Risks: a second implementation of the protocol; the first command runs before the
+  network and the name service are up; the VMM turns the cache's check back on at the guest's first call, which then comes before any program has
+  mapped the cache (the helper's shells never ran, live 241), so the check would have to come back later.
+- To look at first when it is picked up: `uvm-init` with fewer libraries. 0.13 to 0.39 s pass from its fork to its own code (live 244), as the
+  first program with libraries; what of that is the cache's mapping and what its own list isn't known.
