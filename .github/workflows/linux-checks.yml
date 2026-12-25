@@ -11,11 +11,17 @@ on:
 permissions:
   contents: read
 
+# A newer push ends the checks of the one before. A workflow that calls this one has its own.
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}-${{ github.workflow != 'Linux checks' && github.run_id || '' }}
+  cancel-in-progress: true
+
+# One job, as GitHub runs twenty of ours at once, the watches and the waits for a Mac included.
 jobs:
   check:
     name: check.sh
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -25,20 +31,13 @@ jobs:
       # "[no check]" in the last commit's message lets a push through a wrong finding.
       - if: ${{ !contains(github.event.head_commit.message, '[no check]') }}
         run: vmm/ci/check.sh --strict
-
-  sessions:
-    name: test-session.sh
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - run: vmm/ci/test-session.sh
-      - run: python3 vmm/ci/test_turn.py
-
-  bench:
-    name: vmm/bench/test.sh
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - run: vmm/bench/test.sh
+      - name: Tests of the scripts, side by side
+        run: |
+          pids=()
+          vmm/ci/test-session.sh > "$RUNNER_TEMP/1" 2>&1 & pids+=($!)
+          python3 vmm/ci/test_turn.py > "$RUNNER_TEMP/2" 2>&1 & pids+=($!)
+          vmm/bench/test.sh > "$RUNNER_TEMP/3" 2>&1 & pids+=($!)
+          code=0
+          for pid in "${pids[@]}"; do wait "$pid" || code=1; done
+          cat "$RUNNER_TEMP"/[0-9]
+          exit $code
