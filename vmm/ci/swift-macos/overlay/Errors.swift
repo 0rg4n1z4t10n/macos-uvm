@@ -114,3 +114,7 @@ public enum POSIXErrorCode: Int32, Sendable {
     case EQFULL = 106
 
 }
+
+extension POSIXErrorCode {
+    public static var EWOULDBLOCK: POSIXErrorCode { .EAGAIN }
+}

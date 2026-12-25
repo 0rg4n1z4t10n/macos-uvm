@@ -28,6 +28,7 @@
 #include <poll.h>
 #include <pthread.h>
 #include <pwd.h>
+#include <sha256.h>
 #include <signal.h>
 #include <spawn.h>
 #include <stdio.h>

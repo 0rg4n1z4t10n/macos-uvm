@@ -56,3 +56,7 @@ public func modf(_ x: Double) -> (Double, Double) {
     let whole = x.rounded(.towardZero)
     return (whole, x - whole)
 }
+public var CLOCK_REALTIME: clockid_t { _CLOCK_REALTIME }
+public var CLOCK_MONOTONIC: clockid_t { _CLOCK_MONOTONIC }
+public var CLOCK_MONOTONIC_RAW: clockid_t { _CLOCK_MONOTONIC_RAW }
+public var CLOCK_UPTIME_RAW: clockid_t { _CLOCK_UPTIME_RAW }

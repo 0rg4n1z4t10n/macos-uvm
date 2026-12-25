@@ -42,3 +42,15 @@ flags=(-enable-experimental-feature VariadicGenerics -enable-experimental-featur
 for n in 0.1 0.2 0.3 0.4; do flags+=(-enable-experimental-feature "AvailabilityMacro=FoundationPreview $n:macOS 13.3" -enable-experimental-feature "AvailabilityMacro=FoundationPredicate $n:macOS 14" -enable-experimental-feature "AvailabilityMacro=FoundationPredicateRegex $n:macOS 15"); done
 module FoundationEssentials -package-name foundation "${flags[@]}" -disable-availability-checking -I foundation/Sources/_FoundationCShims/include -Xcc -fmodule-map-file=foundation/Sources/_FoundationCShims/include/module.modulemap \
   -- foundation/Sources/FoundationEssentials
+module Foundation -- "$here/foundation"
+module Crypto -- "$here/crypto"
+tree=$(git -C "$here" rev-parse --show-toplevel) uvm=$(cat "$here/uvm")
+git -C "$tree" fetch -q --depth 1 origin "$uvm" && rm -rf uvm && mkdir uvm && git -C "$tree" archive "$uvm" Sources Package.resolved | tar -xf - -C uvm
+pin() { python3 -c 'import json, sys; print(next(p["state"]["version"] for p in json.load(open("uvm/Package.resolved"))["pins"] if p["identity"] == sys.argv[1]))' "$1"; }
+get yams https://github.com/jpsim/Yams "$(pin yams)"
+get arguments https://github.com/apple/swift-argument-parser "$(pin swift-argument-parser)"
+module Yams -I yams/Sources/CYaml/include -Xcc -fmodule-map-file=yams/Sources/CYaml/include/module.modulemap -- yams/Sources/Yams
+module ArgumentParserToolInfo -- arguments/Sources/ArgumentParserToolInfo
+module ArgumentParser -package-name arguments -- arguments/Sources/ArgumentParser
+SHOW=60
+module UVMCore -I uvm/Sources/CUVMShims/include -- uvm/Sources/UVMCore
