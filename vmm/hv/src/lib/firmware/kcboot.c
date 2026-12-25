@@ -367,9 +367,10 @@ set_variables(const uint8_t *kc, size_t kc_size, const char *list)
 }
 
 /*
- * UVM_VMM_CACHE_LATER=1: the kernel checks that one signature covers each mapped part of the library cache. An image made with
+ * The kernel checks that one signature covers each mapped part of the library cache. An image made with
  * CACHE_HASHES=later (vmm/hostbase/hostfs.c) has a small one for the first program and hands over the full one after the first
  * command. The check is off until the guest's agent first calls, before it takes a command; process 1's programs are all that ran by then.
+ * UVM_VMM_CACHE_LATER=0 leaves it on, for an image with one signature.
  */
 static volatile uint32_t *cache_check;
 
@@ -1198,7 +1199,7 @@ kcboot(void)
 		no_pending_ipi(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_LAZY_TIMER") != NULL && *getenv("UVM_VMM_LAZY_TIMER") == '1')
 		lazy_timer(kc, (size_t)st.st_size);
-	if (getenv("UVM_VMM_CACHE_LATER") != NULL)
+	if (getenv("UVM_VMM_CACHE_LATER") == NULL || atoi(getenv("UVM_VMM_CACHE_LATER")) != 0)
 		cache_check_off(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
