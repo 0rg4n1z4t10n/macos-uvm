@@ -22,7 +22,7 @@ int main(int c, char **v) {
 	return 0; }
 X
 cc -O1 -w -arch x86_64 -mmacosx-version-min=11.0 -o win win.c -framework ApplicationServices && codesign -f -s - win
-start=com.apple.WindowServer
+sudo -n python3 "$W/vmm/hosts/others.py"; start=com.apple.WindowServer
 for r in 0 1; do
   t=hfs-apps-$r; DISKS=apps.dmg:ro BOOT_ARGS="$KCARGS uvm.layers=1" one $t | grep ROW | cut -c1-60; sudo python3 "$B/uvmctl.py" --vsock "vm-$t" put win /private/var/tmp/win; guest $t 'chmod 755 /private/var/tmp/win; ls /Volumes/apps; ls -d /System/Applications/Utilities/*.app'
   guest $t 'kill -USR1 1'; for i in $(seq 80); do guest $t 'launchctl list > /dev/null' > one.txt 2>&1 && break; sleep 0.1; done
