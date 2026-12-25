@@ -140,7 +140,17 @@ for depth, least in ((1, 0), (2, 20e6), (3, 100e6)):
             c["/".join(parts[:depth])] += n
     print("by %d folders: %s" % (depth, ", ".join("%s %s" % (p, mb(n)) for p, n in c.most_common(45) if n > least)))
 print("large files: " + ", ".join("%s %s" % (p, mb(n)) for n, p in sorted(big, reverse=True)))
-tools = re.compile(r"(bin|sbin|usr/(bin|sbin|lib|libexec|share/(zoneinfo|terminfo|locale))|System/Library/(dyld|KernelCollections|Kernels|CoreServices/SystemVersion.plist|Perl|Filesystems))(/|$)")
-need = [(n, size, sum(v for p, v in s.items() if tools.match(p)), sum(1 for p, v in s.items() if v and tools.match(p))) for n, size, _, _, _, s in spans]
-print("command line part: %s in %d payloads of %s" % (mb(sum(x[2] for x in need)), sum(1 for x in need if x[3]), mb(sum(x[1] for x in need if x[3]))))
-print("payloads: " + "; ".join("%s %s > %s %s..%s" % (n, mb(a), mb(b), f, l) for n, a, b, f, l, _ in sorted(spans)[:60]))
+# An Intel Mac maps the x86_64h library cache; the payloads that hold only the others aren't needed.
+other = re.compile(r"System/Library/dyld/(aot_shared_cache|dyld_shared_cache_(arm64e|x86_64(\.|$)))")
+tools = re.compile(r"(bin|sbin|usr/(bin|sbin|lib|libexec|share/(zoneinfo|terminfo|locale))|System/Library/(dyld|KernelCollections/Boot.*|Extensions|Perl|Filesystems|OpenSSL|OpenDirectory|Security|CoreServices/(SystemVersion.plist|\.disk.*|launchservicesd|sharedfilelistd)))(/|$)")
+images = [i for i in z.infolist() if re.search(r"image_patches/cryptex-(app|system-x86_64)$", i.filename)]
+cryptex = sum(i.file_size for i in images)
+for what, wanted in (("all", lambda p: True), ("command line", tools.match)):
+    down = up = files = 0
+    for _, size, _, _, _, s in spans:
+        mine = [n for p, n in s.items() if n and wanted(p) and not other.match(p)]
+        if mine:
+            down, up, files = down + size, up + sum(mine), files + len(mine)
+    print("COST %s %s, %s: %s to download (%s of it images for Intel), %d files of %s beside the images" % (entry["version"], entry["build"], what, mb(down + cryptex), mb(cryptex), files, mb(up)))
+for i in images:
+    print("  header of %s: %s" % (i.filename.rsplit("/", 1)[1], " ".join("%x" % n for n in struct.unpack("<15Q", z.open(i).read(128)[8:]))))
