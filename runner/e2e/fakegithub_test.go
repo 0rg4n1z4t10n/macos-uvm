@@ -453,7 +453,7 @@ func (g *fakeGitHub) testVM(w http.ResponseWriter, r *http.Request) {
 		g.recordLocked("vm-mode", in.Name, id, mode)
 		writeJSON(w, http.StatusOK, map[string]string{"mode": mode})
 		return
-	case "exit", "sigterm":
+	case "exit", "sigterm", "deleted":
 		delete(g.vms, in.Name)
 		if x, ok := g.runners[id]; ok {
 			x.Status, x.Busy = "offline", false
