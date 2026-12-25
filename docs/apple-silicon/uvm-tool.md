@@ -56,6 +56,7 @@ programs again after a base was made; the next `--make-base` would make it anew.
 
 ## Not known yet
 
+- `build.sh parts` itself has not run yet; the app build makes the same files.
 - TERM ended nothing in 0.0.7. The repair is in the code and waits for its first run on a Mac.
-- Writable layers and more than two layers were only tried under emulation.
+- Writable layers have only run in tests on Linux, and more than two layers only under emulation.
 - `UVM_VMM_SECURE=1` works under emulation; 0.0.7 on the Mac still failed with it.
