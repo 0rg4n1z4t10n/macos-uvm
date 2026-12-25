@@ -16,7 +16,7 @@ mach_port_t mig_get_reply_port(void);
 
 /* Calls of XNU's osfmk/device/device.defs (subsystem 2800), written out so that IOKit and
    CoreFoundation needn't be loaded. */
-enum { GET_PROPERTY_BYTES = 2812, SET_PROPERTIES = 2828, GET_ENTRY_ID = 2871, GET_MATCHING_SERVICE = 2873, GET_MATCHING_SERVICE_BIN = 2880 };
+enum { SET_PROPERTIES = 2828, GET_ENTRY_ID = 2871, GET_MATCHING_SERVICE = 2873, GET_MATCHING_SERVICE_BIN = 2880 };
 
 #define MATCH(class) "<dict><key>IOProviderClass</key><string>" class "</string></dict>"
 static const char command[] =
@@ -28,13 +28,13 @@ union match_msg {
         mach_msg_header_t head;
         NDR_record_t ndr;
         mach_msg_type_number_t count;
-        char data[512];
+        char data[96];
     } in;
     struct {
         mach_msg_header_t head;
         NDR_record_t ndr;
         mach_msg_type_number_t offset, count;
-        char data[512];
+        char data[96];
     } in_string;
     struct {
         mach_msg_header_t head;
@@ -46,21 +46,6 @@ union match_msg {
         mig_reply_error_t err;
         mach_msg_max_trailer_t trailer;
     } fail;
-};
-
-union get_msg {
-    struct {
-        mach_msg_header_t head;
-        NDR_record_t ndr;
-        mach_msg_type_number_t name_offset, name_count;
-        char data[128 + sizeof(mach_msg_type_number_t)];
-    } in;
-    struct {
-        mig_reply_error_t err;
-        mach_msg_type_number_t count;
-        char data[4096];
-        mach_msg_max_trailer_t trailer;
-    } out;
 };
 
 union set_msg {
@@ -82,8 +67,6 @@ union set_msg {
 _Static_assert(offsetof(union match_msg, in.data) == 36, "MIG layout");
 _Static_assert(offsetof(union match_msg, in_string.data) == 40, "MIG layout");
 _Static_assert(offsetof(union match_msg, out.trailer) == 40, "MIG layout");
-_Static_assert(offsetof(union get_msg, in.data) == 40, "MIG layout");
-_Static_assert(offsetof(union get_msg, out.data) == 40, "MIG layout");
 _Static_assert(offsetof(union set_msg, in.count) == 52, "MIG layout");
 _Static_assert(offsetof(union set_msg, out.result) == 36, "MIG layout");
 
@@ -144,54 +127,6 @@ static kern_return_t find_service(mach_port_t io, const char *match, size_t size
     return *service ? KERN_SUCCESS : NET_IOKIT_NOT_FOUND;
 }
 
-static kern_return_t io_master(mach_port_t *io)
-{
-    static mach_port_t port;
-    kern_return_t kr;
-
-    if (!port && (kr = host_get_io_master(mach_host_self(), &port)) != KERN_SUCCESS)
-        return kr;
-    *io = port;
-    return KERN_SUCCESS;
-}
-
-int iokit_find(const char *matching, mach_port_t *service)
-{
-    size_t size = strlen(matching) + 1;
-    mach_port_t io;
-    kern_return_t kr;
-
-    if (size > sizeof ((union match_msg *)0)->in.data)
-        return KERN_INVALID_ARGUMENT;
-    if ((kr = io_master(&io)) != KERN_SUCCESS)
-        return kr;
-    return find_service(io, matching, size, service);
-}
-
-int iokit_string(mach_port_t service, const char *name, char *value, size_t size)
-{
-    union get_msg m = { 0 };
-    size_t length = strlen(name) + 1, padded = PADDED(length);
-    mach_msg_type_number_t room = sizeof m.out.data;
-    kern_return_t kr;
-
-    if (length > 128)
-        return KERN_INVALID_ARGUMENT;
-    m.in.ndr = NDR_record;
-    m.in.name_count = (mach_msg_type_number_t)length;
-    memcpy(m.in.data, name, length);
-    memcpy(m.in.data + padded, &room, sizeof room);
-    if ((kr = call(&m.in.head, service, GET_PROPERTY_BYTES, 0, offsetof(union get_msg, in.data) + padded + sizeof room,
-                   sizeof m)) != KERN_SUCCESS)
-        return kr;
-    if (m.out.err.RetCode)
-        return m.out.err.RetCode;
-    if (m.out.count == 0 || m.out.count > size || m.out.data[m.out.count - 1])
-        return KERN_FAILURE;
-    memcpy(value, m.out.data, m.out.count);
-    return KERN_SUCCESS;
-}
-
 static kern_return_t set_properties(mach_port_t entry, const char *xml, size_t size)
 {
     union set_msg s = { 0 };
@@ -242,11 +177,10 @@ static kern_return_t name_first(mach_port_t io, mach_port_t stack)
 
 int net_name_interfaces(void)
 {
-    static mach_port_t stack;
-    mach_port_t io;
+    static mach_port_t io, stack;
     kern_return_t kr;
 
-    if ((kr = io_master(&io)) != KERN_SUCCESS)
+    if (!io && (kr = host_get_io_master(mach_host_self(), &io)) != KERN_SUCCESS)
         return kr;
     if (!stack && (kr = find_service(io, MATCH("IONetworkStack"), sizeof MATCH("IONetworkStack"), &stack)) != KERN_SUCCESS)
         return kr;

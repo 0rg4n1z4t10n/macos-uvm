@@ -2,7 +2,7 @@
 """Tests base-spec.sh on Linux or macOS: test_base_spec.py HOSTFS. Makes a disk from a small recovery-like tree
 with hostfs and reads it back: launchd's job cache holds only our jobs, Apple's job files are in the .uvm-disabled folders.
 Off macOS a stand-in for plutil converts with plistlib."""
-import json, os, plistlib, shutil, stat, subprocess, sys, tempfile, time
+import hashlib, json, os, plistlib, shutil, stat, subprocess, sys, tempfile, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_hostfs import Volume  # noqa: E402
@@ -60,6 +60,34 @@ def files(disk):
     return {path: (mode, data) for path, mode, data in Volume(disk).tree()}
 
 
+def check_recorded(work):
+    """What "system" is a hash of: the spec's lines up to that one, for a system that has every folder and file they may name."""
+    root = work + "/every"
+    write(root + "/usr/share/firmlinks", b"/usr/local\tusr/local\n/System/Library/Caches\tSystem/Library/Caches\n/Users\tUsers\n")
+    folders = ["/bin", "/sbin", "/usr/bin", "/usr/sbin", "/usr/lib", "/usr/libexec"]
+    folders += ["/usr/share/" + d for d in "zoneinfo zoneinfo.default misc terminfo locale icu file vim".split()]
+    folders += ["/System/Library/" + d for d in "OpenSSL Perl Security Sandbox Templates/Data xpc LaunchDaemons OpenDirectory DirectoryServices Extensions/System.kext Filesystems/apfs.fs Filesystems/hfs.fs dyld".split()]
+    folders += ["/System/Volumes/Preboot/Cryptexes/" + d for d in ("OS/System/Library/dyld", "App")]
+    for d in folders:
+        os.makedirs(root + d, exist_ok=True)
+    for f in ("SystemVersion.plist", "systemversion.plist", "SystemVersion.bundle/English.lproj/SystemVersion.strings"):
+        write(root + "/System/Library/CoreServices/" + f, b"")
+    env = dict(os.environ, ROOT=root, GUEST=work + "/none", WORK=work + "/every-work", WARM=work + "/none", KEEP=".")
+    for what, want in RECORDED.items():
+        out = subprocess.run([HERE + "/base-spec.sh", what], env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout.decode()
+        lines = out[:out.index("\nsystem\n")].replace(root, "ROOT").splitlines()
+        lines = [l for l in lines if l.split("\t")[0] not in ("volume", "room")]
+        got = hashlib.sha256("\n".join(lines).encode()).hexdigest()[:16]
+        assert got == want, "%s takes other files of macOS's (%s): images that a released uvm built from: host:%s would be refused\n%s" % (what, got, what, "\n".join(lines))
+
+
+def write_spec(work, what, env):
+    """With less room than a base has, as the disk is read here as a whole."""
+    spec = subprocess.check_output([HERE + "/base-spec.sh", what], env=env)
+    assert spec.count(b"room\t6144\n") == 1
+    write(work + "/spec", spec.replace(b"room\t6144\n", b"room\t8\n"))
+
+
 def check(hostfs, work, daemons, what):
     root, guest, out = work + "/root", work + "/guest", work + "/work"
     shutil.rmtree(work, ignore_errors=True)
@@ -69,16 +97,14 @@ def check(hostfs, work, daemons, what):
     if sys.platform != "darwin":
         write(work + "/bin/plutil", (PLUTIL % sys.executable).encode(), 0o755)
         env["PATH"] = work + "/bin:" + env["PATH"]
-    with open(work + "/spec", "w") as f:
-        subprocess.check_call([HERE + "/base-spec.sh", what], env=env, stdout=f)
+    write_spec(work, what, env)
     said = [json.loads(subprocess.check_output([hostfs, kind, work + "/spec", work + "/disk." + kind])) for kind in ("image", "map")]
     assert said[0] == said[1], said
     listed = subprocess.check_output([hostfs, "list", work + "/disk.map"], text=True)
     assert root + "/sbin/launchd\n" in listed and guest not in listed and out not in listed and RECOVERY not in listed, listed
     shutil.rmtree(out)
     time.sleep(0.01)
-    with open(work + "/spec", "w") as f:
-        subprocess.check_call([HERE + "/base-spec.sh", what], env=env, stdout=f)
+    write_spec(work, what, env)
     assert json.loads(subprocess.check_output([hostfs, "map", work + "/spec", work + "/disk.again"])) == said[0], "another disk from the same files"
     shutil.rmtree(out)
     subprocess.check_call([hostfs, "copy", work + "/disk.map", work + "/disk.copy"])
@@ -114,9 +140,13 @@ def check(hostfs, work, daemons, what):
     return len(got)
 
 
+RECORDED = {"full": "8175697221cf357e", "small": "fef38770e85c0abd"}
+
+
 def main(hostfs):
     work = tempfile.mkdtemp()
     try:
+        check_recorded(work)
         apple = {"/System/Library/LaunchDaemons/com.apple.%s.plist" % n: job("com.apple." + n, KeepAlive={"Label": "not this"})
                  for n in ("trustd", "configd")}
         apple["/System/Library/LaunchDaemons/notes"] = {"no label": True}

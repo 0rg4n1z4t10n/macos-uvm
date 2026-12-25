@@ -68,8 +68,6 @@ static uint32_t header(struct in *in, uint8_t *h) { in_bytes(in, h, 8); return (
 
 #ifdef DEV_fs
 extern const void *test_pci_de_vfs;
-const char *uvm_vsock_dir(uint32_t *cid);
-const char *uvm_vsock_dir(uint32_t *cid) { *cid = 0; return (NULL); }
 
 static void
 device_init(void)

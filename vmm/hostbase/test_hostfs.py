@@ -139,33 +139,7 @@ def cache(rnd, pages=700, lookup=False):
     return bytes(data) + blob
 
 
-def fsck(path, volume):
-    with open(path, "wb") as f:
-        f.write(volume)
-    if not shutil.which("fsck.hfsplus"):
-        return False
-    check = subprocess.run(["fsck.hfsplus", "-n", "-f", "-d", path], capture_output=True, text=True)
-    assert check.returncode == 0 and "appears to be OK" in check.stdout, check.stdout + check.stderr
-    return True
-
-
-def written(work, volume):
-    """Linux can write to HFS+, too: folders in the top one, and more files than the volume had."""
-    os.mkdir(work + "/mnt")
-    mount = ["sudo", "-n", "mount", "-t", "hfsplus", "-o", "loop", work + "/volume", work + "/mnt"]
-    if sys.platform != "linux" or subprocess.run(mount, capture_output=True).returncode:
-        return ""
-    script = """set -e; export LC_ALL=C; cd "$1"; mkdir -p src/deep usr/local; echo x > src/deep/f; for i in $(seq 9000); do echo $i > "usr/local/file $i"; done
-      dd if=/dev/zero of=src/big bs=1M count=100 status=none; rm usr/bin/tool; cat usr/local/file* | md5sum"""
-    try:
-        said = subprocess.check_output(["sudo", "-n", "sh", "-c", script, "sh", work + "/mnt"], text=True)
-    finally:
-        subprocess.check_call(["sudo", "-n", "umount", work + "/mnt"])
-    want = hashlib.md5(b"".join(b"%d\n" % i for i in sorted(range(1, 9001), key=lambda i: "file %d" % i))).hexdigest()
-    assert said.split()[0] == want, said
-    with open(work + "/volume", "rb") as f:
-        fsck(work + "/after", f.read())
-    return ", written to by Linux"
+FIXED = "5d957b87d85b2317c1012767d093342d16c5689b27109d1d950f79645f1a0fd2"
 
 
 def same_system(hostfs):
@@ -197,13 +171,55 @@ def same_system(hostfs):
         os.symlink("lib/A4", top + "/usr/link")
 
     one = system("one")
-    assert one == system("other", "drop\t/usr/lib/A4\ndir\t/more\nours\nlink\t/usr/lib/b1\tA0\n", names=reversed(range(400)))
+    assert one == system("other", "room\t32\ndrop\t/usr/lib/A4\ndir\t/more\nours\nlink\t/usr/lib/b1\tA0\n", names=reversed(range(400)))
     changes = [longer, target, lambda top: os.chmod(top + "/usr/lib/A0", 0o755), lambda top: os.rename(top + "/usr/lib/A0", top + "/usr/lib/A"),
                lambda top: os.remove(top + "/usr/lib/A0"), lambda top: os.mkdir(top + "/usr/lib/new")]
     got = {system("changed%d" % i, change=c) for i, c in enumerate(changes)}
     assert len(got | {one}) == len(changes) + 1, got
+    top = work + "/fixed"
+    os.makedirs(top + "/bin/B")
+    for name, data in (("bin/tool", b"12345"), ("bin/B/a", b""), ("z", b"zz")):
+        with open(os.path.join(top, name), "wb") as f:
+            f.write(data)
+        os.chmod(os.path.join(top, name), 0o644)
+    os.symlink("tool", top + "/bin/link")
+    for name in ("", "bin", "bin/B"):
+        os.chmod(os.path.join(top, name), 0o755)
+    with open(work + "/spec", "w") as f:
+        f.write("owner\troot\ntree\t%s\t/\nsystem\n" % top)
+    fixed = json.loads(subprocess.check_output([hostfs, "map", work + "/spec", work + "/map"]))["system"]
+    assert fixed == FIXED, "hostfs makes \"system\" another way: images that a released uvm built from: host would be refused (%s)" % fixed
     print("hostfs: the same system on two Macs has one hash, whatever its times, and %d changed ones have others" % len(changes))
     shutil.rmtree(work)
+
+
+def fsck(path, volume):
+    with open(path, "wb") as f:
+        f.write(volume)
+    if not shutil.which("fsck.hfsplus"):
+        return False
+    check = subprocess.run(["fsck.hfsplus", "-n", "-f", "-d", path], capture_output=True, text=True)
+    assert check.returncode == 0 and "appears to be OK" in check.stdout, check.stdout + check.stderr
+    return True
+
+
+def written(work, volume):
+    """Linux can write to HFS+, too: folders in the top one, and more files than the volume had."""
+    os.mkdir(work + "/mnt")
+    mount = ["sudo", "-n", "mount", "-t", "hfsplus", "-o", "loop", work + "/volume", work + "/mnt"]
+    if sys.platform != "linux" or subprocess.run(mount, capture_output=True).returncode:
+        return ""
+    script = """set -e; export LC_ALL=C; cd "$1"; mkdir -p src/deep usr/local; echo x > src/deep/f; for i in $(seq 9000); do echo $i > "usr/local/file $i"; done
+      dd if=/dev/zero of=src/big bs=1M count=100 status=none; rm usr/bin/tool; cat usr/local/file* | md5sum"""
+    try:
+        said = subprocess.check_output(["sudo", "-n", "sh", "-c", script, "sh", work + "/mnt"], text=True)
+    finally:
+        subprocess.check_call(["sudo", "-n", "umount", work + "/mnt"])
+    want = hashlib.md5(b"".join(b"%d\n" % i for i in sorted(range(1, 9001), key=lambda i: "file %d" % i))).hexdigest()
+    assert said.split()[0] == want, said
+    with open(work + "/volume", "rb") as f:
+        fsck(work + "/after", f.read())
+    return ", written to by Linux"
 
 
 def main(hostfs):

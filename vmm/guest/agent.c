@@ -225,7 +225,7 @@ int agent_info_json(char *out, size_t cap)
 #endif
 	return snprintf(out, cap, "{\"version\":%d,\"osVersion\":%s,\"hostname\":%s,%s\"agentStartTime\":%.6f,"
 			"\"pid\":%d,\"startNs\":%llu,\"listenNs\":%llu,\"nowNs\":%llu,\"features\":[\"put\",\"get\","
-			"\"started\",\"connect\",\"refresh\",\"writable\",\"share\"]}", AGENT_VERSION, qversion, qhost, boot, agent_times.start_wall, (int)getpid(),
+			"\"started\",\"connect\",\"refresh\",\"writable\"]}", AGENT_VERSION, qversion, qhost, boot, agent_times.start_wall, (int)getpid(),
 			(unsigned long long)agent_times.start_ns, (unsigned long long)__atomic_load_n(&agent_times.listen_ns, __ATOMIC_RELAXED),
 			(unsigned long long)now_ns());
 }
@@ -586,6 +586,8 @@ int agent_main(int argc, char **argv)
 	} else {
 		if (unix_path) {
 			int u = listen_unix(unix_path);
+			if (u >= 0)
+				listening();
 			if (u < 0 || start_thread(NULL, accept_thread, (void *)(intptr_t)u))
 				agent_log("%s: %s", unix_path, strerror(errno));
 			else

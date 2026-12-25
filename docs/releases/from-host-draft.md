@@ -1,13 +1,14 @@
 ## Images from this Mac's own macOS: `from: host`
 
-Everything in the docker-like release, plus a second base for Intel images: the macOS that the Mac itself runs.
+Everything in the docker-like release, plus a second base for Intel images: the macOS that the Mac itself runs,
+on Intel Macs with macOS 15 or macOS 26.
 
 ### New
 
 - **`from: host`** in a `uvm.yaml` builds an image on this Mac's own macOS instead of Apple's recovery. Nothing is
   downloaded and nothing of macOS is copied: the VM reads the Mac's system files while it runs, and its kernel is
-  the Mac's own. `from: host` (or `host:full`) shows the VM all of the system volume, which has what recovery
-  lacks, such as zsh and git's stub; `host:small` shows only the command line tools and what they need.
+  the Mac's own. `from: host` (the same as `host:full`) shows the VM the Mac's full system volume, which has what
+  recovery lacks, such as zsh and git's stub; `host:small` shows only the command line tools and what they need.
   `layer:`, `provision:`, `ports:` and `uvm push`/`pull` work as with `from: recovery`.
 - **Start time** is about the same as recovery's. From the start to the first command's answer, measured on
   GitHub's Intel Macs: 1.91 to 2.44 s against 1.75 to 2.03 s for recovery on two Macs, and 3.05 to 3.20 s against
@@ -26,15 +27,17 @@ disks, and refuses the push if a disk holds a copy of one of them or a file at o
 ### Limits
 
 - **An image runs only on Intel Macs with the same build of macOS** (for example 24H241) and the same system files.
-  `uvm pull` and `uvm run` on another Mac say which build the image needs and stop with exit code 3. After a
-  macOS update, `uvm run` says that the image has to be built again.
+  `uvm pull` and `uvm run` on another Mac say which build the image needs and stop with exit code 3. A Mac with
+  the same build whose system files differ from the image's is refused the same way, with a message that says
+  so. After a macOS update, `uvm run` says that the image has to be built again.
 - **`services:` doesn't work with `from: host` yet.** `uvm build` refuses it, because handing the VM over to
   Apple's launchd ends a VM on the Mac's files. Use `from: recovery` for images that need Apple's services.
 - `secure: true` and `uvm run --secure` need `from: recovery`.
 - `-v` isn't available, as with recovery's base.
 - Files whose names aren't ASCII (18 of a whole macOS's 291,577) and files that this user can't read (85) are
   left out.
-- Intel only.
+- Intel only, macOS 15 and macOS 26. On macOS 26 the base keeps the library cache's signature in one part, as
+  the faster start that two parts give on macOS 15 isn't available there yet.
 
 ### Also in this release: no Apple services in recovery's base
 

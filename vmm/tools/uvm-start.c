@@ -2,19 +2,18 @@
  * vmm/ci/uvm-start IMAGE VMDIR (built from this file into the folder that holds direct-boot.sh, and uvm-vmm-core or
  * ../hv/build/uvm-vmm-core): direct-boot.sh's start of a prepared VM in one process, without a shell. Prepared means:
  * IMAGE is an HFS+ base whose boot.kc and boot-uuid lie beside it (and, with NETKEY, whose boot-net.kc direct-boot.sh
- * has patched for that key), or VMDIR already holds boot.kc and boot-uuid that are not older than IMAGE. Anything else,
+ * has patched for that key), or VMDIR already holds boot.kc and boot-uuid that are not older than IMAGE. Anything else, a base of macOS 10.x,
  * and --stop, is handed to direct-boot.sh. With NET=1 the VMM runs through sudo unless this program runs as root.
  *
  * Environment: direct-boot.sh's (CPUS, MEM, NET, NETKEY, BOOT_ARGS, FRESH_MEMORY, TRIM, VSOCK, DISKDEV, VMM_CORE,
  * FOREGROUND, and the product's kernel setup with the same defaults: UVM_VMM_KEXTS from kexts.txt beside this program or
  * ../kernel/sets/product.txt, UVM_VMM_LINKEDIT, UVM_VMM_LOWMEM, UVM_VMM_SET, UVM_VMM_FAST_IPI, UVM_VMM_READ_NOW,
  * UVM_VMM_PAGES_LATER, UVM_VMM_PAGES_PRIORITY, UVM_VMM_CLOCK_LATER, UVM_VMM_KEEP_KLD, UVM_VMM_FRESH_PANIC, UVM_VMM_WHOLE_NEST,
- * UVM_VMM_READY (off), each one empty to turn it off), and
+ * UVM_VMM_READY (off), UVM_VMM_NOT_LOADED, each one empty to turn it off), and
  *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
  *   SHARES=TAG=PATH[:ro]  folders of the host, one to a line, seven at most; mount_virtiofs TAG FOLDER mounts one in the guest
  *   PORTS=[IP:]HOSTPORT:GUESTPORT ...   TCP ports to publish on the host (commas or spaces; ../hv/README.md); needs VSOCK
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
- *   WRITES=PATH           where the guest's changes to IMAGE are kept (uvm-vmm's writes=; default VMDIR/disk.writes, relative to VMDIR)
  *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
  *   UVM_VMM_SECURE=1      on a base made with mkbase.sh's SECURE=1 (secure-base beside IMAGE or in VMDIR) adds uvm.launchd=1: Apple's
  *                         launchd runs amfid and the services the checks need
@@ -246,6 +245,11 @@ main(int argc, char **argv)
 			fallback(argv);
 	}
 	snprintf(disk, sizeof(disk), "%s", image);
+	/* A base of macOS 10.x needs other devices, a disk of its own for each start and the agent's disk. */
+	char about[4096];
+	snprintf(path, sizeof(path), "%s/image.json", src);
+	if (slurp(path, about, sizeof(about)) != NULL && (p = strstr(about, "\"macOS\": \"10.")) != NULL && strncmp(p + 13, "16", 2) != 0)
+		fallback(argv);
 
 	if (slurp("system-id", sysid, sizeof(sysid)) == NULL || strlen(sysid) != 32) {
 		uint8_t b[16];
@@ -266,17 +270,17 @@ main(int argc, char **argv)
 	if (access(kexts, R_OK) != 0)
 		snprintf(kexts, sizeof(kexts), "%s/../kernel/sets/product.txt", here);
 	/* A base whose library cache is signed in two parts (image.json "cache_hashes": "later", hostbase.sh) needs the kernel's check off. */
-	const char *later = "0", *about[] = {path, "image.json"};
+	const char *later = "0", *jsons[] = {path, "image.json"};
 	snprintf(path, sizeof(path), "%s/image.json", src);
 	for (int i = 0; i < 2; i++) {
 		static char json[16384];
-		int fd = open(about[i], O_RDONLY);
+		int fd = open(jsons[i], O_RDONLY);
 		ssize_t got = fd < 0 ? 0 : read(fd, json, sizeof(json) - 1);
 
 		if (fd >= 0)
 			close(fd);
 		json[got > 0 ? got : 0] = '\0';
-		if (strstr(json, "\"cache_hashes\": \"later\"") != NULL)
+		if (strstr(json, "\"cache_hashes\": \"later\"") != NULL && strstr(json, "\"macOS\": \"10.") == NULL)
 			later = "1";
 	}
 	setenv("UVM_VMM_CACHE_LATER", env_or("UVM_VMM_CACHE_LATER", later), 1);
@@ -285,6 +289,7 @@ main(int argc, char **argv)
 		{"UVM_VMM_SET", "vm_page_bucket_count=131072,preheat_min_bytes=32768:262144"}, {"UVM_VMM_FAST_IPI", "1"},
 		{"UVM_VMM_READ_NOW", "128"}, {"UVM_VMM_READY", ""},
 		{"UVM_VMM_CLOCK_LATER", "1"}, {"UVM_VMM_KEEP_KLD", "1"}, {"UVM_VMM_FRESH_PANIC", "1"}, {"UVM_VMM_WHOLE_NEST", "1"}, {"UVM_VMM_PAGES_LATER", "5000"}, {"UVM_VMM_PAGES_PRIORITY", "20"},
+		{"UVM_VMM_NOT_LOADED", secure != NULL && strcmp(secure, "1") == 0 ? "" : "com.apple.nke.applicationfirewall"},
 	};
 	for (size_t i = 0; i < sizeof(product) / sizeof(product[0]); i++) {
 		const char *v = env_or(product[i][0], product[i][1]);
@@ -325,13 +330,8 @@ main(int argc, char **argv)
 	args[n++] = "-c"; args[n++] = cpus;
 	args[n++] = "-m"; args[n++] = (char *)env_or("MEM", "4G");
 	args[n++] = "-s"; args[n++] = "0:0,hostbridge";
-	static char diskarg[2400];
-	const char *writes = env_or("WRITES", "disk.writes");
-	if (*writes == '\0' || strchr(writes, ',') != NULL) {
-		fprintf(stderr, "uvm-start: WRITES=%s: a path without commas\n", writes);
-		return (2);
-	}
-	snprintf(diskarg, sizeof(diskarg), "3,%s,%s,writes=%s", env_or("DISKDEV", "virtio-blk"), disk, writes);
+	static char diskarg[1400];
+	snprintf(diskarg, sizeof(diskarg), "3,%s,%s,writes=disk.writes", env_or("DISKDEV", "virtio-blk"), disk);
 	args[n++] = "-s"; args[n++] = diskarg;
 	if (net != NULL && *net != '\0') {
 		args[n++] = "-s"; args[n++] = "6,virtio-net";

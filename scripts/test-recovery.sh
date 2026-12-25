@@ -17,6 +17,7 @@ full() { [ "$QUICK" != 1 ]; }
 fail=0
 check() { if eval "$2"; then echo "PASS: $1"; else echo "FAIL: $1"; fail=1; fi; }
 t() { python3 -c 'import time; print(round(time.time() - '"$1"', 1))'; }
+stamp() { while IFS= read -r l; do printf '%s %s\n' "$(date -u +%H:%M:%S)" "$l"; done; }
 
 uvm --version
 store="${UVM_HOME:-$HOME/Library/Application Support/macos-uvm}"
@@ -53,21 +54,25 @@ diagnose() {
 
 # First, so that a failure shows early. The first build also makes the base.
 for bad in apple-copy dyld-path; do
-  uvm build -t "local/refused-$bad" "$here/scripts/test-images/$bad" > "refused-$bad.log" 2>&1; bst=$?
+  echo "$(date -u +%H:%M:%S) step: uvm build of $bad"
+  uvm build -t "local/refused-$bad" "$here/scripts/test-images/$bad" 2>&1 | stamp | tee "refused-$bad.log"; bst=${PIPESTATUS[0]}
   uvm push --dry-run "local/refused-$bad" >> "refused-$bad.log" 2>&1; st=$?
-  if [ $bst = 0 ]; then tail -3 "refused-$bad.log"; else cat "refused-$bad.log"; [ "$bad" = apple-copy ] && diagnose "$bad"; fi
+  tail -2 "refused-$bad.log"
+  [ $bst = 0 ] || [ "$bad" != apple-copy ] || diagnose "$bad"
   check "push refuses a layer with Apple's files ($bad)" '[ $bst = 0 ] && [ $st != 0 ] && grep -q "apple-file" "refused-$bad.log"'
   uvm rmi "local/refused-$bad" > /dev/null 2>&1
 done
 t0=$(python3 -c 'import time; print(time.time())')
-uvm build -t local/recovery-test "$here/examples/recovery"; st=$?
+echo "$(date -u +%H:%M:%S) step: uvm build of examples/recovery"
+uvm build -t local/recovery-test "$here/examples/recovery" 2>&1 | stamp; st=${PIPESTATUS[0]}
 check "build ($(t "$t0") s)" '[ $st = 0 ]'
 uvm images
 uvm inspect local/recovery-test 2>/dev/null | head -40
 
 if full; then
 t0=$(python3 -c 'import time; print(time.time())')
-uvm build -t local/recovery-test "$here/examples/recovery" > rebuild.log 2>&1; st=$?
+echo "$(date -u +%H:%M:%S) step: cached rebuild"
+uvm build -t local/recovery-test "$here/examples/recovery" 2>&1 | stamp > rebuild.log; st=${PIPESTATUS[0]}
 cat rebuild.log
 check "cached rebuild ($(t "$t0") s)" '[ $st = 0 ] && grep -q "from cache" rebuild.log'
 fi
