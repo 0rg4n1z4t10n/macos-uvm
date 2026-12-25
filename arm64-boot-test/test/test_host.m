@@ -1,0 +1,148 @@
+/* The host's side of windows, without a VM: this program plays the guest. Cases W5, A2, A3 and W6 of docs/apple-silicon/window-tests.md. Needs a Mac with a screen. */
+#import <AppKit/AppKit.h>
+#import <IOSurface/IOSurfaceRef.h>
+#include "../src/ask.h"
+#include "../window/host.h"
+#include <sys/socket.h>
+
+static int guest, bad;
+static NSMutableString *heard;
+#define CHECK(what, ...) do { bool ok = (what); printf("%s: ", ok ? "right" : "WRONG"); printf(__VA_ARGS__); puts(""); fflush(stdout); bad += !ok; } while (0)
+
+int ask_open(const char *dir, unsigned cid, unsigned port, const char *json) {
+    static int once;
+    int s[2];
+    if (once++) return -1;
+    socketpair(AF_UNIX, SOCK_STREAM, 0, s);
+    guest = s[1];
+    return s[0];
+}
+int ask_next(int fd, char *kind, char *data, unsigned size) {
+    ssize_t n = read(fd, data, 1000 < size ? 1000 : size - 1);
+    *kind = ASK_STDOUT;
+    data[n > 0 ? n : 0] = 0;
+    return n > 0 ? (int)n : -1;
+}
+int ask_send(int fd, const char *data, unsigned len) {
+    @synchronized (heard) { [heard appendFormat:@"%.*s", (int)len, data]; }
+    return 0;
+}
+
+static void tell(NSString *s) { (void)!write(guest, s.UTF8String, strlen(s.UTF8String)); }
+static NSString *take(void) { @synchronized (heard) { NSString *s = [heard copy]; [heard setString:@""]; return s; } }
+
+/* A screen with the back window green, the front one red and the rest blue. */
+static void frame(CGSize points, CGRect back, CGRect front, uint32_t green) {
+    double k = 2;
+    size_t w = (size_t)(points.width * k), h = (size_t)(points.height * k);
+    IOSurfaceRef s = IOSurfaceCreate((__bridge CFDictionaryRef)@{(id)kIOSurfaceWidth: @(w), (id)kIOSurfaceHeight: @(h), (id)kIOSurfaceBytesPerElement: @4, (id)kIOSurfacePixelFormat: @((uint32_t)'BGRA')});
+    IOSurfaceLock(s, 0, NULL);
+    for (size_t y = 0; y < h; y++) {
+        uint32_t *row = (uint32_t *)((uint8_t *)IOSurfaceGetBaseAddress(s) + y * IOSurfaceGetBytesPerRow(s));
+        for (size_t x = 0; x < w; x++) {
+            CGPoint p = {x / k + 0.1, y / k + 0.1};
+            row[x] = CGRectContainsPoint(front, p) ? 0xffff0000 : CGRectContainsPoint(back, p) ? green : 0xff0000ff;
+        }
+    }
+    IOSurfaceUnlock(s, 0, NULL);
+    windows_frame(s);
+    CFRelease(s);
+}
+
+static void counts(NSWindow *w, int out[4]) {
+    memset(out, 0, 4 * sizeof *out);
+    IOSurfaceRef s = (__bridge IOSurfaceRef)w.contentView.layer.sublayers.firstObject.contents;
+    if (!s) return;
+    IOSurfaceLock(s, kIOSurfaceLockReadOnly, NULL);
+    for (size_t y = 5; y < IOSurfaceGetHeight(s); y += 10)
+        for (size_t x = 5; x < IOSurfaceGetWidth(s); x += 10) {
+            uint32_t v = *(uint32_t *)((uint8_t *)IOSurfaceGetBaseAddress(s) + y * IOSurfaceGetBytesPerRow(s) + x * 4);
+            out[v == 0xffff0000 ? 0 : v == 0xff0000ff ? 2 : v == 0xff000000 || !v ? 3 : 1]++;
+        }
+    IOSurfaceUnlock(s, kIOSurfaceLockReadOnly, NULL);
+}
+
+static void on_main(void (^b)(void)) { dispatch_sync(dispatch_get_main_queue(), b); }
+static NSWindow *titled(NSString *t) {
+    for (NSWindow *w in NSApp.windows) if ([w.title isEqual:t]) return w;
+    return nil;
+}
+
+static void play(void) {
+    while (!guest) usleep(10000);
+    __block CGSize p;
+    on_main(^{ p = NSScreen.mainScreen.frame.size; });
+    CGRect back = {{100, 100}, {400, 300}}, front = {{300, 200}, {300, 250}}, none = {{-9, -9}, {1, 1}};
+    sleep(1);
+    NSString *said = take();
+    CHECK([said hasPrefix:@"dock "], "the guest hears where the Dock is: %s", said.UTF8String);
+    tell([NSString stringWithFormat:@"windows 1 %.0f %.0f\n1 50 0 100 100 400 300 back\nicon Terminal -\n", p.width, p.height]);
+    usleep(300000);
+    for (int i = 0; i < 4; i++) frame(p, back, none, 0xff00ff00), usleep(300000);
+    tell([NSString stringWithFormat:@"windows 2 %.0f %.0f\n2 50 0 300 200 300 250 front\n1 50 0 100 100 400 300 back\n", p.width, p.height]);
+    usleep(300000);
+    frame(p, back, front, 0xff00ff00);
+    usleep(500000);
+    on_main(^{
+        int n[4];
+        counts(titled(@"back"), n);
+        CHECK(!n[0] && !n[2] && !n[3] && n[1] == 80 * 60, "the covered window is all its own: %d of the front one, %d its own, %d of the desktop, %d black", n[0], n[1], n[2], n[3]);
+    });
+    frame(p, back, front, 0xff00ee00);
+    usleep(500000);
+    on_main(^{
+        IOSurfaceRef s = (__bridge IOSurfaceRef)titled(@"back").contentView.layer.sublayers.firstObject.contents;
+        IOSurfaceLock(s, kIOSurfaceLockReadOnly, NULL);
+        const uint8_t *b = IOSurfaceGetBaseAddress(s);
+        uint32_t shows = *(const uint32_t *)(b + 20 * IOSurfaceGetBytesPerRow(s) + 80), covered = *(const uint32_t *)(b + 400 * IOSurfaceGetBytesPerRow(s) + 700 * 4);
+        IOSurfaceUnlock(s, kIOSurfaceLockReadOnly, NULL);
+        CHECK(shows == 0xff00ee00 && covered == 0xff00ff00, "what shows follows, what is covered stays: %08x %08x", shows, covered);
+        CHECK(titled(@"front").windowNumber && [NSApp.orderedWindows indexOfObject:titled(@"front")] < [NSApp.orderedWindows indexOfObject:titled(@"back")], "the order of the windows");
+    });
+    take();
+    NSString *json = @"menus {\"bar\":[{\"t\":\"Apple\",\"c\":[]},{\"t\":\"Terminal\",\"c\":[{\"t\":\"About Terminal\"},{},{\"t\":\"Hide Terminal\",\"i\":\"hide:\",\"k\":\"H\"},{}]},{\"t\":\"Shell\",\"c\":[{\"t\":\"New "
+                      "Window\",\"c\":[{\"t\":\"Basic\",\"k\":\"N\"}]},{\"t\":\"Export Text As\\u2026\",\"k\":\"S\",\"d\":1},{\"t\":\"Next\",\"g\":101,\"m\":1,\"s\":\"\\u2713\"}]}],\"away\":[{\"t\":\"small\",\"n\":7}]}\n";
+    tell(json);
+    usleep(500000);
+    on_main(^{
+        NSMenu *bar = NSApp.mainMenu, *shell = [bar itemWithTitle:@"Shell"].submenu, *own = [bar itemWithTitle:@"Terminal"].submenu;
+        CHECK(bar.numberOfItems == 2 && own.numberOfItems == 3 && shell.numberOfItems == 3, "the menu bar: %ld, %ld, %ld entries", (long)bar.numberOfItems, (long)own.numberOfItems, (long)shell.numberOfItems);
+        NSMenuItem *next = [shell itemWithTitle:@"Next"], *text = [shell itemAtIndex:1], *basic = [[shell itemAtIndex:0].submenu itemAtIndex:0];
+        CHECK(next.state == NSControlStateValueOn && [next.keyEquivalent characterAtIndex:0] == NSRightArrowFunctionKey && next.keyEquivalentModifierMask == (NSEventModifierFlagShift | NSEventModifierFlagCommand), "mark and shortcut");
+        CHECK(!text.enabled && [text.title isEqual:@"Export Text As\u2026"] && [text.keyEquivalent isEqual:@"s"], "a disabled entry, %s", text.title.UTF8String);
+        CHECK([own itemWithTitle:@"Hide Terminal"].target == NSApp, "Hide acts on the Mac's side");
+        [basic.menu performActionForItemAtIndex:0];
+        [shell performActionForItemAtIndex:2];
+        [bar.itemArray[1].submenu.delegate menuWillOpen:shell];
+        NSMenu *dock = [(id<NSApplicationDelegate>)NSApp.delegate applicationDockMenu:NSApp];
+        NSMutableArray *titles = [NSMutableArray array];
+        for (NSMenuItem *i in dock.itemArray) [titles addObject:[NSString stringWithFormat:@"%@%@", i.title, i.state ? @"*" : @""]];
+        CHECK([[titles componentsJoinedByString:@" "] isEqual:@"front* back small"], "the Dock's menu: %s", [titles componentsJoinedByString:@" "].UTF8String);
+        [dock performActionForItemAtIndex:1];
+    });
+    usleep(300000);
+    said = take();
+    CHECK([said isEqual:@"choose Basic 2 0 0\nchoose Next 2 2\nmenus\nmenus\nraise 1\n"], "what the guest hears:\n%s", said.UTF8String);
+    tell([json stringByReplacingOccurrencesOfString:@"\"d\":1" withString:@"\"d\":0,\"m\":0"]);
+    tell([json stringByReplacingOccurrencesOfString:@"Next" withString:@"Previous"]);
+    usleep(500000);
+    on_main(^{ CHECK([[NSApp.mainMenu itemWithTitle:@"Shell"].submenu itemWithTitle:@"Previous"] != nil, "a changed menu"); });
+    tell([NSString stringWithFormat:@"windows 1 %.0f %.0f\n1 50 0 100 100 400 300 back\n", p.width, p.height]);
+    usleep(300000);
+    frame(p, back, none, 0xff00dd00);
+    usleep(500000);
+    on_main(^{ CHECK(!titled(@"front").visible && titled(@"back").visible, "a closed window goes"); });
+    printf("%d wrong\n", bad);
+    fflush(stdout);
+    _exit(bad != 0);
+}
+
+int main(void) {
+    @autoreleasepool {
+        heard = [NSMutableString string];
+        signal(SIGALRM, SIG_DFL);
+        alarm(60);
+        dispatch_async(dispatch_get_global_queue(0, 0), ^{ play(); });
+        windows_run("/tmp", "helper");
+    }
+}
