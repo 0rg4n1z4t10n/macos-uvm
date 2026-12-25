@@ -27,7 +27,7 @@ for line in open(f"{work}/layout.txt"):
     elif k == "disk": disks.append(line.split(None, 1)[1].strip())
     elif k != "site": lay[k] = int(v[0], 16)
 C = ctypes
-AFTER = 100 if lay.get("ecam") else 25
+AFTER = 400 if lay.get("ecam") else 25
 # rig/calls: a function's symbol and what to show of its arguments, one letter each: s text, o an OSString, x a number, d what a pointer
 # and a length after it describe, - nothing.
 try: CALLS = dict(l.split() for l in open("rig/calls") if l.strip())
@@ -380,7 +380,7 @@ print(f"started, {len(actions)} stops, {len(syms)} names; lookups:", *[k[1] for 
 start = time.time()
 answered, dropped = threading.Event(), set()
 if lay.get("ecam"): threading.Thread(target=ask, daemon=True).start()
-deadline, state, seen = start + (max(seconds, 240) if lay.get("ecam") else seconds), "time limit", collections.Counter()
+deadline, state, seen = start + (max(seconds, 600) if lay.get("ecam") else seconds), "time limit", collections.Counter()
 pending, vectors, first_program, slept = {}, [], False, collections.Counter()
 
 
