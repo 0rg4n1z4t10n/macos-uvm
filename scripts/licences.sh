@@ -17,5 +17,6 @@ done
 cp LICENSE "$dest/macos-uvm-LICENSE.txt"
 for dep in swift-crypto swift-asn1; do cp ".build/checkouts/$dep/NOTICE.txt" "$dest/$dep-NOTICE.txt"; done
 [ "${RUNNER:-0}" != 1 ] || cp "$(go env GOROOT)/LICENSE" "$dest/Go.txt"
+chmod 644 "$dest"/*
 missing=$(grep -oE '`[A-Za-z0-9-]+\.txt`' packaging/licenses/NOTICE.md | tr -d '`' | sort -u | while read -r f; do [ -s "$dest/$f" ] || echo "$f"; done | tr '\n' ' ')
 [ -z "$missing" ] || [ "${STRICT:-0}" != 1 ] || { echo "licence texts that NOTICE.md names are missing: $missing" >&2; exit 1; }
