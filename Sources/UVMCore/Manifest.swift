@@ -13,7 +13,6 @@ import Yams
 /// display: 1920x1200
 /// user: { name: admin, password: admin, autologin: true }
 /// sip: disabled              # turn System Integrity Protection off (via recoveryOS)
-/// secure: true              # recovery base on Intel: keep the stock kernel's security checks (slower start)
 /// recovery:                  # optional keystroke script for that, replaces the built-in ones
 ///   - wait 45
 ///   - key cmd+shift+t
@@ -164,7 +163,7 @@ public struct BuildManifest: Equatable, Sendable {
             throw UVMError.usage("manifest must be a YAML mapping")
         }
         let known: Set<String> = ["apiVersion", "kind", "from", "cpus", "memory", "disk", "display", "user",
-                                  "env", "labels", "provision", "metadata", "sip", "recovery", "layer", "secure"]
+                                  "env", "labels", "provision", "metadata", "sip", "recovery", "layer"]
         if let unknown = root.keys.first(where: { !known.contains($0) }) {
             throw UVMError.usage("unknown manifest key '\(unknown)'")
         }
@@ -228,7 +227,6 @@ public struct BuildManifest: Equatable, Sendable {
                 throw UVMError.usage("sip: enabled is the default for new installs; only `sip: disabled` is supported")
             }
         }
-        if let secure = root["secure"] { manifest.secure = try bool(secure, "secure") }
         if let recovery = root["recovery"] {
             guard let list = recovery as? [Any] else { throw UVMError.usage("recovery must be a list of steps") }
             manifest.recoveryScript = list.map { "\($0)" }

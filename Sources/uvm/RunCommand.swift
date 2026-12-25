@@ -27,7 +27,6 @@ struct Run: AsyncParsableCommand {
     @Flag(name: .long, help: "Boot into macOS Recovery.") var recovery = false
     @Option(name: .long, help: "VM backend (see `uvm backends`; default: the first that runs the image here).") var backend: String?
     @Flag(name: .long, help: "Print how long each start phase took.") var timing = false
-    @Flag(name: .long, help: "Intel recovery images: start with the stock kernel's security checks on (images built with `secure: true` always do).") var secure = false
     @Option(name: .long, help: "Seconds to wait for a clean shutdown before forcing the VM off.") var stopTimeout: Double = 30
     @Option(name: .long, help: "Seconds to wait for the guest agent.") var agentTimeout: Double = 600
     @Option(name: [.customShort("u"), .long], help: "Guest user for the command (default: the image's user).") var user: String?
@@ -45,7 +44,6 @@ struct Run: AsyncParsableCommand {
 
     func run() async throws {
         let timing = Timing(enabled: self.timing)
-        if secure { setenv("UVM_VMM_SECURE", "1", 1) }
         let store = try openStore()
         let ref = try ImageReference(parsing: image)
         let shares = try volumes.map(Share.parse)

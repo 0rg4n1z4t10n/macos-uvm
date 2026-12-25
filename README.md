@@ -119,13 +119,9 @@ uvm push ghcr.io/ORG/hello:1
   except with a network card (`NET=1`), which needs root for now.
 - For speed the guest runs with some of the stock kernel's security checks off:
   System Integrity Protection, Apple's own signature on the shared library cache
-  (ours replaces it) and others. A workload that needs them builds with
-  `secure: true` in uvm.yaml: uvm then makes a second base for it and starts its VMs
-  with the checks on. `uvm run --secure` turns them on for one run of any image.
-  This is a first version: no VM has started with it yet, it costs time that isn't
-  measured, and such a VM has no network. Every check, and which ones it doesn't
-  turn back on yet, is in [docs/boot-decisions.md](docs/boot-decisions.md),
-  "Protections that are off by default".
+  (ours replaces it) and others. There is no switch yet to turn them back on for a
+  workload that needs them; it comes once it has been shown to work. Every check is
+  in [docs/boot-decisions.md](docs/boot-decisions.md), "Protections that are off by default".
 
 ## Registries
 

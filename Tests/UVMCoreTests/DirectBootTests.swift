@@ -196,9 +196,8 @@ final class LayerManifestTests: XCTestCase {
     }
 
     func testSecureKey() throws {
-        XCTAssertTrue(try BuildManifest.parse("from: recovery\nsecure: true", baseDirectory: dir).secure)
+        XCTAssertThrowsError(try BuildManifest.parse("from: recovery\nsecure: true", baseDirectory: dir), "not offered until the VMM's secure start works")
         XCTAssertFalse(try BuildManifest.parse("from: recovery", baseDirectory: dir).secure)
-        XCTAssertThrowsError(try BuildManifest.parse("from: recovery\nsecure: maybe", baseDirectory: dir))
         let base = BaseImage(sha256: "ab", size: 1, recipe: "r", secure: true)
         let decoded = try JSONDecoder().decode(BaseImage.self, from: JSONEncoder().encode(base))
         XCTAssertEqual(decoded.secure, true)

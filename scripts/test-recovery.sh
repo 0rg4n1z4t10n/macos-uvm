@@ -107,12 +107,4 @@ uvm stop rt; st=$?
 check "stop through the agent ($(t "$t0") s)" '[ $st = 0 ]'
 uvm rm rt
 uvm ls
-t0=$(python3 -c 'import time; print(time.time())')
-out=$(perl -e 'alarm 180; exec @ARGV' uvm run --rm --secure --timing "$IMG" -- /bin/sh -c 'echo secure-start-ok; csrutil status' 2>&1); st=$?
-echo "$out" | tail -40
-if [ $st = 0 ] && grep -q secure-start-ok <<< "$out"; then
-  echo "INFO: uvm run --secure started and answered ($(t "$t0") s)"
-else
-  echo "INFO: uvm run --secure did not answer (exit $st, $(t "$t0") s); not counted as a failure"
-fi
 exit $fail
