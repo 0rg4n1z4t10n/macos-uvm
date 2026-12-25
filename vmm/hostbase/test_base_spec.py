@@ -46,6 +46,7 @@ def recovery(root, daemons):
     write(lib + "/xpc/launchd.plist", plistlib.dumps(cache, fmt=plistlib.FMT_BINARY))
     write(lib + "/CoreServices/SystemVersion.plist", plistlib.dumps({"ProductBuildVersion": "0TEST"}))
     write(lib + "/Templates/Data/private/etc/hosts", b"127.0.0.1 localhost\n")
+    write(lib + "/Templates/Data/private/etc/passwd", b"# a comment\nroot:*:0:0:System Administrator:/var/root:/bin/sh\n_trustd:*:282:282:trustd:/var/empty:/usr/bin/false\n")
     os.makedirs(lib + "/Templates/Data/Library/Keychains")
     os.makedirs(lib + "/Templates/Data/private/var/root/deeper")
     os.chmod(lib + "/Templates/Data/private/var/root", 0)
@@ -132,6 +133,8 @@ def check(hostfs, work, daemons, what):
     kept = {k: v for k, v in daemons.items() if not isinstance(v, dict)}
     assert cache["LaunchDaemons"] == dict(kept, **wanted), cache["LaunchDaemons"]
     assert (got.get(lib + "/BaseSystem", (0, None))[1] == b"/private/var/run/uvm-as-recovery") == (what != "recovery")
+    users = got.get(lib + "/Templates/Data/private/etc/master.passwd")
+    assert users == (None if what == "recovery" else (stat.S_IFREG | 0o600, b"root:*:0:0::0:0:System Administrator:/var/root:/bin/sh\n_trustd:*:282:282::0:0:trustd:/var/empty:/usr/bin/false\n")), users
     folders = got["/usr/local/uvm/folders"][1].split(b"\0")
     assert b"./Library/Keychains" in folders and b"./private/var/root" in folders and not [f for f in folders if f.startswith(b"./private/etc")], folders
     for f in (lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", "/usr/libexec/cc_fips_test"):

@@ -141,10 +141,31 @@ index d08de3ac..70ff79fd 100644
  clean: ; rm -rf build
  .PHONY: test clean
 diff --git a/vmm/hostbase/base-spec.sh b/vmm/hostbase/base-spec.sh
-index c4ef516b..64348727 100755
+index c4ef516b..5a868b2a 100755
 --- a/vmm/hostbase/base-spec.sh
 +++ b/vmm/hostbase/base-spec.sh
-@@ -142,6 +142,8 @@ jobs() {
+@@ -109,7 +109,7 @@ apple_launchd() { file /sbin/launchd | sed 's|/sbin/launchd$|/sbin/launchd.apple
+ 
+ # Of Apple's jobs only those that KEEP names, ours for the hand-over to launchd (guest/init.c), and what launchd runs at its start for our RAM Data volume.
+ jobs() {
+-  local work=${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/uvm-base.XXXXXX")} d f j ours=()
++  local etc=/System/Library/Templates/Data/private/etc work=${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/uvm-base.XXXXXX")} d f j ours=()
+   mkdir -p "$work"
+   for j in ${JOB:-agent net dns}; do ours+=("$here/../recovery/com.github.uvm.$j.plist"); done
+   for d in LaunchDaemons LaunchAgents; do
+@@ -137,25 +137,34 @@ jobs() {
+   if [ -d "$root/System/Library/Templates/Data" ]; then
+     # Folders that only root may look into are listed without what is in them.
+     (cd "$root/System/Library/Templates/Data" && find . -type d ! -path './private/etc*' -print0 2> /dev/null || true) > "$work/folders"
++    if [ "$what" != recovery ] && [ -f "$root$etc/passwd" ]; then
++      # Only root may read a whole macOS's, and without it no user has a name, so launchd starts nothing that runs as one. All passwords in it are "*", as in passwd.
++      awk -F: -v OFS=: '!/^#/ && NF == 7 {print $1, "*", $3, $4, "", 0, 0, $5, $6, $7}' "$root$etc/passwd" > "$work/master.passwd"
++      touch -r "$root$etc/passwd" "$work/master.passwd"
++      line file "$work/master.passwd" "$etc/master.passwd" 600
++      printf './private/var/protected/trustd/private\0' >> "$work/folders"
++    fi
+     touch -r "$root/System/Library/Templates/Data" "$work/folders"
+     line file "$work/folders" /usr/local/uvm/folders 644
    fi
    (cd "$root/" && find System/Library/Filesystems/apfs.fs usr/libexec -name apfs_boot_util 2> /dev/null || true; ls usr/libexec/cc_fips_test usr/sbin/BootCacheControl 2> /dev/null || true) |
      while read -r f; do line file "$root/usr/bin/true" "/$f" 755; done
@@ -153,10 +174,45 @@ index c4ef516b..64348727 100755
    line file "$here/../recovery/datavolume.sh" /usr/libexec/rc.temporaryDataVolume.sh 755
    line file "$here/../recovery/rc.cdrom.sh" /System/Library/Templates/Data/private/etc/rc.cdrom.sh 555
  }
+ 
+ line volume uvm
+-# For writable.c in ../guest: room in the volume that takes none in the file. Recovery's stays below 10 GB, from where on macOS
+-# sets a zone apart for often read files.
++# For a guest that makes the volume writable (uvm-init writable). Recovery's stays below 10 GB, from where on macOS sets a zone apart for often read files.
+ line room 6144
+ # Folders of the system volume that lead to the Data volume.
+-links() { [ "$what" != full ] || [ ! -f "$root/usr/share/firmlinks" ] || grep '^/usr/\|^/System/' "$root/usr/share/firmlinks"; }
++links() { [ "$what" = recovery ] || [ ! -f "$root/usr/share/firmlinks" ] || grep '^/usr/\|^/System/' "$root/usr/share/firmlinks"; }
+ while IFS=$'\t' read -r from to; do line skip "$root$from"; done < <(links)
+ [ "$what" = recovery ] || line skip "$root/System/Volumes"
+ if [ "${1:-}" = recovery ]; then
+   line tree "$root" / all
++  [ -z "$old" ] || line room 1024
+   line drop /System/Library/dyld
+   if [ -z "$old" ] || [ -d "$root/System/Library/dyld" ]; then line cache "$root/System/Library/dyld" /System/Library/dyld; fi
+   line drop /.fseventsd
+@@ -191,7 +200,7 @@ for d in /System/Volumes/{Data,Preboot,VM,Update,Hardware,xarts,iSCPreboot} /Vol
+ line dir /dev 555
+ while IFS=$'\t' read -r from to; do
+   if [ "$from" = /usr/local ]; then line dir /usr/local; else line link "$from" "/System/Volumes/Data/$to"; fi
+-done < <(links)
++done < <([ "$what" = small ] || links)
+ for l in private Users Library Applications opt cores; do line link /$l System/Volumes/Data/$l; done
+ for l in etc tmp var; do line link /$l private/$l; done
+ 
 diff --git a/vmm/hostbase/hostfs.c b/vmm/hostbase/hostfs.c
-index 74ad9072..48eaa7b3 100644
+index 74ad9072..aa98dea2 100644
 --- a/vmm/hostbase/hostfs.c
 +++ b/vmm/hostbase/hostfs.c
+@@ -11,7 +11,7 @@
+  *
+  * SPEC is a list of lines with fields separated by tabs; a later line replaces what an earlier one made:
+  *   volume NAME
+- *   room MEGABYTES                    free space, for a guest that writes to its own copy of the disk
++ *   room MEGABYTES                    free space, for a guest that writes to the volume; takes none in the file
+  *   tree HOST_FOLDER GUEST_FOLDER [all]  everything below, on the same volume, that everyone may read,
+  *                                     or with "all" that we may
+  *   file HOST_FILE GUEST_FILE [MODE]  owned by root
 @@ -1021,10 +1021,10 @@ static uint64_t content_size(const struct item *i)
  	return S_ISLNK(i->mode) ? strlen(i->target) : i->size;
  }
@@ -309,14 +365,256 @@ index 74ad9072..48eaa7b3 100644
  	bits = need(calloc(map_blocks, BLOCK));
  	memset(bits, 0xff, total / 8);
 diff --git a/vmm/hostbase/test_base_spec.py b/vmm/hostbase/test_base_spec.py
-index 8105cdc1..ec3e2872 100644
+index 8105cdc1..ca83adbd 100644
 --- a/vmm/hostbase/test_base_spec.py
 +++ b/vmm/hostbase/test_base_spec.py
-@@ -105,6 +105,7 @@ def check(hostfs, work, daemons, what):
+@@ -2,7 +2,7 @@
+ """Tests base-spec.sh on Linux or macOS: test_base_spec.py HOSTFS. Makes a disk from a small recovery-like tree
+ with hostfs and reads it back: launchd's job cache holds only our jobs, Apple's job files are in the .uvm-disabled folders.
+ Off macOS a stand-in for plutil converts with plistlib."""
+-import json, os, plistlib, shutil, stat, subprocess, sys, tempfile, time
++import hashlib, json, os, plistlib, shutil, stat, subprocess, sys, tempfile, time
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ from test_hostfs import Volume  # noqa: E402
+@@ -46,6 +46,7 @@ def recovery(root, daemons):
+     write(lib + "/xpc/launchd.plist", plistlib.dumps(cache, fmt=plistlib.FMT_BINARY))
+     write(lib + "/CoreServices/SystemVersion.plist", plistlib.dumps({"ProductBuildVersion": "0TEST"}))
+     write(lib + "/Templates/Data/private/etc/hosts", b"127.0.0.1 localhost\n")
++    write(lib + "/Templates/Data/private/etc/passwd", b"# a comment\nroot:*:0:0:System Administrator:/var/root:/bin/sh\n_trustd:*:282:282:trustd:/var/empty:/usr/bin/false\n")
+     os.makedirs(lib + "/Templates/Data/Library/Keychains")
+     os.makedirs(lib + "/Templates/Data/private/var/root/deeper")
+     os.chmod(lib + "/Templates/Data/private/var/root", 0)
+@@ -60,6 +61,34 @@ def files(disk):
+     return {path: (mode, data) for path, mode, data in Volume(disk).tree()}
+ 
+ 
++def check_recorded(work):
++    """What "system" is a hash of: the spec's lines up to that one, for a system that has every folder and file they may name."""
++    root = work + "/every"
++    write(root + "/usr/share/firmlinks", b"/usr/local\tusr/local\n/System/Library/Caches\tSystem/Library/Caches\n/Users\tUsers\n")
++    folders = ["/bin", "/sbin", "/usr/bin", "/usr/sbin", "/usr/lib", "/usr/libexec"]
++    folders += ["/usr/share/" + d for d in "zoneinfo zoneinfo.default misc terminfo locale icu file vim".split()]
++    folders += ["/System/Library/" + d for d in "OpenSSL Perl Security Sandbox Templates/Data xpc LaunchDaemons OpenDirectory DirectoryServices Extensions/System.kext Filesystems/apfs.fs Filesystems/hfs.fs dyld".split()]
++    folders += ["/System/Volumes/Preboot/Cryptexes/" + d for d in ("OS/System/Library/dyld", "App")]
++    for d in folders:
++        os.makedirs(root + d, exist_ok=True)
++    for f in ("SystemVersion.plist", "systemversion.plist", "SystemVersion.bundle/English.lproj/SystemVersion.strings"):
++        write(root + "/System/Library/CoreServices/" + f, b"")
++    env = dict(os.environ, ROOT=root, GUEST=work + "/none", WORK=work + "/every-work", WARM=work + "/none", KEEP=".")
++    for what, want in RECORDED.items():
++        out = subprocess.run([HERE + "/base-spec.sh", what], env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout.decode()
++        lines = out[:out.index("\nsystem\n")].replace(root, "ROOT").splitlines()
++        lines = [l for l in lines if l.split("\t")[0] not in ("volume", "room")]
++        got = hashlib.sha256("\n".join(lines).encode()).hexdigest()[:16]
++        assert got == want, "%s takes other files of macOS's (%s): images that a released uvm built from: host:%s would be refused\n%s" % (what, got, what, "\n".join(lines))
++
++
++def write_spec(work, what, env):
++    """With less room than a base has, as the disk is read here as a whole."""
++    spec = subprocess.check_output([HERE + "/base-spec.sh", what], env=env)
++    assert spec.count(b"room\t6144\n") == 1
++    write(work + "/spec", spec.replace(b"room\t6144\n", b"room\t8\n"))
++
++
+ def check(hostfs, work, daemons, what):
+     root, guest, out = work + "/root", work + "/guest", work + "/work"
+     shutil.rmtree(work, ignore_errors=True)
+@@ -69,16 +98,14 @@ def check(hostfs, work, daemons, what):
+     if sys.platform != "darwin":
+         write(work + "/bin/plutil", (PLUTIL % sys.executable).encode(), 0o755)
+         env["PATH"] = work + "/bin:" + env["PATH"]
+-    with open(work + "/spec", "w") as f:
+-        subprocess.check_call([HERE + "/base-spec.sh", what], env=env, stdout=f)
++    write_spec(work, what, env)
+     said = [json.loads(subprocess.check_output([hostfs, kind, work + "/spec", work + "/disk." + kind])) for kind in ("image", "map")]
+     assert said[0] == said[1], said
+     listed = subprocess.check_output([hostfs, "list", work + "/disk.map"], text=True)
+     assert root + "/sbin/launchd\n" in listed and guest not in listed and out not in listed and RECOVERY not in listed, listed
+     shutil.rmtree(out)
+     time.sleep(0.01)
+-    with open(work + "/spec", "w") as f:
+-        subprocess.check_call([HERE + "/base-spec.sh", what], env=env, stdout=f)
++    write_spec(work, what, env)
+     assert json.loads(subprocess.check_output([hostfs, "map", work + "/spec", work + "/disk.again"])) == said[0], "another disk from the same files"
+     shutil.rmtree(out)
+     subprocess.check_call([hostfs, "copy", work + "/disk.map", work + "/disk.copy"])
+@@ -105,6 +132,9 @@ def check(hostfs, work, daemons, what):
      wanted = {"%s/LaunchDaemons/%s.plist" % (lib, label): plistlib.load(open("%s/%s.plist" % (RECOVERY, label), "rb")) for label in OURS}
      kept = {k: v for k, v in daemons.items() if not isinstance(v, dict)}
      assert cache["LaunchDaemons"] == dict(kept, **wanted), cache["LaunchDaemons"]
 +    assert (got.get(lib + "/BaseSystem", (0, None))[1] == b"/private/var/run/uvm-as-recovery") == (what != "recovery")
++    users = got.get(lib + "/Templates/Data/private/etc/master.passwd")
++    assert users == (None if what == "recovery" else (stat.S_IFREG | 0o600, b"root:*:0:0::0:0:System Administrator:/var/root:/bin/sh\n_trustd:*:282:282::0:0:trustd:/var/empty:/usr/bin/false\n")), users
      folders = got["/usr/local/uvm/folders"][1].split(b"\0")
      assert b"./Library/Keychains" in folders and b"./private/var/root" in folders and not [f for f in folders if f.startswith(b"./private/etc")], folders
      for f in (lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", "/usr/libexec/cc_fips_test"):
+@@ -114,9 +144,13 @@ def check(hostfs, work, daemons, what):
+     return len(got)
+ 
+ 
++RECORDED = {"full": "8175697221cf357e", "small": "fef38770e85c0abd"}
++
++
+ def main(hostfs):
+     work = tempfile.mkdtemp()
+     try:
++        check_recorded(work)
+         apple = {"/System/Library/LaunchDaemons/com.apple.%s.plist" % n: job("com.apple." + n, KeepAlive={"Label": "not this"})
+                  for n in ("trustd", "configd")}
+         apple["/System/Library/LaunchDaemons/notes"] = {"no label": True}
+diff --git a/vmm/hostbase/test_hostfs.py b/vmm/hostbase/test_hostfs.py
+index ea603606..31677bc3 100755
+--- a/vmm/hostbase/test_hostfs.py
++++ b/vmm/hostbase/test_hostfs.py
+@@ -139,33 +139,7 @@ def cache(rnd, pages=700, lookup=False):
+     return bytes(data) + blob
+ 
+ 
+-def fsck(path, volume):
+-    with open(path, "wb") as f:
+-        f.write(volume)
+-    if not shutil.which("fsck.hfsplus"):
+-        return False
+-    check = subprocess.run(["fsck.hfsplus", "-n", "-f", "-d", path], capture_output=True, text=True)
+-    assert check.returncode == 0 and "appears to be OK" in check.stdout, check.stdout + check.stderr
+-    return True
+-
+-
+-def written(work, volume):
+-    """Linux can write to HFS+, too: folders in the top one, and more files than the volume had."""
+-    os.mkdir(work + "/mnt")
+-    mount = ["sudo", "-n", "mount", "-t", "hfsplus", "-o", "loop", work + "/volume", work + "/mnt"]
+-    if sys.platform != "linux" or subprocess.run(mount, capture_output=True).returncode:
+-        return ""
+-    script = """set -e; export LC_ALL=C; cd "$1"; mkdir -p src/deep usr/local; echo x > src/deep/f; for i in $(seq 9000); do echo $i > "usr/local/file $i"; done
+-      dd if=/dev/zero of=src/big bs=1M count=100 status=none; rm usr/bin/tool; cat usr/local/file* | md5sum"""
+-    try:
+-        said = subprocess.check_output(["sudo", "-n", "sh", "-c", script, "sh", work + "/mnt"], text=True)
+-    finally:
+-        subprocess.check_call(["sudo", "-n", "umount", work + "/mnt"])
+-    want = hashlib.md5(b"".join(b"%d\n" % i for i in sorted(range(1, 9001), key=lambda i: "file %d" % i))).hexdigest()
+-    assert said.split()[0] == want, said
+-    with open(work + "/volume", "rb") as f:
+-        fsck(work + "/after", f.read())
+-    return ", written to by Linux"
++FIXED = "5d957b87d85b2317c1012767d093342d16c5689b27109d1d950f79645f1a0fd2"
+ 
+ 
+ def same_system(hostfs):
+@@ -197,15 +171,57 @@ def same_system(hostfs):
+         os.symlink("lib/A4", top + "/usr/link")
+ 
+     one = system("one")
+-    assert one == system("other", "drop\t/usr/lib/A4\ndir\t/more\nours\nlink\t/usr/lib/b1\tA0\n", names=reversed(range(400)))
++    assert one == system("other", "room\t32\ndrop\t/usr/lib/A4\ndir\t/more\nours\nlink\t/usr/lib/b1\tA0\n", names=reversed(range(400)))
+     changes = [longer, target, lambda top: os.chmod(top + "/usr/lib/A0", 0o755), lambda top: os.rename(top + "/usr/lib/A0", top + "/usr/lib/A"),
+                lambda top: os.remove(top + "/usr/lib/A0"), lambda top: os.mkdir(top + "/usr/lib/new")]
+     got = {system("changed%d" % i, change=c) for i, c in enumerate(changes)}
+     assert len(got | {one}) == len(changes) + 1, got
++    top = work + "/fixed"
++    os.makedirs(top + "/bin/B")
++    for name, data in (("bin/tool", b"12345"), ("bin/B/a", b""), ("z", b"zz")):
++        with open(os.path.join(top, name), "wb") as f:
++            f.write(data)
++        os.chmod(os.path.join(top, name), 0o644)
++    os.symlink("tool", top + "/bin/link")
++    for name in ("", "bin", "bin/B"):
++        os.chmod(os.path.join(top, name), 0o755)
++    with open(work + "/spec", "w") as f:
++        f.write("owner\troot\ntree\t%s\t/\nsystem\n" % top)
++    fixed = json.loads(subprocess.check_output([hostfs, "map", work + "/spec", work + "/map"]))["system"]
++    assert fixed == FIXED, "hostfs makes \"system\" another way: images that a released uvm built from: host would be refused (%s)" % fixed
+     print("hostfs: the same system on two Macs has one hash, whatever its times, and %d changed ones have others" % len(changes))
+     shutil.rmtree(work)
+ 
+ 
++def fsck(path, volume):
++    with open(path, "wb") as f:
++        f.write(volume)
++    if not shutil.which("fsck.hfsplus"):
++        return False
++    check = subprocess.run(["fsck.hfsplus", "-n", "-f", "-d", path], capture_output=True, text=True)
++    assert check.returncode == 0 and "appears to be OK" in check.stdout, check.stdout + check.stderr
++    return True
++
++
++def written(work, volume):
++    """Linux can write to HFS+, too: folders in the top one, and more files than the volume had."""
++    os.mkdir(work + "/mnt")
++    mount = ["sudo", "-n", "mount", "-t", "hfsplus", "-o", "loop", work + "/volume", work + "/mnt"]
++    if sys.platform != "linux" or subprocess.run(mount, capture_output=True).returncode:
++        return ""
++    script = """set -e; export LC_ALL=C; cd "$1"; mkdir -p src/deep usr/local; echo x > src/deep/f; for i in $(seq 9000); do echo $i > "usr/local/file $i"; done
++      dd if=/dev/zero of=src/big bs=1M count=100 status=none; rm usr/bin/tool; cat usr/local/file* | md5sum"""
++    try:
++        said = subprocess.check_output(["sudo", "-n", "sh", "-c", script, "sh", work + "/mnt"], text=True)
++    finally:
++        subprocess.check_call(["sudo", "-n", "umount", work + "/mnt"])
++    want = hashlib.md5(b"".join(b"%d\n" % i for i in sorted(range(1, 9001), key=lambda i: "file %d" % i))).hexdigest()
++    assert said.split()[0] == want, said
++    with open(work + "/volume", "rb") as f:
++        fsck(work + "/after", f.read())
++    return ", written to by Linux"
++
++
+ def main(hostfs):
+     work = tempfile.mkdtemp()
+     src, rnd = os.path.join(work, "src"), random.Random(1)
+diff --git a/vmm/hostbase/test_secure_spec.py b/vmm/hostbase/test_secure_spec.py
+index 215f28f6..53218fc6 100755
+--- a/vmm/hostbase/test_secure_spec.py
++++ b/vmm/hostbase/test_secure_spec.py
+@@ -2,7 +2,8 @@
+ """Tests base-spec.sh recovery with KEEP, as mkbase.sh's SECURE=1 runs it, on Linux or macOS: test_secure_spec.py HOSTFS.
+ Makes a disk from a small recovery-like tree with hostfs and reads it back: launchd's job cache and job folders hold the jobs
+ whose label matches mkbase.sh's KEEP and ours, the rest of Apple's job files are in the .uvm-disabled folders, as
+-recovery/launchd-edit.py --keep leaves an APFS disk. Without KEEP the jobs stay as Apple made them. Off macOS a stand-in
++recovery/launchd-edit.py --keep leaves an APFS disk. Without KEEP launchd starts none of Apple's jobs: all their files are in the
++.uvm-disabled folders and its cache holds only ours. Off macOS a stand-in
+ for plutil converts with plistlib."""
+ import os, plistlib, re, shutil, stat, subprocess, sys, tempfile
+ 
+@@ -79,8 +80,8 @@ def make(hostfs, work, keep):
+     if sys.platform != "darwin":
+         write(work + "/bin/plutil", (PLUTIL % sys.executable).encode(), 0o755)
+         env["PATH"] = work + "/bin:" + env["PATH"]
+-    with open(work + "/spec", "w") as f:
+-        subprocess.check_call([HERE + "/base-spec.sh", "recovery"], env=env, stdout=f)
++    spec = subprocess.check_output([HERE + "/base-spec.sh", "recovery"], env=env)
++    write(work + "/spec", spec.replace(b"room\t6144\n", b"room\t8\n"))
+     subprocess.check_call([hostfs, "image", work + "/spec", work + "/disk.img"], stdout=subprocess.DEVNULL)
+     got = {path: (mode, data) for path, mode, data in Volume(open(work + "/disk.img", "rb").read()).tree()}
+     return root, cache, got
+@@ -128,14 +129,30 @@ def check_only_ours(hostfs, work):
+     assert jobs["LaunchDaemons"] == dict({LIB + "/LaunchDaemons/text": "kept"}, **ours()) and jobs["LaunchAgents"] == {}, jobs
+ 
+ 
++def check_default(hostfs, work):
++    root, cache, got = make(hostfs, work, None)
++    apple = sorted(n + ".plist" for n in list(DAEMONS) + ["broken"])
++    assert listed(got, LIB + "/LaunchDaemons") == [label + ".plist" for label in OURS], listed(got, LIB + "/LaunchDaemons")
++    assert listed(got, LIB + "/LaunchDaemons.uvm-disabled") == apple, listed(got, LIB + "/LaunchDaemons.uvm-disabled")
++    assert listed(got, LIB + "/LaunchAgents") == [] and listed(got, LIB + "/LaunchAgents.uvm-disabled") == sorted(n + ".plist" for n in AGENTS)
++    name = "/LaunchDaemons.uvm-disabled/com.apple.trustd.plist"
++    assert got[LIB + name][1] == open(root + LIB + name.replace(".uvm-disabled", ""), "rb").read()
++    jobs = plistlib.loads(got[LIB + "/xpc/launchd.plist"][1])
++    assert jobs["Paths"] == cache["Paths"] and jobs["Version"] == 3, jobs
++    assert jobs["LaunchDaemons"] == dict({LIB + "/LaunchDaemons/text": "kept"}, **ours()) and jobs["LaunchAgents"] == {}, jobs
++    assert got["/sbin/launchd.apple"][1] == b"apple's launchd" and got["/sbin/launchd"][1] == b"ours"
++    assert b"./Library/Keychains" in got["/usr/local/uvm/folders"][1].split(b"\0")
++
++
+ def main(hostfs):
+     work = tempfile.mkdtemp()
+     try:
+         n = check_secure(hostfs, work + "/a")
+         check_only_ours(hostfs, work + "/b")
++        check_default(hostfs, work + "/c")
+     finally:
+         shutil.rmtree(work)
+-    print("base-spec.sh recovery with mkbase.sh's KEEP: %d files, folders and links; launchd keeps the services the checks need, ours added" % n)
++    print("base-spec.sh recovery with mkbase.sh's KEEP: %d files, folders and links; launchd keeps the services the checks need, ours added; without KEEP only ours" % n)
+ 
+ 
+ if __name__ == "__main__":
