@@ -16,7 +16,8 @@ A build passes when all of these do, each within its time limit:
   web       a web server answers a request made by name
   shutdown  the guest halts when told to, and the VMM ends by itself
 Its times (ready, command, web, shutdown) are kept as well. A build whose entry in the plan says what
-it "waits" for is only named. BOOTS=n starts each build n times (3 unless said otherwise).
+it "waits" for is only named. BOOTS=n starts each build n times (3 unless said otherwise). QUICK=1 leaves out
+the search described next, LIMIT=n sets the seconds for a start.
 
 It starts with direct-boot.sh's own settings. If a build doesn't come up with them, it is tried again with every
 change to its kernel off, and then with each change off alone, so the result names the one that doesn't fit. If it never comes up, a last start keeps the kernel's
@@ -259,7 +260,7 @@ def main():
                 result["base_seconds"] = round(time.time() - t)
             if not os.path.exists(os.path.join(base, "layer.cdr")):
                 make_layer(base)
-            vm, limit, env = VM(vmm, os.path.join(folder, "vm"), log), b.get("limit", 60), b.get("env") or {}
+            vm, limit, env = VM(vmm, os.path.join(folder, "vm"), log), int(os.environ.get("LIMIT", b.get("limit", 60))), b.get("env") or {}
 
             def boots(env):
                 all_ = []
@@ -273,7 +274,7 @@ def main():
             passed = lambda all_: all(len(x["checks"]) == len(CHECKS) and all(c["ok"] for c in x["checks"].values()) for x in all_)
             result["boots"] = boots(env)
             result["settings"] = "default"
-            if not result["boots"][-1]["checks"].get("command", {}).get("ok"):
+            if not result["boots"][-1]["checks"].get("command", {}).get("ok") and not os.environ.get("QUICK"):
                 keep(folder, out, b["build"], "default.")
                 result["default"] = result["boots"]
                 result["boots"], result["settings"] = boots(dict(env, **PLAIN)), "every kernel change off"
