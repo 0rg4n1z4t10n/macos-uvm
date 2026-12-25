@@ -1,0 +1,41 @@
+go: go1.27.5.darwin-amd64.tar.gz checked
+== go x86_64: 261 MB in 12105 files
+-- arm64: 0 programs, 1 libraries, needs macOS 0.0, 0 of Apple's libraries
+   signed: 
+-- x86_64: 10 programs, 3 libraries, needs macOS 13.0, 4 of Apple's libraries
+   signed: developer EQHXZ8M8AV hardened (10)
+   script needs /bin/rc: 4 files, such as go/src/clean.rc
+   named inside, recovery lacks: /bin/clang < go/src/crypto/internal/boring/build-boring.sh, /usr/bin/ld < go/pkg/tool/darwin_amd64/link
+   named inside, not known: /bin/clang++ < go/src/crypto/internal/boring/build-boring.sh, /bin/foo < go/bin/go, /bin/go < go/src/buildall.bash, /bin/go. < go/src/make.rc, /bin/linker64enable < go/pkg/tool/darwin_amd64/link, /bin/mytool < go/bin/go, /bin/quux < go/bin/go, /bin/rc < go/src/clean.rc, /usr/bin/opengoogle-chromeLetter_NumberGunjala_GondiMasaram_GondiMende_KikakuiOld_HungarianTulu_Tigalariinvalid < go/pkg/tool/darwin_amd64/cover, /usr/bin/opengoogle-chromename < go/bin/go, /usr/libexec/ld-elf.so.1 < go/pkg/tool/darwin_amd64/link, /usr/libexec/ld-elf.so.2 < go/pkg/tool/darwin_amd64/link, /usr/libexec/ld.elf_so < go/pkg/tool/darwin_amd64/link, /usr/libexec/ld.so < go/pkg/tool/darwin_amd64/link, /usr/sbin/selinuxenabled < go/src/make.bash
+go: go1.27.5.darwin-arm64.tar.gz checked
+== go arm64: 255 MB in 12105 files
+-- arm64: 10 programs, 1 libraries, needs macOS 13.0, 4 of Apple's libraries
+   signed: developer EQHXZ8M8AV hardened (10)
+-- x86_64: 0 programs, 3 libraries, needs macOS 0.0, 0 of Apple's libraries
+   signed: 
+   script needs /bin/rc: 4 files, such as go/src/clean.rc
+   named inside, recovery lacks: /bin/clang < go/src/crypto/internal/boring/build-boring.sh
+   named inside, not known: /bin/clang++ < go/src/crypto/internal/boring/build-boring.sh, /bin/foo < go/bin/go, /bin/go < go/src/buildall.bash, /bin/go. < go/src/make.rc, /bin/linker64enable < go/pkg/tool/darwin_arm64/link, /bin/mytool < go/bin/go, /bin/quux < go/bin/go, /bin/rc < go/src/clean.rc, /usr/bin/opengoogle-chromeLetter_NumberGunjala_GondiMasaram_GondiMende_KikakuiOld_HungarianTulu_Tigalariinvalid < go/pkg/tool/darwin_arm64/cover, /usr/bin/opengoogle-chromename < go/bin/go, /usr/libexec/ld-elf.so.1 < go/pkg/tool/darwin_arm64/link, /usr/libexec/ld-elf.so.2 < go/pkg/tool/darwin_arm64/link, /usr/libexec/ld.elf_so < go/pkg/tool/darwin_arm64/link, /usr/libexec/ld.so < go/pkg/tool/darwin_arm64/link, /usr/sbin/selinuxenabled < go/src/make.bash
+== go: test script with this runner's own programs
+PASS version 0.05 s: go version go1.26.12 linux/amd64
+PASS build 12.39 s: 
+PASS run 0.01 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad 6765
+PASS test 4.18 s: ok  	hello	0.003s
+PASS vet 2.30 s: 
+PASS user 0.01 s: runner
+PASS https 0.11 s: 200
+PASS install 0.72 s: go: downloading golang.org/x/example/hello v0.0.0-20250915201037-7f05d217867b
+PASS cgo 0.97 s: 42
+DONE 9 passed, 0 failed
+== go: the same with bash 3.2 and only the commands that recovery and our basics layer have
+bash 3.2.57(1)-release
+PASS version 0.01 s: go version go1.26.12 linux/amd64
+PASS build 0.36 s: 
+PASS run 0.01 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad 6765
+PASS test 0.30 s: ok  	hello	0.002s
+PASS vet 0.12 s: 
+PASS user 0.01 s: runner
+PASS https 0.05 s: 200
+PASS install 0.29 s: 
+PASS cgo 0.52 s: 42
+DONE 9 passed, 0 failed

@@ -1,0 +1,41 @@
+{
+ "name": "node x86_64",
+ "mb": 236,
+ "files": 4742,
+ "arch": {
+  "x86_64": {
+   "there": [
+    "CoreFoundation.framework",
+    "Security.framework",
+    "libSystem.B.dylib",
+    "libc++.1.dylib"
+   ],
+   "minos": "13.5",
+   "sign": {
+    "developer HX7739G8FX hardened": 1
+   },
+   "programs": 1,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "sh": 2,
+  "node": 12,
+  "/bin/bash": 2,
+  "python3": 14,
+  "/bin/sh": 1,
+  "bash": 2,
+  "pwsh": 2
+ },
+ "commands": {
+  "/bin/clang": "lib/node_modules/npm/node_modules/node-gyp/gyp/pylib/gyp/common_test.py",
+  "/bin/npx-cli.js": "lib/node_modules/npm/bin/npx",
+  "/bin/npm-prefix.js": "lib/node_modules/npm/bin/npx",
+  "/bin/npm-cli.js": "lib/node_modules/npm/bin/npm",
+  "/bin/node-gyp.js": "lib/node_modules/npm/bin/node-gyp-bin/node-gyp",
+  "/bin/linker64": "bin/node",
+  "/bin/node": "bin/node",
+  "/bin/linker": "bin/node"
+ },
+ "dyld": []
+}
