@@ -201,7 +201,7 @@ static int start_devices(void) {
     if ([(id)c respondsToSelector:NSSelectorFromString(@"setDeviceFeatureLevel:")]) [(id)c setValue:@1 forKey:@"deviceFeatureLevel"];
     for (NSString *one in [@(getenv("UVM_GFX") ?: "") componentsSeparatedByString:@","]) {
         NSArray<NSString *> *part = [one componentsSeparatedByString:@"="];
-        if (part.count == 2 && [part[0] isEqual:@"frames"]) way = part[1].intValue, printf("gfx: %s\n", one.UTF8String);
+        if (part.count == 2 && [part[0] isEqual:@"frames"]) way = atoi(part[1].UTF8String), printf("gfx: %s\n", one.UTF8String);
         else if (part.count == 2) [(id)c setValue:@(part[1].longLongValue) forKey:part[0]], printf("gfx: %s\n", one.UTF8String);
     }
     id<PGDevice> (*make)(PGDeviceDescriptor *) = dlsym(RTLD_DEFAULT, "PGCreateDeviceWithDescriptor");
