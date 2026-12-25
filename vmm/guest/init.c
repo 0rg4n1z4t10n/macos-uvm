@@ -639,9 +639,12 @@ static void catch_signals(sigset_t *blocked)
 static void halt(void)
 {
 	sync();
-	if (reboot(RB_HALT) == 0 || errno == EBUSY)
-		while (1)
-			pause();
+	int busy = reboot(RB_HALT) && errno == EBUSY;
+	/* The kernel waits for whoever catches SIGTERM: 3 s, up to macOS 10.10 for 30. */
+	if (busy && getpid() != 1)
+		_exit(0);
+	while (busy)
+		pause();
 	say("UVM-PID1 can't halt: %s\n", strerror(errno));
 }
 
