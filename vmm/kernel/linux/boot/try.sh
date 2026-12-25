@@ -40,6 +40,6 @@ if [ "$result" = panic ]; then
 		xargs "${SYMBOLIZER:-llvm-symbolizer-18}" -p -s --obj="$work/kernel.dSYM/Contents/Resources/DWARF/kernel" | grep .
 fi
 printf '== %s after %.1f s%s, %s, %s processors, %s MB\n' "$result" "$took" "${seen:+, child ended after ${seen:0:4} s}" "$ACCEL" "${SMP:-1}" "${MEM:-2048}"
-echo "== longest waits before a line:"
-tr -d '\r' < "$LOG.times" | perl -ne '/^([0-9.]+) (.*)/ or next; printf "%6.0f ms, at %.2f s: %s\n", 1000 * ($1 - $l), $1, substr($2, 0, 90); $l = $1' | sort -rn | head -n "${WAITS:-5}"
+echo "== $(wc -c < "$LOG") characters; longest waits before a line:"
+tr -d '\r' < "$LOG.times" | perl -ne '/^([0-9.]+) (.*)/ or next; printf "%6.0f ms, at %.2f s: %s\n", 1000 * ($1 - $l), $1, substr($2, 0, 90); $l = $1' | sort -rn | awk -v n="${WAITS:-5}" 'NR <= n'
 [ "$result" = reached ]
