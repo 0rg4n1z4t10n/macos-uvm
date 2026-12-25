@@ -129,6 +129,14 @@ VM doesn't need them on the host any more, and an upgrade of uvm can't break a b
 - **Nothing on the Mac changes.** Maps go to `~/Library/Caches/macos-uvm/host` (uvm: its own cache folder).
 - Names outside ASCII are left out for now, and counted: 18 of 291,577. So are 85 files that not every user may read.
 
+## What doesn't work yet
+
+- **`services:`**, Apple's services as a layer, and a layer's own launchd jobs. Both need Apple's launchd as process 1, and the switch to it (`kill -USR1 1`) ends a VM on the
+  host's files **[M]** (51759929634-hostbase, 029.log). `uvm` refuses `services:` with `from: host`; `from: recovery` has them.
+- **Sharing between different builds of macOS.** An image made on 24H241 only runs on Macs with 24H241, and only as long as they stay on it: after an update of macOS `uvm`
+  says that the image has to be built again.
+- Shared folders (`-v`), as with recovery's base.
+
 ## Mode 2 and registries
 
 **An image with the host's files stays off every registry**, because it would put Apple's files there. `uvm push` refuses one. What is shared:
