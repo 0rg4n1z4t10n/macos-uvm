@@ -21,7 +21,7 @@ if [ "${1:-}" = parts ]; then
   to=${2:?the folder for the parts}; mkdir -p "$to/licenses"; to=$(cd "$to" && pwd)
   cp $out/uvm-boot-test "$to/uvm-start"
   cp $out/uvm-base-key "$to/"
-  guest/build.sh "$to" arm64
+  NO_REMOTE=1 guest/build.sh "$to" arm64
   guest/gvproxy.sh "$to"
   codesign -s - --force --options runtime "$to/gvproxy"
   codesign -s - --force --options runtime "$to/uvm-base-key"
