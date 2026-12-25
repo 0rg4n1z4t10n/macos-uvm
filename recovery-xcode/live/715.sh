@@ -1,10 +1,6 @@
-# The iPhone's first start in a new VM, in turns: as it is, and with no diagnosticd in the VM and in iOS (they pass iOS's log on).
+# Why the VM falls silent once a layer stands in for /System/Library: kernel messages on, then one command after another.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-for r in 1 2; do for v in with without; do
-  down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; simvm > /dev/null || { echo "$r $v: no VM"; continue; }
-  if [ $v = without ]; then
-    g 'launchctl bootout system/com.apple.diagnosticd; for f in /private/var/tmp/com.apple.CoreSimulator.SimDevice.*/disabled.plist; do plutil -replace com\.apple\.diagnosticd -bool true $f; plutil -p $f | grep diagnosticd; done'
-  fi
-  g -t 1000 "WAIT=900 /usr/local/uvm/simboot.sh" > "log/boot715-$r-$v.txt"
-  echo "== $r $v: $(grep -E '^boot' "log/boot715-$r-$v.txt" | tr '\n' ' ')"; sed -n '/processor time/,/== Core/p' "log/boot715-$r-$v.txt" | sed -n 2,7p | sed -E 's|/.*/||' | cut -c1-70
-done; done
+down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; export BOOT_ARGS="serial=3 delay_above_gb=1 nbuf=2048 max_valid_dma_addr=512 -v"
+once rest syslib/disk.map:ro xcode/disk.map:ro "$("$T/runtimedisk.sh"):ro" work.dmg
+for c in 'mount | cut -c1-120' 'cat /var/run/uvm-disks.log /var/run/uvm-layers/*' 'ls /System/Library/dyld | head -4' 'ls -l /uvm; ps ax | head -30'; do echo "-- $c"; g -t 20 "$c" 2>&1; done
+sudo tail -c 5000 vm/serial.log | cut -c1-220; sudo cp vm/serial.log log/715-serial.log; sudo chown "$(id -u)" log/715-serial.log; sudo tail -5 vm/vmm.err; down

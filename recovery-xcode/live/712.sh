@@ -1,7 +1,4 @@
-# (Again, with the disks counted right; three rounds.) What each addition costs at the start of the VM, in turns: recovery's files, with full macOS's library cache, and everything with its disks.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down; rt=$("$T/runtimedisk.sh"):ro; export MEM=4G LIMIT=40
-for r in 1 2 3; do for v in plain cache all; do
-  d=(); [ $v = all ] && d=(xcode/disk.map:ro "$rt" work.dmg)
-  echo "$r $v: $(up $v ${d[@]+"${d[@]}"} 2>&1 | tail -1)"; down
-done; done
+#now
+# Beside script 708: iOS's jobs and which don't run, and what navd's loop says.
+. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; VM=layervm
+g -t 50 'S=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl; id=$($S list devices | grep uvm-iphone | grep -oE "[0-9A-F-]{36}" | head -1); $S spawn $id launchctl list | awk "\$1 == \"-\" && \$2 != 0" | head -20; $S spawn $id launchctl print-disabled user/foreground | grep -c -E "disabled|true"; tail -3 /tmp/bs.txt; tail -3 /tmp/profile.txt | cut -c1-120'
