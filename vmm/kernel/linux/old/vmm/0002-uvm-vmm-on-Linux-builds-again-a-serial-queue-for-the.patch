@@ -1,0 +1,133 @@
+From 684f0af3d6d849a02cf77f92fa88f59a09ea053c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 09:54:46 +0000
+Subject: [PATCH 2/2] uvm-vmm on Linux builds again: a serial queue for the
+ pause, no e1000 card, which needs vmnet
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vmm/hv/linux/compat.c                    | 33 +++++++++++++++++++++---
+ vmm/hv/linux/include/dispatch/dispatch.h |  8 +++---
+ vmm/hv/linux/linux.mk                    |  2 +-
+ 3 files changed, 35 insertions(+), 8 deletions(-)
+
+diff --git a/vmm/hv/linux/compat.c b/vmm/hv/linux/compat.c
+index 2c5a32f7..bb449fb8 100644
+--- a/vmm/hv/linux/compat.c
++++ b/vmm/hv/linux/compat.c
+@@ -216,8 +216,12 @@ kevent(int kq, const struct kevent *changes, int nchanges, struct kevent *events
+ 	return (out);
+ }
+ 
++struct dispatch_queue {
++	pthread_mutex_t one;
++};
+ struct dispatch_source {
+ 	int type, signal;
++	dispatch_queue_t queue;
+ 	dispatch_block_t block;
+ 	uint64_t start, every;
+ };
+@@ -231,6 +235,16 @@ sleep_ns(uint64_t ns)
+ 		;
+ }
+ 
++static void
++run_block(struct dispatch_source *s)
++{
++	if (s->queue != NULL)
++		pthread_mutex_lock(&s->queue->one);
++	s->block();
++	if (s->queue != NULL)
++		pthread_mutex_unlock(&s->queue->one);
++}
++
+ static void *
+ source_thread(void *arg)
+ {
+@@ -242,26 +256,37 @@ source_thread(void *arg)
+ 		sigemptyset(&set);
+ 		sigaddset(&set, s->signal);
+ 		while (sigwait(&set, &sig) == 0)
+-			s->block();
++			run_block(s);
+ 	}
+ 	sleep_ns(s->start);
+-	s->block();
++	run_block(s);
+ 	while (s->every != 0) {
+ 		sleep_ns(s->every);
+-		s->block();
++		run_block(s);
+ 	}
+ 	Block_release(s->block);
+ 	free(s);
+ 	return (NULL);
+ }
+ 
++dispatch_queue_t
++dispatch_queue_create(const char *name, int kind)
++{
++	dispatch_queue_t q = calloc(1, sizeof(*q));
++
++	(void)name, (void)kind;
++	pthread_mutex_init(&q->one, NULL);
++	return (q);
++}
++
+ dispatch_source_t
+ dispatch_source_create(int type, uintptr_t handle, unsigned long mask, dispatch_queue_t q)
+ {
+ 	struct dispatch_source *s = calloc(1, sizeof(*s));
+ 
+-	(void)mask, (void)q;
++	(void)mask;
+ 	s->type = type;
++	s->queue = q;
+ 	s->signal = (int)handle;
+ 	return (s);
+ }
+diff --git a/vmm/hv/linux/include/dispatch/dispatch.h b/vmm/hv/linux/include/dispatch/dispatch.h
+index 5ed1bee7..26d109a8 100644
+--- a/vmm/hv/linux/include/dispatch/dispatch.h
++++ b/vmm/hv/linux/include/dispatch/dispatch.h
+@@ -1,6 +1,6 @@
+ #pragma once
+ /* What hyperkit.c uses of libdispatch: one-shot and periodic timers, and
+- * signals; each block runs on a thread of its own (linux/compat.c). */
++ * signals; each block runs on a thread of its own, those of a serial queue one at a time (linux/compat.c). */
+ #include <signal.h>
+ #include <stdint.h>
+ 
+@@ -12,11 +12,13 @@
+ #define DISPATCH_SOURCE_TYPE_TIMER 2
+ 
+ typedef uint64_t dispatch_time_t;
+-typedef int dispatch_queue_t;
++typedef struct dispatch_queue *dispatch_queue_t;
+ typedef void (^dispatch_block_t)(void);
+ typedef struct dispatch_source *dispatch_source_t;
+ 
+-#define dispatch_get_global_queue(a, b) 0
++#define dispatch_get_global_queue(a, b) ((dispatch_queue_t)0)
++#define DISPATCH_QUEUE_SERIAL 0
++dispatch_queue_t dispatch_queue_create(const char *name, int kind);
+ #define dispatch_time(when, ns) ((dispatch_time_t)(ns))
+ void dispatch_after(dispatch_time_t ns, dispatch_queue_t q, dispatch_block_t block);
+ dispatch_source_t dispatch_source_create(int type, uintptr_t handle, unsigned long mask, dispatch_queue_t q);
+diff --git a/vmm/hv/linux/linux.mk b/vmm/hv/linux/linux.mk
+index 40546fdc..961c3219 100644
+--- a/vmm/hv/linux/linux.mk
++++ b/vmm/hv/linux/linux.mk
+@@ -5,7 +5,7 @@ CFLAGS  := $(filter-out -arch $(ARCH) -std=c11,$(CFLAGS)) -std=gnu11 -D_GNU_SOUR
+            -include linux/include/compat.h -Wno-format -Wno-deprecated-non-prototype
+ LDFLAGS := $(LINUX_LDFLAGS)
+ INC     := -Ilinux/include $(INC)
+-SRC     := $(filter-out src/lib/vmm/intel/% src/lib/pci_virtio_net_vmnet.c src/lib/uvm_prof.c,$(SRC))
++SRC     := $(filter-out src/lib/vmm/intel/% src/lib/pci_virtio_net_vmnet.c src/lib/net_vmnet.c src/lib/pci_e82545.c src/lib/uvm_prof.c,$(SRC))
+ OBJ     := $(SRC:src/%.c=build/%.o) build/linux/kvm.o build/linux/compat.o
+ 
+ all: build/uvm-vmm-core
+-- 
+2.43.0
+
