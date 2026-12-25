@@ -14,6 +14,7 @@ import Yams
 /// user: { name: admin, password: admin, autologin: true }
 /// sip: disabled              # turn System Integrity Protection off (via recoveryOS)
 /// code-signing-checks: true # recovery base on Intel: the kernel checks code signatures as on a Mac (off by default)
+/// boot-args: [debug=0x100]   # recovery or host base: kernel boot arguments added at every start (uvm run --boot-arg adds more)
 /// services: [runner]         # recovery base: layers of Apple's services by recipe (vmm/recovery/services), made on each Mac, never pushed
 /// layer: { name: tools, writable: true }  # recovery base: the layer; writable gives each VM its own clone, read-write
 /// recovery:                  # optional keystroke script for that, replaces the built-in ones
@@ -94,6 +95,8 @@ public struct BuildManifest: Equatable, Sendable {
     public var layer = Layer()
     /// Recovery base: recipes of Apple's services whose layer each Mac makes for itself (ServiceLayers).
     public var services: [String] = []
+    /// Recovery or host base: kernel boot arguments added at every start.
+    public var bootArguments: [String] = []
 
     public struct Layer: Equatable, Sendable {
         public var name = "uvmdata"
@@ -179,7 +182,7 @@ public struct BuildManifest: Equatable, Sendable {
             throw UVMError.usage("manifest must be a YAML mapping")
         }
         let known: Set<String> = ["apiVersion", "kind", "from", "cpus", "memory", "disk", "display", "user",
-                                  "env", "labels", "provision", "metadata", "sip", "recovery", "layer", "code-signing-checks", "ports", "volumes", "services"]
+                                  "env", "labels", "provision", "metadata", "sip", "recovery", "layer", "code-signing-checks", "ports", "volumes", "services", "boot-args"]
         let from = root["from"].map { "\($0)" } ?? ""
         if from == "host" || from.hasPrefix("host:"), root["services"] != nil || (root["layer"] as? [String: Any])?["services"] != nil {
             throw UVMError.usage("services: doesn't work with from: host yet, because macOS's launchd can't take over in such a VM; use from: recovery")
@@ -264,6 +267,15 @@ public struct BuildManifest: Equatable, Sendable {
             default: throw UVMError.usage("layer: is for images built from recovery or host")
             }
             manifest.layer = try Layer.parse(layer)
+        }
+        if let args = root["boot-args"] {
+            switch source {
+            case .recovery, .host: break
+            default: throw UVMError.usage("boot-args: is for images built from recovery or host")
+            }
+            if let list = args as? [Any] { manifest.bootArguments = list.map { "\($0)" } }
+            else { manifest.bootArguments = "\(args)".split(whereSeparator: \.isWhitespace).map(String.init) }
+            try DirectBoot.validateBootArguments(manifest.bootArguments)
         }
         if let services = root["services"] {
             guard case .recovery = source else { throw UVMError.usage("services: is for images built from recovery") }
@@ -382,6 +394,7 @@ extension BuildManifest {
         config.osBuild = base.osBuild
         config.disks = [DiskSpec(name: layer.name, size: layerSize)]
         if !services.isEmpty { config.services = services }
+        if !bootArguments.isEmpty { config.bootArguments = bootArguments }
         config.labels = labels
         config.created = nil
         return config

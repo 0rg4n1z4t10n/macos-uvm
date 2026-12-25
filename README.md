@@ -137,6 +137,9 @@ uvm push ghcr.io/ORG/hello:1
   Each Mac makes them from its own base and keeps them in its cache; an image carries
   only the names, `uvm pull` makes them again, and `uvm push` refuses an image that
   holds one. They are attached read-only at every start, after the image's own layers.
+- `boot-args: [debug=0x100]` adds kernel boot arguments to every start of the image and
+  its build steps; `uvm run --boot-arg ARG` adds more for one VM, after the image's.
+  They come after the VMM's own, and uvm keeps the `uvm.*` arguments for itself.
 - Build steps run in the VM through the agent; every step's layer is cached.
 - Making the base needs `sudo` (it reads the Recovery volume); running a VM doesn't,
   except with a network card (`NET=1`), which needs root for now.

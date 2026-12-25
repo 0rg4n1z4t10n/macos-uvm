@@ -33,6 +33,8 @@ struct Run: AsyncParsableCommand {
     @Option(name: .long, help: "VM backend (see `uvm backends`; default: the first that runs the image here).") var backend: String?
     @Flag(name: .long, help: "Print how long each start phase took.") var timing = false
     @Flag(name: .long, help: "Intel recovery images: the kernel checks programs' code signatures as on a Mac (off by default for speed).") var codeSigningChecks = false
+    @Option(name: .customLong("boot-arg"), help: "Kernel boot argument for this VM, after the image's boot-args: (images on the recovery or host base).")
+    var bootArgs: [String] = []
     @Option(name: .long, help: "Seconds to wait for a clean shutdown before forcing the VM off.") var stopTimeout: Double = 30
     @Option(name: .long, help: "Seconds to wait for the guest agent.") var agentTimeout: Double = 600
     @Option(name: [.customShort("u"), .long], help: "Guest user for the command (default: the image's user).") var user: String?
@@ -49,7 +51,10 @@ struct Run: AsyncParsableCommand {
         if detach && tty { throw ValidationError("--detach can't be combined with --tty") }
         if detach && graphics { throw ValidationError("--detach can't be combined with --graphics") }
         if let name { try Store.validateInstanceName(name) }
+        do { try DirectBoot.validateBootArguments(bootArguments) } catch let error as UVMError { throw ValidationError(error.message) }
     }
+
+    private var bootArguments: [String] { bootArgs.flatMap { $0.split(whereSeparator: \.isWhitespace).map(String.init) } }
 
     func run() async throws {
         let timing = Timing(enabled: self.timing)
@@ -80,6 +85,9 @@ struct Run: AsyncParsableCommand {
             throw UVMError.vmLimit("two VMs are already running on this Mac (macOS allows two at a time)")
         }
         let instanceName = name ?? store.uniqueInstanceName()
+        if !bootArguments.isEmpty, localImage.config.base == nil {
+            throw UVMError.usage("--boot-arg is for images on the recovery or host base")
+        }
 
         if detach && ProcessInfo.processInfo.environment["UVM_DETACHED"] == nil {
             _ = try await VMSession.selectBackend(backend, for: localImage.config, shares: options.shares, ports: options.ports,
@@ -94,7 +102,7 @@ struct Run: AsyncParsableCommand {
 
         let status = try await VMSession.run(
             store: store, image: localImage, name: instanceName, ephemeral: rm, shares: options.shares, ports: options.ports,
-            cpus: cpus, memory: memoryBytes, graphics: graphics, recovery: recovery,
+            cpus: cpus, memory: memoryBytes, bootArguments: bootArguments, graphics: graphics, recovery: recovery,
             stopTimeout: stopTimeout, agentTimeout: agentTimeout, command: command, user: user, workdir: workdir,
             env: try mergedEnv(env, files: envFile), tty: tty, timing: timing, backendName: backend)
         throw ExitCodeError(code: status)
@@ -246,13 +254,13 @@ func parseEnv(_ items: [String]) throws -> [String: String] {
 @MainActor
 enum VMSession {
     static func run(store: Store, image: LocalImage, name: String, ephemeral: Bool, shares: [Share], ports: [PublishedPort], cpus: Int?,
-                    memory: UInt64?, graphics: Bool, recovery: Bool, stopTimeout: Double,
+                    memory: UInt64?, bootArguments: [String] = [], graphics: Bool, recovery: Bool, stopTimeout: Double,
                     agentTimeout: Double, command: [String], user: String?, workdir: String? = nil, env: [String: String], tty: Bool,
                     timing: Timing, backendName: String?) async throws -> Int32 {
         let backend = try selectBackend(backendName, for: image.config, shares: shares, ports: ports, graphics: graphics,
                                         recovery: recovery, command: command)
         let instance = try store.createInstance(name: name, from: image, ephemeral: ephemeral, shares: shares, ports: ports,
-                                                cpus: cpus, memory: memory)
+                                                cpus: cpus, memory: memory, bootArguments: bootArguments)
         timing.mark("clone")
         return try await boot(store: store, instance: instance, imageConfig: image.config, title: "\(name) (\(image.reference))",
                               backend: backend, ephemeral: ephemeral, shares: shares, ports: ports, graphics: graphics, recovery: recovery,

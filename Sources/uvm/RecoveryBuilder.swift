@@ -57,6 +57,7 @@ final class RecoveryBuilder {
         var key = Self.hash("recovery", base.sha256, base.recipe, String(dataSize), String(config.cpuCount), String(config.memorySize),
                             dataDisk, descriptor)
         if !manifest.services.isEmpty { key = Self.hash(key, "services", manifest.services.joined(separator: ",")) }
+        if !manifest.bootArguments.isEmpty { key = Self.hash(key, "boot-args", manifest.bootArguments.joined(separator: " ")) }
         keys.append(key)
         for step in manifest.steps {
             key = Self.hash(key, try describe(step))

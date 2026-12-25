@@ -121,10 +121,22 @@ public enum DirectBoot {
     /// What uvm adds to uvm-start's environment for an image. The VMM turns macOS's code signing checks off
     /// (amfi_get_out_of_my_way=1) unless UVM_VMM_AMFI=1 or UVM_VMM_SECURE=1.
     public static func environment(config: VMConfig, disks: Int) -> [String: String] {
-        var env = disks == 0 ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks)"]
+        let more = (config.bootArguments ?? []) + (disks == 0 ? [] : ["uvm.layers=\(disks)"])
+        var env = more.isEmpty ? [:] : ["MORE_BOOT_ARGS": more.joined(separator: " ")]
         if config.base?.secure == true { env["UVM_VMM_SECURE"] = "1" }
         if config.codeSigningChecks == true { env["UVM_VMM_AMFI"] = "1" }
         return env
+    }
+
+    /// Boot arguments an image or a run may add: one word each, of printable ASCII without quotes, and none of uvm's own uvm.*.
+    public static func validateBootArguments(_ args: [String]) throws {
+        for arg in args {
+            guard !arg.isEmpty, arg.unicodeScalars.allSatisfy({ $0.value > 0x20 && $0.value < 0x7f && !"\"'\\".unicodeScalars.contains($0) }) else {
+                throw UVMError.usage("boot argument '\(arg)' must be one word of printable ASCII, without quotes")
+            }
+            if arg.hasPrefix("uvm.") { throw UVMError.usage("boot argument \(arg): uvm sets the uvm.* arguments itself") }
+        }
+        if args.joined(separator: " ").utf8.count > 512 { throw UVMError.usage("boot arguments are longer than 512 bytes") }
     }
 
     /// The VMM's lines about its ports: "uvm-vmm: port 127.0.0.1:49152 -> 80".

@@ -61,6 +61,8 @@ public struct VMConfig: Codable, Equatable, Sendable {
     /// Layers of Apple's services by recipe name (vmm/recovery/services): each Mac makes them from its own base and
     /// attaches them read-only at every start; like the base, only the names are pushed.
     public var services: [String]?
+    /// Kernel boot arguments added at every start of an image with a base, after the VMM's own (boot-args:, --boot-arg).
+    public var bootArguments: [String]?
 
     public init(
         cpuCount: Int = 4,
@@ -85,7 +87,7 @@ public struct VMConfig: Codable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case version, os, arch, hardwareModel, machineIdentifier, cpuCount, memorySize, diskSize,
-             macAddress, display, defaultUser, agent, osVersion, osBuild, labels, created, base, disks, codeSigningChecks, services
+             macAddress, display, defaultUser, agent, osVersion, osBuild, labels, created, base, disks, codeSigningChecks, services, bootArguments
     }
 
     public init(from decoder: Decoder) throws {
@@ -110,6 +112,7 @@ public struct VMConfig: Codable, Equatable, Sendable {
         disks = try c.decodeIfPresent([DiskSpec].self, forKey: .disks) ?? []
         codeSigningChecks = try c.decodeIfPresent(Bool.self, forKey: .codeSigningChecks)
         services = try c.decodeIfPresent([String].self, forKey: .services)
+        bootArguments = try c.decodeIfPresent([String].self, forKey: .bootArguments)
     }
 
     /// A locally administered, unicast MAC address in the range Apple uses for VMs.

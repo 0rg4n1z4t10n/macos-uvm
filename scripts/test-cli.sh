@@ -42,4 +42,6 @@ check "cp of a folder needs a running instance" '"$uvm" cp "$UVM_HOME" stopped1:
 check "port of a stopped instance fails" '"$uvm" port stopped1 2>&1 | grep -q "not running"'
 check "ps has a PORTS column" '"$uvm" ps | grep -q "PORTS"'
 check "run -p refuses UDP before pulling" '"$uvm" run -p 53:53/udp example.invalid/x:1; [ $? -eq 2 ]'
+check "run --boot-arg refuses uvm's own arguments before pulling" '"$uvm" run --boot-arg uvm.layers=9 example.invalid/x:1 2>&1 | grep -q "uvm sets the uvm"'
+check "run --boot-arg refuses quotes before pulling" '"$uvm" run --boot-arg "a\"b" example.invalid/x:1; [ $? -eq 2 ]'
 exit $fail
