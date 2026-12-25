@@ -101,7 +101,7 @@ A quick start on a quick Mac looks like a success. These looked good once and th
 | Waiting processors use memory pages ahead | 3.49 s against 4.18, faster in 3 of 3 | on the later setup 4.72 against 3.74, slower in 4 of 5 |
 | The prepared kernel kept as a file for the next start | 2.90 s against 3.42, faster in 5 of 5 | two Macs were lost around such starts; off |
 | 1,024 disk buffers | 7 MB less memory | process 1 took 3.5 s instead of 2.1, reason unknown; 2,048 is fine |
-| The older timer interface's successor in Apple's framework | 33.1 s against 40.5 for 400 MB of first uses | several Macs went silent with it |
+| A newer call in Apple's framework to run a processor | 33.1 s against 40.5 for 400 MB of first uses | several Macs went silent with it |
 
 More of them in [dead-ends.md](../dead-ends.md).
 

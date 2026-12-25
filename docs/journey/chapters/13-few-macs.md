@@ -10,7 +10,7 @@ GitHub gives a public project up to five Macs at a time. In the first day our jo
 
 A job that starts one VM and ends wastes a Mac that took minutes to get. So a session keeps a Mac for up to five hours and looks for new numbered scripts on its branch, runs them and pushes the log after each. The logs are the branches named `vmm-logs/…`. That is where the figures in this history come from.
 
-Its trap: a session doesn't rebuild the VMM by itself. Eleven scripts once ran an old build.
+Its trap: a session doesn't rebuild the VMM by itself. A dozen scripts in a row once ran an old build.
 
 ## Macs that fall silent
 
@@ -51,7 +51,7 @@ At 03:58 on 24 December the owner asked whether Linux machines could speed thing
 
 **The Swift programs** were the last part. The first ones built on Linux stopped at their first use of a type: the linker had left out parts that the Swift runtime looks for by name (inferred). With another linker all 109 answers that can be compared are right. Whether they run on a Mac comes out with the next release's check.
 
-**Found only on Linux:** timers that came late, memory not lined up, a missing wait in the interrupt code, a crash in Apple's published kernel source.
+**Found only on Linux:** timers that came late, memory not lined up, a crash in Apple's published kernel source.
 
 ## Ten streams side by side
 

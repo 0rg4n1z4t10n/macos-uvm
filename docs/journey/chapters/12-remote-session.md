@@ -4,7 +4,7 @@
 
 ## Why
 
-GitHub's Apple silicon Macs can't run our VMs. So each question about windows took a build, a hand-over, a run by the owner and a report. Some evenings that was three questions an hour. The owner proposed a tunnel with SSH into the VM on their own Mac.
+GitHub's Apple silicon Macs can't run our VMs. So each question about windows took a build, a hand-over, a run by the owner and a report. The owner proposed a tunnel with SSH into the VM on their own Mac.
 
 ## How it was made safe enough
 
@@ -17,7 +17,7 @@ GitHub's Apple silicon Macs can't run our VMs. So each question about windows to
 
 ## What it brought
 
-It worked at the first try, 21:14. In 20 minutes it answered what had taken days of builds:
+It worked at the first try, 21:14. In 20 minutes it answered questions that builds and reports hadn't settled all day:
 
 - the cause and the cure of the 30 s of black ([chapter 11](11-apple-silicon.md#thirty-seconds-of-black));
 - which two services Disk Utility needs to list disks;

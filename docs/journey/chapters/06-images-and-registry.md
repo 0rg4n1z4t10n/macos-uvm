@@ -2,7 +2,7 @@
 
 ## The first design, for Apple silicon
 
-The project began as a tool around Apple's Virtualization.framework, with images as whole disks. By 23 December 00:57 the first `uvm` and `uvm-runner` were in a package (0.0.1), and 0.0.2 to 0.0.4 followed the same day. They stored a full macOS disk in 512 MB pieces in a registry. It was tested as far as GitHub's Macs allow, which can't start such VMs. The Apple silicon side of these images still waits for a real Mac that builds one.
+The project began as a tool around Apple's Virtualization.framework, with images as whole disks. The first package, 0.0.1, was out on 23 December at 02:57, two hours after the repository began, and 0.0.2 to 0.0.4 followed the same day. Its images were full macOS disks, cut into pieces of 256 MB for a registry. It was tested as far as GitHub's Macs allow, which can't start such VMs. The Apple silicon side of these images still waits for a real Mac that builds one.
 
 The owner's answer to that size came the same day: no "stock bloated images", and a VM start and an image build within a few seconds once the base is there.
 

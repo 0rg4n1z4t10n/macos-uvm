@@ -33,7 +33,7 @@ At 07:28 **our own kernel reached a shell without firmware** (27.5 s with heavy 
 
 **The fix:** a random ID for each VM, kept with it, and a settings store that is always empty. At 08:38 Apple's unchanged kernel reached a shell in **16.3 s, against 39.3 through firmware** (`042.log` on 51534223624-kboot). Nothing in the kernel had to be patched.
 
-**A trap on the way:** eleven scripts in a row ran an old build of the VMM, because a session doesn't rebuild it by itself (030 to 041).
+**A trap on the way:** the scripts 030 to 041 ran an old build of the VMM, because a session doesn't rebuild it by itself.
 
 ## Step 3: series, not single starts
 
