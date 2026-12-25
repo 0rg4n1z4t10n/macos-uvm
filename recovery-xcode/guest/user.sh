@@ -9,4 +9,6 @@ if ! grep -q "^runner:" /etc/master.passwd; then
   chown -R 501:20 $h /uvm/ 2> /dev/null
 fi
 as="launchctl asuser 501"; $as true 2> /dev/null || { [ -n "${1:-}" ] || $as true; as=; }
-[ -z "${1:-}" ] || exec $as su runner -c "export PATH=$PATH; $1"
+# su can't set up the account's credentials here
+[ -z "${1:-}" ] || exec $as /usr/bin/env HOME=$h USER=runner LOGNAME=runner PATH="$PATH" /usr/bin/perl -e \
+  '$( = 20; $) = "20 20"; ($<, $>) = (501, 501); $> == 501 && $< == 501 or die "still user $>\n"; chdir $ENV{HOME}; exec "/bin/bash", "-c", $ARGV[0]' "$1"
