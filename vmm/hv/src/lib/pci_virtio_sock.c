@@ -1611,6 +1611,19 @@ copy_up_to_comma(const char *from)
 	return tmp;
 }
 
+static struct pci_vtsock_softc *first;
+
+/* The folder with the "connect" socket, or NULL without a device. */
+const char *uvm_vsock_dir(uint32_t *cid);
+const char *
+uvm_vsock_dir(uint32_t *cid)
+{
+	if (first == NULL)
+		return (NULL);
+	*cid = (uint32_t)first->vssc_cfg.guest_cid;
+	return (first->path);
+}
+
 static int
 pci_vtsock_init(struct pci_devinst *pi, char *opts)
 {
@@ -1753,6 +1766,8 @@ pci_vtsock_init(struct pci_devinst *pi, char *opts)
 
 	if (pthread_create(&sc->thread, NULL, pci_vtsock_thread, sc))
 		return (1);
+	if (first == NULL)
+		first = sc;
 
 	return (0);
 }
