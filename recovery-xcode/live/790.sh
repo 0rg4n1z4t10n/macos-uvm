@@ -1,7 +1,5 @@
-# From started.dmg, whose iPhone started once in a VM: the start, both tests, the certificate's signature.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; [ -s ios/disk.map ] && export IOSDISK=ios/disk.map; export MEM=6G
-down > /dev/null 2>&1; [ -s started.dmg ] || exit 1; cp -c started.dmg work.dmg; simvm | grep -E "VM ready|set up" || { savelogs 790; exit 1; }
-u true > /dev/null 2>&1; iosoff off.txt > /dev/null
-u -t 1000 "WAIT=900 /tmp/simboot.sh" > log/boot790.txt; sed -n '/^boot/,/== phases/p' log/boot790.txt | cut -c1-140; sed -n '/== phases/,/== proc/p' log/boot790.txt | tail -5; ctl get /uvm/tmp/shot.png log/shot790.png
-for t in test uitest; do u -t 900 "/tmp/app.sh $t"; ctl get "/uvm/work/$t.log" "log/$t-790.log"; done; savelogs 790
-u -t 200 "/tmp/sign.sh certificate"
+#now
+# The test's log, and what the VM does.
+. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
+g -t 40 'grep -v "^ *$" /tmp/bs2.txt | tail -1; tail -6 /uvm/work/test.log | cut -c1-220; tail -6 /uvm/work/uitest.log | cut -c1-220; ps axo %cpu,time,etime,command | sort -rn | sed -E "s|/Volumes/ios.*RuntimeRoot/||" | head -14 | cut -c1-130; uptime'
+top -l 2 -s 3 -n 3 -o cpu -stats command,cpu,mem | tail -12
