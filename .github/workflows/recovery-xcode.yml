@@ -17,7 +17,8 @@ concurrency:
 
 env:
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
-  VMM_REF: 242f74c4c12bc4dc47d824cd76785d44f9dafb1f
+  VMM_REF: 8060d4d035404a4e43c0ca8bf98123411ac68bf8
+  GUEST_REF: 31c7881bef6c74ba00b3a4678e026e67bfbb8a46  # claude/guest-init-zojnqy: layers with "mount" and "libraries"
 
 jobs:
   check:
@@ -67,6 +68,9 @@ jobs:
         with:
           ref: ${{ env.VMM_REF }}
           path: vmm-src
+      - name: The control channel's guest programs, newer than that tree's
+        if: steps.claim.outputs.won
+        run: git -C vmm-src fetch -q --depth 1 origin "$GUEST_REF" && git -C vmm-src checkout -q FETCH_HEAD -- vmm/guest vmm/recovery/service-layer.py vmm/recovery/services
       - name: uvm-vmm, and the tool that fetches recovery if this Mac has none
         if: steps.claim.outputs.won
         run: |

@@ -101,7 +101,7 @@ Results, GitHub's `macos-15-intel`, VM with 4 processors, logs on branch
 | 632 | signing, ad hoc: a macOS program, the Simulator app with Xcode, the iPhone app | sign and verify; a changed program is refused |
 | 632 | signing with a certificate made in the VM | refused, its trust can't be stored (error 13) |
 | 704 | iPhone's start with and without `diagnosticd` | not measured yet |
-| 708 | the VM's start with each addition | one start so far with everything, 4.4 s to the first command |
+| 709 | the VM's start with each addition | one start so far with everything, 4.4 s to the first command |
 
 ### Where the time goes
 

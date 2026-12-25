@@ -1,3 +1,3 @@
-# newest VMM, audio components
+# newest VMM with the layers of the control channel, audio components, a layer for /System/Library
 first=701
 setup="701 702"

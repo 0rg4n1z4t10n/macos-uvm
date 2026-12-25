@@ -27,7 +27,7 @@ run security set-key-partition-list -S apple-tool:,apple: -s -k uvm "$k"
 run security list-keychains -d user -s "$k"
 N=5 run security find-identity -p codesigning "$k"
 h=$(security find-identity -p codesigning "$k" | grep -oE '[0-9A-F]{40}' | head -1)
-run xcrun --sdk macosx swiftc a.swift -o mac2; run codesign -f -s "$h" --keychain "$k" mac2
+run xcrun --sdk macosx swiftc a.swift -o mac2; run codesign -f -s "$h" --keychain "$k" mac2; run codesign -f -s "uvm signing test" --keychain "$k" mac2; N=8 run codesign -dvv mac2; run codesign --verify --strict -v mac2
 ls -ld /Library/Security /Library/Security/* /System/Library/Keychains/*.keychain* 2>&1 | head -8; mkdir -p "/Library/Security/Trust Settings"
 run security add-trusted-cert -d -r trustRoot -p codeSign -k "$k" c.pem; N=5 run security find-identity -v -p codesigning "$k"
 run codesign -f -s "$h" --keychain "$k" mac2; tail -200 /var/log/system.log | grep -iE "codesign|trustd|security|authd" | tail -8 | cut -c1-250

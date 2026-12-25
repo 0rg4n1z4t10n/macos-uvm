@@ -64,6 +64,11 @@ base_extra() {
     *) echo "$what?" >&2; return 64 ;;
   esac; done
 }
+# Of base_extra's lines, those for /System/Library, as seen from that folder, or (split_syslib rest) the others.
+split_syslib() {
+  awk -F'\t' -v OFS='\t' -v rest="${1:-}" '{d = ($1 ~ /^(tree|file|cache)$/) ? 3 : 2; there = index($d "/", "/System/Library/") == 1}
+    rest != "" && !there {print} rest == "" && there {$d = substr($d, 16); print}'
+}
 # finish_map NAME: NAME.new/spec made into NAME/disk.map, with recovery's kernel beside it
 finish_map() {
   sudo env CACHE_HASHES="${CACHE_HASHES:-all}" "${HOSTFS:-$VMM/hostbase/build/hostfs}" map "$1.new/spec" "$1.new/disk.map" > "$1.new/disk.json"

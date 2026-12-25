@@ -19,4 +19,7 @@ try again "$T/mklayer.sh" build
 if grep -E '^disks/.* in ' again.log; then echo "a disk was made again"; exit 1; fi
 try all env DEMAND=1 "$T/mkmap.sh" all cache jobs files
 try xcode "$T/mkmap.sh" xcode xcode
+try syslib env DEMAND=1 "$T/mkmap.sh" syslib syslib cache jobs files; try rest env DEMAND=1 REST=1 "$T/mkmap.sh" rest cache jobs files
+grep -q /System/Library rest/extra 2> /dev/null && { echo "the boot disk still changes /System/Library"; exit 1; }
+for f in dyld LaunchDaemons xpc/launchd.plist uvm-syslib.json; do "$HOSTFS" list syslib/disk.map 2> /dev/null | grep -q "$f" || echo "syslib: no $f"; done
 python3 "$X/layers/check.py" disks "$w" "$X" "$VMM"
