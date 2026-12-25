@@ -47,6 +47,27 @@ From Apple's public source, macOS 15.6 (`osfmk/vm`, `osfmk/i386`):
 
 What they cost: a VM's memory is wired on the host, and a page used alone takes 2 MB. A physical Mac needs 0.005 ms a page (estimate), and gains little. So they are for Macs that are VMs.
 
+## What it brings
+
+On GitHub's Intel Macs, from the VMM's start to the first command's answer, starts in turns. `new` is what `direct-boot.sh` does today. "Quick" and "average" are 36 and 42 to 44 ms in `hostspeed.c`; a slow one (50 and more) hasn't been tried.
+
+| Mac | `new`, s | With 2 MB pages, s | Log on `vmm-logs/51723313648-kernel` |
+|---|---|---|---|
+| Quick, the VMM's own blocks | 1.73, 1.88, 1.86 | 0.97, 0.96, 1.39 | `543-lost4.log` |
+| Average, `uvm-mem` | 2.24, 2.14, 2.39 | 1.16, 1.00, 1.06 | `543.log` |
+
+One fixed job (`job` in `trace.sh`): 1,000 MB used for the first time, then 12 C files compiled and linked with the Mac's own clang from a layer.
+
+| Mac | `new`, s | With 2 MB pages, s | Log |
+|---|---|---|---|
+| Average, `uvm-mem` | 62.5, 45.9 | 23.5, 25.7, 15.2 | `543.log` |
+| of it the 1,000 MB | 51.4, 39.8 | 12.7, 19.6, 8.5 | |
+| Quick, in use for 25 minutes and more, the VMM's own blocks | 26.7, 26.7 | 36.3, 35.2, 37.5 | `542.log`: the pages had run out |
+
+- 8 to 19 s for 1,000 MB are still far from the 0.5 s of a program without a VM. Our VM isn't stopped for each 4 KB any more, but Anka has tables of its own for a VM inside its VM and most likely fills them 4 KB at a time: about 0.03 to 0.08 ms a page.
+- Large entries could end that too. The two trials with them lost their Macs (24 December, and `545`), so they're out.
+- `uvm-mem` got 830 blocks (1.6 GB) in 2.2 s on a Mac that had been up for some minutes. It clears 1.2 GB in 2.7 s, and a VM that starts meanwhile starts slower (2.60 s instead of some 1.3 with a layer).
+
 ## uvm-mem and the isolation between VMs
 
 `vmm/hv/keeper/uvm-mem.c`, `vmm/hv/src/lib/vmm/vmm_keeper.c`.
