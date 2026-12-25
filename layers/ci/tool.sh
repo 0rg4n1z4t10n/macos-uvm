@@ -38,6 +38,7 @@ fi
     rm -rf "$layer/files"
   fi
   python3 -I "$here/tools/analyze.py" --json "$out/$tool-$arch.json" "$here/base/24H241" "$layer" "$tool $arch"
+  if [ "$tool" = playwright ]; then for b in "$layer"/browsers/*; do python3 -I "$here/tools/analyze.py" "$here/base/24H241" "$b" "${b##*/} $arch"; done; ls -R "$layer/stubs" 2> /dev/null | head -80; fi
   [ -f "$here/$tool/inspect.sh" ] && [ "$arch" = x86_64 ] && bash "$here/$tool/inspect.sh" "$layer"
   (cd "$layer" && find . -maxdepth 2 | sort | head -60) > "$out/$tool-$arch.files"
 done

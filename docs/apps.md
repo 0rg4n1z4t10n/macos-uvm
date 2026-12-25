@@ -46,11 +46,11 @@ Two layers of our own fill what recovery lacks for nearly all of them:
 Playwright 1.66.1 brings its own builds of three browsers, 929 MB (Intel) and 883 MB (ARM) together. The test clicks a button and takes a picture in each; it passes on
 Linux. All three link frameworks that recovery lacks, so none can start on the plain base:
 
-| Browser | Lacks | Needs macOS |
-|---|---|---|
-| Chromium 161 (headless shell) | AVFAudio, AVFoundation, CoreML, CoreMediaIO, Quartz | 13 |
-| Firefox 162 | AVFoundation, AddressBook, CoreMIDI, MetalKit, Vision | 11 |
-| WebKit 27.2 | GroupActivities, WritingTools, `libswiftMetal`, and others | 15.4 |
+| Browser | Lacks |
+|---|---|
+| Chromium 161 (headless shell) | AVFAudio, AVFoundation, CoreML, CoreMediaIO, Quartz |
+| Firefox 162 | AVFoundation, AddressBook, CoreMIDI, MetalKit, Vision |
+| WebKit 27.2 | GroupActivities, WritingTools, `libswiftMetal`, and others |
 
 These are for cameras, sound, printing and AI, which a page without them doesn't use. So `layers/tools/stubs.py` makes empty stand-ins: libraries of our own with the same names, holding only the symbols that the browser asks for,
 where every function returns nothing. Whether the browsers run on them is for the Mac. The other way is macOS's full library file, 4.1 GB more.
