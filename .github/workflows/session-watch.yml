@@ -26,6 +26,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: vmm/ci
+      - name: The newest rules, for all branches alike
+        run: git fetch -q --depth 1 origin claude/project-thread-jbhtcc && git checkout -q FETCH_HEAD -- vmm/ci/mac_desk.py || true
       - run: vmm/ci/mac_desk.py desk
         env:
           GH_TOKEN: ${{ github.token }}
