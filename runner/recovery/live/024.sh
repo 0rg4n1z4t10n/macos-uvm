@@ -17,12 +17,14 @@ down; cp -c layer.cdr vm/data.cdr
 boot runner runner-job BOOT_ARGS="serial=0 amfi_get_out_of_my_way=1"
 uc exec -- /bin/mkdir -p -m 700 /private/var/run/uvm-runner && uc put -m 600 jit/jitconfig /private/var/run/uvm-runner/jitconfig; rm -f jit/jitconfig
 gh "$UVM_ACTIONS_HEADER" -X POST "$api/workflows/uvm-probe.yml/dispatches" -d "{\"ref\":\"$GITHUB_REF_NAME\",\"inputs\":{\"label\":\"$label\"}}" && echo "uvm-probe.yml started for $label"
+echo "-- $(date -u +%T) job asked for; VM command starts"
 s=$(date +%s)
-uc exec --timeout 1200 -- /bin/bash /Volumes/actions-runner/uvm-run.sh 2>&1 | grep -v -i 'jitconfig\|token' | tail -40
+uc exec --timeout 1200 -- /bin/bash /Volumes/actions-runner/uvm-run.sh 2>&1 | grep -v -i 'jitconfig\|token' | while IFS= read -r l; do echo "$(date -u +%T) $l"; done | tail -60
 echo "-- the job's VM command ended after $(( $(date +%s) - s )) s"
 gh "$UVM_ACTIONS_HEADER" "$api/workflows/uvm-probe.yml/runs?per_page=5" | python3 -c '
 import json,sys
 for r in json.load(sys.stdin)["workflow_runs"][:3]: print("probe run", r["id"], r["status"], r["conclusion"], r["created_at"])'
+echo "-- runners still registered with $label: $(gh "$UVM_GH_HEADER" "$api/runners?per_page=100" | python3 -c 'import json,sys; print(sum(1 for r in json.load(sys.stdin)["runners"] if r["name"] == sys.argv[1]))' "$label")"
 core=$VMM/hv/build/uvm-vmm-core
 uc exec --timeout 20 -- /sbin/shutdown -h now > /dev/null 2>&1
 for _ in $(seq 60); do pgrep -f "$core" > /dev/null || break; sleep 1; done

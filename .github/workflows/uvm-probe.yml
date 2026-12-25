@@ -21,7 +21,9 @@ jobs:
     runs-on: [self-hosted, "${{ inputs.label }}"]
     timeout-minutes: 15
     steps:
-      - run: echo "started $(date -u +%T) on $(uname -rm), $(sw_vers -productVersion)"
+      - run: |
+          echo "started $(date -u +%T) on $(hostname): $(uname -rm), macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion))"
+          echo "boot arguments: $(sysctl -n kern.bootargs)"; echo "process 1: $(ps -o comm= -p 1)"; echo "runner: $RUNNER_NAME"
       - uses: actions/checkout@v4
         with:
           sparse-checkout: runner/recovery
