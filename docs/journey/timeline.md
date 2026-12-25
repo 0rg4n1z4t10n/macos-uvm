@@ -1,0 +1,122 @@
+# Timeline
+
+Times are UTC. How the marks in the last column are meant is in [README.md](README.md). Runs are GitHub Actions runs of this repository unless it says otherwise.
+
+## 23 December 2026: from an empty repository to a shell in macOS
+
+| Time | Milestone | Figure | Source |
+|---|---|---|---|
+| 00:42 | The repository exists | | f911a571 |
+| 00:51 | First research: manifests, registry, runners, and the limit of two macOS VMs for each Mac | | 72734231 |
+| 01:07 | Plan to start VMs by restoring a saved state | 2 to 5 s | 73b31db9, estimate |
+| 01:10 | The owner turns that down, and stock macOS images too: a real cold start of a purpose-built base in about 3 s | target 3 s | project notes |
+| 01:19 | `uvm` as a command line tool: manifests, push and pull, run | | 1d93017e |
+| 01:26 | Research: nobody has published a cold start of macOS in about 3 s | best stock start 11.2 s to SSH | eb9fcbf0, docs/boot-time.md |
+| 02:39 | Decision for a trimmed macOS as the base | | 05f8ece8 |
+| 02:57 | Release 0.0.1, built and published by Actions alone | PKG 4.6 MB | release v0.0.1 |
+| 03:11 | Survey: no hosted CI starts macOS VMs on Apple silicon, GitHub's Intel Macs do | | 6151dfcf, docs/hosts.md |
+| 03:28 | First experiments on GitHub's Intel Macs: QEMU, Apple's Virtualization.framework, OpenCore | | 8fd9a6ca |
+| 03:38 | Our own VMM begins, from hyperkit | | e59bffa5 |
+| 04:37 | Release 0.0.2 | | release v0.0.2 |
+| about 09:50 to 10:12 | The first processor of our VMM never left its reset address: a control word was taken from a stray read | | 22fdd948, cba9a453 |
+| 11:14 | macOS's boot loader starts the kernel in our VMM | | 43fd810a |
+| 12:04 | Apple's own framework given up for Intel guests: its emulator lacks instructions that the kernel uses on device memory | | 32d2b17d, vmm/README.md |
+| 12:41 | State told to the owner: kernel starts in our VMM, recovery fully in QEMU | kernel 16 s, QEMU 140 s | report |
+| 13:10 | Release 0.0.3: exchangeable engines, images for both processors | | release v0.0.3 |
+| 13:53 | Disk interrupts reach the guest: the routing was off by one | | b5f9115c |
+| 14:54 | Fix for edk2 issue 10576, reviewed four times, in our firmware | stock 0 bytes, fixed 106 bytes | b3efc899, runs 51347896033 and 51356269513 |
+| 16:41 to 17:05 | **macOS 15 recovery reaches its graphical screen in our VMM** | 132 s; kernel at 21 s | run 51384709610, log |
+| 20:04 | The owner's idea: recovery itself may be all we need as the base | | project notes |
+| 20:10 | First image made from recovery with our own program in it | | 2c47ea83 |
+| 21:28 | Compilers work in recovery's files, a small iOS app compiles with 2 GB added | about 2 GB | d1174016, report, in a chroot |
+| 22:08 | First table of macOS versions as guests: 10.10 to 26 start | | 1b91b93b |
+| 23:11 | Release 0.0.4: the first installer with our VMM, for Intel | first process at 38 s | release v0.0.4 |
+| 23:15 | **A root shell inside recovery**, over the serial line | 56 s | report; 003 to 011 of the first live session |
+| 23:25 | Our shell starts from recovery's last boot script instead of waiting for launchd | 60.7 against 77.3 s | 53111ac2, `018.log` on 51446616445-live |
+
+## 24 December: firmware, kernel, process 1
+
+| Time | Milestone | Figure | Source |
+|---|---|---|---|
+| 00:27 | Our own program as process 1 instead of launchd | 35.0 against 47.3 s | ec1e5502, `028.log` on 51470727310-live |
+| 00:59 | The edk2 fix passes on Apple silicon too | 300 of 300 lines each way; stock driver 0 | M5 Max, test app 0.0.1 |
+| 01:20 | The owner points at firmware, boot loader and kernel; Apple's `container` has none of the first two | 17 to 19 s pass before the kernel | project notes |
+| 01:34 | Work split into ten streams side by side | | project notes |
+| 01:50 | 10.7 to 26 reach recovery's menu in our VMM and in QEMU | | 5b70627a, docs/guest-versions.md |
+| 01:56 | The iPhone simulator reaches its home screen inside recovery | 11 to 18 min | report, screenshot |
+| 01:59 | **The kernel started without firmware**, from a copy of memory taken at a normal start | 38.1 s, 13 of them for loading 3 GB | run 51484438707, report |
+| 02:27 | Process 1, agent, network and name lookups as one compiled program | | f15aef58 |
+| 02:57 | First profile of one start | 15.4 s from kernel to shell, 27.0 s of processor time | 51491198646-kernel, report |
+| 03:03 | Firmware without filling freed memory | shell 30.6 against 37.6 s | c34da466, run 51498685485, one start each |
+| 03:07 | Kernel messages off the serial line | 23.9 against 32.2 s | af830666, `117.log` on 51507746677-live |
+| 03:58 | The owner asks whether Linux runners could speed things up | | project notes |
+| 04:05 | Our own unchanged build of XNU reaches a shell | 43.1, 40.7, 41.9 against 43.6, 43.6, 60.7 s with Apple's | run 51498685485, log |
+| 04:19 | Checks on Linux before any Mac job | under 30 s | 36593a89 |
+| 04:23 to 06:32 | All work stands still: usage limit | 2 h 9 min | project notes |
+| 06:53 | Our own kernel starts on Linux | | e44ef3eb and before, report |
+| 07:00 | Silent serial line, trimmed firmware and an unpacked library cache together | 20.8 to 21.8 s | `119.log` on 51528037137-live |
+| 07:03 | Licence find: 44 headers of Apple's corecrypto forbid passing our kernel on | | report |
+| 07:09 | **Apple silicon: Apple's kernel reaches launchd through our own loader** | under emulation, no times | d9a5caa9, run 51527671518, log |
+| 07:28 | **Direct boot reaches a shell** on Intel, with our own kernel | 27.5 against 57.4 s, with many debug messages | run 51527756360, log |
+| 07:40 | Why Apple's kernel hung in the direct boot: no machine ID was handed over | | 866bd680, kboot 030 |
+| 07:52 | Our VMM runs on Linux with KVM | small test kernel 200 of 200 | 39154efa, report |
+| 08:30 | Our own program names the network card | network 0.15 to 0.2 s after the agent, before up to 9 s | c51194f1, report, two starts |
+| 08:38 | Direct boot with **Apple's own kernel** | shell 16.3 against 39.3 s | `042.log` on 51534223624-kboot |
+| 08:44 | First series of the direct boot | 8.2 s average of 5 against 18.1 to 18.8 (one 27.7) | `412.log` on 51542450532-kernel |
+| 08:50 | GitHub's Macs get lost when processors of a VM are created; a 300-line program does it without our VMM | silent in about 30 s | run 51544570957, report |
+| 09:27 | Direct boot with Apple's kernel, five of five | 10.3 s (9.9 to 10.8) | `440.log` on 51549538809-kernel |
+| 09:59 | Timers and memory layout, found on Linux | 9.0 s (8.2 to 9.7) | `047.log` on 51554522371-kboot |
+| 11:09 | Macs differ: the same build elsewhere | 11 to 15 s | report |
+| 11:37 | launchd can take over later inside the running VM | 4 s with one job | report |
+| 12:30 | Less memory set up by the kernel | 6.0 and 6.4 against 7.8 and 8.3 s | `061.log` on 51582079753-kboot |
+| 13:23 | Shorter list of drivers | 6.96 against 8.32 s, 6 starts each | `466.log` on 51581846145-kernel |
+| 13:36 | Test kernels built on Linux published with source and notices | | release test-kernel-c66f7c58050d |
+| 13:57 | HFS+ instead of APFS as the root disk, all changes together | 3.55 s median (3.50 to 4.01) | `007.log` on 51597726132-hostbase |
+| 14:17 | The owner asks for a record of every decision and a benchmark of each at the end | | docs/boot-decisions.md |
+| 14:30 | The full set on two Macs | 4.04 against 5.77 s; 4.88 against 6.98 s | `071.log` on 51600046191-kboot and 51601790695-kboot |
+| 15:52 | New target from the owner | 2.5 s inside a VM, 1 s on a Mac itself | project notes |
+| 16:25 | Name lookups without 213 libraries | first web answer 5.1 against 7.3 s | `169.log` on 51617151300-live |
+| 18:41 | 132 drivers left out, fixups done by the VMM | 3.62 against 5.31 s, 7 each | `505.log` on 51620132560-kernel |
+| 19:24 | **First starts under 2.5 s** | 1.92 and 1.99 s, a quick Mac | `509.log` on 51641235054-kernel |
+| 20:53 | Plain defaults | 2.46 s median (2.27 to 3.77) | `092` on 51660402005-kboot |
+| 21:18 | Plain defaults with fewer buffer headers | **1.77 to 1.79 s**, 4 of 4, a quick Mac | `096.log` on 51667413330-kboot |
+| 21:47 | **Apple silicon: first command on a real Mac** | **0.136 to 0.146 s**, 30 of 30 | M5 Max, boot test 0.0.6; no network, small RAM disk |
+| 21:54 | A web answer as the VM's first command | 2.03 to 2.24 s after VM start | `195.log` on 51666170510-live |
+| 23:06 | GitHub's signed Node runs in the small base with three of Apple's services | 3.7 s the first time, then 0.06 | live 199, report |
+
+## 25 December: releases, windows, runners
+
+| Time | Milestone | Figure | Source |
+|---|---|---|---|
+| 00:40 | Six small cuts in the kernel's start | 2.81 against 3.29 s, 5 pairs; nothing on a quick Mac | session 100 on 51689845087-kboot, `529.log` on 51687036025-kernel |
+| 00:56 | Commands no longer end with status 129 after launchd takes over | failed 2 of 8 before, 0 of 8 after | live 204, 205 on 51684846461-live |
+| 01:41 | The owner allows switching off checks inside the VM, as long as each can be switched on again | | docs/boot-decisions.md, S1 to S14 |
+| 02:32 | First full round trip: build, push, pull, run | build 179 s, push 8 s, pull 96 s | run 51699883635, log |
+| 03:08 | **Release 0.0.5: the fast start for Intel** | 2.7 to 4.1 s in its test | release v0.0.5, run 51709850428 |
+| 03:35 | New defaults, five starts | 2.07 s median (1.62 to 2.23) | `106.log` on 51711202870-kboot |
+| 04:05 | **Apple silicon with the real base, disk, layers and network** | first command 0.141 s, web page 0.60 s, 45 of 45 | M5 Max, boot test 0.0.7 |
+| 04:12 | An iOS app's unit tests pass inside recovery | 4 of 4; build 111 s, tests 87 s | `623.log` on 51673501263-xcode |
+| 04:18 | A VM started from the Mac's own files | 2.76 s with the host's kernel | `010.log` on 51673436211-hostbase |
+| 05:14 | A shared queue for GitHub's Macs, in the owner's order | | vmm/ci/mac_desk.py, 7070c2d7 |
+| 05:55 | A program in the guest could end its own VM; closed | | d67693de |
+| 06:05 | XNU 10.9.5, 10.13.6 and 10.15.7 from source start on Linux through our loader | 496 of 496 | run 51735314392, report |
+| 06:18 | GitHub's runner program reaches GitHub from the small VM | needs three of Apple's services | `026.log` on 51728691260-runner |
+| 07:02 | From the Mac's own files as fast as from recovery | 1.9 and 2.0 s | run 51729689984, report |
+| 08:12 | macOS 26 as the host works again: the fault was an old script | | 99bcec19 |
+| 12:31 | Guest memory from 2 MB pages, by choice only | 1.76 against 4.73 s on a slow Mac (13:43) | `554.log` on 51785132709-kernel |
+| 12:58 | **macOS 10.9 to 26 start and take commands** | 3 of 3 each | docs/guest-versions.md on yqp5jv |
+| 14:46 | Ten developer tools as layers pass fully | 5 to 530 MB each | docs/apps.md on apw05t, report |
+| 14:56 | First windows on the owner's Mac: they open, everything is black | | M5 Max, boot test 0.0.8 |
+| 15:32 | The black windows explained: every drawing command failed at the graphics card's newest level | "Task size too large" | run 51803909660, report |
+| 15:44 | Drawing works at the card's level 1 | | run 51805535542, report |
+| 16:09 | The repository goes under Apache-2.0 | | 51e69ea1 |
+| 16:35 | The test app for the owner's Mac is built on Linux | 20 s | run 51814976331 |
+| 16:57 | Release 0.0.6: Intel, macOS 15 and 26 as hosts | | release v0.0.6 |
+| 18:16 | **Terminal shows in a window of the Mac and takes typing** | black for 31.5 s first | M5 Max, boot test 0.0.11 |
+| 18:39 | Release 0.0.7: more like `docker run`, published ports | | release v0.0.7 |
+| 18:46 | **A real GitHub Actions job runs in our VM** | 2 min 17 s from queued to done | runs 51829880629 and 51830546588 |
+| 19:55 | Release 0.0.8: images from the Mac's own files | | release v0.0.8 |
+| 19:58 | Blur works: the graphics card in a process of its own | | M5 Max, boot test 0.0.13 |
+| 21:13 | Title bar, title and tabs right, with the dark look | | M5 Max, boot test 0.0.14 |
+| 21:14 | A shell in the VM on the owner's Mac from outside, through his own tunnel and with a key | | M5 Max, boot test 0.0.14 |
+| 21:23 | **The 30 s of black explained**: the window server holds back drawing until the login window says so, or 30 s pass | first drawing after 1.2 s with our call, 2 of 2 | live in that session, report |
