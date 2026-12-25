@@ -52,9 +52,19 @@ jobs:
           echo "rig_on=$(cut -d' ' -f2 arm64-boot-test/rig/start)" >> "$GITHUB_OUTPUT"
           echo "rig=$(grep -cx arm64-boot-test/rig/start <<< "$f")" >> "$GITHUB_OUTPUT"
 
+  turn:
+    needs: parts
+    if: needs.parts.outputs.app != '0' || needs.parts.outputs.rig != '0'
+    uses: ./.github/workflows/mac-turn.yml
+    permissions:
+      actions: write
+      contents: read
+    with:
+      stream: arm64
+
   app:
     name: Build the app
-    needs: parts
+    needs: [parts, turn]
     if: needs.parts.outputs.app != '0'
     runs-on: macos-15-intel
     timeout-minutes: 15
@@ -134,7 +144,7 @@ jobs:
 
   rig:
     name: Check the loader under emulation
-    needs: parts
+    needs: [parts, turn]
     if: needs.parts.outputs.rig != '0'
     runs-on: ${{ needs.parts.outputs.rig_on }}
     timeout-minutes: 55
