@@ -291,12 +291,23 @@ What each part may cost for 1 s, and the changes that get it there. All but the 
 
 | | Change | Now | May cost | |
 |---|---|---|---|---|
-| 1 | Memory in 2 MB pages from a process that took them early (`uvm-mem`, [FIRST-USE.md](FIRST-USE.md)) | 1,250 | 100 | on a quick Mac 0.96 to 1.39 s to the first command against 1.73 to 1.88, measured |
-| 2 | Process 1 answers the first command itself. The agent, network, services and other disks come up beside it | 710, less the first uses in it | 100 | the static process 1 needs no library cache; a command that does still waits for the cache's signature |
-| 3 | Our VMM does the kernel's early work ahead, from the kernel's file and the settings: the kext headers, page tables, sorted types, page structs. `uvm-mem` can keep the result, which holds nothing of a VM that ran | 200 + 324 | 30 + 200 | written for each part on its own; no saved state of a VM |
+| 1 | Memory in 2 MB pages from a process that took them early (`uvm-mem`, [FIRST-USE.md](FIRST-USE.md)) | 1,250 | 100 | measured: 1.00 to 1.16 s to the first command against 2.14 to 2.39 on an average Mac with `uvm-mem`; 0.96 to 1.39 against 1.73 to 1.88 on a quick one with the VMM's own blocks. Not tried on a slow Mac |
+| 2 | Process 1 answers the first command itself. The agent, network, services and other disks come up beside it | 710, less the first uses in it | 100 | dropped in this form: a real start nearly always has layers to mount first. One static program for process 1, `uvm-init` and the agent would save the starts of two programs |
+| 3 | Our VMM does the kernel's early work ahead, from the kernel's file and the settings: the kext headers, page tables, sorted types, page structs. `uvm-mem` can keep the result, which holds nothing of a VM that ran | 200 + 324 | 30 + 200 | done so far: the places to change in the kernel are found in 7 ms, not 18 (Linux), and `UVM_VMM_SLIDE=0` leaves out a walk over the kexts' headers (20 of 20 starts of our own kernel on Linux, no time saved there: 406 against 408 ms, but it has few kexts). Page structs made by the VMM would save 0.06 s at most, for a high risk: not planned |
 | | Smaller: one exit for a timer instead of three, no reads of the clock chip (some 1,250, two exits each) | 450 | 150 | `UVM_VMM_LAZY_TIMER` and `UVM_VMM_CLOCK_LATER` cut the numbers but saved no time on their own |
 | | Everything else | 350 | 350 | |
 | | **Together** | **2.7 s** | **0.9 to 1.2 s** | |
+
+A traced start of 1.21 s with `uvm-mem` on the average Mac (`544`, `trace-new+kept`) shows what is left:
+
+| | ms | What to do |
+|---|---|---|
+| Our VMM | 160 | 138 of it until the collection is in memory. `hvmap steps` measures what the 2 MB pages cost there; `uvm-mem` hands over 32 at a time now |
+| The kernel, to process 1 | 651 | 150 of it every processor but one waited for that one to read the clock chip, in spite of `UVM_VMM_CLOCK_LATER=1`: the platform's driver asks a second time. The VMM answers that now |
+| Process 1 | 93 | |
+| To the agent | 125 | |
+| To its answer | 134 | |
+| The first command | 39 | |
 
 So 1 s is within reach as the median of the slow Macs, without room to spare. The worst start won't be under it: single starts there take twice the median for reasons outside our VM.
 
