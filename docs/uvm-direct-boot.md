@@ -9,7 +9,7 @@ another thread owns.
 An image is a **recipe for the base** plus **our layers**, nothing else.
 
 - **Base, never pushed.** Made on the user's Mac by `vmm/ci/mkbase.sh` from that Mac's own `BaseSystem.dmg` (its Recovery
-  volume; Apple's recovery service if absent; `UVM_RECOVERY_DMG` to point at a file): `disk.img` (HFS+), `boot.kc`,
+  volume; else Apple's whole update for that version, see below; `UVM_RECOVERY_DMG` to point at a file): `disk.img` (HFS+), `boot.kc`,
   `boot-uuid`, `image.json`, `sources.sha256`. Kept in `~/Library/Application Support/macos-uvm/cache/bases/<sha>-<recipe>/`.
 - **Base reference in the config** (`config.base`, [done]): kind `apple-recovery`, SHA-256 and size of `BaseSystem.dmg`,
   macOS version and build, board ID for Apple's service, and the **recipe**: SHA-256 of the scripts, guest programs and
@@ -36,7 +36,7 @@ An image is a **recipe for the base** plus **our layers**, nothing else.
 `uvm build -t NAME DIR` with `uvm.yaml`:
 
 ```yaml
-from: recovery            # or recovery:15, recovery@sha256:HEX, or an image (its layers become read-only lower layers)
+from: recovery            # or recovery:15, recovery:15.0, recovery:24A335, recovery@sha256:HEX, or an image (its layers become read-only lower layers)
 cpus: 4
 memory: 4GiB
 disk: 2GiB                # size of the new layer
@@ -96,14 +96,24 @@ Backend `vmm` = `uvm backend-vmm run --bundle DIR --control SOCKET` [done for th
 
 ### When the base's build can't be had any more
 
-Apple's recovery service may offer only the newest build for a board ID. uvm looks, in order, and stops at the first that
-gives the same files:
+Apple's recovery service offers one build for a board ID, often not the newest and never an older one on request. Apple's
+software update server keeps the whole update of nearly every build since 11.0.1, and each holds that build's recovery system.
+uvm carries a table of them (`Sources/UVMCore/RecoveryCatalogTable.swift`: version, build, size, SHA-256 and address of each).
+The table is made on GitHub's Linux machines: `compat/ci/catalog.py` on branch `claude/project-thread-yqp5jv` takes the addresses
+that The Apple Wiki lists for a major release, reads the recovery system out of each update, checks Apple's signature, and prints
+version and build as the recovery system itself says them, size and SHA-256; `compat/ci/catalog-table.py` writes the Swift file.
+The wiki only tells where to look; every value comes from the file that Apple signed.
+uvm looks, in order, and stops at the first that gives the same files:
 
 1. The base cache, and this Mac's own Recovery volume (no download; most pulls on a Mac that built the image end here).
-2. Apple's recovery service, for each board ID known to offer that macOS version (chunklist and Apple's signature checked).
-3. Apple's software catalog: the full installer package (`InstallAssistant.pkg`) of the same build, whose shared-support disk
-   holds BaseSystem.dmg. Apple keeps older builds listed there longer than in the recovery service **[E: to be checked on a
-   Mac which builds are still listed, and that its BaseSystem gives the same `sources.sha256`]**.
+2. Apple's whole update from the table [done]. The update is a zip of 11 to 18 GB; uvm reads only the parts it needs, in
+   ranges: the list of the zip's files, `BaseSystem.chunklist` and the recovery system, 0.7 to 1.5 GB. Apple's signature on
+   the chunk list is checked before the download, each chunk after it, and at the end the SHA-256 of the table.
+   Why this and not the installer (`InstallAssistant.pkg`): Apple took the installers of every first build of 11 to 26 off
+   its server and left the updates; and the installer holds the recovery system in a compressed disk image, so all of it
+   would have to be downloaded.
+3. For an image whose recovery system isn't in the table: Apple's recovery service, for each board ID known to offer that
+   macOS version (chunk list and Apple's signature checked).
 4. A file the user points at (`UVM_RECOVERY_DMG`, `--base-dmg`), for example kept from an earlier pull on their own Mac. uvm never
    uploads or shares it.
 5. Otherwise a clear error, exit code 3: the build needed, where uvm looked, the builds this Mac can make, and the two ways on:

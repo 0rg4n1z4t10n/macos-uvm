@@ -56,8 +56,8 @@ enum HostTool {
 }
 
 /// Apple's macOS recovery (BaseSystem.dmg) as an image base on Intel Macs. Each Mac
-/// gets the file from Apple itself (its own Recovery volume or Apple's recovery
-/// service) and turns it into a boot disk with uvm's recovery scripts; images only
+/// gets the file from Apple itself (its own Recovery volume or Apple's update
+/// server) and turns it into a boot disk with uvm's recovery scripts; images only
 /// carry the file's SHA-256, so nothing of Apple's is ever pushed.
 enum RecoveryBase {
     static let flags = ["MODE": "session", "EARLY": "1", "INSPECT": "0"]
@@ -153,7 +153,7 @@ enum RecoveryBase {
 
     /// Returns the base (with this Mac's file's hash) and the folder of what was made from it: disk.img, and for the
     /// direct boot boot.kc, boot-uuid, image.json and sources.sha256.
-    /// `want` pins the exact file; `version` asks for a macOS major version when nothing is pinned.
+    /// `want` pins the exact file; `version` asks for a macOS version when nothing is pinned: "15", "15.0" or "24A335".
     /// `secure` (or want.secure) makes the direct-boot base for the stock kernel's security checks.
     static func prepare(store: Store, want: BaseImage?, version: String?, secure: Bool = false,
                         log: (String) -> Void) async throws -> (BaseImage, URL) {
@@ -165,6 +165,10 @@ enum RecoveryBase {
         let root = store.paths.cache.appendingPathComponent(direct ? "bases" : "recovery", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         if let want, let ready = cached(root: root, sha: want.sha256, recipe: recipeHash) {
+            return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
+        }
+        let request = try version.flatMap { want == nil ? try RecoveryCatalog.Request($0) : nil }
+        if let request, request != .newest(request.major), let entry = try? RecoveryCatalog.find(request), let ready = cached(root: root, sha: entry.sha256, recipe: recipeHash) {
             return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
         }
         let dmg = try await fetch(root: store.paths.cache.appendingPathComponent("recovery", isDirectory: true),
@@ -298,7 +302,8 @@ enum RecoveryBase {
     }
 
     #if os(macOS)
-    /// BaseSystem.dmg from UVM_RECOVERY_DMG, this Mac's Recovery volume, or Apple's recovery service.
+    /// BaseSystem.dmg from UVM_RECOVERY_DMG, uvm's cache, this Mac's Recovery volume if it has the macOS that is asked for,
+    /// or Apple: the whole update of that version (RecoveryCatalog), and for an image on another file Apple's recovery service.
     private static func fetch(root: URL, want: BaseImage?, version: String?, log: (String) -> Void) async throws -> URL {
         let fm = FileManager.default
         if let env = ProcessInfo.processInfo.environment["UVM_RECOVERY_DMG"], !env.isEmpty {
@@ -306,55 +311,86 @@ enum RecoveryBase {
         }
         let downloads = root.appendingPathComponent("apple", isDirectory: true)
         try fm.createDirectory(at: downloads, withIntermediateDirectories: true)
-        if let want {
-            let kept = downloads.appendingPathComponent("\(want.sha256).dmg")
-            if fm.fileExists(atPath: kept.path) { return kept }
+        func kept(_ sha: String) -> URL? {
+            let file = downloads.appendingPathComponent("\(sha).dmg")
+            return fm.fileExists(atPath: file.path) ? file : nil
         }
+        func keep(_ file: URL, _ sha: String) throws -> URL {
+            let to = downloads.appendingPathComponent("\(sha).dmg")
+            try? fm.removeItem(at: to)
+            try fm.moveItem(at: file, to: to)
+            return to
+        }
+        if let want, let file = kept(want.sha256) { return file }
+
+        let host = hostVersion()
+        let hostMajor = RecoveryCatalog.Request.newest(String(ProcessInfo.processInfo.operatingSystemVersion.majorVersion))
+        // An image's own version only says where to look; its file is told by its hash.
+        let asked = want == nil ? try version.map(RecoveryCatalog.Request.init)
+            : version.flatMap { try? RecoveryCatalog.Request($0) }.map { RecoveryCatalog.Request.newest($0.major) }
+        let request = asked ?? hostMajor
+        let entry = want.map { RecoveryCatalog.entry(sha256: $0.sha256) } ?? (try? RecoveryCatalog.find(request))
+        if case .newest = request {} else if let entry, let file = kept(entry.sha256) { return file }
+
         var tried: [String] = []
-        let hostMajor = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
-        let wantMajor = version?.split(separator: ".").first.map(String.init)
-        if wantMajor == nil || wantMajor == String(hostMajor) {
+        if request.fits(version: host.version, build: host.build) {
             do {
-                if let sha = try? knownLocalRecovery(index: downloads.appendingPathComponent("local.json")) {
-                    let kept = downloads.appendingPathComponent("\(sha).dmg")
-                    if fm.fileExists(atPath: kept.path), want == nil || want?.sha256 == sha { return kept }
-                }
+                if let sha = try? knownLocalRecovery(index: downloads.appendingPathComponent("local.json")), let file = kept(sha),
+                   want == nil || want?.sha256 == sha, fits(file, request) { return file }
                 let local = try localRecoveryDMG(into: downloads)
                 let sha = hex(try sha256(of: local))
                 if let id = try? localRecoveryIdentity() {
                     try? JSONSerialization.data(withJSONObject: ["id": id, "sha256": sha]).write(to: downloads.appendingPathComponent("local.json"))
                 }
-                if want == nil || want?.sha256 == sha {
-                    let kept = downloads.appendingPathComponent("\(sha).dmg")
-                    try? fm.removeItem(at: kept)
-                    try fm.moveItem(at: local, to: kept)
-                    return kept
-                }
+                if want == nil || want?.sha256 == sha, fits(local, request) { return try keep(local, sha) }
                 try? fm.removeItem(at: local)
                 tried.append("this Mac's Recovery volume has another build")
             } catch {
                 tried.append("this Mac's Recovery volume: \(error)")
             }
         }
-        let major = wantMajor ?? String(hostMajor)
-        log("asking Apple's recovery service for macOS \(major)")
+        let dir = downloads.appendingPathComponent("download", isDirectory: true)
+        if want == nil || entry != nil {
+            let entry = try entry ?? RecoveryCatalog.find(request)
+            if let file = kept(entry.sha256) { return file }
+            log("fetching the recovery system of macOS \(entry.name) from Apple (\(ByteSize.format(entry.size)))")
+            let dmg = try await AppleUpdate.download(entry.update, to: dir)
+            let sha = hex(try sha256(of: dmg))
+            guard sha == entry.sha256 else {
+                try? fm.removeItem(at: dmg)
+                throw UVMError("Apple now serves another file for macOS \(entry.name) than the one uvm knows (\(sha.prefix(12))… in place of \(entry.sha256.prefix(12))…); update uvm")
+            }
+            return try keep(dmg, sha)
+        }
+        guard let want else { throw UVMError("no recovery system") }
+        log("asking Apple's recovery service for macOS \(request.major)")
         let image: AppleRecovery.Image
-        if let board = want?.boardID {
+        if let board = want.boardID {
             image = try await AppleRecovery.locate(boardID: board, os: "default")
         } else {
-            image = try await AppleRecovery.locate(major: major)
+            image = try await AppleRecovery.locate(major: request.major)
         }
-        let dir = downloads.appendingPathComponent("download", isDirectory: true)
         let dmg = try await AppleRecovery.download(image, to: dir)
         let sha = hex(try sha256(of: dmg))
-        if let want, want.sha256 != sha {
+        guard want.sha256 == sha else {
             throw UVMError("Apple's recovery service now serves another file than the image's base (\(want.reference)); " +
                            (tried.isEmpty ? "" : tried.joined(separator: "; ") + "; ") + "rebuild the image on `from: recovery`")
         }
-        let kept = downloads.appendingPathComponent("\(sha).dmg")
-        try? fm.removeItem(at: kept)
-        try fm.moveItem(at: dmg, to: kept)
-        return kept
+        return try keep(dmg, sha)
+    }
+
+    /// Only a request for one version needs a look into the file.
+    private static func fits(_ dmg: URL, _ request: RecoveryCatalog.Request) -> Bool {
+        if case .newest = request { return true }
+        guard let found = try? systemVersion(of: dmg) else { return false }
+        return request.fits(version: found.0, build: found.1)
+    }
+
+    private static func hostVersion() -> (version: String?, build: String?) {
+        func ask(_ option: String) -> String? {
+            (try? HostTool.run(["/usr/bin/sw_vers", option]))?.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return (ask("-productVersion"), ask("-buildVersion"))
     }
 
     /// Path, size and time of this Mac's BaseSystem.dmg, to skip copying and hashing it again.
