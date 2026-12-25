@@ -102,6 +102,8 @@ A layer is an extra disk (HFS+ or APFS). The `disks` service mounts it as `/Volu
 - `libraries`: true if the layer brings another library cache of Apple's, by its `mount` (`/System/Library/dyld`). Its files have to be root's, or the
   kernel refuses them and programs keep the base's. Programs use it from the moment that
   launchd takes over, since what runs before keeps the first one.
+  On an Intel Mac (live 243, one start, the full cache of the host's own macOS, 24H241, 4.6 GB) the programs after the switch to launchd had
+  that cache, and Foundation, WebKit, SwiftUI, SafariServices, MapKit, PDFKit and Metal all loaded. launchd answered 8.7 s after the ask.
 - `services`: launchd job files of the layer, loaded when launchd runs (`kill -USR1 1`), also when it already does. Programs in them
   are named by their full path, `/Volumes/NAME/...`. launchd wants its files to be root's, so it gets a copy.
 - `order`: 0 to 999, 100 if absent. Lower comes first in PATH and is loaded first; then the order of mounting decides.
