@@ -1,5 +1,5 @@
 # The iPhone's first start in a new VM, three ways. renamed: the iPhone from the Mac, with its app database under the name that root's Simulator looks for; log: the disk of 723 without the logging service, the VM's and iOS's; off: that disk without the 71 services no test needs.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
+. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; [ -s ios/disk.map ] && export IOSDISK=ios/disk.map
 for v in renamed log off; do
   from=warm.dmg; [ $v = renamed ] && from=fresh.dmg
   down > /dev/null 2>&1; cp -c $from work.dmg; simvm > /dev/null || { echo "$v: no VM"; continue; }

@@ -1,5 +1,5 @@
 # Full builds as a layer again: recovery's own boot disk, and a layer that stands in for /System/Library. If the VM falls silent, once more with the kernel's messages.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
+. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; [ -s ios/disk.map ] && export IOSDISK=ios/disk.map
 down > /dev/null 2>&1; DEMAND=1 REST=1 "$T/mkmap.sh" rest cache jobs files 2>&1 | tail -1 | cut -c1-200; DEMAND=1 "$T/mkmap.sh" syslib syslib cache jobs files 2>&1 | tail -1 | cut -c1-200
 export BOOT=rest SYSLIB=syslib; cp -c warm.dmg work.dmg
 if simvm; then
