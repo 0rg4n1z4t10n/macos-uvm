@@ -593,6 +593,9 @@ Off unless set, except those marked "now 42", which became default with entry 42
 - **State:** open, off by default since 0b1d8d5, 24 Dec 23:09. The kernel thread wants it as a default. But in the VMM thread's session the Mac was lost at the second start, the first one that mapped the file (`098.log` on 51678303673-kboot).
   In the kernel thread's sessions more than 15 such starts went well, and GitHub's Macs are lost without it too, so the cause isn't known. In `100.log` (51689845087-kboot) it mapped its file at 4 GB, 2 GB, 8 GB and with one processor, 7 starts, each with its own machine ID and boot session and the clock right; the second ready start was 2.13 s. Then the Mac was lost after the second start with one processor, around the first with two, which would have mapped the file too.
   So it stays off on GitHub's Macs, and it is to be tried on a physical Mac.
+- **On a quick Mac it saves nothing:** 2.83 s with the kept kernel against 2.78 without, middle of four rounds in turns on a Mac whose starts differ by more than a second. The kernel's first write to each mapped page
+  costs what the VMM saved, the kernel thread thinks. Two ways round that, tried in the same rounds and no default: copy the pages that the kernel writes beforehand (`UVM_VMM_READY_HOW=own`), 3.61 s, middle of three; or read
+  the whole file in place of mapping it (`whole`), 2.60 s, middle of three (`529-lost3.log` on 51687036025-kernel, first round left out). Neither is clear of the spread.
 
 ## 46. Eight smaller cuts in the kernel's start
 
@@ -704,6 +707,16 @@ A release should be checked once on a normal Mac, or in a VM with all of it on, 
 - With SIP on it isn't known whether our base starts at all, as its system files are changed and process 1 is ours.
 - A VM folder that was made from an APFS image with `NETKEY` keeps its changed kernel file. Make the folder again for a secure start.
 - A new change that weakens a check has to go through `weakens()`, so that this one setting keeps covering it, and gets a row in the table above.
+
+### Tried, and left on
+
+The kernel's own protections stay, because turning them off saved nothing. The kernel thread tried it after the decision (`claude/own-kernel-e8u16e`, 5087fb9 and 033333b, 25 Dec; its list with the share of each is
+`vmm/kernel/PROTECTIONS.md` there). The switches exist on that branch for a Mac or a macOS version where it is different.
+
+| What was turned off | Switch | Result |
+|---|---|---|
+| The read-only list of kexts for panic reports, the kernel's own tests of its cryptography, and DTrace's probes, which protect nothing | `UVM_VMM_PANIC_KEXTS=0`, `UVM_VMM_SELF_TESTS=0`, `UVM_VMM_DTRACE=0` | all three together 2.47 s against 2.54, middle of six rounds in turns, but one start took 4.28 s and the rest overlap: no difference (`531.log` on 51707019342-kernel) |
+| The sandbox and six other policy drivers: AppleMatch, quarantine, system policy, KextAudit, Endpoint Security, the application firewall | `UVM_VMM_SANDBOX=0` | the kernel stops before it finds the system disk, in both starts that were tried (`532.log`, the same) |
 
 ### Not off, but possible now
 
