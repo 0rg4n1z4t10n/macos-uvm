@@ -3,6 +3,8 @@
 Everything in 0.0.6, plus a command line that works the way `docker` does, published ports and
 `uvm start`/`uvm restart`.
 
+**Images built before this release run as before, but `-p` needs a new build.** Each image keeps the base it was built on, along with that base's guest agent, and an older agent can't connect to a port in the guest. Build those images again before using `-p` with them.
+
 ### New
 
 - **Docker-style flags:**
@@ -47,9 +49,6 @@ folder that the guest can write to, unless `:ro` is given.
 
 - **The base is made again** on the first build or run after updating, because the guest programs and the
   tool that writes the base changed. This happens once and takes about 2 minutes longer (BUILD_FIGURE).
-- **Images built before this release run as before, but `-p` needs a new build.** Each image keeps the base it
-  was built on, along with that base's guest agent, and an older agent can't connect to a port in the guest.
-  Build those images again before using `-p` with them.
 
 ### Tested
 
