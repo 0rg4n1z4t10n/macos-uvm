@@ -1,7 +1,7 @@
 From f1c1e77d9afadb1f31d794ea1605b14120084d2e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 17:07:56 +0000
-Subject: [PATCH 5/8] kcboot: find the page chunk on macOS 11 to 13 too
+Subject: [PATCH 5/9] kcboot: find the page chunk on macOS 11 to 13 too
 
 vm_page_grab_options() holds the same number near the same variable there, so the place wasn't the only one.
 

@@ -1,7 +1,7 @@
 From 3b7ba12a53ae886cc5becbf2c230035ced5fcd54 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 16:51:44 +0000
-Subject: [PATCH 4/8] guest: name network cards on macOS 11 and 12 too
+Subject: [PATCH 4/9] guest: name network cards on macOS 11 and 12 too
 
 host_get_io_main() came with macOS 13; host_get_io_master() is the same call and is still in 26.
 

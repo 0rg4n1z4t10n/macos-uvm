@@ -1,7 +1,7 @@
 From dc8cbf2a3c832a5376d27fd35ae465c177b33f64 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 17:16:34 +0000
-Subject: [PATCH 6/8] netkey.py: room behind the driver's code, for macOS 26
+Subject: [PATCH 6/9] netkey.py: room behind the driver's code, for macOS 26
 
 There are 32 unused bytes before it, too few for the check. Its last page has 2,860 behind the code.
 
