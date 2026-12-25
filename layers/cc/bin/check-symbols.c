@@ -1,6 +1,6 @@
 /*
  * check-symbols PROGRAM LIBRARY...: the linker's stand-ins for Apple's libraries hold no symbols, so a program that asks for one that exists
- * nowhere would link all the same, and a configure script would take it for there. This looks each up in the real libraries.
+ * nowhere would link all the same, and a configure script would take it for there. This looks each up in the real libraries. DTrace's are the linker's own.
  */
 #include <dlfcn.h>
 #include <fcntl.h>
@@ -37,7 +37,7 @@ int main(int argc, char **argv)
 			const char *name = file + t->stroff + n->n_un.n_strx;
 			if ((n->n_type & N_STAB) || (n->n_type & N_TYPE) != N_UNDF || (n->n_desc & N_WEAK_REF) || (from != SELF_LIBRARY_ORDINAL && from != DYNAMIC_LOOKUP_ORDINAL))
 				continue;
-			if (*name == '_' && strcmp(name, "__mh_execute_header") && !dlsym(RTLD_DEFAULT, name + 1)) {
+			if (*name == '_' && strcmp(name, "__mh_execute_header") && strncmp(name, "___dtrace_", 10) && !dlsym(RTLD_DEFAULT, name + 1)) {
 				fprintf(stderr, "error: undefined symbol: %s\n", name);
 				missing = 1;
 			}
