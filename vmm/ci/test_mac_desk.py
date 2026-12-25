@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""Tests mac_desk.py with a stand-in for GitHub."""
+import os, sys, time, unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mac_desk as m
+
+LINUX, MAC, T0 = "ubuntu-latest", "macos-15-intel", 1_800_000_000
+
+
+def text(t):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+
+
+def job(name, status="in_progress", step=None, conclusion=None, label=None, ended=0):
+    if label is None:
+        label = LINUX if "Mac turn" in name else MAC
+    return {"name": name, "status": status, "conclusion": conclusion, "labels": [label], "completed_at": text(T0 + ended) if status == "completed" else None,
+            "steps": [{"name": step, "status": status, "conclusion": conclusion}] if step else []}
+
+
+LIVE = [job("Live session / live (ask 0)", step="Scripts from vmm/live"), job("Live session / live (ask 1)", "queued")]
+DESK = [job("Mac desk", label=LINUX)]
+
+
+def asks(stream):
+    return [job("x / turn / Mac turn " + stream)]
+
+
+def parked(stream):
+    return [job("x / turn / Mac turn " + stream, "completed", m.PARKED, "cancelled")]
+
+
+class Fake:
+    def __init__(self):
+        self.all, self.sha, self.ended, self.started, self.now = {}, {}, [], [], T0
+
+    def add(self, i, jobs, minutes=1, status="in_progress", conclusion=None, attempt=1, path=".github/workflows/vmm.yml", branch=None):
+        self.all[i] = {"id": i, "status": status, "conclusion": conclusion, "run_attempt": attempt, "path": path, "head_branch": branch or "b%d" % i,
+                       "created_at": text(self.now - 60 * minutes), "run_started_at": text(self.now - 60 * minutes), "jobs": jobs}
+
+    def park(self, i, stream, minutes=1, **more):
+        self.add(i, parked(stream), minutes, "completed", "cancelled", **more)
+
+    def open_runs(self): return {i: r for i, r in self.all.items() if r["status"] != "completed"}
+    def cancelled_runs(self): return [r for r in self.all.values() if r["conclusion"] == "cancelled" and r["run_attempt"] == 1]
+    def run(self, i): return self.all[i]
+    def jobs(self, i, ended=False): return self.all[i]["jobs"]
+    def tips(self): return dict(self.sha)
+
+    def end(self, i):
+        self.ended.append(i)
+        self.all[i].update(status="completed", conclusion="cancelled")
+
+    def again(self, i, how):
+        self.started.append((i, how))
+        self.all[i].update(status="in_progress", conclusion=None, run_attempt=self.all[i]["run_attempt"] + 1, run_started_at=text(self.now))
+        if how == "rerun" and self.all[i]["jobs"][0]["name"].startswith("x / turn"):
+            self.all[i]["jobs"] = asks("again")
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        self.g, self.said = Fake(), []
+        self.d = m.Desk(self.g, lambda: self.g.now, self.said.append)
+
+    def steps(self, seconds, every=20):
+        for _ in range(seconds // every):
+            self.g.now += every
+            going = self.d.step()
+        return going
+
+    def busy(self, *runs):
+        for i in runs:
+            self.g.add(i, LIVE)
+            self.g.sha["%d-live" % i] = "a"
+
+    def turn(self, i, attempt=1):
+        def sleep(_): raise TimeoutError
+        try:
+            return m.turn(self.g, i, attempt, lambda: self.g.now, sleep, self.said.append)
+        except TimeoutError:
+            return "waits"
+
+
+class Turns(Case):
+    def test_a_free_place_is_taken_at_once(self):
+        self.busy(1, 2)
+        self.g.add(3, asks("memory"))
+        self.assertEqual(self.turn(3), "go")
+
+    def test_a_full_line_parks_a_run_when_there_is_a_desk(self):
+        self.busy(1, 2, 3, 4, 5, 6, 7)
+        self.g.add(8, asks("uvm"))
+        self.assertEqual(self.turn(8), "waits")
+        self.g.add(9, DESK, path=".github/workflows/session-watch.yml")
+        self.assertEqual(self.turn(8), "park")
+
+    def test_the_first_in_order_goes_first(self):
+        self.busy(1, 2, 3, 4, 5, 6)
+        self.g.add(7, asks("xcode"), 9)
+        self.g.add(8, asks("uvm"), 1)
+        self.assertEqual([self.turn(7), self.turn(8)], ["waits", "go"])
+
+    def test_a_run_started_again_goes_on(self):
+        self.busy(1, 2, 3, 4, 5, 6, 7)
+        self.g.add(8, asks("memory"), attempt=2)
+        self.assertEqual(self.turn(8, 2), "go")
+
+    def test_one_run_waits_once_for_two_sessions(self):
+        self.busy(1, 2, 3, 4, 5, 6, 7)
+        self.g.add(8, [job("x / turn / Mac turn vmm", "completed", conclusion="success"), job("y / turn / Mac turn channel")])
+        self.assertEqual(self.turn(8), "go")
+
+    def test_the_desk_starts_a_parked_run_when_a_place_is_free(self):
+        self.busy(1, 2, 3, 4, 5, 6, 7)
+        self.g.park(8, "xcode")
+        self.g.park(9, "arm64")
+        self.steps(40)
+        self.assertEqual(self.g.started, [])
+        self.g.all[1].update(status="completed", conclusion="success")
+        self.steps(40)
+        self.assertEqual(self.g.started, [(9, "rerun")])
+
+    def test_a_long_wait_goes_ahead(self):
+        self.busy(1, 2, 3, 4, 5, 6)
+        self.g.park(8, "memory", 31)
+        self.g.park(9, "uvm")
+        self.steps(20)
+        self.assertEqual(self.g.started, [(8, "rerun")])
+
+    def test_a_newer_run_takes_the_place_of_a_parked_one(self):
+        self.busy(1, 2, 3, 4, 5, 6)
+        self.g.park(8, "vmm", 9, branch="b")
+        self.g.park(9, "vmm", 1, branch="b")
+        self.steps(100)
+        self.assertEqual(self.g.started, [(9, "rerun")])
+
+    def test_a_run_somebody_cancelled_stays_so(self):
+        self.g.add(8, [job("x / turn / Mac turn vmm", "completed", m.PARKED, "skipped")], status="completed", conclusion="cancelled")
+        self.g.add(9, [job("x / live (ask 0)", "completed", conclusion="cancelled")], status="completed", conclusion="cancelled")
+        self.steps(100)
+        self.assertEqual(self.g.started, [])
+
+    def test_what_takes_a_place(self):
+        run = {"run_attempt": 1, "run_started_at": text(T0)}
+        for want, jobs in ((1, LIVE), (1, [job("x / k (ask 0)", "queued"), job("x / k (ask 1)", "queued")]),
+                           (0, [job("x / k (ask 0)", "completed", conclusion="success"), job("x / k (ask 1)", "queued")]),
+                           (2, [job("uvm recovery %d" % n, "queued" if n else "in_progress") for n in range(9)]),
+                           (1, [job("x / turn / Mac turn vmm", "completed", conclusion="success")]),
+                           (0, [job("x / turn / Mac turn vmm", "completed", conclusion="skipped")]), (0, asks("vmm"))):
+            self.assertEqual(m.macs(run, jobs, T0 + 60), want, jobs)
+        self.assertEqual(m.macs(run, [job("x / turn / Mac turn vmm", "completed", conclusion="success")], T0 + 1000), 0)
+        self.assertEqual(m.macs(dict(run, run_attempt=2), [job("check", label=LINUX)], T0 + 60), 1)
+
+
+class Watch(Case):
+    def test_a_silent_session_starts_again(self):
+        self.busy(7)
+        self.steps(120)
+        self.assertEqual(self.g.ended, [])
+        self.steps(60)
+        self.assertEqual((self.g.ended, self.g.started), ([7], [(7, "rerun")]))
+
+    def test_a_session_that_logs_is_left_alone(self):
+        self.busy(7)
+        for n in range(30):
+            self.g.sha["7-live"] = str(n)
+            self.steps(100)
+        self.assertEqual(self.g.ended, [])
+
+    def test_it_gives_up_in_the_end(self):
+        self.busy(7)
+        self.steps(3000)
+        self.assertEqual(len(self.g.started), m.RETRIES)
+        self.assertIn("run 7: that was the last try", self.said)
+
+    def test_xcode_has_more_time(self):
+        self.g.add(7, [job("xcode (ask 1)", step="Scripts from recovery-xcode/live")])
+        self.steps(200)
+        self.assertEqual(self.g.ended, [])
+        self.steps(60)
+        self.assertEqual(self.g.ended, [7])
+
+    def test_a_session_that_builds_is_not_silent(self):
+        self.g.add(8, [job("x / live (ask 0)", step="OpenCore files and uvm-vmm")])
+        self.assertTrue(self.steps(4000))
+        self.assertEqual(self.g.ended, [])
+
+    def test_the_package_test_keeps_its_build(self):
+        self.g.add(7, [job("Installed PKG boots macOS recovery with uvm-vmm (Intel)", step="Recovery base round trip (build, pull, run)")])
+        self.steps(200)
+        self.assertEqual(self.g.started, [(7, "rerun-failed-jobs")])
+
+    def test_a_run_that_never_got_a_mac_starts_again(self):
+        self.g.add(7, [job("x / live (ask 0)", "queued")], status="queued")
+        self.steps(40)
+        self.g.add(7, [job("x / live (ask 0)", "completed", conclusion="cancelled")], status="completed", conclusion="failure")
+        self.steps(20)
+        self.assertEqual(self.g.started, [(7, "rerun")])
+
+    def test_one_that_ended_or_was_cancelled_does_not(self):
+        for end in "success", "cancelled", "failure":
+            self.setUp()
+            self.busy(7)
+            self.steps(40)
+            self.g.add(7, [job("x / live (ask 0)", "completed", "Scripts from vmm/live", end), job("x / live (ask 1)", "completed", conclusion="cancelled")], status="completed", conclusion=end)
+            self.steps(60)
+            self.assertEqual(self.g.started, [], end)
+
+    def test_it_ends_when_there_is_nothing_to_do(self):
+        self.g.add(7, [job("inspect (first-24A335)", label=LINUX)])
+        self.assertTrue(self.steps(m.IDLE - 20))
+        self.assertFalse(self.steps(40))
+
+
+if __name__ == "__main__":
+    unittest.main()
