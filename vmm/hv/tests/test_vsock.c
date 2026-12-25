@@ -1,6 +1,7 @@
 /* Usage: test_vsock [TEST...]; without arguments all tests run. */
 #include "guest_vsock.h"
 #include <errno.h>
+#include <math.h>
 #include <poll.h>
 #include <pthread.h>
 #include <signal.h>
@@ -869,6 +870,69 @@ test_guest_connects(void)
 	unlink(un.sun_path);
 }
 
+/* Everybody sends to a slow guest as much as it takes: a new connection mustn't wait until all had their turn. */
+static int push_stop;
+
+static void *
+push(void *arg)
+{
+	char data[65536];
+	int fd = hconnect(PORT_COUNT);
+
+	(void)arg;
+	for (uint64_t off = 0; !STAT(push_stop); off += sizeof(data)) {
+		pattern(0, off, data, sizeof(data));
+		if (!hsend(fd, data, sizeof(data)))
+			break;
+	}
+	close(fd);
+	return (NULL);
+}
+
+static void
+test_connect_in_traffic(void)
+{
+	struct sockaddr_un un = { .sun_family = AF_UNIX };
+	struct guest_cfg cfg = guest_default;
+	double slowest_out = 0, slowest_in = 0, t;
+	pthread_t threads[80];
+	struct gsock *s;
+	int l, fd, err;
+	char c;
+
+	cfg.rx_bufs = 32;
+	cfg.irq_delay_us = 5000;
+	up(&cfg);
+	snprintf(un.sun_path, sizeof(un.sun_path), "%s/00000002.%08x", dir, 1235);
+	l = socket(AF_UNIX, SOCK_STREAM, 0);
+	CHECK(bind(l, (struct sockaddr *)&un, sizeof(un)) == 0 && listen(l, 5) == 0);
+	push_stop = 0;
+	for (size_t i = 0; i < nitems(threads); i++)
+		CHECK(pthread_create(&threads[i], NULL, push, NULL) == 0);
+	msleep(1000);
+	for (int i = 0; i < 10; i++) {
+		t = now_s();
+		s = g_connect(1235, &err);
+		CHECK(err == 0 && (fd = accept(l, NULL, NULL)) >= 0);
+		slowest_out = fmax(slowest_out, now_s() - t);
+		g_close(s);
+		close(fd);
+		t = now_s();
+		fd = hconnect(PORT_ECHO);
+		CHECK(hsend(fd, "x", 1) && hrecv(fd, &c, 1) == 1);
+		slowest_in = fmax(slowest_in, now_s() - t);
+		close(fd);
+	}
+	__atomic_store_n(&push_stop, 1, __ATOMIC_RELAXED);
+	for (size_t i = 0; i < nitems(threads); i++)
+		pthread_join(threads[i], NULL);
+	printf("  beside %zu streams: at most %.0f ms to connect from the guest, %.0f ms from the host with an echo\n", nitems(threads),
+	       slowest_out * 1e3, slowest_in * 1e3);
+	CHECK(slowest_out < 0.15 * scale);
+	close(l);
+	unlink(un.sun_path);
+}
+
 /* Output that the guest sent before it closed must reach a slow client. */
 static void
 test_output_after_close(void)
@@ -1111,7 +1175,7 @@ static const struct { const char *name; void (*run)(void); } tests[] = {
 	T(early_client), T(early_client_gone), T(no_listener), T(no_answer),
 	T(no_rx_buffers), T(latency), T(bulk), T(window), T(slow_readers),
 	T(parallel), T(churn), T(many_open), T(crowd), T(reset), T(reset_connecting),
-	T(guest_connects), T(output_after_close), T(client_leaves),
+	T(guest_connects), T(connect_in_traffic), T(output_after_close), T(client_leaves),
 	T(client_gone_told), T(bad_hellos), T(forward), T(malformed),
 	T(repeated_request),
 };
