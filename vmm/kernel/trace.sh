@@ -144,7 +144,7 @@ job() {
   local d=vm-hfs-$1-$2; tools_layer; ( export DISKS=tools.dmg:ro HELD=1; bootargs="$bootargs uvm.layers=1"; try "$1" "$2" )
   if [ -s "$d/ready.json" ]; then
     local uc=(sudo python3 "$B/uvmctl.py" --vsock "$d") t0 t1 t2; "${uc[@]}" put -m 755 "$W/vmm/guest/build/memnow" /tmp/memnow
-    tar -C "$W/vmm/guest" -cf - memnow.c | "${uc[@]}" exec -- /usr/bin/tar -C /tmp -xf -
+    "${uc[@]}" put "$W/vmm/guest/memnow.c" /tmp/memnow.c
     t0=$(now); "${uc[@]}" exec --timeout 280 -- /tmp/memnow 1000; t1=$(now)
     "${uc[@]}" exec --timeout 280 -- /bin/sh -c 'cd /tmp; o=; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do sed "s/main(int/main$i(int/" memnow.c > f$i.c; clang -O2 -isysroot /Volumes/tools/sdk -c f$i.c -o f$i.o || exit 1; o="$o f$i.o"; done
       clang -O2 -isysroot /Volumes/tools/sdk memnow.c $o -o built 2> link.txt || { sort -u link.txt | head -5; exit 1; }; ./built 1'; echo "exit $?"; t2=$(now)
