@@ -10,6 +10,7 @@ on:
     paths: [vmm/hostbase/ci/facts-on, vmm/hostbase/ci/session-on]
 
 permissions:
+  actions: write
   contents: write
 
 jobs:
@@ -54,38 +55,9 @@ jobs:
           git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm facts
           git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-facts-${{ matrix.on }}"
 
-  turn:
-    name: Wait for our turn
-    needs: plan
-    if: needs.plan.outputs.session
-    runs-on: ubuntu-latest
-    timeout-minutes: 350
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - run: . vmm/ci/hostbase-start; [ "${turn:-}" = now ] || vmm/hostbase/ci/turn.sh
-        env:
-          GH_TOKEN: ${{ github.token }}
-
-  yield:
-    name: Give way while we wait
-    needs: turn
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      actions: write
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - run: . vmm/ci/hostbase-start; [ "${turn:-}" = now ] || vmm/hostbase/ci/turn.sh "$GITHUB_RUN_ID"
-        env:
-          GH_TOKEN: ${{ github.token }}
-
   session:
     name: Host base session
-    needs: [plan, turn]
+    needs: plan
     if: needs.plan.outputs.session
     concurrency:
       group: vmm-hostbase-${{ github.ref_name }}
@@ -93,6 +65,7 @@ jobs:
     uses: ./.github/workflows/mac-session.yml
     with:
       name: hostbase
+      stream: hostbase
       dir: vmm/hostbase/live
       labels: ${{ needs.plan.outputs.labels }}
       asks: '[0]'
