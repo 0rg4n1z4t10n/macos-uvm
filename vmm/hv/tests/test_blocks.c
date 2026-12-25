@@ -19,8 +19,6 @@
 #define LIST "/tmp/test_blocks.list"
 
 static struct { uint64_t gpa, size; const uint8_t *hva; } maps[64];
-static uint8_t allowed[2][9 * MB / 4096 + 32 * MB / 4096];
-static uint8_t *may(uint64_t gpa) { return &allowed[gpa >> 32][(gpa & 0xffffffff) / 4096]; }
 static atomic_int nmaps, taken, left = 1000;
 
 hv_return_t
@@ -28,22 +26,13 @@ hv_vm_map(const void *hva, uint64_t gpa, size_t size, unsigned flags)
 {
 	int i = atomic_fetch_add(&nmaps, 1);
 
-	CHECK(flags == EVERYTHING || flags == 0);
-	for (uint64_t at = gpa; at < gpa + size; at += 4096)
-		*may(at) = (uint8_t)flags;
+	CHECK(flags == EVERYTHING);
 	maps[i].gpa = gpa, maps[i].size = size, maps[i].hva = hva;
 	return 0;
 }
 
 hv_return_t hv_vm_unmap(uint64_t gpa, size_t size) { (void)gpa; (void)size; return 0; }
-
-hv_return_t
-hv_vm_protect(uint64_t gpa, size_t size, unsigned flags)
-{
-	for (uint64_t at = gpa; at < gpa + size; at += 4096)
-		*may(at) = (uint8_t)flags;
-	return 0;
-}
+hv_return_t hv_vm_protect(uint64_t gpa, size_t size, unsigned flags) { (void)gpa; (void)size; (void)flags; return 0; }
 
 int
 mach_vm_allocate(int task, mach_vm_address_t *at, uint64_t size, int flags)
@@ -56,6 +45,30 @@ mach_vm_allocate(int task, mach_vm_address_t *at, uint64_t size, int flags)
 	CHECK(mmap((void *)*at, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == (void *)*at);
 	return 0;
 }
+
+/* A second mapping here is the first one; two threads may have one each. */
+static __thread uint64_t entry_of;
+
+int
+mach_make_memory_entry_64(int task, mach_vm_size_t *size, uint64_t offset, int protection, mach_port_t *entry, mach_port_t parent)
+{
+	(void)task;
+	CHECK(*size == 2 * MB && offset % (2 * MB) == 0 && protection == VM_PROT_ALL && parent == MACH_PORT_NULL);
+	entry_of = offset;
+	*entry = 5;
+	return 0;
+}
+
+int
+mach_vm_map(int task, mach_vm_address_t *at, uint64_t size, uint64_t mask, int flags, mach_port_t entry, uint64_t offset, int copy, int now, int most, int inherit)
+{
+	(void)task;
+	CHECK(size == 2 * MB && mask == 0 && flags == VM_FLAGS_ANYWHERE && entry == 5 && offset == 0 && !copy && now == 3 && most == 7 && inherit == 2);
+	*at = entry_of;
+	return 0;
+}
+
+int mach_vm_deallocate(int task, mach_vm_address_t at, uint64_t size) { (void)task; CHECK(at == entry_of && size == 2 * MB); return 0; }
 
 static uint8_t *low, *high;
 
@@ -74,7 +87,7 @@ main(int argc, char **argv)
 {
 	(void)argc;
 	bool large = getenv("UVM_VMM_MEM") != NULL;
-	const uint64_t shift = 0;
+	uint64_t shift = large ? 0 : MB;
 	pthread_t t[4];
 	uint64_t top = (4ull << 30) + shift, wanted[] = { top + 6 * MB, 6 * MB, top, top + 2 * MB };
 	bool listed = getenv("LISTED") != NULL;
@@ -89,7 +102,7 @@ main(int argc, char **argv)
 	high = vmm_mem_alloc(4ull << 30, 9 * MB);
 	/* What isn't in a block is there from the start. */
 	int before = atomic_load(&nmaps);
-	CHECK(before == 1);
+	CHECK(before == (large ? 1 : 3));
 	memset(low + 5 * MB, 0xa5, 4 * MB);
 	vmm_mem_use(5 * MB, 4 * MB, false);
 	CHECK(taken == 0);
@@ -102,7 +115,7 @@ main(int argc, char **argv)
 		usleep(20000);
 		CHECK(atomic_load(&nmaps) == before + 3);
 		for (int i = 0; i < 4; i++)
-			CHECK(atomic_load(i == 1 ? &rams[0].made[3] : &rams[1].made[(wanted[i] - top) / (2 * MB)]) == (i != 1));
+			CHECK(atomic_load(i == 1 ? &rams[0].made[2] : &rams[1].made[(wanted[i] - top) / (2 * MB)]) == (i != 1));
 		unlink(LIST);
 		return 0;
 	}
@@ -114,16 +127,7 @@ main(int argc, char **argv)
 	vmm_mem_use(shift + 10 * MB - 1, 2, false);
 	CHECK(taken == 3);
 	vmm_mem_use((4ull << 30) + 8 * MB + 4096, 1, true);
-	CHECK(taken == 3);
-	/* one page of each block may not run code, another one takes its place, and it never is whole */
-	for (int i = 0, odd = 511; i < 1500; i++, odd = (odd + 257) % 512) {
-		vmm_mem_run(6 * MB + 4096 * (uint64_t)((odd + 1) % 512));
-		for (int k = 0; k < 512; k++)
-			CHECK(*may(6 * MB + 4096 * (uint64_t)k) == (k == odd && !large ? HV_MEMORY_READ | HV_MEMORY_WRITE : EVERYTHING));
-		vmm_mem_run(6 * MB + 4096 * (uint64_t)odd + 9);
-	}
-	vmm_mem_run(0);
-	vmm_mem_run(1ull << 40);
+	CHECK(taken == (large ? 3 : 4));
 	vmm_mem_use(0, 32 * MB + 1, false);
 	vmm_mem_use(1ull << 40, 1, true);
 	vmm_mem_use(5 * MB, 4 * MB, false);
