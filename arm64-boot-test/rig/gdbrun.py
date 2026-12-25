@@ -464,8 +464,10 @@ while time.time() < deadline:
         step(pc)
         continue
     if kind[0] == "text":
-        if seen["text"] < 400: print(f"{time.time() - start:7.2f} {kind[1]}: {formatted()}" + (" < " + " < ".join(trace(12)) if kind[1] == "panic" else ""), flush=True)
-        seen["text"] += 1
+        said = formatted()
+        if seen["text"] < 400 and seen[said] < 6: print(f"{time.time() - start:7.2f} {kind[1]}: {said}" + (" < " + " < ".join(trace(12)) if kind[1] == "panic" or "restart GPU" in said else ""), flush=True)
+        seen["text"] += seen[said] < 6
+        seen[said] += 1
     elif kind[0] == "lookup":
         arg, miss = LOOKUPS[kind[1]]
         seen["lookup"] += 1

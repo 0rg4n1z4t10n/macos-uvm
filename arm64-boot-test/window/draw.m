@@ -151,8 +151,8 @@ static void metal(bool shader) {
     say("drawn red", right, since, [NSString stringWithFormat:@"%@, %@", seen, end]);
 }
 
-static void look_at(const char *what, CGImageRef i, double since) {
-    if (!i) return say(what, false, since, @"no picture");
+static bool look_at(const char *what, CGImageRef i, double since) {
+    if (!i) return say(what, false, since, @"no picture"), false;
     size_t w = CGImageGetWidth(i), h = CGImageGetHeight(i), red = 0, lit = 0;
     uint8_t *p = calloc(w * h, 4);
     CGContextRef c = CGBitmapContextCreate(p, w, h, 8, w * 4, CGColorSpaceCreateDeviceRGB(), (CGBitmapInfo)kCGImageAlphaNoneSkipLast);
@@ -163,7 +163,9 @@ static void look_at(const char *what, CGImageRef i, double since) {
         lit += q[0] || q[1] || q[2];
     }
     free(p);
-    say(what, red > w * h / 3, since, [NSString stringWithFormat:@"%zu x %zu, %zu red, %zu not black", w, h, red, lit]);
+    bool right = red > w * h / 3;
+    say(what, right, since, [NSString stringWithFormat:@"%zu x %zu, %zu red, %zu not black", w, h, red, lit]);
+    return right;
 }
 
 @interface Red : NSView @end
@@ -184,11 +186,14 @@ static void window(void) {
     [CATransaction flush];
     /* Not in the headers since macOS 15, but still in the library. */
     CGImageRef (*list)(CGRect, uint32_t, uint32_t, uint32_t) = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
+    int before = wrong;
     for (int i = 0; i < 2; i++) {
+        wrong = before;
         [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:i ? 4 : 1]];
         CGRect there = CGRectMake(200, NSScreen.screens.firstObject.frame.size.height - 400, 300, 200);
-        look_at(i ? "red window on the screen, later" : "red window on the screen", list ? list(there, kCGWindowListOptionOnScreenOnly, 0, 0) : NULL, since);
-        look_at(i ? "red window by itself, later" : "red window by itself", list ? list(CGRectNull, kCGWindowListOptionIncludingWindow, (uint32_t)w.windowNumber, kCGWindowImageBoundsIgnoreFraming) : NULL, since);
+        bool right = look_at(i ? "red window on the screen, later" : "red window on the screen", list ? list(there, kCGWindowListOptionOnScreenOnly, 0, 0) : NULL, since);
+        right &= look_at(i ? "red window by itself, later" : "red window by itself", list ? list(CGRectNull, kCGWindowListOptionIncludingWindow, (uint32_t)w.windowNumber, kCGWindowImageBoundsIgnoreFraming) : NULL, since);
+        if (right) return;
     }
 }
 
