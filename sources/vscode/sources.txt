@@ -1,0 +1,2 @@
+# 1.151.1
+universal VSCode.zip c8e6fdcaa93db25b2259119b5ef99729a701285671d6b848c7ab34745aa21bf1 https://vscode.download.prss.microsoft.com/dbazure/download/stable/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/VSCode-darwin-universal.zip maker
