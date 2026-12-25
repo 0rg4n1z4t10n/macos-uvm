@@ -130,6 +130,8 @@ turns() {
   local rounds=$1 r i; shift; local names=("$@")
   for ((r = 1; r <= rounds; r++)); do for ((i = 0; i < ${#names[@]}; i++)); do try "${names[$(((i + r - 1) % ${#names[@]}))]}" "${TURN:-}$r"; done; done
 }
+# supply [MOST]: how many 2 MB pages the Mac can give now. It gets them back.
+supply() { [ -x hvmap ] || { clang -O2 -o hvmap "$T/hvmap.c" -framework Hypervisor && codesign -f -s - --entitlements "$T/hv.entitlements" hvmap; } || return; ./hvmap count "${1:-4096}" | tail -1 | tee -a log/rows.txt; }
 # A layer with this Mac's clang, linker and the SDK's C headers, for job. It stays on this Mac.
 tools_layer() {
   [ -f tools.dmg ] && return
