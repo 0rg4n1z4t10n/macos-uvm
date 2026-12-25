@@ -1024,21 +1024,27 @@ test_watch(void)
 	CHECK(agent_asked(&a, 5000));
 	CHECK(strstr(a.text, "\"f\"") != NULL && strstr(a.text, "\"d/a ") != NULL && strstr(a.text, "\"d\"") == NULL && strstr(a.text, "seen") == NULL);
 
-	/* The same file is a new one to the guest from now on; what it knew by the old number still works. */
+	/* Once the agent asks, the file is gone until it is looked up again, and then a new one; the old number still works. */
 	d = look(g, 1, "f");
 	CHECK(look(g, 1, "f") == d);
 	share_watch_changed(w, "f");
-	CHECK(agent_asked(&a, 5000));
+	CHECK(agent_asked(&a, 5000) && look(g, 1, "f") == d && call(g, GETATTR, d, NULL, 0, NULL, 0) == 0);
+	CHECK(look(g, 1, ".uvm-forget:f") == 0 && errno == ENOENT && call(g, GETATTR, d, NULL, 0, NULL, 0) == ENOENT);
 	CHECK((fh = look(g, 1, "f")) != d && fh != 0 && look(g, 1, "f") == fh && call(g, GETATTR, d, NULL, 0, NULL, 0) == 0);
+	CHECK(look(g, 1, ".uvm-forget:") == 0 && errno == ENOENT && look(g, 1, ".uvm-forget:never seen") == 0 && errno == ENOENT);
 
 	/* What is open keeps its name, unless that leads to another file now. */
-	CHECK(open_it(g, OPEN, look(g, 1, "f"), O_RDONLY, &fh) == 0);
+	CHECK(open_it(g, OPEN, d = look(g, 1, "f"), O_RDONLY, &fh) == 0);
 	share_watch_changed(w, "f");
 	CHECK(agent_asked(&a, 5000) && strstr(a.text, "\"contents\":[\"f\"]}") != NULL && strstr(a.text, "names") == NULL);
 	host_file("new", "y");
 	CHECK(rename(host("new"), host("f")) == 0);
 	share_watch_changed(w, "f");
 	CHECK(agent_asked(&a, 5000) && strstr(a.text, "\"names\":[\"f\"]}") != NULL);
+	/* The program that has the old file open keeps it. */
+	CHECK(call(g, GETATTR, d, NULL, 0, NULL, 0) == 0 && REPLY(g, struct fattr_out)->attr.size == 1);
+	CHECK(look(g, 1, ".uvm-forget:f") == 0 && call(g, GETATTR, d, NULL, 0, NULL, 0) == ENOENT && look(g, 1, "f") != d);
+	CHECK(call(g, GETATTR, d, NULL, 0, NULL, 0) == 0);
 	CHECK(rmdir(host("d")) == 0);
 	host_file("d", "a file now");
 	share_watch_changed(w, "d");
