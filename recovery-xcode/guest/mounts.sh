@@ -2,7 +2,7 @@
 # In the VM, before launchd takes over: mount the two APFS disks, which uvm-init's disks can't read (it opens the
 # volume itself, which APFS refuses): the work disk where /uvm leads and the iOS runtime on /Volumes/ios.
 # uvm's own work disk is HFS+, and there already.
-w=/$(readlink /uvm)
+w=/$(ls -l /uvm | sed "s/.*-> //")
 on() { mount | grep -qE " on (/System/Volumes/Data)?$1 "; }
 for _ in 1 2 3 4 5 6 7 8 9 10; do
   for dev in /dev/disk*s*; do

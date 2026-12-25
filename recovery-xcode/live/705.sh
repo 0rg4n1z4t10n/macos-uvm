@@ -1,5 +1,8 @@
-# Both tests again beside the iPhone that is up now, and the services that ran.
+# The app built for the Simulator, the iPhone's first start in a new VM, unit tests, UI test, signing by certificate name.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-simvm > /dev/null || exit 1
-g -t 1200 "/usr/local/uvm/app.sh sim"; for t in test uitest; do g -t 900 "/usr/local/uvm/app.sh $t"; done; ctl get /uvm/work/uitest.log log/uitest705.log; savelogs 705
+down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; simvm || { savelogs 705; exit 1; }
+g -t 1200 "/usr/local/uvm/app.sh sim"
+g -t 1000 "WAIT=900 /usr/local/uvm/simboot.sh" > log/boot705.txt; grep -E "^boot|where the time" -A22 log/boot705.txt | grep -v "^PNG\|Detected" | cut -c1-170; ctl get /uvm/tmp/shot.png log/shot705.png
+for t in test uitest; do g -t 900 "/usr/local/uvm/app.sh $t"; done; ctl get /uvm/work/uitest.log log/uitest705.log
+g "/usr/local/uvm/census.sh" > log/census705.txt; savelogs 705
 g -t 600 /usr/local/uvm/sign.sh | sed -n "/== certificate/,\$p"
