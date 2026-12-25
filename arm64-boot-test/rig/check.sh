@@ -54,7 +54,7 @@ while read -r name cpus args; do
   ((${#names[@]} % 2 == 0)) && wait
 done < rig/runs
 wait
-first=${names[0]}; [ -s rig/addresses ] && { echo "== names"; python3 rig/names.py "$WORK/$first" < rig/addresses; }
+first=${names[0]:-}; [ -s rig/addresses ] && { echo "== names"; python3 rig/names.py "$WORK/$first" < rig/addresses; }
 [ -s rig/find ] && { echo "== functions"; grep -E -f rig/find "$WORK/$first/symbols.txt" | sort -u | cut -c1-160 | head -150; }
-for n in "${names[@]}"; do [ -s "$WORK/$n/picture.png" ] && { echo "== picture of $n"; python3 rig/picture.py "$WORK/$n/picture.png"; rm "$WORK/$n/picture.png"; }; done
+for n in ${names[@]+"${names[@]}"}; do [ -s "$WORK/$n/picture.png" ] && { echo "== picture of $n"; python3 rig/picture.py "$WORK/$n/picture.png"; rm "$WORK/$n/picture.png"; }; done
 [ -s rig/probe ] && for n in arm-io/gfx arm-io/iosurface-mapper; do echo "== $n"; "$T" tree "$n"; done

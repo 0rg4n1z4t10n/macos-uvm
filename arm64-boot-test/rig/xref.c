@@ -108,6 +108,17 @@ static void up(uint64_t f, int level) {
     }
 }
 
+/* A text, or a constant string object that holds one, at A. */
+static const char *text_at(uint64_t a) {
+    const char *segs[] = {"__TEXT", "__TEXT", "__DATA_CONST", "__DATA", "__AUTH_CONST"}, *names[] = {"__oslogstring", "__cstring", "__cfstring", "__cfstring", "__cfstring"};
+    for (int i = 0; i < 5; i++) {
+        size_t n;
+        const char *p = part(segs[i], names[i], &n);
+        if (p && a >= (uint64_t)p && a < (uint64_t)p + n) return i < 2 ? (const char *)a : (const char *)(((const uint64_t *)a)[2] & 0x7fffffffffff);
+    }
+    return NULL;
+}
+
 int main(int argc, char **argv) {
     if (argc < 4 || !dlopen(argv[1], RTLD_NOW)) return printf("no library: %s\n", dlerror()), 1;
     depth = atoi(argv[2]);
@@ -161,7 +172,13 @@ int main(int argc, char **argv) {
             while (f && fgets(line, sizeof line, f)) if (sscanf(line, "%llx", &a) == 1) {
                 printf("function %s", strchr(line, ' ') + 1);
                 if (!look) { up(a, 1); continue; }
+                uint64_t page[32] = {0};
                 for (const uint32_t *w = (const uint32_t *)(uintptr_t)a; function_of((uint64_t)w) == a && w < (const uint32_t *)(uintptr_t)a + 200; w++) {
+                    const char *said = NULL;
+                    if ((*w & 0x9f000000) == 0x90000000) page[*w & 31] = ((uint64_t)w & ~0xfffull) + (uint64_t)((int64_t)(((uint64_t)(*w >> 5 & 0x7ffff) << 2 | (*w >> 29 & 3)) << 43) >> 31);
+                    if ((*w & 0x9f000000) == 0x10000000) said = text_at((uint64_t)w + (uint64_t)((int64_t)(((uint64_t)(*w >> 5 & 0x7ffff) << 2 | (*w >> 29 & 3)) << 43) >> 43));
+                    if ((*w & 0xffc00000) == 0x91000000 && page[*w >> 5 & 31]) said = text_at(page[*w >> 5 & 31] + (*w >> 10 & 0xfff));
+                    if (said) printf("  +%#x \"%.90s\"\n", (int)((uint64_t)w - a), said);
                     if ((*w & 0x7fe0001f) < 0x52800008 && (*w & 0x7fe00000) == 0x52800000) printf("  +%#x x%u = %#x\n", (int)((uint64_t)w - a), *w & 31, *w >> 5 & 0xffff);
                     if ((*w & 0xfc000000) == 0x94000000) printf("  +%#x calls %s\n", (int)((uint64_t)w - a), name((uint64_t)w + (uint64_t)((int64_t)((uint64_t)*w << 38) >> 36)));
                 }

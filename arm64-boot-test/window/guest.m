@@ -2,6 +2,7 @@
  *   windows N WIDTH HEIGHT (of the screen), then N lines "ID PID LAYER X Y WIDTH HEIGHT TITLE", front to back, in points from the top left corner of the screen.
  * and once a line "icon NAME DATA", the first program's name and its .icns file in base64.
  * Its input is what the host's windows get, one line each:
+ *   reopen     quit     (what the Dock sends to a program: open a window if there is none, and end)
  *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY     key CODE DOWN FLAGS (DOWN is 2 for a repeat)     (types, codes and flags as in CGEventTypes.h)
  * uvm-window --ready             status 0 if the window server takes connections, else 75. It runs for a while before it does, and a program that starts then has no windows
  * uvm-window --wait SECONDS      ends with status 0 once a program shows a window, else with 1
@@ -39,7 +40,25 @@ static void post(CGEventRef e, uint64_t flags) {
     CFRelease(e);
 }
 
+static pid_t program; /* the first one with a window */
+
+/* As the Dock does it. Where such events don't arrive, the program's usual shortcut has to do. */
+static void ask_program(AEEventID what, CGKeyCode key) {
+    dispatch_async(dispatch_get_global_queue(0, 0), ^{
+        NSAppleEventDescriptor *to = [NSAppleEventDescriptor descriptorWithProcessIdentifier:program];
+        NSAppleEventDescriptor *e = [NSAppleEventDescriptor appleEventWithEventClass:kCoreEventClass eventID:what targetDescriptor:to returnID:kAutoGenerateReturnID
+                                                                       transactionID:kAnyTransactionID];
+        NSError *bad = nil;
+        [e sendEventWithOptions:NSAppleEventSendWaitForReply timeout:3 error:&bad];
+        fprintf(stderr, "the program was asked to %s: %s\n", what == kAEQuitApplication ? "end" : "open a window", bad ? bad.description.UTF8String : "done");
+        if (!bad || bad.code == errAETimeout || bad.code == userCanceledErr) return;
+        for (int down = 1; down >= 0; down--) post(CGEventCreateKeyboardEvent(NULL, key, down), kCGEventFlagMaskCommand);
+    });
+}
+
 static void input(const char *line) {
+    if (!strncmp(line, "reopen", 6)) return ask_program(kAEReopenApplication, 45);
+    if (!strncmp(line, "quit", 4)) return ask_program(kAEQuitApplication, 12);
     static CGEventSourceRef source;
     if (!source) source = CGEventSourceCreate(kCGEventSourceStateHIDSystemState);
     int type, button, clicks, code, down;
@@ -72,6 +91,7 @@ static NSString *icon(NSString *list) {
     char file[PROC_PIDPATHINFO_MAXSIZE];
     for (NSString *l in [list componentsSeparatedByString:@"\n"]) {
         if (sscanf(l.UTF8String, "%d %d %d %lf %lf %lf %lf", &id, &pid, &layer, &x, &y, &w, &h) != 7 || layer || proc_pidpath(pid, file, sizeof file) <= 0) continue;
+        program = pid;
         NSString *contents = [[@(file) stringByDeletingLastPathComponent] stringByDeletingLastPathComponent];
         NSDictionary *info = [NSDictionary dictionaryWithContentsOfFile:[contents stringByAppendingPathComponent:@"Info.plist"]];
         NSString *name = info[@"CFBundleDisplayName"] ?: info[@"CFBundleName"] ?: [@(file) lastPathComponent], *from = info[@"CFBundleIconFile"] ?: @"AppIcon";

@@ -148,9 +148,10 @@ static vm_command window_steps[] = {
 };
 /* Where the window server waits, without the threads that have nothing to do. */
 #define SERVER_SAYS SHELL("grep -vE 'BackBoard|ApplePCIe|DisplayContainerID' /private/tmp/window-server | cut -c12-230 | head -70")
-#define SERVER_WAITS SHELL(BIN "uvm-where WindowServer 2>&1 | grep -vE 'wqthread|workq|sigsuspend|_pthread_start|thread_start' | cut -c1-110 | head -70")
+#define SERVER_WAITS SHELL(BIN "uvm-where WindowServer 2>&1 | grep -vE 'wqthread|workq|sigsuspend|_pthread_start|thread_start' | cut -c1-110")
 /* The same two at two moments of an app's start: where it waits, and what it said since the last time. */
 #define SERVER_LOG "/private/tmp/window-server"
+#define APP_WAITS SHELL(BIN "uvm-where .app/Contents/MacOS/ 2>&1 | cut -c1-110")
 #define SERVER_NEWS SHELL("n=$(cat /private/tmp/n 2>/dev/null || echo 0); grep -c '' " SERVER_LOG " > /private/tmp/n; tail -n +$((n + 1)) " SERVER_LOG " | grep -vE 'BackBoard|ApplePCIe|DisplayContainerID' | cut -c12-230 | head -50")
 static vm_command check_steps[] = {
     {"first_command", "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}", 30000},
@@ -640,6 +641,32 @@ static void try_uvm_start(void) {
     [NSFileManager.defaultManager removeItemAtPath:@(dir) error:nil];
 }
 
+/* The threads that do something or wait for something else than work. The first one always. */
+static NSString *busy_threads(const char *text) {
+    NSMutableString *s = [NSMutableString string];
+    int n = 0;
+    for (NSString *t in [@(text) componentsSeparatedByString:@"  thread "]) {
+        bool idle = false;
+        for (NSString *usual in @[@"CFRunLoopRun", @"mach_msg_server_once", @"server_threadEPv", @"kevent"]) idle |= [t containsString:usual];
+        if (n++ > 1 && (idle || [t componentsSeparatedByString:@"\n"].count < 4)) continue;
+        [s appendFormat:@"%@%@", n > 1 ? @"  thread " : @"", t];
+    }
+    return s;
+}
+
+/* The Dock names a program after the app folder that it's in, so each app of the guest gets a small one, with a copy of this program. */
+static NSString *folder_for(NSString *app) {
+    NSString *contents = [in_cache([app stringByAppendingString:@".app"]) stringByAppendingPathComponent:@"Contents"], *program = [contents stringByAppendingPathComponent:@"MacOS/uvm-start"];
+    NSData *us = [NSData dataWithContentsOfFile:beside(@"uvm-start")];
+    NSString *ident = [[app lowercaseString] stringByReplacingOccurrencesOfString:@" " withString:@"-"];
+    NSDictionary *info = @{@"CFBundleName": app, @"CFBundleDisplayName": app, @"CFBundleExecutable": @"uvm-start", @"CFBundlePackageType": @"APPL", @"LSUIElement": @YES,
+                           @"CFBundleIdentifier": [@"io.github.0rg4n1z4t10n.macos-uvm.guest." stringByAppendingString:ident], @"NSHighResolutionCapable": @YES};
+    [NSFileManager.defaultManager createDirectoryAtPath:program.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+    [[NSPropertyListSerialization dataWithPropertyList:info format:NSPropertyListXMLFormat_v1_0 options:0 error:nil] writeToFile:[contents stringByAppendingPathComponent:@"Info.plist"] atomically:YES];
+    if (!us || ![us writeToFile:program atomically:YES] || chmod(program.fileSystemRepresentation, 0755)) return beside(@"uvm-start");
+    return program;
+}
+
 /* An app in a VM, each of its windows a window of this Mac. The VM ends with it, when no window opens, and on Stop. Then
  * the report gets what the guest was doing. */
 static char app_socket[64];
@@ -653,10 +680,10 @@ static void end_app(const char *why, bool details) {
     if (atomic_flag_test_and_set(&begun)) return;
     printf("%s\n", why);
     const vm_command last[] = {{"what the app printed", SHELL("grep -vE 'getIA|Keyboard Layouts:' /private/tmp/s | cut -c1-240 | head -c 5000; echo; echo ...; tail -c 1500 /private/tmp/s"), 3000},
-                               {"picture", PICTURE, 5000}, {"what the window server said", SERVER_SAYS, 5000}, {"processes", STUCK, 15000}, {"journal", JOURNAL, 3000}};
-    for (int i = 0; i < (details ? COUNT(last) : 3); i++) {
+                               {"picture", PICTURE, 5000}, {"where the app was", APP_WAITS, 5000}, {"what the window server said", SERVER_SAYS, 5000}, {"processes", STUCK, 15000}, {"journal", JOURNAL, 3000}};
+    for (int i = 0; i < (details ? COUNT(last) : 4); i++) {
         in_guest(last[i].json, out, sizeof out, last[i].wait_ms);
-        printf("== %s\n%s\n", last[i].stage, out);
+        printf("== %s\n%s\n", last[i].stage, i == 2 ? busy_threads(out).UTF8String : out);
         if (i == 1 && !in_guest(PICTURE_FILE, out, sizeof out, 3000)) {
             [@(out) writeToFile:in_cache(@"guest-app.b64") atomically:YES encoding:NSUTF8StringEncoding error:nil];
             picture_from(@"guest-app");
@@ -666,21 +693,21 @@ static void end_app(const char *why, bool details) {
     if (child > 0) kill(child, SIGQUIT);
 }
 
-static const struct { const char *name, *json; } apps[] = {
-    {"terminal", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true")},
-    {"terminal-late", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true")},
+static const struct { const char *name, *title, *json; } apps[] = {
+    {"terminal", "Terminal", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true")},
+    {"terminal-late", "Terminal", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true")},
     /* Dark, since recovery may only have the materials of the light look left out, and with solid backgrounds in place of see-through ones. */
-    {"terminal-dark", SHELL("cd /private/var/root/Library/Preferences && cp /usr/local/uvm/universalaccess.plist com.apple.universalaccess.plist && cp /usr/local/uvm/dark.plist .GlobalPreferences.plist; "
+    {"terminal-dark", "Terminal", SHELL("cd /private/var/root/Library/Preferences && cp /usr/local/uvm/universalaccess.plist com.apple.universalaccess.plist && cp /usr/local/uvm/dark.plist .GlobalPreferences.plist; "
                             TO_FILE("( " OPEN("Terminal") " -AppleInterfaceStyle Dark )", "/private/tmp/s") "true")},
-    {"disk-utility", SHELL(TO_FILE("( " OPEN("Disk*Utility") " )", "/private/tmp/s") "true")},
-    {"calculator", SHELL(TO_FILE("( " OPEN("Calculator") " )", "/private/tmp/s") "true")},
-    {"web-browser", SHELL(TO_FILE("( " OPEN("Web*") " )", "/private/tmp/s") "true")},
-    {"safari", SHELL(TO_FILE("( " SAFARI " )", "/private/tmp/s") "true")},
+    {"disk-utility", "Disk Utility", SHELL(TO_FILE("( " OPEN("Disk*Utility") " )", "/private/tmp/s") "true")},
+    {"calculator", "Calculator", SHELL(TO_FILE("( " OPEN("Calculator") " )", "/private/tmp/s") "true")},
+    {"web-browser", "Web Browser", SHELL(TO_FILE("( " OPEN("Web*") " )", "/private/tmp/s") "true")},
+    {"safari", "Safari", SHELL(TO_FILE("( " SAFARI " )", "/private/tmp/s") "true")},
 };
 
 static int open_app(const char *name) {
-    const char *start = NULL;
-    for (int i = 0; i < COUNT(apps); i++) if (!strcmp(apps[i].name, name)) start = apps[i].json;
+    const char *start = NULL, *title = NULL;
+    for (int i = 0; i < COUNT(apps); i++) if (!strcmp(apps[i].name, name)) start = apps[i].json, title = apps[i].title;
     if (!start) return usage();
     /* Calculator needs libraries that recovery lacks and Safari's disks bring. */
     bool full = !strcmp(name, "safari") || !strcmp(name, "calculator");
@@ -698,11 +725,11 @@ static int open_app(const char *name) {
     NSString *disks = [layer_path(1) stringByAppendingString:@":ro"];
     for (NSString *d in full ? @[@"libraries.img", @"system.img", @"safari.img"] : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
     NSTask *vm = [NSTask new];
-    vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
+    vm.executableURL = [NSURL fileURLWithPath:folder_for(@(title))];
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
     [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=4" : !strcmp(name, "terminal-late") ? @"uvm.layers=1 uvm.late=1" : @"uvm.layers=1",
-                                    @"WINDOWS": @BIN "uvm-window", @"PICTURE": in_cache(@"screen.png")}];
+                                    @"WINDOWS": @BIN "uvm-window", @"UVM_HELPERS": [beside(@"uvm-start") stringByDeletingLastPathComponent], @"PICTURE": in_cache(@"screen.png")}];
     vm.environment = env;
     if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
     child = vm.processIdentifier;
@@ -727,14 +754,14 @@ static int open_app(const char *name) {
             else if (none > 0) end_app(none == 1 ? "no window opened within 60 s, so this ends by itself" : "the window server went away, so this ends by itself", true);
         });
         dispatch_async(dispatch_get_global_queue(0, 0), ^{
-            char said[1 << 15];
+            static char said[1 << 17];
             const int at[] = {10, 35};
             for (int i = 0; i < COUNT(at); i++) {
                 sleep(at[i] - (i ? at[i - 1] : 0));
                 if (!i && !in_guest(SHELL(BIN "uvm-draw devices"), said, sizeof said, 15000)) printf("== graphics cards\n%s", said);
-                if (in_guest(SERVER_WAITS, said, sizeof said, 10000)) continue;
-                printf("== where the window server is, %d s after it started\n%s\n", at[i], said);
-                if (!in_guest(SERVER_NEWS, said, sizeof said, 5000)) printf("== what it said up to then\n%s\n", said);
+                if (!in_guest(APP_WAITS, said, sizeof said, 10000)) printf("== where the app is, %d s after the window server started\n%s\n", at[i], busy_threads(said).UTF8String);
+                if (!in_guest(SERVER_WAITS, said, sizeof said, 10000)) printf("== where the window server is\n%s\n", busy_threads(said).UTF8String);
+                if (!in_guest(SERVER_NEWS, said, sizeof said, 5000) && strlen(said) > 2) printf("== what it said up to then\n%s\n", said);
             }
         });
         while (vm.running && in_guest(SHELL("tail -1 /private/tmp/s | grep -q '^ended with' && exit 7"), out, sizeof out, 5000) != 7) sleep(1);

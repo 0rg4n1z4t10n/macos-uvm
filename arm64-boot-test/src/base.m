@@ -8,6 +8,8 @@
 #define FOLDERS "/tmp/uvm-boot-test"
 
 NSString *beside(NSString *name) {
+    const char *helpers = getenv("UVM_HELPERS"); /* a program started from an app's own folder has its helpers elsewhere */
+    if (helpers) return [@(helpers) stringByAppendingPathComponent:name];
     char path[4096], real[4096];
     uint32_t n = sizeof path;
     _NSGetExecutablePath(path, &n);

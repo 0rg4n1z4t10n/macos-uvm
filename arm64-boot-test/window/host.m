@@ -188,18 +188,6 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
         [windows[id] close];
         [windows removeObjectForKey:id];
     }
-    static bool shown;
-    static double without;
-    if (normal.count) shown = true, without = 0;
-    else if (shown && !without) {
-        double since = without = CFAbsoluteTimeGetCurrent();
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-            if (without != since) return;
-            printf("the last window closed, so the VM ends\n");
-            NSApp.activationPolicy = NSApplicationActivationPolicyAccessory;
-            kill(getpid(), SIGTERM);
-        });
-    }
     /* A click goes to whatever the guest has at that place, so both sides need the same order. */
     if ([normal isEqual:order]) return;
     order = normal;
@@ -293,13 +281,21 @@ void windows_pointer(void *image, int hot_x, int hot_y) {
     });
 }
 
-/* Quit in the Dock ends the VM as TERM does. */
+/* The Dock's wishes go to the guest's app, which does with them what it does on any Mac. A second Quit after 3 s ends the VM as TERM does. */
 @interface Quit : NSObject <NSApplicationDelegate>
 @end
 @implementation Quit
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)a {
-    kill(getpid(), SIGTERM);
+    static double asked;
+    double now = CFAbsoluteTimeGetCurrent();
+    if (channel < 0 || (asked && now - asked > 3)) kill(getpid(), SIGTERM);
+    else say(@"quit\n");
+    if (!asked) asked = now;
     return NSTerminateCancel;
+}
+- (BOOL)applicationShouldHandleReopen:(NSApplication *)a hasVisibleWindows:(BOOL)any {
+    if (!any) say(@"reopen\n");
+    return YES;
 }
 @end
 
@@ -314,6 +310,12 @@ void windows_run(const char *vsock_dir, const char *helper) {
     NSApplication *app = NSApplication.sharedApplication;
     app.activationPolicy = NSApplicationActivationPolicyAccessory;
     app.delegate = quit = [Quit new];
+    /* An app without a window still has its shortcuts, such as Cmd+N. */
+    [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown | NSEventMaskKeyUp handler:^NSEvent *(NSEvent *e) {
+        if (NSApp.keyWindow) return e;
+        say([NSString stringWithFormat:@"key %d %d %lu\n", e.keyCode, e.type == NSEventTypeKeyDown, (unsigned long)e.modifierFlags]);
+        return nil;
+    }];
     pthread_t t;
     pthread_create(&t, NULL, talk, args);
     [app run];
