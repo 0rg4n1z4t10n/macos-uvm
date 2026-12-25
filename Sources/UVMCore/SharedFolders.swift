@@ -1,11 +1,13 @@
 import Foundation
 
 /// Shared folders on the macOS recovery base are virtio-fs devices that uvm mounts through the guest's agent. That agent has
-/// to know "connect" and "refresh" (docs/spec/agent-protocol.md); a base made before it did is made again.
+/// to know "connect" and "refresh" (docs/spec/agent-protocol.md), and the base has to have `uvm-init writable`, which makes a
+/// folder anywhere in the guest ("writable"); a base made before it did is made again.
 public enum BaseAgent {
     /// Beside a base's disk, and in an image's boot/: the features of the agent built into that disk, on one line.
     public static let markerName = "agent-features"
-    public static let sharesNeed = ["connect", "refresh"]
+    public static let sharesNeed = ["connect", "refresh", "writable"]
+    public static let writableCommand = "/usr/local/uvm/uvm-init"
 
     /// The features the agent lists in its answer to ping, read from its source (vmm/guest/agent.c).
     public static func features(agentSource: String) -> [String] {
@@ -32,11 +34,15 @@ public enum BaseAgent {
     }
 
     public static func remakeNotice(missing: [String]) -> String {
-        "uvm: this image's base predates shared folders (its agent lacks \(missing.joined(separator: " and "))): making the base again"
+        "uvm: this image's base predates shared folders (its agent lacks \(list(missing))): making the base again"
     }
 
     public static func toolsTooOld(missing: [String]) -> String {
-        "the base tools installed with uvm make an agent without \(missing.joined(separator: " and ")), which shared folders need; reinstall macos-uvm"
+        "the base tools installed with uvm make an agent without \(list(missing)), which shared folders need; reinstall macos-uvm"
+    }
+
+    static func list(_ names: [String]) -> String {
+        names.count < 2 ? names.joined() : names.dropLast().joined(separator: ", ") + " and " + names.last!
     }
 }
 
@@ -46,11 +52,6 @@ extension Share {
 
     /// Why a folder couldn't be mounted, from what the guest's mount command printed.
     public static func mountFailure(_ share: Share, output: String) -> String {
-        let said = output.trimmingCharacters(in: .whitespacesAndNewlines)
-        var message = "\(share.hostPath) can't be shared at \(share.guestPath ?? share.tag): \(said)"
-        if said.contains("Read-only file system") {
-            message += " (the guest's / is read-only: pick a folder under /Users, /tmp, /opt, /Library, /Applications or /Volumes, or one that exists)"
-        }
-        return message
+        "\(share.hostPath) can't be shared at \(share.guestPath ?? share.tag): \(output.trimmingCharacters(in: .whitespacesAndNewlines))"
     }
 }
