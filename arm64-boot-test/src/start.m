@@ -29,6 +29,9 @@ static int usage(void) {
             "Settings: CPUS (4), MEM (4G), DISKS (PATH[:ro],...), NET=1, BOOT_ARGS (serial=0), MORE_BOOT_ARGS, SERIAL (serial.log),\n"
             "          WINDOWS (the program in the guest that tells about its windows; each one is shown as a window of this Mac),\n"
             "          ROOT (disk, or memory to map IMAGE as a RAM disk), EVENTS_FD (one line of JSON when it starts and when it ends)\n"
+            "Changes for speed, each can be taken back; UVM_VMM_SECURE=1 takes back all of them:\n"
+            "          KEYS=process (shared: one set of pointer-authentication keys for all programs), SIP=on (off), ROOT=memory (disk: the kernel's\n"
+            "          check of the root disk is skipped), NONCE_WAIT=on (off)\n"
             "Signals: TERM asks the guest to shut down, QUIT powers it off. Status: 0 powered off, 2 bad settings, 10 restarted, 11 the kernel\n"
             "panicked, 12 the VMM failed, 13 it couldn't start, 14 powered off by force\n");
     return VM_BAD_ARGUMENTS;
@@ -164,7 +167,10 @@ int start_vm(int argc, char **argv) {
     events = atoi(setting("EVENTS_FD", "-1"));
     if (events >= 0) events = fcntl(events, F_DUPFD_CLOEXEC, 10);
 
-    bool memory_root = !strcmp(setting("ROOT", "disk"), "memory"), with_net = getenv("NET") && *getenv("NET");
+    bool secure = !strcmp(setting("UVM_VMM_SECURE", "0"), "1");
+    bool memory_root = !strcmp(setting("ROOT", secure ? "memory" : "disk"), "memory"), own_keys = !strcmp(setting("KEYS", secure ? "process" : "shared"), "process");
+    bool sip = !strcmp(setting("SIP", secure ? "on" : "off"), "on"), nonce_wait = !strcmp(setting("NONCE_WAIT", secure ? "on" : "off"), "on");
+    bool with_net = getenv("NET") && *getenv("NET");
     const char *windows = setting("WINDOWS", NULL);
     uint64_t mb = memory_mb(setting("MEM", "4G"));
     int cpus = atoi(setting("CPUS", "4"));
@@ -187,7 +193,7 @@ int start_vm(int argc, char **argv) {
     dup2(notes, 1);
     if (with_net && device_network(vsock, id)) return fprintf(stderr, "uvm-start: the network can't start\n"), VM_NOT_RUN;
 
-    NSString *args = [NSString stringWithFormat:@"%s%s %s %s %s %s %s", KERNEL_NEEDS, windows ? " +gfx uvm.launchd=1" : "", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
+    NSString *args = [NSString stringWithFormat:@"%s%s%s%s %s %s %s %s %s", KERNEL_NEEDS, windows ? " +gfx uvm.launchd=1" : "", sip ? " +sip" : "", nonce_wait ? " +sleep" : "", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
                       with_net ? "" : "uvm.net=0", device_count() > !memory_root ? "" : "uvm.disks=0", setting("MORE_BOOT_ARGS", "")];
     static running r;
     vm_defaults(&r.m, mb, cpus);
@@ -203,7 +209,7 @@ int start_vm(int argc, char **argv) {
     dprintf(pid_file, "%d\n", getpid());
     close(pid_file);
     dup2(notes, 2);
-    r.o = (vm_options){.quiet = true, .shared_keys = true, .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = devices_add, .graphics = windows != NULL};
+    r.o = (vm_options){.quiet = true, .shared_keys = !own_keys, .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = devices_add, .graphics = windows != NULL};
     r.serial = serial, r.dir = dir, r.told = told;
     if (windows) {
         NSSize screen = NSScreen.mainScreen.frame.size;

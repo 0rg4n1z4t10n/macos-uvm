@@ -56,6 +56,9 @@ memory only. The first line of the report keeps the wait, for comparison.
 With the base on a disk, one branch in the kernel is skipped, also in memory only: the kernel stops for a root disk that Apple hasn't sealed, and
 ours is written anew without the parts for real Macs. With the base mapped as a RAM disk nothing needs to change.
 
+The guest's System Integrity Protection is off as well. Each of these can be taken back, see "Protection that is off for speed" in
+[docs/apple-silicon/decisions.md](../docs/apple-silicon/decisions.md). None of it touches this Mac's own protection.
+
 ## Parts
 
 - `src/loader.c`, `src/dt.c`: unpack and place the kernel, trust cache, device tree, boot arguments and RAM disk.

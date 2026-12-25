@@ -46,6 +46,23 @@ What stopped the kernel, in order, is in [direct-boot-notes.md](direct-boot-note
 | Default in tests: remove the wait after each call | Needs no exit at all | All processes share one set of keys, so it stays out of the product | Measured on a Mac |
 | Image4's 10 ms wait set to 0 | At each start the driver writes about ten settings and looks every 10 ms whether the write is done. Usually it isn't yet at the first look: up to 100 ms | The driver polls without a pause. Under emulation it needed at most one look per write | Measured. The saving is expected, and the report times both |
 
+### Protection that is off for speed, and how to get it back
+
+Pedro's rule from 25 December: speed first, also where that turns protection off, as long as each change can be taken back and is written
+down. `uvm-start` has one setting for each. `UVM_VMM_SECURE=1` takes back all of them, as on Intel, for workloads that need them. What it
+costs in time is one line of the next report. Nothing here changes a file of Apple's.
+
+| Setting | As it starts | What that stops protecting | Taken back |
+|---|---|---|---|
+| `KEYS` | `shared`: all programs and the kernel use one set of pointer-authentication keys | A program that can forge a signed pointer in itself could use it against others. Mostly matters for software that you don't trust | `process`: return addresses get keys of their own in each process. The other keys stay shared, because the public framework can't tell the kernel's from a program's |
+| `SIP` | `off`: `lp-sip0` is 0xfff | System files, protected folders, kernel extensions and the debugger's limits are open to root. Nothing here was measured to need it, so it may become `on` without a cost | `on` |
+| `ROOT` | `disk`: one branch in the kernel is skipped | The kernel no longer stops for a root disk that Apple hasn't sealed | `memory`: the kernel stays as it is. It doesn't check a RAM disk either, so this doesn't prove what is on the base. A seal by Apple isn't possible for a disk that we write anew |
+| `NONCE_WAIT` | `off`: Image4's 10 ms wait is 0 | Nothing | `on` |
+
+Two things have no setting, because the VM doesn't start without them. Our own programs and Safari's stand in the kernel's list of trusted code, and
+Safari's entries lose Apple's rule on who may start them. And the calls for pointer-authentication keys go to our monitor. Code signing itself stays
+on: programs outside the list need a valid signature.
+
 Tried and dropped: filling the settings store with Image4's slots before the start. The driver reads them, then writes every one of them
 again with new values, so the ten waits stay.
 

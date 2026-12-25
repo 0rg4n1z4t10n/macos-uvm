@@ -64,13 +64,14 @@ int prepare_kernel(void) {
     return !ok;
 }
 
-typedef struct { bool own, sleep, base, base_disk, graphics; } words_given;
+typedef struct { bool own, sleep, base, base_disk, graphics, sip; } words_given;
 
 static NSString *take_words(NSString *args, NSMutableString *tree, words_given *g) {
     NSMutableArray *rest = [NSMutableArray array];
     for (NSString *w in [args componentsSeparatedByString:@" "]) {
         if ([w isEqual:@"+own"]) g->own = true;
         else if ([w isEqual:@"+sleep"]) g->sleep = true;
+        else if ([w isEqual:@"+sip"]) g->sip = true;
         else if ([w isEqual:@"+base"]) g->base = true;
         else if ([w isEqual:@"+base-disk"]) g->base_disk = true;
         else if ([w isEqual:@"+gfx"]) g->graphics = true;
@@ -112,7 +113,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     NSString *disk = g.own ? @"own-ramdisk.raw" : @"ramdisk.raw";
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"),
                       .trustcache = map_file(g.base || g.base_disk ? @"base-trust.raw" : g.own ? @"own-trustcache.raw" : @"trustcache.raw"),
-                      .bootargs = args, .sip_flags = 0xfff, .slide_blocks = slide, .machine_id = machine_id, .ramdisk_elsewhere = map_disk || g.base,
+                      .bootargs = args, .sip_flags = g.sip ? 0 : 0xfff, .slide_blocks = slide, .machine_id = machine_id, .ramdisk_elsewhere = map_disk || g.base,
                       .graphics = g.graphics, .tree_values = tree.UTF8String};
     NSString *volume = [NSString stringWithContentsOfFile:in_cache(@"base-volume.txt") encoding:NSUTF8StringEncoding error:nil];
     if ((g.base || g.base_disk) && (!volume || !base_size())) return fprintf(stderr, "error: the base is missing\n"), -1;

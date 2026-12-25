@@ -411,6 +411,7 @@ static const variant quiet[] = {
     {"disk, two layers", QUICK, .root = BASE_ON_DISK, .layers = 2},
     {"disk and network", QUICK, .root = BASE_ON_DISK, .net = true},
     {"memory and network", QUICK, .root = BASE_IN_MEMORY, .net = true},
+    {"memory, all protection on", QUICK, .root = BASE_IN_MEMORY, .own_keys = true, .words = "+sip +sleep"},
 };
 
 static const variant windows[] = {
