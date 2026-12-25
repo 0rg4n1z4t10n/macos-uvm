@@ -4,9 +4,6 @@ import Small
 #else
 import Foundation
 #endif
-#if canImport(FoundationNetworking)
-import FoundationNetworking
-#endif
 #if os(macOS)
 import Compression
 import Darwin

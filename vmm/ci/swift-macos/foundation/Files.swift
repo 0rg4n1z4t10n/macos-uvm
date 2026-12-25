@@ -32,7 +32,8 @@ open class FileManager: FoundationEssentials.FileManager, @unchecked Sendable {
     private static let one = FileManager()
     open override class var `default`: FileManager { one }
 
-    public final class DirectoryEnumerator {
+    public final class DirectoryEnumerator: Sequence, IteratorProtocol {
+        public func next() -> Any? { nextObject() }
         private var folders: [(URL, [String])]
         init(_ url: URL) { folders = [(url, Self.names(url))] }
         private static func names(_ url: URL) -> [String] { ((try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? []).sorted(by: >) }
