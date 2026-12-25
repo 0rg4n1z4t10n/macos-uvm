@@ -1,4 +1,4 @@
-From e1493f369a9b9c6e4e8cd2f2dce8445ff4b16ba0 Mon Sep 17 00:00:00 2001
+From 433772c8e46bf18edac60bc054e76a3437732fd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 09:33:57 +0000
 Subject: [PATCH] A halt that doesn't wait for our own first programs
@@ -7,8 +7,8 @@ The kernel gives programs that catch SIGTERM 3 s to end, 30 s up to macOS 10.10.
 halt that waited for it. Where it isn't process 1 it now ends, and process 1 doesn't start it again but asks for the halt itself.
 ---
  vmm/guest/init.c |  9 ++++++---
- vmm/guest/pid1.c | 13 ++++++++++---
- 2 files changed, 16 insertions(+), 6 deletions(-)
+ vmm/guest/pid1.c | 15 ++++++++++++---
+ 2 files changed, 18 insertions(+), 6 deletions(-)
 
 diff --git a/vmm/guest/init.c b/vmm/guest/init.c
 index 5be8d40e..80ee6653 100644
@@ -31,19 +31,16 @@ index 5be8d40e..80ee6653 100644
  }
  
 diff --git a/vmm/guest/pid1.c b/vmm/guest/pid1.c
-index 8b2fe44d..9088559b 100644
+index 8b2fe44d..37c4d332 100644
 --- a/vmm/guest/pid1.c
 +++ b/vmm/guest/pid1.c
-@@ -10,6 +10,7 @@
- #include <stdint.h>
- #include <sys/event.h>
- #include <sys/fcntl.h>
-+#include <sys/reboot.h>
- #include <sys/signal.h>
- #include <sys/wait.h>
- #include "uvm.h"
-@@ -22,7 +23,7 @@ static int helpers = HELPERS;
+@@ -20,9 +20,12 @@
+ static int helpers = HELPERS;
+ #define LAUNCHD "/sbin/launchd.apple"
  #define FORCE_CUSTOMER_CACHE 1ull
++#ifndef RB_HALT
++#define RB_HALT 8
++#endif
  
  enum {
 -	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_write = 4, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
@@ -51,7 +48,7 @@ index 8b2fe44d..9088559b 100644
  	SYS_fcntl = 92, SYS_sysctl = 202, SYS_gettimeofday = 116, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
  };
  
-@@ -240,7 +241,7 @@ __attribute__((used, noreturn)) void start(void)
+@@ -240,7 +243,7 @@ __attribute__((used, noreturn)) void start(void)
  	helpers -= ahead >> 9 & 1;
  	if (ahead & 2)
  		warm(ADVISE, 0, 0);
@@ -60,7 +57,7 @@ index 8b2fe44d..9088559b 100644
  		int status = 0;
  		long pid = fork_(), ended;
  		if (pid == 0) {
-@@ -264,9 +265,15 @@ __attribute__((used, noreturn)) void start(void)
+@@ -264,9 +267,15 @@ __attribute__((used, noreturn)) void start(void)
  			long wait[2] = {5, 0};
  			while ((ended = SYS(SYS_wait4, -1, &status, WNOHANG, 0, 0, 0)) > 0 && ended != pid)
  				;
