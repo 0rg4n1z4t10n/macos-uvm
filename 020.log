@@ -1,0 +1,72 @@
+== 20
+ROW tag                fw kernel  load1  ready    cmd
+ROW runner-noamfi       -      -      -   6.15   6.25 | guest: start 5.223460 process-1 4.441525 init 4.590781 mounted 5.233157 services 5.250430 data 5.316023 net 5.518 disk 5.399  start 5.32 listen 5.33 now 5.34 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 amfi_get_out_of_my_way=1
+-- layer after 1 s
+-- boot arguments: serial=0 amfi_get_out_of_my_way=1
+-- 1. no launchd: process 1 is /sbin/launchd
+-- 2. actions-runner as it is: Runner.Listener and its Node
+2.339.1
+   [rc=0, 4000 ms]
+v24.24.0
+   [rc=0, 1000 ms]
+v24.24.0
+   [rc=0, 0 ms]
+   actions-runner works
+-- 3. a job's steps, without a registration
+   checkout as actions/checkout does it without git: the repository's tarball over the REST API
+   tarball 428783 bytes
+   [rc=0, 3000 ms]
+   [rc=0, 0 ms]
+   checkout with git
+   [rc=0, 1000 ms]
+79ac0da Merge pull request #261 from actions/dist
+   a Node action as the runner starts one
+Hello, uvm!
+The event payload: {}
+   [rc=0, 1000 ms]
+   outputs: time<<ghadelimiter_845ddbb6-b60f-4d8e-affc-7f7a9145ebc2 03:37:45 GMT+0000 (Coordinated Universal Time) ghadelimiter_845ddbb6-b60f-4d8e-affc-7f7a9145ebc2 
+   bash steps
+uname: 24.6.0 x86_64
+sw_vers: 15.8.3
+/dev/disk3s1   2.8Gi   1.5Gi   1.2Gi    57%     59k   12M    0%   /
+b1d9851cf059c551
+gzip ok
+   [rc=0, 0 ms]
+-- 4. the runner's own start with a made-up token
+|                                                                              |
+--------------------------------------------------------------------------------
+# Authentication
+The SSL connection could not be established, see inner exception.
+   [rc=0, 6000 ms]
+-- 5. uvm-run.sh with a config that isn't a real one
+uvm-run: runner config found at /private/var/run/uvm-runner/jitconfig
+services: none listed
+Unexpected character encountered while parsing value: n. Path '', line 0, position 0.
+Runner listener exit with terminated error, stop the service, no retry needed.
+Exiting runner...
+   [rc=0, 0 ms]
+   config gone
+-- 7. trustd and dirhelper only, for the runner's TLS
+services: handing process 1 over to launchd
+services: trustd missing
+services: bsd.dirhelper missing
+services: done in 33 s
+   [rc=1, 33000 ms]
+
+|                                                                              |
+--------------------------------------------------------------------------------
+# Authentication
+The SSL connection could not be established, see inner exception.
+   [rc=0, 6000 ms]
+|                                                                              |
+--------------------------------------------------------------------------------
+# Authentication
+The SSL connection could not be established, see inner exception.
+   [rc=0, 10000 ms]
+v24.24.0
+   [rc=0, 0 ms]
+vmtest3 done
+-- 6. the VM ends with the job: shutdown from inside
+   VM gone 0 s after shutdown
+020 done
+[exit 0 after 78 s]
