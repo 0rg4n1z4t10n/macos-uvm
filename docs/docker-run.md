@@ -62,6 +62,8 @@ For the command line:
 - docker creates a missing host folder; the VMM refuses it.
 - Files that the user owns on the host belong to root in the guest. For a command with `-u`, the options `uid=` and `gid=` of the
   device say whom they should belong to.
+- Any path works as GUEST: `/usr/local/uvm/uvm-init writable GUEST` before the mount makes the folder, also in `/` and on a shared
+  layer ([../vmm/guest/README.md](../vmm/guest/README.md)); in place of `mkdir -p`. The agent's features list `writable` then.
 - `:ro` is the VMM's to enforce. `mount_virtiofs` goes without `-r` even then: macOS checks nothing again in a folder that it
   mounted read-only, and so keeps showing what the host has changed since.
 - What the host changes shows in the next command that `exec` starts, for which the base image needs an agent with `refresh`.
