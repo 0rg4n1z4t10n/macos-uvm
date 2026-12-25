@@ -33,7 +33,8 @@ static int usage(void) {
             "          SECONDS (0: no limit; else the VM is powered off by force after so many)\n"
             "Changes for speed, each can be taken back; UVM_VMM_SECURE=1 takes back all of them:\n"
             "          KEYS=process (shared: one set of pointer-authentication keys for all programs), SIP=on (off), ROOT=memory (disk: the kernel's\n"
-            "          check of the root disk is skipped), NONCE_WAIT=on (off)\n"
+            "          check of the root disk is skipped), NONCE_WAIT=on (off),\n"
+            "          STORAGE_WAIT=on (off: the key store waits 2 s and not for ever for a storage that this machine doesn't have)\n"
             "Signals: TERM asks the guest to shut down, QUIT powers it off. Status: 0 powered off, 2 bad settings, 10 restarted, 11 the kernel\n"
             "panicked, 12 the VMM failed, 13 it couldn't start, 14 powered off by force\n");
     return VM_BAD_ARGUMENTS;
@@ -176,6 +177,7 @@ int start_vm(int argc, char **argv) {
     bool secure = !strcmp(setting("UVM_VMM_SECURE", "0"), "1");
     bool memory_root = !strcmp(setting("ROOT", secure ? "memory" : "disk"), "memory"), own_keys = !strcmp(setting("KEYS", secure ? "process" : "shared"), "process");
     bool sip = !strcmp(setting("SIP", secure ? "on" : "off"), "on"), nonce_wait = !strcmp(setting("NONCE_WAIT", secure ? "on" : "off"), "on");
+    bool storage_wait = !strcmp(setting("STORAGE_WAIT", secure ? "on" : "off"), "on");
     bool with_net = getenv("NET") && *getenv("NET");
     const char *windows = setting("WINDOWS", NULL);
     uint64_t mb = memory_mb(setting("MEM", "4G"));
@@ -199,7 +201,7 @@ int start_vm(int argc, char **argv) {
     dup2(notes, 1);
     if (with_net && device_network(vsock, id)) return fprintf(stderr, "uvm-start: the network can't start\n"), VM_NOT_RUN;
 
-    NSString *args = [NSString stringWithFormat:@"%s%s%s%s %s %s %s %s %s", KERNEL_NEEDS, windows ? " +gfx uvm.launchd=1" : "", sip ? " +sip" : "", nonce_wait ? " +sleep" : "", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
+    NSString *args = [NSString stringWithFormat:@"%s%s%s%s%s %s %s %s %s %s", KERNEL_NEEDS, windows ? " +gfx uvm.launchd=1" : "", sip ? " +sip" : "", nonce_wait ? " +sleep" : "", storage_wait ? "" : " +no-storage", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
                       with_net ? "" : "uvm.net=0", device_count() > !memory_root ? "" : "uvm.disks=0", setting("MORE_BOOT_ARGS", "")];
     int limit = atoi(setting("SECONDS", "0"));
     if (limit > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, limit * (int64_t)NSEC_PER_SEC), dispatch_get_global_queue(0, 0), ^{ vm_stop(VM_FORCED_OFF, "its time is up"); });

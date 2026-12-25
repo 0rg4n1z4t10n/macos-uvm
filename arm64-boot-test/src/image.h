@@ -21,7 +21,8 @@ bool make_room(machine *m, const char *args);
 /* Maps memory for the machine and puts all that the kernel needs in it. Words in ARGS that start with + are not for the kernel: +own starts the
  * prepared RAM disk, +base the base, mapped as a RAM disk, +base-disk the base on a disk device, +gfx keeps the
  * graphics card in the device tree, +node/property=number sets a value in the
- * device tree, +key-storage keeps the promise of a storage for the key store there, +sleep keeps Image4's waits, +sip leaves System Integrity Protection on. */
+ * device tree, +key-storage keeps the promise of a storage for the key store there, +no-storage lets the key store wait for it for 2 s
+ * and not for ever, +sleep keeps Image4's waits, +sip leaves System Integrity Protection on. */
 int load(const machine *m, const char *args, unsigned slide, uint64_t machine_id, bool map_disk, bool map_kernel, uint8_t **ram, boot_layout *l);
 /* When the last load began, had its parts open and had them placed. */
 extern double load_ms[3];

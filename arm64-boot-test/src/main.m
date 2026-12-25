@@ -788,7 +788,6 @@ static const struct { const char *name, *card, *args; } remote_starts[] = {
     {"usual", CARD, ""},
     {"card-in-process", "frames=1", ""},
     {"level-2", "frames=1,deviceFeatureLevel=2", ""},
-    {"no-storage", CARD, " +no-storage"},
     {"key-storage", CARD, " +key-storage"},
     {"no-restore", CARD, " +no-restore"},
 };

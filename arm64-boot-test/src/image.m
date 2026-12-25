@@ -75,7 +75,7 @@ void also_trust(NSString *disk) {
     [more_trust addObject:list];
 }
 
-typedef struct { bool own, sleep, base, base_disk, graphics, sip, key_storage, no_storage; } words_given;
+typedef struct { bool own, sleep, base, base_disk, graphics, sip, key_storage; uint32_t storage_wait; } words_given;
 
 static NSString *take_words(NSString *args, NSMutableString *tree, words_given *g) {
     NSMutableArray *rest = [NSMutableArray array];
@@ -88,7 +88,8 @@ static NSString *take_words(NSString *args, NSMutableString *tree, words_given *
         else if ([w isEqual:@"+base-disk"]) g->base_disk = true;
         else if ([w isEqual:@"+gfx"]) g->graphics = true;
         else if ([w isEqual:@"+key-storage"]) g->key_storage = true;
-        else if ([w isEqual:@"+no-storage"]) g->no_storage = true;
+        else if ([w isEqual:@"+no-storage"]) g->storage_wait = 0xd2b00001; /* mov x1, #0x80000000: 2.1 s */
+        else if ([w isEqual:@"+no-storage-slowly"]) g->storage_wait = 0xd2c00141; /* mov x1, #0xa00000000: 43 s, for emulation */
         else if ([w hasPrefix:@"+"] && [w containsString:@"="]) [tree appendFormat:@" %@", [w substringFromIndex:1]];
         else if (![w hasPrefix:@"+"]) [rest addObject:w];
     }
@@ -167,7 +168,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     if (g.base_disk && !l->root_check_va) printf("note the check of the root disk wasn't found in this kernel\n");
     else if (g.base_disk) *(uint32_t *)(*ram + (l->root_check_va - l->virt_base)) = 0xd503201f;
     if (!l->storage_wait_va) printf("note the key store's wait for its storage wasn't found in this kernel\n");
-    else if (g.no_storage) *(uint32_t *)(*ram + (l->storage_wait_va - l->virt_base)) = 0xd2b00001; /* mov x1, #0x80000000: 2.1 s */
+    else if (g.storage_wait) *(uint32_t *)(*ram + (l->storage_wait_va - l->virt_base)) = g.storage_wait;
     if (!l->halt_va) printf("note the kernel's halt wasn't found, so the VM doesn't see its shutdown\n");
     else *(uint32_t *)(*ram + (l->halt_va - l->virt_base)) = 0xd4000002 | HALTED << 5;
     if (g.base) return map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, base_image(), VOLUME_AT);
