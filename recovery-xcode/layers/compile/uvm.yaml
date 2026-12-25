@@ -1,0 +1,7 @@
+# Xcode's compilers, linker and SDKs on plain Recovery: `withsdk swiftc hello.swift -o hello`. Starts no service.
+from: recovery:15
+cpus: 4
+memory: 4GiB
+provision:
+  - offline: ../host.sh
+    env: { PARTS: "xcode" }

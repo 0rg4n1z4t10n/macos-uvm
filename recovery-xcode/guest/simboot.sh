@@ -1,6 +1,7 @@
 #!/bin/bash
 # In the VM: create an iPhone Simulator, start it, and say how far it got.
 S=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl
+here=$(cd "$(dirname "$0")" && pwd)
 export HOME=/var/root
 rt=$($S list runtimes | grep -oE 'com\.apple\.CoreSimulator\.SimRuntime\.iOS[0-9-]*' | head -1)
 echo "runtime: $rt"
@@ -10,7 +11,7 @@ echo "device: $id"
 t=$SECONDS; $S boot "$id"; rc=$?; echo "boot rc $rc after $((SECONDS - t)) s"; [ $rc = 0 ] || exit 1
 $S list devices | grep "$id"
 $S bootstatus "$id" > /tmp/bs.txt 2>&1 & p=$!
-/usr/local/uvm/profile.sh $p > /tmp/profile.txt 2>&1 &
+"$here/profile.sh" $p > /tmp/profile.txt 2>&1 &
 for _ in $(seq "${WAIT:-60}"); do kill -0 $p 2> /dev/null || break; sleep 1; done
 echo "bootstatus after $((SECONDS - t)) s"; tail -5 /tmp/bs.txt
 echo "== where the time went"; cat /tmp/profile.txt; echo "== phases"; grep -vE '^\s*$' /tmp/bs.txt | cut -c1-150 | uniq | tail -60
