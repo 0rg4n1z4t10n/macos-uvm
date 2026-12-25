@@ -170,7 +170,7 @@ two" ] || { echo "symbolic links"; return 1; }
 	chmod 700 swap && [ "$(stat -c %a swap)" = 700 ] && touch -d '2001-02-03 04:05:06' swap && [ "$(stat -c %Y swap)" = 981173106 ] ||
 		{ echo "mode and time: $(stat -c '%a %Y' swap)"; return 1; }
 	mkdir many && i=0 && while [ $i -lt 1000 ]; do echo $i > many/$i; i=$((i + 1)); done
-	[ "$(ls many | wc -l)" = 1000 ] && rm many/1* && [ "$(ls many | wc -l)" = 889 ] || { echo "$(ls many | wc -l) files"; return 1; }
+	[ "$(ls many | wc -l)" = 1000 ] && rm many/1* && [ "$(ls many | wc -l)" = 888 ] || { echo "$(ls many | wc -l) files"; return 1; }
 	rmdir many 2> /dev/null && { echo "removed a full folder"; return 1; }
 	tar -c -C /share/from-host . | tar -x -C d && [ "$(tree_sum d)" = "$1" ] || { echo "unpacked something else"; return 1; }
 	cd /

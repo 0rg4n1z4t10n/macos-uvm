@@ -70,6 +70,7 @@ nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in
 |---|---|---|---|
 | macOS's code signing driver (`amfi_get_out_of_my_way=1`, added to the guest's boot arguments by the VMM, `kcboot.c`) | A program runs whoever signed it, also with entitlements it has no right to | tests of signing, entitlements, provisioning or library validation; anything that has to fail as it would on a normal Mac | `UVM_VMM_AMFI=1` |
 | The kernel's check that one signature covers the whole library cache, until the agent first calls | A changed page of our own image's library file, during the start only: it's back before the first command | nobody we know of | `UVM_VMM_CACHE_LATER=0`, with an image made with `CACHE_HASHES=code` |
+| The end of a program with `CS_KILL` or `CS_HARD` when it uses code of the library cache that has no hash (yet) | Code of the cache that our signature has no hash for, which there is only until the second part arrives. A page that differs from its hash still ends the program | nobody we know of | `UVM_VMM_KILL_UNSIGNED=1`; commands then wait for the second part |
 
 `UVM_VMM_SECURE=1` in the VMM's environment brings back all that a job can notice, for the VM as a whole. The check of each
 page against its signature stays on by default (`cs_enforcement_disable=1` saved nothing): a changed program that was signed
@@ -128,10 +129,13 @@ only, 2.9 MB (`CACHE_HASHES=all` gives the whole file hashes, 4.3 MB). `hostbase
 `hostfs` show dyld a signature of one page and keep the full one behind it (`CACHE_HASHES=later`), which `uvm-pid1`
 hands to the kernel after the first command, or 2 s after the start. The kernel wants one signature to cover the whole cache when the first program
 maps it, so the VMM turns that check off in the loaded kernel and on again when the agent first calls, before any command
-(`kcboot.c`). `CACHE_HASHES=code` makes an image with one signature, `UVM_VMM_CACHE_LATER=0` leaves the kernel's check alone.
-Until the full one is there, the kernel would kill a program with `CS_ENFORCEMENT` that uses a page without a hash. Only one of launchd's
-is known to be such, so `uvm-init` starts launchd only once `/var/run/uvm-signed` says that the kernel has it. `uvm.hold=1` holds commands too, for use with
-`uvm.warm=31`, which hands it over beside the start. `build/signed`
+(`kcboot.c`), with `UVM_VMM_CACHE_LATER=1`. `CACHE_HASHES=code`, the default again since 25 Dec, makes an image with one signature, and without `UVM_VMM_CACHE_LATER=1` the kernel's check is left alone.
+Until the full one is there, code pages have no hash. The kernel judges a fault in the cache by the shared region's own map, which always enforces
+signatures, so for every program such a page is a violation, with Apple's code signing driver on or off. A program with `CS_KILL` is killed, one with
+`CS_HARD` doesn't get the page and crashes, and any other only loses its mark as valid. That hit all 23 such programs
+of 33 that a test started as the first command (live 234). So the VMM turns enforcement off for that one map (`pages_before_their_hash()` in `kcboot.c`) and says so with `uvm.hold=0`.
+Without that argument, as with another VMM or a kernel it doesn't know, process 1 hands the full signature over beside the start and the agent holds commands
+until `/var/run/uvm-signed` says that the kernel has it. `uvm-init` starts launchd only then in any case. `build/early` tries it as the first command, `build/signed`
 shows how far the kernel has hashes for a file.
 
 ## Reading ahead
@@ -202,5 +206,8 @@ Host side: `vmm/ci/uvmctl.py` (`exec`, `put`, `get`, `ping`, `wait-ready`, `prox
 `--ready PORT` the agent connects to the host as soon as it runs, so nothing has to poll.
 
 Build: `make` on macOS, `make CROSS=1 build/uvm-init-x86_64` elsewhere (ziglang from PyPI).
+`make old` makes `build/old` for macOS 10.9 to 10.15 (Intel): other clock calls, `fork` for each program, an older message to
+name the network card, no program of its own for the network. `ci/direct-boot.sh` and `hostbase/base-spec.sh recovery` see from the base which one it needs.
+
 Tests on Linux: `test_net.py`, `test_dns.py`, and `make build/agent-linux && ./test_agent.py
 "build/agent-linux agent"`.

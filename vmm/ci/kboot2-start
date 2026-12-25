@@ -1,1 +1,1 @@
-first=123  setup=""  # macOS 26 regression: today's defaults, all off, then each default alone, kernel messages on
+first=133  setup=""  # macOS 26: the same, and a two-part base that says where the shared-region change fails

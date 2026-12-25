@@ -17,13 +17,17 @@
 #define INIT "/usr/local/uvm/uvm-init"
 #define WARM "/usr/local/uvm/warm"
 #define HELPERS 3
+#define SIGNERS 3
 static int helpers = HELPERS;
 #define LAUNCHD "/sbin/launchd.apple"
 #define FORCE_CUSTOMER_CACHE 1ull
+#ifndef RB_HALT
+#define RB_HALT 8
+#endif
 
 enum {
-	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_write = 4, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
-	SYS_fcntl = 92, SYS_gettimeofday = 116, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
+	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_write = 4, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_reboot = 55, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
+	SYS_fcntl = 92, SYS_sysctl = 202, SYS_gettimeofday = 116, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
 };
 
 static long call(long number, long a, long b, long c, long d, long e, long f)
@@ -71,13 +75,25 @@ static void run(const char *path, const char *arg)
 	SYS(SYS_execve, path, argv, env, 0, 0, 0);
 }
 
+static long sysctl_read(const char *name, size_t len, void *out, size_t *size)
+{
+	long r = SYS(SYS_sysctlbyname, name, len, out, size, 0, 0);
+#if UVM_OLD	/* macOS 10.9 has no such system call; its libc asks for the name's number first, as here */
+	int number[12];
+	size_t bytes = sizeof number;
+	if (r < 0 && SYS(SYS_sysctl, ((int[]){0, 3}), 2, number, &bytes, name, len) >= 0)
+		r = SYS(SYS_sysctl, number, bytes / sizeof *number, out, size, 0, 0);
+#endif
+	return r;
+}
+
 /* The number after NAME= in the boot arguments, or OTHERWISE. */
 static int choice(const char *name, int otherwise)
 {
 	static char args[1024];
 	size_t size = sizeof args - 1;
 	static const char bootargs[] = "kern.bootargs";
-	SYS(SYS_sysctlbyname, bootargs, sizeof bootargs - 1, args, &size, 0, 0);
+	sysctl_read(bootargs, sizeof bootargs - 1, args, &size);
 	for (const char *p = args; *p; p++) {
 		const char *a = name, *q = p;
 		while (*a && *a == *q)
@@ -142,17 +158,33 @@ static void warm(int which, int names, int more)
 	}
 }
 
+/* File N of the library cache: recovery has two, a whole macOS seven, named for processors since Haswell. */
+static const char *cache(int n)
+{
+	static char path[] = CACHE "h.00";
+	char *end = path + sizeof CACHE - 1;
+	*end = 'h', end[1] = 0;
+	if (SYS(SYS_access, path, 0, 0, 0, 0, 0) >= 0)
+		end++;
+	end[0] = n ? '.' : 0;
+	end[1] = (char)('0' + n / 10);
+	end[2] = (char)('0' + n % 10);
+	end[3] = 0;
+	return path;
+}
+
 /* The kernel reads a cache file's signature, up to 4 MB, when the first program asks for it, and doesn't read it again
  * for the next. dyld would only ask once uvm-init is loaded. */
-static void sign(const char *path)
+static bool sign(const char *path)
 {
 	uint64_t head[8];
 	long fd = SYS(SYS_open, path, O_RDONLY, 0, 0, 0, 0);
 	if (fd < 0 || SYS(SYS_pread, fd, head, sizeof head, 0, 0, 0) != sizeof head)
-		return;
+		return false;
 	fsignatures_t all = {.fs_blob_start = (void *)head[5], .fs_blob_size = head[6]};
 	SYS(SYS_fcntl, fd, F_ADDFILESIGS_RETURN, &all, 0, 0, 0);
 	SYS(SYS_close, fd, 0, 0, 0, 0, 0);
+	return true;
 }
 
 /* An image made with CACHE_HASHES=later (hostfs.c) shows dyld one page of a signature, which ends with where the full one is.
@@ -176,14 +208,31 @@ static bool sign_rest(const char *path, bool at_once)
 	return done;
 }
 
-/* SIGNED holds the time at which both files' signatures were complete, in us of the kernel's clock. */
+static bool sign_share(int which, int files, bool at_once)
+{
+	for (int i = which; i < files; i += SIGNERS)
+		if (!sign_rest(cache(i), i ? true : at_once))
+			return false;
+	return true;
+}
+
+/* SIGNED holds the time at which all files' signatures were complete, in us of the kernel's clock. Until then the kernel kills hardened
+ * programs that use a page without a hash, so several processes share the files. */
 static void sign_all(bool at_once)
 {
 	uint64_t now = 0;
 	long day[2];
 	char text[24];
-	int n = sizeof text;
-	if (!sign_rest(CACHE, at_once) || !sign_rest(CACHE ".01", true))
+	int n = sizeof text, files = 1, status = 0;
+	while (SYS(SYS_access, cache(files), 0, 0, 0, 0, 0) >= 0)
+		files++;
+	for (int i = 1; i < SIGNERS && i < files; i++)
+		if (fork_() == 0)
+			SYS(SYS_exit, sign_share(i, files, at_once) ? 0 : 1, 0, 0, 0, 0, 0);
+	bool all = sign_share(0, files, at_once);
+	while (SYS(SYS_wait4, -1, &status, 0, 0, 0, 0) > 0)
+		all = all && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+	if (!all)
 		return;
 	SYS(SYS_gettimeofday, day, 0, &now, 0, 0, 0);
 	now /= 1000;
@@ -222,13 +271,15 @@ __attribute__((used, noreturn)) void start(void)
 	 * 8: they go on with what is needed later,
 	 * 16: but after the first command, 32: the first two begin with the signatures of the library cache,
 	 * 128: leave out the rest of the cache's signature,
-	 * 256: hand it over only after the first command,
+	 * 256: hand it over only after the first command, if the VMM lets programs use pages without a hash (uvm.hold=0),
 	 * 512: one helper less. */
 	int ahead = choice("uvm.warm=", 287);
+	if (choice("uvm.hold=", 1))
+		ahead &= ~256;
 	helpers -= ahead >> 9 & 1;
 	if (ahead & 2)
 		warm(ADVISE, 0, 0);
-	for (int first = 1;; first = 0, sleep_us(1000000)) {
+	for (int first = 1, halting = 0;; first = 0, sleep_us(1000000)) {
 		int status = 0;
 		long pid = fork_(), ended;
 		if (pid == 0) {
@@ -237,9 +288,8 @@ __attribute__((used, noreturn)) void start(void)
 		}
 		for (int i = 0; first && (ahead & 1) && i < helpers; i++)
 			if (fork_() == 0) {
-				static const char *const caches[HELPERS] = {CACHE, CACHE ".01"};
-				if (ahead & 32 && caches[i])
-					sign(caches[i]);
+				for (int n = i; ahead & 32 && sign(cache(n)); n += helpers)
+					;
 				warm(i, ahead & 4, !(ahead & 8) ? 0 : ahead & 16 ? LATER : 1);
 				SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
 			}
@@ -252,9 +302,15 @@ __attribute__((used, noreturn)) void start(void)
 			long wait[2] = {5, 0};
 			while ((ended = SYS(SYS_wait4, -1, &status, WNOHANG, 0, 0, 0)) > 0 && ended != pid)
 				;
-			if (ended != pid && SYS(SYS_kevent, kq, 0, 0, &e, 1, wait) == 1 && e.ident != SIGCHLD)
+			if (ended != pid && SYS(SYS_kevent, kq, 0, 0, &e, 1, wait) == 1 && e.ident != SIGCHLD) {
+				halting |= e.ident == SIGTERM || e.ident == SIGINT;
 				SYS(SYS_kill, pid, e.ident, 1, 0, 0, 0);
+			}
 		} while (pid > 0 && ended != pid);
+		while (halting) {
+			SYS(SYS_reboot, RB_HALT, 0, 0, 0, 0, 0);
+			sleep_us(1000000);
+		}
 		if (WIFEXITED(status) && WEXITSTATUS(status) == EXIT_FOR_LAUNCHD) {
 			run(LAUNCHD, 0);
 			handle_all((void *)SIG_IGN);

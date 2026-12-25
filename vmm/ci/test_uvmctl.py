@@ -8,6 +8,7 @@
 """
 import fcntl, json, os, pty, select, shlex, shutil, signal, socket, stat, struct, subprocess
 import sys, tempfile, termios, threading, time, unittest
+from concurrent.futures import ThreadPoolExecutor
 
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
@@ -38,6 +39,8 @@ class FakeAgent:
         r = json.loads(got[1])
         if r["op"] == "ping":
             return send(10, json.dumps({"version": 1, "osVersion": "fake", "hostname": "fake"}).encode())
+        if r["op"] == "shutdown":
+            return send(10, b"{}")
         if r["op"] != "exec":
             return send(8, b"unknown operation")
         argv = r["argv"] or ["/bin/sh"]
@@ -334,6 +337,10 @@ class Operations:
         lines = r.stdout.splitlines()
         self.assertEqual(len(lines), 3)
         self.assertEqual(json.loads(lines[0].rsplit(b" ", 2)[0])["version"], 1)
+
+    def test_shutdown(self):
+        r = self.tool("shutdown")
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (0, b"", b""))
 
     def test_streams_and_status(self):
         r = self.tool("exec", "-e", "A=b c", "-w", "/usr", "--", "/bin/sh", "-c", 'echo "$A"; pwd; echo bad >&2; exit 7')
@@ -698,12 +705,164 @@ class TestMuxFifoLog(MuxBase, Base):
         return uvmctl.StreamEndpoint(self.fifo + "," + self.log)
 
 
+@unittest.skipUnless(REAL, "the guest's end is only in the C agent")
+class TestLine(Operations, Base):
+    """A VM without vsock: the agent's stream goes through a disk's file, and --vsock finds it."""
+
+    def setUp(self):
+        super().setUp()
+        self.path = self.dir + "/vsock/line"
+        self.transport = ["--vsock", self.dir]
+        uvmctl.DiskLine.make(self.path)
+        self.agent = self.agent_process("--mux", self.path)
+
+    def open(self):
+        return uvmctl.StreamEndpoint(self.path)
+
+    test_library_flow_control = MuxBase.test_library_flow_control
+
+    def test_library_client_died_in_a_frame(self):
+        for left_behind in (4000, 60000):
+            ep = self.open()
+            uvmctl.ping(ep)
+            ep.line.write(MAGIC + struct.pack(">IBI", 77, 2, left_behind) + b"cut off")
+            ep.close()
+            ep = self.open()
+            self.assertEqual(uvmctl.wait_ping(ep, 20, attempt=5)["version"], 1)
+            ep.close()
+
+    def test_ready_before_the_vm(self):
+        for left in (False, True):      # a line of a VM before may still be there
+            self.agent.kill()
+            self.agent.wait()
+            if not left:
+                os.unlink(self.path)
+            p = subprocess.Popen(TOOL + self.transport + ["wait-ready", "--timeout", "15", "--", "/bin/echo"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            time.sleep(0.7)
+            uvmctl.DiskLine.make(self.path)
+            time.sleep(0.7)
+            self.agent = self.agent_process("--mux", self.path)
+            out, err = p.communicate(timeout=20)
+            ready, first = map(json.loads, out.splitlines())
+            self.assertEqual((ready["guest"]["event"], first["status"], err), ("ready", 0, b""))
+            self.assertEqual(ready["guest"]["pid"], self.agent.pid)
+
+    def test_agent_restarts(self):
+        for n in range(3):
+            self.assertEqual(self.tool("exec", "--", "echo", "x" * 5000).stdout, b"x" * 5000 + b"\n")
+            self.agent.kill()
+            self.agent.wait()
+            self.agent = self.agent_process("--mux", self.path)
+        self.assertEqual(self.tool("--wait", "10", "ping").returncode, 0)
+
+    def test_library_whole_ring(self):
+        """More than the rings hold, both ways at once, by a reader that is late."""
+        ep = self.open()
+        self.addCleanup(ep.close)
+        data, got = os.urandom(3 << 20), bytearray()
+
+        def late(some):
+            if not got:
+                time.sleep(0.5)
+            got.extend(some)
+        self.assertEqual(uvmctl.run(ep, ["cat"], stdin=data, stdout=late, timeout=50), 0)
+        self.assertEqual(bytes(got), data)
+
+    def test_one_at_a_time(self):
+        t = [threading.Thread(target=lambda: self.assertEqual(self.tool("exec", "--", "sleep", "0.3").returncode, 0)) for _ in range(4)]
+        start = time.time()
+        [x.start() for x in t]
+        [x.join() for x in t]
+        self.assertGreater(time.time() - start, 1.2)
+
+
 def copy(r, w):
     try:
         while True:
             uvmctl.write_all(w, os.read(r, 65536))
     except (OSError, uvmctl.Failure):
         pass
+
+
+@unittest.skipUnless(REAL and shutil.which("cc"), "needs UVM_AGENT and a C compiler")
+class TestBridge(Operations, Base):
+    """The same guest behind the sockets of one with vsock: uvm-start's tools/uvm-line.h."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.build = tempfile.mkdtemp()
+        cls.addClassCleanup(shutil.rmtree, cls.build)
+        with open(cls.build + "/main.c", "w") as f:
+            f.write('#include "uvm-line.h"\nint main(int c, char **v) { return c == 2 ? line_make(v[1]) : line_serve(v[1], atoi(v[2])); }\n')
+        cls.bridge = cls.build + "/bridge"
+        subprocess.run(["cc", "-Wall", "-Wextra", "-Werror", "-O2", "-D_GNU_SOURCE", *shlex.split(os.environ.get("BRIDGE_CFLAGS", "")),
+                        "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"), "-o", cls.bridge, cls.build + "/main.c"], check=True)
+
+    def setUp(self):
+        super().setUp()
+        self.transport = ["--vsock", self.dir]
+        self.folder = self.dir + "/vsock"
+        subprocess.run([self.bridge, self.folder], check=True)
+        self.vmm = subprocess.Popen(["sleep", "600"])
+        self.addCleanup(self.vmm.wait)
+        self.addCleanup(self.vmm.kill)
+        self.ready = socket.socket(socket.AF_UNIX)
+        self.addCleanup(self.ready.close)
+        self.ready.bind(self.folder + "/00000002.00001b9f")
+        self.ready.listen(8)
+        self.ready.settimeout(10)
+        self.serving = subprocess.Popen([self.bridge, self.folder, str(self.vmm.pid)])
+        self.addCleanup(self.serving.wait)
+        self.addCleanup(self.serving.kill)
+        self.agent = self.agent_process("--mux", self.folder + "/line.img")
+        self.assertEqual(self.said()["pid"], self.agent.pid)
+
+    def said(self):
+        s, _ = self.ready.accept()
+        with s, s.makefile("rb") as f:
+            line = json.loads(f.readline())
+        self.assertEqual(line["event"], "ready")
+        return line
+
+    def open(self):
+        return uvmctl.VsockEndpoint(self.dir)
+
+    def test_agent_restarts(self):
+        for n in range(3):
+            self.assertEqual(self.tool("exec", "--", "echo", "x" * 5000).stdout, b"x" * 5000 + b"\n")
+            self.agent.kill()
+            self.agent.wait()
+            self.agent = self.agent_process("--mux", self.folder + "/line.img")
+            self.assertEqual(self.said()["pid"], self.agent.pid)
+        self.assertEqual(self.tool("--wait", "10", "ping").returncode, 0)
+
+    def test_ends_with_the_vmm(self):
+        self.vmm.kill()
+        self.vmm.wait()
+        self.assertEqual(self.serving.wait(5), 0)
+        self.assertFalse(os.path.exists(self.folder + "/connect"))
+
+    def test_other_ports_are_closed(self):
+        with socket.socket(socket.AF_UNIX) as s:
+            s.connect(self.folder + "/connect")
+            s.settimeout(5)
+            s.sendall(b"00000003.00000050\n")
+            self.assertEqual(s.recv(1), b"")
+
+    def test_much_both_ways_at_once(self):
+        data = os.urandom(6 << 20)
+        with ThreadPoolExecutor(4) as pool:
+            for r in pool.map(lambda _: self.tool("exec", "-i", "--", "cat", input=data), range(4)):
+                self.assertTrue(r.returncode == 0 and r.stdout == data)
+
+    def test_a_reader_that_stops_holds_nobody_up(self):
+        p = subprocess.Popen(TOOL + self.transport + ["exec", "--", "head", "-c", "20000000", "/dev/zero"], stdout=subprocess.PIPE)
+        self.assertEqual(p.stdout.read(1), b"\0")
+        time.sleep(0.5)
+        self.assertEqual(self.tool("exec", "--", "echo", "still here").stdout, b"still here\n")
+        self.assertEqual(len(p.stdout.read()), 19999999)
+        self.assertEqual(p.wait(10), 0)
 
 
 class TestFailures(Base):

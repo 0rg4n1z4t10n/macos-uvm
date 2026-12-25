@@ -1,4 +1,5 @@
 #include "net_dhcp.h"
+#include "uvm.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -42,9 +43,13 @@ struct reply {
 
 uint64_t net_now_us(void)
 {
+#if UVM_OLD
+    return uptime_ns() / 1000;
+#else
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (uint64_t)ts.tv_sec * 1000000 + (uint64_t)ts.tv_nsec / 1000;
+#endif
 }
 
 uint32_t net_random(void)

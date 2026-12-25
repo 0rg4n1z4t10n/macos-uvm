@@ -41,6 +41,8 @@ args = sys.argv[1:]
 first, later = (args[:args.index("!")], args[args.index("!") + 1:]) if "!" in args else (args, [])
 before = {}
 
+if any("x86_64h" in arg for arg in args):
+    NAMES[0] = NAMES[0].replace("x86_64.", "x86_64h.")
 for name in NAMES:
     print("?" + name)
 for arg in first:

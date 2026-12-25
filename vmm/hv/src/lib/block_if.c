@@ -41,6 +41,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <pthread.h>
+#include <stdbool.h>
+#include <time.h>
 #include <unistd.h>
 
 #include <xhyve/xhyve.h>
@@ -319,6 +321,54 @@ block_flush(struct blockif_ctxt *bc)
 }
 
 
+static pthread_mutex_t blockif_all_mtx = PTHREAD_MUTEX_INITIALIZER;
+static struct blockif_ctxt *blockif_all[64];
+
+static void
+blockif_listed(struct blockif_ctxt *bc, bool on)
+{
+	pthread_mutex_lock(&blockif_all_mtx);
+	for (size_t i = 0; i < sizeof(blockif_all) / sizeof(blockif_all[0]); i++)
+		if (on ? blockif_all[i] == NULL : blockif_all[i] == bc) {
+			blockif_all[i] = on ? bc : NULL;
+			break;
+		}
+	pthread_mutex_unlock(&blockif_all_mtx);
+}
+
+/* Waits up to MS for every disk's requests to end, then flushes its file, so that the files of a paused VM can be copied. Nonzero if one didn't. */
+int
+blockif_quiesce_all(int ms)
+{
+	struct timespec until;
+	int busy = 0;
+
+	clock_gettime(CLOCK_REALTIME, &until);
+	until.tv_sec += ms / 1000;
+	until.tv_nsec += (long)(ms % 1000) * 1000000L;
+	if (until.tv_nsec >= 1000000000L) {
+		until.tv_sec++;
+		until.tv_nsec -= 1000000000L;
+	}
+	pthread_mutex_lock(&blockif_all_mtx);
+	for (size_t i = 0; i < sizeof(blockif_all) / sizeof(blockif_all[0]); i++) {
+		struct blockif_ctxt *bc = blockif_all[i];
+
+		if (bc == NULL)
+			continue;
+		pthread_mutex_lock(&bc->bc_mtx);
+		while (!TAILQ_EMPTY(&bc->bc_pendq) || !TAILQ_EMPTY(&bc->bc_busyq))
+			if (pthread_cond_timedwait(&bc->bc_done, &bc->bc_mtx, &until) == ETIMEDOUT)
+				break;
+		busy |= !TAILQ_EMPTY(&bc->bc_pendq) || !TAILQ_EMPTY(&bc->bc_busyq);
+		pthread_mutex_unlock(&bc->bc_mtx);
+		if (!bc->bc_rdonly)
+			busy |= block_flush(bc) != 0;
+	}
+	pthread_mutex_unlock(&blockif_all_mtx);
+	return (busy);
+}
+
 static int
 block_close(struct blockif_ctxt *bc)
 {
@@ -567,6 +617,7 @@ blockif_thr(void *arg)
 			blockif_proc(bc, be, buf);
 			pthread_mutex_lock(&bc->bc_mtx);
 			blockif_complete(bc, be);
+			pthread_cond_broadcast(&bc->bc_done);
 		}
 		/* Check ctxt status here to see if exit requested */
 		if (bc->bc_closing)
@@ -872,6 +923,7 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	for (i = 0; i < BLOCKIF_NUMTHR; i++) {
 		pthread_create(&bc->bc_btid[i], NULL, blockif_thr, bc);
 	}
+	blockif_listed(bc, true);
 
 	return (bc);
 err:
@@ -1035,6 +1087,7 @@ blockif_close(struct blockif_ctxt *bc)
 	int i;
 
 	assert(bc->bc_magic == (int)BLOCKIF_SIG);
+	blockif_listed(bc, false);
 
 	/*
 	 * Stop the block i/o thread

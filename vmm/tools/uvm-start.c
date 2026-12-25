@@ -6,19 +6,23 @@
  * and --stop, is handed to direct-boot.sh. With NET=1 the VMM runs through sudo unless this program runs as root.
  *
  * Environment: direct-boot.sh's (CPUS, MEM, NET, NETKEY, BOOT_ARGS, FRESH_MEMORY, TRIM, VSOCK, DISKDEV, VMM_CORE,
- * FOREGROUND, and the product's kernel setup with the same defaults: UVM_VMM_KEXTS from kexts.txt beside this program or
+ * FOREGROUND, NETDEV, and the product's kernel setup with the same defaults: UVM_VMM_KEXTS from kexts.txt beside this program or
  * ../kernel/sets/product.txt, UVM_VMM_LINKEDIT, UVM_VMM_LOWMEM, UVM_VMM_SET, UVM_VMM_FAST_IPI, UVM_VMM_READ_NOW,
  * UVM_VMM_PAGES_LATER, UVM_VMM_PAGES_PRIORITY, UVM_VMM_CLOCK_LATER, UVM_VMM_KEEP_KLD, UVM_VMM_FRESH_PANIC, UVM_VMM_WHOLE_NEST,
- * UVM_VMM_READY (off), each one empty to turn it off), and
+ * UVM_VMM_READY (off), UVM_VMM_NOT_LOADED, each one empty to turn it off), and
  *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
  *   SHARES=TAG=PATH[:ro]  folders of the host, one to a line, seven at most; mount_virtiofs TAG FOLDER mounts one in the guest
  *   PORTS=[IP:]HOSTPORT:GUESTPORT ...   TCP ports to publish on the host (commas or spaces; ../hv/README.md); needs VSOCK
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
  *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
- *   UVM_VMM_SECURE=1      on a base made with mkbase.sh's SECURE=1 adds uvm.launchd=1: Apple's launchd runs amfid and the services the checks need
- *   UVM_VMM_SECURE=1      the stock kernel's security checks (docs/boot-decisions.md, "Security checks"); NETKEY is then ignored
+ *   UVM_VMM_SECURE=1      on a base made with mkbase.sh's SECURE=1 (secure-base beside IMAGE or in VMDIR) adds uvm.launchd=1: Apple's
+ *                         launchd runs amfid and the services the checks need
+ *   UVM_VMM_SECURE=1      the stock kernel's security checks (docs/boot-decisions.md, "Security checks"); NETKEY stays (named exception)
+ *   UVM_VMM_CACHE_LATER=1 for a library cache whose signature is in two parts; by itself when image.json beside IMAGE or in VMDIR says so
  *   EVENTS_FD=N           stay the VMM's parent and write one JSON line per event to descriptor N:
  *                         {"event":"started","pid":P,"time":T} and {"event":"exited","code":C,"signal":S,"time":T}
+ * A base of macOS 10.x gets the settings that direct-boot.sh gives it, a disk of its own for each start (VMDIR/disk.img), and the
+ * agent's sockets in VMDIR/vsock although it has no vsock: a process of this program's serves them (uvm-line.h).
  * Stopping: SIGTERM presses the guest's ACPI power button, which macOS recovery ignores, so a graceful stop goes through
  * the agent's shutdown; SIGQUIT powers the VM off. uvm-start passes SIGTERM, SIGQUIT, SIGINT and SIGHUP on to the VMM.
  * Exit codes with EVENTS_FD: 0 the guest powered off or halted, 2 bad arguments or files, 10 the guest reset,
@@ -39,6 +43,10 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#ifdef __APPLE__
+#include <sys/clonefile.h>
+#endif
+#include "uvm-line.h"
 
 extern char **environ;
 
@@ -148,6 +156,52 @@ now(void)
 	return (tv.tv_sec + tv.tv_usec / 1e6);
 }
 
+/* A base of macOS 10.x is attached writable, so each start gets a copy of its own: a clone where the file system can. */
+static int
+own_disk(const char *from, const char *to)
+{
+	static char piece[1 << 20];
+	ssize_t got = 0;
+	int in, out;
+
+	unlink(to);
+#ifdef __APPLE__
+	if (clonefile(from, to, 0) == 0)
+		return (chmod(to, 0600));
+#endif
+	if ((in = open(from, O_RDONLY)) < 0 || (out = open(to, O_WRONLY | O_CREAT | O_EXCL, 0600)) < 0)
+		return (-1);
+	while ((got = read(in, piece, sizeof(piece))) > 0)
+		if (write(out, piece, (size_t)got) != got)
+			return (-1);
+	close(in);
+	return (got == 0 && close(out) == 0 ? 0 : -1);
+}
+
+/* The agent's sockets for a guest without vsock, for as long as the process VMM runs. */
+static void
+serve_line(pid_t vmm, int efd, int detach)
+{
+	int fd;
+
+	if (fork() != 0)
+		return;
+	for (int s = 1; s < 32; s++)
+		if (s != SIGKILL && s != SIGSTOP)
+			signal(s, SIG_DFL);
+	if (efd >= 0)
+		close(efd);
+	if (detach) {
+		setsid();
+		if ((fd = open("/dev/null", O_RDWR)) >= 0) {
+			dup2(fd, 0);
+			dup2(fd, 1);
+			dup2(fd, 2);
+		}
+	}
+	_exit(line_serve("vsock", vmm));
+}
+
 static int
 supervise(pid_t pid, int efd, const char *sysid)
 {
@@ -210,10 +264,27 @@ main(int argc, char **argv)
 	snprintf(src, sizeof(src), "%s", image);
 	*strrchr(src, '/') = '\0';
 	snprintf(path, sizeof(path), "%s/secure-base", src);
-	int secure_base = secure != NULL && strcmp(secure, "1") == 0 && access(path, F_OK) == 0;
+	int secure_base = secure != NULL && strcmp(secure, "1") == 0 && (access(path, F_OK) == 0 || access("secure-base", F_OK) == 0);
 	if (secure != NULL && strcmp(secure, "1") == 0 && !secure_base)
 		fprintf(stderr, "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only "
 		    "and libnetwork stays changed (S7, S9)\n");
+
+	/* macOS 10.x: no vsock and no virtio, none of the changes to the kernel and its start that fit 11 and later, and up to 10.12
+	 * a processor that those kernels know (docs/guest-versions.md). */
+	char about[4096];
+	int older = 0;
+	snprintf(path, sizeof(path), "%s/image.json", src);
+	if ((slurp(path, about, sizeof(about)) != NULL || slurp("image.json", about, sizeof(about)) != NULL) &&
+	    (p = strstr(about, "\"macOS\": \"10.")) != NULL)
+		older = atoi(p + 13);
+	if (older == 16)
+		older = 0;
+	if (older != 0)
+		netkey = NULL;
+	if (older != 0 && older <= 12)
+		setenv("UVM_VMM_CPU_MODEL", "306a9", 0);
+	if ((p = getenv("UVM_VMM_CPU_MODEL")) != NULL && *p == '\0')
+		unsetenv("UVM_VMM_CPU_MODEL");
 
 	snprintf(path, sizeof(path), "%s/boot-uuid", src);
 	if (strcmp(src, vmdir) != 0 && slurp(path, uuid, sizeof(uuid)) != NULL && strncmp(uuid, "media=", 6) == 0) {
@@ -243,6 +314,13 @@ main(int argc, char **argv)
 			fallback(argv);
 	}
 	snprintf(disk, sizeof(disk), "%s", image);
+	if (older != 0 && strcmp(src, vmdir) != 0) {
+		if (own_disk(image, "disk.img") != 0) {
+			perror("uvm-start: disk.img");
+			return (2);
+		}
+		snprintf(disk, sizeof(disk), "%s/disk.img", vmdir);
+	}
 
 	if (slurp("system-id", sysid, sizeof(sysid)) == NULL || strlen(sysid) != 32) {
 		uint8_t b[16];
@@ -256,20 +334,36 @@ main(int argc, char **argv)
 	setenv("UVM_VMM_SYSTEM_ID", sysid, 1);
 	setenv("UVM_VMM_SMC", "1", 1);
 	setenv("UVM_VMM_FRESH_MEMORY", env_or("FRESH_MEMORY", "1"), 1);
-	setenv("UVM_VMM_TRIM", env_or("TRIM", "1"), 1);
+	setenv("UVM_VMM_TRIM", env_or("TRIM", older != 0 ? "0" : "1"), 1);
 	setenv("UVM_VMM_DROP_CLASSES", env_or("UVM_VMM_DROP_CLASSES", "IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*"), 1);
-	setenv("UVM_VMM_PAGE_CHUNK", env_or("UVM_VMM_PAGE_CHUNK", "1"), 1);
+	setenv("UVM_VMM_PAGE_CHUNK", env_or("UVM_VMM_PAGE_CHUNK", older != 0 ? "" : "1"), 1);
 	snprintf(kexts, sizeof(kexts), "%s/kexts.txt", here);
 	if (access(kexts, R_OK) != 0)
 		snprintf(kexts, sizeof(kexts), "%s/../kernel/sets/product.txt", here);
+	/* A base whose library cache is signed in two parts (image.json "cache_hashes": "later", hostbase.sh) needs the kernel's check off. */
+	const char *later = "0", *jsons[] = {path, "image.json"};
+	snprintf(path, sizeof(path), "%s/image.json", src);
+	for (int i = 0; i < 2; i++) {
+		static char json[16384];
+		int fd = open(jsons[i], O_RDONLY);
+		ssize_t got = fd < 0 ? 0 : read(fd, json, sizeof(json) - 1);
+
+		if (fd >= 0)
+			close(fd);
+		json[got > 0 ? got : 0] = '\0';
+		if (strstr(json, "\"cache_hashes\": \"later\"") != NULL && strstr(json, "\"macOS\": \"10.") == NULL)
+			later = "1";
+	}
+	setenv("UVM_VMM_CACHE_LATER", env_or("UVM_VMM_CACHE_LATER", later), 1);
 	const char *product[][2] = {
 		{"UVM_VMM_KEXTS", kexts}, {"UVM_VMM_LINKEDIT", "0"}, {"UVM_VMM_LOWMEM", "512"},
 		{"UVM_VMM_SET", "vm_page_bucket_count=131072,preheat_min_bytes=32768:262144"}, {"UVM_VMM_FAST_IPI", "1"},
 		{"UVM_VMM_READ_NOW", "128"}, {"UVM_VMM_READY", ""},
 		{"UVM_VMM_CLOCK_LATER", "1"}, {"UVM_VMM_KEEP_KLD", "1"}, {"UVM_VMM_FRESH_PANIC", "1"}, {"UVM_VMM_WHOLE_NEST", "1"}, {"UVM_VMM_PAGES_LATER", "5000"}, {"UVM_VMM_PAGES_PRIORITY", "20"},
+		{"UVM_VMM_NOT_LOADED", secure != NULL && strcmp(secure, "1") == 0 ? "" : "com.apple.nke.applicationfirewall"},
 	};
 	for (size_t i = 0; i < sizeof(product) / sizeof(product[0]); i++) {
-		const char *v = env_or(product[i][0], product[i][1]);
+		const char *v = env_or(product[i][0], older != 0 && strcmp(product[i][0], "UVM_VMM_NOT_LOADED") != 0 ? "" : product[i][1]);
 
 		if (*v == '\0')
 			unsetenv(product[i][0]);
@@ -307,13 +401,15 @@ main(int argc, char **argv)
 	args[n++] = "-c"; args[n++] = cpus;
 	args[n++] = "-m"; args[n++] = (char *)env_or("MEM", "4G");
 	args[n++] = "-s"; args[n++] = "0:0,hostbridge";
-	static char diskarg[1400];
+	static char diskarg[1400], netarg[32], linearg[1300];
 	struct stat writes;
 	int written = stat("disk.writes", &writes) == 0 && writes.st_size > 0;
-	snprintf(diskarg, sizeof(diskarg), "3,%s,%s,writes=disk.writes", env_or("DISKDEV", "virtio-blk"), disk);
+	const char *diskdev = env_or("DISKDEV", older != 0 ? "ahci-hd" : "virtio-blk");
+	snprintf(diskarg, sizeof(diskarg), "3,%s,%s,writes=disk.writes", diskdev, disk);
 	args[n++] = "-s"; args[n++] = diskarg;
 	if (net != NULL && *net != '\0') {
-		args[n++] = "-s"; args[n++] = "6,virtio-net";
+		snprintf(netarg, sizeof(netarg), "6,%s", env_or("NETDEV", older != 0 ? "e1000" : "virtio-net"));
+		args[n++] = "-s"; args[n++] = netarg;
 	}
 	static char disks[4096], diskargs[16][1300];
 	int slot = 8, d = 0;
@@ -331,10 +427,18 @@ main(int argc, char **argv)
 			return (2);
 		}
 		chdir(vmdir);
-		snprintf(diskargs[d], sizeof(diskargs[d]), "%d,virtio-blk,%s%s", slot++, real, ro != NULL ? ",ro" : "");
+		snprintf(diskargs[d], sizeof(diskargs[d]), "%d,%s,%s%s", slot++, older != 0 ? diskdev : "virtio-blk", real, ro != NULL ? ",ro" : "");
 		args[n++] = "-s"; args[n++] = diskargs[d++];
 	}
-	if (strcmp(env_or("VSOCK", "1"), "1") == 0) {
+	if (older != 0) {
+		mkdir("vsock", 0755);
+		if (line_make("vsock") != 0) {
+			perror("uvm-start: vsock/line.img");
+			return (2);
+		}
+		snprintf(linearg, sizeof(linearg), "5,ahci-hd,%s/vsock/line.img", vmdir);
+		args[n++] = "-s"; args[n++] = linearg;
+	} else if (strcmp(env_or("VSOCK", "1"), "1") == 0) {
 		mkdir("vsock", 0755);
 		snprintf(vsock, sizeof(vsock), "7,virtio-sock,guest_cid=3,path=%s/vsock", vmdir);
 		args[n++] = "-s"; args[n++] = vsock;
@@ -342,6 +446,10 @@ main(int argc, char **argv)
 	static char shares[16384], shareargs[7][2200], ports[8192];
 
 	snprintf(shares, sizeof(shares), "%s", env_or("SHARES", ""));
+	if (older != 0 && *shares != '\0') {
+		fprintf(stderr, "uvm-start: macOS 10.%d has no driver for shared folders\n", older);
+		return (2);
+	}
 	d = 0;
 	for (char *tok = strtok(shares, "\n"); tok != NULL; tok = strtok(NULL, "\n"), d++) {
 		char real[1024], *folder = strchr(tok, '='), *ro = strrchr(tok, ':');
@@ -366,6 +474,10 @@ main(int argc, char **argv)
 		args[n++] = "-s"; args[n++] = shareargs[d];
 	}
 	snprintf(ports, sizeof(ports), "%s", env_or("PORTS", ""));
+	if (older != 0 && *ports != '\0') {
+		fprintf(stderr, "uvm-start: ports can't be published from macOS 10.%d, which has no vsock\n", older);
+		return (2);
+	}
 	for (char *tok = strtok(ports, ", "); tok != NULL; tok = strtok(NULL, ", ")) {
 		if (n > 580) {
 			fprintf(stderr, "uvm-start: too many ports\n");
@@ -378,9 +490,9 @@ main(int argc, char **argv)
 	    getenv("UVM_VMM_LINKEDIT") == NULL ? " keepsyms=1" : "");
 	const char *bootargs = getenv("BOOT_ARGS"), *more = getenv("MORE_BOOT_ARGS");
 	if (bootargs == NULL)
-		bootargs = atoi(cpus) <= 1 ? "serial=0" : fast;
-	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s%s%s", vmdir, uuid, bootargs,
-	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "", secure_base ? " uvm.launchd=1" : "", written ? " uvm.check=1" : "");
+		bootargs = older != 0 ? "serial=0 keepsyms=1" : atoi(cpus) <= 1 ? "serial=0" : fast;
+	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s%s%s%s", vmdir, uuid, bootargs,
+	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "", secure_base ? " uvm.launchd=1" : "", older != 0 ? " uvm.line=disk" : "", written ? " uvm.check=1" : "");
 	args[n++] = "-f"; args[n++] = kcarg;
 	args[n] = NULL;
 
@@ -392,6 +504,8 @@ main(int argc, char **argv)
 
 		if (pid < 0)
 			fallback(argv);
+		if (pid > 0 && older != 0)
+			serve_line(pid, efd, events == NULL);
 		if (pid > 0 && events != NULL)
 			return (supervise(pid, efd, sysid));
 		if (pid > 0) {
@@ -410,6 +524,8 @@ main(int argc, char **argv)
 			dup2(fd, 1);
 		if ((fd = open("vmm.err", O_WRONLY | O_CREAT | O_TRUNC, 0644)) >= 0)
 			dup2(fd, 2);
+	} else if (older != 0) {
+		serve_line(getpid(), -1, 1);
 	}
 	if (strcmp(args[0], "sudo") == 0)
 		execvp("sudo", args);

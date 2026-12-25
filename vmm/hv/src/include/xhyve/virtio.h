@@ -332,6 +332,7 @@ struct vqueue_info;
 #define	VIRTIO_USE_MSIX		0x01
 #define	VIRTIO_EVENT_IDX	0x02	/* use the event-index values */
 #define	VIRTIO_BROKED		0x08	/* ??? */
+#define	VIRTIO_CFG_AT_20	0x10	/* drivers may read the 4 bytes at 24 first, vi_config_at() */
 
 struct virtio_softc {
 	struct virtio_consts *vs_vc; /* constants (see below) */
@@ -344,6 +345,9 @@ struct virtio_softc {
 	uint8_t vs_status; /* value from last status write */
 	uint8_t vs_isr; /* ISR flags, if not MSI-X */
 	uint16_t vs_msix_cfg_idx; /* MSI-X vector for config event */
+	uint8_t vs_cfg_at; /* where this driver looks for the device's own registers, 0: not known yet */
+	uint16_t vs_logged;
+	uint8_t vs_cfg_read; /* the driver has used them since the last reset */
 };
 
 #define	VS_LOCK(vs) \
@@ -419,6 +423,7 @@ struct vqueue_info {
 	uint16_t vq_msix_idx;
 	/* PFN of virt queue (not shifted!) */
 	uint32_t vq_pfn;
+	uint32_t vq_kicks;	/* how often the guest announced work */
 	/* descriptor array */
 	volatile struct virtio_desc *vq_desc;
 	/* the "avail" ring */
@@ -508,6 +513,8 @@ void vi_softc_linkup(struct virtio_softc *vs, struct virtio_consts *vc,
 	void *dev_softc, struct pci_devinst *pi, struct vqueue_info *queues);
 int vi_intr_init(struct virtio_softc *vs, int barnum, int use_msix);
 void vi_reset_dev(struct virtio_softc *);
+/* With UVM_VMM_VIRTIO_LOG=1: the state of every device's queues, for the end of a VM. */
+void vi_report(void);
 void vi_set_io_bar(struct virtio_softc *, int);
 int vq_getchain(struct vqueue_info *vq, uint16_t *pidx, struct iovec *iov,
 	int n_iov, uint16_t *flags);

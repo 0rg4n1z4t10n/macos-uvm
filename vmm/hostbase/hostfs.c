@@ -5,12 +5,13 @@
  *                                 folders, names and sizes, and says which host file each block is in.
  *                                 uvm-vmm reads it as a disk (block_if.c).
  *   hostfs image SPEC OUT.img     the same disk with the contents copied in, for any Mac
- *   hostfs copy  IN.map OUT.img   the second from the first
+ *   hostfs copy  IN.map OUT.img [SHA256SUMS]   the second from the first, and the hashes of the files it took
+ *   hostfs sums  IN.map SHA256SUMS   only those hashes
  *   hostfs list  IN.map           the host files a map refers to
  *
  * SPEC is a list of lines with fields separated by tabs; a later line replaces what an earlier one made:
  *   volume NAME
- *   free MEGABYTES                    empty space, for a guest that makes the volume writable
+ *   room MEGABYTES                    free space, for a guest that writes to the volume; takes none in the file
  *   tree HOST_FOLDER GUEST_FOLDER [all]  everything below, on the same volume, that everyone may read,
  *                                     or with "all" that we may
  *   file HOST_FILE GUEST_FILE [MODE]  owned by root
@@ -18,6 +19,10 @@
  *   dir GUEST_FOLDER [MODE]
  *   link GUEST_FILE TARGET
  *   drop GUEST_PATH
+ *   skip HOST_FOLDER                  trees taken from here on leave it out (a firmlink, which leads to another volume)
+ *   system                            what is there now makes "system", the hash of what macOS gave (names, modes, owners, sizes), whatever follows;
+ *                                     without this line, all that isn't ours at the end
+ *   ours                              from here on a map holds the contents of files up to 8 MB itself
  *   owner root                        from here on everything taken belongs to root, for a source mounted without owners
  *
  * The disk has one HFS+ volume, which macOS's kernel can start from and which is simple enough to be
@@ -37,6 +42,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#ifdef __APPLE__
+#include <sys/mount.h>
+#else
+#include <sys/vfs.h>
+#endif
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -62,13 +72,14 @@ struct item {
 	uint64_t size, mtime, inode, host_size, tail_at, page_at;
 	uint32_t id, uid, gid, block, children;
 	mode_t mode;
-	bool restricted;
+	bool restricted, ours;
 };
 
 static char volume[256] = "uvm";
+static uint32_t room;           /* in blocks */
 static struct item *root;
 static bool all_root;
-static uint32_t free_blocks;
+static bool ours;               /* what the spec adds from now on is ours, not macOS's */
 static bool changed_cache;      /* an image with changed code of Apple's says so, in /usr/local/uvm/changed and in what's printed */
 static uint64_t skipped_private, skipped_names, nfiles, nfolders, nlinks;
 
@@ -106,6 +117,7 @@ static struct item *add(struct item *dir, const char *name, size_t len, mode_t m
 	i->name = need(strndup(name, len));
 	i->parent = dir;
 	i->mode = mode;
+	i->ours = ours;
 	i->next = dir->child;
 	dir->child = i;
 	return i;
@@ -162,13 +174,49 @@ static void take_stat(struct item *i, const struct stat *st)
 	i->size = i->host_size = S_ISREG(st->st_mode) ? (uint64_t)st->st_size : 0;
 }
 
-/* In a folder that was empty before, no name has to be looked up, which makes a large one fast. */
-static void take_tree(struct item *dir, const char *host, dev_t dev, bool all)
+/* Folders are read by several threads, each one by one thread, which alone touches the items in it. Most of the time goes to
+ * waiting for the disk: a whole macOS has 158,000 folders. HOSTFS_WALKERS=N asks for another number. */
+#define WALKERS 32
+struct job {
+	struct job *next;
+	struct item *dir;
+	char *host;
+};
+static struct {
+	struct job *first;
+	uint64_t open;
+	dev_t dev;
+	struct statfs volume;
+	bool all;
+	pthread_mutex_t lock;
+	pthread_cond_t more;
+} walk = {.lock = PTHREAD_MUTEX_INITIALIZER, .more = PTHREAD_COND_INITIALIZER};
+static char **skips;        /* host folders not to go into: those of the system volume that lead to the Data volume */
+static size_t nskips;
+
+static void add_job(struct item *dir, char *host)
+{
+	struct job *j = need(malloc(sizeof *j));
+	*j = (struct job){walk.first, dir, host};
+	walk.first = j;
+	walk.open++;
+}
+
+/* In a folder that was empty before, no name has to be looked up, which makes a large one fast. A Mac's Data volume has the
+ * same st_dev as its system volume, but not the same f_fsid. */
+static void take_folder(struct item *dir, const char *host)
 {
 	DIR *d = opendir(host);
 	bool fresh = dir->child == NULL;
+	struct item *folders = NULL;
+	struct statfs volume_of;
+	uint64_t private = 0, names = 0;
 	if (d == NULL) {
-		skipped_private++;
+		__atomic_add_fetch(&skipped_private, 1, __ATOMIC_RELAXED);
+		return;
+	}
+	if (fstatfs(dirfd(d), &volume_of) < 0 || memcmp(&volume_of.f_fsid, &walk.volume.f_fsid, sizeof volume_of.f_fsid)) {
+		closedir(d);
 		return;
 	}
 	for (struct dirent *e; (e = readdir(d));) {
@@ -176,14 +224,23 @@ static void take_tree(struct item *dir, const char *host, dev_t dev, bool all)
 		if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..") || fstatat(dirfd(d), e->d_name, &st, AT_SYMLINK_NOFOLLOW) < 0)
 			continue;
 		if (!plain(e->d_name)) {
-			skipped_names++;
+			names++;
 			continue;
 		}
-		if (st.st_dev != dev || !(S_ISDIR(st.st_mode) || S_ISREG(st.st_mode) || S_ISLNK(st.st_mode)))
+		if (st.st_dev != walk.dev || !(S_ISDIR(st.st_mode) || S_ISREG(st.st_mode) || S_ISLNK(st.st_mode)))
 			continue;
-		if (!S_ISLNK(st.st_mode) && (all ? faccessat(dirfd(d), e->d_name, R_OK, 0) < 0
+		if (!S_ISLNK(st.st_mode) && (walk.all ? faccessat(dirfd(d), e->d_name, R_OK, 0) < 0
 		    : (~st.st_mode & (S_ISDIR(st.st_mode) ? 0005 : 0004)) != 0)) {
-			skipped_private++;
+			private++;
+			continue;
+		}
+		size_t len = strlen(host) + strlen(e->d_name) + 2, skip = 0;
+		char *path = need(malloc(len));
+		snprintf(path, len, "%s/%s", !strcmp(host, "/") ? "" : host, e->d_name);
+		while (S_ISDIR(st.st_mode) && skip < nskips && strcmp(path, skips[skip]))
+			skip++;
+		if (S_ISDIR(st.st_mode) && skip < nskips) {
+			free(path);
 			continue;
 		}
 		struct item *i = fresh ? NULL : find(dir, e->d_name, strlen(e->d_name));
@@ -200,77 +257,170 @@ static void take_tree(struct item *dir, const char *host, dev_t dev, bool all)
 			if (n < 0)
 				die("%s/%s: %s", host, e->d_name, strerror(errno));
 			i->target = need(strndup(target, (size_t)n));
-			continue;
-		}
-		size_t len = strlen(host) + strlen(e->d_name) + 2;
-		char *path = need(malloc(len));
-		snprintf(path, len, "%s/%s", !strcmp(host, "/") ? "" : host, e->d_name);
-		if (S_ISDIR(st.st_mode)) {
-			take_tree(i, path, dev, all);
 			free(path);
 		} else
 			i->host = path;
+		if (S_ISDIR(st.st_mode))
+			folders = i;
 	}
 	closedir(d);
+	__atomic_add_fetch(&skipped_private, private, __ATOMIC_RELAXED);
+	__atomic_add_fetch(&skipped_names, names, __ATOMIC_RELAXED);
+	if (!folders)
+		return;
+	pthread_mutex_lock(&walk.lock);
+	for (struct item *i = dir->child; i; i = i->next)
+		if (S_ISDIR(i->mode) && i->host) {
+			add_job(i, i->host);
+			i->host = NULL;
+		}
+	pthread_cond_broadcast(&walk.more);
+	pthread_mutex_unlock(&walk.lock);
+}
+
+static void *walker(void *arg)
+{
+	pthread_mutex_lock(&walk.lock);
+	while (walk.open) {
+		struct job *j = walk.first;
+		if (!j) {
+			pthread_cond_wait(&walk.more, &walk.lock);
+			continue;
+		}
+		walk.first = j->next;
+		pthread_mutex_unlock(&walk.lock);
+		take_folder(j->dir, j->host);
+		free(j->host);
+		free(j);
+		pthread_mutex_lock(&walk.lock);
+		if (--walk.open == 0)
+			pthread_cond_broadcast(&walk.more);
+	}
+	pthread_mutex_unlock(&walk.lock);
+	return arg;
+}
+
+static void take_tree(struct item *dir, const char *host, dev_t dev, bool all)
+{
+	pthread_t threads[WALKERS];
+	const char *want = getenv("HOSTFS_WALKERS");
+	int n = want ? atoi(want) : WALKERS;
+	n = n < 1 ? 1 : n > WALKERS ? WALKERS : n;
+	walk.dev = dev;
+	if (statfs(host, &walk.volume) < 0)
+		die("%s: %s", host, strerror(errno));
+	walk.all = all;
+	add_job(dir, need(strdup(host)));
+	for (int i = 0; i < n; i++)
+		if (pthread_create(&threads[i], NULL, walker, NULL))
+			die("no thread to read folders with");
+	for (int i = 0; i < n; i++)
+		pthread_join(threads[i], NULL);
 }
 
 /* SHA-256 (FIPS 180-4) */
+#ifdef __APPLE__
+#include <CommonCrypto/CommonDigest.h>
+typedef CC_SHA256_CTX sha;
+static void sha_begin(sha *s) { CC_SHA256_Init(s); }
+static void sha_add(sha *s, const uint8_t *data, size_t len) { CC_SHA256_Update(s, data, (CC_LONG)len); }
+static void sha_end(sha *s, uint8_t hash[32]) { CC_SHA256_Final(hash, s); }
+#else
+typedef struct {
+	uint32_t h[8];
+	uint64_t len;
+	uint8_t block[64];
+} sha;
+
+static uint32_t sha_k[64], sha_first[8];
+
+/* The first 32 bits of the fractions of the primes' cube and square roots. */
+__attribute__((constructor)) static void sha_constants(void)
+{
+	for (uint32_t n = 0, p = 2; n < 64; p++) {
+		bool prime = true;
+		for (uint32_t d = 2; d * d <= p; d++)
+			prime &= p % d != 0;
+		if (!prime)
+			continue;
+		for (int root = 3; root >= 2; root--) {
+			unsigned __int128 low = 0, high = (unsigned __int128)1 << 40;
+			while (high - low > 1) {
+				unsigned __int128 mid = (low + high) / 2;
+				bool under = root == 3 ? mid * mid <= (((unsigned __int128)p << 96) - 1) / mid : mid * mid <= (unsigned __int128)p << 64;
+				*(under ? &low : &high) = mid;
+			}
+			if (root == 3)
+				sha_k[n] = (uint32_t)low;
+			else if (n < 8)
+				sha_first[n] = (uint32_t)low;
+		}
+		n++;
+	}
+}
+
+static void sha_block(uint32_t h[8], const uint8_t *block)
+{
+	uint32_t w[64], v[8];
+	for (int i = 0; i < 16; i++)
+		w[i] = (uint32_t)block[4 * i] << 24 | (uint32_t)block[4 * i + 1] << 16 | (uint32_t)block[4 * i + 2] << 8 | block[4 * i + 3];
+#define ROR(x, n) ((x) >> (n) | (x) << (32 - (n)))
+	for (int i = 16; i < 64; i++)
+		w[i] = w[i - 16] + w[i - 7] + (ROR(w[i - 15], 7) ^ ROR(w[i - 15], 18) ^ w[i - 15] >> 3) +
+		    (ROR(w[i - 2], 17) ^ ROR(w[i - 2], 19) ^ w[i - 2] >> 10);
+	memcpy(v, h, sizeof v);
+	for (int i = 0; i < 64; i++) {
+		uint32_t a = v[7] + (ROR(v[4], 6) ^ ROR(v[4], 11) ^ ROR(v[4], 25)) + ((v[4] & v[5]) ^ (~v[4] & v[6])) + sha_k[i] + w[i];
+		uint32_t b = (ROR(v[0], 2) ^ ROR(v[0], 13) ^ ROR(v[0], 22)) + ((v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]));
+		memmove(v + 1, v, 7 * sizeof *v);
+		v[4] += a;
+		v[0] = a + b;
+	}
+	for (int i = 0; i < 8; i++)
+		h[i] += v[i];
+}
+
+static void sha_begin(sha *s)
+{
+	*s = (sha){0};
+	memcpy(s->h, sha_first, sizeof s->h);
+}
+
+static void sha_add(sha *s, const uint8_t *data, size_t len)
+{
+	for (size_t n; len; data += n, len -= n, s->len += n) {
+		size_t have = s->len % 64;
+		if (!have && len >= 64) {
+			sha_block(s->h, data);
+			n = 64;
+			continue;
+		}
+		n = len < 64 - have ? len : 64 - have;
+		memcpy(s->block + have, data, n);
+		if (have + n == 64)
+			sha_block(s->h, s->block);
+	}
+}
+
+static void sha_end(sha *s, uint8_t hash[32])
+{
+	uint64_t bits = s->len * 8;
+	uint8_t end[72] = {0x80};
+	size_t pad = 1 + (119 - s->len % 64) % 64;
+	for (int i = 0; i < 8; i++)
+		end[pad + (size_t)i] = (uint8_t)(bits >> (56 - 8 * i));
+	sha_add(s, end, pad + 8);
+	for (int i = 0; i < 32; i++)
+		hash[i] = (uint8_t)(s->h[i / 4] >> (24 - 8 * (i % 4)));
+}
+#endif
+
 static void sha256(const uint8_t *data, size_t len, uint8_t out_hash[32])
 {
-	static uint32_t k[64], first[8];
-	uint32_t h[8];
-	if (!k[0])
-		for (uint32_t n = 0, p = 2; n < 64; p++) {
-			bool prime = true;
-			for (uint32_t d = 2; d * d <= p; d++)
-				prime &= p % d != 0;
-			if (!prime)
-				continue;
-			/* The first 32 bits of the fractions of the primes' cube and square roots. */
-			for (int root = 3; root >= 2; root--) {
-				unsigned __int128 low = 0, high = (unsigned __int128)1 << 40;
-				while (high - low > 1) {
-					unsigned __int128 mid = (low + high) / 2;
-					bool under = root == 3 ? mid * mid <= (((unsigned __int128)p << 96) - 1) / mid : mid * mid <= (unsigned __int128)p << 64;
-					*(under ? &low : &high) = mid;
-				}
-				if (root == 3)
-					k[n] = (uint32_t)low;
-				else if (n < 8)
-					first[n] = (uint32_t)low;
-			}
-			n++;
-		}
-	memcpy(h, first, sizeof h);
-	for (size_t at = 0, end = (len + 8) / 64 * 64 + 64; at < end; at += 64) {
-		uint8_t block[64] = {0};
-		uint32_t w[64], v[8];
-		if (at < len)
-			memcpy(block, data + at, len - at < 64 ? len - at : 64);
-		if (len >= at && len - at < 64)
-			block[len - at] = 0x80;
-		if (at + 64 == end)
-			for (int i = 0; i < 8; i++)
-				block[56 + i] = (uint8_t)((uint64_t)len * 8 >> (56 - 8 * i));
-		for (int i = 0; i < 16; i++)
-			w[i] = (uint32_t)block[4 * i] << 24 | (uint32_t)block[4 * i + 1] << 16 | (uint32_t)block[4 * i + 2] << 8 | block[4 * i + 3];
-#define ROR(x, n) ((x) >> (n) | (x) << (32 - (n)))
-		for (int i = 16; i < 64; i++)
-			w[i] = w[i - 16] + w[i - 7] + (ROR(w[i - 15], 7) ^ ROR(w[i - 15], 18) ^ w[i - 15] >> 3) +
-			    (ROR(w[i - 2], 17) ^ ROR(w[i - 2], 19) ^ w[i - 2] >> 10);
-		memcpy(v, h, sizeof v);
-		for (int i = 0; i < 64; i++) {
-			uint32_t a = v[7] + (ROR(v[4], 6) ^ ROR(v[4], 11) ^ ROR(v[4], 25)) + ((v[4] & v[5]) ^ (~v[4] & v[6])) + k[i] + w[i];
-			uint32_t b = (ROR(v[0], 2) ^ ROR(v[0], 13) ^ ROR(v[0], 22)) + ((v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]));
-			memmove(v + 1, v, 7 * sizeof *v);
-			v[4] += a;
-			v[0] = a + b;
-		}
-		for (int i = 0; i < 8; i++)
-			h[i] += v[i];
-	}
-	for (int i = 0; i < 32; i++)
-		out_hash[i] = (uint8_t)(h[i / 4] >> (24 - 8 * (i % 4)));
+	sha s;
+	sha_begin(&s);
+	sha_add(&s, data, len);
+	sha_end(&s, out_hash);
 }
 
 static uint32_t get32(const uint8_t *p)
@@ -545,6 +695,63 @@ end:
 	return done;
 }
 
+/* Ours are few and small, and may be gone or another version when the disk is used. */
+#define OWN_MAX (8u << 20)
+static void keep_contents(struct item *i, const char *path)
+{
+	int fd = open(path, O_RDONLY);
+	i->tail = need(malloc(i->size + 1));
+	if (fd < 0 || !read_at(fd, i->tail, i->size, 0))
+		die("%s can't be read", path);
+	close(fd);
+}
+
+static int by_bytes(const void *a, const void *b)
+{
+	return strcmp((*(struct item *const *)a)->name, (*(struct item *const *)b)->name);
+}
+
+/* What macOS gave the disk, whatever we add: every Mac with the same system volume gets the same value. Times are left out, as they say nothing
+ * about a file, and the order in which a folder's names are read too. */
+static uint8_t macos_id[32];
+static bool macos_known;
+
+static void host_identity(const struct item *dir, sha *s)
+{
+	size_t n = 0, k = 0;
+	const struct item **list;
+	for (const struct item *i = dir->child; i; i = i->next)
+		n += !i->ours;
+	list = need(malloc((n + 1) * sizeof *list));
+	for (const struct item *i = dir->child; i; i = i->next)
+		if (!i->ours)
+			list[k++] = i;
+	qsort(list, n, sizeof *list, by_bytes);
+	for (k = 0; k < n; k++) {
+		const struct item *i = list[k];
+		uint64_t facts[] = {i->mode, i->uid, i->gid, i->host_size, i->restricted, strlen(i->name)};
+		sha_add(s, (const uint8_t *)facts, sizeof facts);
+		sha_add(s, (const uint8_t *)i->name, strlen(i->name));
+		if (i->target)
+			sha_add(s, (const uint8_t *)i->target, strlen(i->target) + 1);
+		if (S_ISDIR(i->mode))
+			host_identity(i, s);
+	}
+	free(list);
+	sha_add(s, (const uint8_t *)"..", 3);
+}
+
+static void know_macos(void)
+{
+	sha s;
+	if (macos_known)
+		return;
+	sha_begin(&s);
+	host_identity(root, &s);
+	sha_end(&s, macos_id);
+	macos_known = true;
+}
+
 static void read_spec(const char *path)
 {
 	FILE *f = fopen(path, "r");
@@ -565,12 +772,23 @@ static void read_spec(const char *path)
 			field[i] = strsep(&rest, "\t");
 		const char *what = field[0], *a = field[1], *b = field[2];
 		mode_t mode = (mode_t)strtoul(field[3] ? field[3] : !strcmp(what, "dir") && b ? b : "0", NULL, 8);
+		if (!strcmp(what, "ours")) {
+			ours = true;
+			continue;
+		}
+		if (!strcmp(what, "system")) {
+			know_macos();
+			continue;
+		}
 		if (!a || ((!strcmp(what, "tree") || !strcmp(what, "cache") || !strcmp(what, "file") || !strcmp(what, "link")) && !b))
 			die("%s:%d: a field is missing", path, number);
-		if (!strcmp(what, "free"))
-			free_blocks = (uint32_t)(strtoul(a, NULL, 10) % (1u << 20)) * (1048576 / BLOCK);
-		else if (!strcmp(what, "volume"))
+		if (!strcmp(what, "skip")) {
+			skips = need(realloc(skips, (nskips + 1) * sizeof *skips));
+			skips[nskips++] = need(strdup(a));
+		} else if (!strcmp(what, "volume"))
 			snprintf(volume, sizeof volume, "%s", a);
+		else if (!strcmp(what, "room"))
+			room = (uint32_t)strtoul(a, NULL, 10) * ((1u << 20) / BLOCK);
 		else if (!strcmp(what, "tree") || !strcmp(what, "cache")) {
 			if (stat(a, &st) < 0 || !S_ISDIR(st.st_mode))
 				die("%s:%d: no folder %s", path, number, a);
@@ -589,7 +807,10 @@ static void read_spec(const char *path)
 			i->uid = i->gid = 0;
 			if (mode)
 				i->mode = S_IFREG | mode;
-			i->host = need(realpath(a, NULL));
+			if (ours && i->size <= OWN_MAX)
+				keep_contents(i, a);
+			else
+				i->host = need(realpath(a, NULL));
 		} else if (!strcmp(what, "dir"))
 			at_path(a, S_IFDIR | 0755)->mode = S_IFDIR | (mode ? mode : 0755);
 		else if (!strcmp(what, "link"))
@@ -679,12 +900,16 @@ static uint32_t name_file(const char *path, uint64_t size, uint64_t mtime, uint6
 	return (uint32_t)out.nfiles;
 }
 
-static void copy_file(const char *path, uint64_t size, uint64_t mtime, uint64_t from, uint64_t len, uint64_t disk)
+/* With HASH, the file's own; with DISK as NOWHERE nothing is written. */
+#define NOWHERE UINT64_MAX
+static void copy_file(const char *path, uint64_t size, uint64_t mtime, uint64_t from, uint64_t len, uint64_t disk, uint8_t *hash)
 {
 	static _Thread_local char *buf;
 	const size_t room = 1 << 20;
 	struct stat st;
+	sha sum;
 	int fd = open(path, O_RDONLY);
+	sha_begin(&sum);
 	buf = buf ? buf : need(malloc(room));
 	if (fd < 0 || fstat(fd, &st) < 0)
 		die("%s: %s", path, strerror(errno));
@@ -694,9 +919,14 @@ static void copy_file(const char *path, uint64_t size, uint64_t mtime, uint64_t 
 		size_t n = len - at < room ? (size_t)(len - at) : room;
 		if (!read_at(fd, buf, n, from + at))
 			die("%s can't be read", path);
-		write_at(out.fd, buf, n, disk + at);
+		if (disk != NOWHERE)
+			write_at(out.fd, buf, n, disk + at);
+		if (hash)
+			sha_add(&sum, (uint8_t *)buf, n);
 		at += n;
 	}
+	if (hash)
+		sha_end(&sum, hash);
 	close(fd);
 }
 
@@ -707,7 +937,7 @@ static void put_theirs(uint64_t disk, const struct item *i, uint64_t from, uint6
 		return;
 	out.theirs += len;
 	if (out.copy)
-		copy_file(i->host, i->host_size, i->mtime, from, len, disk + from);
+		copy_file(i->host, i->host_size, i->mtime, from, len, disk + from, NULL);
 	else
 		add_run(disk + from, len, from, name_file(i->host, i->host_size, i->mtime, i->inode));
 }
@@ -929,7 +1159,7 @@ static bool append(uint8_t *node, uint32_t node_size, size_t *at, const struct b
 #endif
 static uint32_t spare_nodes(void)
 {
-	return free_blocks ? SPARE_NODES : 0;
+	return room ? SPARE_NODES : 0;
 }
 
 /* The first node, and those with the rest of the list of used nodes where it has no room for all of it. */
@@ -1213,24 +1443,24 @@ static void make_disk(void)
 	for (size_t i = 0; i < nrecords; i++)
 		newest = records[i].item->mtime > newest ? records[i].item->mtime : newest;
 	uint64_t hash = identity();
+	know_macos();
 
 	struct tree cat = catalog(), ext = {.node_size = BLOCK};
 	new_node(&ext, 1, 0, 0);
 	header_node(&ext, 0, 10, 2);
 	/* The tree of extended attributes, empty. macOS makes one, of up to 500 MB of zeros, when the volume becomes writable without it. */
 	struct tree attr = {.node_size = NODE};
-	uint32_t attr_nodes = free_blocks ? 16 : 0;
+	uint32_t attr_nodes = room ? 16 : 0;
 	if (attr_nodes) {
 		new_node(&attr, 1, 0, 0);
 		header_node(&attr, attr_nodes - 1, 266, 6);
 	}
 	uint32_t cat_at = used, cat_blocks = (cat.used + spare_nodes()) * (NODE / BLOCK);
 	uint32_t attr_at = cat_at + cat_blocks, attr_blocks = attr_nodes * (NODE / BLOCK);
-	uint32_t ext_at = attr_at + attr_blocks, map_at = ext_at + 1, total = map_at + 1, map_blocks, taken;
+	uint32_t ext_at = attr_at + attr_blocks, map_at = ext_at + 1, total = map_at + 1, map_blocks;
 	do
 		map_blocks = (total + 8 * BLOCK - 1) / (8 * BLOCK);
-	while (total != map_at + map_blocks + free_blocks + 1 && (total = map_at + map_blocks + free_blocks + 1));
-	taken = map_at + map_blocks;
+	while (total != map_at + map_blocks + room + 1 && (total = map_at + map_blocks + room + 1));
 
 	be16(&vh, 0x482b);
 	be16(&vh, 4);
@@ -1244,8 +1474,8 @@ static void make_disk(void)
 	be32(&vh, nfolders);
 	be32(&vh, BLOCK);
 	be32(&vh, total);
-	be32(&vh, free_blocks);
-	be32(&vh, free_blocks ? taken : 0);
+	be32(&vh, room);
+	be32(&vh, room ? map_at + map_blocks : 0);
 	be32(&vh, BLOCK);
 	be32(&vh, BLOCK);
 	be32(&vh, id);
@@ -1265,9 +1495,11 @@ static void make_disk(void)
 		put(volume_at + (uint64_t)attr_at * BLOCK, attr.nodes, NODE);
 	put(volume_at + (uint64_t)ext_at * BLOCK, ext.nodes, BLOCK);
 	bits = need(calloc(map_blocks, BLOCK));
-	for (uint32_t n = 0; n < total; n++)
-		if (n < taken || n == total - 1)
-			bits[n / 8] |= (uint8_t)(0x80 >> n % 8);
+	memset(bits, 0xff, total / 8);
+	if (total % 8)
+		bits[total / 8] = (uint8_t)(0xff00 >> total % 8);
+	for (uint32_t i = map_at + map_blocks; i < total - 1; i++)
+		bits[i / 8] &= (uint8_t)~(0x80 >> i % 8);
 	put(volume_at + (uint64_t)map_at * BLOCK, bits, (size_t)map_blocks * BLOCK);
 	put(volume_at + 1024, vh.p, vh.len);
 	put(volume_at + (uint64_t)total * BLOCK - 1024, vh.p, vh.len);
@@ -1279,12 +1511,15 @@ static void make_disk(void)
 
 	const uint8_t *p = part_id;
 	printf("{\"volume\": \"%02X%02X%02X%02X-%02X%02X-%02X%02X-%02X%02X-%02X%02X%02X%02X%02X%02X\", \"disk\": %llu, \"files\": %llu, "
-	    "\"folders\": %llu, \"links\": %llu, \"hostBytes\": %llu, \"ownBytes\": %llu, \"changed\": [%s], \"leftOut\": {\"private\": %llu, \"names\": %llu}}\n",
+	    "\"folders\": %llu, \"links\": %llu, \"hostBytes\": %llu, \"ownBytes\": %llu, \"changed\": [%s], \"leftOut\": {\"private\": %llu, \"names\": %llu}, \"system\": \"",
 	    p[3], p[2], p[1], p[0], p[5], p[4], p[7], p[6], p[8], p[9], p[10], p[11], p[12], p[13], p[14], p[15],
 	    (unsigned long long)disk_size, (unsigned long long)nfiles, (unsigned long long)nfolders, (unsigned long long)nlinks,
 	    (unsigned long long)out.theirs, (unsigned long long)out.own, changed_cache ? "\"libnetwork\"" : "",
 	    (unsigned long long)skipped_private,
 	    (unsigned long long)skipped_names);
+	for (int i = 0; i < 32; i++)
+		printf("%02x", macos_id[i]);
+	puts("\"}");
 }
 
 /* Reading a map again */
@@ -1317,12 +1552,15 @@ static struct map read_map(const char *path)
 	return m;
 }
 
-/* One thread unless HOSTFS_COPIERS says more: with eight and the hashes alongside, a base took ten minutes on GitHub's Macs, not one. */
+/* One thread unless HOSTFS_COPIERS says more: with eight and the hashes alongside, a base took ten minutes on GitHub's Macs, not one.
+ * Files copied whole are hashed on the way, so each is read once; those that come in parts are read again at the end. */
 #define COPIERS 8
 #define PIECE (16u << 20)
 static struct {
 	struct map m;
-	uint64_t run, at;
+	uint64_t run, at, file;
+	uint8_t (*hashes)[32];
+	bool *hashed;
 	pthread_mutex_t lock;
 } todo = {.lock = PTHREAD_MUTEX_INITIALIZER};
 
@@ -1347,38 +1585,98 @@ static void *copier(void *arg)
 			free(p);
 		} else {
 			const struct map_file *f = &m->files[r->file - 1];
-			copy_file(m->names + f->name, f->size, f->mtime, r->where + at, len, r->disk + at);
+			bool whole = todo.hashes && r->where + at == 0 && len == f->size;
+			copy_file(m->names + f->name, f->size, f->mtime, r->where + at, len, r->disk + at, whole ? todo.hashes[r->file - 1] : NULL);
+			if (whole)
+				todo.hashed[r->file - 1] = true;
 		}
 	}
 }
 
-static void copy_map(const char *path)
+static void *hasher(void *arg)
+{
+	const struct map *m = &todo.m;
+	for (;;) {
+		pthread_mutex_lock(&todo.lock);
+		uint64_t i = todo.file;
+		while (i < m->h.nfiles && todo.hashed[i])
+			i++;
+		todo.file = i + 1;
+		pthread_mutex_unlock(&todo.lock);
+		if (i >= m->h.nfiles)
+			return arg;
+		copy_file(m->names + m->files[i].name, m->files[i].size, m->files[i].mtime, 0, m->files[i].size, NOWHERE, todo.hashes[i]);
+	}
+}
+
+static void with_threads(void *(*work)(void *))
 {
 	pthread_t threads[COPIERS];
 	const char *want = getenv("HOSTFS_COPIERS");
 	int n = want ? atoi(want) : 1;
 	n = n < 1 ? 1 : n > COPIERS ? COPIERS : n;
-	todo.m = read_map(path);
 	for (int i = 0; i < n; i++)
-		if (pthread_create(&threads[i], NULL, copier, NULL))
+		if (pthread_create(&threads[i], NULL, work, NULL))
 			die("no thread to copy with");
 	for (int i = 0; i < n; i++)
 		pthread_join(threads[i], NULL);
-	finish(todo.m.h.disk);
+}
+
+static int by_path(const void *a, const void *b)
+{
+	const struct map *m = &todo.m;
+	return strcmp(m->names + m->files[*(const uint32_t *)a].name, m->names + m->files[*(const uint32_t *)b].name);
+}
+
+static void copy_map(const char *path, const char *sums)
+{
+	todo.m = read_map(path);
+	uint64_t n = todo.m.h.nfiles;
+	if (sums) {
+		todo.hashes = need(calloc(n + 1, sizeof *todo.hashes));
+		todo.hashed = need(calloc(n + 1, sizeof *todo.hashed));
+	}
+	if (out.copy) {
+		with_threads(copier);
+		finish(todo.m.h.disk);
+	}
+	if (!sums)
+		return;
+	with_threads(hasher);
+	uint32_t *order = need(malloc((n + 1) * sizeof *order));
+	for (uint32_t i = 0; i < n; i++)
+		order[i] = i;
+	qsort(order, n, sizeof *order, by_path);
+	FILE *f = fopen(sums, "w");
+	if (!f)
+		die("%s: %s", sums, strerror(errno));
+	for (uint64_t i = 0; i < n; i++) {
+		if (i && !by_path(&order[i - 1], &order[i]))
+			continue;
+		for (int k = 0; k < 32; k++)
+			fprintf(f, "%02x", todo.hashes[order[i]][k]);
+		fprintf(f, "  %s\n", todo.m.names + todo.m.files[order[i]].name);
+	}
+	if (fclose(f))
+		die("%s: %s", sums, strerror(errno));
 }
 
 int main(int argc, char **argv)
 {
 	const char *what = argc > 1 ? argv[1] : "";
-	bool make = argc == 4 && (!strcmp(what, "map") || !strcmp(what, "image")), copy = argc == 4 && !strcmp(what, "copy");
+	bool make = argc == 4 && (!strcmp(what, "map") || !strcmp(what, "image")), copy = (argc == 4 || argc == 5) && !strcmp(what, "copy");
 	if (argc == 3 && !strcmp(what, "list")) {
 		struct map m = read_map(argv[2]);
 		for (uint64_t i = 0; i < m.h.nfiles; i++)
 			printf("%llu\t%s\n", (unsigned long long)m.files[i].size, m.names + m.files[i].name);
 		return 0;
 	}
+	if (argc == 4 && !strcmp(what, "sums")) {
+		copy_map(argv[2], argv[3]);
+		return 0;
+	}
 	if (!make && !copy) {
-		fputs("usage: hostfs map SPEC OUT.map | image SPEC OUT.img | copy IN.map OUT.img | list IN.map\n", stderr);
+		fputs("usage: hostfs map SPEC OUT.map | image SPEC OUT.img | copy IN.map OUT.img [SHA256SUMS] | sums IN.map SHA256SUMS | list IN.map\n", stderr);
 		return 64;
 	}
 	char part[4096];
@@ -1388,7 +1686,7 @@ int main(int argc, char **argv)
 	if ((out.fd = open(part, O_RDWR | O_CREAT | O_TRUNC, 0600)) < 0)
 		die("%s: %s", part, strerror(errno));
 	if (copy)
-		copy_map(argv[2]);
+		copy_map(argv[2], argv[4]);
 	else {
 		root = need(calloc(1, sizeof *root));
 		root->mode = S_IFDIR | 0755;

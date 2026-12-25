@@ -61,7 +61,7 @@
 
 /* Capability bits */
 #define	VTBLK_F_SEG_MAX		(1 << 2)	/* Maximum request segments */
-#define	VTBLK_F_RO		(1 << 5)	/* Writes fail */
+#define	VTBLK_F_RO		(1 << 5)	/* Read-only disk */
 #define	VTBLK_F_BLK_SIZE	(1 << 6)	/* cfg block size valid */
 #define	VTBLK_F_FLUSH		(1 << 9)	/* Cache flush support */
 #define	VTBLK_F_TOPOLOGY	(1 << 10)	/* Optimal I/O alignment */
@@ -445,7 +445,6 @@ pci_vtblk_init(struct pci_devinst *pi, char *opts)
 		/* Don't tell the guest we can discard if the backing device doesn't support it */
 		vi_consts->vc_hv_caps &= ~(uint64_t)VTBLK_F_DISCARD;
 	}
-
 	if (blockif_is_ro(bctxt))
 		vi_consts->vc_hv_caps |= VTBLK_F_RO;
 

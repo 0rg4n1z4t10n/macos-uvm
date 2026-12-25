@@ -116,7 +116,7 @@ void agent_log(const char *fmt, ...)
 uint64_t now_ns(void)
 {
 #ifdef __APPLE__
-	return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+	return uptime_ns();
 #else
 	struct timespec ts;
 	clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -246,26 +246,19 @@ static int connect_host(const char *to)
 		v.len = sizeof(v);
 #endif
 	}
-	int fd = socket(a->sa_family, SOCK_STREAM, 0), err = 0;
+	int fd = socket(a->sa_family, SOCK_STREAM, 0);
 	if (fd < 0)
 		return -1;
 	set_cloexec(fd);
-	/* A blocking connect never returns if the host doesn't answer. */
-	set_flag(fd, 1);
+	/* A blocking connect that gives up: up to macOS 14 the kernel forgets a vsock connection that connect() leaves in progress. */
+	struct timeval t = { READY_WAIT_MS / 1000, READY_WAIT_MS % 1000 * 1000 };
+	setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &t, sizeof(t));
 	if (connect(fd, a, len)) {
-		struct pollfd p = { fd, POLLOUT, 0 };
-		socklen_t n = sizeof(err);
-		if (errno != EINPROGRESS && errno != EWOULDBLOCK)
-			err = errno;
-		if (!err && (poll(&p, 1, READY_WAIT_MS) != 1 || getsockopt(fd, SOL_SOCKET, SO_ERROR, &err, &n)))
-			err = ETIMEDOUT;
-	}
-	if (err) {
+		int err = errno;
 		close(fd);
 		errno = err;
 		return -1;
 	}
-	set_flag(fd, 0);
 	return fd;
 }
 
@@ -298,13 +291,14 @@ void shutdown_serve(struct conn *c)
 	agent_log("shutdown requested by the host");
 	sync();
 #ifdef __APPLE__
-	/* shutdown(8) works through launchd. */
+	/* shutdown(8) works through launchd, and hangs where our own process 1 is in launchd's place. */
 	if (bootstrap_port != MACH_PORT_NULL && !access("/sbin/shutdown", X_OK)) {
 		if (!fork()) {
 			execl("/sbin/shutdown", "shutdown", "-h", "now", NULL);
 			_exit(127);
 		}
-		return;
+		sleep_ms(20000);
+		sync();
 	}
 	sleep_ms(20);
 	reboot(RB_HALT);
@@ -592,6 +586,8 @@ int agent_main(int argc, char **argv)
 	} else {
 		if (unix_path) {
 			int u = listen_unix(unix_path);
+			if (u >= 0)
+				listening();
 			if (u < 0 || start_thread(NULL, accept_thread, (void *)(intptr_t)u))
 				agent_log("%s: %s", unix_path, strerror(errno));
 			else

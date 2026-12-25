@@ -146,6 +146,8 @@ int session_signal(pid_t sid, int sig);
 
 /* --- mux --- */
 
+/* A stream over a disk that the host reads and writes too; "disk" looks for it. */
+int line_open(const char *path);
 int mux_start(const char *device);
 int mux_send(struct mux_stream *s, int type, const void *data, size_t len);
 void mux_finish(struct mux_stream *s);

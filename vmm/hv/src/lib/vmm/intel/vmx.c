@@ -2497,6 +2497,7 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 
 	do {
 		handled = UNHANDLED;
+		vm_check_for_unpause(vm, vcpu);
 
 		vmx_inject_interrupts(vmx, vcpu, vlapic, ((uint64_t) rip));
 

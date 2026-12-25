@@ -3,6 +3,7 @@
 
 #define NET_IOKIT_NOT_FOUND ((int)0xe00002f0)
 #define NET_IOKIT_NOT_PRIVILEGED ((int)0xe00002c1)
+#define NET_IOKIT_NO_MEMORY ((int)0xe00002bd)
 
 /*
  * The kernel gives a network interface its BSD name (en0) only when a program asks for it,
