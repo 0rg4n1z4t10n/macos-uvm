@@ -659,7 +659,7 @@ static NSString *busy_threads(const char *text) {
 static NSString *folder_for(NSString *app) {
     NSString *contents = [in_cache([app stringByAppendingString:@".app"]) stringByAppendingPathComponent:@"Contents"], *program = [contents stringByAppendingPathComponent:@"MacOS/uvm-start"];
     NSData *us = [NSData dataWithContentsOfFile:beside(@"uvm-start")];
-    NSString *ident = [[app lowercaseString] stringByReplacingOccurrencesOfString:@" " withString:@"-"];
+    NSString *ident = [app stringByReplacingOccurrencesOfString:@" " withString:@"-"];
     NSDictionary *info = @{@"CFBundleName": app, @"CFBundleDisplayName": app, @"CFBundleExecutable": @"uvm-start", @"CFBundlePackageType": @"APPL", @"LSUIElement": @YES,
                            @"CFBundleIdentifier": [@"io.github.0rg4n1z4t10n.macos-uvm.guest." stringByAppendingString:ident], @"NSHighResolutionCapable": @YES};
     [NSFileManager.defaultManager createDirectoryAtPath:program.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
