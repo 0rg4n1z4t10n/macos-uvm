@@ -5,7 +5,7 @@ here=$(cd "$(dirname "$0")" && pwd) work=$(mktemp -d)
 python3 "$here/server.py" "$work/port" &
 server=$!
 trap 'kill $server; rm -rf "$work"' EXIT
-for _ in $(seq 100); do [ -s "$work/port" ] && break; sleep 0.1; done
+for _ in $(seq 600); do [ -s "$work/port" ] && break; sleep 0.1; done
 "$1" "$work/files" "http://127.0.0.1:$(cat "$work/port")" > "$work/answers" 2> "$work/errors"
 code=$?
 if [ $# = 1 ]; then cat "$work/answers"; else diff "$2" "$work/answers" && echo "all $(wc -l < "$2") answers alike"; fi
