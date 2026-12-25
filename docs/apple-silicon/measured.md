@@ -1,5 +1,29 @@
 # Measured on a real Apple silicon Mac
 
+## Boot tests 0.0.8 and 0.0.9: windows, and the first command at once
+
+Pedro's M5 Max, macOS 26.7.2, 2026-12-25, both in **low power mode**, so not comparable with 0.0.7 below. Same guest. Medians of five starts,
+milliseconds from the start of our tool.
+
+| Start | 0.0.8: agent ready, command | 0.0.9: agent ready, command | 0.0.9: web answer, https |
+|---|---|---|---|
+| Base on our disk device | 156, 208 | 193, 199 | - |
+| Base mapped as a RAM disk | 141, 192 | 194, 200 | - |
+| Base on our disk device, read anew | 208, 262 | 245, 254 | - |
+| Disk, two layers | 157, 215 | 200, 211 | - |
+| Disk and network | 158, 209 | 191, 194 | 884, 1265 |
+| RAM disk and network | 143, 195 | 202, 205 | 913, 1282 |
+
+- **The first command takes 3 to 7 ms after the agent is ready instead of 51.** Our first process is arm64e since 0.0.9, so the kernel maps the
+  library cache once and not again for the first command. Part of that work moved in front of the agent: the total gain is about 10 to 15 ms.
+- **The web answer is half curl's own start:** `curl --version`, run twice, takes 412 to 419 ms, the fetch itself 279 to 354.
+- **`uvm-start`:** first command after 201 and 210 ms, and the guest ended by itself when asked to.
+- **Windows open, but everything is black:** window server after about 1.5 s, Terminal's window with bash in it, a typed command ran in it. No pixel
+  is lit, neither in the guest's own picture nor in ours. The window server ended 19 to 30 s after its start and came back.
+- **Web Browser shows no window:** `secinitd` waits for `containermanagerd`, and that for the key store's driver.
+- **The start with all protection on still fails:** in 0.0.8 the command was killed (status 137), in 0.0.9 our arm64e first process was (reason
+  namespace 28, 0x105). Under emulation 0.0.8's start worked, but there all processes share one set of keys. 0.0.9's wasn't tried there.
+
 ## Boot test 0.0.7: the real base, with network and layers
 
 Pedro's M5 Max, macOS 26.7.2, 2026-12-25, high power mode. Guest: Apple's recovery system 27.3.1 as the base, our first process, 4
