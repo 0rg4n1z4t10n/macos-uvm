@@ -263,24 +263,31 @@ entry_point(const uint8_t *kc, const uint8_t *mh)
 	return 0;
 }
 
-/* The kernel's own Mach-O header inside the collection KC. */
+/* The Mach-O header of bundle ID inside the collection KC. */
 static const uint8_t *
-kernel_header(const uint8_t *kc)
+entry_header(const uint8_t *kc, const char *id)
 {
 	const uint8_t *lc = kc + 32;
 	for (uint32_t i = 0; i < ((const uint32_t *)kc)[4]; i++, lc += ((const uint32_t *)lc)[1])
 		if (((const uint32_t *)lc)[0] == LC_FILESET_ENTRY &&
-		    strcmp((const char *)lc + *(const uint32_t *)(lc + 24), "com.apple.kernel") == 0)
+		    strcmp((const char *)lc + *(const uint32_t *)(lc + 24), id) == 0)
 			return kc + *(const uint64_t *)(lc + 16);
 	return NULL;
 }
 
-/* The address range from symbol NAME to the next symbol; false unless NAME is there once. */
+/* The kernel's own. */
+static const uint8_t *
+kernel_header(const uint8_t *kc)
+{
+	return entry_header(kc, "com.apple.kernel");
+}
+
+/* The address range from symbol NAME in the Mach-O at MH to the next symbol; false unless NAME is there once. */
 static bool
-symbol_range(const uint8_t *kc, size_t kc_size, const char *name, uint64_t *start, uint64_t *end)
+symbol_range_in(const uint8_t *kc, size_t kc_size, const uint8_t *mh, const char *name, uint64_t *start, uint64_t *end)
 {
 	struct nlist { uint32_t strx; uint8_t type, sect; uint16_t desc; uint64_t value; };
-	const uint8_t *mh = kernel_header(kc), *lc;
+	const uint8_t *lc;
 	const uint32_t *symtab = NULL;
 	int found = 0;
 
@@ -305,6 +312,12 @@ symbol_range(const uint8_t *kc, size_t kc_size, const char *name, uint64_t *star
 		if ((sym[i].type & 0xee) == 0xe && sym[i].value > *start && sym[i].value < *end)
 			*end = sym[i].value;
 	return found == 1 && *end != ~0ull;
+}
+
+static bool
+symbol_range(const uint8_t *kc, size_t kc_size, const char *name, uint64_t *start, uint64_t *end)
+{
+	return symbol_range_in(kc, kc_size, kernel_header(kc), name, start, end);
 }
 
 /*
@@ -541,7 +554,7 @@ skip_zeroing_tables(const uint8_t *kc, size_t kc_size)
 	fprintf(stderr, "kcboot: zeroing of the first page tables found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
 }
 
-/* UVM_VMM_SKIP=SYMBOL[,SYMBOL...]: these functions of the kernel return 0 at once. For trying out what a part of the kernel costs. */
+/* UVM_VMM_SKIP=[BUNDLE:]SYMBOL[,...]: these functions of the kernel, or of a kext, return 0 at once. For trying out what a part of the kernel costs. */
 static void
 skip_functions(const uint8_t *kc, size_t kc_size, const char *names)
 {
@@ -550,10 +563,13 @@ skip_functions(const uint8_t *kc, size_t kc_size, const char *names)
 	uint64_t start, end;
 
 	while (list != NULL && (name = strsep(&rest, ",")) != NULL) {
-		bool ok = symbol_range(kc, kc_size, name, &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start >= sizeof(code);
+		char *symbol = strchr(name, ':');
+		if (symbol != NULL)
+			*symbol++ = '\0';
+		bool ok = symbol_range_in(kc, kc_size, entry_header(kc, symbol != NULL ? name : "com.apple.kernel"), symbol != NULL ? symbol : name, &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start >= sizeof(code);
 		if (ok)
 			memcpy(gpa(start - KERNEL_BASE), code, sizeof(code));
-		fprintf(stderr, "kcboot: %s %s\n", name, ok ? "is left out" : "not found, stays");
+		fprintf(stderr, "kcboot: %s %s\n", symbol != NULL ? symbol : name, ok ? "is left out" : "not found, stays");
 	}
 	free(list);
 }

@@ -1,11 +1,5 @@
-# A traced start (both-1 in 497) ended by itself 0.4 s after the kernel's entry. Short starts, traced and not, each stopped after 2 s:
-# does it come back, and only with tracing? The VMM's messages are in log/short-*.txt.
-. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; hfs_disk || exit 1
-short() {
-  local n=$1 d=vm-hfs-short; mkdir -p "$d"; ln -sf "$main/log/short-$n-$2.txt" "$d/vmm.err"; cp kit/boot.kc "$d/"; sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' hfs/image.json | head -1 > "$d/boot-uuid"
-  if [ "$2" = traced ]; then export UVM_VMM_PROF="$PWD/$d/prof" UVM_VMM_PROF_SLICE_MS=10 BOOT_ARGS="$bootargs $kdebug"; else unset UVM_VMM_PROF BOOT_ARGS; fi
-  VMDIR=$d "$B/direct-boot.sh" hfs/disk.img "$d" > /dev/null; sleep 2.2
-  if pgrep '^uvm-vmm-core' > /dev/null; then echo "$n $2 ok"; else echo "$n $2 ENDED"; tail -40 "$d/vmm.err"; fi
-  "$B/direct-boot.sh" --stop "$d" > /dev/null 2>&1; rm -f "$d/prof"
-}
-for i in $(seq 12); do short "$i" traced; short "$i" plain; done
+# light: no read-only list of kexts for panic reports, no DTrace, no crypto self tests (all three seen to start in 529, the last one now without the function, since the boot argument
+# changed nothing). First a start with samples, then rounds against the new set. AFTER has the time for 100 commands in a row.
+. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
+export EXTRA=+nest FIRSTCMD="/bin/bash -c 'time for i in {1..100}; do /bin/ls / > /dev/null; done' 2>&1 | paste -sd ' ' -; /usr/sbin/sysctl kern.boottime"
+KIND=prof try light p; grep -h "is left out\|not found" "$main"/log/vmm-light-p.txt; TURN=l turns 6 light new; cat log/rows.txt
