@@ -12,3 +12,6 @@
   expects to go without.
 - **Third try, right:** the driver's own "load" sleeps for a while, then says that nothing is stored; its "save" says that all went well. Process 1 passed its place 40 s into the slow
   emulated start, the driver went on at 63 s, made new keys, and from then on answered: a program opened it in 15 ms and got the lock state in 65. On a real Mac the sleep is 2.5 s.
+- **Proof that it was the only obstacle:** at 23:53 UTC Web Browser opened its first window ever in this VM, under emulation, about 4 to 6 minutes after its start. Its container was made, WebKit's helper
+  ran, 985,770 of 1,024,000 points of the screen weren't black, and the app sat in its usual wait for events. Nothing else had to be given to it.
+- **Looks like a hang, isn't one:** three tries before had asked too early and found no window. Where each program stood showed that it was still loading.

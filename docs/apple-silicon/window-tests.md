@@ -71,7 +71,7 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The las
 
 | # | Test | Expected | 0.0.11 | 0.0.12 to 0.0.14 |
 |---|---|---|---|---|
-| T1 | Start Calculator, Web Browser and Safari | A window opens | Broken: the app waits for ever on the guest's key store (seen for Calculator on 0.0.11 and for all three on 0.0.10) | The key store opens under emulation with the change in 0.0.16. No window of the three seen yet |
+| T1 | Start Calculator, Web Browser and Safari | A window opens | Broken: the app waits for ever on the guest's key store (seen for Calculator on 0.0.11 and for all three on 0.0.10) | With the change in 0.0.16 Web Browser opens its window under emulation (25 December, 23:53 UTC). Safari and Calculator not tried with it, none of the three on a Mac |
 | T2 | Open the guest's key store directly, with and without promised storage and `-restore` | An answer within 1 s | Broken: none of the four answers within 8 s | With `STORAGE_WAIT=off` it opens in 15 ms and gives the lock state in 65, under emulation. Not run on a Mac |
 
 ## How to run them
@@ -89,10 +89,10 @@ In the order they are worked on. "Given" is what the app needed beyond the minim
 | Terminal | Yes | Yes, from 0.0.14; picture 30 s late, cured in 0.0.15 (not run) | Yes | The dark look, the graphics card in a process of its own, the word to begin that `loginwindow` gives on a Mac, `appleeventsd` for clicks on the Dock icon and Quit |
 | Disk Utility | Yes | Yes, in the running VM of 0.0.14 | Lists the disks; nothing else tried | As Terminal, and `diskarbitrationd` and `storagekitd` |
 | Startup Disk | Yes, from Terminal | Yes, in the running VM of 0.0.14 | Its list is empty | As Terminal |
-| Web Browser | Waits for the key store | | No | |
+| Web Browser | Yes, under emulation with 0.0.16's parts | Its window, 1280 x 770, fills the guest's screen; 96% of the points aren't black. Nobody has looked at it yet | Not tried | As Terminal, and the key store with `STORAGE_WAIT=off`. macOS starts `containermanagerd`, `secinitd`, WebKit's GPU program and `ViewBridgeAuxiliary` for it, all of which recovery has |
 | Startup Security Utility | This recovery image has no program for it, only its texts and pictures | | | |
 | RepairAssistant | Yes; in the light look it ended with a segmentation fault | Yes, in the running VM of 0.0.14 | Not tried | As Terminal |
 | Language Chooser | Runs | No window within 14 s, cause open | No | |
 | MenuBarAgent and the other helpers | When an app needs one | | | |
 
-Not from recovery: Safari (from Apple's full system) and Calculator (from the user's Mac). Both wait for the key store.
+Not from recovery: Safari (from Apple's full system) and Calculator (from the user's Mac). Both waited for the key store and weren't tried since it opens.
