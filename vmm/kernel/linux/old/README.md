@@ -29,6 +29,12 @@ code the VMM's changes have to recognize. A Mac has the last word.
 - In QEMU leave out `startup_debug=1`, one of `../boot/try.sh`'s defaults, when time counts: from 12 on it prints 2,000 lines, 4 to 7 seconds on GitHub's runners (`ARGS="serial=3 debug=8"`).
 - `common/` is not a version, but what 13 and 14 share. 12 is built by 11's scripts, and 11 uses some of 10.15's.
 
+## The race for the commpage
+
+`test-commpage.sh` shows a rare panic of Apple's source, from 10.13 to 15.6, and the VMM's change against it (`UVM_VMM_COMMPAGE`, entry 48 of `docs/boot-decisions.md`): with the kernel held at the
+worst moment each start panics without the change and none with it, and so do some in a crowd of 32 starts. The workflow does this for all but 10.9, which has no such code, and for the published test kernel of 15.6.
+`../boot/as-loaded.py` writes the kernel as the VMM loads it to a file, so that the VMM's changes can be tried without KVM (`RAW=1 ../boot/try.sh`).
+
 ## What the older kernels need from us
 
 | | Up to | Why |
