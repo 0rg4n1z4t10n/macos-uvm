@@ -1,1 +1,1 @@
-first=101  setup=""  # nothing: 100 ended with its Mac lost
+first=102  setup=""  # READY count: kboot runs with UVM_VMM_READY, kboot2 without
