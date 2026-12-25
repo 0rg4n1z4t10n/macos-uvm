@@ -41,8 +41,8 @@ size_t fuse_server_request(struct fuse_server *fs, struct fuse_scratch *scratch,
 /* Forgets what the guest had open. No request may be under way. */
 void fuse_server_reset(struct fuse_server *fs);
 /*
- * After a change on the host: what a guest that never looks should forget of a path, which is relative to the folder. A name
- * looked up again is a new file to macOS, with contents of its own, so that does for files it doesn't have open.
+ * After a change on the host: what a guest that never looks should forget of a path, which is relative to the folder. A file
+ * that it doesn't have open gets a new number once its name is looked up again, and so new contents, too.
  */
 enum fuse_stale { FUSE_STALE_NOTHING, FUSE_STALE_NAME, FUSE_STALE_CONTENTS };
 enum fuse_stale fuse_server_stale(struct fuse_server *fs, const char *path);

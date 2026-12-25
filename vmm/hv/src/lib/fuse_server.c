@@ -2061,7 +2061,7 @@ again:
 }
 
 /* The file that the guest knows by a path, NULL if it knows none */
-static const struct node *
+static struct node *
 known_by(struct fuse_server *fs, const char *path)
 {
 	struct node *n = fs->root;
@@ -2087,25 +2087,25 @@ known_by(struct fuse_server *fs, const char *path)
 enum fuse_stale
 fuse_server_stale(struct fuse_server *fs, const char *path)
 {
-	const struct node *n;
-	struct node was;
+	enum fuse_stale what = FUSE_STALE_NAME;
+	struct node *n;
 	struct stat st;
-	bool open;
+	bool there = fstatat(fs->top, path, &st, AT_SYMLINK_NOFOLLOW) == 0;
 
 	pthread_mutex_lock(&fs->lock);
-	if ((n = known_by(fs, path)) != NULL) {
-		was = *n;
-		open = !TAILQ_EMPTY(&n->handles);
+	if ((n = known_by(fs, path)) == NULL)
+		what = FUSE_STALE_NOTHING;
+	else if (there && st.st_dev == n->dev && st.st_ino == n->ino && (st.st_mode & S_IFMT) == n->type) {
+		if (n->type != S_IFREG)
+			what = FUSE_STALE_NOTHING;
+		else if (!TAILQ_EMPTY(&n->handles))
+			what = FUSE_STALE_CONTENTS;
+		else
+			/* macOS has one set of contents for each number that we give a file. */
+			node_lose(n);
 	}
 	pthread_mutex_unlock(&fs->lock);
-	if (n == NULL)
-		return (FUSE_STALE_NOTHING);
-	if (fstatat(fs->top, path, &st, AT_SYMLINK_NOFOLLOW) != 0 || st.st_dev != was.dev || st.st_ino != was.ino ||
-	    (st.st_mode & S_IFMT) != was.type)
-		return (FUSE_STALE_NAME);
-	if (was.type != S_IFREG)
-		return (FUSE_STALE_NOTHING);
-	return (open ? FUSE_STALE_CONTENTS : FUSE_STALE_NAME);
+	return (what);
 }
 
 void

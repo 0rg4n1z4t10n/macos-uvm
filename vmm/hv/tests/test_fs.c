@@ -1024,6 +1024,13 @@ test_watch(void)
 	CHECK(agent_asked(&a, 5000));
 	CHECK(strstr(a.text, "\"f\"") != NULL && strstr(a.text, "\"d/a ") != NULL && strstr(a.text, "\"d\"") == NULL && strstr(a.text, "seen") == NULL);
 
+	/* The same file is a new one to the guest from now on; what it knew by the old number still works. */
+	d = look(g, 1, "f");
+	CHECK(look(g, 1, "f") == d);
+	share_watch_changed(w, "f");
+	CHECK(agent_asked(&a, 5000));
+	CHECK((fh = look(g, 1, "f")) != d && fh != 0 && look(g, 1, "f") == fh && call(g, GETATTR, d, NULL, 0, NULL, 0) == 0);
+
 	/* What is open keeps its name, unless that leads to another file now. */
 	CHECK(open_it(g, OPEN, look(g, 1, "f"), O_RDONLY, &fh) == 0);
 	share_watch_changed(w, "f");
