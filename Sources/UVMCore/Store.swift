@@ -21,6 +21,8 @@ public enum BundleFile {
     public static let lock = "instance.lock"
     public static let control = "control.sock"
     public static let log = "vm.log"
+    /// Output of the command given to `uvm run -d IMAGE -- COMMAND`, which `uvm logs` prints.
+    public static let output = "output.log"
 }
 
 /// Metadata about a local image.
@@ -85,6 +87,9 @@ public struct InstanceMeta: Codable, Equatable, Sendable {
     /// Backend that runs the VM, and whether uvm can reach its guest agent.
     public var backend: String?
     public var agentReachable: Bool?
+    /// The command given to `uvm run`, and its exit status once it ended.
+    public var command: [String]?
+    public var exitCode: Int32?
 
     public init(name: String, image: String, created: Date = Date(), ephemeral: Bool = false, shares: [Share] = [],
                 pid: Int32? = nil) {
@@ -209,6 +214,7 @@ public struct Instance: Sendable {
     public var controlSocket: URL { bundle.url.appendingPathComponent(BundleFile.control) }
     public var lockURL: URL { bundle.url.appendingPathComponent(BundleFile.lock) }
     public var logURL: URL { bundle.url.appendingPathComponent(BundleFile.log) }
+    public var outputURL: URL { bundle.url.appendingPathComponent(BundleFile.output) }
 }
 
 /// Holds an exclusive flock on an instance while its VM runs. Other processes

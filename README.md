@@ -146,13 +146,18 @@ images (ghcr.io/cirruslabs/...) can be pulled too (experimental). Details:
 
 | | |
 |---|---|
-| `run`, `exec`, `shell`, `cp`, `stop`, `rm`, `ls`, `ip`, `logs` | instances |
+| `run`, `exec`, `shell`, `cp`, `stop`, `kill`, `wait`, `rm`, `ls` (`ps`), `ip`, `logs` | instances |
 | `build`, `pull`, `push`, `images`, `tag`, `rmi`, `inspect`, `import` | images |
 | `login`, `logout`, `prune` | housekeeping |
 
 Exit codes: 0 ok, 1 failure, 2 usage, 3 not found, 4 name in use,
 75 macOS VM limit reached (Apple allows two macOS VMs per Mac). `uvm run`
 and `uvm exec` with a command exit with the command's status.
+
+The flags follow docker's where they mean the same: `run -d IMAGE -- COMMAND` runs
+the command in the background and `uvm logs [-f] [-n N] NAME` prints its output;
+`-e`, `--env-file`, `-w`, `-u`, `-t`, `-i` on `run` and `exec`; `exec -d`; `ps -a -q`;
+`images -q`; `stop -t SECONDS`; `rmi -f`; `wait NAME` prints the command's exit status.
 
 State lives in `~/Library/Application Support/macos-uvm` (`UVM_HOME` to move it).
 

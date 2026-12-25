@@ -12,8 +12,11 @@ struct Exec: AsyncParsableCommand {
 
     @Option(name: [.customShort("u"), .long], help: "Guest user (default: the image's user).") var user: String?
     @Option(name: [.customShort("e"), .customLong("env")], help: "Environment variable, KEY=VALUE.") var env: [String] = []
+    @Option(name: .long, help: "Read environment variables from a file (KEY=VALUE lines, as docker's --env-file).") var envFile: [String] = []
     @Option(name: [.customShort("w"), .long], help: "Working directory in the guest.") var workdir: String?
     @Flag(name: [.customShort("t"), .long], help: "Allocate a terminal.") var tty = false
+    @Flag(name: [.customShort("i"), .long], help: "Keep stdin open (always on; accepted for docker's -it).") var interactive = false
+    @Flag(name: [.customShort("d"), .long], help: "Run the command in the background and return at once.") var detach = false
     @Argument(help: "Instance name.") var name: String
     @Argument(parsing: .captureForPassthrough, help: "Command and arguments (after --).") var command: [String] = []
 
@@ -24,8 +27,13 @@ struct Exec: AsyncParsableCommand {
         try requireAgent(instance)
         let argv = command.first == "--" ? Array(command.dropFirst()) : command
         guard !argv.isEmpty else { throw UVMError.usage("no command given") }
+        if detach && ProcessInfo.processInfo.environment["UVM_IN_BACKGROUND"] == nil {
+            if tty { throw UVMError.usage("--detach can't be combined with --tty") }
+            try spawnInBackground()
+            return
+        }
         let config = try instance.bundle.config()
-        let request = AgentProtocol.Request(op: .exec, argv: argv, env: try parseEnv(env), user: user ?? config.defaultUser,
+        let request = AgentProtocol.Request(op: .exec, argv: argv, env: try mergedEnv(env, files: envFile), user: user ?? config.defaultUser,
                                             cwd: workdir, tty: tty && isatty(0) != 0)
         let path = ControlSocket.path(for: instance.bundle.url, name: name)
         let status = try await Task.detached {
@@ -177,7 +185,7 @@ struct Stop: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Stop running instances (clean shutdown, forced after a timeout).")
 
     @Flag(name: [.customShort("f"), .long], help: "Turn the VM off immediately.") var force = false
-    @Option(name: .long, help: "Seconds to wait for a clean shutdown.") var timeout: Double = 60
+    @Option(name: [.customShort("t"), .long, .customLong("time")], help: "Seconds to wait for a clean shutdown.") var timeout: Double = 60
     @Argument(help: "Instance names.") var names: [String]
 
     func run() async throws {
@@ -185,6 +193,34 @@ struct Stop: AsyncParsableCommand {
         for name in names {
             let inst = try store.instance(name)
             try await stopInstance(store, inst, force: force, timeout: timeout)
+        }
+    }
+}
+
+struct Kill: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(abstract: "Turn running instances off at once (uvm stop --force).")
+    @Argument(help: "Instance names.") var names: [String]
+
+    func run() async throws {
+        let store = try openStore()
+        for name in names { try await stopInstance(store, try store.instance(name), force: true, timeout: 0) }
+    }
+}
+
+struct Wait: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        abstract: "Wait until instances stop, and print the exit status of the command each was started with.",
+        discussion: "Prints - for an instance started without a command. An instance started with --rm is gone when it stops; then nothing is printed.")
+    @Argument(help: "Instance names.") var names: [String]
+
+    func run() async throws {
+        let store = try openStore()
+        for name in names {
+            _ = try store.instance(name)
+            while let inst = try? store.instance(name), inst.state == .running {
+                try await Task.sleep(nanoseconds: 200_000_000)
+            }
+            if let inst = try? store.instance(name) { Console.output(inst.meta.exitCode.map(String.init) ?? "-") }
         }
     }
 }
@@ -223,29 +259,35 @@ struct InstanceRow: Codable {
     var memory_bytes: UInt64
     var ephemeral: Bool
     var boot_seconds: Double?
+    var exit_code: Int32?
 }
 
 struct List: AsyncParsableCommand {
     static let configuration = CommandConfiguration(commandName: "ls", abstract: "List instances.", aliases: ["ps"])
 
     @Flag(name: [.customShort("a"), .long], help: "Include stopped instances.") var all = false
+    @Flag(name: [.customShort("q"), .long], help: "Only print names.") var quiet = false
     @Option(name: .long, help: "table or json.") var format: OutputFormat = .table
 
     func run() async throws {
         let store = try openStore()
+        if quiet {
+            for inst in store.instances() where all || inst.state == .running { Console.output(inst.name) }
+            return
+        }
         let rows = store.instances().filter { all || $0.state == .running }.map { inst -> InstanceRow in
             let config = try? inst.bundle.config()
             return InstanceRow(name: inst.name, image: inst.meta.image, state: inst.state.rawValue,
                                pid: inst.state == .running ? inst.meta.pid : nil, created: iso(inst.meta.created),
                                cpus: config?.cpuCount ?? 0, memory_bytes: config?.memorySize ?? 0,
-                               ephemeral: inst.meta.ephemeral, boot_seconds: inst.meta.bootSeconds)
+                               ephemeral: inst.meta.ephemeral, boot_seconds: inst.meta.bootSeconds, exit_code: inst.meta.exitCode)
         }
         switch format {
         case .json:
             Console.output(String(decoding: try JSON.encoder().encode(rows), as: UTF8.self))
         case .table:
             Table.print(["NAME", "IMAGE", "STATE", "BOOT", "CPUS", "MEMORY", "CREATED"], rows.map {
-                [$0.name, $0.image, $0.state, $0.boot_seconds.map { String(format: "%.1fs", $0) } ?? "-",
+                [$0.name, $0.image, $0.state + ($0.state == "stopped" ? $0.exit_code.map { " (\($0))" } ?? "" : ""), $0.boot_seconds.map { String(format: "%.1fs", $0) } ?? "-",
                  String($0.cpus), ByteSize.format($0.memory_bytes), $0.created]
             })
         }
@@ -276,29 +318,50 @@ struct IP: AsyncParsableCommand {
 
 struct Logs: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
-        abstract: "Print the guest agent log of a running instance, or its console output.",
-        discussion: "Without an agent connection (for example on the vmm backend) it prints the console output.")
+        abstract: "Print the output of the command an instance was started with, its guest agent log, or its console.",
+        discussion: """
+        For `uvm run -d IMAGE -- COMMAND` it prints COMMAND's output, as docker logs does. Otherwise it prints the guest
+        agent's log, or the console output where uvm can't reach the agent (for example on the vmm backend).
+        """)
 
     @Flag(name: .long, help: "Print the VM's console (serial) output and the backend's messages.") var console = false
+    @Flag(name: [.customShort("f"), .long], help: "Keep printing new output until the instance stops.") var follow = false
+    @Option(name: [.customShort("n"), .long], help: "Only the last N lines (a number, or all).") var tail: String = "all"
     @Argument(help: "Instance name.") var name: String
 
     func run() async throws {
         let store = try openStore()
         let inst = try store.instance(name)
-        if console || inst.meta.agentReachable == false {
-            guard let data = FileManager.default.contents(atPath: inst.logURL.path) else {
-                throw UVMError.notFound("console log of \(name)")
-            }
-            FileHandle.standardOutput.write(data)
-            return
+        let lines = try LogTail.parseCount(tail)
+        let file: URL
+        if !console, FileManager.default.fileExists(atPath: inst.outputURL.path) {
+            file = inst.outputURL
+        } else if console || inst.meta.agentReachable == false {
+            file = inst.logURL
+        } else {
+            if follow { throw UVMError.usage("--follow works for a command's output and the console (--console)") }
+            guard inst.state == .running else { throw UVMError("instance \(name) is not running", tag: "not-running") }
+            let path = ControlSocket.path(for: inst.bundle.url, name: name)
+            let argv = lines.map { ["/usr/bin/tail", "-n", String($0), "/var/log/uvm-agent.log"] } ?? ["/bin/cat", "/var/log/uvm-agent.log"]
+            let request = AgentProtocol.Request(op: .exec, argv: argv, user: "root")
+            let status = try await Task.detached {
+                try AgentClient.exec(try ControlSocket.openAgent(path), request, io: .init(stdin: nil), stdinData: Data())
+            }.value
+            throw ExitCodeError(code: status)
         }
-        guard inst.state == .running else { throw UVMError("instance \(name) is not running", tag: "not-running") }
-        let path = ControlSocket.path(for: inst.bundle.url, name: name)
-        let request = AgentProtocol.Request(op: .exec, argv: ["/bin/cat", "/var/log/uvm-agent.log"], user: "root")
-        let status = try await Task.detached {
-            try AgentClient.exec(try ControlSocket.openAgent(path), request, io: .init(stdin: nil), stdinData: Data())
-        }.value
-        throw ExitCodeError(code: status)
+        guard let handle = FileHandle(forReadingAtPath: file.path) else {
+            throw UVMError.notFound(file == inst.logURL ? "console log of \(name)" : "output of \(name)")
+        }
+        defer { try? handle.close() }
+        FileHandle.standardOutput.write(LogTail.last(handle.readDataToEndOfFile(), lines: lines))
+        guard follow else { return }
+        while true {
+            let running = (try? store.instance(name))?.state == .running
+            let more = handle.readDataToEndOfFile()
+            if !more.isEmpty { FileHandle.standardOutput.write(more) }
+            if !running && more.isEmpty { return }
+            try await Task.sleep(nanoseconds: 200_000_000)
+        }
     }
 }
 

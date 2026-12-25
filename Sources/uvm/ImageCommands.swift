@@ -111,9 +111,14 @@ struct Images: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "List local images.")
 
     @Option(name: .long, help: "table or json.") var format: OutputFormat = .table
+    @Flag(name: [.customShort("q"), .long], help: "Only print references.") var quiet = false
 
     func run() async throws {
         let store = try openStore()
+        if quiet {
+            for img in store.images() { Console.output(img.reference.description) }
+            return
+        }
         let rows = store.images().map { img in
             ImageRow(reference: img.reference.description, digest: img.meta.manifestDigest, created: iso(img.meta.created),
                      os_version: img.config.osVersion, cpus: img.config.cpuCount, memory_bytes: img.config.memorySize,
@@ -142,11 +147,18 @@ struct Tag: AsyncParsableCommand {
 
 struct RemoveImage: AsyncParsableCommand {
     static let configuration = CommandConfiguration(commandName: "rmi", abstract: "Delete local images.")
+    @Flag(name: [.customShort("f"), .long], help: "Ignore images that are missing.") var force = false
     @Argument var images: [String]
 
     func run() async throws {
         let store = try openStore()
-        for image in images { try store.removeImage(try ImageReference(parsing: image)) }
+        for image in images {
+            do {
+                try store.removeImage(try ImageReference(parsing: image))
+            } catch let e as UVMError where e.code == .notFound && force {
+                continue
+            }
+        }
     }
 }
 

@@ -32,13 +32,16 @@ struct Run: AsyncParsableCommand {
     @Option(name: .long, help: "Seconds to wait for the guest agent.") var agentTimeout: Double = 600
     @Option(name: [.customShort("u"), .long], help: "Guest user for the command (default: the image's user).") var user: String?
     @Option(name: [.customShort("e"), .customLong("env")], help: "Environment variable for the command, KEY=VALUE.") var env: [String] = []
+    @Option(name: .long, help: "Read environment variables from a file (KEY=VALUE lines, as docker's --env-file).") var envFile: [String] = []
+    @Option(name: [.customShort("w"), .long], help: "Working directory for the command in the guest.") var workdir: String?
     @Flag(name: [.customShort("t"), .long], help: "Allocate a terminal for the command.") var tty = false
+    @Flag(name: [.customShort("i"), .long], help: "Keep stdin open (always on; accepted for docker's -it).") var interactive = false
     @Flag(name: .long, help: "Don't pull the image if it is missing.") var noPull = false
     @Argument(help: "Image reference.") var image: String
     @Argument(parsing: .postTerminator, help: "Command to run in the guest.") var command: [String] = []
 
     func validate() throws {
-        if detach && !command.isEmpty { throw ValidationError("--detach can't be combined with a command") }
+        if detach && tty { throw ValidationError("--detach can't be combined with --tty") }
         if detach && graphics { throw ValidationError("--detach can't be combined with --graphics") }
         if let name { try Store.validateInstanceName(name) }
     }
@@ -75,8 +78,8 @@ struct Run: AsyncParsableCommand {
         let status = try await VMSession.run(
             store: store, image: localImage, name: instanceName, ephemeral: rm, shares: shares,
             cpus: cpus, memory: memoryBytes, graphics: graphics, recovery: recovery,
-            stopTimeout: stopTimeout, agentTimeout: agentTimeout, command: command, user: user,
-            env: try parseEnv(env), tty: tty, timing: timing, backendName: backend)
+            stopTimeout: stopTimeout, agentTimeout: agentTimeout, command: command, user: user, workdir: workdir,
+            env: try mergedEnv(env, files: envFile), tty: tty, timing: timing, backendName: backend)
         throw ExitCodeError(code: status)
     }
 
@@ -84,7 +87,8 @@ struct Run: AsyncParsableCommand {
     /// and returns once the instance is ready.
     private func spawnDetached(store: Store, name: String) async throws {
         var args = Array(CommandLine.arguments.dropFirst())
-        args.removeAll { $0 == "-d" || $0 == "--detach" }
+        let end = args.firstIndex(of: "--") ?? args.count
+        args = args[..<end].filter { $0 != "-d" && $0 != "--detach" } + args[end...]
         if self.name == nil { args.insert(contentsOf: ["--name", name], at: 1) }
         let exe = Executable.url
         let logURL = store.paths.tmp.appendingPathComponent("\(name).start.log")
@@ -122,6 +126,28 @@ enum VMSessionFiles {
     static let ready = "ready"
 }
 
+/// --env-file files first, then -e, so that -e wins, as with docker.
+func mergedEnv(_ items: [String], files: [String]) throws -> [String: String] {
+    var env: [String: String] = [:]
+    for file in files { for (k, v) in try EnvFile.load(file) { env[k] = v } }
+    for (k, v) in try parseEnv(items) { env[k] = v }
+    return env
+}
+
+/// Runs this same command again with UVM_IN_BACKGROUND=1 and no terminal, and returns.
+func spawnInBackground() throws {
+    let p = Process()
+    p.executableURL = Executable.url
+    p.arguments = Array(CommandLine.arguments.dropFirst())
+    var environment = ProcessInfo.processInfo.environment
+    environment["UVM_IN_BACKGROUND"] = "1"
+    p.environment = environment
+    p.standardInput = FileHandle.nullDevice
+    p.standardOutput = FileHandle.nullDevice
+    p.standardError = FileHandle.nullDevice
+    try p.run()
+}
+
 func parseEnv(_ items: [String]) throws -> [String: String] {
     var env: [String: String] = [:]
     for item in items {
@@ -138,7 +164,7 @@ func parseEnv(_ items: [String]) throws -> [String: String] {
 enum VMSession {
     static func run(store: Store, image: LocalImage, name: String, ephemeral: Bool, shares: [Share], cpus: Int?,
                     memory: UInt64?, graphics: Bool, recovery: Bool, stopTimeout: Double,
-                    agentTimeout: Double, command: [String], user: String?, env: [String: String], tty: Bool,
+                    agentTimeout: Double, command: [String], user: String?, workdir: String? = nil, env: [String: String], tty: Bool,
                     timing: Timing, backendName: String?) async throws -> Int32 {
         let backend = try Backends.select(backendName, for: image.config)
         if !shares.isEmpty { try backend.require(.shares, for: image.config) }
@@ -164,6 +190,8 @@ enum VMSession {
             $0.pid = getpid()
             $0.backend = backend.name
             $0.agentReachable = agentReachable
+            $0.command = command.isEmpty ? nil : command
+            $0.exitCode = nil
         }
         if image.config.agent && !agentReachable && !detached {
             Console.info("uvm: the \(backend.name) backend \(BackendFeature.agent.missingMessage); `uvm logs --console \(name)` shows the console, `uvm stop \(name)` presses the power button")
@@ -225,13 +253,21 @@ enum VMSession {
         var exitStatus: Int32 = 0
         if !command.isEmpty {
             let request = AgentProtocol.Request(op: .exec, argv: command, env: env, user: user ?? config.defaultUser,
-                                                tty: tty && isatty(0) != 0)
+                                                cwd: workdir, tty: tty && isatty(0) != 0)
             let channel = try await runner.connectAgent()
+            var io = AgentClient.IO(stdin: 0)
+            if detached {
+                FileManager.default.createFile(atPath: instance.outputURL.path, contents: nil)
+                let out = try FileHandle(forWritingTo: instance.outputURL)
+                io = AgentClient.IO(stdin: nil, stdout: { out.write($0) }, stderr: { out.write($0) })
+            }
+            let streams = io
             let status: Int32 = try await Task.detached {
-                try AgentClient.exec(channel, request, io: .init(stdin: 0))
+                try AgentClient.exec(channel, request, io: streams)
             }.value
             timing.mark("command")
             exitStatus = status
+            try? store.updateInstanceMeta(name) { $0.exitCode = status }
             // An ephemeral disk is thrown away, so there is nothing to shut down cleanly.
             await runner.stop(timeout: ephemeral ? 0 : stopTimeout, force: ephemeral)
             timing.mark("stop")
