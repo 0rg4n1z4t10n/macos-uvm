@@ -1,0 +1,90 @@
+name: macOS versions with uvm's PKG
+
+# The PKG with compat/uvm-patches, on two Macs: images on other versions than the Macs' own, pushed from one and pulled on the other.
+on:
+  push:
+    branches: ['claude/**']
+    paths: [compat/ci/request-pkg.json]
+
+permissions:
+  contents: read
+
+env:
+  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
+  REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:versions-${{ github.run_id }}
+
+jobs:
+  turn:
+    uses: ./.github/workflows/mac-turn.yml
+    permissions:
+      actions: write
+      contents: read
+    with:
+      stream: versions
+
+  pkg:
+    needs: turn
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: false
+      - name: The firmware that uvm's CI built last
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=bhyve-firmware&per_page=20" --jq '[.artifacts[] | select(.expired | not)][0].id')
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > fw.zip && unzip -q fw.zip -d fw && ls fw
+      - run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
+      - run: compat/ci/uvm-tree.sh out
+      - run: cd out/uvm-src && UVM_REQUIRE_VMM=1 FW_DIR=$GITHUB_WORKSPACE/fw OSXKVM=$GITHUB_WORKSPACE/osx-kvm scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: versions-pkg
+          path: out/uvm-src/dist/*.pkg
+          retention-days: 3
+
+  first:
+    needs: pkg
+    runs-on: macos-15-intel
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: versions-pkg
+          path: pkg
+      - run: sudo installer -pkg pkg/*.pkg -target / > /dev/null
+      - run: compat/ci/pkg-check.sh "$GITHUB_JOB" "$REF"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  second:
+    needs: [pkg, first]
+    if: ${{ !cancelled() && needs.pkg.result == 'success' }}
+    runs-on: macos-26-intel
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: versions-pkg
+          path: pkg
+      - run: sudo installer -pkg pkg/*.pkg -target / > /dev/null
+      - run: compat/ci/pkg-check.sh "$GITHUB_JOB" "$REF"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

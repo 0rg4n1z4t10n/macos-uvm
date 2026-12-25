@@ -5,13 +5,8 @@ set -uo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd); mkdir -p "$1"; dir=$(cd "$1" && pwd); shift
 bad=0
 check() { if [ "$1" = 0 ]; then echo "PASS: $2"; else echo "FAIL: $2"; bad=1; fi; }
-repo=https://github.com/0rg4n1z4t10n/macos-uvm.git src=$dir/uvm-src
-if [ ! -d "$src" ]; then
-  git init -q "$src" && cd "$src" && git fetch -q --depth 1 $repo "$(cat "$here/uvm-ref")" && git checkout -q FETCH_HEAD &&
-    git fetch -q --depth 1 $repo "$(cat "$here/uvm-vmm-ref")" && rm -rf vmm && git checkout -q FETCH_HEAD -- vmm || exit 1
-fi
-cd "$src" && git checkout -q -f . && git clean -fdq && git apply --exclude='vmm/*' "$here"/uvm-patches/*.patch || exit 1
-for p in "$here"/uvm-vmm-patches/*.patch; do git apply "$p" || exit 1; done
+src=$dir/uvm-src
+"$here/ci/uvm-tree.sh" "$dir" && cd "$src" || exit 1
 (make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > "$dir/hv.log" 2>&1; echo $? > "$dir/hv.code") &
 swift build --build-tests > "$dir/build.log" 2>&1; code=$?
 check $code "uvm and its tests compile"
