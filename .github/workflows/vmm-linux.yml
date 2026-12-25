@@ -85,6 +85,11 @@ jobs:
       - name: 4 CPUs
         if: ${{ !cancelled() }}
         run: vmm/kvm/linuxguest.sh -b uvm -c 4 -m 5120 -t 150 -n uvmtap0 -o "$RUNNER_TEMP/tk/linux4"
+      - name: What a guest's first use of memory costs
+        if: ${{ !cancelled() }}
+        run: |
+          cat /sys/kernel/mm/transparent_hugepage/enabled
+          cc -O2 -Wall -o "$RUNNER_TEMP/fill" vmm/kvm/fill.c && "$RUNNER_TEMP/fill" 1024
       - name: Config space as read-only memory against exits, 4 CPUs
         if: ${{ !cancelled() }}
         env:
