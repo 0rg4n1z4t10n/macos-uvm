@@ -1,12 +1,5 @@
-# Where the kernel's time goes while iOS starts: the VMM's profile of the guest, names from the kernel debug kit; then the same start with 2 processors in place of 4.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; [ -s ios/disk.map ] && export IOSDISK=ios/disk.map; export MEM=7G
-[ -f kdkroot.txt ] || "$VMM/kernel/kdk.sh" > kdkroot.txt 2> log/kdk.txt || tail -3 log/kdk.txt
-. ./kdkroot.txt; offlist > off.txt; wc -l < off.txt
-for v in prof two; do
-  down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; sudo rm -f prof; PROF=; CPUS=4; [ $v = prof ] && PROF=$PWD/prof || CPUS=2; export PROF CPUS
-  simvm > /dev/null || { savelogs 744; exit 1; }
-  u true; iosoff off.txt > /dev/null; t=$(python3 -c 'import time,sys; print(int(time.time() - float(open("vm/t0").read())))'); echo "== $v: iPhone's start $t s after the VM's"
-  u -t 400 "WAIT=200 /tmp/simboot.sh" > "log/boot744-$v.txt"; sed -n '/where the time/,/== phases/p' "log/boot744-$v.txt" | cut -c1-140
-  g -t 10 'ps axo time,utime,command | sort -r | grep RuntimeRoot | head -6 | sed -E "s|/Volumes/ios.*RuntimeRoot/||" | cut -c1-80'; down > /dev/null 2>&1
-  [ $v = prof ] && { sudo chown "$(id -u)" prof; ls -l prof; python3 "$VMM/tools/kprof.py" prof --kdk "$KDKROOT" --t0 @vm/t0 --slice 20 --from $((t + 40)) --to $((t + 140)) --top 45 > log/kprof744.txt 2>&1; wc -l < log/kprof744.txt; sed -n '/top functions by\|self/,$p' log/kprof744.txt | cut -c1-150 | head -130; }
-done
+#now
+# How far the iPhone's start is.
+. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
+g -t 25 'grep -vE "^ *$" /tmp/bs.txt | cut -c1-140 | uniq | tail -3; cut -c1-150 /tmp/profile.txt | tail -22'
+top -l 2 -n 4 -s 4 -o cpu -stats command,cpu,mem,cmprs | tail -13 | grep -E "Load|CPU us|Phys|VM:|Disks|%CPU|uvm|kernel|run"
