@@ -1,4 +1,32 @@
 {
  "ref": "c7b2bef75d4033fe8c1920116898a39070d0ee29",
- "builds": "all"
+ "builds": [
+  "21F79",
+  "21E230",
+  "20B29",
+  "20G1443",
+  "21A559",
+  "22A380",
+  "22H730",
+  "23A344",
+  "23J643",
+  "24A335",
+  "24F74",
+  "24H350",
+  "25A354",
+  "25G450",
+  "19H2",
+  "18G87",
+  "13F34"
+ ],
+ "functions": [
+  "pmap_init",
+  "kdp_init",
+  "debug_log_init",
+  "vm_shared_region_create",
+  "vm_shared_region_lookup",
+  "vm_shared_region_enter",
+  "vm_shared_region_init",
+  "kdp_core_init"
+ ]
 }

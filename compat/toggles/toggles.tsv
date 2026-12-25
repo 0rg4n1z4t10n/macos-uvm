@@ -1,13 +1,14 @@
 # Written by compat/ci/toggles-table.py: one line per setting. VALUE holds for the macOS versions under ON, OFF for all others (- is empty). A version that isn't here gets the
 # lines of KIND boot and works whose span reaches the newest one here, and no line of KIND speed. TRY: the change's place is found there, but no start on a Mac has shown it yet.
-# Several lines with one SETTING go together, UVM_VMM_SET with commas and BOOT_ARGS with spaces. WHEN: at a VM's start, or when the base image is made. ENTRY: docs/boot-decisions.md.
+# Of several lines with one SETTING the last that is on counts; those of UVM_VMM_SET and BOOT_ARGS go together, with commas and spaces. WHEN: at a VM's start, or when the base image is made. ENTRY: docs/boot-decisions.md.
+#NEWEST	26.7.5
 #NAME	KIND	WHEN	SETTING	VALUE	OFF	ON	TRY	ENTRY
 cpu-model	boot	start	UVM_VMM_CPU_MODEL	306a9	-	10.9.5-10.11.6	-	-
 disk	boot	start	DISKDEV	ahci-hd	virtio-blk	10.9.5-10.14.6	-	19
 netdev	works	start	NETDEV	e1000	virtio-net	10.9.5-10.14.6	-	-
 line	works	start	LINE	1	-	10.9.5-10.14.6	-	-
 own-copy	works	start	OWN_DISK	1	-	10.9.5-10.14.6	-	-
-netkey	works	start	NETKEY	1	-	14.8.10-26.7.5	-	14
+netkey	works	start	NETKEY	com.apple.security.uvm-names-network-interfaces	-	14.8.10-26.7.5	-	14
 firewall	works	start	UVM_VMM_NOT_LOADED	com.apple.nke.applicationfirewall	-	10.9.5-14.8.10,26.0-26.7.5	15.0	-
 commpage	works	start	UVM_VMM_COMMPAGE	1	0	10.9.5-14.8.10,26.0-26.7.5	15.0	48
 fresh	speed	start	UVM_VMM_FRESH_MEMORY	1	0	10.9.5-26.7.5	-	22
@@ -29,7 +30,7 @@ keepsyms	speed	start	UVM_VMM_LINKEDIT	0	-	11.0.1-26.7.5	-	42
 keepsyms-arg	speed	start	BOOT_ARGS	keepsyms=1	-	10.9.5-10.14.6	-	21
 trim	speed	start	UVM_VMM_TRIM	1	0	11.0.1-26.7.5	10.9.5-10.13.6	23
 trim	speed	start	UVM_VMM_DROP_CLASSES	IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*	-	11.0.1-26.7.5	10.9.5-10.13.6	23
-kexts	speed	start	UVM_VMM_KEXTS	product.txt	-	-	-	42
+kexts	speed	start	UVM_VMM_KEXTS	kexts.txt	-	-	-	42
 lookups	speed	image	LIBNETWORK	-	1	12.7.6-26.7.5	-	38
 hashes	speed	image	CACHE_HASHES	code	all	11.0.1-26.7.5	-	43
 parts	speed	image	CACHE_HASHES	later	code	15.0	11.0.1-14.8.10	47

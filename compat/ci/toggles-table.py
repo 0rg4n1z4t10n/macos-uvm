@@ -100,8 +100,8 @@ for t in toggles:
 
 tsv = ["# Written by compat/ci/toggles-table.py: one line per setting. VALUE holds for the macOS versions under ON, OFF for all others (- is empty). A version that isn't here gets the",
        "# lines of KIND boot and works whose span reaches the newest one here, and no line of KIND speed. TRY: the change's place is found there, but no start on a Mac has shown it yet.",
-       "# Several lines with one SETTING go together, UVM_VMM_SET with commas and BOOT_ARGS with spaces. WHEN: at a VM's start, or when the base image is made. ENTRY: docs/boot-decisions.md.",
-       "\t".join(("#NAME", "KIND", "WHEN", "SETTING", "VALUE", "OFF", "ON", "TRY", "ENTRY"))]
+       "# Of several lines with one SETTING the last that is on counts; those of UVM_VMM_SET and BOOT_ARGS go together, with commas and spaces. WHEN: at a VM's start, or when the base image is made. ENTRY: docs/boot-decisions.md.",
+       "#NEWEST\t" + builds[-1]["version"], "\t".join(("#NAME", "KIND", "WHEN", "SETTING", "VALUE", "OFF", "ON", "TRY", "ENTRY"))]
 for t in toggles:
     here_on = on(t)
     could = lambda r: bool(fits(t, r)) and not here_on(r) and not ("fails" in t and within(r["version"], t["fails"]))
