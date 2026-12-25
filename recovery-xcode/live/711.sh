@@ -1,7 +1,8 @@
-# (Again, with the disks counted right; three rounds.) What each addition costs at the start of the VM, in turns: recovery's files, with full macOS's library cache, and everything with its disks.
+# The app built for the Simulator, the iPhone's first start in a new VM, unit tests, UI test, signing by certificate name.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down; rt=$("$T/runtimedisk.sh"):ro; export MEM=4G LIMIT=40
-for r in 1 2 3; do for v in plain cache all; do
-  d=(); [ $v = all ] && d=(xcode/disk.map:ro "$rt" work.dmg)
-  echo "$r $v: $(up $v ${d[@]+"${d[@]}"} 2>&1 | tail -1)"; down
-done; done
+down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; simvm || { savelogs 711; exit 1; }
+g -t 1200 "/usr/local/uvm/app.sh sim"
+g -t 1000 "WAIT=900 /usr/local/uvm/simboot.sh" > log/boot711.txt; grep -E "^boot|where the time" -A22 log/boot711.txt | grep -v "^PNG\|Detected" | cut -c1-170; ctl get /uvm/tmp/shot.png log/shot711.png
+for t in test uitest; do g -t 900 "/usr/local/uvm/app.sh $t"; done; ctl get /uvm/work/uitest.log log/uitest711.log
+g "/usr/local/uvm/census.sh" > log/census711.txt; savelogs 711
+g -t 600 /usr/local/uvm/sign.sh | sed -n "/== certificate/,\$p"

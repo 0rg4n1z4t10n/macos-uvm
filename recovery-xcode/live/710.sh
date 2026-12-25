@@ -1,8 +1,6 @@
-# The app built for the Simulator, the iPhone's first start in a new VM, unit tests, UI test, signing by certificate name.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; simvm || { savelogs 710; exit 1; }
-g -t 1200 "/usr/local/uvm/app.sh sim"
-g -t 1000 "WAIT=900 /usr/local/uvm/simboot.sh" > log/boot710.txt; grep -E "^boot|where the time" -A22 log/boot710.txt | grep -v "^PNG\|Detected" | cut -c1-170; ctl get /uvm/tmp/shot.png log/shot710.png
-for t in test uitest; do g -t 900 "/usr/local/uvm/app.sh $t"; done; ctl get /uvm/work/uitest.log log/uitest710.log
-g "/usr/local/uvm/census.sh" > log/census710.txt; savelogs 710
-g -t 600 /usr/local/uvm/sign.sh | sed -n "/== certificate/,\$p"
+#now
+# Beside script 708: what SpringBoard, which the iPhone's start waits for, and backboardd wait on.
+. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; VM=layervm
+g -t 55 'for n in SpringBoard backboardd; do p=$(ps axo pid,command | grep -E "/$n( |\$)" | grep -v grep | head -1 | awk "{print \$1}"); echo "== $n $p"; sample $p 1 -mayDie -file /tmp/$n.txt > /dev/null 2>&1; grep -vE "^ +[+!:| ]*[0-9]+ (start_wqthread|_pthread_wqthread|__workq_kernreturn)" /tmp/$n.txt | sed -n "/Call graph/,/Total number/p" | cut -c1-190 | head -90; done'
+S=/Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes
+g -t 20 'grep -aE "Service (exited|only ran)|throttl|penalty" /var/log/system.log /private/var/root/Library/Logs/CoreSimulator/*/system.log 2> /dev/null | sed -E "s/.*(com\.apple\.[A-Za-z0-9.]*).*: /\1 /" | cut -c1-140 | sort | uniq -c | sort -rn | head -12'
