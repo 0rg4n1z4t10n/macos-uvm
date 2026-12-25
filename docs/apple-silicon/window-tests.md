@@ -9,7 +9,7 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The 0.0
 
 | # | Test | Expected | 0.0.11 | 0.0.12 |
 |---|---|---|---|---|
-| S1 | Start Terminal, touch nothing | The first real picture shows within 1 s of the guest's first window (about 3 s after the start) | Broken: window at 2.7 s, picture at 31.3 to 31.5 s in every start. The guest makes no picture for its display until 30 s after the window server is up; Terminal is already drawn inside and gets keys. Cause open | Two ways to compare: usual, and window server started 5 s later. Suspected: it starts before the graphics card is ready, and waits up to 30 s for one |
+| S1 | Start Terminal, touch nothing | The first real picture shows within 1 s of the guest's first window (about 3 s after the start) | Broken: window at 2.7 s, picture at 31.3 to 31.5 s in every start. The guest makes no picture for its display until 30 s after the window server is up; Terminal is already drawn inside and gets keys. Suspected, from the code of SkyLight: the window server waits for word that its first picture was shown, never gets it, and drops it after 30 s (`display_present_skipped_present_check`) | Two ways to compare: usual, and window server started 5 s later. Suspected: it starts before the graphics card is ready, and waits up to 30 s for one |
 | S2 | Start Terminal, click and press a key at 5 s | Same time as S1 | Broken, same 31.5 s: input doesn't matter | As before |
 | S3 | Start, stop at 10 to 15 s | Clean stop, no leftover process | Stops; leftovers not checked | As before |
 | S4 | Run any drawing test for longer than 35 s | It can tell a late picture from none | The old test stopped at 26 s and reported a failure | Fixed, not run: draws again after the 35th second |
@@ -32,7 +32,7 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The 0.0
 | W1 | A second app opened from Terminal | Gets its own window on the Mac | Works | As before |
 | W2 | Cmd+N in Terminal | Second window on the Mac, active in the guest too | Works | As before |
 | W3 | Cmd+` | Switches between the app's windows | Works | As before |
-| W4 | Cmd+T in Terminal | New tab | Broken: Terminal ends with signal 11 while AppKit makes the tab bar. A piece missing in recovery suspected | As before |
+| W4 | Cmd+T in Terminal | New tab | Broken: Terminal ends with signal 11 in `CA::Layer::set_sublayers` while AppKit makes the tab bar (0.0.13). `uvm-draw tabs` ends the same way without Terminal, in the light look; `uvm-draw tabs-dark` tries the dark one | As before. Dark look from 0.0.14, not run yet |
 | W5 | Two guest windows that overlap | Each Mac window shows only its own content | Broken: each shows a cut-out of the guest's whole screen | As before |
 | W6 | Zoom button and double-click on the top bar | The window grows and stops at the Dock and the menu bar | Partly: grows, but ignores the Dock | As before |
 | W7 | Zoom with the Dock left, right, bottom, hidden, and on a second display | As W6 | To write | As before |
