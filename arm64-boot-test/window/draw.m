@@ -232,13 +232,13 @@ static void call(const char *name, int a, int b) {
 }
 
 static void devices(void) {
-    CFArrayRef (*all)(void) = dlsym(RTLD_DEFAULT, "MTLCopyAllDevices");
+    void *(*all)(void) = dlsym(RTLD_DEFAULT, "MTLCopyAllDevices");
     for (int k = 0; k < 2; k++) {
         if (k && setuid(88)) return perror("setuid");
         double t = now();
-        CFArrayRef found = all ? all() : NULL;
-        long n = found ? CFArrayGetCount(found) : -1;
-        id<MTLDevice> d = n > 0 ? (__bridge id)CFArrayGetValueAtIndex(found, 0) : nil;
+        NSArray *found = all ? (__bridge NSArray *)all() : nil;
+        long n = found ? (long)found.count : -1;
+        id<MTLDevice> d = found.firstObject;
         printf("user %d finds %ld graphics cards in %.0f ms %s\n", getuid(), n, now() - t, d.name.UTF8String ?: "");
     }
 }
