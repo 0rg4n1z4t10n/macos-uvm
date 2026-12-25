@@ -327,6 +327,8 @@ static void fill_data(void)
 		{"private", 0755}, {"private/tmp", 01777}, {"private/var", 0755},
 		{"private/var/tmp", 01777}, {"private/var/run", 0775}, {"private/var/db", 0755},
 		{"private/var/log", 0755}, {"private/var/root", 0750}, {"private/var/folders", 0755},
+#define ROOTS "private/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000"	/* as dirhelper would make them on demand */
+		{"private/var/folders/zz", 0755}, {ROOTS, 0755}, {ROOTS "/0", 0700}, {ROOTS "/C", 0700}, {ROOTS "/T", 0700},
 		{"private/var/empty", 0755}, {"private/var/db/mds", 01777}, {"private/var/select", 0755}, {"Users", 0755},
 		{"Users/Shared", 01777}, {"Library", 0755}, {"Applications", 0755}, {"usr", 0755},
 		{"usr/local", 0755}, {"opt", 0755},
@@ -505,8 +507,9 @@ static void to_launchd(void)
 	char count[8];
 	if (services[DISKS].enabled && bootarg("uvm.layers", count, sizeof count))
 		layers_wait(atoi(count), now_ns());
-	/* What starts from now on looks for Apple's libraries again and finds the layer's. */
-	if (layers_bring_libraries() && sysctlbyname("vm.shared_region_pivot", NULL, NULL, &(int){1}, sizeof(int)))
+	/* What starts from now on looks for Apple's libraries again and finds the layer's. Only process 1 may ask for that. */
+	bool anew = layers_bring_libraries();
+	if (anew && getpid() == 1 && sysctlbyname("vm.shared_region_pivot", NULL, NULL, &(int){1}, sizeof(int)))
 		say("UVM-PID1 the libraries of a layer can't be used: %s\n", strerror(errno));
 	say("UVM-PID1 starting launchd at %.3f s\n", (double)now_ns() / 1e9);
 	for (int i = 0; i < SERVICES; i++) {
@@ -532,7 +535,7 @@ static void to_launchd(void)
 		_exit(0);
 	}
 	if (getpid() != 1)
-		exit(EXIT_FOR_LAUNCHD);
+		exit(anew ? EXIT_FOR_LAUNCHD_ANEW : EXIT_FOR_LAUNCHD);
 	sigset_t none;
 	sigemptyset(&none);
 	/* Ignoring a signal drops one that is pending, which would end process 1 now. */

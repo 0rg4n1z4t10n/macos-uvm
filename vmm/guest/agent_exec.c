@@ -524,7 +524,7 @@ static int env_set(char **env, size_t *n, const char *key, const char *value)
 
 static char **build_env(const struct json *e, const struct account *acct, int tty)
 {
-	size_t max = 8, n = 0;
+	size_t max = 9, n = 0;
 	for (struct json *v = e ? e->child : NULL; v; v = v->next)
 		max++;
 	char **env = calloc(max, sizeof(*env));
@@ -536,6 +536,9 @@ static char **build_env(const struct json *e, const struct account *acct, int tt
 		  env_set(env, &n, "PATH", path) |
 		  env_set(env, &n, "LANG", "en_US.UTF-8");
 	free(path);
+	/* Nobody serves settings, so programs read and write the files themselves. launchd gives its jobs the name. */
+	if (!getenv("XPC_SERVICE_NAME") || !job_there("com.apple.cfprefsd.xpc.daemon"))
+		bad |= env_set(env, &n, "__CFPREFERENCES_AVOID_DAEMON", "1");
 	if (tty)
 		bad |= env_set(env, &n, "TERM", "xterm-256color");
 	for (struct json *v = e ? e->child : NULL; v && !bad; v = v->next) {

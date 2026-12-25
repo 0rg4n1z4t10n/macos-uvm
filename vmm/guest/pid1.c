@@ -157,12 +157,11 @@ static void sign(const char *path)
 
 /* An image made with CACHE_HASHES=later (hostfs.c) shows dyld one page of a signature, which ends with where the full one is.
  * At once, or after the first command. */
-static bool sign_rest(const char *path, bool at_once)
+static bool sign_rest(long fd, bool at_once)
 {
 	bool done = false;
 	uint64_t head[8];
 	uint64_t rest[2];
-	long fd = SYS(SYS_open, path, O_RDONLY, 0, 0, 0, 0);
 	if (fd < 0)
 		return false;
 	if (SYS(SYS_pread, fd, head, sizeof head, 0, 0, 0) == sizeof head && head[6] == 4096 &&
@@ -183,7 +182,9 @@ static void sign_all(bool at_once)
 	long day[2];
 	char text[24];
 	int n = sizeof text;
-	if (!sign_rest(CACHE, at_once) || !sign_rest(CACHE ".01", true))
+	/* Both before the wait, as a layer may be mounted over them. */
+	long first = SYS(SYS_open, CACHE, O_RDONLY, 0, 0, 0, 0), second = SYS(SYS_open, CACHE ".01", O_RDONLY, 0, 0, 0, 0);
+	if (!sign_rest(first, at_once) || !sign_rest(second, true))
 		return;
 	SYS(SYS_gettimeofday, day, 0, &now, 0, 0, 0);
 	now /= 1000;
@@ -255,7 +256,11 @@ __attribute__((used, noreturn)) void start(void)
 			if (ended != pid && SYS(SYS_kevent, kq, 0, 0, &e, 1, wait) == 1 && e.ident != SIGCHLD)
 				SYS(SYS_kill, pid, e.ident, 1, 0, 0, 0);
 		} while (pid > 0 && ended != pid);
-		if (WIFEXITED(status) && WEXITSTATUS(status) == EXIT_FOR_LAUNCHD) {
+		if (WIFEXITED(status) && (WEXITSTATUS(status) == EXIT_FOR_LAUNCHD || WEXITSTATUS(status) == EXIT_FOR_LAUNCHD_ANEW)) {
+			static const char pivot[] = "vm.shared_region_pivot";
+			int on = 1;
+			if (WEXITSTATUS(status) == EXIT_FOR_LAUNCHD_ANEW)
+				SYS(SYS_sysctlbyname, pivot, sizeof pivot - 1, 0, 0, &on, sizeof on);
 			run(LAUNCHD, 0);
 			handle_all((void *)SIG_IGN);
 			handle(SIGCHLD, (void *)SIG_DFL);

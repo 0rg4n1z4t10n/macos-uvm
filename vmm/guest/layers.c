@@ -165,6 +165,25 @@ bool layers_bring_libraries(void)
 	return n > 0;
 }
 
+static void named(const char *path, void *arg)
+{
+	const char **want = arg;
+	if (*want && !strncmp(strrchr(path, '/') ? strrchr(path, '/') + 1 : path, *want, strlen(*want)))
+		*want = NULL;
+}
+
+/* Whether the system or a layer has a job of launchd's whose file is called LABEL.plist. */
+bool job_there(const char *label)
+{
+	char path[512];
+	snprintf(path, sizeof path, "/System/Library/LaunchDaemons/%s.plist", label);
+	if (access(path, F_OK) == 0)
+		return true;
+	const char *want = strrchr(path, '/') + 1;
+	read_notes("service", named, &want);
+	return !want;
+}
+
 /* The limit counts from START, the agent's own, so a layer that never comes holds up only the first commands. */
 void layers_wait(int count, uint64_t start)
 {

@@ -14,6 +14,7 @@ int disks_main(int argc, char **argv);
 int layer_found(const char *mounted);
 const char *layer_place(const char *mounted);
 bool layers_bring_libraries(void);
+bool job_there(const char *label);
 void layers_wait(int count, uint64_t start);
 char *layers_path(const char *rest);
 void layers_load_services(void);
@@ -28,3 +29,4 @@ bool signature_wait(void);
 
 /* uvm-init, as the child of pid1.c, ends with this for process 1 to become launchd. */
 #define EXIT_FOR_LAUNCHD 77
+#define EXIT_FOR_LAUNCHD_ANEW 78 /* the same, and what starts from then on looks for Apple's libraries again */

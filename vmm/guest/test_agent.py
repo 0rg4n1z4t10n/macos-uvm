@@ -533,6 +533,11 @@ def t_layers(A):
         eq(run(connect, ["/bin/sh", "-c", "echo $PATH"], env={"PATH": "/bin"}).out, b"/bin\n")
         eq(open(notes + "/005-002").read(), "path %s/early/bin\nservice %s/early/jobs/a.plist\nlibraries %s/early\n" % (d, d, d))
         p.kill(); p.wait()
+        for name, service, want in (("", "x", b"1\n"), ("agent", "x", b"1\n"), ("agent", "com.apple.cfprefsd.xpc.daemon", b"\n"), ("", "com.apple.cfprefsd.xpc.daemon", b"1\n")):
+            with open(notes + "/005-002", "w") as f: f.write("service %s/early/jobs/%s.plist\n" % (d, service))
+            p = subprocess.Popen(A.cmd + ["--no-vsock", "--unix", d + "/b" + str(len(got))], env=dict(os.environ, **{"XPC_SERVICE_NAME": name} if name else {}))
+            path = d + "/b" + str(len(got)); assert wait_for(lambda: os.path.exists(path)); got.append(sh(lambda: Conn(path), "echo $__CFPREFERENCES_AVOID_DAEMON").out)
+            p.kill(); p.wait(); eq(got[-1], want)
     shutil.rmtree(notes)
 
 

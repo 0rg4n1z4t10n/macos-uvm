@@ -1,7 +1,7 @@
 {
-  "why": "defaults, and programs that keep their settings with CFPreferences, which asks dirhelper for a folder to write in",
+  "why": "programs that launchd starts and that keep their settings with CFPreferences, which asks dirhelper for a folder to write in",
   "jobs": ["com.apple.cfprefsd.xpc.daemon", "com.apple.bsd.dirhelper"],
   "try": [
-    ["defaults write com.github.uvm.try word there && defaults read com.github.uvm.try word", "^there$"]
+    ["unset __CFPREFERENCES_AVOID_DAEMON; defaults write com.github.uvm.try word there && defaults read com.github.uvm.try word", "^there$"]
   ]
 }
