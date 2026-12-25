@@ -17,6 +17,7 @@
  *   dir GUEST_FOLDER [MODE]
  *   link GUEST_FILE TARGET
  *   drop GUEST_PATH
+ *   owner root                        from here on everything taken belongs to root, for a source mounted without owners
  *
  * The disk has one HFS+ volume, which macOS's kernel can start from and which is simple enough to be
  * written in one pass: every file is one run of blocks. The same input gives the same bytes. */
@@ -64,6 +65,7 @@ struct item {
 
 static char volume[256] = "uvm";
 static struct item *root;
+static bool all_root;
 static bool changed_cache;      /* an image with changed code of Apple's says so, in /usr/local/uvm/changed and in what's printed */
 static uint64_t skipped_private, skipped_names, nfiles, nfolders, nlinks;
 
@@ -147,8 +149,8 @@ static bool plain(const char *name)
 static void take_stat(struct item *i, const struct stat *st)
 {
 	i->mode = st->st_mode;
-	i->uid = st->st_uid;
-	i->gid = st->st_gid;
+	i->uid = all_root ? 0 : st->st_uid;
+	i->gid = all_root ? 0 : st->st_gid;
 	i->mtime = MTIME_NS(*st);
 	i->inode = st->st_ino;
 	i->size = i->host_size = S_ISREG(st->st_mode) ? (uint64_t)st->st_size : 0;
@@ -308,8 +310,8 @@ static bool read_at(int fd, void *to, size_t len, uint64_t at)
  * With CACHE_HASHES=later dyld is shown a signature of one page, the file's last as dyld wants it, which covers only
  * itself. The full one is in front of it, for uvm-pid1 to hand to the kernel beside the start, and reaches up to it. The
  * ranges don't overlap, so the kernel takes both. The last page ends with where the full one is and how long.
- * CACHE_HASHES=all,later does both. The kernel maps a cache like this only with the boot argument
- * cs_enforcement_disable=1, and until then kills programs with CS_ENFORCEMENT that need a page without a hash. */
+ * CACHE_HASHES=all,later does both. The kernel maps a cache like this only while the VMM has its check off
+ * (cache_check_off() in kcboot.c), and until it has the full one kills programs with CS_ENFORCEMENT that need a page without a hash. */
 static uint64_t code_pages(const uint8_t *head, uint64_t pages)
 {
 	uint64_t end = 0;
@@ -584,6 +586,8 @@ static void read_spec(const char *path)
 			at_path(a, S_IFDIR | 0755)->mode = S_IFDIR | (mode ? mode : 0755);
 		else if (!strcmp(what, "link"))
 			at_path(a, S_IFLNK | 0755)->target = need(strdup(b));
+		else if (!strcmp(what, "owner"))
+			all_root = !strcmp(a, "root");
 		else if (!strcmp(what, "drop")) {
 			struct item *i = at_path(a, 0);
 			if (i && i != root)

@@ -13,6 +13,7 @@
  *   uvm.fork=0       start the services as programs of their own, not as copies of this one
  *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need; other values: README.md
  *   uvm.clock=MS     the time at the VM's start, in milliseconds since 1970, for a kernel that didn't wait for its clock
+ *   uvm.launchd=1    hand process 1 over to Apple's launchd as soon as our services run
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
  * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
  *
@@ -497,7 +498,7 @@ static void keep_limit(void)
 }
 
 /* CACHE_HASHES=later in hostbase/hostfs.c. */
-static bool hold;
+static bool in_parts;
 
 static bool signature_in_parts(void)
 {
@@ -515,7 +516,7 @@ static bool signature_in_parts(void)
  * Apple's own. If the exec fails, everything starts again; process 1 must never exit. */
 static void to_launchd(void)
 {
-	if (hold && !signature_wait())
+	if (in_parts && !signature_wait())
 		say("UVM-PID1 the signature of macOS's libraries didn't get to the kernel\n");
 	say("UVM-PID1 starting launchd at %.3f s\n", (double)now_ns() / 1e9);
 	for (int i = 0; i < SERVICES; i++) {
@@ -638,8 +639,8 @@ int init_main(int argc, char **argv)
 		services[AGENT].argv[6] = "--layers";
 		services[AGENT].argv[7] = layers;
 	}
-	hold = on("uvm.hold", true) && signature_in_parts();
-	if (hold)
+	in_parts = signature_in_parts();
+	if (in_parts && on("uvm.hold", false))
 		services[AGENT].argv[services[AGENT].argv[6] ? 8 : 6] = "--signature";
 	services[SHELL].enabled = on("uvm.shell", false);
 	char later[16];
@@ -700,7 +701,9 @@ int init_main(int argc, char **argv)
 					*p = ' ';
 			say("UVM-PID1 up: %s\n", marks);
 			written = true;
+			want_launchd = on("uvm.launchd", false);
 		}
-		wait_for_events();
+		if (!want_launchd)
+			wait_for_events();
 	}
 }
