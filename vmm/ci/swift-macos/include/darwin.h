@@ -17,6 +17,7 @@
 #include <inttypes.h>
 #include <limits.h>
 #include <locale.h>
+#include <mach-o/dyld.h>
 #include <mach/mach.h>
 #include <malloc/malloc.h>
 #include <mach/mach_time.h>

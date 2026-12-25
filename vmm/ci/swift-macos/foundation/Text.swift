@@ -53,12 +53,9 @@ extension StringProtocol where Index == String.Index {
         let wanted = Array(text.utf8), there = utf8
         guard !wanted.isEmpty else { return nil }
         if options.contains(.backwards) {
-            var at = place.upperBound
-            while at > place.lowerBound {
-                at = there.index(before: at)
-                if there[at..<place.upperBound].starts(with: wanted) { return at..<there.index(at, offsetBy: wanted.count) }
-            }
-            return nil
+            var last: Range<Index>?, from = place.lowerBound
+            while from < place.upperBound, let found = self.range(of: text, range: from..<place.upperBound) { (last, from) = (found, there.index(after: found.lowerBound)) }
+            return last
         }
         var at = place.lowerBound
         while let start = there[at..<place.upperBound].firstIndex(of: wanted[0]) {
@@ -142,7 +139,7 @@ public final class NSRegularExpression: @unchecked Sendable {
 }
 
 extension String {
-    public var expandingTildeInPath: String {
+    public var withHomeForTilde: String {
         guard hasPrefix("~") else { return self }
         let end = firstIndex(of: "/") ?? endIndex, name = self[index(after: startIndex)..<end]
         if name.isEmpty { return NSHomeDirectory() + self[end...] }
