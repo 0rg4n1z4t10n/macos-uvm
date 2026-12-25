@@ -45,7 +45,7 @@ struct ContentView: View {
     @StateObject private var runner = Runner()
 
     private let facts = [
-        ("Downloads", "@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Open Safari downloads 2.4 GB more, once. Nothing is uploaded."),
+        ("Downloads", "@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Open Safari downloads 2.5 GB more, once. Nothing is uploaded."),
         ("Disk", "@DISK@ in ~/Library/Caches/macos-uvm-boot-test, and @SAFARI@ more with Open Safari, which needs 20 GB free while it makes its disks. Remove Files deletes it."),
         ("Permissions", "None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac. It opens captive.apple.com and www.apple.com, and with the two browsers the pages you visit, through this Mac's connection."),
         ("Load", "Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download. The browsers end when you quit them, when you press Stop, or by itself after 20 minutes."),

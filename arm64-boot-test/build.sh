@@ -15,11 +15,11 @@ swiftc -O -target "$arch-apple-macos15.0" -o $out/uvm-base-key src/basekey.swift
 [ "${1:-}" = tool ] && exit
 app="$out/dmg/macOS Boot Test.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers"
-sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 1.7 GB}/" -e "s/@DISK@/${DISK:-About 5.5 GB}/" -e "s/@SAFARI@/${SAFARI:-several GB}/" app/App.swift > $out/App.swift
+sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 1.7 GB}/" -e "s/@DISK@/${DISK:-About 5.5 GB}/" -e "s/@SAFARI@/${SAFARI:-7.9 GB}/" app/App.swift > $out/App.swift
 swiftc -parse-as-library -O -target arm64-apple-macos15.0 -o "$app/Contents/MacOS/BootTest" $out/App.swift
 cp $out/uvm-boot-test $out/uvm-base-key "$app/Contents/Helpers/"
 guest/build.sh "$app/Contents/Helpers" arm64
-clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -o "$app/Contents/Helpers/hello" window/hello.m -framework AppKit
+clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -o "$app/Contents/Helpers/hello" window/hello.m -framework AppKit -framework QuartzCore
 guest/gvproxy.sh "$app/Contents/Helpers"
 ln -s uvm-boot-test "$app/Contents/Helpers/uvm-start"
 codesign -s - --force --options runtime "$app/Contents/Helpers/gvproxy"

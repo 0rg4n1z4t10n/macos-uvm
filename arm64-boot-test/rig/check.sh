@@ -19,7 +19,7 @@ layer() {
   printf '#!/bin/sh\necho script of layer %s\n' "$1" > "$at/bin/script-$1"; chmod +x "$at/bin/script-$1"
   printf '#include <stdio.h>\nint main(void) { puts("program of layer %s"); }\n' "$1" > "$WORK/src/p.c"
   clang -arch arm64 -mmacosx-version-min=15.0 -o "$at/bin/program-$1" "$WORK/src/p.c"
-  clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -o "$at/bin/hello" window/hello.m -framework AppKit
+  clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -o "$at/bin/hello" window/hello.m -framework AppKit -framework QuartzCore
   cp build/helpers/uvm-window build/helpers/uvm-where "$at/bin/"
   hdiutil create -quiet -srcfolder "$at" -volname "layer-$1" -fs HFS+ -format UDTO -o "$at"
   echo "disk $at.cdr" >> "$WORK/$2/layout.txt"

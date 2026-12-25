@@ -11,8 +11,8 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 
 - **Downloads:** the kernel and what belongs to it (333 MB), and the recovery system (1.3 GB), read out of Apple's
   restore image for macOS 27.3.1, and the recovery system's key from Apple's key server. Nothing before you press a button.
-  **Open Safari in the VM** also reads Safari and the full system's libraries out of the same image, 2.4 GB more.
-- **Disk:** About 5.5 GB in `~/Library/Caches/macos-uvm-boot-test`. **Remove Files** deletes it. While the disks are made, the app
+  **Open Safari in the VM** also reads Safari and the full system's libraries out of the same image, 2.5 GB more.
+- **Disk:** About 5.5 GB in `~/Library/Caches/macos-uvm-boot-test`, and 7.9 GB more with Safari. **Remove Files** deletes it. While the disks are made, the app
   opens Apple's disk images in the temporary folder, read-only, then closes them. Safari's disks need 20 GB of free space while they are made.
 - **Time:** the report takes at most 12 minutes after the download. Each start has its own time limit. **Open Web Browser in the VM** and
   **Open Safari in the VM** end when you quit the browser there, when you press **Stop**, or by itself after 20 minutes.
@@ -21,7 +21,8 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
   any program does. The report opens captive.apple.com and www.apple.com. Nothing is uploaded.
 - **Files:** the guest sees none of this Mac's. Its disks are read-only, and what it writes is gone when it ends.
 - **Report:** chip, power mode, macOS version, memory size, timings and the guest kernel's log. Copies stay in the same folder as
-  `report.txt`, `browser.txt` and `safari.txt`, with the last picture of the guest's screen, `screen.png`.
+  `report.txt`, `browser.txt` and `safari.txt`, with pictures of the guest's screen: `screen.png` as this
+  Mac got it, `guest-window.jpg` and `guest-browser.jpg` as the guest sees it.
 
 ## Signing
 

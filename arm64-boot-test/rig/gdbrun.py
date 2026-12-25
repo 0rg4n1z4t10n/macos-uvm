@@ -241,7 +241,12 @@ def ask():
     for l in lines:
         t = time.time()
         deadline = max(deadline, t + 200)
-        status = lib.ask_run(folder.encode(), 3, 7070, (l if l[0] == "{" else json.dumps({"op": "exec", "argv": ["/bin/sh", "-c", l]})).encode(), out, 60000, 180000)
+        again = l.startswith("until ") and l[6:]
+        l = again or l
+        for _ in range(30 if again else 1):
+            status = lib.ask_run(folder.encode(), 3, 7070, (l if l[0] == "{" else json.dumps({"op": "exec", "argv": ["/bin/sh", "-c", l]})).encode(), out, 60000, 180000)
+            if not status: break
+            if again: time.sleep(5)
         print(f"{time.time() - start:7.2f} COMMAND {l!r} status {status} after {time.time() - t:.2f} s:\n{out.value.decode(errors='replace')}", flush=True)
         if l[0] == "{": time.sleep(40)
     state, deadline = "the commands were answered", time.time()
