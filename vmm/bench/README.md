@@ -7,7 +7,7 @@ Two measurements of the finished set, because the pieces' savings overlap:
 
 Why each piece is there is in [`docs/boot-decisions.md`](../../docs/boot-decisions.md); the entry numbers are the same. `bench.py pieces` lists the pieces and their settings.
 
-It hasn't run on a Mac; the whole workflow ran on Linux with stand-ins (run 51608015294). It's meant for the end of the boot work, as it takes 87 Macs in turn, roughly 10 to 20 minutes each.
+It hasn't run on a Mac; the whole workflow ran on Linux with stand-ins (run 51608015294). It's meant for the end of the boot work, as it takes 90 Macs in turn, roughly 10 to 20 minutes each.
 
 ## Run it
 
@@ -51,6 +51,7 @@ then, run the workflow again or change `parallel` and push: finished blocks aren
 - The interrupt routes for more disks (41): they aren't for speed.
 - The kernel kept ready for the next start (45): it's off, as two of GitHub's Macs were lost around its starts.
 - Bash started by the agent itself (44): only shell commands gain, and the benchmark's first command is none.
+- What the code signing driver's absence (48) is for: a developer's program that answers without Apple's launchd. The driver itself is among the pieces, but no difference is expected at the first command.
 - The disk that says it is an SSD (16) is only among the steps, as the finished set's disk is on virtio.
 
 `uvm-start` (39) isn't in the finished set. It's put in `direct-boot.sh`'s place in the same rounds and has a table of its own.

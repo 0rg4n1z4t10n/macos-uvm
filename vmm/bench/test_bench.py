@@ -102,7 +102,7 @@ class Settings(unittest.TestCase):
         configs = [c for c in [bench.configuration("try:" + p) for p in bench.TRY] + [bench.off(p) for p in bench.OFF] + [c for _, c in bench.steps()] if c["START"] != "firmware"]
         for key in set().union(*configs) - {"START", "IMAGE", "NETKEY"}:
             if key.startswith("UVM_"):
-                self.assertRegex(vmm, r'(getenv|weakens)\("%s"\)' % key)
+                self.assertTrue(re.search(r'(getenv\(|weakens\(|\{)"%s"' % key, vmm), key)
             else:
                 self.assertRegex(script, r"\$\{%s[:}-]" % key)
 

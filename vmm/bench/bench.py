@@ -28,7 +28,7 @@ CUTS = {"UVM_VMM_CLOCK_LATER": "1", "UVM_VMM_KEEP_KLD": "1", "UVM_VMM_FRESH_PANI
 FINISHED = {
     "START": "direct", "IMAGE": "hfs", "CPUS": "4", "MEM": "4G", "NETKEY": "1", "DISKDEV": "virtio-blk",
     "BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2", "FRESH_MEMORY": "1", "TRIM": "1", "UVM_VMM_BOOT_FLAGS": "0x49",
-    "UVM_VMM_PAGE_CHUNK": "1", "UVM_VMM_CACHE_LATER": "1", **PRODUCT, **CUTS,
+    "UVM_VMM_PAGE_CHUNK": "1", "UVM_VMM_CACHE_LATER": "1", "UVM_VMM_AMFI": "0", **PRODUCT, **CUTS,
 }
 
 
@@ -112,6 +112,7 @@ OFF_SETTINGS = {
     "nest": (46, "No page tables for an unused region", {"UVM_VMM_WHOLE_NEST": ""}),
     "logs": (46, "Two log buffers a processor", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace(" lq_nslots=2", "")}),
     "nbuf-1024": (46, "1,024 disk buffers at the start, not 2,048", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace("nbuf=1024", "nbuf=2048")}),
+    "amfi": (48, "No code signing driver", {"UVM_VMM_AMFI": "1"}),
 }
 OFF_IMAGES = {
     "static": (27, "Process 1 without libraries", {"IMAGE": "init"}),
@@ -160,6 +161,7 @@ ADD = [
     ("list", 43, "Only used pages read ahead", {"IMAGE": "hfs-one"}),
     ("cuts", 46, "Six smaller cuts in the kernel's start", {**CUTS, "BOOT_ARGS": FINISHED["BOOT_ARGS"]}),
     ("parts", 47, "Cache signature in two parts", {"IMAGE": "hfs", "UVM_VMM_CACHE_LATER": "1"}),
+    ("amfi", 48, "No code signing driver", {"UVM_VMM_AMFI": "0"}),
 ]
 
 LEFT_OUT = [
@@ -184,7 +186,7 @@ def steps():
         if name == "direct":
             config = {"START": "direct", "IMAGE": config["IMAGE"], "CPUS": "4", "MEM": "4G", "NETKEY": "", "DISKDEV": "ahci-hd",
                       "BOOT_ARGS": "serial=0" + OLD_ARGS, "FRESH_MEMORY": "0", "TRIM": "0", "UVM_VMM_BOOT_FLAGS": "0x79",
-                      "UVM_VMM_PAGE_CHUNK": "0", "UVM_VMM_CACHE_LATER": "0", **OLD_WAYS, **dict.fromkeys({**PRODUCT, **CUTS}, "")}
+                      "UVM_VMM_PAGE_CHUNK": "0", "UVM_VMM_CACHE_LATER": "0", "UVM_VMM_AMFI": "1", **OLD_WAYS, **dict.fromkeys({**PRODUCT, **CUTS}, "")}
         else:
             config = apply(config, change)
         out.append((name, config))

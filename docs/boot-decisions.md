@@ -2,7 +2,7 @@
 
 From over a minute to about 2 seconds on a quick Mac, 3 to 4 on a slow one, one change at a time. One entry for each setting, change, patch and decision that touches boot time, in use or dropped.
 The target since 24 December, 15:52 UTC: 2.5 s inside a VM, as on GitHub's Macs, and 1 s on a Mac itself.
-State of 2026-12-25, 02:00 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, ffcd143) unless an entry says otherwise.
+State of 2026-12-25, 03:30 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, ffcd143) unless an entry says otherwise.
 
 Apple silicon has its own record, `docs/apple-silicon/decisions.md` on the branch
 [`claude/apple-silicon-boot-wmwqgu`](https://github.com/0rg4n1z4t10n/macos-uvm/tree/claude/apple-silicon-boot-wmwqgu/docs/apple-silicon).
@@ -99,6 +99,7 @@ Where the time of one start goes today, stretch by stretch, is in
 | 45 | [The kernel kept ready for the next start](#45-the-kernel-kept-ready-for-the-next-start) | off on GitHub's Macs: two Macs lost around its starts; to test on a physical Mac | 0.15 s of the VMM's own work | `UVM_VMM_READY=` |
 | 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six default, two dropped | 0.5 s on ordinary Macs, nothing on a quick one | each variable set to nothing |
 | 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default after 0.0.5 | 0.3 s | `CACHE_HASHES=code` when the image is made |
+| 48 | [The code signing driver is off](#48-the-code-signing-driver-is-off) | default after 0.0.5 | nothing at the start; 6 s to the first answer of a program signed by a developer | `UVM_VMM_AMFI=1` |
 
 ## 1. Apple's recovery system as the base
 
@@ -651,6 +652,18 @@ Off unless set, except those marked "now 42", which became default with entry 42
 - **Turn it off:** `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0`.
 - **State:** default from the release after 0.0.5 on.
 
+## 48. The code signing driver is off
+
+- **What and where:** the VMM adds the boot argument `amfi_get_out_of_my_way=1` (`faster_arguments()` in `kcboot.c`), which turns off macOS's code signing driver, AMFI. On `claude/guest-init-zojnqy`: 42b92a9, 25 Dec 02:40.
+- **Problem:** with the driver on, a program signed by a developer, such as the `node` that GitHub's runner brings, is killed unless Apple's launchd runs with `amfid`, `trustd` and `dirhelper`. Bringing those up takes seconds.
+- **Why this way:** the decision below allows it, as speed comes first and a switch brings it back. `amfi_allow_any_signature=1` loosens less, but wasn't measured.
+- **Measured:** `node --version` answered 8.0, 13.7 and 6.9 s after the VM's start against 14.0, 13.5 and 17.6 through launchd with the driver on: middle 8.0 against 14.0, three starts each in turns on a slow Mac (`209.log` on 51700608396-live).
+  The start itself gets no faster: twelve rounds in turns, faster in seven, the same on average (`208-lost1.log`, `208-lost2.log`, `209-lost3.log` and `210.log`, the same; `amfi` or `now` against `now` or `on`).
+- **Risks and limits:** any program runs, whoever signed it and whatever entitlements it claims, so a job can pass here and fail on a normal Mac. `codesign -v` fails in the guest without launchd, with the driver on or off, and with launchd it
+  didn't end within 25 s for a developer's program (`208.log`); the guest thread is looking into it.
+- **Turn it off:** `UVM_VMM_AMFI=1`, or `UVM_VMM_SECURE=1` with the others.
+- **State:** default from the release after 0.0.5 on.
+
 ## Protections that are off by default
 
 **The decision, 25 December 2026:** speed comes first for now, even where that turns off a protection of macOS, code signing checks included. Two conditions go with it: each change can be switched back for work that needs the
@@ -669,11 +682,13 @@ All of this is inside the VM. Nothing changes on the Mac that runs it. "Saves" i
 | S7 | The library cache's data has no hashes, only its code | 43 | about 0.35 s from process 1 on, 0.5 s with the shorter list | a changed or damaged data page of the system libraries isn't noticed | `CACHE_HASHES=all` when the image is made |
 | S8 | One check of the kernel is off until the agent first calls: that a single signature covers the library cache | 47 | 0.3 s | nothing once commands run: the check is on again before the first one. Until the full signature is there, 2 s after the start at most, pages that the small one doesn't cover aren't checked, and a program that maps the cache anew is refused | `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0` |
 | S9 | A byte of the system libraries is changed, so that name lookups don't load libnetwork | 38 | 1.2 s to the first web answer | a VPN that is set to start for certain names doesn't, so that traffic would go out without it | `LIBNETWORK=1` when the image is made |
-| S10 | Apple's services don't run, `amfid`, `trustd`, `securityd` and `tccd` among them | 4 | 3 to 5 s | nobody checks developers' certificates or asks for privacy permissions. The kernel refuses programs signed by a developer, but ran one without any signature and one whose content had been changed (`150.log` on 51576788335-live) | `uvm.launchd=1` or `kill -USR1 1`, with the services in the image (`KEEP`, `vmm/guest/README.md`) |
+| S10 | Apple's services don't run, `amfid`, `trustd`, `securityd` and `tccd` among them | 4 | 3 to 5 s | nobody checks developers' certificates or asks for privacy permissions. With the driver of S13 on, the kernel refuses programs signed by a developer, but ran one without any signature and one whose content had been changed (`150.log` on 51576788335-live) | `uvm.launchd=1` or `kill -USR1 1`, with the services in the image (`KEEP`, `vmm/guest/README.md`) |
 | S11 | Programs can lock more memory than Apple allows, for the first seconds | 29 | 0.5 s or more | one program can take memory from all others in that time | `UVM_VMM_PAGES_LATER=` and `UVM_VMM_PAGES_PRIORITY=` |
 | S12 | The code that the kernel uses only at its start stays in memory, 320 KB | 46 | part of that entry's 0.5 s | a little more kernel code for an attack to use | `UVM_VMM_KEEP_KLD=` |
+| S13 | macOS's code signing driver, AMFI, is off | 48 | nothing at the start; 6 s to the first answer of GitHub's Node | a program runs whoever signed it, also with entitlements it has no right to | `UVM_VMM_AMFI=1` |
 
-**Still on:** the kernel's own code signing check. A program signed to insist on its signature was killed after one word in it was changed, in each start of `206.log` (51684846461-live). Apple's drivers for code signing, the sandbox, quarantine, system policy
+**Still on:** the kernel's own check of each page against its signature. A program signed to insist on its signature was killed after one word in it was changed, in each start of `206.log` (51684846461-live), and with S13 as well (`209.log` on
+51700608396-live). Turning that check off too saved nothing, see below. Apple's drivers for the sandbox, quarantine, system policy
 and Endpoint Security stay in the kernel (`vmm/kernel/sets/product.txt`). Each VM gets a new random seed at each start. The wall between the VM and the Mac is the same with and without all this.
 
 **Not in the table, because they weaken nothing:** no zeroing of memory that is zero already (22, 46), no symbol table (42), the shorter driver list (23, 42) and the kernel kept for the next start (45), whose file is named by the settings it was made with, `UVM_VMM_SECURE` included.
@@ -683,10 +698,10 @@ and Endpoint Security stay in the kernel (`vmm/kernel/sets/product.txt`). Each V
 | Work | Needs back | Why |
 |---|---|---|
 | Building, unit tests, scripts, tools signed ad hoc | nothing | none of it asks for these protections |
-| Signing an app, `codesign --verify`, `security` | S10 | they ask `trustd` and `securityd` |
-| Running programs signed by a developer, such as GitHub's Node | S10: `amfid`, `trustd` and `dirhelper` are enough | without `amfid` the kernel stops them (`vmm/guest/README.md`) |
-| Tests of entitlements | S1, S5, S10 | with SIP off some checks are looser, so a test can pass here and fail on a user's Mac |
-| Notarisation and Gatekeeper | S1, S10 | sending an app to Apple needs only the network and signing. How Gatekeeper treats a downloaded app in this VM hasn't been tried |
+| Signing an app, `codesign --verify`, `security` | S10 | they ask `trustd` and `securityd`. Checking a developer's program with `codesign -v` doesn't work in the VM yet, with either setting (`208.log` on 51700608396-live) |
+| Running programs signed by a developer, such as GitHub's Node | nothing while S13 is off. With it back on, S10 as well: `amfid`, `trustd` and `dirhelper` are enough | without `amfid` the driver has them killed (`vmm/guest/README.md`) |
+| Tests of signing, entitlements, provisioning or library validation | S1, S5, S10, S13 | with SIP off some checks are looser, so a test can pass here and fail on a user's Mac |
+| Notarisation and Gatekeeper | S1, S10, S13 | sending an app to Apple needs only the network and signing. How Gatekeeper treats a downloaded app in this VM hasn't been tried |
 | Security software and tests: SIP, kernel address, system extensions, privacy permissions | all | they test the very things that are off |
 | VPN software | S9, S10 | see S9; system extensions haven't been tried |
 
@@ -703,7 +718,7 @@ A release should be checked once on a normal Mac, or in a VM with all of it on, 
 | S8: the kernel checks the library cache's signature from the start (`UVM_VMM_CACHE_LATER` is ignored). A disk with the signature in two parts then probably doesn't start; the VMM says so | S2, S6, S7, S9 and S10 are part of the disk image. `SECURE=1` for `mkbase.sh` makes the HFS+ disk with `CACHE_HASHES=all LIBNETWORK=1` (S7, S8's one-part signature, S9) and marks it with `secure-base`; a secure start on a disk without that mark says which checks stay off and goes on. Apple's own signature needs an APFS disk with `RESIGN=0`, Apple's launchd `PID1=` |
 | S11: no page records put off, so the limit for locked memory stays Apple's | |
 | S12 | |
-| boot arguments that turn checks off (`amfi…`, `-amfi…`, `cs_enforcement_disable`, `cs_debug`, `-no_compat_check`) are dropped; none is a default today | |
+| boot arguments that turn checks off (`amfi…`, `-amfi…`, `cs_enforcement_disable`, `cs_debug`, `-no_compat_check`) are dropped, S13's among them | |
 
 - With SIP on it isn't known whether our base starts at all, as its system files are changed and process 1 is ours.
 - A VM folder that was made from an APFS image with `NETKEY` keeps its changed kernel file. Make the folder again for a secure start.
@@ -718,6 +733,7 @@ The kernel's own protections stay, because turning them off saved nothing. The k
 |---|---|---|
 | The read-only list of kexts for panic reports, the kernel's own tests of its cryptography, and DTrace's probes, which protect nothing | `UVM_VMM_PANIC_KEXTS=0`, `UVM_VMM_SELF_TESTS=0`, `UVM_VMM_DTRACE=0` | all three together 2.47 s against 2.54, middle of six rounds in turns, but one start took 4.28 s and the rest overlap: no difference (`531.log` on 51707019342-kernel) |
 | The sandbox and six other policy drivers: AppleMatch, quarantine, system policy, KextAudit, Endpoint Security, the application firewall | `UVM_VMM_SANDBOX=0` | the kernel stops before it finds the system disk, in both starts that were tried (`532.log`, the same) |
+| The check of each page against its signature | the boot argument `cs_enforcement_disable=1` | nothing gained: the guest thread counts a middle of 0.10 s more over six rounds in turns (its `DECISIONS.md`; `208*.log` and `209*.log` on 51700608396-live, `cs` against `now`) |
 
 ### Not off, but possible now
 
@@ -725,8 +741,7 @@ These were left alone because of the signature checks. After the decision they c
 
 | Change | What it would turn off | Known so far |
 |---|---|---|
-| `amfi_allow_any_signature=1` | the kernel accepts any signature | GitHub's Node, signed by its developer, runs with it without `amfid` (`150.log` on 51576788335-live). Its time isn't measured |
-| `cs_enforcement_disable=1` | the check of S8 for the VM's whole life, and in Apple's public source also what the row above does | used in the first tries of entry 47. No time of its own against S8's way |
+| `amfi_allow_any_signature=1` | the kernel accepts any signature | less than S13 turns off. GitHub's Node, signed by its developer, runs with it without `amfid` (`150.log` on 51576788335-live). Its time isn't measured |
 | No hashes for the library cache at all | that changed code in the system libraries is noticed | not tried |
 
 ## The benchmark
