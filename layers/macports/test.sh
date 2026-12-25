@@ -5,7 +5,7 @@ check setup macports-setup
 check version port version
 if [ "${NET:-1}" = 1 ]; then
   LIMIT=400
-  check sync port sync
+  check sync port -v sync
   check search port search --name --exact jq
   check install port -N -b install jq
   same jq 2 /opt/local/bin/jq -n 1+1
