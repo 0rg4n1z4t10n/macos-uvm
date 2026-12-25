@@ -16,9 +16,12 @@
 # UVM_VMM_SET (an eighth of the page buckets, reads of 256 KB at a page fault), UVM_VMM_FAST_IPI (1), UVM_VMM_READ_NOW (128 KB),
 # UVM_VMM_PAGES_LATER (5000 ms) and UVM_VMM_PAGES_PRIORITY (20: the rest of the page structs by a thread of that priority),
 # UVM_VMM_CLOCK_LATER, UVM_VMM_KEEP_KLD, UVM_VMM_FRESH_PANIC, UVM_VMM_WHOLE_NEST (1 each: §42), UVM_VMM_READY (off; 1: the kernel as prepared by the first start, kept beside the collection for the next, one file for each set of settings, §44),
+# UVM_VMM_NOT_LOADED (com.apple.nke.applicationfirewall: security extensions that the kernel leaves alone; up to macOS 14 this one drops every UDP
+# packet that comes in while Apple's firewall service isn't running; empty, or UVM_VMM_SECURE=1, loads it),
 # DISKS (more raw images after the base, such as layers and a data disk, separated by commas or spaces, PATH:ro read-only),
 # WRITES (the file that keeps the guest's changes to the base, uvm-vmm's writes=; VMDIR/disk.writes, relative to VMDIR),
-# SHARES (folders of the host, one to a line, TAG=PATH or TAG=PATH:ro; mount_virtiofs TAG FOLDER in the guest), PORTS ([IP:]HOSTPORT:GUESTPORT, separated by commas or spaces, as in vmm/hv/README.md), DISKDEV (virtio-blk, or ahci-hd), MSIX (1: virtio devices offer MSI-X; else MSI and a pin), PAUSE_EXIT=1 (an exit at each PAUSE, which the VMM only counts: 7,000 in a boot, 084), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout),
+# SHARES (folders of the host, one to a line, TAG=PATH or TAG=PATH:ro; mount_virtiofs TAG FOLDER in the guest, as in vmm/hv/README.md),
+# PORTS ([IP:]HOSTPORT:GUESTPORT, separated by commas or spaces, as in vmm/hv/README.md), DISKDEV (virtio-blk, or ahci-hd), MSIX (1: virtio devices offer MSI-X; else MSI and a pin), PAUSE_EXIT=1 (an exit at each PAUSE, which the VMM only counts: 7,000 in a boot, 084), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout),
 # A base of macOS 10.x (image.json beside it says so; base-spec.sh made it, boot.kc is from tools/unpack-kernel.py) starts otherwise: on a copy of
 # its own, VMDIR/disk.img, new at each start, as the guest writes to it; disks at ahci-hd; NETDEV (e1000; virtio-net from 10.15 on); no vsock but
 # LINE=1, a disk that carries the agent's stream (guest/agent_line.c; uvmctl.py --vsock VMDIR finds it); of the changes to the kernel only
@@ -38,14 +41,14 @@ here_was=$PWD; mkdir -p "$2"; cd "$2"
 secure_base=; { [ -f "$(dirname "$image")/secure-base" ] || [ -f secure-base ]; } && secure_base=1
 [ "${UVM_VMM_SECURE:-}" = 1 ] && [ -n "$secure_base" ] && MORE_BOOT_ARGS="${MORE_BOOT_ARGS:+$MORE_BOOT_ARGS }uvm.launchd=1"
 [ "${UVM_VMM_SECURE:-}" = 1 ] && [ -z "$secure_base" ] && echo "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only and libnetwork stays changed (S7, S9)" >&2
-json=$(dirname "$image")/image.json; [ -f "$json" ] || json=$PWD/image.json
-if [ -z "${UVM_VMM_CACHE_LATER+set}" ] && sed -n 's/.*"cache_hashes": "\([^"]*\)".*/,\1,/p' "$json" 2> /dev/null | grep -q ',later,'; then
-  export UVM_VMM_CACHE_LATER=1
-fi
 
 extradev=virtio-blk
 older=$(sed -n 's/.*"macOS": "\(10\.[0-9.]*\)".*/\1/p' "$(dirname "$image")/image.json" 2> /dev/null | head -1 || true)
 [ "$older" != 10.16 ] || older=
+json=$(dirname "$image")/image.json; [ -f "$json" ] || json=$PWD/image.json
+if [ -z "${UVM_VMM_CACHE_LATER+set}" ] && [ -z "$older" ] && sed -n 's/.*"cache_hashes": "\([^"]*\)".*/,\1,/p' "$json" 2> /dev/null | grep -q ',later,'; then
+  export UVM_VMM_CACHE_LATER=1
+fi
 if [ -n "$older" ]; then
   NETKEY='' VSOCK=${VSOCK-0} LINE=${LINE-1} DISKDEV=${DISKDEV:-ahci-hd} NETDEV=${NETDEV:-e1000} TRIM=${TRIM:-0}
   extradev=$DISKDEV
@@ -117,6 +120,7 @@ bootargs=${BOOT_ARGS:-$fast}${MORE_BOOT_ARGS:+ $MORE_BOOT_ARGS}
 export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1 UVM_VMM_FRESH_MEMORY=${FRESH_MEMORY:-1} UVM_VMM_TRIM=${TRIM:-1}
 export UVM_VMM_PAGE_CHUNK=${UVM_VMM_PAGE_CHUNK-1}
 export UVM_VMM_DROP_CLASSES=${UVM_VMM_DROP_CLASSES-IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*}
+[ "${UVM_VMM_SECURE:-}" = 1 ] || export UVM_VMM_NOT_LOADED=${UVM_VMM_NOT_LOADED-com.apple.nke.applicationfirewall}
 UVM_VMM_SYSTEM_ID=$(cat system-id)
 
 onevm

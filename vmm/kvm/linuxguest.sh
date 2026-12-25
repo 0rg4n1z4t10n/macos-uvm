@@ -40,7 +40,7 @@ pids=()
 cleanup() {
 	exec 3>&- || true
 	[ ${#pids[@]} -eq 0 ] || kill "${pids[@]}" 2> /dev/null || true
-	rm -rf "$sockets" "$out/tree" "$out/blk" "$out/ahci" "$out/initrd" "$out/agent" "$tool"
+	rm -rf "$sockets" "$out/tree" "$out/blk" "$out/blk.writes" "$out/ahci" "$out/initrd" "$out/agent" "$out/share" "$out/marked" "$tool"
 }
 trap cleanup EXIT
 
@@ -61,7 +61,7 @@ fi
 cp "$UVM_AGENT" "$out/tree/bin/agent"
 cp "$here/linuxguest/init" "$here/linuxguest/lib.sh" "$out/tree/"
 chmod +x "$out/tree/init"
-for mod in virtio_pci virtio_blk virtio_net virtio_console sd_mod ahci virtio-rng vmw_vsock_virtio_transport vsock_loopback; do
+for mod in virtio_pci virtio_blk virtio_net virtio_console sd_mod ahci virtio-rng virtiofs vmw_vsock_virtio_transport vsock_loopback; do
 	modprobe -d "$root" -S "$version" --show-depends "$mod"
 done | awk '$1 == "insmod" && !seen[$2]++ { print $2 }' | while read -r ko; do
 	name=$(basename "$ko" .zst)
@@ -70,12 +70,20 @@ done | awk '$1 == "insmod" && !seen[$2]++ { print $2 }' | while read -r ko; do
 done
 (cd "$out/tree" && find . | cpio -o -H newc --quiet | gzip -1) > "$out/initrd"
 
-declare -A sums
+declare -A sums before
 for disk in blk ahci; do
 	head -c 32M /dev/urandom > "$out/$disk"
 	sums[$disk]=$(sha256sum < "$out/$disk" | cut -c1-64)
 	truncate -s 96M "$out/$disk"
+	before[$disk]=$(sha256sum < "$out/$disk")
 done
+# On the way out of the shared folder there is something to find.
+mkdir -p "$out/share/from-host/sub" "$out/marked"
+echo host > "$out/marked/marker"
+ln -sfn "$out/marked" "$out/share/etc-link"
+for i in $(seq 40); do head -c $((i * i * 97)) /dev/urandom > "$out/share/from-host/$i"; done
+cp "$out/share/from-host/40" "$out/share/from-host/sub/a name with spaces"
+tree_sum() { (cd "$1" && find . -type f -exec sha256sum {} + | LC_ALL=C sort | sha256sum | cut -c1-64); }
 input_size=3000
 input=$(head -c 3000 /dev/urandom | base64 -w0 | head -c $input_size)
 port=$((20000 + $$ % 20000))
@@ -98,7 +106,7 @@ qemu)
 	reboot_status=0
 	;;
 uvm)
-	arguments+=" uvm.vsock=1026 uvm.ports=1"
+	arguments+=" uvm.vsock=1026 uvm.ports=1 uvm.share=$(tree_sum "$out/share/from-host")"
 	network=()
 	if [ -n "$tap" ]; then
 		if ! ip link show "$tap" > /dev/null 2>&1; then
@@ -113,8 +121,9 @@ uvm)
 	fi
 	vmm_command() {
 		run=("$vmm" -A -c "$cpus" -m "${mem}M" -s 0:0,hostbridge -s 31,lpc -l com1,stdio
-			-s "2,virtio-blk,$out/blk" -s "4,ahci-hd,$out/ahci" -s 5,virtio-rnd "${network[@]}"
+			-s "2,virtio-blk,$out/blk,writes=$out/blk.writes" -s "4,ahci-hd,$out/ahci" -s 5,virtio-rnd "${network[@]}"
 			-s "7,virtio-sock,guest_cid=3,path=$sockets" -s "8,virtio-console,hvc=$sockets/hvc"
+			-s "9,virtio-fs,tag=share,path=$out/share" -s "10,virtio-fs,ro,tag=look,path=$out/share"
 			-p 127.0.0.1:0:80 -p 0:81/tcp -p 127.0.0.1:0:82
 			${UVM_VMM_OPTIONS:-} -f "kexec,$kernel,$out/initrd,$1")
 	}
@@ -180,6 +189,8 @@ if [ "$backend" = uvm ]; then
 		from_host ports-load at_once
 	) &
 	pids+=($!)
+	from_host share-changed eval 'echo "from the host" > "$out/share/changed.new" && mv "$out/share/changed.new" "$out/share/changed"' &
+	pids+=($!)
 fi
 (
 	wait_for "ready serial-input"
@@ -199,9 +210,16 @@ while read -r line; do failures+=("$line"); done < <(grep '^FAIL' "$log" | cut -
 
 while read -r _ disk sum; do
 	file=$([ "$disk" = vda ] && echo blk || echo ahci)
+	if [ -f "$out/$file.writes" ]; then
+		[ "$(sha256sum < "$out/$file")" = "${before[$file]}" ] || failures+=("$file: the image has changed, though writes go to another file")
+		file+=.writes
+	fi
 	on_disk=$(dd if="$out/$file" bs=1M skip=32 count=16 2> /dev/null | sha256sum | cut -c1-64)
 	[ "$on_disk" = "$sum" ] || failures+=("$file: the image does not hold what the guest wrote")
 done < <(grep -o 'checksum [vs]da [0-9a-f]*' "$log")
+if grep -q '^share-sum' "$log"; then
+	[ "$(grep '^share-sum' "$log" | cut -d' ' -f2)" = "$(tree_sum "$out/share/from-guest")" ] || failures+=("the shared folder does not hold what the guest wrote")
+fi
 if grep -q '^serial-end' "$log"; then
 	sent=$(grep '^serial-end' "$log" | cut -d' ' -f2)
 	got=$(sed -n '/^serial-begin$/,/^serial-end/p' "$log" | sed '1d;$d' | sha256sum | cut -c1-64)

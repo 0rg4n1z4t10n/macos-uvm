@@ -149,11 +149,21 @@ int conn_next(struct conn *c, struct parser_ev *ev)
  * data otherwise: when the peer's credit runs out, a non-blocking or an
  * interrupted write reports bytes as written that it has dropped (vsock_send
  * frees them, and write() sees EWOULDBLOCK or EINTR after progress). Nor does
- * poll's POLLOUT take the credit into account. */
+ * poll's POLLOUT take the credit into account.
+ *
+ * No write is longer than 64 KB either: sosend() makes a packet of each 64 KB,
+ * and in macOS 11 only a write's first packet has its length filled in; the
+ * others go out empty, and the write still reports all bytes as written. */
+#define VSOCK_WRITE 65536
+
 static int write_all(int fd, struct iovec *iov, int cnt)
 {
 	while (cnt) {
-		ssize_t r = writev(fd, iov, cnt);
+		size_t whole = iov->iov_len, len = whole < VSOCK_WRITE ? whole : VSOCK_WRITE;
+		int n = cnt > 1 && whole + iov[1].iov_len <= VSOCK_WRITE ? 2 : 1;
+		iov->iov_len = len;
+		ssize_t r = writev(fd, iov, n);
+		iov->iov_len = whole;
 		if (r < 0) {
 			if (errno == EINTR)
 				continue;
