@@ -21,7 +21,8 @@ try() {
     scripts/probe/install-qemu.sh 2>&1; export PATH=/opt/local/bin:$PATH
   fi
   echo "[QEMU ready at $SECONDS s]"
-  [ -s arm64-boot-test/rig/build ] && { VERSION=0.0.0 arm64-boot-test/build.sh 2>&1 | tail -80; echo "[whole app at $SECONDS s]"; }
+  [ -s arm64-boot-test/rig/build ] && { VERSION=0.0.0 arm64-boot-test/build.sh 2>&1 | tail -80; echo "[whole app at $SECONDS s]"
+    [ "$(uname -m)" = arm64 ] && for c in plan report; do "arm64-boot-test/build/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" $c 2>&1 | grep -v progress; echo "[$c at $SECONDS s]"; done; }
   arm64-boot-test/build.sh tool 2>&1 && echo "[built at $SECONDS s]" && SECONDS_EACH=${SECONDS_EACH:-100} arm64-boot-test/rig/check.sh 2>&1
 }
 while :; do
