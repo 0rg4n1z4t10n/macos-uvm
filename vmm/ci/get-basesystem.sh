@@ -23,19 +23,17 @@ if [ -z "$src" ]; then
   src=$PWD/rec/BaseSystem.dmg
 fi
 echo "recovery image: $src ($(sudo du -h "$src" | cut -f1))"
-sudo cp "$src" BaseSystem.dmg && sudo chown "$USER" BaseSystem.dmg
 cl=${src%.dmg}.chunklist
 if ! sudo test -f "$cl"; then
   echo "BaseSystem.dmg: Apple's signature not checked, no chunklist beside it" > BaseSystem.origin
 elif ! python3 -c '' 2> /dev/null; then
   echo "BaseSystem.dmg: Apple's signature not checked, no python3" > BaseSystem.origin
-elif sum=$(sudo cat "$cl" | python3 "$here/chunklist.py" BaseSystem.dmg /dev/stdin 2>&1); then
+elif sum=$(sudo cat "$cl" | sudo python3 "$here/chunklist.py" "$src" /dev/stdin 2>&1); then
   echo "BaseSystem.dmg sha256 $sum, Apple's signature on its chunklist checked" > BaseSystem.origin
 else
   echo "BaseSystem.dmg: Apple's signature check FAILED: $sum" > BaseSystem.origin
   [ "${SECURE:-}" = 1 ] && { cat BaseSystem.origin >&2; exit 1; }
 fi
 cat BaseSystem.origin
+sudo hdiutil convert -quiet "$src" -format UDTO -o BaseSystem && sudo chown "$USER" BaseSystem.cdr
 [ -n "$dev" ] && sudo perl -e 'alarm shift; exec @ARGV' 60 diskutil unmount "$dev" >/dev/null 2>&1 || true
-hdiutil convert -quiet BaseSystem.dmg -format UDTO -o BaseSystem
-rm -f BaseSystem.dmg
