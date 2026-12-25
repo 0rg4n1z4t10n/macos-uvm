@@ -11,7 +11,7 @@
 /* Windows of programs, without the menu bar's strips, the pointer and the desktop. Ends when the window server can't be reached. */
 static NSString *listing(void) {
     NSArray *all = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
-    if (!all) exit(75);
+    if (!all) fputs("the window server gives no list\n", stderr), exit(75);
     NSMutableString *s = [NSMutableString string];
     CGSize screen = CGDisplayBounds(CGMainDisplayID()).size;
     int n = 0;
@@ -104,7 +104,8 @@ int main(int argc, char **argv) {
     @autoreleasepool {
         /* A child of the agent that ran before launchd can't reach the window server. The host asks again. */
         mach_port_t server;
-        if (bootstrap_look_up(bootstrap_port, "com.apple.windowserver.active", &server)) return 75;
+        kern_return_t bad = bootstrap_look_up(bootstrap_port, "com.apple.windowserver.active", &server);
+        if (bad) return fprintf(stderr, "the window server isn't there: %d\n", bad), 75;
         if (argc == 3 && !strcmp(argv[1], "--wait")) return wait_for_window(atoi(argv[2]));
         if (argc == 3 && !strcmp(argv[1], "--picture")) return picture(argv[2]);
     }

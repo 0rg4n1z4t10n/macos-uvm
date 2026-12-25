@@ -1,4 +1,5 @@
+until launchctl print system/com.apple.WindowServer | grep '" = {'
+/Volumes/layer-1/bin/uvm-window --wait 3; echo "window status $?"; grep -l windowserver.active /System/Library/LaunchDaemons/* | head; launchctl print system | grep -i windowserver
 until launchctl print system/com.apple.WindowServer | grep "state = running"
-launchctl print system/com.apple.WindowServer | grep -A40 endpoints | head -60; for i in 1 2 3; do time /Volumes/layer-1/bin/uvm-window --wait 3; echo "window status $?"; done; grep -i "uvm-window\|lookup.*windows" /private/var/log/com.apple.xpc.launchd/launchd.log | tail -20; ps -axo pid,etime,time,command | grep -i windowserver
-sleep 60; for i in 1 2 3; do /Volumes/layer-1/bin/uvm-window --wait 3; echo "window status $?"; done; grep "WindowServer\|uvm-window" /private/var/log/com.apple.xpc.launchd/launchd.log | tail -20
+sleep 20; for i in 1 2 3 4; do /Volumes/layer-1/bin/uvm-window --wait 3; echo "window status $?"; sleep 8; done; grep "windowserver.active\|uvm-window" /private/var/log/com.apple.xpc.launchd/launchd.log | tail; launchctl print system/com.apple.WindowServer | grep -A3 "windowserver.active"
 {"op":"shutdown"}
