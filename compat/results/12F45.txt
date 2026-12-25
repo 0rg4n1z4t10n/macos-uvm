@@ -1,9 +1,6 @@
 run 51779446602, 15.8.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
-vmm 7561: disk.img, system-id a15f4d9c7f0b3f48582615e72843c986, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
-
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm
-uvm-vmm 7683: disk.img, system-id 219ca520715f8a9db3050a37b4787cf5, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
+ disk.img, system-id a87a1e9865dbb5fcf54092fee9174c15, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -30,77 +27,17 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
+lookup (57 ms)
+connected
+answer HTTP/1.1 200
 
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 60 -- /bin/sh -c cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; if ifconfig en0; then g=`sed -n 's/^nameserver //p' /etc/resolv.conf`; for a in $g 1.1.1.1; do ping -c 2 -t 3 $a; done; /usr/local/uvm/uvm-init dns -v --socket /private/var/tmp/d 2>&1 & sleep 1; DNSSD_UDS_PATH=/private/var/tmp/d RES_OPTIONS=debug /usr/local/uvm/lookup captive.apple.com; kill $!; netstat -s -p udp; else ioreg -w 200 -rc IONetworkController | head -70; n=/usr/local/uvm/uvm-net; [ -x $n ] || n=/usr/local/uvm/uvm-init; $n net en0 --timeout 5000 & sleep 7; kill $!; fi; true
-cat: /etc/resolv.conf: No such file or directory
-disk2s1 /Volumes/uvmtest 5.322
-start 4.479914
-process-1 3.611835
-init 3.675317
-writable 5.017228
-services 5.026487
-data 5.079953
-lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
-	options=3<RXCSUM,TXCSUM>
-	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1 
-gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
-stf0: flags=0<> mtu 1280
-Routing tables
-
-Internet6:
-Destination                             Gateway                         Flags         Netif Expire
-fe80::%lo0/64                           fe80::1%lo0                     UcI             lo0
-fe80::1%lo0                             link#1                          UHLI            lo0
-ff01::%lo0/32                           fe80::1%lo0                     UmCI            lo0
-ff02::%lo0/32                           fe80::1%lo0                     UmCI            lo0
-ifconfig: interface en0 does not exist
-+-o AppleIntel8254XEthernet  <class AppleIntel8254XEthernet, id 0x100000152, !registered, !matched, active, busy 0 (0 ms), retain 7>
-  | {
-  |   "IOClass" = "AppleIntel8254XEthernet"
-  |   "IOActiveMedium" = ""
-  |   "IOMinPacketSize" = 64
-  |   "IOPowerManagement" = {"MaxPowerState"=1,"CurrentPowerState"=1}
-  |   "IOProviderClass" = "IOPCIDevice"
-  |   "IOLinkStatus" = 1
-  |   "IOVendor" = "Intel"
-  |   "IOPacketFilters" = {"IONetworkFilterGroup"=275,"IOEthernetWakeOnLANFilterGroup"=0}
-  |   "Driver Parameters" = {"EnableLowPwr"=1,"RxAbsoluteTimer100"=300,"Maximum Interrupt Rate"=4000,"RxAbsoluteTimer10"=300,"Dump EEPROM"=No,"Offload TCP/IP Checksum"=Yes,"RxDelayTimer1000"=0,"RxDel$
-  |   "IODefaultMedium" = "00000020"
-  |   "IOProbeScore" = 10000
-  |   "IOMediumDictionary" = {"00500026"={"Index"=10,"Type"=5242918,"Flags"=0,"Speed"=100000000},"00100026"={"Index"=8,"Type"=1048614,"Flags"=0,"Speed"=100000000},"08100023"={"Index"=5,"Type"=1352663$
-  |   "IOPCIPrimaryMatch" = "0x10008086&0x0000ffff"
-  |   "IOMACAddress" = <3a1af6b6023b>
-  |   "IOMatchCategory" = "IODefaultMatchCategory"
-  |   "CFBundleIdentifier" = "com.apple.driver.AppleIntel8254XEthernet"
-  |   "IOMaxPacketSize" = 9018
-  |   "IOModel" = "82545EM Copper"
-  |   "IOSelectedMedium" = ""
-  |   "IOLinkSpeed" = 0
-  |   "IOFeatures" = 26
-  |   "IOPCIClassMatch" = "0x02000000&0xffff0000"
-  | }
-  | 
-  +-o IOEthernetInterface  <class IOEthernetInterface, id 0x100000189, registered, matched, active, busy 0 (0 ms), retain 8>
-    +-o IONetworkStack  <class IONetworkStack, id 0x100000180, registered, matched, active, busy 0 (0 ms), retain 6>
-
-dyld: lazy symbol binding failed: Symbol not found: ___strlcpy_chk
-  Referenced from: /usr/local/uvm/uvm-init
-  Expected in: /usr/lib/libSystem.B.dylib
-
-dyld: Symbol not found: ___strlcpy_chk
-  Referenced from: /usr/local/uvm/uvm-init
-  Expected in: /usr/lib/libSystem.B.dylib
-
-/bin/sh: line 1:    41 Trace/BPT trap: 5       $n net en0 --timeout 5000
-/bin/sh: line 0: kill: (41) - No such process
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+has no curl
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm shutdown
 
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm
-uvm-vmm 8937: disk.img, system-id 2cfc6325c8ddc8e384fc35e55663c777, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
-
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm
-uvm-vmm 9056: disk.img, system-id 480aa59cb37bf5ae871b82547124f552, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
+uvm-vmm 23431: disk.img, system-id 2810b5b56d3c700d42077259f83458ce, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -127,72 +64,273 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
+lookup (50 ms)
+connected
+answer HTTP/1.1 200
 
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 60 -- /bin/sh -c cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; if ifconfig en0; then g=`sed -n 's/^nameserver //p' /etc/resolv.conf`; for a in $g 1.1.1.1; do ping -c 2 -t 3 $a; done; /usr/local/uvm/uvm-init dns -v --socket /private/var/tmp/d 2>&1 & sleep 1; DNSSD_UDS_PATH=/private/var/tmp/d RES_OPTIONS=debug /usr/local/uvm/lookup captive.apple.com; kill $!; netstat -s -p udp; else ioreg -w 200 -rc IONetworkController | head -70; n=/usr/local/uvm/uvm-net; [ -x $n ] || n=/usr/local/uvm/uvm-init; $n net en0 --timeout 5000 & sleep 7; kill $!; fi; true
-cat: /etc/resolv.conf: No such file or directory
-disk1s1 /Volumes/uvmtest 5.001
-start 4.441056
-process-1 3.640046
-init 3.686996
-writable 4.810962
-services 4.819866
-data 4.867808
-lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
-	options=3<RXCSUM,TXCSUM>
-	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1 
-gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
-stf0: flags=0<> mtu 1280
-Routing tables
-
-Internet6:
-Destination                             Gateway                         Flags         Netif Expire
-fe80::%lo0/64                           fe80::1%lo0                     UcI             lo0
-fe80::1%lo0                             link#1                          UHLI            lo0
-ff01::%lo0/32                           fe80::1%lo0                     UmCI            lo0
-ff02::%lo0/32                           fe80::1%lo0                     UmCI            lo0
-ifconfig: interface en0 does not exist
-+-o AppleIntel8254XEthernet  <class AppleIntel8254XEthernet, id 0x100000153, !registered, !matched, active, busy 0 (1 ms), retain 7>
-  | {
-  |   "IOClass" = "AppleIntel8254XEthernet"
-  |   "IOActiveMedium" = ""
-  |   "IOMinPacketSize" = 64
-  |   "IOPowerManagement" = {"MaxPowerState"=1,"CurrentPowerState"=1}
-  |   "IOProviderClass" = "IOPCIDevice"
-  |   "IOLinkStatus" = 1
-  |   "IOVendor" = "Intel"
-  |   "IOPacketFilters" = {"IONetworkFilterGroup"=275,"IOEthernetWakeOnLANFilterGroup"=0}
-  |   "Driver Parameters" = {"EnableLowPwr"=1,"RxAbsoluteTimer100"=300,"Maximum Interrupt Rate"=4000,"RxAbsoluteTimer10"=300,"Dump EEPROM"=No,"Offload TCP/IP Checksum"=Yes,"RxDelayTimer1000"=0,"RxDel$
-  |   "IODefaultMedium" = "00000020"
-  |   "IOProbeScore" = 10000
-  |   "IOMediumDictionary" = {"00500026"={"Index"=10,"Type"=5242918,"Flags"=0,"Speed"=100000000},"00100026"={"Index"=8,"Type"=1048614,"Flags"=0,"Speed"=100000000},"08100023"={"Index"=5,"Type"=1352663$
-  |   "IOPCIPrimaryMatch" = "0x10008086&0x0000ffff"
-  |   "IOMACAddress" = <a6a641e53dd0>
-  |   "IOMatchCategory" = "IODefaultMatchCategory"
-  |   "CFBundleIdentifier" = "com.apple.driver.AppleIntel8254XEthernet"
-  |   "IOMaxPacketSize" = 9018
-  |   "IOModel" = "82545EM Copper"
-  |   "IOSelectedMedium" = ""
-  |   "IOLinkSpeed" = 0
-  |   "IOFeatures" = 26
-  |   "IOPCIClassMatch" = "0x02000000&0xffff0000"
-  | }
-  | 
-  +-o IOEthernetInterface  <class IOEthernetInterface, id 0x100000189, registered, matched, active, busy 0 (0 ms), retain 8>
-    +-o IONetworkStack  <class IONetworkStack, id 0x100000180, registered, matched, active, busy 0 (0 ms), retain 6>
-
-dyld: lazy symbol binding failed: Symbol not found: ___strlcpy_chk
-  Referenced from: /usr/local/uvm/uvm-init
-  Expected in: /usr/lib/libSystem.B.dylib
-
-dyld: Symbol not found: ___strlcpy_chk
-  Referenced from: /usr/local/uvm/uvm-init
-  Expected in: /usr/lib/libSystem.B.dylib
-
-/bin/sh: line 1:    42 Trace/BPT trap: 5       $n net en0 --timeout 5000
-/bin/sh: line 0: kill: (42) - No such process
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+has no curl
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm shutdown
 
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm
+uvm-vmm 23835: disk.img, system-id ce6c120fd24448450bf01ccc74cf0503, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ProductBuildVersion</key>
+	<string>12F45</string>
+	<key>ProductCopyright</key>
+	<string>1983-2013 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>Mac OS X</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>10.8.5</string>
+	<key>ProductVersion</key>
+	<string>10.8.5</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+lookup (78 ms)
+connected
+answer HTTP/1.1 200
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+has no curl
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm shutdown
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm
+uvm-vmm 24453: disk.img, system-id 597a7bf75d80c08b4454843c40f4494f, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ProductBuildVersion</key>
+	<string>12F45</string>
+	<key>ProductCopyright</key>
+	<string>1983-2013 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>Mac OS X</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>10.8.5</string>
+	<key>ProductVersion</key>
+	<string>10.8.5</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+lookup (37 ms)
+connected
+answer HTTP/1.1 200
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+has no curl
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm shutdown
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm
+uvm-vmm 24838: disk.img, system-id bdbb46a1ae4375c5b4541bf4bb13aa11, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ProductBuildVersion</key>
+	<string>12F45</string>
+	<key>ProductCopyright</key>
+	<string>1983-2013 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>Mac OS X</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>10.8.5</string>
+	<key>ProductVersion</key>
+	<string>10.8.5</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+lookup (79 ms)
+connected
+answer HTTP/1.1 200
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
+has no curl
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm shutdown
+
+
+== 12F45.serial.log
+Serial mode specified: 00000003
+version_variant = 0
+version         = Darwin Kernel Version 12.5.0: Sun Sep 29 13:33:47 PDT 2013; root:xnu-2050.48.12~1/RELEASE_X86_64
+KASLR slide: 0x0000000000000000 static and ignored
+Hiding local relocations
+Physical memory 2048 MB
+avail_remaining = 0x7fd38
+PMAP: PCID enabled
+Kernel virtual space from 0xffffff8000000000 to 0xffffffffffffefff.
+Available physical space from 0x27ba000 to 0x15ffff000
+initialize_screen: b=00000000, w=00000000, h=00000000, r=00000000, d=00000001
+initialize_screen: No video - forcing serial mode
+VMM vendor 0 TSC frequency 3192000 KHz bus frequency 134217 KHz
+Darwin Kernel Version 12.5.0: Sun Sep 29 13:33:47 PDT 2013; root:xnu-2050.48.12~1/RELEASE_X86_64
+vm_page_bootstrap: 496599 free pages and 19497 wired pages
+kext submap [0xffffff7f80742000 - 0xffffff8000000000], kernel text [0xffffff8000200000 - 0xffffff8000742000]
+zone leak detection enabled
+Scheduler: Default of traditional
+standard timeslicing quantum is 10000 us
+standard background quantum is 2500 us
+mig_table_max_displ = 74
+Reallocated master cpu data: 0xffffff803c364000, interrupt stack top: 0xffffff803c364000
+CPU identification: Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+CPU features: FPU VME DE PSE TSC MSR PAE MCE CX8 APIC SEP MTRR PGE MCA CMOV PAT PSE36 CLFSH MMX FXSR SSE SSE2 SS HTT PBE SSE3 PCLMULQDQ DTES64 DSCPL SSSE3 FMA CX16 TPR SSE4.1 SSE4.2 MOVBE POPCNT AES VMM PCID XSAVE SEGLIM64 AVX1.0 RDRAND F16C RDWRFSGS BMI1 HLE AVX2 BMI2 ENFSTRG RTM
+  HTT: 1 core per package; 1 logical cpu per package
+CPU extended features: SYSCALL XD 1GBPAGE EM64T LAHF TSCI
+Initializing EFI runtime services
+MSR_IA32_APIC_BASE 0xfee00000 enabled legacy mode BSP
+ID: 0x0 LDR: 0x0
+Boot cpu local APIC id 0x0
+TSC sync margin disabled
+Kernel text is 2MB aligned and will be mapped with 2M pages
+Kernel text 0xffffff8000200000-0xffffff8000742000 to be write-protected
+Const DATA misaligned 0xffffff8000858000 0xffffff800087e478
+Marking const DATA read-only
+[RTCLOCK] frequency 3190000000 (3192000000)
+maxDec: 16000086777
+Kernel boot args: 'serial=3 debug=8 uvm.layers=1 uvm.line=disk amfi_get_out_of_my_way=1 keepsyms=1 uvm.clock=1798201758053'
+corecrypto kext started!
+Running kernel space in FIPS MODE
+Plist hmac value is    735d392b68241ef173d81097b1c8ce9ba283521626d1c973ac376838c466757d
+Computed hmac value is 735d392b68241ef173d81097b1c8ce9ba283521626d1c973ac376838c466757d
+corecrypto.kext FIPS integrity POST test passed!
+corecrypto.kext FIPS AES CBC POST test passed!
+corecrypto.kext FIPS TDES CBC POST test passed!
+corecrypto.kext FIPS AES ECB AESNI POST test passed!
+corecrypto.kext FIPS AES XTS AESNI POST test passed!
+corecrypto.kext FIPS SHA POST test passed!
+corecrypto.kext FIPS HMAC POST test passed!
+corecrypto.kext FIPS ECDSA POST test passed!
+corecrypto.kext FIPS DRBG POST test passed!
+corecrypto.kext FIPS POST passed!
+ACPI: RSDP 0x00000000000F2400 00024 (v02 BHYVE )
+ACPI: XSDT 0x00000000000F2480 0004C (v01 BHYVE  BVXSDT   00000001 INTL 20140828)
+ACPI: APIC 0x00000000000F2500 00072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)
+ACPI: FACP 0x00000000000F2A00 0010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)
+ACPI Warning: FADT (revision 5) is longer than ACPI 2.0 version, truncating length 268 to 244 (20100528/tbfadt-389)
+ACPI: DSDT 0x00000000000F2C00 00A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)
+ACPI: FACS 0x00000000000F2BC0 00040
+ACPI: HPET 0x00000000000F2B40 00038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
+ACPI: MCFG 0x00000000000F2B80 0003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
+ACPI: SSDT 0x00000000000F3800 0058A (v02 UVM    UVMCPUS  00000001 UVM  00000001)AppleKeyStore::probe(IOResources)
+AppleKeyStore::start(IOResources) <1>
+IOGetBootKeyStoreData: data at address 0 size 0
+
+AppleACPICPU: ProcessorId=0 LocalApicId=0 Enabled
+AppleACPICPU: ProcessorId=1 LocalApicId=1 Enabled
+cpu_data_alloc(1) 0xffffff8042425000 desc_table: 0xffffff803c39d000 ldt: 0xffffff8042434000 int_stack: 0xffffff8042430000-0xffffff8042434000
+AppleACPICPU: ProcessorId=2 LocalApicId=2 Enabled
+cpu_data_alloc(2) 0xffffff8042444000 desc_table: 0xffffff803c3ad000 ldt: 0xffffff8042453000 int_stack: 0xffffff804244f000-0xffffff8042453000
+AppleACPICPU: ProcessorId=3 LocalApicId=3 Enabled
+cpu_data_alloc(3) 0xffffff8042463000 desc_table: 0xffffff80423c5000 ldt: 0xffffff8042472000 int_stack: 0xffffff804246e000-0xffffff8042472000
+calling mpo_policy_init for TMSafetyNet
+Security policy loaded: Safety net for Time Machine (TMSafetyNet)
+calling mpo_policy_init for Sandbox
+Security policy loaded: Seatbelt sandbox policy (Sandbox)
+calling mpo_policy_init for Quarantine
+Security policy loaded: Quarantine policy (Quarantine)
+Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+MAC Framework successfully initialized
+using 10485 buffer headers and 7290 cluster IO buffer headers
+ucode: No update to apply (CPU #1)
+Started cpu 1 (lapic id 00000001)
+ucode: No update to apply (CPU #2)
+Started cpu 2 (lapic id 00000002)
+ucode: No update to apply (CPU #3)
+Started cpu 3 (lapic id 00000003)
+IOAPIC: Version 0x11 Vectors 64:87
+ACPI:I OsRleeseopu stracteess :S5 m
+atch category AppleKeyStore exists
+IOResources: match category Appplcei builKd eSyeSpt o2r9e  e2x01i3 s1t3s:3
+5:16, flags 0HxPE2T3:0 0p8rob,e HPpEfmT6(4)  (f3a9 cpu) 0xi7lefd8
+0000000, 0x80000000
+HPET: proIObReesources: match HcaPtEeTg(o)r yf aAiplpelde
+KeyStore exists
+pci build Sep 29 2013 13:35:16, flags 0x23008, pfm64 (39 cpu) 0x7f80000000, 0x80000000
+IORe[s oPuCrIc ecso:n maftigurcaht icona tbeeggoirny  A]p
+pleKeyStore exists
+kPEDisableScreen -1
+[ PCI configuration end, bridges 1, devices 6 ]
+IOResources: match category AppleKeyStore exists
+IOResources: match category AppleKeyStore exists
+mbinit: done [64 MB total pool size, (42/21) split]
+Pthread support ABORTS when sync kernel primitives misused
+bsd_autoconf: calling kminit
+IOResources: match category AppleKeyStore exists
+com.apple.AppleFSCompressionTypeZlib kmod start
+com.apple.AppleFSCompressionTypeDataless kmod start
+com.apple.AppleFSCompressionTypeZlib load succeeded
+com.apple.AppleFSCompressionTypeDataless load succeeded
+Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOMedia</string><key>UUID</key><string ID="2">C8A2CFBA-1B68-876C-A7EC-BB02DE8BE5F3</string></dict>
+IOResources: match category AppleKeyStore exists
+Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/AppleAHCI/PRT0@0/IOAHCIDevice@0/AppleAHCIDiskDriver/IOAHCIBlockStorageDevice/IOBlockStorageDriver/BHYVE SATA DISK Media/IOGUIDPartitionScheme/uv
+BSD root: disk2s1, major 1, minor 4
+Kernel is LP64
+Serial keyboard started
+UVM-PID1 up: start 4.758177 process-1 3.780272 init 3.885476 writable 5.130371 services 5.140298 data 5.245032 
+dns: listening on /var/run/mDNSResponder, 0 servers
+disk0s1: I/O error.
+         0 [Level 3] [ReadUID 0] [Facility com.apple.system.fs] [ErrType IO] [ErrNo 5] [IOType Write] [PBlkNum 0] [LBlkNum 0] [FSLogMsgID 418422655] [FSLogMsgOrder First] 
+         0 [Level 3] [ReadUID 0] [Facility com.apple.system.fs] [DevNode devfs] [MountPt /dev] [Path /dev/disk0s1] [FSLogMsgID 418422655] [FSLogMsgOrder Last] 
+disks: 5.478 disk0s1 on /Volumes/uvmtest
+AppleIntel8254XEthernet: Ethernet address 96:96:84:d1:ba:3e
+Ethernet [Intel8254x]: Link up on en0, 10-Megabit, Half-duplex, No flow-control, Debug [796d,ac00,0de1,0e00,41e1,3c00]
+net: en0 192.168.65.10/24 gateway 192.168.65.1 dns 192.168.65.1 lease 3600 s; ms: interface 4299.7, up 521.5, dhcp 62.9, setup 7.5, all 4901.8
+uvm-agent: shutdown requested by the host
+Kext loading now disabled.
+Kext unloading now disabled.
+Kext autounloading now disabled.
+Kernel requests now disabled.
+PMRD: PagingOff all drivers took 0 ms
+
+
+continuing
+syncing disks... Killing all processes disk0s1: I/O error.
+         0 [Level 3] [ReadUID 0] [Facility com.apple.system.fs] [ErrType IO] [ErrNo 5] [IOType Write] [PBlkNum 0] [LBlkNum 0] [FSLogMsgID 2086151304] [FSLogMsgOrder First] 
+         0 [Level 3] [ReadUID 0] [Facility com.apple.system.fs] [DevNode devfs] [MountPt /dev] [Path /dev/disk0s1] [FSLogMsgID 2086151304] [FSLogMsgOrder Last] 
+done
+CPU halted
+PMRD: PowerOff handler 0xffffff7f80781626 took 697 ms
+PMRD: PowerOff handler 0xffffff7f80781626 took 517 ms
+PMRD: PowerOff handler 0xffffff7f80781626 took 511 ms
+PMRD: PowerOff all drivers took 1787 ms
 
 == 12F45.vmm.err
 /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/base/layer.cdr: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
@@ -214,7 +352,19 @@ vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
 kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: 100 KB of the kernel's start stay in memory
+kcboot: the panic buffer isn't zeroed any more in 0 places
+kcboot: size of the library cache's region in vm_shared_region_lookup: 0 times
+kcboot: size of the library cache's region in vm_shared_region_enter: 0 times
+kcboot: 30 s in IOKitInitializeTime: 1 on the stack, 0 in registers
+kcboot: the wait for the clock's driver taken out
+kcboot: no symbol _vm_free_delayed_pages, pages are freed as usual
+kcboot: page chunks as usual, no symbols
+kcboot: wait before interrupts between processors found 1 times, taken out
 kcboot: the commpage gets its first write before its address is known
-kcboot: kernel collection at 0x100000-0x2552000, boot_args at 0x2552000, 6 memory ranges, device tree 2452 bytes
+kcboot: vm_page_bucket_count = 131072
+kcboot: preheat_min_bytes left as it is
+kcboot: kernel collection at 0x100000-0x2552000, boot_args at 0x2552000, 7 memory ranges, device tree 2524 bytes
 rdmsr to register 0x35 on vcpu 0
 rdmsr to register 0x35 on vcpu 0

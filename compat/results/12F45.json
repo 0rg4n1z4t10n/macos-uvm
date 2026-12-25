@@ -2,8 +2,8 @@
  "version": "10.8.5",
  "build": "12F45",
  "source": "recovery",
- "when": "2026-12-25T12:15:37Z",
- "passed": false,
+ "when": "2026-12-25T12:25:34Z",
+ "passed": true,
  "boots": [
   {
    "checks": {
@@ -20,33 +20,24 @@
      "ok": true
     },
     "name": {
-     "ok": false,
-     "detail": "no address: started\n"
+     "ok": true
     },
     "web": {
-     "ok": false,
-     "detail": "no answer: started\n"
+     "ok": true,
+     "detail": "without curl"
     },
     "shutdown": {
      "ok": true
     }
    },
    "times": {
-    "ready": 10.56,
-    "command": 11.48,
-    "layer": 19.51,
-    "name": 60.01,
-    "shutdown": 2.47
+    "ready": 7.14,
+    "command": 7.77,
+    "layer": 13.7,
+    "name": 14.17,
+    "web": 14.17,
+    "shutdown": 2.22
    }
-  },
-  {
-   "checks": {
-    "boot": {
-     "ok": false,
-     "detail": "the VMM ended before the guest was ready"
-    }
-   },
-   "times": {}
   },
   {
    "checks": {
@@ -63,80 +54,162 @@
      "ok": true
     },
     "name": {
-     "ok": false,
-     "detail": "no address: started\n"
+     "ok": true
     },
     "web": {
-     "ok": false,
-     "detail": "no answer: started\n"
+     "ok": true,
+     "detail": "without curl"
     },
     "shutdown": {
      "ok": true
     }
    },
    "times": {
-    "ready": 8.56,
-    "command": 9.58,
-    "layer": 18.43,
-    "name": 59.16,
-    "shutdown": 2.24
+    "ready": 8.89,
+    "command": 10.32,
+    "layer": 17.55,
+    "name": 18.18,
+    "web": 18.18,
+    "shutdown": 2.39
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "without curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 7.25,
+    "command": 8.2,
+    "layer": 14.11,
+    "name": 14.55,
+    "web": 14.55,
+    "shutdown": 2.22
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "without curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 7.74,
+    "command": 8.37,
+    "layer": 14.14,
+    "name": 14.63,
+    "web": 14.63,
+    "shutdown": 2.93
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "without curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 8.3,
+    "command": 9.24,
+    "layer": 15.01,
+    "name": 15.41,
+    "web": 15.41,
+    "shutdown": 2.4
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "without curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 7.74,
+    "command": 8.63,
+    "layer": 14.87,
+    "name": 15.4,
+    "web": 15.4,
+    "shutdown": 2.5
    }
   }
  ],
- "base_seconds": 136,
- "settings": "every kernel change off",
- "default": [
-  {
-   "checks": {
-    "boot": {
-     "ok": true
-    },
-    "command": {
-     "ok": true
-    },
-    "files": {
-     "ok": true
-    },
-    "layer": {
-     "ok": true
-    },
-    "name": {
-     "ok": false,
-     "detail": "no address: started\n"
-    },
-    "web": {
-     "ok": false,
-     "detail": "no answer: started\n"
-    },
-    "shutdown": {
-     "ok": true
-    }
-   },
-   "times": {
-    "ready": 6.95,
-    "command": 7.5,
-    "layer": 13.46,
-    "name": 53.88,
-    "shutdown": 2.9
-   }
-  },
-  {
-   "checks": {
-    "boot": {
-     "ok": false,
-     "detail": "the VMM ended before the guest was ready"
-    }
-   },
-   "times": {}
-  },
-  {
-   "checks": {
-    "boot": {
-     "ok": false,
-     "detail": "the VMM ended before the guest was ready"
-    }
-   },
-   "times": {}
-  }
- ]
+ "base_seconds": 125,
+ "settings": "default"
 }
