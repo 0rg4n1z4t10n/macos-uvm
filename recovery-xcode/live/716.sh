@@ -1,9 +1,5 @@
-# The app built for the Simulator, the iPhone's first start in a new VM with all of iOS's services, unit tests, UI test, signing by certificate name.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; simvm || { savelogs 716; exit 1; }
-g 'rm -f /private/var/tmp/com.apple.CoreSimulator.SimDevice.*/disabled*.plist; ls /private/var/tmp/com.apple.CoreSimulator.SimDevice.*'
-g -t 1200 "/usr/local/uvm/app.sh sim"
-g -t 800 "WAIT=700 /usr/local/uvm/simboot.sh" > log/boot716.txt; grep -E "^boot|where the time" -A40 log/boot716.txt | grep -v "^PNG\|Detected" | cut -c1-150; ctl get /uvm/tmp/shot.png log/shot716.png
-for t in test uitest; do g -t 600 "/usr/local/uvm/app.sh $t"; done; ctl get /uvm/work/uitest.log log/uitest716.log
-g "/usr/local/uvm/census.sh" > log/census716.txt; savelogs 716
-g -t 300 /usr/local/uvm/sign.sh | sed -n "/== certificate/,\$p"
+#now
+# Beside script 708: what lldb has found.
+. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; VM=layervm
+for i in 1 2 3 4 5 6; do g -t 25 'ls -la /tmp/*.bt; pgrep -l lldb; grep -c "frame #" /tmp/*.bt' && break; sleep 8; done
+g -t 50 'for n in backboardd SpringBoard; do echo "== $n"; grep -E "thread #|frame #" /tmp/$n.bt | sed -E "s/0x[0-9a-f]+ //g" | cut -c1-150 | awk "/thread #/{t=\$0; n=0; skip=0; next} {n++; if (n==1) {f=\$0} else if (n==2) {skip=(f \$0 ~ /workq|start_wqthread/); if (!skip) {print t; print f; print}} else if (!skip && n<24) print}" | head -110; done'
