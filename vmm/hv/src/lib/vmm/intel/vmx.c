@@ -1241,11 +1241,34 @@ vmx_set_guest_reg(int vcpu, int ident, uint64_t regval)
 	}
 }
 
+/*
+ * A 32-bit guest that pages with PAE has its four page directory pointers in
+ * the VMCS. The CPU loads them itself, except when a CR0 or CR4 write that
+ * turns such paging on is emulated here.
+ */
+static void
+vmx_load_pdptes(struct vm *vm, int vcpu)
+{
+	uint64_t *pt;
+
+	if (!(vmcs_read(vcpu, VMCS_GUEST_CR0) & CR0_PG) ||
+	    !(vmcs_read(vcpu, VMCS_GUEST_CR4) & CR4_PAE) ||
+	    (vmcs_read(vcpu, VMCS_GUEST_IA32_EFER) & EFER_LME))
+		return;
+	pt = vm_gpa2hva(vm, vmcs_read(vcpu, VMCS_GUEST_CR3) & 0xffffffe0,
+	    4 * sizeof(*pt));
+	if (pt == NULL)
+		xhyve_abort("PAE paging with CR3 outside of memory\n");
+	vmcs_write(vcpu, VMCS_GUEST_PDPTE0, pt[0]);
+	vmcs_write(vcpu, VMCS_GUEST_PDPTE1, pt[1]);
+	vmcs_write(vcpu, VMCS_GUEST_PDPTE2, pt[2]);
+	vmcs_write(vcpu, VMCS_GUEST_PDPTE3, pt[3]);
+}
+
 static int
-vmx_emulate_cr0_access(UNUSED struct vm *vm, int vcpu, uint64_t exitqual)
+vmx_emulate_cr0_access(struct vm *vm, int vcpu, uint64_t exitqual)
 {
 	uint64_t crval, efer, entryctls, regval;
-	// *pt;
 
 	/* We only handle mov to %cr0 at this time */
 	if ((exitqual & 0xf0) != 0x00)
@@ -1279,18 +1302,7 @@ vmx_emulate_cr0_access(UNUSED struct vm *vm, int vcpu, uint64_t exitqual)
 			vmcs_write(vcpu, VMCS_ENTRY_CTLS, entryctls);
 		}
 
-		// if (vmcs_read(vcpu, VMCS_GUEST_CR4) & CR4_PAE) {
-		// 	if (!(pt = (uint64_t *) vm_gpa2hva(vm,
-		// 		vmcs_read(vcpu, VMCS_GUEST_CR3), sizeof(uint64_t) * 4)))
-		// 	{
-		// 		xhyve_abort("invalid cr3\n");
-		// 	}
-
-		// 	vmcs_write(vcpu, VMCS_GUEST_PDPTE0, pt[0]);
-		// 	vmcs_write(vcpu, VMCS_GUEST_PDPTE1, pt[1]);
-		// 	vmcs_write(vcpu, VMCS_GUEST_PDPTE2, pt[2]);
-		// 	vmcs_write(vcpu, VMCS_GUEST_PDPTE3, pt[3]);
-		// }
+		vmx_load_pdptes(vm, vcpu);
 	} else {
 		/*
 		 * If CR0.PG is 0 and EFER.LMA is 1, this is a
@@ -1309,7 +1321,7 @@ vmx_emulate_cr0_access(UNUSED struct vm *vm, int vcpu, uint64_t exitqual)
 }
 
 static int
-vmx_emulate_cr4_access(int vcpu, uint64_t exitqual)
+vmx_emulate_cr4_access(struct vm *vm, int vcpu, uint64_t exitqual)
 {
 	uint64_t crval, regval;
 
@@ -1324,6 +1336,8 @@ vmx_emulate_cr4_access(int vcpu, uint64_t exitqual)
 	crval = regval | cr4_ones_mask;
 	crval &= ~cr4_zeros_mask;
 	vmcs_write(vcpu, VMCS_GUEST_CR4, crval);
+
+	vmx_load_pdptes(vm, vcpu);
 
 	return (HANDLED);
 }
@@ -1968,7 +1982,7 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
 			handled = vmx_emulate_cr0_access(vmx->vm, vcpu, qual);
 			break;
 		case 4:
-			handled = vmx_emulate_cr4_access(vcpu, qual);
+			handled = vmx_emulate_cr4_access(vmx->vm, vcpu, qual);
 			break;
 		case 8:
 			handled = vmx_emulate_cr8_access(vmx, vcpu, qual);
