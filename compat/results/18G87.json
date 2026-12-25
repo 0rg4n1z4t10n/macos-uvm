@@ -2,7 +2,7 @@
  "version": "10.14.6",
  "build": "18G87",
  "source": "recovery",
- "when": "2026-12-25T08:43:21Z",
+ "when": "2026-12-25T09:03:40Z",
  "passed": false,
  "boots": [
   {
@@ -32,82 +32,13 @@
     }
    },
    "times": {
-    "ready": 17.54,
-    "command": 21.8,
-    "layer": 30.24,
-    "name": 70.68,
-    "shutdown": 15.0
-   }
-  },
-  {
-   "checks": {
-    "boot": {
-     "ok": true
-    },
-    "command": {
-     "ok": true
-    },
-    "files": {
-     "ok": true
-    },
-    "layer": {
-     "ok": true
-    },
-    "name": {
-     "ok": false,
-     "detail": "no address: started\n"
-    },
-    "web": {
-     "ok": false,
-     "detail": "no answer: started\n"
-    },
-    "shutdown": {
-     "ok": true
-    }
-   },
-   "times": {
-    "ready": 11.12,
-    "command": 11.84,
-    "layer": 17.82,
-    "name": 58.21,
-    "shutdown": 15.75
-   }
-  },
-  {
-   "checks": {
-    "boot": {
-     "ok": true
-    },
-    "command": {
-     "ok": true
-    },
-    "files": {
-     "ok": true
-    },
-    "layer": {
-     "ok": true
-    },
-    "name": {
-     "ok": false,
-     "detail": "no address: started\n"
-    },
-    "web": {
-     "ok": false,
-     "detail": "no answer: started\n"
-    },
-    "shutdown": {
-     "ok": true
-    }
-   },
-   "times": {
-    "ready": 10.82,
-    "command": 11.69,
-    "layer": 17.49,
-    "name": 57.91,
-    "shutdown": 14.99
+    "ready": 11.04,
+    "command": 12.13,
+    "layer": 19.02,
+    "name": 59.43,
+    "shutdown": 17.97
    }
   }
  ],
- "base_seconds": 126,
  "settings": "default"
 }
