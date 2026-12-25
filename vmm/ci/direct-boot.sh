@@ -39,7 +39,7 @@ secure_base=; { [ -f "$(dirname "$image")/secure-base" ] || [ -f secure-base ]; 
 [ "${UVM_VMM_SECURE:-}" = 1 ] && [ -z "$secure_base" ] && echo "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only and libnetwork stays changed (S7, S9)" >&2
 
 extradev=virtio-blk
-older=$(sed -n 's/.*"macOS": "\(10\.[0-9.]*\)".*/\1/p' "$(dirname "$image")/image.json" 2> /dev/null | head -1)
+older=$(sed -n 's/.*"macOS": "\(10\.[0-9.]*\)".*/\1/p' "$(dirname "$image")/image.json" 2> /dev/null | head -1 || true)
 [ "$older" != 10.16 ] || older=
 if [ -n "$older" ]; then
   NETKEY='' VSOCK=${VSOCK-0} LINE=${LINE-1} DISKDEV=${DISKDEV:-ahci-hd} NETDEV=${NETDEV:-e1000} TRIM=${TRIM:-0}
