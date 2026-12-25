@@ -14,6 +14,7 @@
  *   SHARES=TAG=PATH[:ro]  folders of the host, one to a line, seven at most; mount_virtiofs TAG FOLDER mounts one in the guest
  *   PORTS=[IP:]HOSTPORT:GUESTPORT ...   TCP ports to publish on the host (commas or spaces; ../hv/README.md); needs VSOCK
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
+ *   WRITES=PATH           where the guest's changes to IMAGE are kept (uvm-vmm's writes=; default VMDIR/disk.writes, relative to VMDIR)
  *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
  *   UVM_VMM_SECURE=1      on a base made with mkbase.sh's SECURE=1 (secure-base beside IMAGE or in VMDIR) adds uvm.launchd=1: Apple's
  *                         launchd runs amfid and the services the checks need
@@ -335,8 +336,13 @@ main(int argc, char **argv)
 	args[n++] = "-c"; args[n++] = cpus;
 	args[n++] = "-m"; args[n++] = (char *)env_or("MEM", "4G");
 	args[n++] = "-s"; args[n++] = "0:0,hostbridge";
-	static char diskarg[1400];
-	snprintf(diskarg, sizeof(diskarg), "3,%s,%s,writes=disk.writes", env_or("DISKDEV", "virtio-blk"), disk);
+	static char diskarg[2400];
+	const char *writes = env_or("WRITES", "disk.writes");
+	if (*writes == '\0' || strchr(writes, ',') != NULL) {
+		fprintf(stderr, "uvm-start: WRITES=%s: a path without commas\n", writes);
+		return (2);
+	}
+	snprintf(diskarg, sizeof(diskarg), "3,%s,%s,writes=%s", env_or("DISKDEV", "virtio-blk"), disk, writes);
 	args[n++] = "-s"; args[n++] = diskarg;
 	if (net != NULL && *net != '\0') {
 		args[n++] = "-s"; args[n++] = "6,virtio-net";

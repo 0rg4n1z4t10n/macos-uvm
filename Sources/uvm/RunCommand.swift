@@ -346,7 +346,7 @@ enum VMSession {
             Console.info("uvm: the \(backend.name) backend \(BackendFeature.agent.missingMessage); `uvm logs --console \(name)` shows the console, `uvm stop \(name)` presses the power button")
         }
 
-        var options = LaunchOptions(controlPath: ControlSocket.path(for: instance.bundle.url, name: name))
+        var options = LaunchOptions(controlPath: try ControlSocket.path(for: instance.bundle.url, name: name))
         let shares = shares.map { share in
             var share = share
             share.guestPath = backend.mountPoint(for: share, config: imageConfig)

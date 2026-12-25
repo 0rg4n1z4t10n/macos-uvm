@@ -8,13 +8,13 @@ UVM_HOME=$(mktemp -d /tmp/uvmports.XXXX); W=$(mktemp -d /tmp/uvmw.XXXX)
 export UVM_HOME UVM_START=$here/test-ports-start.py UVM_WORK_DISK=0
 fail=0
 check() { if eval "$2" > "$W/out" 2>&1; then echo "PASS: $1"; else echo "FAIL: $1"; head -c 1500 "$W/out"; fail=1; fi; }
-end() { for i in a b c d; do "$uvm" rm -f $i; done > /dev/null 2>&1; [ -s "$W/pids" ] && kill $(cat "$W/pids") 2> /dev/null; rm -rf "$UVM_HOME" "$W" /tmp/guest-src /tmp/guest-look /Volumes/uvm-test-cfg /uvm-test-src; [ -z "${made:-}" ] || rm -f /sbin/mount_virtiofs; [ -z "${made_init:-}" ] || { rm -f /usr/local/uvm/uvm-init; rmdir /usr/local/uvm 2> /dev/null; }; }
+end() { rm -rf /tmp/uvm-$(id -u); mkdir -m 700 /tmp/uvm-$(id -u); for i in a b c d w; do "$uvm" rm -f $i; done > /dev/null 2>&1; [ -s "$W/pids" ] && kill $(cat "$W/pids") 2> /dev/null; rm -rf "$UVM_HOME" "$W" /tmp/guest-src /tmp/guest-look /Volumes/uvm-test-cfg /uvm-test-src; [ -z "${made:-}" ] || rm -f /sbin/mount_virtiofs; [ -z "${made_init:-}" ] || { rm -f /usr/local/uvm/uvm-init; rmdir /usr/local/uvm 2> /dev/null; }; }
 trap end EXIT
 [ -e /sbin/mount_virtiofs ] || { made=1; printf '#!/bin/sh\n[ -L "$2" ] && exit\nrmdir "$2" && ln -s "$(cat "/tmp/uvm-share-$1")" "$2"\n' > /sbin/mount_virtiofs; chmod 755 /sbin/mount_virtiofs; }
 [ -e /usr/local/uvm/uvm-init ] || { made_init=1; mkdir -p /usr/local/uvm
 	printf '#!/bin/sh\n[ "$1" = writable ] || exit 64\nshift\nfor f; do echo "$f" >> "%s/writable"; mkdir -p "$f" || exit 1; done\n' "$W" > /usr/local/uvm/uvm-init; chmod 755 /usr/local/uvm/uvm-init; }
 image() { # name [old: a base made before its agent had connect and refresh | nowritable: before it had writable] [base kind]
-	local d="$UVM_HOME/new"; mkdir -p "$d/boot"; : > "$d/disk.img"; echo kc > "$d/boot/boot.kc"; echo uuid > "$d/boot/boot-uuid"
+	local d="$UVM_HOME/new"; mkdir -p "$d/boot"; truncate -s 1M "$d/disk.img"; echo kc > "$d/boot/boot.kc"; echo uuid > "$d/boot/boot-uuid"
 	case ${2:-} in old) ;; nowritable) echo "put get started connect refresh" > "$d/boot/agent-features" ;;
 		*) echo "put get started connect refresh writable" > "$d/boot/agent-features" ;; esac
 	echo '{"arch":"amd64","agent":true,"defaultUser":"root","memorySize":1073741824,"cpuCount":1,
@@ -68,6 +68,37 @@ for path in glob.glob(sys.argv[1] + "/images/*/image.json"):
 P
 check "uvm.yaml's ports are used, said, and -p goes first" '"$uvm" run -d --name d -p 18072:82 local/x:1 2> "$W/err" && grep -q "uvm.yaml local/x:1 was built from: -p 127.0.0.1:18070:81$" "$W/err" && [ "$("$uvm" port d | sort | tr "\n" " ")" = "81/tcp -> 127.0.0.1:18070 82/tcp -> 127.0.0.1:18072 " ]'
 "$uvm" rm -f d > /dev/null
+inst=$UVM_HOME/instances/w
+mark() { python3 - "$1" "$2" <<'P'
+import sys
+path, text = sys.argv[1:]
+with open(path, "r+b") as f:
+    f.seek(-32, 2)
+    pages = (int.from_bytes(f.read(32)[8:16], "little") + 4095) // 4096
+    f.seek(0); f.write(text.encode())
+    f.seek(pages * 4096); bit = f.read(1)[0] | 1
+    f.seek(pages * 4096); f.write(bytes([bit]))
+P
+}
+check "the VMM keeps the guest's changes to the system disk in the instance's folder" '"$uvm" run -d --name w local/x:1 && [ "$(cat /tmp/uvm-0/*/writes-path)" = "$inst/disk.writes" ] && [ -s "$inst/disk.writes.json" ]'
+mark "$inst/disk.writes" kept-across-start
+check "disk.writes is kept across stop and start" '"$uvm" stop w && [ -s "$inst/disk.writes" ] && "$uvm" start w && [ "$(head -c 17 "$inst/disk.writes")" = kept-across-start ] && ! grep -q "starting anew" /tmp/uvm-0/*/vmm.err'
+check "and across restart" '"$uvm" restart w && [ "$(head -c 17 "$inst/disk.writes")" = kept-across-start ]'
+"$uvm" stop w > /dev/null
+touch -d 2001-01-01 "$inst/disk.img"
+check "a start on a base disk that changed is refused and keeps disk.writes" '! "$uvm" start w 2> "$W/err"; cat "$W/err"; grep -q "writes-mismatch: instance w has 4 KiB of changes to the system disk, made on a base disk that has changed since" "$W/err" && grep -q "uvm rm w" "$W/err" && [ "$(head -c 17 "$inst/disk.writes")" = kept-across-start ]'
+check "uvm rm deletes it" '"$uvm" rm w && [ ! -e "$inst" ]'
+check "a new instance of the same name starts with none" '"$uvm" run -d --name w local/x:1 && [ "$(head -c 17 "$inst/disk.writes" | tr -d "\0")" = "" ]'
+"$uvm" rm -f w > /dev/null
+check "run --rm deletes it" '"$uvm" run --rm --name e local/x:1 -- /bin/sh -c "test -s $UVM_HOME/instances/e/disk.writes" && [ ! -e "$UVM_HOME/instances/e" ]'
+rm -rf /tmp/uvm-0; mkdir -p "$W/elsewhere"; ln -s "$W/elsewhere" /tmp/uvm-0
+check "a symbolic link at /tmp/uvm-UID is refused" '! "$uvm" run --rm local/x:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "unsafe-run-folder: /tmp/uvm-0 is a symbolic link" "$W/err" && [ -z "$(ls "$W/elsewhere")" ]'
+rm /tmp/uvm-0; mkdir -m 700 /tmp/uvm-0; chown 4321 /tmp/uvm-0
+check "someone else's /tmp/uvm-UID is refused" '! "$uvm" run --rm local/x:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "unsafe-run-folder: /tmp/uvm-0 belongs to user 4321" "$W/err"'
+chown 0 /tmp/uvm-0; chmod 777 /tmp/uvm-0
+check "a /tmp/uvm-UID that others can open is refused" '! "$uvm" run --rm local/x:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "can be opened by others (mode 777)" "$W/err"'
+rm -rf /tmp/uvm-0
+check "a missing /tmp/uvm-UID is made, mode 700" '"$uvm" run --rm local/x:1 -- true && [ "$(stat -c %a /tmp/uvm-0)" = 700 ]'
 cache() { : > "$W/env"; TEST_ENV_LOG=$W/env "$uvm" run --rm local/x:1 -- true 2> "$W/err"; local rc=$?; cat "$W/err"; return $rc; }
 check "a base with one signature starts with the cache check on" 'cache && grep -qx UVM_VMM_CACHE_LATER=0 "$W/env"'
 for dir in "$UVM_HOME"/images/*/boot; do echo '{"format": 1, "volume": "X", "cache_hashes": "all,later",' > "$dir/image.json"; done

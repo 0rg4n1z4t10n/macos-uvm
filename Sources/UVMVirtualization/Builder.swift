@@ -124,7 +124,7 @@ public final class ImageBuilder {
     private func ensureRunning() async throws -> VMRunner {
         if let runner { return runner }
         let config = try work.config()
-        let control = ControlSocket.path(for: work.url.deletingLastPathComponent(), name: "build-\(UUID().uuidString.prefix(8))")
+        let control = try ControlSocket.path(for: work.url.deletingLastPathComponent(), name: "build-\(UUID().uuidString.prefix(8))")
         let r = try VMRunner(bundle: work, config: config, options: RunOptions(), controlPath: control)
         let bootStart = Date()
         try await r.start()

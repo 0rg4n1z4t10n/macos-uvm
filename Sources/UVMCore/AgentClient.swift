@@ -11,13 +11,11 @@ import Glibc
 ///   AGENT\n  -> "OK\n", then the connection is bridged to uvm-agent over vsock
 ///   STOP\n   -> graceful stop;  KILL\n -> force stop;  STATUS\n -> "running\n"
 public enum ControlSocket {
-    public static func path(for instanceDirectory: URL, name: String) -> String {
+    public static func path(for instanceDirectory: URL, name: String) throws -> String {
         let preferred = instanceDirectory.appendingPathComponent(BundleFile.control).path
         // sockaddr_un.sun_path is 104 bytes on macOS.
         if preferred.utf8.count < 100 { return preferred }
-        let dir = "/tmp/uvm-\(getuid())"
-        mkdir(dir, 0o700)
-        return "\(dir)/\(name).sock"
+        return try RunFolder.ensure().appendingPathComponent("\(name).sock").path
     }
 
     public static func command(_ path: String, _ command: String) throws -> String {

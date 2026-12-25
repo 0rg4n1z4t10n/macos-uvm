@@ -170,6 +170,7 @@ uvm run -d --name rt "$IMG"; st=$?
 check "run -d" '[ $st = 0 ]'
 out=$(uvm exec rt -- /bin/echo exec-ok 2>&1); st=$?
 check "exec in the running instance" '[ $st = 0 ] && [ "$out" = exec-ok ]'
+uvm exec rt -- /bin/sh -c "/usr/local/uvm/uvm-init writable /opt && echo kept-$$ > /opt/uvm-kept.txt && echo work-$$ > /Volumes/uvmwork/uvm-kept.txt && sync"; kst=$?
 node=$(ls -d ~/actions-runner/cached/externals/node2*/bin/node 2>/dev/null | tail -1)
 nodejs='console.log("node " + process.version)'
 if [ -n "$node" ]; then
@@ -206,7 +207,14 @@ check "cp of a folder out to - writes a tar archive" '[ $st = 0 ] && grep -q "tr
 t0=$(python3 -c 'import time; print(time.time())')
 uvm stop rt; st=$?
 check "stop through the agent ($(t "$t0") s)" '[ $st = 0 ]'
-uvm rm rt
+uvm start rt; st=$?
+out=$(uvm exec rt -- /bin/cat /opt/uvm-kept.txt /Volumes/uvmwork/uvm-kept.txt 2>&1)
+check "files written outside -v folders (/opt, /Volumes/uvmwork) survive uvm stop and uvm start (write $kst, start $st)" '[ $kst = 0 ] && [ $st = 0 ] && [ "$(echo $out)" = "kept-$$ work-$$" ]'
+uvm rm -f rt
+uvm run -d --name rt "$IMG"; st=$?
+out=$(uvm exec rt -- /bin/cat /opt/uvm-kept.txt /Volumes/uvmwork/uvm-kept.txt 2>&1); cst=$?
+check "they are gone after uvm rm and a new uvm run (run $st, cat $cst)" '[ $st = 0 ] && [ $cst != 0 ] && ! grep -q "kept-$$\|work-$$" <<< "$out"'
+uvm rm -f rt
 
 cat > port-server.c <<'C'
 #include <netinet/in.h>

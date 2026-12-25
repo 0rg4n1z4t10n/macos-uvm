@@ -9,7 +9,8 @@ import Glibc
 /// `uvm backend-vmm run` for an image whose base starts by direct kernel boot (bundle/boot/): uvm-start runs the VM,
 /// the guest's agent answers over vsock, and the control socket speaks for the instance.
 final class DirectBootSession: @unchecked Sendable {
-    /// Each VM's own writable disk, fresh at every start, at /Volumes/uvmwork in the guest. The image's layers are read-only.
+    /// Each VM's own writable disk, at /Volumes/uvmwork in the guest, kept in the instance's folder until `uvm rm`. The image's
+    /// layers are read-only.
     static let workDiskName = "uvmwork"
     static let workDiskSize = "8g"
 
@@ -44,17 +45,14 @@ final class DirectBootSession: @unchecked Sendable {
         self.ports = try ports.flatMap(PublishedPort.parse)
         if recovery { throw UVMError("--recovery: this image starts its kernel directly and has no recovery mode") }
         if graphics { FileHandle.standardError.write(Data("uvm-vmm: no window for direct-boot images yet\n".utf8)) }
-        vmDirectory = Self.runDirectory(for: bundle.url)
+        vmDirectory = try Self.runDirectory(for: bundle.url)
         pause = VMPause(directory: vmDirectory)
     }
 
     /// Short, so that the VMM's vsock socket paths fit in sockaddr_un; private to this user.
-    static func runDirectory(for instance: URL) -> URL {
-        let parent = URL(fileURLWithPath: "/tmp/uvm-\(getuid())", isDirectory: true)
-        try? FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        chmod(parent.path, 0o700)
+    static func runDirectory(for instance: URL) throws -> URL {
         let id = Digest.sha256(Data(instance.standardizedFileURL.path.utf8)).dropFirst("sha256:".count).prefix(10)
-        return parent.appendingPathComponent(String(id), isDirectory: true)
+        return try RunFolder.ensure().appendingPathComponent(String(id), isDirectory: true)
     }
 
     static func locateStart() -> URL? {
@@ -119,12 +117,16 @@ final class DirectBootSession: @unchecked Sendable {
         return { done.wait() }
     }
 
-    /// A clone of the template.
-    func freshWorkDisk() throws -> String {
+    /// A clone of the template, made at the instance's first start.
+    func workDisk() throws -> String {
         let fm = FileManager.default
-        let template = try Self.workDiskTemplate()
-        let disk = vmDirectory.appendingPathComponent("\(Self.workDiskName).img")
-        try fm.copyItem(at: template, to: disk)
+        let disk = bundle.url.appendingPathComponent(BundleFile.workDisk)
+        if !fm.fileExists(atPath: disk.path) {
+            let making = bundle.url.appendingPathComponent(BundleFile.workDisk + ".new")
+            try? fm.removeItem(at: making)
+            try fm.copyItem(at: try Self.workDiskTemplate(), to: making)
+            try fm.moveItem(at: making, to: disk)
+        }
         return disk.path
     }
 
@@ -147,9 +149,10 @@ final class DirectBootSession: @unchecked Sendable {
         var disks = config.disks.map { DirectBoot.Disk(path: bundle.diskURL(named: $0.name).path, readOnly: $0.readOnly) }
         for disk in disks where !fm.fileExists(atPath: disk.path) { throw UVMError("\(disk.path) is missing") }
         if !config.disks.contains(where: { !$0.readOnly }), ProcessInfo.processInfo.environment["UVM_WORK_DISK"] != "0" {
-            disks.append(.init(path: try freshWorkDisk(), readOnly: false))
+            disks.append(.init(path: try workDisk(), readOnly: false))
         }
         for disk in disks { try DirectBoot.waitForDisk(disk.path, readOnly: disk.readOnly) }
+        let writes = try DiskWrites.prepare(directory: bundle.url, disk: bundle.diskURL, base: config.base, instance: bundle.url.lastPathComponent)
         disks = try disks.enumerated().map { i, disk in
             let link = vmDirectory.appendingPathComponent("disk\(i).img")
             try fm.createSymbolicLink(atPath: link.path, withDestinationPath: disk.path)
@@ -161,7 +164,7 @@ final class DirectBootSession: @unchecked Sendable {
         more.merge(pause.environment) { _, ours in ours }
         return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: shares,
                                ports: ports, cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
-                               bootArguments: ProcessInfo.processInfo.environment["BOOT_ARGS"], environment: more)
+                               bootArguments: ProcessInfo.processInfo.environment["BOOT_ARGS"], environment: more, writes: writes)
     }
 
     /// VMs whose backend was killed: their run folder's backend.pid names a process that is gone.

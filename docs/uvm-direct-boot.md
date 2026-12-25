@@ -87,8 +87,8 @@ Backend `vmm` = `uvm backend-vmm run --bundle DIR --control SOCKET` [done for th
   folder now). GUEST_DIR can be any path: before the mount uvm runs `/usr/local/uvm/uvm-init writable GUEST_DIR` through
   the agent in place of `mkdir -p`. The guest's system disk starts read-only; the first folder that needs it has it mounted
   writable (hostfs leaves 6 GB of room in the volume, `room` in vmm/hostbase/base-spec.sh), and the VMM writes what changes
-  to `disk.writes` in the VM's run folder (uvm-vmm's `writes=`, set by uvm-start), so the base stays as it is; the run folder
-  is removed when the VM ends and push never reads it. What the Mac changes reaches the guest through the agent's `refresh`
+  to `disk.writes` in the instance's folder (uvm-vmm's `writes=`, given to uvm-start as `WRITES=PATH`), so the base stays as
+  it is; push never reads it. See "What a VM keeps" below. What the Mac changes reaches the guest through the agent's `refresh`
   (docs/spec/agent-protocol.md) before each command. A base whose agent lacks `connect`, `refresh` or `writable` is made
   again before the VM starts: bases record their agent's features in `agent-features` (read
   from vmm/guest/agent.c when uvm makes the base, copied into the image's `boot/`), and an image without the file has an older
@@ -96,6 +96,28 @@ Backend `vmm` = `uvm backend-vmm run --bundle DIR --control SOCKET` [done for th
   come from the same tree), and is listed again from the Mac's files when it lacks it, never made from recovery. `volumes:` in
   uvm.yaml works for `from: recovery` and `from: host` too.
 - **-p** [done]: `PORTS` for uvm-start; exit 15 and a line in vmm.err when a port is taken. No second start then.
+- **What a VM keeps** [done]: as docker's containers. The instance's folder holds `disk.writes` (the guest's changes to the
+  read-only system disk) and `uvmwork.img` (the work disk at /Volumes/uvmwork, cloned from the empty template at the first
+  start); both stay through stop, start and restart and go with `uvm rm` and `--rm`, which delete the folder. A new instance
+  starts with neither, since an image's bundle has neither. The VMM's file says which disk it belongs to (its size and
+  modification time, block_cow.c) and is emptied when that disk changed; so before each start uvm compares
+  `disk.writes.json`, written beside it at the first start (the disk's size and modification time in ns, the base's hash and
+  recipe), and the file's own trailer with the system disk as it is now (`DiskWrites.decide` in UVMCore). When pages were
+  written and anything differs, the start is refused (`writes-mismatch`) with what happened, `uvm rm NAME` + `uvm run` to start
+  fresh, or the file's path to delete to keep the instance without them. A base made again for shared folders
+  (`remakeIfStale`) is refused the same way before it replaces the instance's disk. A file in which nothing was written is
+  replaced without a word.
+- **Builds** [done]: the build VM's `disk.writes` is in its temporary folder and is never part of the image. After each step
+  uvm runs `sync` in the guest and counts the file's written pages (the bits of its map); if the step added any, the build
+  fails with `build step N wrote to the system disk, outside /Volumes/uvmdata ...` before the step's layer is cached. Why
+  this signal: the system disk is mounted read-only at boot and nothing of the guest writes to it until a folder on it is
+  made writable (vmm/guest/writable.c), so after the boot the count stays 0; it is compared with the count after the boot
+  all the same. It catches a remount of / by other means too, which watching for `uvm-init writable` in a step's command
+  would miss, and it doesn't fail a step that runs `uvm-init writable` on a folder of the layer or of a volume in memory.
+- **The run folder** `/tmp/uvm-UID/HASH` (short, for the vsock sockets' paths) holds only what lasts one run. uvm makes
+  `/tmp/uvm-UID` with mode 0700 and uses it only when `lstat` shows a real folder of this user's that others can't open;
+  a symbolic link, a file, another user's folder or one with group or other bits is refused (`unsafe-run-folder`), as for
+  the control sockets that fall back there (`RunFolder.ensure` in UVMCore).
 
 ## push and pull
 

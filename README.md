@@ -135,8 +135,17 @@ uvm push ghcr.io/ORG/hello:1
   `System/Library` or `dyld`. Layers are made anew from their files at the end of a
   build, so nothing a step deleted is left in them.
 - The image's layers are read-only in a VM. Each VM gets its own empty writable disk,
-  `/Volumes/uvmwork`, fresh at every start.
-- Build steps run in the VM through the agent; every step's layer is cached.
+  `/Volumes/uvmwork`, at its first start. As with docker's containers, what a VM writes
+  stays with it through `uvm stop`, `uvm start` and `uvm restart`, and goes with `uvm rm`
+  or `--rm`: `/Volumes/uvmwork`, and its changes to the system disk (any folder made
+  writable with `/usr/local/uvm/uvm-init writable DIR`, which `-v` does for its folder),
+  kept in `disk.writes` in the VM's folder. A new `uvm run` starts with neither. If the
+  VM's system disk has been replaced since (its base made again), `uvm start` refuses
+  rather than lose those changes, and says how to start fresh.
+- Build steps run in the VM through the agent; every step's layer is cached. Only the
+  layer (`$UVM_DATA`, `/Volumes/uvmdata`) goes into the image, so a step that writes
+  to the system disk (after `uvm-init writable /opt`, say) fails with a hint instead of
+  losing its files.
 - Making the base needs `sudo` (it reads the Recovery volume); running a VM doesn't,
   except with a network card (`NET=1`), which needs root for now.
 - For speed the guest runs with some of the stock kernel's security checks off. Code

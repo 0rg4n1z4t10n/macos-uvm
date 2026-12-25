@@ -14,6 +14,16 @@ Everything in the `from: host` release, plus `-v` for Intel images, on the macOS
   the same place, `/Volumes/TAG`, with nothing copied.
 - **`GUEST_DIR` can be any folder of the guest**, `-v .:/src` included. uvm makes it if it is missing; what that writes
   to the guest's system disk belongs to the VM and goes with it, and the image stays as it is.
+- **A VM keeps what it writes, as a docker container does.** Its changes to the system disk (in any folder made writable
+  with `/usr/local/uvm/uvm-init writable DIR`, which `-v` does for its folder) and its `/Volumes/uvmwork` disk stay
+  through `uvm stop`, `uvm start` and `uvm restart`, and go with `uvm rm` or `--rm`. A new `uvm run` starts with
+  neither. Earlier, both were lost at every start.
+- **A start that would lose them is refused**: when the VM's system disk was replaced since they were written (its base
+  made again), `uvm start` says so (`writes-mismatch`), and `uvm rm NAME` + `uvm run` start fresh.
+- **A build step that writes to the system disk fails** (`build step N wrote to the system disk, outside /Volumes/uvmdata`),
+  since only the layer goes into the image and those files would be lost. Write under `$UVM_DATA` instead.
+- **`/tmp/uvm-UID`**, where VMs keep their sockets while they run, must be a folder of yours that nobody else can open;
+  uvm makes it so, and refuses a symbolic link or someone else's folder there.
 
 ### Updating
 
@@ -36,14 +46,17 @@ Everything in the `from: host` release, plus `-v` for Intel images, on the macOS
 
 - **On Linux:** uvm's side (`-v` from the command line to the guest's agent, `:ro` passed on, `/Volumes/TAG` for a tag,
   a missing folder and two folders for one place refused, a folder at a new path made through `uvm-init writable` before
-  the mount, an old base noticed before the VM starts, and a `from: host`
+  the mount, an old base noticed before the VM starts, the system disk's changes kept across stop, start and restart in
+  the instance's folder and deleted with rm and --rm, a start refused when the system disk changed, `/tmp/uvm-UID`
+  refused as a symbolic link, someone else's or open to others, and a `from: host`
   image's old base made again from this Mac's files, not from recovery), with uvm-start
   replaced by a stand-in; the VMM's virtio-fs device and its file server, unit tests and fuzzing.
 - **On GitHub's Intel Macs with a macOS 15 guest** (the VMM thread): shared folders work both ways, and the limits above
   were measured there.
 - **On an Intel Mac with the installed PKG** (RESULT): `-v` shows the Mac's files in the guest, a change on the Mac shows
   in the next command, `:ro` refuses a write in the guest, a write in the guest shows on the Mac, `-v HOST_DIR:/src`
-  works and a file written there in the guest shows on the Mac, an image without its base's agent record gets the base again in one line,
+  works and a file written there in the guest shows on the Mac, files in `/opt` and `/Volumes/uvmwork` survive stop and
+  start and are gone after rm and a new run, an image without its base's agent record gets the base again in one line,
   and `volumes:` in a `from: recovery` uvm.yaml.
 
 ### Needs
