@@ -1,7 +1,8 @@
 name: Published ports on KVM, by version
 
 # The Linux guest's published-port checks (vmm/kvm/linuxguest.sh) on uvm-vmm under KVM, at several commits, to find
-# whether and where they started to fail. Linux only.
+# whether and where they started to fail, with every check as the KVM stream runs it (a subset with -a fails at
+# every version, including where the full run passes). Linux only.
 on:
   push:
     branches: [claude/uvm-runners-nnsngh]
@@ -16,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [v0.0.6, v0.0.7, v0.0.8, claude/uvm-runners-nnsngh, claude/project-thread-41damb]
+        ref: [v0.0.8, claude/uvm-runners-nnsngh, 0a011596]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -31,8 +32,7 @@ jobs:
           make -C vmm/guest CC=clang build/agent-linux
       - run: |
           git log -1 --format='%h %s' | cut -c1-120
-          UVM_AGENT=$PWD/vmm/guest/build/agent-linux vmm/kvm/linuxguest.sh -b uvm -c 2 -t 150 \
-            -a cpus,vsock-to-host,ports-early,ports,ports-load -o "$RUNNER_TEMP/ports"
+          UVM_AGENT=$PWD/vmm/guest/build/agent-linux vmm/kvm/linuxguest.sh -b uvm -c 1 -t 150 -o "$RUNNER_TEMP/ports"
       - if: failure()
         run: |
           grep -a -e "uvm-vmm: port" -e "^ready" -e agent -e ports "$RUNNER_TEMP/ports/output.txt" | head -40
