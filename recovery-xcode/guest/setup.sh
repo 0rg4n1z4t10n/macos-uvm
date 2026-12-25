@@ -5,12 +5,6 @@
 D=/Library/Developer CS=/Library/Developer/CoreSimulator x=/Volumes/uvmxcode a=$(ls -d /Volumes/*/add | head -1)
 /sbin/ifconfig lo0 127.0.0.1 up 2> /dev/null
 r=$(ls -d /Volumes/*/Library/Developer/CoreSimulator/Profiles/Runtimes | head -1)
-# iOS registers all its apps again, one by one, if they're at another path than at the iPhone's first start.
-v=${r%%/Library/*}; b=$(plutil -extract ProductBuildVersion raw "$r"/iOS*/Contents/Resources/RuntimeRoot/System/Library/CoreServices/SystemVersion.plist)
-if [ "$b" ] && read -r dev _ _ kind <<< "$(mount | grep " on $v (" | tr -d '(,')"; then
-  mkdir -p "$CS/Volumes/iOS_$b"; umount "$v" || umount -f "$v"
-  mount -t "$kind" -o rdonly "$dev" "$CS/Volumes/iOS_$b" && r=$CS/Volumes/iOS_$b${r#"$v"}
-fi
 [ -f /uvm/.uvm-work ] && [ -d $x/Xcode.app ] && [ -n "$a" ] && [ -n "$r" ] || { echo "a disk is missing"; cat /var/run/uvm-disks.log; ls /dev/disk*; mount; exit 1; }
 mkdir -p /uvm/root/Library/Developer /uvm/tmp /uvm/work $CS/Profiles/Runtimes $CS/Caches/dyld /var/root/Library /var/db/receipts /Library/Preferences
 [ -d $D/PrivateFrameworks ] || cp -Rp "$a"/Developer/. $D/
