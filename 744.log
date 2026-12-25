@@ -1,0 +1,32 @@
+== 744
+	Booting
+[2026-12-25 09:50:32 +0000] Status=1, isTerminal=NO, Elapsed=02:50.
+	Waiting on BackBoard
+  time  busy ready disk   faults   zeroed  read-MB  most time since the last line | phase
+   26 s   63%    20    0        0        0        0  SpringBoard 7, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 4 | Boo
+   44 s  119%    15    1        0        0        0  SpringBoard 10, mobiletimerd 8, UserEventAgent (System 7, syslogd 7 | Booting
+   64 s   86%    14    1        0        0        0  SpringBoard 8, xpcproxy_sim com.apple 7, sleepd 6, backboardd 6 | Booting
+   84 s   94%    12    0        0        0        0  SpringBoard 10, locationd 8, sleepd 8, xpcproxy_sim com.apple 8 | Booting
+  111 s   70%    10    0        0        0        0  SpringBoard 9, logd_helper 9, diagnosticd 8, locationd 8 | Booting
+  127 s  113%    10    0        0        0        0  logd_helper 13, SpringBoard 12, CoreSimulatorBridge 9, cfprefsd 8 | Booting
+  148 s   79%    21    0        0        0        0  SpringBoard 7, locationd 6, backboardd 4, xpcproxy_sim com.apple 4 | Waiting on BackBoard
+  174 s   74%    20    1        0        0        0  SpringBoard 9, logd_helper 6, xpcproxy_sim com.apple 6, xpcproxy_sim com.apple 6 | Waiting on Bac
+  205 s   73%    17    0        0        0        0  SpringBoard 11, containermanagerd_syst 8, lsd 8, liveactivitiesd 8 | Waiting on BackBoard
+  239 s   90%    21    0        0        0        0  backboardd 16, SpringBoard 15, liveactivitiesd 11, donotdisturbd 9 | Waiting on BackBoard
+  265 s  107%    21    0        0        0        0  SpringBoard 12, backboardd 12, launchd_bootstrap.plis 9, liveactivitiesd 8 | Waiting on BackBoard
+  286 s  101%    18    0        0        0        0  AccessibilityUIServer 10, SpringBoard 9, systemstatusd 8, com.apple.datamigrator 8 | Waiting on B
+  303 s  103%    18    0        0        0        0  SpringBoard 10, tccd 9, chronod 9, AccessibilityUIServer 9 | Waiting on BackBoard
+  320 s   95%    15    0        0        0        0  AccessibilityUIServer 8, SpringBoard 8, profiled 7, chronod 6 | Waiting on BackBoard
+  339 s   75%    14    0        0        0        0  SpringBoard 9, apsd 8, profiled 8, lsd 7 | Waiting on BackBoard
+  362 s   64%    14    0        0        0        0  mobileassetd 14, SpringBoard 13, iconservicesagent 8, axassetsd 3 | Waiting on BackBoard
+  383 s   95%    10    1        0        0        0  SpringBoard 14, iconservicesagent 13, mobileassetd 13, mediaremoted 6 | Waiting on BackBoard
+  403 s   93%     9    1        0        0        0  SpringBoard 13, mobileassetd 11, appprotectiond 5, UserFontManager 5 | Waiting on BackBoard
+  421 s   91%     9    1        0        0        0  SpringBoard 13, appprotectiond 8, revisiond 7, pkd 7 | Waiting on BackBoard
+  438 s   88%     6    2        0        0        0  SpringBoard 11, locationd 11, pkd 8, lsd 8 | Waiting on BackBoard
+CPU usage: 10.50% user, 88.83% sys, 0.65% idle 
+PhysMem: 14G used (2120M wired, 613M compressor), 34M unused.
+VM: 17T vsize, 5225M framework vsize, 3067(0) swapins, 3195(0) swapouts.
+Disks: 1850789/24G read, 320493/25G written.
+COMMAND          %CPU  MEM    CMPRS
+uvm-vmm-core     283.0 8120M+ 0B   
+[exit 0 after 15 s]

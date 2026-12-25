@@ -1,0 +1,100 @@
+== 728
+Detected file type 'PNG' from extension
+Wrote screenshot to: /uvm/tmp/shot.png
+boot rc 0 after 39 s
+    uvm-iphone (600FCE2F-8545-4502-8E09-B11D8B36A605) (Booted) 
+bootstatus after 825 s
+	Waiting on System App
+
+[2026-12-25 08:42:01 +0000] Status=4294967295, isTerminal=YES, Elapsed=13:16.
+	Finished
+
+== where the time went
+  time  busy waiting  faults   zeroed  read-MB  most time since the last line | phase
+   37 s   55%     31        0        0        0  SpringBoard 7, logd 4, replicatord 4, UserEventAgent (System 4 | 
+   56 s  117%     32        0        0        0  SpringBoard 10, sleepd 6, identityservicesd 6, sharingd 6 | 
+   85 s   67%     25        0        0        0  SpringBoard 8, sharingd 4, backboardd 4, UserEventAgent (System 4 | Waiting on BackBoard
+  144 s   51%     36        0        0        0  SimRenderServer 13, SpringBoard 10, locationd 6, sharingd 5 | Waiting on BackBoard
+  261 s   49%     80        0        0        0  SpringBoard 12, launchd_bootstrap.plis 11, liveactivitiesd 9, backboardd 8 | Reason:(null)
+  376 s   90%     99        0        0        0  SpringBoard 43, diagnosticd 28, launchd_bootstrap.plis 25, locationd 20 | Reason:(null)
+  471 s   91%     93        0        0        0  diagnosticd 46, SpringBoard 26, chronod 20, callservicesd 16 | Waiting on System App
+  540 s   90%    105        0        0        0  diagnosticd 51, SpringBoard 15, linkd 9, ShortcutsTopHitsExtens 9 | Waiting on System App
+  572 s  158%    103        0        0        0  diagnosticd 22, SpringBoard 20, iconservicesagent 12, passd 7 | Waiting on System App
+  626 s   51%     87        0        0        0  SpringBoard 20, diagnosticd 18, iconservicesagent 8, passd 7 | Waiting on System App
+  647 s  187%    104        0        0        0  SpringBoard 15, diagnosticd 15, iconservicesagent 14, launchd_bootstrap.plis 12 | Waiting on System A
+  672 s   89%     89        0        0        0  SpringBoard 16, diagnosticd 10, backboardd 9, launchd_bootstrap.plis 5 | Waiting on System App
+  703 s   68%     75        0        0        0  diagnosticd 14, SpringBoard 12, PhotosPosterProvider 6, (CalendarWidgetEx) 5 | Waiting on System App
+  732 s   80%     73        0        0        0  diagnosticd 12, SpringBoard 6, CalendarWidgetExtensio 5, backboardd 5 | Waiting on System App
+  755 s   79%     62        0        0        0  diagnosticd 11, assetsd 10, GeneralMapsWidget 4, WidgetRenderer_Default 4 | Waiting on System App
+  784 s   83%     56        0        0        0  diagnosticd 11, launchd_bootstrap.plis 10, assetsd 9, photoanalysisd 6 | Finished
+== phases
+Monitoring boot status for uvm-iphone (600FCE2F-8545-4502-8E09-B11D8B36A605).
+[2026-12-25 08:30:09 +0000] Status=1, isTerminal=NO, Elapsed=01:24.
+	Waiting on BackBoard
+[2026-12-25 08:32:47 +0000] Status=2, isTerminal=NO, Elapsed=04:01.
+	Waiting on Data Migration
+		Reason:(null)
+		Migration Elapsed:00:21 seconds
+[2026-12-25 08:35:39 +0000] Status=4, isTerminal=NO, Elapsed=06:54.
+	Waiting on System App
+[2026-12-25 08:37:37 +0000] Status=4, isTerminal=NO, Elapsed=08:50.
+	Waiting on System App
+[2026-12-25 08:38:26 +0000] Status=4, isTerminal=NO, Elapsed=09:41.
+	Waiting on System App
+[2026-12-25 08:38:57 +0000] Status=4, isTerminal=NO, Elapsed=10:12.
+	Waiting on System App
+[2026-12-25 08:39:27 +0000] Status=4, isTerminal=NO, Elapsed=10:42.
+	Waiting on System App
+[2026-12-25 08:39:41 +0000] Status=4, isTerminal=NO, Elapsed=10:56.
+	Waiting on System App
+[2026-12-25 08:39:46 +0000] Status=4, isTerminal=NO, Elapsed=11:01.
+	Waiting on System App
+[2026-12-25 08:39:56 +0000] Status=4, isTerminal=NO, Elapsed=11:12.
+     150 log/backboardd728.txt
+    186 Thread_1426   DispatchQueue_1: com.apple.main-thread  (serial)
+    182 mshMIGPerform  (in AXRuntime) 
+    182 _XSendData  (in AccessibilityUtilities) 
+    182 __AXXIPCSendData  (in AccessibilityUtilities) 
+    182 -[AXIPCServer _handleIncomingMessage:securityToken:auditToken:clientPort:completion:]  (in AccessibilityUtilities) 
+    182 -[AXIPCServer _processValidatedMessage:completion:]  (in AccessibilityUtilities) 
+    182 -[AXBackBoardServerInstance _axPreferenceAsMobile:]  (in BackBoard) 
+    177 _copyValuePreferenceApp  (in libAccessibility.dylib) 
+    177 -[AXBackBoardServer accessibilityPreferenceAsMobile:domain:]  (in AccessibilityUtilities) 
+    177 __60-[AXBackBoardServer accessibilityPreferenceAsMobile:domain:]_block_invoke  (in AccessibilityUtilities) 
+    177 -[AXIPCClient sendMessage:withError:]  (in AccessibilityUtilities) 
+    177 -[AXIPCClient _prepareToSendMessage:withError:prepSuccessHandler:]  (in AccessibilityUtilities) 
+    174 __37-[AXIPCClient sendMessage:withError:]_block_invoke  (in AccessibilityUtilities) 
+    174 _AXIPCSendData  (in AccessibilityUtilities) 
+    174 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    3 __37-[AXIPCClient sendMessage:withError:]_block_invoke  (in AccessibilityUtilities) 
+    3 -[AXIPCClient _handleErrorWithMessage:machError:outError:]  (in AccessibilityUtilities) 
+    3 -[AXIPCClient _handleErrorWithMessage:outError:]  (in AccessibilityUtilities) 
+    3 _xpc_pipe_simpleroutine  (in libxpc.dylib) 
+    3 _xpc_send_serializer  (in libxpc.dylib) 
+    3 _xpc_pipe_mach_msg  (in libxpc.dylib) 
+    3 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    3 _copyValuePreferenceApp  (in libAccessibility.dylib) 
+    3 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    2 _copyValuePreferenceApp  (in libAccessibility.dylib) 
+    2 _copyValuePreferenceApp.cold.2  (in libAccessibility.dylib) 
+    4 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    186 Thread_1718: com.apple.coreanimation.render-server
+    186 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    186 Thread_1812: com.apple.coreanimation.display.PurpleMain
+    186 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    186 Thread_1814: com.apple.coreanimation.display.PurpleTVOut
+    186 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    186 Thread_1883: com.apple.CoreMotion.MotionThread
+    186 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    2 Thread_5580   DispatchQueue_13: com.apple.root.default-qos  (concurrent)
+                    2 ____AXXIPCSendData_block_invoke_2  (in AccessibilityUtilities) 
+                      2 ____AXXIPCSendData_block_invoke_2.cold.1  (in AccessibilityUtilities) 
+                                          2 _xpc_pipe_simpleroutine  (in libxpc.dylib) 
+                                            2 _xpc_send_serializer  (in libxpc.dylib) 
+                                              2 _xpc_pipe_mach_msg  (in libxpc.dylib) 
+                                                      2 mach_msg2_trap  (in libsystem_kernel.dylib) 
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+/tmp/app.sh: line 22:   881 Terminated: 15          "${x[@]}" > "/uvm/work/$1.log" 2>&1
+test: rc 143 after 6 s
+[exit 143 after 1357 s]
+uvmctl: agent connection closed before the command finished

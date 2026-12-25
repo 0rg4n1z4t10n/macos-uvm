@@ -1,0 +1,15 @@
+== 710
+== SpringBoard 432
+uvmctl: timed out
+   1 /var/log/system.log:Dec 25 06:56:12 localhost kernel[0]: [    9.428610]: spec_open : si_devbsdunit initialized to (4), throttle_mask is (0x5
+   1 /var/log/system.log:Dec 25 06:56:12 localhost kernel[0]: [    9.428378]: spec_open : si_devbsdunit initialized to (4), throttle_mask is (0x5
+   1 /var/log/system.log:Dec 25 06:56:12 localhost kernel[0]: [    9.039780]: spec_open : si_devbsdunit initialized to (4), throttle_mask is (0x5
+   1 /var/log/system.log:Dec 25 06:56:12 localhost kernel[0]: [    8.733198]: spec_open : si_devbsdunit initialized to (4), throttle_mask is (0x5
+   1 /var/log/system.log:Dec 25 06:56:12 localhost kernel[0]: [    8.733094]: spec_open : si_devbsdunit initialized to (4), throttle_mask is (0x5
+   1 /var/log/system.log:Dec 25 06:56:12 localhost kernel[0]: [    8.067352]: spec_open : si_devbsdunit initialized to (1), throttle_mask is (0x8
+   1 /var/log/system.log:Dec 25 06:56:12 localhost kernel[0]: [    8.066621]: spec_open : si_devbsdunit initialized to (1), throttle_mask is (0x8
+   1 /var/log/system.log:Dec 25 06:56:12 localhost kernel[0]: [    4.601686]: spec_open : si_devbsdunit initialized to (5), throttle_mask is (0x2
+   1 /var/log/system.log:Dec 25 06:56:12 localhost kernel[0]: [    4.549688]: spec_open : si_devbsdunit initialized to (2), throttle_mask is (0x4
+   1 /var/log/system.log:Dec 25 06:56:12 localhost kernel[0]: [    4.440824]: System Policy: uvm-init(2) allow file-mount /System/Volumes/Datasys
+   1 /var/log/system.log:Dec 25 06:56:12 localhost kernel[0]: [    1.456983]: spec_open : si_devbsdunit initialized to (3), throttle_mask is (0x8
+[exit 0 after 62 s]

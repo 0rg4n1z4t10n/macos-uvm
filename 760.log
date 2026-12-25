@@ -1,0 +1,13 @@
+== 760
+  time  busy ready disk   faults   zeroed  read-MB  most time since the last line | phase
+   30 s   63%    19    0        0        0        0  xpcproxy_sim com.apple 11, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5, xpcproxy_sim com.a
+   51 s   73%    20    0        0        0        0  SpringBoard 7, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 4 | 
+   73 s   63%    20    0        0        0        0  SpringBoard 9, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5 | 
+CPU usage: 12.17% user, 86.50% sys, 1.31% idle 
+PhysMem: 9528M used (2140M wired, 648M compressor), 4804M unused.
+VM: 17T vsize, 5225M framework vsize, 3067(0) swapins, 3195(0) swapouts.
+Disks: 3382779/36G read, 446924/29G written.
+COMMAND      %CPU  MEM    CMPRS
+uvm-vmm-core 184.0 3393M+ 0B   
+kernel_task  7.0   1312K+ 0B   
+[exit 0 after 23 s]

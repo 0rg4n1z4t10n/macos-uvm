@@ -1,0 +1,48 @@
+== 789
+[2026-12-25 12:41:20 +0000] Status=4, isTerminal=NO, Elapsed=34:05.
+	Waiting on System App
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+    8339
+4018 CoreSimulatorBridge
+1062 be
+1062 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreFoundation.framework]"
+585 runningboardd
+342 locationd
+223 chronod
+223 
+139 launchd_sim
+2026-12-25 12:41:19.791 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:19.804 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:19.805 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:19.805 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:19.806 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:19.840 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:19.841 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:19.841 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:19.844 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:19.844 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:19.845 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:19.845 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:19.845 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:19.862 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:19.864 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:20.025 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:20.031 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:20.031 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:20.031 A  CoreSimulatorBridge[2132:2422] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 12:41:20.034 Df CoreSimulatorBridge[2132:2422] [com.apple.migration:core] Data migrator -migrationPluginResults: did unarchive results with success 1 error (null)
+2026-12-25 12:41:20.034 Df CoreSimulatorBridge[2132:2422] [com.apple.migration:core] DMConnection will dealloc <DMConnection: 0x600000fe41f0>
+2026-12-25 12:41:20.034 Df CoreSimulatorBridge[2132:2422] [com.apple.xpc:connection] [0x6000032e8000] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-25 12:41:20.093 Df CoreSimulatorBridge[2132:2423] Request received for installation of file:///Volumes/uvmdev/work/dd/Build/Products/Debug-iphonesimulator/Probe.app with options: {
+2026-12-25 12:41:20.171 Df CoreSimulatorBridge[2132:2423] [com.apple.installcoordination:framework] +[IXAppInstallCoordinator(IXSimpleInstaller) _beginInstallForURL:forPersonaUniqueString:consumeSource:options:progressBlock:completionWithIdentity:]: Beginning 
+2026-12-25 12:41:20.236 Df CoreSimulatorBridge[2132:2422] [com.apple.xpc:connection] [0x7fc302406400] activating connection: mach=true listener=false peer=false name=com.apple.installcoordinationd
+ 42.0   0:00.37 xpcproxy_sim com.apple.siri.TypeToSiriWidget.73D4CD8F-AD42-4424-955C-F613E84C3190 2504
+ 30.6   0:03.80 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Health.
+ 30.4   0:02.88 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Fitness
+ 28.0   0:07.81 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Reminde
+ 26.1   0:17.99 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/SleepWi
+ 25.9   0:04.83 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Adaptiv
+[exit 0 after 40 s]

@@ -1,0 +1,20 @@
+com.apple.SafariHistoryServiceAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/layers/simulator/base.jobs/root/System/Library/LaunchAgents/com.apple.SafariHistoryServiceAgent.plist'
+com.apple.SafariLaunchAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/layers/simulator/base.jobs/root/System/Library/LaunchAgents/com.apple.SafariLaunchAgent.plist'
+com.apple.SafariNotificationAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/layers/simulator/base.jobs/root/System/Library/LaunchAgents/com.apple.SafariNotificationAgent.plist'
+com.apple.webkit.webpushd.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/layers/simulator/base.jobs/root/System/Library/LaunchAgents/com.apple.webkit.webpushd.plist'
+demand: 135 jobs wait to be asked, 13 taken out
+first start on this Mac: 158 s
+
+start again on this Mac, all services: 63 s
+      71 of iOS's      340 services switched off
+start again on this Mac, without them: 36 s
+     273
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/layers/simulator/devices/device_set.plist: No such file or directory
+1084	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.c1x0aqE1lr/root/Library/Developer/CoreSimulator/Devices
+1	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.c1x0aqE1lr/app
+disks/uvmsim-acf988755ef5 in 0 s: {"volume": "B836973F-87CA-80F2-9630-3C78832211CA", "disk": 4007550976, "files": 9, "folders": 4, "links": 0, "hostBytes": 4005296772, "ownBytes": 154112, "changed": [], "leftOut": {"private": 0, "names": 0}}
+BASE=disks/base-ef573ea7a45f
+DISKS=disks/uvmxcode-a72d1126bbb7/disk.map:ro\ disks/uvmbuild-b4963f1878d5/disk.map:ro\ disks/uvmsim-acf988755ef5/disk.map:ro\ /dev/rdisk6:ro
+WORK=/Users/runner/work/macos-uvm/macos-uvm/out/layers/simulator/work.dmg
+MEM=9G
+CPUS=4

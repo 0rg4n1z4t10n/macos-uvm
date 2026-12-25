@@ -1,0 +1,10 @@
+== 721
+[2026-12-25 07:37:23 +0000] Status=4, isTerminal=NO, Elapsed=02:35.
+	Waiting on System App
+
+  time  busy waiting  faults   zeroed  read-MB  most time since the last line | phase
+   24 s   65%     31        0        0        0  SpringBoard 6, mobiletimerd 4, sharingd 3, locationd 3 | Waiting on BackBoard
+   60 s   70%     59        0        0        0  backboardd 10, SpringBoard 9, locationd 4, SimRenderServer 4 | Waiting on BackBoard
+  102 s   74%     69        0        0        0  SpringBoard 10, launchd_bootstrap.plis 9, identityservicesd 8, lsd 8 | Waiting on System App
+  127 s  122%     67        0        0        0  SpringBoard 13, diagnosticd 12, lsd 7, locationd 7 | Waiting on System App
+[exit 0 after 6 s]

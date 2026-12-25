@@ -1,0 +1,57 @@
+Command line invocation:
+    /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -collect-test-diagnostics never -destination "platform=iOS Simulator,id=723D749D-9015-41F8-823E-29B8E9D466EF" -parallel-testing-enabled NO "-only-testing:ProbeTests" test-without-building
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+2026-12-25 14:30:04.765666+0000 Probe[1014:7009] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=1014
+2026-12-25 14:30:04.770110+0000 Probe[1014:7009] SecTaskCopyDebugDescription: Probe[1014]/0#-1 LF=22
+2026-12-25 14:30:05.001776+0000 Probe[1014:7009] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=1014
+2026-12-25 14:30:05.007741+0000 Probe[1014:7009] SecTaskCopyDebugDescription: Probe[1014]/0#-1 LF=22
+2026-12-25 14:30:05.011279+0000 Probe[1014:7009] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=1014
+2026-12-25 14:30:05.014116+0000 Probe[1014:7009] SecTaskCopyDebugDescription: Probe[1014]/0#-1 LF=22
+objc[1014]: Class AKAlertImageURLProvider is implemented in both /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit (0x1219688e8) and /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKitUI.framework/AuthKitUI (0x18f730f48). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+objc[1014]: Class AKBiometricRatchetUtility is implemented in both /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit (0x12196a3f0) and /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKitUI.framework/AuthKitUI (0x18f730fc0). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2026-12-25 14:30:10.462632+0000 Probe[1014:7009] [library] load_eligibility_plist: Failed to open /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/723D749D-9015-41F8-823E-29B8E9D466EF/data/Containers/Data/Application/08CC004D-DB61-4D11-81F9-9A853A6DB7D5/private/var/db/eligibilityd/eligibility.plist: No such file or directory(2)
+2026-12-25 14:30:11.550351+0000 Probe[1014:7264] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was invalidated. Reason: failed at lookup with error 3 - No such process
+2026-12-25 14:30:13.771424+0000 Probe[1014:7264] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=1014
+2026-12-25 14:30:13.789221+0000 Probe[1014:7264] SecTaskCopyDebugDescription: Probe[1014]/0#-1 LF=22
+objc[1014]: Class UIAccessibilityLoaderWebShared is implemented in both /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x19661d328) and /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x19668d398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+Test Suite 'All tests' started at 2026-12-25 06:31:06.958.
+Test Suite 'ProbeTests.xctest' started at 2026-12-25 06:31:06.968.
+Test Suite 'CounterXCTests' started at 2026-12-25 06:31:06.970.
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' started.
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' passed (0.180 seconds).
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' started.
+UVM-TEST uvm-iphone, iOS 18.5
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' passed (0.003 seconds).
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' started.
+2026-12-25 14:31:07.227819+0000 Probe[1014:7264] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=1014
+2026-12-25 14:31:07.230815+0000 Probe[1014:7264] SecTaskCopyDebugDescription: Probe[1014]/0#-1 LF=22
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' passed (0.260 seconds).
+Test Suite 'CounterXCTests' passed at 2026-12-25 06:31:07.418.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.444 (0.448) seconds
+Test Suite 'ProbeTests.xctest' passed at 2026-12-25 06:31:07.419.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.444 (0.451) seconds
+Test Suite 'All tests' passed at 2026-12-25 06:31:07.420.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.444 (0.462) seconds
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: x86_64-apple-ios13.0-simulator
+◇ Test label(count:expected:) started.
+◇ Passing 2 arguments count → 0, expected → "0 taps" to label(count:expected:)
+​◇ Passing 2 arguments count → 1, expected → "1 tap" to label(count:expected:)
+​◇ Passing 2 arguments count → 2, expected → "2 taps" to label(count:expected:)
+​✔ Test label(count:expected:) passed after 0.058 seconds.
+✔ Test run with 1 test passed after 0.318 seconds.
+2026-12-25 14:31:09.800 xcodebuild[906:5852] [MT] IDETestOperationsObserverDebug: 235.809 elapsed -- Testing started completed.
+2026-12-25 14:31:09.800 xcodebuild[906:5852] [MT] IDETestOperationsObserverDebug: 0.052 sec, +0.052 sec -- start
+2026-12-25 14:31:09.800 xcodebuild[906:5852] [MT] IDETestOperationsObserverDebug: 235.809 sec, +235.758 sec -- end
+
+Test session results, code coverage, and logs:
+	/Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.25_06-27-10--0800.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

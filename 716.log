@@ -1,0 +1,30 @@
+== 716
+-rw-r--r--  1 root  wheel  32 Dec 25 07:25 /tmp/backboardd.bt
+-rw-r--r--  1 root  wheel  32 Dec 25 07:25 /tmp/SpringBoard.bt
+2263 lldb
+/tmp/backboardd.bt:0
+/tmp/SpringBoard.bt:0
+-rw-r--r--  1 root  wheel  32 Dec 25 07:25 /tmp/backboardd.bt
+-rw-r--r--  1 root  wheel  32 Dec 25 07:25 /tmp/SpringBoard.bt
+2263 lldb
+/tmp/backboardd.bt:0
+/tmp/SpringBoard.bt:0
+-rw-r--r--  1 root  wheel  32 Dec 25 07:25 /tmp/backboardd.bt
+-rw-r--r--  1 root  wheel  32 Dec 25 07:25 /tmp/SpringBoard.bt
+2263 lldb
+/tmp/backboardd.bt:0
+/tmp/SpringBoard.bt:0
+-rw-r--r--  1 root  wheel  32 Dec 25 07:25 /tmp/backboardd.bt
+-rw-r--r--  1 root  wheel  32 Dec 25 07:25 /tmp/SpringBoard.bt
+/tmp/backboardd.bt:0
+/tmp/SpringBoard.bt:0
+-rw-r--r--  1 root  wheel  32 Dec 25 07:25 /tmp/backboardd.bt
+-rw-r--r--  1 root  wheel  32 Dec 25 07:25 /tmp/SpringBoard.bt
+/tmp/backboardd.bt:0
+/tmp/SpringBoard.bt:0
+-rw-r--r--  1 root  wheel  32 Dec 25 07:25 /tmp/backboardd.bt
+-rw-r--r--  1 root  wheel  32 Dec 25 07:25 /tmp/SpringBoard.bt
+/tmp/backboardd.bt:0
+/tmp/SpringBoard.bt:0
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+[exit 255 after 69 s]

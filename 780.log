@@ -1,0 +1,9 @@
+== 780
+VM ready at 8.38 s, first command done at 9.21 s
+set up in 92 s
+grep: /var/log/system.log: Permission denied
+grep: /var/log/system.log: Permission denied
+sim: rc 0 after 322 s
+** TEST BUILD SUCCEEDED **
+uvmctl: timed out
+[exit 137 after 3317 s]

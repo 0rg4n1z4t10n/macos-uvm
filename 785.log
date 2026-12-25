@@ -1,0 +1,116 @@
+== 785
+== CoreSimulatorBridge 447
+    852 Thread_2540   DispatchQueue_1: com.apple.main-thread  (serial)
+    852 ???  (in CoreSimulatorBridge) 
+    852 -[NSRunLoop(NSRunLoop) run]  (in Foundation) 
+    852 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) 
+    852 CFRunLoopRunSpecific  (in CoreFoundation) 
+    852 __CFRunLoopRun  (in CoreFoundation) 
+    852 __CFRunLoopServiceMachPort  (in CoreFoundation) 
+    852 Thread_2923   DispatchQueue_30: com.apple.CoreSimulator.host_support  (concurrent)
+    852 ???  (in CoreSimulatorBridge) 
+    852 ???  (in CoreSimulatorBridge) 
+    852 ???  (in CoreSimulatorBridge) 
+    852 ???  (in CoreSimulatorBridge) 
+    852 ???  (in CoreSimulatorBridge) 
+    852 +[NRPairedDeviceRegistry sharedInstance]  (in NanoRegistry) 
+    852 __40+[NRPairedDeviceRegistry sharedInstance]_block_invoke  (in NanoRegistry) 
+    852 -[NRPairedDeviceRegistry initWithBoost:disconnected:]  (in NanoRegistry) 
+    852 -[NRRegistryClient syncGrabRegistryWithReadBlock:]  (in NanoRegistry) 
+    852 Thread_3047   DispatchQueue_36: com.apple.nanoregistry.registry.managementqueue  (serial)
+    852 -[NRRegistryClient _grabRegistryWithReadBlock:]  (in NanoRegistry) 
+    852 -[NRRegistryClient _queryDataAsyncForce:ifNeededWithBlock:]  (in NanoRegistry) 
+    852 -[NRRegistryClient _queryDaemonWithStartingTokenValue:currentTokenValue:syncXPC:withBlock:]  (in NanoRegistry) 
+    852 _CF_forwarding_prep_0  (in CoreFoundation) 
+    852 ___forwarding___  (in CoreFoundation) 
+    852 -[NSXPCConnection _sendInvocation:withProxy:]  (in Foundation) 
+    852 -[NSXPCConnection _sendInvocation:orArguments:count:methodSignature:selector:withProxy:]  (in Foundation) 
+    852 __88-[NSXPCConnection _sendInvocation:orArguments:count:methodSignature:selector:withProxy:]_block_invoke_3  (in Foundation) 
+    852 <deduplicated_symbol>  (in Foundation) 
+    852 __91-[NRRegistryClient _queryDaemonWithStartingTokenValue:currentTokenValue:syncXPC:withBlock:]_block_invoke  (in NanoRegistry) 
+    852 -[NRRegistryClient _finishQueryWithStaringToken:replacementToken:]  (in NanoRegistry) 
+    852 __47-[NRRegistryClient _grabRegistryWithReadBlock:]_block_invoke  (in NanoRegistry) 
+== no CoreSimulatorService
+
+real	0m31.042s
+user	0m0.539s
+sys	0m0.929s
+ 617 com.apple.metal.simulator.backboardd, flags = 0x1, requestor = backboardd[442]
+ 617 com.apple.metal.simulator, requestor = backboardd[442]
+  55 com.apple.accessibility.AXSpringBoardServer, flags = 0x1, requestor = AccessibilityUI[734]
+   8 com.apple.contactsd, requestor = callservicesd[1162]
+   8 com.apple.commcenter.coretelephony.xpc, requestor = callservicesd[1162]
+   7 com.apple.biome.access.user, flags = 0x8, requestor = SpringBoard[433]
+   6 com.apple.ScreenTimeAgent.persistence, requestor = ScreenTimeWidge[1352]
+   5 com.apple.metal.simulator.SpringBoard, flags = 0x1, requestor = SpringBoard[433]
+   5 com.apple.metal.simulator.FitnessWidget, flags = 0x1, requestor = FitnessWidget[1426]
+   5 com.apple.metal.simulator, requestor = SpringBoard[433]
+   5 com.apple.metal.simulator, requestor = FitnessWidget[1426]
+   5 com.apple.biome.access.user, flags = 0x8, requestor = chronod[732]
+   4 com.apple.replicatorservices, flags = 0x200, requestor = chronod[732]
+   4 com.apple.proactive.infoSuggestion.xpc, requestor = chronod[732]
+   3 com.apple.metal.simulator.WidgetRenderer_Default, flags = 0x1, requestor = WidgetRenderer_[1264]
+   3 com.apple.metal.simulator, requestor = WidgetRenderer_[1264]
+   3 com.apple.imagent.embedded.auth, requestor = callservicesd[1162]
+   3 com.apple.coreduetd.people, requestor = PeopleWidget_iO[1446]
+   3 com.apple.commcenter.coretelephony.xpc, requestor = SpringBoard[433]
+   3 com.apple.assistant.settings, requestor = SpringBoard[433]
+   2 com.apple.siri.vocabularyupdates, requestor = linkd[634]
+   2 com.apple.metal.simulator.SleepWidgetExtension, flags = 0x1, requestor = SleepWidgetExte[1511]
+   2 com.apple.metal.simulator.PosterBoard, flags = 0x1, requestor = PosterBoard[1169]
+   2 com.apple.metal.simulator.MirroredWidgetExtension, flags = 0x1, requestor = MirroredWidgetE[1461]
+   2 com.apple.metal.simulator.HealthMentalHealthWidgetExtension, flags = 0x1, requestor = HealthMentalHea[1487]
+   2 com.apple.metal.simulator.HealthMedicationsWidgetExtension, flags = 0x1, requestor = HealthMedicatio[1494]
+   2 com.apple.metal.simulator.HealthCycleTrackingWidgetExtension, flags = 0x1, requestor = HealthCycleTrac[1504]
+   2 com.apple.metal.simulator.chronod, flags = 0x1, requestor = chronod[732]
+   2 com.apple.metal.simulator, requestor = SleepWidgetExte[1511]
+   2 com.apple.metal.simulator, requestor = PosterBoard[1169]
+   2 com.apple.metal.simulator, requestor = MirroredWidgetE[1461]
+   2 com.apple.metal.simulator, requestor = HealthMentalHea[1487]
+   2 com.apple.metal.simulator, requestor = HealthMedicatio[1494]
+   2 com.apple.metal.simulator, requestor = HealthCycleTrac[1504]
+   2 com.apple.metal.simulator, requestor = chronod[732]
+   2 com.apple.iokit.powerdxpc, requestor = SpringBoard[433]
+   2 com.apple.IDSSimulatorSupport, requestor = locationd[751]
+   2 com.apple.IDSSimulatorSupport, requestor = locationd[444]
+   2 com.apple.IDSSimulatorSupport, requestor = locationd[1462]
+   2 com.apple.IDSSimulatorSupport, requestor = callservicesd[1162]
+   2 com.apple.healthd.server, requestor = SleepWidgetExte[1511]
+   2 com.apple.familycircle.agent, requestor = PeopleWidget_iO[1446]
+   2 com.apple.coreduetd.people, requestor = SelectPerson_iO[1469]
+   2 com.apple.contactsd, requestor = donotdisturbd[640]
+   2 com.apple.CompanionLink, requestor = mediaremoted[437]
+Monitoring boot status for uvm-iphone (B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64).
+[2026-12-25 12:12:08 +0000] Status=1, isTerminal=NO, Elapsed=04:54.
+	Waiting on BackBoard
+Dec 25 12:04:15 Mac CoreSimulatorService[220] <Notice>: Could not locate default .GlobalPreferences.plist for iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+Dec 25 12:04:17 Mac com.apple.ibtool[263] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.s
+Dec 25 12:04:17 Mac com.apple.ibtool[263] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (
+Dec 25 12:04:20 Mac com.apple.ibtool[262] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (
+Dec 25 12:04:20 Mac com.apple.ibtool[262] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.s
+Dec 25 12:06:47 Mac com.apple.ibtool[356] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (
+Dec 25 12:06:47 Mac com.apple.ibtool[356] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.s
+Dec 25 12:06:58 Mac com.apple.ibtool[356] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (
+Dec 25 12:06:58 Mac com.apple.ibtool[356] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.s
+Dec 25 12:07:10 Mac com.apple.CoreSimulator.simctl[405] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Appl
+Dec 25 12:07:10 Mac com.apple.CoreSimulator.simctl[405] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Appl
+Dec 25 12:07:10 Mac com.apple.CoreSimulator.simctl[409] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Appl
+Dec 25 12:07:10 Mac com.apple.CoreSimulator.simctl[409] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Appl
+Dec 25 12:07:11 Mac com.apple.CoreSimulator.simctl[413] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Appl
+Dec 25 12:07:11 Mac com.apple.CoreSimulator.simctl[413] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Appl
+Dec 25 12:07:14 Mac CoreSimulatorService[220] <Error>: Could not register service com.apple.gputools.agent.producer.sim: Failed to lookup com.apple.gputools.agent.producer.sim: 0x44e
+Dec 25 12:07:14 Mac CoreSimulatorService[220] <Error>: Could not register service com.apple.fpsd.sim: Failed to lookup com.apple.fpsd.sim: 0x44e
+Dec 25 12:07:14 Mac CoreSimulatorService[220] <Error>: Could not register service com.apple.coreservices.lsuseractivity.simulatorsupport: Failed to lookup com.apple.coreservices.lsuseractivity.simulatorsupport: 0x44e
+Dec 25 12:07:14 Mac CoreSimulatorService[220] <Error>: Could not register service com.apple.storekitservice.sim2host: Failed to lookup com.apple.storekitservice.sim2host: 0x44e
+Dec 25 12:07:14 Mac CoreSimulatorService[220] <Error>: Could not register service com.apple.FileProvider.sim2host: Failed to lookup com.apple.FileProvider.sim2host: 0x44e
+Dec 25 12:07:16 Mac com.apple.CoreSimulator.simctl[425] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Appl
+Dec 25 12:07:16 Mac com.apple.CoreSimulator.simctl[425] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Appl
+Dec 25 12:07:16 Mac com.apple.CoreSimulator.simctl[427] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Appl
+Dec 25 12:07:16 Mac com.apple.CoreSimulator.simctl[427] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Appl
+Dec 25 12:07:28 Mac com.apple.CoreSimulator.simctl[427] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Appl
+Dec 25 12:07:28 Mac com.apple.CoreSimulator.simctl[427] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Appl
+Dec 25 12:31:17 Mac com.apple.CoreSimulator.simctl[1818] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/App
+Dec 25 12:31:17 Mac com.apple.CoreSimulator.simctl[1818] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/App
+Dec 25 12:31:28 Mac com.apple.CoreSimulator.simctl[1818] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/App
+Dec 25 12:31:28 Mac com.apple.CoreSimulator.simctl[1818] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/App
+[exit 0 after 53 s]

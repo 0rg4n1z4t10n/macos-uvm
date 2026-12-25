@@ -1,0 +1,16 @@
+== 766
+Detected file type 'PNG' from extension
+Wrote screenshot to: /uvm/tmp/now.png
+
+real	0m19.508s
+user	0m0.660s
+sys	0m1.844s
+-rw-r--r--  1 runner  staff  529275 Dec 25 11:04 /uvm/tmp/now.png
+	Waiting on BackBoard
+
+  711 s   56%     5    1        0        0        0  appprotectiond 13, diagnosticd 8, lsd 8, diagnosticd 3 | Waiting on BackBoard
+  726 s   64%    13    0        0        0        0  appprotectiond 11, diagnosticd 6, installd 5, com.apple.MobileInstal 3 | Waiting on BackBoard
+CompileStoryboard /Volumes/uvmdev/app/Probe/LaunchScreen.storyboard (in target 'Probe' from project 'Probe')
+    cd /Volumes/uvmdev/app
+    /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/ibtool --errors --warnings --notices --module Probe --output-partial-info-plist /uvm/work/dd/Build/Intermediates.noindex/Probe.build/Debug-ip
+[exit 0 after 39 s]

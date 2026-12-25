@@ -1,0 +1,106 @@
+== 718
+VM ready at 32.02 s, first command done at 33.28 s
+      98
+launchd up after about 4 s
+Developer mode is now enabled.
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk0s1 on /Volumes/uvmxcode (hfs, local)
+/dev/disk4s1 on /Volumes/uvmdev (apfs, local, journaled, noatime)
+/dev/disk5s1 on /Volumes/ios (apfs, sealed, local, read-only, journaled, noatime)
+iOS 18.5.simruntime
+set up in 31 s
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+-- 124 s:     /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool /Volumes/uvmdev/app/Probe/Assets.xcassets --compile /uvm/work/dd/Build/Intermediates.noindex/P
+ 61.4   0:33.12 swift-frontend -frontend -emit-module -experimental-skip-non-inlinable-fun
+ 38.2   0:00.31 ps axo %cpu,time,command
+ 27.1   0:31.18 syslogd
+ 26.0   0:00.13 cut -c1-90
+-- 241 s:     
+ 54.1   0:02.68 swift-frontend -frontend -emit-module -experimental-skip-non-inlinable-fun
+  2.7   0:02.96 bash /usr/local/uvm/app.sh sim
+  2.2   0:02.77 swift-frontend -frontend -emit-module -experimental-skip-non-inlinable-fun
+  1.4   0:07.55 fseventsd
+sim: rc 0 after 256 s
+** TEST BUILD SUCCEEDED **
+uvmctl: timed out
+boot rc 0 after 6 s
+    uvm-iphone (600FCE2F-8545-4502-8E09-B11D8B36A605) (Booted) 
+uvmctl: cannot read /uvm/tmp/shot.png: No such file or directory
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+-- 122 s: 
+Dec 25 07:50:22 Mac kernel[0]: [ 1366.769673]: AMFI: [non-fatal] unable to accelerate context: com.apple.DTServiceHub | 245
+ 24.5   0:03.48 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Framewor
+ 17.3   7:25.86 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 17.3   0:24.27 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/runningboar
+ 16.9   0:07.39 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+test: rc 0 after 225 s
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' started.
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' passed (0.011 seconds).
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' started.
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' passed (0.006 seconds).
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' started.
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' passed (0.666 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.684 (0.689) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.684 (0.770) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.684 (0.775) seconds
+◇ Test run started.
+​✔ Test label(count:expected:) passed after 0.028 seconds.
+✔ Test run with 1 test passed after 0.034 seconds.
+** TEST EXECUTE SUCCEEDED **
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+-- 121 s: 
+Dec 25 07:52:33 Mac com.apple.dt.instruments.dtarbiter[1556]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+Dec 25 07:52:33 Mac DTServiceHub[1555]: Failed to retrieve Processor Trace service
+Dec 25 07:52:33 Mac DTServiceHub[1555]: <private>(1555) [error]: 'fileDescriptorHandshakeWithReceivePort:' failed: (5)
+ 57.6   0:01.23 xcodebuild -version -sdk
+ 39.4   0:52.06 launchd.apple
+  3.7   0:00.35 simctl diagnose -l -b --timeout=600 --log-option=--last --log-option=3m --
+  3.1   3:10.92 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServ
+-- 481 s: 
+Dec 25 07:52:33 Mac com.apple.dt.instruments.dtarbiter[1556]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+Dec 25 07:52:33 Mac DTServiceHub[1555]: Failed to retrieve Processor Trace service
+Dec 25 07:52:33 Mac DTServiceHub[1555]: <private>(1555) [error]: 'fileDescriptorHandshakeWithReceivePort:' failed: (5)
+ 66.3   0:24.34 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/remindd
+ 46.8   3:57.15 lsdiagnose
+ 39.2   9:04.87 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 34.5   0:06.41 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+=== DTServiceHub 1468: 10:28   0:43.96 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/DVTInstrumentsFoundation.framework/DT
+Call graph:
+    620 Thread_9348   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 620 start  (in dyld) 
+    +   620 start_sim  (in dyld_sim) 
+    +     620 ???  (in DTServiceHub) 
+    +       620 -[NSRunLoop(NSRunLoop) run]  (in Foundation) 
+    +         620 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) 
+    +           620 CFRunLoopRunSpecific  (in CoreFoundation) 
+    +             620 __CFRunLoopRun  (in CoreFoundation) 
+    +               620 __CFRunLoopServiceMachPort  (in CoreFoundation) 
+    +                 620 mach_msg  (in libsystem_kernel.dylib) 
+    +                   620 mach_msg_overwrite  (in libsystem_kernel.dylib) 
+    +                     620 mach_msg2_internal  (in libsystem_kernel.dylib) 
+    +                       620 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    620 Thread_10311
+      620 start_wqthread  (in libsystem_pthread.dylib) 
+        620 _pthread_wqthread  (in libsystem_pthread.dylib) 
+          620 __workq_kernreturn  (in libsystem_kernel.dylib) 
+
+Total number in stack (recursive counted multiple, when >=5):
+=== DTServiceHub 1555: 08:56   0:00.16 /Volumes/uvmxcode/Xcode.app/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Resources/DTServiceHub
+Call graph:
+    776 Thread_10836: Main Thread   DispatchQueue_<multiple>
+    + 776 _dispatch_sig_thread  (in libdispatch.dylib) 
+    +   776 _dispatch_sigsuspend  (in libdispatch.dylib) 
+    +     776 __sigsuspend_nocancel  (in libsystem_kernel.dylib) 
+    776 Thread_10839
+      776 start_wqthread  (in libsystem_pthread.dylib) 
+        776 _pthread_wqthread  (in libsystem_pthread.dylib) 
+          776 __workq_kernreturn  (in libsystem_kernel.dylib) 
+
+Total number in stack (recursive counted multiple, when >=5):
+=== xcodebuild 1547: 09:18   0:14.89 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -destin
+uvmctl: timed out
+uvmctl: timed out
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+uvmctl: timed out
+[exit 0 after 2466 s]

@@ -1,0 +1,9 @@
+== 712
+72
+[2026-12-25 07:01:25 +0000] Status=1, isTerminal=NO, Elapsed=00:25.
+	Waiting on BackBoard
+
+  924 s   75%      5        0        0        0  diagnosticd 14, sample 432 1 11, navd 10, launchd_bootstrap.plis 7 | Wa
+  940 s   68%      5        0        0        0  diagnosticd 14, navd 7, launchd_bootstrap.plis 6, diagnosticd 5 | Waiti
+  955 s   64%      3        0        0        0  diagnosticd 15, navd 9, launchd_bootstrap.plis 7, diagnosticd 6 | Waiti
+[exit 0 after 21 s]

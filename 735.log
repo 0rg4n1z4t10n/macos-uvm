@@ -1,0 +1,6 @@
+== 735
+id: failed to retrieve group list: Undefined error: 0
+/private/var/tmp/com.apple.CoreSimulator.SimDevice.B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64/disabled.plist: OK
+uvmctl: the guest stopped answering: timed out
+== log: boot rc 0 after 51 s 
+[exit 143 after 924 s]

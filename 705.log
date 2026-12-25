@@ -1,0 +1,13 @@
+== 705
+/usr/local/uvm/mounts.sh: line 5: readlink: command not found
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+[exit 1 after 33 s]

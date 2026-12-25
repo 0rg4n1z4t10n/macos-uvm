@@ -1,0 +1,56 @@
+== 798
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+slim in 9 s: {"volume": "B1BAE159-7169-8B72-95E2-9EC88E2D5484", "disk": 7369220096, "files": 53083, "folders": 15013, "links": 6431, "hostBytes": 7128086858, "ownBytes": 49722865, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}
+no answer from the VM
+iled to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 46
+shared_region: 0x65f8b3d1dc28f605 [47(uvm-init)] check_np(0x7ff7bd4bace8) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28f605 [47(uvm-init)] check_np(0x7ff7bd4b9c98) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28f605 [47(uvm-init)] map(0x65f8b3d1dc2a5a3d:'dyld_shared_cache_x86_64h'): owned by uid=501 instead of 0
+shared_region: 0x65f8b3d1dc28f605 [47(uvm-init)] check_np(0x7ff7bd4a9fa8) vm_shared_region_start_address() failed
+Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 47
+shared_region: 0x65f8b3d1dc28eb9d [48(uvm-init)] check_np(0x7ff7b5f99ce8) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28eb9d [48(uvm-init)] check_np(0x7ff7b5f98c98) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28eb9d [48(uvm-init)] map(0x65f8b3d1dc2a5a3d:'dyld_shared_cache_x86_64h'): owned by uid=501 instead of 0
+shared_region: 0x65f8b3d1dc28eb9d [48(uvm-init)] check_np(0x7ff7b5f88fa8) vm_shared_region_start_address() failed
+Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 48
+shared_region: 0x65f8b3d1dc28f605 [49(uvm-init)] check_np(0x7ff7b4302ce8) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28f605 [49(uvm-init)] check_np(0x7ff7b4301c98) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28f605 [49(uvm-init)] map(0x65f8b3d1dc2a5a3d:'dyld_shared_cache_x86_64h'): owned by uid=501 instead of 0
+shared_region: 0x65f8b3d1dc28f605 [49(uvm-init)] check_np(0x7ff7b42f1fa8) vm_shared_region_start_address() failed
+Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 49
+shared_region: 0x65f8b3d1dc28eb9d [50(uvm-init)] check_np(0x7ff7bb358ce8) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28eb9d [50(uvm-init)] check_np(0x7ff7bb357c98) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28eb9d [50(uvm-init)] map(0x65f8b3d1dc2a5a3d:'dyld_shared_cache_x86_64h'): owned by uid=501 instead of 0
+shared_region: 0x65f8b3d1dc28eb9d [50(uvm-init)] check_np(0x7ff7bb347fa8) vm_shared_region_start_address() failed
+Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 50
+shared_region: 0x65f8b3d1dc28eb9d [51(uvm-init)] check_np(0x7ff7b5f00ce8) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28eb9d [51(uvm-init)] check_np(0x7ff7b5effc98) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28eb9d [51(uvm-init)] map(0x65f8b3d1dc2a5a3d:'dyld_shared_cache_x86_64h'): owned by uid=501 instead of 0
+shared_region: 0x65f8b3d1dc28eb9d [51(uvm-init)] check_np(0x7ff7b5eeffa8) vm_shared_region_start_address() failed
+Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 51
+shared_region: 0x65f8b3d1dc28f605 [52(uvm-init)] check_np(0x7ff7b7e46ce8) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28f605 [52(uvm-init)] check_np(0x7ff7b7e45c98) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28f605 [52(uvm-init)] map(0x65f8b3d1dc2a5a3d:'dyld_shared_cache_x86_64h'): owned by uid=501 instead of 0
+shared_region: 0x65f8b3d1dc28f605 [52(uvm-init)] check_np(0x7ff7b7e35fa8) vm_shared_region_start_address() failed
+Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 52
+shared_region: 0x65f8b3d1dc28f605 [53(uvm-init)] check_np(0x7ff7baab6ce8) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28f605 [53(uvm-init)] check_np(0x7ff7baab5c98) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28f605 [53(uvm-init)] map(0x65f8b3d1dc2a5a3d:'dyld_shared_cache_x86_64h'): owned by uid=501 instead of 0
+shared_region: 0x65f8b3d1dc28f605 [53(uvm-init)] check_np(0x7ff7baaa5fa8) vm_shared_region_start_address() failed
+Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 53
+shared_region: 0x65f8b3d1dc28eb9d [54(uvm-init)] check_np(0x7ff7b6a45ce8) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28eb9d [54(uvm-init)] check_np(0x7ff7b6a44c98) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28eb9d [54(uvm-init)] map(0x65f8b3d1dc2a5a3d:'dyld_shared_cache_x86_64h'): owned by uid=501 instead of 0
+shared_region: 0x65f8b3d1dc28eb9d [54(uvm-init)] check_np(0x7ff7b6a34fa8) vm_shared_region_start_address() failed
+Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 54
+shared_region: 0x65f8b3d1dc28eb9d [55(uvm-init)] check_np(0x7ff7b76d4ce8) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28eb9d [55(uvm-init)] check_np(0x7ff7b76d3c98) vm_shared_region_start_address() failed
+shared_region: 0x65f8b3d1dc28eb9d [55(uvm-init)] map(0x65f8b3d1dc2a5a3d:'dyld_shared_cache_x86_64h'): owned by uid=501 instead of 0
+shared_region: 0x65f8b3d1dc28eb9d [55(uvm-init)] check_np(0x7ff7b76c3fa8) vm_shared_region_start_address() failed
+Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 55
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+kcboot: preheat_min_bytes = 262144
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2556 bytes
+[exit 127 after 265 s]

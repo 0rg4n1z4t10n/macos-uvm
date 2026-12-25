@@ -1,0 +1,12 @@
+== 792
+/Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh: line 28: cd: /Users/runner/work/macos-uvm/macos-uvm/out/vm: No such file or directory
+1 plain: VM ready at 3.99 s, first command done at 4.05 s
+1 cache: VM ready at 4.75 s, first command done at 4.83 s
+1 all: VM ready at 5.15 s, first command done at 5.27 s
+2 plain: VM ready at 3.22 s, first command done at 3.27 s
+2 cache: VM ready at 3.27 s, first command done at 3.40 s
+2 all: VM ready at 4.17 s, first command done at 4.30 s
+3 plain: VM ready at 2.64 s, first command done at 2.70 s
+3 cache: VM ready at 5.35 s, first command done at 5.43 s
+3 all: VM ready at 3.43 s, first command done at 3.52 s
+[exit 127 after 55 s]

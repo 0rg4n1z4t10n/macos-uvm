@@ -1,0 +1,21 @@
+== 737
+Monitoring boot status for uvm-iphone (B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64).
+[2026-12-25 09:35:37 +0000] Status=1, isTerminal=NO, Elapsed=03:19.
+	Waiting on BackBoard
+  time  busy ready disk   faults   zeroed  read-MB  most time since the last line | phase
+   25 s   69%    40    0        0        0        0  SpringBoard 8, xpcproxy_sim com.apple 3, xpcproxy_sim com.apple 3, xpcproxy_sim com.apple 3 | 
+   55 s   81%    43    0        0        0        0  SpringBoard 14, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5 | 
+   88 s   69%    34    3        0        0        0  SpringBoard 14, logd 6, distnoted 6, mobiletimerd 5 | 
+  108 s  121%    31    5        0        0        0  aslmanager 9, identityservicesd 8, SpringBoard 7, CoreSimulatorBridge 7 | 
+  130 s   87%    40    0        0        0        0  SpringBoard 8, aslmanager 6, locationd 6, sleepd 5 | 
+  155 s   85%    32    0        0        0        0  SpringBoard 10, cfprefsd 7, sharingd 7, nsurlsessiond 7 | Waiting on BackBoard
+  211 s   51%    42    0        0        0        0  SpringBoard 9, runningboardd 7, sharingd 6, nsurlsessiond 6 | Waiting on BackBoard
+  294 s   72%    70    1        0        0        0  SpringBoard 19, lsd 14, liveactivitiesd 13, securityd 11 | Waiting on BackBoard
+CPU usage: 6.89% user, 89.23% sys, 3.87% idle 
+PhysMem: 14G used (2083M wired, 593M compressor), 22M unused.
+VM: 17T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Disks: 1111523/17G read, 285984/24G written.
+COMMAND          %CPU  MEM    CMPRS
+uvm-vmm-core     156.8 6931M+ 540M+
+kernel_task      86.8  812K+  0B   
+[exit 0 after 31 s]

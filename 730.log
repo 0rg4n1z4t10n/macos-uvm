@@ -1,0 +1,26 @@
+== 730
+/dev/rdisk6
+              disk6 
+    KB/t  tps  MB/s 
+    5.52  126  0.68 
+    6.54   50  0.32 
+/bin/bash: iostat: command not found
+    4.71  111  0.51 
+total 26608
+-rw-r--r--  1 root  wheel      264 Dec 25 06:08:53 2026 com.apple.LaunchServicesAppProtectionStore.plist
+-rw-rw----  1 root  wheel  6930432 Dec 25 08:19:26 2026 System-com.apple.LaunchServices-6291460-v2.csstore
+-rw-rw----  1 root  wheel  6685724 Dec 25 08:19:25 2026 SystemDataOnly-System-com.apple.LaunchServices-6291460-v2.csstore
+0
+		Migration Elapsed:00:21 seconds
+
+/dev/rdisk6: 185 random reads of 64 KB, 25.24 ms each, 2 MB/s
+/dev/rdisk6: 423 random reads of 64 KB, 9.46 ms each, 7 MB/s
+/dev/disk6: 235 random reads of 64 KB, 17.06 ms each, 4 MB/s
+/dev/disk6: 440 random reads of 64 KB, 9.19 ms each, 7 MB/s
+image-path      : /System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime/ff9afe561e34bb53c49e24f4a6ae05a2e597a659.asset/AssetData/Restore/WatchOSSimulatorRuntime_Cryptex.dmg
+image-type      : read-only disk image
+total 32
+-rw-r--r--  1 root  wheel  12816 Dec 25 06:54 images.plist
+drwxr-xr-x  2 root  admin     64 Dec 15 05:36 Inbox
+drwxr-xr-x  2 root  admin     64 Dec 15 06:22 mnt
+[exit 0 after 40 s]

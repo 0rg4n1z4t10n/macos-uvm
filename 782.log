@@ -1,0 +1,33 @@
+== 782
+Monitoring boot status for uvm-iphone (B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64).
+[2026-12-25 12:12:08 +0000] Status=1, isTerminal=NO, Elapsed=04:54.
+	Waiting on BackBoard
+  263 s   73%    14    0        0        0        0  xpcproxy_sim com.apple 18, logd_helper 18, diagnosticd 14, SpringBoard 11 | 
+  289 s   87%    13    0        0        0        0  cfprefsd 16, runningboardd 12, SpringBoard 10, logd_helper 8 | 
+  327 s   69%    24    0        0        0        0  runningboardd 8, SpringBoard 8, cfprefsd 6, logd_helper 5 | Waiting on BackBoard
+  368 s   94%    22    0        0        0        0  logd_helper 14, SpringBoard 13, xpcproxy_sim com.apple 11, xpcproxy_sim com.apple 11 | Waiting on
+  415 s   72%    22    0        0        0        0  SpringBoard 19, xpcproxy_sim com.apple 13, xpcproxy_sim com.apple 13, xpcproxy_sim com.apple 12 |
+  493 s   68%    24    0        0        0        0  SpringBoard 19, liveactivitiesd 15, lsd 13, containermanagerd_syst 12 | Waiting on BackBoard
+  542 s  114%    26    0        0        0        0  backboardd 53, SpringBoard 25, liveactivitiesd 18, xpcproxy_sim com.apple 18 | Waiting on BackBoa
+  578 s  102%    24    0        0        0        0  xpcproxy_sim com.apple 17, SpringBoard 15, xpcproxy_sim com.apple 12, liveactivitiesd 12 | Waitin
+  611 s   82%    22    1        0        0        0  AccessibilityUIServer 13, SpringBoard 12, xpcproxy_sim com.apple 11, xpcproxy_sim com.apple 11 | 
+  640 s   89%    22    0        0        0        0  SpringBoard 13, chronod 11, containermanagerd 11, locationd 11 | Waiting on BackBoard
+  661 s  115%    22    0        0        0        0  AccessibilityUIServer 10, locationd 10, chronod 10, tccd 9 | Waiting on BackBoard
+  692 s   63%    16    0        0        0        0  lsd 8, SpringBoard 8, profiled 8, xpcproxy_sim com.apple 7 | Waiting on BackBoard
+  731 s   48%    15    1        0        0        0  lsd 13, profiled 13, apsd 11, SpringBoard 7 | Waiting on BackBoard
+  749 s  111%    18    1        0        0        0  apsd 11, iconservicesagent 8, profiled 6, lsd 5 | Waiting on BackBoard
+  766 s   84%    12    1        0        0        0  xpcproxy_sim com.apple 12, iconservicesagent 11, logd_helper 6, axassetsd 4 | Waiting on BackBoar
+  783 s   92%    11    1        0        0        0  mobileassetd 11, systemstatusd 5, UserFontManager 5, appprotectiond 5 | Waiting on BackBoard
+  801 s   87%     9    0        0        0        0  mobileassetd 11, UserFontManager 7, revisiond 6, xpcproxy_sim com.apple 6 | Waiting on BackBoard
+  824 s   70%     8    0        0        0        0  appprotectiond 14, revisiond 13, pkd 13, lsd 9 | Waiting on BackBoard
+  840 s   80%     3    1        0        0        0  pkd 17, xpcproxy_sim com.apple 12, lsd 9, revisiond 6 | Waiting on BackBoard
+  855 s   44%     3    0        0        0        0  dmd 11, lsd 9, diagnosticd 3, containermanagerd 1 | Waiting on BackBoard
+  870 s   29%     2    1        0        0        0  lsd 8, dmd 3, diagnosticd 3, containermanagerd 1 | Waiting on BackBoard
+  886 s   22%     2    0        0        0        0  lsd 9, diagnosticd 2, containermanagerd 1, diagnosticd 1 | Waiting on BackBoard
+CPU usage: 16.69% user, 73.27% sys, 10.2% idle 
+PhysMem: 14G used (2110M wired, 527M compressor), 47M unused.
+VM: 17T vsize, 5225M framework vsize, 3067(0) swapins, 3195(0) swapouts.
+Disks: 5431029/52G read, 667095/32G written.
+COMMAND          %CPU  MEM    CMPRS 
+uvm-vmm-core     175.0 8708M+ 0B    
+[exit 0 after 8 s]

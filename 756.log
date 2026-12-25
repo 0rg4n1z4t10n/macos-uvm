@@ -1,0 +1,36 @@
+== 756
+Pages free:                             2786515. Pages active:                             84127. Pages inactive:                           63598. Pages speculative:                        21221. Pages throttled:                              0. 
+VM ready at 21.48 s, first command done at 21.98 s
+      98
+launchd up after about 10 s
+Developer mode is now enabled.
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk2s1 on /Volumes/uvmxcode (hfs, local, read-only)
+/dev/disk1s1 on /Volumes/ios (hfs, local, read-only)
+/dev/disk4s1 on /Volumes/uvmdev (apfs, local, journaled, noatime)
+iOS 18.5.simruntime
+set up in 69 s
+hw.ncpu: 3
+kern.bootargs: serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2 keepsyms=1 preempt=10 uvm.net=0 uvm.layers=2 amfi_get_out_of_my_way=1 uvm.clock=1798194995308
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=60):
+Unable to boot the Simulator.
+launchd failed to respond.
+Underlying error (domain=com.apple.SimLaunchHostService.RequestError, code=4):
+	Failed to start launchd_sim: could not bind to session, launchd_sim may have crashed or quit responding
+boot rc 60 after 60 s
+uvmctl: cannot read /uvm/tmp/shot.png: No such file or directory
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+after 180 s:  iOS programs, user time  s of 
+Pages free:                             1170162.
+-- 124 s:     
+grep: /var/log/system.log: Permission denied
+ 66.1   0:01.99 swift-frontend -frontend -c /Volumes/uvmdev/app/Probe/Counter.swift /Volum
+ 55.3   0:27.30 swift-frontend -frontend -c /Volumes/uvmdev/app/Probe/Counter.swift /Volum
+ 52.8   0:16.86 (swift-frontend)
+  8.7   0:00.72 bash /tmp/app.sh sim
+sim: rc 0 after 150 s
+** TEST BUILD SUCCEEDED **
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+uvmctl: agent connection closed before the command finished
+[exit 143 after 512 s]

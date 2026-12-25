@@ -1,0 +1,93 @@
+== 794
+VM ready at 5.05 s, first command done at 5.22 s
+set up in 26 s
+Detected file type 'PNG' from extension
+Wrote screenshot to: /uvm/tmp/shot.png
+boot rc 0 after 23 s
+    uvm-iphone (723D749D-9015-41F8-823E-29B8E9D466EF) (Booted) 
+bootstatus after 297 s
+	Waiting on System App
+
+[2026-12-25 14:19:33 +0000] Status=4294967295, isTerminal=YES, Elapsed=04:51.
+	Finished
+
+== where the time went
+  time  busy ready disk   faults   zeroed  read-MB  most time since the last line | phase
+   20 s   76%    21    0        0        0        0  SpringBoard 7, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5, xpcproxy_sim com.app
+   38 s  102%    14    0        0        0        0  mobiletimerd 6, SpringBoard 5, locationd 5, logd 5 | 
+   54 s  103%    12    0        0        0        0  CoreSimulatorBridge 10, diagnosticd 9, sleepd 9, SpringBoard 7 | 
+   75 s   76%    21    0        0        0        0  cfprefsd 9, diagnosticd 6, runningboardd 5, SpringBoard 5 | Waiting on BackBoard
+   90 s  116%    23    0        0        0        0  SpringBoard 8, lsd 7, liveactivitiesd 7, containermanagerd_syst 7 | Waiting on BackBoar
+  114 s   70%    27    0        0        0        0  backboardd 13, SpringBoard 6, liveactivitiesd 4, xpcproxy_sim com.apple 4 | Waiting on 
+  133 s  110%    26    0        0        0        0  SpringBoard 8, AccessibilityUIServer 8, containermanagerd 6, liveactivitiesd 6 | Waitin
+  150 s  100%    27    0        0        0        0  SpringBoard 8, AccessibilityUIServer 5, systemstatusd 5, com.apple.datamigrator 5 | Wai
+  169 s   87%    17    0        0        0        0  xpcproxy_sim com.apple 7, chronod 6, profiled 6, AccessibilityUIServer 6 | Waiting on S
+  185 s  101%    21    0        0        0        0  SpringBoard 9, chronod 8, usernotificationsd 6, diagnosticd 6 | Waiting on System App
+  201 s   89%    22    0        0        0        0  SpringBoard 7, diagnosticd 6, dmd 4, callservicesd 4 | Waiting on System App
+  218 s   86%    15    0        0        0        0  chronod 8, diagnosticd 7, callservicesd 5, PosterBoard 5 | Waiting on System App
+  234 s   95%    17    0        0        0        0  diagnosticd 7, chronod 6, iconservicesagent 6, callservicesd 5 | Waiting on System App
+  251 s   88%    22    0        0        0        0  SpringBoard 8, diagnosticd 7, PosterBoard 6, chronod 5 | Waiting on System App
+== phases
+	Waiting on System App
+[2026-12-25 14:19:33 +0000] Status=4294967295, isTerminal=YES, Elapsed=04:51.
+	Finished
+-rw-r--r--  1 runner  staff  330495 Dec 25 14:19 /uvm/tmp/shot.png
+== processes
+-- 122 s: 
+grep: /var/log/system.log: Permission denied
+ 21.4   2:15.81 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServ
+ 20.8   1:19.96 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 18.1   0:20.85 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Extensio
+ 14.7   0:03.27 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/installd
+-- 240 s: 
+grep: /var/log/system.log: Permission denied
+ 35.9   0:04.37 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+ 26.1   0:00.10 ps axo %cpu,time,command
+ 19.1   0:05.29 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+ 16.7   0:33.90 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Spotlight.
+uitest: rc 65 after 354 s
+** TEST EXECUTE FAILED **
+2026-12-25 14:24:47.056307+0000 ProbeUITests-Runner[813:4891] [General] CA Telemetry timedout after 20 seconds due to app launch has not reached all responsive milestones
+2026-12-25 14:24:47.371356+0000 ProbeUITests-Runner[813:5294] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-25 14:25:26.250 xcodebuild[691:3486] [MT] IDETestOperationsObserverDebug: 282.033 elapsed -- Testing started completed.
+2026-12-25 14:25:26.285 xcodebuild[691:3486] [MT] IDETestOperationsObserverDebug: 0.005 sec, +0.005 sec -- start
+2026-12-25 14:25:26.286 xcodebuild[691:3486] [MT] IDETestOperationsObserverDebug: 282.043 sec, +282.038 sec -- end
+
+Test session results, code coverage, and logs:
+	/Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.25_06-20-38--0800.xcresult
+
+Testing failed:
+	ProbeUITests-Runner (813) encountered an error (Early unexpected exit, operation never finished bootstrapping - no restart will be attempted. (Underlying Error: Test crashed with signal kill before starting test execution.))
+
+** TEST EXECUTE FAILED **
+
+Testing started
+grep: /var/log/system.log: Permission denied
+-- 122 s: 
+grep: /var/log/system.log: Permission denied
+  8.5   0:03.80 xpcproxy_sim com.apple.PeopleViewService.PeopleWidget-iOS.69151853-720E-4E
+  7.9   0:00.04 sed -E s|/[^ ]*/||
+  5.8   0:10.37 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/SleepWidge
+  5.7   2:42.78 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServ
+-- 242 s: 
+grep: /var/log/system.log: Permission denied
+ 45.0   0:02.50 Probe
+ 22.6   2:13.81 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 21.3   0:00.17 xpcproxy_sim com.apple.systemstatusd
+ 19.1   0:00.92 xpcproxy_sim com.apple.musicrecognition.MusicRecognitionControls.55B55E2C-
+test: rc 0 after 316 s
+2026-12-25 14:30:11.550351+0000 Probe[1014:7264] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was inva
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' started.
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' passed (0.180 seconds).
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' started.
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' passed (0.003 seconds).
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' started.
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' passed (0.260 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.444 (0.448) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.444 (0.451) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.444 (0.462) seconds
+◇ Test run started.
+​✔ Test label(count:expected:) passed after 0.058 seconds.
+✔ Test run with 1 test passed after 0.318 seconds.
+** TEST EXECUTE SUCCEEDED **
+[exit 1 after 1053 s]

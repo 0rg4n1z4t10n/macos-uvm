@@ -1,0 +1,33 @@
+== 724
+     147
+    456 Thread_1453   DispatchQueue_1: com.apple.main-thread  (serial)
+    456 mshMIGPerform  (in AXRuntime) 
+    456 _XSendData  (in AccessibilityUtilities) 
+    456 __AXXIPCSendData  (in AccessibilityUtilities) 
+    456 -[AXIPCServer _handleIncomingMessage:securityToken:auditToken:clientPort:completion:]  (in AccessibilityUtilities) 
+    456 -[AXIPCServer _processValidatedMessage:completion:]  (in AccessibilityUtilities) 
+    456 -[AXBackBoardServerInstance _axPreferenceAsMobile:]  (in BackBoard) 
+    456 _copyValuePreferenceApp  (in libAccessibility.dylib) 
+    456 xpc_connection_send_message_with_reply_sync  (in libxpc.dylib) 
+    456 dispatch_mach_send_with_result_and_wait_for_reply  (in libdispatch.dylib) 
+    456 _dispatch_mach_send_and_wait_for_reply  (in libdispatch.dylib) 
+    456 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    456 Thread_1808: com.apple.coreanimation.render-server
+    456 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    456 Thread_1895: com.apple.coreanimation.display.PurpleMain
+    456 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    456 Thread_1897: com.apple.coreanimation.display.PurpleTVOut
+    456 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    456 Thread_1942: com.apple.CoreMotion.MotionThread
+    456 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    456 Thread_2299   DispatchQueue_22: com.apple.libtrace.state.block-list  (serial)
+    456 _dispatch_thread_event_wait_slow  (in libdispatch.dylib) 
+    456 _dlock_wait  (in libdispatch.dylib) 
+    456 __ulock_wait  (in libsystem_kernel.dylib) 
+    252 Thread_3021: IOHIDEvent Server Connection - Root
+    252 _dispatch_semaphore_wait_slow  (in libdispatch.dylib) 
+    252 _dispatch_sema4_timedwait  (in libdispatch.dylib) 
+    252 semaphore_timedwait_trap  (in libsystem_kernel.dylib) 
+    1 Thread_2905   DispatchQueue_2: com.apple.libdispatch-manager  (serial)
+    1 Thread_2905   DispatchQueue_78: IOHIDEventServer  (serial)
+[exit 0 after 425 s]

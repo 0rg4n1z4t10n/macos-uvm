@@ -1,0 +1,37 @@
+== 755
+-rw-r--r--  1 runner  staff  1855145 Dec 25 10:33 folded.txt
+== memmove
+164424 memmove <vm_fault_internal<user_trap<hndl_alltraps<
+1358 memmove <vm_page_push_to_copy<vm_fault_page<vm_fault_internal<user_trap<hndl_alltraps<
+86 memmove <dyld_pager_data_request<vm_fault_page<vm_fault_internal<user_trap<hndl_alltraps<
+12 memmove <cs_validate_hash<cs_validate_page<vm_page_map_and_validate_cs<vm_fault_enter_prepare<vm_fault_enter<vm_fault_internal<user_trap<hndl_alltraps<
+8 memmove <vm_object_copy_slowly<vm_map_copyin_internal<kext_request<_Xkext_request<ipc_kmsg_send<mach_msg_trap_send<mach_msg2_trap<mach_call_munger64<
+8 memmove <vm_fault_page<vm_fault_internal<user_trap<hndl_alltraps<
+8 memmove <unix_syscall64<hndl_unix_scall64<
+== __bzero
+52204 __bzero <vm_fault_internal<user_trap<hndl_alltraps<
+5484 __bzero <pmap_expand<pmap_enter_options<vm_fault_enter<vm_fault_internal<user_trap<hndl_alltraps<
+3338 __bzero <vm_page_alloc_list<kmem_alloc_guard_internal<kalloc_large<sys_fcntl_nocancel<unix_syscall64<hndl_unix_scall64<
+1166 __bzero <pmap_expand<pmap_enter_options<vm_fault_pmap_enter_with_object_lock<vm_fault_internal<user_trap<hndl_alltraps<
+932 __bzero <vm_page_alloc_list<kmem_alloc_guard_internal<sysctl_procargsx<sysctl_doprocargs2<sysctl_root<sysctl<unix_syscall64<hndl_unix_scall64<
+728 __bzero <pmap_expand_pdpt<pmap_expand<pmap_enter_options<vm_fault_enter<vm_fault_internal<user_trap<hndl_alltraps<
+508 __bzero <cluster_zero<cluster_iodone_finish<buf_biodone<IOStorageFamily`IOBlockStorageDriver::prepareRequestCompletion<AppleVirtIO`AppleVirtIOBlockStorageDevice::queueEventHandler<AppleVirtIO`AppleVirtIOPCITransport::sharedInterruptOccurred<IOInterruptEventSource::checkForWork<IOWorkLoop::runEventSources<
+== \[user\]
+164424 memmove <vm_fault_internal<user_trap<hndl_alltraps<
+66306 [user] <
+52204 __bzero <vm_fault_internal<user_trap<hndl_alltraps<
+36162 legacy_write <rtc_lapic_set_timer<timer_resync_deadlines<thread_quantum_expire<running_timers_expire<timer_intr<rtclock_intr<lapic_interrupt<interrupt<
+32934 legacy_read <rtc_lapic_set_timer<timer_resync_deadlines<thread_quantum_expire<running_timers_expire<timer_intr<rtclock_intr<lapic_interrupt<interrupt<
+23076 corecrypto`AccelerateCrypto_SHA256_compress_AVX2 <corecrypto`ccdigest_update_internal<cs_validate_hash<cs_validate_page<vm_page_map_and_validate_cs<vm_fault_enter_prepare<vm_fault_enter<vm_fault_internal<user_trap<
+14340 legacy_write <rtc_lapic_set_timer<timer_resync_deadlines<rtclock_intr<lapic_interrupt<interrupt<hndl_allintrs<user_trap<hndl_alltraps<
+sort: Broken pipe
+== legacy_write
+36162 legacy_write <rtc_lapic_set_timer<timer_resync_deadlines<thread_quantum_expire<running_timers_expire<timer_intr<rtclock_intr<lapic_interrupt<interrupt<
+14340 legacy_write <rtc_lapic_set_timer<timer_resync_deadlines<rtclock_intr<lapic_interrupt<interrupt<hndl_allintrs<user_trap<hndl_alltraps<
+11322 legacy_write <lapic_interrupt<interrupt<hndl_allintrs<user_trap<hndl_alltraps<
+10918 legacy_write <rtc_lapic_set_timer<timer_resync_deadlines<thread_dispatch<thread_invoke<thread_block_reason<ast_taken_user<return_from_trap<
+8032 legacy_write <rtc_lapic_set_timer<timer_resync_deadlines<thread_dispatch<thread_continue<Thread_continue<
+3492 legacy_write <rtc_lapic_set_timer<timer_resync_deadlines<rtclock_intr<lapic_interrupt<interrupt<hndl_allintrs<call_continuation<
+3306 legacy_write <rtc_lapic_set_timer<timer_resync_deadlines<rtclock_intr<lapic_interrupt<interrupt<hndl_allintrs<
+sort: Broken pipe
+[exit 0 after 50 s]

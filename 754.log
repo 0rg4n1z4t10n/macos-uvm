@@ -1,0 +1,34 @@
+== 754
+total = 1024.00M  used = 0.50M  free = 1023.50M  (encrypted)
+Pages free:                             1303082.
+File-backed pages:                      1537157.
+Pages occupied by compressor:            171009.
+Pageouts:                                 24432.
+Swapouts:                                  3195.
+CPU usage: 13.91% user, 24.13% sys, 61.94% idle 
+PhysMem: 8227M used (2109M wired, 667M compressor), 6104M unused.
+VM: 17T vsize, 5225M framework vsize, 3067(0) swapins, 3195(0) swapouts.
+Disks: 3023052/32G read, 412972/28G written.
+COMMAND          %CPU MEM    CMPRS  STATE   
+top              26.4 2404K+ 0B     running 
+suggestd         20.0 8388K+ 3236K- sleeping
+duetexpertd      11.6 6568K+ 2204K- sleeping
+com.apple.geod   10.1 6604K+ 3056K- sleeping
+provjobd33810161 8.6  15M+   1956K  sleeping
+total = 1024.00M  used = 0.50M  free = 1023.50M  (encrypted)
+Pages free:                             1298184.
+File-backed pages:                      1539162.
+Pages occupied by compressor:            170403.
+Pageouts:                                 24432.
+Swapouts:                                  3195.
+CPU usage: 1.9% user, 3.20% sys, 95.69% idle 
+PhysMem: 8229M used (2108M wired, 666M compressor), 6103M unused.
+VM: 17T vsize, 5225M framework vsize, 3067(0) swapins, 3195(0) swapouts.
+Disks: 3037650/32G read, 417655/28G written.
+COMMAND          %CPU MEM    CMPRS STATE   
+top              6.0  2536K+ 0B    running 
+provjobd33810161 1.0  15M    1936K sleeping
+kernel_task      0.5  1444K+ 0B    running 
+fseventsd        0.5  2848K  928K  sleeping
+Runner.Worker    0.1  46M    23M   sleeping
+[exit 0 after 314 s]

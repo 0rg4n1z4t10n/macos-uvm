@@ -1,0 +1,14 @@
+== 746
+     245
+== map: iPhone's start 140 s after the VM's
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=60):
+Unable to boot the Simulator.
+launchd failed to respond.
+Underlying error (domain=com.apple.SimLaunchHostService.RequestError, code=4):
+	Failed to start launchd_sim: could not bind to session, launchd_sim may have crashed or quit responding
+  0:00.79   0:00.10 /bin/bash -c export HOME=/var/root PATH=/usr/bin:/bin:/usr/s
+-rw-r--r--  1 runner  staff  60610613 Dec 25 10:03 prof
+     162
+== raw: iPhone's start 83 s after the VM's
+uvmctl: agent connection closed before the command finished
+[exit 143 after 576 s]

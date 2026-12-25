@@ -1,0 +1,23 @@
+== 763
+vm/vmm.err:kcboot: the timer is only set when it has to go off earlier
+72680 00:01 diskutil info disk0
+72680 /bin/bash /Library/Application Support/Veertu/Anka/addons/ankaupd.sh
+  2:15.52   0:18.09 System/Library/CoreServices/SpringBoard.app/SpringBoard
+  1:04.83   0:05.64 usr/libexec/logd_helper
+  1:02.15   0:07.75 usr/libexec/locationd
+  1:00.01   0:08.98 usr/libexec/backboardd
+  0:56.17   0:06.58 /usr/libexec/CoreSimulatorBridge
+  0:55.43   0:06.69 System/Library/PrivateFrameworks/SleepDaemon.framework/sleepd
+  0:53.45   0:07.09 usr/libexec/diagnosticd
+  0:43.64   0:07.47 System/Library/PrivateFrameworks/MobileTimer.framework/Executables/mob
+  0:38.79   0:04.76 usr/libexec/runningboardd
+  0:38.22   0:04.62 usr/sbin/cfprefsd daemon
+  0:37.08   0:03.00 /usr/sbin/syslogd
+  0:32.33   0:03.84 /usr/libexec/lsd runAsRoot
+  0:31.89   0:05.60 usr/libexec/UserEventAgent (System)
+  0:31.75   0:05.77 usr/libexec/logd
+  340 s   71%    22    0        0        0        0  SpringBoard 7, SimRenderServer 7, locationd 4, xpcproxy_sim com.apple 4 | Waiting on BackBoard
+  365 s   64%    19    0        0        0        0  SpringBoard 7, xpcproxy_sim com.apple 6, xpcproxy_sim com.apple 6, xpcproxy_sim com.apple 6 | Wai
+  393 s   60%    21    0        0        0        0  SpringBoard 6, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5 | Wai
+  416 s   82%    19    0        0        0        0  SpringBoard 7, pasted 6, budd 6, fontservicesd 6 | Waiting on BackBoard
+[exit 0 after 17 s]

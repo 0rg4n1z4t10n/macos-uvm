@@ -1,0 +1,22 @@
+== 773
+Monitoring boot status for uvm-iphone (B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64).
+[2026-12-25 11:24:21 +0000] Status=1, isTerminal=NO, Elapsed=04:17.
+	Waiting on BackBoard
+  time  busy ready disk   faults   zeroed  read-MB  most time since the last line | phase
+   30 s   64%    22    0        0        0        0  xpcproxy_sim com.apple 8, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5, xpcproxy_sim com.ap
+   57 s   99%    21    0        0        0        0  SpringBoard 12, xpcproxy_sim com.apple 8, xpcproxy_sim com.apple 8, xpcproxy_sim com.apple 8 | 
+   75 s  106%    19    0        0        0        0  SpringBoard 11, notifyd 7, sleepd 7, mobiletimerd 7 | 
+  108 s   60%    14    3        0        0        0  mobiletimerd 6, backboardd 5, logd 5, UserEventAgent (System 5 | 
+  136 s  100%    19    0        0        0        0  SpringBoard 13, locationd 12, sleepd 11, CoreSimulatorBridge 11 | 
+  158 s   94%    14    0        0        0        0  xpcproxy_sim com.apple 12, sleepd 11, locationd 11, CoreSimulatorBridge 11 | 
+  180 s   88%    14    0        0        0        0  logd_helper 11, diagnosticd 10, sleepd 10, CoreSimulatorBridge 10 | 
+  208 s   69%    14    0        0        0        0  logd_helper 15, xpcproxy_sim com.apple 14, diagnosticd 12, SpringBoard 9 | 
+  223 s  124%    12    0        0        0        0  cfprefsd 15, logd_helper 13, SpringBoard 10, diagnosticd 9 | 
+  252 s   67%    23    0        0        0        0  SpringBoard 5, locationd 5, logd_helper 5, runningboardd 4 | Waiting on BackBoard
+CPU usage: 14.34% user, 85.60% sys, 0.5% idle 
+PhysMem: 13G used (2123M wired, 526M compressor), 662M unused.
+VM: 17T vsize, 5225M framework vsize, 3067(0) swapins, 3195(0) swapouts.
+Disks: 4173291/44G read, 534435/30G written.
+COMMAND          %CPU  MEM    CMPRS
+uvm-vmm-core     228.4 5432M+ 0B   
+[exit 0 after 17 s]

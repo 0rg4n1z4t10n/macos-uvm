@@ -1,0 +1,100 @@
+== 768
+== appprotectiond 689
+    121 Thread_3623   DispatchQueue_1: com.apple.main-thread  (serial)
+    93 __NSOQSchedule_f  (in Foundation) 
+    93 __NSOPERATIONQUEUE_IS_STARTING_AN_OPERATION__  (in Foundation) 
+    77 -[NSOperation start]  (in Foundation) 
+    77 __NSOPERATION_IS_INVOKING_MAIN__  (in Foundation) 
+    77 -[NSBlockOperation main]  (in Foundation) 
+    77 <deduplicated_symbol>  (in Foundation) 
+    42 __46-[CATTransport sendHelloMessageAndResumeQueue]_block_invoke  (in Catalyst) 
+    42 xpc_connection_resume  (in libxpc.dylib) 
+    41 _xpc_connection_activate_if_needed  (in libxpc.dylib) 
+    30 _xpc_connection_init  (in libxpc.dylib) 
+    30 _xpc_connection_bootstrap_look_up_slow  (in libxpc.dylib) 
+    30 _xpc_look_up_endpoint  (in libxpc.dylib) 
+    30 _xpc_interface_routine  (in libxpc.dylib) 
+    30 _xpc_pipe_routine  (in libxpc.dylib) 
+    30 _xpc_pipe_mach_msg  (in libxpc.dylib) 
+    30 mach_msg  (in libsystem_kernel.dylib) 
+    30 mach_msg_overwrite  (in libsystem_kernel.dylib) 
+    30 mach_msg2_internal  (in libsystem_kernel.dylib) 
+    30 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    6 _xpc_connection_init  (in libxpc.dylib) 
+    6 _xpc_connection_init_failed  (in libxpc.dylib) 
+    6 _os_log_impl  (in libsystem_trace.dylib) 
+    6 _os_log  (in libsystem_trace.dylib) 
+    6 _os_log_impl_flatten_and_send  (in libsystem_trace.dylib) 
+    6 _os_log_impl_stream  (in libsystem_trace.dylib) 
+    6 _os_activity_stream_reflect  (in libsystem_trace.dylib) 
+    6 ___os_activity_stream_reflect_block_invoke_3  (in libsystem_trace.dylib) 
+    6 _xpc_pipe_simpleroutine  (in libxpc.dylib) 
+    6 _xpc_pipe_pack_message  (in libxpc.dylib) 
+    4 _xpc_serializer_pack  (in libxpc.dylib) 
+    4 _xpc_dictionary_serialize  (in libxpc.dylib) 
+    4 _xpc_dictionary_apply_node_f  (in libxpc.dylib) 
+    4 _xpc_dictionary_serialize_apply  (in libxpc.dylib) 
+    4 _xpc_string_serialize  (in libxpc.dylib) 
+    4 _xpc_serializer_append  (in libxpc.dylib) 
+    4 _platform_memset$VARIANT$Ivybridge  (in libsystem_platform.dylib) 
+    2 _xpc_serializer_pack  (in libxpc.dylib) 
+    2 xpc_dictionary_apply_f  (in libxpc.dylib) 
+    2 _xpc_dictionary_apply_node_f  (in libxpc.dylib) 
+    2 _xpc_dictionary_apply_f_apply  (in libxpc.dylib) 
+    2 _xpc_serializer_apply  (in libxpc.dylib) 
+    2 object_getClass  (in libobjc.A.dylib) 
+    5 _xpc_connection_init  (in libxpc.dylib) 
+    5 _os_log_impl  (in libsystem_trace.dylib) 
+    5 _os_log  (in libsystem_trace.dylib) 
+    5 _os_log_impl_flatten_and_send  (in libsystem_trace.dylib) 
+    5 _os_log_impl_stream  (in libsystem_trace.dylib) 
+    3 _os_activity_stream_reflect  (in libsystem_trace.dylib) 
+    3 ___os_activity_stream_reflect_block_invoke_3  (in libsystem_trace.dylib) 
+    3 _xpc_pipe_simpleroutine  (in libxpc.dylib) 
+    3 _xpc_send_serializer  (in libxpc.dylib) 
+    3 _xpc_pipe_mach_msg  (in libxpc.dylib) 
+    3 mach_msg  (in libsystem_kernel.dylib) 
+    2 mach_msg_overwrite  (in libsystem_kernel.dylib) 
+    2 mach_msg2_internal  (in libsystem_kernel.dylib) 
+    2 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    1 mach_msg_overwrite  (in libsystem_kernel.dylib) 
+    2 _os_activity_stream_reflect  (in libsystem_trace.dylib) 
+    2 _os_activity_stream_entry_encode  (in libsystem_trace.dylib) 
+    2 xpc_dictionary_create  (in libxpc.dylib) 
+    2 class_createInstance  (in libobjc.A.dylib) 
+    2 nanov2_calloc_type  (in libsystem_malloc.dylib) 
+    1 _xpc_connection_activate_if_needed  (in libxpc.dylib) 
+    1 _os_log_impl  (in libsystem_trace.dylib) 
+    1 _os_log  (in libsystem_trace.dylib) 
+    1 _os_log_impl_flatten_and_send  (in libsystem_trace.dylib) 
+    1 _os_log_impl_stream  (in libsystem_trace.dylib) 
+    1 _os_activity_stream_reflect  (in libsystem_trace.dylib) 
+  375   257 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 1254   257 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd_helper
+ 1286     1 /usr/libexec/diagnosticd
+2026-12-25 11:13:51.297 Df appprotectiond[689:e27] [com.apple.xpc:connection] [0x6000025d4800] failed to do a bootstrap look-up: xpc_error=[3: No such process]
+2026-12-25 11:13:51.297 Df appprotectiond[689:e27] [com.apple.xpc:connection] [0x6000025d4800] invalidated after a failed init
+2026-12-25 11:13:51.300 E  appprotectiond[689:e27] (DeviceManagement) Client did interrupt: <CATTaskClient: 0x6000037d8b80 { state = Negotiating, session = (null), transport = <CATXPCTransport: 0x600003ad2210 { state = Connecting 
+2026-12-25 11:13:51.301 Df com.apple.MapKit.SnapshotService[1381:1d47] [com.apple.xpc:connection] [0x6000033dc0f0] activating connection: mach=true listener=false peer=false name=com.apple.geod
+2026-12-25 11:13:51.303 Df GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNNavigationXPC] Updating connection for new client list. shouldConnect: 0, isConnected: 0, clientCount: 0
+2026-12-25 11:13:51.305 Df com.apple.MapKit.SnapshotService[1381:1d47] [com.apple.xpc:connection] [0x6000033dc0f0] failed to do a bootstrap look-up: xpc_error=[3: No such process]
+2026-12-25 11:13:51.306 Df com.apple.MapKit.SnapshotService[1381:1d47] [com.apple.xpc:connection] [0x6000033dc0f0] invalidated after a failed init
+2026-12-25 11:13:51.307 E  GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNAssert] *** Assertion failure in -[MNNavigationServiceRemoteProxy _remoteObjectProxy], /Library/Caches/com.apple.xbs/Sources/Navigation_Sim/Session/MN
+2026-12-25 11:13:51.307 Df GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNNavigationXPC] Opening connection to navigation server
+2026-12-25 11:13:51.307 E  GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNAssert] *** Assertion failure in -[MNNavigationServiceRemoteProxy _remoteObjectProxy], /Library/Caches/com.apple.xbs/Sources/Navigation_Sim/Session/MN
+2026-12-25 11:13:51.307 Df GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNNavigationXPC] Updating connection for new client list. shouldConnect: 0, isConnected: 0, clientCount: 0
+2026-12-25 11:13:51.307 Df GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNNavigationXPC] Updating connection for new client list. shouldConnect: 0, isConnected: 0, clientCount: 0
+2026-12-25 11:13:51.307 E  GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNAssert] *** Assertion failure in -[MNNavigationServiceRemoteProxy _remoteObjectProxy], /Library/Caches/com.apple.xbs/Sources/Navigation_Sim/Session/MN
+2026-12-25 11:13:51.309 Df GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNNavigationXPC] Opening connection to navigation server
+2026-12-25 11:13:51.309 E  GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNAssert] *** Assertion failure in -[MNNavigationServiceRemoteProxy _remoteObjectProxy], /Library/Caches/com.apple.xbs/Sources/Navigation_Sim/Session/MN
+2026-12-25 11:13:51.309 Df GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNNavigationXPC] Updating connection for new client list. shouldConnect: 0, isConnected: 0, clientCount: 0
+2026-12-25 11:13:51.309 E  GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNAssert] *** Assertion failure in -[MNNavigationServiceRemoteProxy _remoteObjectProxy], /Library/Caches/com.apple.xbs/Sources/Navigation_Sim/Session/MN
+2026-12-25 11:13:51.309 Df GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNNavigationXPC] Opening connection to navigation server
+2026-12-25 11:13:51.309 E  GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNAssert] *** Assertion failure in -[MNNavigationServiceRemoteProxy _remoteObjectProxy], /Library/Caches/com.apple.xbs/Sources/Navigation_Sim/Session/MN
+2026-12-25 11:13:51.309 Df GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNNavigationXPC] Updating connection for new client list. shouldConnect: 0, isConnected: 0, clientCount: 0
+2026-12-25 11:13:51.312 E  GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNAssert] *** Assertion failure in -[MNNavigationServiceRemoteProxy _remoteObjectProxy], /Library/Caches/com.apple.xbs/Sources/Navigation_Sim/Session/MN
+2026-12-25 11:13:51.318 Df GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNNavigationXPC] Opening connection to navigation server
+2026-12-25 11:13:51.324 E  GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNAssert] *** Assertion failure in -[MNNavigationServiceRemoteProxy _remoteObjectProxy], /Library/Caches/com.apple.xbs/Sources/Navigation_Sim/Session/MN
+2026-12-25 11:13:51.325 Df GeneralMapsWidget[1361:1c8f] [com.apple.Navigation:MNNavigationXPC] Updating connection for new client list. shouldConnect: 0, isConnected: 0, clientCount: 0
+2026-12-25 11:13:51.325 Df com.apple.MapKit.SnapshotService[1381:1d47] [com.apple.xpc:connection] [0x6000033dc000] activating connection: mach=true listener=false peer=false name=com.apple.geod
+[exit 0 after 31 s]

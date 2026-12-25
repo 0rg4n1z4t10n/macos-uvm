@@ -1,0 +1,30 @@
+Command line invocation:
+    /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -collect-test-diagnostics never -destination "platform=iOS Simulator,id=B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64" -parallel-testing-enabled NO "-only-testing:ProbeUITests" test-without-building
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+2026-12-25 12:50:04.476475+0000 ProbeUITests-Runner[2994:14448] [Default] Running tests...
+2026-12-25 12:50:04.664480+0000 ProbeUITests-Runner[2994:14653] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-25 12:50:22.593901+0000 ProbeUITests-Runner[2994:14720] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+objc[2994]: Class AKAlertImageURLProvider is implemented in both /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit (0x12a1ea8e8) and /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKitUI.framework/AuthKitUI (0x18cd1ef48). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+objc[2994]: Class AKBiometricRatchetUtility is implemented in both /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit (0x12a1ec3f0) and /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKitUI.framework/AuthKitUI (0x18cd1efc0). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2026-12-25 12:51:37.902326+0000 ProbeUITests-Runner[2994:14448] [Default] Failed to initialize for UI testing: Error Domain=XCTDaemonErrorDomain Code=18 "Timed out waiting for AX loaded notification" UserInfo={NSLocalizedDescription=Timed out waiting for AX loaded notification}
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.25_04-46-57--0800.xcresult
+
+2026-12-25 12:51:38.773 xcodebuild[2892:13611] [MT] IDETestOperationsObserverDebug: 280.759 elapsed -- Testing started completed.
+2026-12-25 12:51:38.774 xcodebuild[2892:13611] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 12:51:38.774 xcodebuild[2892:13611] [MT] IDETestOperationsObserverDebug: 280.759 sec, +280.759 sec -- end
+
+Test session results, code coverage, and logs:
+	/Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.25_04-46-57--0800.xcresult
+
+Testing failed:
+	ProbeUITests-Runner (2994) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out waiting for AX loaded notification))
+
+** TEST EXECUTE FAILED **
+
+Testing started

@@ -1,0 +1,50 @@
+== 704
+/usr/local/uvm/mounts.sh: line 5: readlink: command not found
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+1 with: no VM
+/usr/local/uvm/mounts.sh: line 5: readlink: command not found
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+1 without: no VM
+/usr/local/uvm/mounts.sh: line 5: readlink: command not found
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+2 with: no VM
+/usr/local/uvm/mounts.sh: line 5: readlink: command not found
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+touch: //.uvm-work: Read-only file system
+2 without: no VM
+[exit 0 after 120 s]

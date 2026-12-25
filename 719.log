@@ -1,0 +1,33 @@
+== 719
+-rw-r-----  1 root  admin  595789 Dec 25 07:34 /var/log/system.log
+    5108
+1717 kernel[N]: [   N.N]: vfs_xattr: doubleagentd port not valid
+ 530 kernel[N]: [  N.N]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::N:messageClients of N available events
+ 398 kernel[N]: [  N.N]: diskNsN: I/O error.
+  99 kernel[N]: [  N.N]: vfs_xattr: doubleagentd port not valid
+  51 last message repeated N times ---
+  50 last message repeated N time ---
+  38 lsd[N]: [registration] could not create bundle for url <private> for translocation check to get installation dictionary: Error Dom
+  36 lsd[N]: [registration] SecStaticCodeIterateArchinectures(<private> armNe err=-N
+  36 lsd[N]: [registration] SecStaticCodeIterateArchinectures(<private> armN err=-N
+  36 com.apple.CoreSimulator.CoreSimulatorService[N]: Error Domain=com.apple.CoreSimulator.SimError Code=N "Unable to determine support
+  27 iconservicesagent[N]: [default] Failed to find resource for <private>. IconDictionary: <private> - N
+  26 iconservicesd[N]: [default] Error creating cache folder at path: /Library/Caches/com.apple.iconservices.store
+  25 kernel[N]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::N:messageClients of N available events
+  19 runningboardd[N]: [jetsam] memorystatus_control error: MEMORYSTATUS_CMD_CONVERT_MEMLIMIT_MB(-N) returned -N N (Invalid argument)
+  0:41.83   0.0  16028 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com
+  0:34.67   3.4   1768 /usr/sbin/syslogd
+  0:33.38   0.0  17060 /usr/libexec/lsd runAsRoot
+  0:29.30   0.0  27548 /usr/libexec/mobileassetd
+  0:26.99   0.0  84896 /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/ibtoold --sending-client-environment
+  0:23.09   0.0  19700 /System/Library/CoreServices/iconservicesagent runAsRoot
+  0:17.93  29.4   4980 /sbin/launchd.apple
+  0:12.53   0.0  13232 /System/Library/PrivateFrameworks/ApplePushService.framework/apsd
+  0:10.07   0.1  82388 /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/ibtoold --sending-client-environment
+  0:07.76   0.4   5540 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Suppo
+  0:05.72   0.0  14736 /usr/libexec/secinitd
+  0:03.97   0.0  11656 /usr/sbin/mDNSResponder
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+vm.page_free_count: 1659336
+ 7:34  up 7 mins, 0 users, load averages: 2.46 2.14 1.12
+[exit 0 after 7 s]

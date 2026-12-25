@@ -1,0 +1,30 @@
+== 722
+[2026-12-25 07:44:27 +0000] Status=4, isTerminal=NO, Elapsed=09:39.
+	Waiting on System App
+
+  time  busy waiting  faults   zeroed  read-MB  most time since the last line | phase
+   24 s   65%     31        0        0        0  SpringBoard 6, mobiletimerd 4, sharingd 3, locationd 3 | Waiting on BackBoard
+   60 s   70%     59        0        0        0  backboardd 10, SpringBoard 9, locationd 4, SimRenderServer 4 | Waiting on BackBoard
+  102 s   74%     69        0        0        0  SpringBoard 10, launchd_bootstrap.plis 9, identityservicesd 8, lsd 8 | Waiting on System App
+  127 s  122%     67        0        0        0  SpringBoard 13, diagnosticd 12, lsd 7, locationd 7 | Waiting on System App
+  155 s   79%     44        0        0        0  diagnosticd 16, SpringBoard 6, callservicesd 5, PosterBoard 4 | Waiting on System App
+  175 s   96%     37        0        0        0  diagnosticd 9, remotemanagementd 6, lsd 5, calaccessd 4 | Waiting on System App
+  193 s   99%     35        0        0        0  diagnosticd 10, calaccessd 5, lsd 5, launchd_bootstrap.plis 3 | Waiting on System App
+  211 s   84%     31        0        0        0  diagnosticd 11, lsd 6, passd 3, axassetsd 3 | Waiting on System App
+  239 s   55%     21        0        0        0  diagnosticd 11, lsd 6, launchd_bootstrap.plis 5, CoreSimulatorBridge 3 | Waiting on System App
+  258 s  116%     15        0        0        0  diagnosticd 12, lsd 6, assistantd 6, icloudmailagent 5 | Waiting on System App
+  278 s   79%     13        0        0        0  diagnosticd 11, assistantd 9, lsd 6, assetsd 4 | Waiting on System App
+  310 s   63%     11        0        0        0  diagnosticd 13, lsd 7, icloudmailagent 6, homed 5 | Waiting on System App
+  338 s   84%      7        0        0        0  diagnosticd 14, assetsd 13, icloudmailagent 10, homed 9 | Waiting on System App
+  364 s   85%     10        0        0        0  diagnosticd 18, icloudmailagent 9, lsd 8, assetsd 7 | Waiting on System App
+  381 s   78%      3        0        0        0  diagnosticd 16, lsd 9, locationd 8, diagnosticd 6 | Waiting on System App
+  396 s   73%      6        0        0        0  diagnosticd 17, lsd 9, diagnosticd 8, CoreSimulatorBridge 5 | Waiting on System App
+  416 s   62%      5        0        0        0  diagnosticd 19, lsd 11, diagnosticd 8, CoreSimulatorBridge 5 | Waiting on System App
+  431 s   73%      1        0        0        0  diagnosticd 17, lsd 12, diagnosticd 7, CoreSimulatorBridge 5 | Waiting on System App
+  447 s   57%      4        0        0        0  diagnosticd 12, lsd 11, diagnosticd 5, CoreSimulatorBridge 4 | Waiting on System App
+  462 s   60%      2        0        0        0  diagnosticd 13, lsd 11, diagnosticd 5, CoreSimulatorBridge 4 | Waiting on System App
+  478 s   53%      2        0        0        0  diagnosticd 12, lsd 11, diagnosticd 5, CoreSimulatorBridge 3 | Waiting on System App
+  495 s   63%      5        0        0        0  diagnosticd 14, lsd 7, diagnosticd 5, CoreSimulatorBridge 5 | Waiting on System App
+  539 s   45%     60        0        0        0  diagnosticd 13, SpringBoard 8, chronod 5, sharingd 3 | Waiting on System App
+uvmctl: timed out
+[exit 124 after 24 s]

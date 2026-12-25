@@ -1,0 +1,9 @@
+== 738
+total = 1024.00M  used = 1.50M  free = 1022.50M  (encrypted)
+Pages free:                             1886696.
+File-backed pages:                       986419.
+Pages occupied by compressor:            173920.
+Pageouts:                                  9907.
+Swapouts:                                  3195.
+uvmctl: the guest stopped answering: nobody is listening in the guest (connection closed without an answer)
+[exit 1 after 14 s]

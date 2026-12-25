@@ -1,0 +1,39 @@
+== 796
+rest in 13 s: {"volume": "0850346A-F987-8641-B3CE-59DC4A4ABEFF", "disk": 2197573632, "files": 47479, "folders": 12729, "links": 6247, "hostBytes": 1995991173, "ownBytes": 26998682, "changed": ["libnet
+syslib in 7 s: {"volume": "4CB4FFE8-62A6-84C4-86E7-4859BDFF5E4E", "disk": 6898294784, "files": 38699, "folders": 12625, "links": 3362, "hostBytes": 6722669758, "ownBytes": 42458038, "changed": ["libne
+VM ready at 8.55 s, first command done at 8.75 s
+      98
+launchd up after about 6 s
+Developer mode is now enabled.
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk0s1 on /Volumes/ios (hfs, local, read-only)
+/dev/disk3s1 on /Volumes/uvmxcode (hfs, local, read-only)
+/dev/disk5s1 on /Volumes/uvmdev (apfs, local, journaled, noatime)
+iOS 18.5.simruntime
+set up in 56 s
+/dev/disk1s1 on /System/Library (hfs, local, read-only)
+cat: /var/run/uvm-layers/services: Is a directory
+libraries /System/Library
+path /Volumes/uvmxcode/bin
+path /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin
+path /Volumes/uvmxcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+vm.shared_region_pivot: 0
+     100
+dyld[193]: Library not loaded: /System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation
+  Referenced from: <18D145BB-5334-3459-960A-048CE2630B2D> /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl
+  Reason: tried: '/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation' (no such file), '/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation' (no such file, not in dyld cache)
+/usr/local/uvm/app.sh: line 22:   197 Abort trap: 6           "${x[@]}" > "/uvm/work/$1.log" 2>&1
+device: rc 134 after 16 s
+Error loading required libraries. If there is an ongoing installation please wait for it to complete. Otherwise reinstall. (dlopen(@rpath/libxcodebuildLoader.dylib, 0x0001): Library not loaded: /usr/lib/libdtrace.dylib
+  Referenced from: <420A6742-BF17-3557-BDD8-61B4D3404E21> /Volumes/uvmxcode/Xcode.app/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Versions/A/DVTInstrumentsFoundation
+  Reason: tried: '/usr/lib/libdtrace.dylib' (no such file), '/System/Cryptexes/OS/usr/lib/libdtrace.dylib' (no such file), '/usr/lib/libdtrace.dylib' (no such file, not in dyld cache))
+Error loading required libraries. If there is an ongoing installation please wait for it to complete. Otherwise reinstall. (dlopen(@rpath/libxcodebuildLoader.dylib, 0x0001): Library not loaded: /usr/lib/libdtrace.dylib
+  Referenced from: <420A6742-BF17-3557-BDD8-61B4D3404E21> /Volumes/uvmxcode/Xcode.app/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Versions/A/DVTInstrumentsFoundation
+  Reason: tried: '/usr/lib/libdtrace.dylib' (no such file), '/System/Cryptexes/OS/usr/lib/libdtrace.dylib' (no such file), '/usr/lib/libdtrace.dylib' (no such file, not in dyld cache))
+Dec 25 14:38:41 localhost kernel[0]: [   11.133460]: [System Event] [11133460515] [INFO] [Subsystem: launchd] [Event: xpcroleaccountd] Skipping boot-task
+Dec 25 14:39:23 Mac diskarbitrationd[90]: [default] unable to probe /dev/disk1s1 (status code 0xFFFFFFFC).
+Dec 25 14:39:23 Mac diskarbitrationd[90]: [default] unable to probe /dev/disk0s1 (status code 0xFFFFFFFC).
+Dec 25 14:39:23 Mac diskarbitrationd[90]: [default] unable to probe /dev/disk3s1 (status code 0xFFFFFFFC).
+Dec 25 14:39:25 Mac diskarbitrationd[90]: [default] unable to mount /dev/disk4s1 (status code 0x00000001).
+[exit 0 after 120 s]

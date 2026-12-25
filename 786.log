@@ -1,0 +1,17 @@
+== 786
+com.apple.nanoregistryd: /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/LaunchDaemons/com.apple.nanoregistryd.plist
+launchctl enable system/com.apple.nanoregistryd
+launchctl enable user/501/com.apple.nanoregistryd
+launchctl bootstrap system /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/LaunchDaemons/com.apple.nanoregistryd.plist
+Warning: Please switch from 'system' domain specifier to 'user/foreground' (rdar://78126471)
+com.apple.nanoregistrylaunchd: /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/LaunchDaemons/com.apple.nanoregistrylaunchd.plist
+launchctl enable system/com.apple.nanoregistrylaunchd
+launchctl enable user/501/com.apple.nanoregistrylaunchd
+launchctl bootstrap system /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/LaunchDaemons/com.apple.nanoregistrylaunchd.plist
+Warning: Please switch from 'system' domain specifier to 'user/foreground' (rdar://78126471)
+-	0	com.apple.nanoregistryd
+-	0	com.apple.nanoregistrylaunchd
+kill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]
+-	0	com.apple.nanoregistryd
+-	0	com.apple.nanoregistrylaunchd
+[exit 0 after 55 s]

@@ -1,0 +1,24 @@
+== 774
+Monitoring boot status for uvm-iphone (B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64).
+[2026-12-25 11:24:21 +0000] Status=1, isTerminal=NO, Elapsed=04:17.
+	Waiting on BackBoard
+  321 s   83%    22    0        0        0        0  SpringBoard 16, liveactivitiesd 11, lsd 11, containermanagerd_syst 11 | Waiting on BackBoard
+  355 s   98%    27    0        0        0        0  backboardd 16, SpringBoard 12, liveactivitiesd 9, linkd 7 | Waiting on BackBoard
+  383 s  103%    27    0        0        0        0  SpringBoard 11, xpcproxy_sim com.apple 9, xpcproxy_sim com.apple 9, xpcproxy_sim com.apple 9 | Wa
+  417 s   69%    26    0        0        0        0  SpringBoard 12, AccessibilityUIServer 12, geod 9, xpcproxy_sim com.apple 9 | Waiting on BackBoard
+  440 s  136%    19    0        0        0        0  AccessibilityUIServer 12, SpringBoard 11, containermanagerd 10, systemstatusd 10 | Waiting on Bac
+  463 s   83%    21    0        0        0        0  chronod 10, xpcproxy_sim com.apple 10, SpringBoard 9, systemstatusd 9 | Waiting on BackBoard
+  500 s   58%    17    0        0        0        0  lsd 11, profiled 10, chronod 10, AccessibilityUIServer 9 | Waiting on BackBoard
+  522 s  121%    17    0        0        0        0  apsd 16, profiled 16, lsd 14, SpringBoard 12 | Waiting on BackBoard
+  541 s   86%    18    0        0        0        0  profiled 10, apsd 10, locationd 10, SpringBoard 8 | Waiting on BackBoard
+  559 s   93%    13    2        0        0        0  locationd 10, apsd 9, xpcproxy_sim com.apple 9, SpringBoard 7 | Waiting on BackBoard
+     353
+183 lsd
+113 containermanagerd
+29 
+10 containermanagerd_system
+7 iconservicesagent
+5 revisiond
+5 launchd_sim
+1 log
+[exit 0 after 54 s]

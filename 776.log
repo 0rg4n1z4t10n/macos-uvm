@@ -1,0 +1,63 @@
+== 776
+    1887
+2026-12-25 11:31:53.020 A  lsd[480:d13] (libsystem_containermanager.dylib) container_set_code_signing_info_for_identifier
+2026-12-25 11:31:53.021 Df containermanagerd[544:b0a] [com.apple.containermanager:command] Set code sign mapping; error = (null)
+2026-12-25 11:31:53.021 Df containermanagerd[544:b0a] [com.apple.containermanager:xpc] [501] command=18, client=<com.apple.lsd/(null), u=<501/20/501/2/501>, uid=501, pid=480, sandboxed=0, platform=7 (1/1/1) [(null)], cached>, error=(null)
+2026-12-25 11:31:53.021 Df lsd[480:d13] [com.apple.containermanager:unspecified] container_set_code_signing_info_for_identifier: success
+2026-12-25 11:31:53.021 A  lsd[480:d13] (libsystem_containermanager.dylib) container_query_t
+2026-12-25 11:31:53.021 Df lsd[480:d13] [com.apple.containermanager:query] Query; euid = 501, uid = 501, class = 7, identifier = [com.apple.UIKit.ColorPicker](1), flags = 300000001
+2026-12-25 11:31:53.022 Df containermanagerd[544:b0a] [com.apple.containermanager:query] Query result: count = 0, error = (null)
+2026-12-25 11:31:53.022 Df containermanagerd[544:b0a] [com.apple.containermanager:xpc] [501] command=39, client=<com.apple.lsd/(null), u=<501/20/501/2/501>, uid=501, pid=480, sandboxed=0, platform=7 (1/1/1) [(null)], cached>, error=(null)
+2026-12-25 11:31:53.023 Df lsd[480:d13] [com.apple.containermanager:unspecified] container_query_iterate_results_sync: success
+2026-12-25 11:31:53.023 Df lsd[480:d13] [com.apple.appinstallation:TransactionLog] com.apple.UIKit.ColorPicker/Unknown Persona:5:13:1:1:begin inspect PluginKitPlugin
+2026-12-25 11:31:53.023 Df lsd[480:d13] [com.apple.appinstallation:TransactionLog] com.apple.UIKit.ColorPicker/Unknown Persona:5:4:1:1:registering app extension
+2026-12-25 11:31:53.105 I  lsd[480:d13] [com.apple.launchservices:default] Will localize strings in bundle file:///Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS%2018.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/UIKit.framework/PlugIns/com.apple.UIKit.ColorPicker.appex/ because LS_ENAB
+2026-12-25 11:31:53.140 Df lsd[480:d13] [com.apple.appinstallation:TransactionLog] com.apple.UIKit.ColorPicker/Unknown Persona:5:4:2:1:registered app extension
+2026-12-25 11:31:53.141 Df lsd[480:d13] [com.apple.appinstallation:TransactionLog] com.apple.UIKit.ColorPicker/Unknown Persona:5:13:2:1:end inspect PluginKitPlugin
+2026-12-25 11:31:53.149 I  lsd[480:dac] [com.apple.iconservices:default] Cache clear started.
+2026-12-25 11:31:53.157 A  lsd[480:d13] (libsystem_containermanager.dylib) container_query_t
+2026-12-25 11:31:53.157 Df lsd[480:d13] [com.apple.containermanager:query] Query; euid = 501, uid = 501, class = 4, identifier = [com.apple.UIKit.screenpicker](1), flags = 300000003
+2026-12-25 11:31:53.157 Df containermanagerd[544:b0a] [com.apple.containermanager:fs] stat [/Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64/data/Containers/Data/PluginKitPlugin/B7D5613B-7E01-422E-8C89-1342B95F03BD/.com.apple.mobile_container_manager.metadata.plist]: 1/0/0644/501/
+2026-12-25 11:31:53.170 Df containermanagerd[544:b0a] [com.apple.containermanager:fs] Read [/Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64/data/Containers/Data/PluginKitPlugin/B7D5613B-7E01-422E-8C89-1342B95F03BD/.com.apple.mobile_container_manager.metadata.plist], length = 598,
+2026-12-25 11:31:53.171 Df containermanagerd[544:b0a] [com.apple.containermanager:query] Query result: count = 1, error = (null)
+2026-12-25 11:31:53.171 Df containermanagerd[544:b0a] [com.apple.containermanager:xpc] [501] command=39, client=<com.apple.lsd/(null), u=<501/20/501/2/501>, uid=501, pid=480, sandboxed=0, platform=7 (1/1/1) [(null)], cached>, error=(null)
+2026-12-25 11:31:53.172 Df lsd[480:d13] [com.apple.containermanager:unspecified] container_query_get_single_result: success
+2026-12-25 11:31:53.172 A  lsd[480:d13] (libsystem_containermanager.dylib) container_copy_object
+2026-12-25 11:31:53.172 A  lsd[480:d13] (libsystem_containermanager.dylib) container_query_t
+2026-12-25 11:31:53.172 Df lsd[480:d13] [com.apple.containermanager:query] Query; euid = 501, uid = 501, class = 4, identifier = [com.apple.UIKit.screenpicker](1), flags = 300000002
+2026-12-25 11:31:53.174 Df containermanagerd[544:b0a] [com.apple.containermanager:fs] stat [/Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64/data/Containers/Data/PluginKitPlugin/B7D5613B-7E01-422E-8C89-1342B95F03BD/.com.apple.mobile_container_manager.metadata.plist]: 1/0/0644/501/
+2026-12-25 11:31:53.175 Df containermanagerd[544:b0a] [com.apple.containermanager:query] Query result: count = 1, error = (null)
+2026-12-25 11:31:53.175 Df containermanagerd[544:b0a] [com.apple.containermanager:xpc] [501] command=39, client=<com.apple.lsd/(null), u=<501/20/501/2/501>, uid=501, pid=480, sandboxed=0, platform=7 (1/1/1) [(null)], cached>, error=(null)
+2026-12-25 11:31:53.177 Df lsd[480:d13] [com.apple.containermanager:unspecified] container_query_get_single_result: success
+2026-12-25 11:31:53.177 A  lsd[480:d13] (libsystem_containermanager.dylib) container_copy_object
+2026-12-25 11:31:53.178 A  lsd[480:d13] (libsystem_containermanager.dylib) container_recreate_structure
+2026-12-25 11:31:53.179 Df containermanagerd[544:b0a] [com.apple.containermanager:fs] stat [/Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64/data/Containers/Data/PluginKitPlugin/B7D5613B-7E01-422E-8C89-1342B95F03BD/.com.apple.mobile_container_manager.metadata.plist]: 1/0/0644/501/
+2026-12-25 11:31:53.180 Df containermanagerd[544:b0a] [com.apple.containermanager:schema] [u F5375281-51F3-4801-BC45-6A224C67ACE2:p B7D5613B-7E01-422E-8C89-1342B95F03BD:c com.apple.UIKit.screenpicker(4):i0] Successfully updated schema from (0) → (1), actions count = 6
+2026-12-25 11:31:53.181 Df containermanagerd[544:b0a] [com.apple.containermanager:command] Recreate container structure; error = (null)
+2026-12-25 11:31:53.181 Df containermanagerd[544:b0a] [com.apple.containermanager:xpc] [501] command=8, client=<com.apple.lsd/(null), u=<501/20/501/2/501>, uid=501, pid=480, sandboxed=0, platform=7 (1/1/1) [(null)], cached>, error=(null)
+2026-12-25 11:31:53.183 Df lsd[480:d13] [com.apple.containermanager:unspecified] container_recreate_structure: success
+2026-12-25 11:31:53.185 A  lsd[480:d13] (libsystem_containermanager.dylib) container_set_code_signing_info_for_identifier
+2026-12-25 11:31:53.189 Df containermanagerd[544:b0a] [com.apple.containermanager:command] Set code sign mapping; error = (null)
+2026-12-25 11:31:53.190 Df containermanagerd[544:b0a] [com.apple.containermanager:xpc] [501] command=18, client=<com.apple.lsd/(null), u=<501/20/501/2/501>, uid=501, pid=480, sandboxed=0, platform=7 (1/1/1) [(null)], cached>, error=(null)
+2026-12-25 11:31:53.193 Df lsd[480:d13] [com.apple.containermanager:unspecified] container_set_code_signing_info_for_identifier: success
+2026-12-25 11:31:53.193 A  lsd[480:d13] (libsystem_containermanager.dylib) container_query_t
+2026-12-25 11:31:53.193 Df lsd[480:d13] [com.apple.containermanager:query] Query; euid = 501, uid = 501, class = 7, identifier = [com.apple.UIKit.screenpicker](1), flags = 300000001
+2026-12-25 11:31:53.199 Df containermanagerd[544:b0a] [com.apple.containermanager:query] Query result: count = 0, error = (null)
+2026-12-25 11:31:53.199 Df containermanagerd[544:b0a] [com.apple.containermanager:xpc] [501] command=39, client=<com.apple.lsd/(null), u=<501/20/501/2/501>, uid=501, pid=480, sandboxed=0, platform=7 (1/1/1) [(null)], cached>, error=(null)
+2026-12-25 11:31:53.204 Df lsd[480:d13] [com.apple.containermanager:unspecified] container_query_iterate_results_sync: success
+2026-12-25 11:31:53.205 Df lsd[480:d13] [com.apple.appinstallation:TransactionLog] com.apple.UIKit.screenpicker/Unknown Persona:5:13:1:1:begin inspect PluginKitPlugin
+2026-12-25 11:31:53.205 Df lsd[480:d13] [com.apple.appinstallation:TransactionLog] com.apple.UIKit.screenpicker/Unknown Persona:5:4:1:1:registering app extension
+2026-12-25 11:31:53.244 I  lsd[480:d13] [com.apple.launchservices:default] Will localize strings in bundle file:///Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS%2018.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/UIKit.framework/PlugIns/com.apple.UIKit.screenpicker.appex/ because LS_ENA
+2026-12-25 11:31:53.251 Df lsd[480:d13] [com.apple.appinstallation:TransactionLog] com.apple.UIKit.screenpicker/Unknown Persona:5:4:2:1:registered app extension
+2026-12-25 11:31:53.251 Df lsd[480:d13] [com.apple.appinstallation:TransactionLog] com.apple.UIKit.screenpicker/Unknown Persona:5:13:2:1:end inspect PluginKitPlugin
+2026-12-25 11:31:53.261 I  lsd[480:dac] [com.apple.iconservices:default] Cache clear started.
+2026-12-25 11:31:53.269 A  lsd[480:d13] (libsystem_containermanager.dylib) container_query_t
+2026-12-25 11:31:53.270 Df lsd[480:d13] [com.apple.containermanager:query] Query; euid = 501, uid = 501, class = 4, identifier = [com.apple.UIKit.ShareUI](1), flags = 300000003
+2026-12-25 11:31:53.274 Df containermanagerd[544:b0a] [com.apple.containermanager:fs] stat [/Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64/data/Containers/Data/PluginKitPlugin/5BF2F846-11A7-4B51-82A3-4D6D80B8BD96/.com.apple.mobile_container_manager.metadata.plist]: 1/0/0644/501/
+2026-12-25 11:31:53.289 Df containermanagerd[544:b0a] [com.apple.containermanager:fs] Read [/Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64/data/Containers/Data/PluginKitPlugin/5BF2F846-11A7-4B51-82A3-4D6D80B8BD96/.com.apple.mobile_container_manager.metadata.plist], length = 593,
+2026-12-25 11:31:53.290 Df containermanagerd[544:b0a] [com.apple.containermanager:query] Query result: count = 1, error = (null)
+2026-12-25 11:31:53.290 Df containermanagerd[544:b0a] [com.apple.containermanager:xpc] [501] command=39, client=<com.apple.lsd/(null), u=<501/20/501/2/501>, uid=501, pid=480, sandboxed=0, platform=7 (1/1/1) [(null)], cached>, error=(null)
+2026-12-25 11:31:53.293 Df lsd[480:d13] [com.apple.containermanager:unspecified] container_query_get_single_result: success
+2026-12-25 11:31:53.299 A  lsd[480:d13] (libsystem_containermanager.dylib) container_copy_object
+2026-12-25 11:31:53.299 A  lsd[480:d13] (libsystem_containermanager.dylib) container_query_t
+[exit 0 after 62 s]

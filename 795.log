@@ -1,0 +1,64 @@
+== 795
+== 192.00 to 242.00 s, all vCPUs: 199998 ms not idle
+-- self: ms, % of the time not idle, ms of it in the VMM
+  71116.0  35.6%    906.0  memmove
+  40762.0  20.4%    446.0  [user]
+  27934.0  14.0%    358.0  __bzero
+  15546.0   7.8%   1902.0  legacy_write
+   6988.0   3.5%    436.0  legacy_read
+   4652.0   2.3%     56.0  corecrypto`AccelerateCrypto_SHA256_compress_AVX2
+   3260.0   1.6%    310.0  legacy_write_icr
+  180.00 all   idle  96 guest 295 vmm   7 prof 1 exits 262086 | self: memmove 114%, [user] 73%, legacy_write 22%, __bzero 16% | total: hndl_alltraps 154%, user_trap 154%, vm_fault_internal 143%, memmove 114% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%, MMIO 0xfee00380 write LAPIC timer count 1%, port 0x2190 out 1%
+  200.00 vcpu0 idle   0 guest  97 vmm   3 exits  74512 | self: memmove 28%, [user] 25%, __bzero 13%, legacy_write 8% | total: hndl_alltraps 53%, user_trap 53%, vm_fault_internal 47%, memmove 28% | exits: port 0x2190 out 1%, MMIO 0xfee00380 write LAPIC timer count 1%
+  200.00 all   idle   0 guest 388 vmm  10 prof 2 exits 265743 | self: memmove 112%, [user] 105%, __bzero 55%, legacy_write 30% | total: hndl_alltraps 217%, user_trap 216%, vm_fault_internal 197%, memmove 112% | exits: port 0x2190 out 3%, MMIO 0xfee00380 write LAPIC timer count 2%, RAM first touch, write 1%
+  220.00 vcpu0 idle   0 guest  97 vmm   3 exits  65897 | self: memmove 33%, __bzero 16%, [user] 15%, legacy_write 11% | total: hndl_alltraps 66%, user_trap 66%, vm_fault_internal 57%, memmove 33% | exits: MMIO 0xfee00380 write LAPIC timer count 1%
+  220.00 all   idle   0 guest 386 vmm  11 prof 3 exits 230102 | self: memmove 129%, [user] 72%, __bzero 66%, legacy_write 37% | total: hndl_alltraps 260%, user_trap 259%, vm_fault_internal 235%, memmove 129% | exits: port 0x2190 out 3%, MMIO 0xfee00380 write LAPIC timer count 3%, RAM first touch, write 1%
+  240.00 vcpu0 idle   0 guest  94 vmm   5 exits  47447 | self: memmove 30%, legacy_write 17%, [user] 12%, __bzero 11% | total: hndl_alltraps 59%, user_trap 59%, vm_fault_internal 47%, memmove 30% | exits: MMIO 0xfee00380 write LAPIC timer count 2%
+  240.00 all   idle   0 guest 380 vmm  16 prof 4 exits 178321 | self: memmove 117%, legacy_write 53%, [user] 52%, __bzero 49% | total: hndl_alltraps 230%, user_trap 229%, vm_fault_internal 198%, memmove 117% | exits: MMIO 0xfee00380 write LAPIC timer count 5%, port 0x2190 out 3%, MMIO 0xfee00320 read LAPIC LVT timer 1%
+   3187.7    456544      7.0  EPT violation
+   1169.4     34004     34.4  MMIO 0xfee00380 write LAPIC timer count
+    732.8    257106      2.9  RAM first touch, write
+== 302.00 to 422.00 s, all vCPUs: 479874 ms not idle
+-- self: ms, % of the time not idle, ms of it in the VMM
+ 145862.0  30.4%   1360.0  [user]
+  66822.0  13.9%   1158.0  memmove
+  58414.0  12.2%   7550.0  legacy_write
+  42694.0   8.9%    740.0  __bzero
+  24640.0   5.1%   2376.0  legacy_write_icr
+  21442.0   4.5%   1240.0  legacy_read
+  10144.0   2.1%    332.0  corecrypto`AccelerateCrypto_SHA256_compress_AVX2
+  300.00 vcpu0 idle   0 guest  93 vmm   3 prof 4 exits  65584 | self: memmove 32%, __bzero 15%, [user] 12%, legacy_write 9% | total: hndl_alltraps 71%, user_trap 71%, vm_fault_internal 64%, memmove 32% | exits: MMIO 0xfee00380 write LAPIC timer count 1%
+  300.00 all   idle   0 guest 377 vmm  12 prof 13 exits 255161 | self: memmove 133%, __bzero 64%, [user] 49%, legacy_write 35% | total: hndl_alltraps 284%, user_trap 284%, vm_fault_internal 260%, memmove 133% | exits: port 0x2190 out 2%, MMIO 0xfee00380 write LAPIC timer count 2%, host interrupt 2%
+  320.00 vcpu0 idle   0 guest  94 vmm   5 prof 1 exits  62345 | self: [user] 37%, legacy_write 11%, corecrypto`AccelerateCrypto_SHA256_compress_AVX2 7%, memmove 6% | total: [user] 37%, hndl_alltraps 30%, user_trap 30%, vm_fault_internal 28% | exits: port 0x2190 out 1%, port 0x2193 in 1%, MMIO 0xfee00380 write LAPIC timer count 1%
+  320.00 all   idle   0 guest 381 vmm  15 prof 3 exits 226779 | self: [user] 168%, legacy_write 38%, memmove 25%, corecrypto`AccelerateCrypto_SHA256_compress_AVX2 21% | total: [user] 169%, hndl_alltraps 114%, user_trap 112%, vm_fault_internal 107% | exits: port 0x2190 out 4%, MMIO 0xfee00380 write LAPIC timer count 3%, MMIO 0xfee000b0 write LAPIC EOI 2%
+  340.00 vcpu0 idle   0 guest  96 vmm   4 exits  83658 | self: [user] 26%, __bzero 14%, legacy_write 12%, memmove 11% | total: hndl_alltraps 38%, user_trap 38%, vm_fault_internal 34%, [user] 26% | exits: port 0x2190 out 1%, MMIO 0xfee00380 write LAPIC timer count 1%
+  340.00 all   idle   0 guest 384 vmm  14 prof 1 exits 307611 | self: [user] 111%, __bzero 65%, memmove 52%, legacy_write 43% | total: hndl_alltraps 153%, user_trap 152%, vm_fault_internal 148%, [user] 111% | exits: port 0x2190 out 3%, MMIO 0xfee00380 write LAPIC timer count 3%, MMIO 0xfee00300 write LAPIC ICR low 1%
+  360.00 vcpu0 idle   0 guest  97 vmm   3 exits 101758 | self: [user] 26%, memmove 22%, legacy_write 13%, __bzero 9% | total: hndl_alltraps 41%, user_trap 41%, vm_fault_internal 36%, [user] 26% | exits: MMIO 0xfee00380 write LAPIC timer count 1%
+  360.00 all   idle   0 guest 387 vmm  12 prof 1 exits 382736 | self: [user] 107%, memmove 90%, legacy_write 49%, __bzero 35% | total: hndl_alltraps 164%, user_trap 163%, vm_fault_internal 144%, [user] 107% | exits: MMIO 0xfee00380 write LAPIC timer count 3%, MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xfee000b0 write LAPIC EOI 1%
+  380.00 vcpu0 idle   0 guest  95 vmm   5 exits 120290 | self: [user] 28%, legacy_write 15%, __bzero 9%, legacy_write_icr 8% | total: [user] 28%, hndl_alltraps 26%, user_trap 26%, vm_fault_internal 22% | exits: port 0x2190 out 1%, MMIO 0xfee00380 write LAPIC timer count 1%, MMIO 0xfee00300 write LAPIC ICR low 1%
+  380.00 all   idle   0 guest 383 vmm  17 exits 439479 | self: [user] 118%, legacy_write 61%, __bzero 39%, memmove 39% | total: [user] 119%, hndl_alltraps 112%, user_trap 110%, vm_fault_internal 95% | exits: port 0x2190 out 4%, MMIO 0xfee00380 write LAPIC timer count 3%, MMIO 0xfee00300 write LAPIC ICR low 2%
+  400.00 all   idle   1 guest 378 vmm  21 prof 1 exits 269430 | self: [user] 164%, legacy_write 64%, legacy_write_icr 23%, legacy_read 20% | total: [user] 165%, hndl_unix_scall64 69%, unix_syscall64 69%, legacy_write 64% | exits: MMIO 0xfee00380 write LAPIC timer count 5%, port 0x2190 out 4%, MMIO 0xfee000b0 write LAPIC EOI 3%
+  420.00 all   idle  74 guest 308 vmm  18 exits 493749 | self: [user] 110%, legacy_write 48%, legacy_write_icr 45%, legacy_read 11% | total: [user] 111%, hndl_unix_scall64 80%, unix_syscall64 80%, call_continuation 70% | exits: port 0x2190 out 6%, MMIO 0xfee00300 write LAPIC ICR low 5%, MMIO 0xfee00380 write LAPIC timer count 2%
+  11232.5   1264537      8.9  EPT violation
+   3734.1    157444     23.7  MMIO 0xfee00380 write LAPIC timer count
+    813.7    290479      2.8  RAM first touch, write
+== 242.00 to 302.00 s, all vCPUs: 239924 ms not idle
+-- self: ms, % of the time not idle, ms of it in the VMM
+  69738.0  29.1%    832.0  memmove
+  44130.0  18.4%    806.0  [user]
+  30464.0  12.7%    352.0  __bzero
+  24232.0  10.1%   3594.0  legacy_write
+   9468.0   3.9%    654.0  legacy_read
+   7212.0   3.0%    150.0  _bcopy
+   6464.0   2.7%    590.0  legacy_write_icr
+  240.00 vcpu0 idle   0 guest  94 vmm   5 exits  47447 | self: memmove 30%, legacy_write 17%, [user] 12%, __bzero 11% | total: hndl_alltraps 59%, user_trap 59%, vm_fault_internal 47%, memmove 30% | exits: MMIO 0xfee00380 write LAPIC timer count 2%
+  240.00 all   idle   0 guest 380 vmm  16 prof 4 exits 178321 | self: memmove 117%, legacy_write 53%, [user] 52%, __bzero 49% | total: hndl_alltraps 230%, user_trap 229%, vm_fault_internal 198%, memmove 117% | exits: MMIO 0xfee00380 write LAPIC timer count 5%, port 0x2190 out 3%, MMIO 0xfee00320 read LAPIC LVT timer 1%
+  260.00 vcpu0 idle   0 guest  95 vmm   4 exits  68615 | self: memmove 19%, [user] 16%, __bzero 15%, legacy_write 11% | total: hndl_alltraps 49%, user_trap 49%, vm_fault_internal 43%, memmove 19% | exits: port 0x2190 out 1%, MMIO 0xfee00380 write LAPIC timer count 1%, RAM first touch, write 1%
+  260.00 all   idle   0 guest 382 vmm  15 prof 2 exits 249389 | self: memmove 83%, [user] 73%, __bzero 72%, legacy_write 41% | total: hndl_alltraps 205%, user_trap 204%, vm_fault_internal 185%, memmove 83% | exits: port 0x2190 out 4%, MMIO 0xfee00380 write LAPIC timer count 3%, MMIO 0xfee000b0 write LAPIC EOI 2%
+  280.00 all   idle   0 guest 388 vmm  10 prof 2 exits 262719 | self: memmove 150%, [user] 95%, __bzero 30%, legacy_write 27% | total: hndl_alltraps 235%, user_trap 234%, vm_fault_internal 215%, memmove 150% | exits: port 0x2190 out 2%, MMIO 0xfee00380 write LAPIC timer count 2%, RAM first touch, write 1%
+  300.00 vcpu0 idle   0 guest  93 vmm   3 prof 4 exits  65584 | self: memmove 32%, __bzero 15%, [user] 12%, legacy_write 9% | total: hndl_alltraps 71%, user_trap 71%, vm_fault_internal 64%, memmove 32% | exits: MMIO 0xfee00380 write LAPIC timer count 1%
+  300.00 all   idle   0 guest 377 vmm  12 prof 13 exits 255161 | self: memmove 133%, __bzero 64%, [user] 49%, legacy_write 35% | total: hndl_alltraps 284%, user_trap 284%, vm_fault_internal 260%, memmove 133% | exits: port 0x2190 out 2%, MMIO 0xfee00380 write LAPIC timer count 2%, host interrupt 2%
+   5295.6    486490     10.9  EPT violation
+   2087.6     37632     55.5  MMIO 0xfee00380 write LAPIC timer count
+    829.5    250112      3.3  RAM first touch, write
+[exit 0 after 398 s]

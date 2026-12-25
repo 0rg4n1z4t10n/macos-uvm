@@ -1,0 +1,56 @@
+Command line invocation:
+    /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -collect-test-diagnostics never -destination "platform=iOS Simulator,id=723D749D-9015-41F8-823E-29B8E9D466EF" -parallel-testing-enabled NO "-only-testing:ProbeUITests" test-without-building
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+2026-12-25 14:07:36.961004+0000 ProbeUITests-Runner[1376:7339] [Default] Running tests...
+2026-12-25 14:07:37.130604+0000 ProbeUITests-Runner[1376:7537] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+objc[1376]: Class AKAlertImageURLProvider is implemented in both /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit (0x127cf28e8) and /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKitUI.framework/AuthKitUI (0x18975bf48). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+objc[1376]: Class AKBiometricRatchetUtility is implemented in both /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit (0x127cf43f0) and /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKitUI.framework/AuthKitUI (0x18975bfc0). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2026-12-25 14:07:57.148321+0000 ProbeUITests-Runner[1376:7339] [General] CA Telemetry timedout after 20 seconds due to app launch has not reached all responsive milestones
+2026-12-25 14:07:57.156051+0000 ProbeUITests-Runner[1376:7642] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+objc[1376]: Class UIAccessibilityLoaderWebShared is implemented in both /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x18ea4c328) and /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x18ff70398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-25 06:08:52.452.
+Test Suite 'ProbeUITests.xctest' started at 2026-12-25 06:08:52.464.
+Test Suite 'CounterUITests' started at 2026-12-25 06:08:52.466.
+Test Case '-[ProbeUITests.CounterUITests testTappingCounts]' started.
+    t =     0.01s Start Test at 2026-12-25 06:08:52.476
+    t =    11.27s Set Up
+    t =    11.34s Open dev.uvm.probe
+    t =    11.34s     Launch dev.uvm.probe
+    t =   183.54s         Setting up automation session
+    t =   201.39s         Wait for dev.uvm.probe to idle
+    t =   205.13s Waiting 60.0s for "count" StaticText to exist
+    t =   206.18s     Checking `Expect predicate `existsNoRetry == 1` for object "count" StaticText`
+    t =   206.18s         Checking existence of `"count" StaticText`
+    t =   207.14s Find the "count" StaticText
+    t =   207.36s Tap "tap" Button
+    t =   207.38s     Wait for dev.uvm.probe to idle
+    t =   207.53s     Find the "tap" Button
+    t =   208.15s     Check for interrupting elements affecting "tap" Button
+    t =   209.31s     Synthesize event
+    t =   211.96s     Wait for dev.uvm.probe to idle
+    t =   212.51s Waiting 20.0s for "1 tap" StaticText to exist
+    t =   213.53s     Checking `Expect predicate `existsNoRetry == 1` for object "1 tap" StaticText`
+    t =   213.53s         Checking existence of `"1 tap" StaticText`
+    t =   213.66s Tear Down
+Test Case '-[ProbeUITests.CounterUITests testTappingCounts]' passed (215.178 seconds).
+Test Suite 'CounterUITests' passed at 2026-12-25 06:12:27.653.
+	 Executed 1 test, with 0 failures (0 unexpected) in 215.178 (215.187) seconds
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-25 06:12:27.655.
+	 Executed 1 test, with 0 failures (0 unexpected) in 215.178 (215.191) seconds
+Test Suite 'All tests' passed at 2026-12-25 06:12:27.659.
+	 Executed 1 test, with 0 failures (0 unexpected) in 215.178 (215.207) seconds
+2026-12-25 14:12:29.130 xcodebuild[1355:7050] [MT] IDETestOperationsObserverDebug: 320.959 elapsed -- Testing started completed.
+2026-12-25 14:12:29.130 xcodebuild[1355:7050] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 14:12:29.130 xcodebuild[1355:7050] [MT] IDETestOperationsObserverDebug: 320.959 sec, +320.959 sec -- end
+
+Test session results, code coverage, and logs:
+	/Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.25_06-07-07--0800.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

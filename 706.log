@@ -1,0 +1,8 @@
+== 706
+rest in 10 s: {"volume": "84FF10E3-DAE3-8E25-9FD8-AE02534300BB", "disk": 2197561344, "files": 47476, "folders": 12729, "links": 6247, "hostBytes": 1995987884, "ownBytes": 26998682, "changed": ["libnet
+syslib in 6 s: {"volume": "6083DD25-6C4B-8E89-A98A-AC91700AA18A", "disk": 6898294784, "files": 38699, "folders": 12625, "links": 3362, "hostBytes": 6722669758, "ownBytes": 42458038, "changed": ["libne
+VM ready at 4.72 s, first command done at 4.89 s
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+[exit 1 after 109 s]

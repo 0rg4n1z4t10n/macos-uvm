@@ -1,0 +1,36 @@
+== 726
+drwxr-xr-x  5 root  wheel  160 Dec 25 08:19:27 2026 ./var/db/lsd
+-rw-r--r--  1 root  wheel  264 Dec 25 06:08:53 2026 ./var/db/lsd/com.apple.LaunchServicesAppProtectionStore.plist
+-rw-rw----  1 root  wheel  6685724 Dec 25 08:19:25 2026 ./var/db/lsd/SystemDataOnly-System-com.apple.LaunchServices-6291460-v2.csstore
+-rw-rw----  1 root  wheel  6930432 Dec 25 08:19:26 2026 ./var/db/lsd/System-com.apple.LaunchServices-6291460-v2.csstore
+-rw-------  1 root  wheel  42 Dec 25 08:14:56 2026 ./Library/Preferences/com.apple.lsd.iconNames.plist
+drwxr-xr-x  2 root  wheel  64 Dec 25 06:10:12 2026 ./Library/MobileInstallation/LaunchServicesOperations
+drwxr-xr-x@ 4 root  wheel  128 Dec 25 06:08:55 2026 ./Containers/Shared/SystemGroup/systemgroup.com.apple.lsd.iconscache
+-rw-r--r--  1 root  wheel  5171 Dec 25 06:09:32 2026 ./Containers/Shared/SystemGroup/C6F44FB3-81FE-48DE-9A90-65AFCF4490AC/Library/Caches/com.apple.lsdidentifiers.plist
+-rw-r--r--  1 root  wheel  20480 Dec 25 06:10:19 2026 ./Containers/Data/InternalDaemon/940BBC0D-2035-4D70-A14E-A07B66C4D65F/Library/Caches/com.apple.LaunchServices.SettingsStore.sql
+total 104
+drwxr-xr-x  79 root  wheel   2528 Dec 25 06:16:43 2026 .
+drwxrwxr-x  83 root  wheel   2656 Dec 25 08:16:42 2026 ..
+-rw-r--r--   1 root  wheel      0 Dec 25 06:08:45 2026 .com.apple.persistentconnection.settings.lock.lock
+drwxr-xr-x  31 root  wheel    992 Dec 25 06:14:21 2026 CloudKit
+drwxr-xr-x   6 root  wheel    192 Dec 25 06:10:53 2026 com.apple.accountsd
+drwxr-xr-x   6 root  wheel    192 Dec 25 06:11:54 2026 com.apple.amsaccountsd
+drwxr-xr-x   6 root  wheel    192 Dec 25 06:10:37 2026 com.apple.amsengagementd
+drwxr-xr-x   7 root  wheel    224 Dec 25 06:14:25 2026 com.apple.ap.adprivacyd
+drwxr-xr-x   5 root  wheel    160 Dec 25 06:13:41 2026 com.apple.ap.promotedcontentd
+drwxr-xr-x   6 root  wheel    192 Dec 25 06:10:12 2026 com.apple.AppleAccount
+drwxr-xr-x   6 root  wheel    192 Dec 25 06:11:57 2026 com.apple.AppleMediaServices
+drwxr-xr-x   9 root  wheel    288 Dec 25 06:11:16 2026 com.apple.appstored
+drwxr-xr-x   3 root  wheel     96 Dec 25 06:15:02 2026 com.apple.assetsd
+drwxr-xr-x   6 root  wheel    192 Dec 25 06:11:43 2026 com.apple.AssistantServices
+drwxr-xr-x   4 root  wheel    128 Dec 25 06:08:34 2026 com.apple.backboardd
+drwxr-xr-x   3 root  wheel     96 Dec 25 06:10:26 2026 com.apple.businessservicesd
+drwxr-xr-x   4 root  wheel    128 Dec 25 06:10:14 2026 com.apple.chrono
+drwxr-xr-x   3 root  wheel     96 Dec 25 06:08:35 2026 com.apple.chronod
+drwxr-xr-x   3 root  wheel     96 Dec 25 06:14:10 2026 com.apple.ClipServices
+	Waiting on System App
+
+  573 s  116%     70        0        0        0  diagnosticd 15, SpringBoard 11, cloudd 5, ShortcutsTopHitsExtens 5 | Waiting on S
+  597 s   71%     55        0        0        0  diagnosticd 12, SpringBoard 7, iconservicesagent 6, launchd_bootstrap.plis 4 | Wa
+  630 s   75%     46        0        0        0  diagnosticd 17, SpringBoard 14, iconservicesagent 5, sirittsd 4 | Waiting on Syst
+[exit 0 after 23 s]

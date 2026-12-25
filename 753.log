@@ -1,0 +1,10 @@
+== 753
+VM ready at 6.21 s, first command done at 6.48 s
+set up in 54 s
+id: failed to retrieve group list: Undefined error: 0
+uid=501(runner) gid=20(staff)
+/Users/runner
+drwxr-xr-x  3 runner  staff  96 Dec 25 09:25 /Users/runner/Library/Developer/
+drwxr-xr-x  3 runner  staff  96 Dec 25 09:25 /uvm/root
+uvmctl: agent connection closed before the command finished
+[exit 143 after 125 s]

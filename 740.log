@@ -1,0 +1,12 @@
+== 740
+Monitoring boot status for uvm-iphone (B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64).
+[2026-12-25 09:48:26 +0000] Status=0, isTerminal=NO, Elapsed=00:00.
+	Booting
+  time  busy ready disk   faults   zeroed  read-MB  most time since the last line | phase
+CPU usage: 4.67% user, 84.26% sys, 11.5% idle 
+PhysMem: 10G used (2129M wired, 634M compressor), 4077M unused.
+VM: 17T vsize, 5225M framework vsize, 3067(0) swapins, 3195(0) swapouts.
+Disks: 1425546/21G read, 307308/25G written.
+COMMAND       %CPU  MEM    CMPRS
+uvm-vmm-core  284.7 3227M+ 0B   
+[exit 0 after 15 s]

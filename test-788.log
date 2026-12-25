@@ -1,0 +1,56 @@
+Command line invocation:
+    /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -collect-test-diagnostics never -destination "platform=iOS Simulator,id=B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64" -parallel-testing-enabled NO "-only-testing:ProbeTests" test-without-building
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+2026-12-25 12:44:38.633183+0000 Probe[2781:12521] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=2781
+2026-12-25 12:44:38.639794+0000 Probe[2781:12521] SecTaskCopyDebugDescription: Probe[2781]/0#-1 LF=22
+2026-12-25 12:44:38.878641+0000 Probe[2781:12521] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=2781
+2026-12-25 12:44:38.880782+0000 Probe[2781:12521] SecTaskCopyDebugDescription: Probe[2781]/0#-1 LF=22
+2026-12-25 12:44:38.883807+0000 Probe[2781:12521] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=2781
+2026-12-25 12:44:38.886745+0000 Probe[2781:12521] SecTaskCopyDebugDescription: Probe[2781]/0#-1 LF=22
+2026-12-25 12:44:39.052339+0000 Probe[2781:12521] [library] load_eligibility_plist: Failed to open /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64/data/Containers/Data/Application/43F3B038-1F86-43DC-9775-A20066B0EB4A/private/var/db/eligibilityd/eligibility.plist: No such file or directory(2)
+2026-12-25 12:44:40.132614+0000 Probe[2781:12966] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was invalidated. Reason: failed at lookup with error 3 - No such process
+2026-12-25 12:44:43.074451+0000 Probe[2781:12964] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-25 12:44:57.510872+0000 Probe[2781:12967] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-25 12:45:23.614198+0000 Probe[2781:12970] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=2781
+2026-12-25 12:45:23.614557+0000 Probe[2781:12970] SecTaskCopyDebugDescription: Probe[2781]/0#-1 LF=22
+Test Suite 'All tests' started at 2026-12-25 04:46:28.551.
+Test Suite 'ProbeTests.xctest' started at 2026-12-25 04:46:28.567.
+Test Suite 'CounterXCTests' started at 2026-12-25 04:46:28.567.
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' started.
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' passed (0.079 seconds).
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' started.
+UVM-TEST uvm-iphone, iOS 18.5
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' passed (0.007 seconds).
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' started.
+2026-12-25 12:46:28.713084+0000 Probe[2781:13384] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=2781
+2026-12-25 12:46:28.724560+0000 Probe[2781:13384] SecTaskCopyDebugDescription: Probe[2781]/0#-1 LF=22
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' passed (0.368 seconds).
+Test Suite 'CounterXCTests' passed at 2026-12-25 04:46:29.024.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.454 (0.457) seconds
+Test Suite 'ProbeTests.xctest' passed at 2026-12-25 04:46:29.156.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.454 (0.589) seconds
+Test Suite 'All tests' passed at 2026-12-25 04:46:29.157.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.454 (0.606) seconds
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: x86_64-apple-ios13.0-simulator
+◇ Test label(count:expected:) started.
+◇ Passing 2 arguments count → 0, expected → "0 taps" to label(count:expected:)
+​◇ Passing 2 arguments count → 1, expected → "1 tap" to label(count:expected:)
+​◇ Passing 2 arguments count → 2, expected → "2 taps" to label(count:expected:)
+​✔ Test label(count:expected:) passed after 0.085 seconds.
+✔ Test run with 1 test passed after 0.143 seconds.
+2026-12-25 12:46:32.131 xcodebuild[2619:11125] [MT] IDETestOperationsObserverDebug: 390.354 elapsed -- Testing started completed.
+2026-12-25 12:46:32.131 xcodebuild[2619:11125] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 12:46:32.131 xcodebuild[2619:11125] [MT] IDETestOperationsObserverDebug: 390.354 sec, +390.354 sec -- end
+
+Test session results, code coverage, and logs:
+	/Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.25_04-40-00--0800.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

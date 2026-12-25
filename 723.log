@@ -1,0 +1,73 @@
+== 723
+VM ready at 9.68 s, first command done at 9.84 s
+      98
+launchd up after about 5 s
+Developer mode is now enabled.
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk3s1 on /Volumes/uvmxcode (hfs, local)
+/dev/disk4s1 on /Volumes/uvmdev (apfs, local, journaled, noatime)
+/dev/disk5s1 on /Volumes/ios (apfs, sealed, local, read-only, journaled, noatime)
+iOS 18.5.simruntime
+set up in 37 s
+Detected file type 'PNG' from extension
+Wrote screenshot to: /uvm/tmp/shot.png
+boot rc 0 after 49 s
+    uvm-iphone (600FCE2F-8545-4502-8E09-B11D8B36A605) (Booted) 
+bootstatus after 817 s
+	Waiting on System App
+
+[2026-12-25 08:24:05 +0000] Status=4294967295, isTerminal=YES, Elapsed=13:06.
+	Finished
+
+== where the time went
+  time  busy waiting  faults   zeroed  read-MB  most time since the last line | phase
+   31 s   51%     25        0        0        0  SpringBoard 4, logd 3, mobiletimerd 3, backboardd 3 | 
+   51 s  126%     34        0        0        0  SpringBoard 9, sharingd 7, identityservicesd 6, CoreSimulatorBridge 6 | 
+   74 s   72%     38        0        0        0  SpringBoard 7, locationd 4, sharingd 3, identityservicesd 3 | Waiting on BackBoard
+  132 s   59%     59        0        0        0  SpringBoard 10, backboardd 8, launchd_bootstrap.plis 7, liveactivitiesd 6 | Reason:(null)
+  175 s   86%     80        0        0        0  launchd_bootstrap.plis 10, lsd 9, sharingd 6, SpringBoard 6 | Waiting on System App
+  215 s   95%     69        0        0        0  SpringBoard 15, diagnosticd 12, lsd 9, locationd 9 | Waiting on System App
+  233 s  137%     56        0        0        0  diagnosticd 13, sample 295 1 7, PosterBoard 6, callservicesd 5 | Waiting on System App
+  252 s   90%     37        0        0        0  diagnosticd 11, lsd 6, sample 295 1 6, diagnosticd 3 | Waiting on System App
+  285 s   52%     33        0        0        0  diagnosticd 11, lsd 5, sample 295 1 4, calaccessd 3 | Waiting on System App
+  308 s  106%     27        0        0        0  diagnosticd 14, lsd 8, sample 295 1 7, launchd_bootstrap.plis 5 | Waiting on System App
+  324 s   96%     11        0        0        0  diagnosticd 11, lsd 7, assistantd 4, assetsd 3 | Waiting on System App
+  356 s   53%     16        0        0        0  diagnosticd 12, assistantd 8, lsd 7, assetsd 4 | Waiting on System App
+  373 s  122%      8        0        0        0  diagnosticd 14, icloudmailagent 9, homed 9, lsd 8 | Waiting on System App
+  388 s   86%      4        0        0        0  diagnosticd 14, lsd 9, diagnosticd 6, IntelligencePlatformCo 4 | Waiting on System App
+  404 s   66%      2        0        0        0  diagnosticd 16, lsd 12, diagnosticd 8, CoreSimulatorBridge 3 | Waiting on System App
+  421 s   64%      6        0        0        0  diagnosticd 14, lsd 11, diagnosticd 5, locationd 4 | Waiting on System App
+  437 s   67%      6        0        0        0  diagnosticd 16, lsd 10, diagnosticd 6, CoreSimulatorBridge 5 | Waiting on System App
+  452 s   66%      6        0        0        0  diagnosticd 14, lsd 7, CoreSimulatorBridge 6, diagnosticd 5 | Waiting on System App
+  467 s   56%      2        0        0        0  diagnosticd 13, lsd 7, diagnosticd 5, CoreSimulatorBridge 5 | Waiting on System App
+  482 s   59%      2        0        0        0  diagnosticd 12, lsd 12, diagnosticd 5, CoreSimulatorBridge 3 | Waiting on System App
+  515 s   52%     71        0        0        0  diagnosticd 15, SpringBoard 7, findmylocated 3, chronod 2 | Waiting on System App
+  552 s   84%     70        0        0        0  diagnosticd 16, SpringBoard 13, chronod 7, linkd 6 | Waiting on System App
+  573 s  116%     70        0        0        0  diagnosticd 15, SpringBoard 11, cloudd 5, ShortcutsTopHitsExtens 5 | Waiting on System App
+  597 s   71%     55        0        0        0  diagnosticd 12, SpringBoard 7, iconservicesagent 6, launchd_bootstrap.plis 4 | Waiting on System App
+  630 s   75%     46        0        0        0  diagnosticd 17, SpringBoard 14, iconservicesagent 5, sirittsd 4 | Waiting on System App
+  658 s   79%     51        0        0        0  SpringBoard 15, diagnosticd 11, PhotosPosterProvider 5, backboardd 3 | Waiting on System App
+  677 s  109%     37        0        0        0  SpringBoard 12, diagnosticd 9, backboardd 7, launchd_bootstrap.plis 5 | Waiting on System App
+  720 s   46%     27        0        0        0  diagnosticd 11, searchd 4, healthd 4, launchd.apple 4 | Waiting on System App
+  739 s  145%     28        0        0        0  diagnosticd 13, backboardd 12, searchd 7, MercuryPosterExtension 6 | Waiting on System App
+== phases
+[2026-12-25 08:22:26 +0000] Status=4, isTerminal=NO, Elapsed=11:26.
+	Waiting on System App
+[2026-12-25 08:22:28 +0000] Status=4, isTerminal=NO, Elapsed=11:28.
+	Waiting on System App
+[2026-12-25 08:22:30 +0000] Status=4, isTerminal=NO, Elapsed=11:31.
+	Waiting on System App
+[2026-12-25 08:22:33 +0000] Status=4, isTerminal=NO, Elapsed=11:33.
+	Waiting on System App
+[2026-12-25 08:22:34 +0000] Status=4, isTerminal=NO, Elapsed=11:35.
+	Waiting on System App
+[2026-12-25 08:22:36 +0000] Status=4, isTerminal=NO, Elapsed=11:37.
+	Waiting on System App
+[2026-12-25 08:22:38 +0000] Status=4, isTerminal=NO, Elapsed=11:39.
+	Waiting on System App
+/bin/bash: /usr/local/uvm/app.sh: Input/output error
+umount(/Volumes/uvmdev): Resource busy -- try 'diskutil unmount'
+0
+1433	warm.dmg
+[exit 0 after 1024 s]

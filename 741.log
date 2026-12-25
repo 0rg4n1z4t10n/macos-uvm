@@ -1,0 +1,16 @@
+== 741
+Monitoring boot status for uvm-iphone (B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64).
+[2026-12-25 09:48:26 +0000] Status=0, isTerminal=NO, Elapsed=00:00.
+	Booting
+  time  busy ready disk   faults   zeroed  read-MB  most time since the last line | phase
+   26 s   63%    20    0        0        0        0  SpringBoard 7, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 4 | Boo
+   44 s  119%    15    1        0        0        0  SpringBoard 10, mobiletimerd 8, UserEventAgent (System 7, syslogd 7 | Booting
+   64 s   86%    14    1        0        0        0  SpringBoard 8, xpcproxy_sim com.apple 7, sleepd 6, backboardd 6 | Booting
+   84 s   94%    12    0        0        0        0  SpringBoard 10, locationd 8, sleepd 8, xpcproxy_sim com.apple 8 | Booting
+CPU usage: 14.78% user, 84.95% sys, 0.25% idle 
+PhysMem: 11G used (2135M wired, 625M compressor), 2980M unused.
+VM: 17T vsize, 5225M framework vsize, 3067(0) swapins, 3195(0) swapouts.
+Disks: 1548454/21G read, 309707/25G written.
+COMMAND          %CPU  MEM    CMPRS
+uvm-vmm-core     189.1 4268M+ 0B   
+[exit 0 after 15 s]

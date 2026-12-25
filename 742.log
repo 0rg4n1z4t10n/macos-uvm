@@ -1,0 +1,22 @@
+== 742
+	Booting
+[2026-12-25 09:50:32 +0000] Status=1, isTerminal=NO, Elapsed=02:50.
+	Waiting on BackBoard
+  time  busy ready disk   faults   zeroed  read-MB  most time since the last line | phase
+   26 s   63%    20    0        0        0        0  SpringBoard 7, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 4 | Boo
+   44 s  119%    15    1        0        0        0  SpringBoard 10, mobiletimerd 8, UserEventAgent (System 7, syslogd 7 | Booting
+   64 s   86%    14    1        0        0        0  SpringBoard 8, xpcproxy_sim com.apple 7, sleepd 6, backboardd 6 | Booting
+   84 s   94%    12    0        0        0        0  SpringBoard 10, locationd 8, sleepd 8, xpcproxy_sim com.apple 8 | Booting
+  111 s   70%    10    0        0        0        0  SpringBoard 9, logd_helper 9, diagnosticd 8, locationd 8 | Booting
+  127 s  113%    10    0        0        0        0  logd_helper 13, SpringBoard 12, CoreSimulatorBridge 9, cfprefsd 8 | Booting
+  148 s   79%    21    0        0        0        0  SpringBoard 7, locationd 6, backboardd 4, xpcproxy_sim com.apple 4 | Waiting on BackBoard
+  174 s   74%    20    1        0        0        0  SpringBoard 9, logd_helper 6, xpcproxy_sim com.apple 6, xpcproxy_sim com.apple 6 | Waiting on Bac
+  205 s   73%    17    0        0        0        0  SpringBoard 11, containermanagerd_syst 8, lsd 8, liveactivitiesd 8 | Waiting on BackBoard
+  239 s   90%    21    0        0        0        0  backboardd 16, SpringBoard 15, liveactivitiesd 11, donotdisturbd 9 | Waiting on BackBoard
+CPU usage: 10.46% user, 88.2% sys, 1.51% idle 
+PhysMem: 13G used (2109M wired, 618M compressor), 995M unused.
+VM: 17T vsize, 5225M framework vsize, 3067(0) swapins, 3195(0) swapouts.
+Disks: 1703425/23G read, 314116/25G written.
+COMMAND          %CPU  MEM    CMPRS
+uvm-vmm-core     227.3 6099M+ 0B   
+[exit 0 after 15 s]

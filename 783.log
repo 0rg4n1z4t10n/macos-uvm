@@ -1,0 +1,44 @@
+== 783
+Physical footprint:         8.6G
+Physical footprint (peak):  8.6G
+REGION TYPE                        SIZE     SIZE     SIZE     SIZE     SIZE     SIZE     SIZE    COUNT (non-coalesced) 
+===========                     ======= ========    =====  ======= ========   ======    =====  ======= 
+IOKit                              704K     704K     704K       0K       0K       0K       0K        3 
+Kernel Alloc Once                    8K       4K       4K       0K       0K       0K       0K        1 
+MALLOC guard page                   16K       0K       0K       0K       0K       0K       0K        4 
+MALLOC metadata                     88K      64K      64K       0K       0K       0K       0K        7 
+MALLOC_LARGE                     175.4M   175.4M   175.4M       0K       0K       0K       0K       17         see MALLOC ZONE tab
+MALLOC_LARGE (empty)              12.0M    4356K    4356K       0K       0K       0K       0K        3         see MALLOC ZONE tab
+MALLOC_LARGE metadata                4K       4K       4K       0K       0K       0K       0K        1         see MALLOC ZONE tab
+MALLOC_NANO                      512.0M     164K     164K       0K       0K       0K       0K        1         see MALLOC ZONE tab
+MALLOC_SMALL                      24.0M     144K     144K       0K       0K       0K       0K        3         see MALLOC ZONE tab
+MALLOC_SMALL (empty)              8192K       8K       8K       0K       0K       0K       0K        1         see MALLOC ZONE tab
+MALLOC_TINY                       4096K      80K      80K       0K       0K       0K       0K        4         see MALLOC ZONE tab
+STACK GUARD                       56.1M       0K       0K       0K       0K       0K       0K       39 
+Stack                             27.3M     380K     380K       0K       0K       0K       0K       39 
+__DATA                            8627K    3447K    2403K       0K       0K       0K       0K      281 
+__DATA_CONST                      22.0M    8092K       0K       0K       0K       0K       0K      302 
+__DATA_DIRTY                       436K     270K     139K       0K       0K       0K       0K       90 
+__FONT_DATA                        2352     2352       0K       0K       0K       0K       0K        1 
+__LINKEDIT                       161.6M    27.3M       0K       0K       0K       0K       0K        3 
+__OBJC_RO                         61.3M    57.2M       0K       0K       0K       0K       0K        1 
+__OBJC_RW                         2396K     684K      20K       0K       0K       0K       0K        2 
+__TEXT                           235.2M   144.4M       0K       0K       0K       0K       0K      308 
+__TPRO_CONST                         16       16       16       0K       0K       0K       0K        2 
+__ctl_set                            4K       4K       4K       0K       0K       0K       0K        1 
+__inout_port_set                     4K       4K       4K       0K       0K       0K       0K        1 
+__lpc_dsdt_set                       4K       4K       4K       0K       0K       0K       0K        1 
+__lpc_sysres_set                     4K       4K       4K       0K       0K       0K       0K        1 
+__pci_devemu_set                     4K       4K       4K       0K       0K       0K       0K        1 
+shared memory                      6.0G     2.6G     2.6G       0K       0K       0K       0K       52 
+unused but dirty shlib __DATA       37K      25K      25K      12K       0K       0K       0K       34 
+===========                     ======= ========    =====  ======= ========   ======    =====  ======= 
+TOTAL                              7.3G     3.0G     2.7G      12K       0K       0K       0K     1204 
+                                 VIRTUAL   RESIDENT      DIRTY    SWAPPED ALLOCATION      BYTES DIRTY+SWAP          REGION
+MALLOC ZONE                         SIZE       SIZE       SIZE       SIZE      COUNT  ALLOCATED  FRAG SIZE  % FRAG   COUNT
+===========                      =======  =========  =========  =========  =========  =========  =========  ======  ======
+DefaultMallocZone_0x10750b000     512.0M       164K       164K         0K        810        47K       117K     72%       1
+MallocHelperZone_0x1074f9000      211.4M     175.7M     175.7M         0K        165     175.6M        79K      1%      26
+===========                      =======  =========  =========  =========  =========  =========  =========  ======  ======
+TOTAL                             723.4M     175.8M     175.8M         0K        975     175.6M       197K      1%      27
+[exit 0 after 15 s]

@@ -1,0 +1,12 @@
+== 781
+Monitoring boot status for uvm-iphone (B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64).
+[2026-12-25 12:12:08 +0000] Status=1, isTerminal=NO, Elapsed=04:54.
+	Waiting on BackBoard
+uvmctl: timed out
+CPU usage: 15.13% user, 84.86% sys, 0.0% idle 
+PhysMem: 14G used (2097M wired, 527M compressor), 20M unused.
+VM: 17T vsize, 5225M framework vsize, 3067(0) swapins, 3195(0) swapouts.
+Disks: 5237709/50G read, 650897/32G written.
+COMMAND          %CPU  MEM    CMPRS
+uvm-vmm-core     181.4 7287M+ 0B   
+[exit 0 after 38 s]

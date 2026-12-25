@@ -1,0 +1,31 @@
+== 701
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+	<string>24H241</string>
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+plain in 9 s: {"volume": "3384EBF5-F236-810C-90D3-7F9B0239B756", "disk": 2193518592, "files": 47447, "folders": 12729, "links": 6246, "hostBytes": 1992039693, "ownBytes": 26990476, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+cache in 3 s: {"volume": "DDB54215-FC72-8EA9-93DF-E52F280BA72B", "disk": 6270738432, "files": 47452, "folders": 12729, "links": 6246, "hostBytes": 6049312153, "ownBytes": 46942092, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}
+com.apple.SafariHistoryServiceAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/all.jobs/root/System/Library/LaunchAgents/com.apple.SafariHistoryServiceAgent.plist'
+com.apple.SafariLaunchAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/all.jobs/root/System/Library/LaunchAgents/com.apple.SafariLaunchAgent.plist'
+com.apple.SafariNotificationAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/all.jobs/root/System/Library/LaunchAgents/com.apple.SafariNotificationAgent.plist'
+com.apple.webkit.webpushd.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/all.jobs/root/System/Library/LaunchAgents/com.apple.webkit.webpushd.plist'
+demand: 135 jobs wait to be asked, 13 taken out
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+all in 4 s: {"volume": "41ADA0CF-5BD1-8CA6-B0BC-509BE978B148", "disk": 7368921088, "files": 53079, "folders": 15013, "links": 6431, "hostBytes": 7127798538, "ownBytes": 49722865, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}
+xcode in 9 s: {"volume": "62B918D4-7F77-8BC3-98BB-42633DDD528B", "disk": 15309205504, "files": 67337, "folders": 18645, "links": 8568, "hostBytes": 15081825557, "ownBytes": 31539603, "changed": [], "leftOut": {"private": 0, "names": 1}}
+290721	/System/Library/PrivateFrameworks/GPUCompiler.framework
+201521	/System/Library/Components/AudioDSP.component
+113690	/System/Library/Frameworks/MetalPerformanceShaders.framework
+103798	/System/Library/Frameworks/OpenCL.framework
+71748	/System/Library/CoreServices/SystemAppearance.bundle
+33491	/System/Library/Components/AudioCodecs.component
+31165	/System/Library/PrivateFrameworks/DataDetectorsCore.framework
+23802	/System/Library/Frameworks/CoreImage.framework
+22541	/System/Library/PrivateFrameworks/SpeechRecognitionCore.framework
+21710	/Library/Apple/System/Library/PrivateFrameworks/MobileDevice.framework
+18605	/System/Library/Frameworks/Security.framework
+13108	/System/Library/Frameworks/Metal.framework
+[exit 0 after 93 s]

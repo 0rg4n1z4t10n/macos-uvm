@@ -1,0 +1,30 @@
+== 762
+COMMAND          %CPU  %CPU_OTHRS CSW      MEM    #TH   TIME    
+uvm-vmm-core     158.4 0.00000    667651+  5338M+ 38/3  20:26.82
+provjobd33810161 27.6  0.00000    3142085+ 15M+   12    11:55.45
+storagekitd      20.8  0.70135    480410+  3244K+ 10/1  05:49.94
+diskarbitrationd 7.8   4.55539    869880+  2100K  2     02:27.24
+top              5.4   0.00000    307+     2556K+ 1/1   00:00.76
+launchd          5.0   2.94127    442394+  20M    7     01:54.52
+kernel_task      4.7   0.00000    6223533+ 336K-  168/4 13:45.31
+authd            2.8   2.54243    118818+  1916K- 4     00:53.95
+fseventsd        1.3   0.00000    312928+  2808K  8     01:20.15
+mds              1.1   0.00000    524541+  18M    7     01:14.04
+trustd           1.1   1.08113    22566+   3704K  3     00:28.45
+Runner.Worker    1.0   0.00000    1252928+ 46M    18/2  01:15.84
+logd             1.0   0.00000    189569+  16M+   5     00:34.56
+cfprefsd         0.8   0.80243    52613+   1696K  4     00:22.77
+168.9  20:26.85 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/hv/build/uvm-vmm-core -A -H -u -w -W -c 3 -m 5G -s 0:
+ 37.2   0:00.20 (diskutil)
+ 27.0  11:55.49 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd3381016153
+  5.1   2:27.27 /usr/libexec/diskarbitrationd
+  4.2   1:54.54 /sbin/launchd
+  1.5   0:34.57 /usr/libexec/logd
+  1.1   0:53.97 /System/Library/Frameworks/Security.framework/Versions/A/XPCServices/authd.xpc/Contents/MacOS/authd
+  1.1   0:28.46 /usr/libexec/trustd
+machdep.cpu.brand_string: Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+hw.ncpu: 4
+hw.memsize: 15032385536
+kern.hv_support: 1
+vm.loadavg: { 7.26 7.52 7.64 }
+[exit 0 after 7 s]

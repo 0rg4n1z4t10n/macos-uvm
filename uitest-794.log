@@ -1,0 +1,26 @@
+Command line invocation:
+    /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -collect-test-diagnostics never -destination "platform=iOS Simulator,id=723D749D-9015-41F8-823E-29B8E9D466EF" -parallel-testing-enabled NO "-only-testing:ProbeUITests" test-without-building
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+objc[813]: Class AKAlertImageURLProvider is implemented in both /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit (0x126a638e8) and /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKitUI.framework/AuthKitUI (0x187ae5f48). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+objc[813]: Class AKBiometricRatchetUtility is implemented in both /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit (0x126a653f0) and /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AuthKitUI.framework/AuthKitUI (0x187ae5fc0). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2026-12-25 14:24:26.174597+0000 ProbeUITests-Runner[813:4891] [Default] Running tests...
+2026-12-25 14:24:27.070905+0000 ProbeUITests-Runner[813:5349] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-25 14:24:47.056307+0000 ProbeUITests-Runner[813:4891] [General] CA Telemetry timedout after 20 seconds due to app launch has not reached all responsive milestones
+2026-12-25 14:24:47.371356+0000 ProbeUITests-Runner[813:5294] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-25 14:25:26.250 xcodebuild[691:3486] [MT] IDETestOperationsObserverDebug: 282.033 elapsed -- Testing started completed.
+2026-12-25 14:25:26.285 xcodebuild[691:3486] [MT] IDETestOperationsObserverDebug: 0.005 sec, +0.005 sec -- start
+2026-12-25 14:25:26.286 xcodebuild[691:3486] [MT] IDETestOperationsObserverDebug: 282.043 sec, +282.038 sec -- end
+
+Test session results, code coverage, and logs:
+	/Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.25_06-20-38--0800.xcresult
+
+Testing failed:
+	ProbeUITests-Runner (813) encountered an error (Early unexpected exit, operation never finished bootstrapping - no restart will be attempted. (Underlying Error: Test crashed with signal kill before starting test execution.))
+
+** TEST EXECUTE FAILED **
+
+Testing started

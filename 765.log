@@ -1,0 +1,9 @@
+== 765
+[2026-12-25 10:52:32 +0000] Status=1, isTerminal=NO, Elapsed=05:26.
+	Waiting on BackBoard
+
+  695 s   59%     5    0        0        0        0  appprotectiond 13, lsd 8, diagnosticd 7, diagnosticd 3 | Waiting on BackBoard
+  711 s   56%     5    1        0        0        0  appprotectiond 13, diagnosticd 8, lsd 8, diagnosticd 3 | Waiting on BackBoard
+  726 s   64%    13    0        0        0        0  appprotectiond 11, diagnosticd 6, installd 5, com.apple.MobileInstal 3 | Waiting on BackBoard
+     537 log/stacks765.txt
+[exit 0 after 110 s]

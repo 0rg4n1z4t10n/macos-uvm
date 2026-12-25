@@ -1,0 +1,23 @@
+== 720
+   1 Dec 25 07:29:05 Mac kernel[0]: [   89.849666]: 1 duplicate report for System Policy: cp(123) allow file-write-mode /Library/Apple/System/Library/Receipts/com.apple.pkg.CoreTypes.1900A22.bomSystem Policy: cp(123) allow file-write-flags /Library/Apple/System/Library/Receipts/com.apple.pkg.CoreTypes.1900A22.plistSystem Policy: cp(123) allow file-write-mode /Library/Apple/System/Library/Receipts/com.apple.pkg.CoreTypes.1900A22.plistdisk0s1: I/O error.
+ 421 disk0s1: I/O error.
+/dev/disk0s1 on /Volumes/uvmxcode (hfs, local)
+/dev/disk4s1 on /Volumes/uvmdev (apfs, local, journaled, noatime)
+/dev/disk5s1 on /Volumes/ios (apfs, sealed, local, read-only, journaled, noatime)
+Dec 25 07:28:38 localhost kernel[0]: [   25.599517]: disk0s1: I/O error.
+Dec 25 07:35:06 Mac kernel[0]: [  450.202567]: disk0s1: I/O error.
+/dev/disk0 crw-r-----
+/dev/disk1 crw-r-----
+/dev/disk2 crw-r-----
+/dev/disk3 crw-r-----
+/dev/disk4 crw-r-----
+/dev/disk5 crw-r-----
+	Waiting on BackBoard
+
+ 48.8   0:04.58 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimRenderingServices.s
+ 25.3   0:02.05 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Lib
+ 22.5   0:05.82 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexe
+ 20.1   0:04.43 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Lib
+ 19.3   0:01.57 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Lib
+ 18.9   0:05.85 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexe
+[exit 0 after 21 s]

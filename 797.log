@@ -1,0 +1,15 @@
+== 797
+== build
+build made in 84 s
+VM ready at 7.51 s, first command done at 7.77 s
+ready in 64 s
+-- 124 s:     /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool /Volumes/uvmwork/app/Probe/Assets.xcassets --compile /uvm/work/dd/Build/Intermediates.noindex/
+Dec 25 14:41:51 localhost kernel[0]: [   18.924044]: [System Event] [18924044044] [INFO] [Subsystem: launchd] [Event: xpcroleaccountd] Skipping boot-task
+ 31.7   0:10.09 AssetCatalogSimulatorAgent --hostToRemoteFIFO /var/folders/zz/zyxvpxvq6csf
+ 24.7   0:01.10 bash /Volumes/uvmbuild/guest/app.sh device
+  7.6   0:34.70 syslogd
+  5.2   0:14.99 swift-frontend -frontend -c /Volumes/uvmwork/app/Probe/CounterView.swift /
+device: rc 0 after 170 s
+** BUILD SUCCEEDED **
+build: passed
+[exit 0 after 455 s]

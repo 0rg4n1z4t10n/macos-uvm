@@ -1,0 +1,33 @@
+== 743
+  2:09.72   0:12.09 160152 System/Library/CoreServices/SpringBoard.app/SpringBoard
+  0:53.26   0:05.09 206800 usr/libexec/backboardd
+  0:53.05   0:01.81  91164 launchd_sim /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/
+  0:48.20   0:05.82 180988 usr/libexec/locationd
+  0:46.10   0:04.39 101668 usr/libexec/logd_helper
+  0:40.12   0:06.75 209688 System/Library/PrivateFrameworks/SessionCore.framework/Support/liveactivi
+  0:37.69   0:06.12 103332 usr/libexec/diagnosticd
+  0:36.67   0:04.46 171056 System/Library/PrivateFrameworks/SleepDaemon.framework/sleepd
+  0:33.79   0:05.59 199176 System/Library/PrivateFrameworks/DoNotDisturbServer.framework/Support/don
+total 7822856
+drwxr-xr-x  11 root  admin        374 Dec 15 05:42 .
+drwxr-xr-x   3 root  wheel        102 Jan  1  1970 ..
+-rw-r--r--   1 root  admin  892157952 Dec 15 05:42 dyld_sim_shared_cache_x86_64
+-rw-r--r--   1 root  admin  792281088 Dec 15 05:42 dyld_sim_shared_cache_x86_64.01.dylddata
+-rw-r--r--   1 root  admin  836861952 Dec 15 05:42 dyld_sim_shared_cache_x86_64.02.dylddata
+-rw-r--r--   1 root  admin  810876928 Dec 15 05:42 dyld_sim_shared_cache_x86_64.03.dylddata
+-rw-r--r--   1 root  admin  671252480 Dec 15 05:42 dyld_sim_shared_cache_x86_64.04.dylddata
+-rw-r--r--   1 root  admin    1022077 Dec 15 05:42 dyld_sim_shared_cache_x86_64.atlas
+-rw-r--r--   1 root  admin     841061 Dec 15 05:42 dyld_sim_shared_cache_x86_64.map
+vm.page_free_count: 546978
+vm.pages: 1793966
+
+real	0m19.598s
+user	0m1.035s
+sys	0m1.476s
+uvmctl: timed out
+  303 s  103%    18    0        0        0        0  SpringBoard 10, tccd 9, chronod 9, AccessibilityUIServer 9 | Waiting on BackBoard
+
+real	0m0.751s
+user	0m0.004s
+sys	0m0.308s
+[exit 0 after 38 s]

@@ -1,0 +1,166 @@
+== 793
+ios in 40 s: {"volume": "1F9C8550-38B2-846E-B811-1848D90AC710", "disk": 21351006208, "files": 467601, "folders": 182771, "links": 308, "hostBytes": 19699274038, "ownBytes": 205826362, "changed": [], "
+VM ready at 4.76 s, first command done at 4.92 s
+set up in 21 s
+     240
+sim: rc 0 after 101 s
+** TEST BUILD SUCCEEDED **
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+== certificate in a temporary keychain
+rc 0, 0 s: openssl req -x509 -newkey rsa:2048 -nodes -days 2 -config c.cnf -keyout k.pem -out c.pem
+    ......................+++++
+    writing new private key to 'k.pem'
+    -----
+rc 0, 0 s: openssl pkcs12 -export -inkey k.pem -in c.pem -out c.p12 -passout pass:uvm
+    
+rc 0, 0 s: security create-keychain -p uvm /uvm/work/sign/test.keychain-db
+    
+rc 0, 0 s: security unlock-keychain -p uvm /uvm/work/sign/test.keychain-db
+    
+rc 0, 0 s: security import c.p12 -k /uvm/work/sign/test.keychain-db -P uvm -T /usr/bin/codesign
+    1 identity imported.
+rc 0, 0 s: security set-key-partition-list -S apple-tool:,apple: -s -k uvm /uvm/work/sign/test.keychain-db
+        0x00000018 <uint32>=0x00000001 
+        0x00000019 <uint32>=0x00000001 
+        0x0000001A <uint32>=0x00000001 
+rc 0, 1 s: security list-keychains -d user -s /uvm/work/sign/test.keychain-db
+    
+rc 0, 0 s: security find-identity -p codesigning /uvm/work/sign/test.keychain-db
+      1) 6E8A81E159AAAFF34EEA0D90B3A45B73184484E9 "uvm signing test" (CSSMERR_TP_NOT_TRUSTED)
+         1 identities found
+    
+      Valid identities only
+         0 valid identities found
+rc 0, 4 s: xcrun --sdk macosx swiftc a.swift -o mac2
+    
+rc 0, 1 s: codesign -f -s 6E8A81E159AAAFF34EEA0D90B3A45B73184484E9 --keychain /uvm/work/sign/test.keychain-db mac2
+    
+rc 0, 0 s: codesign -f -s uvm signing test --keychain /uvm/work/sign/test.keychain-db mac2
+    mac2: replacing existing signature
+rc 0, 0 s: codesign -dvv mac2
+    CodeDirectory v=20400 size=253 flags=0x0(none) hashes=3+2 location=embedded
+    Signature size=1634
+    Authority=uvm signing test
+    Signed Time=25 Dec 2026 at 5:56:02 AM
+    Info.plist=not bound
+    TeamIdentifier=not set
+    Sealed Resources=none
+    Internal requirements count=1 size=80
+rc 0, 0 s: codesign --verify --strict -v mac2
+    mac2: valid on disk
+    mac2: satisfies its Designated Requirement
+drwxr-xr-x  4 root  wheel     176 Dec 25 13:53 /Library/Security
+drwxr-xr-x  2 root  wheel       0 Dec 25 13:53 /Library/Security/SecurityAgentPlugins
+drwxr-xr-x  2 root  wheel       0 Dec 25 13:53 /Library/Security/Trust Settings
+-rw-r--r--  1 root  wheel  337580 Oct 12 07:59 /System/Library/Keychains/SystemRootCertificates.keychain
+rc 1, 0 s: security add-trusted-cert -d -r trustRoot -p codeSign -k /uvm/work/sign/test.keychain-db c.pem
+    SecTrustSettingsSetTrustSettings: Unable to obtain authorization for this operation.
+rc 0, 0 s: security find-identity -v -p codesigning /uvm/work/sign/test.keychain-db
+         0 valid identities found
+rc 0, 0 s: codesign -f -s 6E8A81E159AAAFF34EEA0D90B3A45B73184484E9 --keychain /uvm/work/sign/test.keychain-db mac2
+    mac2: replacing existing signature
+tail: /var/log/system.log: Permission denied
+rc 0, 1 s: codesign -dvv mac2
+    CodeDirectory v=20400 size=253 flags=0x0(none) hashes=3+2 location=embedded
+    Signature size=1634
+    Authority=uvm signing test
+    Signed Time=25 Dec 2026 at 5:56:02 AM
+    Info.plist=not bound
+    TeamIdentifier=not set
+    Sealed Resources=none
+    Internal requirements count=1 size=80
+rc 0, 0 s: codesign --verify --strict -v mac2
+    mac2: valid on disk
+    mac2: satisfies its Designated Requirement
+rc 0, 0 s: ./mac2
+    signed program runs
+rc 0, 0 s: codesign -f -s 6E8A81E159AAAFF34EEA0D90B3A45B73184484E9 --keychain /uvm/work/sign/test.keychain-db --deep Probe.app
+    
+rc 0, 0 s: codesign --verify --deep --strict -v Probe.app
+    Probe.app: valid on disk
+    Probe.app: satisfies its Designated Requirement
+rc 0, 0 s: security delete-keychain /uvm/work/sign/test.keychain-db
+    
+a.swift
+mac2
+Probe.app
+iPhone's start 182 s after the VM's
+Detected file type 'PNG' from extension
+Wrote screenshot to: /uvm/tmp/shot.png
+boot rc 0 after 5 s
+bootstatus after 353 s
+boot rc 0 after 5 s
+    uvm-iphone (723D749D-9015-41F8-823E-29B8E9D466EF) (Booted) 
+bootstatus after 353 s
+	Waiting on System App
+
+[2026-12-25 14:01:55 +0000] Status=4294967295, isTerminal=YES, Elapsed=05:47.
+	Finished
+
+== where the time went
+  time  busy ready disk   faults   zeroed  read-MB  most time since the last line | phase
+   17 s   87%    21    0        0        0        0  SpringBoard 6, UserEventAgent (System 5, logd 5, backboardd 5 | 
+   34 s   99%    14    0        0        0        0  CoreSimulatorBridge 6, locationd 6, sleepd 6, SpringBoard 5 | 
+   50 s   93%    12    0        0        0        0  logd_helper 11, diagnosticd 10, cfprefsd 6, SpringBoard 6 | 
+   71 s   79%    12    0        0        0        0  cfprefsd 10, xpcproxy_sim com.apple 6, diagnosticd 6, logd_helper 6 | 
+   91 s   82%    23    0        0        0        0  runningboardd 6, SpringBoard 5, logd_helper 4, locationd 4 | Waiting on BackBoard
+  107 s  112%    23    0        0        0        0  SpringBoard 7, containermanagerd_syst 6, liveactivitiesd 6, runningboardd 5 | Waiting o
+  129 s   81%    25    0        0        0        0  backboardd 13, SpringBoard 7, liveactivitiesd 5, lsd 5 | Waiting on BackBoard
+  145 s  114%    19    0        0        0        0  SpringBoard 7, AccessibilityUIServer 6, systemstatusd 4, chronod 4 | Waiting on BackBoa
+  161 s   87%    16    2        0        0        0  chronod 6, profiled 6, tccd 6, AccessibilityUIServer 5 | Waiting on System App
+  177 s   86%    18    0        0        0        0  diagnosticd 7, lsd 6, apsd 6, SpringBoard 5 | Waiting on System App
+  192 s   93%    16    0        0        0        0  mobileassetd 6, diagnosticd 6, iconservicesagent 6, apsd 4 | Waiting on System App
+  208 s   90%    15    0        0        0        0  diagnosticd 9, lsd 5, xpcproxy_sim com.apple 4, appprotectiond 4 | Waiting on System Ap
+  223 s   95%    16    0        0        0        0  diagnosticd 8, lsd 6, eventkitsyncd 3, bulletindistributord 3 | Waiting on System App
+  239 s   83%     6    3        0        0        0  diagnosticd 9, lsd 6, addressbooksyncd 4, diagnosticd 4 | Waiting on System App
+  254 s   58%     5    0        0        0        0  lsd 11, diagnosticd 10, diagnosticd 6, CoreSimulatorBridge 2 | Waiting on System App
+  269 s   47%     2    0        0        0        0  lsd 11, diagnosticd 9, diagnosticd 4, CoreSimulatorBridge 2 | Waiting on System App
+  290 s   43%    19    1        0        0        0  diagnosticd 8, lsd 6, diagnosticd 3, com.apple.MobileInstal 2 | Waiting on System App
+  306 s   90%    11    2        0        0        0  diagnosticd 7, SpringBoard 5, pairedsyncd 5, STExtractionService 5 | Waiting on System 
+  322 s   84%    10    2        0        0        0  diagnosticd 8, SpringBoard 6, callservicesd 5, PosterBoard 4 | Waiting on System App
+== phases
+-- 124 s: 
+grep: /var/log/system.log: Permission denied
+ 56.8   0:01.38 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/containerma
+ 41.4   0:07.61 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Maps.app/P
+ 24.4   0:06.72 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/WidgetRend
+ 22.0   2:32.46 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+test: rc 0 after 225 s
+2026-12-25 14:06:25.086715+0000 Probe[1281:6753] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was inva
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' started.
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' passed (0.024 seconds).
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' started.
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' passed (0.014 seconds).
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' started.
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' passed (0.310 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.348 (0.353) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.348 (0.355) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.348 (0.361) seconds
+◇ Test run started.
+​✔ Test label(count:expected:) passed after 0.029 seconds.
+✔ Test run with 1 test passed after 0.038 seconds.
+** TEST EXECUTE SUCCEEDED **
+-- 122 s:     t =     0.01s Start Test at 2026-12-25 06:08:52.476
+grep: /var/log/system.log: Permission denied
+ 33.4   0:02.95 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+ 25.5   0:01.69 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/gamecontrol
+ 25.2   0:02.11 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+ 22.9   0:01.57 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Health.app
+-- 244 s:     t =    11.34s     Launch dev.uvm.probe
+grep: /var/log/system.log: Permission denied
+ 40.1   0:04.42 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+ 39.4   0:01.72 xpcproxy_sim com.apple.pairedsyncd
+ 39.1   0:00.49 xpcproxy_sim com.apple.reminders.WidgetExtension.EFF24B90-F864-4644-8471-E
+ 31.2   0:02.01 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServ
+uitest: rc 0 after 338 s
+Test Case '-[ProbeUITests.CounterUITests testTappingCounts]' started.
+Test Case '-[ProbeUITests.CounterUITests testTappingCounts]' passed (215.178 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 215.178 (215.187) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 215.178 (215.191) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 215.178 (215.207) seconds
+** TEST EXECUTE SUCCEEDED **
+umount(/Volumes/uvmdev): Resource busy -- try 'diskutil unmount'
+0
+-rw-r--r--  1 root    staff    551887757 Dec 25 14:13 prof
+-rw-r--r--@ 1 runner  staff  17179869184 Dec 25 14:13 started.dmg
+[exit 0 after 1281 s]

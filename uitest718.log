@@ -1,0 +1,24 @@
+Command line invocation:
+    /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -destination "platform=iOS Simulator,id=600FCE2F-8545-4502-8E09-B11D8B36A605" -parallel-testing-enabled NO "-only-testing:ProbeUITests" test-without-building
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+2026-12-25 07:52:45.699910+0000 ProbeUITests-Runner[1554:10805] [Default] Running tests...
+2026-12-25 07:53:01.787396+0000 ProbeUITests-Runner[1554:10805] [AXIPC] Exhausted registration attempts for com.apple.accessibility.AXSystemReplyServer-1554-0: Error Domain=IPC Code=0 "Could not send simple message (com.apple.accessibility.AXBackBoardServer). Port:20487. Error:268435460 (0x10000004). 
+<AXIPCMessage: 0x600002107c50>. Client port: 0. Key: 1952057825. Payload: {
+    identifier = "com.apple.accessibility.AXSystemReplyServer-1554-0";
+} (23)" UserInfo={NSLocalizedFailureReason=Could not send simple message (com.apple.accessibility.AXBackBoardServer). Port:20487. Error:268435460 (0x10000004). 
+<AXIPCMessage: 0x600002107c50>. Client port: 0. Key: 1952057825. Payload: {
+    identifier = "com.apple.accessibility.AXSystemReplyServer-1554-0";
+} (23), AXIPCErrorKeyMachError=268435460}
+2026-12-25 07:54:03.604931+0000 ProbeUITests-Runner[1554:10805] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while loading Accessibility." UserInfo={NSLocalizedDescription=Timed out while loading Accessibility.}
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_23-52-23--0800.xcresult
+
+2026-12-25 08:01:51.707 xcodebuild[1547:10584] [MT] IDETestOperationsObserverDebug: 568.008 elapsed -- Testing started completed.
+2026-12-25 08:01:51.707 xcodebuild[1547:10584] [MT] IDETestOperationsObserverDebug: 0.001 sec, +0.001 sec -- start
+2026-12-25 08:01:51.707 xcodebuild[1547:10584] [MT] IDETestOperationsObserverDebug: 568.008 sec, +568.007 sec -- end
+** BUILD INTERRUPTED **

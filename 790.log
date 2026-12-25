@@ -1,0 +1,42 @@
+== 790
+	Waiting on System App
+Test session results, code coverage, and logs:
+	/Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.25_04-40-00--0800.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+    /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -collect-test-diagnostics 
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+ 42.0   0:03.23   00:09 Applications/News.app/PlugIns/NewsToday2.appex/NewsToday2
+ 41.0   0:01.23   00:05 xpcproxy_sim com.apple.mobile.installd
+ 28.5   0:05.41   00:13 Applications/Screen Time.app/PlugIns/ScreenTimeWidgetExtension.appex/ScreenTimeWidgetExtension
+ 24.6   0:00.14   00:03 ps axo %cpu,time,etime,command
+ 17.9   0:15.05   01:12 /usr/libexec/diagnosticd
+ 15.4   0:08.43   00:20 Applications/Maps.app/PlugIns/GeneralMapsWidget.appex/GeneralMapsWidget
+ 13.0   0:02.57   00:07 Applications/News.app/PlugIns/NewsTag.appex/NewsTag
+ 12.6   8:06.80   38:26 usr/libexec/diagnosticd
+ 11.8   0:03.56   01:13 /usr/libexec/trustd
+  5.6   0:00.07   00:03 /bin/bash -c export HOME=/var/root PATH=/usr/bin:/bin:/usr/sbin:/sbin; grep -v "^ *$" /tmp/bs2.txt | tail 
+  4.7   0:00.03   00:03 sort -rn
+  4.0   0:17.51   10:41 usr/libexec/locationd
+  1.8   6:18.31   39:57 System/Library/CoreServices/SpringBoard.app/SpringBoard
+  1.7   0:28.52   02:31 System/Library/PrivateFrameworks/ChronoCore.framework/Support/chronod
+12:47  up 49 mins, 0 users, load averages: 13.87 15.43 12.03
+CPU usage: 4.78% user, 95.21% sys, 0.0% idle 
+SharedLibs: 799M resident, 34M data, 84M linkedit.
+MemRegions: 30 total, 324K resident, 83M private, 6354M shared.
+PhysMem: 14G used (2099M wired, 521M compressor), 46M unused.
+VM: 17T vsize, 5225M framework vsize, 3067(0) swapins, 3195(0) swapouts.
+Networks: packets: 1213291/1275M in, 743897/880M out.
+Disks: 6002602/56G read, 739463/33G written.
+
+COMMAND          %CPU  MEM   
+uvm-vmm-core     280.5 9710M+
+top              25.9  2464K+
+provjobd33810161 3.2   15M   
+[exit 0 after 18 s]

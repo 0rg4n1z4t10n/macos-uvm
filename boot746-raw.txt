@@ -1,0 +1,4 @@
+runtime: com.apple.CoreSimulator.SimRuntime.iOS-18-5
+device: B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64
+boot rc 0 after 61 s
+    uvm-iphone (B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64) (Booted) 

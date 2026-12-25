@@ -1,0 +1,20 @@
+== 767
+== test
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+== uitest
+  5:38.84  45.9 usr/libexec/diagnosticd
+  3:58.42  28.5 usr/libexec/appprotectiond
+  1:03.51  22.0 Applications/Maps.app/PlugIns/GeneralMapsWidget.appex/GeneralMapsWidget
+  0:00.07  15.5 /bin/bash -c export HOME=/var/root PATH=/usr/bin:/bin:/usr/sbin:/sbin; for t in test
+  0:40.87  13.9 System/Library/Frameworks/MapKit.framework/XPCServices/com.apple.MapKit.SnapshotServ
+  4:01.74  13.3 System/Library/CoreServices/SpringBoard.app/SpringBoard
+  0:59.83   2.7 usr/libexec/logd
+  0:31.52   1.0 usr/libexec/mobileassetd
+73
+CPU usage: 18.77% user, 81.22% sys, 0.0% idle 
+PhysMem: 14G used (2114M wired, 638M compressor), 43M unused.
+[exit 0 after 7 s]

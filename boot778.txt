@@ -1,0 +1,8 @@
+runtime: 
+device: 
+boot rc 127 after 1 s
+/tmp/simboot.sh: line 12: /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl: No such file or directory
+boot rc 127 after 0 s
+/tmp/simboot.sh: line 12: /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl: No such file or directory
+boot rc 127 after 0 s
+/tmp/simboot.sh: line 12: /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl: No such file or directory

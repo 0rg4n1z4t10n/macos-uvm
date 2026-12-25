@@ -1,0 +1,17 @@
+com.apple.SafariHistoryServiceAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/layers/build/base.jobs/root/System/Library/LaunchAgents/com.apple.SafariHistoryServiceAgent.plist'
+com.apple.SafariLaunchAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/layers/build/base.jobs/root/System/Library/LaunchAgents/com.apple.SafariLaunchAgent.plist'
+com.apple.SafariNotificationAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/layers/build/base.jobs/root/System/Library/LaunchAgents/com.apple.SafariNotificationAgent.plist'
+com.apple.webkit.webpushd.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/layers/build/base.jobs/root/System/Library/LaunchAgents/com.apple.webkit.webpushd.plist'
+demand: 135 jobs wait to be asked, 13 taken out
+disks/uvmxcode-bd17068fc803 in 29 s: {"volume": "7B7E7C92-CD12-84D8-81C3-239E3310E4EC", "disk": 11209420800, "files": 66118, "folders": 17654, "links": 8494, "hostBytes": 10986099133, "ownBytes": 30772087, "changed": [], "leftOut": {"private": 0, "names": 0}}
+disks/uvmbuild-a7367b51ce4c in 1 s: {"volume": "A8DFD02F-30CA-8BC9-864A-871EFEB45AF2", "disk": 96555008, "files": 1229, "folders": 988, "links": 74, "hostBytes": 90452774, "ownBytes": 667676, "changed": [], "leftOut": {"private": 0, "names": 1}}
+disks/uvmsim-acf988755ef5 in 1 s: {"volume": "B836973F-87CA-80F2-9630-3C78832211CA", "disk": 4007550976, "files": 9, "folders": 4, "links": 0, "hostBytes": 4005296772, "ownBytes": 154112, "changed": [], "leftOut": {"private": 0, "names": 0}}
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+disks/base-13151edfd300 in 18 s: {"volume": "1E337C6B-74A7-82EC-8062-1AB25C54D9B6", "disk": 7368855552, "files": 53063, "folders": 15013, "links": 6431, "hostBytes": 7127778720, "ownBytes": 49722866, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}
+BASE=disks/base-13151edfd300
+DISKS=disks/uvmxcode-bd17068fc803/disk.map:ro\ disks/uvmbuild-a7367b51ce4c/disk.map:ro\ disks/uvmsim-acf988755ef5/disk.map:ro\ /dev/rdisk6:ro
+WORK=disks/uvmwork.img
+MEM=6G
+CPUS=4
+RUN=''

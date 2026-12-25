@@ -1,0 +1,102 @@
+== 788
+[2026-12-25 12:38:17 +0000] Status=4, isTerminal=NO, Elapsed=31:02.
+	Waiting on System App
+== CoreSimulatorBridge 2132
+    92 Thread_9149   DispatchQueue_1: com.apple.main-thread  (serial)
+    92 ???  (in CoreSimulatorBridge) 
+    92 -[NSRunLoop(NSRunLoop) run]  (in Foundation) 
+    92 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) 
+    92 CFRunLoopRunSpecific  (in CoreFoundation) 
+    92 __CFRunLoopRun  (in CoreFoundation) 
+    92 __CFRunLoopServiceMachPort  (in CoreFoundation) 
+    74 Thread_9154   DispatchQueue_1164: com.apple.dmxpcservice.reply.com.apple.datamigrator  (serial)
+    74 _xpc_connection_call_reply_async  (in libxpc.dylib) 
+    74 _xpc_connection_reply_callout  (in libxpc.dylib) 
+    70 __39-[DMConnection migrationPluginResults:]_block_invoke  (in DataMigration) 
+    70 +[NSKeyedUnarchiver unarchivedObjectOfClass:fromData:error:]  (in Foundation) 
+    70 +[NSKeyedUnarchiver unarchivedObjectOfClasses:fromData:error:]  (in Foundation) 
+    70 -[NSCoder decodeTopLevelObjectOfClasses:forKey:error:]  (in Foundation) 
+    70 -[NSCoder __tryDecodeObjectForKey:error:decodeBlock:]  (in Foundation) 
+    70 -[NSKeyedUnarchiver decodeObjectOfClasses:forKey:]  (in Foundation) 
+    70 -[NSKeyedUnarchiver decodeObjectForKey:]  (in Foundation) 
+    70 _decodeObject  (in Foundation) 
+    70 _decodeObjectBinary  (in Foundation) 
+    70 -[NSDictionary(NSDictionary) initWithCoder:]  (in Foundation) 
+    70 -[NSKeyedUnarchiver _decodeArrayOfObjectsForKey:]  (in Foundation) 
+    70 _decodeObjectBinary  (in Foundation) 
+    38 -[NSKeyedUnarchiver _validatePropertyListClass:forKey:]  (in Foundation) 
+    38 -[NSCoder _warnAboutPlistType:forKey:missingInAllowedClasses:]  (in Foundation) 
+    13 _xpc_pipe_simpleroutine  (in libxpc.dylib) 
+    13 _xpc_send_serializer  (in libxpc.dylib) 
+    13 _xpc_pipe_mach_msg  (in libxpc.dylib) 
+    11 _xpc_pipe_simpleroutine  (in libxpc.dylib) 
+    11 _xpc_send_serializer  (in libxpc.dylib) 
+    11 _xpc_pipe_mach_msg  (in libxpc.dylib) 
+    5 _xpc_pipe_simpleroutine  (in libxpc.dylib) 
+    5 -[OS_xpc_object dealloc]  (in libxpc.dylib) 
+    5 _xpc_serializer_dispose  (in libxpc.dylib) 
+    2 _NS_os_log_callback  (in Foundation) 
+    2 -[NSSet descriptionWithLocale:indent:]  (in CoreFoundation) 
+    2 -[NSString _stringRepresentation]  (in Foundation) 
+    2 -[NSString quotedStringRepresentation]  (in Foundation) 
+    2 __CFSafelyReallocateWithAllocatorImpl  (in CoreFoundation) 
+    32 -[NSKeyedUnarchiver _validatePropertyListClass:forKey:]  (in Foundation) 
+-- 123 s: 
+ 55.7   0:02.16 xpcproxy_sim com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtensi
+ 55.5   0:11.08 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Shortcuts.
+ 48.0   0:07.05 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Health.app
+ 34.8   1:19.40 CoreSimulatorBridge
+-- 243 s: 
+ 31.6   0:04.36 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServ
+ 31.3   6:54.21 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 31.3   5:59.01 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServ
+ 22.6   0:01.67 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Health.app
+-- 363 s: 2026-12-25 12:44:57.510872+0000 Probe[2781:12967] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_l
+ 14.2   0:05.15 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd_helper
+ 13.9   0:00.84 xpcproxy_sim com.apple.datamigrator
+ 12.3   0:02.86 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+ 11.7   0:51.54 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/nsurlsessio
+test: rc 0 after 457 s
+2026-12-25 12:44:40.132614+0000 Probe[2781:12966] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was inv
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' started.
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' passed (0.079 seconds).
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' started.
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' passed (0.007 seconds).
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' started.
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' passed (0.368 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.454 (0.457) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.454 (0.589) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.454 (0.606) seconds
+◇ Test run started.
+​✔ Test label(count:expected:) passed after 0.085 seconds.
+✔ Test run with 1 test passed after 0.143 seconds.
+** TEST EXECUTE SUCCEEDED **
+-- 124 s: 
+ 52.2   0:01.79 xpcproxy_sim com.apple.PassbookStub.PassbookWidgets.B3E52CED-DBBA-4A55-9C8
+ 28.2   0:10.09 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/MobileSafa
+ 27.4   0:05.74 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Extensio
+ 25.5   8:24.12 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+-- 240 s: 2026-12-25 12:50:22.593901+0000 ProbeUITests-Runner[2994:14720] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: c
+ 43.3   8:55.52 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 31.8   0:32.46 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/PosterBoar
+ 30.3   6:40.26 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServ
+ 27.4   0:01.96 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+uitest: rc 65 after 305 s
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.25_04-46-57--0800.xcresult
+** TEST EXECUTE FAILED **
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.25_04-46-57--0800.xcresult
+
+2026-12-25 12:51:38.773 xcodebuild[2892:13611] [MT] IDETestOperationsObserverDebug: 280.759 elapsed -- Testing started completed.
+2026-12-25 12:51:38.774 xcodebuild[2892:13611] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 12:51:38.774 xcodebuild[2892:13611] [MT] IDETestOperationsObserverDebug: 280.759 sec, +280.759 sec -- end
+
+Test session results, code coverage, and logs:
+	/Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.25_04-46-57--0800.xcresult
+
+Testing failed:
+	ProbeUITests-Runner (2994) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out waiting for AX loaded notification))
+
+** TEST EXECUTE FAILED **
+
+Testing started
+[exit 0 after 947 s]

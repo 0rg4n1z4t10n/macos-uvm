@@ -1,0 +1,9 @@
+== 733
+ios in 39 s: {"volume": "1F9C8550-38B2-846E-B811-1848D90AC710", "disk": 21351006208, "files": 467601, "folders": 182771, "links": 308, "hostBytes": 19699274038, "ownBytes": 205826362, "changed": [], "leftOut": {"private": 0, "names": 0}}
+VM ready at 4.40 s, first command done at 4.60 s
+set up in 20 s
+su: failed to establish credentials.
+VM ready at 4.20 s, first command done at 4.32 s
+set up in 50 s
+su: failed to establish credentials.
+[exit 1 after 187 s]

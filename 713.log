@@ -1,0 +1,12 @@
+== 713
+-rw-r--r--  1 root  wheel   130 Dec 25 07:21 /tmp/backboardd.err
+-rw-r--r--  1 root  wheel   169 Dec 25 07:01 /tmp/bs.txt
+-rw-r--r--  1 root  wheel  9320 Dec 25 07:21 /tmp/profile.txt
+-rw-r--r--  1 root  wheel   130 Dec 25 07:21 /tmp/SpringBoard.err
+Sampling process 432 for 1 second with 1 millisecond of run time between samples
+Invalid connection: com.apple.coresymbolicationd
+sed: /tmp/SpringBoard.txt: No such file or directory
+Sampling process 449 for 1 second with 1 millisecond of run time between samples
+Invalid connection: com.apple.coresymbolicationd
+sed: /tmp/backboardd.txt: No such file or directory
+[exit 143 after 34 s]

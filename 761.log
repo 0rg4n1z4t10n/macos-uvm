@@ -1,0 +1,25 @@
+== 761
+Monitoring boot status for uvm-iphone (B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64).
+[2026-12-25 10:52:32 +0000] Status=1, isTerminal=NO, Elapsed=05:26.
+	Waiting on BackBoard
+  time  busy ready disk   faults   zeroed  read-MB  most time since the last line | phase
+   30 s   63%    19    0        0        0        0  xpcproxy_sim com.apple 11, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5, xpcproxy_sim com.a
+   51 s   73%    20    0        0        0        0  SpringBoard 7, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 4 | 
+   73 s   63%    20    0        0        0        0  SpringBoard 9, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5, xpcproxy_sim com.apple 5 | 
+   92 s   75%    17    0        0        0        0  notifyd 5, configd_sim 5, distnoted 5, syslogd 4 | 
+  127 s   57%    15    1        0        0        0  mobiletimerd 6, backboardd 5, configd_sim 3, distnoted 3 | 
+  164 s   51%    17    0        0        0        0  SpringBoard 12, locationd 11, CoreSimulatorBridge 10, sleepd 9 | 
+  189 s   82%    13    0        0        0        0  xpcproxy_sim com.apple 10, CoreSimulatorBridge 10, locationd 10, sleepd 9 | 
+  209 s   70%    13    0        0        0        0  xpcproxy_sim com.apple 10, xpcproxy_sim com.apple 9, SpringBoard 9, locationd 9 | 
+  227 s   73%    11    0        0        0        0  logd_helper 9, diagnosticd 9, CoreSimulatorBridge 7, sleepd 6 | 
+  247 s   62%    10    0        0        0        0  xpcproxy_sim com.apple 10, logd_helper 10, diagnosticd 9, SpringBoard 7 | 
+  270 s   56%    12    0        0        0        0  xpcproxy_sim com.apple 9, logd_helper 8, SpringBoard 7, xpcproxy_sim com.apple 6 | 
+  287 s   81%    10    0        0        0        0  runningboardd 11, cfprefsd 11, SpringBoard 7, logd_helper 5 | 
+CPU usage: 8.85% user, 85.2% sys, 6.11% idle 
+PhysMem: 11G used (2145M wired, 645M compressor), 2785M unused.
+VM: 17T vsize, 5225M framework vsize, 3067(0) swapins, 3195(0) swapouts.
+Disks: 3567238/38G read, 453592/29G written.
+COMMAND          %CPU  MEM    CMPRS
+uvm-vmm-core     258.6 4946M+ 0B   
+kernel_task      12.1  1604K- 0B   
+[exit 0 after 17 s]

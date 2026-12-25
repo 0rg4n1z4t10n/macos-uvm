@@ -1,0 +1,36 @@
+== 707
+part                                      MB   MB kept
+dyld_shared_cache_x86_64h              870.7     844.5
+dyld_shared_cache_x86_64h.01           804.9     710.5
+dyld_shared_cache_x86_64h.02           789.9     523.6
+dyld_shared_cache_x86_64h.03           753.5     416.8
+dyld_shared_cache_x86_64h.04           765.1     357.7
+dyld_shared_cache_x86_64h.05           779.2     384.5
+dyld_shared_cache_x86_64h.06           216.9     197.8
+all                                   4980.4    3435.4  (69%)
+libraries: 1573 of 3258 kept (231 asked for, 1342 through links), 2305.0 MB of their own; 1130.4 MB more are shared tables and other libraries' halves of shared pages
+pages of cut libraries that kept data points to: 352.6 MB of 1897.5, kept as well
+   2459 pages of /System/iOSSupport/System/Library/PrivateFrameworks/NewsUI2.framework/Versions/A/NewsUI2 for /System/iOSSupport/System/Library/PrivateFrameworks/NewsUI2.framework/Versions/A/NewsUI2
+   2019 pages of /System/iOSSupport/System/Library/PrivateFrameworks/NewsFeed.framework/Versions/A/NewsFeed for /System/iOSSupport/System/Library/PrivateFrameworks/NewsFeed.framework/Versions/A/NewsFeed
+   1401 pages of /System/Library/PrivateFrameworks/VideosUI.framework/Versions/A/VideosUI for /System/Library/PrivateFrameworks/VideosUI.framework/Versions/A/VideosUI
+   1189 pages of /System/Library/PrivateFrameworks/AppStoreKit.framework/Versions/A/AppStoreKit for /System/Library/PrivateFrameworks/AppStoreKit.framework/Versions/A/AppStoreKit
+    979 pages of /System/iOSSupport/System/Library/PrivateFrameworks/ChatKit.framework/Versions/A/ChatKit for /System/iOSSupport/System/Library/PrivateFrameworks/ChatKit.framework/Versions/A/ChatKit
+    952 pages of /System/Library/PrivateFrameworks/HomeKitDaemon.framework/Versions/A/HomeKitDaemon for /System/Library/PrivateFrameworks/HomeKitDaemon.framework/Versions/A/HomeKitDaemon
+    904 pages of /System/Library/PrivateFrameworks/GameCenterUI.framework/Versions/A/GameCenterUI for /System/Library/PrivateFrameworks/GameCenterUI.framework/Versions/A/GameCenterUI
+    890 pages of /System/iOSSupport/System/Library/PrivateFrameworks/ConversationKit.framework/Versions/A/ConversationKit for /System/iOSSupport/System/Library/PrivateFrameworks/ConversationKit.framework/Versions/A/ConversationKit
+    882 pages of /System/iOSSupport/System/Library/PrivateFrameworks/VFX.framework/Versions/A/VFX for /System/iOSSupport/System/Library/PrivateFrameworks/VFX.framework/Versions/A/VFX
+    880 pages of /System/Library/PrivateFrameworks/RemindersUICore.framework/Versions/A/RemindersUICore for /System/Library/PrivateFrameworks/RemindersUICore.framework/Versions/A/RemindersUICore
+pointers from shared tables to cut pages, which stay holes: 67789
+programs with a start prepared by Apple: 1965 of 5773 kept
+cut libraries that a kept one names in its strings: 91 (named.tsv)
+links to libraries that aren't in this cache: 4
+asked for, but not in this cache: 6, such as /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Resources/FontInfo_BaseSystem/libXTFontStaticRegistryData.dylib /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreVMClient.mono.dylib /System/Library/PrivateFrameworks/AOSUILite.framework/Versions/A/AOSUILite /usr/lib/libemptyRecovery.dylib libimg4.dylib
+3.2G	/Users/runner/work/macos-uvm/macos-uvm/out/static/slim/dyld
+4.6G	/Users/runner/work/macos-uvm/macos-uvm/out/static/slim/dyld
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+slim in 13 s: {"volume": "A6B021F5-5440-86D1-9ACA-55445923438E", "disk": 7369207808, "files": 53080, "folders": 15013, "links": 6431, "hostBytes": 7128083569, "ownBytes": 49722865, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}
+no answer from the VM
+uvm-vmm 50774: disk.map, system-id d9d4f801296f96b014e11e9fd787b9b3, serial in /Users/runner/work/macos-uvm/macos-uvm/out/vm/serial.log
+no answer from the VM
+uvm-vmm 52703: disk.map, system-id d9d4f801296f96b014e11e9fd787b9b3, serial in /Users/runner/work/macos-uvm/macos-uvm/out/vm/serial.log
+[exit 1 after 485 s]

@@ -1,0 +1,62 @@
+== 709
+ 7:15  up 19 mins, 0 users, load averages: 3.94 5.81 6.03
+Monitoring boot status for uvm-iphone (FB7A1720-B5C2-44F5-AE76-A2F0B88C731B).
+[2026-12-25 07:01:25 +0000] Status=1, isTerminal=NO, Elapsed=00:25.
+	Waiting on BackBoard
+
+==
+  360 s  139%      6        0        0        0  diagnosticd 13, SpringBoard 10, corespeechd 6, iconservicesagent 5 | Waiting on BackBoard
+  377 s   89%      4        0        0        0  SpringBoard 13, diagnosticd 9, NewsToday2 8, iconservicesagent 7 | Waiting on BackBoard
+  394 s   88%     17        0        0        0  diagnosticd 13, SpringBoard 12, NewsToday2 4, backboardd 4 | Waiting on BackBoard
+  410 s   42%      2        0        0        0  diagnosticd 6, NewsToday2 5, backboardd 4, launchd_bootstrap.plis 2 | Waiting on BackBoard
+  425 s   10%      2        0        0        0  diagnosticd 2, diagnosticd 1, nsurlsessiond 1, WidgetRenderer_Default 1 | Waiting on BackBoard
+  440 s   11%      1        0        0        0  backboardd 2, diagnosticd 1, WidgetRenderer_Default 0, diagnosticd 0 | Waiting on BackBoard
+  455 s    6%      1        0        0        0  diagnosticd 1, diagnosticd 0, cloudd 0, WidgetRenderer_Default 0 | Waiting on BackBoard
+  470 s   25%      1        0        0        0  diagnosticd 3, Spotlight 3, SpringBoard 1, backboardd 1 | Waiting on BackBoard
+  486 s    9%      1        0        0        0  Spotlight 2, diagnosticd 1, SpringBoard 1, diagnosticd 0 | Waiting on BackBoard
+  501 s   14%      1        0        0        0  diagnosticd 4, Spotlight 1, SpringBoard 1, diagnosticd 0 | Waiting on BackBoard
+  516 s    4%      1        0        0        0  diagnosticd 1, SpringBoard 1, Spotlight 0, diagnosticd 0 | Waiting on BackBoard
+  531 s    5%      1        0        0        0  SpringBoard 1, diagnosticd 1, backboardd 0, syslogd 0 | Waiting on BackBoard
+  546 s   14%      1        0        0        0  diagnosticd 3, triald 1, diagnosticd 1, SpringBoard 1 | Waiting on BackBoard
+  561 s    3%      1        0        0        0  SpringBoard 1, diagnosticd 1, nsurlsessiond 0, diagnosticd 0 | Waiting on BackBoard
+  576 s    4%      2        0        0        0  diagnosticd 1, SpringBoard 1, cloudd 0, diagnosticd 0 | Waiting on BackBoard
+  592 s    6%      2        0        0        0  remotepairingd 1, diagnosticd 1, SpringBoard 1, launchd.apple 0 | Waiting on BackBoard
+  607 s    5%      1        0        0        0  SpringBoard 1, secinitd 0, trustd 0, syslogd 0 | Waiting on BackBoard
+  623 s    3%      1        0        0        0  SpringBoard 1, accountsd 0, diagnosticd 0, sleep 1 0 | Waiting on BackBoard
+  638 s    1%      2        0        0        0  SpringBoard 1, backboardd 0, syslogd 0, mobileassetd 0 | Waiting on BackBoard
+  654 s   28%      5        0        0        0  navd 7, diagnosticd 4, locationd 2, launchd_bootstrap.plis 2 | Waiting on BackBoard
+  670 s   72%      4        0        0        0  diagnosticd 15, navd 8, locationd 7, launchd_bootstrap.plis 5 | Waiting on BackBoard
+  685 s   66%      5        0        0        0  diagnosticd 15, navd 9, launchd_bootstrap.plis 6, diagnosticd 6 | Waiting on BackBoard
+  701 s   59%      3        0        0        0  diagnosticd 15, navd 9, launchd_bootstrap.plis 7, diagnosticd 5 | Waiting on BackBoard
+  716 s   63%      4        0        0        0  diagnosticd 14, navd 9, launchd_bootstrap.plis 7, diagnosticd 5 | Waiting on BackBoard
+  731 s   64%      5        0        0        0  diagnosticd 14, navd 9, launchd_bootstrap.plis 6, diagnosticd 5 | Waiting on BackBoard
+  747 s   56%      3        0        0        0  diagnosticd 14, navd 9, launchd_bootstrap.plis 6, diagnosticd 5 | Waiting on BackBoard
+  768 s   63%      4        0        0        0  diagnosticd 15, launchd_bootstrap.plis 13, navd 9, SpringBoard 6 | Waiting on BackBoard
+  784 s   70%      4        0        0        0  launchd_bootstrap.plis 14, diagnosticd 14, navd 9, diagnosticd 5 | Waiting on BackBoard
+  799 s   60%      3        0        0        0  diagnosticd 14, navd 9, launchd_bootstrap.plis 7, diagnosticd 5 | Waiting on BackBoard
+  815 s   58%      4        0        0        0  diagnosticd 14, navd 8, launchd_bootstrap.plis 6, diagnosticd 5 | Waiting on BackBoard
+==
+ 86.3   5:06.95  39836 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/d
+ 58.2   1:54.39  64424 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Librar
+ 33.7   2:19.70  19600 launchd_sim /Volumes/uvmwork/root/Library/Developer/CoreSimulator/Devices/FB7A1720-B5C2-44F5-AE76-A2F0B88C731B/data/var/run/lau
+ 30.6   1:46.17   6724 /usr/libexec/diagnosticd
+  5.5   2:11.11 244956 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Librar
+  3.1   0:00.03    992 /bin/bash -c export HOME=/var/root PATH=/usr/bin:/bin:/usr/sbin:/sbin; uptime; tail -8 /tmp/bs.txt; echo ==; tail -30 /tmp/prof
+  2.3   0:02.42   7736 /usr/libexec/configd
+  1.5   0:00.85    912 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+  0.9   0:12.37  21988 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/l
+  0.5   0:32.46   1756 /usr/sbin/syslogd
+  0.2   0:02.69   3616 /usr/sbin/notifyd
+  0.1   0:33.53  94780 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/b
+  0.1   0:18.86   4580 /sbin/launchd.apple
+  0.1   0:09.69   9592 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/noti
+/uvm/disabled.plist
+
+/private/var/tmp:
+com.apple.CallKit.CallDirectory
+com.apple.CoreSimulator.SimDevice.FB7A1720-B5C2-44F5-AE76-A2F0B88C731B
+com.apple.speech.localspeechrecognition
+ls: /var/root/Library/Logs/DiagnosticReports: No such file or directory
+/Library/Logs/DiagnosticReports:
+3
+[exit 0 after 7 s]

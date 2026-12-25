@@ -1,0 +1,16 @@
+== 775
+Monitoring boot status for uvm-iphone (B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64).
+[2026-12-25 11:24:21 +0000] Status=1, isTerminal=NO, Elapsed=04:17.
+	Waiting on BackBoard
+  641 s   52%     4    0        0        0        0  dmd 11, lsd 10, pkd 7, diagnosticd 3 | Waiting on BackBoard
+  656 s   23%     1    1        0        0        0  lsd 8, diagnosticd 4, diagnosticd 1, containermanagerd 1 | Waiting on BackBoard
+  671 s   22%     1    1        0        0        0  lsd 8, diagnosticd 3, containermanagerd 1, diagnosticd 1 | Waiting on BackBoard
+  687 s   23%     2    0        0        0        0  lsd 10, diagnosticd 2, containermanagerd 1, diagnosticd 1 | Waiting on BackBoard
+  704 s   26%     2    0        0        0        0  lsd 10, diagnosticd 4, containermanagerd 1, diagnosticd 1 | Waiting on BackBoard
+  720 s   21%     3    1        0        0        0  lsd 9, diagnosticd 3, containermanagerd 1, diagnosticd 1 | Waiting on BackBoard
+  735 s   25%     2    0        0        0        0  lsd 10, diagnosticd 3, containermanagerd 1, diagnosticd 1 | Waiting on BackBoard
+  751 s   25%     2    0        0        0        0  installd 5, com.apple.MobileInstal 5, lsd 3, diagnosticd 1 | Waiting on BackBoard
+  770 s   79%     9    0        0        0        0  SpringBoard 10, chronod 8, xpcproxy_sim com.apple 6, launchd_bootstrap.plis 5 | Waiting on BackBo
+  798 s   59%    11    0        0        0        0  SpringBoard 12, MacinTalkAUSP 10, deviceaccessd 9, com.apple.datamigrator 7 | Waiting on BackBoar
+uvmctl: timed out
+[exit 124 after 74 s]

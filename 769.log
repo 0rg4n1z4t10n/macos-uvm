@@ -1,0 +1,27 @@
+== 769
+   68083 /uvm/tmp/last.log
+Timestamp               Ty Process[PID:TID]
+2026-12-25 11:14:10.637 Df launchd_sim[257:1ee8] [user/501:] failed lookup: name = com.apple.dmd, requestor = appprotect
+2026-12-25 11:14:10.638 Df GeneralMapsWidget[1361:1c8f] [com.apple.xpc:connection] [0x7ff22ba0ec50] invalidated after a 
+4782 com.apple.MapKit.SnapshotService -> com.apple.geod
+3181 appprotectiond -> com.apple.dmd
+2946 GeneralMapsWidget -> com.apple.navigationService
+4 backboardd -> com.apple.metal.simulator
+2 GeneralMapsWidget -> com.apple.geoanalyticsd
+1 com.apple.MapKit.SnapshotService -> 
+1 chronod -> com.apple.proactive.infoSuggestion.xpc
+1 appprotectiond -> 
+== lines by program
+30557 GeneralMapsWidget
+14364 com.apple.MapKit.SnapshotService
+12728 appprotectiond
+9924 launchd_sim
+161 
+120 nsurlsessiond
+76 chronod
+51 locationd
+29 runningboardd
+12 timed
+12 backboardd
+7 SpringBoard
+[exit 0 after 103 s]

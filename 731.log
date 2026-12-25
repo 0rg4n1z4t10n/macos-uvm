@@ -1,0 +1,22 @@
+== 731
+	Waiting on System App
+[2026-12-25 08:40:40 +0000] Status=4, isTerminal=NO, Elapsed=11:55.
+	Waiting on System App
+2
+  time  busy waiting  faults   zeroed  read-MB  most time since the last line | phase
+   37 s   55%     31        0        0        0  SpringBoard 7, logd 4, replicatord 4, UserEventAgent (System 4 | 
+   56 s  117%     32        0        0        0  SpringBoard 10, sleepd 6, identityservicesd 6, sharingd 6 | 
+   85 s   67%     25        0        0        0  SpringBoard 8, sharingd 4, backboardd 4, UserEventAgent (System 4 | Waiting on Ba
+  144 s   51%     36        0        0        0  SimRenderServer 13, SpringBoard 10, locationd 6, sharingd 5 | Waiting on BackBoar
+  261 s   49%     80        0        0        0  SpringBoard 12, launchd_bootstrap.plis 11, liveactivitiesd 9, backboardd 8 | Reas
+  376 s   90%     99        0        0        0  SpringBoard 43, diagnosticd 28, launchd_bootstrap.plis 25, locationd 20 | Reason:
+  471 s   91%     93        0        0        0  diagnosticd 46, SpringBoard 26, chronod 20, callservicesd 16 | Waiting on System 
+  540 s   90%    105        0        0        0  diagnosticd 51, SpringBoard 15, linkd 9, ShortcutsTopHitsExtens 9 | Waiting on Sy
+  572 s  158%    103        0        0        0  diagnosticd 22, SpringBoard 20, iconservicesagent 12, passd 7 | Waiting on System
+  626 s   51%     87        0        0        0  SpringBoard 20, diagnosticd 18, iconservicesagent 8, passd 7 | Waiting on System 
+  647 s  187%    104        0        0        0  SpringBoard 15, diagnosticd 15, iconservicesagent 14, launchd_bootstrap.plis 12 |
+  672 s   89%     89        0        0        0  SpringBoard 16, diagnosticd 10, backboardd 9, launchd_bootstrap.plis 5 | Waiting 
+  703 s   68%     75        0        0        0  diagnosticd 14, SpringBoard 12, PhotosPosterProvider 6, (CalendarWidgetEx) 5 | Wa
+-rw-rw----  1 root  wheel  6930432 Dec 25 08:19:26 2026 System-com.apple.LaunchServices-6291460-v2.csstore
+-rw-rw----  1 root  wheel  6685724 Dec 25 08:19:25 2026 SystemDataOnly-System-com.apple.LaunchServices-6291460-v2.csstore
+[exit 0 after 7 s]

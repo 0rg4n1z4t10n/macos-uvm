@@ -1,0 +1,11 @@
+== 757
+grep: /tmp/bs.txt: No such file or directory
+cut: /tmp/profile.txt: No such file or directory
+CPU usage: 3.30% user, 71.96% sys, 24.72% idle 
+PhysMem: 9320M used (2150M wired, 659M compressor), 5012M unused.
+VM: 17T vsize, 5225M framework vsize, 3067(0) swapins, 3195(0) swapouts.
+Disks: 3281808/35G read, 432884/29G written.
+COMMAND          %CPU  MEM    CMPRS
+uvm-vmm-core     249.8 4312M+ 0B   
+kernel_task      1.9   476K+  0B   
+[exit 0 after 8 s]

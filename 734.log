@@ -1,0 +1,38 @@
+== 734
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize: 15032385536
+Pages free:                              496923.
+Pages active:                           1113928.
+Pages inactive:                         1019435.
+Pages wired down:                        539682.
+File-backed pages:                      1650608.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+Decompressions:                               0.
+Pageins:                                2023669.
+Pageouts:                                   200.
+Swapins:                                      0.
+Swapouts:                                     0.
+Processes: 500 total, 2 running, 498 sleeping, 1568 threads 
+2026/12/25 09:30:22
+Load Avg: 6.17, 69.01, 58.96 
+CPU usage: 6.73% user, 8.0% sys, 85.26% idle 
+SharedLibs: 978M resident, 121M data, 81M linkedit.
+MemRegions: 25 total, 116K resident, 406M private, 2166M shared.
+PhysMem: 10G used (2106M wired, 0B compressor), 3889M unused.
+VM: 16T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 200795/263M in, 55966/29M out.
+Disks: 635700/14G read, 237484/24G written.
+
+PID    COMMAND          %CPU MEM    CMPRS STATE   
+27853  top              10.2 2400K+ 0B    running 
+411    axassetsd        10.1 6064K+ 0B    sleeping
+171    mobileassetd     5.4  3844K- 0B    sleeping
+23126  uvm-vmm-core     3.5  1720M+ 0B    sleeping
+133    dasd             2.1  3668K  0B    sleeping
+0      kernel_task      1.4  680K-  0B    running 
+960    provjobd33810161 1.3  14M    0B    sleeping
+88     fseventsd        0.7  1984K  0B    sleeping
+usage: vm_stat [[-c count] interval]
+ 9:30  up 13 mins, 1 user, load averages: 6.17 69.01 58.96
+[exit 0 after 249 s]

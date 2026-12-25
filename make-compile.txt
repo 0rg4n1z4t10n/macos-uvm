@@ -1,0 +1,8 @@
+disks/uvmxcode-a72d1126bbb7 in 24 s: {"volume": "8C08A4A8-A828-82C9-B9C8-AC6B1C108DEB", "disk": 11209420800, "files": 66118, "folders": 17654, "links": 8494, "hostBytes": 10986099133, "ownBytes": 30772087, "changed": [], "leftOut": {"private": 0, "names": 0}}
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+disks/base-d070aab18939 in 7 s: {"volume": "B8CA9077-0A2C-869A-B082-DBDA9605648A", "disk": 2193518592, "files": 47447, "folders": 12729, "links": 6246, "hostBytes": 1992039693, "ownBytes": 26990477, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}
+BASE=disks/base-d070aab18939
+DISKS=disks/uvmxcode-a72d1126bbb7/disk.map:ro
+WORK=disks/uvmwork.img
+MEM=4G
+CPUS=4

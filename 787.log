@@ -1,0 +1,29 @@
+== 787
+  427   395   26:53 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl bootstatus B9CA4E5F-A01A-4AC6-A6D7-98
+  447   423   26:52 /usr/libexec/CoreSimulatorBridge
+ 2006     1   01:13 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl bootstatus booted
+447	0	com.apple.CoreSimulator.bridge
+bridge 447
+-- 1
+ 2132   423   00:09 /usr/libexec/CoreSimulatorBridge
+-- 2
+ 2132   423   00:18 /usr/libexec/CoreSimulatorBridge
+[2026-12-25 12:34:28 +0000] Status=4, isTerminal=NO, Elapsed=27:14.
+	Waiting on System App
+-- 3
+ 2132   423   00:26 /usr/libexec/CoreSimulatorBridge
+[2026-12-25 12:34:38 +0000] Status=4, isTerminal=NO, Elapsed=27:23.
+	Waiting on System App
+-- 4
+ 2132   423   00:35 /usr/libexec/CoreSimulatorBridge
+[2026-12-25 12:34:47 +0000] Status=4, isTerminal=NO, Elapsed=27:32.
+	Waiting on System App
+-- 5
+ 2132   423   00:44 /usr/libexec/CoreSimulatorBridge
+[2026-12-25 12:34:55 +0000] Status=4, isTerminal=NO, Elapsed=27:40.
+	Waiting on System App
+-- 6
+ 2132   423   00:53 /usr/libexec/CoreSimulatorBridge
+[2026-12-25 12:35:05 +0000] Status=4, isTerminal=NO, Elapsed=27:50.
+	Waiting on System App
+[exit 0 after 58 s]

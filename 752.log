@@ -1,0 +1,9 @@
+== 752
+iPhone's start 121 s after the VM's
+uvmctl: timed out
+-rw-r--r--  1 runner  staff  141302517 Dec 25 10:29 prof
+     166 log/kprof752-10.txt
+     169 log/kprof752-120.txt
+     165 log/kprof752-60.txt
+     500 total
+[exit 0 after 497 s]

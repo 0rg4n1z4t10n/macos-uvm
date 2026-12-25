@@ -1,0 +1,33 @@
+== 784
+Monitoring boot status for uvm-iphone (B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64).
+[2026-12-25 12:12:08 +0000] Status=1, isTerminal=NO, Elapsed=04:54.
+	Waiting on BackBoard
+ 1006 s   90%     9    0        0        0        0  SpringBoard 7, PosterBoard 7, MauiAUSP 7, MacinTalkAUSP 6 | Waiting on BackBoard
+ 1025 s   71%    10    0        0        0        0  PosterBoard 8, com.apple.SiriTTSServi 6, callservicesd 6, SiriAUSP 4 | Waiting on BackBoard
+ 1048 s   62%    12    0        0        0        0  SpringBoard 7, PosterBoard 6, NewsTag 6, callservicesd 5 | Waiting on BackBoard
+ 1070 s   91%    14    1        0        0        0  SpringBoard 10, localspeechrecognition 8, diagnosticd 6, NewsToday2 5 | Waiting on BackBoard
+ 1086 s  103%    13    0        0        0        0  WidgetRenderer_Default 9, SpringBoard 9, diagnosticd 6, BatteriesWidgetExtensi 4 | Waiting on Bac
+ 1103 s   81%     9    0        0        0        0  SpringBoard 7, MercuryPosterExtension 7, WidgetRenderer_Default 5, diagnosticd 5 | Waiting on Bac
+ 1121 s   72%    11    0        0        0        0  launchd_bootstrap.plis 11, PassbookLockedWidgetsE 5, PhotosReliveWidget 5, CalendarWidgetExtensio
+ 1139 s   74%    12    0        0        0        0  SBRendererService 8, Spotlight 7, PhotosReliveWidget 5, BatteriesAvocadoWidget 5 | Waiting on Bac
+ 1155 s   82%    11    0        0        0        0  Spotlight 7, HealthBalanceWidgetExt 6, GeneralMapsWidget 4, ScreenTimeWidgetExtens 4 | Waiting on
+ 1171 s   60%     9    0        0        0        0  HealthMedicationsWidge 7, PassbookWidgetsExtensi 5, BridgeWidgetExtension 5, NewsToday2 3 | Waiti
+ 1189 s   71%    11    0        0        0        0  ShortcutsWidgetExtensi 8, RemindersWidgetExtensi 7, SafariWidgetExtension 6, BluetoothSettingsApp
+ 1206 s   44%     3    1        0        0        0  PeopleWidget_iOSExtens 6, MusicRecognitionContro 4, AccessibilityControlsE 4, SleepWidgetExtensio
+ 1225 s   64%    12    0        0        0        0  locationd 9, SelectPerson_iOS 8, MirroredWidgetExtensio 8, BarcodeScannerWidgetEx 5 | Waiting on 
+ 1240 s   46%     5    0        0        0        0  PassbookWidgetsExtensi 6, HealthMentalHealthWidg 5, HealthCycleTrackingWid 4, diagnosticd 2 | Wai
+ 1255 s   23%     1    0        0        0        0  SleepWidgetExtension 5, BarcodeScannerWidgetEx 5, HealthCycleTrackingWid 2, launchd_bootstrap.pli
+ 1270 s    0%     1    0        0        0        0  SpringBoard 0, syslogd 0, mobileassetd 0, launchservicesd 0 | Waiting on BackBoard
+ 1285 s    0%     1    0        0        0        0  SpringBoard 0, syslogd 0, simboot.sh 0, ps axo pid=,stat=,time 0 | Waiting on BackBoard
+ 1300 s    1%     1    0        0        0        0  SpringBoard 0, syslogd 0, simboot.sh 0, sleep 1 0 | Waiting on BackBoard
+ 1315 s    8%     1    0        0        0        0  SpringBoard 3, syslogd 1, backboardd 0, diagnosticd 0 | Waiting on BackBoard
+ 1330 s    0%     1    0        0        0        0  SpringBoard 0, syslogd 0, simboot.sh 0, launchd.apple 0 | Waiting on BackBoard
+ 1346 s    1%     1    0        0        0        0  SpringBoard 0, diagnosticd 0, nsurlsessiond 0, syslogd 0 | Waiting on BackBoard
+ 1361 s    1%     1    0        0        0        0  SpringBoard 0, diagnosticd 0, nsurlsessiond 0, syslogd 0 | Waiting on BackBoard
+CPU usage: 6.13% user, 21.80% sys, 72.5% idle 
+PhysMem: 14G used (2109M wired, 518M compressor), 62M unused.
+VM: 17T vsize, 5225M framework vsize, 3067(0) swapins, 3195(0) swapouts.
+Disks: 5715380/53G read, 690619/33G written.
+COMMAND          %CPU MEM    CMPRS
+uvm-vmm-core     34.6 9097M  0B   
+[exit 0 after 7 s]

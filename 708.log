@@ -1,0 +1,77 @@
+== 708
+== compile
+compile made in 52 s
+VM ready at 4.47 s, first command done at 4.63 s
+hello from Swift
+hello from C
+-rw-r--r--  1 root  staff  6904 Dec 25 06:33 u.o
+compile: passed
+== build
+build made in 14 s
+VM ready at 4.77 s, first command done at 4.94 s
+ready in 60 s
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+-- 124 s:     /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool /Volumes/uvmwork/app/Probe/Assets.xcassets --compile /uvm/work/dd/Build/Intermediates.noindex/
+Dec 25 06:34:02 localhost kernel[0]: [   10.739383]: [System Event] [10739383690] [INFO] [Subsystem: launchd] [Event: xpcroleaccountd] Skipping boot-task
+ 54.1   0:14.64 swift-frontend -frontend -c /Volumes/uvmwork/app/Probe/ProbeApp.swift /Vol
+ 49.2   0:15.59 ibtoold --sending-client-environment
+ 35.5   2:31.87 iOS 18.5.simruntime/Contents/Resources/update_dyld_sim_shared_cache -cache
+ 21.0   0:00.15 sort -rn
+-- 244 s:     /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool /Volumes/uvmwork/app/Probe/Assets.xcassets --compile /uvm/work/dd/Build/Intermediates.noindex/
+Dec 25 06:34:02 localhost kernel[0]: [   10.739383]: [System Event] [10739383690] [INFO] [Subsystem: launchd] [Event: xpcroleaccountd] Skipping boot-task
+ 19.1   0:01.43 bash /Volumes/uvmbuild/guest/app.sh device
+ 18.6   0:00.07 ps axo %cpu,time,command
+ 15.1   3:26.15 iOS 18.5.simruntime/Contents/Resources/update_dyld_sim_shared_cache -cache
+ 10.2   0:11.05 AssetCatalogSimulatorAgent --hostToRemoteFIFO /var/folders/zz/zyxvpxvq6csf
+-- 363 s:     /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool /Volumes/uvmwork/app/Probe/Assets.xcassets --compile /uvm/work/dd/Build/Intermediates.noindex/
+Dec 25 06:34:02 localhost kernel[0]: [   10.739383]: [System Event] [10739383690] [INFO] [Subsystem: launchd] [Event: xpcroleaccountd] Skipping boot-task
+ 54.7   0:00.18 sed -E s|/[^ ]*/||
+ 42.9   0:00.18 ps axo %cpu,time,command
+ 39.6   1:03.55 AssetCatalogSimulatorAgent --hostToRemoteFIFO /var/folders/zz/zyxvpxvq6csf
+ 39.1   0:00.13 head -4
+device: rc 0 after 415 s
+** BUILD SUCCEEDED **
+build: passed
+== simulator
+simulator made in 669 s
+VM ready at 5.23 s, first command done at 5.44 s
+ready in 44 s
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+-- 123 s:     
+ 87.5   0:03.67 swift-frontend -frontend -emit-module -experimental-skip-non-inlinable-fun
+ 77.9   0:03.76 swift-frontend -frontend -emit-module -experimental-skip-non-inlinable-fun
+ 11.3   0:00.59 bash /Volumes/uvmbuild/guest/app.sh sim
+  2.4   0:00.01 sed -E s|/[^ ]*/||
+sim: rc 0 after 144 s
+** TEST BUILD SUCCEEDED **
+uvmctl: timed out
+boot rc 0 after 8 s
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+-- 122 s: 
+ 96.0   2:23.97 lldb --batch -p 449 -o bt all -o detach
+ 85.3   2:08.76 lldb --batch -p 432 -o bt all -o detach
+ 34.3   0:00.36 head -4
+ 20.8   1:11.79 xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/wo
+-- 243 s: 
+ 97.0  12:17.96 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 66.2   6:35.35 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+ 45.7   5:42.04 launchd_sim launchd_bootstrap.plist
+ 37.0   4:45.06 diagnosticd
+/Volumes/uvmbuild/guest/app.sh: line 22:  2213 Terminated: 15          "${x[@]}" > "/uvm/work/$1.log" 2>&1
+test: rc 143 after 269 s
+** BUILD INTERRUPTED **
+Command line invocation:
+    /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -destination "platform=iOS Simulator,id=FB7A1720-B5C2-44
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+** BUILD INTERRUPTED **
+Dec 25 06:56:34 Mac diskarbitrationd[154]: [default] unable to probe /dev/disk2s1 (status code 0xFFFFFFFC).
+Dec 25 06:56:34 Mac diskarbitrationd[154]: [default] unable to probe /dev/disk0s1 (status code 0xFFFFFFFC).
+Dec 25 06:56:34 Mac diskarbitrationd[154]: [default] unable to probe /dev/disk5s1 (status code 0xFFFFFFFC).
+Dec 25 06:56:36 Mac diskarbitrationd[154]: [default] unable to mount /dev/disk3s1 (status code 0x00000001).
+Dec 25 07:25:16 Mac kernel[0]: [ 1763.116161]: AMFI: [non-fatal] unable to accelerate context: com.apple.testmanagerd | 245
+simulator: FAILED
+[exit 1 after 3357 s]

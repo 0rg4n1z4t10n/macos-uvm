@@ -1,0 +1,61 @@
+== 771
+VM ready at 12.22 s, first command done at 13.01 s
+set up in 47 s
+     242
+uvmctl: timed out
+boot rc 0 after 39 s
+    uvm-iphone (B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64) (Booted) 
+uvmctl: cannot read /uvm/tmp/shot.png: No such file or directory
+-- 124 s: 
+grep: /var/log/system.log: Permission denied
+ 61.2   0:07.86 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Health.app
+ 57.3   0:00.26 ps axo %cpu,time,command
+ 37.3   0:00.24 sed -E s|/[^ ]*/||
+ 32.1   2:23.33 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+-- 242 s: ExecuteExternalTool /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Volumes/uvmdev/app/Probe/
+grep: /var/log/system.log: Permission denied
+ 27.2   0:10.45 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/locationd
+ 18.9   0:00.13 ps axo %cpu,time,command
+ 15.9   0:05.29 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Passbook.a
+ 15.9   0:04.37 ibtoold --sending-client-environment
+-- 360 s:     /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/ibtool --errors --warnings --notices --module Probe --output-partial-info-plist /uvm/work/dd/Build/In
+grep: /var/log/system.log: Permission denied
+ 33.9   2:32.32 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 23.2   0:22.37 ibtoold --sending-client-environment
+ 15.0   0:05.52 AssetCatalogSimulatorAgent --hostToRemoteFIFO /var/folders/zz/zyxvpxvq6csf
+ 13.3   0:43.71 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/runningboar
+-- 484 s:     /Volumes/uvmxcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios17.0-simulat
+grep: /var/log/system.log: Permission denied
+ 60.1   0:05.14 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+ 55.0   0:02.53 (ld)
+  7.7   1:12.13 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
+  7.0   0:32.46 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/nsurlsessio
+=== xcodebuild 1221: 08:08   0:32.16 xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -destination platform=iOS Simulator,id=B9CA4E5F-A
+Call graph:
+
+Total number in stack (recursive counted multiple, when >=5):
+tail: /uvm/work/uitest.log: No such file or directory
+/Users/runner/Library/Logs/CoreSimulator/D5443EAA-B7A5-4244-B00E-AA4E708951D8/:
+CrashReporter
+
+/Users/runner/Library/Logs/CoreSimulator/B9CA4E5F-A01A-4AC6-A6D7-98C33E3E2E64/:
+system.log
+MobileInstallation
+asl
+CrashReporter
+sim: rc 0 after 532 s
+** TEST BUILD SUCCEEDED **
+-- 123 s: 
+grep: /var/log/system.log: Permission denied
+ 87.7   0:07.18 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Health.app
+ 82.8   0:03.89 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/BarcodeSca
+ 29.2   0:01.81 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/MobileSafa
+ 17.9   3:02.14 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+-- 240 s: 
+grep: /var/log/system.log: Permission denied
+ 45.3   0:20.60 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/PassbookSt
+ 37.9   0:22.25 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Passbook.a
+ 17.7   0:31.57 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Health.app
+ 17.6   0:17.09 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/SleepWidge
+uvmctl: the guest stopped answering: cannot connect to /Users/runner/work/macos-uvm/macos-uvm/out/vm/vsock/connect: Connection refused
+[exit 143 after 2016 s]

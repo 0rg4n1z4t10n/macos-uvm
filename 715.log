@@ -1,0 +1,54 @@
+== 715
+uvmctl: timed out
+* thread #1, queue = 'com.apple.main-thread', stop reason = signal SIGSTOP
+    frame #0: libsystem_kernel.dylib`mach_msg2_trap + 10
+* thread #1, queue = 'com.apple.main-thread', stop reason = signal SIGSTOP
+  * frame #0: libsystem_kernel.dylib`mach_msg2_trap + 10
+    frame #1: libsystem_kernel.dylib`mach_msg2_internal + 83
+    frame #2: libsystem_kernel.dylib`mach_msg_overwrite + 574
+    frame #3: libsystem_kernel.dylib`mach_msg + 19
+    frame #4: CoreFoundation`__CFRunLoopServiceMachPort + 145
+    frame #5: CoreFoundation`__CFRunLoopRun + 1430
+    frame #6: CoreFoundation`CFRunLoopRunSpecific + 536
+    frame #7: coreaudiod`main + 5184
+    frame #8: dyld`start + 3056
+  thread #2, name = 'HAL Async Logger'
+    frame #0: libsystem_kernel.dylib`semaphore_wait_trap + 10
+    frame #1: CoreAudio`ca::mach::semaphore::wait() + 16
+    frame #2: CoreAudio`ca::concurrent::details::worker_thread::run(ca::thread::attributes) + 400
+    frame #3: CoreAudio`void* std::__1::__thread_proxy[abi:ne190102]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<st
+    frame #4: libsystem_pthread.dylib`_pthread_start + 115
+    frame #5: libsystem_pthread.dylib`thread_start + 15
+  thread #3, name = 'caulk.messenger.shared:17'
+    frame #0: libsystem_kernel.dylib`semaphore_wait_trap + 10
+    frame #1: caulk`caulk::semaphore::timed_wait(double) + 158
+    frame #2: caulk`caulk::concurrent::details::worker_thread::run() + 30
+    frame #3: caulk`void* caulk::thread_proxy<std::__1::tuple<caulk::thread::attributes, void (caulk::concurrent::details::worker_thread::*)(), std::__1::tuple<
+    frame #4: libsystem_pthread.dylib`_pthread_start + 115
+    frame #5: libsystem_pthread.dylib`thread_start + 15
+  thread #4, name = 'caulk.messenger.shared:high'
+    frame #0: libsystem_kernel.dylib`semaphore_wait_trap + 10
+    frame #1: caulk`caulk::semaphore::timed_wait(double) + 158
+    frame #2: caulk`caulk::concurrent::details::worker_thread::run() + 30
+    frame #3: caulk`void* caulk::thread_proxy<std::__1::tuple<caulk::thread::attributes, void (caulk::concurrent::details::worker_thread::*)(), std::__1::tuple<
+    frame #4: libsystem_pthread.dylib`_pthread_start + 115
+    frame #5: libsystem_pthread.dylib`thread_start + 15
+  thread #5, name = 'caulk.messenger.shared:21'
+    frame #0: libsystem_kernel.dylib`semaphore_wait_trap + 10
+    frame #1: caulk`caulk::semaphore::timed_wait(double) + 158
+    frame #2: caulk`caulk::concurrent::details::worker_thread::run() + 30
+    frame #3: caulk`void* caulk::thread_proxy<std::__1::tuple<caulk::thread::attributes, void (caulk::concurrent::details::worker_thread::*)(), std::__1::tuple<
+    frame #4: libsystem_pthread.dylib`_pthread_start + 115
+    frame #5: libsystem_pthread.dylib`thread_start + 15
+  thread #6, name = 'caulk::deferred_logger'
+    frame #0: libsystem_kernel.dylib`semaphore_wait_trap + 10
+    frame #1: caulk`caulk::semaphore::timed_wait(double) + 158
+    frame #2: caulk`caulk::concurrent::details::worker_thread::run() + 30
+    frame #3: caulk`void* caulk::thread_proxy<std::__1::tuple<caulk::thread::attributes, void (caulk::concurrent::details::worker_thread::*)(), std::__1::tuple<
+    frame #4: libsystem_pthread.dylib`_pthread_start + 115
+    frame #5: libsystem_pthread.dylib`thread_start + 15
+  thread #7
+    frame #0: libsystem_kernel.dylib`__workq_kernreturn + 10
+    frame #1: libsystem_pthread.dylib`_pthread_wqthread + 387
+    frame #2: libsystem_pthread.dylib`start_wqthread + 15
+[exit 0 after 118 s]

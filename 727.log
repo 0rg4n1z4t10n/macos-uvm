@@ -1,0 +1,16 @@
+== 727
+drwxr-xr-x  5 root  wheel      160 Dec 25 06:16:02 2026 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.MyOK9HLksg/root/Library/Developer/CoreSimulator/Devices/600FCE2F-8545-4502-8E09-B11D8B36A605/data/var/db/lsd
+-rw-rw----  1 root  wheel  7327744 Dec 25 06:10:14 2026 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.MyOK9HLksg/root/Library/Developer/CoreSimulator/Devices/600FCE2F-8545-4502-8E09-B11D8B36A605/data/var/db/lsd/com.apple.LaunchServices-6291460-v2.csstore
+-rw-r--r--  1 root  wheel      264 Dec 25 06:08:53 2026 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.MyOK9HLksg/root/Library/Developer/CoreSimulator/Devices/600FCE2F-8545-4502-8E09-B11D8B36A605/data/var/db/lsd/com.apple.LaunchServicesAppProtectionStore.plist
+-rw-rw----  1 root  wheel  7089000 Dec 25 06:10:12 2026 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.MyOK9HLksg/root/Library/Developer/CoreSimulator/Devices/600FCE2F-8545-4502-8E09-B11D8B36A605/data/var/db/lsd/SystemDataOnly-com.apple.LaunchServices-6291460-v2.csstore
+drwxr-xr-x  5 runner  staff      160 Dec 25 06:16:02 2026 /Users/runner/Library/Developer/CoreSimulator/Devices/600FCE2F-8545-4502-8E09-B11D8B36A605/data/var/db/lsd
+-rw-rw----  1 runner  staff  7327744 Dec 25 06:10:14 2026 /Users/runner/Library/Developer/CoreSimulator/Devices/600FCE2F-8545-4502-8E09-B11D8B36A605/data/var/db/lsd/com.apple.LaunchServices-6291460-v2.csstore
+-rw-r--r--  1 runner  staff      264 Dec 25 06:08:53 2026 /Users/runner/Library/Developer/CoreSimulator/Devices/600FCE2F-8545-4502-8E09-B11D8B36A605/data/var/db/lsd/com.apple.LaunchServicesAppProtectionStore.plist
+-rw-rw----  1 runner  staff  7089000 Dec 25 06:10:12 2026 /Users/runner/Library/Developer/CoreSimulator/Devices/600FCE2F-8545-4502-8E09-B11D8B36A605/data/var/db/lsd/SystemDataOnly-com.apple.LaunchServices-6291460-v2.csstore
+-rw-rw----  1 runner  staff  7327744 Dec 25 06:10:14 2026 /Users/runner/Library/Developer/CoreSimulator/Devices/600FCE2F-8545-4502-8E09-B11D8B36A605/data/var/db/lsd/com.apple.LaunchServices-6291460-v2.csstore
+-rw-rw----  1 runner  staff  7089000 Dec 25 06:10:12 2026 /Users/runner/Library/Developer/CoreSimulator/Devices/600FCE2F-8545-4502-8E09-B11D8B36A605/data/var/db/lsd/SystemDataOnly-com.apple.LaunchServices-6291460-v2.csstore
+/private/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/0/com.apple.LaunchServices.dv/SystemDataOnly-com.apple.LaunchServices-6291460-v2.csstore
+/private/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/0/com.apple.LaunchServices.dv/com.apple.LaunchServices-6291460-v2.csstore
+/private/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/0/com.apple.LaunchServices.dv/SystemDataOnly-com.apple.LaunchServices-6291460-v2.csstore
+/private/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/0/com.apple.LaunchServices.dv/com.apple.LaunchServices-6291460-v2.csstore
+[exit 0 after 28 s]
