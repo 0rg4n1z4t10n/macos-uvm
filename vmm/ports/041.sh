@@ -25,4 +25,12 @@ for mode in "T_NONE=1" "T_CACHE=1000" "T_CACHE=60000" "T_NOT=,20,30," "T_NOT=,22
   asked copied "cd $T; time cp -R a b"; asked listed "cd $T; time ls -l b > /dev/null"
   ok same "$(guest $k "cd $T; cat b/* | md5; rm -rf b n; ls")" "$(cat $h/a/* | md5)
 a"
+  echo one > $h/c; guest $k "cat $T/c; ls -l $T/c" > /dev/null; echo another > $h/c; ok changed "$(guest $k "cat $T/c; ls -l $T/c | awk '{print \$5}'")" "another
+8"; echo third > $h/c.new; mv $h/c.new $h/c; ok replaced "$(guest $k "cat $T/c")" third
+  guest $k "exec 5< $T/c; cat <&5; sleep 1; cat <&5" > open.txt & p=$!; sleep 0.4; echo more >> $h/c; wait $p; ok "open and longer" "$(cat open.txt)" "third
+more"
+  guest $k "echo own > $T/c; cat $T/c; echo own2 >> $T/c; cat $T/c; ls -l $T/c | awk '{print \$5}'" > own.txt; ok own "$(cat own.txt)" "own
+own
+own2
+9"
   "$B/direct-boot.sh" --stop vm-z$n > /dev/null 2>&1; gone; unset T_NOT T_CACHE; done
