@@ -1,0 +1,143 @@
+From 44e5d0ddc5c779f5efd19de7301688f3fc36e476 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 06:39:23 +0000
+Subject: [PATCH] virtio: the register offset that macOS 13 to 15's drivers
+ take with plain MSI
+
+14.0 and 15.0 stopped in AppleVirtIOBlockStorageDevice::start with a division by zero.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vmm/hv/src/include/xhyve/virtio.h   |  2 ++
+ vmm/hv/src/lib/pci_virtio_console.c |  1 +
+ vmm/hv/src/lib/virtio.c             | 26 ++++++++++++++++++--------
+ vmm/hv/tests/test_block.c           | 23 +++++++++++++++++++++++
+ 4 files changed, 44 insertions(+), 8 deletions(-)
+
+diff --git a/vmm/hv/src/include/xhyve/virtio.h b/vmm/hv/src/include/xhyve/virtio.h
+index 6334e43e..3871eeb3 100644
+--- a/vmm/hv/src/include/xhyve/virtio.h
++++ b/vmm/hv/src/include/xhyve/virtio.h
+@@ -330,6 +330,7 @@ struct vqueue_info;
+ #define	VIRTIO_USE_MSIX		0x01
+ #define	VIRTIO_EVENT_IDX	0x02	/* use the event-index values */
+ #define	VIRTIO_BROKED		0x08	/* ??? */
++#define	VIRTIO_CFG_AT_20	0x10	/* drivers may read the 4 bytes at 24 first, vi_config_at() */
+ 
+ struct virtio_softc {
+ 	struct virtio_consts *vs_vc; /* constants (see below) */
+@@ -342,6 +343,7 @@ struct virtio_softc {
+ 	uint8_t vs_status; /* value from last status write */
+ 	uint8_t vs_isr; /* ISR flags, if not MSI-X */
+ 	uint16_t vs_msix_cfg_idx; /* MSI-X vector for config event */
++	uint8_t vs_cfg_at; /* where the driver looks for the device's own registers, 0 before its first read */
+ };
+ 
+ #define	VS_LOCK(vs) \
+diff --git a/vmm/hv/src/lib/pci_virtio_console.c b/vmm/hv/src/lib/pci_virtio_console.c
+index 45d471c8..09009073 100644
+--- a/vmm/hv/src/lib/pci_virtio_console.c
++++ b/vmm/hv/src/lib/pci_virtio_console.c
+@@ -865,6 +865,7 @@ pci_vtcon_init(struct pci_devinst *pi, char *opts)
+ 	if (vi_intr_init(&sc->vsc_vs, 1, 0))
+ 		return (1);
+ 	vi_set_io_bar(&sc->vsc_vs, 0);
++	sc->vsc_vs.vs_flags |= VIRTIO_CFG_AT_20;
+ 
+ 	if (pipe(pipefds) < 0)
+ 		return (1);
+diff --git a/vmm/hv/src/lib/virtio.c b/vmm/hv/src/lib/virtio.c
+index e29989e8..fb8f001b 100644
+--- a/vmm/hv/src/lib/virtio.c
++++ b/vmm/hv/src/lib/virtio.c
+@@ -102,6 +102,22 @@ vi_reset_dev(struct virtio_softc *vs)
+ 		pci_lintr_deassert(vs->vs_pi);
+ 	vs->vs_isr = 0;
+ 	vs->vs_msix_cfg_idx = VIRTIO_MSI_NO_VECTOR;
++	vs->vs_cfg_at = 0;
++}
++
++/*
++ * The device's own registers begin at 24 with MSI-X and at 20 without. The drivers of macOS 14.0 and 15.0 take 24 with plain MSI
++ * too: they read the whole block from there, byte by byte, and divide by a block size of 0. No other driver begins at 24, the
++ * middle of the capacity, the MAC address or the vsock address, so the first read tells. A console's driver may (number of ports).
++ */
++static uint64_t
++vi_config_at(struct virtio_softc *vs, uint64_t offset)
++{
++	if (pci_msix_enabled(vs->vs_pi))
++		return (VTCFG_R_CFG1);
++	if (!vs->vs_cfg_at && offset >= VTCFG_R_CFG0)
++		vs->vs_cfg_at = offset == VTCFG_R_CFG1 && !(vs->vs_flags & VIRTIO_CFG_AT_20) ? VTCFG_R_CFG1 : VTCFG_R_CFG0;
++	return (vs->vs_cfg_at == VTCFG_R_CFG1 ? VTCFG_R_CFG1 : VTCFG_R_CFG0);
+ }
+ 
+ /*
+@@ -675,10 +691,7 @@ vi_pci_read(UNUSED int vcpu, struct pci_devinst *pi, int baridx,
+ 	if (size != 1 && size != 2 && size != 4)
+ 		goto bad;
+ 
+-	if (pci_msix_enabled(pi))
+-		virtio_config_size = VTCFG_R_CFG1;
+-	else
+-		virtio_config_size = VTCFG_R_CFG0;
++	virtio_config_size = vi_config_at(vs, offset);
+ 
+ 	if (offset >= virtio_config_size) {
+ 		/*
+@@ -798,10 +811,7 @@ vi_pci_write(UNUSED int vcpu, struct pci_devinst *pi, int baridx,
+ 	if (size != 1 && size != 2 && size != 4)
+ 		goto bad;
+ 
+-	if (pci_msix_enabled(pi))
+-		virtio_config_size = VTCFG_R_CFG1;
+-	else
+-		virtio_config_size = VTCFG_R_CFG0;
++	virtio_config_size = vs->vs_cfg_at || pci_msix_enabled(pi) ? vi_config_at(vs, offset) : VTCFG_R_CFG0;
+ 
+ 	if (offset >= virtio_config_size) {
+ 		/*
+diff --git a/vmm/hv/tests/test_block.c b/vmm/hv/tests/test_block.c
+index 34c130eb..82065a0a 100644
+--- a/vmm/hv/tests/test_block.c
++++ b/vmm/hv/tests/test_block.c
+@@ -45,6 +45,28 @@ driver_start(enum irq_mode mode)
+ 	vio_write(dev, VTCFG_R_STATUS, 1, 7);
+ }
+ 
++/* macOS 14.0's driver reads the device's registers from 24, as with MSI-X, without having that on. */
++static void
++test_registers(void)
++{
++	static const int at[] = { VTCFG_R_CFG1, VTCFG_R_CFG0, VTCFG_R_CFG1 };
++	uint8_t c[60];
++	uint32_t sectors, block;
++
++	for (int i = 0; i < 3; i++) {
++		vio_write(dev, VTCFG_R_STATUS, 1, 0);
++		vm_irq_mode(dev, IRQ_MSI);
++		for (int n = 0; n < 60; n++)
++			c[n] = (uint8_t)vio_read(dev, at[i] + n, 1);
++		memcpy(&sectors, c, 4);
++		memcpy(&block, c + 20, 4);
++		CHECK(sectors == SECTORS && block == 512);
++	}
++	vio_write(dev, VTCFG_R_STATUS, 1, 0);
++	CHECK(vio_read(dev, VTCFG_R_CFG0 + 20, 4) == 512 && vio_read(dev, VTCFG_R_CFG1, 4) == 0);
++	vio_write(dev, VTCFG_R_STATUS, 1, 0);
++}
++
+ static struct req *
+ new_req(uint32_t max)
+ {
+@@ -372,6 +394,7 @@ main(void)
+ 	RUN(test_blockif());
+ 	dev = vm_add_device(test_pci_de_vblk, image);
+ 	CHECK(dev != NULL && vio_read(dev, VTCFG_R_CFG0, 4) == SECTORS);
++	RUN(test_registers());
+ 	RUN(test_small_requests(IRQ_MSI));
+ 	RUN(test_small_requests(IRQ_INTX));
+ 	RUN(test_small_requests(IRQ_MSIX));
+-- 
+2.43.0
+
