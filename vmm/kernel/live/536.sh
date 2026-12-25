@@ -1,3 +1,5 @@
-# The real guest with 2 MB blocks of memory, made at their first use, or by two threads ahead of it (made; its first start writes the list): start, then 1000 MB for one program (memnow).
-. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-export MEMNOW=1000 AFTER=240; TURN=a turns 1 new+blocks new; TURN=b turns 3 new+blocks+made new new+blocks; grep -h "2 MB page" "$main"/log/vmm-*-[ab]?.txt; wc -l blocks.list; cat log/rows.txt
+# With blocks the first start lost its Mac (536-lost2.log): hv_vm_map refused the first one, and the VMM ended itself with its processors made.
+# Which memory does hv_vm_map take? No processor and no guest here.
+T=$GITHUB_WORKSPACE/vmm/tools
+clang -O2 -o hvmap "$T/hvmap.c" -framework Hypervisor && codesign -f -s - --entitlements "$T/hv.entitlements" hvmap || exit 1
+./hvmap; echo "exit $?"

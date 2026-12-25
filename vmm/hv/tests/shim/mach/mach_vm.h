@@ -1,5 +1,6 @@
 #pragma once
 #include <stdint.h>
+typedef int kern_return_t;
 typedef uint64_t mach_vm_address_t;
 #define VM_FLAGS_FIXED 0
 #define VM_FLAGS_OVERWRITE 0x4000

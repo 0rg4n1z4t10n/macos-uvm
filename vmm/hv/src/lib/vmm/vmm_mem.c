@@ -140,21 +140,28 @@ make_block(struct ram *r, size_t n)
 				xhyve_abort("no memory\n");
 			memcpy(kept, hva, LARGE_PAGE);
 		}
-	if (mach_vm_allocate(mach_task_self(), &at, LARGE_PAGE,
-	    VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE | VM_FLAGS_SUPERPAGE_SIZE_2MB) == KERN_SUCCESS)
-		atomic_fetch_add(&made, 1);
-	else {
-		if (mmap(hva, LARGE_PAGE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON | MAP_FIXED, -1, 0) != hva)
+	for (int large = 1; ; large = 0) {
+		kern_return_t got = KERN_SUCCESS;
+		hv_return_t mapped = HV_SUCCESS;
+
+		if (large)
+			got = mach_vm_allocate(mach_task_self(), &at, LARGE_PAGE, VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE | VM_FLAGS_SUPERPAGE_SIZE_2MB);
+		else if (mmap(hva, LARGE_PAGE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON | MAP_FIXED, -1, 0) != hva)
 			xhyve_abort("guest memory is gone\n");
-		if (atomic_fetch_add(&plain, 1) == 0)
-			fprintf(stderr, "uvm-vmm: the host has no 2 MB page after %u, plain memory instead\n", atomic_load(&made));
+		if (got == KERN_SUCCESS && kept != NULL)
+			memcpy(hva, kept, LARGE_PAGE);
+		if (got == KERN_SUCCESS)
+			mapped = hv_vm_map(hva, r->gpa + r->first + n * LARGE_PAGE, LARGE_PAGE, EVERYTHING);
+		if (got == KERN_SUCCESS && mapped == HV_SUCCESS) {
+			atomic_fetch_add(large ? &made : &plain, 1);
+			break;
+		}
+		if (!large)
+			xhyve_abort("hv_vm_map failed\n");
+		if (atomic_load(&plain) == 0)
+			fprintf(stderr, "uvm-vmm: no 2 MB page after %u (%d, 0x%x), plain memory instead\n", atomic_load(&made), got, (unsigned)mapped);
 	}
-	if (kept != NULL) {
-		memcpy(hva, kept, LARGE_PAGE);
-		free(kept);
-	}
-	if (hv_vm_map(hva, r->gpa + r->first + n * LARGE_PAGE, LARGE_PAGE, EVERYTHING))
-		xhyve_abort("hv_vm_map of a 2 MB page failed\n");
+	free(kept);
 }
 
 static void
