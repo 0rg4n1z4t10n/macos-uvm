@@ -72,7 +72,7 @@ if [ -f "$here/$tool/test.sh" ]; then
     for d in bin etc include lib opt sbin share var Cellar Caskroom Frameworks; do
       [ -d "$p/$d" ] && sudo cp -a "$p/$d" /mnt/brew/ && sudo rm -r "${p:?}/$d"; mkdir -p "/mnt/brew/$d"; sudo ln -sfn "/mnt/brew/$d" "$p/$d"
     done
-    ls -la "$p"; LIMIT=300 timeout 900 bash "$here/$tool/test.sh"
+    ln -sfn "$p/Homebrew/bin/brew" /mnt/brew/bin/brew; LIMIT=300 timeout 900 bash "$here/$tool/test.sh"
   fi
   case $tool in
     node) more="node npm npx" ;; python) more="python3 uv" ;; git) more="git git-lfs" ;; go) more="go cc gcc as ld git" ;;
