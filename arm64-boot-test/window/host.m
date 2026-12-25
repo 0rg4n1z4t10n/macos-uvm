@@ -37,7 +37,7 @@ static const struct { unsigned short code; NSEventModifierFlags flag; } modifier
 @interface GuestMenus : NSObject <NSMenuDelegate>
 @end
 static GuestMenus *menus;
-static NSMutableArray<NSMenuItem *> *own; /* entries that act on the Mac's side */
+static NSMutableArray<NSMenuItem *> *local_entries; /* entries that act on the Mac's side */
 
 @implementation GuestMenus
 - (void)menuWillOpen:(NSMenu *)m { if (m.supermenu == NSApp.mainMenu) say(@"menus\n"); }
