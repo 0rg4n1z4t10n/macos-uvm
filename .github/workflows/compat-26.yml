@@ -1,0 +1,46 @@
+name: macOS guest versions, macOS 26 Macs
+
+# The lanes of compat/ci/session.json on macos-26-intel. A workflow of its own, since the Mac desk keeps a line for each kind of Mac
+# and lets a run go only when all the kinds it asks for are free.
+on:
+  push:
+    branches: ['claude/**']
+    paths: [compat/ci/request-26.json]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      test: ${{ steps.p.outputs.test }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "test=$(jq -c '.test // []' compat/ci/request-26.json)" >> "$GITHUB_OUTPUT"
+
+  turn:
+    needs: plan
+    uses: ./.github/workflows/mac-turn.yml
+    permissions:
+      actions: write
+      contents: read
+    with:
+      stream: versions
+
+  test:
+    name: test lane ${{ matrix.lane }}
+    needs: [plan, turn]
+    runs-on: macos-26-intel
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        lane: ${{ fromJSON(needs.plan.outputs.test) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: compat/ci/session.sh ${{ matrix.lane }}
