@@ -227,6 +227,8 @@ def main():
     ap.add_argument("--again", action="store_true")
     ap.add_argument("builds", nargs="*")
     a = ap.parse_args()
+    if "BOOT_ARGS" in os.environ:  # "serial=3+debug=8": an item of session.json has no spaces inside a setting
+        os.environ["BOOT_ARGS"] = os.environ["BOOT_ARGS"].replace("+", " ")
     vmm, out = os.path.abspath(a.vmm), os.path.abspath(a.out)
     os.makedirs(os.path.join(out, "results"), exist_ok=True)
     lock = open(os.path.join(out, "lock"), "w")

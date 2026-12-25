@@ -1,0 +1,213 @@
+From 204fdb2550141d300421b4cb296acf3458f2ab01 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 08:56:30 +0000
+Subject: [PATCH] Network and shutdown on macOS 10.8 and 10.9: the first card
+ is named by its registry number, and shutdown(8) gets 20 s
+
+Asking for "all interfaces" fails there with "no memory": libkern's OSSet::withSet(set) compares with the capacity it was given, 0, and
+gives up. Apple mended it in 10.10. Naming one interface by its registry entry doesn't take that way.
+---
+ vmm/guest/agent.c     |   5 +-
+ vmm/guest/net_iokit.c | 114 ++++++++++++++++++++++++++++++------------
+ vmm/guest/net_iokit.h |   1 +
+ 3 files changed, 86 insertions(+), 34 deletions(-)
+
+diff --git a/vmm/guest/agent.c b/vmm/guest/agent.c
+index 380f4f16..f4bea1d7 100644
+--- a/vmm/guest/agent.c
++++ b/vmm/guest/agent.c
+@@ -283,13 +283,14 @@ void shutdown_serve(struct conn *c)
+ 	agent_log("shutdown requested by the host");
+ 	sync();
+ #ifdef __APPLE__
+-	/* shutdown(8) works through launchd. */
++	/* shutdown(8) works through launchd, and hangs where our own process 1 is in launchd's place. */
+ 	if (bootstrap_port != MACH_PORT_NULL && !access("/sbin/shutdown", X_OK)) {
+ 		if (!fork()) {
+ 			execl("/sbin/shutdown", "shutdown", "-h", "now", NULL);
+ 			_exit(127);
+ 		}
+-		return;
++		sleep_ms(20000);
++		sync();
+ 	}
+ 	sleep_ms(20);
+ 	reboot(RB_HALT);
+diff --git a/vmm/guest/net_iokit.c b/vmm/guest/net_iokit.c
+index 93e8fb80..942c4b8d 100644
+--- a/vmm/guest/net_iokit.c
++++ b/vmm/guest/net_iokit.c
+@@ -7,17 +7,18 @@
+ #include <mach/ndr.h>
+ #include <dlfcn.h>
+ #include <stddef.h>
++#include <stdio.h>
+ #include <string.h>
+ 
+ /* macOS 11 and 12 have this name only, later ones both. */
+ kern_return_t host_get_io_master(host_t host, mach_port_t *port);
+ mach_port_t mig_get_reply_port(void);
+ 
+-/* Two calls of XNU's osfmk/device/device.defs (subsystem 2800), written out so that IOKit and
++/* Calls of XNU's osfmk/device/device.defs (subsystem 2800), written out so that IOKit and
+    CoreFoundation needn't be loaded. */
+-enum { SET_PROPERTIES = 2828, GET_MATCHING_SERVICE = 2873, GET_MATCHING_SERVICE_BIN = 2880 };
++enum { SET_PROPERTIES = 2828, GET_ENTRY_ID = 2871, GET_MATCHING_SERVICE = 2873, GET_MATCHING_SERVICE_BIN = 2880 };
+ 
+-static const char match[] = "<dict><key>IOProviderClass</key><string>IONetworkStack</string></dict>";
++#define MATCH(class) "<dict><key>IOProviderClass</key><string>" class "</string></dict>"
+ static const char command[] =
+     "<dict><key>IONetworkStackUserCommand</key><integer size=\"32\">2</integer></dict>";
+ 
+@@ -27,13 +28,13 @@ union match_msg {
+         mach_msg_header_t head;
+         NDR_record_t ndr;
+         mach_msg_type_number_t count;
+-        char data[(sizeof match + 3) & ~3u];
++        char data[96];
+     } in;
+     struct {
+         mach_msg_header_t head;
+         NDR_record_t ndr;
+         mach_msg_type_number_t offset, count;
+-        char data[(sizeof match + 3) & ~3u];
++        char data[96];
+     } in_string;
+     struct {
+         mach_msg_header_t head;
+@@ -101,44 +102,93 @@ static kern_return_t call(mach_msg_header_t *h, mach_port_t to, int id, mach_msg
+     return kr;
+ }
+ 
+-int net_name_interfaces(void)
+-{
+-    static mach_port_t io, stack;
+-    kern_return_t kr;
++#define PADDED(n) (((n) + 3) & ~(size_t)3)
+ 
+-    if (!io && (kr = host_get_io_master(mach_host_self(), &io)) != KERN_SUCCESS)
++static kern_return_t find_service(mach_port_t io, const char *match, size_t size, mach_port_t *service)
++{
++    union match_msg m = { 0 };
++    m.in.ndr = NDR_record;
++    m.in.count = (mach_msg_type_number_t)size;
++    memcpy(m.in.data, match, size);
++    kern_return_t kr = call(&m.in.head, io, GET_MATCHING_SERVICE_BIN, 0, offsetof(union match_msg, in.data) + PADDED(size), sizeof m);
++    if (kr != KERN_SUCCESS)
+         return kr;
+-    if (!stack) {
+-        union match_msg m = { 0 };
+-        m.in.ndr = NDR_record;
+-        m.in.count = sizeof match;
+-        memcpy(m.in.data, match, sizeof match);
+-        if ((kr = call(&m.in.head, io, GET_MATCHING_SERVICE_BIN, 0, sizeof m.in, sizeof m)) != KERN_SUCCESS)
+-            return kr;
+ #if UVM_OLD /* macOS 10.9 */
+-        if (!(m.out.head.msgh_bits & MACH_MSGH_BITS_COMPLEX) && m.fail.err.RetCode == MIG_BAD_ID) {
+-            m = (union match_msg){ .in_string = { .ndr = NDR_record, .count = sizeof match } };
+-            memcpy(m.in_string.data, match, sizeof match);
+-            if ((kr = call(&m.in_string.head, io, GET_MATCHING_SERVICE, 0, sizeof m.in_string, sizeof m)) != KERN_SUCCESS)
+-                return kr;
+-        }
+-#endif
+-        if (!(m.out.head.msgh_bits & MACH_MSGH_BITS_COMPLEX))
+-            return m.fail.err.RetCode ? m.fail.err.RetCode : MIG_TYPE_ERROR;
+-        stack = m.out.service.name;
+-        if (!stack)
+-            return NET_IOKIT_NOT_FOUND;
++    if (!(m.out.head.msgh_bits & MACH_MSGH_BITS_COMPLEX) && m.fail.err.RetCode == MIG_BAD_ID) {
++        m = (union match_msg){ .in_string = { .ndr = NDR_record, .count = (mach_msg_type_number_t)size } };
++        memcpy(m.in_string.data, match, size);
++        if ((kr = call(&m.in_string.head, io, GET_MATCHING_SERVICE, 0, offsetof(union match_msg, in_string.data) + PADDED(size), sizeof m)) != KERN_SUCCESS)
++            return kr;
+     }
++#endif
++    if (!(m.out.head.msgh_bits & MACH_MSGH_BITS_COMPLEX))
++        return m.fail.err.RetCode ? m.fail.err.RetCode : MIG_TYPE_ERROR;
++    *service = m.out.service.name;
++    return *service ? KERN_SUCCESS : NET_IOKIT_NOT_FOUND;
++}
+ 
++static kern_return_t set_properties(mach_port_t entry, const char *xml, size_t size)
++{
+     union set_msg s = { 0 };
+     s.in.body.msgh_descriptor_count = 1;
+-    s.in.data.address = (void *)(uintptr_t)command;
+-    s.in.data.size = s.in.count = sizeof command;
++    s.in.data.address = (void *)(uintptr_t)xml;
++    s.in.data.size = s.in.count = (mach_msg_type_number_t)size;
+     s.in.data.copy = MACH_MSG_PHYSICAL_COPY;
+     s.in.data.type = MACH_MSG_OOL_DESCRIPTOR;
+     s.in.ndr = NDR_record;
+-    if ((kr = call(&s.in.head, stack, SET_PROPERTIES, MACH_MSGH_BITS_COMPLEX, sizeof s.in, sizeof s)) != KERN_SUCCESS)
++    kern_return_t kr = call(&s.in.head, entry, SET_PROPERTIES, MACH_MSGH_BITS_COMPLEX, sizeof s.in, sizeof s);
++    if (kr != KERN_SUCCESS)
+         return kr;
+     return s.out.err.RetCode ? s.out.err.RetCode : s.out.result;
+ }
++
++#if UVM_OLD
++#pragma pack(push, 4)
++union id_msg {
++    mach_msg_header_t in;
++    struct {
++        mig_reply_error_t err;
++        uint64_t id;
++        mach_msg_max_trailer_t trailer;
++    } out;
++};
++#pragma pack(pop)
++_Static_assert(offsetof(union id_msg, out.id) == 36, "MIG layout");
++
++/* Up to macOS 10.9 the kernel's OSSet::withSet() always fails, and with it "all interfaces". This names the first one. */
++static kern_return_t name_first(mach_port_t io, mach_port_t stack)
++{
++    mach_port_t card = MACH_PORT_NULL;
++    union id_msg m = { 0 };
++    char xml[320];
++    kern_return_t kr = find_service(io, MATCH("IOEthernetInterface"), sizeof MATCH("IOEthernetInterface"), &card);
++    if (kr != KERN_SUCCESS)
++        return kr;
++    kr = call(&m.in, card, GET_ENTRY_ID, 0, sizeof m.in, sizeof m);
++    mach_port_deallocate(mach_task_self(), card);
++    if (kr != KERN_SUCCESS || (kr = m.out.err.RetCode) != KERN_SUCCESS)
++        return kr;
++    int n = snprintf(xml, sizeof xml, "<dict><key>IONetworkStackUserCommand</key><integer size=\"32\">1</integer><key>IOInterfaceUnit</key>"
++                     "<integer size=\"32\">0</integer><key>IORegistryEntryID</key><data format=\"hex\">%016llx</data></dict>",
++                     (unsigned long long)__builtin_bswap64(m.out.id));
++    return set_properties(stack, xml, (size_t)n + 1);
++}
++#endif
++
++int net_name_interfaces(void)
++{
++    static mach_port_t io, stack;
++    kern_return_t kr;
++
++    if (!io && (kr = host_get_io_master(mach_host_self(), &io)) != KERN_SUCCESS)
++        return kr;
++    if (!stack && (kr = find_service(io, MATCH("IONetworkStack"), sizeof MATCH("IONetworkStack"), &stack)) != KERN_SUCCESS)
++        return kr;
++    kr = set_properties(stack, command, sizeof command);
++#if UVM_OLD
++    if (kr == NET_IOKIT_NO_MEMORY)
++        kr = name_first(io, stack);
++#endif
++    return kr;
++}
+ #endif
+diff --git a/vmm/guest/net_iokit.h b/vmm/guest/net_iokit.h
+index 01d9bc38..f88c1f34 100644
+--- a/vmm/guest/net_iokit.h
++++ b/vmm/guest/net_iokit.h
+@@ -3,6 +3,7 @@
+ 
+ #define NET_IOKIT_NOT_FOUND ((int)0xe00002f0)
+ #define NET_IOKIT_NOT_PRIVILEGED ((int)0xe00002c1)
++#define NET_IOKIT_NO_MEMORY ((int)0xe00002bd)
+ 
+ /*
+  * The kernel gives a network interface its BSD name (en0) only when a program asks for it,
+-- 
+2.43.0
+
