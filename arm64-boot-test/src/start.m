@@ -207,8 +207,11 @@ int start_vm(int argc, char **argv) {
     r.serial = serial, r.dir = dir, r.told = told;
     if (windows) {
         NSSize screen = NSScreen.mainScreen.frame.size;
-        r.o.width = screen.width >= 800 ? (int)screen.width : 1440;
-        r.o.height = screen.height >= 600 ? (int)screen.height : 900;
+        if (screen.width < 800 || screen.height < 600) screen = NSMakeSize(1440, 900);
+        int dots = NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1;
+        r.o.width = (int)screen.width * dots;
+        r.o.height = (int)screen.height * dots;
+        r.o.per_inch = 110 * dots;
         r.o.frame = windows_frame;
     }
     snprintf(text, sizeof text, "{\"event\":\"started\",\"pid\":%d,\"system_id\":\"%016llx\",\"time\":%.6f}\n", getpid(), id, wall_clock());

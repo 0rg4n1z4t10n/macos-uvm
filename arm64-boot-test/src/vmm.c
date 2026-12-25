@@ -621,7 +621,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     }
     if (o->graphics) {
         gfx_config g = {.card = {l->graphics[0].pa, l->graphics[0].len, l->graphics[0].irq}, .mapper = {l->graphics[1].pa, l->graphics[1].len, l->graphics[1].irq},
-                        .ram = ram, .ram_pa = m->ram_base, .ram_len = m->ram_size, .width = o->width, .height = o->height, .interrupt = graphics_interrupt,
+                        .ram = ram, .ram_pa = m->ram_base, .ram_len = m->ram_size, .width = o->width, .height = o->height, .per_inch = o->per_inch ?: 110, .interrupt = graphics_interrupt,
                         .picture = o->picture, .frame = o->frame};
         double t = now_ms();
         if (gfx_start(&g)) return VM_NOT_RUN;

@@ -7,7 +7,7 @@
 
 static int channel = -1;
 static IOSurfaceRef screen;
-static double scale = 1;
+static CGSize points; /* the guest's screen, as its programs count it */
 static NSMutableDictionary<NSNumber *, NSWindow *> *windows;
 /* While the button is down, the pointer moves in the guest as far as it does here. When the guest moves its window with it, ours follows. */
 static bool pressed;
@@ -29,8 +29,8 @@ static void say(NSString *line) {
 - (BOOL)isFlipped { return YES; }
 
 - (void)show {
-    if (!screen) return;
-    double w = IOSurfaceGetWidth(screen) / scale, h = IOSurfaceGetHeight(screen) / scale;
+    if (!screen || !points.width) return;
+    double w = points.width, h = points.height;
     [CATransaction begin];
     CATransaction.disableActions = YES;
     self.layer.contentsRect = CGRectMake(_guest.origin.x / w, _guest.origin.y / h, _guest.size.width / w, _guest.size.height / h);
@@ -121,8 +121,9 @@ static NSPoint place_of(CGRect r, NSWindow *behind) {
     return NSMakePoint(NSMidX(s) - r.size.width / 2, NSMidY(s) - r.size.height / 2);
 }
 
-static void take_list(NSArray<NSString *> *lines) {
+static void take_list(NSArray<NSString *> *lines, CGSize size) {
     static bool any;
+    points = size;
     NSMutableSet *left = [NSMutableSet setWithArray:windows.allKeys];
     NSWindow *behind = nil;
     for (NSString *l in lines.reverseObjectEnumerator) {
@@ -172,11 +173,12 @@ static void *talk(void *arg) {
                 if (kind == ASK_EXIT) break;
                 if (kind != ASK_STDOUT) continue;
                 [text appendString:@(data) ?: @""];
-                for (int count = 0, used = 0; sscanf(text.UTF8String, "windows %d\n%n", &count, &used) == 1 && used;) {
+                double w, h;
+                for (int count = 0, used = 0; sscanf(text.UTF8String, "windows %d %lf %lf\n%n", &count, &w, &h, &used) == 3 && used;) {
                     NSArray *lines = [text componentsSeparatedByString:@"\n"];
                     if ((int)lines.count < count + 2) break;
                     NSArray *list = [lines subarrayWithRange:NSMakeRange(1, (NSUInteger)count)];
-                    dispatch_async(dispatch_get_main_queue(), ^{ take_list(list); });
+                    dispatch_async(dispatch_get_main_queue(), ^{ take_list(list, CGSizeMake(w, h)); });
                     [text setString:[[lines subarrayWithRange:NSMakeRange((NSUInteger)count + 1, lines.count - (NSUInteger)count - 1)] componentsJoinedByString:@"\n"]];
                     used = 0;
                 }
@@ -190,13 +192,12 @@ static void *talk(void *arg) {
     return NULL;
 }
 
-void windows_frame(void *surface, double k) {
+void windows_frame(void *surface) {
     IOSurfaceRef s = surface;
     CFRetain(s);
     dispatch_async(dispatch_get_main_queue(), ^{
         if (screen) CFRelease(screen);
         screen = s;
-        scale = k;
         for (NSWindow *w in windows.allValues) [(GuestView *)w.contentView show];
     });
 }

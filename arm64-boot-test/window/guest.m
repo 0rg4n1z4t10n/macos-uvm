@@ -1,5 +1,5 @@
 /* Runs in the guest beside a program with windows, started through the agent. Its output lists the windows after each change:
- *   windows N, then N lines "ID PID LAYER X Y WIDTH HEIGHT TITLE", front to back, in points from the top left corner of the screen.
+ *   windows N WIDTH HEIGHT (of the screen), then N lines "ID PID LAYER X Y WIDTH HEIGHT TITLE", front to back, in points from the top left corner of the screen.
  * Its input is what the host's windows get, one line each:
  *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY     key CODE DOWN FLAGS     (types, codes and flags as in CGEventTypes.h) */
 #import <AppKit/AppKit.h>
@@ -7,6 +7,7 @@
 static NSString *listing(void) {
     NSArray *all = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
     NSMutableString *s = [NSMutableString string];
+    CGSize screen = CGDisplayBounds(CGMainDisplayID()).size;
     int n = 0;
     for (NSDictionary *w in all) {
         CGRect r;
@@ -16,7 +17,7 @@ static NSString *listing(void) {
                         r.size.width, r.size.height, title];
         n++;
     }
-    return [NSString stringWithFormat:@"windows %d\n%@", n, s];
+    return [NSString stringWithFormat:@"windows %d %.0f %.0f\n%@", n, screen.width, screen.height, s];
 }
 
 static void post(CGEventRef e, uint64_t flags) {

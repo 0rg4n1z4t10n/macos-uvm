@@ -31,9 +31,9 @@ typedef struct {
     FILE *serial; /* run until the guest ends and write its console here, in place of measuring a start */
     int (*add_devices)(void);
     bool graphics;
-    int width, height; /* of its display, 0 for none */
+    int width, height, per_inch; /* of its display, 0 for none */
     const char *picture;
-    void (*frame)(void *surface, double scale); /* each new picture of the display, an IOSurface */
+    void (*frame)(void *surface); /* each new picture of the display, an IOSurface */
 } vm_options;
 
 double now_ms(void);

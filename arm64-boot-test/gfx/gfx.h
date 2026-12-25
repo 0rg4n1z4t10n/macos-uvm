@@ -6,10 +6,11 @@ typedef struct {
     struct { uint64_t pa, len; uint32_t irq; } card, mapper;
     void *ram; /* the guest's memory */
     uint64_t ram_pa, ram_len;
-    int width, height; /* of the one display; 0: none is attached */
+    int width, height; /* of the one display, in pixels; 0: none is attached */
+    int per_inch; /* its density; from about 200 on the guest draws two pixels for each point */
     void (*interrupt)(void *ctx, uint32_t irq);
     void *ctx;
-    void (*frame)(void *surface, double scale); /* gets each new picture as an IOSurface; may be NULL */
+    void (*frame)(void *surface); /* gets each new picture as an IOSurface; may be NULL */
     const char *picture; /* where the newest frame is kept as a PNG, at most once a second; may be NULL */
 } gfx_config;
 

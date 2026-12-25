@@ -266,7 +266,7 @@ class Card(C.Structure):
 
 
 class Gfx(C.Structure):
-    _fields_ = [("card", Card), ("mapper", Card), ("ram", C.c_void_p), ("ram_pa", C.c_uint64), ("ram_len", C.c_uint64), ("width", C.c_int), ("height", C.c_int),
+    _fields_ = [("card", Card), ("mapper", Card), ("ram", C.c_void_p), ("ram_pa", C.c_uint64), ("ram_len", C.c_uint64), ("width", C.c_int), ("height", C.c_int), ("per_inch", C.c_int),
                 ("interrupt", Pci._fields_[8][1]), ("ctx", C.c_void_p), ("frame", C.c_void_p), ("picture", C.c_char_p)]
 
 
@@ -278,7 +278,7 @@ def gfx_interrupt(_, i): counts[f"interrupt {i}"] += 1; raised.append(i)
 
 
 if lay.get("gfx0"):
-    size = (1280, 800) if lay.get("display") else (0, 0)
+    size = (1280, 800, 110) if lay.get("display") else (0, 0, 110)
     gfx = Gfx(Card(lay["gfx0"], lay["gfx0_len"], lay["gfx0_irq"]), Card(lay["gfx1"], lay["gfx1_len"], lay["gfx1_irq"]), base_pointer, RAM, RAM_SIZE, *size,
               gfx_interrupt, None, None, f"{work}/picture.png".encode())
     lib.gfx_access.restype, lib.gfx_frames.restype = C.c_bool, C.c_ulong

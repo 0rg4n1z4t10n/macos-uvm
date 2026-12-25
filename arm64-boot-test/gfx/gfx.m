@@ -54,7 +54,7 @@ static void new_frame(void) {
     id<MTLCommandBuffer> b = [commands commandBuffer];
     if (![display encodeCurrentFrameToCommandBuffer:b texture:to region:MTLRegionMake2D(0, 0, to.width, to.height)]) return;
     [b addCompletedHandler:^(id<MTLCommandBuffer> done) {
-        if (C.frame) C.frame(to.iosurface, 1);
+        if (C.frame) C.frame(to.iosurface);
         if (keep) dispatch_async(frames, ^{ keep_picture(); });
     }];
     [b commit];
@@ -78,7 +78,7 @@ static void set_mode(PGDisplayCoord_t size) {
 static int add_display(void) {
     PGDisplayDescriptor *d = [PGDisplayDescriptor new];
     d.name = @"uvm";
-    d.sizeInMillimeters = NSMakeSize(C.width / 5.0, C.height / 5.0);
+    d.sizeInMillimeters = NSMakeSize(C.width * 25.4 / C.per_inch, C.height * 25.4 / C.per_inch);
     d.queue = frames;
     d.modeChangeHandler = ^(PGDisplayCoord_t size, uint32_t format) { set_mode(size); };
     d.newFrameEventHandler = ^{ new_frame(); };
