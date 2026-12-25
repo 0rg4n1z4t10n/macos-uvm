@@ -47,14 +47,14 @@ struct ContentView: View {
     private let facts = [
         ("Downloads", "@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Safari downloads 2.5 GB more, once. Nothing is uploaded."),
         ("Disk", "@DISK@ in ~/Library/Caches/macos-uvm-boot-test, and @SAFARI@ more with Safari, which needs 20 GB free while it makes its disks. Remove Files deletes it."),
-        ("Permissions", "None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac. It opens captive.apple.com and www.apple.com, and the pages you visit in a browser there, through this Mac's connection."),
+        ("Permissions", "None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac but a copy of its Calculator. It opens captive.apple.com and www.apple.com, and the pages you visit in a browser there, through this Mac's connection."),
         ("Load", "Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download. An app opened in the VM ends when you quit it, when you press Stop, or by itself after 20 minutes."),
         ("Report", "Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."),
     ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Starts macOS in a small virtual machine and times each stage up to the first command answered inside it. Open in the VM shows an app of the virtual machine in windows of this Mac: Terminal, Disk Utility, recovery's Web Browser or Safari. If no window opens within a minute, it says so and stops.")
+            Text("Starts macOS in a small virtual machine and times each stage up to the first command answered inside it. Open in the VM shows an app of the virtual machine in windows of this Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser or Safari. If no window opens within a minute, it says so and stops.")
             Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 4) {
                 ForEach(facts, id: \.0) { f in
                     GridRow { Text(f.0).bold(); Text(f.1) }
@@ -65,6 +65,7 @@ struct ContentView: View {
                     .keyboardShortcut(.defaultAction).disabled(runner.running)
                 Menu("Open in the VM") {
                     Button("Terminal") { runner.start(["open", "terminal"]) }
+                    Button("Calculator (this Mac's own)") { runner.start(["open", "calculator"]) }
                     Button("Disk Utility") { runner.start(["open", "disk-utility"]) }
                     Button("Web Browser") { runner.start(["open", "web-browser"]) }
                     Button("Safari (2.5 GB more)") { runner.start(["open", "safari"]) }

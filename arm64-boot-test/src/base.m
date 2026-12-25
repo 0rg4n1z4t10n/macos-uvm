@@ -162,6 +162,21 @@ static NSString *mounted(NSString *image, NSString *name) {
     return realpath(at.fileSystemRepresentation, real) ? @(real) : at;
 }
 
+int trust_folder(NSString *at, NSString *disk) {
+    uint8_t *empty = calloc(1, 24);
+    empty[0] = 1;
+    blob list = {empty, 24};
+    int n = 0;
+    for (NSString *p in [NSFileManager.defaultManager enumeratorAtPath:at]) {
+        NSData *d = [NSData dataWithContentsOfFile:[at stringByAppendingPathComponent:p] options:NSDataReadingMappedIfSafe error:nil];
+        blob code = arm64_part((blob){(uint8_t *)d.bytes, d.length});
+        uint8_t hash[20];
+        if (code.data && !code_hash(code, hash)) list = trust_add(list, hash), n++;
+    }
+    [[NSData dataWithBytesNoCopy:list.data length:list.len] writeToFile:[disk stringByAppendingString:@".trust"] atomically:YES];
+    return n;
+}
+
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     NSMutableString *recipe = [[@"6 " stringByAppendingString:kept_jobs] mutableCopy];

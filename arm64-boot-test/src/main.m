@@ -45,7 +45,7 @@ void save_guest_clock_rate(uint64_t hz) {
 #endif
 
 static int usage(void) {
-    fprintf(stderr, "usage: uvm-boot-test report | open terminal|disk-utility|web-browser|safari | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
+    fprintf(stderr, "usage: uvm-boot-test report | open terminal|calculator|disk-utility|web-browser|safari | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
                     "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--check-us N] [--args \"BOOT ARGS\"]\n"
                     "                          [--process-keys] [--full-tree] [--map-disk] [--map-kernel] [--command] [--show]\n"
                     "       uvm-boot-test plan                         what each line of the report starts\n"
@@ -103,14 +103,14 @@ static const vm_command steps[] = {
 #define BIN "/Volumes/layer-1/bin/"
 /* Starts an app of recovery by its name, whichever folder it's in. With stderr come the notes that would go to the log. */
 #define OPEN(app) "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; IFS=; a=$(ls -d /System/Applications/" app ".app /System/Applications/Utilities/" app ".app " \
-                  "/Applications/Utilities/" app ".app 2>/dev/null | head -1); test $a || { echo not in this system; exit 9; }; cd /; " BIN "uvm-where --run $(ls -d $a/Contents/MacOS/* | head -1)"
+                  "/Applications/Utilities/" app ".app /Volumes/layer-1/" app ".app 2>/dev/null | head -1); test $a || { echo not in this system; exit 9; }; cd /; " BIN "uvm-where --run $(ls -d $a/Contents/MacOS/* | head -1)"
 #define SAFARI "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; exec " BIN "uvm-where --run /System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari https://www.apple.com/"
 #define TO_FILE(command, file) "( " command " > " file " 2>&1; n=$?; echo >> " file "; echo ended with $n >> " file ") & "
 #define SERVER_RUNS SHELL("launchctl print system/com.apple.WindowServer | grep 'state = running'")
 #define PICTURE SHELL(BIN "uvm-window --picture /private/tmp/p")
 #define PICTURE_FILE SHELL("cat /private/tmp/p; rm /private/tmp/p")
 /* What a program without a window waits for. */
-#define STUCK SHELL("ps -axo pid,etime,time,command | cut -c1-140; " BIN "uvm-where Terminal Utility Browser Safari WebKit secinitd containermanagerd 2>&1 | head -c 60000")
+#define STUCK SHELL("ps -axo pid,etime,time,command | cut -c1-140; " BIN "uvm-where Terminal Utility Calculator Browser Safari WebKit secinitd containermanagerd 2>&1 | head -c 60000")
 /* Up to 10 s for a window, else where the app stands. Then the app is ended. */
 #define TRY(app, word) SHELL(TO_FILE("( " OPEN(app) " )", "/private/tmp/s") BIN "uvm-window --wait 10 || { echo no window; " BIN "uvm-where " word " secinitd 2>&1 | head -c 20000; }; " \
                              "sleep 1; " BIN "uvm-window --picture /private/tmp/p; tail -c 3000 /private/tmp/s; ps -axo pid,command | grep [.]app/Contents/MacOS | while read p c; do kill -9 $p; done; sleep 0.5")
@@ -126,6 +126,7 @@ static vm_command window_steps[] = {
     {"terminal", TRY("Terminal", "Terminal"), 40000},
     {"terminal_picture_file", PICTURE_FILE, 5000},
     {"disk_utility", TRY("Disk*Utility", "Utility"), 40000},
+    {"calculator", TRY("Calculator", "Calculator"), 40000},
     {"web_browser", TRY("Web*", "Browser"), 40000},
     {"processes", STUCK, 30000},
     {"journal", JOURNAL, 20000},
@@ -152,6 +153,12 @@ static int make_layer(int i) {
         NSString *to = [bin stringByAppendingPathComponent:n];
         unlink(to.fileSystemRepresentation);
         [NSFileManager.defaultManager copyItemAtPath:beside(n) toPath:to error:nil];
+    }
+    NSString *calculator = @"/System/Applications/Calculator.app", *copy = [from stringByAppendingPathComponent:calculator.lastPathComponent];
+    if (i == 1) {
+        [NSFileManager.defaultManager removeItemAtPath:copy error:nil];
+        [NSFileManager.defaultManager copyItemAtPath:calculator toPath:copy error:nil];
+        printf("Calculator of this Mac: %d programs\n", trust_folder(copy, disk));
     }
     [[NSString stringWithFormat:@"#!/bin/sh\necho layer %d\n", i] writeToFile:tool atomically:YES encoding:NSUTF8StringEncoding error:nil];
     chmod(tool.fileSystemRepresentation, 0755);
@@ -232,7 +239,7 @@ static int boot(int argc, char **argv) {
     }
     if (v.root == BASE_ON_DISK) device_disk(base_image().fileSystemRepresentation, true);
     for (int i = 1; i <= v.layers; i++)
-        if (device_disk(layer_path(i).fileSystemRepresentation, true)) return fprintf(stderr, "error: layer %d is missing\n", i), 1;
+        if (also_trust(layer_path(i)), device_disk(layer_path(i).fileSystemRepresentation, true)) return fprintf(stderr, "error: layer %d is missing\n", i), 1;
     if (v.net && device_network(dir, arc4random())) return fprintf(stderr, "error: the network can't start\n"), 1;
     NSString *args = [NSString stringWithFormat:@"%s %@ %s", BASE_ARGS, words, v.words ?: ""];
     uint8_t *ram;
@@ -536,6 +543,7 @@ static void end_app(const char *why, bool details) {
 static const struct { const char *name, *json; } apps[] = {
     {"terminal", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true")},
     {"disk-utility", SHELL(TO_FILE("( " OPEN("Disk*Utility") " )", "/private/tmp/s") "true")},
+    {"calculator", SHELL(TO_FILE("( " OPEN("Calculator") " )", "/private/tmp/s") "true")},
     {"web-browser", SHELL(TO_FILE("( " OPEN("Web*") " )", "/private/tmp/s") "true")},
     {"safari", SHELL(TO_FILE("( " SAFARI " )", "/private/tmp/s") "true")},
 };
@@ -645,7 +653,7 @@ static int report(void) {
     fflush(stdout);
     try_uvm_start();
     for (int i = 0; i < COUNT(windows) && now_ms() < limit; i++) {
-        printf("\n== 6%c. Apple's window server, a window of our own, Terminal, Disk Utility and Web Browser, %s\n", 'a' + i, windows[i].label);
+        printf("\n== 6%c. Apple's window server, a window of our own, Terminal, Disk Utility, Calculator and Web Browser, %s\n", 'a' + i, windows[i].label);
         run_variant(&windows[i], @[@"--seconds", @"120"], 150, true);
     }
     if (now_ms() >= limit) printf("stopped: the time for this report is up\n");

@@ -39,6 +39,17 @@ int code_hash(blob m, uint8_t hash[20]) {
     return -1;
 }
 
+blob arm64_part(blob f) {
+    if (f.len >= 32 && rd32(f.data) == 0xfeedfacf) return rd32(f.data + 4) == 0x0100000c ? f : (blob){NULL, 0};
+    if (f.len < 8 || be32(f.data) != 0xcafebabe) return (blob){NULL, 0};
+    for (uint64_t i = 0, n = be32(f.data + 4); i < n && 8 + 20 * (i + 1) <= f.len; i++) {
+        const uint8_t *a = f.data + 8 + 20 * i;
+        uint64_t at = be32(a + 8), len = be32(a + 12);
+        if (be32(a) == 0x0100000c && at + len <= f.len && len >= 32) return (blob){f.data + at, len};
+    }
+    return (blob){NULL, 0};
+}
+
 blob trust_add(blob c, const uint8_t hash[20]) {
     blob out = {NULL, 0};
     if (c.len < 24) return out;

@@ -1,7 +1,7 @@
 # macOS Boot Test
 
 Starts macOS in a small virtual machine on Hypervisor.framework, with no Apple firmware in between, and times each stage up to the first
-command answered inside it. It can also show an app from the virtual machine in windows of the Mac: Terminal, Disk Utility, recovery's Web Browser, or Safari. Why this route:
+command answered inside it. It can also show an app from the virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser, or Safari. Why this route:
 [docs/apple-silicon-boot.md](../docs/apple-silicon-boot.md).
 
 The guest's system is Apple's recovery system out of the macOS restore image, with our own first process, `uvm-init`, in place of Apple's
@@ -19,7 +19,7 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 - **Permissions:** none, and no administrator password. It needs only the public `com.apple.security.hypervisor` entitlement.
 - **Network:** the guest goes online through `gvproxy`, a program in the app that acts like a small router and uses this Mac's connection as
   any program does. The report opens captive.apple.com and www.apple.com. Nothing is uploaded.
-- **Files:** the guest sees none of this Mac's. Its disks are read-only, and what it writes is gone when it ends.
+- **Files:** the guest sees none of this Mac's but a copy of its Calculator app. Its disks are read-only, and what it writes is gone when it ends.
 - **Report:** chip, power mode, macOS version, memory size, timings and the guest kernel's log. Copies stay in the same folder as
   `report.txt` and one file for each app, with pictures of the guest's screen: `screen.png` as this
   Mac got it, `guest-*.jpg` as the guest sees it.

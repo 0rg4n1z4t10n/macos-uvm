@@ -46,6 +46,18 @@ int main(int argc, char **argv) {
         assert(!trust_add(c, same).data);
         free(c.data);
     }
+    {
+        uint8_t thin[64] = {0xcf, 0xfa, 0xed, 0xfe, 0x0c, 0, 0, 1}, fat[256] = {0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 2, 1, 0, 0, 7};
+        assert(arm64_part((blob){thin, 64}).data == thin);
+        thin[4] = 7;
+        assert(!arm64_part((blob){thin, 64}).data && !arm64_part((blob){thin, 6}).data);
+        fat[28] = 1, fat[31] = 0x0c, fat[39] = 128, fat[43] = 64;
+        blob b = arm64_part((blob){fat, 256});
+        assert(b.data == fat + 128 && b.len == 64);
+        assert(!arm64_part((blob){fat, 191}).data && !arm64_part((blob){fat, 40}).data);
+        fat[36] = 0xff;
+        assert(!arm64_part((blob){fat, 256}).data);
+    }
     if (argc > 1) {
         FILE *f = fopen(argv[1], "rb");
         assert(f);

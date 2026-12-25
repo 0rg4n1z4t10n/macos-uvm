@@ -6,6 +6,8 @@
 int base_prepare(NSString *helpers);
 /* Makes three layers, libraries.img, system.img and safari.img, with which a VM of this base runs Safari: /System/Cryptexes/App/System/Applications/Safari.app. */
 int safari_prepare(NSString *helpers);
+/* Writes DISK.trust with all programs in a folder. Returns their number. */
+int trust_folder(NSString *folder, NSString *disk);
 /* Closes Apple's disk images and deletes temporary files that a start ended by force has left. */
 void base_clean(void);
 /* A new folder, path at most 32 bytes, for a VM's sockets. */
