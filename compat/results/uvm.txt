@@ -1,0 +1,49 @@
+run 51795324648, 15.8.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+== log
+PASS: uvm and its tests compile
+PASS: its tests of the version list
+	 Executed 7 tests, with 0 failures (0 unexpected) in 28.664 (28.665) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.042 (0.042) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 28.705 (28.707) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 28.705 (28.709) seconds
+11.0.1 (20B29): 652236311 bytes, 14 s
+PASS: the VMM compiles
+PASS: uvm-start compiles
+uvm: error: macos-version: uvm knows no download of macOS 15.3.7; the nearest that uvm can fetch from Apple: 15.0 (24A335), 15.8.5 (24H350); `recovery:15` is the newest, 15.8.5 (24H350). With its installer at hand: uvm recovery add "Install macOS ….app"
+PASS: a version that isn't there is refused with the nearest ones
+fetching the recovery system of macOS 13.0 (22A380) from Apple (1.0 GiB)
+making the recovery base (macOS 13.0 22A380, direct boot, needs sudo)
+base apple-recovery:13.0@sha256:99a289a4088b733bb1dcecac7a2d66652b7f4f44069371d3ea17333046e5b7b4 ready after 282.4 s
+booting the recovery VM (vmm)
+guest shell ready after 334.1 s (macOS 13.0)
+step 1: run sw_vers -buildVersion > /Volumes/uvmdata/built || cat /System/Library/CoreServices/SystemVersion.plist > /Volumes/uvmdata/built
+layer uvmdata made anew from its files
+built local/v13.0:latest in 349.3 s
+local/v13.0:latest
+INFO: build from recovery:13.0 took 350 s
+PASS: an image from: recovery:13.0
+INFO: recovery:13.0 runs macOS 13.0 22A380, 8 s
+PASS: a command in it, on the version asked for
+fetching the recovery system of macOS 26.0 (25A354) from Apple (1.3 GiB)
+making the recovery base (macOS ? , direct boot, needs sudo)
+base apple-recovery:26.0@sha256:1c87720c6312eed80bc6408ce5872658c6683e43a97a261cda172da7a913d354 ready after 141.8 s
+booting the recovery VM (vmm)
+guest shell ready after 186.6 s (macOS 26.0)
+step 1: run sw_vers -buildVersion > /Volumes/uvmdata/built || cat /System/Library/CoreServices/SystemVersion.plist > /Volumes/uvmdata/built
+layer uvmdata made anew from its files
+built local/v26.0:latest in 198.0 s
+local/v26.0:latest
+INFO: build from recovery:26.0 took 199 s
+PASS: an image from: recovery:26.0
+INFO: recovery:26.0 runs macOS 26.0 25A354, 3 s
+PASS: a command in it, on the version asked for
+checking Apple's signature on BaseSystem.dmg
+macOS 26.0 (25A354) is there: from: recovery:25A354
+PASS: uvm recovery add with an installer (12 s)
+26.0     25A354   1.3 GiB    Apple  yes
+PASS: uvm recovery ls shows it
+checking Apple's signature on BaseSystem.dmg
+macOS 26.0 (25A354) is there: from: recovery:25A354
+PASS: the same inside InstallESD.dmg
+uvm: error: BaseSystem image chunk 2 of 136 does not match its chunklist SHA-256
+PASS: a changed one is refused
