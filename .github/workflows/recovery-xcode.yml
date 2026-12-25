@@ -1,7 +1,7 @@
 name: Xcode in macOS Recovery
 
 # Experiments of recovery-xcode/: Xcode inside macOS Recovery, booted in uvm-vmm.
-# A push to recovery-xcode/ci/start starts one session on one Mac.
+# A push to recovery-xcode/ci/start starts one session on one Mac, in its turn (vmm/ci/mac_desk.py).
 on:
   push:
     branches: [claude/recovery-xcode-uhz9gc]
@@ -33,9 +33,18 @@ jobs:
           ref: ${{ env.VMM_REF }}
       - run: vmm/ci/check.sh --strict vmm/hv/Makefile
 
+  turn:
+    needs: [check, vmm]
+    uses: ./.github/workflows/mac-turn.yml
+    permissions:
+      actions: write
+      contents: read
+    with:
+      stream: xcode
+
   live:
     name: xcode (ask ${{ matrix.ask }})
-    needs: [check, vmm]
+    needs: turn
     strategy:
       fail-fast: false
       matrix:
