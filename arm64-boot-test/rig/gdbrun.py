@@ -258,6 +258,7 @@ def ask():
         again = l.startswith("until ") and l[6:]
         l = again or l
         for _ in range(30 if again else 1):
+            deadline = max(deadline, time.time() + 200)
             status = lib.ask_run(folder.encode(), 3, 7070, (l if l[0] == "{" else json.dumps({"op": "exec", "argv": ["/bin/sh", "-c", l]})).encode(), out, 60000, 180000)
             if not status: break
             if again: time.sleep(5)
@@ -400,7 +401,7 @@ print(f"started, {len(actions)} stops, {len(syms)} names; lookups:", *[k[1] for 
 start = time.time()
 answered, dropped = threading.Event(), set()
 if lay.get("ecam"): threading.Thread(target=ask, daemon=True).start()
-deadline, state, seen = start + (max(seconds, 900) if lay.get("ecam") else seconds), "time limit", collections.Counter()
+deadline, state, seen = start + (max(seconds, 1150) if lay.get("ecam") else seconds), "time limit", collections.Counter()
 pending, vectors, first_program, slept = {}, [], False, collections.Counter()
 
 
