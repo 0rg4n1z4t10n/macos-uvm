@@ -143,10 +143,12 @@ def cmake():
 
 
 def ruby():
-    for tag in ("rubies", None):
-        v, r = assets("spinel-coop/rv-ruby", {"x86_64": r"ruby-3\.4\.\d+\.(?!arm64)(?!.*linux).*\.tar\.gz", "arm64": r"ruby-3\.4\.\d+\.arm64_(?!linux).*\.tar\.gz"}, tag=tag, newest=True)
-        if r:
+    for tag in (None, "rubies"):
+        v, r = assets("spinel-coop/rv-ruby", {"x86_64": r"ruby-3\.4\.\d+\.(?!arm64)(?!.*linux).*\.tar\.gz", "arm64": r"ruby-3\.4\.\d+\.arm64_(?!linux)(?!musl).*\.tar\.gz"}, tag=tag, newest=True)
+        if len(r) == 2:
             break
+    if not r:
+        print("rv-ruby has: " + ", ".join(a["name"] for a in release("spinel-coop/rv-ruby")["assets"]), file=sys.stderr)
     return "Ruby " + re.search(r"\d+\.\d+\.\d+", r[0][1]).group(), r
 
 
@@ -199,7 +201,92 @@ def homebrew():
     return "Homebrew %s, portable Ruby %s" % (tag, version), out
 
 
-TOOLS = {f.__name__: f for f in (node, go, rust, java, python, git, cc, basics, cmake, ruby, cocoapods, fastlane, homebrew)}
+def summed(url):
+    """The checksum of a file whose maker publishes none: it then only shows that the file hasn't changed since."""
+    h = hashlib.sha256()
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "macos-uvm-layers"}), timeout=120) as r:
+        while part := r.read(1 << 20):
+            h.update(part)
+    return h.hexdigest()
+
+
+def playwright():
+    import io, tarfile
+    meta = json.loads(text("https://registry.npmjs.org/playwright-core/latest"))
+    v = meta["version"]
+    out = []
+    for name in ("playwright", "playwright-core"):
+        url = json.loads(text("https://registry.npmjs.org/%s/%s" % (name, v)))["dist"]["tarball"]
+        data = get(url)
+        out.append(("universal", "%s-%s.tgz" % (name, v), hashlib.sha256(data).hexdigest(), url, "computed"))
+    with tarfile.open(fileobj=io.BytesIO(data)) as t:
+        browsers = {b["name"]: b for b in json.load(t.extractfile("package/browsers.json"))["browsers"]}
+    cdn = "https://cdn.playwright.dev/"
+    old = cdn + "dbazure/download/playwright/"
+    chrome, rev = browsers["chromium"]["browserVersion"], {n: b["revision"] for n, b in browsers.items()}
+    for arch, c, suffix in (("x86_64", "mac-x64", ""), ("arm64", "mac-arm64", "-arm64")):
+        for file, url in (("chromium_headless_shell-%s.zip" % rev["chromium-headless-shell"], "%sbuilds/cft/%s/%s/chrome-headless-shell-%s.zip" % (cdn, chrome, c, c)),
+                          ("firefox-%s.zip" % rev["firefox"], "%sbuilds/firefox/%s/firefox-mac%s.zip" % (old, rev["firefox"], suffix)),
+                          ("webkit-%s.zip" % rev["webkit"], "%sbuilds/webkit/%s/webkit-mac-15%s.zip" % (old, rev["webkit"], suffix)),
+                          ("ffmpeg-%s.zip" % rev["ffmpeg"], "%sbuilds/ffmpeg/%s/ffmpeg-mac%s.zip" % (old, rev["ffmpeg"], suffix))):
+            out.append((arch, file, summed(url), url, "computed"))
+    return "Playwright %s, Chromium %s, Firefox %s, WebKit %s" % (v, chrome, browsers["firefox"]["browserVersion"], browsers["webkit"]["browserVersion"]), out
+
+
+def firefox():
+    v = json.loads(text("https://product-details.mozilla.org/1.0/firefox_versions.json"))["LATEST_FIREFOX_VERSION"]
+    base = "https://releases.mozilla.org/pub/firefox/releases/%s/" % v
+    sums = {l.split(None, 1)[1].strip(): l.split()[0] for l in text(base + "SHA256SUMS").splitlines()}
+    file = "mac/en-US/Firefox %s.dmg" % v
+    return v, [("universal", "Firefox.dmg", sums[file], base + file.replace(" ", "%20"), "maker")]
+
+
+def chrome():
+    url = "https://dl.google.com/chrome/mac/universal/stable/GGRO/googlechrome.dmg"
+    return "stable", [("universal", "googlechrome.dmg", summed(url), url, "computed")]
+
+
+def vscode():
+    d = json.loads(text("https://update.code.visualstudio.com/api/update/darwin-universal/stable/latest"))
+    return d["productVersion"], [("universal", "VSCode.zip", d["sha256hash"], d["url"], "maker")]
+
+
+def zed():
+    return assets("zed-industries/zed", {"x86_64": r"Zed-x86_64\.dmg", "arm64": r"Zed-aarch64\.dmg"})
+
+
+def macports():
+    return assets("macports/macports-base", {"universal": r"MacPorts-[\d.]+-15-Sequoia\.pkg"})
+
+
+def dockercli():
+    out = []
+    for arch, name in (("x86_64", "x86_64"), ("arm64", "aarch64")):
+        base = "https://download.docker.com/mac/static/stable/%s/" % name
+        v = max(set(re.findall(r"docker-(\d+\.\d+\.\d+)\.tgz", text(base))), key=lambda v: [int(x) for x in v.split(".")])
+        url = "%sdocker-%s.tgz" % (base, v)
+        out.append((arch, "docker-%s.tgz" % v, summed(url), url, "computed"))
+    v2, p = assets("containers/podman", {"x86_64": r"podman-remote-release-darwin_amd64\.zip", "arm64": r"podman-remote-release-darwin_arm64\.zip"})
+    return "docker %s, podman %s" % (v, v2), out + p
+
+
+def android():
+    import xml.etree.ElementTree as X
+    page = text("https://developer.android.com/studio")
+    out = []
+    for m in re.findall(r"(android-studio-[\w.-]+-mac(?:_arm)?\.dmg|commandlinetools-mac[\w]*-\d+_latest\.zip)", page):
+        sha = re.search(re.escape(m) + r".{0,900}?([0-9a-f]{64})", page, re.S)
+        url = next(iter(re.findall(r"https://[\w./-]*" + re.escape(m), page)), "https://dl.google.com/android/repository/" + m)
+        line = ("arm64" if "arm" in m else "x86_64" if "studio" in m else "universal", m, sha.group(1) if sha else summed(url), url, "maker" if sha else "computed")
+        if line[1] not in [l[1] for l in out]:
+            out.append(line)
+    url = "https://dl.google.com/android/repository/platform-tools-latest-darwin.zip"
+    out.append(("universal", "platform-tools.zip", summed(url), url, "computed"))
+    return "Android Studio and command-line tools", out
+
+
+TOOLS = {f.__name__: f for f in (node, go, rust, java, python, git, cc, basics, cmake, ruby, cocoapods, fastlane, homebrew, playwright,
+                               firefox, chrome, vscode, zed, macports, dockercli, android)}
 
 if __name__ == "__main__":
     where, failed = sys.argv[1], 0

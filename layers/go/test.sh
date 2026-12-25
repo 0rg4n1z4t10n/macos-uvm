@@ -68,7 +68,7 @@ check vet go vet ./...
 check user ./hello user
 if [ "${NET:-1}" = 1 ]; then
   same https 200 ./hello https
-  check install go install golang.org/x/tools/cmd/stringer@v0.24.0
+  check install go install golang.org/x/example/hello@latest
 fi
 if command -v cc > /dev/null; then
   cat > ../cgo.go <<'GO'

@@ -24,6 +24,11 @@ fi
   if [ -f "$here/$tool/install.sh" ]; then
     (cd "$layer" && UVM_DATA=$layer bash "$here/$tool/install.sh") || echo "INSTALL FAILED: $tool $arch"
   fi
+  if [ ! -f "$here/$tool/install.sh" ] && ! ls "$layer"/files/*.gem > /dev/null 2>&1; then
+    command -v 7z > /dev/null || sudo apt-get install -qq p7zip-full > /dev/null
+    for f in "$layer"/files/*; do "$here/tools/unpack.sh" "$f" "$layer/$(basename "$f").d"; done
+    rm -rf "$layer/files"
+  fi
   if ls "$layer"/files/*.gem > /dev/null 2>&1; then
     for g in "$layer"/files/*.gem; do n=$layer/gems/$(basename "$g" .gem); mkdir -p "$n"; tar -xOf "$g" data.tar.gz | tar -xz -C "$n"; done
     rm -rf "$layer/files"
@@ -36,6 +41,7 @@ if [ -f "$here/$tool/test.sh" ]; then
   echo "== $tool: test script with this runner's own programs"
   case $tool in
     python) pip install -q uv ;;
+    playwright) mkdir -p /tmp/pw && cd /tmp/pw && npm install --silent playwright && npx playwright install --with-deps > /dev/null 2>&1; export NODE_PATH=/tmp/pw/node_modules ;;
     cocoapods|fastlane) sudo gem install --no-document "$tool" > /dev/null ;;
   esac
   LIMIT=300 timeout 900 bash "$here/$tool/test.sh"

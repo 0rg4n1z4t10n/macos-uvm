@@ -1,0 +1,7 @@
+# Playwright with its three browsers, headless. Needs the node layer. First: layers/tools/fetch.sh playwright
+from: recovery
+disk: 1GiB
+layer: { name: playwright, path: [bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - script: ./install.sh

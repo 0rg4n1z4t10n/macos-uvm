@@ -1,2 +1,2 @@
-lock: go java python git cc basics cmake ruby cocoapods fastlane homebrew
-analyze: java python rust cc basics ruby cocoapods fastlane homebrew
+lock: ruby cocoapods fastlane playwright firefox chrome vscode zed macports dockercli android
+analyze: playwright macports dockercli firefox chrome vscode zed android
