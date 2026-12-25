@@ -65,6 +65,15 @@ public enum DirectBoot {
 
     /// A 16-byte system id as uvm-vmm takes it (32 hex digits), new for each instance.
     /// The VMM's own account of the kernel driver list it used: "N left out" with a short list, "all" without one.
+    public static func timingLines(log: String) -> [String] {
+        log.split(separator: "\n").compactMap { line in
+            for key in ["uvm-vmm: uvm's own preparation", "uvm-vmm: kernel drivers:"] {
+                if let r = line.range(of: key) { return String(line[r.lowerBound...]) }
+            }
+            return nil
+        }
+    }
+
     public static func kextSummary(log: String) -> String {
         for line in log.split(separator: "\n").reversed() {
             if let r = line.range(of: "kcboot: ") {
