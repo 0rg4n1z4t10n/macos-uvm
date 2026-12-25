@@ -1,0 +1,7 @@
+.
+./Contents
+./Contents/Home
+./Contents/Info.plist
+./Contents/MacOS
+./Contents/_CodeSignature
+./env.sh

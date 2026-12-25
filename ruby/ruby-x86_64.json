@@ -1,0 +1,33 @@
+{
+ "name": "ruby x86_64",
+ "mb": 63,
+ "files": 3171,
+ "arch": {
+  "x86_64": {
+   "there": [
+    "CoreFoundation.framework",
+    "libSystem.B.dylib",
+    "libobjc.A.dylib",
+    "libz.1.dylib"
+   ],
+   "missing": [
+    "libffi.dylib"
+   ],
+   "minos": "15.0",
+   "sign": {
+    "none": 101
+   },
+   "programs": 1,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "Bundler.settings[:shebang]": 3,
+  "ruby": 22,
+  "bash": 8,
+  "/usr/local/bin/ruby": 3,
+  "/bin/sh": 14
+ },
+ "commands": {},
+ "dyld": []
+}

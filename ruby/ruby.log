@@ -1,0 +1,54 @@
+ruby: ruby-3.4.13.ventura.tar.gz checked
+== ruby x86_64: 63 MB in 3171 files
+-- x86_64: 1 programs, 225 libraries, needs macOS 15.0, 5 of Apple's libraries
+   signed: none (101)
+   missing: libffi.dylib < ruby/lib/ruby/3.4.0/x86_64-darwin24/fiddle.bundle
+   script needs ruby: 22 files, such as ruby/lib/ruby/3.4.0/bundler/templates/newgem/exe/newgem.tt
+   script needs /usr/local/bin/ruby: 3 files, such as ruby/lib/ruby/gems/3.4.0/gems/bigdecimal-3.1.8/sample/pi.rb
+ruby: ruby-3.4.13.arm64_sonoma.tar.gz checked
+== ruby arm64: 66 MB in 3171 files
+-- arm64: 1 programs, 225 libraries, needs macOS 14.0, 5 of Apple's libraries
+   signed: adhoc (101)
+   missing: libffi.dylib < ruby/lib/ruby/3.4.0/arm64-darwin23/fiddle.bundle
+   script needs ruby: 22 files, such as ruby/lib/ruby/3.4.0/bundler/templates/newgem/exe/newgem.tt
+   script needs /usr/local/bin/ruby: 3 files, such as ruby/lib/ruby/gems/3.4.0/gems/bigdecimal-3.1.8/sample/pi.rb
+== ruby: test script with this runner's own programs
+PASS version 0.03 s: ruby 3.3.8 (2025-04-09 revision b200bad6cd) [x86_64-linux-gnu]
+PASS ruby 0.08 s: 832040
+PASS modules 0.14 s: ok
+PASS user 0.07 s: runner
+PASS gem-version 0.09 s: 3.6.7
+PASS https 0.24 s: 200
+PASS gem-install 0.27 s: 1 gem installed
+PASS bundle 1.02 s: Use `bundle info [gemname]` to see where a bundled gem is installed.
+PASS gem-with-c 10.39 s: 2 gems installed
+PASS gem-c-runs 0.08 s: 0.3e1
+DONE 10 passed, 0 failed
+== ruby: the same with bash 3.2 and only the commands that recovery and our basics layer have
+cp: cannot create regular file '/home/runner/work/_temp/bin.C2Ei/bash': Permission denied
+PASS version 0.03 s: ruby 3.3.8 (2025-04-09 revision b200bad6cd) [x86_64-linux-gnu]
+PASS ruby 0.08 s: 832040
+PASS modules 0.11 s: ok
+PASS user 0.07 s: runner
+PASS gem-version 0.09 s: 3.6.7
+PASS https 0.14 s: 200
+PASS gem-install 0.37 s: 1 gem installed
+PASS bundle 0.86 s: Use `bundle info [gemname]` to see where a bundled gem is installed.
+FAIL gem-with-c status 1
+  | creating Makefile
+  | 
+  | current directory: /tmp/uvm-layer-test.kRKU5O/gems/gems/nkf-0.3.0/ext/nkf
+  | make DESTDIR\= sitearchdir\=./.gem.20261225-14777-iuwt7p sitelibdir\=./.gem.20261225-14777-iuwt7p clean
+  | 
+  | current directory: /tmp/uvm-layer-test.kRKU5O/gems/gems/nkf-0.3.0/ext/nkf
+  | make DESTDIR\= sitearchdir\=./.gem.20261225-14777-iuwt7p sitelibdir\=./.gem.20261225-14777-iuwt7p
+  | compiling nkf.c
+  | make: x86_64-linux-gnu-gcc: No such file or directory
+  | make: *** [Makefile:248: nkf.o] Error 127
+  | 
+  | make failed, exit code 2
+  | 
+  | Gem files will remain installed in /tmp/uvm-layer-test.kRKU5O/gems/gems/nkf-0.3.0 for inspection.
+  | Results logged to /tmp/uvm-layer-test.kRKU5O/gems/extensions/x86_64-linux-gnu/3.3.0/nkf-0.3.0/gem_make.out
+PASS gem-c-runs 0.11 s: 0.3e1
+DONE 9 passed, 1 failed

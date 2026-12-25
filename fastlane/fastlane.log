@@ -1,0 +1,245 @@
+fastlane: ruby-3.4.13.ventura.tar.gz checked
+fastlane: ziglang-0.17.1-py3-none-macosx_13_0_x86_64.whl checked
+fastlane: CFPropertyList-3.0.8.gem checked
+fastlane: abbrev-0.1.2.gem checked
+fastlane: addressable-2.10.0.gem checked
+fastlane: artifactory-3.0.17.gem checked
+fastlane: atomos-0.1.3.gem checked
+fastlane: aws-eventstream-1.4.1.gem checked
+fastlane: aws-partitions-1.1327.0.gem checked
+fastlane: aws-sdk-core-3.278.1.gem checked
+fastlane: aws-sdk-kms-1.149.0.gem checked
+fastlane: aws-sdk-s3-1.250.0.gem checked
+fastlane: aws-sigv4-1.12.1.gem checked
+fastlane: babosa-2.1.0.gem checked
+fastlane: base64-0.3.0.gem checked
+fastlane: benchmark-0.5.0.gem checked
+fastlane: bigdecimal-4.1.4.gem checked
+fastlane: cgi-0.5.2.gem checked
+fastlane: claide-1.1.0.gem checked
+fastlane: colored-1.2.gem checked
+fastlane: colored2-3.1.2.gem checked
+fastlane: commander-6.0.0.gem checked
+fastlane: csv-3.4.0.gem checked
+fastlane: declarative-0.0.20.gem checked
+fastlane: digest-crc-0.7.0.gem checked
+fastlane: domain_name-0.7.20261117.gem checked
+fastlane: dotenv-3.2.0.gem checked
+fastlane: erb-6.1.0.gem checked
+fastlane: excon-1.24.0.gem checked
+fastlane: faraday-2.17.0.gem checked
+fastlane: faraday-cookie_jar-0.0.8.gem checked
+fastlane: faraday-follow_redirects-0.5.0.gem checked
+fastlane: faraday-multipart-1.2.0.gem checked
+fastlane: faraday-net_http-3.5.0.gem checked
+fastlane: faraday-retry-2.4.0.gem checked
+fastlane: fastimage-2.4.3.gem checked
+fastlane: fastlane-2.243.0.gem checked
+fastlane: fastlane-sirp-1.1.0.gem checked
+fastlane: gh_inspector-1.1.3.gem checked
+fastlane: google-apis-androidpublisher_v3-0.113.0.gem checked
+fastlane: google-apis-core-1.4.7.gem checked
+fastlane: google-apis-iamcredentials_v1-0.30.0.gem checked
+fastlane: google-apis-playcustomapp_v1-0.20.0.gem checked
+fastlane: google-apis-storage_v1-0.72.0.gem checked
+fastlane: google-cloud-core-1.9.1.gem checked
+fastlane: google-cloud-env-2.4.3.gem checked
+fastlane: google-cloud-errors-1.7.1.gem checked
+fastlane: google-cloud-storage-1.63.1.gem checked
+fastlane: google-logging-utils-0.2.2.gem checked
+fastlane: googleauth-1.18.0.gem checked
+fastlane: highline-3.1.2.gem checked
+fastlane: http-cookie-1.1.6.gem checked
+fastlane: io-console-0.9.6.gem checked
+fastlane: irb-1.19.0.gem checked
+fastlane: jmespath-1.7.0.gem checked
+fastlane: json-2.21.2.gem checked
+fastlane: jwt-3.5.0.gem checked
+fastlane: logger-1.7.0.gem checked
+fastlane: mini_magick-5.4.1.gem checked
+fastlane: mini_mime-1.1.5.gem checked
+fastlane: multi_json-1.21.2.gem checked
+fastlane: multipart-post-2.4.1.gem checked
+fastlane: mutex_m-0.3.0.gem checked
+fastlane: nanaimo-0.4.0.gem checked
+fastlane: naturally-2.4.0.gem checked
+fastlane: net-http-0.11.1.gem checked
+fastlane: net-protocol-0.4.0.gem checked
+fastlane: nkf-0.3.0.gem checked
+fastlane: optparse-0.8.1.gem checked
+fastlane: os-1.1.4.gem checked
+fastlane: ostruct-0.6.3.gem checked
+fastlane: plist-3.7.3.gem checked
+fastlane: pp-0.6.4.gem checked
+fastlane: prettyprint-0.2.1.gem checked
+fastlane: prism-2.3.0-x86_64-darwin.gem checked
+fastlane: pstore-0.3.0.gem checked
+fastlane: public_suffix-7.1.0.gem checked
+fastlane: rake-13.4.2.gem checked
+fastlane: rbs-4.4.0.gem checked
+fastlane: rdoc-8.2.0.gem checked
+fastlane: reline-0.8.0.gem checked
+fastlane: representable-3.4.0.gem checked
+fastlane: retriable-5.0.2.gem checked
+fastlane: rexml-3.5.3.gem checked
+fastlane: rouge-3.28.0.gem checked
+fastlane: rubyzip-3.9.0.gem checked
+fastlane: security-0.4.0.gem checked
+fastlane: signet-0.22.6.gem checked
+fastlane: simctl-1.6.10.gem checked
+fastlane: terminal-notifier-3.1.0.gem checked
+fastlane: terminal-table-4.1.0.gem checked
+fastlane: timeout-0.6.1.gem checked
+fastlane: trailblazer-option-0.1.2.gem checked
+fastlane: tsort-0.2.0.gem checked
+fastlane: tty-cursor-0.7.1.gem checked
+fastlane: tty-screen-0.8.2.gem checked
+fastlane: tty-spinner-0.9.3.gem checked
+fastlane: uber-0.1.0.gem checked
+fastlane: unicode-display_width-3.3.0.gem checked
+fastlane: unicode-emoji-4.3.0.gem checked
+fastlane: uri-1.1.4.gem checked
+fastlane: word_wrap-1.0.0.gem checked
+fastlane: xcodeproj-1.28.1.gem checked
+fastlane: xcpretty-0.4.1.gem checked
+fastlane: xcpretty-travis-formatter-1.0.1.gem checked
+== fastlane x86_64: 80 MB in 5339 files
+-- arm64: 1 programs, 0 libraries, needs macOS 11.0, 7 of Apple's libraries
+   signed: adhoc (1)
+   missing: UserNotifications.framework < gems/terminal-notifier-3.1.0/vendor/terminal-notifier/terminal-notifier.app/Contents/MacOS/terminal-notifier
+-- x86_64: 1 programs, 3 libraries, needs macOS 10.14, 7 of Apple's libraries
+   signed: none (3), adhoc (1)
+   missing: UserNotifications.framework < gems/terminal-notifier-3.1.0/vendor/terminal-notifier/terminal-notifier.app/Contents/MacOS/terminal-notifier
+   script needs ruby: 64 files, such as gems/xcpretty-0.4.1/bin/xcpretty
+   script needs /bin/zsh: 1 files, such as gems/fastlane-2.243.0/fastlane/lib/assets/completions/completion.zsh
+   named inside, recovery lacks: /bin/zsh < gems/fastlane-2.243.0/fastlane/lib/assets/completions/completion.zsh, /usr/bin/openssl < gems/fastlane-2.243.0/sigh/lib/assets/resign.sh
+fastlane: ruby-3.4.13.arm64_sonoma.tar.gz checked
+fastlane: ziglang-0.17.1-py3-none-macosx_13_0_arm64.whl checked
+fastlane: CFPropertyList-3.0.8.gem checked
+fastlane: abbrev-0.1.2.gem checked
+fastlane: addressable-2.10.0.gem checked
+fastlane: artifactory-3.0.17.gem checked
+fastlane: atomos-0.1.3.gem checked
+fastlane: aws-eventstream-1.4.1.gem checked
+fastlane: aws-partitions-1.1327.0.gem checked
+fastlane: aws-sdk-core-3.278.1.gem checked
+fastlane: aws-sdk-kms-1.149.0.gem checked
+fastlane: aws-sdk-s3-1.250.0.gem checked
+fastlane: aws-sigv4-1.12.1.gem checked
+fastlane: babosa-2.1.0.gem checked
+fastlane: base64-0.3.0.gem checked
+fastlane: benchmark-0.5.0.gem checked
+fastlane: bigdecimal-4.1.4.gem checked
+fastlane: cgi-0.5.2.gem checked
+fastlane: claide-1.1.0.gem checked
+fastlane: colored-1.2.gem checked
+fastlane: colored2-3.1.2.gem checked
+fastlane: commander-6.0.0.gem checked
+fastlane: csv-3.4.0.gem checked
+fastlane: declarative-0.0.20.gem checked
+fastlane: digest-crc-0.7.0.gem checked
+fastlane: domain_name-0.7.20261117.gem checked
+fastlane: dotenv-3.2.0.gem checked
+fastlane: erb-6.1.0.gem checked
+fastlane: excon-1.24.0.gem checked
+fastlane: faraday-2.17.0.gem checked
+fastlane: faraday-cookie_jar-0.0.8.gem checked
+fastlane: faraday-follow_redirects-0.5.0.gem checked
+fastlane: faraday-multipart-1.2.0.gem checked
+fastlane: faraday-net_http-3.5.0.gem checked
+fastlane: faraday-retry-2.4.0.gem checked
+fastlane: fastimage-2.4.3.gem checked
+fastlane: fastlane-2.243.0.gem checked
+fastlane: fastlane-sirp-1.1.0.gem checked
+fastlane: gh_inspector-1.1.3.gem checked
+fastlane: google-apis-androidpublisher_v3-0.113.0.gem checked
+fastlane: google-apis-core-1.4.7.gem checked
+fastlane: google-apis-iamcredentials_v1-0.30.0.gem checked
+fastlane: google-apis-playcustomapp_v1-0.20.0.gem checked
+fastlane: google-apis-storage_v1-0.72.0.gem checked
+fastlane: google-cloud-core-1.9.1.gem checked
+fastlane: google-cloud-env-2.4.3.gem checked
+fastlane: google-cloud-errors-1.7.1.gem checked
+fastlane: google-cloud-storage-1.63.1.gem checked
+fastlane: google-logging-utils-0.2.2.gem checked
+fastlane: googleauth-1.18.0.gem checked
+fastlane: highline-3.1.2.gem checked
+fastlane: http-cookie-1.1.6.gem checked
+fastlane: io-console-0.9.6.gem checked
+fastlane: irb-1.19.0.gem checked
+fastlane: jmespath-1.7.0.gem checked
+fastlane: json-2.21.2.gem checked
+fastlane: jwt-3.5.0.gem checked
+fastlane: logger-1.7.0.gem checked
+fastlane: mini_magick-5.4.1.gem checked
+fastlane: mini_mime-1.1.5.gem checked
+fastlane: multi_json-1.21.2.gem checked
+fastlane: multipart-post-2.4.1.gem checked
+fastlane: mutex_m-0.3.0.gem checked
+fastlane: nanaimo-0.4.0.gem checked
+fastlane: naturally-2.4.0.gem checked
+fastlane: net-http-0.11.1.gem checked
+fastlane: net-protocol-0.4.0.gem checked
+fastlane: nkf-0.3.0.gem checked
+fastlane: optparse-0.8.1.gem checked
+fastlane: os-1.1.4.gem checked
+fastlane: ostruct-0.6.3.gem checked
+fastlane: plist-3.7.3.gem checked
+fastlane: pp-0.6.4.gem checked
+fastlane: prettyprint-0.2.1.gem checked
+fastlane: prism-2.3.0-arm64-darwin.gem checked
+fastlane: pstore-0.3.0.gem checked
+fastlane: public_suffix-7.1.0.gem checked
+fastlane: rake-13.4.2.gem checked
+fastlane: rbs-4.4.0.gem checked
+fastlane: rdoc-8.2.0.gem checked
+fastlane: reline-0.8.0.gem checked
+fastlane: representable-3.4.0.gem checked
+fastlane: retriable-5.0.2.gem checked
+fastlane: rexml-3.5.3.gem checked
+fastlane: rouge-3.28.0.gem checked
+fastlane: rubyzip-3.9.0.gem checked
+fastlane: security-0.4.0.gem checked
+fastlane: signet-0.22.6.gem checked
+fastlane: simctl-1.6.10.gem checked
+fastlane: terminal-notifier-3.1.0.gem checked
+fastlane: terminal-table-4.1.0.gem checked
+fastlane: timeout-0.6.1.gem checked
+fastlane: trailblazer-option-0.1.2.gem checked
+fastlane: tsort-0.2.0.gem checked
+fastlane: tty-cursor-0.7.1.gem checked
+fastlane: tty-screen-0.8.2.gem checked
+fastlane: tty-spinner-0.9.3.gem checked
+fastlane: uber-0.1.0.gem checked
+fastlane: unicode-display_width-3.3.0.gem checked
+fastlane: unicode-emoji-4.3.0.gem checked
+fastlane: uri-1.1.4.gem checked
+fastlane: word_wrap-1.0.0.gem checked
+fastlane: xcodeproj-1.28.1.gem checked
+fastlane: xcpretty-0.4.1.gem checked
+fastlane: xcpretty-travis-formatter-1.0.1.gem checked
+== fastlane arm64: 80 MB in 5339 files
+-- arm64: 1 programs, 3 libraries, needs macOS 11.0, 7 of Apple's libraries
+   signed: adhoc (4)
+   missing: UserNotifications.framework < gems/terminal-notifier-3.1.0/vendor/terminal-notifier/terminal-notifier.app/Contents/MacOS/terminal-notifier
+-- x86_64: 1 programs, 0 libraries, needs macOS 10.14, 7 of Apple's libraries
+   signed: adhoc (1)
+   missing: UserNotifications.framework < gems/terminal-notifier-3.1.0/vendor/terminal-notifier/terminal-notifier.app/Contents/MacOS/terminal-notifier
+   script needs ruby: 64 files, such as gems/xcpretty-0.4.1/bin/xcpretty
+   script needs /bin/zsh: 1 files, such as gems/fastlane-2.243.0/fastlane/lib/assets/completions/completion.zsh
+   named inside, recovery lacks: /bin/zsh < gems/fastlane-2.243.0/fastlane/lib/assets/completions/completion.zsh, /usr/bin/openssl < gems/fastlane-2.243.0/sigh/lib/assets/resign.sh
+== fastlane: test script with this runner's own programs
+PASS version 1.42 s: [08:27:05]: [33mWARNING: Support for your Ruby version (3.3.8) is going away. fastlane will soon require Ruby 3.4.0 or newer.[0m
+PASS lanes 1.06 s: [08:27:06]: [33mWARNING: Support for your Ruby version (3.3.8) is going away. fastlane will soon require Ruby 3.4.0 or newer.[0m
+PASS lane 1.08 s: [08:27:08]: [33mWARNING: Support for your Ruby version (3.3.8) is going away. fastlane will soon require Ruby 3.4.0 or newer.[0m
+PASS result 0.01 s: 42
+PASS action 1.08 s: [08:27:09]: [33mWARNING: Support for your Ruby version (3.3.8) is going away. fastlane will soon require Ruby 3.4.0 or newer.[0m
+DONE 5 passed, 0 failed
+== fastlane: the same with bash 3.2 and only the commands that recovery and our basics layer have
+cp: cannot create regular file '/home/runner/work/_temp/bin.6n0J/bash': Permission denied
+PASS version 1.06 s: [08:28:51]: [33mWARNING: Support for your Ruby version (3.3.8) is going away. fastlane will soon require Ruby 3.4.0 or newer.[0m
+PASS lanes 1.08 s: [08:28:52]: [33mWARNING: Support for your Ruby version (3.3.8) is going away. fastlane will soon require Ruby 3.4.0 or newer.[0m
+PASS lane 1.07 s: [08:28:53]: [33mWARNING: Support for your Ruby version (3.3.8) is going away. fastlane will soon require Ruby 3.4.0 or newer.[0m
+PASS result 0.01 s: 42
+PASS action 1.07 s: [08:28:54]: [33mWARNING: Support for your Ruby version (3.3.8) is going away. fastlane will soon require Ruby 3.4.0 or newer.[0m
+DONE 5 passed, 0 failed

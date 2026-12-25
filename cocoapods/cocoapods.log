@@ -1,0 +1,115 @@
+cocoapods: ruby-3.4.13.ventura.tar.gz checked
+cocoapods: ziglang-0.17.1-py3-none-macosx_13_0_x86_64.whl checked
+cocoapods: CFPropertyList-3.0.8.gem checked
+cocoapods: activesupport-7.2.4.gem checked
+cocoapods: addressable-2.10.0.gem checked
+cocoapods: algoliasearch-1.27.5.gem checked
+cocoapods: atomos-0.1.3.gem checked
+cocoapods: base64-0.3.0.gem checked
+cocoapods: benchmark-0.5.0.gem checked
+cocoapods: bigdecimal-4.1.4.gem checked
+cocoapods: claide-1.1.0.gem checked
+cocoapods: cocoapods-1.17.0.gem checked
+cocoapods: cocoapods-core-1.17.0.gem checked
+cocoapods: cocoapods-deintegrate-1.0.5.gem checked
+cocoapods: cocoapods-downloader-2.1.gem checked
+cocoapods: cocoapods-plugins-1.0.0.gem checked
+cocoapods: cocoapods-search-1.0.1.gem checked
+cocoapods: cocoapods-trunk-1.6.0.gem checked
+cocoapods: cocoapods-try-1.2.0.gem checked
+cocoapods: colored2-3.1.2.gem checked
+cocoapods: concurrent-ruby-1.3.8.gem checked
+cocoapods: connection_pool-2.5.5.gem checked
+cocoapods: drb-2.3.2.gem checked
+cocoapods: ethon-0.19.2.gem checked
+cocoapods: ffi-1.17.4-x86_64-darwin.gem checked
+cocoapods: fourflusher-2.3.1.gem checked
+cocoapods: fuzzy_match-2.0.4.gem checked
+cocoapods: gh_inspector-1.1.3.gem checked
+cocoapods: httpclient-2.11.0.gem checked
+cocoapods: i18n-1.15.2.gem checked
+cocoapods: json-3.3.2.gem checked
+cocoapods: logger-1.7.0.gem checked
+cocoapods: minitest-5.27.0.gem checked
+cocoapods: molinillo-0.8.0.gem checked
+cocoapods: mutex_m-0.3.0.gem checked
+cocoapods: nanaimo-0.4.0.gem checked
+cocoapods: nap-1.2.0.gem checked
+cocoapods: netrc-0.11.0.gem checked
+cocoapods: nkf-0.3.0.gem checked
+cocoapods: public_suffix-4.0.7.gem checked
+cocoapods: rexml-3.5.3.gem checked
+cocoapods: ruby-macho-4.1.0.gem checked
+cocoapods: securerandom-0.4.1.gem checked
+cocoapods: typhoeus-1.8.0.gem checked
+cocoapods: tzinfo-2.0.6.gem checked
+cocoapods: xcodeproj-1.28.1.gem checked
+== cocoapods x86_64: 18 MB in 1829 files
+-- x86_64: 0 programs, 6 libraries, needs macOS 10.13, 1 of Apple's libraries
+   signed: none (6)
+   script needs ruby: 22 files, such as gems/gh_inspector-1.1.3/bin/console
+cocoapods: ruby-3.4.13.arm64_sonoma.tar.gz checked
+cocoapods: ziglang-0.17.1-py3-none-macosx_13_0_arm64.whl checked
+cocoapods: CFPropertyList-3.0.8.gem checked
+cocoapods: activesupport-7.2.4.gem checked
+cocoapods: addressable-2.10.0.gem checked
+cocoapods: algoliasearch-1.27.5.gem checked
+cocoapods: atomos-0.1.3.gem checked
+cocoapods: base64-0.3.0.gem checked
+cocoapods: benchmark-0.5.0.gem checked
+cocoapods: bigdecimal-4.1.4.gem checked
+cocoapods: claide-1.1.0.gem checked
+cocoapods: cocoapods-1.17.0.gem checked
+cocoapods: cocoapods-core-1.17.0.gem checked
+cocoapods: cocoapods-deintegrate-1.0.5.gem checked
+cocoapods: cocoapods-downloader-2.1.gem checked
+cocoapods: cocoapods-plugins-1.0.0.gem checked
+cocoapods: cocoapods-search-1.0.1.gem checked
+cocoapods: cocoapods-trunk-1.6.0.gem checked
+cocoapods: cocoapods-try-1.2.0.gem checked
+cocoapods: colored2-3.1.2.gem checked
+cocoapods: concurrent-ruby-1.3.8.gem checked
+cocoapods: connection_pool-2.5.5.gem checked
+cocoapods: drb-2.3.2.gem checked
+cocoapods: ethon-0.19.2.gem checked
+cocoapods: ffi-1.17.4-arm64-darwin.gem checked
+cocoapods: fourflusher-2.3.1.gem checked
+cocoapods: fuzzy_match-2.0.4.gem checked
+cocoapods: gh_inspector-1.1.3.gem checked
+cocoapods: httpclient-2.11.0.gem checked
+cocoapods: i18n-1.15.2.gem checked
+cocoapods: json-3.3.2.gem checked
+cocoapods: logger-1.7.0.gem checked
+cocoapods: minitest-5.27.0.gem checked
+cocoapods: molinillo-0.8.0.gem checked
+cocoapods: mutex_m-0.3.0.gem checked
+cocoapods: nanaimo-0.4.0.gem checked
+cocoapods: nap-1.2.0.gem checked
+cocoapods: netrc-0.11.0.gem checked
+cocoapods: nkf-0.3.0.gem checked
+cocoapods: public_suffix-4.0.7.gem checked
+cocoapods: rexml-3.5.3.gem checked
+cocoapods: ruby-macho-4.1.0.gem checked
+cocoapods: securerandom-0.4.1.gem checked
+cocoapods: typhoeus-1.8.0.gem checked
+cocoapods: tzinfo-2.0.6.gem checked
+cocoapods: xcodeproj-1.28.1.gem checked
+== cocoapods arm64: 19 MB in 1829 files
+-- arm64: 0 programs, 6 libraries, needs macOS 10.13, 1 of Apple's libraries
+   signed: adhoc (6)
+   script needs ruby: 22 files, such as gems/gh_inspector-1.1.3/bin/console
+== cocoapods: test script with this runner's own programs
+PASS version 1.00 s: 1.17.0
+PASS spec 0.38 s: }
+PASS install 0.89 s: Pod installation complete! There is 1 dependency from the Podfile and 1 total pod installed.
+PASS project 0.01 s: 
+PASS install-from-cdn 1.41 s: Pod installation complete! There is 1 dependency from the Podfile and 1 total pod installed.
+DONE 5 passed, 0 failed
+== cocoapods: the same with bash 3.2 and only the commands that recovery and our basics layer have
+cp: cannot create regular file '/home/runner/work/_temp/bin.8qCj/bash': Permission denied
+PASS version 0.40 s: 1.17.0
+PASS spec 0.40 s: }
+PASS install 0.95 s: Pod installation complete! There is 1 dependency from the Podfile and 1 total pod installed.
+PASS project 0.01 s: 
+PASS install-from-cdn 1.24 s: Pod installation complete! There is 1 dependency from the Podfile and 1 total pod installed.
+DONE 5 passed, 0 failed

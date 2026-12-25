@@ -1,0 +1,585 @@
+configure: WARNING: unrecognized options: --disable-nls
+checking for a BSD-compatible install... /usr/bin/install -c
+checking whether sleep supports fractional seconds... yes
+checking filesystem timestamp resolution... 0.01
+checking whether build environment is sane... yes
+checking for aarch64-apple-darwin22-strip... no
+checking for strip... strip
+configure: WARNING: using cross tools not prefixed with host triplet
+checking for a race-free mkdir -p... /usr/bin/mkdir -p
+checking for gawk... gawk
+checking whether make sets $(MAKE)... yes
+checking whether make supports nested variables... yes
+checking xargs -n works... yes
+checking whether UID '1001' is supported by ustar format... yes
+checking whether GID '1001' is supported by ustar format... yes
+checking how to create a ustar tar archive... gnutar
+checking for aarch64-apple-darwin22-gcc... /tmp/tmp.ZF8fVysGs9/arm64/patch-tools/cc
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... yes
+checking for suffix of object files... o
+checking whether the compiler supports GNU C... yes
+checking whether /tmp/tmp.ZF8fVysGs9/arm64/patch-tools/cc accepts -g... yes
+checking for /tmp/tmp.ZF8fVysGs9/arm64/patch-tools/cc option to enable C11 features... none needed
+checking whether /tmp/tmp.ZF8fVysGs9/arm64/patch-tools/cc understands -c and -o together... yes
+checking whether the compiler is clang... yes
+checking for compiler option needed when checking for declarations... -Werror=implicit-function-declaration
+checking whether make supports the include directive... yes (GNU style)
+checking dependency style of /tmp/tmp.ZF8fVysGs9/arm64/patch-tools/cc... gcc3
+checking for stdio.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for strings.h... yes
+checking for sys/stat.h... yes
+checking for sys/types.h... yes
+checking for unistd.h... yes
+checking for wchar.h... yes
+checking for minix/config.h... no
+checking for stdbool.h... yes
+checking for uchar.h... no
+checking for sys/param.h... yes
+checking for sys/socket.h... yes
+checking for dirent.h... yes
+checking for error.h... no
+checking for stdio_ext.h... no
+checking for getopt.h... yes
+checking for sys/process.h... no
+checking for sys/time.h... yes
+checking for threads.h... no
+checking for limits.h... yes
+checking for xlocale.h... yes
+checking for sys/mman.h... yes
+checking for stdbit.h... no
+checking for stdckdint.h... yes
+checking for stdcountof.h... yes
+checking for sys/random.h... yes
+checking for utime.h... yes
+checking for features.h... no
+checking for crtdefs.h... no
+checking for wctype.h... yes
+checking for fcntl.h... yes
+checking whether it is safe to define __EXTENSIONS__... yes
+checking whether _XOPEN_SOURCE should be defined... no
+checking build system type... x86_64-pc-linux-gnu
+checking host system type... aarch64-apple-darwin22
+checking how to run the C preprocessor... /tmp/tmp.ZF8fVysGs9/arm64/patch-tools/cc -E
+checking for egrep -e... /usr/bin/grep -E
+checking for Minix Amsterdam compiler... no
+checking for aarch64-apple-darwin22-ar... /tmp/tmp.ZF8fVysGs9/arm64/patch-tools/ar
+checking the archiver (/tmp/tmp.ZF8fVysGs9/arm64/patch-tools/ar) interface... ar
+checking for aarch64-apple-darwin22-ar... (cached) /tmp/tmp.ZF8fVysGs9/arm64/patch-tools/ar
+checking for /tmp/tmp.ZF8fVysGs9/arm64/patch-tools/cc option to support large files... none needed
+checking for /tmp/tmp.ZF8fVysGs9/arm64/patch-tools/cc option to support timestamps after 2038... none needed
+checking for lstat... yes
+checking for pathconf... yes
+checking for mbsinit... yes
+checking for mbrtowc... yes
+checking for canonicalize_file_name... no
+checking for realpath... yes
+checking for chown... yes
+checking for fchown... yes
+checking for _set_invalid_parameter_handler... no
+checking for fchdir... yes
+checking for fchmodat... yes
+checking for lchmod... yes
+checking for fcntl... yes
+checking for symlink... yes
+checking for fdopendir... yes
+checking for fstatat... yes
+checking for getdtablesize... yes
+checking for getexecname... no
+checking for gettimeofday... yes
+checking for mprotect... yes
+checking for mkdirat... yes
+checking for openat... yes
+checking for readlink... yes
+checking for link... yes
+checking for renameat... yes
+checking for setenv... yes
+checking for vasprintf... yes
+checking for localtime_r... yes
+checking for unlinkat... yes
+checking for utimens... no
+checking for lutimens... no
+checking for iswcntrl... yes
+checking for geteuid... yes
+checking for getuid... yes
+checking for sigaction... yes
+checking for sigfillset... yes
+checking for size_t... yes
+checking for working alloca.h... yes
+checking for alloca... yes
+checking whether the preprocessor supports include_next... yes
+checking whether source code line length is unlimited... yes
+checking for d_ino member in directory struct... guessing no
+checking for long file names... yes
+checking whether char8_t is correctly defined... no
+checking whether char16_t is correctly defined... no
+checking whether char32_t is correctly defined... no
+checking for bit size of wchar_t... 32
+checking for mbstate_t... yes
+checking for nl_langinfo and CODESET... yes
+checking for a traditional japanese locale... none
+checking for an english Unicode locale... none
+checking for a transitional chinese locale... none
+checking whether mbrtowc handles incomplete characters... guessing yes
+checking whether mbrtowc works as well as mbtowc... guessing yes
+checking for /tmp/tmp.ZF8fVysGs9/arm64/patch-tools/cc options needed to detect all undeclared functions... none needed
+checking whether mbrtoc32 is declared... no
+checking for a traditional french locale... none
+checking whether c32rtomb is declared... no
+checking whether malloc is ptrdiff_t safe... yes
+checking whether malloc, calloc set errno on failure... yes
+checking whether lstat correctly handles trailing slash... guessing no
+checking whether // is distinct from /... unknown, assuming no
+checking whether realpath works... guessing no
+checking for faccessat... yes
+checking for getcwd... yes
+checking for uid_t... yes
+checking for gid_t... yes
+checking for working chown... guessing no
+checking whether chown dereferences symlinks... guessing yes
+checking whether chown honors trailing slash... guessing no
+checking whether chown updates ctime per POSIX... yes
+checking if environ is properly declared... no
+checking for complete errno.h... yes
+checking for error... no
+checking whether error_at_line is declared... no
+checking whether strerror_r is declared... yes
+checking whether strerror_r returns char *... no
+checking type of array argument to getgroups... gid_t
+checking whether ctype.h defines __header_inline... yes
+checking whether fchdir is declared... yes
+checking for working fcntl.h... guessing no
+checking for pid_t... yes
+checking for mode_t... yes
+checking whether stdin defaults to large file offsets... yes
+checking for off64_t... no
+checking for blksize_t... yes
+checking for blkcnt_t... yes
+checking whether fseeko is declared... yes
+checking for fseeko... yes
+checking whether stat file-mode macros are broken... no
+checking for C/C++ restrict keyword... __restrict__
+checking for nlink_t... yes
+checking whether ftello is declared... yes
+checking whether ungetc works on arbitrary bytes... guessing no
+checking for ftello... yes
+checking whether ftello works... guessing yes
+checking whether getcwd (NULL, 0) allocates memory for result... guessing no
+checking for getcwd with POSIX signature... yes
+checking whether getdtablesize is declared... yes
+checking for getopt.h... (cached) yes
+checking for getopt_long_only... yes
+checking whether getopt is POSIX compatible... guessing no
+checking for glibc-compatible sys/cdefs.h... no
+checking whether timespec_get is declared... yes
+checking for timespec_get... yes
+checking for struct timeval... yes
+checking for wide-enough struct timeval.tv_sec member... yes
+checking for pthread.h... yes
+checking for pthread_kill in -lpthread... yes
+checking whether POSIX threads API is available... yes
+checking whether setlocale (LC_ALL, NULL) is thread-safe... no
+checking whether setlocale (category, NULL) is thread-safe... yes
+checking whether imported symbols can be declared weak... no
+checking whether limits.h has WORD_BIT, BOOL_WIDTH etc.... no
+checking for wint_t... yes
+checking whether wint_t is large enough... yes
+checking whether the compiler produces multi-arch binaries... no
+checking whether stdint.h conforms to C99... guessing yes
+checking whether stdint.h works without ISO C predefines... yes
+checking whether stdint.h has UINTMAX_WIDTH etc.... no
+checking whether INT32_MAX < INTMAX_MAX... yes
+checking whether INT64_MAX == LONG_MAX... yes
+checking whether UINT32_MAX < UINTMAX_MAX... yes
+checking whether UINT64_MAX == ULONG_MAX... yes
+checking for good max_align_t... yes
+checking whether NULL can be used in arbitrary expressions... yes
+checking for unreachable in C... no
+checking whether nullptr_t needs <stddef.h>... yes
+checking whether <stddef.h> is idempotent... guessing yes
+checking whether locale.h defines locale_t... yes
+checking whether locale.h defines _locale_t... no
+checking whether locale.h conforms to POSIX:2001... yes
+checking whether struct lconv is properly defined... yes
+checking for a sed that does not truncate output... /usr/bin/sed
+checking for grep that handles long lines and -e... /usr/bin/grep
+checking whether malloc (0) returns nonnull... guessing no
+checking for inline... inline
+checking for MAP_ANONYMOUS... yes
+checking whether memchr works... guessing no
+checking whether memeq is declared... no
+checking whether memrchr is declared... no
+checking whether <limits.h> defines MIN and MAX... no
+checking whether <sys/param.h> defines MIN and MAX... yes
+checking whether time_t is signed... yes
+checking whether alarm is declared... yes
+checking for working mktime... guessing no
+checking for O_CLOEXEC... yes
+checking for promoted mode_t type... int
+checking for compound literals... yes
+checking for struct tm.tm_gmtoff... yes
+checking for struct tm.tm_zone... yes
+checking whether realloc should abort upon undefined behaviour... no
+checking whether setenv is declared... yes
+checking whether _putenv is declared... no
+checking for search.h... yes
+checking for tsearch... yes
+checking for sigset_t... yes
+checking for volatile sig_atomic_t... yes
+checking for sighandler_t... no
+checking whether byte ordering is bigendian... no
+checking whether stdckdint.h can be included in C... yes
+checking checking for an ISO C23 compliant stdckdint.h in C... yes
+checking whether fcloseall is declared... no
+checking whether getw is declared... yes
+checking whether putw is declared... yes
+checking which flavor of printf attribute matches inttypes macros... system
+checking whether ecvt is declared... yes
+checking whether fcvt is declared... yes
+checking whether gcvt is declared... yes
+checking whether MB_CUR_MAX is correct... guessing yes
+checking whether strdup is declared... yes
+checking whether streq is declared... no
+checking whether strerror(0) succeeds... guessing no
+checking for struct timespec in <time.h>... yes
+checking for TIME_UTC in <time.h>... yes
+checking whether execvpe is declared... no
+checking whether unsetenv is declared... yes
+checking whether the utimes function works... guessing no
+checking whether <wchar.h> uses 'inline' correctly... yes
+checking whether wcsdup is declared... yes
+checking whether iswcntrl works... guessing yes
+checking for towlower... yes
+checking for wctype_t... yes
+checking for wctrans_t... yes
+checking for C compiler option to allow warnings... -Wno-error
+checking whether access honors trailing slash... guessing no
+checking for alloca as a compiler built-in... yes
+checking for static_assert... no
+checking for bool, true, false... no
+checking for __builtin_expect... yes
+checking whether calloc (0, n) and calloc (n, 0) return nonnull... guessing no
+checking whether this system supports file names of any length... no
+checking whether chmod works... guessing yes
+checking for library containing clock_gettime... none required
+checking for clock_getres... yes
+checking for clock_gettime... yes
+checking for clock_settime... yes
+checking for closedir... yes
+checking for d_ino member in directory struct... (cached) guessing no
+checking for dirfd... yes
+checking whether dirfd is declared... yes
+checking whether dirfd is a macro... no
+checking whether // is distinct from /... (cached) unknown, assuming no
+checking whether dup works... guessing yes
+checking whether dup2 works... guessing yes
+checking for euidaccess... no
+checking for faccessat... (cached) yes
+checking for libgen.h... yes
+checking for getgroups... yes
+checking for working getgroups... guessing no
+checking for library containing eaccess... no
+checking for eaccess... no
+checking for faccessat... (cached) yes
+checking for access... yes
+checking whether fchmodat works... guessing no
+checking for readlinkat... yes
+checking for fchownat... yes
+checking whether fchownat works with AT_SYMLINK_NOFOLLOW... guessing no
+checking whether fchownat works with an empty file name... guessing no
+checking whether fcntl handles F_DUPFD correctly... guessing yes
+checking whether fcntl understands F_DUPFD_CLOEXEC... guessing no
+checking whether fdopendir is declared... yes
+checking whether fdopendir works... guessing no
+checking for mempcpy... no
+checking for flexible array member... yes
+checking for __fpending... no
+checking whether free is known to preserve errno... no
+checking for fseeko... (cached) yes
+checking for __fseterr... no
+checking whether fstatat (..., 0) works... guessing yes
+checking for ftello... (cached) yes
+checking for _ftelli64... no
+checking for futimens... yes
+checking whether futimens works... guessing yes
+checking whether getdtablesize works... guessing yes
+checking for getgroups... (cached) yes
+checking for working getgroups... (cached) guessing no
+checking for getprogname... yes
+checking whether program_invocation_name is declared... no
+checking for getrandom... no
+checking for gettimeofday with POSIX signature... yes
+checking for group_member... no
+checking for lchmod... yes
+checking for lchmod... (cached) yes
+checking for lchown... yes
+checking whether the compiler supports the __inline keyword... yes
+checking whether lseek detects pipes... yes
+checking whether SEEK_DATA works but is incompatible with GNU... no
+checking whether mbrtowc handles a NULL pwc argument... guessing yes
+checking whether mbrtowc has a correct return value... guessing yes
+checking whether mbrtowc returns 0 when parsing a NUL character... guessing yes
+checking whether mbrtowc stores incomplete characters... guessing no
+checking whether mbrtowc works on empty input... guessing yes
+checking whether the C locale is free of encoding errors... guessing no
+checking whether mbrtowc recognizes invalid UTF-8... guessing yes
+checking for bp-sym.h... no
+checking for mempcpy... (cached) no
+checking for memrchr... no
+checking whether mkdir handles trailing slash... guessing no
+checking whether mkdir handles trailing dot... guessing no
+checking for __mktime_internal... no
+checking for C nullptr... no
+checking whether open recognizes a trailing slash... guessing yes
+checking for opendir... yes
+checking for bison... bison
+checking for bison 2.4 or newer... 3.8.2, ok
+checking whether program_invocation_name is declared... (cached) no
+checking whether program_invocation_short_name is declared... no
+checking for raise... yes
+checking for rawmemchr... no
+checking for readdir... yes
+checking whether readlink signature is correct... yes
+checking whether readlink handles trailing slash correctly... guessing no
+checking whether readlink truncates results correctly... guessing no
+checking for readlinkat... (cached) yes
+checking whether readlinkat signature is correct... yes
+checking whether realloc sets errno on failure... guessing yes
+checking whether realloc (..., 0) returns nonnull... guessing yes
+checking for reallocarray... no
+checking whether rename honors trailing slash on destination... guessing no
+checking whether rename honors trailing slash on source... guessing no
+checking whether rename manages hard links correctly... guessing no
+checking whether rename manages existing destinations correctly... guessing no
+checking for linux/fs.h... no
+checking for renameat2... no
+checking for linux/fs.h... (cached) no
+checking for renameat2... (cached) no
+checking whether rmdir works... guessing no
+checking whether setenv validates arguments... guessing no
+checking whether the -Werror option is usable... yes
+checking for simple visibility declarations... yes
+checking for ssize_t... yes
+checking whether stat handles trailing slashes on files... guessing no
+checking for struct stat.st_atim.tv_nsec... no
+checking for struct stat.st_atimespec.tv_nsec... yes
+checking for struct stat.st_birthtimespec.tv_nsec... yes
+checking for stpcpy... yes
+checking whether symlink handles trailing slash correctly... guessing no
+checking for symlinkat... yes
+checking whether symlinkat handles trailing slash correctly... guessing no
+checking whether localtime_r is declared... yes
+checking whether localtime_r is compatible with its POSIX signature... yes
+checking whether localtime works even near extrema... guessing yes
+checking for timezone_t... no
+checking for tzalloc... no
+checking for timegm... yes
+checking whether unlink honors trailing slashes... guessing no
+checking whether unlink of a parent directory fails as it should... guessing no
+checking for unsetenv... yes
+checking for unsetenv() return type... int
+checking whether unsetenv obeys POSIX... guessing no
+checking for utime... yes
+checking whether utime handles trailing slashes on files... guessing no
+checking for futimes... yes
+checking for futimesat... no
+checking for lutimes... yes
+checking for futimens... (cached) yes
+checking for utimensat... yes
+checking for utimensat... (cached) yes
+checking whether utimensat works... guessing no
+checking for variable-length arrays... yes
+checking for aarch64-apple-darwin22-ar... (cached) /tmp/tmp.ZF8fVysGs9/arm64/patch-tools/ar
+checking the archiver (/tmp/tmp.ZF8fVysGs9/arm64/patch-tools/ar) interface... (cached) ar
+checking for mode_t... (cached) yes
+checking for off_t... yes
+checking for DOS-style setmode... no
+checking for ed... /usr/bin/ed
+checking that generated files are newer than configure... done
+configure: creating ./config.status
+config.status: creating Makefile
+config.status: creating lib/Makefile
+config.status: creating src/Makefile
+config.status: creating tests/Makefile
+config.status: creating config.h
+config.status: executing depfiles commands
+configure: WARNING: unrecognized options: --disable-nls
+make  all-recursive
+make[1]: Entering directory '/tmp/tmp.ZF8fVysGs9/arm64/patch'
+Making all in lib
+make[2]: Entering directory '/tmp/tmp.ZF8fVysGs9/arm64/patch/lib'
+  GEN      assert.h
+  GEN      alloca.h
+  GEN      dirent.h
+  GEN      error.h
+  GEN      fcntl.h
+  GEN      getopt.h
+  GEN      getopt-cdefs.h
+  GEN      malloc/scratch_buffer.gl.h
+  GEN      inttypes.h
+  GEN      limits.h
+  GEN      locale.h
+  GEN      signal.h
+  GEN      stdbit.h
+  GEN      stddef.h
+  GEN      stdint.h
+  GEN      stdio.h
+  GEN      stdlib.h
+  GEN      string.h
+  GEN      sys/random.h
+  GEN      sys/stat.h
+  GEN      sys/time.h
+  GEN      sys/types.h
+  GEN      time.h
+  GEN      uchar.h
+  GEN      unictype.h
+  GEN      unistd.h
+  GEN      unitypes.h
+  GEN      utime.h
+  GEN      wchar.h
+  GEN      wctype.h
+make  all-recursive
+make[3]: Entering directory '/tmp/tmp.ZF8fVysGs9/arm64/patch/lib'
+make[4]: Entering directory '/tmp/tmp.ZF8fVysGs9/arm64/patch/lib'
+  CC       libpatch_a-access.o
+  CC       libpatch_a-argmatch.o
+  CC       libpatch_a-openat-proc.o
+  CC       libpatch_a-backupfile.o
+  CC       libpatch_a-backup-find.o
+  CC       libpatch_a-basename-lgpl.o
+  CC       libpatch_a-c-ctype.o
+  CC       libpatch_a-c32isprint.o
+  CC       libpatch_a-canonicalize-lgpl.o
+  CC       libpatch_a-chdir-long.o
+  CC       libpatch_a-chown.o
+  CC       libpatch_a-cloexec.o
+  CC       libpatch_a-close-stream.o
+  CC       libpatch_a-closeout.o
+  CC       libpatch_a-dirname-lgpl.o
+  CC       libpatch_a-stripslash.o
+  CC       libpatch_a-error.o
+  CC       libpatch_a-euidaccess.o
+  CC       libpatch_a-exitfail.o
+  CC       libpatch_a-faccessat.o
+  CC       libpatch_a-fchmodat.o
+  CC       libpatch_a-fchownat.o
+  CC       libpatch_a-fcntl.o
+  CC       libpatch_a-fd-hook.o
+  CC       libpatch_a-fdopendir.o
+  CC       libpatch_a-filenamecat-lgpl.o
+  CC       libpatch_a-fpending.o
+  CC       libpatch_a-free.o
+  CC       libpatch_a-fseterr.o
+  CC       libpatch_a-fstat.o
+  CC       libpatch_a-fstatat.o
+  CC       libpatch_a-ftell.o
+  CC       libpatch_a-ftello.o
+  CC       libpatch_a-getcwd-lgpl.o
+  CC       libpatch_a-getgroups.o
+  CC       libpatch_a-getopt.o
+  CC       libpatch_a-getopt1.o
+  CC       libpatch_a-getrandom.o
+  CC       libpatch_a-gettime.o
+  CC       libpatch_a-group-member.o
+  CC       libpatch_a-hard-locale.o
+  CC       libpatch_a-hash.o
+  CC       libpatch_a-hashcode-string1.o
+  CC       libpatch_a-ialloc.o
+  CC       libpatch_a-issymlink.o
+  CC       libpatch_a-issymlinkat.o
+  CC       libpatch_a-lchown.o
+  CC       libpatch_a-localcharset.o
+  CC       libpatch_a-lstat.o
+  CC       libpatch_a-malloca.o
+  CC       libpatch_a-mbrtoc32.o
+  CC       libpatch_a-mbrtowc.o
+  CC       libpatch_a-mbszero.o
+  CC       libpatch_a-memchr.o
+  CC       libpatch_a-memeq.o
+  CC       libpatch_a-mempcpy.o
+  CC       libpatch_a-memrchr.o
+  CC       libpatch_a-mkdir.o
+  CC       libpatch_a-next-prime.o
+  CC       libpatch_a-open.o
+  CC       libpatch_a-openat.o
+  CC       libpatch_a-openat-die.o
+  CC       libpatch_a-opendirat.o
+  CC       libpatch_a-parse-datetime.o
+  CC       libpatch_a-progname.o
+  CC       libpatch_a-quotearg.o
+  CC       libpatch_a-rawmemchr.o
+  CC       libpatch_a-readlink.o
+  CC       libpatch_a-readlinkat.o
+  CC       libpatch_a-reallocarray.o
+  CC       libpatch_a-rename.o
+  CC       libpatch_a-renameat.o
+  CC       libpatch_a-renameatu.o
+  CC       libpatch_a-rmdir.o
+  CC       libpatch_a-same-inode.o
+  CC       libpatch_a-save-cwd.o
+  CC       libpatch_a-setenv.o
+  CC       libpatch_a-setlocale_null.o
+  CC       libpatch_a-setlocale-lock.o
+  CC       libpatch_a-setlocale_null-unlocked.o
+  CC       libpatch_a-stat.o
+  CC       libpatch_a-stat-time.o
+  CC       libpatch_a-stdc_rotate_left.o
+  CC       libpatch_a-stdc_rotate_right.o
+  CC       libpatch_a-stdlib.o
+  CC       libpatch_a-stdopen.o
+  CC       libpatch_a-streq.o
+  CC       libpatch_a-strerror.o
+  CC       libpatch_a-strerror-override.o
+  CC       libpatch_a-strnul.o
+  CC       libpatch_a-symlink.o
+  CC       libpatch_a-symlinkat.o
+  CC       libpatch_a-tempname.o
+  CC       libpatch_a-time_rz.o
+  CC       libpatch_a-timegm.o
+  CC       libpatch_a-timespec.o
+  CC       libpatch_a-unistd.o
+  CC       libpatch_a-unlink.o
+  CC       libpatch_a-unlinkat.o
+  CC       libpatch_a-unsetenv.o
+  CC       libpatch_a-utime.o
+  CC       libpatch_a-utimens.o
+  CC       libpatch_a-utimensat.o
+  CC       libpatch_a-wctype-h.o
+  CC       libpatch_a-xmalloc.o
+  CC       libpatch_a-xalloc-die.o
+  CC       libpatch_a-xstdopen.o
+  CC       libpatch_a-calloc.o
+  CC       libpatch_a-malloc.o
+  CC       libpatch_a-mktime.o
+  CC       malloc/libpatch_a-scratch_buffer_grow.o
+  CC       malloc/libpatch_a-scratch_buffer_grow_preserve.o
+  CC       malloc/libpatch_a-scratch_buffer_set_array_size.o
+  CC       unictype/libpatch_a-ctype_print.o
+  AR       libpatch.a
+make[4]: Leaving directory '/tmp/tmp.ZF8fVysGs9/arm64/patch/lib'
+make[3]: Leaving directory '/tmp/tmp.ZF8fVysGs9/arm64/patch/lib'
+make[2]: Leaving directory '/tmp/tmp.ZF8fVysGs9/arm64/patch/lib'
+Making all in src
+make[2]: Entering directory '/tmp/tmp.ZF8fVysGs9/arm64/patch/src'
+  CC       inp.o
+  CC       patch.o
+  CC       pch.o
+  CC       safe.o
+  CC       util.o
+  CC       version.o
+  CC       merge.o
+  CCLD     patch
+make[2]: Leaving directory '/tmp/tmp.ZF8fVysGs9/arm64/patch/src'
+Making all in tests
+make[2]: Entering directory '/tmp/tmp.ZF8fVysGs9/arm64/patch/tests'
+make[2]: Nothing to be done for 'all'.
+make[2]: Leaving directory '/tmp/tmp.ZF8fVysGs9/arm64/patch/tests'
+make[2]: Entering directory '/tmp/tmp.ZF8fVysGs9/arm64/patch'
+make[2]: Leaving directory '/tmp/tmp.ZF8fVysGs9/arm64/patch'
+make[1]: Leaving directory '/tmp/tmp.ZF8fVysGs9/arm64/patch'

@@ -1,0 +1,51 @@
+make: Entering directory '/tmp/tmp.ZF8fVysGs9/arm64/zstd/programs'
+/bin/sh: 1: md5: not found
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/debug.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/entropy_common.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/error_private.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/fse_decompress.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/pool.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/threading.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/xxhash.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstd_common.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/fse_compress.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/hist.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/huf_compress.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstd_compress.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstd_compress_literals.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstd_compress_sequences.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstd_compress_superblock.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstd_double_fast.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstd_fast.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstd_lazy.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstd_ldm.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstd_opt.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstd_preSplit.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstdmt_compress.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/huf_decompress.o
+AS obj/conf_3e332b28f9100b3cc55664dfe01b1cde/huf_decompress_amd64.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstd_ddict.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstd_decompress.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstd_decompress_block.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/cover.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/divsufsort.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/fastcover.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zdict.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/benchfn.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/benchzstd.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/datagen.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/dibio.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/fileio.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/fileio_asyncio.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/lorem.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/timefn.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/util.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstdcli.o
+CC obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstdcli_trace.o
+==> building with threading support
+==> no zlib, building zstd without .gz support
+==> no liblzma, building zstd without .xz/.lzma support
+==> no liblz4, building zstd without .lz4 support
+LINK obj/conf_3e332b28f9100b3cc55664dfe01b1cde/zstd
+zstd build completed
+make: Leaving directory '/tmp/tmp.ZF8fVysGs9/arm64/zstd/programs'

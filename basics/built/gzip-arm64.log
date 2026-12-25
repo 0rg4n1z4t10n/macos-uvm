@@ -1,0 +1,978 @@
+configure: WARNING: unrecognized options: --disable-nls
+checking for a BSD-compatible install... /usr/bin/install -c
+checking whether sleep supports fractional seconds... yes
+checking filesystem timestamp resolution... 0.01
+checking whether build environment is sane... yes
+checking for aarch64-apple-darwin22-strip... no
+checking for strip... strip
+configure: WARNING: using cross tools not prefixed with host triplet
+checking for a race-free mkdir -p... /usr/bin/mkdir -p
+checking for gawk... gawk
+checking whether make sets $(MAKE)... yes
+checking whether make supports nested variables... yes
+checking xargs -n works... yes
+checking whether UID '1001' is supported by ustar format... yes
+checking whether GID '1001' is supported by ustar format... yes
+checking how to create a ustar tar archive... gnutar
+checking for aarch64-apple-darwin22-gcc... /tmp/tmp.ZF8fVysGs9/arm64/gzip-tools/cc
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... yes
+checking for suffix of object files... o
+checking whether the compiler supports GNU C... yes
+checking whether /tmp/tmp.ZF8fVysGs9/arm64/gzip-tools/cc accepts -g... yes
+checking for /tmp/tmp.ZF8fVysGs9/arm64/gzip-tools/cc option to enable C23 features... unsupported
+checking for /tmp/tmp.ZF8fVysGs9/arm64/gzip-tools/cc option to enable C11 features... none needed
+checking whether /tmp/tmp.ZF8fVysGs9/arm64/gzip-tools/cc understands -c and -o together... yes
+checking whether the compiler is clang... yes
+checking for compiler option needed when checking for declarations... -Werror=implicit-function-declaration
+checking whether make supports the include directive... yes (GNU style)
+checking dependency style of /tmp/tmp.ZF8fVysGs9/arm64/gzip-tools/cc... gcc3
+checking how to run the C preprocessor... /tmp/tmp.ZF8fVysGs9/arm64/gzip-tools/cc -E
+checking for grep that handles long lines and -e... /usr/bin/grep
+checking for less... less
+checking for more... more
+checking for aarch64-apple-darwin22-nm... no
+checking for nm... nm
+checking whether ln -s works... yes
+checking for a POSIX-compliant shell... /bin/bash
+checking for stdio.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for strings.h... yes
+checking for sys/stat.h... yes
+checking for sys/types.h... yes
+checking for unistd.h... yes
+checking for wchar.h... yes
+checking for minix/config.h... no
+checking for stdbool.h... yes
+checking for byteswap.h... no
+checking for sys/socket.h... yes
+checking for dirent.h... yes
+checking for endian.h... no
+checking for sys/endian.h... no
+checking for error.h... no
+checking for stdio_ext.h... no
+checking for getopt.h... yes
+checking for sys/process.h... no
+checking for sys/time.h... yes
+checking for limits.h... yes
+checking for sys/param.h... yes
+checking for stdbit.h... no
+checking for stdckdint.h... yes
+checking for stdcountof.h... yes
+checking for utime.h... yes
+checking for sys/sdt.h... no
+checking whether it is safe to define __EXTENSIONS__... yes
+checking whether _XOPEN_SOURCE should be defined... no
+checking build system type... x86_64-pc-linux-gnu
+checking host system type... aarch64-apple-darwin22
+checking for egrep -e... /usr/bin/grep -E
+checking for Minix Amsterdam compiler... no
+checking for aarch64-apple-darwin22-ar... /tmp/tmp.ZF8fVysGs9/arm64/gzip-tools/ar
+checking for /tmp/tmp.ZF8fVysGs9/arm64/gzip-tools/cc option to support large files... none needed
+checking for /tmp/tmp.ZF8fVysGs9/arm64/gzip-tools/cc option to support timestamps after 2038... none needed
+checking for size_t... yes
+checking for working alloca.h... yes
+checking for alloca... yes
+checking whether the preprocessor supports include_next... yes
+checking whether source code line length is unlimited... yes
+checking whether malloc is ptrdiff_t safe... yes
+checking whether malloc, calloc set errno on failure... yes
+checking for _set_invalid_parameter_handler... no
+checking for fcntl... yes
+checking for symlink... yes
+checking for fpurge... yes
+checking for fsync... yes
+checking for getdtablesize... yes
+checking for getexecname... no
+checking for gettimeofday... yes
+checking for lstat... yes
+checking for pthread_sigmask... yes
+checking for sigprocmask... yes
+checking for readlink... yes
+checking for sigaction... yes
+checking for sigaltstack... yes
+checking for siginterrupt... yes
+checking for vasprintf... yes
+checking for utimens... no
+checking for lutimens... no
+checking for chown... yes
+checking for fchmod... yes
+checking for fchown... yes
+checking for fdopendir... yes
+checking for openat... yes
+checking for opendir... yes
+checking for unlinkat... yes
+checking for inline... inline
+checking whether to enable CRC slice-by-8 algorithm... yes
+checking for gcc... gcc
+checking if pclmul intrinsic exists... no
+checking for /tmp/tmp.ZF8fVysGs9/arm64/gzip-tools/cc options to detect undeclared functions... none needed
+checking for /tmp/tmp.ZF8fVysGs9/arm64/gzip-tools/cc options to ignore future-version functions... -Werror=unguarded-availability-new
+checking whether byte ordering is bigendian... no
+checking for complete errno.h... yes
+checking for error... no
+checking whether error_at_line is declared... no
+checking whether strerror_r is declared... yes
+checking whether strerror_r returns char *... no
+checking whether ctype.h defines __header_inline... yes
+checking whether fflush works on input streams... cross
+checking for working fcntl.h... guessing no
+checking for pid_t... yes
+checking for mode_t... yes
+checking whether fdatasync is declared... no
+checking whether fopen recognizes a trailing slash... guessing yes
+checking whether stdin defaults to large file offsets... yes
+checking for off64_t... no
+checking for blksize_t... yes
+checking for blkcnt_t... yes
+checking whether fseeko is declared... yes
+checking for fseeko... yes
+checking whether fflush works on input streams... (cached) cross
+checking whether stat file-mode macros are broken... no
+checking for C/C++ restrict keyword... __restrict__
+checking for nlink_t... yes
+checking whether ftello is declared... yes
+checking whether ungetc works on arbitrary bytes... guessing no
+checking for ftello... yes
+checking whether ftello works... guessing yes
+checking whether getdtablesize is declared... yes
+checking for getopt.h... (cached) yes
+checking for getopt_long_only... yes
+checking whether getopt is POSIX compatible... guessing no
+checking for glibc-compatible sys/cdefs.h... no
+checking whether timespec_get is declared... yes
+checking for timespec_get... yes
+checking for struct timeval... yes
+checking for wide-enough struct timeval.tv_sec member... yes
+checking whether limits.h has WORD_BIT, BOOL_WIDTH etc.... no
+checking whether the compiler produces multi-arch binaries... no
+checking whether stdint.h conforms to C99... guessing yes
+checking whether stdint.h works without ISO C predefines... yes
+checking whether stdint.h has UINTMAX_WIDTH etc.... no
+checking whether INT32_MAX < INTMAX_MAX... yes
+checking whether INT64_MAX == LONG_MAX... yes
+checking whether UINT32_MAX < UINTMAX_MAX... yes
+checking whether UINT64_MAX == ULONG_MAX... yes
+checking whether lstat correctly handles trailing slash... guessing no
+checking for a sed that does not truncate output... /usr/bin/sed
+checking whether malloc (0) returns nonnull... guessing no
+checking whether memeq is declared... no
+checking whether <limits.h> defines MIN and MAX... no
+checking whether <sys/param.h> defines MIN and MAX... yes
+checking for O_CLOEXEC... yes
+checking for promoted mode_t type... int
+checking for sigset_t... yes
+checking whether realloc should abort upon undefined behaviour... no
+checking for uid_t... yes
+checking for gid_t... yes
+checking for volatile sig_atomic_t... yes
+checking for sighandler_t... no
+checking whether stdckdint.h can be included in C... yes
+checking checking for an ISO C23 compliant stdckdint.h in C... yes
+checking for good max_align_t... yes
+checking whether NULL can be used in arbitrary expressions... yes
+checking for unreachable in C... no
+checking whether nullptr_t needs <stddef.h>... yes
+checking whether <stddef.h> is idempotent... guessing yes
+checking whether fcloseall is declared... no
+checking whether getw is declared... yes
+checking whether putw is declared... yes
+checking which flavor of printf attribute matches inttypes macros... system
+checking whether ecvt is declared... yes
+checking whether fcvt is declared... yes
+checking whether gcvt is declared... yes
+checking whether MB_CUR_MAX is correct... guessing yes
+checking whether streq is declared... no
+checking whether strerror(0) succeeds... guessing no
+checking for struct timespec in <time.h>... yes
+checking for TIME_UTC in <time.h>... yes
+checking whether execvpe is declared... no
+checking whether clearerr_unlocked is declared... yes
+checking whether feof_unlocked is declared... yes
+checking whether ferror_unlocked is declared... yes
+checking whether fflush_unlocked is declared... no
+checking whether fgets_unlocked is declared... no
+checking whether fileno_unlocked is declared... yes
+checking whether fputc_unlocked is declared... no
+checking whether fputs_unlocked is declared... no
+checking whether fread_unlocked is declared... no
+checking whether fwrite_unlocked is declared... no
+checking whether getc_unlocked is declared... yes
+checking whether getchar_unlocked is declared... yes
+checking whether putc_unlocked is declared... yes
+checking whether putchar_unlocked is declared... yes
+checking whether the utimes function works... guessing no
+checking for C compiler option to allow warnings... -Wno-error
+checking for alignas and alignof... yes, <stdalign.h> macros
+checking for alloca as a compiler built-in... yes
+checking for static_assert... no
+checking for bool, true, false... no
+checking whether calloc (0, n) and calloc (n, 0) return nonnull... guessing no
+checking for library containing clock_gettime... none required
+checking for clock_getres... yes
+checking for clock_gettime... yes
+checking for clock_settime... yes
+checking for closedir... yes
+checking for dirfd... yes
+checking whether dirfd is declared... yes
+checking whether dirfd is a macro... no
+checking whether // is distinct from /... unknown, assuming no
+checking whether dup2 works... guessing yes
+checking whether fcntl handles F_DUPFD correctly... guessing yes
+checking whether fcntl understands F_DUPFD_CLOEXEC... guessing no
+checking for fdatasync... yes
+checking whether fflush works on input streams... (cached) cross
+checking for __fpurge... no
+checking whether fpurge is declared... yes
+checking whether fpurge works... guessing no
+checking for __freading... no
+checking whether free is known to preserve errno... no
+checking for fseeko... (cached) yes
+checking whether fflush works on input streams... (cached) cross
+checking for _fseeki64... no
+checking for __fseterr... no
+checking for ftello... (cached) yes
+checking for _ftelli64... no
+checking whether getdtablesize works... guessing yes
+checking for getprogname... yes
+checking whether program_invocation_name is declared... no
+checking for gettimeofday with POSIX signature... yes
+checking for C compiler flag to ignore unused libraries... -Wl,--as-needed
+checking whether lseek detects pipes... yes
+checking whether SEEK_DATA works but is incompatible with GNU... no
+checking whether open recognizes a trailing slash... guessing yes
+checking for opendir... (cached) yes
+checking whether pthread_sigmask is a macro... no
+checking whether pthread_sigmask works without -lpthread... guessing yes
+checking whether pthread_sigmask returns error numbers... guessing yes
+checking for qsort_r... yes
+checking for qsort_r signature... BSD
+checking for raise... yes
+checking for readdir... yes
+checking whether readlink signature is correct... yes
+checking whether readlink handles trailing slash correctly... guessing no
+checking whether readlink truncates results correctly... guessing no
+checking whether realloc sets errno on failure... guessing yes
+checking whether realloc (..., 0) returns nonnull... guessing yes
+checking for reallocarray... no
+checking for struct sigaction.sa_sigaction... yes
+checking for ssize_t... yes
+checking whether stat handles trailing slashes on files... guessing no
+checking for struct stat.st_atim.tv_nsec... no
+checking for struct stat.st_atimespec.tv_nsec... yes
+checking for struct stat.st_birthtimespec.tv_nsec... yes
+checking for stpcpy... yes
+checking whether time() works... guessing yes
+checking for utime... yes
+checking whether utime handles trailing slashes on files... guessing no
+checking for futimes... yes
+checking for futimesat... no
+checking for lutimes... yes
+checking for futimens... yes
+checking for utimensat... yes
+checking for variable-length arrays... yes
+checking for underline in external names... nm: conftest.o: file format not recognized
+no
+checking for an assembler syntax supported by this package... zig: warning: argument unused during compilation: '-Xclangas -target-cpu' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas apple-m1' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -a320' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -addr-lsl-slow-14' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +aes' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +aggressive-fma' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -aggressive-interleaving' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +alternate-sextload-cvt-f32-pattern' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +altnzcv' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -alu-lsl-fast' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +am' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -amvs' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +arith-bcc-fusion' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +arith-cbz-fusion' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -ascend-store-address' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -avoid-ldapur' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -balance-fp-ops' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -bf16' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -brbe' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -bti' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -btie' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -call-saved-x10' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -call-saved-x11' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -call-saved-x12' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -call-saved-x13' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -call-saved-x14' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -call-saved-x15' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -call-saved-x18' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -call-saved-x8' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -call-saved-x9' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +ccdp' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +ccidx' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +ccpp' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -chk' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -clrbhb' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -cmh' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -cmp-bcc-fusion' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -cmpbr' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +complxnum' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +CONTEXTIDREL2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -cpa' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +crc' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -crypto' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -cssc' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -d128' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -disable-fast-inc-vl' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +disable-latency-sched-heuristic' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -disable-ldp' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -disable-maximize-scalable-bandwidth' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -disable-stp' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -disable-unpredicated-ld-st-lower' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +dit' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +dotprod' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -ecv' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +el2vmsa' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +el3' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -enable-select-opt' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -ete' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -execute-only' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -exynos-cheap-as-move' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -f16f32dot' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -f16f32mm' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -f16mm' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -f32mm' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -f64mm' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -f8f16mm' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -f8f32mm' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -faminmax' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -fgt' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -fix-cortex-a53-835769' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +flagm' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -fmv' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -force-32bit-jump-tables' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +fp16fml' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -fp8' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -fp8dot2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -fp8dot4' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -fp8fma' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +fp-armv8' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -fpac' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -fprcvt' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +fptoint' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -fujitsu-monaka' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +fullfp16' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +fuse-address' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -fuse-addsub-2reg-const1' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -fuse-adrp-add' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -fuse-aes' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +fuse-arith-logic' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +fuse-crypto-eor' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +fuse-csel' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -fuse-cset' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +fuse-literals' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -gcie' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -gcs' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -harden-sls-blr' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -harden-sls-nocomdat' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -harden-sls-retbr' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -hbc' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -hcx' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -i8mm' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -ite' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +jsconv' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -ldp-aligned-only' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +lor' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -ls64' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -lscp' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +lse' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -lse128' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +lse2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -lsfe' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -lsui' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -lut' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +max-interleave-factor-4' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -mec' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -mops' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -mops-go' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +mpam' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -mpamv2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -mte' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -mtetc' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +neon' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -nmi' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -no-bti-at-return-twice' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -no-neg-immediates' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -no-sve-fp-ld1r' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +no-zcz-fpr64' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +nv' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -occmo' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -olympus' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -outline-atomics' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +pan' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +pan-rwv' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +pauth' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -pauth-lr' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -pcdphint' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +perfmon' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -poe2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -pops' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -predictable-select-expensive' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +predres' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -prfm-slc-target' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -rand' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +ras' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -rasv2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +rcpc' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -rcpc3' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +rcpc-immo' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +rdm' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-lr-for-ra' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x1' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x10' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x11' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x12' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x13' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x14' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x15' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x18' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x20' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x21' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x22' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x23' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x24' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x25' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x26' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x27' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x28' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x3' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x4' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x5' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x6' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x7' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -reserve-x9' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -rme' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +sb' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +sel2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +sha2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +sha3' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -slow-misaligned-128store' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -slow-paired-128' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -slow-strqro-store' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sm4' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sme' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sme2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sme2p1' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sme2p2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sme2p3' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sme-b16b16' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sme-f16f16' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sme-f64f64' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sme-f8f16' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sme-f8f32' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sme-fa64' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sme-i16i64' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sme-lutv2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sme-mop4' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sme-tmop' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -spe' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -spe-eef' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -specres2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +specrestrict' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +ssbs' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -ssve-aes' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -ssve-bitperm' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -ssve-fexpa' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -ssve-fp8dot2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -ssve-fp8dot4' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -ssve-fp8fma' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +store-pair-suppress' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -stp-aligned-only' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -strict-align' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve2-aes' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve2-bitperm' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve2-sha3' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve2-sm4' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve2p1' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve2p2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve2p3' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve-aes' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve-aes2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve-b16b16' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve-b16mm' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve-bfscale' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve-bitperm' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve-f16f32mm' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve-sha3' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -sve-sm4' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -tagged-globals' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -tev' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -the' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +tlb-rmi' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -tlbid' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -tlbiw' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -tpidr-el1' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -tpidr-el2' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -tpidr-el3' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -tpidrro-el0' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +tracev8.4' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -trbe' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +uaops' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -use-experimental-zeroing-pseudos' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -use-fixed-over-scalable-if-equal-cost' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -use-postra-scheduler' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -use-reciprocal-square-root' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -use-wzr-to-vec-move' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +v8.1a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +v8.2a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +v8.3a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +v8.4a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -v8.5a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -v8.6a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -v8.7a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -v8.8a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -v8.9a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +v8a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -v8r' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -v9.1a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -v9.2a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -v9.3a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -v9.4a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -v9.5a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -v9.6a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -v9.7a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -v9a' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +vh' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -wfxt' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -xs' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +zcm-fpr128' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -zcm-fpr32' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -zcm-fpr64' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -zcm-gpr32' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +zcm-gpr64' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -zcz-fp-workaround' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +zcz-fpr128' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +zcz-gpr32' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas -target-feature' [-Wunused-command-line-argument]
+zig: warning: argument unused during compilation: '-Xclangas +zcz-gpr64' [-Wunused-command-line-argument]
+no
+checking for off_t... yes
+checking that generated files are newer than configure... done
+configure: creating ./config.status
+config.status: creating Makefile
+config.status: creating doc/Makefile
+config.status: creating lib/Makefile
+config.status: creating tests/Makefile
+config.status: creating lib/config.h
+config.status: executing depfiles commands
+configure: WARNING: unrecognized options: --disable-nls
+  GEN      version.c
+  GEN      version.h
+make  all-recursive
+make[1]: Entering directory '/tmp/tmp.ZF8fVysGs9/arm64/gzip'
+Making all in lib
+make[2]: Entering directory '/tmp/tmp.ZF8fVysGs9/arm64/gzip/lib'
+  GEN      alloca.h
+  GEN      assert.h
+  GEN      byteswap.h
+  GEN      dirent.h
+  GEN      endian.h
+  GEN      error.h
+  GEN      fcntl.h
+  GEN      getopt.h
+  GEN      getopt-cdefs.h
+  GEN      inttypes.h
+  GEN      limits.h
+  GEN      stdbit.h
+  GEN      signal.h
+  GEN      stddef.h
+  GEN      stdint.h
+  GEN      stdio.h
+  GEN      stdlib.h
+  GEN      string.h
+  GEN      sys/stat.h
+  GEN      sys/time.h
+  GEN      sys/types.h
+  GEN      time.h
+  GEN      unistd.h
+  GEN      utime.h
+make  all-am
+make[3]: Entering directory '/tmp/tmp.ZF8fVysGs9/arm64/gzip/lib'
+  CC       libgzip_a-basename-lgpl.o
+  CC       libgzip_a-byteswap.o
+  CC       libgzip_a-c-ctype.o
+  CC       libgzip_a-cloexec.o
+  CC       libgzip_a-cpu-supports.o
+  CC       libgzip_a-crc.o
+  CC       libgzip_a-dirname-lgpl.o
+  CC       libgzip_a-stripslash.o
+  CC       libgzip_a-endian.o
+  CC       libgzip_a-error.o
+  CC       libgzip_a-exitfail.o
+  CC       libgzip_a-fclose.o
+  CC       libgzip_a-fcntl.o
+  CC       libgzip_a-fd-hook.o
+  CC       libgzip_a-fflush.o
+  CC       libgzip_a-fpurge.o
+  CC       libgzip_a-freading.o
+  CC       libgzip_a-free.o
+  CC       libgzip_a-fseek.o
+  CC       libgzip_a-fseeko.o
+  CC       libgzip_a-fseterr.o
+  CC       libgzip_a-fstat.o
+  CC       libgzip_a-ftell.o
+  CC       libgzip_a-ftello.o
+  CC       libgzip_a-getopt.o
+  CC       libgzip_a-getopt1.o
+  CC       libgzip_a-gettime.o
+  CC       libgzip_a-ialloc.o
+  CC       libgzip_a-issymlink.o
+  CC       libgzip_a-lstat.o
+  CC       libgzip_a-malloca.o
+  CC       libgzip_a-memeq.o
+  CC       libgzip_a-open.o
+  CC       libgzip_a-qsort_r.o
+  CC       libgzip_a-quotearg.o
+  CC       libgzip_a-readlink.o
+  CC       libgzip_a-reallocarray.o
+  CC       libgzip_a-savedir.o
+  CC       libgzip_a-sig-handler.o
+  CC       libgzip_a-stat.o
+  CC       libgzip_a-stat-time.o
+  CC       libgzip_a-stdc_memreverse8u.o
+  CC       libgzip_a-stdlib.o
+  CC       libgzip_a-stdopen.o
+  CC       libgzip_a-streq.o
+  CC       libgzip_a-strerror.o
+  CC       libgzip_a-strerror-override.o
+  CC       libgzip_a-strnul.o
+  CC       libgzip_a-timespec.o
+  CC       libgzip_a-unistd.o
+  CC       libgzip_a-utime.o
+  CC       libgzip_a-utimens.o
+  CC       libgzip_a-xmalloc.o
+  CC       libgzip_a-xalloc-die.o
+  CC       libgzip_a-yesno.o
+  CC       libgzip_a-calloc.o
+  CC       libgzip_a-fopen.o
+  CC       libgzip_a-malloc.o
+  AR       libgzip.a
+make[3]: Leaving directory '/tmp/tmp.ZF8fVysGs9/arm64/gzip/lib'
+make[2]: Leaving directory '/tmp/tmp.ZF8fVysGs9/arm64/gzip/lib'
+Making all in doc
+make[2]: Entering directory '/tmp/tmp.ZF8fVysGs9/arm64/gzip/doc'
+make[2]: Nothing to be done for 'all'.
+make[2]: Leaving directory '/tmp/tmp.ZF8fVysGs9/arm64/gzip/doc'
+Making all in .
+make[2]: Entering directory '/tmp/tmp.ZF8fVysGs9/arm64/gzip'
+  CC       bits.o
+  CC       deflate.o
+  CC       gzip.o
+  CC       inflate.o
+  CC       trees.o
+  CC       unlzh.o
+  CC       unlzw.o
+  CC       unpack.o
+  CC       unzip.o
+  CC       util.o
+  CC       zip.o
+  CC       version.o
+  GEN      gunzip
+  GEN      gzexe
+  GEN      zcat
+  GEN      zcmp
+  GEN      zdiff
+  GEN      zegrep
+  GEN      zfgrep
+  GEN      zforce
+  GEN      zgrep
+  GEN      zless
+  GEN      zmore
+  GEN      znew
+  AR       libver.a
+  CCLD     gzip
+make[2]: Leaving directory '/tmp/tmp.ZF8fVysGs9/arm64/gzip'
+Making all in tests
+make[2]: Entering directory '/tmp/tmp.ZF8fVysGs9/arm64/gzip/tests'
+make[2]: Nothing to be done for 'all'.
+make[2]: Leaving directory '/tmp/tmp.ZF8fVysGs9/arm64/gzip/tests'
+make[1]: Leaving directory '/tmp/tmp.ZF8fVysGs9/arm64/gzip'

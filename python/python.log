@@ -1,0 +1,55 @@
+python: uv-x86_64-apple-darwin.tar.gz checked
+python: cpython-3.14.11+20261215-x86_64-apple-darwin-install_only_stripped.tar.gz checked
+== python x86_64: 109 MB in 1788 files
+-- x86_64: 3 programs, 69 libraries, needs macOS 10.15, 21 of Apple's libraries
+   signed: none (70), developer 2DC432GLL2 hardened (2)
+   missing: libpanel.5.4.dylib < python/lib/python3.14/lib-dynload/_curses_panel.cpython-314-darwin.so
+   script needs python: 3 files, such as python/lib/python3.14/site-packages/pip/_vendor/distro/distro.py
+   script needs python3: 1 files, such as python/lib/python3.14/idlelib/pyshell.py
+   named inside, recovery lacks: /bin/python3 < bin/uv, /usr/bin/ld < bin/uv
+   named inside, not known: /bin/pythonFT < python/bin/python3.14, /bin/sH1 < bin/uv, /usr/sbin/cupsfilter < python/lib/libtcl9tk9.0.dylib
+   uvm push would refuse 1 paths with dyld in them: python/lib/python3.14/ctypes/macholib/dyld.py
+python: uv-aarch64-apple-darwin.tar.gz checked
+python: cpython-3.14.11+20261215-aarch64-apple-darwin-install_only_stripped.tar.gz checked
+== python arm64: 98 MB in 1791 files
+-- arm64: 3 programs, 69 libraries, needs macOS 11.0, 21 of Apple's libraries
+   signed: adhoc (70), developer 2DC432GLL2 hardened (2)
+   missing: libpanel.5.4.dylib < python/lib/python3.14/lib-dynload/_curses_panel.cpython-314-darwin.so
+   script needs python: 3 files, such as python/lib/python3.14/site-packages/pip/_vendor/distro/distro.py
+   script needs python3: 1 files, such as python/lib/python3.14/idlelib/pyshell.py
+   named inside, recovery lacks: /bin/python3 < bin/uv, /usr/bin/ld < bin/uv
+   named inside, not known: /bin/pythonFT < python/bin/python3.14, /usr/bin/aarch64-linux-gnu-g++ < bin/uv, /usr/bin/aarch64-linux-gnu-gcc < bin/uv, /usr/bin/arm-linux-gnueabi-g++ < bin/uv, /usr/bin/arm-linux-gnueabi-gcc < bin/uv, /usr/bin/arm-linux-gnueabihf-g++ < bin/uv, /usr/bin/arm-linux-gnueabihf-gcc < bin/uv, /usr/bin/loongarch64-linux-gnu-g++ < bin/uv, /usr/bin/loongarch64-linux-gnu-gcc < bin/uv, /usr/bin/mips-linux-gnu-g++ < bin/uv, /usr/bin/mips-linux-gnu-gcc < bin/uv, /usr/bin/mipsel-linux-gnu-g++ < bin/uv, /usr/bin/mipsel-linux-gnu-gcc < bin/uv, /usr/bin/powerpc64le-linux-gnu-g++ < bin/uv, /usr/bin/powerpc64le-linux-gnu-gcc < bin/uv, /usr/bin/riscv64-linux-gnu-clang < bin/uv, /usr/bin/riscv64-linux-gnu-clang++ < bin/uv, /usr/bin/riscv64-linux-gnu-g++ < bin/uv, /usr/bin/riscv64-linux-gnu-gcc < bin/uv, /usr/bin/s390x-linux-gnu-g++ < bin/uv, /usr/bin/s390x-linux-gnu-gcc < bin/uv, /usr/bin/x86_64-linux-gnu-g++LDCXXSHARED < bin/uv, /usr/bin/x86_64-linux-gnu-gccmusl-clang < bin/uv, /usr/sbin/cupsfilter < python/lib/libtcl9tk9.0.dylib
+   uvm push would refuse 1 paths with dyld in them: python/lib/python3.14/ctypes/macholib/dyld.py
+== python: test script with this runner's own programs
+PASS version 0.01 s: Python 3.14.4
+PASS uv-version 0.01 s: uv 0.14.0 (x86_64-unknown-linux-gnu)
+PASS modules 0.17 s: ok
+PASS sqlite 0.03 s: 3
+PASS ctypes 0.02 s: 5
+PASS processes 0.11 s: 55
+PASS user 0.02 s: runner
+PASS venv 0.05 s: 
+PASS https 0.07 s: 200
+PASS uv-venv 0.05 s: Activate with: v2/bin/activate
+PASS uv-install 0.33 s:  + six==1.16.0
+PASS numpy 0.19 s: 4950
+PASS uv-tool 0.33 s: ruff 0.8.0
+PASS uv-python 0.62 s: 3.12.16 (main, Dec 15 2026, 20:41:48) [Clang 23.1.3 ]
+DONE 14 passed, 0 failed
+== python: the same with bash 3.2 and only the commands that recovery and our basics layer have
+cp: cannot create regular file '/home/runner/work/_temp/bin.hsgF/bash': Permission denied
+PASS version 0.00 s: Python 3.14.4
+PASS uv-version 0.01 s: uv 0.14.0 (x86_64-unknown-linux-gnu)
+PASS modules 0.03 s: ok
+PASS sqlite 0.02 s: 3
+PASS ctypes 0.02 s: 5
+PASS processes 0.12 s: 55
+PASS user 0.01 s: runner
+PASS venv 0.04 s: 
+PASS https 0.08 s: 200
+PASS uv-venv 0.12 s: Activate with: v2/bin/activate
+PASS uv-install 0.54 s:  + six==1.16.0
+PASS numpy 0.27 s: 4950
+PASS uv-tool 0.08 s: ruff 0.8.0
+PASS uv-python 0.02 s: 3.12.16 (main, Dec 15 2026, 20:41:48) [Clang 23.1.3 ]
+DONE 14 passed, 0 failed
