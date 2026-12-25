@@ -36,18 +36,21 @@ with z.open(name) as f:
     b, base, at, found, total = b"", 0, 0, [], 0
     for piece in pieces(f):
         total += len(piece)
-        b, base = b[max(0, at - base):] if at - base < len(b) else b"", max(base, min(at, base + len(b)))
         b += piece
-        while at >= base and at - base + 0x200 <= len(b):
-            h = b[at - base:at - base + 0x200]
-            if h[:7] != b"dyld_v1":
-                if not found or found[-1][0]:
-                    found.append((0, at, h[:8]))
-                    print("  no cache file at %d (0x%x): %r" % (at, at, h[:16]))
-                at += 4096
-                continue
+        while True:
+            i = b.find(b"dyld_v1 ", max(0, at - base))
+            if i < 0 or i + 0x200 > len(b):
+                break
+            h, place = b[i:i + 0x200], base + i
             offset, size = struct.unpack_from("<2Q", h, 0x28)
-            found.append((offset + size, at, h[:16]))
-            print("  %s at %d: %d bytes with its signature of %d" % (h[:16].split(b"\0")[0].decode(), at, offset + size, size), flush=True)
-            at += offset + size
-print("%s: %d bytes of contents; %d cache files, %d bytes" % (entry["version"], total, sum(1 for x in found if x[0]), sum(x[0] for x in found)))
+            if h[8:15].strip() not in (b"x86_64h", b"x86_64") or not 0 < size < 1 << 28 or offset > 1 << 32:
+                at = place + 8
+                continue
+            if place != at:
+                print("  %d bytes of other files" % (place - at))
+            found.append(offset + size)
+            print("  %s at %d: %d bytes with its signature of %d" % (h[:16].split(b"\0")[0].decode(), place, offset + size, size), flush=True)
+            at = place + offset + size
+        keep = max(0, min(len(b) - 0x200, max(at - base, len(b) - 0x200)))
+        b, base = b[keep:], base + keep
+print("%s: %d bytes of contents; %d cache files, %d bytes" % (entry["version"], total, len(found), sum(found)))
