@@ -23,7 +23,7 @@ struct Run: AsyncParsableCommand {
     @Flag(name: [.customShort("d"), .long], help: "Run in the background and print the instance name.") var detach = false
     @Option(name: .long, help: "Number of virtual CPUs.") var cpus: Int?
     @Option(name: .long, help: "Memory size, for example 8G.") var memory: String?
-    @Option(name: [.customShort("v"), .customLong("volume")], help: "Share a folder of this Mac: HOST_DIR:GUEST_DIR[:ro]. With HOST_DIR[:TAG][:ro] the guest sees /Volumes/My Shared Files/TAG (/Volumes/TAG on Intel).")
+    @Option(name: [.customShort("v"), .customLong("volume")], help: "Share a folder of this Mac: HOST_DIR:GUEST_DIR[:ro]. With HOST_DIR[:TAG][:ro] the guest sees /Volumes/My Shared Files/TAG. Not yet for images on the macOS recovery base.")
     var volumes: [String] = []
     @Option(name: [.customShort("p"), .long], help: "Publish a TCP port of the guest: [IP:][HOST_PORT:]GUEST_PORT. On 127.0.0.1 unless an IP is given; without HOST_PORT on any free port (see uvm port).")
     var publish: [String] = []
@@ -82,7 +82,7 @@ struct Run: AsyncParsableCommand {
         let instanceName = name ?? store.uniqueInstanceName()
 
         if detach && ProcessInfo.processInfo.environment["UVM_DETACHED"] == nil {
-            _ = try VMSession.selectBackend(backend, for: localImage.config, shares: options.shares, ports: options.ports,
+            _ = try await VMSession.selectBackend(backend, for: localImage.config, shares: options.shares, ports: options.ports,
                                             graphics: graphics, recovery: recovery, command: command)
             var args = Array(CommandLine.arguments.dropFirst())
             let end = args.firstIndex(of: "--") ?? args.count
