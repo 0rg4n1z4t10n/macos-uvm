@@ -1,0 +1,58 @@
+== 247
+make: `build/hostfs' is up to date.
+OTHERS 14:41:41 anka 2% (1190 s old), provjobd 29% (1096 s old), agent 1% (1096 s old), diskarbitrationd 1% (1207 s old), storagekitd 1% (1201 s old), mds 6% (1207 s old), trustd 0% (1204 s old), fseventsd 3% (1207 s old), launchd and ended 52% (1220 s old)
+ROW hfs-term-0     3.29 3.42 3.13 | guest: start 2.549597 pr
+jobs
+uvm-layer.json
+/System/Applications/Utilities/Disk Utility.app
+/System/Applications/Utilities/Startup Disk.app
+/System/Applications/Utilities/Startup Security Utility.app
+/System/Applications/Utilities/Terminal.app
+
+   1.9 load com.apple.WindowServer, for the start
+  21.1 the window server doesn't answer; Terminal starts
+  36.7 quiet
+  PID ELAPSED    RSS STAT COMMAND
+    1   00:42   2252 Ss   /sbin/launchd.apple
+    9   00:42    532 Ss   /usr/local/uvm/uvm-net net en0
+   10   00:41    444 Ss   /usr/local/uvm/uvm-init dns 
+   37   00:38    496 Ss   /usr/local/uvm/uvm-net follow net en0
+   38   00:38    496 Ss   /usr/local/uvm/uvm-init follow dns
+   39   00:38    836 Ss   /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   89   00:16   8820 S    /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal
+  114   00:00    128 R    cut -c1-150
+
+WINDOWS active window server: 1102; 
+APP'S OUTPUT 
+LAUNCHD'S LOG 
+CRASHES /Library/Logs/DiagnosticReports:
+
+LOADED com.apple.WindowServer
+ROW hfs-term-1     3.46 3.62 3.33 | guest: start 2.687527 pr
+jobs
+uvm-layer.json
+/System/Applications/Utilities/Disk Utility.app
+/System/Applications/Utilities/Startup Disk.app
+/System/Applications/Utilities/Startup Security Utility.app
+/System/Applications/Utilities/Terminal.app
+
+   2.1 load com.apple.WindowServer, for the start
+  21.0 the window server doesn't answer; Terminal starts
+  36.9 quiet
+  PID ELAPSED    RSS STAT COMMAND
+    1   00:44   2268 Ss   /sbin/launchd.apple
+    9   00:43    532 Ss   /usr/local/uvm/uvm-net net en0
+   10   00:43    432 Ss   /usr/local/uvm/uvm-init dns 
+   39   00:38    528 Ss   /usr/local/uvm/uvm-net follow net en0
+   40   00:38    540 Ss   /usr/local/uvm/uvm-init follow dns
+   41   00:38    840 Ss   /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   91   00:15   8816 S    /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal
+  117   00:00    608 S    cut -c1-150
+
+WINDOWS active window server: 1102; 
+APP'S OUTPUT 
+LAUNCHD'S LOG 
+CRASHES /Library/Logs/DiagnosticReports:
+
+LOADED com.apple.WindowServer
+[exit 127 after 168 s]

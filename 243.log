@@ -1,0 +1,60 @@
+== 243
+make: `build/hostfs' is up to date.
+24H241
+total 9727304
+drwxr-xr-x  11 root    wheel        442 Dec 25 13:16 .
+drwxr-xr-x  37 runner  staff       1184 Dec 25 13:15 ..
+drwx------   3 root    wheel        102 Dec 25 13:10 .fseventsd
+-rwxr-xr-x   1 root    wheel  870727680 Dec 25 13:11 dyld_shared_cache_x86_64h
+-rwxr-xr-x   1 root    wheel  804945920 Dec 25 13:13 dyld_shared_cache_x86_64h.01
+-rwxr-xr-x   1 root    wheel  789938176 Dec 25 13:13 dyld_shared_cache_x86_64h.02
+-rwxr-xr-x   1 root    wheel  753467392 Dec 25 13:14 dyld_shared_cache_x86_64h.03
+-rwxr-xr-x   1 root    wheel  765149184 Dec 25 13:14 dyld_shared_cache_x86_64h.04
+-rwxr-xr-x   1 root    wheel  779206656 Dec 25 13:15 dyld_shared_cache_x86_64h.05
+-rwxr-xr-x   1 root    wheel  216940544 Dec 25 13:16 dyld_shared_cache_x86_64h.06
+-rw-r--r--   1 root    wheel         66 Dec 25 13:16 uvm-layer.json
+ROW hfs-libs-4     2.82 2.95 2.62 | guest: start 1.972123 pr
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.219 pmap_initialized | 1.445 kernproc | 1.542 gIOCatalogue
+x86_64hi386hw.optional.avx2_0: 1
+hw.cpusubtype: 8
+hw.optional.bmi2: 1
+vm.shared_region_trace_level: 1
+vm.shared_region_version: 3
+vm.shared_region_unnest_logging: 1
+vm.shared_region_trace_level: 1
+vm.shared_region_version: 3
+vm.shared_region_persistence: 0
+vm.shared_region_pager_copied: 0
+vm.shared_region_pager_slid: 947
+vm.shared_region_pager_slid_error: 0
+vm.shared_region_pager_reclaimed: 0
+vm.shared_region_destroy_delay: 120
+vm.shared_region_count: 1
+vm.shared_region_peak: 1
+vm.shared_region_pivot: 0
+== launchd 8.71 s after the ask
+cache 0FAEE1E1-7A09-3A16-922E-D6E1663C715F /System/Library/dyld/dyld_shared_cache_x86_64h
+ok   Foundation 
+ok   WebKit 
+ok   SwiftUI 
+ok   SafariServices 
+ok   MapKit 
+ok   PDFKit 
+ok   Metal 
+vm.shared_region_unnest_logging: 1
+vm.shared_region_trace_level: 1
+vm.shared_region_version: 3
+vm.shared_region_persistence: 0
+vm.shared_region_pager_copied: 0
+vm.shared_region_pager_slid: 3194
+vm.shared_region_pager_slid_error: 0
+vm.shared_region_pager_reclaimed: 0
+vm.shared_region_destroy_delay: 120
+vm.shared_region_count: 2
+vm.shared_region_peak: 2
+vm.shared_region_pivot: 0
+[exit 127 after 411 s]

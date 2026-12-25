@@ -1,0 +1,30 @@
+ready at Fri Dec 25 10:27:22 UTC 2026
+HOST macOS 15.8.3, Macmini6,2, serial C02J10C9FG1H, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Fri Dec 25 10:24:44 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC b2:29:b5:45:31:f8, gateway MAC 16:9d:99:f7:78:64, public address 13.105.117.15
+hfs-new-0 {"host_time": 1798194782.411432, "t": 3.483, "t_connected": 3.4795, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2949834540, "listenNs": 2955866854, "nowNs": 2959955596}}
+hfs-new-0 {"command_ms": 81.0, "status": 0, "t": 3.5655}
+hfs-code-0 {"host_time": 1798194788.371115, "t": 3.2247, "t_connected": 3.2189, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2179009531, "listenNs": 2185067955, "nowNs": 2192993267}}
+hfs-code-0 {"command_ms": 65.9, "status": 0, "t": 3.2912}
+hfs-code-1 {"host_time": 1798194793.465998, "t": 2.748, "t_connected": 2.7448, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2286124646, "listenNs": 2290863161, "nowNs": 2297306367}}
+hfs-code-1 {"command_ms": 79.5, "status": 0, "t": 2.8282}
+hfs-new-1 {"host_time": 1798194798.824075, "t": 3.0844, "t_connected": 3.082, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2590531008, "listenNs": 2595112306, "nowNs": 2602297336}}
+hfs-new-1 {"command_ms": 65.1, "status": 0, "t": 3.1504}
+hfs-new-2 {"host_time": 1798194804.039583, "t": 2.8551, "t_connected": 2.8518, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2121786096, "listenNs": 2127544230, "nowNs": 2133990118}}
+hfs-new-2 {"command_ms": 70.5, "status": 0, "t": 2.9261}
+hfs-code-2 {"host_time": 1798194810.772001, "t": 4.5354, "t_connected": 4.5305, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3995698647, "listenNs": 4002291378, "nowNs": 4008741672}}
+hfs-code-2 {"command_ms": 77.9, "status": 0, "t": 4.6145}
+hfs-code-3 {"host_time": 1798194817.261888, "t": 4.0017, "t_connected": 3.9969, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2787936563, "listenNs": 2823489450, "nowNs": 2833077178}}
+hfs-code-3 {"command_ms": 78.2, "status": 0, "t": 4.0808}
+hfs-new-3 {"host_time": 1798194822.779026, "t": 3.2401, "t_connected": 3.2369, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2720477485, "listenNs": 2725498995, "nowNs": 2730280191}}
+hfs-new-3 {"command_ms": 110.5, "status": 0, "t": 3.352}
+hfs-new-4 {"host_time": 1798194827.255764, "t": 2.1208, "t_connected": 2.1202, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1709230477, "listenNs": 1713897646, "nowNs": 1721676036}}
+hfs-new-4 {"command_ms": 70.3, "status": 0, "t": 2.1919}
+hfs-code-4 {"host_time": 1798194831.893008, "t": 2.3577, "t_connected": 2.3557, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1894034429, "listenNs": 1897804092, "nowNs": 1906339293}}
+hfs-code-4 {"command_ms": 56.3, "status": 0, "t": 2.4149}
+hfs-code-5 {"host_time": 1798194836.117121, "t": 2.2147, "t_connected": 2.2136, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1785695660, "listenNs": 1791404063, "nowNs": 1795513103}}
+hfs-code-5 {"command_ms": 55.5, "status": 0, "t": 2.2707}
+hfs-new-5 {"host_time": 1798194840.210361, "t": 2.0627, "t_connected": 2.0493, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1651255428, "listenNs": 1655762891, "nowNs": 1668808378}}
+hfs-new-5 {"command_ms": 82.9, "status": 0, "t": 2.1465}
+hfs-new-6 {"host_time": 1798194845.267789, "t": 2.7767, "t_connected": 2.7711, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2260316697, "listenNs": 2265084672, "nowNs": 2273386982}}
+hfs-new-6 {"command_ms": 79.6, "status": 0, "t": 2.857}
+hfs-code-6 {"host_time": 1798194850.853628, "t": 2.9727, "t_connected": 2.9667, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2353795342, "listenNs": 2359101113, "nowNs": 2366531619}}
+hfs-code-6 {"command_ms": 69.8, "status": 0, "t": 3.0437}

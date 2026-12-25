@@ -1,0 +1,129 @@
+== 249
+make: `build/hostfs' is up to date.
+OTHERS 16:15:53 anka 4% (561 s old), provjobd 29% (442 s old), agent 1% (443 s old), diskarbitrationd 1% (573 s old), storagekitd 2% (568 s old), mds 7% (573 s old), trustd 17% (572 s old), fseventsd 3% (573 s old), launchd and ended 62% (584 s old)
+ROW hfs-base-0     2.61 2.68 2.51 | guest: start 2.033491 pr
+1798215357
+SWITCH base 0
+asked at 1798215359.565
+262 programs
+NEW AGENT ready 1.47 s after the ask (within 0.17), launchctl's answer 0.14 s after that
+ok   WebKit 
+WEBKIT 1.17 s
+ROW hfs-base-1     2.82 2.89 2.68 | guest: start 2.197626 pr
+1798215379
+SWITCH base 1
+asked at 1798215382.121
+  a program from 0.78 to 0.97 s
+  a program from 3.85 to 4.09 s
+237 programs
+NEW AGENT ready 2.72 s after the ask (within 0.22), launchctl's answer 0.14 s after that
+ok   WebKit 
+WEBKIT 1.05 s
+ROW hfs-base-2     3.96 4.10 3.93 | guest: start 3.298972 pr
+1798215402
+SWITCH base 2
+asked at 1798215405.582
+  a program from 2.35 to 2.56 s
+  a program from 2.60 to 2.75 s
+  a program from 4.80 to 4.97 s
+229 programs
+NEW AGENT ready 2.86 s after the ask (within 0.18), launchctl's answer 0.24 s after that
+ok   WebKit 
+WEBKIT 2.36 s
+24H241
+total 9727304
+drwxr-xr-x  11 root    wheel        442 Dec 25 16:26 .
+drwxr-xr-x  32 runner  staff       1024 Dec 25 16:26 ..
+drwx------   3 root    wheel        102 Dec 25 16:17 .fseventsd
+-rwxr-xr-x   1 root    wheel  870727680 Dec 25 16:20 dyld_shared_cache_x86_64h
+-rwxr-xr-x   1 root    wheel  804945920 Dec 25 16:21 dyld_shared_cache_x86_64h.01
+-rwxr-xr-x   1 root    wheel  789938176 Dec 25 16:22 dyld_shared_cache_x86_64h.02
+-rwxr-xr-x   1 root    wheel  753467392 Dec 25 16:23 dyld_shared_cache_x86_64h.03
+-rwxr-xr-x   1 root    wheel  765149184 Dec 25 16:25 dyld_shared_cache_x86_64h.04
+-rwxr-xr-x   1 root    wheel  779206656 Dec 25 16:26 dyld_shared_cache_x86_64h.05
+-rwxr-xr-x   1 root    wheel  216940544 Dec 25 16:26 dyld_shared_cache_x86_64h.06
+-rw-r--r--   1 root    wheel         66 Dec 25 16:26 uvm-layer.json
+ROW hfs-full-0     3.21 3.44 3.12 | guest: start 2.468803 pr
+1798216048
+SWITCH full 0
+asked at 1798216051.213
+  a program from 0.10 to 5.12 s
+  a program from 5.15 to 5.46 s
+  a program from 5.49 to 5.75 s
+  a program from 5.77 to 6.20 s
+  a program from 6.22 to 6.41 s
+134 programs
+NEW AGENT ready 8.81 s after the ask (within 0.23), launchctl's answer 0.04 s after that
+ok   WebKit 
+WEBKIT 1.67 s
+ROW hfs-full-1     3.34 3.56 3.33 | guest: start 2.703622 pr
+1798216071
+SWITCH full 1
+asked at 1798216074.573
+  a program from 0.06 to 4.34 s
+  a program from 4.37 to 4.62 s
+187 programs
+NEW AGENT ready 6.81 s after the ask (within 0.19), launchctl's answer 0.12 s after that
+ok   WebKit 
+WEBKIT 1.51 s
+ROW hfs-base-3     3.24 3.37 3.12 | guest: start 2.566518 pr
+1798216095
+SWITCH base 3
+asked at 1798216098.569
+  a program from 2.74 to 2.92 s
+  a program from 2.95 to 3.11 s
+259 programs
+NEW AGENT ready 3.30 s after the ask (within 0.21), launchctl's answer 0.15 s after that
+ok   WebKit 
+WEBKIT 1.17 s
+OTHERS 16:28:33 anka 2% (1321 s old), provjobd 32% (1202 s old), agent 1% (1203 s old), diskarbitrationd 1% (1333 s old), storagekitd 1% (1328 s old), mds 5% (1333 s old), trustd 0% (1331 s old), fseventsd 2% (1333 s old), launchd and ended 51% (1344 s old)
+      14
+ROW hfs-small-0    4.57 4.74 4.48 | guest: start 3.955232 pr
+1798216155
+SWITCH small 0
+asked at 1798216159.391
+  a program from 0.02 to 3.47 s
+  a program from 3.50 to 3.72 s
+  a program from 4.40 to 4.63 s
+  a program from 5.55 to 5.74 s
+  a program from 6.01 to 6.22 s
+  a program from 6.58 to 6.76 s
+  a program from 6.80 to 7.06 s
+  a program from 7.09 to 7.37 s
+  a program from 8.15 to 8.31 s
+  a program from 8.49 to 8.71 s
+138 programs
+NEW AGENT ready 8.57 s after the ask (within 0.39), launchctl's answer 0.18 s after that
+ok   WebKit 
+WEBKIT 1.53 s
+ROW hfs-small-1    4.15 4.71 4.52 | guest: start 3.409827 pr
+1798216182
+SWITCH small 1
+asked at 1798216186.732
+  a program from 0.00 to 0.21 s
+  a program from 0.24 to 2.29 s
+  a program from 2.32 to 2.56 s
+  a program from 3.88 to 4.05 s
+  a program from 5.33 to 5.52 s
+229 programs
+NEW AGENT ready 4.69 s after the ask (within 0.68), launchctl's answer 0.06 s after that
+ok   WebKit 
+WEBKIT 1.83 s
+ROW hfs-small-2    4.31 4.53 4.36 | guest: start 2.790239 pr
+1798216207
+SWITCH small 2
+asked at 1798216210.949
+  a program from 0.11 to 2.41 s
+  a program from 2.44 to 2.67 s
+  a program from 2.90 to 3.21 s
+  a program from 3.53 to 3.82 s
+  a program from 3.86 to 4.29 s
+  a program from 4.61 to 4.87 s
+  a program from 4.90 to 5.08 s
+  a program from 5.11 to 5.53 s
+  a program from 11.46 to 11.68 s
+167 programs
+NEW AGENT ready 7.53 s after the ask (within 0.32), launchctl's answer 0.09 s after that
+ok   WebKit 
+WEBKIT 3.38 s
+[exit 0 after 888 s]

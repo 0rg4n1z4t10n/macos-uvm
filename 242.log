@@ -1,0 +1,46 @@
+== 242
+make: `build/hostfs' is up to date.
+here on the Mac: signal 2 isn't at its default
+signal 3 isn't at its default
+signal 13 isn't at its default
+31 signals looked at, 3 wrong
+ROW hfs-sig-0      2.70 2.78 2.61 | guest: start 1.977202 pr
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.018 pmap_initialized | 1.254 kernproc | 1.361 gIOCatalogue
+exec : 31 signals looked at, 0 wrong
+exec --tty: ^D31 signals looked at, 0 wrong
+exec --user 501:20: 31 signals looked at, 0 wrong
+after launchd: 31 signals looked at, 0 wrong
+jobs/com.apple.cfprefsd.xpc.daemon.plist
+jobs/com.apple.bsd.dirhelper.plist
+ROW hfs-settings-5 4.43 4.57 4.33 | guest: start 3.668529 pr
+kcboot: kext list 222462 bytes, was 4326396 (87 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+2.028 pmap_initialized | 2.941 kernproc | 3.021 gIOCatalogue
+avoid: 1
+a
+/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/x.GhJhj4HUEP
+total 24
+drwxr-xr-x  3 root  wheel   88 Dec 25 13:09 .
+drwxr-xr-x  3 root  wheel   88 Dec 25 13:09 ..
+drwxr-xr-x  5 root  wheel  264 Dec 25 13:09 zyxvpxvq6csfxvn_n0000000000000
+avoid: no
+b
+/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/x.kd6QheJkLd
+total 24
+drwxr-xr-x  3 root  wheel   88 Dec 25 13:09 .
+drwxr-xr-x  3 root  wheel   88 Dec 25 13:09 ..
+drwxr-xr-x  5 root  wheel  264 Dec 25 13:09 zyxvpxvq6csfxvn_n0000000000000
+ok   unset __CFPREFERENCES_AVOID_DAEMON; defaults write com.github.uvm.try word there && defaults read com.github.uvm.try word
+PID	Status	Label
+36	0	com.github.uvm.net
+38	0	com.github.uvm.agent
+41	0	com.apple.bsd.dirhelper
+45	0	com.apple.cfprefsd.xpc.daemon
+37	0	com.github.uvm.dns
+[exit 1 after 74 s]

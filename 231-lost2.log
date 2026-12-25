@@ -1,0 +1,15 @@
+ffffff8000430ae0 T _pmap_set_vm_map_cs_enforced
+ffffff80003bb140 T _vm_map_cs_enforcement_set
+ffffff80003f46d0 T _vm_shared_region_enter
+ffffff80003f11f0 T _vm_shared_region_get
+ffffff80003f1d90 T _vm_shared_region_lookup
+== _csops:
+ffffff800081a7a8:	jne	0xffffff800081a7cf
+ffffff800081a7aa:	movq	_proc_struct_size(%rip), %rax
+ffffff800081a7b1:	addq	%rbx, %rax
+ffffff800081a7b4:	xorl	%ecx, %ecx
+ffffff800081a7b6:	testb	$0x2, 0x4a8(%rbx)
+ffffff800081a7bd:	cmovneq	%rax, %rcx
+ffffff800081a7c1:	movq	0x28(%rcx), %rdi
+ffffff800081a7c5:	movl	$0x1, %esi
+ffffff800081a7ca:	callq	_vm_map_cs_enforcement_set

@@ -1,0 +1,59 @@
+== 248
+make: `build/hostfs' is up to date.
+OTHERS 14:44:28 anka 2% (1357 s old), provjobd 28% (1263 s old), agent 1% (1263 s old), diskarbitrationd 1% (1374 s old), storagekitd 1% (1368 s old), mds 5% (1374 s old), trustd 0% (1371 s old), fseventsd 3% (1374 s old), launchd and ended 51% (1387 s old)
+ROW hfs-base-0     3.14 3.23 2.98 | guest: start 2.442690 pr
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+SWITCH base 0
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34) at /private/var/tmp/watch.pl line 1.
+BEGIN failed--compilation aborted at /private/var/tmp/watch.pl line 1.
+head: /private/var/log/com.apple.xpc.launchd/launchd.log: No such file or directory
+grep: /private/var/log/com.apple.xpc.launchd/launchd.log: No such file or directory
+tail: /private/var/log/uvm-agent.log: No such file or directory
+ROW hfs-base-1     4.33 4.49 4.17 | guest: start 3.401366 pr
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+SWITCH base 1
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34) at /private/var/tmp/watch.pl line 1.
+BEGIN failed--compilation aborted at /private/var/tmp/watch.pl line 1.
+head: /private/var/log/com.apple.xpc.launchd/launchd.log: No such file or directory
+grep: /private/var/log/com.apple.xpc.launchd/launchd.log: No such file or directory
+tail: /private/var/log/uvm-agent.log: No such file or directory
+ROW hfs-base-2     3.64 3.75 3.58 | guest: start 2.989643 pr
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+SWITCH base 2
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34) at /private/var/tmp/watch.pl line 1.
+BEGIN failed--compilation aborted at /private/var/tmp/watch.pl line 1.
+head: /private/var/log/com.apple.xpc.launchd/launchd.log: No such file or directory
+grep: /private/var/log/com.apple.xpc.launchd/launchd.log: No such file or directory
+tail: /private/var/log/uvm-agent.log: No such file or directory
+24H241
+total 9727304
+drwxr-xr-x  11 root    wheel        442 Dec 25 14:47 .
+drwxr-xr-x  42 runner  staff       1344 Dec 25 14:47 ..
+drwx------   3 root    wheel        102 Dec 25 14:45 .fseventsd
+-rwxr-xr-x   1 root    wheel  870727680 Dec 25 14:45 dyld_shared_cache_x86_64h
+-rwxr-xr-x   1 root    wheel  804945920 Dec 25 14:45 dyld_shared_cache_x86_64h.01
+-rwxr-xr-x   1 root    wheel  789938176 Dec 25 14:45 dyld_shared_cache_x86_64h.02
+-rwxr-xr-x   1 root    wheel  753467392 Dec 25 14:47 dyld_shared_cache_x86_64h.03
+-rwxr-xr-x   1 root    wheel  765149184 Dec 25 14:47 dyld_shared_cache_x86_64h.04
+-rwxr-xr-x   1 root    wheel  779206656 Dec 25 14:47 dyld_shared_cache_x86_64h.05
+-rwxr-xr-x   1 root    wheel  216940544 Dec 25 14:47 dyld_shared_cache_x86_64h.06
+-rw-r--r--   1 root    wheel         66 Dec 25 14:47 uvm-layer.json
+ROW hfs-full-0     2.90 3.06 2.82 | guest: start 2.328628 pr
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+SWITCH full 0
+asked at 1798210056.065
+LAUNCHCTL 60.02 s after the ask, try 963, the first took 6.28 s
+uvmctl: timed out
+head: /private/var/log/com.apple.xpc.launchd/launchd.log: No such file or directory
+grep: /private/var/log/com.apple.xpc.launchd/launchd.log: No such file or directory
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+ROW hfs-full-1     3.26 3.45 3.16 | guest: start 2.497942 pr
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+SWITCH full 1
+asked at 1798210125.710

@@ -1,0 +1,32 @@
+== 239
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfscode made in 70 s:  "disk": {"volume": "ECBA3374-A14E-88CB-BA49-E59B5BBC7454", "disk": 2192011264, "files": 47453,
+ROW hfs-quick-0    1.70 2.01 1.85 | guest: start 1.632514 process-1 1.197675 init 1.356314 mounted 1.634362 services 1.645244 data 1.676766 net 1.752 agent 
+{"command_ms": 310.6, "status": 0, "t": 2.0089}
+ROW hfs-code-0     2.02 2.06 1.90 | guest: start 1.549228 process-1 1.120952 init 1.288160 mounted 1.550920 services 1.560417 data 1.586206 net 1.702 agent start 1.589016 listen 1.593269 now 1.598051
+{"command_ms": 45.8, "status": 0, "t": 2.064}
+ROW hfs-code-1     2.43 2.50 2.34 | guest: start 1.944885 process-1 1.396169 init 1.589606 mounted 1.947835 services 1.959101 data 1.990108 net 2.130 agent start 1.993573 listen 1.997581 now 2.004000
+ROW hfs-quick-1    2.21 2.75 2.60 | guest: start 2.242271 process-1 1.562475 init 1.752810 mounted 2.245705 services 2.259662 data 2.315980 net 2.437 agent 
+ROW hfs-quick-2    2.12 2.58 2.41 | guest: start 2.034660 process-1 1.459341 init 1.631991 mounted 2.038520 services 2.055207 data 2.103298 net 2.193 agent 
+ROW hfs-code-2     2.47 2.53 2.38 | guest: start 1.946366 process-1 1.436540 init 1.605933 mounted 1.949529 services 1.961550 data 1.993491 net 2.144 agent start 1.997056 listen 2.002725 now 2.008829
+ROW hfs-code-3     2.60 2.73 2.58 | guest: start 2.027344 process-1 1.438086 init 1.668860 mounted 2.029247 services 2.043119 data 2.084927 net 2.338 agent start 2.096660 listen 2.101819 now 2.173166
+ROW hfs-quick-3    2.02 2.41 2.26 | guest: start 1.949256 process-1 1.378403 init 1.591381 mounted 1.952176 services 1.965643 data 2.006166 net 2.085 agent 
+ROW hfs-quick-4    2.31 2.78 2.63 | guest: start 2.212122 process-1 1.628061 init 1.812074 mounted 2.215761 services 2.232115 data 2.289243 net 2.372 agent 
+ROW hfs-code-4     2.48 2.60 2.44 | guest: start 1.967341 process-1 1.407005 init 1.628103 mounted 1.969522 services 1.982480 data 2.017653 net 2.144 agent start 2.022573 listen 2.029054 now 2.041863
+ROW hfs-code-5     2.63 2.73 2.58 | guest: start 2.083836 process-1 1.464414 init 1.689514 mounted 2.086273 services 2.098704 data 2.136186 net 2.339 agent start 2.143890 listen 2.147875 now 2.163229
+ROW hfs-quick-5    2.05 2.53 2.37 | guest: start 1.996796 process-1 1.402690 init 1.595092 mounted 1.999095 services 2.018808 data 2.074146 net 2.176 agent 
+ROW hfs-quick-6    2.13 2.67 2.53 | guest: start 2.170252 process-1 1.458539 init 1.697887 mounted 2.176229 services 2.199179 data 2.251204 net 2.343 agent 
+ROW hfs-code-6     2.67 2.73 2.58 | guest: start 2.102745 process-1 1.523735 init 1.725928 mounted 2.106168 services 2.125777 data 2.160913 net 2.317 agent start 2.166382 listen 2.171135 now 2.176481
+ROW hfs-code-7     2.42 2.48 2.28 | guest: start 1.870750 process-1 1.387940 init 1.549778 mounted 1.872758 services 1.885111 data 1.915808 net 2.050 agent start 1.918941 listen 1.923577 now 1.930594
+ROW hfs-quick-7    2.29 2.66 2.37 | guest: start 1.982724 process-1 1.432598 init 1.635638 mounted 1.985586 services 2.002443 data 2.056477 net 2.165 agent 
+ROW hfs-quick-8    2.01 2.43 2.28 | guest: start 1.920574 process-1 1.348522 init 1.557132 mounted 1.923598 services 1.937877 data 1.981313 net 2.080 agent 
+ROW hfs-code-8     3.22 3.29 3.05 | guest: start 2.538401 process-1 1.646843 init 1.874684 mounted 2.540755 services 2.553192 data 2.592495 net 2.725 agent start 2.596589 listen 2.602188 now 2.610286
+ROW hfs-code-9     9.61 9.91 9.43 | guest: start 8.155135 process-1 5.438480 init 6.772723 mounted 8.157458 services 8.195513 data 8.667069 net 9.095 agent start 8.677310 listen 8.682739 now 8.689735
+ROW hfs-quick-9    4.77 5.83 5.56 | guest: start 5.093540 process-1 3.825950 init 4.125005 mounted 5.102817 services 5.182859 data 5.229052 net 5.348 agent 
+VMM START TO THE FIRST COMMAND code  n 9 median 2.58 mean 3.30 min 2.28 max 9.43
+VMM START TO THE FIRST COMMAND quick n 9 median 2.41 mean 2.78 min 2.26 max 5.56
+quick against code, pair by pair: median -0.05, quicker in 5 of 9
+[exit 0 after 213 s]

@@ -1,0 +1,6 @@
+== 241
+make: `build/hostfs' is up to date.
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsquick made in 110 s:  "disk": {"volume": "41B7D6D8-9BF1-804E-B881-CA58ACB51508", "disk": 2192011264, "files": 4745
+ROW hfs-quick-0    2.35 2.72 2.53 | guest: start 2.279626 process-1 1.677794 init 1.859741 mounted 2.281910 services 2.295604 data 2.328626 net 2.416 agent 
+{"command_ms": 370.2, "status": 0, "t": 2.7235}

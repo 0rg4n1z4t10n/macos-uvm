@@ -1,0 +1,355 @@
+== 248
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfslater made in 87 s:  "disk": {"volume": "7BD74635-CB5D-8527-ADDA-72660F2B6C09", "disk": 2192019456, "files": 47453
+mnt/Applications/DiagsLoader.app
+mnt/Applications/Safari.app
+mnt/System/Applications/Utilities/Disk Utility.app
+mnt/System/Applications/Utilities/Startup Disk.app
+mnt/System/Applications/Utilities/Startup Security Utility.app
+mnt/System/Applications/Utilities/Terminal.app
+     217
+OTHERS 16:12:36 anka 6% (364 s old), provjobd 29% (245 s old), agent 2% (246 s old), diskarbitrationd 1% (376 s old), storagekitd 2% (371 s old), mds 8% (376 s old), trustd 23% (375 s old), fseventsd 3% (376 s old), launchd and ended 41% (387 s old)
+ROW hfs-win-0      8.98 9.22 8.09 | guest: start 6.197558 pr
+total 16
+drwxr-xr-x   3 root  wheel   88 Dec 25 16:12 .
+drwxr-xr-x  10 root  wheel  704 Dec 25 16:12 ..
+drwxr-xr-x   2 root  wheel    0 Dec 25 16:12 com.apple.xpc.launchd
+kern.bootargs: serial=0 delay_above_gb=1 nbuf=2048 uvm.layers=1 amfi_get_out_of_my_way=1 uvm.hold=0
+total 24
+drwxr-xr-x   7 root  wheel   528 Dec 25 16:12 .
+drwxr-xr-x  26 root  wheel  2112 Dec 25 16:12 ..
+drwxr-xr-x   2 root  wheel     0 Dec 25 16:12 asl
+drwxr-xr-x   2 root  wheel     0 Dec 25 16:12 com.apple.xpc.launchd
+drwxr-xr-x   2 root  wheel     0 Dec 25 16:12 DiagnosticMessages
+drwxr-xr-x   2 root  wheel     0 Dec 25 16:12 dm
+drwxr-xr-x   2 root  wheel     0 Dec 25 16:12 mDNSResponder
+-rw-r--r--   1 root  wheel   107 Dec 25 16:12 uvm-agent.log
+
+/private/var/log/asl:
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 25 16:12 .
+drwxr-xr-x  7 root  wheel  528 Dec 25 16:12 ..
+
+/private/var/log/com.apple.xpc.launchd:
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 25 16:12 .
+drwxr-xr-x  7 root  wheel  528 Dec 25 16:12 ..
+
+/private/var/log/DiagnosticMessages:
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 25 16:12 .
+drwxr-xr-x  7 root  wheel  528 Dec 25 16:12 ..
+
+/private/var/log/dm:
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 25 16:12 .
+drwxr-xr-x  7 root  wheel  528 Dec 25 16:12 ..
+
+
+   1.5 load 41 jobs for the start: com.apple.FontWorker com.apple.MobileFileIntegrity com.apple.UserEventAgent-System com.apple.WindowServer com.apple.audio.AudioComponentRegistrar com.apple.audio.coreaudiod com.apple.audio.systemsoundserverd com.apple.bsd.dirhelper com.apple.cfprefsd.xpc.agent com.apple.cfprefsd.xpc.daemon com.apple.configd com.apple.containermanagerd com.apple.containermanagerd.system com.apple.coreservices.launchservicesd com.apple.coreservicesd com.apple.cvmsServ com.apple.diskarbitrationd com.apple.displaypolicyd com.apple.distnoted.xpc.agent com.apple.distnoted.xpc.daemon com.apple.hidd com.apple.iconservices.iconservicesagent com.apple.iconservices.iconservicesd com.apple.lsd com.apple.notifyd com.apple.pboard com.apple.pluginkit.pkd com.apple.powerd com.apple.runningboardd com.apple.sandboxd com.apple.secd com.apple.secinitd com.apple.security.authhost com.apple.securityd com.apple.securityd.system com.apple.syslogd com.apple.tccd com.apple.tccd.system com.apple.trustd com.apple.trustd.agent com.apple.xpc.smd
+Bootstrap failed: 5: Input/output error
+  com.apple.cfprefsd.xpc.agent.plist
+Bootstrap failed: 5: Input/output error
+  com.apple.containermanagerd.plist
+Bootstrap failed: 5: Input/output error
+  com.apple.distnoted.xpc.agent.plist
+Bootstrap failed: 5: Input/output error
+  com.apple.secd.plist
+Bootstrap failed: 5: Input/output error
+  com.apple.securityd.system.plist
+Bootstrap failed: 5: Input/output error
+  com.apple.trustd.agent.plist
+
+  21.0 the window server doesn't answer; Terminal starts
+  37.5 quiet
+  PID ELAPSED    RSS STAT COMMAND
+    1   00:46   2608 Ss   /sbin/launchd.apple
+    9   00:46    528 Ss   /usr/local/uvm/uvm-net net en0
+   10   00:46    440 Ss   /usr/local/uvm/uvm-init dns 
+   40   00:40    500 Ss   /usr/local/uvm/uvm-net follow net en0
+   41   00:40    524 Ss   /usr/local/uvm/uvm-init follow dns
+   42   00:40    856 Ss   /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   59   00:36   5176 Ss   /usr/libexec/amfid
+   61   00:36   4612 Ss   /usr/libexec/UserEventAgent (System)
+   67   00:36   7424 Us   /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer -daemon
+   68   00:36    800 Ss   /usr/libexec/dirhelper
+   72   00:36   7480 Ss   /usr/libexec/configd
+   76   00:35   5200 Ss   /System/Library/CoreServices/launchservicesd
+   82   00:35   7056 Ss   /usr/libexec/displaypolicyd -k 1
+   84   00:35   7548 Ss   /usr/sbin/cfprefsd daemon
+   86   00:35   6792 Ss   /usr/sbin/distnoted daemon
+   91   00:34   8428 Ss   /System/Library/CoreServices/iconservicesd
+   94   00:34   3520 Ss   /usr/sbin/notifyd
+   98   00:34   6064 Ss   /System/Library/CoreServices/powerd.bundle/powerd
+  101   00:33   5964 Ss   /usr/libexec/sandboxd
+  106   00:33   8020 Ss   /usr/sbin/securityd -i
+  109   00:32   1408 Ss   /usr/sbin/syslogd
+  116   00:31   4552 Ss   /usr/libexec/smd
+  125   00:25   6004 Ss   /usr/libexec/diskarbitrationd
+  146   00:17   8832 S    /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal
+  147   00:17   9140 Ss   /usr/libexec/runningboardd
+  149   00:16   7412 Ss   /System/Library/CoreServices/coreservicesd
+  151   00:14   6684 Ss   /usr/libexec/pboard
+  153   00:14  12812 Ss   /System/Library/PrivateFrameworks/TCC.framework/Support/tccd system
+  154   00:13  18152 Rs   /usr/libexec/lsd runAsRoot
+  156   00:13   4452 S    /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/XPCServices/csnamedd
+  157   00:12  12224 Ss   /usr/libexec/trustd
+  169   00:00    460 R    cut -c1-150
+
+WINDOWS active window server: 1102; 
+APP'S OUTPUT 
+THE WINDOW SERVER'S JOB system/com.apple.WindowServer = {
+	active count = 1
+	path = /System/Volumes/Data/private/var/tmp/jobs/com.apple.WindowServer.plist
+	type = LaunchDaemon
+	state = running
+	program = /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+	arguments = {
+		/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+		-daemon
+	}
+	global environment = {
+		__OSINSTALL_ENVIRONMENT => 1
+	}
+	default environment = {
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+	}
+	environment = {
+		XPC_SERVICE_NAME => com.apple.WindowServer
+	}
+	domain = system
+	minimum runtime = 10
+	base minimum runtime = 10
+	exit timeout = 5
+	runs = 1
+	pid = 67
+	immediate reason = ipc (mach)
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	last exit code = (never exited)
+	endpoints = {
+		"com.apple.SpatialConnect.host" = {
+			port = 0x1d47
+			active = 0
+			managed = 1
+			reset = 0
+			hide = 1
+			watching = 0
+		}
+		"com.apple.VirtualDisplay" = {
+			port = 0xb03
+			active = 0
+			managed = 1
+			reset = 0
+			hide = 1
+			watching = 0
+		}
+		"com.apple.CoreDisplay.Notification" = {
+			port = 0x2603
+			active = 0
+			managed = 1
+			reset = 1
+			hide = 1
+			watching = 0
+		}
+		"com.apple.CARenderServer" = {
+			port = 0x2503
+
+LAUNCHD'S LOG 
+CRASHES /Library/Logs/DiagnosticReports:
+
+LOADED com.apple.FontWorker,com.apple.MobileFileIntegrity,com.apple.UserEventAgent-System,com.apple.WindowServer,com.apple.audio.AudioComponentRegistrar,com.apple.audio.coreaudiod,com.apple.audio.systemsoundserverd,com.apple.bsd.dirhelper,com.apple.cfprefsd.xpc.agent,com.apple.cfprefsd.xpc.daemon,com.apple.configd,com.apple.containermanagerd,com.apple.containermanagerd.system,com.apple.coreservices.launchservicesd,com.apple.coreservicesd,com.apple.cvmsServ,com.apple.diskarbitrationd,com.apple.displaypolicyd,com.apple.distnoted.xpc.agent,com.apple.distnoted.xpc.daemon,com.apple.hidd,com.apple.iconservices.iconservicesagent,com.apple.iconservices.iconservicesd,com.apple.lsd,com.apple.notifyd,com.apple.pboard,com.apple.pluginkit.pkd,com.apple.powerd,com.apple.runningboardd,com.apple.sandboxd,com.apple.secd,com.apple.secinitd,com.apple.security.authhost,com.apple.securityd,com.apple.securityd.system,com.apple.syslogd,com.apple.tccd,com.apple.tccd.system,com.apple.trustd.agent,com.apple.trustd,com.apple.xpc.smd
+ROW hfs-win-1      5.11 5.25 4.80 | guest: start 3.949243 pr
+total 16
+drwxr-xr-x   3 root  wheel   88 Dec 25 16:14 .
+drwxr-xr-x  10 root  wheel  704 Dec 25 16:14 ..
+drwxr-xr-x   2 root  wheel    0 Dec 25 16:14 com.apple.xpc.launchd
+kern.bootargs: serial=3 launchd_log_serial=1  delay_above_gb=1 nbuf=2048 uvm.layers=1 amfi_get_out_of_my_way=1 uvm.hold=0
+total 24
+drwxr-xr-x   7 root  wheel   528 Dec 25 16:14 .
+drwxr-xr-x  26 root  wheel  2112 Dec 25 16:14 ..
+drwxr-xr-x   2 root  wheel     0 Dec 25 16:14 asl
+drwxr-xr-x   2 root  wheel     0 Dec 25 16:14 com.apple.xpc.launchd
+drwxr-xr-x   2 root  wheel     0 Dec 25 16:14 DiagnosticMessages
+drwxr-xr-x   2 root  wheel     0 Dec 25 16:14 dm
+drwxr-xr-x   2 root  wheel     0 Dec 25 16:14 mDNSResponder
+-rw-r--r--   1 root  wheel   107 Dec 25 16:14 uvm-agent.log
+
+/private/var/log/asl:
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 25 16:14 .
+drwxr-xr-x  7 root  wheel  528 Dec 25 16:14 ..
+
+/private/var/log/com.apple.xpc.launchd:
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 25 16:14 .
+drwxr-xr-x  7 root  wheel  528 Dec 25 16:14 ..
+
+/private/var/log/DiagnosticMessages:
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 25 16:14 .
+drwxr-xr-x  7 root  wheel  528 Dec 25 16:14 ..
+
+/private/var/log/dm:
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 25 16:14 .
+drwxr-xr-x  7 root  wheel  528 Dec 25 16:14 ..
+
+com.apple.xpc.launchd|2026-12-25 16:14:17.672218 <Notice>: hello, launchd UUID: 6D9282B3-0734-3635-9737-88BDE5C1F4C9
+com.apple.xpc.launchd|2026-12-25 16:14:17.688869 <Notice>: Darwin Bootstrapper Version 7.0.0: Mon Oct 12 01:36:31 PDT 2026; root:libxpc_executables-2894.140.12.706.1~4/launchd/RELEASE_X86_64
+com.apple.xpc.launchd|2026-12-25 16:14:17.688968 <Notice>: boot-args = serial=3 launchd_log_serial=1  delay_above_gb=1 nbuf=2048 uvm.layers=1 amfi_get_out_of_my_way=1 uvm.hold=0
+com.apple.xpc.launchd|2026-12-25 16:14:17.689188 <Notice>: BaseSystem environment starting.
+com.apple.xpc.launchd|2026-12-25 16:14:17.703825 (system) <Notice>: entering ondemand mode
+
+   1.6 load 41 jobs for the start: com.apple.FontWorker com.apple.MobileFileIntegrity com.apple.UserEventAgent-System com.apple.WindowServer com.apple.audio.AudioComponentRegistrar com.apple.audio.coreaudiod com.apple.audio.systemsoundserverd com.apple.bsd.dirhelper com.apple.cfprefsd.xpc.agent com.apple.cfprefsd.xpc.daemon com.apple.configd com.apple.containermanagerd com.apple.containermanagerd.system com.apple.coreservices.launchservicesd com.apple.coreservicesd com.apple.cvmsServ com.apple.diskarbitrationd com.apple.displaypolicyd com.apple.distnoted.xpc.agent com.apple.distnoted.xpc.daemon com.apple.hidd com.apple.iconservices.iconservicesagent com.apple.iconservices.iconservicesd com.apple.lsd com.apple.notifyd com.apple.pboard com.apple.pluginkit.pkd com.apple.powerd com.apple.runningboardd com.apple.sandboxd com.apple.secd com.apple.secinitd com.apple.security.authhost com.apple.securityd com.apple.securityd.system com.apple.syslogd com.apple.tccd com.apple.tccd.system com.apple.trustd com.apple.trustd.agent com.apple.xpc.smd
+Bootstrap failed: 5: Input/output error
+  com.apple.cfprefsd.xpc.agent.plist
+Bootstrap failed: 5: Input/output error
+  com.apple.containermanagerd.plist
+Bootstrap failed: 5: Input/output error
+  com.apple.distnoted.xpc.agent.plist
+Bootstrap failed: 5: Input/output error
+  com.apple.secd.plist
+Bootstrap failed: 5: Input/output error
+  com.apple.securityd.system.plist
+Bootstrap failed: 5: Input/output error
+  com.apple.trustd.agent.plist
+
+  20.7 load com.apple.logd, for com.apple.logd, which launchctl asks for: 5 Bootstrap failed: 5: Input/output error
+  21.5 load com.apple.fseventsd, for com.apple.FSEvents, which configd asks for
+  22.2 load com.apple.opendirectoryd, for com.apple.system.opendirectoryd.api, which sandboxd asks for
+  22.8 the window server doesn't answer; Terminal starts
+  23.6 load com.apple.backgroundtaskmanagementd, for com.apple.backgroundtaskmanagement, which smd asks for
+  24.0 load com.apple.filesystems.fskitd, for com.apple.filesystems.fskitd, which diskarbitration asks for
+  29.3 load com.apple.mobileassetd, for com.apple.mobileasset.autoasset, which trustd asks for
+  44.5 quiet
+  PID ELAPSED    RSS STAT COMMAND
+    1   00:51   2560 Ss   /sbin/launchd.apple
+    9   00:50    532 Ss   /usr/local/uvm/uvm-net net en0
+   10   00:50    444 Ss   /usr/local/uvm/uvm-init dns 
+   40   00:46    532 Ss   /usr/local/uvm/uvm-net follow net en0
+   43   00:46    496 Ss   /usr/local/uvm/uvm-init follow dns
+   44   00:46    864 Ss   /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   59   00:42   5072 Ss   /usr/libexec/amfid
+   61   00:39   4548 Ss   /usr/libexec/UserEventAgent (System)
+   67   00:39    760 Ss   /usr/libexec/dirhelper
+   69   00:38   7384 Us   /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer -daemon
+   73   00:37   7452 Ss   /usr/libexec/configd
+   77   00:36   5164 Ss   /System/Library/CoreServices/launchservicesd
+   81   00:35   7456 Ss   /usr/sbin/cfprefsd daemon
+   84   00:34   6984 Ss   /usr/libexec/displaypolicyd -k 1
+   87   00:33   6872 Ss   /usr/sbin/distnoted daemon
+   92   00:32   8420 Ss   /System/Library/CoreServices/iconservicesd
+   95   00:30   3500 Ss   /usr/sbin/notifyd
+   99   00:29   6084 Ss   /System/Library/CoreServices/powerd.bundle/powerd
+  102   00:29   5940 Ss   /usr/libexec/sandboxd
+  107   00:28   7980 Ss   /usr/sbin/securityd -i
+  110   00:27   1560 Ss   /usr/sbin/syslogd
+  117   00:25   4476 Ss   /usr/libexec/smd
+  119   00:24   5960 Ss   /usr/libexec/diskarbitrationd
+  124   00:23   4568 Ss   /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+  130   00:23   6504 Ss   /usr/libexec/opendirectoryd
+  133   00:21   8800 S    /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal
+  134   00:21   9132 Ss   /usr/libexec/runningboardd
+  136   00:21   7384 Ss   /System/Library/CoreServices/coreservicesd
+  138   00:20   6756 Ss   /usr/libexec/pboard
+  139   00:19  12500 Ss   /System/Library/PrivateFrameworks/TCC.framework/Support/tccd system
+  140   00:18  17268 Ss   /usr/libexec/lsd runAsRoot
+  141   00:18   4336 S    /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/XPCServices/csnamedd
+  142   00:17  12272 Ss   /usr/libexec/trustd
+  144   00:05   8236 Ss   /usr/libexec/containermanagerd_system --runmode=privileged --user-container-mode=current --bundle-container-mode=global --bu
+  148   00:00    616 S    cut -c1-150
+
+WINDOWS active window server: 1102; 
+APP'S OUTPUT 
+THE WINDOW SERVER'S JOB system/com.apple.WindowServer = {
+	active count = 1
+	path = /System/Volumes/Data/private/var/tmp/jobs/com.apple.WindowServer.plist
+	type = LaunchDaemon
+	state = running
+	program = /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+	arguments = {
+		/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+		-daemon
+	}
+	global environment = {
+		__OSINSTALL_ENVIRONMENT => 1
+	}
+	default environment = {
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+	}
+	environment = {
+		XPC_SERVICE_NAME => com.apple.WindowServer
+	}
+	domain = system
+	minimum runtime = 10
+	base minimum runtime = 10
+	exit timeout = 5
+	runs = 1
+	pid = 69
+	immediate reason = ipc (mach)
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	last exit code = (never exited)
+	endpoints = {
+		"com.apple.SpatialConnect.host" = {
+			port = 0x272f
+			active = 0
+			managed = 1
+			reset = 0
+			hide = 1
+			watching = 0
+		}
+		"com.apple.VirtualDisplay" = {
+			port = 0x105b
+			active = 0
+			managed = 1
+			reset = 0
+			hide = 1
+			watching = 0
+		}
+		"com.apple.CoreDisplay.Notification" = {
+			port = 0x2603
+			active = 0
+			managed = 1
+			reset = 1
+			hide = 1
+			watching = 0
+		}
+		"com.apple.CARenderServer" = {
+			port = 0x2503
+
+LAUNCHD'S LOG 
+CRASHES /Library/Logs/DiagnosticReports:
+
+ASKED com.apple.logd                                                 job com.apple.logd                                 by launchctl 47, amfid 1, UserEventAgent 1, dirhelper 2, WindowServer 1, configd 1, launchservicesd 1, cfprefsd 1, diskarbitration 2, distnoted 1, displaypolicyd 1, iconservicesd 1, powerd 1, sandboxd 1, securityd 1, smd 1, fseventsd 1, opendirectoryd 1, Terminal 1, runningboardd 1, coreservicesd 1, pboard 1, tccd 1, lsd 1, csnameddatad 1, trustd 1, containermanage 1
+ASKED com.apple.system.opendirectoryd.libinfo                        job -                                              by ls 1, chown 1, UserEventAgent 1, WindowServer 1, dirhelper 3, configd 1, cfprefsd 1, displaypolicyd 1, iconservicesd 1, sandboxd 1, powerd 1, diskarbitration 1, Terminal 1, coreservicesd 2, tccd 1, lsd 1, xpcproxy 1, trustd 1, containermanage 1
+ASKED com.apple.analyticsd                                           job -                                              by powerd 1, securityd 1, fseventsd 1, diskarbitration 1, launchservicesd 1, Terminal 1, lsd 1
+ASKED com.apple.system.logger                                        job com.apple.syslogd                              by launchctl 37, UserEventAgent 1, amfid 1, dirhelper 1, WindowServer 1, configd 1, launchservicesd 1, cfprefsd 1, diskarbitration 1, distnoted 1, displaypolicyd 1, iconservicesd 1, powerd 1, sandboxd 1, securityd 1
+ASKED com.apple.system.notification_center                           job com.apple.notifyd                              by launchctl 25, ls 1, chown 1, amfid 1, UserEventAgent 1, dirhelper 1, WindowServer 1, configd 1, launchservicesd 1, cfprefsd 1, diskarbitration 1, distnoted 1, displaypolicyd 1
+ASKED com.apple.system.opendirectoryd.membership                     job -                                              by WindowServer 1, dirhelper 5, xpcproxy 4, trustd 5
+ASKED com.apple.FSEvents                                             job com.apple.fseventsd                            by configd 1, cfprefsd 1
+ASKED com.apple.PowerManagement.control                              job com.apple.powerd                               by configd 2
+ASKED com.apple.aslmanager                                           job -                                              by syslogd 1
+ASKED com.apple.backgroundtaskmanagement                             job com.apple.backgroundtaskmanagementd            by smd 1
+ASKED com.apple.cfprefsd.daemon                                      job com.apple.cfprefsd.xpc.daemon                  by UserEventAgent 1
+ASKED com.apple.filesystems.fskitd                                   job com.apple.filesystems.fskitd                   by diskarbitration 2
+ASKED com.apple.mobileasset.autoasset                                job com.apple.mobileassetd                         by trustd 1
+ASKED com.apple.mobileassetd.v2                                      job com.apple.mobileassetd                         by trustd 1
+ASKED com.apple.networkd_privileged                                  job -                                              by configd 1
+ASKED com.apple.security.syspolicy.exec                              job -                                              by tccd 1
+ASKED com.apple.system.opendirectoryd.api                            job com.apple.opendirectoryd                       by sandboxd 1
+ASKED com.apple.tccd.system                                          job com.apple.tccd.system                          by UserEventAgent 2
+LOADED com.apple.FontWorker,com.apple.MobileFileIntegrity,com.apple.UserEventAgent-System,com.apple.WindowServer,com.apple.audio.AudioComponentRegistrar,com.apple.audio.coreaudiod,com.apple.audio.systemsoundserverd,com.apple.bsd.dirhelper,com.apple.cfprefsd.xpc.agent,com.apple.cfprefsd.xpc.daemon,com.apple.configd,com.apple.containermanagerd,com.apple.containermanagerd.system,com.apple.coreservices.launchservicesd,com.apple.coreservicesd,com.apple.cvmsServ,com.apple.diskarbitrationd,com.apple.displaypolicyd,com.apple.distnoted.xpc.agent,com.apple.distnoted.xpc.daemon,com.apple.hidd,com.apple.iconservices.iconservicesagent,com.apple.iconservices.iconservicesd,com.apple.lsd,com.apple.notifyd,com.apple.pboard,com.apple.pluginkit.pkd,com.apple.powerd,com.apple.runningboardd,com.apple.sandboxd,com.apple.secd,com.apple.secinitd,com.apple.security.authhost,com.apple.securityd,com.apple.securityd.system,com.apple.syslogd,com.apple.tccd,com.apple.tccd.system,com.apple.trustd.agent,com.apple.trustd,com.apple.xpc.smd,com.apple.logd,com.apple.fseventsd,com.apple.opendirectoryd,com.apple.backgroundtaskmanagementd,com.apple.filesystems.fskitd,com.apple.mobileassetd
+[exit 127 after 376 s]

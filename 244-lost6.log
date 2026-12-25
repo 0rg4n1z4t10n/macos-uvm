@@ -1,0 +1,8 @@
+== 244
+make: `build/hostfs' is up to date.
+ROW hfs-quick-0    2.02 2.23 2.04 | guest: start 1.820852 process-1 1.376626 init 1.565996 mounted 1.822935 services 1.835568 data 1.869427 net 1.958 agent 
+kcboot: cs_system_enforcement_enable = 0
+{"command_ms": 212.0, "status": 0, "t": 2.2285}
+ROW hfs-code-0     2.74 2.80 2.62 | guest: start 2.230314 process-1 1.875556 init 2.044139 mounted 2.233080 services 2.244876 data 2.284665 net 2.378 agent start 2.289822 listen 2.295380 now 2.298155
+kcboot: cs_system_enforcement_enable = 0
+{"command_ms": 58.5, "status": 0, "t": 2.7975}

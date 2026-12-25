@@ -1,0 +1,118 @@
+
+   1.5 load 41 jobs for the start: com.apple.FontWorker com.apple.MobileFileIntegrity com.apple.UserEventAgent-System com.apple.WindowServer com.apple.audio.AudioComponentRegistrar com.apple.audio.coreaudiod com.apple.audio.systemsoundserverd com.apple.bsd.dirhelper com.apple.cfprefsd.xpc.agent com.apple.cfprefsd.xpc.daemon com.apple.configd com.apple.containermanagerd com.apple.containermanagerd.system com.apple.coreservices.launchservicesd com.apple.coreservicesd com.apple.cvmsServ com.apple.diskarbitrationd com.apple.displaypolicyd com.apple.distnoted.xpc.agent com.apple.distnoted.xpc.daemon com.apple.hidd com.apple.iconservices.iconservicesagent com.apple.iconservices.iconservicesd com.apple.lsd com.apple.notifyd com.apple.pboard com.apple.pluginkit.pkd com.apple.powerd com.apple.runningboardd com.apple.sandboxd com.apple.secd com.apple.secinitd com.apple.security.authhost com.apple.securityd com.apple.securityd.system com.apple.syslogd com.apple.tccd com.apple.tccd.system com.apple.trustd com.apple.trustd.agent com.apple.xpc.smd
+Bootstrap failed: 5: Input/output error
+  com.apple.cfprefsd.xpc.agent.plist
+Bootstrap failed: 5: Input/output error
+  com.apple.containermanagerd.plist
+Bootstrap failed: 5: Input/output error
+  com.apple.distnoted.xpc.agent.plist
+Bootstrap failed: 5: Input/output error
+  com.apple.secd.plist
+Bootstrap failed: 5: Input/output error
+  com.apple.securityd.system.plist
+Bootstrap failed: 5: Input/output error
+  com.apple.trustd.agent.plist
+
+  21.0 the window server doesn't answer; Terminal starts
+  37.5 quiet
+  PID ELAPSED    RSS STAT COMMAND
+    1   00:46   2608 Ss   /sbin/launchd.apple
+    9   00:46    528 Ss   /usr/local/uvm/uvm-net net en0
+   10   00:46    440 Ss   /usr/local/uvm/uvm-init dns 
+   40   00:40    500 Ss   /usr/local/uvm/uvm-net follow net en0
+   41   00:40    524 Ss   /usr/local/uvm/uvm-init follow dns
+   42   00:40    856 Ss   /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   59   00:36   5176 Ss   /usr/libexec/amfid
+   61   00:36   4612 Ss   /usr/libexec/UserEventAgent (System)
+   67   00:36   7424 Us   /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer -daemon
+   68   00:36    800 Ss   /usr/libexec/dirhelper
+   72   00:36   7480 Ss   /usr/libexec/configd
+   76   00:35   5200 Ss   /System/Library/CoreServices/launchservicesd
+   82   00:35   7056 Ss   /usr/libexec/displaypolicyd -k 1
+   84   00:35   7548 Ss   /usr/sbin/cfprefsd daemon
+   86   00:35   6792 Ss   /usr/sbin/distnoted daemon
+   91   00:34   8428 Ss   /System/Library/CoreServices/iconservicesd
+   94   00:34   3520 Ss   /usr/sbin/notifyd
+   98   00:34   6064 Ss   /System/Library/CoreServices/powerd.bundle/powerd
+  101   00:33   5964 Ss   /usr/libexec/sandboxd
+  106   00:33   8020 Ss   /usr/sbin/securityd -i
+  109   00:32   1408 Ss   /usr/sbin/syslogd
+  116   00:31   4552 Ss   /usr/libexec/smd
+  125   00:25   6004 Ss   /usr/libexec/diskarbitrationd
+  146   00:17   8832 S    /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal
+  147   00:17   9140 Ss   /usr/libexec/runningboardd
+  149   00:16   7412 Ss   /System/Library/CoreServices/coreservicesd
+  151   00:14   6684 Ss   /usr/libexec/pboard
+  153   00:14  12812 Ss   /System/Library/PrivateFrameworks/TCC.framework/Support/tccd system
+  154   00:13  18152 Rs   /usr/libexec/lsd runAsRoot
+  156   00:13   4452 S    /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/XPCServices/csnamedd
+  157   00:12  12224 Ss   /usr/libexec/trustd
+  169   00:00    460 R    cut -c1-150
+
+WINDOWS active window server: 1102; 
+APP'S OUTPUT 
+THE WINDOW SERVER'S JOB system/com.apple.WindowServer = {
+	active count = 1
+	path = /System/Volumes/Data/private/var/tmp/jobs/com.apple.WindowServer.plist
+	type = LaunchDaemon
+	state = running
+	program = /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+	arguments = {
+		/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+		-daemon
+	}
+	global environment = {
+		__OSINSTALL_ENVIRONMENT => 1
+	}
+	default environment = {
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+	}
+	environment = {
+		XPC_SERVICE_NAME => com.apple.WindowServer
+	}
+	domain = system
+	minimum runtime = 10
+	base minimum runtime = 10
+	exit timeout = 5
+	runs = 1
+	pid = 67
+	immediate reason = ipc (mach)
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	last exit code = (never exited)
+	endpoints = {
+		"com.apple.SpatialConnect.host" = {
+			port = 0x1d47
+			active = 0
+			managed = 1
+			reset = 0
+			hide = 1
+			watching = 0
+		}
+		"com.apple.VirtualDisplay" = {
+			port = 0xb03
+			active = 0
+			managed = 1
+			reset = 0
+			hide = 1
+			watching = 0
+		}
+		"com.apple.CoreDisplay.Notification" = {
+			port = 0x2603
+			active = 0
+			managed = 1
+			reset = 1
+			hide = 1
+			watching = 0
+		}
+		"com.apple.CARenderServer" = {
+			port = 0x2503
+
+LAUNCHD'S LOG 
+CRASHES /Library/Logs/DiagnosticReports:
+
+LOADED com.apple.FontWorker,com.apple.MobileFileIntegrity,com.apple.UserEventAgent-System,com.apple.WindowServer,com.apple.audio.AudioComponentRegistrar,com.apple.audio.coreaudiod,com.apple.audio.systemsoundserverd,com.apple.bsd.dirhelper,com.apple.cfprefsd.xpc.agent,com.apple.cfprefsd.xpc.daemon,com.apple.configd,com.apple.containermanagerd,com.apple.containermanagerd.system,com.apple.coreservices.launchservicesd,com.apple.coreservicesd,com.apple.cvmsServ,com.apple.diskarbitrationd,com.apple.displaypolicyd,com.apple.distnoted.xpc.agent,com.apple.distnoted.xpc.daemon,com.apple.hidd,com.apple.iconservices.iconservicesagent,com.apple.iconservices.iconservicesd,com.apple.lsd,com.apple.notifyd,com.apple.pboard,com.apple.pluginkit.pkd,com.apple.powerd,com.apple.runningboardd,com.apple.sandboxd,com.apple.secd,com.apple.secinitd,com.apple.security.authhost,com.apple.securityd,com.apple.securityd.system,com.apple.syslogd,com.apple.tccd,com.apple.tccd.system,com.apple.trustd.agent,com.apple.trustd,com.apple.xpc.smd

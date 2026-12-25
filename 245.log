@@ -1,0 +1,85 @@
+== 245
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfslater made in 163 s:  "disk": {"volume": "019C99BD-93D7-8877-94EE-AD430CBC625C", "disk": 2192019456, "files": 4745
+24H241
+total 9727304
+drwxr-xr-x  11 root    wheel        442 Dec 25 14:34 .
+drwxr-xr-x  15 runner  staff        480 Dec 25 14:34 ..
+drwx------   3 root    wheel        102 Dec 25 14:29 .fseventsd
+-rwxr-xr-x   1 root    wheel  870727680 Dec 25 14:29 dyld_shared_cache_x86_64h
+-rwxr-xr-x   1 root    wheel  804945920 Dec 25 14:31 dyld_shared_cache_x86_64h.01
+-rwxr-xr-x   1 root    wheel  789938176 Dec 25 14:32 dyld_shared_cache_x86_64h.02
+-rwxr-xr-x   1 root    wheel  753467392 Dec 25 14:33 dyld_shared_cache_x86_64h.03
+-rwxr-xr-x   1 root    wheel  765149184 Dec 25 14:34 dyld_shared_cache_x86_64h.04
+-rwxr-xr-x   1 root    wheel  779206656 Dec 25 14:34 dyld_shared_cache_x86_64h.05
+-rwxr-xr-x   1 root    wheel  216940544 Dec 25 14:34 dyld_shared_cache_x86_64h.06
+-rw-r--r--   1 root    wheel         66 Dec 25 14:34 uvm-layer.json
+ROW hfs-full-0     4.54 4.70 4.32 | guest: start 3.681454 pr
+cache 0FAEE1E1-7A09-3A16-922E-D6E1663C715F /System/Library/dyld/dyld_shared_cache_x86_64h
+ok   WebKit 
+LAUNCHD full 0: 10.20 s after the ask (asked 4 times), WebKit 2.18 s later
+ROW hfs-base-0     3.71 3.78 3.55 | guest: start 3.015090 pr
+cache 20AFCC6A-B2E9-3AA7-8560-0B12A8917037 /System/Library/dyld/dyld_shared_cache_x86_64
+ok   WebKit 
+LAUNCHD base 0: 7.74 s after the ask (asked 5 times), WebKit 3.41 s later
+ROW hfs-full-1     3.36 3.53 3.28 | guest: start 2.712102 pr
+cache 0FAEE1E1-7A09-3A16-922E-D6E1663C715F /System/Library/dyld/dyld_shared_cache_x86_64h
+ok   WebKit 
+LAUNCHD full 1: 11.87 s after the ask (asked 3 times), WebKit 1.88 s later
+dyld_shared_cache_x86_64h: signature of 6750208 bytes at 863977472 of 870727680,
+dyld_shared_cache_x86_64h: now 3043328 bytes
+dyld_shared_cache_x86_64h.01: signature of 6242304 bytes at 798703616 of 8049459
+dyld_shared_cache_x86_64h.01: now 2617344 bytes
+dyld_shared_cache_x86_64h.02: signature of 6127616 bytes at 783810560 of 7899381
+dyld_shared_cache_x86_64h.02: now 2609152 bytes
+dyld_shared_cache_x86_64h.03: signature of 5849088 bytes at 747618304 of 7534673
+dyld_shared_cache_x86_64h.03: now 2555904 bytes
+dyld_shared_cache_x86_64h.04: signature of 5947392 bytes at 759201792 of 7651491
+dyld_shared_cache_x86_64h.04: now 2625536 bytes
+dyld_shared_cache_x86_64h.05: signature of 6045696 bytes at 773160960 of 7792066
+dyld_shared_cache_x86_64h.05: now 2625536 bytes
+dyld_shared_cache_x86_64h.06: signature of 1687552 bytes at 215252992 of 2169405
+dyld_shared_cache_x86_64h.06: now 98304 bytes
+ROW hfs-small-0    3.97 4.12 3.85 | guest: start 3.276473 pr
+cache 0FAEE1E1-7A09-3A16-922E-D6E1663C715F /System/Library/dyld/dyld_shared_cache_x86_64h
+ok   WebKit 
+LAUNCHD small 0: 5.93 s after the ask (asked 4 times), WebKit 3.09 s later
+ROW hfs-base-1     5.01 5.11 4.83 | guest: start 4.230400 pr
+cache 20AFCC6A-B2E9-3AA7-8560-0B12A8917037 /System/Library/dyld/dyld_shared_cache_x86_64
+ok   WebKit 
+LAUNCHD base 1: 5.61 s after the ask (asked 4 times), WebKit 3.54 s later
+ROW hfs-small-1    3.01 3.18 2.98 | guest: start 2.370895 pr
+cache 0FAEE1E1-7A09-3A16-922E-D6E1663C715F /System/Library/dyld/dyld_shared_cache_x86_64h
+ok   WebKit 
+LAUNCHD small 1: 9.53 s after the ask (asked 5 times), WebKit 1.73 s later
+dyld_shared_cache_x86_64h: signature of 3043328 bytes at 863977472 of 867020800,
+dyld_shared_cache_x86_64h: now 3043328 bytes
+dyld_shared_cache_x86_64h.01: signature of 2617344 bytes at 798703616 of 8013209
+dyld_shared_cache_x86_64h.01: now 2617344 bytes
+dyld_shared_cache_x86_64h.02: signature of 2609152 bytes at 783810560 of 7864197
+dyld_shared_cache_x86_64h.02: now 2609152 bytes
+dyld_shared_cache_x86_64h.03: signature of 2555904 bytes at 747618304 of 7501742
+dyld_shared_cache_x86_64h.03: now 2555904 bytes
+dyld_shared_cache_x86_64h.04: signature of 2625536 bytes at 759201792 of 7618273
+dyld_shared_cache_x86_64h.04: now 2625536 bytes
+dyld_shared_cache_x86_64h.05: signature of 2625536 bytes at 773160960 of 7757864
+dyld_shared_cache_x86_64h.05: now 2625536 bytes
+dyld_shared_cache_x86_64h.06: signature of 98304 bytes at 215252992 of 215351296
+dyld_shared_cache_x86_64h.06: now 98304 bytes
+ROW hfs-none-0     3.78 3.94 3.67 | guest: start 3.103054 pr
+cache 0FAEE1E1-7A09-3A16-922E-D6E1663C715F /System/Library/dyld/dyld_shared_cache_x86_64h
+ok   WebKit 
+LAUNCHD none 0: 4.90 s after the ask (asked 4 times), WebKit 3.19 s later
+ROW hfs-base-2     3.15 3.40 3.23 | guest: start 2.543721 pr
+cache 20AFCC6A-B2E9-3AA7-8560-0B12A8917037 /System/Library/dyld/dyld_shared_cache_x86_64
+ok   WebKit 
+LAUNCHD base 2: 6.42 s after the ask (asked 4 times), WebKit 1.81 s later
+ROW hfs-none-1     3.69 3.86 3.68 | guest: start 3.055606 pr
+cache 0FAEE1E1-7A09-3A16-922E-D6E1663C715F /System/Library/dyld/dyld_shared_cache_x86_64h
+ok   WebKit 
+LAUNCHD none 1: 3.15 s after the ask (asked 3 times), WebKit 4.23 s later
+kcboot: cs_system_enforcement_enable = 0
+[exit 0 after 847 s]

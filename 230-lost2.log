@@ -1,0 +1,150 @@
+== 230
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+24H241
+       3
+/System/Library/Kernels/kernel:
+(__TEXT,__text) section
+_vm_map_cs_enforcement_set:
+55	pushq	%rbp
+48 89 e5	movq	%rsp, %rbp
+41 56	pushq	%r14
+53	pushq	%rbx
+41 89 f6	movl	%esi, %r14d
+48 89 fb	movq	%rdi, %rbx
+90	nop
+90	nop
+90	nop
+e8 cb 58 f4 ff	callq	_lck_rw_lock_exclusive
+44 89 f0	movl	%r14d, %eax
+83 e0 01	andl	$0x1, %eax
+c1 e0 0e	shll	$0xe, %eax
+b9 ff bf ff ff	movl	$0xffffbfff, %ecx
+23 8b a0 00 00 00	andl	0xa0(%rbx), %ecx
+09 c1	orl	%eax, %ecx
+89 8b a0 00 00 00	movl	%ecx, 0xa0(%rbx)
+48 8b 7b 40	movq	0x40(%rbx), %rdi
+31 f6	xorl	%esi, %esi
+45 85 f6	testl	%r14d, %r14d
+40 0f 95 c6	setne	%sil
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsearly made in 113 s:  "disk": {"volume": "AEC68258-7CC8-8D37-B7FE-387873FF6C76", "disk": 2192019456, "files": 4745
+ROW hfs-kill-1     3.48 9.32 9.02 | guest: start 2.801845 process-1 2.404415 init 2.613531 mounted 2.804227 services 2.8
+kcboot: kext list 222462 bytes, was 4326396 (45 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 5838.4, "status": 0, "t": 9.3152}
+again: 33 programs in 1.41 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal 19 serial=0 delay_above_gb=1 nbuf=2048 uvm.hold=0 amfi_get_out_of_my_way=1 
+ROW hfs-new-1      3.59 11.69 11.49 | guest: start 2.445770 process-1 1.784789 init 2.028791 mounted 2.450001 services 2
+kcboot: kext list 222462 bytes, was 4326396 (35 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 8101.3, "status": 0, "t": 11.6897}
+again: 33 programs in 0.65 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 
+ROW hfs-hold-1     3.02 11.12 10.91 | guest: start 2.280378 process-1 1.791512 init 1.991784 mounted 2.284144 services 2
+kcboot: kext list 222462 bytes, was 4326396 (40 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 8104.4, "status": 0, "t": 11.1218}
+again: 33 programs in 0.69 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 
+ROW hfs-kill-2     2.99 6.83 6.63 | guest: start 2.273002 process-1 1.822591 init 2.047920 mounted 2.275862 services 2.2
+kcboot: kext list 222462 bytes, was 4326396 (37 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (4 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 3837.6, "status": 0, "t": 6.8305}
+again: 33 programs in 0.84 s, all hashes there before; early-kill still runs early-kill still runs early-kill still runs early-kill still runs diskutil still runs; 23 with kill or hard, 0 ended by a signal 19 serial=0 delay_above_gb=1 nbuf=2048 uvm.hold=0 amfi_get_out_of_my_way=1 
+ROW hfs-new-2      2.97 11.13 10.95 | guest: start 2.298119 process-1 1.735040 init 1.991311 mounted 2.302099 services 2
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 8157.2, "status": 0, "t": 11.1276}
+again: 33 programs in 1.10 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 
+ROW hfs-hold-2     3.32 11.59 11.40 | guest: start 2.598127 process-1 1.966767 init 2.218580 mounted 2.600597 services 2
+kcboot: kext list 222462 bytes, was 4326396 (40 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 8248.9, "status": 0, "t": 11.5881}
+again: 33 programs in 0.64 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 
+ROW hfs-kill-3     3.04 8.45 8.28 | guest: start 2.409787 process-1 1.901769 init 2.157553 mounted 2.412290 services 2.4
+kcboot: kext list 222462 bytes, was 4326396 (38 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 5412.0, "status": 0, "t": 8.4521}
+again: 33 programs in 1.03 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal 19 serial=0 delay_above_gb=1 nbuf=2048 uvm.hold=0 amfi_get_out_of_my_way=1 
+ROW hfs-new-3      3.40 11.56 11.37 | guest: start 2.691748 process-1 2.117217 init 2.389364 mounted 2.695268 services 2
+kcboot: kext list 222462 bytes, was 4326396 (44 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 8160.8, "status": 0, "t": 11.5634}
+again: 33 programs in 1.31 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 
+ROW hfs-hold-3     3.72 11.88 11.65 | guest: start 2.855507 process-1 2.178122 init 2.476753 mounted 2.859877 services 2
+kcboot: kext list 222462 bytes, was 4326396 (55 ms)
+kcboot: no __LINKEDIT in memory (8 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 8158.8, "status": 0, "t": 11.878}
+again: 33 programs in 1.03 s, all hashes there before; configd still runs mount still runs fsck_apfs still runs launchctl still runs codesign still runs plutil still runs log still runs security still runs hdiutil still runs csrutil still runs tar still runs curl still runs ssh still runs defaults still runs dscl still runs tccutil still runs ioreg still runs spctl still runs scutil still runs nvram still runs diskutil still runs bless still runs asr still runs kextstat still runs; 23 with kill or hard, 0 ended by a signal 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 
+ROW hfs-new-4      3.12 11.26 11.02 | guest: start 2.335487 process-1 1.775428 init 1.981573 mounted 2.342682 services 2
+kcboot: kext list 222462 bytes, was 4326396 (51 ms)
+kcboot: no __LINKEDIT in memory (13 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 8142.2, "status": 0, "t": 11.2645}
+again: 33 programs in 0.74 s, all hashes there before; hdiutil still runs curl still runs dscl still runs; 23 with kill or hard, 0 ended by a signal 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 
+ROW hfs-new-5      3.54 11.67 11.38 | guest: start 2.695232 process-1 1.994282 init 2.276294 mounted 2.702469 services 2
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: no __LINKEDIT in memory (16 ms)
+kcboot: 125 kexts left out (3 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 8128.4, "status": 0, "t": 11.6715}
+again: 33 programs in 0.84 s, all hashes there before; early-kill still runs configd still runs mount still runs fsck_apfs still runs launchctl still runs codesign still runs plutil still runs log still runs security still runs hdiutil still runs csrutil still runs tar still runs curl still runs ssh still runs defaults still runs dscl still runs tccutil still runs ioreg still runs spctl still runs scutil still runs nvram still runs diskutil still runs bless still runs asr still runs kextstat still runs; 23 with kill or hard, 0 ended by a signal 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 
+ROW hfs-new-6      4.60 12.79 12.51 | guest: start 3.531854 process-1 2.897646 init 3.166012 mounted 3.534536 services 3
+kcboot: kext list 222462 bytes, was 4326396 (80 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 8188.7, "status": 0, "t": 12.7942}
+again: 33 programs in 0.88 s, all hashes there before; early-kill still runs early-kill still runs early-kill still runs early-kill still runs configd still runs mount still runs fsck_apfs still runs launchctl still runs codesign still runs plutil still runs log still runs security still runs hdiutil still runs csrutil still runs tar still runs curl still runs ssh still runs defaults still runs dscl still runs tccutil still runs ioreg still runs spctl still runs scutil still runs nvram still runs diskutil still runs bless still runs asr still runs kextstat still runs; 23 with kill or hard, 0 ended by a signal 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 
+ROW hfs-new-7      4.20 12.38 12.14 | guest: start 3.327358 process-1 2.590910 init 2.909044 mounted 3.331324 services 3
+kcboot: kext list 222462 bytes, was 4326396 (88 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (3 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 8171.0, "status": 0, "t": 12.3759}
+again: 33 programs in 0.98 s, all hashes there before; early-kill still runs early-kill still runs early-kill still runs early-kill still runs configd still runs mount still runs fsck_apfs still runs launchctl still runs codesign still runs plutil still runs log still runs security still runs hdiutil still runs csrutil still runs tar still runs curl still runs ssh still runs defaults still runs dscl still runs tccutil still runs ioreg still runs spctl still runs scutil still runs nvram still runs diskutil still runs bless still runs asr still runs kextstat still runs; 23 with kill or hard, 0 ended by a signal 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 
+ROW hfs-new-8      4.22 12.46 12.22 | guest: start 3.069542 process-1 2.363972 init 2.653759 mounted 3.075629 services 3
+kcboot: kext list 222462 bytes, was 4326396 (121 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 8246.0, "status": 0, "t": 12.465}
+again: 33 programs in 0.91 s, all hashes there before; configd still runs launchctl still runs plutil still runs hdiutil still runs tar still runs curl still runs ssh still runs defaults still runs dscl still runs spctl still runs scutil still runs diskutil still runs bless still runs asr still runs; 23 with kill or hard, 0 ended by a signal 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 
+ROW hfs-new-9      3.88 12.20 11.95 | guest: start 2.926985 process-1 2.248420 init 2.509109 mounted 2.931951 services 2
+kcboot: kext list 222462 bytes, was 4326396 (43 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 8316.2, "status": 0, "t": 12.1991}
+again: 33 programs in 1.06 s, all hashes there before; configd still runs launchctl still runs plutil still runs hdiutil still runs tar still runs curl still runs ssh still runs defaults still runs dscl still runs spctl still runs scutil still runs diskutil still runs bless still runs asr still runs; 23 with kill or hard, 0 ended by a signal 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 
+ROW hfs-new-10     3.47 11.74 11.52 | guest: start 2.658316 process-1 2.036594 init 2.285053 mounted 2.665205 services 2
+kcboot: kext list 222462 bytes, was 4326396 (41 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 8266.6, "status": 0, "t": 11.7403}
+again: 33 programs in 0.86 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 
+ROW hfs-new-11     3.64 12.06 11.86 | guest: start 2.796125 process-1 1.999572 init 2.344026 mounted 2.802791 services 2
+kcboot: kext list 222462 bytes, was 4326396 (55 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+{"command_ms": 8416.7, "status": 0, "t": 12.064}
