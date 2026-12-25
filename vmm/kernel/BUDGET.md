@@ -196,6 +196,11 @@ Where the time goes now, one start with the VMM's samples on such a Mac (`trace-
 
 No single stretch stands out any more. 24 drivers less than the product's list (`sets/runner.txt`) stops before the disk (`525.log`).
 
+### Timers set only when they go off earlier
+
+`UVM_VMM_LAZY_TIMER=1` keeps every timer on time (`519.log`) but saves nothing: on top of the new set, a slow Mac (48 to 55 ms), five rounds in turns (`527.log` on `vmm-logs/51687036025-kernel`), 4.26, 2.93,
+3.26, 3.54, 7.02 s, median 3.54, against 3.31, 3.03, 4.29, 3.09, 3.70, median 3.31. The exits it saves are spread over four processors, and most of them run beside the path that decides the end. It stays out.
+
 ### What the smaller tables cost a long job
 
 `511.log`, the same Mac, two starts each.
