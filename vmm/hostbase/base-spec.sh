@@ -26,8 +26,9 @@ ours() {
 }
 
 line volume uvm
-# For writable.c in ../guest: room in the volume that takes none in the file.
-line free 8192
+# For writable.c in ../guest: room in the volume that takes none in the file. Recovery's stays below 10 GB, from where on macOS
+# sets a zone apart for often read files.
+line free 6144
 if [ "${1:-}" = recovery ]; then
   line tree "$root" / all
   line drop /System/Library/dyld

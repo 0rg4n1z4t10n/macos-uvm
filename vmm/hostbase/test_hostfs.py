@@ -151,7 +151,7 @@ def written(work, volume):
     mount = ["sudo", "-n", "mount", "-t", "hfsplus", "-o", "loop", work + "/volume", work + "/mnt"]
     if sys.platform != "linux" or subprocess.run(mount, capture_output=True).returncode:
         return ""
-    script = """set -e; export LC_ALL=C; cd "$1"; mkdir src src/deep usr/local; echo x > src/deep/f; for i in $(seq 9000); do echo $i > "usr/local/file $i"; done
+    script = """set -e; export LC_ALL=C; cd "$1"; mkdir -p src/deep usr/local; echo x > src/deep/f; for i in $(seq 9000); do echo $i > "usr/local/file $i"; done
       dd if=/dev/zero of=src/big bs=1M count=100 status=none; rm usr/bin/tool; cat usr/local/file* | md5sum"""
     try:
         said = subprocess.check_output(["sudo", "-n", "sh", "-c", script, "sh", work + "/mnt"], text=True)
