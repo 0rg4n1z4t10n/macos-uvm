@@ -1,7 +1,7 @@
-# The first command answered by a static helper of process 1 (uvm.quick=2, quick) before uvm-init starts at all against the agent (code), one signature: the most that one static program for process 1, uvm-init and the agent could save. Nine starts each in turns.
-. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; . "$W/vmm/live/bases.sh"; base hfsquick code; mv log/rows.txt log/rows-before.txt 2> /dev/null; HFS=hfsquick
+# The first command answered by a static helper of process 1 (uvm.quick=2, quick) before uvm-init starts at all against the agent (code), two signatures and the kernel change (with one signature, live 241 lost at its 17th start: quicker in 7 of 7 pairs, 0.20 s in the middle from process 1 on): the most that one static program for process 1, uvm-init and the agent could save. Nine starts each in turns.
+. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; . "$W/vmm/live/bases.sh"; base hfslater; mv log/rows.txt log/rows-before.txt 2> /dev/null; HFS=hfslater
 k=(quick code)
-for r in 0 1 2 3 4 5 6 7 8 9; do for i in 0 1; do
+for r in 0 1 2 3 4 5 6; do for i in 0 1; do
   v=${k[$(((i + r) % 2))]}; a=""; [ $v != quick ] || a=" uvm.quick=2"
   BOOT_ARGS="$KCARGS$a" one hfs-$v-$r | grep ROW | cut -c1-200; [ "$(guest hfs-$v-$r 'echo $((6*7))')" = 42 ] || echo "no second command"; [ $r != 0 ] || tail -1 vm-hfs-$v-$r/ready.json; down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
 done; done

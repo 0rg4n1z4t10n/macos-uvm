@@ -1,5 +1,5 @@
 # Defaults and a temporary folder without any of Apple's jobs, then with the settings layer.
-. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; . "$W/vmm/live/bases.sh"; base hfsquick code; HFS=hfsquick
+. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; . "$W/vmm/live/bases.sh"; base hfslater; HFS=hfslater
 python3 "$W/vmm/recovery/service-layer.py" --try settings > try.sh
 layer() { rm -rf settings; python3 "$W/vmm/recovery/service-layer.py" "$PWD/mnt" settings settings; }
 mounted layer; hdiutil create -quiet -ov -srcfolder settings -fs HFS+ -volname settings -layout GPTSPUD -format UDRW settings.dmg

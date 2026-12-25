@@ -51,3 +51,7 @@ Tried and left out:
   the cache's signature (186 ms). Mapping without waiting (`UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1`) saved 6 ms with today's settings, and
   handing the signature to the kernel from a helper (`uvm.warm=32`) cost 0.1 s (live 170, five starts each).
 - Network, disks and name service 150 ms after the agent (`uvm.later=150`): 1.10 s to the first command against 1.09 (live 170).
+- One static program for process 1, `uvm-init` and the agent, not written. Its most is measured with `uvm.quick` (off), where a static helper
+  of process 1 answers the first command with a shell that runs `true`. Beside the usual start (1) it is slower, 1.54 s from process 1 on
+  against 1.23 in the middle of nine each (live 239): all want the processors at once. With `uvm-init` only after it (2) it was quicker in
+  7 of 7 pairs, 0.20 s in the middle (live 241, one signature); that leaves out mounts and all that the agent does.
