@@ -152,7 +152,7 @@ line volume uvm
 # For a guest that makes the volume writable (uvm-init writable). Recovery's stays below 10 GB, from where on macOS sets a zone apart for often read files.
 line room 6144
 # Folders of the system volume that lead to the Data volume.
-links() { [ "$what" != full ] || [ ! -f "$root/usr/share/firmlinks" ] || grep '^/usr/\|^/System/' "$root/usr/share/firmlinks"; }
+links() { [ "$what" = recovery ] || [ ! -f "$root/usr/share/firmlinks" ] || grep '^/usr/\|^/System/' "$root/usr/share/firmlinks"; }
 while IFS=$'\t' read -r from to; do line skip "$root$from"; done < <(links)
 [ "$what" = recovery ] || line skip "$root/System/Volumes"
 if [ "${1:-}" = recovery ]; then
@@ -193,7 +193,7 @@ for d in /System/Volumes/{Data,Preboot,VM,Update,Hardware,xarts,iSCPreboot} /Vol
 line dir /dev 555
 while IFS=$'\t' read -r from to; do
   if [ "$from" = /usr/local ]; then line dir /usr/local; else line link "$from" "/System/Volumes/Data/$to"; fi
-done < <(links)
+done < <([ "$what" = small ] || links)
 for l in private Users Library Applications opt cores; do line link /$l System/Volumes/Data/$l; done
 for l in etc tmp var; do line link /$l private/$l; done
 
