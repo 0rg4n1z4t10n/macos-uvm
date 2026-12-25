@@ -72,6 +72,17 @@ public struct PublishedPort: Codable, Equatable, Sendable, CustomStringConvertib
         }
         return zip(host, guest).map { PublishedPort(address: address, hostPort: $0, guestPort: $1) }
     }
+
+    /// The ports of `requested` that the backend's answer lacks: each needs one of its own, with the same host port unless 0.
+    public static func unpublished(_ requested: [PublishedPort], in published: [PublishedPort]) -> [PublishedPort] {
+        var left = published
+        return requested.sorted { $0.hostPort != 0 && $1.hostPort == 0 }.filter { want in
+            guard let i = left.firstIndex(where: { $0.guestPort == want.guestPort && (want.hostPort == 0 || $0.hostPort == want.hostPort) })
+            else { return true }
+            left.remove(at: i)
+            return false
+        }
+    }
 }
 
 /// `ports:` and `volumes:` of the uvm.yaml an image was built from. They name this Mac's ports and folders, so they are

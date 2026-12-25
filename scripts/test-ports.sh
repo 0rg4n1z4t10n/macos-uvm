@@ -8,7 +8,7 @@ UVM_HOME=$(mktemp -d /tmp/uvmports.XXXX); W=$(mktemp -d /tmp/uvmw.XXXX)
 export UVM_HOME UVM_START=$here/test-ports-start.py UVM_WORK_DISK=0
 fail=0
 check() { if eval "$2" > "$W/out" 2>&1; then echo "PASS: $1"; else echo "FAIL: $1"; head -c 1500 "$W/out"; fail=1; fi; }
-end() { for i in a b c d; do "$uvm" rm -f $i; done > /dev/null 2>&1; rm -rf "$UVM_HOME" "$W" /tmp/guest-src /tmp/guest-look; [ -z "${made:-}" ] || rm -f /sbin/mount_virtiofs; }
+end() { for i in a b c d; do "$uvm" rm -f $i; done > /dev/null 2>&1; [ -s "$W/pids" ] && kill $(cat "$W/pids") 2> /dev/null; rm -rf "$UVM_HOME" "$W" /tmp/guest-src /tmp/guest-look; [ -z "${made:-}" ] || rm -f /sbin/mount_virtiofs; }
 trap end EXIT
 [ -e /sbin/mount_virtiofs ] || { made=1; printf '#!/bin/sh\n[ -L "$2" ] && exit\nrmdir "$2" && ln -s "$(cat "/tmp/uvm-share-$1")" "$2"\n' > /sbin/mount_virtiofs; chmod 755 /sbin/mount_virtiofs; }
 image() { # name [image.json's run]
@@ -20,7 +20,7 @@ image() { # name [image.json's run]
 }
 image local/x:1
 mkdir -p "$W/src" "$W/look"; echo from-host > "$W/src/file"
-web() { "$uvm" exec -d "$1" -- /bin/sh -c "cd $W/look && exec python3 -m http.server $2 --bind 127.0.0.1"; }
+web() { "$uvm" exec -d "$1" -- /bin/sh -c "cd $W/look && echo \$\$ >> $W/pids && exec python3 -m http.server $2 --bind 127.0.0.1"; }
 fetch() { for _ in $(seq 50); do curl -sf -m 5 "http://$1/hello" && return; sleep 0.1; done; return 1; }
 echo hello > "$W/look/hello"
 
@@ -44,6 +44,8 @@ check "a missing folder is refused" '"$uvm" run --rm -v "$W/none:/tmp/x" local/x
 check "UDP is refused" '"$uvm" run --rm -p 53:53/udp local/x:1 2>&1 | grep "only TCP"'
 check "0.0.0.0 is passed on" 'rm -rf /tmp/guest-src; "$uvm" run -d --name c -p 0.0.0.0:18090:80 local/x:1 && [ "$("$uvm" port c 80)" = 0.0.0.0:18090 ]'
 "$uvm" rm -f c
+check "a VMM that publishes nothing is refused" '! TEST_OLD_VMM=1 "$uvm" run --rm -p 18095:80 local/x:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "port-not-published" "$W/err"'
+check "two folders for one place are refused" '"$uvm" run --rm -v "$W/src:/tmp/x" -v "$W/look:/tmp/x/" local/x:1 -- true; [ $? -eq 2 ]'
 python3 - "$UVM_HOME" "$W" <<'P'
 import glob, json, sys
 for path in glob.glob(sys.argv[1] + "/images/*/image.json"):
@@ -51,5 +53,5 @@ for path in glob.glob(sys.argv[1] + "/images/*/image.json"):
     meta["run"] = {"ports": [{"address": "127.0.0.1", "hostPort": 18070, "guestPort": 81}, {"address": "127.0.0.1", "hostPort": 18071, "guestPort": 82}], "shares": []}
     json.dump(meta, open(path, "w"))
 P
-check "uvm.yaml's ports are used, and -p goes first" '"$uvm" run -d --name d -p 18072:82 local/x:1 && [ "$("$uvm" port d | sort | tr "\n" " ")" = "81/tcp -> 127.0.0.1:18070 82/tcp -> 127.0.0.1:18072 " ]'
+check "uvm.yaml's ports are used, said, and -p goes first" '"$uvm" run -d --name d -p 18072:82 local/x:1 2> "$W/err" && grep -q "uvm.yaml local/x:1 was built from: -p 127.0.0.1:18070:81$" "$W/err" && [ "$("$uvm" port d | sort | tr "\n" " ")" = "81/tcp -> 127.0.0.1:18070 82/tcp -> 127.0.0.1:18072 " ]'
 exit $fail

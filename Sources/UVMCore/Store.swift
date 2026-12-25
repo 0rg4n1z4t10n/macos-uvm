@@ -92,6 +92,17 @@ public struct Share: Codable, Equatable, Sendable {
         }
     }
 
+    /// docker's -v form, as uvm takes it back.
+    public var argument: String { "\(hostPath):\(guestPath ?? tag)\(readOnly ? ":ro" : "")" }
+
+    /// Refuses two folders for one place in the guest (or one tag).
+    public static func requireDistinct(_ shares: [Share]) throws {
+        var seen = Set<String>()
+        for share in shares where !seen.insert(share.tag).inserted {
+            throw UVMError.usage("two shared folders for \(share.guestPath ?? share.tag) in the guest")
+        }
+    }
+
     /// The commands that mount shares (with a guestPath) in the guest, outer folders first.
     public static func mountCommands(_ shares: [Share]) -> [(share: Share, argv: [String])] {
         shares.filter { $0.guestPath != nil }.sorted { $0.guestPath!.utf8.count < $1.guestPath!.utf8.count }.map { share in

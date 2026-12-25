@@ -71,6 +71,10 @@ struct Run: AsyncParsableCommand {
         }
         timing.mark("image")
         let options = (localImage.meta.run ?? RunDefaults()).merged(ports: ports, shares: shares)
+        let fromImage = options.ports.filter { !ports.contains($0) }.map { "-p \($0)" } + options.shares.filter { !shares.contains($0) }.map { "-v \($0.argument)" }
+        if !fromImage.isEmpty, ProcessInfo.processInfo.environment["UVM_DETACHED"] == nil {
+            Console.info("uvm: from the uvm.yaml \(ref) was built from: \(fromImage.joined(separator: " "))")
+        }
 
         if store.runningCount() >= 2 {
             throw UVMError.vmLimit("two VMs are already running on this Mac (macOS allows two at a time)")
@@ -272,7 +276,13 @@ enum VMSession {
                               command: [String]) throws -> VMBackend {
         let backend = try Backends.select(name, for: config)
         if !shares.isEmpty { try backend.require(.shares, for: config) }
-        for share in shares { try share.requireFolder() }
+        try Share.requireDistinct(shares)
+        for share in shares {
+            try share.requireFolder()
+            if share.guestPath != nil, backend.mountPoint(for: share, config: config) == nil {
+                throw UVMError.usage("the \(backend.name) backend shares a folder of this image only at /Volumes/TAG: -v \(share.hostPath):TAG")
+            }
+        }
         if !ports.isEmpty { try backend.require(.ports, for: config) }
         if graphics { try backend.require(.graphics, for: config) }
         if recovery { try backend.require(.recovery, for: config) }
@@ -345,7 +355,13 @@ enum VMSession {
         let runner = try await backend.launch(bundle: instance.bundle, config: config, options: options)
         timing.mark("start (\(backend.name))")
         if !ports.isEmpty {
-            let published = (try? ControlSocket.publishedPorts(options.controlPath)) ?? ports
+            let published = (try? ControlSocket.publishedPorts(options.controlPath)) ?? []
+            let missing = PublishedPort.unpublished(ports, in: published)
+            guard missing.isEmpty else {
+                await runner.stop(timeout: 0, force: true)
+                throw UVMError("the \(backend.name) backend didn't publish \(missing.map(\.description).joined(separator: ", ")) (an older VMM?)",
+                               tag: "port-not-published")
+            }
             try? store.updateInstanceMeta(name) { $0.publishedPorts = published }
             if !detached {
                 for p in published where ports.contains(where: { $0.hostPort == 0 && $0.guestPort == p.guestPort }) {

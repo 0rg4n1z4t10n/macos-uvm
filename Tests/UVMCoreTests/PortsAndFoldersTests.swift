@@ -113,3 +113,98 @@ final class RunDefaultsTests: XCTestCase {
         XCTAssertNil(try JSON.decoder().decode(InstanceMeta.self, from: Data(old.utf8)).ports)
     }
 }
+
+final class PortsAndFoldersChecksTests: XCTestCase {
+    func testUnpublished() throws {
+        let asked = try ["8080:80", "81", "82", "9000:80"].flatMap(PublishedPort.parse)
+        let all = try ["127.0.0.1:8080:80", "127.0.0.1:49152:81", "127.0.0.1:49153:82", "127.0.0.1:9000:80"].flatMap(PublishedPort.parse)
+        XCTAssertEqual(PublishedPort.unpublished(asked, in: all), [])
+        XCTAssertEqual(PublishedPort.unpublished(asked, in: []).count, 4)
+        XCTAssertEqual(PublishedPort.unpublished(asked, in: Array(all.dropLast())).map(\.description), ["127.0.0.1:9000:80"])
+        XCTAssertEqual(PublishedPort.unpublished(try PublishedPort.parse("80") + PublishedPort.parse("8080:80"),
+                                                 in: try PublishedPort.parse("127.0.0.1:8080:80")).map(\.description), ["127.0.0.1:0:80"])
+    }
+
+    func testOneFolderForOnePlace() throws {
+        XCTAssertNoThrow(try Share.requireDistinct(try ["/a:/src", "/b:/src2", "/c:tag"].map { try Share.parse($0) }))
+        for pair in [["/a:/src", "/b:/src/"], ["/a:tag", "/b:tag:ro"]] {
+            XCTAssertThrowsError(try Share.requireDistinct(try pair.map { try Share.parse($0) }), "\(pair)") {
+                XCTAssertEqual(($0 as? UVMError)?.code, .usage)
+            }
+        }
+        XCTAssertEqual(try Share.parse("/a:/src:ro").argument, "/a:/src:ro")
+    }
+}
+
+/// ports: and volumes: name this Mac's ports and folders: they stay in image.json, and push uploads neither.
+final class PushLeavesRunDefaultsOutTests: XCTestCase {
+    var home: URL!
+
+    override func setUpWithError() throws {
+        home = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-test-\(UUID().uuidString)")
+    }
+
+    override func tearDownWithError() throws { try? FileManager.default.removeItem(at: home) }
+
+    static let hostFolder = "/Users/someone/private-project-src"
+    static let run = RunDefaults(ports: try! ["18080:80", "0.0.0.0:2222:22"].flatMap(PublishedPort.parse),
+                                 shares: [Share(hostPath: hostFolder, tag: "uvm-0123456789abcdef", readOnly: false, guestPath: "/src")])
+
+    func builtImage(_ store: Store, _ ref: String) throws -> LocalImage {
+        let src = try makeFakeBundle(at: home.appendingPathComponent("src-\(UUID().uuidString)"), diskSize: 4 * 1024 * 1024)
+        let reference = try ImageReference(parsing: ref)
+        return try store.saveImage(from: src, as: reference, meta: ImageMeta(reference: reference.description, run: Self.run))
+    }
+
+    static func assertNothingOfThisMac(_ text: String, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
+        for word in ["private-project-src", "hostPort", "guestPort", "hostPath", "guestPath", "0.0.0.0", "\"ports\"", "\"shares\"", "\"run\""] {
+            XCTAssertFalse(text.contains(word), "\(what) has \(word): \(text)", file: file, line: line)
+        }
+    }
+
+    func testWhatPushUploads() throws {
+        let store = try Store(paths: UVMPaths(home: home))
+        let image = try builtImage(store, "local/with-run:1")
+        let local = try String(contentsOf: image.bundle.url.appendingPathComponent(BundleFile.imageMeta), encoding: .utf8)
+        XCTAssertTrue(local.contains("private-project-src") && local.contains("18080"), "kept on this Mac: \(local)")
+        XCTAssertEqual(try store.image(image.reference).meta.run, Self.run)
+
+        let config = try image.bundle.config()
+        let sources = try ImageTransfer.pushSources(bundle: image.bundle, config: config)
+        let (data, annotations) = try ImageTransfer.pushedConfig(config, diskSizes: sources.map { ($0.name, 4 * 1024 * 1024) })
+        Self.assertNothingOfThisMac(String(decoding: data, as: UTF8.self), "the image config")
+        Self.assertNothingOfThisMac(annotations.map { "\($0.key)=\($0.value)" }.joined(separator: "\n"), "the manifest's annotations")
+        XCTAssertEqual(annotations["test"], "yes")
+        XCTAssertNil(try JSON.decoder().decode(VMConfig.self, from: data).macAddress)
+    }
+
+    /// End to end against a registry (UVM_TEST_REGISTRY): every blob and manifest the push stored, and the image pulled back.
+    func testPushAndPullThroughARegistry() async throws {
+        guard let registry = ProcessInfo.processInfo.environment["UVM_TEST_REGISTRY"] else { throw XCTSkip("UVM_TEST_REGISTRY not set") }
+        let store = try Store(paths: UVMPaths(home: home))
+        let ref = try ImageReference(parsing: "\(registry)/uvm-test/run-defaults:\(UUID().uuidString.prefix(8).lowercased())")
+        let image = try builtImage(store, ref.description)
+        let digest = try await ImageTransfer().push(bundle: image.bundle, to: ref)
+
+        let client = try RegistryClient(reference: ref)
+        let index = try await client.fetchRaw(reference: ref.reference)
+        let raw = try XCTUnwrap(index)
+        Self.assertNothingOfThisMac(String(decoding: raw.data, as: UTF8.self), "the index")
+        let (manifest, fetched, rawManifest) = try await client.fetchManifest(reference: ref.reference, arch: Arch.arm64)
+        XCTAssertEqual(fetched, digest)
+        Self.assertNothingOfThisMac(String(decoding: rawManifest, as: UTF8.self), "the manifest")
+        let configBlob = try await client.fetchBlob(manifest.config)
+        Self.assertNothingOfThisMac(String(decoding: configBlob, as: UTF8.self), "the config blob")
+        for layer in manifest.layers where layer.mediaType == MediaType.auxStorage {
+            let blob = try await client.fetchBlob(layer)
+            Self.assertNothingOfThisMac(String(decoding: blob, as: UTF8.self), "the auxiliary storage")
+        }
+
+        let other = try Store(paths: UVMPaths(home: home.appendingPathComponent("other")))
+        let staging = try other.paths.makeTemporaryDirectory(prefix: "pull")
+        _ = try await ImageTransfer().pull(ref, into: staging, arch: Arch.arm64)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: staging.appendingPathComponent(BundleFile.imageMeta).path))
+        let pulled = try other.commitImage(from: staging, as: ref, meta: ImageMeta(reference: ref.description, manifestDigest: digest))
+        XCTAssertNil(pulled.meta.run)
+    }
+}

@@ -59,7 +59,7 @@ for line in shares:
     path = re.sub(":ro$", "", path)
     open("/tmp/uvm-share-" + tag, "w").write(path)
     open(os.path.join(os.path.dirname(path.rstrip("/")), "shares"), "w").write("\n".join(shares) + "\n")
-for spec in os.environ["PORTS"].split():
+for spec in ("" if os.environ.get("TEST_OLD_VMM") else os.environ["PORTS"]).split():
     ip, host, guest = re.fullmatch(r"\[?([^]]*)\]?:(\d+):(\d+)", spec).groups()
     listener = socket.socket(socket.AF_INET6 if ":" in ip else socket.AF_INET)
     listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
