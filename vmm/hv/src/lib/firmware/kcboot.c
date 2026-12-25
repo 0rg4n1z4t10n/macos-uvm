@@ -1453,7 +1453,7 @@ prepared:
 	ba->pciConfigSpaceBaseAddress = 0xe0000000;
 	ba->pciConfigSpaceEndBusNumber = 255;
 	/* UVM_VMM_CSR: System Integrity Protection's flags; 0xfef turns it off, so that a changed system volume and our process 1 run. */
-	ba->csrActiveConfig = secure() ? 0 : getenv("UVM_VMM_CSR") != NULL ? (uint32_t)strtoul(getenv("UVM_VMM_CSR"), NULL, 0) : 0xfef;
+	ba->csrActiveConfig = getenv("UVM_VMM_CSR") != NULL ? (uint32_t)strtoul(getenv("UVM_VMM_CSR"), NULL, 0) : secure() ? 0 : 0xfef;
 	ba->Video.v_display = 2;
 	ba->KC_hdrs_vaddr = mh_vm;
 
