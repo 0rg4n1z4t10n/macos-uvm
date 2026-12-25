@@ -166,11 +166,11 @@ def check(vm, build, base, env, folder, limit, steps=CHECKS):
         return "with curl" if WEB[2] in out else "without curl"
 
     def shutdown():
-        t = time.time()
+        t, halt = time.time(), int(os.environ.get("HALT") or build.get("halt", 30))
         run(vm.ctl + ["shutdown"], 15, log=vm.log)
         while vm.running():
-            if time.time() - t > build.get("halt", 30):
-                raise Failed("the VMM still runs %d s after the guest was told to halt" % build.get("halt", 30))
+            if time.time() - t > halt:
+                raise Failed("the VMM still runs %d s after the guest was told to halt" % halt)
             time.sleep(0.1)
         times["shutdown"] = round(time.time() - t, 2)
 
