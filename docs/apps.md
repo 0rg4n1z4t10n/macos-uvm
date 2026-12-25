@@ -108,7 +108,7 @@ One Intel Mac at a time, one VM at a time, in sessions of up to 45 minutes (`lay
 1. Done in sessions 1 and 2: the list of recovery's commands and libraries, and the layers and tests above.
 2. Session 3: the fixes above work, Homebrew installs a package, and the gems of CocoaPods and fastlane compile.
 3. Session 3: programs that do ask work with Apple's certificate services (`trustd`, `securityd`) as a layer. In session 2 the VM stopped answering when Apple's launchd took over, so this wasn't tested; the base had no launchd job for our own agent, which is the likely cause. It has one now, and the layer is the control channel stream's recipe `runner`, whose switch to launchd works on a Mac by its own sessions.
-4. Session 4: the rest of this list.
+4. The browsers, if session 3 has time left, and in session 4 the rest of this list.
 5. Playwright's browsers, Firefox, Chrome, VS Code's command line and Zed start on the empty stand-ins, and MacPorts installs a package.
 6. Apple's Command Line Tools from the Mac compile Swift in the VM.
 7. `uvm build` with the published PKG makes the same Node layer, and what a program that uses the processor's `vmcall` instruction does to the VM.

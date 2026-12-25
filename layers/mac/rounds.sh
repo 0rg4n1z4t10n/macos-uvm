@@ -10,7 +10,7 @@ uc() { sudo python3 "$B/uvmctl.py" --vsock "vm-$VM" "$@"; }
 # prepare [LAYER...]: the VMM, the base, the empty disks (disks.sh made them on Linux) and the LAYERs' downloads, once per Mac.
 prepare() {
   local l
-  case " $* " in *" playwright "*|*" firefox "*|*" java "*) zig || return 1 ;; esac
+  case " $* " in *" playwright "*|*" firefox "*|*" chrome "*|*" vscode "*|*" zed "*|*" java "*) zig || return 1 ;; esac
   for l in "$@"; do [ -s "$l.img" ] || [ -e "fetched-$l" ] || { download "$l" > "log/fetch-$l.log" 2>&1 && : > "fetched-$l"; } & done
   if [ ! -s base/boot-uuid ]; then
     mkdir -p "$W/vmm/hostbase/build" && : > "$W/vmm/hostbase/build/no-sums"
