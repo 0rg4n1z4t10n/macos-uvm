@@ -1,4 +1,4 @@
-From 9cda3868cd58ced6a2c977c51871f3c6b633872b Mon Sep 17 00:00:00 2001
+From f92edc4fbb3114668102b1b46bba93ce9306a218 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 14:00:21 +0000
 Subject: [PATCH 3/3] from: recovery:10.8 to 10.15, from Apple's recovery
@@ -6,21 +6,21 @@ Subject: [PATCH 3/3] from: recovery:10.8 to 10.15, from Apple's recovery
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- README.md                                     |  7 +++--
+ README.md                                     |  7 ++--
  Sources/UVMCore/AppleRecovery.swift           |  2 +-
- Sources/UVMCore/Manifest.swift                |  9 ++++++
- Sources/UVMCore/RecoveryCatalog.swift         | 22 +++++++++-----
- Sources/UVMCore/RecoveryCatalogTable.swift    | 10 ++++++-
+ Sources/UVMCore/Manifest.swift                |  9 ++++
+ Sources/UVMCore/RecoveryCatalog.swift         | 22 ++++++----
+ Sources/UVMCore/RecoveryCatalogTable.swift    | 10 ++++-
  Sources/UVMCore/RecoveryFile.swift            |  2 +-
- Sources/uvm/RecoveryBase.swift                | 19 ++++++++----
+ Sources/uvm/RecoveryBase.swift                | 42 ++++++++++++-------
  Sources/uvm/RecoveryCommand.swift             |  2 +-
- Tests/UVMCoreTests/AppleUpdateTests.swift     |  6 +++-
- Tests/UVMCoreTests/RecoveryCatalogTests.swift | 29 ++++++++++++++-----
- Tests/UVMCoreTests/RecoveryFileTests.swift    |  7 ++---
- docs/releases/recovery-versions-draft.md      | 11 +++++--
+ Tests/UVMCoreTests/AppleUpdateTests.swift     |  6 ++-
+ Tests/UVMCoreTests/RecoveryCatalogTests.swift | 29 +++++++++----
+ Tests/UVMCoreTests/RecoveryFileTests.swift    |  7 ++--
+ docs/releases/recovery-versions-draft.md      | 11 +++--
  docs/uvm-direct-boot.md                       |  1 +
  scripts/package.sh                            |  2 +-
- 14 files changed, 93 insertions(+), 36 deletions(-)
+ 14 files changed, 106 insertions(+), 46 deletions(-)
 
 diff --git a/README.md b/README.md
 index 3971e46b..da964aa7 100644
@@ -169,7 +169,7 @@ index 232025b4..3ce39bef 100644
  
      public func add(_ entry: RecoveryCatalog.Entry) throws {
 diff --git a/Sources/uvm/RecoveryBase.swift b/Sources/uvm/RecoveryBase.swift
-index 62645bb8..f820718c 100644
+index 62645bb8..859c00f1 100644
 --- a/Sources/uvm/RecoveryBase.swift
 +++ b/Sources/uvm/RecoveryBase.swift
 @@ -180,11 +180,14 @@ enum RecoveryBase {
@@ -215,6 +215,37 @@ index 62645bb8..f820718c 100644
          let to = downloads.appendingPathComponent("\(sha).dmg")
          try? FileManager.default.removeItem(at: to)
          try FileManager.default.moveItem(at: dmg, to: to)
+@@ -483,17 +490,20 @@ enum RecoveryBase {
+         return dest
+     }
+ 
++    /// From SystemVersion.plist on whichever of the image's volumes has it (from 11 on there are two).
+     private static func systemVersion(of dmg: URL) throws -> (String?, String?) {
+-        let mount = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-bs-\(getpid())")
+-        try FileManager.default.createDirectory(at: mount, withIntermediateDirectories: true)
+-        defer { try? FileManager.default.removeItem(at: mount) }
+-        try HostTool.run(["/usr/bin/hdiutil", "attach", "-readonly", "-nobrowse", "-noverify",
+-                          "-mountpoint", mount.path, dmg.path])
+-        defer { _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true) }
+-        let plist = mount.appendingPathComponent("System/Library/CoreServices/SystemVersion.plist")
+-        let data = try Data(contentsOf: plist)
+-        let dict = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+-        return (dict?["ProductVersion"] as? String, dict?["ProductBuildVersion"] as? String)
++        let root = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-bs-\(getpid())-\(UUID().uuidString.prefix(8))")
++        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
++        defer { try? FileManager.default.removeItem(at: root) }
++        try HostTool.run(["/usr/bin/hdiutil", "attach", "-readonly", "-nobrowse", "-noverify", "-mountroot", root.path, dmg.path])
++        let volumes = ((try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []).map { root.appendingPathComponent($0) }
++        defer { for volume in volumes { _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", volume.path], quiet: true) } }
++        for volume in volumes {
++            guard let data = try? Data(contentsOf: volume.appendingPathComponent("System/Library/CoreServices/SystemVersion.plist")),
++                  let dict = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else { continue }
++            return (dict["ProductVersion"] as? String, dict["ProductBuildVersion"] as? String)
++        }
++        throw UVMError.notFound("SystemVersion.plist in \(dmg.lastPathComponent)")
+     }
+     #endif
+ }
 diff --git a/Sources/uvm/RecoveryCommand.swift b/Sources/uvm/RecoveryCommand.swift
 index ddc455ff..f7aeee98 100644
 --- a/Sources/uvm/RecoveryCommand.swift

@@ -1,7 +1,9 @@
 # `from: recovery` with a macOS version
 
 What `uvm` needs so that a manifest can name any macOS from 10.8 to 26 as its base on an Intel Mac. Read against `claude/uvm-from-host-nnsngh`
-(c0bee0e4) and `claude/project-thread-zzi2w0` (2d7ad5d3) on 2026-12-25. A proposal: nothing of it is in `uvm` yet.
+(c0bee0e4) and `claude/project-thread-zzi2w0` (2d7ad5d3) on 2026-12-25. This was the proposal. All three steps are written as patches now:
+`compat/uvm-patches/` for `uvm` (0001 versions and builds, 0002 `uvm recovery add` and `ls`, 0003 10.8 to 10.15) and `compat/uvm-vmm-patches/` for `vmm/`
+(bases from HFS+ images, and `uvm-start` for 10.x). `compat/ci/uvm-check.sh` tests them on a Mac.
 
 ## In short
 
