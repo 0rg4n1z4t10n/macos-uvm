@@ -45,6 +45,36 @@ driver_start(enum irq_mode mode)
 	vio_write(dev, VTCFG_R_STATUS, 1, 7);
 }
 
+/* macOS 14.0's driver reads the device's registers from 24, as with MSI-X, without having that on. */
+static void
+test_registers(void)
+{
+	static const int at[] = { VTCFG_R_CFG1, VTCFG_R_CFG0, VTCFG_R_CFG1 };
+	uint8_t c[60];
+	uint32_t sectors, block;
+
+	for (int i = 0; i < 3; i++) {
+		vio_write(dev, VTCFG_R_STATUS, 1, 0);
+		vm_irq_mode(dev, IRQ_MSI);
+		for (int n = 0; n < 60; n++)
+			c[n] = (uint8_t)vio_read(dev, at[i] + n, 1);
+		memcpy(&sectors, c, 4);
+		memcpy(&block, c + 20, 4);
+		CHECK(sectors == SECTORS && block == 512);
+	}
+	vio_write(dev, VTCFG_R_STATUS, 1, 0);
+	CHECK(vio_read(dev, VTCFG_R_CFG1 + 20, 4) == 512);
+	vio_write(dev, VTCFG_R_STATUS, 1, 0);
+	CHECK(vio_read(dev, VTCFG_R_CFG0, 4) == SECTORS && vio_read(dev, VTCFG_R_CFG1, 4) == 0);
+	vio_write(dev, VTCFG_R_STATUS, 1, 0);
+	CHECK(vio_read(dev, VTCFG_R_CFG0 + 20, 4) == 512);
+	vio_write(dev, VTCFG_R_STATUS, 1, 0);
+	vio_write(dev, VTCFG_R_QVEC, 2, 0);
+	CHECK(vio_read(dev, VTCFG_R_QVEC, 2) == 0 && vio_read(dev, VTCFG_R_CFG1 + 20, 4) == 512);
+	vio_write(dev, VTCFG_R_STATUS, 1, 0);
+	CHECK(vio_read(dev, VTCFG_R_CFG0, 4) == SECTORS);
+}
+
 static struct req *
 new_req(uint32_t max)
 {
@@ -397,6 +427,7 @@ main(void)
 	RUN(test_blockif());
 	dev = vm_add_device(test_pci_de_vblk, image);
 	CHECK(dev != NULL && vio_read(dev, VTCFG_R_CFG0, 4) == SECTORS);
+	RUN(test_registers());
 	RUN(test_small_requests(IRQ_MSI));
 	RUN(test_small_requests(IRQ_INTX));
 	RUN(test_small_requests(IRQ_MSIX));

@@ -330,6 +330,7 @@ struct vqueue_info;
 #define	VIRTIO_USE_MSIX		0x01
 #define	VIRTIO_EVENT_IDX	0x02	/* use the event-index values */
 #define	VIRTIO_BROKED		0x08	/* ??? */
+#define	VIRTIO_CFG_AT_20	0x10	/* drivers may read the 4 bytes at 24 first, vi_config_at() */
 
 struct virtio_softc {
 	struct virtio_consts *vs_vc; /* constants (see below) */
@@ -342,6 +343,9 @@ struct virtio_softc {
 	uint8_t vs_status; /* value from last status write */
 	uint8_t vs_isr; /* ISR flags, if not MSI-X */
 	uint16_t vs_msix_cfg_idx; /* MSI-X vector for config event */
+	uint8_t vs_cfg_at; /* where this driver looks for the device's own registers, 0: not known yet */
+	uint16_t vs_logged;
+	uint8_t vs_cfg_read; /* the driver has used them since the last reset */
 };
 
 #define	VS_LOCK(vs) \
