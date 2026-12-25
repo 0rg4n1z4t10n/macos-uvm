@@ -268,5 +268,29 @@ if [ -n "$node" ]; then
   check "--code-signing-checks: Apple's programs run, the developer-signed Node is refused without Apple's services (exit $nst)" '[ $st = 0 ] && [ "$ls" = apple-ok ] && [ $nst != 0 ] && ! grep -q "^node v" <<< "$out"'
   uvm stop cs; uvm rm cs
 fi
+hd=$(mktemp -d)
+cp -R "$here/examples/recovery/." "$hd/"
+sed -i '' 's/^from: recovery$/from: host/' "$hd/uvm.yaml"
+echo "$(date -u +%H:%M:%S) step: uvm build of from: host"
+t0=$(python3 -c 'import time; print(time.time())')
+uvm build -t local/host-test "$hd" 2>&1 | stamp; st=${PIPESTATUS[0]}
+check "from: host: build ($(t "$t0") s)" '[ $st = 0 ]'
+out=$(uvm push --dry-run local/host-test 2>&1); st=$?
+check "from: host: push --dry-run lists only the image's own disk" '[ $st = 0 ] && grep -q "uvmdata" <<< "$out" && ! grep -qiE "disk\.(img|map)|boot\.kc" <<< "$out"'
+HIMG=local/host-test
+if [ "$PUSH" = 1 ]; then
+  t0=$(python3 -c 'import time; print(time.time())')
+  uvm push local/host-test "$REF-host" 2>&1 | tee host-push.log; st=${PIPESTATUS[0]}
+  check "from: host: push to $REF-host ($(t "$t0") s)" '[ $st = 0 ]'
+  uvm rmi local/host-test
+  t0=$(python3 -c 'import time; print(time.time())')
+  uvm pull "$REF-host"; st=$?
+  check "from: host: pull ($(t "$t0") s)" '[ $st = 0 ]'
+  HIMG=$REF-host
+fi
+out=$(uvm run --rm --timing "$HIMG" -- /Volumes/uvmdata/bin/hello.sh 7 2>&1); st=$?
+echo "$out"
+check "from: host: run COMMAND: exit code 7 and output come back" '[ $st = 7 ] && grep -q "hello from macOS" <<< "$out"'
+uvm rmi "$HIMG" > /dev/null 2>&1; rm -rf "$hd"
 uvm ls
 exit $fail
