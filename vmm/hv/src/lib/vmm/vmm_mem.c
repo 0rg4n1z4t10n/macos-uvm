@@ -69,7 +69,7 @@ static struct ram {
 static int nrams;
 static atomic_bool running;
 static atomic_uint made, plain;
-static atomic_int resting;	/* so many blocks don't ask for a 2 MB page: the host has none, and looking takes long */
+static atomic_bool none_left;	/* The host has no 2 MB page any more. To look for one takes it most of a second. */
 static atomic_ullong spent;
 static FILE *listing;
 static uint64_t *ahead;
@@ -172,7 +172,7 @@ make_block(struct ram *r, size_t n)
 				xhyve_abort("no memory\n");
 			memcpy(kept, hva, LARGE_PAGE);
 		}
-	for (int large = atomic_fetch_sub(&resting, 1) <= 0; ; large = 0) {
+	for (int large = !atomic_load(&none_left); ; large = 0) {
 		kern_return_t got = KERN_SUCCESS;
 		hv_return_t mapped = HV_SUCCESS;
 		uint64_t began = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
@@ -189,15 +189,13 @@ make_block(struct ram *r, size_t n)
 			unsigned all = atomic_fetch_add(large ? &made : &plain, 1) + 1;
 			unsigned long long ns = atomic_fetch_add(&spent, clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - began);
 
-			if (large)
-				atomic_store(&resting, 0);
 			if (all % 128 == 0)
 				fprintf(stderr, "uvm-vmm: %u blocks of memory %s, %llu ms\n", all, large ? "made" : "in small pages", ns / 1000000);
 			break;
 		}
 		if (!large)
 			xhyve_abort("hv_vm_map of guest memory failed: 0x%x\n", (unsigned)mapped);
-		if (atomic_exchange(&resting, 32) <= 0)
+		if (!atomic_exchange(&none_left, true))
 			fprintf(stderr, "uvm-vmm: no 2 MB page after %u (%d, 0x%x; %llu ms), plain memory instead\n", atomic_load(&made), got, (unsigned)mapped,
 			    (unsigned long long)(clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - began) / 1000000);
 	}
