@@ -1,0 +1,50 @@
+#!/bin/bash
+# cc, c++, clang ... on zig's own copy of clang, with the C library's headers and stubs that zig brings, so neither Xcode nor
+# Apple's SDK is needed. Knows no frameworks but those in ../lib. The folder's links name the language and the tool.
+me=${0##*/} self=$0
+while [ -L "$self" ]; do l=$(readlink "$self"); case $l in /*) self=$l ;; *) self=${self%/*}/$l ;; esac; done
+root=$(cd "${self%/*}/.." && pwd)
+zig=$root/zig/zig
+export ZIG_GLOBAL_CACHE_DIR=${ZIG_GLOBAL_CACHE_DIR:-${UVM_STATE:-/Volumes/uvmwork}/zig} ZIG_LOCAL_CACHE_DIR=${ZIG_LOCAL_CACHE_DIR:-${UVM_STATE:-/Volumes/uvmwork}/zig/local}
+if [ ! -d "$ZIG_GLOBAL_CACHE_DIR" ] && [ -d "$root/seed" ]; then
+  mkdir -p "$ZIG_GLOBAL_CACHE_DIR" && cp -R "$root/seed/." "$ZIG_GLOBAL_CACHE_DIR/"
+fi
+case $me in
+  ar|ranlib) exec "$zig" "$me" "$@" ;;
+  *++*) lang=c++ ;;
+  *) lang=cc ;;
+esac
+cpu=${UVM_CC_ARCH:-$(uname -m)} min=${MACOSX_DEPLOYMENT_TARGET:-13.0} args=() frameworks=() stubs=() link=1
+while [ $# -gt 0 ]; do
+  case $1 in
+    -arch) cpu=$2; shift ;;
+    -mmacosx-version-min=*|-mmacos-version-min=*) min=${1#*=} ;;
+    -isysroot|--sysroot|-syslibroot) shift ;;
+    --sysroot=*|-Wl,-syslibroot,*) ;;
+    -target|--target) case $2 in arm64*|aarch64*) cpu=arm64 ;; *) cpu=x86_64 ;; esac; shift ;;
+    --target=arm64*|--target=aarch64*) cpu=arm64 ;;
+    --target=*) cpu=x86_64 ;;
+    -Wl,-exported_symbols_list*|-Wl,-exported_symbol,*|-Wl,-unexported_symbol*|-Wl,-no_warn_duplicate_libraries|-Wl,-ld_classic|-Wl,-no_compact_unwind|-Wl,-reproducible|-Wl,-no_uuid|-Wl,-random_uuid|-Wl,-object_path_lto*) ;;
+    -Wl,-exported_symbols_list) shift ;;
+    -lgcc_s*|-lcompiler_rt) ;;
+    -framework|-weak_framework|-Wl,-framework) frameworks+=("${2#-Wl,}"); shift ;;
+    -Wl,-framework,*) frameworks+=("${1##*,}") ;;
+    -lresolv|-lobjc|-lz|-lbsm|-lcurses|-lncurses|-lxml2|-lsqlite3|-lexpat|-lbz2|-lpam|-lcurl|-licucore|-ledit)
+      if [ -f "$root/lib/lib${1#-l}.tbd" ]; then stubs+=("$1"); else args+=("$1"); fi ;;
+    -c|-S|-E|-M|-MM|--version|-v|-dumpmachine|-print-*|--print-*) link=0; args+=("$1") ;;
+    *) args+=("$1") ;;
+  esac
+  shift
+done
+[ "$cpu" = arm64 ] && cpu=aarch64
+case $min in 1?|1?.*|2?|2?.*) ;; *) min=13.0 ;; esac
+if [ $link = 1 ]; then
+  args+=("-L$root/lib")
+  # The stubs name a library and none of its functions, so what it has to supply is looked up when the program starts.
+  if [ $((${#frameworks[@]} + ${#stubs[@]})) -gt 0 ]; then
+    args+=("-F$root/lib" -Wl,-undefined,dynamic_lookup)
+    for f in ${frameworks[@]+"${frameworks[@]}"}; do args+=("-Wl,-needed_framework,$f"); done
+    for f in ${stubs[@]+"${stubs[@]}"}; do args+=("$f"); done
+  fi
+fi
+exec "$zig" "$lang" -target "$cpu-macos.$min" "${args[@]}"

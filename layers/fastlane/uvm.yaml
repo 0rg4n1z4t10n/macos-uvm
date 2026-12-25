@@ -1,0 +1,11 @@
+# fastlane with a Ruby of its own. First: layers/tools/fetch.sh fastlane
+from: recovery
+disk: 1GiB
+layer: { name: fastlane, path: [bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - copy: { src: ../cc/bin, dst: cc-bin }
+  - copy: { src: ../cc/stubs.sh, dst: stubs.sh }
+  - copy: { src: ../cc/install.sh, dst: cc-install.sh }
+  - script: ../tools/gems.sh
+    args: [fastlane, fastlane]

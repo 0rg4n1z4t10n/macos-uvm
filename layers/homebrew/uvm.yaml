@@ -1,0 +1,8 @@
+# Homebrew with its own Ruby. In the VM run homebrew-setup once before the first brew. Needs the git layer for taps. First: layers/tools/fetch.sh homebrew
+from: recovery
+disk: 512MiB
+layer: { name: homebrew, path: [bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - copy: { src: ./setup.sh, dst: setup.sh }
+  - script: ./install.sh

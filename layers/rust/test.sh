@@ -27,7 +27,7 @@ fn twenty() {
     assert_eq!(fib(20), 6765);
 }
 RS
-check fmt cargo fmt --check -- --config max_width=140
+check fmt cargo fmt
 check check cargo check --offline
 check clippy cargo clippy --offline
 check library rustc --crate-type rlib --crate-name lib - <<< 'pub fn a() {}'

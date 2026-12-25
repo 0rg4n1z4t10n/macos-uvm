@@ -25,17 +25,18 @@ jobs:
         run: |
           lock=$(sed -n 's/^lock: *//p' layers/ci/request)
           [ -z "$lock" ] || python3 layers/tools/lock.py layers $lock || true
-          list=$(for t in $(sed -n 's/^analyze: *//p' layers/ci/request); do [ -f "layers/$t/sources.txt" ] && echo "$t"; done)
+          list=$(for t in $(sed -n 's/^analyze: *//p' layers/ci/request); do [ -f "layers/$t/sources.txt" ] || [ -f "layers/$t/sources.lock" ] && echo "$t"; done)
           echo "tools=$(printf '%s\n' $list | jq -Rsc 'split("\n") | map(select(. != ""))')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: sources
-          path: layers/*/sources.txt
+          path: layers/*/sources.*
   tool:
     needs: plan
     if: needs.plan.outputs.tools != '[]'
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         tool: ${{ fromJSON(needs.plan.outputs.tools) }}
     runs-on: ubuntu-latest

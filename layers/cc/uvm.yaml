@@ -1,0 +1,11 @@
+# A C and C++ compiler that needs none of Apple's files: zig's copy of clang with its own headers. Enough for command-line programs, cgo,
+# Rust, Ruby gems and CMake projects; not for programs that include headers of Apple's frameworks (use the clt or Xcode layer for those).
+# First: layers/tools/fetch.sh cc
+from: recovery
+disk: 1GiB
+layer: { name: cc, path: [bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - copy: { src: ./bin, dst: bin }
+  - copy: { src: ./stubs.sh, dst: stubs.sh }
+  - script: ./install.sh

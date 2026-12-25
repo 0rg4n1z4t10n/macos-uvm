@@ -6,20 +6,38 @@ set -uo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 tool=$1; mkdir -p "$2"; out=$(cd "$2" && pwd)
 export UVM_LAYERS_CACHE=${RUNNER_TEMP:-/tmp}/layers
-for arch in x86_64 arm64; do
+if [ "$tool" = basics ]; then
+  pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang
+  ZIG=${RUNNER_TEMP:-/tmp}/zig/ziglang/zig "$here/basics/build.sh" "$out/built"
+  for arch in x86_64 arm64; do python3 -I "$here/tools/analyze.py" --json "$out/$tool-$arch.json" "$here/base/24H241" "$out/built/$arch" "$tool $arch"; done
+  tar -C "$out/built" -czf "$out/basics.tar.gz" x86_64 arm64; rm -rf "$out/built/x86_64" "$out/built/arm64"
+fi
+[ -f "$here/$tool/sources.txt" ] && for arch in x86_64 arm64; do
   grep -qE "^($arch|universal) " "$here/$tool/sources.txt" || { echo "== $tool $arch: the maker has no build"; continue; }
   "$here/tools/fetch.sh" "$tool" "$arch" || continue
   layer=${RUNNER_TEMP:-/tmp}/layer/$tool-$arch
   rm -rf "$layer"; mkdir -p "$layer"
   mv "$here/$tool/files" "$layer/files"
+  # The recipe's own copy steps, but for the downloads. Scripts that run the tool itself only work in the VM.
+  [ "$tool" = cc ] && cp -r "$here/cc/bin" "$here/cc/stubs.sh" "$layer/"
+  [ -f "$here/$tool/setup.sh" ] && cp "$here/$tool/setup.sh" "$layer/"
   if [ -f "$here/$tool/install.sh" ]; then
     (cd "$layer" && UVM_DATA=$layer bash "$here/$tool/install.sh") || echo "INSTALL FAILED: $tool $arch"
   fi
+  if ls "$layer"/files/*.gem > /dev/null 2>&1; then
+    for g in "$layer"/files/*.gem; do n=$layer/gems/$(basename "$g" .gem); mkdir -p "$n"; tar -xOf "$g" data.tar.gz | tar -xz -C "$n"; done
+    rm -rf "$layer/files"
+  fi
   python3 -I "$here/tools/analyze.py" --json "$out/$tool-$arch.json" "$here/base/24H241" "$layer" "$tool $arch"
+  [ -f "$here/$tool/inspect.sh" ] && [ "$arch" = x86_64 ] && bash "$here/$tool/inspect.sh" "$layer"
   (cd "$layer" && find . -maxdepth 2 | sort | head -60) > "$out/$tool-$arch.files"
 done
 if [ -f "$here/$tool/test.sh" ]; then
   echo "== $tool: test script with this runner's own programs"
+  case $tool in
+    python) pip install -q uv ;;
+    cocoapods|fastlane) sudo gem install --no-document "$tool" > /dev/null ;;
+  esac
   LIMIT=300 timeout 900 bash "$here/$tool/test.sh"
 fi
 exit 0

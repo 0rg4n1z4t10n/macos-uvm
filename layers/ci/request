@@ -1,2 +1,2 @@
-lock: go java python git cmake ruby homebrew
-analyze: node go rust java python git cmake
+lock: go java python git cc basics cmake ruby cocoapods fastlane homebrew
+analyze: java python rust cc basics ruby cocoapods fastlane homebrew
