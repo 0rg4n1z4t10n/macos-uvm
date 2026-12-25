@@ -45,14 +45,16 @@ Shared folders: `-v HOST_DIR:GUEST_DIR[:ro]` is the live folder, to read and wri
 unless `:ro` is there. With `-v HOST_DIR[:TAG][:ro]` it is at
 `/Volumes/My Shared Files/TAG` (`/Volumes/TAG` on Intel). On Intel seven per VM.
 
-Ports (Intel for now): `-p 8080:80` publishes the guest's TCP port 80 at the Mac's
+Ports: `-p 8080:80` publishes the guest's TCP port 80 at the Mac's
 127.0.0.1:8080, without a network card or `sudo`. Unlike docker's it is not on every
 network interface unless you write `-p 0.0.0.0:8080:80`. `-p 80` takes any free port;
-`uvm port NAME` and `uvm ps` say which. No UDP.
+`uvm port NAME` and `uvm ps` say which. No UDP. On Apple silicon the image needs an
+agent of this version: build older images again.
 
 `ports:` and `volumes:` in uvm.yaml, written the same way, are what `uvm run` uses for
-the image without being asked. They stay with the image on the Mac that built it:
-an image from a registry never opens a port or shares a folder by itself.
+the image without being asked. They stay with the image on the Mac that built it
+and never go to a registry: an image that you pull opens no port and shares no folder
+unless you say so with `-p` and `-v`. `uvm build` says so when a uvm.yaml has them.
 
 ## Build images
 

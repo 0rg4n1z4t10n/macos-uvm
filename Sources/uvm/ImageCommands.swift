@@ -222,6 +222,9 @@ struct Build: AsyncParsableCommand {
         var manifest = try BuildManifest.load(from: manifestURL)
         if file != nil, context != "." { manifest.baseDirectory = dir }
         let target = try ImageReference(parsing: tag)
+        if !manifest.run.isEmpty {
+            Console.info("ports and volumes of \(manifestURL.lastPathComponent) are for \(target) on this Mac only; they are never pushed")
+        }
         if case .recovery = manifest.source {
             let builder = await RecoveryBuilder(store: store, manifest: manifest, log: { Console.info($0) })
             await MainActor.run { builder.useCache = !noCache }

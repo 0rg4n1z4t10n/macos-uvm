@@ -150,8 +150,9 @@ uvm stop dev && uvm rm dev
 
 - `-v HOST_DIR:GUEST_DIR[:ro]` shares a directory with virtio-fs, mounted by uvm through the agent (`mount_virtiofs`) before
   the command runs. `-v HOST_DIR:TAG[:ro]` leaves it at `/Volumes/My Shared Files/TAG` (`/Volumes/TAG` on uvm-vmm).
-- `-p [IP:][HOST_PORT:]GUEST_PORT` publishes a TCP port, on 127.0.0.1 unless an IP is given (docker: every interface). uvm-vmm
-  only so far: it listens on the host and the agent connects in the guest. `uvm port`, and PORTS in `uvm ps`.
+- `-p [IP:][HOST_PORT:]GUEST_PORT` publishes a TCP port, on 127.0.0.1 unless an IP is given (docker: every interface). Something
+  listens on the host (uvm-vmm itself; on Apple silicon `PortPublisher` in the process that runs the VM) and turns each connection
+  into one to the agent, whose `connect` reaches the port in the guest: no network card, no address to look up. `uvm port`, and PORTS in `uvm ps`.
 - `--rm` deletes the instance on every exit path. SIGINT/SIGTERM stop the guest gracefully, force after 30 s
   (`--stop-timeout`), clean up, and exit 130/143.
 - Exit codes: 0 ok, 1 general, 2 usage, 3 not found, 4 name in use, 75 VM limit.

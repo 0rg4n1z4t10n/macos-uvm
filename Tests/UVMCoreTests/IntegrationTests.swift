@@ -19,6 +19,24 @@ final class AgentProcess {
         for _ in 0..<50 where !FileManager.default.fileExists(atPath: socketPath) { usleep(100_000) }
     }
 
+    /// uvm's own agent, built by swift build.
+    static func uvmAgent() throws -> AgentProcess {
+        let here = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
+        let candidates = [here, here.deletingLastPathComponent(), here.deletingLastPathComponent().deletingLastPathComponent(),
+                          here.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()]
+            .map { $0.appendingPathComponent("uvm-agent") }
+        guard let executable = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
+            throw XCTSkip("uvm-agent not built (run swift build first)")
+        }
+        return try AgentProcess(executable: executable) { ["--unix", $0] }
+    }
+
+    /// The recovery base's agent (vmm/guest/agent.c, `make build/agent-linux`), named by UVM_GUEST_AGENT.
+    static func guestAgent() throws -> AgentProcess {
+        guard let path = ProcessInfo.processInfo.environment["UVM_GUEST_AGENT"] else { throw XCTSkip("UVM_GUEST_AGENT not set") }
+        return try AgentProcess(executable: URL(fileURLWithPath: path)) { ["agent", "--unix", $0, "--no-vsock"] }
+    }
+
     func stop() {
         process.terminate()
         process.waitUntilExit()
@@ -159,21 +177,11 @@ struct AgentContract {
     }
 }
 
-/// uvm's own agent, built by swift build.
 final class AgentIntegrationTests: XCTestCase {
     var agent: AgentProcess!
     var contract: AgentContract { AgentContract(agent: agent) }
 
-    override func setUpWithError() throws {
-        let here = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
-        let candidates = [here, here.deletingLastPathComponent(), here.deletingLastPathComponent().deletingLastPathComponent(),
-                          here.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()]
-            .map { $0.appendingPathComponent("uvm-agent") }
-        guard let executable = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
-            throw XCTSkip("uvm-agent not built (run swift build first)")
-        }
-        agent = try AgentProcess(executable: executable) { ["--unix", $0] }
-    }
+    override func setUpWithError() throws { agent = try AgentProcess.uvmAgent() }
 
     override func tearDown() { agent?.stop() }
 
@@ -188,17 +196,11 @@ final class AgentIntegrationTests: XCTestCase {
     func testFolderRoundTrip() throws { try contract.folderRoundTrip() }
 }
 
-/// The recovery base's agent (vmm/guest/agent.c, `make build/agent-linux`), named by UVM_GUEST_AGENT.
 final class GuestAgentIntegrationTests: XCTestCase {
     var agent: AgentProcess!
     var contract: AgentContract { AgentContract(agent: agent) }
 
-    override func setUpWithError() throws {
-        guard let path = ProcessInfo.processInfo.environment["UVM_GUEST_AGENT"] else {
-            throw XCTSkip("UVM_GUEST_AGENT not set")
-        }
-        agent = try AgentProcess(executable: URL(fileURLWithPath: path)) { ["agent", "--unix", $0, "--no-vsock"] }
-    }
+    override func setUpWithError() throws { agent = try AgentProcess.guestAgent() }
 
     override func tearDown() { agent?.stop() }
 
