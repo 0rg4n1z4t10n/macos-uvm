@@ -12,6 +12,7 @@
  * kept for a file that isn't open. If the host moves one, the guest gets ENOENT or ESTALE and looks again.
  */
 
+#include <ctype.h>
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -392,7 +393,7 @@ place_bucket(struct fuse_server *fs, const struct node *dir, const char *name)
 	uint64_t h = dir->id;
 
 	for (; *name != '\0'; name++)
-		h = (h ^ (uint8_t)*name) * 0x100000001b3ull;
+		h = (h ^ (uint8_t)tolower((uint8_t)*name)) * 0x100000001b3ull;
 	return (&fs->by_place[h % BUCKETS]);
 }
 
@@ -444,7 +445,7 @@ keep_no_more(struct fuse_server *fs, struct node *n)
 static bool
 keep(struct fuse_server *fs, struct node *n, int fd)
 {
-	if (fs->auto_inval || n->type != S_IFREG || !n->found || n->kept >= 0)
+	if (fs->auto_inval || n->type != S_IFREG || !n->found || n->kept >= 0 || (fcntl(fd, F_GETFL) & O_ACCMODE) == O_WRONLY)
 		return (false);
 	n->kept = fd;
 	TAILQ_INSERT_TAIL(&fs->by_age, n, by_age);
@@ -2131,10 +2132,12 @@ again:
 
 /* The file that the guest knows by a path, NULL if it knows none */
 static struct node *
-known_by(struct fuse_server *fs, const char *path)
+known_by(struct fuse_server *fs, const char *path, void (*tell)(void *, const char *), void *arg)
 {
+	char buf[PATH_MAX + 1];
+	const char *known;
 	struct node *n = fs->root;
-	struct place *p;
+	struct place *p, *alike;
 	char name[NAME_SIZE];
 
 	for (size_t len; *path != '\0'; path += len + (path[len] == '/')) {
@@ -2143,10 +2146,16 @@ known_by(struct fuse_server *fs, const char *path)
 			return (NULL);
 		memcpy(name, path, len);
 		name[len] = '\0';
+		alike = NULL;
 		LIST_FOREACH(p, place_bucket(fs, n, name), next)
-			if (p->dir == n && strcmp(p->name, name) == 0)
-				break;
-		if (p == NULL)
+			if (p->dir == n && strcasecmp(p->name, name) == 0) {
+				if (tell != NULL && path[len] == '\0' && dir_path(fs, n, p->name, buf, sizeof(buf), &known) == 0)
+					tell(arg, known);
+				alike = p;
+				if (strcmp(p->name, name) == 0 && (tell == NULL || path[len] != '\0'))
+					break;
+			}
+		if (p == NULL && (tell == NULL || (p = alike) == NULL))
 			return (NULL);
 		n = p->node;
 	}
@@ -2169,6 +2178,14 @@ fuse_server_let_go(struct fuse_server *fs)
 	return (more);
 }
 
+void
+fuse_server_alike(struct fuse_server *fs, const char *path, void (*tell)(void *, const char *), void *arg)
+{
+	pthread_mutex_lock(&fs->lock);
+	known_by(fs, path, tell, arg);
+	pthread_mutex_unlock(&fs->lock);
+}
+
 enum fuse_stale
 fuse_server_stale(struct fuse_server *fs, const char *path)
 {
@@ -2178,7 +2195,7 @@ fuse_server_stale(struct fuse_server *fs, const char *path)
 	bool there = fstatat(fs->top, path, &st, AT_SYMLINK_NOFOLLOW) == 0;
 
 	pthread_mutex_lock(&fs->lock);
-	if ((n = known_by(fs, path)) == NULL)
+	if ((n = known_by(fs, path, NULL, NULL)) == NULL)
 		what = FUSE_STALE_NOTHING;
 	else if (there && st.st_dev == n->dev && st.st_ino == n->ino && (st.st_mode & S_IFMT) == n->type) {
 		if (n->type != S_IFREG)

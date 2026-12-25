@@ -279,7 +279,7 @@ teller(void *arg)
 	pthread_setname_np("folder changes");
 #endif
 	for (;;) {
-		struct paths batch, open = { 0 };
+		struct paths changed, batch = { 0 }, open = { 0 };
 
 		pthread_mutex_lock(&w->mtx);
 		w->telling = false;
@@ -297,12 +297,15 @@ teller(void *arg)
 				left = fuse_server_let_go(w->fs);
 		}
 		w->telling = true;
-		batch = w->changed;
+		changed = w->changed;
 		memset(&w->changed, 0, sizeof(w->changed));
 		pthread_mutex_unlock(&w->mtx);
 
-		if (batch.all)
+		if (changed.all)
 			fuse_server_known(w->fs, add_path, &batch);
+		only_once(&changed);
+		for (size_t i = 0; i < changed.count; i++)
+			fuse_server_alike(w->fs, changed.list[i], add_path, &batch);
 		only_once(&batch);
 		size_t names = 0;
 		double began = seconds();
@@ -327,8 +330,9 @@ teller(void *arg)
 			text_add(w, open.list[i]);
 		text_send(w);
 		if (trace != NULL && *trace != '\0' && *trace != '0')
-			fprintf(stderr, "uvm-vmm: fs changes: %zu paths, %zu names and %zu contents passed on in %.1f ms\r\n", batch.count, names,
+			fprintf(stderr, "uvm-vmm: fs changes: %zu paths, %zu names and %zu contents passed on in %.1f ms\r\n", changed.count, names,
 				open.count, (seconds() - began) * 1000);
+		paths_clear(&changed);
 		paths_clear(&batch);
 		paths_clear(&open);
 		left = true;
@@ -345,7 +349,7 @@ events(ConstFSEventStreamRef stream, void *arg, size_t n, void *paths, const FSE
 	const FSEventStreamEventId ids[])
 {
 	struct share_watch *w = arg;
-	size_t top = strlen(w->path);
+	size_t top = strcmp(w->path, "/") == 0 ? 0 : strlen(w->path);
 
 	(void)stream;
 	(void)ids;
