@@ -62,7 +62,7 @@ costs in time is one line of the next report. Nothing here changes a file of App
 | `SIP` | `off`: `lp-sip0` is 0xfff | System files, protected folders, kernel extensions and the debugger's limits are open to root. Nothing here was measured to need it, so it may become `on` without a cost | `on` |
 | `ROOT` | `disk`: one branch in the kernel is skipped | The kernel no longer stops for a root disk that Apple hasn't sealed | `memory`: the kernel stays as it is. It doesn't check a RAM disk either, so this doesn't prove what is on the base. A seal by Apple isn't possible for a disk that we write anew |
 | `NONCE_WAIT` | `off`: Image4's 10 ms wait is 0 | Nothing | `on` |
-| `STORAGE_WAIT` | `off`: the key store waits 2.1 s for a storage that this machine doesn't have | Nothing: keys that need that storage aren't there either way | `on` |
+| `STORAGE_WAIT` | `off`: the key store goes on after 2.5 s without a storage that this machine doesn't have | Nothing: keys that need that storage aren't there either way | `on` |
 
 Two things have no setting, because the VM doesn't start without them. Our own programs stand in the kernel's list of trusted code. And the calls for pointer-authentication keys go to our monitor. Code signing itself stays
 on: programs outside the list need a valid signature.
@@ -166,7 +166,7 @@ again with new values, so the ten waits stay.
 | The app's menus are read through accessibility and shown in the Mac's own menu bar. A chosen entry is pressed in the guest | Works for every app without a change to it. Hide, Hide Others and Show All act on the Mac's side, as for any app there. Keys still go to the guest as keys, so a shortcut does what the app does with it | Built into 0.0.16, not run |
 | `uvm-window` and `uvm-draw` may use accessibility in the guest (`com.apple.private.tcc.allow`) | The guest has nobody who could allow it in System Settings. Without it the answer is error -25211 | Built into 0.0.16, not run |
 | A guest window that others cover gets a picture of its own: visible parts are copied from the guest's screen, covered ones stay as last seen | All guest windows are drawn on one screen, so a covered window showed parts of the others, such as in Mission Control. Copying only happens while something covers it, plus four times a second as a reserve | Built into 0.0.16, not run |
-| The key store's driver waits 2.1 s for its storage and not for ever: one number in the kernel's memory. `STORAGE_WAIT=on` takes it back | The driver looks for a storage called `AppleNVMeEAN`, which only a real Mac has. Until it gives up, `containermanagerd` waits for it, and each app in a sandbox (Web Browser, Safari, Calculator) for that. Without any wait the store is ready too early, and process 1 then waits for ever in `AppleImage4`; process 1 is past that place about 0.1 s after the start | Not run |
+| The key store's driver finds nothing stored after 2.5 s, in place of waiting for ever: ten instructions in the kernel's memory. `STORAGE_WAIT=on` takes it back | The driver looks for a storage called `AppleNVMeEAN`, which only a real Mac has. Until then `containermanagerd` waits for it, and each app in a sandbox (Web Browser, Safari, Calculator) for that. With an answer at once the store is ready too early, and process 1 then waits for ever in `AppleImage4`. A time limit for the wait makes the driver panic ("Failed to find NVMeEAN service", seen under emulation) | Not run |
 
 ## Remote session
 

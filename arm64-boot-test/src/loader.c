@@ -103,15 +103,32 @@ static uint64_t code_of(const uint8_t *k, size_t klen, uint64_t fileoff, const c
     return 0;
 }
 
-/* The virtual platform's stand-in for the key store's storage waits for an AppleNVMeEAN without a limit, mov x1, #-1 before the call. Without that
- * device the key store never opens. */
-static void find_storage_wait(const uint8_t *k, size_t klen, uint64_t fileoff, uint64_t lo, boot_layout *out) {
-    uint64_t va, at = code_of(k, klen, fileoff, "__ZN24AppleVirtualPlatformXART3eanEv", 0xa0, &va);
-    for (uint64_t i = 0; at && i < 0xa0; i += 4)
-        if (rd32(k + at + i) == 0x92800001) {
-            out->storage_wait_va = va - lo + out->kc_va + i;
-            return;
-        }
+/* The key store's data is kept by a part of a real Mac's disk. The virtual platform's driver loads and saves it there, and waits for that part without a limit. Finds
+ * both functions and the kernel's sleep, which storage_answers_late() needs. */
+static void find_storage(const uint8_t *k, size_t klen, uint64_t fileoff, const char *entry, uint64_t lo, boot_layout *out) {
+    uint64_t *found = out->storage_va, va;
+    if (!strcmp(entry, "com.apple.kernel")) {
+        if (code_of(k, klen, fileoff, "_IOSleep", 4, &va)) found[2] = va - lo + out->kc_va;
+    } else if (!strcmp(entry, "com.apple.driver.AppleVirtualPlatform")) {
+        if (code_of(k, klen, fileoff, "__ZN24AppleVirtualPlatformXART4loadEv", 28, &va)) found[0] = va - lo + out->kc_va;
+        if (code_of(k, klen, fileoff, "__ZN24AppleVirtualPlatformXART4saveEv", 12, &va)) found[1] = va - lo + out->kc_va;
+    }
+}
+
+/* Makes the driver say "nothing stored" after MS milliseconds, and "saved" at once. If it says the first too early, process 1 stops in AppleImage4. */
+bool storage_answers_late(uint8_t *ram, const boot_layout *l, uint16_t ms) {
+    if (!l->storage_va[0] || !l->storage_va[1] || !l->storage_va[2]) return false;
+    const uint32_t load[] = {0xd503237f,                                                                 /* pacibsp */
+                             0xa9bf7bfd,                                                                 /* stp x29, x30, [sp, #-16]! */
+                             0x52800000 | (uint32_t)ms << 5,                                             /* mov w0, #ms */
+                             0x94000000 | ((uint32_t)((l->storage_va[2] - l->storage_va[0] - 12) >> 2) & 0x3ffffff), /* bl IOSleep */
+                             0x52800000,                                                                 /* mov w0, #0 */
+                             0xa8c17bfd,                                                                 /* ldp x29, x30, [sp], #16 */
+                             0xd65f0fff};                                                                /* retab */
+    const uint32_t save[] = {0xd503245f /* bti c */, 0x52800000, 0xd65f03c0 /* ret */};
+    memcpy(ram + (l->storage_va[0] - l->virt_base), load, sizeof load);
+    memcpy(ram + (l->storage_va[1] - l->virt_base), save, sizeof save);
+    return true;
 }
 
 /* At each start Image4 writes about ten settings, whether or not the store holds them, and polls every 10 ms for the end of each write. In its storageWrite
@@ -232,8 +249,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
             uint32_t s = rd32(k + off + 24);
             snprintf(out->kexts[out->nkexts].name, sizeof out->kexts[0].name, "%s", (const char *)k + off + s);
             if (!strcmp(out->kexts[out->nkexts].name, "com.apple.security.Image4") && !in->sites) find_nonce_sleep(k, klen, rd64(k + off + 16), lo, out);
-            if (!strcmp(out->kexts[out->nkexts].name, "com.apple.driver.AppleVirtualPlatform") && !in->sites)
-                find_storage_wait(k, klen, rd64(k + off + 16), lo, out);
+            if (!in->sites) find_storage(k, klen, rd64(k + off + 16), out->kexts[out->nkexts].name, lo, out);
             entry_range(k, klen, rd64(k + off + 16), slide, &out->kexts[out->nkexts].lo, &out->kexts[out->nkexts].hi);
             if (out->kexts[out->nkexts].hi) out->nkexts++;
         }
@@ -245,7 +261,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
         out->sleep_va = in->sleep_at ? out->kc_va + in->sleep_at : 0;
         out->root_check_va = in->root_check_at ? out->kc_va + in->root_check_at : 0;
         out->halt_va = in->halt_at ? out->kc_va + in->halt_at : 0;
-        out->storage_wait_va = in->storage_wait_at ? out->kc_va + in->storage_wait_at : 0;
+        for (int i = 0; i < 3; i++) out->storage_va[i] = in->storage_at[i] ? out->kc_va + in->storage_at[i] : 0;
         return 0;
     }
     find_root_check(k, klen, lo, out);

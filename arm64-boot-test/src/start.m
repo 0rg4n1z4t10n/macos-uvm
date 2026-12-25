@@ -34,7 +34,7 @@ static int usage(void) {
             "Changes for speed, each can be taken back; UVM_VMM_SECURE=1 takes back all of them:\n"
             "          KEYS=process (shared: one set of pointer-authentication keys for all programs), SIP=on (off), ROOT=memory (disk: the kernel's\n"
             "          check of the root disk is skipped), NONCE_WAIT=on (off),\n"
-            "          STORAGE_WAIT=on (off: the key store waits 2 s and not for ever for a storage that this machine doesn't have)\n"
+            "          STORAGE_WAIT=on (off: the key store goes on after 2.5 s without a storage that this machine doesn't have)\n"
             "Signals: TERM asks the guest to shut down, QUIT powers it off. Status: 0 powered off, 2 bad settings, 10 restarted, 11 the kernel\n"
             "panicked, 12 the VMM failed, 13 it couldn't start, 14 powered off by force\n");
     return VM_BAD_ARGUMENTS;

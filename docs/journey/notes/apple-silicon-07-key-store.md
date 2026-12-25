@@ -8,4 +8,6 @@
 - **Didn't help:** taking the promise of that storage out of the device tree.
 - **Half a cure:** with the wait skipped the key store gets ready at once, but then process 1 loops for ever in `AppleImage4`'s
   "ignition", early in the start. A key store that is ready too soon is as bad as one that never is.
-- **Being tried:** keep the wait but end it after 2.1 s, by one changed number in the loaded kernel. By then process 1 is long past that place.
+- **Second try, wrong too:** the wait kept, but with an end after a while. The driver then panics: "Failed to find NVMeEAN service" (25 December, 22:21 UTC, under emulation). It never
+  expects to go without.
+- **Being tried:** the driver's own "load" sleeps 2.5 s, then says that nothing is stored; its "save" says that all went well. By then process 1 is long past the place where it stopped.
