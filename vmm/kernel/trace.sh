@@ -77,6 +77,7 @@ as() {
       fips) env+="UVM_VMM_SELF_TESTS=0"$'\n' ;;
       nobox) env+="UVM_VMM_SANDBOX=0"$'\n' ;;
       blocks|large) env+="UVM_VMM_MEM=$part"$'\n' ;;
+      kept) env+="UVM_VMM_MEM=blocks"$'\n'"UVM_VMM_MEM_KEEPER=1"$'\n' ;;
       rest*) env+="UVM_VMM_MEM_REST=${part#rest}"$'\n' ;;
       made) env+="UVM_VMM_MEM_LIST=$PWD/blocks.list"$'\n' ;;
       own) env+="UVM_VMM_READY_HOW=own"$'\n' ;;
@@ -132,6 +133,12 @@ turns() {
 }
 # supply [MOST]: how many 2 MB pages the Mac can give now. It gets them back.
 supply() { [ -x hvmap ] || { clang -O2 -o hvmap "$T/hvmap.c" -framework Hypervisor && codesign -f -s - --entitlements "$T/hv.entitlements" hvmap; } || return; ./hvmap count "${1:-4096}" | tail -1 | tee -a log/rows.txt; }
+# keeper MB: a process that holds that much memory in 2 MB pages for the starts to come (kept in as()). keeper 0 ends it.
+keeper() {
+  sudo pkill -x uvm-mem; [ "$1" = 0 ] && return
+  sudo "$W/vmm/hv/build/uvm-mem" "$1" > "$main/log/keeper.txt" 2>&1 &
+  for _ in $(seq 100); do sleep 0.2; grep -q "ready\|no service" "$main/log/keeper.txt" && break; done; cat "$main/log/keeper.txt"
+}
 # A layer with this Mac's clang, linker and the SDK's C headers, for job. It stays on this Mac.
 tools_layer() {
   [ -f tools.dmg ] && return

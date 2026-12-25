@@ -1,6 +1,6 @@
-# On a Mac that has just started: how many 2 MB pages it can give (supply), starts in turns with them (fast), all of them taken from 0.5 s on (rest500), and today's defaults (new); then the fixed job.
+# On a Mac that has just started: how many 2 MB pages it can give (supply). A process that holds 3 GB of them for the VMs to come (kept), against today's defaults (new): starts in turns, then the fixed job.
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-supply
-TURN=d turns 3 fast new fast+rest500
-job fast+rest500 j4; job new j4; job fast j5; job fast+rest500 j5; job new j5; supply
-grep -H "2 MB page\|of memory made" "$main"/log/vmm-fast*.txt | sed 's/.*vmm-//'; cat log/rows.txt
+supply; keeper 3072
+TURN=d turns 3 new+kept new
+job new+kept j4; job new j4; job new+kept j5; job new j5; job new+kept j6; keeper 0; supply
+cat "$main/log/keeper.txt"; grep -H "2 MB page\|of memory\|keeper" "$main"/log/vmm-new+kept*.txt | sed 's/.*vmm-//'; cat log/rows.txt

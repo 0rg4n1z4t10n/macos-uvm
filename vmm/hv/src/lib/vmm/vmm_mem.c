@@ -51,6 +51,7 @@ void uvm_kvm_memory(void *object, size_t size);
 #else
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
+#include <xhyve/vmm/vmm_keeper.h>
 #endif
 
 /*
@@ -63,6 +64,7 @@ void uvm_kvm_memory(void *object, size_t size);
  * are made. If it is, two threads make them ahead of the guest, in that order, but for LOADED: loaders write there.
  * UVM_VMM_MEM_REST=MS: so long after the start, a thread makes all the others, from the top of each part of memory down, as the guest
  * uses them. The longer the host runs, the fewer 2 MB pages it has to give.
+ * UVM_VMM_MEM_KEEPER=1: the pages come from uvm-mem (keeper/), which took them earlier; this process looks for none itself.
  */
 static struct ram {
 	uint8_t *object;
@@ -75,6 +77,7 @@ static atomic_bool running;
 static atomic_uint made, plain;
 static atomic_bool none_left;	/* The host has no 2 MB page any more. To look for one takes it most of a second. */
 static atomic_ullong spent;
+static bool keeper;
 static FILE *listing;
 static uint64_t *ahead;
 static size_t nahead;
@@ -90,6 +93,7 @@ vmm_mem_init(void)
 		kind = MEM_BLOCKS;
 	else if (mem != NULL && strcmp(mem, "large") == 0)
 		kind = MEM_LARGE;
+	keeper = getenv("UVM_VMM_MEM_KEEPER") != NULL;
 	return (0);
 }
 
@@ -156,14 +160,14 @@ start_ahead(void)
 
 #ifndef __linux__
 static kern_return_t
-map_block(uint8_t *hva, uint64_t gpa, int large, hv_return_t *mapped)
+map_block(uint8_t *hva, uint64_t gpa, bool marked, hv_return_t *mapped)
 {
 	mach_vm_address_t second = 0;
 	mach_vm_size_t size = LARGE_PAGE;
 	mach_port_t entry = MACH_PORT_NULL;
 	kern_return_t kr = KERN_SUCCESS;
 
-	if (!large) {
+	if (!marked) {
 		*mapped = hv_vm_map(hva, gpa, LARGE_PAGE, EVERYTHING);
 		return KERN_SUCCESS;
 	}
@@ -180,6 +184,21 @@ map_block(uint8_t *hva, uint64_t gpa, int large, hv_return_t *mapped)
 	}
 	if (entry != MACH_PORT_NULL)
 		mach_port_deallocate(mach_task_self(), entry);
+	return kr;
+}
+
+/* A block from the keeper is another process's memory, so it doesn't look like a large page here. */
+static kern_return_t
+kept_block(uint8_t *hva)
+{
+	mach_vm_address_t at = (mach_vm_address_t)hva;
+	mach_port_t entry = vmm_keeper_block();
+	kern_return_t kr;
+
+	if (entry == MACH_PORT_NULL)
+		return KERN_FAILURE;
+	kr = mach_vm_map(mach_task_self(), &at, LARGE_PAGE, 0, VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE, entry, 0, FALSE, VM_PROT_DEFAULT, VM_PROT_ALL, VM_INHERIT_NONE);
+	mach_port_deallocate(mach_task_self(), entry);
 	return kr;
 }
 
@@ -203,14 +222,16 @@ make_block(struct ram *r, size_t n)
 		hv_return_t mapped = HV_SUCCESS;
 		uint64_t began = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
 
-		if (large)
+		if (large && keeper)
+			got = kept_block(hva);
+		else if (large)
 			got = mach_vm_allocate(mach_task_self(), &at, LARGE_PAGE, VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE | VM_FLAGS_SUPERPAGE_SIZE_2MB);
 		else if (mmap(hva, LARGE_PAGE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON | MAP_FIXED, -1, 0) != hva)
 			xhyve_abort("guest memory is gone\n");
 		if (got == KERN_SUCCESS && kept != NULL)
 			memcpy(hva, kept, LARGE_PAGE);
 		if (got == KERN_SUCCESS)
-			got = map_block(hva, r->gpa + r->first + n * LARGE_PAGE, large, &mapped);
+			got = map_block(hva, r->gpa + r->first + n * LARGE_PAGE, large && !keeper, &mapped);
 		if (got == KERN_SUCCESS && mapped == HV_SUCCESS) {
 			unsigned all = atomic_fetch_add(large ? &made : &plain, 1) + 1;
 			unsigned long long ns = atomic_fetch_add(&spent, clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - began);

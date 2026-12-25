@@ -6,12 +6,11 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include <Hypervisor/hv.h>
-#include <mach/mach_vm.h>
+#include <mach/mach.h>
 #undef __linux__
 #ifndef KERN_SUCCESS
 #define KERN_SUCCESS 0
 #endif
-#define mach_task_self() 0
 #define CLOCK_UPTIME_RAW 0
 #define clock_gettime_nsec_np(c) 0ull
 #define mincore(a, b, c) mincore(a, b, (unsigned char *)(c))
@@ -65,12 +64,27 @@ int
 mach_vm_map(int task, mach_vm_address_t *at, uint64_t size, uint64_t mask, int flags, mach_port_t entry, uint64_t offset, int copy, int now, int most, int inherit)
 {
 	(void)task;
+	if (entry == 6) {
+		CHECK(size == 2 * MB && flags == VM_FLAGS_OVERWRITE && offset == 0 && !copy && now == 3 && most == 7 && inherit == 2);
+		CHECK(mmap((void *)*at, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == (void *)*at);
+		return 0;
+	}
 	CHECK(size == 2 * MB && mask == 0 && flags == VM_FLAGS_ANYWHERE && entry == 5 && offset == 0 && !copy && now == 3 && most == 7 && inherit == 2);
 	*at = entry_of;
 	return 0;
 }
 
+int mach_port_deallocate(int task, mach_port_t entry) { (void)task; CHECK(entry == 5 || entry == 6); return 0; }
 int mach_vm_deallocate(int task, mach_vm_address_t at, uint64_t size) { (void)task; CHECK(at == entry_of && size == 2 * MB); return 0; }
+
+mach_port_t
+vmm_keeper_block(void)
+{
+	if (atomic_fetch_sub(&left, 1) <= 0)
+		return MACH_PORT_NULL;
+	atomic_fetch_add(&taken, 1);
+	return 6;
+}
 
 static uint8_t *low, *high;
 
@@ -162,7 +176,7 @@ main(int argc, char **argv)
 	}
 	CHECK(sum == 32 * MB);
 	CHECK(vmm_mem_file(0, low, 4096, -1, 0) != 0);
-	if (!large) {
+	if (!large && getenv("UVM_VMM_MEM_KEEPER") == NULL) {
 		FILE *f = fopen(LIST, "r");
 		unsigned long long first;
 		CHECK(f != NULL && fscanf(f, "%llx", &first) == 1 && first == shift + 6 * MB);
@@ -180,6 +194,12 @@ main(int argc, char **argv)
 		CHECK(wait(&status) > 0 && status == 0);
 		if (fork() == 0) {
 			setenv("UVM_VMM_MEM_REST", "5", 1);
+			unsetenv("UVM_VMM_MEM");
+			execv(argv[0], argv);
+		}
+		CHECK(wait(&status) > 0 && status == 0);
+		if (fork() == 0) {
+			setenv("UVM_VMM_MEM_KEEPER", "1", 1);
 			unsetenv("UVM_VMM_MEM");
 			execv(argv[0], argv);
 		}

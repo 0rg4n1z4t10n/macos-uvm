@@ -23,7 +23,7 @@ ifeq ($(shell uname -s)$(ZIG),Linux)
 include linux/linux.mk
 else
 
-all: build/uvm-vmm-core build/uvm-vmm
+all: build/uvm-vmm-core build/uvm-vmm build/uvm-mem
 
 src/include/xhyve/dtrace.h: src/lib/dtrace.d
 	dtrace -h -s $< -o $@
@@ -37,6 +37,11 @@ build/%.o: src/%.c
 build/uvm-vmm-core: $(OBJ) uvm-vmm.entitlements
 	$(CC) $(LDFLAGS) -o $@ $(OBJ)
 	codesign -f -s - --entitlements uvm-vmm.entitlements $@
+
+build/uvm-mem: keeper/uvm-mem.c src/include/xhyve/vmm/vmm_keeper.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(INC) -o $@ $<
+	codesign -f -s - $@
 
 # uvm backend front end (bundle + control socket); runs uvm-vmm-core.
 build/uvm-vmm: ../launcher/main.swift

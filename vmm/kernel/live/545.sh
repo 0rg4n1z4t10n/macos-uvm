@@ -1,4 +1,3 @@
-# One large entry for each 2 MB block (large): earlier starts with them lost their Mac, so last, and not again if this one does.
-ls "$OUT"/log/545-lost* 2> /dev/null && exit
+# What is left of a start with 2 MB pages from the holding process: the VMM's samples and the guest's trace.
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-try new+large z1; try fast z1; try new+large z2; try fast z2; job new+large z3; cat log/rows.txt
+keeper 1024; KIND=prof try new+kept p; KIND=kt try new+kept k; keeper 0; cat log/rows.txt

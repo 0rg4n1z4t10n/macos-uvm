@@ -21,13 +21,13 @@ problems() { # DIR LOG RC
   echo "vmm/$1: build failed:"
   grep -E 'error:|No rule' "$2" | sort -u | grep . | head -10 || tail -5 "$2"
 }
-targets() { [ "$1" = hv ] && echo build/uvm-vmm-core || echo all; }
+targets() { [ "$1" = hv ] && echo build/uvm-vmm-core build/uvm-mem || echo all; }
 
 pids=()
 : > "$work/none.out"
 for d in hv guest; do
   [ -f "$d/Makefile" ] || continue
-  ( make -C "$d" -k -j"$(nproc)" "$(targets $d)" > "$work/$d.log" 2>&1; problems $d "$work/$d.log" $? ) > "$work/$d.out" &
+  ( make -C "$d" -k -j"$(nproc)" $(targets $d) > "$work/$d.log" 2>&1; problems $d "$work/$d.log" $? ) > "$work/$d.out" &
   pids+=($!)
 done
 if ls tools/*.c > /dev/null 2>&1; then
