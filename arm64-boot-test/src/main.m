@@ -109,7 +109,7 @@ static const vm_command steps[] = {
                   "/Applications/Utilities/" app ".app /Volumes/layer-1/" app ".app 2>/dev/null | head -1); test $a || { echo not in this system; exit 9; }; cd /; " BIN "uvm-where --run $(ls -d $a/Contents/MacOS/* | head -1)"
 #define SAFARI "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; exec " BIN "uvm-where --run /System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari https://www.apple.com/"
 #define TO_FILE(command, file) "( " command " > " file " 2>&1; n=$?; echo >> " file "; echo ended with $n >> " file ") & "
-#define SERVER_RUNS SHELL("launchctl print system/com.apple.WindowServer | grep 'state = running'")
+#define SERVER_RUNS "{\"op\":\"exec\",\"argv\":[\"" BIN "uvm-window\",\"--ready\"]}"
 #define PICTURE SHELL(BIN "uvm-window --picture /private/tmp/p")
 #define PICTURE_FILE SHELL("cat /private/tmp/p; rm /private/tmp/p")
 /* What a program without a window waits for. */
@@ -601,7 +601,7 @@ static int open_app(const char *name) {
             char first[4096];
             int none = in_guest(SHELL(BIN "uvm-window --wait 60"), first, sizeof first, 70000);
             if (!none) atomic_store(&window_seen, true), printf("first window after %.0f ms: %s", now_ms() - t, first);
-            else if (none == 1) end_app("no window opened within 60 s, so this ends by itself", true);
+            else if (none > 0) end_app(none == 1 ? "no window opened within 60 s, so this ends by itself" : "the window server went away, so this ends by itself", true);
         });
         while (vm.running && in_guest(SHELL("tail -1 /private/tmp/s | grep -q '^ended with' && exit 7"), out, sizeof out, 5000) != 7) sleep(1);
         if (vm.running) end_app("the app ended", !atomic_load(&window_seen));
