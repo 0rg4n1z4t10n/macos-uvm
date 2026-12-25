@@ -1,7 +1,7 @@
 name: Older kernels on Linux
 
 # Builds the Darwin kernels of older macOS versions from Apple's public source and starts them in our VMM with KVM (vmm/kernel/linux/old/README.md).
-# run 6
+# run 7
 
 on:
   workflow_dispatch:
@@ -95,6 +95,14 @@ jobs:
             vmm/kernel/linux/old/test.sh "$RUNNER_TEMP/kernel/kept" $model | tee "$RUNNER_TEMP/kernel/kept/$model.log" || status=1
           done
           exit $status
+
+      - name: What the start leaves the processor for
+        run: |
+          sudo mount -o remount,mode=755 /sys/kernel/debug
+          export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" RAW=1 SMP=4 MEM=4096 UVM_VMM_CPU_MODEL=306a9
+          k=$RUNNER_TEMP/kernel/kept/packed
+          sudo -E vmm/kernel/linux/boot/bench.py compare --init "$RUNNER_TEMP/kernel/kept/init" --rounds 10 --args "serial=3 rd=md0 debug=8" now="$k" x2apic="$k,-x2apic" \
+            ipi="$k,-x2apic,UVM_VMM_FAST_IPI=1" timer="$k,-x2apic,UVM_VMM_FAST_IPI=1,UVM_VMM_LAZY_TIMER=1" keepsyms="$k,-x2apic,UVM_VMM_FAST_IPI=1,UVM_VMM_LAZY_TIMER=1,keepsyms=1"
 
       - name: Names for the addresses where it ended
         if: failure()
