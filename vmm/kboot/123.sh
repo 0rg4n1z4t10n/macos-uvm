@@ -1,5 +1,6 @@
 # macOS 26 stopped starting since 24 Dec (117: no start, old or new VMM). On macos-26-intel with kernel messages on the serial line: today's
-# defaults, then everything off (base with the library cache signed in one part), then each default alone on top of everything off.
+# defaults, then everything off (base with the library cache signed in one part), then each default alone on top of everything off. First the VMM
+# of 24 Dec (f136f9f0, which started macOS 26 on this kind of Mac, 008.log of run 51604713045) with everything off: a fault of the host alone fails both.
 # For a start that doesn't answer: uvm-start's and the VMM's messages and the end of the kernel's.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"
 cd "$OUT"; build || exit 1
@@ -25,8 +26,11 @@ try() { # TAG BASE [VAR=VALUE]...
     grep -aE "panic|Panicked|UVM-PID1|launchd|Still waiting|BSD root|IOFindBSDRoot|AppleAPIC|mount" "vm-$tag/serial.log" 2> /dev/null | tail -12 | sed 's/^/  serial: /' | cut -c1-200
     echo "  serial lines: $(wc -l < "vm-$tag/serial.log" 2> /dev/null)"; tail -4 "vm-$tag/serial.log" 2> /dev/null | sed 's/^/  last: /' | cut -c1-200
   fi
-  down "$tag"
+  down "$tag"; sudo pkill -QUIT -f uvm-vmm-core 2> /dev/null; sleep 1
 }
+git -C "$W" fetch -q origin f136f9f0a74ef373aa6deeeb481b7cfb75fa3e09 && git -C "$W" worktree add -q "$OUT/old" f136f9f0a74ef373aa6deeeb481b7cfb75fa3e09 &&
+  make -C "$OUT/old/vmm/hv" -j"$(sysctl -n hw.ncpu)" > make-old.log 2>&1 || { echo "the VMM of 24 Dec didn't build"; tail -5 make-old.log; }
+try oldvmm base0 "${OFF[@]}" BOOT_ARGS=serial=3 VMM_CORE="$OUT/old/vmm/hv/build/uvm-vmm-core"
 try today base BOOT_ARGS="serial=3 $FAST"
 try off base0 "${OFF[@]}" BOOT_ARGS=serial=3
 try cache2 base "${OFF[@]}" BOOT_ARGS=serial=3 UVM_VMM_CACHE_LATER=1
