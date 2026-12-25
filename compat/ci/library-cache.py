@@ -380,22 +380,26 @@ def by_apple(manifest, signer=SIGNER):
     return body
 
 
-def vouched(z, parts):
+def vouched(z, parts, intel):
     """Compares the parts with the trust cache, Apple's list of the hashes of what the image holds. For Intel Macs the update has Apple's signature on that list; for
     Apple silicon Apple signs it for each Mac on its own, at the time of the update, so there it only shows that the parts belong to this update."""
     hashes, there = [bytes.fromhex(p["cdhash"]) for p in parts.values()], False
+    wrong = False
     for name in z.namelist():
         if not re.search(r"^AssetData/boot/Firmware/[^/]*\.trustcache$", name):
             continue
         b = z.read(name)
         if not all(h in b for h in hashes):
             continue
-        there, manifest = True, "%s/Manifests/Boot/Firmware/%s.x86legacyap.im4m" % tuple(name.rsplit("/", 1))
-        if manifest not in z.namelist():
-            continue
-        if hashlib.sha384(b).digest() not in by_apple(z.read(manifest)):
-            raise ValueError("the trust cache isn't the one that Apple signed")
-        return "in the trust cache that Apple signed"
+        there = True
+        folder, file = name.rsplit("/", 1)
+        # Since 13 the image has a manifest of its own; the one named after the list doesn't hold the list's hash there.
+        manifests = [n for n in ("%s/Manifests/Boot/%s" % (folder, m) for m in ("Firmware/%s.x86legacyap.im4m" % file, "restore/cryptex1/apticket.x86legacyap.im4m")) if n in z.namelist()]
+        if any(hashlib.sha384(b).digest() in by_apple(z.read(n)) for n in manifests):
+            return "in the trust cache that Apple signed"
+        wrong = wrong or bool(manifests) and intel
+    if wrong:
+        raise ValueError("the trust cache isn't the one that Apple signed")
     if not there:
         raise ValueError("the hashes aren't in the update's trust caches")
     return "in the update's trust cache, which has no signature"
@@ -429,7 +433,7 @@ def main():
     for n in parts:
         with open(os.path.join(a.dir, n), "rb") as f:
             parts[n]["uuid"] = f.read(HEAD)[0x58:0x68].hex()
-    word = "not checked" if a.no_check else vouched(z, parts)
+    word = "not checked" if a.no_check else vouched(z, parts, a.arch != "arm64e")
     with open(os.path.join(a.dir, "cache.json"), "w") as f:
         json.dump({"signature": word, "update": url if url.startswith("https://") else os.path.basename(url), "arch": a.arch, "parts": parts}, f, indent=1)
     print("%d files, %.2f GB, from %.2f GB of an update of %.2f GB, in %.0f s%s" % (len(parts), sum(p["size"] for p in parts.values()) / 1e9, remote.got / 1e9, remote.size / 1e9, fetched - start,
