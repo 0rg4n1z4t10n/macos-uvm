@@ -27,6 +27,7 @@ enum { ECHO = 80, COUNT, SOURCE, NONE, HOLD, RESET, OLD_AGENT, END_FIRST, DEAF, 
 static char dir[64];
 static int host_port[PORTS];
 static double scale = 1;
+static bool reads;
 static int ready, calls, open_now, most_open, served[PORTS];
 static uint64_t counted;
 #define NOW(what) __atomic_load_n(&(what), __ATOMIC_RELAXED)
@@ -148,7 +149,8 @@ serve(int fd, int port)
 		send_pattern(fd, 3000000, 2);
 		break;
 	case HOLD:
-		msleep(300);
+		while (!NOW(reads))
+			msleep(10);
 		while ((n = recv(fd, buf, sizeof(buf), 0)) > 0)
 			__atomic_add_fetch(&counted, (uint64_t)n, __ATOMIC_RELAXED);
 		break;
@@ -611,6 +613,8 @@ test_slow_readers(void)
 		}
 	}
 	printf("a server that doesn't read: %.1f MB on their way\n", (double)sent / 1e6);
+	CHECK(sent < 60000000);
+	__atomic_store_n(&reads, true, __ATOMIC_RELAXED);
 	shutdown(hold, SHUT_WR);
 	fcntl(hold, F_SETFL, 0);
 	CHECK(recv(hold, data, 1, 0) == 0 && NOW(counted) == sent);
