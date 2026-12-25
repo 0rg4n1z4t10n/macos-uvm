@@ -2,7 +2,7 @@
  "version": "26.7.5",
  "build": "25G450",
  "source": "update",
- "when": "2026-12-25T13:39:05Z",
+ "when": "2026-12-25T14:22:44Z",
  "passed": true,
  "boots": [
   {
@@ -31,12 +31,12 @@
     }
    },
    "times": {
-    "ready": 5.27,
-    "command": 5.87,
-    "layer": 7.03,
-    "name": 7.57,
-    "web": 7.57,
-    "shutdown": 3.45
+    "ready": 7.18,
+    "command": 7.81,
+    "layer": 9.34,
+    "name": 9.62,
+    "web": 9.62,
+    "shutdown": 0.96
    }
   },
   {
@@ -65,15 +65,15 @@
     }
    },
    "times": {
-    "ready": 2.73,
-    "command": 3.48,
-    "layer": 5.09,
-    "name": 5.68,
-    "web": 5.68,
-    "shutdown": 3.45
+    "ready": 4.07,
+    "command": 4.63,
+    "layer": 6.31,
+    "name": 6.66,
+    "web": 6.66,
+    "shutdown": 1.26
    }
   }
  ],
- "base_seconds": 81,
+ "base_seconds": 126,
  "settings": "default"
 }
