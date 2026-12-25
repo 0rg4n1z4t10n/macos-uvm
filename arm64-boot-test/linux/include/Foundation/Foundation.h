@@ -18,6 +18,7 @@
 #define NSIntegerMax LONG_MAX
 #endif
 typedef double NSTimeInterval;
+typedef unsigned short unichar;
 typedef CGPoint NSPoint;
 typedef CGSize NSSize;
 typedef CGRect NSRect;
@@ -73,7 +74,11 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @property (readonly) long long longLongValue;
 @property (readonly) double doubleValue;
 @property (readonly) BOOL isAbsolutePath;
-@property (readonly, copy) NSString *stringByDeletingLastPathComponent, *stringByDeletingPathExtension, *lastPathComponent, *pathExtension, *stringByRemovingPercentEncoding;
+@property (readonly, copy) NSString *stringByDeletingLastPathComponent, *stringByDeletingPathExtension, *lastPathComponent, *pathExtension, *stringByRemovingPercentEncoding, *lowercaseString;
+@property (readonly) int intValue;
+@property (readonly) NSInteger integerValue;
++ (instancetype)stringWithString:(NSString *)s;
++ (instancetype)stringWithCharacters:(const unichar *)c length:(NSUInteger)n;
 + (instancetype)stringWithFormat:(NSString *)f, ... __attribute__((format(__NSString__, 1, 2)));
 + (instancetype)stringWithUTF8String:(const char *)s;
 + (instancetype)stringWithContentsOfFile:(NSString *)f encoding:(NSUInteger)c error:(NSError **)e;
@@ -112,7 +117,9 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @end
 
 @interface NSNumber : NSObject <NSCopying>
+@property (readonly) BOOL boolValue;
 @property (readonly) int intValue;
+@property (readonly) NSUInteger unsignedIntegerValue;
 @property (readonly) double doubleValue;
 @property (readonly) long long longLongValue;
 @property (readonly) unsigned long long unsignedLongLongValue;
@@ -209,7 +216,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @end
 
 @interface NSCharacterSet : NSObject
-@property (class, readonly, copy) NSCharacterSet *whitespaceCharacterSet, *whitespaceAndNewlineCharacterSet, *URLPathAllowedCharacterSet;
+@property (class, readonly, copy) NSCharacterSet *whitespaceCharacterSet, *whitespaceAndNewlineCharacterSet, *newlineCharacterSet, *URLPathAllowedCharacterSet;
 @property (readonly, copy) NSCharacterSet *invertedSet;
 + (NSCharacterSet *)characterSetWithCharactersInString:(NSString *)s;
 @end
@@ -291,6 +298,7 @@ FRAMEWORK NSString *const NSFileTypeDirectory;
 + (NSData *)dataWithPropertyList:(id)p format:(NSUInteger)f options:(NSUInteger)o error:(NSError **)e;
 @end
 @interface NSJSONSerialization : NSObject
++ (NSData *)dataWithJSONObject:(id)o options:(NSUInteger)w error:(NSError **)e;
 + (id)JSONObjectWithData:(NSData *)d options:(NSUInteger)o error:(NSError **)e;
 @end
 

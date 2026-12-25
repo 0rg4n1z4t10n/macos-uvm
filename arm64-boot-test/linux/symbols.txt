@@ -1,15 +1,18 @@
 # LIBRARY SYMBOL...: what these programs use of Apple's libraries, for the linker (stubs.py). A Mac's build names the library of each: llvm-nm -m.
 AppKit
-    _NSFontAttributeName _NSFontWeightRegular _NSForegroundColorAttributeName _NSPasteboardTypeString _OBJC_CLASS_$_NSAlert _OBJC_CLASS_$_NSButton _OBJC_CLASS_$_NSGridView _OBJC_CLASS_$_NSMenu
+    _NSFontAttributeName _NSFontWeightRegular _NSForegroundColorAttributeName _NSPasteboardTypeString _OBJC_CLASS_$_NSAlert _OBJC_CLASS_$_NSButton _OBJC_CLASS_$_NSGridView _OBJC_CLASS_$_NSMenu _OBJC_CLASS_$_NSMenuItem
     _OBJC_CLASS_$_NSPasteboard _OBJC_CLASS_$_NSPopUpButton _OBJC_CLASS_$_NSProgressIndicator _OBJC_CLASS_$_NSSavePanel _OBJC_CLASS_$_NSStackView _OBJC_CLASS_$_NSTextView
     _NSApp _NSDeviceRGBColorSpace _NSImageCompressionFactor _NSRectFill _OBJC_CLASS_$_NSApplication _OBJC_CLASS_$_NSBitmapImageRep _OBJC_CLASS_$_NSColor _OBJC_CLASS_$_NSCursor _OBJC_CLASS_$_NSImage
     _OBJC_CLASS_$_NSEvent _OBJC_CLASS_$_NSFont _OBJC_CLASS_$_NSScreen _OBJC_CLASS_$_NSTextField _OBJC_CLASS_$_NSTrackingArea _OBJC_CLASS_$_NSView _OBJC_CLASS_$_NSWindow
     _OBJC_METACLASS_$_NSView _OBJC_METACLASS_$_NSWindow
+ApplicationServices
+    _AXUIElementCopyAttributeValue _AXUIElementCopyMultipleAttributeValues _AXUIElementCreateApplication _AXUIElementGetTypeID _AXUIElementPerformAction
+    _AXUIElementSetAttributeValue _AXUIElementSetMessagingTimeout
 CoreFoundation
-    _OBJC_EHTYPE_$_NSException _CFAbsoluteTimeGetCurrent _CFRelease _CFRetain _OBJC_CLASS_$_NSArray _OBJC_CLASS_$_NSConstantArray _OBJC_CLASS_$_NSConstantDictionary _OBJC_CLASS_$_NSData
+    _OBJC_EHTYPE_$_NSException _CFAbsoluteTimeGetCurrent _CFGetTypeID _CFRelease _CFRetain _OBJC_CLASS_$_NSArray _OBJC_CLASS_$_NSConstantArray _OBJC_CLASS_$_NSConstantDictionary _OBJC_CLASS_$_NSData
     _OBJC_CLASS_$_NSDate _OBJC_CLASS_$_NSDictionary _OBJC_CLASS_$_NSException _OBJC_CLASS_$_NSMutableArray _OBJC_CLASS_$_NSMutableData _OBJC_CLASS_$_NSMutableDictionary
     _OBJC_CLASS_$_NSMutableSet _OBJC_CLASS_$_NSURL ___CFConstantStringClassReference ___NSArray0__ ___NSArray0__struct ___NSDictionary0__ ___NSDictionary0__struct
-    ___kCFBooleanTrue
+    ___kCFBooleanTrue _kCFBooleanFalse _kCFBooleanTrue
 CoreGraphics
     _CGBitmapContextCreate _CGBitmapContextCreateImage _CGColorSpaceCreateDeviceRGB _CGContextDrawImage _CGDisplayBounds _CGDisplayIsActive _CGDisplayIsAsleep
     _CGDisplayIsOnline _CGEventCreateKeyboardEvent _CGEventCreateMouseEvent _CGEventCreateScrollWheelEvent _CGEventPost _CGEventSetFlags _CGEventSetIntegerValueField

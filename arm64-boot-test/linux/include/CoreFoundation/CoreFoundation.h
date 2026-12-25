@@ -14,8 +14,12 @@ typedef const void *CFTypeRef;
 typedef const struct __attribute__((objc_bridge(NSDictionary))) __CFDictionary *CFDictionaryRef;
 typedef const struct __attribute__((objc_bridge(NSArray))) __CFArray *CFArrayRef;
 typedef const struct __attribute__((objc_bridge(NSString))) __CFString *CFStringRef;
+typedef const struct __attribute__((objc_bridge(NSNumber))) __CFBoolean *CFBooleanRef;
 typedef double CFAbsoluteTime;
+typedef unsigned long CFTypeID;
 
 FRAMEWORK CFTypeRef CFRetain(CFTypeRef);
 FRAMEWORK void CFRelease(CFTypeRef);
+FRAMEWORK CFTypeID CFGetTypeID(CFTypeRef);
+FRAMEWORK const CFBooleanRef kCFBooleanTrue, kCFBooleanFalse;
 FRAMEWORK CFAbsoluteTime CFAbsoluteTimeGetCurrent(void);

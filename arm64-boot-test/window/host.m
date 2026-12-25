@@ -2,6 +2,7 @@
 #include "../src/ask.h"
 #import <AppKit/AppKit.h>
 #import <QuartzCore/QuartzCore.h>
+#include "keys.h"
 #include "place.h"
 #include <IOSurface/IOSurfaceRef.h>
 #include <dlfcn.h>
@@ -16,6 +17,8 @@ static CGSize points; /* the guest's screen, as its programs count it */
 static NSMutableDictionary<NSNumber *, NSWindow *> *windows;
 static NSRect home; /* the screen that stands for the guest's; a window has the same place on both */
 
+static NSArray<NSNumber *> *order; /* the guest's normal windows, front to back */
+static NSArray<NSDictionary *> *away; /* those in its Dock: t is the title, n the number */
 static NSCursor *pointer; /* the guest's, once it has told of one */
 
 static NSRect here(CGRect r) { return NSMakeRect(NSMinX(home) + r.origin.x, NSMaxY(home) - CGRectGetMaxY(r), r.size.width, r.size.height); }
@@ -28,6 +31,79 @@ static const struct { unsigned short code; NSEventModifierFlags flag; } modifier
     {54, NSEventModifierFlagCommand}, {55, NSEventModifierFlagCommand}, {56, NSEventModifierFlagShift}, {60, NSEventModifierFlagShift},
     {58, NSEventModifierFlagOption}, {61, NSEventModifierFlagOption}, {59, NSEventModifierFlagControl}, {62, NSEventModifierFlagControl}};
 #define MODIFIERS (sizeof modifiers / sizeof *modifiers)
+
+/* The program's menus in the Mac's menu bar. What is chosen goes to the guest, except hiding: the Mac hides this program as it does any other. */
+@interface GuestMenus : NSObject <NSMenuDelegate>
+@end
+static GuestMenus *menus;
+static NSMutableArray<NSMenuItem *> *own; /* entries that act on the Mac's side */
+
+@implementation GuestMenus
+- (void)menuWillOpen:(NSMenu *)m { if (m.supermenu == NSApp.mainMenu) say(@"menus\n"); }
+- (void)choose:(NSMenuItem *)i { say([NSString stringWithFormat:@"choose %@\n", i.representedObject]); }
+- (void)raise:(NSMenuItem *)i {
+    [NSApp activateIgnoringOtherApps:YES];
+    say([NSString stringWithFormat:@"raise %@\n", i.representedObject]);
+}
+@end
+
+static NSString *coded(NSString *s) { return [s stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLPathAllowedCharacterSet] ?: @""; }
+
+/* Fills M with the guest's entries, in place if they are the same ones, since the menu may be open. PLACE is where M is in the guest's menu bar. */
+static void fill_menu(NSMenu *m, NSArray<NSDictionary *> *entries, NSString *place) {
+    NSMutableArray<NSNumber *> *shown = [NSMutableArray array];
+    for (NSUInteger n = 0; n < entries.count; n++) {
+        bool line = !entries[n][@"t"], after_line = !shown.count || !entries[shown.lastObject.unsignedIntegerValue][@"t"];
+        if (m == NSApp.mainMenu ? n > 0 && !line : !line || !after_line) [shown addObject:@(n)]; /* the first menu of the bar is Apple's */
+    }
+    bool same = (NSUInteger)m.numberOfItems == shown.count;
+    for (NSUInteger i = 0; same && i < shown.count; i++) same = [m itemAtIndex:(NSInteger)i].isSeparatorItem ? !entries[shown[i].unsignedIntegerValue][@"t"]
+                                                                                                              : [[m itemAtIndex:(NSInteger)i].title isEqual:entries[shown[i].unsignedIntegerValue][@"t"] ?: @""];
+    if (!same) [m removeAllItems];
+    static NSDictionary *local;
+    if (!local) local = @{@"hide:": @"hide:", @"hideOtherApplications:": @"hideOtherApplications:", @"unhideAllApplications:": @"unhideAllApplications:"};
+    for (NSUInteger i = 0; i < shown.count; i++) {
+        NSDictionary *e = entries[shown[i].unsignedIntegerValue];
+        if (!same) [m addItem:e[@"t"] ? [[NSMenuItem alloc] initWithTitle:e[@"t"] action:NULL keyEquivalent:@""] : [NSMenuItem separatorItem]];
+        NSMenuItem *item = [m itemAtIndex:(NSInteger)i];
+        if (!e[@"t"]) continue;
+        NSString *here = place.length ? [NSString stringWithFormat:@"%@ %@", place, shown[i]] : shown[i].stringValue, *act = e[@"i"] ? local[e[@"i"]] : nil;
+        item.enabled = !e[@"d"];
+        item.state = !e[@"s"] ? NSControlStateValueOff : [e[@"s"] isEqual:@"✓"] ? NSControlStateValueOn : NSControlStateValueMixed;
+        unsigned short drawn = shortcut_key([e[@"g"] intValue]);
+        item.keyEquivalent = drawn ? [NSString stringWithCharacters:&drawn length:1] : [e[@"k"] lowercaseString] ?: @"";
+        item.keyEquivalentModifierMask = shortcut_modifiers([e[@"m"] intValue]);
+        item.alternate = e[@"a"] != nil;
+        if (e[@"c"]) {
+            if (!item.submenu) {
+                item.submenu = [[NSMenu alloc] initWithTitle:e[@"t"]];
+                item.submenu.autoenablesItems = NO;
+                item.submenu.delegate = menus;
+            }
+            fill_menu(item.submenu, e[@"c"], here);
+        } else {
+            item.submenu = nil;
+            item.representedObject = [NSString stringWithFormat:@"%@ %@", coded(e[@"t"]), here];
+            item.target = act ? NSApp : menus;
+            item.action = act ? NSSelectorFromString(act) : @selector(choose:);
+            if (act) [own addObject:item];
+        }
+    }
+}
+
+static void take_menus(NSString *line) {
+    NSDictionary *d = [NSJSONSerialization JSONObjectWithData:[line dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil];
+    if (![d isKindOfClass:NSDictionary.class]) return;
+    away = d[@"away"];
+    own = [NSMutableArray array];
+    if (!NSApp.mainMenu) {
+        printf("the program's menu bar has %lu menus\n", (unsigned long)[d[@"bar"] count]);
+        NSMenu *m = [[NSMenu alloc] initWithTitle:@""];
+        m.autoenablesItems = NO;
+        NSApp.mainMenu = m;
+    }
+    fill_menu(NSApp.mainMenu, d[@"bar"], @"");
+}
 
 @interface GuestView : NSView
 @property CGRect guest; /* in points of the guest's screen, from its top left corner */
@@ -106,6 +182,9 @@ static bool black(CGRect r) {
 }
 - (BOOL)performKeyEquivalent:(NSEvent *)e {
     if (!self.window.isKeyWindow || e.type != NSEventTypeKeyDown || !(e.modifierFlags & NSEventModifierFlagCommand)) return NO;
+    const NSEventModifierFlags all = NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption | NSEventModifierFlagControl;
+    for (NSMenuItem *i in own)
+        if (i.keyEquivalent.length && [i.keyEquivalent isEqual:e.charactersIgnoringModifiers.lowercaseString] && i.keyEquivalentModifierMask == (e.modifierFlags & all)) return [NSApp sendAction:i.action to:i.target from:i];
     [self key:e down:1];
     [self key:e down:0];
     return YES;
@@ -153,7 +232,6 @@ static NSWindow *new_window(CGRect r, int layer) {
 
 static void take_list(NSArray<NSString *> *lines, CGSize size) {
     static bool any;
-    static NSArray<NSNumber *> *order;
     NSMutableArray<NSNumber *> *normal = [NSMutableArray array]; /* front to back */
     points = size;
     NSMutableSet *left = [NSMutableSet setWithArray:windows.allKeys];
@@ -227,13 +305,18 @@ static void *talk(void *arg) {
                     continue;
                 }
                 [text appendString:@(data) ?: @""];
-                for (NSRange end; [text hasPrefix:@"icon "] && (end = [text rangeOfString:@"\n"]).length;) {
-                    NSString *line = [text substringToIndex:end.location];
-                    dispatch_async(dispatch_get_main_queue(), ^{ take_icon(line); });
-                    [text setString:[text substringFromIndex:end.location + 1]];
-                }
                 double w, h;
-                for (int count = 0, used = 0; sscanf(text.UTF8String, "windows %d %lf %lf\n%n", &count, &w, &h, &used) == 3 && used;) {
+                for (int count = 0, used = 0;;) {
+                    NSRange end;
+                    if ([text hasPrefix:@"icon "] || [text hasPrefix:@"menus "]) {
+                        if (!(end = [text rangeOfString:@"\n"]).length) break;
+                        NSString *line = [text substringToIndex:end.location];
+                        if ([line hasPrefix:@"icon "]) dispatch_async(dispatch_get_main_queue(), ^{ take_icon(line); });
+                        else dispatch_async(dispatch_get_main_queue(), ^{ take_menus([line substringFromIndex:6]); });
+                        [text setString:[text substringFromIndex:end.location + 1]];
+                        continue;
+                    }
+                    if (sscanf(text.UTF8String, "windows %d %lf %lf\n%n", &count, &w, &h, &used) != 3 || !used) break;
                     NSArray *lines = [text componentsSeparatedByString:@"\n"];
                     if ((int)lines.count < count + 2) break;
                     NSArray *list = [lines subarrayWithRange:NSMakeRange(1, (NSUInteger)count)];
@@ -297,6 +380,21 @@ void windows_pointer(void *image, int hot_x, int hot_y) {
     if (!any) say(@"reopen\n");
     return YES;
 }
+/* The windows as the Dock lists them for an app of the Mac: the front one has a mark. */
+- (NSMenu *)applicationDockMenu:(NSApplication *)a {
+    NSMenu *m = [[NSMenu alloc] initWithTitle:@""];
+    m.autoenablesItems = NO;
+    void (^add)(NSString *, NSNumber *, bool) = ^(NSString *title, NSNumber *number, bool front) {
+        NSMenuItem *i = [m addItemWithTitle:title action:@selector(raise:) keyEquivalent:@""];
+        i.target = menus;
+        i.representedObject = number;
+        i.state = front ? NSControlStateValueOn : NSControlStateValueOff;
+    };
+    for (NSNumber *n in order) if (windows[n].title.length) add(windows[n].title, n, n == order[0]);
+    for (NSDictionary *w in away) if (!windows[w[@"n"]]) add(w[@"t"], w[@"n"], false);
+    say(@"menus\n");
+    return m;
+}
 @end
 
 void windows_run(const char *vsock_dir, const char *helper) {
@@ -305,6 +403,7 @@ void windows_run(const char *vsock_dir, const char *helper) {
     args[0] = strdup(vsock_dir);
     args[1] = strdup(helper);
     windows = [NSMutableDictionary dictionary];
+    menus = [GuestMenus new];
     sender = dispatch_queue_create("uvm.input", DISPATCH_QUEUE_SERIAL);
     home = NSScreen.mainScreen.frame;
     NSApplication *app = NSApplication.sharedApplication;

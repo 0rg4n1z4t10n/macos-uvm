@@ -2,6 +2,9 @@
  *   windows N WIDTH HEIGHT (of the screen), then N lines "ID PID LAYER X Y WIDTH HEIGHT TITLE", front to back, in points from the top left corner of the screen.
  * and once a line "icon NAME DATA", the first program's name and its .icns file in base64.
  * Its input is what the host's windows get, one line each:
+ *   menus                    answered by a line "menus JSON", the first program's menu bar and its windows in the Dock
+ *   choose TITLE PLACE...    the entry of that name at that place of the menu bar
+ *   raise WINDOW             that window in front of the program's others
  *   reopen     quit     (what the Dock sends to a program: open a window if there is none, and end)
  *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY     key CODE DOWN FLAGS (DOWN is 2 for a repeat)     (types, codes and flags as in CGEventTypes.h)
  * uvm-window --ready             status 0 if the window server takes connections, else 75. It runs for a while before it does, and a program that starts then has no windows
@@ -56,7 +59,109 @@ static void ask_program(AEEventID what, CGKeyCode key) {
     });
 }
 
+/* The program's menus and windows, as accessibility tells them. Allowed by the entitlement com.apple.private.tcc.allow. */
+static dispatch_queue_t menus;
+static id ax(id of, NSString *what) {
+    CFTypeRef v = NULL;
+    return AXUIElementCopyAttributeValue((__bridge AXUIElementRef)of, (__bridge CFStringRef)what, &v) ? nil : CFBridgingRelease(v);
+}
+
+static id application(void) {
+    id a = CFBridgingRelease(AXUIElementCreateApplication(program));
+    AXUIElementSetMessagingTimeout((__bridge AXUIElementRef)a, 2);
+    return a;
+}
+
+/* An entry as {t: title, i: its action, d: disabled, k g m: its shortcut, s: its mark, a: shown with Option in place of the one before, c: its own entries}. */
+static NSArray *entries(id menu, int depth) {
+    NSMutableArray *out = [NSMutableArray array];
+    NSArray *names = @[@"AXTitle", @"AXEnabled", @"AXIdentifier", @"AXMenuItemCmdChar", @"AXMenuItemCmdGlyph", @"AXMenuItemCmdModifiers", @"AXMenuItemMarkChar", @"AXMenuItemPrimaryUIElement",
+                       @"AXChildren"];
+    for (id item in ax(menu, @"AXChildren")) {
+        CFArrayRef got = NULL;
+        NSMutableDictionary *d = [NSMutableDictionary dictionary];
+        [out addObject:d];
+        if (AXUIElementCopyMultipleAttributeValues((__bridge AXUIElementRef)item, (__bridge CFArrayRef)names, 0, &got)) continue;
+        NSArray *v = CFBridgingRelease(got);
+        id (^text)(int) = ^id(int i) { return [v[(NSUInteger)i] isKindOfClass:NSString.class] && [v[(NSUInteger)i] length] ? v[(NSUInteger)i] : nil; };
+        id (^number)(int) = ^id(int i) { return [v[(NSUInteger)i] isKindOfClass:NSNumber.class] ? v[(NSUInteger)i] : nil; };
+        d[@"t"] = text(0);
+        d[@"i"] = text(2);
+        d[@"k"] = text(3);
+        d[@"s"] = text(6);
+        if (number(1) && ![number(1) boolValue]) d[@"d"] = @1;
+        if ([number(4) intValue]) d[@"g"] = number(4);
+        if ([number(5) intValue]) d[@"m"] = number(5);
+        if (CFGetTypeID((__bridge CFTypeRef)v[7]) == AXUIElementGetTypeID()) d[@"a"] = @1;
+        id below = [v[8] isKindOfClass:NSArray.class] ? [v[8] firstObject] : nil;
+        if (below && depth < 5 && [ax(below, @"AXRole") isEqual:@"AXMenu"]) d[@"c"] = entries(below, depth + 1);
+    }
+    return out;
+}
+
+static CGWindowID number_of(id window) {
+    static AXError (*get)(AXUIElementRef, CGWindowID *); /* not in the headers */
+    if (!get) get = dlsym(RTLD_DEFAULT, "_AXUIElementGetWindow");
+    CGWindowID n = 0;
+    return get && !get((__bridge AXUIElementRef)window, &n) ? n : 0;
+}
+
+static void tell_menus(void) {
+    dispatch_async(menus, ^{
+        id a = application(), bar = ax(a, @"AXMenuBar");
+        if (!bar) return (void)fputs("the program's menus can't be read\n", stderr);
+        NSMutableArray *list = [NSMutableArray array];
+        for (id w in ax(a, @"AXWindows")) if ([ax(w, @"AXMinimized") boolValue]) [list addObject:@{@"t": ax(w, @"AXTitle") ?: @"", @"n": @(number_of(w))}];
+        NSData *json = [NSJSONSerialization dataWithJSONObject:@{@"bar": entries(bar, 0), @"away": list} options:0 error:nil];
+        NSString *all = [[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding];
+        /* Only ASCII, since the host may get it in pieces. */
+        NSMutableString *line = [NSMutableString stringWithString:@"menus "];
+        for (NSUInteger i = 0; i < all.length; i++) {
+            unichar c = [all characterAtIndex:i];
+            [line appendFormat:c < 128 ? @"%c" : @"\\u%04x", c];
+        }
+        [line appendString:@"\n"];
+        flockfile(stdout);
+        fputs(line.UTF8String, stdout);
+        fflush(stdout);
+        funlockfile(stdout);
+    });
+}
+
+/* "TITLE PLACE...": what is at that place, if it still has that name. */
+static id at_place(id from, NSString *line) {
+    NSArray<NSString *> *part = [line componentsSeparatedByString:@" "];
+    for (NSUInteger i = 1; i < part.count; i++) {
+        if (i > 1) from = [ax(from, @"AXChildren") firstObject];
+        NSArray *all = ax(from, @"AXChildren");
+        NSUInteger n = (NSUInteger)part[i].integerValue;
+        if (n >= all.count) return nil;
+        from = all[n];
+    }
+    return [ax(from, @"AXTitle") ?: @"" isEqual:part[0].stringByRemovingPercentEncoding] ? from : nil;
+}
+
+static void choose(NSString *line, bool window) {
+    dispatch_async(menus, ^{
+        id a = application(), item = nil;
+        if (!window) item = at_place(ax(a, @"AXMenuBar"), line);
+        else for (id w in ax(a, @"AXWindows")) if ((int)number_of(w) == line.intValue) item = w;
+        if (!item) return (void)fprintf(stderr, "no longer there: %s\n", line.UTF8String);
+        if (window) {
+            AXUIElementSetAttributeValue((__bridge AXUIElementRef)item, (__bridge CFStringRef)@"AXMinimized", kCFBooleanFalse);
+            AXUIElementSetAttributeValue((__bridge AXUIElementRef)item, (__bridge CFStringRef)@"AXMain", kCFBooleanTrue);
+        }
+        AXError bad = AXUIElementPerformAction((__bridge AXUIElementRef)item, window ? (__bridge CFStringRef)@"AXRaise" : (__bridge CFStringRef)@"AXPress");
+        if (bad) fprintf(stderr, "%s: accessibility's error %d\n", line.UTF8String, bad);
+    });
+}
+
 static void input(const char *line) {
+    if (!strncmp(line, "menus", 5)) return tell_menus();
+    if (!strncmp(line, "choose ", 7) || !strncmp(line, "raise ", 6)) {
+        bool window = *line == 'r';
+        return choose([@(line + (window ? 6 : 7)) stringByTrimmingCharactersInSet:NSCharacterSet.newlineCharacterSet], window);
+    }
     if (!strncmp(line, "reopen", 6)) return ask_program(kAEReopenApplication, 45);
     if (!strncmp(line, "quit", 4)) return ask_program(kAEQuitApplication, 12);
     static CGEventSourceRef source;
@@ -165,8 +270,9 @@ int main(int argc, char **argv) {
         if (argc == 3 && !strcmp(argv[1], "--picture")) return picture(argv[2]);
     }
     setvbuf(stdout, NULL, _IOFBF, 1 << 16);
+    menus = dispatch_queue_create("uvm.menus", DISPATCH_QUEUE_SERIAL);
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
-        char line[256];
+        char line[2048];
         while (fgets(line, sizeof line, stdin)) @autoreleasepool { input(line); }
         exit(0);
     });
@@ -176,9 +282,13 @@ int main(int argc, char **argv) {
             NSString *now = listing();
             if ([now isEqual:last]) continue;
             last = now;
+            bool first = !told && (told = icon(now));
+            flockfile(stdout);
             fputs(now.UTF8String, stdout);
-            if (!told && (told = icon(now))) fputs(told.UTF8String, stdout);
+            if (first) fputs(told.UTF8String, stdout);
             fflush(stdout);
+            funlockfile(stdout);
+            if (first) tell_menus();
         }
     }
 }

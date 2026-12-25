@@ -93,13 +93,34 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @end
 
 @class NSMenu;
+enum { NSControlStateValueMixed = -1, NSControlStateValueOff = 0, NSControlStateValueOn = 1 };
 @interface NSMenuItem : NSObject
 @property (weak) id target;
-@property NSInteger tag;
+@property SEL action;
+@property NSInteger tag, state;
 @property (strong) NSMenu *submenu;
+@property (copy) NSString *title, *keyEquivalent;
+@property NSUInteger keyEquivalentModifierMask;
+@property (getter=isEnabled) BOOL enabled;
+@property (getter=isAlternate) BOOL alternate;
+@property (readonly, getter=isSeparatorItem) BOOL separatorItem;
+@property (strong) id representedObject;
++ (NSMenuItem *)separatorItem;
+- (instancetype)initWithTitle:(NSString *)t action:(SEL)a keyEquivalent:(NSString *)k;
+@end
+@protocol NSMenuDelegate <NSObject>
+@optional
+- (void)menuWillOpen:(NSMenu *)m;
 @end
 @interface NSMenu : NSObject
 @property (copy) NSString *title;
+@property (weak) id<NSMenuDelegate> delegate;
+@property (weak) NSMenu *supermenu;
+@property BOOL autoenablesItems;
+@property (readonly) NSInteger numberOfItems;
+- (void)addItem:(NSMenuItem *)i;
+- (NSMenuItem *)itemAtIndex:(NSInteger)i;
+- (void)removeAllItems;
 - (instancetype)initWithTitle:(NSString *)t;
 - (NSMenuItem *)addItemWithTitle:(NSString *)t action:(SEL)a keyEquivalent:(NSString *)k;
 @end
@@ -218,6 +239,7 @@ enum { NSAlertFirstButtonReturn = 1000 };
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)a;
 - (void)applicationDidFinishLaunching:(NSNotification *)n;
 - (void)applicationWillTerminate:(NSNotification *)n;
+- (NSMenu *)applicationDockMenu:(NSApplication *)a;
 @end
 @interface NSApplication : NSResponder
 @property (class, readonly, strong) NSApplication *sharedApplication;
@@ -228,6 +250,7 @@ enum { NSAlertFirstButtonReturn = 1000 };
 @property (strong) NSMenu *mainMenu;
 @property (strong) NSImage *applicationIconImage;
 - (void)activateIgnoringOtherApps:(BOOL)f;
+- (BOOL)sendAction:(SEL)a to:(id)t from:(id)f;
 - (void)run;
 @end
 FRAMEWORK NSApplication *NSApp;
@@ -254,3 +277,14 @@ FRAMEWORK NSApplication *NSApp;
                                 isPlanar:(BOOL)l colorSpaceName:(NSString *)c bytesPerRow:(NSInteger)r bitsPerPixel:(NSInteger)x;
 - (NSData *)representationUsingType:(NSUInteger)t properties:(NSDictionary *)p;
 @end
+
+/* Accessibility, from ApplicationServices, which AppKit.h brings. */
+typedef const struct __AXUIElement *AXUIElementRef;
+typedef int32_t AXError;
+FRAMEWORK CFTypeID AXUIElementGetTypeID(void);
+FRAMEWORK AXUIElementRef AXUIElementCreateApplication(pid_t pid);
+FRAMEWORK AXError AXUIElementSetMessagingTimeout(AXUIElementRef e, float seconds);
+FRAMEWORK AXError AXUIElementCopyAttributeValue(AXUIElementRef e, CFStringRef name, CFTypeRef *value);
+FRAMEWORK AXError AXUIElementCopyMultipleAttributeValues(AXUIElementRef e, CFArrayRef names, uint32_t options, CFArrayRef *values);
+FRAMEWORK AXError AXUIElementSetAttributeValue(AXUIElementRef e, CFStringRef name, CFTypeRef value);
+FRAMEWORK AXError AXUIElementPerformAction(AXUIElementRef e, CFStringRef name);
