@@ -285,7 +285,7 @@ jobs:
       firmware: firmware
       asks: '[0]'
 
-  # The same scripts on a second Mac at the same time, from vmm/ci/kboot2-start; a script tells the two apart by LIVE_NAME.
+  # The same scripts on a second Mac at the same time, with macOS 26, from vmm/ci/kboot2-start; a script tells the two apart by LIVE_NAME.
   kboot2:
     name: Direct kernel boot, second Mac
     needs: [plan, firmware, gate]
@@ -301,6 +301,7 @@ jobs:
       dir: vmm/kboot
       firmware: firmware
       asks: '[0]'
+      labels: '["macos-26-intel"]'
 
   uvm-vmm:
     name: Build uvm-vmm and boot bhyve UEFI

@@ -1,1 +1,1 @@
-first=104  setup=""  # READY count, roles swapped: kboot2 runs with UVM_VMM_READY
+first=112  setup=""  # the versions thread's patches against today's VMM on macOS 26
