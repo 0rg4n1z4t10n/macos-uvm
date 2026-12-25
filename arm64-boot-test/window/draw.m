@@ -214,7 +214,7 @@ static void layers(CALayer *l, int depth) {
     CGRect r = l.frame;
     id contents = l.contents, mix = [l valueForKey:@"compositingFilter"];
     printf("  %*s%s %.0f x %.0f, opacity %s%s, color %s, contents %s, filters %s, behind %s, mix %s\n", depth * 2, "", NSStringFromClass(l.class).UTF8String, r.size.width, r.size.height,
-           [[l valueForKey:@"opacity"] description].UTF8String, [[l valueForKey:@"hidden"] boolValue] ? " hidden" : "", l.backgroundColor ? "yes" : "no",
+           [[l valueForKey:@"opacity"] description].UTF8String, [[[l valueForKey:@"hidden"] description] isEqual:@"1"] ? " hidden" : "", l.backgroundColor ? "yes" : "no",
            contents ? NSStringFromClass([contents class]).UTF8String : "none", names([l valueForKey:@"filters"]).UTF8String, names([l valueForKey:@"backgroundFilters"]).UTF8String,
            mix ? [mix description].UTF8String : "-");
     for (CALayer *k in l.sublayers) layers(k, depth + 1);
