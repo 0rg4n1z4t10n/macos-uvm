@@ -11,11 +11,15 @@ A build passes when all of these do, each within its time limit:
   boot      the VM starts and our agent reports from inside
   command   a first command answers, and the system says it is the build that was asked for
   files     a file goes in, is copied inside, and comes back the same
+  layer     a second disk is mounted as a layer, and a program in it runs by its name
   name      a name lookup finds an address
   web       a web server answers a request made by name
   shutdown  the guest halts when told to, and the VMM ends by itself
 Its times (ready, command, web, shutdown) are kept as well. A build whose entry in the plan says what
-it "waits" for is only named. BOOTS=n starts each build n times.
+it "waits" for is only named. BOOTS=n starts each build n times (3 unless said otherwise).
+
+It starts with direct-boot.sh's own settings. If a build doesn't come up with them, it is tried again with every
+change to its kernel off, and then with each change off alone, so the result names the one that doesn't fit.
 
 --vmm is a checkout with vmm/ built (uvm-vmm-core and the guest programs). Needs macOS, sudo for
 the network card, and room for one base disk (KEEP=1 keeps them).
@@ -23,7 +27,15 @@ the network card, and room for one base disk (KEEP=1 keeps them).
 import argparse, fcntl, hashlib, json, os, shutil, signal, statistics, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CHECKS = ("boot", "command", "files", "name", "web", "shutdown")
+CHECKS = ("boot", "command", "files", "layer", "name", "web", "shutdown")
+# direct-boot.sh's settings that change the kernel or its start, and their value for off.
+CHANGES = [("kexts", {"UVM_VMM_KEXTS": ""}), ("trim", {"TRIM": "0", "UVM_VMM_KEXTS": ""}), ("linkedit", {"UVM_VMM_LINKEDIT": ""}),
+           ("lowmem", {"UVM_VMM_LOWMEM": ""}), ("set", {"UVM_VMM_SET": ""}), ("fast-ipi", {"UVM_VMM_FAST_IPI": ""}),
+           ("clock-later", {"UVM_VMM_CLOCK_LATER": ""}), ("keep-kld", {"UVM_VMM_KEEP_KLD": ""}), ("fresh-panic", {"UVM_VMM_FRESH_PANIC": ""}),
+           ("whole-nest", {"UVM_VMM_WHOLE_NEST": ""}), ("read-now", {"UVM_VMM_READ_NOW": ""}), ("pages-later", {"UVM_VMM_PAGES_LATER": "", "UVM_VMM_PAGES_PRIORITY": ""}),
+           ("page-chunk", {"UVM_VMM_PAGE_CHUNK": ""}), ("fresh-memory", {"FRESH_MEMORY": "0"}), ("cache-later", {"UVM_VMM_CACHE_LATER": "0"}),
+           ("boot-args", {"BOOT_ARGS": "serial=0 keepsyms=1"})]
+PLAIN = {k: v for _, change in CHANGES for k, v in change.items()}
 NETKEY = "com.apple.security.uvm-names-network-interfaces"
 WEB = ("captive.apple.com", "/hotspot-detect.html", "Success")
 
@@ -71,7 +83,8 @@ class VM:
         with open(t0, "w") as f:
             f.write(repr(self.began))
         try:
-            run([os.path.join(self.ci, "direct-boot.sh"), os.path.join(base, "disk.img"), self.dir], limit, dict({"NET": "1", "NETKEY": NETKEY}, **env), log=self.log)
+            run([os.path.join(self.ci, "direct-boot.sh"), os.path.join(base, "disk.img"), self.dir], limit,
+                dict({"NET": "1", "NETKEY": NETKEY, "DISKS": os.path.join(base, "layer.cdr") + ":ro", "MORE_BOOT_ARGS": "uvm.layers=1"}, **env), log=self.log)
             while wait.poll() is None:
                 if not self.running():
                     raise Failed("the VMM ended before the guest was ready")
@@ -102,7 +115,7 @@ class VM:
                 print("   ", e)
 
 
-def check(vm, build, base, env, folder, limit):
+def check(vm, build, base, env, folder, limit, steps=CHECKS):
     done, times = {}, {}
 
     def command():
@@ -123,6 +136,12 @@ def check(vm, build, base, env, folder, limit):
             if hashlib.sha256(f.read()).digest() != hashlib.sha256(data).digest():
                 raise Failed("the file came back changed")
 
+    def layer():
+        out = vm.guest("uvm-layer-hello")
+        times["layer"] = vm.since()
+        if "from the layer" not in out:
+            raise Failed("another answer: " + out[:200])
+
     def name():
         out = vm.guest("for i in 1 2 3 4 5 6 7 8 9 10; do /usr/local/uvm/lookup %s && exit; sleep 1; done; exit 1" % WEB[0], 40)
         times["name"] = vm.since()
@@ -141,13 +160,13 @@ def check(vm, build, base, env, folder, limit):
         except Failed:
             pass
         while vm.running():
-            if time.time() - t > 30:
-                raise Failed("the VMM still runs 30 s after the guest was told to halt")
+            if time.time() - t > build.get("halt", 30):
+                raise Failed("the VMM still runs %d s after the guest was told to halt" % build.get("halt", 30))
             time.sleep(0.1)
         times["shutdown"] = round(time.time() - t, 2)
 
     try:
-        for step in CHECKS:
+        for step in steps:
             try:
                 if step == "boot":
                     times["ready"], detail = round(vm.start(base, env, limit), 2), None
@@ -161,6 +180,35 @@ def check(vm, build, base, env, folder, limit):
     finally:
         vm.stop()
     return done, times
+
+
+def keep(folder, out, build, what):
+    for f in ("serial.log", "vmm.err"):
+        if os.path.exists(os.path.join(folder, "vm", f)):
+            shutil.copy(os.path.join(folder, "vm", f), os.path.join(out, "results", "%s.%s%s" % (build, what, f)))
+
+
+def make_layer(base):
+    """A small HFS+ disk that adds one command."""
+    top = os.path.join(base, "layer")
+    os.makedirs(os.path.join(top, "bin"), exist_ok=True)
+    with open(os.path.join(top, "uvm-layer.json"), "w") as f:
+        json.dump({"path": ["bin"]}, f)
+    hello = os.path.join(top, "bin", "uvm-layer-hello")
+    with open(hello, "w") as f:
+        f.write("#!/bin/sh\necho from the layer\n")
+    os.chmod(hello, 0o755)
+    run(["hdiutil", "create", "-quiet", "-ov", "-fs", "HFS+", "-volname", "uvmtest", "-size", "16m", "-layout", "GPTSPUD", "-format", "UDTO", "-srcfolder", top, os.path.join(base, "layer")], 120)
+
+
+def find_change(vm, b, base, folder, limit):
+    """The changes without which a build that needs PLAIN comes up."""
+    good = []
+    for what, off in CHANGES:
+        done, _ = check(vm, b, base, dict(b.get("env") or {}, **off), folder, limit, ("boot", "command"))
+        if len(done) == 2 and all(x["ok"] for x in done.values()):
+            good.append(what)
+    return good
 
 
 def main():
@@ -206,15 +254,32 @@ def main():
                 t = time.time()
                 run([os.path.join(HERE, "base.sh"), json.dumps(b["source"]), base], 3600, {"VMM": vmm}, log=log)
                 result["base_seconds"] = round(time.time() - t)
-            for n in range(int(os.environ.get("BOOTS", 1))):
-                done, times = check(VM(vmm, os.path.join(folder, "vm"), log), b, base, b.get("env", {}), folder, b.get("limit", 120))
-                result["boots"].append({"checks": done, "times": times})
-            result["passed"] = all(len(x["checks"]) == len(CHECKS) and all(c["ok"] for c in x["checks"].values()) for x in result["boots"])
+            if not os.path.exists(os.path.join(base, "layer.cdr")):
+                make_layer(base)
+            vm, limit, env = VM(vmm, os.path.join(folder, "vm"), log), b.get("limit", 60), b.get("env") or {}
+
+            def boots(env):
+                all_ = []
+                for n in range(int(os.environ.get("BOOTS", 3))):
+                    done, times = check(vm, b, base, env, folder, limit)
+                    all_.append({"checks": done, "times": times})
+                    if n == 0 and not done.get("command", {}).get("ok"):
+                        break
+                return all_
+
+            passed = lambda all_: all(len(x["checks"]) == len(CHECKS) and all(c["ok"] for c in x["checks"].values()) for x in all_)
+            result["boots"] = boots(env)
+            result["settings"] = "default"
+            if not result["boots"][-1]["checks"].get("command", {}).get("ok"):
+                keep(folder, out, b["build"], "default.")
+                result["default"] = result["boots"]
+                result["boots"], result["settings"] = boots(dict(env, **PLAIN)), "every kernel change off"
+                if result["boots"][-1]["checks"].get("command", {}).get("ok"):
+                    result["runs_without"] = find_change(vm, b, base, folder, limit)
+            result["passed"] = passed(result["boots"])
         except Failed as e:
             result["error"] = str(e)
-        for f in ("serial.log", "vmm.err"):
-            if os.path.exists(os.path.join(folder, "vm", f)):
-                shutil.copy(os.path.join(folder, "vm", f), os.path.join(out, "results", "%s.%s" % (b["build"], f)))
+        keep(folder, out, b["build"], "")
         with open(path + ".new", "w") as f:
             json.dump(result, f, indent=1)
         os.replace(path + ".new", path)
@@ -222,7 +287,7 @@ def main():
             shutil.rmtree(folder, ignore_errors=True)
         times = [x["times"].get("command") for x in result["boots"] if x["times"].get("command")]
         wrong = result.get("error") or "; ".join("%s: %s" % (k, c["detail"]) for x in result["boots"] for k, c in x["checks"].items() if not c["ok"])
-        print("%-8s %-8s %s%s" % (b["version"], b["build"], "passed, first command after %.2f s" % statistics.median(times) if result["passed"] else "FAILED: ", "" if result["passed"] else wrong[:300]), flush=True)
+        print("%-8s %-8s %s%s" % (b["version"], b["build"], "passed with %s, first command after %.2f s" % (result["settings"], statistics.median(times)) if result["passed"] else "FAILED: ", "" if result["passed"] else wrong[:300]) + (", comes up without: " + ", ".join(result["runs_without"]) if "runs_without" in result else ""), flush=True)
         bad += not result["passed"]
     sys.exit(1 if bad else 0)
 

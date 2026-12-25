@@ -1,7 +1,7 @@
-From 796b5dab287ec9465b1a74053f0df979fb025f67 Mon Sep 17 00:00:00 2001
+From 2a88fbcd05f4338c870ab587d6810e8740f12785 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 23:24:14 +0000
-Subject: [PATCH] vmm: a processor model that old kernels know
+Subject: [PATCH 8/8] vmm: a processor model that old kernels know
  (UVM_VMM_CPU_MODEL)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -10,7 +10,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  1 file changed, 17 insertions(+)
 
 diff --git a/vmm/hv/src/lib/vmm/x86.c b/vmm/hv/src/lib/vmm/x86.c
-index 607d3e7..6fe23a3 100644
+index 607d3e7f..6fe23a33 100644
 --- a/vmm/hv/src/lib/vmm/x86.c
 +++ b/vmm/hv/src/lib/vmm/x86.c
 @@ -88,6 +88,22 @@ log2(u_int x)

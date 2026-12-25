@@ -11,9 +11,9 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 field() { python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get(sys.argv[2], ""))' "$source" "$1"; }
 source=$1; mkdir -p "$2"; out=$(cd "$2" && pwd)
-make -s -C "$VMM/vmm/guest" > /dev/null; make -s -C "$VMM/vmm/hostbase"
-work=$(mktemp -d "$out/work.XXXX"); mounted=()
-cleanup() { for m in ${mounted[@]+"${mounted[@]}"}; do hdiutil detach -quiet "$m" 2> /dev/null || hdiutil detach -quiet -force "$m" || true; done; rm -rf "$work"; }
+make -s -C "$VMM/vmm/guest" MIN=11.0 > /dev/null; make -s -C "$VMM/vmm/hostbase"
+work=$(mktemp -d "$out/work.XXXX"); mounted=() unmount=()
+cleanup() { for m in ${unmount[@]+"${unmount[@]}"}; do sudo umount "$m" 2> /dev/null || true; done; for m in ${mounted[@]+"${mounted[@]}"}; do sudo hdiutil detach -quiet "$m" 2> /dev/null || sudo hdiutil detach -quiet -force "$m" || true; done; sudo rm -rf "$work"; }
 trap cleanup EXIT
 mount_image() { # IMAGE NAME: read-only, not in the Finder
   mkdir -p "$work/$2"; sudo hdiutil attach -quiet -nobrowse -readonly -noverify -mountpoint "$work/$2" "$1"; mounted=("$work/$2" ${mounted[@]+"${mounted[@]}"})
@@ -24,11 +24,12 @@ case $(field kind) in
     python3 "$here/../ci/fetch.py" --board "$(field board)" --mlb "$(field mlb)" --os "$(field os)" - "$work"
     image=$work/recovery.dmg ;;
   installer)
-    curl -fsS --retry 3 -o "$work/pkg" "$(field url)"
-    (cd "$work" && xar -xf pkg SharedSupport.dmg); rm "$work/pkg"
+    python3 "$here/../ci/pkgcheck.py" "$(field url)" save SharedSupport.dmg "$work/SharedSupport.dmg"
     mount_image "$work/SharedSupport.dmg" support
     zip=$(find "$work/support" -name '*.zip' -path '*MacSoftwareUpdate*' | head -1)
+    unzip -l "$zip" | grep -E '\.dmg|chunklist'
     unzip -q -j "$zip" '*Restore/BaseSystem.dmg' -d "$work"
+    sudo hdiutil detach -quiet "$work/support" && mounted=() && rm "$work/SharedSupport.dmg"
     image=$work/BaseSystem.dmg ;;
   ipsw)
     python3 "$here/../ci/ipsw_part.py" "$(field url)" "$work/system.dmg" > /dev/null
@@ -41,13 +42,28 @@ case $(field kind) in
     fi ;;
   *) echo "unknown source: $source" >&2; exit 64 ;;
 esac
-mount_image "$image" system
-root=$work/system
+# Apple's recovery system is an HFS+ disk, or an APFS one with its kernel on a volume of its own.
+sudo hdiutil attach -nobrowse -readonly -noverify -nomount -plist "$image" > "$work/attached"
+dev=$(python3 -c 'import plistlib,sys; print(min((e["dev-entry"] for e in plistlib.load(open(sys.argv[1], "rb"))["system-entities"]), key=lambda d: (len(d), d)))' "$work/attached")
+mounted=("$dev" ${mounted[@]+"${mounted[@]}"})
+root=$work/system pre=$work/preboot; mkdir -p "$root" "$pre"
+vols=$(python3 "$VMM/vmm/recovery/volumes.py" "$dev"); echo "$dev: ${vols:-no APFS volumes}"
+if [ -n "$vols" ]; then
+  sudo mount -t apfs -o rdonly,nobrowse "/dev/$(echo "$vols" | awk -F'\t' '$2 != "Preboot" {print $1; exit}')" "$root"; unmount=("$root")
+  p=$(echo "$vols" | awk -F'\t' '$2 == "Preboot" {print $1}')
+  [ -z "$p" ] || { sudo mount -t apfs -o rdonly,nobrowse "/dev/$p" "$pre"; unmount+=("$pre"); }
+else
+  hfs=$(python3 -c 'import plistlib,sys; print(next(e["dev-entry"] for e in plistlib.load(open(sys.argv[1], "rb"))["system-entities"] if "HFS" in e.get("content-hint", "")))' "$work/attached")
+  sudo mount -t hfs -o rdonly,nobrowse "$hfs" "$root"; unmount=("$root")
+fi
 [ -d "$root/System/Library" ] || { echo "no macOS system in $image:" >&2; ls "$root" >&2; exit 1; }
 kc=$root/System/Library/KernelCollections/BootKernelExtensions.kc
-[ -f "$kc" ] || { echo "no kernel collection: this version needs the loader for older kernels" >&2; exit 2; }
+[ -f "$kc" ] || kc=$(sudo find "$pre" -path '*/boot/System/Library/KernelCollections/BootKernelExtensions.kc' | head -1)
+[ -n "$kc" ] && sudo cp "$kc" "$work/boot.kc.src" && kc=$work/boot.kc.src
+sudo test -f "$kc" || { echo "no kernel collection: this version needs the loader for older kernels" >&2; exit 2; }
 sudo env ROOT="$root" KERNEL="$kc" EXTRA="${EXTRA:-}" "$VMM/vmm/hostbase/hostbase.sh" image "$out/hfs" "$files"
 sudo chown -R "$(id -u)" "$out/hfs"
 mv "$out"/hfs/{disk.img,boot.kc,image.json} "$out/"; rm -rf "$out/hfs"
 sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' "$out/image.json" | head -1 > "$out/boot-uuid.new"
+echo "$out: $(tail -1 "$out/image.json" | cut -c1-200)"
 [ -s "$out/boot-uuid.new" ] && mv "$out/boot-uuid.new" "$out/boot-uuid"

@@ -26,6 +26,7 @@ jobs:
       inventory: ${{ steps.p.outputs.inventory }}
       inspect: ${{ steps.p.outputs.inspect }}
       boot: ${{ steps.p.outputs.boot }}
+      test: ${{ steps.p.outputs.test }}
       vmm_ref: ${{ steps.p.outputs.vmm_ref }}
     steps:
       - uses: actions/checkout@v4
@@ -38,6 +39,7 @@ jobs:
           echo "inventory=$(jq -r '.inventory // false' <<< "$REQUEST")" >> "$GITHUB_OUTPUT"
           echo "inspect=$(jq -c '.inspect // []' <<< "$REQUEST")" >> "$GITHUB_OUTPUT"
           echo "boot=$(jq -c '.boot // []' <<< "$REQUEST")" >> "$GITHUB_OUTPUT"
+          echo "test=$(jq -c '.test // []' <<< "$REQUEST")" >> "$GITHUB_OUTPUT"
           echo "vmm_ref=$(jq -r '.vmm_ref // ""' <<< "$REQUEST")" >> "$GITHUB_OUTPUT"
 
   inventory:
@@ -149,3 +151,75 @@ jobs:
       - name: Version 5
         if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.job.versions[4] }}
         run: compat/ci/boot.sh ${{ matrix.job.hv }} ${{ matrix.job.versions[4] }} ${{ matrix.job.variants }}
+
+  # The fast start of each build (compat/test/versions.py), up to eight builds for each Mac, two Macs at a time.
+  test:
+    name: test ${{ join(matrix.builds, ' ') }}
+    needs: plan
+    if: needs.plan.outputs.test != '[]'
+    runs-on: macos-15-intel
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        builds: ${{ fromJSON(needs.plan.outputs.test) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: compat/ci/mac-prepare.sh
+      - if: ${{ !cancelled() && matrix.builds[0] }}
+        run: compat/test/versions.py --vmm vmm-src --out out ${{ matrix.builds[0] }}
+      - if: ${{ !cancelled() && matrix.builds[0] }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.builds[0] }}
+          path: out/results/
+      - if: ${{ !cancelled() && matrix.builds[1] }}
+        run: compat/test/versions.py --vmm vmm-src --out out ${{ matrix.builds[1] }}
+      - if: ${{ !cancelled() && matrix.builds[1] }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.builds[1] }}
+          path: out/results/
+      - if: ${{ !cancelled() && matrix.builds[2] }}
+        run: compat/test/versions.py --vmm vmm-src --out out ${{ matrix.builds[2] }}
+      - if: ${{ !cancelled() && matrix.builds[2] }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.builds[2] }}
+          path: out/results/
+      - if: ${{ !cancelled() && matrix.builds[3] }}
+        run: compat/test/versions.py --vmm vmm-src --out out ${{ matrix.builds[3] }}
+      - if: ${{ !cancelled() && matrix.builds[3] }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.builds[3] }}
+          path: out/results/
+      - if: ${{ !cancelled() && matrix.builds[4] }}
+        run: compat/test/versions.py --vmm vmm-src --out out ${{ matrix.builds[4] }}
+      - if: ${{ !cancelled() && matrix.builds[4] }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.builds[4] }}
+          path: out/results/
+      - if: ${{ !cancelled() && matrix.builds[5] }}
+        run: compat/test/versions.py --vmm vmm-src --out out ${{ matrix.builds[5] }}
+      - if: ${{ !cancelled() && matrix.builds[5] }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.builds[5] }}
+          path: out/results/
+      - if: ${{ !cancelled() && matrix.builds[6] }}
+        run: compat/test/versions.py --vmm vmm-src --out out ${{ matrix.builds[6] }}
+      - if: ${{ !cancelled() && matrix.builds[6] }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.builds[6] }}
+          path: out/results/
+      - if: ${{ !cancelled() && matrix.builds[7] }}
+        run: compat/test/versions.py --vmm vmm-src --out out ${{ matrix.builds[7] }}
+      - if: ${{ !cancelled() && matrix.builds[7] }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.builds[7] }}
+          path: out/results/

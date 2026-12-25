@@ -1,7 +1,7 @@
-From 6a463a9bd1d8cfd323a3524a7d5f0f8a255aceb9 Mon Sep 17 00:00:00 2001
+From 3fb1aff1c615cfaa8568beb47727943cd4259d3d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 17:16:34 +0000
-Subject: [PATCH 7/7] netkey.py: room behind the driver's code, for macOS 26
+Subject: [PATCH 7/8] netkey.py: room behind the driver's code, for macOS 26
 
 There are 32 unused bytes before it, too few for the check. Its last page has 2,860 behind the code.
 
@@ -11,7 +11,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  1 file changed, 10 insertions(+), 3 deletions(-)
 
 diff --git a/vmm/guest/netkey.py b/vmm/guest/netkey.py
-index 1fa31e1..c8e4501 100644
+index 1fa31e18..c8e4501e 100644
 --- a/vmm/guest/netkey.py
 +++ b/vmm/guest/netkey.py
 @@ -5,8 +5,8 @@ collection that is started directly (kcboot), so that nothing checks its signatu
