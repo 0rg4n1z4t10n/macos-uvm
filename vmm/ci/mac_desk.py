@@ -62,11 +62,14 @@ class GitHub:
         commit = self.api("commits/vmm-logs/" + name)["commit"]
         return when(commit["committer"]["date"]), [f["path"] for f in self.api("git/trees/" + commit["tree"]["sha"])["tree"]]
 
+    def runs_of(self, workflow, more=""):
+        return self.api("actions/workflows/%s/runs?per_page=30%s" % (workflow, more))["workflow_runs"]
+
     def history(self, path, branch):
         """The runs of a workflow on a branch, the newest first."""
         asked, runs = self.past.get((path, branch), (0, None))
         if time.time() - asked > 60:
-            runs = self.api("actions/workflows/%s/runs?per_page=30&branch=%s" % (os.path.basename(path), urllib.parse.quote(branch, "")))["workflow_runs"]
+            runs = self.runs_of(os.path.basename(path), "&branch=" + urllib.parse.quote(branch, ""))
             self.past[(path, branch)] = time.time(), runs
         return runs
 
@@ -358,6 +361,19 @@ class Desk:
         return now - self.busy < IDLE
 
 
+def hand_over(it, github, own):
+    """The next desk is the one that waits already, or else an earlier one started again, which waits until this one has ended."""
+    try:
+        others = [r for r in github.runs_of("session-watch.yml") if r["id"] != own]
+        if not any(r["status"] != "completed" for r in others):
+            github.again(max(r["id"] for r in others), "rerun")
+        it.say("time is up: the next desk takes over")
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
+        it.say("time is up, and there is no next desk (%s): whoever waits goes now" % str(e)[:200])
+        if it.line:
+            it.start(it.line.waiting)
+
+
 def desk(github):
     it, began = Desk(github), time.time()
     while time.time() - began < LONGEST:
@@ -368,9 +384,7 @@ def desk(github):
         except (OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
             it.say("GitHub didn't answer: %s" % str(e)[:200])
         time.sleep(STEP)
-    it.say("time is up: whoever waits goes now, as nobody may be here next")
-    if it.line:
-        it.start(it.line.waiting)
+    hand_over(it, github, int(os.environ.get("GITHUB_RUN_ID", 0)))
 
 
 def main():

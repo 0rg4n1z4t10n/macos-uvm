@@ -163,3 +163,4 @@ GitHub runs twenty of our jobs at once, five of them on Macs. `mac-turn.yml` sta
   fourteen of the 24 hours before were ended for a lost Mac and not started again, so somebody had to notice.
 - **A new desk picks up what the old one left.** It looks for runs of the last three hours that were cancelled when their logs had been silent for two minutes, which is how a desk ends one for a lost Mac, and starts them again.
   So to end a session for good after its Mac was lost, delete the run or push a newer one; cancelling isn't enough. A session that still logs and is cancelled stays so.
+- **There is always a next desk.** One ends after 5 h 40 min. If none waits behind it, it starts an earlier one again, which takes over once it has ended.

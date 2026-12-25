@@ -190,6 +190,31 @@ class Turns(Case):
         self.assertEqual(m.macs(dict(run, run_attempt=2), [job("check", label=LINUX)], T0 + 60), {MAC: 1})
 
 
+class HandOver(Case):
+    def desks(self, **states):
+        for i, status in states.items():
+            self.g.add(int(i[1:]), DESK, status=status, conclusion="cancelled" if status == "completed" else None, path="session-watch.yml")
+        self.g.runs_of = lambda workflow: [r for r in self.g.all.values() if r["path"] == workflow]
+
+    def test_a_desk_that_waits_takes_over(self):
+        self.desks(d5="completed", d6="in_progress", d7="pending")
+        m.hand_over(self.d, self.g, 6)
+        self.assertEqual(self.g.started, [])
+
+    def test_otherwise_an_earlier_one_starts_again(self):
+        self.desks(d4="completed", d5="completed", d6="in_progress")
+        m.hand_over(self.d, self.g, 6)
+        self.assertEqual(self.g.started, [(5, "rerun")])
+
+    def test_without_one_whoever_waits_goes(self):
+        self.busy(*range(11, 18))
+        self.g.park(8, "memory")
+        self.steps(20)
+        self.desks(d6="in_progress")
+        m.hand_over(self.d, self.g, 6)
+        self.assertEqual(self.g.started, [(8, "rerun")])
+
+
 class Watch(Case):
     def test_a_silent_session_starts_again(self):
         self.busy(7)
