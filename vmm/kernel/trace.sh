@@ -65,16 +65,16 @@ with() { local kc=$1; shift; mkdir -p "kit-$kc"; [ -f "kit-$kc/boot.kc" ] || { c
 # turns ROUNDS NAME...: untraced starts that take turns, each round in another order. A NAME is one or more of the changes in as(), joined
 # with +, on top of the full set; next and cut (best and what is tried on top), new (cut and EXTRA, like +nest), best (the product's set), most and all are the ones that are named there. Long names don't fit into a socket's path. ahead (or ahead1, ahead2: with so many of the other processors) needs the list of touched for the same rest.
 as() {
-  local part set='' skip rest all=${1//light/new+sums+nodt+fips}; all=${all//new/cut${EXTRA:-}}; all=${all//next/best+tables+kld+logs+low256}; all=${all//cut/best+kld+clock+logs+panic+nbuf1}; all=${all//best/most+link+prod} args=$bootargs; all=${all//most/all+buf+kexts}; all=${all//all/hash+low+read256+here+late}; env='' skip=''
+  local part set='' rest all=${1//light/new+sums+nodt+fips}; all=${all//new/cut${EXTRA:-}}; all=${all//next/best+tables+kld+logs+low256}; all=${all//cut/best+kld+clock+logs+panic+nbuf1}; all=${all//best/most+link+prod} args=$bootargs; all=${all//most/all+buf+kexts}; all=${all//all/hash+low+read256+here+late}; env=''
   for part in ${all//+/ }; do
     case $part in
       full) ;;
       ahead*) rest=+$1+; rest=${rest/+$part+/+}; rest=${rest#+}; env+="UVM_VMM_AHEAD=$PWD/touched-${rest%+}.txt"$'\n'
         [ "$part" = ahead ] || env+="UVM_VMM_AHEAD_CPUS=${part#ahead}"$'\n' ;;
       ready) rest=+$1+; rest=${rest/+ready+/+}; rest=${rest#+}; env+="UVM_VMM_READY=$PWD/ready-${rest%+}.kc"$'\n' ;;
-      sums) skip+=",__ZN6OSKext25updateLoadedKextSummariesEv" ;;
-      nodt) skip+=",_dtrace_postinit,_fbt_init,_sdt_init"; args+=" dtrace_dof_mode=0" ;;
-      fips) skip+=",com.apple.kec.corecrypto:_fipspost_post" ;;
+      sums) env+="UVM_VMM_PANIC_KEXTS=0"$'\n' ;;
+      nodt) env+="UVM_VMM_DTRACE=0"$'\n' ;;
+      fips) env+="UVM_VMM_SELF_TESTS=0"$'\n' ;;
       nobox) env+="UVM_VMM_KEXTS=$W/vmm/kernel/sets/nosandbox.txt"$'\n' ;;
       own) env+="UVM_VMM_READY_HOW=own"$'\n' ;;
       whole) env+="UVM_VMM_READY_HOW=read"$'\n' ;;
@@ -114,7 +114,6 @@ as() {
       *) echo "no change $part"; return 1 ;;
     esac
   done
-  [ -z "$skip" ] || env+="UVM_VMM_SKIP=${skip#,}"$'\n'
   [ "$args" = "$bootargs" ] || env+="BOOT_ARGS=$args"$'\n'
   [ -z "$set" ] || env+="UVM_VMM_SET=${set#,}"
 }

@@ -554,6 +554,26 @@ skip_zeroing_tables(const uint8_t *kc, size_t kc_size)
 	fprintf(stderr, "kcboot: zeroing of the first page tables found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
 }
 
+/*
+ * Parts of the guest's kernel that a job seldom needs: SETTING=0 leaves them out, and UVM_VMM_SECURE=1 keeps all of them, whatever the settings say.
+ * What each one is for and what it costs is in vmm/kernel/PROTECTIONS.md.
+ */
+static const struct part {
+	const char *setting, *functions;
+} parts[] = {
+	{"UVM_VMM_PANIC_KEXTS", "__ZN6OSKext25updateLoadedKextSummariesEv"},
+	{"UVM_VMM_DTRACE", "_dtrace_postinit,_fbt_init,_sdt_init"},
+	{"UVM_VMM_SELF_TESTS", "com.apple.kec.corecrypto:_fipspost_post"},
+};
+
+static bool
+part_off(const char *setting)
+{
+	const char *secure = getenv("UVM_VMM_SECURE"), *value = getenv(setting);
+
+	return value != NULL && *value == '0' && !(secure != NULL && *secure == '1');
+}
+
 /* UVM_VMM_SKIP=[BUNDLE:]SYMBOL[,...]: these functions of the kernel, or of a kext, return 0 at once. For trying out what a part of the kernel costs. */
 static void
 skip_functions(const uint8_t *kc, size_t kc_size, const char *names)
@@ -634,7 +654,7 @@ static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
 	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
-	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SKIP", "SET"};
+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "PANIC_KEXTS", "DTRACE", "SELF_TESTS", "SECURE", "SKIP", "SET"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
 	size_t size = 0;
@@ -1088,6 +1108,7 @@ kcboot(void)
 	const char *ready = getenv("UVM_VMM_READY");
 	char *key = ready != NULL ? ready_key(&st, drop_linkedit) : NULL;
 	struct ready kept = {0};
+	char *line;
 	if (ready != NULL && ready_map(ready, key, guest, lowmem, &kept)) {
 		fprintf(stderr, "kcboot: the kernel is ready from an earlier start\n");
 		lo = KERNEL_BASE + kept.gpa;
@@ -1196,6 +1217,9 @@ kcboot(void)
 		no_pending_ipi(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_LAZY_TIMER") != NULL && *getenv("UVM_VMM_LAZY_TIMER") == '1')
 		lazy_timer(kc, (size_t)st.st_size);
+	for (size_t i = 0; i < sizeof(parts) / sizeof(parts[0]); i++)
+		if (part_off(parts[i].setting))
+			skip_functions(kc, (size_t)st.st_size, parts[i].functions);
 	if (getenv("UVM_VMM_SKIP") != NULL)
 		skip_functions(kc, (size_t)st.st_size, getenv("UVM_VMM_SKIP"));
 	if (getenv("UVM_VMM_SET") != NULL)
@@ -1211,6 +1235,9 @@ prepared:
 	free(key);
 	if (kept.clock_later)
 		tell_the_time();
+	/* Programs then don't hand their probes to the kernel either. */
+	if (part_off("UVM_VMM_DTRACE") && strstr(config.cmdline, "dtrace_dof_mode=") == NULL && asprintf(&line, "%s dtrace_dof_mode=0", config.cmdline) > 0)
+		config.cmdline = line;
 	uvm_mark("kernel prepared");
 	if (getenv("UVM_VMM_WATCH") != NULL)
 		watch(kc, (size_t)st.st_size, getenv("UVM_VMM_WATCH"));
