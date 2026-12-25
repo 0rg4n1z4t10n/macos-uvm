@@ -1130,7 +1130,7 @@ index 8baf64cc..d78134b9 100644
          return runner
      }
 diff --git a/Sources/uvm-agent/main.swift b/Sources/uvm-agent/main.swift
-index 64058af3..45485cb1 100644
+index 64058af3..7d34ae7c 100644
 --- a/Sources/uvm-agent/main.swift
 +++ b/Sources/uvm-agent/main.swift
 @@ -138,7 +138,8 @@ final class Session: @unchecked Sendable {
@@ -1152,7 +1152,7 @@ index 64058af3..45485cb1 100644
          }
      }
  
-@@ -211,6 +214,28 @@ final class Session: @unchecked Sendable {
+@@ -211,6 +214,27 @@ final class Session: @unchecked Sendable {
          }
      }
  
@@ -1168,7 +1168,6 @@ index 64058af3..45485cb1 100644
 +        guard fd >= 0 else {
 +            let why = errno
 +            fail(why == ECONNREFUSED ? "refused: nothing listens on port \(port)" + (request.host.map { " of \($0)" } ?? "")
-+                : why == EINVAL ? "connect takes a host only as a numeric address"
 +                : "failed: \(host) port \(port): \(String(cString: strerror(why)))")
 +            return
 +        }
@@ -1181,7 +1180,7 @@ index 64058af3..45485cb1 100644
      func exec(_ request: AgentProtocol.Request) {
          let userName = request.user ?? "root"
          guard let account = lookupAccount(userName) else { fail("no such user in guest: \(userName)"); return }
-@@ -323,6 +348,7 @@ while true {
+@@ -323,6 +347,7 @@ while true {
          sleep(1)
          continue
      }
@@ -1752,7 +1751,7 @@ index 352ee8e6..68a3b79e 100644
  
 diff --git a/Tests/UVMCoreTests/PortPublisherTests.swift b/Tests/UVMCoreTests/PortPublisherTests.swift
 new file mode 100644
-index 00000000..be7b74dc
+index 00000000..3bf2ffba
 --- /dev/null
 +++ b/Tests/UVMCoreTests/PortPublisherTests.swift
 @@ -0,0 +1,295 @@
@@ -1988,7 +1987,7 @@ index 00000000..be7b74dc
 +            XCTAssertEqual(answer.type, .response, name)
 +            XCTAssertEqual(channel.takeBuffered() + (readAll(channel.fd) ?? Data()), Data("right behind".utf8), name)
 +
-+            for (bad, text) in [(AgentProtocol.Request(op: .connect), "port"), (.init(op: .connect, port: 80, host: "localhost"), "numeric"),
++            for (bad, text) in [(AgentProtocol.Request(op: .connect), "port"), (.init(op: .connect, port: 80, host: "localhost"), "failed: "),
 +                                (.init(op: .connect, port: 1), "refused: "), (.init(op: .connect, port: 1, host: "127.0.0.1"), "refused: ")] {
 +                let channel = try agent.connect()
 +                try channel.send(Frame.json(.request, bad))
