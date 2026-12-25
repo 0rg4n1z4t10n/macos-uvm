@@ -1,5 +1,6 @@
 # Sourced by layers/mac/live's scripts, in $OUT. A VM gets several layers at once: those that this Mac doesn't have yet are made in it, then all are
-# tested, so that a session needs few VM starts (GitHub's Macs get lost after 15 to 20). Sessions begin at 011 and 021.
+# tested, so that a session needs few VM starts (GitHub's Macs get lost after 15 to 20). Sessions begin at 021 and 031.
+# The base has launchd jobs for our own three programs and none of Apple's, so that launchd can take over with those of a layer.
 L=$GITHUB_WORKSPACE/layers S=$GITHUB_WORKSPACE/svc-src/vmm/recovery
 mine=$GITHUB_WORKSPACE; GITHUB_WORKSPACE=$mine/vmm-src; . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; GITHUB_WORKSPACE=$mine
 export NET=1 LIMIT=100 CPUS=4 MEM=${MEM:-6G} UVM_LAYERS_CACHE=$OUT/cache
@@ -9,12 +10,14 @@ uc() { sudo python3 "$B/uvmctl.py" --vsock "vm-$VM" "$@"; }
 # prepare [LAYER...]: the VMM, the base, the empty disks (disks.sh made them on Linux) and the LAYERs' downloads, once per Mac.
 prepare() {
   local l
-  case " $* " in *" playwright "*|*" firefox "*) zig || return 1 ;; esac
+  case " $* " in *" playwright "*|*" firefox "*|*" java "*) zig || return 1 ;; esac
   for l in "$@"; do [ -s "$l.img" ] || [ -e "log/fetch-$l.ok" ] || { download "$l" > "log/fetch-$l.log" 2>&1 && : > "log/fetch-$l.ok"; } & done
   if [ ! -s base/boot-uuid ]; then
     mkdir -p "$W/vmm/hostbase/build" && : > "$W/vmm/hostbase/build/no-sums"
     sudo mdutil -a -i off > /dev/null 2>&1
-    build && cc -O2 -Wall -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c" || return 1
+    build || return 1
+    sed -i '' "s/^secure_jobs=.*/secure_jobs='^nothing\$'/; s/\[ \"\${SECURE:-}\" = 1 \] && sudo env KEEP/sudo env KEEP/" "$B/mkbase.sh"
+    grep -q '^  sudo env KEEP' "$B/mkbase.sh" && cc -O2 -Wall -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c" || return 1
     CACHE_HASHES=code WARMLIST=0 "$B/mkbase.sh" base > mkbase.log 2>&1 || { tail -30 mkbase.log; return 1; }
     mkdir -p disks "$L/basics/files" && tar -C "$L/basics/files" -xf "$GITHUB_WORKSPACE/basics-built/basics.tar" && tar -C disks -xzf "$GITHUB_WORKSPACE/basics-built/disks.tar.gz" || return 1
     echo "base and disks after $SECONDS s"
@@ -48,6 +51,7 @@ download() {
   "$L/tools/fetch.sh" "$1" x86_64 || return
   case $1 in
     macports) "$L/macports/files.sh" ;;
+    java) zig && "$L/tools/layer-stubs.sh" java "$PWD/zig/ziglang/zig" --have "$L/base/24H241-libraries.txt" ;;
     playwright) zig && "$L/playwright/stubs.sh" "$PWD/zig/ziglang/zig" --have "$L/base/24H241-libraries.txt" ;;
     firefox|chrome|vscode|zed) zig && "$L/tools/app-files.sh" "$1" "$PWD/zig/ziglang/zig" --have "$L/base/24H241-libraries.txt" ;;
   esac

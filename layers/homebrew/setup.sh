@@ -16,8 +16,7 @@ for d in bin etc include lib opt sbin share var Cellar Caskroom Frameworks; do
   [ -e "$prefix/$d" ] || ln -s "$state/$d" "$prefix/$d"
 done
 ln -sfn /Volumes/homebrew/Homebrew/bin/brew "$state/bin/brew"
-# Homebrew runs as root only inside containers, which it knows by this file.
-[ -e /.dockerenv ] || : > /.dockerenv
+: > /var/run/.dockerenv
 # On Intel it installs nothing without this file. It needs the tools for codesign, which the base has, and for packages that it has to compile.
 dev=/Library/Developer/CommandLineTools
 if [ ! -e "$dev/usr/bin/clang" ]; then

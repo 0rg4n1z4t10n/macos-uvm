@@ -20,6 +20,10 @@ fi
     pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang
     "$here/playwright/stubs.sh" "${RUNNER_TEMP:-/tmp}/zig/ziglang/zig" --have "$here/base/24H241-libraries.txt"
   fi
+  if [ "$tool" = java ]; then
+    [ -d "${RUNNER_TEMP:-/tmp}/zig" ] || pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang
+    "$here/tools/layer-stubs.sh" java "${RUNNER_TEMP:-/tmp}/zig/ziglang/zig" --have "$here/base/24H241-libraries.txt"
+  fi
   [ "$tool" = macports ] && { command -v 7z > /dev/null || sudo apt-get install -qq p7zip-full > /dev/null; "$here/macports/files.sh"; }
   case $tool in firefox|chrome|zed|vscode)
     command -v 7z > /dev/null || sudo apt-get install -qq p7zip-full > /dev/null
@@ -35,6 +39,7 @@ fi
   elif [ -f "$here/$tool/install.sh" ]; then
     (cd "$layer" && UVM_DATA=$layer bash "$here/$tool/install.sh") || echo "INSTALL FAILED: $tool $arch"
   fi
+  case $tool in cocoapods|fastlane) mkdir -p "$out/rb"; tar -C "$out/rb" -xf "$layer"/files/ruby-*.tar.gz; mv "$out"/rb/* "$out/ruby"; "$here/tools/rbconfig.sh" "$out/ruby"; grep -rn "bin/install" "$out"/ruby/lib/ruby/*/*/rbconfig.rb; rm -rf "$out/rb" "$out/ruby" ;; esac
   if [ ! -f "$here/$tool/install.sh" ] && [ -n "$(ls "$layer/files")" ] && ! ls "$layer"/files/*.gem > /dev/null 2>&1; then
     command -v 7z > /dev/null || sudo apt-get install -qq p7zip-full > /dev/null
     for f in "$layer"/files/*; do "$here/tools/unpack.sh" "$f" "$layer/$(basename "$f").d"; done
@@ -45,6 +50,7 @@ fi
     rm -rf "$layer/files"
   fi
   python3 -I "$here/tools/analyze.py" --json "$out/$tool-$arch.json" "$here/base/24H241" "$layer" "$tool $arch"
+  [ "$tool" != java ] || { ls -R "$layer/stubs"; cat "$layer/Contents/Home/bin/java"; grep -ac "allow-dyld-environment-variables" "$layer/Contents/Home/bin/java.bin"; }
   ls -d "$layer"/*.app "$layer"/*.app/Contents/MacOS/* 2> /dev/null
   if [ "$tool" = playwright ]; then for b in "$layer"/browsers/*; do python3 -I "$here/tools/analyze.py" "$here/base/24H241" "$b" "${b##*/} $arch"; done; ls -R "$layer/stubs" 2> /dev/null | head -80; fi
   [ -f "$here/$tool/inspect.sh" ] && [ "$arch" = x86_64 ] && bash "$here/$tool/inspect.sh" "$layer"

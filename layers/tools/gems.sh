@@ -7,6 +7,7 @@ cd "$UVM_DATA"
 mkdir t cc; tar -xf files/ruby-*.tar.gz -C t
 bin=$(find t -path '*/bin/ruby' | head -1)
 mv "$(dirname "$(dirname "$bin")")" ruby; rm -rf t
+"${BASH_SOURCE[0]%/*}/rbconfig.sh" ruby
 mv cc-bin cc/bin; mv stubs.sh cc/; mkdir cc/files; mv files/ziglang-*.whl cc/files/
 (cd cc && CC_SEED=0 UVM_DATA=$PWD bash ../cc-install.sh)
 mkdir -p state bin

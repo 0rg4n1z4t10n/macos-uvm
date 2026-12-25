@@ -1,5 +1,4 @@
-# Session 3. Browsers without a window, on empty stand-ins for the frameworks that recovery lacks: Playwright's own, then Firefox and Chrome.
-. "$GITHUB_WORKSPACE/layers/mac/rounds.sh"; prepare node playwright macports firefox chrome zed vscode || exit 1
-round web basics node playwright macports
-round apps basics firefox chrome zed vscode
+# Session 3 (session 2, run 51754281384, results in docs/apps.md): what failed there, with its fix. Homebrew first.
+. "$GITHUB_WORKSPACE/layers/mac/rounds.sh"; prepare git cc homebrew cocoapods fastlane java node python ruby go || exit 1
+round brew git basics cc homebrew
 summary
