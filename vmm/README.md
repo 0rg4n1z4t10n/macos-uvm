@@ -252,6 +252,12 @@ from this Mac's recovery image in about 1 minute (vmm/hostbase), `ROOTFS=apfs` t
 mkrecovery.sh (about 4 minutes; `PID1=uvm-init` keeps uvm-init as process 1). direct-boot.sh finds an HFS+ base's
 files beside its disk.img and falls back to taking them from an APFS image's Preboot volume.
 
+macOS 10.8 to 10.15 take the same route. Apple's recovery images of them are HFS+ with the kernel in the system folder, which
+mkbase.sh makes a base from too. They have neither virtio nor vsock drivers, so such a start uses AHCI disks and an e1000 card,
+and the agent's connections go over a small shared disk (`vmm/guest/agent_line.c`). `uvm-start` puts the sockets of vsock in
+front of it (`vmm/tools/uvm-line.h`: `VMDIR/vsock/connect` and the ready line), so whoever uses it sees no difference, but for
+published ports and shared folders, which those versions can't have. direct-boot.sh leaves the disk to `ci/uvmctl.py`.
+
 Off switches for what has no setting otherwise, today's behaviour staying the default: UVM_VMM_VMNET_WAIT=1 (wait for
 vmnet before the VM starts), UVM_VMM_AHCI_ROTATING=1 (AHCI disks say they turn), UVM_VMM_TIMER_SIGNAL=always (wake
 the timer thread for every reset), UVM_VMM_MEM_UNALIGNED=1 (guest memory not lined up to 2 MB in the host),
