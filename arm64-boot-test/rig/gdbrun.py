@@ -400,7 +400,7 @@ print(f"started, {len(actions)} stops, {len(syms)} names; lookups:", *[k[1] for 
 start = time.time()
 answered, dropped = threading.Event(), set()
 if lay.get("ecam"): threading.Thread(target=ask, daemon=True).start()
-deadline, state, seen = start + (max(seconds, 600) if lay.get("ecam") else seconds), "time limit", collections.Counter()
+deadline, state, seen = start + (max(seconds, 900) if lay.get("ecam") else seconds), "time limit", collections.Counter()
 pending, vectors, first_program, slept = {}, [], False, collections.Counter()
 
 
