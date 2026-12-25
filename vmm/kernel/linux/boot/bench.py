@@ -101,6 +101,8 @@ def boot(elf, options=(), started=None, ram=None, limit=60):
     finally:
         qemu.kill()
         qemu.wait()
+    if MARKS[-1][0] not in seen and RAW and any("UVM-INIT done" in line for line in log):
+        return boot(elf, options, started, ram, limit)    # old kernels let the lines of two processors mix
     if MARKS[-1][0] not in seen:
         raise SystemExit("no process 1; the last lines:\n" + "\n".join(log[-15:]))
     return seen
