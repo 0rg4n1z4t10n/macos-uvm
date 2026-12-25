@@ -130,18 +130,24 @@ VM doesn't need them on the host any more, and an upgrade of uvm can't break a b
   disk check (`fsck -qL -R 1`) fails on a read-only HFS+ disk, which panics the kernel ("fsck[20] exited"). With recovery's files launchd says "BaseSystem environment
   starting" and leaves those steps out **[M]** (029.log, serial-over-live-stubs.log and serial-over-rec-1.log). What tells it so is `/System/Library/BaseSystem`, the only path of
   that kind in launchd's libraries that recovery has and a whole macOS lacks (032.log). So a base from a whole macOS has that name as a link that leads nowhere, and
-  process 1 makes its target just before launchd takes over (`AS_RECOVERY` in `vmm/guest/init.c`). Until then programs see a whole macOS. launchd then ran and started Apple's jobs in two starts of two **[M]**
-  (033-lost5.log; the Mac was lost after them). Rejected: a stand-in for `fsck`, as launchd then stops at its next step, mounting all disks (032.log).
+  process 1 makes its target just before launchd takes over (`AS_RECOVERY` in `vmm/guest/init.c`). Until then programs see a whole macOS. launchd then ran and started Apple's jobs in six starts of six **[M]**
+  (51759929634-hostbase, 033-lost4.log and 034.log). **Open:** `trustd` ends at once there with 78, which it doesn't with recovery's files, so `codesign -v` gets no answer; 038 looks for the setting. Rejected: a stand-in for `fsck`, as launchd then stops at its next step, mounting all disks (032.log).
 - **Nothing on the Mac changes.** Maps go to `~/Library/Caches/macos-uvm/host` (uvm: its own cache folder).
 - Names outside ASCII are left out for now, and counted: 18 of 291,577. So are 85 files that not every user may read.
 
 ## What doesn't work yet
 
 - **`services:`** in uvm's first release with `from: host`, which refuses them. Apple's launchd can take over since then (above), and `vmm/hostbase/uvm/services-from-host.patch`
-  allows them (for the commit in `vmm/hostbase/uvm/onto`); 034 is its test on a Mac.
+  allows them (for the commit in `vmm/hostbase/uvm/onto`); 040 is its test on a Mac.
 - **Sharing between different builds of macOS.** An image made on 24H241 only runs on Macs with 24H241, and only as long as they stay on it: after an update of macOS `uvm`
   says that the image has to be built again.
-- Shared folders (`-v`), as with recovery's base.
+
+## Shared folders
+
+`uvm run -v` works on the host's files as on recovery's base: both sides see each other's files, also while the VM runs, and `:ro` refuses writes **[M]** (51759929634-hostbase, 035.log).
+Outside `/Volumes` the folder to mount on has to be made first, which makes the system disk writable (`uvm-init writable`). That is why every base has 6 GB of room in its volume (`room` in
+`base-spec.sh`); it takes no space in the map, and what the VM writes goes to a file of its own. `/src`, `/opt/ro` and files in `/usr/local` worked with all of the host's files in one start,
+which took 4.7 s for three folders **[M]** (036.log). With room the volume is 29 GB, above the 10 GB from which macOS sets a zone apart for often read files; there was none after that start.
 
 ## Mode 2 and registries
 
@@ -305,6 +311,10 @@ Scripts are in `vmm/hostbase/live`; a push to `vmm/hostbase/ci/session-on` start
 | 025 to 028 | All of uvm again: build, refusal of copies, push (3.1 MB), pull, run. Passed in 028, after three differences between a whole macOS and recovery were found | done |
 | 029, 030 | None of Apple's jobs in the host's bases, 40 programs at once, why launchd ends the VM | done |
 | 031 | uvm as handed over: the same as 028, and it compiles for Apple silicon | done |
-| 032, 033 | What makes launchd start as it does with recovery's files, and that it does | two starts, more to come |
-| 034 | `services:` with `from: host` in uvm | waiting |
+| 032 to 034 | What makes launchd start as it does with recovery's files, and that it does | done |
+| 035 | `services:` and `-v` with `from: host` in uvm | `-v` passed; the services were asked before launchd ran, 040 asks again |
+| 036, 039 | A shared folder outside `/Volumes`, a writable `/usr/local` | one start passed, more to come |
+| 037 | `system` folder by folder, to compare with another Mac (`ci/system.sh`) | waiting |
+| 038 | Why `trustd` ends on the host's files | waiting |
+| 040 | `services:` with `from: host` in uvm, once launchd runs | waiting |
 | 001 | What an Intel Mac has. No VM | waiting |
