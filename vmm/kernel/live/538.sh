@@ -1,3 +1,4 @@
-# Large entries in the guest's tables: earlier starts with them lost their Mac. In small steps, so that the log says how far it came.
-step() { echo; echo "== $(date -u +%T) hvbench $*"; ./hvbench -t 60 "$@"; sleep 15; }
-for mb in 2 32 256 1024; do step -m $mb -b superpage-2M -r run mem; done
+# The real guest with one large entry in its tables for each 2 MB block. Earlier starts with 2 MB pages lost their Mac, so not again if this one did.
+ls "$OUT"/log/538-lost* 2> /dev/null && exit
+. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
+job new+large k1; job new+blocks k1; job new+large k2; job new+blocks k2; cat log/rows.txt
