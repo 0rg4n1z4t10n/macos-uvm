@@ -9,24 +9,26 @@
 # SECURE=1 makes a base for UVM_VMM_SECURE=1: the library cache signed in one part with hashes for all of it, and libnetwork as Apple made it
 # (CACHE_HASHES=all LIBNETWORK=1, HFS+); DIR/secure-base says so. Our process 1 and our signature on the cache stay (docs/boot-decisions.md, S6, S10).
 # direct-boot.sh patches NETKEY into its own copy of boot.kc. Needs sudo.
+# PREBUILT=1 uses the guest programs and hostfs already built (an installed tree); VOLUMES=CMD lists a disk's APFS
+# volumes in place of recovery/volumes.py, so that neither make nor python3 is needed.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 [ $# -eq 1 ] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" | grep -v '^set '; exit 2; }
 mkdir -p "$1"; out=$(cd "$1" && pwd); cd "$out"
 [ "${SECURE:-}" = 1 ] && CACHE_HASHES=all LIBNETWORK=1
-make -s -C "$here/../guest" > /dev/null
+[ "${PREBUILT:-}" = 1 ] || make -s -C "$here/../guest" > /dev/null
 "$here/get-basesystem.sh"
 if [ "${ROOTFS:-hfs}" = apfs ]; then
   PID1=${PID1:-uvm} EARLY='' JOB="agent net dns" UNCOMPRESS="System/Library/dyld usr/lib/dyld" INSPECT=0 \
     "$here/../recovery/mkrecovery.sh" BaseSystem.cdr disk.cdr facts.txt
   exit
 fi
-make -s -C "$here/../hostbase"
+[ "${PREBUILT:-}" = 1 ] || make -s -C "$here/../hostbase"
 dev=$(hdiutil attach -nobrowse -noverify -nomount -readonly -imagekey diskimage-class=CRawDiskImage BaseSystem.cdr | awk 'NR==1 {print $1}')
 mnt=$(mktemp -d) pre=$(mktemp -d)
 cleanup() { sudo umount "$mnt" "$pre" 2> /dev/null || true; hdiutil detach "$dev" > /dev/null 2>&1 || true; rmdir "$mnt" "$pre" 2> /dev/null || true; }
 trap cleanup EXIT
-vols=$(python3 "$here/../recovery/volumes.py" "$dev")
+vols=$(${VOLUMES:-python3 "$here/../recovery/volumes.py"} "$dev")
 sudo mount -t apfs -o rdonly,nobrowse "/dev/$(echo "$vols" | awk -F'\t' '$2 == "Preboot" {print $1}')" "$pre"
 kc=$(sudo find "$pre" -path "*/boot/System/Library/KernelCollections/BootKernelExtensions.kc" | head -1)
 [ -n "$kc" ] || { echo "no kernel collection in BaseSystem.cdr" >&2; exit 1; }
