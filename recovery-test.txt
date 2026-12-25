@@ -1,0 +1,178 @@
+0.0.6
+15:54:46 step: uvm build of apple-copy
+15:56:03 making the recovery base (macOS 15.8.3 24H241, direct boot, needs sudo)
+15:58:01 base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 194.3 s
+15:58:08 booting the recovery VM (vmm)
+15:58:14 guest shell ready after 207.5 s (macOS 15.8.3)
+15:58:14 step 1: run mkdir -p bin && cp /usr/bin/true bin/true
+15:58:33 layer uvmdata made anew from its files
+15:58:33 built local/refused-apple-copy:latest in 226.6 s
+15:58:33 local/refused-apple-copy:latest
+layer files (no file of the base's, nothing under System/Library or dyld):
+uvm: error: apple-file: uvmdata.img holds a program signed by Apple (/bin/true); Apple's files can't be pushed
+PASS: push refuses a layer with Apple's files (apple-copy)
+15:58:38 step: uvm build of dyld-path
+15:59:02 base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 23.3 s
+15:59:02 data disk from cache
+15:59:02 booting the recovery VM (vmm)
+15:59:04 guest shell ready after 26.0 s (macOS 15.8.3)
+15:59:04 step 1: run mkdir -p System/Library/dyld && echo ours > System/Library/dyld/notes.txt
+15:59:17 layer uvmdata made anew from its files
+15:59:17 built local/refused-dyld-path:latest in 39.0 s
+15:59:17 local/refused-dyld-path:latest
+layer files (no file of the base's, nothing under System/Library or dyld):
+uvm: error: apple-file: layer uvmdata holds /System/Library/dyld/notes.txt, a place for Apple's files; such a layer can't be pushed
+PASS: push refuses a layer with Apple's files (dyld-path)
+15:59:22 step: uvm build of examples/recovery
+15:59:28 base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 5.8 s
+15:59:35 booting the recovery VM (vmm)
+15:59:37 guest shell ready after 15.1 s (macOS 15.8.3)
+15:59:37 step 1: copy hello.sh to /Volumes/uvmdata/bin/hello.sh
+15:59:40 step 2: run chmod 755 bin/hello.sh && bin/hello.sh > built.txt
+15:59:41 step 3: run i=0; while [ $i -lt 20000 ]; do printf 'UVM-DEL%sMARKER %d\n' ETED- $i; i=$((i + 1)); done > scratch.txt && sync
+15:59:42 step 4: run rm scratch.txt && sync
+15:59:52 layer uvmdata made anew from its files
+15:59:52 built local/recovery-test:latest in 30.1 s
+15:59:52 local/recovery-test:latest
+PASS: build (30.2 s)
+IMAGE                       MACOS   DISK  ON DISK  CREATED
+local/recovery-test:latest  15.8.3  0 B   3.0 GiB  2026-12-25T15:59:52Z
+{
+  "config" : {
+    "agent" : true,
+    "arch" : "amd64",
+    "base" : {
+      "boardID" : "Mac-0CFF9C7C2B63DF8D",
+      "changed" : [
+        "libnetwork"
+      ],
+      "files" : "e7e2020aa6265565d1df28f009825b98e24a5267436e173e56969fc1ff14fb56",
+      "kind" : "apple-recovery",
+      "layout" : "hfs-kcboot",
+      "osBuild" : "24H241",
+      "osVersion" : "15.8.3",
+      "recipe" : "1c6ecafead08268540e6aac0f48953a2741043f56070e1e85097be39c8647a4f",
+      "sha256" : "54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903",
+      "size" : 1338634905
+    },
+    "cpuCount" : 4,
+    "defaultUser" : "root",
+    "diskSize" : 0,
+    "disks" : [
+      {
+        "name" : "uvmdata",
+        "readOnly" : true,
+        "size" : 1073741824
+      }
+    ],
+    "display" : {
+      "height" : 800,
+      "pixelsPerInch" : 72,
+      "width" : 1280
+    },
+    "labels" : {
+
+    },
+    "memorySize" : 4294967296,
+    "os" : "darwin",
+    "osBuild" : "24H241",
+    "osVersion" : "15.8.3",
+15:59:52 step: cached rebuild
+15:59:57 base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 5.1 s
+15:59:57 steps 1-4 from cache
+16:00:06 layer uvmdata made anew from its files
+16:00:06 built local/recovery-test:latest in 13.4 s
+16:00:06 local/recovery-test:latest
+PASS: cached rebuild (13.5 s)
+base: apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+disk uvmdata: 4 files
+  /bin/hello.sh (100 bytes, sha256 0707432f9b26)
+  /built.txt (41 bytes, sha256 cada9d35571c)
+  /uvm-layer.json (16 bytes, sha256 79e1edf94c61)
+  /uvm-session (0 bytes, sha256 e3b0c44298fc)
+dry run: nothing uploaded
+layer files: /bin/hello.sh /built.txt /uvm-layer.json /uvm-session 
+PASS: push --dry-run lists the layer's files, no Apple files
+PASS: the layer holds exactly the four expected files
+PASS: nothing of a deleted file is left in the layer (marker found 0 times)
+base: apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+disk uvmdata: 4 files
+  /bin/hello.sh (100 bytes, sha256 0707432f9b26)
+  /built.txt (41 bytes, sha256 cada9d35571c)
+  /uvm-layer.json (16 bytes, sha256 79e1edf94c61)
+  /uvm-session (0 bytes, sha256 e3b0c44298fc)
+push 25% (256 MiB of 1 GiB, 0 B transferred)
+push 100% (1 GiB of 1 GiB, 3.1 MiB transferred)
+pushed ghcr.io/0rg4n1z4t10n/uvm-test-recovery:ci-51790346079-macos-15-intel in 6 s
+sha256:da782cb3a1e69d532e746b758f60d3d91716cb000209329a9a37c7053c8f3d56
+PASS: push to ghcr.io/0rg4n1z4t10n/uvm-test-recovery:ci-51790346079-macos-15-intel (10.4 s)
+PASS: nothing of the build is left on this Mac
+pull 50% (256 MiB of 512 MiB, 1.6 MiB transferred)
+pull 100% (512 MiB of 512 MiB, 3.1 MiB transferred)
+making the recovery base (macOS 15.8.3 24H241, direct boot, needs sudo)
+pulled ghcr.io/0rg4n1z4t10n/uvm-test-recovery:ci-51790346079-macos-15-intel (sha256:da782cb3a1e6)
+PASS: pull, with the base made again from Apple's file (104.4 s)
+PASS: the pulled layer has nothing of the deleted file (marker found 0 times)
+uvm: error: usage: -v isn't available yet for images on the macOS recovery base; copy files in with `uvm cp`
+PASS: -v is refused before a VM starts, exit 2 (0.1 s)
+uvm: error: usage: volumes: isn't available yet for images on the macOS recovery base; copy files in with a copy: step or `uvm cp`
+PASS: build refuses volumes: on from: recovery, exit 2
+hello from macOS 15.8.3 recovery, x86_64
+timing: image 0.01s, clone 0.01s, start (vmm) 2.34s, boot 0.01s, command 2.26s, stop 0.30s, total 4.93s
+boot timeline: kernel at +1.34s, agent started +2.16s, agent answered +2.35s (macOS 15.8.3)
+uvm-vmm: uvm's own preparation 0.01 s, uvm-start to the guest agent's answer 2.24 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+PASS: run COMMAND: exit code 7 comes back (5.0 s)
+PASS: run COMMAND: output comes back
+PASS: the first run after build or pull waits for nothing (uvm's own preparation 0.01 s)
+PASS: the VM boots with the PKG's short driver list (kernel drivers: 125 left out (0 ms))
+hello from macOS 15.8.3 recovery, x86_64
+PASS: the build step's file is in the pulled image
+shell-42
+PASS: stdin reaches the command
+hello from macOS 15.8.3 recovery, x86_64
+PASS: the layer's bin folder is on PATH (uvm-layer.json)
+rt
+PASS: run -d
+PASS: exec in the running instance
+copied 125715808 bytes to rt:/Volumes/uvmwork/node
+node v24.22.1
+PASS: the runner's signed Node answers in the VM, without launchd (1.0 s)
+copied 15 bytes to rt:/Volumes/uvmwork/cp-in.txt
+PASS: cp into the instance (its own writable disk)
+PASS: cp out of the instance
+copied cpdir to rt:/Volumes/uvmwork/tree
+copied cpdir to rt:/Volumes/uvmwork/tree
+PASS: cp of a folder in: a new path becomes the folder, an existing folder gets it inside
+copied cpdir/. to rt:/Volumes/uvmwork/flat
+PASS: cp of SRC/. in copies only what is inside
+PASS: cp of a folder out, and of SRC/. into an existing folder
+tree/ tree/a.txt tree/cpdir/ tree/cpdir/a.txt tree/cpdir/sub/ tree/cpdir/sub/b.txt tree/sub/ tree/sub/b.txt 
+PASS: cp of a folder out to - writes a tar archive
+PASS: stop through the agent (0.8 s)
+INFO: the guest's TCP server is port-server.c, built here
+pt
+PASS: run -d -p with a command (2.8 s)
+INFO: recovery's nc: /usr/bin/nc
+copied 31600 bytes to pt:/Volumes/uvmwork/port-server
+PASS: a published port answers from the guest (0.4 s after the start of the server's copy)
+PASS: uvm port and uvm ps show it
+PASS: the command's output is in uvm logs (1 time)
+uvm: error: VM backend exited with status 1: uvm: error: boot-failed: the VM did not start (try 1: uvm-start exited with status 1; try 2: uvm-start exited with status 1); logs in /Users/runner/Library/Application Support/macos-uvm/instances/pt2/logs
+FAIL: a second instance on the same host port fails with port-taken, exit 1 (0.5 s)
+pt
+PASS: restart runs the command again (2 times in uvm logs, 2.9 s)
+copied 31600 bytes to pt:/Volumes/uvmwork/port-server
+PASS: the port answers after restart
+PASS: a stopped instance publishes nothing
+pt
+PASS: start runs the command again (3 times in uvm logs, 2.6 s)
+copied 31600 bytes to pt:/Volumes/uvmwork/port-server
+PASS: start publishes the port again and it answers
+cs
+copied 125715808 bytes to cs:/Volumes/uvmwork/node
+ (exit 137)
+PASS: --code-signing-checks: Apple's programs run, the developer-signed Node is refused without Apple's services (exit 137)
+NAME  IMAGE  STATE  BOOT  CPUS  MEMORY  CREATED  PORTS
