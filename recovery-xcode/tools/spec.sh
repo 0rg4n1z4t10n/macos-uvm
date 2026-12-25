@@ -44,7 +44,7 @@ base_extra() {
   line link /uvm "Volumes/${WORK:-uvmdev}"
   for what in "$@"; do case $what in
     cache)
-      d=$H/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld; [ -d "$d" ] || d=$H/System/Library/dyld
+      d=${CACHE_DIR:-$H/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld}; [ -d "$d" ] || [ -n "${CACHE_DIR:-}" ] || d=$H/System/Library/dyld
       line drop /System/Library/dyld; line cache "$d" /System/Library/dyld
       line drop /System/Library/dyld/aot_shared_cache; line file "$H/usr/lib/dyld" /usr/lib/dyld ;;
     jobs)
