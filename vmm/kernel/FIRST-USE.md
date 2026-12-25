@@ -55,10 +55,11 @@ What they cost: a VM's memory is wired on the host, and a page used alone takes 
 
 ## What it brings
 
-On GitHub's Intel Macs, from the VMM's start to the first command's answer, starts in turns. `new` is what `direct-boot.sh` does today. "Quick" and "average" are 36 and 42 to 44 ms in `hostspeed.c`; a slow one (50 and more) hasn't been tried.
+On GitHub's Intel Macs, from the VMM's start to the first command's answer, starts in turns. `new` is what `direct-boot.sh` does today. "Quick" and "average" are 36 and 42 to 44 ms in `hostspeed.c`; slow is 44 and more.
 
 | Mac | `new`, s | With 2 MB pages, s | Log on `vmm-logs/51723313648-kernel` |
 |---|---|---|---|
+| **Slow (46 ms)**, `uvm-mem` as it would be merged | 4.37, 5.08, 10.85, 3.43, 4.73 (median 4.73) | 1.76, 1.91, 2.60, 1.49, 1.76 (median 1.76) | `554.log` on `vmm-logs/51785132709-kernel` |
 | Quick, the VMM's own blocks | 1.73, 1.88, 1.86 | 0.97, 0.96, 1.39 | `543-lost4.log` |
 | Average, `uvm-mem` | 2.24, 2.14, 2.39 | 1.16, 1.00, 1.06 | `543.log` |
 | Quick to average, `uvm-mem`, no `new` beside it | | 0.92, 1.15, 1.17, 1.23, 1.33, 1.38, 1.57, 1.80, 1.86, 1.96 (median 1.36) | `546.log` |
@@ -70,12 +71,14 @@ On GitHub's Intel Macs, from the VMM's start to the first command's answer, star
 
 The ten of `546` were meant to compare two settings, but the change found no place in Apple's kernel, so all ten are the same start. Their two halves have medians of 1.23 and 1.57 s: with five starts each, a difference of 0.3 s means nothing.
 
-One Mac was lost in 59 VM starts with `uvm-mem` (`543`, `544`, `546`, `549`, and `551` and `552` on `vmm-logs/51777344050-kernel`): on the 18th VM of its session, whose cause isn't known. Without it, the count of 24 December was about one in 13 (`docs/what-runs-where.md`).
+Two Macs were lost in 68 VM starts with `uvm-mem` (`543`, `544`, `546`, `549`, `551` and `552` on `vmm-logs/51777344050-kernel`, `554` and `555` on `vmm-logs/51785132709-kernel`): after 17 and after 16 VMs of their sessions, with and without `uvm-mem`. The cause isn't known. Without it, the count of 24 December was about one in 13 (`docs/what-runs-where.md`).
 
 One fixed job (`job` in `trace.sh`): 1,000 MB used for the first time, then 12 C files compiled and linked with the Mac's own clang from a layer.
 
 | Mac | `new`, s | With 2 MB pages, s | Log |
 |---|---|---|---|
+| **Slow (46 ms)**, `uvm-mem` with only 810 MB | 44.9, 42.2 | 40.9, 26.5 | `554.log`, as above |
+| of it the 1,000 MB | 40.8, 36.7 | 32.5, 21.4 | |
 | Average, `uvm-mem` | 62.5, 45.9 | 23.5, 25.7, 15.2 | `543.log` |
 | Quick, `uvm-mem` (the first without its clearing) | | 25.3, 18.3 | `549.log` |
 | of the average Mac's the 1,000 MB | 51.4, 39.8 | 12.7, 19.6, 8.5 | |
