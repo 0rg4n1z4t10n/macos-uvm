@@ -13,12 +13,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: vmm/firmware
+          sparse-checkout: |
+            vmm/firmware
+            .github/workflows
       - id: cache
         uses: actions/cache@v4
         with:
           path: fw/
-          key: bhyve-fw-${{ hashFiles('vmm/firmware/build-edk2.sh', 'vmm/firmware/patches/**', '.github/workflows/firmware.yml') }}
+          key: bhyve-fw-licences-${{ hashFiles('vmm/firmware/build-edk2.sh', 'vmm/firmware/patches/**', '.github/workflows/firmware.yml') }}
       - if: steps.cache.outputs.cache-hit != 'true'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq nasm acpica-tools uuid-dev clang lld >/dev/null
       - if: steps.cache.outputs.cache-hit != 'true'
@@ -33,7 +35,7 @@ jobs:
           git -C edk2 submodule foreach --quiet --recursive \
             'for f in LICENSE LICENSE.txt LICENSE.md License.txt COPYING; do [ -f "$f" ] && cp "$f" "'"$PWD"'/fw/licenses/edk2-$(echo "$sm_path" | tr / -).txt" && break; done; true'
           ls fw/licenses
-      - run: ls -l fw/BHYVE.fd
+      - run: ls -l fw/BHYVE.fd && test -s fw/licenses/edk2.txt && test -s fw/licenses/edk2-OvmfPkg.txt && test -s fw/licenses/edk2-Bhyve.txt
       - uses: actions/upload-artifact@v4
         with:
           name: bhyve-firmware
@@ -41,3 +43,22 @@ jobs:
             fw/BHYVE.fd
             fw/licenses/
           retention-days: 14
+
+  licences:
+    name: Licence texts the PKG installs (Linux)
+    needs: build
+    runs-on: ubuntu-latest
+    container: swift:6.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: runner/go.mod
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bhyve-firmware
+          path: fw
+      - run: apt-get update -qq && apt-get install -y -qq python3 > /dev/null && swift package resolve
+      - run: VMM=1 RUNNER=1 FW_DIR=fw STRICT=1 scripts/licences.sh /tmp/licences && ls /tmp/licences
+
