@@ -1,0 +1,112 @@
+[source]
+urls = ["https://github.com/moby/hyperkit.git"]
+commit = "3cb0d5475244761c61e6fd4a562702c26b46f846"
+path = "src"
+unused = [
+  "lib/mevent_test.c",
+  "lib/mirage_block_c.c",
+  "lib/mirage_block_ocaml.ml",
+  "lib/pci_virtio_9p.c",
+  "lib/pci_virtio_net_vpnkit.c",
+]
+
+[[patch]]
+name = "processor"
+why = "Processors and exits from the VM: what a guest sees of them, registers that macOS uses, AMD hosts, memory"
+files = [
+  "include/xhyve/support/specialreg.h",
+  "include/xhyve/vmm/vmm.h",
+  "include/xhyve/vmm/vmm_api.h",
+  "include/xhyve/vmm/vmm_mem.h",
+  "include/xhyve/vmm/x86.h",
+  "lib/vmm/intel/vmx.c",
+  "lib/vmm/vmm.c",
+  "lib/vmm/vmm_api.c",
+  "lib/vmm/vmm_ioport.c",
+  "lib/vmm/vmm_mem.c",
+  "lib/vmm/x86.c",
+  "lib/xmsr.c",
+]
+
+[[patch]]
+name = "instruction-emulator"
+why = "More instructions for devices in memory: SSE moves, arithmetic, exchanges, tests of bits"
+files = ["lib/vmm/vmm_instruction_emul.c"]
+
+[[patch]]
+name = "timers"
+why = "Timers: callouts fire once and at the right time, a real-time thread, the local APIC's deadline mode"
+files = [
+  "include/xhyve/support/apicreg.h",
+  "include/xhyve/vmm/io/vlapic.h",
+  "include/xhyve/vmm/io/vlapic_priv.h",
+  "include/xhyve/vmm/vmm_callout.h",
+  "lib/vmm/io/vatpit.c",
+  "lib/vmm/io/vhpet.c",
+  "lib/vmm/io/vlapic.c",
+  "lib/vmm/io/vpmtmr.c",
+  "lib/vmm/vmm_callout.c",
+  "lib/vmm/vmm_lapic.c",
+]
+
+[[patch]]
+name = "interrupt-controllers"
+why = "Interrupt controllers: levels, and accesses that a real one ignores"
+files = ["lib/vmm/io/vatpic.c", "lib/vmm/io/vioapic.c"]
+
+[[patch]]
+name = "clock"
+why = "The clock and its 256 bytes of memory"
+files = ["include/xhyve/vmm/io/vrtc.h", "lib/rtc.c", "lib/vmm/io/vrtc.c"]
+
+[[patch]]
+name = "firmware-tables"
+why = "What firmware and the kernel are told: ACPI and SMBIOS tables, the boot ROM, bhyve's firmware interface"
+files = [
+  "include/xhyve/firmware/bootrom.h",
+  "include/xhyve/support/uuid.h",
+  "lib/acpitbl.c",
+  "lib/firmware/bootrom.c",
+  "lib/fwctl.c",
+  "lib/smbiostbl.c",
+]
+
+[[patch]]
+name = "pci"
+why = "The PCI bus, i/o ports and devices in memory: regions that overlap or move, accesses that nobody takes"
+files = ["include/xhyve/pci_emul.h", "lib/inout.c", "lib/mem.c", "lib/pci_emul.c"]
+
+[[patch]]
+name = "events"
+why = "The thread that waits for files and sockets"
+files = ["lib/mevent.c"]
+
+[[patch]]
+name = "serial-port"
+why = "The serial port on standard input and output"
+files = ["lib/pci_uart.c", "lib/uart_emul.c"]
+
+[[patch]]
+name = "virtio"
+why = "What all virtio devices share: queues, chains of buffers, and the source of random numbers"
+files = ["include/xhyve/virtio.h", "lib/pci_virtio_rnd.c", "lib/virtio.c"]
+
+[[patch]]
+name = "disks"
+why = "Disks: AHCI and virtio, and the threads that read and write"
+files = ["include/xhyve/block_if.h", "lib/block_if.c", "lib/pci_ahci.c", "lib/pci_virtio_block.c"]
+
+[[patch]]
+name = "network"
+why = "The virtio network card on vmnet and on tap"
+files = ["lib/pci_virtio_net_tap.c", "lib/pci_virtio_net_vmnet.c"]
+
+[[patch]]
+name = "vsock"
+why = "Sockets between host and guest"
+files = ["lib/pci_virtio_sock.c"]
+
+[[patch]]
+name = "program"
+why = "The program: its options, starting and stopping the VM, reports when a guest fails"
+files = ["hyperkit.c"]

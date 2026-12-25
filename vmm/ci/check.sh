@@ -70,6 +70,7 @@ c_code() {
 licences() {
   python3 "$here/check/licences.py" "$tree" ${files[@]+"${files[@]}"}
   [ -z "$whole" ] || python3 "$here/check/test_licences.py" > "$out/licences.log" 2>&1 || { echo "vmm/ci/check/licences.py: its tests fail:"; tail -4 "$out/licences.log"; }
+  [ -z "$whole" ] || python3 "$here/series/test_series.py" > "$out/series.log" 2>&1 || { echo "vmm/ci/series/series.py: its tests fail:"; tail -4 "$out/series.log"; }
 }
 swift_code() {
   local list f; list=$(picked '\.swift$') || return
