@@ -37,7 +37,7 @@ make_base() { # KIND WHAT DIR
     shasum -a 256 "$kernel" >> "$new/sources.sha256"
     rm "$new/disk.map"
   fi
-  if [ "$1" = map ]; then ln -s "$kernel" "$new/boot.kc"; else cp "$kernel" "$new/boot.kc"; chmod u+w "$new/boot.kc"; fi
+  cp "$kernel" "$new/boot.kc"; chmod u+w "$new/boot.kc"
   echo "media=$(field volume "$new/disk.json")" > "$new/boot-uuid"
   { printf '{"format": 1, "macOS": "%s", "build": "%s", "arch": "%s", "files": "%s", "volume": "%s",\n' \
       "$(version ProductVersion)" "$(version ProductBuildVersion)" "$(uname -m)" "$2" "$(field volume "$new/disk.json")"
