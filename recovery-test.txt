@@ -1,0 +1,119 @@
+0.0.4
+making the recovery base (macOS 15.8.3 24H241, direct boot, needs sudo)
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 133.7 s
+booting the recovery VM (vmm)
+guest shell ready after 151.4 s (macOS 15.8.3)
+step 1: copy hello.sh to /Volumes/uvmdata/bin/hello.sh
+step 2: run chmod 755 bin/hello.sh && bin/hello.sh > built.txt
+step 3: run i=0; while [ $i -lt 20000 ]; do printf 'UVM-DEL%sMARKER %d\n' ETED- $i; i=$((i + 1)); done > scratch.txt && sync
+step 4: run rm scratch.txt && sync
+layer uvmdata made anew from its files
+built local/recovery-test:latest in 178.4 s
+local/recovery-test:latest
+PASS: build (178.6 s)
+IMAGE                       MACOS   DISK  ON DISK  CREATED
+local/recovery-test:latest  15.8.3  0 B   3.0 GiB  2026-12-25T02:23:52Z
+{
+  "config" : {
+    "agent" : true,
+    "arch" : "amd64",
+    "base" : {
+      "boardID" : "Mac-0CFF9C7C2B63DF8D",
+      "changed" : [
+        "libnetwork"
+      ],
+      "files" : "f7aba17172dcd1609ad0cc4bc2a70e7191742f73722f3b6bef42232730970d12",
+      "kind" : "apple-recovery",
+      "layout" : "hfs-kcboot",
+      "osBuild" : "24H241",
+      "osVersion" : "15.8.3",
+      "recipe" : "b4abf4778722d8925a4dac0efc2c27355b64fa434477e63ebbcf84160b8f163e",
+      "sha256" : "54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903",
+      "size" : 1338634905
+    },
+    "cpuCount" : 4,
+    "defaultUser" : "root",
+    "diskSize" : 0,
+    "disks" : [
+      {
+        "name" : "uvmdata",
+        "readOnly" : true,
+        "size" : 1073741824
+      }
+    ],
+    "display" : {
+      "height" : 800,
+      "pixelsPerInch" : 72,
+      "width" : 1280
+    },
+    "labels" : {
+
+    },
+    "memorySize" : 4294967296,
+    "os" : "darwin",
+    "osBuild" : "24H241",
+    "osVersion" : "15.8.3",
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 14.2 s
+steps 1-4 from cache
+layer uvmdata made anew from its files
+built local/recovery-test:latest in 28.5 s
+local/recovery-test:latest
+PASS: cached rebuild (28.7 s)
+base: apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+disk uvmdata: 4 files
+  /bin/hello.sh (100 bytes, sha256 0707432f9b26)
+  /built.txt (41 bytes, sha256 cada9d35571c)
+  /uvm-layer.json (16 bytes, sha256 79e1edf94c61)
+  /uvm-session (0 bytes, sha256 e3b0c44298fc)
+dry run: nothing uploaded
+layer files: /bin/hello.sh /built.txt /uvm-layer.json /uvm-session 
+PASS: push --dry-run lists the layer's files, no Apple files
+PASS: the layer holds exactly the four expected files
+PASS: nothing of a deleted file is left in the layer (marker found 0 times)
+base: apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+uvm: error: apple-file: uvmdata.img holds a program signed by Apple (/bin/true); Apple's files can't be pushed
+PASS: push refuses a layer with Apple's files (apple-copy)
+base: apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+uvm: error: apple-file: layer uvmdata holds /System/Library/dyld/notes.txt, a place for Apple's files; such a layer can't be pushed
+PASS: push refuses a layer with Apple's files (dyld-path)
+base: apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+disk uvmdata: 4 files
+  /bin/hello.sh (100 bytes, sha256 0707432f9b26)
+  /built.txt (41 bytes, sha256 cada9d35571c)
+  /uvm-layer.json (16 bytes, sha256 79e1edf94c61)
+  /uvm-session (0 bytes, sha256 e3b0c44298fc)
+push 25% (256 MiB of 1 GiB, 0 B transferred)
+push 75% (768 MiB of 1 GiB, 1.6 MiB transferred)
+push 100% (1 GiB of 1 GiB, 3.1 MiB transferred)
+pushed ghcr.io/0rg4n1z4t10n/uvm-test-recovery:ci-51699883635 in 6 s
+sha256:a131a532f1fc734c8cb8ec15b5fe028c57ab8b5d2c4bdd95fdf0e5a1ec769900
+PASS: push to ghcr.io/0rg4n1z4t10n/uvm-test-recovery:ci-51699883635 (8.1 s)
+PASS: nothing of the build is left on this Mac
+pull 50% (256 MiB of 512 MiB, 1.6 MiB transferred)
+pull 100% (512 MiB of 512 MiB, 3.1 MiB transferred)
+making the recovery base (macOS 15.8.3 24H241, direct boot, needs sudo)
+pulled ghcr.io/0rg4n1z4t10n/uvm-test-recovery:ci-51699883635 (sha256:a131a532f1fc)
+PASS: pull, with the base made again from Apple's file (96.0 s)
+PASS: the pulled layer has nothing of the deleted file (marker found 0 times)
+hello from macOS 15.8.3 recovery, x86_64
+timing: image 0.01s, clone 0.01s, start (vmm) 27.21s, boot 0.01s, command 2.14s, stop 0.60s, total 29.98s
+boot timeline: kernel at +25.97s, agent started +26.84s, agent answered +27.22s (macOS 15.8.3)
+PASS: run COMMAND: exit code 7 comes back (30.1 s)
+PASS: run COMMAND: output comes back
+hello from macOS 15.8.3 recovery, x86_64
+PASS: the build step's file is in the pulled image
+shell-42
+PASS: stdin reaches the command
+hello from macOS 15.8.3 recovery, x86_64
+PASS: the layer's bin folder is on PATH (uvm-layer.json)
+rt
+PASS: run -d
+copied 15 bytes to rt:/Volumes/uvmwork/cp-in.txt
+PASS: cp into the instance (its own writable disk)
+PASS: cp out of the instance
+PASS: stop through the agent (0.4 s)
+NAME  IMAGE  STATE  BOOT  CPUS  MEMORY  CREATED
