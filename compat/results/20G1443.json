@@ -2,8 +2,8 @@
  "version": "11.7.11",
  "build": "20G1443",
  "source": "installer",
- "when": "2026-12-25T11:26:10Z",
- "passed": false,
+ "when": "2026-12-25T12:26:30Z",
+ "passed": true,
  "boots": [
   {
    "checks": {
@@ -14,8 +14,7 @@
      "ok": true
     },
     "files": {
-     "ok": false,
-     "detail": "sudo ended with 255: uvmctl: only 2097272 of 8388608 bytes arrived"
+     "ok": true
     },
     "layer": {
      "ok": true
@@ -32,14 +31,83 @@
     }
    },
    "times": {
-    "ready": 3.51,
-    "command": 4.22,
-    "layer": 6.78,
-    "name": 7.06,
-    "web": 7.06,
-    "shutdown": 2.1
+    "ready": 3.61,
+    "command": 4.26,
+    "layer": 7.18,
+    "name": 7.64,
+    "web": 7.64,
+    "shutdown": 1.52
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "with curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 3.56,
+    "command": 4.02,
+    "layer": 6.35,
+    "name": 6.69,
+    "web": 6.69,
+    "shutdown": 3.22
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "with curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 3.05,
+    "command": 4.01,
+    "layer": 6.03,
+    "name": 6.34,
+    "web": 6.34,
+    "shutdown": 2.8
    }
   }
  ],
+ "base_seconds": 276,
  "settings": "default"
 }
