@@ -700,7 +700,7 @@ A release should be checked once on a normal Mac, or in a VM with all of it on, 
 |---|---|
 | S1: SIP on, all of it | S3: the check of Apple's signature on the kernel |
 | S5: `NETKEY` is ignored. Nothing in the base can name the network card then, so the VM has **no network** | S4: the random kernel address |
-| S8: the kernel checks the library cache's signature from the start (`UVM_VMM_CACHE_LATER` is ignored). A disk with the signature in two parts then probably doesn't start; the VMM says so | S2, S6, S7, S9 and S10 are part of the disk image. They need one made with other settings: `CACHE_HASHES=all LIBNETWORK=1` for the HFS+ disk; an APFS disk with `RESIGN=0` for Apple's own signature and `PID1=` for Apple's launchd |
+| S8: the kernel checks the library cache's signature from the start (`UVM_VMM_CACHE_LATER` is ignored). A disk with the signature in two parts then probably doesn't start; the VMM says so | S2, S6, S7, S9 and S10 are part of the disk image. `SECURE=1` for `mkbase.sh` makes the HFS+ disk with `CACHE_HASHES=all LIBNETWORK=1` (S7, S8's one-part signature, S9) and marks it with `secure-base`; a secure start on a disk without that mark says which checks stay off and goes on. Apple's own signature needs an APFS disk with `RESIGN=0`, Apple's launchd `PID1=` |
 | S11: no page records put off, so the limit for locked memory stays Apple's | |
 | S12 | |
 | boot arguments that turn checks off (`amfi…`, `-amfi…`, `cs_enforcement_disable`, `cs_debug`, `-no_compat_check`) are dropped; none is a default today | |
