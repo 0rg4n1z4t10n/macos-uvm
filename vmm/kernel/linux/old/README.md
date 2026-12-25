@@ -14,7 +14,7 @@ in `uvm-vmm` on GitHub's Linux runners with KVM, up to our own process 1 and its
 | 10.13.6 | `xnu-4570.71.2` | 2 minutes | 186 of 186 | [10.13](10.13/README.md) |
 | 10.9.5 | `xnu-2422.115.4` | 1.5 minutes | 124 of 124 | [10.9](10.9/README.md) |
 
-Run @RUN@, 25 December 2026, with the VMM at `43360b44` (branch `claude/project-thread-zzi2w0`). The kernel saw a Penryn, an Ivy Bridge (`UVM_VMM_CPU_MODEL=306a9`) and,
+Run [51753705709](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51753705709), 25 December 2026, with the VMM at `43360b44` (branch `claude/project-thread-zzi2w0`). The kernel saw a Penryn, an Ivy Bridge (`UVM_VMM_CPU_MODEL=306a9`) and,
 but for 10.9, which doesn't know it, a Coffee Lake (`906ea`, GitHub's Macs). Not covered: Apple's drivers, launchd, disks, the network, and Apple's compiler, whose
 code the VMM's changes have to recognize. A Mac has the last word.
 
@@ -79,6 +79,7 @@ Accesses to devices from the first instruction to process 1, 4 processors, each 
 | 10.13, time under KVM | 714 ms | 677 ms | 664 ms | 621 ms |
 
 So `keepsyms=1` and `FAST_IPI` belong in the defaults for 10.9 to 10.15: by these counts 0.05 to 0.2 s on a GitHub Mac (estimate). The old kernels give memory back page by page, with an interrupt to
-every processor for each page, which is why the two help them more than 15.6. From 11 on `keepsyms=1` saves nothing. `LAZY_TIMER` stays off, as for 15.6.
+every processor for each page, which is why the two help them more than 15.6. From 11 on `keepsyms=1` saves nothing. `LAZY_TIMER` stays off, as for 15.6; waits of 100 ms last 102 to 107 ms with it,
+as without.
 
 **Up to 10.13 nothing can put off the set-up of memory**, the largest cost of a start on GitHub's Macs (`../MEMORY-SETUP.md`). There the VM's size decides: 2 GB cost half of 4.
