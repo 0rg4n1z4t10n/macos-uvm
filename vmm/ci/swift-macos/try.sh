@@ -60,7 +60,7 @@ git -C "$tree" fetch -q --depth 1 origin "$uvm" && rm -rf uvm && mkdir uvm && gi
 pin() { python3 -c 'import json, sys; print(next(p["state"]["version"] for p in json.load(open("uvm/Package.resolved"))["pins"] if p["identity"] == sys.argv[1]))' "$1"; }
 get yams https://github.com/jpsim/Yams "$(pin yams)"
 get arguments https://github.com/apple/swift-argument-parser "$(pin swift-argument-parser)"
-rm -f yams/Sources/Yams/{Representer,Encoder}.swift
+rm -f yams/Sources/Yams/{Representer,Encoder,Emitter,RedundancyAliasingStrategy}.swift && cp "$here/yams/Reading.swift" yams/Sources/Yams
 module Yams -DSWIFT_PACKAGE -- yams/Sources/Yams
 module ArgumentParserToolInfo -- arguments/Sources/ArgumentParserToolInfo
 module ArgumentParser -package-name arguments -- arguments/Sources/ArgumentParser

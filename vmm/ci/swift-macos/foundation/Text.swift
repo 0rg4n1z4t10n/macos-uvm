@@ -28,9 +28,9 @@ extension String {
     public init(format: String, _ values: CVarArg...) { self.init(format: format, arguments: values) }
     public init(format: String, arguments: [CVarArg]) {
         let size = withVaList(arguments) { vsnprintf(nil, 0, format, $0) }
-        var text = [CChar](repeating: 0, count: Int(max(size, 0)) + 1)
+        var text = [CChar](repeating: 0, count: Int(Swift.max(size, 0)) + 1)
         _ = withVaList(arguments) { vsnprintf(&text, text.count, format, $0) }
-        self.init(cString: text)
+        self = String(cString: text)
     }
 }
 
