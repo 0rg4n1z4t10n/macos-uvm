@@ -975,7 +975,7 @@ test_watch(void)
 	char start[128], want[512], name[32];
 	struct stat st, before;
 	pthread_t asker;
-	uint64_t d;
+	uint64_t d, fh;
 	int count = 0;
 
 	strcpy(agent_dir, "/tmp/agentXXXXXX");
@@ -983,7 +983,7 @@ test_watch(void)
 	snprintf(addr.sun_path, sizeof(addr.sun_path), "%s/connect", agent_dir);
 	CHECK((a.fd = socket(AF_UNIX, SOCK_STREAM, 0)) >= 0 && bind(a.fd, (struct sockaddr *)&addr, sizeof(addr)) == 0 && listen(a.fd, 8) == 0);
 	share_watch_serves(w, fs);
-	snprintf(start, sizeof(start), "{\"op\":\"refresh\",\"top\":\"%llu\",\"paths\":[", (unsigned long long)st.st_ino);
+	snprintf(start, sizeof(start), "{\"op\":\"refresh\",\"top\":\"%llu\",\"names\":[", (unsigned long long)st.st_ino);
 
 	CHECK(call(g, INIT, 0, &in, sizeof(in), NULL, 0) == 0 && call(g, INIT, 0, &in, sizeof(in), NULL, 0) == 0);
 	host_file("f", "x");
@@ -1018,7 +1018,21 @@ test_watch(void)
 	/* The host's events were lost. */
 	share_watch_changed(w, NULL);
 	CHECK(agent_asked(&a, 5000));
-	CHECK(strstr(a.text, "\"f\"") != NULL && strstr(a.text, "\"d\"") != NULL && strstr(a.text, "\"d/a ") != NULL && strstr(a.text, "seen") == NULL);
+	CHECK(strstr(a.text, "\"f\"") != NULL && strstr(a.text, "\"d/a ") != NULL && strstr(a.text, "\"d\"") == NULL && strstr(a.text, "seen") == NULL);
+
+	/* What is open keeps its name, unless that leads to another file now. */
+	CHECK(open_it(g, OPEN, look(g, 1, "f"), O_RDONLY, &fh) == 0);
+	share_watch_changed(w, "f");
+	CHECK(agent_asked(&a, 5000) && strstr(a.text, "\"contents\":[\"f\"]}") != NULL && strstr(a.text, "names") == NULL);
+	host_file("new", "y");
+	CHECK(rename(host("new"), host("f")) == 0);
+	share_watch_changed(w, "f");
+	CHECK(agent_asked(&a, 5000) && strstr(a.text, "\"names\":[\"f\"]}") != NULL);
+	CHECK(rmdir(host("d")) == 0);
+	host_file("d", "a file now");
+	share_watch_changed(w, "d");
+	CHECK(agent_asked(&a, 5000) && strstr(a.text, "\"names\":[\"d\"]}") != NULL);
+	CHECK(look(g, 1, "f") != 0 && !agent_asked(&a, 100));
 
 	/* statfs() comes back once the agent has answered. */
 	share_watch_changed(w, "f");

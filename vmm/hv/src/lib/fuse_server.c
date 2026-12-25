@@ -2054,45 +2054,66 @@ again:
 	pthread_rwlock_unlock(&fs->paths);
 }
 
-static bool
-place_known(struct fuse_server *fs, const char *path)
+/* The file that the guest knows by a path, NULL if it knows none */
+static const struct node *
+known_by(struct fuse_server *fs, const char *path)
 {
-	struct node *dir = fs->root;
+	struct node *n = fs->root;
 	struct place *p;
 	char name[NAME_SIZE];
 
-	for (size_t n; *path != '\0'; path += n + (path[n] == '/')) {
-		n = strcspn(path, "/");
-		if (n == 0 || n >= sizeof(name))
-			return (false);
-		memcpy(name, path, n);
-		name[n] = '\0';
-		LIST_FOREACH(p, place_bucket(fs, dir, name), next)
-			if (p->dir == dir && strcmp(p->name, name) == 0)
+	for (size_t len; *path != '\0'; path += len + (path[len] == '/')) {
+		len = strcspn(path, "/");
+		if (len == 0 || len >= sizeof(name))
+			return (NULL);
+		memcpy(name, path, len);
+		name[len] = '\0';
+		LIST_FOREACH(p, place_bucket(fs, n, name), next)
+			if (p->dir == n && strcmp(p->name, name) == 0)
 				break;
 		if (p == NULL)
-			return (false);
-		dir = p->node;
+			return (NULL);
+		n = p->node;
 	}
-	return (dir != fs->root);
+	return (n != fs->root ? n : NULL);
+}
+
+enum fuse_stale
+fuse_server_stale(struct fuse_server *fs, const char *path)
+{
+	const struct node *n;
+	struct node was;
+	struct stat st;
+	bool open;
+
+	pthread_mutex_lock(&fs->lock);
+	if ((n = known_by(fs, path)) != NULL) {
+		was = *n;
+		open = !TAILQ_EMPTY(&n->handles);
+	}
+	pthread_mutex_unlock(&fs->lock);
+	if (n == NULL)
+		return (FUSE_STALE_NOTHING);
+	if (fstatat(fs->top, path, &st, AT_SYMLINK_NOFOLLOW) != 0 || st.st_dev != was.dev || st.st_ino != was.ino ||
+	    (st.st_mode & S_IFMT) != was.type)
+		return (FUSE_STALE_NAME);
+	if (was.type != S_IFREG)
+		return (FUSE_STALE_NOTHING);
+	return (open ? FUSE_STALE_CONTENTS : FUSE_STALE_NAME);
 }
 
 void
-fuse_server_known(struct fuse_server *fs, const char *path, void (*tell)(void *, const char *), void *arg)
+fuse_server_known(struct fuse_server *fs, void (*tell)(void *, const char *), void *arg)
 {
 	char buf[PATH_MAX + 1];
-	const char *full;
+	const char *path;
 	struct place *p;
 
 	pthread_mutex_lock(&fs->lock);
-	if (path != NULL) {
-		if (place_known(fs, path))
-			tell(arg, path);
-	} else
-		for (int i = 0; i < BUCKETS; i++)
-			LIST_FOREACH(p, &fs->by_place[i], next)
-				if (dir_path(fs, p->dir, p->name, buf, sizeof(buf), &full) == 0)
-					tell(arg, full);
+	for (int i = 0; i < BUCKETS; i++)
+		LIST_FOREACH(p, &fs->by_place[i], next)
+			if (dir_path(fs, p->dir, p->name, buf, sizeof(buf), &path) == 0)
+				tell(arg, path);
 	pthread_mutex_unlock(&fs->lock);
 }
 

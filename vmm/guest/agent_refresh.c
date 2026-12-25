@@ -20,7 +20,7 @@ static void forget_name(const char *path)
 	(void)rename(path, "/dev/null/nowhere");
 }
 
-/* False if the name doesn't lead to a file any more, or to none that can be read. */
+/* For a file that a program has open. False if the name leads to none that can be read. */
 static int forget_contents(const char *path)
 {
 	struct stat st;
@@ -39,17 +39,16 @@ static int forget_contents(const char *path)
 	return file;
 }
 
-static long refresh_at(const char *mount, const struct json *paths)
+static long refresh_at(const char *mount, const struct json *paths, int contents)
 {
 	char path[PATH_MAX];
 	long n = 0;
 
-	for (const struct json *p = paths->child; p; p = p->next) {
+	for (const struct json *p = paths ? paths->child : NULL; p; p = p->next) {
 		const char *name = json_string(p);
 		if (!name || (size_t)snprintf(path, sizeof(path), "%s/%s", mount, name) >= sizeof(path))
 			continue;
-		/* A new name for the same file would be another one to macOS, and what holds it open would keep the old contents. */
-		if (!forget_contents(path))
+		if (!contents || !forget_contents(path))
 			forget_name(path);
 		n++;
 	}
@@ -72,7 +71,7 @@ static void shares_each(void (*each)(const char *mount, void *arg), void *arg)
 
 struct refresh {
 	unsigned long long top;
-	const struct json *paths;
+	const struct json *names, *contents;
 	long n;
 };
 
@@ -82,7 +81,7 @@ static void refresh_if_top(const char *mount, void *arg)
 	struct stat st;
 
 	if (!stat(mount, &st) && st.st_ino == r->top)
-		r->n += refresh_at(mount, r->paths);
+		r->n += refresh_at(mount, r->names, 0) + refresh_at(mount, r->contents, 1);
 }
 
 static void settle(const char *mount, void *arg)
@@ -105,19 +104,19 @@ void shares_settle(void)
 void refresh_serve(struct conn *c, struct json *req)
 {
 	const char *at = json_string(json_get(req, "at")), *top = json_string(json_get(req, "top"));
-	const struct json *paths = json_get(req, "paths");
+	const struct json *names = json_get(req, "names"), *contents = json_get(req, "contents");
 	char answer[64];
 	long n = 0;
 
-	if (!paths || paths->type != JSON_ARRAY || (!at && !top)) {
-		conn_sendf(c, F_ERROR, "refresh needs paths, and top or at");
+	if ((names && names->type != JSON_ARRAY) || (contents && contents->type != JSON_ARRAY) || (!at && !top)) {
+		conn_sendf(c, F_ERROR, "refresh needs top or at, and lists of paths");
 		return;
 	}
 	if (at)
-		n = refresh_at(at, paths);
+		n = refresh_at(at, names, 0) + refresh_at(at, contents, 1);
 #ifdef __APPLE__
 	else {
-		struct refresh r = { .top = strtoull(top, NULL, 10), .paths = paths };
+		struct refresh r = { .top = strtoull(top, NULL, 10), .names = names, .contents = contents };
 
 		shares_each(refresh_if_top, &r);
 		n = r.n;

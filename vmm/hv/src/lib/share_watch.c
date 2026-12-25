@@ -59,6 +59,7 @@ struct share_watch {
 	struct paths changed;
 	char *text;
 	size_t len, in_text;
+	bool in_contents;
 	bool useless;		/* the agent doesn't know how */
 };
 
@@ -178,7 +179,8 @@ ask_agent(const char *text, size_t len)
 static void
 text_begin(struct share_watch *w)
 {
-	w->len = (size_t)snprintf(w->text, ROOM, "{\"op\":\"refresh\",\"top\":\"%llu\",\"paths\":[", (unsigned long long)w->top_inode);
+	w->len = (size_t)snprintf(w->text, ROOM, "{\"op\":\"refresh\",\"top\":\"%llu\",\"%s\":[", (unsigned long long)w->top_inode,
+				  w->in_contents ? "contents" : "names");
 	w->in_text = 0;
 }
 
@@ -197,7 +199,7 @@ text_send(struct share_watch *w)
 }
 
 static void
-add_known(void *arg, const char *path)
+add_path(void *arg, const char *path)
 {
 	struct paths *p = arg;
 
@@ -243,7 +245,7 @@ teller(void *arg)
 	pthread_setname_np("folder changes");
 #endif
 	for (;;) {
-		struct paths batch, known = { 0 };
+		struct paths batch, open = { 0 };
 
 		pthread_mutex_lock(&w->mtx);
 		w->telling = false;
@@ -256,15 +258,28 @@ teller(void *arg)
 		pthread_mutex_unlock(&w->mtx);
 
 		if (batch.all)
-			fuse_server_known(w->fs, NULL, add_known, &known);
-		for (size_t i = 0; i < batch.count; i++)
-			fuse_server_known(w->fs, batch.list[i], add_known, &known);
+			fuse_server_known(w->fs, add_path, &batch);
+		w->in_contents = false;
 		text_begin(w);
-		for (size_t i = 0; i < known.count; i++)
-			text_add(w, known.list[i]);
+		for (size_t i = 0; i < batch.count; i++)
+			switch (fuse_server_stale(w->fs, batch.list[i])) {
+			case FUSE_STALE_NAME:
+				text_add(w, batch.list[i]);
+				break;
+			case FUSE_STALE_CONTENTS:
+				add_path(&open, batch.list[i]);
+				break;
+			case FUSE_STALE_NOTHING:
+				break;
+			}
+		text_send(w);
+		w->in_contents = true;
+		text_begin(w);
+		for (size_t i = 0; i < open.count; i++)
+			text_add(w, open.list[i]);
 		text_send(w);
 		paths_clear(&batch);
-		paths_clear(&known);
+		paths_clear(&open);
 	}
 	return (NULL);
 }

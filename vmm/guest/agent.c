@@ -21,8 +21,8 @@
  *   the answer, a response {"connected": true}, there are no more frames: the
  *   connection carries the bytes of a TCP connection to that port, and either
  *   side may end its own direction. Closing instead resets the TCP connection.
- * refresh: paths (relative) of a shared folder that changed on the host, and top (the folder's inode number as text) or at
- *   (where it is mounted). macOS then looks at them again. The answer is a response {"refreshed"}, a number.
+ * refresh: names and contents, two lists of paths in a shared folder that changed on the host, and top (the folder's inode
+ *   number as text) or at (where it is mounted). macOS then looks again. The answer is a response {"refreshed"}, a number.
  *   An error starts with "refused: " if nothing listens on the port. Not on a
  *   serial line.
  *
