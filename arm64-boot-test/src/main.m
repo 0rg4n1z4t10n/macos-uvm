@@ -62,7 +62,7 @@ typedef struct {
     enum { RESTORE_DISK, BASE_ON_DISK, BASE_IN_MEMORY } root;
     bool cold, net;
     int layers;
-    const char *screen; /* the graphics card, Apple's launchd and window server, Safari: "none" or "WIDTHxHEIGHT" */
+    const char *screen; /* the graphics card, Apple's launchd and window server, a browser: "none" or "WIDTHxHEIGHT" */
 } variant;
 
 static const char *root_names[] = {"restore", "disk", "memory"};
@@ -99,28 +99,33 @@ static const vm_command steps[] = {
     {"https_answer", FETCH("https://www.apple.com/"), 25000},
     {"addresses", SHELL("cat /var/run/uvm-init.txt /var/run/uvm-net.txt; ifconfig en0"), 5000},
 };
-#define SAFARI "/System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari"
+/* Recovery's own browser. Its program's name isn't ours to guess. */
+#define BROWSER "export HOME=/var/root; IFS=; $(ls -d /System/Applications/Web*/Contents/MacOS/* | head -1)"
+#define TO_FILE(command) "(" command " > /private/tmp/s 2>&1; echo ended with $? >> /private/tmp/s) & "
 #define UNTIL(test) "for i in $(seq 600); do " test " && break; sleep 0.05; done; "
 static const vm_command window_steps[] = {
     {"first_command", "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}", 30000},
     {"window_server", SHELL(UNTIL("launchctl print system/com.apple.WindowServer 2>/dev/null | grep -q 'state = running'") "launchctl list | grep -c com.apple"), 40000},
     {"own_window", SHELL("export HOME=/var/root; /Volumes/layer-1/bin/hello 6 2>&1"), 40000},
-    {"safari", SHELL("export HOME=/var/root; (" SAFARI " https://www.apple.com/ > /private/tmp/s 2>&1; echo ended with $? >> /private/tmp/s) & sleep 25; "
-                     "tail -c 3000 /private/tmp/s; ps -axo pid,etime,time,command | grep -i 'safari|webkit' -E | cut -c1-160"), 60000},
+    {"browser", SHELL(TO_FILE(BROWSER) "sleep 20; tail -c 3000 /private/tmp/s; ps -axo pid,etime,time,command | grep -i 'browser|webkit' -E | cut -c1-160; "
+                      "(sleep 4) | /Volumes/layer-1/bin/uvm-window"), 60000},
     {"after_all", SHELL("ps -axo pid,etime,time,command | cut -c1-140; tail -40 /private/var/log/com.apple.xpc.launchd/launchd.log | cut -c1-220; ls /Library/Logs/DiagnosticReports"), 20000},
 };
 #define COUNT(a) ((int)(sizeof(a) / sizeof *(a)))
 
 static NSString *layer_path(int i) { return in_cache([NSString stringWithFormat:@"layer-%d.cdr", i]); }
 
-/* A small disk with one script on the agent's PATH. */
+/* A small disk with one script on the agent's PATH and the programs for windows. */
 static int make_layer(int i) {
     NSString *from = [NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"uvm-layer-%d", i]], *bin = [from stringByAppendingPathComponent:@"bin"];
     NSString *tool = [bin stringByAppendingPathComponent:[NSString stringWithFormat:@"layer-%d", i]], *disk = layer_path(i);
-    if (!access(disk.fileSystemRepresentation, R_OK)) return 0;
     [NSFileManager.defaultManager createDirectoryAtPath:bin withIntermediateDirectories:YES attributes:nil error:nil];
     [[NSString stringWithFormat:@"{\"order\": %d, \"path\": [\"bin\"]}\n", i] writeToFile:[from stringByAppendingPathComponent:@"uvm-layer.json"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
-    [NSFileManager.defaultManager copyItemAtPath:beside(@"hello") toPath:[bin stringByAppendingPathComponent:@"hello"] error:nil];
+    for (NSString *n in @[@"hello", @"uvm-window"]) {
+        NSString *to = [bin stringByAppendingPathComponent:n];
+        unlink(to.fileSystemRepresentation);
+        [NSFileManager.defaultManager copyItemAtPath:beside(n) toPath:to error:nil];
+    }
     [[NSString stringWithFormat:@"#!/bin/sh\necho layer %d\n", i] writeToFile:tool atomically:YES encoding:NSUTF8StringEncoding error:nil];
     chmod(tool.fileSystemRepresentation, 0755);
     return run_tool(@[@"/usr/bin/hdiutil", @"create", @"-quiet", @"-srcfolder", from, @"-volname", [NSString stringWithFormat:@"layer-%d", i], @"-fs", @"HFS+",
@@ -189,7 +194,7 @@ static int boot(int argc, char **argv) {
             sscanf(v.screen, "%dx%d", &o.width, &o.height);
             o.picture = in_cache(@"screen.png").fileSystemRepresentation;
         }
-        words = v.layers ? [words stringByAppendingFormat:@" uvm.layers=%d", v.layers + (v.screen != NULL)] : [words stringByAppendingString:@" uvm.disks=0"];
+        words = v.layers ? [words stringByAppendingFormat:@" uvm.layers=%d", v.layers] : [words stringByAppendingString:@" uvm.disks=0"];
     }
     if (v.root && v.cold) {
         fresh = in_cache([NSString stringWithFormat:@"fresh-%d.img", getpid()]);
@@ -199,7 +204,6 @@ static int boot(int argc, char **argv) {
     if (v.root == BASE_ON_DISK) device_disk(base_image().fileSystemRepresentation, true);
     for (int i = 1; i <= v.layers; i++)
         if (device_disk(layer_path(i).fileSystemRepresentation, true)) return fprintf(stderr, "error: layer %d is missing\n", i), 1;
-    if (v.screen && device_disk(in_cache(@"safari.img").fileSystemRepresentation, true)) return fprintf(stderr, "error: Safari's disk is missing\n"), 1;
     if (v.net && device_network(dir, arc4random())) return fprintf(stderr, "error: the network can't start\n"), 1;
     NSString *args = [NSString stringWithFormat:@"%s %@ %s", BASE_ARGS, words, v.words ?: ""];
     uint8_t *ram;
@@ -275,7 +279,6 @@ static int place(const char *dir, int cpus, const char *extra) {
             [j appendFormat:@"impdef %#llx %#x\n", l.kc_va + i * 4, w[i]];
     }
     if (strstr(extra, "+base-disk")) [j appendFormat:@"disk %@\n", in_cache(@"base.img")];
-    if (strstr(extra, "+safari")) [j appendFormat:@"disk %@\n", in_cache(@"safari.img")];
     if (base) [j appendFormat:@"memdisk %#llx %#x %@\n", l.ramdisk_pa, VOLUME_AT, in_cache(@"base.img")];
     for (int i = 0; i < 2 && strstr(extra, "+gfx"); i++)
         [j appendFormat:@"gfx%d %#llx\ngfx%d_len %#llx\ngfx%d_irq %#x\n", i, l.graphics[i].pa, i, l.graphics[i].len, i, l.graphics[i].irq];
@@ -473,12 +476,12 @@ static void try_uvm_start(void) {
     [NSFileManager.defaultManager removeItemAtPath:@(dir) error:nil];
 }
 
-/* Safari in a VM, each of its windows a window of this Mac. The VM ends with Safari. */
-static int safari(const char *url) {
+/* Recovery's browser in a VM, each of its windows a window of this Mac. The VM ends with it. */
+static int browser(void) {
     char dir[32], socket[64], out[4096], kind;
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
-    if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@""))) return printf("stopped: the disks couldn't be made\n"), 1;
+    if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1)) return printf("stopped: the disks couldn't be made\n"), 1;
     if (!new_folder(dir)) return 1;
     snprintf(socket, sizeof socket, "%s/vsock", dir);
     mkdir(socket, 0700);
@@ -488,8 +491,8 @@ static int safari(const char *url) {
     vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": [in_cache(@"safari.img") stringByAppendingString:@":ro"], @"MORE_BOOT_ARGS": @"uvm.layers=1",
-                                    @"WINDOWS": @"/Volumes/safari/uvm-window"}];
+    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": [layer_path(1) stringByAppendingString:@":ro"], @"MORE_BOOT_ARGS": @"uvm.layers=1",
+                                    @"WINDOWS": @"/Volumes/layer-1/bin/uvm-window"}];
     vm.environment = env;
     if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
     child = vm.processIdentifier;
@@ -498,10 +501,9 @@ static int safari(const char *url) {
         printf("agent after %.0f ms\n", now_ms() - t);
         ask_run(socket, 3, 7070, window_steps[1].json, out, sizeof out, 40000);
         printf("window server after %.0f ms\n", now_ms() - t);
-        NSString *json = [NSString stringWithFormat:@"{\"op\":\"exec\",\"argv\":[\"" SAFARI "\",\"%s\"],\"env\":{\"HOME\":\"/var/root\"}}", url];
-        int fd = ask_open(socket, 3, 7070, json.UTF8String);
+        int fd = ask_open(socket, 3, 7070, SHELL(BROWSER));
         while (fd >= 0 && (n = ask_next(fd, &kind, out, sizeof out)) >= 0) {
-            printf("%s%s", kind == ASK_EXIT ? "Safari ended: " : "", out);
+            printf("%s%s", kind == ASK_EXIT ? "the browser ended: " : "", out);
             if (kind == ASK_EXIT) { status = 0; break; }
         }
         ask_run(socket, 3, 7070, SHELL("tail -60 /private/var/log/com.apple.xpc.launchd/launchd.log | cut -c1-220"), out, sizeof out, 5000);
@@ -562,7 +564,7 @@ static int report(void) {
     fflush(stdout);
     try_uvm_start();
     for (int i = 0; i < COUNT(windows) && now_ms() < limit; i++) {
-        printf("\n== 6%c. Apple's window server, a window of our own and Safari, %s\n", 'a' + i, windows[i].label);
+        printf("\n== 6%c. Apple's window server, a window of our own and a browser, %s\n", 'a' + i, windows[i].label);
         run_variant(&windows[i], @[@"--seconds", @"120"], 150, true);
     }
     if (now_ms() >= limit) printf("stopped: the time for this report is up\n");
@@ -598,7 +600,7 @@ int main(int argc, char **argv) {
         NSString *cmd = @(argv[1]);
 #ifdef __arm64__
         if ([cmd isEqual:@"report"]) return report();
-        if ([cmd isEqual:@"safari"]) return safari(argc > 2 ? argv[2] : "https://www.apple.com/");
+        if ([cmd isEqual:@"browser"]) return browser();
         if ([cmd isEqual:@"plan"]) return plan();
         if ([cmd isEqual:@"probe"]) { alarm(20); return probe_run(); }
         if ([cmd isEqual:@"boot"]) return boot(argc - 1, argv + 1);

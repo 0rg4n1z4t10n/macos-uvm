@@ -1,7 +1,7 @@
 # macOS Boot Test
 
 Starts macOS in a small virtual machine on Hypervisor.framework, with no Apple firmware in between, and times each stage up to the first
-command answered inside it. It can also show Safari from the virtual machine in a window of the Mac. Why this route:
+command answered inside it. It can also show a browser from the virtual machine in a window of the Mac: recovery's own Web Browser, on Safari's engine. Why this route:
 [docs/apple-silicon-boot.md](../docs/apple-silicon-boot.md).
 
 The guest's system is Apple's recovery system out of the macOS restore image, with our own first process, `uvm-init`, in place of Apple's
@@ -9,18 +9,18 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 
 ## What it does on the Mac
 
-- **Downloads:** the kernel and what belongs to it (333 MB), the recovery system (1.3 GB) and Safari's library (38 MB), read out of Apple's
+- **Downloads:** the kernel and what belongs to it (333 MB), and the recovery system (1.3 GB), read out of Apple's
   restore image for macOS 27.3.1, and the recovery system's key from Apple's key server. Nothing before you press a button.
 - **Disk:** About 5.5 GB in `~/Library/Caches/macos-uvm-boot-test`. **Remove Files** deletes it. While the disks are made, the app
   opens Apple's disk images in the temporary folder, read-only, then closes them.
-- **Time:** the report takes at most 12 minutes after the download. Each start has its own time limit. **Open Safari in the VM** ends when
-  you quit Safari there, when you press **Stop**, or by itself after 20 minutes.
+- **Time:** the report takes at most 12 minutes after the download. Each start has its own time limit. **Open Web Browser in the VM** ends
+  when you quit it there, when you press **Stop**, or by itself after 20 minutes.
 - **Permissions:** none, and no administrator password. It needs only the public `com.apple.security.hypervisor` entitlement.
 - **Network:** the guest goes online through `gvproxy`, a program in the app that acts like a small router and uses this Mac's connection as
   any program does. The report opens captive.apple.com and www.apple.com. Nothing is uploaded.
 - **Files:** the guest sees none of this Mac's. Its disks are read-only, and what it writes is gone when it ends.
 - **Report:** chip, power mode, macOS version, memory size, timings and the guest kernel's log. Copies stay in the same folder as
-  `report.txt` and `safari.txt`, with the last picture of the guest's screen, `screen.png`.
+  `report.txt` and `browser.txt`, with the last picture of the guest's screen, `screen.png`.
 
 ## Signing
 
@@ -65,6 +65,6 @@ The guest's System Integrity Protection is off as well. Each of these can be tak
 - `src/own.c`: the disk with our first process, and its entry in the trust cache. `src/ask.c`: runs a command through the guest's agent.
 - `pci/`: the PCI bus with the vsock device. `guest/`: which commit of `vmm/guest` the first process and agent are built from.
 - `src/vmm.c`: the monitor. `src/probe.c`: what this Mac's hypervisor allows. `src/fetch.m`: the download.
-- `src/base.m`: the base disk and Safari's layer. `src/devices.m`: disks and network. `src/start.m`: `uvm-start`, which the uvm tool will call.
+- `src/base.m`: the base disk. `src/devices.m`: disks and network. `src/start.m`: `uvm-start`, which the uvm tool will call.
 - `gfx/`: the graphics card, on Apple's ParavirtualizedGraphics framework. `window/`: the guest's windows on this Mac.
 - `rig/`: starts the same loaded memory under QEMU's emulation on a hosted Mac, which has no hypervisor for guests.

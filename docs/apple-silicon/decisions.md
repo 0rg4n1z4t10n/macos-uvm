@@ -59,8 +59,7 @@ costs in time is one line of the next report. Nothing here changes a file of App
 | `ROOT` | `disk`: one branch in the kernel is skipped | The kernel no longer stops for a root disk that Apple hasn't sealed | `memory`: the kernel stays as it is. It doesn't check a RAM disk either, so this doesn't prove what is on the base. A seal by Apple isn't possible for a disk that we write anew |
 | `NONCE_WAIT` | `off`: Image4's 10 ms wait is 0 | Nothing | `on` |
 
-Two things have no setting, because the VM doesn't start without them. Our own programs and Safari's stand in the kernel's list of trusted code, and
-Safari's entries lose Apple's rule on who may start them. And the calls for pointer-authentication keys go to our monitor. Code signing itself stays
+Two things have no setting, because the VM doesn't start without them. Our own programs stand in the kernel's list of trusted code. And the calls for pointer-authentication keys go to our monitor. Code signing itself stays
 on: programs outside the list need a valid signature.
 
 Tried and dropped: filling the settings store with Image4's slots before the start. The driver reads them, then writes every one of them
@@ -138,7 +137,7 @@ again with new values, so the ten waits stay.
 | Apple's ParavirtualizedGraphics framework as the graphics card | The guest's own driver speaks to it, and drawing runs on the Mac's GPU. The framework is public; two calls of it for memory mapping aren't in the documentation | The guest's driver starts, frames arrive |
 | One hidden display, and each guest window shown as a window of the Mac from its part of the picture | The window server starts without a display, but gives windows no picture then. The host's window holds the same IOSurface as the card, cropped by the layer, so no pixel is copied by us | Written. The next step takes each window's own surface |
 | A small program in the guest, `uvm-window`, tells about windows and posts mouse and keys | It runs through the agent's vsock channel like any command. Its two entitlements come with the trust cache entry | Being checked |
-| Safari's other half as a layer | Recovery holds only Safari's shell. Its library is in another part of the restore image, 38 MB, with a trust cache of its own | The layer is built |
+| Recovery's own Web Browser first, Safari after it | Recovery holds WebKit and Web Browser.app, so a browser window needs no further download. Safari's shell is a part of 33 MB, but its library is only in the full system's library cache, 2.4 GB more. Started without it, Safari stops with "Library not loaded" | The browser: being checked. Safari: the full system's cache as a layer is the next idea, untested |
 
 ## Still to separate
 

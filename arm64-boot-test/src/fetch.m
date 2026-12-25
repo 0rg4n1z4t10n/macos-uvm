@@ -326,12 +326,3 @@ blob map_file(NSString *name) {
     b.len = (size_t)st.st_size;
     return b;
 }
-
-int fetch_safari(void) {
-    if (!access(in_cache(@"safari.dmg").fileSystemRepresentation, R_OK)) return 0;
-    NSDictionary *about, *man = open_image(nil, &about);
-    NSString *path = man[@"Cryptex1,AppOS"][@"Info"][@"Path"];
-    printf("part safari %s, trust cache %s\n", path.UTF8String ?: "missing", [man[@"Cryptex1,AppTrustCache"][@"Info"][@"Path"] UTF8String] ?: "missing");
-    if (!path || store(@"safari-trustcache", man[@"Cryptex1,AppTrustCache"][@"Info"][@"Path"])) return -1;
-    return [extract(path) writeToFile:in_cache(@"safari.dmg") atomically:YES] ? 0 : -1;
-}

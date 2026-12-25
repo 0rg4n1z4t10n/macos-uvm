@@ -109,7 +109,6 @@ static NSString *spec_of(NSString *root, NSString *helpers) {
     [s appendFormat:@"file\t%@/sbin/launchd\t/sbin/launchd.apple\t755\n", root];
     [s appendFormat:@"file\t%@/uvm-init\t/sbin/launchd\t755\n", helpers];
     for (NSString *n in @[@"uvm-init", @"uvm-net"]) [s appendFormat:@"file\t%@/%@\t/usr/local/uvm/%@\t755\n", helpers, n, n];
-    [s appendString:@"drop\t/System/Cryptexes/App\nlink\t/System/Cryptexes/App\t/Volumes/safari\n"];
     change_jobs(s, root);
     return s;
 }
@@ -139,9 +138,9 @@ static bool is_mounted(NSString *at) {
 }
 
 void base_clean(void) {
-    for (NSString *n in @[@"uvm-base", @"uvm-safari", @"uvm-own"])
+    for (NSString *n in @[@"uvm-base", @"uvm-own"])
         if (is_mounted(temporary(n))) close_image(temporary(n));
-    for (NSString *n in @[@"uvm-base", @"uvm-safari", @"uvm-own", @"uvm-layer-1", @"uvm-layer-2"])
+    for (NSString *n in @[@"uvm-base", @"uvm-own", @"uvm-layer-1", @"uvm-layer-2"])
         if (!is_mounted(temporary(n))) [NSFileManager.defaultManager removeItemAtPath:temporary(n) error:nil];
     [NSFileManager.defaultManager removeItemAtPath:@FOLDERS error:nil];
 }
@@ -162,21 +161,9 @@ static NSString *mounted(NSString *image, NSString *name) {
     return realpath(at.fileSystemRepresentation, real) ? @(real) : at;
 }
 
-/* safari.img: a layer whose volume is where the base's /System/Cryptexes/App points to, with the program that tells the host about windows. */
-static int make_safari(NSString *helpers) {
-    NSString *at = mounted(@"safari.dmg", @"uvm-safari"), *made;
-    if (!at) return -1;
-    NSString *spec = write_file(@"safari-spec.txt", [[NSString stringWithFormat:@"volume\tsafari\nowner\troot\ntree\t%@\t/\tall\ndrop\t/.fseventsd\n"
-                                                         "file\t%@/uvm-window\t/uvm-window\t755\n", at, helpers] dataUsingEncoding:NSUTF8StringEncoding]);
-    int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, in_cache(@"safari.img")], &made);
-    close_image(at);
-    if (!bad) printf("safari %s", made.UTF8String);
-    return bad;
-}
-
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
-    NSMutableString *recipe = [[@"5 " stringByAppendingString:kept_jobs] mutableCopy];
+    NSMutableString *recipe = [[@"6 " stringByAppendingString:kept_jobs] mutableCopy];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;
@@ -184,7 +171,7 @@ int base_prepare(NSString *helpers) {
         [recipe appendFormat:@" %llx", sum];
     }
     if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe]) return 0;
-    if (fetch_base() || fetch_safari() || open_image(helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
+    if (fetch_base() || open_image(helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
     blob list = map_file(@"base-trustcache.raw");
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window"]) {
         NSData *code = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
@@ -193,11 +180,9 @@ int base_prepare(NSString *helpers) {
         list = trust_add(list, hash);
         if (!list.data) return fprintf(stderr, "error: the base's trust cache can't be read\n"), -1;
     }
-    list = trust_merge(list, map_file(@"safari-trustcache.raw"));
-    if (!list.data) return fprintf(stderr, "error: Safari's trust cache can't be read\n"), -1;
     [[NSData dataWithBytesNoCopy:list.data length:list.len] writeToFile:in_cache(@"base-trust.raw") atomically:YES];
     NSString *at = mounted(@"base.dmg", @"uvm-base");
-    if (!at || make_safari(helpers)) return -1;
+    if (!at) return -1;
     [spec_of(at, helpers) writeToFile:spec atomically:YES encoding:NSUTF8StringEncoding error:nil];
     int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, disk], &made);
     close_image(at);

@@ -1,7 +1,0 @@
-c=~/Library/Caches/macos-uvm-boot-test
-mkdir -p /tmp/look-base; hdiutil attach -quiet -nobrowse -noverify -readonly -mountpoint /tmp/look-base $c/base.dmg; cd /tmp/look-base
-echo "-- cache"; grep -a -i "safari\|webkit\|webcore\|javascriptcore" System/Library/dyld/dyld_shared_cache_arm64e.map | sort -u | head -60; grep -c "^/" System/Library/dyld/dyld_shared_cache_arm64e.map
-echo "-- apps"; find . -iname "*safari*" -maxdepth 9 2>/dev/null | head -40; ls -laR System/Cryptexes/OS/System/Library/PrivateFrameworks/Safari.framework | head -40
-ls System/Cryptexes/OS System/Cryptexes/OS/System/Library; find . -name "*.app" -maxdepth 6 | head -60
-cd /; hdiutil detach -quiet /tmp/look-base
-build/uvm-boot-test list 2>/dev/null || (cd "$GITHUB_WORKSPACE/arm64-boot-test" && build/uvm-boot-test list) | sort -t= -k4 | awk '{print}' | cut -c1-170 | grep -i "cryptex\|system\|OS" | head -60
