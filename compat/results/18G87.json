@@ -2,7 +2,7 @@
  "version": "10.14.6",
  "build": "18G87",
  "source": "recovery",
- "when": "2026-12-25T09:10:37Z",
+ "when": "2026-12-25T09:16:54Z",
  "passed": false,
  "boots": [
   {
@@ -32,13 +32,14 @@
     }
    },
    "times": {
-    "ready": 11.22,
-    "command": 12.01,
-    "layer": 17.62,
-    "name": 57.98,
-    "shutdown": 15.57
+    "ready": 14.2,
+    "command": 16.74,
+    "layer": 25.04,
+    "name": 65.51,
+    "shutdown": 16.22
    }
   }
  ],
+ "base_seconds": 102,
  "settings": "default"
 }
