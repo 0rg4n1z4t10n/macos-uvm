@@ -45,6 +45,11 @@ one "lazy timer" UVM_VMM_LAZY_TIMER=1
 one "variables" UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1,vm_page_bucket_count=131072,preheat_min_bytes=32768:262144
 one "shorter driver list" UVM_VMM_TRIM=1 "UVM_VMM_DROP_CLASSES=$classes"
 python3 -I "$here/prelink-list.py" "$d/kernel" "$d/memory" || failed=1
+python3 -I "$here/kext-facts.py" "$d/kernel" com.apple.nke.applicationfirewall com.apple.security.sandbox com.apple.driver.AppleMobileFileIntegrity
+one "no firewall" UVM_VMM_TRIM=1 UVM_VMM_DROP_DRIVERS=com.apple.nke.applicationfirewall
+python3 -I "$here/prelink-list.py" "$d/kernel" "$d/memory" || failed=1
+find "$root" -path "*firewall*" -not -name "*.lproj*" 2> /dev/null | sed "s|$root||" | head -20
+python3 -I -c 'import re,sys; print("STRINGS", *sorted({x.decode() for x in re.findall(rb"net\.alf[.a-z_0-9]*|alf[_a-z]*action[a-z_]*", open(sys.argv[1],"rb").read())}))' "$d/kernel"
 one "library cache checked later" UVM_VMM_CACHE_LATER=1
 one "no wait for the clock" UVM_VMM_CLOCK_LATER=1
 one "start's code kept" UVM_VMM_KEEP_KLD=1
