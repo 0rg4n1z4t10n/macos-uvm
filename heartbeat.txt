@@ -1,0 +1,14 @@
+15:34:57
+System-wide memory free percentage: 91%
+Pages free:                             2715788.
+Pages wired down:                        318936.
+Pages stored in compressor:                  32.
+Pages occupied by compressor:                16.
+/dev/disk1s5s1   325Gi    10Gi    95Gi    10%    426k  995M    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+  703   2196  44.4   13:23 /usr/libexec/sysmond
+23982  14876  29.3   00:00 /usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python /
+  457   4916  22.2   13:55 /usr/libexec/nsurlsessiond
+  171   4432  10.2   14:15 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  968  17684   6.1   12:44 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd212119544
+ps: stdout: Broken pipe
