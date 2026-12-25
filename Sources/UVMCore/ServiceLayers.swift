@@ -39,7 +39,8 @@ public enum ServiceLayers {
     public static func recipe(_ name: String, in recipes: URL) throws -> Recipe {
         try validate(names: [name])
         if name == all {
-            return Recipe(why: "every job of Apple's that the base keeps switched off", needs: [], jobs: [], own: [], commands: [])
+            return Recipe(why: "every job of Apple's that the base keeps switched off; configd among them takes away the route and resolv.conf, which network puts back",
+                          needs: ["network"], jobs: [], own: [], commands: [])
         }
         let url = recipes.appendingPathComponent(name + ".json")
         guard let data = try? Data(contentsOf: url) else {
