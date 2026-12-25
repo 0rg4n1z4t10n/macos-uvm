@@ -260,6 +260,13 @@ final class BaseIdentityTests: XCTestCase {
         XCTAssertEqual(try PushPolicy.contentHash(sourcesList: a), try PushPolicy.contentHash(sourcesList: b))
     }
 
+    func testHostRefusal() {
+        XCTAssertNil(DirectBoot.hostRefusal(hostMajor: 15, environment: [:]))
+        XCTAssertNotNil(DirectBoot.hostRefusal(hostMajor: 26, environment: [:]))
+        XCTAssertNil(DirectBoot.hostRefusal(hostMajor: 26, environment: ["UVM_VMM_ANY_HOST": "1"]))
+        XCTAssertEqual(DirectBoot.cacheEnvironment["UVM_VMM_CACHE_LATER"], "0")
+    }
+
     func testKextSummary() {
         XCTAssertEqual(DirectBoot.kextSummary(log: "x\nkcboot: kext list 900 bytes, was 0 (1 ms)\nkcboot: 412 kexts left out (8 ms)\n"), "412 left out (8 ms)")
         XCTAssertEqual(DirectBoot.kextSummary(log: "kcboot: every kext stays: no list\n"), "all loaded (no list)")

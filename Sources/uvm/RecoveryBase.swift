@@ -103,7 +103,7 @@ enum RecoveryBase {
         return vmmTree() == nil ? BaseImage.apfsOpenCore : BaseImage.hfsKCBoot
     }
 
-    static let directFlags = ["WARMLIST": "0"]
+    static let directFlags = ["WARMLIST": "0", "CACHE_HASHES": "code"]
 
     /// SHA-256 of what turns Apple's file into a direct-boot base: mkbase.sh and what it runs.
     static func directFlags(secure: Bool) -> [String: String] {
