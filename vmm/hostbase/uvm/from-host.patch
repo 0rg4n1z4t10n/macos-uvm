@@ -169,10 +169,10 @@ index 02bad817..92798417 100644
          }
      }
 diff --git a/Sources/uvm/DirectBootSession.swift b/Sources/uvm/DirectBootSession.swift
-index 4bbee110..2c8a530e 100644
+index 84b5feaf..e7134b9b 100644
 --- a/Sources/uvm/DirectBootSession.swift
 +++ b/Sources/uvm/DirectBootSession.swift
-@@ -133,11 +133,12 @@ final class DirectBootSession: @unchecked Sendable {
+@@ -135,11 +135,12 @@ final class DirectBootSession: @unchecked Sendable {
  
      func spec(uvmStart: URL) throws -> DirectBoot.Spec {
          let fm = FileManager.default
@@ -187,16 +187,16 @@ index 4bbee110..2c8a530e 100644
              try fm.copyItem(at: bundle.bootDirectory.appendingPathComponent(name), to: dst)
              try fm.setAttributes([.modificationDate: Date()], ofItemAtPath: dst.path)
          }
-@@ -155,7 +156,8 @@ final class DirectBootSession: @unchecked Sendable {
+@@ -157,7 +158,8 @@ final class DirectBootSession: @unchecked Sendable {
          var more = disks.isEmpty ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks.count)"]
          if config.base?.secure == true { more["UVM_VMM_SECURE"] = "1" }
          if config.codeSigningChecks == true { more["UVM_VMM_AMFI"] = "1" }
 -        for (k, v) in DirectBoot.cacheEnvironment where ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
 +        // Those bases say in image.json that their library cache is signed in two parts.
 +        for (k, v) in DirectBoot.cacheEnvironment where config.base?.kind != BaseImage.hostFiles && ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
+         more.merge(pause.environment) { _, ours in ours }
          return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: shares,
                                 ports: ports, cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
-                                bootArguments: ProcessInfo.processInfo.environment["BOOT_ARGS"], environment: more)
 diff --git a/Sources/uvm/HostBase.swift b/Sources/uvm/HostBase.swift
 new file mode 100644
 index 00000000..bd0d60ee
@@ -367,7 +367,7 @@ index b649ae22..3bbb243c 100644
          try? fm.removeItem(at: bundle.bootDirectory)
          try fm.createDirectory(at: bundle.bootDirectory, withIntermediateDirectories: true)
 diff --git a/Sources/uvm/RecoveryBuilder.swift b/Sources/uvm/RecoveryBuilder.swift
-index 8fb1153d..55ce1266 100644
+index e07bd70e..c53dc712 100644
 --- a/Sources/uvm/RecoveryBuilder.swift
 +++ b/Sources/uvm/RecoveryBuilder.swift
 @@ -29,12 +29,18 @@ final class RecoveryBuilder {
