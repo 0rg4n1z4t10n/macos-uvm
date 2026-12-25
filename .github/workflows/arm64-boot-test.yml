@@ -66,10 +66,10 @@ jobs:
     name: Build the app
     needs: [parts, turn]
     if: needs.parts.outputs.app != '0'
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 15
     concurrency:
-      group: arm64-boot-app
+      group: arm64-boot-app-macos-15
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
