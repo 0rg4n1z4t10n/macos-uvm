@@ -67,12 +67,12 @@ there once launchd runs (`kill -USR1 1`). A layer holds copies of Apple's job fi
 |---|---|---|---|
 | `code-signing` | `codesign -v` of a developer's or Apple's program; with `UVM_VMM_SECURE=1` also to run a developer's program | `amfid`, `trustd`, `dirhelper` | |
 | `keychain` | `security`, `codesign -s` with a certificate from a keychain | the three and `securityd` | |
-| `runner` | GitHub's runner program: .NET reads GitHub's certificate with `securityd`; without it "The SSL connection could not be established" | `securityd`, `trustd`, `dirhelper` | |
-| `network` | programs that ask macOS about the network (`scutil`, reachability, `URLSession`) | `configd`, `mDNSResponder`, its helper, `notifyd`, and ours that tells `configd` what our `net` set up | 3.1 s |
-| `disk-images` | `hdiutil`, `diskutil` | `network`'s and `diskarbitrationd`, `storagekitd`, `hdiejectd`, `diskimagesiod` | 3.3 s |
+| `runner` | GitHub's runner program: .NET reads GitHub's certificate with `securityd`; without it "The SSL connection could not be established" | `securityd`, `trustd`, `dirhelper` | 1.5 to 1.8 s |
+| `network` | programs that ask macOS about the network (`scutil`, reachability, `URLSession`) | `configd`, `mDNSResponder`, its helper, `notifyd`, and ours that tells `configd` what our `net` set up | 3.1 to 3.5 s |
+| `disk-images` | `hdiutil`, `diskutil` | `network`'s and `diskarbitrationd`, `storagekitd`, `hdiejectd`, `diskimagesiod` | 3.3 to 6.7 s |
 | `accounts` | commands as another user, `id` and `su` by name | none: `uvm-adduser NAME [UID]` puts the user into `/etc/master.passwd` | at once |
 
-The times are from the ask until all jobs are there, seen from the host on a GitHub Mac (live 221). Without any layer these work: sh, perl, tar, curl, git,
+The times are from the ask until all jobs are there, seen from the host on GitHub's Macs (live 220, 221). Without any layer these work: sh, perl, tar, curl, git,
 node, name lookups, ad hoc signing (`codesign -f -s -`) and `codesign -v` of the result.
 
 - Without launchd `codesign -v` says "invalid signature" about a developer's program and "not trusted" about Apple's: it got no answer about the

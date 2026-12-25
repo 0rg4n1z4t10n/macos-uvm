@@ -13,6 +13,6 @@ mkdir -p "$home"; chown "$uid:20" "$home"
 # Apple's rules for su ask opendirectoryd about the account, even for root. The folder may be a link to the system's.
 if [ -e "$etc/pam.d/su" ] && ! grep -q "rules of uvm-adduser" "$etc/pam.d/su"; then
   cp -RL "$etc/pam.d" "$etc/pam.d.new"; rm -f "$etc/pam.d.new/su"
-  printf '%s\n' '# rules of uvm-adduser' 'auth sufficient pam_rootok.so' 'auth required pam_deny.so' 'account required pam_permit.so' 'session required pam_permit.so' > "$etc/pam.d.new/su"
+  printf '%s\n' '# rules of uvm-adduser' 'auth required pam_rootok.so' 'account required pam_permit.so' 'session required pam_permit.so' > "$etc/pam.d.new/su"
   rm -rf "$etc/pam.d"; mv "$etc/pam.d.new" "$etc/pam.d"
 fi
