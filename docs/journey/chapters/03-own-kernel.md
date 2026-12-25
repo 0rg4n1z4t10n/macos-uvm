@@ -40,6 +40,6 @@ With the headers replaced, and after the owner's go-ahead, four test kernels wer
 
 ## Older kernels
 
-The same loader starts XNU 10.9.5, 10.13.6, 10.15.7, 11.7, 12.7, 13.6 and 14.6 from public source on Linux: 976 of 976 starts (run 51753705709). That prepared [chapter 7](07-older-macos.md) without a single Mac.
+The same loader starts XNU 10.9.5, 10.13.6, 10.15.7, 11.7, 12.7, 13.6 and 14.6 from public source on Linux: 976 of 976 starts (run 51753705709). That prepared [chapter 8](08-older-macos.md) without a single Mac.
 
 Sources: [vmm/kernel/README.md](../../../vmm/kernel/README.md), [GAINS.md](../../../vmm/kernel/GAINS.md), `vmm/kernel/linux/` on `claude/project-thread-iwph1p`, [licences.md](../../licences.md).
