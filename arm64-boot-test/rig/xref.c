@@ -114,7 +114,7 @@ static const char *text_at(uint64_t a) {
     for (int i = 0; i < 5; i++) {
         size_t n;
         const char *p = part(segs[i], names[i], &n);
-        if (p && a >= (uint64_t)p && a < (uint64_t)p + n) return i < 2 ? (const char *)a : (const char *)(((const uint64_t *)a)[2] & 0x7fffffffffff);
+        if (p && a >= (uint64_t)p && a < (uint64_t)p + n) return i < 2 ? (const char *)a : (a - (uint64_t)p) % 32 ? NULL : (const char *)(((const uint64_t *)a)[2] & 0x7fffffffffff);
     }
     return NULL;
 }
@@ -162,7 +162,11 @@ int main(int argc, char **argv) {
             continue;
         }
         /* "!NAME": the constants and calls of the functions of that name. */
+        /* "!NAME" with "+OFFSET" behind it: only around that place. */
         bool look = argv[t][0] == '!';
+        char *plus = look ? strrchr(argv[t], '+') : NULL;
+        long middle = plus ? strtol(plus + 1, NULL, 0) : 0;
+        if (plus) *plus = 0;
         if (argv[t][0] == '=' || look) {
             static char line[400];
             char cmd[300];
@@ -173,9 +177,12 @@ int main(int argc, char **argv) {
                 printf("function %s", strchr(line, ' ') + 1);
                 if (!look) { up(a, 1); continue; }
                 uint64_t page[32] = {0};
-                for (const uint32_t *w = (const uint32_t *)(uintptr_t)a; function_of((uint64_t)w) == a && w < (const uint32_t *)(uintptr_t)a + 200; w++) {
+                for (const uint32_t *w = (const uint32_t *)(uintptr_t)a; function_of((uint64_t)w) == a && w < (const uint32_t *)(uintptr_t)a + (plus ? middle / 4 + 110 : 200); w++) {
+                    bool quiet = plus && w < (const uint32_t *)(uintptr_t)a + middle / 4 - 110;
                     const char *said = NULL;
                     if ((*w & 0x9f000000) == 0x90000000) page[*w & 31] = ((uint64_t)w & ~0xfffull) + (uint64_t)((int64_t)(((uint64_t)(*w >> 5 & 0x7ffff) << 2 | (*w >> 29 & 3)) << 43) >> 31);
+                    if (quiet) continue;
+                    if ((*w & 0xffffffe0) == 0x1e67d000) printf("  +%#x 30.0\n", (int)((uint64_t)w - a));
                     if ((*w & 0x9f000000) == 0x10000000) said = text_at((uint64_t)w + (uint64_t)((int64_t)(((uint64_t)(*w >> 5 & 0x7ffff) << 2 | (*w >> 29 & 3)) << 43) >> 43));
                     if ((*w & 0xffc00000) == 0x91000000 && page[*w >> 5 & 31]) said = text_at(page[*w >> 5 & 31] + (*w >> 10 & 0xfff));
                     if (said) printf("  +%#x \"%.90s\"\n", (int)((uint64_t)w - a), said);
