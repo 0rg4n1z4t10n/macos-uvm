@@ -1,0 +1,15 @@
+.
+./env.sh
+./ruby
+./ruby/.brew
+./ruby/COPYING
+./ruby/COPYING.ja
+./ruby/INSTALL_RECEIPT.json
+./ruby/NEWS.md
+./ruby/README.md
+./ruby/bin
+./ruby/include
+./ruby/lib
+./ruby/libexec
+./ruby/sbom.spdx.json
+./ruby/share

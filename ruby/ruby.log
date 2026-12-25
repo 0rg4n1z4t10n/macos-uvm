@@ -1,0 +1,231 @@
+ruby: ruby-3.4.13.ventura.tar.gz checked
+ruby/lib/libruby.3.4-static.a: 12910 entries
+libffi from the basics layer: ruby/lib/ruby/3.4.0/x86_64-darwin24/fiddle.bundle
+== ruby x86_64: 63 MB in 3171 files
+-- x86_64: 1 programs, 225 libraries, needs macOS 15.0, 4 of Apple's libraries
+   signed: none (101)
+   script needs ruby: 22 files, such as ruby/lib/ruby/3.4.0/bundler/templates/newgem/exe/newgem.tt
+   script needs /usr/local/bin/ruby: 3 files, such as ruby/lib/ruby/gems/3.4.0/gems/bigdecimal-3.1.8/sample/pi.rb
+/home/runner/work/_temp/layer/ruby-x86_64/ruby/lib/libruby.3.4-static.a: 0 entries
+  CONFIG["INSTALL"] = '/usr/bin/env install -c'
+  CONFIG["MAINLIBS"] = "-ldl -lobjc -lpthread "
+  CONFIG["LIBRUBYARG_STATIC"] = "-l$(RUBY_SO_NAME)-static -framework CoreFoundation $(MAINLIBS)"
+  CONFIG["LIBRUBYARG"] = "$(LIBRUBYARG_STATIC)"
+  CONFIG["LIBPATHENV"] = "DYLD_LIBRARY_PATH"
+  CONFIG["RPATHFLAG"] = ""
+  CONFIG["LIBPATHFLAG"] = "-L%s"
+  CONFIG["LDSHARED"] = "$(CC) -dynamic -bundle"
+  CONFIG["ARCH_FLAG"] = ""
+  CONFIG["DLDFLAGS"] = "-Wl,-search_paths_first -Wl,-undefined,dynamic_lookup"
+  CONFIG["LDFLAGS"] = "-L. -Wl,-search_paths_first -fstack-protector-strong"
+  CONFIG["CFLAGS"] = "$(cflags)  -pipe"
+  CONFIG["CXX"] = "clang++"
+  CONFIG["AR"] = "ar"
+  CONFIG["CC"] = "clang"
+  CONFIG["LIBS"] = "-lpthread "
+  #   RbConfig::MAKEFILE_CONFIG.values_at("CC", "LDSHARED") # => ["gcc", "$(CC) -shared"]
+  #   RbConfig::CONFIG.values_at("CC", "LDSHARED")          # => ["gcc", "gcc -shared"]
+  #   RbConfig.fire_update!("CC", "gcc-8")                  # => ["CC", "LDSHARED"]
+  #   RbConfig::MAKEFILE_CONFIG.values_at("CC", "LDSHARED") # => ["gcc-8", "$(CC) -shared"]
+  #   RbConfig::CONFIG.values_at("CC", "LDSHARED")          # => ["gcc-8", "gcc-8 -shared"]
+590:        LIBPATHFLAG
+592:        libpathflags ||= [LIBPATHFLAG, RPATHFLAG].grep(/\S/).join(" ")
+1989:            libarg, libpath = LIBARG, LIBPATHFLAG.strip
+2923:  LIBPATHFLAG = config_string('LIBPATHFLAG') || '-L%s'
+checking for whether -std=gnu99 is accepted as CFLAGS... yes
+checking for whether -Wimplicit-fallthrough is accepted as CFLAGS... yes
+checking for whether -Wunused-result is accepted as CFLAGS... yes
+checking for whether -Wc++-compat is accepted as CFLAGS... yes
+checking for whether -Wnullable-to-nonnull-conversion is accepted as CFLAGS... yes
+checking for whether -DNDEBUG is accepted as CFLAGS... yes
+creating Makefile
+compiling ./../../src/ast.c
+compiling ./../../src/lexer.c
+compiling ./../../src/lexstate.c
+compiling ./../../src/location.c
+compiling ./../../src/parser.c
+compiling ./../../src/serialize.c
+compiling ./../../src/string.c
+compiling ./../../src/util/rbs_allocator.c
+compiling ./../../src/util/rbs_assert.c
+compiling ./../../src/util/rbs_buffer.c
+compiling ./../../src/util/rbs_constant_pool.c
+compiling ./../../src/util/rbs_encoding.c
+compiling ./../../src/util/rbs_unescape.c
+compiling ast_translation.c
+compiling class_constants.c
+compiling legacy_location.c
+compiling main.c
+compiling rbs_string_bridging.c
+linking shared-object rbs_extension.bundle
+PASS cross rbs-4.4.0 rbs_extension
+creating Makefile
+compiling nkf.c
+linking shared-object nkf.bundle
+PASS cross nkf-0.3.0 nkf
+checking for __builtin_clz()... yes
+checking for __builtin_clzl()... yes
+checking for __builtin_clzll()... yes
+checking for float.h... yes
+checking for math.h... yes
+checking for stdbool.h... yes
+checking for stdlib.h... yes
+checking for x86intrin.h... yes
+checking for _lzcnt_u32() in x86intrin.h... yes
+checking for _lzcnt_u64() in x86intrin.h... yes
+checking for intrin.h... no
+checking for ruby/atomic.h... yes
+checking for ruby/internal/has/builtin.h... yes
+checking for ruby/internal/static_assert.h... yes
+checking for rb_complex_real() in ruby.h... yes
+checking for rb_complex_imag() in ruby.h... yes
+checking for rb_opts_exception_p() in ruby.h... yes
+checking for rb_category_warn() in ruby.h... yes
+checking for RB_WARN_CATEGORY_DEPRECATED in ruby.h... yes
+checking for RUBY_TYPED_EMBEDDABLE in ruby.h... yes
+creating Makefile
+compiling bigdecimal.c
+compiling missing.c
+linking shared-object bigdecimal.bundle
+PASS cross bigdecimal-4.1.4 bigdecimal
+  |  9:   if (argc > 1000000) {
+  | 10:     int (* volatile tp)(void)=(int (*)(void))&t;
+  | 11:     printf("%d", (*tp)());
+  | 12:   }
+  | 13: 
+  | 14:   return !!argv[argc];
+  | 15: }
+  | 16: int t(void) { void ((*volatile p)()); p = (void ((*)()))rb_enc_interned_str; return !p; }
+  | /* end */
+  | 
+  | --------------------
+  | 
+  | have_func: checking for rb_str_to_interned_str() in ruby.h... -------------------- yes
+  | 
+  | DYLD_LIBRARY_PATH=.:/home/runner/work/_temp/layer/ruby-x86_64/ruby/lib ASAN_OPTIONS=detect_leaks=0 "clang -o conftest -I/home/runner/work/_temp/layer/ruby-x86_64/ruby/include/ruby-3.4.0/x86_64-darwin24 -I/home/runner/work/_temp/layer/ruby-x86_64/ruby/include/ruby-3.4.0/ruby/backward -I/home/runner/work/_temp/layer/ruby-x86_64/ruby/include/ruby-3.4.0 -I. -D_XOPEN_SOURCE -D_DARWIN_C_SOURCE -D_DARWIN_UNLIMITED_SELECT -D_REENTRANT   -fstack-protector-strong -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -fdeclspec  -O3 -fno-fast-math -ggdb3 -Wall -Wextra -Wextra-tokens -Wdeprecated-declarations -Wdivision-by-zero -Wdiv-by-zero -Wimplicit-function-declaration -Wimplicit-int -Wpointer-arith -Wshorten-64-to-32 -Wwrite-strings -Wold-style-definition -Wmissing-noreturn -Wno-cast-function-type -Wno-constant-logical-operand -Wno-long-long -Wno-missing-field-initializers -Wno-overlength-strings -Wno-parentheses-equality -Wno-self-assign -Wno-tautological-compare -Wno-unused-parameter -Wno-unused-value -Wunused-variable -Wmisleading-indentation -Wundef  -pipe conftest.c -L. -L/home/runner/work/_temp/layer/ruby-x86_64/ruby/lib -L. -Wl,-search_paths_first -fstack-protector-strong     -lruby.3.4-static -framework CoreFoundation -ldl -lobjc -lpthread   -lpthread  "
+  | checked program was:
+  | /* begin */
+  |  1: #include "ruby.h"
+  |  2: 
+  |  3: #include <ruby.h>
+  |  4: 
+  |  5: /*top*/
+  |  6: extern int t(void);
+  |  7: int main(int argc, char **argv)
+  |  8: {
+  |  9:   if (argc > 1000000) {
+  | 10:     int (* volatile tp)(void)=(int (*)(void))&t;
+  | 11:     printf("%d", (*tp)());
+  | 12:   }
+  | 13: 
+  | 14:   return !!argv[argc];
+  | 15: }
+  | 16: int t(void) { void ((*volatile p)()); p = (void ((*)()))rb_str_to_interned_str; return !p; }
+  | /* end */
+  | 
+  | --------------------
+  | 
+  | have_func: checking for rb_hash_new_capa() in ruby.h... -------------------- yes
+  | 
+  | DYLD_LIBRARY_PATH=.:/home/runner/work/_temp/layer/ruby-x86_64/ruby/lib ASAN_OPTIONS=detect_leaks=0 "clang -o conftest -I/home/runner/work/_temp/layer/ruby-x86_64/ruby/include/ruby-3.4.0/x86_64-darwin24 -I/home/runner/work/_temp/layer/ruby-x86_64/ruby/include/ruby-3.4.0/ruby/backward -I/home/runner/work/_temp/layer/ruby-x86_64/ruby/include/ruby-3.4.0 -I. -D_XOPEN_SOURCE -D_DARWIN_C_SOURCE -D_DARWIN_UNLIMITED_SELECT -D_REENTRANT   -fstack-protector-strong -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -fdeclspec  -O3 -fno-fast-math -ggdb3 -Wall -Wextra -Wextra-tokens -Wdeprecated-declarations -Wdivision-by-zero -Wdiv-by-zero -Wimplicit-function-declaration -Wimplicit-int -Wpointer-arith -Wshorten-64-to-32 -Wwrite-strings -Wold-style-definition -Wmissing-noreturn -Wno-cast-function-type -Wno-constant-logical-operand -Wno-long-long -Wno-missing-field-initializers -Wno-overlength-strings -Wno-parentheses-
+  |  9:   if (argc > 1000000) {
+  | 10:     int (* volatile tp)(void)=(int (*)(void))&t;
+  | 11:     printf("%d", (*tp)());
+  | 12:   }
+  | 13: 
+  | 14:   return !!argv[argc];
+  | 15: }
+  | 16: int t(void) { void ((*volatile p)()); p = (void ((*)()))rb_enc_interned_str; return !p; }
+  | /* end */
+  | 
+  | --------------------
+  | 
+  | have_func: checking for rb_str_to_interned_str() in ruby.h... -------------------- yes
+  | 
+  | DYLD_LIBRARY_PATH=.:/home/runner/work/_temp/layer/ruby-x86_64/ruby/lib ASAN_OPTIONS=detect_leaks=0 "clang -o conftest -I/home/runner/work/_temp/layer/ruby-x86_64/ruby/include/ruby-3.4.0/x86_64-darwin24 -I/home/runner/work/_temp/layer/ruby-x86_64/ruby/include/ruby-3.4.0/ruby/backward -I/home/runner/work/_temp/layer/ruby-x86_64/ruby/include/ruby-3.4.0 -I. -D_XOPEN_SOURCE -D_DARWIN_C_SOURCE -D_DARWIN_UNLIMITED_SELECT -D_REENTRANT   -fstack-protector-strong -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -fdeclspec  -O3 -fno-fast-math -ggdb3 -Wall -Wextra -Wextra-tokens -Wdeprecated-declarations -Wdivision-by-zero -Wdiv-by-zero -Wimplicit-function-declaration -Wimplicit-int -Wpointer-arith -Wshorten-64-to-32 -Wwrite-strings -Wold-style-definition -Wmissing-noreturn -Wno-cast-function-type -Wno-constant-logical-operand -Wno-long-long -Wno-missing-field-initializers -Wno-overlength-strings -Wno-parentheses-equality -Wno-self-assign -Wno-tautological-compare -Wno-unused-parameter -Wno-unused-value -Wunused-variable -Wmisleading-indentation -Wundef  -pipe conftest.c -L. -L/home/runner/work/_temp/layer/ruby-x86_64/ruby/lib -L. -Wl,-search_paths_first -fstack-protector-strong     -lruby.3.4-static -framework CoreFoundation -ldl -lobjc -lpthread   -lpthread  "
+  | checked program was:
+  | /* begin */
+  |  1: #include "ruby.h"
+  |  2: 
+  |  3: #include <ruby.h>
+  |  4: 
+  |  5: /*top*/
+  |  6: extern int t(void);
+  |  7: int main(int argc, char **argv)
+  |  8: {
+  |  9:   if (argc > 1000000) {
+  | 10:     int (* volatile tp)(void)=(int (*)(void))&t;
+  | 11:     printf("%d", (*tp)());
+  | 12:   }
+  | 13: 
+  | 14:   return !!argv[argc];
+  | 15: }
+  | 16: int t(void) { void ((*volatile p)()); p = (void ((*)()))rb_str_to_interned_str; return !p; }
+  | /* end */
+  | 
+  | --------------------
+  | 
+  | have_func: checking for rb_hash_new_capa() in ruby.h... -------------------- yes
+  | 
+  | DYLD_LIBRARY_PATH=.:/home/runner/work/_temp/layer/ruby-x86_64/ruby/lib ASAN_OPTIONS=detect_leaks=0 "clang -o conftest -I/home/runner/work/_temp/layer/ruby-x86_64/ruby/include/ruby-3.4.0/x86_64-darwin24 -I/home/runner/work/_temp/layer/ruby-x86_64/ruby/include/ruby-3.4.0/ruby/backward -I/home/runner/work/_temp/layer/ruby-x86_64/ruby/include/ruby-3.4.0 -I. -D_XOPEN_SOURCE -D_DARWIN_C_SOURCE -D_DARWIN_UNLIMITED_SELECT -D_REENTRANT   -fstack-protector-strong -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -fdeclspec  -O3 -fno-fast-math -ggdb3 -Wall -Wextra -Wextra-tokens -Wdeprecated-declarations -Wdivision-by-zero -Wdiv-by-zero -Wimplicit-function-declaration -Wimplicit-int -Wpointer-arith -Wshorten-64-to-32 -Wwrite-strings -Wold-style-definition -Wmissing-noreturn -Wno-cast-function-type -Wno-constant-logical-operand -Wno-long-long -Wno-missing-field-initializers -Wno-overlength-strings -Wno-parentheses-
+checking for rb_ext_ractor_safe() in ruby.h... yes
+checking for x86intrin.h... yes
+creating Makefile
+compiling escape.c
+linking shared-object erb/escape.bundle
+PASS cross erb-6.1.0 escape
+checking for rb_interned_str_cstr()... yes
+checking for rb_ractor_local_storage_value_newkey()... yes
+checking for rb_io_descriptor() in ruby/io.h... yes
+checking for rb_io_path() in ruby/io.h... yes
+checking for rb_io_closed_p() in ruby/io.h... yes
+checking for rb_io_open_descriptor() in ruby/io.h... yes
+checking for termios.h... yes
+checking for cfmakeraw() in termios.h... yes
+checking for sys/ioctl.h... yes
+checking for HAVE_RUBY_FIBER_SCHEDULER_H... yes
+checking for rb_category_warn()... yes
+checking for RB_WARN_CATEGORY_DEPRECATED... yes
+checking for ttyname_r()... yes
+checking for type of ttyname_r()... int
+checking for rb_prepend_module()... yes
+checking for gperf... no
+creating Makefile
+compiling console.c
+linking shared-object io/console.bundle
+PASS cross io-console-0.9.6 console
+ruby: ruby-3.4.13.arm64_sonoma.tar.gz checked
+ruby/lib/libruby.3.4-static.a: 13650 entries
+libffi from the basics layer: ruby/lib/ruby/3.4.0/arm64-darwin23/fiddle.bundle
+== ruby arm64: 66 MB in 3171 files
+-- arm64: 1 programs, 225 libraries, needs macOS 14.0, 4 of Apple's libraries
+   signed: adhoc (101)
+   script needs ruby: 22 files, such as ruby/lib/ruby/3.4.0/bundler/templates/newgem/exe/newgem.tt
+   script needs /usr/local/bin/ruby: 3 files, such as ruby/lib/ruby/gems/3.4.0/gems/bigdecimal-3.1.8/sample/pi.rb
+== ruby: test script with this runner's own programs
+PASS version 0.02 s: ruby 3.3.8 (2025-04-09 revision b200bad6cd) [x86_64-linux-gnu]
+PASS ruby 0.05 s: 832040
+PASS modules 0.11 s: ok
+PASS fiddle 0.08 s: 5
+PASS user 0.06 s: runner
+PASS gem-version 0.06 s: 3.6.7
+PASS https 0.31 s: 200
+PASS gem-install 0.27 s: 1 gem installed
+PASS bundle 0.96 s: Use `bundle info [gemname]` to see where a bundled gem is installed.
+PASS gem-with-c 8.37 s: 2 gems installed
+PASS gem-c-runs 0.06 s: 0.3e1
+DONE 11 passed, 0 failed
+== ruby: the same with bash 3.2 and only the commands that recovery and our basics layer have
+bash 3.2.57(1)-release
+PASS version 0.02 s: ruby 3.3.8 (2025-04-09 revision b200bad6cd) [x86_64-linux-gnu]
+PASS ruby 0.05 s: 832040
+PASS modules 0.09 s: ok
+PASS fiddle 0.06 s: 5
+PASS user 0.05 s: runner
+PASS gem-version 0.06 s: 3.6.7
+PASS https 0.41 s: 200
+PASS gem-install 0.40 s: 1 gem installed
+PASS bundle 0.71 s: Use `bundle info [gemname]` to see where a bundled gem is installed.
+PASS gem-with-c 8.03 s: 2 gems installed
+PASS gem-c-runs 0.06 s: 0.3e1
+DONE 11 passed, 0 failed
