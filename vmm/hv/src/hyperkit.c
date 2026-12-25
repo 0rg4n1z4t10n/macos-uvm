@@ -65,6 +65,7 @@
 #include <xhyve/mevent.h>
 #include <xhyve/mptbl.h>
 #include <xhyve/pci_emul.h>
+#include <xhyve/virtio.h>
 #include <xhyve/pci_irq.h>
 #include <xhyve/pci_lpc.h>
 #include <xhyve/smbiostbl.h>
@@ -1293,6 +1294,7 @@ main(int argc, char *argv[])
 	dispatch_source_t sigquit_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGQUIT, 0, dispatch_get_global_queue(0, 0));
 	dispatch_source_set_event_handler(sigquit_source, ^{
 			fprintf(stderr, "uvm-vmm: power off (SIGQUIT)\n");
+			vi_report();
 			uvm_power_off();
 		});
 	signal(SIGQUIT, SIG_IGN);
