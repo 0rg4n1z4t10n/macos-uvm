@@ -1,17 +1,7 @@
 run 51791679815, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
-$ /Users/runner/work/macos-uvm/macos-uvm/compat/test/base.sh {"kind": "update", "url": "https://updates.cdn-apple.com/2026FallFCS/7950f49d-8ba4-403a-8453-753692d3ed5f/com_apple_MobileAsset_MacSoftwareUpdate/12206eb9a2ac8b8a6ff5e043a4d9505f3580ec4f.zip"} /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base
-recovery system: AssetData/payloadv2/basesystem_patches/x86_64BaseSystem.dmg, 766945264 bytes; x86_64BaseSystem.dmg stored at 5554112923, 766945264 bytes, BaseSystem.chunklist deflated at 15628485864, 4631 bytes
-written, Apple's signature on the chunk list good, 128 chunks match
-/dev/disk20: disk21s1	macOS Base System
-disk21s2	Preboot
-kernel: /system/System/Library/KernelCollections/BootKernelExtensions.kc
-hostfs: name lookups don't load libnetwork (0x7ff8006aeafe, 54 bytes before its name is used)
-/Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base/hfs made in 64 s:  "disk": {"volume": "CDD33F7B-BD05-8D10-9816-3D048C35EA1F", "disk": 2192818176, "files": 47445, "folders": 12729, "links": 6245, "hostBytes": 1992800646, "ownBytes": 25589630, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
-/Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base:  "disk": {"volume": "CDD33F7B-BD05-8D10-9816-3D048C35EA1F", "disk": 2192818176, "files": 47445, "folders": 12729, "links": 6245, "hostBytes": 1992800646, "ownBytes": 25589630, "changed": ["libnetwork"
-
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm
-uvm-vmm 10121: disk.img, system-id a78161f6a1a93d9613871c894a962cfe, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm/serial.log
+uvm-vmm 11399: disk.img, system-id 30c4c00289edfdd79a102df81d284798, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -42,7 +32,7 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
-lookup (83 ms)
+lookup (30 ms)
 connected
 answer HTTP/1.1 200
 
@@ -52,7 +42,7 @@ $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/ma
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm shutdown
 
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm
-uvm-vmm 10556: disk.img, system-id 1fe059249b6f5dba534e915d4edbf96a, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm/serial.log
+uvm-vmm 11718: disk.img, system-id 9775077054029c466f74cbaf5aa7bc73, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/24H350/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -113,9 +103,10 @@ vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
-kcboot: kext list 222462 bytes, was 4325542 (31 ms)
-kcboot: no __LINKEDIT in memory (4 ms)
-kcboot: 125 kexts left out (2 ms)
+kcboot: kext list 222462 bytes, was 4325542 (23 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
 kcboot: pmap_init's zeroing found 1 times, taken out
 kcboot: 320 KB of the kernel's start stay in memory
 kcboot: the panic buffer isn't zeroed any more in 2 places
