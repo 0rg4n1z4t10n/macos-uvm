@@ -40,6 +40,7 @@ make_base() { # KIND WHAT DIR
   "$hostfs" map "$new/spec" "$new/disk.map" > "$new/disk.json"
   mapped=$SECONDS
   if [ "$1" = image ]; then
+    [ ! -e "$here/build/no-sums" ] || export HOSTFS_COPIERS=${HOSTFS_COPIERS:-4}
     "$hostfs" copy "$new/disk.map" "$new/disk.img"
     copied=$SECONDS
     if [ -e "$here/build/no-sums" ]; then : > "$new/sources.sha256"

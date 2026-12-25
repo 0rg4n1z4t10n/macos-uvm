@@ -36,9 +36,9 @@ From the 154 Mac jobs between 24 December 15:38 and 25 December 04:00 UTC: 1,706
 | What | Minutes in those 12 hours | Where it goes |
 |---|---|---|
 | Lost Macs that kept their place while we waited for a sign of life | 147, for the 28 that the watches logged | done: 120 s, not 300 (`mac_desk.py`). About 90 minutes less |
-| The base disk, made from Apple's recovery image on each new Mac: 47 to 190 s a time, median about 85, plus copying and converting the image | about 200, estimated from 60 such disks and the time before the first VM | stays on the Mac, see below. Made faster there: being measured (`vmm/ci/checks/001.sh`) |
+| The base disk, made from Apple's recovery image on each new Mac: 47 to 190 s a time, median about 85, plus copying and converting the image | about 200, estimated from 60 such disks and the time before the first VM | stays on the Mac, see below. Made faster there, on one Mac 34 to 55 s in place of 78 to 153: test sessions make no hashes of Apple's files (`vmm/hostbase/build/no-sums`; they took 24 to 77 s), four threads copy, and Apple's image is converted where it lies (6 s, not 14). The disk's bytes are the same (runs of `vmm/ci/checks/001.sh` and `003.sh`) |
 | Building uvm-vmm in 72 sessions, 33 s each | 39 | done: the same Mac-made build is kept in GitHub's cache (`mac-session.yml`) |
-| The PKG's builds for both processors, one after the other | about 35 of 60 | stays, needs Apple's SDK. Side by side: being measured (`vmm/ci/checks/002.sh`) |
+| The PKG's builds for both processors, one after the other | about 35 of 60 | stays, needs Apple's SDK. Side by side 153 s, one after the other 247 (`vmm/ci/checks/002.sh`): patch for the uvm tool's branch |
 | Swift tests on the Mac in every packaging run, 200 s | 25 | the portable part already runs on Linux. The Mac needs them once before a release |
 | Go, the runner service and the OpenCore images for the PKG | about 15 | Linux: patch for the uvm tool's branch (`scripts/package-parts.sh`) |
 | Installing QEMU for the Apple silicon rig, 194 to 258 s a session | about 15 | cache: patch for that branch |
