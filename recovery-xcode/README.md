@@ -43,12 +43,13 @@ VM's time to the first command, with 4 GB of memory.
 | Compilers, linker | already works | Xcode on its own disk | 11.6 GB with the iOS and macOS SDKs | in the last row |
 | xcodebuild and its plug-ins | yes | full macOS's library cache | 4.1 GB more | 4.8 to 8.2 s, three starts |
 | same | yes | macOS's files in `added.txt` | 0.76 GB | in the last row |
-| App for iPhone, unsigned, with storyboard and asset catalog | yes, 348 s | same, plus CoreSimulator and an iOS runtime | 30 MB, 20.7 GB | in the last row |
-| App and its tests for the Simulator | yes, 168 s | same | 0 | 0 |
+| App for iPhone, unsigned, with storyboard and asset catalog | yes, 57 s | same, plus CoreSimulator and an iOS runtime | 30 MB, 20.7 GB | in the last row |
+| App and its tests for the Simulator | yes, 111 s | same | 0 | 0 |
 | Simulator service without a login session | yes | launchd with Recovery's own jobs, 52 of which ran | under 1 MB | 0 until asked for, then 3 to 8 s |
-| iPhone Simulator with its home screen, without a GPU | yes, drawn in software, up after 692 s | iOS's library cache; the iPhone, first started on the Mac; `OpenCL.framework`, or the screen stays white | 3.7 GB, 0.5 GB, 0.1 GB | in the last row |
-| Unit tests, UI tests | not seen yet | `xpcroleaccountd`'s folder with mode 700, or Xcode's `dtarbiter` never starts and the test runner waits for ever | 0 | 0 |
-| Signing a macOS program, ad hoc | yes | - | 0 | 0 |
+| iPhone Simulator with its home screen, without a GPU | yes, drawn in software, up after 437 s | iOS's library cache; the iPhone, first started on the Mac; `OpenCL.framework`, or the screen stays white | 3.7 GB, 0.5 GB, 0.1 GB | in the last row |
+| Unit tests | yes, all 4 pass in 87 s | `xpcroleaccountd`'s folder with mode 700, or Xcode's `dtarbiter` never starts and the test runner waits for ever | 0 | 0 |
+| UI tests | not yet | iOS is too slow to answer in time, or something is missing | - | - |
+| Signing ad hoc, macOS and iOS | yes | - | 0 | 0 |
 | Signing with a certificate | not yet, the test's own certificate isn't trusted | - | - | - |
 | User lookups (`getpwuid`) | not yet | full opendirectoryd job made every program wait at boot | - | - |
 | Everything above together | yes | four disks | about 44 GB, none of it copied but the iPhone's | not measured yet |
@@ -79,22 +80,28 @@ layer on it:
 - **The logging service.** iOS's `diagnosticd` used most of a CPU. The VM's own
   `diagnosticd` was started through a socket named `reflect-listener`, and its
   load rose and fell with iOS's, so iOS probably sends it a copy of its whole log
-  (inferred). `live/626.sh` compares starts with it and without.
+  (inferred). `live/704.sh` compares starts with it and without.
 
 Results, GitHub's `macos-15-intel`, VM with 4 processors, logs on branch
-`vmm-logs/51673501263-xcode`:
+`vmm-logs/51673501263-xcode`, two Macs (the second from 623 on):
 
 | Script | Step | Result in the VM |
 |---|---|---|
 | 613 | from the VM's start to a shell with all disks and launchd | 41 s |
 | 613 | app and its tests built for the Simulator | succeeded, 168 s |
 | 614 | iPhone starts (its first start was on the Mac, 134 s) | 788 s to a finished start |
-| 614, 615 | unit tests, UI test | failed: Xcode's `dtarbiter` didn't start |
-| 623 | unit tests and UI test, with `xpcroleaccountd`'s folder repaired | not measured yet |
-| 624 | where the iPhone's start goes, and what fewer iOS services save | not measured yet |
-| 625 | app built for iPhone; signing | not measured yet |
-| 626 | iPhone's start with and without `diagnosticd` | not measured yet |
-| 627 | the VM's start with each addition | not measured yet |
+| 614, 615 | unit tests, UI test | failed: Xcode's `dtarbiter` didn't start, because `xpcroleaccountd` wants its folder with mode 700 |
+| 623 | the app and its tests built again, on another Mac | 111 s |
+| 623 | iPhone starts, without the crash reporter | 437 s |
+| 623 | unit tests, with that folder repaired | all 4 pass, 87 s |
+| 623 | UI test | failed after 226 s: `Timed out while loading Accessibility`; a message to iOS's `backboardd` timed out |
+| 624 | the same iPhone started again in the same VM | 904 and 961 s, of which 750 s wait for the VM's audio service and 140 s are iOS |
+| 628, 631 | why the audio service (`coreaudiod`) aborts | Recovery lacks `/System/Library/Components/AudioDSP.component`, now in `added.txt`; without the service iOS's launchd retries for ever |
+| 632 | app built for iPhone | 57 s |
+| 632 | signing, ad hoc: a macOS program, the Simulator app with Xcode, the iPhone app | sign and verify; a changed program is refused |
+| 632 | signing with a certificate made in the VM | refused, its trust can't be stored (error 13) |
+| 704 | iPhone's start with and without `diagnosticd` | not measured yet |
+| 708 | the VM's start with each addition | one start so far with everything, 4.4 s to the first command |
 
 ### Where the time goes
 
