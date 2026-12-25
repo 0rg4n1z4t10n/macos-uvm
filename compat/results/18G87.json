@@ -2,44 +2,18 @@
  "version": "10.14.6",
  "build": "18G87",
  "source": "recovery",
- "when": "2026-12-25T09:57:13Z",
+ "when": "2026-12-25T10:10:34Z",
  "passed": false,
  "boots": [
   {
    "checks": {
     "boot": {
-     "ok": true
-    },
-    "command": {
-     "ok": true
-    },
-    "files": {
-     "ok": true
-    },
-    "layer": {
-     "ok": true
-    },
-    "name": {
      "ok": false,
-     "detail": "no address: started\n"
-    },
-    "web": {
-     "ok": false,
-     "detail": "no answer: started\n"
-    },
-    "shutdown": {
-     "ok": true
+     "detail": "the VMM ended before the guest was ready"
     }
    },
-   "times": {
-    "ready": 24.62,
-    "command": 26.01,
-    "layer": 35.78,
-    "name": 76.51,
-    "shutdown": 3.15
-   }
+   "times": {}
   }
  ],
- "base_seconds": 204,
  "settings": "default"
 }

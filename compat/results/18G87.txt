@@ -1,211 +1,69 @@
 run 51757407335, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
-$ /Users/runner/work/macos-uvm/macos-uvm/compat/test/base.sh {"kind": "recovery", "board": "Mac-7BA5B2DFE22DDD8C", "mlb": "00000000000KXPG00"} /Users/runner/work/macos-uvm/macos-uvm/out/work/18G87/base
-build/uvm-net: replacing existing signature
-ktrace.c:61:8: warning: initializer-string for character array is too long, array size is 8 but initializer has size 9 (including the null terminating character); did you mean to use the 'nonstring' attribute? [-Wunterminated-string-initialization]
-   61 |                     {"UVMKTRC1", tb.numer, tb.denom, 0, 0, n_names, len};
-      |                      ^~~~~~~~~~
-1 warning generated.
-ktrace.c:61:8: warning: initializer-string for character array is too long, array size is 8 but initializer has size 9 (including the null terminating character); did you mean to use the 'nonstring' attribute? [-Wunterminated-string-initialization]
-   61 |                     {"UVMKTRC1", tb.numer, tb.denom, 0, 0, n_names, len};
-      |                      ^~~~~~~~~~
-1 warning generated.
-build/early-kill: replacing existing signature
-macOS - recovery 041-94410: 480292242 bytes, 46 chunks verified
-/dev/disk20: no APFS volumes
-kernel: /system/System/Library/PrelinkedKernels/prelinkedkernel
-/Users/runner/work/macos-uvm/macos-uvm/out/work/18G87/base/hfs made in 146 s:  "disk": {"volume": "50E1749F-CEE3-8811-B925-4C0657C9F1F2", "disk": 2349424640, "files": 37766, "folders": 10657, "links": 1865, "hostBytes": 1135777515, "ownBytes": 16710023, "changed": [], "leftOut": {"private": 0, "names": 0}}}
-/Users/runner/work/macos-uvm/macos-uvm/out/work/18G87/base:  "disk": {"volume": "50E1749F-CEE3-8811-B925-4C0657C9F1F2", "disk": 2349424640, "files": 37766, "folders": 10657, "links": 1865, "hostBytes": 1135777515, "ownBytes": 16710023, "changed": [], "leftOut"
-
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/18G87/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/18G87/vm
-uvm-vmm 9679: disk.img, system-id 87bba85e92465e4837382b6ff41e3434, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/18G87/vm/serial.log
+uvm-vmm 24918: disk.img, system-id 0e03c9907691299c6d11eea99d837089, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/18G87/vm/serial.log
 
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/18G87/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>ProductBuildVersion</key>
-	<string>18G87</string>
-	<key>ProductCopyright</key>
-	<string>1983-2019 Apple Inc.</string>
-	<key>ProductName</key>
-	<string>Mac OS X</string>
-	<key>ProductUserVisibleVersion</key>
-	<string>10.14.6</string>
-	<key>ProductVersion</key>
-	<string>10.14.6</string>
-	<key>iOSSupportVersion</key>
-	<string>12.3.1</string>
-</dict>
-</plist>
 
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/18G87/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+== 18G87.serial.log
+VMCS_PIN_BASED_CTLS:           0x000000000000003f
+VMCS_PRI_PROC_BASED_CTLS:      0x00000000b5186dfe
+VMCS_SEC_PROC_BASED_CTLS:      0x00000000000000aa
+VMCS_ENTRY_CTLS:               0x00000000000093ff
+VMCS_EXCEPTION_BITMAP:         0x0000000000040000
+VMCS_CR0_MASK:                 0x00000000e0000031
+VMCS_CR0_SHADOW:               0x000000008001002b
+VMCS_CR4_MASK:                 0x0000000000002040
+VMCS_CR4_SHADOW:               0x0000000000000060
+VMCS_GUEST_PHYSICAL_ADDRESS:   0x0000000000109fa4
+VMCS_GUEST_LINEAR_ADDRESS:     0xffffff8000109fa4
+VMCS_GUEST_CS_SELECTOR:        0x0000000000000008
+VMCS_GUEST_CS_LIMIT:           0x00000000ffffffff
+VMCS_GUEST_CS_ACCESS_RIGHTS:   0x000000000000a09b
+VMCS_GUEST_CS_BASE:            0x0000000000000000
+VMCS_GUEST_DS_SELECTOR:        0x0000000000000000
+VMCS_GUEST_DS_LIMIT:           0x00000000ffffffff
+VMCS_GUEST_DS_ACCESS_RIGHTS:   0x000000000001c000
+VMCS_GUEST_DS_BASE:            0x0000000000000000
+VMCS_GUEST_ES_SELECTOR:        0x0000000000000000
+VMCS_GUEST_ES_LIMIT:           0x00000000ffffffff
+VMCS_GUEST_ES_ACCESS_RIGHTS:   0x000000000001c000
+VMCS_GUEST_ES_BASE:            0x0000000000000000
+VMCS_GUEST_FS_SELECTOR:        0x0000000000000000
+VMCS_GUEST_FS_LIMIT:           0x00000000ffffffff
+VMCS_GUEST_FS_ACCESS_RIGHTS:   0x000000000001c000
+VMCS_GUEST_FS_BASE:            0x0000000000000000
+VMCS_GUEST_GS_SELECTOR:        0x0000000000000000
+VMCS_GUEST_GS_LIMIT:           0x00000000ffffffff
+VMCS_GUEST_GS_ACCESS_RIGHTS:   0x000000000001c000
+VMCS_GUEST_GS_BASE:            0xffffff8000c0dc00
+VMCS_GUEST_SS_SELECTOR:        0x0000000000000000
+VMCS_GUEST_SS_LIMIT:           0x00000000ffffffff
+VMCS_GUEST_SS_ACCESS_RIGHTS:   0x000000000001c000
+VMCS_GUEST_SS_BASE:            0x0000000000000000
+VMCS_GUEST_LDTR_SELECTOR:      0x0000000000000030
+VMCS_GUEST_LDTR_LIMIT:         0x0000000000000017
+VMCS_GUEST_LDTR_ACCESS_RIGHTS: 0x0000000000000082
+VMCS_GUEST_LDTR_BASE:          0xfffff6a280082000
+VMCS_GUEST_TR_SELECTOR:        0x0000000000000040
+VMCS_GUEST_TR_LIMIT:           0x0000000000000067
+VMCS_GUEST_TR_ACCESS_RIGHTS:   0x000000000000008b
+VMCS_GUEST_TR_BASE:            0xfffff6a280081000
+VMCS_GUEST_GDTR_LIMIT:         0x0000000000000097
+VMCS_GUEST_GDTR_BASE:          0xfffff6a28007e000
+VMCS_GUEST_IDTR_LIMIT:         0x0000000000000017
+VMCS_GUEST_IDTR_BASE:          0xfffff6a280082000
+VMCS_GUEST_CR0:                0x000000008001003b
+VMCS_GUEST_CR3:                0x0000000004760000
+VMCS_GUEST_CR4:                0x00000000000626e0
+VMCS_GUEST_IA32_EFER:          0x0000000000000d01
 
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/18G87/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
-from the layer
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/18G87/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
-started
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/18G87/vm exec --timeout 60 -- /bin/sh -c cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; if ifconfig en0; then g=`sed -n 's/^nameserver //p' /etc/resolv.conf`; for a in $g 1.1.1.1; do ping -c 2 -t 3 $a; done; /usr/local/uvm/uvm-init dns -v --socket /private/var/tmp/d 2>&1 & sleep 1; DNSSD_UDS_PATH=/private/var/tmp/d RES_OPTIONS=debug /usr/local/uvm/lookup captive.apple.com; kill $!; netstat -s -p udp; else ioreg -w 200 -rc IONetworkController | head -70; n=/usr/local/uvm/uvm-net; [ -x $n ] || n=/usr/local/uvm/uvm-init; $n net en0 --timeout 5000 & sleep 7; kill $!; fi; true
-disk0s1 /Volumes/uvmtest 22.996
-start 21.962476
-process-1 20.894071
-init 21.077515
-writable 22.745483
-services 22.767968
-data 22.829082
-28.943
-nameserver 192.168.2.1
-lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
-	options=1203<RXCSUM,TXCSUM,TXSTATUS,SW_TIMESTAMP>
-	inet 127.0.0.1 netmask 0xff000000 
-	inet6 ::1 prefixlen 128 
-	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1 
-	nd6 options=201<PERFORMNUD,DAD>
-gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
-stf0: flags=0<> mtu 1280
-en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
-	options=2b<RXCSUM,TXCSUM,VLAN_HWTAGGING,TSO4>
-	ether c6:9e:3f:07:d5:07 
-	inet 192.168.2.2 netmask 0xffffff00 broadcast 192.168.2.255
-	media: autoselect (1000baseT <full-duplex>)
-	status: active
-Routing tables
-
-Internet:
-Destination        Gateway            Flags        Refs      Use   Netif Expire
-default            192.168.2.1        UGSc            0        0     en0       
-127.0.0.1          127.0.0.1          UH              0        0     lo0       
-192.168.2          link#4             UC              1        0     en0      !
-192.168.2.1        36:ea:7c:65:63:64  UHLWIir         2       32     en0   1161
-
-Internet6:
-Destination                             Gateway                         Flags         Netif Expire
-::1                                     ::1                             UHL             lo0       
-fe80::%lo0/64                           fe80::1%lo0                     UcI             lo0       
-fe80::1%lo0                             link#1                          UHLI            lo0       
-ff01::%lo0/32                           ::1                             UmCI            lo0       
-ff02::%lo0/32                           ::1                             UmCI            lo0       
-en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
-	options=2b<RXCSUM,TXCSUM,VLAN_HWTAGGING,TSO4>
-	ether c6:9e:3f:07:d5:07 
-	inet 192.168.2.2 netmask 0xffffff00 broadcast 192.168.2.255
-	media: autoselect (1000baseT <full-duplex>)
-	status: active
-PING 192.168.2.1 (192.168.2.1): 56 data bytes
-64 bytes from 192.168.2.1: icmp_seq=0 ttl=64 time=3.831 ms
-64 bytes from 192.168.2.1: icmp_seq=1 ttl=64 time=2.404 ms
-
---- 192.168.2.1 ping statistics ---
-2 packets transmitted, 2 packets received, 0.0% packet loss
-round-trip min/avg/max/stddev = 2.404/3.117/3.831/0.714 ms
-PING 1.1.1.1 (1.1.1.1): 56 data bytes
-64 bytes from 1.1.1.1: icmp_seq=0 ttl=49 time=5.106 ms
-64 bytes from 1.1.1.1: icmp_seq=1 ttl=49 time=4.946 ms
-
---- 1.1.1.1 ping statistics ---
-2 packets transmitted, 2 packets received, 0.0% packet loss
-round-trip min/avg/max/stddev = 4.946/5.026/5.106/0.080 ms
-dns: listening on /private/var/tmp/d, 1 server
-/var/run/mDNSResponder: accepts connections
-/etc/resolv.conf: nameserver 192.168.2.1
-lo0: 127.0.0.1
-lo0: ::1
-lo0: fe80::1%lo0
-en0: 192.168.2.2
-route to 1.1.1.1: from 192.168.2.2
-dns: query 18072, try 1: sent
-dns: captive.apple.com. type 28: error
-dns: query 18072, try 2: sent
-dns: query 18072, try 3: sent
-dns: query 18072, try 4: sent
-dns: query 18072, try 5: sent
-dns: query 18072, try 6: sent
-dns: query 18072, try 7: sent
-dns: query 18072, try 8: sent
-dns: captive.apple.com. type 1: error
-dns: query 21947, try 1: sent
-dns: captive.apple.com. type 28: error
-dns: query 21947, try 2: sent
-dns: query 21947, try 3: sent
-dns: query 21947, try 4: sent
-dns: query 21947, try 5: sent
-dns: query 21947, try 6: sent
-dns: query 21947, try 7: sent
-dns: query 21947, try 8: sent
-dns: captive.apple.com. type 1: error
-dns: query 48287, try 1: sent
-dns: captive.apple.com. type 28: error
-dns: query 48287, try 2: sent
-dns: query 48287, try 3: sent
-dns: query 48287, try 4: sent
-dns: query 48287, try 5: sent
-dns: query 48287, try 6: sent
-dns: query 48287, try 7: sent
-dns: query 48287, try 8: sent
-dns: captive.apple.com. type 1: error
-getaddrinfo            captive.apple.com: 10009.84 ms, 8 (nodename nor servname provided, or not known)
-getaddrinfo again      captive.apple.com: 10009.92 ms, 8 (nodename nor servname provided, or not known)
-getaddrinfo ADDRCONFIG captive.apple.com: 10004.74 ms, 8 (nodename nor servname provided, or not known)
-dns: query 37737, try 1: sent
-dns: query 37737, try 2: sent
-dns: query 37737, try 3: sent
-dns: query 37737, try 4: sent
-dns: query 37737, try 5: sent
-dns: query 37737, try 6: sent
-dns: query 37737, try 7: sent
-dns: query 37737, try 8: sent
-dns: captive.apple.com. type 1: error
-gethostbyname          captive.apple.com: 10009.90 ms, Unknown host
-;; res_setoptions("debug", "env")..
-;;	debug
-;; res_query(captive.apple.com, 1, 1)
-;; res_nmkquery(QUERY, captive.apple.com, IN, A)
-;; res_send()
-;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 60833
-;; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0
-;;	captive.apple.com, type = A, class = IN
-;; Querying server (# 1) address = 192.168.2.1
-;; got answer:
-;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 60833
-;; flags: qr rd ra; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 0
-;;	captive.apple.com, type = A, class = IN
-captive.apple.com.	1h13m39s IN CNAME  captive.g.aaplimg.com.
-captive.g.aaplimg.com.	37S IN A	17.253.253.6
-captive.g.aaplimg.com.	37S IN A	17.253.253.5
-res_query              captive.apple.com: 32.55 ms, 99 bytes
-udp plain              captive.apple.com: 2003.28 ms from port 62312, sent 35 (Undefined error: 0), poll 0, got -1
-udp bound              captive.apple.com: 2003.64 ms from port 57102, sent 35 (Undefined error: 0), poll 0, got -1
-udp connected          captive.apple.com: 2002.99 ms from port 53954, sent 35 (Undefined error: 0), poll 0, got -1
-udp as libresolv does  captive.apple.com: 2002.70 ms from port 49383, sent 35 (Undefined error: 0), poll 0, got -1
-udp:
-	69 datagrams received
-		0 with incomplete header
-		0 with bad data length field
-		0 with bad checksum
-		0 with no checksum
-		69 checksummed in software
-			69 datagrams (7584 bytes) over IPv4
-			0 datagram (0 byte) over IPv6
-		1 dropped due to no socket
-		0 broadcast/multicast datagram undelivered
-		0 time multicast source filter matched
-		68 dropped due to full socket buffers
-		0 not for hashed pcb
-		0 delivered
-	68 datagrams output
-		0 checksummed in software
-			0 datagram (0 byte) over IPv4
-			0 datagram (0 byte) over IPv6
-/bin/sh: line 1:    27 Terminated: 15          /usr/local/uvm/uvm-init dns -v --socket /private/var/tmp/d 2>&1
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/18G87/vm shutdown
-
+rip: 0xffffff8000abadcf rfl: 0x0000000000010097 cr2: 0x0000000000000000
+rax: 0xffffff8000bfa15d rbx: 0x0000000000000001 rcx: 0xffffff8000e238f0 rdx: 0x0000000000000001
+rsi: 0xffffff800c907ba0 rdi: 0xffffff8000c0dbb0 rbp: 0xffffff80001073d0 rsp: 0xffffff8000107320
+r8:  0xffffff8000e238f0 r9:  0xffffff800ca7d030 r10: 0xffffff8000ca2510 r11: 0xffffff8000b4582a
+r12: 0x000000019f7d8458 r13: 0x000000019f7d8458 r14: 0x0000000000000000 r15: 0x0000000000000001
 
 == 18G87.vmm.err
-net in: protocol 2, 192.168.2.1:8704 to 224.0.0.22:63746, 40 bytes, checksum not looked at
 /Users/runner/work/macos-uvm/macos-uvm/out/work/18G87/base/layer.cdr: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
 Error return from kevent change: Invalid argument
 vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
@@ -224,6 +82,8 @@ vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
 vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+kcboot: kext list 161593 bytes, was 2735744 (47 ms)
+kcboot: every kext stays: not a kernel collection
 kcboot: pmap_init's zeroing found 1 times, taken out
 kcboot: 100 KB of the kernel's start stay in memory
 kcboot: the panic buffer isn't zeroed any more in 0 places
@@ -237,180 +97,18 @@ kcboot: wait before interrupts between processors found 1 times, taken out
 kcboot: vm_page_bucket_count = 131072
 kcboot: preheat_min_bytes = 262144
 kcboot: kernel collection at 0x100000-0x455e000, boot_args at 0x455e000, 7 memory ranges, device tree 2516 bytes
-net in: protocol 17, 192.168.2.1:5353 to 224.0.0.251:5353, 327 bytes, checksum good
 rdmsr to register 0x35 on vcpu 0
 rdmsr to register 0x199 on vcpu 0
 rdmsr to register 0x198 on vcpu 0
 rdmsr to register 0x199 on vcpu 0
 rdmsr to register 0x198 on vcpu 0
-net in: protocol 2, 192.168.2.1:8704 to 224.0.0.22:63746, 40 bytes, checksum not looked at
-net in: protocol 17, 192.168.2.1:5353 to 224.0.0.251:5353, 327 bytes, checksum good
-net in: protocol 17, 192.168.2.1:5353 to 224.0.0.251:5353, 327 bytes, checksum good
-net in: protocol 17, 192.168.2.1:5353 to 224.0.0.251:5353, 327 bytes, checksum good
-net in: protocol 17, 192.168.2.1:5353 to 224.0.0.251:5353, 327 bytes, checksum good
 rdmsr to register 0x35 on vcpu 0
-net in: protocol 17, 192.168.2.1:5353 to 224.0.0.251:5353, 327 bytes, checksum good
-net out: protocol 17, 0.0.0.0:68 to 255.255.255.255:67, 328 bytes, checksum good
-net out: protocol 17, 0.0.0.0:68 to 255.255.255.255:67, 328 bytes, checksum good
-net in: protocol 17, 192.168.2.1:67 to 192.168.2.2:68, 328 bytes, checksum good
-net in: protocol 17, 192.168.2.1:67 to 192.168.2.2:68, 328 bytes, checksum good
-net out: protocol 17, 0.0.0.0:68 to 255.255.255.255:67, 328 bytes, checksum good
-net in: protocol 17, 192.168.2.1:67 to 192.168.2.2:68, 328 bytes, checksum good
-net out: protocol 17, 192.168.2.2:60146 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:60146, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:60146 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:60146, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:60146 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:60146, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:60146 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:60146, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:60146 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:60146, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:60146 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:60146, 127 bytes, checksum good
-net in: protocol 17, 192.168.2.1:5353 to 224.0.0.251:5353, 327 bytes, checksum good
-net out: protocol 17, 192.168.2.2:60146 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:60146, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:60146 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:60146, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:63536 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:63536, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:63536 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:63536, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:63536 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:63536, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:63536 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:63536, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:63536 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:63536, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:63536 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:63536, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:63536 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:63536, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:63536 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:63536, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:64639 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:64639, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:64639 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:64639, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:64639 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:64639, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:64639 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:64639, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:64639 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:64639, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:64639 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:64639, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:64639 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:64639, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:64639 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:64639, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:52677 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:52677, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:52677 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:52677, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:52677 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:52677, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:52677 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:52677, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:52677 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:52677, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:52677 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:52677, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:52677 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:52677, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:52677 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:52677, 127 bytes, checksum good
-net out: protocol 1, 192.168.2.2:2048 to 192.168.2.1:32654, 84 bytes, checksum not looked at
-net in: protocol 1, 192.168.2.1:0 to 192.168.2.2:34702, 84 bytes, checksum not looked at
-net out: protocol 1, 192.168.2.2:2048 to 192.168.2.1:29532, 84 bytes, checksum not looked at
-net in: protocol 1, 192.168.2.1:0 to 192.168.2.2:31580, 84 bytes, checksum not looked at
-net out: protocol 1, 192.168.2.2:2048 to 1.1.1.1:962, 84 bytes, checksum not looked at
-net in: protocol 1, 1.1.1.1:0 to 192.168.2.2:3010, 84 bytes, checksum not looked at
-net out: protocol 1, 192.168.2.2:2048 to 1.1.1.1:63363, 84 bytes, checksum not looked at
-net in: protocol 1, 1.1.1.1:0 to 192.168.2.2:65411, 84 bytes, checksum not looked at
-net out: protocol 17, 192.168.2.2:55952 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:55952, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:55952 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:55952, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:55952 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:55952, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:55952 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:55952, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:55952 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:55952, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:55952 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:55952, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:55952 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:55952, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:55952 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:55952, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:61603 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:61603, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:61603 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:61603, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:61603 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:61603, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:61603 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:61603, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:61603 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:61603, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:61603 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:61603, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:61603 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:61603, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:61603 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:61603, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:62605 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:62605, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:62605 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:62605, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:62605 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:62605, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:62605 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:62605, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:62605 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:62605, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:62605 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:62605, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:62605 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:62605, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:62605 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:62605, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:51218 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:51218, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:51218 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:51218, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:51218 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:51218, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:51218 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:51218, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:51218 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:51218, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:51218 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:51218, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:51218 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:51218, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:51218 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:51218, 127 bytes, checksum good
-net out: protocol 6, 192.168.2.2:49152 to 192.168.2.1:53, 64 bytes, checksum good
-net in: protocol 6, 192.168.2.1:53 to 192.168.2.2:49152, 64 bytes, checksum good
-net out: protocol 6, 192.168.2.2:49152 to 192.168.2.1:53, 52 bytes, checksum good
-net out: protocol 6, 192.168.2.2:49152 to 192.168.2.1:53, 89 bytes, checksum good
-net in: protocol 6, 192.168.2.1:53 to 192.168.2.2:49152, 52 bytes, checksum good
-net in: protocol 6, 192.168.2.1:53 to 192.168.2.2:49152, 52 bytes, checksum good
-net in: protocol 6, 192.168.2.1:53 to 192.168.2.2:49152, 153 bytes, checksum good
-net in: protocol 6, 192.168.2.1:53 to 192.168.2.2:49152, 52 bytes, checksum good
-net out: protocol 6, 192.168.2.2:49152 to 192.168.2.1:53, 52 bytes, checksum good
-net out: protocol 6, 192.168.2.2:49152 to 192.168.2.1:53, 52 bytes, checksum good
-net out: protocol 6, 192.168.2.2:49152 to 192.168.2.1:53, 52 bytes, checksum good
-net in: protocol 6, 192.168.2.1:53 to 192.168.2.2:49152, 52 bytes, checksum good
-net out: protocol 17, 192.168.2.2:62312 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:62312, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:57102 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:57102, 127 bytes, checksum good
-net out: protocol 17, 192.168.2.2:53954 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:53954, 127 bytes, checksum good
-net in: protocol 17, 192.168.2.1:5353 to 224.0.0.251:5353, 327 bytes, checksum good
-net out: protocol 17, 192.168.2.2:49383 to 192.168.2.1:53, 63 bytes, checksum good
-net in: protocol 17, 192.168.2.1:53 to 192.168.2.2:49383, 127 bytes, checksum good
+vm exit[0]
+	reason		VMX
+	rip		0xffffff8000abadcf
+	inst_length	4
+	status		0
+	exit_reason	2
+	qualification	0x0000000000000000
+	inst_type		0
+	inst_error		0
