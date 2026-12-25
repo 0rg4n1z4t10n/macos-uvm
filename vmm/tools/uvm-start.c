@@ -13,6 +13,7 @@
  *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
  *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
+ *   UVM_VMM_SECURE=1      the stock kernel's security checks (docs/boot-decisions.md, "Security checks"); NETKEY is then ignored
  *   EVENTS_FD=N           stay the VMM's parent and write one JSON line per event to descriptor N:
  *                         {"event":"started","pid":P,"time":T} and {"event":"exited","code":C,"signal":S,"time":T}
  * Stopping: SIGTERM presses the guest's ACPI power button, which macOS recovery ignores, so a graceful stop goes through
@@ -181,7 +182,8 @@ main(int argc, char **argv)
 {
 	char image[1024], vmdir[1024], src[1024], path[1200], kc[1200], uuid[256], sysid[64], buf[256];
 	char core[1200], cpus[16], disk[1200], vsock[1300], kcarg[2048], kexts[1200], fast[128], preserve[4096] = "--preserve-env=";
-	const char *netkey = getenv("NETKEY"), *net = getenv("NET");
+	const char *secure = getenv("UVM_VMM_SECURE"), *net = getenv("NET");
+	const char *netkey = secure != NULL && strcmp(secure, "1") == 0 ? NULL : getenv("NETKEY");
 	char *args[64];
 	int n = 0, fd;
 	char *p;

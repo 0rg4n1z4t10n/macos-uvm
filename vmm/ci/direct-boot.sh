@@ -16,7 +16,8 @@
 # UVM_VMM_SET (an eighth of the page buckets, reads of 256 KB at a page fault), UVM_VMM_FAST_IPI (1), UVM_VMM_READ_NOW (128 KB),
 # UVM_VMM_PAGES_LATER (5000 ms) and UVM_VMM_PAGES_PRIORITY (20: the rest of the page structs by a thread of that priority),
 # UVM_VMM_CLOCK_LATER, UVM_VMM_KEEP_KLD, UVM_VMM_FRESH_PANIC, UVM_VMM_WHOLE_NEST (1 each: §42), UVM_VMM_READY (off; 1: the kernel as prepared by the first start, kept beside the collection for the next, one file for each set of settings, §44),
-# DISKS (more raw images after the base, such as layers and a data disk, separated by commas or spaces, PATH:ro read-only), DISKDEV (virtio-blk, or ahci-hd), PAUSE_EXIT=1 (an exit at each PAUSE, which the VMM only counts: 7,000 in a boot, 084), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout).
+# DISKS (more raw images after the base, such as layers and a data disk, separated by commas or spaces, PATH:ro read-only), DISKDEV (virtio-blk, or ahci-hd), PAUSE_EXIT=1 (an exit at each PAUSE, which the VMM only counts: 7,000 in a boot, 084), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout),
+# UVM_VMM_SECURE=1 (the stock kernel's security checks, NETKEY ignored: docs/boot-decisions.md, "Security checks").
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 [ $# -eq 2 ] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" | grep -v '^set '; exit 2; }
@@ -27,6 +28,7 @@ if [ "$1" = --stop ]; then
 fi
 image=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 here_was=$PWD; mkdir -p "$2"; cd "$2"
+[ "${UVM_VMM_SECURE:-}" = 1 ] && NETKEY=
 
 disk=$image
 if [ "${image##*.}" = dmg ]; then

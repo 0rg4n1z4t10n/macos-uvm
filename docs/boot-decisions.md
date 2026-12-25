@@ -625,6 +625,26 @@ Off unless set, except those marked "now 42", which became default with entry 42
 - **Turn it off:** each variable set to nothing; `BOOT_ARGS` for the boot arguments.
 - **State:** the six marked chosen are the default of `direct-boot.sh` and `uvm-start` since 25 Dec, 00:45.
 
+## Security checks
+
+Pedro, 25 Dec 01:41 UTC: the guest's security features may be off where that saves time, as long as each can be switched back on and is written down here.
+`UVM_VMM_SECURE=1` (for `uvm-vmm`, `uvm-start` and `direct-boot.sh`) undoes every change of ours that weakens a check of the stock kernel, whatever that change's own switch says.
+New changes of that kind go through `weakens()` in `kcboot.c`, so that this one setting keeps covering them. The isolation between guest and host is the same either way.
+
+| Change in today's defaults | What it weakens | Its own switch | With `UVM_VMM_SECURE=1` | Same base? |
+|---|---|---|---|---|
+| `csrActiveConfig` 0xfef in the hand-over (entry 1, `kcboot.c`) | System Integrity Protection is off: protected files, kexts, debugging of system processes | `UVM_VMM_CSR=VALUE` | 0, Apple's default | yes, but whether our base starts with it on hasn't been tried: its system volume is changed and process 1 is ours |
+| The network driver changed to take our program's entitlement (entry 14, `NETKEY`) | one entitlement check in Apple's network driver | `NETKEY=` | `NETKEY` is ignored | yes, but then no program of the base names the card, so the VM has no network |
+| The start's own code kept (entry 46, `UVM_VMM_KEEP_KLD=1`) | 320 KB of the kernel's start stay mapped instead of being given back | `UVM_VMM_KEEP_KLD=` | given back, as in the stock kernel | yes |
+| Boot arguments that turn checks off (`amfi…`, `-amfi…`, `cs_enforcement_disable`, `cs_debug`, `-no_compat_check`) | code signing and AMFI | `BOOT_ARGS` | dropped from the line; none is in the defaults today | yes |
+| The library cache signed again by us, hashes for its code only (entries 11 and 43) | the data part of the cache isn't checked when a page is read; the signature is ours, not Apple's | `CACHE_HASHES=all` when the base is made | not changed | no: a base made with `CACHE_HASHES=all` checks the whole file. Apple's own signature needs the APFS base with `RESIGN=0` |
+| One byte of libnetwork changed (entry 38) | the cache's code differs from Apple's | `LIBNETWORK=1` when the base is made | not changed | no: a base made with `LIBNETWORK=1` |
+| Our process 1 in place of launchd (entries 4 and 27) | launchd's own policies for the services it starts | `PID1=` (APFS base) | not changed | no |
+
+Not in the list because they weaken no check: no zeroing of memory that is zero already (entries 22 and 46), no `__LINKEDIT` (entry 42), the shorter kext list (it keeps AMFI, the sandbox, CoreTrust and AppleSystemPolicy, `vmm/kernel/sets/product.txt`),
+and the kept kernel (entry 45), whose file holds the kernel after our changes and is part of the key, so a secure start never takes a file made without it.
+None of this has started a macOS yet: `UVM_VMM_SECURE=1` was written and compiled on 25 Dec, and what it costs in time is still to be measured.
+
 ## The benchmark
 
 `vmm/bench/` times the finished set with each piece turned off in turn, and the pieces added one by one in the order they came: both the first command and the first answer from the web, as a saving in
