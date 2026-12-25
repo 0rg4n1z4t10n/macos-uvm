@@ -1,0 +1,79 @@
+{
+ "name": "python arm64",
+ "mb": 98,
+ "files": 1791,
+ "arch": {
+  "arm64": {
+   "there": [
+    "AppKit.framework",
+    "ApplicationServices.framework",
+    "Carbon.framework",
+    "Cocoa.framework",
+    "CoreFoundation.framework",
+    "CoreGraphics.framework",
+    "CoreServices.framework",
+    "CoreText.framework",
+    "Foundation.framework",
+    "IOKit.framework",
+    "QuartzCore.framework",
+    "Security.framework",
+    "SystemConfiguration.framework",
+    "libSystem.B.dylib",
+    "libedit.3.dylib",
+    "libiconv.2.dylib",
+    "libncurses.5.4.dylib",
+    "libobjc.A.dylib",
+    "libz.1.dylib"
+   ],
+   "there (optional)": [
+    "UniformTypeIdentifiers.framework"
+   ],
+   "missing": [
+    "libpanel.5.4.dylib"
+   ],
+   "minos": "11.0",
+   "sign": {
+    "adhoc": 70,
+    "developer 2DC432GLL2 hardened": 2
+   },
+   "programs": 3,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "python": 3,
+  "python3": 1,
+  "/bin/sh": 10
+ },
+ "commands": {
+  "/usr/sbin/cupsfilter": "python/lib/libtcl9tk9.0.dylib",
+  "/bin/pythonFT": "python/lib/libpython3.14.dylib",
+  "/usr/bin/aarch64-linux-gnu-gcc": "bin/uv",
+  "/usr/bin/arm-linux-gnueabi-g++": "bin/uv",
+  "/usr/bin/mipsel-linux-gnu-g++": "bin/uv",
+  "/usr/bin/mips-linux-gnu-g++": "bin/uv",
+  "/usr/bin/powerpc64le-linux-gnu-g++": "bin/uv",
+  "/bin/python3": "bin/uv",
+  "/usr/bin/riscv64-linux-gnu-g++": "bin/uv",
+  "/usr/bin/arm-linux-gnueabi-gcc": "bin/uv",
+  "/usr/bin/x86_64-linux-gnu-gccmusl-clang": "bin/uv",
+  "/usr/bin/loongarch64-linux-gnu-g++": "bin/uv",
+  "/usr/bin/riscv64-linux-gnu-clang": "bin/uv",
+  "/usr/bin/arm-linux-gnueabihf-gcc": "bin/uv",
+  "/usr/bin/powerpc64le-linux-gnu-gcc": "bin/uv",
+  "/usr/bin/riscv64-linux-gnu-gcc": "bin/uv",
+  "/usr/bin/arm-linux-gnueabihf-g++": "bin/uv",
+  "/usr/bin/loongarch64-linux-gnu-gcc": "bin/uv",
+  "/usr/bin/s390x-linux-gnu-gcc": "bin/uv",
+  "/usr/bin/aarch64-linux-gnu-g++": "bin/uv",
+  "/usr/bin/x86_64-linux-gnu-g++LDCXXSHARED": "bin/uv",
+  "/usr/bin/mips-linux-gnu-gcc": "bin/uv",
+  "/usr/bin/ld": "bin/uv",
+  "/usr/bin/s390x-linux-gnu-g++": "bin/uv",
+  "/usr/bin/riscv64-linux-gnu-clang++": "bin/uv",
+  "/usr/bin/mipsel-linux-gnu-gcc": "bin/uv"
+ },
+ "dyld": [
+  "python/lib/python3.14/ctypes/macholib/dyld.py"
+ ]
+}

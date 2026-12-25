@@ -1,0 +1,95 @@
+java: OpenJDK25U-jdk_x64_mac_hotspot_25.0.5.1_2.tar.gz checked
+CoreMIDI.framework: 15 functions, 4 constants
+JavaRuntimeSupport.framework: 23 functions, 6 of our own
+== java x86_64: 192 MB in 372 files
+-- x86_64: 31 programs, 44 libraries, needs macOS 13.0, 29 of Apple's libraries
+   signed: developer JCDTMS22B4 hardened (73), none (2)
+   missing: CoreMIDI.framework < Contents/Home/lib/libjsound.dylib, JavaRuntimeSupport.framework < Contents/Home/lib/libsaproc.dylib
+   named inside, not known: /bin/java < Contents/Home/lib/libsaproc.dylib, /bin/java.bin < Contents/Home/bin/java
+/home/runner/work/_temp/layer/java-x86_64/stubs:
+CoreMIDI.framework
+JavaRuntimeSupport.framework
+
+/home/runner/work/_temp/layer/java-x86_64/stubs/CoreMIDI.framework:
+Versions
+
+/home/runner/work/_temp/layer/java-x86_64/stubs/CoreMIDI.framework/Versions:
+A
+
+/home/runner/work/_temp/layer/java-x86_64/stubs/CoreMIDI.framework/Versions/A:
+CoreMIDI
+
+/home/runner/work/_temp/layer/java-x86_64/stubs/JavaRuntimeSupport.framework:
+Versions
+
+/home/runner/work/_temp/layer/java-x86_64/stubs/JavaRuntimeSupport.framework/Versions:
+A
+
+/home/runner/work/_temp/layer/java-x86_64/stubs/JavaRuntimeSupport.framework/Versions/A:
+JavaRuntimeSupport
+#!/bin/bash
+export DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/java/stubs
+exec /Volumes/java/Contents/Home/bin/java.bin "$@"
+2
+LICENCE java ./Contents/Home/legal/java.base/LICENSE: The GNU General Public License (GPL) Version 2, June 1991 Copyright (C) 1989, 1991 Free Software Foundation, Inc. 51 Franklin Street, Fifth 
+LICENCE java ./Contents/Home/legal/java.compiler/LICENSE: The GNU General Public License (GPL) Version 2, June 1991 Copyright (C) 1989, 1991 Free Software Foundation, Inc. 51 Franklin Street, Fifth 
+LICENCE java ./Contents/Home/legal/java.datatransfer/LICENSE: The GNU General Public License (GPL) Version 2, June 1991 Copyright (C) 1989, 1991 Free Software Foundation, Inc. 51 Franklin Street, Fifth 
+LICENCE java ./Contents/Home/legal/java.desktop/LICENSE: The GNU General Public License (GPL) Version 2, June 1991 Copyright (C) 1989, 1991 Free Software Foundation, Inc. 51 Franklin Street, Fifth 
+LICENCE java ./Contents/Home/legal/java.instrument/LICENSE: The GNU General Public License (GPL) Version 2, June 1991 Copyright (C) 1989, 1991 Free Software Foundation, Inc. 51 Franklin Street, Fifth 
+LICENCE java ./Contents/Home/legal/java.logging/LICENSE: The GNU General Public License (GPL) Version 2, June 1991 Copyright (C) 1989, 1991 Free Software Foundation, Inc. 51 Franklin Street, Fifth 
+LICENCE java ./Contents/Home/legal/java.management.rmi/LICENSE: The GNU General Public License (GPL) Version 2, June 1991 Copyright (C) 1989, 1991 Free Software Foundation, Inc. 51 Franklin Street, Fifth 
+LICENCE java ./Contents/Home/legal/java.management/LICENSE: The GNU General Public License (GPL) Version 2, June 1991 Copyright (C) 1989, 1991 Free Software Foundation, Inc. 51 Franklin Street, Fifth 
+java: OpenJDK25U-jdk_aarch64_mac_hotspot_25.0.5.1_2.tar.gz checked
+CoreMIDI.framework: 15 functions, 4 constants
+JavaRuntimeSupport.framework: 23 functions, 6 of our own
+== java arm64: 254 MB in 377 files
+-- arm64: 31 programs, 45 libraries, needs macOS 13.0, 29 of Apple's libraries
+   signed: developer JCDTMS22B4 hardened (74), adhoc (2)
+   missing: CoreMIDI.framework < Contents/Home/lib/libjsound.dylib, JavaRuntimeSupport.framework < Contents/Home/lib/libsaproc.dylib
+   named inside, not known: /bin/java < Contents/Home/lib/libsaproc.dylib, /bin/java.bin < Contents/Home/bin/java
+/home/runner/work/_temp/layer/java-arm64/stubs:
+CoreMIDI.framework
+JavaRuntimeSupport.framework
+
+/home/runner/work/_temp/layer/java-arm64/stubs/CoreMIDI.framework:
+Versions
+
+/home/runner/work/_temp/layer/java-arm64/stubs/CoreMIDI.framework/Versions:
+A
+
+/home/runner/work/_temp/layer/java-arm64/stubs/CoreMIDI.framework/Versions/A:
+CoreMIDI
+
+/home/runner/work/_temp/layer/java-arm64/stubs/JavaRuntimeSupport.framework:
+Versions
+
+/home/runner/work/_temp/layer/java-arm64/stubs/JavaRuntimeSupport.framework/Versions:
+A
+
+/home/runner/work/_temp/layer/java-arm64/stubs/JavaRuntimeSupport.framework/Versions/A:
+JavaRuntimeSupport
+#!/bin/bash
+export DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/java/stubs
+exec /Volumes/java/Contents/Home/bin/java.bin "$@"
+2
+== java: test script with this runner's own programs
+PASS version 0.12 s: OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+PASS javac 0.89 s: 
+PASS run 0.08 s: ba7816bf 500500
+PASS jar 0.15 s: 
+PASS run-jar 0.06 s: ba7816bf 500500
+PASS image 0.47 s: ba7816bf 500500
+PASS fonts 1.08 s: drawn
+PASS https 0.94 s: 200
+DONE 8 passed, 0 failed
+== java: the same with bash 3.2 and only the commands that recovery and our basics layer have
+bash 3.2.57(1)-release
+PASS version 0.03 s: OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+PASS javac 0.42 s: 
+PASS run 0.05 s: ba7816bf 500500
+PASS jar 0.09 s: 
+PASS run-jar 0.07 s: ba7816bf 500500
+PASS image 0.47 s: ba7816bf 500500
+PASS fonts 0.41 s: drawn
+PASS https 0.73 s: 200
+DONE 8 passed, 0 failed

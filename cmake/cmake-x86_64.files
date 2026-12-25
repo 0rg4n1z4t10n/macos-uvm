@@ -1,0 +1,13 @@
+.
+./bin
+./bin/ccmake
+./bin/cmake
+./bin/cpack
+./bin/ctest
+./bin/ninja
+./share
+./share/aclocal
+./share/bash-completion
+./share/cmake-4.5
+./share/emacs
+./share/vim

@@ -1,0 +1,45 @@
+node: node-v26.15.1-darwin-x64.tar.xz checked
+== node x86_64: 236 MB in 4742 files
+-- x86_64: 1 programs, 0 libraries, needs macOS 13.5, 4 of Apple's libraries
+   signed: developer HX7739G8FX hardened (1)
+   script needs python3: 14 files, such as lib/node_modules/npm/node_modules/node-gyp/gyp/test_gyp.py
+   named inside, recovery lacks: /bin/clang < lib/node_modules/npm/node_modules/node-gyp/gyp/pylib/gyp/common_test.py
+   named inside, not known: /bin/linker < bin/node, /bin/linker64 < bin/node, /bin/node < bin/node, /bin/node-gyp.js < lib/node_modules/npm/bin/node-gyp-bin/node-gyp, /bin/npm-cli.js < lib/node_modules/npm/bin/npm, /bin/npm-prefix.js < lib/node_modules/npm/bin/npx, /bin/npx-cli.js < lib/node_modules/npm/bin/npx
+LICENCE node ./LICENSE: Node.js is licensed for use as follows: """ Copyright Node.js contributors. All rights reserved. Permission is hereby granted, free of charg
+LICENCE node ./lib/node_modules/npm/LICENSE: The npm application Copyright (c) npm, Inc. and Contributors Licensed on the terms of The Artistic License 2.0 Node package dependencies of 
+LICENCE node ./lib/node_modules/npm/node_modules/abbrev/LICENSE: This software is dual-licensed under the ISC and MIT licenses. You may use this software under EITHER of the following licenses. ---------- 
+LICENCE node ./lib/node_modules/npm/node_modules/agent-base/LICENSE: (The MIT License) Copyright (c) 2013 Nathan Rajlich <nathan@tootallnate.net> Permission is hereby granted, free of charge, to any person obt
+LICENCE node ./lib/node_modules/npm/node_modules/aproba/LICENSE: Copyright (c) 2015, Rebecca Turner <me@re-becca.org> Permission to use, copy, modify, and/or distribute this software for any purpose with o
+LICENCE node ./lib/node_modules/npm/node_modules/archy/LICENSE: This software is released under the MIT license: Permission is hereby granted, free of charge, to any person obtaining a copy of this softwa
+LICENCE node ./lib/node_modules/npm/node_modules/balanced-match/LICENSE.md: (MIT) Original code Copyright Julian Gruber <julian@juliangruber.com> Port to TypeScript Copyright Isaac Z. Schlueter <i@izs.me> Permission 
+LICENCE node ./lib/node_modules/npm/node_modules/bin-links/LICENSE: The ISC License Copyright (c) npm, Inc. Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee
+node: node-v26.15.1-darwin-arm64.tar.xz checked
+== node arm64: 233 MB in 4742 files
+-- arm64: 1 programs, 0 libraries, needs macOS 13.5, 4 of Apple's libraries
+   signed: developer HX7739G8FX hardened (1)
+   script needs python3: 14 files, such as lib/node_modules/npm/node_modules/node-gyp/gyp/test_gyp.py
+   named inside, recovery lacks: /bin/clang < lib/node_modules/npm/node_modules/node-gyp/gyp/pylib/gyp/common_test.py
+   named inside, not known: /bin/linker < bin/node, /bin/linker64 < bin/node, /bin/node < bin/node, /bin/node-gyp.js < lib/node_modules/npm/bin/node-gyp-bin/node-gyp, /bin/npm-cli.js < lib/node_modules/npm/bin/npm, /bin/npm-prefix.js < lib/node_modules/npm/bin/npx, /bin/npx-cli.js < lib/node_modules/npm/bin/npx
+== node: test script with this runner's own programs
+PASS version 0.06 s: v24.24.0
+PASS javascript 0.12 s: 832040
+PASS sha256 0.05 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+PASS worker 0.09 s: 42
+PASS subprocess 0.04 s: hi
+PASS npm-version 0.42 s: 11.21.3
+PASS npm-install 1.34 s: added 2 packages in 1s
+PASS npm-test 0.15 s: odd
+PASS https 0.49 s: 200
+DONE 9 passed, 0 failed
+== node: the same with bash 3.2 and only the commands that recovery and our basics layer have
+bash 3.2.57(1)-release
+PASS version 0.01 s: v24.24.0
+PASS javascript 0.04 s: 832040
+PASS sha256 0.04 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+PASS worker 0.07 s: 42
+PASS subprocess 0.04 s: hi
+PASS npm-version 0.08 s: 11.21.3
+PASS npm-install 0.27 s: added 2 packages in 200ms
+PASS npm-test 0.13 s: odd
+PASS https 0.17 s: 200
+DONE 9 passed, 0 failed

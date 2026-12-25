@@ -1,0 +1,23 @@
+macports: MacPorts-2.12.7-15-Sequoia.pkg checked
+== macports x86_64: 28 MB in 1274 files
+-- arm64: 6 programs, 15 libraries, needs macOS 15.0, 7 of Apple's libraries
+   signed: developer QTA3A3B7F3 hardened (21)
+   not found in the layer: /opt/local/libexec/macports/lib/libtcl8.6.dylib  < local/libexec/macports/bin/tclsh8.6
+-- x86_64: 6 programs, 15 libraries, needs macOS 15.0, 7 of Apple's libraries
+   signed: developer QTA3A3B7F3 hardened (21)
+   not found in the layer: /opt/local/libexec/macports/lib/libtcl8.6.dylib  < local/libexec/macports/bin/tclsh8.6
+   script needs /opt/local/libexec/macports/bin/tclsh8.6: 3 files, such as local/bin/port
+   named inside, not known: /bin/port < bin/port, /bin/tclsh8.6 < local/bin/port
+LICENCE macports ./local/libexec/macports/lib/tcllibc2.0/license.terms: <<Undefined>> 
+macports: MacPorts-2.12.7-15-Sequoia.pkg checked
+== macports arm64: 28 MB in 1274 files
+-- arm64: 6 programs, 15 libraries, needs macOS 15.0, 7 of Apple's libraries
+   signed: developer QTA3A3B7F3 hardened (21)
+   not found in the layer: /opt/local/libexec/macports/lib/libtcl8.6.dylib  < local/libexec/macports/bin/tclsh8.6
+-- x86_64: 6 programs, 15 libraries, needs macOS 15.0, 7 of Apple's libraries
+   signed: developer QTA3A3B7F3 hardened (21)
+   not found in the layer: /opt/local/libexec/macports/lib/libtcl8.6.dylib  < local/libexec/macports/bin/tclsh8.6
+   script needs /opt/local/libexec/macports/bin/tclsh8.6: 3 files, such as local/bin/port
+   named inside, not known: /bin/port < bin/port, /bin/tclsh8.6 < local/bin/port
+== macports: test script with this runner's own programs
+SKIP: only in the VM

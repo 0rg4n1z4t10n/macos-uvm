@@ -1,0 +1,24 @@
+{
+ "name": "basics arm64",
+ "mb": 5,
+ "files": 42,
+ "arch": {
+  "arm64": {
+   "there": [
+    "libSystem.B.dylib"
+   ],
+   "minos": "13.0",
+   "sign": {
+    "adhoc": 25
+   },
+   "programs": 24,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "/bin/sh": 2,
+  "/bin/bash": 2
+ },
+ "commands": {},
+ "dyld": []
+}

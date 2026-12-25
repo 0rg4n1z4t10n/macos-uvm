@@ -1,0 +1,15 @@
+.
+./bin
+./bin/macports-setup
+./bin/port
+./env.sh
+./local
+./local/bin
+./local/etc
+./local/include
+./local/lib
+./local/libexec
+./local/man
+./local/sbin
+./local/share
+./local/var
