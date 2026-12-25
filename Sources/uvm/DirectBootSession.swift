@@ -19,6 +19,7 @@ final class DirectBootSession: @unchecked Sendable {
     let shares: [Share]
     let ports: [PublishedPort]
     let vmDirectory: URL
+    let pause: VMPause
     private let lock = NSLock()
     private var process: DirectBootProcess?
     private var stopRequested = false
@@ -49,6 +50,7 @@ final class DirectBootSession: @unchecked Sendable {
         if recovery { throw UVMError("--recovery: this image starts its kernel directly and has no recovery mode") }
         if graphics { FileHandle.standardError.write(Data("uvm-vmm: no window for direct-boot images yet\n".utf8)) }
         vmDirectory = Self.runDirectory(for: bundle.url)
+        pause = VMPause(directory: vmDirectory)
     }
 
     /// Short, so that the VMM's vsock socket paths fit in sockaddr_un; private to this user.
@@ -156,6 +158,7 @@ final class DirectBootSession: @unchecked Sendable {
         if config.base?.secure == true { more["UVM_VMM_SECURE"] = "1" }
         if config.codeSigningChecks == true { more["UVM_VMM_AMFI"] = "1" }
         for (k, v) in DirectBoot.cacheEnvironment where ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
+        more.merge(pause.environment) { _, ours in ours }
         return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: shares,
                                ports: ports, cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
                                bootArguments: ProcessInfo.processInfo.environment["BOOT_ARGS"], environment: more)
@@ -300,10 +303,10 @@ final class DirectBootSession: @unchecked Sendable {
             locked { stopRequested = true }
             reply(client, "OK"); close(client)
             process?.powerOff()
-        case "PAUSE", "RESUME":
-            let sig = line.hasPrefix("PAUSE") ? SIGUSR1 : SIGUSR2
-            if let pid = vmmPID, kill(pid, sig) == 0 { reply(client, "OK") } else { reply(client, "ERR the VMM is not running") }
-            close(client)
+        case "PAUSE":
+            reply(client, pause.pause(pid: vmmPID)); close(client)
+        case "RESUME":
+            reply(client, pause.resume(pid: vmmPID)); close(client)
         case "PORTS":
             let log = (try? String(contentsOf: vmDirectory.appendingPathComponent("vmm.err"), encoding: .utf8)) ?? ""
             reply(client, (["OK"] + DirectBoot.publishedPorts(log: log).map(\.description)).joined(separator: " ")); close(client)

@@ -127,6 +127,7 @@ final class VMMSession: @unchecked Sendable {
     /// readable only by this user and deleted with the run directory.
     let shares: [(tag: String, path: String)]
     let runDirectory: URL
+    let pause: VMPause
     let shell: SerialShell?
     private let process = Process()
     private let stdinPipe = Pipe()
@@ -167,6 +168,7 @@ final class VMMSession: @unchecked Sendable {
         if recovery, !isRecoveryImage { throw UVMError("--recovery is not supported by the vmm backend yet") }
         if graphics { FileHandle.standardError.write(Data("uvm-vmm: no window yet; the framebuffer is headless\n".utf8)) }
         runDirectory = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-vmm-\(getpid())")
+        pause = VMPause(directory: runDirectory)
         var shell: SerialShell?
         if isRecoveryImage {
             let pipe = stdinPipe
@@ -213,6 +215,7 @@ final class VMMSession: @unchecked Sendable {
 
         process.executableURL = core
         process.arguments = args
+        process.environment = ProcessInfo.processInfo.environment.merging(pause.environment) { _, ours in ours }
         process.standardInput = stdinPipe
         process.standardOutput = stdoutPipe
         do { try process.run() } catch { throw UVMError("cannot start \(core.path): \(error)") }
@@ -409,9 +412,9 @@ final class VMMSession: @unchecked Sendable {
             reply(client, "OK"); close(client)
             _ = signalCore(SIGQUIT)
         case "PAUSE":
-            reply(client, signalCore(SIGUSR1)); close(client)
+            reply(client, pause.pause(pid: process.isRunning ? process.processIdentifier : nil)); close(client)
         case "RESUME":
-            reply(client, signalCore(SIGUSR2)); close(client)
+            reply(client, pause.resume(pid: process.isRunning ? process.processIdentifier : nil)); close(client)
         case "AGENT":
             if let shell {
                 guard shell.isReady, locked({ dataReady }) else { reply(client, "ERR guest shell not ready yet"); close(client); return }

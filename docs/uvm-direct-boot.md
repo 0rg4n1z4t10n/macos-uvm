@@ -50,7 +50,8 @@ provision:
 3. Steps run in the booted VM through the vsock agent: `exec` for `run`/`script`, the agent's `put` op for `copy` [next;
    today they go through the serial shell at 1 MB/min].
 4. Step cache [done]: key chained from the base reference, the layer size and each step; after each step: `sync` through the
-   agent, PAUSE, APFS clone of the layer, RESUME. A rebuild with no change boots nothing.
+   agent, PAUSE (OK once the VMM's processors stand still and every disk request is written and flushed: uvm sets
+   `UVM_VMM_PAUSED` to `paused` in the VM's folder and waits up to 8 s for the core to make it), APFS clone of the layer, RESUME. A rebuild with no change boots nothing.
 5. Only the base holds essential services. A step that needs one of Apple's services (codesign, hdiutil, defaults) runs
    after the agent's hand-over to launchd (`kill -USR1 1`), which the step names, e.g. `run: { command: ..., services: launchd }` [next].
 
