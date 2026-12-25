@@ -29,6 +29,9 @@ node() { # NAME: until node has answered over a new connection, from VM start
 printf '#include <stdio.h>\nint main(void) { puts("whole program"); return 0; }\n' > p.c; cc -O1 -arch x86_64 -mmacosx-version-min=11.0 -o p p.c; cp /usr/bin/sample sample-host
 printf '#include <stdio.h>\nint main(void) { puts("whole program"); return 0; }\n' > p.c; cc -O1 -arch x86_64 -mmacosx-version-min=11.0 -o p p.c
 C=/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld; sw_vers -productVersion -buildVersion; ls -la $C | head -12; df -h . | tail -1
+if [ ! -s libs.dmg ]; then rm -rf libs; mkdir libs; for f in $C/dyld_shared_cache_x86_64h*; do case $f in *.map | *.symbols | *.atlas) ;; *) cp "$f" libs/;; esac; done
+  echo '{"order": 10, "mount": "/System/Library/dyld", "libraries": true}' > libs/uvm-layer.json; du -sh libs; hdiutil create -quiet -ov -srcfolder libs -fs HFS+ -volname libs -layout GPTSPUD -format UDRW libs.dmg; rm -rf libs; fi
+hdiutil attach -nobrowse -owners on -mountpoint "$PWD/lm" libs.dmg > /dev/null && sudo chown -R 0:0 lm/dyld_shared_cache* lm/uvm-layer.json; sudo chown 0:0 lm; ls -la lm | head -5; hdiutil detach "$PWD/lm" > /dev/null
 cat > libs.c <<'X'
 #include <dlfcn.h>
 #include <mach-o/dyld.h>
