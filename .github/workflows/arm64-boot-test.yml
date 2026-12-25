@@ -1,11 +1,11 @@
 name: Apple silicon boot test
 
-# Changing arm64-boot-test/app/release builds the app. Changing arm64-boot-test/rig/start opens one session that checks the
+# Changing arm64-boot-test/app/release builds the app, on Linux. Changing arm64-boot-test/app/mac-check has a Mac check that app too. Changing arm64-boot-test/rig/start opens one session that checks the
 # loader under emulation and picks up later commits by itself.
 on:
   push:
     branches: [claude/apple-silicon-boot-wmwqgu]
-    paths: [arm64-boot-test/rig/start, arm64-boot-test/app/release, arm64-boot-test/src/**, arm64-boot-test/pci/**, arm64-boot-test/test/**]
+    paths: [arm64-boot-test/rig/start, arm64-boot-test/app/release, arm64-boot-test/app/mac-check, arm64-boot-test/linux/**, arm64-boot-test/src/**, arm64-boot-test/pci/**, arm64-boot-test/test/**]
 
 permissions:
   contents: read
@@ -39,6 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       app: ${{ steps.c.outputs.app }}
+      check: ${{ steps.c.outputs.check }}
       rig: ${{ steps.c.outputs.rig }}
       rig_on: ${{ steps.c.outputs.rig_on }}
     steps:
@@ -48,13 +49,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           f=$(gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename')
-          echo "app=$(grep -cx arm64-boot-test/app/release <<< "$f")" >> "$GITHUB_OUTPUT"
+          echo "app=$(grep -cxE 'arm64-boot-test/(app/release|app/mac-check|linux/.*)' <<< "$f")" >> "$GITHUB_OUTPUT"
+          echo "check=$(grep -cx arm64-boot-test/app/mac-check <<< "$f")" >> "$GITHUB_OUTPUT"
           echo "rig_on=$(cut -d' ' -f2 arm64-boot-test/rig/start)" >> "$GITHUB_OUTPUT"
           echo "rig=$(grep -cx arm64-boot-test/rig/start <<< "$f")" >> "$GITHUB_OUTPUT"
 
   turn:
     needs: parts
-    if: needs.parts.outputs.app != '0' || needs.parts.outputs.rig != '0'
+    if: needs.parts.outputs.check != '0' || needs.parts.outputs.rig != '0'
     uses: ./.github/workflows/mac-turn.yml
     permissions:
       actions: write
@@ -64,23 +66,23 @@ jobs:
 
   app:
     name: Build the app
-    needs: [parts, turn]
+    needs: parts
     if: needs.parts.outputs.app != '0'
-    runs-on: macos-15
-    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     concurrency:
-      group: arm64-boot-app-macos-15
+      group: arm64-boot-app
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
-      - name: The download works
-        run: arm64-boot-test/build.sh tool && arm64-boot-test/build/uvm-boot-test fetch | tail -5
+      - run: python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
       - run: VERSION=$(cat arm64-boot-test/app/release) arm64-boot-test/build.sh
       - name: The disk image holds nothing unexpected
         run: |
-          hdiutil attach -quiet -nobrowse -readonly -mountpoint /tmp/dmg arm64-boot-test/build/macos-boot-test-*.dmg
-          cd /tmp/dmg
-          find . -type f -not -path './.fseventsd/*' -exec stat -f '%z %N' {} + | sort -k2 | tee /tmp/files.txt
+          7z x -y -o/tmp/dmg arm64-boot-test/build/macos-boot-test-*.dmg > /tmp/7z.txt || { cat /tmp/7z.txt; exit 1; }
+          cd "/tmp/dmg/macOS Boot Test"
+          diff -r . "$GITHUB_WORKSPACE/arm64-boot-test/build/dmg"
+          find . -type f -printf '%s %p\n' | sort -k2 | tee /tmp/files.txt
           cat > /tmp/expected.txt <<'L'
           ./LICENSES.txt
           ./README.md
@@ -102,46 +104,36 @@ jobs:
           ./sign.sh
           L
           cut -d' ' -f2- /tmp/files.txt | LC_ALL=C sort | diff - /tmp/expected.txt
-          test "$(find . -type l -exec readlink {} +)" = uvm-boot-test
-          test "$(awk '{s += $1} END {print s}' /tmp/files.txt)" -lt 29000000
-      - name: The app can be signed
-        run: |
-          cp -R "/tmp/dmg/macOS Boot Test.app" /tmp/signed.app
-          bash /tmp/dmg/sign.sh - /tmp/signed.app
+          test "$(awk '{s += $1} END {print s}' /tmp/files.txt)" -lt 20000000
+          sha256sum "$GITHUB_WORKSPACE"/arm64-boot-test/build/*.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: macos-boot-test
           path: arm64-boot-test/build/*.dmg
-      - run: |
-          app="arm64-boot-test/build/dmg/macOS Boot Test.app"
-          file "$app/Contents/MacOS/BootTest" "$app/Contents/Helpers/uvm-boot-test"
-          codesign -d --entitlements - "$app/Contents/Helpers/uvm-boot-test"
-          shasum -a 256 arm64-boot-test/build/*.dmg
 
   report:
     name: Check the app
-    needs: app
+    needs: [parts, app, turn]
+    if: needs.parts.outputs.check != '0'
     runs-on: macos-15
     timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: macos-boot-test
-      - run: hdiutil attach -quiet -nobrowse -readonly -mountpoint /tmp/dmg macos-boot-test-*.dmg
-      - name: Every line of the report starts what it says
+      - run: arm64-boot-test/linux/check/mac.sh "$(ls macos-boot-test-*.dmg)" /tmp/check
+      - name: The download works, and the report ends cleanly without a hypervisor
         run: |
-          "/tmp/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" plan
-      - name: The report ends cleanly without a hypervisor
-        run: |
+          hdiutil attach -quiet -nobrowse -readonly -mountpoint /tmp/dmg macos-boot-test-*.dmg
           "/tmp/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" report | tee /tmp/report.txt || true
           grep -q "== 4" /tmp/report.txt && grep -q "end of report" /tmp/report.txt
           grep -q "returned 0xfae9400f" /tmp/report.txt
-      - name: The signing script works
-        run: |
-          cp -R "/tmp/dmg/macOS Boot Test.app" /Applications/
-          bash /tmp/dmg/sign.sh -
-          "/Applications/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" probe 2>&1 | tee /tmp/probe.txt || true
-          grep -q "returned 0xfae9400f" /tmp/probe.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-check
+          path: /tmp/check
 
   rig:
     name: Check the loader under emulation

@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+# clang as build.sh calls it on a Mac: zig's compiler with its headers for macOS, our declarations of Apple's frameworks and our stubs for the linker.
+here=$(cd "$(dirname "$0")/.." && pwd) arch=arm64 min=15.0 link=1 args=() more=()
+while [ $# -gt 0 ]; do
+  case $1 in
+    -arch) arch=$2; shift ;;
+    -mmacosx-version-min=*) min=${1#*=} ;;
+    -framework) args+=("$1" "$2"); [ "$2" != AppKit ] || args+=(-framework Foundation); more=(-framework CoreFoundation -framework CoreGraphics -lobjc); shift ;;
+    -o) out=$2; args+=("$1" "$2"); shift ;;
+    -c) link=; args+=("$1") ;;
+    *) args+=("$1") ;;
+  esac
+  shift
+done
+[ "$arch" = arm64 ] || { echo "clang: arm64 only, not $arch" >&2; exit 1; }
+[ -z "$link" ] || args+=("${more[@]}" -Wl,-dead_strip_dylibs)
+"${ZIG:-zig}" cc -target "aarch64-macos.$min" -isystem "$here/include" -F"${STUBS:?}" -L"$STUBS" "${args[@]}"
+# As Apple's linker does.
+[ -z "$link" ] || "$here/bin/codesign" -s - --force "$out"

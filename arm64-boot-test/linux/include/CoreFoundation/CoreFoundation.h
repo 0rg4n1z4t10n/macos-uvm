@@ -1,0 +1,21 @@
+/* Our own declarations of what these programs call in Apple's frameworks, so that they compile without Apple's SDK: only names, types and values. */
+#pragma once
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+#define FRAMEWORK extern "C"
+#else
+#define FRAMEWORK extern
+#endif
+
+typedef const void *CFTypeRef;
+typedef const struct __attribute__((objc_bridge(NSDictionary))) __CFDictionary *CFDictionaryRef;
+typedef const struct __attribute__((objc_bridge(NSArray))) __CFArray *CFArrayRef;
+typedef const struct __attribute__((objc_bridge(NSString))) __CFString *CFStringRef;
+typedef double CFAbsoluteTime;
+
+FRAMEWORK CFTypeRef CFRetain(CFTypeRef);
+FRAMEWORK void CFRelease(CFTypeRef);
+FRAMEWORK CFAbsoluteTime CFAbsoluteTimeGetCurrent(void);

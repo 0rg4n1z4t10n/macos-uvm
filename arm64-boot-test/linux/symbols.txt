@@ -1,0 +1,49 @@
+# LIBRARY SYMBOL...: what these programs use of Apple's libraries, for the linker (stubs.py). A Mac's build names the library of each: llvm-nm -m.
+AppKit
+    _NSFontAttributeName _NSFontWeightRegular _NSForegroundColorAttributeName _NSPasteboardTypeString _OBJC_CLASS_$_NSButton _OBJC_CLASS_$_NSGridView _OBJC_CLASS_$_NSMenu
+    _OBJC_CLASS_$_NSPasteboard _OBJC_CLASS_$_NSPopUpButton _OBJC_CLASS_$_NSProgressIndicator _OBJC_CLASS_$_NSSavePanel _OBJC_CLASS_$_NSStackView _OBJC_CLASS_$_NSTextView
+    _NSApp _NSDeviceRGBColorSpace _NSImageCompressionFactor _NSRectFill _OBJC_CLASS_$_NSApplication _OBJC_CLASS_$_NSBitmapImageRep _OBJC_CLASS_$_NSColor
+    _OBJC_CLASS_$_NSEvent _OBJC_CLASS_$_NSFont _OBJC_CLASS_$_NSScreen _OBJC_CLASS_$_NSTextField _OBJC_CLASS_$_NSTrackingArea _OBJC_CLASS_$_NSView _OBJC_CLASS_$_NSWindow
+    _OBJC_METACLASS_$_NSView _OBJC_METACLASS_$_NSWindow
+CoreFoundation
+    _OBJC_EHTYPE_$_NSException _CFAbsoluteTimeGetCurrent _CFRelease _CFRetain _OBJC_CLASS_$_NSArray _OBJC_CLASS_$_NSConstantArray _OBJC_CLASS_$_NSConstantDictionary _OBJC_CLASS_$_NSData
+    _OBJC_CLASS_$_NSDate _OBJC_CLASS_$_NSDictionary _OBJC_CLASS_$_NSException _OBJC_CLASS_$_NSMutableArray _OBJC_CLASS_$_NSMutableData _OBJC_CLASS_$_NSMutableDictionary
+    _OBJC_CLASS_$_NSMutableSet _OBJC_CLASS_$_NSURL ___CFConstantStringClassReference ___NSArray0__ ___NSArray0__struct ___NSDictionary0__ ___NSDictionary0__struct
+    ___kCFBooleanTrue
+CoreGraphics
+    _CGBitmapContextCreate _CGBitmapContextCreateImage _CGColorSpaceCreateDeviceRGB _CGContextDrawImage _CGDisplayBounds _CGDisplayIsActive _CGDisplayIsAsleep
+    _CGDisplayIsOnline _CGEventCreateKeyboardEvent _CGEventCreateMouseEvent _CGEventCreateScrollWheelEvent _CGEventPost _CGEventSetFlags _CGEventSetIntegerValueField
+    _CGEventSetLocation _CGEventSourceCreate _CGGetDisplayTransferByTable _CGImageGetHeight _CGImageGetWidth _CGMainDisplayID _CGRectGetMaxY
+    _CGRectMakeWithDictionaryRepresentation _CGRectNull _CGSessionCopyCurrentDictionary _CGWindowListCopyWindowInfo _kCGWindowAlpha _kCGWindowBounds _kCGWindowLayer
+    _kCGWindowName _kCGWindowNumber _kCGWindowOwnerName _kCGWindowOwnerPID
+Foundation
+    _OBJC_CLASS_$_NSAttributedString _OBJC_CLASS_$_NSBundle _OBJC_CLASS_$_NSFileHandle
+    _NSClassFromString _NSEqualRects _NSFileTypeDirectory _NSSearchPathForDirectoriesInDomains _NSSelectorFromString _NSStringFromRect _NSTemporaryDirectory
+    _OBJC_CLASS_$_NSCharacterSet _OBJC_CLASS_$_NSConstantDoubleNumber _OBJC_CLASS_$_NSConstantIntegerNumber _OBJC_CLASS_$_NSCountedSet _OBJC_CLASS_$_NSFileManager
+    _OBJC_CLASS_$_NSJSONSerialization _OBJC_CLASS_$_NSMutableString _OBJC_CLASS_$_NSMutableURLRequest _OBJC_CLASS_$_NSNumber _OBJC_CLASS_$_NSPipe
+    _OBJC_CLASS_$_NSProcessInfo _OBJC_CLASS_$_NSPropertyListSerialization _OBJC_CLASS_$_NSRegularExpression _OBJC_CLASS_$_NSRunLoop _OBJC_CLASS_$_NSString
+    _OBJC_CLASS_$_NSTask _OBJC_CLASS_$_NSURLSession
+Hypervisor
+    _hv_gic_config_create _hv_gic_config_set_distributor_base _hv_gic_config_set_redistributor_base _hv_gic_create _hv_gic_get_distributor_base_alignment
+    _hv_gic_get_distributor_size _hv_gic_get_redistributor_base _hv_gic_get_redistributor_base_alignment _hv_gic_get_redistributor_region_size
+    _hv_gic_get_redistributor_size _hv_gic_get_spi_interrupt_range _hv_gic_set_distributor_reg _hv_gic_set_spi _hv_vcpu_config_create _hv_vcpu_create _hv_vcpu_destroy
+    _hv_vcpu_get_reg _hv_vcpu_get_simd_fp_reg _hv_vcpu_get_sys_reg _hv_vcpu_run _hv_vcpu_set_reg _hv_vcpu_set_simd_fp_reg _hv_vcpu_set_sys_reg _hv_vcpu_set_vtimer_mask
+    _hv_vcpu_set_vtimer_offset _hv_vcpus_exit _hv_vm_config_create _hv_vm_config_get_max_ipa_size _hv_vm_config_set_ipa_size _hv_vm_create _hv_vm_map
+IOSurface
+    _IOSurfaceAlignProperty _IOSurfaceCreate _IOSurfaceGetBaseAddress _IOSurfaceGetBytesPerRow _IOSurfaceIsInUse _IOSurfaceLock _IOSurfaceUnlock _kIOSurfaceBytesPerElement
+    _kIOSurfaceBytesPerRow _kIOSurfaceHeight _kIOSurfacePixelFormat _kIOSurfaceWidth
+Metal
+    _MTLCreateSystemDefaultDevice _OBJC_CLASS_$_MTLRenderPassDescriptor _OBJC_CLASS_$_MTLRenderPipelineDescriptor _OBJC_CLASS_$_MTLTextureDescriptor
+ParavirtualizedGraphics
+    _OBJC_CLASS_$_PGDeviceDescriptor _OBJC_CLASS_$_PGDisplayDescriptor _OBJC_CLASS_$_PGDisplayMode
+QuartzCore
+    _OBJC_CLASS_$_CALayer _OBJC_CLASS_$_CATransaction
+Virtualization
+    _OBJC_CLASS_$_VZMacOSRestoreImage
+libcompression
+    _compression_decode_buffer
+libobjc
+    _OBJC_CLASS_$_NSObject _OBJC_METACLASS_$_NSObject ___objc_personality_v0 __objc_empty_cache _objc_alloc _objc_autorelease _objc_autoreleasePoolPop
+    _objc_autoreleasePoolPush _objc_autoreleaseReturnValue _objc_begin_catch _objc_copyStruct _objc_ehtype_vtable _objc_end_catch _objc_enumerationMutation _objc_msgSend
+    _objc_msgSendSuper2 _objc_opt_class _objc_opt_isKindOfClass _objc_opt_new _objc_release _objc_retain _objc_retainAutorelease _objc_retainAutoreleaseReturnValue
+    _objc_retainAutoreleasedReturnValue _objc_retainBlock _objc_storeStrong _objc_unsafeClaimAutoreleasedReturnValue

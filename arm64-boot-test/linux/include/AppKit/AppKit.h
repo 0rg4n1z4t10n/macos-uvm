@@ -1,0 +1,227 @@
+#pragma once
+#import <Foundation/Foundation.h>
+
+@class CALayer, NSApplication, NSBitmapImageRep, NSColor, NSEvent, NSFont, NSView, NSWindow;
+
+FRAMEWORK void NSRectFill(NSRect);
+typedef NSUInteger NSEventModifierFlags;
+enum { NSEventModifierFlagShift = 1 << 17, NSEventModifierFlagControl = 1 << 18, NSEventModifierFlagOption = 1 << 19, NSEventModifierFlagCommand = 1 << 20 };
+enum { NSEventTypeLeftMouseDown = 1, NSEventTypeKeyDown = 10, NSEventTypeScrollWheel = 22 };
+enum { NSEventMaskLeftMouseDown = 1 << 1, NSEventMaskKeyDown = 1 << 10, NSEventMaskScrollWheel = 1 << 22 };
+enum { NSTrackingMouseMoved = 2, NSTrackingActiveAlways = 0x80, NSTrackingInVisibleRect = 0x200 };
+enum { NSWindowStyleMaskBorderless = 0, NSWindowStyleMaskTitled = 1, NSWindowStyleMaskClosable = 2, NSWindowStyleMaskMiniaturizable = 4, NSWindowStyleMaskResizable = 8 };
+enum { NSBackingStoreBuffered = 2, NSWindowBelow = -1, NSWindowAbove = 1 };
+enum { NSNormalWindowLevel = kCGNormalWindowLevel, NSFloatingWindowLevel = kCGFloatingWindowLevel, NSPopUpMenuWindowLevel = kCGPopUpMenuWindowLevel };
+typedef enum : NSInteger { NSApplicationActivationPolicyRegular = 0, NSApplicationActivationPolicyAccessory = 1 } NSApplicationActivationPolicy;
+typedef enum : NSUInteger { NSTerminateCancel = 0, NSTerminateNow = 1 } NSApplicationTerminateReply;
+enum { NSModalResponseOK = 1, NSLineBorder = 1, NSProgressIndicatorStyleSpinning = 1, NSControlSizeSmall = 1 };
+enum { NSUserInterfaceLayoutOrientationVertical = 1, NSLayoutConstraintOrientationHorizontal = 0, NSLayoutAttributeLeading = 5, NSStackViewGravityLeading = 1, NSStackViewGravityTrailing = 3, NSStackViewDistributionFill = 0 };
+FRAMEWORK const CGFloat NSFontWeightRegular;
+enum { NSBitmapImageFileTypeJPEG = 3, NSBitmapImageFileTypePNG = 4 };
+FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor;
+
+@interface NSResponder : NSObject
+@end
+
+@interface NSEvent : NSObject
+@property (class, readonly) NSPoint mouseLocation;
+@property (readonly) NSUInteger type;
+@property (readonly) NSEventModifierFlags modifierFlags;
+@property (readonly) NSInteger buttonNumber, clickCount;
+@property (readonly) NSPoint locationInWindow;
+@property (readonly) CGFloat scrollingDeltaX, scrollingDeltaY;
+@property (readonly) BOOL hasPreciseScrollingDeltas;
+@property (readonly, getter=isARepeat) BOOL ARepeat;
+@property (readonly) unsigned short keyCode;
+@property (readonly, copy) NSString *characters;
++ (id)addLocalMonitorForEventsMatchingMask:(unsigned long long)m handler:(NSEvent *(^)(NSEvent *))h;
+@end
+
+@interface NSLayoutConstraint : NSObject
+@property (getter=isActive) BOOL active;
+@end
+@interface NSLayoutDimension : NSObject
+- (NSLayoutConstraint *)constraintGreaterThanOrEqualToConstant:(CGFloat)c;
+- (NSLayoutConstraint *)constraintEqualToAnchor:(NSLayoutDimension *)a constant:(CGFloat)c;
+@end
+
+@interface NSTrackingArea : NSObject
+- (instancetype)initWithRect:(NSRect)r options:(NSUInteger)o owner:(id)w userInfo:(NSDictionary *)i;
+@end
+
+@interface NSView : NSResponder
+@property NSRect frame;
+@property (readonly) NSRect bounds;
+@property (strong) CALayer *layer;
+@property BOOL wantsLayer;
+@property (readonly) NSWindow *window;
+@property (readonly, copy) NSArray<NSTrackingArea *> *trackingAreas;
+- (instancetype)initWithFrame:(NSRect)r;
+- (void)addSubview:(NSView *)v;
+- (void)addTrackingArea:(NSTrackingArea *)a;
+- (void)removeTrackingArea:(NSTrackingArea *)a;
+- (void)updateTrackingAreas;
+- (void)drawRect:(NSRect)r;
+@property (readonly, strong) NSLayoutDimension *widthAnchor, *heightAnchor;
+- (void)setContentCompressionResistancePriority:(float)p forOrientation:(NSInteger)o;
+- (NSBitmapImageRep *)bitmapImageRepForCachingDisplayInRect:(NSRect)r;
+- (void)cacheDisplayInRect:(NSRect)r toBitmapImageRep:(NSBitmapImageRep *)b;
+@end
+@interface NSControl : NSView
+@property (getter=isEnabled) BOOL enabled;
+@property (strong) NSFont *font;
+@end
+@interface NSTextField : NSControl
+@property (getter=isSelectable) BOOL selectable;
++ (instancetype)labelWithString:(NSString *)s;
++ (instancetype)wrappingLabelWithString:(NSString *)s;
+@end
+
+@class NSMenu;
+@interface NSMenuItem : NSObject
+@property (weak) id target;
+@property NSInteger tag;
+@property (strong) NSMenu *submenu;
+@end
+@interface NSMenu : NSObject
+@property (copy) NSString *title;
+- (instancetype)initWithTitle:(NSString *)t;
+- (NSMenuItem *)addItemWithTitle:(NSString *)t action:(SEL)a keyEquivalent:(NSString *)k;
+@end
+@interface NSButton : NSControl
+@property (copy) NSString *keyEquivalent;
++ (instancetype)buttonWithTitle:(NSString *)t target:(id)o action:(SEL)a;
+@end
+@interface NSPopUpButton : NSButton
+@property (strong) NSMenu *menu;
+- (instancetype)initWithFrame:(NSRect)r pullsDown:(BOOL)p;
+- (void)addItemWithTitle:(NSString *)t;
+@end
+@interface NSProgressIndicator : NSView
+@property NSUInteger style, controlSize;
+@property (getter=isDisplayedWhenStopped) BOOL displayedWhenStopped;
+- (void)startAnimation:(id)s;
+- (void)stopAnimation:(id)s;
+@end
+
+typedef struct { CGFloat top, left, bottom, right; } NSEdgeInsets;
+@interface NSStackView : NSView
+@property NSInteger orientation, alignment, distribution;
+@property CGFloat spacing;
+@property NSEdgeInsets edgeInsets;
++ (instancetype)stackViewWithViews:(NSArray<NSView *> *)v;
+- (void)addView:(NSView *)v inGravity:(NSInteger)g;
+@end
+@interface NSGridView : NSView
+@property CGFloat columnSpacing;
++ (instancetype)gridViewWithNumberOfColumns:(NSInteger)c rows:(NSInteger)r;
+- (id)addRowWithViews:(NSArray<NSView *> *)v;
+@end
+
+FRAMEWORK NSString *const NSFontAttributeName, *const NSForegroundColorAttributeName;
+@interface NSAttributedString : NSObject
+- (instancetype)initWithString:(NSString *)s attributes:(NSDictionary<NSString *, id> *)a;
+@end
+@interface NSTextStorage : NSObject
+- (void)appendAttributedString:(NSAttributedString *)s;
+@end
+@class NSScrollView;
+@interface NSTextView : NSView
+@property (copy) NSString *string;
+@property (getter=isEditable) BOOL editable;
+@property NSSize textContainerInset;
+@property (readonly) NSTextStorage *textStorage;
++ (NSScrollView *)scrollableTextView;
+@end
+@interface NSScrollView : NSView
+@property (strong) NSView *documentView;
+@property NSUInteger borderType;
+@end
+@interface NSPasteboard : NSObject
+@property (class, readonly, strong) NSPasteboard *generalPasteboard;
+- (NSInteger)clearContents;
+- (BOOL)setString:(NSString *)s forType:(NSString *)t;
+@end
+FRAMEWORK NSString *const NSPasteboardTypeString;
+
+@interface NSScreen : NSObject
+@property (class, readonly, strong) NSScreen *mainScreen;
+@property (class, readonly, copy) NSArray<NSScreen *> *screens;
+@property (readonly) NSRect frame;
+@property (readonly) CGFloat backingScaleFactor;
+@end
+
+@interface NSWindow : NSResponder
+@property (readonly) NSRect frame;
+@property NSInteger level;
+@property (readonly) NSInteger windowNumber;
+@property (strong) NSView *contentView;
+@property (copy) NSString *title;
+@property (copy) NSColor *backgroundColor;
+@property (getter=isOpaque) BOOL opaque;
+@property (getter=isReleasedWhenClosed) BOOL releasedWhenClosed;
+@property (readonly, getter=isVisible) BOOL visible;
+@property (readonly, getter=isKeyWindow) BOOL keyWindow;
+@property BOOL hasShadow, ignoresMouseEvents;
+- (instancetype)initWithContentRect:(NSRect)r styleMask:(NSUInteger)m backing:(NSUInteger)b defer:(BOOL)d;
+- (void)setFrame:(NSRect)r display:(BOOL)d;
+@property NSSize contentMinSize;
+- (void)center;
+- (void)layoutIfNeeded;
+- (void)display;
+- (void)invalidateShadow;
+- (BOOL)makeFirstResponder:(NSResponder *)r;
+- (void)makeKeyWindow;
+- (void)makeKeyAndOrderFront:(id)s;
+- (void)orderFrontRegardless;
+- (void)orderWindow:(NSInteger)o relativeTo:(NSInteger)w;
+- (void)resignKeyWindow;
+- (void)close;
+@end
+
+@interface NSSavePanel : NSWindow
+@property (copy) NSString *nameFieldStringValue;
+@property (readonly, copy) NSURL *URL;
++ (NSSavePanel *)savePanel;
+- (NSInteger)runModal;
+@end
+
+@class NSNotification;
+@protocol NSApplicationDelegate <NSObject>
+@optional
+- (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)a;
+- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)a;
+- (void)applicationDidFinishLaunching:(NSNotification *)n;
+- (void)applicationWillTerminate:(NSNotification *)n;
+@end
+@interface NSApplication : NSResponder
+@property (class, readonly, strong) NSApplication *sharedApplication;
+@property NSApplicationActivationPolicy activationPolicy;
+@property (weak) id<NSApplicationDelegate> delegate;
+@property (readonly, getter=isActive) BOOL active;
+@property (strong) NSMenu *mainMenu;
+- (void)activateIgnoringOtherApps:(BOOL)f;
+- (void)run;
+@end
+FRAMEWORK NSApplication *NSApp;
+
+@interface NSColor : NSObject
+@property (class, readonly, strong) NSColor *blackColor, *clearColor, *textColor;
+@property (readonly) CGColorRef CGColor;
++ (NSColor *)colorWithSRGBRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:(CGFloat)a;
+- (void)setFill;
+@end
+@interface NSFont : NSObject
+@property (class, readonly) CGFloat systemFontSize;
++ (NSFont *)systemFontOfSize:(CGFloat)s;
++ (NSFont *)boldSystemFontOfSize:(CGFloat)s;
++ (NSFont *)monospacedSystemFontOfSize:(CGFloat)s weight:(CGFloat)w;
+@end
+
+@interface NSBitmapImageRep : NSObject
+@property (readonly) unsigned char *bitmapData;
+- (instancetype)initWithCGImage:(CGImageRef)i;
+- (instancetype)initWithBitmapDataPlanes:(unsigned char **)p pixelsWide:(NSInteger)w pixelsHigh:(NSInteger)h bitsPerSample:(NSInteger)b samplesPerPixel:(NSInteger)s hasAlpha:(BOOL)a
+                                isPlanar:(BOOL)l colorSpaceName:(NSString *)c bytesPerRow:(NSInteger)r bitsPerPixel:(NSInteger)x;
+- (NSData *)representationUsingType:(NSUInteger)t properties:(NSDictionary *)p;
+@end

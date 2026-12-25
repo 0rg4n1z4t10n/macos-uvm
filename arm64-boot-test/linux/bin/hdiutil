@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""hdiutil create -volname NAME -srcfolder FOLDER -ov -format UDZO FILE, on Linux.
+
+hostfs (vmm/hostbase), built for this machine and named by HOSTFS, writes the HFS+ volume. This packs it as a compressed disk image."""
+import argparse
+import os
+import pathlib
+import plistlib
+import struct
+import subprocess
+import tempfile
+import uuid
+import zlib
+
+SECTOR, CHUNK = 512, 1 << 20
+ZERO, ZLIB, END = 0, 0x80000005, 0xFFFFFFFF
+
+
+def checksum(value):
+    return struct.pack(">II", 2, 32) + struct.pack(">I", value).ljust(128, b"\0")
+
+
+def pack(disk):
+    """The file's bytes: compressed runs, a property list that says where each one belongs, and the trailer."""
+    data, runs, whole = bytearray(), b"", 0
+    for at in range(0, len(disk), CHUNK):
+        part = disk[at:at + CHUNK]
+        whole = zlib.crc32(part, whole)
+        packed = b"" if not any(part) else zlib.compress(part, 9)
+        runs += struct.pack(">IIQQQQ", ZLIB if packed else ZERO, 0, at // SECTOR, len(part) // SECTOR, len(data), len(packed))
+        data += packed
+    sectors = len(disk) // SECTOR
+    runs += struct.pack(">IIQQQQ", END, 0, sectors, 0, len(data), 0)
+    table = b"mish" + struct.pack(">IQQQII24x", 1, 0, sectors, 0, CHUNK // SECTOR + 8, 0) + checksum(whole) + struct.pack(">I", len(runs) // 40) + runs
+    listing = plistlib.dumps({"resource-fork": {"blkx": [{"Attributes": "0x0050", "CFName": "whole disk (GPT : 0)", "Data": table, "ID": "0", "Name": "whole disk (GPT : 0)"}], "plst": []}})
+    name = uuid.uuid5(uuid.NAMESPACE_OID, "%08x" % whole).bytes
+    trailer = b"koly" + struct.pack(">IIIQQQQQII", 4, 512, 1, 0, 0, len(data), 0, 0, 1, 1) + name + checksum(zlib.crc32(data)) + struct.pack(">QQ120x", len(data), len(listing)) \
+        + checksum(zlib.crc32(struct.pack(">I", whole))) + struct.pack(">IQ12x", 1, sectors)
+    assert len(trailer) == 512
+    return bytes(data) + listing + trailer
+
+
+def main():
+    words = argparse.ArgumentParser(usage=__doc__)
+    words.add_argument("create", choices=["create"])
+    words.add_argument("-quiet", action="store_true")
+    words.add_argument("-ov", action="store_true")
+    words.add_argument("-volname", required=True)
+    words.add_argument("-srcfolder", type=pathlib.Path, required=True)
+    words.add_argument("-format", choices=["UDZO"], required=True)
+    words.add_argument("file", type=pathlib.Path)
+    given = words.parse_args()
+    with tempfile.TemporaryDirectory() as folder:
+        spec, disk = pathlib.Path(folder, "spec"), pathlib.Path(folder, "disk")
+        spec.write_text("volume\t%s\ntree\t%s\t/\tall\n" % (given.volname, given.srcfolder.resolve()))
+        subprocess.run([os.environ["HOSTFS"], "image", spec, disk], check=True, stdout=subprocess.DEVNULL)
+        given.file.write_bytes(pack(disk.read_bytes()))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,205 @@
+/* The window: explains what the test does, starts uvm-boot-test and shows what it prints. BootTest --picture FILE draws the window into a PNG and ends. */
+#import <AppKit/AppKit.h>
+
+static NSString *const facts[][2] = {
+    {@"Downloads", @"@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Safari and Calculator download 2.5 GB more, once. Nothing is uploaded."},
+    {@"Disk", @"@DISK@ in ~/Library/Caches/macos-uvm-boot-test, and @SAFARI@ more with Safari or Calculator, which need 20 GB free while their disks are made. Remove Files deletes it."},
+    {@"Permissions", @"None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac but a copy of its Calculator. It opens captive.apple.com and www.apple.com, and the pages you visit in a browser there, through this Mac's connection."},
+    {@"Load", @"Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download, about 5 for Test Drawing. An app opened in the VM ends when you quit it, when you press Stop, or by itself after 20 minutes."},
+    {@"Report", @"Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."}};
+static NSString *const about = @"Starts macOS in a small virtual machine. Test Drawing tries several settings of its graphics card and says which of them draw. Time Starts times each stage up to the first command answered inside it. Open in the VM shows an app of the virtual machine in windows of this Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser or Safari. If no window opens within a minute, it says so and stops.";
+static NSString *const apps[][2] = {{@"Terminal", @"terminal"}, {@"Calculator (with Safari's files)", @"calculator"}, {@"Disk Utility", @"disk-utility"}, {@"Web Browser", @"web-browser"}, {@"Safari (2.5 GB more)", @"safari"}};
+#define COUNT(a) (sizeof(a) / sizeof *(a))
+
+@interface BootTest : NSObject <NSApplicationDelegate>
+@end
+
+@implementation BootTest {
+    NSWindow *window;
+    NSButton *check, *report, *stop, *copy, *save, *clean;
+    NSPopUpButton *open;
+    NSProgressIndicator *busy;
+    NSTextView *text;
+    NSTask *task;
+    NSString *last;
+}
+
+static NSString *in_caches(NSString *name) {
+    NSString *folder = [NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"macos-uvm-boot-test"];
+    [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    return [folder stringByAppendingPathComponent:name];
+}
+
+- (void)update {
+    BOOL running = task != nil, empty = !text.string.length;
+    check.enabled = report.enabled = open.enabled = clean.enabled = !running;
+    stop.enabled = running;
+    copy.enabled = !empty;
+    save.enabled = !empty && !running;
+    if (running) [busy startAnimation:nil];
+    else [busy stopAnimation:nil];
+}
+
+- (void)add:(NSString *)s {
+    NSDictionary *look = @{NSFontAttributeName: [NSFont monospacedSystemFontOfSize:11 weight:NSFontWeightRegular], NSForegroundColorAttributeName: NSColor.textColor};
+    [text.textStorage appendAttributedString:[[NSAttributedString alloc] initWithString:s attributes:look]];
+    [self update];
+}
+
+- (void)start:(NSArray<NSString *> *)arguments {
+    if (task) return;
+    NSTask *t = [NSTask new];
+    NSPipe *pipe = [NSPipe pipe];
+    t.executableURL = [NSURL fileURLWithPath:[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"Contents/Helpers/uvm-boot-test"]];
+    t.arguments = arguments;
+    t.standardOutput = t.standardError = pipe;
+    text.string = @"";
+    last = arguments[0];
+    NSFileHandle *kept = nil;
+    if ([@[@"check", @"report", @"open"] containsObject:last]) {
+        NSString *file = in_caches([arguments.lastObject stringByAppendingString:@".txt"]);
+        [NSFileManager.defaultManager createFileAtPath:file contents:nil attributes:nil];
+        kept = [NSFileHandle fileHandleForWritingAtPath:file];
+    }
+    pipe.fileHandleForReading.readabilityHandler = ^(NSFileHandle *h) {
+        NSData *d = h.availableData;
+        if (!d.length) {
+            h.readabilityHandler = nil;
+            return;
+        }
+        [kept writeData:d];
+        NSString *s = [[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding] ?: [[NSString alloc] initWithData:d encoding:NSISOLatin1StringEncoding];
+        dispatch_async(dispatch_get_main_queue(), ^{ [self add:s]; });
+    };
+    t.terminationHandler = ^(NSTask *ended) { dispatch_async(dispatch_get_main_queue(), ^{ self->task = nil; [self update]; }); };
+    NSError *bad = nil;
+    if ([t launchAndReturnError:&bad]) task = t;
+    else [self add:bad.localizedDescription];
+    [self update];
+}
+
+- (void)check:(id)sender { [self start:@[@"check"]]; }
+- (void)report:(id)sender { [self start:@[@"report"]]; }
+- (void)clean:(id)sender { [self start:@[@"clean"]]; }
+- (void)openApp:(NSMenuItem *)item { [self start:@[@"open", apps[item.tag][1]]]; }
+- (void)stop:(id)sender { [task terminate]; }
+
+- (void)copyReport:(id)sender {
+    [NSPasteboard.generalPasteboard clearContents];
+    [NSPasteboard.generalPasteboard setString:text.string forType:NSPasteboardTypeString];
+}
+
+- (void)save:(id)sender {
+    NSSavePanel *panel = [NSSavePanel savePanel];
+    panel.nameFieldStringValue = @"macos-boot-test-report.txt";
+    if ([panel runModal] != NSModalResponseOK) return;
+    NSString *more = [last isEqual:@"check"] ? [NSString stringWithContentsOfFile:in_caches(@"check-whole.txt") encoding:NSUTF8StringEncoding error:nil] : nil;
+    [[text.string stringByAppendingString:more ?: @""] writeToFile:panel.URL.path atomically:YES encoding:NSUTF8StringEncoding error:nil];
+}
+
+static NSTextField *label(NSString *s, BOOL bold) {
+    NSTextField *l = bold ? [NSTextField labelWithString:s] : [NSTextField wrappingLabelWithString:s];
+    l.selectable = NO;
+    if (bold) l.font = [NSFont boldSystemFontOfSize:NSFont.systemFontSize];
+    [l setContentCompressionResistancePriority:bold ? 1000 : 250 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    return l;
+}
+
+- (NSButton *)button:(NSString *)title action:(SEL)action { return [NSButton buttonWithTitle:title target:self action:action]; }
+
+- (NSView *)controls {
+    check = [self button:@"Test Drawing" action:@selector(check:)];
+    check.keyEquivalent = @"\r";
+    report = [self button:@"Time Starts" action:@selector(report:)];
+    open = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(0, 0, 0, 0) pullsDown:YES];
+    [open addItemWithTitle:@"Open in the VM"];
+    for (size_t i = 0; i < COUNT(apps); i++) {
+        NSMenuItem *item = [open.menu addItemWithTitle:apps[i][0] action:@selector(openApp:) keyEquivalent:@""];
+        item.target = self;
+        item.tag = (NSInteger)i;
+    }
+    stop = [self button:@"Stop" action:@selector(stop:)];
+    busy = [NSProgressIndicator new];
+    busy.style = NSProgressIndicatorStyleSpinning;
+    busy.controlSize = NSControlSizeSmall;
+    busy.displayedWhenStopped = NO;
+    copy = [self button:@"Copy Report" action:@selector(copyReport:)];
+    save = [self button:@"Save Whole Report…" action:@selector(save:)];
+    clean = [self button:@"Remove Files" action:@selector(clean:)];
+    NSStackView *row = [NSStackView stackViewWithViews:@[]];
+    for (NSView *v in @[check, report, open, stop, busy]) [row addView:v inGravity:NSStackViewGravityLeading];
+    for (NSView *v in @[copy, save, clean]) [row addView:v inGravity:NSStackViewGravityTrailing];
+    return row;
+}
+
+- (NSView *)reportView {
+    NSScrollView *scroll = [NSTextView scrollableTextView];
+    text = (NSTextView *)scroll.documentView;
+    text.editable = NO;
+    text.textContainerInset = NSMakeSize(4, 8);
+    scroll.borderType = NSLineBorder;
+    [scroll.heightAnchor constraintGreaterThanOrEqualToConstant:180].active = YES;
+    return scroll;
+}
+
+- (void)makeWindow {
+    window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 900, 640) styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable
+                                           backing:NSBackingStoreBuffered defer:NO];
+    window.title = @"macOS Boot Test";
+    window.releasedWhenClosed = NO;
+    window.contentMinSize = NSMakeSize(800, 560);
+    NSGridView *grid = [NSGridView gridViewWithNumberOfColumns:2 rows:0];
+    for (size_t i = 0; i < COUNT(facts); i++) [grid addRowWithViews:@[label(facts[i][0], YES), label(facts[i][1], NO)]];
+    grid.columnSpacing = 12;
+    NSArray<NSView *> *parts = @[label(about, NO), grid, [self controls], [self reportView]];
+    NSStackView *all = [NSStackView stackViewWithViews:parts];
+    all.orientation = NSUserInterfaceLayoutOrientationVertical;
+    all.alignment = NSLayoutAttributeLeading;
+    all.distribution = NSStackViewDistributionFill;
+    all.spacing = 12;
+    all.edgeInsets = (NSEdgeInsets){16, 16, 16, 16};
+    window.contentView = all;
+    for (NSView *v in parts) [v.widthAnchor constraintEqualToAnchor:all.widthAnchor constant:-32].active = YES;
+    [self update];
+    [window center];
+}
+
+static void make_menus(void) {
+    NSMenu *bar = [NSMenu new], *app = [NSMenu new], *edit = [[NSMenu alloc] initWithTitle:@"Edit"], *view = [[NSMenu alloc] initWithTitle:@"Window"];
+    [app addItemWithTitle:@"About macOS Boot Test" action:@selector(orderFrontStandardAboutPanel:) keyEquivalent:@""];
+    [app addItemWithTitle:@"Quit macOS Boot Test" action:@selector(terminate:) keyEquivalent:@"q"];
+    [edit addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];
+    [edit addItemWithTitle:@"Select All" action:@selector(selectAll:) keyEquivalent:@"a"];
+    [view addItemWithTitle:@"Close" action:@selector(performClose:) keyEquivalent:@"w"];
+    [view addItemWithTitle:@"Minimize" action:@selector(performMiniaturize:) keyEquivalent:@"m"];
+    for (NSMenu *m in @[app, edit, view]) [bar addItemWithTitle:m.title action:nil keyEquivalent:@""].submenu = m;
+    NSApp.mainMenu = bar;
+}
+
+- (void)applicationDidFinishLaunching:(NSNotification *)n {
+    make_menus();
+    [self makeWindow];
+    [window makeKeyAndOrderFront:nil];
+    [NSApp activateIgnoringOtherApps:YES];
+    NSArray<NSString *> *words = NSProcessInfo.processInfo.arguments;
+    if (words.count != 3 || ![words[1] isEqual:@"--picture"]) return;
+    [self add:@"uvm-boot-test, a line of the report\n"];
+    [window layoutIfNeeded];
+    NSView *v = window.contentView;
+    NSBitmapImageRep *r = [v bitmapImageRepForCachingDisplayInRect:v.bounds];
+    [v cacheDisplayInRect:v.bounds toBitmapImageRep:r];
+    exit([[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:words[2] atomically:YES] ? 0 : 1);
+}
+
+- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)a { return YES; }
+- (void)applicationWillTerminate:(NSNotification *)n { [task terminate]; }
+@end
+
+int main(void) {
+    @autoreleasepool {
+        static BootTest *delegate;
+        NSApplication.sharedApplication.delegate = delegate = [BootTest new];
+        NSApp.activationPolicy = NSApplicationActivationPolicyRegular;
+        [NSApp run];
+    }
+}

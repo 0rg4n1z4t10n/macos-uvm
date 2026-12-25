@@ -1,0 +1,40 @@
+#!/bin/bash
+# mac.sh DMG OUT: checks on a Mac what linux/ made: our declarations against Apple's, and the disk image, signatures and window of DMG. Pictures and notes go to OUT.
+set -uo pipefail
+cd "$(dirname "$0")/../.." || exit 1
+dmg=$1 out=$2 bad=0 t=$(mktemp -d); mkdir -p "$out"
+say() { echo "$*" | tee -a "$out/result.txt"; }
+no() { bad=1; say "WRONG: $*"; }
+
+python3 linux/check/values.py linux/include > "$t/values.m"
+if clang -fobjc-arc -w -Wno-error -o "$t/values" "$t/values.m" -framework AppKit -framework Metal -framework IOSurface -framework Hypervisor 2> "$t/values.txt"; then
+  "$t/values" > "$t/values.txt" && say "values: $(tail -1 "$t/values.txt")" || { cat "$t/values.txt"; no "some values aren't Apple's: $(tr '\n' ' ' < "$t/values.txt")"; }
+else grep error: "$t/values.txt" | head; no "the list of values doesn't compile"; fi
+
+code() { objdump -d --no-show-raw-insn "$1" | sed '1,/^Disassembly/d; s/^ *[0-9a-f]*: *//'; }
+for f in src/*.m src/vmm.c src/probe.c src/aes.c gfx/gfx.m window/*.m window/where.c app/App.m; do
+  arc=(); case $f in *.m) arc=(-fobjc-arc) ;; esac
+  flags=(-arch arm64 -mmacosx-version-min=15.0 -Ipci -O2 -w '-DVERSION="x"' ${arc[@]+"${arc[@]}"} -c "$f")
+  clang "${flags[@]}" -o "$t/apple.o" && clang "${flags[@]}" -isystem linux/include -o "$t/ours.o" 2> "$t/log" || { grep error: "$t/log" | head -5; no "$f doesn't compile with our declarations on a Mac"; continue; }
+  code "$t/apple.o" > "$t/apple.s"; code "$t/ours.o" > "$t/ours.s"
+  if cmp -s "$t/apple.s" "$t/ours.s"; then say "$f: the same code"
+  else no "$f: $(diff "$t/apple.s" "$t/ours.s" | grep -c '^[<>]') lines of code differ"; diff "$t/apple.s" "$t/ours.s" | head -300 > "$out/$(basename "$f").diff"; fi
+done
+
+hdiutil verify -quiet "$dmg" || no "hdiutil verify"
+at=$t/dmg; hdiutil attach -quiet -nobrowse -readonly -mountpoint "$at" "$dmg" || { no "the disk image can't be opened"; exit 1; }
+app=$at/macOS\ Boot\ Test.app
+codesign --verify --deep --strict --verbose=2 "$app" 2>&1 | tail -3 | tee -a "$out/result.txt"; codesign --verify --deep --strict "$app" || no "codesign --verify"
+codesign -d --entitlements - "$app/Contents/Helpers/uvm-boot-test" 2>&1 | grep -q com.apple.security.hypervisor && say "the entitlement is there" || no "the entitlement is missing"
+cp -R "$app" "$t/signed.app" && bash "$at/sign.sh" - "$t/signed.app" 2>&1 | tail -1 | tee -a "$out/result.txt" || no "sign.sh"
+tool=$app/Contents/Helpers
+"$tool/uvm-boot-test" plan > "$out/plan.txt" 2>&1 || no "uvm-boot-test plan"
+"$tool/uvm-boot-test" probe > "$out/probe.txt" 2>&1; grep -q 0xfae9400f "$out/probe.txt" && say "the hypervisor answers as it does for our Mac builds" || no "probe"
+"$tool/uvm-draw" metal > "$out/draw.txt" 2>&1; say "uvm-draw metal: $(grep -c ': right' "$out/draw.txt") right, $(grep -c ': WRONG' "$out/draw.txt") wrong"
+"$tool/hostfs" > /dev/null 2>&1; [ $? -lt 126 ] || no "hostfs doesn't start"
+for p in uvm-window uvm-where hello; do "$tool/$p" --ready > "$out/$p.txt" 2>&1 & pid=$!; sleep 3; kill $pid 2> /dev/null; wait $pid 2> /dev/null; grep -q dyld "$out/$p.txt" && no "$p doesn't start: $(head -3 "$out/$p.txt")"; done
+"$app/Contents/MacOS/BootTest" --picture "$out/window.png" > "$out/window.txt" 2>&1 & pid=$!; for _ in $(seq 20); do kill -0 $pid 2> /dev/null || break; sleep 1; done; kill $pid 2> /dev/null
+[ -s "$out/window.png" ] && say "the window opens" || no "the window: $(head -5 "$out/window.txt")"
+hdiutil detach -quiet "$at"
+[ $bad = 0 ] && say "all right" || say "not all right"
+exit $bad
