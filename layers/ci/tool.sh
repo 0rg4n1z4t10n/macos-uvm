@@ -22,7 +22,7 @@ fi
   fi
   if [ "$tool" = java ]; then
     [ -d "${RUNNER_TEMP:-/tmp}/zig" ] || pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang
-    "$here/tools/layer-stubs.sh" java "${RUNNER_TEMP:-/tmp}/zig/ziglang/zig" --have "$here/base/24H241-libraries.txt"
+    ARCH=${arch/arm64/aarch64} "$here/tools/layer-stubs.sh" java "${RUNNER_TEMP:-/tmp}/zig/ziglang/zig" --have "$here/base/24H241-libraries.txt"
   fi
   [ "$tool" = macports ] && { command -v 7z > /dev/null || sudo apt-get install -qq p7zip-full > /dev/null; "$here/macports/files.sh"; }
   case $tool in firefox|chrome|zed|vscode)

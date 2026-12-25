@@ -1,2 +1,2 @@
 lock:
-analyze: homebrew java ruby cocoapods node python go
+analyze: ruby java go python
