@@ -1,22 +1,6 @@
 import AppKit
 import SwiftUI
 
-/* What the window shows and starts, from Resources/window.json, so that a change of it needs no new build of this program. */
-struct Contents: Decodable {
-    struct Fact: Decodable { let name, text: String }
-    struct Action: Decodable { let label: String; let run: [String]?; let menu: [Action]? }
-    let text, report_name, folder: String
-    let facts: [Fact]
-    let buttons: [Action]
-    let copy_output_of: [String]
-    let whole: [String: String]
-
-    static let shown: Contents = {
-        let file = Bundle.main.url(forResource: "window", withExtension: "json")!
-        return try! JSONDecoder().decode(Contents.self, from: Data(contentsOf: file))
-    }()
-}
-
 final class Runner: ObservableObject {
     @Published var text = ""
     @Published var running = false
@@ -35,7 +19,7 @@ final class Runner: ObservableObject {
         text = ""
         last = arguments.first ?? ""
         running = true
-        let copy = Contents.shown.copy_output_of.contains(arguments.first ?? "") ? copyFile(arguments.last! + ".txt") : nil
+        let copy = ["check", "report", "open"].contains(arguments.first) ? copyFile(arguments.last! + ".txt") : nil
         pipe.fileHandleForReading.readabilityHandler = { h in
             let d = h.availableData
             if d.isEmpty { h.readabilityHandler = nil; return }
@@ -49,7 +33,7 @@ final class Runner: ObservableObject {
 
     private func copyFile(_ name: String) -> FileHandle? {
         guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
-        let dir = caches.appendingPathComponent(Contents.shown.folder)
+        let dir = caches.appendingPathComponent("macos-uvm-boot-test")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let file = dir.appendingPathComponent(name)
         FileManager.default.createFile(atPath: file.path, contents: nil)
@@ -60,34 +44,45 @@ final class Runner: ObservableObject {
 
     func saveWhole() {
         guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return }
-        let more = Contents.shown.whole[last].flatMap { try? String(contentsOf: caches.appendingPathComponent(Contents.shown.folder).appendingPathComponent($0), encoding: .utf8) } ?? ""
+        let whole = caches.appendingPathComponent("macos-uvm-boot-test/check-whole.txt")
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = Contents.shown.report_name
+        panel.nameFieldStringValue = "macos-boot-test-report.txt"
         guard panel.runModal() == .OK, let to = panel.url else { return }
+        let more = last == "check" ? (try? String(contentsOf: whole, encoding: .utf8)) ?? "" : ""
         try? (text + more).write(to: to, atomically: true, encoding: .utf8)
     }
 }
 
 struct ContentView: View {
     @StateObject private var runner = Runner()
-    private let shown = Contents.shown
+
+    private let facts = [
+        ("Downloads", "@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Safari and Calculator download 2.5 GB more, once. Nothing is uploaded."),
+        ("Disk", "@DISK@ in ~/Library/Caches/macos-uvm-boot-test, and @SAFARI@ more with Safari or Calculator, which need 20 GB free while their disks are made. Remove Files deletes it."),
+        ("Permissions", "None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac but a copy of its Calculator. It opens captive.apple.com and www.apple.com, and the pages you visit in a browser there, through this Mac's connection."),
+        ("Load", "Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download, about 5 for Test Drawing. An app opened in the VM ends when you quit it, when you press Stop, or by itself after 20 minutes."),
+        ("Report", "Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."),
+    ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(shown.text)
+            Text("Starts macOS in a small virtual machine. Test Drawing tries several settings of its graphics card and says which of them draw. Time Starts times each stage up to the first command answered inside it. Open in the VM shows an app of the virtual machine in windows of this Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser or Safari. If no window opens within a minute, it says so and stops.")
             Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 4) {
-                ForEach(shown.facts, id: \.name) { f in
-                    GridRow { Text(f.name).bold(); Text(f.text) }
+                ForEach(facts, id: \.0) { f in
+                    GridRow { Text(f.0).bold(); Text(f.1) }
                 }
             }
             HStack {
-                ForEach(shown.buttons, id: \.label) { b in
-                    if let menu = b.menu {
-                        Menu(b.label) { ForEach(menu, id: \.label) { m in Button(m.label) { runner.start(m.run ?? []) } } }.fixedSize()
-                    } else {
-                        Button(b.label) { runner.start(b.run ?? []) }.keyboardShortcut(b.label == shown.buttons.first?.label ? .defaultAction : nil)
-                    }
-                }.disabled(runner.running)
+                Button("Test Drawing") { runner.start(["check"]) }
+                    .keyboardShortcut(.defaultAction).disabled(runner.running)
+                Button("Time Starts") { runner.start(["report"]) }.disabled(runner.running)
+                Menu("Open in the VM") {
+                    Button("Terminal") { runner.start(["open", "terminal"]) }
+                    Button("Calculator (with Safari's files)") { runner.start(["open", "calculator"]) }
+                    Button("Disk Utility") { runner.start(["open", "disk-utility"]) }
+                    Button("Web Browser") { runner.start(["open", "web-browser"]) }
+                    Button("Safari (2.5 GB more)") { runner.start(["open", "safari"]) }
+                }.fixedSize().disabled(runner.running)
                 Button("Stop") { runner.stop() }.disabled(!runner.running)
                 if runner.running { ProgressView().controlSize(.small) }
                 Spacer()
