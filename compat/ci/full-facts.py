@@ -4,7 +4,7 @@ parts, and of the files in it by folder. Prints names and sizes only; nothing is
 
 The update's payloads (AssetData/payloadv2/payload.NNN) are pbzx around Apple's archive format: "YAA1" or "AA01", the header's size, then fields of
 a three-letter key, a type and a value; the contents follow the header."""
-import collections, concurrent.futures, importlib.util, json, lzma, os, re, struct, sys, time, zipfile, io
+import collections, concurrent.futures, json, lzma, multiprocessing, os, re, struct, sys, time, zipfile, io
 
 here = os.path.dirname(os.path.abspath(__file__))
 text = open(os.path.join(here, "base-from-zip.py")).read()
@@ -127,7 +127,7 @@ names = sorted((i.filename for i in z.infolist() if re.search(r"payloadv2/payloa
 packed = sum(z.getinfo(n).file_size for n in names)
 print("%d payloads, %s" % (len(names), mb(packed)), flush=True)
 sizes, kinds, keys, pieces, spans, big = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter(), [], []
-with concurrent.futures.ProcessPoolExecutor(os.cpu_count() + 1) as pool:
+with concurrent.futures.ProcessPoolExecutor(os.cpu_count() + 1, multiprocessing.get_context("fork")) as pool:
     for name, s, k, first, last, b, ks, ps in pool.map(payload, names):
         sizes.update(s); kinds.update(k); keys.update(ks); pieces.update(ps); big += b
         spans.append((name.rsplit(".", 1)[1], z.getinfo(name).file_size, sum(s.values()), first, last, s))
