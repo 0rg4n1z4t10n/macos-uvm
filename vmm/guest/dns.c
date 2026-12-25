@@ -703,7 +703,10 @@ static void attempt(struct query *q)
             prepare_fd(q->udp);
     }
     size_t len = dns_build_query(msg, q->id, q->name, q->type, q->class);
-    if (q->udp < 0 || sendto(q->udp, msg, len, 0, (const struct sockaddr *)&s->addr, s->len) < 0) {
+    int failed = q->udp < 0 || sendto(q->udp, msg, len, 0, (const struct sockaddr *)&s->addr, s->len) < 0;
+    if (verbose)
+        say("query %u, try %d: %s", q->id, q->attempt, failed ? strerror(errno) : "sent");
+    if (failed) {
         /* The interface may not have its address yet. */
         if (wait > SEND_FAILED_MS)
             wait = SEND_FAILED_MS;
@@ -811,6 +814,8 @@ static void read_udp(struct query *q)
         ssize_t n = recvfrom(q->udp, msg, sizeof msg, 0, (struct sockaddr *)&from, &flen);
         if (n < 0)
             return;
+        if (verbose)
+            say("query %u: %ld bytes for %u", q->id, (long)n, n < 2 ? 0 : get16(msg));
         for (int i = 0; i < nservers; i++) {
             if (same_address(&from, &servers[i].addr)) {
                 if (dns_is_response(msg, (size_t)n, q->id, q->name, q->type, q->class))
