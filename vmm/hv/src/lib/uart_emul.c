@@ -36,6 +36,7 @@
 #include <strings.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include <poll.h>
 #include <pthread.h>
 #include <termios.h>
 #include <assert.h>
@@ -184,7 +185,16 @@ ttywrite(struct ttyfd *tf, unsigned char wb)
 	 * fd 0 only works when stdin is a terminal (a pipe or FIFO is not). */
 	int fd = tf->fd == STDIN_FILENO ? STDOUT_FILENO : tf->fd;
 
-	(void)write(fd, &wb, 1);
+	while (write(fd, &wb, 1) < 0) {
+		/*
+		 * In a terminal stdout is the same open file as stdin, so it doesn't block either: wait for a slow one.
+		 * A pseudo-terminal of our own may have nobody who reads it.
+		 */
+		struct pollfd p = { .fd = fd, .events = POLLOUT };
+
+		if (errno != EINTR && (errno != EAGAIN || fd != STDOUT_FILENO || (poll(&p, 1, -1) < 0 && errno != EINTR)))
+			break;
+	}
 }
 
 static void
