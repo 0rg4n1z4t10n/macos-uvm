@@ -26,6 +26,8 @@ ours() {
 }
 
 line volume uvm
+# For writable.c in ../guest: room in the volume that takes none in the file.
+line free 8192
 if [ "${1:-}" = recovery ]; then
   line tree "$root" / all
   line drop /System/Library/dyld

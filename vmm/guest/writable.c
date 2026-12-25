@@ -1,0 +1,154 @@
+/* uvm-init writable FOLDER...: makes each folder if it isn't there, and sees to it that files can be made in it.
+ *
+ * The system disk is mounted read-only, since nearly no VM writes to it, and a start is quicker so. A VM's disk is its own, though,
+ * with free space on it (hostfs.c): so the first folder that needs it makes the disk writable, and it stays so until the VM ends.
+ * Where that can't be, as on a layer that several VMs share, a small volume in memory goes over the folder, through which what is
+ * already there still shows. */
+#include "uvm.h"
+
+#include <errno.h>
+#include <fcntl.h>
+#include <limits.h>
+#include <spawn.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mount.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+extern char **environ;
+
+/* HFS+'s arguments to mount(2) that change nothing but the flags, as mount_hfs(8) has them for "mount -u" */
+static bool update(const char *device, const char *place)
+{
+	enum { AS_IT_IS = -1 };
+	struct {
+		const char *device;
+		uid_t uid;
+		gid_t gid;
+		mode_t mask;
+		uint32_t encoding;
+		struct timezone zone;
+		int flags, journal_buffer, journal_flags, journal_disable;
+	} args = {.device = device, .uid = (uid_t)AS_IT_IS, .gid = (gid_t)AS_IT_IS, .mask = (mode_t)AS_IT_IS, .encoding = (uint32_t)AS_IT_IS, .flags = AS_IT_IS};
+
+	return mount("hfs", place, MNT_UPDATE | MNT_NOATIME, &args) == 0;
+}
+
+static bool check(const char *raw)
+{
+	posix_spawn_file_actions_t files;
+	const char *argv[] = {"/sbin/fsck_hfs", "-p", raw, NULL};
+	int status = -1;
+	pid_t pid;
+
+	posix_spawn_file_actions_init(&files);
+	posix_spawn_file_actions_addopen(&files, 1, "/dev/null", O_WRONLY, 0);
+	posix_spawn_file_actions_addopen(&files, 2, "/dev/null", O_WRONLY, 0);
+	int e = posix_spawn(&pid, argv[0], &files, NULL, (char **)(uintptr_t)argv, environ);
+	posix_spawn_file_actions_destroy(&files);
+	if (e)
+		return false;
+	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
+		;
+	return status == 0;
+}
+
+static bool make_writable(const struct statfs *fs)
+{
+	char device[64], raw[64], *name;
+	struct stat st;
+
+	/* The kernel calls the disk that it started from "root_device". */
+	if (strcmp(fs->f_fstypename, "hfs") || stat(fs->f_mntonname, &st) || (name = devname(st.st_dev, S_IFBLK)) == NULL)
+		return false;
+	snprintf(device, sizeof device, "/dev/%s", name);
+	snprintf(raw, sizeof raw, "/dev/r%s", name);
+	/* A VM that was stopped hard after it had written leaves its disk marked as in use. */
+	return update(device, fs->f_mntonname) || (check(raw) && update(device, fs->f_mntonname));
+}
+
+/* Through a volume mounted with MNT_UNION the names below show that it doesn't have itself. */
+static bool cover(const char *path)
+{
+	uint64_t args[8] = {(64 << 20) / (uint64_t)getpagesize(), 100000};
+
+	return mount("tmpfs", path, MNT_UNION, args) == 0;
+}
+
+static int make_folders(char *path)
+{
+	struct stat st;
+
+	for (char *p = path + 1;; p++) {
+		char was = *p;
+
+		if (was != '/' && was != '\0')
+			continue;
+		*p = '\0';
+		int e = mkdir(path, 0755) == 0 || errno == EEXIST || errno == EISDIR ? 0 : errno;
+		if (e && stat(path, &st) == 0 && S_ISDIR(st.st_mode))
+			e = 0;
+		*p = was;
+		if (e || was == '\0')
+			return e ? e : stat(path, &st) ? errno : S_ISDIR(st.st_mode) ? 0 : ENOTDIR;
+	}
+}
+
+/* The deepest folder of PATH that is there */
+static void deepest(const char *path, char *there, size_t size)
+{
+	struct stat st;
+
+	snprintf(there, size, "%s", path);
+	while (stat(there, &st) || !S_ISDIR(st.st_mode)) {
+		char *slash = strrchr(there, '/');
+
+		slash[slash == there] = '\0';
+	}
+}
+
+static int writable(const char *folder)
+{
+	char path[PATH_MAX], there[PATH_MAX];
+	struct statfs fs;
+	bool covered = false;
+
+	if (folder[0] != '/' || strlen(folder) >= sizeof path)
+		return EINVAL;
+	snprintf(path, sizeof path, "%s", folder);
+	for (;;) {
+		int e = make_folders(path);
+
+		if (e == 0 && access(path, W_OK) == 0)
+			return 0;
+		e = e ? e : errno;
+		deepest(path, there, sizeof there);
+		if (e != EROFS || covered || statfs(there, &fs))
+			return e;
+		if (!(fs.f_flags & MNT_RDONLY) || !make_writable(&fs)) {
+			if (!strcmp(there, "/") || !cover(there))
+				return EROFS;
+			covered = true;
+		}
+	}
+}
+
+int writable_main(int argc, char **argv)
+{
+	int bad = 0;
+
+	for (int i = 1; i < argc; i++) {
+		int e = writable(argv[i]);
+
+		if (e) {
+			fprintf(stderr, "%s: %s\n", argv[i], strerror(e));
+			bad = 1;
+		}
+	}
+	return bad;
+}

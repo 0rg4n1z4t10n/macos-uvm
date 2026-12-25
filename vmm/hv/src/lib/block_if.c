@@ -45,6 +45,7 @@
 
 #include <xhyve/xhyve.h>
 #include <xhyve/block_if.h>
+#include <xhyve/block_cow.h>
 #include <xhyve/block_map.h>
 #include <xhyve/dtrace.h>
 
@@ -99,6 +100,7 @@ struct blockif_ctxt {
 	char			ident[16];
 	int			bc_fd;
 	struct block_map	*bc_map;	/* the disk is a map of host files */
+	struct block_cow	*bc_cow;	/* writes go to another file */
 #ifdef HAVE_OCAML_QCOW
 	mirage_block_handle	bc_mbh;
 #endif
@@ -169,7 +171,9 @@ block_preadv(struct blockif_ctxt *bc, const struct iovec *iov, int iovcnt,
 	if (HYPERKIT_BLOCK_PREADV_ENABLED())
 		HYPERKIT_BLOCK_PREADV(offset, iovec_len(iov, iovcnt));
 
-	if (bc->bc_map != NULL)
+	if (bc->bc_cow != NULL)
+		ret = block_cow_preadv(bc->bc_cow, iov, iovcnt, offset);
+	else if (bc->bc_map != NULL)
 		ret = block_map_preadv(bc->bc_map, iov, iovcnt, offset);
 	else if (bc->bc_fd >= 0)
 		ret = _preadv(bc->bc_fd, iov, iovcnt, offset);
@@ -195,7 +199,9 @@ block_pwritev(struct blockif_ctxt *bc, const struct iovec *iov, int iovcnt,
 	if (HYPERKIT_BLOCK_PWRITEV_ENABLED())
 		HYPERKIT_BLOCK_PWRITEV(offset, iovec_len(iov, iovcnt));
 
-	if (bc->bc_fd >= 0)
+	if (bc->bc_cow != NULL)
+		ret = block_cow_pwritev(bc->bc_cow, iov, iovcnt, offset);
+	else if (bc->bc_fd >= 0)
 		ret = _pwritev(bc->bc_fd, iov, iovcnt, offset);
 
 #ifdef HAVE_OCAML_QCOW
@@ -290,6 +296,8 @@ out:
 static int
 block_flush(struct blockif_ctxt *bc)
 {
+	if (bc->bc_cow != NULL)
+		return (block_cow_flush(bc->bc_cow));
 	if (bc->bc_map != NULL)
 		return (0);
 	if (bc->bc_fd >= 0) {
@@ -314,6 +322,8 @@ block_flush(struct blockif_ctxt *bc)
 static int
 block_close(struct blockif_ctxt *bc)
 {
+	if (bc->bc_cow != NULL)
+		block_cow_close(bc->bc_cow);
 	if (bc->bc_map != NULL)
 		block_map_close(bc->bc_map);
 	if (bc->bc_fd >= 0)
@@ -571,6 +581,18 @@ blockif_thr(void *arg)
 	return (NULL);
 }
 
+static ssize_t
+read_map(void *map, const struct iovec *iov, int iovcnt, off_t offset)
+{
+	return (block_map_preadv(map, iov, iovcnt, offset));
+}
+
+static ssize_t
+read_file(void *fd, const struct iovec *iov, int iovcnt, off_t offset)
+{
+	return (_preadv((int)(intptr_t)fd, iov, iovcnt, offset));
+}
+
 struct blockif_ctxt *
 blockif_open(const char *optstr, const char *ident, int ro)
 {
@@ -586,6 +608,8 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	void *delete_zero_buf;
 	struct block_map *map = NULL;
 	int bad_map;
+	struct block_cow *cow = NULL;
+	char *writes = NULL;
 	int nocache, sync, candelete, geom, ssopt, pssopt;
 	mirage_block_handle mbh;
 	int use_mirage = 0;
@@ -619,6 +643,8 @@ blockif_open(const char *optstr, const char *ident, int ro)
 			sync = 1;
 		else if (!strcmp(cp, "ro"))
 			ro = 1;
+		else if (!strncmp(cp, "writes=", 7))
+			writes = cp + 7;
 #ifdef HAVE_OCAML_QCOW
 		else if (!strcmp(cp, "format=qcow"))
 			use_mirage = 1;
@@ -668,7 +694,7 @@ blockif_open(const char *optstr, const char *ident, int ro)
 #endif
 	} else {
 		/* Before the lock, so that several VMs can share a map. */
-		if (block_map_is(nopt))
+		if (block_map_is(nopt) || writes != NULL)
 			ro = 1;
 		fd = open(nopt, (ro ? O_RDONLY : O_RDWR) | extra);
 		if ((fd < 0) && !ro) {
@@ -797,6 +823,16 @@ blockif_open(const char *optstr, const char *ident, int ro)
 		psectoff = 0;
 	}
 
+	if (writes != NULL) {
+		cow = map != NULL ? block_cow_open(writes, fd, size, read_map, map) : block_cow_open(writes, fd, size, read_file, (void *)(intptr_t)fd);
+		if (cow == NULL) {
+			fprintf(stderr, "%s: %s\r\n", writes, strerror(errno));
+			goto err;
+		}
+		ro = 0;
+		candelete = 0;
+	}
+
 	bc = calloc(1, sizeof(struct blockif_ctxt));
 	if (bc == NULL) {
 		perror("calloc");
@@ -807,6 +843,7 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	snprintf(bc->ident, sizeof(bc->ident), "blk:%s", ident);
 	bc->bc_fd = fd;
 	bc->bc_map = map;
+	bc->bc_cow = cow;
 #ifdef HAVE_OCAML_QCOW
 	bc->bc_mbh = mbh;
 #endif
@@ -838,6 +875,8 @@ blockif_open(const char *optstr, const char *ident, int ro)
 
 	return (bc);
 err:
+	if (cow != NULL)
+		block_cow_close(cow);
 	if (map != NULL)
 		block_map_close(map);
 	if (fd >= 0)

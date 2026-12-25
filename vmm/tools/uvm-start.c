@@ -308,7 +308,7 @@ main(int argc, char **argv)
 	args[n++] = "-m"; args[n++] = (char *)env_or("MEM", "4G");
 	args[n++] = "-s"; args[n++] = "0:0,hostbridge";
 	static char diskarg[1400];
-	snprintf(diskarg, sizeof(diskarg), "3,%s,%s", env_or("DISKDEV", "virtio-blk"), disk);
+	snprintf(diskarg, sizeof(diskarg), "3,%s,%s,writes=disk.writes", env_or("DISKDEV", "virtio-blk"), disk);
 	args[n++] = "-s"; args[n++] = diskarg;
 	if (net != NULL && *net != '\0') {
 		args[n++] = "-s"; args[n++] = "6,virtio-net";

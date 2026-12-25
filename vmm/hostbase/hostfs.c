@@ -10,6 +10,7 @@
  *
  * SPEC is a list of lines with fields separated by tabs; a later line replaces what an earlier one made:
  *   volume NAME
+ *   free MEGABYTES                    empty space, for a guest that makes the volume writable
  *   tree HOST_FOLDER GUEST_FOLDER [all]  everything below, on the same volume, that everyone may read,
  *                                     or with "all" that we may
  *   file HOST_FILE GUEST_FILE [MODE]  owned by root
@@ -67,6 +68,7 @@ struct item {
 static char volume[256] = "uvm";
 static struct item *root;
 static bool all_root;
+static uint32_t free_blocks;
 static bool changed_cache;      /* an image with changed code of Apple's says so, in /usr/local/uvm/changed and in what's printed */
 static uint64_t skipped_private, skipped_names, nfiles, nfolders, nlinks;
 
@@ -565,7 +567,9 @@ static void read_spec(const char *path)
 		mode_t mode = (mode_t)strtoul(field[3] ? field[3] : !strcmp(what, "dir") && b ? b : "0", NULL, 8);
 		if (!a || ((!strcmp(what, "tree") || !strcmp(what, "cache") || !strcmp(what, "file") || !strcmp(what, "link")) && !b))
 			die("%s:%d: a field is missing", path, number);
-		if (!strcmp(what, "volume"))
+		if (!strcmp(what, "free"))
+			free_blocks = (uint32_t)(strtoul(a, NULL, 10) % (1u << 20)) * (1048576 / BLOCK);
+		else if (!strcmp(what, "volume"))
 			snprintf(volume, sizeof volume, "%s", a);
 		else if (!strcmp(what, "tree") || !strcmp(what, "cache")) {
 			if (stat(a, &st) < 0 || !S_ISDIR(st.st_mode))
@@ -919,6 +923,12 @@ static bool append(uint8_t *node, uint32_t node_size, size_t *at, const struct b
 	return true;
 }
 
+/* A new folder needs no more than a few of these, and the first change of the volume then doesn't have to make the catalog longer. */
+static uint32_t spare_nodes(void)
+{
+	return free_blocks ? 512 : 0;
+}
+
 static void header_node(struct tree *t, uint32_t total, unsigned max_key, uint32_t attributes)
 {
 	uint8_t *n = t->nodes;
@@ -943,7 +953,7 @@ static void header_node(struct tree *t, uint32_t total, unsigned max_key, uint32
 	zeros(&b, 128);
 	append(n, t->node_size, &at, &b);
 	size_t bytes = t->node_size - at - 8;
-	if (t->used > bytes * 8)
+	if (total > bytes * 8)
 		die("too many files for one volume");
 	for (size_t i = 0; i < bytes; i++)
 		be(&map, t->used >= 8 * (i + 1) ? 0xff : t->used > 8 * i ? 0xff00 >> (t->used - 8 * i) & 0xff : 0, 1);
@@ -999,7 +1009,7 @@ static struct tree catalog(void)
 		below = start;
 	}
 	t.top = t.used - 1;
-	header_node(&t, t.used, 516, 6);
+	header_node(&t, t.used + spare_nodes(), 516, 6);
 	free(first);
 	free(above);
 	free(b.p);
@@ -1190,11 +1200,12 @@ static void make_disk(void)
 	struct tree cat = catalog(), ext = {.node_size = BLOCK};
 	new_node(&ext, 1, 0, 0);
 	header_node(&ext, 1, 10, 2);
-	uint32_t cat_at = used, cat_blocks = cat.used * (NODE / BLOCK);
-	uint32_t ext_at = cat_at + cat_blocks, map_at = ext_at + 1, total = map_at + 1, map_blocks;
+	uint32_t cat_at = used, cat_blocks = (cat.used + spare_nodes()) * (NODE / BLOCK);
+	uint32_t ext_at = cat_at + cat_blocks, map_at = ext_at + 1, total = map_at + 1, map_blocks, taken;
 	do
 		map_blocks = (total + 8 * BLOCK - 1) / (8 * BLOCK);
-	while (total != map_at + map_blocks + 1 && (total = map_at + map_blocks + 1));
+	while (total != map_at + map_blocks + free_blocks + 1 && (total = map_at + map_blocks + free_blocks + 1));
+	taken = map_at + map_blocks;
 
 	be16(&vh, 0x482b);
 	be16(&vh, 4);
@@ -1207,8 +1218,8 @@ static void make_disk(void)
 	be32(&vh, nfolders);
 	be32(&vh, BLOCK);
 	be32(&vh, total);
-	be32(&vh, 0);
-	be32(&vh, 0);
+	be32(&vh, free_blocks);
+	be32(&vh, free_blocks ? taken : 0);
 	be32(&vh, BLOCK);
 	be32(&vh, BLOCK);
 	be32(&vh, id);
@@ -1225,9 +1236,9 @@ static void make_disk(void)
 	put(volume_at + (uint64_t)cat_at * BLOCK, cat.nodes, (size_t)cat.used * NODE);
 	put(volume_at + (uint64_t)ext_at * BLOCK, ext.nodes, BLOCK);
 	bits = need(calloc(map_blocks, BLOCK));
-	memset(bits, 0xff, total / 8);
-	if (total % 8)
-		bits[total / 8] = (uint8_t)(0xff00 >> total % 8);
+	for (uint32_t n = 0; n < total; n++)
+		if (n < taken || n == total - 1)
+			bits[n / 8] |= (uint8_t)(0x80 >> n % 8);
 	put(volume_at + (uint64_t)map_at * BLOCK, bits, (size_t)map_blocks * BLOCK);
 	put(volume_at + 1024, vh.p, vh.len);
 	put(volume_at + (uint64_t)total * BLOCK - 1024, vh.p, vh.len);

@@ -135,6 +135,35 @@ def cache(rnd, pages=700, lookup=False):
     return bytes(data) + blob
 
 
+def fsck(path, volume):
+    with open(path, "wb") as f:
+        f.write(volume)
+    if not shutil.which("fsck.hfsplus"):
+        return False
+    check = subprocess.run(["fsck.hfsplus", "-n", "-f", "-d", path], capture_output=True, text=True)
+    assert check.returncode == 0 and "appears to be OK" in check.stdout, check.stdout + check.stderr
+    return True
+
+
+def written(work, volume):
+    """Linux can write to HFS+, too: folders in the top one, and more files than the volume had."""
+    os.mkdir(work + "/mnt")
+    mount = ["sudo", "-n", "mount", "-t", "hfsplus", "-o", "loop", work + "/volume", work + "/mnt"]
+    if sys.platform != "linux" or subprocess.run(mount, capture_output=True).returncode:
+        return ""
+    script = """set -e; export LC_ALL=C; cd "$1"; mkdir src src/deep usr/local; echo x > src/deep/f; for i in $(seq 9000); do echo $i > "usr/local/file $i"; done
+      dd if=/dev/zero of=src/big bs=1M count=100 status=none; rm usr/bin/tool; cat usr/local/file* | md5sum"""
+    try:
+        said = subprocess.check_output(["sudo", "-n", "sh", "-c", script, "sh", work + "/mnt"], text=True)
+    finally:
+        subprocess.check_call(["sudo", "-n", "umount", work + "/mnt"])
+    want = hashlib.md5(b"".join(b"%d\n" % i for i in sorted(range(1, 9001), key=lambda i: "file %d" % i))).hexdigest()
+    assert said.split()[0] == want, said
+    with open(work + "/volume", "rb") as f:
+        fsck(work + "/after", f.read())
+    return ", written to by Linux"
+
+
 def main(hostfs):
     work = tempfile.mkdtemp()
     src, rnd = os.path.join(work, "src"), random.Random(1)
@@ -210,12 +239,19 @@ def main(hostfs):
     assert got["/dev"][0] == stat.S_IFDIR | 0o555 and stat.S_ISLNK(got["/usr/link"][0])
     make("/usr/bin/tool", b"changed")
     assert subprocess.run([hostfs, "copy", work + "/map", work + "/late"], stderr=subprocess.DEVNULL).returncode
-    if shutil.which("fsck.hfsplus"):
-        with open(work + "/volume", "wb") as f:
-            f.write(volume.v)
-        check = subprocess.run(["fsck.hfsplus", "-n", "-f", "-d", work + "/volume"], capture_output=True, text=True)
-        assert check.returncode == 0 and "appears to be OK" in check.stdout, check.stdout + check.stderr
-    print("hostfs: %d files, folders and links as expected%s" % (len(got), ", fsck_hfs agrees" if shutil.which("fsck.hfsplus") else ""))
+    agrees = fsck(work + "/volume", volume.v)
+    print("hostfs: %d files, folders and links as expected%s" % (len(got), ", fsck_hfs agrees" if agrees else ""))
+    make("/usr/bin/tool", expect["/sbin/launchd"], 0o4755)
+    with open(work + "/spec", "a") as f:
+        f.write("free\t300\n")
+    subprocess.check_call([hostfs, "map", work + "/spec", work + "/map"], stdout=subprocess.DEVNULL)
+    subprocess.check_call([hostfs, "image", work + "/spec", work + "/image"], stdout=subprocess.DEVNULL)
+    assert open(work + "/image", "rb").read() == flat(work + "/map") and os.stat(work + "/image").st_blocks * 512 < 100 << 20
+    roomy = Volume(open(work + "/image", "rb").read())
+    assert {path: (mode, data) for path, mode, data in roomy.tree()} == got
+    assert struct.unpack_from(">I", roomy.v, 1024 + 48)[0] == 300 * 256
+    fsck(work + "/volume", roomy.v)
+    print("hostfs: with free space" + written(work, roomy))
     shutil.rmtree(work)
 
 
