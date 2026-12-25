@@ -1,7 +1,7 @@
 name: Older kernels on Linux
 
 # Builds the Darwin kernels of older macOS versions from Apple's public source and starts them in our VMM with KVM (vmm/kernel/linux/old/README.md).
-# run 13
+# run 14
 
 on:
   workflow_dispatch:
@@ -26,11 +26,14 @@ jobs:
       max-parallel: 4
       matrix:
         include:
-          - {version: '14', models: '906ea', try: 1}
-          - {version: '14', models: '906ea', try: 2}
-          - {version: '14', models: '906ea', try: 3}
-          - {version: '14', models: '906ea', try: 4}
-    name: ${{ matrix.version }}-${{ matrix.try }}
+          - {version: '10.9', models: '306a9'}
+          - {version: '10.13', models: '306a9 906ea'}
+          - {version: '10.15', models: '306a9 906ea'}
+          - {version: '11', models: '906ea'}
+          - {version: '12', models: '906ea'}
+          - {version: '13', models: '906ea'}
+          - {version: '14', models: '906ea'}
+    name: ${{ matrix.version }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -91,12 +94,27 @@ jobs:
         run: |
           set -o pipefail
           export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core"
-          k=$RUNNER_TEMP/kernel/kept
-          cat /sys/devices/system/clocksource/clocksource0/current_clocksource
-          export RAW=0 MEM=4096 WHOLE_LOG=1
-          for smp in 4 1; do echo "#### $smp"; SMP=$smp vmm/kernel/linux/boot/vmm-try.sh "$k" "$k/init" debug=8; done
-          echo "#### later"; UVM_VMM_CLOCK_LATER=1 vmm/kernel/linux/boot/vmm-try.sh "$k" "$k/init" debug=8
-          unset WHOLE_LOG
-          for i in 1 2 3 4 5 6; do vmm/kernel/linux/boot/vmm-try.sh "$k" "$k/init" debug=8 | grep "to the end"; done
-          sudo dmesg | grep -i tsc || true
+          status=0
+          vmm/kernel/linux/old/test.sh "$RUNNER_TEMP/kernel/kept" "" | tee "$RUNNER_TEMP/kernel/kept/penryn.log" || status=1
+          for model in ${{ matrix.models }}; do
+            echo "== model $model"
+            vmm/kernel/linux/old/test.sh "$RUNNER_TEMP/kernel/kept" $model | tee "$RUNNER_TEMP/kernel/kept/$model.log" || status=1
+          done
+          exit $status
 
+      - name: What the start leaves the processor for
+        run: |
+          sudo mount -o remount,mode=755 /sys/kernel/debug
+          export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" RAW=1 SMP=4 MEM=4096 UVM_VMM_CPU_MODEL=306a9
+          k=$RUNNER_TEMP/kernel/kept/packed
+          case ${{ matrix.version }} in 10.*) ;; *) export RAW=0 COLLECTION=200 UVM_VMM_CPU_MODEL=906ea; k=$RUNNER_TEMP/kernel/kept ;; esac
+          sudo -E vmm/kernel/linux/boot/bench.py compare --init "$RUNNER_TEMP/kernel/kept/init" --rounds 10 --args "serial=3 rd=md0 debug=8" now="$k" \
+            ipi="$k,UVM_VMM_FAST_IPI=1" timer="$k,UVM_VMM_FAST_IPI=1,UVM_VMM_LAZY_TIMER=1" keepsyms="$k,UVM_VMM_FAST_IPI=1,UVM_VMM_LAZY_TIMER=1,keepsyms=1"
+
+      - name: Names for the addresses where it ended
+        if: failure()
+        run: |
+          grep -h "ended at" "$RUNNER_TEMP"/kernel/kept/*.log | sort | uniq -c | sort -rn | head -5 | while read -r _ _ _ _ _ list; do
+            echo "== $list"
+            llvm-symbolizer-18 -p -s --obj="$RUNNER_TEMP/kernel/kept/kernel.dSYM/Contents/Resources/DWARF/kernel" $list | grep .
+          done
