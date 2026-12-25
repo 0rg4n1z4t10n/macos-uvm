@@ -9,6 +9,8 @@
 
 struct fuse_server;
 
+#define FUSE_SETTLE_NAME ".uvm-settle"
+
 struct fuse_options {
 	bool readonly;
 	bool trace;		/* each request on stderr */
@@ -16,7 +18,8 @@ struct fuse_options {
 	unsigned cache_ms;	/* how long the guest may go without asking again */
 	/* Called when a guest introduces itself that keeps names and contents without ever checking them, as macOS does. */
 	void (*never_looks)(void *arg, uint64_t top_inode);
-	/* Called when such a guest asks for the file system's size (statfs), which its agent does before it runs a command. */
+	/* Called when the guest asks for the file system's size (statfs) after it looked for the name FUSE_SETTLE_NAME in the folder,
+	 * which our agent does before it runs a command. A lookup itself must not wait: it locks the folder in the guest. */
 	void (*settle)(void *arg);
 	void *arg;
 };

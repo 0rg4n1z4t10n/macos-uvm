@@ -336,6 +336,7 @@ struct fuse_server {
 	bool adopt;		/* new files must be given to that user */
 	mode_t umask;
 	bool auto_inval;
+	bool to_settle;		/* with the next statfs */
 	unsigned most_handles;
 
 	/* Held while a path is used; for writing when the guest itself moves something, so that no path changes under a request. */
@@ -1017,6 +1018,11 @@ do_lookup(struct request *r)
 	struct at at;
 	int e;
 
+	if (r->node == r->fs->root && r->fs->opt.settle != NULL && r->arg_len == sizeof(FUSE_SETTLE_NAME) &&
+	    memcmp(name, FUSE_SETTLE_NAME, sizeof(FUSE_SETTLE_NAME)) == 0) {
+		__atomic_store_n(&r->fs->to_settle, true, __ATOMIC_SEQ_CST);
+		return (ENOENT);
+	}
 	if ((r->arg_len == 2 && strcmp(name, ".") == 0) || (r->arg_len == 3 && strcmp(name, "..") == 0))
 		return (lookup_dots(r, name[1] == '.'));
 	if ((e = next_name(r, at.name)) != 0 || (e = open_dir(r->fs, r->node, &at)) != 0)
@@ -1526,7 +1532,7 @@ do_statfs(struct request *r)
 	struct statvfs s;
 	struct statfs_out *o;
 
-	if (!r->fs->auto_inval && r->fs->opt.settle != NULL)
+	if (__atomic_exchange_n(&r->fs->to_settle, false, __ATOMIC_SEQ_CST))
 		r->fs->opt.settle(r->fs->opt.arg);
 	if (fstatvfs(r->fs->top, &s) != 0)
 		return (errno);
