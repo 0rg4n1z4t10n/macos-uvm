@@ -77,6 +77,7 @@ as() {
       fips) env+="UVM_VMM_SELF_TESTS=0"$'\n' ;;
       nobox) env+="UVM_VMM_SANDBOX=0"$'\n' ;;
       blocks|large) env+="UVM_VMM_MEM=$part"$'\n' ;;
+      made) env+="UVM_VMM_MEM_LIST=$PWD/blocks.list"$'\n' ;;
       own) env+="UVM_VMM_READY_HOW=own"$'\n' ;;
       whole) env+="UVM_VMM_READY_HOW=read"$'\n' ;;
       touched) rest=+$1+; rest=${rest/+touched+/+}; rest=${rest#+}; env+="UVM_VMM_TOUCHED=$PWD/touched-${rest%+}.txt"$'\n' ;;

@@ -55,6 +55,8 @@ void uvm_kvm_memory(void *object, size_t size);
  * macOS enters a whole one into the guest's tables at one exit, where plain memory takes an exit for each 4 KB. With "blocks"
  * they lie 1 MB off in the guest's memory, so that it takes 512 small entries for one; with "large" it takes one large entry.
  * That memory is wired on the host: for hosts that are VMs themselves, where an exit costs 0.1 ms.
+ * UVM_VMM_MEM_LIST=FILE: a start uses the same blocks each time. If FILE isn't there, their guest addresses are written to it as they
+ * are made. If it is, two threads make them ahead of the guest, in that order, but for the first 128 MB: loaders write there.
  */
 static struct ram {
 	uint8_t *object;
@@ -65,6 +67,10 @@ static struct ram {
 static int nrams;
 static atomic_bool running;
 static atomic_uint made, plain;
+static FILE *listing;
+static uint64_t *ahead;
+static size_t nahead;
+static atomic_size_t next_ahead;
 static enum { MEM_PLAIN, MEM_BLOCKS, MEM_LARGE } kind;
 
 int
@@ -77,6 +83,45 @@ vmm_mem_init(void)
 	else if (mem != NULL && strcmp(mem, "large") == 0)
 		kind = MEM_LARGE;
 	return (0);
+}
+
+static void *
+make_ahead(void *unused)
+{
+	size_t i;
+
+	(void)unused;
+	while ((i = atomic_fetch_add(&next_ahead, 1)) < nahead)
+		vmm_mem_use(ahead[i], 1, true);
+	return NULL;
+}
+
+static void
+start_ahead(void)
+{
+	const char *name = getenv("UVM_VMM_MEM_LIST");
+	pthread_t t;
+	FILE *f;
+	char line[32];
+
+	if (name == NULL)
+		return;
+	if ((f = fopen(name, "r")) == NULL) {
+		if ((listing = fopen(name, "w")) == NULL)
+			perror(name);
+		else
+			setvbuf(listing, NULL, _IOLBF, 0);
+		return;
+	}
+	if ((ahead = calloc(4096, sizeof(*ahead))) == NULL)
+		xhyve_abort("no memory\n");
+	while (nahead < 4096 && fgets(line, sizeof(line), f) != NULL)
+		if ((ahead[nahead] = strtoull(line, NULL, 16)) >= 128 << 20)
+			nahead++;
+	fclose(f);
+	for (int i = 0; i < 2; i++)
+		if (pthread_create(&t, NULL, make_ahead, NULL) == 0)
+			pthread_detach(t);
 }
 
 #ifndef __linux__
@@ -122,6 +167,8 @@ use_block(struct ram *r, size_t n)
 	pthread_mutex_lock(&locks[n % 16]);
 	if (!atomic_load(&r->made[n])) {
 		make_block(r, n);
+		if (listing != NULL)
+			fprintf(listing, "%llx\n", (unsigned long long)(r->gpa + r->first + n * LARGE_PAGE));
 		atomic_store(&r->made[n], 1);
 	}
 	pthread_mutex_unlock(&locks[n % 16]);
@@ -135,8 +182,8 @@ vmm_mem_use(uint64_t gpa, size_t len, bool guest)
 #ifndef __linux__
 	if (nrams == 0 || len == 0 || (!guest && (len > 32 * LARGE_PAGE || !atomic_load(&running))))
 		return;
-	if (guest)
-		atomic_store(&running, true);
+	if (guest && !atomic_exchange(&running, true))
+		start_ahead();
 	for (int i = 0; i < nrams; i++) {
 		struct ram *r = &rams[i];
 		uint64_t from = r->gpa + r->first, to = from + r->blocks * LARGE_PAGE;

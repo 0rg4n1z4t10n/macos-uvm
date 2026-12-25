@@ -3,6 +3,7 @@
 #include <pthread.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <Hypervisor/hv.h>
 #include <mach/mach_vm.h>
@@ -15,6 +16,7 @@
 #include "../src/lib/vmm/vmm_mem.c"
 
 #define MB (1ull << 20)
+#define LIST "/tmp/test_blocks.list"
 
 static struct { uint64_t gpa, size; const uint8_t *hva; } maps[64];
 static atomic_int nmaps, taken, left = 1000;
@@ -63,7 +65,12 @@ main(int argc, char **argv)
 	bool large = getenv("UVM_VMM_MEM") != NULL;
 	uint64_t shift = large ? 0 : MB;
 	pthread_t t[4];
+	uint64_t top = (4ull << 30) + shift, wanted[] = { top + 6 * MB, 6 * MB, top, top + 2 * MB };
+	bool listed = getenv("LISTED") != NULL;
 
+	setenv("UVM_VMM_MEM_LIST", LIST, 1);
+	if (!listed)
+		unlink(LIST);
 	if (!large)
 		setenv("UVM_VMM_MEM", "blocks", 1);
 	vmm_mem_init();
@@ -76,6 +83,18 @@ main(int argc, char **argv)
 	vmm_mem_use(5 * MB, 4 * MB, false);
 	CHECK(taken == 0);
 
+	if (listed) {
+		/* the blocks of the start before come by themselves after the guest's first use of memory */
+		vmm_mem_use(1ull << 40, 1, true);
+		while (atomic_load(&taken) < 3 || atomic_load(&nmaps) < before + 3)
+			usleep(1000);
+		usleep(20000);
+		CHECK(atomic_load(&nmaps) == before + 3);
+		for (int i = 0; i < 4; i++)
+			CHECK(atomic_load(i == 1 ? &rams[0].made[2] : &rams[1].made[(wanted[i] - top) / (2 * MB)]) == (i != 1));
+		unlink(LIST);
+		return 0;
+	}
 	/* the guest's first use, then a device's */
 	vmm_mem_use(shift + 6 * MB + 5, 1, true);
 	CHECK(taken == 1 && maps[before].gpa == shift + 6 * MB && maps[before].size == 2 * MB && maps[before].hva == low + maps[before].gpa);
@@ -110,6 +129,21 @@ main(int argc, char **argv)
 	CHECK(sum == 32 * MB);
 	CHECK(vmm_mem_file(0, low, 4096, -1, 0) != 0);
 	if (!large) {
+		FILE *f = fopen(LIST, "r");
+		unsigned long long first;
+		CHECK(f != NULL && fscanf(f, "%llx", &first) == 1 && first == shift + 6 * MB);
+		fclose(f);
+		CHECK((f = fopen(LIST, "w")) != NULL);
+		for (int i = 0; i < 4; i++)
+			fprintf(f, "%llx\n", (unsigned long long)wanted[i]);
+		fclose(f);
+		if (fork() == 0) {
+			setenv("LISTED", "1", 1);
+			unsetenv("UVM_VMM_MEM");
+			execv(argv[0], argv);
+		}
+		int status;
+		CHECK(wait(&status) > 0 && status == 0);
 		setenv("UVM_VMM_MEM", "large", 1);
 		execv(argv[0], argv);
 	}
