@@ -173,7 +173,13 @@ hsocket(const char *name)
 
 	CHECK(fd >= 0);
 	snprintf(un.sun_path, sizeof(un.sun_path), "%s/%s", dir, name);
-	CHECK(connect(fd, (struct sockaddr *)&un, sizeof(un)) == 0);
+	/* Linux waits while the listener's queue is full, macOS refuses. */
+	for (int i = 0; connect(fd, (struct sockaddr *)&un, sizeof(un)) != 0; i++) {
+		CHECK(errno == ECONNREFUSED && i < 5000);
+		close(fd);
+		CHECK((fd = socket(AF_UNIX, SOCK_STREAM, 0)) >= 0);
+		usleep(1000);
+	}
 	setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
 	setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
 	return (fd);
