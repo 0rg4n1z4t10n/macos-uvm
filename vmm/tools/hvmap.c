@@ -70,7 +70,27 @@ static void *several(void *arg)
 	return NULL;
 }
 
-int main(void)
+/* A mapping that no longer is the whole block can't become one large entry. */
+static void parts(void)
+{
+	uint64_t at = next;
+
+	if (map("one block, lined up", block(2 * MB), 0, 2 * MB, ALL) != HV_SUCCESS)
+		return;
+	printf("its last 4 KB not executable: 0x%x\n", (unsigned)hv_vm_protect(at + 2 * MB - 4096, 4096, HV_MEMORY_READ | HV_MEMORY_WRITE));
+	printf("and executable again: 0x%x\n", (unsigned)hv_vm_protect(at + 2 * MB - 4096, 4096, ALL));
+	printf("its first 4 KB not executable: 0x%x\n", (unsigned)hv_vm_protect(at, 4096, HV_MEMORY_READ | HV_MEMORY_WRITE));
+	printf("its first half read only: 0x%x\n", (unsigned)hv_vm_protect(at, MB, HV_MEMORY_READ));
+	printf("without its last 4 KB: 0x%x\n", (unsigned)hv_vm_unmap(at + 2 * MB - 4096, 4096));
+	printf("without its first half: 0x%x\n", (unsigned)hv_vm_unmap(at, MB));
+	printf("without the rest: 0x%x\n", (unsigned)hv_vm_unmap(at + MB, MB - 4096));
+	at = next;
+	if (map("four blocks in one call", block(8 * MB), 0, 8 * MB, ALL) == HV_SUCCESS)
+		for (int i = 0; i < 4; i++)
+			printf("4 KB of number %d not executable: 0x%x\n", i, (unsigned)hv_vm_protect(at + (uint64_t)i * 2 * MB + 2 * MB - 4096, 4096, HV_MEMORY_READ | HV_MEMORY_WRITE));
+}
+
+int main(int argc, char **argv)
 {
 	pthread_t t[4];
 	uint8_t *p, *q, *plain = mmap(NULL, 32 * MB, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
@@ -82,6 +102,11 @@ int main(void)
 
 	setvbuf(stdout, NULL, _IOLBF, 0);
 	printf("hv_vm_create 0x%x\n", (unsigned)hv_vm_create(HV_VM_DEFAULT));
+	if (argc > 1 && strcmp(argv[1], "parts") == 0) {
+		parts();
+		printf("hv_vm_destroy 0x%x\n", (unsigned)hv_vm_destroy());
+		return 0;
+	}
 	map("plain, 32 MB", plain, 0, 32 * MB, ALL);
 	map("one block, lined up", block(2 * MB), 0, 2 * MB, ALL);
 	map("one block, 1 MB off", block(2 * MB), MB, 2 * MB, ALL);
