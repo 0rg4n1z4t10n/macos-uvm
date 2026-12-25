@@ -6,7 +6,7 @@ import json, pathlib, plistlib, re, subprocess, sys, time
 
 ctl, vm, jobs, start, app = sys.argv[1], sys.argv[2], pathlib.Path(sys.argv[3]), sys.argv[4].split(","), sys.argv[5:]
 LOG = "/private/var/log/com.apple.xpc.launchd/launchd.log"
-LOOKUP = re.compile(r"failed lookup: name = ([^,]+), requestor = ([^,\[]+)")
+LOOKUP = re.compile(r"(?:failed|denied) lookup: name = ([^,]+),.*?requestor = ([^,\[]+)")
 
 
 def guest(command, timeout=30):
