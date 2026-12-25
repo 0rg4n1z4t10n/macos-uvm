@@ -220,6 +220,47 @@ dt_defaults(struct dt *t, size_t node, const char *list)
 	exit(1);
 }
 
+/*
+ * UVM_VMM_SECURE=1 gives the guest the stock kernel's checks: every change of ours that weakens one is left out, whatever the switch
+ * for that change says. A new change of that kind goes through weakens(). Boot arguments that turn checks off are dropped from the line.
+ */
+static bool
+secure(void)
+{
+	const char *v = getenv("UVM_VMM_SECURE");
+	return v != NULL && strcmp(v, "1") == 0;
+}
+
+static bool
+weakens(const char *name)
+{
+	const char *v = getenv(name);
+	return v != NULL && *v == '1' && !secure();
+}
+
+static char *
+stock_checks(const char *cmdline)
+{
+	static const char *const off[] = {"amfi", "-amfi", "cs_enforcement_disable", "cs_debug", "-no_compat_check"};
+	char *out = calloc(1, strlen(cmdline) + 1), *copy = strdup(cmdline), *word, *rest = copy;
+
+	while ((word = strsep(&rest, " ")) != NULL) {
+		bool drop = *word == '\0';
+		for (size_t i = 0; i < sizeof(off) / sizeof(off[0]) && !drop; i++)
+			drop = strncmp(word, off[i], strlen(off[i])) == 0;
+		if (drop) {
+			if (*word != '\0')
+				fprintf(stderr, "kcboot: %s left out for UVM_VMM_SECURE=1\n", word);
+			continue;
+		}
+		if (*out != '\0')
+			strcat(out, " ");
+		strcat(out, word);
+	}
+	free(copy);
+	return out;
+}
+
 int
 kcboot_init(char *kc, char *uuid, char *cmdline)
 {
@@ -228,6 +269,8 @@ kcboot_init(char *kc, char *uuid, char *cmdline)
 	config.kc = kc;
 	config.uuid = uuid;
 	config.cmdline = cmdline ? cmdline : "";
+	if (secure())
+		config.cmdline = stock_checks(config.cmdline);
 	return 0;
 }
 
@@ -633,7 +676,7 @@ static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
 	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
-	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET"};
+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
 	size_t size = 0;
@@ -1179,7 +1222,7 @@ kcboot(void)
 		skip_zeroing(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_FRESH_TABLES") != NULL && *getenv("UVM_VMM_FRESH_TABLES") == '1')
 		skip_zeroing_tables(kc, (size_t)st.st_size);
-	if (getenv("UVM_VMM_KEEP_KLD") != NULL && *getenv("UVM_VMM_KEEP_KLD") == '1')
+	if (weakens("UVM_VMM_KEEP_KLD"))
 		keep_bootstrap(kc);
 	if (getenv("UVM_VMM_FRESH_PANIC") != NULL && *getenv("UVM_VMM_FRESH_PANIC") == '1')
 		skip_zeroing_panic(kc, (size_t)st.st_size);
@@ -1393,7 +1436,8 @@ prepared:
 	ba->FSBFrequency = FSB_FREQUENCY;
 	ba->pciConfigSpaceBaseAddress = 0xe0000000;
 	ba->pciConfigSpaceEndBusNumber = 255;
-	ba->csrActiveConfig = 0xfef;
+	/* UVM_VMM_CSR: System Integrity Protection's flags; 0xfef turns it off, so that a changed system volume and our process 1 run. */
+	ba->csrActiveConfig = secure() ? 0 : getenv("UVM_VMM_CSR") != NULL ? (uint32_t)strtoul(getenv("UVM_VMM_CSR"), NULL, 0) : 0xfef;
 	ba->Video.v_display = 2;
 	ba->KC_hdrs_vaddr = mh_vm;
 

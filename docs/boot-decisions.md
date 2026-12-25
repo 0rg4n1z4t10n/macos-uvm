@@ -655,7 +655,7 @@ All of this is inside the VM. Nothing changes on the Mac that runs it. "Saves" i
 
 | # | What is off or changed | Entry | Saves | What is no longer protected | Switch back by itself |
 |---|---|---|---|---|---|
-| S1 | System Integrity Protection: `csr-active-config` is 0xFEF, which turns off every part of it | 1 | nothing by itself; without it changed system files aren't expected to work | a program that runs as root can change system files, look into any process, set any NVRAM value and trace the kernel; kernel extensions without Apple's approval are allowed | **no switch yet**: the value is fixed in `kcboot.c`. On the firmware path `OC_FLAGS="--csr 0"` for `vm-up.sh`, not tried |
+| S1 | System Integrity Protection: `csr-active-config` is 0xFEF, which turns off every part of it | 1 | nothing by itself; without it changed system files aren't expected to work | a program that runs as root can change system files, look into any process, set any NVRAM value and trace the kernel; kernel extensions without Apple's approval are allowed | `UVM_VMM_CSR=0` (1a01e55, not tried on a Mac yet). On the firmware path `OC_FLAGS="--csr 0"` for `vm-up.sh`, not tried |
 | S2 | The system disk has no seal. Recovery comes without one, and HFS+ can't have one | 1, 30 | 0.37 s for HFS+ | macOS doesn't notice a changed system file when it reads it | none. An image from a registry is checked as a whole when it's fetched |
 | S3 | The kernel isn't checked before it starts: the VMM loads it and changes it in memory | 12, and 14, 22, 23, 28, 29, 42, 46, 47 | 8 to 15 s for the direct boot | nobody checks Apple's signature on the kernel file at a start. Whoever can write that file on the Mac decides what runs in the VM | each change has its switch in its entry; the signature check has **no switch yet**. The firmware path doesn't check it either |
 | S4 | The kernel always starts at the same address (`kslide` 0) | 12 | not measured | attacks on the kernel don't have to guess where it lies | **no switch yet** |
@@ -666,9 +666,12 @@ All of this is inside the VM. Nothing changes on the Mac that runs it. "Saves" i
 | S9 | A byte of the system libraries is changed, so that name lookups don't load libnetwork | 38 | 1.2 s to the first web answer | a VPN that is set to start for certain names doesn't, so that traffic would go out without it | `LIBNETWORK=1` when the image is made |
 | S10 | Apple's services don't run, `amfid`, `trustd`, `securityd` and `tccd` among them | 4 | 3 to 5 s | nobody checks developers' certificates or asks for privacy permissions. The kernel refuses programs signed by a developer, but ran one without any signature and one whose content had been changed (`150.log` on 51576788335-live) | `uvm.launchd=1` or `kill -USR1 1`, with the services in the image (`KEEP`, `vmm/guest/README.md`) |
 | S11 | Programs can lock more memory than Apple allows, for the first seconds | 29 | 0.5 s or more | one program can take memory from all others in that time | `UVM_VMM_PAGES_LATER=` and `UVM_VMM_PAGES_PRIORITY=` |
+| S12 | The code that the kernel uses only at its start stays in memory, 320 KB | 46 | part of that entry's 0.5 s | a little more kernel code for an attack to use | `UVM_VMM_KEEP_KLD=` |
 
-**Still on:** the kernel's own code signing check. A program signed to insist on its signature was killed after one word in it was changed, in each start of `206.log` (51684846461-live). Apple's drivers for code signing, the sandbox, quarantine and Endpoint
-Security stay in the kernel (`vmm/kernel/sets/product.txt`). Each VM gets a new random seed at each start.
+**Still on:** the kernel's own code signing check. A program signed to insist on its signature was killed after one word in it was changed, in each start of `206.log` (51684846461-live). Apple's drivers for code signing, the sandbox, quarantine, system policy
+and Endpoint Security stay in the kernel (`vmm/kernel/sets/product.txt`). Each VM gets a new random seed at each start. The wall between the VM and the Mac is the same with and without all this.
+
+**Not in the table, because they weaken nothing:** no zeroing of memory that is zero already (22, 46), no symbol table (42), the shorter driver list (23, 42) and the kernel kept for the next start (45), whose file is named by the settings it was made with, `UVM_VMM_SECURE` included.
 
 ### Who needs which
 
@@ -686,10 +689,19 @@ A release should be checked once on a normal Mac, or in a VM with all of it on, 
 
 ### All at once
 
-`UVM_VMM_SECURE=1` is to switch everything back in one step. **It isn't in the code yet** (25 December, 02:15 UTC). What it can't do from the VMM alone:
+`UVM_VMM_SECURE=1` for `direct-boot.sh`, `uvm-start` or the VMM itself (`secure()` and `weakens()` in `kcboot.c`, 1a01e55, 25 Dec 01:44). It's a first version: **no macOS has started with it yet**, and what it costs isn't measured.
 
-- S2, S6, S7, S9 and the services of S10 are part of the disk image, so they need an image made with other settings.
-- A start with SIP on, with a random kernel address or with a checked kernel has never been tried. Our process 1 and the changed library cache may not run then.
+| It switches back | It doesn't yet |
+|---|---|
+| S1: SIP on, all of it | S3: the check of Apple's signature on the kernel |
+| S5: `NETKEY` is ignored. Nothing in the base can name the network card then, so the VM has **no network** | S4: the random kernel address |
+| S12 | S11: the limit for locked memory |
+| boot arguments that turn checks off (`amfi…`, `-amfi…`, `cs_enforcement_disable`, `cs_debug`, `-no_compat_check`) are dropped; none is a default today | S8: a disk with the signature in two parts still starts with the check off |
+| | S2, S6, S7, S9 and S10 are part of the disk image. They need one made with other settings: `CACHE_HASHES=all LIBNETWORK=1` for the HFS+ disk; an APFS disk with `RESIGN=0` for Apple's own signature and `PID1=` for Apple's launchd |
+
+- With SIP on it isn't known whether our base starts at all, as its system files are changed and process 1 is ours.
+- A VM folder that was made from an APFS image with `NETKEY` keeps its changed kernel file. Make the folder again for a secure start.
+- A new change that weakens a check has to go through `weakens()`, so that this one setting keeps covering it, and gets a row in the table above.
 
 ### Not off, but possible now
 
