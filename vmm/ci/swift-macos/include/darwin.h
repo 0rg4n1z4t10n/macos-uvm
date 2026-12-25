@@ -47,7 +47,6 @@
 #include <sys/utsname.h>
 #include <sys/wait.h>
 #include <sys/xattr.h>
-#include <sysdir.h>
 #include <removefile.h>
 #include <termios.h>
 #include <time.h>

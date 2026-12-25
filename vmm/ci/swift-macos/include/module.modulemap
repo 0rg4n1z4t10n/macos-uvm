@@ -2,7 +2,7 @@ module Darwin [system] {
   header "darwin.h"
   export *
   explicit module uuid { header "uuid/uuid.h" export * }
-  explicit module os_lock { header "os/lock.h" export * }
+  explicit module sysdir { header "sysdir.h" export * }
 }
 module os [system] {
   header "os/lock.h"
