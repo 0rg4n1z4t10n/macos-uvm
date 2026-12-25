@@ -322,6 +322,8 @@ static void key_call(cpu_t *c) {
     uint64_t f = reg(c, 0);
     if (!n_keys[f & 7]++) printf("stage first_key_call_%llu %.2f\n", f & 7, now_ms() - process_start_ms);
     if (f == 0xc1000001) for (unsigned i = 1; i <= 4; i++) set_reg(c, i, 0);
+    /* The key of arm64e programs. XNU takes 0 for "don't sign", and then the first signed pointer of the library cache ends the program. */
+    if (f == 0xc1000001) set_reg(c, 3, mix(keys[0]) | 1);
     if (f == 0xc1000003) set_b_keys(c, reg(c, 1));
     if (f < 0xc1000000 || f > 0xc1000006 || f == 0xc1000002 || f == 0xc1000006) {
         printf("note unknown key call %#llx from %#llx\n", f, pc_of(c));
