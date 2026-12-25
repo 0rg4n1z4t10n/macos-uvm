@@ -498,12 +498,13 @@ static void keep_limit(void)
 }
 
 /* CACHE_HASHES=later in hostbase/hostfs.c. */
-static bool in_parts;
+static bool in_parts, whole;
 
 static bool signature_in_parts(void)
 {
 	uint64_t head[8] = {0};
 	int fd = open(CACHE "h", O_RDONLY);
+	whole = fd >= 0;
 	if (fd < 0 && (fd = open(CACHE, O_RDONLY)) < 0)
 		return false;
 	bool parts = pread(fd, head, sizeof head, 0) == sizeof head && head[6] == 4096;
@@ -640,7 +641,8 @@ int init_main(int argc, char **argv)
 		services[AGENT].argv[7] = layers;
 	}
 	in_parts = signature_in_parts();
-	if (in_parts && on("uvm.hold", false))
+	/* A whole macOS's signature takes long enough for commands to come before it. */
+	if (in_parts && on("uvm.hold", whole))
 		services[AGENT].argv[services[AGENT].argv[6] ? 8 : 6] = "--signature";
 	services[SHELL].enabled = on("uvm.shell", false);
 	char later[16];

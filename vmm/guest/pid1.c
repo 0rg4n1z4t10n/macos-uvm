@@ -17,6 +17,7 @@
 #define INIT "/usr/local/uvm/uvm-init"
 #define WARM "/usr/local/uvm/warm"
 #define HELPERS 3
+#define SIGNERS 3
 static int helpers = HELPERS;
 #define LAUNCHD "/sbin/launchd.apple"
 #define FORCE_CUSTOMER_CACHE 1ull
@@ -192,18 +193,32 @@ static bool sign_rest(const char *path, bool at_once)
 	return done;
 }
 
-/* SIGNED holds the time at which all files' signatures were complete, in us of the kernel's clock. */
+static bool sign_share(int which, int files, bool at_once)
+{
+	for (int i = which; i < files; i += SIGNERS)
+		if (!sign_rest(cache(i), i ? true : at_once))
+			return false;
+	return true;
+}
+
+/* SIGNED holds the time at which all files' signatures were complete, in us of the kernel's clock. Until then the kernel kills hardened
+ * programs that use a page without a hash, so several processes share the files. */
 static void sign_all(bool at_once)
 {
 	uint64_t now = 0;
 	long day[2];
 	char text[24];
-	int n = sizeof text;
-	if (!sign_rest(cache(0), at_once))
+	int n = sizeof text, files = 1, status = 0;
+	while (SYS(SYS_access, cache(files), 0, 0, 0, 0, 0) >= 0)
+		files++;
+	for (int i = 1; i < SIGNERS && i < files; i++)
+		if (fork_() == 0)
+			SYS(SYS_exit, sign_share(i, files, at_once) ? 0 : 1, 0, 0, 0, 0, 0);
+	bool all = sign_share(0, files, at_once);
+	while (SYS(SYS_wait4, -1, &status, 0, 0, 0, 0) > 0)
+		all = all && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+	if (!all)
 		return;
-	for (int i = 1; SYS(SYS_access, cache(i), 0, 0, 0, 0, 0) >= 0; i++)
-		if (!sign_rest(cache(i), true))
-			return;
 	SYS(SYS_gettimeofday, day, 0, &now, 0, 0, 0);
 	now /= 1000;
 	for (text[--n] = '\n'; n && now; now /= 10)
