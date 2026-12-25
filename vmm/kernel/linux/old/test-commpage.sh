@@ -9,11 +9,13 @@ export SECS=60 MEM=2048 UVM_VMM_CPU_MODEL=${UVM_VMM_CPU_MODEL:-306a9}
 one() { "$here/../boot/vmm-try.sh" "$work" "$work/init" "debug=8" > "$1" 2>&1; }
 # count NAME WANTED-STARTS LOG...
 count() {
-	local name=$1 wanted=$2 good panics
+	local name=$1 wanted=$2 good panics neither
 	shift 2
 	good=$(grep -la "UVM-INIT done" "$@" | wc -l) panics=$(grep -la "panic(cpu" "$@" | wc -l)
 	echo "$name: $good of $# started, $panics panicked"
-	[ "$wanted" = any ] || [ "$good" = "$wanted" ] || { failed=1; echo "FAIL  wanted $wanted"; tail -n 5 "$1"; }
+	[ "$wanted" = any ] || [ "$good" = "$wanted" ] || { failed=1; echo "FAIL  wanted $wanted"; }
+	neither=$(grep -LaE "UVM-INIT done|panic\(cpu" "$@" | head -3)
+	[ -z "$neither" ] || tail -n 8 $neither | cut -c1-200
 }
 
 for smp in 1 4; do
