@@ -207,7 +207,7 @@ FRAMEWORK NSApplication *NSApp;
 
 @interface NSColor : NSObject
 @property (class, readonly, strong) NSColor *blackColor, *clearColor, *textColor;
-@property (readonly) CGColorRef CGColor;
+@property (readonly) CGColorRef CGColor __attribute__((objc_returns_inner_pointer));
 + (NSColor *)colorWithSRGBRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:(CGFloat)a;
 - (void)setFill;
 @end
@@ -219,7 +219,7 @@ FRAMEWORK NSApplication *NSApp;
 @end
 
 @interface NSBitmapImageRep : NSObject
-@property (readonly) unsigned char *bitmapData;
+@property (readonly) unsigned char *bitmapData __attribute__((objc_returns_inner_pointer));
 - (instancetype)initWithCGImage:(CGImageRef)i;
 - (instancetype)initWithBitmapDataPlanes:(unsigned char **)p pixelsWide:(NSInteger)w pixelsHigh:(NSInteger)h bitsPerSample:(NSInteger)b samplesPerPixel:(NSInteger)s hasAlpha:(BOOL)a
                                 isPlanar:(BOOL)l colorSpaceName:(NSString *)c bytesPerRow:(NSInteger)r bitsPerPixel:(NSInteger)x;

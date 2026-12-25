@@ -262,7 +262,7 @@ FRAMEWORK NSString *const NSFileTypeDirectory;
 @property (readonly) int processIdentifier, terminationStatus;
 @property (readonly, getter=isRunning) BOOL running;
 @property (copy) void (^terminationHandler)(NSTask *);
-- (BOOL)launchAndReturnError:(NSError **)e;
+- (BOOL)launchAndReturnError:(out NSError **)e;
 - (void)waitUntilExit;
 - (void)terminate;
 @end
