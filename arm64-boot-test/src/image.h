@@ -8,6 +8,8 @@
 NSString *base_image(void);
 void use_base(NSString *path);
 uint64_t base_size(void);
+/* The kernel also trusts the programs listed in DISK.trust, if there is such a file. */
+void also_trust(NSString *disk);
 /* QEMU's virt machine. */
 machine plain_machine(int cpus);
 /* A copy of the recovery disk with PROGRAM as its first process, and a trust cache that lists it. */

@@ -64,6 +64,15 @@ int prepare_kernel(void) {
     return !ok;
 }
 
+static NSMutableArray<NSString *> *more_trust;
+
+void also_trust(NSString *disk) {
+    NSString *list = [disk stringByAppendingString:@".trust"];
+    if (access(list.fileSystemRepresentation, R_OK)) return;
+    more_trust = more_trust ?: [NSMutableArray array];
+    [more_trust addObject:list];
+}
+
 typedef struct { bool own, sleep, base, base_disk, graphics, sip; } words_given;
 
 static NSString *take_words(NSString *args, NSMutableString *tree, words_given *g) {
@@ -128,6 +137,8 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
         fprintf(stderr, "run \"fetch\" first\n");
         return -1;
     }
+    for (NSString *p in more_trust)
+        if (!(in.trustcache = trust_merge(in.trustcache, map_file(p))).data) return fprintf(stderr, "error: %s can't be read\n", p.UTF8String), -1;
     arc4random_buf(in.seed, sizeof in.seed);
     *ram = mmap(NULL, m->ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
     if (*ram == MAP_FAILED) return -1;

@@ -289,6 +289,18 @@ int fetch_base(void) {
     return store_large([path hasSuffix:@".aea"] ? @"base.dmg.aea" : @"base.dmg", path);
 }
 
+int fetch_safari(void) {
+    if (!access(in_cache(@"safari.dmg").fileSystemRepresentation, R_OK) && (!access(in_cache(@"system.dmg").fileSystemRepresentation, R_OK) ||
+                                                                             !access(in_cache(@"system.dmg.aea").fileSystemRepresentation, R_OK))) return 0;
+    NSDictionary *about, *man = open_image(nil, &about);
+    NSString *app = man[@"Cryptex1,AppOS"][@"Info"][@"Path"], *system = man[@"Cryptex1,SystemOS"][@"Info"][@"Path"];
+    if (!app || !system || store(@"safari-trustcache", man[@"Cryptex1,AppTrustCache"][@"Info"][@"Path"]) ||
+        store(@"system-trustcache", man[@"Cryptex1,SystemTrustCache"][@"Info"][@"Path"])) return -1;
+    printf("parts %s, %s\n", app.UTF8String, system.UTF8String);
+    if (![extract(app) writeToFile:in_cache(@"safari.dmg") atomically:YES]) return -1;
+    return store_large([system hasSuffix:@".aea"] ? @"system.dmg.aea" : @"system.dmg", system);
+}
+
 int fetch_all(NSString *url_text) {
     NSString *mark = [cache_dir() stringByAppendingPathComponent:@"complete.txt"];
     NSString *have = [NSString stringWithContentsOfFile:mark encoding:NSUTF8StringEncoding error:nil];
@@ -316,7 +328,7 @@ int fetch_all(NSString *url_text) {
 
 blob map_file(NSString *name) {
     blob b = {NULL, 0};
-    int fd = open([cache_dir() stringByAppendingPathComponent:name].fileSystemRepresentation, O_RDONLY);
+    int fd = open((name.isAbsolutePath ? name : in_cache(name)).fileSystemRepresentation, O_RDONLY);
     struct stat st;
     if (fd < 0 || fstat(fd, &st)) return b;
     void *p = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);

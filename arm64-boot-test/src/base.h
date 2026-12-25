@@ -4,6 +4,8 @@
 /* Fetches Apple's recovery system for virtual machines if it isn't there, and makes base.img from it: one HFS+ volume with our first
  * process, plus base-trust.raw and base-volume.txt. HELPERS holds uvm-init, uvm-net, uvm-base-key and hostfs. */
 int base_prepare(NSString *helpers);
+/* Makes two layers, libraries.img and system.img, with which a VM of this base runs Safari: /System/Cryptexes/App/System/Applications/Safari.app. */
+int safari_prepare(NSString *helpers);
 /* Closes Apple's disk images and deletes temporary files that a start ended by force has left. */
 void base_clean(void);
 /* A new folder, path at most 32 bytes, for a VM's sockets. */

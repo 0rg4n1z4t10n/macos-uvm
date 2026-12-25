@@ -114,6 +114,7 @@ again with new values, so the ten waits stay.
 | Root on our disk device (`+base-disk`), one branch of the kernel skipped | The kernel stops for any root disk that isn't a RAM disk or sealed by Apple ("rootvp not authenticated"). We turn the branch after that check into nothing, in memory. The disk itself stays read-only | Under emulation. The real Mac decides which of the two becomes the default |
 | Kernel arguments `rd=md0` only for the RAM disk, `root-matching` with the partition's UUID for the disk | With several disks the root isn't always the first one. The UUID is the volume's own | Under emulation, root was `disk1` with two layers |
 | Shown memory includes the mapped disk | The kernel compares the tree's `dram-size` with the arguments, and both with where things lie. Any other split stops it with "inconsistent DRAM size" or "total memory size" | Under emulation |
+| `hostfs` keeps Apple's mark for protected files | With `SIP=on` the kernel takes a library cache only from files with that mark. Without it a start with all protection on probably stops at the first program | From the public source, not run yet |
 
 ## Our disk and network devices
 
@@ -137,7 +138,13 @@ again with new values, so the ten waits stay.
 | Apple's ParavirtualizedGraphics framework as the graphics card | The guest's own driver speaks to it, and drawing runs on the Mac's GPU. The framework is public; two calls of it for memory mapping aren't in the documentation | The guest's driver starts, frames arrive |
 | One hidden display, and each guest window shown as a window of the Mac from its part of the picture | The window server starts without a display, but gives windows no picture then. The host's window holds the same IOSurface as the card, cropped by the layer, so no pixel is copied by us | Written. The next step takes each window's own surface |
 | A small program in the guest, `uvm-window`, tells about windows and posts mouse and keys | It runs through the agent's vsock channel like any command. Its two entitlements come with the trust cache entry | Being checked |
-| Recovery's own Web Browser first, Safari after it | Recovery holds WebKit and Web Browser.app, so a browser window needs no further download. Safari's shell is a part of 33 MB, but its library is only in the full system's library cache, 2.4 GB more. Started without it, Safari stops with "Library not loaded" | The browser: being checked. Safari: the full system's cache as a layer is the next idea, untested |
+| Recovery's own Web Browser first, Safari after it | Recovery holds WebKit and Web Browser.app, so a browser window needs no further download. Safari's shell is a part of 33 MB, but its library is only in the full system's library cache, 2.4 GB more. Started without it, Safari stops with "Library not loaded" | The browser: being checked. Safari: written, not run yet |
+| Safari's libraries as a layer, not a second base | A second base with the full system's 2.4 GB of libraries would double what each image holds and what each start maps. As a layer they cost a VM without Safari nothing | Written, not run yet |
+| The layer's volume is mounted on `/System/Library/dyld` | That is where Apple's `dyld` looks for the library cache when the boot loader names no other place. A layer says so itself, with `mount` in its `uvm-layer.json` | Its reading is tested on Linux |
+| Process 1 sets `vm.shared_region_pivot` before it becomes launchd (`libraries` in `uvm-layer.json`) | The kernel shares one library cache among all programs from the first one on. This setting of Apple's kernel makes later programs take the cache anew, and only process 1 may use it. What ran before keeps the old one. No change to the kernel | From the public source, not run yet |
+| Only the arm64e files of the cache, without `.map` and `.symbols` | The rest is for Intel programs and debuggers | Written, not run yet |
+| Safari and the full system's other WebKit files in one volume on `/System/Volumes/Preboot/Cryptexes`, with links to it in the base | The same paths as on a normal Mac, which sandbox profiles and `dyld` name. The base gets an empty folder and two links | hostfs makes both volumes as wanted, on Linux |
+| A disk's list of trusted programs lies beside it (`DISK.trust`), and `uvm-start` adds it to the kernel's | Apple signs these programs through a list, not each by itself. A VM without that disk doesn't trust them | Written, not run yet |
 
 ## Still to separate
 

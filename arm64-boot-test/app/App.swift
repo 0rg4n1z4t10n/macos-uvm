@@ -17,7 +17,7 @@ final class Runner: ObservableObject {
         p.standardError = pipe
         text = ""
         running = true
-        let copy = ["report", "browser"].contains(arguments.first) ? copyFile(arguments[0] + ".txt") : nil
+        let copy = ["report", "browser", "safari"].contains(arguments.first) ? copyFile(arguments[0] + ".txt") : nil
         pipe.fileHandleForReading.readabilityHandler = { h in
             let d = h.availableData
             if d.isEmpty { h.readabilityHandler = nil; return }
@@ -64,6 +64,7 @@ struct ContentView: View {
                 Button("Download and Run") { runner.start(["report"]) }
                     .keyboardShortcut(.defaultAction).disabled(runner.running)
                 Button("Open Web Browser in the VM") { runner.start(["browser"]) }.disabled(runner.running)
+                Button("Open Safari in the VM") { runner.start(["safari"]) }.disabled(runner.running)
                 Button("Stop") { runner.stop() }.disabled(!runner.running)
                 if runner.running { ProgressView().controlSize(.small) }
                 Spacer()

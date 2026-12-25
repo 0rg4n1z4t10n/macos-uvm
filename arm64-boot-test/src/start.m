@@ -26,7 +26,7 @@ static int usage(void) {
             "       uvm-start --stop VMDIR      power it off\n"
             "       uvm-start --make-base DIR   DIR/base.img and what belongs to it, from Apple's restore image\n"
             "IMAGE is base.img of such a folder. VMDIR keeps system-id, serial.log, vmm.err, uvm-vmm.pid and vsock/.\n"
-            "Settings: CPUS (4), MEM (4G), DISKS (PATH[:ro],...), NET=1, BOOT_ARGS (serial=0), MORE_BOOT_ARGS, SERIAL (serial.log),\n"
+            "Settings: CPUS (4), MEM (4G), DISKS (PATH[:ro],... with PATH.trust, the programs of that disk that the kernel shall trust), NET=1, BOOT_ARGS (serial=0), MORE_BOOT_ARGS, SERIAL (serial.log),\n"
             "          WINDOWS (the program in the guest that tells about its windows; each one is shown as a window of this Mac),\n"
             "          ROOT (disk, or memory to map IMAGE as a RAM disk), EVENTS_FD (one line of JSON when it starts and when it ends)\n"
             "          SECONDS (0: no limit; else the VM is powered off by force after so many)\n"
@@ -63,7 +63,9 @@ static int take_disks(const char *list) {
         size_t n = strlen(one);
         bool ro = n > 3 && !strcmp(one + n - 3, ":ro");
         if (ro) one[n - 3] = 0;
-        if (device_disk(one, ro)) return fprintf(stderr, "uvm-start: no disk %s\n", one), -1;
+        char real[PATH_MAX];
+        if (!realpath(one, real) || device_disk(one, ro)) return fprintf(stderr, "uvm-start: no disk %s\n", one), -1;
+        also_trust(@(real));
     }
     free(all);
     return 0;

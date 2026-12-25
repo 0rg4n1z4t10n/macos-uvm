@@ -44,7 +44,7 @@ void save_guest_clock_rate(uint64_t hz) {
 #endif
 
 static int usage(void) {
-    fprintf(stderr, "usage: uvm-boot-test report | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
+    fprintf(stderr, "usage: uvm-boot-test report | browser | safari | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
                     "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--check-us N] [--args \"BOOT ARGS\"]\n"
                     "                          [--process-keys] [--full-tree] [--map-disk] [--map-kernel] [--command] [--show]\n"
                     "       uvm-boot-test plan                         what each line of the report starts\n"
@@ -101,6 +101,7 @@ static const vm_command steps[] = {
 };
 /* Recovery's own browser. Its program's name isn't ours to guess. */
 #define BROWSER "export HOME=/var/root; IFS=; $(ls -d /System/Applications/Web*/Contents/MacOS/* | head -1)"
+#define SAFARI "export HOME=/var/root; exec /System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari https://www.apple.com/"
 #define TO_FILE(command) "(" command " > /private/tmp/s 2>&1; echo ended with $? >> /private/tmp/s) & "
 #define UNTIL(test) "for i in $(seq 600); do " test " && break; sleep 0.05; done; "
 static const vm_command window_steps[] = {
@@ -257,6 +258,7 @@ static int place(const char *dir, int cpus, const char *extra) {
     boot_layout l;
     NSString *args = [NSString stringWithFormat:strncmp(extra, "serial=0", 8) ? @"%s serial=3 -v wdt=-1 keepsyms=1 %s" : @"%s %s", BASE_ARGS, extra];
     bool base = make_room(&m, args.UTF8String);
+    if (strstr(extra, "+safari")) also_trust(in_cache(@"system.img"));
     if (load(&m, args.UTF8String, 3, strstr(extra, "+id") ? 0x123456789abcdef : 0, false, false, &ram, &l)) return 1;
     uint32_t nop = 0xd503201f;
     for (int i = 0; i < l.nsites; i++) memcpy(ram + (l.site_va[i] + 4 - l.virt_base), &nop, 4);
@@ -279,6 +281,7 @@ static int place(const char *dir, int cpus, const char *extra) {
             [j appendFormat:@"impdef %#llx %#x\n", l.kc_va + i * 4, w[i]];
     }
     if (strstr(extra, "+base-disk")) [j appendFormat:@"disk %@\n", in_cache(@"base.img")];
+    for (NSString *d in strstr(extra, "+safari") ? @[@"libraries.img", @"system.img"] : @[]) [j appendFormat:@"disk %@\n", in_cache(d)];
     if (base) [j appendFormat:@"memdisk %#llx %#x %@\n", l.ramdisk_pa, VOLUME_AT, in_cache(@"base.img")];
     for (int i = 0; i < 2 && strstr(extra, "+gfx"); i++)
         [j appendFormat:@"gfx%d %#llx\ngfx%d_len %#llx\ngfx%d_irq %#x\n", i, l.graphics[i].pa, i, l.graphics[i].len, i, l.graphics[i].irq];
@@ -476,22 +479,25 @@ static void try_uvm_start(void) {
     [NSFileManager.defaultManager removeItemAtPath:@(dir) error:nil];
 }
 
-/* Recovery's browser in a VM, each of its windows a window of this Mac. The VM ends with it. */
-static int browser(void) {
+/* Recovery's browser or Safari in a VM, each of its windows a window of this Mac. The VM ends with it. */
+static int browser(bool safari) {
     char dir[32], socket[64], out[4096], kind;
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
-    if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1)) return printf("stopped: the disks couldn't be made\n"), 1;
+    if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1) || (safari && safari_prepare(beside(@""))))
+        return printf("stopped: the disks couldn't be made\n"), 1;
     if (!new_folder(dir)) return 1;
     snprintf(socket, sizeof socket, "%s/vsock", dir);
     mkdir(socket, 0700);
     double t = now_ms();
     int listener = ask_listen(socket, 7071), status = 1, n;
+    NSString *disks = [layer_path(1) stringByAppendingString:@":ro"];
+    for (NSString *d in safari ? @[@"libraries.img", @"system.img"] : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
     NSTask *vm = [NSTask new];
     vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": [layer_path(1) stringByAppendingString:@":ro"], @"MORE_BOOT_ARGS": @"uvm.layers=1",
+    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": safari ? @"uvm.layers=3" : @"uvm.layers=1",
                                     @"WINDOWS": @"/Volumes/layer-1/bin/uvm-window"}];
     vm.environment = env;
     if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
@@ -501,7 +507,7 @@ static int browser(void) {
         printf("agent after %.0f ms\n", now_ms() - t);
         ask_run(socket, 3, 7070, window_steps[1].json, out, sizeof out, 40000);
         printf("window server after %.0f ms\n", now_ms() - t);
-        int fd = ask_open(socket, 3, 7070, SHELL(BROWSER));
+        int fd = ask_open(socket, 3, 7070, safari ? SHELL(SAFARI) : SHELL(BROWSER));
         while (fd >= 0 && (n = ask_next(fd, &kind, out, sizeof out)) >= 0) {
             printf("%s%s", kind == ASK_EXIT ? "the browser ended: " : "", out);
             if (kind == ASK_EXIT) { status = 0; break; }
@@ -600,13 +606,15 @@ int main(int argc, char **argv) {
         NSString *cmd = @(argv[1]);
 #ifdef __arm64__
         if ([cmd isEqual:@"report"]) return report();
-        if ([cmd isEqual:@"browser"]) return browser();
+        if ([cmd isEqual:@"browser"]) return browser(false);
+        if ([cmd isEqual:@"safari"]) return browser(true);
         if ([cmd isEqual:@"plan"]) return plan();
         if ([cmd isEqual:@"probe"]) { alarm(20); return probe_run(); }
         if ([cmd isEqual:@"boot"]) return boot(argc - 1, argv + 1);
 #endif
         if ([cmd isEqual:@"fetch"]) return fetch_all(argc > 2 ? @(argv[2]) : nil) ? 1 : 0;
         if ([cmd isEqual:@"prepare-base"] && argc > 2) return base_prepare(@(argv[2])) ? 1 : 0;
+        if ([cmd isEqual:@"prepare-safari"] && argc > 2) return safari_prepare(@(argv[2])) ? 1 : 0;
         if ([cmd isEqual:@"fetch-base"]) return fetch_base() ? 1 : 0;
         if ([cmd isEqual:@"fetch-part"] && argc > 3) return fetch_part(@(argv[2]), @(argv[3])) ? 1 : 0;
         if ([cmd isEqual:@"list"]) return fetch_list() ? 1 : 0;

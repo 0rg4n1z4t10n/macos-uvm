@@ -28,6 +28,8 @@ jobs:
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_aes test/test_aes.c src/aes.c && /tmp/test_aes
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_own test/test_own.c src/own.c -lcrypto && /tmp/test_own
           guest/get.sh && make -s -C build/guest/vmm/guest build/agent-linux
+          clang -g -D_GNU_SOURCE '-DLAYERS="/tmp/uvm-test-layers/notes"' -fsanitize=address,undefined -Wall -Wextra -Ibuild/guest/vmm/guest -o /tmp/test_layers test/test_layers.c build/guest/vmm/guest/{layers,json}.c -lm
+          ASAN_OPTIONS=detect_leaks=0 /tmp/test_layers
           clang -g -D_GNU_SOURCE -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_ask test/test_ask.c src/ask.c
           sudo ASAN_OPTIONS=detect_leaks=0 /tmp/test_ask "$PWD/build/guest/vmm/guest/build/agent-linux agent"
           for v in plain asan tsan; do pci/test/run.sh $v & p+=($!); done; for i in "${p[@]}"; do wait "$i"; done
