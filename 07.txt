@@ -1,0 +1,165 @@
+a8483e0 What recovery's own library cache holds of Safari
+scripts/probe/install-qemu.sh: line 11: auth[@]: unbound variable
+MacPorts: https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-15-Sequoia.pkg
+--->  Computing dependencies for qemu
+--->  Scanning binaries for linking errors
+--->  No broken files found.
+--->  No broken ports found.
+QEMU emulator version 11.2.0
+[QEMU ready at 2363 s]
+[built at 2372 s]
+image version 27.3.1 build 26C91, 333 MB downloaded
+== stored sizes
+022-22616-092.dmg.aea method=0 stored=1308622848 size=1308622848 parts= BaseSystem
+141-78526-093.dmg method=8 stored=33372814 size=52428800 parts= Cryptex1,AppOS
+141-78556-092.dmg method=8 stored=324473441 size=383778843 parts= RestoreRamDisk
+Firmware/022-22616-092.dmg.aea.root_hash method=8 stored=69 size=229 parts= BaseSystemVolume
+Firmware/022-22616-092.dmg.aea.trustcache method=8 stored=24368 size=26759 parts= Ap,BaseSystemTrustCache
+Firmware/141-78526-093.dmg.trustcache method=8 stored=1993 size=2135 parts= Cryptex1,AppTrustCache
+kernelcache.release.vma2 method=8 stored=23293292 size=23325952 parts= KernelCache RestoreKernelCache
+== look
+-- cache
+/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/JavaScriptCore
+/System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore
+/System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy
+/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit
+831
+-- apps
+./usr/bin/safarimcp
+./System/Library/Preferences/ProtectedCloudStorage/Identities/com.apple.SafariShared.CloudTabs.plist
+./System/Library/Preferences/ProtectedCloudStorage/Identities/com.apple.SafariShared.History.plist
+./System/Library/Preferences/ProtectedCloudStorage/Identities/com.apple.pcs.safari.plist
+./System/Library/Preferences/ProtectedCloudStorage/Identities/com.apple.SafariShared.Bookmarks.plist
+./System/Library/PrivateFrameworks/DiskImages.framework/Versions/A/Resources/agent-defaults/safari.plist
+./System/Cryptexes/App/System/Applications/Safari.app
+./System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari
+./System/Cryptexes/App/System/Applications/Safari.app/Contents/PlugIns/SafariQuickLookPreview.appex
+./System/Cryptexes/App/System/Applications/Safari.app/Contents/Resources/Safari.sdef
+./System/Cryptexes/App/System/Applications/Safari.app/Contents/Resources/com.apple.Safari.manifest
+./System/Cryptexes/App/System/Applications/Safari.app/Contents/Extensions/SafariWidgetExtension.appex
+./System/Cryptexes/App/System/Applications/Safari.app/Contents/XPCServices/com.apple.Safari.SandboxBroker.xpc
+./System/Cryptexes/OS/System/Library/PrivateFrameworks/SafariPlatformSupport.framework
+./System/Cryptexes/OS/System/Library/PrivateFrameworks/Safari.framework
+total 0
+drwxr-xr-x  3 runner  staff   96 Dec 18 23:37 .
+drwxr-xr-x  4 runner  staff  128 Dec 18 23:37 ..
+drwxr-xr-x  3 runner  staff   96 Dec 18 23:37 Versions
+
+System/Cryptexes/OS/System/Library/PrivateFrameworks/Safari.framework/Versions:
+total 0
+drwxr-xr-x  3 runner  staff  96 Dec 18 23:37 .
+drwxr-xr-x  3 runner  staff  96 Dec 18 23:37 ..
+drwxr-xr-x  3 runner  staff  96 Dec 18 23:37 A
+
+System/Cryptexes/OS/System/Library/PrivateFrameworks/Safari.framework/Versions/A:
+total 0
+drwxr-xr-x   3 runner  staff    96 Dec 18 23:37 .
+drwxr-xr-x   3 runner  staff    96 Dec 18 23:37 ..
+drwxr-xr-x  47 runner  staff  1504 Dec 18 23:37 Resources
+
+System/Cryptexes/OS/System/Library/PrivateFrameworks/Safari.framework/Versions/A/Resources:
+total 0
+drwxr-xr-x  47 runner  staff  1504 Dec 18 23:37 .
+drwxr-xr-x   3 runner  staff    96 Dec 18 23:37 ..
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 ar.lproj
+drwxr-xr-x  77 runner  staff  2464 Dec 18 23:37 Base.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 ca.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 cs.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 da.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 de.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 el.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 en_AU.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 en_CA.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 en_GB.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 en_IN.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 en_PH.lproj
+drwxr-xr-x  12 runner  staff   384 Dec 18 23:37 en.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 es_419.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 es_US.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 es.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 fi.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 fr_CA.lproj
+drwxr-xr-x  84 runner  staff  2688 Dec 18 23:37 fr.lproj
+ls: stdout: Undefined error: 0
+System/Cryptexes/OS:
+System
+usr
+
+System/Cryptexes/OS/System/Library:
+Frameworks
+PrivateFrameworks
+./Install macOS 27 Golden Gate.app
+./System/Library/CoreServices/VoiceOver.app
+./System/Library/CoreServices/loginwindowLite.app
+./System/Library/CoreServices/RecoveryOS Agent.app
+./System/Library/CoreServices/Language Chooser.app
+./System/Library/CoreServices/Captive Network Assistant.app
+./System/Library/CoreServices/NetAuthAgent.app
+./System/Library/CoreServices/MenuBarAgent.app
+./System/Library/CoreServices/DiskImageMounter.app
+./System/Library/CoreServices/Installer Progress.app
+./System/Library/CoreServices/Keychain Circle Notification.app
+./System/Library/CoreServices/AuthorizationPromptService.app
+./System/Library/CoreServices/PowerChime.app
+./System/Library/CoreServices/TextInputSwitcher.app
+./System/Library/CoreServices/WiFiAgent.app
+./System/Library/CoreServices/KeyboardAccessAgent.app
+./System/Library/CoreServices/Dwell Control.app
+./System/Library/PrivateFrameworks/AppSSO.framework/Support/AppSSOAgent.app
+./System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Support/BackgroundTaskManagementAgent.app
+./System/Library/PrivateFrameworks/PlatformSSO.framework/Support/PlatformSSOUIAgent.app
+./System/Library/PrivateFrameworks/EAP8021X.framework/Support/eaptlstrust.app
+./System/Library/Input Methods/VietnameseIM.app
+./System/Library/Input Methods/KoreanIM.app
+./System/Library/Input Methods/AinuIM.app
+./System/Library/Input Methods/SCIM.app
+./System/Library/Input Methods/JapaneseIM-KanaTyping.app
+./System/Library/Input Methods/Assistive Control.app
+./System/Library/Input Methods/JapaneseIM-RomajiTyping.app
+./System/Library/Input Methods/TCIM.app
+./System/Installation/CDIS/macOS Update Assistant.app
+./System/Installation/CDIS/macEACS.app
+./System/Installation/CDIS/KeyRecoveryAssistant.app
+./System/Installation/CDIS/Device Recovery Assistant.app
+./System/Installation/CDIS/Lock.app
+./System/Installation/CDIS/Recovery Diagnose.app
+./System/Installation/CDIS/Share Disk.app
+./System/Installation/CDIS/Boot Recovery Assistant.app
+./System/Installation/CDIS/Time Machine System Restore.app
+./System/Installation/CDIS/Boot Picker.app
+./System/Installation/CDIS/Recovery Springboard.app
+./System/Installation/CDIS/Installation Log.app
+./System/Cryptexes/App/System/Applications/Safari.app
+./System/Applications/RepairAssistant.app
+./System/Applications/Web Browser.app
+./System/Applications/Utilities/Terminal.app
+./System/Applications/Utilities/Startup Disk.app
+./System/Applications/Utilities/Disk Utility.app
+./System/Applications/Utilities/Startup Security Utility.app
+identity macOS Customer / Erase
+141-78788-090.dmg.aea method=0 stored=11274289152 size=11274289152 parts= OS
+Firmware/isp_bni/adc-helios-rc4x.im4p method=8 stored=3552065 size=11829273 parts=
+022-22616-092.dmg.aea method=0 stored=1308622848 size=1308622848 parts= BaseSystem
+Firmware/141-78745-091.dmg.trustcache method=8 stored=1297 size=1367 parts= Cryptex1,RosettaTrustCache
+Firmware/scodec/scodec_host_v1.im4p method=8 stored=272236 size=1437233 parts=
+Firmware/all_flash/recoveryoslogo2@2x~mac-USBc.im4p method=8 stored=128276 size=146878 parts= Ap,rOSLogo2
+Firmware/141-78526-093.dmg.trustcache method=8 stored=1993 size=2135 parts= Cryptex1,AppTrustCache
+Firmware/all_flash/recoveryoslogo1@2x~mac-USBc.im4p method=8 stored=192512 size=216954 parts= Ap,rOSLogo1
+Firmware/022-22616-092.dmg.aea.root_hash method=8 stored=69 size=229 parts= BaseSystemVolume
+Firmware/141-78526-093.dmg.root_hash method=8 stored=68 size=229 parts= Cryptex1,AppVolume
+Firmware/141-78745-091.dmg.root_hash method=8 stored=69 size=229 parts= Cryptex1,RosettaVolume
+Firmware/141-78703-092.dmg.aea.root_hash method=8 stored=68 size=229 parts= Cryptex1,SystemVolume
+Firmware/141-78788-090.dmg.aea.root_hash method=8 stored=140 size=229 parts= SystemVolume
+141-78703-092.dmg.aea method=0 stored=2415919104 size=2415919104 parts= Cryptex1,SystemOS
+Firmware/022-22616-092.dmg.aea.trustcache method=8 stored=24368 size=26759 parts= Ap,BaseSystemTrustCache
+Firmware/141-78703-092.dmg.aea.trustcache method=8 stored=3197 size=3503 parts= Cryptex1,SystemTrustCache
+Firmware/ane/t600x_ane0_fw_eos_jc3x_release.im4p method=8 stored=358156 size=5177369 parts=
+Firmware/ane/t600x_ane1_fw_eos_jc3x_release.im4p method=8 stored=358176 size=5177369 parts=
+Firmware/ane/t600x_ane2_fw_eos_jc3x_release.im4p method=8 stored=358197 size=5177369 parts=
+Firmware/ane/t600x_ane3_fw_eos_jc3x_release.im4p method=8 stored=358192 size=5177369 parts=
+141-78526-093.dmg method=8 stored=33372814 size=52428800 parts= Cryptex1,AppOS
+141-78745-091.dmg method=8 stored=5587154974 size=6545211392 parts= Cryptex1,RosettaOS
+Firmware/all_flash/DeviceTree.vma2macosap.im4p method=8 stored=6555 size=6597 parts= RestoreDeviceTree DeviceTree
+Firmware/141-78788-090.dmg.aea.mtree method=8 stored=78377253 size=79251040 parts= Ap,SystemVolumeCanonicalMetadata
+arm64-boot-test/rig/check.sh: line 44: names[@]: unbound variable
+[try 7 took 50 s]

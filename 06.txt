@@ -1,0 +1,121 @@
+1d12a50 Where Safari's library is
+scripts/probe/install-qemu.sh: line 11: auth[@]: unbound variable
+MacPorts: https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-15-Sequoia.pkg
+--->  Computing dependencies for qemu
+--->  Scanning binaries for linking errors
+--->  No broken files found.
+--->  No broken ports found.
+QEMU emulator version 11.2.0
+[QEMU ready at 2277 s]
+[built at 2284 s]
+image version 27.3.1 build 26C91, 333 MB downloaded
+== stored sizes
+022-22616-092.dmg.aea method=0 stored=1308622848 size=1308622848 parts= BaseSystem
+141-78526-093.dmg method=8 stored=33372814 size=52428800 parts= Cryptex1,AppOS
+141-78556-092.dmg method=8 stored=324473441 size=383778843 parts= RestoreRamDisk
+Firmware/022-22616-092.dmg.aea.root_hash method=8 stored=69 size=229 parts= BaseSystemVolume
+Firmware/022-22616-092.dmg.aea.trustcache method=8 stored=24368 size=26759 parts= Ap,BaseSystemTrustCache
+Firmware/141-78526-093.dmg.trustcache method=8 stored=1993 size=2135 parts= Cryptex1,AppTrustCache
+kernelcache.release.vma2 method=8 stored=23293292 size=23325952 parts= KernelCache RestoreKernelCache
+== look
+-- safari: folders
+41364	.
+38100	./System
+35728	./System/Applications/Safari.app/Contents
+35728	./System/Applications/Safari.app
+35728	./System/Applications
+33852	./System/Applications/Safari.app/Contents/Resources
+3256	./usr
+3196	./usr/libexec
+2372	./System/Library
+2256	./System/Library/CoreServices
+1100	./System/Library/CoreServices/PasswordManagerBrowserExtensionHelper.app/Contents
+1100	./System/Library/CoreServices/PasswordManagerBrowserExtensionHelper.app
+1072	./System/Applications/Safari.app/Contents/Extensions
+712	./System/Library/CoreServices/Web App.app/Contents
+712	./System/Library/CoreServices/Web App.app
+444	./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents
+444	./System/Library/CoreServices/PasswordsSettingsExtension.appex
+340	./System/Applications/Safari.app/Contents/PlugIns
+264	./System/Applications/Safari.app/Contents/XPCServices
+120	./System/Applications/Safari.app/Contents/_CodeSignature
+72	./System/Applications/Safari.app/Contents/MacOS
+44	./usr/share/man
+44	./usr/share
+40	./System/Library/LaunchAgents
+36	./usr/share/man/man8
+32	./System/Library/Assistant/Plugins/Safari.assistantBundle
+32	./System/Library/Assistant/Plugins
+32	./System/Library/Assistant
+32	./System/Library/Accounts/Notification/CloudBookmarksAccountsNotifier.bundle
+32	./System/Library/Accounts/Notification
+32	./System/Library/Accounts
+16	./usr/bin
+12	./System/Library/UserNotifications/Bundles/com.apple.Safari.PasswordBreachNotifications.bundle
+12	./System/Library/UserNotifications/Bundles
+12	./System/Library/UserNotifications
+8	./usr/share/man/man1
+8	./Library
+4	./Library/Google/Chrome/NativeMessagingHosts
+4	./Library/Google/Chrome
+4	./Library/Google
+4	./Library/Application Support/Mozilla/NativeMessagingHosts
+4	./Library/Application Support/Mozilla
+4	./Library/Application Support
+-- Safari.framework
+/tmp/look-base/System/Library/Preferences/ProtectedCloudStorage/Identities/com.apple.SafariShared.CloudTabs.plist
+/tmp/look-base/System/Library/Preferences/ProtectedCloudStorage/Identities/com.apple.SafariShared.History.plist
+/tmp/look-base/System/Library/Preferences/ProtectedCloudStorage/Identities/com.apple.SafariShared.Bookmarks.plist
+/tmp/look-base/System/Library/Frameworks/WebKit.framework
+/tmp/look-base/System/Cryptexes/OS/System/Library/PrivateFrameworks/SafariPlatformSupport.framework
+/tmp/look-base/System/Cryptexes/OS/System/Library/PrivateFrameworks/Safari.framework
+/tmp/look-base/System/Cryptexes/OS/System/Library/Frameworks/WebKit.framework
+/tmp/look-base/System/Cryptexes/OS/System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework
+/tmp/look-safari/System/Library/Assistant/Plugins/Safari.assistantBundle/Contents/MacOS/Safari
+/tmp/look-safari/System/Applications/Safari.app/Contents/MacOS/Safari
+-- caches
+/tmp/look-base/System/Library/dyld:
+total 1011992
+drwxr-xr-x  24 runner  staff        768 Dec 18 23:37 .
+drwxr-xr-x  74 runner  staff       2368 Dec 18 23:37 ..
+-rwxr-xr-x   1 runner  staff     245760 Dec 18 23:37 dyld_shared_cache_arm64e
+-rwxr-xr-x   1 runner  staff  131121152 Dec 18 23:37 dyld_shared_cache_arm64e.01
+-rwxr-xr-x   1 runner  staff     245760 Dec 18 23:37 dyld_shared_cache_arm64e.02
+-rwxr-xr-x   1 runner  staff  130711552 Dec 18 23:37 dyld_shared_cache_arm64e.03
+-rwxr-xr-x   1 runner  staff     245760 Dec 18 23:37 dyld_shared_cache_arm64e.04
+-rwxr-xr-x   1 runner  staff  130711552 Dec 18 23:37 dyld_shared_cache_arm64e.05
+-rwxr-xr-x   1 runner  staff     294912 Dec 18 23:37 dyld_shared_cache_arm64e.06
+-rwxr-xr-x   1 runner  staff  130727936 Dec 18 23:37 dyld_shared_cache_arm64e.07
+-rwxr-xr-x   1 runner  staff     294912 Dec 18 23:37 dyld_shared_cache_arm64e.08
+-rwxr-xr-x   1 runner  staff  131104768 Dec 18 23:37 dyld_shared_cache_arm64e.09
+-rwxr-xr-x   1 runner  staff     245760 Dec 18 23:37 dyld_shared_cache_arm64e.10
+-rwxr-xr-x   1 runner  staff  130433024 Dec 18 23:37 dyld_shared_cache_arm64e.11
+-rwxr-xr-x   1 runner  staff      81920 Dec 18 23:37 dyld_shared_cache_arm64e.12
+-rwxr-xr-x   1 runner  staff  130334720 Dec 18 23:37 dyld_shared_cache_arm64e.13
+-rwxr-xr-x   1 runner  staff      49152 Dec 18 23:37 dyld_shared_cache_arm64e.14
+-rwxr-xr-x   1 runner  staff  130662400 Dec 18 23:37 dyld_shared_cache_arm64e.15
+-rwxr-xr-x   1 runner  staff     212992 Dec 18 23:37 dyld_shared_cache_arm64e.16
+-rwxr-xr-x   1 runner  staff  101957632 Dec 18 23:37 dyld_shared_cache_arm64e.17.dylddata
+-rwxr-xr-x   1 runner  staff   46006272 Dec 18 23:37 dyld_shared_cache_arm64e.18.dyldreadonly
+-rwxr-xr-x   1 runner  staff  332840960 Dec 18 23:37 dyld_shared_cache_arm64e.19.dyldlinkedit
+-rwxr-xr-x   1 runner  staff     377060 Dec 18 23:37 dyld_shared_cache_arm64e.atlas
+-rwxr-xr-x   1 runner  staff     284298 Dec 18 23:37 dyld_shared_cache_arm64e.map
+
+/tmp/look-base/System/Library/dyld:
+total 1011992
+drwxr-xr-x  24 runner  staff        768 Dec 18 23:37 .
+drwxr-xr-x  74 runner  staff       2368 Dec 18 23:37 ..
+-rwxr-xr-x   1 runner  staff     245760 Dec 18 23:37 dyld_shared_cache_arm64e
+-rwxr-xr-x   1 runner  staff  131121152 Dec 18 23:37 dyld_shared_cache_arm64e.01
+-rwxr-xr-x   1 runner  staff     245760 Dec 18 23:37 dyld_shared_cache_arm64e.02
+-rwxr-xr-x   1 runner  staff  130711552 Dec 18 23:37 dyld_shared_cache_arm64e.03
+-rwxr-xr-x   1 runner  staff     245760 Dec 18 23:37 dyld_shared_cache_arm64e.04
+-rwxr-xr-x   1 runner  staff  130711552 Dec 18 23:37 dyld_shared_cache_arm64e.05
+-rwxr-xr-x   1 runner  staff     294912 Dec 18 23:37 dyld_shared_cache_arm64e.06
+-rwxr-xr-x   1 runner  staff  130727936 Dec 18 23:37 dyld_shared_cache_arm64e.07
+-rwxr-xr-x   1 runner  staff     294912 Dec 18 23:37 dyld_shared_cache_arm64e.08
+/tmp/look-safari/System/Applications/Safari.app/Contents/MacOS/Safari:
+	/System/Library/PrivateFrameworks/Safari.framework/Versions/A/Safari (compatibility version 528.0.0, current version 626.1.17)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.40.3)
+arm64-boot-test/rig/check.sh: line 44: names[@]: unbound variable
+[try 6 took 49 s]

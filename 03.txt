@@ -1,0 +1,73 @@
+78992b6 Asks launchd only once it answers
+scripts/probe/install-qemu.sh: line 11: auth[@]: unbound variable
+MacPorts: https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-15-Sequoia.pkg
+--->  Computing dependencies for qemu
+--->  Scanning binaries for linking errors
+--->  No broken files found.
+--->  No broken ports found.
+QEMU emulator version 11.2.0
+[QEMU ready at 844 s]
+src/base.m:129:13: error: static declaration of 'unmount' follows non-static declaration
+  129 | static void unmount(NSString *at) {
+      |             ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/mount.h:461:9: note: previous declaration is here
+  461 | int     unmount(const char *, int);
+      |         ^
+src/base.m:143:59: error: too few arguments to function call, expected 2, have 1
+  143 |         if (is_mounted(temporary(n))) unmount(temporary(n));
+      |                                       ~~~~~~~             ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/mount.h:461:9: note: 'unmount' declared here
+  461 | int     unmount(const char *, int);
+      |         ^       ~~~~~~~~~~~~~~~~~
+src/base.m:157:35: error: too few arguments to function call, expected 2, have 1
+  157 |     if (is_mounted(at)) unmount(at);
+      |                         ~~~~~~~   ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/mount.h:461:9: note: 'unmount' declared here
+  461 | int     unmount(const char *, int);
+      |         ^       ~~~~~~~~~~~~~~~~~
+src/base.m:172:15: error: too few arguments to function call, expected 2, have 1
+  172 |     unmount(at);
+      |     ~~~~~~~   ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/mount.h:461:9: note: 'unmount' declared here
+  461 | int     unmount(const char *, int);
+      |         ^       ~~~~~~~~~~~~~~~~~
+src/base.m:203:15: error: too few arguments to function call, expected 2, have 1
+  203 |     unmount(at);
+      |     ~~~~~~~   ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/mount.h:461:9: note: 'unmount' declared here
+  461 | int     unmount(const char *, int);
+      |         ^       ~~~~~~~~~~~~~~~~~
+5 errors generated.
+[whole app at 854 s]
+src/base.m:129:13: error: static declaration of 'unmount' follows non-static declaration
+  129 | static void unmount(NSString *at) {
+      |             ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/mount.h:461:9: note: previous declaration is here
+  461 | int     unmount(const char *, int);
+      |         ^
+src/base.m:143:59: error: too few arguments to function call, expected 2, have 1
+  143 |         if (is_mounted(temporary(n))) unmount(temporary(n));
+      |                                       ~~~~~~~             ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/mount.h:461:9: note: 'unmount' declared here
+  461 | int     unmount(const char *, int);
+      |         ^       ~~~~~~~~~~~~~~~~~
+src/base.m:157:35: error: too few arguments to function call, expected 2, have 1
+  157 |     if (is_mounted(at)) unmount(at);
+      |                         ~~~~~~~   ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/mount.h:461:9: note: 'unmount' declared here
+  461 | int     unmount(const char *, int);
+      |         ^       ~~~~~~~~~~~~~~~~~
+src/base.m:172:15: error: too few arguments to function call, expected 2, have 1
+  172 |     unmount(at);
+      |     ~~~~~~~   ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/mount.h:461:9: note: 'unmount' declared here
+  461 | int     unmount(const char *, int);
+      |         ^       ~~~~~~~~~~~~~~~~~
+src/base.m:203:15: error: too few arguments to function call, expected 2, have 1
+  203 |     unmount(at);
+      |     ~~~~~~~   ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/mount.h:461:9: note: 'unmount' declared here
+  461 | int     unmount(const char *, int);
+      |         ^       ~~~~~~~~~~~~~~~~~
+5 errors generated.
+[try 3 took 44 s]
