@@ -14,4 +14,5 @@ echo other > "$t/guest/uvm-init"; from 0 "other guest programs"
 FAKE=24H300 from 3 "another build"
 echo other > "$KERNEL"; rm -rf "$CACHE"; from 3 "another kernel"; echo kernel > "$KERNEL"
 echo longer > "$t/root/bin/a"; rm -rf "$CACHE"; from 3 "other files"
+"$here/base-spec.sh" recovery | grep -q '^skip' && { echo "recovery's own /System/Volumes is left out"; exit 1; }
 echo "recipe: ok"
