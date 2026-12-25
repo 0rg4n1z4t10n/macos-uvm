@@ -1,5 +1,5 @@
-until uvm-window --ready; do sleep 1; done; (uvm-draw as-dock 600 > /private/tmp/dock 2>&1 &)
-export HOME=/var/root; cd /; (/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/tmp/t 2>&1 &); uvm-window --wait 150
+until uvm-window --ready
+(uvm-draw as-dock 600 > /private/tmp/dock 2>&1 &); sleep 1; export HOME=/var/root; cd /; (/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/tmp/t 2>&1 &); uvm-window --wait 150
 sleep 5; p=$(ps -axo pid,command | grep "[T]erminal.app/" | head -1 | awk '{print $1}'); uvm-draw menu $p | cut -c1-130 | head -170; cat /private/tmp/dock
 (sleep 3; echo menus; sleep 6) | uvm-window | cut -c1-900 | tail -12; p=$(ps -axo pid,command | grep "[T]erminal.app/" | head -1 | awk '{print $1}'); uvm-draw menu $p "About Terminal" | grep -A1 chosen; sleep 8; (sleep 3) | uvm-window | cut -c1-200 | head -12; (sleep 3; echo reopen; sleep 6) | uvm-window 2>&1 | grep asked
 uvm-draw dock; uvm-draw dock 0 700 1280 100 2; uvm-draw dock
