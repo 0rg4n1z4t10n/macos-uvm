@@ -114,7 +114,7 @@ writable.
 
 - `examples/runner-recovery/uvm.yaml`: `from: recovery`, its layer named `actions-runner` with the runner, our
   scripts and `jobs.d/com.github.uvm.runner-job.plist` as the layer's service. `layer.sh` runs in the build VM
-  (`GIT=none`): it checks the runner's SHA-256 where the VM has a tool for it (Recovery has no openssl), and the CI session checks every file of the layer against the release on the Mac, takes nothing of Apple's, so the pushed layer passes
+  (`GIT=none`): it checks the runner's SHA-256 with `uvm-init sha256` (Recovery has no openssl) and stops when nothing can check it, and the CI session checks every file of the layer against the release on the Mac, takes nothing of Apple's, so the pushed layer passes
   the push policy. Without git, actions/checkout downloads the repository over the REST API (019: works).
 - `runner/examples/recovery.json`: a uvm-runner pool on that image with
   `"command": ["/Volumes/actions-runner/uvm-run.sh"]`; uvm-runner gives each VM its one-time config as
