@@ -29,6 +29,10 @@ docker's rules and `-` for a stream, `start`, `stop -t`, `restart`, `kill`, `wai
 Two differences stay: a Mac runs two macOS VMs at a time at most (Apple's licence, enforced on Apple silicon), and a VM takes
 seconds to start, not a tenth of one.
 
+**uvm's side of `-p` and `-v` is written** (25 December 2026): `vmm/ports/uvm-cli.patch` for
+`claude/uvm-docker-parity-nnsngh`, with `uvm port`, the PORTS column and `ports:` and `volumes:` in uvm.yaml. It binds to 127.0.0.1
+where docker binds to every interface. The sections below say what it builds on.
+
 ## Publishing a port
 
 `uvm-vmm-core -p [IP:]HOSTPORT:GUESTPORT[/tcp]`, as often as needed; with `uvm-start`, `PORTS="8080:80 127.0.0.1:2222:22"`.

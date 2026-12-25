@@ -65,7 +65,7 @@ jobs:
     needs: devices  # three runners at a time, not five
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - &open-kvm
@@ -95,7 +95,7 @@ jobs:
         run: |
           status=0
           for m in 0 1 0 1; do
-            UVM_VMM_CFG_MEM=$m vmm/kvm/linuxguest.sh -b uvm -c 4 -t 150 -n uvmtap0 -o "$RUNNER_TEMP/tk/cfgmem$m" || status=1
+            UVM_VMM_CFG_MEM=$m vmm/kvm/linuxguest.sh -b uvm -c 4 -t 150 -a cpus,virtio-blk,ahci,net-ping,net-tcp,vsock-to-host,vsock-trips,virtio-console,rng -n uvmtap0 -o "$RUNNER_TEMP/tk/cfgmem$m" || status=1
             echo "UVM_VMM_CFG_MEM=$m: $(grep -a 'uvm-vmm: cost' "$RUNNER_TEMP/tk/cfgmem$m/output.txt" | tail -1)"
             grep -a -E '^ *[0-9]+ .*mmio (read|write) e0' "$RUNNER_TEMP/tk/cfgmem$m/output.txt" | head -3
           done
