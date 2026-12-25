@@ -37,9 +37,15 @@ fi
 tool=$app/Contents/Helpers
 "$tool/uvm-boot-test" plan > "$out/plan.txt" 2>&1 || no "uvm-boot-test plan"
 "$tool/uvm-boot-test" probe > "$out/probe.txt" 2>&1; grep -q 0xfae9400f "$out/probe.txt" && say "the hypervisor answers as it does for our Mac builds" || no "probe"
-"$tool/uvm-draw" metal > "$out/draw.txt" 2>&1; say "uvm-draw metal: $(grep -c ': right' "$out/draw.txt") right, $(grep -c ': WRONG' "$out/draw.txt") wrong"
 "$tool/hostfs" > /dev/null 2>&1; [ $? -lt 126 ] || no "hostfs doesn't start"
-for p in uvm-window uvm-where hello; do "$tool/$p" --ready > "$out/$p.txt" 2>&1 & pid=$!; sleep 3; kill $pid 2> /dev/null; wait $pid 2> /dev/null; grep -q dyld "$out/$p.txt" && no "$p doesn't start: $(head -3 "$out/$p.txt")"; done
+# These carry entitlements that only the VM's macOS grants them; a normal Mac runs copies without.
+for p in uvm-draw uvm-window uvm-where hello; do cp "$tool/$p" "$t/$p" && codesign --force -s - "$t/$p" 2> /dev/null || no "$p can't be signed anew"; done
+"$t/uvm-draw" metal > "$out/draw.txt" 2>&1; code=$?; [ $code -lt 128 ] && say "uvm-draw metal: $(grep -c ': right' "$out/draw.txt") right, $(grep -c ': WRONG' "$out/draw.txt") wrong" || say "NOT TESTED: uvm-draw metal ended with $code"
+for p in uvm-window uvm-where hello; do
+  "$t/$p" --ready > "$out/$p.txt" 2>&1 & pid=$!; sleep 3
+  if kill $pid 2> /dev/null; then say "$p runs"; wait $pid 2> /dev/null
+  else wait $pid; code=$?; if grep -q dyld "$out/$p.txt"; then no "$p doesn't start: $(head -3 "$out/$p.txt")"; elif [ $code -lt 128 ]; then say "$p ran and ended with $code"; else say "NOT TESTED: $p ended with $code"; fi; fi
+done
 "$app/Contents/MacOS/BootTest" --picture "$out/window.png" > "$out/window.txt" 2>&1 & pid=$!; for _ in $(seq 20); do kill -0 $pid 2> /dev/null || break; sleep 1; done; kill $pid 2> /dev/null
 [ -s "$out/window.png" ] && say "the window opens" || no "the window: $(head -5 "$out/window.txt")"
 hdiutil detach -quiet "$at" 2> /dev/null

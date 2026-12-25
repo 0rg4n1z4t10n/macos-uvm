@@ -7,7 +7,7 @@ enum { kIOSurfaceLockReadOnly = 1 };
 FRAMEWORK const CFStringRef kIOSurfaceBytesPerElement, kIOSurfaceBytesPerRow, kIOSurfaceHeight, kIOSurfacePixelFormat, kIOSurfaceWidth;
 FRAMEWORK IOSurfaceRef IOSurfaceCreate(CFDictionaryRef);
 FRAMEWORK size_t IOSurfaceAlignProperty(CFStringRef, size_t);
-FRAMEWORK bool IOSurfaceIsInUse(IOSurfaceRef);
+FRAMEWORK unsigned char IOSurfaceIsInUse(IOSurfaceRef);
 FRAMEWORK int IOSurfaceLock(IOSurfaceRef, uint32_t options, uint32_t *seed);
 FRAMEWORK int IOSurfaceUnlock(IOSurfaceRef, uint32_t options, uint32_t *seed);
 FRAMEWORK void *IOSurfaceGetBaseAddress(IOSurfaceRef);
