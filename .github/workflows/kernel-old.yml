@@ -26,7 +26,13 @@ jobs:
       max-parallel: 4
       matrix:
         include:
+          - {version: '10.9', models: '306a9'}
+          - {version: '10.13', models: '306a9 906ea'}
+          - {version: '10.15', models: '306a9 906ea'}
+          - {version: '11', models: '906ea'}
           - {version: '12', models: '906ea'}
+          - {version: '13', models: '906ea'}
+          - {version: '14', models: '906ea'}
           - {version: '15.6', models: ''}
     name: ${{ matrix.version }}
     runs-on: ubuntu-24.04

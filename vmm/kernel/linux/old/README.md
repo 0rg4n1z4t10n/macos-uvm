@@ -19,7 +19,7 @@ but for 10.9, which doesn't know it, a Coffee Lake (`906ea`, GitHub's Macs). Not
 code the VMM's changes have to recognize. A Mac has the last word.
 
     CCTOOLS=$PWD/cctools old/10.13/build.sh /tmp/k13 && CCTOOLS=$PWD/cctools init/build.sh /tmp/k13/init
-    VMM=uvm-vmm-core old/test.sh /tmp/k13 306a9                # 62 starts; a VMM at f3632680 or later
+    VMM=uvm-vmm-core old/test.sh /tmp/k13 306a9                # 62 starts; a VMM with the patches of vmm/
 
 - `test.sh` starts the plain kernel, and one with drivers inside as Apple packs them up to 10.15: `../boot/mkprelink.py` adds a driver of ours, the kernel copies it to the
   address it was linked for, and it prints from there. Then each change of the VMM alone, and all of `direct-boot.sh`'s defaults together.
