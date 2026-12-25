@@ -29,17 +29,18 @@ for v; do
   printf 'from: recovery:%s\ncpus: 4\nmemory: 4GiB\ndisk: 64MiB\nprovision:\n  - run: sw_vers -buildVersion > /Volumes/uvmdata/built || cat /System/Library/CoreServices/SystemVersion.plist > /Volumes/uvmdata/built\n' "$v" > "$say"
   t=$SECONDS; "$uvm" build -t "local/v$v" "$image" > "$dir/$v.log" 2>&1; code=$?; tail -12 "$dir/$v.log"; echo "INFO: build from recovery:$v took $((SECONDS - t)) s"
   check $code "an image from: recovery:$v"
-  [ $code = 0 ] || continue
+  [ $code = 0 ] || { logs=$(sed -n 's/.*logs in \(\/.*\)$/\1/p' "$dir/$v.log" | tail -1)
+    for f in "$logs"/attempt-1/* /tmp/uvm-$(id -u)/*/vmm.err; do [ -s "$f" ] || continue; echo "== ${f#"$logs"/}"; LC_ALL=C tr -cd '\11\12\40-\176' < "$f" | cut -c1-300 | head -c 5000; echo; done; continue; }
   t=$SECONDS; out=$("$uvm" run --rm "local/v$v" -- /bin/cat /System/Library/CoreServices/SystemVersion.plist /Volumes/uvmdata/built 2>&1); code=$?
   found=$(tr -d '\n\t' <<< "$out" | sed -E 's/.*ProductBuildVersion<\/key><string>([^<]*).*ProductVersion<\/key><string>([^<]*).*/\2 \1/' | cut -c1-200)
   echo "INFO: recovery:$v runs macOS $found, $((SECONDS - t)) s"
   [ $code = 0 ] && case "$found" in "$v "*|*" $v") true ;; *) false ;; esac; check $? "a command in it, on the version asked for"
 done
 # The last version again, as if the user had brought it: as an installer of 10.13 to 10.15 holds it, then one image deeper as up to 10.12.
-list=$UVM_HOME/cache/recovery/apple/download/BaseSystem.chunklist dmg=$(ls -t "$UVM_HOME"/cache/recovery/apple/*.dmg 2> /dev/null | head -1)
+list=$(ls -t "$UVM_HOME"/cache/recovery/apple/download/*.chunklist 2> /dev/null | head -1) dmg=$(ls -t "$UVM_HOME"/cache/recovery/apple/*.dmg 2> /dev/null | head -1)
 if [ -f "$list" ] && [ -n "$dmg" ]; then
   export UVM_HOME=$dir/home2; support="$dir/Install macOS Test.app/Contents/SharedSupport"; rm -rf "$UVM_HOME" "$dir/Install macOS Test.app"; mkdir -p "$support" "$dir/esd"
-  cp -c "$dmg" "$support/BaseSystem.dmg"; cp "$list" "$support/"
+  cp -c "$dmg" "$support/BaseSystem.dmg"; cp "$list" "$support/BaseSystem.chunklist"
   t=$SECONDS; "$uvm" recovery add "$dir/Install macOS Test.app"; check $? "uvm recovery add with an installer ($((SECONDS - t)) s)"
   "$uvm" recovery ls | grep yes; check $? "uvm recovery ls shows it"
   rm -rf "$UVM_HOME" "$dir/esd"/*; mv "$support"/BaseSystem.* "$dir/esd/"; hdiutil create -quiet -fs HFS+ -srcfolder "$dir/esd" -format UDRO -o "$support/InstallESD.dmg"
