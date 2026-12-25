@@ -25,8 +25,8 @@ Pedro's two modes, beside today's recovery image from Apple:
   On a second Mac, in turns with recovery (51729689984-hostbase, 016.log and 019.log): host's files 2.06, 1.93, 2.21, 2.44, 2.10 s, recovery 1.75, 1.97 s. The first runs,
   with neither, took 8.30 and 6.79 s against 2.94 and 3.75 (010.log), on a slower Mac and with older settings.
   On a third, slower one (51759929634-hostbase, 029.log), two starts each: host's files 3.05 and 3.20 s, with the signature in one part 3.82 and 4.18 s, `small` 2.89 and
-  2.78 s, recovery (one part) 2.60 and 2.67 s. That is why the host's files keep two parts while images have one. A base in two parts has a file `cache-in-parts` beside it,
-  which has the VMM treat it so (`UVM_VMM_CACHE_LATER=1`).
+  2.78 s, recovery (one part) 2.60 and 2.67 s. That is why the host's files keep two parts while images have one. `image.json` says which it is
+  (`cache_hashes`), and `direct-boot.sh` and `uvm-start` have the VMM treat it so (`UVM_VMM_CACHE_LATER=1`).
 - **Programs that the kernel ends in the first second or two.** With the signature in two parts, commands may come before the kernel has the whole of it: after
   0.2 to 0.3 s with recovery's cache, 0.5 to 1.6 s with the host's **[M]** (021.log, 022.log). A hardened program that uses a page without a hash in that time is killed;
   with recovery's base it was 19 of 33 programs started at once, in 3 of 3 starts **[M]** (51727728503-live, 230.log). The VMM turns signature enforcement off for the

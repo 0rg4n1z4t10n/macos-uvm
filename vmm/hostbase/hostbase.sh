@@ -10,8 +10,8 @@
 # DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file of macOS's taken.
 # Env: BUILD (refuse a Mac with another build of macOS, such as 24H241), those of ci/direct-boot.sh (CPUS, MEM, NET, NETKEY, BOOT_ARGS ...), CACHE (where maps are kept, one for each
 # version of macOS), KERNEL (a kernel collection to use in place of the host's, or the packed kernel of macOS up to 10.15), CACHE_HASHES (later: the library cache's signature in two parts,
-# for a VMM that starts the kernel itself, and DIR/cache-in-parts tells direct-boot.sh and uvm-start; code: in one; hostfs.c has more; by default later for
-# the host's files where they lie, whose cache is six times recovery's, and code for an image), FILES (live: full, the default, or small), WARM (base-spec.sh).
+# for a VMM that starts the kernel itself, which image.json records for direct-boot.sh and uvm-start; code: in one; hostfs.c has more; by default later for
+# the host's files where they lie, whose cache is six times recovery's, and code for an image), FILES (live: full, the default, or small), WARM, KEEP and JOB (base-spec.sh).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 hostfs=${HOSTFS:-$here/build/hostfs}
@@ -44,10 +44,10 @@ make_base() { # KIND WHAT DIR
   esac
   chmod u+w "$new/boot.kc"
   echo "media=$(field volume "$new/disk.json")" > "$new/boot-uuid"
-  case $CACHE_HASHES in *later*) : > "$new/cache-in-parts" ;; esac
   { printf '{"format": 1, "macOS": "%s", "build": "%s", "arch": "%s", "files": "%s", "volume": "%s",\n' \
       "$(version ProductVersion)" "$(version ProductBuildVersion)" "$(uname -m)" "$2" "$(field volume "$new/disk.json")"
     printf ' "kernel": {"path": "%s", "sha256": "%s"},\n' "$kernel" "$(shasum -a 256 "$kernel" | cut -c1-64)"
+    printf ' "cache_hashes": "%s",\n' "$CACHE_HASHES"
     [ "$1" = map ] || printf ' "sources": "%s",\n' "$(shasum -a 256 "$new/sources.sha256" | cut -c1-64)"
     printf ' "disk": %s}\n' "$(cat "$new/disk.json")"; } > "$new/image.json"
   rm "$new/disk.json"
@@ -58,7 +58,7 @@ make_base() { # KIND WHAT DIR
 # All that decides what a map holds, but for the host's own files, which hostfs and the VMM check.
 inputs() {
   local guest=${GUEST:-$here/../guest/build}
-  echo "$1 $CACHE_HASHES $kernel ${ROOT:-} ${LIBNETWORK:-}"
+  echo "$1 $CACHE_HASHES $kernel ${ROOT:-} ${LIBNETWORK:-} ${KEEP:-} ${JOB:-}"
   cat "$here/base-spec.sh" "$here"/../recovery/{com.github.uvm.*.plist,datavolume.sh,rc.cdrom.sh} "$here"/../guest/warm/*.txt \
     "$hostfs" "$guest"/{uvm-*,lookup} ${WARM:+"$WARM"} ${EXTRA:+"$EXTRA"} 2> /dev/null || true
   [ -z "${EXTRA:-}" ] || awk -F '\t' '$1 == "file" {print $2}' "$EXTRA" | tr '\n' '\0' | xargs -0 cat 2> /dev/null || true

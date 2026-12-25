@@ -103,7 +103,7 @@ def check(hostfs, work, daemons, what):
     assert cache["AppExtensions"] == {"com.apple.point": {"/System/Library/A.appex": {"Order": [1, 2], "Label": {"text": "deep"}}}, "com.apple.list": ["a string"]}, cache["AppExtensions"]
     assert "SystemLibraryTreeState" not in cache and cache["Text"] == "two\nlines of text" and cache["Data"] == bytes(range(200)), cache
     wanted = {"%s/LaunchDaemons/%s.plist" % (lib, label): plistlib.load(open("%s/%s.plist" % (RECOVERY, label), "rb")) for label in OURS}
-    kept = {k: v for k, v in daemons.items() if not (isinstance(v, dict) and "Label" in v)}
+    kept = {k: v for k, v in daemons.items() if not isinstance(v, dict)}
     assert cache["LaunchDaemons"] == dict(kept, **wanted), cache["LaunchDaemons"]
     folders = got["/usr/local/uvm/folders"][1].split(b"\0")
     assert b"./Library/Keychains" in folders and b"./private/var/root" in folders and not [f for f in folders if f.startswith(b"./private/etc")], folders

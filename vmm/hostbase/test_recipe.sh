@@ -9,8 +9,8 @@ export PATH=$t/bin:$PATH ROOT=$t/root GUEST=$t/guest KERNEL=$t/kc CACHE=$t/cache
 from() { local rc=0; "$here/hostbase.sh" from "$t/recipe.json" > "$t/out" 2>&1 || rc=$?; [ $rc = "$1" ] || { echo "$2: exit $rc, not $1"; cat "$t/out"; exit 1; }; }
 "$here/hostbase.sh" recipe small > "$t/recipe.json" 2> /dev/null
 python3 -c 'import json, sys; r = json.load(open(sys.argv[1])); assert r["kind"] == "host-recipe" and len(r["system"]) == len(r["kernel"]) == 64' "$t/recipe.json"
-from 0 "the same Mac"; [ -f "$(tail -1 "$t/out")/cache-in-parts" ] || { echo "a map doesn't say that its cache is signed in two parts"; exit 1; }
-"$here/hostbase.sh" image "$t/image" small > /dev/null; [ ! -e "$t/image/cache-in-parts" ] || { echo "an image is signed in one part"; exit 1; }
+from 0 "the same Mac"; grep -q '"cache_hashes": "later"' "$(tail -1 "$t/out")/image.json" || { echo "a map doesn't say that its cache is signed in two parts"; exit 1; }
+"$here/hostbase.sh" image "$t/image" small > /dev/null; grep -q '"cache_hashes": "code"' "$t/image/image.json" || { echo "an image is signed in one part"; exit 1; }
 python3 -c 'import json, sys; p = sys.argv[1]; r = json.load(open(p)); json.dump(r, open(p, "w"), separators=(",", ":"))' "$t/recipe.json"; from 0 "JSON without spaces"
 echo other > "$t/guest/uvm-init"; from 0 "other guest programs"
 FAKE=24H300 from 3 "another build"
