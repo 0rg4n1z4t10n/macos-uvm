@@ -29,6 +29,26 @@ Measured from every GitHub Actions run of this repository between 2026-12-23 00:
 - **Live sessions sit idle.** In the seven sessions with a complete record, scripts ran for 203 of 295 minutes.
 - **Building uvm-vmm is cheap:** 25 to 60 seconds a session. A binary linked on Linux works in principle (`KEEP=DIR vmm/ci/check.sh vmm/hv/Makefile`), but it comes from another compiler than the one we ship, so timings should not use it.
 
+## What can still leave the Macs
+
+From the 154 Mac jobs between 24 December 15:38 and 25 December 04:00 UTC: 1,706 minutes, 1,347 of them in 73 live sessions. A session's try on one Mac takes about 14 minutes: 1 to check out and build, 3 to 4 until the first VM starts, some 3 with VMs, and 5 after the Mac was lost. Biggest saving first.
+
+| What | Minutes in those 12 hours | Where it goes |
+|---|---|---|
+| Lost Macs that kept their place while we waited for a sign of life | 147, for the 28 that the watches logged | done: 120 s, not 300 (`mac_desk.py`). About 90 minutes less |
+| The base disk, made from Apple's recovery image on each new Mac: 47 to 190 s a time, median about 85, plus copying and converting the image | about 200, estimated from 60 such disks and the time before the first VM | stays on the Mac, see below. Made faster there: being measured (`vmm/ci/checks/001.sh`) |
+| Building uvm-vmm in 72 sessions, 33 s each | 39 | done: the same Mac-made build is kept in GitHub's cache (`mac-session.yml`) |
+| The PKG's builds for both processors, one after the other | about 35 of 60 | stays, needs Apple's SDK. Side by side: being measured (`vmm/ci/checks/002.sh`) |
+| Swift tests on the Mac in every packaging run, 200 s | 25 | the portable part already runs on Linux. The Mac needs them once before a release |
+| Go, the runner service and the OpenCore images for the PKG | about 15 | Linux: patch for the uvm tool's branch (`scripts/package-parts.sh`) |
+| Installing QEMU for the Apple silicon rig, 194 to 258 s a session | about 15 | cache: patch for that branch |
+| "Build uvm-vmm and boot bhyve UEFI" at every push under `vmm/` | 15, and a place in the line each time | gone: `vmm.yml` starts from start files only. The VMM's tests on Linux cover it |
+
+**Why Apple's files aren't prepared on Linux.** Reading them there for facts is fine, and the versions stream does it. But a disk made on Linux would have to be handed to a Mac through GitHub's artifacts or cache, and in a public repository others can fetch those. No Apple file goes there.
+The same rules out keeping a finished base disk between Mac sessions.
+
+**What only a Mac can do:** start macOS or Apple's kernel, also under emulation; compile against Apple's SDK; sign; `hdiutil` and APFS; and every timing.
+
 ## Checks before a Mac job
 
     vmm/ci/check.sh                     # everything, about 3 s after the first run
