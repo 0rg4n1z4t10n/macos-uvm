@@ -59,16 +59,18 @@ for h in github.com api.github.com codeload.github.com objects.githubusercontent
   [ -n "$a" ] && echo "$a $h" >> "$dir/hosts"
 done
 echo "layer: $(wc -l < "$dir/hosts" | tr -d ' ') host addresses"
-# The runner stays as GitHub ships it: with amfid, trustd and dirhelper under launchd, Developer ID
-# programs run. An ad hoc signed copy is the fallback, for Recovery's library validation. git and the
-# tools come from Apple's own disks and are signed ad hoc.
-ditto "$dir/actions-runner" "$dir/actions-runner.adhoc"
+# The runner stays as GitHub ships it (live 019, 020). git and the tools come from Apple's own disks
+# and are signed ad hoc. The VM boots with amfi_get_out_of_my_way=1; the runner's TLS needs trustd,
+# and trustd needs dirhelper (runner/recovery/README.md).
 n=0
 while IFS= read -r -d '' f; do
   file -b "$f" | grep -q Mach-O || continue
   codesign -f -s - "$f" 2> /dev/null && n=$((n + 1))
-done < <(find "$dir/actions-runner.adhoc" "$dir/git" "$dir/tools" -type f -print0 2> /dev/null)
+done < <(find "$dir/git" "$dir/tools" -type f -print0 2> /dev/null)
 echo "layer: $n programs and libraries signed ad hoc"
-printf '%s\n' MobileFileIntegrity trustd bsd.dirhelper > "$dir/jobs"
-install -m 755 "$here/guest/runner-env.sh" "$here/guest/run-job.sh" "$here/guest/uvm-run.sh" "$here/guest/services.sh" "$here/guest/net-dns.sh" "$dir/"
+printf '%s\n' trustd bsd.dirhelper > "$dir/jobs"
+mkdir -p "$dir/jobs.d"
+install -m 644 "$here/guest/uvm-layer.json" "$dir/"
+install -m 644 "$here/guest/jobs/com.github.uvm.runner-job.plist" "$dir/jobs.d/"
+install -m 755 "$here/guest/runner-env.sh" "$here/guest/run-job.sh" "$here/guest/uvm-run.sh" "$here/guest/job.sh" "$here/guest/services.sh" "$here/guest/net-dns.sh" "$dir/"
 du -sh "$dir" | awk '{print "layer: " $1}'

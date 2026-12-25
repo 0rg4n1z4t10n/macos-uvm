@@ -73,3 +73,24 @@ Nothing else in uvm-runner changes.
 - git, gzip, du and zip come from the CI Mac's own copies, which is fine for
   experiments but can't be published. A layer we ship needs open-source builds
   of them.
+
+## Live 019 and 020 (run 51715364543, fast-boot base at VMM 9b694a0)
+
+- GitHub's runner and its Node run as shipped, without re-signing: with amfid's job kept (019) and with
+  `amfi_get_out_of_my_way=1` and no launchd (020). The ad hoc copy is gone from the layer.
+- A job's steps work without any of Apple's services: the repository tarball over the REST API, a git clone,
+  a Node action with inputs and `GITHUB_OUTPUT`, bash steps with sha256sum and gzip. Node's first start 1 to 3 s,
+  then instant.
+- The runner's own connection to GitHub fails: "The SSL connection could not be established". .NET checks
+  certificates only through Security.framework, which asks trustd.
+- The switch to launchd from the test's own command didn't help: only programs that launchd starts find its
+  services, and the command was started before. So the job now runs as launchd's job of the layer
+  (`uvm-layer.json` → `jobs.d/com.github.uvm.runner-job.plist` → `job.sh`), and `uvm-run.sh` hands process 1 over,
+  then passes the job's output and exit status back to `uvm run`. Live 022 checks it.
+- A shutdown from inside ends the VM in 0 to 1 s.
+
+The runner's normal way: boot argument `amfi_get_out_of_my_way=1`, image `KEEP='trustd|dirhelper'`, the
+switch to launchd at the job's start. What a job still misses there: every other Apple service (configd,
+securityd, opendirectoryd, cfprefsd, logd, notifyd, diskarbitrationd, mDNSResponder), so `security`,
+the keychain, codesign with real identities, `defaults`, `dscl`, `hdiutil` and `diskutil` don't work; the
+layer's jobs file adds any of them that a job needs.
