@@ -1,0 +1,8 @@
+# Firefox, so far without a window (--headless). First: layers/tools/fetch.sh firefox, layers/tools/app-files.sh firefox ZIG --have LIST
+from: recovery
+disk: 1GiB
+layer: { name: firefox, path: [bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - script: ../tools/app-install.sh
+    args: [firefox, firefox, Firefox.app/Contents/MacOS/firefox]

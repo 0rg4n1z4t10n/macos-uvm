@@ -20,15 +20,21 @@ fi
     pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang
     "$here/playwright/stubs.sh" "${RUNNER_TEMP:-/tmp}/zig/ziglang/zig" --missing "$here/base/24H241-missing.txt"
   fi
+  case $tool in firefox|chrome|zed|vscode)
+    command -v 7z > /dev/null || sudo apt-get install -qq p7zip-full > /dev/null
+    [ -d "${RUNNER_TEMP:-/tmp}/zig" ] || pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang
+    "$here/tools/app-files.sh" "$tool" "${RUNNER_TEMP:-/tmp}/zig/ziglang/zig" --missing "$here/base/24H241-missing.txt" ;;
+  esac
   rm -rf "$layer"; mkdir -p "$layer"
   mv "$here/$tool/files" "$layer/files"
   # The recipe's own copy steps, but for the downloads. Scripts that run the tool itself only work in the VM.
   [ "$tool" = cc ] && cp -r "$here/cc/bin" "$here/cc/stubs.sh" "$layer/"
   [ -f "$here/$tool/setup.sh" ] && cp "$here/$tool/setup.sh" "$layer/"
-  if [ -f "$here/$tool/install.sh" ]; then
+  if [ -f "$layer/files/app.tar" ]; then tar -C "$layer" -xf "$layer/files/app.tar"; rm "$layer/files/app.tar"
+  elif [ -f "$here/$tool/install.sh" ]; then
     (cd "$layer" && UVM_DATA=$layer bash "$here/$tool/install.sh") || echo "INSTALL FAILED: $tool $arch"
   fi
-  if [ ! -f "$here/$tool/install.sh" ] && ! ls "$layer"/files/*.gem > /dev/null 2>&1; then
+  if [ ! -f "$here/$tool/install.sh" ] && [ -n "$(ls "$layer/files")" ] && ! ls "$layer"/files/*.gem > /dev/null 2>&1; then
     command -v 7z > /dev/null || sudo apt-get install -qq p7zip-full > /dev/null
     for f in "$layer"/files/*; do "$here/tools/unpack.sh" "$f" "$layer/$(basename "$f").d"; done
     rm -rf "$layer/files"
@@ -38,6 +44,7 @@ fi
     rm -rf "$layer/files"
   fi
   python3 -I "$here/tools/analyze.py" --json "$out/$tool-$arch.json" "$here/base/24H241" "$layer" "$tool $arch"
+  ls -d "$layer"/*.app "$layer"/*.app/Contents/MacOS/* 2> /dev/null
   if [ "$tool" = playwright ]; then for b in "$layer"/browsers/*; do python3 -I "$here/tools/analyze.py" "$here/base/24H241" "$b" "${b##*/} $arch"; done; ls -R "$layer/stubs" 2> /dev/null | head -80; fi
   [ -f "$here/$tool/inspect.sh" ] && [ "$arch" = x86_64 ] && bash "$here/$tool/inspect.sh" "$layer"
   (cd "$layer" && find . -maxdepth 2 | sort | head -60) > "$out/$tool-$arch.files"

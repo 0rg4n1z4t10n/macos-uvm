@@ -1,0 +1,8 @@
+# Zed. Its editor needs a window and Metal. First: layers/tools/fetch.sh zed, layers/tools/app-files.sh zed ZIG --have LIST
+from: recovery
+disk: 512MiB
+layer: { name: zed, path: [bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - script: ../tools/app-install.sh
+    args: [zed, zed, Zed.app/Contents/MacOS/zed]

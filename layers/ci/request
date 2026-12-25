@@ -1,2 +1,2 @@
 lock:
-analyze: homebrew playwright
+analyze: firefox chrome vscode zed
