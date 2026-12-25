@@ -1,0 +1,61 @@
+# uvm on Apple silicon: what the tool needs
+
+For the uvm tool's thread. `uvm-start` on Apple silicon takes the same arguments, settings, events and exit statuses as the Intel one
+(`vmm/tools/uvm-start.c`), so `DirectBootProcess` and the agent client can stay as they are.
+
+Measured on an M5 Max with boot test 0.0.7, from the start of `uvm-start` to the answer of `echo` through the agent: 149 and 155 ms
+with one layer. The same start without a window server, layer or network: 141 ms, the middle of five. A first web answer, with network: about 600 ms.
+
+## Parts
+
+`arm64-boot-test/build.sh parts DIR` makes the folder; it needs the macOS 15 SDK and runs on an Intel Mac too. Suggested place:
+`libexec/macos-uvm/arm64/`.
+
+| File | What it is |
+|---|---|
+| `uvm-start` | the monitor and the start command, arm64, with `com.apple.security.hypervisor` |
+| `uvm-base-key` | asks Apple's key server for the key of the recovery image |
+| `hostfs` | writes the base's disk |
+| `uvm-init`, `uvm-net`, `uvm-window`, `uvm-where` | go into the guest. Their hashes go into the list of trusted programs, so a base belongs to exactly these files |
+| `gvproxy` | the network, one process for each VM with `NET=1` |
+| `licenses/` | for the PKG |
+
+All of them must lie in one folder. A signature of your own is fine for `uvm-start`, `uvm-base-key`, `hostfs` and `gvproxy`. Don't sign the four guest
+programs again after a base was made; the next `--make-base` would make it anew.
+
+## The base
+
+    uvm-start --make-base DIR
+
+- Downloads 1.7 GB from Apple once (macOS 27.3.1, the version the loader was checked with) and leaves `base.img` (3 GB) and what belongs to it in
+  DIR, about 5.4 GB in all. It takes no administrator password. Run again, it does nothing if the parts are the same.
+- `base.img` is the IMAGE for a start. The files beside it are needed too: `kernel.raw`, `kernel-placed.raw`, `kernel-places.raw`, `devicetree.raw`,
+  `base-trust.raw`, `base-volume.txt`. For an instance, link or clone the folder, not only the image. The base is always attached read-only,
+  so instances can share it.
+- `base.dmg`, `ramdisk.raw` and `trustcache.raw` are only for making it.
+- The base holds Apple's files: never push it. An image is our layers and the reference to the base, as on Intel.
+
+## A start
+
+    CPUS=4 MEM=4096M NET=1 DISKS=/layer.img:ro,/work.img MORE_BOOT_ARGS=uvm.layers=2 EVENTS_FD=3 uvm-start DIR/base.img VMDIR
+
+- Layers are HFS+ disks as on Intel, up to 11, read-only or writable. `uvm.layers=N` makes commands wait for all of them.
+- A file `DISK.trust` beside a disk lists programs that the kernel shall trust. Only disks with Apple's own programs need it.
+- The guest is arm64. Its commands need a valid signature; an ad hoc one is enough, as on any Apple silicon Mac.
+- TERM asks the guest to shut down and ends with status 0, or with 14 when it took longer than 10 s. QUIT powers it off at once, status 14.
+- The settings for more protection and more speed are in the usage text of `uvm-start` and in [decisions.md](decisions.md).
+- Needs macOS 15 and a Mac that isn't a VM itself: GitHub's Apple silicon runners can't start it.
+
+## What the tool has to change
+
+1. `DirectBootSession.init` refuses images that aren't amd64. On an arm64 Mac it should refuse those that aren't arm64.
+2. `spec(uvmStart:)` copies `boot.kc` and `boot-uuid`; here nothing has to be copied.
+3. `locateStart()` should look in `arm64/` on an Apple silicon Mac.
+4. Making a base calls `--make-base` in place of `mkbase.sh`; no `sudo`.
+5. The retry with the firmware path doesn't exist here. One retry with the same start is enough.
+
+## Not known yet
+
+- TERM ended nothing in 0.0.7. The repair is in the code and waits for its first run on a Mac.
+- Writable layers and more than two layers were only tried under emulation.
+- `UVM_VMM_SECURE=1` works under emulation; 0.0.7 on the Mac still failed with it.

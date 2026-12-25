@@ -1,5 +1,6 @@
 #!/bin/bash
-# Builds build/uvm-boot-test, the app and the DMG; "build.sh tool" builds only the first. Needs an Apple silicon SDK of macOS 15 or later.
+# Builds build/uvm-boot-test, the app and the DMG; "build.sh tool" builds only the first, and "build.sh parts DIR" what the uvm
+# tool needs on Apple silicon: uvm-start with its helpers and licences (docs/apple-silicon/uvm-tool.md). Needs an Apple silicon SDK of macOS 15 or later.
 set -euo pipefail
 cd "$(dirname "$0")"
 VERSION=${VERSION:-0.0.1}
@@ -13,6 +14,20 @@ clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test "${src[@]}" -framework Foun
 codesign -s - --force --options runtime --entitlements app/entitlements.plist $out/uvm-boot-test
 swiftc -O -target "$arch-apple-macos15.0" -o $out/uvm-base-key src/basekey.swift
 [ "${1:-}" = tool ] && exit
+if [ "${1:-}" = parts ]; then
+  to=${2:?the folder for the parts}; mkdir -p "$to/licenses"; to=$(cd "$to" && pwd)
+  cp $out/uvm-boot-test "$to/uvm-start"
+  cp $out/uvm-base-key "$to/"
+  guest/build.sh "$to" arm64
+  guest/gvproxy.sh "$to"
+  codesign -s - --force --options runtime "$to/gvproxy"
+  codesign -s - --force --options runtime "$to/uvm-base-key"
+  codesign -s - --force --options runtime --identifier uvm-start --entitlements app/entitlements.plist "$to/uvm-start"
+  cp pci/LICENSES.txt "$to/licenses/pci.txt"
+  cp guest/gvproxy-licenses.txt "$to/licenses/gvproxy.txt"
+  ls -l "$to"
+  exit
+fi
 app="$out/dmg/macOS Boot Test.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers"
 sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 1.7 GB}/" -e "s/@DISK@/${DISK:-About 5.5 GB}/" -e "s/@SAFARI@/${SAFARI:-7.9 GB}/" app/App.swift > $out/App.swift
