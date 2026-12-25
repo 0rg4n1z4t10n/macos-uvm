@@ -10,13 +10,13 @@
 # DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file taken.
 # Env: BUILD (refuse a Mac with another build of macOS, such as 24H241), those of ci/direct-boot.sh (CPUS, MEM, NET, NETKEY, BOOT_ARGS ...), CACHE (where maps are kept, one for each
 # version of macOS), KERNEL (a kernel collection to use in place of the host's), CACHE_HASHES (later: the library cache's signature in two parts,
-# for a VMM that starts the kernel itself, which is recovery's default; code: in one, for the host's, whose cache guest/pid1.c doesn't know; hostfs.c
-# has more), FILES (live: full, the default, or small), WARM (base-spec.sh).
+# for a VMM that starts the kernel itself; code: in one; hostfs.c has more), FILES (live: full, the default, or small), WARM (base-spec.sh).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 hostfs=${HOSTFS:-$here/build/hostfs}
 kernel=${KERNEL:-/System/Library/KernelCollections/BootKernelExtensions.kc}
 CACHE=${CACHE:-$HOME/Library/Caches/macos-uvm/host}
+export CACHE_HASHES=${CACHE_HASHES:-later}
 [ -x "$hostfs" ] || make -s -C "$here"
 if [ -n "${BUILD:-}" ] && [ "$(sw_vers -buildVersion)" != "$BUILD" ]; then
   echo "this Mac has build $(sw_vers -buildVersion) of macOS, not $BUILD" >&2; exit 3
@@ -24,10 +24,8 @@ fi
 version() { plutil -extract "$1" raw "${ROOT:-}/System/Library/CoreServices/SystemVersion.plist"; }
 field() { sed -n "s/.*\"$1\": \"\{0,1\}\([^\",}]*\).*/\1/p" "$2" | head -1; }
 
-hashes() { export CACHE_HASHES=${CACHE_HASHES:-$([ "$1" = recovery ] && echo later || echo code)}; }
 # A folder with image.json and disk.map, or disk.img and boot.kc.
 make_base() { # KIND WHAT DIR
-  hashes "$2"
   local new=$3.new t0=$SECONDS
   rm -rf "$new"; mkdir -p "$new"
   "$here/base-spec.sh" "$2" > "$new/spec"
@@ -51,7 +49,7 @@ make_base() { # KIND WHAT DIR
 
 # The kept map for this macOS and these guest programs, made if it isn't there: sets base.
 mapped() {
-  local what=${1:-${FILES:-full}}; hashes "$what"
+  local what=${1:-${FILES:-full}}
   base=$CACHE/$(sw_vers -buildVersion)-$("$here/base-spec.sh" "$what" | cat - <(echo "$CACHE_HASHES $kernel") "$hostfs" "${GUEST:-$here/../guest/build}"/uvm-* ${WARM:+"$WARM"} 2> /dev/null | shasum | cut -c1-12)
   mkdir -p "$CACHE"
   [ -f "$base/image.json" ] || make_base map "$what" "$base" >&2

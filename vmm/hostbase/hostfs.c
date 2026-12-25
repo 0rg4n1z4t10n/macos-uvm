@@ -300,7 +300,7 @@ static void take_tree(struct item *dir, const char *host, dev_t dev, bool all)
 {
 	pthread_t threads[WALKERS];
 	const char *want = getenv("HOSTFS_WALKERS");
-	int n = want ? atoi(want) : 8;
+	int n = want ? atoi(want) : WALKERS;
 	n = n < 1 ? 1 : n > WALKERS ? WALKERS : n;
 	walk.dev = dev;
 	if (statfs(host, &walk.volume) < 0)
