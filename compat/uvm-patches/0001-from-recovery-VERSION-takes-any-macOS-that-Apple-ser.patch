@@ -1,4 +1,4 @@
-From f219f353ea42d01881e8bb78ea1f96379652f178 Mon Sep 17 00:00:00 2001
+From e290f7a211a92b01c132c7f8e5b9e1d37534c9a4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 13:30:32 +0000
 Subject: [PATCH 1/3] from: recovery:VERSION takes any macOS that Apple serves,
@@ -14,13 +14,13 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  Sources/UVMCore/AppleUpdate.swift             | 408 ++++++++++++++++++
  Sources/UVMCore/Manifest.swift                |   5 +-
  Sources/UVMCore/RecoveryCatalog.swift         | 117 +++++
- Sources/UVMCore/RecoveryCatalogTable.swift    | 136 ++++++
+ Sources/UVMCore/RecoveryCatalogTable.swift    | 164 +++++++
  Sources/uvm/RecoveryBase.swift                |  96 +++--
  Tests/UVMCoreTests/AppleUpdateTests.swift     | 161 +++++++
  Tests/UVMCoreTests/RecoveryCatalogTests.swift |  81 ++++
  docs/releases/recovery-versions-draft.md      |  27 ++
  docs/uvm-direct-boot.md                       |  26 +-
- 10 files changed, 1022 insertions(+), 41 deletions(-)
+ 10 files changed, 1050 insertions(+), 41 deletions(-)
  create mode 100644 Sources/UVMCore/AppleUpdate.swift
  create mode 100644 Sources/UVMCore/RecoveryCatalog.swift
  create mode 100644 Sources/UVMCore/RecoveryCatalogTable.swift
@@ -607,16 +607,44 @@ index 00000000..a30cd136
 +}
 diff --git a/Sources/UVMCore/RecoveryCatalogTable.swift b/Sources/UVMCore/RecoveryCatalogTable.swift
 new file mode 100644
-index 00000000..aa70c906
+index 00000000..861ac850
 --- /dev/null
 +++ b/Sources/UVMCore/RecoveryCatalogTable.swift
-@@ -0,0 +1,136 @@
+@@ -0,0 +1,164 @@
 +extension RecoveryCatalog {
 +    /// Version, build, size and SHA-256 of BaseSystem.dmg, and the whole update's path on updates.cdn-apple.com.
 +    static let table = """
 +        26.7.5 25G450 1463910174 f9bc50fbfc50aeaba6b511a34304ca0d6001e42982f61020182fb69b75f0ef26 2026FallFCS/fbc8aaec-1eb7-4ca5-9fb7-f6475a922e4c/com_apple_MobileAsset_MacSoftwareUpdate/5dd880d1173896f9a24a996579c685642ea8d884.zip
 +        26.0 25A354 1419819997 1c87720c6312eed80bc6408ce5872658c6683e43a97a261cda172da7a913d354 2025FallFCS/patches/093-37977/9B66D531-1CD7-437A-BF7C-BB827160F61B/com_apple_MobileAsset_MacSoftwareUpdate/3c8b3896452a3fe8966a742b652c4ee4ff96706b.zip
 +        15.8.5 24H350 1336742671 048007c1d60db815da5b4ad446c4cfb60bc84534462a324b764e4ca3aa8db2ed 2026FallFCS/7950f49d-8ba4-403a-8453-753692d3ed5f/com_apple_MobileAsset_MacSoftwareUpdate/12206eb9a2ac8b8a6ff5e043a4d9505f3580ec4f.zip
++        15.8.4 24H326 1339003720 11bf4cebded0173bdbcf22e43eea5037c21973e7f3babb3ce40f12a9ba68aed1 2026FallSeed/f8734b31-d258-4368-8ca9-ed506e3fce8b/com_apple_MobileAsset_MacSoftwareUpdate/e99f64fb279c1251a2a99c659f4ca519694da74b.zip
++        15.8.3 24H241 1338634905 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 2026FallFCS/2db371bc-ae91-458f-a169-2ea575bb2b7e/com_apple_MobileAsset_MacSoftwareUpdate/d0016a40184caa9a22a8c0bfb155556c288fb28d.zip
++        15.8.2 24H232 1335764087 56977baf7a0506fc9d5783214c4415e826efbb86aa418b828a236ba06ec716b6 2026FallFCS/65f4fe25-6c7e-406d-b065-59c6ef1c6eb1/com_apple_MobileAsset_MacSoftwareUpdate/6f336caf9fb160263d65ce794229f241088fe41c.zip
++        15.8.1 24H32 1334686716 fb7db37cb6501690f63f71b80c6e940130aeca2a30dfcc781d335aa452751343 2026FallFCS/ad22d07e-0d68-4679-9375-99a5c4fc95ae/com_apple_MobileAsset_MacSoftwareUpdate/a30f5f5e5659a0760382124bee535d7ac33cb51f.zip
++        15.8 24H23 1332110332 80659c51d410105d928b0cb40aed2480b8ba8c42569510b321443f823b2d32cf 2026FallFCS/c5536910-4147-4548-9621-27f5ebc420b2/com_apple_MobileAsset_MacSoftwareUpdate/6cd50cef060327172ae363e0e56aaed3a67d6955.zip
++        15.7.9 24G830 1330795161 bbf2046b29093c879d950cc69091c55d2e636111492faa8a2e6cf35b2ca6496e 2026SpringFCS/patches/140-84401/DA0D611B-45C0-445C-9112-04593B894A0E/com_apple_MobileAsset_MacSoftwareUpdate/9d95c64142a9a426f56d3265d4f8a6fa31585333.zip
++        15.7.8 24G824 1332712146 110ac950300467c8759800cf2ffb2dd0ff9e3c5bfa75827b8325db208d7f7f20 2026SpringFCS/patches/122-81356/871C8B21-6F09-4FD9-96DC-55C6026B38A5/com_apple_MobileAsset_MacSoftwareUpdate/43019ff5a3d5f9fa84029358f19c6ad00bbfe3e3.zip
++        15.7.7 24G720 1327485711 6489027c207a4cb933a2476f8780f47ba39bcaada7a8be80c229f9d89f52080b 2026SpringFCS/patches/122-76183/33158AC2-EC55-42CB-AFE9-9462822DC364/com_apple_MobileAsset_MacSoftwareUpdate/2bfcce10e7e547044f639b663ff8133228e053b6.zip
++        15.7.5 24G624 1328857810 69bf304887ca1c6e2d78478cacd3fcf8e5916a56ad707b5f4a6c7617096836cc 2026WinterFCS/patches/047-99823/09E7FAA4-4537-49BA-B9A5-61B5849AC4A4/com_apple_MobileAsset_MacSoftwareUpdate/1887a7510606dbf9df357092f31be87aba3a8b84.zip
++        15.7.4 24G517 1329497084 30ffded22aa3d02584e386ce387bebf5bed558627c2693341b387d99a78c6954 2026WinterFCS/patches/047-48620/DCB8534B-6CBA-4828-8C22-0EDA85063CAB/com_apple_MobileAsset_MacSoftwareUpdate/c3279809fcf6d1fa738fbd61db79376ca4c076f9.zip
++        15.7.3 24G419 1330439164 d9157fdbe7d2e2fe9332184bb8c3473f1c775969238809da129af74555952b25 2025FallFCS/patches/089-71050/C1D6931C-AE58-4787-AC50-06C20BFB4118/com_apple_MobileAsset_MacSoftwareUpdate/a949f252fd32e03c927ff61a3eea5fdd641d6695.zip
++        15.7.2 24G325 1329415287 a9304406a516d3626bec105b4ebfc2a03084389afa2e2b72c4783e574ca73650 2025FallFCS/patches/093-98904/A6BA4A33-3B7D-46D0-9655-A9E75A22CEEA/com_apple_MobileAsset_MacSoftwareUpdate/385f3b668ec284e5dba3956b59c53175721dda94.zip
++        15.7.1 24G231 1328448451 fe795e2ecf88bed23bec70f18b618ece462cf7eee8ad78e836480847659bed85 2025FallFCS/patches/093-52110/3E19C391-5BEC-4459-A57B-7170480F9F72/com_apple_MobileAsset_MacSoftwareUpdate/e990c276fc8e392d2dd35c553e796650e97fca75.zip
++        15.7 24G222 1330590659 66f1a155ffd7b4754b294df6955574a0d8daca2a05333273a4157d493b28b380 2025FallFCS/patches/093-34020/0701D9BE-9082-4277-ADAE-A2C900733801/com_apple_MobileAsset_MacSoftwareUpdate/38987f409c2cde97811a5fc904bda4dda0f770e2.zip
++        15.6.1 24G90 1330763401 efcab9eb1ec3ac006a2215929b363fddea72283909ce50741b135f8f84a8ad5c 2025SummerFCS/patches/093-10785/49450B8A-924D-4ADB-A16F-09B2C286A2A1/com_apple_MobileAsset_MacSoftwareUpdate/087b2cbaaf798e2cbe07ae81f5852b6517891d0f.zip
++        15.6 24G84 1334499488 4fe359a23a681483b1a64f1fd1d2a6b60e2f3f6da2bce97723a55874c837c1a8 2025SummerFCS/patches/082-08653/C9A522E6-2095-4605-89BC-7801F18E40FF/com_apple_MobileAsset_MacSoftwareUpdate/082a62aebd555042c9b13ecd30346bc2a3c67515.zip
++        15.5 24F74 1328395080 55a6bc5a2a58c3e707a9c3826467b99e2c2f0de47a5b1bed854fb823585fd71d 2025SpringFCS/patches/082-44463/F6D0D47C-639F-4A8E-A022-07EEB3831AD5/com_apple_MobileAsset_MacSoftwareUpdate/fd27069d435510653b5a6ef55f76673afeb5783e.zip
++        15.4.1 24E263 1324258120 d1c086292c3d2c613bb44af23172b3826ddc228dca82069e5ad4fef772e04c16 2025SpringFCS/patches/082-23250/7EB95026-7D55-4FD6-8F07-1C39641DEB24/com_apple_MobileAsset_MacSoftwareUpdate/d7b57be1cd0ba17551350f4d43f37d394a1549e8.zip
++        15.4 24E248 1322042421 c79e4fd8880420544d9639648930d53efc52d7506fa9d5c33a3128edb3da883b 2025SpringFCS/patches/082-16579/623FCD8D-1400-4568-8419-CF70567A7DC0/com_apple_MobileAsset_MacSoftwareUpdate/64afa51195781a5ff33bf17e3c3c0bed20e24c44.zip
++        15.3.2 24D81 1309598304 5073111b52d626691e3e4fbb0b36bae7eccba15a3ada7a4acc62999f0c3d51b4 2025WinterFCS/patches/082-01502/CF7DCB93-6A33-4A07-BEE9-11407DC7A78F/com_apple_MobileAsset_MacSoftwareUpdate/18a17997e2640f51987de840101030775f4a7427.zip
++        15.3.1 24D70 1307353928 cb2f4cd5a261215e84f73e434b09fa07a479b1ebabc2f10da0c50133c51809c7 2025WinterFCS/patches/072-70796/3D532110-90AE-4762-9F41-668AC9C32FA9/com_apple_MobileAsset_MacSoftwareUpdate/627e6d2590729b311cb46daa28af4b7cdd577892.zip
++        15.3 24D60 1307206297 be57d04e49dc52d42aa0fdd3ad3db79821129e226e4297bf56e967fc8256a3d5 2025WinterFCS/patches/072-08256/E8AF543D-D45B-4875-ABDF-B6132D9F8D14/com_apple_MobileAsset_MacSoftwareUpdate/4c18630d164648d7ca31f42bcb2d33acdf9b0478.zip
++        15.2 24C101 1307288515 bb5a0d996c8572c5282d51b2799026bac18d2d3a0ce007b0bcc384a11b809330 2024FallFCS/patches/072-44297/03D9D2DB-FBC5-4572-A5C1-308D13D3E7D9/com_apple_MobileAsset_MacSoftwareUpdate/51beb19bacdda5e25708cf6284507a795b2868fa.zip
++        15.1.1 24B2091 1300079314 a11c76aaf72d88aba9c17545e6cdf318093d4aebc3e4a23011eec81389b2c86c 2024FallFCS/patches/072-29968/E367E604-A31C-4C63-9789-44ABD779341D/com_apple_MobileAsset_MacSoftwareUpdate/7532fc2f6335b3418cef4c1901819855142419bc.zip
++        15.1.1 24B91 1283293432 fd2ff8b529ada934dac888c73c53dfda25c65eab028b025379e61915048c358b 2024FallFCS/patches/072-30006/9CCCC0CC-2C19-4CA7-A105-B088B7971EB5/com_apple_MobileAsset_MacSoftwareUpdate/ad77b4e69b4b1df58b5c321ae2ffbc4509848d1c.zip
++        15.1 24B2083 1299673753 d00abf68fb69582fe3d5a81baf132d0a416c1c27cd53558421ba8564d6d6a990 2024FallFCS/patches/072-12298/C6D21056-F426-45FA-8E5E-AE4C7BFF3B9F/com_apple_MobileAsset_MacSoftwareUpdate/fdea015ea92c9cc73c66f5fd4a3555e4aca85340.zip
++        15.1 24B83 1286525001 b7af042670b645342cf9f0f556b622bd500214fa46a864f3fd51a4f7a6cd9293 2024FallFCS/patches/072-12388/17F76523-C3F9-4369-94CF-86D822A837F7/com_apple_MobileAsset_MacSoftwareUpdate/f589b4ee1383414ac1f1da3020f3a974954f8103.zip
++        15.0.1 24A348 1281343438 f209b8330a5e19cfe501663986da88c0ee1fd9904581597d7c4e2ab86c3fc387 2024FallFCS/patches/072-01308/8600249C-0BC0-47E3-B8C0-A6A58BC32590/com_apple_MobileAsset_MacSoftwareUpdate/4900d8e1d655b6cd7915511743b215f285b9befb.zip
 +        15.0 24A335 1280258121 9b2b75213c760462d73e1cc32f5303bae8992de4412f38b60127f70e2f5c8091 2024FallFCS/patches/062-78498/22C3E101-2A4E-4B47-B5AC-7C8A2D7B85F1/com_apple_MobileAsset_MacSoftwareUpdate/7d763b0793c8e214f2d9bb078a0cba7b470e57e2.zip
 +        14.8.10 23J643 1247768053 c3216b3a6c96d5f23f2139853f4620a65ab03156fa7b74f2b0ce86b2ab6d4e73 2026SummerFCS/patches/142-25709/95BE23C6-A142-44F8-807C-66B88428834D/com_apple_MobileAsset_MacSoftwareUpdate/5fb5add961b5dc69725b71e1e907a87caa39ce54.zip
 +        14.8.9 23J631 1240228027 4e9f8dfd14cb190c7c6a6403c0a3c3feb53c5e6a88f33359b7b82a1e3ac96a53 2026SpringFCS/patches/140-88610/0C176173-8545-411A-A339-D34839E9433B/com_apple_MobileAsset_MacSoftwareUpdate/7742064d78e178b2ed119862104e6620dad4caa5.zip

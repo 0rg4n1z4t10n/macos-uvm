@@ -1,4 +1,4 @@
-From f92edc4fbb3114668102b1b46bba93ce9306a218 Mon Sep 17 00:00:00 2001
+From af1c3916d9081591e3d4c36e26f95344d132a82d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 14:00:21 +0000
 Subject: [PATCH 3/3] from: recovery:10.8 to 10.15, from Apple's recovery
@@ -131,7 +131,7 @@ index bc53cf04..1f66566a 100644
          let older = same.filter { isOlder($0, request) }.prefix(2).reversed()
          let newer = same.filter { !isOlder($0, request) }.suffix(2).reversed()
 diff --git a/Sources/UVMCore/RecoveryCatalogTable.swift b/Sources/UVMCore/RecoveryCatalogTable.swift
-index aa70c906..e785d0fd 100644
+index 861ac850..c1fb2298 100644
 --- a/Sources/UVMCore/RecoveryCatalogTable.swift
 +++ b/Sources/UVMCore/RecoveryCatalogTable.swift
 @@ -1,5 +1,5 @@
@@ -141,7 +141,7 @@ index aa70c906..e785d0fd 100644
      static let table = """
          26.7.5 25G450 1463910174 f9bc50fbfc50aeaba6b511a34304ca0d6001e42982f61020182fb69b75f0ef26 2026FallFCS/fbc8aaec-1eb7-4ca5-9fb7-f6475a922e4c/com_apple_MobileAsset_MacSoftwareUpdate/5dd880d1173896f9a24a996579c685642ea8d884.zip
          26.0 25A354 1419819997 1c87720c6312eed80bc6408ce5872658c6683e43a97a261cda172da7a913d354 2025FallFCS/patches/093-37977/9B66D531-1CD7-437A-BF7C-BB827160F61B/com_apple_MobileAsset_MacSoftwareUpdate/3c8b3896452a3fe8966a742b652c4ee4ff96706b.zip
-@@ -132,5 +132,13 @@ extension RecoveryCatalog {
+@@ -160,5 +160,13 @@ extension RecoveryCatalog {
          11.2 20D64 610413678 83dabc92fe1329a23177ec9069fde12801a2a29b3031a1bb7b85f1a19fb9277e 2021WinterFCS/patches/071-00837/5A1F595D-DCCE-4F91-B0DD-C528CBBF94EB/com_apple_MobileAsset_MacSoftwareUpdate/984feaca037acacf6da3c2040477c9960ea8d783.zip
          11.1 20C69 610378184 697103399ba6c2beb6f69317afe5edd099c7435e89f21b247689c244dbdbf26b 2020FallFCS/patches/001-86595/20869A85-EB4F-42F3-8C95-BC8CBEF4A0D8/com_apple_MobileAsset_MacSoftwareUpdate/6c799f422b6d995ccc7f3fb669fe3246fd9f61aa.zip
          11.0.1 20B29 652236311 a5041f36e4b6bf07b109a969578cb6c56403224ef0c2c39a96948e3d6e5edd0a 2020FallFCS/patches/001-79701/254F035F-F12F-4932-8C23-A21D6F5C902A/com_apple_MobileAsset_MacSoftwareUpdate/ee3ab6c04234b360dd8fca93c0ae49f957bf0843.zip

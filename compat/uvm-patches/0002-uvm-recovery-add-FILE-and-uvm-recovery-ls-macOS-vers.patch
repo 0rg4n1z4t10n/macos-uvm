@@ -1,4 +1,4 @@
-From 34650ae90dd209b0ac0eb0a15fe2a0944e4c3344 Mon Sep 17 00:00:00 2001
+From 655e14405d931fc1eb3939cbe9bf20a464c04b4a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 13:47:49 +0000
 Subject: [PATCH 2/3] uvm recovery add FILE and uvm recovery ls: macOS versions
