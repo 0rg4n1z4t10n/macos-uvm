@@ -66,6 +66,41 @@ static void host_action(struct in *in) { (void)in; }
 static uint32_t header(struct in *in, uint8_t *h) { in_bytes(in, h, 8); return (8); }
 #endif
 
+#ifdef DEV_fs
+extern const void *test_pci_de_vfs;
+
+static void
+device_init(void)
+{
+	static char dir[] = "/tmp/fuzz-dev-XXXXXX";
+	char opts[64], path[64];
+
+	CHECK(mkdtemp(dir) != NULL);
+	snprintf(path, sizeof(path), "%s/f", dir);
+	close(open(path, O_WRONLY | O_CREAT, 0644));
+	snprintf(opts, sizeof(opts), "ro,tag=t,path=%s", dir);
+	dev = vm_add_device(test_pci_de_vfs, opts);
+	unlink(path);
+	rmdir(dir);
+}
+
+static void device_check(void) { }
+static void host_action(struct in *in) { (void)in; usleep(100); }
+
+static uint32_t
+header(struct in *in, uint8_t *h)
+{
+	uint32_t len = 40 + in8(in);
+
+	memset(h, 0, 40);
+	memcpy(h, &len, 4);
+	h[4] = in8(in) & 63;
+	h[8] = 1;
+	h[16] = in8(in) & 3;
+	return (40);
+}
+#endif
+
 #if defined(DEV_console) || defined(DEV_sock)
 #include <errno.h>
 #include <sys/socket.h>
