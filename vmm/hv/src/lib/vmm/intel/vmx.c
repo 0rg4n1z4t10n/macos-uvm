@@ -49,6 +49,7 @@
 #include <xhyve/vmm/vmm_host.h>
 #include <xhyve/vmm/vmm_ktr.h>
 #include <xhyve/vmm/vmm_stat.h>
+#include <xhyve/vmm/vmm_mem.h>
 #include <xhyve/vmm/io/vatpic.h>
 #include <xhyve/vmm/io/vlapic.h>
 #include <xhyve/vmm/io/vlapic_priv.h>
@@ -2163,6 +2164,7 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
 			vmexit->u.paging.gpa = gpa;
 			vmexit->u.paging.fault_type = ept_fault_type(qual);
 			vmm_stat_incr(vmx->vm, vcpu, VMEXIT_NESTED_FAULT, 1);
+			vmm_mem_use(gpa, 1, true);
 			uvm_ahead_saw(gpa);
 		} else if (ept_emulation_fault(qual)) {
 			/* The address only serves to check the decoded instruction against. */

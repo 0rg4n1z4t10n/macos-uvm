@@ -41,6 +41,7 @@
 #include <xhyve/vmm/vmm_callout.h>
 #include <xhyve/vmm/vmm_stat.h>
 #include <xhyve/vmm/vmm_api.h>
+#include <xhyve/vmm/vmm_mem.h>
 #include <xhyve/firmware/bootrom.h>
 #include <xhyve/vmm/io/vatpic.h>
 #include <xhyve/vmm/io/vhpet.h>
@@ -218,6 +219,7 @@ xh_vm_map_gpa(uint64_t gpa, size_t len)
 	assert(mmap_style == VM_MMAP_ALL);
 
 	if ((gpa < lowmem) && len <= lowmem && ((gpa + len) <= lowmem)) {
+		vmm_mem_use(gpa, len, false);
 		return ((void *) (((uintptr_t) lowmem_addr) + gpa));
 	}
 
@@ -227,6 +229,7 @@ xh_vm_map_gpa(uint64_t gpa, size_t len)
 	if (gpa >= (4ull << 30)) {
 		gpa -= (4ull << 30);
 		if ((gpa < highmem) && len <= highmem && ((gpa + len) <= highmem)) {
+			vmm_mem_use(gpa + (4ull << 30), len, false);
 			return ((void *) (((uintptr_t) highmem_addr) + gpa));
 		}
 	}

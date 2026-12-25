@@ -2,7 +2,9 @@
 // host, for each way uvm-vmm could back guest RAM and run a vCPU.
 // Build: clang -O2 -o hvbench hvbench.c -framework Hypervisor
 //        codesign -f -s - --entitlements hv.entitlements hvbench
-// Run:   ./hvbench [-m MB] [-n EXITS] [-t SECONDS] [-b BACKING] [-r run|until] [mem|exit|vmcs|kick|par]...
+// Run:   ./hvbench [-m MB] [-n EXITS] [-t SECONDS] [-b BACKING] [-r run|until] [host|mem|exit|vmcs|kick|par]...
+// host: the same memory without a VM. Backings: superpage-2M maps each 2 MB page by itself, and superpage-4K does
+// so 1 MB off its place in guest memory. XNU then can't use one large entry for it and enters all 512 small ones at the first exit.
 // par: first writes from 1, 2 and 4 vCPUs at once, each on its own part of MB or all on the same MB.
 // Every row runs in its own process, and each gives up after SECONDS.
 #include <Hypervisor/hv.h>
@@ -24,6 +26,7 @@
 #include <sys/mman.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <cpuid.h>
 
 extern char **environ;
 
@@ -201,15 +204,48 @@ static void prefault(uint8_t *p, size_t n, int threads) {
     for (int i = 0; i < threads; i++) pthread_join(t[i], NULL);
 }
 
-static const char *const backings[] = {"valloc", "touched1", "touched4", "touched4-late", "mlock", "superpage", "superpage-32M", "file"};
+static const char *const backings[] = {"valloc", "touched1", "touched4", "touched4-late", "mlock", "superpage", "superpage-32M", "superpage-2M", "superpage-4K", "file"};
+
+static int superpages(uint8_t **p, size_t n) {
+    mach_vm_address_t a = 0;
+    kern_return_t kr = mach_vm_allocate(mach_task_self(), &a, n, VM_FLAGS_ANYWHERE | VM_FLAGS_SUPERPAGE_SIZE_2MB);
+    if (kr != KERN_SUCCESS) printf("mach_vm_allocate of %zu MB: %d (%s)\n", n >> 20, kr, mach_error_string(kr));
+    *p = (uint8_t *)a;
+    return kr;
+}
+
+static int test_host(const char *backing, size_t mb) {
+    size_t n = mb * MB;
+    uint8_t *p;
+    double t0 = now_us();
+    if (!strcmp(backing, "small")) {
+        p = mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+        if (p == MAP_FAILED) return 1;
+    } else if (superpages(&p, n)) {
+        return 1;
+    }
+    double t1 = now_us();
+    prefault(p, n, 1);
+    double t2 = now_us();
+    prefault(p, n, 1);
+    double t3 = now_us();
+    munmap(p, n);
+    printf("%-14s %6zu %9.1f %9.1f %8.3f %9.1f %9.1f\n", backing, mb, (t1 - t0) / 1000, (t2 - t1) / 1000,
+           (t2 - t1) / (double)(n / PAGE), (t3 - t2) / 1000, (now_us() - t3) / 1000);
+    return 0;
+}
 
 static int test_mem(const char *backing, const char *run_name, size_t mb) {
     run_fn run = strcmp(run_name, "until") ? run_old : run_until;
     size_t n = mb * MB;
+    int each = !strcmp(backing, "superpage-2M") || !strcmp(backing, "superpage-4K");
+    uint32_t gpa = RAM_GPA + (strcmp(backing, "superpage-4K") ? 0 : (uint32_t)MB);
     uint8_t *p = NULL;
     vm_setup();
     double t0 = now_us();
-    if (!strcmp(backing, "valloc")) {
+    if (each) {
+        if (superpages(&p, n)) return 1;
+    } else if (!strcmp(backing, "valloc")) {
         p = valloc(n);
     } else if (!strcmp(backing, "superpage")) {
         mach_vm_address_t a = 0;
@@ -249,6 +285,8 @@ static int test_mem(const char *backing, const char *run_name, size_t mb) {
             r = hv_vm_map(p + super, RAM_GPA + super, 32 * MB, HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC);
         }
     }
+    for (; each && super < n && r == HV_SUCCESS; super += 2 * MB)
+        r = hv_vm_map(p + super, gpa + super, 2 * MB, HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC);
     if (r == HV_SUCCESS && super < n) r = hv_vm_map(p + super, RAM_GPA + super, n - super,
         HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC);
     if (r != HV_SUCCESS) { printf("%-14s %-6s hv_vm_map failed 0x%x\n", backing, run_name, (unsigned)r); return 1; }
@@ -261,7 +299,7 @@ static int test_mem(const char *backing, const char *run_name, size_t mb) {
     static const uint8_t code[] = {0xbf, 0, 0, 0, 0, 0xb9, 0, 0, 0, 0,
                                    0x89, 0x3f, 0x81, 0xc7, 0x00, 0x10, 0x00, 0x00, 0x49, 0x75, 0xf5, 0xf4};
     memcpy(g_code + CODE, code, sizeof code);
-    put32(g_code + CODE + 1, RAM_GPA);
+    put32(g_code + CODE + 1, gpa);
     put32(g_code + CODE + 6, (uint32_t)(n / PAGE));
     double t4 = now_us();
     struct counts c = drive(run, READ_BARE);
@@ -275,7 +313,11 @@ static int test_mem(const char *backing, const char *run_name, size_t mb) {
     printf("%-14s %-6s %9.1f %8.1f %9.1f %8lu %8lu %6lu %8.3f %9.1f %6lu%s\n", backing, run_name,
            (t3 - t0) / 1000, (t2 - t1) / 1000, (t5 - t4) / 1000, c.total, c.ept, c.irq,
            (t5 - t4) / (double)(n / PAGE), (t7 - t6) / 1000, c2.total,
-           first == RAM_GPA && last == RAM_GPA + (uint32_t)(n - PAGE) ? "" : "  WRONG CONTENTS");
+           first == gpa && last == gpa + (uint32_t)(n - PAGE) ? "" : "  WRONG CONTENTS");
+    fflush(stdout);
+    hv_vcpu_destroy(g_vcpu);
+    g_have_vcpu = 0;
+    hv_vm_destroy();
     return 0;
 }
 
@@ -462,7 +504,9 @@ static void *child(void *arg) {
     (void)arg;
     const char *what = g_argv[3];
     int rc = 2;
-    if (!strcmp(what, "mem") && g_argc == 7)
+    if (!strcmp(what, "host") && g_argc == 6)
+        rc = test_host(g_argv[4], (size_t)strtoul(g_argv[5], NULL, 10));
+    else if (!strcmp(what, "mem") && g_argc == 7)
         rc = test_mem(g_argv[4], g_argv[5], (size_t)strtoul(g_argv[6], NULL, 10));
     else if (!strcmp(what, "exit") && g_argc == 8)
         rc = test_exit(g_argv[4], g_argv[5], g_argv[6], (uint32_t)strtoul(g_argv[7], NULL, 10));
@@ -534,22 +578,36 @@ int main(int argc, char **argv) {
         else if (c == 't') secs = atoi(optarg);
         else if (c == 'b') only_backing = optarg;
         else if (c == 'r') only_run = optarg;
-        else { fprintf(stderr, "usage: hvbench [-m MB] [-n EXITS] [-t SECONDS] [-b BACKING] [-r run|until] [mem|exit|vmcs|kick|par]...\n"); return 2; }
+        else { fprintf(stderr, "usage: hvbench [-m MB] [-n EXITS] [-t SECONDS] [-b BACKING] [-r run|until] [host|mem|exit|vmcs|kick|par]...\n"); return 2; }
     }
     mb = (mb + 1) & ~1ul;
     if (mb < 2 || mb > 2048 || n < 1 || n > 100000000 || secs < 1) { fprintf(stderr, "hvbench: MB is 2 to 2048, EXITS 1 to 1e8\n"); return 2; }
     if (_NSGetExecutablePath(g_self, &len)) { fprintf(stderr, "hvbench: path too long\n"); return 2; }
     snprintf(g_secs, sizeof g_secs, "%d", secs);
     all = optind == argc;
-    int mem = all, ex = all, vmcs = all, kick = all, par = all;
+    int host = all, mem = all, ex = all, vmcs = all, kick = all, par = all;
     for (int i = optind; i < argc; i++) {
+        host |= !strcmp(argv[i], "host");
         mem |= !strcmp(argv[i], "mem");
         ex |= !strcmp(argv[i], "exit");
         vmcs |= !strcmp(argv[i], "vmcs");
         kick |= !strcmp(argv[i], "kick");
         par |= !strcmp(argv[i], "par");
     }
-    char num[16];
+    char num[16], maker[13] = "";
+    unsigned a, b, cx, d;
+    __cpuid(0x40000000, a, b, cx, d);
+    memcpy(maker, &b, 4);
+    memcpy(maker + 4, &cx, 4);
+    memcpy(maker + 8, &d, 4);
+    printf("hypervisor under this host: \"%s\", last leaf 0x%x\n", maker, a);
+    if (host) {
+        printf("\nwithout a VM: one write to each 4 KB (again = a second pass)\n%-14s %6s %9s %9s %8s %9s %9s\n", "pages", "MB",
+               "setup ms", "write ms", "us/page", "again ms", "free ms");
+        snprintf(num, sizeof num, "%lu", mb);
+        spawn("host", "small", num, NULL, NULL);
+        spawn("host", "superpage", num, NULL, NULL);
+    }
     if (mem) {
         printf("\nfirst write to each 4 KB page of %lu MB (again = a second pass over the same pages)\n", mb);
         printf("%-14s %-6s %9s %8s %9s %8s %8s %6s %8s %9s %6s\n", "backing", "call", "setup ms", "map ms",

@@ -570,6 +570,7 @@ vm_gpa2hva(struct vm *vm, uint64_t gpa, uint64_t len) {
 		return NULL;
 	}
 
+	vmm_mem_use(gpa, len, false);
 	return (void *) (((uintptr_t) base) + offset);
 }
 
