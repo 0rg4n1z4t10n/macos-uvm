@@ -41,6 +41,7 @@ jobs:
     outputs:
       mac: ${{ steps.diff.outputs.mac }}
       round_trip: ${{ steps.diff.outputs.round_trip }}
+      secure: ${{ steps.diff.outputs.secure }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,6 +53,7 @@ jobs:
         run: |
           from=${BASE:-$BEFORE}
           echo "round_trip=$(scripts/round-trip-kind.sh)" >> "$GITHUB_OUTPUT"
+          echo "secure=$(scripts/round-trip-kind.sh --secure)" >> "$GITHUB_OUTPUT"
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then echo mac=true >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" != refs/heads/master ]; then echo mac=false >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ -z "$from" ] || ! git cat-file -e "$from^{commit}" 2>/dev/null; then
@@ -121,7 +123,7 @@ jobs:
     needs: [changes, macos]
     if: github.event_name == 'workflow_dispatch' && inputs.vm
     runs-on: macos-15-intel
-    timeout-minutes: 50
+    timeout-minutes: 75
     permissions:
       contents: write  # beacon.sh pushes logs to vmm-logs/<run>-vmm in case the runner hangs
       packages: write
@@ -149,7 +151,7 @@ jobs:
                      "$HOME/Library/Application Support/macos-uvm"/cache/build-logs/last/*/* \
                      /tmp/uvm-$(id -u)/*/serial.log /tmp/uvm-$(id -u)/*/events.jsonl /tmp/uvm-$(id -u)/*/uvm-start.log; do
               [ -f "$f" ] && cp "$f" "logs/$(basename "$(dirname "$(dirname "$f")")")-$(basename "$(dirname "$f")")-$(basename "$f")"; done; done' >/dev/null 2>&1 &
-          nohup vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "logs/*" >/dev/null 2>&1 &
+          nohup vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "secure-test.txt" "logs/*" >/dev/null 2>&1 &
       - name: Recovery base round trip (full when the VMM, base, layers or push/pull changed since the last release, else quick)
         timeout-minutes: 30
         env:
@@ -158,6 +160,12 @@ jobs:
           QUICK: ${{ (inputs.push || needs.changes.outputs.round_trip == 'full') && '0' || '1' }}
           REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:ci-${{ github.run_id }}
         run: scripts/test-recovery.sh 2>&1 | tee recovery-test.txt; exit "${PIPESTATUS[0]}"
+      - name: uvm run --secure and secure true (with the full round trip, or when files that --secure touches changed since the last release)
+        if: ${{ !cancelled() && (inputs.push || needs.changes.outputs.secure == 'yes') }}
+        timeout-minutes: 25
+        run: |
+          NET=0; sudo -n true 2> /dev/null && NET=1
+          NET=$NET scripts/test-secure.sh 2>&1 | tee secure-test.txt; exit "${PIPESTATUS[0]}"
       - name: Plain Intel image on uvm-vmm
         if: always() && inputs.plain
         timeout-minutes: 12
@@ -166,9 +174,11 @@ jobs:
         if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: ONCE=1 vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "logs/*"
+        run: ONCE=1 vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "secure-test.txt" "logs/*"
       - if: always()
         run: '{ echo "### uvm-vmm from the PKG"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|after|Darwin|launchd|kernel drivers|preparation" vmm-test.txt recovery-test.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+      - if: ${{ always() && hashFiles('secure-test.txt') != '' }}
+        run: '{ echo "### uvm run --secure"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|^base:|kernel collection|kcboot:" secure-test.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
 
   macos-arm64:
     name: Apple silicon build and tests (best effort)

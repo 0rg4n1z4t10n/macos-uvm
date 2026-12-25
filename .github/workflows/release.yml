@@ -24,6 +24,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       needed: ${{ steps.version.outputs.needed }}
       round_trip: ${{ steps.version.outputs.round_trip }}
+      secure: ${{ steps.version.outputs.secure }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,6 +34,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           echo "round_trip=$(scripts/round-trip-kind.sh)" >> "$GITHUB_OUTPUT"
+          echo "secure=$(scripts/round-trip-kind.sh --secure)" >> "$GITHUB_OUTPUT"
           VERSION=$(tr -d ' \n' < VERSION)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           if gh release view "v$VERSION" >/dev/null 2>&1; then
@@ -86,7 +88,7 @@ jobs:
     name: Installed PKG on an Intel Mac (quick, or the full round trip when the VMM, base, layers or push/pull changed)
     needs: [check, release]
     runs-on: macos-15-intel
-    timeout-minutes: 45
+    timeout-minutes: 70
     permissions:
       contents: read
       packages: write
@@ -110,8 +112,16 @@ jobs:
           PUSH: ${{ needs.check.outputs.round_trip == 'full' && '1' || '0' }}
           REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:release-${{ needs.check.outputs.version }}
         run: scripts/test-recovery.sh 2>&1 | tee mac-check.txt; exit "${PIPESTATUS[0]}"
+      - name: uvm run --secure and secure true (with the full round trip, or when files that --secure touches changed)
+        if: ${{ !cancelled() && needs.check.outputs.secure == 'yes' }}
+        timeout-minutes: 25
+        run: |
+          NET=0; sudo -n true 2> /dev/null && NET=1
+          NET=$NET scripts/test-secure.sh 2>&1 | tee secure-check.txt; exit "${PIPESTATUS[0]}"
       - if: always()
         run: '{ echo "### ${{ needs.check.outputs.round_trip }} check of the installed PKG"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|kernel drivers|preparation" mac-check.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+      - if: ${{ always() && hashFiles('secure-check.txt') != '' }}
+        run: '{ echo "### uvm run --secure on the installed PKG"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|^base:|kernel collection|kcboot:" secure-check.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
 
   publish:
     needs: [check, mac-check]
