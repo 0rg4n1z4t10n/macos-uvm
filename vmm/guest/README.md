@@ -22,7 +22,7 @@ Tried in one VM with none of Apple's services, then again after the hand-over (l
 
 | Works without | Needs launchd's jobs |
 |---|---|
-| sh, perl, tar, curl over https, name lookups | programs signed by a developer (GitHub's own `node`): killed, `amfid` checks them |
+| sh, perl, tar, curl over https, name lookups; GitHub's `node` and its runner program, Apple's `git` (live 208, 209) | programs signed by a developer (GitHub's own `node`), but only with `UVM_VMM_SECURE=1`: `amfid` checks them |
 | ad hoc signed programs, such as `node` after `codesign -f -s -` | `codesign -v`, `security`: `trustd`, `securityd` |
 | `launchctl`, `scutil`: start, but have nothing to ask | `defaults`: `cfprefsd` |
 | `mktemp`, but in /var/tmp: no per-user folders | `hdiutil`, `diskutil`: `diskarbitrationd` and others |
@@ -35,19 +35,30 @@ connection is refused. A new one is needed because only programs it starts find 
 image has jobs for them (`JOB="agent net dns"`; each job waits for the old process to end,
 `uvm-init follow`); otherwise they stop, for configd and mDNSResponder.
 
-A developer's program, such as GitHub's own `node`, needs launchd with three jobs: `amfid` (its plist is
+With the code signing driver on (`UVM_VMM_SECURE=1`), a developer's program, such as GitHub's own `node`, needs launchd with three jobs: `amfid` (its plist is
 `com.apple.MobileFileIntegrity`), `trustd` and `dirhelper` (`KEEP='MobileFileIntegrity|trustd|dirhelper'` for `recovery/jobs.sh`). Without `dirhelper`,
 `trustd` finds no folder for its files, ends itself after 0.1 s and is started again every 10 s, and the program waits (live 198). With the three, the first
 start of `node --version` took 3.7 s on a GitHub Mac and later ones 0.06 s; the three and trustd's helper use 30 MB (live 199).
-
-The boot argument `amfi_allow_any_signature=1` lets developers' programs run without `amfid`. It
-loosens the guest's signature checks, so a program could run there and fail on a normal Mac.
 
 Boot arguments: `uvm.net=0`, `uvm.disks=0`, `uvm.shell=1` (serial shell), `uvm.hostname=NAME`,
 `uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`, `uvm.layers=N`, `uvm.launchd=1` (launchd takes
 over as soon as our services run; on Apple silicon process 1 takes no signals). Marks in
 nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in
 `/var/run/uvm-disks.txt`.
+
+## Checks that are off for speed
+
+| Off | What it no longer protects | Who needs it on | On again |
+|---|---|---|---|
+| macOS's code signing driver (`amfi_get_out_of_my_way=1`, added to the guest's boot arguments by the VMM, `kcboot.c`) | A program runs whoever signed it, also with entitlements it has no right to | tests of signing, entitlements, provisioning or library validation; anything that has to fail as it would on a normal Mac | `UVM_VMM_AMFI=1` |
+| The kernel's check that one signature covers the whole library cache, until the agent first calls | A changed page of our own image's library file, during the start only: it's back before the first command | nobody we know of | `UVM_VMM_CACHE_LATER=0`, with an image made with `CACHE_HASHES=code` |
+
+`UVM_VMM_SECURE=1` in the VMM's environment brings back all that a job can notice, for the VM as a whole. The check of each
+page against its signature stays on by default (`cs_enforcement_disable=1` saved nothing): a changed program that was signed
+with `codesign -o kill` is killed either way (live 209).
+
+Checking a signature (`codesign -v`, `security`, notarisation) is done by programs and services, not by the driver: it needs launchd
+with `trustd`, `securityd` and what they ask for, with or without `UVM_VMM_SECURE=1`.
 
 ## Layers
 
