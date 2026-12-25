@@ -1,0 +1,51 @@
+461aa04 Safari as a layer, and the window tests for a real Mac
+[QEMU ready at 2303 s]
+build/uvm-boot-test: replacing existing signature
+[built at 2314 s]
+image version 27.3.1 build 26C91, 333 MB downloaded
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-init: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-net: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/hostfs: replacing existing signature
+141-78526-093.dmg is compressed
+error: Apple's recovery system couldn't be fetched
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+part safari 141-78526-093.dmg, trust cache Firmware/141-78526-093.dmg.trustcache
+part safari-trustcache type=trca stored=1993 unpacked=2112
+
+real	0m1.436s
+user	0m0.422s
+sys	0m0.149s
+total 10286680
+drwxr-xr-x  23 runner  staff         736 Dec 24 23:54 .
+drwx------+ 58 runner  staff        1856 Dec 24 23:26 ..
+-rw-r--r--   1 runner  staff       24520 Dec 24 23:32 base-jobs.txt
+-rw-r--r--@  1 runner  staff         553 Dec 24 23:32 base-recipe.txt
+-rw-r--r--@  1 runner  staff       18542 Dec 24 23:32 base-spec.txt
+-rw-r--r--   1 runner  staff       26784 Dec 24 23:32 base-trust.raw
+-rw-r--r--   1 runner  staff       26736 Dec 24 23:16 base-trustcache.raw
+-rw-r--r--@  1 runner  staff          36 Dec 24 23:32 base-volume.txt
+-rw-r--r--   1 runner  staff  1779103744 Dec 24 23:16 base.dmg
+-rw-------   1 runner  staff  3018862592 Dec 24 23:32 base.img
+-rw-r--r--   1 runner  staff         728 Dec 24 23:32 com.github.uvm.agent.plist
+-rw-r--r--   1 runner  staff         579 Dec 24 23:32 com.github.uvm.dns.plist
+-rw-r--r--   1 runner  staff         579 Dec 24 23:32 com.github.uvm.net.plist
+-rw-r--r--@  1 runner  staff          52 Dec 24 23:16 complete.txt
+-rw-r--r--   1 runner  staff         216 Dec 24 23:32 datavolume.sh
+-rw-r--r--   1 runner  staff       61216 Dec 24 23:16 devicetree.raw
+-rw-r--r--   1 runner  staff       35891 Dec 24 23:32 folders
+-rw-r--r--   1 runner  staff    82149376 Dec 24 23:16 kernel.raw
+-rw-r--r--   1 runner  staff      199960 Dec 24 23:32 launchd.plist
+-rw-r--r--   1 runner  staff   383778816 Dec 24 23:16 ramdisk.raw
+-rw-r--r--   1 runner  staff          17 Dec 24 23:32 rc.cdrom.sh
+-rw-r--r--   1 runner  staff        2112 Dec 24 23:54 safari-trustcache.raw
+-rw-r--r--   1 runner  staff       23432 Dec 24 23:16 trustcache.raw
+== safari
+nonce slot wait 10 ms at 0xfffffe000f98fce4
+aes 0x28220000 0x28230000 interrupt 0x32, helper instructions 1 1
+kernel uuid 71B325EC-7E98-AFA3-8720-757FF29E5514, 218 entries, 19 pointer-authentication call sites, 78 MB placed
+vsock init 1:0 = /tmp/uvm-h3y1qu9d, guest_cid = 00000003
+error: /Users/runner/Library/Caches/macos-uvm-boot-test/safari.img can't be used as a disk: No such file or directory
+the disk couldn't be added
+[try 8 took 32 s]
