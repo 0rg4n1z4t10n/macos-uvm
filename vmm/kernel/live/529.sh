@@ -1,6 +1,8 @@
-# On a quick Mac (36 to 37 ms) the kept kernel arrives 0.10 s sooner (0.055 s after the VMM's start, 0.154 without) and has lost all of it by pmap_init: 0.61 s against 0.60
-# (529-lost2). A page of the file that the kernel first reads and then writes leaves the VM twice. Does copying the writable parts beforehand help (own), or reading
-# the whole file with four threads (whole)? new makes the kernel afresh. 0 is the start that keeps the file.
+# What the guest kernel's own protections and extras cost, one by one on top of the new set (without the kept kernel): the read-only list of loaded kexts for panic reports,
+# made read-only again after each load with a message to every processor (sums); the sandbox and six other policy kexts (nobox); crypto self tests (fips); DTrace (nodt).
+# First whether each starts and its pages, then one start with samples, then rounds. AFTER has the time for 100 commands in a row.
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-export EXTRA=+nest; for k in new+ready new+ready+own new+ready+whole; do try "$k" q0; done; TURN=q turns 5 new+ready new+ready+own new+ready+whole new
-grep -h "copied beforehand" "$main"/log/vmm-*own-q1.txt; grep -h "kernel prepared" "$main"/log/vmm-*-q[1-5].txt; cat log/rows.txt
+export EXTRA=+nest FIRSTCMD="/bin/bash -c 'time for i in {1..100}; do /bin/ls / > /dev/null; done' 2>&1 | paste -sd ' ' -; /usr/sbin/sysctl kern.boottime"
+pages new new+sums new+nodt new+fips new+nobox; grep -h "is left out\|not found" "$main"/log/vmm-new+{sums,nodt}-p.txt
+KIND=prof try new+sums+nodt+fips p
+TURN=s turns 5 new new+sums new+nodt new+fips new+nobox; cat log/rows.txt

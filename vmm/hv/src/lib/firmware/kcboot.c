@@ -541,6 +541,23 @@ skip_zeroing_tables(const uint8_t *kc, size_t kc_size)
 	fprintf(stderr, "kcboot: zeroing of the first page tables found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
 }
 
+/* UVM_VMM_SKIP=SYMBOL[,SYMBOL...]: these functions of the kernel return 0 at once. For trying out what a part of the kernel costs. */
+static void
+skip_functions(const uint8_t *kc, size_t kc_size, const char *names)
+{
+	static const uint8_t code[] = {0x31, 0xc0, 0xc3};
+	char *list = strdup(names), *rest = list, *name;
+	uint64_t start, end;
+
+	while (list != NULL && (name = strsep(&rest, ",")) != NULL) {
+		bool ok = symbol_range(kc, kc_size, name, &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start >= sizeof(code);
+		if (ok)
+			memcpy(gpa(start - KERNEL_BASE), code, sizeof(code));
+		fprintf(stderr, "kcboot: %s %s\n", name, ok ? "is left out" : "not found, stays");
+	}
+	free(list);
+}
+
 /*
  * UVM_VMM_CLOCK_LATER=1: IOKitInitializeTime() waits up to 30 s each for the drivers of the clock and of the NVRAM. The clock's driver reads its
  * chip about 1,500 times first, two exits each, while the start waits. Both waits become 0 s, and process 1 sets the time from uvm.clock.
@@ -601,7 +618,7 @@ static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
 	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
-	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET"};
+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SKIP", "SET"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
 	size_t size = 0;
@@ -1163,6 +1180,8 @@ kcboot(void)
 		no_pending_ipi(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_LAZY_TIMER") != NULL && *getenv("UVM_VMM_LAZY_TIMER") == '1')
 		lazy_timer(kc, (size_t)st.st_size);
+	if (getenv("UVM_VMM_SKIP") != NULL)
+		skip_functions(kc, (size_t)st.st_size, getenv("UVM_VMM_SKIP"));
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
 
