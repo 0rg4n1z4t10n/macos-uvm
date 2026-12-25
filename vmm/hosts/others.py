@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """others.py [STATE]: one line on the processor time that GitHub's own programs and macOS's disk services take on this Mac, so that slow
 measurements can be told apart. It only looks. Root sees all of them (sudo -n). Percent of one processor, since the last call with the same
-STATE file, or since the program's start for a new one. A program's children that have ended count for it: ankaupd.sh does its work in them."""
+STATE file, or since the program's start for a new one. A program's children that have ended count for it: ankaupd.sh does its work in them,
+and so, at launchd, does every service that has ended, ankaupd.sh too: launchd starts it anew each time."""
 import ctypes, json, os, subprocess, sys, time
 
 # What the line calls it, and what its command contains.
-WATCHED = [("ankaupd", "/Anka/addons/ankaupd"), ("anka", "/Anka/addons/"), ("provjobd", "/provjobd"), ("agent", "/hosted-compute-agent"), ("runner", "/Runner."),
-           ("diskarbitrationd", "/diskarbitrationd"), ("storagekitd", "/storagekitd"), ("mds", "/mds"), ("fseventsd", "/fseventsd")]
+WATCHED = [("ankaupd", "/Anka/addons/ankaupd"), ("anka", "/Anka/addons/"), ("provjobd", "/provjobd"), ("agent", "/hosted-compute-agent"),
+           ("diskarbitrationd", "/diskarbitrationd"), ("storagekitd", "/storagekitd"), ("mds", "/mds"), ("mds", "/mdworker"), ("trustd", "/trustd"),
+           ("fseventsd", "/fseventsd"), ("launchd and ended", "/sbin/launchd")]
+JOB = "/Runner.Worker"
 
 
 def usage():
@@ -33,19 +36,21 @@ def elapsed(text):
 
 def families(listing):
     """{name: [(pid, seconds since its start)]}, with the processes that a watched one started and that still run."""
-    parent, name, age = {}, {}, {}
+    parent, name, age, jobs = {}, {}, {}, set()
     for line in listing.splitlines():
         pid, above, since, command = line.split(None, 3)
         pid = int(pid)
         parent[pid], age[pid] = int(above), elapsed(since)
+        if JOB in command:
+            jobs.add(pid)
         name[pid] = next((n for n, part in WATCHED if part in command), None)
     found = {}
     for pid in parent:
         up = pid
         # A session's own scripts run under Runner.Worker, so its children aren't counted.
-        while name.get(up) is None and parent.get(up, 0) > 1 and name.get(parent[up]) != "runner":
+        while name.get(up) is None and up not in jobs and parent.get(up, 0) > 1:
             up = parent[up]
-        if name.get(up):
+        if name.get(up) and up not in jobs:
             found.setdefault(name[up], []).append((pid, age[pid]))
     return found
 
@@ -53,7 +58,7 @@ def families(listing):
 def report(found, seconds, before, now):
     """The line's parts and the next state."""
     parts, state = [], {"at": now}
-    for name, _ in WATCHED:
+    for name in dict.fromkeys(n for n, _ in WATCHED):
         if name not in found:
             continue
         used_all, oldest = 0.0, max(age for _, age in found[name])

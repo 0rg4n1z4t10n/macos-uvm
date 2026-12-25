@@ -126,6 +126,11 @@ Each figure is one look, the last heartbeat that a session pushed (`heartbeat.tx
 children, so it reads as 0 % while they keep a processor busy. So these figures are too low for it, and say little about how many Macs have it.
 
 `vmm/hosts/others.py` therefore counts the ended children too. `live.sh` writes its line into `ready.txt` at a session's start, and into `others.txt` once a minute, with the time. A slow start can then be compared with the minute it ran in.
+Tried on one Mac (`004.log` on 51789207154-checks): a busy loop of 5 s and an ended child of 3 s read as 4.5 and 3.0 s, and a call takes 0.13 s. Launchd starts `ankaupd.sh` anew each time, for 10 s or less there, so a look a minute misses most of its runs.
+What they use shows up under "launchd and ended", with that of all other services that ended in that minute.
+
+**A fresh Mac is busy with itself.** On that Mac, 1.5 to 2.5 minutes after its start, Spotlight's `mds_stores` and `mds` took 0.8 to 1.2 processors, eight `mdworker_shared` for a while as much again, and `trustd` 0.4 to 0.5, of four in all. Sessions that call
+`get-basesystem.sh` switch Spotlight's index off; anything timed before that, or without it, competes with it.
 
 ## Mac sessions that survive a lost Mac
 

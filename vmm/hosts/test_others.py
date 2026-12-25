@@ -13,6 +13,8 @@ LIST = """    1     0      10:00 /sbin/launchd
  1002   996      05:00 /Users/runner/actions-runner/cached/bin/Runner.Worker spawnclient 143 146
  3593  1002      04:00 /bin/bash vmm/ci/live.sh
  3600  3593      04:00 /x/uvm-vmm-core -c 4
+  263     1      10:00 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 4015     1      00:30 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared
 10354     1      02:51 /bin/bash /Library/Application Support/Veertu/Anka/addons/ankaupd.sh
 11172 10354      00:01 /bin/bash /Library/Application Support/Veertu/Anka/addons/ankaupd.sh
 11173 11172      00:01 diskutil info disk0"""
@@ -22,7 +24,7 @@ class Others(unittest.TestCase):
     def test_who_belongs_to_whom(self):
         found = others.families(LIST)
         self.assertEqual({n: [p for p, _ in v] for n, v in found.items()},
-                         {"diskarbitrationd": [114], "agent": [984], "provjobd": [990], "runner": [996, 1002], "ankaupd": [10354, 11172, 11173]})
+                         {"launchd and ended": [1], "diskarbitrationd": [114], "agent": [984, 996], "provjobd": [990], "mds": [263, 4015], "ankaupd": [10354, 11172, 11173]})
 
     def test_percent_of_its_life_then_since_the_last_call(self):
         found = {"ankaupd": [(5, 100)]}
