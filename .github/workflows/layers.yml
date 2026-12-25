@@ -1,0 +1,71 @@
+name: Layers
+
+# Reads the macOS builds of the tools in layers/ on Linux; results go to the branch vmm-logs/RUN-layers.
+on:
+  push:
+    branches: [claude/project-thread-apw05t]
+    paths: [layers/ci/**, .github/workflows/layers.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: layers-${{ github.ref }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tools: ${{ steps.plan.outputs.tools }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          lock=$(sed -n 's/^lock: *//p' layers/ci/request)
+          [ -z "$lock" ] || python3 layers/tools/lock.py layers $lock || true
+          list=$(for t in $(sed -n 's/^analyze: *//p' layers/ci/request); do [ -f "layers/$t/sources.txt" ] && echo "$t"; done)
+          echo "tools=$(printf '%s\n' $list | jq -Rsc 'split("\n") | map(select(. != ""))')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sources
+          path: layers/*/sources.txt
+  tool:
+    needs: plan
+    if: needs.plan.outputs.tools != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: ${{ fromJSON(needs.plan.outputs.tools) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: sources, path: layers }
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TOOL: ${{ matrix.tool }}
+        run: layers/ci/tool.sh "$TOOL" "out/$TOOL" 2>&1 | tee "$TOOL.log"; mkdir -p "out/$TOOL"; mv "$TOOL.log" "out/$TOOL/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.tool }}
+          path: out
+  results:
+    needs: [plan, tool]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: repo }
+      - uses: actions/download-artifact@v4
+        with: { path: all }
+      - run: |
+          cd repo
+          git checkout -q --orphan logs && git rm -rfq .
+          cp -r ../all/sources sources
+          for d in ../all/result-*/*; do cp -r "$d" .; done
+          git add -A
+          git -c user.name=layers -c user.email=layers@users.noreply.github.com commit -qm "Layers run $GITHUB_RUN_ID"
+          git push -q origin "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-layers"

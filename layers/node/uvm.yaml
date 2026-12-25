@@ -1,0 +1,7 @@
+# Node.js with npm. First: layers/tools/fetch.sh node
+from: recovery
+disk: 512MiB
+layer: { name: node, path: [bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - script: ./install.sh

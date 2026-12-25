@@ -1,0 +1,7 @@
+# Java: Eclipse Temurin's JDK. First: layers/tools/fetch.sh java
+from: recovery
+disk: 512MiB
+layer: { name: java, path: [Contents/Home/bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - script: ./install.sh

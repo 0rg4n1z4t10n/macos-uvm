@@ -1,0 +1,7 @@
+# Go. First: layers/tools/fetch.sh go
+from: recovery
+disk: 512MiB
+layer: { name: go, path: [go/bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - script: ./install.sh

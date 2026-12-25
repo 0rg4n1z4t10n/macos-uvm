@@ -1,0 +1,7 @@
+# git and Git LFS. First: layers/tools/fetch.sh git
+from: recovery
+disk: 256MiB
+layer: { name: git, path: [bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - script: ./install.sh
