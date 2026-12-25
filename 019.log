@@ -1,0 +1,11 @@
+== 19
+ROW tag                fw kernel  load1  ready    cmd
+layer: actions runner 2.339.1
+layer: git 2.39.5 from the Command Line Tools
+layer: 10 host addresses
+layer: 34 programs and libraries signed ad hoc
+layer: 604M
+mkdisk: /Users/runner/work/macos-uvm/macos-uvm/out/layer.cdr, 4g
+/Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/image.sh: line 6: /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/agenttrial.sh: No such file or directory
+grep: vm/vm-up.out: No such file or directory
+[exit 1 after 245 s]
