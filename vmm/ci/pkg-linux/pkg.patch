@@ -1,0 +1,1627 @@
+From f7e1a8e3fb7a43e8f40cb0f93541928f01e521f8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:53:12 +0000
+Subject: [PATCH] Build and check the PKG on Linux
+
+A Mac's build still makes the releases.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .github/workflows/ci.yml                      |   9 +-
+ .github/workflows/linux-pkg.yml               |  48 +++
+ .github/workflows/release.yml                 |   9 +-
+ packaging/check.py                            | 120 ++++++
+ packaging/linux/README.md                     |  27 ++
+ packaging/linux/bin/cc                        |   1 +
+ packaging/linux/bin/clang                     |  18 +
+ packaging/linux/bin/codesign                  | 349 ++++++++++++++++++
+ packaging/linux/bin/dtrace                    |   1 +
+ packaging/linux/bin/hdiutil                   |  39 ++
+ packaging/linux/bin/ld                        | 130 +++++++
+ packaging/linux/bin/lipo                      |  44 +++
+ packaging/linux/bin/strip                     |   2 +
+ packaging/linux/bin/swift                     |   8 +
+ packaging/linux/bin/swiftc                    |   6 +
+ packaging/linux/bin/sysctl                    |   3 +
+ .../include/CoreFoundation/CoreFoundation.h   |  33 ++
+ packaging/linux/setup.sh                      |  19 +
+ .../CoreFoundation.tbd                        |   9 +
+ packaging/linux/swift-parts.py                |  76 ++++
+ packaging/pkg.py                              | 289 +++++++++++++++
+ packaging/test_packaging.py                   | 110 ++++++
+ scripts/package.sh                            |  26 +-
+ 23 files changed, 1359 insertions(+), 17 deletions(-)
+ create mode 100644 .github/workflows/linux-pkg.yml
+ create mode 100755 packaging/check.py
+ create mode 100644 packaging/linux/README.md
+ create mode 120000 packaging/linux/bin/cc
+ create mode 100755 packaging/linux/bin/clang
+ create mode 100755 packaging/linux/bin/codesign
+ create mode 120000 packaging/linux/bin/dtrace
+ create mode 100755 packaging/linux/bin/hdiutil
+ create mode 100755 packaging/linux/bin/ld
+ create mode 100755 packaging/linux/bin/lipo
+ create mode 100755 packaging/linux/bin/strip
+ create mode 100755 packaging/linux/bin/swift
+ create mode 100755 packaging/linux/bin/swiftc
+ create mode 100755 packaging/linux/bin/sysctl
+ create mode 100644 packaging/linux/include/CoreFoundation/CoreFoundation.h
+ create mode 100644 packaging/linux/setup.sh
+ create mode 100644 packaging/linux/stubs/CoreFoundation.framework/CoreFoundation.tbd
+ create mode 100755 packaging/linux/swift-parts.py
+ create mode 100755 packaging/pkg.py
+ create mode 100644 packaging/test_packaging.py
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index b811d715..742a5b9f 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -72,6 +72,13 @@ jobs:
+   firmware:
+     uses: ./.github/workflows/firmware.yml
+ 
++  pkg:
++    needs: firmware
++    uses: ./.github/workflows/linux-pkg.yml
++    permissions:
++      contents: read
++      actions: read
++
+   turn:
+     needs: changes
+     if: needs.changes.outputs.mac == 'true'
+@@ -87,7 +94,7 @@ jobs:
+     # Hosted Intel Macs: builds and tests everything that doesn't need Apple
+     # silicon, and builds the universal PKG. Apple silicon runners are often
+     # short of capacity, so the arm64 job below is best effort.
+-    needs: [changes, check, firmware, turn]
++    needs: [changes, check, firmware, pkg, turn]
+     if: needs.changes.outputs.mac == 'true'
+     runs-on: macos-15-intel
+     timeout-minutes: 60
+diff --git a/.github/workflows/linux-pkg.yml b/.github/workflows/linux-pkg.yml
+new file mode 100644
+index 00000000..8518e7ef
+--- /dev/null
++++ b/.github/workflows/linux-pkg.yml
+@@ -0,0 +1,48 @@
++name: PKG on Linux
++
++# Builds the PKG on Linux and checks what is in it, before a Mac is asked for. The Swift programs come from an earlier Mac build (packaging/linux/README.md).
++on:
++  workflow_call:
++
++permissions:
++  contents: read
++  actions: read
++
++env:
++  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
++
++jobs:
++  pkg:
++    name: Build and check the PKG
++    runs-on: ubuntu-latest
++    timeout-minutes: 15
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-go@v5
++        with:
++          go-version: "1.23"
++          cache: false
++      - uses: actions/download-artifact@v4
++        with:
++          name: bhyve-firmware
++          path: fw
++      - name: Tools
++        run: |
++          python3 packaging/test_packaging.py
++          python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
++          sudo apt-get install -y -qq mtools > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq mtools > /dev/null; }
++          git init -q osx-kvm && git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
++      - id: swift
++        env:
++          GH_TOKEN: ${{ github.token }}
++        run: |
++          read -r kind commit < <(packaging/linux/swift-parts.py "$RUNNER_TEMP/parts" --nearest)
++          echo "kind=$kind" >> "$GITHUB_OUTPUT"
++          echo "The Swift programs are from $commit: $kind sources" | tee -a "$GITHUB_STEP_SUMMARY"
++      - name: Package
++        run: SWIFT_PARTS=$RUNNER_TEMP/parts UVM_REQUIRE_VMM=1 FW_DIR=$PWD/fw OSXKVM=$PWD/osx-kvm scripts/package.sh
++      - uses: actions/upload-artifact@v4
++        with:
++          name: ${{ steps.swift.outputs.kind == 'same' && 'macos-uvm-pkg-linux' || 'pkg-with-older-uvm' }}
++          path: dist/*.pkg
++          retention-days: 14
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index 6b7c4baf..7e0bd279 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -52,8 +52,15 @@ jobs:
+     if: needs.check.outputs.needed == 'true'
+     uses: ./.github/workflows/linux-checks.yml
+ 
++  pkg:
++    needs: firmware
++    uses: ./.github/workflows/linux-pkg.yml
++    permissions:
++      contents: read
++      actions: read
++
+   release:
+-    needs: [check, linux-checks, firmware]
++    needs: [check, linux-checks, firmware, pkg]
+     if: needs.check.outputs.needed == 'true'
+     # Intel Macs are reliably available; the PKG is universal (arm64 cross-built).
+     runs-on: macos-15-intel
+diff --git a/packaging/check.py b/packaging/check.py
+new file mode 100755
+index 00000000..f6d87c5a
+--- /dev/null
++++ b/packaging/check.py
+@@ -0,0 +1,120 @@
++#!/usr/bin/env python3
++"""check.py PKG [VERSION]: whether a macos-uvm PKG holds what it should, on any system, before a Mac installs it.
++
++UVM_REQUIRE_VMM=0 allows a PKG without the Intel VMM. Prints one line per problem."""
++import importlib.machinery
++import importlib.util
++import os
++import pathlib
++import re
++import struct
++import sys
++
++sys.dont_write_bytecode = True
++here = pathlib.Path(__file__).resolve().parent
++sys.path.insert(0, str(here))
++import pkg  # noqa: E402
++
++loader = importlib.machinery.SourceFileLoader("codesign", str(here / "linux/bin/codesign"))
++codesign = importlib.util.module_from_spec(importlib.util.spec_from_loader("codesign", loader))
++loader.exec_module(codesign)
++
++BIN, LIBEXEC, SHARE = "./usr/local/bin/", "./usr/local/libexec/macos-uvm/", "./usr/local/share/macos-uvm/"
++NEEDED = [BIN + "uvm", BIN + "uvm-runner", LIBEXEC + "uvm-agent", SHARE + "bench.sh", SHARE + "examples/minimal/uvm.yaml", SHARE + "runner/guest/install-runner.sh", SHARE + "licenses/NOTICE.md"]
++VMM = [LIBEXEC + name for name in ("uvm-vmm", "uvm-vmm-core", "uvm-start", "apfs-volumes", "smc-osk", "firmware/BHYVE.fd", "opencore.img", "opencore-recovery.img", "recovery/mkrecovery.sh",
++                                   "direct-boot.sh", "kexts.txt", "vmm/ci/mkbase.sh", "vmm/guest/build/uvm-init", "vmm/guest/build/uvm-net", "vmm/guest/build/uvm-pid1",
++                                   "vmm/hostbase/build/hostfs")] + [SHARE + "licenses/hyperkit.txt"]
++UNIVERSAL = {BIN + "uvm", BIN + "uvm-runner", LIBEXEC + "uvm-agent", LIBEXEC + "vmm/guest/build/uvm-init", LIBEXEC + "vmm/guest/build/uvm-net"}
++ENTITLED = {BIN + "uvm": "com.apple.security.virtualization", LIBEXEC + "uvm-vmm-core": "com.apple.security.hypervisor"}
++APPLES = re.compile(r"(boot\.efi|.*kernelcache.*|prelinkedkernel|BaseSystem.*|.*\.chunklist|.*\.dmg|kernel|.*\.ipsw)$", re.I)
++INTEL, ARM = 0x01000007, 0x0100000C
++DYLIBS, BUILD, MINIMUM, SIGNATURE = (0x0C, 0x80000018, 0x8000001F), 0x32, 0x24, 0x1D
++
++
++def commands(program):
++    at = 32
++    for _ in range(struct.unpack_from("<I", program, 16)[0]):
++        kind, size = struct.unpack_from("<II", program, at)
++        yield kind, program[at:at + size]
++        at += size
++
++
++def program(name, data):
++    parts = {kind: part for kind, _, part in pkg.slices(data)}
++    if name in UNIVERSAL and set(parts) != {INTEL, ARM}:
++        yield "%s: not for both processors" % name
++    for kind, part in parts.items():
++        if kind == INTEL and name not in ENTITLED and name not in UNIVERSAL and SIGNATURE not in (command for command, _ in commands(part)):
++            continue
++        try:
++            signed = codesign.Program(name, part)
++            yield from signed.problems()
++            blobs = signed.blobs()
++        except (KeyError, ValueError, struct.error) as error:
++            yield "%s: no signature: %s" % (name, error)
++            continue
++        if b"Software Signing" in b"".join(content for slot, content in blobs.items() if slot >= 0x10000):
++            yield "%s: signed by Apple" % name
++        if ENTITLED.get(name, "").encode() not in blobs.get(5, b""):
++            yield "%s: without the entitlement %s" % (name, ENTITLED[name])
++        for kind, content in commands(part):
++            if kind in DYLIBS:
++                library = content[struct.unpack_from("<I", content, 8)[0]:].rstrip(b"\0").decode()
++                if not library.startswith(("/usr/lib/", "/System/Library/")):
++                    yield "%s: needs %s" % (name, library)
++            if name in ENTITLED and kind in (BUILD, MINIMUM):
++                oldest = struct.unpack_from("<I", content, 12 if kind == BUILD else 8)[0]
++                if oldest > 15 << 16:
++                    yield "%s: needs macOS %d.%d" % (name, oldest >> 16, oldest >> 8 & 0xFF)
++
++
++def problems(path, version=None, vmm=True):
++    parts = pkg.read(path)
++    for name in ("Distribution", "component.pkg/Bom", "component.pkg/Payload", "component.pkg/PackageInfo"):
++        if name not in parts:
++            yield "%s is missing" % name
++            return
++    for name in ("Distribution", "component.pkg/PackageInfo"):
++        if version and 'version="%s"' % version not in parts[name].decode():
++            yield "%s: not version %s" % (name, version)
++    if 'hostArchitectures="x86_64,arm64"' not in parts["Distribution"].decode():
++        yield "Distribution: would ask for Rosetta"
++    files, listed = pkg.payload(parts["component.pkg/Payload"]), pkg.listed(parts["component.pkg/Bom"])
++    for name in sorted(files.keys() ^ listed.keys()):
++        yield "%s: only in the %s" % (name, "Payload" if name in files else "Bom")
++    for name, (mode, data) in files.items():
++        folder = mode & 0o170000 == 0o040000
++        if name in listed and listed[name] != ((mode, 0, 0) if folder else (mode, len(data), pkg.cksum(data))):
++            yield "%s: not as the Bom has it" % name
++        if name != "." and (not mode & 0o004 or folder and not mode & 0o001):
++            yield "%s: not everyone may read it (%o)" % (name, mode)
++        if APPLES.match(name.rsplit("/", 1)[-1]) and not folder:
++            yield "%s: a file of Apple's" % name
++        if data[:4] in (b"\xca\xfe\xba\xbe", b"\xcf\xfa\xed\xfe") and not name.endswith(".o"):
++            yield from program(name, data)
++            if not mode & 0o001 and not name.endswith(".dylib"):
++                yield "%s: may not be run (%o)" % (name, mode)
++    for name in NEEDED + (VMM if vmm else []):
++        if name not in files:
++            yield "%s is missing" % name
++        elif not files[name][1]:
++            yield "%s is empty" % name
++    licences = files.get(SHARE + "licenses/NOTICE.md", (0, b""))[1].decode()
++    for word in sorted(set(re.findall(r"`([A-Za-z0-9-]+\.txt)`", licences))):
++        if vmm and not files.get(SHARE + "licenses/" + word, (0, b""))[1]:
++            yield "licenses/%s: named in NOTICE.md and missing" % word
++    for name in ("opencore.img", "opencore-recovery.img"):
++        if LIBEXEC + name in files and b"<integer>999999</integer>" not in files[LIBEXEC + name][1]:
++            yield "%s: without the place for the memory size" % name
++
++
++def main():
++    if len(sys.argv) not in (2, 3):
++        sys.exit(__doc__)
++    found = list(problems(*sys.argv[1:], vmm=os.environ.get("UVM_REQUIRE_VMM", "1") != "0"))
++    print("\n".join(found) or "%s: no problems" % sys.argv[1])
++    sys.exit(bool(found))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/packaging/linux/README.md b/packaging/linux/README.md
+new file mode 100644
+index 00000000..ade9f425
+--- /dev/null
++++ b/packaging/linux/README.md
+@@ -0,0 +1,27 @@
++# The PKG, built on Linux
++
++`scripts/package.sh` builds the PKG on Linux too, with this folder's `bin` in place of a Mac's tools. It takes about 12 seconds after the first time.
++
++```
++python3 -m pip install ziglang==0.15.2
++sudo apt-get install -y mtools
++packaging/linux/swift-parts.py parts
++SWIFT_PARTS=$PWD/parts UVM_REQUIRE_VMM=1 FW_DIR=$PWD/fw OSXKVM=$PWD/osx-kvm scripts/package.sh
++```
++
++| Here | On a Mac | How |
++|---|---|---|
++| `bin/clang` | Xcode's compiler | [zig](https://ziglang.org) with its headers for macOS; Apple's frameworks declared in `include`, `stubs` and `vmm/hv/linux-check` |
++| `bin/ld` | the linker for `uvm-pid1`, which runs without dyld | our own, for one object file |
++| `bin/codesign`, `bin/lipo` | the same names | our own; signatures fit Apple's format, ad hoc only |
++| `bin/hdiutil` | writes `opencore.img` | [mtools](https://www.gnu.org/software/mtools/) fills the FAT disk |
++| `../pkg.py` | `pkgbuild` and `productbuild` | our own, written from a PKG that a Mac made |
++| `bin/swift`, `bin/swiftc` | Swift with Apple's SDK | nothing is compiled: `swift-parts.py` takes `uvm`, `uvm-agent` and `uvm-vmm` from the newest PKG that a Mac built from the same sources |
++
++No file of Apple's is needed or used.
++
++**The version** is part of `uvm` itself. When only `VERSION` changed since the Mac's build, `uvm --version` still says the older one, so a release needs one Mac build after its version is set.
++
++`../check.py PKG VERSION` checks any PKG, a Mac's as well: every file and licence is there, the list fits the files, programs are signed, have their entitlements and load only macOS's own libraries, and nothing of Apple's is in it. `scripts/package.sh` runs it at its end.
++
++**What it can't tell:** whether Installer takes the PKG and the programs run. That needs a Mac.
+diff --git a/packaging/linux/bin/cc b/packaging/linux/bin/cc
+new file mode 120000
+index 00000000..060d289b
+--- /dev/null
++++ b/packaging/linux/bin/cc
+@@ -0,0 +1 @@
++clang
+\ No newline at end of file
+diff --git a/packaging/linux/bin/clang b/packaging/linux/bin/clang
+new file mode 100755
+index 00000000..e5f5af0b
+--- /dev/null
++++ b/packaging/linux/bin/clang
+@@ -0,0 +1,18 @@
++#!/bin/bash
++set -euo pipefail
++# clang as the Makefiles call it on a Mac: zig's compiler with its headers for macOS, our declarations of Apple's frameworks and our stubs for the linker.
++here=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd) arch=x86_64 min=13.0 link=1 out=a.out args=()
++while [ $# -gt 0 ]; do
++  case $1 in
++    -arch) arch=$2; shift ;;
++    -mmacosx-version-min=*) min=${1#*=} ;;
++    -o) out=$2; args+=("$1" "$2"); shift ;;
++    -c) link=; args+=("$1") ;;
++    *) args+=("$1") ;;
++  esac
++  shift
++done
++[ "$arch" != arm64 ] || arch=aarch64
++[ -z "$link" ] || args+=(-Wl,-headerpad,0x400)
++"${ZIG:?}" cc -target "$arch-macos.$min" -isystem "$here/include" -isystem "${TREE:?}/vmm/hv/linux-check/include" -F"$here/stubs" -F"$TREE/vmm/hv/linux-check/frameworks" "${args[@]}"
++[ -z "$link" ] || "$here/bin/codesign" -s - --force "$out"
+diff --git a/packaging/linux/bin/codesign b/packaging/linux/bin/codesign
+new file mode 100755
+index 00000000..267905d5
+--- /dev/null
++++ b/packaging/linux/bin/codesign
+@@ -0,0 +1,349 @@
++#!/usr/bin/env python3
++"""Ad hoc signatures as macOS's codesign makes them, for the options that our builds use. PATH is a program or an app.
++
++codesign -s - --force [--options runtime|kill,hard] [--identifier NAME] [--entitlements FILE] PATH
++codesign --verify [--deep] [--strict] PATH      whether each hash fits, those of an app's helpers and seal included
++codesign --display --entitlements - PATH        the entitlements
++"""
++import argparse
++import hashlib
++import os
++import pathlib
++import plistlib
++import struct
++import sys
++
++SUPERBLOB, DIRECTORY, REQUIREMENTS, ENTITLEMENTS, ENTITLEMENTS_DER, NO_CMS = 0xFADE0CC0, 0xFADE0C02, 0xFADE0C01, 0xFADE7171, 0xFADE7172, 0xFADE0B01
++SEGMENT, UUID, SIGNATURE, BUILD_VERSION = 0x19, 0x1B, 0x1D, 0x32
++ADHOC, PAGE, OPTIONS = 2, 4096, {"hard": 0x100, "kill": 0x200, "runtime": 0x10000}
++RUNTIME = OPTIONS["runtime"]
++RULES = r"""	<key>rules</key>
++	<dict>
++		<key>^Resources/</key>
++		<true/>
++		<key>^Resources/.*\.lproj/</key>
++		<dict>
++			<key>optional</key>
++			<true/>
++			<key>weight</key>
++			<real>1000</real>
++		</dict>
++		<key>^Resources/.*\.lproj/locversion.plist$</key>
++		<dict>
++			<key>omit</key>
++			<true/>
++			<key>weight</key>
++			<real>1100</real>
++		</dict>
++		<key>^Resources/Base\.lproj/</key>
++		<dict>
++			<key>weight</key>
++			<real>1010</real>
++		</dict>
++		<key>^version.plist$</key>
++		<true/>
++	</dict>
++	<key>rules2</key>
++	<dict>
++		<key>.*\.dSYM($|/)</key>
++		<dict>
++			<key>weight</key>
++			<real>11</real>
++		</dict>
++		<key>^(.*/)?\.DS_Store$</key>
++		<dict>
++			<key>omit</key>
++			<true/>
++			<key>weight</key>
++			<real>2000</real>
++		</dict>
++		<key>^(Frameworks|SharedFrameworks|PlugIns|Plug-ins|XPCServices|Helpers|MacOS|Library/(Automator|Spotlight|LoginItems))/</key>
++		<dict>
++			<key>nested</key>
++			<true/>
++			<key>weight</key>
++			<real>10</real>
++		</dict>
++		<key>^.*</key>
++		<true/>
++		<key>^Info\.plist$</key>
++		<dict>
++			<key>omit</key>
++			<true/>
++			<key>weight</key>
++			<real>20</real>
++		</dict>
++		<key>^PkgInfo$</key>
++		<dict>
++			<key>omit</key>
++			<true/>
++			<key>weight</key>
++			<real>20</real>
++		</dict>
++		<key>^Resources/</key>
++		<dict>
++			<key>weight</key>
++			<real>20</real>
++		</dict>
++		<key>^Resources/.*\.lproj/</key>
++		<dict>
++			<key>optional</key>
++			<true/>
++			<key>weight</key>
++			<real>1000</real>
++		</dict>
++		<key>^Resources/.*\.lproj/locversion.plist$</key>
++		<dict>
++			<key>omit</key>
++			<true/>
++			<key>weight</key>
++			<real>1100</real>
++		</dict>
++		<key>^Resources/Base\.lproj/</key>
++		<dict>
++			<key>weight</key>
++			<real>1010</real>
++		</dict>
++		<key>^[^/]+$</key>
++		<dict>
++			<key>nested</key>
++			<true/>
++			<key>weight</key>
++			<real>10</real>
++		</dict>
++		<key>^embedded\.provisionprofile$</key>
++		<dict>
++			<key>weight</key>
++			<real>20</real>
++		</dict>
++		<key>^version\.plist$</key>
++		<dict>
++			<key>weight</key>
++			<real>20</real>
++		</dict>
++	</dict>
++"""
++
++
++def blob(magic, content):
++    return struct.pack(">II", magic, 8 + len(content)) + content
++
++
++def der(tag, content):
++    size = len(content)
++    length = bytes([size]) if size < 128 else (lambda b: bytes([0x80 | len(b)]) + b)(size.to_bytes((size.bit_length() + 7) // 8, "big"))
++    return bytes([tag]) + length + content
++
++
++def der_value(value):
++    if isinstance(value, bool):
++        return der(1, b"\xff" if value else b"\0")
++    if isinstance(value, int):
++        return der(2, value.to_bytes(value.bit_length() // 8 + 1, "big", signed=True))
++    if isinstance(value, str):
++        return der(0x0C, value.encode())
++    if isinstance(value, list):
++        return der(0x30, b"".join(map(der_value, value)))
++    if isinstance(value, dict):
++        return der(0xB0, b"".join(der(0x30, der(0x0C, key.encode()) + der_value(value[key])) for key in sorted(value)))
++    raise ValueError("no such entitlement: %r" % value)
++
++
++def write(path, data):
++    temporary = path.with_name(path.name + ".signing")
++    temporary.write_bytes(data)
++    temporary.chmod(path.stat().st_mode)
++    temporary.replace(path)
++
++
++class Program:
++    def __init__(self, path, data=None):
++        self.path, self.data = path, bytearray(data or path.read_bytes())
++        magic, _, _, _, count, size = struct.unpack_from("<6I", self.data)
++        if magic != 0xFEEDFACF:
++            raise ValueError("%s isn't a program for one 64-bit processor" % path)
++        self.uuid, self.sdk, self.signature, self.info, at, first = None, 0, None, None, 32, len(self.data)
++        for _ in range(count):
++            command, step = struct.unpack_from("<II", self.data, at)
++            if command == SEGMENT:
++                name = self.data[at + 8:at + 24].rstrip(b"\0")
++                if name == b"__TEXT":
++                    self.text = struct.unpack_from("<QQ", self.data, at + 40)
++                for i in range(struct.unpack_from("<I", self.data, at + 64)[0]):
++                    section, length, offset = struct.unpack_from("<16s24xQI", self.data, at + 72 + 80 * i)
++                    first = min(first, offset or first)
++                    if section.rstrip(b"\0") == b"__info_plist":
++                        self.info = bytes(self.data[offset:offset + length])
++                if name == b"__LINKEDIT":
++                    self.linkedit = at
++            elif command == UUID:
++                self.uuid = bytes(self.data[at + 8:at + 24])
++            elif command == BUILD_VERSION:
++                self.sdk = struct.unpack_from("<I", self.data, at + 16)[0]
++            elif command == SIGNATURE:
++                self.signature = at
++            at += step
++        if self.signature is None:
++            if at + 16 > first or any(self.data[at:at + 16]):
++                raise ValueError("%s has no room for a signature" % path)
++            self.data += bytes(-len(self.data) % 16)
++            struct.pack_into("<2I", self.data, 16, count + 1, size + 16)
++            struct.pack_into("<4I", self.data, at, SIGNATURE, 16, len(self.data), 0)
++            self.signature = at
++        self.limit = struct.unpack_from("<I", self.data, self.signature + 8)[0]
++
++    def blobs(self):
++        at = self.limit
++        _, _, count = struct.unpack_from(">III", self.data, at)
++        found = {}
++        for i in range(count):
++            slot, offset = struct.unpack_from(">II", self.data, at + 12 + 8 * i)
++            found[slot] = bytes(self.data[at + offset:at + offset + struct.unpack_from(">I", self.data, at + offset + 4)[0]])
++        return found
++
++    def cdhash(self):
++        return hashlib.sha256(self.blobs()[0]).digest()[:20]
++
++    def sign(self, name=None, flags=0, entitlements=None, info=None, resources=None):
++        info = info or self.info
++        name = name or info and plistlib.loads(info.rstrip(b"\0")).get("CFBundleIdentifier")
++        parts = {2: blob(REQUIREMENTS, struct.pack(">I", 0))}
++        if entitlements:
++            parts[5] = blob(ENTITLEMENTS, entitlements)
++            parts[7] = blob(ENTITLEMENTS_DER, der(0x70, der_value(1) + der_value(plistlib.loads(entitlements))))
++        special = {slot: hashlib.sha256(content).digest() for slot, content in {1: info, 3: resources, **parts}.items() if content}
++        name = (name or "%s-55554944%s" % (self.path.name, self.uuid.hex())).encode() + b"\0"
++        runtime = flags & RUNTIME
++        slots, pages = max(special), (self.limit + PAGE - 1) // PAGE
++        header = 96 if runtime else 88
++        first = header + len(name) + 32 * slots
++        directory = blob(DIRECTORY, struct.pack(">7I4BI", 0x20500 if runtime else 0x20400, ADHOC | flags, first, header, slots, pages, self.limit, 32, 2, 0, 12, 0)
++                         + struct.pack(">3I4Q", 0, 0, 0, 0, *self.text, 1) + (struct.pack(">II", self.sdk, 0) if runtime else b"") + name
++                         + b"".join(special.get(slot, bytes(32)) for slot in range(slots, 0, -1)) + bytes(32 * pages))
++        parts = {0: directory, **parts, 0x10000: blob(NO_CMS, b"")}
++        size = 12 + 8 * len(parts) + sum(map(len, parts.values()))
++        room = (size + 15) & ~15
++        start, end = struct.unpack_from("<QQ", self.data, self.linkedit + 40)[0], self.limit + room
++        struct.pack_into("<I", self.data, self.signature + 12, room)
++        struct.pack_into("<Q", self.data, self.linkedit + 48, end - start)
++        struct.pack_into("<Q", self.data, self.linkedit + 32, (end - start + 0x3FFF) & ~0x3FFF)
++        self.data = self.data[:self.limit]
++        hashes = b"".join(hashlib.sha256(self.data[at:at + PAGE]).digest() for at in range(0, self.limit, PAGE))
++        parts[0] = directory[:-len(hashes)] + hashes
++        index, content = b"", b""
++        for slot, part in parts.items():
++            index += struct.pack(">II", slot, 12 + 8 * len(parts) + len(content))
++            content += part
++        self.data += (struct.pack(">III", SUPERBLOB, size, len(parts)) + index + content).ljust(room, b"\0")
++        return self.data
++
++    def problems(self, info=None, resources=None):
++        found, info = self.blobs(), info or self.info
++        for directory in (content for slot, content in sorted(found.items()) if slot == 0 or slot & 0x1000):
++            first, slots, pages, limit = (struct.unpack_from(">I", directory, at)[0] for at in (16, 24, 28, 32))
++            digest, size = {1: (hashlib.sha1, 20), 2: (hashlib.sha256, 32)}[directory[37]]
++            if limit != self.limit or pages != (limit + PAGE - 1) // PAGE:
++                yield "%s: the signature is for another length" % self.path
++            for i in range(pages):
++                if digest(self.data[i * PAGE:min((i + 1) * PAGE, limit)]).digest() != directory[first + size * i:first + size * i + size]:
++                    yield "%s: page %d was changed" % (self.path, i)
++                    break
++            for slot, content in {1: info, 3: resources, 2: found.get(2), 5: found.get(5), 7: found.get(7)}.items():
++                signed = directory[first - size * slot:first - size * slot + size] if slot <= slots else bytes(size)
++                if signed != (digest(content).digest() if content else bytes(size)):
++                    yield "%s: part %d of the signature doesn't fit" % (self.path, slot)
++
++
++def slices(path):
++    """The parts of a universal program, or the one program."""
++    data = path.read_bytes()
++    if data[:4] != b"\xca\xfe\xba\xbe":
++        return [Program(path, data)]
++    return [Program(path, data[at:at + size]) for _, _, at, size, _ in struct.iter_unpack(">5I", data[8:8 + 20 * struct.unpack_from(">I", data, 4)[0]])]
++
++
++def join(parts):
++    """A universal file of programs for one processor each, as lipo lays it out."""
++    head, body, align = struct.pack(">II", 0xCAFEBABE, len(parts)), bytearray(1), 14
++    for data in parts:
++        body += bytes(-len(body) % (1 << align))
++        head += struct.pack(">5I", *struct.unpack_from("<2I", data, 4), len(body), len(data), align)
++        body += data
++    body[:len(head)] = head
++    return body
++
++
++def parts_of(app):
++    contents = app / "Contents"
++    info = (contents / "Info.plist").read_bytes()
++    facts = plistlib.loads(info)
++    return contents, info, facts, contents / "MacOS" / facts["CFBundleExecutable"]
++
++
++def seal(contents, main):
++    """The list of an app's files besides its own program: hashes of its programs, targets of links, hashes of all else."""
++    import base64
++    names, other = "", 0
++    for path in sorted(contents.rglob("*"), key=lambda p: str(p.relative_to(contents))):
++        name = str(path.relative_to(contents))
++        if path.is_dir() and not path.is_symlink() or path in (main, contents / "Info.plist") or name.startswith("_CodeSignature/"):
++            continue
++        if path.is_symlink():
++            entry = "\t\t\t<key>symlink</key>\n\t\t\t<string>%s</string>\n" % os.readlink(path)
++        elif name.startswith(("Helpers/", "MacOS/")):
++            code = Program(path).cdhash()
++            entry = "\t\t\t<key>cdhash</key>\n\t\t\t<data>\n\t\t\t%s\n\t\t\t</data>\n\t\t\t<key>requirement</key>\n\t\t\t<string>cdhash H\"%s\"</string>\n" % (base64.b64encode(code).decode(), code.hex())
++        else:
++            raise ValueError("%s: only programs and links are expected in this app" % name)
++        names += "\t\t<key>%s</key>\n\t\t<dict>\n%s\t\t</dict>\n" % (name, entry)
++    return ('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n'
++            "\t<key>files</key>\n\t<dict/>\n\t<key>files2</key>\n\t<dict>\n%s\t</dict>\n%s</dict>\n</plist>\n" % (names, RULES)).encode()
++
++
++def main():
++    words = argparse.ArgumentParser(usage=__doc__)
++    words.add_argument("path", type=pathlib.Path)
++    words.add_argument("-f", action="store_true")
++    words.add_argument("-dvv", action="store_true")
++    for flag in ("--force", "--verify", "--deep", "--strict", "--display"):
++        words.add_argument(flag, action="store_true")
++    words.add_argument("-s", "--sign", choices=["-"])
++    words.add_argument("-o", "--options", default="")
++    words.add_argument("--identifier")
++    words.add_argument("--entitlements", type=pathlib.Path)
++    given = words.parse_args()
++    app = given.path.is_dir()
++    if given.dvv:
++        print("Signature=adhoc")
++        return
++    if given.display:
++        for part in slices(given.path)[:1]:
++            sys.stdout.write(part.blobs().get(5, b"")[8:].decode())
++        return
++    flags = sum(OPTIONS[word] for word in given.options.split(",") if word)
++    contents, info, facts, program = parts_of(given.path) if app else (None, None, None, given.path)
++    if given.verify:
++        problems = [] if app else [problem for part in slices(program) for problem in part.problems()]
++        if app:
++            resources = (contents / "_CodeSignature/CodeResources").read_bytes()
++            problems = list(Program(program).problems(info, resources))
++            if resources != seal(contents, program):
++                problems.append("%s: the seal doesn't fit the files" % given.path)
++            for path in contents.glob("Helpers/*"):
++                problems += [] if path.is_symlink() else Program(path).problems()
++        sys.exit("\n".join(problems) or 0)
++    if given.sign != "-":
++        words.error("only -s - can be done here")
++    entitlements = given.entitlements.read_bytes() if given.entitlements else None
++    if app:
++        resources = seal(contents, program)
++        (contents / "_CodeSignature").mkdir(exist_ok=True)
++        (contents / "_CodeSignature/CodeResources").write_bytes(resources)
++        write(program, Program(program).sign(given.identifier or facts["CFBundleIdentifier"], flags, entitlements, info, resources))
++    else:
++        parts = [part.sign(given.identifier, flags, entitlements) for part in slices(program)]
++        write(program, join(parts) if len(parts) > 1 else parts[0])
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/packaging/linux/bin/dtrace b/packaging/linux/bin/dtrace
+new file mode 120000
+index 00000000..5a798fa9
+--- /dev/null
++++ b/packaging/linux/bin/dtrace
+@@ -0,0 +1 @@
++../../../vmm/hv/linux-check/bin/dtrace
+\ No newline at end of file
+diff --git a/packaging/linux/bin/hdiutil b/packaging/linux/bin/hdiutil
+new file mode 100755
+index 00000000..01f8c08f
+--- /dev/null
++++ b/packaging/linux/bin/hdiutil
+@@ -0,0 +1,39 @@
++#!/bin/bash
++set -euo pipefail
++# hdiutil create -fs MS-DOS -volname NAME -size 64m -layout GPTSPUD -format UDTO -srcfolder FOLDER OUT: OUT.cdr, a disk with one FAT16 partition, by mtools.
++usage() { sed -n '3s/^# //p' "$0" >&2; exit 1; }
++[ "${1:-}" = create ] && shift || usage
++while [ $# -gt 1 ]; do
++  case $1 in
++    -fs) [ "$2" = MS-DOS ] || usage ;;
++    -size) [ "$2" = 64m ] || usage ;;
++    -layout) [ "$2" = GPTSPUD ] || usage ;;
++    -format) [ "$2" = UDTO ] || usage ;;
++    -volname) name=$2 ;;
++    -srcfolder) from=$2 ;;
++    *) usage ;;
++  esac
++  shift 2
++done
++part=$(mktemp); trap 'rm -f "$part"' EXIT
++truncate -s $((126976 * 512)) "$part"
++export MTOOLS_SKIP_CHECK=1 MTOOLSRC=/dev/null TZ=UTC
++mformat -i "$part" -T 126976 -h 16 -s 32 -c 4 -r 32 -H 2048 -v "$name" ::
++(cd "$from" && mcopy -i "$part" -s -m -Q ./* ::)
++python3 -I - "$part" "$1.cdr" <<'PY'
++import hashlib, struct, sys, uuid, zlib
++part = open(sys.argv[1], "rb").read()
++size, first = 64 << 20, 2048
++last, name = size // 512 - 1, uuid.UUID(bytes=hashlib.sha256(part).digest()[:16])
++entry = uuid.UUID("ebd0a0a2-b9e5-4433-87c0-68b6b72699c7").bytes_le + uuid.uuid5(name, "partition").bytes_le + struct.pack("<QQQ", first, first + len(part) // 512 - 1, 0) + "disk image".encode("utf-16le")
++table = entry.ljust(128 * 128, b"\0")
++def header(here, other, at):
++    text = lambda crc: struct.pack("<8sIIII4Q16sQIII", b"EFI PART", 0x10000, 92, crc, 0, here, other, 34, last - 33, name.bytes_le, at, 128, 128, zlib.crc32(table))
++    return text(zlib.crc32(text(0))).ljust(512, b"\0")
++disk = bytearray(size)
++disk[446:512] = struct.pack("<8BII", 0, 254, 255, 255, 0xEE, 254, 255, 255, 1, last).ljust(64, b"\0") + b"\x55\xaa"
++disk[512:512 + 512 + len(table)] = header(1, last, 2) + table
++disk[first * 512:first * 512 + len(part)] = part
++disk[-512 - len(table):] = table + header(last, 1, last - 32)
++open(sys.argv[2], "wb").write(disk)
++PY
+diff --git a/packaging/linux/bin/ld b/packaging/linux/bin/ld
+new file mode 100755
+index 00000000..a36d51a3
+--- /dev/null
++++ b/packaging/linux/bin/ld
+@@ -0,0 +1,130 @@
++#!/usr/bin/env python3
++"""ld -arch x86_64 -static -platform_version macos MIN SDK -e ENTRY -o OUT OBJECT: a program that the kernel starts without dyld, from one object file."""
++import argparse
++import hashlib
++import pathlib
++import struct
++
++PAGE, BASE, HEADER = 0x1000, 0x100000000, 0x1000
++SEGMENT, SYMTAB, THREAD, UUID, BUILD = 0x19, 2, 5, 0x1B, 0x32
++UNSIGNED, SIGNED, BRANCH, ENDS = 0, 1, 2, {1: 0, 2: 0, 6: 1, 7: 2, 8: 4}
++UNNEEDED = ("__compact_unwind", "__eh_frame")
++
++
++def version(text):
++    major, minor = (text + ".0").split(".")[:2]
++    return int(major) << 16 | int(minor) << 8
++
++
++def up(value, step):
++    return (value + step - 1) // step * step
++
++
++def read(data):
++    """The object's sections, with their place in the file, and its symbols."""
++    sections, symbols, at = [], [], 32
++    for _ in range(struct.unpack_from("<I", data, 16)[0]):
++        command, size = struct.unpack_from("<II", data, at)
++        if command == SEGMENT:
++            for i in range(struct.unpack_from("<I", data, at + 64)[0]):
++                name, segment, address, length, offset, align, relocations, count, flags = struct.unpack_from("<16s16sQQ5I", data, at + 72 + 80 * i)
++                sections.append({"name": name.rstrip(b"\0").decode(), "segment": segment.rstrip(b"\0").decode(), "from": address, "size": length, "align": 1 << align,
++                                 "zero": flags & 0xFF == 1, "flags": flags, "relocations": [struct.unpack_from("<iI", data, relocations + 8 * n) for n in range(count)],
++                                 "data": bytearray(length if flags & 0xFF == 1 else data[offset:offset + length])})
++        elif command == SYMTAB:
++            table, count, strings, _ = struct.unpack_from("<4I", data, at + 8)
++            for i in range(count):
++                name, kind, section, _, value = struct.unpack_from("<IBBHQ", data, table + 16 * i)
++                name = data[strings + name:data.index(b"\0", strings + name)].decode()
++                symbols.append((name, kind & 0x0E, section, value))
++        at += size
++    return sections, symbols
++
++
++def link(data, entry, minimum, sdk):
++    sections, symbols = read(data)
++    text = [s for s in sections if s["segment"] in ("__TEXT", "__DATA_CONST") and s["name"] not in UNNEEDED]
++    mutable = sorted((s for s in sections if s["segment"] == "__DATA"), key=lambda s: s["zero"])
++    constant = [s for s in mutable if s["name"] == "__const"]
++    mutable = constant + [s for s in mutable if s not in constant]
++    at = BASE + HEADER
++    for part in (text, mutable):
++        for s in part:
++            at = up(at, s["align"])
++            s["at"] = at
++            at += s["size"]
++        at = up(at, PAGE)
++
++    def place(section, address):
++        if "at" not in section:
++            raise ValueError("%s is needed after all" % section["name"])
++        return section["at"] + address - section["from"]
++
++    def symbol(number):
++        name, kind, section, value = symbols[number]
++        if kind != 0x0E:
++            raise ValueError("%s isn't in the object" % name)
++        return place(sections[section - 1], value)
++
++    for s in text + mutable:
++        for where, word in s["relocations"]:
++            number, relative, size, external, kind = word & 0xFFFFFF, word >> 24 & 1, 1 << (word >> 25 & 3), word >> 27 & 1, word >> 28
++            old = int.from_bytes(s["data"][where:where + size], "little", signed=True)
++            if kind == UNSIGNED and not relative:
++                new = symbol(number) + old if external else place(sections[number - 1], old)
++            elif kind in ENDS and relative and size == 4:
++                after = where + 4
++                if external:
++                    new = symbol(number) + old - s["at"] - after
++                else:
++                    after += ENDS[kind]
++                    new = place(sections[number - 1], old + s["from"] + after) - s["at"] - after
++            else:
++                raise ValueError("a relocation of kind %d in %s" % (kind, s["name"]))
++            s["data"][where:where + size] = new.to_bytes(size, "little", signed=new < 0)
++
++    start = next(i for i, s in enumerate(symbols) if s[0] == entry)
++    commands, count, file, names = b"", 0, bytearray(HEADER), {"__TEXT": (text, 5, BASE), "__DATA": (mutable, 3, None)}
++    commands += struct.pack("<II16sQQQQIIII", SEGMENT, 72, b"__PAGEZERO", 0, BASE, 0, 0, 0, 0, 0, 0)
++    count += 1
++    for name, (part, access, first) in names.items():
++        if not part:
++            continue
++        first = BASE if first else up(part[0]["at"] - PAGE + 1, PAGE)
++        last, offset = part[-1]["at"] + part[-1]["size"], first - BASE
++        listing = b""
++        for s in part:
++            if not s["zero"]:
++                file.extend(bytes(s["at"] - BASE - len(file)) + s["data"])
++            listing += struct.pack("<16s16sQQ8I", s["name"].encode(), name.encode(), s["at"], s["size"], 0 if s["zero"] else s["at"] - BASE, s["align"].bit_length() - 1, 0, 0,
++                                   s["flags"], 0, 0, 0)
++        file.extend(bytes(up(len(file), PAGE) - len(file)))
++        commands += struct.pack("<II16sQQQQIIII", SEGMENT, 72 + len(listing), name.encode(), first, up(last - first, PAGE), offset, len(file) - offset, access, access, len(part), 0) + listing
++        count += 1
++    end = up(max(s["at"] + s["size"] for s in text + mutable), PAGE)
++    commands += struct.pack("<II16sQQQQIIII", SEGMENT, 72, b"__LINKEDIT", end, 0, len(file), 0, 1, 1, 0, 0)
++    commands += struct.pack("<II", UUID, 24) + hashlib.sha256(file).digest()[:16]
++    commands += struct.pack("<6I", BUILD, 24, 1, version(minimum), version(sdk), 0)
++    registers = [0] * 21
++    registers[16] = symbol(start)
++    commands += struct.pack("<4I21Q", THREAD, 184, 4, 42, *registers)
++    count += 4
++    file[:32 + len(commands)] = struct.pack("<8I", 0xFEEDFACF, 0x01000007, 3, 2, count, len(commands), 1, 0) + commands
++    return bytes(file)
++
++
++def main():
++    words = argparse.ArgumentParser(usage=__doc__)
++    words.add_argument("-arch", choices=["x86_64"], required=True)
++    words.add_argument("-static", action="store_true", required=True)
++    words.add_argument("-platform_version", nargs=3, required=True)
++    words.add_argument("-e", required=True)
++    words.add_argument("-o", type=pathlib.Path, required=True)
++    words.add_argument("object", type=pathlib.Path)
++    given = words.parse_args()
++    given.o.write_bytes(link(given.object.read_bytes(), given.e, *given.platform_version[1:]))
++    given.o.chmod(0o755)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/packaging/linux/bin/lipo b/packaging/linux/bin/lipo
+new file mode 100755
+index 00000000..aa04ded8
+--- /dev/null
++++ b/packaging/linux/bin/lipo
+@@ -0,0 +1,44 @@
++#!/usr/bin/env python3
++"""lipo -create -output OUT IN...
++lipo IN -verify_arch PROCESSOR...
++lipo -thin PROCESSOR IN -output OUT"""
++import importlib.machinery
++import importlib.util
++import pathlib
++import struct
++import sys
++
++KINDS = {"x86_64": 0x01000007, "arm64": 0x0100000C}
++loader = importlib.machinery.SourceFileLoader("codesign", str(pathlib.Path(__file__).resolve().with_name("codesign")))
++codesign = importlib.util.module_from_spec(importlib.util.spec_from_loader("codesign", loader))
++sys.dont_write_bytecode = True
++loader.exec_module(codesign)
++
++
++def parts(name):
++    data = pathlib.Path(name).read_bytes()
++    if data[:4] != b"\xca\xfe\xba\xbe":
++        return {struct.unpack_from("<I", data, 4)[0]: data}
++    return {kind: data[at:at + size] for kind, _, at, size, _ in struct.iter_unpack(">5I", data[8:8 + 20 * struct.unpack_from(">I", data, 4)[0]])}
++
++
++def main(words):
++    if words[:2] == ["-create", "-output"]:
++        found = {}
++        for name in words[3:]:
++            for kind, data in parts(name).items():
++                if kind in found:
++                    sys.exit("lipo: two parts for the same processor")
++                found[kind] = data
++        out = pathlib.Path(words[2])
++        out.write_bytes(codesign.join(list(found.values())))
++        out.chmod(0o755)
++    elif words[1:2] == ["-verify_arch"]:
++        sys.exit(0 if all(KINDS[word] in parts(words[0]) for word in words[2:]) else 1)
++    elif words[:1] == ["-thin"] and words[3:4] == ["-output"]:
++        pathlib.Path(words[4]).write_bytes(parts(words[2])[KINDS[words[1]]])
++    else:
++        sys.exit(__doc__)
++
++
++main(sys.argv[1:])
+diff --git a/packaging/linux/bin/strip b/packaging/linux/bin/strip
+new file mode 100755
+index 00000000..7ea790ef
+--- /dev/null
++++ b/packaging/linux/bin/strip
+@@ -0,0 +1,2 @@
++#!/bin/bash
++# zig links without debug information, so nothing is left to strip.
+diff --git a/packaging/linux/bin/swift b/packaging/linux/bin/swift
+new file mode 100755
+index 00000000..89a4f9d8
+--- /dev/null
++++ b/packaging/linux/bin/swift
+@@ -0,0 +1,8 @@
++#!/bin/bash
++set -euo pipefail
++# swift build --arch PROCESSOR: the programs in SWIFT_PARTS, which a Mac built.
++while [ "${1:-}" != --arch ]; do shift; done
++arch=$2 out=${SWIFT_PARTS:?}/$2
++mkdir -p "$out"
++for name in uvm uvm-agent; do lipo -thin "$arch" "$SWIFT_PARTS/$name" -output "$out/$name"; done
++[[ " $* " != *" --show-bin-path "* ]] || echo "$out"
+diff --git a/packaging/linux/bin/swiftc b/packaging/linux/bin/swiftc
+new file mode 100755
+index 00000000..c7735db0
+--- /dev/null
++++ b/packaging/linux/bin/swiftc
+@@ -0,0 +1,6 @@
++#!/bin/bash
++set -euo pipefail
++# swiftc -o build/uvm-vmm ...: the one in SWIFT_PARTS, which a Mac built.
++while [ "$1" != -o ]; do shift; done
++[ "$(basename "$2")" = uvm-vmm ] || { echo "swiftc: only uvm-vmm" >&2; exit 1; }
++cp "${SWIFT_PARTS:?}/uvm-vmm" "$2"
+diff --git a/packaging/linux/bin/sysctl b/packaging/linux/bin/sysctl
+new file mode 100755
+index 00000000..0e8e12aa
+--- /dev/null
++++ b/packaging/linux/bin/sysctl
+@@ -0,0 +1,3 @@
++#!/bin/bash
++[ "$*" = "-n hw.ncpu" ] && exec nproc
++echo "sysctl: only -n hw.ncpu" >&2; exit 1
+diff --git a/packaging/linux/include/CoreFoundation/CoreFoundation.h b/packaging/linux/include/CoreFoundation/CoreFoundation.h
+new file mode 100644
+index 00000000..5a9adc03
+--- /dev/null
++++ b/packaging/linux/include/CoreFoundation/CoreFoundation.h
+@@ -0,0 +1,33 @@
++// What tools/apfs-volumes.c uses of CoreFoundation, written from its public documentation.
++#pragma once
++#include <stddef.h>
++#include <stdint.h>
++
++typedef const void *CFTypeRef;
++typedef CFTypeRef CFPropertyListRef;
++typedef const struct __CFAllocator *CFAllocatorRef;
++typedef const struct __CFString *CFStringRef;
++typedef const struct __CFData *CFDataRef;
++typedef struct __CFData *CFMutableDataRef;
++typedef const struct __CFDictionary *CFDictionaryRef;
++typedef const struct __CFArray *CFArrayRef;
++typedef struct __CFError *CFErrorRef;
++typedef long CFIndex;
++typedef unsigned long CFOptionFlags, CFTypeID;
++typedef uint32_t CFStringEncoding;
++typedef unsigned char Boolean;
++typedef uint8_t UInt8;
++
++enum { kCFStringEncodingUTF8 = 0x08000100, kCFPropertyListImmutable = 0 };
++#define CFSTR(text) ((CFStringRef)__builtin___CFStringMakeConstantString("" text ""))
++
++CFTypeID CFGetTypeID(CFTypeRef);
++CFTypeID CFStringGetTypeID(void);
++CFTypeID CFDictionaryGetTypeID(void);
++Boolean CFStringGetCString(CFStringRef, char *, CFIndex, CFStringEncoding);
++CFMutableDataRef CFDataCreateMutable(CFAllocatorRef, CFIndex);
++void CFDataAppendBytes(CFMutableDataRef, const UInt8 *, CFIndex);
++CFPropertyListRef CFPropertyListCreateWithData(CFAllocatorRef, CFDataRef, CFOptionFlags, CFIndex *, CFErrorRef *);
++const void *CFDictionaryGetValue(CFDictionaryRef, const void *);
++CFIndex CFArrayGetCount(CFArrayRef);
++const void *CFArrayGetValueAtIndex(CFArrayRef, CFIndex);
+diff --git a/packaging/linux/setup.sh b/packaging/linux/setup.sh
+new file mode 100644
+index 00000000..da1a59d0
+--- /dev/null
++++ b/packaging/linux/setup.sh
+@@ -0,0 +1,19 @@
++# shellcheck shell=bash
++# Sourced by scripts/package.sh on Linux: this folder's bin in place of a Mac's tools.
++#   ZIG          zig 0.15.2 (default: python3 -m pip install ziglang==0.15.2)
++#   SWIFT_PARTS  folder with uvm, uvm-agent and uvm-vmm from a Mac's build of the same Swift sources (swift-parts.py)
++export TREE=$PWD PATH=$PWD/packaging/linux/bin:$PATH
++export ZIG=${ZIG:-$(python3 -c 'import os, ziglang; print(os.path.join(os.path.dirname(ziglang.__file__), "zig"))')}
++[ -f "${SWIFT_PARTS:?}/uvm" ] || { echo "no Swift programs in $SWIFT_PARTS" >&2; exit 1; }
++export SWIFT_PARTS
++command -v mformat > /dev/null || { echo "mtools is missing" >&2; exit 1; }
++python3 - <<'PY'
++import json, pathlib, subprocess
++for pin in json.load(open("Package.resolved"))["pins"]:
++    folder = pathlib.Path(".build/checkouts", pathlib.Path(pin["location"]).name.removesuffix(".git"))
++    if not folder.exists():
++        git = ["git", "-C", str(folder)]
++        subprocess.run(["git", "init", "-q", str(folder)], check=True)
++        subprocess.run(git + ["fetch", "-q", "--depth", "1", pin["location"], pin["state"]["revision"]], check=True)
++        subprocess.run(git + ["checkout", "-q", "FETCH_HEAD"], check=True)
++PY
+diff --git a/packaging/linux/stubs/CoreFoundation.framework/CoreFoundation.tbd b/packaging/linux/stubs/CoreFoundation.framework/CoreFoundation.tbd
+new file mode 100644
+index 00000000..a6551f3c
+--- /dev/null
++++ b/packaging/linux/stubs/CoreFoundation.framework/CoreFoundation.tbd
+@@ -0,0 +1,9 @@
++--- !tapi-tbd
++tbd-version: 4
++targets: [ x86_64-macos ]
++install-name: '/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation'
++exports:
++  - targets: [ x86_64-macos ]
++    symbols: [ _CFArrayGetCount, _CFArrayGetValueAtIndex, _CFDataAppendBytes, _CFDataCreateMutable, _CFDictionaryGetTypeID, _CFDictionaryGetValue, _CFGetTypeID,
++               _CFPropertyListCreateWithData, _CFStringGetCString, _CFStringGetTypeID, ___CFConstantStringClassReference ]
++...
+diff --git a/packaging/linux/swift-parts.py b/packaging/linux/swift-parts.py
+new file mode 100755
+index 00000000..f423fad7
+--- /dev/null
++++ b/packaging/linux/swift-parts.py
+@@ -0,0 +1,76 @@
++#!/usr/bin/env python3
++"""swift-parts.py OUT [--nearest]: uvm, uvm-agent and uvm-vmm into OUT, from the newest PKG that a Mac built from the same Swift sources.
++
++It looks through the PKGs among this repository's artifacts on GitHub, for which GITHUB_REPOSITORY and GH_TOKEN have to be set. --nearest takes the newest PKG when none fits:
++the result then serves to check the rest of a PKG. Prints "same SHA" or "nearest SHA"; without either it exits with 3, and a Mac has to compile them."""
++import io
++import json
++import os
++import pathlib
++import subprocess
++import sys
++import tempfile
++import urllib.error
++import urllib.request
++import zipfile
++
++sys.dont_write_bytecode = True
++sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
++import pkg  # noqa: E402
++
++SOURCES = ("Sources", "Package.swift", "Package.resolved", "Resources", "vmm/launcher")
++ARTIFACTS = ("macos-uvm-pkg", "release-pkg")
++PROGRAMS = ("bin/uvm", "libexec/macos-uvm/uvm-agent", "libexec/macos-uvm/uvm-vmm")
++API = "https://api.github.com/repos/%s/" % os.environ["GITHUB_REPOSITORY"]
++
++
++class Stay(urllib.request.HTTPRedirectHandler):
++    def redirect_request(self, *_):
++        return None
++
++
++def ask(path):
++    request = urllib.request.Request(API + path, headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"})
++    return urllib.request.build_opener(Stay).open(request, timeout=60)
++
++
++def download(number):
++    """The token is for GitHub alone, not for the place that it sends us to."""
++    try:
++        return ask("actions/artifacts/%d/zip" % number).read()
++    except urllib.error.HTTPError as answer:
++        if answer.code != 302:
++            raise
++        return urllib.request.urlopen(answer.headers["Location"], timeout=120).read()
++
++
++def sources(commit):
++    listed = {entry["path"]: entry["sha"] for entry in json.load(ask("git/trees/" + commit))["tree"]}
++    listed.update({"vmm/" + entry["path"]: entry["sha"] for entry in json.load(ask("git/trees/" + listed["vmm"]))["tree"]} if "vmm" in listed else {})
++    return [listed.get(name) for name in SOURCES]
++
++
++def main():
++    out, nearest = pathlib.Path(sys.argv[1]), "--nearest" in sys.argv[2:]
++    here = [subprocess.run(["git", "rev-parse", "HEAD:" + name], check=True, capture_output=True, text=True).stdout.strip() for name in SOURCES]
++    found = [a for name in ARTIFACTS for a in json.load(ask("actions/artifacts?per_page=30&name=" + name))["artifacts"] if not a["expired"]]
++    found.sort(key=lambda a: a["created_at"], reverse=True)
++    chosen, kind = next((a for a in found if sources(a["workflow_run"]["head_sha"]) == here), None), "same"
++    if not chosen and nearest and found:
++        chosen, kind = found[0], "nearest"
++    if not chosen:
++        print("no PKG from the same Swift sources")
++        sys.exit(3)
++    with zipfile.ZipFile(io.BytesIO(download(chosen["id"]))) as packed, tempfile.TemporaryDirectory() as folder:
++        name = next(name for name in packed.namelist() if name.endswith(".pkg"))
++        files = pkg.payload(pkg.read(packed.extract(name, folder))["component.pkg/Payload"])
++    out.mkdir(parents=True, exist_ok=True)
++    for program in PROGRAMS:
++        path = out / program.rsplit("/", 1)[-1]
++        path.write_bytes(files["./usr/local/" + program][1])
++        path.chmod(0o755)
++    print(kind, chosen["workflow_run"]["head_sha"])
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/packaging/pkg.py b/packaging/pkg.py
+new file mode 100755
+index 00000000..d82dfb2a
+--- /dev/null
++++ b/packaging/pkg.py
+@@ -0,0 +1,289 @@
++#!/usr/bin/env python3
++"""Installer packages: write(root, identifier, version, package) and read(package, folder).
++
++A package is an xar archive with a Distribution (what Installer shows) and one component: a list of the files (Bom), the files themselves (Payload,
++a compressed cpio archive) and PackageInfo. Written from the files of a package that macOS's own pkgbuild and productbuild made."""
++import gzip
++import hashlib
++import io
++import os
++import pathlib
++import stat
++import struct
++import sys
++import xml.etree.ElementTree as xml
++import zlib
++
++COMPONENT = "component.pkg"
++DISTRIBUTION = """<?xml version="1.0" encoding="utf-8" standalone="yes"?>
++<installer-gui-script minSpecVersion="1">
++    <pkg-ref id="{id}">
++        <bundle-version/>
++    </pkg-ref>
++    <options customize="never" require-scripts="false" hostArchitectures="x86_64,arm64"/>
++    <choices-outline>
++        <line choice="default">
++            <line choice="{id}"/>
++        </line>
++    </choices-outline>
++    <choice id="default"/>
++    <choice id="{id}" visible="false">
++        <pkg-ref id="{id}"/>
++    </choice>
++    <pkg-ref id="{id}" version="{version}" onConclusion="none" installKBytes="{kilobytes}" updateKBytes="0">#{component}</pkg-ref>
++</installer-gui-script>
++"""
++INFO = """<?xml version="1.0" encoding="utf-8"?>
++<pkg-info overwrite-permissions="true" relocatable="false" identifier="{id}" postinstall-action="none" version="{version}" format-version="2" install-location="/" auth="root">
++    <payload numberOfFiles="{files}" installKBytes="{kilobytes}"/>
++    <bundle-version/>
++    <upgrade-bundle/>
++    <update-bundle/>
++    <atomic-update-bundle/>
++    <strict-identifier/>
++    <relocate/>
++</pkg-info>
++"""
++PAGE = 4096
++
++
++def _table():
++    for n in range(256):
++        c = n << 24
++        for _ in range(8):
++            c = (c << 1 ^ 0x04C11DB7 if c & 0x80000000 else c << 1) & 0xFFFFFFFF
++        yield c
++
++
++# zlib's CRC runs over mirrored bits; mirroring its input and output gives the POSIX one that the Bom holds.
++MIRROR = bytes(int("{:08b}".format(n)[::-1], 2) for n in range(256))
++TABLE = list(_table())
++
++
++def cksum(data):
++    mirrored = zlib.crc32(data.translate(MIRROR), 0xFFFFFFFF) ^ 0xFFFFFFFF
++    crc = int("{:032b}".format(mirrored)[::-1], 2)
++    size = len(data)
++    while size:
++        crc = (crc << 8 ^ TABLE[crc >> 24 ^ size & 0xFF]) & 0xFFFFFFFF
++        size >>= 8
++    return crc ^ 0xFFFFFFFF
++
++
++def slices(data):
++    """(processor, kind, part) of a program."""
++    if data[:4] == b"\xca\xfe\xba\xbe":
++        for i in range(struct.unpack_from(">I", data, 4)[0]):
++            kind, sub, at, size, _ = struct.unpack_from(">5I", data, 8 + 20 * i)
++            yield kind, sub & 0xFFFFFF, data[at:at + size]
++    elif data[:4] == b"\xcf\xfa\xed\xfe":
++        yield (*struct.unpack_from("<2I", data, 4), data)
++
++
++class File:
++    def __init__(self, name, path):
++        self.name, self.children = name, []
++        facts = path.lstat()
++        self.folder, self.time = stat.S_ISDIR(facts.st_mode), int(facts.st_mtime)
++        if not self.folder and not stat.S_ISREG(facts.st_mode):
++            raise ValueError("%s: only files and folders can go into a package" % path)
++        self.mode = (stat.S_IFDIR if self.folder else stat.S_IFREG) | stat.S_IMODE(facts.st_mode)
++        self.data = b"" if self.folder else path.read_bytes()
++
++
++def walk(root):
++    """Every file and folder, a folder before what is in it, with the number of its folder."""
++    found = []
++
++    def visit(path, name, parent):
++        found.append((File(name, path), parent))
++        number = len(found)
++        if path.is_dir():
++            for child in sorted(os.listdir(path)):
++                visit(path / child, child, number)
++
++    visit(pathlib.Path(root), ".", 0)
++    return found
++
++
++def bom(files):
++    blocks = [b""] * 11
++
++    def block(content):
++        blocks.append(content)
++        return len(blocks) - 1
++
++    def tree(at, entries, size=PAGE):
++        if 12 + 8 * len(entries) > size:
++            raise ValueError("%d files: more than one page of the list holds, which this can't write yet" % len(entries))
++        blocks[at] = b"tree" + struct.pack(">4IB", 1, at + 1, size, len(entries), 0)
++        blocks[at + 1] = (struct.pack(">HHII", 1, len(entries), 0, 0) + b"".join(struct.pack(">II", *entry) for entry in entries)).ljust(size, b"\0")
++
++    paths, sizes, other = [], {}, 0
++    for number, (file, parent) in enumerate(files, 1):
++        parts = [(kind, sub, len(part), cksum(part)) for kind, sub, part in slices(file.data)]
++        for kind, _, size, _ in parts:
++            sizes[kind] = sizes.get(kind, 0) + size
++        other += 0 if parts else len(file.data)
++        kind = 0x200F if len(parts) > 1 else 0x100F if parts else 0x000F
++        size = 64 + 32 * sum(f[1] == number for f in files) if file.folder else len(file.data)
++        facts = struct.pack(">BBHH4IB", 2 if file.folder else 1, 1, kind, file.mode, 0, 0, file.time, size, 1)
++        if file.folder:
++            facts += bytes(8)
++        else:
++            facts += struct.pack(">I", cksum(file.data)) + (struct.pack(">BI", 1, len(parts)) + b"".join(struct.pack(">4I", *part) for part in parts) if parts else b"") + bytes(8)
++        paths.append((parent, file.name, block(struct.pack(">II", number, block(facts))), block(struct.pack(">I", parent) + file.name.encode() + b"\0")))
++    total = [(0, 0, other, 0)] + [(kind, 0, size, 0) for kind, size in sorted(sizes.items())]
++    blocks[1] = struct.pack(">3I", 1, len(files) + 1, len(total)) + b"".join(struct.pack(">4I", *entry) for entry in total)
++    tree(2, [(facts, name) for _, _, facts, name in sorted(paths, key=lambda p: (p[0], p[1].encode()))])
++    tree(4, [])
++    blocks[6] = struct.pack(">IIIB", 1, 7, 0, 0)
++    tree(7, [], 128)
++    tree(9, [])
++    names = {"BomInfo": 1, "Paths": 2, "HLIndex": 4, "VIndex": 6, "Size64": 9}
++    names = struct.pack(">I", len(names)) + b"".join(struct.pack(">IB", at, len(name)) + name.encode() for name, at in names.items())
++    body, index, at = b"".join(blocks), struct.pack(">I", len(blocks)), 512 + len(names)
++    for content in blocks:
++        index += struct.pack(">II", at if content else 0, len(content))
++        at += len(content)
++    index += struct.pack(">I", 2) + bytes(16)
++    return (b"BOMStore" + struct.pack(">6I", 1, len(blocks) - 1, 512 + len(names) + len(body), len(index), 512, len(names))).ljust(512, b"\0") + names + body + index
++
++
++def cpio(files):
++    out, names = io.BytesIO(), []
++
++    def entry(number, name, mode=0, links=1, time=0, data=b""):
++        facts = "070707%06o%06o%06o%06o%06o%06o%06o%011o%06o%011o" % (0, number, mode, 0, 0, links, 0, time, len(name.encode()) + 1, len(data))
++        out.write(facts.encode() + name.encode() + b"\0" + data)
++
++    for number, (file, parent) in enumerate(files, 1):
++        names.append(names[parent - 1] + "/" + file.name if parent else ".")
++        entry(number, names[-1], file.mode, 2 if file.folder else 1, file.time, file.data)
++    entry(0, "TRAILER!!!")
++    return out.getvalue().ljust((out.tell() + 511) // 512 * 512, b"\0")
++
++
++def xar(entries, time):
++    """entries: name, or (name, content, whether to compress)."""
++    heap, number = bytearray(20), 0
++
++    def files(entries, into):
++        nonlocal number
++        for name, content, compress in entries:
++            number += 1
++            file = xml.SubElement(into, "file", id=str(number))
++            if isinstance(content, list):
++                xml.SubElement(file, "type").text = "directory"
++                xml.SubElement(file, "name").text = name
++                files(content, file)
++                continue
++            packed = zlib.compress(content, 9) if compress else content
++            data = xml.SubElement(file, "data")
++            xml.SubElement(data, "length").text = str(len(packed))
++            xml.SubElement(data, "offset").text = str(len(heap))
++            xml.SubElement(data, "size").text = str(len(content))
++            xml.SubElement(data, "encoding", style="application/x-gzip" if compress else "application/octet-stream")
++            xml.SubElement(data, "extracted-checksum", style="sha1").text = hashlib.sha1(content).hexdigest()
++            xml.SubElement(data, "archived-checksum", style="sha1").text = hashlib.sha1(packed).hexdigest()
++            xml.SubElement(file, "type").text = "file"
++            xml.SubElement(file, "name").text = name
++            heap.extend(packed)
++
++    top = xml.Element("xar")
++    toc = xml.SubElement(top, "toc")
++    xml.SubElement(toc, "creation-time").text = time
++    checksum = xml.SubElement(toc, "checksum", style="sha1")
++    xml.SubElement(checksum, "offset").text, xml.SubElement(checksum, "size").text = "0", "20"
++    files(entries, toc)
++    listing = b'<?xml version="1.0" encoding="UTF-8"?>\n' + xml.tostring(top)
++    packed = zlib.compress(listing, 9)
++    heap[:20] = hashlib.sha1(packed).digest()
++    return struct.pack(">4sHHQQI", b"xar!", 28, 1, len(packed), len(listing), 1) + packed + bytes(heap)
++
++
++def write(root, identifier, version, package):
++    import time
++    files = walk(root)
++    facts = {"id": identifier, "version": version, "files": len(files) - 1, "component": COMPONENT, "kilobytes": sum(len(file.data) for file, _ in files) // 1024 + 1}
++    component = [("Bom", bom(files), False), ("Payload", gzip.compress(cpio(files), 9, mtime=0), False), ("PackageInfo", INFO.format(**facts).encode(), True)]
++    pathlib.Path(package).write_bytes(xar([("Distribution", DISTRIBUTION.format(**facts).encode(), True), (COMPONENT, component, False)],
++                                          time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(max(file.time for file, _ in files)))))
++
++
++def read(package):
++    """The parts of a package by name, each checked against its checksum, like component.pkg/Bom."""
++    data, found = pathlib.Path(package).read_bytes(), {}
++    magic, start, _, packed, _, kind = struct.unpack_from(">4sHHQQI", data)
++    listing, heap = data[start:start + packed], start + packed
++    if magic != b"xar!" or kind != 1 or hashlib.sha1(listing).digest() != data[heap:heap + 20]:
++        raise ValueError("%s: not an installer package, or a damaged one" % package)
++
++    def files(into, folder):
++        for file in into.findall("file"):
++            name = folder + file.findtext("name")
++            if file.findtext("type") == "directory":
++                files(file, name + "/")
++                continue
++            part = file.find("data")
++            at = heap + int(part.findtext("offset"))
++            content = data[at:at + int(part.findtext("length"))]
++            if hashlib.sha1(content).hexdigest() != part.findtext("archived-checksum"):
++                raise ValueError("%s: %s is damaged" % (package, name))
++            found[name] = zlib.decompress(content) if "gzip" in part.find("encoding").get("style") else content
++
++    files(xml.fromstring(zlib.decompress(listing)).find("toc"), "")
++    return found
++
++
++def payload(packed):
++    """name -> (mode, content) of a component's Payload."""
++    data, at, found = gzip.decompress(packed), 0, {}
++    while True:
++        if data[at:at + 6] != b"070707":
++            raise ValueError("the Payload isn't a cpio archive at byte %d" % at)
++        mode, name, size = int(data[at + 18:at + 24], 8), int(data[at + 59:at + 65], 8), int(data[at + 65:at + 76], 8)
++        at += 76
++        word = data[at:at + name - 1].decode()
++        at += name
++        if word == "TRAILER!!!":
++            return found
++        found[word] = mode, data[at:at + size]
++        at += size
++
++
++def listed(data):
++    """name -> (mode, size, checksum) in a Bom."""
++    index, at = struct.unpack_from(">I", data, 16)[0], struct.unpack_from(">I", data, 24)[0]
++
++    def block(n):
++        start, size = struct.unpack_from(">II", data, index + 4 + 8 * n)
++        return data[start:start + size]
++
++    count, at, names = struct.unpack_from(">I", data, at)[0], at + 4, {}
++    for _ in range(count):
++        number, size = struct.unpack_from(">IB", data, at)
++        names[data[at + 5:at + 5 + size].decode()] = number
++        at += 5 + size
++    page = block(struct.unpack_from(">I", block(names["Paths"]), 8)[0])
++    while struct.unpack_from(">H", page)[0] == 0:
++        page = block(struct.unpack_from(">I", page, 12)[0])
++    found, folders = {}, {0: None}
++    while True:
++        for i in range(struct.unpack_from(">H", page, 2)[0]):
++            facts, name = struct.unpack_from(">II", page, 12 + 8 * i)
++            number, facts = struct.unpack(">II", block(facts))
++            facts, name = block(facts), block(name)
++            parent = folders[struct.unpack_from(">I", name)[0]]
++            word = name[4:-1].decode()
++            folders[number] = word if parent is None else parent + "/" + word
++            mode = struct.unpack_from(">H", facts, 4)[0]
++            found[folders[number]] = (mode, 0, 0) if facts[0] == 2 else (mode, struct.unpack_from(">I", facts, 18)[0], struct.unpack_from(">I", facts, 23)[0])
++        following = struct.unpack_from(">I", page, 4)[0]
++        if not following:
++            return found
++        page = block(following)
++
++
++if __name__ == "__main__":
++    write(*sys.argv[1:])
+diff --git a/packaging/test_packaging.py b/packaging/test_packaging.py
+new file mode 100644
+index 00000000..b5e601e8
+--- /dev/null
++++ b/packaging/test_packaging.py
+@@ -0,0 +1,110 @@
++#!/usr/bin/env python3
++"""The PKG writer, its reader and the check of a PKG, on small examples."""
++import os
++import pathlib
++import struct
++import subprocess
++import sys
++import tempfile
++import unittest
++
++sys.dont_write_bytecode = True
++here = pathlib.Path(__file__).resolve().parent
++sys.path.insert(0, str(here))
++import check  # noqa: E402
++import pkg  # noqa: E402
++
++
++def program(kind, libraries=("/usr/lib/libSystem.B.dylib",)):
++    """A Mach-O file with a header, a text segment and a linkedit segment, and no code."""
++    commands = struct.pack("<II16sQQQQ4I", 0x19, 72, b"__TEXT", 1 << 32, 0x4000, 0, 0x4000, 5, 5, 0, 0) + struct.pack("<II16sQQQQ4I", 0x19, 72, b"__LINKEDIT", (1 << 32) + 0x4000, 0x4000, 0x4000, 16, 1, 1, 0, 0)
++    commands += struct.pack("<II16s", 0x1B, 24, bytes(16)) + struct.pack("<6I", 0x32, 24, 1, 13 << 16, 15 << 16, 0)
++    for library in libraries:
++        name = library.encode() + b"\0"
++        name += bytes(-len(name) % 8)
++        commands += struct.pack("<6I", 0x0C, 24 + len(name), 24, 2, 0, 0) + name
++    return (struct.pack("<8I", 0xFEEDFACF, kind, 3 if kind == check.INTEL else 0, 2, 4 + len(libraries), len(commands), 0, 0) + commands).ljust(0x4010, b"\0")
++
++
++class Packaging(unittest.TestCase):
++    def setUp(self):
++        folder = tempfile.TemporaryDirectory()
++        self.addCleanup(folder.cleanup)
++        self.root, self.package = pathlib.Path(folder.name, "root"), pathlib.Path(folder.name, "a.pkg")
++        self.root.mkdir(0o755)
++
++    def put(self, name, data, mode=0o644):
++        path = self.root / name.removeprefix("./")
++        path.parent.mkdir(parents=True, exist_ok=True)
++        path.write_bytes(data)
++        path.chmod(mode)
++        return path
++
++    def tool(self, name, *words):
++        return subprocess.run([here / "linux/bin" / name, *words], capture_output=True, text=True)
++
++    def files(self):
++        pkg.write(self.root, "a.b", "1.2", self.package)
++        return pkg.payload(pkg.read(self.package)["component.pkg/Payload"])
++
++    def test_checksum_is_the_posix_one(self):
++        for data in (b"", b"a", b"123456789", bytes(range(256)) * 300):
++            self.assertEqual(str(pkg.cksum(data)), subprocess.run(["cksum"], input=data, capture_output=True).stdout.split()[0].decode())
++
++    def test_what_goes_in_comes_out(self):
++        self.put("usr/a", b"one")
++        self.put("usr/local/z", b"", 0o755)
++        self.put("usr/local/\u00e9", b"x" * 100000)
++        files = self.files()
++        self.assertEqual({name: data for name, (mode, data) in files.items() if mode & 0o100000}, {"./usr/a": b"one", "./usr/local/z": b"", "./usr/local/\u00e9": b"x" * 100000})
++        self.assertEqual(files["./usr/local/z"][0], 0o100755)
++        listed = pkg.listed(pkg.read(self.package)["component.pkg/Bom"])
++        self.assertEqual(listed["./usr/a"], (0o100644, 3, pkg.cksum(b"one")))
++        self.assertEqual(listed.keys(), files.keys())
++
++    def test_damage_is_noticed(self):
++        self.put("a", b"one")
++        self.files()
++        data = bytearray(self.package.read_bytes())
++        data[-40] ^= 1
++        self.package.write_bytes(data)
++        with self.assertRaisesRegex(ValueError, "damaged"):
++            pkg.read(self.package)
++
++    def test_signatures(self):
++        parts = [self.put(name, program(kind), 0o755) for name, kind in (("intel", check.INTEL), ("arm", check.ARM))]
++        both = self.root / "both"
++        self.assertEqual(self.tool("lipo", "-create", "-output", both, *parts).returncode, 0)
++        self.assertEqual(self.tool("lipo", both, "-verify_arch", "arm64", "x86_64").returncode, 0)
++        wish = self.put("wish", b'<?xml version="1.0"?><plist version="1.0"><dict><key>a.b</key><true/></dict></plist>')
++        self.assertEqual(self.tool("codesign", "-f", "-s", "-", "--entitlements", wish, both).stderr, "")
++        self.assertEqual(self.tool("codesign", "--verify", both).stderr, "")
++        self.assertIn("a.b", self.tool("codesign", "--display", "--entitlements", "-", both).stdout)
++        data = bytearray(both.read_bytes())
++        data[0x4000 + 0x2000] ^= 1
++        both.write_bytes(data)
++        self.assertIn("page 2 was changed", self.tool("codesign", "--verify", both).stderr)
++
++    def test_check(self):
++        for name in check.NEEDED + check.VMM:
++            self.put(name, b"<integer>999999</integer>" if name.endswith(".img") else b"text")
++        self.assertEqual(self.found(), [])
++        (self.root / "usr/local/bin/uvm-runner").unlink()
++        self.put(check.SHARE + "licenses/NOTICE.md", b"see `edk2-Bhyve.txt`")
++        self.put(check.LIBEXEC + "BaseSystem.dmg", b"x")
++        self.put(check.LIBEXEC + "secret", b"x", 0o600)
++        self.put(check.BIN + "uvm", program(check.ARM, ["/opt/homebrew/lib/a.dylib"]), 0o755)
++        self.assertEqual(self.tool("codesign", "-f", "-s", "-", self.root / "usr/local/bin/uvm").stderr, "")
++        self.assertEqual(self.found(), [
++            check.BIN + "uvm-runner is missing", check.BIN + "uvm: needs /opt/homebrew/lib/a.dylib", check.BIN + "uvm: not for both processors",
++            check.BIN + "uvm: without the entitlement com.apple.security.virtualization", check.LIBEXEC + "BaseSystem.dmg: a file of Apple's",
++            check.LIBEXEC + "secret: not everyone may read it (100600)", "licenses/edk2-Bhyve.txt: named in NOTICE.md and missing"])
++
++    def found(self):
++        pkg.write(self.root, "a.b", "1.2", self.package)
++        return sorted(check.problems(self.package, "1.2"))
++
++
++if __name__ == "__main__":
++    os.umask(0o022)
++    unittest.main()
+diff --git a/scripts/package.sh b/scripts/package.sh
+index 0e60b3dc..e95d6348 100755
+--- a/scripts/package.sh
++++ b/scripts/package.sh
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# Builds dist/macos-uvm-<version>.pkg on macOS: universal (Apple silicon and Intel) uvm,
++# Builds dist/macos-uvm-<version>.pkg, on macOS or Linux (packaging/linux/README.md): universal (Apple silicon and Intel) uvm,
+ # uvm-agent and uvm-runner, plus the Intel VMM (uvm-vmm, uvm-vmm-core, bhyve UEFI and an
+ # OpenCore image) when vmm/hv exists.
+ #   FW_DIR  folder with BHYVE.fd (and licenses/) from vmm/firmware/build-edk2.sh
+@@ -8,6 +8,9 @@
+ set -euo pipefail
+ cd "$(dirname "$0")/.."
+ VERSION=$(tr -d ' \n' < VERSION)
++mac=$([ "$(uname -s)" = Darwin ] && echo 1 || true)
++# shellcheck source=packaging/linux/setup.sh
++[ -n "$mac" ] || . packaging/linux/setup.sh
+ echo "let uvmVersion = \"$VERSION\"" > Sources/uvm/Version.swift
+ 
+ ROOT=$(mktemp -d)
+@@ -107,8 +110,7 @@ case "$ENTITLEMENTS" in *com.apple.security.virtualization*) ;; *) echo "uvm is
+ for f in "$BIN_DIR/uvm" "$LIBEXEC/uvm-agent"; do
+   lipo "$f" -verify_arch arm64 x86_64 || { echo "$f is not universal" >&2; exit 1; }
+ done
+-"$BIN_DIR/uvm" --version
+-"$BIN_DIR/uvm" backends
++[ -z "$mac" ] || { "$BIN_DIR/uvm" --version; "$BIN_DIR/uvm" backends; }
+ if [ -f "$LIBEXEC/uvm-vmm-core" ]; then
+   codesign --display --entitlements - "$LIBEXEC/uvm-vmm-core" 2>&1 | grep -q com.apple.security.hypervisor \
+     || { echo "uvm-vmm-core is missing the hypervisor entitlement" >&2; exit 1; }
+@@ -122,7 +124,7 @@ for oc in "$WORK"/oc-*; do
+   want="EFI/BOOT/BOOTx64.efi EFI/OC/ACPI/SSDT-EC.aml EFI/OC/Drivers/OpenHfsPlus.efi EFI/OC/Drivers/OpenRuntime.efi EFI/OC/Drivers/ResetNvramEntry.efi EFI/OC/Drivers/ToggleSipEntry.efi EFI/OC/OpenCore.efi EFI/OC/config.plist "
+   [ "$found" = "$want" ] || { echo "$(basename "$oc") would hold unexpected files: $found" >&2; exit 1; }
+   for plist in $(find "$oc" -name Info.plist); do
+-    id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$plist")
++    id=$(python3 -c 'import plistlib, sys; print(plistlib.load(open(sys.argv[1], "rb"))["CFBundleIdentifier"])' "$plist")
+     case "$id" in as.vit9696.*) ;; *) echo "unexpected kext $id in $(basename "$oc")" >&2; exit 1 ;; esac
+   done
+ done
+@@ -138,6 +140,7 @@ done < <(find "$ROOT" -type f)
+ find "$ROOT" -type f | sed "s|^$ROOT/||" | sort
+ 
+ mkdir -p dist
++if [ -n "$mac" ]; then
+ pkgbuild --root "$ROOT" --identifier dev.uvm.macos-uvm --version "$VERSION" --install-location / dist/component.pkg
+ productbuild --synthesize --package dist/component.pkg dist/distribution.xml
+ # Native on both kinds of Mac, so Installer doesn't ask for Rosetta.
+@@ -153,15 +156,8 @@ open(p, "w").write(s)
+ PY
+ productbuild --distribution dist/distribution.xml --package-path dist "dist/macos-uvm-$VERSION.pkg"
+ rm dist/component.pkg dist/distribution.xml
+-payload=$(pkgutil --payload-files "dist/macos-uvm-$VERSION.pkg")
+-need="usr/local/bin/uvm usr/local/libexec/macos-uvm/uvm-agent usr/local/share/macos-uvm/bench.sh
+-usr/local/share/macos-uvm/examples/minimal/uvm.yaml usr/local/share/macos-uvm/runner/guest/install-runner.sh
+-usr/local/share/macos-uvm/licenses/NOTICE.md"
+-[ -f "$LIBEXEC/uvm-vmm" ] && need="$need usr/local/libexec/macos-uvm/uvm-vmm usr/local/libexec/macos-uvm/uvm-vmm-core
+-usr/local/libexec/macos-uvm/firmware/BHYVE.fd usr/local/libexec/macos-uvm/opencore.img usr/local/share/macos-uvm/licenses/hyperkit.txt
+-usr/local/libexec/macos-uvm/opencore-recovery.img usr/local/libexec/macos-uvm/recovery/mkrecovery.sh
+-usr/local/libexec/macos-uvm/uvm-start usr/local/libexec/macos-uvm/direct-boot.sh usr/local/libexec/macos-uvm/vmm/ci/mkbase.sh"
+-for f in $need; do
+-  grep -q "$f" <<< "$payload" || { echo "PKG is missing $f" >&2; exit 1; }
+-done
++else
++  python3 packaging/pkg.py "$ROOT" dev.uvm.macos-uvm "$VERSION" "dist/macos-uvm-$VERSION.pkg"
++fi
++UVM_REQUIRE_VMM=${UVM_REQUIRE_VMM:-0} python3 packaging/check.py "dist/macos-uvm-$VERSION.pkg" "$VERSION"
+ echo "dist/macos-uvm-$VERSION.pkg"
+-- 
+2.43.0
+

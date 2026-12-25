@@ -1,0 +1,55 @@
+name: uvm's PKG, built on Linux
+
+# Builds the PKG from vmm/ci/pkg-linux/base with pkg.patch, until uvm's branch has the patch.
+on:
+  push:
+    branches: [claude/project-thread-jbhtcc]
+    paths: [vmm/ci/pkg-linux/**, .github/workflows/pkg-linux.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  pkg:
+    name: Build and check the PKG
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp vmm/ci/pkg-linux/pkg.patch /tmp/; base=$(cat vmm/ci/pkg-linux/base)
+          git fetch -q --depth 1 origin "$base" && git checkout -q FETCH_HEAD && git apply --index /tmp/pkg.patch
+          python3 packaging/test_packaging.py
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: false
+      - name: The firmware that uvm's branch built last
+        run: |
+          mkdir fw && gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=bhyve-firmware&per_page=1" --jq '.artifacts[0].id' > /tmp/id
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$(cat /tmp/id)/zip" > /tmp/fw.zip && unzip -q /tmp/fw.zip -d fw && ls fw/licenses
+          for name in OvmfPkg Bhyve; do
+            [ -s "fw/licenses/edk2-$name.txt" ] || cp fw/licenses/edk2.txt "fw/licenses/edk2-$name.txt"
+          done
+      - name: Tools
+        run: |
+          python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
+          sudo apt-get install -y -qq mtools > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq mtools > /dev/null; }
+          git init -q osx-kvm && git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
+      - id: swift
+        run: |
+          read -r kind commit < <(packaging/linux/swift-parts.py "$RUNNER_TEMP/parts" --nearest)
+          echo "kind=$kind" >> "$GITHUB_OUTPUT"
+          echo "::notice::The Swift programs are from $commit: $kind sources"
+      - name: Package
+        run: SWIFT_PARTS=$RUNNER_TEMP/parts UVM_REQUIRE_VMM=1 FW_DIR=$PWD/fw OSXKVM=$PWD/osx-kvm scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.swift.outputs.kind == 'same' && 'macos-uvm-pkg-linux' || 'pkg-with-older-uvm' }}
+          path: dist/*.pkg
+          retention-days: 14
