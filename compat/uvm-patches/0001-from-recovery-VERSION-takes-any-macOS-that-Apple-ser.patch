@@ -1,4 +1,4 @@
-From a8048142b2cf15b6f22c0f5285be77dd54112f4f Mon Sep 17 00:00:00 2001
+From 02e4a29633b949719e2f871cd20b4f87d156c7a8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 13:30:32 +0000
 Subject: [PATCH] from: recovery:VERSION takes any macOS that Apple serves, 11
@@ -456,7 +456,7 @@ index 5b460e18..1b019b89 100644
              guard ["full", "small"].contains(selection) else {
 diff --git a/Sources/UVMCore/RecoveryCatalog.swift b/Sources/UVMCore/RecoveryCatalog.swift
 new file mode 100644
-index 00000000..46ed0461
+index 00000000..b3e12a9f
 --- /dev/null
 +++ b/Sources/UVMCore/RecoveryCatalog.swift
 @@ -0,0 +1,117 @@
@@ -539,7 +539,7 @@ index 00000000..46ed0461
 +        }
 +        let older = same.filter { isOlder($0, request) }.prefix(2).reversed()
 +        let newer = same.filter { !isOlder($0, request) }.suffix(2).reversed()
-+        throw missing(request, "the nearest that uvm can fetch from Apple: " + (older + newer).map(\.name).joined(separator: ", ")
++        throw missing(request, "the nearest that uvm can fetch from Apple: " + (Array(older) + Array(newer)).map(\.name).joined(separator: ", ")
 +            + "; `recovery:\(request.major)` is the newest, \(same[0].name)")
 +    }
 +
