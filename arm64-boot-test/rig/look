@@ -1,5 +1,6 @@
 printf "%s\n" "#!/bin/bash" "[ -s /tmp/named ] || atos -p \$1 -f /tmp/starts | paste -d\" \" /tmp/starts - > /tmp/named" "grep -F -- \"\$2\" /tmp/named" > /tmp/names.sh; chmod +x /tmp/names.sh
 clang -O1 -Wall -o /tmp/xref rig/xref.c && codesign -s - -f /tmp/xref 2> /dev/null
 S=/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight
-/tmp/xref $S 4 "!SLSSetPerUserConfigurationData" "!display_prefs_loaded_callback" 2>&1 | cut -c1-200 | head -200
-/tmp/xref $S 4 "!config_for_first_boot(+900" "!config_for_first_boot(+1500" "!perform_deferred_configuration" 2>&1 | cut -c1-200 | head -330
+/tmp/xref $S 4 "!config_for_first_boot(+1880" "!SLSGetAppearanceThemeLegacy" "!SLSSetAppearanceThemeLegacy" "!_XSetAppearanceThemeLegacy" "=perform_deferred_configuration" "!wait_for_user_home_dir" 2>&1 | cut -c1-200 | head -260
+/tmp/xref /System/Library/Frameworks/AppKit.framework/Versions/C/AppKit 4 "=SLSGetAppearanceThemeLegacy" 2>&1 | cut -c1-200 | head -60
+/tmp/xref /usr/lib/system/libsystem_darwin.dylib 4 "!os_variant_is_basesystem" "!_check_base_system" 2>&1 | cut -c1-200 | head -60

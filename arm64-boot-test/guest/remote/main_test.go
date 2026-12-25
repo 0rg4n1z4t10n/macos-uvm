@@ -1,8 +1,13 @@
 package main
 
 import (
+	"bufio"
+	"bytes"
 	"crypto/ed25519"
+	"fmt"
 	"net"
+	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -74,5 +79,49 @@ func TestCommandsAndNothingElse(t *testing.T) {
 	if l, err := c.Listen("tcp", "127.0.0.1:0"); err == nil {
 		l.Close()
 		t.Fatal("remote forwarding isn't refused")
+	}
+}
+
+// TEST_BRIDGE holds test/test_bridge.c's program and its first two arguments, one per line.
+func TestThroughTheBridge(t *testing.T) {
+	args := strings.Split(os.Getenv("TEST_BRIDGE"), "\n")
+	if len(args) != 3 {
+		t.Skip("TEST_BRIDGE isn't set")
+	}
+	mine := signer(t)
+	p := exec.Command(args[0], args[1], args[2], strings.TrimSpace(string(ssh.MarshalAuthorizedKey(mine.PublicKey()))))
+	in, _ := p.StdinPipe()
+	out, _ := p.StdoutPipe()
+	p.Stderr = os.Stderr
+	if err := p.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer p.Wait()
+	defer in.Close()
+	said := bufio.NewReader(out)
+	var port int
+	if _, err := fmt.Fscanf(said, "port %d\n", &port); err != nil {
+		t.Fatal(err)
+	}
+	var host ssh.PublicKey
+	for i := range 3 {
+		c, err := ssh.Dial("tcp", fmt.Sprint("127.0.0.1:", port), &ssh.ClientConfig{User: "root", Auth: []ssh.AuthMethod{ssh.PublicKeys(mine)}, HostKeyCallback: func(_ string, _ net.Addr, k ssh.PublicKey) error {
+			if host != nil && !bytes.Equal(host.Marshal(), k.Marshal()) {
+				t.Error("the host key changed between connections")
+			}
+			host = k
+			return nil
+		}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		data := bytes.Repeat([]byte("0123456789abcdef"), 1<<18)
+		s, _ := c.NewSession()
+		s.Stdin = bytes.NewReader(data)
+		got, err := s.Output("cat")
+		if err != nil || !bytes.Equal(got, data) {
+			t.Fatalf("connection %d: %d of %d bytes came back, %v", i, len(got), len(data), err)
+		}
+		c.Close()
 	}
 }

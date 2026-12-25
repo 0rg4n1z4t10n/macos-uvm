@@ -1,6 +1,6 @@
 until uvm-window --ready
-uvm-draw settle; date
-uvm-draw titlebar-dark
-P=/private/var/root/Library/Preferences; export HOME=/var/root; ls -la $P /Library/Preferences/.G*; uvm-draw look -AppleInterfaceStyle Dark; defaults write -g AppleInterfaceStyle Dark; defaults read -g; uvm-draw look; ls -la $P
-export HOME=/var/root; defaults delete -g AppleInterfaceStyle; defaults write /Library/Preferences/.GlobalPreferences AppleInterfaceStyle Dark; uvm-draw look; uvm-draw call SLSSetAppearanceThemeLegacy 1 0 look; uvm-draw look
-ls -l /usr/sbin/sshd /usr/bin/ssh /usr/bin/ssh-keygen /usr/libexec/sshd-session; ls /System/Library/CoreServices | head -80; ls /System/Library/LaunchDaemons /System/Library/LaunchAgents | wc -l
+date; ls -ld /System/Library/BaseSystem /System/Installation /private/var/db/os_variant*; sysctl kern.osvariant_status; uvm-where --run /Volumes/layer-1/bin/uvm-draw settle; date
+uvm-remote 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMLbX6/YFC10rb+chUPq0CfEEqzHklSRnNPiMUGryLED uvm-remote' < /dev/null; echo status $?; ls -l /private/var/run/uvm-remote.seed
+uvm-where --run /Volumes/layer-1/bin/uvm-draw tabs-dark
+uvm-where --run /Volumes/layer-1/bin/uvm-draw tabs
+uvm-draw call SLSSetAppearanceThemeLegacy -1 1; uvm-draw look; uvm-draw call SLSGetAppearanceThemeLegacy -1 0

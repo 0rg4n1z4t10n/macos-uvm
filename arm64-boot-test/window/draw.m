@@ -224,6 +224,8 @@ static void layers(CALayer *l, int depth) {
 }
 
 static void look(void) {
+    bool (*base)(const char *) = dlsym(RTLD_DEFAULT, "os_variant_is_basesystem");
+    printf("counts as recovery: %d\n", base ? base("com.apple.WindowServer") : -1);
     NSApplication *app = NSApplication.sharedApplication;
     printf("look %s, solid backgrounds %s\n", [[app valueForKeyPath:@"effectiveAppearance.name"] description].UTF8String,
            [[[NSClassFromString(@"NSWorkspace") valueForKey:@"sharedWorkspace"] valueForKey:@"accessibilityDisplayShouldReduceTransparency"] description].UTF8String);
@@ -282,22 +284,36 @@ static void keys(void) {
     fflush(stdout);
 }
 
-/* A function of the window server's client library that no header has, with our connection and two numbers. */
+/* A function of the window server's client library that no header has, with our connection and two numbers, or with the second alone if the first is negative. */
 static void call(const char *name, int a, int b) {
     void *sky = dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_NOW);
     int (*me)(void) = dlsym(sky, "SLSMainConnectionID"), (*f)(int, int, int) = dlsym(sky, name);
     if (!me || !f) printf("%s isn't there\n", name);
-    else printf("%s answered %d\n", name, f(me(), a, b));
+    else printf("%s answered %d\n", name, a < 0 ? (me(), ((int (*)(int))f)(b)) : f(me(), a, b));
 }
 
-/* What loginwindow tells the window server at a login: the user's settings, here none. The window server puts its first set-up of the displays off until then. */
+/* What loginwindow does at a login: SkyLight reads the user's settings of the displays and hands them to the window server, which may put its first set-up of the displays off until then. */
 static void settle(void) {
-    void *sky = dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_NOW);
-    int (*me)(void) = dlsym(sky, "SLSMainConnectionID"), (*tell)(int, CFTypeRef) = dlsym(sky, "SLSSetPerUserConfigurationData");
+    void (*tell)(void) = dlsym(dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_NOW), "SLSSetPerUserConfigurationData");
+    int (*me)(void) = dlsym(RTLD_DEFAULT, "SLSMainConnectionID");
     double t = now();
     if (!me || !tell) return (void)puts("SLSSetPerUserConfigurationData isn't there");
-    int bad = tell(me(), (__bridge CFTypeRef)@{@"com.apple.windowserver.displays": @{}});
-    printf("the window server took the settings of the user: %d after %.0f ms\n", bad, now() - t);
+    me();
+    tell();
+    printf("the window server got the settings of the user after %.0f ms\n", now() - t);
+}
+
+/* Two windows as tabs of one, as Terminal makes them for Cmd+T. */
+static void tabs(bool dark) {
+    NSApplication *app = NSApplication.sharedApplication;
+    if (dark) [app setValue:((id (*)(id, SEL, id))objc_msgSend)(NSClassFromString(@"NSAppearance"), NSSelectorFromString(@"appearanceNamed:"), @"NSAppearanceNameDarkAqua") forKey:@"appearance"];
+    app.activationPolicy = NSApplicationActivationPolicyRegular;
+    NSWindow *w[2];
+    for (int i = 0; i < 2; i++) w[i] = [[NSWindow alloc] initWithContentRect:CGRectMake(300, 300, 400, 250) styleMask:15 backing:NSBackingStoreBuffered defer:NO], w[i].title = i ? @"two" : @"one";
+    [w[0] orderFrontRegardless];
+    ((void (*)(id, SEL, id, NSInteger))objc_msgSend)(w[0], NSSelectorFromString(@"addTabbedWindow:ordered:"), w[1], 1);
+    [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1]];
+    printf("two tabs, %s look: no crash\n", dark ? "dark" : "usual");
 }
 
 static void devices(void) {
@@ -326,6 +342,8 @@ int main(int argc, char **argv) {
             else if (!strcmp(argv[i], "titlebar-dark")) titlebar(true);
             else if (!strcmp(argv[i], "look")) look();
             else if (!strcmp(argv[i], "settle")) settle();
+            else if (!strcmp(argv[i], "tabs")) tabs(false);
+            else if (!strcmp(argv[i], "tabs-dark")) tabs(true);
             else return 64;
         }
     }

@@ -5,6 +5,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 [ -f rig/runs.$(uname -m) ] && cp rig/runs.$(uname -m) rig/runs
+command -v go > /dev/null || PATH=$PATH:$(ls -d "$RUNNER_TOOL_CACHE"/go/*/*/bin | sort -V | tail -1)
 T=$PWD/build/uvm-boot-test WORK=${WORK:-/tmp/uvm-rig}
 rm -rf "$WORK"; mkdir -p "$WORK"
 "$T" fetch > "$WORK/fetch.txt" 2>&1 || {
@@ -20,7 +21,7 @@ layer() {
   printf '#include <stdio.h>\nint main(void) { puts("program of layer %s"); }\n' "$1" > "$WORK/$2/src/p.c"
   clang -arch arm64 -mmacosx-version-min=15.0 -o "$at/bin/program-$1" "$WORK/$2/src/p.c"
   clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -o "$at/bin/hello" window/hello.m -framework AppKit -framework QuartzCore
-  cp build/helpers/uvm-{window,where,draw} "$at/bin/"
+  cp build/helpers/uvm-{window,where,draw,remote} "$at/bin/"
   hdiutil create -quiet -srcfolder "$at" -volname "layer-$1" -fs HFS+ -format UDTO -o "$at"
   echo "disk $at.cdr" >> "$WORK/$2/layout.txt"
 }

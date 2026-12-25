@@ -1,4 +1,5 @@
 #import "remote.h"
+#include "bridge.h"
 #import "base.h"
 #import "image.h"
 #import "start.h"
@@ -826,7 +827,7 @@ static int remote_session(NSString *key) {
         child = vm.processIdentifier;
         if (ask_ready(ready, 60000)) printf("note: the guest's agent didn't answer within a minute\n");
         close(ready);
-        if (open) remote_vm(app_socket);
+        if (open) bridge_vm(app_socket);
         else if (remote_open(app_socket, key)) kill(child, SIGQUIT);
         else open = true;
         int next = -1;

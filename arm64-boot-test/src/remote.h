@@ -10,4 +10,3 @@ NSString *remote_name(void); /* nil before the set-up */
 /* Lets the connections of one VM in, whose vsock folder is DIR, and starts the tunnel. remote_close ends both. */
 int remote_open(const char *dir, NSString *key);
 void remote_close(void);
-void remote_vm(const char *dir); /* after the VM was started anew */
