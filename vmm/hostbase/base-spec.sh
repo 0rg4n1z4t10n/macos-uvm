@@ -109,7 +109,7 @@ apple_launchd() { file /sbin/launchd | sed 's|/sbin/launchd$|/sbin/launchd.apple
 
 # Of Apple's jobs only those that KEEP names, ours for the hand-over to launchd (guest/init.c), and what launchd runs at its start for our RAM Data volume.
 jobs() {
-  local work=${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/uvm-base.XXXXXX")} d f j ours=()
+  local etc=/System/Library/Templates/Data/private/etc work=${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/uvm-base.XXXXXX")} d f j ours=()
   mkdir -p "$work"
   for j in ${JOB:-agent net dns}; do ours+=("$here/../recovery/com.github.uvm.$j.plist"); done
   for d in LaunchDaemons LaunchAgents; do
@@ -137,6 +137,13 @@ jobs() {
   if [ -d "$root/System/Library/Templates/Data" ]; then
     # Folders that only root may look into are listed without what is in them.
     (cd "$root/System/Library/Templates/Data" && find . -type d ! -path './private/etc*' -print0 2> /dev/null || true) > "$work/folders"
+    if [ "$what" != recovery ] && [ -f "$root$etc/passwd" ]; then
+      # Only root may read a whole macOS's, and without it no user has a name, so launchd starts nothing that runs as one. All passwords in it are "*", as in passwd.
+      awk -F: -v OFS=: '!/^#/ && NF == 7 {print $1, "*", $3, $4, "", 0, 0, $5, $6, $7}' "$root$etc/passwd" > "$work/master.passwd"
+      touch -r "$root$etc/passwd" "$work/master.passwd"
+      line file "$work/master.passwd" "$etc/master.passwd" 600
+      printf './private/var/protected/trustd/private\0' >> "$work/folders"
+    fi
     touch -r "$root/System/Library/Templates/Data" "$work/folders"
     line file "$work/folders" /usr/local/uvm/folders 644
   fi
@@ -185,6 +192,8 @@ done
 line drop /System/Library/dyld/aot_shared_cache
 # Two Macs with the same macOS agree on this much, also when they have different versions of what follows.
 line system
+# /sbin/mount_virtiofs is a link to a program in here. "system" already says which macOS it is, so a longer list from here on refuses no image.
+[ "$what" = full ] || for d in "$root"/System/Library/Filesystems/*[vV]irt*.fs; do tree "${d#"$root"}"; done
 
 # The folders that the kernel mounts on or looks for, and links to the Data volume, as Apple's recovery system has them.
 for d in /System/Volumes/{Data,Preboot,VM,Update,Hardware,xarts,iSCPreboot} /Volumes /.vol /.nofollow /.resolve; do line dir $d; done
