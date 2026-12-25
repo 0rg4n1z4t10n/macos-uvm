@@ -6,8 +6,10 @@
 #include <fcntl.h>
 #include <stdbool.h>
 #include <string.h>
+#include <sys/param.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <xhyve/block_cow.h>
 #include <xhyve/block_map.h>
 #include "../../hostbase/hostfs.h"
 
@@ -113,6 +115,69 @@ test_reads(void)
 	close(fd);
 }
 
+static ssize_t
+read_map(void *map, const struct iovec *iov, int iovcnt, off_t offset)
+{
+	return (block_map_preadv(map, iov, iovcnt, offset));
+}
+
+/* What was written is there, also for the next start, and the map as before. */
+static void
+test_writes(void)
+{
+	static uint8_t now[DISK], buf[LEN];
+	char path[80];
+	struct stat before, after;
+	int fd, bad;
+	struct block_map *m = start(&fd, &bad);
+	struct block_cow *c;
+
+	snprintf(path, sizeof(path), "%s/writes", dir);
+	memcpy(now, disk, DISK);
+	CHECK(stat(map_path, &before) == 0 && (c = block_cow_open(path, fd, DISK, read_map, m)) != NULL);
+	CHECK(block_cow_open(path, fd, DISK, read_map, m) == NULL && errno == EWOULDBLOCK);
+	for (int round = 0; round < 20000; round++) {
+		size_t len = 1 + (size_t)rand() % LEN, cut = (size_t)rand() % len;
+		uint64_t at = (uint64_t)rand() % (DISK - len + 1);
+
+		if (rand() % 4 != 0) {
+			len = MIN((len + 511) & ~511ul, LEN);
+			at = MIN(at, DISK - LEN) & ~511ul;
+			cut &= ~511ul;
+		}
+		struct iovec iov[2] = { { buf, cut }, { buf + cut, len - cut } };
+		if (round < 300 ? round % 10 == 9 : rand() % 8 == 0 && round < 10000) {
+			for (size_t i = 0; i < len; i++)
+				now[at + i] = buf[i] = (uint8_t)rand();
+			CHECK(block_cow_pwritev(c, iov, 2, (off_t)at) == (ssize_t)len);
+		} else {
+			memset(buf, 0x55, len);
+			CHECK(block_cow_preadv(c, iov, 2, (off_t)at) == (ssize_t)len && memcmp(buf, now + at, len) == 0);
+		}
+		if (round % 4000 == 200) {
+			CHECK(block_cow_flush(c) == 0);
+			block_cow_close(c);
+			CHECK((c = block_cow_open(path, fd, DISK, read_map, m)) != NULL);
+		}
+	}
+	block_cow_close(c);
+	CHECK(stat(map_path, &after) == 0 && after.st_mtime == before.st_mtime && after.st_size == before.st_size);
+
+	/* Another map: nothing of the old one's may show. */
+	CHECK(utimensat(AT_FDCWD, map_path, (struct timespec[2]){ { 1, 0 }, { 1, 0 } }, 0) == 0);
+	CHECK((c = block_cow_open(path, fd, DISK, read_map, m)) != NULL);
+	for (uint64_t at = 0; at < DISK; at += LEN) {
+		struct iovec one = { buf, MIN(LEN, DISK - at) };
+		CHECK(block_cow_preadv(c, &one, 1, (off_t)at) == (ssize_t)one.iov_len && memcmp(buf, disk + at, one.iov_len) == 0);
+	}
+	struct iovec beyond = { buf, 512 };
+	CHECK(block_cow_pwritev(c, &beyond, 1, DISK - 256) == -1 && errno == EINVAL);
+	block_cow_close(c);
+	block_map_close(m);
+	close(fd);
+	CHECK(unlink(path) == 0);
+}
+
 static void
 test_changed_file(void)
 {
@@ -166,6 +231,7 @@ main(void)
 	alarm(120);
 	RUN(make());
 	RUN(test_reads());
+	RUN(test_writes());
 	RUN(test_changed_file());
 	RUN(test_broken());
 	snprintf(cmd, sizeof(cmd), "rm -r %s", dir);
