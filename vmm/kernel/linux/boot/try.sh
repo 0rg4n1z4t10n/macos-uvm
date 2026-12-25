@@ -21,9 +21,10 @@ rm -f "$LOG"
 start=$(date +%s.%N)
 "$here/qemu.sh" "$work/open.elf" -serial "file:$LOG" "$@" &
 qemu=$!
-result="time limit"
+result="time limit" seen=
 for ((i = 0; i < SECS * 10; i++)); do
 	sleep 0.1
+	[ -z "$seen" ] && grep -qa 'UVM-INIT child ended' "$LOG" 2>/dev/null && seen=$(echo "$(date +%s.%N) - $start" | bc)
 	if grep -qaE "$STOP" "$LOG" 2>/dev/null; then result=reached; break; fi
 	{ kill -0 $qemu 2>/dev/null && ! grep -qa 'panic.apple.com' "$LOG"; } 2>/dev/null || { result="QEMU ended"; break; }
 done
@@ -38,5 +39,5 @@ if [ "$result" = panic ]; then
 	grep -aoE '^0xf[0-9a-f]+ : 0xf[0-9a-f]+' "$LOG" | cut -d: -f2 | head -24 |
 		xargs "${SYMBOLIZER:-llvm-symbolizer-18}" -p -s --obj="$work/kernel.dSYM/Contents/Resources/DWARF/kernel" | grep .
 fi
-printf '== %s after %.1f s, %s, %s processors, %s MB\n' "$result" "$took" "$ACCEL" "${SMP:-1}" "${MEM:-2048}"
+printf '== %s after %.1f s%s, %s, %s processors, %s MB\n' "$result" "$took" "${seen:+, child ended after ${seen:0:4} s}" "$ACCEL" "${SMP:-1}" "${MEM:-2048}"
 [ "$result" = reached ]
