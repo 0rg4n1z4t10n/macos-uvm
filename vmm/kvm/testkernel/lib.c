@@ -214,7 +214,7 @@ struct tss {
 } __attribute__((packed));
 
 static struct gate idt[256] __attribute__((aligned(16)));
-static uint64_t gdt_table[4 + 2 * MAX_CPUS] __attribute__((aligned(16)));
+static uint64_t gdt_table[4 + 2 * MAX_CPUS + 2] __attribute__((aligned(16)));
 static struct tss tss[MAX_CPUS] __attribute__((aligned(16)));
 static uint8_t ist_stack[MAX_CPUS][3][8192] __attribute__((aligned(16)));
 volatile uint32_t irqs[MAX_CPUS][256];
@@ -233,8 +233,11 @@ unsigned this_cpu(void)
 void load_cpu_tables(unsigned cpu)
 {
 	extern const uint64_t gdt[];
-	if (cpu == 0)
+	if (cpu == 0) {
 		memcpy(gdt_table, gdt, 32);
+		gdt_table[USER_DATA / 8] = 0x00cff3000000ffff;
+		gdt_table[USER_CODE / 8] = 0x00affb000000ffff;
+	}
 	uint64_t base = (uintptr_t)&tss[cpu];
 	gdt_table[4 + 2 * cpu] = (sizeof(struct tss) - 1) | (base & 0xffffff) << 16 |
 	    0x89ull << 40 | (base >> 24 & 0xff) << 56;
@@ -252,7 +255,7 @@ void interrupts_init(void)
 {
 	for (unsigned v = 0; v < 256; v++) {
 		uint64_t h = (uintptr_t)stubs + v * 16;
-		idt[v] = (struct gate){ (uint16_t)h, 8, v == 2 ? 1 : v == 8 ? 2 : 0, 0x8e,
+		idt[v] = (struct gate){ (uint16_t)h, 8, v == 2 ? 1 : v == 8 ? 2 : 0, v == 3 ? 0xee : 0x8e,
 		    (uint16_t)(h >> 16), (uint32_t)(h >> 32), 0 };
 	}
 	load_cpu_tables(0);
