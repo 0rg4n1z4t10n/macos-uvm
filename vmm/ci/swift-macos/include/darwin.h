@@ -53,6 +53,7 @@
 #include <sys/wait.h>
 #include <sys/xattr.h>
 #include <removefile.h>
+#include <sysexits.h>
 #include <termios.h>
 #include <time.h>
 #include <unistd.h>

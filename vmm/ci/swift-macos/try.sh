@@ -23,8 +23,8 @@ zig=$(python3 -c 'import os, ziglang; print(os.path.dirname(ziglang.__file__))')
 mkdir -p sdk/usr/lib modules
 rm -rf sdk/usr/include && cp -R "$zig" sdk/usr/include && cp -R "$here/include/." sdk/usr/include/
 swiftc=(swiftc -target "$arch-apple-macosx14.0" -sdk "$work/sdk" -resource-dir "$work/lib/swift" -I modules -I maps -I foundation/Sources/_FoundationCShims/include -swift-version 5 -O -wmo -parse-as-library -disable-bridging-pch)
-mkdir -p maps
-for map in CYaml:yams/Sources/CYaml CUVMShims:uvm/Sources/CUVMShims; do
+mkdir -p maps/CYaml && echo "module CYaml { header \"$work/yams/Sources/CYaml/include/CYaml.h\" header \"$work/yams/Sources/CYaml/include/yaml.h\" export * }" > maps/CYaml/module.modulemap
+for map in CUVMShims:uvm/Sources/CUVMShims; do
   mkdir -p "maps/${map%%:*}"
   echo "module ${map%%:*} { umbrella header \"$work/${map#*:}/include/${map%%:*}.h\" export * }" > "maps/${map%%:*}/module.modulemap"
 done
@@ -62,5 +62,8 @@ get arguments https://github.com/apple/swift-argument-parser "$(pin swift-argume
 module Yams -- yams/Sources/Yams
 module ArgumentParserToolInfo -- arguments/Sources/ArgumentParserToolInfo
 module ArgumentParser -package-name arguments -- arguments/Sources/ArgumentParser
-SHOW=60
+mkdir -p yams-for-now && echo 'import FoundationEssentials
+public struct YAMLDecoder { public init() {}; public func decode<T: Decodable>(_ type: T.Type = T.self, from text: String) throws -> T { fatalError() } }' > yams-for-now/Yams.swift
+[ -f modules/Yams.stamp ] || module Yams -- yams-for-now
+SHOW=100
 module UVMCore -- uvm/Sources/UVMCore
