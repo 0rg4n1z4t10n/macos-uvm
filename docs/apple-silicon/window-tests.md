@@ -71,8 +71,8 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The las
 
 | # | Test | Expected | 0.0.11 | 0.0.12 to 0.0.14 |
 |---|---|---|---|---|
-| T1 | Start Calculator, Web Browser and Safari | A window opens | Broken: the app waits for ever on the guest's key store (seen for Calculator on 0.0.11 and for all three on 0.0.10) | As before |
-| T2 | Open the guest's key store directly, with and without promised storage and `-restore` | An answer within 1 s | Broken: none of the four answers within 8 s | As before |
+| T1 | Start Calculator, Web Browser and Safari | A window opens | Broken: the app waits for ever on the guest's key store (seen for Calculator on 0.0.11 and for all three on 0.0.10) | The key store opens under emulation with the change in 0.0.16. No window of the three seen yet |
+| T2 | Open the guest's key store directly, with and without promised storage and `-restore` | An answer within 1 s | Broken: none of the four answers within 8 s | With `STORAGE_WAIT=off` it opens in 15 ms and gives the lock state in 65, under emulation. Not run on a Mac |
 
 ## How to run them
 

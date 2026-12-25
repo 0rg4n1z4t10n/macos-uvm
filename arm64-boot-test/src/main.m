@@ -702,19 +702,20 @@ static void end_app(const char *why, bool details) {
     if (child > 0) kill(child, SIGQUIT);
 }
 
-static const struct { const char *name, *title, *json; } apps[] = {
+static const struct { const char *name, *title, *json; bool key_store; } apps[] = {
     {"terminal", "Terminal", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true")},
     {"disk-utility", "Disk Utility", SHELL(TO_FILE("( " OPEN("Disk*Utility") " )", "/private/tmp/s") "true")},
     {"startup-disk", "Startup Disk", SHELL(TO_FILE("( " OPEN("Startup*Disk") " )", "/private/tmp/s") "true")},
     {"repair-assistant", "RepairAssistant", SHELL(TO_FILE("( " OPEN("RepairAssistant") " )", "/private/tmp/s") "true")},
-    {"calculator", "Calculator", SHELL(TO_FILE("( " OPEN("Calculator") " )", "/private/tmp/s") "true")},
-    {"web-browser", "Web Browser", SHELL(TO_FILE("( " OPEN("Web*") " )", "/private/tmp/s") "true")},
-    {"safari", "Safari", SHELL(TO_FILE("( " SAFARI " )", "/private/tmp/s") "true")},
+    {"calculator", "Calculator", SHELL(TO_FILE("( " OPEN("Calculator") " )", "/private/tmp/s") "true"), true},
+    {"web-browser", "Web Browser", SHELL(TO_FILE("( " OPEN("Web*") " )", "/private/tmp/s") "true"), true},
+    {"safari", "Safari", SHELL(TO_FILE("( " SAFARI " )", "/private/tmp/s") "true"), true},
 };
 
 static int open_app(const char *name) {
     const char *start = NULL, *title = NULL;
-    for (int i = 0; i < COUNT(apps); i++) if (!strcmp(apps[i].name, name)) start = apps[i].json, title = apps[i].title;
+    bool key_store = false;
+    for (int i = 0; i < COUNT(apps); i++) if (!strcmp(apps[i].name, name)) start = apps[i].json, title = apps[i].title, key_store = apps[i].key_store;
     if (!start) return usage();
     /* Calculator needs libraries that recovery lacks and Safari's disks bring. */
     bool full = !strcmp(name, "safari") || !strcmp(name, "calculator");
@@ -738,6 +739,7 @@ static int open_app(const char *name) {
     [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=4" : @"uvm.layers=1",
                                     @"WINDOWS": @BIN "uvm-window", @"UVM_HELPERS": [beside(@"uvm-start") stringByDeletingLastPathComponent], @"PICTURE": in_cache(@"screen.png")}];
     env[@"UVM_GFX"] = @CARD;
+    if (key_store && !env[@"STORAGE_WAIT"] && ![env[@"UVM_VMM_SECURE"] isEqual:@"1"]) env[@"STORAGE_WAIT"] = @"off";
     vm.environment = env;
     if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
     child = vm.processIdentifier;
@@ -790,6 +792,7 @@ static const struct { const char *name, *card, *args; } remote_starts[] = {
     {"level-2", "frames=1,deviceFeatureLevel=2", ""},
     {"key-storage", CARD, " +key-storage"},
     {"no-restore", CARD, " +no-restore"},
+    {"key-store", CARD, " +no-storage"},
 };
 
 static int remote_session(NSString *key) {
