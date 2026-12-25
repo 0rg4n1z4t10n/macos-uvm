@@ -2,18 +2,112 @@
  "version": "10.14.6",
  "build": "18G87",
  "source": "recovery",
- "when": "2026-12-25T10:10:34Z",
- "passed": false,
+ "when": "2026-12-25T11:12:26Z",
+ "passed": true,
  "boots": [
   {
    "checks": {
     "boot": {
-     "ok": false,
-     "detail": "the VMM ended before the guest was ready"
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "with curl"
+    },
+    "shutdown": {
+     "ok": true
     }
    },
-   "times": {}
+   "times": {
+    "ready": 8.0,
+    "command": 8.63,
+    "layer": 12.64,
+    "name": 12.98,
+    "web": 12.98,
+    "shutdown": 2.6
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "with curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 9.19,
+    "command": 10.05,
+    "layer": 16.53,
+    "name": 16.85,
+    "web": 16.85,
+    "shutdown": 2.68
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "with curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 9.06,
+    "command": 9.94,
+    "layer": 15.93,
+    "name": 16.24,
+    "web": 16.24,
+    "shutdown": 1.96
+   }
   }
  ],
+ "base_seconds": 97,
  "settings": "default"
 }
