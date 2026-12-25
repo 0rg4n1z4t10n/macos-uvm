@@ -274,10 +274,7 @@ final class BaseIdentityTests: XCTestCase {
         XCTAssertNoThrow(try DirectBoot.waitForDisk(file.path, readOnly: false, timeout: 5))
     }
 
-    func testHostRefusal() {
-        XCTAssertNil(DirectBoot.hostRefusal(hostMajor: 15, environment: [:]))
-        XCTAssertNotNil(DirectBoot.hostRefusal(hostMajor: 26, environment: [:]))
-        XCTAssertNil(DirectBoot.hostRefusal(hostMajor: 26, environment: ["UVM_VMM_ANY_HOST": "1"]))
+    func testCacheEnvironment() {
         XCTAssertEqual(DirectBoot.cacheEnvironment["UVM_VMM_CACHE_LATER"], "0")
     }
 

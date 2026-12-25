@@ -113,6 +113,38 @@ jobs:
       - if: always()
         run: '{ echo "### ${{ needs.check.outputs.round_trip }} check of the installed PKG"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|kernel drivers|preparation" mac-check.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
 
+  mac-check-26:
+    name: Installed PKG on an Intel Mac with macOS 26, not needed to publish (quick, or the full round trip when the VMM, base, layers or push/pull changed)
+    needs: [check, release]
+    runs-on: macos-26-intel
+    continue-on-error: true
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-pkg
+          path: dist
+      - run: (cd dist && shasum -a 256 -c SHA256SUMS) && sudo installer -pkg dist/*.pkg -target /
+      - name: Fetch OSX-KVM (recovery download fallback)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
+          echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
+      - name: ${{ needs.check.outputs.round_trip == 'full' && 'Full round trip (build, push, pull, run)' || 'Quick check (build, run, exec, stop)' }}
+        timeout-minutes: 35
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          QUICK: ${{ needs.check.outputs.round_trip == 'full' && '0' || '1' }}
+          PUSH: ${{ needs.check.outputs.round_trip == 'full' && '1' || '0' }}
+          REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:release-${{ needs.check.outputs.version }}-macos-26
+        run: scripts/test-recovery.sh 2>&1 | tee mac-check-26.txt; exit "${PIPESTATUS[0]}"
+      - if: always()
+        run: '{ echo "### ${{ needs.check.outputs.round_trip }} check of the installed PKG on macOS 26"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|kernel drivers|preparation" mac-check-26.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+
   publish:
     needs: [check, mac-check]
     runs-on: ubuntu-latest

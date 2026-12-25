@@ -32,11 +32,6 @@ final class DirectBootSession: @unchecked Sendable {
         guard Arch.normalize(config.arch) == Arch.amd64 else {
             throw UVMError("the vmm backend runs amd64 guests; this image is \(config.arch)")
         }
-        #if arch(x86_64)
-        if let refusal = DirectBoot.hostRefusal(hostMajor: ProcessInfo.processInfo.operatingSystemVersion.majorVersion) {
-            throw UVMError(refusal)
-        }
-        #endif
         self.shares = try shares.map { spec in
             guard let eq = spec.firstIndex(of: "=") else { throw UVMError.usage("bad share \(spec)") }
             let tag = String(spec[..<eq]), path = spec[spec.index(after: eq)...], readOnly = path.hasSuffix(":ro")
@@ -203,10 +198,9 @@ final class DirectBootSession: @unchecked Sendable {
         lock.unlock()
         FileHandle.standardError.write(Data(String(format: "uvm-vmm: uvm's own preparation %.2f s, uvm-start to the guest agent's answer %.2f s (try %d)\n",
                                                    prepared, started.seconds, started.attempt).utf8))
-        if let log = try? String(contentsOf: vmDirectory.appendingPathComponent("uvm-start.log"), encoding: .utf8) {
-            let drivers = DirectBoot.kextSummary(log: log)
-            if !drivers.isEmpty { FileHandle.standardError.write(Data("uvm-vmm: kernel drivers: \(drivers)\n".utf8)) }
-        }
+        let log = ["vmm.err", "uvm-start.log"].compactMap { try? String(contentsOf: vmDirectory.appendingPathComponent($0), encoding: .utf8) }.joined(separator: "\n")
+        let drivers = DirectBoot.kextSummary(log: log)
+        if !drivers.isEmpty { FileHandle.standardError.write(Data("uvm-vmm: kernel drivers: \(drivers)\n".utf8)) }
         for sig in [SIGTERM, SIGINT] {
             signal(sig, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: sig, queue: .global())
