@@ -4,10 +4,12 @@
 #include "check.h"
 #include <errno.h>
 #include <fcntl.h>
+#include <signal.h>
 #include <stdbool.h>
 #include <string.h>
 #include <sys/param.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <xhyve/block_cow.h>
 #include <xhyve/block_map.h>
@@ -183,6 +185,63 @@ test_writes(void)
 	CHECK(unlink(path) == 0);
 }
 
+/* A VMM that is killed while it writes: each page is there as it was before or after a write, and none that was finished is lost. */
+static void
+test_killed(void)
+{
+	enum { SPAN = 64, PAGES = DISK / 4096 };
+	static uint32_t page[4096 / 4];
+	char path[80];
+	int fd, bad, up[2];
+	struct block_map *m = start(&fd, &bad);
+	struct block_cow *c;
+
+	snprintf(path, sizeof(path), "%s/killed", dir);
+	for (uint32_t round = 1; round <= 40; round++) {
+		uint32_t done = 0, got;
+
+		CHECK(pipe(up) == 0);
+		pid_t pid = fork();
+		if (pid == 0) {
+			if ((c = block_cow_open(path, fd, DISK, read_map, m)) == NULL)
+				_exit(1);
+			for (uint32_t n = 0;; n++) {
+				struct iovec iov[SPAN];
+				static uint32_t buf[SPAN][4096 / 4];
+
+				for (uint32_t i = 0; i < SPAN; i++) {
+					for (uint32_t k = 0; k < 4096 / 4; k++)
+						buf[i][k] = round << 24 | n;
+					iov[i] = (struct iovec){ buf[i], 4096 };
+				}
+				if (block_cow_pwritev(c, iov, SPAN, (off_t)(n * SPAN % PAGES) * 4096) != SPAN * 4096 || write(up[1], &n, 4) != 4)
+					_exit(1);
+			}
+		}
+		close(up[1]);
+		CHECK(pid > 0 && read(up[0], &got, 4) == 4);
+		usleep((useconds_t)(rand() % 3000));
+		CHECK(kill(pid, SIGKILL) == 0);
+		while (read(up[0], &got, 4) == 4)
+			done = got;
+		close(up[0]);
+		CHECK(waitpid(pid, NULL, 0) == pid && (c = block_cow_open(path, fd, DISK, read_map, m)) != NULL);
+		for (uint32_t n = done >= PAGES / SPAN ? done - PAGES / SPAN + 1 : 0; n <= done; n++)
+			for (uint32_t i = 0; i < SPAN; i++) {
+				struct iovec one = { page, 4096 };
+
+				CHECK(block_cow_preadv(c, &one, 1, (off_t)(n * SPAN % PAGES + i) * 4096) == 4096);
+				CHECK(page[0] == (round << 24 | n) || page[0] == (round << 24 | (done + 1)) || page[0] == (round << 24 | (done + 2)));
+				for (int k = 1; k < 4096 / 4; k++)
+					CHECK(page[k] == page[0]);
+			}
+		block_cow_close(c);
+	}
+	block_map_close(m);
+	close(fd);
+	CHECK(unlink(path) == 0);
+}
+
 static void
 test_changed_file(void)
 {
@@ -237,6 +296,7 @@ main(void)
 	RUN(make());
 	RUN(test_reads());
 	RUN(test_writes());
+	RUN(test_killed());
 	RUN(test_changed_file());
 	RUN(test_broken());
 	snprintf(cmd, sizeof(cmd), "rm -r %s", dir);
