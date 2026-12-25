@@ -1,1 +1,1 @@
-first=102  setup=""  # READY count: kboot runs with UVM_VMM_READY, kboot2 without
+first=104  setup=""  # READY count, roles swapped: kboot without, kboot2 with
