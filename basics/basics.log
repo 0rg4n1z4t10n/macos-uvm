@@ -1,0 +1,41 @@
+bzip2 x86_64: built
+zip x86_64: built
+bzip2 arm64: built
+zstd x86_64: built
+zip arm64: built
+make x86_64: built
+zstd arm64: built
+gzip x86_64: built
+xz x86_64: built
+rsync x86_64: built
+make arm64: built
+gzip arm64: built
+xz arm64: built
+rsync arm64: built
+coreutils x86_64: built
+coreutils arm64: built
+== basics x86_64: 3 MB in 28 files
+-- x86_64: 14 programs, 0 libraries, needs macOS 13.0, 1 of Apple's libraries
+   signed: none (14)
+   unknown: libSystem.B.dylib < bin/sha1sum
+== basics arm64: 4 MB in 28 files
+-- arm64: 14 programs, 0 libraries, needs macOS 13.0, 1 of Apple's libraries
+   signed: adhoc (14)
+   unknown: libSystem.B.dylib < bin/sha1sum
+== basics: test script with this runner's own programs
+PASS gzip 0.01 s: 
+PASS tar-gz 0.02 s: t.txt
+PASS bzip2 0.02 s: 
+PASS tar-bz2 0.03 s: t.txt
+PASS xz 0.07 s: 
+PASS tar-xz 0.07 s: t.txt
+PASS zstd 0.02 s: t.txt                :  5.94%   (   204 KiB =>   12.1 KiB, t.txt.zst) 
+PASS tar-zst 0.01 s: t.txt
+PASS zip 0.07 s: 
+PASS make 0.01 s: made
+PASS rsync 0.07 s: 
+PASS du 0.01 s: 
+PASS sha256sum 0.01 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum 0.09 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum-c 0.05 s: t.txt: OK
+DONE 15 passed, 0 failed
