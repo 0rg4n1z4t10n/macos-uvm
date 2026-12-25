@@ -14,7 +14,7 @@ build() { # OUTPUT SOURCE...
 status=0
 for t in "$@"; do
   case $t in
-    fs) sources="src/lib/virtio.c src/lib/fuse_server.c src/lib/pci_virtio_fs.c tests/testvm.c tests/test_fs.c" ;;
+    fs) sources="src/lib/virtio.c src/lib/fuse_server.c src/lib/pci_virtio_fs.c src/lib/share_watch.c tests/testvm.c tests/test_fs.c" ;;
     publish) sources="src/lib/publish.c tests/test_publish.c" ;;
     vsock) sources="src/lib/virtio.c src/lib/pci_virtio_sock.c tests/testvm.c tests/guest_vsock.c tests/test_vsock.c" ;;
     *) echo "no test $t" >&2; exit 2 ;;

@@ -1,0 +1,84 @@
+/* macOS keeps what it knows of a shared folder (virtio-fs) without ever asking the host again: a name leads to the same file
+ * even after the host has replaced or removed it, and contents that were read once stay. These two calls make it forget. */
+#include "agent_int.h"
+
+#include <errno.h>
+#include <fcntl.h>
+#include <limits.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <sys/mount.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+/* The kernel looks up what is to be renamed without its cache and drops the name from there, and only then finds that there is
+ * no such place to move it to. */
+static void forget_name(const char *path)
+{
+	(void)rename(path, "/dev/null/nowhere");
+}
+
+static void forget_contents(const char *path)
+{
+	struct stat st;
+	int fd = open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+	void *p;
+
+	if (fd < 0)
+		return;
+	if (fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size > 0 &&
+	    (p = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_SHARED, fd, 0)) != MAP_FAILED) {
+		msync(p, (size_t)st.st_size, MS_SYNC | MS_INVALIDATE);
+		munmap(p, (size_t)st.st_size);
+	}
+	close(fd);
+}
+
+static long refresh_at(const char *mount, const struct json *paths)
+{
+	char path[PATH_MAX];
+	long n = 0;
+
+	for (const struct json *p = paths->child; p; p = p->next) {
+		const char *name = json_string(p);
+		if (!name || (size_t)snprintf(path, sizeof(path), "%s/%s", mount, name) >= sizeof(path))
+			continue;
+		forget_name(path);
+		forget_contents(path);
+		n++;
+	}
+	return n;
+}
+
+void refresh_serve(struct conn *c, struct json *req)
+{
+	const char *at = json_string(json_get(req, "at")), *top = json_string(json_get(req, "top"));
+	const struct json *paths = json_get(req, "paths");
+	char answer[64];
+	long n = 0;
+
+	if (!paths || paths->type != JSON_ARRAY || (!at && !top)) {
+		conn_sendf(c, F_ERROR, "refresh needs paths, and top or at");
+		return;
+	}
+	if (at)
+		n = refresh_at(at, paths);
+#ifdef __APPLE__
+	else {
+		unsigned long long inode = strtoull(top, NULL, 10);
+		int count = getfsstat(NULL, 0, MNT_NOWAIT);
+		struct statfs *m = count > 0 ? calloc((size_t)count, sizeof(*m)) : NULL;
+		struct stat st;
+
+		count = m ? getfsstat(m, count * (int)sizeof(*m), MNT_NOWAIT) : 0;
+		for (int i = 0; i < count; i++)
+			if (!strcmp(m[i].f_fstypename, "AppleVirtIOFS") && !stat(m[i].f_mntonname, &st) && st.st_ino == inode)
+				n += refresh_at(m[i].f_mntonname, paths);
+		free(m);
+	}
+#endif
+	int len = snprintf(answer, sizeof(answer), "{\"refreshed\":%ld}", n);
+	conn_send(c, F_RESPONSE, answer, (size_t)len);
+}

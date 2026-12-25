@@ -5,11 +5,15 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <ftw.h>
+#include <poll.h>
 #include <pthread.h>
 #include <string.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/un.h>
 #include <sys/xattr.h>
 #include <unistd.h>
+#include <xhyve/share_watch.h>
 
 #ifdef __APPLE__
 #define st_mtim st_mtimespec
@@ -901,6 +905,137 @@ with_folder(const char *name, void (*test)(void))
 }
 #define FOLDER(t) with_folder(#t, t)
 
+/* --- changes on the host, for a guest that never looks --- */
+
+const char *uvm_vsock_dir(uint32_t *cid);
+static char agent_dir[64];
+
+const char *
+uvm_vsock_dir(uint32_t *cid)
+{
+	*cid = 3;
+	return (agent_dir[0] == '\0' ? NULL : agent_dir);
+}
+
+struct agent {
+	int fd;
+	char text[1 << 21];
+	size_t len;
+	const char *answer;	/* with the frame's type first; NULL hangs up */
+};
+
+/* Takes the next request; false if none comes for a while. */
+static bool
+agent_asked(struct agent *a, int ms)
+{
+	struct pollfd p = { .fd = a->fd, .events = POLLIN };
+	uint8_t head[18 + 5], answer[5 + 64] = { 0 };
+	size_t n = 0;
+	int fd;
+
+	if (poll(&p, 1, ms) != 1)
+		return (false);
+	CHECK((fd = accept(a->fd, NULL, NULL)) >= 0);
+	CHECK(recv(fd, head, sizeof(head), MSG_WAITALL) == sizeof(head) && memcmp(head, "00000003.00001b9e\n\1", 19) == 0);
+	a->len = (size_t)head[19] << 24 | (size_t)head[20] << 16 | (size_t)head[21] << 8 | head[22];
+	CHECK(a->len < sizeof(a->text));
+	for (ssize_t got; n < a->len; n += (size_t)got)
+		CHECK((got = recv(fd, a->text + n, a->len - n, 0)) > 0);
+	a->text[a->len] = '\0';
+	if (a->answer != NULL) {
+		answer[0] = (uint8_t)a->answer[0];
+		answer[4] = (uint8_t)strlen(a->answer + 1);
+		memcpy(answer + 5, a->answer + 1, answer[4]);
+		CHECK(write(fd, answer, 5u + answer[4]) == 5 + answer[4]);
+	}
+	close(fd);
+	return (true);
+}
+
+static void
+test_watch(void)
+{
+	static struct agent a = { .answer = "\12{\"refreshed\":1}" };
+	struct finit in = { 7, 36, 16384, 0x60000000 };
+	struct sockaddr_un addr = { .sun_family = AF_UNIX };
+	struct share_watch *w = share_watch_new(top);
+	struct fuse_options o = { .cache_ms = 100, .never_looks = share_watch_begin, .arg = w };
+	struct fuse_server *fs = fuse_server_open(top, &o);
+	struct guest *g = guest_on(fs);
+	char start[128], want[512], name[32];
+	struct stat st;
+	uint64_t d;
+	int count = 0;
+
+	strcpy(agent_dir, "/tmp/agentXXXXXX");
+	CHECK(w != NULL && fs != NULL && mkdtemp(agent_dir) != NULL && stat(top, &st) == 0);
+	snprintf(addr.sun_path, sizeof(addr.sun_path), "%s/connect", agent_dir);
+	CHECK((a.fd = socket(AF_UNIX, SOCK_STREAM, 0)) >= 0 && bind(a.fd, (struct sockaddr *)&addr, sizeof(addr)) == 0 && listen(a.fd, 8) == 0);
+	share_watch_serves(w, fs);
+	snprintf(start, sizeof(start), "{\"op\":\"refresh\",\"top\":\"%llu\",\"paths\":[", (unsigned long long)st.st_ino);
+
+	CHECK(call(g, INIT, 0, &in, sizeof(in), NULL, 0) == 0 && call(g, INIT, 0, &in, sizeof(in), NULL, 0) == 0);
+	host_file("f", "x");
+	host_file("never seen", "x");
+	CHECK(mkdir(host("d"), 0755) == 0);
+	host_file("d/a \"b\"\n", "x");
+	CHECK(look(g, 1, "f") != 0 && (d = look(g, 1, "d")) != 0 && look(g, d, "a \"b\"\n") != 0);
+
+	/* Only what the guest knows, in one request for what came together, or at least in this order */
+	share_watch_changed(w, "never seen");
+	share_watch_changed(w, "f");
+	CHECK(agent_asked(&a, 5000));
+	snprintf(want, sizeof(want), "%s\"f\"]}", start);
+	CHECK(strcmp(a.text, want) == 0);
+	share_watch_changed(w, "f/x");
+	share_watch_changed(w, "d/never");
+	share_watch_changed(w, "never/a");
+	CHECK(!agent_asked(&a, 100));
+	CHECK(unlink(host("d/a \"b\"\n")) == 0);
+	share_watch_changed(w, "d/a \"b\"\n");
+	CHECK(agent_asked(&a, 5000));
+	snprintf(want, sizeof(want), "%s\"d/a \\\"b\\\"\\u000a\"]}", start);
+	CHECK(strcmp(a.text, want) == 0);
+
+	/* The host's events were lost. */
+	share_watch_changed(w, NULL);
+	CHECK(agent_asked(&a, 5000));
+	CHECK(strstr(a.text, "\"f\"") != NULL && strstr(a.text, "\"d\"") != NULL && strstr(a.text, "\"d/a ") != NULL && strstr(a.text, "seen") == NULL);
+
+	/* More than one request holds */
+	for (int i = 0; i < 9000; i++) {
+		snprintf(name, sizeof(name), "n%0*d", 28, i);
+		host_file(name, "");
+		CHECK(look(g, 1, name) != 0);
+	}
+	for (int i = 0; i < 9000; i++) {
+		snprintf(name, sizeof(name), "n%0*d", 28, i);
+		share_watch_changed(w, name);
+	}
+	while (count < 9000) {
+		CHECK(agent_asked(&a, 5000));
+		CHECK(memcmp(a.text, start, strlen(start)) == 0 && strcmp(a.text + a.len - 2, "]}") == 0);
+		for (const char *p = a.text; (p = strstr(p, "\"n0")) != NULL; p++)
+			count++;
+	}
+	CHECK(count == 9000 && !agent_asked(&a, 100));
+
+	/* No answer is tried again, an agent that can't is left alone. */
+	a.answer = NULL;
+	share_watch_changed(w, "f");
+	CHECK(agent_asked(&a, 5000) && agent_asked(&a, 5000));
+	a.answer = "\10unknown op refresh";
+	CHECK(agent_asked(&a, 5000));
+	share_watch_changed(w, "f");
+	CHECK(!agent_asked(&a, 300));
+
+	close(a.fd);
+	unlink(addr.sun_path);
+	rmdir(agent_dir);
+	agent_dir[0] = '\0';
+	free(g);
+}
+
 int
 main(void)
 {
@@ -921,6 +1056,7 @@ main(void)
 	FOLDER(test_nonsense);
 	FOLDER(test_threads);
 	FOLDER(test_options);
+	FOLDER(test_watch);
 
 	folder_new();
 	pattern(9, 0, data, sizeof(data));
