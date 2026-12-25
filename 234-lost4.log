@@ -1,0 +1,25 @@
+make: `build/hostfs' is up to date.
+ROW hfs-kill-31    3.44 9.64 9.39 | guest: start 2.722134 process-1 2.163342 init 2.471664 mounted 2.725142 services 2.7
+33 programs in 1.18 s, all hashes there later; early-kill(0x26000301) ended by signal 9 early-kill(0x26000301) ended by signal 9 early-kill(0x26000301) ended by signal 9 early-kill(0x26000301) ended by signal 9 configd(0x26014a01) ended by signal 9 mount(0x26014a01) ended by signal 9 fsck_apfs(0x26014a01) ended by signal 9 ps(0x26014a01) ended by signal 9 launchctl(0x26004a01) ended by signal 9 log(0x26004a01) ended by signal 9 security(0x26004a01) ended by signal 9 hdiutil(0x26004a01) ended by signal 9 csrutil(0x26014a01) ended by signal 9 ssh(0x26014a01) ended by signal 9 defaults(0x26004a01) ended by signal 9 tccutil(0x26014a01) ended by signal 9 spctl(0x26004a01) ended by signal 9 scutil(0x26004a01) ended by signal 9 nvram(0x26004a01) ended by signal 9 diskutil(0x26014a01) ended by signal 9 bless(0x26014a01) ended by signal 9 asr(0x26014a01) ended by signal 9 kextstat(0x26004a01) ended by signal 9; 23 with kill or hard, 23 ended by a signal; all over after 5.99 s
+again: 33 programs in 1.12 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 11.25 s 19 serial=0 delay_above_gb=1 nbuf=2048 uvm.layers=1 uvm.hold=0 amfi_get_out_of_my_way=1 
+ROW hfs-hold-31    4.48 43.55 43.36 | guest: start 3.773794 process-1 2.585701 init 3.003228 mounted 3.780351 services 3
+33 programs in 3.09 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 38.82 s
+again: 33 programs in 1.39 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 4.76 s 0 serial=0 delay_above_gb=1 nbuf=2048 uvm.layers=1 uvm.hold=1 amfi_get_out_of_my_way=1 
+ROW hfs-new-31     7.24 37.36 36.79 | guest: start 5.528561 process-1 3.649000 init 3.989642 mounted 5.535232 services 5
+33 programs in 3.02 s, all hashes there meanwhile;; 23 with kill or hard, 0 ended by a signal; all over after 29.95 s
+again: 33 programs in 0.93 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 2.42 s 0 serial=0 delay_above_gb=1 nbuf=2048 uvm.layers=1 amfi_get_out_of_my_way=1 uvm.hold=0 
+ROW hfs-new-32     3.55 25.28 24.99 | guest: start 2.804471 process-1 2.283337 init 2.568377 mounted 2.806979 services 2
+33 programs in 3.25 s, all hashes there later;; 23 with kill or hard, 0 ended by a signal; all over after 21.52 s
+again: 33 programs in 0.55 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 2.14 s 0 serial=0 delay_above_gb=1 nbuf=2048 uvm.layers=1 amfi_get_out_of_my_way=1 uvm.hold=0 
+ROW hfs-new-33     4.43 24.08 23.81 | guest: start 3.500822 process-1 2.648426 init 2.976602 mounted 3.517774 services 3
+33 programs in 3.68 s, all hashes there meanwhile;; 23 with kill or hard, 0 ended by a signal; all over after 19.31 s
+again: 33 programs in 0.48 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 1.55 s 0 serial=0 delay_above_gb=1 nbuf=2048 uvm.layers=1 amfi_get_out_of_my_way=1 uvm.hold=0 
+ROW hfs-new-34     5.66 26.36 26.09 | guest: start 4.767043 process-1 4.161562 init 4.443215 mounted 4.770370 services 4
+33 programs in 1.90 s, all hashes there later;; 23 with kill or hard, 0 ended by a signal; all over after 20.57 s
+again: 33 programs in 0.54 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 2.08 s 0 serial=0 delay_above_gb=1 nbuf=2048 uvm.layers=1 amfi_get_out_of_my_way=1 uvm.hold=0 
+ROW hfs-new-35     3.76 23.62 23.40 | guest: start 3.101656 process-1 2.489860 init 2.737749 mounted 3.105119 services 3
+33 programs in 2.43 s, all hashes there later;; 23 with kill or hard, 0 ended by a signal; all over after 19.74 s
+again: 33 programs in 0.48 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 1.78 s 0 serial=0 delay_above_gb=1 nbuf=2048 uvm.layers=1 amfi_get_out_of_my_way=1 uvm.hold=0 
+ROW hfs-new-36     3.36 28.12 27.94 | guest: start 2.662693 process-1 2.112627 init 2.359221 mounted 2.665939 services 2
+33 programs in 4.58 s, all hashes there meanwhile;; 23 with kill or hard, 0 ended by a signal; all over after 24.61 s
+again: 33 programs in 0.93 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 3.76 s 0 serial=0 delay_above_gb=1 nbuf=2048 uvm.layers=1 amfi_get_out_of_my_way=1 uvm.hold=0 

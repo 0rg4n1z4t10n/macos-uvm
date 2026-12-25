@@ -1,0 +1,54 @@
+== 245
+make: `build/hostfs' is up to date.
+24H241
+total 9727304
+drwxr-xr-x  11 root    wheel        442 Dec 25 13:32 .
+drwxr-xr-x  34 runner  staff       1088 Dec 25 13:32 ..
+drwx------   3 root    wheel        102 Dec 25 13:28 .fseventsd
+-rwxr-xr-x   1 root    wheel  870727680 Dec 25 13:28 dyld_shared_cache_x86_64h
+-rwxr-xr-x   1 root    wheel  804945920 Dec 25 13:29 dyld_shared_cache_x86_64h.01
+-rwxr-xr-x   1 root    wheel  789938176 Dec 25 13:29 dyld_shared_cache_x86_64h.02
+-rwxr-xr-x   1 root    wheel  753467392 Dec 25 13:31 dyld_shared_cache_x86_64h.03
+-rwxr-xr-x   1 root    wheel  765149184 Dec 25 13:31 dyld_shared_cache_x86_64h.04
+-rwxr-xr-x   1 root    wheel  779206656 Dec 25 13:32 dyld_shared_cache_x86_64h.05
+-rwxr-xr-x   1 root    wheel  216940544 Dec 25 13:32 dyld_shared_cache_x86_64h.06
+-rw-r--r--   1 root    wheel         66 Dec 25 13:32 uvm-layer.json
+ROW hfs-full-0     3.01 3.16 2.91 | guest: start 2.345795 pr
+cache 0FAEE1E1-7A09-3A16-922E-D6E1663C715F /System/Library/dyld/dyld_shared_cache_x86_64h
+ok   WebKit 
+LAUNCHD full 0: 27.80 s after the ask (asked 5 times), WebKit 1.78 s later
+ROW hfs-base-0     5.49 5.65 5.42 | guest: start 4.753548 pr
+cache 20AFCC6A-B2E9-3AA7-8560-0B12A8917037 /System/Library/dyld/dyld_shared_cache_x86_64
+ok   WebKit 
+LAUNCHD base 0: 3.38 s after the ask (asked 3 times), WebKit 4.98 s later
+ROW hfs-full-1     3.82 4.04 3.81 | guest: start 3.072807 pr
+cache 0FAEE1E1-7A09-3A16-922E-D6E1663C715F /System/Library/dyld/dyld_shared_cache_x86_64h
+ok   WebKit 
+LAUNCHD full 1: 13.29 s after the ask (asked 3 times), WebKit 1.82 s later
+ROW hfs-base-1     5.18 5.29 5.05 | guest: start 4.480870 pr
+cache 20AFCC6A-B2E9-3AA7-8560-0B12A8917037 /System/Library/dyld/dyld_shared_cache_x86_64
+ok   WebKit 
+LAUNCHD base 1: 6.80 s after the ask (asked 4 times), WebKit 3.15 s later
+/Users/runner/work/macos-uvm/macos-uvm/out/lm/dyld_shared_cache_x86_64h: signature of 6750208 bytes at 863977472 of 870727680, [{'length': 6750017, 'version': '0x20400', 'flags': '0x2', 'identifier': 
+/Users/runner/work/macos-uvm/macos-uvm/out/lm/dyld_shared_cache_x86_64h: now 3043328 bytes
+/Users/runner/work/macos-uvm/macos-uvm/out/lm/dyld_shared_cache_x86_64h.01: signature of 6242304 bytes at 798703616 of 804945920, [{'length': 6240065, 'version': '0x20400', 'flags': '0x2', 'identifier
+/Users/runner/work/macos-uvm/macos-uvm/out/lm/dyld_shared_cache_x86_64h.01: now 2617344 bytes
+/Users/runner/work/macos-uvm/macos-uvm/out/lm/dyld_shared_cache_x86_64h.02: signature of 6127616 bytes at 783810560 of 789938176, [{'length': 6123713, 'version': '0x20400', 'flags': '0x2', 'identifier
+/Users/runner/work/macos-uvm/macos-uvm/out/lm/dyld_shared_cache_x86_64h.02: now 2609152 bytes
+/Users/runner/work/macos-uvm/macos-uvm/out/lm/dyld_shared_cache_x86_64h.03: signature of 5849088 bytes at 747618304 of 753467392, [{'length': 5840961, 'version': '0x20400', 'flags': '0x2', 'identifier
+/Users/runner/work/macos-uvm/macos-uvm/out/lm/dyld_shared_cache_x86_64h.03: now 2555904 bytes
+/Users/runner/work/macos-uvm/macos-uvm/out/lm/dyld_shared_cache_x86_64h.04: signature of 5947392 bytes at 759201792 of 765149184, [{'length': 5931457, 'version': '0x20400', 'flags': '0x2', 'identifier
+/Users/runner/work/macos-uvm/macos-uvm/out/lm/dyld_shared_cache_x86_64h.04: now 2625536 bytes
+/Users/runner/work/macos-uvm/macos-uvm/out/lm/dyld_shared_cache_x86_64h.05: signature of 6045696 bytes at 773160960 of 779206656, [{'length': 6040513, 'version': '0x20400', 'flags': '0x2', 'identifier
+/Users/runner/work/macos-uvm/macos-uvm/out/lm/dyld_shared_cache_x86_64h.05: now 2625536 bytes
+/Users/runner/work/macos-uvm/macos-uvm/out/lm/dyld_shared_cache_x86_64h.06: signature of 1687552 bytes at 215252992 of 216940544, [{'length': 1681857, 'version': '0x20400', 'flags': '0x2', 'identifier
+/Users/runner/work/macos-uvm/macos-uvm/out/lm/dyld_shared_cache_x86_64h.06: now 98304 bytes
+drwx------   5 root    wheel        170 Dec 25 13:32 .fseventsd
+-rwxr-xr-x   1 root    wheel  867020800 Dec 25 13:34 dyld_shared_cache_x86_64h
+-rwxr-xr-x   1 root    wheel  801320960 Dec 25 13:34 dyld_shared_cache_x86_64h.01
+-rwxr-xr-x   1 root    wheel  786419712 Dec 25 13:34 dyld_shared_cache_x86_64h.02
+-rwxr-xr-x   1 root    wheel  750174208 Dec 25 13:34 dyld_shared_cache_x86_64h.03
+-rwxr-xr-x   1 root    wheel  761827328 Dec 25 13:34 dyld_shared_cache_x86_64h.04
+-rwxr-xr-x   1 root    wheel  775786496 Dec 25 13:34 dyld_shared_cache_x86_64h.05
+-rwxr-xr-x   1 root    wheel  215351296 Dec 25 13:34 dyld_shared_cache_x86_64h.06
+-rw-r--r--   1 root    wheel         66 Dec 25 13:32 uvm-layer.json

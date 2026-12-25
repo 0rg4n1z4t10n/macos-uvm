@@ -1,0 +1,5 @@
+== 235
+make: `build/hostfs' is up to date.
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfslater made in 219 s:  "disk": {"volume": "888BD31B-DE63-8556-BC62-9B5A00F887A7", "disk": 2191781888, "files": 4745
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)

@@ -1,0 +1,92 @@
+uvm-vmm: mark       0 us (+     0) main
+uvm-vmm: mark   41220 us (+ 41220) options
+uvm-vmm: mark   42457 us (+  1236) VM
+uvm-vmm: mark   44404 us (+  1946) memory
+uvm-vmm: mark   45828 us (+  1423) chips
+uvm-vmm: mark   45882 us (+    54) hostbridge
+uvm-vmm: mark   46381 us (+   499) virtio-blk
+uvm-vmm: mark   46476 us (+    94) virtio-net
+vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/vm-hfs-svcrunner-1/vsock, guest_cid = 00000003
+uvm-vmm: mark   46713 us (+   236) virtio-sock
+uvm-vmm: mark   47644 us (+   931) virtio-blk
+/Users/runner/work/macos-uvm/macos-uvm/out/runner.dmg: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
+uvm-vmm: mark   48590 us (+   946) virtio-blk
+uvm-vmm: mark   48981 us (+   391) lpc
+uvm-vmm: mark   49054 us (+    72) SMBIOS
+uvm-vmm: mark   49146 us (+    92) ACPI
+uvm-vmm: mark   49189 us (+    42) signals
+Error return from kevent change: Invalid argument
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-vmm: mark   49970 us (+   780) first processor
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-vmm: mark   52535 us (+  2565) other processors
+kcboot: kext list 222462 bytes, was 4326396 (54 ms)
+kcboot: no __LINKEDIT in memory (11 ms)
+kcboot: 125 kexts left out (0 ms)
+uvm-vmm: mark  180708 us (+128172) kernel collection copied
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+kcboot: preheat_min_bytes = 262144
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2496 bytes
+uvm-vmm: mark  219195 us (+ 38487) hand-over
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+watch    1.361 pmap_initialized 0x1
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+watch    1.656 kernproc 0x5fa5f1a0
+watch    1.738 gIOCatalogue 0xc5cdb280
+watch    1.790 kernelcache_uuid_valid 0x1
+watch    2.008 real_ncpus 0x3
+watch    2.013 real_ncpus 0x4
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+rdmsr to register 0x1d9 on vcpu 2
+wrmsr to register 0x1d9(0) on vcpu 2
+rdmsr to register 0x1d9 on vcpu 3
+wrmsr to register 0x1d9(0) on vcpu 3
+vtblk: write to bad offset/size 40/1
+vtblk: write to bad offset/size 41/1
+vtblk: write to bad offset/size 42/1
+vtblk: write to bad offset/size 43/1
+vtblk: write to bad offset/size 40/1
+vtblk: write to bad offset/size 41/1
+vtblk: write to bad offset/size 42/1
+vtblk: write to bad offset/size 43/1
+vtblk: write to bad offset/size 40/1
+vtblk: write to bad offset/size 41/1
+vtblk: write to bad offset/size 42/1
+vtblk: write to bad offset/size 43/1
+watch    2.628 nbuf_headers 0x800
+vtnet: read from bad offset/size 32/1
+vtnet: read from bad offset/size 33/1
+vtnet: read from bad offset/size 34/1
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+watch    3.610 rootdev 0x1000002
+watch    3.613 rootvp 0xf900b530
+watch    3.656 rootvnode 0xf900b638
+kcboot: the check of the library cache's signature is on

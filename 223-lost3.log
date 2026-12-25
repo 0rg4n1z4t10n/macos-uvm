@@ -1,0 +1,119 @@
+== 223
+make: `build/hostfs' is up to date.
+jobs: com.apple.AppSSOAgent.login com.apple.AppSSODaemon com.apple.AppleCredentialManagerDaemon com.apple.AppleQEMUGuestAgent com.apple.AssetCacheLocatorService com.apple.BTServer.le com.apple.BlueTool com.apple.ContainerMigrationService com.apple.CoreAuthentication.daemon com.apple.CryptoTokenKit.ahp com.apple.DesktopServicesHelper com.apple.DumpPanicRecoveryOS com.apple.FileCoordination com.apple.GSSCred com.apple.InstallerDiagnostics.installerdiagd com.apple.InstallerProgress com.apple.Kerberos.kcm com.apple.KernelEventAgent com.apple.MobileFileIntegrity com.apple.ReportCrash.Root com.apple.ReportSystemMemory com.apple.SCHelper com.apple.SecureBackupDaemon com.apple.SubmitDiagInfo com.apple.TrustEvaluationAgent.system com.apple.UserEventAgent-System com.apple.WindowServer com.apple.adid com.apple.afpfs_afpLoad com.apple.afpfs_checkafp com.apple.airport.wps com.apple.airportd com.apple.akd com.apple.alf com.apple.appleh16camerad com.apple.applekeystored com.apple.apsd com.apple.asr com.apple.audio.AudioComponentRegistrar com.apple.audio.coreaudiod com.apple.audio.systemsoundserverd com.apple.audiomxd com.apple.automation.trampoline com.apple.backgroundtaskmanagementd com.apple.bluetoothd com.apple.bootinstalld com.apple.bosreporter com.apple.bridgeOSUpdateProxy com.apple.bsd.dirhelper com.apple.cfprefsd.xpc.daemon com.apple.cmio.registerassistantservice com.apple.configd com.apple.containermanagerd.system com.apple.corecaptured com.apple.coreservices.launchservicesd com.apple.coreservices.sharedfilelistd com.apple.coreservicesd com.apple.corestorage.corestoragehelperd com.apple.ctkd com.apple.cvmsServ com.apple.dfrRecoveryd com.apple.diagnosticd com.apple.diagnosticservicesd com.apple.diskarbitrationd com.apple.diskimagesiod com.apple.diskimagesiod.ram com.apple.diskimagesiod.spb com.apple.diskmanagementstartup com.apple.displaypolicyd com.apple.distnoted.xpc.daemon com.apple.efilogin-helper com.apple.filesystems.fskitd com.apple.filesystems.userfs_helper com.apple.filesystems.userfsd com.apple.findmymacd com.apple.findmymacmessenger com.apple.fontmover com.apple.fseventsd com.apple.fskit.fskit_helper com.apple.gkreport com.apple.gssd com.apple.hdiejectd com.apple.hidd com.apple.hidd com.apple.icloud.findmydeviced com.apple.iconservices.iconservicesagent com.apple.iconservices.iconservicesd com.apple.ifdreader com.apple.imklaunchdaemon com.apple.installandsetup.migration_mode_switcher com.apple.installd com.apple.installer.instlogd com.apple.ioupsd com.apple.kcgend com.apple.kernelmanager_helper com.apple.kernelmanagerd com.apple.kuncd com.apple.lightsoutmanagementRecoveryOSd com.apple.locationd com.apple.logd com.apple.logd_helper com.apple.logd_reporter com.apple.lsd com.apple.mDNSResponder.reloaded com.apple.mDNSResponderHelper.reloaded com.apple.mobile.NRDUpdated com.apple.mobile.obliteration com.apple.mobile.softwareupdated com.apple.mobile.storage_mounter com.apple.mobile.storage_mounter_proxy com.apple.mobile.usermanagerd com.apple.mobileactivationd com.apple.mobileassetd com.apple.msrpc.srvsvc com.apple.netauth.sys.auth com.apple.netauth.sys.gui com.apple.newsyslog com.apple.notifyd com.apple.ocspd com.apple.opendirectoryd com.apple.osanalytics.osanalyticshelper com.apple.pboard com.apple.pluginkit.pkd com.apple.postupgraded com.apple.powerd com.apple.powerd.swd com.apple.recoverydiagnosed com.apple.recoverylogd com.apple.recoveryosd com.apple.remoted com.apple.runningboardd com.apple.sandboxd com.apple.scrod com.apple.secinitd com.apple.security.agent.login com.apple.security.authhost com.apple.security.authtrampoline com.apple.security.cryptexd com.apple.securityd com.apple.securityd.system com.apple.smbd com.apple.sntpd com.apple.softwareupdatemaccontrollerd com.apple.srp-mdns-proxy com.apple.startupdiskhelper com.apple.storagekitd com.apple.storeaccountd com.apple.storeassetd com.apple.storedownloadd com.apple.storereceiptinstaller com.apple.storeuid com.apple.syslogd com.apple.system_installd com.apple.systemkeychain com.apple.taskgated com.apple.tccd.system com.apple.timed com.apple.tmp_cleaner com.apple.trustd com.apple.trustdFileHelper com.apple.tzlinkd com.apple.usbsmartcardreaderd com.apple.wifi.WiFiAgent com.apple.wifiFirmwareLoader com.apple.xartstorageremoted com.apple.xpc.roleaccountd com.apple.xpc.smd com.apple.xpc.uscwoap com.openssh.sshd
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+ROW hfs-svcrunner-3 4.87 5.08 4.80 | guest: start 3.010692 p
+kcboot: kext list 222462 bytes, was 4326396 (92 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+2.384 pmap_initialized | 2.968 kernproc | 3.058 gIOCatalogue
+== runner
+ok   cd /Volumes/tools/runner && export HOME=/private/var/tmp RUNNER_ALLOW_RUNASROOT=1 && ./Runner.Listener configure --unattended --url https://github.com/0rg4n1z4t10n/macos-uvm --token none --name try 2>&1 | grep -v '^[ |_-]*$' | tail -8
+ROW hfs-svcaccounts-3 3.52 3.69 3.45 | guest: start 2.816829
+kcboot: kext list 222462 bytes, was 4326396 (61 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.998 pmap_initialized | 1.274 kernproc | 1.366 gIOCatalogue
+== accounts
+ok   uvm-adduser try 1501 && id try
+ok   su try -c 'id -un; touch ~/f && echo $HOME'
+ok   cd /private/var/tmp && perl -e '$) = "20 20"; $> = 1501; print scalar(getpwuid($>)), "\n"'
+ROW hfs-svcsettings-3 3.26 3.50 3.08 | guest: start 2.328317
+kcboot: kext list 222462 bytes, was 4326396 (56 ms)
+kcboot: no __LINKEDIT in memory (12 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.246 pmap_initialized | 1.514 kernproc | 1.596 gIOCatalogue
+== without launchd
+HOME /var/root, root
+-- env
+2026-12-25 06:30:23.644 defaults[18:334] Could not write domain com.github.uvm.try; exiting
+2026-12-25 06:30:23.748 defaults[19:340] 
+The domain/default pair of (com.github.uvm.try, word) does not exist
+2026-12-25 06:30:23.829 defaults[20:346] Could not write domain /private/var/tmp/x; exiting
+2026-12-25 06:30:23.867 defaults[21:352] 
+The domain/default pair of (/private/var/tmp/x, word) does not exist
+2026-12-25 06:30:23.933 defaults[22:360] 
+Domain Apple Global Domain does not exist
+ls: /var/root/Library/Preferences: No such file or directory
+-- env __CFPREFERENCES_AVOID_DAEMON=1
+2026-12-25 06:30:24.045 defaults[27:377] 
+The domain/default pair of (com.github.uvm.try, word) does not exist
+2026-12-25 06:30:24.103 defaults[29:392] 
+The domain/default pair of (/private/var/tmp/x, word) does not exist
+2026-12-25 06:30:24.156 defaults[30:401] 
+Domain Apple Global Domain does not exist
+total 8
+drwx------  2 root  wheel   0 Dec 25 06:30 .
+drwx------  3 root  wheel  88 Dec 25 06:30 ..
+-- env HOME=/private/var/tmp __CFPREFERENCES_AVOID_DAEMON=1
+2026-12-25 06:30:24.232 defaults[35:420] 
+The domain/default pair of (com.github.uvm.try, word) does not exist
+2026-12-25 06:30:24.272 defaults[37:434] 
+The domain/default pair of (/private/var/tmp/x, word) does not exist
+2026-12-25 06:30:24.323 defaults[38:443] 
+Domain Apple Global Domain does not exist
+total 8
+drwx------  2 root  wheel   0 Dec 25 06:30 .
+drwx------  3 root  wheel  88 Dec 25 06:30 ..
+-- env CFFIXED_USER_HOME=/private/var/tmp
+2026-12-25 06:30:24.391 defaults[42:454] Could not write domain com.github.uvm.try; exiting
+2026-12-25 06:30:24.414 defaults[43:460] 
+The domain/default pair of (com.github.uvm.try, word) does not exist
+2026-12-25 06:30:24.442 defaults[44:466] Could not write domain /private/var/tmp/x; exiting
+2026-12-25 06:30:24.467 defaults[45:472] 
+The domain/default pair of (/private/var/tmp/x, word) does not exist
+2026-12-25 06:30:24.497 defaults[46:480] 
+Domain Apple Global Domain does not exist
+total 8
+drwx------  2 root  wheel   0 Dec 25 06:30 .
+drwx------  3 root  wheel  88 Dec 25 06:30 ..
+== settings
+FAIL defaults write com.github.uvm.try word there && defaults read com.github.uvm.try word: status 1: 2026-12-25 06:30:29.640 defaults[74:545]  The domain/default pair of (com.github.uvm.try, word) does not exist
+== with cfprefsd
+HOME /var/root, root
+-- env
+2026-12-25 06:30:30.012 defaults[82:568] 
+The domain/default pair of (com.github.uvm.try, word) does not exist
+2026-12-25 06:30:30.077 defaults[84:580] 
+The domain/default pair of (/private/var/tmp/x, word) does not exist
+2026-12-25 06:30:30.110 defaults[85:588] 
+Domain Apple Global Domain does not exist
+total 8
+drwx------  2 root  wheel    0 Dec 25 06:30 .
+drwx------  5 root  wheel  264 Dec 25 06:30 ..
+-- env __CFPREFERENCES_AVOID_DAEMON=1
+2026-12-25 06:30:30.198 defaults[90:607] 
+The domain/default pair of (com.github.uvm.try, word) does not exist
+2026-12-25 06:30:30.253 defaults[92:622] 
+The domain/default pair of (/private/var/tmp/x, word) does not exist
+2026-12-25 06:30:30.279 defaults[93:631] 
+Domain Apple Global Domain does not exist
+total 8
+drwx------  2 root  wheel    0 Dec 25 06:30 .
+drwx------  5 root  wheel  264 Dec 25 06:30 ..
+-- env HOME=/private/var/tmp __CFPREFERENCES_AVOID_DAEMON=1
+2026-12-25 06:30:30.365 defaults[98:650] 
+The domain/default pair of (com.github.uvm.try, word) does not exist
+2026-12-25 06:30:30.426 defaults[100:665] 
+The domain/default pair of (/private/var/tmp/x, word) does not exist
+2026-12-25 06:30:30.474 defaults[101:675] 
+Domain Apple Global Domain does not exist
+total 8
+drwx------  2 root  wheel    0 Dec 25 06:30 .
+drwx------  5 root  wheel  264 Dec 25 06:30 ..
+-- env CFFIXED_USER_HOME=/private/var/tmp
+2026-12-25 06:30:30.554 defaults[106:692] 
+The domain/default pair of (com.github.uvm.try, word) does not exist
+2026-12-25 06:30:30.621 defaults[108:704] 
+The domain/default pair of (/private/var/tmp/x, word) does not exist
+2026-12-25 06:30:30.656 defaults[109:712] 
+Domain Apple Global Domain does not exist
+total 8
+drwx------  2 root  wheel    0 Dec 25 06:30 .
+drwx------  5 root  wheel  264 Dec 25 06:30 ..
+[exit 127 after 87 s]

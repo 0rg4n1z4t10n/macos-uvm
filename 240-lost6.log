@@ -1,0 +1,26 @@
+== 240
+make: `build/hostfs' is up to date.
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsnone made in 72 s:  "disk": {"volume": "24804ECA-9FB3-88DB-864F-EC53D95B72F1", "disk": 2191781888, "files": 47451,
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+237M	tools
+Identifier=node CodeDirectory v=20500 size=974736 flags=0x10000(runtime) hashes=30450+7 location=embedded TeamIdentifier=HX7739G8FX 
+Identifier=apphost-55554944947e52f5a9193b61aa41565deea0a2a7 CodeDirectory v=20400 size=873 flags=0x2(adhoc) hashes=21+2 location=embedded TeamIdentifier=not set 
+Identifier=com.apple.git CodeDirectory v=20400 size=27537 flags=0x2000(library-validation) hashes=855+2 location=embedded TeamIdentifier=59GAB85EFG 
+24H241
+total 3812144
+drwxr-xr-x  11 root  wheel        352 Nov  5 07:31 .
+drwxr-xr-x   9 root  wheel        288 Nov  5 07:31 ..
+-rwxr-xr-x   1 root  admin  870727680 Nov  5 07:31 dyld_shared_cache_x86_64h
+-rwxr-xr-x   1 root  admin  804945920 Nov  5 07:31 dyld_shared_cache_x86_64h.01
+-rwxr-xr-x   1 root  admin  789938176 Nov  5 07:31 dyld_shared_cache_x86_64h.02
+-rwxr-xr-x   1 root  admin  753467392 Nov  5 07:31 dyld_shared_cache_x86_64h.03
+-rwxr-xr-x   1 root  admin  765149184 Nov  5 07:31 dyld_shared_cache_x86_64h.04
+-rwxr-xr-x   1 root  admin  779206656 Nov  5 07:31 dyld_shared_cache_x86_64h.05
+-rwxr-xr-x   1 root  admin  216940544 Nov  5 07:31 dyld_shared_cache_x86_64h.06
+-rwxr-xr-x   1 root  admin    1162192 Nov  5 07:31 dyld_shared_cache_x86_64h.atlas
+-rwxr-xr-x   1 root  admin     965305 Nov  5 07:31 dyld_shared_cache_x86_64h.map
+/dev/disk1s1   325Gi   211Gi    99Gi    68%    2.2M  1.0G    0%   /System/Volumes/Data
+4.6G	libs

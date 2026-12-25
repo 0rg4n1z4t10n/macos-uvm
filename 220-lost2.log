@@ -1,0 +1,247 @@
+== 220
+make: `build/hostfs' is up to date.
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsnone made in 93 s:  "disk": {"volume": "CFEAE281-56EF-80AD-817E-EA17169656A9", "disk": 2191781888, "files": 47451,
+jobs: com.apple.AppSSOAgent.login com.apple.AppSSODaemon com.apple.AppleCredentialManagerDaemon com.apple.AppleQEMUGuestAgent com.apple.AssetCacheLocatorService com.apple.BTServer.le com.apple.BlueTool com.apple.ContainerMigrationService com.apple.CoreAuthentication.daemon com.apple.CryptoTokenKit.ahp com.apple.DesktopServicesHelper com.apple.DumpPanicRecoveryOS com.apple.FileCoordination com.apple.GSSCred com.apple.InstallerDiagnostics.installerdiagd com.apple.InstallerProgress com.apple.Kerberos.kcm com.apple.KernelEventAgent com.apple.MobileFileIntegrity com.apple.ReportCrash.Root com.apple.ReportSystemMemory com.apple.SCHelper com.apple.SecureBackupDaemon com.apple.SubmitDiagInfo com.apple.TrustEvaluationAgent.system com.apple.UserEventAgent-System com.apple.WindowServer com.apple.adid com.apple.afpfs_afpLoad com.apple.afpfs_checkafp com.apple.airport.wps com.apple.airportd com.apple.akd com.apple.alf com.apple.appleh16camerad com.apple.applekeystored com.apple.apsd com.apple.asr com.apple.audio.AudioComponentRegistrar com.apple.audio.coreaudiod com.apple.audio.systemsoundserverd com.apple.audiomxd com.apple.automation.trampoline com.apple.backgroundtaskmanagementd com.apple.bluetoothd com.apple.bootinstalld com.apple.bosreporter com.apple.bridgeOSUpdateProxy com.apple.bsd.dirhelper com.apple.cfprefsd.xpc.daemon com.apple.cmio.registerassistantservice com.apple.configd com.apple.containermanagerd.system com.apple.corecaptured com.apple.coreservices.launchservicesd com.apple.coreservices.sharedfilelistd com.apple.coreservicesd com.apple.corestorage.corestoragehelperd com.apple.ctkd com.apple.cvmsServ com.apple.dfrRecoveryd com.apple.diagnosticd com.apple.diagnosticservicesd com.apple.diskarbitrationd com.apple.diskimagesiod com.apple.diskimagesiod.ram com.apple.diskimagesiod.spb com.apple.diskmanagementstartup com.apple.displaypolicyd com.apple.distnoted.xpc.daemon com.apple.efilogin-helper com.apple.filesystems.fskitd com.apple.filesystems.userfs_helper com.apple.filesystems.userfsd com.apple.findmymacd com.apple.findmymacmessenger com.apple.fontmover com.apple.fseventsd com.apple.fskit.fskit_helper com.apple.gkreport com.apple.gssd com.apple.hdiejectd com.apple.hidd com.apple.hidd com.apple.icloud.findmydeviced com.apple.iconservices.iconservicesagent com.apple.iconservices.iconservicesd com.apple.ifdreader com.apple.imklaunchdaemon com.apple.installandsetup.migration_mode_switcher com.apple.installd com.apple.installer.instlogd com.apple.ioupsd com.apple.kcgend com.apple.kernelmanager_helper com.apple.kernelmanagerd com.apple.kuncd com.apple.lightsoutmanagementRecoveryOSd com.apple.locationd com.apple.logd com.apple.logd_helper com.apple.logd_reporter com.apple.lsd com.apple.mDNSResponder.reloaded com.apple.mDNSResponderHelper.reloaded com.apple.mobile.NRDUpdated com.apple.mobile.obliteration com.apple.mobile.softwareupdated com.apple.mobile.storage_mounter com.apple.mobile.storage_mounter_proxy com.apple.mobile.usermanagerd com.apple.mobileactivationd com.apple.mobileassetd com.apple.msrpc.srvsvc com.apple.netauth.sys.auth com.apple.netauth.sys.gui com.apple.newsyslog com.apple.notifyd com.apple.ocspd com.apple.opendirectoryd com.apple.osanalytics.osanalyticshelper com.apple.pboard com.apple.pluginkit.pkd com.apple.postupgraded com.apple.powerd com.apple.powerd.swd com.apple.recoverydiagnosed com.apple.recoverylogd com.apple.recoveryosd com.apple.remoted com.apple.runningboardd com.apple.sandboxd com.apple.scrod com.apple.secinitd com.apple.security.agent.login com.apple.security.authhost com.apple.security.authtrampoline com.apple.security.cryptexd com.apple.securityd com.apple.securityd.system com.apple.smbd com.apple.sntpd com.apple.softwareupdatemaccontrollerd com.apple.srp-mdns-proxy com.apple.startupdiskhelper com.apple.storagekitd com.apple.storeaccountd com.apple.storeassetd com.apple.storedownloadd com.apple.storereceiptinstaller com.apple.storeuid com.apple.syslogd com.apple.system_installd com.apple.systemkeychain com.apple.taskgated com.apple.tccd.system com.apple.timed com.apple.tmp_cleaner com.apple.trustd com.apple.trustdFileHelper com.apple.tzlinkd com.apple.usbsmartcardreaderd com.apple.wifi.WiFiAgent com.apple.wifiFirmwareLoader com.apple.xartstorageremoted com.apple.xpc.roleaccountd com.apple.xpc.smd com.apple.xpc.uscwoap com.openssh.sshd
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+<key>EnableTransactions</key> <key>EnvironmentVariables</key> <key>__CFPREFERENCES_AVOID_DAEMON</key> <string>1</string> <key>__CF_USER_TEXT_ENCODING</key> <string>0x0:0:0</string> <key>HopefullyExitsLast</key> <key>KeepAlive</key> <key>Label</key> <string>com.apple.opendirectoryd</string> <key>MachServices</key> <key>com.apple.system.opendirectoryd.api</key> <key>POSIXSpawnType</key> <string>Interactive</string> <key>Program</key> <string>/usr/libexec/opendirectoryd</string> 
+ls: mnt/private/var/db: No such file or directory
+mnt/System/Library/OpenDirectory/record-schema.plist
+mnt/System/Library/OpenDirectory/request-schema.plist
+
+mnt/System/Library/OpenDirectory:
+Configurations
+Modules
+record-schema.plist
+request-schema.plist
+
+mnt/System/Library/OpenDirectory/Configurations:
+Configure.plist
+Local.plist
+
+mnt/System/Library/OpenDirectory/Modules:
+configure.bundle
+PlistFile.bundle
+
+mnt/System/Library/Templates/Data/private/var/db:
+Accessibility
+accessoryupdater
+analyticsd
+aonsensed
+appinstalld
+AppleIntelligencePlatform
+applepay
+appstore
+astris
+audiomxd
+biome
+BootCache.data
+BootCaches
+caches
+cmiodalassistants
+com.apple.dt.automationmode
+com.apple.naturallanguaged
+com.apple.xpc.launchd
+com.apple.xpc.roleaccountd.staging
+ConfigurationProfiles
+coreml
+CVMS
+darwindaemon
+DarwinDirectory
+datadetectors
+DiagnosticsReporter
+diskimagesiod
+displaypolicyd
+dslocal
+DumpPanic
+eligibilityd
+ExtensibleSSO
+findmydevice
+fpsd
+geod
+hidd
+installcoordinationd
+KernelExtensionManagement
+knowledgegraphd
+locationd
+lockdown
+ManagedConfigurationFiles
+mds
+mmaintenanced
+MobileIdentityService
+modelmanagerd
+nearbyd
+neuralengine
+nsurlsessiond
+nsurlstoraged
+oah
+ondemand
+os_eligibility
+PanicReporter
+powerlog
+receipts
+reportmemoryexception
+rmd
+Sandbox
+securityagent
+softwareupdate
+swtransparencyd
+system-override
+SystemPolicyConfiguration
+systemstats
+terminus
+timed
+head: mnt/private/etc/master.passwd: No such file or directory
+ROW hfs-svcaccounts-2 3.44 3.81 3.52 | guest: start 2.635749
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.924 pmap_initialized | 1.145 kernproc | 1.225 gIOCatalogue
+== accounts: 0 jobs there 2.12 s after the ask
+ok   uvm-adduser try 1501 && id try
+FAIL su try -c 'id -un; touch ~/f && echo $HOME': status 1: su: failed to establish credentials.
+ok   cd /private/var/tmp && perl -e '$) = "20 20"; $> = 1501; print scalar(getpwuid($>)), "\n"'
+free memory 321 then 2916 MB
+PID	Status	Label;36	0	com.github.uvm.net;37	0	com.github.uvm.dns;
+<dscl_cmd> DS Error: -14910 (eServerError) list: DS error: eServerError 
+Operation failed with error: eServerError 
+Operation failed with error: eServerError 
+Data source (/Search) is not valid. 
+Data source (/Search) is not valid. 
+total 32
+drwxr-xr-x   3 root  wheel    88 Dec 25 05:24 .
+drwxr-xr-x  68 root  wheel  5808 Dec 25 05:24 ..
+drwxr-xr-x   3 root  wheel    88 Dec 25 05:24 nodes
+
+/private/var/db/dslocal/nodes:
+total 24
+drwxr-xr-x  3 root  wheel   88 Dec 25 05:24 .
+drwxr-xr-x  3 root  wheel   88 Dec 25 05:24 ..
+drwxr-xr-x  7 root  wheel  440 Dec 25 05:24 Default
+
+/private/var/db/dslocal/nodes/Default:
+total 16
+drwxr-xr-x  7 root  wheel  440 Dec 25 05:24 .
+drwxr-xr-x  3 root  wheel   88 Dec 25 05:24 ..
+drwxr-xr-x  2 root  wheel    0 Dec 25 05:24 aliases
+drwxr-xr-x  2 root  wheel    0 Dec 25 05:24 computers
+drwxr-xr-x  2 root  wheel    0 Dec 25 05:24 groups
+drwxr-xr-x  2 root  wheel    0 Dec 25 05:24 networks
+drwxr-xr-x  2 root  wheel    0 Dec 25 05:24 users
+
+/private/var/db/dslocal/nodes/Default/aliases:
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 25 05:24 .
+drwxr-xr-x  7 root  wheel  440 Dec 25 05:24 ..
+
+/private/var/db/dslocal/nodes/Default/computers:
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 25 05:24 .
+drwxr-xr-x  7 root  wheel  440 Dec 25 05:24 ..
+/private/var/tmp/look.sh: line 2: dscacheutil: command not found
+/private/var/tmp/look.sh: line 2: dscacheutil: command not found
+/private/var/tmp/look.sh: line 2: odutil: command not found
+interface en0
+address 192.168.65.9
+mask 255.255.255.0
+router 192.168.65.1
+dns 192.168.65.1
+Routing tables
+
+Internet:
+Destination        Gateway            Flags               Netif Expire
+default            192.168.65.1       UGScg                 en0       
+127.0.0.1          127.0.0.1          UH                    lo0       
+192.168.65         link#4             UC                    en0      !
+192.168.65.1       link#4             UHLWIir               en0      !
+tail: /var/log/uvm-network.log: No such file or directory
+ROW hfs-svcnetwork-2 2.80 2.96 2.72 | guest: start 2.126864 
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.965 pmap_initialized | 1.211 kernproc | 1.293 gIOCatalogue
+== network: 5 jobs there 3.12 s after the ask
+ok   for i in 1 2 3 4 5 6 7 8 9 10; do scutil --nwi | grep -q REACH && break; sleep 0.5; done; scutil --nwi
+ok   scutil --dns
+ok   curl -sS -m 20 -o /dev/null -w '%{http_code}' https://github.com
+free memory 322 then 3712 MB
+PID	Status	Label;38	0	com.github.uvm.net;-	0	com.github.uvm.network;-	1	com.apple.mDNSResponderHelper.reloaded;45	0	com.apple.configd;50	0	com.apple.notifyd;74	0	com.apple.mDNSResponder.reloaded;
+<dscl_cmd> DS Error: -14910 (eServerError) list: DS error: eServerError 
+Operation failed with error: eServerError 
+Operation failed with error: eServerError 
+Data source (/Search) is not valid. 
+Data source (/Search) is not valid. 
+total 32
+drwxr-xr-x   3 root  wheel    88 Dec 25 05:24 .
+drwxr-xr-x  69 root  wheel  5896 Dec 25 05:24 ..
+drwxr-xr-x   3 root  wheel    88 Dec 25 05:24 nodes
+
+/private/var/db/dslocal/nodes:
+total 24
+drwxr-xr-x  3 root  wheel   88 Dec 25 05:24 .
+drwxr-xr-x  3 root  wheel   88 Dec 25 05:24 ..
+drwxr-xr-x  7 root  wheel  440 Dec 25 05:24 Default
+
+/private/var/db/dslocal/nodes/Default:
+total 16
+drwxr-xr-x  7 root  wheel  440 Dec 25 05:24 .
+drwxr-xr-x  3 root  wheel   88 Dec 25 05:24 ..
+drwxr-xr-x  2 root  wheel    0 Dec 25 05:24 aliases
+drwxr-xr-x  2 root  wheel    0 Dec 25 05:24 computers
+drwxr-xr-x  2 root  wheel    0 Dec 25 05:24 groups
+drwxr-xr-x  2 root  wheel    0 Dec 25 05:24 networks
+drwxr-xr-x  2 root  wheel    0 Dec 25 05:24 users
+
+/private/var/db/dslocal/nodes/Default/aliases:
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 25 05:24 .
+drwxr-xr-x  7 root  wheel  440 Dec 25 05:24 ..
+
+/private/var/db/dslocal/nodes/Default/computers:
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 25 05:24 .
+drwxr-xr-x  7 root  wheel  440 Dec 25 05:24 ..
+/private/var/tmp/look.sh: line 2: dscacheutil: command not found
+/private/var/tmp/look.sh: line 2: dscacheutil: command not found
+/private/var/tmp/look.sh: line 2: odutil: command not found
+interface en0
+address 192.168.65.10
+mask 255.255.255.0
+router 192.168.65.1
+dns 192.168.65.1
+Routing tables
+
+Internet:
+Destination        Gateway            Flags               Netif Expire
+default            192.168.65.1       UGScg                 en0       
+127                127.0.0.1          UCS                   lo0       
+127.0.0.1          127.0.0.1          UH                    lo0       
+192.168.65         link#4             UCS                   en0      !
+ROW hfs-svcdisk-images-2 2.99 3.15 2.96 | guest: start 2.419
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.849 pmap_initialized | 1.081 kernproc | 1.158 gIOCatalogue
+== disk-images: 9 jobs there 5.74 s after the ask
+ok   cd /private/var/tmp; rm -rf try.dmg tryd; mkdir tryd; echo hi > tryd/f; hdiutil create -quiet -srcfolder tryd -fs HFS+ -volname tryv try.dmg && hdiutil attach -nobrowse try.dmg > /dev/null && cat /Volumes/tryv/f && hdiutil detach /Volumes/tryv > /dev/null
+ok   diskutil list
+free memory 320 then 3654 MB
+PID	Status	Label;121	0	com.apple.hdiejectd;134	0	com.apple.storagekitd;38	0	com.github.uvm.net;-	0	com.apple.diskimagesiod;-	0	com.github.uvm.network;-	1	com.apple.mDNSResponderHelper.reloaded;133	0	com.apple.authd;45	0	com.apple.configd;50	0	com.apple.notifyd;91	0	com.apple.mDNSResponder.reloaded;54	0	com.apple.diskarbitrationd;-	0	com.apple.CodeSigningHelper;
+ROW hfs-svcrunner-2 3.06 3.22 2.99 | guest: start 2.307503 p
+kcboot: kext list 222462 bytes, was 4326396 (75 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.061 pmap_initialized | 1.302 kernproc | 1.388 gIOCatalogue
+== without launchd
+FAIL cd /Volumes/tools/runner && export HOME=/private/var/tmp RUNNER_ALLOW_RUNASROOT=1 && ./Runner.Listener configure --unattended --url https://github.com/0rg4n1z4t10n/macos-uvm --token none --name try 2>&1 | grep -v '^[ |_-]*$' | tail -8: status 0: | |_| | |_) |  / ___ \ (__| |_| | (_) | | | \__ \     | |       \____|_|\__|_| |_|\__,_|_.__/  /_/   \_\___|\__|_|\___/|_| |_|___/     | |                       Self-hosted runner registration                        | # Authentication The SSL connection could not be established, see inner exception.
+== runner: 3 jobs there 1.78 s after the ask
+ok   cd /Volumes/tools/runner && export HOME=/private/var/tmp RUNNER_ALLOW_RUNASROOT=1 && ./Runner.Listener configure --unattended --url https://github.com/0rg4n1z4t10n/macos-uvm --token none --name try 2>&1 | grep -v '^[ |_-]*$' | tail -8
+free memory 3720 then 3669 MB
+PID	Status	Label;54	0	com.apple.securityd;49	0	com.github.uvm.net;69	0	com.apple.trustd;59	0	com.apple.bsd.dirhelper;50	0	com.github.uvm.dns;
+[exit 127 after 239 s]

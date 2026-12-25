@@ -1,0 +1,36 @@
+ready at Fri Dec 25 12:23:30 UTC 2026
+HOST macOS 15.8.3, Macmini6,2, serial C02J514EG1HW, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Fri Dec 25 12:21:18 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC 46:e1:f0:6b:46:21, gateway MAC 16:9d:99:18:ab:64, public address 13.105.49.143
+hfs-quick-0 {"host_time": 1798201572.16941, "t": 3.2122, "t_connected": 3.1736, "guest": {"event": "ready", "version": 1}}
+hfs-quick-0 {"command_ms": 577.9, "status": 0, "t": 3.807}
+hfs-code-0 {"host_time": 1798201579.296561, "t": 4.1254, "t_connected": 4.1227, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3528413470, "listenNs": 3536920230, "nowNs": 3544932638}}
+hfs-code-0 {"command_ms": 59.6, "status": 0, "t": 4.1861}
+hfs-code-1 {"host_time": 1798201585.165298, "t": 2.7349, "t_connected": 2.7331, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2189265718, "listenNs": 2194175215, "nowNs": 2200694872}}
+hfs-code-1 {"command_ms": 70.4, "status": 0, "t": 2.8059}
+hfs-quick-1 {"host_time": 1798201588.819283, "t": 2.0086, "t_connected": 2.0059, "guest": {"event": "ready", "version": 1}}
+hfs-quick-1 {"command_ms": 376.8, "status": 0, "t": 2.3862}
+hfs-quick-2 {"host_time": 1798201593.619407, "t": 1.9414, "t_connected": 1.9388, "guest": {"event": "ready", "version": 1}}
+hfs-quick-2 {"command_ms": 571.0, "status": 0, "t": 2.5129}
+hfs-code-2 {"host_time": 1798201609.784127, "t": 11.5153, "t_connected": 11.4953, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 10738801459, "listenNs": 10742444169, "nowNs": 10764054730}}
+hfs-code-2 {"command_ms": 89.5, "status": 0, "t": 11.6062}
+hfs-code-3 {"host_time": 1798201617.104507, "t": 3.5721, "t_connected": 3.5687, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3069764121, "listenNs": 3075247491, "nowNs": 3080819727}}
+hfs-code-3 {"command_ms": 78.5, "status": 0, "t": 3.6514}
+hfs-quick-3 {"host_time": 1798201621.51408, "t": 2.0702, "t_connected": 2.0674, "guest": {"event": "ready", "version": 1}}
+hfs-quick-3 {"command_ms": 435.2, "status": 0, "t": 2.5062}
+hfs-quick-4 {"host_time": 1798201626.216536, "t": 2.1186, "t_connected": 2.1115, "guest": {"event": "ready", "version": 1}}
+hfs-quick-4 {"command_ms": 375.0, "status": 0, "t": 2.494}
+hfs-code-4 {"host_time": 1798201631.247568, "t": 2.4854, "t_connected": 2.4851, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2118945020, "listenNs": 2125097320, "nowNs": 2132367048}}
+hfs-code-4 {"command_ms": 73.2, "status": 0, "t": 2.5592}
+hfs-code-5 {"host_time": 1798201638.715365, "t": 4.8044, "t_connected": 4.7952, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 4259066099, "listenNs": 4264271715, "nowNs": 4275176947}}
+hfs-code-5 {"command_ms": 96.8, "status": 0, "t": 4.9018}
+hfs-quick-5 {"host_time": 1798201643.642061, "t": 2.3912, "t_connected": 2.3836, "guest": {"event": "ready", "version": 1}}
+hfs-quick-5 {"command_ms": 582.0, "status": 0, "t": 2.9737}
+hfs-quick-6 {"host_time": 1798201649.180687, "t": 2.4728, "t_connected": 2.4689, "guest": {"event": "ready", "version": 1}}
+hfs-quick-6 {"command_ms": 417.5, "status": 0, "t": 2.891}
+hfs-code-6 {"host_time": 1798201654.600356, "t": 2.6635, "t_connected": 2.6592, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2160790724, "listenNs": 2168489172, "nowNs": 2174103680}}
+hfs-code-6 {"command_ms": 166.7, "status": 0, "t": 2.8311}
+hfs-code-7 {"host_time": 1798201661.502417, "t": 4.045, "t_connected": 4.0351, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3423353354, "listenNs": 3428894350, "nowNs": 3438035072}}
+hfs-code-7 {"command_ms": 69.4, "status": 0, "t": 4.1153}
+hfs-quick-7 {"host_time": 1798201666.078969, "t": 2.1775, "t_connected": 2.1728, "guest": {"event": "ready", "version": 1}}
+hfs-quick-7 {"command_ms": 440.0, "status": 0, "t": 2.6184}
+hfs-quick-8 {"host_time": 1798201671.403909, "t": 2.3764, "t_connected": 2.3701, "guest": {"event": "ready", "version": 1}}
+hfs-quick-8 {"command_ms": 523.5, "status": 0, "t": 2.9007}

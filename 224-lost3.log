@@ -1,0 +1,70 @@
+== 224
+make: `build/hostfs' is up to date.
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+24H241
+total 3812144
+drwxr-xr-x  11 root  wheel        352 Nov  5 07:31 .
+drwxr-xr-x   9 root  wheel        288 Nov  5 07:31 ..
+-rwxr-xr-x   1 root  admin  870727680 Nov  5 07:31 dyld_shared_cache_x86_64h
+-rwxr-xr-x   1 root  admin  804945920 Nov  5 07:31 dyld_shared_cache_x86_64h.01
+-rwxr-xr-x   1 root  admin  789938176 Nov  5 07:31 dyld_shared_cache_x86_64h.02
+-rwxr-xr-x   1 root  admin  753467392 Nov  5 07:31 dyld_shared_cache_x86_64h.03
+-rwxr-xr-x   1 root  admin  765149184 Nov  5 07:31 dyld_shared_cache_x86_64h.04
+-rwxr-xr-x   1 root  admin  779206656 Nov  5 07:31 dyld_shared_cache_x86_64h.05
+-rwxr-xr-x   1 root  admin  216940544 Nov  5 07:31 dyld_shared_cache_x86_64h.06
+-rwxr-xr-x   1 root  admin    1162192 Nov  5 07:31 dyld_shared_cache_x86_64h.atlas
+-rwxr-xr-x   1 root  admin     965305 Nov  5 07:31 dyld_shared_cache_x86_64h.map
+/dev/disk1s1   325Gi   209Gi   101Gi    68%    2.2M  1.1G    0%   /System/Volumes/Data
+4.6G	libs
+ROW hfs-libs-1     3.50 3.74 3.39 | guest: start 2.641123 pr
+kcboot: kext list 222462 bytes, was 4326396 (43 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.245 pmap_initialized | 1.530 kernproc | 1.648 gIOCatalogue
+root_device on / (hfs, local, read-only)
+/dev/disk0s1 on /Volumes/tools (hfs, local)
+/dev/disk2s2 on /Volumes/libs (hfs, local)
+2.781 disk0s1 on /Volumes/tools
+2.899 disk2s2 on /Volumes/libs
+libraries /Volumes/libs
+cache 20AFCC6A-B2E9-3AA7-8560-0B12A8917037 /System/Library/dyld/dyld_shared_cache_x86_64
+ok   Foundation 
+ok   WebKit 
+ok   SwiftUI 
+no   SafariServices dlopen(/System/Library/Frameworks/SafariServices.framework/SafariServices, 0x0001): tried:
+no   MapKit dlopen(/System/Library/Frameworks/MapKit.framework/MapKit, 0x0001): tried: '/System/Librar
+ok   PDFKit 
+ok   Metal 
+  File "<string>", line 1
+    import time; print('== launchd with the layer'\''s libraries %.2f s after the ask' % (time.time() - 1798180469.091588))
+                                                   ^
+SyntaxError: unexpected character after line continuation character
+cache 20AFCC6A-B2E9-3AA7-8560-0B12A8917037 /System/Library/dyld/dyld_shared_cache_x86_64
+ok   Foundation 
+ok   WebKit 
+ok   SwiftUI 
+no   SafariServices dlopen(/System/Library/Frameworks/SafariServices.framework/SafariServices, 0x0001): tried:
+no   MapKit dlopen(/System/Library/Frameworks/MapKit.framework/MapKit, 0x0001): tried: '/System/Librar
+ok   PDFKit 
+ok   Metal 
+1.26 s
+cache 20AFCC6A-B2E9-3AA7-8560-0B12A8917037 /System/Library/dyld/dyld_shared_cache_x86_64
+ok   Foundation 
+ok   WebKit 
+ok   SwiftUI 
+no   SafariServices dlopen(/System/Library/Frameworks/SafariServices.framework/SafariServices, 0x0001): tried:
+no   MapKit dlopen(/System/Library/Frameworks/MapKit.framework/MapKit, 0x0001): tried: '/System/Librar
+ok   PDFKit 
+ok   Metal 
+0.66 s
+v24.22.1
+git version 2.39.5 (Apple Git-154)
+200
+This is perl 5, version 34, subversion 1 (v5.34.1) built for darwin-thread-multi-2level
+/private/var/tmp/libs-test: replacing existing signature
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+[exit 127 after 255 s]

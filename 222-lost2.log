@@ -1,0 +1,99 @@
+== 222
+make: `build/hostfs' is up to date.
+jobs: com.apple.AppSSOAgent.login com.apple.AppSSODaemon com.apple.AppleCredentialManagerDaemon com.apple.AppleQEMUGuestAgent com.apple.AssetCacheLocatorService com.apple.BTServer.le com.apple.BlueTool com.apple.ContainerMigrationService com.apple.CoreAuthentication.daemon com.apple.CryptoTokenKit.ahp com.apple.DesktopServicesHelper com.apple.DumpPanicRecoveryOS com.apple.FileCoordination com.apple.GSSCred com.apple.InstallerDiagnostics.installerdiagd com.apple.InstallerProgress com.apple.Kerberos.kcm com.apple.KernelEventAgent com.apple.MobileFileIntegrity com.apple.ReportCrash.Root com.apple.ReportSystemMemory com.apple.SCHelper com.apple.SecureBackupDaemon com.apple.SubmitDiagInfo com.apple.TrustEvaluationAgent.system com.apple.UserEventAgent-System com.apple.WindowServer com.apple.adid com.apple.afpfs_afpLoad com.apple.afpfs_checkafp com.apple.airport.wps com.apple.airportd com.apple.akd com.apple.alf com.apple.appleh16camerad com.apple.applekeystored com.apple.apsd com.apple.asr com.apple.audio.AudioComponentRegistrar com.apple.audio.coreaudiod com.apple.audio.systemsoundserverd com.apple.audiomxd com.apple.automation.trampoline com.apple.backgroundtaskmanagementd com.apple.bluetoothd com.apple.bootinstalld com.apple.bosreporter com.apple.bridgeOSUpdateProxy com.apple.bsd.dirhelper com.apple.cfprefsd.xpc.daemon com.apple.cmio.registerassistantservice com.apple.configd com.apple.containermanagerd.system com.apple.corecaptured com.apple.coreservices.launchservicesd com.apple.coreservices.sharedfilelistd com.apple.coreservicesd com.apple.corestorage.corestoragehelperd com.apple.ctkd com.apple.cvmsServ com.apple.dfrRecoveryd com.apple.diagnosticd com.apple.diagnosticservicesd com.apple.diskarbitrationd com.apple.diskimagesiod com.apple.diskimagesiod.ram com.apple.diskimagesiod.spb com.apple.diskmanagementstartup com.apple.displaypolicyd com.apple.distnoted.xpc.daemon com.apple.efilogin-helper com.apple.filesystems.fskitd com.apple.filesystems.userfs_helper com.apple.filesystems.userfsd com.apple.findmymacd com.apple.findmymacmessenger com.apple.fontmover com.apple.fseventsd com.apple.fskit.fskit_helper com.apple.gkreport com.apple.gssd com.apple.hdiejectd com.apple.hidd com.apple.hidd com.apple.icloud.findmydeviced com.apple.iconservices.iconservicesagent com.apple.iconservices.iconservicesd com.apple.ifdreader com.apple.imklaunchdaemon com.apple.installandsetup.migration_mode_switcher com.apple.installd com.apple.installer.instlogd com.apple.ioupsd com.apple.kcgend com.apple.kernelmanager_helper com.apple.kernelmanagerd com.apple.kuncd com.apple.lightsoutmanagementRecoveryOSd com.apple.locationd com.apple.logd com.apple.logd_helper com.apple.logd_reporter com.apple.lsd com.apple.mDNSResponder.reloaded com.apple.mDNSResponderHelper.reloaded com.apple.mobile.NRDUpdated com.apple.mobile.obliteration com.apple.mobile.softwareupdated com.apple.mobile.storage_mounter com.apple.mobile.storage_mounter_proxy com.apple.mobile.usermanagerd com.apple.mobileactivationd com.apple.mobileassetd com.apple.msrpc.srvsvc com.apple.netauth.sys.auth com.apple.netauth.sys.gui com.apple.newsyslog com.apple.notifyd com.apple.ocspd com.apple.opendirectoryd com.apple.osanalytics.osanalyticshelper com.apple.pboard com.apple.pluginkit.pkd com.apple.postupgraded com.apple.powerd com.apple.powerd.swd com.apple.recoverydiagnosed com.apple.recoverylogd com.apple.recoveryosd com.apple.remoted com.apple.runningboardd com.apple.sandboxd com.apple.scrod com.apple.secinitd com.apple.security.agent.login com.apple.security.authhost com.apple.security.authtrampoline com.apple.security.cryptexd com.apple.securityd com.apple.securityd.system com.apple.smbd com.apple.sntpd com.apple.softwareupdatemaccontrollerd com.apple.srp-mdns-proxy com.apple.startupdiskhelper com.apple.storagekitd com.apple.storeaccountd com.apple.storeassetd com.apple.storedownloadd com.apple.storereceiptinstaller com.apple.storeuid com.apple.syslogd com.apple.system_installd com.apple.systemkeychain com.apple.taskgated com.apple.tccd.system com.apple.timed com.apple.tmp_cleaner com.apple.trustd com.apple.trustdFileHelper com.apple.tzlinkd com.apple.usbsmartcardreaderd com.apple.wifi.WiFiAgent com.apple.wifiFirmwareLoader com.apple.xartstorageremoted com.apple.xpc.roleaccountd com.apple.xpc.smd com.apple.xpc.uscwoap com.openssh.sshd
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+ROW hfs-runnerset-1 2.90 3.18 2.96 | guest: start 2.236970 p
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.903 pmap_initialized | 1.141 kernproc | 1.230 gIOCatalogue
+lrwxr-xr-x  1 root  wheel  48 Dec 25 05:30 /etc/pam.d -> /System/Library/Templates/Data/private/etc/pam.d
+
+/usr/lib/pam:
+total 944
+drwxr-xr-x  16 root  wheel    544 Nov  5 08:23 .
+drwxr-xr-x  18 root  wheel    612 Nov  5 08:23 ..
+-rwxr-xr-x   1 root  wheel  22848 Oct 12 06:38 pam_deny.so.2
+-r--r--r--   1 root  wheel  41200 Oct 12 10:01 pam_env.so.2
+-r--r--r--   1 root  wheel  27552 Oct 12 10:01 pam_group.so.2
+-r--r--r--   1 root  wheel  51888 Oct 12 10:01 pam_krb5.so.2
+-r--r--r--   1 root  wheel  28128 Oct 12 10:01 pam_launchd.so.2
+-r--r--r--   1 root  wheel  40592 Oct 12 10:01 pam_mount.so.2
+-r--r--r--   1 root  wheel  27456 Oct 12 10:01 pam_nologin.so.2
+-r--r--r--   1 root  wheel  40096 Oct 12 10:01 pam_ntlm.so.2
+-r--r--r--   1 root  wheel  49200 Oct 12 10:01 pam_opendirectory.so.2
+-rwxr-xr-x   1 root  wheel  22848 Oct 12 06:38 pam_permit.so.2
+-r--r--r--   1 root  wheel  26928 Oct 12 10:01 pam_rootok.so.2
+-r--r--r--   1 root  wheel  27472 Oct 12 10:01 pam_sacl.so.2
+-r--r--r--   1 root  wheel  27120 Oct 12 10:01 pam_self.so.2
+-r--r--r--   1 root  wheel  27600 Oct 12 10:01 pam_uwtmp.so.2
+== accounts
+ok   uvm-adduser try 1501 && id try
+FAIL su try -c 'id -un; touch ~/f && echo $HOME': status 1: su: failed to establish credentials.
+ok   cd /private/var/tmp && perl -e '$) = "20 20"; $> = 1501; print scalar(getpwuid($>)), "\n"'
+== runner without launchd
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+# Authentication
+The SSL connection could not be established, see inner exception.
+   6  ---> Interop+AppleCrypto+SslException: bad certificate format
+   3  ---> System.Security.Authentication.AuthenticationException: Authentication failed, see inner exception.
+   1 [2026-12-25 05:30:31Z ERR  Runner] System.Security.Authentication.AuthenticationException: Authentication failed, see inner exception.
+   1 [2026-12-25 05:30:31Z ERR  Runner] System.Net.Http.HttpRequestException: The SSL connection could not be established, see inner exception.
+   1 [2026-12-25 05:30:31Z ERR  Runner] Interop+AppleCrypto+SslException: bad certificate format
+   1 [2026-12-25 05:30:26Z ERR  ConfigurationManager] System.Security.Authentication.AuthenticationException: Authentication failed, see inner exception.
+   1 [2026-12-25 05:30:26Z ERR  ConfigurationManager] System.Net.Http.HttpRequestException: The SSL connection could not be established, see inner exception.
+   1 [2026-12-25 05:30:26Z ERR  ConfigurationManager] Interop+AppleCrypto+SslException: bad certificate format
+   1 [2026-12-25 05:30:24Z ERR  ConfigurationManager] System.Security.Authentication.AuthenticationException: Authentication failed, see inner exception.
+   1 [2026-12-25 05:30:24Z ERR  ConfigurationManager] System.Net.Http.HttpRequestException: The SSL connection could not be established, see inner exception.
+   1 [2026-12-25 05:30:24Z ERR  ConfigurationManager] Interop+AppleCrypto+SslException: bad certificate format
+== all of network and keychain
+--------------------------------------------------------------------------------
+# Authentication
+Http response code: NotFound from 'POST https://api.github.com/actions/runner-registration' (Request Id: BF41:1A3E0C:2A1FA3:2CF1D8:6B2DFF86)
+Response status code does not indicate success: 404 (Not Found).
+   1 [2026-12-25 05:30:47Z ERR  Runner] System.Net.Http.HttpRequestException: Response status code does not indicate success: 404 (Not Found).
+== without com.apple.mDNSResponderHelper.reloaded too
+--------------------------------------------------------------------------------
+# Authentication
+Http response code: NotFound from 'POST https://api.github.com/actions/runner-registration' (Request Id: BE67:C3FC9:27A23F:2A789D:6B2DFF89)
+Response status code does not indicate success: 404 (Not Found).
+   1 [2026-12-25 05:30:48Z ERR  Runner] System.Net.Http.HttpRequestException: Response status code does not indicate success: 404 (Not Found).
+== without com.apple.notifyd too
+--------------------------------------------------------------------------------
+# Authentication
+Http response code: NotFound from 'POST https://api.github.com/actions/runner-registration' (Request Id: B87A:36F977:273A3A:2A03AB:6B2DFF8A)
+Response status code does not indicate success: 404 (Not Found).
+   1 [2026-12-25 05:30:49Z ERR  Runner] System.Net.Http.HttpRequestException: Response status code does not indicate success: 404 (Not Found).
+== without com.apple.bsd.dirhelper too
+--------------------------------------------------------------------------------
+# Authentication
+Http response code: NotFound from 'POST https://api.github.com/actions/runner-registration' (Request Id: 875D:34D4A6:290B1B:2BD580:6B2DFF8B)
+Response status code does not indicate success: 404 (Not Found).
+   1 [2026-12-25 05:30:51Z ERR  Runner] System.Net.Http.HttpRequestException: Response status code does not indicate success: 404 (Not Found).
+== without com.apple.MobileFileIntegrity too
+--------------------------------------------------------------------------------
+# Authentication
+Http response code: NotFound from 'POST https://api.github.com/actions/runner-registration' (Request Id: 8E2C:16EBD2:27FA5A:2ACD81:6B2DFF8C)
+Response status code does not indicate success: 404 (Not Found).
+   1 [2026-12-25 05:30:52Z ERR  Runner] System.Net.Http.HttpRequestException: Response status code does not indicate success: 404 (Not Found).
+== without com.apple.securityd too
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+# Authentication
+The SSL connection could not be established, see inner exception.
+   6  ---> Interop+AppleCrypto+SslException: bad certificate format
+   3  ---> System.Security.Authentication.AuthenticationException: Authentication failed, see inner exception.
+   1 [2026-12-25 05:30:57Z ERR  Runner] System.Security.Authentication.AuthenticationException: Authentication failed, see inner exception.
+== without com.apple.trustd too
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+# Authentication
+The SSL connection could not be established, see inner exception.
+   6  ---> Interop+AppleCrypto+SslException: bad certificate format
+   3  ---> System.Security.Authentication.AuthenticationException: Authentication failed, see inner exception.
+   1 [2026-12-25 05:31:03Z ERR  Runner] System.Security.Authentication.AuthenticationException: Authentication failed, see inner exception.
+[exit 127 after 91 s]

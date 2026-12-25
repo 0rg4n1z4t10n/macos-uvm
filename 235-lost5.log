@@ -1,0 +1,21 @@
+  960   958 S<     09:56 sudo -n PROVJOBD_E2E=1 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd867463072
+ 4092  3933 S<     08:35 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-234.sh
+ 9051  4092 S<     05:13 hdiutil create -quiet -ov -srcfolder svc -fs HFS+ -volname svc -layout GPTSPUD -format UDRW svc.dmg
+17118  3933 S<     00:00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-235.sh
+svc:
+total 8
+drwxr-xr-x   4 root    staff  128 Dec 25 09:57 .
+drwxr-xr-x  13 runner  staff  416 Dec 25 10:02 ..
+drwxr-xr-x   6 root    staff  192 Dec 25 09:57 jobs
+-rw-r--r--   1 root    staff  187 Dec 25 09:57 uvm-layer.json
+
+theirs:
+total 0
+drwxr-xr-x   3 runner  staff   96 Dec 25 09:55 .
+drwxr-xr-x  13 runner  staff  416 Dec 25 10:02 ..
+drwxr-xr-x  19 runner  staff  608 Dec 25 07:07 vmm
+/dev/disk1s4 on /System/Volumes/VM (apfs, local, noexec, journaled, noatime, nobrowse)
+/dev/disk1s6 on /System/Volumes/Update (apfs, local, journaled, nobrowse)
+/dev/disk1s1 on /System/Volumes/Data (apfs, local, journaled, nobrowse, root data)
+map auto_home on /System/Volumes/Data/home (autofs, automounted, nobrowse)
+/dev/disk3s1 on /System/Library/AssetsV2/com_apple_MobileAsset_PKITrustStore/purpose_auto/6dd55b0d06633a00de6f57ccb910a66a5ba2409a.asset/.AssetData (apfs, sealed, local, read-only, journaled, nobrowse)

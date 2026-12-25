@@ -1,0 +1,120 @@
+== 228
+make: `build/hostfs' is up to date.
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+24H241
+total 3812144
+drwxr-xr-x  11 root  wheel        352 Nov  5 07:31 .
+drwxr-xr-x   9 root  wheel        288 Nov  5 07:31 ..
+-rwxr-xr-x   1 root  admin  870727680 Nov  5 07:31 dyld_shared_cache_x86_64h
+-rwxr-xr-x   1 root  admin  804945920 Nov  5 07:31 dyld_shared_cache_x86_64h.01
+-rwxr-xr-x   1 root  admin  789938176 Nov  5 07:31 dyld_shared_cache_x86_64h.02
+-rwxr-xr-x   1 root  admin  753467392 Nov  5 07:31 dyld_shared_cache_x86_64h.03
+-rwxr-xr-x   1 root  admin  765149184 Nov  5 07:31 dyld_shared_cache_x86_64h.04
+-rwxr-xr-x   1 root  admin  779206656 Nov  5 07:31 dyld_shared_cache_x86_64h.05
+-rwxr-xr-x   1 root  admin  216940544 Nov  5 07:31 dyld_shared_cache_x86_64h.06
+-rwxr-xr-x   1 root  admin    1162192 Nov  5 07:31 dyld_shared_cache_x86_64h.atlas
+-rwxr-xr-x   1 root  admin     965305 Nov  5 07:31 dyld_shared_cache_x86_64h.map
+/dev/disk1s1   325Gi   215Gi    95Gi    70%    2.2M  994M    0%   /System/Volumes/Data
+ROW hfs-libs-3     2.51 2.79 2.61 | guest: start 1.970781 pr
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.712 pmap_initialized | 0.917 kernproc | 0.985 gIOCatalogue
+x86_64hi386hw.optional.avx2_0: 1
+hw.cpusubtype: 8
+hw.optional.bmi2: 1
+vm.shared_region_trace_level: 1
+vm.shared_region_version: 3
+vm.shared_region_unnest_logging: 1
+vm.shared_region_trace_level: 1
+vm.shared_region_version: 3
+vm.shared_region_persistence: 0
+vm.shared_region_pager_copied: 0
+vm.shared_region_pager_slid: 947
+vm.shared_region_pager_slid_error: 0
+vm.shared_region_pager_reclaimed: 0
+vm.shared_region_destroy_delay: 120
+vm.shared_region_count: 1
+vm.shared_region_peak: 1
+vm.shared_region_pivot: 0
+vm.shared_region_trace_level: 1 -> 3
+/sbin/dmesg
+== launchd 22.41 s after the ask
+cache 20AFCC6A-B2E9-3AA7-8560-0B12A8917037 /System/Library/dyld/dyld_shared_cache_x86_64
+ok   Foundation 
+[   27.429874]: shared_region: lookup(root=0,cpu=<7,0>,64bit=1,pgshift=12,reslide=0,driverkit=0) <- 0xe6a46ef7c147861b
+[   27.430090]: shared_region: 0xe6a46ef2f476864b [147(dmesg)] -> check_np(0x7ff7b55cbbf8)
+[   27.430103]: shared_region: -> get(0xe6a46ef7c123b49b)
+[   27.430108]: shared_region: -> reference_locked(0xe6a46ef7c147861b)
+[   27.430112]: shared_region: reference_locked(0xe6a46ef7c147861b) <- 12
+[   27.430117]: shared_region: get(0xe6a46ef7c123b49b) <- 0xe6a46ef7c147861b
+[   27.430120]: shared_region: -> start_address(0xe6a46ef7c147861b)
+[   27.430125]: shared_region: start_address(0xe6a46ef7c147861b) <- 0x7ff800000000
+[   27.430128]: shared_region: -> deallocate(0xe6a46ef7c147861b)
+[   27.430133]: shared_region: deallocate(0xe6a46ef7c147861b): ref now 11
+[   27.430138]: shared_region: deallocate(0xe6a46ef7c147861b) <-
+[   27.430142]: shared_region: 0xe6a46ef2f476864b [147(dmesg)] check_np(0x7ff7b55cbbf8) <- 0x7ff80378a000 0
+[   27.430288]: shared_region: enter(0xe6a46ede2818219b,0xe6a46ef7c124049b,0,7,0,1,0,0): nested vm_map_enter(0x7ff800000000,0x7fe000000,0xe6a46eee27d9f35b) error 0x0
+[   27.430300]: shared_region: -> set(0xe6a46ef7c124049b, 0xe6a46ef7c147861b)
+[   27.430304]: shared_region: -> deallocate(0xe6a46ef7c147861b)
+[   27.430308]: shared_region: deallocate(0xe6a46ef7c147861b): ref now 10
+[   27.430312]: shared_region: deallocate(0xe6a46ef7c147861b) <-
+[   27.430315]: shared_region: set(0xe6a46ef7c124049b) <- old=0xe6a46ef7c147861b new=0xe6a46ef7c147861b
+[   27.430319]: shared_region: enter(0xe6a46ede2818219b,0xe6a46ef7c124049b,0,7,0,1,0,0) <- 0x0
+[   27.430323]: shared_region: task 0xe6a46ef7c121549b: vm_map_exec(0xe6a46ede2818219b,0xe6a46ef7c124049b,0,0x7,0x0): <-
+[   27.430998]: shared_region: -> set(0xe6a46ef7c121549b, 0)
+[   27.431004]: shared_region: -> deallocate(0xe6a46ef7c147861b)
+[   27.431008]: shared_region: deallocate(0xe6a46ef7c147861b): ref now 9
+[   27.431012]: shared_region: deallocate(0xe6a46ef7c147861b) <-
+[   27.431015]: shared_region: set(0xe6a46ef7c121549b) <- old=0xe6a46ef7c147861b new=0
+[   27.432367]: shared_region: 0xe6a46ef2f476864b [147(dmesg)] -> check_np(0xffffffffffffffff)
+[   27.432395]: shared_region: 0xe6a46ef2f4765be3 [148(grep)] -> check_np(0x7ff7bf926c28)
+[   27.432403]: shared_region: -> get(0xe6a46ef7c124049b)
+[   27.432407]: shared_region: -> reference_locked(0xe6a46ef7c147861b)
+[   27.432412]: shared_region: reference_locked(0xe6a46ef7c147861b) <- 10
+[   27.432417]: shared_region: get(0xe6a46ef7c124049b) <- 0xe6a46ef7c147861b
+[   27.432421]: shared_region: -> start_address(0xe6a46ef7c147861b)
+[   27.432433]: shared_region: start_address(0xe6a46ef7c147861b) <- 0x7ff800000000
+[   27.432438]: shared_region: -> deallocate(0xe6a46ef7c147861b)
+[   27.432442]: shared_region: deallocate(0xe6a46ef7c147861b): ref now 9
+[   27.432447]: shared_region: deallocate(0xe6a46ef7c147861b) <-
+[   27.432452]: shared_region: 0xe6a46ef2f4765be3 [148(grep)] check_np(0x7ff7bf926c28) <- 0x7ff80378a000 0
+[   27.432766]: shared_region: 0xe6a46ef2f4765be3 [148(grep)] -> check_np(0x7ff7bf926c28)
+[   27.432775]: shared_region: -> get(0xe6a46ef7c124049b)
+[   27.432783]: shared_region: -> reference_locked(0xe6a46ef7c147861b)
+[   27.432791]: shared_region: reference_locked(0xe6a46ef7c147861b) <- 10
+[   27.432800]: shared_region: get(0xe6a46ef7c124049b) <- 0xe6a46ef7c147861b
+[   27.432806]: shared_region: -> start_address(0xe6a46ef7c147861b)
+[   27.432815]: shared_region: start_address(0xe6a46ef7c147861b) <- 0x7ff800000000
+[   27.432821]: shared_region: -> deallocate(0xe6a46ef7c147861b)
+[   27.432831]: shared_region: deallocate(0xe6a46ef7c147861b): ref now 9
+[   27.432840]: shared_region: deallocate(0xe6a46ef7c147861b) <-
+[   27.432850]: shared_region: 0xe6a46ef2f4765be3 [148(grep)] check_np(0x7ff7bf926c28) <- 0x7ff80378a000 0
+[   27.433123]: shared_region: 0xe6a46ef2f4765be3 [148(grep)] -> check_np(0x7ff7bf925bd8)
+[   27.433129]: shared_region: -> get(0xe6a46ef7c124049b)
+[   27.433133]: shared_region: -> reference_locked(0xe6a46ef7c147861b)
+[   27.433138]: shared_region: reference_locked(0xe6a46ef7c147861b) <- 10
+[   27.433143]: shared_region: get(0xe6a46ef7c124049b) <- 0xe6a46ef7c147861b
+[   27.433147]: shared_region: -> start_address(0xe6a46ef7c147861b)
+[   27.433152]: shared_region: start_address(0xe6a46ef7c147861b) <- 0x7ff800000000
+[   27.433156]: shared_region: -> deallocate(0xe6a46ef7c147861b)
+[   27.433160]: shared_region: deallocate(0xe6a46ef7c147861b): ref now 9
+[   27.433165]: shared_region: deallocate(0xe6a46ef7c147861b) <-
+[   27.433170]: shared_region: 0xe6a46ef2f4765be3 [148(grep)] check_np(0x7ff7bf925bd8) <- 0x7ff80378a000 0
+[   27.433609]: shared_region: 0xe6a46ef2f4765be3 [148(grep)] -> check_np(0xffffffffffffffff)
+vm.shared_region_unnest_logging: 1
+vm.shared_region_trace_level: 3
+vm.shared_region_version: 3
+vm.shared_region_persistence: 0
+vm.shared_region_pager_copied: 0
+vm.shared_region_pager_slid: 1061
+vm.shared_region_pager_slid_error: 0
+vm.shared_region_pager_reclaimed: 0
+vm.shared_region_destroy_delay: 120
+vm.shared_region_count: 1
+vm.shared_region_peak: 1
+vm.shared_region_pivot: 0
+[exit 127 after 34 s]

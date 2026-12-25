@@ -1,0 +1,36 @@
+ready at Fri Dec 25 04:31:53 UTC 2026
+HOST macOS 15.8.3, Macmini6,2, serial C02J2DD4G1HW, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Fri Dec 25 04:29:23 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC 5e:4b:d8:da:0d:01, gateway MAC 16:9d:99:18:72:64, public address 13.105.49.187
+hfs-svcaccounts-1 {"host_time": 1798173346.046982, "t": 2.4836, "t_connected": 2.4804, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2024408682, "listenNs": 2030455256, "nowNs": 2036258432}}
+hfs-svcaccounts-1 {"command_ms": 126.8, "status": 0, "t": 2.6109}
+hfs-svccode-signing-1 {"host_time": 1798173389.140914, "t": 2.8222, "t_connected": 2.819, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2286894760, "listenNs": 2299311234, "nowNs": 2303380972}}
+hfs-svccode-signing-1 {"command_ms": 125.5, "status": 0, "t": 2.9486}
+hfs-svcdisk-images-1 {"host_time": 1798173430.24567, "t": 2.6653, "t_connected": 2.6609, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2094523445, "listenNs": 2099823655, "nowNs": 2106731109}}
+hfs-svcdisk-images-1 {"command_ms": 160.3, "status": 0, "t": 2.8263}
+hfs-svckeychain-1 {"host_time": 1798173516.12058, "t": 2.4461, "t_connected": 2.4403, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1905034714, "listenNs": 1910844657, "nowNs": 1918228707}}
+hfs-svckeychain-1 {"command_ms": 126.2, "status": 0, "t": 2.5733}
+hfs-svcnetwork-1 {"host_time": 1798173558.623086, "t": 8.0424, "t_connected": 8.0353, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 7506126146, "listenNs": 7511810971, "nowNs": 7520839852}}
+hfs-svcnetwork-1 {"command_ms": 130.4, "status": 0, "t": 8.1737}
+hfs-svcrunner-1 {"host_time": 1798173598.819793, "t": 2.2893, "t_connected": 2.2882, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1799129751, "listenNs": 1805585036, "nowNs": 1814492919}}
+hfs-svcrunner-1 {"command_ms": 133.1, "status": 0, "t": 2.4233}
+hfs-svcsettings-1 {"host_time": 1798173657.700136, "t": 3.5821, "t_connected": 3.5779, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3084539534, "listenNs": 3087983642, "nowNs": 3095685914}}
+hfs-svcsettings-1 {"command_ms": 160.6, "status": 0, "t": 3.7437}
+hfs-svcaccounts-2 {"host_time": 1798173749.315048, "t": 2.4528, "t_connected": 2.4481, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1926417832, "listenNs": 1932220605, "nowNs": 1940493121}}
+hfs-svcaccounts-2 {"command_ms": 126.5, "status": 0, "t": 2.5798}
+hfs-svcnetwork-2 {"host_time": 1798173762.194062, "t": 2.0866, "t_connected": 2.085, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1610462269, "listenNs": 1615774304, "nowNs": 1619257449}}
+hfs-svcnetwork-2 {"command_ms": 146.9, "status": 0, "t": 2.2341}
+hfs-svcdisk-images-2 {"host_time": 1798173793.268275, "t": 2.7511, "t_connected": 2.7482, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2147580167, "listenNs": 2154078784, "nowNs": 2161346260}}
+hfs-svcdisk-images-2 {"command_ms": 124.6, "status": 0, "t": 2.8773}
+hfs-svcrunner-2 {"host_time": 1798173820.402732, "t": 2.0492, "t_connected": 2.0471, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1653734099, "listenNs": 1659326842, "nowNs": 1665206987}}
+hfs-svcrunner-2 {"command_ms": 119.3, "status": 0, "t": 2.1691}
+hfs-svcaccounts-2 {"host_time": 1798174014.75174, "t": 2.1374, "t_connected": 2.1277, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1732190489, "listenNs": 1738443710, "nowNs": 1743277986}}
+hfs-svcaccounts-2 {"command_ms": 123.4, "status": 0, "t": 2.2616}
+hfs-svcnetwork-2 {"host_time": 1798174025.636274, "t": 2.2521, "t_connected": 2.2491, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1812548510, "listenNs": 1821179776, "nowNs": 1828167202}}
+hfs-svcnetwork-2 {"command_ms": 134.5, "status": 0, "t": 2.3871}
+hfs-svcdisk-images-2 {"host_time": 1798174052.194817, "t": 2.3223, "t_connected": 2.318, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1854475245, "listenNs": 1863354816, "nowNs": 1872465038}}
+hfs-svcdisk-images-2 {"command_ms": 124.3, "status": 0, "t": 2.447}
+hfs-svcrunner-2 {"host_time": 1798174083.528578, "t": 2.1821, "t_connected": 2.1748, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1755657901, "listenNs": 1787499627, "nowNs": 1795657498}}
+hfs-svcrunner-2 {"command_ms": 128.2, "status": 0, "t": 2.3113}
+hfs-runnerset-1 {"host_time": 1798174141.271181, "t": 2.4246, "t_connected": 2.4144, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1950034748, "listenNs": 1956752542, "nowNs": 1967276715}}
+hfs-runnerset-1 {"command_ms": 251.7, "status": 0, "t": 2.6798}
+hfs-svcrunner-3 {"host_time": 1798174253.07655, "t": 2.1694, "t_connected": 2.1655, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1737260992, "listenNs": 1741732498, "nowNs": 1746292156}}
+hfs-svcrunner-3 {"command_ms": 120.5, "status": 0, "t": 2.2909}

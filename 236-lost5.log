@@ -1,0 +1,75 @@
+make: `build/hostfs' is up to date.
+ROW hfs-base-1     7.39 7.81 7.52 | guest: start 6.076100 process-1 5.437911 init 5.754779 mounted 6.082292 services 6.1
+/System/Library/LaunchAgents:
+
+/System/Library/LaunchDaemons:
+com.github.uvm.agent.plist
+com.github.uvm.dns.plist
+com.github.uvm.net.plist
+     169
+uid=0(root) gid=0(wheel) groups=0(wheel),1(daemon),2(kmem),3(sys),4(tty),5(operator),8(procview),9(procmod),20(staff),29(certusers),80(admin)
+across
+PID	Status	Label
+41	0	com.apple.securityd
+37	0	com.github.uvm.net
+39	0	com.github.uvm.agent
+-	0	com.apple.trustd
+44	0	com.apple.bsd.dirhelper
+46	0	com.apple.MobileFileIntegrity
+38	0	com.github.uvm.dns
+  PID  PPID COMMAND
+    1     0 /sbin/launchd.apple
+    9     1 /usr/local/uvm/uvm-net net en0
+   10     1 /usr/local/uvm/uvm-init dns 
+   37     1 /usr/local/uvm/uvm-net follow net en0
+   38     1 /usr/local/uvm/uvm-init follow dns
+   39     1 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   41     1 /usr/sbin/securityd -i
+   44     1 /usr/libexec/dirhelper
+   46     1 /usr/libexec/amfid
+   54    50 head -40
+uvm-agent: ready: 7071: Resource temporarily unavailable
+layers: /Volumes/svc/jobs/com.apple.securityd.plist: loaded
+layers: /Volumes/svc/jobs/com.apple.trustd.plist: loaded
+layers: /Volumes/svc/jobs/com.apple.bsd.dirhelper.plist: loaded
+layers: /Volumes/svc/jobs/com.apple.MobileFileIntegrity.plist: loaded
+ok   codesign -v /bin/ls
+ok   cd /private/var/tmp; cp /bin/ls changed; perl -0pi -e 's/usage: ls/usage: sl/' changed; codesign -v changed
+200
+ROW hfs-base-2     7.10 7.57 7.21 | guest: start 5.843004 process-1 4.474033 init 5.278793 mounted 5.846960 services 5.8
+/System/Library/LaunchAgents:
+
+/System/Library/LaunchDaemons:
+com.github.uvm.agent.plist
+com.github.uvm.dns.plist
+com.github.uvm.net.plist
+     169
+uid=0(root) gid=0(wheel) groups=0(wheel),1(daemon),2(kmem),3(sys),4(tty),5(operator),8(procview),9(procmod),20(staff),29(certusers),80(admin)
+across
+PID	Status	Label
+47	0	com.apple.securityd
+41	0	com.github.uvm.net
+43	0	com.github.uvm.agent
+-	0	com.apple.trustd
+50	0	com.apple.bsd.dirhelper
+54	0	com.apple.MobileFileIntegrity
+42	0	com.github.uvm.dns
+  PID  PPID COMMAND
+    1     0 /sbin/launchd.apple
+    9     1 /usr/local/uvm/uvm-net net en0
+   10     1 /usr/local/uvm/uvm-init dns 
+   41     1 /usr/local/uvm/uvm-net follow net en0
+   42     1 /usr/local/uvm/uvm-init follow dns
+   43     1 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   47     1 /usr/sbin/securityd -i
+   50     1 /usr/libexec/dirhelper
+   54     1 /usr/libexec/amfid
+   60    56 head -40
+uvm-agent: ready: 7071: Resource temporarily unavailable
+layers: /Volumes/svc/jobs/com.apple.securityd.plist: loaded
+layers: /Volumes/svc/jobs/com.apple.trustd.plist: loaded
+layers: /Volumes/svc/jobs/com.apple.bsd.dirhelper.plist: loaded
+layers: /Volumes/svc/jobs/com.apple.MobileFileIntegrity.plist: loaded
+ok   codesign -v /bin/ls
+ok   cd /private/var/tmp; cp /bin/ls changed; perl -0pi -e 's/usage: ls/usage: sl/' changed; codesign -v changed
+200

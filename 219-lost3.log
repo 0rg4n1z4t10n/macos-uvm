@@ -1,0 +1,106 @@
+== 219
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsnone made in 105 s:  "disk": {"volume": "B43444CD-29FB-8E96-B0B1-7705421B2B49", "disk": 2191781888, "files": 47451
+jobs: com.apple.AppSSOAgent.login com.apple.AppSSODaemon com.apple.AppleCredentialManagerDaemon com.apple.AppleQEMUGuestAgent com.apple.AssetCacheLocatorService com.apple.BTServer.le com.apple.BlueTool com.apple.ContainerMigrationService com.apple.CoreAuthentication.daemon com.apple.CryptoTokenKit.ahp com.apple.DesktopServicesHelper com.apple.DumpPanicRecoveryOS com.apple.FileCoordination com.apple.GSSCred com.apple.InstallerDiagnostics.installerdiagd com.apple.InstallerProgress com.apple.Kerberos.kcm com.apple.KernelEventAgent com.apple.MobileFileIntegrity com.apple.ReportCrash.Root com.apple.ReportSystemMemory com.apple.SCHelper com.apple.SecureBackupDaemon com.apple.SubmitDiagInfo com.apple.TrustEvaluationAgent.system com.apple.UserEventAgent-System com.apple.WindowServer com.apple.adid com.apple.afpfs_afpLoad com.apple.afpfs_checkafp com.apple.airport.wps com.apple.airportd com.apple.akd com.apple.alf com.apple.appleh16camerad com.apple.applekeystored com.apple.apsd com.apple.asr com.apple.audio.AudioComponentRegistrar com.apple.audio.coreaudiod com.apple.audio.systemsoundserverd com.apple.audiomxd com.apple.automation.trampoline com.apple.backgroundtaskmanagementd com.apple.bluetoothd com.apple.bootinstalld com.apple.bosreporter com.apple.bridgeOSUpdateProxy com.apple.bsd.dirhelper com.apple.cfprefsd.xpc.daemon com.apple.cmio.registerassistantservice com.apple.configd com.apple.containermanagerd.system com.apple.corecaptured com.apple.coreservices.launchservicesd com.apple.coreservices.sharedfilelistd com.apple.coreservicesd com.apple.corestorage.corestoragehelperd com.apple.ctkd com.apple.cvmsServ com.apple.dfrRecoveryd com.apple.diagnosticd com.apple.diagnosticservicesd com.apple.diskarbitrationd com.apple.diskimagesiod com.apple.diskimagesiod.ram com.apple.diskimagesiod.spb com.apple.diskmanagementstartup com.apple.displaypolicyd com.apple.distnoted.xpc.daemon com.apple.efilogin-helper com.apple.filesystems.fskitd com.apple.filesystems.userfs_helper com.apple.filesystems.userfsd com.apple.findmymacd com.apple.findmymacmessenger com.apple.fontmover com.apple.fseventsd com.apple.fskit.fskit_helper com.apple.gkreport com.apple.gssd com.apple.hdiejectd com.apple.hidd com.apple.hidd com.apple.icloud.findmydeviced com.apple.iconservices.iconservicesagent com.apple.iconservices.iconservicesd com.apple.ifdreader com.apple.imklaunchdaemon com.apple.installandsetup.migration_mode_switcher com.apple.installd com.apple.installer.instlogd com.apple.ioupsd com.apple.kcgend com.apple.kernelmanager_helper com.apple.kernelmanagerd com.apple.kuncd com.apple.lightsoutmanagementRecoveryOSd com.apple.locationd com.apple.logd com.apple.logd_helper com.apple.logd_reporter com.apple.lsd com.apple.mDNSResponder.reloaded com.apple.mDNSResponderHelper.reloaded com.apple.mobile.NRDUpdated com.apple.mobile.obliteration com.apple.mobile.softwareupdated com.apple.mobile.storage_mounter com.apple.mobile.storage_mounter_proxy com.apple.mobile.usermanagerd com.apple.mobileactivationd com.apple.mobileassetd com.apple.msrpc.srvsvc com.apple.netauth.sys.auth com.apple.netauth.sys.gui com.apple.newsyslog com.apple.notifyd com.apple.ocspd com.apple.opendirectoryd com.apple.osanalytics.osanalyticshelper com.apple.pboard com.apple.pluginkit.pkd com.apple.postupgraded com.apple.powerd com.apple.powerd.swd com.apple.recoverydiagnosed com.apple.recoverylogd com.apple.recoveryosd com.apple.remoted com.apple.runningboardd com.apple.sandboxd com.apple.scrod com.apple.secinitd com.apple.security.agent.login com.apple.security.authhost com.apple.security.authtrampoline com.apple.security.cryptexd com.apple.securityd com.apple.securityd.system com.apple.smbd com.apple.sntpd com.apple.softwareupdatemaccontrollerd com.apple.srp-mdns-proxy com.apple.startupdiskhelper com.apple.storagekitd com.apple.storeaccountd com.apple.storeassetd com.apple.storedownloadd com.apple.storereceiptinstaller com.apple.storeuid com.apple.syslogd com.apple.system_installd com.apple.systemkeychain com.apple.taskgated com.apple.tccd.system com.apple.timed com.apple.tmp_cleaner com.apple.trustd com.apple.trustdFileHelper com.apple.tzlinkd com.apple.usbsmartcardreaderd com.apple.wifi.WiFiAgent com.apple.wifiFirmwareLoader com.apple.xartstorageremoted com.apple.xpc.roleaccountd com.apple.xpc.smd com.apple.xpc.uscwoap com.openssh.sshd
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+237M	tools
+Identifier=node CodeDirectory v=20500 size=974736 flags=0x10000(runtime) hashes=30450+7 location=embedded TeamIdentifier=HX7739G8FX 
+Identifier=apphost-55554944947e52f5a9193b61aa41565deea0a2a7 CodeDirectory v=20400 size=873 flags=0x2(adhoc) hashes=21+2 location=embedded TeamIdentifier=not set 
+Identifier=com.apple.git CodeDirectory v=20400 size=27537 flags=0x2000(library-validation) hashes=855+2 location=embedded TeamIdentifier=59GAB85EFG 
+ROW hfs-svcaccounts-1 2.68 2.96 2.74 | guest: start 2.077956
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.849 pmap_initialized | 1.065 kernproc | 1.150 gIOCatalogue
+== accounts, without launchd
+ok   uvm-adduser try 1501 && id try
+FAIL su try -c 'id -un; touch ~/f && echo $HOME': status 1: su: failed to establish credentials.
+ok   cd /private/var/tmp && perl -e '$) = "20 20"; $> = 1501; print scalar(getpwuid($>)), "\n"'
+== accounts, with its jobs
+accounts: 0 jobs, loaded after about 0.5 s and our loop's own time, free memory 312 then 1255 MB
+FAIL uvm-adduser try 1501 && id try: status 1: uvm-adduser: try or 1501 is there already
+FAIL su try -c 'id -un; touch ~/f && echo $HOME': status 1: su: failed to establish credentials.
+ok   cd /private/var/tmp && perl -e '$) = "20 20"; $> = 1501; print scalar(getpwuid($>)), "\n"'
+PID	Status	Label;81	0	com.github.uvm.net;82	0	com.github.uvm.dns;ROW hfs-svccode-signing-1 2.75 2.92 2.73 | guest: start 2.12
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (16 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.814 pmap_initialized | 1.069 kernproc | 1.153 gIOCatalogue
+== code-signing, without launchd
+FAIL codesign -v /bin/ls: status 1: /bin/ls: CSSMERR_TP_NOT_TRUSTED In architecture: x86_64
+FAIL cd /private/var/tmp; cp /bin/ls changed; perl -0pi -e 's/usage: ls/usage: sl/' changed; codesign -v changed: status 1: changed: CSSMERR_TP_NOT_TRUSTED In architecture: x86_64
+== code-signing, with its jobs
+code-signing: 3 jobs, loaded after about 15.0 s and our loop's own time, free memory 251 then 3754 MB
+ok   codesign -v /bin/ls
+ok   cd /private/var/tmp; cp /bin/ls changed; perl -0pi -e 's/usage: ls/usage: sl/' changed; codesign -v changed
+PID	Status	Label;90	0	com.github.uvm.net;1278	0	com.apple.trustd;105	0	com.apple.bsd.dirhelper;98	0	com.apple.MobileFileIntegrity;91	0	com.github.uvm.dns;ROW hfs-svcdisk-images-1 2.62 2.78 2.59 | guest: start 2.017
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.856 pmap_initialized | 1.100 kernproc | 1.183 gIOCatalogue
+== disk-images, without launchd
+FAIL cd /private/var/tmp; rm -rf try.dmg tryd; mkdir tryd; echo hi > tryd/f; hdiutil create -quiet -srcfolder tryd -fs HFS+ -volname tryv try.dmg && hdiutil attach -nobrowse try.dmg > /dev/null && cat /Volumes/tryv/f && hdiutil detach /Volumes/tryv > /dev/null: status 1: 
+FAIL diskutil list: status 1: Unable to run because unable to use the DiskManagement framework. Common reasons include, but are not limited to, the DiskArbitration framework being unavailable due to being booted in single-user mode.
+== disk-images, with its jobs
+disk-images: 9 jobs, loaded after about 15.0 s and our loop's own time, free memory 3760 then 3703 MB
+ok   cd /private/var/tmp; rm -rf try.dmg tryd; mkdir tryd; echo hi > tryd/f; hdiutil create -quiet -srcfolder tryd -fs HFS+ -volname tryv try.dmg && hdiutil attach -nobrowse try.dmg > /dev/null && cat /Volumes/tryv/f && hdiutil detach /Volumes/tryv > /dev/null
+ok   diskutil list
+PID	Status	Label;1337	0	com.apple.hdiejectd;1351	0	com.apple.storagekitd;83	0	com.github.uvm.net;-	0	com.apple.diskimagesiod;-	0	com.github.uvm.network;-	1	com.apple.mDNSResponderHelper.reloaded;1349	0	com.apple.authd;92	0	com.apple.configd;101	0	com.apple.notifyd;156	0	com.apple.mDNSResponder.reloaded;110	0	com.apple.diskarbitrationd;-	0	com.apple.CodeSigningHelper;ROW hfs-svckeychain-1 2.83 2.99 2.75 | guest: start 2.167873
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.998 pmap_initialized | 1.287 kernproc | 1.369 gIOCatalogue
+== keychain, without launchd
+FAIL cd /private/var/tmp; rm -f try.keychain*; security create-keychain -p x $PWD/try.keychain && security unlock-keychain -p x $PWD/try.keychain: status 206: security: SecKeychainCreate /private/var/tmp/try.keychain: One or more parameters passed to a function were not valid.
+ok   security find-identity -p codesigning
+== keychain, with its jobs
+keychain: 4 jobs, loaded after about 15.0 s and our loop's own time, free memory 254 then 3753 MB
+ok   cd /private/var/tmp; rm -f try.keychain*; security create-keychain -p x $PWD/try.keychain && security unlock-keychain -p x $PWD/try.keychain
+ok   security find-identity -p codesigning
+PID	Status	Label;99	0	com.apple.securityd;83	0	com.github.uvm.net;-	0	com.apple.trustd;96	0	com.apple.bsd.dirhelper;90	0	com.apple.MobileFileIntegrity;84	0	com.github.uvm.dns;ROW hfs-svcnetwork-1 3.13 3.27 3.01 | guest: start 2.462887 
+kcboot: kext list 222462 bytes, was 4326396 (56 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.933 pmap_initialized | 1.149 kernproc | 1.225 gIOCatalogue
+== network, without launchd
+FAIL for i in 1 2 3 4 5 6 7 8 9 10; do scutil --nwi | grep -q REACH && break; sleep 0.5; done; scutil --nwi: status 1: i_state: registration failed (9) nwi_state: registration failed (9) nwi_state: registration failed (9) nwi_state: registration failed (9) nwi_state: registration failed (9) nwi_state: registration failed (9) nwi_state: registration failed (9) nwi_state: registration failed (9) No network information
+FAIL scutil --dns: status 1: No DNS configuration available
+ok   curl -sS -m 20 -o /dev/null -w '%{http_code}' https://github.com
+== network, with its jobs
+network: 5 jobs, loaded after about 15.0 s and our loop's own time, free memory 3774 then 3709 MB
+ok   for i in 1 2 3 4 5 6 7 8 9 10; do scutil --nwi | grep -q REACH && break; sleep 0.5; done; scutil --nwi
+ok   scutil --dns
+ok   curl -sS -m 20 -o /dev/null -w '%{http_code}' https://github.com
+PID	Status	Label;116	0	com.github.uvm.net;-	0	com.github.uvm.network;-	1	com.apple.mDNSResponderHelper.reloaded;124	0	com.apple.configd;136	0	com.apple.notifyd;176	0	com.apple.mDNSResponder.reloaded;ROW hfs-svcrunner-1 4.90 5.10 4.89 | guest: start 4.193827 p
+kcboot: kext list 222462 bytes, was 4326396 (54 ms)
+kcboot: no __LINKEDIT in memory (11 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.361 pmap_initialized | 1.656 kernproc | 1.738 gIOCatalogue
+== runner, without launchd
+FAIL cd /Volumes/tools/runner && export HOME=/private/var/tmp RUNNER_ALLOW_RUNASROOT=1 && ./Runner.Listener configure --unattended --url https://github.com/0rg4n1z4t10n/macos-uvm --token none --name try 2>&1 | grep -v '^[ |_-]*$' | tail -8: status 0: | |_| | |_) |  / ___ \ (__| |_| | (_) | | | \__ \     | |       \____|_|\__|_| |_|\__,_|_.__/  /_/   \_\___|\__|_|\___/|_| |_|___/     | |                       Self-hosted runner registration                        | # Authentication The SSL connec
+== runner, with its jobs
+runner: 3 jobs, loaded after about 15.0 s and our loop's own time, free memory 3715 then 3691 MB
+ok   cd /Volumes/tools/runner && export HOME=/private/var/tmp RUNNER_ALLOW_RUNASROOT=1 && ./Runner.Listener configure --unattended --url https://github.com/0rg4n1z4t10n/macos-uvm --token none --name try 2>&1 | grep -v '^[ |_-]*$' | tail -8
+PID	Status	Label;91	0	com.apple.securityd;80	0	com.github.uvm.net;1274	0	com.apple.trustd;95	0	com.apple.bsd.dirhelper;81	0	com.github.uvm.dns;ROW hfs-svcsettings-1 8.05 9.74 9.35 | guest: start 6.041645
+kcboot: kext list 222462 bytes, was 4326396 (391 ms)
+kcboot: no __LINKEDIT in memory (7 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+2.362 pmap_initialized | 2.699 kernproc | 2.801 gIOCatalogue
+== settings, without launchd
+FAIL defaults write com.github.uvm.try word there && defaults read com.github.uvm.try word: status 1: 2026-12-25 06:28:11.888 defaults[19:332] Could not write domain com.github.uvm.try; exiting
+== settings, with its jobs
+settings: 1 jobs, loaded after about 15.0 s and our loop's own time, free memory 3786 then 3776 MB
+FAIL defaults write com.github.uvm.try word there && defaults read com.github.uvm.try word: status 1: 2026-12-25 06:28:40.823 defaults[1265:2530]  The domain/default pair of (com.github.uvm.try, word) does not exist
+PID	Status	Label;88	0	com.github.uvm.net;1264	0	com.apple.cfprefsd.xpc.daemon;89	0	com.github.uvm.dns;[exit 127 after 539 s]

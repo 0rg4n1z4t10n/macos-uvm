@@ -1,0 +1,42 @@
+== 232
+ffffff80003f1d90 T _vm_shared_region_lookup
+ffffff80003f2700 T _vm_shared_region_reference
+     579
+216-ffffff80003f20e3: 48 89 5d a0          	movq	%rbx, -0x60(%rbp)
+217-ffffff80003f20e7: 48 8b 5d b0          	movq	-0x50(%rbp), %rbx
+218-ffffff80003f20eb: 48 89 da             	movq	%rbx, %rdx
+219-ffffff80003f20ee: b9 01 00 00 00       	movl	$0x1, %ecx
+220-ffffff80003f20f3: e8 08 77 fb ff       	callq	0xffffff80003a9800 <_vm_map_create_options>
+221-ffffff80003f20f8: 49 89 c4             	movq	%rax, %r12
+222-ffffff80003f20fb: 90                   	nop
+223-ffffff80003f20fc: 90                   	nop
+224-ffffff80003f20fd: 90                   	nop
+225-ffffff80003f20fe: 48 89 c7             	movq	%rax, %rdi
+226-ffffff80003f2101: e8 1a e9 f0 ff       	callq	0xffffff8000300a20 <_lck_rw_lock_exclusive>
+227-ffffff80003f2106: 41 80 8c 24 a1 00 00 00 40   	orb	$0x40, 0xa1(%r12)
+228-ffffff80003f210f: 49 8b 7c 24 40       	movq	0x40(%r12), %rdi
+229-ffffff80003f2114: be 01 00 00 00       	movl	$0x1, %esi
+230:ffffff80003f2119: e8 c2 e9 03 00       	callq	0xffffff8000430ae0 <_pmap_set_vm_map_cs_enforced>
+231-ffffff80003f211e: 90                   	nop
+232-ffffff80003f211f: 90                   	nop
+233-ffffff80003f2120: 90                   	nop
+==
+ffffff8000430ae0: 55                   	pushq	%rbp
+ffffff8000430ae1: 48 89 e5             	movq	%rsp, %rbp
+ffffff8000430ae4: 41 56                	pushq	%r14
+ffffff8000430ae6: 53                   	pushq	%rbx
+ffffff8000430ae7: 41 89 f6             	movl	%esi, %r14d
+ffffff8000430aea: 48 89 fb             	movq	%rdi, %rbx
+ffffff8000430aed: 65 ff 04 25 58 00 00 00      	incl	%gs:0x58
+ffffff8000430af5: e8 26 ff ec ff       	callq	0xffffff8000300a20 <_lck_rw_lock_exclusive>
+ffffff8000430afa: 44 89 73 70          	movl	%r14d, 0x70(%rbx)
+ffffff8000430afe: 48 89 df             	movq	%rbx, %rdi
+ffffff8000430b01: e8 7a 10 ed ff       	callq	0xffffff8000301b80 <_lck_rw_done>
+ffffff8000430b06: 83 f8 02             	cmpl	$0x2, %eax
+ffffff8000430b09: 75 2b                	jne	0xffffff8000430b36 <_pmap_set_vm_map_cs_enforced+0x56>
+ffffff8000430b0b: 65 ff 0c 25 58 00 00 00      	decl	%gs:0x58
+ffffff8000430b13: 75 0f                	jne	0xffffff8000430b24 <_pmap_set_vm_map_cs_enforced+0x44>
+ffffff8000430b15: 65 48 8b 04 25 00 00 00 00   	movq	%gs:0x0, %rax
+ffffff8000430b1e: f6 40 50 04          	testb	$0x4, 0x50(%rax)
+ffffff8000430b22: 75 05                	jne	0xffffff8000430b29 <_pmap_set_vm_map_cs_enforced+0x49>
+[exit 0 after 6 s]

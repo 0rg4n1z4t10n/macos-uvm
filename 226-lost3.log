@@ -1,0 +1,52 @@
+== 226
+make: `build/hostfs' is up to date.
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsnone made in 145 s:  "disk": {"volume": "B28FABF3-12FE-8322-86A5-75D3EC59ED62", "disk": 2191781888, "files": 47451
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+24H241
+total 3812144
+drwxr-xr-x  11 root  wheel        352 Nov  5 07:31 .
+drwxr-xr-x   9 root  wheel        288 Nov  5 07:31 ..
+-rwxr-xr-x   1 root  admin  870727680 Nov  5 07:31 dyld_shared_cache_x86_64h
+-rwxr-xr-x   1 root  admin  804945920 Nov  5 07:31 dyld_shared_cache_x86_64h.01
+-rwxr-xr-x   1 root  admin  789938176 Nov  5 07:31 dyld_shared_cache_x86_64h.02
+-rwxr-xr-x   1 root  admin  753467392 Nov  5 07:31 dyld_shared_cache_x86_64h.03
+-rwxr-xr-x   1 root  admin  765149184 Nov  5 07:31 dyld_shared_cache_x86_64h.04
+-rwxr-xr-x   1 root  admin  779206656 Nov  5 07:31 dyld_shared_cache_x86_64h.05
+-rwxr-xr-x   1 root  admin  216940544 Nov  5 07:31 dyld_shared_cache_x86_64h.06
+-rwxr-xr-x   1 root  admin    1162192 Nov  5 07:31 dyld_shared_cache_x86_64h.atlas
+-rwxr-xr-x   1 root  admin     965305 Nov  5 07:31 dyld_shared_cache_x86_64h.map
+/dev/disk1s1   325Gi   214Gi    95Gi    70%    2.2M  995M    0%   /System/Volumes/Data
+ROW hfs-libs-1     3.01 3.38 3.09 | guest: start 2.343333 pr
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.005 pmap_initialized | 1.235 kernproc | 1.311 gIOCatalogue
+drwxr-xr-x  10 501  staff  408 Dec 25 06:34 /System/Library/dyld
+dyld_shared_cache_x86_64h
+dyld_shared_cache_x86_64h.01
+dyld_shared_cache_x86_64h.02
+dyld_shared_cache_x86_64h.03
+dyld_shared_cache_x86_64h.04
+dyld_shared_cache_x86_64h.05
+dyld_shared_cache_x86_64h.06
+uvm-layer.json
+tail: /var/log/*.log: No such file or directory
+==> /var/run/uvm-disks.log <==
+2.533 disk0s1 on /Volumes/tools
+2.726 disk1s2 on /System/Library/dyld
+2.533 disk0s1 on /Volumes/tools
+2.726 disk1s2 on /System/Library/dyld
+libraries /System/Library/dyld
+cache 20AFCC6A-B2E9-3AA7-8560-0B12A8917037 /System/Library/dyld/dyld_shared_cache_x86_64
+ok   Foundation 
+ok   WebKit 
+ok   SwiftUI 
+no   SafariServices dlopen(/System/Library/Frameworks/SafariServices.framework/SafariServices, 0x0001): tried:
+no   MapKit dlopen(/System/Library/Frameworks/MapKit.framework/MapKit, 0x0001): tried: '/System/Librar
+ok   PDFKit 
+ok   Metal 
+[exit 143 after 368 s]

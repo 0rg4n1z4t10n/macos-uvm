@@ -1,0 +1,38 @@
+== 237
+make: `build/hostfs' is up to date.
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfslater made in 105 s:  "disk": {"volume": "74F13F07-CF91-84F4-ABD2-076EC6651F8B", "disk": 2192019456, "files": 4745
+ROW hfs-new-41     3.22 20.58 20.38 | guest: start 2.553030 process-1 2.028395 init 2.278509 mounted 2.556459 services 2
+33 programs in 1.22 s, all hashes there later;; 23 with kill or hard, 0 ended by a signal; all over after 17.29 s
+again: 33 programs in 0.44 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 1.49 s 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 uvm.hold=0 
+ROW hfs-new-42     3.27 18.25 18.03 | guest: start 2.612571 process-1 2.102464 init 2.368120 mounted 2.615207 services 2
+33 programs in 1.15 s, all hashes there later;; 23 with kill or hard, 0 ended by a signal; all over after 14.91 s
+again: 33 programs in 0.49 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 1.51 s 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 uvm.hold=0 
+ROW hfs-new-43     2.96 17.89 17.66 | guest: start 2.269971 process-1 1.867408 init 2.069659 mounted 2.272407 services 2
+33 programs in 1.31 s, all hashes there later;; 23 with kill or hard, 0 ended by a signal; all over after 14.86 s
+again: 33 programs in 0.83 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 1.76 s 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 uvm.hold=0 
+ROW hfs-new-44     4.14 20.84 20.62 | guest: start 3.392769 process-1 2.800563 init 3.149194 mounted 3.395858 services 3
+33 programs in 1.41 s, all hashes there later;; 23 with kill or hard, 0 ended by a signal; all over after 16.63 s
+again: 33 programs in 0.71 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 1.78 s 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 uvm.hold=0 
+ROW hfs-new-45     3.35 20.80 20.56 | guest: start 2.654850 process-1 2.204996 init 2.452298 mounted 2.657394 services 2
+33 programs in 3.29 s, all hashes there later;; 23 with kill or hard, 0 ended by a signal; all over after 17.38 s
+again: 33 programs in 0.44 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 1.99 s 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 uvm.hold=0 
+ROW hfs-new-46     4.19 22.03 21.84 | guest: start 3.413382 process-1 2.899257 init 3.169692 mounted 3.415915 services 3
+33 programs in 1.81 s, all hashes there later;; 23 with kill or hard, 0 ended by a signal; all over after 17.76 s
+again: 33 programs in 0.52 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 1.83 s 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 uvm.hold=0 
+ROW hfs-new-47     4.24 21.41 21.18 | guest: start 3.441213 process-1 2.901296 init 3.168602 mounted 3.446018 services 3
+33 programs in 1.29 s, all hashes there later;; 23 with kill or hard, 0 ended by a signal; all over after 17.04 s
+again: 33 programs in 0.36 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 1.66 s 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 uvm.hold=0 
+ROW hfs-new-48     3.99 22.41 22.22 | guest: start 3.264554 process-1 2.716293 init 2.959846 mounted 3.267528 services 3
+33 programs in 1.31 s, all hashes there later;; 23 with kill or hard, 0 ended by a signal; all over after 18.32 s
+again: 33 programs in 0.25 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 2.03 s 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 uvm.hold=0 
+ROW hfs-new-49     3.44 16.41 16.08 | guest: start 2.558665 process-1 2.145576 init 2.378577 mounted 2.560505 services 2
+33 programs in 1.55 s, all hashes there later;; 23 with kill or hard, 0 ended by a signal; all over after 12.90 s
+again: 33 programs in 0.49 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 1.76 s 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 uvm.hold=0 
+ROW hfs-new-50     3.47 24.37 24.17 | guest: start 2.759303 process-1 2.211528 init 2.503489 mounted 2.762872 services 2
+33 programs in 1.92 s, all hashes there later;; 23 with kill or hard, 0 ended by a signal; all over after 20.81 s
+again: 33 programs in 0.35 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 2.15 s 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 uvm.hold=0 
+ROW hfs-new-51     5.06 24.62 24.43 | guest: start 4.175361 process-1 3.322348 init 3.722357 mounted 4.213520 services 4
+33 programs in 1.73 s, all hashes there later;; 23 with kill or hard, 0 ended by a signal; all over after 19.48 s
+again: 33 programs in 0.36 s, all hashes there before;; 23 with kill or hard, 0 ended by a signal; all over after 2.45 s 0 serial=0 delay_above_gb=1 nbuf=2048 amfi_get_out_of_my_way=1 uvm.hold=0 
+[exit 0 after 397 s]
