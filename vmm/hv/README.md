@@ -3,7 +3,7 @@
 Starting point: [hyperkit](https://github.com/moby/hyperkit) at commit
 3cb0d5475244761c61e6fd4a562702c26b46f846 (itself xhyve, a port of FreeBSD's bhyve
 to Hypervisor.framework). BSD licensed; see `LICENSE.hyperkit` and each file's
-header. Removed: the OCaml qcow backend, vpnkit networking and virtio-9p.
+header. Removed: the OCaml qcow backend, vpnkit networking and virtio-9p (`virtio-fs` is our own).
 
 Goal: boot x86_64 macOS (≤ macOS 26) through UEFI + OpenCore as fast as the guest
 allows, with the uvm backend interface on top (`uvm-vmm run --bundle --control`).
@@ -30,6 +30,36 @@ our agent, which connects to 127.0.0.1 in the guest, or to ::1 if that is refuse
 
 A VM without `-p` has nothing of this, no thread either. `tests/test_publish.c` tests it against a made-up guest,
 `../kvm/linuxguest.sh` with a real one.
+
+## Sharing a folder (`virtio-fs`)
+
+    uvm-vmm-core ... -s 9,virtio-fs,tag=src,path=/Users/me/src -s 10,virtio-fs,ro,tag=tools,path=/opt/tools ...
+
+Each device gives the guest one folder of the host, as it is at every moment, both ways. A Linux guest mounts it with
+`mount -t virtiofs src /mnt`, a macOS guest with `mount_virtiofs src /mnt` (recovery has both the command and the driver).
+
+| Option | |
+|---|---|
+| `tag=TAG` | what the guest mounts it by, 1 to 36 bytes |
+| `path=FOLDER` | last, so it may hold commas; may itself be a link |
+| `ro` | every change fails with `EROFS`, decided on the host |
+| `uid=N`, `gid=N` | who owns the files in the guest; 0 and 0 without them |
+| `cache=MS` | how long the guest may go without asking again whether a file changed; 100 without it |
+
+- **Nothing outside the folder can be reached.** The guest is not trusted: paths are opened below the folder without following
+  a symbolic link in any part, so a link out of the folder leads to the guest's own files. Devices can't be made there.
+- Everything happens as the user who runs the VMM. That user's files belong to `uid` in the guest, others keep their number.
+  `chown` succeeds without effect. Setuid bits are neither shown nor set. If root runs the VMM, new files are given to whom the
+  folder belongs.
+- What the host changes, the guest sees within 100 ms. It isn't notified, so programs that watch files (fsevents, inotify) don't
+  learn of the host's changes.
+- Locks (`flock`, `fcntl`) work among the guest's programs, not between guest and host.
+- `fsync` in the guest is `fsync` on the host.
+- macOS asks the user before it lets the VMM into Desktop, Documents, Downloads or a removable disk.
+
+`src/lib/fuse_server.c` serves the FUSE protocol and knows nothing of VMs; `src/lib/pci_virtio_fs.c` is the device.
+`UVM_VMM_FS_TRACE=1` prints every request. `tests/test_fs.c` and the fuzzers `fuse` and `virtio_fs` test both without a VM,
+`../kvm/linuxguest.sh` with a Linux guest.
 
 ## Profiling a guest
 
