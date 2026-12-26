@@ -1,2 +1,2 @@
 lock:
-analyze: macports playwright chrome firefox
+analyze: rust cmake git

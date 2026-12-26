@@ -6,6 +6,7 @@ mkdir -p git bin lfs
 tar -xf files/dugite-native-*.tar.gz -C git
 unzip -q files/git-lfs-*.zip -d lfs
 mv lfs/*/git-lfs git/libexec/git-core/git-lfs
+mkdir -p licences; cp lfs/*/LICENSE* licences/git-lfs.txt 2> /dev/null || true
 rm -rf files lfs git/libexec/git-core/git-credential-manager* git/libexec/git-core/*.dylib git/libexec/git-core/git-gui* git/libexec/git-core/gitk*
 cat > bin/git <<'SH'
 #!/bin/bash
