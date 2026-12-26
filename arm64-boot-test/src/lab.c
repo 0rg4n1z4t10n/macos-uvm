@@ -51,8 +51,8 @@ static const char rules[] =
     " (sysctl-name \"kern.version\") (sysctl-name \"kern.bootargs\") (sysctl-name \"kern.boottime\") (sysctl-name \"kern.argmax\") (sysctl-name \"kern.ngroups\") (sysctl-name \"kern.saved_ids\") (sysctl-name \"kern.job_control\") (sysctl-name \"kern.safeboot\")"
     " (sysctl-name \"kern.secure_kernel\") (sysctl-name \"kern.iossupportversion\") (sysctl-name \"kern.usrstack64\") (sysctl-name \"kern.clockrate\") (sysctl-name \"kern.tcsm_available\") (sysctl-name \"kern.tcsm_enable\")"
     " (sysctl-name \"kern.memorystatus_level\") (sysctl-name \"kern.wq_limit_cooperative_threads\") (sysctl-name \"kern.grade_cputype\") (sysctl-name \"kern.willshutdown\") (sysctl-name \"kern.waketime\"))"
-    /* gethostuuid, and the sysctl that takes numbers: the rules on names above don't cover its question about the arguments of other programs. By name it stays. */
-    "(deny syscall-unix (syscall-number 142))(deny syscall-unix (syscall-number 202))"
+    /* "deny default" leaves both open: the firmware's settings, and call 142, gethostuuid. */
+    "(deny nvram*)(deny syscall-unix (syscall-number 142))"
     "(allow ipc-posix-shm-read* (ipc-posix-name \"apple.shm.notification_center\") (ipc-posix-name-prefix \"apple.cfprefs.\"))(allow ipc-posix-shm* ipc-posix-sem (ipc-posix-name-prefix \"uvm\"))"
     "(allow network-outbound (remote ip (param \"PROXY\")))"
     "(allow network-bind network-inbound (local unix-socket (subpath (param \"FOLDER\"))))(allow network-outbound (remote unix-socket (subpath (param \"FOLDER\"))))"

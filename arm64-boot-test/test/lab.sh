@@ -7,7 +7,7 @@ right() { echo "right: $*"; }; wrong() { echo "WRONG: $*"; bad=1; }
 runs() { pgrep -f "sleep $1" > /dev/null; }; gone() { ! runs "$1"; }
 check() { local what=$1; shift; if "$@"; then right "$what"; else wrong "$what"; fi; }
 clang -O1 -Wall -Wno-deprecated-declarations -o "$t/app/test_lab" test/test_lab.c src/lab.c || exit 1
-guest/remote/build.sh "$t/app/uvm-remote" || exit 1
+(cd guest/remote && CGO_ENABLED=0 go build -o "$t/app/uvm-remote" .) || exit 1
 rm -f /tmp/key* /tmp/other*; ssh-keygen -q -t ed25519 -N '' -f /tmp/key; ssh-keygen -q -t ed25519 -N '' -f /tmp/other; key=$(cut -d' ' -f1,2 /tmp/key.pub)
 lab() { "$t/app/test_lab" "$1" "$t/lab" "$t" "$t/app" "$t/app/uvm-remote" "$key" ${2:+"$2"}; }
 way() { ssh -q -i "$1" -o IdentitiesOnly=yes -p "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o BatchMode=yes -o ConnectTimeout=10 me@127.0.0.1 "${@:2}"; }
@@ -53,50 +53,6 @@ inside=$(on vm); check "the hypervisor answers inside as outside: $outside, $ins
 on 'draw metal' > "$out/draw.txt" 2>&1; echo "graphics card: $(grep -c ': right' "$out/draw.txt") right, $(grep -c ': WRONG' "$out/draw.txt") wrong"; tail -3 "$out/draw.txt"
 for _ in 1 2 3; do on 'vm stay' > /dev/null 2>&1 & sleep 0.7; done; sleep 1
 check "a third VM is ended" test "$(pgrep -x vm | wc -l | tr -d ' ')" = 2
-cat > "$t/args.c" <<'C'
-#include <errno.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <sys/sysctl.h>
-#include <unistd.h>
-static char b[1 << 20], name[64];
-static void tell(const char *how, int bad, size_t l, const char *word) { printf("%s: %s, %s\n", how, bad ? strerror(errno) : "answered", !bad && memmem(b, l, word, strlen(word)) ? "with the word" : "without the word"); memset(b, 0, sizeof b); }
-int main(int n, char **v) {
-    int m[4] = {CTL_KERN, KERN_PROCARGS2, atoi(v[1])}, a[4] = {CTL_KERN, KERN_PROC, KERN_PROC_ALL, 0};
-    size_t l = sizeof b;
-    tell("sysctl", sysctl(m, 3, b, &l, 0, 0), l, v[2]), l = sizeof b;
-    tell("call 202", syscall(202, m, 3, b, &l, 0, 0), l, v[2]), l = sizeof b;
-    snprintf(name, sizeof name, "kern.procargs2.%s", v[1]);
-    tell("by name", sysctlbyname(name, b, &l, 0, 0), l, v[2]), l = sizeof b;
-    m[1] = 38;
-    tell("procargs", sysctl(m, 3, b, &l, 0, 0), l, v[2]), l = sizeof b;
-    tell("programs", sysctl(a, 4, b, &l, 0, 0), l, "test_lab");
-}
-C
-clang -w -o "$t/lab/bin/args" "$t/args.c"; "$t/app/test_lab" lab-canary parsley < <(sleep 30) & other=$!; sleep 0.3
-while read -r r; do echo "$(sandbox-exec -p "(version 1)$r" "$t/lab/bin/args" $other parsley 2>&1 | sed -n '1p;2p;4p' | tr '\n' ';') $r"; done <<'R'
-(allow default)
-(allow default)(deny syscall-unix)(allow syscall-unix (require-not (syscall-number 202)))
-(allow default)(deny syscall-unix (require-any (syscall-number 202) (syscall-number 0) (syscall-number 274)))
-(allow default)(deny syscall-unix (syscall-number 336))
-(allow default)(deny system-kas-info)
-(allow default)(deny process*)(allow process-exec*)
-(allow default)(deny mach-task*)(deny mach-priv*)
-(allow default)(deny file-read-metadata (subpath "/Users/runner/Library/Caches/macos-uvm-lab-test/app"))
-R
-for c in "nvram -p" "ioreg -p IODeviceTree -l -w0"; do echo "$c: $(on "$c" 2> /dev/null | grep boot-volume | sed -E 's/[0-9A-Fa-f]{4,}/#/g' | tr '\n' ';')"; done
-echo "names of settings: $(on 'nvram -p' | cut -f1 | tr '\n' ' ')"
-echo "the node: $(on 'ioreg -p IODeviceTree -l -w0' | grep -B40 boot-volume | grep -o '[A-Za-z,-]*  *<class [A-Za-z]*' | tail -2 | tr '\n' ';')"
-while read -r r; do echo "$(sandbox-exec -p "(version 1)$r" nvram -p 2>&1 | grep -c boot-volume) with $r"; done <<'R'
-(allow default)
-(allow default)(deny nvram*)
-(allow default)(deny iokit-get-properties)
-(allow default)(deny iokit*)
-(allow default)(deny nvram*)(deny iokit-get-properties (iokit-registry-entry-class "IODTNVRAM"))
-(deny default)(allow process-exec*)(allow file-read*)(allow file-map-executable)
-R
-echo "from outside:"; "$t/lab/bin/args" $other parsley; echo "from inside:"; on "args $other parsley"; on 'args $$ sh'
 hidden 900; check "a hidden program runs" runs 900
 on 'dd if=/dev/zero of=big bs=1m count=400' > /dev/null 2>&1; sleep 7
 check "a full folder ends everything" gone 900; check "and says why" grep -q 'over: its folder is full' "$out/open.txt"
@@ -111,7 +67,7 @@ check "a program in a sandbox of its own is still there" kill -0 $foreign; kill 
 
 echo "== a session with windows"
 export LAB_WINDOWS=1; begin 300 open-windows.txt
-on 'hello --ready & p=$!; sleep 4; kill $p && echo window program ran' > "$out/hello.txt" 2>&1; tail -5 "$out/hello.txt"
+on 'hello --ready' > "$out/hello.txt" 2>&1; check "a window of ours opens" grep -qE '^ *[0-9]+ hello layer 0 .*Width = [1-9][0-9]+' "$out/hello.txt"
 on 'draw metal' > "$out/draw-windows.txt" 2>&1; echo "graphics card: $(grep -c ': right' "$out/draw-windows.txt") right, $(grep -c ': WRONG' "$out/draw-windows.txt") wrong"
 exec 7>&-; sleep 2; unset LAB_WINDOWS
 

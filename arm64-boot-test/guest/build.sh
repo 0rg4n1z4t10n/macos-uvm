@@ -33,7 +33,7 @@ if [ -z "${NO_REMOTE:-}" ]; then
   python3 "$here/platform.py" "$out/ios-hello" 2
   codesign -s - --force --entitlements "$here/ios-entitlements.plist" "$out/ios-hello"
 fi
-[ -n "${NO_REMOTE:-}" ] || GOOS=darwin GOARCH=arm64 "$here/remote/build.sh" "$out/uvm-remote"
+[ -n "${NO_REMOTE:-}" ] || (cd "$here/remote" && CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w -B gobuildid" -o "$out/uvm-remote" .)
 [ -n "${NO_REMOTE:-}" ] || codesign -s - --force "$out/uvm-remote"
 clang -O2 -Wall -arch "${2:-$(uname -m)}" -mmacosx-version-min=15.0 -o "$out/hostfs" hostbase/hostfs.c
 codesign -s - --force --options runtime "$out/hostfs"
