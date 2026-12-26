@@ -53,7 +53,7 @@ public enum Bootstrap {
         if let env = ProcessInfo.processInfo.environment["UVM_AGENT_PATH"], !env.isEmpty {
             return URL(fileURLWithPath: env)
         }
-        let exe = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
+        let exe = Executable.url
         let dir = exe.deletingLastPathComponent()
         let candidates = [
             dir.appendingPathComponent("uvm-agent"),

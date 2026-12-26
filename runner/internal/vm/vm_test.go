@@ -30,6 +30,14 @@ func TestRunArgs(t *testing.T) {
 	}
 }
 
+func TestRunArgsWithCommand(t *testing.T) {
+	got := RunArgs(RunSpec{Name: "n", Image: "img", Command: []string{"/Volumes/actions-runner/uvm-run.sh"}})
+	want := []string{"run", "--rm", "--headless", "--name", "n", "img", "--", "/Volumes/actions-runner/uvm-run.sh"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v", got)
+	}
+}
+
 func TestRunExitCodes(t *testing.T) {
 	c := &CLI{Path: fakeUVM(t, "echo booting\necho 'uvm: error: vm-limit-reached: 2 running' >&2\nexit 75\n")}
 	var log bytes.Buffer
@@ -68,5 +76,13 @@ esac
 	}
 	if err := c.Remove(context.Background(), "gone"); err != nil {
 		t.Fatalf("not-found remove should be ok: %v", err)
+	}
+}
+
+func TestRunEnvGivesANetworkCard(t *testing.T) {
+	got := RunEnv([]string{"HOME=/h", "NET=0", "PATH=/bin"})
+	want := []string{"HOME=/h", "PATH=/bin", "NET=user"}
+	if strings.Join(got, " ") != strings.Join(want, " ") {
+		t.Fatalf("RunEnv = %v, want %v", got, want)
 	}
 }

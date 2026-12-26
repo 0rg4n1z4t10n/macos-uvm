@@ -1,0 +1,8 @@
+{
+  "why": "codesign -v on programs of developers and of Apple; with UVM_VMM_SECURE=1 also to run a developer's program",
+  "jobs": ["com.apple.MobileFileIntegrity", "com.apple.trustd", "com.apple.bsd.dirhelper"],
+  "try": [
+    ["codesign -v /bin/ls", "^$"],
+    ["cd /private/var/tmp; cp /bin/ls changed; perl -0pi -e 's/usage: ls/usage: sl/' changed; codesign -v changed", "invalid signature|code object is not signed", 1]
+  ]
+}

@@ -138,7 +138,8 @@ final class Session: @unchecked Sendable {
         case .ping:
             let info = AgentProtocol.Info(version: AgentProtocol.version, osVersion: osVersion(),
                                           hostname: ProcessInfo.processInfo.hostName,
-                                          kernelBootTime: kernelBootTime(), agentStartTime: agentStartTime)
+                                          kernelBootTime: kernelBootTime(), agentStartTime: agentStartTime,
+                                          features: ["connect"])
             if let frame = try? Frame.json(.response, info) { try? channel.send(frame) }
         case .shutdown:
             try? channel.send(Frame(.response, Data("{}".utf8)))
@@ -151,7 +152,87 @@ final class Session: @unchecked Sendable {
             #endif
         case .exec:
             exec(request)
+        case .put:
+            put(request)
+        case .get:
+            get(request)
+        case .connect:
+            connect(request)
         }
+    }
+
+    func put(_ request: AgentProtocol.Request) {
+        guard let path = request.path, !path.isEmpty else { fail("put needs a path"); return }
+        var account: Account?
+        if let user = request.user {
+            guard let found = lookupAccount(user) else { fail("no such user in guest: \(user)"); return }
+            account = found
+        }
+        var temp = Array("\(path).uvm-XXXXXX".utf8CString)
+        let fd = temp.withUnsafeMutableBufferPointer { mkstemp($0.baseAddress!) }
+        guard fd >= 0 else { fail("cannot write \(path): \(String(cString: strerror(errno)))"); return }
+        let tempPath = String(cString: temp)
+        var failure: String?
+        if fchmod(fd, mode_t(request.mode ?? 0o644)) != 0 { failure = String(cString: strerror(errno)) }
+        if failure == nil, let account, fchown(fd, account.uid, account.gid) != 0 { failure = String(cString: strerror(errno)) }
+        var total: UInt64 = 0
+        var complete = false
+        while failure == nil, let frame = try? channel.receive() {
+            if frame.type == .stdin {
+                do { try FD.writeAll(fd, frame.payload) } catch { failure = "\(error)"; break }
+                total += UInt64(frame.payload.count)
+            } else if frame.type == .stdinClose {
+                complete = true
+                break
+            }
+        }
+        if close(fd) != 0, failure == nil { failure = String(cString: strerror(errno)) }
+        if failure == nil, !complete { failure = "the host closed the connection" }
+        if failure == nil, rename(tempPath, path) != 0 { failure = String(cString: strerror(errno)) }
+        if let failure {
+            unlink(tempPath)
+            fail("cannot write \(path): \(failure)")
+            return
+        }
+        if let frame = try? Frame.json(.response, AgentProtocol.PutResult(bytes: total)) { try? channel.send(frame) }
+    }
+
+    func get(_ request: AgentProtocol.Request) {
+        guard let path = request.path, !path.isEmpty else { fail("get needs a path"); return }
+        let fd = open(path, O_RDONLY | O_CLOEXEC | O_NOCTTY)
+        var st = stat()
+        guard fd >= 0, fstat(fd, &st) == 0 else { fail("cannot read \(path): \(String(cString: strerror(errno)))"); return }
+        defer { close(fd) }
+        guard (st.st_mode & S_IFMT) == S_IFREG else { fail("not a regular file: \(path)"); return }
+        let info = AgentProtocol.FileInfo(size: UInt64(st.st_size), mode: UInt16(st.st_mode & 0o7777))
+        guard let header = try? Frame.json(.response, info), (try? channel.send(header)) != nil else { return }
+        do {
+            while let data = try FD.read(fd, max: 1024 * 1024) { try channel.send(Frame(.stdout, data)) }
+            try channel.send(Frame.json(.exit, AgentProtocol.Exit(status: 0)))
+        } catch {
+            fail("cannot read \(path): \(error)")
+        }
+    }
+
+    /// The connection becomes that of a TCP port of this machine (docs/spec/agent-protocol.md).
+    func connect(_ request: AgentProtocol.Request) {
+        guard let port = request.port, port > 0 else { fail("connect needs a port from 1 to 65535"); return }
+        let host = request.host ?? PublishedPort.localhost
+        var fd = uvm_tcp_open(host, port, 0)
+        if fd < 0, errno == ECONNREFUSED, request.host == nil {
+            fd = uvm_tcp_open("::1", port, 0)
+            if fd < 0 { errno = ECONNREFUSED }
+        }
+        guard fd >= 0 else {
+            let why = errno
+            fail(why == ECONNREFUSED ? "refused: nothing listens on port \(port)" + (request.host.map { " of \($0)" } ?? "")
+                : "failed: \(host) port \(port): \(String(cString: strerror(why)))")
+            return
+        }
+        guard (try? channel.send(Frame(.response, Data(#"{"connected":true}"#.utf8)))) != nil else { uvm_tcp_reset(fd); return }
+        let first = channel.takeBuffered(), tunnel = fcntl(channel.fd, F_DUPFD_CLOEXEC, 0)
+        guard tunnel >= 0 else { uvm_tcp_reset(fd); return }
+        _ = first.withUnsafeBytes { uvm_relay(fd, tunnel, $0.baseAddress, first.count, 500) }
     }
 
     func exec(_ request: AgentProtocol.Request) {
@@ -266,6 +347,7 @@ while true {
         sleep(1)
         continue
     }
+    _ = fcntl(client, F_SETFD, FD_CLOEXEC)
     Thread.detachNewThread {
         Session(fd: client).run()
     }

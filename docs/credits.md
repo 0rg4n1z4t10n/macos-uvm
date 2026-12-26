@@ -1,0 +1,124 @@
+# What helped us
+
+Open source and research that macos-uvm is built on or learned from. Thank you to everyone in these lists.
+
+Licences are the ones that each project's repository stated on 25 December 2026. "None stated" means that we found no licence there, so nothing may be copied from it. "Not checked" means
+exactly that. From GPL and other copyleft projects we take facts, never code, unless the list says that we run the program itself.
+
+## In the installer
+
+Their licence texts are installed in `/usr/local/share/macos-uvm/licenses`; [NOTICE.md](../packaging/licenses/NOTICE.md) says which file belongs to which part.
+
+| Source | By | Licence | What it does for us |
+|---|---|---|---|
+| [HyperKit](https://github.com/moby/hyperkit) | Docker | BSD-2-Clause, single files BSD-3-Clause and others | **Code adapted.** Our own monitor, `uvm-vmm-core`, started from it |
+| [xhyve](https://github.com/machyve/xhyve) | the xhyve developers | BSD-2-Clause | **Code adapted**, through HyperKit: bhyve on Apple's Hypervisor framework. Its timers go back to [OSv](https://github.com/cloudius-systems/osv) and FreeBSD |
+| [bhyve](https://github.com/freebsd/freebsd-src) | FreeBSD, NetApp and many others | BSD-2-Clause | **Code adapted**, through xhyve: disks, virtio, clocks, interrupts, the instruction emulator; the console device came from it later |
+| [vmnet code of MirageOS](https://mirage.io) | the MirageOS project, Anil Madhavapeddy | ISC-style, in the file's header | **Code adapted**, through HyperKit: the network card |
+| [EDK II](https://github.com/tianocore/edk2) | TianoCore, Rebecca Cran for bhyve's part | BSD-2-Clause-Patent | **Built in:** the firmware for starts that don't load the kernel directly; our own `UvmPkg` uses its libraries |
+| [OpenCore](https://github.com/acidanthera/OpenCorePkg) | acidanthera | BSD-3-Clause | **Built in:** starts macOS from that firmware. We also read the format of Apple's chunklists in its `macrecovery.py` |
+| [Lilu](https://github.com/acidanthera/Lilu) and [VirtualSMC](https://github.com/acidanthera/VirtualSMC) | vit9696, acidanthera | BSD-3-Clause; Lilu holds HDE64 by Vyacheslav Patkov (BSD-2-Clause) and Apple's [LZVN decoder](https://github.com/lzfse/lzfse) (BSD-3-Clause) | **Built in**, for the same starts |
+| [OSX-KVM](https://github.com/kholia/OSX-KVM) | Dhiru Kholia | none stated | **Built in:** our OpenCore configuration is made from its version of OpenCore's sample. To be replaced by OpenCore's own sample, because of the missing licence |
+| [swift-argument-parser](https://github.com/apple/swift-argument-parser), [swift-crypto](https://github.com/apple/swift-crypto), [swift-asn1](https://github.com/apple/swift-asn1) | Apple | Apache-2.0 | **Built in:** `uvm`'s command line and checksums |
+| [Yams](https://github.com/jpsim/Yams) with [libyaml](https://github.com/yaml/libyaml) | JP Simard; Kirill Simonov, Ingy döt Net | MIT | **Built in:** reads the manifest |
+| [Go](https://github.com/golang/go) | the Go authors | BSD-3-Clause | **Built in:** the runtime and standard library of `uvm-runner` |
+| [gvisor-tap-vsock](https://github.com/containers/gvisor-tap-vsock) | the containers project | Apache-2.0 | **Built in**: the VM's network without special rights on the Mac. In the Apple silicon test app now; on Intel from 0.0.10, built from its source with uvm's filter (vmm/net/README.md) |
+
+## Code in our repository that isn't in the installer
+
+| Source | By | Licence | What it does for us |
+|---|---|---|---|
+| [XNU](https://github.com/apple-oss-distributions/xnu), with `bootstrap_cmds`, `AvailabilityVersions` and `libdispatch` | Apple | APSL-2.0; libdispatch Apache-2.0 | **Code adapted** in `vmm/kernel`, for kernels of our own that we use to learn and test. Reading it told us what to change in Apple's shipped kernel while it loads. Its corecrypto headers have a licence that doesn't allow passing them on, so we wrote our own |
+| [PureDarwin](https://github.com/PureDarwin/PureDarwin) and its [iig-tools](https://github.com/PureDarwin/iig-tools) | the PureDarwin project | BSD-3-Clause, Apple's parts APSL-2.0 | **Used** in our test kernel's build: its DriverKit message code. We also read how it brings up launchd |
+
+## Tools that our builds and tests run
+
+None of these is copied into our repository or shipped.
+
+| Source | By | Licence | What it does for us |
+|---|---|---|---|
+| [QEMU](https://github.com/qemu/qemu) with SeaBIOS and iPXE | the QEMU project | GPL-2.0 | Tests on Linux and on GitHub's Macs, macOS as a comparison, Apple silicon's loader under emulation. Its `vmapple` machine and the patches on its list were read too |
+| [Linux](https://github.com/torvalds/linux) and KVM | the Linux developers | GPL-2.0; the headers with the syscall note | Runs our monitor on GitHub's Linux machines. We wrote our shared folders from the FUSE protocol in its headers, and our KVM part from its documentation |
+| [BusyBox](https://busybox.net) and [Alpine Linux](https://alpinelinux.org) | their projects | BusyBox GPL-2.0, Alpine's packages each their own | Small Linux guests for tests |
+| [Kernel Debug Kits](https://github.com/dortania/KdkSupportPkg), copies | Apple, copied by Dortania | Apple's own, no redistribution | Names of kernel functions, read on a Mac after checking Apple's signature. Nothing of it is kept |
+| [cctools and ld64](https://github.com/conda-forge/cctools-and-ld64-feedstock) | Apple, built by conda-forge | APSL-2.0; the recipe BSD-3-Clause | Links our test kernel on Linux |
+| LLVM and clang, GCC, [NASM](https://github.com/netwide-assembler/nasm), [ACPICA](https://github.com/acpica/acpica) | their projects | not checked one by one | Compile the firmware, the kernel and the tests |
+| [Zig](https://ziglang.org) | the Zig Software Foundation | MIT | Compiles programs for macOS on Linux |
+| [Capstone](https://github.com/capstone-engine/capstone) | Nguyen Anh Quynh | BSD-3-Clause | Disassembles kernels while we look for what to change |
+| [dmg2img](https://github.com/Lekensteyn/dmg2img), [The Sleuth Kit](https://github.com/sleuthkit/sleuthkit), [lzfse](https://github.com/lzfse/lzfse), 7-Zip, hfsprogs | their projects | GPL-2.0; several; BSD-3-Clause; not checked; not checked | Read Apple's disk images on Linux while we compare macOS versions; the images are deleted at once |
+| [ShellCheck](https://github.com/koalaman/shellcheck), [actionlint](https://github.com/rhysd/actionlint) | Vidar Holen; rhysd | GPL-3.0; MIT | Check our scripts and workflows |
+| [GitHub's actions](https://github.com/actions) (`checkout`, `cache`, `setup-go` and others), [runner](https://github.com/actions/runner), [runner-images](https://github.com/actions/runner-images) | GitHub | MIT | Run our workflows. `uvm-runner` starts the runner in a VM; its launchd template and the images' scripts showed us what a macOS runner needs |
+
+## Projects we read
+
+Facts and ideas only, no code.
+
+| Source | By | Licence | What it helped with |
+|---|---|---|---|
+| [Ambrosia](https://github.com/steelbrain/ambrosia) | steelbrain | GPL-2.0-or-later or LGPL-3.0-or-later | Proof that Apple's kernel starts on Apple silicon without Apple's firmware; what the device tree must say |
+| [reims-vgpu](https://github.com/steelbrain/reims-vgpu), [metal2vulkan](https://github.com/steelbrain/metal2vulkan) | steelbrain | GPL-2.0-or-later or LGPL-3.0-or-later; GPL-2.0 and GPL-3.0 texts | How macOS talks to a virtual graphics card |
+| [metal-virtio](https://github.com/defilantech/metal-virtio) | defilantech | Apache-2.0 | Metal over a virtio device |
+| qemu-macos | to be confirmed | not checked | Read for the graphics card; we still need the link from whoever read it |
+| [m1n1](https://github.com/AsahiLinux/m1n1), [asahi-nvram](https://github.com/AsahiLinux/asahi-nvram), [Asahi Linux's documentation](https://asahilinux.org/docs/) | Asahi Linux | m1n1 MIT with GPL-2.0 parts; asahi-nvram MIT | Handing over to the kernel, watching macOS from below, the settings store |
+| [xnulinux](https://github.com/AFK-surf/xnulinux) | AFK-surf | GPL-2.0-only and others, by folder | Starting Apple's programs without launchd; how fast macOS can come up |
+| [vphone-cli](https://github.com/Lakr233/vphone-cli) and its research pages | Lakr233 | MIT | That a monitor of one's own on the public Hypervisor framework is enough |
+| [kido](https://github.com/kido-sh/kido) and [KidoDarwin](https://github.com/kido-sh/darwin) | kido-sh | Apache-2.0; KidoDarwin by part: APSL-2.0, BSD, Apache-2.0, MPL-2.0 | A Darwin guest that starts in about a second |
+| [Tart](https://github.com/openai/tart), [macos-image-templates](https://github.com/cirruslabs/macos-image-templates) | Cirrus Labs, now OpenAI | FSL-1.1, later Apache-2.0; MIT | macOS images in a container registry, saved states, runner images |
+| [geranos](https://github.com/macvmio/geranos) | macvmio | Apache-2.0 | Moving large sparse disks through a registry |
+| [Lume and cua](https://github.com/trycua/cua) | trycua | MIT | Comparison, SIP inside VMs, how the window server keeps windows |
+| [vz-macos and its Apple bindings](https://github.com/tmc/vz-macos) | tmc | MIT | What the Virtualization framework can do, public and private |
+| [vz](https://github.com/Code-Hex/vz) | Code-Hex | MIT | Names of calls in the Virtualization framework |
+| [UTM](https://github.com/utmapp/UTM) | the UTM project | Apache-2.0 | Limits of macOS guests |
+| [Lima](https://github.com/lima-vm/lima) | the Lima project | Apache-2.0 | That GitHub's Intel Macs get lost with two VMs at once, seen without our code |
+| [rund](https://github.com/darwin-containers/rund) | darwin-containers | Apache-2.0 | Why containers for macOS itself don't work, and what programs miss there |
+| [container](https://github.com/apple/container), [security-pcc](https://github.com/apple/security-pcc) | Apple | Apache-2.0; Apple's research licence, 90 days, no redistribution | Direct kernel starts for Linux guests; Apple's research VMs |
+| [scaleset](https://github.com/actions/scaleset) | GitHub | MIT | Short-lived runners |
+| [jbinit](https://github.com/palera1n/jbinit), [Dopamine](https://github.com/opa334/Dopamine), [qemu-t8030](https://github.com/TrungNguyen1909/qemu-t8030) | palera1n; opa334; Trung Nguyen | MIT and LGPL-3.0; MIT; no licence file found, QEMU's is GPL-2.0 | A first process of one's own that hands over to launchd |
+| [darwin-xnu-build](https://github.com/blacktop/darwin-xnu-build) and a [device tree](https://gist.github.com/blacktop/c480ec1eeb87767e714e054f78128c42) | blacktop | MIT; none stated | Building XNU, and a device tree to compare with |
+| [Virtual-iBoot-Fun](https://github.com/NyanSatan/Virtual-iBoot-Fun), [vma2pwn](https://github.com/nick-botticelli/vma2pwn), [vz-kext-loader](https://github.com/openzfsonosx/vz-kext-loader) | NyanSatan; nick-botticelli; OpenZFS on OS X | none stated; LGPL-3.0; none stated | What starts before the kernel in Apple's own virtual Macs |
+| [l4h](https://github.com/losfair/l4h), [UniXNU](https://github.com/UniXNU/UniXNU) | losfair; UniXNU | GPL-2.0; BSD-2-Clause-Patent | What the kernel expects on other hardware |
+| [mac-os-debloat](https://github.com/binary-person/mac-os-debloat) | binary-person | not checked | Which services macOS can do without |
+| [yabai](https://github.com/asmvik/yabai), [iShareScreen](https://github.com/renegadelink/iShareScreen), [macOS-API](https://github.com/BarutSRB/macOS-API) | asmvik; renegadelink; BarutSRB | MIT; AGPL-3.0; none stated | Showing single windows |
+| [osmates](https://github.com/osmates/osmates), [macOS-vz-kubelet](https://github.com/DynacomSolutions/macOS-vz-kubelet), [ctrs](https://github.com/joshuarli/ctrs), [nixidae](https://github.com/nixidae/nixidae) | their authors | MIT; not checked; Apache-2.0; Apache-2.0 | Measured start times, and traps with vsock |
+
+## Articles, talks, documentation and forum threads
+
+| Source | What it helped with |
+|---|---|
+| [The Eclectic Light Company](https://eclecticlight.co/), Howard Oakley | What happens during a start, cryptexes, launch constraints, limits of VMs on Apple silicon; a dozen articles |
+| [khronokernel](https://khronokernel.com/macos/2023/08/18/AS-VM-SERIAL.html) | Kernel collections and the serial console in a virtual Mac |
+| [theevilbit](https://theevilbit.github.io/): [boot tasks](https://theevilbit.github.io/beyond/beyond_0034/), [rc.trampoline](https://theevilbit.github.io/beyond/beyond_0035), [launch constraints](https://theevilbit.github.io/posts/launch_constraints_deep_dive), Csaba Fitzl | What launchd does first, and which programs it refuses |
+| [The Apple Wiki](https://theapplewiki.com/wiki/OTA_Updates/Mac) | Where Apple still keeps old macOS versions; [launch constraints](https://theapplewiki.com/wiki/Dev:Launch_Constraints) |
+| [Mr. Macintosh](https://mrmacintosh.com/how-to-download-macos-catalina-mojave-or-high-sierra-full-installers/), [Internet Archive](https://web.archive.org/) | Addresses of old installers |
+| [Boot logs](https://gist.github.com/nick-botticelli/5398b9c3dd7dc2b9101f6037f585f72f) by nick-botticelli, notes by [zhuowei](https://gist.github.com/zhuowei/5aa668e76f387374cd56848313aa2197), [steven-michaud](https://gist.github.com/steven-michaud/fda019a4ae2df3a9295409053a53a65c) and [steelbrain](https://gist.github.com/steelbrain/c50a281d8f10154ef7e38f4863fc89df) | launchd's restore mode, the kernel's self tests, loading drivers, the device tree |
+| [UniXNU's documentation](https://unixnu.com/concepts/prelink), [PureDarwin's handbook](https://puredarwin.org/handbook/release-notes/2026.12.html) | How the kernel's drivers are linked and loaded |
+| [Misadventures in DTrace](https://jade.fyi/blog/misadventures-in-dtrace/), jade | A development kernel in a VM |
+| [ComputingForGeeks](https://computingforgeeks.com/xnulinux-run-macos-27-on-linux-on-apple-silicon-tested/), [KextCache](https://kextcache.com/xnulinux/), [braindetox](https://braindetox.kr/posts/xnu_linux_kernel_module_macos_arm64.html), [Joshua Warren](https://joshuawarren.com/blog/macos-27-gpu-vm-t3-code-omarchy-apple-silicon/), [Lachlan Cox](https://lachlancox.dev/blog/2026-06-wwdc-virt-framework/) | Start times of other systems, and signing for the Virtualization framework |
+| [QEMU's list on Patchew](https://patchew.org/QEMU/20260324204855.29759-1-mohamed@unpredictable.fr/20260324204855.29759-8-mohamed@unpredictable.fr), [Linaro on Android's start under QEMU](https://linaro.atlassian.net/wiki/spaces/QEMU/pages/29465968650/Android+QEMU+boot+time+analysis) | The virtual Mac's devices; the speed of emulation |
+| How others run Macs: [CircleCI](https://support.circleci.com/en/articles/15091283), [MacStadium](https://docs.macstadium.com/orka/orka-resources/apple-silicon-based-support), [Namespace](https://namespace.so/blog/mac-at-any-scale), [Blacksmith](https://blacksmith.sh/blog/how-we-shipped-mac-runners-in-3-weeks), [WarpBuild](https://warpbuild.com/blog/macos-runners), [Bitrise](https://bitrise.io/blog/post/wwdc26-the-virtualization-framework-updates-that-matter-for-large-mac-fleets), [Earthly](https://earthly.dev/blog/macOS-native-containers) | What to expect of runners and their start times |
+| Apple: [Hypervisor](https://developer.apple.com/documentation/hypervisor), [Virtualization](https://developer.apple.com/documentation/virtualization), [Platform Security](https://support.apple.com/guide/security/secc745a0845/web), [WWDC26 session 224](https://developer.apple.com/videos/play/wwdc2026/224/), and its manual pages as kept by [Keith Smiley](https://keith.github.io/xcode-man-pages/launchd.plist.5.html) | The interfaces we build on |
+| Apple's developer forums: [nested VMs](https://developer.apple.com/forums/thread/827663), [the limit of two VMs](https://developer.apple.com/forums/thread/845455), [start times](https://developer.apple.com/forums/thread/830124), [save and restore](https://developer.apple.com/forums/thread/828750), [Tahoe's additions](https://developer.apple.com/forums/thread/787491), [signing over SSH](https://developer.apple.com/forums/thread/712005) and others | What the documentation leaves out |
+| [Virtio specification](https://docs.oasis-open.org/virtio/), OASIS; Intel's processor manuals; UEFI and ACPI specifications | The devices and the processor's virtualization |
+| [GitHub's documentation](https://docs.github.com/en/rest/actions/self-hosted-runners) | Registering runners |
+
+More links stand beside the facts in our other documents.
+
+## Tool layers
+
+The recipes for developer tools download each tool from its maker; its licence comes with it. Anyone who builds a layer gets the tools from there, not from us. **Before a layer is published as an image, we
+become the ones who pass the programs on**, and then this holds:
+
+- **GPL programs need their source beside them.** The `basics` layer holds coreutils, make, rsync, patch, diffutils and gzip (GPL-3.0-or-later) and parts of xz and zstd that may be used under the GPL;
+  the `git` layer holds Git (GPL-2.0), and `java` holds OpenJDK (GPL-2.0 with the Classpath exception). Publish the exact source archives and our build script next to the image, with their licence texts inside it.
+  `layers/basics/sources.lock` already names the archives, and `build.sh` already puts the licence files into the layer.
+- **Closed programs stay out of public images:** Google Chrome, Microsoft's build of Visual Studio Code, Android Studio and the Android SDK, and everything from Apple, such as the Command Line Tools and
+  Xcode. Publish only the recipe that downloads or copies them.
+- **All others** (Node.js, Python, uv, Go, Rust, CMake, Ninja, Ruby, Homebrew, CocoaPods, fastlane, Playwright, Docker's and Podman's clients, Zig, Firefox, Zed) are open source. Keep their licence files in the
+  layer, and look at each one's terms once before it goes out: Zed and Firefox have copyleft parts, and Firefox's name is a trademark.
+
+## Keeping this list
+
+Which files of ours hold code of others, and under which licence: [licences.md](licences.md).
+
+Whoever uses or reads something new adds a line here, or in their part's own list, which gets merged here: `vmm/CREDITS.md` for the monitor, `docs/apple-silicon/sources.md` for Apple silicon. A new part of the
+installer also goes into `packaging/licenses/NOTICE.md`, with its licence text.

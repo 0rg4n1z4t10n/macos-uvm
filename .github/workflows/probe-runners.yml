@@ -49,11 +49,14 @@ jobs:
   qemu:
     name: QEMU with hvf
     runs-on: macos-15-intel
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
-      - name: Install QEMU
-        timeout-minutes: 15
-        run: brew install qemu >/dev/null 2>&1 && qemu-system-x86_64 --version | head -1
+      - uses: actions/checkout@v4
+      - name: Install QEMU (MacPorts binaries; Homebrew has no Intel bottles)
+        timeout-minutes: 20
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/probe/install-qemu.sh
       - name: Boot Linux
         timeout-minutes: 3
         run: |

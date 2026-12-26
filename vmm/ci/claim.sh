@@ -6,7 +6,7 @@
 # commit whose workflows are on no branch any more, which happens to a re-run.
 # Needs GH_TOKEN with contents: write.
 set -uo pipefail
-ref=refs/uvm-claims/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_JOB
+ref=refs/uvm-claims/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_JOB${CLAIM_NAME:+-$CLAIM_NAME}
 for try in 1 2 3 4; do
   sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/HEAD" --jq .sha) || continue
   if out=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="$ref" -f sha="$sha" 2>&1); then

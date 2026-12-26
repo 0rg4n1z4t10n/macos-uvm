@@ -42,3 +42,11 @@ public struct UVMPaths: Sendable {
         return dir
     }
 }
+
+/// This program's own file, also when it was started by name through $PATH.
+public enum Executable {
+    public static var url: URL {
+        if let url = Bundle.main.executableURL { return url.resolvingSymlinksInPath() }
+        return URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
+    }
+}

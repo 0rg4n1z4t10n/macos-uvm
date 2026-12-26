@@ -1,0 +1,40 @@
+## @file
+# SPDX-License-Identifier: Apache-2.0
+##
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = UvmSec
+  FILE_GUID      = 6f0a2b0a-7c39-4c0c-9d57-4a7a1a6f5c10
+  MODULE_TYPE    = SEC
+  VERSION_STRING = 1.0
+
+[Sources]
+  Sec.c
+
+[Sources.X64]
+  X64/SecEntry.nasm
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  UvmPkg/UvmPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  IoLib
+  PcdLib
+  PeCoffLib
+  UvmTscLib
+
+[Guids]
+  gEfiMemoryTypeInformationGuid
+  gEfiHobMemoryAllocModuleGuid
+  gEfiHobMemoryAllocStackGuid
+  gUvmPlatformHobGuid
+
+[Pcd]
+  gUvmPkgTokenSpaceGuid.PcdUvmDxeFvBase
+  gUvmPkgTokenSpaceGuid.PcdUvmDxeFvSize
+  gUvmPkgTokenSpaceGuid.PcdUvmPageTableBase
+  gUvmPkgTokenSpaceGuid.PcdUvmPageTableSize

@@ -43,7 +43,7 @@ Both binaries ship in one PKG at `/usr/local/bin`.
 
 ## Paths
 
-Everything lives in app-specific locations, per Pedro's preference:
+Everything lives in app-specific locations, per the owner's preference:
 
 | What | Path |
 |---|---|
@@ -64,7 +64,7 @@ Features check the host version at run time and fail with a clear message when u
 
 ## Fast start and fast builds
 
-Pedro's requirement: a cold boot in about 3 s from a purpose-built minimal base image; no saved-state restore, no stock
+The owner's requirement: a cold boot in about 3 s from a purpose-built minimal base image; no saved-state restore, no stock
 image full of UI. Detail and numbers: [boot-time.md](boot-time.md). In short:
 
 - The best measured stock guest reaches SSH in about 11 s; VZ, AVPBooter, iBoot and the kernel take about 2-3 s; the
@@ -141,14 +141,18 @@ CMD` and `uvm exec` use it to run commands and stream output. SSH stays availabl
 
 ```
 uvm run --rm IMAGE -- sw_vers                           # fresh VM, run one command, exit with its status, delete
-uvm run --name dev -v ~/src:src IMAGE                   # keep running until the guest powers off
+uvm run --name dev -v ~/src:/src -p 8080:80 IMAGE       # keep running until the guest powers off
 uvm exec dev -- xcodebuild -version
 uvm shell dev
 uvm run --graphics IMAGE                                # window instead of headless
 uvm stop dev && uvm rm dev
 ```
 
-- `-v HOST_DIR:TAG[:ro]` shares a directory with virtio-fs; the guest sees `/Volumes/My Shared Files/TAG`.
+- `-v HOST_DIR:GUEST_DIR[:ro]` shares a directory with virtio-fs, mounted by uvm through the agent (`mount_virtiofs`) before
+  the command runs. `-v HOST_DIR:TAG[:ro]` leaves it at `/Volumes/My Shared Files/TAG` (`/Volumes/TAG` on uvm-vmm).
+- `-p [IP:][HOST_PORT:]GUEST_PORT` publishes a TCP port, on 127.0.0.1 unless an IP is given (docker: every interface). Something
+  listens on the host (uvm-vmm itself; on Apple silicon `PortPublisher` in the process that runs the VM) and turns each connection
+  into one to the agent, whose `connect` reaches the port in the guest: no network card, no address to look up. `uvm port`, and PORTS in `uvm ps`.
 - `--rm` deletes the instance on every exit path. SIGINT/SIGTERM stop the guest gracefully, force after 30 s
   (`--stop-timeout`), clean up, and exit 130/143.
 - Exit codes: 0 ok, 1 general, 2 usage, 3 not found, 4 name in use, 75 VM limit.
@@ -174,8 +178,8 @@ the VM off. `uvm run --rm` then deletes the instance.
   Versions start at 0.0.1.
 - **Hosted macOS runners (arm64):** build the Swift package and `runner/` (Go, darwin/arm64, no cgo), run unit tests,
   run OCI push/pull tests against a local registry binary such as zot, build the PKG, and publish the GitHub Release.
-  Unsigned unless Pedro adds signing secrets. These runners cannot boot a VM.
-- **Image pipeline (proposed):** a workflow that runs on Pedro's own Mac, because macOS guests cannot nest. It runs on
+  Unsigned unless the owner adds signing secrets. These runners cannot boot a VM.
+- **Image pipeline (proposed):** a workflow that runs on the owner's own Mac, because macOS guests cannot nest. It runs on
   `master` pushes that touch image manifests and on a weekly schedule (new `actions/runner` releases), builds and pushes
   to `ghcr.io/0rg4n1z4t10n/macos-uvm/*`. It needs a VM slot, so it either runs inside a uvm runner VM's host session
   through a dedicated host-level runner, or the runner pool reserves a slot for it. Fork pull requests never run it.
@@ -198,12 +202,12 @@ the host-level runner for image builds.
 | D7 | APFS clonefile everywhere, DiskImageKit overlays on macOS 27 | Instant clones |
 | D8 | Guest agent over vsock port 7070 | Works without network or SSH |
 | D9 | JIT runner config per VM, one job per VM, pool capped at two | Licence and framework limit; no long-lived tokens |
-| D10 | Image builds on Pedro's host | Hosted runners cannot boot macOS guests |
-| D11 | Default branch `master` | Pedro's rule |
-| D12 | No saved-state restore; fast cold boot from a trimmed base image | Pedro's rule; userland is where boot time goes |
-| D13 | Build and desktop image flavours of a trimmed real macOS (Pedro chose this option on 2026-12-23) | Builds need no GUI session; Simulator and UI tests do |
+| D10 | Image builds on the owner's host | Hosted runners cannot boot macOS guests |
+| D11 | Default branch `master` | The owner's rule |
+| D12 | No saved-state restore; fast cold boot from a trimmed base image | The owner's rule; userland is where boot time goes |
+| D13 | Build and desktop image flavours of a trimmed real macOS (the owner chose this option on 2026-12-23) | Builds need no GUI session; Simulator and UI tests do |
 | D14 | Docker-like step cache for builds | Unchanged steps cost nothing |
-| D15 | VM backend interface: `vz` (Apple Silicon) now, `hvf` (Intel, QEMU + OpenCore, guests up to macOS 26) proposed | Pedro wants Intel and Apple Silicon; VZ can't boot macOS on Intel ([hosts.md](hosts.md)) |
+| D15 | VM backend interface: `vz` (Apple Silicon) now, `hvf` (Intel, QEMU + OpenCore, guests up to macOS 26) proposed | The owner wants Intel and Apple Silicon; VZ can't boot macOS on Intel ([hosts.md](hosts.md)) |
 
 ## Open items
 
@@ -214,4 +218,4 @@ the host-level runner for image builds.
 - DiskImageKit overlays versus APFS clones for Xcode-heavy I/O.
 - Unattended setup for macOS 26 and older guests built from IPSW.
 - Redistribution of macOS images: Apple's licence does not clearly cover publishing macOS disk images. Tart's
-  publisher did so publicly for years, but this is Pedro's call; images can be kept as private GHCR packages.
+  publisher did so publicly for years, but this is the owner's call; images can be kept as private GHCR packages.

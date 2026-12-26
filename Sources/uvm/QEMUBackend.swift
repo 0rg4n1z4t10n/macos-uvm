@@ -63,7 +63,7 @@ struct RunQEMU: AsyncParsableCommand {
 enum QEMU {
     static func locate(arch: String) throws -> URL {
         let name = arch == Arch.amd64 ? "qemu-system-x86_64" : "qemu-system-aarch64"
-        let exe = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath().deletingLastPathComponent()
+        let exe = Executable.url.deletingLastPathComponent()
         var dirs = [exe.deletingLastPathComponent().appendingPathComponent("libexec/macos-uvm/qemu/bin").path,
                     "/usr/local/libexec/macos-uvm/qemu/bin"]
         if let env = ProcessInfo.processInfo.environment["UVM_QEMU_DIR"] { dirs.insert(env, at: 0) }
@@ -155,15 +155,18 @@ enum AppleSMC {
         if let env = ProcessInfo.processInfo.environment["UVM_APPLE_SMC_OSK"], !env.isEmpty { return env }
         let helper = "/usr/local/libexec/macos-uvm/smc-osk"
         guard FileManager.default.isExecutableFile(atPath: helper) else { return nil }
+        // smc-osk writes the 64 key bytes to a file (mode 600) and prints only a checksum.
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-osk-\(getpid())")
+        defer { try? FileManager.default.removeItem(at: file) }
         let p = Process()
         p.executableURL = URL(fileURLWithPath: helper)
-        let pipe = Pipe()
-        p.standardOutput = pipe
+        p.arguments = [file.path]
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
         guard (try? p.run()) != nil else { return nil }
         p.waitUntilExit()
-        let out = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        return out.count == 64 ? out : nil
+        guard p.terminationStatus == 0, let data = FileManager.default.contents(atPath: file.path), data.count == 64 else { return nil }
+        return String(decoding: data, as: UTF8.self)
     }
 }
 

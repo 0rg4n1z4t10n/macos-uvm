@@ -8,6 +8,7 @@ import Glibc
 /// Options for starting a VM, whatever runs it.
 public struct LaunchOptions: Sendable {
     public var shares: [Share] = []
+    public var ports: [PublishedPort] = []
     public var graphics = false
     public var recovery = false
     /// Unix socket the backend serves (see ControlSocket for the protocol).
@@ -35,28 +36,73 @@ public protocol VMHandle: AnyObject {
     func snapshotDisk(to directory: URL) async throws
 }
 
+/// What a backend can do besides booting the disk and stopping it.
+public enum BackendFeature: String, CaseIterable, Sendable {
+    /// A connection to uvm-agent in the guest (run COMMAND, exec, shell, build steps, clean shutdown).
+    case agent
+    /// Host folders shared into the guest (--volume).
+    case shares
+    /// TCP ports of the guest published on the host (--publish).
+    case ports
+    /// A window with the VM's display (--graphics).
+    case graphics
+    /// Booting into macOS Recovery (--recovery).
+    case recovery
+
+    public var missingMessage: String {
+        switch self {
+        case .agent: return "can't reach the guest agent yet, so it can't run commands in the guest (run COMMAND, exec, shell, logs, build)"
+        case .shares: return "can't share host folders with the guest yet (--volume)"
+        case .ports: return "can't publish the guest's ports yet (--publish)"
+        case .graphics: return "can't show the VM's display yet (--graphics)"
+        case .recovery: return "can't boot into Recovery yet (--recovery)"
+        }
+    }
+}
+
 @MainActor
 public protocol VMBackend {
     /// "vz", "qemu", "vmware", "virtualbox", "parallels", "vmm".
     var name: String { get }
     /// Guest architectures it runs on this host.
     var architectures: [String] { get }
+    var features: Set<BackendFeature> { get }
+    /// What it can do for one image (defaults to `features`).
+    func features(for config: VMConfig) -> Set<BackendFeature>
     /// nil when usable here, else why not.
     func unavailableReason() -> String?
+    /// Where uvm mounts a shared folder in the guest once its agent answers; nil when the backend or the guest does it.
+    func mountPoint(for share: Share, config: VMConfig) -> String?
     func launch(bundle: VMBundle, config: VMConfig, options: LaunchOptions) async throws -> VMHandle
+}
+
+extension VMBackend {
+    public func features(for config: VMConfig) -> Set<BackendFeature> { features }
+    public func mountPoint(for share: Share, config: VMConfig) -> String? { share.guestPath }
+
+    public func require(_ feature: BackendFeature, for config: VMConfig) throws {
+        guard features(for: config).contains(feature) else {
+            throw UVMError.usage("the \(name) backend \(feature.missingMessage)\(config.base == nil && name == "vmm" ? " for images without a recovery base" : "")")
+        }
+    }
 }
 
 /// A backend that is a separate program. Contract (also what uvm-vmm implements):
 ///
-///     <program> run --bundle DIR --control SOCKET [--share TAG=PATH[:ro]]... [--graphics] [--recovery]
+///     <program> run --bundle DIR --control SOCKET [--share TAG=PATH[:ro]]...
+///         [--publish IP:HOSTPORT:GUESTPORT]... [--graphics] [--recovery]
 ///
 /// - DIR holds config.json, disk.img, nvram.bin and any backend files (firmware/).
 /// - The program boots the VM, then listens on SOCKET and serves one command
 ///   line per connection: STATUS -> "running"; STOP -> "OK", clean shutdown;
+///   PORTS -> "OK" and the published ports as IP:HOSTPORT:GUESTPORT, with the host ports taken for 0;
 ///   KILL -> "OK", power off; PAUSE / RESUME -> "OK" or "ERR msg";
 ///   AGENT -> "OK" then the connection is a byte pipe to uvm-agent in the guest.
+/// - Each --share is a virtio-fs device named TAG; uvm mounts it through the agent (mountPoint).
 /// - It exits when the VM stops: 0 after a clean stop, 75 when the host's VM
 ///   limit is reached, anything else on error (message on stderr).
+/// - Optionally, `<program> features` prints the BackendFeature names it
+///   supports, separated by spaces, and exits 0.
 public final class ExternalBackend: VMBackend {
     public let name: String
     public let program: URL
@@ -64,12 +110,52 @@ public final class ExternalBackend: VMBackend {
     public let extraArguments: [String]
     /// Overrides the default check (that the program exists).
     public var availability: (() -> String?)?
+    private let defaultFeatures: Set<BackendFeature>
+    private var probedFeatures: Set<BackendFeature>?
+    /// Narrows `features` for one image.
+    public var imageFeatures: ((VMConfig, Set<BackendFeature>) -> Set<BackendFeature>)?
+    public var imageMountPoint: ((VMConfig, Share) -> String?)?
 
-    public init(name: String, program: URL, architectures: [String], extraArguments: [String] = []) {
+    public func mountPoint(for share: Share, config: VMConfig) -> String? {
+        imageMountPoint.map { $0(config, share) } ?? share.guestPath
+    }
+
+    public func features(for config: VMConfig) -> Set<BackendFeature> {
+        imageFeatures.map { $0(config, features) } ?? features
+    }
+
+    public init(name: String, program: URL, architectures: [String], extraArguments: [String] = [],
+                features: Set<BackendFeature> = Set(BackendFeature.allCases).subtracting([.ports])) {
         self.name = name
         self.program = program
         self.architectures = architectures
         self.extraArguments = extraArguments
+        self.defaultFeatures = features
+    }
+
+    /// What `<program> features` reports, or the default given at init when it doesn't answer.
+    public var features: Set<BackendFeature> {
+        if let probedFeatures { return probedFeatures }
+        var found = defaultFeatures
+        if extraArguments.isEmpty, FileManager.default.isExecutableFile(atPath: program.path) {
+            let p = Process()
+            p.executableURL = program
+            p.arguments = ["features"]
+            let out = Pipe()
+            p.standardOutput = out
+            p.standardError = FileHandle.nullDevice
+            p.standardInput = FileHandle.nullDevice
+            if (try? p.run()) != nil {
+                let data = out.fileHandleForReading.readDataToEndOfFile()
+                p.waitUntilExit()
+                if p.terminationStatus == 0 {
+                    found = Set(String(decoding: data, as: UTF8.self).split(whereSeparator: { $0 == " " || $0 == "\n" })
+                        .compactMap { BackendFeature(rawValue: String($0)) })
+                }
+            }
+        }
+        probedFeatures = found
+        return found
     }
 
     public func unavailableReason() -> String? {
@@ -80,6 +166,7 @@ public final class ExternalBackend: VMBackend {
     public func launch(bundle: VMBundle, config: VMConfig, options: LaunchOptions) async throws -> VMHandle {
         var args = extraArguments + ["run", "--bundle", bundle.url.path, "--control", options.controlPath]
         for s in options.shares { args += ["--share", "\(s.tag)=\(s.hostPath)\(s.readOnly ? ":ro" : "")"] }
+        for p in options.ports { args += ["--publish", p.description] }
         if options.graphics { args.append("--graphics") }
         if options.recovery { args.append("--recovery") }
         let p = Process()
@@ -191,8 +278,8 @@ public final class ExternalHandle: VMHandle {
                 try? AgentClient.exec(channel, request, io: .init(stdin: nil, stdout: { _ in }, stderr: { _ in }), stdinData: Data())
             }.value
         }
-        let paused = (try? ControlSocket.command(controlPath, "PAUSE")) == "OK"
-        defer { if paused { _ = try? ControlSocket.command(controlPath, "RESUME") } }
+        let paused = try? ControlSocket.command(controlPath, "PAUSE")
+        defer { if paused != nil { _ = try? ControlSocket.command(controlPath, "RESUME") } }
         guard let bundle = bundleDirectory else { throw UVMError("unknown bundle") }
         try VMBundle.copyFiles(from: bundle, to: directory)
     }
@@ -211,7 +298,7 @@ public enum Backends {
     /// External backends found on disk: uvm-backend-<name> next to uvm or in
     /// libexec/macos-uvm, plus uvm-vmm.
     public static func discoverExternal() -> [VMBackend] {
-        let exe = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath().deletingLastPathComponent()
+        let exe = Executable.url.deletingLastPathComponent()
         let dirs = [exe, exe.deletingLastPathComponent().appendingPathComponent("libexec/macos-uvm"),
                     URL(fileURLWithPath: "/usr/local/libexec/macos-uvm")]
         var found: [VMBackend] = []
@@ -225,16 +312,34 @@ public enum Backends {
                 else { continue }
                 guard !seen.contains(name) else { continue }
                 seen.insert(name)
-                found.append(ExternalBackend(name: name, program: dir.appendingPathComponent(file),
-                                             architectures: [Arch.arm64, Arch.amd64]))
+                let program = dir.appendingPathComponent(file)
+                if name == "vmm" {
+                    // uvm-vmm runs Intel guests on Hypervisor.framework, so only on Intel Macs.
+                    let vmm = ExternalBackend(name: name, program: program, architectures: [Arch.amd64], features: [])
+                    vmm.availability = {
+                        if Arch.host != Arch.amd64 { return "runs on Intel Macs only" }
+                        return FileManager.default.isExecutableFile(atPath: program.path) ? nil : "\(program.path) is not installed"
+                    }
+                    found.append(vmm)
+                } else {
+                    found.append(ExternalBackend(name: name, program: program, architectures: [Arch.arm64, Arch.amd64]))
+                }
             }
         }
         return found
     }
 
+    /// Registered backends, then the ones found on disk; uvm-vmm comes right after vz
+    /// because it is the fastest way to run Intel guests.
     public static func all() -> [VMBackend] {
         var list = registry
-        for b in discoverExternal() where !list.contains(where: { $0.name == b.name }) { list.append(b) }
+        for b in discoverExternal() where !list.contains(where: { $0.name == b.name }) {
+            if b.name == "vmm" {
+                list.insert(b, at: list.firstIndex(where: { $0.name == "vz" }).map { $0 + 1 } ?? 0)
+            } else {
+                list.append(b)
+            }
+        }
         return list
     }
 

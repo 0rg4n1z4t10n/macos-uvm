@@ -6,18 +6,24 @@ import Yams
 /// ```yaml
 /// apiVersion: uvm/v1alpha1   # optional
 /// kind: Image                # optional
-/// from: ipsw:latest          # or ipsw:<url|path>, disk:<bundle dir>, or an image reference
+/// from: ipsw:latest          # or ipsw:<url|path>, disk:<bundle dir>, recovery[:<macOS version>][@sha256:<hex>], host[:full|:small], or an image reference
 /// cpus: 4
 /// memory: 8GiB
 /// disk: 80GiB
 /// display: 1920x1200
 /// user: { name: admin, password: admin, autologin: true }
 /// sip: disabled              # turn System Integrity Protection off (via recoveryOS)
+/// code-signing-checks: true # recovery base on Intel: the kernel checks code signatures as on a Mac (off by default)
+/// boot-args: [debug=0x100]   # recovery or host base: kernel boot arguments added at every start (uvm run --boot-arg adds more)
+/// services: [runner]         # recovery base: layers of Apple's services by recipe (vmm/recovery/services), made on each Mac, never pushed
+/// layer: { name: tools, writable: true }  # recovery base: the layer; writable gives each VM its own clone, read-write
 /// recovery:                  # optional keystroke script for that, replaces the built-in ones
 ///   - wait 45
 ///   - key cmd+shift+t
 ///   - type csrutil disable
 /// env: { CI: "true" }
+/// ports: ["8080:80"]         # what `uvm run` publishes and shares on this Mac without being asked, written as for
+/// volumes: [".:/src:ro"]     # its -p and -v; relative to this file, and not part of what is pushed
 /// labels: { org.opencontainers.image.source: https://github.com/... }
 /// provision:
 ///   - run: softwareupdate --install-rosetta --agree-to-license
@@ -39,6 +45,11 @@ public struct BuildManifest: Equatable, Sendable {
         case image(ImageReference)
         /// A directory with config.json, disk.img and nvram.bin made elsewhere.
         case bundle(String)
+        /// macOS recovery (Intel), fetched by this Mac from Apple; `disk` sizes the data disk,
+        /// the only disk that is kept and pushed.
+        case recovery(version: String?, sha256: String?)
+        /// This Mac's own macOS (Intel): "full", all of its system volume, or "small", the command line tools.
+        case host(selection: String)
     }
 
     public struct User: Equatable, Sendable {
@@ -68,13 +79,77 @@ public struct BuildManifest: Equatable, Sendable {
     public var user: User
     public var env: [String: String]
     public var labels: [String: String]
+    public var run = RunDefaults()
     public var steps: [Step]
     /// nil leaves SIP as the base has it; false turns it off.
     public var sipEnabled: Bool?
+    /// Recovery base on Intel: true keeps the stock kernel's security checks, which the fast start turns off.
+    public var secure = false
+    /// Recovery base on Intel: the kernel checks code signatures as on a Mac; they are off by default for speed.
+    public var codeSigningChecks = false
     /// Custom recoveryOS keystroke script ("wait N", "key COMBO", "type TEXT").
     public var recoveryScript: [String]?
     /// Directory relative paths are resolved against.
     public var baseDirectory: URL
+    /// The disk a recovery-based build writes, and what it adds to the guest (uvm-layer.json, vmm/guest/README.md).
+    public var layer = Layer()
+    /// Recovery base: recipes of Apple's services whose layer each Mac makes for itself (ServiceLayers).
+    public var services: [String] = []
+    /// Recovery or host base: kernel boot arguments added at every start.
+    public var bootArguments: [String] = []
+
+    public struct Layer: Equatable, Sendable {
+        public var name = "uvmdata"
+        public var path: [String] = []
+        public var services: [String] = []
+        public var order: Int?
+        /// Each VM gets its own clone of the layer, attached read-write and thrown away with it.
+        public var writable = false
+
+        public init() {}
+
+        /// The layer's uvm-layer.json, or nil when it adds nothing.
+        public var descriptor: Data? {
+            guard !path.isEmpty || !services.isEmpty || order != nil else { return nil }
+            var object: [String: Any] = [:]
+            if let order { object["order"] = order }
+            if !path.isEmpty { object["path"] = path }
+            if !services.isEmpty { object["services"] = services }
+            return try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])
+        }
+
+        static func parse(_ node: Any) throws -> Layer {
+            guard let map = node as? [String: Any] else { throw UVMError.usage("layer must be a mapping") }
+            if let unknown = map.keys.first(where: { !["name", "path", "services", "order", "writable"].contains($0) }) {
+                throw UVMError.usage("unknown key layer.\(unknown)")
+            }
+            var layer = Layer()
+            if let name = map["name"] {
+                layer.name = "\(name)"
+                guard !layer.name.isEmpty, layer.name.count <= 27,
+                      layer.name.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" || $0 == ".") }),
+                      !layer.name.hasPrefix(".")
+                else { throw UVMError.usage("layer.name is a volume name: up to 27 letters, digits, '-', '_' or '.'") }
+                guard layer.name != ServiceLayers.volumeName else { throw UVMError.usage("layer.name \(layer.name) is the volume of Apple's services") }
+            }
+            func paths(_ key: String) throws -> [String] {
+                guard let value = map[key] else { return [] }
+                let list = (value as? [Any])?.map { "\($0)" } ?? ["\(value)"]
+                for p in list where p.isEmpty || p.hasPrefix("/") || p.contains(":") || p.split(separator: "/").contains("..") {
+                    throw UVMError.usage("layer.\(key): '\(p)' must be a path inside the layer (no leading /, no .., no :)")
+                }
+                return list
+            }
+            layer.path = try paths("path")
+            layer.services = try paths("services")
+            if let order = map["order"] {
+                guard let n = Int("\(order)"), (0...999).contains(n) else { throw UVMError.usage("layer.order is 0 to 999") }
+                layer.order = n
+            }
+            if let writable = map["writable"] { layer.writable = try BuildManifest.bool(writable, "layer.writable") }
+            return layer
+        }
+    }
 
     public static let defaultFileNames = ["uvm.yaml", "uvm.yml", "Uvmfile"]
 
@@ -107,7 +182,11 @@ public struct BuildManifest: Equatable, Sendable {
             throw UVMError.usage("manifest must be a YAML mapping")
         }
         let known: Set<String> = ["apiVersion", "kind", "from", "cpus", "memory", "disk", "display", "user",
-                                  "env", "labels", "provision", "metadata", "sip", "recovery"]
+                                  "env", "labels", "provision", "metadata", "sip", "recovery", "layer", "code-signing-checks", "ports", "volumes", "services", "boot-args"]
+        let from = root["from"].map { "\($0)" } ?? ""
+        if from == "host" || from.hasPrefix("host:"), root["services"] != nil || (root["layer"] as? [String: Any])?["services"] != nil {
+            throw UVMError.usage("services: doesn't work with from: host yet, because macOS's launchd can't take over in such a VM; use from: recovery")
+        }
         if let unknown = root.keys.first(where: { !known.contains($0) }) {
             throw UVMError.usage("unknown manifest key '\(unknown)'")
         }
@@ -129,6 +208,24 @@ public struct BuildManifest: Equatable, Sendable {
             source = .ipsw(value == "latest" || value.isEmpty ? nil : value, sha256: sha)
         } else if fromText.hasPrefix("disk:") {
             source = .bundle(String(fromText.dropFirst(5)))
+        } else if fromText == "recovery" || fromText.hasPrefix("recovery:") || fromText.hasPrefix("recovery@") {
+            var rest = Substring(fromText.dropFirst("recovery".count))
+            var sha: String?
+            if let at = rest.range(of: "@sha256:") {
+                sha = rest[at.upperBound...].lowercased()
+                rest = rest[..<at.lowerBound]
+                guard sha!.count == 64, sha!.allSatisfy({ $0.isHexDigit }) else {
+                    throw UVMError.usage("recovery@sha256: needs 64 hex digits")
+                }
+            }
+            let version = rest.hasPrefix(":") ? String(rest.dropFirst()) : nil
+            source = .recovery(version: version?.isEmpty == true ? nil : version, sha256: sha)
+        } else if fromText == "host" || fromText.hasPrefix("host:") {
+            let selection = fromText == "host" ? "full" : String(fromText.dropFirst("host:".count))
+            guard ["full", "small"].contains(selection) else {
+                throw UVMError.usage("from: host takes full (all of this Mac's macOS) or small (its command line tools)")
+            }
+            source = .host(selection: selection)
         } else {
             source = .image(try ImageReference(parsing: fromText))
         }
@@ -159,12 +256,40 @@ public struct BuildManifest: Equatable, Sendable {
                 throw UVMError.usage("sip: enabled is the default for new installs; only `sip: disabled` is supported")
             }
         }
+        if let checks = root["code-signing-checks"] { manifest.codeSigningChecks = try bool(checks, "code-signing-checks") }
         if let recovery = root["recovery"] {
             guard let list = recovery as? [Any] else { throw UVMError.usage("recovery must be a list of steps") }
             manifest.recoveryScript = list.map { "\($0)" }
         }
+        if let layer = root["layer"] {
+            switch source {
+            case .recovery, .host: break
+            default: throw UVMError.usage("layer: is for images built from recovery or host")
+            }
+            manifest.layer = try Layer.parse(layer)
+        }
+        if let args = root["boot-args"] {
+            switch source {
+            case .recovery, .host: break
+            default: throw UVMError.usage("boot-args: is for images built from recovery or host")
+            }
+            if let list = args as? [Any] { manifest.bootArguments = list.map { "\($0)" } }
+            else { manifest.bootArguments = "\(args)".split(whereSeparator: \.isWhitespace).map(String.init) }
+            try DirectBoot.validateBootArguments(manifest.bootArguments)
+        }
+        if let services = root["services"] {
+            guard case .recovery = source else { throw UVMError.usage("services: is for images built from recovery") }
+            guard let list = services as? [Any] else { throw UVMError.usage("services must be a list of recipe names") }
+            manifest.services = list.map { "\($0)" }
+            try ServiceLayers.validate(names: manifest.services)
+        }
         manifest.env = try stringMap(root["env"], "env")
         manifest.labels = try stringMap(root["labels"], "labels")
+        manifest.run.ports = try strings(text, "ports").flatMap(PublishedPort.parse)
+        manifest.run.shares = try strings(text, "volumes").map { try Share.parse($0, relativeTo: baseDirectory) }
+        if !manifest.run.shares.isEmpty, case .recovery = source {
+            throw UVMError.usage("volumes: isn't available yet for images on the macOS recovery base; copy files in with a copy: step or `uvm cp`")
+        }
 
         if let provision = root["provision"] {
             guard let list = provision as? [Any] else { throw UVMError.usage("provision must be a list") }
@@ -232,6 +357,15 @@ public struct BuildManifest: Equatable, Sendable {
         }
     }
 
+    /// A list as it was written: YAML would read 2222:22 as a number in base 60.
+    private static func strings(_ yaml: String, _ key: String) throws -> [String] {
+        guard let node = try Yams.compose(yaml: yaml)?.mapping?[Node(key)] else { return [] }
+        guard let list = node.sequence?.map(\.scalar?.string), !list.contains(nil) else {
+            throw UVMError.usage("\(key) must be a list of strings")
+        }
+        return list.compactMap { $0 }
+    }
+
     private static func stringMap(_ value: Any?, _ name: String) throws -> [String: String] {
         guard let value else { return [:] }
         guard let map = value as? [String: Any] else { throw UVMError.usage("\(name) must be a mapping") }
@@ -242,5 +376,36 @@ public struct BuildManifest: Equatable, Sendable {
         if path.hasPrefix("/") { return URL(fileURLWithPath: path) }
         if path.hasPrefix("~") { return URL(fileURLWithPath: (path as NSString).expandingTildeInPath) }
         return baseDirectory.appendingPathComponent(path).standardizedFileURL
+    }
+}
+
+extension BuildManifest {
+    public var layerSize: UInt64 { disk ?? 2 * 1024 * 1024 * 1024 }
+
+    /// The config a recovery-based build starts its VM with: the layer is written in place.
+    public func recoveryBuildConfig(base: BaseImage) -> VMConfig {
+        var config = VMConfig(cpuCount: cpus ?? 4, memorySize: memory ?? 4 * 1024 * 1024 * 1024,
+                              diskSize: 0, display: display ?? VMConfig.Display(width: 1280, height: 800, pixelsPerInch: 72),
+                              defaultUser: "root", agent: true)
+        config.arch = Arch.amd64
+        config.base = base
+        if codeSigningChecks { config.codeSigningChecks = true }
+        config.osVersion = base.osVersion
+        config.osBuild = base.osBuild
+        config.disks = [DiskSpec(name: layer.name, size: layerSize)]
+        if !services.isEmpty { config.services = services }
+        if !bootArguments.isEmpty { config.bootArguments = bootArguments }
+        config.labels = labels
+        config.created = nil
+        return config
+    }
+
+    /// The image's disks once built: read-only, or the writable layer as each VM's own clone.
+    public func recoveryImageDisks(_ disks: [DiskSpec]) -> [DiskSpec] {
+        disks.map { disk in
+            layer.writable && disk.name == layer.name
+                ? DiskSpec(name: disk.name, size: disk.size, readOnly: false, ephemeral: true)
+                : DiskSpec(name: disk.name, size: disk.size, readOnly: true)
+        }
     }
 }

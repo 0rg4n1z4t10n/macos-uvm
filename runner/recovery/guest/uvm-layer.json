@@ -1,0 +1,1 @@
+{"path": ["tools/bin", "git/bin"], "services": ["jobs.d/com.github.uvm.runner-job.plist"]}

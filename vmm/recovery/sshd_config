@@ -1,0 +1,11 @@
+HostKey /usr/local/uvm/ssh_host_ed25519_key
+AuthorizedKeysFile /usr/local/uvm/authorized_keys
+PermitRootLogin yes
+StrictModes no
+UsePAM no
+UseDNS no
+PidFile none
+MaxStartups 100
+MaxSessions 100
+Subsystem sftp internal-sftp
+PerSourcePenalties no

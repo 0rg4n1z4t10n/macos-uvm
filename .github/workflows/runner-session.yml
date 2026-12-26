@@ -1,0 +1,66 @@
+name: Runner image session
+
+# One Intel Mac, started by a push that changes runner/recovery/ci/session-request (or by hand): builds and installs the
+# PKG of this commit, then scripts/test-runner-image.sh builds examples/runner-recovery and checks what uvm-runner relies
+# on; with push=1 in the request, through a private test package on GHCR.
+on:
+  push:
+    branches: [claude/uvm-runners-nnsngh]
+    paths: [runner/recovery/ci/session-request]
+  workflow_dispatch:
+
+concurrency:
+  group: runner-session-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
+
+jobs:
+  firmware:
+    uses: ./.github/workflows/firmware.yml
+
+  session:
+    name: Runner image on the installed PKG (macos-15-intel)
+    needs: firmware
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - uses: actions/download-artifact@v4
+        with:
+          name: bhyve-firmware
+          path: fw
+      - name: Fetch OSX-KVM (OpenCore)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
+          echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
+      - name: Build and install the PKG
+        run: |
+          UVM_REQUIRE_VMM=1 FW_DIR=$PWD/fw scripts/package.sh
+          sudo installer -pkg dist/*.pkg -target /
+      - name: The runner image
+        timeout-minutes: 40
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REF: ghcr.io/${{ github.repository_owner }}/uvm-test-runner:ci-${{ github.run_id }}
+        run: |
+          PUSH=$(sed -n 's/^push=//p' runner/recovery/ci/session-request); export PUSH=${PUSH:-0}
+          scripts/test-runner-image.sh 2>&1 | tee runner-image.txt; exit "${PIPESTATUS[0]}"
+      - if: always()
+        run: '{ echo "### Runner image"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO" runner-image.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-image-log
+          path: runner-image.txt

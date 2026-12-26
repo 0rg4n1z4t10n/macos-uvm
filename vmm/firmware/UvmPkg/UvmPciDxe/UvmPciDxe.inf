@@ -1,0 +1,46 @@
+## @file
+# PCI root bridge and device protocols for a bus 0 that the VMM has already set up.
+#
+# SPDX-License-Identifier: Apache-2.0
+##
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = UvmPciDxe
+  FILE_GUID      = 9c8d5b03-5a5f-4a0b-8d7c-6a3f0d1f2c03
+  MODULE_TYPE    = DXE_DRIVER
+  VERSION_STRING = 1.0
+  ENTRY_POINT    = UvmPciEntry
+
+[Sources]
+  UvmPciDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  UvmPkg/UvmPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  DevicePathLib
+  HobLib
+  IoLib
+  MemoryAllocationLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiDevicePathProtocolGuid
+  gEfiPciIoProtocolGuid
+  gEfiPciRootBridgeIoProtocolGuid
+
+[Guids]
+  gUvmPlatformHobGuid
+
+[Pcd]
+
+
+[Depex]
+  TRUE
