@@ -1,1 +1,1 @@
-{"command": "compat/arm64/run.sh out", "for": "all images and updates, with the loader patches"}
+{"command": "compat/arm64/build-check.sh", "for": "the patched boot test: its tests and the app, on Linux"}

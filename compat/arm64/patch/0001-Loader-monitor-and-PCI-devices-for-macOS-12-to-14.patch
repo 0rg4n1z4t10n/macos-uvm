@@ -1,0 +1,660 @@
+From 2f2946824f507d920c70eec7f4d3fe0dd179fc45 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 23:03:17 +0000
+Subject: [PATCH] Loader, monitor and PCI devices for macOS 12 to 14
+
+What these kernels have otherwise than 27, found in the public source and in the parts of Apple's images:
+
+- 12 and 13: the kernel's arguments have 608 bytes and not 1024, so the memory's whole size lies 416 bytes earlier.
+- 12 and 13: no message interrupts. The tree has no frame for them. Each PCI device gets the line that interrupt-base and its slot name, up until the driver has read the interrupt register.
+- 12 and 13: the clock's node is called rtc.
+- 12.0 to 12.2: the settings store in its old form, CHRP. The V3 form came with 12.3.
+- 12 to 14: a processor without matrix instructions (SME), as every Mac had that ran them.
+
+The kernel's own version text decides about the first, the fourth and the fifth, and is kept in kernel-places.raw. The tree decides about the others.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .../linux/include/Hypervisor/Hypervisor.h     |  1 +
+ arm64-boot-test/pci/pci.c                     | 19 +++++-
+ arm64-boot-test/pci/pci.h                     |  4 ++
+ arm64-boot-test/pci/test/run.sh               |  3 +
+ arm64-boot-test/pci/test/test_devices.c       |  2 +-
+ arm64-boot-test/pci/test/test_pci.c           | 39 +++++++++++-
+ arm64-boot-test/pci/test/test_vsock.c         |  2 +-
+ arm64-boot-test/pci/test/testvm.c             | 26 +++++++-
+ arm64-boot-test/pci/test/testvm.h             |  5 +-
+ arm64-boot-test/src/image.m                   | 16 +++--
+ arm64-boot-test/src/loader.c                  | 61 ++++++++++++++++---
+ arm64-boot-test/src/loader.h                  |  5 ++
+ arm64-boot-test/src/vmm.c                     |  8 ++-
+ arm64-boot-test/test/test_loader.c            | 56 ++++++++++++++++-
+ 14 files changed, 219 insertions(+), 28 deletions(-)
+
+diff --git a/arm64-boot-test/linux/include/Hypervisor/Hypervisor.h b/arm64-boot-test/linux/include/Hypervisor/Hypervisor.h
+index 7daa8b33..a22db08a 100644
+--- a/arm64-boot-test/linux/include/Hypervisor/Hypervisor.h
++++ b/arm64-boot-test/linux/include/Hypervisor/Hypervisor.h
+@@ -33,6 +33,7 @@ typedef enum : uint16_t {
+     HV_SYS_REG_ELR_EL1 = 0xc201,
+     HV_SYS_REG_ESR_EL1 = 0xc290,
+     HV_SYS_REG_FAR_EL1 = 0xc300,
++    HV_SYS_REG_ID_AA64PFR1_EL1 = 0xc021,
+     HV_SYS_REG_MPIDR_EL1 = 0xc005,
+     HV_SYS_REG_SCTLR_EL1 = 0xc080,
+     HV_SYS_REG_SPSR_EL1 = 0xc200,
+diff --git a/arm64-boot-test/pci/pci.c b/arm64-boot-test/pci/pci.c
+index f0da7dda..effee666 100644
+--- a/arm64-boot-test/pci/pci.c
++++ b/arm64-boot-test/pci/pci.c
+@@ -17,6 +17,8 @@
+ #define BAR_PENDING 0x5000u
+ 
+ #define CMD_MEMORY 2
++#define CMD_NO_LINE 0x400
++#define STATUS_LINE 8
+ #define CMD_WRITABLE 0x0546
+ #define MSIX_ENABLE 0x8000
+ #define MSIX_MASK_ALL 0x4000
+@@ -35,7 +37,7 @@ struct function {
+     uint32_t pending;
+     unsigned cap_msi, cap_msix, cap_window;
+     uint32_t after; /* queues to interrupt for once the lock is free */
+-    bool msi_was_on, per_queue;
++    bool msi_was_on, per_queue, line_up;
+     uint8_t *link;
+ };
+ 
+@@ -139,6 +141,15 @@ static void deliver_pending(struct function *f, irq_list *l) {
+     }
+ }
+ 
++static void set_line(struct function *f) {
++    bool up = f->vs->vs_isr && !msix_on(f) && !msi_on(f);
++    if (!C.line) return;
++    f->pi.cfg[6] = (uint8_t)((f->pi.cfg[6] & ~STATUS_LINE) | (up ? STATUS_LINE : 0));
++    up = up && !(pci_get_cfgdata16(&f->pi, 4) & CMD_NO_LINE);
++    if (up != f->line_up) C.line(C.ctx, C.line_base + f->pi.pi_slot, up);
++    f->line_up = up;
++}
++
+ void vq_interrupt(struct virtio_softc *vs, struct vqueue_info *vq) {
+     struct function *f = of(vs->vs_pi);
+     irq_list l = {0};
+@@ -151,6 +162,7 @@ void vq_interrupt(struct virtio_softc *vs, struct vqueue_info *vq) {
+             f->pending |= 1u << vq->vq_msix_idx;
+             deliver_pending(f, &l);
+         }
++        set_line(f);
+     }
+     pthread_mutex_unlock(vs->vs_mtx);
+     send_all(&l);
+@@ -174,6 +186,7 @@ static void interrupts_changed(struct function *f, irq_list *l) {
+     }
+     f->msi_was_on = msi;
+     deliver_pending(f, l);
++    set_line(f);
+ }
+ 
+ /* BAR 0 */
+@@ -238,6 +251,7 @@ static void build_config(struct function *f, uint16_t type, uint32_t class, bool
+     pci_set_cfgdata16(&f->pi, 0x2e, (uint16_t)NUMBER("SUBDEVICE", 0x1100));
+     memcpy(f->pi.writable + 0x04, &(uint16_t){CMD_WRITABLE}, 2);
+     f->pi.writable[0x0c] = f->pi.writable[0x3c] = 0xff;
++    f->pi.cfg[0x3d] = C.line != NULL;
+     memcpy(f->pi.writable + 0x10, &(uint32_t){~(BAR_SIZE - 1)}, 4);
+ 
+     uint32_t at = 0x40;
+@@ -334,6 +348,7 @@ static uint64_t memory_access(uint64_t pa, unsigned size, bool write, uint64_t v
+         if (ours) {
+             if (write) trace(f, "BAR", SEEN_BAR + (unsigned)(at >> 12), at & 0xfff, size, write, v);
+             v = bar_access(f, (uint32_t)at, size, write, v, &l);
++            set_line(f);
+             if (!write) trace(f, "BAR", SEEN_BAR + (unsigned)(at >> 12), at & 0xfff, size, write, v);
+         }
+         uint32_t after = f->after;
+@@ -399,7 +414,7 @@ int pci_start(const pci_config *c, uint32_t guest_cid, const char *vsock_dir) {
+     char options[256];
+     struct sigaction pipe_action;
+     if (ndevices || !c->ram || !c->interrupt || strchr(vsock_dir, ',')) return -1;
+-    if (c->mem + c->mem_size > 1ull << 32 || c->mem_size < BAR_SIZE || c->msi_base_spi + c->msi_spis > 988) return -1;
++    if (c->mem + c->mem_size > 1ull << 32 || c->mem_size < BAR_SIZE || c->msi_base_spi + c->msi_spis > 988 || c->line_base + FUNCTIONS >= 1020) return -1;
+     if (snprintf(options, sizeof options, "guest_cid=%u,path=%s", guest_cid, vsock_dir) >= (int)sizeof options) return -1;
+     C = *c;
+     pci_log_level = (int)env("UVM_PCI_LOG", 0);
+diff --git a/arm64-boot-test/pci/pci.h b/arm64-boot-test/pci/pci.h
+index ab32f57f..a7c21927 100644
+--- a/arm64-boot-test/pci/pci.h
++++ b/arm64-boot-test/pci/pci.h
+@@ -8,6 +8,10 @@ typedef struct {
+     void *(*ram)(void *ctx, uint64_t pa, uint64_t len);   /* guest memory as a host pointer, NULL if outside */
+     void (*interrupt)(void *ctx, uint32_t intid);         /* raise one edge interrupt (INTID, that is SPI + 32) */
+     void *ctx;
++    /* For a guest without message interrupts, macOS 13 and older: each device gets an interrupt line of its own, line_base and the number of its slot, that stays up until the
++     * driver has read the device's interrupt register. Called with the device's lock held. No lines when line is NULL. */
++    void (*line)(void *ctx, uint32_t intid, bool up);
++    uint32_t line_base; /* an INTID */
+ } pci_config;
+ 
+ /*
+diff --git a/arm64-boot-test/pci/test/run.sh b/arm64-boot-test/pci/test/run.sh
+index 1d78891c..862d0e55 100755
+--- a/arm64-boot-test/pci/test/run.sh
++++ b/arm64-boot-test/pci/test/run.sh
+@@ -34,6 +34,9 @@ for variant in "$@"; do
+     run "$out/devices-$variant"
+     run UVM_PCI_MSIX=0 UVM_DISK_AT_ONCE=0 "$out/devices-$variant"
+     run "$out/pci-$variant"
++    run TEST_LINE=1 "$out/pci-$variant"
++    run TEST_LINE=1 "$out/devices-$variant"
++    run TEST_LINE=1 TEST_IRQ=line TEST_SCALE=$scale "$out/vsock-$variant"
+     run UVM_PCI_MSIX=0 UVM_PCI_BRIDGE=1 UVM_PCI_LOG=1 "$out/pci-$variant"
+     run UVM_PCI_MSI=0 "$out/pci-$variant"
+     run UVM_PCI_MSI=4 UVM_PCI_INDIRECT=1 "$out/pci-$variant"
+diff --git a/arm64-boot-test/pci/test/test_devices.c b/arm64-boot-test/pci/test/test_devices.c
+index 40fb2e18..d8e157b7 100644
+--- a/arm64-boot-test/pci/test/test_devices.c
++++ b/arm64-boot-test/pci/test/test_devices.c
+@@ -16,7 +16,7 @@ static void up(unsigned slot, unsigned device, uint64_t bar, int queues, uint32_
+     vm_slot = slot;
+     vm_device = device;
+     vm_enumerate(bar);
+-    vm_irq_mode(vm.cap_msix ? IRQ_MSIX : IRQ_MSI);
++    vm_irq_mode(getenv("TEST_LINE") ? IRQ_LINE : vm.cap_msix ? IRQ_MSIX : IRQ_MSI);
+     vio_negotiate(features);
+     for (int i = 0; i < queues; i++) gvq_setup(&q[i], i, 0);
+     vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 15);
+diff --git a/arm64-boot-test/pci/test/test_pci.c b/arm64-boot-test/pci/test/test_pci.c
+index 41992e39..cf69609a 100644
+--- a/arm64-boot-test/pci/test/test_pci.c
++++ b/arm64-boot-test/pci/test/test_pci.c
+@@ -433,6 +433,43 @@ test_msi(void)
+ 	cfg_write(flags, 2, 0);
+ }
+ 
++static void
++test_line(void)
++{
++	int flags = vm.cap_msix + PCI_MSIX_FLAGS, own = LINE_BASE + vm_slot;
++	unsigned long before;
++
++	if (getenv("TEST_LINE") == NULL)
++		return;
++	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 0);
++	vm_irq_mode(IRQ_LINE);
++	driver_up();
++	mmio_read(vm.isr, 1);
++	before = STAT(vm.by_intid[own]);
++	CHECK(!vm.lines[vm_slot - 1] && !(cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT));
++	provoke();
++	CHECK(vm.lines[vm_slot - 1] && STAT(vm.by_intid[own]) == before + 1 && cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT);
++	/* The driver may hold the line down. */
++	cfg_write(PCI_COMMAND, 2, PCI_COMMAND_MEMORY | PCI_COMMAND_MASTER | PCI_COMMAND_INTX_DISABLE);
++	CHECK(!vm.lines[vm_slot - 1] && cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT);
++	cfg_write(PCI_COMMAND, 2, PCI_COMMAND_MEMORY | PCI_COMMAND_MASTER);
++	CHECK(vm.lines[vm_slot - 1]);
++	CHECK(mmio_read(vm.isr, 1) == 1 && !vm.lines[vm_slot - 1] && mmio_read(vm.isr, 1) == 0);
++	/* Messages take the line's place. */
++	if (vm.cap_msix) {
++		provoke();
++		CHECK(vm.lines[vm_slot - 1]);
++		cfg_write(flags, 2, PCI_MSIX_FLAGS_ENABLE);
++		CHECK(!vm.lines[vm_slot - 1]);
++		provoke();
++		CHECK(!vm.lines[vm_slot - 1]);
++		cfg_write(flags, 2, 0);
++		CHECK(vm.lines[vm_slot - 1]);
++	}
++	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 0);
++	CHECK(!vm.lines[vm_slot - 1]);
++}
++
+ static void
+ test_exchange(void)
+ {
+@@ -607,7 +644,7 @@ test_rubbish_rings(void)
+ 
+ #define T(name) { #name, test_##name }
+ static const struct { const char *name; void (*run)(void); } tests[] = {
+-	T(bus), T(bar), T(registers), T(window), T(frame), T(msix), T(msi),
++	T(bus), T(bar), T(registers), T(window), T(frame), T(msix), T(msi), T(line),
+ 	T(exchange), T(garbage), T(rubbish_rings),
+ };
+ 
+diff --git a/arm64-boot-test/pci/test/test_vsock.c b/arm64-boot-test/pci/test/test_vsock.c
+index f50b58c5..5af1ba6c 100644
+--- a/arm64-boot-test/pci/test/test_vsock.c
++++ b/arm64-boot-test/pci/test/test_vsock.c
+@@ -957,7 +957,7 @@ main(int argc, char **argv)
+ 	CHECK(mkdtemp(dir) != NULL);
+ 	if (getenv("TEST_IRQ") != NULL)
+ 		guest_default.irq_mode = strcmp(getenv("TEST_IRQ"), "msi") == 0 ?
+-			IRQ_MSI : IRQ_MSIX;
++			IRQ_MSI : getenv("TEST_LINE") ? IRQ_LINE : IRQ_MSIX;
+ 	guest_default.indirect = getenv("UVM_PCI_INDIRECT") != NULL;
+ 	CHECK(vm_start(CID, dir) == 0);
+ 	vm_enumerate(MEM + 0x100000);
+diff --git a/arm64-boot-test/pci/test/testvm.c b/arm64-boot-test/pci/test/testvm.c
+index 92125dc3..80958268 100644
+--- a/arm64-boot-test/pci/test/testvm.c
++++ b/arm64-boot-test/pci/test/testvm.c
+@@ -97,6 +97,21 @@ interrupt(void *ctx, uint32_t intid)
+ 	pthread_mutex_unlock(&vm.irq_mtx);
+ }
+ 
++static void
++line(void *ctx, uint32_t intid, bool up)
++{
++	CHECK(ctx == &vm && intid > LINE_BASE && intid <= LINE_BASE + 16);
++	pthread_mutex_lock(&vm.irq_mtx);
++	CHECK(vm.lines[intid - 1 - LINE_BASE] != up);
++	vm.lines[intid - 1 - LINE_BASE] = up;
++	if (up)
++		STAT_ADD(vm.by_intid[intid], 1);
++	if (up && intid == LINE_BASE + vm_slot)
++		STAT_ADD(vm.irqs, 1);
++	pthread_cond_broadcast(&vm.irq_cond);
++	pthread_mutex_unlock(&vm.irq_mtx);
++}
++
+ void
+ vm_irq_mode(enum irq_mode mode)
+ {
+@@ -109,6 +124,10 @@ vm_irq_mode(enum irq_mode mode)
+ 		cfg_write(vm.cap_msix + PCI_MSIX_FLAGS, 2, 0);
+ 	if (vm.cap_msi)
+ 		cfg_write(vm.cap_msi + PCI_MSI_FLAGS, 2, 0);
++	if (mode == IRQ_LINE) {
++		CHECK(cfg_read(PCI_INTERRUPT_PIN, 1) == 1);
++		return;
++	}
+ 	if (mode == IRQ_MSI) {
+ 		int messages = (int)cfg_read(vm.cap_msi + PCI_MSI_FLAGS, 2) >> 1 & 7;
+ 
+@@ -138,7 +157,7 @@ vm_irq_wait(void)
+ 
+ 	for (;;) {
+ 		pthread_mutex_lock(&vm.irq_mtx);
+-		while (!vm.irq_edge && !vm.irq_stop)
++		while (!(vm.irq_mode == IRQ_LINE ? vm.lines[vm_slot - 1] : vm.irq_edge) && !vm.irq_stop)
+ 			pthread_cond_wait(&vm.irq_cond, &vm.irq_mtx);
+ 		stop = vm.irq_stop;
+ 		vm.irq_edge = false;
+@@ -170,7 +189,8 @@ vm_start(uint32_t cid, const char *dir)
+ 	pci_config c = { .ecam = ECAM, .ecam_size = 0x10000000, .mem = MEM,
+ 		.mem_size = MEM_SIZE, .msi_frame = FRAME,
+ 		.msi_base_spi = BASE_SPI, .msi_spis = SPIS, .ram = ram,
+-		.interrupt = interrupt, .ctx = &vm };
++		.interrupt = interrupt, .ctx = &vm,
++		.line = getenv("TEST_LINE") ? line : NULL, .line_base = LINE_BASE };
+ 
+ 	vm_init();
+ 	return (pci_start(&c, cid, dir));
+@@ -185,7 +205,7 @@ vm_enumerate(uint64_t bar)
+ 	CHECK(cfg_read(PCI_VENDOR_ID, 4) == (vm_device << 16 | 0x1af4));
+ 	CHECK(cfg_read(PCI_REVISION_ID, 1) >= 1);
+ 	CHECK((cfg_read(PCI_HEADER_TYPE, 1) & 0xff) == 0);
+-	CHECK(cfg_read(PCI_INTERRUPT_PIN, 1) == 0);
++	CHECK(cfg_read(PCI_INTERRUPT_PIN, 1) == (getenv("TEST_LINE") != NULL));
+ 	CHECK(cfg_read(PCI_SUBSYSTEM_ID, 2) >= 0x40);
+ 	CHECK(cfg_read(PCI_STATUS, 2) & PCI_STATUS_CAP_LIST);
+ 
+diff --git a/arm64-boot-test/pci/test/testvm.h b/arm64-boot-test/pci/test/testvm.h
+index eda7c0b5..2c0ed369 100644
+--- a/arm64-boot-test/pci/test/testvm.h
++++ b/arm64-boot-test/pci/test/testvm.h
+@@ -36,13 +36,14 @@ extern unsigned vm_slot, vm_device;
+ /* Offsets of a guest address from RAM_BASE index this. */
+ extern uint8_t *vm_ram;
+ 
+-enum irq_mode { IRQ_MSI, IRQ_MSIX };
++enum irq_mode { IRQ_MSI, IRQ_MSIX, IRQ_LINE };
++#define LINE_BASE 64
+ 
+ struct vm_dev {
+ 	enum irq_mode irq_mode;
+ 	pthread_mutex_t irq_mtx;
+ 	pthread_cond_t irq_cond;
+-	bool irq_edge, irq_stop;
++	bool irq_edge, irq_stop, lines[16];
+ 	unsigned long irqs, notifies;
+ 	unsigned long by_intid[1024];
+ 	uint8_t cap_msi, cap_msix, cap_window;
+diff --git a/arm64-boot-test/src/image.m b/arm64-boot-test/src/image.m
+index e3ed6cfb..fa67fac4 100644
+--- a/arm64-boot-test/src/image.m
++++ b/arm64-boot-test/src/image.m
+@@ -48,6 +48,8 @@ int prepare(NSString *program) {
+     return bad;
+ }
+ 
++#define KNOWN 9 /* how many numbers stand before the calls for keys in kernel-places.raw */
++
+ static int kernel_make(void);
+ int prepare_kernel(void) {
+     NSMutableArray *files = [@[own_file()] mutableCopy];
+@@ -66,14 +68,15 @@ static int kernel_make(void) {
+     boot_layout l;
+     uint8_t *ram = mmap(NULL, m.ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
+     if (ram == MAP_FAILED || boot_place(&m, &in, ram, &l)) return fprintf(stderr, "error: the kernel can't be prepared\n"), 1;
+-    uint32_t places[8 + MAX_SITES] = {l.sleep_va ? (uint32_t)(l.sleep_va - l.kc_va) : 0, l.sleep_ms, l.root_check_va ? (uint32_t)(l.root_check_va - l.kc_va) : 0,
++    uint32_t places[KNOWN + MAX_SITES] = {l.sleep_va ? (uint32_t)(l.sleep_va - l.kc_va) : 0, l.sleep_ms, l.root_check_va ? (uint32_t)(l.root_check_va - l.kc_va) : 0,
+                                       l.halt_va ? (uint32_t)(l.halt_va - l.kc_va) : 0, 0};
+     for (int i = 0; i < 3; i++) places[4 + i] = l.storage_va[i] ? (uint32_t)(l.storage_va[i] - l.kc_va) : 0;
++    places[8] = (uint32_t)l.darwin;
+     places[7] = l.variant_va ? (uint32_t)(l.variant_va - l.kc_va) : 0;
+-    for (int i = 0; i < l.nsites; i++) places[8 + i] = (uint32_t)(l.site_va[i] - l.kc_va);
++    for (int i = 0; i < l.nsites; i++) places[KNOWN + i] = (uint32_t)(l.site_va[i] - l.kc_va);
+     NSData *k = [NSData dataWithBytesNoCopy:ram + (l.kc_pa - m.ram_base) length:l.kc_size freeWhenDone:NO];
+     BOOL ok = [k writeToFile:in_cache(@"kernel-placed.raw") atomically:YES] &&
+-              [[NSData dataWithBytes:places length:(NSUInteger)(8 + l.nsites) * 4] writeToFile:in_cache(@"kernel-places.raw") atomically:YES];
++              [[NSData dataWithBytes:places length:(NSUInteger)(KNOWN + l.nsites) * 4] writeToFile:in_cache(@"kernel-places.raw") atomically:YES];
+     munmap(ram, m.ram_size);
+     return !ok;
+ }
+@@ -152,13 +155,14 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
+     else in.ramdisk = map_file(disk);
+     blob sites = map_kernel ? map_file(@"kernel-places.raw") : (blob){NULL, 0};
+     const uint32_t *places = (const uint32_t *)sites.data;
+-    if (map_kernel && sites.len < 32) return fprintf(stderr, "error: the prepared kernel is missing\n"), -1;
++    if (map_kernel && sites.len < KNOWN * 4) return fprintf(stderr, "error: the prepared kernel is missing\n"), -1;
+     if (map_kernel) {
+         in.sleep_at = places[0], in.sleep_ms = places[1], in.root_check_at = places[2], in.halt_at = places[3];
+         memcpy(in.storage_at, places + 4, sizeof in.storage_at);
+         in.variant_at = places[7];
+-        in.sites = places + 8;
+-        in.nsites = (int)(sites.len / 4) - 8;
++        in.darwin = (int)places[8];
++        in.sites = places + KNOWN;
++        in.nsites = (int)(sites.len / 4) - KNOWN;
+     }
+     if (!in.kernel.data || !in.devicetree.data || !in.trustcache.data || (!in.ramdisk.len && !g.base_disk)) {
+         fprintf(stderr, "run \"fetch\" first\n");
+diff --git a/arm64-boot-test/src/loader.c b/arm64-boot-test/src/loader.c
+index c557b9ce..7ab2ac2a 100644
+--- a/arm64-boot-test/src/loader.c
++++ b/arm64-boot-test/src/loader.c
+@@ -225,6 +225,15 @@ static void find_halt(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *o
+         }
+ }
+ 
++static int darwin_of(const uint8_t *k, size_t klen) {
++    static const char words[] = "Darwin Kernel Version ";
++    const char *at = memmem(k, klen, words, sizeof words - 1);
++    if (!at || (size_t)(at - (const char *)k) + sizeof words + 8 >= klen) return 0;
++    char *end;
++    long major = strtol(at + sizeof words - 1, &end, 10), minor = *end == '.' ? strtol(end + 1, NULL, 10) : 0;
++    return (int)(major * 100 + minor);
++}
++
+ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) {
+     const uint8_t *k = in->kernel.data;
+     size_t klen = in->kernel.len;
+@@ -280,6 +289,8 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
+ 
+     for (int i = 0; i < in->nsites && in->sites; i++) out->site_va[out->nsites++] = out->kc_va + in->sites[i];
+     if (in->sites) {
++        out->darwin = in->darwin;
++        out->old_nvram = out->darwin && out->darwin < 2104;
+         out->sleep_ms = in->sleep_ms;
+         out->sleep_va = in->sleep_at ? out->kc_va + in->sleep_at : 0;
+         out->root_check_va = in->root_check_at ? out->kc_va + in->root_check_at : 0;
+@@ -288,6 +299,8 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
+         for (int i = 0; i < 3; i++) out->storage_va[i] = in->storage_at[i] ? out->kc_va + in->storage_at[i] : 0;
+         return 0;
+     }
++    out->darwin = darwin_of(k, klen);
++    out->old_nvram = out->darwin && out->darwin < 2104;
+     find_root_check(k, klen, lo, out);
+     find_halt(k, klen, lo, out);
+     const uint8_t *mem = ram + kc_off;
+@@ -306,12 +319,37 @@ static void absent(dt_node *n, const char *name) {
+ 
+ #define NVRAM_BANK 0x10000u
+ 
+-/* An empty store in the V3 format; the kernel panics without one. */
+-static void set_nvram(dt_node *chosen) {
++static void nvram_part(uint8_t *at, uint8_t kind, const char *name, uint32_t len) {
++    uint32_t sum = kind;
++    at[0] = kind;
++    at[2] = (uint8_t)(len >> 4), at[3] = (uint8_t)(len >> 12);
++    strncpy((char *)at + 4, name, 12);
++    for (int i = 2; i < 16; i++) sum += at[i];
++    while (sum > 0xff) sum = (sum & 0xff) + (sum >> 8);
++    at[1] = (uint8_t)sum;
++}
++
++/* The store as CHRP had it, parts with a name each and a checksum over all: what macOS 12.0 to 12.2 read. They panic when the sum is wrong. */
++static void old_nvram(uint8_t *b) {
++    memset(b, 0, NVRAM_BANK);
++    nvram_part(b, 0x5a, "2nvram", 0x20);
++    b[20] = 1;
++    nvram_part(b + 0x20, 0x70, "2common", 0x8000);
++    nvram_part(b + 0x8020, 0x70, "2system", 0x4000);
++    nvram_part(b + 0xc020, 0x7f, "wwwwwwwwwwww", NVRAM_BANK - 0xc020);
++    uint32_t low = 1, high = 0;
++    for (size_t i = 20; i < NVRAM_BANK; i++) low = (low + b[i]) % 65521, high = (high + low) % 65521;
++    low |= high << 16;
++    memcpy(b + 16, &low, 4);
++}
++
++/* An empty store in the V3 format, known since macOS 12.3; the kernel panics without one. */
++static void set_nvram(dt_node *chosen, bool old) {
+     uint8_t *b = malloc(NVRAM_BANK);
+     memset(b, 0xff, NVRAM_BANK);
+     uint32_t head[6] = {0x4e565633, NVRAM_BANK, 1, 0x00015afe, 0x4000, 0xc000};
+     memcpy(b, head, sizeof head);
++    if (old) old_nvram(b);
+     dt_set(chosen, "nvram-proxy-data", b, NVRAM_BANK);
+     dt_set32(chosen, "nvram-bank-size", NVRAM_BANK);
+     dt_set32(chosen, "nvram-bank-count", 2);
+@@ -366,7 +404,7 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
+     dt_setstr(chosen, "osenvironment", "upgrade");
+     dt_set64(chosen, "unique-chip-id", in->machine_id ? in->machine_id : 0x7576u);
+ 
+-    set_nvram(chosen);
++    set_nvram(chosen, l->old_nvram);
+ 
+     dt_node *manifest = dt_ensure(root, "chosen/manifest-properties");
+     dt_set64(manifest, "ECID", in->machine_id ? in->machine_id : 0x7576u);
+@@ -427,9 +465,13 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
+         if (!window || window->len != 28) return -1;
+         uint64_t frames[6] = {greg[0], greg[1], greg[2], greg[3], m->msi_frame - soc, 0x10000};
+         uint64_t map[3] = {m->pci_mem, m->pci_mem - soc, m->pci_mem_size};
+-        dt_set(gic, "reg", frames, sizeof frames);
+-        dt_setrange(pcie, "reg", m->ecam - soc, m->ecam_size);
++        dt_prop *line = dt_get(pcie, "interrupt-base");
++        l->pci_lines = !dt_get(pcie, "msi-frame-index");
++        if (l->pci_lines && (!line || line->len < 4)) return -1;
++        if (l->pci_lines) l->pci_line_base = rd32(line->data);
++        else dt_set(gic, "reg", frames, sizeof frames);
+         memcpy(window->data + 4, map, sizeof map);
++        dt_setrange(pcie, "reg", m->ecam - soc, m->ecam_size);
+     }
+     static const char *never[] = {"avp-ctrr", "gfx", "iosurface-mapper"};
+     static const char *extra[] = {"avp-rtc", "pvpanic", "pl061-buttons"};
+@@ -437,7 +479,8 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
+     if (m->minimal_tree) {
+         if (!m->ecam) dt_remove_child(io, "pcie");
+         for (size_t i = 0; i < sizeof extra / sizeof *extra; i++) dt_remove_child(io, extra[i]);
+-        dt_setrange(dt_child(io, "pl031-rtc"), "reg", m->rtc - soc, 0x1000);
++        dt_node *clock = dt_child(io, "pl031-rtc") ? dt_child(io, "pl031-rtc") : dt_child(io, "rtc"); /* its name until macOS 13 */
++        if (clock) dt_setrange(clock, "reg", m->rtc - soc, 0x1000);
+     } else {
+         dt_remove_child(io, "pl031-rtc");
+     }
+@@ -506,8 +549,10 @@ int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layou
+     memcpy(ba + 32, &out->top_pa, 8);
+     memcpy(ba + 96, &dt_va, 8);
+     memcpy(ba + 104, &dt_len, 4);
+-    snprintf((char *)ba + 108, 1024, "%s%s", in->root_volume ? "" : "rd=md0 ", in->bootargs);
+-    memcpy(ba + 1144, &m->ram_size, 8);
++    /* The room for the command line grew with macOS 14, and the memory's whole size comes after it (boot_args in XNU's pexpert/arm64/boot.h). */
++    const int room = out->darwin && out->darwin < 2300 ? 608 : 1024;
++    if (snprintf((char *)ba + 108, (size_t)room, "%s%s", in->root_volume ? "" : "rd=md0 ", in->bootargs) >= room) FAIL("the kernel's arguments are too long");
++    memcpy(ba + 108 + room + 12, &m->ram_size, 8);
+     return 0;
+ }
+ 
+diff --git a/arm64-boot-test/src/loader.h b/arm64-boot-test/src/loader.h
+index 38d795e1..ef71f6c3 100644
+--- a/arm64-boot-test/src/loader.h
++++ b/arm64-boot-test/src/loader.h
+@@ -30,6 +30,7 @@ typedef struct {
+     const uint32_t *sites; /* offsets of the key calls, when the kernel is put in place by the caller */
+     int nsites;
+     uint32_t sleep_at, sleep_ms, root_check_at, halt_at, storage_at[3], variant_at; /* likewise, for the places below; 0 if there is none */
++    int darwin; /* likewise, the kernel's own version */
+     const char *root_volume; /* the UUID of the partition to start from; NULL starts the RAM disk */
+     bool key_storage; /* the tree promises a storage for the key store */
+     bool graphics; /* keep the graphics card and its surface mapper in the tree */
+@@ -45,6 +46,8 @@ typedef struct {
+     uint64_t load_start;
+     uint64_t aes_pa[2];
+     uint32_t aes_irq;
++    bool pci_lines; /* the guest knows no message interrupts (macOS 12 and 13): its tree says from which number on each PCI device has a line */
++    uint32_t pci_line_base;
+     struct { uint64_t pa, len; uint32_t irq; } graphics[2]; /* the card, the surface mapper */
+     int nsites;
+     uint64_t site_va[MAX_SITES];
+@@ -54,6 +57,8 @@ typedef struct {
+     uint64_t storage_va[3]; /* what loads and what saves the key store's data, and the kernel's sleep; 0 if one wasn't found */
+     uint64_t halt_va; /* the instruction after the kernel's last word at a shutdown, 0 if it wasn't found */
+     uint64_t variant_va; /* what launchd has told the kernel about the kind of system, 0 if it wasn't found */
++    int darwin; /* its version, 2104 for 21.4: 21 is macOS 12, 25 is 26; 0 if it doesn't say */
++    bool old_nvram;
+     int nkexts;
+     struct { char name[96]; uint64_t lo, hi; } kexts[MAX_KEXTS];
+     char kernel_uuid[40];
+diff --git a/arm64-boot-test/src/vmm.c b/arm64-boot-test/src/vmm.c
+index 28dbbf2a..8af6e442 100644
+--- a/arm64-boot-test/src/vmm.c
++++ b/arm64-boot-test/src/vmm.c
+@@ -468,6 +468,10 @@ static void *cpu_main(void *arg) {
+     hv_vcpu_config_t cfg = hv_vcpu_config_create();
+     HV_OK(hv_vcpu_create(&c->vcpu, &c->exit, cfg));
+     HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_MPIDR_EL1, 0x80000000ull | (unsigned)c->id));
++    /* No Mac with the matrix instructions (SME) ran a macOS before 15. Under emulation 14.6.1 panicked when it was given large ones, so an older kernel gets a processor without. */
++    uint64_t features;
++    if (L->darwin && L->darwin < 2400 && !hv_vcpu_get_sys_reg(c->vcpu, HV_SYS_REG_ID_AA64PFR1_EL1, &features))
++        HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_ID_AA64PFR1_EL1, features & ~(0xfull << 24)));
+     HV_OK(hv_vcpu_set_vtimer_offset(c->vcpu, clock_offset));
+     hv_ipa_t frame = 0;
+     HV_OK(hv_gic_get_redistributor_base(c->vcpu, &frame));
+@@ -544,6 +548,8 @@ static void pci_interrupt(void *ctx, uint32_t id) {
+     HV_OK(hv_gic_set_spi(id, false));
+ }
+ 
++static void pci_line(void *ctx, uint32_t id, bool up) { HV_OK(hv_gic_set_spi(id, up)); }
++
+ /* These two lines are listed as levels, but the framework only says that something happened. Marked as pending, it stays until it's taken. */
+ static void graphics_interrupt(void *ctx, uint32_t id) {
+     HV_OK(hv_gic_set_spi(id, true));
+@@ -626,7 +632,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
+     ended = dispatch_semaphore_create(0);
+     if (o->vsock_dir) {
+         pci_config pci = {.ecam = m->ecam, .ecam_size = m->ecam_size, .mem = m->pci_mem, .mem_size = m->pci_mem_size, .msi_frame = m->msi_frame,
+-                          .msi_base_spi = 0x80, .msi_spis = 128, .ram = pci_ram, .interrupt = pci_interrupt};
++                          .msi_base_spi = 0x80, .msi_spis = 128, .ram = pci_ram, .interrupt = pci_interrupt, .line = l->pci_lines ? pci_line : NULL, .line_base = l->pci_line_base};
+         if (o->commands) listener = ask_listen(o->vsock_dir, READY_PORT);
+         if ((o->commands && listener < 0) || pci_start(&pci, GUEST, o->vsock_dir) || (o->add_devices && o->add_devices())) {
+             printf("error: the devices can't be made in %s\n", o->vsock_dir);
+diff --git a/arm64-boot-test/test/test_loader.c b/arm64-boot-test/test/test_loader.c
+index 62f0c45e..68916e19 100644
+--- a/arm64-boot-test/test/test_loader.c
++++ b/arm64-boot-test/test/test_loader.c
+@@ -43,6 +43,7 @@ static blob make_kernel(void) {
+     /* __TEXT may run here. The text's address, a call, then the end; and a branch to a call for the panic. */
+     w32(b.data + 32 + 60, 5);
+     strcpy((char *)b.data + 0x5011, "CPU halted\n");
++    strcpy((char *)b.data + 0x5201, "Darwin Kernel Version 24.6.0: ");
+     strcpy((char *)b.data + 0x5101, "%s: rootvp not authenticated after mounting @%s");
+     w32(w32(w32(w32(b.data + 0x4400, 0xb0000000), 0x91004400), 0x94000100), 0x52800000);
+     w32(b.data + 0x4500, 0xb4000100);
+@@ -61,6 +62,9 @@ static blob make_tree(void) {
+     uint64_t ranges[3] = {0, 0, 0x100000000};
+     dt_set(dt_ensure(r, "arm-io"), "ranges", ranges, 24);
+     dt_ensure(r, "arm-io/gic");
++    uint8_t window[28] = {0};
++    dt_set(dt_ensure(r, "arm-io/pcie"), "ranges", window, 28);
++    dt_set32(dt_path(r, "arm-io/pcie"), "interrupt-base", 64);
+     dt_ensure(r, "arm-io/avp-ctrr");
+     dt_ensure(r, "arm-io/avp-sealed-registers");
+     dt_ensure(r, "arm-io/avp-rtc");
+@@ -111,8 +115,39 @@ int main(void) {
+     uint8_t *ba = P(l.bootargs_pa);
+     assert(rd(ba + 8) == l.virt_base && rd(ba + 16) == m.ram_base && rd(ba + 32) == l.top_pa);
+     assert(rd(ba + 96) - l.virt_base == l.dt_pa - m.ram_base && !strcmp((char *)ba + 108, "rd=md0 -v"));
+-
++    assert(l.darwin == 2406 && rd(ba + 1144) == m.ram_size && !rd(ba + 728));
++    memcpy(in.kernel.data + 0x5201 + 22, "22", 2);
++    memset(ba, 0xff, 0x4000);
++    assert(!boot_place(&m, &in, ram, &l) && l.darwin == 2206 && rd(ba + 728) == m.ram_size && !rd(ba + 720) && !rd(ba + 1144));
+     dt_node *t = dt_parse(P(l.dt_pa), l.dt_size);
++    assert(!memcmp(dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->data, "3VVN", 4));
++    memcpy(in.kernel.data + 0x5201 + 22, "21.3", 4);
++    assert(!boot_place(&m, &in, ram, &l) && l.darwin == 2103);
++    t = dt_parse(P(l.dt_pa), l.dt_size);
++    const uint8_t *store = dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->data;
++    static const char *const names[] = {"2nvram", "2common", "2system", "wwwwwwwwwwww"};
++    uint32_t at = 0, low = 1, high = 0, parts = 0;
++    for (; at < 0x10000; parts++) {
++        uint32_t sum = store[at], len = (store[at + 2] | store[at + 3] << 8) * 16u;
++        for (int i = 2; i < 16; i++) sum += store[at + i];
++        while (sum > 0xff) sum = (sum & 0xff) + (sum >> 8);
++        assert(parts < 4 && len >= 16 && sum == store[at + 1] && !strncmp((const char *)store + at + 4, names[parts], 12));
++        at += len;
++    }
++    assert(at == 0x10000 && parts == 4);
++    for (int i = 20; i < 0x10000; i++) low = (low + store[i]) % 65521, high = (high + low) % 65521;
++    assert((uint32_t)rd(store + 16) == (high << 16 | low));
++    memcpy(in.kernel.data + 0x5201 + 22, "22.6", 4);
++    static char many[700];
++    memset(many, 'a', sizeof many - 1);
++    in.bootargs = many;
++    assert(boot_place(&m, &in, ram, &l) && strstr(l.error, "too long"));
++    memcpy(in.kernel.data + 0x5201 + 22, "23", 2);
++    assert(!boot_place(&m, &in, ram, &l));
++    in.bootargs = "-v";
++    assert(!boot_place(&m, &in, ram, &l));
++
++    t = dt_parse(P(l.dt_pa), l.dt_size);
+     assert(t && dt_get(t, "serial-number")->len == 0x20 && dt_path(t, "cpus")->nkids == 1);
+     assert(dt_path(t, "product") && !dt_get(dt_path(t, "product"), "has-xart"));
+     assert(dt_get(dt_path(t, "chosen"), "random-seed")->len == 256 && !dt_path(t, "arm-io/avp-ctrr"));
+@@ -121,6 +156,21 @@ int main(void) {
+     dt_node *map = dt_path(t, "chosen/memory-map");
+     assert(rd(dt_get(map, "RAMDisk")->data) == l.ramdisk_pa && rd(dt_get(map, "AuxKC")->data) == ~0ull);
+     assert(rd(dt_get(dt_path(t, "arm-io/gic"), "reg")->data + 16) == m.gicr);
++    assert(dt_get(dt_path(t, "arm-io/gic"), "reg")->len == 32 && !l.pci_lines);
++    dt_node *old = dt_parse(in.devicetree.data, in.devicetree.len);
++    m.ecam = 0x40000000, m.ecam_size = 0x10000000, m.pci_mem = 0x50000000, m.pci_mem_size = 0x10000000, m.msi_frame = 0x1fff0000;
++    for (int with = 0; with < 2; with++) {
++        if (with) dt_set32(dt_path(old, "arm-io/pcie"), "msi-frame-index", 0);
++        blob again = {malloc(dt_size(old)), dt_size(old)}, before = in.devicetree;
++        dt_write(old, again.data);
++        in.devicetree = again;
++        assert(!boot_place(&m, &in, ram, &l));
++        t = dt_parse(P(l.dt_pa), l.dt_size);
++        assert(dt_get(dt_path(t, "arm-io/gic"), "reg")->len == (with ? 48 : 32) && l.pci_lines == !with && l.pci_line_base == (with ? 0 : 64));
++        assert(rd(dt_get(dt_path(t, "arm-io/pcie"), "ranges")->data + 4) == m.pci_mem);
++        in.devicetree = before;
++    }
++    m.ecam = 0;
+     in.root_volume = "0A66D747-9AB5-488D-9686-F763DBC23041";
+     in.ramdisk.len = 0;
+     memset(ram, 0, 64 << 20);
+@@ -130,8 +180,8 @@ int main(void) {
+     dt_prop *disk = dt_get(dt_path(t, "chosen/memory-map"), "RAMDisk");
+     assert(!disk || rd(disk->data) == ~0ull);
+     uint32_t site = 0x4200;
+-    in.sites = &site, in.nsites = 1, in.halt_at = 0x440c, in.sleep_at = 0x4600, in.sleep_ms = 10;
+-    assert(!boot_place(&m, &in, ram, &l) && l.halt_va == l.kc_va + 0x440c && !l.root_check_va && l.sleep_va == l.kc_va + 0x4600 && l.sleep_ms == 10 && l.nsites == 1);
++    in.sites = &site, in.nsites = 1, in.halt_at = 0x440c, in.sleep_at = 0x4600, in.sleep_ms = 10, in.darwin = 2206;
++    assert(!boot_place(&m, &in, ram, &l) && l.halt_va == l.kc_va + 0x440c && !l.root_check_va && l.sleep_va == l.kc_va + 0x4600 && l.sleep_ms == 10 && l.nsites == 1 && l.darwin == 2206);
+     for (size_t n = 0; n < in.devicetree.len; n += 7) dt_free(dt_parse(in.devicetree.data, n));
+     boot_layout late = {.virt_base = 0x1000, .storage_va = {0x1400, 0x1440, 0x1100}};
+     static uint8_t code[0x1000];
+-- 
+2.43.0
+
