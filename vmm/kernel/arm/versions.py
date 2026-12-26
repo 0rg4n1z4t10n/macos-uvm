@@ -14,13 +14,16 @@ import urllib.request
 from drivers import dicts, text_of
 from get_kernel import parts
 
-LIST = "https://api.ipsw.me/v4/device/VirtualMac2,1?type=ipsw"
+LISTS = ["https://api.ipsw.me/v4/device/%s?type=ipsw" % d for d in ("VirtualMac2,1", "MacBookAir10,1", "Mac17,2")]
 
 
 def images():
-    with urllib.request.urlopen(urllib.request.Request(LIST, headers={"User-Agent": "Mozilla/5.0"}), timeout=60) as r:
-        found = json.load(r)["firmwares"]
-    return sorted(((f["version"], f["buildid"], f["url"]) for f in found), key=lambda f: ([int(n) for n in f[0].split(".")], len(f[1]), f[1]))
+    found = {}
+    for url in LISTS:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=60) as r:
+            for f in json.load(r)["firmwares"]:
+                found.setdefault(f["buildid"], (f["version"], f["buildid"], f["url"]))
+    return sorted((f for f in found.values() if not f[0].startswith("11.")), key=lambda f: ([int(n) for n in f[0].split(".")], len(f[1]), f[1]))
 
 
 def descriptions(text):
@@ -55,7 +58,7 @@ def look(f):
             return f, "no kernel for a VM", None
         with tempfile.TemporaryDirectory() as d:
             paths = [os.path.join(d, n) for n in ("kernel", "tree", "list", "short")]
-            for path, data in zip(paths, got):
+            for path, data in zip(paths, got[:2]):
                 open(path, "wb").write(data)
             r = subprocess.run([sys.argv[1], *paths], capture_output=True, text=True, timeout=600)
             if r.returncode:
