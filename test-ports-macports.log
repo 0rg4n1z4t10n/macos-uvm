@@ -1,0 +1,7 @@
+PASS setup 2.00 s: 
+PASS version 1.00 s: Version: 2.12.7
+PASS sync 138.00 s: x xfce/xfwm4/files/patch-stacking4nonX11.diff
+PASS search 0.00 s: A lightweight and flexible command-line JSON processor
+PASS install 5.00 s: --->  No broken ports found.
+PASS jq 0.00 s: 2
+DONE 6 passed, 0 failed

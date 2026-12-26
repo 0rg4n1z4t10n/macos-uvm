@@ -1,0 +1,5 @@
+== 63
+cc: ziglang-0.17.1-py3-none-macosx_13_0_x86_64.whl checked
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c hfsclean.c
+base and disks after 175 s
+prepared after 175 s

@@ -1,0 +1,4 @@
+jobs/com.apple.MobileFileIntegrity.plist
+jobs/com.apple.trustd.plist
+jobs/com.apple.bsd.dirhelper.plist
+jobs/com.apple.securityd.plist

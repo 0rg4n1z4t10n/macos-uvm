@@ -1,0 +1,171 @@
+== 63
+cc: ziglang-0.17.1-py3-none-macosx_13_0_x86_64.whl checked
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c hfsclean.c
+base and disks after 650 s
+prepared after 650 s
+ROW plain          8.79 8.96 4.13 | guest: start 3.560307 process-1 2.514391 init 2.852299 mounted 3.563420 services 3.583056 data 3.629537 net 3.836 agent start 3.634474 listen 3.645106 now 3.649659
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kern.osproductversion: 15.8.3
+getaudit 0 session 100000
+[    4.705839]: IOTimeSyncClockManager::end waitQuiet
+[    4.705861]: IOTimeSyncClockManager::Using interface IOEthernetInterface en0 for identifier
+[    4.705868]: IOTimeSyncClockManager:: Generated random clockID a79f4c986c40000
+[    4.705873]: IOTimeSyncClockManager::delayedClockIDLookup registered service
+[    7.608569]: process_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashprocess_is_plugin_host: running binary "perl" in keys-off mode due to identity: com.apple.per
+ROW web            3.53 3.76 3.70 | guest: start 3.018784 process-1 2.140470 init 2.287286 mounted 3.022313 services 3.039324 data 3.088659 net 3.232 agent start 3.093517 listen 3.103656 now 3.111201
+kcboot: kext list 222462 bytes, was 4326396 (71 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+LAYER basics: 5 MB on disk
+LAYER basics: made in 4 s
+== basics 
+PASS gzip 1.00 s: 
+PASS tar-gz 0.00 s: t.txt
+PASS bzip2 0.00 s: 
+PASS tar-bz2 0.00 s: t.txt
+PASS xz 0.00 s: 
+PASS tar-xz 0.00 s: t.txt
+PASS zstd 0.00 s: t.txt                :  5.94%   (   204 KiB =>   12.1 KiB, t.txt.zst) 
+PASS tar-zst 0.00 s: t.txt
+PASS zip 1.00 s: 
+PASS make 0.00 s: made
+PASS rsync 0.00 s: 
+PASS base64 0.00 s: a b
+PASS diff 0.00 s: 
+PASS links 0.00 s: 
+PASS install 0.00 s: 
+PASS timeout 2.00 s: 124
+PASS du 0.00 s: 
+PASS sha256sum 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum-c 0.00 s: t.txt: OK
+PASS sudo 0.00 s: 0
+DONE 21 passed, 0 failed
+LAYER node: 236 MB on disk
+LAYER node: made in 35 s
+== node 
+PASS version 1.00 s: v26.15.1
+PASS javascript 0.00 s: 832040
+PASS sha256 1.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+PASS worker 0.00 s: 42
+PASS subprocess 0.00 s: hi
+PASS npm-version 2.00 s: 11.21.3
+PASS npm-install 3.00 s: added 2 packages in 2s
+PASS npm-test 1.00 s: odd
+PASS https 0.00 s: 200
+DONE 9 passed, 0 failed
+LAYER playwright: 902 MB on disk
+LAYER playwright: made in 108 s
+== playwright 
+FAIL chromium status 1
+  | Error: browserType.launch: Target page, context or browser has been closed
+  | Browser logs:
+  | 
+  | <launching> /Volumes/playwright/browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-x64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable
+  | <launched> pid=558
+  | [pid=558][err] [1226/054559.528994:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9
+  | [pid=558][err] [1226/054559.802901:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.
+  | [pid=558][err] [1226/054559.819187:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.
+  | [pid=558][err] [1226/054559.833668:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.558: unknown error code (141)
+  | Call log:
+  |   - <launching> /Volumes/playwright/browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-x64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --dis
+  | 
+FAIL firefox status 1
+  | Error: browserType.launch: Failed to launch the browser process.
+  | Browser logs:
+  | 
+  | <launching> /Volumes/playwright/browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /Volumes/uvmwork/tmp/playwright_firefoxdev_profile-UPh8iH -juggler-pipe -silent
+  | <launched> pid=575
+  | [pid=575][err] *** You are running in headless mode.
+  | [pid=575] <process did exit: exitCode=null, signal=SIGABRT>
+  | [pid=575] starting temporary directories cleanup
+  | Call log:
+  |   - <launching> /Volumes/playwright/browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /Volumes/uvmwork/tmp/playwright_firefoxdev_profile-UPh8iH -juggler-pipe -silent
+  |   - <launched> pid=575
+  |   - [pid=575][err] *** You are running in headless mode.
+  |   - [pid=575] <process did exit: exitCode=null, signal=SIGABRT>
+  |   - [pid=575] starting temporary directories cleanup
+  |   - [pid=575] <gracefully close start>
+  |   - [pid=575] <kill>
+  |   - [pid=575] <skipped force kill spawnedProcess.killed=false processClosed=true>
+  |   - [pid=575] finished temporary directories cleanup
+  |   - [pid=575] <gracefully close end>
+  | 
+  | 
+FAIL webkit status 1
+  | Error: browserType.launch: Target page, context or browser has been closed
+  | Browser logs:
+  | 
+  | <launching> /Volumes/playwright/browsers/webkit-2413/pw_run.sh --inspector-pipe --headless --no-startup-window
+  | <launched> pid=592
+  | [pid=592][err] /Volumes/playwright/browsers/webkit-2413/pw_run.sh: line 9:   599 Abort trap: 6           DYLD_FRAMEWORK_PATH="$DYLIB_PATH" DYLD_LIBRARY_PATH="$DYLIB_PATH" "$PLAYWRIGHT" "$@"
+  | Call log:
+  |   - <launching> /Volumes/playwright/browsers/webkit-2413/pw_run.sh --inspector-pipe --headless --no-startup-window
+  |   - <launched> pid=592
+  |   - [pid=592][err] /Volumes/playwright/browsers/webkit-2413/pw_run.sh: line 9:   599 Abort trap: 6           DYLD_FRAMEWORK_PATH="$DYLIB_PATH" DYLD_LIBRARY_PATH="$DYLIB_PATH" "$PLAYWRIGHT" "$@"
+  |   - [pid=592] <gracefully close start>
+  |   - [pid=592] <kill>
+  |   - [pid=592] <will force kill>
+  |   - [pid=592] exception while trying to kill process: Error: kill ESRCH
+  |   - [pid=592] <process did exit: exitCode=134, signal=null>
+  |   - [pid=592] starting temporary directories cleanup
+  |   - [pid=592] finished temporary directories cleanup
+  |   - [pid=592] <gracefully close end>
+  | 
+  | 
+DONE 0 passed, 3 failed
+ROW web2           4.15 4.63 4.51 | guest: start 2.777618 process-1 2.043484 init 2.221907 mounted 2.781619 services 2.801433 data 2.897391 net 3.129 agent start 2.902272 listen 2.915771 now 2.924916
+kcboot: kext list 222462 bytes, was 4326396 (131 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (8 ms)
+kcboot: 125 kexts left out (0 ms)
+abc v26.15.1
+ROW browsers       3.53 3.83 3.77 | guest: start 3.071764 process-1 2.455220 init 2.594195 mounted 3.075129 services 3.094530 data 3.141793 net 3.351 agent start 3.145975 listen 3.164349 now 3.169967
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+LAYER firefox: 542 MB on disk
+LAYER firefox: made in 75 s
+== firefox 
+PASS version 1.00 s: Mozilla Firefox 162.0.2
+FAIL screenshot status 2
+  | *** You are running in headless mode.
+  | bash: line 1:    58 Abort trap: 6           firefox --headless --no-remote --profile "$PWD/p" --window-size 400,300 --screenshot "$PWD/shot.png" "file://$PWD/page.html"
+  | bash: shot.png: No such file or directory
+  | bash: line 0: [: -gt: unary operator expected
+FAIL https status 2
+  | *** You are running in headless mode.
+  | bash: line 1:    74 Abort trap: 6           firefox --headless --no-remote --profile "$PWD/p" --screenshot "$PWD/web.png" https://example.com
+  | bash: web.png: No such file or directory
+  | bash: line 0: [: -gt: unary operator expected
+DONE 1 passed, 2 failed
+LAYER chrome: 772 MB on disk
+LAYER chrome: made in 83 s
+== chrome 
+PASS version 0.00 s: Google Chrome 159.0.8154.113 
+FAIL script status 1
+FAIL screenshot status 2
+  | bash: line 1:   135 Abort trap: 6           chrome --headless=new --no-sandbox --disable-gpu --no-first-run --user-data-dir=/Volumes/uvmwork/tmp/uvm-layer-test.vQFpok/p --window-size=400,300 --screenshot=/Volumes/uvmwork/tmp/uvm-layer-test.vQFpok/shot.png file:///Volumes/uvmwork/tmp/uvm-layer-test.v
+  | bash: shot.png: No such file or directory
+  | bash: line 0: [: -gt: unary operator expected
+FAIL https status 1
+DONE 1 passed, 3 failed
+browsers-chrome.log:FAIL script status 1
+browsers-chrome.log:FAIL screenshot status 2
+browsers-chrome.log:FAIL https status 1
+browsers-chrome.log:DONE 1 passed, 3 failed
+browsers-firefox.log:FAIL screenshot status 2
+browsers-firefox.log:FAIL https status 2
+browsers-firefox.log:DONE 1 passed, 2 failed
+web-basics.log:DONE 21 passed, 0 failed
+web-node.log:DONE 9 passed, 0 failed
+web-playwright.log:FAIL chromium status 1
+web-playwright.log:FAIL firefox status 1
+web-playwright.log:FAIL webkit status 1
+web-playwright.log:DONE 0 passed, 3 failed
+[exit 0 after 1055 s]

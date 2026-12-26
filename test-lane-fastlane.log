@@ -1,0 +1,65 @@
+PASS version 3.00 s: fastlane 2.243.0
+FAIL lanes status 1
+  | [06:06:21]: [33mGet started using a Gemfile for fastlane https://docs.fastlane.tools/getting-started/ios/setup/#use-a-gemfile[0m
+  | [06:06:21]: fastlane 2.243.0 (Ruby 3.4.13, gem)
+  | 
+  | [06:06:22]: [33mError accessing file, this might be due to fastlane's directory handling[0m
+  | [06:06:22]: [33mCheck out https://docs.fastlane.tools/advanced/#directory-behavior for more details[0m
+  | 
+  | /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/helper.rb:167:in 'Kernel#`': No such file or directory - xcode-select (Errno::ENOENT)
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/helper.rb:167:in 'FastlaneCore::Helper.xcode_path'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/helper.rb:180:in 'FastlaneCore::Helper.xcode_version'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/analytics/action_launch_context.rb:34:in 'FastlaneCore::ActionLaunchContext#build_tool_version'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/analytics/analytics_session.rb:38:in 'FastlaneCore::AnalyticsSession#action_launched'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/ui/fastlane_runner.rb:120:in 'Commander::Runner#run!'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/commander-6.0.0/lib/commander/delegates.rb:25:in 'Commander::Delegates#run!'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane/lib/fastlane/commands_generator.rb:372:in 'Fastlane::CommandsGenerator#run'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane/lib/fastlane/commands_generator.rb:43:in 'Fastlane::CommandsGenerator.start'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane/lib/fastlane/cli_tools_distributor.rb:144:in 'Fastlane::CLIToolsDistributor.take_off'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/bin/fastlane:25:in '<top (required)>'
+  | 	from /Volumes/fastlane/ruby/bin/fastlane:36:in 'Kernel#load'
+  | 	from /Volumes/fastlane/ruby/bin/fastlane:36:in '<main>'
+FAIL lane status 1
+  | [06:06:24]: [33mGet started using a Gemfile for fastlane https://docs.fastlane.tools/getting-started/ios/setup/#use-a-gemfile[0m
+  | [06:06:24]: fastlane 2.243.0 (Ruby 3.4.13, gem)
+  | 
+  | [06:06:25]: [33mError accessing file, this might be due to fastlane's directory handling[0m
+  | [06:06:25]: [33mCheck out https://docs.fastlane.tools/advanced/#directory-behavior for more details[0m
+  | 
+  | /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/helper.rb:167:in 'Kernel#`': No such file or directory - xcode-select (Errno::ENOENT)
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/helper.rb:167:in 'FastlaneCore::Helper.xcode_path'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/helper.rb:180:in 'FastlaneCore::Helper.xcode_version'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/analytics/action_launch_context.rb:34:in 'FastlaneCore::ActionLaunchContext#build_tool_version'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/analytics/analytics_session.rb:38:in 'FastlaneCore::AnalyticsSession#action_launched'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/ui/fastlane_runner.rb:120:in 'Commander::Runner#run!'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/commander-6.0.0/lib/commander/delegates.rb:25:in 'Commander::Delegates#run!'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane/lib/fastlane/commands_generator.rb:372:in 'Fastlane::CommandsGenerator#run'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane/lib/fastlane/commands_generator.rb:43:in 'Fastlane::CommandsGenerator.start'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane/lib/fastlane/cli_tools_distributor.rb:144:in 'Fastlane::CLIToolsDistributor.take_off'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/bin/fastlane:25:in '<top (required)>'
+  | 	from /Volumes/fastlane/ruby/bin/fastlane:36:in 'Kernel#load'
+  | 	from /Volumes/fastlane/ruby/bin/fastlane:36:in '<main>'
+FAIL result status 1
+  | cat: /Volumes/uvmwork/tmp/uvm-layer-test.2xcf01/sum: No such file or directory
+  | 
+FAIL action status 1
+  | [06:06:27]: [33mGet started using a Gemfile for fastlane https://docs.fastlane.tools/getting-started/ios/setup/#use-a-gemfile[0m
+  | [06:06:27]: fastlane 2.243.0 (Ruby 3.4.13, gem)
+  | 
+  | [06:06:28]: [33mError accessing file, this might be due to fastlane's directory handling[0m
+  | [06:06:28]: [33mCheck out https://docs.fastlane.tools/advanced/#directory-behavior for more details[0m
+  | 
+  | /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/helper.rb:167:in 'Kernel#`': No such file or directory - xcode-select (Errno::ENOENT)
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/helper.rb:167:in 'FastlaneCore::Helper.xcode_path'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/helper.rb:180:in 'FastlaneCore::Helper.xcode_version'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/analytics/action_launch_context.rb:34:in 'FastlaneCore::ActionLaunchContext#build_tool_version'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/analytics/analytics_session.rb:38:in 'FastlaneCore::AnalyticsSession#action_launched'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane_core/lib/fastlane_core/ui/fastlane_runner.rb:120:in 'Commander::Runner#run!'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/commander-6.0.0/lib/commander/delegates.rb:25:in 'Commander::Delegates#run!'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane/lib/fastlane/commands_generator.rb:372:in 'Fastlane::CommandsGenerator#run'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane/lib/fastlane/commands_generator.rb:43:in 'Fastlane::CommandsGenerator.start'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/fastlane/lib/fastlane/cli_tools_distributor.rb:144:in 'Fastlane::CLIToolsDistributor.take_off'
+  | 	from /Volumes/fastlane/ruby/lib/ruby/gems/3.4.0/gems/fastlane-2.243.0/bin/fastlane:25:in '<top (required)>'
+  | 	from /Volumes/fastlane/ruby/bin/fastlane:36:in 'Kernel#load'
+  | 	from /Volumes/fastlane/ruby/bin/fastlane:36:in '<main>'
+DONE 1 passed, 4 failed

@@ -1,0 +1,5 @@
+PASS node 10.00 s: 42
+PASS version 1.00 s: x64
+PASS extensions 3.00 s: 
+PASS install-extension 17.00 s: Extension 'editorconfig.editorconfig' v0.18.2 was successfully installed.
+DONE 4 passed, 0 failed

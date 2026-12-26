@@ -1,0 +1,14 @@
+06:35:38
+System-wide memory free percentage: 90%
+Pages free:                             1092380.
+Pages wired down:                        334451.
+Pages stored in compressor:                1460.
+Pages occupied by compressor:               432.
+/dev/disk1s5s1   325Gi    10Gi    80Gi    12%    426k  834M    0%   /
+  PID    RSS  %CPU  ELAPSED COMMAND
+ 1529   1420   0.7 01:03:46 /bin/bash vmm/ci/live.sh
+  600   2792   0.5 01:05:08 /usr/libexec/taskgated
+  144   2840   0.1 01:05:51 /usr/sbin/notifyd
+  989  33884   0.1 01:04:15 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd2015991201
+96690   3164   0.0    05:18 /usr/sbin/netbiosd
+ps: stdout: Broken pipe

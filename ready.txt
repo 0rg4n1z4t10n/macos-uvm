@@ -1,0 +1,22 @@
+ready at Sat Dec 26 05:31:54 UTC 2026
+HOST macOS 15.8.3, Macmini6,2, serial C02J43F2G1HW, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Sat Dec 26 05:29:34 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC 52:63:d8:e3:e7:4c, gateway MAC 16:9d:99:c7:74:64, public address 13.105.49.142
+plain {"host_time": 1798263777.973815, "t": 8.7925, "t_connected": 8.7887, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 3634473759, "listenNs": 3645106118, "nowNs": 3649658957}}
+plain {"command_ms": 166.4, "status": 0, "t": 8.9601}
+web {"host_time": 1798263788.271701, "t": 3.5259, "t_connected": 3.5195, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 3093517083, "listenNs": 3103655893, "nowNs": 3111201190}}
+web {"command_ms": 234.8, "status": 0, "t": 3.7622}
+web2 {"host_time": 1798263976.081529, "t": 4.147, "t_connected": 4.1425, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 2902271929, "listenNs": 2915771297, "nowNs": 2924916306}}
+web2 {"command_ms": 480.3, "status": 0, "t": 4.6288}
+browsers {"host_time": 1798263994.848906, "t": 3.5276, "t_connected": 3.5218, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 3145974838, "listenNs": 3164349373, "nowNs": 3169967130}}
+browsers {"command_ms": 294.5, "status": 0, "t": 3.8254}
+apps {"host_time": 1798264185.254973, "t": 3.182, "t_connected": 3.1764, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 2675312194, "listenNs": 2695388798, "nowNs": 2702915942}}
+apps {"command_ms": 371.0, "status": 0, "t": 3.5552}
+windows {"host_time": 1798264366.796147, "t": 3.5823, "t_connected": 3.577, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 3091889115, "listenNs": 3105238283, "nowNs": 3111404069}}
+windows {"command_ms": 279.6, "status": 0, "t": 3.8648}
+pods {"host_time": 1798264514.685487, "t": 3.4799, "t_connected": 3.4753, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 2822193294, "listenNs": 2836472665, "nowNs": 2843121094}}
+pods {"command_ms": 340.7, "status": 0, "t": 3.8214}
+lane {"host_time": 1798264904.225445, "t": 4.1376, "t_connected": 4.135, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 2918837349, "listenNs": 2952654766, "nowNs": 2972073286}}
+lane {"command_ms": 269.7, "status": 0, "t": 4.4083}
+ports {"host_time": 1798265247.943321, "t": 3.6171, "t_connected": 3.6088, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 3113765780, "listenNs": 3128460990, "nowNs": 3139410075}}
+ports {"command_ms": 311.5, "status": 0, "t": 3.9292}
+code {"host_time": 1798265724.095692, "t": 3.8299, "t_connected": 3.8231, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 3162633991, "listenNs": 3178176228, "nowNs": 3185156937}}
+code {"command_ms": 431.7, "status": 0, "t": 4.2624}

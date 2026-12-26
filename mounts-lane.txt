@@ -1,0 +1,9 @@
+tmpfs on /System/Volumes/Data (tmpfs, local)
+/dev/disk0s1 on /Volumes/git (hfs, local, read-only)
+/dev/disk1s1 on /Volumes/uvmwork (hfs, local)
+/dev/disk2s1 on /Volumes/basics (hfs, local, read-only)
+/dev/disk4s1 on /Volumes/fastlane (hfs, local)
+3.019 disk0s1 on /Volumes/git
+3.078 disk1s1 on /Volumes/uvmwork
+3.129 disk2s1 on /Volumes/basics
+3.167 disk4s1 on /Volumes/fastlane

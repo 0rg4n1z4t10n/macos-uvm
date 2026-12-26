@@ -1,0 +1,6 @@
+PASS version 2.00 s: 1.17.0
+PASS spec 1.00 s: }
+PASS install 2.00 s: Pod installation complete! There is 1 dependency from the Podfile and 1 total pod installed.
+PASS project 0.00 s: 
+PASS install-from-cdn 4.00 s: Pod installation complete! There is 1 dependency from the Podfile and 1 total pod installed.
+DONE 5 passed, 0 failed

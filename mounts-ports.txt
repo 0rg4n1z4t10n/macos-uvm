@@ -1,0 +1,11 @@
+tmpfs on /System/Volumes/Data (tmpfs, local)
+/dev/disk0s1 on /Volumes/macports (hfs, local)
+/dev/disk1s1 on /Volumes/basics (hfs, local, read-only)
+/dev/disk2s1 on /Volumes/vscode (hfs, local)
+/dev/disk5s1 on /Volumes/uvmwork (hfs, local)
+/dev/disk4s1 on /Volumes/zed (hfs, local)
+3.204 disk0s1 on /Volumes/macports
+3.245 disk1s1 on /Volumes/basics
+3.296 disk2s1 on /Volumes/vscode
+3.336 disk5s1 on /Volumes/uvmwork
+3.380 disk4s1 on /Volumes/zed

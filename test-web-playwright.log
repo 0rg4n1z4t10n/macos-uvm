@@ -1,0 +1,57 @@
+FAIL chromium status 1
+  | Error: browserType.launch: Target page, context or browser has been closed
+  | Browser logs:
+  | 
+  | <launching> /Volumes/playwright/browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-x64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable
+  | <launched> pid=558
+  | [pid=558][err] [1226/054559.528994:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9
+  | [pid=558][err] [1226/054559.802901:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.
+  | [pid=558][err] [1226/054559.819187:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.
+  | [pid=558][err] [1226/054559.833668:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.558: unknown error code (141)
+  | Call log:
+  |   - <launching> /Volumes/playwright/browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-x64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --dis
+  | 
+FAIL firefox status 1
+  | Error: browserType.launch: Failed to launch the browser process.
+  | Browser logs:
+  | 
+  | <launching> /Volumes/playwright/browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /Volumes/uvmwork/tmp/playwright_firefoxdev_profile-UPh8iH -juggler-pipe -silent
+  | <launched> pid=575
+  | [pid=575][err] *** You are running in headless mode.
+  | [pid=575] <process did exit: exitCode=null, signal=SIGABRT>
+  | [pid=575] starting temporary directories cleanup
+  | Call log:
+  |   - <launching> /Volumes/playwright/browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /Volumes/uvmwork/tmp/playwright_firefoxdev_profile-UPh8iH -juggler-pipe -silent
+  |   - <launched> pid=575
+  |   - [pid=575][err] *** You are running in headless mode.
+  |   - [pid=575] <process did exit: exitCode=null, signal=SIGABRT>
+  |   - [pid=575] starting temporary directories cleanup
+  |   - [pid=575] <gracefully close start>
+  |   - [pid=575] <kill>
+  |   - [pid=575] <skipped force kill spawnedProcess.killed=false processClosed=true>
+  |   - [pid=575] finished temporary directories cleanup
+  |   - [pid=575] <gracefully close end>
+  | 
+  | 
+FAIL webkit status 1
+  | Error: browserType.launch: Target page, context or browser has been closed
+  | Browser logs:
+  | 
+  | <launching> /Volumes/playwright/browsers/webkit-2413/pw_run.sh --inspector-pipe --headless --no-startup-window
+  | <launched> pid=592
+  | [pid=592][err] /Volumes/playwright/browsers/webkit-2413/pw_run.sh: line 9:   599 Abort trap: 6           DYLD_FRAMEWORK_PATH="$DYLIB_PATH" DYLD_LIBRARY_PATH="$DYLIB_PATH" "$PLAYWRIGHT" "$@"
+  | Call log:
+  |   - <launching> /Volumes/playwright/browsers/webkit-2413/pw_run.sh --inspector-pipe --headless --no-startup-window
+  |   - <launched> pid=592
+  |   - [pid=592][err] /Volumes/playwright/browsers/webkit-2413/pw_run.sh: line 9:   599 Abort trap: 6           DYLD_FRAMEWORK_PATH="$DYLIB_PATH" DYLD_LIBRARY_PATH="$DYLIB_PATH" "$PLAYWRIGHT" "$@"
+  |   - [pid=592] <gracefully close start>
+  |   - [pid=592] <kill>
+  |   - [pid=592] <will force kill>
+  |   - [pid=592] exception while trying to kill process: Error: kill ESRCH
+  |   - [pid=592] <process did exit: exitCode=134, signal=null>
+  |   - [pid=592] starting temporary directories cleanup
+  |   - [pid=592] finished temporary directories cleanup
+  |   - [pid=592] <gracefully close end>
+  | 
+  | 
+DONE 0 passed, 3 failed

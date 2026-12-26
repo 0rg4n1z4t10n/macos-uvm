@@ -1,0 +1,198 @@
+== 64
+prepared after 0 s
+ROW apps           3.18 3.56 3.49 | guest: start 2.594017 process-1 1.934295 init 2.099379 mounted 2.597648 services 2.619987 data 2.669535 net 2.833 agent start 2.675312 listen 2.695389 now 2.702916
+kcboot: kext list 222462 bytes, was 4326396 (61 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+PID	Status	Label;-	0	com.apple.coreservicesd;48	0	com.apple.securityd;44	0	com.github.uvm.net;46	0	com.github.uvm.agent;-	0	com.apple.trustd;52	0	com.apple.bsd.dirhelper;-	0	com.apple.cfprefsd.xpc.daemon;45	0	com.github.uvm.dns;57	0	com.apple.coreservices.launchservicesd;
+kern.osproductversion: 15.8.3
+system = {
+	type = system
+	handle = 0
+	active count = 21
+	service count = 12
+=== playwright firefox
+== not done after 45 s
+  PID  PPID STAT      TIME COMMAND
+   74    73 S      0:10.44 node page.js firefox
+   77    74 Rs     0:33.94 /Volumes/playwright/browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/firefox.real -no-remote -headless -profile /tmp/playwright_firefoxdev_profile-DAIFdc -juggler-pi
+   83    77 S      0:07.59 /Volumes/playwright/browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/plugin-container.app/Contents/MacOS/plugin-container -isForBrowser -prefsHandle 0:27791 -prefMap
+   84    77 S      0:02.26 /Volumes/playwright/browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/plugin-container.app/Contents/MacOS/plugin-container -parentBuildID 20261217154806 -prefsHandle 
+   85    77 S      0:01.61 /Volumes/playwright/browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/plugin-container.app/Contents/MacOS/plugin-container -isForBrowser -prefsHandle 0:27293 -prefMap
+-- 74 node
+firefox 42 6850
+=== playwright chromium
+chromium 42 5477
+=== chrome version
+Google Chrome 159.0.8154.113 
+=== chrome page
+2026-12-26 05:51:03.390 Google Chrome[126:1002] NSNotificationCenter connection invalid
+2026-12-26 05:51:03.426 Google Chrome[126:993] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+[126:1029:1226/055103.508433:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1029:1226/055103.512616:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1031:1226/055103.615532:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1031:1226/055103.615711:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[134:1073:1226/055104.289034:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[134:1073:1226/055104.297487:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1080:1226/055104.397225:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1080:1226/055104.397974:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1029:1226/055104.524687:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1029:1226/055104.524709:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1031:1226/055104.669592:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1031:1226/055104.669912:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:992:1226/055104.786654:ERROR:chrome/browser/mac/dock.mm:168] dock_plist is not an NSDictionary
+2026-12-26 05:51:04.802 Google Chrome Helper (Aperitif Alerts)[137:1094] NSNotificationCenter connection invalid
+2026-12-26 05:51:04.818 Google Chrome Helper (Aperitif Alerts)[137:1110] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+[126:1107:1226/055104.856281:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1107:1226/055104.856500:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[134:1073:1226/055105.307968:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[134:1073:1226/055105.307997:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1080:1226/055105.409122:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1080:1226/055105.409334:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1029:1226/055105.530508:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1029:1226/055105.530903:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1031:1226/055105.684663:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1031:1226/055105.684685:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1107:1226/055105.861340:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1107:1226/055105.861503:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[134:1073:1226/055106.332033:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[134:1073:1226/055106.332055:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1080:1226/055106.430799:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1080:1226/055106.430817:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1029:1226/055106.544287:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1029:1226/055106.544310:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1031:1226/055106.739244:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1031:1226/055106.739450:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1107:1226/055106.876553:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1107:1226/055106.876746:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[134:1073:1226/055107.373082:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[134:1073:1226/055107.373293:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1080:1226/055107.515446:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1080:1226/055107.515596:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1029:1226/055107.607939:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1029:1226/055107.616059:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1031:1226/055107.749758:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1031:1226/055107.749776:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1034:1226/055107.776257:ERROR:components/password_manager/core/browser/password_store/login_database_async_helper.cc:100] Encryption is not available.
+[126:1107:1226/055107.939270:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1107:1226/055107.939453:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1033:1226/055107.963813:ERROR:components/password_manager/core/browser/password_store/login_database_async_helper.cc:100] Encryption is not available.
+[134:1073:1226/055108.406585:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[134:1073:1226/055108.406785:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1080:1226/055108.546885:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1080:1226/055108.546920:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[126:1029:1226/055108.624992:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1031:1226/055108.782833:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+2026-12-26 05:51:08.812 Google Chrome[126:993] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+2026-12-26 05:51:08.910 Google Chrome Helper (Aperitif Alerts)[137:1094] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+[126:1107:1226/055108.969815:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[126:1107:1226/055108.969991:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+[133:1061:1226/055109.081956:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[133:1061:1226/055109.227129:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[133:1061:1226/055109.227994:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[134:1073:1226/055109.416605:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+2026-12-26 05:51:09.440 Google Chrome[126:993] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+2026-12-26 05:51:09.539 Google Chrome Helper (Aperitif Alerts)[137:1094] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+[126:1080:1226/055109.549533:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+[133:1061:1226/055109.692669:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[126:1107:1226/055109.974439:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+Trying to load the allocator multiple times. This is *not* supported.
+<html><head></head><body><h1 id="h">42</h1><script>h.textContent = 6 * 7</script>
+</body></html>
+[1226/055117.119513:WARNING:third_party/crashpad/crashpad/util/process/process_memory_mac.cc:94] mach_vm_read(0x7ff7b326c000, 0x2000): (os/kern) invalid address (1)
+[1226/055117.486756:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/Quartz.framework/Versions/A/Quartz, address 0x10ccdc000
+[1226/055117.487290:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/AVFAudio.framework/Versions/A/AVFAudio, address 0x10cce3000
+[1226/055117.487618:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/AVFoundation.framework/Versions/A/AVFoundation, address 0x10ccf1000
+[1226/055117.488033:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/CoreMediaIO.framework/Versions/A/CoreMediaIO, address 0x10ccea000
+[1226/055117.488435:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/MetalKit.framework/Versions/A/MetalKit, address 0x10ccfa000
+[1226/055117.488704:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/CoreMIDI.framework/Versions/A/CoreMIDI, address 0x10cd12000
+[1226/055117.489107:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/MediaPlayer.framework/Versions/A/MediaPlayer, address 0x10cd19000
+[1226/055117.489407:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/AuthenticationServices.framework/Versions/A/AuthenticationServices, address 0x10cd28000
+[1226/055117.489823:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/CoreHaptics.framework/Versions/A/CoreHaptics, address 0x10cd20000
+[1226/055117.490095:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/GameController.framework/Versions/A/GameController, address 0x10cd31000
+[1226/055117.490487:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/ForceFeedback.framework/Versions/A/ForceFeedback, address 0x10cd38000
+[1226/055117.491132:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/Vision.framework/Versions/A/Vision, address 0x10cd3f000
+[1226/055117.491823:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/CoreML.framework/Versions/A/CoreML, address 0x10cd4b000
+[1226/055117.492268:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/SafariServices.framework/Versions/A/SafariServices, address 0x10cd52000
+[1226/055117.492629:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/UserNotifications.framework/Versions/A/UserNotifications, address 0x10cd59000
+[1226/055117.493641:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/LocalAuthenticationEmbeddedUI.framework/Versions/A/LocalAuthenticationEmbeddedUI, address 0x10cd60000
+/Volumes/uvmwork/layers/mac/probe/watch.sh: line 15:   126 Bus error: 10           "$@"
+=== firefox
+*** You are running in headless mode.
+/Volumes/uvmwork/layers/mac/probe/watch.sh: line 15:   151 Killed: 9               "$@"
+status 137
+ls: a.png: No such file or directory
+[   95.269516]: tcp_connection_summary (tcp_usrclosed:3250)[<IPv4-redacted>:55531<-><IPv4-redacted>:80] interface: en0 (skipped: 0)
+so_gencnt: 266 t_state: FIN_WAIT_1 process: Google Chrome He:134 Duration: 4.182 sec Conn_Time: 0.035 sec bytes in/out: 14989/358 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 33.125 ms rttvar: 16.875 ms base rtt: 20 ms so_error: 0 svc/tc: 0 flow: 0xbeb1dbf0tcp_connection_summary [<IPv4-redacted>:55531<-><IPv4-redacted>:80] interface: en0 (skipped: 0)
+so_gencnt: 266 t_state: FIN_WAIT_1 process: Google Chrome He:134 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 0/0 RST in/out: 0/0 AccECN (client/server): Disabled/Disabled
+[   95.718646]: process_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashprocess_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashprocess_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashprocess_is_plugin_host: running binary "firefox" in keys-off mode due to entitlement: com.apple.security.cs.disable-librar
+[   96.714738]: firefox[151] Corpse allowed 1 of 5
+[   96.719482]: Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 151
+[   96.721080]: Corpse released, count at 0
+=== playwright webkit
+== not done after 30 s
+  PID  PPID STAT      TIME COMMAND
+  163   162 S      0:04.42 node page.js webkit
+  166   163 Ss     0:00.10 bash /Volumes/playwright/browsers/webkit-2413/pw_run.sh --inspector-pipe --headless --no-startup-window
+  173   166 S      0:01.23 /Volumes/playwright/browsers/webkit-2413/Playwright.app/Contents/MacOS/Playwright --inspector-pipe --headless --no-startup-window
+-- 163 node
+Call graph:
+    672 Thread_1295   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 672 start  (in dyld) + 3056  [0x7ff801a12530]
+    +   672 node::Start(int, char**)  (in node) + 1003  [0x1074491bb]
+    +     672 node::NodeMainInstance::Run()  (in node) + 256  [0x1074eeae0]
+    +       672 node::SpinEventLoopInternal(node::Environment*)  (in node) + 325  [0x10736e9c5]
+    +         672 uv_run  (in node) + 576  [0x1084cde50]
+    +           672 uv__io_poll  (in node) + 957  [0x1084e26cd]
+    +             672 kevent  (in libsystem_kernel.dylib) + 10  [0x7ff801d7a822]
+    672 Thread_1298: DelayedTaskSchedulerWorker
+    + 672 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff801db3857]
+    +   672 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff801db7e05]
+    +     672 node::WorkerThreadsTaskRunner::DelayedTaskScheduler::Run()  (in node) + 312  [0x1075401e8]
+    +       672 uv_run  (in node) + 576  [0x1084cde50]
+    +         672 uv__io_poll  (in node) + 957  [0x1084e26cd]
+    +           672 kevent  (in libsystem_kernel.dylib) + 10  [0x7ff801d7a822]
+    672 Thread_1299: node-V8Worker
+    + 672 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff801db3857]
+    +   672 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff801db7e05]
+    +     672 node::(anonymous namespace)::PlatformWorkerThread(void*)  (in node) + 421  [0x10753d765]
+    +       672 node::TaskQueue<node::TaskQueueEntry>::Locked::BlockingPop()  (in node) + 77  [0x10753c38d]
+    +         672 uv_cond_wait  (in node) + 35  [0x1084dd2c3]
+    +           672 _pthread_cond_wait  (in libsystem_pthread.dylib) + 988  [0x7ff801db82ae]
+    +             672 __psynch_cvwait  (in libsystem_kernel.dylib) + 10  [0x7ff801d786f6]
+    672 Thread_1300: node-V8Worker
+    + 672 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff801db3857]
+    +   672 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff801db7e05]
+    +     672 node::(anonymous namespace)::PlatformWorkerThread(void*)  (in node) + 421  [0x10753d765]
+    +       672 node::TaskQueue<node::TaskQueueEntry>::Locked::BlockingPop()  (in node) + 77  [0x10753c38d]
+    +         672 uv_cond_wait  (in node) + 35  [0x1084dd2c3]
+    +           672 _pthread_cond_wait  (in libsystem_pthread.dylib) + 988  [0x7ff801db82ae]
+    +             672 __psynch_cvwait  (in libsystem_kernel.dylib) + 10  [0x7ff801d786f6]
+    672 Thread_1301: node-V8Worker
+    + 672 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff801db3857]
+    +   672 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff801db7e05]
+    +     672 node::(anonymous namespace)::PlatformWorkerThread(void*)  (in node) + 421  [0x10753d765]
+    +       672 node::TaskQueue<node::TaskQueueEntry>::Locked::BlockingPop()  (in node) + 77  [0x10753c38d]
+    +         672 uv_cond_wait  (in node) + 35  [0x1084dd2c3]
+    +           672 _pthread_cond_wait  (in libsystem_pthread.dylib) + 988  [0x7ff801db82ae]
+    +             672 __psynch_cvwait  (in libsystem_kernel.dylib) + 10  [0x7ff801d786f6]
+    672 Thread_1302: node-V8Worker
+    + 672 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff801db3857]
+    +   672 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff801db7e05]
+    +     672 node::(anonymous namespace)::PlatformWorkerThread(void*)  (in node) + 421  [0x10753d765]
+    +       672 node::TaskQueue<node::TaskQueueEntry>::Locked::BlockingPop()  (in node) + 77  [0x10753c38d]
+-- 173 /Volumes/playwright/browsers/webkit-2413/Playwright.app/Contents/MacOS/Playwright
+/Volumes/uvmwork/layers/mac/probe/watch.sh: line 9:   199 Alarm clock: 14         perl -e 'alarm 20; exec @ARGV' sample "$p" 1 -mayDie -file "/tmp/s.$p" > /dev/null 2>&1
+/Volumes/uvmwork/layers/mac/probe/watch.sh: line 15:   163 Killed: 9               "$@"
+rtt: 33.125 ms rttvar: 16.875 ms base rtt: 20 ms so_error: 0 svc/tc: 0 flow: 0xbeb1dbf0tcp_connection_summary [<IPv4-redacted>:55531<-><IPv4-redacted>:80] interface: en0 (skipped: 0)
+so_gencnt: 266 t_state: FIN_WAIT_1 process: Google Chrome He:134 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 0/0 RST in/out: 0/0 AccECN (client/server): Disabled/Disabled
+[   95.718646]: process_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashprocess_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashprocess_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashprocess_is_plugin_host: running binary "firefox" in keys-off mode due to entitlement: com.apple.security.cs.disable-librar
+[   96.714738]: firefox[151] Corpse allowed 1 of 5
+[   96.719482]: Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 151
+[   96.721080]: Corpse released, count at 0
+[   97.242905]: process_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashprocess_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashprocess_is_plugin_host: running binary "node" in keys-off mode due to entitlement: com.apple.security.cs.disable-library-validationprocess_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.a
+[  127.491917]: process_is_plugin_host: running binary "perl" in keys-off mode due to identity: com.apple.perlprocess_is_plugin_host: running binary "perl" in keys-off mode due to identity: com.apple.per
+/Library/Logs/DiagnosticReports:
+PID	Status	Label;80	0	com.apple.coreservicesd;48	0	com.apple.securityd;44	0	com.github.uvm.net;138	-11	com.apple.authd;79	0	com.apple.lsd;46	0	com.github.uvm.agent;69	0	com.apple.notifyd;82	0	com.apple.trustd;64	0	com.apple.distnoted.xpc.daemon;52	0	com.apple.bsd.dirhelper;78	0	com.apple.cfprefsd.xpc.daemon;45	0	com.github.uvm.dns;57	0	com.apple.coreservices.launchservicesd;129	0	com.apple.CodeSigningHelper;[exit 127 after 180 s]

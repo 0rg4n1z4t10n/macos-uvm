@@ -1,0 +1,16 @@
+PASS version 2.00 s: InstalledDir: /Volumes/cc/zig
+PASS c 1.00 s: 
+PASS run-c 0.00 s: 42 0
+PASS c++ 2.00 s: 
+PASS run-c++ 0.00 s: abc
+PASS object 0.00 s: 
+PASS archive 1.00 s: 
+PASS static 23.00 s: 
+PASS run-static 0.00 s: 42
+PASS shared 1.00 s: 
+PASS link-shared 0.00 s: 
+PASS run-shared 0.00 s: 42
+PASS framework 1.00 s: 
+PASS run-framework 0.00 s: 4
+PASS refuses-missing 0.00 s: error: undefined symbol: _no_such_function
+DONE 15 passed, 0 failed

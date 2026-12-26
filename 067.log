@@ -1,0 +1,85 @@
+== 67
+prepared after 47 s
+ROW ports          3.62 3.93 3.87 | guest: start 2.973377 process-1 1.916536 init 2.206065 mounted 2.981801 services 3.017602 data 3.107608 net 3.286 agent start 3.113766 listen 3.128461 now 3.139410
+kcboot: kext list 222462 bytes, was 4326396 (46 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+LAYER macports: 32 MB on disk
+LAYER macports: made in 8 s
+== macports 
+PASS setup 2.00 s: 
+PASS version 1.00 s: Version: 2.12.7
+PASS sync 138.00 s: x xfce/xfwm4/files/patch-stacking4nonX11.diff
+PASS search 0.00 s: A lightweight and flexible command-line JSON processor
+PASS install 5.00 s: --->  No broken ports found.
+PASS jq 0.00 s: 2
+DONE 6 passed, 0 failed
+LAYER vscode: 1488 MB on disk
+LAYER vscode: made in 271 s
+== vscode 
+PASS node 3.00 s: 42
+PASS version 0.00 s: x64
+PASS extensions 1.00 s: [1226/061441.665306:ERROR:electron/shell/common/mac/codesign_util.cc:149] SecCodeCheckValidity: Error Domain=NSOSStatusErrorDomain Code=-2147409622 "(null)" (-2
+FAIL install-extension status 1
+  | [1226/061442.376929:ERROR:electron/shell/common/mac/codesign_util.cc:149] SecCodeCheckValidity: Error Domain=NSOSStatusErrorDomain Code=-2147409622 "(null)" (-2147409622)
+  | Installing extensions...
+  | (node:209) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+  | (Use `Code --trace-deprecation ...` to show where the warning was created)
+  | Installing extension 'editorconfig.editorconfig'...
+  | Error while installing extension editorconfig.editorconfig: Signature verification failed with 'Untrusted' error.
+  | Failed Installing Extensions: editorconfig.editorconfig
+DONE 3 passed, 1 failed
+LAYER zed: 234 MB on disk
+LAYER zed: made in 13 s
+== zed 
+FAIL version status 2
+  | error: unexpected argument '--version' found
+  | 
+  |   tip: to pass '--version' as a value, use '-- --version'
+  | 
+  | Usage: zed [OPTIONS] [PATHS_OR_URLS]...
+  | 
+  | For more information, try '--help'.
+PASS help 0.00 s:           Print help (see a summary with '-h')
+DONE 1 passed, 1 failed
+ROW code           3.83 4.26 4.20 | guest: start 2.973663 process-1 1.950218 init 2.133556 mounted 2.976999 services 2.994543 data 3.067391 net 3.393 agent start 3.162634 listen 3.178176 now 3.185157
+kcboot: kext list 222462 bytes, was 4326396 (45 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+PID	Status	Label;56	0	com.apple.securityd;44	0	com.github.uvm.net;46	0	com.github.uvm.agent;-	0	com.apple.trustd;54	0	com.apple.bsd.dirhelper;48	0	com.apple.MobileFileIntegrity;45	0	com.github.uvm.dns;
+== vscode with keychain
+PASS node 10.00 s: 42
+PASS version 1.00 s: x64
+PASS extensions 3.00 s: 
+PASS install-extension 17.00 s: Extension 'editorconfig.editorconfig' v0.18.2 was successfully installed.
+DONE 4 passed, 0 failed
+browsers-chrome.log:FAIL script status 1
+browsers-chrome.log:FAIL screenshot status 2
+browsers-chrome.log:FAIL https status 1
+browsers-chrome.log:DONE 1 passed, 3 failed
+browsers-firefox.log:FAIL screenshot status 2
+browsers-firefox.log:FAIL https status 2
+browsers-firefox.log:DONE 1 passed, 2 failed
+code-vscode.log:DONE 4 passed, 0 failed
+lane-fastlane.log:FAIL lanes status 1
+lane-fastlane.log:FAIL lane status 1
+lane-fastlane.log:FAIL result status 1
+lane-fastlane.log:FAIL action status 1
+lane-fastlane.log:DONE 1 passed, 4 failed
+pods-cc.log:DONE 15 passed, 0 failed
+pods-cocoapods.log:DONE 5 passed, 0 failed
+pods-git.log:DONE 12 passed, 0 failed
+ports-macports.log:DONE 6 passed, 0 failed
+ports-vscode.log:FAIL install-extension status 1
+ports-vscode.log:DONE 3 passed, 1 failed
+ports-zed.log:FAIL version status 2
+ports-zed.log:DONE 1 passed, 1 failed
+web-basics.log:DONE 21 passed, 0 failed
+web-node.log:DONE 9 passed, 0 failed
+web-playwright.log:FAIL chromium status 1
+web-playwright.log:FAIL firefox status 1
+web-playwright.log:FAIL webkit status 1
+web-playwright.log:DONE 0 passed, 3 failed
+[exit 0 after 573 s]

@@ -1,0 +1,43 @@
+== 65
+prepared after 0 s
+ROW windows        3.58 3.86 3.79 | guest: start 3.023374 process-1 2.312129 init 2.519569 mounted 3.026641 services 3.043943 data 3.087177 net 3.259 agent start 3.091889 listen 3.105238 now 3.111404
+kcboot: kext list 222462 bytes, was 4326396 (46 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+PID	Status	Label;-	0	com.apple.coreservicesd;49	0	com.apple.securityd;44	0	com.github.uvm.net;46	0	com.github.uvm.agent;-	0	com.apple.trustd;54	0	com.apple.bsd.dirhelper;-	0	com.apple.cfprefsd.xpc.daemon;45	0	com.github.uvm.dns;59	0	com.apple.coreservices.launchservicesd;
+  PID      TIME COMMAND
+    1   0:01.19 /sbin/launchd.apple
+   10   0:00.12 /usr/local/uvm/uvm-net net en0
+   11   0:00.03 /usr/local/uvm/uvm-init dns 
+   24   0:00.02 /usr/local/uvm/uvm-init init                                                                 
+   44   0:00.23 /usr/local/uvm/uvm-net follow net en0
+   45   0:00.25 /usr/local/uvm/uvm-init follow dns
+   46   0:00.41 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   49   0:01.51 /usr/sbin/securityd -i
+   54   0:00.36 /usr/libexec/dirhelper
+   59   0:00.67 /System/Library/CoreServices/launchservicesd
+   66   0:00.65 /usr/sbin/distnoted daemon
+   69   0:00.24 /bin/launchctl bootstrap system /private/var/run/uvm-layers/services/com.apple.WindowServer.plist
+   70   0:00.27 /usr/sbin/notifyd
+   71   0:00.23 ps -axo pid,time,command
+   73   0:00.18 cut -c1-150
+== not done after 60 s
+  PID  PPID STAT      TIME COMMAND
+   75    74 S      0:09.78 node page.js webkit
+   78    75 Ss     0:00.12 bash /Volumes/playwright/browsers/webkit-2413/pw_run.sh --inspector-pipe --headless --no-startup-window
+   85    78 S      0:02.24 /Volumes/playwright/browsers/webkit-2413/Playwright.app/Contents/MacOS/Playwright --inspector-pipe --headless --no-startup-window
+-- 75 node
+/Volumes/uvmwork/layers/mac/probe/watch.sh: line 9:   105 Alarm clock: 14         perl -e 'alarm 20; exec @ARGV' sample "$p" 1 -mayDie -file "/tmp/s.$p" > /dev/null 2>&1
+-- 85 /Volumes/playwright/browsers/webkit-2413/Playwright.app/Contents/MacOS/Playwright
+/Volumes/uvmwork/layers/mac/probe/watch.sh: line 9:   113 Alarm clock: 14         perl -e 'alarm 20; exec @ARGV' sample "$p" 1 -mayDie -file "/tmp/s.$p" > /dev/null 2>&1
+/Volumes/uvmwork/layers/mac/probe/watch.sh: line 15:    75 Killed: 9               "$@"
+[    9.107723]: [System Event] [9107723424] [INFO] [Subsystem: launchd] [Event: systemstats] Skipping boot-task
+[    9.107756]: [System Event] [9107756117] [INFO] [Subsystem: launchd] [Event: prng_seedctl] Skipping boot-task
+[    9.107800]: [System Event] [9107800143] [INFO] [Subsystem: launchd] [Event: workload-properties-init] Skipping boot-task
+[    9.107831]: [System Event] [9107831443] [INFO] [Subsystem: launchd] [Event: init-exclavekit] Skipping boot-task
+[    9.176709]: [System Event] [9176709270] [INFO] [Subsystem: launchd] [Event: boot] Early boot complete. Continuing system boot.
+[    9.195102]: [System Event] [9195102658] [INFO] [Subsystem: launchd] [Event: cache-tag] Skipping boot-task
+[    9.628010]: process_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashprocess_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashSandbox apply: securityd[49] <bytes>process_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.apple.bashprocess_is_plugin_host: running binary "bash" in keys-off mode due to identity: com.ap
+[   24.668524]: Sandbox apply: cfprefsd[86] <bytes>/usr/libexec/dirhelper set rootless flags on /private/var/folders/zz with flags=1048576Sandbox apply: WindowServer[87] <bytes>process_is_plugin_host: running binary "perl" in keys-off mode due to identity: com.apple.perlprocess_is_plugin_host: running binary "perl" in keys-off mode due to identity: com.apple.per
+PID	Status	Label;-	0	com.apple.coreservicesd;87	0	com.apple.WindowServer;49	0	com.apple.securityd;44	0	com.github.uvm.net;-	0	com.apple.lsd;46	0	com.github.uvm.agent;70	0	com.apple.notifyd;-	0	com.apple.trustd;66	0	com.apple.distnoted.xpc.daemon;54	0	com.apple.bsd.dirhelper;86	0	com.apple.cfprefsd.xpc.daemon;45	0	com.github.uvm.dns;59	0	com.apple.coreservices.launchservicesd;[exit 127 after 131 s]
