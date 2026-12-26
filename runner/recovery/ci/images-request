@@ -1,0 +1,2 @@
+# A change here starts .github/workflows/runner-images.yml on one Intel Mac.
+version=0.0.10

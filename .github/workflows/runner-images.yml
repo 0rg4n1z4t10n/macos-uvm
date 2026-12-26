@@ -1,0 +1,69 @@
+name: Runner images
+
+# One Intel Mac, started by a push that changes runner/recovery/ci/images-request on this branch (or by hand): installs
+# the released PKG named there, builds examples/runner-recovery and examples/runner-recovery-node with it alone, tests
+# them (scripts/test-runner-image.sh) and pushes them to private test packages on GHCR. Their file lists are artifacts.
+on:
+  push:
+    branches: [claude/project-thread-b2nk1c]
+    paths: [runner/recovery/ci/images-request]
+  workflow_dispatch:
+
+concurrency:
+  group: runner-images-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  turn:
+    uses: ./.github/workflows/mac-turn.yml
+    permissions:
+      actions: write
+      contents: read
+    with:
+      stream: runner
+
+  images:
+    name: Runner images from the released PKG (macos-15-intel)
+    needs: turn
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the released PKG (its examples and runner scripts are what gets built)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(sed -n 's/^version=//p' runner/recovery/ci/images-request)
+          mkdir rel && cd rel
+          gh release download "v$v" -R "$GITHUB_REPOSITORY" -p "macos-uvm-$v.pkg" -p SHA256SUMS
+          grep " macos-uvm-$v.pkg\$" SHA256SUMS | shasum -a 256 -c -
+          sudo installer -pkg "macos-uvm-$v.pkg" -target /
+          uvm --version
+      - name: The two runner images
+        timeout-minutes: 100
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          code=0 skip=0
+          for e in runner-recovery runner-recovery-node; do
+            echo "== $e"
+            EXAMPLES=/usr/local/share/macos-uvm/examples EXAMPLE=$e SKIP_NET=$skip PUSH=1 FILE_LIST=$PWD/files-$e.txt REF=ghcr.io/${{ github.repository_owner }}/uvm-test-$e:ci-${{ github.run_id }} \
+              scripts/test-runner-image.sh 2>&1 | tee "images-$e.txt"; [ "${PIPESTATUS[0]}" = 0 ] || code=1
+            skip=1
+          done
+          exit $code
+      - if: always()
+        run: '{ echo "### Runner images"; echo "\`\`\`"; grep -hsE "^==|PASS|FAIL|INFO" images-*.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-images
+          path: |
+            images-*.txt
+            files-*.txt
