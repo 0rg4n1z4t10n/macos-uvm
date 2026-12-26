@@ -259,6 +259,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 
 FRAMEWORK NSString *const NSFileTypeDirectory;
 @interface NSDirectoryEnumerator<T> : NSEnumerator<T>
+@property (readonly) NSArray *allObjects;
 @property (readonly, copy) NSDictionary<NSString *, id> *fileAttributes;
 @end
 @interface NSFileManager : NSObject

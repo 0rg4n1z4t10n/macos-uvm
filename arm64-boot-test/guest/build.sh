@@ -22,6 +22,12 @@ clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-where" "$here
 codesign -s - --force --entitlements "$here/where-entitlements.plist" "$out/uvm-where"
 clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-any" "$here/../window/any.c"
 codesign -s - --force --entitlements "$here/any-entitlements.plist" "$out/uvm-any"
+if [ -z "${NO_REMOTE:-}" ]; then
+  clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=15.0 -o "$out/ios-hello" "$here/ios-hello.m" -framework Foundation
+  python3 "$here/platform.py" "$out/ios-hello" 2
+  codesign -s - --force "$out/ios-hello"
+  cp "$here/ios-hello.plist" "$out/"
+fi
 [ -n "${NO_REMOTE:-}" ] || (cd "$here/remote" && CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w -B gobuildid" -o "$out/uvm-remote" .)
 [ -n "${NO_REMOTE:-}" ] || codesign -s - --force "$out/uvm-remote"
 clang -O2 -Wall -arch "${2:-$(uname -m)}" -mmacosx-version-min=15.0 -o "$out/hostfs" hostbase/hostfs.c

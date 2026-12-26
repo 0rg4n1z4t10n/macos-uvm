@@ -231,17 +231,24 @@ static NSString *mounted(NSString *image, NSString *name) {
     return realpath(at.fileSystemRepresentation, real) ? @(real) : at;
 }
 
-int trust_folder(NSString *at, NSString *disk) {
+static int trust_all(NSArray<NSString *> *places, NSString *disk);
+int trust_folder(NSString *at, NSString *disk) { return trust_all(@[at], disk); }
+
+static int trust_all(NSArray<NSString *> *places, NSString *disk) {
     uint8_t *empty = calloc(1, 24);
     empty[0] = 1;
     blob list = {empty, 24};
     int n = 0;
-    for (NSString *p in [NSFileManager.defaultManager enumeratorAtPath:at]) {
-        NSData *d = [NSData dataWithContentsOfFile:[at stringByAppendingPathComponent:p] options:NSDataReadingMappedIfSafe error:nil];
-        blob code = arm64_part((blob){(uint8_t *)d.bytes, d.length});
-        uint8_t hash[20];
-        if (code.data && !code_hash(code, hash)) list = trust_add(list, hash), n++;
-    }
+    for (NSString *at in places)
+        for (NSString *p in [@[@""] arrayByAddingObjectsFromArray:[NSFileManager.defaultManager enumeratorAtPath:at].allObjects ?: @[]]) @autoreleasepool {
+            NSString *file = p.length ? [at stringByAppendingPathComponent:p] : at;
+            struct stat st;
+            if (lstat(file.fileSystemRepresentation, &st) || !S_ISREG(st.st_mode) || st.st_size < 4096) continue;
+            NSData *d = [NSData dataWithContentsOfFile:file options:NSDataReadingMappedIfSafe error:nil];
+            blob code = arm64_part((blob){(uint8_t *)d.bytes, d.length});
+            uint8_t hash[20];
+            if (code.data && !code_hash(code, hash)) list = trust_add(list, hash), n++;
+        }
     [[NSData dataWithBytesNoCopy:list.data length:list.len] writeToFile:[disk stringByAppendingString:@".trust"] atomically:YES];
     return n;
 }
@@ -358,6 +365,7 @@ int host_parts(NSString *helpers) {
     NSString *base = mounted(@"base.dmg", @"uvm-base"), *system = base ? mounted(@"system.img", @"uvm-system") : nil;
     if (!system) return -1;
     NSMutableString *spec = [NSMutableString stringWithFormat:@"file\t%@\t/mac.txt\t644\n", write_file(@"host-version.txt", [version dataUsingEncoding:NSUTF8StringEncoding])];
+    NSMutableArray<NSString *> *taken = [NSMutableArray array];
     void (^take)(NSString *, bool) = ^(NSString *at, bool always) {
         bool folder = false;
         BOOL is = NO;
@@ -365,6 +373,7 @@ int host_parts(NSString *helpers) {
         folder = is;
         if (!always && ([files fileExistsAtPath:[base stringByAppendingString:at]] || [files fileExistsAtPath:[system stringByAppendingString:at]])) return;
         [spec appendFormat:folder ? @"tree\t%@\t%@\tall\n" : @"file\t%@\t%@\n", at, at];
+        [taken addObject:at];
     };
     for (NSString *at in @[@"/System/Library/Frameworks", @"/System/Library/PrivateFrameworks", @"/System/Library/LaunchDaemons", @"/System/Library/LaunchAgents", @"/System/Library/Accounts",
                            @"/System/Library/Components", @"/System/Library/ExtensionKit/Extensions", @"/System/Library/ExtensionKit/ExtensionPoints", @"/usr/libexec"])
@@ -372,6 +381,7 @@ int host_parts(NSString *helpers) {
     for (NSString *at in @[@"/System/iOSSupport", @"/System/Applications/App Store.app", @"/System/Library/CoreServices/UIKitSystem.app", @"/System/Library/CoreServices/CoreServicesUIAgent.app"]) take(at, true);
     close_image(system);
     close_image(base);
+    printf("this Mac's own parts: %lu, with %d programs\n", (unsigned long)taken.count, trust_all(taken, in_cache(@"host.img")));
     return make_layer_image(@"host", @"{\"order\": 90}\n", spec, helpers) || ![version writeToFile:recipe atomically:YES encoding:NSUTF8StringEncoding error:nil] ? -1 : 0;
 }
 

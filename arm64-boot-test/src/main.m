@@ -219,7 +219,15 @@ static int make_layer(int i) {
     if (i == 1) {
         [NSFileManager.defaultManager removeItemAtPath:copy error:nil];
         [NSFileManager.defaultManager copyItemAtPath:calculator toPath:copy error:nil];
-        printf("Calculator of this Mac: %d programs\n", trust_folder(copy, disk));
+        /* A small program of ours for iOS, to try in a session what such programs need. */
+        NSString *ios = [from stringByAppendingPathComponent:@"Hello.app"];
+        [NSFileManager.defaultManager createDirectoryAtPath:ios withIntermediateDirectories:YES attributes:nil error:nil];
+        for (NSString *n in @[@"ios-hello", @"ios-hello.plist"]) {
+            NSString *to = [ios stringByAppendingPathComponent:[n hasSuffix:@"plist"] ? @"Info.plist" : @"Hello"];
+            unlink(to.fileSystemRepresentation);
+            [NSFileManager.defaultManager copyItemAtPath:beside(n) toPath:to error:nil];
+        }
+        printf("Calculator of this Mac and our program for iOS: %d programs\n", trust_folder(from, disk));
     }
     [[NSString stringWithFormat:@"#!/bin/sh\necho layer %d\n", i] writeToFile:tool atomically:YES encoding:NSUTF8StringEncoding error:nil];
     chmod(tool.fileSystemRepresentation, 0755);
