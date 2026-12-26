@@ -1,0 +1,29 @@
+name: How uvm ends a VM
+
+# The signals that uvm sends to the VMM for kill, stop, rm -f and failed starts, seen with strace (vmm/kvm/killtrace.sh).
+on:
+  push:
+    branches: [claude/project-thread-41damb]
+    paths: [vmm/kvm/killtrace.sh, .github/workflows/killtrace.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  killtrace:
+    runs-on: ubuntu-latest
+    container:
+      image: swift:6.0-noble
+      options: --cap-add SYS_PTRACE
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          path: released
+      - run: apt-get update -qq && apt-get install -y -qq make curl python3 strace procps > /dev/null && make -C released/vmm/guest CC=clang build/agent-linux
+      - run: swift build --product uvm
+        working-directory: released
+      - run: git -c safe.directory='*' -C released log -1 --format=%h && UVM_GUEST_AGENT=$PWD/released/vmm/guest/build/agent-linux vmm/kvm/killtrace.sh released
