@@ -4,6 +4,8 @@ Kernel 27.3.1 (26C91). Read on Linux with `study.sh`; nothing here was run on a 
 
 **The prepared kernel is kept already.** `arm64-boot-test/` places it once and maps it copy on write. What is left is in one place: the kernel reads its list of drivers at every start. The list can be shortened once, in the shared file. Expected gain: 22 to 29 ms of about 141 ms to the first command. This is an estimate, not a measurement.
 
+**Built since:** `short-list.patch`, for `arm64-boot-test/` at 29d3fc08. It passes its tests on Linux with the kernels of all 69 builds from macOS 12.0.1 to 27.3.1 (run 52020222586). No start with it on a Mac yet. It leaves less out than the table below: 659,753 bytes for 27.3.1, because small descriptions stay.
+
 ## Where the time goes
 
 | Part | ms |

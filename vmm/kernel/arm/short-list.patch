@@ -1,4 +1,4 @@
-From 147dec6055050fae0fe90cc15f9769ff84b010cc Mon Sep 17 00:00:00 2001
+From 32bc826811897a3a2a860245f870cc580b50a267 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 22:34:36 +0000
 Subject: [PATCH] A shorter list of the kernel's drivers, once per kernel and
@@ -18,9 +18,9 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  arm64-boot-test/src/start.m           |   4 +-
  arm64-boot-test/test/test_shorten.c   | 239 ++++++++++++++++++++++++++
  docs/apple-silicon/decisions.md       |   1 +
- docs/apple-silicon/driver-list.md     |  54 ++++++
+ docs/apple-silicon/driver-list.md     |  56 ++++++
  docs/apple-silicon/loader.md          |   1 +
- 12 files changed, 535 insertions(+), 6 deletions(-)
+ 12 files changed, 537 insertions(+), 6 deletions(-)
  create mode 100755 arm64-boot-test/rig/measure-list.sh
  create mode 100755 arm64-boot-test/src/list-code.sh
  create mode 100644 arm64-boot-test/src/shorten.c
@@ -665,10 +665,10 @@ index f84b8621..d3ff51af 100644
  
 diff --git a/docs/apple-silicon/driver-list.md b/docs/apple-silicon/driver-list.md
 new file mode 100644
-index 00000000..9caf9637
+index 00000000..af028814
 --- /dev/null
 +++ b/docs/apple-silicon/driver-list.md
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,56 @@
 +# A shorter list of drivers for the fast start
 +
 +Apple's kernel carries a description of each of its drivers as text (`__PRELINK_INFO`): 2.1 MB in macOS 12.0.1, 3.3 MB in 27.3.1. It reads all of it at each start. On the
@@ -696,11 +696,13 @@ index 00000000..9caf9637
 +
 +`test/test_shorten.c` checks this: 28 VMs with 1 to 8 processors, 1 to 3 GB, five sets of arguments, system protection on and off and different addresses, four in turns and 24 at once. Each VM's whole used
 +memory equals that of a VM whose list was shortened in its own copy, without the file. Then each VM overwrites its list and header, and the files stay the same. A changed header, other
-+code, a short or a damaged file lead back to Apple's list. It passes with the kernels and device trees of all 69 builds from macOS 12.0.1 to 27.3.1 that Apple still serves for a VM (run RUN, on Linux).
++code, a short or a damaged file lead back to Apple's list. It passes with the kernels and device trees of all 69 builds from macOS 12.0.1 to 27.3.1 that Apple still serves for a VM (run 52020222586, on Linux).
 +
 +What it can't show on Linux is that Apple's kernel starts with this list. That takes a Mac: `rig/measure-list.sh`.
 +
 +## What stays out, and why no VM needs it
++
++The device tree that Apple makes for its own virtual Mac has no USB controller, no Bluetooth chip and no keyboard in any of the 69 builds. Only names of settings in it speak of USB or Bluetooth.
 +
 +All drivers stay. Only descriptions go, by which a driver starts when its device appears. The same rules fit each version: 319 to 706 of 652 to 1,172 descriptions go.
 +
