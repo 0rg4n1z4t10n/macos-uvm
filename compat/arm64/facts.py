@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""facts.py IMAGES PLACES OUT: for each restore image in the list, what it has for a virtual Mac (vma2macosap): the parts, their sizes, the kernel, its drivers, the nodes of the device tree, and which
+"""facts.py IMAGES PLACES OUT [BUILD...]: for each restore image or whole update in the list, what it has for a virtual Mac (vma2macosap): the parts, their sizes, the kernel, its drivers, the nodes of the device tree, and which
 places of ours are in the kernel. Reads only those parts from Apple's server, runs nothing of them and keeps names and numbers. One line of JSON per build goes to OUT."""
 import concurrent.futures, json, pathlib, plistlib, re, struct, subprocess, sys, tempfile, zlib
 from images import get
@@ -37,6 +37,10 @@ class Image:
                 q += 4 + l
             self.files[d[p + 46:p + 46 + nl].decode("utf-8", "replace")] = (method, *v)
             p += 46 + nl + xl + cl
+        self.under = min((n for n in self.files if n.endswith("BuildManifest.plist")), key=len)[:-19]
+
+    def size(self, name):
+        return self.files.get(self.under + name, (0, 0, 0))[2]
 
     def part(self, at, n):
         with get(self.url, headers={"Range": "bytes=%d-%d" % (at, at + n - 1)}) as r:
@@ -47,7 +51,7 @@ class Image:
         return b
 
     def file(self, name):
-        method, packed, size, at = self.files[name]
+        method, packed, size, at = self.files[self.under + name]
         h = self.part(at, 30)
         b = self.part(at + 30 + sum(struct.unpack_from("<2H", h, 26)), packed)
         return zlib.decompress(b, -15) if method == 8 else b
@@ -116,7 +120,7 @@ def parts(k):
 
 
 def look(e, places):
-    out = {"version": e["version"], "build": e["build"]}
+    out = {"version": e["version"], "build": e["build"], "from": "image" if e["url"].endswith(".ipsw") else "update"}
     im = Image(e["url"])
     bm = plistlib.loads(im.file("BuildManifest.plist"))
     kinds = {}
@@ -127,9 +131,10 @@ def look(e, places):
     virtual = [i for i in kinds.get("vma2macosap", []) if i["Info"].get("RestoreBehavior") == "Erase"] or kinds.get("vma2macosap")
     if not virtual:
         return out
+    out["large"] = sorted(([n[len(im.under):], f[2]] for n, f in im.files.items() if f[2] > 100 << 20), key=lambda x: -x[1])[:12]
     man = virtual[0]["Manifest"]
     path = lambda *keys: next((man[k]["Info"]["Path"] for k in keys if k in man and "Path" in man[k].get("Info", {})), None)
-    out["parts"] = {k: [v["Info"]["Path"], im.files.get(v["Info"]["Path"], (0, 0, 0))[2]] for k, v in man.items() if "Path" in v.get("Info", {})}
+    out["parts"] = {k: [v["Info"]["Path"], im.size(v["Info"]["Path"])] for k, v in man.items() if "Path" in v.get("Info", {})}
     with tempfile.TemporaryDirectory() as d:
         k = unwrap(im.file(path("RestoreKernelCache", "KernelCache")), d, "kernel")
         t = unwrap(im.file(path("RestoreDeviceTree", "DeviceTree")), d, "tree")
@@ -160,7 +165,7 @@ images = json.load(open(sys.argv[1]))
 only = set(sys.argv[4:])
 bad = 0
 with open(sys.argv[3], "w") as f, concurrent.futures.ThreadPoolExecutor(3) as pool:
-    for r in pool.map(safe, [e for e in images if not e["version"].startswith("11.") and (not only or e["build"] in only)]):
+    for r in pool.map(safe, [e for e in images if int(e["version"].split(".")[0]) > 11 and (not only or e["build"] in only)]):
         f.write(json.dumps(r) + "\n")
         f.flush()
         p = r.get("places", {})
