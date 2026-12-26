@@ -120,13 +120,13 @@ VM doesn't need them on the host any more, and an upgrade of uvm can't break a b
 
 - `small`: command line tools, their libraries and what those read. `full`: all of the system volume, which has what recovery lacks (zsh, git's
   stub, the Simulator's services). None of it is started: process 1 is ours, as with the recovery base, and
-  if it becomes Apple's launchd (`kill -USR1 1`), that finds only our three jobs. Apple's job files are in `/System/Library/LaunchDaemons.uvm-disabled` and
+  if it becomes Apple's launchd (`/usr/local/uvm/uvm-init launchd`), that finds only our three jobs. Apple's job files are in `/System/Library/LaunchDaemons.uvm-disabled` and
   `LaunchAgents.uvm-disabled`, and launchd's own list of jobs (`xpc/launchd.plist`) is a copy without them (`jobs()` in `base-spec.sh`, for all three
   kinds of base). A whole macOS has 852 there, a few of them under
   `AppExtensions` and `SystemLibraryTreeState`, which recovery doesn't have **[M]** (51739363921-hostbase, 026.log). An
   image that needs one of Apple's services names it (`services:`). With the host's files a VM starts with none of them: 3 job files of ours, 12 processes in
   all **[M]** (51759929634-hostbase, 029.log).
-- **Switching to Apple's launchd** (`kill -USR1 1`) ended a VM on the host's files: a whole macOS makes launchd do all the steps of a Mac's start, and its
+- **Switching to Apple's launchd** (`uvm-init launchd`, up to macOS 15 also `kill -USR1 1`) ended a VM on the host's files: a whole macOS makes launchd do all the steps of a Mac's start, and its
   disk check (`fsck -qL -R 1`) fails on a read-only HFS+ disk, which panics the kernel ("fsck[20] exited"). With recovery's files launchd says "BaseSystem environment
   starting" and leaves those steps out **[M]** (029.log, serial-over-live-stubs.log and serial-over-rec-1.log). What tells it so is `/System/Library/BaseSystem`, the only path of
   that kind in launchd's libraries that recovery has and a whole macOS lacks (032.log). So a base from a whole macOS has that name as a link that leads nowhere, and
@@ -224,7 +224,7 @@ where the 2 GB matter. The copy has no use left: the map does the same in a tent
 
 ## Intel: still open
 
-1. Live mode on macOS 26 and on 14 and older, whose library cache lies elsewhere.
+1. Live mode on macOS 14 and older, whose library cache lies elsewhere.
 2. What runs in it that doesn't in recovery: git and Xcode's tools need a developer folder, which is on the Data volume.
 3. A Mac whose macOS is updated while a VM runs: the VMM gives errors for files that changed **[L]**.
 
@@ -277,6 +277,23 @@ macOS 26.7.3's kernel takes the HFS+ disk as its root as well, 4 of 4 starts on 
 **[M]** (51604713045-hostbase, 008.log, which ran on another branch by accident). Three rounds in turns, medians: disk to mounted root 0.31 s against 0.75
 on APFS, faster in 3 of 3; first command 6.53 s against 7.23, faster in 2 of 3. The totals aren't a fair race: the APFS disk had its library cache still
 packed, `UVM_VMM_PAGES_LATER=5000` was on, and that Mac was slow and uneven.
+
+**All of the host's own files** (live mode) start a VM there as well, 15 of 15 on the first Mac, with the host's kernel, which is byte for byte recovery's **[M]** (51899258129-hostbase, 050.log). First command after 4.42 s against 3.04
+with recovery's files, middle of five in turns. Two things had to change:
+
+- **The signature in two parts.** The VMM didn't find its place in 26's kernel, so the library cache kept one part, which costs more the bigger the cache is, and the host's is six times recovery's. It finds it now
+  ([boot-decisions 47](boot-decisions.md#47-the-library-caches-signature-in-two-parts)). First command in seconds, middle of each Mac's pairs **[M]** (053.log and its lost runs):
+
+  | Mac | Host, one part | Host, two parts | Recovery, two parts |
+  |---|---|---|---|
+  | 1 (2 pairs) | 6.75 | 5.77 | 4.13 |
+  | 2 (4 pairs) | 7.47 | 4.92 | 4.09 |
+  | 3 (4 pairs, very slow) | 8.47 | 9.71 | not reached |
+  | 4 (4 pairs) | 6.19 | 4.83 | 4.56 |
+
+- **The hand-over to Apple's launchd.** 26's kernel lets no program signal process 1, not even as root, so `kill -USR1 1` fails there. `/usr/local/uvm/uvm-init launchd` asks our init instead, which is process 1's child (054.log).
+
+A read-ahead list made for that build didn't help (5.54 s, 050.log).
 
 ### The time to make the disk
 
@@ -348,6 +365,12 @@ Scripts are in `vmm/hostbase/live`; a push to `vmm/hostbase/ci/session-on` start
 | 047 | The same with a program of ours under that name | the folders are there, 2 of 2 |
 | 048 | `services:`, waited for from outside, with a beacon every second | first Mac lost at the first build; the second: 6 of 6 passed (`codesign -v`, GitHub's runner's services, `hdiutil`) |
 | 046 | `services:` through `uvm exec` | asked too early again: the command itself waited, on the side from before the takeover; 048 waits outside |
+| 050 | macOS 26: the host's files against recovery's, with and without a read-ahead list of its own | 15 of 15 starts; 4.42 s, 5.54 with the list, 3.04 with recovery's files |
+| 051 | macOS 26: 40 programs at once; the hand-over to launchd | 3 starts, no program killed; the hand-over isn't possible by signal: "Operation not permitted" |
+| 052 | macOS 26: uvm's `services:` | build and run work, the hand-over fails as in 051 |
+| 053 | macOS 26: the signature in two parts against one | four Macs: on three the two parts are faster (9 of 10 pairs), on a very slow one slower; no program killed in 8 starts; level with recovery to 0.8 s behind |
+| 054 | macOS 26: the hand-over by `uvm-init launchd` | 3 of 3: the host's files, `small` and recovery's; `codesign -v` right in each. `amfid` crashed once on `small` and was started again |
+| 055 | macOS 26: uvm 0.0.11's `services:` with that | 3 of 3: `code-signing`, `runner`, `disk-images`, there after 9.3 to 10.9 s. `-v` at any path isn't in uvm 0.0.11 yet |
 | 001 | What an Intel Mac has. No VM | waiting |
 
 ## What helped

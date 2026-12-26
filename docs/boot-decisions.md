@@ -98,7 +98,7 @@ Where the time of one start goes today, stretch by stretch, is in
 | 44 | [The agent starts bash itself](#44-the-agent-starts-bash-itself) | default on the guest branch | 0.06 s for a first shell command | no switch |
 | 45 | [The kernel kept ready for the next start](#45-the-kernel-kept-ready-for-the-next-start) | off on GitHub's Macs: two Macs lost around its starts; to test on a physical Mac | 0.15 s of the VMM's own work | `UVM_VMM_READY=` |
 | 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six default, two dropped | 0.5 s on ordinary Macs, nothing on a quick one | each variable set to nothing |
-| 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default since 25 Dec after release 0.0.7 up to macOS 15: 0.16 s from process 1 to the first command in 11 of 12 pairs on three Macs, 20 of 20 starts clean; bases record it in image.json and the VMM follows. macOS 26 keeps one part: the change to its shared region isn't found there yet, so commands would wait (131) | 0.16 s | `CACHE_HASHES=code` for a base with one signature; `UVM_VMM_CACHE_LATER=0` |
+| 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default since 25 Dec after release 0.0.7: 0.16 s from process 1 to the first command in 11 of 12 pairs on three Macs, 20 of 20 starts clean; bases record it in image.json and the VMM follows. on macOS 26 since the VMM finds its place in that kernel too (053) | 0.16 s | `CACHE_HASHES=code` for a base with one signature; `UVM_VMM_CACHE_LATER=0` |
 | 48 | [The commpage's first write before its address is known](#48-the-commpages-first-write-before-its-address-is-known) | default | nothing; against a rare panic | `UVM_VMM_COMMPAGE=0` |
 
 ## 1. Apple's recovery system as the base
@@ -402,11 +402,11 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 
 ## 31. launchd on demand
 
-- **What and where:** `kill -USR1 1` turns process 1 into Apple's launchd in the running VM; connections and commands go on. ffb4b92, 24 Dec 01:18; without a gap since a86a07a, 11:41.
+- **What and where:** `/usr/local/uvm/uvm-init launchd` turns process 1 into Apple's launchd in the running VM (until 26 Dec `kill -USR1 1`, which still works up to macOS 15; the kernel of 26 refuses signals to process 1, `cansignal_nomac()` in Apple's `kern_sig.c`, so the command asks our init, its child); connections and commands go on. ffb4b92, 24 Dec 01:18; without a gap since a86a07a, 11:41.
 - **Problem:** some programs need launchd's services, most starts don't.
 - **Measured:** about 4 s with one job and 12 with all of recovery's (thread's report, not checked). Costs nothing at the start.
-- **Risks and limits:** the signal has to come before the program that needs it.
-- **Turn it off:** it happens only on the signal.
+- **Risks and limits:** it has to come before the program that needs it.
+- **Turn it off:** it happens only on that command.
 
 ## 32. Memory size and number of processors
 
@@ -650,8 +650,12 @@ Off unless set, except those marked "now 42", which became default with entry 42
   Until the full signature is there, a program that maps the library cache anew is refused, and one that insists on checked pages (`CS_ENFORCEMENT`) would be killed at a page without a hash; of 420 processes on an Intel Mac
   only one of Apple's had that (`181.log`, the guest thread's count, not checked). More in [`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md).
 - **Programs ended at a page without a hash:** the kernel judges a fault in the cache by the shared region's own map, which always enforces signatures, so until the full signature is there any program with `CS_KILL` or `CS_HARD` that uses such code is ended or crashes; Apple's `configd` in ten of ten starts (control channel, run 51729689984). Either commands wait for the full signature (`uvm.hold`, process 1's default since 19cd878), or the VMM stops that one map enforcing (`pages_before_their_hash()` in `kcboot.c`, 692d78f) and says so with `uvm.hold=0`; a page that differs from its hash still ends the program. `UVM_VMM_KILL_UNSIGNED=1` or `UVM_VMM_SECURE=1` leave the map alone, and commands then wait. Never neither.
-- **Turn it on:** `CACHE_HASHES=later` when the image is made, and `UVM_VMM_CACHE_LATER=1`.
-- **State:** the default of the release after 0.0.5 until 25 Dec 09:10; since then one signature is the default again (`CACHE_HASHES=code`, the check left on), as in 0.0.6, until the control channel's last starts with the kernel change (live 234, 236) are in. A kept kernel (`UVM_VMM_READY`) now keeps the place of the check and `uvm.hold=0` too, so the check comes back on and commands don't wait there either.
+- **macOS 26:** the compiler treats the same line of Apple's source in three ways: up to 15 one call of the setter, in 26.0 two, for two maps, in 26.7 none, as it is written out in place, twice. Until 26 Dec the VMM only knew the
+  first, so macOS 26 kept one part. Now it handles all three (`no_enforcement_in_place()`; checked on 15.8.3, 26.0, 26.7.3 and 26.7.5 on Linux, run 51902327496). On four Macs with 26.7.3 and all of the host's files, first
+  command with two parts and with one, middle of the pairs: 5.77 and 6.75 s, 4.92 and 7.47, 4.83 and 6.19, faster in 9 of 10 pairs; on a fourth, very slow one 9.71 and 8.47, faster in 1 of 4. With recovery's files 4.56 and 5.70 s, faster in 3 of 4.
+  40 programs at once in eight starts, none ended (`053.log` and its lost runs on 51899258129-hostbase).
+- **Turn it off:** `CACHE_HASHES=code` when the image is made.
+- **State:** the default on every version. A kept kernel (`UVM_VMM_READY`) keeps the place of the check and `uvm.hold=0` too, so the check comes back on and commands don't wait there either.
 
 ## 48. The commpage's first write before its address is known
 
