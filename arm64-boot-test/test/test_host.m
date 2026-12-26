@@ -51,7 +51,7 @@ static void frame(CGSize points, CGRect back, CGRect front, uint32_t green) {
 
 static void counts(NSWindow *w, int out[4]) {
     memset(out, 0, 4 * sizeof *out);
-    IOSurfaceRef s = (__bridge IOSurfaceRef)w.contentView.layer.sublayers.firstObject.contents;
+    IOSurfaceRef s = (__bridge IOSurfaceRef)w.contentView.layer.sublayers.lastObject.sublayers.firstObject.contents;
     if (!s) return;
     IOSurfaceLock(s, kIOSurfaceLockReadOnly, NULL);
     for (size_t y = 5; y < IOSurfaceGetHeight(s); y += 10)
@@ -68,6 +68,11 @@ static NSWindow *titled(NSString *t) {
     return nil;
 }
 
+static bool spins(NSString *t) {
+    NSArray<CALayer *> *l = titled(t).contentView.layer.sublayers;
+    return l.count == 2 && !l[0].hidden && l[1].hidden;
+}
+
 static void play(void) {
     while (!guest) usleep(10000);
     __block CGSize p;
@@ -78,10 +83,10 @@ static void play(void) {
     CHECK([said hasPrefix:@"dock "], "the guest hears where the Dock is: %s", said.UTF8String);
     tell([NSString stringWithFormat:@"windows 1 %.0f %.0f\n1 50 0 100 100 400 300 back\nicon Terminal -\n", p.width, p.height]);
     usleep(300000);
-    on_main(^{ CHECK(titled(@"back").visible && titled(@"back").contentView.layer.sublayers.count == 2, "a window shows at once, with a spinner"); });
+    on_main(^{ CHECK(titled(@"back").visible && spins(@"back"), "a window shows at once, with a spinner"); });
     usleep(300000);
     for (int i = 0; i < 4; i++) frame(p, back, none, 0xff00ff00), usleep(300000);
-    on_main(^{ CHECK(titled(@"back").contentView.layer.sublayers.count == 1, "the spinner goes with the first picture"); });
+    on_main(^{ CHECK(!spins(@"back"), "the spinner goes with the first picture"); });
     tell(@"pointer 16.0 24.0 4.0 5.0 iVBORw0KGgoAAAANSUhEUgAAACAAAAAwCAYAAABwrHhvAAAAM0lEQVR42u3OIQEAAAwEoetfeovxBoGnq1tKQEBAQEBAQEBAQEBAQEBAQEBAQEBAQGAdeHEJ9KaRLq68AAAAAElFTkSuQmCC\n");
     on_main(^{
         NSRect r = titled(@"back").frame;
@@ -103,10 +108,29 @@ static void play(void) {
         counts(titled(@"back"), n);
         CHECK(!n[0] && !n[2] && !n[3] && n[1] == 80 * 60, "the covered window is all its own: %d of the front one, %d its own, %d of the desktop, %d black", n[0], n[1], n[2], n[3]);
     });
+    tell([NSString stringWithFormat:@"windows 1 %.0f %.0f\n1 50 0 100 100 400 300 back\n", p.width, p.height]);
+    for (int i = 0; i < 4; i++) usleep(300000), frame(p, back, none, 0xff00ff00);
+    frame(p, back, none, 0xff000000);
+    usleep(50000);
+    on_main(^{
+        int n[4];
+        counts(titled(@"back"), n);
+        CHECK(!n[3] && n[1] == 80 * 60 && !spins(@"back"), "a window that turns black keeps its picture: %d its own, %d black", n[1], n[3]);
+    });
+    usleep(500000);
+    on_main(^{ CHECK(spins(@"back"), "then the spinner"); });
+    sleep(5);
+    on_main(^{ CHECK(!spins(@"back"), "a window that stays black is black"); });
+    frame(p, back, none, 0xff00ff00);
+    usleep(300000);
+    on_main(^{ CHECK(!spins(@"back"), "its picture is back"); });
+    tell([NSString stringWithFormat:@"windows 2 %.0f %.0f\n2 50 0 300 200 300 250 front\n1 50 0 100 100 400 300 back\n", p.width, p.height]);
+    frame(p, back, front, 0xff00ff00);
+    usleep(500000);
     frame(p, back, front, 0xff00ee00);
     usleep(500000);
     on_main(^{
-        IOSurfaceRef s = (__bridge IOSurfaceRef)titled(@"back").contentView.layer.sublayers.firstObject.contents;
+        IOSurfaceRef s = (__bridge IOSurfaceRef)titled(@"back").contentView.layer.sublayers.lastObject.sublayers.firstObject.contents;
         IOSurfaceLock(s, kIOSurfaceLockReadOnly, NULL);
         const uint8_t *b = IOSurfaceGetBaseAddress(s);
         uint32_t shows = *(const uint32_t *)(b + 20 * IOSurfaceGetBytesPerRow(s) + 80), covered = *(const uint32_t *)(b + 400 * IOSurfaceGetBytesPerRow(s) + 700 * 4);

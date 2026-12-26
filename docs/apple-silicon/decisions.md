@@ -179,6 +179,13 @@ again with new values, so the ten waits stay.
 | A sheet gets no window of its own on the Mac. It's part of the picture of the window it hangs on | Its window is larger than it looks, for the shadow, and shows what's behind it there. The clicks reach it by their place | Listed right in the guest on a real Mac |
 | `uvm-window` sends long lines in pieces of 16 KB | The way to the Mac took 64 KB at once. Calculator's icon has 67 KB, so its window never came | Cause seen on a real Mac |
 | An app without an icon file gets the icon that macOS draws in the guest (`NSWorkspace`) | Startup Disk has only a description: a white symbol on gray | Not run |
+| The guest's pointer is hidden, and the Mac's takes its look: size, hot spot and picture go over whenever `SLSCurrentCursorSeed` changes | The guest's window server draws the pointer into the picture, so it was in screenshots and stayed in windows that weren't in use. Programs still set its look, and the events that move it stay | Hidden, and arrow, text cursor and resize arrows told, in the guest on a real Mac |
+| A window opens as soon as the guest has it. A spinner on the Mac's window color is always its lowest layer, and the guest's picture lies in front, on black | Holding it back until the first picture looked slow. Always there, it needs no moment of its own to appear. It rests while a picture is in front | Tested on a GitHub Mac with a made-up window |
+| When the guest draws a window black, title bar and buttons included, the Mac shows a copy of its last picture for 0.15 s, then the spinner. After 5 s it shows the black | The guest does so while a window closes. The card draws into a few surfaces in turn, so the last good one turned black a moment later. A window that is really black must stay visible | Not run |
+| `NSAutomaticWindowAnimationsEnabled` is off in the guest | Its windows would fade in and out over a black screen. The Mac's own windows move instead | Not run |
+| The light look's files (`Aqua.car` and others that recovery lacks) come from this Mac's SystemAppearance.bundle, from macOS 26 on. On an older one the dark files stand in | A program over a white page turns to the light look, draws no bar and crashes with a new tab. The files stay on this Mac, in the VM's disk image | Not run |
+| Fonts, Frameworks and PrivateFrameworks are layers of their own in the start with all libraries: recovery's fonts also one folder higher, and links to the frameworks of Apple's cryptex | CoreText and Safari look for them where a full macOS has them | Not run |
+| Safari is started once for its container before it opens | The first start ends when it asks for a service that moves old files into the container | Not run |
 
 ## Remote session
 

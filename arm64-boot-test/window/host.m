@@ -126,13 +126,13 @@ static void wear_icon(void);
 @property int asleep; /* in the Dock: 1 once the guest has said so, 2 once it's also gone from the guest's list */
 @property CGRect guest; /* in points of the guest's screen, from its top left corner */
 @property double opened, pictured; /* when it opened, when it last had a picture that isn't black */
-@property (nonatomic, strong) CALayer *cover; /* a spinner, until the first picture */
+@property (nonatomic, strong) CALayer *spinner, *front; /* the spinner is always there, and the guest's picture lies in front of it */
 @property (nonatomic, strong) NSData *fronts; /* the boxes of the windows in front of it that cover a part, in the guest's points */
 @property double moved; /* when those or its own place last changed */
 @end
 
 /* An empty window in the Mac's look with the spinner that macOS shows while it brings windows back. */
-static CALayer *new_cover(void) {
+static CALayer *new_spinner(void) {
     CALayer *c = [CALayer layer], *bar = [CALayer layer];
     CAReplicatorLayer *ring = [CAReplicatorLayer layer];
     [NSApp.effectiveAppearance performAsCurrentDrawingAppearance:^{
@@ -157,7 +157,8 @@ static CALayer *new_cover(void) {
     return c;
 }
 
-static void place_cover(CALayer *c, CGRect r) {
+static void place_spinner(CALayer *c, CGRect r) {
+    if (CGRectEqualToRect(c.frame, r)) return;
     [CATransaction begin];
     CATransaction.disableActions = YES;
     c.frame = r;
@@ -191,6 +192,7 @@ static bool black(CGRect r) {
     IOSurfaceRef shown[2];
     int turn;
     bool frozen;
+    double empty; /* since when the guest draws it black */
 }
 - (void)dealloc {
     free(own);
@@ -268,7 +270,7 @@ static bool black(CGRect r) {
 - (BOOL)acceptsFirstMouse:(NSEvent *)e { return YES; }
 
 - (void)put:(id)picture at:(CGRect)frame {
-    CALayer *whole = self.layer.sublayers.firstObject;
+    CALayer *whole = _front.sublayers.firstObject;
     [CATransaction begin];
     CATransaction.disableActions = YES;
     whole.frame = frame;
@@ -276,8 +278,20 @@ static bool black(CGRect r) {
     [CATransaction commit];
 }
 
-/* The guest's window server draws a window black for a moment while it closes. The card draws into the same few surfaces in turn, so the last good one turns black as well:
- * what shows until then is the window's own copy. */
+/* The guest's window server draws a window black for a moment while it opens and closes: its title bar and buttons too. Then the last picture stays for a moment, and the
+ * spinner follows. A window that stays black for longer is black itself. */
+#define KEEPS_LAST 0.15
+#define BLACK_ITSELF 5.0
+
+- (void)uncover:(bool)picture {
+    [CATransaction begin];
+    CATransaction.disableActions = YES;
+    _front.hidden = !picture;
+    _spinner.hidden = picture; /* so that it doesn't draw all the time behind a picture */
+    [CATransaction commit];
+}
+
+/* The card draws into the same few surfaces in turn, so the last good one turns black as well. This shows the window's own copy instead. */
 - (void)freeze {
     if (frozen || !copied || !_pictured) return;
     IOSurfaceRef s = [self surface:newest];
@@ -288,18 +302,32 @@ static bool black(CGRect r) {
 
 /* The layer holds the whole screen, moved so that the guest's window shows. */
 - (void)show {
-    if (_cover) place_cover(_cover, self.bounds);
+    place_spinner(_spinner, self.bounds);
+    if (!CGRectEqualToRect(_front.frame, self.bounds)) {
+        [CATransaction begin];
+        CATransaction.disableActions = YES;
+        _front.frame = self.bounds;
+        [CATransaction commit];
+    }
     if (!screen || !points.width || _asleep) return;
     double now = CFAbsoluteTimeGetCurrent();
-    if (black(_guest)) return [self freeze];
+    if (!black(_guest)) empty = 0;
+    else if (!empty) {
+        empty = now;
+        for (int i = 0; i < 2; i++) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)((i ? BLACK_ITSELF : KEEPS_LAST) * NSEC_PER_SEC) + 20000000), dispatch_get_main_queue(), ^{ [self show]; });
+    }
+    if (empty && now - empty < BLACK_ITSELF) {
+        [self freeze];
+        if (now - empty >= KEEPS_LAST) [self uncover:false];
+        return;
+    }
     if (!_pictured) printf("a window's first picture came %.1f s after it opened\n", now - _opened);
     _pictured = now;
     frozen = false;
-    [_cover removeFromSuperlayer];
-    _cover = nil;
     IOSurfaceRef alone = [self alone];
     [self put:(__bridge id)(alone ?: screen) at:alone ? CGRectMake(0, 0, _guest.size.width, _guest.size.height)
                                                        : CGRectMake(-_guest.origin.x, CGRectGetMaxY(_guest) - points.height, points.width, points.height)];
+    [self uncover:true];
 }
 
 - (CGPoint)place { return place_in_guest(NSEvent.mouseLocation, self.window.frame, _guest); }
@@ -369,14 +397,15 @@ static NSWindow *new_window(CGRect r, int layer) {
     v.opened = CFAbsoluteTimeGetCurrent();
     v.layer = [CALayer layer];
     v.wantsLayer = YES;
-    [v.layer addSublayer:[CALayer layer]];
     v.layer.masksToBounds = YES;
-    v.layer.backgroundColor = NSColor.blackColor.CGColor;
+    if (!layer) [v.layer addSublayer:v.spinner = new_spinner()];
+    [v.layer addSublayer:v.front = [CALayer layer]];
+    v.front.masksToBounds = YES;
+    v.front.backgroundColor = NSColor.blackColor.CGColor;
+    v.front.hidden = YES;
+    [v.front addSublayer:[CALayer layer]];
     if (!layer) {
         v.layer.cornerRadius = 10;
-        v.cover = new_cover();
-        [v.layer addSublayer:v.cover];
-        place_cover(v.cover, v.bounds);
     }
     w.contentView = v;
     [w makeFirstResponder:v];

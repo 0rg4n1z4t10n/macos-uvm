@@ -120,3 +120,24 @@ On the owner's Mac, 2026-12-26. "Session" means tried in the VM's side only.
 | U1 | Disk Utility: the disk "uvm" | Mounted at /, both disks with name and icon | 0.0.16: not mounted, second disk without name and icon | Mounted since 0.0.17, not looked at. Names and icons open |
 | U2 | Startup Disk's icon in the Dock | Its own | 0.0.16: none | Written, not run |
 | F1 | Safari | Its window | 0.0.16: ends with signal 6 | Open |
+
+## From the test of 0.0.19
+
+| # | Test | Expected | Seen | 0.0.20 |
+|---|---|---|---|---|
+| N1 | Web Browser: open google.com | The page | 0.0.19: the page | Works |
+| N3 | Web Browser with a white page open | The bar with the address and the buttons above the page | 0.0.19: no bar, the page fills the window | Written: the light look's files come from this Mac |
+| N4 | Web Browser: a new tab, with a white page open | The tab bar with both tabs | 0.0.19: ends with signal 11 while it makes the tab bar | The same repair |
+| A8 | Terminal's own entries in its Dock menu | All four, and the profiles | 0.0.19: all there | Works |
+| A9 | The app's icon in the Dock, at the start and after a minute | Its own | 0.0.19: a gray placeholder for Terminal | Written: set again after each change |
+| W8 | Yellow button, Cmd+M | The window goes into the Mac's Dock | 0.0.19: gray in Terminal and Web Browser, so nothing happens. Both apps decide that themselves in recovery | Open |
+| W9 | RepairAssistant's question before it ends, from Quit in its Dock menu | One window, no brighter patch | 0.0.19: right. RepairAssistant has no Quit entry with a shortcut, so Cmd+Q does nothing, as in Apple's recovery | Works |
+| S5 | Open each app and watch its first second | At once a window in the Mac's own light or dark color with a spinner, then the app's picture. Never black | Not tried | Mac's side tested on a GitHub Mac |
+| S6 | Open an app that ends before it draws | The window with the spinner goes away with the app | Not tried | Written |
+| S7 | Close Terminal with the red button, Cmd+W and Cmd+Q | The last picture, and the spinner if it takes longer. Never black | 0.0.19: black for up to a second | Written |
+| S8 | An app whose window is really black, without a title bar | It shows black after 5 s | Not tried | Written |
+| P1 | Take a screenshot of a window alone (Cmd+Shift+4, space) with the pointer over it | No pointer in the picture | 0.0.19: the VM's arrow is in it | Session: the VM's pointer is hidden |
+| P2 | Move the pointer over a window, then to another Mac app | No pointer stays behind in the window | 0.0.19: it stays | The same repair |
+| P3 | Move over Terminal's text, its title bar and its edge | Text cursor, arrow, resize arrows, each pointing where the click lands, in the size the VM uses | Not tried | Session: all three shapes and their hot spots are told. The Mac's side is tested on a GitHub Mac |
+| C1 | Calculator | Its window, with letters | 0.0.19: not tried | Letters: written, not run |
+| F1 | Safari | Its window with www.apple.com | 0.0.16: ends with signal 6 | Two causes repaired, not run |

@@ -9,6 +9,7 @@
 @property CGColorRef backgroundColor;
 @property CGRect bounds;
 @property CGPoint position;
+@property (getter=isHidden) BOOL hidden;
 @property float opacity;
 - (void)removeFromSuperlayer;
 - (void)addAnimation:(id)a forKey:(NSString *)k;
