@@ -3,6 +3,8 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.25:** a session for the night also copies Rosetta from this Mac, if it's installed: Apple's own files of it, the library cache for Intel programs and the Intel part of a few of
+  macOS's own tools, up to a few GB in the same folder, if 15 GB are free. The virtual machine gets them read-only.
 - **New since 0.0.24:** the whole screen has the virtual machine's own menu bar, with the Apple menu and the menus of the app in front. The Mac's menu bar then has only "VM" and "Window".
 - **New since 0.0.23:** Safari shows pages. Menus, popovers and dialogs have their own shape, a menu closes when another app or Space comes to the front, and dialogs no longer lie over other apps.
   Copy and paste between the Mac and the virtual machine: the Mac's clipboard is read only when something is pasted in one of the virtual machine's windows, never what a password manager marks

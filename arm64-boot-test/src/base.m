@@ -245,9 +245,11 @@ static int trust_all(NSArray<NSString *> *places, NSString *disk) {
             struct stat st;
             if (lstat(file.fileSystemRepresentation, &st) || !S_ISREG(st.st_mode) || st.st_size < 4096) continue;
             NSData *d = [NSData dataWithContentsOfFile:file options:NSDataReadingMappedIfSafe error:nil];
-            blob code = arm64_part((blob){(uint8_t *)d.bytes, d.length});
+            blob all = {(uint8_t *)d.bytes, d.length}, code = arm64_part(all), intel = intel_part(all);
             uint8_t hash[20];
             if (code.data && !code_hash(code, hash)) list = trust_add(list, hash), n++;
+            if (intel.data && !code_hash(intel, hash)) list = trust_add(list, hash), n++;
+            if (d.length && !cache_hash(all, hash)) list = trust_add(list, hash), n++;
         }
     [[NSData dataWithBytesNoCopy:list.data length:list.len] writeToFile:[disk stringByAppendingString:@".trust"] atomically:YES];
     return n;
@@ -386,6 +388,43 @@ int host_parts(NSString *helpers) {
     close_image(base);
     printf("this Mac's own parts: %lu, with %d programs\n", (unsigned long)taken.count, trust_all(taken, in_cache(@"host.img")));
     return make_layer_image(@"host", @"{\"order\": 90}\n", spec, helpers) || ![version writeToFile:recipe atomically:YES encoding:NSUTF8StringEncoding error:nil] ? -1 : 0;
+}
+
+/* For a session too: Rosetta, if this Mac has it, on a disk of its own. Its own files, the part for Intel of dyld and of a few small tools, and the library cache for Intel programs. */
+int rosetta_parts(NSString *helpers) {
+    NSFileManager *files = NSFileManager.defaultManager;
+    NSString *recipe = in_cache(@"rosetta-recipe.txt"), *version = [@"1 " stringByAppendingString:NSProcessInfo.processInfo.operatingSystemVersionString], *own = @"/Library/Apple/usr/libexec/oah";
+    if (![files fileExistsAtPath:own]) return printf("this Mac doesn't have Rosetta\n"), -1;
+    if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:version]) return access(in_cache(@"rosetta.img").fileSystemRepresentation, R_OK);
+    struct statfs space;
+    if (!statfs(cache_dir().fileSystemRepresentation, &space) && (uint64_t)space.f_bavail * space.f_bsize < 15ull << 30) return printf("Rosetta is left out, since it needs more free space\n"), -1;
+    NSMutableString *spec = [NSMutableString string], *seen = [NSMutableString string];
+    NSMutableArray<NSString *> *taken = [NSMutableArray array];
+    void (^take)(NSString *) = ^(NSString *at) {
+        BOOL folder = NO;
+        if ([taken containsObject:at] || ![files isReadableFileAtPath:at] || ![files fileExistsAtPath:at isDirectory:&folder]) return;
+        [spec appendFormat:folder ? @"tree\t%@\t%@\tall\n" : @"file\t%@\t%@\n", at, at];
+        [taken addObject:at];
+    };
+    for (NSString *at in @[own, @"/Library/Apple/usr/share/rosetta", @"/Library/Apple/usr/lib", @"/usr/libexec/rosetta", @"/usr/libexec/oah", @"/usr/lib/dyld", @"/bin/ls", @"/bin/bash", @"/usr/bin/arch", @"/usr/bin/uname",
+                           @"/usr/bin/file", @"/usr/bin/openssl"]) take(at);
+    for (NSString *at in @[@"/Library/Apple/System/Library/LaunchDaemons", @"/System/Library/LaunchDaemons", @"/usr/libexec", @"/usr/lib"])
+        for (NSString *n in [files contentsOfDirectoryAtPath:at error:nil])
+            if ([n.lowercaseString containsString:@"oah"] || [n.lowercaseString containsString:@"rosetta"]) take([at stringByAppendingPathComponent:n]);
+    NSMutableArray<NSString *> *caches = [@[@"/System/Library/dyld"] mutableCopy];
+    for (NSString *n in [files contentsOfDirectoryAtPath:@"/System/Cryptexes" error:nil]) {
+        [seen appendFormat:@"/System/Cryptexes/%@\n", n];
+        [caches addObject:[NSString stringWithFormat:@"/System/Cryptexes/%@/System/Library/dyld", n]];
+    }
+    for (NSString *at in caches)
+        for (NSString *n in [files contentsOfDirectoryAtPath:at error:nil]) {
+            [seen appendFormat:@"%@/%@\n", at, n];
+            if (([n containsString:@"x86_64"] || [n hasPrefix:@"aot"]) && ![n hasSuffix:@".map"] && ![n hasSuffix:@".symbols"]) take([at stringByAppendingPathComponent:n]);
+        }
+    for (NSString *n in [files enumeratorAtPath:@"/Library/Apple/usr"]) [seen appendFormat:@"/Library/Apple/usr/%@\n", n];
+    [spec appendFormat:@"file\t%@\t/rosetta.txt\t644\n", write_file(@"rosetta-seen.txt", [seen dataUsingEncoding:NSUTF8StringEncoding])];
+    printf("Rosetta: %lu places, with %d programs\n", (unsigned long)taken.count, trust_all(taken, in_cache(@"rosetta.img")));
+    return make_layer_image(@"rosetta", @"{\"order\": 91}\n", spec, helpers) || ![version writeToFile:recipe atomically:YES encoding:NSUTF8StringEncoding error:nil] ? -1 : 0;
 }
 
 int safari_prepare(NSString *helpers) {

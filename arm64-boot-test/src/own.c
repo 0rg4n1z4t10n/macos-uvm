@@ -11,6 +11,32 @@
 
 static uint32_t rd32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4); return v; }
 static uint32_t be32(const uint8_t *p) { return __builtin_bswap32(rd32(p)); }
+static uint64_t rd64(const uint8_t *p) { uint64_t v; memcpy(&v, p, 8); return v; }
+
+/* The hash of the signature that lies at AT. */
+static int hash_at(blob m, uint64_t at, uint64_t len, uint8_t hash[20]) {
+    if (at > m.len || len > m.len - at || len < 12 || be32(m.data + at) != 0xfade0cc0) return -1;
+    const uint8_t *s = m.data + at;
+    uint32_t count = be32(s + 8);
+    for (uint64_t k = 0; k < count && 20 + k * 8 <= len; k++) {
+        uint64_t o = be32(s + 12 + k * 8 + 4);
+        if (be32(s + 12 + k * 8) != 0) continue;
+        if (o + 40 > len || be32(s + o) != 0xfade0c02 || o + be32(s + o + 4) > len || s[o + 37] != 2) return -1;
+        uint8_t full[32];
+        sha256(s + o, be32(s + o + 4), full);
+        memcpy(hash, full, 20);
+        return 0;
+    }
+    return -1;
+}
+
+/* Library caches are signed too, but aren't programs: dyld's own, and those that Rosetta has translated. */
+int cache_hash(blob f, uint8_t hash[20]) {
+    if (f.len < 256) return -1;
+    if (!memcmp(f.data, "dyld_v", 6)) return hash_at(f, rd64(f.data + 40), rd64(f.data + 48), hash);
+    if (!memcmp(f.data, "AotCache", 8)) return hash_at(f, rd64(f.data + 72), rd64(f.data + 80), hash);
+    return -1;
+}
 
 int code_hash(blob m, uint8_t hash[20]) {
     if (m.len < 32 || rd32(m.data) != 0xfeedfacf) return -1;
@@ -18,37 +44,26 @@ int code_hash(blob m, uint8_t hash[20]) {
     for (uint32_t i = 0, n = rd32(m.data + 16); i < n && off + 16 <= m.len; i++) {
         uint32_t size = rd32(m.data + off + 4);
         if (size < 8) return -1;
-        if (rd32(m.data + off) == 0x1d) {
-            uint64_t at = rd32(m.data + off + 8), len = rd32(m.data + off + 12);
-            if (at + len > m.len || len < 12 || be32(m.data + at) != 0xfade0cc0) return -1;
-            const uint8_t *s = m.data + at;
-            uint32_t count = be32(s + 8);
-            for (uint64_t k = 0; k < count && 20 + k * 8 <= len; k++) {
-                uint64_t o = be32(s + 12 + k * 8 + 4);
-                if (be32(s + 12 + k * 8) != 0) continue;
-                if (o + 40 > len || be32(s + o) != 0xfade0c02 || o + be32(s + o + 4) > len || s[o + 37] != 2) return -1;
-                uint8_t full[32];
-                sha256(s + o, be32(s + o + 4), full);
-                memcpy(hash, full, 20);
-                return 0;
-            }
-            return -1;
-        }
+        if (rd32(m.data + off) == 0x1d)
+            return hash_at(m, rd32(m.data + off + 8), rd32(m.data + off + 12), hash);
         off += size;
     }
     return -1;
 }
 
-blob arm64_part(blob f) {
-    if (f.len >= 32 && rd32(f.data) == 0xfeedfacf) return rd32(f.data + 4) == 0x0100000c ? f : (blob){NULL, 0};
+static blob part_for(blob f, uint32_t processor) {
+    if (f.len >= 32 && rd32(f.data) == 0xfeedfacf) return rd32(f.data + 4) == processor ? f : (blob){NULL, 0};
     if (f.len < 8 || be32(f.data) != 0xcafebabe) return (blob){NULL, 0};
     for (uint64_t i = 0, n = be32(f.data + 4); i < n && 8 + 20 * (i + 1) <= f.len; i++) {
         const uint8_t *a = f.data + 8 + 20 * i;
         uint64_t at = be32(a + 8), len = be32(a + 12);
-        if (be32(a) == 0x0100000c && at + len <= f.len && len >= 32) return (blob){f.data + at, len};
+        if (be32(a) == processor && at + len <= f.len && len >= 32) return (blob){f.data + at, len};
     }
     return (blob){NULL, 0};
 }
+
+blob arm64_part(blob f) { return part_for(f, 0x0100000c); }
+blob intel_part(blob f) { return part_for(f, 0x01000007); }
 
 blob trust_add(blob c, const uint8_t hash[20]) {
     blob out = {NULL, 0};

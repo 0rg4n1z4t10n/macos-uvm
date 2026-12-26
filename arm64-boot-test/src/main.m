@@ -832,6 +832,7 @@ static const struct { const char *name, *card, *args; int not_recovery; bool who
     {"full-whole", CARD, "", 0, true},
     {"full-card-in-process", "frames=1", "", 0, false},
     {"full-key-storage", CARD, " +key-storage", 0, false},
+    {"full-tso", CARD, "", 0, false},
 };
 
 /* Puts a file of this program's own making into the guest. */
@@ -872,7 +873,7 @@ static int remote_session(NSString *key, bool night) {
     if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1)) return printf("stopped: the disks couldn't be made\n"), 1;
     /* The disks of Safari and Calculator, if they were made before. */
     bool all_disks = !access(in_cache(@"safari.img").fileSystemRepresentation, R_OK) && !safari_prepare(beside(@""));
-    bool host_disk = night && all_disks && !host_parts(beside(@""));
+    bool host_disk = night && all_disks && !host_parts(beside(@"")), rosetta_disk = night && all_disks && !rosetta_parts(beside(@""));
     static atomic_bool stopping;
     signal(SIGTERM, SIG_IGN);
     dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
@@ -901,15 +902,17 @@ static int remote_session(NSString *key, bool night) {
         NSString *disks = [layer_path(1) stringByAppendingString:@":ro"];
         for (NSString *d in full ? SAFARI_DISKS : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
         if (full && host_disk) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(@"host.img")];
+        if (full && rosetta_disk) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(@"rosetta.img")];
         int ready = ask_listen(app_socket, 7071);
         NSTask *vm = [NSTask new];
         vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
         vm.arguments = @[base_image(), @(dir)];
         NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
         [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"SECONDS": [NSString stringWithFormat:@"%ld", (long)(end - time(NULL)) + 1], @"DISKS": disks, @"UVM_GFX": @(remote_starts[start].card),
-                                        @"MORE_BOOT_ARGS": [full ? host_disk ? @"uvm.layers=9" : @"uvm.layers=8" : @"uvm.layers=1" stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
+                                        @"MORE_BOOT_ARGS": [[NSString stringWithFormat:@"uvm.layers=%d", full ? 8 + host_disk + rosetta_disk : 1] stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
         [env removeObjectForKey:@"NET"];
         [env removeObjectForKey:@"UVM_WHOLE"];
+        env[@"UVM_TSO"] = strcmp(remote_starts[start].name, "full-tso") ? nil : @"1";
         env[@"UVM_CLIPBOARD"] = @"0";
         if (remote_starts[start].whole) env[@"UVM_WHOLE"] = @"1";
         vm.environment = env;
@@ -934,6 +937,7 @@ static int remote_session(NSString *key, bool night) {
         else if (remote_open(app_socket, key)) kill(child, SIGQUIT);
         else open = true;
         if (night && !host_disk) put_in_guest(in_cache(@"host-error.txt"), "host-error.txt");
+        if (night && !rosetta_disk) put_in_guest(in_cache(@"rosetta-error.txt"), "rosetta-error.txt");
         int next = WISH_NONE;
         while (vm.running && next < 0 && time(NULL) < end) {
             sleep(1);

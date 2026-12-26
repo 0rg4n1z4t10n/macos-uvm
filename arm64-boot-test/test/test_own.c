@@ -50,13 +50,24 @@ int main(int argc, char **argv) {
         uint8_t thin[64] = {0xcf, 0xfa, 0xed, 0xfe, 0x0c, 0, 0, 1}, fat[256] = {0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 2, 1, 0, 0, 7};
         assert(arm64_part((blob){thin, 64}).data == thin);
         thin[4] = 7;
-        assert(!arm64_part((blob){thin, 64}).data && !arm64_part((blob){thin, 6}).data);
+        assert(!arm64_part((blob){thin, 64}).data && !arm64_part((blob){thin, 6}).data && intel_part((blob){thin, 64}).data == thin);
         fat[28] = 1, fat[31] = 0x0c, fat[39] = 128, fat[43] = 64;
         blob b = arm64_part((blob){fat, 256});
         assert(b.data == fat + 128 && b.len == 64);
         assert(!arm64_part((blob){fat, 191}).data && !arm64_part((blob){fat, 40}).data);
         fat[36] = 0xff;
         assert(!arm64_part((blob){fat, 256}).data);
+    }
+    {
+        uint8_t cache[512] = "dyld_v1  x86_64", h[20], other[20];
+        cache[40] = 0, cache[41] = 1, cache[48] = 128;
+        const uint8_t sign[] = {0xfa, 0xde, 0x0c, 0xc0, 0, 0, 0, 80, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 20, 0xfa, 0xde, 0x0c, 0x02, 0, 0, 0, 60};
+        memcpy(cache + 256, sign, sizeof sign), cache[256 + 20 + 37] = 2;
+        assert(!cache_hash((blob){cache, 512}, h) && cache_hash((blob){cache, 300}, other) && cache_hash((blob){cache, 100}, other));
+        memcpy(cache, "AotCache", 8), cache[73] = 1, cache[80] = 128;
+        assert(!cache_hash((blob){cache, 512}, other) && !memcmp(h, other, 20));
+        cache[79] = 0xff;
+        assert(cache_hash((blob){cache, 512}, other));
     }
     if (argc > 1) {
         FILE *f = fopen(argv[1], "rb");
