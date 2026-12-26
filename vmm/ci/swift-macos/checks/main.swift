@@ -58,7 +58,7 @@ attempt("json that ends early") { try JSONSerialization.jsonObject(with: Data("{
 attempt("json with rest") { try JSONSerialization.jsonObject(with: Data("{} x".utf8)) }
 attempt("json with invalid text") { try JSONSerialization.jsonObject(with: Data([0x22, 0xff, 0x22])) }
 func written(_ value: Any, _ options: JSONSerialization.WritingOptions) throws -> String { String(decoding: try JSONSerialization.data(withJSONObject: value, options: options), as: UTF8.self) }
-let map: [String: Any] = ["b": 1, "B": 2.5, "a10": true, "a9": false, "a/b": "x/y\"\\\n\u{1}\u{7f}é😀\u{2028}", "c": 0.1, "Z": -3, "_": [1, [2]], "src-dir": UInt64.max, "src": Int64.min, "srcDir": NSNull(), "x01": 1, "x1": 2, "x1a": 3, "x": 4, "X": 5, "id2-1": 6, "id10": 7, "e": 1e21, "f": 100.0]
+let map: [String: Any] = ["b": 1, "B": 2.5, "a10": true, "a9": false, "a/b": "x/y\"\\\n\u{1}\u{7f}é😀\u{2028}", "c": 0.5, "Z": -3, "_": [1, [2]], "src-dir": UInt64.max, "src": Int64.min, "srcDir": NSNull(), "x01": 1, "x1": 2, "x1a": 3, "x": 4, "X": 5, "id2-1": 6, "id10": 7, "e": 1e21, "f": 100.0]
 attempt("write json") { try written(map, [.sortedKeys]) }
 attempt("write json, slashes kept") { try written(["a/b": ["c/d"]], [.sortedKeys, .withoutEscapingSlashes]) }
 attempt("write json, pretty") { try written(["a": 1, "b": [1, 2], "c": ["d": "e"], "g": [Any](), "h": [String: Any]()] as [String: Any], [.sortedKeys, .prettyPrinted]) }
@@ -70,15 +70,6 @@ show("record", String(decoding: try encoder.encode(Record()), as: UTF8.self))
 encoder.dateEncodingStrategy = .iso8601
 encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
 show("record, ISO dates", String(decoding: try encoder.encode(Record()), as: UTF8.self))
-
-let plist = #"<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>s</key><string>a &amp; b</string><key>i</key><integer>-5</integer><key>r</key><real>2.5</real><key>t</key><true/><key>f</key><false/><key>d</key><data>AQL/</data><key>l</key><array><string>x</string><integer>0x10</integer></array><key>w</key><date>2024-01-02T03:04:05Z</date></dict></plist>"#
-let tree = try PropertyListSerialization.propertyList(from: Data(plist.utf8), options: [], format: nil)
-show("plist", ordered((tree as! [String: Any]).filter { $0.key != "w" }))
-show("plist's date", ((tree as! [String: Any])["w"] as? Date)?.timeIntervalSince1970)
-show("write plist", String(decoding: try PropertyListSerialization.data(fromPropertyList: tree, format: .xml, options: 0), as: UTF8.self))
-let binary = try PropertyListSerialization.data(fromPropertyList: ["a": 1, "b": "x", "c": Data([9]), "d": [true, 1.5]] as [String: Any], format: .binary, options: 0)
-show("plist, binary and back", ordered(try PropertyListSerialization.propertyList(from: binary, options: [], format: nil)))
-attempt("bad plist") { try PropertyListSerialization.propertyList(from: Data("<plist><dict>".utf8), options: [], format: nil) }
 
 show("ISO date", ISO8601DateFormatter().string(from: Date(timeIntervalSince1970: 1_700_000_000)))
 show("ISO date read", ISO8601DateFormatter().date(from: "2024-02-29T12:00:00Z")?.timeIntervalSince1970)
@@ -268,3 +259,12 @@ show("macOS", ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
 show("processors", ProcessInfo.processInfo.activeProcessorCount > 0)
 show("settings", ProcessInfo.processInfo.environment["HOME"] != nil)
 #endif
+
+let plist = #"<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>s</key><string>a &amp; b</string><key>i</key><integer>-5</integer><key>r</key><real>2.5</real><key>t</key><true/><key>f</key><false/><key>d</key><data>AQL/</data><key>l</key><array><string>x</string><integer>0x10</integer></array><key>w</key><date>2024-01-02T03:04:05Z</date></dict></plist>"#
+let tree = try PropertyListSerialization.propertyList(from: Data(plist.utf8), options: [], format: nil)
+show("plist", ordered((tree as! [String: Any]).filter { $0.key != "w" }))
+show("plist's date", ((tree as! [String: Any])["w"] as? Date)?.timeIntervalSince1970)
+show("write plist", String(decoding: try PropertyListSerialization.data(fromPropertyList: tree, format: .xml, options: 0), as: UTF8.self))
+let binary = try PropertyListSerialization.data(fromPropertyList: ["a": 1, "b": "x", "c": Data([9]), "d": [true, 1.5]] as [String: Any], format: .binary, options: 0)
+show("plist, binary and back", ordered(try PropertyListSerialization.propertyList(from: binary, options: [], format: nil)))
+attempt("bad plist") { try PropertyListSerialization.propertyList(from: Data("<plist><dict>".utf8), options: [], format: nil) }

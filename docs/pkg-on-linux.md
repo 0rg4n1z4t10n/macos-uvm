@@ -47,7 +47,7 @@ The Virtualization.framework backend is Objective-C underneath, so its calls mov
 ## Order
 
 1. **Everything but Swift**, and the PKG writer. Done on 25 December: a patch for uvm's branch, 81 s on ubuntu-latest (run 51818046965), not installed on a Mac yet. The Swift programs come from the last Mac build as long as `Sources`, `Package.swift` and `vmm/launcher` are unchanged. 33 of the last 80 commits left them alone.
-2. **uvm, uvm-agent and uvm-vmm** for Intel, with our Foundation module. They compile and link since 25 December; a Mac tries them with 0.0.8.
+2. **uvm, uvm-agent and uvm-vmm** for Intel, with our Foundation module. They compile and link since 25 December. First try on a Mac, 26 December, macOS 26, with release 0.0.10: `uvm` starts, gives its version and the same help as the Mac's build, and our Foundation answers 57 of the first 58 questions as Apple's does. The one that differs writes the same number with fewer digits (0.1, where Apple writes 0.10000000000000001). Then the check crashes on reading a property list, which works on Linux; the cause isn't known yet. No VM has run with these programs so far.
 3. **The Virtualization.framework backend**, for Apple silicon.
 
 ## What a Mac still does
