@@ -16,7 +16,7 @@ static void up(unsigned slot, unsigned device, uint64_t bar, int queues, uint32_
     vm_slot = slot;
     vm_device = device;
     vm_enumerate(bar);
-    vm_irq_mode(vm.cap_msix ? IRQ_MSIX : IRQ_MSI);
+    vm_irq_mode(getenv("TEST_LINE") ? IRQ_LINE : vm.cap_msix ? IRQ_MSIX : IRQ_MSI);
     vio_negotiate(features);
     for (int i = 0; i < queues; i++) gvq_setup(&q[i], i, 0);
     vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 15);

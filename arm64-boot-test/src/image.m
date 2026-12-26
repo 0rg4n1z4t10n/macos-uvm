@@ -60,9 +60,9 @@ int prepare_kernel(void) {
     for (NSString *n in @[@"kernel.raw", @"devicetree.raw", @"trustcache.raw", @"ramdisk.raw", @"kernel-placed.raw", @"kernel-places.raw"]) [files addObject:in_cache(n)];
     NSString *list = list_file(map_file(@"kernel.raw"));
     if (list) [files addObject:list];
-    if (as_before(@"kernel", files, @"places 9")) return 0;
+    if (as_before(@"kernel", files, @"places 10")) return 0;
     int bad = kernel_make();
-    if (!bad) remember(@"kernel", files, @"places 9");
+    if (!bad) remember(@"kernel", files, @"places 10");
     return bad;
 }
 
@@ -77,7 +77,7 @@ static void make_list(blob kernel, const uint8_t *placed) {
     else printf("list of drivers %zu bytes, Apple's %zu\n", size.bytes, size.was);
 }
 
-#define PLACES 9 /* words of kernel-places.raw before the key calls */
+#define PLACES 10 /* words of kernel-places.raw before the key calls */
 static int kernel_make(void) {
     machine m = plain_machine(1);
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"), .trustcache = map_file(@"trustcache.raw"),
@@ -90,6 +90,7 @@ static int kernel_make(void) {
                                       l.halt_va ? (uint32_t)(l.halt_va - l.kc_va) : 0, 0};
     for (int i = 0; i < 3; i++) places[4 + i] = l.storage_va[i] ? (uint32_t)(l.storage_va[i] - l.kc_va) : 0;
     places[7] = l.variant_va ? (uint32_t)(l.variant_va - l.kc_va) : 0;
+    places[9] = (uint32_t)l.darwin;
     places[8] = l.page_check_va ? (uint32_t)(l.page_check_va - l.kc_va) : 0;
     for (int i = 0; i < l.nsites; i++) places[PLACES + i] = (uint32_t)(l.site_va[i] - l.kc_va);
     NSData *k = [NSData dataWithBytesNoCopy:ram + (l.kc_pa - m.ram_base) length:l.kc_size freeWhenDone:NO];
@@ -186,6 +187,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
         memcpy(in.storage_at, places + 4, sizeof in.storage_at);
         in.variant_at = places[7];
         in.page_check_at = places[8];
+        in.darwin = (int)places[9];
         in.sites = places + PLACES;
         in.nsites = (int)(sites.len / 4) - PLACES;
     }

@@ -29,6 +29,19 @@ static uint64_t image_size, downloaded;
 
 uint64_t fetched_bytes(void) { return downloaded; }
 
+/* In a session of experiments the way to Apple's servers is a proxy of the app, which NSURLSession doesn't take from the environment. */
+static NSURLSession *session(void) {
+    static NSURLSession *s;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSURL *proxy = getenv("https_proxy") ? [NSURL URLWithString:@(getenv("https_proxy"))] : nil;
+        NSURLSessionConfiguration *c = NSURLSessionConfiguration.ephemeralSessionConfiguration;
+        if (proxy.port) c.connectionProxyDictionary = @{@"HTTPSEnable": @1, @"HTTPSProxy": @"127.0.0.1", @"HTTPSPort": proxy.port};
+        s = proxy.port ? [NSURLSession sessionWithConfiguration:c] : NSURLSession.sharedSession;
+    });
+    return s;
+}
+
 static NSData *request(NSString *method, NSString *range, NSHTTPURLResponse **resp) {
     for (int attempt = 0; attempt < 4; attempt++) {
         NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:image];
@@ -40,7 +53,7 @@ static NSData *request(NSString *method, NSString *range, NSHTTPURLResponse **re
         __block NSURLResponse *response;
         __block NSError *error;
         dispatch_semaphore_t s = dispatch_semaphore_create(0);
-        [[NSURLSession.sharedSession dataTaskWithRequest:r completionHandler:^(NSData *d, NSURLResponse *p, NSError *e) {
+        [[session() dataTaskWithRequest:r completionHandler:^(NSData *d, NSURLResponse *p, NSError *e) {
             data = d; response = p; error = e;
             dispatch_semaphore_signal(s);
         }] resume];

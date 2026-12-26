@@ -265,6 +265,15 @@ bool pages_unchecked(uint8_t *ram, const boot_layout *l) {
     return l->page_check_va;
 }
 
+static int darwin_of(const uint8_t *k, size_t klen) {
+    static const char words[] = "Darwin Kernel Version ";
+    const char *at = memmem(k, klen, words, sizeof words - 1);
+    if (!at || (size_t)(at - (const char *)k) + sizeof words + 8 >= klen) return 0;
+    char *end;
+    long major = strtol(at + sizeof words - 1, &end, 10), minor = *end == '.' ? strtol(end + 1, NULL, 10) : 0;
+    return (int)(major * 100 + minor);
+}
+
 static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) {
     const uint8_t *k = in->kernel.data;
     size_t klen = in->kernel.len;
@@ -320,6 +329,8 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
 
     for (int i = 0; i < in->nsites && in->sites; i++) out->site_va[out->nsites++] = out->kc_va + in->sites[i];
     if (in->sites) {
+        out->darwin = in->darwin;
+        out->old_nvram = out->darwin && out->darwin < 2104;
         out->sleep_ms = in->sleep_ms;
         out->sleep_va = in->sleep_at ? out->kc_va + in->sleep_at : 0;
         out->root_check_va = in->root_check_at ? out->kc_va + in->root_check_at : 0;
@@ -329,6 +340,8 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
         for (int i = 0; i < 3; i++) out->storage_va[i] = in->storage_at[i] ? out->kc_va + in->storage_at[i] : 0;
         return 0;
     }
+    out->darwin = darwin_of(k, klen);
+    out->old_nvram = out->darwin && out->darwin < 2104;
     find_root_check(k, klen, lo, out);
     find_halt(k, klen, lo, out);
     find_page_check(k, klen, lo, out);
@@ -349,12 +362,37 @@ static void absent(dt_node *n, const char *name) {
 
 #define NVRAM_BANK 0x10000u
 
-/* An empty store in the V3 format; the kernel panics without one. */
-static void set_nvram(dt_node *chosen) {
+static void nvram_part(uint8_t *at, uint8_t kind, const char *name, uint32_t len) {
+    uint32_t sum = kind;
+    at[0] = kind;
+    at[2] = (uint8_t)(len >> 4), at[3] = (uint8_t)(len >> 12);
+    strncpy((char *)at + 4, name, 12);
+    for (int i = 2; i < 16; i++) sum += at[i];
+    while (sum > 0xff) sum = (sum & 0xff) + (sum >> 8);
+    at[1] = (uint8_t)sum;
+}
+
+/* The store as CHRP had it, parts with a name each and a checksum over all: what macOS 12.0 to 12.2 read. They panic when the sum is wrong. */
+static void old_nvram(uint8_t *b) {
+    memset(b, 0, NVRAM_BANK);
+    nvram_part(b, 0x5a, "2nvram", 0x20);
+    b[20] = 1;
+    nvram_part(b + 0x20, 0x70, "2common", 0x8000);
+    nvram_part(b + 0x8020, 0x70, "2system", 0x4000);
+    nvram_part(b + 0xc020, 0x7f, "wwwwwwwwwwww", NVRAM_BANK - 0xc020);
+    uint32_t low = 1, high = 0;
+    for (size_t i = 20; i < NVRAM_BANK; i++) low = (low + b[i]) % 65521, high = (high + low) % 65521;
+    low |= high << 16;
+    memcpy(b + 16, &low, 4);
+}
+
+/* An empty store in the V3 format, known since macOS 12.3; the kernel panics without one. */
+static void set_nvram(dt_node *chosen, bool old) {
     uint8_t *b = malloc(NVRAM_BANK);
     memset(b, 0xff, NVRAM_BANK);
     uint32_t head[6] = {0x4e565633, NVRAM_BANK, 1, 0x00015afe, 0x4000, 0xc000};
     memcpy(b, head, sizeof head);
+    if (old) old_nvram(b);
     dt_set(chosen, "nvram-proxy-data", b, NVRAM_BANK);
     dt_set32(chosen, "nvram-bank-size", NVRAM_BANK);
     dt_set32(chosen, "nvram-bank-count", 2);
@@ -409,7 +447,7 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     dt_setstr(chosen, "osenvironment", "upgrade");
     dt_set64(chosen, "unique-chip-id", in->machine_id ? in->machine_id : 0x7576u);
 
-    set_nvram(chosen);
+    set_nvram(chosen, l->old_nvram);
 
     dt_node *manifest = dt_ensure(root, "chosen/manifest-properties");
     dt_set64(manifest, "ECID", in->machine_id ? in->machine_id : 0x7576u);
@@ -470,9 +508,13 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
         if (!window || window->len != 28) return -1;
         uint64_t frames[6] = {greg[0], greg[1], greg[2], greg[3], m->msi_frame - soc, 0x10000};
         uint64_t map[3] = {m->pci_mem, m->pci_mem - soc, m->pci_mem_size};
-        dt_set(gic, "reg", frames, sizeof frames);
-        dt_setrange(pcie, "reg", m->ecam - soc, m->ecam_size);
+        dt_prop *line = dt_get(pcie, "interrupt-base");
+        l->pci_lines = !dt_get(pcie, "msi-frame-index");
+        if (l->pci_lines && (!line || line->len < 4)) return -1;
+        if (l->pci_lines) l->pci_line_base = rd32(line->data);
+        else dt_set(gic, "reg", frames, sizeof frames);
         memcpy(window->data + 4, map, sizeof map);
+        dt_setrange(pcie, "reg", m->ecam - soc, m->ecam_size);
     }
     static const char *never[] = {"avp-ctrr", "gfx", "iosurface-mapper"};
     static const char *extra[] = {"avp-rtc", "pvpanic", "pl061-buttons"};
@@ -480,7 +522,8 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     if (m->minimal_tree) {
         if (!m->ecam) dt_remove_child(io, "pcie");
         for (size_t i = 0; i < sizeof extra / sizeof *extra; i++) dt_remove_child(io, extra[i]);
-        dt_setrange(dt_child(io, "pl031-rtc"), "reg", m->rtc - soc, 0x1000);
+        dt_node *clock = dt_child(io, "pl031-rtc") ? dt_child(io, "pl031-rtc") : dt_child(io, "rtc"); /* its name until macOS 13 */
+        if (clock) dt_setrange(clock, "reg", m->rtc - soc, 0x1000);
     } else {
         dt_remove_child(io, "pl031-rtc");
     }
@@ -577,8 +620,10 @@ int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layou
     memcpy(ba + 32, &out->top_pa, 8);
     memcpy(ba + 96, &dt_va, 8);
     memcpy(ba + 104, &dt_len, 4);
-    snprintf((char *)ba + 108, 1024, "%s%s", in->root_volume ? "" : "rd=md0 ", in->bootargs);
-    memcpy(ba + 1144, &m->ram_size, 8);
+    /* The room for the command line grew with macOS 14, and the memory's whole size comes after it (boot_args in XNU's pexpert/arm64/boot.h). */
+    const int room = out->darwin && out->darwin < 2300 ? 608 : 1024;
+    if (snprintf((char *)ba + 108, (size_t)room, "%s%s", in->root_volume ? "" : "rd=md0 ", in->bootargs) >= room) FAIL("the kernel's arguments are too long");
+    memcpy(ba + 108 + room + 12, &m->ram_size, 8);
     return 0;
 }
 

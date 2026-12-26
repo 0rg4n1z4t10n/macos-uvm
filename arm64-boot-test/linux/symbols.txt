@@ -30,7 +30,7 @@ Foundation
     _OBJC_CLASS_$_NSCharacterSet _OBJC_CLASS_$_NSDateFormatter _OBJC_CLASS_$_NSConstantDoubleNumber _OBJC_CLASS_$_NSConstantIntegerNumber _OBJC_CLASS_$_NSCountedSet _OBJC_CLASS_$_NSFileManager
     _OBJC_CLASS_$_NSJSONSerialization _OBJC_CLASS_$_NSMutableString _OBJC_CLASS_$_NSMutableURLRequest _OBJC_CLASS_$_NSNumber _OBJC_CLASS_$_NSPipe
     _OBJC_CLASS_$_NSProcessInfo _OBJC_CLASS_$_NSPropertyListSerialization _OBJC_CLASS_$_NSRegularExpression _OBJC_CLASS_$_NSRunLoop _OBJC_CLASS_$_NSString
-    _OBJC_CLASS_$_NSTask _OBJC_CLASS_$_NSURLSession
+    _OBJC_CLASS_$_NSTask _OBJC_CLASS_$_NSURLSession _OBJC_CLASS_$_NSURLSessionConfiguration
 Hypervisor
     _hv_gic_config_create _hv_gic_config_set_distributor_base _hv_gic_config_set_redistributor_base _hv_gic_create _hv_gic_get_distributor_base_alignment
     _hv_gic_get_distributor_size _hv_gic_get_redistributor_base _hv_gic_get_redistributor_base_alignment _hv_gic_get_redistributor_region_size

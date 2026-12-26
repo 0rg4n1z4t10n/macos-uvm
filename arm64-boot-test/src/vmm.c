@@ -469,6 +469,10 @@ static void *cpu_main(void *arg) {
     hv_vcpu_config_t cfg = hv_vcpu_config_create();
     HV_OK(hv_vcpu_create(&c->vcpu, &c->exit, cfg));
     HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_MPIDR_EL1, 0x80000000ull | (unsigned)c->id));
+    /* No Mac with the matrix instructions (SME) ran a macOS before 15. Under emulation 14.6.1 panicked when it was given large ones, so an older kernel gets a processor without. */
+    uint64_t features;
+    if (L->darwin && L->darwin < 2400 && !hv_vcpu_get_sys_reg(c->vcpu, HV_SYS_REG_ID_AA64PFR1_EL1, &features))
+        HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_ID_AA64PFR1_EL1, features & ~(0xfull << 24)));
     HV_OK(hv_vcpu_set_vtimer_offset(c->vcpu, clock_offset));
     hv_ipa_t frame = 0;
     HV_OK(hv_gic_get_redistributor_base(c->vcpu, &frame));
@@ -544,6 +548,8 @@ static void pci_interrupt(void *ctx, uint32_t id) {
     HV_OK(hv_gic_set_spi(id, true));
     HV_OK(hv_gic_set_spi(id, false));
 }
+
+static void pci_line(void *ctx, uint32_t id, bool up) { HV_OK(hv_gic_set_spi(id, up)); }
 
 /* These two lines are listed as levels, but the framework only says that something happened. Marked as pending, it stays until it's taken. */
 static void graphics_interrupt(void *ctx, uint32_t id) {
@@ -655,7 +661,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     ended = dispatch_semaphore_create(0);
     if (o->vsock_dir) {
         pci_config pci = {.ecam = m->ecam, .ecam_size = m->ecam_size, .mem = m->pci_mem, .mem_size = m->pci_mem_size, .msi_frame = m->msi_frame,
-                          .msi_base_spi = 0x80, .msi_spis = 128, .ram = pci_ram, .interrupt = pci_interrupt};
+                          .msi_base_spi = 0x80, .msi_spis = 128, .ram = pci_ram, .interrupt = pci_interrupt, .line = l->pci_lines ? pci_line : NULL, .line_base = l->pci_line_base};
         if (o->commands) listener = ask_listen(o->vsock_dir, READY_PORT);
         if ((o->commands && listener < 0) || pci_start(&pci, GUEST, o->vsock_dir) || (o->add_devices && o->add_devices())) {
             printf("error: the devices can't be made in %s\n", o->vsock_dir);

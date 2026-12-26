@@ -33,6 +33,7 @@ typedef enum : uint16_t {
     HV_SYS_REG_ELR_EL1 = 0xc201,
     HV_SYS_REG_ESR_EL1 = 0xc290,
     HV_SYS_REG_FAR_EL1 = 0xc300,
+    HV_SYS_REG_ID_AA64PFR1_EL1 = 0xc021,
     HV_SYS_REG_MPIDR_EL1 = 0xc005,
     HV_SYS_REG_SCTLR_EL1 = 0xc080,
     HV_SYS_REG_SPSR_EL1 = 0xc200,

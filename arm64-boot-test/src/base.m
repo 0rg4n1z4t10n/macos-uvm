@@ -32,7 +32,9 @@ int run_tool(NSArray<NSString *> *args, NSString **output) {
 /* Firmware and drivers for real Macs, and libraries for drivers outside the kernel. */
 static NSArray<NSString *> *not_needed(NSString *root) {
     NSMutableArray *out = [@[@"/System/DriverKit", @"/System/Library/Isp", @"/usr/standalone", @"/usr/share/firmware", @"/System/Library/DriverExtensions",
-                             @"/Install macOS 27 Golden Gate.app", @"/System/Installation", @"/.fseventsd"] mutableCopy];
+                             @"/System/Installation", @"/.fseventsd"] mutableCopy];
+    for (NSString *n in [NSFileManager.defaultManager contentsOfDirectoryAtPath:root error:nil])
+        if ([n hasPrefix:@"Install macOS "]) [out addObject:[@"/" stringByAppendingString:n]];
     /* By this folder macOS's programs tell that they run in recovery. A trial, until a start without it has been seen through. */
     for (NSString *n in [NSFileManager.defaultManager contentsOfDirectoryAtPath:[root stringByAppendingString:@"/System/Library/Extensions"] error:nil])
         if ([n hasPrefix:@"AGX"] || [n hasPrefix:@"AppleMobileDisp"] || [n hasPrefix:@"BCMWLAN"])

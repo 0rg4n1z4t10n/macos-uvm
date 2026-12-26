@@ -957,7 +957,7 @@ main(int argc, char **argv)
 	CHECK(mkdtemp(dir) != NULL);
 	if (getenv("TEST_IRQ") != NULL)
 		guest_default.irq_mode = strcmp(getenv("TEST_IRQ"), "msi") == 0 ?
-			IRQ_MSI : IRQ_MSIX;
+			IRQ_MSI : getenv("TEST_LINE") ? IRQ_LINE : IRQ_MSIX;
 	guest_default.indirect = getenv("UVM_PCI_INDIRECT") != NULL;
 	CHECK(vm_start(CID, dir) == 0);
 	vm_enumerate(MEM + 0x100000);

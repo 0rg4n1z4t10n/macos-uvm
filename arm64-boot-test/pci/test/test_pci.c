@@ -434,6 +434,43 @@ test_msi(void)
 }
 
 static void
+test_line(void)
+{
+	int flags = vm.cap_msix + PCI_MSIX_FLAGS, own = LINE_BASE + vm_slot;
+	unsigned long before;
+
+	if (getenv("TEST_LINE") == NULL)
+		return;
+	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 0);
+	vm_irq_mode(IRQ_LINE);
+	driver_up();
+	mmio_read(vm.isr, 1);
+	before = STAT(vm.by_intid[own]);
+	CHECK(!vm.lines[vm_slot - 1] && !(cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT));
+	provoke();
+	CHECK(vm.lines[vm_slot - 1] && STAT(vm.by_intid[own]) == before + 1 && cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT);
+	/* The driver may hold the line down. */
+	cfg_write(PCI_COMMAND, 2, PCI_COMMAND_MEMORY | PCI_COMMAND_MASTER | PCI_COMMAND_INTX_DISABLE);
+	CHECK(!vm.lines[vm_slot - 1] && cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT);
+	cfg_write(PCI_COMMAND, 2, PCI_COMMAND_MEMORY | PCI_COMMAND_MASTER);
+	CHECK(vm.lines[vm_slot - 1]);
+	CHECK(mmio_read(vm.isr, 1) == 1 && !vm.lines[vm_slot - 1] && mmio_read(vm.isr, 1) == 0);
+	/* Messages take the line's place. */
+	if (vm.cap_msix) {
+		provoke();
+		CHECK(vm.lines[vm_slot - 1]);
+		cfg_write(flags, 2, PCI_MSIX_FLAGS_ENABLE);
+		CHECK(!vm.lines[vm_slot - 1]);
+		provoke();
+		CHECK(!vm.lines[vm_slot - 1]);
+		cfg_write(flags, 2, 0);
+		CHECK(vm.lines[vm_slot - 1]);
+	}
+	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 0);
+	CHECK(!vm.lines[vm_slot - 1]);
+}
+
+static void
 test_exchange(void)
 {
 	for (int round = 0; round < 6; round++) {
@@ -607,7 +644,7 @@ test_rubbish_rings(void)
 
 #define T(name) { #name, test_##name }
 static const struct { const char *name; void (*run)(void); } tests[] = {
-	T(bus), T(bar), T(registers), T(window), T(frame), T(msix), T(msi),
+	T(bus), T(bar), T(registers), T(window), T(frame), T(msix), T(msi), T(line),
 	T(exchange), T(garbage), T(rubbish_rings),
 };
 

@@ -259,6 +259,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 - (void)addTimer:(NSTimer *)t forMode:(NSString *)m;
 @end
 @interface NSURL : NSObject
+@property (readonly, strong) NSNumber *port;
 @property (readonly, copy) NSString *scheme, *host, *path;
 + (NSURL *)URLWithString:(NSString *)s;
 + (NSURL *)fileURLWithPath:(NSString *)p;
@@ -347,7 +348,12 @@ enum { NSActivityUserInitiatedAllowingIdleSystemSleep = 0x00EFFFFF };
 @interface NSURLSessionDataTask : NSObject
 - (void)resume;
 @end
+@interface NSURLSessionConfiguration : NSObject
+@property (class, readonly, strong) NSURLSessionConfiguration *ephemeralSessionConfiguration;
+@property (copy) NSDictionary *connectionProxyDictionary;
+@end
 @interface NSURLSession : NSObject
++ (NSURLSession *)sessionWithConfiguration:(NSURLSessionConfiguration *)c;
 @property (class, readonly, strong) NSURLSession *sharedSession;
 - (NSURLSessionDataTask *)dataTaskWithRequest:(NSMutableURLRequest *)r completionHandler:(void (^)(NSData *, NSURLResponse *, NSError *))h;
 @end

@@ -48,6 +48,7 @@ static blob make_kernel(void) {
     /* __TEXT may run here. The text's address, a call, then the end; and a branch to a call for the panic. */
     w32(b.data + 32 + 60, 5);
     strcpy((char *)b.data + 0x5011, "CPU halted\n");
+    strcpy((char *)b.data + 0x5301, "Darwin Kernel Version 24.6.0: ");
     strcpy((char *)b.data + 0x5101, "%s: rootvp not authenticated after mounting @%s");
     w32(w32(w32(w32(b.data + 0x4400, 0xb0000000), 0x91004400), 0x94000100), 0x52800000);
     w32(b.data + 0x4500, 0xb4000100);
@@ -70,6 +71,9 @@ static blob make_tree(void) {
     uint64_t ranges[3] = {0, 0, 0x100000000};
     dt_set(dt_ensure(r, "arm-io"), "ranges", ranges, 24);
     dt_ensure(r, "arm-io/gic");
+    uint8_t window[28] = {0};
+    dt_set(dt_ensure(r, "arm-io/pcie"), "ranges", window, 28);
+    dt_set32(dt_path(r, "arm-io/pcie"), "interrupt-base", 64);
     dt_ensure(r, "arm-io/avp-ctrr");
     dt_ensure(r, "arm-io/avp-sealed-registers");
     dt_ensure(r, "arm-io/avp-rtc");
@@ -137,8 +141,39 @@ int main(void) {
     uint8_t *ba = P(l.bootargs_pa);
     assert(rd(ba + 8) == l.virt_base && rd(ba + 16) == m.ram_base && rd(ba + 32) == l.top_pa);
     assert(rd(ba + 96) - l.virt_base == l.dt_pa - m.ram_base && !strcmp((char *)ba + 108, "rd=md0 -v"));
-
+    assert(l.darwin == 2406 && rd(ba + 1144) == m.ram_size && !rd(ba + 728));
+    memcpy(in.kernel.data + 0x5301 + 22, "22", 2);
+    memset(ba, 0xff, 0x4000);
+    assert(!boot_place(&m, &in, ram, &l) && l.darwin == 2206 && rd(ba + 728) == m.ram_size && !rd(ba + 720) && !rd(ba + 1144));
     dt_node *t = dt_parse(P(l.dt_pa), l.dt_size);
+    assert(!memcmp(dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->data, "3VVN", 4));
+    memcpy(in.kernel.data + 0x5301 + 22, "21.3", 4);
+    assert(!boot_place(&m, &in, ram, &l) && l.darwin == 2103);
+    t = dt_parse(P(l.dt_pa), l.dt_size);
+    const uint8_t *store = dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->data;
+    static const char *const names[] = {"2nvram", "2common", "2system", "wwwwwwwwwwww"};
+    uint32_t at = 0, low = 1, high = 0, parts = 0;
+    for (; at < 0x10000; parts++) {
+        uint32_t sum = store[at], len = (store[at + 2] | store[at + 3] << 8) * 16u;
+        for (int i = 2; i < 16; i++) sum += store[at + i];
+        while (sum > 0xff) sum = (sum & 0xff) + (sum >> 8);
+        assert(parts < 4 && len >= 16 && sum == store[at + 1] && !strncmp((const char *)store + at + 4, names[parts], 12));
+        at += len;
+    }
+    assert(at == 0x10000 && parts == 4);
+    for (int i = 20; i < 0x10000; i++) low = (low + store[i]) % 65521, high = (high + low) % 65521;
+    assert((uint32_t)rd(store + 16) == (high << 16 | low));
+    memcpy(in.kernel.data + 0x5301 + 22, "22.6", 4);
+    static char many[700];
+    memset(many, 'a', sizeof many - 1);
+    in.bootargs = many;
+    assert(boot_place(&m, &in, ram, &l) && strstr(l.error, "too long"));
+    memcpy(in.kernel.data + 0x5301 + 22, "23", 2);
+    assert(!boot_place(&m, &in, ram, &l));
+    in.bootargs = "-v";
+    assert(!boot_place(&m, &in, ram, &l));
+
+    t = dt_parse(P(l.dt_pa), l.dt_size);
     assert(t && dt_get(t, "serial-number")->len == 0x20 && dt_path(t, "cpus")->nkids == 1);
     assert(dt_path(t, "product") && !dt_get(dt_path(t, "product"), "has-xart"));
     assert(dt_get(dt_path(t, "chosen"), "random-seed")->len == 256 && !dt_path(t, "arm-io/avp-ctrr"));
@@ -147,6 +182,21 @@ int main(void) {
     dt_node *map = dt_path(t, "chosen/memory-map");
     assert(rd(dt_get(map, "RAMDisk")->data) == l.ramdisk_pa && rd(dt_get(map, "AuxKC")->data) == ~0ull);
     assert(rd(dt_get(dt_path(t, "arm-io/gic"), "reg")->data + 16) == m.gicr);
+    assert(dt_get(dt_path(t, "arm-io/gic"), "reg")->len == 32 && !l.pci_lines);
+    dt_node *old = dt_parse(in.devicetree.data, in.devicetree.len);
+    m.ecam = 0x40000000, m.ecam_size = 0x10000000, m.pci_mem = 0x50000000, m.pci_mem_size = 0x10000000, m.msi_frame = 0x1fff0000;
+    for (int with = 0; with < 2; with++) {
+        if (with) dt_set32(dt_path(old, "arm-io/pcie"), "msi-frame-index", 0);
+        blob again = {malloc(dt_size(old)), dt_size(old)}, before = in.devicetree;
+        dt_write(old, again.data);
+        in.devicetree = again;
+        assert(!boot_place(&m, &in, ram, &l));
+        t = dt_parse(P(l.dt_pa), l.dt_size);
+        assert(dt_get(dt_path(t, "arm-io/gic"), "reg")->len == (with ? 48 : 32) && l.pci_lines == !with && l.pci_line_base == (with ? 0 : 64));
+        assert(rd(dt_get(dt_path(t, "arm-io/pcie"), "ranges")->data + 4) == m.pci_mem);
+        in.devicetree = before;
+    }
+    m.ecam = 0;
     in.root_volume = "0A66D747-9AB5-488D-9686-F763DBC23041";
     in.ramdisk.len = 0;
     memset(ram, 0, 64 << 20);
@@ -156,8 +206,8 @@ int main(void) {
     dt_prop *disk = dt_get(dt_path(t, "chosen/memory-map"), "RAMDisk");
     assert(!disk || rd(disk->data) == ~0ull);
     uint32_t site = 0x4200;
-    in.sites = &site, in.nsites = 1, in.halt_at = 0x440c, in.sleep_at = 0x4600, in.sleep_ms = 10;
-    assert(!boot_place(&m, &in, ram, &l) && l.halt_va == l.kc_va + 0x440c && !l.root_check_va && l.sleep_va == l.kc_va + 0x4600 && l.sleep_ms == 10 && l.nsites == 1);
+    in.sites = &site, in.nsites = 1, in.halt_at = 0x440c, in.sleep_at = 0x4600, in.sleep_ms = 10, in.darwin = 2206;
+    assert(!boot_place(&m, &in, ram, &l) && l.halt_va == l.kc_va + 0x440c && !l.root_check_va && l.sleep_va == l.kc_va + 0x4600 && l.sleep_ms == 10 && l.nsites == 1 && l.darwin == 2206);
     for (size_t n = 0; n < in.devicetree.len; n += 7) dt_free(dt_parse(in.devicetree.data, n));
     boot_layout late = {.virt_base = 0x1000, .storage_va = {0x1400, 0x1440, 0x1100}};
     static uint8_t code[0x1000];

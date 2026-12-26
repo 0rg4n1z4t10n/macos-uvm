@@ -30,6 +30,7 @@ typedef struct {
     const uint32_t *sites; /* offsets of the key calls, when the kernel is put in place by the caller */
     int nsites;
     uint32_t sleep_at, sleep_ms, root_check_at, halt_at, storage_at[3], variant_at, page_check_at; /* likewise, for the places below; 0 if there is none */
+    int darwin; /* likewise, the kernel's own version */
     const char *root_volume; /* the UUID of the partition to start from; NULL starts the RAM disk */
     bool key_storage; /* the tree promises a storage for the key store */
     bool graphics; /* keep the graphics card and its surface mapper in the tree */
@@ -45,6 +46,8 @@ typedef struct {
     uint64_t load_start;
     uint64_t aes_pa[2];
     uint32_t aes_irq;
+    bool pci_lines; /* the guest knows no message interrupts (macOS 12 and 13): its tree says from which number on each PCI device has a line */
+    uint32_t pci_line_base;
     struct { uint64_t pa, len; uint32_t irq; } graphics[2]; /* the card, the surface mapper */
     int nsites;
     uint64_t site_va[MAX_SITES];
@@ -55,6 +58,8 @@ typedef struct {
     uint64_t halt_va; /* the instruction after the kernel's last word at a shutdown, 0 if it wasn't found */
     uint64_t variant_va; /* what launchd has told the kernel about the kind of system, 0 if it wasn't found */
     uint64_t page_check_va; /* the function that compares a page of a signed file with its hash, 0 if it wasn't found */
+    int darwin; /* its version, 2104 for 21.4: 21 is macOS 12, 25 is 26; 0 if it doesn't say */
+    bool old_nvram;
     int nkexts;
     struct { char name[96]; uint64_t lo, hi; } kexts[MAX_KEXTS];
     char kernel_uuid[40];

@@ -8,6 +8,10 @@ typedef struct {
     void *(*ram)(void *ctx, uint64_t pa, uint64_t len);   /* guest memory as a host pointer, NULL if outside */
     void (*interrupt)(void *ctx, uint32_t intid);         /* raise one edge interrupt (INTID, that is SPI + 32) */
     void *ctx;
+    /* For a guest without message interrupts, macOS 13 and older: each device gets an interrupt line of its own, line_base and the number of its slot, that stays up until the
+     * driver has read the device's interrupt register. Called with the device's lock held. No lines when line is NULL. */
+    void (*line)(void *ctx, uint32_t intid, bool up);
+    uint32_t line_base; /* an INTID */
 } pci_config;
 
 /*
