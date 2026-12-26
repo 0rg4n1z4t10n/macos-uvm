@@ -1,0 +1,5 @@
+PASS chromium 18.00 s: 42 true
+PASS firefox 23.00 s: 42 true
+layers/playwright/../tools/lib.sh: line 7:   126 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV or die "$ARGV[0]: $!\n"' "${LIMIT:-120}" "$@" > "$work/out.txt" 2>&1 < /dev/null
+FAIL webkit status 142
+DONE 2 passed, 1 failed

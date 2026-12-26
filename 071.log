@@ -1,0 +1,97 @@
+== 71
+prepared after 0 s
+ROW why            2.31 2.56 2.47 | guest: start 1.871286 process-1 1.395670 init 1.520355 mounted 1.873588 services 1.884350 data 1.918670 net 2.046 agent start 1.923030 listen 1.930561 now 1.937798
+kcboot: kext list 222462 bytes, was 4326396 (51 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+PID	Status	Label;-	0	com.apple.coreservicesd;45	0	com.apple.securityd;41	0	com.github.uvm.net;-	0	com.apple.lsd;43	0	com.github.uvm.agent;63	0	com.apple.notifyd;-	0	com.apple.trustd;58	0	com.apple.distnoted.xpc.daemon;48	0	com.apple.bsd.dirhelper;-	0	com.apple.cfprefsd.xpc.daemon;42	0	com.github.uvm.dns;51	0	com.apple.coreservices.launchservicesd;
+services apps: up after 3 s
+status 139
+-rw-r--r--@ 1 root  wheel  2629 Dec 26 21:33 a.png
+   86    68 S      0:06.94 /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/
+   87    68 R      0:02.66 /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/
+   88    68 S      0:03.00 /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/
+   89    68 S      0:02.71 /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/
+   90    68 S      0:02.43 /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/
+   91    68 S      0:02.47 /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/
+   93    68 S      0:01.54 /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/
+[68:854:1226/213339.415476:ERROR:services/device/wake_lock/power_save_blocker/power_save_blocker_mac.cc:90] IOPMAssertionCreate: -536870199
+-- 68 /Volumes/chrome/GoogleChrome.app/Contents/MacOS/Google Chrome
+2629 bytes written to file /Volumes/uvmwork/s/a.png
+[1226/213341.286828:WARNING:third_party/crashpad/crashpad/util/process/process_memory_mac.cc:94] mach_vm_read(0x7ff7b9be4000, 0x2000): (os/kern) invalid address (1)
+/Volumes/uvmwork/layers/mac/probe/watch.sh: line 15:    68 Segmentation fault: 11  "$@"
+== Google Chrome ended by signal 11
+  libsystem_platform.dylib _sigtramp + 29 (0x331d)
+  Google Chrome Framework ChromeMain + 57809328 (0x37250b0)
+  Google Chrome Framework ChromeMain + 46668230 (0x2c850c6)
+  Google Chrome Framework ChromeMain + 46668003 (0x2c84fe3)
+  Google Chrome Framework ChromeMain + 55443062 (0x34e3576)
+  CoreFoundation __CFNOTIFICATIONCENTER_IS_CALLING_OUT_TO_AN_OBSERVER__ + 137 (0x70e2e)
+  CoreFoundation ___CFXRegistrationPost_block_invoke + 86 (0xfb5c4)
+  CoreFoundation _CFXRegistrationPost + 513 (0xfb520)
+  CoreFoundation _CFXNotificationPost + 815 (0x4132d)
+  Foundation -[NSNotificationCenter postNotificationName:object:userInfo:] + 82 (0x90fd)
+  AppKit -[NSWindow _finishClosingWindow] + 278 (0xcb0bee)
+  AppKit -[NSWindow _close] + 432 (0x32d2c9)
+  Google Chrome Framework ChromeMain + 83595271 (0x4fbc707)
+  Google Chrome Framework ChromeMain + 83597479 (0x4fbcfa7)
+  Google Chrome Framework ChromeMain + 46669465 (0x2c85599)
+  Google Chrome Framework ChromeMain + 51207358 (0x30d93be)
+  Google Chrome Framework ChromeMain + 52877408 (0x3270f60)
+  Google Chrome Framework ChromeMain + 52876305 (0x3270b11)
+  Google Chrome Framework ChromeMain + 52875999 (0x32709df)
+  Google Chrome Framework ChromeMain + 53807770 (0x335419a)
+  Google Chrome Framework ChromeMain + 53738963 (0x33434d3)
+  Google Chrome Framework ChromeMain + 73056359 (0x45af767)
+  Google Chrome Framework ChromeMain + 73246449 (0x45dddf1)
+  Google Chrome Framework ChromeMain + 73314446 (0x45ee78e)
+  Google Chrome Framework ChromeMain + 17946 (0x7d1a)
+  Google Chrome Framework ChromeMain + 73308703 (0x45ed11f)
+  CoreFoundation __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ + 17 (0x7bd1e)
+  CoreFoundation __CFRunLoopDoSource0 + 157 (0x7bcc0)
+  CoreFoundation __CFRunLoopDoSources0 + 203 (0x7ba7f)
+  CoreFoundation __CFRunLoopRun + 973 (0x7a6f4)
+  CoreFoundation CFRunLoopRunSpecific + 536 (0x79ce0)
+  HIToolbox RunCurrentEventLoopInMode + 281 (0xa80d4)
+  HIToolbox ReceiveNextEventCommon + 499 (0xaaf97)
+  HIToolbox _BlockUntilNextEventMatchingListInModeWithFilter + 63 (0x23419a)
+  AppKit _DPSNextEvent + 912 (0x3fdc1)
+  AppKit -[NSApplication(NSEventRouting) _nextEventMatchingEventMask:untilDate:inMode:dequeue:] + 1263 (0xacdc17)
+  Google Chrome Framework ChromeMain + 83590735 (0x4fbb54f)
+  Google Chrome Framework ChromeMain + 17946 (0x7d1a)
+  Google Chrome Framework ChromeMain + 74323161 (0x46e4bd9)
+  AppKit -[NSApplication run] + 610 (0x30ea9)
+  Google Chrome Framework ChromeMain + 55577896 (0x3504428)
+  Google Chrome Framework ChromeMain + 53772196 (0x334b6a4)
+  Google Chrome Framework ChromeMain + 22141494 (0x1521136)
+  message of /CoreUI: !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  153 Ss     0:00.08 bash /Volumes/playwright/browsers/webkit-2413/pw_run.sh --inspector-pipe --headless --no-startup-window
+  160 S      0:00.98 /Volumes/playwright/browsers/webkit-2413/Playwright.app/Contents/MacOS/Playwright --inspector-pipe --headless --no-startup-window
+-- 160
+Sampling completed, processing symbols...
+Sample analysis of process 160 written to file /tmp/s
+Call graph:
+    900 Thread_992   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 900 start  (in dyld) + 3056  [0x7ff81eb34530]
+    +   900 NSApplicationMain  (in AppKit) + 803  [0x7ff8227ca005]
+    +     900 -[NSApplication run]  (in AppKit) + 610  [0x7ff8227f6ea9]
+    +       900 -[NSApplication(NSEventRouting) _nextEventMatchingEventMask:untilDate:inMode:dequeue:]  (in AppKit) + 1263  [0x7ff823293c17]
+    +         900 _DPSNextEvent  (in AppKit) + 912  [0x7ff822805dc1]
+    +           900 _BlockUntilNextEventMatchingListInModeWithFilter  (in HIToolbox) + 63  [0x7ff8290c419a]
+    +             900 ReceiveNextEventCommon  (in HIToolbox) + 499  [0x7ff828f3af97]
+    +               900 RunCurrentEventLoopInMode  (in HIToolbox) + 281  [0x7ff828f380d4]
+    +                 900 CFRunLoopRunSpecific  (in CoreFoundation) + 536  [0x7ff81efc1ce0]
+    +                   900 __CFRunLoopRun  (in CoreFoundation) + 1430  [0x7ff81efc28bd]
+    +                     900 __CFRunLoopServiceMachPort  (in CoreFoundation) + 145  [0x7ff81efc3e54]
+    +                       900 mach_msg  (in libsystem_kernel.dylib) + 19  [0x7ff81ee97e3b]
+    +                         900 mach_msg_overwrite  (in libsystem_kernel.dylib) + 574  [0x7ff81ee9ebc3]
+    +                           900 mach_msg2_internal  (in libsystem_kernel.dylib) + 83  [0x7ff81eea66bc]
+    +                             900 mach_msg2_trap  (in libsystem_kernel.dylib) + 10  [0x7ff81ee97b4a]
+    900 Thread_1001
+      900 start_wqthread  (in libsystem_pthread.dylib) + 15  [0x7ff81eed5843]
+        900 _pthread_wqthread  (in libsystem_pthread.dylib) + 387  [0x7ff81eed68ba]
+          900 __workq_kernreturn  (in libsystem_kernel.dylib) + 10  [0x7ff81ee99286]
+
+		com.apple.xpc.launchd.unmanaged.Playwright.160 = {
+[exit 127 after 112 s]

@@ -1,0 +1,8 @@
+firefox: Firefox.dmg checked
+AVFoundation.framework: 15 constants, 12 classes
+AddressBook.framework: no symbols
+AuthenticationServices.framework: 15 constants, 20 classes
+CoreMIDI.framework: 16 functions, 1 constants
+MediaPlayer.framework: 7 constants, 3 classes
+MetalKit.framework: no symbols
+Vision.framework: 2 classes

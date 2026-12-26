@@ -1,0 +1,20 @@
+== 72
+prepared after 0 s
+ROW ff             2.93 3.14 3.07 | guest: start 2.333881 process-1 1.689743 init 1.823999 mounted 2.336531 services 2.354094 data 2.392737 net 2.553 agent start 2.396937 listen 2.407107 now 2.414513
+kcboot: kext list 222462 bytes, was 4326396 (58 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (6 ms)
+kcboot: 125 kexts left out (0 ms)
+PID	Status	Label;-	0	com.apple.coreservicesd;45	0	com.apple.securityd;41	0	com.github.uvm.net;-	0	com.apple.lsd;43	0	com.github.uvm.agent;-	0	com.apple.trustd;51	0	com.apple.bsd.dirhelper;-	0	com.apple.cfprefsd.xpc.daemon;42	0	com.github.uvm.dns;54	0	com.apple.coreservices.launchservicesd;
+services apps: up after 2 s
+*** You are running in headless mode.
+/Volumes/uvmwork/layers/mac/probe/watch.sh: line 15:    69 Killed: 9               "$@"
+status 137
+ls: a.png: No such file or directory
+cat: t.txt: No such file or directory
+[    6.642151]: [System Event] [6642151041] [INFO] [Subsystem: launchd] [Event: cache-tag] Skipping boot-task
+[   17.847781]: Sandbox apply: com.apple.CodeSigningHelper[75] <bytes>/usr/libexec/lsd set rootless flags on /private/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/0/com.apple.LaunchServices.dv with flags=128[firefox: killed] sending signal 9 and force exiting process
+[   18.582846]: firefox[69] Corpse allowed 1 of 5
+[   18.596964]: Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 69
+[   18.599378]: Corpse released, count at 0
+PID	Status	Label;74	0	com.apple.coreservicesd;45	0	com.apple.securityd;41	0	com.github.uvm.net;-	0	com.apple.authd;76	0	com.apple.lsd;43	0	com.github.uvm.agent;63	0	com.apple.notifyd;73	0	com.apple.trustd;61	0	com.apple.distnoted.xpc.daemon;51	0	com.apple.bsd.dirhelper;72	0	com.apple.cfprefsd.xpc.daemon;42	0	com.github.uvm.dns;54	0	com.apple.coreservices.launchservicesd;75	0	com.apple.CodeSigningHelper;[exit 127 after 33 s]

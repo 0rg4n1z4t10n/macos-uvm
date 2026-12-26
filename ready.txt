@@ -1,0 +1,18 @@
+ready at Sat Dec 26 21:11:20 UTC 2026
+HOST macOS 15.8.3, Macmini6,2, serial C02J38D0G1HW, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Sat Dec 26 21:09:28 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC ce:90:4f:64:da:24, gateway MAC 16:9d:99:8:91:64, public address 13.105.117.57
+make {"host_time": 1798319925.473357, "t": 6.0384, "t_connected": 6.0246, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 2330352413, "listenNs": 2347013666, "nowNs": 2361222951}}
+make {"command_ms": 267.1, "status": 0, "t": 6.3092}
+apps {"host_time": 1798320155.884393, "t": 3.4383, "t_connected": 3.438, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 2792479117, "listenNs": 2798665150, "nowNs": 2804001031}}
+apps {"command_ms": 249.0, "status": 0, "t": 3.688}
+ff {"host_time": 1798320450.234766, "t": 2.2418, "t_connected": 2.2389, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 1867438182, "listenNs": 1877194821, "nowNs": 1881484074}}
+ff {"command_ms": 221.9, "status": 0, "t": 2.4646}
+ff {"host_time": 1798320468.363766, "t": 2.4247, "t_connected": 2.4222, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 2075508895, "listenNs": 2087184076, "nowNs": 2092050929}}
+ff {"command_ms": 177.6, "status": 0, "t": 2.6036}
+ff {"host_time": 1798320486.255066, "t": 2.4026, "t_connected": 2.3956, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 2050150853, "listenNs": 2065312841, "nowNs": 2071588650}}
+ff {"command_ms": 224.2, "status": 0, "t": 2.6275}
+lane {"host_time": 1798320517.928619, "t": 2.3304, "t_connected": 2.3255, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 1988641911, "listenNs": 1997428188, "nowNs": 2003981671}}
+lane {"command_ms": 210.7, "status": 0, "t": 2.542}
+why {"host_time": 1798320779.950869, "t": 2.3094, "t_connected": 2.3039, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 1923029662, "listenNs": 1930561286, "nowNs": 1937797969}}
+why {"command_ms": 249.6, "status": 0, "t": 2.5596}
+ff {"host_time": 1798320893.295534, "t": 2.9255, "t_connected": 2.9219, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 2396936939, "listenNs": 2407107268, "nowNs": 2414513038}}
+ff {"command_ms": 212.5, "status": 0, "t": 3.1395}

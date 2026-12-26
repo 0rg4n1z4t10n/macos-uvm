@@ -1,0 +1,116 @@
+PASS version 0.00 s: Google Chrome 159.0.8154.113 
+PASS script 9.00 s: <html><head><title>t</title></head><body><h1 id="h">42</h1><script>h.textContent = 6 * 7</script>
+FAIL screenshot status 2
+  | 2026-12-26 21:26:35.592 Google Chrome[199:1391] NSNotificationCenter connection invalid
+  | 2026-12-26 21:26:35.638 Google Chrome[199:1391] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+  | [199:1390:1226/212635.904430:ERROR:chrome/browser/mac/dock.mm:168] dock_plist is not an NSDictionary
+  | 2026-12-26 21:26:36.198 Google Chrome Helper (Aperitif Alerts)[206:1488] NSNotificationCenter connection invalid
+  | 2026-12-26 21:26:36.199 Google Chrome Helper (Aperitif Alerts)[206:1491] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+  | [199:1413:1226/212636.443167:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [199:1413:1226/212636.443196:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | [199:1415:1226/212636.444970:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [199:1415:1226/212636.445001:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | [199:1419:1226/212636.594355:ERROR:components/password_manager/core/browser/password_store/login_database_async_helper.cc:100] Encryption is not available.
+  | [199:1417:1226/212636.596597:ERROR:components/password_manager/core/browser/password_store/login_database_async_helper.cc:100] Encryption is not available.
+  | [199:1434:1226/212636.663586:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [199:1434:1226/212636.663613:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | 2026-12-26 21:26:36.730 Google Chrome[199:1391] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+  | [204:1461:1226/212636.773615:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [204:1461:1226/212636.780064:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | [199:1470:1226/212636.790514:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [199:1470:1226/212636.790540:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | 2026-12-26 21:26:36.813 Google Chrome[199:1391] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+  | [203:1469:1226/212636.842292:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+  | [203:1469:1226/212636.855366:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+  | [203:1469:1226/212636.855810:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+  | [203:1469:1226/212636.856224:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+  | 2026-12-26 21:26:36.875 Google Chrome Helper (Aperitif Alerts)[206:1491] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+  | 2026-12-26 21:26:36.896 Google Chrome Helper (Aperitif Alerts)[206:1491] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+  | Trying to load the allocator multiple times. This is *not* supported.
+  | [199:1415:1226/212637.450557:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [199:1415:1226/212637.450593:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | [199:1413:1226/212637.454070:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [199:1413:1226/212637.454358:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | [199:1434:1226/212637.666398:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [199:1434:1226/212637.666429:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | [204:1461:1226/212637.788761:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [204:1461:1226/212637.788796:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | [199:1470:1226/212637.794583:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [199:1470:1226/212637.794616:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | [199:1631:1226/212638.070436:ERROR:services/device/wake_lock/power_save_blocker/power_save_blocker_mac.cc:90] IOPMAssertionCreate: -536870199
+  | [1226/212638.379327:WARNING:third_party/crashpad/crashpad/util/process/process_memory_mac.cc:94] mach_vm_read(0x7ff7b563d000, 0x2000): (os/kern) invalid address (1)
+  | [1226/212638.544214:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/Quartz.framework/Versions/A/Quartz, address 0x10a90b000
+  | [1226/212638.544543:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/AVFAudio.framework/Versions/A/AVFAudio, address 0x10a912000
+  | [1226/212638.544834:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/AVFoundation.framework/Versions/A/AVFoundation, address 0x10a920000
+  | [1226/212638.545084:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/CoreMediaIO.framework/Versions/A/CoreMediaIO, address 0x10a919000
+  | [1226/212638.545377:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/MetalKit.framework/Versions/A/MetalKit, address 0x10a929000
+  | [1226/212638.545630:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/CoreMIDI.framework/Versions/A/CoreMIDI, address 0x10a941000
+  | [1226/212638.545902:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/MediaPlayer.framework/Versions/A/MediaPlayer, address 0x10a948000
+  | [1226/212638.546158:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/AuthenticationServices.framework/Versions/A/AuthenticationServices, address 0x10a9570
+  | [1226/212638.546396:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/CoreHaptics.framework/Versions/A/CoreHaptics, address 0x10a94f000
+  | [1226/212638.546675:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/GameController.framework/Versions/A/GameController, address 0x10a960000
+  | [1226/212638.546939:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/ForceFeedback.framework/Versions/A/ForceFeedback, address 0x10a967000
+  | [1226/212638.547170:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/Vision.framework/Versions/A/Vision, address 0x10a96e000
+  | [1226/212638.547450:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/CoreML.framework/Versions/A/CoreML, address 0x10a97a000
+  | [1226/212638.547711:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/SafariServices.framework/Versions/A/SafariServices, address 0x10a981000
+  | [1226/212638.547982:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/UserNotifications.framework/Versions/A/UserNotifications, address 0x10a988000
+  | [1226/212638.548236:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/LocalAuthenticationEmbeddedUI.framework/Versions/A/LocalAuthenticationEmbeddedUI, add
+  | bash: line 1:   199 Segmentation fault: 11  chrome --headless=new --no-sandbox --disable-gpu --no-first-run --user-data-dir=/Volumes/uvmwork/tmp/uvm-layer-test.PWvbcj/p --window-size=400,300 --screenshot=/Volumes/uvmwork/tmp/uvm-layer-test.PWvbcj/shot.png file:///Volumes/uvmwork/tmp/uvm-layer-test.P
+  | bash: shot.png: No such file or directory
+  | bash: line 0: [: -gt: unary operator expected
+FAIL https status 1
+  | 2026-12-26 21:26:39.249 Google Chrome[231:1671] NSNotificationCenter connection invalid
+  | 2026-12-26 21:26:39.287 Google Chrome[231:1671] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+  | [231:1669:1226/212639.423268:ERROR:chrome/browser/mac/dock.mm:168] dock_plist is not an NSDictionary
+  | 2026-12-26 21:26:39.705 Google Chrome Helper (Aperitif Alerts)[239:1763] NSNotificationCenter connection invalid
+  | 2026-12-26 21:26:39.707 Google Chrome Helper (Aperitif Alerts)[239:1762] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+  | [231:1694:1226/212639.949609:ERROR:components/password_manager/core/browser/password_store/login_database_async_helper.cc:100] Encryption is not available.
+  | [231:1689:1226/212639.952520:ERROR:components/password_manager/core/browser/password_store/login_database_async_helper.cc:100] Encryption is not available.
+  | [231:1691:1226/212640.144176:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [231:1691:1226/212640.144224:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | [231:1693:1226/212640.147812:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [231:1693:1226/212640.147849:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | [231:1709:1226/212640.248377:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [231:1709:1226/212640.248407:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | 2026-12-26 21:26:40.280 Google Chrome[231:1671] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+  | [231:1719:1226/212640.305846:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [231:1719:1226/212640.305885:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | 2026-12-26 21:26:40.331 Google Chrome Helper (Aperitif Alerts)[239:1746] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+  | [236:1743:1226/212640.332643:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+  | [236:1743:1226/212640.334796:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+  | [236:1743:1226/212640.334932:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+  | 2026-12-26 21:26:40.365 Google Chrome[231:1671] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+  | 2026-12-26 21:26:40.407 Google Chrome Helper (Aperitif Alerts)[239:1746] Connection to notification center invalid. ServerConnectionFailure: 1 invalidated: 0
+  | [237:1734:1226/212640.424093:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [237:1734:1226/212640.426081:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | [236:1743:1226/212640.478672:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+  | Trying to load the allocator multiple times. This is *not* supported.
+  | [231:1691:1226/212641.147173:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [231:1691:1226/212641.147203:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | [231:1693:1226/212641.154931:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [231:1693:1226/212641.156219:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | 2026-12-26 21:26:41.230 Google Chrome Helper (Aperitif Renderer)[241:1785] TTenuousComponentFont: Unable to substantiate font with name: AppleBraille
+  | [231:1709:1226/212641.255026:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [231:1709:1226/212641.255058:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | [231:1719:1226/212641.315014:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [231:1719:1226/212641.315048:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | [237:1734:1226/212641.442619:ERROR:net/base/network_config_watcher_apple.cc:143] SCDynamicStoreCreate failed with Error: 2002 - Configuration daemon not (no longer) available
+  | [237:1734:1226/212641.442657:ERROR:net/base/network_config_watcher_apple.cc:113] Retrying SystemConfiguration registration in 1 second.
+  | [1226/212641.540539:WARNING:third_party/crashpad/crashpad/util/process/process_memory_mac.cc:94] mach_vm_read(0x7ff7b6d81000, 0x2000): (os/kern) invalid address (1)
+  | [1226/212641.707356:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/Quartz.framework/Versions/A/Quartz, address 0x1091c7000
+  | [1226/212641.707682:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/AVFAudio.framework/Versions/A/AVFAudio, address 0x1091ce000
+  | [1226/212641.707991:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/AVFoundation.framework/Versions/A/AVFoundation, address 0x1091dc000
+  | [1226/212641.708779:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/CoreMediaIO.framework/Versions/A/CoreMediaIO, address 0x1091d5000
+  | [1226/212641.709053:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/MetalKit.framework/Versions/A/MetalKit, address 0x1091e5000
+  | [1226/212641.709371:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/CoreMIDI.framework/Versions/A/CoreMIDI, address 0x1091fd000
+  | [1226/212641.709711:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/MediaPlayer.framework/Versions/A/MediaPlayer, address 0x109204000
+  | [1226/212641.710194:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/AuthenticationServices.framework/Versions/A/AuthenticationServices, address 0x1092130
+  | [1226/212641.710525:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/CoreHaptics.framework/Versions/A/CoreHaptics, address 0x10920b000
+  | [1226/212641.710772:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/GameController.framework/Versions/A/GameController, address 0x10921c000
+  | [1226/212641.711009:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/ForceFeedback.framework/Versions/A/ForceFeedback, address 0x109223000
+  | [1226/212641.711253:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/Vision.framework/Versions/A/Vision, address 0x10922a000
+  | [1226/212641.711496:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/CoreML.framework/Versions/A/CoreML, address 0x109236000
+  | [1226/212641.711741:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/SafariServices.framework/Versions/A/SafariServices, address 0x10923d000
+  | [1226/212641.711984:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/UserNotifications.framework/Versions/A/UserNotifications, address 0x109244000
+  | [1226/212641.712226:WARNING:third_party/crashpad/crashpad/snapshot/mac/mach_o_image_reader.cc:637] LC_LOAD_DYLINKER/LC_ID_DYLINKER inappropriate in file type 0x6, load command 0xe 9/16, module /Volumes/chrome/stubs/LocalAuthenticationEmbeddedUI.framework/Versions/A/LocalAuthenticationEmbeddedUI, add
+DONE 2 passed, 2 failed

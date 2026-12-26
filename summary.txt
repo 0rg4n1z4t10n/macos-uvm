@@ -1,0 +1,11 @@
+apps-chrome.log:FAIL screenshot status 2
+apps-chrome.log:FAIL https status 1
+apps-chrome.log:DONE 2 passed, 2 failed
+apps-firefox.log:FAIL screenshot status 2
+apps-firefox.log:FAIL https status 2
+apps-firefox.log:DONE 1 passed, 2 failed
+apps-playwright.log:FAIL webkit status 142
+apps-playwright.log:DONE 2 passed, 1 failed
+lane-fastlane.log:DONE 5 passed, 0 failed
+lane-git.log:DONE 12 passed, 0 failed
+lane-zed.log:DONE 2 passed, 0 failed

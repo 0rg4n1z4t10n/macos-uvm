@@ -1,0 +1,50 @@
+== 70
+prepared after 17 s
+ROW lane           2.33 2.54 2.50 | guest: start 1.933887 process-1 1.453637 init 1.561276 mounted 1.936137 services 1.949952 data 1.984661 net 2.096 agent start 1.988642 listen 1.997428 now 2.003982
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+LAYER git: 116 MB on disk
+LAYER git: made in 13 s
+== git 
+PASS version 0.00 s: git version 2.56.1
+PASS lfs-version 1.00 s: git-lfs/3.8.1 (GitHub; darwin amd64; go 1.27.3; git a662a6db)
+PASS init 0.00 s: 
+PASS commit 0.00 s: 
+PASS merge 0.00 s:  create mode 100644 b.txt
+PASS log 0.00 s: 3
+PASS rebase-script 0.00 s: 
+PASS lfs-install 1.00 s: Git LFS initialized.
+PASS lfs-pointer 0.00 s: size 100000
+PASS fsck 0.00 s: 
+PASS worktree 0.00 s: 
+PASS https-clone 3.00 s: 
+DONE 12 passed, 0 failed
+LAYER fastlane: 170 MB on disk
+LAYER fastlane: made in 206 s
+== fastlane 
+PASS version 3.00 s: fastlane 2.243.0
+PASS lanes 2.00 s: [33mExecute using `fastlane [lane_name]`[0m
+PASS lane 3.00 s: [21:32:33]: [32mfastlane.tools finished successfully 🎉[0m
+PASS result 0.00 s: 42
+PASS action 2.00 s: [21:32:35]: [32mResult: true[0m
+DONE 5 passed, 0 failed
+LAYER zed: 234 MB on disk
+LAYER zed: made in 7 s
+== zed 
+PASS version 0.00 s: Zed 1.33.0 – /Volumes/zed/Zed.app
+PASS help 1.00 s:           Print help (see a summary with '-h')
+DONE 2 passed, 0 failed
+apps-chrome.log:FAIL screenshot status 2
+apps-chrome.log:FAIL https status 1
+apps-chrome.log:DONE 2 passed, 2 failed
+apps-firefox.log:FAIL screenshot status 2
+apps-firefox.log:FAIL https status 2
+apps-firefox.log:DONE 1 passed, 2 failed
+apps-playwright.log:FAIL webkit status 142
+apps-playwright.log:DONE 2 passed, 1 failed
+lane-fastlane.log:DONE 5 passed, 0 failed
+lane-git.log:DONE 12 passed, 0 failed
+lane-zed.log:DONE 2 passed, 0 failed
+[exit 0 after 269 s]

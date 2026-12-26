@@ -1,0 +1,5 @@
+zed: Zed-x86_64.dmg checked
+AVFAudio.framework: 1 constants, 6 classes
+AVFoundation.framework: 7 constants, 5 classes
+MetalKit.framework: 1 classes
+UserNotifications.framework: 1 constants
