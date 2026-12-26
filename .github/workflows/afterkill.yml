@@ -1,0 +1,61 @@
+name: Starts after a kill
+
+# How often a start of our own XNU fails right after another VM was killed in the middle of its writes (vmm/kvm/afterkill.py).
+on:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'vmm/kvm/afterkill.py'
+      - '.github/workflows/afterkill.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  afterkill:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    env:
+      PUREDARWIN_COMMIT: 03eebbd9634905d2a15504a6e996118accdc340d
+      KERNEL_COMMIT: a117e8936019d3cb9f5835a1c01ebd6da5962b91
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          sudo chmod 0666 /dev/kvm
+          grep -m1 'model name' /proc/cpuinfo
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libblocksruntime-dev cpio zstd > /dev/null
+          make -C vmm/hv -j4 core
+      - name: Kernel tools
+        run: |
+          sudo apt-get install -y -q --no-install-recommends clang-18 llvm-18 lld-18 bison flex m4 unifdef original-awk cmake ninja-build tcsh bc > /dev/null
+          "$CONDA/bin/conda" create -y -q -p "$RUNNER_TEMP/cctools" --override-channels -c conda-forge ld64_osx-64=956.6 cctools_osx-64=1030.6.3 > /dev/null
+          git init -q "$RUNNER_TEMP/puredarwin"
+          git -C "$RUNNER_TEMP/puredarwin" fetch -q --depth 1 https://github.com/PureDarwin/PureDarwin "$PUREDARWIN_COMMIT"
+          git -C "$RUNNER_TEMP/puredarwin" checkout -q FETCH_HEAD
+          mkdir "$RUNNER_TEMP/source"
+          if ls vmm/kernel/linux | grep -qx build.sh; then
+            git archive HEAD vmm/kernel | tar -x -C "$RUNNER_TEMP/source"
+          else
+            git fetch -q --depth 1 origin "$KERNEL_COMMIT"
+            git archive FETCH_HEAD vmm/kernel | tar -x -C "$RUNNER_TEMP/source"
+          fi
+          sudo ln -sf /usr/lib/llvm-18/bin/clang /usr/local/bin/clang
+          sudo ln -sf /usr/lib/llvm-18/bin/ld.lld /usr/local/bin/ld.lld
+      - name: Build the kernel
+        run: |
+          linux=$RUNNER_TEMP/source/vmm/kernel/linux
+          CCTOOLS="$RUNNER_TEMP/cctools" PUREDARWIN="$RUNNER_TEMP/puredarwin" "$linux/build.sh" "$RUNNER_TEMP/kernel" > "$RUNNER_TEMP/build.log" 2>&1 ||
+            { tail -40 "$RUNNER_TEMP/build.log"; exit 1; }
+          CCTOOLS="$RUNNER_TEMP/cctools" CLANG=clang-18 "$linux/init/build.sh" "$RUNNER_TEMP/init"
+          "$linux/boot/mkcollection.py" "$RUNNER_TEMP/kernel/kernel" "$RUNNER_TEMP/open.kc"
+      - name: Starts after a kill and calm ones, in turns
+        run: vmm/kvm/afterkill.py -n 60 -o "$RUNNER_TEMP/tk" "$RUNNER_TEMP/open.kc" "$RUNNER_TEMP/init"
+      - if: always()
+        run: for f in $(ls "$RUNNER_TEMP"/tk/bad-*.txt 2> /dev/null | head -4); do echo "== $f"; tail -45 "$f"; done
