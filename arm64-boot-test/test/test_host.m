@@ -118,6 +118,7 @@ static NSString *program;
 static NSString *folder;
 /* An app folder of that name around a copy of this program, as src/main.m makes them. */
 static NSString *itself(NSString *name) {
+    if (getenv("UVM_TEST_PROGRAM")) return @(getenv("UVM_TEST_PROGRAM")); /* where macOS can't open an app, as in recovery */
     NSString *contents = [folder stringByAppendingFormat:@"/%@.app/Contents", name], *copy = [contents stringByAppendingString:@"/MacOS/uvm-start"];
     NSDictionary *info = @{@"CFBundleName": name, @"CFBundleDisplayName": name, @"CFBundleExecutable": @"uvm-start", @"CFBundlePackageType": @"APPL", @"NSHighResolutionCapable": @YES,
                            @"CFBundleIdentifier": [@"io.github.0rg4n1z4t10n.macos-uvm.test." stringByAppendingString:[name stringByReplacingOccurrencesOfString:@" " withString:@"-"]]};
@@ -502,6 +503,8 @@ static void play(void) {
     _exit(bad != 0);
 }
 
+static void said(double at, const char *text, bool picture) { printf("said at %.0f%s: %s\n", at, picture ? ", a picture" : "", text); }
+
 int main(int argc, char **argv) {
     @autoreleasepool {
         if (argc == 4 && !strcmp(argv[1], "--app")) return windows_for_app(argv[2], atoi(argv[3]));
@@ -516,15 +519,19 @@ int main(int argc, char **argv) {
         alarm(150);
         if (apart) {
             setenv("UVM_CLIPBOARD", "0", 1);
+            windows_apart = true;
             NSString *path = [NSTemporaryDirectory() stringByAppendingFormat:@"uvm-%d-first", getpid()], *app = itself(@"First App").stringByDeletingLastPathComponent.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent;
-            NSTask *t = [NSTask new];
-            t.executableURL = [NSURL fileURLWithPath:@"/usr/bin/open"];
-            t.arguments = @[@"-n", app, @"--args", @"--app", path, [NSString stringWithFormat:@"%d", getpid()]];
-            [t launchAndReturnError:nil];
-            [t waitUntilExit];
-            CHECK(!t.terminationStatus, "open starts the first app's program: %d", t.terminationStatus);
-            windows_apart = true, windows_first = strdup(path.fileSystemRepresentation);
+            if (!getenv("UVM_TEST_PROGRAM")) {
+                NSTask *t = [NSTask new];
+                t.executableURL = [NSURL fileURLWithPath:@"/usr/bin/open"];
+                t.arguments = @[@"-n", app, @"--args", @"--app", path, [NSString stringWithFormat:@"%d", getpid()]];
+                [t launchAndReturnError:nil];
+                [t waitUntilExit];
+                CHECK(!t.terminationStatus, "open starts the first app's program: %d", t.terminationStatus);
+                windows_first = strdup(path.fileSystemRepresentation);
+            }
         }
+        windows_said = said;
         dispatch_async(dispatch_get_global_queue(0, 0), ^{ apart ? play_apart() : play(); });
         windows_run("/tmp", "helper");
     }
