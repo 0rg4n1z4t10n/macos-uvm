@@ -247,13 +247,17 @@ static void sweep(struct exec *x)
 static void *input_thread(void *arg)
 {
 	struct exec *x = arg;
+	errno = 0;
 	input_loop(x);
+	int e = errno;
 	stdin_shut(x);
 	pthread_mutex_lock(&x->lock);
 	x->gone = !x->reaped;
 	pthread_mutex_unlock(&x->lock);
-	if (x->gone)
+	if (x->gone) {
+		agent_log("exec: process %d ends, the host left: %s", (int)x->ch.pid, e ? strerror(e) : "end of the connection");
 		sweep(x);
+	}
 	pthread_mutex_lock(&x->lock);
 	x->swept = 1;
 	pthread_cond_broadcast(&x->cond);
@@ -447,7 +451,7 @@ static void run(struct exec *x, struct out *o)
 		close(x->ch.err);
 	x->ch.out = x->ch.err = -1;
 
-	/* See linger(): the host closes first. On a mux link there is nothing to
+	/* See conn_linger(): the host closes first. On a mux link there is nothing to
 	 * wait for, and the end of the stream has to be reported. */
 	shutdown(x->c->fd, x->c->mux ? SHUT_RDWR : SHUT_WR);
 	uint64_t deadline = now_ns() + LINGER_MS * 1000000ull;
@@ -579,6 +583,18 @@ static int is_type(const struct json *v, enum json_type t)
 	return !v || v->type == JSON_NULL || v->type == t;
 }
 
+/* Apple's /bin/sh only starts the shell that a link names, which costs another program's start. */
+static char *shell_itself(char *path)
+{
+	char shell[64];
+	ssize_t n = strcmp(path, "/bin/sh") ? -1 : readlink("/private/var/select/sh", shell, sizeof(shell) - 1);
+	char *itself = n == 9 && !memcmp(shell, "/bin/bash", 9) ? strdup("/bin/bash") : NULL;
+	if (!itself)
+		return path;
+	free(path);
+	return itself;
+}
+
 void exec_serve(struct conn *c, struct json *req)
 {
 	struct exec x = { .c = c, .lock = PTHREAD_MUTEX_INITIALIZER, .cond = PTHREAD_COND_INITIALIZER };
@@ -604,6 +620,7 @@ void exec_serve(struct conn *c, struct json *req)
 		conn_sendf(c, F_ERROR, "the signature of macOS's libraries didn't get to the kernel");
 		return;
 	}
+	shares_settle();
 	x.tty = json_true(json_get(req, "tty"));
 	argv = build_argv(args, &acct);
 	env = build_env(envs, &acct, x.tty);
@@ -624,6 +641,7 @@ void exec_serve(struct conn *c, struct json *req)
 		conn_sendf(c, F_EXIT, "{\"status\":127}");
 		goto out;
 	}
+	path = shell_itself(path);
 
 	struct spawn_req r = {
 		.path = path, .cwd = cwd, .argv = argv, .envp = env, .acct = &acct, .tty = x.tty,

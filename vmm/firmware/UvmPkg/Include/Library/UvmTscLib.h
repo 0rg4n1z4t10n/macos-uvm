@@ -1,7 +1,7 @@
 /** @file
   TSC and local APIC timer frequencies.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #ifndef UVM_TSC_LIB_H_
 #define UVM_TSC_LIB_H_

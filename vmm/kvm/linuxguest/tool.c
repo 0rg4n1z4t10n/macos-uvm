@@ -6,11 +6,13 @@
 //   tool echo ADDRESS BYTES [CONNECTIONS]  send data, compare what comes back
 //   tool trips ADDRESS COUNT               one byte there and back, COUNT times
 //   tool calls ADDRESS COUNT               a new connection each time, 100 bytes there and back
+//   tool refused ADDRESS                   a connection that is made and reset at once
 //   tool speed FILE BLOCK MEGABYTES [r]    reads past the cache, in order or at random
+//   tool files FILE SECONDS                writes, reads, maps and cuts a file at random and compares it with a copy
 //   tool tsc                               the TSC's rate against CLOCK_MONOTONIC
 //   tool ticks SECONDS                     sleeps and signals on every CPU at once
 //
-// ADDRESS: tcp:HOST:PORT, vsock:CID:PORT, unix:PATH, unix:PATH!LINE (LINE is
+// ADDRESS: tcp:HOST:PORT, tcp6:HOST:PORT, vsock:CID:PORT, unix:PATH, unix:PATH!LINE (LINE is
 // sent first), file:PATH (a terminal, put in raw mode)
 #define _GNU_SOURCE
 #include <arpa/inet.h>
@@ -25,7 +27,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/un.h>
 #include <sys/wait.h>
 #include <termios.h>
@@ -48,6 +52,7 @@ static double now(void)
 union address {
 	struct sockaddr sa;
 	struct sockaddr_in in;
+	struct sockaddr_in6 in6;
 	struct sockaddr_un un;
 	struct sockaddr_vm vm;
 };
@@ -82,7 +87,7 @@ static int open_address(const char *text, bool listening)
 		if (listening)
 			unlink(a);
 	} else {
-		if (!(b = strchr(a, ':')))
+		if (!(b = strrchr(a, ':')))
 			die("no port in", text);
 		*b++ = 0;
 		if (!strcmp(copy, "tcp")) {
@@ -90,6 +95,11 @@ static int open_address(const char *text, bool listening)
 			u.in.sin_port = htons((uint16_t)atoi(b));
 			inet_pton(AF_INET, a, &u.in.sin_addr);
 			len = sizeof(u.in);
+		} else if (!strcmp(copy, "tcp6")) {
+			u.in6.sin6_family = AF_INET6;
+			u.in6.sin6_port = htons((uint16_t)atoi(b));
+			inet_pton(AF_INET6, a, &u.in6.sin6_addr);
+			len = sizeof(u.in6);
 		} else {
 			u.vm.svm_family = AF_VSOCK;
 			u.vm.svm_cid = (unsigned)strtoul(a, NULL, 0);
@@ -293,6 +303,95 @@ static void trips(const char *address, int count, bool connect_each)
 	print_times(connect_each ? "connections" : "round trips", took, count);
 }
 
+static void refused(const char *address)
+{
+	int fd = open_address(address, false);
+	char c;
+	if (read(fd, &c, 1) != -1 || errno != ECONNRESET)
+		die("no reset from", address);
+	printf("reset\n");
+}
+
+static void wrong(const char *path, const char *how, size_t at)
+{
+	fprintf(stderr, "%s: wrong at %zu, read by %s\n", path, at, how);
+	exit(1);
+}
+
+static void files(const char *path, double seconds)
+{
+	enum { MOST = 3 << 20, PIECE = 200000 };
+	int fd = open(path, O_RDWR | O_CREAT | O_TRUNC, 0644), again;
+	unsigned char *copy = calloc(1, MOST), *buf = malloc(PIECE);
+	double end = now() + seconds;
+	size_t size = 0, most = 0;
+	long n = 0;
+
+	srand((unsigned)getpid());
+	for (; now() < end; n++) {
+		size_t at = (size_t)rand() % MOST, len = 1 + (size_t)rand() % (rand() % 4 ? 5000 : PIECE);
+		int what = rand() % 16;
+
+		if (fd < 0)
+			die("open", path);
+		if (len > MOST - at)
+			len = MOST - at;
+		if (what < 6) {
+			for (size_t i = 0; i < len; i++)
+				buf[i] = (unsigned char)rand();
+			memcpy(copy + at, buf, len);
+			if (pwrite(fd, buf, len, (off_t)at) != (ssize_t)len)
+				die("write", path);
+			if (at + len > size)
+				size = at + len;
+		} else if (what < 12) {
+			ssize_t want = at >= size ? 0 : (ssize_t)(at + len > size ? size - at : len);
+			if (pread(fd, buf, len, (off_t)at) != want)
+				die("short read of", path);
+			if (memcmp(buf, copy + at, (size_t)want))
+				wrong(path, "read", at);
+		} else if (what == 12) {
+			if (ftruncate(fd, (off_t)at))
+				die("truncate", path);
+			if (at < size)
+				memset(copy + at, 0, size - at);
+			size = at;
+		} else if (what == 13 && size > 0) {
+			unsigned char *map = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+			if (map == MAP_FAILED)
+				die("mmap", path);
+			at %= size;
+			if (len > size - at)
+				len = size - at;
+			if (memcmp(map + at, copy + at, len))
+				wrong(path, "mapping", at);
+			memset(map + at, n & 255, len);
+			memset(copy + at, n & 255, len);
+			munmap(map, size);
+		} else if (what == 14) {
+			if (fsync(fd) || close(fd))
+				die("fsync", path);
+			fd = open(path, O_RDWR);
+		} else if (n % 5 == 0) {
+			if ((again = open(path, O_RDONLY | O_DIRECT)) >= 0) {
+				void *block = aligned_alloc(4096, 65536);
+				ssize_t got = pread(again, block, 65536, (off_t)(at & ~4095ul));
+				at &= ~4095ul;
+				if (got > 0 && memcmp(block, copy + at, (size_t)got))
+					wrong(path, "a direct read", at);
+				free(block);
+				close(again);
+			}
+		}
+		if (size > most)
+			most = size;
+	}
+	struct stat st;
+	if (fstat(fd, &st) || (size_t)st.st_size != size)
+		die("wrong size of", path);
+	printf("%ld operations on up to %zu bytes\n", n, most);
+}
+
 static void speed(const char *path, size_t block, uint64_t megabytes, bool random)
 {
 	int fd = open(path, O_RDONLY | O_DIRECT), count = (int)((megabytes << 20) / block);
@@ -367,6 +466,14 @@ int main(int argc, char **argv)
 		trips(argv[2], atoi(argv[3]), what[0] == 'c');
 		return 0;
 	}
+	if (argc == 3 && !strcmp(what, "refused")) {
+		refused(argv[2]);
+		return 0;
+	}
+	if (argc == 4 && !strcmp(what, "files")) {
+		files(argv[2], atof(argv[3]));
+		return 0;
+	}
 	if (argc >= 5 && !strcmp(what, "speed")) {
 		speed(argv[2], strtoul(argv[3], NULL, 0), strtoull(argv[4], NULL, 0), argc > 5);
 		return 0;
@@ -381,6 +488,6 @@ int main(int argc, char **argv)
 		printf("%.0f\n", (double)(b - a) / (now() - t0) / 1000);
 		return 0;
 	}
-	fprintf(stderr, "tool serve|reflect|echo|trips|calls|speed|tsc|ticks ...\n");
+	fprintf(stderr, "tool serve|reflect|echo|trips|calls|refused|files|speed|tsc|ticks ...\n");
 	return 2;
 }

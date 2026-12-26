@@ -48,6 +48,44 @@
  */
 #define DEV_SOFTC(vs) ((void *)(vs))
 
+#define	VI_MAX 32
+static struct virtio_softc *vi_all[VI_MAX];
+static int vi_count;
+
+void
+vi_report(void)
+{
+	if (getenv("UVM_VMM_VIRTIO_LOG") == NULL)
+		return;
+	for (int i = 0; i < vi_count; i++) {
+		struct virtio_softc *vs = vi_all[i];
+		struct pci_devinst *pi = vs->vs_pi;
+
+		fprintf(stderr, "%s: slot %d status 0x%x features 0x%x registers at %d, msi %d %jx/%jx, pin %d state %d\r\n", vs->vs_vc->vc_name,
+		    pi->pi_slot, vs->vs_status, vs->vs_negotiated_caps, vs->vs_cfg_at, pi->pi_msi.enabled, (uintmax_t)pi->pi_msi.addr,
+		    (uintmax_t)pi->pi_msi.msg_data, pi->pi_lintr.pin, pi->pi_lintr.state);
+		for (int q = 0; q < vs->vs_vc->vc_nvq; q++) {
+			struct vqueue_info *vq = &vs->vs_queues[q];
+
+			if (!vq_ring_ready(vq)) {
+				fprintf(stderr, "%s: queue %d not ready, page 0x%x, kicks %u\r\n", vs->vs_vc->vc_name, q, vq->vq_pfn, vq->vq_kicks);
+				continue;
+			}
+			fprintf(stderr, "%s: queue %d kicks %u avail %u/0x%x taken %u used %u/0x%x", vs->vs_vc->vc_name, q, vq->vq_kicks,
+			    vq->vq_avail->va_idx, vq->vq_avail->va_flags, vq->vq_last_avail, vq->vq_used->vu_idx, vq->vq_used->vu_flags);
+			for (int d = 0; d < 3; d++) {
+				volatile struct virtio_desc *e = &vq->vq_desc[d];
+				uint8_t *b = e->vd_len < 65536 ? paddr_guest2host(e->vd_addr, e->vd_len < 48 ? e->vd_len : 48) : NULL;
+
+				fprintf(stderr, " | %d: %u/0x%x/%u ", d, e->vd_len, e->vd_flags, e->vd_next);
+				for (uint32_t n = 0; b != NULL && n < 48 && n < e->vd_len; n++)
+					fprintf(stderr, "%02x", b[n]);
+			}
+			fprintf(stderr, "\r\n");
+		}
+	}
+}
+
 /*
  * Link a virtio_softc to its constants, the device softc, and
  * the PCI emulation.
@@ -64,6 +102,8 @@ vi_softc_linkup(struct virtio_softc *vs, struct virtio_consts *vc,
 	vs->vs_vc = vc;
 	vs->vs_pi = pi;
 	pi->pi_arg = vs;
+	if (vi_count < VI_MAX)
+		vi_all[vi_count++] = vs;
 
 	vs->vs_queues = queues;
 	for (i = 0; i < vc->vc_nvq; i++) {
@@ -102,6 +142,42 @@ vi_reset_dev(struct virtio_softc *vs)
 		pci_lintr_deassert(vs->vs_pi);
 	vs->vs_isr = 0;
 	vs->vs_msix_cfg_idx = VIRTIO_MSI_NO_VECTOR;
+	vs->vs_cfg_read = 0;
+}
+
+/*
+ * The device's own registers begin at 24 with MSI-X and at 20 without. The drivers of macOS 12 to 15.0 take 24 with plain MSI
+ * too: they read the whole block from there, byte by byte, and divide by a block size of 0. The first use after a reset tells
+ * them apart, as no other driver begins at 24, the middle of the capacity, the MAC address or the vsock address (a console's may:
+ * number of ports), or uses 20 and 22, the vectors' numbers with MSI-X, as 2 bytes.
+ */
+static uint64_t
+vi_config_at(struct virtio_softc *vs, uint64_t offset, int size)
+{
+	if (pci_msix_enabled(vs->vs_pi))
+		return (VTCFG_R_CFG1);
+	if (!vs->vs_cfg_read && offset >= VTCFG_R_CFG0 && !(vs->vs_flags & VIRTIO_CFG_AT_20)) {
+		if (offset == VTCFG_R_CFG1 || (size == 2 && (offset == VTCFG_R_CFGVEC || offset == VTCFG_R_QVEC)))
+			vs->vs_cfg_at = VTCFG_R_CFG1;
+		else if (offset == VTCFG_R_CFG0)
+			vs->vs_cfg_at = VTCFG_R_CFG0;
+		vs->vs_cfg_read = 1;
+	}
+	return (vs->vs_cfg_at ? vs->vs_cfg_at : VTCFG_R_CFG0);
+}
+
+/* UVM_VMM_VIRTIO_LOG=1: what a driver does with a device, without its queues' work. */
+static void
+vi_log(struct virtio_softc *vs, const char *what, uint64_t offset, int size, uint64_t value)
+{
+	static int on = -1;
+
+	if (on < 0)
+		on = getenv("UVM_VMM_VIRTIO_LOG") != NULL;
+	if (on && vs->vs_logged < 200 && offset != VTCFG_R_QNOTIFY && offset != VTCFG_R_ISR && !(size == 1 && offset > VTCFG_R_CFG1)) {
+		vs->vs_logged++;
+		fprintf(stderr, "%s: %s %d/%d %jx\r\n", vs->vs_vc->vc_name, what, (int)offset, size, (uintmax_t)value);
+	}
 }
 
 /*
@@ -143,8 +219,10 @@ vi_intr_init(struct virtio_softc *vs, int barnum, int use_msix)
 	} else
 		vs->vs_flags &= ~VIRTIO_USE_MSIX;
 
-	/* Only 1 MSI vector for bhyve */
-	pci_emul_add_msicap(vs->vs_pi, 1);
+	/* Only 1 MSI vector for bhyve. UVM_VMM_VIRTIO_MSI=0 with -W: there is only the legacy interrupt. */
+	const char *msi = getenv("UVM_VMM_VIRTIO_MSI");
+	if (use_msix || msi == NULL || *msi != '0')
+		pci_emul_add_msicap(vs->vs_pi, 1);
 
 	/*
 	 * Legacy interrupts are mandatory for virtio devices. But macOS takes one wherever there is one, and then writes to the
@@ -675,10 +753,7 @@ vi_pci_read(UNUSED int vcpu, struct pci_devinst *pi, int baridx,
 	if (size != 1 && size != 2 && size != 4)
 		goto bad;
 
-	if (pci_msix_enabled(pi))
-		virtio_config_size = VTCFG_R_CFG1;
-	else
-		virtio_config_size = VTCFG_R_CFG0;
+	virtio_config_size = vi_config_at(vs, offset, size);
 
 	if (offset >= virtio_config_size) {
 		/*
@@ -754,6 +829,7 @@ bad:
 		break;
 	}
 done:
+	vi_log(vs, "read", offset, size, value);
 	if (vs->vs_mtx)
 		pthread_mutex_unlock(vs->vs_mtx);
 	return (value);
@@ -798,10 +874,8 @@ vi_pci_write(UNUSED int vcpu, struct pci_devinst *pi, int baridx,
 	if (size != 1 && size != 2 && size != 4)
 		goto bad;
 
-	if (pci_msix_enabled(pi))
-		virtio_config_size = VTCFG_R_CFG1;
-	else
-		virtio_config_size = VTCFG_R_CFG0;
+	virtio_config_size = vi_config_at(vs, offset, size);
+	vi_log(vs, "write", offset, size, value);
 
 	if (offset >= virtio_config_size) {
 		/*
@@ -869,6 +943,7 @@ bad:
 			goto done;
 		}
 		vq = &vs->vs_queues[value];
+		vq->vq_kicks++;
 		if (vq->vq_notify)
 			(*vq->vq_notify)(DEV_SOFTC(vs), vq);
 		else if (vc->vc_qnotify)

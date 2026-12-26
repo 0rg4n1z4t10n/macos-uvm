@@ -16,30 +16,47 @@ final class DirectBootSession: @unchecked Sendable {
     let bundle: VMBundle
     let config: VMConfig
     let control: String
-    let shares: [(tag: String, path: String)]
+    let shares: [Share]
+    let ports: [PublishedPort]
     let vmDirectory: URL
+    let pause: VMPause
     private let lock = NSLock()
     private var process: DirectBootProcess?
     private var stopRequested = false
     private var signalSources: [DispatchSourceSignal] = []
 
-    init(bundle: VMBundle, control: String, shares: [String], graphics: Bool, recovery: Bool) throws {
+    init(bundle: VMBundle, control: String, shares: [String], ports: [String], graphics: Bool, recovery: Bool) throws {
         self.bundle = bundle
         self.control = control
         config = try bundle.config()
         guard Arch.normalize(config.arch) == Arch.amd64 else {
             throw UVMError("the vmm backend runs amd64 guests; this image is \(config.arch)")
         }
-        self.shares = try VMMShares.parse(shares)
+        self.shares = try shares.map { spec in
+            guard let eq = spec.firstIndex(of: "=") else { throw UVMError.usage("bad share \(spec)") }
+            let tag = String(spec[..<eq]), path = spec[spec.index(after: eq)...], readOnly = path.hasSuffix(":ro")
+            guard !tag.isEmpty, tag.utf8.count <= 36, tag.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" || $0 == "." }) else {
+                throw UVMError.usage("a tag has up to 36 letters, digits, '-', '_' and '.' (\(tag)); name a folder in the guest instead, HOST_DIR:/GUEST_DIR")
+            }
+            return Share(hostPath: String(readOnly ? path.dropLast(3) : path), tag: tag, readOnly: readOnly)
+        }
+        guard shares.count <= 7 else { throw UVMError.usage("a VM takes up to seven shared folders") }
+        self.ports = try ports.flatMap(PublishedPort.parse)
         if recovery { throw UVMError("--recovery: this image starts its kernel directly and has no recovery mode") }
         if graphics { FileHandle.standardError.write(Data("uvm-vmm: no window for direct-boot images yet\n".utf8)) }
         vmDirectory = Self.runDirectory(for: bundle.url)
+        pause = VMPause(directory: vmDirectory)
     }
 
     /// Short, so that the VMM's vsock socket paths fit in sockaddr_un; private to this user.
     static func runDirectory(for instance: URL) -> URL {
         let parent = URL(fileURLWithPath: "/tmp/uvm-\(getuid())", isDirectory: true)
         try? FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        var st = stat()
+        if lstat(parent.path, &st) != 0 || st.st_mode & S_IFMT != S_IFDIR || st.st_uid != getuid() {
+            FileHandle.standardError.write(Data("uvm-vmm: \(parent.path) isn't a folder of this user's; remove it\n".utf8))
+            exit(1)
+        }
         chmod(parent.path, 0o700)
         let id = Digest.sha256(Data(instance.standardizedFileURL.path.utf8)).dropFirst("sha256:".count).prefix(10)
         return parent.appendingPathComponent(String(id), isDirectory: true)
@@ -68,10 +85,13 @@ final class DirectBootSession: @unchecked Sendable {
         return id
     }
 
-    /// A clone of an empty HFS+ disk made once and kept in uvm's cache.
-    func freshWorkDisk() throws -> String {
+    static var workDiskTemplatePath: URL { UVMPaths().cache.appendingPathComponent("disks/\(workDiskName)-\(workDiskSize).img") }
+
+    /// An empty HFS+ disk made once and kept in uvm's cache; build and pull make it, so a first run doesn't wait for it.
+    @discardableResult
+    static func workDiskTemplate() throws -> URL {
         let fm = FileManager.default
-        let template = UVMPaths().cache.appendingPathComponent("disks/\(Self.workDiskName)-\(Self.workDiskSize).img")
+        let template = workDiskTemplatePath
         if !fm.fileExists(atPath: template.path) {
             #if os(macOS)
             try fm.createDirectory(at: template.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -81,13 +101,78 @@ final class DirectBootSession: @unchecked Sendable {
             try? fm.removeItem(at: empty)
             try fm.createDirectory(at: empty, withIntermediateDirectories: true)
             defer { try? fm.removeItem(at: empty) }
-            try HostTool.run(["/usr/bin/hdiutil", "create", "-fs", "JHFS+", "-volname", Self.workDiskName, "-size", Self.workDiskSize,
-                              "-layout", "GPTSPUD", "-format", "UDTO", "-srcfolder", empty.path, out.path])
-            try fm.moveItem(at: out.appendingPathExtension("cdr"), to: template)
+            let made = out.appendingPathExtension("cdr")
+            if try !HFSDisk.make(volume: workDiskName, megabytes: ByteSize.parse(workDiskSize) >> 20, from: empty, at: made) {
+                try HostTool.run(["/usr/bin/hdiutil", "create", "-fs", "JHFS+", "-volname", workDiskName, "-size", workDiskSize,
+                                  "-layout", "GPTSPUD", "-format", "UDTO", "-srcfolder", empty.path, out.path])
+            }
+            try fm.moveItem(at: made, to: template)
             #else
             throw UVMError("making a disk needs macOS")
             #endif
         }
+        return template
+    }
+
+    /// Makes the template on another thread, on a Mac whose bases boot directly; the result waits for it.
+    static func workDiskTemplateInBackground() -> () -> Void {
+        guard RecoveryBase.defaultLayout() == BaseImage.hfsKCBoot,
+              !FileManager.default.fileExists(atPath: workDiskTemplatePath.path)
+        else { return {} }
+        let done = DispatchSemaphore(value: 0)
+        Thread.detachNewThread {
+            _ = try? workDiskTemplate()
+            done.signal()
+        }
+        return { done.wait() }
+    }
+
+    /// A clone (APFS) in the VM's run folder, which goes with the VM.
+    private func clone(_ source: URL, as name: String) throws -> String {
+        guard FileManager.default.fileExists(atPath: source.path) else { throw UVMError("\(source.path) is missing") }
+        let disk = vmDirectory.appendingPathComponent(name)
+        try FileManager.default.copyItem(at: source, to: disk)
+        return disk.path
+    }
+
+    /// A read-only disk with a copy of the folder, volume named by the tag, readable only by this user; it goes with the VM.
+    private func copyDisk(of share: Share) throws -> String {
+        let folder = URL(fileURLWithPath: share.hostPath, isDirectory: true)
+        guard let bytes = DirectBoot.folderSize(folder, limit: DirectBoot.shareCopyLimit) else {
+            throw UVMError.usage("-v \(share.hostPath): the VM gets a copy of the folder, and it holds more than \(DirectBoot.shareCopyLimit >> 20) MiB")
+        }
+        let disk = vmDirectory.appendingPathComponent("share-\(share.tag).img")
+        let old = umask(0o077)
+        defer { umask(old) }
+        guard try HFSDisk.make(volume: share.tag, megabytes: bytes / 1_000_000 + 8, from: folder, at: disk) else {
+            throw UVMError.notFound("uvm's disk tool (vmm/hostbase/build/hostfs); reinstall macos-uvm or set UVM_VMM_TREE")
+        }
+        chmod(disk.path, 0o600)
+        return disk.path
+    }
+
+    private func serviceLayer() throws -> URL {
+        guard let base = config.base, let names = config.services else { throw UVMError("this image names no services") }
+        try ServiceLayers.validate(names: names)
+        return try ServiceLayerMaker.ensure(base: base, baseDisk: ServiceLayerMaker.baseDisk(for: base, fallback: bundle.diskURL), names: names) {
+            FileHandle.standardError.write(Data("uvm-vmm: \($0)\n".utf8))
+        }
+    }
+
+    /// The run folder of an instance whose VM is gone, with the clones it was given.
+    static func discardRunDirectory(for instance: URL) {
+        let dir = runDirectory(for: instance)
+        if let text = try? String(contentsOf: dir.appendingPathComponent("uvm-vmm.pid"), encoding: .utf8),
+           let pid = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)), pid > 1, kill(pid, 0) == 0 {
+            return
+        }
+        try? FileManager.default.removeItem(at: dir)
+    }
+
+    /// A clone of the template.
+    func freshWorkDisk() throws -> String {
+        let fm = FileManager.default
+        let template = try Self.workDiskTemplate()
         let disk = vmDirectory.appendingPathComponent("\(Self.workDiskName).img")
         try fm.copyItem(at: template, to: disk)
         return disk.path
@@ -95,29 +180,49 @@ final class DirectBootSession: @unchecked Sendable {
 
     func spec(uvmStart: URL) throws -> DirectBoot.Spec {
         let fm = FileManager.default
+        if let base = config.base { try HostBase.checkUnchanged(base) }
         try? fm.removeItem(at: vmDirectory)
         try fm.createDirectory(at: vmDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        for name in ["boot.kc", "boot-uuid"] {
+        for name in ["boot.kc", "boot-uuid", "secure-base", "image.json"] {
             let dst = vmDirectory.appendingPathComponent(name)
+            if !name.hasPrefix("boot"), !fm.fileExists(atPath: bundle.bootDirectory.appendingPathComponent(name).path) { continue }
             try fm.copyItem(at: bundle.bootDirectory.appendingPathComponent(name), to: dst)
             try fm.setAttributes([.modificationDate: Date()], ofItemAtPath: dst.path)
         }
-        var disks = config.disks.map { DirectBoot.Disk(path: bundle.diskURL(named: $0.name).path, readOnly: $0.readOnly) }
-        for disk in disks where !fm.fileExists(atPath: disk.path) { throw UVMError("\(disk.path) is missing") }
-        for share in shares {
-            disks.append(.init(path: try VMMShares.makeDisk(tag: share.tag, folder: share.path, in: vmDirectory), readOnly: true))
+        let copies = config.base?.layout == BaseImage.hfsKCBoot
+        if copies { try DirectBoot.requireCopyableShares(shares) }
+        let plan = DirectBoot.startDisks(config: config, shares: copies ? shares.map(\.tag) : [],
+                                         workDisk: ProcessInfo.processInfo.environment["UVM_WORK_DISK"] != "0")
+        for case let .image(name) in plan.map(\.source) where !fm.fileExists(atPath: bundle.diskURL(named: name).path) {
+            throw UVMError("\(bundle.diskURL(named: name).path) is missing")
         }
-        if !config.disks.contains(where: { !$0.readOnly }), ProcessInfo.processInfo.environment["UVM_WORK_DISK"] != "0" {
-            disks.append(.init(path: try freshWorkDisk(), readOnly: false))
-        }
-        disks = try disks.enumerated().map { i, disk in
+        var disks: [DirectBoot.Disk] = []
+        for (i, disk) in plan.enumerated() {
+            let path: String
+            switch disk.source {
+            case let .image(name):
+                path = bundle.diskURL(named: name).path
+                try DirectBoot.waitForDisk(path, readOnly: disk.readOnly)
+            case let .clone(name):
+                path = try clone(bundle.diskURL(named: name), as: "layer\(i)-\(name).img")
+            case .services:
+                path = try clone(try serviceLayer(), as: "\(ServiceLayers.volumeName).img")
+            case let .share(tag):
+                guard let share = shares.first(where: { $0.tag == tag }) else { throw UVMError("no folder for \(tag)") }
+                path = try copyDisk(of: share)
+            case .work:
+                path = try freshWorkDisk()
+            }
             let link = vmDirectory.appendingPathComponent("disk\(i).img")
-            try fm.createSymbolicLink(atPath: link.path, withDestinationPath: disk.path)
-            return DirectBoot.Disk(path: link.path, readOnly: disk.readOnly)
+            try fm.createSymbolicLink(atPath: link.path, withDestinationPath: path)
+            disks.append(DirectBoot.Disk(path: link.path, readOnly: disk.readOnly))
         }
-        let more = disks.isEmpty ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks.count)"]
-        return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks,
-                               cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
+        var more = DirectBoot.environment(config: config, disks: disks.count)
+        let cache = DirectBoot.cacheEnvironment(hostFiles: config.base?.kind == BaseImage.hostFiles)
+        for (k, v) in cache where ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
+        more.merge(pause.environment) { _, ours in ours }
+        return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: copies ? [] : shares,
+                               ports: ports, cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
                                bootArguments: ProcessInfo.processInfo.environment["BOOT_ARGS"], environment: more)
     }
 
@@ -160,6 +265,9 @@ final class DirectBootSession: @unchecked Sendable {
         lock.unlock()
         FileHandle.standardError.write(Data(String(format: "uvm-vmm: uvm's own preparation %.2f s, uvm-start to the guest agent's answer %.2f s (try %d)\n",
                                                    prepared, started.seconds, started.attempt).utf8))
+        let log = ["vmm.err", "uvm-start.log"].compactMap { try? String(contentsOf: vmDirectory.appendingPathComponent($0), encoding: .utf8) }.joined(separator: "\n")
+        let drivers = DirectBoot.kextSummary(log: log)
+        if !drivers.isEmpty { FileHandle.standardError.write(Data("uvm-vmm: kernel drivers: \(drivers)\n".utf8)) }
         for sig in [SIGTERM, SIGINT] {
             signal(sig, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: sig, queue: .global())
@@ -256,65 +364,27 @@ final class DirectBootSession: @unchecked Sendable {
             locked { stopRequested = true }
             reply(client, "OK"); close(client)
             process?.powerOff()
-        case "PAUSE", "RESUME":
-            let sig = line.hasPrefix("PAUSE") ? SIGUSR1 : SIGUSR2
-            if let pid = vmmPID, kill(pid, sig) == 0 { reply(client, "OK") } else { reply(client, "ERR the VMM is not running") }
-            close(client)
+        case "PAUSE":
+            reply(client, pause.pause(pid: vmmPID)); close(client)
+        case "RESUME":
+            reply(client, pause.resume(pid: vmmPID)); close(client)
+        case "PORTS":
+            let log = (try? String(contentsOf: vmDirectory.appendingPathComponent("vmm.err"), encoding: .utf8)) ?? ""
+            reply(client, (["OK"] + DirectBoot.publishedPorts(log: log).map(\.description)).joined(separator: " ")); close(client)
         case "AGENT":
             guard let guest = try? VsockHost.connect(vmDirectory: vmDirectory, port: AgentProtocol.port) else {
                 reply(client, "ERR guest vsock not reachable"); close(client); return
             }
             reply(client, "OK")
-            VMMShares.bridge(client, guest)
+            SocketPair.bridge(client, guest)
         case let other:
             reply(client, "ERR unknown command \(other)"); close(client)
         }
     }
 }
 
-/// Read-only folders given to the guest as disks made at start, and the byte pump between two sockets.
-enum VMMShares {
-    static func parse(_ specs: [String]) throws -> [(tag: String, path: String)] {
-        try specs.map { spec in
-            guard let eq = spec.firstIndex(of: "=") else { throw UVMError.usage("bad share \(spec)") }
-            var path = String(spec[spec.index(after: eq)...])
-            guard path.hasSuffix(":ro") else {
-                throw UVMError.usage("the vmm backend shares folders read-only for now: add :ro to the volume (\(spec))")
-            }
-            path.removeLast(3)
-            let tag = String(spec[..<eq])
-            guard !tag.isEmpty, tag.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" || $0 == "." }) else {
-                throw UVMError.usage("share tags for the vmm backend use letters, digits, '-', '_' and '.' (\(tag))")
-            }
-            return (tag, path)
-        }
-    }
-
-    /// A disk (volume name = tag) made from the folder, readable only by this user, in `directory` (deleted with it).
-    static func makeDisk(tag: String, folder: String, in directory: URL) throws -> String {
-        var isDir: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: folder, isDirectory: &isDir), isDir.boolValue else {
-            throw UVMError.notFound("folder \(folder)")
-        }
-        #if os(macOS)
-        let out = directory.appendingPathComponent("share-\(tag)")
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
-        p.arguments = ["create", "-quiet", "-fs", "JHFS+", "-volname", tag, "-layout", "GPTSPUD", "-format", "UDTO",
-                       "-srcfolder", folder, out.path]
-        try p.run()
-        p.waitUntilExit()
-        let image = out.appendingPathExtension("cdr")
-        guard p.terminationStatus == 0, FileManager.default.fileExists(atPath: image.path) else {
-            throw UVMError("could not make a disk from \(folder)")
-        }
-        chmod(image.path, 0o600)
-        return image.path
-        #else
-        throw UVMError("shared folders need macOS")
-        #endif
-    }
-
+/// The byte pump between two sockets.
+enum SocketPair {
     static func bridge(_ client: Int32, _ guest: Int32) {
         let done = DispatchSemaphore(value: 0)
         Thread.detachNewThread {

@@ -65,6 +65,7 @@
 #include <net/ethernet.h>
 #include <dispatch/dispatch.h>
 #include <vmnet/vmnet.h>
+#include <xhyve/net_log.h>
 #include <xhyve/support/misc.h>
 #include <xhyve/support/atomic.h>
 #include <xhyve/support/linker_set.h>
@@ -166,6 +167,8 @@ struct pci_vtnet_softc {
 	int		rx_in_progress;
 	int		rx_vhdrlen;
 	int		rx_merge;	/* merged rx bufs in use */
+	int		rx_starved;	/* frames may wait for the guest's next buffers */
+	dispatch_queue_t rx_q;
 
 	pthread_t 	tx_tid;
 	pthread_mutex_t	tx_mtx;
@@ -178,6 +181,7 @@ static void pci_vtnet_reset(void *);
 static int pci_vtnet_cfgread(void *, int, int, uint32_t *);
 static int pci_vtnet_cfgwrite(void *, int, int, uint32_t);
 static void pci_vtnet_neg_features(void *, uint64_t);
+static void pci_vtnet_set_status(void *, uint8_t);
 
 static struct virtio_consts vtnet_vi_consts = {
 	"vtnet",		/* our name */
@@ -189,6 +193,7 @@ static struct virtio_consts vtnet_vi_consts = {
 	pci_vtnet_cfgwrite,	/* write PCI config */
 	pci_vtnet_neg_features,	/* apply negotiated features */
 	VTNET_S_HOSTCAPS,	/* our capabilities */
+	.vc_set_status = pci_vtnet_set_status,
 };
 
 struct vmnet_state {
@@ -239,7 +244,6 @@ vmn_create(struct pci_vtnet_softc *sc)
 	__block vmnet_return_t iface_status;
 	dispatch_semaphore_t iface_created;
 	dispatch_queue_t if_create_q;
-	dispatch_queue_t if_q;
 	struct vmnet_state *vms;
 	uint32_t uuid_status;
 
@@ -324,10 +328,10 @@ vmn_create(struct pci_vtnet_softc *sc)
 	if (nstarted == 1)
 		atexit(vmn_stop_all);
 
-	if_q = dispatch_queue_create("org.xhyve.vmnet.iface_q", 0);
+	sc->rx_q = dispatch_queue_create("org.xhyve.vmnet.iface_q", 0);
 
 	vmnet_interface_set_event_callback(iface, VMNET_INTERFACE_PACKETS_AVAILABLE,
-		if_q, ^(UNUSED interface_event_t event_id, UNUSED xpc_object_t event)
+		sc->rx_q, ^(UNUSED interface_event_t event_id, UNUSED xpc_object_t event)
 	{
 		pci_vtnet_tap_callback(sc);
 	});
@@ -386,6 +390,7 @@ vmn_read(struct vmnet_state *vms, struct iovec *iov, int n) {
 	if (r != VMNET_SUCCESS || pktcnt < 1) {
 		return (-1);
 	}
+	net_log("in", iov, n, v.vm_pkt_size);
 
 	return ((ssize_t) v.vm_pkt_size);
 }
@@ -411,6 +416,7 @@ vmn_write(struct vmnet_state *vms, struct iovec *iov, int n) {
 
 	pktcnt = 1;
 
+	net_log("out", iov, n, v.vm_pkt_size);
 	/* A frame the host can't take now is lost, as on a real network. */
 	(void) vmnet_write(vms->iface, &v, &pktcnt);
 }
@@ -471,6 +477,7 @@ pci_vtnet_reset(void *vsc)
 	pthread_mutex_lock(&sc->vsc_mtx);
 
 	sc->vsc_rx_ready = 0;
+	__atomic_store_n(&sc->rx_starved, 0, __ATOMIC_SEQ_CST);
 	sc->rx_merge = 1;
 	sc->rx_vhdrlen = sizeof(struct virtio_net_rxhdr);
 
@@ -538,7 +545,8 @@ rx_iov_trim(struct iovec *iov, int *niov, int tlen)
 	return (riov);
 }
 
-static void
+/* True if it ended because the guest has no buffers. */
+static int
 pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 {
 	struct iovec iov[VTNET_MAXSEGS], *riov;
@@ -563,7 +571,7 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 		iov[0].iov_base = dummybuf;
 		iov[0].iov_len = sizeof(dummybuf);
 		(void) vmn_read(sc->vms, iov, 1);
-		return;
+		return (0);
 	}
 
 	/*
@@ -579,7 +587,7 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 		iov[0].iov_len = sizeof(dummybuf);
 		(void) vmn_read(sc->vms, iov, 1);
 		vq_endchains(vq, 1);
-		return;
+		return (1);
 	}
 
 	do {
@@ -589,7 +597,7 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 		n = vq_getchain(vq, &idx, iov, VTNET_MAXSEGS, NULL);
 		if (n < 1 || n > VTNET_MAXSEGS) {
 			vq_disable(vq);
-			return;
+			return (0);
 		}
 
 		/*
@@ -600,7 +608,7 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 		riov = rx_iov_trim(iov, &n, sc->rx_vhdrlen);
 		if (riov == NULL) {
 			vq_disable(vq);
-			return;
+			return (0);
 		}
 
 		len = (int) vmn_read(sc->vms, riov, n);
@@ -624,7 +632,7 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 			 * entries.  Interrupt if needed/appropriate.
 			 */
 			vq_endchains(vq, 0);
-			return;
+			return (0);
 		}
 
 		/*
@@ -648,6 +656,28 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 
 	/* Interrupt if needed, including for NOTIFY_ON_EMPTY. */
 	vq_endchains(vq, 1);
+	return (1);
+}
+
+/*
+ * vmnet tells of new frames, not of those that were left when the guest's buffers ran out: they would wait until another
+ * one comes, which after a burst can take until the sender repeats itself. So the guest has to say when it has buffers
+ * again. True if it has some already.
+ */
+static int
+pci_vtnet_rx_starve(struct pci_vtnet_softc *sc)
+{
+	struct vqueue_info *vq = &sc->vsc_queues[VTNET_RXQ];
+
+	if (!vq_ring_ready(vq))
+		return (0);
+	__atomic_store_n(&sc->rx_starved, 1, __ATOMIC_SEQ_CST);
+	vq->vq_used->vu_flags &= ~VRING_USED_F_NO_NOTIFY;
+	mb();
+	if (!vq_has_descs(vq) || !__atomic_exchange_n(&sc->rx_starved, 0, __ATOMIC_SEQ_CST))
+		return (0);
+	vq->vq_used->vu_flags |= VRING_USED_F_NO_NOTIFY;
+	return (1);
 }
 
 static void
@@ -655,7 +685,8 @@ pci_vtnet_tap_callback(struct pci_vtnet_softc *sc)
 {
 	pthread_mutex_lock(&sc->rx_mtx);
 	sc->rx_in_progress = 1;
-	pci_vtnet_tap_rx(sc);
+	while (pci_vtnet_tap_rx(sc) && pci_vtnet_rx_starve(sc))
+		;
 	sc->rx_in_progress = 0;
 	pthread_mutex_unlock(&sc->rx_mtx);
 
@@ -673,6 +704,20 @@ pci_vtnet_ping_rxq(void *vsc, struct vqueue_info *vq)
 		sc->vsc_rx_ready = 1;
 		vq->vq_used->vu_flags |= VRING_USED_F_NO_NOTIFY;
 	}
+	if (vq_ring_ready(vq) && __atomic_exchange_n(&sc->rx_starved, 0, __ATOMIC_SEQ_CST)) {
+		vq->vq_used->vu_flags |= VRING_USED_F_NO_NOTIFY;
+		dispatch_async(sc->rx_q, ^{ pci_vtnet_tap_callback(sc); });
+	}
+}
+
+/* The driver of macOS 11 to 15.0 hands over its first receive buffers before DRIVER_OK, without a notify. */
+static void
+pci_vtnet_set_status(void *vsc, uint8_t status)
+{
+	struct pci_vtnet_softc *sc = vsc;
+
+	if (status & VTCFG_STATUS_DRIVER_OK)
+		pci_vtnet_ping_rxq(sc, &sc->vsc_queues[VTNET_RXQ]);
 }
 
 static void

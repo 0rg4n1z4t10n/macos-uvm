@@ -7,6 +7,8 @@
  * KC is a BootKernelExtensions.kc (MH_FILESET), placed at its link address,
  * so the kernel's own relocations have nothing to do; the kernel applies the
  * kexts' chained fixups itself from KC_hdrs_vaddr (i386_slide_and_rebase_image).
+ * Up to macOS 10.15 it is one MH_EXECUTE with the kexts in __PRELINK_TEXT instead,
+ * unpacked by vmm/tools/unpack-kernel.py; there the kernel moves the kexts itself.
  * BOOT_UUID is the APFS volume group UUID boot.efi passes as boot-uuid (the
  * name of the collection's folder in the Preboot volume), or media= and the UUID of
  * the root's partition. The kernel is entered at _pstart in 32-bit protected
@@ -18,6 +20,7 @@
  */
 
 #include <errno.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -29,13 +32,24 @@
 #include <fcntl.h>
 #include <pthread.h>
 #include <unistd.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#define NANOSECONDS(st, which) ((st)->st_##which##timespec.tv_nsec)
+#else
+#define NANOSECONDS(st, which) ((st)->st_##which##tim.tv_nsec)
+#endif
 #include <xhyve/vmm/vmm_api.h>
 #include <xhyve/firmware/kcboot.h>
 #include <xhyve/firmware/kcprep.h>
 #include <xhyve/firmware/kctrim.h>
+#include <xhyve/firmware/ready.h>
 #include <xhyve/marks.h>
 
+uint64_t uvm_host_tsc_hz(void);
+
 #define KERNEL_BASE 0xffffff8000000000ull
+#define MH_EXECUTE 2
+#define MH_FILESET 12
 #define PAGE 0x1000ull
 #define ACPI_RSDP 0xf2400ull
 #define SMBIOS_EP 0xf1000ull
@@ -212,14 +226,83 @@ dt_defaults(struct dt *t, size_t node, const char *list)
 	exit(1);
 }
 
+/*
+ * UVM_VMM_SECURE=1 gives the guest the stock kernel's checks: every change of ours that weakens one is left out, whatever the switch
+ * for that change says. A new change of that kind goes through weakens(). Boot arguments that turn checks off are dropped from the line.
+ */
+static bool
+secure(void)
+{
+	const char *v = getenv("UVM_VMM_SECURE");
+	return v != NULL && strcmp(v, "1") == 0;
+}
+
+static bool
+weakens(const char *name)
+{
+	const char *v = getenv(name);
+	return v != NULL && *v == '1' && !secure();
+}
+
+static char *
+stock_checks(const char *cmdline)
+{
+	static const char *const off[] = {"amfi", "-amfi", "cs_enforcement_disable", "cs_debug", "-no_compat_check"};
+	char *out = calloc(1, strlen(cmdline) + 1), *copy = strdup(cmdline), *word, *rest = copy;
+
+	while ((word = strsep(&rest, " ")) != NULL) {
+		bool drop = *word == '\0';
+		for (size_t i = 0; i < sizeof(off) / sizeof(off[0]) && !drop; i++)
+			drop = strncmp(word, off[i], strlen(off[i])) == 0;
+		if (drop) {
+			if (*word != '\0')
+				fprintf(stderr, "kcboot: %s left out for UVM_VMM_SECURE=1\n", word);
+			continue;
+		}
+		if (*out != '\0')
+			strcat(out, " ");
+		strcat(out, word);
+	}
+	free(copy);
+	return out;
+}
+
+/* For a check that is off unless its switch is 1: UVM_VMM_AMFI=1 lets macOS's code signing driver decide about each program, which needs amfid for programs signed by a developer. */
+static bool
+weakens_unless(const char *name)
+{
+	const char *v = getenv(name);
+	return (v == NULL || atoi(v) == 0) && !secure();
+}
+
+static void
+add_argument(const char *argument)
+{
+	static char line[1024];
+	size_t used;
+
+	if (config.cmdline != line)
+		snprintf(line, sizeof(line), "%s", config.cmdline);
+	used = strlen(line);
+	snprintf(line + used, sizeof(line) - used, "%s%s", used ? " " : "", argument);
+	config.cmdline = line;
+}
+
 int
 kcboot_init(char *kc, char *uuid, char *cmdline)
 {
+
 	if (kc == NULL || uuid == NULL)
 		return 1;
 	config.kc = kc;
 	config.uuid = uuid;
 	config.cmdline = cmdline ? cmdline : "";
+	if (secure()) {
+		config.cmdline = stock_checks(config.cmdline);
+		fprintf(stderr, "kcboot: UVM_VMM_SECURE=1: SIP on but for system files, code signing decided by AMFI, NETKEY kept for the network; a base made without "
+		    "mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)\n");
+	} else if (weakens_unless("UVM_VMM_AMFI") && strstr(config.cmdline, "amfi") == NULL)
+		add_argument("amfi_get_out_of_my_way=1");
 	return 0;
 }
 
@@ -261,6 +344,8 @@ static const uint8_t *
 kernel_header(const uint8_t *kc)
 {
 	const uint8_t *lc = kc + 32;
+	if (((const uint32_t *)kc)[3] == MH_EXECUTE)
+		return kc;
 	for (uint32_t i = 0; i < ((const uint32_t *)kc)[4]; i++, lc += ((const uint32_t *)lc)[1])
 		if (((const uint32_t *)lc)[0] == LC_FILESET_ENTRY &&
 		    strcmp((const char *)lc + *(const uint32_t *)(lc + 24), "com.apple.kernel") == 0)
@@ -301,17 +386,23 @@ symbol_range(const uint8_t *kc, size_t kc_size, const char *name, uint64_t *star
 }
 
 /*
- * pmap_init() zeroes its tables, about 1% of memory, by asking for them with
- * KMA_NOFAIL | KMA_ZERO | KMA_KOBJECT | KMA_PERMANENT (movl $0x200181, %ecx, then a call). Here they are zero already, so KMA_ZERO goes.
- * Only the loaded copy changes, and only if the place is there exactly once.
+ * pmap_init() zeroes its tables, about 1% of memory. Here they are zero already. From late macOS 12 on it asks for them with
+ * KMA_NOFAIL | KMA_ZERO | KMA_KOBJECT | KMA_PERMANENT (a movl to %ecx, then a call), whose values have changed twice; KMA_ZERO goes.
+ * Before that it calls memset or bzero, once: that call goes.
+ * Only the loaded copy changes, and only if there is exactly one such place.
  */
 static void
 skip_zeroing(const uint8_t *kc, size_t kc_size)
 {
-	static const uint8_t code[] = {0xb9, 0x81, 0x01, 0x20, 0x00};
-	uint64_t start, end;
+	static const uint8_t flags[][5] = {
+	    {0xb9, 0x81, 0x01, 0x20, 0x00},	/* 15.4 on */
+	    {0xb9, 0x41, 0x01, 0x10, 0x00},	/* later 13 to 15.3 */
+	    {0xb9, 0x41, 0x01, 0x01, 0x00},	/* later 12, 13.0 */
+	}, nop[] = {0x0f, 0x1f, 0x44, 0x00, 0x00};
+	static const char *const clear[] = {"_memset", "_bzero", "___bzero"};
+	uint64_t start, end, to[3], unused;
 	uint8_t *place = NULL;
-	int found = 0;
+	int found = 0, targets = 0;
 
 	if (!symbol_range(kc, kc_size, "_pmap_init", &start, &end) || start < KERNEL_BASE ||
 	    end - KERNEL_BASE > lowmem || end - start > 0x10000) {
@@ -319,13 +410,31 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
 		return;
 	}
 	uint8_t *p = gpa(start - KERNEL_BASE);
-	for (uint64_t i = 0; i + sizeof(code) + 8 <= end - start; i++)
-		if (memcmp(p + i, code, sizeof(code)) == 0 && memchr(p + i + sizeof(code), 0xe8, 8) != NULL) {
-			place = p + i;
-			found++;
-		}
+	for (uint64_t i = 0; i + sizeof(flags[0]) + 8 <= end - start; i++)
+		for (int f = 0; f < 3; f++)
+			if (memcmp(p + i, flags[f], sizeof(flags[f])) == 0 && memchr(p + i + sizeof(flags[f]), 0xe8, 8) != NULL) {
+				place = p + i;
+				found++;
+			}
 	if (found == 1)
 		place[1] = 0x01;
+	if (found == 0) {
+		for (int i = 0; i < 3; i++)
+			if (symbol_range(kc, kc_size, clear[i], &to[targets], &unused))
+				targets++;
+		for (uint64_t i = 0; i + 5 <= end - start; i++)
+			for (int t = 0; t < targets && p[i] == 0xe8; t++) {
+				int32_t offset;
+				memcpy(&offset, p + i + 1, 4);
+				if (start + i + 5 + (uint64_t)(int64_t)offset == to[t]) {
+					place = p + i;
+					found++;
+					break;
+				}
+			}
+		if (found == 1)
+			memcpy(place, nop, sizeof(nop));
+	}
 	fprintf(stderr, "kcboot: pmap_init's zeroing found %d times, %s\n", found, found == 1 ? "taken out" : "kernel left as it is");
 }
 
@@ -358,7 +467,80 @@ set_variables(const uint8_t *kc, size_t kc_size, const char *list)
 	}
 }
 
+/*
+ * The kernel checks that one signature covers each mapped part of the library cache. An image made with
+ * CACHE_HASHES=later (vmm/hostbase/hostfs.c) has a small one for the first program and hands over the full one after the first
+ * command. The check is off until the guest's agent first calls, before it takes a command; process 1's programs are all that ran by then.
+ * UVM_VMM_CACHE_LATER=1 turns it off for such an image, which uvm-start and direct-boot.sh set when image.json says "cache_hashes": "later",
+ * hostbase.sh's default; without it the check stays on, for an image with one signature.
+ */
+static volatile uint32_t *cache_check;
+
+static void
+cache_check_off(const uint8_t *kc, size_t kc_size)
+{
+	uint64_t start, end;
+
+	if (symbol_range(kc, kc_size, "_cs_system_enforcement_enable", &start, &end) && start >= KERNEL_BASE && start % 4 == 0 &&
+	    start + 4 - KERNEL_BASE <= lowmem && *(uint32_t *)gpa(start - KERNEL_BASE) == 1) {
+		cache_check = gpa(start - KERNEL_BASE);
+		*cache_check = 0;
+	} else
+		fprintf(stderr, "kcboot: the check of the library cache's signature stays on\n");
+}
+
+void
+kcboot_guest_called(void)
+{
+	if (cache_check == NULL)
+		return;
+	*cache_check = 1;
+	cache_check = NULL;
+	fprintf(stderr, "kcboot: the check of the library cache's signature is on\n");
+}
+
 /* The one call in the code from START to END that goes to TARGET. */
+static uint8_t *call_to(uint64_t start, uint64_t end, uint64_t target);
+
+/*
+ * With a signature in two parts, programs run before the kernel has the hash of every page of the library cache. The kernel judges a fault in
+ * the cache by the shared region's own map, which always enforces signatures: code without a hash counts as a violation, and that ends
+ * programs with CS_KILL and CS_HARD, such as many of Apple's. That one map stops enforcing, so a page without a hash is taken, and a page that
+ * differs from its hash still ends them. uvm.hold=0 tells process 1 that commands needn't wait for the second part.
+ * UVM_VMM_KILL_UNSIGNED=1 and UVM_VMM_SECURE=1 leave the map alone; commands then wait.
+ */
+static bool
+pages_before_their_hash(const uint8_t *kc, size_t kc_size)
+{
+	static const uint8_t yes[] = {0xbe, 1, 0, 0, 0};
+	static const char *const makers[] = {"_vm_shared_region_lookup", "_vm_shared_region_create"};
+	static const char *const setters[] = {"_pmap_set_vm_map_cs_enforced", "_vm_map_cs_enforcement_set"};
+	uint64_t start, end, set, set_end;
+	uint8_t *call;
+
+	if (!weakens_unless("UVM_VMM_KILL_UNSIGNED"))
+		return false;
+	for (int i = 0; i < 4; i++) {
+		if (!symbol_range(kc, kc_size, makers[i / 2], &start, &end) || !symbol_range(kc, kc_size, setters[i % 2], &set, &set_end) ||
+		    start < KERNEL_BASE || end - KERNEL_BASE > lowmem || (call = call_to(start, end, set)) == NULL)
+			continue;
+		for (int back = sizeof(yes); back <= 16; back++)
+			if (memcmp(call - back, yes, sizeof(yes)) == 0) {
+				call[1 - back] = 0;
+				return true;
+			}
+	}
+	fprintf(stderr, "kcboot: commands wait for the library cache's whole signature\n");
+	return false;
+}
+
+static void
+commands_first(void)
+{
+	if (strstr(config.cmdline, "uvm.hold=") == NULL)
+		add_argument("uvm.hold=0");
+}
+
 static uint8_t *
 call_to(uint64_t start, uint64_t end, uint64_t target)
 {
@@ -467,7 +649,8 @@ free_pages_later(const uint8_t *kc, size_t kc_size, uint32_t ms, uint32_t priori
  * With delay_above_gb, vm_free_delayed_pages_contig() sets up 1 GB of page structs at each request for contiguous
  * memory as long as less than 1 GB is free (VM_DELAY_PAGE_CHUNK), so the first disk driver waits for most of the
  * work that was put off. Here the chunk becomes 16 MB. The place is static, so the comparison with
- * vm_page_free_count tells it apart.
+ * vm_page_free_count tells it apart. In macOS 11 to 13 vm_page_grab_options() has the same number some 56 bytes behind
+ * that count, and it stays.
  */
 static void
 small_page_chunks(const uint8_t *kc, size_t kc_size)
@@ -484,14 +667,14 @@ small_page_chunks(const uint8_t *kc, size_t kc_size)
 		return;
 	}
 	p = gpa(text - KERNEL_BASE);
-	for (uint64_t i = 64; i + 68 <= end - text; i++) {
+	for (uint64_t i = 16; i + 20 <= end - text; i++) {
 		uint32_t value;
 		int32_t offset;
 		bool near = false;
 		memcpy(&value, p + i, 4);
 		if (value != chunk && value != chunk - 1)
 			continue;
-		for (uint64_t j = i - 64; j < i + 64 && !near; j++) {
+		for (uint64_t j = i - 16; j < i + 16 && !near; j++) {
 			memcpy(&offset, p + j, 4);
 			uint64_t to = text + j + 4 + (uint64_t)(int64_t)offset;
 			near = to == count || to + 4 == count;
@@ -510,6 +693,199 @@ small_page_chunks(const uint8_t *kc, size_t kc_size)
 }
 
 /*
+ * UVM_VMM_FRESH_TABLES=1: vstart() zeroes the 500 page tables it sets aside for the kernel's first GB (ALLOCPAGES(NKPT):
+ * movl $500 * 4096, %esi, then a call), of which a start uses few. They come after the boot arguments, where nothing has written.
+ */
+static void
+skip_zeroing_tables(const uint8_t *kc, size_t kc_size)
+{
+	static const uint8_t code[] = {0xbe, 0x00, 0x40, 0x1f, 0x00};
+	uint64_t start, end;
+	uint8_t *place = NULL;
+	int found = 0;
+
+	if (symbol_range(kc, kc_size, "_vstart", &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x10000) {
+		uint8_t *p = gpa(start - KERNEL_BASE);
+		for (uint64_t i = 0; i + sizeof(code) + 12 <= end - start; i++)
+			if (memcmp(p + i, code, sizeof(code)) == 0 && memchr(p + i + sizeof(code), 0xe8, 12) != NULL) {
+				place = p + i;
+				found++;
+			}
+	}
+	if (found == 1)
+		memset(place + 1, 0, 4);
+	fprintf(stderr, "kcboot: zeroing of the first page tables found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
+}
+
+/*
+ * UVM_VMM_CLOCK_LATER=1: IOKitInitializeTime() waits up to 30 s each for the drivers of the clock and of the NVRAM. The clock's driver reads its
+ * chip about 1,500 times first, two exits each, while the start waits. Both waits become 0 s, and process 1 sets the time from uvm.clock.
+ * The 30 s are one mach_timespec_t on the stack, or nanoseconds in a register; Apple's build may hold the function inside bsd_init().
+ */
+static bool
+clock_later(const uint8_t *kc, size_t kc_size)
+{
+	static const char *names[] = {"_IOKitInitializeTime", "_bsd_init"};
+	static const uint8_t ns[] = {0x00, 0xac, 0x23, 0xfc, 0x06, 0, 0, 0};
+	uint8_t *places[4];
+	int found = 0, held = 0;
+
+	for (size_t n = 0; n < 2 && found == 0; n++) {
+		uint64_t start, end;
+		int timespecs = 0, registers = 0;
+		if (!symbol_range(kc, kc_size, names[n], &start, &end) || start < KERNEL_BASE || end - KERNEL_BASE > lowmem || end - start > 0x10000)
+			continue;
+		uint8_t *p = gpa(start - KERNEL_BASE);
+		for (uint64_t i = 0; i + 16 <= end - start; i++) {
+			int to = p[i] != 0xc7 ? 0 : p[i + 1] == 0x45 ? 3 : p[i + 1] == 0x85 ? 6 : p[i + 1] == 0x44 && p[i + 2] == 0x24 ? 4 : 0;
+			uint8_t *place = NULL;
+			if (to > 0 && memcmp(p + i + to, "\x1e\0\0", 4) == 0) {
+				place = p + i + to;
+				timespecs++;
+			} else if ((p[i] & 0xfe) == 0x48 && (p[i + 1] & 0xf8) == 0xb8 && memcmp(p + i + 2, ns, sizeof(ns)) == 0) {
+				place = p + i + 2;
+				registers++;
+			}
+			if (place != NULL && held < 4)
+				places[held++] = place;
+		}
+		fprintf(stderr, "kcboot: 30 s in %s: %d on the stack, %d in registers\n", names[n] + 1, timespecs, registers);
+		found = timespecs == 1 && registers == 0 ? 1 : timespecs == 0 && registers <= 2 ? registers : -1;
+	}
+	for (int i = 0; i < found; i++)
+		memset(places[i], 0, places[i][0] == 0x1e ? 4 : sizeof(ns));
+	fprintf(stderr, "kcboot: the wait for the clock's driver %s\n", found > 0 ? "taken out" : "left as it is");
+	return found > 0;
+}
+
+static void
+tell_the_time(void)
+{
+	struct timeval now;
+	char *line;
+
+	gettimeofday(&now, NULL);
+	if (asprintf(&line, "%s uvm.clock=%lld", config.cmdline, now.tv_sec * 1000LL + now.tv_usec / 1000) > 0)
+		config.cmdline = line;
+}
+
+/*
+ * Everything that the kernel's memory depends on, for ready.c: the VM's memory, the files, this program and the settings. A file counts as the same
+ * only with the same inode and the same time of its last change, which no program can set, so a VM that has a copy of the collection needs a link instead.
+ */
+static char *
+ready_key(const struct stat *kc, bool drop_linkedit)
+{
+	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "NOT_LOADED", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "CACHE_LATER", "KILL_UNSIGNED", "AMFI", "COMMPAGE", "COMMPAGE_TEST"};
+	struct stat self = {0}, kexts = {0};
+	char program[4096] = "", *key = NULL;
+	size_t size = 0;
+	FILE *f = open_memstream(&key, &size);
+
+#ifdef __APPLE__
+	uint32_t length = sizeof(program);
+	(void)_NSGetExecutablePath(program, &length);
+#else
+	strcpy(program, "/proc/self/exe");
+#endif
+	(void)stat(program, &self);
+	if (getenv("UVM_VMM_KEXTS") != NULL)
+		(void)stat(getenv("UVM_VMM_KEXTS"), &kexts);
+	fprintf(f, "%zu %zu %d", xh_vm_get_lowmem_size(), xh_vm_get_highmem_size(), drop_linkedit);
+	const struct stat *files[] = {kc, &self, &kexts};
+	for (int i = 0; i < 3; i++)
+		fprintf(f, " %llu:%llu:%lld:%lld.%09ld:%lld.%09ld", (unsigned long long)files[i]->st_dev, (unsigned long long)files[i]->st_ino,
+		    (long long)files[i]->st_size, (long long)files[i]->st_mtime, NANOSECONDS(files[i], m), (long long)files[i]->st_ctime, NANOSECONDS(files[i], c));
+	for (size_t i = 0; i < sizeof(settings) / sizeof(settings[0]); i++) {
+		char name[64];
+		snprintf(name, sizeof(name), "UVM_VMM_%s", settings[i]);
+		fprintf(f, " %s=%s", settings[i], getenv(name) != NULL ? getenv(name) : "-");
+	}
+	fclose(f);
+	return key;
+}
+
+/*
+ * UVM_VMM_FRESH_PANIC=1: kdp_init() asks for 1 MB, zeroed, to keep the state of all threads in after a panic (KMA_DATA | KMA_ZERO). Without the zeroing
+ * nothing writes to its 256 pages before a panic does.
+ */
+static void
+skip_zeroing_panic(const uint8_t *kc, size_t kc_size)
+{
+	static const char *names[] = {"_kdp_init", "_debug_log_init"};
+	uint64_t start, end;
+	int found = 0;
+
+	for (size_t n = 0; n < 2; n++) {
+		if (!symbol_range(kc, kc_size, names[n], &start, &end) || start < KERNEL_BASE || end - KERNEL_BASE > lowmem || end - start > 0x2000)
+			continue;
+		uint8_t *p = gpa(start - KERNEL_BASE), *place = NULL;
+		int here = 0;
+		for (uint64_t i = 0; i + 5 <= end - start; i++)
+			if (memcmp(p + i, "\xb9\x80\x80\0", 5) == 0) {
+				place = p + i;
+				here++;
+			}
+		if (here == 1)
+			place[1] = 0;
+		found += here == 1;
+	}
+	fprintf(stderr, "kcboot: the panic buffer isn't zeroed any more in %d places\n", found);
+}
+
+/*
+ * UVM_VMM_WHOLE_NEST=1: the region for the library cache is 32 GB less 32 MB. For process 1 the kernel makes page tables for it, one page for each whole GB, but one
+ * for each 2 MB of the rest: 496 pages that stay empty, since the cache takes 4 GB at the front. Here the region ends after 31 GB.
+ */
+static void
+whole_nest(const uint8_t *kc, size_t kc_size)
+{
+	static const char *names[] = {"_vm_shared_region_create", "_vm_shared_region_lookup", "_vm_shared_region_enter"};
+	static const uint8_t size[] = {0, 0, 0, 0xfe, 7, 0, 0, 0};
+
+	for (size_t n = 0; n < 3; n++) {
+		uint64_t start, end;
+		int found = 0;
+		if (!symbol_range(kc, kc_size, names[n], &start, &end) || start < KERNEL_BASE || end - KERNEL_BASE > lowmem || end - start > 0x4000)
+			continue;
+		uint8_t *p = gpa(start - KERNEL_BASE);
+		for (uint64_t i = 0; i + 10 <= end - start; i++)
+			if ((p[i] & 0xfe) == 0x48 && (p[i + 1] & 0xf8) == 0xb8 && memcmp(p + i + 2, size, sizeof(size)) == 0) {
+				p[i + 5] = 0xc0;
+				found++;
+			}
+		fprintf(stderr, "kcboot: size of the library cache's region in %s: %d times\n", names[n] + 1, found);
+	}
+}
+
+/*
+ * UVM_VMM_KEEP_KLD=1: OSKext::removeKextBootstrap() zeroes the start's own code and data (__KLD, __KLDDATA) and gives them back page by page,
+ * with a message to every processor for each. It leaves out a segment whose size is 0.
+ */
+static void
+keep_bootstrap(const uint8_t *kc)
+{
+	const uint8_t *lc = kc + 32;
+	uint64_t header = 0, kept = 0;
+
+	for (uint32_t i = 0; i < ((const uint32_t *)kc)[4]; i++, lc += ((const uint32_t *)lc)[1])
+		if (((const uint32_t *)lc)[0] == LC_FILESET_ENTRY && strcmp((const char *)lc + *(const uint32_t *)(lc + 24), "com.apple.kernel") == 0)
+			header = *(const uint64_t *)(lc + 8);
+		else if (((const uint32_t *)kc)[3] == MH_EXECUTE && ((const uint32_t *)lc)[0] == LC_SEGMENT_64 && strncmp((const char *)lc + 8, "__TEXT", 16) == 0)
+			header = *(const uint64_t *)(lc + 24);
+	if (header >= KERNEL_BASE && header - KERNEL_BASE < lowmem - 0x10000) {
+		uint8_t *mh = gpa(header - KERNEL_BASE), *at = mh + 32;
+		for (uint32_t i = 0; i < ((uint32_t *)mh)[4]; i++, at += ((uint32_t *)at)[1])
+			if (((uint32_t *)at)[0] == LC_SEGMENT_64 && (strncmp((char *)at + 8, "__KLD", 16) == 0 || strncmp((char *)at + 8, "__KLDDATA", 16) == 0)) {
+				kept += *(uint64_t *)(at + 32);
+				*(uint64_t *)(at + 32) = 0;
+			}
+	}
+	fprintf(stderr, "kcboot: %llu KB of the kernel's start stay in memory\n", (unsigned long long)kept / 1024);
+}
+
+/*
  * UVM_VMM_FAST_IPI=1: before each interrupt to another processor the kernel reads the APIC's command register, two exits,
  * to wait until the last one is out, unless it has an x2APIC (lapic_send_ipi). Ours is always out, so it never waits.
  */
@@ -517,13 +893,13 @@ static void
 no_pending_ipi(const uint8_t *kc, size_t kc_size)
 {
 	uint64_t start, end, x2apic, x2apic_end;
-	uint8_t *p, *place = NULL;
+	uint8_t *p = NULL, *place = NULL;
 	int32_t offset;
 	int found = 0;
 
-	if (symbol_range(kc, kc_size, "_lapic_send_ipi", &start, &end) && symbol_range(kc, kc_size, "_is_x2apic", &x2apic, &x2apic_end) &&
-	    start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x1000) {
+	if (symbol_range(kc, kc_size, "_lapic_send_ipi", &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x1000)
 		p = gpa(start - KERNEL_BASE);
+	if (p != NULL && symbol_range(kc, kc_size, "_is_x2apic", &x2apic, &x2apic_end)) {
 		/* cmpl $0, _is_x2apic(%rip), then jne past the wait or je to it */
 		for (uint64_t i = 0; i + 9 <= end - start; i++) {
 			memcpy(&offset, p + i + 2, 4);
@@ -538,6 +914,17 @@ no_pending_ipi(const uint8_t *kc, size_t kc_size)
 		place[0] = 0xeb;
 	else if (found == 1)
 		place[0] = place[1] = 0x90;
+	/* Up to macOS 10.15 the kernel waits on an x2APIC too: call *8(%reg), then a test of bit 12. The call becomes xorl %eax, %eax. */
+	if (found == 0 && p != NULL) {
+		for (uint64_t i = 0; i + 8 <= end - start; i++)
+			if (p[i] == 0xff && (p[i + 1] & 0xf8) == 0x50 && p[i + 1] != 0x54 &&
+			    (memcmp(p + i + 3, "\xa9\0\x10\0\0", 5) == 0 || memcmp(p + i + 3, "\xf6\xc4\x10", 3) == 0)) {
+				place = p + i;
+				found++;
+			}
+		if (found == 1)
+			memcpy(place, "\x31\xc0\x90", 3);
+	}
 	fprintf(stderr, "kcboot: wait before interrupts between processors found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
 }
 
@@ -630,6 +1017,151 @@ lazy_timer(const uint8_t *kc, size_t kc_size)
 	was[1] = code;
 	memcpy(gpa(table - KERNEL_BASE), was, sizeof(was));
 	fprintf(stderr, "kcboot: the timer is only set when it has to go off earlier\n");
+}
+
+/*
+ * Apple's commpage_populate_one() publishes the address of a commpage in commPagePtr32 or commPagePtr64 and then writes to the page for the first time.
+ * That write still takes a page fault, and until it's over, whatever ends a thread's time slice or switches threads on any processor writes to the page too
+ * (commpage_update_mach_approximate_time), where the kernel can't take a fault: it panics. So the page gets its first write, a zero, inside
+ * commpage_allocate(), before anyone knows its address. UVM_VMM_COMMPAGE=0 leaves the kernel as it is.
+ *
+ * That function has no symbol. It is what commpage_text_populate() calls for the value that goes to commPageTextPtr32. Its first instructions move to the
+ * unused end of the kernel's text, behind the ones that call them and then write.
+ *
+ * UVM_VMM_COMMPAGE_TEST=MS, for tests: publishes the first page's address right there and waits MS milliseconds, as if the processor had
+ * been taken away at the worst moment, and says how long the first writes took.
+ */
+extern const uint8_t commpage_test[] __asm__("uvm_commpage_test"), commpage_test_end[] __asm__("uvm_commpage_test_end");
+#define TEST_WRITE 0x1111111111111111ull
+#define TEST_TOOK 0x2222222222222222ull
+#define TEST_POINTER 0x3333333333333333ull
+#define TEST_WAIT 0x4444444444444444ull
+__asm__(
+"	.data\n"
+"	.globl uvm_commpage_test\n"
+"	.globl uvm_commpage_test_end\n"
+"uvm_commpage_test:\n"
+"	movq	%rax, %rsi\n"
+"	movabsq	$0x1111111111111111, %rcx\n"
+"	testq	%rcx, %rcx\n"
+"	je	2f\n"
+"	rdtsc\n"
+"	movl	%eax, %edi\n"
+"	movb	$0, (%rsi)\n"
+"	rdtsc\n"
+"	subl	%edi, %eax\n"
+"	movabsq	$0x2222222222222222, %rcx\n"
+"	cmpl	$1, (%rcx)\n"
+"	je	1f\n"
+"	addq	$4, %rcx\n"
+"1:	movl	%eax, (%rcx)\n"
+"2:	movabsq	$0x3333333333333333, %rcx\n"
+"	cmpq	$0, (%rcx)\n"
+"	jne	4f\n"
+"	movq	%rsi, (%rcx)\n"
+"	rdtsc\n"
+"	shlq	$32, %rdx\n"
+"	leaq	(%rdx,%rax), %rdi\n"
+"	movabsq	$0x4444444444444444, %rcx\n"
+"	addq	%rcx, %rdi\n"
+"3:	pause\n"
+"	rdtsc\n"
+"	shlq	$32, %rdx\n"
+"	orq	%rdx, %rax\n"
+"	cmpq	%rdi, %rax\n"
+"	jb	3b\n"
+"4:	movq	%rsi, %rax\n"
+"	retq\n"
+"uvm_commpage_test_end:\n"
+"	.text\n"
+);
+
+static void *
+first_writes(void *arg)
+{
+	volatile uint32_t *took = arg;
+
+	for (int i = 0; i < 120000 && (took[0] == 1 || took[1] == 1); i++)
+		usleep(500);
+	double us = 1e6 / (double)uvm_host_tsc_hz();
+	if (took[1] != 1)
+		fprintf(stderr, "kcboot: the commpages' first writes took %.1f and %.1f us\n", took[0] * us, took[1] * us);
+	return NULL;
+}
+
+static void
+commpage_first_write(const uint8_t *kc, size_t kc_size, bool write, const char *test)
+{
+	/* subq $8, %rsp; call 1f; movb $0, (%rax); nop; addq $8, %rsp; ret; 1: what the function began with; jmp to what follows it */
+	uint8_t code[64] = {0x48, 0x83, 0xec, 0x08, 0xe8, 9 + 1, 0, 0, 0, 0xc6, 0x00, 0x00, 0x66, 0x90, 0x48, 0x83, 0xc4, 0x08, 0xc3};
+	static const uint8_t frame[] = {0x55, 0x48, 0x89, 0xe5};
+	const size_t moved = 19, test_size = test != NULL ? (size_t)(commpage_test_end - commpage_test) : 0;
+	uint64_t start, end, pointer, pointer_end, text_pointer, unused, text = 0, data = 0, function = 0, room, took = 0, value;
+	int32_t offset;
+	size_t n = sizeof(frame), size;
+
+	if (!symbol_range(kc, kc_size, "_commpage_text_populate", &start, &end) || !symbol_range(kc, kc_size, "_commPageTextPtr32", &text_pointer, &unused) ||
+	    !symbol_range(kc, kc_size, "_commPagePtr32", &pointer, &pointer_end) || start < KERNEL_BASE || end - KERNEL_BASE > lowmem) {
+		fprintf(stderr, "kcboot: no commpage symbols, its first write as usual\n");
+		return;
+	}
+	const uint8_t *p = gpa(start - KERNEL_BASE);
+	for (uint64_t i = 0; i + 32 <= end - start && i < 0x80 && function == 0; i++) {
+		if (p[i] != 0xe8)
+			continue;
+		for (uint64_t j = i + 5; j < i + 25; j++) {
+			memcpy(&offset, p + j + 3, 4);
+			if ((p[j] & 0xfb) == 0x48 && p[j + 1] == 0x89 && (p[j + 2] & 0xc7) == 0x05 && start + j + 7 + (uint64_t)(int64_t)offset == text_pointer) {
+				memcpy(&offset, p + i + 1, 4);
+				function = start + i + 5 + (uint64_t)(int64_t)offset;
+				break;
+			}
+		}
+	}
+	if (function < KERNEL_BASE || function + 32 - KERNEL_BASE > lowmem || memcmp(gpa(function - KERNEL_BASE), frame, sizeof(frame)) != 0) {
+		fprintf(stderr, "kcboot: commpage_allocate not found, its first write as usual\n");
+		return;
+	}
+	uint8_t *first = gpa(function - KERNEL_BASE);
+	while (n < 5 && ((first[n] & 0xf8) == 0x50 || (first[n] == 0x41 && (first[n + 1] & 0xf8) == 0x50)))
+		n += first[n] == 0x41 ? 2 : 1;
+	size = moved + n + 5;
+	if (n < 5 || (room = text_end(kc, function, size + test_size, &text)) == 0 ||
+	    (test != NULL && (took = text_end(kc, pointer, 16, &data)) == 0)) {
+		fprintf(stderr, "kcboot: no room to write to the commpage first\n");
+		return;
+	}
+	memcpy(code + moved, first, n);
+	code[moved + n] = 0xe9;
+	memcpy(code + moved + n + 1, &(int32_t){ (int32_t)(function + n - (room + size)) }, 4);
+	if (test != NULL) {
+		uint8_t *t = gpa(room + size - KERNEL_BASE);
+		memcpy(t, commpage_test, test_size);
+		for (size_t i = 0; i + 8 <= test_size; i++) {
+			memcpy(&value, t + i, 8);
+			if (value == TEST_WRITE)
+				memcpy(t + i, &(uint64_t){ write }, 8);
+			else if (value == TEST_TOOK)
+				memcpy(t + i, &took, 8);
+			else if (value == TEST_POINTER)
+				memcpy(t + i, &pointer, 8);
+			else if (value == TEST_WAIT)
+				memcpy(t + i, &(uint64_t){ strtoull(test, NULL, 0) * (uvm_host_tsc_hz() / 1000) }, 8);
+		}
+		code[9] = 0xe8;
+		memcpy(code + 10, &(int32_t){ (int32_t)(size - 14) }, 4);
+		((uint32_t *)gpa(took - KERNEL_BASE))[0] = ((uint32_t *)gpa(took - KERNEL_BASE))[1] = 1;
+		pthread_t thread;
+		if (write && pthread_create(&thread, NULL, first_writes, gpa(took - KERNEL_BASE)) == 0)
+			pthread_detach(thread);
+	}
+	memcpy(gpa(room - KERNEL_BASE), code, size);
+	first[0] = 0xe9;
+	memcpy(first + 1, &(int32_t){ (int32_t)(room - (function + 5)) }, 4);
+	if (write)
+		fprintf(stderr, "kcboot: the commpage gets its first write before its address is known\n");
+	if (test != NULL)
+		fprintf(stderr, "kcboot: test: the commpage's address is known %s ms before the kernel goes on\n", test);
 }
 
 /*
@@ -827,6 +1359,52 @@ trim_kext_list(const uint8_t *segment)
 	fprintf(stderr, "kcboot: kext list %zu bytes, was %zu (%.0f ms)\n", now, was, (seconds() - before) * 1e3);
 }
 
+/*
+ * UVM_VMM_NOT_LOADED=BUNDLE,...: security extensions that the kernel doesn't load by itself any more: their key in the kext list
+ * gets another name of the same length. They stay in the list and can still be loaded by name.
+ */
+static void
+not_loaded(const uint8_t *segment, const char *bundles)
+{
+	static const char key[] = "<key>AppleSecurityExtension</key>";
+	uint64_t at = *(const uint64_t *)(segment + 24);
+
+	for (uint32_t i = 0; i < *(const uint32_t *)(segment + 64); i++)
+		if (strncmp((const char *)segment + 72 + 80 * i, "__info", 16) == 0)
+			at = *(const uint64_t *)(segment + 72 + 80 * i + 32);
+	if (at < KERNEL_BASE || at - KERNEL_BASE >= lowmem)
+		return;
+	char *list = gpa(at - KERNEL_BASE), *end = list + strnlen(list, *(const uint64_t *)(segment + 24) + *(const uint64_t *)(segment + 32) - at);
+	for (const char *b = bundles; *b; b += strcspn(b, ","), b += *b == ',') {
+		int len = (int)strcspn(b, ","), found = 0;
+		char *name;
+		if (len == 0 || asprintf(&name, ">%.*s</string>", len, b) < 0)
+			continue;
+		for (char *p = list; !found && (p = memmem(p, (size_t)(end - p), name, strlen(name))) != NULL; p++) {
+			char *tag = p, *from, *to;
+			while (tag > list && *tag != '<')
+				tag--;
+			while (tag > list && (tag[-1] == ' ' || tag[-1] == '\t' || tag[-1] == '\n'))
+				tag--;
+			if (tag - list < 29 || memcmp(tag - 29, "<key>CFBundleIdentifier</key>", 29) != 0)
+				continue;
+			int depth = 0;
+			for (from = tag; from > list && depth >= 0; from--)
+				depth += strncmp(from - 1, "</dict>", 7) == 0 ? 1 : strncmp(from - 1, "<dict", 5) == 0 && from[4] != '/' ? -1 : 0;
+			depth = 0;
+			for (to = tag; to < end && depth >= 0; to++)
+				depth += strncmp(to, "</dict>", 7) == 0 ? -1 : strncmp(to, "<dict", 5) == 0 && to[5] != '/' ? 1 : 0;
+			char *k = memmem(from, (size_t)(to - from), key, sizeof(key) - 1);
+			if (k != NULL) {
+				k[5] = 'X';
+				found = 1;
+			}
+		}
+		fprintf(stderr, "kcboot: %.*s %s\n", len, b, found ? "isn't loaded at the start" : "has no key to take away");
+		free(name);
+	}
+}
+
 uint64_t
 kcboot(void)
 {
@@ -846,14 +1424,41 @@ kcboot(void)
 	}
 
 	const uint32_t *mh = (const uint32_t *)kc;
-	if (mh[0] != 0xfeedfacf || mh[3] != 12) {
-		fprintf(stderr, "kcboot: %s is not a kernel collection\n", config.kc);
+	if (st.st_size < 32 || mh[0] != 0xfeedfacf || (mh[3] != MH_FILESET && mh[3] != MH_EXECUTE)) {
+		bool packed = st.st_size >= 32 && (memcmp(kc, "comp", 4) == 0 || memcmp(kc, "\xca\xfe\xba\xbe", 4) == 0);
+		fprintf(stderr, "kcboot: %s is not a kernel collection%s\n", config.kc,
+		    packed ? ", but a packed kernel: vmm/tools/unpack-kernel.py unpacks it" : "");
 		exit(1);
 	}
-	const uint8_t *lc = kc + 32, *kext_list = NULL;
+	bool fileset = mh[3] == MH_FILESET;
+	const uint8_t *lc = kc + 32, *kext_list = NULL, *prelink = NULL;
 	pthread_t copier[COPY_THREADS];
 	const char *trim = getenv("UVM_VMM_TRIM"), *linkedit = getenv("UVM_VMM_LINKEDIT");
 	bool drop_linkedit = linkedit != NULL && *linkedit == '0' && strstr(config.cmdline, "keepsyms=1") == NULL;
+	char *line;
+	/* Up to macOS 10.15 the kernel copies __LINKEDIT out and back at the end of its start, unless it is told to keep it where it is. */
+	if (drop_linkedit && !fileset && asprintf(&line, "%s keepsyms=1", config.cmdline) > 0) {
+		config.cmdline = line;
+		drop_linkedit = false;
+	}
+	const char *ready = getenv("UVM_VMM_READY");
+	char *key = ready != NULL && *ready != '\0' ? ready_key(&st, drop_linkedit) : NULL, ready_file[PATH_MAX];
+	if (key == NULL || !ready_path(ready, config.kc, key, ready_file, sizeof(ready_file)))
+		ready = NULL;
+	else
+		ready = ready_file;
+	struct ready kept = {0};
+	if (ready != NULL && ready_map(ready, key, guest, lowmem, &kept)) {
+		fprintf(stderr, "kcboot: the kernel is ready from an earlier start\n");
+		lo = KERNEL_BASE + kept.gpa;
+		hi = lo + kept.size;
+		mh_vm = kept.header;
+		if (kept.cache_check != 0)
+			cache_check = (volatile uint32_t *)(guest + kept.cache_check);
+		if (kept.commands_first)
+			commands_first();
+		goto prepared;
+	}
 	for (uint32_t i = 0; i < mh[4]; i++) {
 		uint32_t cmd = ((const uint32_t *)lc)[0], size = ((const uint32_t *)lc)[1];
 		if (cmd == LC_SEGMENT_64) {
@@ -871,6 +1476,8 @@ kcboot(void)
 				}
 				if (strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0)
 					loaded_link[0] = vmaddr, loaded_link[1] = fileoff, loaded_link[2] = filesize;
+				if (strncmp((const char *)lc + 8, "__PRELINK_INFO", 16) == 0)
+					prelink = lc;
 				if (strncmp((const char *)lc + 8, "__PRELINK_INFO", 16) == 0 && trim != NULL && *trim == '1')
 					kext_list = lc;
 				else if (copies.count < 64) {
@@ -904,6 +1511,8 @@ kcboot(void)
 	for (int i = 0; i < COPY_THREADS; i++)
 		if (copier[i] != 0)
 			pthread_join(copier[i], NULL);
+	if (prelink != NULL && getenv("UVM_VMM_NOT_LOADED") != NULL)
+		not_loaded(prelink, getenv("UVM_VMM_NOT_LOADED"));
 	/* UVM_VMM_LINKEDIT=0 leaves __LINKEDIT out, so the kernel has nothing to free there. */
 	if (link_size != 0) {
 		const char *why = "as usual";
@@ -933,9 +1542,20 @@ kcboot(void)
 	const char *fresh = getenv("UVM_VMM_FRESH_MEMORY");
 	if (fresh != NULL && *fresh == '1')
 		skip_zeroing(kc, (size_t)st.st_size);
+	if (getenv("UVM_VMM_FRESH_TABLES") != NULL && *getenv("UVM_VMM_FRESH_TABLES") == '1')
+		skip_zeroing_tables(kc, (size_t)st.st_size);
+	if (weakens("UVM_VMM_KEEP_KLD"))
+		keep_bootstrap(kc);
+	if (getenv("UVM_VMM_FRESH_PANIC") != NULL && *getenv("UVM_VMM_FRESH_PANIC") == '1')
+		skip_zeroing_panic(kc, (size_t)st.st_size);
+	if (getenv("UVM_VMM_WHOLE_NEST") != NULL && *getenv("UVM_VMM_WHOLE_NEST") == '1')
+		whole_nest(kc, (size_t)st.st_size);
+	if (getenv("UVM_VMM_CLOCK_LATER") != NULL && *getenv("UVM_VMM_CLOCK_LATER") == '1')
+		kept.clock_later = clock_later(kc, (size_t)st.st_size);
 	uint32_t later = getenv("UVM_VMM_PAGES_LATER") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_LATER")) : 0;
 	uint32_t priority = getenv("UVM_VMM_PAGES_PRIORITY") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_PRIORITY")) : 0;
-	if (later > 0 || priority > 0)
+	/* The memory set up later counts as wired meanwhile, and process 1 raises the limit for locked memory to make up for it. */
+	if ((later > 0 || priority > 0) && !secure())
 		free_pages_later(kc, (size_t)st.st_size, later, priority);
 
 	if (getenv("UVM_VMM_PAGE_CHUNK") != NULL && *getenv("UVM_VMM_PAGE_CHUNK") == '1')
@@ -943,11 +1563,33 @@ kcboot(void)
 
 	if (getenv("UVM_VMM_FAST_IPI") != NULL && *getenv("UVM_VMM_FAST_IPI") == '1')
 		no_pending_ipi(kc, (size_t)st.st_size);
+	const char *commpage = getenv("UVM_VMM_COMMPAGE"), *held = getenv("UVM_VMM_COMMPAGE_TEST");
+	if (commpage == NULL || *commpage != '0' || held != NULL)
+		commpage_first_write(kc, (size_t)st.st_size, commpage == NULL || *commpage != '0', held);
 	if (getenv("UVM_VMM_LAZY_TIMER") != NULL && *getenv("UVM_VMM_LAZY_TIMER") == '1')
 		lazy_timer(kc, (size_t)st.st_size);
+	bool parts = getenv("UVM_VMM_CACHE_LATER") != NULL && atoi(getenv("UVM_VMM_CACHE_LATER")) != 0;
+	if (parts)
+		cache_check_off(kc, (size_t)st.st_size);
+	if (parts && pages_before_their_hash(kc, (size_t)st.st_size)) {
+		kept.commands_first = 1;
+		commands_first();
+	}
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
 
+	if (ready != NULL) {
+		kept.gpa = (lo - KERNEL_BASE) & ~(PAGE - 1);
+		kept.size = ((hi - KERNEL_BASE + PAGE - 1) & ~(PAGE - 1)) - kept.gpa;
+		kept.header = mh_vm;
+		kept.cache_check = cache_check != NULL ? (uint64_t)((const volatile uint8_t *)cache_check - guest) : 0;
+		ready_save(ready, key, guest, &kept);
+	}
+prepared:
+	free(key);
+	if (kept.clock_later)
+		tell_the_time();
+	uvm_mark("kernel prepared");
 	if (getenv("UVM_VMM_WATCH") != NULL)
 		watch(kc, (size_t)st.st_size, getenv("UVM_VMM_WATCH"));
 
@@ -1104,7 +1746,7 @@ kcboot(void)
 #undef RANGE
 
 	struct boot_args *ba = gpa(ba_pa);
-	ba->Revision = 1;
+	ba->Revision = fileset;
 	ba->Version = 2;
 	ba->efiMode = 64;
 	const char *bf = getenv("UVM_VMM_BOOT_FLAGS");
@@ -1126,9 +1768,11 @@ kcboot(void)
 	ba->FSBFrequency = FSB_FREQUENCY;
 	ba->pciConfigSpaceBaseAddress = 0xe0000000;
 	ba->pciConfigSpaceEndBusNumber = 255;
-	ba->csrActiveConfig = 0xfef;
+	/* UVM_VMM_CSR: System Integrity Protection's flags; 0xfef turns it off, so that a changed system volume and our process 1 run. SECURE's 0x2
+	 * leaves all of it on but the protection of system files, without which AMFI refuses our process 1, signed ad hoc (session 110). */
+	ba->csrActiveConfig = getenv("UVM_VMM_CSR") != NULL && *getenv("UVM_VMM_CSR") != '\0' ? (uint32_t)strtoul(getenv("UVM_VMM_CSR"), NULL, 0) : secure() ? 0x2 : 0xfef;
 	ba->Video.v_display = 2;
-	ba->KC_hdrs_vaddr = mh_vm;
+	ba->KC_hdrs_vaddr = fileset ? mh_vm : 0;
 
 	uint64_t *gdt = gpa(gdt_pa);
 	gdt[1] = 0x00cf9a000000ffffull;

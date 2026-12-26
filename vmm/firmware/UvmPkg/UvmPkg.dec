@@ -2,7 +2,7 @@
 # Firmware package for uvm-vmm (hyperkit/bhyve devices), built for the fewest
 # VM exits and the least memory touched.
 #
-# SPDX-License-Identifier: BSD-2-Clause-Patent
+# SPDX-License-Identifier: Apache-2.0
 ##
 
 [Defines]

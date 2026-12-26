@@ -1,4 +1,5 @@
 #include "net_dhcp.h"
+#include "uvm.h"
 
 #include <arpa/inet.h>
 #include <errno.h>
@@ -257,6 +258,15 @@ static void loopback_up(int s)
         say("lo0 inet6: %s", strerror(errno));
     if (s6 >= 0)
         close(s6);
+}
+
+void net_loopback_up(void)
+{
+    int s = socket(AF_INET, SOCK_DGRAM, 0);
+    if (s < 0)
+        return;
+    loopback_up(s);
+    close(s);
 }
 
 static int route_msg(int type, uint32_t router)
@@ -546,7 +556,7 @@ static int run(const struct options *o)
             o->is_static ? 0 : l.seconds, (double)(t1 - t0) / 1e3, (double)(t2 - t1) / 1e3,
             (double)(t3 - t2) / 1e3, (double)(t4 - t3) / 1e3, (double)(t4 - (first ? start : t0)) / 1e3);
 #ifdef __APPLE__
-        snprintf(a, sizeof a, "%.3f\n", (double)clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e9);
+        snprintf(a, sizeof a, "%.3f\n", (double)uptime_ns() / 1e9);
         write_file(RUN_READY, a);
 #endif
         if (o->is_static)

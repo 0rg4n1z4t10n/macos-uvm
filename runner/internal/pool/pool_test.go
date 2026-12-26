@@ -180,15 +180,19 @@ func TestJobLifecycle(t *testing.T) {
 		sawSecret = sawSecret && err == nil && string(b) == "secret-"+spec.Name
 		mu.Unlock()
 		gh.set(spec.Name, func(r *github.Runner) { r.Status = "online" })
-		time.Sleep(40 * time.Millisecond)
-		gh.set(spec.Name, func(r *github.Runner) { r.Busy = true })
-		time.Sleep(40 * time.Millisecond)
-		_, err = os.Stat(filepath.Join(share.HostDir, JITFile))
+		gone := false
+		for deadline := time.Now().Add(2 * time.Second); !gone && ctx.Err() == nil && time.Now().Before(deadline); {
+			time.Sleep(5 * time.Millisecond)
+			_, err = os.Stat(filepath.Join(share.HostDir, JITFile))
+			gone = os.IsNotExist(err)
+		}
 		mu.Lock()
 		if ctx.Err() == nil { // runs cut short by shutdown are never polled
-			jitGoneWhileBusy = jitGoneWhileBusy && os.IsNotExist(err)
+			jitGoneWhileBusy = jitGoneWhileBusy && gone
 		}
 		mu.Unlock()
+		gh.set(spec.Name, func(r *github.Runner) { r.Busy = true })
+		time.Sleep(40 * time.Millisecond)
 		gh.remove(spec.Name)
 		time.Sleep(20 * time.Millisecond)
 		return nil
@@ -238,6 +242,27 @@ func TestJobLifecycle(t *testing.T) {
 		if !strings.HasPrefix(spec.Name, "uvm-mini-default-") {
 			t.Errorf("bad name %s", spec.Name)
 		}
+	}
+}
+
+// A job that starts and ends between two looks at GitHub still counts as run, not as a VM that never came online.
+func TestJobBetweenTwoLooks(t *testing.T) {
+	gh, v := newGH(), &fakeVM{}
+	v.scenario = func(ctx context.Context, spec vm.RunSpec) error {
+		gh.remove(spec.Name)
+		return nil
+	}
+	c := testConfig(t, 1, nil)
+	s := newSupervisor(t, c, gh, v)
+	s.PollInterval = time.Hour
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { s.Run(ctx); close(done) }()
+	waitFor(t, "two finished jobs", func() bool { return s.Status.Get("default/0").JobsRun >= 2 })
+	cancel()
+	<-done
+	if sl := s.Status.Get("default/0"); sl.Failures != 0 {
+		t.Errorf("%d failures (%s)", sl.Failures, sl.LastError)
 	}
 }
 

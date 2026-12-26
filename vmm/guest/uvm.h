@@ -1,14 +1,40 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
+#ifdef __APPLE__
+#include <AvailabilityMacros.h>
+#include <mach/mach_time.h>
+#include <time.h>
+#endif
+
+/* A build for macOS 10.9 to 10.15 (make old). */
+#if defined(__APPLE__) && MAC_OS_X_VERSION_MIN_REQUIRED < 110000
+#define UVM_OLD 1
+#else
+#define UVM_OLD 0
+#endif
+
+#ifdef __APPLE__
+static inline uint64_t uptime_ns(void)
+{
+#if UVM_OLD
+	return mach_absolute_time();    /* nanoseconds on Intel */
+#else
+	return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+#endif
+}
+#endif
 
 int init_main(int argc, char **argv);
 int agent_main(int argc, char **argv);
 int net_main(int argc, char **argv);
+void net_loopback_up(void);
 int dns_main(int argc, char **argv);
 int dns_listen(void);
 extern int dns_listener;
 int disks_main(int argc, char **argv);
+int writable_main(int argc, char **argv);
+int sha256_main(int argc, char **argv);
 
 /* layers.c */
 int layer_found(const char *mounted);

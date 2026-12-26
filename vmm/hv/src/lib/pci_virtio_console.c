@@ -865,6 +865,7 @@ pci_vtcon_init(struct pci_devinst *pi, char *opts)
 	if (vi_intr_init(&sc->vsc_vs, 1, 0))
 		return (1);
 	vi_set_io_bar(&sc->vsc_vs, 0);
+	sc->vsc_vs.vs_flags |= VIRTIO_CFG_AT_20;
 
 	if (pipe(pipefds) < 0)
 		return (1);

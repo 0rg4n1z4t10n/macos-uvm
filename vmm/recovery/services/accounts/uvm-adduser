@@ -1,0 +1,18 @@
+#!/bin/bash
+# uvm-adduser NAME [UID]: a user in /etc/master.passwd and /etc/passwd, in the group staff, with a home folder.
+set -euo pipefail
+name=$1 uid=${2:-501} home=${HOMES:-/Users}/$1 etc=${ETC:-/private/etc}
+[[ $name =~ ^[a-z_][a-z0-9_-]*$ && $uid =~ ^[0-9]+$ ]] || { echo "uvm-adduser NAME [UID]" >&2; exit 2; }
+if grep -qE "^($name:|[^:]*:[^:]*:$uid:)" "$etc/master.passwd"; then echo "uvm-adduser: $name or $uid is there already" >&2; exit 1; fi
+add() { # FILE LINE MODE: a new file in its place, as it may be a link to one of the system's
+  { cat "$etc/$1"; echo "$2"; } > "$etc/$1.new"; chmod "$3" "$etc/$1.new"; mv -f "$etc/$1.new" "$etc/$1"
+}
+add master.passwd "$name:*:$uid:20::0:0:$name:$home:/bin/bash" 600
+add passwd "$name:*:$uid:20:$name:$home:/bin/bash" 644
+mkdir -p "$home"; chown "$uid:20" "$home"
+# Apple's rules for su ask opendirectoryd about the account, even for root. The folder may be a link to the system's.
+if [ -e "$etc/pam.d/su" ] && ! grep -q "rules of uvm-adduser" "$etc/pam.d/su"; then
+  cp -RL "$etc/pam.d" "$etc/pam.d.new"; rm -f "$etc/pam.d.new/su"
+  printf '%s\n' '# rules of uvm-adduser' 'auth required pam_rootok.so' 'account required pam_permit.so' 'session required pam_permit.so' > "$etc/pam.d.new/su"
+  rm -rf "$etc/pam.d"; mv "$etc/pam.d.new" "$etc/pam.d"
+fi

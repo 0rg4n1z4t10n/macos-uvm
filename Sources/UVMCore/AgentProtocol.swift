@@ -26,7 +26,7 @@ public enum AgentProtocol {
     }
 
     public struct Request: Codable, Equatable, Sendable {
-        public enum Operation: String, Codable, Sendable { case ping, exec, shutdown, put, get }
+        public enum Operation: String, Codable, Sendable { case ping, exec, shutdown, put, get, connect }
         public var op: Operation
         public var argv: [String]
         public var env: [String: String]
@@ -37,10 +37,15 @@ public enum AgentProtocol {
         public var cols: UInt16
         public var path: String?
         public var mode: UInt16?
+        /// connect: a TCP port of the guest, and a numeric address (default: its loopback).
+        public var port: UInt16?
+        public var host: String?
 
         public init(op: Operation, argv: [String] = [], env: [String: String] = [:], user: String? = nil,
                     cwd: String? = nil, tty: Bool = false, rows: UInt16 = 24, cols: UInt16 = 80,
-                    path: String? = nil, mode: UInt16? = nil) {
+                    path: String? = nil, mode: UInt16? = nil, port: UInt16? = nil, host: String? = nil) {
+            self.port = port
+            self.host = host
             self.path = path
             self.mode = mode
             self.op = op
@@ -89,8 +94,11 @@ public enum AgentProtocol {
         /// which starts from the host's clock), for boot timelines.
         public var kernelBootTime: Double?
         public var agentStartTime: Double?
+        /// Operations beyond the first version's, such as "connect".
+        public var features: [String]?
         public init(version: Int, osVersion: String, hostname: String,
-                    kernelBootTime: Double? = nil, agentStartTime: Double? = nil) {
+                    kernelBootTime: Double? = nil, agentStartTime: Double? = nil, features: [String]? = nil) {
+            self.features = features
             self.version = version
             self.osVersion = osVersion
             self.hostname = hostname
@@ -175,6 +183,12 @@ public final class FrameChannel: @unchecked Sendable {
             }
             buffer.append(chunk)
         }
+    }
+
+    /// Takes the bytes that came behind the last frame, for what isn't framed.
+    public func takeBuffered() -> Data {
+        defer { buffer = Data() }
+        return buffer
     }
 
     public func shutdownWrite() { _ = shutdown(fd, Int32(SHUT_WR)) }

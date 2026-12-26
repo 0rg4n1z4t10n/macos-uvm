@@ -24,6 +24,7 @@
 #define APIC (VA + 0xfee00000ull)
 #define VECTOR 0xdd
 #define STI_BLOCKING 1
+#define UNKNOWN_EXIT 57
 #define INTR_WINDOW (1u << 2)
 
 void uvm_dump_vcpus(void);
@@ -122,6 +123,7 @@ struct step {
 	bool wants_no_shadow;
 	uint64_t rflags;
 	uint64_t wants_rax;
+	uint32_t wants_event;
 };
 
 static const struct step *now;
@@ -148,6 +150,7 @@ finish(const struct step *s)
 			printf("    %#x\n", read_log[i]);
 	CHECK(vmcs[VMCS_GUEST_RIP] == next);
 	CHECK(!s->wants_rax || regs[HV_X86_RAX] == s->wants_rax);
+	CHECK(!s->wants_event || event == s->wants_event);
 	CHECK(s->wants_vector == (event == (0x80000000u | VECTOR)));
 	CHECK(!s->wants_no_shadow || !(vmcs[VMCS_GUEST_INTERRUPTIBILITY] & 3));
 	CHECK(s->wants_window == !!(vmcs[VMCS_CTRL_CPU_BASED] & INTR_WINDOW));
@@ -168,7 +171,7 @@ hv_vcpu_run(hv_vcpuid_t v)
 	vmcs[VMCS_RO_VMEXIT_IRQ_INFO] = 0;
 	vmcs[VMCS_GUEST_RIP] = VA + CODE;
 	if (now->name == NULL) {
-		vmcs[VMCS_RO_EXIT_REASON] = VMX_REASON_VMCALL;
+		vmcs[VMCS_RO_EXIT_REASON] = UNKNOWN_EXIT;
 		return (0);
 	}
 	__atomic_store_n(&busy, now->busy, __ATOMIC_SEQ_CST);
@@ -238,6 +241,8 @@ test_exits(void)
 		  .rdi = APIC + 0x320, .rax = 0x100dd, .limit = 11 },
 		{ "x2APIC: read a register", .reason = VMX_REASON_RDMSR, .code = "\x0f\x32", .length = 2, .rcx = 0x832, .limit = 7 },
 		{ "x2APIC: write a register", .reason = VMX_REASON_WRMSR, .code = "\x0f\x30", .length = 2, .rcx = 0x832, .rax = 0x100dd, .limit = 7 },
+		{ "vmcall: #UD in the guest", .reason = VMX_REASON_VMCALL, .code = "\x0f\x01\xc1", .length = 3, .stays = true,
+		  .wants_event = 0x80000306, .limit = 12 },
 		{ "cpuid", .reason = VMX_REASON_CPUID, .code = "\x0f\xa2", .length = 2, .rax = 0x40000000, .wants_rax = 0x40000010, .limit = 12 },
 		{ "port write", .reason = VMX_REASON_IO, .qualification = 0x3f80000, .code = "\xee", .length = 1, .limit = 6 },
 		{ "host interrupt", .reason = VMX_REASON_IRQ, .stays = true, .limit = 3 },

@@ -50,6 +50,7 @@
 #include <xhyve/pci_emul.h>
 #include <xhyve/mevent.h>
 #include <xhyve/virtio.h>
+#include <xhyve/net_unixgram.h>
 
 #define USE_MEVENT 0
 
@@ -156,6 +157,7 @@ static void pci_vtnet_reset(void *);
 static int pci_vtnet_cfgread(void *, int, int, uint32_t *);
 static int pci_vtnet_cfgwrite(void *, int, int, uint32_t);
 static void pci_vtnet_neg_features(void *, uint64_t);
+static void pci_vtnet_set_status(void *, uint8_t);
 
 static struct virtio_consts vtnet_vi_consts = {
 	"vtnet",		/* our name */
@@ -167,6 +169,7 @@ static struct virtio_consts vtnet_vi_consts = {
 	pci_vtnet_cfgwrite,	/* write PCI config */
 	pci_vtnet_neg_features,	/* apply negotiated features */
 	VTNET_S_HOSTCAPS,	/* our capabilities */
+	.vc_set_status = pci_vtnet_set_status,
 };
 
 /*
@@ -449,6 +452,16 @@ pci_vtnet_ping_rxq(void *vsc, struct vqueue_info *vq)
 	}
 }
 
+/* The driver of macOS 11 to 15.0 hands over its first receive buffers before DRIVER_OK, without a notify. */
+static void
+pci_vtnet_set_status(void *vsc, uint8_t status)
+{
+	struct pci_vtnet_softc *sc = vsc;
+
+	if (status & VTCFG_STATUS_DRIVER_OK)
+		pci_vtnet_ping_rxq(sc, &sc->vsc_queues[VTNET_RXQ]);
+}
+
 static void
 pci_vtnet_proctx(struct pci_vtnet_softc *sc, struct vqueue_info *vq)
 {
@@ -645,9 +658,11 @@ pci_vtnet_init(struct pci_devinst *pi, char *opts)
 		strcpy(tbuf, "/dev/");
 		strlcat(tbuf, devname, sizeof(tbuf));
 
+		if (strncmp(devname, "unixgram=", 9) == 0)
+			sc->vsc_tapfd = net_unixgram_open(devname + 9);
+		else
+			sc->vsc_tapfd = open(tbuf, O_RDWR);
 		free(devname);
-
-		sc->vsc_tapfd = open(tbuf, O_RDWR);
 		if (sc->vsc_tapfd == -1) {
 			WPRINTF(("open of tap device %s failed\n", tbuf));
 		} else {

@@ -194,6 +194,66 @@ final class LayerManifestTests: XCTestCase {
         }
         XCTAssertThrowsError(try BuildManifest.parse("from: ipsw:latest\nlayer: {path: [bin]}", baseDirectory: dir))
     }
+
+    func testSecureKey() throws {
+        XCTAssertThrowsError(try BuildManifest.parse("from: recovery\nsecure: true", baseDirectory: dir), "not offered until the VMM's secure start works")
+        XCTAssertFalse(try BuildManifest.parse("from: recovery", baseDirectory: dir).secure)
+        XCTAssertTrue(try BuildManifest.parse("from: recovery\ncode-signing-checks: true", baseDirectory: dir).codeSigningChecks)
+        XCTAssertFalse(try BuildManifest.parse("from: recovery", baseDirectory: dir).codeSigningChecks)
+        XCTAssertThrowsError(try BuildManifest.parse("from: recovery\ncode-signing-checks: maybe", baseDirectory: dir))
+        var config = VMConfig()
+        config.codeSigningChecks = true
+        XCTAssertEqual(try JSONDecoder().decode(VMConfig.self, from: JSONEncoder().encode(config)).codeSigningChecks, true)
+        let base = BaseImage(sha256: "ab", size: 1, recipe: "r", secure: true)
+        let decoded = try JSONDecoder().decode(BaseImage.self, from: JSONEncoder().encode(base))
+        XCTAssertEqual(decoded.secure, true)
+        XCTAssertNil(try JSONDecoder().decode(BaseImage.self, from: Data(#"{"kind":"apple-recovery","sha256":"ab","size":1,"recipe":"r"}"#.utf8)).secure)
+    }
+}
+
+final class HostFilesTests: XCTestCase {
+    func testManifest() throws {
+        let dir = URL(fileURLWithPath: "/tmp")
+        XCTAssertEqual(try BuildManifest.parse("from: host", baseDirectory: dir).source, .host(selection: "full"))
+        XCTAssertEqual(try BuildManifest.parse("from: host:small\nlayer: {path: [bin]}", baseDirectory: dir).source, .host(selection: "small"))
+        XCTAssertThrowsError(try BuildManifest.parse("from: host:everything", baseDirectory: dir))
+        for text in ["from: host\nservices: [all]", "from: host:small\nlayer: {services: [jobs/a.plist]}"] {
+            XCTAssertThrowsError(try BuildManifest.parse(text, baseDirectory: dir)) { XCTAssertTrue("\($0)".contains("from: host yet"), "\($0)") }
+        }
+    }
+
+    func testBaseIsPushedAsARecipeOnly() throws {
+        let base = BaseImage(kind: BaseImage.hostFiles, sha256: String(repeating: "a", count: 64), size: 1, osBuild: "24H241", recipe: "r",
+                             layout: BaseImage.hfsKCBoot, selection: "full", kernel: "k")
+        XCTAssertNoThrow(try PushPolicy.check(base: base))
+        XCTAssertEqual(try JSONDecoder().decode(BaseImage.self, from: JSONEncoder().encode(base)), base)
+
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-host-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: home) }
+        let bundle = try makeFakeBundle(at: home, diskSize: 1024 * 1024)
+        var config = try bundle.config()
+        config.base = base
+        config.disks = [DiskSpec(name: "data", size: 1024)]
+        XCTAssertEqual(try ImageTransfer.pushSources(bundle: bundle, config: config).map(\.name), ["data"])
+        let pushed = String(decoding: try ImageTransfer.pushedConfig(config, diskSizes: [("data", 1024)]).data, as: UTF8.self)
+        XCTAssertTrue(pushed.contains("host-files") && !pushed.contains("/System/") && !pushed.contains("disk.map"), pushed)
+    }
+
+    func testCopiesOfHostFilesAreRefused() throws {
+        let h = String(repeating: "1", count: 64)
+        var hashed: [String] = []
+        let (files, paths) = PushPolicy.hostFiles(listing: "10\t/usr/bin/true\n11\t/usr/share/dict/a b\n0\t/usr/share/empty\nbad\n",
+                                                  layerSizes: [10, 0]) { hashed.append($0); return h.uppercased() }
+        XCTAssertEqual(hashed, ["/usr/bin/true"])
+        XCTAssertEqual(files, [h: "/usr/bin/true"])
+        XCTAssertEqual(paths, ["/usr/bin/true", "/usr/share/dict/a b", "/usr/share/empty"])
+        func check(_ path: String, _ hash: String) throws {
+            try PushPolicy.checkLayer(name: "l", files: [(path, hash)], baseFiles: files, basePaths: paths)
+        }
+        XCTAssertThrowsError(try check("/bin/mine", h))
+        XCTAssertThrowsError(try check("/usr/share/dict/a b", String(repeating: "2", count: 64)))
+        XCTAssertNoThrow(try check("/bin/mine", String(repeating: "2", count: 64)))
+    }
 }
 
 final class PushPolicyTests: XCTestCase {
@@ -243,5 +303,42 @@ final class BaseIdentityTests: XCTestCase {
         try "\(h1)  /tmp/tmp.X/usr/bin/true\n\(h2)  /w/work-12/boot.kc.src\n".write(to: a, atomically: true, encoding: .utf8)
         try "\(h2)  /w/work-99/boot.kc.src\n\(h1)  /tmp/tmp.Y/usr/bin/true\n".write(to: b, atomically: true, encoding: .utf8)
         XCTAssertEqual(try PushPolicy.contentHash(sourcesList: a), try PushPolicy.contentHash(sourcesList: b))
+    }
+
+    func testWaitForDisk() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-busy-\(getpid()).img")
+        FileManager.default.createFile(atPath: file.path, contents: Data(count: 4096))
+        defer { try? FileManager.default.removeItem(at: file) }
+        XCTAssertNoThrow(try DirectBoot.waitForDisk(file.path, readOnly: false, timeout: 0))
+        let holder = open(file.path, O_RDWR)
+        XCTAssertEqual(flock(holder, LOCK_EX), 0)
+        XCTAssertThrowsError(try DirectBoot.waitForDisk(file.path, readOnly: true, timeout: 0.3)) {
+            XCTAssertTrue("\($0)".contains(file.path), "\($0)")
+        }
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.4) { close(holder) }
+        XCTAssertNoThrow(try DirectBoot.waitForDisk(file.path, readOnly: false, timeout: 5))
+    }
+
+    func testCacheEnvironment() {
+        XCTAssertEqual(DirectBoot.cacheEnvironment["UVM_VMM_CACHE_LATER"], "0")
+        XCTAssertEqual(DirectBoot.cacheEnvironment(hostFiles: false), DirectBoot.cacheEnvironment)
+        XCTAssertEqual(DirectBoot.cacheEnvironment(hostFiles: true), [:])
+    }
+
+    func testKextSummary() {
+        XCTAssertEqual(DirectBoot.kextSummary(log: "x\nkcboot: kext list 900 bytes, was 0 (1 ms)\nkcboot: 412 kexts left out (8 ms)\n"), "412 left out (8 ms)")
+        XCTAssertEqual(DirectBoot.kextSummary(log: "kcboot: every kext stays: no list\n"), "all loaded (no list)")
+        XCTAssertEqual(DirectBoot.kextSummary(log: "nothing\n"), "")
+    }
+
+    func testOtherVMRefusal() {
+        XCTAssertNotNil(DirectBoot.otherVMRefusal(log: "another VM is still running, not starting a second one\n"))
+        XCTAssertNil(DirectBoot.otherVMRefusal(log: "uvm-start: no disk x\n"))
+    }
+
+    func testTimingLines() {
+        let log = "console\nboot> uvm-vmm: uvm's own preparation 0.21 s, uvm-start to the guest agent's answer 2.40 s (try 1)\nuvm-vmm: kernel drivers: 412 left out (8 ms)\nuvm-vmm: other\n"
+        XCTAssertEqual(DirectBoot.timingLines(log: log), ["uvm-vmm: uvm's own preparation 0.21 s, uvm-start to the guest agent's answer 2.40 s (try 1)", "uvm-vmm: kernel drivers: 412 left out (8 ms)"])
+        XCTAssertEqual(DirectBoot.timingLines(log: "nothing\n"), [])
     }
 }

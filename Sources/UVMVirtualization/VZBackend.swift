@@ -19,7 +19,9 @@ public final class VZBackend: VMBackend {
         var run = RunOptions()
         run.shares = options.shares
         run.graphics = options.graphics
+        let publisher = options.ports.isEmpty ? nil : try PortPublisher(options.ports)
         let runner = try VMRunner(bundle: bundle, config: config, options: run, controlPath: options.controlPath)
+        runner.publisher = publisher
         try await runner.start(recovery: options.recovery)
         return runner
     }

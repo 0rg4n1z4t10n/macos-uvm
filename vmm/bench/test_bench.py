@@ -102,7 +102,7 @@ class Settings(unittest.TestCase):
         configs = [c for c in [bench.configuration("try:" + p) for p in bench.TRY] + [bench.off(p) for p in bench.OFF] + [c for _, c in bench.steps()] if c["START"] != "firmware"]
         for key in set().union(*configs) - {"START", "IMAGE", "NETKEY"}:
             if key.startswith("UVM_"):
-                self.assertIn('getenv("%s")' % key, vmm)
+                self.assertRegex(vmm, r'(getenv|weakens)\("%s"\)' % key)
             else:
                 self.assertRegex(script, r"\$\{%s[:}-]" % key)
 
@@ -112,7 +112,7 @@ class Settings(unittest.TestCase):
         for name, config in bench.steps():
             if config["START"] == "direct":
                 self.assertLessEqual(set(bench.PRODUCT), set(config), "%s: direct-boot.sh would turn the rest on" % name)
-        for key, value in bench.PRODUCT.items():
+        for key, value in {**bench.PRODUCT, **bench.CUTS}.items():
             self.assertIn("%s-%s}" % (key, "$kexts" if key == "UVM_VMM_KEXTS" else value), script)
         for text in ("DISKDEV:-" + bench.FINISHED["DISKDEV"], "FRESH_MEMORY:-1", "TRIM:-1", "CPUS:-4", "MEM:-4G", "UVM_VMM_PAGE_CHUNK-1", "ROOTFS:-hfs"):
             self.assertIn(text, script)
@@ -139,6 +139,9 @@ class Settings(unittest.TestCase):
             self.assertIn("${%s:+%s=$%s}" % (key, key, key), read("vmm", "ci", "mkbase.sh"))
         for block in bench.blocks(6, 3).values():
             self.assertLessEqual(len({bench.configuration(c)["IMAGE"] for c in block}), 5)
+
+
+MACS = len(bench.blocks(6, 3))
 
 
 class Table(unittest.TestCase):
@@ -168,16 +171,16 @@ class Table(unittest.TestCase):
         for title, planted in (("Silent serial line", 1.5), ("Page records set up later", 1.2), ("No zeroing of zeros", 0.9), ("Our own process 1, not launchd", 5.0)):
             self.assertAlmostEqual(float(off[title][2]) / 1.25, planted, delta=0.35 * planted, msg=title)
             self.assertEqual(off[title][9], "yes")
-        self.assertEqual(off["Boot flags 0x49"][9].split(";")[0], "not clear")
-        self.assertEqual(off["Network card named by our program"][9], "not clear; web yes")
+        for row in (off["Boot flags 0x49"], off["Network card named by our program"], tried["uvm-start in place of direct-boot.sh"], off["Name lookups without libnetwork"]):
+            self.assertAlmostEqual(float(row[2]), 0, delta=0.4, msg=row[1])  # one range in ten misses 0 by chance
+        self.assertIn("web yes", off["Network card named by our program"][9])
         self.assertGreater(float(off["Network card named by our program"][6]), 4)
-        self.assertEqual(tried["uvm-start in place of direct-boot.sh"][9], "not clear")
-        self.assertEqual(off["Name lookups without libnetwork"][9], "not clear; web yes")
+        self.assertIn("web yes", off["Name lookups without libnetwork"][9])
         self.assertAlmostEqual(float(off["Name lookups without libnetwork"][6]), 1.3, delta=0.4)
         for title, planted in (("Direct kernel boot", 8), ("Files asked for ahead", 0.6), ("Trimmed firmware", 6)):
             self.assertAlmostEqual(float(add[title][2]) / 1.25, planted, delta=0.45 * planted + 0.2, msg=title)
         self.assertGreater(float(add["Network card named by our program"][6]), 4)
-        self.assertAlmostEqual(float(add["Only used pages read ahead"][5]) / 1.25, seconds(bench.FINISHED), delta=1)
+        self.assertAlmostEqual(float(add["Cache signature in two parts"][5]) / 1.25, seconds(bench.FINISHED), delta=1)
         first = float(re.search(r"\| Recovery as it was .*?\| - \| \| +\| ([\d.]+) \|", text)[1])
         self.assertAlmostEqual(first / 1.25 / seconds(bench.FIRST), 1, delta=0.35)
 
@@ -186,16 +189,19 @@ class Table(unittest.TestCase):
         self.assertEqual(sorted(json.loads(run("plan", self.logs))["blocks"]), ["add1-3", "off2s1"])
         self.assertIn("Still to run: ", run("table", self.logs))
 
+    def test_the_readme_counts_right(self):
+        self.assertIn("takes %d Macs in turn" % MACS, read("vmm", "bench", "README.md"))
+
     def test_nothing_yet(self):
         os.makedirs(self.logs)
-        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 81)
-        self.assertIn("0 of 81", run("table", self.logs))
+        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), MACS)
+        self.assertIn("0 of %d" % MACS, run("table", self.logs))
 
     def test_another_set_starts_anew(self):
         made_up(self.logs, bench.blocks(6, 3))
         with open(os.environ["BENCH_START"], "w") as f:
             f.write("set=later\n")
-        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 81)
+        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), MACS)
 
 
 if __name__ == "__main__":

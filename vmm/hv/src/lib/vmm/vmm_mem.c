@@ -77,6 +77,22 @@ vmm_mem_alloc(uint64_t gpa, size_t size)
 	return object;
 }
 
+/* Guest memory at GPA, now at OBJECT, comes from FD instead, privately. Nonzero: it's as before. */
+int
+vmm_mem_file(uint64_t gpa, void *object, size_t size, int fd, off_t offset)
+{
+	if (mmap(object, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_FIXED, fd, offset) == MAP_FAILED)
+		return (-1);
+#ifndef __linux__
+	/* The guest's mapping still has the memory from before. */
+	if (hv_vm_unmap(gpa, size) || hv_vm_map(object, gpa, size, HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC))
+		xhyve_abort("the guest's memory can't come from the file\n");
+#else
+	(void)gpa;
+#endif
+	return (0);
+}
+
 void
 vmm_mem_free(uint64_t gpa, size_t size, void *object)
 {

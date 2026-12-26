@@ -1,0 +1,18 @@
+{
+  "github": {"repo": "0rg4n1z4t10n/macos-uvm", "auth": "token"},
+  "maxVMs": 2,
+  "pools": [
+    {
+      "name": "recovery",
+      "image": "ghcr.io/0rg4n1z4t10n/macos-uvm/runner-recovery:latest",
+      "size": 2,
+      "labels": ["self-hosted", "macOS", "X64", "uvm-recovery"],
+      "cpus": 4,
+      "memory": "4GiB",
+      "workFolder": "_work",
+      "command": ["/Volumes/actions-runner/uvm-run.sh"],
+      "maxLifetime": "2h",
+      "bootTimeout": "5m"
+    }
+  ]
+}

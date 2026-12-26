@@ -1,7 +1,7 @@
 /** @file
   What SEC found out once, so that nothing after it asks the VMM again.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #ifndef UVM_PLATFORM_H_
 #define UVM_PLATFORM_H_

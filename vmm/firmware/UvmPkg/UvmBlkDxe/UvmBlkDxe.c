@@ -7,7 +7,7 @@
   loaders can't tell the difference. There is no driver binding: nothing else
   in this firmware claims those functions.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #include <PiDxe.h>
 #include <Guid/UvmPlatform.h>

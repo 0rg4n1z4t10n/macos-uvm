@@ -114,7 +114,7 @@ public final class ImageBuilder {
         for (k, v) in manifest.labels { config.labels[k] = v }
         try bundle.writeConfig(config)
         let image = try store.commitImage(from: staging, as: tag,
-                                          meta: ImageMeta(reference: tag.description, source: describeSource()))
+                                          meta: ImageMeta(reference: tag.description, source: describeSource(), run: manifest.run))
         log("built \(tag) in \(Self.seconds(since: started))")
         return image
     }
@@ -156,8 +156,8 @@ public final class ImageBuilder {
 
     private func baseCacheKey() async throws -> String {
         switch manifest.source {
-        case .recovery:
-            throw UVMError.usage("recovery-based images are built on Intel Macs")
+        case .recovery, .host:
+            throw UVMError.usage("images from recovery or host are built on Intel Macs")
         case let .ipsw(source, sha):
             return Self.hash("ipsw", source ?? "latest", sha ?? "", manifest.user.name, manifest.user.password,
                              manifest.user.autologin ? "1" : "0", String(manifest.disk ?? 0))
@@ -193,8 +193,8 @@ public final class ImageBuilder {
         let agentBinary = try Bootstrap.locateAgent()
         var config: VMConfig
         switch manifest.source {
-        case .recovery:
-            throw UVMError.usage("recovery-based images are built on Intel Macs")
+        case .recovery, .host:
+            throw UVMError.usage("images from recovery or host are built on Intel Macs")
         case let .ipsw(source, sha):
             log("resolving restore image \(source ?? "latest")")
             let reporter = PercentReporter(label: "  downloading IPSW")
@@ -273,6 +273,7 @@ public final class ImageBuilder {
         case let .ipsw(s, _): return "ipsw:\(s ?? "latest")"
         case let .bundle(p): return "disk:\(p)"
         case let .image(r): return r.description
+        case let .host(selection): return "host:\(selection)"
         case let .recovery(v, sha): return "recovery\(v.map { ":" + $0 } ?? "")\(sha.map { "@sha256:" + $0 } ?? "")"
         }
     }

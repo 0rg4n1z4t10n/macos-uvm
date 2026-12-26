@@ -31,15 +31,18 @@ struct RunVMM: AsyncParsableCommand {
     @Option var bundle: String
     @Option var control: String
     @Option var share: [String] = []
+    @Option var publish: [String] = []
     @Flag var graphics = false
     @Flag var recovery = false
 
     func run() async throws {
         let instance = VMBundle(url: URL(fileURLWithPath: bundle))
         if instance.hasDirectBoot {
-            let session = try DirectBootSession(bundle: instance, control: control, shares: share, graphics: graphics, recovery: recovery)
+            let session = try DirectBootSession(bundle: instance, control: control, shares: share, ports: publish, graphics: graphics,
+                                                recovery: recovery)
             throw ExitCodeError(code: try session.run())
         }
+        guard publish.isEmpty else { throw UVMError.usage("this image's base is too old to publish ports: build the image again") }
         #if os(macOS)
         let session = try VMMSession(bundle: VMBundle(url: URL(fileURLWithPath: bundle)), control: control,
                                      shares: share, graphics: graphics, recovery: recovery)
@@ -69,7 +72,7 @@ enum VMM {
         if Arch.host != Arch.amd64 { return "runs on Intel Macs only" }
         return locateCore() == nil ? "\(coreName) is not installed (set UVM_VMM_CORE)" : nil
         #else
-        return "runs on Intel Macs only"
+        return ProcessInfo.processInfo.environment["UVM_START"] == nil ? "runs on Intel Macs only" : nil
         #endif
     }
 
@@ -124,6 +127,7 @@ final class VMMSession: @unchecked Sendable {
     /// readable only by this user and deleted with the run directory.
     let shares: [(tag: String, path: String)]
     let runDirectory: URL
+    let pause: VMPause
     let shell: SerialShell?
     private let process = Process()
     private let stdinPipe = Pipe()
@@ -152,7 +156,7 @@ final class VMMSession: @unchecked Sendable {
             guard let eq = spec.firstIndex(of: "=") else { throw UVMError.usage("bad share \(spec)") }
             var path = String(spec[spec.index(after: eq)...])
             guard path.hasSuffix(":ro") else {
-                throw UVMError.usage("the vmm backend shares folders read-only for now: add :ro to the volume (\(spec))")
+                throw UVMError.usage("this image's base is too old to share folders to write to: build the image again, or add :ro (\(spec))")
             }
             path.removeLast(3)
             let tag = String(spec[..<eq])
@@ -164,6 +168,7 @@ final class VMMSession: @unchecked Sendable {
         if recovery, !isRecoveryImage { throw UVMError("--recovery is not supported by the vmm backend yet") }
         if graphics { FileHandle.standardError.write(Data("uvm-vmm: no window yet; the framebuffer is headless\n".utf8)) }
         runDirectory = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-vmm-\(getpid())")
+        pause = VMPause(directory: runDirectory)
         var shell: SerialShell?
         if isRecoveryImage {
             let pipe = stdinPipe
@@ -210,6 +215,7 @@ final class VMMSession: @unchecked Sendable {
 
         process.executableURL = core
         process.arguments = args
+        process.environment = ProcessInfo.processInfo.environment.merging(pause.environment) { _, ours in ours }
         process.standardInput = stdinPipe
         process.standardOutput = stdoutPipe
         do { try process.run() } catch { throw UVMError("cannot start \(core.path): \(error)") }
@@ -406,9 +412,9 @@ final class VMMSession: @unchecked Sendable {
             reply(client, "OK"); close(client)
             _ = signalCore(SIGQUIT)
         case "PAUSE":
-            reply(client, signalCore(SIGUSR1)); close(client)
+            reply(client, pause.pause(pid: process.isRunning ? process.processIdentifier : nil)); close(client)
         case "RESUME":
-            reply(client, signalCore(SIGUSR2)); close(client)
+            reply(client, pause.resume(pid: process.isRunning ? process.processIdentifier : nil)); close(client)
         case "AGENT":
             if let shell {
                 guard shell.isReady, locked({ dataReady }) else { reply(client, "ERR guest shell not ready yet"); close(client); return }

@@ -239,7 +239,10 @@ func (s *Supervisor) cycle(ctx context.Context, p config.Pool, key string, log *
 	s.Status.Update(key, func(st *status.Slot) {
 		st.State, st.RunnerName, st.RunnerID, st.VMStartedAt = status.Starting, name, 0, time.Time{}
 	})
-	jit, err := s.GH.GenerateJIT(ctx, name, s.GroupID, p.Labels, p.WorkFolder)
+	// A shutdown must not cut off a registration GitHub has already made.
+	rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Minute)
+	jit, err := s.GH.GenerateJIT(rctx, name, s.GroupID, p.Labels, p.WorkFolder)
+	cancel()
 	if err != nil {
 		return fmt.Errorf("registering runner: %w", err)
 	}
@@ -258,6 +261,9 @@ func (s *Supervisor) cycle(ctx context.Context, p config.Pool, key string, log *
 		deregistered = true
 	}
 	defer deregister()
+	if ctx.Err() != nil {
+		return nil
+	}
 
 	dir := filepath.Join(s.SlotsDir, name)
 	if err := os.MkdirAll(dir, 0o700); err != nil {
@@ -281,7 +287,7 @@ func (s *Supervisor) cycle(ctx context.Context, p config.Pool, key string, log *
 	}
 
 	spec := vm.RunSpec{
-		Name: name, Image: p.Image, CPUs: p.CPUs, Memory: p.Memory, ExtraArgs: p.ExtraArgs,
+		Name: name, Image: p.Image, CPUs: p.CPUs, Memory: p.Memory, ExtraArgs: p.ExtraArgs, Command: p.Command,
 		Shares: []vm.Share{{HostDir: dir, Tag: ShareTag, ReadOnly: true}},
 	}
 	// The VM's context is not ctx: on shutdown the registration goes first,
@@ -398,6 +404,12 @@ loop:
 		}
 	}
 
+	if reason == "" && runErr == nil && !online {
+		// A short job can come and go between two looks: its ephemeral registration is gone once the job is done.
+		if _, err := s.GH.GetRunner(ctx, id); github.IsNotFound(err) {
+			online, ranJob = true, true
+		}
+	}
 	deregister()
 	s.Status.Update(key, func(st *status.Slot) {
 		if ranJob {
@@ -411,7 +423,7 @@ loop:
 		return errors.New(reason)
 	case reason != "":
 		return nil
-	case runErr != nil:
+	case runErr != nil && !ranJob:
 		return runErr
 	case !online:
 		return errors.New("VM powered off before its runner came online; check the VM log")

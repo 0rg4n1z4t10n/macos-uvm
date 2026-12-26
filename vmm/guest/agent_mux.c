@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <termios.h>
 #include <unistd.h>
 
@@ -336,6 +337,9 @@ static void reap_streams(struct mux *m, struct pollfd *p)
 
 static int open_device(struct mux *m)
 {
+	struct stat st;
+	if (!strcmp(m->path, "disk") || (!stat(m->path, &st) && S_ISREG(st.st_mode)))
+		return line_open(m->path);
 	int fd = open(m->path, O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
 	struct termios t;
 	if (fd < 0)

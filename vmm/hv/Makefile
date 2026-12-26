@@ -11,7 +11,7 @@ CFLAGS  := -arch $(ARCH) -std=c11 -O2 -g -fno-common -fvisibility=hidden \
            -Wno-gnu-variable-sized-type-not-at-end -Wno-pointer-sign -Wno-sometimes-uninitialized \
            -Wno-int-conversion -Wno-incompatible-function-pointer-types \
            $(EXTRA_CFLAGS)
-LDFLAGS := -arch $(ARCH) -framework Hypervisor -framework vmnet -framework IOKit
+LDFLAGS := -arch $(ARCH) -framework Hypervisor -framework vmnet -framework IOKit -framework CoreFoundation
 INC     := -Isrc/include
 
 SRC := $(wildcard src/lib/vmm/*.c src/lib/vmm/intel/*.c src/lib/vmm/io/*.c) \

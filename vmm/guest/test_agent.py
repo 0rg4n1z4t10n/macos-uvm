@@ -148,9 +148,16 @@ def t_clean_child(A):
     """Default signals, empty mask, own session, and no descriptors but 0 to 2."""
     if not LINUX:
         return
-    r = sh(A.connect, "grep -E 'SigBlk|SigIgn' /proc/self/status; ls /proc/self/fd; ps -o pid=,pgid=,sid= -p $$")
-    l = r.out.decode().split()
-    eq(int(l[1], 16), 0); eq(int(l[3], 16), 0); eq(l[4:8], ["0", "1", "2", "3"])  # 3 is ls's own
+    signals = "grep -E 'SigBlk|SigIgn' /proc/self/status"
+    r = sh(A.connect, signals + "; ls /proc/self/fd; ps -o pid=,pgid=,sid= -p $$")
+    l = r.out.decode().split(); masks = int(l[1], 16), int(l[3], 16)
+    if any(masks):  # Where a container refuses clone3, glibc's posix_spawn leaves its own two signals ignored.
+        with tempfile.TemporaryFile("w+") as f:
+            os.waitpid(os.posix_spawn("/bin/sh", ["sh", "-c", signals], {"PATH": "/usr/bin:/bin"}, setsigmask=[], setsigdef=signal.valid_signals(),
+                                      file_actions=[(os.POSIX_SPAWN_DUP2, f.fileno(), 1)]), 0)
+            f.seek(0); own = f.read().split()
+        eq(masks, (int(own[1], 16), int(own[3], 16))); print("   skipped: posix_spawn itself leaves signals blocked or ignored on this machine: %x %x" % masks)
+    eq(l[4:8], ["0", "1", "2", "3"])  # 3 is ls's own
     eq(l[8], l[9]); eq(l[9], l[10])
 
 
@@ -329,6 +336,146 @@ def t_files(A):
         assert wait_for(lambda: len(os.listdir(d)) == 3), os.listdir(d); eq(open(p, "rb").read(), b"new")
 
 
+class Server:
+    """A TCP server in the "guest": serve(socket) runs for each connection."""
+    def __init__(self, serve, family=socket.AF_INET, host="127.0.0.1"):
+        self.l = socket.socket(family); self.l.bind((host, 0)); self.l.listen(200)
+        self.port, self.ends = self.l.getsockname()[1], []
+        self.t = threading.Thread(target=self.accept, args=(serve,), daemon=True); self.t.start()
+
+    def accept(self, serve):
+        while True:
+            try:
+                s, _ = self.l.accept()
+            except OSError:
+                return
+            threading.Thread(target=self.one, args=(serve, s), daemon=True).start()
+
+    def one(self, serve, s):
+        try:
+            self.ends.append(serve(s))
+        except OSError as e:
+            self.ends.append(type(e).__name__)
+        s.close()
+
+    def close(self):
+        self.l.shutdown(socket.SHUT_RDWR); self.l.close()
+
+
+def echo(s):
+    while (b := s.recv(1 << 18)):
+        s.sendall(b)
+    return "end"
+
+
+def dial(A, port, early=b"", **kw):
+    """The connection as a byte stream, or the error's text."""
+    s = A.connect().s; s.sendall(frame(REQUEST, dict(op="connect", port=port, **kw)) + early); s.settimeout(20)
+    t, n = struct.unpack(">BI", s.recv(5, socket.MSG_WAITALL)); p = s.recv(n, socket.MSG_WAITALL)
+    if t == RESPONSE:
+        eq(json.loads(p), {"connected": True}); return s
+    eq(t, ERROR); s.close(); return p.decode()
+
+
+def read_all(s):
+    b = bytearray()
+    while (d := s.recv(1 << 18)):
+        b += d
+    return bytes(b)
+
+
+def reset(s):
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0)); s.close()
+
+
+def t_connect(A):
+    six = [(socket.AF_INET6, "::1")] if os.path.exists("/proc/net/if_inet6") or not LINUX else []
+    for family, host in [(socket.AF_INET, "127.0.0.1")] + six:
+        S = Server(echo, family, host)
+        for n in (0, 1, 70000, 20 << 20):
+            data = random.randbytes(n); s = dial(A, S.port, data[:3000])
+            w = threading.Thread(target=lambda: (s.sendall(data[3000:]), s.shutdown(socket.SHUT_WR))); w.start()
+            eq(read_all(s) == data, True); w.join(); s.close()
+        s = dial(A, S.port, host=host); s.sendall(b"x"); eq(s.recv(9), b"x"); s.close()
+        assert wait_for(lambda: len(S.ends) == 5); eq(S.ends[:4], ["end"] * 4); eq(S.ends[4], "ConnectionResetError"); S.close()
+        r = dial(A, S.port); assert r.startswith("refused: nothing listens on port %d" % S.port), r
+    r = dial(A, 80, host="127.0.0.77"); assert r.startswith("refused: "), r
+    for bad in ({"port": 0}, {"port": 65536}, {"port": "80"}, {"port": 80, "host": "localhost"}, {"port": 80, "host": 7}, {"port": 80, "host": ""}):
+        port = bad.pop("port"); r = dial(A, port, **bad); assert r and not r.startswith("refused"), (bad, r)
+
+
+def t_connect_half_close(A):
+    S = Server(lambda s: (s.sendall(b"hello" * 200000), s.shutdown(socket.SHUT_WR), hashlib.sha256(read_all(s)).digest())[2])
+    s = dial(A, S.port); eq(read_all(s), b"hello" * 200000); data = random.randbytes(3 << 20)  # the server's end first
+    time.sleep(0.1); s.sendall(data); s.shutdown(socket.SHUT_WR); assert wait_for(lambda: S.ends)
+    eq(S.ends, [hashlib.sha256(data).digest()]); s.close(); S.close()
+    S = Server(lambda s: s.sendall(b"%d" % len(read_all(s))))
+    s = dial(A, S.port); s.sendall(data); s.shutdown(socket.SHUT_WR); eq(read_all(s), b"%d" % len(data)); s.close(); S.close()
+
+
+def t_connect_resets(A):
+    # The host closes at once: the server gets a reset, not an end, whether it writes, reads or waits.
+    for serve in (lambda s: s.recv(9) and s.recv(9), lambda s: [s.sendall(b"x" * 65536) for _ in range(10000)], echo):
+        S = Server(serve); s = dial(A, S.port, b"early"); time.sleep(0.1); s.close()
+        assert wait_for(lambda: S.ends), "the server never heard of it"; assert S.ends[0] in ("ConnectionResetError", "BrokenPipeError"), S.ends; S.close()
+    # A server that doesn't read: the host's end is noticed although nothing moves.
+    left = threading.Event(); S = Server(lambda s: (left.wait(20), read_all(s)))
+    s = dial(A, S.port); s.settimeout(0.3)
+    try:
+        while True: s.sendall(b"y" * 65536)
+    except socket.timeout:
+        pass
+    threads = lambda: len(os.listdir("/proc/%d/task" % A.p.pid)) if LINUX else A.base_threads
+    s.close(); assert wait_for(lambda: threads() <= A.base_threads if LINUX else True); left.set()
+    assert wait_for(lambda: S.ends); eq(S.ends, ["ConnectionResetError"]); S.close()
+    # The server resets: the host gets an end, and can't write for long.
+    S = Server(lambda s: (s.recv(5), reset(s))); s = dial(A, S.port, b"early"); eq(s.recv(9), b"")
+    assert wait_for(lambda: broken(s)); s.close(); S.close()
+    # The server answers and closes while the host still sends: the answer arrives whole.
+    S = Server(lambda s: (s.recv(5), s.shutdown(socket.SHUT_RD), s.sendall(b"no" * 300000))); s = dial(A, S.port, b"early")
+    got = []; r = threading.Thread(target=lambda: got.append(read_all(s))); r.start(); r.join(20); eq(got, [b"no" * 300000])
+    assert wait_for(lambda: broken(s)); s.close(); S.close()
+
+
+def broken(s):
+    try:
+        s.sendall(b"z" * 1000)
+    except OSError:
+        return True
+
+
+def t_connect_many(A):
+    S, errs = Server(echo), []
+
+    def one(i):
+        try:
+            data = random.randbytes(100000 + i); s = dial(A, S.port, data[:i]); s.sendall(data[i:]); s.shutdown(socket.SHUT_WR)
+            eq(read_all(s) == data, True); s.close()
+        except BaseException as e:
+            errs.append(repr(e))
+    idle = [dial(A, S.port) for _ in range(20)]
+    stuck = dial(A, S.port); stuck.setblocking(False)  # never reads the echo
+    try:
+        while True: stuck.send(b"s" * 65536)
+    except BlockingIOError:
+        pass
+    ths = [threading.Thread(target=one, args=(i,)) for i in range(150)]
+    [x.start() for x in ths]; [x.join() for x in ths]; assert not errs, errs[:3]
+    for s in idle: s.sendall(b"still"); eq(s.recv(9), b"still"); s.close()
+    stuck.close(); t = time.time()
+    for _ in range(300):
+        s = dial(A, S.port, b"x"); eq(s.recv(1), b"x"); s.close()
+    a = (time.time() - t) / 300; s = dial(A, S.port); t = time.time()
+    for _ in range(2000):
+        s.sendall(b"x"); s.recv(1)
+    print("   a connection %.0f us, a round trip %.0f us" % (a * 1e6, (time.time() - t) / 2000 * 1e6)); s.close()
+    s = dial(A, S.port); n = A.bulk; t = time.time(); block = b"b" * (1 << 20)
+    w = threading.Thread(target=lambda: ([s.sendall(block) for _ in range(n >> 20)], s.shutdown(socket.SHUT_WR))); w.start()
+    got = 0
+    while (d := s.recv(1 << 20)): got += len(d)
+    w.join(); eq(got, n); print("   echo of %d MB: %.0f MB/s each way" % (n >> 20, n / (time.time() - t) / 1e6)); s.close(); S.close()
+
+
 def t_bad_frames(A):
     for raw in (b"\x63\0\0\0\0", b"\x01\xff\xff\xff\xff", b"\0\0\0\0\0", frame(STDIN, b"x"), frame(REQUEST, b"{"),
                 frame(REQUEST, b"[]"), frame(REQUEST, b"{}"), frame(REQUEST, {"op": "fly"}), frame(REQUEST, {"op": 1}),
@@ -353,7 +500,7 @@ def mutate(rng, b):
 SEEDS = [json.dumps(x).encode() for x in (
     {"op": "ping"}, {"op": "exec", "argv": ["true", "é\n\"\\"], "env": {"A": "b"}, "tty": True, "rows": 1e3, "cols": -0.5e-2},
     {"op": "exec", "argv": ["true"], "cwd": "/", "user": "0:0", "x": [None, True, False, [[]], {}, {"y": {"z": 1}}]})] + [
-    rb'{"op":"exec","argv":["\ud83d\ude00\u0041\/\b\f\n\r\t","true"]}']
+    b'{"op":"connect","port":1,"host":"::1"}', rb'{"op":"exec","argv":["\ud83d\ude00\u0041\/\b\f\n\r\t","true"]}']
 
 
 def t_fuzz(A):
@@ -457,6 +604,25 @@ def try_ping(connect):
         return json.loads(run_ping(connect))["pid"]
     except OSError:
         return None
+
+
+def t_refresh(A):
+    d = A.d.name + "/shared"; os.makedirs(d + "/dir/empty")
+    files = {"a": b"x" * 70000, "dir/b \"c\"": b"y", "none": b""}
+    for n, b in files.items():
+        open(d + "/" + n, "wb").write(b)
+    os.symlink("a", d + "/link")
+    def ask(**kw):
+        c = A.connect(); c.send(REQUEST, dict(op="refresh", **kw)); r = collect(c); c.close(); return r
+    paths = ["a", "dir/b \"c\"", "none", "gone", "dir", "dir/empty", "link"]
+    eq(ask(at=d, names=paths).response, {"refreshed": 7}); eq(ask(at=d, contents=paths, names=["a"]).response, {"refreshed": 8})
+    eq(ask(at=d, names=["a"] * 20000).response, {"refreshed": 20000})
+    eq(ask(at=d, names=[1, None, "x" * 5000]).response, {"refreshed": 0})
+    eq(ask(top="1", contents=["a"]).response, {"refreshed": 0})
+    for n, b in files.items():
+        eq(open(d + "/" + n, "rb").read(), b)
+    eq(sorted(os.listdir(d)), ["a", "dir", "link", "none"]); assert os.path.isdir(d + "/dir/empty")
+    assert "needs" in ask(at=d, names="a").error and "needs" in ask(names=[]).error
 
 
 def t_no_leaks(A):
@@ -591,6 +757,7 @@ def t_mux(A):
     try:
         for t in (t_ping, t_status, t_streams, t_env_cwd, t_both_outputs, t_tty, t_signal, t_started, t_files, t_background):
             t(M)
+        s = M.connect(); s.send(REQUEST, {"op": "connect", "port": 80}); r = collect(s); assert "vsock only" in r.error, r.error
         r = run(M.connect, ["cat"], stdin=(d := random.randbytes(3000000))); eq((r.out == d, r.status), (True, 0))
         errs = []
 
@@ -634,7 +801,9 @@ def t_mux(A):
         s = M.connect(); s.send(REQUEST, {"op": "exec", "argv": ["sleep", M.mark + "4"]})
         assert wait_for(lambda: alive(M.mark + "4"))
         M.plug(); assert wait_for(lambda: not alive(M.mark + "4")); eq(sh(M.connect, "echo ok").out, b"ok\n")
-        eq(subprocess.run(["pgrep", "-P", str(M.p.pid)], capture_output=True, text=True).stdout, "")
+        left = lambda: subprocess.run(["ps", "-o", "pid=,stat=,args=", "--ppid", str(M.p.pid)] if LINUX else ["pgrep", "-lP", str(M.p.pid)],
+                                      capture_output=True, text=True).stdout
+        assert wait_for(lambda: not left()), left()
         eq(M.p.poll(), None)
     finally:
         M.p.terminate(); M.p.wait()

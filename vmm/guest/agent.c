@@ -2,7 +2,7 @@
  *
  * One operation per connection. A frame is a type byte, a big-endian 32-bit
  * length and the payload. The first is a request: {"op": "ping" | "exec" |
- * "put" | "get" | "shutdown", ...}. Names not known here are ignored.
+ * "put" | "get" | "connect" | "refresh" | "shutdown", ...}. Names not known here are ignored.
  *
  * exec: argv, env, user (a name or a number, with an optional :GID), cwd, tty,
  *   rows, cols, started. The host then sends stdin, stdinClose, resize {"rows",
@@ -17,6 +17,14 @@
  *   whatever was at the path as it was.
  * get: path. The answer is a response {"size", "mode"}, stdout frames, and exit
  *   {"status": 0}; or an error at any point.
+ * connect: port, host (a numeric address; by default 127.0.0.1, then ::1). After
+ *   the answer, a response {"connected": true}, there are no more frames: the
+ *   connection carries the bytes of a TCP connection to that port, and either
+ *   side may end its own direction. Closing instead resets the TCP connection.
+ * refresh: names and contents, two lists of paths in a shared folder that changed on the host, and top (the folder's inode
+ *   number as text) or at (where it is mounted). macOS then looks again. The answer is a response {"refreshed"}, a number.
+ *   An error starts with "refused: " if nothing listens on the port. Not on a
+ *   serial line.
  *
  * Times ending in Ns are nanoseconds on the guest's monotonic clock (on macOS
  * mach_absolute_time). agent_mux.c describes the framing on a serial line. */
@@ -108,7 +116,7 @@ void agent_log(const char *fmt, ...)
 uint64_t now_ns(void)
 {
 #ifdef __APPLE__
-	return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+	return uptime_ns();
 #else
 	struct timespec ts;
 	clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -217,7 +225,7 @@ int agent_info_json(char *out, size_t cap)
 #endif
 	return snprintf(out, cap, "{\"version\":%d,\"osVersion\":%s,\"hostname\":%s,%s\"agentStartTime\":%.6f,"
 			"\"pid\":%d,\"startNs\":%llu,\"listenNs\":%llu,\"nowNs\":%llu,\"features\":[\"put\",\"get\","
-			"\"started\"]}", AGENT_VERSION, qversion, qhost, boot, agent_times.start_wall, (int)getpid(),
+			"\"started\",\"connect\",\"refresh\",\"writable\"]}", AGENT_VERSION, qversion, qhost, boot, agent_times.start_wall, (int)getpid(),
 			(unsigned long long)agent_times.start_ns, (unsigned long long)__atomic_load_n(&agent_times.listen_ns, __ATOMIC_RELAXED),
 			(unsigned long long)now_ns());
 }
@@ -238,26 +246,19 @@ static int connect_host(const char *to)
 		v.len = sizeof(v);
 #endif
 	}
-	int fd = socket(a->sa_family, SOCK_STREAM, 0), err = 0;
+	int fd = socket(a->sa_family, SOCK_STREAM, 0);
 	if (fd < 0)
 		return -1;
 	set_cloexec(fd);
-	/* A blocking connect never returns if the host doesn't answer. */
-	set_flag(fd, 1);
+	/* A blocking connect that gives up: up to macOS 14 the kernel forgets a vsock connection that connect() leaves in progress. */
+	struct timeval t = { READY_WAIT_MS / 1000, READY_WAIT_MS % 1000 * 1000 };
+	setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &t, sizeof(t));
 	if (connect(fd, a, len)) {
-		struct pollfd p = { fd, POLLOUT, 0 };
-		socklen_t n = sizeof(err);
-		if (errno != EINPROGRESS && errno != EWOULDBLOCK)
-			err = errno;
-		if (!err && (poll(&p, 1, READY_WAIT_MS) != 1 || getsockopt(fd, SOL_SOCKET, SO_ERROR, &err, &n)))
-			err = ETIMEDOUT;
-	}
-	if (err) {
+		int err = errno;
 		close(fd);
 		errno = err;
 		return -1;
 	}
-	set_flag(fd, 0);
 	return fd;
 }
 
@@ -290,13 +291,14 @@ void shutdown_serve(struct conn *c)
 	agent_log("shutdown requested by the host");
 	sync();
 #ifdef __APPLE__
-	/* shutdown(8) works through launchd. */
+	/* shutdown(8) works through launchd, and hangs where our own process 1 is in launchd's place. */
 	if (bootstrap_port != MACH_PORT_NULL && !access("/sbin/shutdown", X_OK)) {
 		if (!fork()) {
 			execl("/sbin/shutdown", "shutdown", "-h", "now", NULL);
 			_exit(127);
 		}
-		return;
+		sleep_ms(20000);
+		sync();
 	}
 	sleep_ms(20);
 	reboot(RB_HALT);
@@ -584,6 +586,8 @@ int agent_main(int argc, char **argv)
 	} else {
 		if (unix_path) {
 			int u = listen_unix(unix_path);
+			if (u >= 0)
+				listening();
 			if (u < 0 || start_thread(NULL, accept_thread, (void *)(intptr_t)u))
 				agent_log("%s: %s", unix_path, strerror(errno));
 			else

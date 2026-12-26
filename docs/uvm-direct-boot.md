@@ -50,7 +50,8 @@ provision:
 3. Steps run in the booted VM through the vsock agent: `exec` for `run`/`script`, the agent's `put` op for `copy` [next;
    today they go through the serial shell at 1 MB/min].
 4. Step cache [done]: key chained from the base reference, the layer size and each step; after each step: `sync` through the
-   agent, PAUSE, APFS clone of the layer, RESUME. A rebuild with no change boots nothing.
+   agent, PAUSE (OK once the VMM's processors stand still and every disk request is written and flushed: uvm sets
+   `UVM_VMM_PAUSED` to `paused` in the VM's folder and waits up to 8 s for the core to make it), APFS clone of the layer, RESUME. A rebuild with no change boots nothing.
 5. Only the base holds essential services. A step that needs one of Apple's services (codesign, hdiutil, defaults) runs
    after the agent's hand-over to launchd (`kill -USR1 1`), which the step names, e.g. `run: { command: ..., services: launchd }` [next].
 
@@ -76,8 +77,10 @@ Backend `vmm` = `uvm backend-vmm run --bundle DIR --control SOCKET` [done for th
 - **Network:** off by default; `uvm run --network` (and images that ask for it) runs the core through `sudo -n` until the
   root helper of docs/network-helper.md exists; I build that helper after the round trip works (PKG-installed LaunchDaemon,
   hands back a vmnet fd, VMM runs as the user).
-- **-v DIR:TAG:ro** [done]: a 0600 HFS+ disk made from DIR at start, in a 0700 run folder, attached read-only, deleted when the
-  VM ends; never in the image or the step cache. Read-write shares later.
+- **-v DIR:GUEST_DIR[:ro]** [next]: the live folder as a virtio-fs device (`SHARES` for uvm-start); uvm mounts it through the agent
+  once that answers. A tag instead of GUEST_DIR means `/Volumes/TAG`. Until the VMM has the device, `uvm run -v` and `volumes:`
+  are refused for these images.
+- **-p** [done]: `PORTS` for uvm-start; exit 15 and a line in vmm.err when a port is taken. No second start then.
 
 ## push and pull
 

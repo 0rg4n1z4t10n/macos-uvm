@@ -6,7 +6,7 @@
   our flash image the source itself will do. Otherwise the whole volume would
   end up in RAM a second time.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #include <PiDxe.h>
 #include <Library/BaseMemoryLib.h>

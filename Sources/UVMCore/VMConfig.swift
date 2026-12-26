@@ -56,6 +56,13 @@ public struct VMConfig: Codable, Equatable, Sendable {
     public var base: BaseImage?
     /// Further disks, attached after disk.img in this order (bundle file disks/NAME.img).
     public var disks: [DiskSpec]
+    /// Recovery base on Intel: the kernel checks programs' code signatures as on a Mac (UVM_VMM_AMFI=1); off by default.
+    public var codeSigningChecks: Bool?
+    /// Layers of Apple's services by recipe name (vmm/recovery/services): each Mac makes them from its own base and
+    /// attaches them read-only at every start; like the base, only the names are pushed.
+    public var services: [String]?
+    /// Kernel boot arguments added at every start of an image with a base, after the VMM's own (boot-args:, --boot-arg).
+    public var bootArguments: [String]?
 
     public init(
         cpuCount: Int = 4,
@@ -80,7 +87,7 @@ public struct VMConfig: Codable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case version, os, arch, hardwareModel, machineIdentifier, cpuCount, memorySize, diskSize,
-             macAddress, display, defaultUser, agent, osVersion, osBuild, labels, created, base, disks
+             macAddress, display, defaultUser, agent, osVersion, osBuild, labels, created, base, disks, codeSigningChecks, services, bootArguments
     }
 
     public init(from decoder: Decoder) throws {
@@ -103,6 +110,9 @@ public struct VMConfig: Codable, Equatable, Sendable {
         created = try c.decodeIfPresent(Date.self, forKey: .created)
         base = try c.decodeIfPresent(BaseImage.self, forKey: .base)
         disks = try c.decodeIfPresent([DiskSpec].self, forKey: .disks) ?? []
+        codeSigningChecks = try c.decodeIfPresent(Bool.self, forKey: .codeSigningChecks)
+        services = try c.decodeIfPresent([String].self, forKey: .services)
+        bootArguments = try c.decodeIfPresent([String].self, forKey: .bootArguments)
     }
 
     /// A locally administered, unicast MAC address in the range Apple uses for VMs.
@@ -116,10 +126,13 @@ public struct VMConfig: Codable, Equatable, Sendable {
 /// A base disk that each Mac makes for itself from a file Apple publishes.
 public struct BaseImage: Codable, Equatable, Sendable {
     public static let appleRecovery = "apple-recovery"
+    /// This Mac's own macOS, read while the VM runs. Another Mac makes the same base from its own files if it has the same build.
+    public static let hostFiles = "host-files"
 
     /// "apple-recovery": Apple's BaseSystem.dmg, turned into a boot disk by uvm's recovery scripts.
     public var kind: String
-    /// SHA-256 (hex) and size of the file Apple publishes.
+    /// SHA-256 (hex) and size of the file Apple publishes. For host-files the hash of what the system volume holds
+    /// (hostbase.sh's "system"), and the bytes the VM sees.
     public var sha256: String
     public var size: UInt64
     public var osVersion: String?
@@ -135,13 +148,22 @@ public struct BaseImage: Codable, Equatable, Sendable {
     public var files: String?
     /// Apple files the recipe changes (image.json's disk.changed); push refuses an image whose base changes any.
     public var changed: [String]?
+    /// Made for the stock kernel's security checks (mkbase.sh SECURE=1); its VMs start with them (UVM_VMM_SECURE=1).
+    public var secure: Bool?
+    /// host-files: which of the Mac's files the VM sees, "full" or "small", and the SHA-256 of its kernel collection.
+    public var selection: String?
+    public var kernel: String?
 
     public static let hfsKCBoot = "hfs-kcboot"
     public static let apfsOpenCore = "apfs-opencore"
 
     public init(kind: String = BaseImage.appleRecovery, sha256: String, size: UInt64, osVersion: String? = nil,
                 osBuild: String? = nil, boardID: String? = nil, recipe: String, layout: String? = nil,
-                files: String? = nil, changed: [String]? = nil) {
+                files: String? = nil, changed: [String]? = nil, secure: Bool? = nil,
+                selection: String? = nil, kernel: String? = nil) {
+        self.selection = selection
+        self.kernel = kernel
+        self.secure = secure
         self.layout = layout
         self.files = files
         self.changed = changed
@@ -164,11 +186,15 @@ public struct DiskSpec: Codable, Equatable, Sendable {
     public var name: String
     public var size: UInt64
     public var readOnly: Bool
+    /// Each start gets a fresh clone of the disk, attached read-write and thrown away with the VM; the image's copy
+    /// never changes.
+    public var ephemeral: Bool?
 
-    public init(name: String, size: UInt64, readOnly: Bool = false) {
+    public init(name: String, size: UInt64, readOnly: Bool = false, ephemeral: Bool? = nil) {
         self.name = name
         self.size = size
         self.readOnly = readOnly
+        self.ephemeral = ephemeral
     }
 
     public init(from decoder: Decoder) throws {
@@ -176,6 +202,7 @@ public struct DiskSpec: Codable, Equatable, Sendable {
         name = try c.decode(String.self, forKey: .name)
         size = try c.decodeIfPresent(UInt64.self, forKey: .size) ?? 0
         readOnly = try c.decodeIfPresent(Bool.self, forKey: .readOnly) ?? false
+        ephemeral = try c.decodeIfPresent(Bool.self, forKey: .ephemeral)
     }
 }
 

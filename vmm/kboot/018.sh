@@ -1,4 +1,4 @@
-# KDK 15.8.3 (24H241, Dortania's copy, Pedro's yes): check Apple's signature, then take the release kernel's
+# KDK 15.8.3 (24H241, Dortania's copy, the owner's yes): check Apple's signature, then take the release kernel's
 # full symbol table (static variables too) to read kernel state while kcboot idles. Nothing from it leaves the runner.
 cd "$OUT"
 mkdir -p kdk && cd kdk

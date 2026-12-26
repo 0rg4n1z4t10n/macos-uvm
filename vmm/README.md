@@ -1,6 +1,6 @@
 # vmm/: our own fast-boot VMM work
 
-Goal (Pedro, 2026-12-23): cold boot a purpose-built, trimmed macOS guest in about
+Goal (the owner, 2026-12-23): cold boot a purpose-built, trimmed macOS guest in about
 3 seconds, on Intel and Apple silicon, using Hypervisor.framework and/or
 Virtualization.framework, private APIs allowed. Experiments run on GitHub's Intel
 macOS runners (`macos-15-intel`), which give jobs nested VT-x. Workflow:
@@ -49,7 +49,7 @@ VMM), and logs verbose kernel output to the serial port.
   placeholders. `ci/backend-test.sh` drives it the way uvm does.
   Control: STATUS, STOP (ACPI power button), KILL (hard power-off: SIGQUIT to
   the core, which suspends the VM and kicks every vCPU out of `hv_vcpu_run`),
-  PAUSE/RESUME (hyperkit's vCPU pause, SIGUSR1/SIGUSR2), AGENT (guest vsock
+  PAUSE/RESUME (hyperkit's vCPU pause, SIGUSR1/SIGUSR2; PAUSE answers OK only once every vCPU waits or sleeps and the disks' requests are written and flushed, `UVM_VMM_PAUSED=FILE` in the core), AGENT (guest vsock
   port 7070 through hyperkit's virtio-sock). `UVM_VMM_TIMEOUT=SECONDS` makes
   the core power itself off. Never SIGKILL the core: a vCPU inside
   `hv_vcpu_run` may keep the process alive.
@@ -80,7 +80,7 @@ bindings for amd64 (read only). Useful ones:
   `_VZCustomMMIODeviceConfiguration`, `_VZPCIPassthroughDeviceConfiguration`,
   `_VZSocketSerialPortAttachment`.
 
-## edk2 issue 10576 (Pedro's): VirtioSerialDxe on VZ — fixed
+## edk2 issue 10576 (the owner's): VirtioSerialDxe on VZ — fixed
 
 Symptom: with VZ's virtio console, the driver sends but nothing arrives. Test
 (`ci/vz-serial.sh`): VZ's own EFI on an Intel runner, UEFI shell, load the
@@ -91,7 +91,7 @@ What the runs showed (2026-12-23):
   VIRTIO_DEVICE handles); it has no serial driver.
 - VZ's console device offers only VIRTIO_F_VERSION_1, not MULTIPORT.
 - Stock driver: a serial port appears and writes "succeed", but the host file
-  gets 0 bytes (Pedro's bug, reproduced).
+  gets 0 bytes (the owner's bug, reproduced).
 - Cause: the driver enables each port's virtqueues when the device announces
   the port, after DRIVER_OK. VZ ignores queues enabled after DRIVER_OK (virtio
   1.0 3.1.1 puts queue setup before DRIVER_OK; Linux's virtio_console sets up
@@ -106,7 +106,7 @@ First fix (2026-12-23 morning): one patch that set up every port's queues
 before DRIVER_OK and kept the control handshake. Replaced by the reviewed
 series below.
 
-Nothing was posted to edk2: Pedro's rule is to push only to our own repos.
+Nothing was posted to edk2: the owner's rule is to push only to our own repos.
 
 PR-ready version on our fork 0rg4n1z4t10n/edk2, branch
 virtio-serial-queues-before-driver-ok, tested by the `vz-serial` job
@@ -278,6 +278,8 @@ no two VMs share one), refuses to start while another VM runs on the Mac, and ru
 
     uvm-vmm-core ... -s 3,ahci-hd,DISK -s 7,virtio-sock,guest_cid=3,path=VMDIR/vsock \
         -f kcboot,VMDIR/boot.kc,BOOT_UUID,BOOT_ARGS       (UVM_VMM_SYSTEM_ID, UVM_VMM_SMC=1)
+
+`-p 8080:80` beside these publishes a TCP port of the guest on the host, without a network card (`hv/README.md`).
 
 Env: CPUS, MEM, BOOT_ARGS (default serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1, the kernel
 thread's set, and only serial=0 with one CPU; serial=3 for a serial console), FRESH_MEMORY (default 1: the loader takes pmap_init's zeroing of

@@ -54,6 +54,7 @@
 #include <xhyve/support/segments.h>
 #include <xhyve/support/cpuset.h>
 #include <xhyve/vmm/vmm_api.h>
+#include <xhyve/block_if.h>
 
 #include <xhyve/xhyve.h>
 #include <xhyve/acpi.h>
@@ -64,6 +65,7 @@
 #include <xhyve/mevent.h>
 #include <xhyve/mptbl.h>
 #include <xhyve/pci_emul.h>
+#include <xhyve/virtio.h>
 #include <xhyve/pci_irq.h>
 #include <xhyve/pci_lpc.h>
 #include <xhyve/smbiostbl.h>
@@ -76,6 +78,7 @@
 #include <xhyve/firmware/bootrom.h>
 #include <xhyve/firmware/kcboot.h>
 #include <xhyve/marks.h>
+#include <xhyve/publish.h>
 #include <xhyve/uvm_kboot.h>
 #include <xhyve/ahead.h>
 #include <xhyve/uvm_prof.h>
@@ -145,7 +148,7 @@ usage(int code)
 
         fprintf(stderr,
                 "Usage: %s [-behuwxMACHPWY] [-c vcpus] [-F <pidfile>] [-g <gdb port>] [-l <lpc>]\n"
-		"       %*s [-m mem] [-p vcpu:hostcpu] [-s <pci>] [-U uuid] -f <fw>\n"
+		"       %*s [-m mem] [-p [ip:]port:guestport] [-s <pci>] [-U uuid] -f <fw>\n"
 		"       -A: create ACPI tables\n"
 		"       -c: # cpus (default 1)\n"
 		"       -C: include guest memory in core file\n"
@@ -158,6 +161,8 @@ usage(int code)
 		"       -l: LPC device configuration. Ex: -l com1,stdio -l com2,autopty -l com2,/dev/myownpty\n"
 		"       -m: memory size in MB, may be suffixed with one of K, M, G or T\n"
 		"       -M: print MAC address and exit if using vmnet\n"
+		"       -p: publish a TCP port of the guest on the host, by default at 127.0.0.1; may be repeated.\n"
+		"           Ex: -p 8080:80 -p 0.0.0.0:2222:22/tcp -p [::1]:0:80 (0: any free port). Needs virtio-sock and our agent\n"
 		"       -P: vmexit from the guest on pause\n"
 		"       -s: <slot,driver,configinfo> PCI slot config\n"
 		"       -u: RTC keeps UTC time\n"
@@ -572,6 +577,32 @@ vmexit_inst_emul(struct vm_exit *vme, int *pvcpu)
 static pthread_mutex_t resetcpu_mtx = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t resetcpu_cond = PTHREAD_COND_INITIALIZER;
 
+/*
+ * UVM_VMM_STACK=1: where each processor was when the VM ended, for a kernel that stops before it has a console. Follows the frame pointers of a
+ * 64-bit macOS kernel without a slide; kernel/panicsym.py or llvm-symbolizer name the addresses.
+ */
+static void
+show_stack(int vcpu)
+{
+	uint64_t rip = 0, frame = 0;
+	const uint64_t base = 0xffffff8000000000ull;
+	uint64_t *at;
+	char line[512];
+	int n;
+
+	xh_vm_get_register(vcpu, VM_REG_GUEST_RIP, &rip);
+	xh_vm_get_register(vcpu, VM_REG_GUEST_RBP, &frame);
+	n = snprintf(line, sizeof(line), "uvm-vmm: vcpu%d ended at %#llx", vcpu, (unsigned long long)rip);
+	for (int i = 0; i < 16 && frame >= base && frame - base + 16 <= xh_vm_get_lowmem_size() && (frame & 7) == 0; i++) {
+		at = xh_vm_map_gpa(frame - base, 16);
+		if (at == NULL || at[1] < base)
+			break;
+		n += snprintf(line + n, sizeof(line) - (size_t)n, " %#llx", (unsigned long long)at[1]);
+		frame = at[0];
+	}
+	fprintf(stderr, "%s\n", line);
+}
+
 static int
 vmexit_suspend(struct vm_exit *vme, int *pvcpu)
 {
@@ -579,6 +610,8 @@ vmexit_suspend(struct vm_exit *vme, int *pvcpu)
 
 	how = vme->u.suspended.how;
 
+	if (getenv("UVM_VMM_STACK") != NULL)
+		show_stack(*pvcpu);
 	vcpu_delete(*pvcpu);
 
 	if (*pvcpu != BSP) {
@@ -927,6 +960,7 @@ fail:
 void uvm_dump_vcpus(void);
 void uvm_ioapic_dump(void);
 void uvm_ahci_dump(void);
+const char *uvm_vsock_dir(uint32_t *cid);
 
 static void
 uvm_dump_all(void)
@@ -974,6 +1008,7 @@ main(int argc, char *argv[])
 	int c, error, gdb_port, bvmcons, fw;
 	int dump_guest_memory, max_vcpus, mptgen;
 	int rtc_localtime;
+	const char *wrong;
 	uint64_t rip;
 	size_t memsize;
 	struct sigaction sa_ign;
@@ -990,6 +1025,7 @@ main(int argc, char *argv[])
 			fclose(f);
 		}
 	}
+	uvm_mark("started");
 	uvm_prof_init();
 
 	bvmcons = 0;
@@ -1003,7 +1039,7 @@ main(int argc, char *argv[])
 	rtc_localtime = 1;
 	fw = 0;
 
-	while ((c = getopt(argc, argv, "behvuwxMACHPWY:f:F:g:c:s:m:l:U:")) != -1) {
+	while ((c = getopt(argc, argv, "behvuwxMACHPWY:f:F:g:c:s:m:l:p:U:")) != -1) {
 		switch (c) {
 		case 'A':
 			acpi = 1;
@@ -1046,6 +1082,10 @@ main(int argc, char *argv[])
 			if (error)
 				errx(EX_USAGE, "invalid memsize '%s'", optarg);
 			break;
+		case 'p':
+			if ((wrong = publish_add(optarg)) != NULL)
+				errx(EX_USAGE, "cannot publish '%s': %s", optarg, wrong);
+			break;
 		case 'M':
 			print_mac = 1;
 			break;
@@ -1087,6 +1127,7 @@ main(int argc, char *argv[])
 
 	if (fw != 1)
 		usage(1);
+	uvm_mark("arguments");
 
 	/*
 	 * We don't want SIGPIPEs ever, be sure to do this before any threads
@@ -1107,6 +1148,8 @@ main(int argc, char *argv[])
 	caml_startup(argv) ;
 	caml_release_runtime_system();
 #endif
+	if (publish_listen() != 0)
+		exit(EX_UNAVAILABLE);
 	uvm_mark("options");
 	error = xh_vm_create();
 	if (error) {
@@ -1160,6 +1203,15 @@ main(int argc, char *argv[])
 	 */
 	if (init_pci() != 0)
 		exit(1);
+	if (publish_count() > 0) {
+		uint32_t cid = 0;
+		const char *dir = uvm_vsock_dir(&cid);
+
+		if (dir == NULL)
+			errx(EX_USAGE, "-p needs a virtio-sock device");
+		if (publish_start(dir, cid) != 0)
+			errx(EX_OSERR, "cannot serve the published ports");
+	}
 
 	if (gdb_port != 0)
 		init_dbgport(gdb_port);
@@ -1193,15 +1245,27 @@ main(int argc, char *argv[])
 	rip = 0;
 
 	// Use GCD to register signal handlers. These are not reentrant, so can call xhyve directly
-	dispatch_source_t sigusr1_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGUSR1, 0, dispatch_get_global_queue(0, 0));
-	dispatch_source_t sigusr2_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGUSR2, 0, dispatch_get_global_queue(0, 0));
+	dispatch_queue_t pause_queue = dispatch_queue_create("uvm.pause", DISPATCH_QUEUE_SERIAL);
+	dispatch_source_t sigusr1_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGUSR1, 0, pause_queue);
+	dispatch_source_t sigusr2_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGUSR2, 0, pause_queue);
 
+	/* UVM_VMM_PAUSED=FILE: made once the processors stand still and the disks' requests are written, so the disk files can be copied; gone on resume. */
 	dispatch_source_set_event_handler(sigusr1_source, ^{
+			const char *paused = getenv("UVM_VMM_PAUSED");
+			bool still, idle;
+
 			fprintf(stderr, "received sigusr1, pausing\n");
 			xh_hv_pause(1);
+			still = xh_hv_pause_quiet(2000);
+			idle = blockif_quiesce_all(5000) == 0;
+			fprintf(stderr, "uvm-vmm: paused: processors %s, disks %s\n", still ? "stopped" : "STILL RUNNING", idle ? "written" : "STILL BUSY");
+			if (paused != NULL && still && idle)
+				close(open(paused, O_WRONLY | O_CREAT | O_TRUNC, 0644));
 		});
 	dispatch_source_set_event_handler(sigusr2_source, ^{
 			fprintf(stderr, "received sigusr2, unpausing\n");
+			if (getenv("UVM_VMM_PAUSED") != NULL)
+				unlink(getenv("UVM_VMM_PAUSED"));
 			xh_hv_pause(0);
 		});
 
@@ -1230,6 +1294,7 @@ main(int argc, char *argv[])
 	dispatch_source_t sigquit_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGQUIT, 0, dispatch_get_global_queue(0, 0));
 	dispatch_source_set_event_handler(sigquit_source, ^{
 			fprintf(stderr, "uvm-vmm: power off (SIGQUIT)\n");
+			vi_report();
 			uvm_power_off();
 		});
 	signal(SIGQUIT, SIG_IGN);

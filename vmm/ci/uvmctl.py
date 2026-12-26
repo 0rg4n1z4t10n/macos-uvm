@@ -5,15 +5,19 @@
 
 Transports:
   --vsock VMDIR     the VMM's vsock socket VMDIR/vsock/connect (default; VMDIR is
-                    $VMDIR or $OUT/vm or out/vm), guest port --port (7070)
+                    $VMDIR or $OUT/vm or out/vm), guest port --port (7070).
+                    For a VM without vsock VMDIR/vsock/line takes its place, see --stream
   --unix PATH       a Unix socket where each connection is one agent connection
   --stream PATH     one byte stream shared by all operations, with mux framing:
                     a Unix socket, a tty or pty, or WRITE,READ (two FIFOs, or a
-                    FIFO and a log file that is followed from its end). Only one
-                    process may use a stream at a time.
+                    FIFO and a log file that is followed from its end), or the file
+                    behind the guest's line disk ("uvmctl.py line PATH" makes one).
+                    Only one process may use a stream at a time; for a line the
+                    others wait.
 
 Commands:
   ping [-n COUNT]                     the agent's information, and the round trip time
+  shutdown                            tell the guest to halt; it does so after the answer
   exec [-i] [-t] [-u USER] [-w DIR] [-e K=V]... [--timeout SECONDS] -- ARGV...
                                       -i passes standard input, -t gives the command a
                                       terminal. Exits with the command's exit code
@@ -27,6 +31,7 @@ Commands:
                                       before the VM. With --stream: the line the agent
                                       sends when it opens its end of the stream. COMMAND then
                                       runs at once, and a second line says how that went
+  line PATH                           make the file for a line disk (vmm/guest/agent_line.c), before the VM starts
   proxy [PORT]                        connect stdin and stdout to a guest vsock port, as
                                       ssh -o ProxyCommand='uvmctl.py --vsock DIR proxy 22'
 
@@ -260,6 +265,78 @@ class MuxConn:
         self.stream.forget(self)
 
 
+class DiskLine:
+    """The host's end of vmm/guest/agent_line.c: a byte stream each way in a file that is a disk of the guest's."""
+
+    MAGIC, BLOCK, RING = b"uvm-line 1\n", 4096, 256 << 10
+    TO_GUEST, TO_HOST, SIZE = 64 << 10, (64 << 10) + RING, 1 << 20
+
+    @classmethod
+    def make(cls, path):
+        with open(path + ".new", "wb") as f:
+            f.write(cls.MAGIC)
+            f.truncate(cls.SIZE)
+        with open(path + ".lock", "a"):
+            pass
+        os.replace(path + ".new", path)
+
+    @classmethod
+    def at(cls, path):
+        try:
+            with open(path, "rb") as f:
+                return stat.S_ISREG(os.fstat(f.fileno()).st_mode) and f.read(len(cls.MAGIC)) == cls.MAGIC
+        except OSError:
+            return False
+
+    def __init__(self, path):
+        self.path = path
+        self.lock = os.open(path + ".lock", os.O_RDONLY)
+        try:
+            fcntl.flock(self.lock, fcntl.LOCK_EX)
+            self.fd = os.open(path, os.O_RDWR)
+        except BaseException:
+            os.close(self.lock)
+            raise
+        self.put_, self.got = self.counts(1)
+
+    def counts(self, block):
+        return struct.unpack("<QQ", os.pread(self.fd, 16, block * self.BLOCK))
+
+    def write(self, data):
+        """How much of it there was room for."""
+        at = self.put_ % self.RING
+        n = min(len(data), self.RING - (self.put_ - self.counts(2)[1]), self.RING - at)
+        if n > 0:
+            os.pwrite(self.fd, data[:n], self.TO_GUEST + at)
+            self.put_ += n
+            os.pwrite(self.fd, struct.pack("<Q", self.put_), self.BLOCK)
+        return max(n, 0)
+
+    def read(self):
+        at = self.got % self.RING
+        n = min(self.counts(2)[0] - self.got, self.RING - at)
+        if n <= 0:
+            return b""
+        data = os.pread(self.fd, n, self.TO_HOST + at)
+        self.got += len(data)
+        os.pwrite(self.fd, struct.pack("<Q", self.got), self.BLOCK + 8)
+        return data
+
+    def quiet(self):
+        """Nobody in the guest has said anything yet."""
+        return not self.counts(2)[0]
+
+    def replaced(self):
+        try:
+            return os.stat(self.path).st_ino != os.fstat(self.fd).st_ino
+        except OSError:
+            return True
+
+    def close(self):
+        os.close(self.fd)
+        os.close(self.lock)
+
+
 class StreamEndpoint:
     """See vmm/guest/agent_mux.c for the protocol. Whichever thread waits for
     something and finds nobody else reading does the reading for all, so a round
@@ -268,7 +345,7 @@ class StreamEndpoint:
     STALL = 2.0
 
     def __init__(self, path):
-        self.sock = None
+        self.sock = self.line = None
         self.follow = False
         self.lock = threading.Lock()
         self.linking = threading.Lock()
@@ -293,6 +370,9 @@ class StreamEndpoint:
             elif stat.S_ISSOCK(os.stat(path).st_mode):
                 self.sock = unix_connect(path, after(CONNECT_TIMEOUT))
                 self.rfd = self.wfd = self.sock.fileno()
+            elif DiskLine.at(path):
+                self.line = DiskLine(path)
+                self.rfd = self.wfd = self.line.fd
             else:
                 self.rfd = self.wfd = os.open(path, os.O_RDWR | os.O_NONBLOCK | os.O_NOCTTY)
             for fd in {self.rfd, self.wfd}:
@@ -309,6 +389,8 @@ class StreamEndpoint:
 
     def link_locked(self, deadline):
         attempt = 0
+        while self.line and self.line.quiet():
+            time.sleep(min(0.002, left(deadline)))
         while not self.linked:
             filler = b"" if attempt < 2 else bytes(MUX_PAYLOAD if attempt % 4 == 3 else 4200)
             attempt += 1
@@ -351,8 +433,21 @@ class StreamEndpoint:
             self.unsent = b""
             while view:
                 try:
-                    view = view[os.write(self.wfd, view):]
+                    if self.line:
+                        n = self.line.write(view)
+                        view = view[n:]
+                        if not n:
+                            raise BlockingIOError
+                    else:
+                        view = view[os.write(self.wfd, view):]
                 except BlockingIOError:
+                    if self.line:
+                        try:
+                            time.sleep(min(0.0005, left(deadline) or 1))
+                        except TimedOut:
+                            self.unsent = bytes(view)
+                            raise
+                        continue
                     try:
                         select.select([], [self.wfd], [], left(deadline))
                     except TimedOut:
@@ -395,9 +490,12 @@ class StreamEndpoint:
         while True:
             until = min((t for t in (deadline, stall) if t is not None), default=None)
             try:
-                if not self.follow:
+                if self.line:
+                    data = self.line.read()
+                elif not self.follow:
                     return read_some(self.rfd, until)
-                data = os.read(self.rfd, 1 << 18)
+                else:
+                    data = os.read(self.rfd, 1 << 18)
                 if data:
                     return data
                 time.sleep(min(0.0005, left(until) or 1))
@@ -468,7 +566,9 @@ class StreamEndpoint:
             self.dead = True
             self.end_all("closed")
             self.cond.notify_all()
-        if self.sock:
+        if self.line:
+            self.line.close()
+        elif self.sock:
             self.sock.close()
         else:
             for fd in {self.rfd, self.wfd}:
@@ -481,18 +581,18 @@ def request(op, **fields):
     return r
 
 
-def ping(ep, timeout=CONNECT_TIMEOUT):
+def ping(ep, timeout=CONNECT_TIMEOUT, op="ping"):
     deadline = after(timeout)
     conn = ep.connect(deadline)
     try:
-        conn.send(REQUEST, request("ping"), deadline)
+        conn.send(REQUEST, request(op), deadline)
         got = conn.recv(deadline)
         if not got:
             raise Closed(getattr(conn, "why", None) or "nobody is listening in the guest (connection closed without an answer)")
         if got[0] == ERROR:
             raise AgentError(got[1].decode("utf-8", "replace"))
         if got[0] != RESPONSE:
-            raise Failure("unexpected answer to a ping (frame type %d)" % got[0])
+            raise Failure("unexpected answer to a %s (frame type %d)" % (op, got[0]))
         return json.loads(got[1])
     finally:
         conn.close()
@@ -712,6 +812,7 @@ class ReadyListener:
 
     def __init__(self, vmdir, port=READY_PORT):
         self.dir = os.path.join(vmdir, "vsock")
+        self.line = os.path.join(self.dir, "line")
         self.path = os.path.join(self.dir, "%08x.%08x" % (2, port))
         self.sel = selectors.DefaultSelector()
         self.sock = None
@@ -744,6 +845,8 @@ class ReadyListener:
         """Yields (time connected, time of the line, line)."""
         deadline = after(timeout)
         while True:
+            if DiskLine.at(self.line):
+                yield from stream_events(self.line, timeout and left(deadline))
             if not self.ours():
                 self.bind()
             try:
@@ -799,6 +902,11 @@ def cmd_ping(ep, a):
         start = time.monotonic()
         info = ping(ep)
         print(json.dumps(info), "%.3f ms" % ((time.monotonic() - start) * 1e3), flush=True)
+    return 0
+
+
+def cmd_shutdown(ep, a):
+    ping(ep, op="shutdown")
     return 0
 
 
@@ -917,10 +1025,25 @@ def stream_events(path, timeout):
                 if ep is None or ep.dead:
                     ep = StreamEndpoint(path)
                     seen = None
-                if ep.until(lambda: ep.hello is not seen, deadline):
+                if ep.until(lambda: ep.hello is not seen, min(deadline or float("inf"), after(0.5)) if ep.line else deadline):
                     seen = ep.hello
                     now = time.time()
                     yield now, now, seen.decode("utf-8", "replace")
+            except TimedOut:
+                if not (ep and ep.line):
+                    raise
+                left(deadline)
+                if ep.line.replaced():
+                    ep.close()
+                elif seen is None and not ep.line.quiet():
+                    # Someone else may have read its first words.
+                    try:
+                        said = json.dumps(dict(ping(ep, 0.5), event="ready"))
+                        now = time.time()
+                        yield now, now, said
+                        seen = ep.hello
+                    except Failure:
+                        left(deadline)
             except Closed:
                 pass
             try:
@@ -965,6 +1088,7 @@ def cmd_wait_ready(a):
                 out["guest"] = line
             print(json.dumps(out), flush=True)
             if n >= a.count:
+                events.close()
                 return first_command(a, t0) if a.argv else 0
     finally:
         if listener:
@@ -985,7 +1109,8 @@ def endpoint(a):
         return UnixEndpoint(a.unix)
     if a.stream:
         return StreamEndpoint(a.stream)
-    return VsockEndpoint(a.vsock, a.port)
+    line = os.path.join(a.vsock, "vsock", "line")
+    return StreamEndpoint(line) if DiskLine.at(line) else VsockEndpoint(a.vsock, a.port)
 
 
 def main(args):
@@ -999,6 +1124,7 @@ def main(args):
     sub = ap.add_subparsers(dest="command", required=True)
     p = sub.add_parser("ping")
     p.add_argument("-n", "--count", type=int, default=1)
+    sub.add_parser("shutdown")
     p = sub.add_parser("exec")
     p.add_argument("-i", "--interactive", action="store_true")
     p.add_argument("-t", "--tty", action="store_true")
@@ -1023,6 +1149,8 @@ def main(args):
     p.add_argument("--timeout", type=float, default=600)
     p.add_argument("--count", type=int, default=1)
     p.add_argument("argv", nargs="*", help="a command to run as soon as the guest is ready")
+    p = sub.add_parser("line")
+    p.add_argument("path")
     p = sub.add_parser("proxy")
     p.add_argument("port_number", type=int, nargs="?", default=22, metavar="PORT")
     a = ap.parse_args(args)
@@ -1031,6 +1159,9 @@ def main(args):
             ap.error("-- goes before the command of exec or wait-ready")
         a.argv = argv
     try:
+        if a.command == "line":
+            DiskLine.make(a.path)
+            return 0
         if a.command == "wait-ready":
             if a.unix:
                 raise Failure("wait-ready needs --vsock or --stream")
@@ -1053,7 +1184,7 @@ def main(args):
         else:
             ep = endpoint(a)
         try:
-            return {"ping": cmd_ping, "exec": cmd_exec, "put": cmd_put, "get": cmd_get,
+            return {"ping": cmd_ping, "shutdown": cmd_shutdown, "exec": cmd_exec, "put": cmd_put, "get": cmd_get,
                     "proxy": cmd_proxy}[a.command](ep, a)
         finally:
             if getattr(ep, "skipped", 0):

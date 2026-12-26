@@ -5,12 +5,15 @@
  *                    to its port 80 is open and an HTTP request is answered; tries until then.
  * Every check runs in its own process, so that one that hangs or crashes is reported as that.
  */
+#include "uvm.h"
+
 #include <arpa/inet.h>
 #include <dlfcn.h>
 #include <errno.h>
 #include <ifaddrs.h>
 #include <net/if.h>
 #include <netdb.h>
+#include <poll.h>
 #include <pthread.h>
 #include <signal.h>
 #include <stdint.h>
@@ -28,9 +31,13 @@
 
 static double now(void)
 {
+#if UVM_OLD
+    return (double)uptime_ns() / 1e6;
+#else
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (double)ts.tv_sec * 1e3 + (double)ts.tv_nsec / 1e6;
+#endif
 }
 
 static void in_child(const char *what, void (*fn)(const char *), const char *arg)
@@ -110,6 +117,63 @@ static void check_res_query(const char *name)
     double t = now();
     int n = query(name, 1, 1, answer, sizeof answer);
     printf("%-22s %s: %.2f ms, %d bytes\n", "res_query", name, now() - t, n);
+}
+
+/* One question to the first server in /etc/resolv.conf, over a socket that is left as it is, bound or connected. */
+static void check_udp(const char *name)
+{
+    static const char *const kinds[] = { "plain", "bound", "connected", "as libresolv does" };
+    static const unsigned char head[12] = { 0x12, 0x34, 1, 0, 0, 1 };
+    struct sockaddr_in to = { .sin_family = AF_INET, .sin_port = htons(53) }, any = { .sin_family = AF_INET };
+    char line[256], server[64] = "";
+    FILE *f = fopen("/etc/resolv.conf", "r");
+    while (f && !server[0] && fgets(line, sizeof line, f))
+        sscanf(line, "nameserver %63s", server);
+    if (f)
+        fclose(f);
+    if (inet_pton(AF_INET, server, &to.sin_addr) != 1)
+        return;
+#ifdef __APPLE__
+    to.sin_len = any.sin_len = sizeof to;
+#endif
+    for (int i = 0; i < 4; i++) {
+        unsigned char m[1024];
+        size_t n = sizeof head;
+        memcpy(m, head, n);
+        for (const char *p = name; *p; p += strcspn(p, "."), p += *p == '.') {
+            size_t l = strcspn(p, ".");
+            if (n + l + 6 > sizeof m)
+                return;
+            m[n++] = (unsigned char)l;
+            memcpy(m + n, p, l);
+            n += l;
+        }
+        memcpy(m + n, "\0\0\1\0\1", 5);
+        n += 5;
+        int s = socket(AF_INET, SOCK_DGRAM, 0), bad = 0, on = 1;
+        socklen_t len = sizeof any;
+        struct pollfd wait = { .fd = s, .events = POLLIN };
+        if (i == 3) {
+            any.sin_port = htons((uint16_t)(49152 + getpid() * 7 % 16000));
+#ifdef __APPLE__
+            setsockopt(s, IPPROTO_IP, IP_RECVIF, &on, sizeof on);
+#endif
+        }
+        if (i & 1)
+            bad = bind(s, (struct sockaddr *)&any, sizeof any);
+        if (i & 2)
+            bad |= connect(s, (struct sockaddr *)&to, sizeof to);
+        (void)on;
+        double t = now();
+        errno = 0;
+        ssize_t sent = bad ? -1 : i >= 2 ? send(s, m, n, 0) : sendto(s, m, n, 0, (struct sockaddr *)&to, sizeof to);
+        int err = errno, ready = sent < 0 ? 0 : poll(&wait, 1, 2000);
+        ssize_t got = recv(s, m, sizeof m, MSG_DONTWAIT);
+        getsockname(s, (struct sockaddr *)&any, &len);
+        printf("udp %-18s %s: %.2f ms from port %d, sent %ld (%s), poll %d, got %ld\n", kinds[i], name, now() - t, ntohs(any.sin_port), (long)sent, strerror(err), ready, (long)got);
+        any.sin_port = 0;
+        close(s);
+    }
 }
 
 static void *resolve_one(void *arg)
@@ -231,6 +295,7 @@ int main(int argc, char **argv)
         in_child("getaddrinfo", check_getaddrinfo, argv[i]);
         in_child("gethostbyname", check_gethostbyname, argv[i]);
         in_child("res_query", check_res_query, argv[i]);
+        in_child("udp", check_udp, argv[i]);
         if (parallel)
             in_child("parallel", check_parallel, argv[i]);
     }

@@ -49,7 +49,7 @@ enum HostTool {
         guard p.terminationStatus == 0 else {
             let detail = (String(decoding: errData, as: UTF8.self) + text).split(separator: "\n").suffix(5).joined(separator: "\n")
             let sudoHint = sudo && detail.contains("password") ? " (uvm needs sudo without a password prompt here, or run `sudo -v` first)" : ""
-            throw UVMError("\(URL(fileURLWithPath: argv[0]).lastPathComponent) failed (status \(p.terminationStatus))\(sudoHint): \(detail.isEmpty ? text.suffix(400).description : detail)")
+            throw UVMError("\(URL(fileURLWithPath: argv[0]).lastPathComponent) \(argv.dropFirst().joined(separator: " ").suffix(300)) failed (status \(p.terminationStatus))\(sudoHint): \(detail.isEmpty ? text.suffix(400).description : detail)")
         }
         return text
     }
@@ -103,14 +103,20 @@ enum RecoveryBase {
         return vmmTree() == nil ? BaseImage.apfsOpenCore : BaseImage.hfsKCBoot
     }
 
-    static let directFlags = ["WARMLIST": "0"]
+    static let directFlags = ["WARMLIST": "0", "CACHE_HASHES": "code"]
 
     /// SHA-256 of what turns Apple's file into a direct-boot base: mkbase.sh and what it runs.
-    static func directRecipe() throws -> String {
+    static func directFlags(secure: Bool) -> [String: String] {
+        secure ? directFlags.merging(["SECURE": "1"], uniquingKeysWith: { a, _ in a }) : directFlags
+    }
+
+    static func directRecipe(secure: Bool = false) throws -> String {
         guard let tree = vmmTree() else { throw UVMError.notFound("uvm's base tools (vmm/ci/mkbase.sh); reinstall macos-uvm or set UVM_VMM_TREE") }
-        var parts = ["layout=\(BaseImage.hfsKCBoot)"] + directFlags.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
+        var parts = ["layout=\(BaseImage.hfsKCBoot)"] + directFlags(secure: secure).sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
         let fm = FileManager.default
-        for top in ["ci/mkbase.sh", "ci/get-basesystem.sh", "recovery/volumes.py", "hostbase", "guest"] {
+        let fromRecovery = ["volumes.py", "com.github.uvm.agent.plist", "com.github.uvm.net.plist", "com.github.uvm.dns.plist",
+                            "datavolume.sh", "rc.cdrom.sh"].map { "recovery/" + $0 }
+        for top in ["ci/mkbase.sh", "ci/get-basesystem.sh"] + fromRecovery + ["hostbase", "guest"] {
             let url = tree.appendingPathComponent(top)
             var isDir: ObjCBool = false
             guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
@@ -133,6 +139,8 @@ enum RecoveryBase {
         let names = try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { !$0.hasPrefix(".") }.sorted()
         var parts = flags.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
         for name in names {
+            var isDir: ObjCBool = false
+            if FileManager.default.fileExists(atPath: dir.appendingPathComponent(name).path, isDirectory: &isDir), isDir.boolValue { continue }
             let data = try Data(contentsOf: dir.appendingPathComponent(name))
             parts.append(name + ":" + Digest.sha256(data))
         }
@@ -146,11 +154,14 @@ enum RecoveryBase {
     /// Returns the base (with this Mac's file's hash) and the folder of what was made from it: disk.img, and for the
     /// direct boot boot.kc, boot-uuid, image.json and sources.sha256.
     /// `want` pins the exact file; `version` asks for a macOS major version when nothing is pinned.
-    static func prepare(store: Store, want: BaseImage?, version: String?, log: (String) -> Void) async throws -> (BaseImage, URL) {
+    /// `secure` (or want.secure) makes the direct-boot base for the stock kernel's security checks.
+    static func prepare(store: Store, want: BaseImage?, version: String?, secure: Bool = false,
+                        log: (String) -> Void) async throws -> (BaseImage, URL) {
         #if os(macOS)
         let layout = want?.layout ?? (want == nil ? defaultLayout() : BaseImage.apfsOpenCore)
         let direct = layout == BaseImage.hfsKCBoot
-        let recipeHash = try (direct ? directRecipe() : recipe())
+        let secure = direct && (want?.secure ?? secure)
+        let recipeHash = try (direct ? directRecipe(secure: secure) : recipe())
         let root = store.paths.cache.appendingPathComponent(direct ? "bases" : "recovery", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         if let want, let ready = cached(root: root, sha: want.sha256, recipe: recipeHash) {
@@ -169,7 +180,7 @@ enum RecoveryBase {
         }
         let (osVersion, osBuild) = (try? systemVersion(of: dmg)) ?? (nil, nil)
         var base = BaseImage(sha256: sha, size: size, osVersion: osVersion, osBuild: osBuild,
-                             boardID: want?.boardID, recipe: recipeHash, layout: layout)
+                             boardID: want?.boardID, recipe: recipeHash, layout: layout, secure: secure ? true : nil)
         if base.boardID == nil, let v = osVersion, let major = v.split(separator: ".").first {
             base.boardID = AppleRecovery.boardIDs(forMajor: String(major)).first
         }
@@ -183,8 +194,9 @@ enum RecoveryBase {
         var outputs = ["disk.img"]
         if direct {
             let tree = try writableTree(store: store, recipe: recipeHash)
-            try HostTool.run(["/bin/bash", tree.appendingPathComponent("ci/mkbase.sh").path, work.path], environment: directFlags)
-            outputs += ["boot.kc", "boot-uuid", "image.json", "sources.sha256"]
+            try HostTool.run(["/bin/bash", tree.appendingPathComponent("ci/mkbase.sh").path, work.path],
+                             environment: directFlags(secure: secure).merging(prebuiltFlags(installed: vmmTree()), uniquingKeysWith: { a, _ in a }))
+            outputs += ["boot.kc", "boot-uuid", "image.json", "sources.sha256"] + (secure ? ["secure-base"] : [])
             base.files = try PushPolicy.contentHash(sourcesList: work.appendingPathComponent("sources.sha256"))
             base.changed = try changedFiles(imageJSON: work.appendingPathComponent("image.json"))
             if let info = try? JSONSerialization.jsonObject(with: Data(contentsOf: work.appendingPathComponent("image.json"))) as? [String: Any] {
@@ -208,6 +220,15 @@ enum RecoveryBase {
         #else
         throw UVMError.usage("recovery-based images run on Intel Macs")
         #endif
+    }
+
+    /// An installed tree comes with its programs built, and apfs-volumes beside it in place of volumes.py,
+    /// so that making a base needs neither make nor python3 (both are only stubs without the command line tools).
+    static func prebuiltFlags(installed tree: URL?) -> [String: String] {
+        guard let tree else { return [:] }
+        let volumes = tree.deletingLastPathComponent().appendingPathComponent("apfs-volumes")
+        guard access(volumes.path, X_OK) == 0 else { return [:] }
+        return ["PREBUILT": "1", "VOLUMES": volumes.path]
     }
 
     /// mkbase.sh builds the guest programs beside itself; an installed tree is root's, so it runs from this user's copy.
@@ -237,19 +258,30 @@ enum RecoveryBase {
     static func materialize(store: Store, bundle: VMBundle, quiet: Bool) async throws {
         let config = try bundle.config()
         guard let want = config.base, !bundle.hasDisk else { return }
-        guard want.kind == BaseImage.appleRecovery else { throw UVMError.usage("unknown image base \(want.kind)") }
-        let (_, dir) = try await prepare(store: store, want: want, version: want.osVersion) { if !quiet { Console.info($0) } }
+        let log: (String) -> Void = { if !quiet { Console.info($0) } }
+        let made: BaseImage
+        let dir: URL
+        switch want.kind {
+        case BaseImage.appleRecovery: (made, dir) = try await prepare(store: store, want: want, version: want.osVersion, log: log)
+        case BaseImage.hostFiles: (made, dir) = try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log)
+        default: throw UVMError.usage("unknown image base \(want.kind)")
+        }
         try install(base: dir, into: bundle)
+        if let services = config.services, !services.isEmpty {
+            try ServiceLayers.validate(names: services)
+            try ServiceLayerMaker.ensure(base: made, baseDisk: dir.appendingPathComponent("disk.img"), names: services) { if !quiet { Console.info($0) } }
+        }
     }
 
     /// Clones a prepared base into a bundle: disk.img, and boot/ for the direct boot.
     static func install(base dir: URL, into bundle: VMBundle) throws {
         let fm = FileManager.default
-        try fm.copyItem(at: dir.appendingPathComponent("disk.img"), to: bundle.diskURL)
+        let map = dir.appendingPathComponent("disk.map")
+        try fm.copyItem(at: fm.fileExists(atPath: map.path) ? map : dir.appendingPathComponent("disk.img"), to: bundle.diskURL)
         guard fm.fileExists(atPath: dir.appendingPathComponent("boot.kc").path) else { return }
         try? fm.removeItem(at: bundle.bootDirectory)
         try fm.createDirectory(at: bundle.bootDirectory, withIntermediateDirectories: true)
-        for name in ["boot.kc", "boot-uuid", "image.json", "sources.sha256"] where fm.fileExists(atPath: dir.appendingPathComponent(name).path) {
+        for name in ["boot.kc", "boot-uuid", "image.json", "sources.sha256", "secure-base"] where fm.fileExists(atPath: dir.appendingPathComponent(name).path) {
             try fm.copyItem(at: dir.appendingPathComponent(name), to: bundle.bootDirectory.appendingPathComponent(name))
         }
     }

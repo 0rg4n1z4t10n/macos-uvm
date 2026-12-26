@@ -1,1 +1,1 @@
-first=096  setup=""  # why the Mac slows, nbuf and CFG_MEM in turns
+first=131  setup=""  # macOS 15: after the merges (folders, host files, agent, two parts, versions); host base live start; reads side by side, cold and warm

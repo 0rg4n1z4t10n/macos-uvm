@@ -37,6 +37,10 @@ class Volume:
         assert self.v[1024:1026] == b"H+" and self.v[1024:1536] == self.v[-1024:-512]
         self.block, self.total = struct.unpack_from(">2I", self.v, 1024 + 40)
         assert self.block * self.total == len(self.v)
+        self.free, self.next = struct.unpack_from(">2I", self.v, 1024 + 48)
+        bits = "".join("{:08b}".format(b) for b in self.fork(1024 + 112))
+        assert "1" not in bits[self.total:] and bits[:self.total].count("0") == self.free
+        assert not self.free or bits[self.next:self.next + self.free] == "0" * self.free
         self.cat = self.fork(1024 + 272)
         depth, self.root, records, first, last, self.size = struct.unpack_from(">H4IH", self.cat, 14)
         self.leaves = {}
@@ -135,6 +139,94 @@ def cache(rnd, pages=700, lookup=False):
     return bytes(data) + blob
 
 
+FIXED = "5d957b87d85b2317c1012767d093342d16c5689b27109d1d950f79645f1a0fd2"
+
+
+def same_system(hostfs):
+    """Two Macs with one macOS: other times and folders, names made in another order, and another version of what we add to it."""
+    work = tempfile.mkdtemp()
+
+    def system(mac, spec="", change=None, names=range(400)):
+        top = os.path.join(work, mac)
+        os.makedirs(top + "/usr/lib")
+        for i in names:
+            with open("%s/usr/lib/%s%d" % (top, "Ab_z"[i % 4], i), "w") as f:
+                f.write("x" * i)
+        os.symlink("lib/A0", top + "/usr/link")
+        if change:
+            change(top)
+        for i, (folder, _, files) in enumerate(os.walk(top)):
+            for j, name in enumerate(files + ["."]):
+                os.utime(os.path.join(folder, name), (len(mac) * 1000 + i * j, len(mac) * 5000 + i + j), follow_symlinks=False)
+        with open(work + "/spec", "w") as f:
+            f.write("volume\tuvm\ntree\t%s\t/\nsystem\n%s" % (top, spec))
+        return json.loads(subprocess.check_output([hostfs, "map", work + "/spec", work + "/map"]))["system"]
+
+    def longer(top):
+        with open(top + "/usr/lib/A0", "w") as f:
+            f.write("changed")
+
+    def target(top):
+        os.remove(top + "/usr/link")
+        os.symlink("lib/A4", top + "/usr/link")
+
+    one = system("one")
+    assert one == system("other", "room\t32\ndrop\t/usr/lib/A4\ndir\t/more\nours\nlink\t/usr/lib/b1\tA0\n", names=reversed(range(400)))
+    changes = [longer, target, lambda top: os.chmod(top + "/usr/lib/A0", 0o755), lambda top: os.rename(top + "/usr/lib/A0", top + "/usr/lib/A"),
+               lambda top: os.remove(top + "/usr/lib/A0"), lambda top: os.mkdir(top + "/usr/lib/new")]
+    got = {system("changed%d" % i, change=c) for i, c in enumerate(changes)}
+    assert len(got | {one}) == len(changes) + 1, got
+    top = work + "/fixed"
+    os.makedirs(top + "/bin/B")
+    for name, data in (("bin/tool", b"12345"), ("bin/B/a", b""), ("z", b"zz")):
+        with open(os.path.join(top, name), "wb") as f:
+            f.write(data)
+        os.chmod(os.path.join(top, name), 0o644)
+    os.symlink("tool", top + "/bin/link")
+    for name in ("", "bin", "bin/B"):
+        os.chmod(os.path.join(top, name), 0o755)
+    with open(work + "/spec", "w") as f:
+        f.write("owner\troot\ntree\t%s\t/\nsystem\n" % top)
+    fixed = json.loads(subprocess.check_output([hostfs, "map", work + "/spec", work + "/map"]))["system"]
+    assert fixed == FIXED, "hostfs makes \"system\" another way: images that a released uvm built from: host would be refused (%s)" % fixed
+    print("hostfs: the same system on two Macs has one hash, whatever its times, and %d changed ones have others" % len(changes))
+    shutil.rmtree(work)
+
+
+def fsck(path, volume):
+    with open(path, "wb") as f:
+        f.write(volume)
+    if not shutil.which("fsck.hfsplus"):
+        return False
+    # With -n Debian's 540.1.linux3-6 calls every volume with a journal corrupt, its own new ones too, so those are repaired: nothing may change.
+    journal = volume[1024 + 6] & 0x20
+    check = subprocess.run(["fsck.hfsplus", "-y" if journal else "-n", "-f", "-d", path], capture_output=True, text=True)
+    assert check.returncode == 0 and "appears to be OK" in check.stdout, check.stdout + check.stderr
+    if journal:
+        with open(path, "rb") as f:
+            assert f.read() == volume, check.stdout
+    return True
+
+
+def written(work, volume):
+    """Linux can write to HFS+, too: folders in the top one, and more files than the volume had."""
+    os.mkdir(work + "/mnt")
+    mount = ["sudo", "-n", "mount", "-t", "hfsplus", "-o", "loop", work + "/volume", work + "/mnt"]
+    if sys.platform != "linux" or subprocess.run(mount, capture_output=True).returncode:
+        return ""
+    script = """set -e; export LC_ALL=C; cd "$1"; mkdir -p src/deep usr/local; echo x > src/deep/f; for i in $(seq 9000); do echo $i > "usr/local/file $i"; done
+      dd if=/dev/zero of=src/big bs=1M count=100 status=none; rm usr/bin/tool; cat usr/local/file* | md5sum"""
+    try:
+        said = subprocess.check_output(["sudo", "-n", "sh", "-c", script, "sh", work + "/mnt"], text=True)
+    finally:
+        subprocess.check_call(["sudo", "-n", "umount", work + "/mnt"])
+    want = hashlib.md5(b"".join(b"%d\n" % i for i in sorted(range(1, 9001), key=lambda i: "file %d" % i))).hexdigest()
+    assert said.split()[0] == want, said
+    with open(work + "/volume", "rb") as f:
+        fsck(work + "/after", f.read())
+    return ", written to by Linux"
+
+
 def main(hostfs):
     work = tempfile.mkdtemp()
     src, rnd = os.path.join(work, "src"), random.Random(1)
@@ -161,7 +253,7 @@ def main(hostfs):
     os.chmod(src + "/private", 0o600)
     del expect["/private"]
     with open(work + "/spec", "w") as f:
-        f.write("# comment\nvolume\tTest base\ntree\t%s\t/\nfile\t%s\t/sbin/launchd\t755\nlink\t/etc\tprivate/etc\ndir\t/dev\t555\n"
+        f.write("# comment\nvolume\tTest base\nroom\t5\ntree\t%s\t/\nfile\t%s\t/sbin/launchd\t755\nlink\t/etc\tprivate/etc\ndir\t/dev\t555\n"
                 "file\t%s\t/USR/bin/[\ndrop\t/usr/bin/page\ndrop\t/nothing/here\n" % (src, src + "/usr/bin/tool", src + "/usr/bin/tool"))
     expect.update({"/sbin": None, "/sbin/launchd": expect["/usr/bin/tool"], "/etc": b"private/etc", "/dev": None,
                    "/usr/bin/[": expect["/usr/bin/tool"]})
@@ -199,10 +291,13 @@ def main(hostfs):
     assert said[0] == said[1], said
     assert said[0]["leftOut"]["private"] == 1
     assert said[0]["changed"] == ([] if os.environ.get("LIBNETWORK") == "1" else ["libnetwork"])
-    subprocess.check_call([hostfs, "copy", work + "/map", work + "/copy"])
+    subprocess.check_call([hostfs, "copy", work + "/map", work + "/copy", work + "/sums"])
+    listed = sorted({l.split("\t", 1)[1] for l in subprocess.check_output([hostfs, "list", work + "/map"], text=True).splitlines()})
+    assert open(work + "/sums").read() == "".join("%s  %s\n" % (hashlib.sha256(open(f, "rb").read()).hexdigest(), f) for f in listed)
     disk = open(work + "/image", "rb").read()
     assert disk == flat(work + "/map") == open(work + "/copy", "rb").read()
     volume = Volume(disk)
+    assert volume.free == 5 * 256
     got = {path: (mode, data) for path, mode, data in volume.tree()}
     wrong = [k for k in set(got) | set(expect) if k not in got or k not in expect or got[k][1] != expect[k]]
     assert not wrong, wrong
@@ -210,13 +305,43 @@ def main(hostfs):
     assert got["/dev"][0] == stat.S_IFDIR | 0o555 and stat.S_ISLNK(got["/usr/link"][0])
     make("/usr/bin/tool", b"changed")
     assert subprocess.run([hostfs, "copy", work + "/map", work + "/late"], stderr=subprocess.DEVNULL).returncode
-    if shutil.which("fsck.hfsplus"):
-        with open(work + "/volume", "wb") as f:
-            f.write(volume.v)
-        check = subprocess.run(["fsck.hfsplus", "-n", "-f", "-d", work + "/volume"], capture_output=True, text=True)
-        assert check.returncode == 0 and "appears to be OK" in check.stdout, check.stdout + check.stderr
-    print("hostfs: %d files, folders and links as expected%s" % (len(got), ", fsck_hfs agrees" if shutil.which("fsck.hfsplus") else ""))
+    agrees = fsck(work + "/volume", volume.v)
+    print("hostfs: %d files, folders and links as expected%s" % (len(got), ", fsck_hfs agrees" if agrees else ""))
+    make("/usr/bin/tool", expect["/sbin/launchd"], 0o4755)
+    with open(work + "/spec", "a") as f:
+        f.write("room\t300\n")
+    subprocess.check_call([hostfs, "map", work + "/spec", work + "/map"], stdout=subprocess.DEVNULL)
+    subprocess.check_call([hostfs, "image", work + "/spec", work + "/image"], stdout=subprocess.DEVNULL)
+    assert open(work + "/image", "rb").read() == flat(work + "/map") and os.stat(work + "/image").st_blocks * 512 < 100 << 20
+    roomy = Volume(open(work + "/image", "rb").read())
+    assert {path: (mode, data) for path, mode, data in roomy.tree()} == got
+    assert struct.unpack_from(">I", roomy.v, 1024 + 48)[0] == 300 * 256
+    fsck(work + "/volume", roomy.v)
+    print("hostfs: with free space" + written(work, roomy))
+    with open(work + "/spec", "a") as f:
+        f.write("journal\n")
+    subprocess.check_call([hostfs, "map", work + "/spec", work + "/map"], stdout=subprocess.DEVNULL)
+    subprocess.check_call([hostfs, "image", work + "/spec", work + "/image"], stdout=subprocess.DEVNULL)
+    assert open(work + "/image", "rb").read() == flat(work + "/map")
+    journaled = Volume(open(work + "/image", "rb").read())
+    found = {path: (mode, data) for path, mode, data in journaled.tree()}
+    info, journal = found.pop("/.journal_info_block")[1], found.pop("/.journal")[1]
+    assert found == got and len(info) == 4096 and len(journal) == 8 << 20
+    attributes, version, block = struct.unpack_from(">I4sI", journaled.v, 1024 + 4)
+    flags, at, size = struct.unpack_from(">I32xQQ", journaled.v, block * 4096)
+    assert attributes & 1 << 13 and version == b"HFSJ" and flags == 1 and size == len(journal)
+    assert journaled.v[at:at + size] == journal and journaled.v[block * 4096:][:4096] == info
+    magic, endian, start, end, size, _, checksum, sector, _ = struct.unpack_from("<IIQQQIIII", journal)
+    total = 0
+    for c in journal[:36] + bytes(4) + journal[40:44]:
+        total = (total << 8 ^ (total + c)) & 0xffffffff
+    assert (magic, endian, start, end, size, sector) == (0x4a4e4c78, 0x12345678, 512, 512, len(journal), 512) and checksum == total ^ 0xffffffff
+    assert not any(journal[512:])
+    fsck(work + "/volume", journaled.v)
+    print("hostfs: with a journal")
     shutil.rmtree(work)
 
 
-main(os.path.abspath(sys.argv[1]))
+if __name__ == "__main__":
+    same_system(os.path.abspath(sys.argv[1]))
+    main(os.path.abspath(sys.argv[1]))

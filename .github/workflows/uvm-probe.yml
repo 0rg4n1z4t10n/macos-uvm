@@ -1,0 +1,40 @@
+name: uvm runner probe
+
+# The job a runner VM of runner/recovery takes: started by live/024.sh with the label of that VM's
+# one-time registration (a push only makes GitHub know the workflow, for dispatches). Checkout, a Node action, a downloaded Developer ID signed program, bash steps.
+on:
+  push:
+    branches: [claude/project-thread-b2nk1c]
+    paths: [.github/workflows/uvm-probe.yml]
+  workflow_dispatch:
+    inputs:
+      label:
+        description: The label of the one-time runner
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, "${{ inputs.label }}"]
+    timeout-minutes: 15
+    steps:
+      - run: |
+          echo "started $(date -u +%T) on $(hostname): $(uname -rm), macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion))"
+          echo "boot arguments: $(sysctl -n kern.bootargs)"; echo "process 1: $(ps -o comm= -p 1)"; echo "runner: $RUNNER_NAME"
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: runner/recovery
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node -e 'console.log("downloaded node", process.version)'
+      - uses: actions/github-script@v7
+        with:
+          script: console.log("API reached:", (await github.rest.meta.root()).status)
+      - run: |
+          ls runner/recovery | head -5
+          sha256sum runner/recovery/layer.sh
+          echo "finished $(date -u +%T)"

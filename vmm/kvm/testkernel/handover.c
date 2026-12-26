@@ -317,6 +317,42 @@ CHECK(01, handover_ramdisk, "handover-ramdisk")
 	return OK;
 }
 
+static uint64_t number(const uint8_t *p, unsigned bytes)
+{
+	uint64_t n = 0;
+	memcpy(&n, p, bytes);
+	return n;
+}
+
+/* The memory array (type 16), its devices (17) and where they are mapped (19) agree with each other and with the memory there is. */
+static int memory_told(const uint8_t *entry)
+{
+	const uint8_t *t = (void *)number(entry + 24, 4), *end = t + number(entry + 22, 2);
+	uint64_t memory = args()->physical_memory_size, array = ~0ull, all = 0, devices = 0, mapped = 0;
+	unsigned count = 0;
+	while (t < end) {
+		uint16_t belongs = 0;
+		if (t[0] == 16)
+			array = number(t + 2, 2), all = number(t + 15, 8);
+		if (t[0] == 17) {
+			uint64_t size = number(t + 12, 2);
+			belongs = (uint16_t)number(t + 4, 2), devices += (size == 0x7fff ? number(t + 28, 4) : size) << 20;
+		}
+		if (t[0] == 19) {
+			uint64_t first = number(t + 15, 8), last = number(t + 23, 8);
+			belongs = (uint16_t)number(t + 12, 2), mapped += last + 1 - first;
+			REQUIRE(!(first & (PAGE - 1)) && !((last + 1) & (PAGE - 1)) && last > first, "memory from %lx to %lx", first, last);
+		}
+		REQUIRE((t[0] != 17 && t[0] != 19) || belongs == array, "type %u belongs to %x, the memory array is %lx", t[0], belongs, array);
+		for (t += t[1]; t[0] || t[1]; t++)
+			;
+		t += 2, count++;
+	}
+	REQUIRE(t == end && count == number(entry + 28, 2), "%u tables, %lu promised", count, number(entry + 28, 2));
+	REQUIRE(all == memory && devices == memory && mapped == memory, "of %lu bytes, the array has %lu, devices %lu, mapped %lu", memory, all, devices, mapped);
+	return OK;
+}
+
 CHECK(01, handover_tables, "handover-efi-tables")
 {
 	DIRECT_BOOT_ONLY;
@@ -328,16 +364,17 @@ CHECK(01, handover_tables, "handover-efi-tables")
 	REQUIRE(vendor[0] == 'u' && vendor[1] == 'v' && vendor[2] == 'm' && !vendor[3], "bad vendor");
 	const struct configuration *c = (void *)st->table;
 	unsigned acpi = 0, smbios = 0;
+	const uint8_t *smbios_table = 0;
 	for (uint64_t i = 0; i < st->tables; i++) {
 		const uint8_t *t = (void *)c[i].table;
 		REQUIRE(range_of(c[i].table) && range_of(c[i].table)->type == 0, "table %lu at %lx, in memory marked free", i, c[i].table);
 		if (c[i].guid[0] == 0x8868e871)
 			acpi += !memcmp(t, "RSD PTR ", 8) && !sum(t, 20) && t[15] >= 2 && !sum(t, 36);
 		if (c[i].guid[0] == 0xeb9d2d31)
-			smbios += !memcmp(t, "_SM_", 4) && !sum(t, t[5]) && !memcmp(t + 16, "_DMI_", 5) && !sum(t + 16, 15);
+			smbios += !memcmp(t, "_SM_", 4) && !sum(t, t[5]) && !memcmp(t + 16, "_DMI_", 5) && !sum(t + 16, 15), smbios_table = t;
 	}
 	REQUIRE(acpi == 1 && smbios == 1, "%u good ACPI and %u good SMBIOS tables of %lu", acpi, smbios, st->tables);
-	return OK;
+	return memory_told(smbios_table);
 }
 
 /* An empty settings store: Apple's kernel publishes its options from it, and waits for them. */

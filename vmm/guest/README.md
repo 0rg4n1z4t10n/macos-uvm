@@ -8,7 +8,7 @@ services. `uvm-pid1` uses nothing, see "Libraries at the start of a program".
 | Part | What it does | Why the base can't do without it |
 |---|---|---|
 | process 1 (`pid1.c`, and its child `init.c`; on Apple silicon `init.c` alone) | RAM volumes for Data and /Volumes, starts and restarts the services below, reaps orphans, halts | the kernel panics without a process 1; the system volume is read-only |
-| `agent` | runs commands for the host over vsock: separate stdin, stdout and stderr, terminals with resize, signals, exit codes, files in and out | the only way in |
+| `agent` | runs commands for the host over vsock: separate stdin, stdout and stderr, terminals with resize, signals, exit codes, files in and out; passes connections on to TCP ports of the guest (`connect`, for `uvm-vmm-core -p`) | the only way in |
 | `net` | has the kernel name the network card (configd's job otherwise), DHCP, default route, resolv.conf | macOS doesn't create en0 by itself |
 | `dns` | answers name lookups on mDNSResponder's socket, from /etc/hosts and the DHCP server's DNS | libSystem's getaddrinfo asks only that socket |
 | `disks` | mounts extra disks (layers) under /Volumes by name, then ends | diskarbitrationd does it 105 s after the shell |
@@ -16,13 +16,22 @@ services. `uvm-pid1` uses nothing, see "Libraries at the start of a program".
 No service of Apple's is in the base. Everything else (launchd, configd, mDNSResponder,
 diskarbitrationd, trustd, amfid, ...) is for layers that need it, see below.
 
+## A folder anywhere, and a writable system disk
+
+`/usr/local/uvm/uvm-init writable FOLDER...` makes each folder if it isn't there, so that files can be made in it: `/src` to mount a
+shared folder on, or `/usr/local` for Homebrew. The system disk starts read-only. The first folder that needs it has it mounted
+writable, and it stays so until the VM ends. A start that doesn't need this pays nothing. `hostfs` leaves 6 GB free on the disk
+(`free` in `base-spec.sh`), and the VM's changes are in a file of its own (`writes=` in `../hv/README.md`). On a disk that can't be
+written to, like a layer that is shared, a volume in memory goes over the nearest folder; what was there still shows, but folders
+below stay read-only.
+
 ## Without launchd, and launchd on demand
 
 Tried in one VM with none of Apple's services, then again after the hand-over (live scripts 135, 140):
 
 | Works without | Needs launchd's jobs |
 |---|---|
-| sh, perl, tar, curl over https, name lookups | programs signed by a developer (GitHub's own `node`): killed, `amfid` checks them |
+| sh, perl, tar, curl over https, name lookups; GitHub's `node` and its runner program, Apple's `git` (live 208, 209) | programs signed by a developer (GitHub's own `node`), but only with `UVM_VMM_SECURE=1`: `amfid` checks them |
 | ad hoc signed programs, such as `node` after `codesign -f -s -` | `codesign -v`, `security`: `trustd`, `securityd` |
 | `launchctl`, `scutil`: start, but have nothing to ask | `defaults`: `cfprefsd` |
 | `mktemp`, but in /var/tmp: no per-user folders | `hdiutil`, `diskutil`: `diskarbitrationd` and others |
@@ -35,13 +44,31 @@ connection is refused. A new one is needed because only programs it starts find 
 image has jobs for them (`JOB="agent net dns"`; each job waits for the old process to end,
 `uvm-init follow`); otherwise they stop, for configd and mDNSResponder.
 
-The boot argument `amfi_allow_any_signature=1` lets developers' programs run without `amfid`. It
-loosens the guest's signature checks, so a program could run there and fail on a normal Mac.
+With the code signing driver on (`UVM_VMM_SECURE=1`), a developer's program, such as GitHub's own `node`, needs launchd with three jobs: `amfid` (its plist is
+`com.apple.MobileFileIntegrity`), `trustd` and `dirhelper` (`KEEP='MobileFileIntegrity|trustd|dirhelper'` for `recovery/jobs.sh`). Without `dirhelper`,
+`trustd` finds no folder for its files, ends itself after 0.1 s and is started again every 10 s, and the program waits (live 198). With the three, the first
+start of `node --version` took 3.7 s on a GitHub Mac and later ones 0.06 s; the three and trustd's helper use 30 MB (live 199).
 
-Boot arguments: `uvm.net=0`, `uvm.disks=0`, `uvm.shell=1` (serial shell), `uvm.hostname=NAME`,
-`uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`, `uvm.layers=N`. Marks in
+Boot arguments: `uvm.net=0` (`lo0` still works), `uvm.disks=0`, `uvm.shell=1` (serial shell), `uvm.hostname=NAME`,
+`uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`, `uvm.layers=N`, `uvm.launchd=1` (launchd takes
+over as soon as our services run; on Apple silicon process 1 takes no signals). Marks in
 nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in
 `/var/run/uvm-disks.txt`.
+
+## Checks that are off for speed
+
+| Off | What it no longer protects | Who needs it on | On again |
+|---|---|---|---|
+| macOS's code signing driver (`amfi_get_out_of_my_way=1`, added to the guest's boot arguments by the VMM, `kcboot.c`) | A program runs whoever signed it, also with entitlements it has no right to | tests of signing, entitlements, provisioning or library validation; anything that has to fail as it would on a normal Mac | `UVM_VMM_AMFI=1` |
+| The kernel's check that one signature covers the whole library cache, until the agent first calls | A changed page of our own image's library file, during the start only: it's back before the first command | nobody we know of | `UVM_VMM_CACHE_LATER=0`, with an image made with `CACHE_HASHES=code` |
+| The end of a program with `CS_KILL` or `CS_HARD` when it uses code of the library cache that has no hash (yet) | Code of the cache that our signature has no hash for, which there is only until the second part arrives. A page that differs from its hash still ends the program | nobody we know of | `UVM_VMM_KILL_UNSIGNED=1`; commands then wait for the second part |
+
+`UVM_VMM_SECURE=1` in the VMM's environment brings back all that a job can notice, for the VM as a whole. The check of each
+page against its signature stays on by default (`cs_enforcement_disable=1` saved nothing): a changed program that was signed
+with `codesign -o kill` is killed either way (live 209).
+
+Checking a signature (`codesign -v`, `security`, notarisation) is done by programs and services, not by the driver: it needs launchd
+with `trustd`, `securityd` and what they ask for, with or without `UVM_VMM_SECURE=1`.
 
 ## Layers
 
@@ -89,12 +116,17 @@ The first program with libraries also has the kernel read the library cache's si
 that a new program such as `true` takes about 25 ms.
 
 Reading it means a first use of memory twice for each page of it, for the file and for the kernel's copy, so it has hashes for the code
-only, 2.9 MB (`CACHE_HASHES=all` gives the whole file hashes, 4.3 MB). An image made with
-`CACHE_HASHES=later` (`hostbase/hostfs.c`) shows dyld a signature of one page and keeps the full one behind it, which `uvm-pid1`
-hands to the kernel beside `uvm-init`'s start. Such an image
-needs the boot argument `cs_enforcement_disable=1`: the kernel otherwise wants one signature to cover the whole cache.
-Until the full one is there, the kernel would kill a program with `CS_ENFORCEMENT` that uses a page without a hash, so the agent holds
-commands, and `uvm-init` launchd, until `/var/run/uvm-signed` says so; if it never does, commands fail. `build/signed`
+only, 2.9 MB (`CACHE_HASHES=all` gives the whole file hashes, 4.3 MB). `hostbase.sh` also has
+`hostfs` show dyld a signature of one page and keep the full one behind it (`CACHE_HASHES=later`), which `uvm-pid1`
+hands to the kernel after the first command, or 2 s after the start. The kernel wants one signature to cover the whole cache when the first program
+maps it, so the VMM turns that check off in the loaded kernel and on again when the agent first calls, before any command
+(`kcboot.c`), with `UVM_VMM_CACHE_LATER=1`. `CACHE_HASHES=code`, the default again since 25 Dec, makes an image with one signature, and without `UVM_VMM_CACHE_LATER=1` the kernel's check is left alone.
+Until the full one is there, code pages have no hash. The kernel judges a fault in the cache by the shared region's own map, which always enforces
+signatures, so for every program such a page is a violation, with Apple's code signing driver on or off. A program with `CS_KILL` is killed, one with
+`CS_HARD` doesn't get the page and crashes, and any other only loses its mark as valid. That hit all 23 such programs
+of 33 that a test started as the first command (live 234). So the VMM turns enforcement off for that one map (`pages_before_their_hash()` in `kcboot.c`) and says so with `uvm.hold=0`.
+Without that argument, as with another VMM or a kernel it doesn't know, process 1 hands the full signature over beside the start and the agent holds commands
+until `/var/run/uvm-signed` says that the kernel has it. `uvm-init` starts launchd only then in any case. `build/early` tries it as the first command, `build/signed`
 shows how far the kernel has hashes for a file.
 
 ## Reading ahead
@@ -107,8 +139,8 @@ after the first command has ended (`/var/run/uvm-first-command`), so that it nev
 
 The list fits one build of macOS (`warm/BUILD.txt`). `ci/warmlist.sh BASE LIST` makes it with one start of the image, and
 `ci/mkbase.sh` does so for a build without one. `uvm.warm=N` is a sum of 1 (helpers), 2 (the disk is asked first), 4 (helpers look
-up names), 8 (second part), 16 (only after the first command), 32 (helpers hand the cache's signature to the kernel) and
-64 (2 is done by another process), 128 (the full signature is never handed over) and 256 (only after the first command), both for tests with `uvm.hold=0`, and 512 (two helpers in place of three); 31 is the default.
+up names), 8 (second part), 16 (only after the first command), 32 (helpers hand the cache's signature to the kernel),
+128 (the full signature is never handed over, for tests), 256 (only after the first command) and 512 (two helpers in place of three); 287 is the default.
 
 `uvm-init` starts the agent and the disks first, then the network's program in a thread while it sets up the folders
 (`uvm.beside=0`: one after the other). It starts `agent`, `dns` and `disks` as copies of itself: a new program would cost dyld's start each time
@@ -164,5 +196,8 @@ Host side: `vmm/ci/uvmctl.py` (`exec`, `put`, `get`, `ping`, `wait-ready`, `prox
 `--ready PORT` the agent connects to the host as soon as it runs, so nothing has to poll.
 
 Build: `make` on macOS, `make CROSS=1 build/uvm-init-x86_64` elsewhere (ziglang from PyPI).
+`make old` makes `build/old` for macOS 10.9 to 10.15 (Intel): other clock calls, `fork` for each program, an older message to
+name the network card, no program of its own for the network. `ci/direct-boot.sh` and `hostbase/base-spec.sh recovery` see from the base which one it needs.
+
 Tests on Linux: `test_net.py`, `test_dns.py`, and `make build/agent-linux && ./test_agent.py
 "build/agent-linux agent"`.

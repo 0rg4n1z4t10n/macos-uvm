@@ -24,4 +24,5 @@ struct map_file {
 	uint64_t name;                 /* offset in the names */
 	uint64_t size, mtime, inode;   /* mtime in nanoseconds */
 };
+int hfs_clean(const char *path);
 #endif

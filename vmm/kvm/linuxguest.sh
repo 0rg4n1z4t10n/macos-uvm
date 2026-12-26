@@ -7,6 +7,9 @@
 # -a names the checks to run (comma separated; all by default). -n gives uvm a
 # tap interface, made with sudo if it does not exist (10.0.77.1/24). The kernel
 # comes from fetch-kernel.sh; the initramfs lives in the output folder.
+# UVM_LESS=N divides the data that the host sends in its checks by N, for a slow machine, and
+# -k uvm.patience=SECONDS lets the guest wait longer for the host's side of a check (60 by default).
+# UVM_AGENT is a static vmm/guest/build/agent-linux (built here if not set).
 # UVM_VMM, UVM_VMM_OPTIONS, UVM_QEMU_ACCEL and UVM_QEMU_OPTIONS as in testkernel.sh.
 set -euo pipefail
 
@@ -37,7 +40,7 @@ pids=()
 cleanup() {
 	exec 3>&- || true
 	[ ${#pids[@]} -eq 0 ] || kill "${pids[@]}" 2> /dev/null || true
-	rm -rf "$sockets" "$out/tree" "$out/blk" "$out/ahci" "$out/initrd" "$tool"
+	rm -rf "$sockets" "$out/tree" "$out/blk" "$out/blk.writes" "$out/ahci" "$out/initrd" "$out/agent" "$out/share" "$out/marked" "$tool"
 }
 trap cleanup EXIT
 
@@ -49,9 +52,16 @@ kernel=$root/boot/vmlinuz-$version
 rm -rf "$out/tree"
 mkdir -p "$out/tree"/{bin,mod,proc,sys,dev,tmp}
 cp "$(command -v busybox)" "$tool" "$out/tree/bin/"
+if [ -z "${UVM_AGENT:-}" ]; then
+	mkdir -p "$out/agent"
+	cp "$here"/../guest/{Makefile,*.c,*.h} "$out/agent/"
+	CFLAGS="-Os -static" make -s -C "$out/agent" build/agent-linux > "$out/agent.log" 2>&1 || { cat "$out/agent.log"; exit 1; }
+	UVM_AGENT=$out/agent/build/agent-linux
+fi
+cp "$UVM_AGENT" "$out/tree/bin/agent"
 cp "$here/linuxguest/init" "$here/linuxguest/lib.sh" "$out/tree/"
 chmod +x "$out/tree/init"
-for mod in virtio_pci virtio_blk virtio_net virtio_console sd_mod ahci virtio-rng vmw_vsock_virtio_transport vsock_loopback; do
+for mod in virtio_pci virtio_blk virtio_net virtio_console sd_mod ahci virtio-rng virtiofs vmw_vsock_virtio_transport vsock_loopback; do
 	modprobe -d "$root" -S "$version" --show-depends "$mod"
 done | awk '$1 == "insmod" && !seen[$2]++ { print $2 }' | while read -r ko; do
 	name=$(basename "$ko" .zst)
@@ -60,12 +70,20 @@ done | awk '$1 == "insmod" && !seen[$2]++ { print $2 }' | while read -r ko; do
 done
 (cd "$out/tree" && find . | cpio -o -H newc --quiet | gzip -1) > "$out/initrd"
 
-declare -A sums
+declare -A sums before
 for disk in blk ahci; do
 	head -c 32M /dev/urandom > "$out/$disk"
 	sums[$disk]=$(sha256sum < "$out/$disk" | cut -c1-64)
 	truncate -s 96M "$out/$disk"
+	before[$disk]=$(sha256sum < "$out/$disk")
 done
+# On the way out of the shared folder there is something to find.
+mkdir -p "$out/share/from-host/sub" "$out/marked"
+echo host > "$out/marked/marker"
+ln -sfn "$out/marked" "$out/share/etc-link"
+for i in $(seq 40); do head -c $((i * i * 97)) /dev/urandom > "$out/share/from-host/$i"; done
+cp "$out/share/from-host/40" "$out/share/from-host/sub/a name with spaces"
+tree_sum() { (cd "$1" && find . -type f -exec sha256sum {} + | LC_ALL=C sort | sha256sum | cut -c1-64); }
 input_size=3000
 input=$(head -c 3000 /dev/urandom | base64 -w0 | head -c $input_size)
 port=$((20000 + $$ % 20000))
@@ -88,9 +106,36 @@ qemu)
 	reboot_status=0
 	;;
 uvm)
-	arguments+=" uvm.vsock=1026"
+	arguments+=" uvm.vsock=1026 uvm.ports=1 uvm.share=$(tree_sum "$out/share/from-host")"
 	network=()
-	if [ -n "$tap" ]; then
+	if [ "$tap" = user ]; then
+		# gvproxy as uvm-start runs it for NET=user (vmm/net): no root, no way to the host
+		[ -x "${UVM_GVPROXY:-}" ] || { echo "-n user needs UVM_GVPROXY, built by vmm/net/gvproxy/build.sh" >&2; exit 2; }
+		(umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$sockets/net.token")
+		printf 'stack:\n  nat:\n    192.168.127.254: 192.0.2.1\napi-token-file: %s\n' "$sockets/net.token" > "$sockets/net.yaml"
+		"$UVM_GVPROXY" -config "$sockets/net.yaml" -listen-vfkit "unixgram://$sockets/net.sock" > "$out/gvproxy.log" 2>&1 &
+		pids+=($!)
+		for _ in $(seq 50); do [ -S "$sockets/net.sock" ] && break; sleep 0.1; done
+		hostip=$(python3 -c 'import socket; s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(("192.0.2.1", 1)); print(s.getsockname()[0])')
+		refport=$((port + 1))
+		: > "$out/refused"
+		python3 - "$refport" "$out/refused" <<'PY' &
+import socket, sys, threading
+port, out = int(sys.argv[1]), sys.argv[2]
+def tcp():
+    s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(("0.0.0.0", port)); s.listen(8)
+    while True:
+        c, a = s.accept(); open(out, "a").write("tcp from %s to %s\n" % (a[0], c.getsockname()[0])); c.close()
+def udp():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind(("0.0.0.0", port))
+    while True:
+        d, a = s.recvfrom(100); open(out, "a").write("udp from %s\n" % a[0])
+threading.Thread(target=tcp, daemon=True).start(); udp()
+PY
+		pids+=($!)
+		network=(-s "6,virtio-tap,unixgram=$sockets/net.sock")
+		arguments+=" uvm.usernet=1 uvm.hostip=$hostip uvm.refport=$refport uvm.echoport=$port uvm.netlocal=${UVM_NET_LOCAL:-0}"
+	elif [ -n "$tap" ]; then
 		if ! ip link show "$tap" > /dev/null 2>&1; then
 			as_root=()
 			[ "$(id -u)" -eq 0 ] || as_root=(sudo)
@@ -103,8 +148,10 @@ uvm)
 	fi
 	vmm_command() {
 		run=("$vmm" -A -c "$cpus" -m "${mem}M" -s 0:0,hostbridge -s 31,lpc -l com1,stdio
-			-s "2,virtio-blk,$out/blk" -s "4,ahci-hd,$out/ahci" -s 5,virtio-rnd "${network[@]}"
+			-s "2,virtio-blk,$out/blk,writes=$out/blk.writes" -s "4,ahci-hd,$out/ahci" -s 5,virtio-rnd "${network[@]}"
 			-s "7,virtio-sock,guest_cid=3,path=$sockets" -s "8,virtio-console,hvc=$sockets/hvc"
+			-s "9,virtio-fs,tag=share,path=$out/share" -s "10,virtio-fs,ro,tag=look,path=$out/share"
+			-p 127.0.0.1:0:80 -p 0:81/tcp -p 127.0.0.1:0:82
 			${UVM_VMM_OPTIONS:-} -f "kexec,$kernel,$out/initrd,$1")
 	}
 	reboot_status=2
@@ -133,19 +180,45 @@ from_host() { # check command...: runs once the guest is ready for it, and tells
 	local note name=$1
 	shift
 	wait_for "ready $name"
-	if note=$("$@" 2>&1); then echo "ok $(echo "$note" | paste -sd ' ')" >&3; else echo "failed: $(echo "$note" | paste -sd ' ')" >&3; fi
+	if note=$("$@" 2>&1); then note="ok $note"; else note="failed: $note"; fi
+	echo "$note" | paste -sd ' ' | tee "$out/host-$name.txt" >&3
 }
 into_guest="unix:$sockets/connect!00000003.00000401"
-in_turn() { "$tool" echo "$into_guest" 8000000 4 && "$tool" echo "$into_guest" 1000 40 && "$tool" trips "$into_guest" 1000 && "$tool" calls "$into_guest" 300; }
+less=${UVM_LESS:-1}
+in_turn() {
+	"$tool" echo "$into_guest" $((8000000 / less)) 4 && "$tool" echo "$into_guest" 1000 40 &&
+		"$tool" trips "$into_guest" $((1000 / less)) && "$tool" calls "$into_guest" $((300 / less))
+}
 at_once() {
-	"$tool" calls "$into_guest" 300 &
+	"$tool" calls "$into_guest" $((300 / less)) &
 	local calls=$!
-	"$tool" echo "$into_guest" 8000000 16 && wait $calls
+	"$tool" echo "$into_guest" $((8000000 / less)) 16 && wait $calls
 }
 from_host vsock-from-host in_turn &
 pids+=($!)
 from_host vsock-load at_once &
 pids+=($!)
+published() { # guest's port
+	grep -a -m1 "^uvm-vmm: port .* -> $1" "$log" | sed 's/.* port \([^ ]*\) .*/tcp:\1/' | tr -d '\r'
+}
+if [ "$backend" = uvm ]; then
+	# Made before the guest runs, so it waits for the agent.
+	(
+		wait_for "uvm-vmm: port .* -> 82"
+		"$tool" trips "$(published 80)" 1 > "$sockets/early" 2>&1 || echo failed >> "$sockets/early"
+		from_host ports-early eval 'cat "$sockets/early"; ! grep -q failed "$sockets/early"'
+	) &
+	pids+=($!)
+	(
+		wait_for "uvm-vmm: port .* -> 82"
+		into_guest=$(published 80)
+		from_host ports eval '"$tool" refused "$(published 82)" && "$tool" trips "$(published 81)" 10 && in_turn'
+		from_host ports-load at_once
+	) &
+	pids+=($!)
+	from_host share-changed eval 'echo "from the host" > "$out/share/changed.new" && mv "$out/share/changed.new" "$out/share/changed"' &
+	pids+=($!)
+fi
 (
 	wait_for "ready serial-input"
 	sleep 0.3
@@ -164,9 +237,16 @@ while read -r line; do failures+=("$line"); done < <(grep '^FAIL' "$log" | cut -
 
 while read -r _ disk sum; do
 	file=$([ "$disk" = vda ] && echo blk || echo ahci)
+	if [ -f "$out/$file.writes" ]; then
+		[ "$(sha256sum < "$out/$file")" = "${before[$file]}" ] || failures+=("$file: the image has changed, though writes go to another file")
+		file+=.writes
+	fi
 	on_disk=$(dd if="$out/$file" bs=1M skip=32 count=16 2> /dev/null | sha256sum | cut -c1-64)
 	[ "$on_disk" = "$sum" ] || failures+=("$file: the image does not hold what the guest wrote")
 done < <(grep -o 'checksum [vs]da [0-9a-f]*' "$log")
+if grep -q '^share-sum' "$log"; then
+	[ "$(grep '^share-sum' "$log" | cut -d' ' -f2)" = "$(tree_sum "$out/share/from-guest")" ] || failures+=("the shared folder does not hold what the guest wrote")
+fi
 if grep -q '^serial-end' "$log"; then
 	sent=$(grep '^serial-end' "$log" | cut -d' ' -f2)
 	got=$(sed -n '/^serial-begin$/,/^serial-end/p' "$log" | sed '1d;$d' | sha256sum | cut -c1-64)
@@ -175,6 +255,10 @@ fi
 if grep -q '^ok serial-input' "$log"; then
 	sent=$(printf %s "$input" | sha256sum | cut -c1-64)
 	grep '^ok serial-input' "$log" | grep -q "$sent" || failures+=("serial input arrived changed")
+fi
+
+if [ "$tap" = user ] && [ -s "$out/refused" ]; then
+	failures+=("through gvproxy the VM reached the host: $(tr '\n' ';' < "$out/refused")")
 fi
 
 if [ -z "$only" ] && [ ${#failures[@]} -eq 0 ]; then

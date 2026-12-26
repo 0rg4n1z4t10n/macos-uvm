@@ -40,6 +40,13 @@ wanted() {
 while read -r ko; do insmod /mod/$ko || echo "insmod $ko failed"; done < /mod/order
 ip link set lo up
 export cpus gateway
+if [ -n "$ports" ]; then
+	tool serve tcp:127.0.0.1:80 &
+	tool serve tcp6:::1:81 &
+	tool trips tcp:127.0.0.1:80 1 > /dev/null
+	tool trips tcp6:::1:81 1 > /dev/null
+	agent &
+fi
 echo "linux $(uname -r) up $(cut -d' ' -f1 /proc/uptime) s, $(nproc) CPUs, $(awk '/MemTotal/ { print $2 }' /proc/meminfo) KB"
 
 if [ "$mode" = reboot ]; then
@@ -62,7 +69,23 @@ if [ -n "$ahci" ]; then
 	check ahci-parallel 60 disk_parallel sda
 	check ahci-speed 60 disk_speed sda
 else result skip ahci; fi
-if [ -n "$net" ]; then
+if [ -n "$usernet" ]; then
+	ip link set eth0 up
+	mkdir -p /etc
+	printf '#!/bin/sh\ncase $1 in bound|renew) ifconfig $interface $ip netmask $subnet; route add default gw $router; echo "nameserver $dns" > /etc/resolv.conf ;; esac\n' > /bin/dhcp.sh
+	chmod +x /bin/dhcp.sh
+	check net-dhcp 20 net_dhcp
+	check net-github 30 net_github
+	check net-http 120 net_http
+	check net-runner 120 net_runner
+	if [ "$netlocal" = 1 ]; then
+		check net-echo 40 tool echo tcp:$hostip:$echoport 8000000 4
+		check net-echo-small 40 tool echo tcp:$hostip:$echoport 1000 40
+		check net-https 40 net_https
+	else
+		check net-refused 40 net_refused "$hostip" "$refport"
+	fi
+elif [ -n "$net" ]; then
 	ip link set eth0 up
 	ip addr add ${address:-10.0.2.15}/24 dev eth0
 	check net-ping 20 net_ping
@@ -70,24 +93,35 @@ if [ -n "$net" ]; then
 	check net-tcp-small 40 tool echo tcp:$gateway:$net 1000 40
 else result skip net; fi
 check vsock-loopback 30 vsock_loopback
+from_host() { # name: the host's side of a check, whose result comes over the serial port
+	wanted "$1" || return 0
+	echo "ready $1"
+	[ "$1" != vsock-load ] || check vsock-load 60 vsock_load $vsock
+	read -t "${patience:-60}" -r line || line="nothing from the host in ${patience:-60} s"
+	case $line in ok*) result ok "$1" "${line#ok}" ;; *) result FAIL "$1" "$line" ;; esac
+}
 if [ -n "$vsock" ]; then
 	tool serve vsock:4294967295:1025 &
 	check vsock-to-host 40 tool echo vsock:2:$vsock 8000000 4
 	check vsock-small 40 tool echo vsock:2:$vsock 1000 40
-	from_host() { # name: the host's side of a check, whose result comes over the serial port
-		wanted "$1" || return 0
-		echo "ready $1"
-		[ "$1" != vsock-load ] || check vsock-load 60 vsock_load $vsock
-		read -t 60 -r line
-		case $line in ok*) result ok "$1" "${line#ok}" ;; *) result FAIL "$1" "$line" ;; esac
-	}
 	check vsock-trips 40 tool trips vsock:2:$vsock 1000
 	check vsock-calls 40 tool calls vsock:2:$vsock 300
 	from_host vsock-from-host
 	from_host vsock-load
+	if [ -n "$ports" ]; then for name in ports-early ports ports-load; do from_host $name; done; fi
 else result skip vsock; fi
 if [ -n "$hvc" ]; then check virtio-console 60 tool echo file:/dev/hvc0 300000
 else result skip virtio-console; fi
+if [ -n "$share" ]; then
+	check share 60 share "$share"
+	from_host share-changed
+	if wanted share-changed; then
+		sleep 0.15
+		[ "$(cat /share/changed)" = "from the host" ] && result ok share-seen "" || result FAIL share-seen "read $(cat /share/changed 2>&1)"
+	fi
+	check share-random 60 share_random 5
+	check share-speed 60 share_speed
+else result skip share; fi
 check rng 30 rng
 check serial-output 60 serial_output
 if [ -n "$serial" ] && wanted serial-input; then

@@ -17,6 +17,10 @@ enum ImageOps {
             image = local
         } else {
             let staging = try store.paths.makeTemporaryDirectory(prefix: "pull")
+            #if canImport(Darwin)
+            let waitForWorkDisk = DirectBootSession.workDiskTemplateInBackground()
+            defer { waitForWorkDisk() }
+            #endif
             do {
                 let transfer = ImageTransfer()
                 _ = try await transfer.pull(manifest: manifest, digest: digest, client: client, into: staging,
@@ -62,15 +66,24 @@ struct Push: AsyncParsableCommand {
         let remote = try ImageReference(parsing: target ?? image)
         if !dryRun { _ = try remote.requireRemote() }
         let config = try local.bundle.config()
+        try PushPolicy.check(config: config)
         if let base = config.base {
-            try PushPolicy.check(base: base)
             let sources = local.bundle.bootDirectory.appendingPathComponent("sources.sha256")
-            let baseFiles = FileManager.default.fileExists(atPath: sources.path) ? try PushPolicy.baseFiles(sources) : [:]
-            Console.info("base: \(base.reference) (each Mac makes it from Apple's file; not pushed)")
+            var baseFiles = FileManager.default.fileExists(atPath: sources.path) ? try PushPolicy.baseFiles(sources) : [:]
+            var basePaths: Set<String> = []
+            let layers = try config.disks.map { ($0, try DiskContents.list(local.bundle.diskURL(named: $0.name))) }
+            if base.kind == BaseImage.hostFiles {
+                (baseFiles, basePaths) = try HostBase.files(of: local.bundle.diskURL, layerSizes: Set(layers.flatMap { $0.1.map(\.size) }))
+                Console.info("base: \(base.reference) (each Mac with build \(base.osBuild ?? "?") makes it from its own macOS; not pushed)")
+            } else {
+                Console.info("base: \(base.reference) (each Mac makes it from Apple's file; not pushed)")
+            }
+            if let services = config.services, !services.isEmpty {
+                Console.info("services: \(services.joined(separator: ", ")) (each Mac makes their layer from its own base; not pushed)")
+            }
             Console.info("layer files (no file of the base's, nothing under System/Library or dyld):")
-            for disk in config.disks {
-                let entries = try DiskContents.list(local.bundle.diskURL(named: disk.name))
-                try PushPolicy.checkLayer(name: disk.name, files: entries.map { ($0.path, $0.sha256) }, baseFiles: baseFiles)
+            for (disk, entries) in layers {
+                try PushPolicy.checkLayer(name: disk.name, files: entries.map { ($0.path, $0.sha256) }, baseFiles: baseFiles, basePaths: basePaths)
                 Console.info("disk \(disk.name): \(entries.count) files")
                 for e in entries { Console.info("  \(e.path) (\(e.size) bytes, sha256 \(e.sha256.prefix(12)))") }
             }
@@ -107,9 +120,14 @@ struct Images: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "List local images.")
 
     @Option(name: .long, help: "table or json.") var format: OutputFormat = .table
+    @Flag(name: [.customShort("q"), .long], help: "Only print references.") var quiet = false
 
     func run() async throws {
         let store = try openStore()
+        if quiet {
+            for img in store.images() { Console.output(img.reference.description) }
+            return
+        }
         let rows = store.images().map { img in
             ImageRow(reference: img.reference.description, digest: img.meta.manifestDigest, created: iso(img.meta.created),
                      os_version: img.config.osVersion, cpus: img.config.cpuCount, memory_bytes: img.config.memorySize,
@@ -138,11 +156,18 @@ struct Tag: AsyncParsableCommand {
 
 struct RemoveImage: AsyncParsableCommand {
     static let configuration = CommandConfiguration(commandName: "rmi", abstract: "Delete local images.")
+    @Flag(name: [.customShort("f"), .long], help: "Ignore images that are missing.") var force = false
     @Argument var images: [String]
 
     func run() async throws {
         let store = try openStore()
-        for image in images { try store.removeImage(try ImageReference(parsing: image)) }
+        for image in images {
+            do {
+                try store.removeImage(try ImageReference(parsing: image))
+            } catch let e as UVMError where e.code == .notFound && force {
+                continue
+            }
+        }
     }
 }
 
@@ -206,7 +231,15 @@ struct Build: AsyncParsableCommand {
         var manifest = try BuildManifest.load(from: manifestURL)
         if file != nil, context != "." { manifest.baseDirectory = dir }
         let target = try ImageReference(parsing: tag)
-        if case .recovery = manifest.source {
+        if !manifest.run.isEmpty {
+            Console.info("ports and volumes of \(manifestURL.lastPathComponent) are for \(target) on this Mac only; they are never pushed")
+        }
+        var ownBase = false
+        switch manifest.source {
+        case .recovery, .host: ownBase = true
+        default: break
+        }
+        if ownBase {
             let builder = await RecoveryBuilder(store: store, manifest: manifest, log: { Console.info($0) })
             await MainActor.run { builder.useCache = !noCache }
             let image = try await builder.build(tag: target)
@@ -229,7 +262,7 @@ struct Build: AsyncParsableCommand {
             try await p.run()
         }
         #else
-        throw UVMError.usage("this manifest builds on Apple silicon Macs; on Intel Macs use `from: recovery`")
+        throw UVMError.usage("this manifest builds on Apple silicon Macs; on Intel Macs use `from: recovery` or `from: host`")
         #endif
     }
 }
@@ -272,6 +305,7 @@ struct Prune: AsyncParsableCommand {
     func run() async throws {
         let store = try openStore()
         for inst in store.instances() where inst.state == .stopped && inst.meta.ephemeral {
+            DirectBootSession.discardRunDirectory(for: inst.bundle.url)
             try? store.deleteInstanceFiles(inst.name)
         }
         store.pruneTemporary()

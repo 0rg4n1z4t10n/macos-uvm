@@ -90,6 +90,7 @@ int conn_write(struct conn *c, uint8_t *frames, size_t len);
 int conn_send(struct conn *c, int type, const void *data, size_t len);
 int conn_sendf(struct conn *c, int type, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
 void conn_consumed(struct conn *c, size_t n);
+void conn_linger(struct conn *c, int ms);
 
 /* How long a finished connection waits for the host to take the rest of the
  * output and close. */
@@ -101,6 +102,10 @@ extern int agent_layers;	/* as many are mounted before a command runs */
 void exec_serve(struct conn *c, struct json *req);
 void put_serve(struct conn *c, struct json *req);
 void get_serve(struct conn *c, struct json *req);
+void connect_serve(struct conn *c, struct json *req);
+void refresh_serve(struct conn *c, struct json *req);
+/* Returns once this macOS knows what the host has changed in shared folders until now. */
+void shares_settle(void);
 
 /* --- accounts and processes --- */
 
@@ -141,6 +146,8 @@ int session_signal(pid_t sid, int sig);
 
 /* --- mux --- */
 
+/* A stream over a disk that the host reads and writes too; "disk" looks for it. */
+int line_open(const char *path);
 int mux_start(const char *device);
 int mux_send(struct mux_stream *s, int type, const void *data, size_t len);
 void mux_finish(struct mux_stream *s);
