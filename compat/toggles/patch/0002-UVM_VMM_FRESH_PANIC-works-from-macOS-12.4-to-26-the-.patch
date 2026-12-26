@@ -1,7 +1,7 @@
 From c5f4674e066b0d5ef183fd73fd08d177c238d0d2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 05:00:06 +0000
-Subject: [PATCH 2/2] UVM_VMM_FRESH_PANIC works from macOS 12.4 to 26: the
+Subject: [PATCH 2/3] UVM_VMM_FRESH_PANIC works from macOS 12.4 to 26: the
  flags' other numbers
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

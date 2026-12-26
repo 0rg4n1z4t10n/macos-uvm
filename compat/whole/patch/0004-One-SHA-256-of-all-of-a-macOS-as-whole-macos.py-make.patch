@@ -1,4 +1,4 @@
-From 87a526c9667dcfbc65215d9d50f49e6a3712ba87 Mon Sep 17 00:00:00 2001
+From 04c0998582887470759580b5b7017d206f260133 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 05:35:44 +0000
 Subject: [PATCH 4/7] One SHA-256 of all of a macOS, as whole-macos.py makes it

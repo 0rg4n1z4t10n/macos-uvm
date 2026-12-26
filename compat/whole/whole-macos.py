@@ -208,7 +208,9 @@ def main():
         bad = [p for p, h in pieces.items() if any(h[i:i + 32] not in known for i in range(0, len(h), 32))]
         said = cache.vouched(z, {n: {"cdhash": cache.checked(os.path.join(folder, n))[1]} for n in libraries}, True) if libraries else "none beside the files"
         print("signed: %d of %d files that hold anything, by %d hashes; the library cache: %s" % (len(pieces) - len(bad), len(pieces), len(known), said))
-        for p in bad[:12]:
+        packed = [p for p in bad if files[p][4] & 0x20]
+        print("the other %d: %d that macOS keeps packed beside their names (up to %d bytes), %d more" % (len(bad), len(packed), max([files[p][5] for p in packed], default=0), len(bad) - len(packed)))
+        for p in sorted(set(bad) - set(packed))[:12]:
             print("not signed: %s %r" % (p, files[p][:6]))
     if a.sum:
         shutil.rmtree(root)

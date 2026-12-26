@@ -1,4 +1,4 @@
-From f76be7f073d0525387e2ec15b959654ece227a2d Mon Sep 17 00:00:00 2001
+From 790df42aaf8a4d6c72613701f7a4a17524268c84 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 05:26:32 +0000
 Subject: [PATCH 3/7] from: macos:VERSION: a base with all files of a macOS out

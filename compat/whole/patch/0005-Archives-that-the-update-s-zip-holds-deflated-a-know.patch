@@ -1,4 +1,4 @@
-From 866df20d3007be6bf979a374bebbc5e4b35e0b38 Mon Sep 17 00:00:00 2001
+From 83114a7d60b019a8dd75de772a1810ba8c12c3e4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 05:45:47 +0000
 Subject: [PATCH 5/7] Archives that the update's zip holds deflated; a known
