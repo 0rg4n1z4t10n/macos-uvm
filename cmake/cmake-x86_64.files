@@ -1,0 +1,17 @@
+.
+./bin
+./bin/ccmake
+./bin/cmake
+./bin/cpack
+./bin/ctest
+./bin/ninja
+./licences
+./licences/cmake-Copyright.txt
+./licences/cmake-LICENSE
+./licences/cmake-LICENSE.rst
+./share
+./share/aclocal
+./share/bash-completion
+./share/cmake-4.5
+./share/emacs
+./share/vim
