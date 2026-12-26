@@ -185,14 +185,29 @@ void look_first(void)
 	look_memory();
 }
 
+static bool takes_mark[MSRS];
+
+/* TSC_AUX and the mask of the flags for syscall have 32 bits. */
+static uint64_t msr_mark(uint32_t msr) { return msr == 0xc0000103 || msr == 0xc0000084 ? (uint32_t)MARK : MARK; }
+
+static void find_msrs(void)
+{
+	for (unsigned i = 0; i < MSRS; i++) {
+		uint32_t m = msrs[i], lo = (uint32_t)msr_mark(m), hi = (uint32_t)(msr_mark(m) >> 32);
+		if ((m < 0x174 || m > 0x176) && m != 0xc0000102 && m != 0xc0000103 && (m < 0xc0000081 || m > 0xc0000084))
+			continue;
+		takes_mark[i] = !TRAP("wrmsr", :: "c"(m), "a"(lo), "d"(hi) : "r11");
+		printf("MSR %x %s\n", m, takes_mark[i] ? "marked" : "takes no mark");
+	}
+}
+
 static void leave_cpu(void *end)
 {
 	static const uint64_t marks[2] __attribute__((aligned(16))) = { MARK, MARK };
 	cli();
 	for (unsigned i = 0; i < MSRS; i++)
-		if (!refused[i] && (msrs[i] == 0x174 || msrs[i] == 0x175 || msrs[i] == 0x176 || msrs[i] == 0xc0000102 || msrs[i] == 0xc0000103 ||
-		    (msrs[i] >= 0xc0000081 && msrs[i] <= 0xc0000084)))
-			wrmsr(msrs[i], msrs[i] == 0xc0000103 || msrs[i] == 0xc0000084 ? (uint32_t)MARK : MARK);
+		if (takes_mark[i])
+			wrmsr(msrs[i], msr_mark(msrs[i]));
 	if (this_cpu() == 0)
 		wrmsr(0x277, 0x0007040600010406);
 	asm volatile("mov %0, %%dr0; mov %0, %%dr1; mov %0, %%dr2; mov %0, %%dr3; mov %1, %%dr7" :: "r"(MARK), "r"(0x400ull));
@@ -286,10 +301,7 @@ CHECK(990, leave, "leave-marks")
 	static uint32_t none[2] = { 0, 0 }, triple[2] = { 1, 0 }, off[2], reset[2] = { 0xcf9, 6 };
 	SKIP_IF(!option("leave", how, sizeof(how)), "needs the argument leave");
 	option("look", then, sizeof(then));
-	for (unsigned i = 0; i < MSRS; i++) {
-		uint32_t lo = 0, hi = 0;
-		refused[i] = TRAP("rdmsr", : "=a"(lo), "=d"(hi) : "c"(msrs[i]) : "r11");
-	}
+	find_msrs();
 	for (unsigned c = 1; c < platform.cpus; c++)
 		cpu_run(c, leave_cpu, none);
 	delay_us(20000);

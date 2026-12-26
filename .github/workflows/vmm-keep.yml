@@ -30,6 +30,7 @@ jobs:
           - { what: marks, run: vmm/kvm/keep.py -c 4 marks }
           - { what: starts, run: vmm/kvm/keep.py -c 4 -n 100 starts }
           - { what: keepers, run: vmm/kvm/keep.py -c 2 keepers }
+          - { what: devices, run: vmm/kvm/keep-devices.sh }
     steps:
       - uses: actions/checkout@v4
       - name: Open /dev/kvm and build
@@ -38,7 +39,7 @@ jobs:
           sudo sysctl -q kernel.yama.ptrace_scope=0
           grep -m1 'model name' /proc/cpuinfo; uname -r
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends libblocksruntime-dev > /dev/null
+          sudo apt-get install -y -qq --no-install-recommends libblocksruntime-dev busybox-static cpio zstd > /dev/null
           make -C vmm/hv -j4 core 2>&1 | grep -E 'error|warning|Error' | grep -v '^clang' || true
           ls -l vmm/hv/build/uvm-*
       - run: ${{ matrix.run }} -o "$RUNNER_TEMP/keep"

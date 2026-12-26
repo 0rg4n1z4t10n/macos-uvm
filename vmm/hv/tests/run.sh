@@ -20,7 +20,7 @@ warn="-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare"
 # The VMM's own Makefile leaves these off too.
 vmm_warn="-w"
 inc="-I$here/shim -I$hv/linux/include -isystem $hv/src/include"
-units=${UNITS:-"vsock publish fs console block map ahci disks callout chips mevent uart board insn vmx kcprep ready net_vmnet net_tap"}
+units=${UNITS:-"vsock publish fs console block map ahci disks callout chips mevent uart board insn vmx kept kcprep ready net_vmnet net_tap"}
 targets="virtio_blk virtio_rnd virtio_net virtio_console virtio_sock virtio_fs fuse ahci_hd ahci_cd board chipset insn"
 
 sources() {
@@ -46,6 +46,8 @@ sources() {
     test_chips) t="test_chips.c chips.c mach.c"; v="$chips"; d="" ;;
     test_insn) t="test_insn.c insn.c"; v="vmm/vmm_instruction_emul.c"; d="-fno-pie"; lib="-no-pie -Wl,--no-warn-rwx-segments" ;;
     test_vmx) t="test_vmx.c mach.c"; d="-I$here/shim-hv"
+      v="$chips vmm/vmm.c vmm/x86.c vmm/vmm_mem.c vmm/vmm_host.c vmm/vmm_stat.c vmm/vmm_instruction_emul.c vmm/intel/vmx.c vmm/intel/vmcs.c vmm/intel/vmx_msr.c" ;;
+    test_kept) t="test_kept.c mach.c"; d="-DUVM_KEPT -I$here/shim-hv"
       v="$chips vmm/vmm.c vmm/x86.c vmm/vmm_mem.c vmm/vmm_host.c vmm/vmm_stat.c vmm/vmm_instruction_emul.c vmm/intel/vmx.c vmm/intel/vmcs.c vmm/intel/vmx_msr.c" ;;
     test_mevent) t="test_mevent.c kqueue.c"; v="mevent.c"; d="" ;;
     test_uart) t="test_uart.c kqueue.c"; v="uart_emul.c mevent.c"; d="" ;;
