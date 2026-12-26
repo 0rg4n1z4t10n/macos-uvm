@@ -1,0 +1,42 @@
+name: Places in kernels
+
+# vmm/hostbase/ci/region-calls.py on the kernels of a few builds of macOS, on Linux, with the versions thread's tools that take a kernel out of Apple's recovery.
+# Runs nothing of Apple's and keeps nothing of it.
+on:
+  push:
+    branches: ['claude/host-base*']
+    paths: [vmm/hostbase/ci/region-calls.py, .github/workflows/kernel-places.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [24H241, 25G342]
+    name: ${{ matrix.build }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: 28b7bae4ce04956ca81f965471b5a807a4b562a8, path: versions}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img p7zip-full lzfse > /dev/null
+      - run: |
+          python3 - ${{ matrix.build }} "$RUNNER_TEMP" <<'P'
+          import json, os, subprocess, sys
+          build, d = sys.argv[1], sys.argv[2] + "/d"
+          tool = os.path.abspath("versions/compat/ci/toggles-check.py")
+          code = open(tool).read()
+          sys.argv = [tool, d]
+          part = {"__file__": tool, "__name__": "part"}
+          exec(compile(code[:code.index("def look(")], tool, "exec"), part)
+          row = next(r for r in json.load(open("versions/compat/recoveries.json"))["recoveries"] if r["build"] == build)
+          os.makedirs(d)
+          root = part["fetch"](row, d)
+          kernel = subprocess.run([sys.executable, "-I", "versions/compat/ci/find-kernel.py", root], capture_output=True, text=True, check=True).stdout.strip()
+          subprocess.run([sys.executable, "-I", "vmm/tools/unpack-kernel.py", kernel, d + "/kernel"], check=True, stdout=subprocess.DEVNULL)
+          P
+          python3 -I vmm/hostbase/ci/region-calls.py "$RUNNER_TEMP/d/kernel"
