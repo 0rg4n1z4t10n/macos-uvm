@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""whole-macos.py VERSION|BUILD|ADDRESS DIR [--small]: all files of a macOS for an Intel Mac, 11 to 26, out of Apple's whole update, as folders under DIR.
+"""whole-macos.py VERSION|BUILD|ADDRESS DIR [--small|--sum]: all files of a macOS for an Intel Mac, 11 to 26, out of Apple's whole update, as folders under DIR.
 
 Reads only the parts of the update that hold them, straight from Apple's server, and unpacks as it reads. The library cache goes where the running system has it:
 System/Library/dyld in 11 and 12, System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld from 13 on. Caches for other processors are left out.
---small leaves out what vmm/hostbase/base-spec.sh's "small" doesn't take. Needs no root: every file belongs to the caller and can be read, and nothing of it runs here with
+--small leaves out what vmm/hostbase/base-spec.sh's "small" doesn't take. --sum keeps nothing and only makes the hash. Needs no root: every file belongs to the caller and can be read, and nothing of it runs here with
 another user's rights. DIR.facts has the real modes, owners and flags, in the form that hostfs takes ("facts"). DIR.json says what is there,
 and the last line printed is one SHA-256 of all of it: names, modes, owners, flags, contents.
 The files are Apple's: they stay on the machine that fetched them."""
-import argparse, collections, concurrent.futures, hashlib, importlib.util, json, multiprocessing, os, re, struct, sys, time, zipfile
+import argparse, collections, concurrent.futures, hashlib, importlib.util, json, multiprocessing, os, re, shutil, struct, sys, time, zipfile
 
 here = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("library_cache", os.path.join(here, "..", "ci", "library-cache.py"))
@@ -62,7 +62,7 @@ def dated(path, when):
 
 def unpack(job):
     """One payload: [(path, kind, mode, uid, gid, flags, size, sha256 or target)]."""
-    url, name, root, small = job
+    url, name, root, small, keeps = job
     remote = cache.Remote(url)
     z = zipfile.ZipFile(remote)
     took = []
@@ -79,13 +79,13 @@ def unpack(job):
             path, kind = h.get("PAT", ""), chr(h["TYP"])
             wanted = not OTHERS.match(path) and (not small or SMALL.match(path)) and not path.startswith("System/Volumes/Preboot/Cryptexes")
             to, fact = safe(root, path), ""
-            if wanted and kind in "FL":
+            if wanted and keeps and kind in "FL":
                 os.makedirs(os.path.dirname(to), exist_ok=True)
             out, size = None, 0
             for key, left in blobs:
                 keep = wanted and kind == "F" and key == "DAT"
                 if keep:
-                    out, hashed, size = open(to, "xb"), hashlib.sha256(), left
+                    out, hashed, size = open(to if keeps else os.devnull, "xb" if keeps else "wb"), hashlib.sha256(), left
                 while left:
                     b = r.read(min(left, 4 << 20))
                     if not b:
@@ -101,16 +101,19 @@ def unpack(job):
                 continue
             if kind == "F":
                 if out is None:
-                    open(to, "xb").close()
+                    open(to if keeps else os.devnull, "xb" if keeps else "wb").close()
                     fact = hashlib.sha256().hexdigest()
-                os.chmod(to, 0o755 if h["MOD"] & 0o111 else 0o644)
-                dated(to, h.get("MTM", b""))
+                if keeps:
+                    os.chmod(to, 0o755 if h["MOD"] & 0o111 else 0o644)
+                    dated(to, h.get("MTM", b""))
             elif kind == "L":
                 fact = h["LNK"]
-                os.symlink(fact, to)
-                dated(to, h.get("MTM", b""))
+                if keeps:
+                    os.symlink(fact, to)
+                    dated(to, h.get("MTM", b""))
             elif kind == "D":
-                os.makedirs(to, exist_ok=True)
+                if keeps:
+                    os.makedirs(to, exist_ok=True)
                 fact = h.get("MTM", b"").hex()
             else:
                 raise ValueError("%s is of kind %s" % (path, kind))
@@ -140,7 +143,7 @@ def address(source):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("source"), p.add_argument("dir"), p.add_argument("--small", action="store_true")
+    p.add_argument("source"), p.add_argument("dir"), p.add_argument("--small", action="store_true"), p.add_argument("--sum", action="store_true")
     a = p.parse_args()
     root = os.path.abspath(a.dir)
     if os.path.exists(root) and os.listdir(root):
@@ -160,7 +163,7 @@ def main():
     files, got = {}, remote.got
     # Processes for the payloads, as unpacking keeps Python busy; the image with the library cache goes beside them.
     with concurrent.futures.ProcessPoolExecutor(os.cpu_count(), multiprocessing.get_context("spawn")) as pool:
-        jobs = [pool.submit(unpack, (url, n, root, a.small)) for n in names]
+        jobs = [pool.submit(unpack, (url, n, root, a.small, not a.sum)) for n in names]
         if images:
             folder = os.path.join(root, DYLD)
             os.makedirs(folder)
@@ -177,7 +180,7 @@ def main():
                         raise ValueError("%s twice" % path)
                     facts = min(facts, files[path])
                 files[path] = facts
-    for path in sorted((p for p, f in files.items() if f[0] == "D"), key=lambda p: -p.count("/")):
+    for path in [] if a.sum else sorted((p for p, f in files.items() if f[0] == "D"), key=lambda p: -p.count("/")):
         dated(safe(root, path), bytes.fromhex(files[path][6]))
     with open(root + ".facts", "w", encoding="utf-8", errors="surrogateescape") as f:
         for path, (_, mode, uid, gid, flags, _, _) in sorted(files.items()):
@@ -187,6 +190,8 @@ def main():
         for name in os.listdir(folder):
             with open(os.path.join(folder, name), "rb") as f:
                 libraries[name] = os.stat(f.fileno()).st_size, hashlib.file_digest(f, "sha256").hexdigest()
+    if a.sum:
+        shutil.rmtree(root)
     kinds = collections.Counter(f[0] for f in files.values())
     print("%d files, %d folders, %d links, %.2f GB, from %.2f GB of an update of %.2f GB, in %.0f s" % (
         kinds["F"], kinds["D"], kinds["L"], sum(f[5] for f in files.values()) / 1e9, got / 1e9, remote.size / 1e9, time.time() - start), flush=True)

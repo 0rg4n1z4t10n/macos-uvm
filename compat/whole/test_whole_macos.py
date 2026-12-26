@@ -58,6 +58,7 @@ with tempfile.TemporaryDirectory() as d:
     check("one hash of everything, the same again", r.stdout.split()[-2:][0] == "sha256" and go("again", [two, only, one]).stdout.split()[-1] == r.stdout.split()[-1], r)
     sums = {go("one" + mode, [entry(b"F", "bin/x", b"1", int(mode, 8)), two]).stdout.split()[-1] for mode in ("755", "4755")}
     check("another one for another mode", len(sums) == 2)
+    check("--sum keeps nothing", go("sum", [one, two, only], "--sum").stdout.split()[-1] == r.stdout.split()[-1] and not os.path.exists(d + "/sum"))
     check("the list", json.load(open(d + "/all.json"))["files"]["bin/sh"][0] == "F")
     r = go("small", [one, two, only], "--small")
     check("small", r.returncode == 0 and not os.path.exists(d + "/small/System/big") and os.path.exists(d + "/small/bin/sh"), r)
