@@ -1,4 +1,4 @@
-# Release 0.0.10's VMM with the two patches, recovery's files, the disks as maps, and a work disk with the test app but no iPhone (804 makes its own).
+# Release 0.0.10's VMM with the two patches, recovery's files, the disks as maps, and a work disk with the test app but no iPhone (805 makes its own).
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
 git -C "$VMM/.." log --oneline -1 | cut -c1-90
 grep -q EXIT_FOR_LAUNCHD_ANEW "$VMM/guest/uvm.h" || { git -C "$VMM/.." apply "$X/library-layer.patch" "$VMM/kboot/131.patch" || exit 1; }

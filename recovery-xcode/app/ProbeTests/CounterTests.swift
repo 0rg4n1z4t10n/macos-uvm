@@ -1,3 +1,4 @@
+import Metal
 import Testing
 import UIKit
 import XCTest
@@ -16,6 +17,7 @@ final class CounterXCTests: XCTestCase {
         XCTAssertEqual(Bundle.main.bundleIdentifier, "dev.uvm.probe")
         XCTAssertEqual(UIDevice.current.systemName, "iOS")
         print("UVM-TEST \(UIDevice.current.name), iOS \(UIDevice.current.systemVersion)")
+        print("UVM-METAL \(MTLCreateSystemDefaultDevice()?.name ?? "none")")
     }
 
     func testURLSessionReadsAFile() async throws {
