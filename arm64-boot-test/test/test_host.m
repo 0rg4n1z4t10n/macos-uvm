@@ -4,6 +4,7 @@
 #import <IOSurface/IOSurfaceRef.h>
 #include "../src/ask.h"
 #include "../window/host.h"
+#include <compression.h>
 #include <sys/socket.h>
 
 static int guest, bad;
@@ -48,6 +49,18 @@ static void frame(CGSize points, CGRect back, CGRect front, uint32_t green) {
     IOSurfaceUnlock(s, 0, NULL);
     windows_frame(s);
     CFRelease(s);
+}
+
+/* The guest's own picture of a covered window, in two strips of one color. */
+static void pane(int id, size_t w, size_t h, uint32_t color) {
+    uint32_t *raw = malloc(w * h * 4);
+    uint8_t *packed = malloc(w * h * 4 + 4096);
+    for (size_t i = 0; i < w * h; i++) raw[i] = color;
+    for (size_t part = 0; part < 2; part++) {
+        size_t from = part ? h / 2 : 0, rows = part ? h - h / 2 : h / 2, n = compression_encode_buffer(packed, w * h * 4 + 4096, (uint8_t *)raw, rows * w * 4, NULL, COMPRESSION_LZ4);
+        tell([NSString stringWithFormat:@"pane %d %zu %zu %zu %zu %zu %@\n", id, w, h, from, rows, part, [[NSData dataWithBytes:packed length:n] base64EncodedStringWithOptions:0]]);
+    }
+    free(raw), free(packed);
 }
 
 static void counts(NSWindow *w, int out[4]) {
@@ -154,6 +167,17 @@ static void play(void) {
         IOSurfaceUnlock(s, kIOSurfaceLockReadOnly, NULL);
         CHECK(shows == 0xff00ee00 && covered == 0xff00ff00, "what shows follows, what is covered stays: %08x %08x", shows, covered);
         CHECK(titled(@"front").windowNumber && [NSApp.orderedWindows indexOfObject:titled(@"front")] < [NSApp.orderedWindows indexOfObject:titled(@"back")], "the order of the windows");
+    });
+    pane(1, 800, 600, 0x00119922);
+    usleep(500000);
+    on_main(^{
+        IOSurfaceRef s = (__bridge IOSurfaceRef)titled(@"back").contentView.layer.sublayers.lastObject.sublayers.firstObject.contents;
+        IOSurfaceLock(s, kIOSurfaceLockReadOnly, NULL);
+        const uint8_t *b = IOSurfaceGetBaseAddress(s);
+        uint32_t (^at)(int, int) = ^uint32_t(int x, int y) { return *(const uint32_t *)(b + (size_t)y * IOSurfaceGetBytesPerRow(s) + x * 4); };
+        uint32_t shows = at(80, 20), covered = at(700, 400), shadow = at(380, 180);
+        IOSurfaceUnlock(s, kIOSurfaceLockReadOnly, NULL);
+        CHECK(shows == 0xff00ee00 && covered == 0xff119922 && shadow == 0xff119922, "the guest's own picture fills what is covered or in a shadow: %08x %08x %08x", shows, covered, shadow);
     });
     take();
     NSString *json = @"menus {\"bar\":[{\"t\":\"Apple\",\"c\":[]},{\"t\":\"Terminal\",\"c\":[{\"t\":\"About Terminal\"},{},{\"t\":\"Hide Terminal\",\"i\":\"hide:\",\"k\":\"H\"},{}]},{\"t\":\"Shell\",\"c\":[{\"t\":\"New "
@@ -319,6 +343,9 @@ static void play(void) {
     tell([list stringByAppendingString:@"13 60 0 100 100 400 310 third\n"]);
     usleep(500000);
     on_main(^{ CHECK(kept.visible && titled(@"third") == kept, "so does one that was there for a moment before the old one went"); });
+    tell([list stringByAppendingString:@"17 60 0 117 100 365 310 narrow\n"]);
+    usleep(500000);
+    on_main(^{ CHECK(kept.visible && titled(@"narrow") == kept && fabs(kept.frame.size.width - 365) < 1, "and one that is a little narrower, as after a full screen"); });
     tell([NSString stringWithFormat:@"windows 0 %.0f %.0f\n", p.width, p.height]);
     usleep(50000);
     tell([list stringByAppendingString:@"14 60 0 100 100 400 310 fourth\n"]);

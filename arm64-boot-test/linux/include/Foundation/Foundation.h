@@ -154,6 +154,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 + (instancetype)arrayWithObjects:(const T __unsafe_unretained [])o count:(NSUInteger)n;
 - (T)objectAtIndexedSubscript:(NSUInteger)i;
 - (BOOL)containsObject:(id)o;
+- (NSArray<T> *)arrayByAddingObject:(T)o;
 - (NSArray<T> *)subarrayWithRange:(NSRange)r;
 - (NSArray<T> *)arrayByAddingObjectsFromArray:(NSArray<T> *)a;
 - (NSArray<T> *)sortedArrayUsingSelector:(SEL)s;
@@ -248,9 +249,11 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @property (readonly, copy) NSString *bundlePath;
 @property (readonly, copy) NSDictionary *infoDictionary;
 @end
+@class NSTimer;
 @interface NSRunLoop : NSObject
 @property (class, readonly, strong) NSRunLoop *currentRunLoop;
 - (void)runUntilDate:(NSDate *)d;
+- (void)addTimer:(NSTimer *)t forMode:(NSString *)m;
 @end
 @interface NSURL : NSObject
 @property (readonly, copy) NSString *scheme, *host, *path;
@@ -369,4 +372,6 @@ enum { NSAppleEventSendWaitForReply = 3 };
 typedef NSString *NSNotificationName;
 @interface NSTimer : NSObject
 + (NSTimer *)scheduledTimerWithTimeInterval:(double)s repeats:(BOOL)r block:(void (^)(NSTimer *))b;
++ (NSTimer *)timerWithTimeInterval:(double)s repeats:(BOOL)r block:(void (^)(NSTimer *))b;
+- (void)invalidate;
 @end

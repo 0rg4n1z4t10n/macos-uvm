@@ -12,3 +12,6 @@ static inline CGRect centered(CGRect b, CGSize s) {
     double w = s.width < b.size.width ? s.width : b.size.width, h = s.height < b.size.height ? s.height : b.size.height;
     return CGRectMake(floor(b.origin.x + (b.size.width - w) / 2), floor(b.origin.y + (b.size.height - h) / 2), w, h);
 }
+
+/* A window with the shadow that macOS draws around it, somewhat larger than it can be seen. */
+static inline CGRect with_shadow(CGRect r) { return CGRectMake(r.origin.x - 48, r.origin.y - 30, r.size.width + 96, r.size.height + 100); }

@@ -4,5 +4,5 @@ targets: [ arm64-macos ]
 install-name: '/usr/lib/libcompression.dylib'
 exports:
   - targets: [ arm64-macos ]
-    symbols: [ '_compression_decode_buffer' ]
+    symbols: [ '_compression_decode_buffer', '_compression_encode_buffer' ]
 ...

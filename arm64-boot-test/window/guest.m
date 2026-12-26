@@ -39,6 +39,7 @@
 #include <servers/bootstrap.h>
 #include <pthread.h>
 #include "dock.h"
+#include "place.h"
 #include "clip.h"
 
 /* The windows that hang on another one, such as a sheet with a question, each with that one's number. Not in the headers. */
@@ -141,6 +142,7 @@ static Shape *shape_of(NSNumber *window, CGRect r) {
     return s;
 }
 
+static NSMutableDictionary<NSNumber *, NSMutableArray<NSNumber *> *> *sheets; /* by the window that they hang on */
 static bool bar_shows; /* the guest's own menu bar was there at some time */
 
 /* Windows of programs, without the menu bar's strips, the pointer and the desktop. Ends when the window server can't be reached. */
@@ -156,6 +158,7 @@ static NSString *listing(void) {
     for (NSDictionary *w in all)
         if (![w[(id)kCGWindowLayer] intValue] && [w[(id)kCGWindowAlpha] doubleValue]) [numbers addObject:w[(id)kCGWindowNumber]], places[w[(id)kCGWindowNumber]] = w[(id)kCGWindowBounds];
     NSDictionary *hangs = parents(numbers);
+    sheets = [NSMutableDictionary dictionary];
     for (NSDictionary *w in all) {
         CGRect r;
         if ([w[(id)kCGWindowAlpha] doubleValue] == 0 || !CGRectMakeWithDictionaryRepresentation((CFDictionaryRef)w[(id)kCGWindowBounds], &r)) continue;
@@ -169,7 +172,10 @@ static NSString *listing(void) {
         for (int up = 0; up < 3 && parent && !places[parent]; up++) parent = hangs[parent];
         if (!layer && parent && places[parent] && CGRectMakeWithDictionaryRepresentation((CFDictionaryRef)places[parent], &on)) {
             CGRect both = CGRectIntersection(on, r);
-            if (both.size.width * both.size.height >= r.size.width * r.size.height * 0.8) continue;
+            if (both.size.width * both.size.height >= r.size.width * r.size.height * 0.8) {
+                [sheets[parent] ?: (sheets[parent] = [NSMutableArray array]) addObject:w[(id)kCGWindowNumber]];
+                continue;
+            }
         }
         if (layer || hangs[w[(id)kCGWindowNumber]]) {
             Shape *shape = shape_of(w[(id)kCGWindowNumber], r);
@@ -538,34 +544,10 @@ static pid_t owner_of(int window) {
     return 0;
 }
 
-/* The menu bar in the whole screen. The window server tells nobody about a click there, so the entry under the pointer opens by way of accessibility. True if this event belongs to
- * such a click, which then doesn't go on. */
 static _Atomic bool whole;
-static bool bar_click(int type, CGPoint p) {
-    static bool pressed;
-    if (type != kCGEventLeftMouseDown) {
-        bool ours = pressed && (type == kCGEventLeftMouseUp || type == kCGEventLeftMouseDragged);
-        if (type == kCGEventLeftMouseUp) pressed = false;
-        return ours;
-    }
-    pressed = false;
-    if (!whole || !bar_shows || p.y >= bar_height()) return false;
-    id hit = nil;
-    for (id item in ax(ax(application(), @"AXMenuBar"), @"AXChildren")) {
-        CGRect r = CGRectMake(0, 0, 0, 0);
-        id at = ax(item, @"AXPosition"), size = ax(item, @"AXSize");
-        if (at) AXValueGetValue((__bridge AXValueRef)at, kAXValueTypeCGPoint, &r.origin);
-        if (size) AXValueGetValue((__bridge AXValueRef)size, kAXValueTypeCGSize, &r.size);
-        if (p.x >= r.origin.x && p.x < r.origin.x + r.size.width && r.size.width > 0) hit = item;
-    }
-    if (!hit) return fprintf(stderr, "no menu at %.0f in the menu bar\n", p.x), false;
-    pressed = true;
-    dispatch_async(menus, ^{
-        AXError bad = AXUIElementPerformAction((__bridge AXUIElementRef)hit, (__bridge CFStringRef)@"AXPress");
-        if (bad && bad != kAXErrorCannotComplete) fprintf(stderr, "the menu bar's entry didn't open: %d\n", bad);
-    });
-    return true;
-}
+static void choose(pid_t of, NSString *line, bool window);
+#include "bar_menu.h"
+#include "panes.h"
 
 static void after_click(CGPoint down, CGPoint up, bool option) {
     if (!near_buttons(down) || !near_buttons(up)) return;
@@ -872,6 +854,7 @@ int main(int argc, char **argv) {
             for (int i = 0; (bad = bootstrap_look_up(bootstrap_port, "com.apple.dock.server", &server)) && i < 200; i++) usleep(10000);
             return bad ? fprintf(stderr, "nothing stands in for the Dock: %d\n", bad), 75 : 0;
         }
+        if (argc == 2 && !strcmp(argv[1], "--menus")) return serve_menus();
         if (argc == 2 && !strcmp(argv[1], "--parents")) {
             NSArray *all = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
             NSMutableArray *numbers = [NSMutableArray array];
@@ -903,6 +886,8 @@ int main(int argc, char **argv) {
         int refused = hold ? hold((__bridge CFStringRef)@"PreventUserIdleDisplaySleep", 255, (__bridge CFStringRef)@"uvm-window", &held) : -1;
         if (refused) fprintf(stderr, "the display may go to sleep: %#x\n", refused);
     });
+    own_path = getenv("UVM_ME") ?: argv[0];
+    signal(SIGPIPE, SIG_IGN);
     menus = dispatch_queue_create("uvm.menus", DISPATCH_QUEUE_SERIAL);
     @autoreleasepool { offer_menu_bar(argv[0]); }
     become_dock();
@@ -919,6 +904,9 @@ int main(int argc, char **argv) {
     fputs("it watches the guest's windows\n", stderr);
     if (!getenv("UVM_OLD_HOST")) tell([NSString stringWithFormat:@"bar %.0f\n", bar_height()]);
     clip_came = dispatch_semaphore_create(0);
+    bool panes_wanted = !getenv("UVM_OLD_HOST");
+    pthread_t painter;
+    if (panes_wanted) pthread_create(&painter, NULL, draw_panes, NULL);
     for (;;) {
         @autoreleasepool {
             /* A program that pastes asks for the promise on this thread's run loop. */
@@ -942,6 +930,7 @@ int main(int argc, char **argv) {
                 continue;
             }
             last = now;
+            if (panes_wanted) look_for_covered(now, sheets);
             pthread_mutex_lock(&newest_lock);
             newest = now;
             pthread_mutex_unlock(&newest_lock);

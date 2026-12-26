@@ -276,12 +276,26 @@ static bool black(CGRect r, bool fresh) {
     IOSurfaceRef shown[2];
     int turn;
     bool frozen;
+    uint32_t *pane; /* the guest's own picture of the whole window, once it was covered */
+    size_t pane_x, pane_y;
     double first, rounded, empty; /* when its first picture came; when its corners were last looked at; since when the guest draws it black */
 }
 - (void)dealloc {
     free(own);
     free(newest);
+    free(pane);
     for (int i = 0; i < 2; i++) if (shown[i]) CFRelease(shown[i]);
+}
+
+/* A strip of that picture. The guest sends all of them when the size changes, and later those with something new. */
+- (void)strip:(NSData *)packed of:(size_t)x by:(size_t)y at:(size_t)from rows:(size_t)rows last:(bool)last {
+    if (!x || !y || x > 16384 || y > 16384 || from > y || rows > y - from) return;
+    if (x != pane_x || y != pane_y) free(pane), pane = calloc(x * y, 4), pane_x = x, pane_y = y;
+    if (!pane) return (void)(pane_x = pane_y = 0);
+    if (compression_decode_buffer((uint8_t *)(pane + from * x), rows * x * 4, packed.bytes, packed.length, NULL, COMPRESSION_LZ4) != rows * x * 4) return;
+    if (!last || !_fronts.length || x != across || y != tall || !own) return;
+    for (size_t i = 0; i < x * y; i++) own[i] = pane[i] | 0xff000000;
+    [self show];
 }
 
 - (box)box:(CGRect)r by:(double)k { return (box){(int)lround(r.origin.x * k), (int)lround(r.origin.y * k), (int)lround(CGRectGetMaxX(r) * k), (int)lround(CGRectGetMaxY(r) * k)}; }
@@ -330,7 +344,7 @@ static bool black(CGRect r, bool fresh) {
     /* While windows move, the picture and the list don't fit together to the point. */
     bool moving = now - _moved < 0.15;
     if (n > 32) n = 32;
-    for (int i = 0; i < n; i++) front[i] = [self box:CGRectInset(((const CGRect *)_fronts.bytes)[i], moving ? -12 : 0, moving ? -12 : 0) by:k];
+    for (int i = 0; i < n; i++) front[i] = [self box:CGRectInset(with_shadow(((const CGRect *)_fronts.bytes)[i]), moving ? -12 : 0, moving ? -12 : 0) by:k];
     [self copy:left count:left_of(w, front, n, left, 256) of:w to:own];
     if (moving && !later) {
         later = true;
@@ -729,15 +743,17 @@ static NSMutableDictionary<NSNumber *, NSWindow *> *leaving;
 static bool in_place_of(NSWindow *old, int pid, CGRect r) {
     GuestView *v = (GuestView *)old.contentView;
     CGRect both = CGRectIntersection(v.guest, r);
-    return v.pid == pid && !v.asleep && v.presented && old.level == NSNormalWindowLevel && fabs(v.guest.origin.x - r.origin.x) <= 2 && fabs(v.guest.size.width - r.size.width) <= 2 &&
+    return v.pid == pid && !v.asleep && v.presented && old.level == NSNormalWindowLevel && both.size.width > 0.7 * fmax(v.guest.size.width, r.size.width) &&
            both.size.height > 0.7 * fmax(v.guest.size.height, r.size.height);
 }
 
 static void hand_over(NSWindow *w, NSNumber *to) {
     GuestView *v = (GuestView *)w.contentView;
     note([NSString stringWithFormat:@"window %d goes on as %@", v.number, to]);
-    if (((GuestWindow *)w).full) say([NSString stringWithFormat:@"heir %@ %d\n", to, v.number]);
+    bool full = ((GuestWindow *)w).full;
+    if (full) say([NSString stringWithFormat:@"heir %@ %d\n", to, v.number]);
     v.number = to.intValue;
+    if (full && one_full) [(GuestWindow *)w fill:w.frame.size];
     v.moved = CFAbsoluteTimeGetCurrent();
     windows[to] = w;
 }
@@ -842,7 +858,7 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
             int id2, layer2, pid2;
             CGRect o;
             if (other == l) break;
-            if (sscanf(other.UTF8String, "%d %d %d %lf %lf %lf %lf", &id2, &pid2, &layer2, &o.origin.x, &o.origin.y, &o.size.width, &o.size.height) == 7 && CGRectIntersectsRect(o, r))
+            if (sscanf(other.UTF8String, "%d %d %d %lf %lf %lf %lf", &id2, &pid2, &layer2, &o.origin.x, &o.origin.y, &o.size.width, &o.size.height) == 7 && CGRectIntersectsRect(with_shadow(o), r))
                 [fronts appendBytes:&o length:sizeof o];
         }
         if (![fronts isEqual:v.fronts ?: [NSData data]]) v.moved = CFAbsoluteTimeGetCurrent();
@@ -915,6 +931,15 @@ static void take_mask(NSString *line) {
     [w invalidateShadow];
 }
 
+/* "pane WINDOW WIDTH HEIGHT ROW ROWS LAST DATA": a part of a covered window's picture. */
+static void take_pane(NSString *line) {
+    int id, last, used = 0;
+    unsigned x, y, from, rows;
+    if (sscanf(line.UTF8String, "pane %d %u %u %u %u %d %n", &id, &x, &y, &from, &rows, &last, &used) < 6 || !used) return;
+    NSData *d = [[NSData alloc] initWithBase64EncodedString:[line substringFromIndex:(NSUInteger)used] options:0];
+    if (d) [(GuestView *)windows[@(id)].contentView strip:d of:x by:y at:from rows:rows last:last];
+}
+
 /* The app's icon from the last time, for the Dock while the VM starts. It lies beside the folder that gives this program its name there. */
 static NSString *kept_icon(void) { return [NSBundle.mainBundle.bundlePath.stringByDeletingPathExtension stringByAppendingPathExtension:@"tiff"]; }
 
@@ -980,6 +1005,7 @@ static void take_line(NSString *line, pid_t owner, bool shown) {
     else if ([line hasPrefix:@"bar "]) take_bar([line substringFromIndex:4]);
     else if ([line hasPrefix:@"full "]) turn_full(@([line substringFromIndex:5].intValue));
     else if ([line hasPrefix:@"mask "]) take_mask(line);
+    else if ([line hasPrefix:@"pane "]) take_pane(line);
     else if ([line hasPrefix:@"pointer "]) take_pointer(line);
     else if ([line hasPrefix:@"menus "]) take_menus([line substringFromIndex:6]);
     else if ([line hasPrefix:@"mac "]) from_first(line);
@@ -988,13 +1014,13 @@ static void take_line(NSString *line, pid_t owner, bool shown) {
 
 /* Takes what is complete out of TEXT. */
 static void take_text(NSMutableString *text) {
-    static const char *const single[] = {"icon ", "menus ", "pointer ", "mask ", "bar ", "clip ", "full ", "away ", "back ", "mac ", "of "};
+    static const char *const single[] = {"icon ", "menus ", "pointer ", "mask ", "bar ", "clip ", "full ", "away ", "back ", "mac ", "of ", "pane "};
     static pid_t owner;
     static bool shown;
     double w, h;
     for (int count = 0, used = 0;;) {
         bool one = false;
-        for (int i = 0; i < 11; i++) one |= [text hasPrefix:@(single[i])];
+        for (int i = 0; i < 12; i++) one |= [text hasPrefix:@(single[i])];
         if (one) {
             NSRange end = [text rangeOfString:@"\n"];
             if (!end.length) return;

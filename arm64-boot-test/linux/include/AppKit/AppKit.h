@@ -14,7 +14,7 @@ enum { NSWindowCollectionBehaviorFullScreenPrimary = 1 << 7, NSWindowCollectionB
 enum { NSCriticalRequest = 0 };
 enum { NSBackingStoreBuffered = 2, NSWindowBelow = -1, NSWindowAbove = 1 };
 enum { NSNormalWindowLevel = kCGNormalWindowLevel, NSFloatingWindowLevel = kCGFloatingWindowLevel, NSPopUpMenuWindowLevel = kCGPopUpMenuWindowLevel };
-typedef enum : NSInteger { NSApplicationActivationPolicyRegular = 0, NSApplicationActivationPolicyAccessory = 1 } NSApplicationActivationPolicy;
+typedef enum : NSInteger { NSApplicationActivationPolicyRegular = 0, NSApplicationActivationPolicyAccessory = 1, NSApplicationActivationPolicyProhibited } NSApplicationActivationPolicy;
 typedef enum : NSUInteger { NSTerminateCancel = 0, NSTerminateNow = 1 } NSApplicationTerminateReply;
 enum { NSModalResponseOK = 1, NSLineBorder = 1, NSProgressIndicatorStyleSpinning = 1, NSControlSizeSmall = 1 };
 enum { NSUserInterfaceLayoutOrientationVertical = 1, NSLayoutConstraintOrientationHorizontal = 0, NSLayoutAttributeLeading = 5, NSStackViewGravityLeading = 1, NSStackViewGravityTrailing = 3, NSStackViewDistributionFill = 0 };
@@ -159,6 +159,8 @@ enum { NSControlStateValueMixed = -1, NSControlStateValueOff = 0, NSControlState
 - (void)removeAllItems;
 - (instancetype)initWithTitle:(NSString *)t;
 - (NSMenuItem *)addItemWithTitle:(NSString *)t action:(SEL)a keyEquivalent:(NSString *)k;
+- (void)cancelTrackingWithoutAnimation;
+- (BOOL)popUpMenuPositioningItem:(NSMenuItem *)i atLocation:(NSPoint)p inView:(NSView *)v;
 @end
 @interface NSButton : NSControl
 @property (copy) NSString *keyEquivalent, *title;
