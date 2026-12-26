@@ -1,0 +1,7 @@
+== 811
+no answer from the VM
+no answer from the VM
+uvm-vmm 20497: disk.map, system-id cf1527a9bc7feefc5aff32e423c00550, serial in /Users/runner/work/macos-uvm/macos-uvm/out/vm/serial.log
+uvmctl: cannot connect to /Users/runner/work/macos-uvm/macos-uvm/out/vm/vsock/connect: Connection refused
+uvmctl: cannot connect to /Users/runner/work/macos-uvm/macos-uvm/out/vm/vsock/connect: Connection refused
+[exit 1 after 126 s]

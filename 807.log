@@ -1,0 +1,50 @@
+== 807
+programs with a start prepared by Apple: 1965 of 5773 kept
+cut libraries that a kept one names in its strings: 91 (named.tsv)
+links to libraries that aren't in this cache: 4
+asked for, but not in this cache: 6, such as /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Resources/FontInfo_BaseSystem/libXTFontStaticRegist
+slim in 11 s: {"volume": "786CD0A0-71EA-82F8-9585-BD4862AE6BCD", "disk": 13816250368, "files": 53087, "folders": 15013, "links": 6431, "hostBytes": 7121849833, "ownBytes": 54556475, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}, "system": "12a5eb762c42156d4f20f15972797fccada3ce41f
+VM ready at 7.04 s, first command done at 7.38 s
+      98
+launchd up after about 3 s
+Developer mode is now enabled.
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk1s1 on /Volumes/uvmxcode (hfs, local, read-only)
+/dev/disk4s1 on /Volumes/uvmdev (apfs, local, journaled, noatime)
+/dev/disk5s1 on /Volumes/ios (apfs, sealed, local, read-only, journaled, noatime)
+iOS 18.5.simruntime
+set up in 40 s
+device: rc 65 after 67 s
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/ibtool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/ibtool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/ibtool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/ibtool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/ibtool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: failed to read asset tags: The command `(cd /Volumes/uvmdev/app && /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Volumes/uvmdev/app/Probe/Assets.xcassets)` terminated with un
+** BUILD FAILED **
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/ibtool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+error: Failed to decode version info for '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool': The data couldn’t be read because it isn’t in the correct format. (stdout: '', stderr: ''
+note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'Probe' from project 'Probe')
+error: failed to read asset tags: The command `(cd /Volumes/uvmdev/app && /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Volumes/uvmdev/app/Probe/Assets.xcassets)` terminated with un
+** BUILD FAILED **
+
+
+The following build commands failed:
+	Building project Probe with scheme Probe and configuration Release
+(1 failure)
+Dec 26 05:36:57 Mac diskarbitrationd[97]: [default] unable to probe /dev/disk1s1 (status code 0xFFFFFFFC).
+Dec 26 05:36:58 Mac kernel[0]: [   45.003011]: System Policy: diskarbitrationd(97) allow file-read-data /dev/rdisk0s1vfs_xattr: doubleagentd port not valid
+Dec 26 05:36:59 Mac diskarbitrationd[97]: [default] unable to mount /dev/disk0s1 (status code 0x00000001).
+[exit 0 after 470 s]

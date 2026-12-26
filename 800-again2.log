@@ -1,0 +1,19 @@
+== 800 again, on a new Mac
+bd66b8f 0.0.10: the runners thread's work (runner scripts and example pools in the PKG, No
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+	<string>24H241</string>
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+plain in 9 s: {"volume": "58A6EABA-79DB-80FD-98DF-32BFBB1A2E00", "disk": 8640184320, "files": 47451, "folders": 12731, "links": 6246, "hostBytes": 1990587960, "ownBytes": 27776239, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}, "system": "6c6ad18b83e7e2c8512c9e71550a418101ab4e1d79286a16735f9c518d0e1647"}
+com.apple.SafariHistoryServiceAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/all.jobs/root/System/Library/LaunchAgents/com.apple.SafariHistoryServiceAgent.plist'
+com.apple.SafariLaunchAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/all.jobs/root/System/Library/LaunchAgents/com.apple.SafariLaunchAgent.plist'
+com.apple.SafariNotificationAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/all.jobs/root/System/Library/LaunchAgents/com.apple.SafariNotificationAgent.plist'
+com.apple.webkit.webpushd.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/all.jobs/root/System/Library/LaunchAgents/com.apple.webkit.webpushd.plist'
+demand: 135 jobs wait to be asked, 13 taken out
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+all in 4 s: {"volume": "B197A58D-2A5B-801E-8212-9A76B2E14394", "disk": 13831806976, "files": 54418, "folders": 15024, "links": 6448, "hostBytes": 7131972919, "ownBytes": 56278604, "changed": ["libnetw
+xcode in 2 s: {"volume": "74BDB64D-6E87-8196-A19B-07B16781108A", "disk": 15397535744, "files": 68340, "folders": 19116, "links": 8605, "hostBytes": 15167045042, "ownBytes": 31990881, "changed": [], "l
+/dev/rdisk6
+-rw-r--r--@ 1 runner  staff  12884901888 Dec 26 06:37 fresh.dmg
+[exit 0 after 93 s]

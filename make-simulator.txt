@@ -1,0 +1,23 @@
+com.apple.SafariHistoryServiceAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/layers/simulator/base.jobs/root/System/Library/LaunchAgents/com.apple.SafariHistoryServiceAgent.plist'
+com.apple.SafariLaunchAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/layers/simulator/base.jobs/root/System/Library/LaunchAgents/com.apple.SafariLaunchAgent.plist'
+com.apple.SafariNotificationAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/layers/simulator/base.jobs/root/System/Library/LaunchAgents/com.apple.SafariNotificationAgent.plist'
+com.apple.webkit.webpushd.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/layers/simulator/base.jobs/root/System/Library/LaunchAgents/com.apple.webkit.webpushd.plist'
+demand: 135 jobs wait to be asked, 13 taken out
+first start on this Mac: 229 s
+
+     240 of iOS's      359 services switched off in ios-off.txt
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/layers/simulator/devices/device_set.plist: No such file or directory
+544	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hvUUNVNEQ0/root/Library/Developer/CoreSimulator/Devices
+1	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hvUUNVNEQ0/app
+disks/uvmxcode-bead7ded10a0 in 11 s: {"volume": "A019F4B0-29E3-8D2E-A10A-6A4C15152FAF", "disk": 11297771520, "files": 67121, "folders": 18125, "links": 8531, "hostBytes": 11071318618, "ownBytes": 31243845, "changed": [], "leftOut": {"private": 0, "names": 0}, "system": "88df6f1871e94b6e8796d51952c8a91dcda320f7bcf7afd5cf3d3ea36f3fbde1"}
+disks/uvmbuild-1ce66c4d3e02 in 0 s: {"volume": "1F051946-B351-8596-9B19-675608167378", "disk": 96575488, "files": 1234, "folders": 988, "links": 74, "hostBytes": 90459782, "ownBytes": 667676, "changed": [], "leftOut": {"private": 0, "names": 1}, "system": "7613213a9ff090b17285294cef0d119f02a18ecacf121548c5aaa4f030b0dfa3"}
+disks/uvmsim-acf988755ef5 in 1 s: {"volume": "B836973F-87CA-80F2-9630-3C78832211CA", "disk": 4007550976, "files": 9, "folders": 4, "links": 0, "hostBytes": 4005296772, "ownBytes": 154112, "changed": [], "leftOut": {"private": 0, "names": 0}, "system": "5d7477dbcff6b4a0b30152448af60f9ee6bb3ab9bdf460c31de871046701c07e"}
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+disks/base-0032c8ccdfbf in 7 s: {"volume": "35398866-9707-80DD-8699-7F1AFF711737", "disk": 13831700480, "files": 54394, "folders": 15024, "links": 6448, "hostBytes": 7131972919, "ownBytes": 56240283, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}, "system": "12a5eb762c42156d4f20f15972797fccada3ce41fbe83e06db9fbcd89304b443"}
+BASE=disks/base-0032c8ccdfbf
+DISKS=disks/uvmxcode-bead7ded10a0/disk.map:ro\ disks/uvmbuild-1ce66c4d3e02/disk.map:ro\ disks/uvmsim-acf988755ef5/disk.map:ro\ /dev/rdisk6:ro
+WORK=/Users/runner/work/macos-uvm/macos-uvm/out/layers/simulator/work.dmg
+MEM=6G
+CPUS=4
+RUN=/Volumes/uvmbuild/guest/firststart.sh

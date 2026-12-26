@@ -1,0 +1,51 @@
+== 809
+VM ready at 6.82 s, first command done at 7.02 s
+/uvm/disabled.plist: OK
+/private/var/tmp/com.apple.CoreSimulator.SimDevice.12A3F535-638D-42A8-B25D-772E2C23EE06/disabled.plist: OK
+/private/var/tmp/com.apple.CoreSimulator.SimDevice.1549E5A8-30F2-4916-8019-686E5B0F2B2D/disabled.plist: OK
+/private/var/tmp/com.apple.CoreSimulator.SimDevice.1AA0AB89-FC8A-4DBA-B3AF-C4335267977F/disabled.plist: OK
+/private/var/tmp/com.apple.CoreSimulator.SimDevice.32B9C8EA-D8AF-4C4A-9E19-CC6BC6BD1F38/disabled.plist: OK
+/private/var/tmp/com.apple.CoreSimulator.SimDevice.43ED556B-E1B1-44E7-AEB9-EA48C66B52D3/disabled.plist: OK
+/private/var/tmp/com.apple.CoreSimulator.SimDevice.459DB881-A3D1-497A-A244-4885BA7C34B0/disabled.plist: OK
+/private/var/tmp/com.apple.CoreSimulator.SimDevice.580FE1DB-DACF-47D8-AB93-9E5F51D11737/disabled.plist: OK
+/private/var/tmp/com.apple.CoreSimulator.SimDevice.5D2E9CEA-C37F-4666-A3BD-0290B1BF4BE2/disabled.plist: OK
+/private/var/tmp/com.apple.CoreSimulator.SimDevice.7E26C21F-385A-4E25-84C2-200E2D2D0D02/disabled.plist: OK
+/private/var/tmp/com.apple.CoreSimulator.SimDevice.958DF37A-8447-4FD2-869E-0D67DDB4C9B9/disabled.plist: OK
+/private/var/tmp/com.apple.CoreSimulator.SimDevice.D68CC4F4-E142-4554-A1FB-0207E0E20919/disabled.plist: OK
+/private/var/tmp/com.apple.CoreSimulator.SimDevice.DC64C2E6-0376-4ECA-8F21-D67A7192A812/disabled.plist: OK
+grep: /var/log/system.log: Permission denied
+grep: /var/log/system.log: Permission denied
+sim: rc 0 after 275 s
+** TEST BUILD SUCCEEDED **
+Detected file type 'PNG' from extension
+Wrote screenshot to: /uvm/tmp/shot.png
+boot rc 0 after 7 s
+bootstatus after 269 s
+== where the time went
+  time  busy ready disk   faults   zeroed  read-MB  most time since the last line | phase
+   16 s   75%     9    4        0        0        0  SpringBoard 5, locationd 3, logd 3, backboardd 3 | 
+   49 s   50%    15    3        0        0        0  SpringBoard 5, SimRenderServer 5, locationd 4, pasted 3 | Waiting on BackBoard
+   71 s  108%    12    7        0        0        0  launchd_bootstrap.plis 15, liveactivitiesd 8, SpringBoard 6, SimRenderServer 6 | Waitin
+   90 s   89%    29    0        0        0        0  SpringBoard 6, securityd 5, diagnosticd 5, locationd 4 | Waiting on System App
+  113 s   78%    24    1        0        0        0  diagnosticd 9, locationd 8, SpringBoard 6, mobileassetd 4 | Waiting on System App
+  146 s   68%    28    0        0        0        0  diagnosticd 16, SpringBoard 14, locationd 7, geod 5 | Waiting on System App
+  168 s  104%    10    2        0        0        0  diagnosticd 14, SpringBoard 14, callservicesd 8, PosterBoard 6 | Waiting on System App
+  193 s   70%    12    0        0        0        0  diagnosticd 14, SpringBoard 8, callservicesd 8, PosterBoard 7 | Waiting on System App
+  217 s   81%     9    2        0        0        0  diagnosticd 14, SpringBoard 10, launchd_bootstrap.plis 7, iconservicesagent 4 | Waiting
+  234 s  102%     8    0        0        0        0  diagnosticd 15, SpringBoard 13, iconservicesagent 8, PhotosPosterProvider 4 | Waiting o
+== phases
+26 22 %: calm after 20 s
+-- 120 s:     t =      nans Interface orientation changed to Portrait
+grep: /var/log/system.log: Permission denied
+ 89.6   0:00.61 ps axo %cpu,time,command
+ 80.0   0:24.60 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+ 77.2   0:00.54 sed -E s|/[^ ]*/||
+ 26.5   2:46.08 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServ
+uitest: rc 0 after 239 s
+Test Case '-[ProbeUITests.CounterUITests testTappingCounts]' started.
+Test Case '-[ProbeUITests.CounterUITests testTappingCounts]' passed (104.682 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 104.682 (104.688) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 104.682 (104.694) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 104.682 (104.710) seconds
+** TEST EXECUTE SUCCEEDED **
+[exit 127 after 918 s]

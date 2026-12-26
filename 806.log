@@ -1,0 +1,43 @@
+== 806
+-rwxr-xr-x  1 runner  staff  720 May  8  2025 /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/devicectl
+/Applications/Xcode_16.4.app/Contents/Developer/usr/bin/devicectl
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Resources
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/ContentDeliveryServices
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/_CodeSignature
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/_CodeSignature/CodeResources
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Resources
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Resources/Info.plist
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Resources/version.plist
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/ContentDeliveryServices
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/ITunesPackage.framework
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/ITunesPackage.framework/Resources
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/ITunesPackage.framework/Versions
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/ITunesPackage.framework/ITunesPackage
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/MZXMLMarshalling.framework
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/MZXMLMarshalling.framework/Resources
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/MZXMLMarshalling.framework/Versions
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/MZXMLMarshalling.framework/MZXMLMarshalling
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/AppStoreService.framework
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/AppStoreService.framework/Resources
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/AppStoreService.framework/Versions
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/AppStoreService.framework/Support
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/AppStoreService.framework/AppStoreService
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/VoiceBoxClient.framework
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/VoiceBoxClient.framework/Resources
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/VoiceBoxClient.framework/Versions
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/VoiceBoxClient.framework/VoiceBoxClient
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/ITunesConnectFoundation.framework
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/ITunesConnectFoundation.framework/ITunesConnectFoundation
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/ITunesConnectFoundation.framework/Resources
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/ITunesConnectFoundation.framework/Versions
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/ITunesContentDelivery.framework
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/ITunesContentDelivery.framework/Resources
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/ITunesContentDelivery.framework/Versions
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/Frameworks/ITunesContentDelivery.framework/ITunesContentDelivery
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/Current
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Frameworks
+[exit 0 after 6 s]

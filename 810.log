@@ -1,0 +1,47 @@
+== 810
+com.apple.SafariHistoryServiceAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/allnet.jobs/root/System/Library/LaunchAgents/com.apple.SafariHistoryServiceAgent.plist'
+com.apple.SafariLaunchAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/allnet.jobs/root/System/Library/LaunchAgents/com.apple.SafariLaunchAgent.plist'
+com.apple.SafariNotificationAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/allnet.jobs/root/System/Library/LaunchAgents/com.apple.SafariNotificationAgent.plist'
+com.apple.webkit.webpushd.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/allnet.jobs/root/System/Library/LaunchAgents/com.apple.webkit.webpushd.plist'
+demand: 137 jobs wait to be asked, 13 taken out
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+allnet in 3 s: {"volume": "888C97BC-3BD8-8991-94AC-7E8217612E24", "disk": 13831815168, "files": 54420, "folders": 15024, "links": 6448, "hostBytes": 7131973945,
+xcode in 3 s: {"volume": "74BDB64D-6E87-8196-A19B-07B16781108A", "disk": 15397535744, "files": 68340, "folders": 19116, "links": 8605, "hostBytes": 15167045042,
+VM ready at 6.08 s, first command done at 6.35 s
+     100
+launchd up after about 2 s
+Developer mode is now enabled.
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk3s1 on /Volumes/uvmxcode (hfs, local, read-only)
+/dev/disk4s1 on /Volumes/uvmdev (apfs, local, journaled, noatime)
+/dev/disk5s1 on /Volumes/ios (apfs, sealed, local, read-only, journaled, noatime)
+iOS 18.5.simruntime
+set up in 18 s
+73	0	com.github.uvm.net
+76	0	com.github.uvm.agent
+75	0	com.github.uvm.dns
+	inet 192.168.65.2 netmask 0xffffff00 broadcast 192.168.65.255
+cat: /etc/resolv.conf: No such file or directory
+names and HTTPS: rc 6, 2 s
+    curl: (6) Could not resolve host: github.com
+    000 in 2.047415 s
+git: rc 0, 25 s
+    git version 2.39.5 (Apple Git-154)
+git clone: rc 128, 0 s
+    fatal: unable to access 'https://github.com/apple/swift-argument-parser/': Could not resolve host: github.com
+Swift package with one from GitHub, built and run: rc 1, 56 s
+    Fetching https://github.com/apple/swift-argument-parser
+    Fetching https://github.com/apple/swift-argument-parser
+    error: Git command 'git -C /var/root/Library/Caches/org.swift.swiftpm/repositories/swift-argument-parser-54a11a8d config --get remote.origin.url' failed: fatal: cannot change to '/var/root/Library/Caches/org.swift.swiftpm/repositories/swift
+Instruments' recorder lists devices: rc 142, 70 s
+devices: rc 0, 12 s
+    Install Failed: The package CoreTypes.pkg fails to meet Gatekeeper policy.
+    No devices found.
+altool: rc 1, 7 s
+    Error: The file doesn’t exist.
+     'The file “Defaults.properties” couldn’t be opened because there is no such file.'.
+notarytool: rc 0, 6 s
+    1.0.0 (38)
+[exit 127 after 230 s]

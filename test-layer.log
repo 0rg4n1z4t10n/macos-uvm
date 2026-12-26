@@ -1,0 +1,55 @@
+Command line invocation:
+    /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -collect-test-diagnostics never -destination "platform=iOS Simulator,id=5D2E9CEA-C37F-4666-A3BD-0290B1BF4BE2" -parallel-testing-enabled NO "-only-testing:ProbeTests" test-without-building
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+2026-12-26 06:10:23.586206+0000 Probe[946:5463] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=946
+2026-12-26 06:10:23.589520+0000 Probe[946:5463] SecTaskCopyDebugDescription: Probe[946]/0#-1 LF=22
+2026-12-26 06:10:23.711180+0000 Probe[946:5463] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=946
+2026-12-26 06:10:23.716466+0000 Probe[946:5463] SecTaskCopyDebugDescription: Probe[946]/0#-1 LF=22
+2026-12-26 06:10:23.720613+0000 Probe[946:5463] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=946
+2026-12-26 06:10:23.722854+0000 Probe[946:5463] SecTaskCopyDebugDescription: Probe[946]/0#-1 LF=22
+2026-12-26 06:10:23.798662+0000 Probe[946:5463] [library] load_eligibility_plist: Failed to open /Volumes/uvmwork/root/Library/Developer/CoreSimulator/Devices/5D2E9CEA-C37F-4666-A3BD-0290B1BF4BE2/data/Containers/Data/Application/B746EC82-1E1E-44B2-9ACD-347713BDD163/private/var/db/eligibilityd/eligibility.plist: No such file or directory(2)
+2026-12-26 06:10:24.298978+0000 Probe[946:5669] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was invalidated. Reason: failed at lookup with error 3 - No such process
+2026-12-26 06:10:24.862227+0000 Probe[946:5671] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=946
+2026-12-26 06:10:24.874651+0000 Probe[946:5671] SecTaskCopyDebugDescription: Probe[946]/0#-1 LF=22
+Test Suite 'All tests' started at 2026-12-25 22:10:39.065.
+Test Suite 'ProbeTests.xctest' started at 2026-12-25 22:10:39.075.
+Test Suite 'CounterXCTests' started at 2026-12-25 22:10:39.076.
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' started.
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' passed (0.045 seconds).
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' started.
+UVM-TEST uvm-iphone, iOS 18.5
+UVM-METAL none
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' passed (0.097 seconds).
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' started.
+2026-12-26 06:10:39.258732+0000 Probe[946:5758] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=946
+2026-12-26 06:10:39.262412+0000 Probe[946:5758] SecTaskCopyDebugDescription: Probe[946]/0#-1 LF=22
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' passed (0.253 seconds).
+Test Suite 'CounterXCTests' passed at 2026-12-25 22:10:39.476.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.396 (0.400) seconds
+Test Suite 'ProbeTests.xctest' passed at 2026-12-25 22:10:39.524.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.396 (0.449) seconds
+Test Suite 'All tests' passed at 2026-12-25 22:10:39.524.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.396 (0.459) seconds
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: x86_64-apple-ios13.0-simulator
+◇ Test label(count:expected:) started.
+◇ Passing 2 arguments count → 0, expected → "0 taps" to label(count:expected:)
+​◇ Passing 2 arguments count → 1, expected → "1 tap" to label(count:expected:)
+​◇ Passing 2 arguments count → 2, expected → "2 taps" to label(count:expected:)
+​✔ Test label(count:expected:) passed after 0.016 seconds.
+✔ Test run with 1 test passed after 0.033 seconds.
+2026-12-26 06:10:42.051 xcodebuild[910:5055] [MT] IDETestOperationsObserverDebug: 129.262 elapsed -- Testing started completed.
+2026-12-26 06:10:42.051 xcodebuild[910:5055] [MT] IDETestOperationsObserverDebug: 0.002 sec, +0.002 sec -- start
+2026-12-26 06:10:42.058 xcodebuild[910:5055] [MT] IDETestOperationsObserverDebug: 129.262 sec, +129.260 sec -- end
+
+Test session results, code coverage, and logs:
+	/Volumes/uvmwork/work/dd/Logs/Test/Test-Probe-2026.12.25_22-08-31--0800.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

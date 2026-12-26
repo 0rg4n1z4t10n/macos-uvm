@@ -1,0 +1,12 @@
+== 805
+Running altool at path '/Applications/Xcode_16.4.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Frameworks/AppStoreService.framework/Support/altool'...
+8.303.16303 [CD version: 12.163.7 (16307)]
+/Applications/Xcode_16.4.app/Contents/Developer/usr/bin/devicectl
+/Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/Resources/bin/devicectl
+/Applications/Xcode_16.4.app/Contents/Applications/Instruments.app/Contents/Frameworks/XCTraceCore.framework
+5.9M	/Applications/Xcode_16.4.app/Contents/Applications/Accessibility Inspector.app
+8.4M	/Applications/Xcode_16.4.app/Contents/Applications/Create ML.app
+1.4M	/Applications/Xcode_16.4.app/Contents/Applications/FileMerge.app
+ 39M	/Applications/Xcode_16.4.app/Contents/Applications/Instruments.app
+192M	/Applications/Xcode_16.4.app/Contents/Applications/Reality Composer Pro.app
+[exit 0 after 467 s]

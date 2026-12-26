@@ -1,0 +1,12 @@
+== 803
+2:room	1024
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+"disk": 8447090688
+1 all: VM ready at 8.38 s, first command done at 8.74 s
+1 small: VM ready at 4.57 s, first command done at 4.71 s
+2 all: VM ready at 4.83 s, first command done at 4.98 s
+2 small: VM ready at 4.33 s, first command done at 4.46 s
+3 all: VM ready at 4.43 s, first command done at 4.63 s
+3 small: VM ready at 7.60 s, first command done at 7.78 s
+[exit 1 after 61 s]

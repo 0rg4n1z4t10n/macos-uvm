@@ -1,0 +1,19 @@
+== 800
+bd66b8f 0.0.10: the runners thread's work (runner scripts and example pools in the PKG, No
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+	<string>24H241</string>
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+plain in 5 s: {"volume": "9B1AC139-9583-8A49-83A1-16A9BF67AC75", "disk": 8640184320, "files": 47451, "folders": 12731, "links": 6246, "hostBytes": 1990587960, "ownBytes": 27776239, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}, "system": "6c6ad18b83e7e2c8512c9e71550a418101ab4e1d79286a16735f9c518d0e1647"}
+com.apple.SafariHistoryServiceAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/all.jobs/root/System/Library/LaunchAgents/com.apple.SafariHistoryServiceAgent.plist'
+com.apple.SafariLaunchAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/all.jobs/root/System/Library/LaunchAgents/com.apple.SafariLaunchAgent.plist'
+com.apple.SafariNotificationAgent.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/all.jobs/root/System/Library/LaunchAgents/com.apple.SafariNotificationAgent.plist'
+com.apple.webkit.webpushd.plist: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/all.jobs/root/System/Library/LaunchAgents/com.apple.webkit.webpushd.plist'
+demand: 135 jobs wait to be asked, 13 taken out
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+all in 4 s: {"volume": "7A46020C-D052-87E5-A2F0-6171F29EE3AF", "disk": 13815963648, "files": 53086, "folders": 15013, "links": 6431, "hostBytes": 7121564817, "ownBytes": 54556475, "changed": ["libnetw
+xcode in 5 s: {"volume": "168227F6-705F-8E64-807A-D36B60DC15F1", "disk": 15309205504, "files": 67337, "folders": 18645, "links": 8568, "hostBytes": 15081825557, "ownBytes": 31539603, "changed": [], "l
+/dev/rdisk6
+-rw-r--r--@ 1 runner  staff  12884901888 Dec 26 05:13 fresh.dmg
+[exit 0 after 257 s]

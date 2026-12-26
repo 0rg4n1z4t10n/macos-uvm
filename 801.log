@@ -1,0 +1,8 @@
+== 801
+1 plain: VM ready at 6.20 s, first command done at 6.27 s
+1 all: VM ready at 9.95 s, first command done at 10.29 s
+2 plain: VM ready at 4.15 s, first command done at 4.24 s
+2 all: VM ready at 6.34 s, first command done at 6.57 s
+3 plain: VM ready at 3.25 s, first command done at 3.30 s
+3 all: VM ready at 5.73 s, first command done at 5.88 s
+[exit 127 after 47 s]

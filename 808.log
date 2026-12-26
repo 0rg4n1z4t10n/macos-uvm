@@ -1,0 +1,64 @@
+== 808
+== simulator
+simulator made in 382 s
+VM ready at 7.42 s, first command done at 7.62 s
+ready in 42 s
+Detected file type 'PNG' from extension
+Wrote screenshot to: /uvm/tmp/shot.png
+boot rc 0 after 17 s
+bootstatus after 450 s
+umount(/Volumes/uvmwork): Resource busy -- try 'diskutil unmount'
+simulator's run step took 762 s
+VM ready at 12.40 s, first command done at 12.58 s
+ready in 46 s
+-- 122 s:     
+grep: /var/log/system.log: Permission denied
+ 57.6   0:02.11 swift-frontend -frontend -emit-module -experimental-skip-non-inlinable-fun
+ 54.8   0:02.13 swift-frontend -frontend -emit-module -experimental-skip-non-inlinable-fun
+  3.2   0:00.72 bash /Volumes/uvmbuild/guest/app.sh sim
+  2.3   0:07.16 fseventsd
+sim: rc 0 after 137 s
+** TEST BUILD SUCCEEDED **
+Detected file type 'PNG' from extension
+Wrote screenshot to: /uvm/tmp/shot.png
+boot rc 0 after 8 s
+bootstatus after 227 s
+94 69 91 79 83 86 89 18 1 %: calm after 94 s
+-- 124 s: 2026-12-26 06:10:24.874651+0000 Probe[946:5671] SecTaskCopyDebugDescription: Probe[946]/0#-1 LF=22
+grep: /var/log/system.log: Permission denied
+ 63.0   0:09.45 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+ 39.1   0:08.78 Probe
+ 30.1   0:00.22 ps axo %cpu,time,command
+ 19.7   0:00.18 sed -E s|/[^ ]*/||
+test: rc 0 after 141 s
+2026-12-26 06:10:24.298978+0000 Probe[946:5669] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was inval
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' started.
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' passed (0.045 seconds).
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' started.
+UVM-TEST uvm-iphone, iOS 18.5
+UVM-METAL none
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' passed (0.097 seconds).
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' started.
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' passed (0.253 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.396 (0.400) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.396 (0.449) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.396 (0.459) seconds
+◇ Test run started.
+​✔ Test label(count:expected:) passed after 0.016 seconds.
+✔ Test run with 1 test passed after 0.033 seconds.
+** TEST EXECUTE SUCCEEDED **
+-- 124 s:     t =    19.67s     Launch dev.uvm.probe
+grep: /var/log/system.log: Permission denied
+135.0   0:07.09 VTEncoderXPCService
+ 76.5   1:05.95 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
+ 34.2   3:03.11 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 25.9   0:47.47 diagnosticd
+uitest: rc 0 after 144 s
+Test Case '-[ProbeUITests.CounterUITests testTappingCounts]' started.
+Test Case '-[ProbeUITests.CounterUITests testTappingCounts]' passed (46.213 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.213 (46.218) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.213 (46.243) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.213 (46.266) seconds
+** TEST EXECUTE SUCCEEDED **
+simulator: passed
+[exit 0 after 2015 s]

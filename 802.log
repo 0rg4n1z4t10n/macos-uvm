@@ -1,0 +1,61 @@
+== 802
+VM ready at 7.47 s, first command done at 7.66 s
+      98
+launchd up after about 4 s
+Developer mode is now enabled.
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk3s1 on /Volumes/uvmxcode (hfs, local, read-only)
+/dev/disk4s1 on /Volumes/uvmdev (apfs, local, journaled, noatime)
+/dev/disk5s1 on /Volumes/ios (apfs, sealed, local, read-only, journaled, noatime)
+iOS 18.5.simruntime
+set up in 59 s
+archive for iPhone, unsigned: rc 0, 244 s
+    warning: All interface orientations must be supported unless the app requires full screen. (in target 'Probe' from project 'Probe')
+    note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'Probe' from project 'Probe')
+Probe.xcarchive
+Probe.xcarchive/Products
+Probe.xcarchive/Products/Applications
+Probe.xcarchive/Products/Applications/Probe.app
+Probe.xcarchive/Products/Applications/Probe.app/AppIcon60x60@2x.png
+Probe.xcarchive/Products/Applications/Probe.app/Assets.car
+Probe.xcarchive/Products/Applications/Probe.app/AppIcon76x76@2x~ipad.png
+Probe.xcarchive/Products/Applications/Probe.app/LaunchScreen.storyboardc
+Metal shader compiled: rc 0, 8 s
+Metal library linked: rc 0, 4 s
+C program with symbols: rc 0, 9 s
+debugger: rc 0, 14 s
+    (lldb) bt 1
+    * thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+        frame #0: 0x000000010000034b d`main at d.c:1:22
+    (lldb) continue
+    Process 303 resuming
+    Process 303 exited with status = 42 (0x0000002a)
+Swift package built: rc 0, 24 s
+    [3/4] Compiling Two Two.swift
+    [4/4] Emitting module Two
+    Build complete! (4.00s)
+Swift package's tests: rc 0, 88 s
+    ↳ Testing Library Version: 124.4
+    ↳ Target Platform: x86_64-apple-macos14.0
+    ✔ Test run with 0 tests passed after 0.001 seconds.
+results tool: rc 0, 6 s
+    xcresulttool version 23714, format version 3.53 (current)
+coverage tool: rc 1, 9 s
+    Error: unrecognized command '--help'
+Instruments' recorder lists devices: rc 134, 3 s
+    dyld[393]: Library not loaded: @rpath/XCTraceCore.framework/Versions/A/XCTraceCore
+      Referenced from: <A1DC38CF-ABCD-32EE-89FF-B979870E612C> /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/xctrace
+      Reason: tried: '/Volumes/uvmxcode/Xcode.app/Contents/SharedFrameworks/XCTraceCore.framework/Versions/A/XCTraceCore' (no such file), '/Volumes/uvmxcode/Xcode.app/Contents/Applications/Instruments.app/Contents/Frameworks/XCTraceCore.framewo
+devices over USB and network: rc 71, 3 s
+    xcrun: error: can't exec '/Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/devicectl' (errno=No such file or directory)
+notarytool: rc 0, 3 s
+    1.0.0 (38)
+altool: rc 1, 4 s
+    Error: The file doesn’t exist.
+     'The file “Defaults.properties” couldn’t be opened because there is no such file.'.
+stapler: rc 64, 6 s
+            Validates an existing stapled ticket.
+    Supported file formats are: UDIF disk images, code-signed executable
+    bundles, and signed "flat" installer packages.
+[exit 0 after 517 s]

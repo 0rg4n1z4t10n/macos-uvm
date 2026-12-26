@@ -1,0 +1,50 @@
+Command line invocation:
+    /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -collect-test-diagnostics never -destination "platform=iOS Simulator,id=5D2E9CEA-C37F-4666-A3BD-0290B1BF4BE2" -parallel-testing-enabled NO "-only-testing:ProbeUITests" test-without-building
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+2026-12-26 06:11:14.036832+0000 ProbeUITests-Runner[1002:6101] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-25 22:12:24.536.
+Test Suite 'ProbeUITests.xctest' started at 2026-12-25 22:12:24.557.
+Test Suite 'CounterUITests' started at 2026-12-25 22:12:24.579.
+Test Case '-[ProbeUITests.CounterUITests testTappingCounts]' started.
+    t =     0.00s Start Test at 2026-12-25 22:12:24.585
+    t =    19.61s Set Up
+    t =    19.67s Open dev.uvm.probe
+    t =    19.67s     Launch dev.uvm.probe
+    t =    38.13s         Setting up automation session
+    t =    40.05s         Wait for dev.uvm.probe to idle
+    t =    42.01s Waiting 60.0s for "count" StaticText to exist
+    t =    43.07s     Checking `Expect predicate `existsNoRetry == 1` for object "count" StaticText`
+    t =    43.07s         Checking existence of `"count" StaticText`
+    t =    43.28s Find the "count" StaticText
+    t =    43.36s Tap "tap" Button
+    t =    43.37s     Wait for dev.uvm.probe to idle
+    t =    43.39s     Find the "tap" Button
+    t =    43.51s     Check for interrupting elements affecting "tap" Button
+    t =    43.72s     Synthesize event
+    t =    44.38s     Wait for dev.uvm.probe to idle
+    t =    44.47s Waiting 20.0s for "1 tap" StaticText to exist
+    t =    45.55s     Checking `Expect predicate `existsNoRetry == 1` for object "1 tap" StaticText`
+    t =    45.55s         Checking existence of `"1 tap" StaticText`
+    t =    45.63s Tear Down
+Test Case '-[ProbeUITests.CounterUITests testTappingCounts]' passed (46.213 seconds).
+Test Suite 'CounterUITests' passed at 2026-12-25 22:13:10.797.
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.213 (46.218) seconds
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-25 22:13:10.800.
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.213 (46.243) seconds
+Test Suite 'All tests' passed at 2026-12-25 22:13:10.802.
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.213 (46.266) seconds
+2026-12-26 06:13:11.253 xcodebuild[997:5989] [MT] IDETestOperationsObserverDebug: 138.046 elapsed -- Testing started completed.
+2026-12-26 06:13:11.253 xcodebuild[997:5989] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 06:13:11.253 xcodebuild[997:5989] [MT] IDETestOperationsObserverDebug: 138.046 sec, +138.046 sec -- end
+
+Test session results, code coverage, and logs:
+	/Volumes/uvmwork/work/dd/Logs/Test/Test-Probe-2026.12.25_22-10-52--0800.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

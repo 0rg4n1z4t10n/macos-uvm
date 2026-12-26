@@ -1,0 +1,27 @@
+== 804
+rest in 11 s: {"volume": "A7FE2883-CB07-8E18-BC44-55F135DE04FA", "disk": 8644382720, "files": 47486, "folders": 12731, "links": 6247, "hostBytes": 1989565640, "ownBytes": 31790353, "changed": ["libnet
+syslib in 4 s: {"volume": "D1A18477-1E3D-8C6D-A520-25C24F9766A1", "disk": 6898343936, "files": 38699, "folders": 12625, "links": 3362, "hostBytes": 6722717546, "ownBytes": 42458038, "changed": ["libne
+VM ready at 5.30 s, first command done at 5.64 s
+      98
+launchd up after about 11 s
+Developer mode is now enabled.
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk4s1 on /Volumes/uvmxcode (hfs, local, read-only)
+/dev/disk5s1 on /Volumes/uvmdev (apfs, local, journaled, noatime)
+/dev/disk6s1 on /Volumes/ios (apfs, sealed, local, read-only, journaled, noatime)
+iOS 18.5.simruntime
+set up in 53 s
+/dev/disk1s1 on /System/Library (hfs, local, read-only)
+libraries /System/Library
+path /Volumes/uvmxcode/bin
+path /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin
+path /Volumes/uvmxcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+-- 122 s:     /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/actool /Volumes/uvmdev/app/Probe/Assets.xcassets --compile /uvm/work/dd/Build/Intermediates.noindex/P
+ 91.8   0:33.76 swift-frontend -frontend -c /Volumes/uvmdev/app/Probe/CounterView.swift /V
+ 57.3   0:06.48 AssetCatalogSimulatorAgent --hostToRemoteFIFO /var/folders/zz/zyxvpxvq6csf
+ 27.2   0:00.16 sort -rn
+ 25.9   0:00.12 head -4
+device: rc 0 after 166 s
+** BUILD SUCCEEDED **
+[exit 0 after 394 s]
