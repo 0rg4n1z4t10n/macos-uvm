@@ -1,0 +1,11 @@
+12.7.6 21H1320 arm64eBaseSystem.dmg 498142120 bytes, starts with b'BXDI' ends in b'\xb9\x05\x88\x93'
+
+ERRORS:
+There are data after the end of archive
+
+
+Archives with Errors: 1
+
+Open Errors: 1
+
+find: ‘/tmp/tmp.zSiBGK0fWW/cache’: No such file or directory
