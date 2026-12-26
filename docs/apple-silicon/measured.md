@@ -1,0 +1,136 @@
+# Measured on a real Apple silicon Mac
+
+## Boot test 0.0.11: Terminal in a window of the Mac
+
+The owner's M5 Max, macOS 26.7.2, 2026-12-25, by hand, a handful of starts.
+
+- **Terminal shows, takes typing and runs commands.** Its window opens at 2.7 s and stays black until 31.3 to 31.5 s, the same in every start and
+  whether or not he clicks or types.
+- **The drawing check saw only black** in all five ways to fetch pictures. It ended at 26 s, too early to see the first picture.
+- **Card mode 1 ran without a crash.** Mode 2 had ended the process in 0.0.10.
+- **The key store gave no answer within 8 s**, with and without promised storage and `-restore`.
+- What else he found is in [window-tests.md](window-tests.md).
+
+## Boot tests 0.0.8 and 0.0.9: windows, and the first command at once
+
+The owner's M5 Max, macOS 26.7.2, 2026-12-25, both in **low power mode**, so not comparable with 0.0.7 below. Same guest. Medians of five starts,
+milliseconds from the start of our tool.
+
+| Start | 0.0.8: agent ready, command | 0.0.9: agent ready, command | 0.0.9: web answer, https |
+|---|---|---|---|
+| Base on our disk device | 156, 208 | 193, 199 | - |
+| Base mapped as a RAM disk | 141, 192 | 194, 200 | - |
+| Base on our disk device, read anew | 208, 262 | 245, 254 | - |
+| Disk, two layers | 157, 215 | 200, 211 | - |
+| Disk and network | 158, 209 | 191, 194 | 884, 1265 |
+| RAM disk and network | 143, 195 | 202, 205 | 913, 1282 |
+
+- **The first command takes 3 to 7 ms after the agent is ready instead of 51.** Our first process is arm64e since 0.0.9, so the kernel maps the
+  library cache once and not again for the first command. Part of that work moved in front of the agent: the total gain is about 10 to 15 ms.
+- **The web answer is half curl's own start:** `curl --version`, run twice, takes 412 to 419 ms, the fetch itself 279 to 354.
+- **`uvm-start`:** first command after 201 and 210 ms, and the guest ended by itself when asked to.
+- **Windows open, but everything is black:** window server after about 1.5 s, Terminal's window with bash in it, a typed command ran in it. No pixel
+  is lit, neither in the guest's own picture nor in ours. The window server ended 19 to 30 s after its start and came back.
+- **Web Browser shows no window:** `secinitd` waits for `containermanagerd`, and that for the key store's driver.
+- **The start with all protection on still fails:** in 0.0.8 the command was killed (status 137), in 0.0.9 our arm64e first process was (reason
+  namespace 28, 0x105). Under emulation 0.0.8's start worked, but there all processes share one set of keys. 0.0.9's wasn't tried there.
+
+## Boot test 0.0.7: the real base, with network and layers
+
+The owner's M5 Max, macOS 26.7.2, 2026-12-25, high power mode. Guest: Apple's recovery system 27.3.1 as the base, our first process, 4
+processors, 4 GB. Milliseconds from the start of our tool, lowest to highest of five starts.
+
+| Start | Kernel entered | Agent ready | First command answered | First web answer | First https answer |
+|---|---|---|---|---|---|
+| As 0.0.6's best (small RAM disk) | 8 to 11 | 123 to 127 (first 181) | 133 to 138 (first 192) | - | - |
+| **Base on our disk device** | 17 to 18 | 106 to 112 | **141 to 150** | - | - |
+| Base mapped as a RAM disk | 16 | 99 to 106 | 133 to 142 | - | - |
+| Base on our disk device, read anew from the Mac's disk | 17 to 18 | 155 to 166 | 191 to 202 | - | - |
+| Base as a RAM disk, read anew | 6 to 7 | 134 to 138 | 170 to 173 | - | - |
+| Disk, one layer | 17 to 18 | 107 to 112 | 148 to 155 | - | - |
+| Disk, two layers | 17 to 18 | 107 to 111 | 146 to 155 | - | - |
+| Disk and network | 18 | 109 to 111 | 144 to 148 | 593 to 621 | 754 to 850 |
+| RAM disk and network | 6 to 17 | 91 to 102 | 126 to 137 | 565 to 621 | 730 to 868 |
+
+- **45 of 45 starts answered.** `uvm-start`, the command that uvm calls, answered after 149 and 155 ms, and its layer's command ran.
+- **The first command takes about 35 ms, later ones less than 5**, against 11 for the first one on the small RAM disk. Probably because it is the first program that maps
+  recovery's library cache.
+- **The web answer is mostly not the network:** curl counts about 175 ms of the 440 between the first command and the answer.
+- **The start with all protection on failed** (status 137). Repaired since, seen working under emulation only.
+- **TERM didn't end the VM within 10 s:** the guest halts its processors and nobody told the monitor. Repaired since, not seen on a Mac yet.
+
+## Boot test 0.0.6: our first process answers a command
+
+The owner's M5 Max, macOS 26.7.2, 2026-12-24. Same guest, with our own first process in front of Apple's launchd. Milliseconds from the start
+of our tool, five starts each, no network and no real disk.
+
+| Start | Kernel entered | First program | Agent ready | First command answered |
+|---|---|---|---|---|
+| As 0.0.5 | 66 to 68 | 248 to 249 (one 136) | - | - |
+| Image4 waits set to 0 | 63 to 69 | 139 to 145 | - | - |
+| Disk mapped | 24 to 28 | 97 to 106 | - | - |
+| Disk and kernel mapped | 6 (first 10) | 83 to 88 (first 168) | - | - |
+| **Our first process, 4 processors, 4 GB** | **9** | **99 to 103** | **128 to 131** | **140 to 143** |
+| Never interrupted for sampling | 9 | - | 128 to 131 | 140 to 143 |
+| Own keys for each process | 9 to 10 | - | 126 to 131 | 137 to 143 |
+| 1 processor | 9 | - | 131 to 132 | 143 to 144 |
+| 2 processors | 9 to 12 | - | 127 to 134 | 139 to 146 |
+| 2 GB | 9 | - | 125 to 128 | 136 to 140 |
+
+- **30 of 30 starts with our first process answered**, in 136 to 146 ms.
+- **What each change was worth:** no Image4 waits about 100 ms, disk mapped about 40, kernel mapped about 15.
+- **Where the rest goes:** 9 ms until the kernel runs, about 90 in the kernel, 28 from the first program to the agent, 12 for the command.
+- **No measurable difference:** number of processors, 2 or 4 GB, one key set for all or one for each process, sampling.
+- **The start with every device of Apple's tree panicked** in the driver of the PCI bus's interrupts. That start had no PCI bus from us, so
+  the test was wrong, not the tree. The whole tree must always come with our bus.
+
+## Boot tests 0.0.12 and 0.0.13
+
+On the same M5 Max, 2026-12-25, each start opening Terminal. Seconds from the VM's start.
+
+| | 0.0.12, usual | Window server 5 s later | Dark look asked for | 0.0.13, usual | 0.0.13, card in a process of its own |
+|---|---|---|---|---|---|
+| The window server is up | 1.2 | 6.2 | 1.3 | 1.5 | 1.2 |
+| Terminal's first window | | | | 3.1 | 3.1 |
+| The first real picture | 31.2 | 36.7 | 31.4 | 31.3 | 31.8 |
+| The title bar | See-through | See-through | See-through | See-through | Blurred, without its color |
+
+- **The picture comes 30 s after the window server's start, whatever the age of the VM.** The same under emulation on a GitHub Mac, there about 35 s after it takes connections.
+- **Boot test 0.0.14**, with the dark look and the card in a process of its own: window server 1.4 s, first window 3.7 s, first picture 31.9 s. Title bar and new tabs are right.
+- **The cause of the 30 s, found in the running VM of 0.0.14:** nobody tells the window server to begin. With that call its first picture came 1.2 s after its start (2 of 2), without it after 30.x s (3 of 3).
+- **Cmd+T ended Terminal** in 0.0.13 in `CA::Layer::set_sublayers`, called while AppKit builds the tab bar.
+
+## The real base, under emulation only
+
+Apple's recovery system 27.3.1 as the base, on GitHub's Macs under QEMU, where times mean nothing. It answers commands with the base mapped
+as a RAM disk and with the base on our disk device. With our network card and gvproxy it gets an address and fetches pages over http and
+https. Two extra disks are mounted as layers, their folders are on the agent's PATH, and a program with only an ad hoc signature runs from
+one.
+
+## Boot test 0.0.5
+
+Boot test 0.0.5 on the owner's Mac, 2026-12-24: M5 Max, macOS 26.7.2. Guest: Apple's kernel from macOS 27.3.1 with recovery's RAM
+disk. "First program" is the first instruction of macOS's own launchd. No command of ours ran in the guest yet.
+
+| Milliseconds, 4 processors, 4 GB | On battery, low power mode | Plugged in, high power mode |
+|---|---|---|
+| Our tool starts, places kernel and disk by copying | 78 to 79 | 60 to 62 |
+| The same with the disk mapped | 22 to 26 | 16 to 18 |
+| From there to entering the kernel | 4 | 3 to 4 |
+| Kernel to first program | 106, 210, 210 | 182, 186, 179 |
+| Kernel to first program, 1 processor, 2 GB | 209, 101, 205 | 173, 175, 173 |
+| **Total, disk mapped** | **241 to 245** | **201 to 203** |
+
+- **Nothing in Hypervisor.framework stands in the way.** The public entitlement and an ad hoc signature were enough. Creating the VM takes
+  0.2 ms, one trip out of the guest 0.86 µs.
+- **Quiet starts fall into two groups about 100 ms apart.** One of 18 was fast when plugged in (76 ms), four of 18 on battery. The profile
+  has the first processor waiting for 59% of a slow start.
+- **The cause, confirmed under emulation:** at each start the `Image4` driver writes about ten settings and looks every 10 ms whether the
+  write is done. The start with a log shows gaps of 10.07 ms there. A fast start is one where each write was done at the first look
+  (inferred from the driver's code). With the wait set to 0 in memory, no write needed a second look.
+- **Per-process keys stopped at once** in 0.0.5: the kernel asked for the default keys (call `0xc1000001`), which our monitor didn't answer.
+  XNU's document on these calls gives the answer: default A key, B key, user diversifier and G key in `x1` to `x4`.
+- **"Fewer checks" was mislabelled.** Its options were in the wrong order, so it started the variant with every device listed. That one
+  restarts after about 80 ms, twice out of two. It says nothing about fewer checks. The next version compares each start with its label.
+- **After the first program, Apple's launchd is slow in this setup:** its first job starts after about 0.2 s more, the restore tool after
+  0.4 s. With the log on, so these are upper limits.

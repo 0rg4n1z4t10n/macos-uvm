@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""lipo -thin arm64 IN -output OUT: the part of a universal program for Apple silicon."""
+import pathlib
+import struct
+import sys
+
+if len(sys.argv) != 6 or sys.argv[1:3] != ["-thin", "arm64"] or sys.argv[4] != "-output":
+    sys.exit(__doc__)
+data = pathlib.Path(sys.argv[3]).read_bytes()
+magic, count = struct.unpack_from(">II", data)
+if magic != 0xCAFEBABE:
+    sys.exit("lipo: %s isn't universal" % sys.argv[3])
+for i in range(count):
+    kind, _, at, size, _ = struct.unpack_from(">5I", data, 8 + 20 * i)
+    if kind == 0x0100000C:
+        pathlib.Path(sys.argv[5]).write_bytes(data[at:at + size])
+        sys.exit()
+sys.exit("lipo: no arm64 in %s" % sys.argv[3])

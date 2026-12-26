@@ -18,6 +18,9 @@ and open it. It installs `uvm`, `uvm-runner` and the guest agent into
 `/usr/local`. Needs macOS 14 or later: an Apple silicon Mac for full macOS
 images, or an Intel Mac for images on the macOS recovery base (below).
 
+For Apple silicon there is also a preview of what comes next, `macos-uvm-apple-silicon-preview-<version>.dmg` in the same release: an app that starts macOS in
+about 0.2 s and shows the VM's Terminal, Safari and other apps in windows of the Mac ([README](arm64-boot-test/app/preview.md)).
+
 ## Use
 
 ```sh
