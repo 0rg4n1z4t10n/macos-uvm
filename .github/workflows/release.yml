@@ -69,7 +69,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 703b7e0629a466436204e724ae9ba7b4c476f1e2 # claude/project-thread-jbhtcc
+          ref: 29e6da24676b3ec4e3b7cd6ea5914f5202f4ee1e # claude/project-thread-jbhtcc
       - run: |
           python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
           echo "$GITHUB_SHA" > vmm/ci/swift-macos/uvm
