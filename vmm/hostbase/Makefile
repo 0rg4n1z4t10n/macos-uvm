@@ -12,5 +12,6 @@ test: build/hostfs
 	python3 test_base_spec.py build/hostfs
 	python3 test_secure_spec.py build/hostfs
 	./test_recipe.sh
+	./test_boot.sh
 clean: ; rm -rf build
 .PHONY: test clean
