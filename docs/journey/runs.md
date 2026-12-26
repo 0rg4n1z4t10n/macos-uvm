@@ -148,3 +148,22 @@ ROW runner-job … 7.89 7.96
 ```
 
 The attempts before it: 51803286909 (GitHub refused to register a runner: the token still waited for the organization's approval), 51827648494 (a disk mount failed silently while the image was made), 51828821245 (a file mode set by our own script).
+
+## A real job through uvm-runner
+
+51871415498, 26 December, job "uvm-runner on the installed PKG":
+
+```
+PASS: the runner image pulls from GHCR, base and services made here (286 s)
+00:51:10.404Z "VM started"
+00:51:30.7 Current runner version: '2.339.1', Machine name: 'localhost'
+00:51:32.1 uname: Darwin localhost 24.6.0 ... RELEASE_X86_64 x86_64
+00:51:32.2 job ran in the VM
+00:51:38.299Z "VM finished" ran_job=false lifetime=28s
+PASS: the job ran in a uvm VM and passed
+FAIL: uvm-runner saw it run a job
+PASS: no runner of this run is left on GitHub (0)
+PASS: no VM is left
+```
+
+The run as a whole counts as failed for that one line: the job began and ended between two of uvm-runner's looks at GitHub, so it took the VM for one that never came online. 0.0.9 changes the counting; that change hasn't been seen with a real job yet.

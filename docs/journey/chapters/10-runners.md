@@ -29,9 +29,17 @@ The job's own log (51830546588) says macOS 15.8.3 with `launchd` as process 1, c
 
 **Time: 2 min 17 s from asked for to done.** The VM took its first command after 8 s; the runner listened 25 s after the request. The largest part, 49 s, was Node being copied into the runner's tool folder on the layer's disk. No runner was left registered.
 
+## Through the package itself
+
+The first job was started by our test script. On 26 December at 00:51 the installed package did it alone (51871415498): `uvm-runner` fetched the runner image from the registry, asked GitHub for a one-time configuration, started a VM and threw it away. **28 s from the VM's start to its end**, for a small job without Node.
+
+- **The network needs no administrator rights any more.** Apple's own needs root. The VM's network card now ends in a small program that runs as the user and refuses every address of the Mac and of the home network.
+- **Five tries before the image was right:** a fault in our start program, then tools that recovery lacks (`ifconfig`, `openssl`) and our scripts had taken for granted.
+- **The job passed, and the test still failed:** it began and ended between two looks at GitHub, so `uvm-runner` thought the VM had never come online. The counting is changed in 0.0.9, not seen with a real job since.
+
 ## What isn't there yet
 
-- The service that keeps such runners ready (`uvm-runner`) hasn't run a real job through the released package. That is planned for the release after 0.0.8.
+- A long run of many jobs, and several VMs in turn, through the released package.
 - Jobs that need more of Apple's services (keychain, `hdiutil`, signing with a real certificate) must name them.
 - The layer's git and gzip came from the test Mac. A layer for the public needs builds from source; the tools stream has them.
 

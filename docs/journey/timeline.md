@@ -120,3 +120,10 @@ Times are UTC. How the marks in the last column are meant is in [README.md](READ
 | 21:13 | Title bar, title and tabs right, with the dark look | | M5 Max, boot test 0.0.14 |
 | 21:14 | A shell in the VM on the owner's Mac from outside, through their own tunnel and with a key | | M5 Max, boot test 0.0.14 |
 | 21:23 | **The 30 s of black explained**: the window server holds back drawing until the login window says so, or 30 s pass | first drawing after 1.2 s with our call, 2 of 2 | live in that session, report |
+
+## 26 December: runners through the package
+
+| Time | Milestone | Figure | Source |
+|---|---|---|---|
+| 25 Dec 23:37 to 00:11 | The runner image passes every check on a Mac: built, pushed, pulled, network without root | built in 232 s; first command 3.4 to 4.2 s with that network, 3.3 to 3.7 without | run 51865289730; figures from docs/releases/0.0.9.md |
+| 00:51 | **A real job through the package's own `uvm-runner`**, image from the registry | 28 s from the VM's start to its end | runs 51871415498, log |
