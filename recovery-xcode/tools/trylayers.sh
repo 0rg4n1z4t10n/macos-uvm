@@ -35,7 +35,11 @@ check_simulator() {
   ready simulator && g -t 1200 "$s/user.sh '$s/app.sh sim'" || return
   g -t 1300 "$s/user.sh 'WAIT=1200 $s/simboot.sh'" > log/simboot.txt; grep -E "^boot" log/simboot.txt
   g -t 700 "$s/settle.sh"
-  g -t 1000 "$s/user.sh '$s/app.sh test'" && g -t 1000 "$s/user.sh '$s/app.sh uitest'"
+  local t rc=0
+  for t in test uitest; do g -t 1000 "$s/user.sh '$s/app.sh $t'" || rc=1; ctl get "/uvm/work/$t.log" "log/$t-layer.log"; done
+  # iOS says there why it ended a program
+  [ $rc = 0 ] || g -t 100 "$s/user.sh '$s/simlog.sh'" > log/simlog-layer.txt 2>&1
+  return $rc
 }
 one() {
   local t=$SECONDS disks work RUN
