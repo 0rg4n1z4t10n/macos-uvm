@@ -120,7 +120,9 @@ static const vm_command steps[] = {
 /* Starts an app of recovery by its name, whichever folder it's in. With stderr come the notes that would go to the log. */
 #define OPEN(app) "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; IFS=; a=$(ls -d /System/Applications/" app ".app /System/Applications/Utilities/" app ".app " \
                   "/Applications/Utilities/" app ".app /Volumes/layer-1/" app ".app 2>/dev/null | head -1); test $a || { echo not in this system; exit 9; }; cd /; " BIN "uvm-where --run $(ls -d $a/Contents/MacOS/* | head -1)"
-#define SAFARI "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; exec " BIN "uvm-where --run /System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari https://www.apple.com/"
+/* The first start only makes Safari's container: macOS then wants a service that moves old files there, which recovery lacks, and ends it. With a container it doesn't ask. */
+#define SAFARI "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; s=/System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari; " \
+               "[ -d /var/root/Library/Containers/com.apple.Safari ] || $s > /dev/null 2>&1; exec " BIN "uvm-where --run /System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari https://www.apple.com/"
 #define TO_FILE(command, file) "( " command " > " file " 2>&1; n=$?; echo >> " file "; echo ended with $n >> " file ") & "
 #define SERVER_RUNS "{\"op\":\"exec\",\"argv\":[\"" BIN "uvm-window\",\"--ready\"]}"
 #define DOCK_THERE "{\"op\":\"exec\",\"argv\":[\"" BIN "uvm-window\",\"--dock\"]}"
@@ -368,7 +370,7 @@ static int place(const char *dir, int cpus, const char *extra) {
             [j appendFormat:@"impdef %#llx %#x\n", l.kc_va + i * 4, w[i]];
     }
     if (strstr(extra, "+base-disk")) [j appendFormat:@"disk %@\n", in_cache(@"base.img")];
-    for (NSString *d in strstr(extra, "+safari") ? @[@"libraries.img", @"system.img", @"safari.img"] : @[]) [j appendFormat:@"disk %@\n", in_cache(d)];
+    for (NSString *d in strstr(extra, "+safari") ? SAFARI_DISKS : @[]) [j appendFormat:@"disk %@\n", in_cache(d)];
     if (base) [j appendFormat:@"memdisk %#llx %#x %@\n", l.ramdisk_pa, VOLUME_AT, in_cache(@"base.img")];
     for (int i = 0; i < 2 && strstr(extra, "+gfx"); i++)
         [j appendFormat:@"gfx%d %#llx\ngfx%d_len %#llx\ngfx%d_irq %#x\n", i, l.graphics[i].pa, i, l.graphics[i].len, i, l.graphics[i].irq];
@@ -731,12 +733,12 @@ static int open_app(const char *name) {
     double t = now_ms();
     int listener = ask_listen(app_socket, 7071);
     NSString *disks = [layer_path(1) stringByAppendingString:@":ro"];
-    for (NSString *d in full ? @[@"libraries.img", @"system.img", @"safari.img"] : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
+    for (NSString *d in full ? SAFARI_DISKS : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
     NSTask *vm = [NSTask new];
     vm.executableURL = [NSURL fileURLWithPath:folder_for(@(title))];
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=4" : @"uvm.layers=1",
+    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=7" : @"uvm.layers=1",
                                     @"WINDOWS": @BIN "uvm-window", @"UVM_HELPERS": [beside(@"uvm-start") stringByDeletingLastPathComponent], @"PICTURE": in_cache(@"screen.png")}];
     env[@"UVM_GFX"] = @CARD;
     vm.environment = env;
@@ -819,14 +821,14 @@ static int remote_session(NSString *key) {
         /* The disks of Safari and Calculator, if they were made before. */
         bool full = !strcmp(remote_starts[start].name, "full") && !access(in_cache(@"safari.img").fileSystemRepresentation, R_OK);
         NSString *disks = [layer_path(1) stringByAppendingString:@":ro"];
-        for (NSString *d in full ? @[@"libraries.img", @"system.img", @"safari.img"] : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
+        for (NSString *d in full ? SAFARI_DISKS : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
         int ready = ask_listen(app_socket, 7071);
         NSTask *vm = [NSTask new];
         vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
         vm.arguments = @[base_image(), @(dir)];
         NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
         [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"SECONDS": @"7200", @"DISKS": disks, @"UVM_GFX": @(remote_starts[start].card),
-                                        @"MORE_BOOT_ARGS": [full ? @"uvm.layers=4" : @"uvm.layers=1" stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
+                                        @"MORE_BOOT_ARGS": [full ? @"uvm.layers=7" : @"uvm.layers=1" stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
         [env removeObjectForKey:@"NET"];
         vm.environment = env;
         printf("the VM starts, \"%s\", without a network\n", remote_starts[start].name);

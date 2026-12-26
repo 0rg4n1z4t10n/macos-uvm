@@ -81,6 +81,19 @@ static void play(void) {
     on_main(^{ CHECK(titled(@"back").visible && titled(@"back").contentView.layer.sublayers.count == 2, "a window shows at once, with a spinner"); });
     usleep(300000);
     for (int i = 0; i < 4; i++) frame(p, back, none, 0xff00ff00), usleep(300000);
+    on_main(^{ CHECK(titled(@"back").contentView.layer.sublayers.count == 1, "the spinner goes with the first picture"); });
+    tell(@"pointer 16.0 24.0 4.0 5.0 iVBORw0KGgoAAAANSUhEUgAAACAAAAAwCAYAAABwrHhvAAAAM0lEQVR42u3OIQEAAAwEoetfeovxBoGnq1tKQEBAQEBAQEBAQEBAQEBAQEBAQEBAQGAdeHEJ9KaRLq68AAAAAElFTkSuQmCC\n");
+    on_main(^{
+        NSRect r = titled(@"back").frame;
+        CGWarpMouseCursorPosition(CGPointMake(NSMidX(r) - 5, p.height - NSMidY(r)));
+        CGWarpMouseCursorPosition(CGPointMake(NSMidX(r), p.height - NSMidY(r)));
+    });
+    usleep(500000);
+    on_main(^{
+        NSCursor *c = NSCursor.currentSystemCursor;
+        CHECK(c.hotSpot.x == 4 && c.hotSpot.y == 5 && c.image.size.width == 16 && c.image.size.height == 24, "the Mac's pointer looks like the guest's: %.0f x %.0f, hot spot %.0f %.0f",
+              c.image.size.width, c.image.size.height, c.hotSpot.x, c.hotSpot.y);
+    });
     tell([NSString stringWithFormat:@"windows 2 %.0f %.0f\n2 50 0 300 200 300 250 front\n1 50 0 100 100 400 300 back\n", p.width, p.height]);
     usleep(300000);
     frame(p, back, front, 0xff00ff00);

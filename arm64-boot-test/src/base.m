@@ -281,12 +281,40 @@ static int make_layer_image(NSString *name, NSString *about, NSString *spec, NSS
     return rename(part.fileSystemRepresentation, file.fileSystemRepresentation);
 }
 
+/* Two things that the full system's libraries look for in places where recovery has something else: fonts, which recovery keeps one folder further down, and the folders of
+ * the frameworks that came with them. A program that asks for its framework's version finds nothing otherwise, and Safari ends. */
+static int fit_prepare(NSString *helpers) {
+    static const char *version = "1";
+    NSString *recipe = in_cache(@"fit-recipe.txt"), *fonts = @"/System/Library/Fonts";
+    if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:@(version)]) return 0;
+    if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
+    NSString *base = mounted(@"base.dmg", @"uvm-base"), *system = base ? mounted(@"system.img", @"uvm-system") : nil;
+    if (!system) return -1;
+    NSFileManager *files = NSFileManager.defaultManager;
+    NSMutableString *spec = [NSMutableString stringWithFormat:@"tree\t%@%@\t/\tall\n", base, fonts];
+    for (NSString *n in [files contentsOfDirectoryAtPath:[base stringByAppendingFormat:@"%@/Base", fonts] error:nil]) [spec appendFormat:@"link\t/%@\tBase/%@\n", n, n];
+    int bad = make_layer_image(@"fonts", @"{\"order\": 13, \"mount\": \"/System/Library/Fonts\"}\n", spec, helpers), order = 14;
+    for (NSString *kind in @[@"Frameworks", @"PrivateFrameworks"]) {
+        NSString *at = [@"/System/Library/" stringByAppendingString:kind];
+        spec = [NSMutableString stringWithFormat:@"tree\t%@%@\t/\tall\n", base, at];
+        for (NSString *n in [files contentsOfDirectoryAtPath:[system stringByAppendingString:at] error:nil]) {
+            if ([files fileExistsAtPath:[NSString stringWithFormat:@"%@%@/%@", base, at, n]]) [spec appendFormat:@"drop\t/%@\n", n];
+            [spec appendFormat:@"link\t/%@\t/System/Cryptexes/OS%@/%@\n", n, at, n];
+        }
+        bad = bad || make_layer_image(kind.lowercaseString, [NSString stringWithFormat:@"{\"order\": %d, \"mount\": \"%@\"}\n", order++, at], spec, helpers);
+    }
+    close_image(system);
+    close_image(base);
+    if (bad) return fprintf(stderr, "error: the disks with fonts and frameworks couldn't be made\n"), -1;
+    return [@(version) writeToFile:recipe atomically:YES encoding:NSUTF8StringEncoding error:nil] ? 0 : -1;
+}
+
 /* Safari needs the full system's libraries, which recovery's lack. The layers bring them and all else that the full system has in
  * these places, so that the base and its start stay as they are. */
 int safari_prepare(NSString *helpers) {
     static const char *version = "2";
     NSString *recipe = in_cache(@"safari-recipe.txt");
-    if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:@(version)]) return 0;
+    if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:@(version)]) return fit_prepare(helpers);
     struct statfs space;
     if (!statfs(cache_dir().fileSystemRepresentation, &space) && (uint64_t)space.f_bavail * space.f_bsize < 20ull << 30)
         return fprintf(stderr, "error: Safari needs 20 GB of free space while its disks are made\n"), -1;
@@ -313,5 +341,5 @@ int safari_prepare(NSString *helpers) {
     if (bad) return fprintf(stderr, "error: Safari's disks couldn't be made (%d library files)\n", kept), -1;
     unlink(in_cache(@"system.dmg").fileSystemRepresentation);
     printf("%.1f MB downloaded by this step\n", (double)fetched_bytes() / 1e6);
-    return [@(version) writeToFile:recipe atomically:YES encoding:NSUTF8StringEncoding error:nil] ? 0 : -1;
+    return [@(version) writeToFile:recipe atomically:YES encoding:NSUTF8StringEncoding error:nil] ? fit_prepare(helpers) : -1;
 }

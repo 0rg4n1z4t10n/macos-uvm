@@ -4,7 +4,8 @@
 /* Fetches Apple's recovery system for virtual machines if it isn't there, and makes base.img from it: one HFS+ volume with our first
  * process, plus base-trust.raw and base-volume.txt. HELPERS holds uvm-init, uvm-net, uvm-base-key and hostfs. */
 int base_prepare(NSString *helpers);
-/* Makes three layers, libraries.img, system.img and safari.img, with which a VM of this base runs Safari: /System/Cryptexes/App/System/Applications/Safari.app. */
+/* Makes these layers, with which a VM of this base runs Safari: /System/Cryptexes/App/System/Applications/Safari.app. */
+#define SAFARI_DISKS @[@"libraries.img", @"system.img", @"safari.img", @"fonts.img", @"frameworks.img", @"privateframeworks.img"]
 int safari_prepare(NSString *helpers);
 /* Writes DISK.trust with all programs in a folder. Returns their number. */
 int trust_folder(NSString *folder, NSString *disk);
