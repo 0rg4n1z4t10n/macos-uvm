@@ -20,9 +20,9 @@ jobs:
       - name: Through the API
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: GIT=none bash runner/recovery/layer.sh api | tee api.txt
+        run: set -o pipefail; GIT=none bash runner/recovery/layer.sh api | tee api.txt
       - name: Through the release pages
-        run: RUNNER_API=https://api.github.com/repos/actions/runner/no-such-path GIT=none bash runner/recovery/layer.sh pages | tee pages.txt
+        run: set -o pipefail; RUNNER_API=https://api.github.com/repos/actions/runner/no-such-path GIT=none bash runner/recovery/layer.sh pages | tee pages.txt
       - run: |
           grep -q "read from GitHub's release pages" pages.txt
           a=$(sed -n 's/^layer: actions runner //p' api.txt); p=$(sed -n 's/^layer: actions runner //p' pages.txt)
