@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """facts.py IMAGES PLACES OUT [BUILD...]: for each restore image or whole update in the list, what it has for a virtual Mac (vma2macosap): the parts, their sizes, the kernel, its drivers, the nodes of the device tree, and which
 places of ours are in the kernel. Reads only those parts from Apple's server, runs nothing of them and keeps names and numbers. One line of JSON per build goes to OUT."""
-import concurrent.futures, json, pathlib, plistlib, re, struct, subprocess, sys, tempfile, zlib
-from images import get
+import concurrent.futures, json, pathlib, plistlib, re, struct, subprocess, sys, tempfile
+from image import Image
 
 TEXTS = ["rootvp not authenticated after mounting", "CPU halted\n", "-nobsdmgroot", "root-matching", "dt-panic", "avp-sealed-registers", "nvram-proxy-data", "nvram-raw", "has-xart",
          "ean-storage-present", "random-seed", "BNCH", "embedded-panic-log-size", "shared_region_pivot", "vm_compressor", "delay_above_gb", "guest_amx_version", "TrustCache", "osenvironment", "serial",
@@ -10,53 +10,6 @@ TEXTS = ["rootvp not authenticated after mounting", "CPU halted\n", "-nobsdmgroo
 SYMBOLS = ["_storageWrite", "__ZN24AppleVirtualPlatformXART4loadEv", "__ZN24AppleVirtualPlatformXART4saveEv", "_IOSleep", "_os_variant_has_internal_diagnostics", "_arm_vm_init", "_load_static_trust_cache"]
 
 NUMBERS = ["arm-io/pcie/interrupt-base", "arm-io/pcie/ranges", "arm-io/pcie/msi-frame-index", "arm-io/gic/reg", "arm-io/ranges", "arm-io/aes/interrupts"]
-
-
-class Image:
-    def __init__(self, url):
-        self.url, self.read = url, 0
-        with get(url, "HEAD") as r:
-            size = int(r.headers["Content-Length"])
-        tail = self.part(size - 70000, 70000)
-        i = tail.rfind(b"PK\x05\x06")
-        n, at = struct.unpack_from("<2I", tail, i + 12)
-        j = tail.rfind(b"PK\x06\x06")
-        if j >= 0:
-            n, at = struct.unpack_from("<2Q", tail, j + 40)
-        d, p, self.files = self.part(at, n), 0, {}
-        while d[p:p + 4] == b"PK\x01\x02":
-            method, = struct.unpack_from("<H", d, p + 10)
-            v = list(struct.unpack_from("<2I", d, p + 20)) + list(struct.unpack_from("<I", d, p + 42))
-            nl, xl, cl = struct.unpack_from("<3H", d, p + 28)
-            extra, q = d[p + 46 + nl:p + 46 + nl + xl], 0
-            while q + 4 <= len(extra):
-                k, l = struct.unpack_from("<2H", extra, q)
-                if k == 1:
-                    big = list(struct.unpack_from("<%dQ" % (l // 8), extra, q + 4))
-                    for f in (1, 0, 2):
-                        if v[f] == 0xFFFFFFFF and big:
-                            v[f] = big.pop(0)
-                q += 4 + l
-            self.files[d[p + 46:p + 46 + nl].decode("utf-8", "replace")] = (method, *v)
-            p += 46 + nl + xl + cl
-        self.under = min((n for n in self.files if n.endswith("BuildManifest.plist")), key=len)[:-19]
-
-    def size(self, name):
-        return self.files.get(self.under + name, (0, 0, 0))[2]
-
-    def part(self, at, n):
-        with get(self.url, headers={"Range": "bytes=%d-%d" % (at, at + n - 1)}) as r:
-            b = r.read()
-        if len(b) != n:
-            raise ValueError("a short answer")
-        self.read += n
-        return b
-
-    def file(self, name):
-        method, packed, size, at = self.files[self.under + name]
-        h = self.part(at, 30)
-        b = self.part(at + 30 + sum(struct.unpack_from("<2H", h, 26)), packed)
-        return zlib.decompress(b, -15) if method == 8 else b
 
 
 def der(b, p=0):
