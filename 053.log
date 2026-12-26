@@ -1,0 +1,118 @@
+== 53
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c hfsclean.c
+ProductVersion:		26.7.3 BuildVersion:		25G342 ROW hosttwo-1      5.64 5.97 5.50 | guest: start 4.207198 process-1 2.152653 init 2.478358 mounted 4.255600 services 4.307652 data 4.514816 agent start 4.523949 listen 4.529187 now 4.535610
+kcboot: kext list 221641 bytes, was 4526995 (64 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 119 kexts left out (0 ms)
+   1 kcboot: the check of the library cache's signature is on
+ROW hostone-1      6.02 6.22 5.82 | guest: start 4.781023 process-1 2.002720 init 2.106141 mounted 4.788878 services 4.809068 data 5.029891 agent start 5.037384 listen 5.041241 now 5.049550
+kcboot: kext list 221641 bytes, was 4526995 (95 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (12 ms)
+kcboot: 119 kexts left out (1 ms)
+ROW hosttwo-2      4.52 4.97 4.51 | guest: start 3.463202 process-1 2.073603 init 2.167995 mounted 3.471100 services 3.491852 data 3.634796 agent start 3.653273 listen 3.657212 now 3.663660
+kcboot: kext list 221641 bytes, was 4526995 (37 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+   1 kcboot: the check of the library cache's signature is on
+ROW hostone-2      6.70 7.25 6.68 | guest: start 5.541279 process-1 2.124049 init 2.230500 mounted 5.572054 services 5.674037 data 5.788222 agent start 5.794128 listen 5.798641 now 5.809773
+kcboot: kext list 221641 bytes, was 4526995 (40 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW hosttwo-3      4.51 4.69 4.32 | guest: start 3.619569 process-1 2.001708 init 2.159548 mounted 3.627345 services 3.644165 data 3.737877 agent start 3.744088 listen 3.754867 now 3.760485
+kcboot: kext list 221641 bytes, was 4526995 (44 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+   1 kcboot: the check of the library cache's signature is on
+ROW hostone-3      5.83 6.00 5.65 | guest: start 4.999992 process-1 2.047000 init 2.185622 mounted 5.010551 services 5.045455 data 5.153529 agent start 5.159106 listen 5.164168 now 5.170288
+kcboot: kext list 221641 bytes, was 4526995 (35 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW hosttwo-4      4.32 4.56 4.20 | guest: start 3.318867 process-1 1.894305 init 1.994349 mounted 3.341071 services 3.375104 data 3.629964 agent start 3.637552 listen 3.645676 now 3.659372
+kcboot: kext list 221641 bytes, was 4526995 (30 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+   1 kcboot: the check of the library cache's signature is on
+ROW hostone-4      5.99 6.16 5.83 | guest: start 5.221283 process-1 2.262067 init 2.446313 mounted 5.229459 services 5.244755 data 5.342377 agent start 5.348196 listen 5.354874 now 5.360178
+kcboot: kext list 221641 bytes, was 4526995 (33 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 119 kexts left out (0 ms)
+MEDIAN hostone  ready 6.00, first command 6.19 s of 4
+MEDIAN hosttwo  ready 4.51, first command 4.83 s of 4
+ROW hosttwo-e1     30.98 39.29 12.42 | guest: start 3.518400 process-1 1.864335 init 2.006521 mounted 3.535445 services 
+kcboot: kext list 221641 bytes, was 4526995 (36 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 119 kexts left out (0 ms)
+{"command_ms": 8267.0, "status": 0, "t": 39.2862}
+0
+ROW hosttwo-e2     4.22 12.40 12.01 | guest: start 3.360458 process-1 1.950956 init 2.057791 mounted 3.369560 services 3
+kcboot: kext list 221641 bytes, was 4526995 (33 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+{"command_ms": 8175.3, "status": 0, "t": 12.3999}
+0
+ROW hosttwo-e3     4.88 13.23 12.82 | guest: start 3.971624 process-1 2.367314 init 2.551287 mounted 3.979639 services 3
+kcboot: kext list 221641 bytes, was 4526995 (33 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+{"command_ms": 8352.3, "status": 0, "t": 13.2324}
+0
+ROW rectwo-1       3.40 3.55 3.28 | guest: start 2.551216 process-1 1.764522 init 1.827789 mounted 2.565131 services 2.584543 data 2.788612 agent start 2.794339 listen 2.798564 now 2.806036
+kcboot: kext list 221641 bytes, was 4526995 (37 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+   1 kcboot: the check of the library cache's signature is on
+ROW recone-1       4.81 5.04 4.77 | guest: start 4.027586 process-1 2.658233 init 2.749124 mounted 4.037539 services 4.054512 data 4.174461 agent start 4.180736 listen 4.190406 now 4.195809
+kcboot: kext list 221641 bytes, was 4526995 (60 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW rectwo-2       3.53 3.75 3.31 | guest: start 2.502413 process-1 1.832323 init 1.923501 mounted 2.515939 services 2.538024 data 2.726686 agent start 2.734275 listen 2.739059 now 2.747432
+kcboot: kext list 221641 bytes, was 4526995 (37 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 119 kexts left out (0 ms)
+   1 kcboot: the check of the library cache's signature is on
+ROW recone-2       5.92 6.07 5.72 | guest: start 4.435139 process-1 3.528658 init 3.584432 mounted 4.443333 services 4.461360 data 4.573184 agent start 4.580703 listen 4.586895 now 4.591274
+kcboot: kext list 221641 bytes, was 4526995 (81 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 119 kexts left out (1 ms)
+ROW rectwo-3       5.14 5.38 5.17 | guest: start 4.444391 process-1 2.819634 init 3.001912 mounted 4.454425 services 4.476754 data 4.660831 agent start 4.675556 listen 4.683648 now 4.695412
+kcboot: kext list 221641 bytes, was 4526995 (29 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+   1 kcboot: the check of the library cache's signature is on
+ROW recone-3       7.91 8.47 8.15 | guest: start 5.413873 process-1 3.609722 init 3.687017 mounted 5.425626 services 5.444610 data 5.586325 agent start 5.590322 listen 5.615835 now 5.878411
+kcboot: kext list 221641 bytes, was 4526995 (85 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (35 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW rectwo-4       6.32 6.57 6.25 | guest: start 4.756406 process-1 2.258100 init 2.335313 mounted 4.959629 services 5.266577 data 5.559735 agent start 5.570764 listen 5.599311 now 5.733053
+kcboot: kext list 221641 bytes, was 4526995 (30 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+   1 kcboot: the check of the library cache's signature is on
+ROW recone-4       4.96 5.33 5.13 | guest: start 3.925285 process-1 1.835853 init 1.967649 mounted 3.937780 services 4.002987 data 4.355455 agent start 4.423275 listen 4.428088 now 4.439497
+kcboot: kext list 221641 bytes, was 4526995 (45 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 119 kexts left out (1 ms)
+MEDIAN hostone  ready 6.00, first command 6.19 s of 4
+MEDIAN hosttwo  ready 4.51, first command 4.83 s of 4
+MEDIAN recone   ready 5.44, first command 5.70 s of 4
+MEDIAN rectwo   ready 4.33, first command 4.56 s of 4
+[exit 0 after 1053 s]

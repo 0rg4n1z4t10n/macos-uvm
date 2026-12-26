@@ -1,0 +1,14 @@
+06:48:16
+System-wide memory free percentage: 87%
+Pages free:                                  1838138.
+Pages wired down:                             463967.
+Pages stored in compressor:                        0.
+Pages occupied by compressor:                      0.
+/dev/disk1s5s1   325Gi    12Gi   129Gi     9%    459k  1.4G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+30900   1060  63.4   00:01 rm -rf uvm-home uvm-src/.build
+   95   7984  25.4   11:12 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+  119  39016   8.4   11:12 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds
+30928   3608   8.4   00:01 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://gith
+  428  51924   7.1   10:58 /System/Library/CoreServices/Finder.app/Contents/MacOS/Finder
+ps: stdout: Broken pipe

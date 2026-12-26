@@ -1,0 +1,42 @@
+== 55
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c hfsclean.c
+Building for debugging...
+[228/231] Compiling UVMVirtualization Builder.swift
+[231/245] Compiling uvm RecoveryBuilder.swift
+Build of product 'uvm' complete! (48.17s)
+real	1m9.866s
+built local/vols:latest in 20.0 s
+uvm: error: usage: -v on the macOS recovery base takes only HOST_DIR:TAG:ro, a read-only copy the VM sees at /Volumes/TAG; copy other files in with `uvm cp`
+cat: share/b: No such file or directory
+FAIL: -v at /src both ways, :ro at /opt/ro
+built local/code-signing:latest in 1.0 s
+s1
+com.apple.trustd there after 10.9 s, ask 13
+changed: invalid signature (code or signature have been modified)
+In architecture: x86_64
+good 0, changed 1
+real	0m1.780s
+PASS: code-signing 1
+built local/runner:latest in 0.4 s
+s1
+com.apple.trustd there after 9.7 s, ask 17
+3 of 3
+    "/System/Volumes/Data/Library/Keychains/System.keychain"
+    "/System/Volumes/Data/Library/Keychains/System.keychain"
+PID	Status	Label
+124	0	com.apple.securityd
+118	0	com.github.uvm.net
+120	0	com.github.uvm.agent
+-	0	com.apple.trustd
+131	0	com.apple.bsd.dirhelper
+119	0	com.github.uvm.dns
+real	0m1.571s
+PASS: runner 1
+built local/disk-images:latest in 0.3 s
+s1
+com.apple.diskarbitrationd there after 9.3 s, ask 15
+/dev/disk4s1        	Apple_HFS                      	/Volumes/t
+attached fine
+real	0m21.835s
+PASS: disk-images 1
+[exit 0 after 191 s]

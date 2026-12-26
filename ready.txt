@@ -1,0 +1,9 @@
+ready at Sat Dec 26 06:40:52 UTC 2026
+HOST macOS 26.7.3, Macmini6,2, serial C02J7027G1HW, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Sat Dec 26 06:36:52 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC 82:ca:f8:c7:11:a7, gateway MAC 16:9d:99:f7:be:64, public address 13.105.117.33
+OTHERS 06:40:52 anka 6% (222 s old), provjobd 13% (136 s old), agent 2% (137 s old), diskarbitrationd 1% (228 s old), storagekitd 2% (223 s old), mds 38% (228 s old), trustd 3% (226 s old), fseventsd 3% (228 s old), launchd and ended 94% (240 s old)
+live-t2 {"host_time": 1798267435.089014, "t": 36.3484, "t_connected": 36.3454, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 3664537622, "listenNs": 3704794019, "nowNs": 3708064972}}
+live-t2 {"command_ms": 105.7, "status": 0, "t": 36.4554}
+small-t2 {"host_time": 1798267478.148348, "t": 10.7879, "t_connected": 10.7846, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 4384555028, "listenNs": 4429141244, "nowNs": 4432598322}}
+small-t2 {"command_ms": 116.5, "status": 0, "t": 10.9048}
+rec-t2 {"host_time": 1798267496.822143, "t": 3.5368, "t_connected": 3.5346, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 3127157417, "listenNs": 3129596745, "nowNs": 3137193080}}
+rec-t2 {"command_ms": 80.8, "status": 0, "t": 3.6182}

@@ -1,0 +1,72 @@
+== 54
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c hfsclean.c
+ROW live-t2        36.35 36.46 4.52 | guest: start 3.586909 process-1 2.811077 init 2.9074
+live-t2: asked: 0
+live-t2: launchd answers at ask 19
+live-t2: uid=282(_trustd) gid=282(_trustd) groups=282(_trustd)
+live-t2: drwxr-xr-x  2 root  wheel  0 Dec 26 06:44 /private/var/protected/trustd/private
+live-t2: drwxr-xr-x  2 root  wheel  0 Dec 26 06:44 /System/Volumes/Data/Library/Keychains
+live-t2: com.apple.trustd: 0
+live-t2: com.apple.MobileFileIntegrity: 0
+live-t2: com.apple.bsd.dirhelper: 0
+live-t2: /tmp/changed: invalid signature (code or signature have been modified)
+live-t2: In architecture: x86_64
+live-t2: good 0, changed 1
+live-t2: PID	Status	Label
+live-t2: 354	0	com.github.uvm.net
+live-t2: 356	0	com.github.uvm.agent
+live-t2: 522	0	com.apple.trustd
+live-t2: 500	0	com.apple.bsd.dirhelper
+live-t2: 410	0	com.apple.MobileFileIntegrity
+live-t2: 355	0	com.github.uvm.dns
+com.apple.xpc.launchd|2026-12-26 06:43:56.099331 <Notice>: BaseSystem environment starting.
+com.apple.xpc.launchd|2026-12-26 06:44:09.144488 (rc.cdrom) <Notice>: optional boot task not present
+[System Event] [18650820900] [INFO] [Subsystem: launchd] [Event: rc.cdrom] optional boot task not present
+ROW small-t2       10.79 10.90 4.76 | guest: start 4.285437 process-1 2.972873 init 3.0389
+small-t2: asked: 0
+small-t2: launchd answers at ask 6
+small-t2: uid=282(_trustd) gid=282(_trustd) groups=282(_trustd)
+small-t2: drwxr-xr-x  2 root  wheel  0 Dec 26 06:44 /private/var/protected/trustd/private
+small-t2: drwxr-xr-x  2 root  wheel  0 Dec 26 06:44 /System/Volumes/Data/Library/Keychains
+small-t2: com.apple.trustd: 0
+small-t2: com.apple.MobileFileIntegrity: 0
+small-t2: com.apple.bsd.dirhelper: 0
+small-t2: /tmp/changed: unknown error -67061=fffffffffffefa0b
+small-t2: In architecture: x86_64
+small-t2: good 0, changed 1
+small-t2: PID	Status	Label
+small-t2: 126	0	com.github.uvm.net
+small-t2: 135	0	com.github.uvm.agent
+small-t2: 197	0	com.apple.trustd
+small-t2: 178	0	com.apple.bsd.dirhelper
+small-t2: -	-11	com.apple.MobileFileIntegrity
+small-t2: 132	0	com.github.uvm.dns
+com.apple.xpc.launchd|2026-12-26 06:44:40.268802 <Notice>: BaseSystem environment starting.
+com.apple.xpc.launchd|2026-12-26 06:44:41.498951 (rc.cdrom) <Notice>: optional boot task not present
+[System Event] [8151572075] [INFO] [Subsystem: launchd] [Event: rc.cdrom] optional boot task not present
+com.apple.xpc.launchd|2026-12-26 06:44:49.156143 (system/com.apple.MobileFileIntegrity [166]) <Notice>: exited due to SIGSEGV | sent by exc handler[166], ran for 1912ms
+com.apple.xpc.launchd|2026-12-26 06:44:49.156156 (system/com.apple.MobileFileIntegrity [166]) <Notice>: service state: exited
+ROW rec-t2         3.54 3.62 3.45 | guest: start 3.091024 process-1 2.623892 init 2.894924
+rec-t2: asked: 0
+rec-t2: launchd answers at ask 6
+rec-t2: uid=282(_trustd) gid=282(_trustd) groups=282(_trustd)
+rec-t2: drwxr-xr-x  2 root  wheel  0 Dec 26 06:44 /private/var/protected/trustd/private
+rec-t2: drwxr-xr-x  2 root  wheel  0 Dec 26 06:44 /System/Volumes/Data/Library/Keychains
+rec-t2: com.apple.trustd: 0
+rec-t2: com.apple.MobileFileIntegrity: 0
+rec-t2: com.apple.bsd.dirhelper: 0
+rec-t2: /tmp/changed: invalid signature (code or signature have been modified)
+rec-t2: In architecture: x86_64
+rec-t2: good 0, changed 1
+rec-t2: PID	Status	Label
+rec-t2: 165	0	com.github.uvm.net
+rec-t2: 179	0	com.github.uvm.agent
+rec-t2: 229	0	com.apple.trustd
+rec-t2: 219	0	com.apple.bsd.dirhelper
+rec-t2: 208	0	com.apple.MobileFileIntegrity
+rec-t2: 178	0	com.github.uvm.dns
+com.apple.xpc.launchd|2026-12-26 06:44:57.561391 <Notice>: BaseSystem environment starting.
+com.apple.xpc.launchd|2026-12-26 06:44:58.230671 (data-protection) <Notice>: optional boot task not present
+[System Event] [5983794500] [INFO] [Subsystem: launchd] [Event: data-protection] optional boot task not present
+old beacon tidied
+[exit 0 after 256 s]

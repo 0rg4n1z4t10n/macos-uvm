@@ -1,0 +1,23 @@
+ready at Sat Dec 26 06:05:44 UTC 2026
+HOST macOS 26.7.3, Macmini6,2, serial C02J35FFG1HW, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Sat Dec 26 06:00:27 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC 0a:ce:bd:b3:8d:4f, gateway MAC 16:9d:99:28:2d:64, public address 13.105.117.63
+OTHERS 06:05:46 anka 8% (291 s old), provjobd 35% (146 s old), agent 4% (147 s old), diskarbitrationd 2% (303 s old), storagekitd 4% (293 s old), mds 6% (303 s old), trustd 5% (301 s old), fseventsd 4% (303 s old), launchd and ended 58% (319 s old)
+hosttwo-1 {"host_time": 1798265346.274622, "t": 9.5305, "t_connected": 9.5237, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 8504953481, "listenNs": 8511456637, "nowNs": 8518651622}}
+hosttwo-1 {"command_ms": 671.0, "status": 0, "t": 10.203}
+hostone-1 {"host_time": 1798265368.121207, "t": 17.0673, "t_connected": 17.0599, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 15482780586, "listenNs": 15487768333, "nowNs": 15501340344}}
+hostone-1 {"command_ms": 2729.2, "status": 0, "t": 19.7979}
+hosttwo-2 {"host_time": 1798265388.505959, "t": 14.41, "t_connected": 14.4021, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 12224486966, "listenNs": 12236650280, "nowNs": 12246600171}}
+hosttwo-2 {"command_ms": 508.2, "status": 0, "t": 14.9188}
+hostone-2 {"host_time": 1798265399.362704, "t": 8.3198, "t_connected": 8.3034, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 7525222060, "listenNs": 7529876656, "nowNs": 7546682922}}
+hostone-2 {"command_ms": 626.8, "status": 0, "t": 8.9476}
+hosttwo-3 {"host_time": 1798265411.593417, "t": 8.8817, "t_connected": 8.854, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 8009146892, "listenNs": 8020035779, "nowNs": 8048109361}}
+hosttwo-3 {"command_ms": 332.5, "status": 0, "t": 9.2153}
+hostone-3 {"host_time": 1798265420.080587, "t": 6.4054, "t_connected": 6.3599, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 5568714782, "listenNs": 5593917272, "nowNs": 5640145896}}
+hostone-3 {"command_ms": 459.2, "status": 0, "t": 6.8653}
+hosttwo-4 {"host_time": 1798265428.488093, "t": 5.9039, "t_connected": 5.894, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 5019957804, "listenNs": 5032269402, "nowNs": 5044974483}}
+hosttwo-4 {"command_ms": 2163.8, "status": 0, "t": 8.0689}
+hostone-4 {"host_time": 1798265442.850391, "t": 7.6729, "t_connected": 7.6694, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 6683468941, "listenNs": 6689176295, "nowNs": 6693593273}}
+hostone-4 {"command_ms": 328.5, "status": 0, "t": 8.0022}
+hosttwo-e1 {"host_time": 1798265502.987513, "t": 57.6352, "t_connected": 57.6096, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 4613658793, "listenNs": 4872256852, "nowNs": 4898410735}}
+hosttwo-e1 {"command_ms": 13516.8, "status": 0, "t": 71.1803}
+hosttwo-e2 {"host_time": 1798265532.963756, "t": 9.6477, "t_connected": 9.6379, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 8170383633, "listenNs": 8189864949, "nowNs": 8202254363}}
+hosttwo-e2 {"command_ms": 11214.5, "status": 0, "t": 20.8636}

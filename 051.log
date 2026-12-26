@@ -1,0 +1,46 @@
+== 51
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c hfsclean.c
+ROW live-e1        47.75 56.92 17.87 | guest: start 8.138818 process-1 2.910278 init 3.655186 mounted 8.144831 services 
+{"command_ms": 9165.2, "status": 0, "t": 56.9168}
+live-e1: 0
+ROW live-e2        5.03 13.26 12.86 | guest: start 4.191055 process-1 2.093369 init 2.314168 mounted 4.194402 services 4
+{"command_ms": 8228.0, "status": 0, "t": 13.2564}
+live-e2: 0
+ROW live-e3        6.31 14.53 14.02 | guest: start 5.289089 process-1 2.585547 init 2.953252 mounted 5.295055 services 5
+{"command_ms": 8215.1, "status": 0, "t": 14.5297}
+live-e3: 0
+ROW live-t1        47.77 47.97 11.82 | guest: start 10.701448 process-1 7.862239 init 8.14
+live-t1: /bin/sh: line 0: kill: (1) - Operation not permitted
+live-t1: launchd answers at ask 40
+live-t1: uid=282(_trustd) gid=282(_trustd) groups=282(_trustd)
+live-t1: ls: /private/var/protected/trustd/private: No such file or directory
+live-t1: ls: /System/Volumes/Data/Library/Keychains: No such file or directory
+live-t1: Bootstrap failed: 141: Reentrancy avoided
+live-t1: com.apple.trustd: 141
+live-t1: Bootstrap failed: 141: Reentrancy avoided
+live-t1: com.apple.MobileFileIntegrity: 141
+live-t1: Bootstrap failed: 141: Reentrancy avoided
+live-t1: com.apple.bsd.dirhelper: 141
+live-t1: /bin/ls: CSSMERR_TP_NOT_TRUSTED
+live-t1: In architecture: x86_64
+live-t1: /tmp/changed: CSSMERR_TP_NOT_TRUSTED
+live-t1: In architecture: x86_64
+live-t1: good 1, changed 1
+ROW small-t1       23.13 23.30 7.97 | guest: start 7.162191 process-1 4.673261 init 5.0379
+small-t1: /bin/sh: line 0: kill: (1) - Operation not permitted
+small-t1: launchd answers at ask 40
+small-t1: uid=282(_trustd) gid=282(_trustd) groups=282(_trustd)
+small-t1: ls: /private/var/protected/trustd/private: No such file or directory
+small-t1: ls: /System/Volumes/Data/Library/Keychains: No such file or directory
+small-t1: Bootstrap failed: 141: Reentrancy avoided
+small-t1: com.apple.trustd: 141
+small-t1: Bootstrap failed: 141: Reentrancy avoided
+small-t1: com.apple.MobileFileIntegrity: 141
+small-t1: Bootstrap failed: 141: Reentrancy avoided
+small-t1: com.apple.bsd.dirhelper: 141
+small-t1: /bin/ls: unknown error -2147409622=ffffffff8001212a
+small-t1: In architecture: x86_64
+small-t1: /tmp/changed: unknown error -2147409622=ffffffff8001212a
+small-t1: In architecture: x86_64
+small-t1: good 1, changed 1
+[exit 1 after 311 s]

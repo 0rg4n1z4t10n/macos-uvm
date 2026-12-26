@@ -1,0 +1,43 @@
+== 52
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c hfsclean.c
+Building for debugging...
+[223/229] Compiling UVMVirtualization Builder.swift
+[236/240] Compiling uvm RecoveryBuilder.swift
+Build of product 'uvm' complete! (141.75s)
+real	3m11.176s
+built local/vols:latest in 42.5 s
+uvm: error: usage: -v on the macOS recovery base takes only HOST_DIR:TAG:ro, a read-only copy the VM sees at /Volumes/TAG; copy other files in with `uvm cp`
+cat: share/b: No such file or directory
+FAIL: -v at /src both ways, :ro at /opt/ro
+built local/code-signing:latest in 0.8 s
+s1
+/bin/sh: line 0: kill: (1) - Operation not permitted
+com.apple.trustd there after 33.1 s, ask 60
+/bin/ls: CSSMERR_TP_NOT_TRUSTED
+In architecture: x86_64
+changed: CSSMERR_TP_NOT_TRUSTED
+In architecture: x86_64
+good 1, changed 1
+real	0m2.276s
+FAIL: code-signing 1
+built local/runner:latest in 0.6 s
+s1
+/bin/sh: line 0: kill: (1) - Operation not permitted
+com.apple.trustd there after 31.8 s, ask 60
+Could not print domain: 141: Reentrancy avoided
+Could not print domain: 141: Reentrancy avoided
+Could not print domain: 141: Reentrancy avoided
+0 of 3
+security: SecKeychainCopySearchList: One or more parameters passed to a function were not valid.
+real	0m5.799s
+FAIL: runner 1
+built local/disk-images:latest in 1.1 s
+s1
+/bin/sh: line 0: kill: (1) - Operation not permitted
+com.apple.diskarbitrationd there after 28.1 s, ask 60
+hdiutil: attach failed - Device not configured
+cat: /Volumes/t/a: No such file or directory
+attached 
+real	0m6.364s
+FAIL: disk-images 1
+[exit 0 after 447 s]

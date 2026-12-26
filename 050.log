@@ -1,0 +1,95 @@
+== 50
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c hfsclean.c
+ProductVersion:		26.7.3 BuildVersion:		25G342 Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+4
+"macOS": "26.7.3" "build": "25G342" "cache_hashes": "code" rec/boot.kc is the host's kernel
+real	1m16.048s
+{"format": 1, "macOS": "26.7.3", "build": "25G342", "arch": "x86_64", "files": "full", "volume": "5D860BD4-973A-8FE6-B0DC-8C10D4B14EC6",
+ "kernel": {"path": "/System/Library/KernelCollections/BootKernelExtensions.kc", "sha256": "9bb053cf695957c13ce4b5497490b1f24ab69fea1cdeed57138580a8235ba840"},
+ "cache_hashes": "code",
+ "disk": {"volume": "5D860BD4-973A-8FE6-B0DC-8C10D4B14EC6", "disk": 34717396992, "files": 312548, "folders": 173287, "links": 16249, "hostBytes": 27034357262, "ownBytes": 166071378, "changed": ["libnetwork"], "leftOut": {"private": 86, "names": 18}, "system": "98e7b4291b772a139a655d20fcadc6d42b2aa8ef97119a8b6669088f27b8b769"}}
+
+/Users/runner/work/macos-uvm/macos-uvm/out/log/warm-host.txt: 11.0 MB in 280 parts
+
+real	0m18.869s
+user	0m3.064s
+sys	0m1.835s
+ROW live-1         6.48 6.64 6.06 | guest: start 5.300471 process-1 2.389430 init 2.596572 mounted 5.316904 services 5.346408 data 5.463280 agent start 5.469636 listen 5.472932 now 5.479129
+kcboot: kext list 221641 bytes, was 4526995 (38 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW warm-1         6.45 6.60 6.17 | guest: start 5.438446 process-1 2.743856 init 2.989991 mounted 5.441372 services 5.452642 data 5.518570 agent start 5.528437 listen 5.531865 now 5.584173
+kcboot: kext list 221641 bytes, was 4526995 (42 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW rec-1          3.53 3.60 3.28 | guest: start 2.788679 process-1 1.791249 init 2.263390 mounted 2.790965 services 2.803094 data 2.840085 agent start 2.844728 listen 2.851043 now 2.858105
+kcboot: kext list 221641 bytes, was 4526995 (55 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (45 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW live-2         4.02 4.19 3.92 | guest: start 3.372197 process-1 1.531427 init 1.630157 mounted 3.377322 services 3.387984 data 3.455896 agent start 3.461054 listen 3.464015 now 3.467692
+kcboot: kext list 221641 bytes, was 4526995 (34 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW warm-2         4.44 4.50 4.16 | guest: start 3.742159 process-1 1.872069 init 2.209203 mounted 3.744454 services 3.753577 data 3.790217 agent start 3.795905 listen 3.800448 now 3.807208
+kcboot: kext list 221641 bytes, was 4526995 (31 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW rec-2          3.02 3.10 2.88 | guest: start 2.495177 process-1 1.664559 init 1.959086 mounted 2.498799 services 2.514112 data 2.555387 agent start 2.560987 listen 2.564871 now 2.573707
+kcboot: kext list 221641 bytes, was 4526995 (28 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW live-3         5.44 5.60 5.25 | guest: start 4.696862 process-1 1.988592 init 2.095791 mounted 4.705205 services 4.720314 data 4.796682 agent start 4.805452 listen 4.820387 now 4.825089
+kcboot: kext list 221641 bytes, was 4526995 (26 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW warm-3         4.19 4.27 3.92 | guest: start 3.404545 process-1 1.788797 init 2.097788 mounted 3.406900 services 3.415754 data 3.447659 agent start 3.453247 listen 3.457120 now 3.464268
+kcboot: kext list 221641 bytes, was 4526995 (34 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW rec-3          2.78 2.91 2.75 | guest: start 2.310315 process-1 1.537754 init 1.767327 mounted 2.315476 services 2.334321 data 2.393935 agent start 2.410433 listen 2.421949 now 2.432099
+kcboot: kext list 221641 bytes, was 4526995 (26 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW live-4         4.10 4.21 3.94 | guest: start 3.522288 process-1 1.898359 init 1.999070 mounted 3.526983 services 3.536046 data 3.593843 agent start 3.598178 listen 3.601174 now 3.605440
+kcboot: kext list 221641 bytes, was 4526995 (26 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW warm-4         5.65 5.76 5.54 | guest: start 4.754391 process-1 1.991638 init 2.545998 mounted 4.757505 services 4.792799 data 5.025855 agent start 5.085370 listen 5.130219 now 5.189921
+kcboot: kext list 221641 bytes, was 4526995 (23 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW rec-4          2.63 2.73 2.51 | guest: start 2.130776 process-1 1.488757 init 1.668391 mounted 2.133341 services 2.142811 data 2.171237 agent start 2.175173 listen 2.179097 now 2.184593
+kcboot: kext list 221641 bytes, was 4526995 (26 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW live-5         4.27 4.42 4.15 | guest: start 3.633498 process-1 1.694221 init 1.776236 mounted 3.645331 services 3.664913 data 3.746420 agent start 3.751862 listen 3.756072 now 3.762422
+kcboot: kext list 221641 bytes, was 4526995 (26 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW warm-5         5.47 5.54 5.23 | guest: start 4.799785 process-1 2.861811 init 3.200966 mounted 4.801479 services 4.810672 data 4.843629 agent start 4.849425 listen 4.851673 now 4.857252
+kcboot: kext list 221641 bytes, was 4526995 (39 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 119 kexts left out (0 ms)
+ROW rec-5          2.93 3.04 2.76 | guest: start 2.365519 process-1 1.662035 init 1.907094 mounted 2.368965 services 2.381767 data 2.428679 agent start 2.437835 listen 2.444220 now 2.448861
+kcboot: kext list 221641 bytes, was 4526995 (25 ms)
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 119 kexts left out (0 ms)
+MEDIAN live  ready 4.27, first command 4.42 s of 5
+MEDIAN warm  ready 5.47, first command 5.54 s of 5
+MEDIAN rec   ready 2.93, first command 3.04 s of 5
+[exit 0 after 530 s]

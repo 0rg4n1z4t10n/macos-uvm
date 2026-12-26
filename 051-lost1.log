@@ -1,0 +1,5 @@
+== 51
+make: `build/hostfs' is up to date.
+ROW live-e1        32.12 40.41 12.45 | guest: start 3.586885 process-1 2.042943 init 2.335360 mounted 3.591221 services 
+{"command_ms": 8251.7, "status": 0, "t": 40.4137}
+live-e1: 0
