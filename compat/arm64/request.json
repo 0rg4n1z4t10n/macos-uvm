@@ -1,1 +1,1 @@
-{"command": "(compat/arm64/build-check.sh out > out/build.txt 2>&1; echo \"build check: $?\"; tail -15 out/build.txt) & compat/arm64/run.sh out; wait", "for": "every build once more with the loader and the patch as they are now, and the shorter list of drivers"}
+{"command": "compat/arm64/run.sh out & sleep 15; compat/arm64/build-check.sh out > out/build.txt 2>&1 && b=good || b=bad; echo \"build check: $b\"; tail -15 out/build.txt; wait; [ $b = good ]", "for": "every build once more with the loader and the patch as they are now, and the shorter list of drivers"}

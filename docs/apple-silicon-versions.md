@@ -49,6 +49,7 @@ The same in all 146: the kernel is one collection of kernel and drivers, laid ou
 | the same | 12 to 14.0 | not needed | nothing to change: the kernel goes on when the call is refused | nothing to change |
 | Check of the root disk skipped | all | needed for our own disk only | yes | no: recovery's disk as a RAM disk |
 | Key store says "nothing stored" after 2.5 s | all | needed by apps, not by commands | yes | open: a storage in the monitor would take its place |
+| [Shorter list of drivers](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/apple-silicon-boot-wmwqgu/docs/apple-silicon/driver-list.md) | all | speed, not measured yet | once measured | no |
 | Image4 without its 10 ms wait | 27 | speed | yes | no |
 | Call to our monitor after "CPU halted" | all | convenience: a clean end | yes | open: a power chip in the monitor would take its place |
 | The guest's `host_get_io_master` instead of `host_get_io_main` | 12 | **needed to start** when our program is process 1, needed by our agent otherwise | in our program | in our program |
