@@ -75,6 +75,17 @@ start() {
   tar -C "$GITHUB_WORKSPACE" --exclude '*/files' -cf - layers | uc exec -i --timeout 60 -- /usr/bin/tar -C /Volumes/uvmwork -xf -
 }
 stop() { down "$VM"; }
+# inside SCRIPT [LINES]: a shell script in the running VM, on the work disk, with the settings of all layers.
+inside() {
+  uc exec --timeout 420 -w /Volumes/uvmwork -- /bin/bash -c "export HOME=/Volumes/uvmwork/home W=/Volumes/uvmwork/layers/mac/probe/watch.sh; mkdir -p \$HOME s; for e in /Volumes/*/env.sh; do [ -f \$e ] && . \$e; done; cd s; $1" 2>&1 | cut -c1-420 | head -"${2:-120}"
+}
+# serve NAME RECIPE LAYER...: a VM with LAYERs and Apple's services of RECIPE, its launchd running.
+serve() {
+  local name=$1 r=$2; shift 2
+  [ "${SERVED:-}" = "$r" ] || { rm -rf svc svc.img svc.dmg; services "$r" || return; SERVED=$r; }
+  start "$name" "$@" svc || { stop; return 1; }
+  launchd
+}
 into() { tar -C "$1" -cf - "$2" | uc exec -i --timeout 300 -- /bin/bash -c "mkdir -p '$3' && exec /usr/bin/tar -C '$3' -xf -"; }
 in_layer() { uc exec --timeout 1200 -e "UVM_DATA=/Volumes/$1" -e "PATH=$BASEPATH" -w "/Volumes/$1" -- /bin/bash "${@:2}"; }
 # recipe TOOL: what `uvm build` does with it.
