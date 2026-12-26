@@ -207,12 +207,14 @@ FRAMEWORK NSString *const NSPasteboardTypeString;
 @optional
 - (BOOL)windowShouldClose:(NSWindow *)w;
 - (void)windowDidExitFullScreen:(NSNotification *)n;
+- (void)windowDidEnterFullScreen:(NSNotification *)n;
+- (void)windowDidEndLiveResize:(NSNotification *)n;
 @end
 @interface NSWindow : NSResponder
 @property (weak) id<NSWindowDelegate> delegate;
 @property NSUInteger styleMask;
 @property NSUInteger collectionBehavior;
-@property NSSize contentAspectRatio;
+@property (readonly) CGFloat backingScaleFactor;
 - (void)orderOut:(id)s;
 - (void)toggleFullScreen:(id)s;
 - (void)performMiniaturize:(id)s;

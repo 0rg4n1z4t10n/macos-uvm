@@ -188,6 +188,14 @@ static int add_display(void) {
     return 0;
 }
 
+void gfx_resize(int width, int height) {
+    if (!display) return;
+    dispatch_async(frames, ^{
+        PGDisplayCoord_t size = {(uint16_t)width, (uint16_t)height};
+        display.modeList = @[[[PGDisplayMode alloc] initWithSizeInPixels:size refreshRateInHz:60]];
+    });
+}
+
 static id memory_map(void) {
     id m = [NSClassFromString(@"PGMemoryMapDescriptor") new];
     [m addRange:(memory_range){C.ram_pa, C.ram_len, C.ram}];

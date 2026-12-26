@@ -1,6 +1,7 @@
 #import "base.h"
 #import "image.h"
 #import "start.h"
+#include "../gfx/gfx.h"
 #include "ask.h"
 #include "devices.h"
 #include "hv.h"
@@ -234,6 +235,7 @@ int start_vm(int argc, char **argv) {
         r.o.height = (int)screen.height * dots;
         r.o.per_inch = 110 * dots;
         r.o.frame = windows_frame;
+        windows_resize = gfx_resize;
         r.o.pointer = windows_pointer;
         r.o.picture = setting("PICTURE", NULL);
     }

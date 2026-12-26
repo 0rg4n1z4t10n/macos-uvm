@@ -75,3 +75,8 @@ FRAMEWORK void CGEventSetIntegerValueField(CGEventRef, uint32_t field, int64_t);
 FRAMEWORK void CGEventSetLocation(CGEventRef, CGPoint);
 FRAMEWORK void CGEventPost(uint32_t tap, CGEventRef);
 #pragma clang arc_cf_code_audited end
+typedef struct CGDisplayMode *CGDisplayModeRef;
+FRAMEWORK const CFStringRef kCGDisplayShowDuplicateLowResolutionModes;
+FRAMEWORK CFArrayRef CGDisplayCopyAllDisplayModes(uint32_t d, CFDictionaryRef options);
+FRAMEWORK size_t CGDisplayModeGetWidth(CGDisplayModeRef m), CGDisplayModeGetHeight(CGDisplayModeRef m), CGDisplayModeGetPixelWidth(CGDisplayModeRef m);
+FRAMEWORK int32_t CGDisplaySetDisplayMode(uint32_t d, CGDisplayModeRef m, CFDictionaryRef options);

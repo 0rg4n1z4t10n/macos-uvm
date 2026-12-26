@@ -44,6 +44,7 @@ static void present(GuestView *v), wear_icon(void), arrange(void), tell_dock(voi
 static CALayer *new_spinner(void);
 static void place_spinner(CALayer *c, CGRect r);
 
+void (*windows_resize)(int, int);
 static bool whole_on; /* the guest's whole screen shows, as window/whole.h has it */
 static NSWindow *whole;
 static NSMenu *guest_menu;

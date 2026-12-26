@@ -10,3 +10,5 @@ uvm-draw look; ps -axo pid,command | grep -v "grep\|ps -ax" | grep -i "bash\|log
 (sleep 2; echo "mouse 1 0 1 300 200 0"; echo "mouse 2 0 1 300 200 0"; sleep 5; echo "mouse 5 0 0 90 45 0"; sleep 5) | uvm-window 2>&1 | grep -v "^icon\|^menus" | cut -c1-160
 grep -l -i "menubar\|menu bar" /System/Library/Launch*/*.plist /System/Library/LaunchAngels/*.plist 2>/dev/null; f=$(grep -l "MenuBarAgent" /System/Library/Launch*/*.plist | head -1); plutil -convert xml1 -o - "$f" 2>/dev/null | grep "<key>\|<string>" | head -40; grep -a -o "com.apple.[a-zA-Z.]*[mM]enu[a-zA-Z.]*" /System/Library/CoreServices/MenuBarAgent.app/Contents/MacOS/MenuBarAgent | sort -u | head -20
 (sleep 3; echo "whole 1"; sleep 40) | uvm-window 2>&1 | grep -v "^icon\|^menus\|^pointer" | cut -c1-160; ps -axo pid,etime,command | grep MenuBar | grep -v grep; uvm-window --picture /private/tmp/p | tail -1
+resize 1000 700
+resize 1280 800

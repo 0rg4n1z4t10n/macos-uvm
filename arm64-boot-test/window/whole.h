@@ -2,6 +2,19 @@
 
 /* The guest's whole screen in one window of the Mac or in full screen, in place of a window for each of its windows. Both sides keep running as they are: only what the Mac
  * shows changes, so it can be switched at any time. */
+static CGSize fitted; /* the size that the guest's screen was last asked to have, 0 for the one it started with */
+
+/* The guest's screen takes the size of the whole view, and its first size again when the windows are back. */
+static void fit_screen(void) {
+    CGSize s = whole_on ? whole.contentView.bounds.size : home.size;
+    s = CGSizeMake(fmax(640, floor(s.width / 2) * 2), fmax(400, floor(s.height / 2) * 2));
+    if (!windows_resize || CGSizeEqualToSize(s, fitted.width ? fitted : home.size)) return;
+    int dots = whole.backingScaleFactor > 1 ? 2 : 1;
+    fitted = s;
+    windows_resize((int)s.width * dots, (int)s.height * dots);
+    say([NSString stringWithFormat:@"size %.0f %.0f %d\n", s.width, s.height, dots]);
+}
+
 static bool is_switch(NSEvent *e) {
     const NSEventModifierFlags want = NSEventModifierFlagCommand | NSEventModifierFlagOption | NSEventModifierFlagControl;
     return e.type == NSEventTypeKeyDown && e.keyCode == 3 && (e.modifierFlags & (want | NSEventModifierFlagShift)) == want;
@@ -75,7 +88,12 @@ static NSMenu *menu_of_whole(void) {
     set_whole(false);
     return NO;
 }
-- (void)windowDidExitFullScreen:(NSNotification *)n { if (!whole_on) [self orderOut:nil]; }
+- (void)windowDidExitFullScreen:(NSNotification *)n {
+    if (whole_on) fit_screen();
+    else [self orderOut:nil];
+}
+- (void)windowDidEnterFullScreen:(NSNotification *)n { fit_screen(); }
+- (void)windowDidEndLiveResize:(NSNotification *)n { fit_screen(); }
 @end
 
 static NSWindow *new_whole(void) {
@@ -92,7 +110,7 @@ static NSWindow *new_whole(void) {
     w.title = @"macOS VM";
     w.delegate = w;
     w.releasedWhenClosed = NO;
-    w.contentAspectRatio = s;
+    w.contentMinSize = NSMakeSize(640, 400);
     w.collectionBehavior = NSWindowCollectionBehaviorFullScreenPrimary;
     return w;
 }
@@ -108,8 +126,10 @@ static void set_whole(bool on) {
         NSApp.mainMenu = menu_of_whole();
         [(WholeView *)whole.contentView show];
         [whole makeKeyAndOrderFront:nil];
+        fit_screen();
         return;
     }
+    fit_screen();
     if (guest_menu) NSApp.mainMenu = guest_menu;
     if (whole.styleMask & NSWindowStyleMaskFullScreen) [whole toggleFullScreen:nil];
     else [whole orderOut:nil];

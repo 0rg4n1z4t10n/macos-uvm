@@ -143,7 +143,7 @@ On the owner's Mac, 2026-12-26. "Session" means tried in the VM's side only.
 | V5 | In the whole view: Cmd+Q, Cmd+W, Cmd+Tab | Cmd+Q and Cmd+W go to the app in the VM. Cmd+Tab stays the Mac's | Not tried | In 0.0.21 |
 | V6 | Minimize a window in one view, then switch | It stays minimized, and the Dock brings it back | Not tried | In 0.0.21 |
 | V7 | The red button of the whole view | Back to the app windows. Nothing in the VM ends | Not tried | In 0.0.21 |
-| V8 | Resize the whole view, or open it on a screen of another shape | The guest's screen fills it, sharp | The guest's screen keeps its size, with bars at the edges | Later |
+| V8 | Resize the whole view, or open it on a screen of another shape | The guest's screen fills it, sharp. Back in the windows it has its first size again | Not tried | In 0.0.21 |
 | P1 | Take a screenshot of a window alone (Cmd+Shift+4, space) with the pointer over it | No pointer in the picture | 0.0.19: the VM's arrow is in it | Session: the VM's pointer is hidden |
 | P2 | Move the pointer over a window, then to another Mac app | No pointer stays behind in the window | 0.0.19: it stays | The same repair |
 | P3 | Move over Terminal's text, its title bar and its edge | Text cursor, arrow, resize arrows, each pointing where the click lands, in the size the VM uses | Not tried | Session: all three shapes and their hot spots are told. The Mac's side is tested on a GitHub Mac |

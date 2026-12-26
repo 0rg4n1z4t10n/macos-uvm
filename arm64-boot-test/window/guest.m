@@ -6,6 +6,7 @@
  * And "away WINDOW" just before a window goes into the Dock, "back WINDOW" if it didn't after all.
  * It stands in for the Dock (dock.h), which recovery doesn't have.
  * Its input is what the host's windows get, one line each:
+ *   size WIDTH HEIGHT DOTS   the screen shall have that many points, each of DOTS x DOTS pixels
  *   whole 1|0                the Mac shows the whole screen, or the windows
  *   menus                    answered by a line "menus JSON", the first program's menu bar and its windows in the Dock
  *   choose TITLE PLACE...    the entry of that name at that place of the menu bar
@@ -402,7 +403,25 @@ static void show_menu_bar(void) {
     if (bad) fprintf(stderr, "the menu bar can't be shown: %s\n", strerror(bad));
 }
 
+/* The card offers a new size as a single mode, and macOS takes it by itself, but not always with two pixels for each point. */
+static void take_size(int width, int height, int dots) {
+    dispatch_async(dispatch_get_global_queue(0, 0), ^{
+        for (int tries = 0; tries < 40; tries++, usleep(50000)) {
+            NSArray *modes = CFBridgingRelease(CGDisplayCopyAllDisplayModes(CGMainDisplayID(), (__bridge CFDictionaryRef)@{(__bridge id)kCGDisplayShowDuplicateLowResolutionModes: @YES}));
+            for (id m in modes) {
+                CGDisplayModeRef mode = (__bridge CGDisplayModeRef)m;
+                if ((int)CGDisplayModeGetWidth(mode) != width || (int)CGDisplayModeGetHeight(mode) != height || (int)CGDisplayModeGetPixelWidth(mode) != width * dots) continue;
+                int bad = CGDisplaySetDisplayMode(CGMainDisplayID(), mode, NULL);
+                return (void)fprintf(stderr, "the screen is %d x %d now: %d\n", width, height, bad);
+            }
+        }
+        fprintf(stderr, "the screen didn't take %d x %d\n", width, height);
+    });
+}
+
 static void input(const char *line) {
+    int width, height, dots;
+    if (sscanf(line, "size %d %d %d", &width, &height, &dots) == 3) return take_size(width, height, dots);
     if (!strncmp(line, "whole 1", 7)) return show_menu_bar();
     if (!strncmp(line, "whole", 5)) return;
     if (!strncmp(line, "menus", 5)) return tell_menus(1);

@@ -19,6 +19,8 @@ typedef struct {
 /* The graphics card of Apple's own virtual machines: the guest's driver talks to Apple's ParavirtualizedGraphics framework, which draws on
  * this Mac's GPU. Once per process; 0 or -1. */
 int gfx_start(const gfx_config *c);
+/* Offers the guest another size of its display, in pixels, while it runs. */
+void gfx_resize(int width, int height);
 /* False when the address isn't one of the card's. */
 bool gfx_access(uint64_t pa, unsigned size, bool write, uint64_t *value);
 /* Writes the picture and says how much of it isn't black. */
