@@ -1,0 +1,142 @@
+loader tests passed
+list 831 bytes, Apple's 1489
+list tests passed, 28 VMs
+pci/pci_virtio_sock.c: In function ‘copy_up_to_comma’:
+pci/pci_virtio_sock.c:1601:23: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1601 |         char *comma = strchr(from, ',');
+      |                       ^~~~~~
+pci/pci_virtio_sock.c: In function ‘copy_up_to_comma’:
+pci/pci_virtio_sock.c:1601:23: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1601 |         char *comma = strchr(from, ',');
+      |                       ^~~~~~
+pci/pci_virtio_sock.c: In function ‘copy_up_to_comma’:
+pci/pci_virtio_sock.c:1601:23: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1601 |         char *comma = strchr(from, ',');
+      |                       ^~~~~~
+pci/pci_virtio_sock.c: In function ‘copy_up_to_comma’:
+pci/pci_virtio_sock.c:1601:23: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1601 |         char *comma = strchr(from, ',');
+      |                       ^~~~~~
+pci/pci_virtio_sock.c: In function ‘copy_up_to_comma’:
+pci/pci_virtio_sock.c:1601:23: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1601 |         char *comma = strchr(from, ',');
+      |                       ^~~~~~
+pci/pci_virtio_sock.c: In function ‘copy_up_to_comma’:
+pci/pci_virtio_sock.c:1601:23: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1601 |         char *comma = strchr(from, ',');
+      |                       ^~~~~~
+pci/pci_virtio_sock.c: In function ‘copy_up_to_comma’:
+pci/pci_virtio_sock.c:1601:23: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1601 |         char *comma = strchr(from, ',');
+      |                       ^~~~~~
+== tsan: /tmp/tmp.nf64kKKofV/devices-tsan
+pci/pci_virtio_sock.c: In function ‘copy_up_to_comma’:
+pci/pci_virtio_sock.c:1601:23: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1601 |         char *comma = strchr(from, ',');
+      |                       ^~~~~~
+== plain: /tmp/tmp.S9rInVpgqR/devices-plain
+disk and network tests passed
+== plain: UVM_PCI_MSIX=0 UVM_DISK_AT_ONCE=0 /tmp/tmp.S9rInVpgqR/devices-plain
+disk and network tests passed
+== plain: /tmp/tmp.S9rInVpgqR/pci-plain
+disk and network tests passed
+== tsan: UVM_PCI_MSIX=0 UVM_DISK_AT_ONCE=0 /tmp/tmp.nf64kKKofV/devices-tsan
+pci/pci_virtio_sock.c: In function ‘copy_up_to_comma’:
+pci/pci_virtio_sock.c:1601:23: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1601 |         char *comma = strchr(from, ',');
+      |                       ^~~~~~
+disk and network tests passed
+== tsan: /tmp/tmp.nf64kKKofV/pci-tsan
+== asan: /tmp/tmp.D55TPS6dh0/devices-asan
+disk and network tests passed
+== asan: UVM_PCI_MSIX=0 UVM_DISK_AT_ONCE=0 /tmp/tmp.D55TPS6dh0/devices-asan
+disk and network tests passed
+== asan: /tmp/tmp.D55TPS6dh0/pci-asan
+pci: all passed
+== tsan: TEST_LINE=1 /tmp/tmp.nf64kKKofV/pci-tsan
+pci: all passed
+== plain: TEST_LINE=1 /tmp/tmp.S9rInVpgqR/pci-plain
+pci: all passed
+== asan: TEST_LINE=1 /tmp/tmp.D55TPS6dh0/pci-asan
+pci: all passed
+== tsan: TEST_LINE=1 /tmp/tmp.nf64kKKofV/devices-tsan
+disk and network tests passed
+== tsan: TEST_LINE=1 TEST_IRQ=line TEST_SCALE=8 /tmp/tmp.nf64kKKofV/vsock-tsan
+pci: all passed
+== plain: TEST_LINE=1 /tmp/tmp.S9rInVpgqR/devices-plain
+disk and network tests passed
+== plain: TEST_LINE=1 TEST_IRQ=line TEST_SCALE=1 /tmp/tmp.S9rInVpgqR/vsock-plain
+pci: all passed
+== asan: TEST_LINE=1 /tmp/tmp.D55TPS6dh0/devices-asan
+disk and network tests passed
+== asan: TEST_LINE=1 TEST_IRQ=line TEST_SCALE=4 /tmp/tmp.D55TPS6dh0/vsock-asan
+vsock: all passed
+== tsan: UVM_PCI_MSIX=0 UVM_PCI_BRIDGE=1 UVM_PCI_LOG=1 /tmp/tmp.nf64kKKofV/pci-tsan
+vsock: all passed
+== plain: UVM_PCI_MSIX=0 UVM_PCI_BRIDGE=1 UVM_PCI_LOG=1 /tmp/tmp.S9rInVpgqR/pci-plain
+vsock: all passed
+== asan: UVM_PCI_MSIX=0 UVM_PCI_BRIDGE=1 UVM_PCI_LOG=1 /tmp/tmp.D55TPS6dh0/pci-asan
+pci: all passed
+== tsan: UVM_PCI_MSI=0 /tmp/tmp.nf64kKKofV/pci-tsan
+pci: all passed
+== plain: UVM_PCI_MSI=0 /tmp/tmp.S9rInVpgqR/pci-plain
+pci: all passed
+== asan: UVM_PCI_MSI=0 /tmp/tmp.D55TPS6dh0/pci-asan
+pci: all passed
+== tsan: UVM_PCI_MSI=4 UVM_PCI_INDIRECT=1 /tmp/tmp.nf64kKKofV/pci-tsan
+pci: all passed
+== plain: UVM_PCI_MSI=4 UVM_PCI_INDIRECT=1 /tmp/tmp.S9rInVpgqR/pci-plain
+pci: all passed
+== tsan: TEST_SCALE=8 UVM_PCI_MSI=0 /tmp/tmp.nf64kKKofV/vsock-tsan
+pci: all passed
+== asan: UVM_PCI_MSI=4 UVM_PCI_INDIRECT=1 /tmp/tmp.D55TPS6dh0/pci-asan
+pci: all passed
+== plain: TEST_SCALE=1 UVM_PCI_MSI=0 /tmp/tmp.S9rInVpgqR/vsock-plain
+pci: all passed
+== asan: TEST_SCALE=4 UVM_PCI_MSI=0 /tmp/tmp.D55TPS6dh0/vsock-asan
+vsock: all passed
+== tsan: TEST_SCALE=8 UVM_PCI_MSIX=0 TEST_IRQ=msi /tmp/tmp.nf64kKKofV/vsock-tsan
+vsock: all passed
+== plain: TEST_SCALE=1 UVM_PCI_MSIX=0 TEST_IRQ=msi /tmp/tmp.S9rInVpgqR/vsock-plain
+vsock: all passed
+== asan: TEST_SCALE=4 UVM_PCI_MSIX=0 TEST_IRQ=msi /tmp/tmp.D55TPS6dh0/vsock-asan
+vsock: all passed
+== tsan: TEST_SCALE=8 UVM_PCI_MSI=4 UVM_PCI_INDIRECT=1 TEST_IRQ=msi /tmp/tmp.nf64kKKofV/vsock-tsan
+vsock: all passed
+== asan: TEST_SCALE=4 UVM_PCI_MSI=4 UVM_PCI_INDIRECT=1 TEST_IRQ=msi /tmp/tmp.D55TPS6dh0/vsock-asan
+vsock: all passed
+== plain: TEST_SCALE=1 UVM_PCI_MSI=4 UVM_PCI_INDIRECT=1 TEST_IRQ=msi /tmp/tmp.S9rInVpgqR/vsock-plain
+vsock: all passed
+vsock: all passed
+vsock: all passed
+go: downloading golang.org/x/crypto v0.62.0
+go: downloading github.com/containers/winquit v1.1.0
+go: downloading github.com/dustin/go-humanize v1.1.0
+go: downloading github.com/sirupsen/logrus v1.10.2
+go: downloading golang.org/x/sync v0.25.0
+go: downloading gopkg.in/yaml.v3 v3.0.1
+go: downloading golang.org/x/crypto v0.59.0
+go: downloading github.com/inetaf/tcpproxy v0.0.0-20260515195445-c159a6051109
+go: downloading gvisor.dev/gvisor v0.0.0-20260413194555-9680d69bf798
+go: downloading golang.org/x/sys v0.50.0
+go: downloading github.com/insomniacslk/dhcp v0.0.0-20240710054256-ddd8a41251c9
+go: downloading github.com/miekg/dns v1.1.73
+go: downloading golang.org/x/net v0.63.0
+go: downloading github.com/google/gopacket v1.1.19
+go: downloading golang.org/x/time v0.12.0
+go: downloading github.com/google/btree v1.1.2
+go: downloading github.com/u-root/uio v0.0.0-20240224005618-d2acac8f3701
+go: downloading golang.org/x/exp v0.0.0-20231110203233-9a3e6036ecaa
+go: downloading github.com/pierrec/lz4/v4 v4.1.14
+gvproxy v0.9.1 with uvm's filter: /tmp/tmp.KTeYRpgLZM/tree/arm64-boot-test/build/dmg/macOS Boot Test.app/Contents/Helpers/gvproxy
+total 14332
+-rw-r--r--  1 runner runner   21258 Dec 26 23:32 App.m
+drwxr-xr-x  3 runner runner    4096 Dec 26 23:33 dmg
+drwxr-xr-x  3 runner runner    4096 Dec 26 23:32 guest
+-rwxr-xr-x  1 runner runner   57576 Dec 26 23:32 hostfs-linux
+-rw-r--r--  1 runner runner 6866967 Dec 26 23:33 macos-boot-test-0.0.0.dmg
+-rw-r--r--  1 runner runner 6895404 Dec 26 23:33 macos-boot-test-0.0.0.zip
+drwxr-xr-x 13 runner runner    4096 Dec 26 23:32 stubs
+-rwxr-xr-x  1 runner runner  113424 Dec 26 23:32 uvm-base-key
+-rwxr-xr-x  1 runner runner  694672 Dec 26 23:32 uvm-boot-test
+-rw-r--r-- 1 runner runner 6866967 Dec 26 23:33 build/macos-boot-test-0.0.0.dmg
