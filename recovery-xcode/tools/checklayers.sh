@@ -8,7 +8,7 @@ export VMM=${VMM:-$X/../vmm}
 python3 "$X/layers/check.py" manifests "${MANIFEST:-$X/../Sources/UVMCore/Manifest.swift}" "$X"/layers/*/uvm.yaml
 [ -f "$VMM/hostbase/hostfs.c" ] || { echo "no hostbase/ in $VMM: set VMM" >&2; exit 2; }
 w=$(mktemp -d); trap 'rm -rf "$w"' EXIT
-export HOSTFS=$w/hostfs; (cd "$VMM/hostbase" && cc -O2 -std=gnu11 -pthread -o "$HOSTFS" hostfs.c)
+export HOSTFS=$w/hostfs; (cd "$VMM/hostbase" && cc -O2 -std=gnu11 -pthread -o "$HOSTFS" hostfs.c $(ls hfsclean.c 2> /dev/null))
 python3 "$X/layers/check.py" standin "$w" "$X"
 export HOST_ROOT=$w/mac PATH=$w/bin:$PATH GUEST=$w/guest HOME=$w/home
 mkdir -p "$w/out"; cd "$w/out"; ln -s "$w/recovery" mnt; echo kernel > boot.kc

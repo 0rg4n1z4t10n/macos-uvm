@@ -48,7 +48,8 @@ base_extra() {
   for what in "$@"; do case $what in
     cache)
       d=${CACHE_DIR:-$H/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld}; [ -d "$d" ] || [ -n "${CACHE_DIR:-}" ] || d=$H/System/Library/dyld
-      line drop /System/Library/dyld; line cache "$d" /System/Library/dyld
+      # The kernel only takes a library cache whose files are root's; slimcache.py's are the user's.
+      line drop /System/Library/dyld; line owner root; line cache "$d" /System/Library/dyld; line owner kept
       line drop /System/Library/dyld/aot_shared_cache; line file "$H/usr/lib/dyld" /usr/lib/dyld ;;
     jobs)
       sudo env DISABLE="WindowServer /System/Installation/ LCA\.app Recovery\.app RecoveryOS.Agent loginwindow Setup.Assistant Installer.Progress Language.Chooser recoveryosd $(tr '\n' ' ' < "$T/drop.txt")" \
@@ -71,7 +72,7 @@ base_extra() {
 }
 # Of base_extra's lines, those for /System/Library, as seen from that folder, or (split_syslib rest) the others.
 split_syslib() {
-  awk -F'\t' -v OFS='\t' -v rest="${1:-}" '{d = ($1 ~ /^(tree|file|cache)$/) ? 3 : 2; there = index($d "/", "/System/Library/") == 1}
+  awk -F'\t' -v OFS='\t' -v rest="${1:-}" '$1 == "owner" {print; next} {d = ($1 ~ /^(tree|file|cache)$/) ? 3 : 2; there = index($d "/", "/System/Library/") == 1}
     rest != "" && !there {print} rest == "" && there {$d = substr($d, 16); print}'
 }
 # finish_map NAME: NAME.new/spec made into NAME/disk.map, with recovery's kernel beside it

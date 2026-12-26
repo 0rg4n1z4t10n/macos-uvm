@@ -20,7 +20,7 @@ elif [ "${1:-}" = syslib ]; then
 else
   export ROOT=$PWD/mnt
   base_extra "$PWD/$name" "$@" | if [ -n "${REST:-}" ]; then split_syslib rest; else cat; fi > "$name.new/extra"
-  EXTRA=$PWD/$name.new/extra "$VMM/hostbase/base-spec.sh" recovery > "$name.new/spec"
+  EXTRA=$PWD/$name.new/extra WORK=$PWD/$name.base "$VMM/hostbase/base-spec.sh" recovery > "$name.new/spec"
 fi
 finish_map "$name"
 echo "$name in $((SECONDS - t0)) s: $(cat "$name/disk.json")"

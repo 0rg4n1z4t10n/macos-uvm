@@ -3,7 +3,7 @@
 check.py manifests MANIFEST_SWIFT UVM_YAML...   parse recipes by the rules of uvm's BuildManifest.parse
 check.py standin WORK XCODE_FOLDER              make small trees in place of a Mac's files, and stand-ins for its commands
 check.py disks WORK XCODE_FOLDER VMM            read the disks that mklayer.sh made from them"""
-import hashlib, os, plistlib, random, re, shlex, struct, sys
+import hashlib, os, plistlib, random, re, runpy, shlex, struct, sys
 
 RUNTIME = "/Library/Developer/CoreSimulator/Volumes/iOS_22F77"
 RUNTIMES = "/Library/Developer/CoreSimulator/Profiles/Runtimes"
@@ -51,6 +51,18 @@ def cache(seed, pages=64):
     blob = struct.pack(">5I", 0xFADE0CC0, 20 + len(cd), 1, 0, 20) + cd
     struct.pack_into("<2Q", data, 0x28, at, len(blob))
     return bytes(data) + blob
+
+
+PLUTIL = """import plistlib, sys
+_, kind, _, to, name = sys.argv[1:]  # -convert KIND -o TO NAME
+with open(name, "rb") as f:
+    data = plistlib.dumps(plistlib.load(f), fmt=plistlib.FMT_XML if kind == "xml1" else plistlib.FMT_BINARY, sort_keys=False)
+if to == "-":
+    sys.stdout.buffer.write(data)
+else:
+    with open(to, "wb") as f:
+        f.write(data)
+"""
 
 
 def standin(work, xcode):
@@ -108,6 +120,7 @@ def standin(work, xcode):
     program("sw_vers", "echo STANDIN\n")
     program("mount", "echo /dev/disk9s1 on '%s/mac%s' '(apfs)'\n" % (work, RUNTIME))
     program("diskutil", "echo '   APFS Physical Store: disk8s1'\n")
+    put("/bin/plutil", ("#!%s\n%s" % (sys.executable, PLUTIL)).encode(), 0o755)
     program("ditto", 'mkdir -p "$(dirname "$2")"; cp -R "$1" "$2"\n')
     program("dd", 'printf "%s\\n" "$@" > device-copy\n')
     program("xcrun", r'''shift
@@ -128,8 +141,7 @@ esac
 
 
 def disks(work, xcode, vmm):
-    reader, hostfs = open(vmm + "/hostbase/test_hostfs.py").read(), {}
-    exec(compile(reader[:reader.rindex("\nmain(")], "test_hostfs.py", "exec"), hostfs)
+    hostfs = runpy.run_path(vmm + "/hostbase/test_hostfs.py")
     out = work + "/out/"
 
     def read(folder):
@@ -174,8 +186,8 @@ def disks(work, xcode, vmm):
     assert b"/MobileDevice.framework" in base["/usr/local/uvm/xcode-links"]
     jobs = plistlib.loads(base["/System/Library/xpc/launchd.plist"])["LaunchDaemons"]
     assert configd in jobs and "RunAtLoad" not in jobs[configd] and configd.replace("configd", "bluetoothd") not in jobs
-    ours = {p for p in tested if p.startswith("/usr/local/uvm/") and p.endswith(".sh")}
-    assert "/usr/local/uvm/setup.sh" in ours and set(tested) - ours == set(base), "the layers' base differs from mkmap.sh's"
+    ours = {p for p in tested if p.startswith("/usr/local/uvm/") and p.endswith((".sh", "/uvm-adduser"))}
+    assert "/usr/local/uvm/setup.sh" in ours and set(tested) - ours == set(base), "the layers' base differs from mkmap.sh's: %s" % sorted(set(tested) - ours ^ set(base))[:9]
     assert set(x) | {p for p in b if p.startswith("/add")} | set(s) == set(read("xcode")), "mkmap.sh's one disk differs from the layers' three"
     print("disks: made from stand-ins, read back, copies equal to their maps")
 

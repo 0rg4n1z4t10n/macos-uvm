@@ -47,7 +47,7 @@ while IFS=$'\t' read -r what name path; do case $what in
   *) echo "mklayer.sh: $what in $out/plan?" >&2; exit 64 ;;
 esac; done < "$out/plan"
 [ -n "$extra" ] || { extra=$out/base.extra; line link /uvm Volumes/uvmwork > "$extra"; }
-ROOT=$PWD/mnt EXTRA=$extra "$VMM/hostbase/base-spec.sh" recovery > "$out/base.spec"
+ROOT=$PWD/mnt EXTRA=$extra WORK=$out/base-files "$VMM/hostbase/base-spec.sh" recovery > "$out/base.spec"
 make base "$out/base.spec"; BASE=$DISK
 if [ -z "$work" ]; then
   work=disks/uvmwork.img
