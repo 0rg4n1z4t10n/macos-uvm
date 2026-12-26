@@ -1,0 +1,445 @@
+From 9d23938a4202cb77ca5151668eff27d27d4c94ae Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 05:26:32 +0000
+Subject: [PATCH 3/3] from: macos:VERSION: a base with all files of a macOS out
+ of Apple's whole update
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ Sources/UVMCore/Manifest.swift           | 21 ++++++++---
+ Sources/UVMCore/RecoveryCatalog.swift    |  2 +-
+ Sources/UVMCore/VMConfig.swift           |  8 +++-
+ Sources/UVMCore/WholeMacOS.swift         | 10 ++---
+ Sources/UVMVirtualization/Builder.swift  |  9 +++--
+ Sources/uvm/DirectBootSession.swift      |  2 +-
+ Sources/uvm/HostBase.swift               | 47 +++++++++++++++++++++---
+ Sources/uvm/ImageCommands.swift          |  6 +--
+ Sources/uvm/RecoveryBase.swift           |  3 +-
+ Sources/uvm/RecoveryBuilder.swift        |  3 ++
+ Tests/UVMCoreTests/DirectBootTests.swift | 14 +++++++
+ vmm/hostbase/hostbase.sh                 | 10 +++--
+ vmm/hostbase/test_recipe.sh              |  2 +-
+ 13 files changed, 104 insertions(+), 33 deletions(-)
+
+diff --git a/Sources/UVMCore/Manifest.swift b/Sources/UVMCore/Manifest.swift
+index 0104f897..ba9d42b9 100644
+--- a/Sources/UVMCore/Manifest.swift
++++ b/Sources/UVMCore/Manifest.swift
+@@ -6,7 +6,7 @@ import Yams
+ /// ```yaml
+ /// apiVersion: uvm/v1alpha1   # optional
+ /// kind: Image                # optional
+-/// from: ipsw:latest          # or ipsw:<url|path>, disk:<bundle dir>, recovery[:<macOS version>][@sha256:<hex>], host[:full|:small], or an image reference
++/// from: ipsw:latest          # or ipsw:<url|path>, disk:<bundle dir>, recovery[:<macOS version>][@sha256:<hex>], host[:full|:small], macos:<macOS version>[/small], or an image reference
+ /// cpus: 4
+ /// memory: 8GiB
+ /// disk: 80GiB
+@@ -50,6 +50,8 @@ public struct BuildManifest: Equatable, Sendable {
+         case recovery(version: String?, sha256: String?)
+         /// This Mac's own macOS (Intel): "full", all of its system volume, or "small", the command line tools.
+         case host(selection: String)
++        /// All files of a macOS (Intel) out of Apple's whole update: "full", or "small", the command line tools.
++        case macOS(version: String, selection: String)
+     }
+ 
+     public struct User: Equatable, Sendable {
+@@ -221,6 +223,15 @@ public struct BuildManifest: Equatable, Sendable {
+             let version = rest.hasPrefix(":") && rest.count > 1 ? String(rest.dropFirst()) : nil
+             if let version { _ = try RecoveryCatalog.Request(version) }
+             source = .recovery(version: version, sha256: sha)
++        } else if fromText.hasPrefix("macos:") {
++            let parts = fromText.dropFirst("macos:".count).split(separator: "/", omittingEmptySubsequences: false).map(String.init)
++            guard parts.count == 1 || parts.count == 2 && ["full", "small"].contains(parts[1]) else {
++                throw UVMError.usage("from: macos:VERSION takes /full (all of that macOS) or /small (its command line tools) after the version")
++            }
++            guard !(try RecoveryCatalog.Request(parts[0]).major.hasPrefix("10.")) else {
++                throw UVMError.usage("from: macos:VERSION needs macOS 11 or later; for \(parts[0]) there is `from: recovery:\(parts[0])`")
++            }
++            source = .macOS(version: parts[0], selection: parts.count == 2 ? parts[1] : "full")
+         } else if fromText == "host" || fromText.hasPrefix("host:") {
+             let selection = fromText == "host" ? "full" : String(fromText.dropFirst("host:".count))
+             guard ["full", "small"].contains(selection) else {
+@@ -264,15 +275,15 @@ public struct BuildManifest: Equatable, Sendable {
+         }
+         if let layer = root["layer"] {
+             switch source {
+-            case .recovery, .host: break
+-            default: throw UVMError.usage("layer: is for images built from recovery or host")
++            case .recovery, .host, .macOS: break
++            default: throw UVMError.usage("layer: is for images built from recovery, host or macos:VERSION")
+             }
+             manifest.layer = try Layer.parse(layer)
+         }
+         if let args = root["boot-args"] {
+             switch source {
+-            case .recovery, .host: break
+-            default: throw UVMError.usage("boot-args: is for images built from recovery or host")
++            case .recovery, .host, .macOS: break
++            default: throw UVMError.usage("boot-args: is for images built from recovery, host or macos:VERSION")
+             }
+             if let list = args as? [Any] { manifest.bootArguments = list.map { "\($0)" } }
+             else { manifest.bootArguments = "\(args)".split(whereSeparator: \.isWhitespace).map(String.init) }
+diff --git a/Sources/UVMCore/RecoveryCatalog.swift b/Sources/UVMCore/RecoveryCatalog.swift
+index 310583d1..88be12ee 100644
+--- a/Sources/UVMCore/RecoveryCatalog.swift
++++ b/Sources/UVMCore/RecoveryCatalog.swift
+@@ -46,7 +46,7 @@ public enum RecoveryCatalog {
+             } else if text.range(of: "^[0-9]+(\\.[0-9]+){0,2}$", options: .regularExpression) != nil {
+                 self = AppleRecovery.majorVersion(text) == text ? .newest(text) : .exact(text)
+             } else {
+-                throw UVMError.usage("recovery:\(text): expected a macOS version (15 for the newest 15, or 15.0) or a build (24A335)")
++                throw UVMError.usage("\(text): expected a macOS version (15 for the newest 15, or 15.0) or a build (24A335)")
+             }
+         }
+ 
+diff --git a/Sources/UVMCore/VMConfig.swift b/Sources/UVMCore/VMConfig.swift
+index f33d89e2..6c518552 100644
+--- a/Sources/UVMCore/VMConfig.swift
++++ b/Sources/UVMCore/VMConfig.swift
+@@ -128,10 +128,14 @@ public struct BaseImage: Codable, Equatable, Sendable {
+     public static let appleRecovery = "apple-recovery"
+     /// This Mac's own macOS, read while the VM runs. Another Mac makes the same base from its own files if it has the same build.
+     public static let hostFiles = "host-files"
++    /// All files of a macOS out of Apple's whole update, unpacked on each Mac and read while the VM runs, as with host-files.
++    public static let macOSFiles = "macos-files"
++    /// Whether the VM reads the base's files from a folder of the Mac, which a map puts together to a disk.
++    public var isMap: Bool { kind == Self.hostFiles || kind == Self.macOSFiles }
+ 
+     /// "apple-recovery": Apple's BaseSystem.dmg, turned into a boot disk by uvm's recovery scripts.
+     public var kind: String
+-    /// SHA-256 (hex) and size of the file Apple publishes. For host-files the hash of what the system volume holds
++    /// SHA-256 (hex) and size of the file Apple publishes. For host-files and macos-files the hash of what the system volume holds
+     /// (hostbase.sh's "system"), and the bytes the VM sees.
+     public var sha256: String
+     public var size: UInt64
+@@ -150,7 +154,7 @@ public struct BaseImage: Codable, Equatable, Sendable {
+     public var changed: [String]?
+     /// Made for the stock kernel's security checks (mkbase.sh SECURE=1); its VMs start with them (UVM_VMM_SECURE=1).
+     public var secure: Bool?
+-    /// host-files: which of the Mac's files the VM sees, "full" or "small", and the SHA-256 of its kernel collection.
++    /// host-files, macos-files: which of macOS's files the VM sees, "full" or "small", and the SHA-256 of its kernel collection.
+     public var selection: String?
+     public var kernel: String?
+ 
+diff --git a/Sources/UVMCore/WholeMacOS.swift b/Sources/UVMCore/WholeMacOS.swift
+index 19098b8a..c1f650dd 100644
+--- a/Sources/UVMCore/WholeMacOS.swift
++++ b/Sources/UVMCore/WholeMacOS.swift
+@@ -40,7 +40,7 @@ public enum WholeMacOS {
+ 
+     /// Puts the files into `root`, which mustn't exist yet, and their modes, owners and flags into `facts`.
+     public static func download(_ update: URL, to root: URL, facts: URL,
+-                                progress: (@Sendable (UInt64, UInt64) -> Void)? = nil) async throws {
++                                progress: ProgressHandler? = nil) async throws {
+         if update.isFileURL { return try await download(from: LocalFile(update), to: root, facts: facts, progress: progress) }
+         let session = AppleRecovery.makeSession()
+         defer { session.finishTasksAndInvalidate() }
+@@ -48,7 +48,7 @@ public enum WholeMacOS {
+     }
+ 
+     static func download(from source: any RandomAccessSource, to root: URL, facts list: URL,
+-                         progress: (@Sendable (UInt64, UInt64) -> Void)? = nil) async throws {
++                         progress: ProgressHandler? = nil) async throws {
+         guard mkdir(root.path, 0o755) == 0 else { throw UVMError("cannot create \(root.path): \(String(cString: strerror(errno)))") }
+         let zip = try await ZipIndex.read(source)
+         var parts: [(name: String, range: Range<UInt64>)] = []
+@@ -324,10 +324,10 @@ public enum WholeMacOS {
+ final class Counter: @unchecked Sendable {
+     private let lock = NSLock()
+     private let total: UInt64
+-    private let report: (@Sendable (UInt64, UInt64) -> Void)?
++    private let report: ProgressHandler?
+     private var done: UInt64 = 0
+ 
+-    init(total: UInt64, report: (@Sendable (UInt64, UInt64) -> Void)?) {
++    init(total: UInt64, report: ProgressHandler?) {
+         self.total = total
+         self.report = report
+     }
+@@ -337,7 +337,7 @@ final class Counter: @unchecked Sendable {
+         done += count
+         let now = done
+         lock.unlock()
+-        report?(now, total)
++        report?(TransferProgress(completedBytes: now, totalBytes: total, transferredBytes: now))
+     }
+ }
+ 
+diff --git a/Sources/UVMVirtualization/Builder.swift b/Sources/UVMVirtualization/Builder.swift
+index 92798417..e7d9b149 100644
+--- a/Sources/UVMVirtualization/Builder.swift
++++ b/Sources/UVMVirtualization/Builder.swift
+@@ -156,8 +156,8 @@ public final class ImageBuilder {
+ 
+     private func baseCacheKey() async throws -> String {
+         switch manifest.source {
+-        case .recovery, .host:
+-            throw UVMError.usage("images from recovery or host are built on Intel Macs")
++        case .recovery, .host, .macOS:
++            throw UVMError.usage("images from recovery, host or macos:VERSION are built on Intel Macs")
+         case let .ipsw(source, sha):
+             return Self.hash("ipsw", source ?? "latest", sha ?? "", manifest.user.name, manifest.user.password,
+                              manifest.user.autologin ? "1" : "0", String(manifest.disk ?? 0))
+@@ -193,8 +193,8 @@ public final class ImageBuilder {
+         let agentBinary = try Bootstrap.locateAgent()
+         var config: VMConfig
+         switch manifest.source {
+-        case .recovery, .host:
+-            throw UVMError.usage("images from recovery or host are built on Intel Macs")
++        case .recovery, .host, .macOS:
++            throw UVMError.usage("images from recovery, host or macos:VERSION are built on Intel Macs")
+         case let .ipsw(source, sha):
+             log("resolving restore image \(source ?? "latest")")
+             let reporter = PercentReporter(label: "  downloading IPSW")
+@@ -274,6 +274,7 @@ public final class ImageBuilder {
+         case let .bundle(p): return "disk:\(p)"
+         case let .image(r): return r.description
+         case let .host(selection): return "host:\(selection)"
++        case let .macOS(version, selection): return "macos:\(version)/\(selection)"
+         case let .recovery(v, sha): return "recovery\(v.map { ":" + $0 } ?? "")\(sha.map { "@sha256:" + $0 } ?? "")"
+         }
+     }
+diff --git a/Sources/uvm/DirectBootSession.swift b/Sources/uvm/DirectBootSession.swift
+index 0a8e8ab2..fa23b87d 100644
+--- a/Sources/uvm/DirectBootSession.swift
++++ b/Sources/uvm/DirectBootSession.swift
+@@ -218,7 +218,7 @@ final class DirectBootSession: @unchecked Sendable {
+             disks.append(DirectBoot.Disk(path: link.path, readOnly: disk.readOnly))
+         }
+         var more = DirectBoot.environment(config: config, disks: disks.count)
+-        let cache = DirectBoot.cacheEnvironment(hostFiles: config.base?.kind == BaseImage.hostFiles)
++        let cache = DirectBoot.cacheEnvironment(hostFiles: config.base?.isMap == true)
+         for (k, v) in cache where ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
+         more.merge(pause.environment) { _, ours in ours }
+         return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: copies ? [] : shares,
+diff --git a/Sources/uvm/HostBase.swift b/Sources/uvm/HostBase.swift
+index dc1bf103..60ad90ac 100644
+--- a/Sources/uvm/HostBase.swift
++++ b/Sources/uvm/HostBase.swift
+@@ -11,11 +11,41 @@ enum HostBase {
+     }
+ 
+     static func prepare(store: Store, want: BaseImage?, selection: String, log: (String) -> Void) throws -> (BaseImage, URL) {
++        log("listing this Mac's macOS (\(selection)), some seconds the first time")
++        return try map(store: store, want: want, selection: selection, unpacked: nil)
++    }
++
++    /// The same from all files of another macOS, which come from Apple's whole update of it and are kept.
++    static func prepare(store: Store, want: BaseImage?, macOS version: String, selection: String,
++                        log: (String) -> Void) async throws -> (BaseImage, URL) {
++        let entry = try RecoveryCatalog.find(try .init(version))
++        guard case let .update(update) = entry.source else {
++            throw UVMError("Apple serves only the recovery system of macOS \(entry.name) for itself; try `from: recovery:\(version)`", code: .notFound, tag: "macos-version")
++        }
++        let fm = FileManager.default
++        let kept = store.paths.cache.appendingPathComponent("macos/\(entry.build)", isDirectory: true)
++        if !fm.fileExists(atPath: kept.path) {
++            log("fetching macOS \(entry.name) from Apple and unpacking it, 15 to 30 GB on disk")
++            let partial = kept.deletingLastPathComponent().appendingPathComponent("partial-\(getpid())", isDirectory: true)
++            try? fm.removeItem(at: partial)
++            try fm.createDirectory(at: partial, withIntermediateDirectories: true)
++            defer { try? fm.removeItem(at: partial) }
++            try await WholeMacOS.download(update, to: partial.appendingPathComponent("root"), facts: partial.appendingPathComponent("facts"),
++                                          progress: Console.progress("macOS \(entry.name)"))
++            try fm.moveItem(at: partial, to: kept)
++        }
++        return try map(store: store, want: want, selection: selection, unpacked: kept)
++    }
++
++    private static func map(store: Store, want: BaseImage?, selection: String, unpacked: URL?) throws -> (BaseImage, URL) {
+         #if os(macOS)
+         let (tree, recipe) = try script(store: store)
+         let tool = tree.appendingPathComponent("hostbase/hostbase.sh").path
+-        let environment = ["CACHE": store.paths.cache.appendingPathComponent("host", isDirectory: true).path]
+-        log("listing this Mac's macOS (\(selection)), some seconds the first time")
++        var environment = ["CACHE": store.paths.cache.appendingPathComponent("host", isDirectory: true).path]
++        if let unpacked {
++            environment["ROOT"] = unpacked.appendingPathComponent("root").path
++            environment["FACTS"] = unpacked.appendingPathComponent("facts").path
++        }
+         let output: String
+         if let want {
+             let file = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-recipe-\(getpid()).json")
+@@ -26,6 +56,10 @@ enum HostBase {
+                 output = try HostTool.run(["/bin/bash", tool, "from", file.path], environment: environment)
+             } catch let error as UVMError where error.message.contains("failed (status 3)") {
+                 let why = error.message.components(separatedBy: "failed (status 3): ").last ?? error.message
++                if unpacked != nil {
++                    throw UVMError("this uvm makes another base of macOS \(want.osVersion ?? "?") than the image was built on (\(why)); use the uvm it was built with, or build it again",
++                                   code: .notFound, tag: "macos-version")
++                }
+                 throw UVMError("the image's base is this Mac's own macOS, and it was made on macOS \(want.osVersion ?? "?") (build \(want.osBuild ?? "?")): it runs only on Intel Macs with that build and the same system files (\(why))",
+                                code: .notFound, tag: "host-build")
+             }
+@@ -34,18 +68,19 @@ enum HostBase {
+         }
+         guard let path = output.split(separator: "\n").last else { throw UVMError("hostbase.sh named no folder") }
+         let dir = URL(fileURLWithPath: String(path), isDirectory: true)
+-        return (try base(imageJSON: Data(contentsOf: dir.appendingPathComponent("image.json")), recipe: recipe), dir)
++        return (try base(imageJSON: Data(contentsOf: dir.appendingPathComponent("image.json")), recipe: recipe,
++                         kind: unpacked == nil ? BaseImage.hostFiles : BaseImage.macOSFiles), dir)
+         #else
+-        throw UVMError.usage("images from the host's macOS run on Intel Macs")
++        throw UVMError.usage("images from all of a macOS run on Intel Macs")
+         #endif
+     }
+ 
+-    static func base(imageJSON: Data, recipe: String) throws -> BaseImage {
++    static func base(imageJSON: Data, recipe: String, kind: String = BaseImage.hostFiles) throws -> BaseImage {
+         guard let info = try JSONSerialization.jsonObject(with: imageJSON) as? [String: Any],
+               let disk = info["disk"] as? [String: Any], let system = disk["system"] as? String,
+               let kernel = (info["kernel"] as? [String: Any])?["sha256"] as? String
+         else { throw UVMError("the base's image.json lacks its system or kernel") }
+-        return BaseImage(kind: BaseImage.hostFiles, sha256: system, size: (disk["disk"] as? NSNumber)?.uint64Value ?? 0,
++        return BaseImage(kind: kind, sha256: system, size: (disk["disk"] as? NSNumber)?.uint64Value ?? 0,
+                          osVersion: info["macOS"] as? String, osBuild: info["build"] as? String, recipe: recipe,
+                          layout: BaseImage.hfsKCBoot, changed: disk["changed"] as? [String],
+                          selection: info["files"] as? String, kernel: kernel)
+diff --git a/Sources/uvm/ImageCommands.swift b/Sources/uvm/ImageCommands.swift
+index fd7d4ec7..4bd06bad 100644
+--- a/Sources/uvm/ImageCommands.swift
++++ b/Sources/uvm/ImageCommands.swift
+@@ -72,9 +72,9 @@ struct Push: AsyncParsableCommand {
+             var baseFiles = FileManager.default.fileExists(atPath: sources.path) ? try PushPolicy.baseFiles(sources) : [:]
+             var basePaths: Set<String> = []
+             let layers = try config.disks.map { ($0, try DiskContents.list(local.bundle.diskURL(named: $0.name))) }
+-            if base.kind == BaseImage.hostFiles {
++            if base.isMap {
+                 (baseFiles, basePaths) = try HostBase.files(of: local.bundle.diskURL, layerSizes: Set(layers.flatMap { $0.1.map(\.size) }))
+-                Console.info("base: \(base.reference) (each Mac with build \(base.osBuild ?? "?") makes it from its own macOS; not pushed)")
++                Console.info("base: \(base.reference) (each Mac\(base.kind == BaseImage.hostFiles ? " with build \(base.osBuild ?? "?")" : "") makes it from \(base.kind == BaseImage.hostFiles ? "its own macOS" : "Apple's update"); not pushed)")
+             } else {
+                 Console.info("base: \(base.reference) (each Mac makes it from Apple's file; not pushed)")
+             }
+@@ -236,7 +236,7 @@ struct Build: AsyncParsableCommand {
+         }
+         var ownBase = false
+         switch manifest.source {
+-        case .recovery, .host: ownBase = true
++        case .recovery, .host, .macOS: ownBase = true
+         default: break
+         }
+         if ownBase {
+diff --git a/Sources/uvm/RecoveryBase.swift b/Sources/uvm/RecoveryBase.swift
+index 874f34b6..367faaca 100644
+--- a/Sources/uvm/RecoveryBase.swift
++++ b/Sources/uvm/RecoveryBase.swift
+@@ -116,7 +116,7 @@ enum RecoveryBase {
+         let fm = FileManager.default
+         let fromRecovery = ["volumes.py", "com.github.uvm.agent.plist", "com.github.uvm.net.plist", "com.github.uvm.dns.plist",
+                             "datavolume.sh", "rc.cdrom.sh"].map { "recovery/" + $0 }
+-        for top in ["ci/mkbase.sh", "ci/get-basesystem.sh"] + fromRecovery + ["hostbase", "guest"] {
++        for top in ["ci/mkbase.sh", "ci/get-basesystem.sh"] + fromRecovery + ["hostbase", "guest", "toggles"] {
+             let url = tree.appendingPathComponent(top)
+             var isDir: ObjCBool = false
+             guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
+@@ -271,6 +271,7 @@ enum RecoveryBase {
+         switch want.kind {
+         case BaseImage.appleRecovery: (made, dir) = try await prepare(store: store, want: want, version: want.osVersion, log: log)
+         case BaseImage.hostFiles: (made, dir) = try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log)
++        case BaseImage.macOSFiles: (made, dir) = try await HostBase.prepare(store: store, want: want, macOS: want.osBuild ?? "", selection: want.selection ?? "full", log: log)
+         default: throw UVMError.usage("unknown image base \(want.kind)")
+         }
+         try install(base: dir, into: bundle)
+diff --git a/Sources/uvm/RecoveryBuilder.swift b/Sources/uvm/RecoveryBuilder.swift
+index 4164aef1..38997027 100644
+--- a/Sources/uvm/RecoveryBuilder.swift
++++ b/Sources/uvm/RecoveryBuilder.swift
+@@ -39,6 +39,9 @@ final class RecoveryBuilder {
+         case let .host(selection):
+             if manifest.secure { throw UVMError.usage("secure: true needs `from: recovery`") }
+             (base, baseDirectory) = try HostBase.prepare(store: store, want: nil, selection: selection, log: log)
++        case let .macOS(version, selection):
++            if manifest.secure { throw UVMError.usage("secure: true needs `from: recovery`") }
++            (base, baseDirectory) = try await HostBase.prepare(store: store, want: nil, macOS: version, selection: selection, log: log)
+         default: throw UVMError("not a recovery or host manifest")
+         }
+         log("base \(base.reference) ready after \(Self.seconds(since: start))")
+diff --git a/Tests/UVMCoreTests/DirectBootTests.swift b/Tests/UVMCoreTests/DirectBootTests.swift
+index 7fd76634..72040cca 100644
+--- a/Tests/UVMCoreTests/DirectBootTests.swift
++++ b/Tests/UVMCoreTests/DirectBootTests.swift
+@@ -222,6 +222,20 @@ final class HostFilesTests: XCTestCase {
+         }
+     }
+ 
++    func testAllOfAMacOS() throws {
++        let dir = URL(fileURLWithPath: "/tmp")
++        XCTAssertEqual(try BuildManifest.parse("from: macos:15.8.5", baseDirectory: dir).source, .macOS(version: "15.8.5", selection: "full"))
++        XCTAssertEqual(try BuildManifest.parse("from: macos:24A335/small\nlayer: {path: [bin]}\nboot-args: [-v]", baseDirectory: dir).source,
++                       .macOS(version: "24A335", selection: "small"))
++        for text in ["macos:", "macos:sequoia", "macos:15/tiny", "macos:15/small/x", "macos:10.13.6"] {
++            XCTAssertThrowsError(try BuildManifest.parse("from: " + text, baseDirectory: dir), text)
++        }
++        XCTAssertThrowsError(try BuildManifest.parse("from: macos:15\nservices: [all]", baseDirectory: dir))
++        let base = BaseImage(kind: BaseImage.macOSFiles, sha256: "a", size: 1, recipe: "r")
++        XCTAssertTrue(base.isMap)
++        XCTAssertNoThrow(try PushPolicy.check(base: base))
++    }
++
+     func testBaseIsPushedAsARecipeOnly() throws {
+         let base = BaseImage(kind: BaseImage.hostFiles, sha256: String(repeating: "a", count: 64), size: 1, osBuild: "24H241", recipe: "r",
+                              layout: BaseImage.hfsKCBoot, selection: "full", kernel: "k")
+diff --git a/vmm/hostbase/hostbase.sh b/vmm/hostbase/hostbase.sh
+index a8ec5fc3..eb9658f1 100755
+--- a/vmm/hostbase/hostbase.sh
++++ b/vmm/hostbase/hostbase.sh
+@@ -9,13 +9,13 @@
+ #   hostbase.sh stop VMDIR
+ # DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file of macOS's taken.
+ # Env: BUILD (refuse a Mac with another build of macOS, such as 24H241), those of ci/direct-boot.sh (CPUS, MEM, NET, NETKEY, BOOT_ARGS ...), CACHE (where maps are kept, one for each
+-# version of macOS), KERNEL (a kernel collection to use in place of the host's, or the packed kernel of macOS up to 10.15), CACHE_HASHES (later: the library cache's signature in two parts,
++# version of macOS), ROOT and FACTS (another macOS than the running one: its files, and their modes, owners and flags; base-spec.sh), KERNEL (a kernel collection to use in place of the host's, or the packed kernel of macOS up to 10.15), CACHE_HASHES (later: the library cache's signature in two parts,
+ # for a VMM that starts the kernel itself, which image.json records for direct-boot.sh and uvm-start; code: in one; hostfs.c has more; what toggles/toggles.tsv says for the version by default,
+ # docs/boot-decisions.md §47), FILES (live: full, the default, or small), WARM, KEEP and JOB (base-spec.sh).
+ set -euo pipefail
+ here=$(cd "$(dirname "$0")" && pwd)
+ hostfs=${HOSTFS:-$here/build/hostfs}
+-kernel=${KERNEL:-/System/Library/KernelCollections/BootKernelExtensions.kc}
++kernel=${KERNEL:-${ROOT:-}/System/Library/KernelCollections/BootKernelExtensions.kc}
+ CACHE=${CACHE:-$HOME/Library/Caches/macos-uvm/host}
+ [ -x "$hostfs" ] || make -s -C "$here"
+ if [ -n "${BUILD:-}" ] && [ "$(sw_vers -buildVersion)" != "$BUILD" ]; then
+@@ -28,6 +28,8 @@ settings=$(awk -v version="$(version ProductVersion 2> /dev/null || true)" -v wh
+ while IFS= read -r setting; do
+   name=${setting%%=*}; [ -n "${!name+set}" ] || export "$name=${setting#*=}"
+ done <<< "$settings"
++# The build of the macOS that the files are of.
++build() { if [ -n "${ROOT:-}" ]; then version ProductBuildVersion; else sw_vers -buildVersion; fi; }
+ field() { sed -n "s/.*\"$1\" *: *\"\{0,1\}\([^\",}]*\).*/\1/p" "$2" | head -1; }
+ 
+ # A folder with image.json and disk.map, or disk.img and boot.kc.
+@@ -71,7 +73,7 @@ inputs() {
+ # The kept map for this macOS and these guest programs, made if it isn't there: sets base.
+ mapped() {
+   local what=${1:-${FILES:-full}}
+-  base=$CACHE/$(if [ -n "${ROOT:-}" ]; then version ProductBuildVersion; else sw_vers -buildVersion; fi)-$(inputs "$what" | shasum | cut -c1-12)
++  base=$CACHE/$(build)-$(inputs "$what" | shasum | cut -c1-12)
+   mkdir -p "$CACHE"
+   [ -f "$base/image.json" ] || make_base map "$what" "$base" >&2
+ }
+@@ -85,7 +87,7 @@ case ${1:-} in
+     printf '{"kind": "host-recipe", "macOS": "%s", "build": "%s", "arch": "%s", "files": "%s", "system": "%s", "kernel": "%s"}\n' \
+       "$(field macOS "$f")" "$(field build "$f")" "$(field arch "$f")" "$(field files "$f")" "$(field system "$f")" "$(sed -n 's/.*"sha256": "\([0-9a-f]*\)".*/\1/p' "$f" | head -1)" ;;
+   from)
+-    build=$(field build "$2") here_build=$(sw_vers -buildVersion)
++    build=$(field build "$2") here_build=$(build)
+     [ "$build" = "$here_build" ] || { echo "made on build $build of macOS, this Mac has $here_build" >&2; exit 3; }
+     mapped "$(field files "$2")"
+     mine=$(field system "$base/image.json") sum=$(sed -n 's/.*"sha256": "\([0-9a-f]*\)".*/\1/p' "$base/image.json" | head -1)
+diff --git a/vmm/hostbase/test_recipe.sh b/vmm/hostbase/test_recipe.sh
+index 2d682915..de2d068e 100755
+--- a/vmm/hostbase/test_recipe.sh
++++ b/vmm/hostbase/test_recipe.sh
+@@ -3,7 +3,7 @@
+ set -euo pipefail
+ here=$(cd "$(dirname "$0")" && pwd) t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+ mkdir -p "$t"/{bin,guest,root/{bin,sbin,usr/bin,System/Library/CoreServices}}
+-printf '#!/bin/sh\necho ${FAKE:-24H241}\n' > "$t/bin/sw_vers"; printf '#!/bin/sh\n[ "$2" = ProductVersion ] && echo ${VERSION:-15.8.5} || echo 24H241\n' > "$t/bin/plutil"; chmod +x "$t"/bin/*
++printf '#!/bin/sh\necho ${FAKE:-24H241}\n' > "$t/bin/sw_vers"; printf '#!/bin/sh\n[ "$2" = ProductVersion ] && echo ${VERSION:-15.8.5} || echo ${FAKE:-24H241}\n' > "$t/bin/plutil"; chmod +x "$t"/bin/*
+ echo kernel > "$t/kc"; echo a > "$t/root/bin/a"; for f in uvm-pid1 uvm-init; do echo $f > "$t/guest/$f"; done
+ export PATH=$t/bin:$PATH ROOT=$t/root GUEST=$t/guest KERNEL=$t/kc CACHE=$t/cache
+ from() { local rc=0; "$here/hostbase.sh" from "$t/recipe.json" > "$t/out" 2>&1 || rc=$?; [ $rc = "$1" ] || { echo "$2: exit $rc, not $1"; cat "$t/out"; exit 1; }; }
+-- 
+2.43.0
+
