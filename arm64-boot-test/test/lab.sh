@@ -77,24 +77,25 @@ C
 clang -w -o "$t/lab/bin/args" "$t/args.c"; "$t/app/test_lab" lab-canary parsley < <(sleep 30) & other=$!; sleep 0.3
 while read -r r; do echo "$(sandbox-exec -p "(version 1)$r" "$t/lab/bin/args" $other parsley 2>&1 | sed -n '1p;2p;4p' | tr '\n' ';') $r"; done <<'R'
 (allow default)
-(allow default)(deny syscall-unix (syscall-number SYS___sysctl))
-(allow default)(deny syscall-unix (syscall-number 202))
-(allow default)(deny syscall-unix)
-(allow default)(deny sysctl-read (sysctl-name "kern.procargs2"))
-(allow default)(deny sysctl-read (sysctl-name-prefix "kern.procargs"))
-(allow default)(deny sysctl-read)
-(allow default)(deny sysctl*)
-(allow default)(deny process-info*)
-(allow default)(deny process-info-pidinfo)
-(allow default)(deny process-info-codesignature)
-(allow default)(deny process-info-ledger)
-(allow default)(deny system*)
-(allow default)(deny system-info)
-(allow default)(deny mach*)
-(deny default)(allow process-exec*)(allow file-read*)(allow file-map-executable)
-(deny default)(allow process-exec*)(allow file-read*)(allow file-map-executable)(allow file-write*)(allow sysctl-read)
+(allow default)(deny syscall-unix)(allow syscall-unix (require-not (syscall-number 202)))
+(allow default)(deny syscall-unix (require-any (syscall-number 202) (syscall-number 0) (syscall-number 274)))
+(allow default)(deny syscall-unix (syscall-number 336))
+(allow default)(deny system-kas-info)
+(allow default)(deny process*)(allow process-exec*)
+(allow default)(deny mach-task*)(deny mach-priv*)
+(allow default)(deny file-read-metadata (subpath "/Users/runner/Library/Caches/macos-uvm-lab-test/app"))
 R
-for c in "nvram -p" "ioreg -p IODeviceTree -l -w0" "ioreg -l -w0" "sysctl -a"; do echo "$c: $(on "$c" 2> /dev/null | grep -c boot-volume) lines about the boot volume"; done
+for c in "nvram -p" "ioreg -p IODeviceTree -l -w0"; do echo "$c: $(on "$c" 2> /dev/null | grep boot-volume | sed -E 's/[0-9A-Fa-f]{4,}/#/g' | tr '\n' ';')"; done
+echo "names of settings: $(on 'nvram -p' | cut -f1 | tr '\n' ' ')"
+echo "the node: $(on 'ioreg -p IODeviceTree -l -w0' | grep -B40 boot-volume | grep -o '[A-Za-z,-]*  *<class [A-Za-z]*' | tail -2 | tr '\n' ';')"
+while read -r r; do echo "$(sandbox-exec -p "(version 1)$r" nvram -p 2>&1 | grep -c boot-volume) with $r"; done <<'R'
+(allow default)
+(allow default)(deny nvram*)
+(allow default)(deny iokit-get-properties)
+(allow default)(deny iokit*)
+(allow default)(deny nvram*)(deny iokit-get-properties (iokit-registry-entry-class "IODTNVRAM"))
+(deny default)(allow process-exec*)(allow file-read*)(allow file-map-executable)
+R
 echo "from outside:"; "$t/lab/bin/args" $other parsley; echo "from inside:"; on "args $other parsley"; on 'args $$ sh'
 hidden 900; check "a hidden program runs" runs 900
 on 'dd if=/dev/zero of=big bs=1m count=400' > /dev/null 2>&1; sleep 7
