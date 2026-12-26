@@ -195,13 +195,13 @@ static volatile sig_atomic_t lab_stops;
 static void stop_lab(int s) { (void)s, lab_stops = 1; }
 static void lab_over(const char *why) { (void)why, lab_stops = 2; }
 
-int lab_session(NSString *key, int hours) {
+int lab_session(NSString *key, int hours, bool windows) {
     time_t end = time(NULL) + MIN(MAX(hours, 1), 12) * 3600;
     if (!good_key(key) || !remote_name()) return printf("error: set the tunnel up first\n"), -1;
     NSString *log = in_cache(@"lab-log.txt"), *app = [beside(@"x").stringByDeletingLastPathComponent.stringByDeletingLastPathComponent stringByAppendingPathComponent:@"Helpers"];
     lab l = {.folder = strdup(in_cache(@"lab").fileSystemRepresentation), .ours = strdup(cache_dir().fileSystemRepresentation), .app = strdup(app.fileSystemRepresentation),
              .home = strdup(getenv("HOME") ?: "/var/empty"), .server = strdup(beside(@"uvm-remote").fileSystemRepresentation), .key = strdup(key.UTF8String),
-             .log = fopen(log.fileSystemRepresentation, "a"), .most_bytes = 40ll << 30, .keep_free = 20ll << 30, .most_vms = 2, .over = lab_over};
+             .log = fopen(log.fileSystemRepresentation, "a"), .most_bytes = 40ll << 30, .keep_free = 20ll << 30, .most_vms = 2, .most_memory = (long long)NSProcessInfo.processInfo.physicalMemory / 2, .windows = windows, .over = lab_over};
     signal(SIGTERM, stop_lab), signal(SIGINT, stop_lab), signal(SIGHUP, stop_lab), signal(SIGPIPE, SIG_IGN);
     printf("the limits are tried first. If one doesn't hold, nothing is opened\n");
     int bad = lab_limits(&l), port;
@@ -210,7 +210,7 @@ int lab_session(NSString *key, int hours) {
         lab_close(), remote_close();
         return 1;
     }
-    printf("EXPERIMENTS ON THIS MAC: whoever has the private key of\n  %s\ncan run commands in the sandbox. Stop ends it and all that it started. Each command shows here and in %s\n", key.UTF8String, log.UTF8String);
+    printf("EXPERIMENTS ON THIS MAC: whoever has the private key of\n  %s\ncan run commands in the sandbox%s. Stop ends it and all that it started. Each command shows here and in %s, but not what is sent to it to read\n", key.UTF8String, windows ? " and show windows" : "", log.UTF8String);
     while (!lab_stops && time(NULL) < end && getppid() != 1) usleep(200000);
     if (time(NULL) >= end) printf("the session's time is up\n");
     remote_close();

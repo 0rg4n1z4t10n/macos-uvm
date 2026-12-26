@@ -12,5 +12,5 @@ int remote_open(const char *dir, NSString *key);
 /* The same way in, to a port of this Mac. */
 int remote_to_port(int port);
 /* Experiments on this Mac itself for that key, in the sandbox of lab.c, for so many hours. Opens nothing if one of its limits doesn't hold. */
-int lab_session(NSString *key, int hours);
+int lab_session(NSString *key, int hours, bool windows);
 void remote_close(void);

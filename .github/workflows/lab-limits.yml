@@ -1,22 +1,24 @@
 name: Limits of an experiment session
 
+# Raising the number in arm64-boot-test/test/lab-check runs it. One Mac tries each later commit on this branch too, until 4 minutes pass without one, or 40 in all.
+# What it prints goes to the branch vmm-logs/RUN-lab after each try.
 on:
   push:
     paths: [arm64-boot-test/test/lab-check]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   limits:
     name: Try to get out
     runs-on: macos-15
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: arm64-boot-test/test/lab.sh /tmp/lab-check
-      - if: always()
-        uses: actions/upload-artifact@v4
+      - uses: actions/setup-go@v5
         with:
-          name: lab-check
-          path: /tmp/lab-check
+          go-version-file: arm64-boot-test/guest/remote/go.mod
+      - run: arm64-boot-test/test/lab-tries.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

@@ -1174,8 +1174,9 @@ int main(int argc, char **argv) {
         if ([cmd isEqual:@"check"]) return check();
 #ifndef PREVIEW
         if (([cmd isEqual:@"remote"] || [cmd isEqual:@"remote-night"]) && argc > 2) return remote_session(@(argv[2]), [cmd isEqual:@"remote-night"]);
-        if ([cmd isEqual:@"lab"] && argc > 3) return lab_session(@(argv[2]), atoi(argv[3]));
-        if ([cmd isEqual:@"lab-guard"] && argc > 2) return lab_guard(argv[2]);
+        if ([cmd isEqual:@"lab"] && argc > 3) return lab_session(@(argv[2]), atoi(argv[3]), argc > 4 && !strcmp(argv[4], "windows"));
+        if ([cmd isEqual:@"lab-guard"] && argc > 3) return lab_guard(argv[2], argv[3]);
+        if ([cmd isEqual:@"lab-canary"]) return lab_canary();
         if ([cmd isEqual:@"tunnel-set-up"] && argc > 2) return remote_set_up(@(argv[2])) ? 1 : 0;
         if ([cmd isEqual:@"tunnel-remove"]) return remote_remove() ? 1 : 0;
 #endif

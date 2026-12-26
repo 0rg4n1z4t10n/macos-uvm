@@ -167,6 +167,8 @@ enum { NSControlStateValueMixed = -1, NSControlStateValueOff = 0, NSControlState
 @property (copy) NSString *keyEquivalent, *title;
 @property (strong) NSImage *image;
 + (instancetype)buttonWithTitle:(NSString *)t target:(id)o action:(SEL)a;
++ (instancetype)checkboxWithTitle:(NSString *)t target:(id)o action:(SEL)a;
+@property NSInteger state;
 @end
 @interface NSPopUpButton : NSButton
 @property (strong) NSMenu *menu;

@@ -12,7 +12,9 @@ typedef struct {
     const char *home, *server, *key;
     FILE *log;           /* each command and what this side does, for the user */
     long long most_bytes, keep_free; /* the folder's size and what stays free on the disk */
+    long long most_memory;
     int most_vms;
+    bool windows;        /* what runs in it may show windows. It then sees which windows other apps have, and where */
     void (*over)(const char *why);   /* a limit was passed: everything in the sandbox has ended already */
 } lab;
 
@@ -21,4 +23,6 @@ void lab_close(void);
 /* Tries what must not work, and what must. Prints a line for each and returns how many were wrong. */
 int lab_limits(const lab *l);
 /* A second program of ours that waits for the first one's end, however it comes, and then ends everything in the sandbox with that mark. */
-int lab_guard(const char *mark);
+int lab_guard(const char *mark, const char *not_ours);
+/* A program outside of the sandbox whose arguments and surroundings hold a secret, for the test. Ends with its standard input. */
+int lab_canary(void);

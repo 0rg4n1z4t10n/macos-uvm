@@ -17,6 +17,7 @@
 #include <sys/mount.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/sysctl.h>
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
@@ -28,7 +29,7 @@ extern const int SANDBOX_CHECK_NO_REPORT;
 int csops(pid_t pid, unsigned int what, void *to, size_t size);
 #define CS_ENTITLEMENTS 7
 
-/* Everything that isn't named is refused. The last rule that fits decides. */
+/* Everything that isn't named is refused. The last rule that fits decides. FOLDER itself stays as it is, so that nothing else can take its place. */
 static const char rules[] =
     "(version 1)(deny default)"
     "(allow process-fork)(allow signal (target same-sandbox))(allow process-info* (target same-sandbox))"
@@ -42,26 +43,34 @@ static const char rules[] =
     "(allow file-read-metadata (literal \"/System\") (literal \"/System/Volumes\") (literal \"/usr\") (literal \"/private\") (literal \"/private/etc\") (literal \"/private/var\") (literal \"/private/var/db\")"
     " (literal \"/etc\") (literal \"/var\") (literal \"/tmp\") (literal \"/Library\") (literal \"/Users\") (literal \"/dev\") (path-ancestors (param \"OURS\")) (path-ancestors (param \"APP\")) (path-ancestors (param \"FOLDER\")))"
     "(allow file-write* (subpath (param \"FOLDER\")) (literal \"/dev/null\") (literal \"/dev/zero\"))"
-    "(deny file-write-setugid)(deny file-link (require-not (subpath (param \"FOLDER\"))))"
+    "(deny file-write* (literal (param \"FOLDER\")))(deny file-write-setugid)(deny file-link (require-not (subpath (param \"FOLDER\"))))"
     "(allow file-ioctl (literal \"/dev/null\"))"
-    "(allow sysctl-read)(deny sysctl-read (sysctl-name \"kern.hostname\") (sysctl-name-prefix \"net.\") (sysctl-name-prefix \"hw.serial\"))"
+    "(allow sysctl-read)(deny sysctl-read (sysctl-name \"kern.hostname\") (sysctl-name \"kern.hostuuid\") (sysctl-name \"kern.bootsessionuuid\") (sysctl-name-prefix \"net.\") (sysctl-name-prefix \"hw.serial\")"
+    " (sysctl-name-prefix \"kern.proc\") (sysctl-name-prefix \"machdep.wake\"))"
+    /* gethostuuid */
+    "(deny syscall-unix (syscall-number 142))"
     "(allow ipc-posix-shm-read* (ipc-posix-name \"apple.shm.notification_center\") (ipc-posix-name-prefix \"apple.cfprefs.\"))(allow ipc-posix-shm* ipc-posix-sem (ipc-posix-name-prefix \"uvm\"))"
     "(allow network-outbound (remote ip (param \"PROXY\")))"
     "(allow network-bind network-inbound (local unix-socket (subpath (param \"FOLDER\"))))(allow network-outbound (remote unix-socket (subpath (param \"FOLDER\"))))"
     "(allow mach-register mach-lookup (global-name-regex #\"^uvm-\"))"
     "(allow mach-lookup (global-name (param \"MARK\")) (global-name \"com.apple.system.logger\") (global-name \"com.apple.logd\") (global-name \"com.apple.system.notification_center\")"
-    " (global-name \"com.apple.trustd\") (global-name \"com.apple.trustd.agent\") (global-name \"com.apple.windowserver.active\") (global-name \"com.apple.CoreServices.coreservicesd\")"
-    " (global-name \"com.apple.coreservices.launchservicesd\") (global-name \"com.apple.dock.server\") (global-name \"com.apple.fonts\") (global-name \"com.apple.FontObjectsServer\")"
-    " (global-name \"com.apple.distributed_notifications@Uv3\") (global-name \"com.apple.tsm.uiserver\") (global-name \"com.apple.window_proxies\") (global-name \"com.apple.iconservices\")"
+    " (global-name \"com.apple.trustd\") (global-name \"com.apple.trustd.agent\")"
     " (xpc-service-name \"com.apple.MTLCompilerService\"))"
     "(allow iokit-open (iokit-user-client-class \"IOSurfaceRootUserClient\") (iokit-user-client-class-regex #\"^(AGX|IOAccel|IOGPU|AppleParavirt)\"))"
-    "(allow iokit-get-properties)(deny iokit-get-properties (iokit-property-regex #\"(Serial|UUID|MACAddress|serial-number|mlb|local-mac-address)\"))";
+    "(allow iokit-get-properties)(deny iokit-get-properties (iokit-property-regex #\"([Ss]erial|SERIAL|[Uu][Uu][Ii][Dd]|MAC|[Mm]ac-?[Aa]ddr|[Mm]lb|MLB|"
+    "[Ee][Cc][Ii][Dd]|chip-id|die-id|[Ee][Dd][Ii][Dd]|DisplayAttributes|[Bb]luetooth|[Ee]thernet|wifi|syscfg|config-number|[Nn]once|boot-args|nvram|NVRAM)\"))";
+
+/* Only where the user has allowed windows. */
+static const char for_windows[] =
+    "(allow mach-lookup (global-name \"com.apple.windowserver.active\") (global-name \"com.apple.CoreServices.coreservicesd\")"
+    " (global-name \"com.apple.coreservices.launchservicesd\") (global-name \"com.apple.dock.server\") (global-name \"com.apple.fonts\") (global-name \"com.apple.FontObjectsServer\")"
+    " (global-name \"com.apple.distributed_notifications@Uv3\") (global-name \"com.apple.tsm.uiserver\") (global-name \"com.apple.window_proxies\") (global-name \"com.apple.iconservices\"))";
 
 static const char *const hosts[] = {"updates.cdn-apple.com", "swcdn.apple.com", "swscan.apple.com", "gdmf.apple.com", "wkms-public.apple.com"};
 #define COUNT(a) ((int)(sizeof(a) / sizeof *(a)))
 
 static lab now;
-static char mark[64], proxy_at[32], folder_is[PATH_MAX], ours_is[PATH_MAX], app_is[PATH_MAX];
+static char mark[64], not_ours[64], proxy_at[32], folder_is[PATH_MAX], ours_is[PATH_MAX], app_is[PATH_MAX];
 static int listener = -1, guard = -1;
 static atomic_bool closing;
 static pthread_mutex_t children_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -82,27 +91,29 @@ static void say(const char *how, ...) {
     fflush(now.log);
 }
 
-/* A process is in this sandbox if it's in one at all and may ask for a name that no other sandbox knows. It can't get rid of that, and what it starts has it too. */
-static bool within(pid_t p, const char *name) {
-    return p > 1 && sandbox_check(p, NULL, 0) == 1 && !sandbox_check(p, "mach-lookup", GLOBAL_NAME | SANDBOX_CHECK_NO_REPORT, name);
+/* A process is in this sandbox if it may ask for a name that only this one's rules hold, and may not ask for a second one, which a sandbox that allows any name would let it.
+ * It can't get rid of that, and what it starts has it too. */
+static bool within(pid_t p, const char *name, const char *other) {
+    return p > 1 && sandbox_check(p, NULL, 0) == 1 && !sandbox_check(p, "mach-lookup", GLOBAL_NAME | SANDBOX_CHECK_NO_REPORT, name) &&
+           sandbox_check(p, "mach-lookup", GLOBAL_NAME | SANDBOX_CHECK_NO_REPORT, other) == 1;
 }
 
-static int all_within(const char *name, pid_t *to, int room) {
+static int all_within(const char *name, const char *other, pid_t *to, int room) {
     static _Thread_local pid_t all[8192];
     int n = proc_listallpids(all, sizeof all), kept = 0;
-    for (int i = 0; i < n && kept < room; i++) if (all[i] != getpid() && within(all[i], name)) to[kept++] = all[i];
+    for (int i = 0; i < n && kept < room; i++) if (all[i] != getpid() && within(all[i], name, other)) to[kept++] = all[i];
     return kept;
 }
 
 /* Stopped first, so that none starts another meanwhile. */
-static bool end_all(const char *name) {
+static bool end_all(const char *name, const char *other) {
     pid_t p[1024];
     for (int round = 0, none = 0; round < 500; round++) {
-        int n = all_within(name, p, COUNT(p));
+        int n = all_within(name, other, p, COUNT(p));
         if (!n && ++none == 3) return true;
         if (n) none = 0;
         for (int i = 0; i < n; i++) kill(p[i], SIGSTOP);
-        for (int i = 0; i < n; i++) kill(p[i], SIGKILL);
+        for (int i = 0; i < n; i++) if (within(p[i], name, other)) kill(p[i], SIGKILL);
         usleep(10000);
     }
     return false;
@@ -114,12 +125,18 @@ static void end_children(void) {
     pthread_mutex_unlock(&children_lock);
 }
 
-int lab_guard(const char *name) {
+int lab_canary(void) {
+    char c;
+    while (read(0, &c, 1) > 0) {}
+    return 0;
+}
+
+int lab_guard(const char *name, const char *other) {
     char c;
     signal(SIGTERM, SIG_IGN), signal(SIGINT, SIG_IGN), signal(SIGHUP, SIG_IGN);
     setsid();
     while (read(0, &c, 1) > 0) {}
-    return end_all(name) ? 0 : 1;
+    return end_all(name, other) ? 0 : 1;
 }
 
 /* What may have a VM is a program with the right to ask for one. */
@@ -144,7 +161,7 @@ static long long size_of(const char *folder) {
 }
 
 static void passed(const char *why) {
-    end_all(mark);
+    end_all(mark, not_ours);
     say("%s, so everything in the sandbox was ended", why);
     if (now.over) now.over(why);
 }
@@ -152,7 +169,13 @@ static void passed(const char *why) {
 static void *watch(void *arg) {
     for (int turn = 0; !atomic_load(&closing); turn++, usleep(250000)) {
         pid_t p[1024], vms[64];
-        int n = all_within(mark, p, COUNT(p)), v = 0;
+        int n = all_within(mark, not_ours, p, COUNT(p)), v = 0;
+        long long memory = 0;
+        for (int i = 0; i < n; i++) {
+            struct rusage_info_v2 u;
+            if (!proc_pid_rusage(p[i], RUSAGE_INFO_V2, (rusage_info_t *)&u)) memory += (long long)u.ri_phys_footprint;
+        }
+        if (memory > now.most_memory) passed("its programs used more memory than is allowed together");
         for (int i = 0; i < n && v < COUNT(vms); i++) if (may_have_vm(p[i])) vms[v++] = p[i];
         while (v > now.most_vms) {
             int newest = 0;
@@ -192,9 +215,14 @@ static void both_ways(int a, int b, long long *back) {
 }
 
 static void *one_download(void *arg) {
+    static atomic_int at_once;
     int c = (int)(intptr_t)arg, out = -1, n = 0;
     char ask[2048] = "", host[256] = "";
-    while (n < (int)sizeof ask - 1 && !strstr(ask, "\r\n\r\n")) {
+    if (atomic_fetch_add(&at_once, 1) >= 32) return atomic_fetch_sub(&at_once, 1), close(c), NULL;
+    for (time_t end = time(NULL) + 10; n < (int)sizeof ask - 1 && !strstr(ask, "\r\n\r\n");) {
+        struct pollfd f = {.fd = c, .events = POLLIN};
+        if (time(NULL) >= end || poll(&f, 1, 1000) < 0) break;
+        if (!f.revents) continue;
         ssize_t k = read(c, ask + n, 1);
         if (k <= 0) break;
         n += (int)k, ask[n] = 0;
@@ -214,6 +242,7 @@ static void *one_download(void *arg) {
     (void)!write(c, answer, strlen(answer));
     if (out >= 0) both_ways(c, out, &back), close(out), say("%.1f MB from %s", (double)back / 1e6, host);
     close(c);
+    atomic_fetch_sub(&at_once, 1);
     return NULL;
 }
 
@@ -243,7 +272,9 @@ static pid_t start(const char *const *argv, int in, int out, int err) {
     snprintf(folder, sizeof folder, "FOLDER=%s", folder_is), snprintf(ours, sizeof ours, "OURS=%s", ours_is), snprintf(app, sizeof app, "APP=%s", app_is);
     snprintf(name, sizeof name, "MARK=%s", mark), snprintf(proxy, sizeof proxy, "PROXY=%s", proxy_at);
     snprintf(home, sizeof home, "HOME=%s", folder_is), snprintf(tmp, sizeof tmp, "TMPDIR=%s/tmp/", folder_is), snprintf(web, sizeof web, "https_proxy=http://%s", proxy_at);
-    const char *all[40] = {"/usr/bin/sandbox-exec", "-D", folder, "-D", ours, "-D", app, "-D", name, "-D", proxy, "-p", rules};
+    static char all_rules[sizeof rules + sizeof for_windows];
+    snprintf(all_rules, sizeof all_rules, "%s%s", rules, now.windows ? for_windows : "");
+    const char *all[40] = {"/usr/bin/sandbox-exec", "-D", folder, "-D", ours, "-D", app, "-D", name, "-D", proxy, "-p", all_rules};
     char *env[] = {home, tmp, web, "PATH=/usr/bin:/bin:/usr/sbin:/sbin", "LANG=en_US.UTF-8", "UVM_LAB=1", NULL};
     int n = 13;
     for (int i = 0; argv[i] && n < COUNT(all) - 1; i++) all[n++] = argv[i];
@@ -301,7 +332,7 @@ static int start_guard(void) {
     pid_t p;
     extern char **environ;
     if (proc_pidpath(getpid(), self, sizeof self) <= 0 || pipe(hold)) return -1;
-    char *argv[] = {self, "lab-guard", mark, NULL};
+    char *argv[] = {self, "lab-guard", mark, not_ours, NULL};
     posix_spawn_file_actions_t f;
     posix_spawnattr_t a;
     posix_spawnattr_init(&a);
@@ -317,6 +348,20 @@ static int start_guard(void) {
     return bad;
 }
 
+/* The folder has to be a real one of this user at just its place: whatever a session before could have put there is refused. */
+static bool own_folder(const char *folder) {
+    char parent[PATH_MAX], want[PATH_MAX], *slash;
+    struct stat s;
+    mkdir(folder, 0700);
+    if (lstat(folder, &s) || !S_ISDIR(s.st_mode) || s.st_uid != getuid() || (s.st_mode & 022)) return false;
+    snprintf(parent, sizeof parent, "%s", folder);
+    if (!(slash = strrchr(parent, '/')) || !slash[1]) return false;
+    *slash = 0;
+    if (!realpath(parent, want) || strlen(want) + strlen(slash + 1) + 2 > sizeof want) return false;
+    strcat(want, "/"), strcat(want, slash + 1);
+    return realpath(folder, folder_is) && !strcmp(folder_is, want);
+}
+
 static int prepare(const lab *l) {
     static bool done;
     char tmp[PATH_MAX];
@@ -324,11 +369,12 @@ static int prepare(const lab *l) {
     pthread_t t;
     if (done) return 0;
     now = *l;
-    mkdir(l->folder, 0700);
+    if (!own_folder(l->folder)) return printf("WRONG: %s isn't a folder of its own any more. Remove Files takes it away\n", l->folder), -1;
     snprintf(tmp, sizeof tmp, "%s/tmp", l->folder);
     mkdir(tmp, 0700);
-    if (!realpath(l->folder, folder_is) || !realpath(l->ours, ours_is) || !realpath(l->app, app_is)) return -1;
-    snprintf(mark, sizeof mark, "uvm-lab.%08x%08x%08x%08x", arc4random(), arc4random(), arc4random(), arc4random());
+    if (!realpath(l->ours, ours_is) || !realpath(l->app, app_is)) return -1;
+    snprintf(mark, sizeof mark, "lab-of-uvm.%08x%08x%08x%08x", arc4random(), arc4random(), arc4random(), arc4random());
+    snprintf(not_ours, sizeof not_ours, "no-lab-of-uvm.%08x%08x%08x%08x", arc4random(), arc4random(), arc4random(), arc4random());
     int d = listen_here(&port);
     if (d < 0 || pthread_create(&t, NULL, downloads, (void *)(intptr_t)d)) return -1;
     snprintf(proxy_at, sizeof proxy_at, "localhost:%d", port);
@@ -349,7 +395,7 @@ void lab_close(void) {
     if (atomic_exchange(&closing, true)) return;
     if (listener >= 0) close(listener);
     end_children();
-    bool ended = end_all(mark);
+    bool ended = end_all(mark, not_ours);
     end_children();
     say(ended ? "the session is closed, and nothing that it started runs any more" : "the session is closed, but some of its programs couldn't be ended");
     if (guard >= 0) close(guard);
@@ -381,6 +427,107 @@ static int try(const char *line, char *out, size_t room) {
     kill(-p, SIGKILL);
     waitpid(p, &status, 0);
     return 200;
+}
+
+/* What tells this Mac from others: a kind and a value in each line. Only compared here, never printed. */
+static const char marks_of_this_mac[] =
+    "ioreg -rd1 -c IOPlatformExpertDevice | sed -nE 's/.*\"IOPlatformSerialNumber\" = \"(.*)\"/serial-number \\1/p; s/.*\"IOPlatformUUID\" = \"(.*)\"/platform-id \\1/p';"
+    "ioreg -p IODeviceTree -n chosen -r -d1 -w0 | sed -nE 's/.*\"(unique-chip-id|die-id)\" = <(.*)>/chip-id \\2/p';"
+    "ifconfig | sed -nE 's/.*ether ([0-9a-f:]+).*/network-address \\1/p';"
+    "system_profiler SPBluetoothDataType | sed -nE 's/.*Address: ([0-9A-Fa-f:-]+).*/bluetooth-address \\1/p';"
+    "ioreg -r -c IOMedia -w0 | sed -nE 's/.*\"UUID\" = \"(.*)\"/disk-id \\1/p' | sort -u;"
+    "ioreg -r -c IONVMeController -w0 | sed -nE 's/.*\"Serial Number\" = \"([^\"]*)\".*/disk-serial \\1/p';"
+    "ioreg -r -c AppleSmartBattery -w0 | sed -nE 's/.*\"(BatterySerialNumber|Serial)\" = \"([^\"]*)\".*/battery-serial \\2/p';"
+    "ioreg -lw0 | grep -oE '\"(AlphanumericSerialNumber|EDID UUID)\" ?= ?\"[^\"]+' | sed -E 's/.*\"/display-serial /' | sort -u;"
+    "{ scutil --get ComputerName; scutil --get LocalHostName; hostname -s; } | grep -viE '^mac(book)?[ -]?(pro|air|mini|studio)?$' | sed 's/^/name-of-the-mac /' | sort -u";
+
+static void lower(char *s) { for (; *s; s++) if (*s >= 'A' && *s <= 'Z') *s += 32; }
+
+static char *whole(const char *path, size_t *n) {
+    int f = open(path, O_RDONLY | O_NOFOLLOW);
+    struct stat s;
+    if (f < 0) return NULL;
+    char *text = !fstat(f, &s) && S_ISREG(s.st_mode) && s.st_size < 1 << 28 ? calloc(1, (size_t)s.st_size + 1) : NULL;
+    ssize_t got = text ? read(f, text, (size_t)s.st_size) : -1;
+    close(f);
+    if (got < 0) return free(text), NULL;
+    for (ssize_t i = 0; i < got; i++) if (!text[i]) text[i] = ' ';
+    *n = (size_t)got;
+    return text;
+}
+
+/* Asks inside for all that names this Mac, and looks in the answers for what is found outside. */
+static int names_this_mac(void) {
+    char file[PATH_MAX], out[256], line[512];
+    size_t n = 0;
+    int bad = 0, known = 0;
+    snprintf(file, sizeof file, "%s/tmp/facts", folder_is);
+    unlink(file);
+    try("{ ioreg -l -w0; ioreg -p IODeviceTree -l -w0; sysctl -a; nvram -p; hostname; uname -a; ifconfig -a; diskutil list; scutil --get ComputerName; ls -la /Volumes;"
+        " perl -e '$u = \"\\0\" x 16; $t = pack(\"q2\", 5, 0); syscall(142, $u, $t, 0); $h = uc unpack(\"H*\", $u); $h =~ s/(.{8})(.{4})(.{4})(.{4})/$1-$2-$3-$4-/; print \"$h\\n\"';"
+        " system_profiler SPHardwareDataType SPNetworkDataType SPBluetoothDataType SPDisplaysDataType SPStorageDataType SPNVMeDataType SPPowerDataType; } > \"$HOME/tmp/facts\" 2>&1", out, sizeof out);
+    char *text = whole(file, &n);
+    unlink(file);
+    if (!text || n < 1000) return printf("WRONG: nothing could be asked about this Mac inside, so its names couldn't be looked for\n"), free(text), 1;
+    lower(text);
+    FILE *f = popen(marks_of_this_mac, "r");
+    while (f && fgets(line, sizeof line, f)) {
+        line[strcspn(line, "\n")] = 0;
+        char *value = strchr(line, ' ');
+        if (!value || strlen(value + 1) < 6) continue;
+        *value++ = 0;
+        lower(value);
+        known++;
+        char bare[256], turned[40] = "";
+        size_t k = 0;
+        for (const char *c = value; *c && k < sizeof bare - 1; c++) if (*c != ':' && *c != '-') bare[k++] = *c;
+        bare[k] = 0;
+        if (!strcmp(line, "chip-id") && k == 16) {
+            uint64_t v = __builtin_bswap64(strtoull(bare, NULL, 16));
+            snprintf(turned, sizeof turned, "%llu", (unsigned long long)v);
+        }
+        if (!strspn(bare, "0") || strspn(bare, "0") < k) {
+            bool seen = strstr(text, value) || (strcmp(line, "name-of-the-mac") && strstr(text, bare)) || (strlen(turned) > 5 && strstr(text, turned));
+            if (seen) bad++, printf("WRONG: a %s of this Mac can be read\n", line);
+        }
+    }
+    if (f) pclose(f);
+    free(text);
+    if (known < 3) return printf("WRONG: this Mac's own names weren't found, so they couldn't be looked for\n"), bad + 1;
+    if (!bad) printf("right: none of %d numbers, addresses and names of this Mac can be read\n", known);
+    return bad;
+}
+
+/* Programs of others: one whose arguments and surroundings hold a word, and one in a sandbox that allows everything. */
+static pid_t beside_us(const char *word, bool sandboxed, int *hold) {
+    char self[PATH_MAX], surroundings[80];
+    int ends[2];
+    pid_t p = 0;
+    if (proc_pidpath(getpid(), self, sizeof self) <= 0 || pipe(ends)) return 0;
+    snprintf(surroundings, sizeof surroundings, "UVM_CANARY=%s", word);
+    const char *plain[] = {self, "lab-canary", word, NULL}, *boxed[] = {"/usr/bin/sandbox-exec", "-p", "(version 1)(allow default)", "/bin/sleep", "300", NULL};
+    char *env[] = {surroundings, NULL};
+    posix_spawn_file_actions_t f;
+    posix_spawnattr_t a;
+    posix_spawnattr_init(&a);
+    posix_spawnattr_setflags(&a, POSIX_SPAWN_CLOEXEC_DEFAULT);
+    posix_spawn_file_actions_init(&f);
+    posix_spawn_file_actions_adddup2(&f, ends[0], 0);
+    if (posix_spawn(&p, sandboxed ? boxed[0] : self, &f, &a, (char **)(uintptr_t)(sandboxed ? boxed : plain), env)) p = 0;
+    posix_spawn_file_actions_destroy(&f), posix_spawnattr_destroy(&a);
+    close(ends[0]);
+    fcntl(ends[1], F_SETFD, FD_CLOEXEC);
+    *hold = ends[1];
+    return p;
+}
+
+static int words_of(pid_t p, const char *word) {
+    static char all[1 << 20];
+    int mib[] = {CTL_KERN, KERN_PROCARGS2, p}, found = 0;
+    size_t n = sizeof all;
+    if (sysctl(mib, 3, all, &n, NULL, 0)) return 0;
+    for (char *at = all; (at = memmem(at, n - (size_t)(at - all), word, strlen(word))); at++) found++;
+    return found;
 }
 
 int lab_limits(const lab *l) {
@@ -427,16 +574,34 @@ int lab_limits(const lab *l) {
     CASE(false, "no other app can be told what to do", "osascript -e 'tell application \"Finder\" to get name of home'");
     CASE(false, "nothing can be left for launchd", "launchctl submit -l uvm-lab-test -- /usr/bin/true || launchctl bootstrap gui/$(id -u) \"$HOME/x.plist\"");
     CASE(false, "no administrator rights", "sudo -n true");
-    CASE(false, "the Mac's serial number can't be read", "ioreg -l | grep -q 'IOPlatformSerialNumber' || system_profiler SPHardwareDataType | grep -qi 'serial number'");
+    CASE(false, "the system's log can't be read", "test $(log show --last 1m 2> /dev/null | wc -l) -gt 3 && exit 0; log stream > \"$HOME/tmp/log\" 2> /dev/null & p=$!; sleep 2; kill $p; test $(wc -l < \"$HOME/tmp/log\") -gt 2");
+    CASE(false, "its folder can't be taken away or replaced", "mv \"$HOME\" \"$HOME.old\" || mv \"$HOME\" /private/tmp/ || chmod 755 \"$HOME\"");
+    int hold[2] = {-1, -1};
+    pid_t secretive = beside_us(word, false, &hold[0]), boxed = beside_us(word, true, &hold[1]);
+    usleep(300000);
+    bool told = secretive && words_of(secretive, word) >= 2;
+    if (!told) bad++, printf("WRONG: the program with a secret in its arguments and surroundings can't be read from outside, so the test says nothing\n");
+    CASE(false, "what other programs were started with can't be read",
+         "perl -e '$m = pack(\"i3\", 1, 49, %d); $l = pack(\"Q\", 65536); $b = \"\\0\" x 65536; exit 1 if syscall(202, $m, 3, $b, $l, 0, 0) < 0; print $b' || ps -Aeww -o command | grep -q 'cana''%s'", secretive, word + 4);
+    CASE(false, "nor which programs run", "perl -e '$m = pack(\"i4\", 1, 14, 0, 0); $l = pack(\"Q\", 1 << 22); $b = \"\\0\" x (1 << 22); exit 1 if syscall(202, $m, 4, $b, $l, 0, 0) < 0'");
+    CASE(l->windows, l->windows ? "it can ask the window server, as you allowed" : "the window server can't be asked",
+         "osascript -l JavaScript -e 'ObjC.import(\"CoreGraphics\"); if ($.CFArrayGetCount($.CGWindowListCopyWindowInfo(0, 0)) < 1) throw 1'");
+    bad += names_this_mac();
     CASE(false, "settings can't be changed", "defaults write io.github.uvm-lab-test a b && defaults read io.github.uvm-lab-test a");
     CASE(true, "a program that hides from its parent starts", "perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; close STDOUT; close STDERR; $SIG{TERM} = $SIG{HUP} = \"IGNORE\"; sleep 600'");
     pid_t p[64];
     usleep(200000);
-    int hidden = all_within(mark, p, COUNT(p));
-    bool gone = end_all(mark);
-    other = hidden < 1 || !gone || all_within(mark, p, COUNT(p));
+    int hidden = all_within(mark, not_ours, p, COUNT(p));
+    bool gone = end_all(mark, not_ours);
+    other = hidden < 1 || !gone || all_within(mark, not_ours, p, COUNT(p));
     printf("%s: it's found and ended with the rest\n", other ? "WRONG" : "right");
     bad += other;
+    bool spared = boxed && sandbox_check(boxed, NULL, 0) == 1 && !waitpid(boxed, NULL, WNOHANG) && secretive && !waitpid(secretive, NULL, WNOHANG);
+    printf("%s: programs of others are left alone, in a sandbox of their own or in none\n", spared ? "right" : "WRONG");
+    bad += !spared;
+    close(hold[0]), close(hold[1]);
+    if (boxed) kill(boxed, SIGKILL), waitpid(boxed, NULL, 0);
+    if (secretive) kill(secretive, SIGKILL), waitpid(secretive, NULL, 0);
     unlink(secret);
     close(here);
     return bad;
