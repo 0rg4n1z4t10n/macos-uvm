@@ -250,7 +250,7 @@ static NSTextField *label(NSString *s, BOOL bold) {
         item.tag = (NSInteger)i;
     }
     [open.menu addItem:NSMenuItem.separatorItem];
-    [open.menu addItemWithTitle:@"Compare Four Ways to Start Terminal (3 minutes)" action:@selector(compare:) keyEquivalent:@""].target = self;
+    [open.menu addItemWithTitle:@"Compare Ways to Start Terminal (4 minutes)" action:@selector(compare:) keyEquivalent:@""].target = self;
     stop = [self button:@"Stop" action:@selector(stop:)];
     busy = [NSProgressIndicator new];
     busy.style = NSProgressIndicatorStyleSpinning;

@@ -289,7 +289,7 @@ static int boot(int argc, char **argv) {
     machine m;
     vm_defaults(&m, (uint64_t)v.mem, v.cpus);
     m.minimal_tree = !v.full_tree;
-    char dir[32];
+    char dir[NEW_FOLDER];
     NSString *words = v.log ? @"serial=3 -v wdt=-1 keepsyms=1" : @"serial=0", *fresh = nil;
     if (v.command) {
         if (!new_folder(dir)) return 1;
@@ -653,7 +653,7 @@ static int check(void) {
 
 /* One start through uvm-start as the uvm tool does it: the events, a command, then its end by the guest and by force. */
 static void try_uvm_start(void) {
-    char dir[32], socket[64], out[4096];
+    char dir[NEW_FOLDER], socket[100], out[4096];
     if (!new_folder(dir)) return;
     snprintf(socket, sizeof socket, "%s/vsock", dir);
     for (int force = 0; force < 2; force++) {
@@ -716,7 +716,7 @@ NSString *folder_for(NSString *app) {
 
 /* An app in a VM, each of its windows a window of this Mac. The VM ends with it, when no window opens, and on Stop. Then
  * the report gets what the guest was doing. */
-static char app_socket[64];
+static char app_socket[100];
 static atomic_bool window_seen;
 
 static int in_guest(const char *json, char *out, unsigned size, int wait_ms) { return ask_run(app_socket, 3, 7070, json, out, size, wait_ms); }
@@ -795,7 +795,7 @@ static int open_app(const char *name) {
     if (!start) return usage();
     /* Calculator needs libraries that recovery lacks and Safari's disks bring. */
     bool full = !strcmp(name, "safari") || !strcmp(name, "calculator");
-    char dir[32], out[4096];
+    char dir[NEW_FOLDER], out[4096];
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
     signal(SIGPIPE, SIG_IGN);
@@ -894,7 +894,8 @@ static int open_app(const char *name) {
 }
 
 /* Ways to start an app, taken in turns so that a slow moment of the Mac meets all of them. */
-static const struct { const char *name, *root, *tasks; } ways[] = {{"as usual", "disk", "0"}, {"base disk in memory", "memory", "0"}, {"less before launchd's services", "disk", "7"}, {"both", "memory", "7"}};
+static const struct { const char *name, *root, *tasks, *list; } ways[] = {{"as usual", "disk", "0", "apple"}, {"base disk in memory", "memory", "0", "apple"}, {"less before launchd's services", "disk", "7", "apple"},
+    {"shorter list of drivers", "disk", "0", "short"}, {"all three", "memory", "7", "short"}};
 static atomic_bool enough;
 static void stop_comparing(int s) { (void)s, atomic_store(&enough, true); if (child > 0) kill(child, SIGTERM); }
 
@@ -903,7 +904,7 @@ static NSString *one_start(const char *name, int way, bool look) {
     NSPipe *p = [NSPipe pipe];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
     [env removeObjectForKey:@"UVM_APP_START"];
-    env[@"UVM_ONCE"] = @"1", env[@"ROOT"] = @(ways[way].root), env[@"UVM_TASKS"] = @(ways[way].tasks), env[@"UVM_CLICK"] = [NSString stringWithFormat:@"%.3f", wall_ms()];
+    env[@"UVM_ONCE"] = @"1", env[@"ROOT"] = @(ways[way].root), env[@"UVM_TASKS"] = @(ways[way].tasks), env[@"DRIVER_LIST"] = @(ways[way].list), env[@"UVM_CLICK"] = [NSString stringWithFormat:@"%.3f", wall_ms()];
     if (look) env[@"UVM_LOOK"] = @"1";
     t.executableURL = [NSURL fileURLWithPath:own_file()];
     t.arguments = @[@"open", @(name)];
@@ -1045,7 +1046,7 @@ static void keep_last_words(const char *dir) {
 }
 
 static int remote_session(NSString *key, bool night) {
-    char dir[32], out[4096];
+    char dir[NEW_FOLDER], out[4096];
     const char *names[COUNT(remote_starts)];
     /* By the clock on the wall, so that a Mac that slept doesn't keep it open for longer. */
     time_t end = time(NULL) + (night ? 12 : 2) * 3600;

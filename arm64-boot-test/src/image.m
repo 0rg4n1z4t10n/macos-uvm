@@ -1,6 +1,7 @@
 #import "base.h"
 #import "image.h"
 #include "own.h"
+#include "shorten.h"
 #include <copyfile.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -48,14 +49,32 @@ int prepare(NSString *program) {
     return bad;
 }
 
+static NSString *list_file(blob kernel) {
+    char name[64];
+    return kernel.data && list_name(kernel, name) ? in_cache(@(name)) : nil;
+}
+
 static int kernel_make(void);
 int prepare_kernel(void) {
     NSMutableArray *files = [@[own_file()] mutableCopy];
     for (NSString *n in @[@"kernel.raw", @"devicetree.raw", @"trustcache.raw", @"ramdisk.raw", @"kernel-placed.raw", @"kernel-places.raw"]) [files addObject:in_cache(n)];
+    NSString *list = list_file(map_file(@"kernel.raw"));
+    if (list) [files addObject:list];
     if (as_before(@"kernel", files, @"")) return 0;
     int bad = kernel_make();
     if (!bad) remember(@"kernel", files, @"");
     return bad;
+}
+
+/* A start without the shorter list is only slower, so this never fails. */
+static void make_list(blob kernel, const uint8_t *placed) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    for (NSString *n in [fm contentsOfDirectoryAtPath:in_cache(@"") error:nil])
+        if ([n hasPrefix:@"kernel-list-"]) [fm removeItemAtPath:in_cache(n) error:nil];
+    NSString *list = list_file(kernel);
+    list_size size;
+    if (!list || list_make(kernel, placed, list.fileSystemRepresentation, &size)) printf("note this kernel's list of drivers stays as it is\n");
+    else printf("list of drivers %zu bytes, Apple's %zu\n", size.bytes, size.was);
 }
 
 static int kernel_make(void) {
@@ -74,6 +93,7 @@ static int kernel_make(void) {
     NSData *k = [NSData dataWithBytesNoCopy:ram + (l.kc_pa - m.ram_base) length:l.kc_size freeWhenDone:NO];
     BOOL ok = [k writeToFile:in_cache(@"kernel-placed.raw") atomically:YES] &&
               [[NSData dataWithBytes:places length:(NSUInteger)(8 + l.nsites) * 4] writeToFile:in_cache(@"kernel-places.raw") atomically:YES];
+    if (ok) make_list(in.kernel, ram + (l.kc_pa - m.ram_base));
     munmap(ram, m.ram_size);
     return !ok;
 }
@@ -87,13 +107,18 @@ void also_trust(NSString *disk) {
     [more_trust addObject:list];
 }
 
-typedef struct { bool own, sleep, base, base_disk, graphics, sip, key_storage; uint16_t storage_ms; } words_given;
+/* Off until starts with it were measured on a Mac. */
+#define SHORT_LIST false
+
+typedef struct { bool short_list, own, sleep, base, base_disk, graphics, sip, key_storage; uint16_t storage_ms; } words_given;
 
 static NSString *take_words(NSString *args, NSMutableString *tree, words_given *g) {
     NSMutableArray *rest = [NSMutableArray array];
     for (NSString *w in [args componentsSeparatedByString:@" "]) {
         if ([w isEqual:@"-restore"] && [args containsString:@"+no-restore"]) continue;
-        if ([w isEqual:@"+own"]) g->own = true;
+        if ([w isEqual:@"+short-list"]) g->short_list = true;
+        else if ([w isEqual:@"+apple-list"]) g->short_list = false;
+        else if ([w isEqual:@"+own"]) g->own = true;
         else if ([w isEqual:@"+sleep"]) g->sleep = true;
         else if ([w isEqual:@"+sip"]) g->sip = true;
         else if ([w isEqual:@"+base"]) g->base = true;
@@ -138,7 +163,7 @@ double load_ms[3];
 int load(const machine *m, const char *all_args, unsigned slide, uint64_t machine_id, bool map_disk, bool map_kernel, uint8_t **ram, boot_layout *l) {
     load_ms[0] = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e6;
     NSMutableString *tree = [NSMutableString string];
-    words_given g = {0};
+    words_given g = {.short_list = SHORT_LIST};
     const char *args = take_words(@(all_args), tree, &g).UTF8String;
     NSString *disk = g.own ? @"own-ramdisk.raw" : @"ramdisk.raw";
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"),
@@ -176,6 +201,11 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     }
     load_ms[2] = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e6;
     if (map_kernel && map_over(*ram + (l->kc_pa - m->ram_base), l->kc_size, in_cache(@"kernel-placed.raw"), 0)) return -1;
+    if (map_kernel && g.short_list) {
+        NSString *list = list_file(in.kernel);
+        const char *wrong = list ? list_map(in.kernel, list.fileSystemRepresentation, *ram + (l->kc_pa - m->ram_base)) : "this kernel has no list of drivers";
+        printf("list_of_drivers %s\n", wrong ?: "short");
+    }
     uint32_t *wait = (uint32_t *)(*ram + (l->sleep_va - l->virt_base));
     if (!l->sleep_va) printf("note the wait after each nonce slot wasn't found in this kernel\n");
     else if (!g.sleep) *wait &= ~(0xffffu << 5);

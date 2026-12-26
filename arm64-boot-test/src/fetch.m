@@ -15,6 +15,7 @@ void use_folder(NSString *path) { folder = path; }
 
 NSString *cache_dir(void) {
     if (folder) return folder;
+    if (getenv("UVM_CACHE")) return folder = @(getenv("UVM_CACHE"));
     NSString *base = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject;
     NSString *d = [base stringByAppendingPathComponent:@"macos-uvm-boot-test"];
     [NSFileManager.defaultManager createDirectoryAtPath:d withIntermediateDirectories:YES attributes:nil error:nil];

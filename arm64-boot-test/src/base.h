@@ -19,7 +19,8 @@ NSString *own_file(void);
 /* Closes Apple's disk images and deletes temporary files that a start ended by force has left. */
 void base_clean(void);
 /* A new folder, path at most 32 bytes, for a VM's sockets. */
-bool new_folder(char *path);
+#define NEW_FOLDER 80
+bool new_folder(char *path); /* room for NEW_FOLDER letters */
 /* The path of a file in this program's folder. */
 NSString *beside(NSString *name);
 /* Runs a program to its end, optionally returning what it printed. */

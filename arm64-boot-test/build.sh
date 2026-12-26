@@ -11,8 +11,8 @@ name="macOS Boot Test" file=macos-boot-test
 out=build; rm -rf $out; mkdir -p $out
 mac=1; [ "$(uname -s)" = Darwin ] || { mac=; . linux/setup.sh; }
 arch=arm64; [ "${1:-}" = tool ] && [ -n "$mac" ] && arch=$(uname -m)
-flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DVERSION="\"$VERSION\"" ${PREVIEW:+-DPREVIEW})
-src=(src/main.m src/stamp.c src/base.m src/image.m src/fetch.m src/loader.c src/dt.c src/own.c)
+flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -I../vmm/hv/src/include "-DLIST_CODE=\"$(src/list-code.sh)\"" -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DVERSION="\"$VERSION\"" ${PREVIEW:+-DPREVIEW})
+src=(src/main.m src/stamp.c src/base.m src/image.m src/fetch.m src/loader.c src/dt.c src/own.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
 # An Intel Mac can only unpack and place the kernel, for the check under emulation.
 [ "$arch" = arm64 ] && src+=(src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
 [ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m src/lab.c)

@@ -229,9 +229,10 @@ void base_clean(void) {
 }
 
 bool new_folder(char *path) {
-    mkdir(FOLDERS, 0700);
-    strcpy(path, FOLDERS "/XXXXXX");
-    return mkdtemp(path);
+    /* A short place, since the name of a socket has room for 104 letters. In an experiment session only its own folder can be written. */
+    const char *at = getenv("UVM_FOLDERS") ?: FOLDERS;
+    mkdir(at, 0700);
+    return snprintf(path, NEW_FOLDER, "%s/XXXXXX", at) < NEW_FOLDER && mkdtemp(path);
 }
 
 static NSString *mounted(NSString *image, NSString *name) {
