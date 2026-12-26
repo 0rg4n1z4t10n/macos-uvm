@@ -115,7 +115,7 @@ before=$(uvm ps -a -q | sort | tr '\n' ' ')
 t0=$(python3 -c 'import time; print(time.time())')
 out=$(uvm run --rm -v /tmp:/mnt "$IMG" -- true 2>&1); st=$?; s=$(t "$t0")
 echo "$out"
-check "-v is refused before a VM starts, exit $st ($s s)" '[ $st = 2 ] && grep -q "isn.t available yet" <<< "$out" && awk "BEGIN{exit !($s < 10)}" && [ "$(uvm ps -a -q | sort | tr "\n" " ")" = "$before" ]'
+check "-v other than HOST_DIR:TAG:ro is refused before a VM starts, exit $st ($s s)" '[ $st = 2 ] && grep -q "takes only HOST_DIR:TAG:ro" <<< "$out" && awk "BEGIN{exit !($s < 10)}" && [ "$(uvm ps -a -q | sort | tr "\n" " ")" = "$before" ]'
 vol=$(mktemp -d); cp "$here/examples/recovery/"* "$vol/"; printf 'volumes: [".:/src"]\n' >> "$vol/uvm.yaml"
 out=$(uvm build -t local/volumes-refused "$vol" 2>&1); st=$?
 echo "$out" | tail -2
