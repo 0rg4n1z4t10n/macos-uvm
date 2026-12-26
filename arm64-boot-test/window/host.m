@@ -595,7 +595,7 @@ static NSImage *icon;
 static void wear_icon(void) {
     if (!icon || NSApp.activationPolicy != NSApplicationActivationPolicyRegular) return;
     for (int i = 0; i < 4; i++)
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, i * i * 300000000ll), dispatch_get_main_queue(), ^{ NSApp.applicationIconImage = icon; });
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, i * i * 300000000ll), dispatch_get_main_queue(), ^{ if (NSApp.activationPolicy == NSApplicationActivationPolicyRegular) NSApp.applicationIconImage = icon; });
 }
 
 static void take_icon(NSString *line) {

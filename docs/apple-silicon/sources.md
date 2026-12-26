@@ -6,6 +6,7 @@ Open source and research behind the start on Apple silicon and its windows. "Ada
 | Source | Licence | What it helped with | How |
 |---|---|---|---|
 | [HyperKit](https://github.com/moby/hyperkit), [xhyve](https://github.com/machyve/xhyve) and bhyve | BSD-2-Clause | Disk, network and vsock devices | Adapted, `arm64-boot-test/pci/LICENSES.txt` |
+| [macrdp](https://github.com/0rg4n1z4t10n/macrdp) | Apache-2.0 | The events of a trackpad's swipe | Adapted, `window/guest.m` |
 | [gvisor-tap-vsock](https://github.com/containers/gvisor-tap-vsock) (`gvproxy`) | Apache-2.0 | The VM's network without rights on the Mac | Used |
 | [cloudflared](https://github.com/cloudflare/cloudflared) | Apache-2.0 | The way into the test VM for a remote session | Used: the app downloads it when a session is set up |
 | [golang.org/x/crypto](https://pkg.go.dev/golang.org/x/crypto/ssh) | BSD-3-Clause | The SSH server in the VM for a remote session | Used, `arm64-boot-test/guest/remote-licenses.txt` |

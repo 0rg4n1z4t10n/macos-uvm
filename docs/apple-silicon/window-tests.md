@@ -149,3 +149,26 @@ On the owner's Mac, 2026-12-26. "Session" means tried in the VM's side only.
 | P3 | Move over Terminal's text, its title bar and its edge | Text cursor, arrow, resize arrows, each pointing where the click lands, in the size the VM uses | Not tried | Session: all three shapes and their hot spots are told. The Mac's side is tested on a GitHub Mac |
 | C1 | Calculator | Its window, with letters | 0.0.19: not tried | Letters: written, not run |
 | F1 | Safari | Its window with www.apple.com | 0.0.16: ends with signal 6 | Two causes repaired, not run |
+
+## From the test of 0.0.20
+
+On the owner's Mac, 2026-12-26. "Session" means tried in the VM's side only, with a Mac that shows its windows.
+
+| # | Test | Expected | Seen | 0.0.21 |
+|---|---|---|---|---|
+| N3, N4 | Web Browser: white page, new tab, dark and light | Bar and tab bar | 0.0.20: both there | Works |
+| A9 | The app's icon in the Dock | Its own, also with no window open | 0.0.20: right | Works |
+| A10 | Cmd+Q in Terminal, eyes on its Dock icon | The icon goes. It never turns white | 0.0.20: white for less than a second before it goes | Written: the entry goes before the program ends |
+| A11 | An app that ends by itself with its last window, such as Calculator | Its icon goes. Terminal's stays while it runs without a window | Seen only with an app started by hand in a session, where the icon belongs to the session | Not tried |
+| S7 | Close Terminal in every way | Never black | 0.0.20: a fade instead of black | Works. Cause below |
+| S9 | Open Calculator the first time after a start, eyes on its first second | The window's empty color, a spinner after a quarter of a second, then the app. Never black | 0.0.20: spinner, black, app | Written: a window counts as drawn once a quarter of it or most of its title bar is, and shows a copy of its picture for its first second |
+| S10 | A light window, eyes on its corners | Round, nothing dark outside them | 0.0.20: small dark corners | Written: the radius follows the guest's |
+| P1 | A screenshot of an app window with the pointer over it, and one of a window in the background | No pointer in the guest's picture | 0.0.20: the guest's pointer is there | Session: stays hidden while programs start and end |
+| P2 | Pointer over text, a link, a window's edge | The Mac's pointer changes its shape | 0.0.20: it didn't | Session: the guest tells every shape. Mac's side changed, not seen |
+| G1 | Web Browser: open two pages, then swipe right with two fingers | The page before | 0.0.20: nothing | Written, from macrdp. Not tried with a trackpad |
+| C1 | Calculator | Its window, with letters | 0.0.20: ends with the window server | Session: its window, with letters |
+| F1 | Safari | Its window | 0.0.20: ends with the window server | Session: three causes in a row, all changed. Its window hasn't been seen |
+| F2 | Linux: a disk that lacks a file of the folder it covers | Found out | | Test in every run, and the app compares each disk after making it |
+
+Web Browser in the VM on an M5 Max with macOS 26, one run each, nothing to compare with from the Mac itself: fast.com 380 Mbps, Speedometer 3.1 56.0 ± 5.2, JetStream 3 479.21,
+MotionMark 1.3.2 10129.36 at 60 frames a second ± 5.35 %.

@@ -213,3 +213,14 @@ For trying things in the test VM on the owner's Mac without a new build for each
 Each of these is on because it works, not because its share is known. After the first run on a real Mac, turn them off one at a
 time: `-restore`, `-nobsdmgroot`, the minimal tree, the number of processors, memory size, the two key modes, copied against
 mapped RAM disk.
+
+## 0.0.21
+
+- **Recovery's framework folders win over Apple's second copy.** Apple's holds only what recovery lacks. `hidden()` compares each disk with what it covers, and the app stops if a file is missing.
+- **The start for Safari and Calculator isn't recovery to programs.** After launchd has read the answer, the host changes it in the guest's memory. `UVM_NOT_RECOVERY=0` leaves it, `1` does the same for
+  recovery's apps. Reason: LocalAuthentication throws an exception for ordinary questions in recovery.
+- **An empty `SHKServicesOrder.plist` of our own.** Safari ends without the file. Empty means no order.
+- **The guest's closing animation is off, and the spinner shows only at opening.** The animation was the cause of the black window.
+- **A window counts as drawn by how much of it is.** One point of color was enough before, which showed a nearly empty window.
+- **Swipes use the second event that a trackpad sends**, with undocumented fields, taken from macrdp.
+
