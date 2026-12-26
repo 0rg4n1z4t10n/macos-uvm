@@ -77,6 +77,9 @@ static NSMenu *menu_of_whole(void) {
 - (void)setFrameSize:(NSSize)s {
     [super setFrameSize:s];
     [self show];
+    static int changes;
+    int now = ++changes;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 400000000), dispatch_get_main_queue(), ^{ if (now == changes && whole_on) fit_screen(); });
 }
 - (void)resetCursorRects { if (pointer) [self addCursorRect:self.shownIn cursor:pointer]; }
 @end
@@ -88,12 +91,7 @@ static NSMenu *menu_of_whole(void) {
     set_whole(false);
     return NO;
 }
-- (void)windowDidExitFullScreen:(NSNotification *)n {
-    if (whole_on) fit_screen();
-    else [self orderOut:nil];
-}
-- (void)windowDidEnterFullScreen:(NSNotification *)n { fit_screen(); }
-- (void)windowDidEndLiveResize:(NSNotification *)n { fit_screen(); }
+- (void)windowDidExitFullScreen:(NSNotification *)n { if (!whole_on) [self orderOut:nil]; }
 @end
 
 static NSWindow *new_whole(void) {
