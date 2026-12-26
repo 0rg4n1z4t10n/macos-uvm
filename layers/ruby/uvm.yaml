@@ -1,4 +1,4 @@
-# Ruby, a self-contained build. Gems with C parts need the cc layer too. First: layers/tools/fetch.sh ruby
+# Ruby, a self-contained build. Gems with C parts need the cc layer too. First: layers/tools/prepare.sh ruby
 from: recovery
 disk: 512MiB
 layer: { name: ruby, path: [ruby/bin] }

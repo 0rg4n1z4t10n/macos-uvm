@@ -1,4 +1,4 @@
-# MacPorts. In the VM run macports-setup once before the first port. First: layers/tools/fetch.sh macports, layers/macports/files.sh
+# MacPorts. In the VM run macports-setup once before the first port. First: layers/tools/prepare.sh macports
 from: recovery
 disk: 128MiB
 layer: { name: macports, path: [bin] }

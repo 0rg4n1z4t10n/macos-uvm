@@ -1,4 +1,4 @@
-# Python with uv. Python is the self-contained build that uv itself installs. First: layers/tools/fetch.sh python
+# Python with uv. Python is the self-contained build that uv itself installs. First: layers/tools/prepare.sh python
 from: recovery
 disk: 512MiB
 layer: { name: python, path: [bin, python/bin] }

@@ -9,7 +9,7 @@ mkdir "$work/stubs"
 for z in "$here"/files/*.zip; do
   n=$(basename "$z" .zip); mkdir "$work/$n"; unzip -q "$z" -d "$work/$n"
   echo "-- $n"
-  python3 -I "$here/../tools/stubs.py" "$how" "$list" --zig "$zig" "$work/stubs/$n" "$work/$n"
+  python3 -I "$here/../tools/stubs.py" "$how" "$list" --arch "${ARCH:-x86_64}" --zig "$zig" "$work/stubs/$n" "$work/$n"
   rm -rf "${work:?}/$n"
 done
 tar -C "$work" -cf "$here/files/stubs.tar" stubs

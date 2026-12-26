@@ -1,4 +1,4 @@
-# Rust with cargo, clippy and rustfmt. Linking a program needs a C compiler and Apple's SDK: the clt layer. First: layers/tools/fetch.sh rust
+# Rust with cargo, clippy and rustfmt. Linking a program needs the cc or clt layer. First: layers/tools/prepare.sh rust
 from: recovery
 disk: 1GiB
 layer: { name: rust, path: [bin] }

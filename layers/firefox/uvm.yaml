@@ -1,4 +1,4 @@
-# Firefox, so far without a window (--headless). First: layers/tools/fetch.sh firefox, layers/tools/app-files.sh firefox ZIG --have LIST
+# Firefox, so far without a window (--headless). First: layers/tools/prepare.sh firefox
 from: recovery
 services: [apps]
 disk: 1GiB

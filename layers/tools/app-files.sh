@@ -19,5 +19,5 @@ done
 app=$(find "$work/in" -maxdepth 3 -name '*.app' -prune | head -1)
 [ -n "$app" ] || { echo "$tool: no app in the download" >&2; exit 1; }
 mv "$app" "$work/out/$(basename "$app" | tr -d ' ')"
-python3 -I "$here/tools/stubs.py" "$how" "$list" --zig "$zig" "$work/out/stubs" "$work"/out/*.app
+python3 -I "$here/tools/stubs.py" "$how" "$list" --arch "${ARCH:-x86_64}" --zig "$zig" "$work/out/stubs" "$work"/out/*.app
 tar -C "$work/out" -cf "$files/app.tar" .

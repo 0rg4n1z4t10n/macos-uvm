@@ -1,4 +1,4 @@
-# Go. First: layers/tools/fetch.sh go
+# Go. First: layers/tools/prepare.sh go
 from: recovery
 disk: 512MiB
 layer: { name: go, path: [go/bin] }

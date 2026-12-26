@@ -1,4 +1,4 @@
-# fastlane with a Ruby of its own. First: layers/basics/build.sh layers/basics/files, layers/tools/fetch.sh fastlane
+# fastlane with a Ruby of its own. First: layers/basics/build.sh layers/basics/files, layers/tools/prepare.sh fastlane
 from: recovery
 disk: 1GiB
 layer: { name: fastlane, path: [bin] }

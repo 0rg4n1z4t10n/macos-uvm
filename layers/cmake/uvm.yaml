@@ -1,4 +1,4 @@
-# CMake and Ninja. Building C or C++ needs the clt layer too. First: layers/tools/fetch.sh cmake
+# CMake and Ninja. Building C or C++ needs the cc or clt layer too. First: layers/tools/prepare.sh cmake
 from: recovery
 disk: 512MiB
 layer: { name: cmake, path: [bin] }

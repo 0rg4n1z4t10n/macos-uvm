@@ -45,16 +45,7 @@ print(json.dumps(d))
 P
 }
 zig() { [ -x zig/ziglang/zig ] || { "$L/tools/fetch.sh" cc x86_64 && mkdir -p zig && unzip -qo "$L"/cc/files/ziglang-*.whl -d zig && chmod 755 zig/ziglang/zig; }; }
-download() {
-  [ "$1" = clt ] && { "$L/clt/copy.sh"; return; }
-  "$L/tools/fetch.sh" "$1" x86_64 || return
-  case $1 in
-    macports) "$L/macports/files.sh" ;;
-    java) zig && "$L/tools/layer-stubs.sh" java "$PWD/zig/ziglang/zig" --have "$L/base/24H241-libraries.txt" ;;
-    playwright) zig && "$L/playwright/stubs.sh" "$PWD/zig/ziglang/zig" --have "$L/base/24H241-libraries.txt" ;;
-    firefox|chrome|vscode|zed) zig && "$L/tools/app-files.sh" "$1" "$PWD/zig/ziglang/zig" --have "$L/base/24H241-libraries.txt" ;;
-  esac
-}
+download() { ZIG=$PWD/zig/ziglang/zig "$L/tools/prepare.sh" "$1" x86_64; }
 # start NAME LAYER...: a VM with those layers and an empty work disk; NEW is the list of those still to be made.
 start() {
   VM=$1; shift

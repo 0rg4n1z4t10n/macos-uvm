@@ -1,4 +1,4 @@
-# cocoapods with a Ruby of its own. First: layers/basics/build.sh layers/basics/files, layers/tools/fetch.sh cocoapods
+# cocoapods with a Ruby of its own. First: layers/basics/build.sh layers/basics/files, layers/tools/prepare.sh cocoapods
 from: recovery
 disk: 1GiB
 layer: { name: cocoapods, path: [bin] }

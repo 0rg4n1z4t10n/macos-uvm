@@ -1,2 +1,2 @@
 lock:
-analyze: chrome
+analyze: java playwright firefox vscode zed macports node cocoapods

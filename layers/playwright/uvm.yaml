@@ -1,4 +1,4 @@
-# Playwright with its three browsers, headless. Needs the node layer. First: layers/tools/fetch.sh playwright
+# Playwright with its three browsers, headless. Needs the node layer. First: layers/tools/prepare.sh playwright
 from: recovery
 services: [apps]
 disk: 1GiB

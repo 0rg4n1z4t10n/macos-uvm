@@ -15,22 +15,13 @@ if [ "$tool" = basics ]; then
 fi
 [ -f "$here/$tool/sources.txt" ] && for arch in x86_64 arm64; do
   grep -qE "^($arch|universal) " "$here/$tool/sources.txt" || { echo "== $tool $arch: the maker has no build"; continue; }
-  "$here/tools/fetch.sh" "$tool" "$arch" || continue
   layer=${RUNNER_TEMP:-/tmp}/layer/$tool-$arch
-  if [ "$tool" = playwright ] && [ "$arch" = x86_64 ]; then
-    pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang
-    "$here/playwright/stubs.sh" "${RUNNER_TEMP:-/tmp}/zig/ziglang/zig" --have "$here/base/24H241-libraries.txt"
-  fi
-  if [ "$tool" = java ]; then
-    [ -d "${RUNNER_TEMP:-/tmp}/zig" ] || pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang
-    ARCH=${arch/arm64/aarch64} "$here/tools/layer-stubs.sh" java "${RUNNER_TEMP:-/tmp}/zig/ziglang/zig" --have "$here/base/24H241-libraries.txt"
-  fi
-  [ "$tool" = macports ] && { command -v 7z > /dev/null || sudo apt-get install -qq p7zip-full > /dev/null; "$here/macports/files.sh"; }
-  case $tool in firefox|chrome|zed|vscode)
-    command -v 7z > /dev/null || sudo apt-get install -qq p7zip-full > /dev/null
-    [ -d "${RUNNER_TEMP:-/tmp}/zig" ] || pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang
-    "$here/tools/app-files.sh" "$tool" "${RUNNER_TEMP:-/tmp}/zig/ziglang/zig" --have "$here/base/24H241-libraries.txt" ;;
+  case $tool in
+    java|playwright|firefox|chrome|vscode|zed) [ -d "${RUNNER_TEMP:-/tmp}/zig" ] || pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang ;;&
+    macports|firefox|chrome|vscode|zed) command -v 7z > /dev/null || sudo apt-get install -qq p7zip-full > /dev/null ;;
+    cocoapods|fastlane) mkdir -p "$here/basics/files/x86_64/bin" ;;
   esac
+  ZIG=${RUNNER_TEMP:-/tmp}/zig/ziglang/zig "$here/tools/prepare.sh" "$tool" "$arch" || { echo "PREPARE FAILED: $tool $arch"; continue; }
   rm -rf "$layer"; mkdir -p "$layer"
   mv "$here/$tool/files" "$layer/files"
   # The recipe's own copy steps, but for the downloads. Scripts that run the tool itself only work in the VM.

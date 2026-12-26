@@ -1,4 +1,4 @@
-# Visual Studio Code, so far its command line and servers only. Microsoft's terms forbid passing its build on: never push this layer. First: layers/tools/fetch.sh vscode, layers/tools/app-files.sh vscode ZIG --have LIST
+# Visual Studio Code, so far its command line and servers only. Microsoft's terms forbid passing its build on: never push this layer. First: layers/tools/prepare.sh vscode
 from: recovery
 services: [keychain]
 disk: 2GiB

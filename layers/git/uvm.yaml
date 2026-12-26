@@ -1,4 +1,4 @@
-# git and Git LFS. First: layers/tools/fetch.sh git
+# git and Git LFS. First: layers/tools/prepare.sh git
 from: recovery
 disk: 256MiB
 layer: { name: git, path: [bin] }
