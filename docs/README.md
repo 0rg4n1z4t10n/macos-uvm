@@ -5,7 +5,7 @@
 - [design.md](design.md): architecture, components, paths, clone strategy, CI, and the decision log.
 - [boot-time.md](boot-time.md): cold boot in about 3 s: measured numbers, limits, and ranked options.
 - [apple-silicon-boot.md](apple-silicon-boot.md): the fastest routes on Apple silicon, ranked, with detail pages in
-  [apple-silicon/](apple-silicon/). Why each setting and change was chosen: [decisions.md](apple-silicon/decisions.md).
+  [apple-silicon/](apple-silicon/). Why each setting and change was chosen: [decisions.md](apple-silicon/decisions.md). What another macOS version needs: [loader.md](apple-silicon/loader.md).
   What stands between us and 1 s on a real Mac: [one-second.md](apple-silicon/one-second.md).
   First timings on a real Mac: [measured.md](apple-silicon/measured.md).
 - [fast-start.md](fast-start.md): the rejected saved-state approach, kept for save/restore facts, step cache and push costs.
