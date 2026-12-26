@@ -76,12 +76,14 @@ static id application(void) {
 /* An entry as {t: title, i: its action, d: disabled, k g m: its shortcut, s: its mark, a: shown with Option in place of the one before, c: its own entries}. */
 static NSArray *entries(id menu, int depth) {
     NSMutableArray *out = [NSMutableArray array];
+    NSUInteger n = 0;
     NSArray *names = @[@"AXTitle", @"AXEnabled", @"AXIdentifier", @"AXMenuItemCmdChar", @"AXMenuItemCmdGlyph", @"AXMenuItemCmdModifiers", @"AXMenuItemMarkChar", @"AXMenuItemPrimaryUIElement",
                        @"AXChildren"];
     for (id item in ax(menu, @"AXChildren")) {
         CFArrayRef got = NULL;
         NSMutableDictionary *d = [NSMutableDictionary dictionary];
         [out addObject:d];
+        if (!depth && !n++) continue; /* The Apple menu, which the Mac has itself. Reading it has the app ask about disks and more. */
         if (AXUIElementCopyMultipleAttributeValues((__bridge AXUIElementRef)item, (__bridge CFArrayRef)names, 0, &got)) continue;
         NSArray *v = CFBridgingRelease(got);
         id (^text)(int) = ^id(int i) { return [v[(NSUInteger)i] isKindOfClass:NSString.class] && [v[(NSUInteger)i] length] ? v[(NSUInteger)i] : nil; };
@@ -281,11 +283,13 @@ int main(int argc, char **argv) {
         if (argc == 3 && !strcmp(argv[1], "--picture")) return picture(argv[2]);
     }
     setvbuf(stdout, NULL, _IOFBF, 1 << 16);
-    /* The guest's display would go to sleep after some minutes without input, and with it all windows on the Mac. */
-    int (*hold)(CFStringRef, uint32_t, CFStringRef, uint32_t *) = dlsym(dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW), "IOPMAssertionCreateWithName");
-    uint32_t held = 0;
-    int bad = hold ? hold((__bridge CFStringRef)@"PreventUserIdleDisplaySleep", 255, (__bridge CFStringRef)@"uvm-window", &held) : -1;
-    if (bad) fprintf(stderr, "the display may go to sleep: %#x\n", bad);
+    /* The guest's display would go to sleep after some minutes without input, and with it all windows on the Mac. Not on the main thread, since powerd may be late. */
+    dispatch_async(dispatch_get_global_queue(0, 0), ^{
+        int (*hold)(CFStringRef, uint32_t, CFStringRef, uint32_t *) = dlsym(dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW), "IOPMAssertionCreateWithName");
+        uint32_t held = 0;
+        int refused = hold ? hold((__bridge CFStringRef)@"PreventUserIdleDisplaySleep", 255, (__bridge CFStringRef)@"uvm-window", &held) : -1;
+        if (refused) fprintf(stderr, "the display may go to sleep: %#x\n", refused);
+    });
     menus = dispatch_queue_create("uvm.menus", DISPATCH_QUEUE_SERIAL);
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
         char line[2048];
@@ -293,6 +297,7 @@ int main(int argc, char **argv) {
         exit(0);
     });
     NSString *last = @"", *told = nil;
+    fputs("it watches the guest's windows\n", stderr);
     for (;; usleep(16000)) {
         @autoreleasepool {
             NSString *now = listing();

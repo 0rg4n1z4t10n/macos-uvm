@@ -155,7 +155,7 @@ static vm_command window_steps[] = {
 };
 /* Where the window server waits, without the threads that have nothing to do. */
 #define SERVER_SAYS SHELL("grep -vE 'BackBoard|ApplePCIe|DisplayContainerID' /private/tmp/window-server | cut -c12-230 | head -70")
-#define SERVER_WAITS SHELL(BIN "uvm-where WindowServer 2>&1 | grep -vE 'wqthread|workq|sigsuspend|_pthread_start|thread_start' | cut -c1-110")
+#define SERVER_WAITS SHELL(BIN "uvm-where WindowServer uvm-window 2>&1 | grep -vE 'wqthread|workq|sigsuspend|_pthread_start|thread_start' | cut -c1-110")
 /* The same two at two moments of an app's start: where it waits, and what it said since the last time. */
 #define SERVER_LOG "/private/tmp/window-server"
 #define APP_WAITS SHELL(BIN "uvm-where .app/Contents/MacOS/ 2>&1 | cut -c1-110")
@@ -702,20 +702,19 @@ static void end_app(const char *why, bool details) {
     if (child > 0) kill(child, SIGQUIT);
 }
 
-static const struct { const char *name, *title, *json; bool key_store; } apps[] = {
+static const struct { const char *name, *title, *json; } apps[] = {
     {"terminal", "Terminal", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true")},
     {"disk-utility", "Disk Utility", SHELL(TO_FILE("( " OPEN("Disk*Utility") " )", "/private/tmp/s") "true")},
     {"startup-disk", "Startup Disk", SHELL(TO_FILE("( " OPEN("Startup*Disk") " )", "/private/tmp/s") "true")},
     {"repair-assistant", "RepairAssistant", SHELL(TO_FILE("( " OPEN("RepairAssistant") " )", "/private/tmp/s") "true")},
-    {"calculator", "Calculator", SHELL(TO_FILE("( " OPEN("Calculator") " )", "/private/tmp/s") "true"), true},
-    {"web-browser", "Web Browser", SHELL(TO_FILE("( " OPEN("Web*") " )", "/private/tmp/s") "true"), true},
-    {"safari", "Safari", SHELL(TO_FILE("( " SAFARI " )", "/private/tmp/s") "true"), true},
+    {"calculator", "Calculator", SHELL(TO_FILE("( " OPEN("Calculator") " )", "/private/tmp/s") "true")},
+    {"web-browser", "Web Browser", SHELL(TO_FILE("( " OPEN("Web*") " )", "/private/tmp/s") "true")},
+    {"safari", "Safari", SHELL(TO_FILE("( " SAFARI " )", "/private/tmp/s") "true")},
 };
 
 static int open_app(const char *name) {
     const char *start = NULL, *title = NULL;
-    bool key_store = false;
-    for (int i = 0; i < COUNT(apps); i++) if (!strcmp(apps[i].name, name)) start = apps[i].json, title = apps[i].title, key_store = apps[i].key_store;
+    for (int i = 0; i < COUNT(apps); i++) if (!strcmp(apps[i].name, name)) start = apps[i].json, title = apps[i].title;
     if (!start) return usage();
     /* Calculator needs libraries that recovery lacks and Safari's disks bring. */
     bool full = !strcmp(name, "safari") || !strcmp(name, "calculator");
@@ -739,7 +738,6 @@ static int open_app(const char *name) {
     [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=4" : @"uvm.layers=1",
                                     @"WINDOWS": @BIN "uvm-window", @"UVM_HELPERS": [beside(@"uvm-start") stringByDeletingLastPathComponent], @"PICTURE": in_cache(@"screen.png")}];
     env[@"UVM_GFX"] = @CARD;
-    if (key_store && !env[@"STORAGE_WAIT"] && ![env[@"UVM_VMM_SECURE"] isEqual:@"1"]) env[@"STORAGE_WAIT"] = @"off";
     vm.environment = env;
     if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
     child = vm.processIdentifier;
@@ -792,7 +790,7 @@ static const struct { const char *name, *card, *args; } remote_starts[] = {
     {"level-2", "frames=1,deviceFeatureLevel=2", ""},
     {"key-storage", CARD, " +key-storage"},
     {"no-restore", CARD, " +no-restore"},
-    {"key-store", CARD, " +no-storage"},
+    {"full", CARD, ""},
 };
 
 static int remote_session(NSString *key) {
@@ -816,13 +814,17 @@ static int remote_session(NSString *key) {
         if (!new_folder(dir)) break;
         snprintf(app_socket, sizeof app_socket, "%s/vsock", dir);
         mkdir(app_socket, 0700);
+        /* The disks of Safari and Calculator, if they were made before. */
+        bool full = !strcmp(remote_starts[start].name, "full") && !access(in_cache(@"safari.img").fileSystemRepresentation, R_OK);
+        NSString *disks = [layer_path(1) stringByAppendingString:@":ro"];
+        for (NSString *d in full ? @[@"libraries.img", @"system.img", @"safari.img"] : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
         int ready = ask_listen(app_socket, 7071);
         NSTask *vm = [NSTask new];
         vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
         vm.arguments = @[base_image(), @(dir)];
         NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-        [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"SECONDS": @"7200", @"DISKS": [layer_path(1) stringByAppendingString:@":ro"], @"UVM_GFX": @(remote_starts[start].card),
-                                        @"MORE_BOOT_ARGS": [@"uvm.layers=1" stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
+        [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"SECONDS": @"7200", @"DISKS": disks, @"UVM_GFX": @(remote_starts[start].card),
+                                        @"MORE_BOOT_ARGS": [full ? @"uvm.layers=4" : @"uvm.layers=1" stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
         [env removeObjectForKey:@"NET"];
         vm.environment = env;
         printf("the VM starts, \"%s\", without a network\n", remote_starts[start].name);

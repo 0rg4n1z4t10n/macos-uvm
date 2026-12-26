@@ -107,7 +107,11 @@ static void take_menus(NSString *line) {
     fill_menu(NSApp.mainMenu, d[@"bar"], @"");
 }
 
+@class GuestView;
+static void present(GuestView *v);
+
 @interface GuestView : NSView
+@property bool presented;
 @property CGRect guest; /* in points of the guest's screen, from its top left corner */
 @property double opened, pictured; /* when it opened, when it last had a picture that isn't black */
 @property (nonatomic, strong) NSData *fronts; /* the boxes of the windows in front of it that cover a part, in the guest's points */
@@ -216,8 +220,10 @@ static bool black(CGRect r) {
     /* The guest's window server may draw a window black for a moment, such as while it closes. */
     double now = CFAbsoluteTimeGetCurrent();
     if (!black(_guest)) {
-        if (!_pictured) printf("a window's first picture came %.1f s after it opened\n", now - _opened);
+        bool first = !_pictured;
+        if (first) printf("a window's first picture came %.1f s after it opened\n", now - _opened);
         _pictured = now;
+        if (first) dispatch_async(dispatch_get_main_queue(), ^{ present(self); });
     }
     else if (_pictured && now - _pictured < 3) return;
     IOSurfaceRef alone = [self alone];
@@ -319,8 +325,32 @@ static void tell_dock(void) {
     say([NSString stringWithFormat:@"dock %.0f %.0f %.0f %.0f %d\n", r.origin.x, r.origin.y, r.size.width, r.size.height, left > 5 ? 3 : right > 5 ? 4 : 2]);
 }
 
-static void take_list(NSArray<NSString *> *lines, CGSize size) {
+/* Puts the windows into the guest's order. A click goes to whatever the guest has at that place, so both sides need the same one. */
+static void arrange(void) {
+    NSWindow *above = nil;
+    for (NSNumber *id in order) {
+        NSWindow *w = windows[id];
+        if (!((GuestView *)w.contentView).presented) continue;
+        if (above) [w orderWindow:NSWindowBelow relativeTo:above.windowNumber];
+        else if (NSApp.isActive) [w makeKeyAndOrderFront:nil];
+        above = w;
+    }
+}
+
+/* A new window comes up with its first picture, so that nobody sees it black. */
+static void present(GuestView *v) {
     static bool any;
+    NSWindow *w = v.window;
+    if (v.presented || !w || ![windows.allValues containsObject:w]) return;
+    v.presented = true;
+    if (!any) any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES];
+    [w orderFrontRegardless];
+    if (w.level != NSNormalWindowLevel) return;
+    [w makeKeyWindow];
+    arrange();
+}
+
+static void take_list(NSArray<NSString *> *lines, CGSize size) {
     NSMutableArray<NSNumber *> *normal = [NSMutableArray array]; /* front to back */
     points = size;
     NSMutableSet *left = [NSMutableSet setWithArray:windows.allKeys];
@@ -334,9 +364,8 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
         if (!layer) [normal insertObject:@(id) atIndex:0];
         if (!win) {
             win = windows[@(id)] = new_window(r, layer);
-            if (!any) any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES];
-            [win orderFrontRegardless];
-            if (!layer) [win makeKeyWindow];
+            GuestView *new = (GuestView *)win.contentView;
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, layer ? NSEC_PER_SEC / 2 : 5 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ present(new); });
             printf("window %d of the guest, layer %d, %.0f x %.0f at %.0f %.0f\n", id, layer, w, h, x, y);
         }
         if (!NSEqualRects(win.frame, here(r))) {
@@ -366,11 +395,9 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
         [windows[id] close];
         [windows removeObjectForKey:id];
     }
-    /* A click goes to whatever the guest has at that place, so both sides need the same order. */
     if ([normal isEqual:order]) return;
     order = normal;
-    if (normal.count && NSApp.isActive) [windows[normal[0]] makeKeyAndOrderFront:nil];
-    for (NSUInteger i = 1; i < normal.count; i++) [windows[normal[i]] orderWindow:NSWindowBelow relativeTo:windows[normal[i - 1]].windowNumber];
+    arrange();
 }
 
 /* "icon NAME DATA": the program's name and its .icns file, from its own folder in the guest. */

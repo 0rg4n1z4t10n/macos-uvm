@@ -21,3 +21,5 @@
   The helper now holds the display awake, the way a video player does.
 - **A trap in the test rig:** an app needs minutes for its first window under emulation, against a second or two on a Mac. Terminal took 8 of them, and four tries
   were lost to checks that asked too early.
+- **Another trap, which looked like a crash:** three times an app was gone some minutes after its start, without a word. It hadn't crashed. The rig gives each command 180 seconds, and our agent
+  ends everything that an overdue command started, the app included. Apps are now started by a command of their own that returns at once.

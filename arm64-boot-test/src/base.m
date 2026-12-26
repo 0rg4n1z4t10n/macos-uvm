@@ -48,7 +48,7 @@ static NSString *write_file(NSString *name, NSData *data) {
 static NSString *kept_jobs = @"^com\\.apple\\.(MobileFileIntegrity|trustd|trustd\\.agent|cfprefsd\\..*|notifyd|distnoted\\..*|coreservicesd|lsd|"
                              "coreservices\\.launchservicesd|syslogd|WindowServer|hidd|fontd\\..*|FontWorker|pboard|runningboardd|tccd|tccd\\.system|secinitd|"
                              "containermanagerd|containermanagerd\\.system|displaypolicyd|diskarbitrationd|storagekitd|startupdiskhelper|securityd|securityd\\.system|secd|iconservices\\..*|cvmsServ|audio\\..*|"
-                             "powerd|UserEventAgent-System|systemstatusd|configd|sandboxd|security\\.authhost|bsd\\.dirhelper|xpc\\.smd|pluginkit\\.pkd)$";
+                             "powerd|UserEventAgent-System|systemstatusd|configd|sandboxd|security\\.authhost|bsd\\.dirhelper|mDNSResponder.*|xpc\\.smd|pluginkit\\.pkd)$";
 
 static NSDictionary *our_job(NSString *name, NSArray *args) {
     NSString *label = [@"com.github.uvm." stringByAppendingString:name];
@@ -65,6 +65,7 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
                                                                          options:NSPropertyListMutableContainers format:NULL error:nil];
     NSRegularExpression *keep = [NSRegularExpression regularExpressionWithPattern:kept_jobs options:0 error:nil];
     NSMutableString *facts = [NSMutableString string];
+    NSMutableSet *kept = [NSMutableSet set];
     for (NSString *section in all) {
         NSMutableDictionary *jobs = all[section];
         if (![jobs isKindOfClass:NSDictionary.class]) continue;
@@ -84,18 +85,31 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
                 /* launchd reads this job from its own file and not from the list. */
                 [spec appendFormat:@"file\t%@\t%@\t644\n", write_file(@"window-server.plist", [NSPropertyListSerialization dataWithPropertyList:j format:NSPropertyListXMLFormat_v1_0 options:0 error:nil]), path];
             }
-            if (!drop) continue;
+            if (!drop) {
+                [kept addObject:j[@"Program"] ?: [j[@"ProgramArguments"] firstObject] ?: @""];
+                continue;
+            }
             [spec appendFormat:@"drop\t%@\n", path];
             [jobs removeObjectForKey:path];
         }
     }
     NSDictionary *ours = @{@"agent": @[@"agent", @"--ready", @"7071", @"--take-over", @"/private/var/run/uvm-agent.sock", @"--layer-services"],
-                           @"net": @[@"follow", @"net"], @"dns": @[@"follow", @"dns"]};
+                           @"net": @[@"follow", @"net", @"en0"]};
     /* Recovery has the program but no job for it. It brings a program the wishes of the Dock and of others, such as "open a window" and "quit". */
     NSDictionary *events = @{@"Label": @"com.apple.coreservices.appleevents", @"MachServices": @{@"com.apple.coreservices.appleevents": @YES},
                              @"ProgramArguments": @[@"/System/Library/CoreServices/appleeventsd", @"--server"]};
-    for (NSString *n in @[@"agent", @"dns", @"net", @"events"]) {
-        NSDictionary *j = ours[n] ? our_job(n, ours[n]) : events;
+    /* Apple's own name service, since programs with Network.framework (WebKit) ask it by XPC, which our small one doesn't speak. It takes the servers from configd, which
+     * doesn't know the card that our program has set up, so a script tells it. Apple's jobs for the two are taken where the image has them. */
+    NSDictionary *names = @{@"Label": @"com.apple.mDNSResponder.reloaded", @"ProgramArguments": @[@"/usr/sbin/mDNSResponder"], @"KeepAlive": @YES,
+                            @"UserName": @"_mdnsresponder", @"GroupName": @"_mdnsresponder",
+                            @"MachServices": @{@"com.apple.mDNSResponder": @YES, @"com.apple.dnssd.service": @YES, @"com.apple.mDNSResponder.control": @YES,
+                                               @"com.apple.mDNSResponder.dnsproxy": @YES, @"com.apple.mDNSResponder.log_utility": @YES, @"com.apple.mrcs": @YES},
+                            @"Sockets": @{@"Listeners": @{@"SockFamily": @"Unix", @"SockPathName": @"/var/run/mDNSResponder", @"SockPathMode": @0666}}};
+    NSDictionary *names_helper = @{@"Label": @"com.apple.mDNSResponderHelper.reloaded", @"ProgramArguments": @[@"/usr/sbin/mDNSResponderHelper"],
+                                   @"MachServices": @{@"com.apple.mDNSResponderHelper": @YES}};
+    NSDictionary *tell = @{@"Label": @"com.github.uvm.tell-network", @"ProgramArguments": @[@"/bin/sh", @"/usr/local/uvm/tell-network.sh"], @"RunAtLoad": @YES};
+    for (NSDictionary *j in @[our_job(@"agent", ours[@"agent"]), our_job(@"net", ours[@"net"]), events, names, names_helper, tell]) {
+        if ([kept containsObject:j[@"ProgramArguments"][0]]) continue;
         NSString *to = [NSString stringWithFormat:@"%@/%@.plist", daemons, j[@"Label"]];
         all[@"LaunchDaemons"][to] = j;
         NSString *file = write_file([j[@"Label"] stringByAppendingString:@".plist"], [NSPropertyListSerialization dataWithPropertyList:j format:NSPropertyListXMLFormat_v1_0 options:0 error:nil]);
@@ -104,6 +118,15 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
     if (all) [spec appendFormat:@"file\t%@\t%@\t644\n", write_file(@"launchd.plist", [NSPropertyListSerialization dataWithPropertyList:all format:NSPropertyListBinaryFormat_v1_0 options:0 error:nil]), list];
     write_file(@"base-jobs.txt", [facts dataUsingEncoding:NSUTF8StringEncoding]);
 
+    NSString *network = @"i=0\nuntil grep -qs ^nameserver /private/var/run/resolv.conf || [ $i = 60 ]; do sleep 0.5; i=$((i + 1)); done\n"
+                         "set -- $(ifconfig en0 | awk '/inet /{print $2, $4}')\n[ -n \"$2\" ] || exit 0\n"
+                         "{\necho d.init\necho \"d.add Addresses * $1\"\n"
+                         "echo \"d.add SubnetMasks * $(($2 >> 24 & 255)).$(($2 >> 16 & 255)).$(($2 >> 8 & 255)).$(($2 & 255))\"\n"
+                         "echo d.add InterfaceName en0\necho \"d.add Router $(route -n get default | awk '/gateway/{print $2}')\"\n"
+                         "echo set State:/Network/Service/uvm/IPv4\necho d.init\n"
+                         "echo \"d.add ServerAddresses * $(awk '/^nameserver/{printf \"%s \", $2}' /private/var/run/resolv.conf)\"\n"
+                         "echo set State:/Network/Service/uvm/DNS\n} | scutil\n";
+    [spec appendFormat:@"file\t%@\t/usr/local/uvm/tell-network.sh\t755\n", write_file(@"tell-network.sh", [network dataUsingEncoding:NSUTF8StringEncoding])];
     NSString *template = @"/System/Library/Templates/Data";
     NSMutableData *folders = [NSMutableData data];
     NSDirectoryEnumerator *e = [NSFileManager.defaultManager enumeratorAtPath:[root stringByAppendingString:template]];
@@ -113,6 +136,8 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
     NSString *data = @"#!/bin/sh\ncd /System/Volumes/Data && xargs -0 mkdir -p < /usr/local/uvm/folders\n"
                       "mkdir -p private/var/root/Library/Keychains private/var/root/Library/Containers private/var/root/Library/Preferences private/var/db/mds\n"
                       "chmod 1777 private/var/db/mds private/tmp\n: > private/tmp/window-server\nchmod 666 private/tmp/window-server\n"
+                      /* Until then the root is mounted from "root_device", which Disk Utility can't match with a disk. */
+                      "/sbin/mount -ur /\n"
                       "exit 0\n";
     [spec appendFormat:@"file\t%@\t/usr/libexec/rc.temporaryDataVolume.sh\t755\n", write_file(@"datavolume.sh", [data dataUsingEncoding:NSUTF8StringEncoding])];
     [spec appendFormat:@"file\t%@\t%@/private/etc/rc.cdrom.sh\t555\n", write_file(@"rc.cdrom.sh", [@"#!/bin/sh\nexit 0\n" dataUsingEncoding:NSUTF8StringEncoding]), template];
@@ -196,7 +221,7 @@ int trust_folder(NSString *at, NSString *disk) {
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     /* A higher number whenever this file writes something else to the disk. */
-    NSMutableString *recipe = [[@"14 " stringByAppendingString:kept_jobs] mutableCopy];
+    NSMutableString *recipe = [[@"15 " stringByAppendingString:kept_jobs] mutableCopy];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-remote", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;
