@@ -328,8 +328,8 @@ static void key_call(cpu_t *c) {
     if (f == 0xc1000001) set_reg(c, 3, mix(keys[0]) | 1);
     if (f == 0xc1000003) set_b_keys(c, reg(c, 1));
     if (f < 0xc1000000 || f > 0xc1000006 || f == 0xc1000002 || f == 0xc1000006) {
-        NOTE("note unknown key call %#llx from %#llx\n", f, pc_of(c));
-        stop("unknown key call");
+        static int told;
+        if (told++ < 8) NOTE("note unknown key call %#llx from %#llx\n", f, pc_of(c));
     }
     set_reg(c, 0, 0);
 }

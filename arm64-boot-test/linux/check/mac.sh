@@ -1,8 +1,9 @@
 #!/bin/bash
 # mac.sh DMG OUT: checks on a Mac what linux/ made: our declarations against Apple's, and the disk image, signatures and window of DMG. Pictures and notes go to OUT.
 set -uo pipefail
+dmg=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 cd "$(dirname "$0")/../.." || exit 1
-dmg=$1 out=$2 bad=0 t=$(mktemp -d); mkdir -p "$out"
+out=$2 bad=0 t=$(mktemp -d); mkdir -p "$out"
 say() { echo "$*" | tee -a "$out/result.txt"; }
 no() { bad=1; say "WRONG: $*"; }
 
@@ -18,7 +19,7 @@ for f in src/*.m src/vmm.c src/probe.c src/aes.c gfx/gfx.m window/*.m window/whe
   clang "${flags[@]}" -o "$t/apple.o" && clang "${flags[@]}" -isystem linux/include -o "$t/ours.o" 2> "$t/log" || { grep error: "$t/log" | head -5; no "$f doesn't compile with our declarations on a Mac"; continue; }
   code "$t/apple.o" > "$t/apple.s"; code "$t/ours.o" > "$t/ours.s"
   if cmp -s "$t/apple.s" "$t/ours.s"; then say "$f: the same code"
-  else no "$f: $(diff "$t/apple.s" "$t/ours.s" | grep -c '^[<>]') lines of code differ"; diff "$t/apple.s" "$t/ours.s" | head -300 > "$out/$(basename "$f").diff"; fi
+  else no "$f: $(diff "$t/apple.s" "$t/ours.s" | grep -c '^[<>]') lines of code differ"; diff "$t/apple.s" "$t/ours.s" | head -300 > "$out/$(basename "$f").diff"; head -40 "$out/$(basename "$f").diff"; fi
 done
 
 hdiutil verify "$dmg" > "$t/log" 2>&1 || no "hdiutil verify: $(tail -3 "$t/log")"
@@ -49,7 +50,8 @@ done
 "$app/Contents/MacOS/BootTest" --picture "$out/window.png" > "$out/window.txt" 2>&1 & pid=$!; for _ in $(seq 20); do kill -0 $pid 2> /dev/null || break; sleep 1; done; kill $pid 2> /dev/null
 [ -s "$out/window.png" ] && say "the window opens" || no "the window: $(head -5 "$out/window.txt")"
 clang -fobjc-arc -w -o "$t/host" test/test_host.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface && "$t/host" > "$out/host.txt" 2>&1
-code=$?; say "the host's side of windows: $(grep -c '^right' "$out/host.txt") right, $(grep -c '^WRONG' "$out/host.txt") wrong, ended with $code"; grep -A3 '^WRONG' "$out/host.txt"
+code=$?; say "the host's side of windows: $(grep -c '^right' "$out/host.txt") right, $(grep -c '^WRONG' "$out/host.txt") wrong, ended with $code"; grep -A3 '^WRONG' "$out/host.txt"; tail -5 "$out/host.txt"
+df -h / | tail -1
 hdiutil detach -quiet "$at" 2> /dev/null
 [ $bad = 0 ] && say "all right" || say "not all right"
 exit $bad
