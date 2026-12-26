@@ -53,9 +53,11 @@ def main():
             while there and all(os.path.exists(f"/proc/{pid}") for pid in there):
                 time.sleep(0.0005)
         environment = dict(os.environ, UVM_VMM_COMMPAGE="1" if changed else "0", UVM_VMM_COMMPAGE_TEST="0")
-        r = subprocess.run([str(HERE / "starts.py"), "-v", "-c", str(o.cpus), "-m", "2048", "-t", "60", "-r", o.init, "-o",
+        r = subprocess.run([str(HERE / "starts.py"), "-v", "-c", str(o.cpus), "-m", "2048", "-t", "60", "-e", "2", "-r", o.init, "-o",
                             str(o.folder), o.kernel], env=environment, stdout=subprocess.PIPE, text=True, check=False)
         count[name] += 1
+        if turn < 4:
+            print(f"{name}: " + "; ".join(re.findall(r"kcboot: .*commpage.*", r.stdout)), flush=True)
         if r.returncode:
             bad[name] += 1
             (o.folder / f"bad-{turn}.txt").write_text(f"{name}\n{r.stdout}")
