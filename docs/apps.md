@@ -14,7 +14,7 @@ The table's State says how far each one is:
 
 | Tool | Version | Added to the base | Size on disk, Intel / ARM | Needs macOS | State | What fails or is open |
 |---|---|---|---|---|---|---|
-| Node.js, npm | 26.15.1 | nothing but the tool, from the release on whose agent gives commands a security session; on 0.0.12 and older the layer keeps programs from setting their title, which npm does first and which ends node there | 236 / 233 MB | 13.5 | **in the VM, 9 of 9** | npm packages with C++ parts need the `cc` layer and `python` |
+| Node.js, npm | 26.15.1 | nothing but the tool with uvm 0.0.13 or newer, whose agent gives commands a security session; with older ones the layer keeps programs from setting their title, which npm does first and which ends node there | 236 / 233 MB | 13.5 | **in the VM, 9 of 9** | npm packages with C++ parts need the `cc` layer and `python` |
 | Python, uv | 3.14.11, 0.14.0 | nothing but the tool (standalone build) | 115 / 98 MB | 10.15 / 11 | **in the VM, 14 of 14** | uv asks Apple's certificate service (`trustd`), which isn't there, so the layer's `SSL_CERT_FILE` points it to the certificates that curl uses. `curses.panel` (`libpanel` missing); tkinter needs windows; `uvm push` refuses `ctypes/macholib/dyld.py` because of its name |
 | Go | 1.27.5 | two settings (`SSL_CERT_FILE`, `GODEBUG`), so that it checks servers itself; `cc` for cgo | 265 / 255 MB | 13 | **in the VM, 9 of 9** with `cc` | programs built with a Go older than 1.27 ask Apple's `trustd` about servers; they need the certificate services as a layer, which works (session 3) |
 | Rust, Cargo | 1.101.0 | `cc` as its linker | 530 / 454 MB | 13.1 to 14 | **in the VM, 9 of 9** with `cc` | without `cc`: `cargo check` and Clippy only |
@@ -68,8 +68,8 @@ What browsers need besides, found in sessions 4 and 5:
 
 | What | Who needs it | Where it comes from |
 |---|---|---|
-| `kern.osproductversion`, the version number that only process 1 may set | Chromium, Chrome | our process 1, no cost worth measuring |
-| a security session | Firefox, WebKit, Node | our agent, one system call |
+| `kern.osproductversion`, the version number that only process 1 may set | Chromium, Chrome | our process 1 from 0.0.13 on, no cost worth measuring |
+| a security session | Firefox, WebKit, Node | our agent from 0.0.13 on, one system call |
 | Apple's `launchd` and the services `apps`: `launchservicesd`, `coreservicesd`, `lsd`, `distnoted`, `notifyd`, `cfprefsd`, `trustd`, `securityd`, `dirhelper` | all of them | a layer that each Mac makes from its own recovery image (`services: [apps]`) |
 
 | Browser | On disk, Intel | Without `apps` | With `apps` |
