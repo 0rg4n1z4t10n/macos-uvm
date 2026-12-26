@@ -34,7 +34,7 @@ class Vm:
         for d in ("a", "b"):
             with open(self.out / f"disk-{d}", "wb") as f:
                 f.truncate(1 << 20)
-        return [self.vmm, "-A", "-c", str(cpus or self.cpus), "-m", f"{self.memory}M", "-s", "0:0,hostbridge", "-s", "31,lpc", "-l", "com1,stdio",
+        return [self.vmm, "-A", "-c", str(cpus or self.cpus), "-m", f"{self.memory}M", "-U", "5a6b7c8d-0123-4567-89ab-cdef01234567", "-s", "0:0,hostbridge", "-s", "31,lpc", "-l", "com1,stdio",
                 "-s", f"4,ahci-hd,{self.out}/disk-a", "-s", "5,virtio-rnd", "-s", f"6,virtio-blk,{self.out}/disk-b",
                 "-f", f"multiboot,{self.out}/build/testkernel,,kvm {words}"]
 
@@ -181,6 +181,8 @@ def starts(args, out):
             (out / f"start-{i}.txt").write_text(text)
             if failed <= 3:
                 print(f"start {i}: status {status}\n{text[-1200:]}")
+            if failed == 5:
+                break
         pid = next((p for p, key in keepers().items() if key.startswith("starts|")), None)
         seen.append((pid, numbers(pid) if pid else {}))
         if i in (0, 1, 9) or i % 25 == 24:
@@ -218,10 +220,11 @@ def who(args, out):
     long = one.start("quiet only=nothing stay")
     time.sleep(1.5)
     began = time.time()
-    text, status = one.run(quick)
-    check(status == 0 and time.time() - began < 20 and long.poll() is None, "a second guest at the same time runs on its own")
-    long.send_signal(signal.SIGTERM)
-    time.sleep(0.5)
+    (out / "second").mkdir(exist_ok=True)
+    (out / "second/build").symlink_to(out / "build")
+    text, status = Vm(args, out / "second", "who", RUNNER_TRACKING_ID="job-1", GITHUB_RUN_ID="7").run(quick)
+    check(status == 0 and time.time() - began < 20 and long.poll() is None,
+          f"a second guest at the same time runs on its own: status {status} after {time.time() - began:.1f} s, the first {long.poll()}" + ("" if status == 0 else "\n" + text[-600:]))
     long.send_signal(signal.SIGQUIT)
     try:
         status = long.wait(20)

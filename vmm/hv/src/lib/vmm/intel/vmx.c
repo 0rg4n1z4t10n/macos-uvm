@@ -37,6 +37,9 @@
 #include <errno.h>
 #include <unistd.h>
 #include <assert.h>
+#ifdef UVM_KEPT
+#include "../../../../keep/keep.h"
+#endif
 #include <Hypervisor/hv.h>
 #include <Hypervisor/hv_vmx.h>
 #include <xhyve/support/misc.h>
@@ -475,10 +478,122 @@ vmx_cleanup(void)
 	return (0);
 }
 
+#ifdef UVM_KEPT
+/*
+ * What a new processor starts with, as Apple's hypervisor made it. vmx_vcpu_init() and vmm.c set the rest. For the next guest
+ * on the same processor all of it is written back.
+ */
+static const uint32_t first_fields[] = {
+	VMCS_GUEST_ES_SELECTOR, VMCS_GUEST_CS_SELECTOR, VMCS_GUEST_SS_SELECTOR, VMCS_GUEST_DS_SELECTOR, VMCS_GUEST_FS_SELECTOR,
+	VMCS_GUEST_GS_SELECTOR, VMCS_GUEST_LDTR_SELECTOR, VMCS_GUEST_TR_SELECTOR,
+	VMCS_GUEST_ES_BASE, VMCS_GUEST_CS_BASE, VMCS_GUEST_SS_BASE, VMCS_GUEST_DS_BASE, VMCS_GUEST_FS_BASE,
+	VMCS_GUEST_GS_BASE, VMCS_GUEST_LDTR_BASE, VMCS_GUEST_TR_BASE, VMCS_GUEST_GDTR_BASE, VMCS_GUEST_IDTR_BASE,
+	VMCS_GUEST_ES_LIMIT, VMCS_GUEST_CS_LIMIT, VMCS_GUEST_SS_LIMIT, VMCS_GUEST_DS_LIMIT, VMCS_GUEST_FS_LIMIT,
+	VMCS_GUEST_GS_LIMIT, VMCS_GUEST_LDTR_LIMIT, VMCS_GUEST_TR_LIMIT, VMCS_GUEST_GDTR_LIMIT, VMCS_GUEST_IDTR_LIMIT,
+	VMCS_GUEST_ES_ACCESS_RIGHTS, VMCS_GUEST_CS_ACCESS_RIGHTS, VMCS_GUEST_SS_ACCESS_RIGHTS, VMCS_GUEST_DS_ACCESS_RIGHTS,
+	VMCS_GUEST_FS_ACCESS_RIGHTS, VMCS_GUEST_GS_ACCESS_RIGHTS, VMCS_GUEST_LDTR_ACCESS_RIGHTS, VMCS_GUEST_TR_ACCESS_RIGHTS,
+	VMCS_GUEST_CR0, VMCS_GUEST_CR3, VMCS_GUEST_CR4, VMCS_GUEST_DR7, VMCS_GUEST_RSP, VMCS_GUEST_RIP, VMCS_GUEST_RFLAGS,
+	VMCS_GUEST_PENDING_DBG_EXCEPTIONS, VMCS_GUEST_IA32_SYSENTER_CS, VMCS_GUEST_IA32_SYSENTER_ESP, VMCS_GUEST_IA32_SYSENTER_EIP,
+	VMCS_GUEST_INTERRUPTIBILITY, VMCS_GUEST_ACTIVITY, VMCS_GUEST_SMBASE, VMCS_LINK_POINTER, VMCS_GUEST_IA32_DEBUGCTL,
+	VMCS_GUEST_IA32_PAT, VMCS_GUEST_IA32_EFER, VMCS_GUEST_IA32_PERF_GLOBAL_CTRL, VMCS_GUEST_PDPTE0, VMCS_GUEST_PDPTE1,
+	VMCS_GUEST_PDPTE2, VMCS_GUEST_PDPTE3, VMCS_PREEMPTION_TIMER_VALUE,
+	VMCS_PIN_BASED_CTLS, VMCS_PRI_PROC_BASED_CTLS, VMCS_SEC_PROC_BASED_CTLS, VMCS_EXIT_CTLS, VMCS_ENTRY_CTLS, VMCS_EXCEPTION_BITMAP,
+	VMCS_PF_ERROR_MASK, VMCS_PF_ERROR_MATCH, VMCS_CR3_TARGET_COUNT, VMCS_ENTRY_INTR_INFO, VMCS_ENTRY_EXCEPTION_ERROR,
+	VMCS_ENTRY_INST_LENGTH, VMCS_TPR_THRESHOLD, VMCS_PLE_GAP, VMCS_PLE_WINDOW, VMCS_TSC_OFFSET,
+	VMCS_CR0_MASK, VMCS_CR4_MASK, VMCS_CR0_SHADOW, VMCS_CR4_SHADOW,
+};
+static const uint32_t first_msrs[] = {
+	MSR_LSTAR, MSR_CSTAR, MSR_STAR, MSR_SF_MASK, MSR_KGSBASE, MSR_GSBASE, MSR_FSBASE, MSR_SYSENTER_CS_MSR, MSR_SYSENTER_ESP_MSR,
+	MSR_SYSENTER_EIP_MSR, MSR_IA32_TSC_AUX,
+};
+#define FIRST_REGS ((int)HV_X86_REGISTERS_MAX)
+
+struct first {
+	uint64_t field[nitems(first_fields)], reg[FIRST_REGS], msr[nitems(first_msrs)];
+	bool has_field[nitems(first_fields)], has_reg[FIRST_REGS], has_msr[nitems(first_msrs)];
+	bool has_fp;
+	uint8_t fp[4096] __attribute__((aligned(64)));
+};
+
+/* The registers and fields of a processor as they are; false where one can't be read. */
+static void
+read_first(hv_vcpuid_t cpu, struct first *f)
+{
+	for (size_t i = 0; i < nitems(first_fields); i++)
+		f->has_field[i] = hv_vmx_vcpu_read_vmcs(cpu, first_fields[i], &f->field[i]) == HV_SUCCESS;
+	for (int i = 0; i < FIRST_REGS; i++)
+		f->has_reg[i] = hv_vcpu_read_register(cpu, (hv_x86_reg_t)i, &f->reg[i]) == HV_SUCCESS;
+	for (size_t i = 0; i < nitems(first_msrs); i++)
+		f->has_msr[i] = hv_vcpu_read_msr(cpu, first_msrs[i], &f->msr[i]) == HV_SUCCESS;
+	f->has_fp = hv_vcpu_read_fpstate(cpu, f->fp, sizeof(f->fp)) == HV_SUCCESS;
+}
+
+static void
+remember_first(hv_vcpuid_t cpu)
+{
+	struct first *f = uvm_keep->real.mmap(NULL, sizeof(*f), PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+
+	if (f == MAP_FAILED)
+		xhyve_abort("no memory for the state of a new processor\n");
+	read_first(cpu, f);
+	uvm_keep->cpu[cpu] = f;
+}
+
+/* Whether everything is as on the new processor; what isn't goes to stderr. */
+static bool
+is_first(hv_vcpuid_t cpu, const struct first *f)
+{
+	static struct first now[VM_MAXCPU];
+	struct first *n = &now[cpu];
+	int wrong = 0;
+
+	read_first(cpu, n);
+	for (size_t i = 0; i < nitems(first_fields); i++)
+		if (f->has_field[i] && n->field[i] != f->field[i] && ++wrong)
+			fprintf(stderr, "uvm-vmm: processor %u: VMCS field %#x is %#llx, not %#llx\n", cpu, first_fields[i], n->field[i], f->field[i]);
+	for (int i = 0; i < FIRST_REGS; i++)
+		if (f->has_reg[i] && n->reg[i] != f->reg[i] && ++wrong)
+			fprintf(stderr, "uvm-vmm: processor %u: register %d is %#llx, not %#llx\n", cpu, i, n->reg[i], f->reg[i]);
+	for (size_t i = 0; i < nitems(first_msrs); i++)
+		if (f->has_msr[i] && n->msr[i] != f->msr[i] && ++wrong)
+			fprintf(stderr, "uvm-vmm: processor %u: MSR %#x is %#llx, not %#llx\n", cpu, first_msrs[i], n->msr[i], f->msr[i]);
+	if (f->has_fp && memcmp(n->fp, f->fp, sizeof(f->fp)) != 0 && ++wrong)
+		fprintf(stderr, "uvm-vmm: processor %u: the floating-point state isn't new\n", cpu);
+	return (wrong == 0);
+}
+
+static void
+write_first(hv_vcpuid_t cpu, const struct first *f)
+{
+	if (f->has_fp)
+		hv_vcpu_write_fpstate(cpu, f->fp, sizeof(f->fp));
+	for (size_t i = 0; i < nitems(first_msrs); i++)
+		if (f->has_msr[i])
+			hv_vcpu_write_msr(cpu, first_msrs[i], f->msr[i]);
+	for (int i = 0; i < FIRST_REGS; i++)
+		if (f->has_reg[i])
+			hv_vcpu_write_register(cpu, (hv_x86_reg_t)i, f->reg[i]);
+	for (size_t i = 0; i < nitems(first_fields); i++)
+		if (f->has_field[i])
+			hv_vmx_vcpu_write_vmcs(cpu, first_fields[i], f->field[i]);
+	hv_vcpu_invalidate_tlb(cpu);
+	/* A guest never starts on what the one before left: rather no guest, and the next one gets a new keeper. */
+	if (!is_first(cpu, f))
+		xhyve_abort("processor %u can't be made new\n", cpu);
+}
+#endif
+
 static int
 vmx_init(void)
 {
+#ifdef UVM_KEPT
+	int error = uvm_keep->vm != NULL ? HV_SUCCESS : hv_vm_create(HV_VM_DEFAULT);
+
+	if (error == HV_SUCCESS && uvm_keep->vm == NULL)
+		uvm_keep->vm = uvm_keep;
+#else
 	int error = hv_vm_create(HV_VM_DEFAULT);
+#endif
 	switch (error) {
 		case HV_SUCCESS:
 			break;
@@ -597,6 +712,12 @@ vmx_vcpu_init(void *arg, int vcpuid) {
 
 	vmx = (struct vmx *) arg;
 
+#ifdef UVM_KEPT
+	hvid = (hv_vcpuid_t)vcpuid;
+	if (uvm_keep->cpu[vcpuid] != NULL)
+		write_first(hvid, uvm_keep->cpu[vcpuid]);
+	else
+#endif
 	if (hv_vcpu_create(&hvid, HV_VCPU_DEFAULT)) {
 		xhyve_abort("hv_vcpu_create failed\n");
 	}
@@ -618,6 +739,10 @@ vmx_vcpu_init(void *arg, int vcpuid) {
 	}
 
 	vmx_msr_guest_init(vmx, vcpuid);
+#ifdef UVM_KEPT
+	if (uvm_keep->cpu[vcpuid] == NULL)
+		remember_first(hvid);
+#endif
 
 	/* Check support for primary processor-based VM-execution controls */
 	procbased_ctls = 0;  /* uvm: was vmcs_read(vcpuid, HV_VMX_CAP_PROCBASED), a VMCS field read with a capability id, so "don't care" bits took stray values (e.g. mode-based EPT execute) */

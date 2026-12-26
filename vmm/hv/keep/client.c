@@ -91,9 +91,14 @@ static void __attribute__((noreturn))
 become_keeper(int listener, const char *exe, const char *library, const char *folder, const char *key, const char *log)
 {
 	int fd;
-	char number[16];
+	static const char *const names[] = { "HOME", "PATH", "TMPDIR", "USER", "RUNNER_TRACKING_ID", "UVM_VMM_KEEP_IDLE", "UVM_VMM_KEEP_CHECK" };
+	char number[16], *few[sizeof(names) / sizeof(*names) + 1] = { NULL };
 	sigset_t none;
 
+	/* Not the first guest's environment: the process outlives it. GitHub's runner finds what a job left running by RUNNER_TRACKING_ID. */
+	for (size_t i = 0, n = 0; i < sizeof(names) / sizeof(*names); i++)
+		if (getenv(names[i]) != NULL && asprintf(&few[n], "%s=%s", names[i], getenv(names[i])) > 0)
+			n++;
 	setsid();
 	if (fork() != 0)
 		_exit(0);
@@ -110,7 +115,7 @@ become_keeper(int listener, const char *exe, const char *library, const char *fo
 	for (int sig = 1; sig < NSIG; sig++)
 		signal(sig, SIG_DFL);
 	(void)!chdir("/");
-	execl(exe, "uvm-keeper", number, library, folder, key, (char *)NULL);
+	execle(exe, "uvm-keeper", number, library, folder, key, (char *)NULL, few);
 	_exit(127);
 }
 

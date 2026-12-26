@@ -286,6 +286,10 @@ CHECK(990, leave, "leave-marks")
 	static uint32_t none[2] = { 0, 0 }, triple[2] = { 1, 0 }, off[2], reset[2] = { 0xcf9, 6 };
 	SKIP_IF(!option("leave", how, sizeof(how)), "needs the argument leave");
 	option("look", then, sizeof(then));
+	for (unsigned i = 0; i < MSRS; i++) {
+		uint32_t lo = 0, hi = 0;
+		refused[i] = TRAP("rdmsr", : "=a"(lo), "=d"(hi) : "c"(msrs[i]) : "r11");
+	}
 	for (unsigned c = 1; c < platform.cpus; c++)
 		cpu_run(c, leave_cpu, none);
 	delay_us(20000);
