@@ -1,0 +1,434 @@
+playwright: playwright-1.66.1.tgz checked
+playwright: playwright-core-1.66.1.tgz checked
+playwright: chromium_headless_shell-1260.zip checked
+playwright: firefox-1589.zip checked
+playwright: webkit-2413.zip checked
+playwright: ffmpeg-1013.zip checked
+-- chromium_headless_shell-1260
+AVFAudio.framework: 3 classes, 2 constants
+AVFoundation.framework: 10 classes, 17 constants
+AuthenticationServices.framework: 12 classes, 5 constants
+CoreHaptics.framework: 4 classes, 5 constants
+CoreMIDI.framework: 14 functions, 4 constants
+CoreML.framework: 9 classes
+CoreMediaIO.framework: 1 functions
+ForceFeedback.framework: 9 functions
+GameController.framework: 4 classes, 8 constants
+MediaPlayer.framework: 3 classes, 8 constants
+MetalKit.framework: no symbols
+Quartz.framework: no symbols
+Vision.framework: 3 classes, 17 constants
+-- ffmpeg-1013
+nothing is missing
+-- firefox-1589
+AVFoundation.framework: 12 classes, 15 constants
+AddressBook.framework: no symbols
+AuthenticationServices.framework: 15 constants, 20 classes
+CoreMIDI.framework: 16 functions, 1 constants
+MediaPlayer.framework: 7 constants, 3 classes
+MetalKit.framework: no symbols
+Vision.framework: 2 classes
+-- webkit-2413
+GroupActivities.framework: 10 functions, 11 constants
+WritingTools.framework: 1 classes
+libswiftMetal.dylib: 2 functions, 1 constants
+== playwright x86_64: 930 MB in 7047 files
+-- arm64: 0 programs, 2 libraries, needs macOS 14.0, 3 of Apple's libraries
+   signed: developer 59GAB85EFG (2)
+-- x86_64: 17 programs, 52 libraries, needs macOS 15.4, 124 of Apple's libraries
+   signed: adhoc (41), none (27), developer 59GAB85EFG (1)
+   missing: AVFAudio.framework < browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-x64/chrome-headless-shell.real, AVFoundation.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/XUL, AddressBook.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/XUL, AuthenticationServices.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/XUL, CoreHaptics.framework < browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-x64/chrome-headless-shell.real, CoreMIDI.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/XUL, CoreML.framework < browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-x64/chrome-headless-shell.real, CoreMediaIO.framework < browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-x64/chrome-headless-shell.real, ForceFeedback.framework < browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-x64/chrome-headless-shell.real, GameController.framework < browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-x64/chrome-headless-shell.real, GroupActivities.framework < browsers/webkit-2413/WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, MediaPlayer.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/XUL, MetalKit.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/libmozinference.dylib, Quartz.framework < browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-x64/chrome-headless-shell.real, Vision.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/XUL, WritingTools.framework < browsers/webkit-2413/WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libswiftMetal.dylib < browsers/webkit-2413/WebGPU.framework/Versions/A/WebGPU
+   missing (optional): BrowserEngineCore.framework < browsers/webkit-2413/JavaScriptCore.framework/Versions/A/JavaScriptCore, BrowserEngineKit.framework < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, NaturalLanguage.framework < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, ScreenCaptureKit.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/XUL, UserNotifications.framework < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, CorePrediction.framework < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, PowerLog.framework < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, WebGPU.framework < browsers/webkit-2413/libANGLE-shared.dylib, WebInspectorUI.framework < browsers/webkit-2413/WebKitLegacy.framework/Versions/A/WebKitLegacy, WritingToolsUI.framework < browsers/webkit-2413/WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libnetworkextension.dylib < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, libswiftAVFoundation.dylib < browsers/webkit-2413/WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libswiftCoreImage.dylib < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, libswiftCoreLocation.dylib < browsers/webkit-2413/WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libswiftCoreMIDI.dylib < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, libswiftSpatial.dylib < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit
+   script needs python3: 46 files, such as browsers/webkit-2413/JavaScriptCore.framework/Versions/A/PrivateHeaders/generate_cpp_frontend_dispatcher_implementation.py
+   named inside, not known: /bin/MiniBrowser < browsers/webkit-2413/pw_run.sh, /bin/air-lld < browsers/webkit-2413/libANGLE-shared.dylib, /usr/bin/metal < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/libmozinference.dylib
+== chromium_headless_shell-1260 x86_64: 226 MB in 18 files
+-- x86_64: 1 programs, 4 libraries, needs macOS 13.0, 61 of Apple's libraries
+   signed: none (5)
+   missing: AVFAudio.framework < chrome-headless-shell-mac-x64/chrome-headless-shell.real, AVFoundation.framework < chrome-headless-shell-mac-x64/chrome-headless-shell.real, AuthenticationServices.framework < chrome-headless-shell-mac-x64/chrome-headless-shell.real, CoreHaptics.framework < chrome-headless-shell-mac-x64/chrome-headless-shell.real, CoreMIDI.framework < chrome-headless-shell-mac-x64/chrome-headless-shell.real, CoreML.framework < chrome-headless-shell-mac-x64/chrome-headless-shell.real, CoreMediaIO.framework < chrome-headless-shell-mac-x64/chrome-headless-shell.real, ForceFeedback.framework < chrome-headless-shell-mac-x64/chrome-headless-shell.real, GameController.framework < chrome-headless-shell-mac-x64/chrome-headless-shell.real, MediaPlayer.framework < chrome-headless-shell-mac-x64/chrome-headless-shell.real, MetalKit.framework < chrome-headless-shell-mac-x64/chrome-headless-shell.real, Quartz.framework < chrome-headless-shell-mac-x64/chrome-headless-shell.real, Vision.framework < chrome-headless-shell-mac-x64/chrome-headless-shell.real
+   missing (optional): ScreenCaptureKit.framework < chrome-headless-shell-mac-x64/chrome-headless-shell.real
+== ffmpeg-1013 x86_64: 4 MB in 3 files
+-- x86_64: 1 programs, 0 libraries, needs macOS 15.0, 4 of Apple's libraries
+   signed: none (1)
+== firefox-1589 x86_64: 340 MB in 80 files
+-- x86_64: 6 programs, 15 libraries, needs macOS 10.15, 45 of Apple's libraries
+   signed: none (21)
+   missing: AVFoundation.framework < firefox/Nightly.app/Contents/MacOS/XUL, AddressBook.framework < firefox/Nightly.app/Contents/MacOS/XUL, AuthenticationServices.framework < firefox/Nightly.app/Contents/MacOS/XUL, CoreMIDI.framework < firefox/Nightly.app/Contents/MacOS/XUL, MediaPlayer.framework < firefox/Nightly.app/Contents/MacOS/XUL, MetalKit.framework < firefox/Nightly.app/Contents/MacOS/libmozinference.dylib, Vision.framework < firefox/Nightly.app/Contents/MacOS/XUL
+   missing (optional): ScreenCaptureKit.framework < firefox/Nightly.app/Contents/MacOS/XUL
+   named inside, not known: /usr/bin/metal < firefox/Nightly.app/Contents/MacOS/libmozinference.dylib
+== webkit-2413 x86_64: 341 MB in 6736 files
+-- arm64: 0 programs, 2 libraries, needs macOS 14.0, 3 of Apple's libraries
+   signed: developer 59GAB85EFG (2)
+-- x86_64: 9 programs, 10 libraries, needs macOS 15.4, 93 of Apple's libraries
+   signed: adhoc (18), developer 59GAB85EFG (1)
+   missing: GroupActivities.framework < WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, WritingTools.framework < WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libswiftMetal.dylib < WebGPU.framework/Versions/A/WebGPU
+   missing (optional): BrowserEngineCore.framework < JavaScriptCore.framework/Versions/A/JavaScriptCore, BrowserEngineKit.framework < WebKit.framework/Versions/A/WebKit, CoreML.framework < WebKit.framework/Versions/A/WebKit, NaturalLanguage.framework < WebKit.framework/Versions/A/WebKit, UserNotifications.framework < WebKit.framework/Versions/A/WebKit, CorePrediction.framework < WebKit.framework/Versions/A/WebKit, PowerLog.framework < WebKit.framework/Versions/A/WebKit, WebGPU.framework < libANGLE-shared.dylib, WebInspectorUI.framework < WebKitLegacy.framework/Versions/A/WebKitLegacy, WritingToolsUI.framework < WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libnetworkextension.dylib < WebKit.framework/Versions/A/WebKit, libswiftAVFoundation.dylib < WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libswiftCoreImage.dylib < WebKit.framework/Versions/A/WebKit, libswiftCoreLocation.dylib < WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libswiftCoreMIDI.dylib < WebKit.framework/Versions/A/WebKit, libswiftSpatial.dylib < WebKit.framework/Versions/A/WebKit
+   script needs python3: 46 files, such as JavaScriptCore.framework/Versions/A/PrivateHeaders/generate_cpp_frontend_dispatcher_implementation.py
+   named inside, not known: /bin/MiniBrowser < pw_run.sh, /bin/air-lld < libANGLE-shared.dylib
+/home/runner/work/_temp/layer/playwright-x86_64/stubs:
+chromium_headless_shell-1260
+ffmpeg-1013
+firefox-1589
+webkit-2413
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260:
+AVFAudio.framework
+AVFoundation.framework
+AuthenticationServices.framework
+CoreHaptics.framework
+CoreMIDI.framework
+CoreML.framework
+CoreMediaIO.framework
+ForceFeedback.framework
+GameController.framework
+MediaPlayer.framework
+MetalKit.framework
+Quartz.framework
+Vision.framework
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/AVFAudio.framework:
+Versions
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/AVFAudio.framework/Versions:
+A
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/AVFAudio.framework/Versions/A:
+AVFAudio
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/AVFoundation.framework:
+Versions
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/AVFoundation.framework/Versions:
+A
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/AVFoundation.framework/Versions/A:
+AVFoundation
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/AuthenticationServices.framework:
+Versions
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/AuthenticationServices.framework/Versions:
+A
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/AuthenticationServices.framework/Versions/A:
+AuthenticationServices
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/CoreHaptics.framework:
+Versions
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/CoreHaptics.framework/Versions:
+A
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/CoreHaptics.framework/Versions/A:
+CoreHaptics
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/CoreMIDI.framework:
+Versions
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/CoreMIDI.framework/Versions:
+A
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/CoreMIDI.framework/Versions/A:
+CoreMIDI
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/CoreML.framework:
+Versions
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/CoreML.framework/Versions:
+A
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/CoreML.framework/Versions/A:
+CoreML
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/CoreMediaIO.framework:
+Versions
+
+/home/runner/work/_temp/layer/playwright-x86_64/stubs/chromium_headless_shell-1260/CoreMediaIO.framework/Versions:
+A
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+LLVM ERROR: IO failure on output stream: Broken pipe
+== 0x200f260
+
+0000000101f6a8b0 <_hr_ot_layout_table_get_feature_tags>:
+10200f260:     	pushq	%rbp
+10200f261:     	movq	%rsp, %rbp
+10200f264:     	pushq	%r15
+10200f266:     	pushq	%r14
+10200f268:     	pushq	%rbx
+10200f269:     	subq	$0x68, %rsp
+10200f26d:     	cmpb	$0x0, 0xa02defc(%rip)   ## 0x10c03d170 <dyld_stub_binder+0x10c03d170>
+10200f274:     	je	0x10200f287 <_hr_ot_layout_table_get_feature_tags+0xa49d7>
+10200f276:     	movl	0xa02deec(%rip), %eax   ## 0x10c03d168 <dyld_stub_binder+0x10c03d168>
+10200f27c:     	addq	$0x68, %rsp
+10200f280:     	popq	%rbx
+10200f281:     	popq	%r14
+10200f283:     	popq	%r15
+10200f285:     	popq	%rbp
+10200f286:     	retq
+10200f287:     	leaq	0xa02dee2(%rip), %rdi   ## 0x10c03d170 <dyld_stub_binder+0x10c03d170>   "ccessibilitySelectedColumnsChangedNotification"
+10200f28e:     	callq	0x10a86401e <dyld_stub_binder+0x10a86401e>
+10200f293:     	testl	%eax, %eax
+10200f295:     	je	0x10200f276 <_hr_ot_layout_table_get_feature_tags+0xa49c6>
+10200f297:     	leaq	0x951ef70(%rip), %rax   ## 0x10b52e20e <dyld_stub_binder+0x10b52e20e>   "kern.osproductversion"
+10200f29e:     	leaq	-0x40(%rbp), %rsi
+10200f2a2:     	movq	%rax, (%rsi)
+10200f2a5:     	leaq	0x1ede534(%rip), %rdx   ## 0x103eed7e0 <_media$cxxbridge1$205$init_symphonia_decoder+0xb51300>
+10200f2ac:     	leaq	-0x60(%rbp), %r14
+10200f2b0:     	movq	%r14, %rdi
+10200f2b3:     	callq	0x1020f3af0 <_rust_png$cxxbridge1$205$new_reader+0x404b0>
+10200f2b8:     	cmpb	$0x0, 0x18(%r14)
+10200f2bd:     	je	0x10200f52c <_hr_ot_layout_table_get_feature_tags+0xa4c7c>
+10200f2c3:     	movsbq	-0x49(%rbp), %rdx
+10200f2c8:     	testq	%rdx, %rdx
+10200f2cb:     	jns	0x10200f2d5 <_hr_ot_layout_table_get_feature_tags+0xa4a25>
+10200f2cd:     	movq	-0x60(%rbp), %r14
+10200f2d1:     	movq	-0x58(%rbp), %rdx
+10200f2d5:     	xorps	%xmm0, %xmm0
+10200f2d8:     	leaq	-0x40(%rbp), %rdi
+10200f2dc:     	movaps	%xmm0, (%rdi)
+10200f2df:     	movq	$0x0, 0x10(%rdi)
+10200f2e7:     	movl	$0x0, (%rsp)
+10200f2ee:     	leaq	0x92c2af3(%rip), %rcx   ## 0x10b2d1de8 <dyld_stub_binder+0x10b2d1de8>
+10200f2f5:     	movl	$0x1, %r8d
+10200f2fb:     	movq	%r14, %rsi
+10200f2fe:     	xorl	%r9d, %r9d
+10200f301:     	callq	0x100cf66f0 <_base$internal$cxxbridge1$205$base64_simd_encode+0x10c860>
+10200f306:     	cmpq	$0x0, -0x38(%rbp)
+10200f30b:     	je	0x10200f55b <_hr_ot_layout_table_get_feature_tags+0xa4cab>
+10200f311:     	movq	-0x40(%rbp), %rax
+10200f315:     	movq	(%rax), %rsi
+10200f318:     	movq	0x8(%rax), %rdx
+10200f31c:     	movl	$0x0, (%rsp)
+10200f323:     	leaq	0x92cd76e(%rip), %rcx   ## 0x10b2dca98 <dyld_stub_binder+0x10b2dca98>
+10200f32a:     	leaq	-0x78(%rbp), %rdi
+10200f32e:     	xorl	%r15d, %r15d
+10200f331:     	movl	$0x1, %r8d
+10200f337:     	xorl	%r9d, %r9d
+10200f33a:     	callq	0x100cf66f0 <_base$internal$cxxbridge1$205$base64_simd_encode+0x10c860>
+10200f33f:     	movq	-0x78(%rbp), %rdi
+10200f343:     	movq	-0x70(%rbp), %r14
+10200f347:     	shlq	$0x4, %r14
+10200f34b:     	je	0x10200f4e5 <_hr_ot_layout_table_get_feature_tags+0xa4c35>
+10200f351:     	leaq	-0x20(%rbp), %rdx
+10200f355:     	movl	$0x0, (%rdx)
+10200f35b:     	movq	(%rdi), %rax
+10200f35e:     	movq	%rdi, %rbx
+10200f361:     	movq	0x8(%rdi), %rsi
+10200f365:     	movq	%rax, %rdi
+10200f368:     	callq	0x10079da30 <_xml_ffi$cxxbridge1$205$read_next_event+0xf180>
+10200f36d:     	testb	%al, %al
+10200f36f:     	je	0x10200f529 <_hr_ot_layout_table_get_feature_tags+0xa4c79>
+10200f375:     	movabsq	$0xffffffff0, %rax      ## imm = 0xFFFFFFFF0
+10200f37f:     	addq	%r14, %rax
+10200f382:     	shrq	$0x4, %rax
+10200f386:     	movl	$0x2, %edx
+10200f38b:     	subl	%eax, %edx
+10200f38d:     	movl	%edx, -0x24(%rbp)
+10200f390:     	movl	-0x20(%rbp), %r15d
+10200f394:     	cmpq	$0x10, %r14
+10200f398:     	je	0x10200f3f2 <_hr_ot_layout_table_get_feature_tags+0xa4b42>
+10200f39a:     	leaq	-0x20(%rbp), %rdx
+10200f39e:     	movl	$0x0, (%rdx)
+10200f3a4:     	movq	0x10(%rbx), %rdi
+10200f3a8:     	movq	0x18(%rbx), %rsi
+10200f3ac:     	callq	0x10079da30 <_xml_ffi$cxxbridge1$205$read_next_event+0xf180>
+10200f3b1:     	testb	%al, %al
+10200f3b3:     	je	0x10200f529 <_hr_ot_layout_table_get_feature_tags+0xa4c79>
+10200f3b9:     	imull	$0x64, %r15d, %r15d
+10200f3bd:     	addl	-0x20(%rbp), %r15d
+10200f3c1:     	cmpq	$0x20, %r14
+10200f3c5:     	je	0x10200f3f2 <_hr_ot_layout_table_get_feature_tags+0xa4b42>
+10200f3c7:     	leaq	-0x20(%rbp), %rdx
+10200f3cb:     	movl	$0x0, (%rdx)
+10200f3d1:     	movq	0x20(%rbx), %rdi
+10200f3d5:     	movq	0x28(%rbx), %rsi
+10200f3d9:     	callq	0x10079da30 <_xml_ffi$cxxbridge1$205$read_next_event+0xf180>
+10200f3de:     	testb	%al, %al
+10200f3e0:     	je	0x10200f529 <_hr_ot_layout_table_get_feature_tags+0xa4c79>
+10200f3e6:     	imull	$0x64, %r15d, %r15d
+10200f3ea:     	addl	-0x20(%rbp), %r15d
+10200f3ee:     	xorl	%ebx, %ebx
+10200f3f0:     	jmp	0x10200f3f5 <_hr_ot_layout_table_get_feature_tags+0xa4b45>
+10200f3f2:     	movl	-0x24(%rbp), %ebx
+10200f3f5:     	movq	-0x78(%rbp), %rdi
+10200f3f9:     	testq	%rdi, %rdi
+10200f3fc:     	jne	0x10200f475 <_hr_ot_layout_table_get_feature_tags+0xa4bc5>
+10200f3fe:     	cmpl	$0x2, %ebx
+10200f401:     	jg	0x10200f55e <_hr_ot_layout_table_get_feature_tags+0xa4cae>
+10200f407:     	testl	%ebx, %ebx
+10200f409:     	jle	0x10200f413 <_hr_ot_layout_table_get_feature_tags+0xa4b63>
+10200f40b:     	imull	$0x64, %r15d, %r15d
+10200f40f:     	decl	%ebx
+10200f411:     	jne	0x10200f40b <_hr_ot_layout_table_get_feature_tags+0xa4b5b>
+10200f413:     	cmpl	$0x1869f, %r15d         ## imm = 0x1869F
+10200f41a:     	jle	0x10200f561 <_hr_ot_layout_table_get_feature_tags+0xa4cb1>
+10200f420:     	leal	-0x1adb0(%r15), %eax
+10200f427:     	cmpl	$0xffffdf30, %eax       ## imm = 0xFFFFDF30
+10200f42c:     	jae	0x10200f564 <_hr_ot_layout_table_get_feature_tags+0xa4cb4>
+10200f432:     	leal	-0x3f7a0(%r15), %eax
+10200f439:     	cmpl	$0xfffe7960, %eax       ## imm = 0xFFFE7960
+10200f43e:     	jae	0x10200f567 <_hr_ot_layout_table_get_feature_tags+0xa4cb7>
+10200f444:     	movq	-0x40(%rbp), %rdi
+10200f448:     	testq	%rdi, %rdi
+10200f44b:     	jne	0x10200f4af <_hr_ot_layout_table_get_feature_tags+0xa4bff>
+10200f44d:     	cmpb	$0x1, -0x48(%rbp)
+10200f451:     	jne	0x10200f45d <_hr_ot_layout_table_get_feature_tags+0xa4bad>
+10200f453:     	cmpb	$0x0, -0x49(%rbp)
+10200f457:     	js	0x10200f56a <_hr_ot_layout_table_get_feature_tags+0xa4cba>
+10200f45d:     	movl	%r15d, 0xa02dd04(%rip)  ## 0x10c03d168 <dyld_stub_binder+0x10c03d168>
+10200f464:     	leaq	0xa02dd05(%rip), %rdi   ## 0x10c03d170 <dyld_stub_binder+0x10c03d170>   "ccessibilitySelectedColumnsChangedNotification"
+10200f46b:     	callq	0x10a864024 <dyld_stub_binder+0x10a864024>
+10200f470:     	jmp	0x10200f276 <_hr_ot_layout_table_get_feature_tags+0xa49c6>
+10200f475:     	movq	-0x70(%rbp), %rax
+10200f479:     	shlq	$0x4, %rax
+10200f47d:     	je	0x10200f495 <_hr_ot_layout_table_get_feature_tags+0xa4be5>
+10200f47f:     	leaq	-0x10(%rdi), %rcx
+10200f483:     	movq	%rcx, %rdx
+10200f486:     	addq	%rax, %rdx
+10200f489:     	je	0x10200f52a <_hr_ot_layout_table_get_feature_tags+0xa4c7a>
+10200f48f:     	addq	$-0x10, %rax
+10200f493:     	jne	0x10200f483 <_hr_ot_layout_table_get_feature_tags+0xa4bd3>
+10200f495:     	movq	$0x0, -0x70(%rbp)
+10200f49d:     	movq	-0x68(%rbp), %rsi
+10200f4a1:     	shlq	$0x4, %rsi
+10200f4a5:     	callq	0x100007200 <__text+0x4c00>
+10200f4aa:     	jmp	0x10200f3fe <_hr_ot_layout_table_get_feature_tags+0xa4b4e>
+10200f4af:     	movq	-0x38(%rbp), %rax
+10200f4b3:     	shlq	$0x4, %rax
+10200f4b7:     	je	0x10200f4cb <_hr_ot_layout_table_get_feature_tags+0xa4c1b>
+10200f4b9:     	leaq	-0x10(%rdi), %rcx
+10200f4bd:     	movq	%rcx, %rdx
+10200f4c0:     	addq	%rax, %rdx
+10200f4c3:     	je	0x10200f52a <_hr_ot_layout_table_get_feature_tags+0xa4c7a>
+10200f4c5:     	addq	$-0x10, %rax
+10200f4c9:     	jne	0x10200f4bd <_hr_ot_layout_table_get_feature_tags+0xa4c0d>
+10200f4cb:     	movq	$0x0, -0x38(%rbp)
+10200f4d3:     	movq	-0x30(%rbp), %rsi
+10200f4d7:     	shlq	$0x4, %rsi
+10200f4db:     	callq	0x100007200 <__text+0x4c00>
+10200f4e0:     	jmp	0x10200f44d <_hr_ot_layout_table_get_feature_tags+0xa4b9d>
+10200f4e5:     	movl	$0x3, %ebx
+10200f4ea:     	jmp	0x10200f3f9 <_hr_ot_layout_table_get_feature_tags+0xa4b49>
+10200f4ef:     	movq	%rax, %r15
+10200f4f2:     	cmpb	$0x1, -0x48(%rbp)
+10200f4f6:     	jne	0x10200f515 <_hr_ot_layout_table_get_feature_tags+0xa4c65>
+10200f4f8:     	cmpb	$0x0, -0x49(%rbp)
+10200f4fc:     	jns	0x10200f515 <_hr_ot_layout_table_get_feature_tags+0xa4c65>
+10200f4fe:     	movq	-0x60(%rbp), %rdi
+10200f502:     	movabsq	$0x7fffffffffffffff, %rsi ## imm = 0x7FFFFFFFFFFFFFFF
+10200f50c:     	andq	-0x50(%rbp), %rsi
+10200f510:     	callq	0x100007200 <__text+0x4c00>
+10200f515:     	leaq	0xa02dc54(%rip), %rdi   ## 0x10c03d170 <dyld_stub_binder+0x10c03d170>   "ccessibilitySelectedColumnsChangedNotification"
+10200f51c:     	callq	0x10a864324 <dyld_stub_binder+0x10a864324>
+10200f521:     	movq	%r15, %rdi
+10200f524:     	callq	0x10a86403c <dyld_stub_binder+0x10a86403c>
+10200f529:     	int3
+10200f52a:     	ud2
+10200f52c:     	callq	0x104a3c550 <_fxcodec$rust_png$cxxbridge1$205$read_png_info+0x33740>
+10200f531:     	movq	%rax, %r15
+10200f534:     	jmp	0x10200f549 <_hr_ot_layout_table_get_feature_tags+0xa4c99>
+10200f536:     	movq	%rax, %r15
+10200f539:     	leaq	-0x20(%rbp), %rdi
+10200f53d:     	leaq	-0x78(%rbp), %rax
+10200f541:     	movq	%rax, (%rdi)
+10200f544:     	callq	0x1020d10c0 <_rust_png$cxxbridge1$205$new_reader+0x1da80>
+10200f549:     	leaq	-0x20(%rbp), %rdi
+10200f54d:     	leaq	-0x40(%rbp), %rax
+10200f551:     	movq	%rax, (%rdi)
+10200f554:     	callq	0x1020d10c0 <_rust_png$cxxbridge1$205$new_reader+0x1da80>
+10200f559:     	jmp	0x10200f4f2 <_hr_ot_layout_table_get_feature_tags+0xa4c42>
+10200f55b:     	int3
+10200f55c:     	ud2
+10200f55e:     	int3
+10200f55f:     	ud2
+10200f561:     	int3
+10200f562:     	ud2
+10200f564:     	int3
+10200f565:     	ud2
+10200f567:     	int3
+10200f568:     	ud2
+10200f56a:     	movq	-0x60(%rbp), %rdi
+10200f56e:     	movabsq	$0x7fffffffffffffff, %rsi ## imm = 0x7FFFFFFFFFFFFFFF
+10200f578:     	andq	-0x50(%rbp), %rsi
+10200f57c:     	callq	0x100007200 <__text+0x4c00>
+10200f581:     	jmp	0x10200f45d <_hr_ot_layout_table_get_feature_tags+0xa4bad>
+10200f586:     	nopw	%cs:(%rax,%rax)
+10200f590:     	pushq	%rbp
+10200f591:     	movq	%rsp, %rbp
+10200f594:     	pushq	%r15
+10200f596:     	pushq	%r14
+10200f598:     	pushq	%r13
+10200f59a:     	pushq	%r12
+10200f59c:     	pushq	%rbx
+10200f59d:     	subq	$0x178, %rsp            ## imm = 0x178
+10200f5a4:     	movl	%edi, %r14d
+10200f5a7:     	movq	$0x43, -0x30(%rbp)
+10200f5af:     	movb	0xa18d19e(%rip), %al    ## 0x10c19c753 <dyld_stub_binder+0x10c19c753>
+10200f5b5:     	testb	%al, %al
+10200f5b7:     	jne	0x10200fa94 <_hr_ot_layout_table_get_feature_tags+0xa51e4>
+10200f5bd:     	leaq	-0x198(%rbp), %rsi
+10200f5c4:     	movq	$0x0, (%rsi)
+10200f5cb:     	xorl	%edi, %edi
+10200f5cd:     	callq	0x10a86410e <dyld_stub_binder+0x10a86410e>
+10200f5d2:     	testl	%eax, %eax
+10200f5d4:     	jne	0x10200fa3b <_hr_ot_layout_table_get_feature_tags+0xa518b>
+10200f5da:     	movq	-0x198(%rbp), %r12
+10200f5e1:     	callq	0x10200fd90 <_hr_ot_layout_table_get_feature_tags+0xa54e0>
+LICENCE playwright ./browsers/ffmpeg-1013/COPYING.LGPLv2.1:  GNU LESSER GENERAL PUBLIC LICENSE Version 2.1, February 1999 Copyright (C) 1991, 1999 Free Software Foundation, Inc. 51 Franklin Street, Fi
+LICENCE playwright ./node_modules/playwright-core/LICENSE:  Apache License Version 2.0, January 2004 http://www.apache.org/licenses/  TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+LICENCE playwright ./node_modules/playwright/LICENSE:  Apache License Version 2.0, January 2004 http://www.apache.org/licenses/  TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+LICENCE playwright ./browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-x64/LICENSE.headless_shell: -------------------- The Chromium Project -------------------- // Copyright 2015 The Chromium Authors // // Redistribution and use in source
+playwright: playwright-1.66.1.tgz checked
+playwright: playwright-core-1.66.1.tgz checked
+playwright: chromium_headless_shell-1260.zip checked
+playwright: firefox-1589.zip checked
+playwright: webkit-2413.zip checked
+playwright: ffmpeg-1013.zip checked
+== playwright arm64: 883 MB in 7022 files
+-- arm64: 17 programs, 30 libraries, needs macOS 15.4, 124 of Apple's libraries
+   signed: adhoc (45), developer 59GAB85EFG (2)
+   missing: AVFAudio.framework < browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-arm64/chrome-headless-shell, AVFoundation.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/XUL, AddressBook.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/XUL, AuthenticationServices.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/XUL, CoreHaptics.framework < browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-arm64/chrome-headless-shell, CoreMIDI.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/XUL, CoreML.framework < browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-arm64/chrome-headless-shell, CoreMediaIO.framework < browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-arm64/chrome-headless-shell, ForceFeedback.framework < browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-arm64/chrome-headless-shell, GameController.framework < browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-arm64/chrome-headless-shell, GroupActivities.framework < browsers/webkit-2413/WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, MediaPlayer.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/XUL, MetalKit.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/libmozinference.dylib, Quartz.framework < browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-arm64/chrome-headless-shell, Vision.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/XUL, WritingTools.framework < browsers/webkit-2413/WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libswiftMetal.dylib < browsers/webkit-2413/WebGPU.framework/Versions/A/WebGPU
+   missing (optional): BrowserEngineCore.framework < browsers/webkit-2413/JavaScriptCore.framework/Versions/A/JavaScriptCore, BrowserEngineKit.framework < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, NaturalLanguage.framework < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, ScreenCaptureKit.framework < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/XUL, UserNotifications.framework < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, CorePrediction.framework < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, PowerLog.framework < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, WebGPU.framework < browsers/webkit-2413/libANGLE-shared.dylib, WebInspectorUI.framework < browsers/webkit-2413/WebKitLegacy.framework/Versions/A/WebKitLegacy, WritingToolsUI.framework < browsers/webkit-2413/WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libnetworkextension.dylib < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, libswiftAVFoundation.dylib < browsers/webkit-2413/WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libswiftCoreImage.dylib < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, libswiftCoreLocation.dylib < browsers/webkit-2413/WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libswiftCoreMIDI.dylib < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit, libswiftSpatial.dylib < browsers/webkit-2413/WebKit.framework/Versions/A/WebKit
+-- x86_64: 0 programs, 1 libraries, needs macOS 13.1, 3 of Apple's libraries
+   signed: developer 59GAB85EFG (1)
+   script needs python3: 46 files, such as browsers/webkit-2413/JavaScriptCore.framework/Versions/A/PrivateHeaders/generate_cpp_frontend_dispatcher_implementation.py
+   named inside, not known: /bin/MiniBrowser < browsers/webkit-2413/pw_run.sh, /bin/air-lld < browsers/webkit-2413/libANGLE-shared.dylib, /usr/bin/metal < browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/libmozinference.dylib
+== chromium_headless_shell-1260 arm64: 221 MB in 17 files
+-- arm64: 1 programs, 4 libraries, needs macOS 13.0, 61 of Apple's libraries
+   signed: adhoc (5)
+   missing: AVFAudio.framework < chrome-headless-shell-mac-arm64/chrome-headless-shell, AVFoundation.framework < chrome-headless-shell-mac-arm64/chrome-headless-shell, AuthenticationServices.framework < chrome-headless-shell-mac-arm64/chrome-headless-shell, CoreHaptics.framework < chrome-headless-shell-mac-arm64/chrome-headless-shell, CoreMIDI.framework < chrome-headless-shell-mac-arm64/chrome-headless-shell, CoreML.framework < chrome-headless-shell-mac-arm64/chrome-headless-shell, CoreMediaIO.framework < chrome-headless-shell-mac-arm64/chrome-headless-shell, ForceFeedback.framework < chrome-headless-shell-mac-arm64/chrome-headless-shell, GameController.framework < chrome-headless-shell-mac-arm64/chrome-headless-shell, MediaPlayer.framework < chrome-headless-shell-mac-arm64/chrome-headless-shell, MetalKit.framework < chrome-headless-shell-mac-arm64/chrome-headless-shell, Quartz.framework < chrome-headless-shell-mac-arm64/chrome-headless-shell, Vision.framework < chrome-headless-shell-mac-arm64/chrome-headless-shell
+   missing (optional): ScreenCaptureKit.framework < chrome-headless-shell-mac-arm64/chrome-headless-shell
+== ffmpeg-1013 arm64: 3 MB in 3 files
+-- arm64: 1 programs, 0 libraries, needs macOS 15.0, 4 of Apple's libraries
+   signed: adhoc (1)
+== firefox-1589 arm64: 319 MB in 79 files
+-- arm64: 6 programs, 15 libraries, needs macOS 11.0, 45 of Apple's libraries
+   signed: adhoc (21)
+   missing: AVFoundation.framework < firefox/Nightly.app/Contents/MacOS/XUL, AddressBook.framework < firefox/Nightly.app/Contents/MacOS/XUL, AuthenticationServices.framework < firefox/Nightly.app/Contents/MacOS/XUL, CoreMIDI.framework < firefox/Nightly.app/Contents/MacOS/XUL, MediaPlayer.framework < firefox/Nightly.app/Contents/MacOS/XUL, MetalKit.framework < firefox/Nightly.app/Contents/MacOS/libmozinference.dylib, Vision.framework < firefox/Nightly.app/Contents/MacOS/XUL
+   missing (optional): ScreenCaptureKit.framework < firefox/Nightly.app/Contents/MacOS/XUL
+   named inside, not known: /usr/bin/metal < firefox/Nightly.app/Contents/MacOS/libmozinference.dylib
+== webkit-2413 arm64: 321 MB in 6736 files
+-- arm64: 9 programs, 11 libraries, needs macOS 15.4, 93 of Apple's libraries
+   signed: adhoc (18), developer 59GAB85EFG (2)
+   missing: GroupActivities.framework < WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, WritingTools.framework < WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libswiftMetal.dylib < WebGPU.framework/Versions/A/WebGPU
+   missing (optional): BrowserEngineCore.framework < JavaScriptCore.framework/Versions/A/JavaScriptCore, BrowserEngineKit.framework < WebKit.framework/Versions/A/WebKit, CoreML.framework < WebKit.framework/Versions/A/WebKit, NaturalLanguage.framework < WebKit.framework/Versions/A/WebKit, UserNotifications.framework < WebKit.framework/Versions/A/WebKit, CorePrediction.framework < WebKit.framework/Versions/A/WebKit, PowerLog.framework < WebKit.framework/Versions/A/WebKit, WebGPU.framework < libANGLE-shared.dylib, WebInspectorUI.framework < WebKitLegacy.framework/Versions/A/WebKitLegacy, WritingToolsUI.framework < WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libnetworkextension.dylib < WebKit.framework/Versions/A/WebKit, libswiftAVFoundation.dylib < WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libswiftCoreImage.dylib < WebKit.framework/Versions/A/WebKit, libswiftCoreLocation.dylib < WebKit.framework/Versions/A/Frameworks/libWebKitSwift.dylib, libswiftCoreMIDI.dylib < WebKit.framework/Versions/A/WebKit, libswiftSpatial.dylib < WebKit.framework/Versions/A/WebKit
+-- x86_64: 0 programs, 1 libraries, needs macOS 13.1, 3 of Apple's libraries
+   signed: developer 59GAB85EFG (1)
+   script needs python3: 46 files, such as JavaScriptCore.framework/Versions/A/PrivateHeaders/generate_cpp_frontend_dispatcher_implementation.py
+   named inside, not known: /bin/MiniBrowser < pw_run.sh, /bin/air-lld < libANGLE-shared.dylib
+== playwright: test script with this runner's own programs
+PASS chromium 0.55 s: 42 true
+PASS firefox 2.44 s: 42 true
+PASS webkit 5.97 s: 42 true
+DONE 3 passed, 0 failed

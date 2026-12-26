@@ -1,0 +1,129 @@
+macports: MacPorts-2.12.7-15-Sequoia.pkg checked
+== macports x86_64: 28 MB in 1274 files
+-- arm64: 6 programs, 15 libraries, needs macOS 15.0, 7 of Apple's libraries
+   signed: developer QTA3A3B7F3 hardened (21)
+   not found in the layer: /opt/local/libexec/macports/lib/libtcl8.6.dylib  < local/libexec/macports/bin/tclsh8.6
+-- x86_64: 6 programs, 15 libraries, needs macOS 15.0, 7 of Apple's libraries
+   signed: developer QTA3A3B7F3 hardened (21)
+   not found in the layer: /opt/local/libexec/macports/lib/libtcl8.6.dylib  < local/libexec/macports/bin/tclsh8.6
+   script needs /opt/local/libexec/macports/bin/tclsh8.6: 3 files, such as local/bin/port
+   named inside, not known: /bin/port < bin/port, /bin/tclsh8.6 < local/bin/port
+sed: can't read port1.0/portarchivefetch.tcl: No such file or directory
+./package1.0/portarchivefetch.tcl:551:        error "Binary-only mode requested with no usable archive sites configured"
+proc archiveTypeIsSupported {type} {
+    set errmsg ""
+    switch -regex $type {
+        aar {
+            set aa "aa"
+            if {[catch {set aa [findBinary $aa ${portutil::autoconf::aa_path}]} errmsg] == 0} {
+                return 0
+            }
+        }
+        cp(io|gz) {
+            set pax "pax"
+            if {[catch {set pax [findBinary $pax ${portutil::autoconf::pax_path}]} errmsg] == 0} {
+                if {[regexp {z$} $type]} {
+                    set gzip "gzip"
+                    if {[catch {set gzip [findBinary $gzip ${portutil::autoconf::gzip_path}]} errmsg] == 0} {
+                        return 0
+                    }
+                } else {
+                    return 0
+                }
+            }
+        }
+        t(ar|bz|lz|xz|gz) {
+            set tar "tar"
+            if {[catch {set tar [findBinary $tar ${portutil::autoconf::tar_path}]} errmsg] == 0} {
+                if {[regexp {z2?$} $type]} {
+                    if {[regexp {bz2?$} $type]} {
+                        set gzip "bzip2"
+                    } elseif {[regexp {lz$} $type]} {
+                        set gzip "lzma"
+                    } elseif {[regexp {xz$} $type]} {
+                        set gzip "xz"
+                    } else {
+                        set gzip "gzip"
+                    }
+                    if {[info exists portutil::autoconf::${gzip}_path]} {
+                        set hint [set portutil::autoconf::${gzip}_path]
+                    } else {
+                        set hint ""
+                    }
+                    if {[catch {set gzip [findBinary $gzip $hint]} errmsg] == 0} {
+                        return 0
+                    }
+                } else {
+                    return 0
+                }
+            }
+        }
+        xar {
+            set xar "xar"
+            if {[catch {set xar [findBinary $xar ${portutil::autoconf::xar_path}]} errmsg] == 0} {
+                return 0
+            }
+        }
+        zip {
+            set zip "zip"
+            if {[catch {set zip [findBinary $zip ${portutil::autoconf::zip_path}]} errmsg] == 0} {
+                set unzip "unzip"
+                if {[catch {set unzip [findBinary $unzip ${portutil::autoconf::unzip_path}]} errmsg] == 0} {
+                    return 0
+                }
+            }
+        }
+        default {
+            return -code error [format [msgcat::mc "Invalid port archive type '%s' specified!"] $type]
+        }
+    }
+    return -code error [format [msgcat::mc "Unsupported port archive type '%s': %s"] $type $errmsg]
+}
+53:    foreach opt [list binpath auto_path clonebin_path extra_env portdbformat \
+69:    foreach opt [list applications_dir archive_sites_conf ccache_dir developer_dir \
+1305:    # archive_sites.conf
+1306:    if {![info exists archive_sites_conf]} {
+1307:        global macports::archive_sites_conf
+1308:        set archive_sites_conf [file join $macports_conf_path archive_sites.conf]
+1527:    if {![info exists binpath]} {
+1530:        set env(PATH) $binpath
+2136:    # archive_sites.conf handling
+2137:    $workername alias get_archive_sites_conf_values macports::get_archive_sites_conf_values
+7203:# read and cache archive_sites.conf (called from port1.0 code)
+7204:proc macports::get_archive_sites_conf_values {} {
+7205:    variable archive_sites_conf_values
+7206:    if {![info exists archive_sites_conf_values]} {
+7207:        variable archive_sites_conf
+7209:        set archive_sites_conf_values [list]
+7220:        if {[file isfile $archive_sites_conf]} {
+7221:            set fd [open $archive_sites_conf r]
+7235:                                lappend archive_sites_conf_values portfetch::mirror_sites::sites($cur_name) $processed_urls
+7238:                                lappend archive_sites_conf_values portfetch::mirror_sites::archive_${option}($cur_name) $trimmedval
+7242:                            ui_warn "archive_sites.conf: ignoring '$option' occurring before name"
+7245:                        ui_warn "archive_sites.conf: ignoring unknown key '$option'"
+7256:                        lappend archive_sites_conf_values portfetch::mirror_sites::archive_${key}($cur_name) $defaults($key)
+7261:                    lappend archive_sites_conf_values portfetch::mirror_sites::archive_frameworks_dir($cur_name) $archive_frameworks_dir($cur_name)
+7264:                    ui_warn "archive_sites.conf: no urls set for $cur_name"
+7266:                    lappend archive_sites_conf_values portfetch::mirror_sites::sites($cur_name) {}
+7271:    return $archive_sites_conf_values
+prefix              	/opt/local
+portdbpath          	/opt/local/var/macports
+applications_dir    	/Applications/MacPorts
+frameworks_dir      	/opt/local/Library/Frameworks
+sources_conf        	/opt/local/etc/macports/sources.conf
+archive_sites_conf      /opt/local/etc/macports/archive_sites.conf
+pubkeys_conf            /opt/local/etc/macports/pubkeys.conf
+variants_conf       	/opt/local/etc/macports/variants.conf
+LICENCE macports ./local/libexec/macports/lib/tcllibc2.0/license.terms: <<Undefined>> 
+macports: MacPorts-2.12.7-15-Sequoia.pkg checked
+== macports arm64: 28 MB in 1274 files
+-- arm64: 6 programs, 15 libraries, needs macOS 15.0, 7 of Apple's libraries
+   signed: developer QTA3A3B7F3 hardened (21)
+   not found in the layer: /opt/local/libexec/macports/lib/libtcl8.6.dylib  < local/libexec/macports/bin/tclsh8.6
+-- x86_64: 6 programs, 15 libraries, needs macOS 15.0, 7 of Apple's libraries
+   signed: developer QTA3A3B7F3 hardened (21)
+   not found in the layer: /opt/local/libexec/macports/lib/libtcl8.6.dylib  < local/libexec/macports/bin/tclsh8.6
+   script needs /opt/local/libexec/macports/bin/tclsh8.6: 3 files, such as local/bin/port
+   named inside, not known: /bin/port < bin/port, /bin/tclsh8.6 < local/bin/port
+== macports: test script with this runner's own programs
+SKIP: only in the VM
