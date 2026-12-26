@@ -40,9 +40,7 @@ static const struct { unsigned short code; NSEventModifierFlags flag; } modifier
 static GuestMenus *menus;
 static NSMutableArray<NSMenuItem *> *local_entries; /* entries that act on the Mac's side */
 @class GuestView;
-static void present(GuestView *v), wear_icon(void), arrange(void), tell_dock(void), give_layers(GuestView *v, bool spins);
-static CALayer *new_spinner(void);
-static void place_spinner(CALayer *c, CGRect r);
+static void present(GuestView *v), wear_icon(void), arrange(void), tell_dock(void), give_layers(GuestView *v, bool filled);
 
 void (*windows_resize)(int, int);
 static bool whole_on; /* the guest's whole screen shows, as window/whole.h has it */
@@ -139,19 +137,19 @@ static void take_menus(NSString *line) {
 @property int asleep; /* in the Dock: 1 once the guest has said so, 2 once it's also gone from the guest's list */
 @property CGRect guest; /* in points of the guest's screen, from its top left corner */
 @property double opened, pictured; /* when it opened, when it last had a picture that isn't black */
-@property (nonatomic, strong) CALayer *spinner, *front; /* the spinner is always there, and the guest's picture lies in front of it */
+@property (nonatomic, strong) CALayer *front, *spinner; /* the guest's picture, over the empty window's own color; what shows until there is one */
 @property (nonatomic, strong) NSData *fronts; /* the boxes of the windows in front of it that cover a part, in the guest's points */
 @property double moved; /* when those or its own place last changed */
 @end
 
-/* An empty window in the Mac's look with the spinner that macOS shows while it brings windows back. */
+/* The Mac's own look for something that takes a moment. */
 static CALayer *new_spinner(void) {
     CALayer *c = [CALayer layer], *bar = [CALayer layer];
     CAReplicatorLayer *ring = [CAReplicatorLayer layer];
     [NSApp.effectiveAppearance performAsCurrentDrawingAppearance:^{
-        c.backgroundColor = NSColor.windowBackgroundColor.CGColor;
         bar.backgroundColor = NSColor.secondaryLabelColor.CGColor;
     }];
+    c.hidden = YES;
     ring.bounds = CGRectMake(0, 0, 32, 32);
     ring.instanceCount = 8;
     ring.instanceDelay = 0.1;
@@ -179,20 +177,21 @@ static void place_spinner(CALayer *c, CGRect r) {
     [CATransaction commit];
 }
 
-/* 64 points of the window, and 32 along its title bar with the buttons, are enough to tell. */
-static bool black(CGRect r) {
+/* 64 points of the window, and 32 along its title bar with the buttons, are enough to tell. A new window can have a few points of color before the rest is drawn, so it counts as
+ * black until a quarter of it or most of its title bar isn't. */
+static bool black(CGRect r, bool fresh) {
     size_t w = IOSurfaceGetWidth(screen), h = IOSurfaceGetHeight(screen), row = IOSurfaceGetBytesPerRow(screen);
     double k = w / points.width;
-    uint32_t any = 0;
+    int inside = 0, title = 0;
     IOSurfaceLock(screen, kIOSurfaceLockReadOnly, NULL);
     const uint8_t *at = IOSurfaceGetBaseAddress(screen);
     for (int i = 0; i < 96; i++) {
         double x = (r.origin.x + r.size.width * (i % 8 + 0.5) / 8) * k, y = (r.origin.y + r.size.height * (i / 8 + 0.5) / 8) * k;
         if (i >= 64) x = (r.origin.x + (i - 64) * 3) * k, y = (r.origin.y + 15) * k;
-        if (x >= 0 && y >= 0 && x < w && y < h) any |= *(const uint32_t *)(at + (size_t)y * row + (size_t)x * 4) & 0xffffff;
+        if (x >= 0 && y >= 0 && x < w && y < h) *(i < 64 ? &inside : &title) += (*(const uint32_t *)(at + (size_t)y * row + (size_t)x * 4) & 0xffffff) != 0;
     }
     IOSurfaceUnlock(screen, kIOSurfaceLockReadOnly, NULL);
-    return !any;
+    return fresh ? inside < 16 && title < 20 : !inside && !title;
 }
 
 /* The guest draws all windows on one screen, so the picture of a covered window would hold parts of the others. Such a window gets a picture of its own: what shows
@@ -205,7 +204,7 @@ static bool black(CGRect r) {
     IOSurfaceRef shown[2];
     int turn;
     bool frozen;
-    double empty; /* since when the guest draws it black */
+    double first, rounded, empty; /* when its first picture came; when its corners were last looked at; since when the guest draws it black */
 }
 - (void)dealloc {
     free(own);
@@ -264,6 +263,15 @@ static bool black(CGRect r) {
     return [self surface:own];
 }
 
+/* A copy right away. The card may draw black into the surface that the window shows, which nothing else can stand in for yet. */
+- (IOSurfaceRef)at_once {
+    box w = [self box:_guest by:(double)IOSurfaceGetWidth(screen) / points.width];
+    if (!across) return NULL;
+    [self copy:&w count:1 of:w to:newest];
+    copied = CFAbsoluteTimeGetCurrent();
+    return [self surface:newest];
+}
+
 - (IOSurfaceRef)surface:(const uint32_t *)from {
     size_t x = across, y = tall;
     turn = !turn;
@@ -282,6 +290,26 @@ static bool black(CGRect r) {
 - (BOOL)acceptsFirstResponder { return YES; }
 - (BOOL)acceptsFirstMouse:(NSEvent *)e { return YES; }
 
+/* The guest's windows have round corners of several sizes on a black screen. The first point of the top left one that isn't black, on the way to the middle, tells the size. */
+- (void)round {
+    if (_fronts.length || self.window.level != NSNormalWindowLevel || self.layer.cornerRadius == 0) return;
+    double k = IOSurfaceGetWidth(screen) / points.width;
+    size_t x = (size_t)lround(_guest.origin.x * k), y = (size_t)lround(_guest.origin.y * k), i = 0, most = (size_t)(16 * k);
+    if (_guest.origin.x < 0 || _guest.origin.y < 0 || x + most >= IOSurfaceGetWidth(screen) || y + most >= IOSurfaceGetHeight(screen)) return;
+    IOSurfaceLock(screen, kIOSurfaceLockReadOnly, NULL);
+    const uint8_t *at = IOSurfaceGetBaseAddress(screen);
+    size_t row = IOSurfaceGetBytesPerRow(screen);
+    for (; i < most; i++) {
+        const uint8_t *p = at + (y + i) * row + (x + i) * 4;
+        if (p[0] + p[1] + p[2] > 60) break;
+    }
+    IOSurfaceUnlock(screen, kIOSurfaceLockReadOnly, NULL);
+    double radius = round(i / k / (1 - M_SQRT1_2));
+    if (i == most || radius < 4 || radius == self.layer.cornerRadius) return;
+    self.layer.cornerRadius = radius;
+    [self.window invalidateShadow];
+}
+
 - (void)put:(id)picture at:(CGRect)frame {
     CALayer *whole = _front.sublayers.firstObject;
     [CATransaction begin];
@@ -291,16 +319,14 @@ static bool black(CGRect r) {
     [CATransaction commit];
 }
 
-/* The guest's window server draws a window black for a moment while it opens and closes: its title bar and buttons too. Then the last picture stays for a moment, and the
- * spinner follows. A window that stays black for longer is black itself. */
-#define KEEPS_LAST 0.15
+/* The guest's window server draws a window black for a moment while it opens and closes: its title bar and buttons too. The last picture stays then.
+ * A window that is black for longer is black itself. */
 #define BLACK_ITSELF 5.0
 
 - (void)uncover:(bool)picture {
     [CATransaction begin];
     CATransaction.disableActions = YES;
     _front.hidden = !picture;
-    _spinner.hidden = picture; /* so that it doesn't draw all the time behind a picture */
     [CATransaction commit];
 }
 
@@ -315,7 +341,7 @@ static bool black(CGRect r) {
 
 /* The layer holds the whole screen, moved so that the guest's window shows. */
 - (void)show {
-    place_spinner(_spinner, self.bounds);
+    if (_spinner) place_spinner(_spinner, self.bounds);
     if (!CGRectEqualToRect(_front.frame, self.bounds)) {
         [CATransaction begin];
         CATransaction.disableActions = YES;
@@ -324,20 +350,23 @@ static bool black(CGRect r) {
     }
     if (!screen || !points.width || _asleep) return;
     double now = CFAbsoluteTimeGetCurrent();
-    if (!black(_guest)) empty = 0;
+    if (!black(_guest, !_pictured || now - first < 1)) empty = 0;
     else if (!empty) {
         empty = now;
-        for (int i = 0; i < 2; i++) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)((i ? BLACK_ITSELF : KEEPS_LAST) * NSEC_PER_SEC) + 20000000), dispatch_get_main_queue(), ^{ [self show]; });
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(BLACK_ITSELF * NSEC_PER_SEC) + 20000000), dispatch_get_main_queue(), ^{ [self show]; });
     }
-    if (empty && now - empty < BLACK_ITSELF) {
-        [self freeze];
-        if (now - empty >= KEEPS_LAST) [self uncover:false];
-        return;
+    if (empty && now - empty < BLACK_ITSELF) return [self freeze];
+    if (!_pictured) {
+        first = now;
+        printf("a window's first picture came %.1f s after it opened\n", now - _opened);
+        [_spinner removeFromSuperlayer];
+        _spinner = nil;
     }
-    if (!_pictured) printf("a window's first picture came %.1f s after it opened\n", now - _opened);
+    if (!_pictured || now - rounded > 1) rounded = now, [self round];
     _pictured = now;
     frozen = false;
     IOSurfaceRef alone = [self alone];
+    if (!alone && now - first < 1) alone = [self at_once];
     [self put:(__bridge id)(alone ?: screen) at:alone ? CGRectMake(0, 0, _guest.size.width, _guest.size.height)
                                                        : CGRectMake(-_guest.origin.x, CGRectGetMaxY(_guest) - points.height, points.width, points.height)];
     [self uncover:true];
@@ -349,6 +378,7 @@ static bool black(CGRect r) {
 
 - (void)mouse:(NSEvent *)e as:(CGEventType)type {
     CGPoint m = self.place;
+    if (pointer && NSApp.isActive) [pointer set];
     say([NSString stringWithFormat:@"mouse %d %ld %ld %.1f %.1f %lu\n", (int)type, (long)e.buttonNumber, type == kCGEventMouseMoved ? 0 : (long)e.clickCount, m.x,
          m.y, (unsigned long)e.modifierFlags]);
 }
@@ -366,7 +396,7 @@ static bool black(CGRect r) {
 - (void)scrollWheel:(NSEvent *)e {
     CGPoint m = self.place;
     double k = e.hasPreciseScrollingDeltas ? 1 : 10;
-    say([NSString stringWithFormat:@"scroll %.1f %.1f %.1f %.1f\n", m.x, m.y, e.scrollingDeltaX * k, e.scrollingDeltaY * k]);
+    say([NSString stringWithFormat:@"scroll %.1f %.1f %.1f %.1f %lu %lu\n", m.x, m.y, e.scrollingDeltaX * k, e.scrollingDeltaY * k, (unsigned long)e.phase, (unsigned long)e.momentumPhase]);
 }
 - (void)key:(NSEvent *)e down:(int)down { say([NSString stringWithFormat:@"key %d %d %lu\n", e.keyCode, down, (unsigned long)e.modifierFlags]); }
 - (void)keyDown:(NSEvent *)e { [self key:e down:e.isARepeat ? 2 : 1]; }
@@ -404,11 +434,12 @@ static bool black(CGRect r) {
 }
 @end
 
-static void give_layers(GuestView *v, bool spins) {
+static void give_layers(GuestView *v, bool filled) {
     v.layer = [CALayer layer];
     v.wantsLayer = YES;
     v.layer.masksToBounds = YES;
-    if (spins) [v.layer addSublayer:v.spinner = new_spinner()];
+    if (filled) [NSApp.effectiveAppearance performAsCurrentDrawingAppearance:^{ v.layer.backgroundColor = NSColor.windowBackgroundColor.CGColor; }];
+    if (filled) [v.layer addSublayer:v.spinner = new_spinner()];
     [v.layer addSublayer:v.front = [CALayer layer]];
     v.front.masksToBounds = YES;
     v.front.backgroundColor = NSColor.blackColor.CGColor;
@@ -456,7 +487,7 @@ static void arrange(void) {
     }
 }
 
-/* A new window comes up at once, with a spinner. A menu waits for its picture for half a second. */
+/* A new window comes up at once, empty in the Mac's own color until its picture comes, and with a spinner if that takes longer than one notices. A menu waits for its picture for half a second. */
 static void present(GuestView *v) {
     static bool any;
     NSWindow *w = v.window;
@@ -465,6 +496,7 @@ static void present(GuestView *v) {
     if (!any) any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES], wear_icon();
     [w orderFrontRegardless];
     if (w.level != NSNormalWindowLevel) return;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 250000000), dispatch_get_main_queue(), ^{ place_spinner(v.spinner, v.bounds); v.spinner.hidden = NO; });
     [w makeKeyWindow];
     arrange();
 }
@@ -583,6 +615,7 @@ static void take_icon(NSString *line) {
 
 static void use_pointer(NSImage *i, NSPoint hot) {
     pointer = [[NSCursor alloc] initWithImage:i hotSpot:hot];
+    if (NSApp.isActive && [NSApp windowWithWindowNumber:[NSWindow windowNumberAtPoint:NSEvent.mouseLocation belowWindowWithWindowNumber:0]]) [pointer set];
     for (NSWindow *w in windows.allValues) [w invalidateCursorRectsForView:w.contentView];
 }
 
@@ -741,6 +774,12 @@ static void add_own(NSMenu *m, NSArray<NSDictionary *> *entries) {
     return m;
 }
 @end
+
+/* The Dock shows a program's own icon only while it runs, and a plain one for the moment that its entry stays after that. So the entry goes first. */
+void windows_end(void) {
+    dispatch_async(dispatch_get_main_queue(), ^{ NSApp.activationPolicy = NSApplicationActivationPolicyAccessory; });
+    usleep(200000);
+}
 
 void windows_run(const char *vsock_dir, const char *helper) {
     static char *args[2];

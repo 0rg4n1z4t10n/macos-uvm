@@ -37,6 +37,7 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 - (instancetype)initWithSize:(NSSize)s;
 @end
 @interface NSCursor : NSObject
+- (void)set;
 @property (class, readonly, strong) NSCursor *currentSystemCursor;
 @property (readonly, strong) NSImage *image;
 @property (readonly) NSPoint hotSpot;
@@ -51,6 +52,8 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @property (readonly) NSInteger buttonNumber, clickCount;
 @property (readonly) NSPoint locationInWindow;
 @property (readonly) CGFloat scrollingDeltaX, scrollingDeltaY;
+@property (readonly) NSUInteger phase, momentumPhase;
+@property (class, readonly, getter=isSwipeTrackingFromScrollEventsEnabled) BOOL swipeTrackingFromScrollEventsEnabled;
 @property (readonly) BOOL hasPreciseScrollingDeltas;
 @property (readonly, getter=isARepeat) BOOL ARepeat;
 @property (readonly) unsigned short keyCode;
@@ -217,6 +220,7 @@ FRAMEWORK NSString *const NSPasteboardTypeString;
 @property (readonly) CGFloat backingScaleFactor;
 - (void)orderOut:(id)s;
 - (void)toggleFullScreen:(id)s;
++ (NSInteger)windowNumberAtPoint:(NSPoint)p belowWindowWithWindowNumber:(NSInteger)n;
 - (void)performMiniaturize:(id)s;
 - (NSPoint)convertPointFromScreen:(NSPoint)p;
 @property (weak) NSView *initialFirstResponder;
@@ -282,6 +286,7 @@ extern NSString *const NSWindowDidDeminiaturizeNotification;
 - (void)performAsCurrentDrawingAppearance:(void (^)(void))b;
 @end
 @interface NSApplication : NSResponder
+- (NSWindow *)windowWithWindowNumber:(NSInteger)n;
 @property (readonly, strong) NSAppearance *effectiveAppearance;
 @property (class, readonly, strong) NSApplication *sharedApplication;
 @property NSApplicationActivationPolicy activationPolicy;

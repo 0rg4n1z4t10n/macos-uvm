@@ -1,4 +1,5 @@
 #import "base.h"
+#include "hidden.h"
 #include "own.h"
 #include <mach-o/dyld.h>
 #include <sys/mount.h>
@@ -300,9 +301,10 @@ static int make_layer_image(NSString *name, NSString *about, NSString *spec, NSS
 }
 
 /* Two things that the full system's libraries look for in places where recovery has something else: fonts, which recovery keeps one folder further down, and the folders of
- * the frameworks that came with them. A program that asks for its framework's version finds nothing otherwise, and Safari ends. */
+ * the frameworks that recovery lacks. A program that asks for its framework's version finds nothing otherwise, and Safari ends. Recovery's own folders stay as they are: Apple
+ * keeps only what recovery lacks in the other place, and QuartzCore there has one file without the rest, with which the window server ends. */
 static int fit_prepare(NSString *helpers) {
-    static const char *version = "1";
+    static const char *version = "2";
     NSString *recipe = in_cache(@"fit-recipe.txt"), *fonts = @"/System/Library/Fonts";
     if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:@(version)]) return 0;
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
@@ -316,10 +318,14 @@ static int fit_prepare(NSString *helpers) {
         NSString *at = [@"/System/Library/" stringByAppendingString:kind];
         spec = [NSMutableString stringWithFormat:@"tree\t%@%@\t/\tall\n", base, at];
         for (NSString *n in [files contentsOfDirectoryAtPath:[system stringByAppendingString:at] error:nil]) {
-            if ([files fileExistsAtPath:[NSString stringWithFormat:@"%@%@/%@", base, at, n]]) [spec appendFormat:@"drop\t/%@\n", n];
-            [spec appendFormat:@"link\t/%@\t/System/Cryptexes/OS%@/%@\n", n, at, n];
+            if (![files fileExistsAtPath:[NSString stringWithFormat:@"%@%@/%@", base, at, n]]) [spec appendFormat:@"link\t/%@\t/System/Cryptexes/OS%@/%@\n", n, at, n];
         }
         bad = bad || make_layer_image(kind.lowercaseString, [NSString stringWithFormat:@"{\"order\": %d, \"mount\": \"%@\"}\n", order++, at], spec, helpers);
+    }
+    for (NSString *kind in bad ? @[] : @[@"Fonts", @"Frameworks", @"PrivateFrameworks"]) {
+        NSString *disk = mounted([kind.lowercaseString stringByAppendingString:@".img"], @"uvm-fit");
+        bad = bad || !disk || hidden([base stringByAppendingFormat:@"/System/Library/%@", kind].fileSystemRepresentation, disk.fileSystemRepresentation);
+        close_image(disk);
     }
     close_image(system);
     close_image(base);

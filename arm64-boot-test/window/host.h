@@ -5,6 +5,8 @@
 /* RESIZE offers the guest another size of its screen, in pixels, while the whole of it shows; may be NULL. */
 extern void (*windows_resize)(int width, int height);
 void windows_run(const char *vsock_dir, const char *helper);
+/* Right before the process ends. */
+void windows_end(void);
 /* A new picture of the guest's whole screen, an IOSurface, from any thread. */
 void windows_frame(void *screen);
 /* The guest's pointer as gfx_config's pointer has it, from any thread. */

@@ -5,6 +5,7 @@
  *   uvm-draw devices    the graphics cards that a program finds, as root and as the window server's user
  *   uvm-draw look       light or dark, and whether backgrounds should be solid
  *   uvm-draw settle     tells the window server that the user's settings are there
+ *   uvm-draw opening    for 25 seconds, how much of each new window is drawn yet
  *   uvm-draw titlebar   the look that programs get, what a title bar is made of, and its color on the screen with red behind it
  *   uvm-draw keys       whether the key store answers
  *   uvm-draw window     a red window, as the window server shows it on the screen and as it keeps it */
@@ -205,6 +206,40 @@ static void window(void) {
     }
 }
 
+/* How much of a new window is there yet, by itself and on the screen, whenever that changes. */
+static void opening(void) {
+    CGImageRef (*list)(CGRect, uint32_t, uint32_t, uint32_t) = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
+    NSMutableDictionary *last = [NSMutableDictionary dictionary];
+    double since = now();
+    bool first = true;
+    while (now() - since < 25000) {
+        @autoreleasepool {
+            for (NSDictionary *w in CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, 0))) {
+                NSNumber *id = w[(__bridge NSString *)kCGWindowNumber];
+                if ([w[(__bridge NSString *)kCGWindowLayer] intValue] || (first && (last[id] = @""))) continue;
+                if ([last[id] isEqual:@""]) continue;
+                CGRect r;
+                CGRectMakeWithDictionaryRepresentation((__bridge CFDictionaryRef)w[(__bridge NSString *)kCGWindowBounds], &r);
+                NSMutableString *t = [NSMutableString stringWithFormat:@"%@ %.0fx%.0f at %.0f %.0f alpha %@", id, r.size.width, r.size.height, r.origin.x, r.origin.y, w[@"kCGWindowAlpha"]];
+                for (int k = 0; k < 2; k++) {
+                    CGImageRef i = k ? list(r, kCGWindowListOptionOnScreenOnly, 0, 0) : list(CGRectNull, kCGWindowListOptionIncludingWindow, (uint32_t)id.intValue, kCGWindowImageBoundsIgnoreFraming);
+                    size_t n = 0, clear = 0, dark = 0;
+                    uint32_t p[64 * 64] = {0};
+                    CGContextRef c = CGBitmapContextCreate(p, 64, 64, 8, 256, CGColorSpaceCreateDeviceRGB(), (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+                    if (i) CGContextDrawImage(c, CGRectMake(0, 0, 64, 64), i), CGImageRelease(i);
+                    CGContextRelease(c);
+                    for (; n < 64 * 64; n++) clear += p[n] >> 24 < 20, dark += (p[n] & 0xf8f8f8) == 0;
+                    [t appendFormat:@", %s %2zu%% clear %2zu%% black", k ? "screen" : "itself", clear * 100 / n, dark * 100 / n];
+                }
+                if (![t isEqual:last[id]]) printf("%.2f %s\n", (now() - since) / 1000, t.UTF8String), fflush(stdout);
+                last[id] = t;
+            }
+            first = false;
+        }
+        usleep(15000);
+    }
+}
+
 static NSString *names(NSArray *filters) {
     NSMutableArray *n = [NSMutableArray array];
     for (id f in [filters isKindOfClass:NSArray.class] ? filters : @[]) [n addObject:[[f valueForKey:@"name"] description] ?: @"?"];
@@ -223,10 +258,29 @@ static void layers(CALayer *l, int depth) {
     for (CALayer *k in l.sublayers) layers(k, depth + 1);
 }
 
+/* Each change of the pointer for 10 s. HIDE: hides it first. */
+static void cursor(bool hide) {
+    int (*seed)(void) = dlsym(RTLD_DEFAULT, "SLSCurrentCursorSeed"), (*me)(void) = dlsym(RTLD_DEFAULT, "SLSMainConnectionID"), (*set)(int, int, CFStringRef, CFTypeRef) = dlsym(RTLD_DEFAULT, "SLSSetConnectionProperty");
+    if (hide) printf("in the background %d, hidden %d\n", set(me(), me(), (__bridge CFStringRef)@"SetsCursorInBackground", kCFBooleanTrue), CGDisplayHideCursor(CGMainDisplayID()));
+    NSString *last = nil;
+    for (int i = 0; i < 500; i++, usleep(20000)) {
+        @autoreleasepool {
+            NSCursor *c = NSCursor.currentSystemCursor;
+            CGEventRef e = CGEventCreate(NULL);
+            CGPoint p = CGEventGetLocation(e);
+            CFRelease(e);
+            NSString *now = [NSString stringWithFormat:@"seed %d, %.0f x %.0f, hot spot %.0f %.0f, visible %d", seed(), c.image.size.width, c.image.size.height, c.hotSpot.x, c.hotSpot.y, CGCursorIsVisible()];
+            if (![now isEqual:last]) printf("%.2f at %.0f %.0f: %s\n", i * .02, p.x, p.y, now.UTF8String), fflush(stdout);
+            last = now;
+        }
+    }
+}
+
 static void look(void) {
     bool (*base)(const char *) = dlsym(RTLD_DEFAULT, "os_variant_is_basesystem");
     printf("counts as recovery: %d\n", base ? base("com.apple.WindowServer") : -1);
     NSApplication *app = NSApplication.sharedApplication;
+    printf("a swipe goes to the page before: %s\n", NSEvent.swipeTrackingFromScrollEventsEnabled ? "yes" : "no");
     printf("look %s, solid backgrounds %s\n", [[app valueForKeyPath:@"effectiveAppearance.name"] description].UTF8String,
            [[[NSClassFromString(@"NSWorkspace") valueForKey:@"sharedWorkspace"] valueForKey:@"accessibilityDisplayShouldReduceTransparency"] description].UTF8String);
 }
@@ -466,6 +520,9 @@ int main(int argc, char **argv) {
             else if (!strcmp(argv[i], "titlebar")) titlebar(false);
             else if (!strcmp(argv[i], "titlebar-dark")) titlebar(true);
             else if (!strcmp(argv[i], "look")) look();
+            else if (!strcmp(argv[i], "cursor")) cursor(false);
+            else if (!strcmp(argv[i], "cursor-hidden")) cursor(true);
+            else if (!strcmp(argv[i], "opening")) opening();
             else if (!strcmp(argv[i], "settle")) settle();
             else if (!strcmp(argv[i], "tabs")) tabs(false);
             else if (!strcmp(argv[i], "tabs-dark")) tabs(true);

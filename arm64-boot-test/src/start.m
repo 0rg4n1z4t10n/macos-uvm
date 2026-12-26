@@ -168,7 +168,11 @@ static int until_end(running *r) {
     return how;
 }
 
-static void *beside_windows(void *r) { _exit(until_end(r)); }
+static void *beside_windows(void *r) {
+    int code = until_end(r);
+    windows_end();
+    _exit(code);
+}
 
 int start_vm(int argc, char **argv) {
     char image[PATH_MAX], dir[PATH_MAX], text[256];

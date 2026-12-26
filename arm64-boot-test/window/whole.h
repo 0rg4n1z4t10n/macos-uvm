@@ -65,7 +65,6 @@ static NSMenu *menu_of_whole(void) {
     return CGPointMake(fmax(0, fmin(x, points.width - 1)), fmax(0, fmin(y, points.height - 1)));
 }
 - (void)show {
-    place_spinner(self.spinner, self.bounds);
     [CATransaction begin];
     CATransaction.disableActions = YES;
     self.front.frame = self.bounds;

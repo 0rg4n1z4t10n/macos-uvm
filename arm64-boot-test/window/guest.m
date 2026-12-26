@@ -14,7 +14,7 @@
  *   dockdo COMMAND TAG       that entry of the program's own Dock menu
  *   dock X Y WIDTH HEIGHT SIDE   where the Mac's Dock is, so that zoomed windows stop there; SIDE is 2 for the bottom, 3 left, 4 right
  *   reopen     quit     (what the Dock sends to a program: open a window if there is none, and end)
- *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY     key CODE DOWN FLAGS (DOWN is 2 for a repeat)     (types, codes and flags as in CGEventTypes.h)
+ *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY PHASE MOMENTUM (as in NSEvent)     key CODE DOWN FLAGS (DOWN is 2 for a repeat)     (types, codes and flags as in CGEventTypes.h)
  * uvm-window --parents           each window and the one it hangs on
  * uvm-window --ready             status 0 if the window server takes connections, else 75. It runs for a while before it does, and a program that starts then has no windows
  * uvm-window --dock              waits up to 2 s for the Dock's stand-in, since a program looks for the Dock only when it starts
@@ -87,6 +87,24 @@ static NSString *listing(void) {
         n++;
     }
     return [NSString stringWithFormat:@"windows %d %.0f %.0f\n%@", n, screen.width, screen.height, s];
+}
+
+/* Where fingers on a trackpad are in a gesture. NSEvent and CGEvent number that differently: begun, still, moved, ended, called off, resting. */
+static int64_t finger_phase(unsigned phase) {
+    static const uint8_t in_events[] = {1, 2, 2, 4, 8, 128};
+    return phase ? in_events[__builtin_ctz(phase) % 6] : 0;
+}
+
+/* A trackpad sends this beside each step of a scroll, and programs follow a swipe between pages by it. From macrdp (server/gestures.m), also by Pedro. */
+static CGEventRef swipe_step(CGEventSourceRef source, double dx, double dy, int64_t phase) {
+    CGEventRef e = CGEventCreate(source);
+    if (!e) return NULL;
+    CGEventSetType(e, (CGEventType)29); /* a gesture */
+    CGEventSetIntegerValueField(e, (CGEventField)110, 6); /* a scroll, among IOHIDEvent's types */
+    CGEventSetIntegerValueField(e, (CGEventField)132, phase);
+    CGEventSetDoubleValueField(e, (CGEventField)118, dx);
+    CGEventSetDoubleValueField(e, (CGEventField)119, dy);
+    return e;
 }
 
 static void post(CGEventRef e, uint64_t flags) {
@@ -442,6 +460,7 @@ static void input(const char *line) {
     static CGEventSourceRef source;
     if (!source) source = CGEventSourceCreate(kCGEventSourceStateHIDSystemState);
     int type, button, clicks, code, down;
+    unsigned phase, momentum;
     double x, y, dx, dy;
     unsigned long long flags;
     if (sscanf(line, "mouse %d %d %d %lf %lf %llu", &type, &button, &clicks, &x, &y, &flags) == 6) {
@@ -451,15 +470,22 @@ static void input(const char *line) {
         static CGPoint pressed;
         if (type == kCGEventLeftMouseDown) pressed = CGPointMake(x, y);
         if (type == kCGEventLeftMouseUp) after_click(pressed, CGPointMake(x, y), flags & kCGEventFlagMaskAlternate);
-    } else if (sscanf(line, "scroll %lf %lf %lf %lf", &x, &y, &dx, &dy) == 4) {
+    } else if (sscanf(line, "scroll %lf %lf %lf %lf %u %u", &x, &y, &dx, &dy, &phase, &momentum) == 6) {
         static double left_x, left_y;
         left_x += dx, left_y += dy;
         int32_t by_x = (int32_t)left_x, by_y = (int32_t)left_y;
         left_x -= by_x, left_y -= by_y;
-        if (!by_x && !by_y) return;
+        if (!by_x && !by_y && !phase && !momentum) return;
         CGEventRef e = CGEventCreateScrollWheelEvent(source, kCGScrollEventUnitPixel, 2, by_y, by_x);
-        if (e) CGEventSetLocation(e, CGPointMake(x, y));
+        if (!e) return;
+        CGEventSetLocation(e, CGPointMake(x, y));
+        if (phase || momentum) {
+            CGEventSetIntegerValueField(e, kCGScrollWheelEventIsContinuous, 1);
+            CGEventSetIntegerValueField(e, kCGScrollWheelEventScrollPhase, finger_phase(phase));
+            CGEventSetIntegerValueField(e, kCGScrollWheelEventMomentumPhase, momentum & 1 ? 1 : momentum & 6 ? 2 : momentum ? 3 : 0);
+        }
         post(e, 0);
+        if (phase && (e = swipe_step(source, dx, dy, finger_phase(phase)))) CGEventSetLocation(e, CGPointMake(x, y)), post(e, 0);
     } else if (sscanf(line, "key %d %d %llu", &code, &down, &flags) == 3) {
         CGEventRef e = CGEventCreateKeyboardEvent(source, (CGKeyCode)code, down != 0);
         if (e && down == 2) CGEventSetIntegerValueField(e, kCGKeyboardEventAutorepeat, 1);
@@ -553,12 +579,17 @@ static int picture(const char *file) {
     return ![[jpeg base64EncodedStringWithOptions:0] writeToFile:@(file) atomically:YES encoding:NSUTF8StringEncoding error:nil];
 }
 
-/* Hides the guest's pointer. Programs still set and see its look, and events move it as before. A program in the background may do so only with this property. */
+/* Hides the guest's pointer. Programs still set and see its look, and events move it as before. A program in the background may do so only with this property, and macOS shows
+ * the pointer again whenever another program starts, so this is looked after all the time. */
 static void hide_pointer(void) {
-    int (*me)(void) = dlsym(RTLD_DEFAULT, "SLSMainConnectionID"), (*set)(int, int, CFStringRef, CFTypeRef) = dlsym(RTLD_DEFAULT, "SLSSetConnectionProperty");
-    int bad = me && set ? set(me(), me(), (__bridge CFStringRef)@"SetsCursorInBackground", kCFBooleanTrue) : -1;
-    if (!bad) bad = CGDisplayHideCursor(CGMainDisplayID());
-    if (bad) fprintf(stderr, "the guest's pointer can't be hidden: %d\n", bad);
+    static int asked, refused;
+    if (!asked++) {
+        int (*me)(void) = dlsym(RTLD_DEFAULT, "SLSMainConnectionID"), (*set)(int, int, CFStringRef, CFTypeRef) = dlsym(RTLD_DEFAULT, "SLSSetConnectionProperty");
+        refused = me && set ? set(me(), me(), (__bridge CFStringRef)@"SetsCursorInBackground", kCFBooleanTrue) : -1;
+    }
+    if (refused || !CGCursorIsVisible()) return;
+    refused = CGDisplayHideCursor(CGMainDisplayID());
+    if (refused) fprintf(stderr, "the guest's pointer can't be hidden: %d\n", refused);
 }
 
 static void tell_pointer(void) {
@@ -626,9 +657,9 @@ int main(int argc, char **argv) {
     });
     NSString *last = @"", *told = nil;
     fputs("it watches the guest's windows\n", stderr);
-    hide_pointer();
     for (;; usleep(16000)) {
         @autoreleasepool {
+            hide_pointer();
             tell_pointer();
             NSString *now = listing();
             if ([now isEqual:last]) continue;

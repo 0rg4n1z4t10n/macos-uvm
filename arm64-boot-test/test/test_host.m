@@ -68,10 +68,7 @@ static NSWindow *titled(NSString *t) {
     return nil;
 }
 
-static bool spins(NSString *t) {
-    NSArray<CALayer *> *l = titled(t).contentView.layer.sublayers;
-    return l.count == 2 && !l[0].hidden && l[1].hidden;
-}
+static bool empty(NSString *t) { return titled(t).contentView.layer.sublayers.lastObject.hidden; }
 
 static void switch_view(void) {
     for (NSMenuItem *m in NSApp.mainMenu.itemArray)
@@ -88,10 +85,13 @@ static void play(void) {
     CHECK([said hasPrefix:@"dock "], "the guest hears where the Dock is: %s", said.UTF8String);
     tell([NSString stringWithFormat:@"windows 1 %.0f %.0f\n1 50 0 100 100 400 300 back\nicon Terminal -\n", p.width, p.height]);
     usleep(300000);
-    on_main(^{ CHECK(titled(@"back").visible && spins(@"back"), "a window shows at once, with a spinner"); });
+    on_main(^{ CHECK(titled(@"back").visible && empty(@"back"), "a window shows at once, empty"); });
+    frame(p, back, (CGRect){{110, 105}, {30, 20}}, 0xff000000);
+    usleep(100000);
+    on_main(^{ CHECK(empty(@"back"), "a few points of color are no picture yet"); });
     usleep(300000);
     for (int i = 0; i < 4; i++) frame(p, back, none, 0xff00ff00), usleep(300000);
-    on_main(^{ CHECK(!spins(@"back"), "the spinner goes with the first picture"); });
+    on_main(^{ CHECK(!empty(@"back"), "then with its picture"); });
     tell(@"pointer 16.0 24.0 4.0 5.0 iVBORw0KGgoAAAANSUhEUgAAACAAAAAwCAYAAABwrHhvAAAAM0lEQVR42u3OIQEAAAwEoetfeovxBoGnq1tKQEBAQEBAQEBAQEBAQEBAQEBAQEBAQGAdeHEJ9KaRLq68AAAAAElFTkSuQmCC\n");
     on_main(^{
         NSRect r = titled(@"back").frame;
@@ -120,15 +120,13 @@ static void play(void) {
     on_main(^{
         int n[4];
         counts(titled(@"back"), n);
-        CHECK(!n[3] && n[1] == 80 * 60 && !spins(@"back"), "a window that turns black keeps its picture: %d its own, %d black", n[1], n[3]);
+        CHECK(!n[3] && n[1] == 80 * 60 && !empty(@"back"), "a window that turns black keeps its picture: %d its own, %d black", n[1], n[3]);
     });
-    usleep(500000);
-    on_main(^{ CHECK(spins(@"back"), "then the spinner"); });
     sleep(5);
-    on_main(^{ CHECK(!spins(@"back"), "a window that stays black is black"); });
+    on_main(^{ CHECK(!empty(@"back"), "a window that stays black is black"); });
     frame(p, back, none, 0xff00ff00);
     usleep(300000);
-    on_main(^{ CHECK(!spins(@"back"), "its picture is back"); });
+    on_main(^{ CHECK(!empty(@"back"), "its picture is back"); });
     tell([NSString stringWithFormat:@"windows 2 %.0f %.0f\n2 50 0 300 200 300 250 front\n1 50 0 100 100 400 300 back\n", p.width, p.height]);
     frame(p, back, front, 0xff00ff00);
     usleep(500000);
@@ -213,7 +211,7 @@ static void play(void) {
         NSWindow *w = titled(@"macOS VM");
         CHECK(w.visible && !titled(@"back").visible && NSApp.mainMenu.numberOfItems == 2, "the whole screen in place of the windows, with our menus");
         IOSurfaceRef s = (__bridge IOSurfaceRef)w.contentView.layer.sublayers.lastObject.sublayers.firstObject.contents;
-        CHECK(s && IOSurfaceGetWidth(s) == (size_t)(p.width * 2) && !spins(@"macOS VM"), "it shows the guest's screen");
+        CHECK(s && IOSurfaceGetWidth(s) == (size_t)(p.width * 2) && !empty(@"macOS VM"), "it shows the guest's screen");
         NSRect f = w.frame, in = w.contentView.bounds;
         CGPoint middle = {NSMinX(f) + in.size.width * (300 / p.width), p.height - NSMinY(f) - in.size.height * (1 - 250 / p.height)};
         CGWarpMouseCursorPosition(CGPointMake(middle.x - 9, middle.y));

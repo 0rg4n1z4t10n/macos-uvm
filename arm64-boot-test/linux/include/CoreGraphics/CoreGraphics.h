@@ -65,7 +65,9 @@ typedef enum : uint32_t {
     kCGEventLeftMouseDown = 1, kCGEventLeftMouseUp = 2, kCGEventRightMouseDown = 3, kCGEventRightMouseUp = 4, kCGEventMouseMoved = 5, kCGEventLeftMouseDragged = 6,
     kCGEventRightMouseDragged = 7, kCGEventOtherMouseDown = 25, kCGEventOtherMouseUp = 26, kCGEventOtherMouseDragged = 27
 } CGEventType;
-enum { kCGHIDEventTap = 0, kCGEventSourceStateHIDSystemState = 1, kCGMouseEventClickState = 1, kCGKeyboardEventAutorepeat = 8, kCGScrollEventUnitPixel = 0 };
+enum { kCGHIDEventTap = 0, kCGEventSourceStateHIDSystemState = 1, kCGMouseEventClickState = 1, kCGKeyboardEventAutorepeat = 8, kCGScrollEventUnitPixel = 0,
+       kCGScrollWheelEventIsContinuous = 88, kCGScrollWheelEventScrollPhase = 99, kCGScrollWheelEventMomentumPhase = 123 };
+typedef uint32_t CGEventField;
 FRAMEWORK CGEventSourceRef CGEventSourceCreate(int32_t state);
 FRAMEWORK CGEventRef CGEventCreateMouseEvent(CGEventSourceRef, CGEventType, CGPoint, CGMouseButton);
 FRAMEWORK CGEventRef CGEventCreateKeyboardEvent(CGEventSourceRef, CGKeyCode, bool down);
@@ -80,3 +82,8 @@ FRAMEWORK const CFStringRef kCGDisplayShowDuplicateLowResolutionModes;
 FRAMEWORK CFArrayRef CGDisplayCopyAllDisplayModes(uint32_t d, CFDictionaryRef options);
 FRAMEWORK size_t CGDisplayModeGetWidth(CGDisplayModeRef m), CGDisplayModeGetHeight(CGDisplayModeRef m), CGDisplayModeGetPixelWidth(CGDisplayModeRef m);
 FRAMEWORK int32_t CGDisplaySetDisplayMode(uint32_t d, CGDisplayModeRef m, CFDictionaryRef options);
+FRAMEWORK bool CGCursorIsVisible(void);
+FRAMEWORK CGPoint CGEventGetLocation(CGEventRef e);
+FRAMEWORK CGEventRef CGEventCreate(CGEventSourceRef s);
+FRAMEWORK void CGEventSetType(CGEventRef, CGEventType);
+FRAMEWORK void CGEventSetDoubleValueField(CGEventRef, uint32_t field, double);
