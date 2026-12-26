@@ -393,6 +393,7 @@ int lab_limits(const lab *l) {
     strlcat(secret, "/canary", sizeof secret);
     FILE *f = fopen(secret, "w");
     if (f) fputs(word, f), fclose(f);
+    if (access(secret, R_OK)) return printf("WRONG: the file that tests the home folder can't be made\n"), 1;
 #define CASE(must, name, ...) do { \
         snprintf(line, sizeof line, __VA_ARGS__); \
         int s = try(line, out, sizeof out); \

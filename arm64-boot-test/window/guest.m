@@ -848,6 +848,8 @@ int main(int argc, char **argv) {
         /* A child of the agent that ran before launchd can't reach the window server. The host asks again. */
         mach_port_t server;
         kern_return_t bad = bootstrap_look_up(bootstrap_port, "com.apple.windowserver.active", &server);
+        /* A program that ran before launchd took over never sees the server. Otherwise the libraries of this one are in memory by the time that the server is there. */
+        for (double end = CFAbsoluteTimeGetCurrent() + 60; bad == 1102 && CFAbsoluteTimeGetCurrent() < end; usleep(2000)) bad = bootstrap_look_up(bootstrap_port, "com.apple.windowserver.active", &server);
         if (bad) return fprintf(stderr, "the window server isn't there: %d\n", bad), 75;
         if (argc == 2 && !strcmp(argv[1], "--ready")) return listing() ? begin(), 0 : 75;
         if (argc == 2 && !strcmp(argv[1], "--dock")) {
@@ -879,6 +881,10 @@ int main(int argc, char **argv) {
         if (argc == 3 && !strcmp(argv[1], "--picture")) return picture(argv[2]);
     }
     setvbuf(stdout, NULL, _IOFBF, 1 << 16);
+    if (!getenv("UVM_OLD_HOST")) @autoreleasepool {
+        for (int i = 0; !listing() && i < 5000; i++) usleep(2000);
+        begin();
+    }
     /* The guest's display would go to sleep after some minutes without input, and with it all windows on the Mac. Not on the main thread, since powerd may be late. */
     dispatch_async(dispatch_get_global_queue(0, 0), ^{
         int (*hold)(CFStringRef, uint32_t, CFStringRef, uint32_t *) = dlsym(dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW), "IOPMAssertionCreateWithName");

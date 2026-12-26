@@ -1,5 +1,6 @@
 #import "remote.h"
 #include "bridge.h"
+#include "lab.h"
 #import "base.h"
 #import "image.h"
 #import "start.h"
@@ -830,7 +831,7 @@ static int open_app(const char *name) {
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
     [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=8" : @"uvm.layers=1",
-                                    @"WINDOWS": @BIN "uvm-window", @"PICTURE": in_cache(@"screen.png")}];
+                                    @"WINDOWS": @BIN "uvm-where --later " BIN "uvm-window", @"PICTURE": in_cache(@"screen.png")}];
     env[@"UVM_GFX"] = @CARD;
     env[@"UVM_STAMP"] = @"1";
     env[@"UVM_CLICK"] = [NSString stringWithFormat:@"%.3f", click_ms()];
@@ -844,9 +845,9 @@ static int open_app(const char *name) {
         kill(child, SIGQUIT);
     } else {
         done_with("the VM's start up to our agent's first answer");
-        while (now_ms() - t < 20000 && in_guest(SERVER_RUNS, out, sizeof out, 5000)) usleep(20000);
-        done_with("launchd and the window server");
-        if (in_guest(DOCK_THERE, out, sizeof out, 5000)) printf("%s\n", out);
+        NSString *mark = [@(vm_dir) stringByAppendingPathComponent:@"windows-ready"];
+        while (now_ms() - t < 30000 && access(mark.fileSystemRepresentation, F_OK)) usleep(1000);
+        done_with("launchd, the window server and our stand-in for the Dock");
         signal(SIGTERM, SIG_IGN);
         dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
         dispatch_source_set_event_handler(stop, ^{ end_app("stopped by hand", !atomic_load(&window_seen)); });
@@ -855,7 +856,7 @@ static int open_app(const char *name) {
         if (full && in_guest(NO_SOUND, out, sizeof out, 10000)) printf("the sound server is still there: %s\n", out);
         int before = in_guest(start, out, sizeof out, 10000);
         if (before) printf("the app couldn't be started: %d %s\n", before, out);
-        done_with("the Dock's place, and the app is told to start");
+        done_with("the app is told to start");
         dispatch_async(dispatch_get_global_queue(0, 0), ^{
             char first[4096];
             int none = in_guest(SHELL(BIN "uvm-window --wait 60"), first, sizeof first, 70000);
@@ -1009,7 +1010,7 @@ static int remote_session(NSString *key, bool night) {
         vm.arguments = @[base_image(), @(dir)];
         NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
         [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"SECONDS": [NSString stringWithFormat:@"%ld", (long)(end - time(NULL)) + 1], @"DISKS": disks, @"UVM_GFX": @(remote_starts[start].card),
-                                        @"MORE_BOOT_ARGS": [[NSString stringWithFormat:@"uvm.layers=%d", full ? 8 + rosetta_disk : 1] stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
+                                        @"MORE_BOOT_ARGS": [[NSString stringWithFormat:@"uvm.layers=%d", full ? 8 + rosetta_disk : 1] stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-where --later " BIN "uvm-window"}];
         [env removeObjectForKey:@"NET"];
         [env removeObjectForKey:@"UVM_WHOLE"];
         env[@"UVM_TSO"] = strcmp(remote_starts[start].name, "full-tso") ? nil : @"1";
@@ -1170,6 +1171,8 @@ int main(int argc, char **argv) {
         if ([cmd isEqual:@"check"]) return check();
 #ifndef PREVIEW
         if (([cmd isEqual:@"remote"] || [cmd isEqual:@"remote-night"]) && argc > 2) return remote_session(@(argv[2]), [cmd isEqual:@"remote-night"]);
+        if ([cmd isEqual:@"lab"] && argc > 3) return lab_session(@(argv[2]), atoi(argv[3]));
+        if ([cmd isEqual:@"lab-guard"] && argc > 2) return lab_guard(argv[2]);
         if ([cmd isEqual:@"tunnel-set-up"] && argc > 2) return remote_set_up(@(argv[2])) ? 1 : 0;
         if ([cmd isEqual:@"tunnel-remove"]) return remote_remove() ? 1 : 0;
 #endif

@@ -6,6 +6,7 @@
 #include <mach-o/dyld.h>
 #include <mach-o/getsect.h>
 #include <mach/mach.h>
+#include <servers/bootstrap.h>
 #include <mach/mach_vm.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -211,9 +212,16 @@ static int run(char **argv) {
 
 int main(int argc, char **argv) {
     if (argc == 4 && !strcmp(argv[1], "--texts")) return texts(argv[2], argv[3]);
+    if (argc > 2 && !strcmp(argv[1], "--run")) return find_libraries(), run(argv + 2);
+    /* "--later PROGRAM...": 75 at once if this runs under the agent from before launchd, whose programs can't find any service. */
+    if (argc > 2 && !strcmp(argv[1], "--later")) {
+        mach_port_t any;
+        if (bootstrap_look_up(bootstrap_port, "com.apple.system.notification_center", &any) == MACH_SEND_INVALID_DEST) return 75;
+        execv(argv[2], argv + 2);
+        return 127;
+    }
     pid_t pids[4096];
     find_libraries();
-    if (argc > 2 && !strcmp(argv[1], "--run")) return run(argv + 2);
     printf("%d libraries, cache at %#llx\n", count, cache);
     int n = proc_listallpids(pids, sizeof pids);
     for (int i = 0; i < n; i++) {

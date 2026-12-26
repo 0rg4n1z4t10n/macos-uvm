@@ -187,6 +187,8 @@ static void said(double at, const char *text, bool picture) {
     [[NSString stringWithFormat:@"%.3f", at] writeToFile:@"first-picture" atomically:YES encoding:NSUTF8StringEncoding error:nil];
 }
 
+static void ready(void) { close(open("windows-ready", O_WRONLY | O_CREAT, 0600)); }
+
 static void *beside_windows(void *r) {
     int code = until_end(r);
     windows_end();
@@ -274,6 +276,7 @@ int start_vm(int argc, char **argv) {
     pthread_t vm;
     pthread_create(&vm, NULL, beside_windows, &r);
     windows_said = said;
+    windows_ready = ready;
     windows_folder = folder_for;
     windows_apart = true;
     windows_first = setting("UVM_FIRST", NULL);

@@ -2,9 +2,11 @@
 #import <Foundation/Foundation.h>
 
 /* Shows each window of the guest as a window of this Mac. Takes over the main thread, for good; the VM runs on others.
- * VSOCK_DIR leads to the guest's agent, which starts HELPER, window/guest.m's program, once the guest's window server runs. */
+ * VSOCK_DIR leads to the guest's agent, which starts HELPER, window/guest.m's program with its words separated by spaces, once the guest's window server runs. */
 /* RESIZE offers the guest another size of its screen, in pixels, while the whole of it shows; may be NULL. */
 extern void (*windows_resize)(int width, int height);
+/* Runs once, when the guest's window server is there and our program stands in for its Dock, so that apps can start. On the main thread. */
+extern void (*windows_ready)(void);
 void windows_run(const char *vsock_dir, const char *helper);
 /* For each further app of the guest this program starts once more as "uvm-start --app SOCKET STARTER", which calls windows_for_app. FOLDER gives the path of a copy inside an app folder
  * of that name; NULL keeps all apps in one program. */

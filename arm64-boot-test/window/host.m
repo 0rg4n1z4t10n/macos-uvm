@@ -81,6 +81,7 @@ static void say(NSString *line) {
 }
 
 void (*windows_said)(double at, const char *text, bool picture);
+void (*windows_ready)(void);
 /* For the log of the times. */
 static void said_at(double at, bool picture, NSString *text) {
     if (mine) say([NSString stringWithFormat:@"mac said %.3f %d %@\n", at, picture, text]);
@@ -1070,13 +1071,13 @@ static void take_text(NSMutableString *text) {
 static void *talk(void *arg) {
     char **a = arg, kind;
     static char data[1 << 20];
-    NSString *json = [NSString stringWithFormat:@"{\"op\":\"exec\",\"argv\":[\"%s\"]}", a[1]];
+    NSString *json = [NSString stringWithFormat:@"{\"op\":\"exec\",\"argv\":[\"%@\"]}", [[@(a[1]) componentsSeparatedByString:@" "] componentsJoinedByString:@"\",\""]];
     NSMutableString *text = [NSMutableString string];
     for (int n;;) {
         int fd;
-        while ((fd = ask_open(a[0], 3, 7070, json.UTF8String)) < 0) usleep(100000);
+        while ((fd = ask_open(a[0], 3, 7070, json.UTF8String)) < 0) usleep(10000);
         dispatch_sync(sender, ^{ channel = fd; });
-        dispatch_async(dispatch_get_main_queue(), ^{ tell_dock(), said_at(wall_ms(), false, @"the program for the windows runs in the VM"); });
+        dispatch_async(dispatch_get_main_queue(), ^{ tell_dock(); });
         while ((n = ask_next(fd, &kind, data, sizeof data)) >= 0) {
             @autoreleasepool {
                 if (kind == ASK_EXIT) break;
@@ -1092,7 +1093,7 @@ static void *talk(void *arg) {
         dispatch_sync(sender, ^{ channel = -1; });
         close(fd);
         [text setString:@""];
-        usleep(100000);
+        usleep(10000);
     }
     return NULL;
 }

@@ -209,6 +209,12 @@ static void set_whole(bool on) {
 /* The height of the strip, and later that the guest's own menu bar is there. */
 static void take_bar(NSString *line) {
     note([@"bar " stringByAppendingString:line]);
+    static bool ready;
+    if (!mine && !ready) {
+        ready = true;
+        said_at(wall_ms(), false, @"the VM's window server is there");
+        if (windows_ready) windows_ready();
+    }
     if (![line isEqual:@"shows"]) guest_bar = line.doubleValue;
     else guest_draws_bar = true;
     if (!whole_on) return;
