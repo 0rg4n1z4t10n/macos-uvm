@@ -15,5 +15,9 @@
   25 December at 23:24 UTC. The covered window held 4,800 of 4,800 sampled points of its own.
 - **The app's own Dock entries, such as New Window, are still open:** apps hand them to the Dock when asked, and the guest has none. A stand-in took the Dock's name, and Terminal signed in
   with it at once (message 96519). Asking it for its menu (message 97005) is the next step.
-- **A trap in the test rig:** an app needs minutes for its first window under emulation, against a second or two on a Mac. Two tries were lost to checks that asked after 60
-  seconds.
+- **Terminal's real menus:** read in full inside the emulated VM on 26 December at 00:11 UTC, down to its profiles under New Window. The first question came too early and got no
+  answer, and nobody asked again, which would have left the menu bar bare. The helper now asks until the app answers.
+- **The display went to sleep:** found in the same try. After about 13 minutes without input the guest switched its display off, as any Mac does, and every window on the Mac would have gone black.
+  The helper now holds the display awake, the way a video player does.
+- **A trap in the test rig:** an app needs minutes for its first window under emulation, against a second or two on a Mac. Terminal took 8 of them, and four tries
+  were lost to checks that asked too early.

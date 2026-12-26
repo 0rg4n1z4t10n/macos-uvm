@@ -1,8 +1,5 @@
 until uvm-window --ready
-export HOME=/var/root; cd /; (uvm-where --run "/System/Applications/Web Browser.app/Contents/MacOS/Web Browser" > /private/tmp/s 2>&1 &); sleep 130
-for i in 1 2 3 4; do uvm-window --wait 1 && break; sleep 18; done; ps -axo etime,command | grep "[M]acOS/Web"; true
-for i in 1 2 3 4; do uvm-window --wait 1 && break; sleep 18; done; ps -axo etime,command | grep "[M]acOS/Web"; true
-(sleep 100) | uvm-window 2>&1 | grep -v "^icon" | cut -c1-4000 | head -20
-uvm-draw menu $(ps -axo pid,command | grep "[M]acOS/Web" | grep -v where | head -1 | awk '{print $1}') "About Web Browser" | cut -c1-130 | head -120
-(sleep 40; echo menus; sleep 20; echo "key 45 1 1048576"; echo "key 45 0 1048576"; sleep 50) | uvm-window 2>&1 | cut -c1-400 | grep -v "^icon"
-uvm-window --picture /private/tmp/p | tail -1; ps -axo etime,command | grep "[M]acOS/Web"; tail -5 /private/tmp/s | cut -c1-200
+ls /usr/bin/pmset; pmset -g custom; pmset -g assertions | head -30; pmset -a displaysleep 1; pmset -g custom | grep display
+(sleep 30; pmset -g assertions | grep -i "display\|uvm" 1>&2; sleep 110) | uvm-window 2>&1 | cut -c1-200
+(sleep 140) | uvm-window 2>&1 | cut -c1-200; echo "the display had to stay awake until here"
+sleep 170; echo "and may have gone to sleep since"
