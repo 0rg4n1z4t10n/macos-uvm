@@ -106,7 +106,7 @@ cp -R examples "$SHARE/examples"
 cp scripts/bench.sh "$SHARE/bench.sh"
 [ -f runner/guest/install-runner.sh ] && cp runner/guest/install-runner.sh "$SHARE/runner/guest/"
 mkdir -p "$SHARE/runner/recovery" "$SHARE/runner/examples"
-cp runner/recovery/layer.sh "$SHARE/runner/recovery/" && cp -R runner/recovery/guest "$SHARE/runner/recovery/guest"
+cp runner/recovery/layer.sh runner/recovery/tools-layer.sh "$SHARE/runner/recovery/" && cp -R runner/recovery/guest "$SHARE/runner/recovery/guest"
 cp runner/examples/*.json "$SHARE/runner/examples/"
 VMM=$([ -z "$vmm_missing" ] && echo 1 || echo 0) RUNNER=$([ -f "$BIN_DIR/uvm-runner" ] && echo 1 || echo 0) FW_DIR="${FW_DIR:-}" GVPROXY_LICENCES="$WORK/gvproxy-licences.txt" \
   STRICT="${UVM_REQUIRE_VMM:-0}" scripts/licences.sh "$SHARE/licenses"

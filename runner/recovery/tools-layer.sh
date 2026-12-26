@@ -10,7 +10,9 @@ for v in ${NODE_VERSIONS:-}; do
   curl -fsSL --retry 5 -o "$t/$f" "https://nodejs.org/dist/v$v/$f"
   curl -fsSL --retry 5 -o "$t/sums" "https://nodejs.org/dist/v$v/SHASUMS256.txt"
   want=$(awk -v f="$f" '$2 == f {print $1}' "$t/sums")
-  [ -n "$want" ] && [ "$(openssl dgst -sha256 -r "$t/$f" | cut -c1-64)" = "$want" ] || { echo "tools-layer: checksum mismatch for $f" >&2; exit 1; }
+  sum=$( { /usr/local/uvm/uvm-init sha256 "$t/$f" || openssl dgst -sha256 -r "$t/$f" || shasum -a 256 "$t/$f" || sha256sum "$t/$f"; } 2> /dev/null | cut -c1-64)
+  printf '%s' "$sum" | grep -qE '^[0-9a-f]{64}$' || { echo "tools-layer: no way to check a SHA-256 here (uvm-init, openssl, shasum or sha256sum)" >&2; exit 1; }
+  [ -n "$want" ] && [ "$sum" = "$want" ] || { echo "tools-layer: checksum mismatch for $f" >&2; exit 1; }
   rm -rf "$cache/node/$v/x64"; mkdir -p "$cache/node/$v/x64"
   tar -xzf "$t/$f" -C "$cache/node/$v/x64" --strip-components 1
   touch "$cache/node/$v/x64.complete"; rm -rf "$t"
