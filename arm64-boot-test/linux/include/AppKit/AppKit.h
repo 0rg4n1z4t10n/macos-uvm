@@ -30,6 +30,7 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @property (readonly, strong) NSNotificationCenter *notificationCenter;
 @property (class, readonly, strong) NSWorkspace *sharedWorkspace;
 - (NSImage *)iconForFile:(NSString *)f;
+- (BOOL)setIcon:(NSImage *)i forFile:(NSString *)f options:(NSUInteger)o;
 - (NSImage *)iconForFileType:(NSString *)t;
 @end
 @interface NSImage : NSObject
@@ -341,6 +342,10 @@ extern NSString *const NSWindowDidDeminiaturizeNotification, *const NSApplicatio
 @end
 @interface NSRunningApplication : NSObject
 + (instancetype)runningApplicationWithProcessIdentifier:(int)p;
++ (NSArray<NSRunningApplication *> *)runningApplicationsWithBundleIdentifier:(NSString *)i;
+@property (readonly) pid_t processIdentifier;
+@property (readonly, getter=isFinishedLaunching) BOOL finishedLaunching;
+@property (readonly) NSApplicationActivationPolicy activationPolicy;
 @end
 @interface NSApplication : NSResponder
 - (NSWindow *)windowWithWindowNumber:(NSInteger)n;

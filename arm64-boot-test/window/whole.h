@@ -167,15 +167,21 @@ static void windows_again(void) {
     arrange();
 }
 
+static bool whole_apart; /* another program of ours shows it (apps.h) */
+static bool ask_whole(void);
+static void end_whole(void);
+
 static void set_whole(bool on) {
     if (on == whole_on) return;
+    if (mine) return say(on ? @"mac whole\n" : @"mac whole 0\n");
+    if (on && !whole_apart && ask_whole()) return;
     for (GuestWindow *w in windows.allValues) {
         if (!on || !w.full) continue;
         [w toggleFullScreen:nil];
         return dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{ if (!w.full) set_whole(true); });
     }
     whole_on = on;
-    whole = whole ?: new_whole();
+    if (!whole_apart) whole = whole ?: new_whole();
     wear_icon();
     show_switch();
     fill_vm_item();
@@ -185,6 +191,7 @@ static void set_whole(bool on) {
     tell_dock();
     if (on) {
         for (NSWindow *w in windows.allValues) if (!w.isMiniaturized) [w orderOut:nil];
+        if (whole_apart) return;
         NSApp.mainMenu = menu_now();
         [(WholeView *)whole.contentView show];
         [whole makeKeyAndOrderFront:nil];
@@ -193,7 +200,8 @@ static void set_whole(bool on) {
     }
     fit_screen();
     if (guest_menu) NSApp.mainMenu = menu_now();
-    if (whole.styleMask & NSWindowStyleMaskFullScreen) [whole toggleFullScreen:nil];
+    if (whole_apart) end_whole();
+    else if (whole.styleMask & NSWindowStyleMaskFullScreen) [whole toggleFullScreen:nil];
     else [whole orderOut:nil];
     windows_again();
 }

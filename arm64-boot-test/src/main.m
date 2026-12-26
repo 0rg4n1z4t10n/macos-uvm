@@ -696,11 +696,11 @@ NSString *folder_for(NSString *app) {
     NSString *contents = [in_cache([app stringByAppendingString:@".app"]) stringByAppendingPathComponent:@"Contents"], *program = [contents stringByAppendingPathComponent:@"MacOS/uvm-start"];
     NSData *us = [NSData dataWithContentsOfFile:beside(@"uvm-start")];
     NSString *ident = [app stringByReplacingOccurrencesOfString:@" " withString:@"-"];
-    NSDictionary *info = @{@"CFBundleName": app, @"CFBundleDisplayName": app, @"CFBundleExecutable": @"uvm-start", @"CFBundlePackageType": @"APPL", @"LSUIElement": @YES,
+    NSDictionary *info = @{@"CFBundleName": app, @"CFBundleDisplayName": app, @"CFBundleExecutable": @"uvm-start", @"CFBundlePackageType": @"APPL",
                            @"CFBundleIdentifier": [@"io.github.0rg4n1z4t10n.macos-uvm.guest." stringByAppendingString:ident], @"NSHighResolutionCapable": @YES};
     [NSFileManager.defaultManager createDirectoryAtPath:program.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
     [[NSPropertyListSerialization dataWithPropertyList:info format:NSPropertyListXMLFormat_v1_0 options:0 error:nil] writeToFile:[contents stringByAppendingPathComponent:@"Info.plist"] atomically:YES];
-    if (!us || ![us writeToFile:program atomically:YES] || chmod(program.fileSystemRepresentation, 0755)) return beside(@"uvm-start");
+    if (!us || (![us isEqual:[NSData dataWithContentsOfFile:program]] && ![us writeToFile:program atomically:YES]) || chmod(program.fileSystemRepresentation, 0755)) return beside(@"uvm-start");
     if (run_tool(@[program, @"--here"], NULL)) return printf("note macOS doesn't start a program in %s.app, so the Dock shows another name\n", app.UTF8String), beside(@"uvm-start");
     return program;
 }
@@ -741,6 +741,14 @@ static const struct { const char *name, *title, *json; } apps[] = {
     {"safari", "Safari", SHELL(TO_FILE("( " SAFARI " )", "/private/tmp/s") "true")},
 };
 
+/* The program that will show the app starts first, so that the Dock has it, bouncing, while the VM gets ready. */
+static NSString *first_app(NSString *title) {
+    NSString *program = folder_for(title), *app = program.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent;
+    NSString *path = [NSTemporaryDirectory() stringByAppendingFormat:@"uvm-%d-first", getpid()];
+    if (![app.pathExtension isEqual:@"app"] || run_tool(@[@"/usr/bin/open", @"-n", app, @"--args", @"--app", path, [NSString stringWithFormat:@"%d", getpid()]], NULL)) return nil;
+    return path;
+}
+
 static int open_app(const char *name) {
     const char *start = NULL, *title = NULL;
     for (int i = 0; i < COUNT(apps); i++) if (!strcmp(apps[i].name, name)) start = apps[i].json, title = apps[i].title;
@@ -751,8 +759,10 @@ static int open_app(const char *name) {
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
     signal(SIGPIPE, SIG_IGN);
+    NSString *waits = access(in_cache(@"kernel-placed.raw").fileSystemRepresentation, R_OK) ? nil : first_app(@(title));
     if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1) || (full && safari_prepare(beside(@""))))
         return printf("stopped: the disks couldn't be made\n"), 1;
+    waits = waits ?: first_app(@(title));
     if (!new_folder(dir)) return 1;
     snprintf(app_socket, sizeof app_socket, "%s/vsock", dir);
     mkdir(app_socket, 0700);
@@ -761,12 +771,13 @@ static int open_app(const char *name) {
     NSString *disks = [layer_path(1) stringByAppendingString:@":ro"];
     for (NSString *d in full ? SAFARI_DISKS : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
     NSTask *vm = [NSTask new];
-    vm.executableURL = [NSURL fileURLWithPath:folder_for(@(title))];
+    vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
     [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=8" : @"uvm.layers=1",
-                                    @"WINDOWS": @BIN "uvm-window", @"UVM_HELPERS": [beside(@"uvm-start") stringByDeletingLastPathComponent], @"PICTURE": in_cache(@"screen.png")}];
+                                    @"WINDOWS": @BIN "uvm-window", @"PICTURE": in_cache(@"screen.png")}];
     env[@"UVM_GFX"] = @CARD;
+    if (waits) env[@"UVM_FIRST"] = waits;
     vm.environment = env;
     if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
     child = vm.processIdentifier;

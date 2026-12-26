@@ -267,6 +267,7 @@ FRAMEWORK NSString *const NSFileTypeDirectory;
 @property (readonly, copy) NSDictionary<NSString *, id> *fileAttributes;
 @end
 @interface NSFileManager : NSObject
+@property (readonly, copy) NSString *currentDirectoryPath;
 @property (class, readonly, strong) NSFileManager *defaultManager;
 - (NSArray<NSString *> *)contentsOfDirectoryAtPath:(NSString *)p error:(NSError **)e;
 - (NSDirectoryEnumerator<NSString *> *)enumeratorAtPath:(NSString *)p;

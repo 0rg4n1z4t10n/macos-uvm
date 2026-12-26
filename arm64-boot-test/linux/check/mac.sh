@@ -49,8 +49,13 @@ for p in uvm-window uvm-where hello; do
 done
 "$app/Contents/MacOS/BootTest" --picture "$out/window.png" > "$out/window.txt" 2>&1 & pid=$!; for _ in $(seq 20); do kill -0 $pid 2> /dev/null || break; sleep 1; done; kill $pid 2> /dev/null
 [ -s "$out/window.png" ] && say "the window opens" || no "the window: $(head -5 "$out/window.txt")"
-clang -fobjc-arc -w -o "$t/host" test/test_host.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -lcompression && "$t/host" > "$out/host.txt" 2>&1
-code=$?; say "the host's side of windows: $(grep -c '^right' "$out/host.txt") right, $(grep -c '^WRONG' "$out/host.txt") wrong, ended with $code"; grep -A3 '^WRONG' "$out/host.txt"; tail -5 "$out/host.txt"
+if clang -fobjc-arc -w -o "$t/host" test/test_host.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -lcompression; then
+  for how in "" --apart; do
+    "$t/host" $how > "$out/host$how.txt" 2>&1; code=$?
+    say "the host's side of windows $how: $(grep -c '^right' "$out/host$how.txt") right, $(grep -c '^WRONG' "$out/host$how.txt") wrong, ended with $code"
+    grep -A3 '^WRONG' "$out/host$how.txt"; tail -5 "$out/host$how.txt"
+  done
+else no "test_host.m doesn't compile"; fi
 df -h / | tail -1
 hdiutil detach -quiet "$at" 2> /dev/null
 [ $bad = 0 ] && say "all right" || say "not all right"

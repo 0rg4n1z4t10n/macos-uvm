@@ -59,6 +59,7 @@ static NSRect here(CGRect r) {
 
 static pid_t mine; /* the guest's app that this program is for, if another one runs the VM (apps.h) */
 static int parent = -1;
+static bool first_of_all; /* it was there before the VM */
 
 static void say_to_guest(NSString *line) {
     dispatch_async(sender, ^{
@@ -67,11 +68,12 @@ static void say_to_guest(NSString *line) {
     });
 }
 
-static pid_t own_app;
+static pid_t own_app; /* the guest's app that this program shows if it runs the VM, -1 for none */
 /* These mean the app whose windows are here, which needn't be in front in the guest. */
 static void say(NSString *line) {
     static const char *const to_app[] = {"choose ", "dockdo ", "quit", "reopen", "menus"};
     pid_t app = mine ?: own_app;
+    if (app < 0) app = 0;
     for (int i = 0; app && i < 5; i++) if ([line hasPrefix:@(to_app[i])]) line = [NSString stringWithFormat:@"for %d %@", app, line], app = 0;
     if (!mine) return say_to_guest(line);
     dispatch_async(sender, ^{ (void)!write(parent, line.UTF8String, strlen(line.UTF8String)); });
@@ -122,8 +124,7 @@ static void show_switch(void);
     clip_offer();
 }
 - (void)switchView:(NSMenuItem *)i {
-    if (mine) say(@"mac whole\n");
-    else set_whole(!whole_on);
+    set_whole(!whole_on);
 }
 - (void)dock:(NSMenuItem *)i {
     [NSApp activateIgnoringOtherApps:YES];
@@ -692,14 +693,14 @@ static void arrange(void) {
 }
 
 /* A new window comes up at once, empty in the Mac's own color until its picture comes, and with a spinner if that takes longer than one notices. A menu waits for its picture for half a second. */
-static NSInteger bounces;
+static bool presented_any;
+/* An app without a Dock icon has none here either. */
+static bool no_place(void) { return !mine && own_app < 0; }
 static void present(GuestView *v) {
-    static bool any;
     NSWindow *w = v.window;
     if (whole_on || v.presented || !w || ![windows.allValues containsObject:w]) return;
     v.presented = true;
-    if (!any && bounces) [NSApp cancelUserAttentionRequest:bounces];
-    if (!any) any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES], wear_icon();
+    if (!presented_any && !no_place()) presented_any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES], wear_icon();
     if (!mine) show_switch();
     [w orderFrontRegardless];
     if (w.level != NSNormalWindowLevel) return;
@@ -801,6 +802,7 @@ static void window_gone(NSNumber *id) {
 static NSMutableDictionary<NSNumber *, Beside *> *besides;
 static NSArray<NSString *> *last_list;
 static void tell_all(NSString *line), follow_front(pid_t app);
+static bool shown_elsewhere(pid_t app);
 
 static void take_list(NSArray<NSString *> *lines, CGSize size) {
     NSMutableArray<NSNumber *> *normal = [NSMutableArray array]; /* front to back */
@@ -820,7 +822,7 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
     for (NSString *l in lines.reverseObjectEnumerator) {
         int id, pid, layer, used = 0;
         double x, y, w, h;
-        if (sscanf(l.UTF8String, "%d %d %d %lf %lf %lf %lf %n", &id, &pid, &layer, &x, &y, &w, &h, &used) < 7 || w < 2 || h < 2 || (mine ? pid != mine : besides[@(pid)] != nil)) continue;
+        if (sscanf(l.UTF8String, "%d %d %d %lf %lf %lf %lf %n", &id, &pid, &layer, &x, &y, &w, &h, &used) < 7 || w < 2 || h < 2 || (mine ? pid != mine : shown_elsewhere(pid))) continue;
         CGRect r = CGRectMake(x, y, w, h);
         NSWindow *win = windows[@(id)];
         [left removeObject:@(id)];
@@ -941,16 +943,15 @@ static void take_pane(NSString *line) {
     if (d) [(GuestView *)windows[@(id)].contentView strip:d of:x by:y at:from rows:rows last:last];
 }
 
-/* The app's icon from the last time, for the Dock while the VM starts. It lies beside the folder that gives this program its name there. */
+/* A copy of the icon that this program's app folder has. */
 static NSString *kept_icon(void) { return [NSBundle.mainBundle.bundlePath.stringByDeletingPathExtension stringByAppendingPathExtension:@"tiff"]; }
 
-/* A place in the Dock from the first moment, bouncing until the first window is there. */
-static void wait_in_dock(void) {
+/* The app folder gets the icon, so that the Dock has it from the start the next time. */
+static void keep_icon(NSImage *i) {
     if (![NSBundle.mainBundle.bundlePath.pathExtension isEqual:@"app"]) return;
-    NSApp.activationPolicy = NSApplicationActivationPolicyRegular;
-    NSImage *i = [[NSImage alloc] initWithContentsOfFile:kept_icon()];
-    if (i) NSApp.applicationIconImage = i;
-    bounces = [NSApp requestUserAttention:NSCriticalRequest];
+    NSData *d = i.TIFFRepresentation;
+    if (!d || [d isEqual:[NSData dataWithContentsOfFile:kept_icon()]]) return;
+    if ([NSWorkspace.sharedWorkspace setIcon:i forFile:NSBundle.mainBundle.bundlePath options:0]) [d writeToFile:kept_icon() atomically:YES];
 }
 
 static void take_icon(NSString *line) {
@@ -974,7 +975,7 @@ static void take_icon(NSString *line) {
     if (name.length) app_name = name;
     icon = i;
     wear_icon();
-    if (i && [name isEqual:NSBundle.mainBundle.infoDictionary[@"CFBundleName"]]) [i.TIFFRepresentation writeToFile:kept_icon() atomically:YES];
+    if (i && [name isEqual:NSBundle.mainBundle.infoDictionary[@"CFBundleName"]]) keep_icon(i);
 }
 
 static void use_pointer(NSImage *i, NSPoint hot) {
@@ -1144,7 +1145,8 @@ static void add_own(NSMenu *m, NSArray<NSDictionary *> *entries) {
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)a {
     static double asked;
     double now = CFAbsoluteTimeGetCurrent();
-    if (mine) return say(@"quit\n"), NSTerminateCancel;
+    if (mine && !(first_of_all && asked && now - asked > 3)) return say(@"quit\n"), asked = asked ?: now, NSTerminateCancel;
+    if (mine) return say(@"mac kill\n"), NSTerminateCancel;
     if (channel < 0 || (asked && now - asked > 3)) kill(getpid(), SIGTERM);
     else say(@"quit\n");
     if (!asked) asked = now;
@@ -1210,21 +1212,35 @@ static NSData *shown_by(GuestView *v) {
     return png;
 }
 
+/* Up to a quarter of the pictures, from number FROM on; the text goes to the end of shown.txt. */
+static void shown_from(int from, NSString *folder) {
+    NSMutableString *t = [NSMutableString stringWithFormat:@"app %d: %s, %s, pointer %.0f x %.0f\n", mine, whole_on ? "whole screen" : "windows", NSApp.isActive ? "active" : "in the background",
+                                                           pointer.image.size.width, pointer.image.size.height];
+    int n = from;
+    for (NSWindow *w in NSApp.orderedWindows) {
+        GuestView *v = (GuestView *)w.contentView;
+        if (![v isKindOfClass:GuestView.class] || !w.visible || n >= from + SHOWN_MOST / 4 || n >= SHOWN_MOST) continue;
+        [shown_by(v) writeToFile:[folder stringByAppendingFormat:@"/shown-%d.png", n] atomically:YES];
+        [t appendFormat:@"%d: window %d, %.0f x %.0f, corners %.0f, %s, spinner %s, %s, \"%@\"\n", n++, v.number, v.bounds.size.width, v.bounds.size.height, v.layer.cornerRadius,
+                        v.front.hidden ? "empty" : "with its picture", !v.spinner ? "gone" : v.spinner.hidden ? "waits" : "shows", w.isKeyWindow ? "has the keys" : "behind", w.title];
+    }
+    [t appendString:[events componentsJoinedByString:@"\n"] ?: @""];
+    [t appendString:@"\n"];
+    int fd = open([folder stringByAppendingString:@"/shown.txt"].fileSystemRepresentation, O_WRONLY | O_CREAT | O_APPEND, 0600);
+    if (fd < 0) return;
+    (void)!write(fd, t.UTF8String, strlen(t.UTF8String));
+    close(fd);
+}
+
+static int ask_shown(int from, NSString *folder);
+
 void windows_shown(void (^done)(void)) {
     dispatch_async(dispatch_get_main_queue(), ^{
-        NSMutableString *t = [NSMutableString stringWithFormat:@"%s, %s, pointer %.0f x %.0f\n", whole_on ? "whole screen" : "windows", NSApp.isActive ? "active" : "in the background",
-                                                               pointer.image.size.width, pointer.image.size.height];
-        int n = 0;
-        for (NSWindow *w in NSApp.orderedWindows) {
-            GuestView *v = (GuestView *)w.contentView;
-            if (![v isKindOfClass:GuestView.class] || !w.visible || n == SHOWN_MOST) continue;
-            [shown_by(v) writeToFile:[NSString stringWithFormat:@"shown-%d.png", n] atomically:YES];
-            [t appendFormat:@"%d: window %d, %.0f x %.0f, corners %.0f, %s, spinner %s, %s, \"%@\"\n", n++, v.number, v.bounds.size.width, v.bounds.size.height, v.layer.cornerRadius,
-                            v.front.hidden ? "empty" : "with its picture", !v.spinner ? "gone" : v.spinner.hidden ? "waits" : "shows", w.isKeyWindow ? "has the keys" : "behind", w.title];
-        }
-        [t appendString:[events componentsJoinedByString:@"\n"] ?: @""];
-        [[t stringByAppendingString:@"\n"] writeToFile:@"shown.txt" atomically:YES encoding:NSUTF8StringEncoding error:nil];
-        done();
+        NSString *here = NSFileManager.defaultManager.currentDirectoryPath;
+        unlink("shown.txt");
+        shown_from(0, here);
+        int others = ask_shown(SHOWN_MOST / 4, here);
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, others ? 2 * NSEC_PER_SEC : 0), dispatch_get_main_queue(), done);
     });
 }
 
@@ -1235,14 +1251,14 @@ void windows_end(void) {
     usleep(200000);
 }
 
-static void set_up(void) {
+static void set_up(bool place) {
     static Quit *quit;
     windows = [NSMutableDictionary dictionary];
     menus = [GuestMenus new];
     sender = dispatch_queue_create("uvm.input", DISPATCH_QUEUE_SERIAL);
     home = NSScreen.mainScreen ? NSScreen.mainScreen.frame : NSMakeRect(0, 0, 1440, 900);
     NSApplication *app = NSApplication.sharedApplication;
-    app.activationPolicy = NSApplicationActivationPolicyAccessory;
+    if (!place) app.activationPolicy = NSApplicationActivationPolicyAccessory;
     app.delegate = quit = [Quit new];
     /* An app without a window still has its shortcuts, such as Cmd+N. */
     [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown | NSEventMaskKeyUp handler:^NSEvent *(NSEvent *e) {
@@ -1267,10 +1283,11 @@ void windows_run(const char *vsock_dir, const char *helper) {
     static char *args[2];
     args[0] = strdup(vsock_dir);
     args[1] = strdup(helper);
-    set_up();
+    set_up(false);
+    if (windows_apart) own_app = -1;
+    if (windows_apart && windows_first) first_beside(@(windows_first));
     /* For a try with nobody at the Mac: the whole screen for half a minute, then the windows again. */
     if (getenv("UVM_WHOLE")) for (int i = 0; i < 2; i++) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (i ? 60 : 30) * (int64_t)NSEC_PER_SEC), dispatch_get_main_queue(), ^{ set_whole(!i); });
-    dispatch_async(dispatch_get_main_queue(), ^{ wait_in_dock(); });
     pthread_t t;
     pthread_create(&t, NULL, talk, args);
     [NSApp run];
