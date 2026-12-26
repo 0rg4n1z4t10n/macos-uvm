@@ -23,7 +23,13 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @interface NSResponder : NSObject
 @end
 
+@class NSImage;
+@interface NSWorkspace : NSObject
+@property (class, readonly, strong) NSWorkspace *sharedWorkspace;
+- (NSImage *)iconForFile:(NSString *)f;
+@end
 @interface NSImage : NSObject
+- (CGImageRef)CGImageForProposedRect:(NSRect *)r context:(id)c hints:(NSDictionary *)h;
 - (instancetype)initWithCGImage:(CGImageRef)i size:(NSSize)s;
 - (instancetype)initWithData:(NSData *)d;
 - (instancetype)initWithSize:(NSSize)s;
@@ -213,12 +219,16 @@ FRAMEWORK NSString *const NSPasteboardTypeString;
 - (void)makeKeyWindow;
 - (void)makeKeyAndOrderFront:(id)s;
 - (void)orderFrontRegardless;
+- (void)miniaturize:(id)s;
+- (void)deminiaturize:(id)s;
+@property (readonly, getter=isMiniaturized) BOOL miniaturized;
 - (void)orderWindow:(NSInteger)o relativeTo:(NSInteger)w;
 - (void)resignKeyWindow;
 - (void)close;
 @end
 
 enum { NSAlertFirstButtonReturn = 1000 };
+extern NSString *const NSWindowDidDeminiaturizeNotification;
 @interface NSAlert : NSObject
 @property (copy) NSString *messageText, *informativeText;
 @property (strong) NSView *accessoryView;
@@ -285,6 +295,7 @@ typedef int32_t AXError;
 FRAMEWORK CFTypeID AXUIElementGetTypeID(void);
 FRAMEWORK AXUIElementRef AXUIElementCreateApplication(pid_t pid);
 FRAMEWORK AXError AXUIElementSetMessagingTimeout(AXUIElementRef e, float seconds);
+FRAMEWORK AXError AXUIElementCopyElementAtPosition(AXUIElementRef a, float x, float y, AXUIElementRef *e);
 FRAMEWORK AXError AXUIElementCopyAttributeValue(AXUIElementRef e, CFStringRef name, CFTypeRef *value);
 FRAMEWORK AXError AXUIElementCopyMultipleAttributeValues(AXUIElementRef e, CFArrayRef names, uint32_t options, CFArrayRef *values);
 FRAMEWORK AXError AXUIElementSetAttributeValue(AXUIElementRef e, CFStringRef name, CFTypeRef value);

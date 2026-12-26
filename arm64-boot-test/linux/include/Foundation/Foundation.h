@@ -51,7 +51,7 @@ FRAMEWORK NSString *NSStringFromClass(Class);
 @end
 FRAMEWORK SEL NSSelectorFromString(NSString *);
 enum { NSCachesDirectory = 13, NSApplicationSupportDirectory = 14, NSUserDomainMask = 1 };
-enum { NSUTF8StringEncoding = 4, NSISOLatin1StringEncoding = 5 };
+enum { NSUTF8StringEncoding = 4, NSISOLatin1StringEncoding = 5, NSUTF16LittleEndianStringEncoding = 0x94000100 };
 enum { NSRegularExpressionSearch = 1024, NSDataReadingMappedIfSafe = 1, NSDataBase64DecodingIgnoreUnknownCharacters = 1 };
 enum { NSPropertyListMutableContainers = 1, NSPropertyListXMLFormat_v1_0 = 100, NSPropertyListBinaryFormat_v1_0 = 200 };
 enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
@@ -160,6 +160,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @interface NSMutableArray<T> : NSArray<T>
 - (void)addObject:(T)o;
 - (void)addObjectsFromArray:(NSArray<T> *)a;
+- (void)removeLastObject;
 - (void)insertObject:(T)o atIndex:(NSUInteger)i;
 - (void)removeObjectAtIndex:(NSUInteger)i;
 @end
@@ -167,6 +168,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @interface NSDictionary<__covariant K, __covariant V> : NSObject <NSCopying, NSFastEnumeration>
 @property (readonly) NSUInteger count;
 @property (readonly, copy) NSArray<K> *allKeys;
+- (NSArray<K> *)allKeysForObject:(V)o;
 @property (readonly, copy) NSArray<V> *allValues;
 + (instancetype)dictionary;
 + (instancetype)dictionaryWithContentsOfFile:(NSString *)f;
@@ -330,4 +332,12 @@ enum { NSAppleEventSendWaitForReply = 3 };
 + (instancetype)descriptorWithProcessIdentifier:(pid_t)p;
 + (instancetype)appleEventWithEventClass:(uint32_t)c eventID:(uint32_t)e targetDescriptor:(NSAppleEventDescriptor *)t returnID:(int16_t)r transactionID:(int32_t)n;
 - (NSAppleEventDescriptor *)sendEventWithOptions:(unsigned long)o timeout:(double)t error:(NSError **)e;
+@end
+
+@interface NSNotification : NSObject
+@property (readonly, strong) id object;
+@end
+@interface NSNotificationCenter : NSObject
+@property (class, readonly, strong) NSNotificationCenter *defaultCenter;
+- (id)addObserverForName:(NSString *)n object:(id)o queue:(id)q usingBlock:(void (^)(NSNotification *n))b;
 @end

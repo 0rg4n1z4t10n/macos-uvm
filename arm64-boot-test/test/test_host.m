@@ -101,7 +101,8 @@ static void play(void) {
     });
     take();
     NSString *json = @"menus {\"bar\":[{\"t\":\"Apple\",\"c\":[]},{\"t\":\"Terminal\",\"c\":[{\"t\":\"About Terminal\"},{},{\"t\":\"Hide Terminal\",\"i\":\"hide:\",\"k\":\"H\"},{}]},{\"t\":\"Shell\",\"c\":[{\"t\":\"New "
-                      "Window\",\"c\":[{\"t\":\"Basic\",\"k\":\"N\"}]},{\"t\":\"Export Text As\\u2026\",\"k\":\"S\",\"d\":1},{\"t\":\"Next\",\"g\":101,\"m\":1,\"s\":\"\\u2713\"}]}],\"away\":[{\"t\":\"small\",\"n\":7}]}\n";
+                      "Window\",\"c\":[{\"t\":\"Basic\",\"k\":\"N\"}]},{\"t\":\"Export Text As\\u2026\",\"k\":\"S\",\"d\":1},{\"t\":\"Next\",\"g\":101,\"m\":1,\"s\":\"\\u2713\"}]}],\"away\":[{\"t\":\"small\",\"n\":7}],\"dock\":[{\"t\":\"New "
+                      "Shell\",\"n\":\"2 0\",\"m\":8},{\"t\":\"New Shell with\",\"c\":[{\"t\":\"Basic\",\"n\":\"2 1\"}]},{},{\"t\":\"Same\",\"n\":\"2 14\"},{\"t\":\"Other\",\"n\":\"2 15\",\"m\":10}]}\n";
     tell(json);
     usleep(500000);
     on_main(^{
@@ -117,12 +118,15 @@ static void play(void) {
         NSMenu *dock = [(id<NSApplicationDelegate>)NSApp.delegate applicationDockMenu:NSApp];
         NSMutableArray *titles = [NSMutableArray array];
         for (NSMenuItem *i in dock.itemArray) [titles addObject:[NSString stringWithFormat:@"%@%@", i.title, i.state ? @"*" : @""]];
-        CHECK([[titles componentsJoinedByString:@" "] isEqual:@"front* back small"], "the Dock's menu: %s", [titles componentsJoinedByString:@" "].UTF8String);
+        CHECK([[titles componentsJoinedByString:@" "] isEqual:@"front* back small  New Shell New Shell with  Same Other"], "the Dock's menu: %s", [titles componentsJoinedByString:@" "].UTF8String);
         [dock performActionForItemAtIndex:1];
+        [dock performActionForItemAtIndex:4];
+        [[dock itemWithTitle:@"New Shell with"].submenu performActionForItemAtIndex:0];
+        CHECK([dock itemWithTitle:@"Other"].alternate && [dock itemWithTitle:@"Other"].keyEquivalentModifierMask == NSEventModifierFlagOption, "an entry for the Option key");
     });
     usleep(300000);
     said = take();
-    CHECK([said isEqual:@"choose Basic 2 0 0\nchoose Next 2 2\nmenus\nmenus\nraise 1\n"], "what the guest hears:\n%s", said.UTF8String);
+    CHECK([said isEqual:@"choose Basic 2 0 0\nchoose Next 2 2\nmenus\nmenus\nraise 1\ndockdo 2 0\ndockdo 2 1\n"], "what the guest hears:\n%s", said.UTF8String);
     tell([json stringByReplacingOccurrencesOfString:@"\"d\":1" withString:@"\"d\":0,\"m\":0"]);
     tell([json stringByReplacingOccurrencesOfString:@"Next" withString:@"Previous"]);
     usleep(500000);
@@ -132,6 +136,34 @@ static void play(void) {
     frame(p, back, none, 0xff00dd00);
     usleep(500000);
     on_main(^{ CHECK(!titled(@"front").visible && titled(@"back").visible, "a closed window goes"); });
+    take();
+    tell(@"away 1\n");
+    tell([NSString stringWithFormat:@"windows 0 %.0f %.0f\n", p.width, p.height]);
+    tell(@"menus {\"bar\":[],\"dock\":[],\"away\":[{\"t\":\"back\",\"n\":1}]}\n");
+    sleep(2);
+    on_main(^{
+        CHECK(titled(@"back").miniaturized, "a window that the guest puts into its Dock goes into the Mac's");
+        [titled(@"back") deminiaturize:nil];
+    });
+    sleep(2);
+    said = take();
+    CHECK([said isEqual:@"raise 1\n"], "taken out of the Dock, the guest hears: %s", said.UTF8String);
+    tell([NSString stringWithFormat:@"windows 1 %.0f %.0f\n1 50 0 100 100 400 300 back\n", p.width, p.height]);
+    usleep(500000);
+    frame(p, back, none, 0xff00cc00);
+    usleep(500000);
+    on_main(^{ CHECK(titled(@"back").visible && !titled(@"back").miniaturized, "and the window is back"); });
+    tell(@"away 1\n");
+    tell([NSString stringWithFormat:@"windows 0 %.0f %.0f\n", p.width, p.height]);
+    sleep(1);
+    tell([NSString stringWithFormat:@"windows 1 %.0f %.0f\n1 50 0 100 100 400 300 back\n", p.width, p.height]);
+    sleep(2);
+    on_main(^{ CHECK(!titled(@"back").miniaturized, "a window that the guest takes out itself comes out here too"); });
+    tell(@"away 1\n");
+    tell([NSString stringWithFormat:@"windows 0 %.0f %.0f\n", p.width, p.height]);
+    tell(@"menus {\"bar\":[],\"dock\":[],\"away\":[]}\n");
+    sleep(2);
+    on_main(^{ CHECK(!titled(@"back").miniaturized, "one that closes there leaves the Dock"); });
     printf("%d wrong\n", bad);
     fflush(stdout);
     _exit(bad != 0);

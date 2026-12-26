@@ -123,6 +123,7 @@ static const vm_command steps[] = {
 #define SAFARI "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; exec " BIN "uvm-where --run /System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari https://www.apple.com/"
 #define TO_FILE(command, file) "( " command " > " file " 2>&1; n=$?; echo >> " file "; echo ended with $n >> " file ") & "
 #define SERVER_RUNS "{\"op\":\"exec\",\"argv\":[\"" BIN "uvm-window\",\"--ready\"]}"
+#define DOCK_THERE "{\"op\":\"exec\",\"argv\":[\"" BIN "uvm-window\",\"--dock\"]}"
 #define PICTURE SHELL(BIN "uvm-window --picture /private/tmp/p")
 #define PICTURE_FILE SHELL("cat /private/tmp/p; rm /private/tmp/p")
 /* What a program without a window waits for. */
@@ -749,6 +750,7 @@ static int open_app(const char *name) {
         printf("agent after %.0f ms\n", now_ms() - t);
         while (now_ms() - t < 20000 && in_guest(SERVER_RUNS, out, sizeof out, 5000)) usleep(20000);
         printf("window server after %.0f ms\n", now_ms() - t);
+        if (in_guest(DOCK_THERE, out, sizeof out, 5000)) printf("%s\n", out);
         signal(SIGTERM, SIG_IGN);
         dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
         dispatch_source_set_event_handler(stop, ^{ end_app("stopped by hand", !atomic_load(&window_seen)); });

@@ -18,8 +18,10 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
   when you quit it there, when you press **Stop**, or by itself after 20 minutes.
 - **Permissions:** none, and no administrator password. It needs only the public `com.apple.security.hypervisor` entitlement.
 - **Network:** the guest goes online through `gvproxy`, a program in the app that acts like a small router and uses this Mac's connection as
-  any program does. The report opens captive.apple.com and www.apple.com. Nothing is uploaded.
+  any program does. It reaches the internet, but not this Mac, its services on localhost or its local network. The report opens captive.apple.com and www.apple.com. Nothing is uploaded.
 - **Files:** the guest sees none of this Mac's but a copy of its Calculator app. Its disks are read-only, and what it writes is gone when it ends.
+- **Dock menu and minimizing:** a small stand-in for the Dock runs in the guest, since recovery has none. It passes the app's own Dock entries to your Mac's Dock,
+  and a minimized window goes there too.
 - **Dock:** a VM app gets a small app folder of its own next to the disks, such as `Terminal.app`, with a copy of this program, because the Dock takes
   the name from there. Remove Files deletes it too.
 - **Remote session:** nothing of it is there or runs until you press **Remote Session…**, see below.

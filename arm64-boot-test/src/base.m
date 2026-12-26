@@ -29,10 +29,9 @@ int run_tool(NSArray<NSString *> *args, NSString **output) {
 }
 
 /* Firmware and drivers for real Macs, and libraries for drivers outside the kernel. */
-/* BaseSystem is how macOS's programs tell that they run in recovery, where they turn off what needs a Dock, such as the button that minimizes a window. */
 static NSArray<NSString *> *not_needed(NSString *root) {
     NSMutableArray *out = [@[@"/System/DriverKit", @"/System/Library/Isp", @"/usr/standalone", @"/usr/share/firmware", @"/System/Library/DriverExtensions",
-                             @"/System/Library/BaseSystem", @"/Install macOS 27 Golden Gate.app", @"/System/Installation", @"/.fseventsd"] mutableCopy];
+                             @"/Install macOS 27 Golden Gate.app", @"/System/Installation", @"/.fseventsd"] mutableCopy];
     for (NSString *n in [NSFileManager.defaultManager contentsOfDirectoryAtPath:[root stringByAppendingString:@"/System/Library/Extensions"] error:nil])
         if ([n hasPrefix:@"AGX"] || [n hasPrefix:@"AppleMobileDisp"] || [n hasPrefix:@"BCMWLAN"])
             [out addObject:[@"/System/Library/Extensions/" stringByAppendingString:n]];
@@ -134,11 +133,15 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
     for (NSString *p in e)
         if ([e.fileAttributes.fileType isEqual:NSFileTypeDirectory] && ![p hasPrefix:@"private/etc"]) [folders appendBytes:p.fileSystemRepresentation length:strlen(p.fileSystemRepresentation) + 1];
     [spec appendFormat:@"file\t%@\t/usr/local/uvm/folders\t644\n", write_file(@"folders", folders)];
+    /* In recovery AppKit turns off what needs a Dock, such as the button that minimizes a window. uvm-window stands in for the Dock here. */
+    [spec appendFormat:@"file\t%@\t/usr/local/uvm/preferences.plist\t644\n",
+                       write_file(@"preferences.plist", [NSPropertyListSerialization dataWithPropertyList:@{@"NSRunningInBaseSystem": @NO} format:NSPropertyListXMLFormat_v1_0 options:0 error:nil])];
     NSString *data = @"#!/bin/sh\ncd /System/Volumes/Data && xargs -0 mkdir -p < /usr/local/uvm/folders\n"
                       "mkdir -p private/var/root/Library/Keychains private/var/root/Library/Containers private/var/root/Library/Preferences private/var/db/mds\n"
                       "chmod 1777 private/var/db/mds private/tmp\n: > private/tmp/window-server\nchmod 666 private/tmp/window-server\n"
                       /* Until then the root is mounted from "root_device", which Disk Utility can't match with a disk. */
                       "/sbin/mount -ur /\n"
+                      "cp /usr/local/uvm/preferences.plist private/var/root/Library/Preferences/.GlobalPreferences.plist\n"
                       "exit 0\n";
     [spec appendFormat:@"file\t%@\t/usr/libexec/rc.temporaryDataVolume.sh\t755\n", write_file(@"datavolume.sh", [data dataUsingEncoding:NSUTF8StringEncoding])];
     [spec appendFormat:@"file\t%@\t%@/private/etc/rc.cdrom.sh\t555\n", write_file(@"rc.cdrom.sh", [@"#!/bin/sh\nexit 0\n" dataUsingEncoding:NSUTF8StringEncoding]), template];

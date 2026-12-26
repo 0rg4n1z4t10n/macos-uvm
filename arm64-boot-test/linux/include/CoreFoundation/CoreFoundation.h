@@ -21,5 +21,6 @@ typedef unsigned long CFTypeID;
 FRAMEWORK CFTypeRef CFRetain(CFTypeRef);
 FRAMEWORK void CFRelease(CFTypeRef);
 FRAMEWORK CFTypeID CFGetTypeID(CFTypeRef);
+FRAMEWORK unsigned char CFEqual(CFTypeRef, CFTypeRef);
 FRAMEWORK const CFBooleanRef kCFBooleanTrue, kCFBooleanFalse;
 FRAMEWORK CFAbsoluteTime CFAbsoluteTimeGetCurrent(void);

@@ -38,6 +38,7 @@ jobs:
           clang -g -D_GNU_SOURCE -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_bridge test/test_bridge.c src/ask.c src/bridge.c -lpthread
           (cd guest/remote && go vet . && go build -o /tmp/uvm-remote . && sudo mkdir -p /private/var/run &&
            sudo ASAN_OPTIONS=detect_leaks=0 TEST_BRIDGE="$(printf '%s\n%s\n%s' /tmp/test_bridge "$GITHUB_WORKSPACE/arm64-boot-test/build/guest/vmm/guest/build/agent-linux agent" /tmp/uvm-remote)" "$(which go)" test -v .)
+          ../vmm/net/gvproxy/build.sh /tmp/gvproxy
           for v in plain asan tsan; do pci/test/run.sh $v & p+=($!); done; for i in "${p[@]}"; do wait "$i"; done
 
   parts:

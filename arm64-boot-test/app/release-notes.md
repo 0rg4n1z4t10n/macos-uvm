@@ -3,15 +3,18 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.17:** an app's own entries in the menu of its Dock icon, such as Terminal's New Window with Profile. The yellow button sends a window into the Mac's Dock, and a click there
+  brings it back. The virtual machine reaches the internet, but no longer this Mac or its network. Startup Disk has its icon.
+- **New since 0.0.16:** pages load in Web Browser. RepairAssistant no longer hangs. A window comes up with its first picture, not black. Disk Utility shows the system's disk as mounted.
 - **New since 0.0.15:** the app's own menus in the Mac's menu bar, its windows in the menu of its Dock icon, and windows that overlap each keep their own picture. Startup Disk and
-  RepairAssistant can be opened too. The key store opens for Web Browser, Safari and Calculator, which waited for it.
+  RepairAssistant can be opened too.
 - **New since 0.0.14:** the first picture comes as soon as an app draws, not 30 s after the start. Disk Utility lists the virtual machine's disks. A click on the Dock icon and
   Quit reach the app the way macOS sends them.
 - **Downloads:** nothing for the report and recovery's apps if the files of 0.0.7 or later are still there, else about 1.7 GB. Safari and Calculator download 2.5 GB more,
   once.
 - **Disk:** about 5.5 GB in `~/Library/Caches/macos-uvm-boot-test`, and 7.9 GB more with Safari or Calculator, which need 20 GB free while their disks are
   made. Remove Files deletes all of it.
-- **Network:** the virtual machine goes online through this Mac's connection. The report opens captive.apple.com and www.apple.com, Safari
+- **Network:** the virtual machine goes online through this Mac's connection, but can't reach this Mac or other devices in its network. The report opens captive.apple.com and www.apple.com, Safari
   www.apple.com.
 - **Time:** Test Drawing takes about 2 minutes, Time Starts at most 12, after the download. An app ends when you quit it, or after 20 minutes.
 

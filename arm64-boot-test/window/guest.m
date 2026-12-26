@@ -1,20 +1,26 @@
 /* Runs in the guest beside a program with windows, started through the agent. Its output lists the windows after each change:
  *   windows N WIDTH HEIGHT (of the screen), then N lines "ID PID LAYER X Y WIDTH HEIGHT TITLE", front to back, in points from the top left corner of the screen.
  * and once a line "icon NAME DATA", the first program's name and its .icns file in base64.
+ * and "away WINDOW" just before a window goes into the Dock, "back WINDOW" if it didn't after all.
+ * It stands in for the Dock (dock.h), which recovery doesn't have.
  * Its input is what the host's windows get, one line each:
  *   menus                    answered by a line "menus JSON", the first program's menu bar and its windows in the Dock
  *   choose TITLE PLACE...    the entry of that name at that place of the menu bar
- *   raise WINDOW             that window in front of the program's others
+ *   raise WINDOW             that window in front of the program's others, also out of the Dock
+ *   dockdo COMMAND TAG       that entry of the program's own Dock menu
  *   dock X Y WIDTH HEIGHT SIDE   where the Mac's Dock is, so that zoomed windows stop there; SIDE is 2 for the bottom, 3 left, 4 right
  *   reopen     quit     (what the Dock sends to a program: open a window if there is none, and end)
  *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY     key CODE DOWN FLAGS (DOWN is 2 for a repeat)     (types, codes and flags as in CGEventTypes.h)
  * uvm-window --ready             status 0 if the window server takes connections, else 75. It runs for a while before it does, and a program that starts then has no windows
+ * uvm-window --dock              waits up to 2 s for the Dock's stand-in, since a program looks for the Dock only when it starts
  * uvm-window --wait SECONDS      ends with status 0 once a program shows a window, else with 1
  * uvm-window --picture FILE      a small JPEG of the screen as the window server sees it, in base64, and facts about the display */
 #import <AppKit/AppKit.h>
 #include <dlfcn.h>
 #include <libproc.h>
 #include <servers/bootstrap.h>
+#include <pthread.h>
+#include "dock.h"
 
 /* Windows of programs, without the menu bar's strips, the pointer and the desktop. Ends when the window server can't be reached. */
 static NSString *listing(void) {
@@ -109,6 +115,112 @@ static CGWindowID number_of(id window) {
     return get && !get((__bridge AXUIElementRef)window, &n) ? n : 0;
 }
 
+static void tell(NSString *line) {
+    flockfile(stdout);
+    fputs(line.UTF8String, stdout);
+    fflush(stdout);
+    funlockfile(stdout);
+}
+
+/* Each program sends its port when it starts. */
+static struct { pid_t pid; mach_port_t port; } clients[64];
+static pthread_mutex_t clients_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static void remember(pid_t pid, mach_port_t port) {
+    pthread_mutex_lock(&clients_lock);
+    int at = 0;
+    for (int i = 0; i < 64; i++) if (clients[i].pid == pid || !clients[i].pid || kill(clients[i].pid, 0)) { at = i; break; }
+    if (clients[at].port) mach_port_deallocate(mach_task_self(), clients[at].port);
+    clients[at].pid = pid, clients[at].port = port;
+    pthread_mutex_unlock(&clients_lock);
+}
+
+static mach_port_t port_of(pid_t pid) {
+    mach_port_t port = 0;
+    pthread_mutex_lock(&clients_lock);
+    for (int i = 0; i < 64; i++) if (clients[i].pid == pid) port = clients[i].port;
+    pthread_mutex_unlock(&clients_lock);
+    return port;
+}
+
+typedef struct { mach_msg_header_t h; NDR_record_t kind; uint32_t words[250]; } dock_message;
+
+/* Sends the Dock's message ID with COUNT words and waits for the answer, which stays in M. */
+static kern_return_t to_program(mach_port_t port, int id, const uint32_t *words, unsigned count, dock_message *m, int ms) {
+    *m = (dock_message){0};
+    unsigned size = id == PROGRAM_MENU ? sizeof m->h : (unsigned)(sizeof m->h + sizeof m->kind + count * 4);
+    mach_port_t answer = 0;
+    if (!port) return KERN_INVALID_NAME;
+    if (mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &answer)) return KERN_RESOURCE_SHORTAGE;
+    m->h = (mach_msg_header_t){.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_COPY_SEND, MACH_MSG_TYPE_MAKE_SEND_ONCE), .msgh_size = size, .msgh_remote_port = port, .msgh_local_port = answer, .msgh_id = id};
+    m->kind = NDR_record;
+    if (count) memcpy(m->words, words, count * 4);
+    kern_return_t bad = mach_msg(&m->h, MACH_SEND_MSG | MACH_RCV_MSG | MACH_SEND_TIMEOUT | MACH_RCV_TIMEOUT, size, sizeof *m, answer, (mach_msg_timeout_t)ms, MACH_PORT_NULL);
+    mach_port_mod_refs(mach_task_self(), answer, MACH_PORT_RIGHT_RECEIVE, -1);
+    if (!bad && !(m->h.msgh_bits & MACH_MSGH_BITS_COMPLEX)) bad = (kern_return_t)m->words[0];
+    return bad;
+}
+
+static kern_return_t finished(pid_t pid, uint32_t window, bool gone) {
+    dock_message m;
+    return to_program(port_of(pid), PROGRAM_FINISHED, (uint32_t[]){window, 0, gone}, 3, &m, 3000);
+}
+
+/* Programs ask the Dock for more than this knows. They get the same "no" that they'd get without a Dock, and don't wait for it. */
+static void *as_dock(void *arg) {
+    mach_port_t port = (mach_port_t)(uintptr_t)arg;
+    for (;;) {
+        union { mach_msg_header_t h; uint8_t bytes[65536]; } m;
+        if (mach_msg(&m.h, MACH_RCV_MSG | MACH_RCV_TRAILER_TYPE(MACH_MSG_TRAILER_FORMAT_0) | MACH_RCV_TRAILER_ELEMENTS(MACH_RCV_TRAILER_AUDIT), 0, sizeof m, port, 0, MACH_PORT_NULL)) continue;
+        const mach_msg_audit_trailer_t *from = (const void *)(m.bytes + round_msg(m.h.msgh_size));
+        pid_t pid = (pid_t)from->msgh_audit.val[5];
+        if (m.h.msgh_id == DOCK_HELLO && (m.h.msgh_bits & MACH_MSGH_BITS_COMPLEX) && m.h.msgh_size >= 40) {
+            remember(pid, *(mach_port_t *)(m.bytes + 28));
+            *(mach_port_t *)(m.bytes + 28) = MACH_PORT_NULL;
+        } else if (m.h.msgh_id == DOCK_RESTORE && m.h.msgh_size >= 44) {
+            uint32_t window = *(uint32_t *)(m.bytes + 40);
+            /* The program only waits for this once it has asked. An answer that comes before leaves it waiting for 5 s, and a real Dock needs this long for its movement. */
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 300 * NSEC_PER_MSEC), dispatch_get_global_queue(0, 0), ^{
+                kern_return_t bad = finished(pid, window, false);
+                if (bad) fprintf(stderr, "window %u came out of the Dock without the program's word: %#x\n", window, bad);
+            });
+        }
+        if (m.h.msgh_remote_port) {
+            struct { mach_msg_header_t h; NDR_record_t kind; kern_return_t no; } answer = {{0}, NDR_record, MIG_BAD_ID};
+            answer.h.msgh_bits = MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(m.h.msgh_bits), 0);
+            answer.h.msgh_remote_port = m.h.msgh_remote_port;
+            answer.h.msgh_size = sizeof answer;
+            answer.h.msgh_id = m.h.msgh_id + 100;
+            if (!mach_msg(&answer.h, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof answer, 0, MACH_PORT_NULL, 100, MACH_PORT_NULL)) m.h.msgh_remote_port = MACH_PORT_NULL, m.h.msgh_bits &= ~(mach_msg_bits_t)MACH_MSGH_BITS_REMOTE_MASK;
+        }
+        mach_msg_destroy(&m.h);
+    }
+    return NULL;
+}
+
+static void become_dock(void) {
+    mach_port_t port = 0;
+    kern_return_t (*name)(mach_port_t, const char *, mach_port_t) = dlsym(RTLD_DEFAULT, "bootstrap_register");
+    if (mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &port) || mach_port_insert_right(mach_task_self(), port, port, MACH_MSG_TYPE_MAKE_SEND)) return;
+    kern_return_t bad = name ? name(bootstrap_port, "com.apple.dock.server", port) : -1;
+    if (bad) return (void)fprintf(stderr, "programs can't reach the Dock's stand-in: %d\n", bad);
+    pthread_t t;
+    pthread_create(&t, NULL, as_dock, (void *)(uintptr_t)port);
+}
+
+static NSArray *dock_entries_of(pid_t pid) {
+    dock_message m;
+    if (to_program(port_of(pid), PROGRAM_MENU, NULL, 0, &m, 2000) || m.h.msgh_size < 44) return nil;
+    const uint8_t *b = (const uint8_t *)&m;
+    mach_vm_address_t at;
+    uint32_t size;
+    memcpy(&at, b + 28, 8);
+    memcpy(&size, b + 40, 4);
+    NSArray *list = at && size ? dock_menu((const void *)at, size) : nil;
+    mach_msg_destroy(&m.h);
+    return list;
+}
+
 /* A program that still starts doesn't answer yet, so it's asked again for a while. */
 static void tell_menus(int tries) {
     dispatch_async(menus, ^{
@@ -117,7 +229,7 @@ static void tell_menus(int tries) {
         if (!bar) return (void)fputs("the program's menus can't be read\n", stderr);
         NSMutableArray *list = [NSMutableArray array];
         for (id w in ax(a, @"AXWindows")) if ([ax(w, @"AXMinimized") boolValue]) [list addObject:@{@"t": ax(w, @"AXTitle") ?: @"", @"n": @(number_of(w))}];
-        NSData *json = [NSJSONSerialization dataWithJSONObject:@{@"bar": entries(bar, 0), @"away": list} options:0 error:nil];
+        NSData *json = [NSJSONSerialization dataWithJSONObject:@{@"bar": entries(bar, 0), @"away": list, @"dock": dock_entries_of(program) ?: @[]} options:0 error:nil];
         NSString *all = [[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding];
         /* Only ASCII, since the host may get it in pieces. */
         NSMutableString *line = [NSMutableString stringWithString:@"menus "];
@@ -126,10 +238,7 @@ static void tell_menus(int tries) {
             [line appendFormat:c < 128 ? @"%c" : @"\\u%04x", c];
         }
         [line appendString:@"\n"];
-        flockfile(stdout);
-        fputs(line.UTF8String, stdout);
-        fflush(stdout);
-        funlockfile(stdout);
+        tell(line);
     });
 }
 
@@ -146,18 +255,80 @@ static id at_place(id from, NSString *line) {
     return [ax(from, @"AXTitle") ?: @"" isEqual:part[0].stringByRemovingPercentEncoding] ? from : nil;
 }
 
+/* A program sends a window into the Dock by way of a service of macOS that recovery doesn't have, WindowManager, and so nothing would come of it.
+ * This does the rest of the way as the Dock does. OPTION: all of its windows, as on any Mac. Runs on the queue of the menus. */
+static void minimize(id window, bool option) {
+    for (id w in option ? ax(application(), @"AXWindows") : window ? @[window] : @[]) {
+        id button = ax(w, @"AXMinimizeButton");
+        if (!button || ![ax(button, @"AXEnabled") boolValue] || [ax(w, @"AXMinimized") boolValue]) continue;
+        CGWindowID n = number_of(w);
+        tell([NSString stringWithFormat:@"away %u\n", n]);
+        kern_return_t bad = finished(program, n, true);
+        if (!bad) continue;
+        fprintf(stderr, "window %u didn't go into the Dock: %#x\n", n, bad);
+        tell([NSString stringWithFormat:@"back %u\n", n]);
+    }
+    tell_menus(1);
+}
+
+static void bring_back(CGWindowID window) {
+    dock_message m;
+    kern_return_t bad = to_program(port_of(program), PROGRAM_SELECT, &window, 1, &m, 2000);
+    if (bad && bad != MACH_RCV_TIMED_OUT) fprintf(stderr, "window %u didn't come out of the Dock: %#x\n", window, bad);
+    tell_menus(1);
+}
+
+/* A click on the button that minimizes: pressed and let go there. The place is looked up only near a window's top left corner, since that asks the program. */
+static pthread_mutex_t newest_lock = PTHREAD_MUTEX_INITIALIZER;
+static NSString *newest;
+static bool near_buttons(CGPoint p) {
+    pthread_mutex_lock(&newest_lock);
+    NSString *list = newest;
+    pthread_mutex_unlock(&newest_lock);
+    int id, pid, layer;
+    double x, y, w, h;
+    for (NSString *l in [list componentsSeparatedByString:@"\n"])
+        if (sscanf(l.UTF8String, "%d %d %d %lf %lf %lf %lf", &id, &pid, &layer, &x, &y, &w, &h) == 7 && p.x >= x && p.y >= y && p.x < x + w && p.y < y + h)
+            return !layer && p.x < x + 100 && p.y < y + 60;
+    return false;
+}
+
+static void after_click(CGPoint down, CGPoint up, bool option) {
+    if (!near_buttons(down) || !near_buttons(up)) return;
+    dispatch_async(menus, ^{
+        id a = application(), found[2] = {nil, nil};
+        for (int i = 0; i < 2; i++) {
+            AXUIElementRef e = NULL;
+            CGPoint p = i ? up : down;
+            if (AXUIElementCopyElementAtPosition((__bridge AXUIElementRef)a, (float)p.x, (float)p.y, &e) || !e) return;
+            found[i] = CFBridgingRelease(e);
+            if (![ax(found[i], @"AXSubrole") isEqual:@"AXMinimizeButton"]) return;
+        }
+        if (CFEqual((__bridge CFTypeRef)found[0], (__bridge CFTypeRef)found[1])) minimize(ax(found[0], @"AXWindow") ?: ax(found[0], @"AXParent"), option);
+    });
+}
+
+static bool is_minimize(id item) {
+    return [ax(item, @"AXMenuItemCmdChar") isEqual:@"M"] && ([ax(item, @"AXMenuItemCmdModifiers") intValue] & ~2) == 0;
+}
+
 static void choose(NSString *line, bool window) {
     dispatch_async(menus, ^{
         id a = application(), item = nil;
         if (!window) item = at_place(ax(a, @"AXMenuBar"), line);
         else for (id w in ax(a, @"AXWindows")) if ((int)number_of(w) == line.intValue) item = w;
         if (!item) return (void)fprintf(stderr, "no longer there: %s\n", line.UTF8String);
+        if (window && [ax(item, @"AXMinimized") boolValue]) return bring_back((CGWindowID)line.intValue);
+        if (!window && [ax(item, @"AXMenuItemMarkChar") isEqual:@"\u25c6"])
+            for (id w in ax(a, @"AXWindows"))
+                if ([ax(w, @"AXMinimized") boolValue] && [ax(w, @"AXTitle") ?: @"" isEqual:ax(item, @"AXTitle")]) return bring_back(number_of(w));
+        bool away = !window && is_minimize(item), all = away && [ax(item, @"AXMenuItemCmdModifiers") intValue];
         if (window) {
-            AXUIElementSetAttributeValue((__bridge AXUIElementRef)item, (__bridge CFStringRef)@"AXMinimized", kCFBooleanFalse);
             AXUIElementSetAttributeValue((__bridge AXUIElementRef)item, (__bridge CFStringRef)@"AXMain", kCFBooleanTrue);
         }
         AXError bad = AXUIElementPerformAction((__bridge AXUIElementRef)item, window ? (__bridge CFStringRef)@"AXRaise" : (__bridge CFStringRef)@"AXPress");
         if (bad) fprintf(stderr, "%s: accessibility's error %d\n", line.UTF8String, bad);
+        else if (away) minimize(ax(a, @"AXFocusedWindow"), all);
     });
 }
 
@@ -171,6 +342,13 @@ static void put_dock(const char *place) {
 static void input(const char *line) {
     if (!strncmp(line, "menus", 5)) return tell_menus(1);
     if (!strncmp(line, "dock ", 5)) return put_dock(line + 5);
+    uint32_t command, tag;
+    if (sscanf(line, "dockdo %u %u", &command, &tag) == 2)
+        return dispatch_async(menus, ^{
+            dock_message m;
+            kern_return_t bad = to_program(port_of(program), PROGRAM_CHOOSE, (uint32_t[]){command, tag, 0, 0, 0, 0}, 6, &m, 3000);
+            if (bad) fprintf(stderr, "the Dock's entry %u %u: %#x\n", command, tag, bad);
+        });
     if (!strncmp(line, "choose ", 7) || !strncmp(line, "raise ", 6)) {
         bool window = *line == 'r';
         return choose([@(line + (window ? 6 : 7)) stringByTrimmingCharactersInSet:NSCharacterSet.newlineCharacterSet], window);
@@ -186,6 +364,9 @@ static void input(const char *line) {
         CGEventRef e = CGEventCreateMouseEvent(source, (CGEventType)type, CGPointMake(x, y), (CGMouseButton)button);
         if (e) CGEventSetIntegerValueField(e, kCGMouseEventClickState, clicks);
         post(e, flags);
+        static CGPoint pressed;
+        if (type == kCGEventLeftMouseDown) pressed = CGPointMake(x, y);
+        if (type == kCGEventLeftMouseUp) after_click(pressed, CGPointMake(x, y), flags & kCGEventFlagMaskAlternate);
     } else if (sscanf(line, "scroll %lf %lf %lf %lf", &x, &y, &dx, &dy) == 4) {
         static double left_x, left_y;
         left_x += dx, left_y += dy;
@@ -199,7 +380,22 @@ static void input(const char *line) {
         CGEventRef e = CGEventCreateKeyboardEvent(source, (CGKeyCode)code, down != 0);
         if (e && down == 2) CGEventSetIntegerValueField(e, kCGKeyboardEventAutorepeat, 1);
         post(e, flags);
+        const uint64_t held = flags & (kCGEventFlagMaskCommand | kCGEventFlagMaskShift | kCGEventFlagMaskAlternate | kCGEventFlagMaskControl);
+        if (code == 46 && down == 1 && (held & ~(uint64_t)kCGEventFlagMaskAlternate) == kCGEventFlagMaskCommand)
+            dispatch_async(menus, ^{ minimize(ax(application(), @"AXFocusedWindow"), held & kCGEventFlagMaskAlternate); });
     }
+}
+
+/* Some programs have only a description of their icon, such as a symbol on gray. macOS draws those, and may need a moment for it. */
+static void draw_icon(NSString *bundle, NSString *name) {
+    dispatch_async(dispatch_get_global_queue(0, 0), ^{
+        NSImage *i = [NSWorkspace.sharedWorkspace iconForFile:bundle];
+        NSRect r = NSMakeRect(0, 0, 512, 512);
+        CGImageRef c = [i CGImageForProposedRect:&r context:nil hints:nil];
+        NSData *png = c ? [[[NSBitmapImageRep alloc] initWithCGImage:c] representationUsingType:NSBitmapImageFileTypePNG properties:@{}] : nil;
+        if (!png) return (void)fputs("macOS drew no icon\n", stderr);
+        tell([NSString stringWithFormat:@"icon %@ %@\n", name, [png base64EncodedStringWithOptions:0]]);
+    });
 }
 
 /* "icon NAME DATA" for the first program with a window: its name and its .icns file in base64, read from its own folder. */
@@ -215,8 +411,9 @@ static NSString *icon(NSString *list) {
         NSString *name = info[@"CFBundleDisplayName"] ?: info[@"CFBundleName"] ?: [@(file) lastPathComponent], *from = info[@"CFBundleIconFile"] ?: @"AppIcon";
         if (!from.pathExtension.length) from = [from stringByAppendingPathExtension:@"icns"];
         NSData *data = [NSData dataWithContentsOfFile:[[contents stringByAppendingPathComponent:@"Resources"] stringByAppendingPathComponent:from]];
-        return [NSString stringWithFormat:@"icon %@ %@\n", [name stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLPathAllowedCharacterSet],
-                                          [data base64EncodedStringWithOptions:0] ?: @"-"];
+        name = [name stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLPathAllowedCharacterSet];
+        if (!data) draw_icon([contents stringByDeletingLastPathComponent], name);
+        return [NSString stringWithFormat:@"icon %@ %@\n", name, [data base64EncodedStringWithOptions:0] ?: @"-"];
     }
     return nil;
 }
@@ -279,6 +476,10 @@ int main(int argc, char **argv) {
         kern_return_t bad = bootstrap_look_up(bootstrap_port, "com.apple.windowserver.active", &server);
         if (bad) return fprintf(stderr, "the window server isn't there: %d\n", bad), 75;
         if (argc == 2 && !strcmp(argv[1], "--ready")) return listing() ? begin(), 0 : 75;
+        if (argc == 2 && !strcmp(argv[1], "--dock")) {
+            for (int i = 0; (bad = bootstrap_look_up(bootstrap_port, "com.apple.dock.server", &server)) && i < 200; i++) usleep(10000);
+            return bad ? fprintf(stderr, "nothing stands in for the Dock: %d\n", bad), 75 : 0;
+        }
         if (argc == 3 && !strcmp(argv[1], "--wait")) return wait_for_window(atoi(argv[2]));
         if (argc == 3 && !strcmp(argv[1], "--picture")) return picture(argv[2]);
     }
@@ -291,6 +492,7 @@ int main(int argc, char **argv) {
         if (refused) fprintf(stderr, "the display may go to sleep: %#x\n", refused);
     });
     menus = dispatch_queue_create("uvm.menus", DISPATCH_QUEUE_SERIAL);
+    become_dock();
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
         char line[2048];
         while (fgets(line, sizeof line, stdin)) @autoreleasepool { input(line); }
@@ -303,6 +505,9 @@ int main(int argc, char **argv) {
             NSString *now = listing();
             if ([now isEqual:last]) continue;
             last = now;
+            pthread_mutex_lock(&newest_lock);
+            newest = now;
+            pthread_mutex_unlock(&newest_lock);
             bool first = !told && (told = icon(now));
             flockfile(stdout);
             fputs(now.UTF8String, stdout);

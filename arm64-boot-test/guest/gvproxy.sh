@@ -1,8 +1,7 @@
 #!/bin/bash
-# gvproxy.sh OUT: the network switch for our VM (containers/gvisor-tap-vsock, Apache-2.0), as its makers built it, without the part for Intel.
+# gvproxy.sh OUT LICENCES: the network switch for our VM (containers/gvisor-tap-vsock, Apache-2.0), built from its source with uvm's filter (vmm/net/gvproxy):
+# the VM reaches the internet, but not this Mac and not the networks it's in. UVM_NET_LOCAL=1 lifts that.
 set -euo pipefail
-v=v0.9.1 sum=25d14c07b1aa04a99ceca014be7fb723be045a8884320b59e5b14dbe58e1eff3
-curl -fsSL --retry 3 -o "$1/gvproxy" "https://github.com/containers/gvisor-tap-vsock/releases/download/$v/gvproxy-darwin"
-echo "$sum  $1/gvproxy" | shasum -a 256 -c - > /dev/null
-lipo -thin arm64 "$1/gvproxy" -output "$1/gvproxy.arm64" && mv "$1/gvproxy.arm64" "$1/gvproxy"
+to=$(cd "$1" && pwd) texts=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
+GOOS=darwin GOARCH=arm64 "$(dirname "$0")/../../vmm/net/gvproxy/build.sh" "$to/gvproxy" "$texts"
 chmod 755 "$1/gvproxy"

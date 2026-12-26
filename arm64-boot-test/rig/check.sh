@@ -38,7 +38,7 @@ grep -q "+safari" rig/runs && { df -h /; time "$T" prepare-safari "$PWD/build/he
 [ "$(uname -m)" = arm64 ] && { echo "== drawing on this Mac itself"; cp build/helpers/uvm-draw "$WORK/draw"; codesign -s - -f "$WORK/draw" 2> /dev/null; "$WORK/draw" metal shader; }
 [ "$(uname -m)" = arm64 ] && { echo "== the host's side of windows"; clang -fobjc-arc -Wall -o "$WORK/host" test/test_host.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface && "$WORK/host"; }
 [ -s rig/look ] && { echo "== look"; bash rig/look; }
-grep -q "+net" rig/runs && { mkdir -p build/net; guest/gvproxy.sh build/net; export PATH=$PATH:$PWD/build/net; }
+grep -q "+net" rig/runs && { mkdir -p build/net; guest/gvproxy.sh build/net build/net/licences; export PATH=$PATH:$PWD/build/net; }
 [ -s rig/probe ] && [ "$(uname -m)" = arm64 ] && { echo "== graphics framework"
   grep -rn -i "featurelevel\|taskSize\|largeTask" "$(xcrun --show-sdk-path)/System/Library/Frameworks/ParavirtualizedGraphics.framework/Headers" | cut -c1-200
   grep -rhoE "(PGMemoryMap|PGGuest)[A-Za-z_]*|- *\(.*addRange.*;|(memoryMap|usingIOSurface)[A-Za-z]*;" "$(xcrun --show-sdk-path)/System/Library/Frameworks/ParavirtualizedGraphics.framework/Headers" | sort | uniq -c

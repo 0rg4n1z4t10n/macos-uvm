@@ -22,12 +22,11 @@ if [ "${1:-}" = parts ]; then
   cp $out/uvm-boot-test "$to/uvm-start"
   cp $out/uvm-base-key "$to/"
   NO_REMOTE=1 guest/build.sh "$to" arm64
-  guest/gvproxy.sh "$to"
+  guest/gvproxy.sh "$to" "$to/licenses/gvproxy.txt"
   codesign -s - --force --options runtime "$to/gvproxy"
   codesign -s - --force --options runtime "$to/uvm-base-key"
   codesign -s - --force --options runtime --identifier uvm-start --entitlements app/entitlements.plist "$to/uvm-start"
   cp pci/LICENSES.txt "$to/licenses/pci.txt"
-  cp guest/gvproxy-licenses.txt "$to/licenses/gvproxy.txt"
   ls -l "$to"
   exit
 fi
@@ -38,7 +37,7 @@ clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -Wall -o "$app/Conten
 cp $out/uvm-boot-test $out/uvm-base-key "$app/Contents/Helpers/"
 guest/build.sh "$app/Contents/Helpers" arm64
 clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -o "$app/Contents/Helpers/hello" window/hello.m -framework AppKit -framework QuartzCore
-guest/gvproxy.sh "$app/Contents/Helpers"
+guest/gvproxy.sh "$app/Contents/Helpers" "$PWD/$out/dmg/gvproxy-licenses.txt"
 ln -s uvm-boot-test "$app/Contents/Helpers/uvm-start"
 codesign -s - --force --options runtime "$app/Contents/Helpers/gvproxy"
 cat > "$app/Contents/Info.plist" <<P
@@ -58,7 +57,7 @@ codesign -s - --force --options runtime --entitlements app/entitlements.plist "$
 codesign -s - --force --options runtime "$app/Contents/Helpers/uvm-base-key"
 codesign -s - --force --options runtime "$app"
 codesign --verify --deep --strict "$app"
-cp README.md app/entitlements.plist app/sign.sh pci/LICENSES.txt guest/gvproxy-licenses.txt guest/remote-licenses.txt $out/dmg/
+cp README.md app/entitlements.plist app/sign.sh pci/LICENSES.txt guest/remote-licenses.txt $out/dmg/
 hdiutil create -quiet -volname "macOS Boot Test" -srcfolder $out/dmg -ov -format UDZO "$out/macos-boot-test-$VERSION.dmg"
 rm -rf "$out/macOS Boot Test" "$out/macos-boot-test-$VERSION.zip"
 cp -R $out/dmg "$out/macOS Boot Test"

@@ -10,7 +10,7 @@ Nothing of Apple's SDK is used, because its licence is for Macs only.
 | `symbols.txt`, `stubs.py` | the names of Apple's libraries that the linker has to know. A new name needs its library's line: Apple's documentation names the framework |
 | `bin/codesign` | ad hoc signatures of programs and of the app, in Apple's format |
 | `bin/hdiutil` | the compressed disk image. hostfs writes its HFS+ volume |
-| `bin/lipo` | takes the part for Apple silicon out of gvproxy |
+| `bin/lipo` | takes one part out of a program for several processors |
 | `parts`, `parts.sh` | uvm-init and uvm-net (arm64e, which neither zig nor LLVM's linker makes) and uvm-base-key (Swift): kept from our last build on a Mac, together with a checksum of their sources. When those change, a Mac has to build them once |
 | `check/mac.sh` | on a Mac: the compiler makes the same code with our declarations as with Apple's, our values are Apple's, and macOS accepts the disk image, the signatures and the window |
 
