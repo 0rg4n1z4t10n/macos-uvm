@@ -1,0 +1,400 @@
+19254  5748   0.0   0:00.14 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+23492     1   0.0   0:00.07 /usr/libexec/diskimagesiod
+26106 19254   0.0   0:00.12 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+26109 26106   0.7   0:00.44 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29205     1   0.0   0:00.05 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s1 local/disk-images -- /bin/sh -c sleep 90
+29206 29205   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+29208 29206   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s1/disk.img /tmp/uvm-501/87f8cd7
+29209 29208 111.0   0:50.97 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+29817 19254   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29818 29817   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29819 29818   0.0   0:00.04 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s1 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+30317 26106   0.4   0:00.02 git push -qf origin 27e6a92cb7971fc7a970693a15dd40eebd002e36:refs/heads/vmm-logs/51899258129-beacon
+30318 30317   0.1   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+30319 30318   0.6   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+30326 30319   1.2   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+30348  5748   0.3   0:00.00 /bin/bash vmm/ci/live.sh
+30350 30348   5.8   0:00.02 (git)
+-- 06:48:04
+  165     1   0.0   0:00.27 /usr/libexec/fskitd
+  185     1   0.0   0:00.07 /System/Library/ExtensionKit/Extensions/com.apple.fskit.msdos.appex/Contents/MacOS/com.apple.fskit.msdos -LaunchArguments eyJ0eXBlIjoxLCJlbmhhbmNlZFNlY3VyaXR5Ijpm
+  187     1   0.0   0:00.02 /usr/libexec/fskit_helper
+ 2802     1   0.0   0:00.58 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+ 2803     1   0.0   0:00.18 /System/Library/PrivateFrameworks/DiskImages2.framework/Versions/A/XPCServices/diskimagescontroller.xpc/Contents/MacOS/diskimagescontroller
+ 2804     1   0.0   0:00.16 /usr/libexec/diskimagesiod
+ 2805     1   0.0   0:00.10 /usr/libexec/fskit_agent
+ 2810     1   0.0   0:00.19 /usr/libexec/diskimagesiod
+ 2817     1   0.0   0:00.27 /usr/libexec/diskimagesiod
+ 2824     1   0.0   0:00.20 /usr/libexec/diskimagesiod
+ 2831     1   0.0   0:00.15 /usr/libexec/diskimagesiod
+ 2840     1   0.0   0:00.30 /usr/libexec/diskimagesiod
+ 2848     1   0.0   0:00.57 /usr/libexec/diskimagesiod
+ 2856     1   0.0   0:00.68 /usr/libexec/diskimagesiod
+ 2863     1   0.0   0:00.21 /usr/libexec/diskimagesiod
+ 5748  5747   0.0   0:00.71 /bin/bash vmm/ci/live.sh
+19254  5748   0.0   0:00.14 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+23492     1   0.0   0:00.07 /usr/libexec/diskimagesiod
+26106 19254   0.1   0:00.12 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+26109 26106   0.0   0:00.44 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29205     1   0.0   0:00.05 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s1 local/disk-images -- /bin/sh -c sleep 90
+29206 29205   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+29208 29206   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s1/disk.img /tmp/uvm-501/87f8cd7
+29209 29208 109.5   0:51.93 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+29817 19254   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29818 29817   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29819 29818   0.0   0:00.04 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s1 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+30348  5748   0.0   0:00.00 /bin/bash vmm/ci/live.sh
+30363 30348   0.6   0:00.02 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 push -qf https://(token) HEAD:refs/heads/vmm-logs/51899258129-hostbase
+30364 30363   0.1   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https https://(token) https://x-access-token:ghs_15368_eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhdXRobmQiLCJ
+30365 30364   1.0   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https https://(token) https://x-access-token:ghs_15368_eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhdXRobmQiLCJ
+30380 30365   2.5   0:00.01 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://(token) --stdin
+30382 26106   3.0   0:00.02 git push -qf origin c8e3df9562968b080af564f051bbd2f657341fb5:refs/heads/vmm-logs/51899258129-beacon
+30383 30382   1.5   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+30384 30383   4.2   0:00.02 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+-- 06:48:05
+  165     1   0.0   0:00.27 /usr/libexec/fskitd
+  185     1   0.0   0:00.07 /System/Library/ExtensionKit/Extensions/com.apple.fskit.msdos.appex/Contents/MacOS/com.apple.fskit.msdos -LaunchArguments eyJ0eXBlIjoxLCJlbmhhbmNlZFNlY3VyaXR5Ijpm
+  187     1   0.0   0:00.02 /usr/libexec/fskit_helper
+ 2802     1   0.0   0:00.58 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+ 2803     1   0.0   0:00.18 /System/Library/PrivateFrameworks/DiskImages2.framework/Versions/A/XPCServices/diskimagescontroller.xpc/Contents/MacOS/diskimagescontroller
+ 2804     1   0.0   0:00.16 /usr/libexec/diskimagesiod
+ 2805     1   0.0   0:00.10 /usr/libexec/fskit_agent
+ 2810     1   0.0   0:00.19 /usr/libexec/diskimagesiod
+ 2817     1   0.0   0:00.27 /usr/libexec/diskimagesiod
+ 2824     1   0.0   0:00.20 /usr/libexec/diskimagesiod
+ 2831     1   0.0   0:00.15 /usr/libexec/diskimagesiod
+ 2840     1   0.0   0:00.30 /usr/libexec/diskimagesiod
+ 2848     1   0.0   0:00.57 /usr/libexec/diskimagesiod
+ 2856     1   0.0   0:00.68 /usr/libexec/diskimagesiod
+ 2863     1   0.0   0:00.21 /usr/libexec/diskimagesiod
+ 5748  5747   0.2   0:00.71 /bin/bash vmm/ci/live.sh
+19254  5748   0.0   0:00.14 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+23492     1   0.0   0:00.07 /usr/libexec/diskimagesiod
+26106 19254   0.0   0:00.12 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+26109 26106   0.0   0:00.44 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29205     1   0.0   0:00.05 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s1 local/disk-images -- /bin/sh -c sleep 90
+29206 29205   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+29208 29206   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s1/disk.img /tmp/uvm-501/87f8cd7
+29209 29208 111.7   0:52.88 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+29817 19254   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29818 29817   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29819 29818   0.0   0:00.04 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s1 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+-- 06:48:06
+  165     1   0.0   0:00.27 /usr/libexec/fskitd
+  185     1   0.0   0:00.07 /System/Library/ExtensionKit/Extensions/com.apple.fskit.msdos.appex/Contents/MacOS/com.apple.fskit.msdos -LaunchArguments eyJ0eXBlIjoxLCJlbmhhbmNlZFNlY3VyaXR5Ijpm
+  187     1   0.0   0:00.02 /usr/libexec/fskit_helper
+ 1111  1109  10.8   0:45.29 /var/folders/sc/k_jj0cw97xl3c58x9snpn7480000gn/T/provjobd643586970
+ 2802     1   0.0   0:00.58 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+ 2803     1   0.0   0:00.18 /System/Library/PrivateFrameworks/DiskImages2.framework/Versions/A/XPCServices/diskimagescontroller.xpc/Contents/MacOS/diskimagescontroller
+ 2804     1   0.0   0:00.16 /usr/libexec/diskimagesiod
+ 2805     1   0.0   0:00.10 /usr/libexec/fskit_agent
+ 2810     1   0.0   0:00.19 /usr/libexec/diskimagesiod
+ 2817     1   0.0   0:00.27 /usr/libexec/diskimagesiod
+ 2824     1   0.0   0:00.20 /usr/libexec/diskimagesiod
+ 2831     1   0.0   0:00.15 /usr/libexec/diskimagesiod
+ 2840     1   0.0   0:00.30 /usr/libexec/diskimagesiod
+ 2848     1   0.0   0:00.57 /usr/libexec/diskimagesiod
+ 2856     1   0.0   0:00.68 /usr/libexec/diskimagesiod
+ 2863     1   0.0   0:00.21 /usr/libexec/diskimagesiod
+ 5748  5747   0.0   0:00.71 /bin/bash vmm/ci/live.sh
+19254  5748   0.0   0:00.14 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+23492     1   0.0   0:00.07 /usr/libexec/diskimagesiod
+26106 19254   0.0   0:00.12 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+26109 26106   0.0   0:00.45 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29205     1   0.0   0:00.05 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s1 local/disk-images -- /bin/sh -c sleep 90
+29206 29205   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+29208 29206   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s1/disk.img /tmp/uvm-501/87f8cd7
+29209 29208 111.5   0:53.91 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+29817 19254   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29818 29817   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29819 29818   0.0   0:00.04 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s1 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+30417 26106   1.5   0:00.02 git push -qf origin 271d5fc4a057f6fb664eb076269908b5e36b360a:refs/heads/vmm-logs/51899258129-beacon
+30418 30417   0.6   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+30419 30418   2.1   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+30420 30419   5.7   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+-- 06:48:07
+  165     1   0.0   0:00.27 /usr/libexec/fskitd
+  185     1   0.0   0:00.07 /System/Library/ExtensionKit/Extensions/com.apple.fskit.msdos.appex/Contents/MacOS/com.apple.fskit.msdos -LaunchArguments eyJ0eXBlIjoxLCJlbmhhbmNlZFNlY3VyaXR5Ijpm
+  187     1   0.0   0:00.02 /usr/libexec/fskit_helper
+ 2802     1   0.0   0:00.58 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+ 2803     1   0.0   0:00.18 /System/Library/PrivateFrameworks/DiskImages2.framework/Versions/A/XPCServices/diskimagescontroller.xpc/Contents/MacOS/diskimagescontroller
+ 2804     1   0.0   0:00.16 /usr/libexec/diskimagesiod
+ 2805     1   0.0   0:00.10 /usr/libexec/fskit_agent
+ 2810     1   0.0   0:00.19 /usr/libexec/diskimagesiod
+ 2817     1   0.0   0:00.27 /usr/libexec/diskimagesiod
+ 2824     1   0.0   0:00.20 /usr/libexec/diskimagesiod
+ 2831     1   0.0   0:00.15 /usr/libexec/diskimagesiod
+ 2840     1   0.0   0:00.30 /usr/libexec/diskimagesiod
+ 2848     1   0.0   0:00.57 /usr/libexec/diskimagesiod
+ 2856     1   0.0   0:00.68 /usr/libexec/diskimagesiod
+ 2863     1   0.0   0:00.21 /usr/libexec/diskimagesiod
+ 5748  5747   0.0   0:00.71 /bin/bash vmm/ci/live.sh
+19254  5748   0.0   0:00.14 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+23492     1   0.0   0:00.07 /usr/libexec/diskimagesiod
+26106 19254   0.0   0:00.12 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+26109 26106   0.6   0:00.45 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29205     1   0.0   0:00.05 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s1 local/disk-images -- /bin/sh -c sleep 90
+29206 29205   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+29208 29206   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s1/disk.img /tmp/uvm-501/87f8cd7
+29209 29208 248.8   0:55.80 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+29817 19254   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29818 29817   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29819 29818   0.0   0:00.04 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s1 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+-- 06:48:07
+  165     1   0.0   0:00.27 /usr/libexec/fskitd
+  185     1   0.0   0:00.07 /System/Library/ExtensionKit/Extensions/com.apple.fskit.msdos.appex/Contents/MacOS/com.apple.fskit.msdos -LaunchArguments eyJ0eXBlIjoxLCJlbmhhbmNlZFNlY3VyaXR5Ijpm
+  187     1   0.0   0:00.02 /usr/libexec/fskit_helper
+ 2802     1   0.0   0:00.58 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+ 2803     1   0.0   0:00.18 /System/Library/PrivateFrameworks/DiskImages2.framework/Versions/A/XPCServices/diskimagescontroller.xpc/Contents/MacOS/diskimagescontroller
+ 2804     1   0.0   0:00.16 /usr/libexec/diskimagesiod
+ 2805     1   0.0   0:00.10 /usr/libexec/fskit_agent
+ 2810     1   0.0   0:00.19 /usr/libexec/diskimagesiod
+ 2817     1   0.0   0:00.27 /usr/libexec/diskimagesiod
+ 2824     1   0.0   0:00.20 /usr/libexec/diskimagesiod
+ 2831     1   0.0   0:00.15 /usr/libexec/diskimagesiod
+ 2840     1   0.0   0:00.30 /usr/libexec/diskimagesiod
+ 2848     1   0.0   0:00.57 /usr/libexec/diskimagesiod
+ 2856     1   0.0   0:00.68 /usr/libexec/diskimagesiod
+ 2863     1   0.0   0:00.21 /usr/libexec/diskimagesiod
+ 5748  5747   0.0   0:00.71 /bin/bash vmm/ci/live.sh
+19254  5748   0.0   0:00.14 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+23492     1   0.0   0:00.07 /usr/libexec/diskimagesiod
+26106 19254   0.0   0:00.12 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+26109 26106   0.0   0:00.45 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29205     1   0.0   0:00.05 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s1 local/disk-images -- /bin/sh -c sleep 90
+29206 29205   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+29208 29206   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s1/disk.img /tmp/uvm-501/87f8cd7
+29209 29208 133.1   0:57.45 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+29817 19254   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29818 29817   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29819 29818   0.0   0:00.04 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s1 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+30454 26106   0.6   0:00.02 git push -qf origin 35b6aeb255334ba07a10ccfe7414637c0ca8341b:refs/heads/vmm-logs/51899258129-beacon
+30455 30454   0.1   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+30456 30455   0.9   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+30457 30456   2.2   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+-- 06:48:08
+  165     1   0.0   0:00.27 /usr/libexec/fskitd
+  185     1   0.0   0:00.07 /System/Library/ExtensionKit/Extensions/com.apple.fskit.msdos.appex/Contents/MacOS/com.apple.fskit.msdos -LaunchArguments eyJ0eXBlIjoxLCJlbmhhbmNlZFNlY3VyaXR5Ijpm
+  187     1   0.0   0:00.02 /usr/libexec/fskit_helper
+ 1111  1109  38.0   0:45.61 /var/folders/sc/k_jj0cw97xl3c58x9snpn7480000gn/T/provjobd643586970
+ 2802     1   0.0   0:00.58 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+ 2803     1   0.0   0:00.18 /System/Library/PrivateFrameworks/DiskImages2.framework/Versions/A/XPCServices/diskimagescontroller.xpc/Contents/MacOS/diskimagescontroller
+ 2804     1   0.0   0:00.16 /usr/libexec/diskimagesiod
+ 2805     1   0.0   0:00.10 /usr/libexec/fskit_agent
+ 2810     1   0.0   0:00.19 /usr/libexec/diskimagesiod
+ 2817     1   0.0   0:00.27 /usr/libexec/diskimagesiod
+ 2824     1   0.0   0:00.20 /usr/libexec/diskimagesiod
+ 2831     1   0.0   0:00.15 /usr/libexec/diskimagesiod
+ 2840     1   0.0   0:00.30 /usr/libexec/diskimagesiod
+ 2848     1   0.0   0:00.57 /usr/libexec/diskimagesiod
+ 2856     1   0.0   0:00.68 /usr/libexec/diskimagesiod
+ 2863     1   0.0   0:00.21 /usr/libexec/diskimagesiod
+ 5748  5747   0.0   0:00.71 /bin/bash vmm/ci/live.sh
+19254  5748   0.0   0:00.14 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+23492     1   0.0   0:00.07 /usr/libexec/diskimagesiod
+26106 19254   0.3   0:00.13 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+26109 26106   0.0   0:00.46 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29205     1   0.0   0:00.05 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s1 local/disk-images -- /bin/sh -c sleep 90
+29206 29205   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+29208 29206   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s1/disk.img /tmp/uvm-501/87f8cd7
+29209 29208 108.8   0:58.48 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+29817 19254   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29818 29817   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29819 29818   0.0   0:00.04 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s1 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+30577 26106   4.6   0:00.02 git push -qf origin 7d90ab2d8cd0e14408ff1f41568e384e5be4cf87:refs/heads/vmm-logs/51899258129-beacon
+30580 30577   2.4   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+30583 30580   6.2   0:00.02 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+-- 06:48:09
+  165     1   0.0   0:00.27 /usr/libexec/fskitd
+  185     1   0.0   0:00.07 /System/Library/ExtensionKit/Extensions/com.apple.fskit.msdos.appex/Contents/MacOS/com.apple.fskit.msdos -LaunchArguments eyJ0eXBlIjoxLCJlbmhhbmNlZFNlY3VyaXR5Ijpm
+  187     1   0.0   0:00.02 /usr/libexec/fskit_helper
+ 1111  1109  30.6   0:45.95 /var/folders/sc/k_jj0cw97xl3c58x9snpn7480000gn/T/provjobd643586970
+ 2802     1   0.0   0:00.58 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+ 2803     1   0.0   0:00.18 /System/Library/PrivateFrameworks/DiskImages2.framework/Versions/A/XPCServices/diskimagescontroller.xpc/Contents/MacOS/diskimagescontroller
+ 2804     1   0.0   0:00.16 /usr/libexec/diskimagesiod
+ 2805     1   0.0   0:00.10 /usr/libexec/fskit_agent
+ 2810     1   0.0   0:00.19 /usr/libexec/diskimagesiod
+ 2817     1   0.0   0:00.27 /usr/libexec/diskimagesiod
+ 2824     1   0.0   0:00.20 /usr/libexec/diskimagesiod
+ 2831     1   0.0   0:00.15 /usr/libexec/diskimagesiod
+ 2840     1   0.0   0:00.30 /usr/libexec/diskimagesiod
+ 2848     1   0.0   0:00.57 /usr/libexec/diskimagesiod
+ 2856     1   0.0   0:00.68 /usr/libexec/diskimagesiod
+ 2863     1   0.0   0:00.21 /usr/libexec/diskimagesiod
+ 5748  5747   1.1   0:00.72 /bin/bash vmm/ci/live.sh
+19254  5748   0.0   0:00.14 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+23492     1   0.0   0:00.07 /usr/libexec/diskimagesiod
+26106 19254   0.0   0:00.13 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+26109 26106   0.0   0:00.46 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29205     1   0.0   0:00.05 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s1 local/disk-images -- /bin/sh -c sleep 90
+29206 29205   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+29208 29206   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s1/disk.img /tmp/uvm-501/87f8cd7
+29209 29208 112.3   0:59.53 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+29817 19254   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29818 29817   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29819 29818   0.0   0:00.04 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s1 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+30764  5748   0.5   0:00.00 /bin/bash vmm/ci/live.sh
+30774 30764   0.0   0:00.01 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 push -qf https://(token) HEAD:refs/heads/vmm-logs/51899258129-hostbase
+30775 30774   0.0   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https https://(token) https://x-access-token:ghs_15368_eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhdXRobmQiLCJ
+30776 30775   0.0   0:00.01 /usr/local/opt/git/libexec/git-core/git-remote-https https://(token) https://x-access-token:ghs_15368_eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhdXRobmQiLCJ
+-- 06:48:10
+  165     1   0.0   0:00.27 /usr/libexec/fskitd
+  185     1   0.0   0:00.07 /System/Library/ExtensionKit/Extensions/com.apple.fskit.msdos.appex/Contents/MacOS/com.apple.fskit.msdos -LaunchArguments eyJ0eXBlIjoxLCJlbmhhbmNlZFNlY3VyaXR5Ijpm
+  187     1   0.0   0:00.02 /usr/libexec/fskit_helper
+ 2802     1   0.0   0:00.58 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+ 2803     1   0.0   0:00.18 /System/Library/PrivateFrameworks/DiskImages2.framework/Versions/A/XPCServices/diskimagescontroller.xpc/Contents/MacOS/diskimagescontroller
+ 2804     1   0.0   0:00.16 /usr/libexec/diskimagesiod
+ 2805     1   0.0   0:00.10 /usr/libexec/fskit_agent
+ 2810     1   0.0   0:00.19 /usr/libexec/diskimagesiod
+ 2817     1   0.0   0:00.27 /usr/libexec/diskimagesiod
+ 2824     1   0.0   0:00.20 /usr/libexec/diskimagesiod
+ 2831     1   0.0   0:00.15 /usr/libexec/diskimagesiod
+ 2840     1   0.0   0:00.30 /usr/libexec/diskimagesiod
+ 2848     1   0.0   0:00.57 /usr/libexec/diskimagesiod
+ 2856     1   0.0   0:00.68 /usr/libexec/diskimagesiod
+ 2863     1   0.0   0:00.21 /usr/libexec/diskimagesiod
+ 5748  5747   0.0   0:00.72 /bin/bash vmm/ci/live.sh
+19254  5748   0.0   0:00.14 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+23492     1   0.0   0:00.07 /usr/libexec/diskimagesiod
+26106 19254   0.1   0:00.13 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+26109 26106   0.0   0:00.47 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29205     1   0.0   0:00.05 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s1 local/disk-images -- /bin/sh -c sleep 90
+29206 29205   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+29208 29206   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s1/disk.img /tmp/uvm-501/87f8cd7
+29209 29208 110.8   1:00.61 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+29817 19254   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29818 29817   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29819 29818   0.0   0:00.04 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s1 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+30764  5748   0.0   0:00.00 /bin/bash vmm/ci/live.sh
+30774 30764   0.2   0:00.02 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 push -qf https://(token) HEAD:refs/heads/vmm-logs/51899258129-hostbase
+30775 30774   0.0   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https https://(token) https://x-access-token:ghs_15368_eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhdXRobmQiLCJ
+30776 30775   0.4   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https https://(token) https://x-access-token:ghs_15368_eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhdXRobmQiLCJ
+30793 30776   1.0   0:00.01 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://(token) --stdin
+30801 26106   1.6   0:00.02 git push -qf origin 53e83b5b79250aca18dcf1241deffc76676982a1:refs/heads/vmm-logs/51899258129-beacon
+30802 30801   0.5   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+30803 30802   2.8   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+30804 30803   5.1   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+-- 06:48:11
+  142     1   4.6   0:20.59 /usr/libexec/dasd
+  165     1   0.0   0:00.27 /usr/libexec/fskitd
+  185     1   0.0   0:00.07 /System/Library/ExtensionKit/Extensions/com.apple.fskit.msdos.appex/Contents/MacOS/com.apple.fskit.msdos -LaunchArguments eyJ0eXBlIjoxLCJlbmhhbmNlZFNlY3VyaXR5Ijpm
+  187     1   0.0   0:00.02 /usr/libexec/fskit_helper
+ 2802     1   0.0   0:00.58 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+ 2803     1   0.0   0:00.18 /System/Library/PrivateFrameworks/DiskImages2.framework/Versions/A/XPCServices/diskimagescontroller.xpc/Contents/MacOS/diskimagescontroller
+ 2804     1   0.0   0:00.16 /usr/libexec/diskimagesiod
+ 2805     1   0.0   0:00.10 /usr/libexec/fskit_agent
+ 2810     1   0.0   0:00.19 /usr/libexec/diskimagesiod
+ 2817     1   0.0   0:00.27 /usr/libexec/diskimagesiod
+ 2824     1   0.0   0:00.20 /usr/libexec/diskimagesiod
+ 2831     1   0.0   0:00.15 /usr/libexec/diskimagesiod
+ 2840     1   0.0   0:00.30 /usr/libexec/diskimagesiod
+ 2848     1   0.0   0:00.57 /usr/libexec/diskimagesiod
+ 2856     1   0.0   0:00.68 /usr/libexec/diskimagesiod
+ 2863     1   0.0   0:00.21 /usr/libexec/diskimagesiod
+ 5748  5747   0.0   0:00.72 /bin/bash vmm/ci/live.sh
+19254  5748   0.0   0:00.14 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+23492     1   0.0   0:00.07 /usr/libexec/diskimagesiod
+26106 19254   0.0   0:00.13 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+26109 26106   0.2   0:00.47 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29205     1   0.0   0:00.05 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s1 local/disk-images -- /bin/sh -c sleep 90
+29206 29205   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+29208 29206   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s1/disk.img /tmp/uvm-501/87f8cd7
+29209 29208 107.5   1:01.55 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+29817 19254   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29818 29817   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29819 29818   0.0   0:00.04 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s1 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+30820     1   6.3   0:00.03 /System/Library/PrivateFrameworks/AOSKit.framework/Helpers/AOSHeartbeat.app/Contents/MacOS/AOSHeartbeat
+-- 06:48:12
+  165     1   0.0   0:00.27 /usr/libexec/fskitd
+  182     1   6.4   0:09.47 /usr/libexec/mobileassetd
+  185     1   0.0   0:00.07 /System/Library/ExtensionKit/Extensions/com.apple.fskit.msdos.appex/Contents/MacOS/com.apple.fskit.msdos -LaunchArguments eyJ0eXBlIjoxLCJlbmhhbmNlZFNlY3VyaXR5Ijpm
+  187     1   0.0   0:00.02 /usr/libexec/fskit_helper
+ 2802     1   0.0   0:00.58 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+ 2803     1   0.0   0:00.18 /System/Library/PrivateFrameworks/DiskImages2.framework/Versions/A/XPCServices/diskimagescontroller.xpc/Contents/MacOS/diskimagescontroller
+ 2804     1   0.0   0:00.16 /usr/libexec/diskimagesiod
+ 2805     1   0.0   0:00.10 /usr/libexec/fskit_agent
+ 2810     1   0.0   0:00.19 /usr/libexec/diskimagesiod
+ 2817     1   0.0   0:00.27 /usr/libexec/diskimagesiod
+ 2824     1   0.0   0:00.20 /usr/libexec/diskimagesiod
+ 2831     1   0.0   0:00.15 /usr/libexec/diskimagesiod
+ 2840     1   0.0   0:00.30 /usr/libexec/diskimagesiod
+ 2848     1   0.0   0:00.57 /usr/libexec/diskimagesiod
+ 2856     1   0.0   0:00.68 /usr/libexec/diskimagesiod
+ 2863     1   0.0   0:00.21 /usr/libexec/diskimagesiod
+ 5748  5747   0.0   0:00.72 /bin/bash vmm/ci/live.sh
+17394     1  10.8   0:00.93 /System/Cryptexes/App/usr/libexec/AuthenticationServicesAgent
+19254  5748   0.0   0:00.14 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+23492     1   0.0   0:00.07 /usr/libexec/diskimagesiod
+26106 19254   0.0   0:00.13 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+26109 26106   0.0   0:00.47 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29205     1   0.0   0:00.05 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s1 local/disk-images -- /bin/sh -c sleep 90
+29206 29205   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+29208 29206   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s1/disk.img /tmp/uvm-501/87f8cd7
+29209 29208 107.4   1:02.56 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+29817 19254   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29818 29817   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29819 29818   0.0   0:00.04 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s1 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+30820     1   4.4   0:00.14 /System/Library/PrivateFrameworks/AOSKit.framework/Helpers/AOSHeartbeat.app/Contents/MacOS/AOSHeartbeat
+30841 26106   1.6   0:00.02 git push -qf origin a4dcef076aca732b2b59e0157cceaab8bed3938b:refs/heads/vmm-logs/51899258129-beacon
+30843 30841   0.6   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+30844 30843   2.2   0:00.02 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+30845 30844   5.2   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+-- 06:48:13
+  165     1   0.0   0:00.27 /usr/libexec/fskitd
+  185     1   0.0   0:00.07 /System/Library/ExtensionKit/Extensions/com.apple.fskit.msdos.appex/Contents/MacOS/com.apple.fskit.msdos -LaunchArguments eyJ0eXBlIjoxLCJlbmhhbmNlZFNlY3VyaXR5Ijpm
+  187     1   0.0   0:00.02 /usr/libexec/fskit_helper
+ 2802     1   0.0   0:00.58 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+ 2803     1   0.0   0:00.18 /System/Library/PrivateFrameworks/DiskImages2.framework/Versions/A/XPCServices/diskimagescontroller.xpc/Contents/MacOS/diskimagescontroller
+ 2804     1   0.0   0:00.16 /usr/libexec/diskimagesiod
+ 2805     1   0.0   0:00.10 /usr/libexec/fskit_agent
+ 2810     1   0.0   0:00.19 /usr/libexec/diskimagesiod
+ 2817     1   0.0   0:00.27 /usr/libexec/diskimagesiod
+ 2824     1   0.0   0:00.20 /usr/libexec/diskimagesiod
+ 2831     1   0.0   0:00.15 /usr/libexec/diskimagesiod
+ 2840     1   0.0   0:00.30 /usr/libexec/diskimagesiod
+ 2848     1   0.0   0:00.57 /usr/libexec/diskimagesiod
+ 2856     1   0.0   0:00.68 /usr/libexec/diskimagesiod
+ 2863     1   0.0   0:00.21 /usr/libexec/diskimagesiod
+ 5748  5747   0.0   0:00.72 /bin/bash vmm/ci/live.sh
+19254  5748   0.0   0:00.14 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+23492     1   0.0   0:00.07 /usr/libexec/diskimagesiod
+26106 19254   0.0   0:00.13 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+26109 26106   0.0   0:00.48 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29205     1   0.0   0:00.05 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s1 local/disk-images -- /bin/sh -c sleep 90
+29206 29205   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+29208 29206   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s1/disk.img /tmp/uvm-501/87f8cd7
+29209 29208 110.0   1:03.59 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+29817 19254   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29818 29817   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+29819 29818   0.0   0:00.04 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s1 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+-- 06:48:14
+   95     1   5.8   0:17.90 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+  119     1   5.6   0:42.66 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds
+  165     1   0.0   0:00.27 /usr/libexec/fskitd
+  167     1  12.9   0:05.51 /usr/libexec/runningboardd
+  185     1   0.0   0:00.07 /System/Library/ExtensionKit/Extensions/com.apple.fskit.msdos.appex/Contents/MacOS/com.apple.fskit.msdos -LaunchArguments eyJ0eXBlIjoxLCJlbmhhbmNlZFNlY3VyaXR5Ijpm
+  187     1   0.0   0:00.02 /usr/libexec/fskit_helper
+  562     1  22.2   0:08.19 /System/Applications/Weather.app/Contents/PlugIns/WeatherWidget.appex/Contents/MacOS/WeatherWidget -LaunchArguments eyJ0eXBlIjoxLCJzZXJ2aWNlTmFtZSI6ImNvbS5hcHBsZS
+ 2108  1142   5.8   0:07.93 /Users/runner/actions-runner/cached/bin/Runner.Worker spawnclient 143 146
+ 2802     1   0.0   0:00.58 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+ 2803     1   0.0   0:00.18 /System/Library/PrivateFrameworks/DiskImages2.framework/Versions/A/XPCServices/diskimagescontroller.xpc/Contents/MacOS/diskimagescontroller
+ 2804     1   0.0   0:00.16 /usr/libexec/diskimagesiod
+ 2805     1   0.0   0:00.10 /usr/libexec/fskit_agent
+ 2810     1   0.0   0:00.19 /usr/libexec/diskimagesiod
+ 2817     1   0.0   0:00.27 /usr/libexec/diskimagesiod
+ 2824     1   0.0   0:00.20 /usr/libexec/diskimagesiod
+ 2831     1   0.0   0:00.15 /usr/libexec/diskimagesiod
+ 2840     1   0.0   0:00.30 /usr/libexec/diskimagesiod
+ 2848     1   0.0   0:00.57 /usr/libexec/diskimagesiod
+ 2856     1   0.0   0:00.68 /usr/libexec/diskimagesiod
+ 2863     1   0.0   0:00.21 /usr/libexec/diskimagesiod
+ 5748  5747   0.0   0:00.72 /bin/bash vmm/ci/live.sh
+19254  5748   0.0   0:00.15 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+23492     1   0.0   0:00.07 /usr/libexec/diskimagesiod
+26106 19254   0.0   0:00.13 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+26109 26106   6.8   0:00.53 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh
+30820     1  12.9   0:00.23 /System/Library/PrivateFrameworks/AOSKit.framework/Helpers/AOSHeartbeat.app/Contents/MacOS/AOSHeartbeat
+30852     1  15.1   0:00.19 /System/Library/CoreServices/Keychain Circle Notification.app/Contents/MacOS/Keychain Circle Notification
+30874 26106   7.2   0:00.05 (git)
+30876 30875   4.8   0:00.04 (git-remote-http)
+30892 30890  32.8   0:00.16 (uvm)
