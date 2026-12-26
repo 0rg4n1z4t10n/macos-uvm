@@ -1,6 +1,7 @@
 /* places KERNEL DEVICETREE TRUSTCACHE: puts a macOS kernel for a virtual Mac in memory with the boot test's own loader (arm64-boot-test/src) and tells as JSON
  * which of the places that it changes were found. Runs nothing. */
 #include "loader.h"
+#include "shorten.h"
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -52,11 +53,17 @@ int main(int argc, char **argv) {
         if (high == 0xc100 && low < 16) ids[low]++;
         else others++;
     }
+    char list[64], path[] = "/tmp/list-XXXXXX";
+    list_size size = {0, 0};
+    int file = mkstemp(path);
+    if (bad || !list_name(in.kernel, list) || list_make(in.kernel, k, path, &size)) size.bytes = 0;
+    close(file);
+    unlink(path);
 #define AT(x) (unsigned long long)((x) ? (x)-l->kc_va : 0)
     printf("{\"placed\": %s, \"error\": \"%s\", \"keys\": %d, \"calls\": %u, \"wait\": %llu, \"wait_ms\": %u, \"root\": %llu, \"halt\": %llu, \"variant\": %llu, "
-           "\"load\": %llu, \"save\": %llu, \"sleep\": %llu, \"storage\": %s, \"size\": %llu, \"kexts\": %d, \"darwin\": %d, \"other_calls\": %u, \"ids\": [",
+           "\"load\": %llu, \"save\": %llu, \"sleep\": %llu, \"storage\": %s, \"size\": %llu, \"kexts\": %d, \"darwin\": %d, \"other_calls\": %u, \"list\": %zu, \"list_was\": %zu, \"ids\": [",
            bad ? "false" : "true", l->error, l->nsites, calls, AT(l->sleep_va), l->sleep_ms, AT(l->root_check_va), AT(l->halt_va), AT(l->variant_va),
-           AT(l->storage_va[0]), AT(l->storage_va[1]), AT(l->storage_va[2]), waits ? "true" : "false", (unsigned long long)l->kc_size, l->nkexts, l->darwin, others);
+           AT(l->storage_va[0]), AT(l->storage_va[1]), AT(l->storage_va[2]), waits ? "true" : "false", (unsigned long long)l->kc_size, l->nkexts, l->darwin, others, size.bytes, size.was);
     for (int i = 0; i < 8; i++) printf("%s%u", i ? ", " : "", ids[i]);
     puts("]}");
     return 0;

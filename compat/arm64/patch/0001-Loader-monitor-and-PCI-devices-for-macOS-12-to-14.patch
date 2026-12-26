@@ -1,4 +1,4 @@
-From 787ad6f875459e055cf4850d7f614e53db0fdcc4 Mon Sep 17 00:00:00 2001
+From 9914a101f09afd0c15954f5c3e54fe1c1f2dd855 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 23:03:17 +0000
 Subject: [PATCH] Loader, monitor and PCI devices for macOS 12 to 14
@@ -322,7 +322,7 @@ index eda7c0b5..2c0ed369 100644
  	unsigned long by_intid[1024];
  	uint8_t cap_msi, cap_msix, cap_window;
 diff --git a/arm64-boot-test/src/base.m b/arm64-boot-test/src/base.m
-index 3de5408f..2fea2ffa 100644
+index f1f7cb86..ca6e64da 100644
 --- a/arm64-boot-test/src/base.m
 +++ b/arm64-boot-test/src/base.m
 @@ -32,7 +32,9 @@ int run_tool(NSArray<NSString *> *args, NSString **output) {
@@ -337,11 +337,11 @@ index 3de5408f..2fea2ffa 100644
      for (NSString *n in [NSFileManager.defaultManager contentsOfDirectoryAtPath:[root stringByAppendingString:@"/System/Library/Extensions"] error:nil])
          if ([n hasPrefix:@"AGX"] || [n hasPrefix:@"AppleMobileDisp"] || [n hasPrefix:@"BCMWLAN"])
 diff --git a/arm64-boot-test/src/image.m b/arm64-boot-test/src/image.m
-index e3ed6cfb..fa67fac4 100644
+index 902e4f7f..e2aa5ca4 100644
 --- a/arm64-boot-test/src/image.m
 +++ b/arm64-boot-test/src/image.m
-@@ -48,6 +48,8 @@ int prepare(NSString *program) {
-     return bad;
+@@ -54,6 +54,8 @@ static NSString *list_file(blob kernel) {
+     return kernel.data && list_name(kernel, name) ? in_cache(@(name)) : nil;
  }
  
 +#define KNOWN 9 /* how many numbers stand before the calls for keys in kernel-places.raw */
@@ -349,7 +349,7 @@ index e3ed6cfb..fa67fac4 100644
  static int kernel_make(void);
  int prepare_kernel(void) {
      NSMutableArray *files = [@[own_file()] mutableCopy];
-@@ -66,14 +68,15 @@ static int kernel_make(void) {
+@@ -85,14 +87,15 @@ static int kernel_make(void) {
      boot_layout l;
      uint8_t *ram = mmap(NULL, m.ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
      if (ram == MAP_FAILED || boot_place(&m, &in, ram, &l)) return fprintf(stderr, "error: the kernel can't be prepared\n"), 1;
@@ -365,10 +365,10 @@ index e3ed6cfb..fa67fac4 100644
      BOOL ok = [k writeToFile:in_cache(@"kernel-placed.raw") atomically:YES] &&
 -              [[NSData dataWithBytes:places length:(NSUInteger)(8 + l.nsites) * 4] writeToFile:in_cache(@"kernel-places.raw") atomically:YES];
 +              [[NSData dataWithBytes:places length:(NSUInteger)(KNOWN + l.nsites) * 4] writeToFile:in_cache(@"kernel-places.raw") atomically:YES];
+     if (ok) make_list(in.kernel, ram + (l.kc_pa - m.ram_base));
      munmap(ram, m.ram_size);
      return !ok;
- }
-@@ -152,13 +155,14 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
+@@ -177,13 +180,14 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
      else in.ramdisk = map_file(disk);
      blob sites = map_kernel ? map_file(@"kernel-places.raw") : (blob){NULL, 0};
      const uint32_t *places = (const uint32_t *)sites.data;

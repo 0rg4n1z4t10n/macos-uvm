@@ -21,6 +21,7 @@ COLUMNS = {
     "variant": lambda f: int(bool(f["places"]["variant"])),
     "ctrr": lambda f: int(has(f, "arm-io/avp-ctrr")),
     "sealed": lambda f: int(has(f, "arm-io/avp-sealed-registers")),
+    "list": lambda f: "shorter" if f["places"].get("list") else "apple",
     "trust": lambda f: f["trust"][0],
     "recovery": lambda f: "encrypted" if f["parts"]["BaseSystem"][0].endswith(".aea") else "plain",
 }

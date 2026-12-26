@@ -1,4 +1,4 @@
-From bc3a5c0dd1d5922c812ad51b70dfbfabd7ca4763 Mon Sep 17 00:00:00 2001
+From 4d664c9dab4d72b45b1725b90b654759ea122b23 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 23:22:31 +0000
 Subject: [PATCH] Guest: our first program finds its way to the drivers under

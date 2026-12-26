@@ -76,7 +76,7 @@ All four are in [`compat/arm64/patch`](../compat/arm64/patch), with tests. The p
 - **One is missing, in 12 only:** `host_get_io_main`, by which `uvm-init` and `uvm-net` reach the drivers for the network card. Up to 12 it is called `host_get_io_master`.
   `uvm-init` is process 1, so without a change no macOS 12 gets to a first command. [`compat/arm64/patch-guest`](../compat/arm64/patch-guest) takes whichever name is there. A Mac has to build the two programs once.
 - `uvm-window`, `uvm-draw`, `uvm-where`, `uvm-any`, `uvm-bar.dylib` and the window test find everything in all eleven. `uvm-remote` is written in Go and wasn't compared.
-- The files that the base's recipe changes are there in all eleven: `launchd`, its job list, the script for the data volume, the name service and `appleeventsd`.
+- The files that the base's recipe changes are there in all of them (12.3 not looked at): `launchd`, its job list, the script for the data volume, the name service and `appleeventsd`.
 - Safari is in recovery up to 15, as `/Applications/Safari.app`; Web Browser takes its place from 26.0. Terminal, Disk Utility and Startup Disk are in all.
 
 ## Making a base from each version
@@ -94,7 +94,7 @@ The app has one address, 27.3.1's, and one folder. For other versions it needs t
 Oldest and newest restore image of each release, five starts each, one release for each VM:
 12.0.1, 12.6.1, 13.0, 13.6, 14.0, 14.6.1, 15.0, 15.6.1, 26.0, 26.6.2, 27.0, 27.3.1. Addresses: [`compat/arm64/images.json`](../compat/arm64/images.json).
 
-1. **Kernel and the image's small RAM disk**, about 0.2 GB for each version, 2.8 GB in all. It shows whether the kernel starts, finds its devices and reaches our first program.
+1. **Kernel and the image's small RAM disk**, about 0.2 GB for each version, 2.9 GB in all. It shows whether the kernel starts, finds its devices and reaches our first program.
 2. **Recovery as the base**, 0.8 to 2.1 GB for each, 18 GB in all, for the versions that passed.
 3. After that the newest of each release from the updates, then every other build.
 
