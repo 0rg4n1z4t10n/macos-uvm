@@ -1,0 +1,691 @@
+From 680f736a874232ae5a36f4279ea60e5c9523f024 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 05:23:41 +0000
+Subject: [PATCH 2/2] All files of a macOS out of Apple's whole update, without
+ root (UVMCore/WholeMacOS.swift)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ Sources/UVMCore/WholeMacOS.swift         | 522 +++++++++++++++++++++++
+ Tests/UVMCoreTests/WholeMacOSTests.swift | 140 ++++++
+ 2 files changed, 662 insertions(+)
+ create mode 100644 Sources/UVMCore/WholeMacOS.swift
+ create mode 100644 Tests/UVMCoreTests/WholeMacOSTests.swift
+
+diff --git a/Sources/UVMCore/WholeMacOS.swift b/Sources/UVMCore/WholeMacOS.swift
+new file mode 100644
+index 00000000..19098b8a
+--- /dev/null
++++ b/Sources/UVMCore/WholeMacOS.swift
+@@ -0,0 +1,522 @@
++import Crypto
++import Foundation
++#if canImport(Darwin)
++import Darwin
++#else
++import Glibc
++#endif
++
++/// All files of a macOS for Intel Macs, 11 to 26, out of Apple's whole update: for a base with more in it than recovery.
++///
++/// The files are in 26 to 51 payloads (pbzx around Apple's archive format), and from macOS 13 on the library cache is in a
++/// disk image beside them. Everything is unpacked while it is read. No file gets the owner or rights that it has on a Mac:
++/// they go into a list for hostfs, so this needs no root and nothing on this Mac runs as somebody else.
++public enum WholeMacOS {
++    static let payloadName = "^AssetData/payloadv2/payload\\.[0-9]+$"
++    static let imageName = "AssetData/payloadv2/image_patches/cryptex-system-x86_64"
++    /// Where a running macOS 13 and later has its library cache.
++    static let imageFolder = "System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld"
++    static let architecture = "x86_64h"
++
++    struct Fact: Equatable, Sendable {
++        var kind: Character
++        var mode: UInt16
++        var uid: UInt32
++        var gid: UInt32
++        var flags: UInt32
++        var size: UInt64
++        /// A file's SHA-256, a link's target.
++        var what: String
++    }
++
++    /// Library caches for other processors.
++    static func isForOthers(_ path: String) -> Bool {
++        let folder = "System/Library/dyld/"
++        guard path.hasPrefix(folder) else { return false }
++        let name = path.dropFirst(folder.count)
++        return name.hasPrefix("aot_shared_cache") || name.hasPrefix("dyld_shared_cache_arm64e") || name == "dyld_shared_cache_x86_64"
++            || name.hasPrefix("dyld_shared_cache_x86_64.")
++    }
++
++    /// Puts the files into `root`, which mustn't exist yet, and their modes, owners and flags into `facts`.
++    public static func download(_ update: URL, to root: URL, facts: URL,
++                                progress: (@Sendable (UInt64, UInt64) -> Void)? = nil) async throws {
++        if update.isFileURL { return try await download(from: LocalFile(update), to: root, facts: facts, progress: progress) }
++        let session = AppleRecovery.makeSession()
++        defer { session.finishTasksAndInvalidate() }
++        try await download(from: try await WebFile.open(update, session: session), to: root, facts: facts, progress: progress)
++    }
++
++    static func download(from source: any RandomAccessSource, to root: URL, facts list: URL,
++                         progress: (@Sendable (UInt64, UInt64) -> Void)? = nil) async throws {
++        guard mkdir(root.path, 0o755) == 0 else { throw UVMError("cannot create \(root.path): \(String(cString: strerror(errno)))") }
++        let zip = try await ZipIndex.read(source)
++        var parts: [(name: String, range: Range<UInt64>)] = []
++        for (name, entry) in zip.entries where name == imageName || name.range(of: payloadName, options: .regularExpression) != nil {
++            guard entry.method == 0 else { throw ZipIndex.unknown(entry.method, name) }
++            parts.append((name, try await zip.location(of: entry, in: source)))
++        }
++        guard parts.contains(where: { $0.name != imageName }) else { throw UVMError("Apple's update holds no files of macOS for Intel") }
++        parts.sort { $0.name == imageName || $1.name != imageName && $0.range.count > $1.range.count }
++        let count = Counter(total: parts.reduce(0) { $0 + UInt64($1.range.count) }, report: progress)
++        var facts: [String: Fact] = [:]
++        try await withThrowingTaskGroup(of: [String: Fact].self) { group in
++            func start(_ part: (name: String, range: Range<UInt64>)) {
++                group.addTask {
++                    let reader = AheadReader(source, part.range, count: count)
++                    if part.name == imageName {
++                        try await takeCache(reader, to: root.appendingPathComponent(imageFolder))
++                        return [:]
++                    }
++                    return try await unpack(try await PBZX(reader, name: part.name), to: root)
++                }
++            }
++            var next = parts.makeIterator()
++            for _ in 0..<max(2, ProcessInfo.processInfo.activeProcessorCount) { if let part = next.next() { start(part) } }
++            while let took = try await group.next() {
++                for (path, fact) in took {
++                    guard facts[path] == nil || fact.kind == "D" else { throw UVMError("\(path) is in Apple's update twice") }
++                    facts[path] = fact
++                }
++                if let part = next.next() { start(part) }
++            }
++        }
++        let lines = facts.sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }.map { path, fact in
++            "\(String(fact.mode & 0o7777, radix: 8))\t\(fact.uid)\t\(fact.gid)\t\(String(fact.flags, radix: 16))\t\(path)\n"
++        }
++        try Data(lines.joined().utf8).write(to: list, options: .atomic)
++    }
++
++    // MARK: Archive
++
++    struct Entry: Equatable {
++        var path = "", target = ""
++        var kind: Character = "?"
++        var fact = Fact(kind: "?", mode: 0, uid: 0, gid: 0, flags: 0, size: 0, what: "")
++        var seconds = 0, nanoseconds = 0
++        /// What follows the header: a name, "DAT" for the file's contents, and a size.
++        var contents: [Contents] = []
++
++        struct Contents: Equatable {
++            var name: String
++            var size: UInt64
++        }
++    }
++
++    /// The fields after an entry's magic and size: three letters, a type and a value each.
++    static func entry(_ h: [UInt8]) throws -> Entry {
++        var entry = Entry(), at = 0
++        func bad(_ why: String) -> UVMError { UVMError("an entry in Apple's update has an unknown form: \(why)") }
++        while at < h.count {
++            guard at + 4 <= h.count else { throw bad("it ends too early") }
++            let key = String(decoding: h[at..<(at + 3)], as: UTF8.self), type = Character(UnicodeScalar(h[at + 3]))
++            at += 4
++            let fixed: [Character: Int] = ["1": 1, "2": 2, "4": 4, "8": 8, "F": 4, "G": 20, "H": 32, "I": 48, "J": 64, "S": 8, "T": 12, "*": 0,
++                                           "A": 2, "B": 4, "C": 8, "P": 2]
++            guard let size = fixed[type], at + size <= h.count else { throw bad("field \(key) of type \(type)") }
++            let value = size <= 8 ? ZipIndex.le(h, at, size) : 0
++            switch type {
++            case "P":
++                guard at + 2 + Int(value) <= h.count else { throw bad("field \(key)") }
++                let text = String(decoding: h[(at + 2)..<(at + 2 + Int(value))], as: UTF8.self)
++                if key == "PAT" { entry.path = text } else if key == "LNK" { entry.target = text }
++                at += Int(value)
++            case "A", "B", "C":
++                entry.contents.append(.init(name: key, size: value))
++            case "1", "2", "4", "8":
++                switch key {
++                case "TYP": entry.kind = Character(UnicodeScalar(UInt8(truncatingIfNeeded: value)))
++                case "MOD": entry.fact.mode = UInt16(truncatingIfNeeded: value)
++                case "UID": entry.fact.uid = UInt32(truncatingIfNeeded: value)
++                case "GID": entry.fact.gid = UInt32(truncatingIfNeeded: value)
++                case "FLG": entry.fact.flags = UInt32(truncatingIfNeeded: value)
++                default: break
++                }
++            case "T" where key == "MTM":
++                entry.seconds = Int(truncatingIfNeeded: ZipIndex.le(h, at, 8))
++                entry.nanoseconds = Int(ZipIndex.le(h, at + 8, 4))
++            default: break
++            }
++            at += size
++        }
++        entry.fact.kind = entry.kind
++        entry.fact.what = entry.target
++        return entry
++    }
++
++    static func unpack(_ archive: PBZX, to root: URL) async throws -> [String: Fact] {
++        var facts: [String: Fact] = [:], folder = ""
++        while let head = try await archive.take(6) {
++            guard head.prefix(4).elementsEqual("YAA1".utf8) || head.prefix(4).elementsEqual("AA01".utf8) else {
++                throw UVMError("\(archive.name) in Apple's update isn't an archive as expected")
++            }
++            let size = Int(ZipIndex.le([UInt8](head), 4, 2))
++            guard size >= 6, let fields = try await archive.take(size - 6) else { throw archive.cut }
++            var entry = try entry([UInt8](fields))
++            // From macOS 12 on each cache has a payload to itself, which begins with it.
++            if isForOthers(entry.path), facts.isEmpty { return [:] }
++            guard !entry.path.hasPrefix("/"), !entry.path.split(separator: "/").contains(".."), !entry.path.contains("\0"), !entry.path.contains("\n") else {
++                throw UVMError("a path in Apple's update leads elsewhere: \(entry.path)")
++            }
++            let path = root.path + "/" + entry.path
++            let wanted = !isForOthers(entry.path) && !entry.path.hasPrefix("System/Volumes/Preboot/Cryptexes")
++            if wanted, entry.kind != "D", let slash = entry.path.lastIndex(of: "/"), entry.path[..<slash] != folder {
++                folder = String(entry.path[..<slash])
++                try FileManager.default.createDirectory(atPath: root.path + "/" + folder, withIntermediateDirectories: true)
++            }
++            var file: UnpackedFile?
++            if wanted, entry.kind == "F" { file = try UnpackedFile(path, mode: entry.fact.mode & 0o111 != 0 ? 0o755 : 0o644) }
++            for contents in entry.contents {
++                var left = contents.size
++                while left > 0 {
++                    guard let piece = try await archive.some(atMost: Int(min(left, 4 << 20))) else { throw archive.cut }
++                    if contents.name == "DAT" { try file?.write(piece) }
++                    left -= UInt64(piece.count)
++                }
++                if contents.name == "DAT" { entry.fact.size = contents.size }
++            }
++            guard wanted else { continue }
++            switch entry.kind {
++            case "F": entry.fact.what = try file!.close(seconds: entry.seconds, nanoseconds: entry.nanoseconds)
++            case "L":
++                guard symlink(entry.target, path) == 0 else { throw UVMError("cannot create \(path): \(String(cString: strerror(errno)))") }
++            case "D":
++                if !entry.path.isEmpty { try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true) }
++            default: throw UVMError("\(entry.path) in Apple's update is of an unknown kind (\(entry.kind))")
++            }
++            guard facts[entry.path] == nil || entry.kind == "D" else { throw UVMError("\(entry.path) is in Apple's update twice") }
++            facts[entry.path] = entry.fact
++        }
++        return facts
++    }
++
++    // MARK: Library cache
++
++    /// The parts of the library cache for Intel out of the image's contents. The image is a "RIDIFF10" patch to nothing with
++    /// three pbzx parts, and the last holds the contents of its files one after another. The cache's parts lie whole in it:
++    /// each says how long it is, and the first one names the others by UUID.
++    static func takeCache(_ reader: AheadReader, to folder: URL) async throws {
++        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
++        guard let head = try await reader.take(62).map([UInt8].init), head[0..<8].elementsEqual("RIDIFF10".utf8) else {
++            throw UVMError("the image with macOS's libraries has an unknown form")
++        }
++        let contents = AppleRecovery.le64(head, 46)
++        guard contents >= 62 else { throw UVMError("the image with macOS's libraries has an unknown form") }
++        try await reader.skip(contents - 62)
++        let pieces = try await PBZX(reader, name: "the image with macOS's libraries")
++        var parts = CacheParts(folder: folder, architecture: architecture)
++        while let piece = try await pieces.next() {
++            if try parts.feed(piece) { return try parts.name() }
++        }
++        throw UVMError("the library cache isn't whole in Apple's update")
++    }
++
++    struct CacheParts {
++        struct Part { var size: UInt64; var table: (at: Int, count: Int); var symbols: String; var named: Bool; var file: URL }
++
++        let folder: URL
++        let architecture: String
++        private(set) var parts: [String: Part] = [:]
++        private var wanted: [String: String] = [:]
++        private var held = Data()
++        private var left: UInt64 = 0
++        private var out: FileHandle?
++        private static let magic = Data("dyld_v1".utf8), headSize = 0x200
++
++        init(folder: URL, architecture: String) {
++            self.folder = folder
++            self.architecture = architecture
++        }
++
++        /// What the start of a part says of itself: its processor, UUID, size with its signature, and where it names the others.
++        static func described(_ h: [UInt8]) -> (architecture: String, uuid: String, platform: UInt64, part: (UInt64, Int, Int, String, Bool))? {
++            guard h.count >= headSize, h[0..<7].elementsEqual(magic) else { return nil }
++            let signature = AppleRecovery.le64(h, 0x28), length = AppleRecovery.le64(h, 0x30), first = ZipIndex.le(h, 0x10, 4)
++            guard length > 0, length < 1 << 28, signature > 0, signature < 1 << 33, first >= 0x100 else { return nil }
++            let long = first > 0x190
++            return (String(decoding: h[7..<16].prefix { $0 != 0 }, as: UTF8.self).trimmingCharacters(in: .whitespaces), hex(h[0x58..<0x68]),
++                    ZipIndex.le(h, 0xD8, 4),
++                    (signature + length, long ? Int(ZipIndex.le(h, 0x188, 4)) : 0, long ? Int(ZipIndex.le(h, 0x18C, 4)) : 0,
++                     first > 0x1A0 ? hex(h[0x190..<0x1A0]) : "", first > 0x1C8))
++        }
++
++        /// True once every part is there.
++        mutating func feed(_ piece: Data) throws -> Bool {
++            var bytes = held.isEmpty ? piece : held + piece, at = 0
++            bytes = bytes.startIndex == 0 ? bytes : Data(bytes)
++            held = Data()
++            while true {
++                if left > 0 {
++                    let end = at + Int(min(left, UInt64(bytes.count - at)))
++                    try out?.write(contentsOf: bytes[at..<end])
++                    left -= UInt64(end - at)
++                    at = end
++                    if left > 0 { return false }
++                    if out != nil {
++                        try out?.close()
++                        out = nil
++                        if try isComplete() { return true }
++                    }
++                }
++                guard let found = bytes.range(of: Self.magic, in: at..<bytes.count)?.lowerBound else {
++                    held = Data(bytes[max(at, bytes.count - Self.magic.count + 1)...])
++                    return false
++                }
++                guard found + Self.headSize <= bytes.count else {
++                    held = Data(bytes[found...])
++                    return false
++                }
++                guard let part = Self.described([UInt8](bytes[found..<(found + Self.headSize)])) else {
++                    at = found + Self.magic.count
++                    continue
++                }
++                at = found
++                left = part.part.0
++                if part.architecture == architecture, part.platform <= 1 {
++                    let file = folder.appendingPathComponent(part.uuid + ".part")
++                    guard FileManager.default.createFile(atPath: file.path, contents: nil) else { throw UVMError("cannot create \(file.path)") }
++                    out = try FileHandle(forWritingTo: file)
++                    parts[part.uuid] = Part(size: part.part.0, table: (part.part.1, part.part.2), symbols: part.part.3, named: part.part.4, file: file)
++                }
++            }
++        }
++
++        private mutating func isComplete() throws -> Bool {
++            if wanted.isEmpty, let (uuid, main) = parts.first(where: { $0.value.table.count > 0 }) {
++                guard main.table.count < 100 else { throw UVMError("the library cache in Apple's update names \(main.table.count) parts") }
++                let size = main.named ? 56 : 24
++                let handle = try FileHandle(forReadingFrom: main.file)
++                defer { try? handle.close() }
++                try handle.seek(toOffset: UInt64(main.table.at))
++                let table = [UInt8](handle.readData(ofLength: size * main.table.count))
++                guard table.count == size * main.table.count else { throw UVMError("the library cache in Apple's update names its parts in another way") }
++                wanted[uuid] = ""
++                for n in 0..<main.table.count {
++                    let row = table[(n * size)..<((n + 1) * size)]
++                    let name = main.named ? String(decoding: row.dropFirst(24).prefix { $0 != 0 }, as: UTF8.self) : ".\(n + 1)"
++                    guard name.range(of: "^[.A-Za-z0-9_]*$", options: .regularExpression) != nil else {
++                        throw UVMError("the library cache in Apple's update names its parts in another way")
++                    }
++                    wanted[hex(row.prefix(16))] = name
++                }
++                if main.symbols.contains(where: { $0 != "0" }) { wanted[main.symbols] = ".symbols" }
++            }
++            return !wanted.isEmpty && wanted.keys.allSatisfy { parts[$0] != nil }
++        }
++
++        func name() throws {
++            for (uuid, part) in parts {
++                if let name = wanted[uuid] {
++                    try FileManager.default.moveItem(at: part.file, to: folder.appendingPathComponent("dyld_shared_cache_\(architecture)\(name)"))
++                } else {
++                    try FileManager.default.removeItem(at: part.file)
++                }
++            }
++        }
++    }
++
++    static func hex<S: Sequence>(_ bytes: S) -> String where S.Element == UInt8 {
++        bytes.map { ($0 < 16 ? "0" : "") + String($0, radix: 16) }.joined()
++    }
++}
++
++/// How much of the download is done, from several tasks.
++final class Counter: @unchecked Sendable {
++    private let lock = NSLock()
++    private let total: UInt64
++    private let report: (@Sendable (UInt64, UInt64) -> Void)?
++    private var done: UInt64 = 0
++
++    init(total: UInt64, report: (@Sendable (UInt64, UInt64) -> Void)?) {
++        self.total = total
++        self.report = report
++    }
++
++    func add(_ count: UInt64) {
++        lock.lock()
++        done += count
++        let now = done
++        lock.unlock()
++        report?(now, total)
++    }
++}
++
++/// Reads a part of a source from front to back, the next blocks fetched ahead.
++final class AheadReader {
++    private static let blockSize: UInt64 = 8 << 20
++    private static let ahead = 3
++    private let source: any RandomAccessSource
++    private let count: Counter?
++    private var next: UInt64
++    private let end: UInt64
++    private var waiting: [Task<Data, Error>] = []
++    private var block = Data()
++    private var at = 0
++
++    init(_ source: any RandomAccessSource, _ range: Range<UInt64>, count: Counter? = nil) {
++        self.source = source
++        self.count = count
++        next = range.lowerBound
++        end = range.upperBound
++    }
++
++    deinit { for task in waiting { task.cancel() } }
++
++    private func fill() async throws -> Bool {
++        while next < end, waiting.count < Self.ahead {
++            let range = next..<min(next + Self.blockSize, end), source = source
++            next = range.upperBound
++            waiting.append(Task { try await source.read(range) })
++        }
++        guard !waiting.isEmpty else { return false }
++        block = try await waiting.removeFirst().value
++        at = 0
++        count?.add(UInt64(block.count))
++        return true
++    }
++
++    /// Exactly `size` bytes, or nil at the end.
++    func take(_ size: Int) async throws -> Data? {
++        var out = Data(capacity: size)
++        while out.count < size {
++            if at == block.count, try await !fill() {
++                if out.isEmpty { return nil }
++                throw UVMError("a part of Apple's update ends too early")
++            }
++            let part = min(size - out.count, block.count - at)
++            out.append(block[(block.startIndex + at)..<(block.startIndex + at + part)])
++            at += part
++        }
++        return out
++    }
++
++    /// Without fetching what isn't on its way yet.
++    func skip(_ size: UInt64) async throws {
++        var left = size
++        while left > 0 {
++            if at == block.count {
++                if waiting.isEmpty, end - next > left {
++                    next += left
++                    return
++                }
++                guard try await fill() else { throw UVMError("a part of Apple's update ends too early") }
++            }
++            let part = min(left, UInt64(block.count - at))
++            at += Int(part)
++            left -= part
++        }
++    }
++}
++
++/// The unpacked bytes of a pbzx stream, several pieces at once.
++final class PBZX {
++    let name: String
++    private let reader: AheadReader
++    private var waiting: [Task<Data, Error>] = []
++    private var more = true
++    private var piece = Data()
++    private var at = 0
++
++    var cut: UVMError { UVMError("\(name) in Apple's update ends too early") }
++
++    init(_ reader: AheadReader, name: String) async throws {
++        self.reader = reader
++        self.name = name
++        guard let head = try await reader.take(12), head.prefix(4).elementsEqual("pbzx".utf8) else {
++            throw UVMError("\(name) in Apple's update is packed in a way uvm doesn't read")
++        }
++    }
++
++    deinit { for task in waiting { task.cancel() } }
++
++    /// The next piece whole, nil at the end.
++    func next() async throws -> Data? {
++        while more, waiting.count < 4 {
++            guard let head = try await reader.take(16).map([UInt8].init) else {
++                more = false
++                break
++            }
++            let size = AppleUpdate.be64(head, 0), packed = AppleUpdate.be64(head, 8)
++            guard size > 0, size <= 1 << 28, packed > 0, packed <= size, let data = try await reader.take(Int(packed)) else {
++                throw UVMError("\(name) in Apple's update has a piece of \(packed) to \(size) bytes")
++            }
++            waiting.append(Task.detached { packed == size ? data : try Unpack.xz(data, size: Int(size)) })
++        }
++        return waiting.isEmpty ? nil : try await waiting.removeFirst().value
++    }
++
++    /// Up to `most` bytes, nil at the end.
++    func some(atMost most: Int) async throws -> Data? {
++        while at == piece.count {
++            guard let data = try await next() else { return nil }
++            piece = data
++            at = 0
++        }
++        let part = min(most, piece.count - at), from = piece.startIndex + at
++        at += part
++        return piece[from..<(from + part)]
++    }
++
++    /// Exactly `size` bytes, or nil at the end.
++    func take(_ size: Int) async throws -> Data? {
++        var out = Data(capacity: size)
++        while out.count < size {
++            guard let part = try await some(atMost: size - out.count) else {
++                if out.isEmpty { return nil }
++                throw cut
++            }
++            out.append(part)
++        }
++        return out
++    }
++}
++
++/// A new file with its SHA-256.
++private final class UnpackedFile {
++    private let path: String
++    private var descriptor: Int32
++    private var hash = SHA256()
++
++    init(_ path: String, mode: mode_t) throws {
++        self.path = path
++        descriptor = open(path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, mode)
++        guard descriptor >= 0 else { throw UVMError("cannot create \(path): \(String(cString: strerror(errno)))") }
++    }
++
++    deinit { if descriptor >= 0 { _ = Self.closed(descriptor) } }
++
++    private static func closed(_ descriptor: Int32) -> Int32 { DescriptorCalls.close(descriptor) }
++
++    func write(_ data: Data) throws {
++        hash.update(data: data)
++        try data.withUnsafeBytes { bytes in
++            var done = 0
++            while done < bytes.count {
++                let count = DescriptorCalls.write(descriptor, bytes.baseAddress! + done, bytes.count - done)
++                if count < 0 && errno == EINTR { continue }
++                guard count > 0 else { throw UVMError("cannot write \(path): \(String(cString: strerror(errno)))") }
++                done += count
++            }
++        }
++    }
++
++    func close(seconds: Int, nanoseconds: Int) throws -> String {
++        var times = [timespec(tv_sec: seconds, tv_nsec: nanoseconds), timespec(tv_sec: seconds, tv_nsec: nanoseconds)]
++        futimens(descriptor, &times)
++        let result = Self.closed(descriptor)
++        descriptor = -1
++        guard result == 0 else { throw UVMError("cannot write \(path): \(String(cString: strerror(errno)))") }
++        return WholeMacOS.hex(hash.finalize())
++    }
++}
++
++/// The system's calls, whose names UnpackedFile has too.
++private enum DescriptorCalls {
++    #if canImport(Darwin)
++    static func close(_ descriptor: Int32) -> Int32 { Darwin.close(descriptor) }
++    static func write(_ descriptor: Int32, _ from: UnsafeRawPointer, _ count: Int) -> Int { Darwin.write(descriptor, from, count) }
++    #else
++    static func close(_ descriptor: Int32) -> Int32 { Glibc.close(descriptor) }
++    static func write(_ descriptor: Int32, _ from: UnsafeRawPointer, _ count: Int) -> Int { Glibc.write(descriptor, from, count) }
++    #endif
++}
+diff --git a/Tests/UVMCoreTests/WholeMacOSTests.swift b/Tests/UVMCoreTests/WholeMacOSTests.swift
+new file mode 100644
+index 00000000..b21fd54d
+--- /dev/null
++++ b/Tests/UVMCoreTests/WholeMacOSTests.swift
+@@ -0,0 +1,140 @@
++import Foundation
++import XCTest
++@testable import UVMCore
++
++/// Made-up updates in the form of Apple's: stored zips with payloads in pbzx, whose pieces are left as they are.
++final class WholeMacOSTests: XCTestCase {
++    private func little(_ value: UInt64, _ count: Int) -> Data {
++        Data((0..<count).map { UInt8(truncatingIfNeeded: value >> (8 * UInt64($0))) })
++    }
++
++    private func pbzx(_ data: Data, piece: Int = 1000) -> Data {
++        var out = Data("pbzx".utf8) + Data(count: 8), at = 0
++        while at < data.count {
++            let part = Data(data[at..<min(at + piece, data.count)])
++            let size = Data(little(UInt64(part.count), 8).reversed())
++            out += size + size + part
++            at += piece
++        }
++        return out
++    }
++
++    private func entry(_ kind: Character, _ path: String, _ contents: Data = Data(), mode: UInt64 = 0o755, attributes: Data = Data(), target: String = "") -> Data {
++        func text(_ key: String, _ s: String) -> Data { Data((key + "P").utf8) + little(UInt64(s.utf8.count), 2) + Data(s.utf8) }
++        var h = Data("TYP1\(kind)".utf8) + text("PAT", path)
++        if kind == "L" { h += text("LNK", target) }
++        h += Data("UID1".utf8) + little(3, 1) + Data("GID1".utf8) + little(80, 1) + Data("MOD2".utf8) + little(mode, 2)
++        h += Data("FLG4".utf8) + little(0x80000, 4) + Data("MTMT".utf8) + little(1_600_000_000, 8) + little(5, 4)
++        if !attributes.isEmpty { h += Data("XATA".utf8) + little(UInt64(attributes.count), 2) }
++        if kind == "F" { h += Data("DATB".utf8) + little(UInt64(contents.count), 4) }
++        return Data("AA01".utf8) + little(UInt64(h.count + 6), 2) + h + attributes + contents
++    }
++
++    private func zip(_ files: [(String, Data)]) -> Data {
++        var out = Data(), directory = Data()
++        for (name, data) in files {
++            let sizes = little(0, 4) + little(UInt64(data.count), 4) + little(UInt64(data.count), 4) + little(UInt64(name.utf8.count), 2) + little(0, 2)
++            directory += little(0x0201_4B50, 4) + little(45, 2) + little(45, 2) + Data(count: 8) + sizes + Data(count: 10) + little(UInt64(out.count), 4) + Data(name.utf8)
++            out += little(0x0403_4B50, 4) + little(45, 2) + Data(count: 8) + sizes + Data(name.utf8) + data
++        }
++        let count = little(UInt64(files.count), 2)
++        return out + directory + little(0x0605_4B50, 4) + Data(count: 4) + count + count + little(UInt64(directory.count), 4) + little(UInt64(out.count), 4) + Data(count: 2)
++    }
++
++    private func cache(_ uuid: UInt8, size: Int, parts: [(UInt8, String)] = [], architecture: String = "x86_64h") -> Data {
++        var h = Data("dyld_v1".utf8) + Data(String(repeating: " ", count: 8 - architecture.count).utf8) + Data(architecture.utf8) + Data([0])
++        h += little(0x1D0, 4) + Data(count: 0x28 - h.count - 4) + little(UInt64(size), 8) + little(100, 8)
++        h += Data(count: 0x58 - h.count) + Data(repeating: uuid, count: 16)
++        h += Data(count: 0xD8 - h.count) + little(1, 4)
++        h += Data(count: 0x188 - h.count) + little(0x300, 4) + little(UInt64(parts.count), 4)
++        h += Data(count: 0x300 - h.count)
++        for (uuid, name) in parts { h += Data(repeating: uuid, count: 16) + Data(count: 8) + Data(name.utf8) + Data(count: 32 - name.utf8.count) }
++        return h + Data((h.count..<(size + 100)).map { UInt8(truncatingIfNeeded: $0 &* 7) })
++    }
++
++    private func image(_ contents: Data) -> Data {
++        let first = pbzx(Data("places".utf8)), second = pbzx(Data(count: 16)), third = pbzx(contents, piece: 777)
++        return Data("RIDIFF10".utf8) + Data(count: 22) + little(62, 8) + little(UInt64(62 + first.count), 8) + little(UInt64(62 + first.count + second.count), 8)
++            + little(UInt64(third.count), 8) + first + second + third
++    }
++
++    private func unpacked(_ payloads: [Data], image: Data? = nil, _ check: (URL, String) throws -> Void = { _, _ in }) async throws {
++        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-whole-\(UUID().uuidString)")
++        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
++        defer { try? FileManager.default.removeItem(at: folder) }
++        var files = payloads.enumerated().map { ("AssetData/payloadv2/payload.00\($0.offset)", pbzx($0.element)) }
++        if let image { files.append((WholeMacOS.imageName, image)) }
++        let update = folder.appendingPathComponent("update.zip"), facts = folder.appendingPathComponent("facts")
++        try zip([("Info.plist", Data("x".utf8))] + files).write(to: update)
++        try await WholeMacOS.download(update, to: folder.appendingPathComponent("root"), facts: facts)
++        try check(folder.appendingPathComponent("root"), String(decoding: try Data(contentsOf: facts), as: UTF8.self))
++    }
++
++    private func refused(_ payloads: [Data], file: StaticString = #filePath, line: UInt = #line) async {
++        do {
++            try await unpacked(payloads)
++            XCTFail("taken", file: file, line: line)
++        } catch {}
++    }
++
++    func testFilesLinksAndFacts() async throws {
++        let big = Data((0..<100_000).map { UInt8(truncatingIfNeeded: $0 &* $0) })
++        let one = entry("D", "") + entry("D", "bin") + entry("F", "bin/sh", Data("shell".utf8), mode: 0o4755) + entry("L", "bin/link", target: "../usr/sh")
++            + entry("F", "System/big", big, mode: 0o400, attributes: Data("attributes".utf8)) + entry("F", "System/empty")
++        let two = entry("D", "System/A.app") + entry("F", "System/Library/dyld/dyld_shared_cache_arm64e", Data("no".utf8)) + entry("F", "System/A.app/a", Data("a".utf8))
++        try await unpacked([one, two, entry("F", "System/Library/dyld/aot_shared_cache", big)]) { root, facts in
++            func data(_ path: String) throws -> Data { try Data(contentsOf: root.appendingPathComponent(path)) }
++            XCTAssertEqual(try data("bin/sh"), Data("shell".utf8))
++            XCTAssertEqual(try data("System/big"), big)
++            XCTAssertEqual(try data("System/empty"), Data())
++            XCTAssertEqual(try data("System/A.app/a"), Data("a".utf8))
++            XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: root.appendingPathComponent("bin/link").path), "../usr/sh")
++            XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("System/Library/dyld").path))
++            let about = try FileManager.default.attributesOfItem(atPath: root.appendingPathComponent("bin/sh").path)
++            XCTAssertEqual((about[.posixPermissions] as? NSNumber)?.intValue, 0o755)
++            XCTAssertEqual((about[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0, 1_600_000_000, accuracy: 0.001)
++            XCTAssertEqual(facts.split(separator: "\n").map(String.init), [
++                "755\t3\t80\t80000\t", "400\t3\t80\t80000\tSystem/big", "755\t3\t80\t80000\tSystem/A.app", "755\t3\t80\t80000\tSystem/A.app/a",
++                "755\t3\t80\t80000\tSystem/empty", "755\t3\t80\t80000\tbin", "755\t3\t80\t80000\tbin/link", "4755\t3\t80\t80000\tbin/sh",
++            ].sorted { $0.split(separator: "\t", omittingEmptySubsequences: false)[4] < $1.split(separator: "\t", omittingEmptySubsequences: false)[4] })
++        }
++    }
++
++    func testTheLibraryCacheComesOutOfItsImage() async throws {
++        let main = cache(1, size: 5000, parts: [(2, ".01"), (3, ".dylddata")]), second = cache(2, size: 3000), third = cache(3, size: 700)
++        let contents = Data("another file".utf8) + main + Data("dyld_v1 but no cache".utf8) + third + cache(9, size: 900, architecture: "arm64e") + second + Data("more".utf8)
++        try await unpacked([entry("F", "a", Data("a".utf8))], image: image(contents)) { root, _ in
++            let folder = root.appendingPathComponent(WholeMacOS.imageFolder)
++            XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted(),
++                           ["dyld_shared_cache_x86_64h", "dyld_shared_cache_x86_64h.01", "dyld_shared_cache_x86_64h.dylddata"])
++            XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent("dyld_shared_cache_x86_64h")), main)
++            XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent("dyld_shared_cache_x86_64h.01")), second)
++            XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent("dyld_shared_cache_x86_64h.dylddata")), third)
++        }
++        do {
++            try await unpacked([entry("F", "a")], image: image(main + third))
++            XCTFail("a cache without one of its parts was taken")
++        } catch {}
++    }
++
++    func testWhatIsRefused() async {
++        await refused([entry("F", "../x", Data("y".utf8))])
++        await refused([entry("F", "/tmp/uvm-x", Data("y".utf8))])
++        await refused([entry("F", "a") + entry("F", "a")])
++        await refused([entry("F", "a"), entry("F", "a")])
++        await refused([entry("F", "a", Data("abc".utf8)).dropLast()])
++        await refused([Data("XX01".utf8) + Data(count: 9)])
++        await refused([])
++    }
++
++    /// UVM_TEST_WHOLE_MACOS=VERSION=FOLDER: that version from Apple's server into the folder.
++    func testAppleStillServesTheWhole() async throws {
++        guard let wish = ProcessInfo.processInfo.environment["UVM_TEST_WHOLE_MACOS"]?.split(separator: "="), wish.count == 2 else {
++            throw XCTSkip("set UVM_TEST_WHOLE_MACOS=15.0=FOLDER")
++        }
++        guard case let .update(url) = try RecoveryCatalog.find(try .init(String(wish[0]))).source else { return XCTFail("no update") }
++        let root = URL(fileURLWithPath: String(wish[1])), started = Date()
++        try await WholeMacOS.download(url, to: root, facts: root.appendingPathExtension("facts"))
++        print("macOS \(wish[0]) unpacked in \(Int(Date().timeIntervalSince(started))) s")
++    }
++}
+-- 
+2.43.0
+
