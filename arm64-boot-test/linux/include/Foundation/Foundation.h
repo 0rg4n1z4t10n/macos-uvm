@@ -146,6 +146,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @end
 
 @interface NSArray<__covariant T> : NSObject <NSCopying, NSFastEnumeration>
+- (NSUInteger)indexOfObject:(id)o;
 @property (readonly) NSUInteger count;
 @property (readonly) T firstObject, lastObject;
 @property (readonly) NSEnumerator<T> *reverseObjectEnumerator;
@@ -352,6 +353,7 @@ enum { NSAppleEventSendWaitForReply = 3 };
 @property (readonly, strong) id object;
 @end
 @interface NSNotificationCenter : NSObject
+- (void)postNotificationName:(NSString *)n object:(id)o;
 @property (class, readonly, strong) NSNotificationCenter *defaultCenter;
 - (id)addObserverForName:(NSString *)n object:(id)o queue:(id)q usingBlock:(void (^)(NSNotification *n))b;
 @end

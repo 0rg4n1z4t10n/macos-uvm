@@ -48,6 +48,7 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @end
 
 @interface NSEvent : NSObject
++ (NSEvent *)mouseEventWithType:(NSUInteger)t location:(NSPoint)p modifierFlags:(NSUInteger)f timestamp:(double)at windowNumber:(NSInteger)w context:(id)c eventNumber:(NSInteger)n clickCount:(NSInteger)k pressure:(float)q;
 @property (readonly, copy) NSString *charactersIgnoringModifiers;
 @property (class, readonly) NSPoint mouseLocation;
 @property (readonly) NSUInteger type;
@@ -76,7 +77,9 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 - (instancetype)initWithRect:(NSRect)r options:(NSUInteger)o owner:(id)w userInfo:(NSDictionary *)i;
 @end
 
+@class NSEvent;
 @interface NSView : NSResponder
+- (void)mouseDown:(NSEvent *)e;
 @property (copy) NSString *toolTip;
 @property (getter=isHidden) BOOL hidden;
 @property NSRect frame;
@@ -135,6 +138,9 @@ enum { NSControlStateValueMixed = -1, NSControlStateValueOff = 0, NSControlState
 - (void)menuWillOpen:(NSMenu *)m;
 @end
 @interface NSMenu : NSObject
+@property (copy) NSArray<NSMenuItem *> *itemArray;
+- (NSMenuItem *)itemWithTitle:(NSString *)t;
+- (void)performActionForItemAtIndex:(NSInteger)i;
 @property (copy) NSString *title;
 @property (weak) id<NSMenuDelegate> delegate;
 @property (weak) NSMenu *supermenu;
@@ -164,6 +170,8 @@ enum { NSControlStateValueMixed = -1, NSControlStateValueOff = 0, NSControlState
 @end
 
 typedef struct { CGFloat top, left, bottom, right; } NSEdgeInsets;
+enum { NSRightArrowFunctionKey = 0xF703 };
+FRAMEWORK const NSPoint NSZeroPoint;
 @interface NSBezierPath : NSObject
 + (NSBezierPath *)bezierPathWithRoundedRect:(NSRect)r xRadius:(CGFloat)x yRadius:(CGFloat)y;
 - (void)fill;
@@ -306,7 +314,7 @@ extern NSString *const NSWindowDidDeminiaturizeNotification, *const NSApplicatio
 @end
 @interface NSApplication : NSResponder
 - (NSWindow *)windowWithWindowNumber:(NSInteger)n;
-@property (readonly) NSArray<NSWindow *> *orderedWindows;
+@property (readonly) NSArray<NSWindow *> *orderedWindows, *windows;
 @property (readonly, strong) NSAppearance *effectiveAppearance;
 @property (class, readonly, strong) NSApplication *sharedApplication;
 @property NSApplicationActivationPolicy activationPolicy;

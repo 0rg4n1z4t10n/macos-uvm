@@ -1,5 +1,6 @@
 /* The host's side of windows, without a VM: this program plays the guest. Cases W5, A2, A3 and W6 of docs/apple-silicon/window-tests.md. Needs a Mac with a screen. */
 #import <AppKit/AppKit.h>
+#import <QuartzCore/QuartzCore.h>
 #import <IOSurface/IOSurfaceRef.h>
 #include "../src/ask.h"
 #include "../window/host.h"
@@ -244,6 +245,25 @@ static void play(void) {
     tell(@"menus {\"bar\":[],\"dock\":[],\"away\":[]}\n");
     sleep(2);
     on_main(^{ CHECK(!titled(@"back").miniaturized, "one that closes there leaves the Dock"); });
+    tell(@"bar 10\n");
+    usleep(200000);
+    tell([NSString stringWithFormat:@"windows 2 %.0f %.0f\n5 50 101 150 60 120 90 menu\n1 50 0 100 10 400 300 back\nround 5 13\n", p.width, p.height]);
+    usleep(900000);
+    on_main(^{
+        NSScreen *s = NSScreen.screens.firstObject;
+        CHECK(fabs(NSMaxY(titled(@"back").frame) - NSMaxY(s.visibleFrame)) < 1.5, "a window at the guest's menu bar is right below the Mac's: %.0f and %.0f", NSMaxY(titled(@"back").frame), NSMaxY(s.visibleFrame));
+        CHECK(titled(@"menu").contentView.layer.cornerRadius == 13 && titled(@"menu").hidesOnDeactivate, "a menu has the corners that the guest tells");
+    });
+    take();
+    on_main(^{ [NSNotificationCenter.defaultCenter postNotificationName:NSApplicationDidResignActiveNotification object:NSApp]; });
+    usleep(200000);
+    said = take();
+    CHECK([said containsString:@"leave\n"], "the guest hears that another program is in front");
+    tell([NSString stringWithFormat:@"windows 0 %.0f %.0f\nicon - -\n", p.width, p.height]);
+    sleep(1);
+    on_main(^{ CHECK(![NSApp.mainMenu itemWithTitle:@"Window"], "the last app's menus stay for a moment"); });
+    sleep(2);
+    on_main(^{ CHECK([NSApp.mainMenu itemWithTitle:@"Window"] != nil, "then ours"); });
     printf("%d wrong\n", bad);
     fflush(stdout);
     _exit(bad != 0);
