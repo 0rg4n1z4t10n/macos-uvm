@@ -163,6 +163,21 @@ jobs:
           git init -q osx-kvm && cd osx-kvm
           git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
           echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: swift-from-linux
+          path: from-linux/swift
+      - name: The Swift programs that Linux built, started without a VM, a trial
+        continue-on-error: true
+        timeout-minutes: 8
+        run: packaging/linux/mac-trial.sh none "$PWD/from-linux/swift" programs 2>&1 | tee from-linux-programs.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: from-linux-on-a-mac-programs
+          path: from-linux-programs.txt
+          retention-days: 14
       - name: ${{ needs.check.outputs.round_trip == 'full' && 'Full round trip (build, push, pull, run)' || 'Quick check (build, run, exec, stop)' }}
         timeout-minutes: 35
         env:
@@ -179,19 +194,13 @@ jobs:
         with:
           pattern: "{macos-uvm-pkg-linux,pkg-with-older-uvm}"
           path: from-linux/pkg
-      - uses: actions/download-artifact@v4
-        if: always()
-        continue-on-error: true
-        with:
-          name: swift-from-linux
-          path: from-linux/swift
       - name: The PKG and the Swift programs that Linux built, a trial
         if: always()
         continue-on-error: true
         timeout-minutes: 15
         run: |
-          packaging/linux/mac-trial.sh "$PWD/from-linux/pkg" "$PWD/from-linux/swift" 2>&1 | tee from-linux.txt
-          { echo "### What Linux built"; echo '```'; grep -hE "PASS|FAIL|INFO" from-linux.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          packaging/linux/mac-trial.sh "$PWD/from-linux/pkg" "$PWD/from-linux/swift" install 2>&1 | tee from-linux.txt
+          { echo "### What Linux built"; echo '```'; grep -hE "PASS|FAIL|INFO" from-linux-programs.txt from-linux.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true
