@@ -1,7 +1,8 @@
 // uvm-remote is an SSH server for one connection on its standard input and output. It lets one key in and runs commands, nothing else:
-// no forwarding, no passwords. It runs only inside the VM, started by the agent for each connection that comes through the tunnel.
+// no forwarding, no passwords. It runs inside the VM, started by the agent for each connection that comes through the tunnel, or, with a folder, on the Mac
+// itself in the sandbox of src/lab.c. There each command is logged, so a shell that reads them from the connection isn't given.
 //
-//	uvm-remote "PUBLIC KEY"
+//	uvm-remote "PUBLIC KEY" [FOLDER]
 package main
 
 import (
@@ -22,6 +23,12 @@ import (
 )
 
 const seedFile = "/private/var/run/uvm-remote.seed"
+
+var (
+	folder = "/"
+	vars   = []string{"HOME=/var/root", "PATH=/Volumes/layer-1/bin:/usr/bin:/bin:/usr/sbin:/sbin"}
+	shells = true
+)
 
 type stdio struct{}
 
@@ -54,8 +61,8 @@ func hostKey(file string) (ssh.Signer, error) {
 func run(ch ssh.Channel, line string, env []string) {
 	defer ch.Close()
 	c := exec.Command("/bin/sh", "-c", line)
-	c.Env = append(append(os.Environ(), "HOME=/var/root", "PATH=/Volumes/layer-1/bin:/usr/bin:/bin:/usr/sbin:/sbin"), env...)
-	c.Dir = "/"
+	c.Env = append(append(os.Environ(), vars...), env...)
+	c.Dir = folder
 	c.Stdout, c.Stderr = ch, ch.Stderr()
 	c.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	c.WaitDelay = time.Second
@@ -95,7 +102,7 @@ func session(ch ssh.Channel, asks <-chan *ssh.Request) {
 			r.Reply(true, nil)
 			log.Print(one.Line)
 			go run(ch, one.Line, env)
-		case r.Type == "shell":
+		case r.Type == "shell" && shells:
 			r.Reply(true, nil)
 			log.Print("a shell")
 			go run(ch, "exec /bin/sh", env)
@@ -133,14 +140,21 @@ func serve(c net.Conn, allowed ssh.PublicKey, host ssh.Signer) error {
 
 func main() {
 	log.SetFlags(0)
-	if len(os.Args) != 2 {
-		log.Fatal(`usage: uvm-remote "PUBLIC KEY"`)
+	seed := seedFile
+	switch len(os.Args) {
+	case 2:
+	case 3:
+		folder, shells = os.Args[2], false
+		vars = []string{"PATH=" + folder + "/bin:/usr/bin:/bin:/usr/sbin:/sbin"}
+		seed = folder + "/.uvm-remote.seed"
+	default:
+		log.Fatal(`usage: uvm-remote "PUBLIC KEY" [FOLDER]`)
 	}
 	allowed, _, _, _, err := ssh.ParseAuthorizedKey([]byte(os.Args[1]))
 	if err != nil {
 		log.Fatal("the public key can't be read: ", err)
 	}
-	host, err := hostKey(seedFile)
+	host, err := hostKey(seed)
 	if err != nil {
 		log.Fatal(err)
 	}

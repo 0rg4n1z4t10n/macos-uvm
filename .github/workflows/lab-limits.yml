@@ -1,0 +1,22 @@
+name: Limits of an experiment session
+
+on:
+  push:
+    paths: [arm64-boot-test/test/lab-check]
+
+permissions:
+  contents: read
+
+jobs:
+  limits:
+    name: Try to get out
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: arm64-boot-test/test/lab.sh /tmp/lab-check
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab-check
+          path: /tmp/lab-check
