@@ -9,7 +9,8 @@ int base_prepare(NSString *helpers);
 int safari_prepare(NSString *helpers);
 int rosetta_parts(NSString *helpers);
 /* Writes DISK.trust with all programs in a folder. Returns their number. */
-int trust_folder(NSString *folder, NSString *disk);
+int trust_all(NSArray<NSString *> *places, NSString *disk);
+int make_layer_image(NSString *name, NSString *about, NSString *spec, NSString *helpers);
 /* Whether these files, seen from outside, and what else counts are as they were when remember was last called with this name: size, date and number of each, nothing is read. */
 bool as_before(NSString *name, NSArray<NSString *> *files, NSString *more);
 void remember(NSString *name, NSArray<NSString *> *files, NSString *more);

@@ -20,6 +20,9 @@ clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-dr
 codesign -s - --force --entitlements "$here/window-entitlements.plist" "$out/uvm-draw"
 clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-where" "$here/../window/where.c"
 codesign -s - --force --entitlements "$here/where-entitlements.plist" "$out/uvm-where"
+clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-task" "$here/task.c"
+python3 "$here/platform.py" "$out/uvm-task" arm64e
+codesign -s - --force "$out/uvm-task"
 clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-any" "$here/../window/any.c"
 codesign -s - --force --entitlements "$here/any-entitlements.plist" "$out/uvm-any"
 clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -dynamiclib -o "$out/uvm-bar.dylib" "$here/bar.c"

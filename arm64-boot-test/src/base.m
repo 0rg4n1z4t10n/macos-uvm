@@ -170,6 +170,7 @@ static NSString *light_look(NSString *root) {
     return s;
 }
 
+static NSString *tasks(NSString *root, NSString *helpers);
 static NSString *spec_of(NSString *root, NSString *helpers) {
     NSMutableString *s = [NSMutableString stringWithFormat:@"volume\tuvm\nowner\troot\ntree\t%@\t/\tall\n", root];
     for (NSString *p in not_needed(root))
@@ -178,7 +179,19 @@ static NSString *spec_of(NSString *root, NSString *helpers) {
     [s appendFormat:@"file\t%@/sbin/launchd\t/sbin/launchd.apple\t755\n", root];
     [s appendFormat:@"file\t%@/uvm-init\t/sbin/launchd\t755\n", helpers];
     for (NSString *n in @[@"uvm-init", @"uvm-net"]) [s appendFormat:@"file\t%@/%@\t/usr/local/uvm/%@\t755\n", helpers, n, n];
+    [s appendString:tasks(root, helpers)];
     change_jobs(s, root);
+    return s;
+}
+
+/* What launchd runs once before its first service has a program of ours in its place, which can leave it out (guest/task.c). */
+static NSString *tasks(NSString *root, NSString *helpers) {
+    NSMutableString *s = [NSMutableString string];
+    NSMutableArray *all = [@[@"/sbin/mount", @"/System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Support/auearlyboot"] mutableCopy];
+    for (NSString *at in @[@"/usr/libexec/init_featureflags", @"/usr/sbin/init_featureflags", @"/sbin/init_featureflags"]) [all addObject:at];
+    for (NSString *at in all)
+        if ([NSFileManager.defaultManager fileExistsAtPath:[root stringByAppendingString:at]])
+            [s appendFormat:@"file\t%@%@\t%@.apple\t755\nfile\t%@/uvm-task\t%@\t755\n", root, at, at, helpers, at], printf("a task before launchd's services: %s\n", at.UTF8String);
     return s;
 }
 
@@ -231,10 +244,8 @@ static NSString *mounted(NSString *image, NSString *name) {
     return realpath(at.fileSystemRepresentation, real) ? @(real) : at;
 }
 
-static int trust_all(NSArray<NSString *> *places, NSString *disk);
-int trust_folder(NSString *at, NSString *disk) { return trust_all(@[at], disk); }
 
-static int trust_all(NSArray<NSString *> *places, NSString *disk) {
+int trust_all(NSArray<NSString *> *places, NSString *disk) {
     uint8_t *empty = calloc(1, 24);
     empty[0] = 1;
     blob list = {empty, 24};
@@ -279,7 +290,7 @@ void remember(NSString *name, NSArray<NSString *> *files, NSString *more) { [fac
 static int base_make(NSString *helpers);
 int base_prepare(NSString *helpers) {
     NSMutableArray *files = [@[own_file()] mutableCopy];
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote", @"hostfs"]) [files addObject:[helpers stringByAppendingPathComponent:n]];
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote", @"hostfs"]) [files addObject:[helpers stringByAppendingPathComponent:n]];
     for (NSString *n in @[@"base.img", @"base-trust.raw", @"base-volume.txt", @"base-recipe.txt"]) [files addObject:in_cache(n)];
     if (as_before(@"base", files, @"")) return 0;
     int bad = base_make(helpers);
@@ -287,21 +298,10 @@ int base_prepare(NSString *helpers) {
     return bad;
 }
 
-static int base_make(NSString *helpers) {
-    NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
-    /* A higher number whenever this file writes something else to the disk. */
-    NSMutableString *recipe = [[@"19 " stringByAppendingString:kept_jobs] mutableCopy];
-    [recipe appendFormat:@" %@", NSProcessInfo.processInfo.operatingSystemVersionString];
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote", @"hostfs"]) {
-        NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
-        uint64_t sum = 14695981039346656037ull;
-        for (NSUInteger i = 0; i < d.length; i++) sum = (sum ^ ((const uint8_t *)d.bytes)[i]) * 1099511628211ull;
-        [recipe appendFormat:@" %llx", sum];
-    }
-    if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe]) return 0;
-    if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
+/* The kernel's list of trusted programs: Apple's and ours. It's quick to make, so new programs of ours in the layer don't cost a new disk. */
+static int trust_make(NSString *helpers) {
     blob list = map_file(@"base-trustcache.raw");
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote"]) {
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote"]) {
         NSData *code = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint8_t hash[20];
         if (!code && [n isEqual:@"uvm-remote"]) continue; /* only the test app has it */
@@ -309,7 +309,23 @@ static int base_make(NSString *helpers) {
         list = trust_add(list, hash);
         if (!list.data) return fprintf(stderr, "error: the base's trust cache can't be read\n"), -1;
     }
-    [[NSData dataWithBytesNoCopy:list.data length:list.len] writeToFile:in_cache(@"base-trust.raw") atomically:YES];
+    return [[NSData dataWithBytesNoCopy:list.data length:list.len] writeToFile:in_cache(@"base-trust.raw") atomically:YES] ? 0 : -1;
+}
+
+static int base_make(NSString *helpers) {
+    NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
+    /* A higher number whenever this file writes something else to the disk. */
+    NSMutableString *recipe = [[@"20 " stringByAppendingString:kept_jobs] mutableCopy];
+    [recipe appendFormat:@" %@", NSProcessInfo.processInfo.operatingSystemVersionString];
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task"]) {
+        NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
+        uint64_t sum = 14695981039346656037ull;
+        for (NSUInteger i = 0; i < d.length; i++) sum = (sum ^ ((const uint8_t *)d.bytes)[i]) * 1099511628211ull;
+        [recipe appendFormat:@" %llx", sum];
+    }
+    if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe] && !access(disk.fileSystemRepresentation, R_OK)) return trust_make(helpers);
+    if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
+    if (trust_make(helpers)) return -1;
     NSString *at = mounted(@"base.dmg", @"uvm-base");
     if (!at) return -1;
     for (NSString *dir in @[@"/System/Applications", @"/System/Applications/Utilities"])
@@ -331,7 +347,7 @@ static int base_make(NSString *helpers) {
     return ok ? 0 : -1;
 }
 
-static int make_layer_image(NSString *name, NSString *about, NSString *spec, NSString *helpers) {
+int make_layer_image(NSString *name, NSString *about, NSString *spec, NSString *helpers) {
     NSString *file = in_cache([name stringByAppendingString:@".img"]), *part = [file stringByAppendingString:@".part"], *made;
     NSString *json = write_file([name stringByAppendingString:@"-layer.json"], [about dataUsingEncoding:NSUTF8StringEncoding]);
     spec = [NSString stringWithFormat:@"volume\t%@\nowner\troot\n%@file\t%@\t/uvm-layer.json\t644\n", name, spec, json];

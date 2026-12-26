@@ -206,7 +206,7 @@ static void picture_from(NSString *name) {
     if (d.length) [d writeToFile:in_cache([name stringByAppendingString:@".jpg"]) atomically:YES];
 }
 
-static NSString *layer_path(int i) { return in_cache([NSString stringWithFormat:@"layer-%d.cdr", i]); }
+static NSString *layer_path(int i) { return in_cache([NSString stringWithFormat:@"layer-%d.img", i]); }
 
 /* A small disk with one script on the agent's PATH and the programs for windows. */
 static int layer_make(int i);
@@ -223,33 +223,24 @@ static int make_layer(int i) {
 }
 
 static int layer_make(int i) {
-    NSString *from = [NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"uvm-layer-%d", i]], *bin = [from stringByAppendingPathComponent:@"bin"];
-    NSString *tool = [bin stringByAppendingPathComponent:[NSString stringWithFormat:@"layer-%d", i]], *disk = layer_path(i);
-    [NSFileManager.defaultManager createDirectoryAtPath:bin withIntermediateDirectories:YES attributes:nil error:nil];
-    [[NSString stringWithFormat:@"{\"order\": %d, \"path\": [\"bin\"]}\n", i] writeToFile:[from stringByAppendingPathComponent:@"uvm-layer.json"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
-    for (NSString *n in @[@"hello", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote"]) {
-        NSString *to = [bin stringByAppendingPathComponent:n];
-        unlink(to.fileSystemRepresentation);
-        [NSFileManager.defaultManager copyItemAtPath:beside(n) toPath:to error:nil];
-    }
-    NSString *calculator = @"/System/Applications/Calculator.app", *copy = [from stringByAppendingPathComponent:calculator.lastPathComponent];
+    NSString *name = [NSString stringWithFormat:@"layer-%d", i], *calculator = @"/System/Applications/Calculator.app", *tool = in_cache([name stringByAppendingString:@".sh"]);
+    NSMutableString *spec = [NSMutableString string];
+    for (NSString *n in @[@"hello", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote"])
+        if (!access(beside(n).fileSystemRepresentation, R_OK)) [spec appendFormat:@"file\t%@\t/bin/%@\t755\n", beside(n), n];
+    [[NSString stringWithFormat:@"#!/bin/sh\necho layer %d\n", i] writeToFile:tool atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [spec appendFormat:@"file\t%@\t/bin/%@\t755\n", tool, name];
     if (i == 1) {
-        [NSFileManager.defaultManager removeItemAtPath:copy error:nil];
-        [NSFileManager.defaultManager copyItemAtPath:calculator toPath:copy error:nil];
+        if ([NSFileManager.defaultManager fileExistsAtPath:calculator]) [spec appendFormat:@"tree\t%@\t/Calculator.app\tall\n", calculator];
         /* A small program of ours for iOS, to try in a session what such programs need. */
-        NSString *ios = [from stringByAppendingPathComponent:@"Hello.app"];
-        [NSFileManager.defaultManager createDirectoryAtPath:ios withIntermediateDirectories:YES attributes:nil error:nil];
-        unlink([ios stringByAppendingPathComponent:@"Hello"].fileSystemRepresentation);
-        [NSFileManager.defaultManager copyItemAtPath:beside(@"ios-hello") toPath:[ios stringByAppendingPathComponent:@"Hello"] error:nil];
         NSDictionary *about = @{@"CFBundleIdentifier": @"io.github.0rg4n1z4t10n.macos-uvm.ios-hello", @"CFBundleName": @"Hello", @"CFBundleExecutable": @"Hello", @"CFBundlePackageType": @"APPL",
                                 @"CFBundleShortVersionString": @"1", @"CFBundleVersion": @"1", @"MinimumOSVersion": @"17.0", @"CFBundleSupportedPlatforms": @[@"iPhoneOS"], @"UIDeviceFamily": @[@1, @2]};
-        [[NSPropertyListSerialization dataWithPropertyList:about format:NSPropertyListXMLFormat_v1_0 options:0 error:nil] writeToFile:[ios stringByAppendingPathComponent:@"Info.plist"] atomically:YES];
-        printf("Calculator of this Mac and our program for iOS: %d programs\n", trust_folder(from, disk));
+        NSString *facts = in_cache(@"hello-info.plist");
+        [[NSPropertyListSerialization dataWithPropertyList:about format:NSPropertyListXMLFormat_v1_0 options:0 error:nil] writeToFile:facts atomically:YES];
+        if (!access(beside(@"ios-hello").fileSystemRepresentation, R_OK)) [spec appendFormat:@"file\t%@\t/Hello.app/Hello\t755\nfile\t%@\t/Hello.app/Info.plist\t644\n", beside(@"ios-hello"), facts];
+        printf("Calculator of this Mac: %d programs\n", trust_all(@[calculator, beside(@"ios-hello")], layer_path(i)));
     }
-    [[NSString stringWithFormat:@"#!/bin/sh\necho layer %d\n", i] writeToFile:tool atomically:YES encoding:NSUTF8StringEncoding error:nil];
-    chmod(tool.fileSystemRepresentation, 0755);
-    return run_tool(@[@"/usr/bin/hdiutil", @"create", @"-quiet", @"-srcfolder", from, @"-volname", [NSString stringWithFormat:@"layer-%d", i], @"-fs", @"HFS+",
-                      @"-format", @"UDTO", @"-ov", @"-o", disk.stringByDeletingPathExtension], NULL);
+    unlink(in_cache([name stringByAppendingString:@".cdr"]).fileSystemRepresentation);
+    return make_layer_image(name, [NSString stringWithFormat:@"{\"order\": %d, \"path\": [\"bin\"]}\n", i], spec, beside(@""));
 }
 
 static int boot(int argc, char **argv) {
@@ -833,7 +824,7 @@ static int open_app(const char *name) {
     vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=8" : @"uvm.layers=1",
+    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": [NSString stringWithFormat:@"uvm.layers=%d uvm.tasks=%d", full ? 8 : 1, atoi(getenv("UVM_TASKS") ?: "0")],
                                     @"WINDOWS": @BIN "uvm-where --later " BIN "uvm-window", @"PICTURE": in_cache(@"screen.png")}];
     env[@"UVM_GFX"] = @CARD;
     env[@"UVM_STAMP"] = @"1";
@@ -857,6 +848,7 @@ static int open_app(const char *name) {
         dispatch_resume(stop);
         if (not_as_recovery()) printf("the containers' keeper: status %d\n%s\n", in_guest(KEEPER, out, sizeof out, 10000), out), kill(child, SIGUSR2);
         if (full && in_guest(NO_SOUND, out, sizeof out, 10000)) printf("the sound server is still there: %s\n", out);
+        if (!getenv("UVM_LOOK")) start = [@(start) stringByReplacingOccurrencesOfString:@" UVM_LOOK=1" withString:@""].UTF8String;
         int before = in_guest(start, out, sizeof out, 10000);
         if (before) printf("the app couldn't be started: %d %s\n", before, out);
         done_with("the app is told to start");
@@ -870,6 +862,8 @@ static int open_app(const char *name) {
                 double at = picture_time(vm_dir, 60);
                 if (!at) printf("no real picture of it came to this Mac within 60 s\n");
                 else done_at("its first real picture is on this Mac", at), sum_up(name);
+                if (getenv("UVM_ONCE") && getenv("UVM_LOOK")) sleep(5), end_app("this start was only looked at", false);
+                else if (getenv("UVM_ONCE") && child > 0) kill(child, SIGQUIT);
             } else if (none > 0) end_app(none == 1 ? "no window opened within 60 s, so this ends by itself" : "the window server went away, so this ends by itself", true);
         });
         dispatch_async(dispatch_get_global_queue(0, 0), ^{
@@ -897,6 +891,92 @@ static int open_app(const char *name) {
         else if (l.length) printf("%s%s\n", head, l.UTF8String);
     base_clean();
     return status;
+}
+
+/* Ways to start an app, taken in turns so that a slow moment of the Mac meets all of them. */
+static const struct { const char *name, *root, *tasks; } ways[] = {{"as usual", "disk", "0"}, {"base disk in memory", "memory", "0"}, {"less before launchd's services", "disk", "7"}, {"both", "memory", "7"}};
+static atomic_bool enough;
+static void stop_comparing(int s) { (void)s, atomic_store(&enough, true); if (child > 0) kill(child, SIGTERM); }
+
+static NSString *one_start(const char *name, int way, bool look) {
+    NSTask *t = [NSTask new];
+    NSPipe *p = [NSPipe pipe];
+    NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
+    [env removeObjectForKey:@"UVM_APP_START"];
+    env[@"UVM_ONCE"] = @"1", env[@"ROOT"] = @(ways[way].root), env[@"UVM_TASKS"] = @(ways[way].tasks), env[@"UVM_CLICK"] = [NSString stringWithFormat:@"%.3f", wall_ms()];
+    if (look) env[@"UVM_LOOK"] = @"1";
+    t.executableURL = [NSURL fileURLWithPath:own_file()];
+    t.arguments = @[@"open", @(name)];
+    t.environment = env;
+    t.standardOutput = t.standardError = p;
+    if (atomic_load(&enough) || ![t launchAndReturnError:nil]) return nil;
+    child = t.processIdentifier;
+    dispatch_source_t late = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_global_queue(0, 0));
+    dispatch_source_set_timer(late, dispatch_time(DISPATCH_TIME_NOW, (look ? 90 : 40) * (int64_t)NSEC_PER_SEC), DISPATCH_TIME_FOREVER, 0);
+    dispatch_source_set_event_handler(late, ^{ [t terminate]; });
+    dispatch_resume(late);
+    NSData *d = [p.fileHandleForReading readDataToEndOfFile];
+    [t waitUntilExit];
+    dispatch_source_cancel(late);
+    child = 0;
+    return [[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding] ?: [[NSString alloc] initWithData:d encoding:NSISOLatin1StringEncoding];
+}
+
+/* Its steps by name, in milliseconds. */
+static NSDictionary<NSString *, NSNumber *> *steps_of(NSString *said, NSMutableArray<NSString *> *order) {
+    NSMutableDictionary *d = [NSMutableDictionary dictionary];
+    NSUInteger from = [said rangeOfString:@", step by step\n"].location;
+    if (from == NSNotFound) return d;
+    for (NSString *l in [[said substringFromIndex:from] componentsSeparatedByString:@"\n"]) {
+        const char *c = l.UTF8String, *ms;
+        if (has_stamp(c)) c += STAMP_LENGTH;
+        double v = strtod(c, NULL);
+        if (!(ms = strstr(c, " ms  ")) || strspn(c, " 0123456789") != (size_t)(ms - c) + 1) continue;
+        NSString *n = [@(ms + 5) componentsSeparatedByString:@","][0];
+        d[n] = @(v);
+        if (![order containsObject:n]) [order addObject:n];
+    }
+    return d;
+}
+
+static int by_size(const void *a, const void *b) { return (*(const double *)a > *(const double *)b) - (*(const double *)a < *(const double *)b); }
+
+static int compare(const char *name) {
+    enum { ROUNDS = 6 }; /* the first one isn't counted: it reads the disks anew */
+    NSMutableArray<NSString *> *order = [NSMutableArray array];
+    NSMutableArray<NSDictionary *> *seen[COUNT(ways)];
+    signal(SIGTERM, stop_comparing), signal(SIGINT, stop_comparing), signal(SIGPIPE, SIG_IGN);
+    printf("uvm-boot-test %s: %s, started %d times in %d ways, in turns. Its window comes and goes meanwhile\n%s, macOS %s, power %s\n", VERSION, name, ROUNDS * COUNT(ways), COUNT(ways),
+           sysctl_text("machdep.cpu.brand_string").UTF8String, sysctl_text("kern.osproductversion").UTF8String, power().UTF8String);
+    for (int w = 0; w < COUNT(ways); w++) seen[w] = [NSMutableArray array];
+    for (int r = 0; r < ROUNDS && !atomic_load(&enough); r++)
+        for (int k = 0; k < COUNT(ways) && !atomic_load(&enough); k++) {
+            int w = (k + r) % COUNT(ways);
+            NSString *said = one_start(name, w, false);
+            NSDictionary *steps = steps_of(said, order);
+            printf("%d. %-32s %s\n", r + 1, ways[w].name, steps[@"TOTAL"] ? [NSString stringWithFormat:@"%.0f ms", [steps[@"TOTAL"] doubleValue]].UTF8String : "no picture");
+            if (!steps[@"TOTAL"] && !atomic_load(&enough)) printf("== what it said\n%s\n", [said substringFromIndex:said.length > 6000 ? said.length - 6000 : 0].UTF8String);
+            if (r && steps[@"TOTAL"]) [seen[w] addObject:steps];
+            fflush(stdout);
+        }
+    printf("== the middle one of each way's starts, in ms, without the first round\n%-66s", "");
+    for (int w = 0; w < COUNT(ways); w++) printf(" %5c", 'A' + w);
+    printf("\n");
+    for (NSString *n in order) {
+        printf("%-66.66s", n.UTF8String);
+        for (int w = 0; w < COUNT(ways); w++) {
+            double v[ROUNDS];
+            int c = 0;
+            for (NSDictionary *d in seen[w]) if (d[n]) v[c++] = [d[n] doubleValue];
+            qsort(v, (size_t)c, sizeof *v, by_size);
+            if (c) printf(" %5.0f", c % 2 ? v[c / 2] : (v[c / 2 - 1] + v[c / 2]) / 2);
+            else printf("     -");
+        }
+        printf("\n");
+    }
+    for (int w = 0; w < COUNT(ways); w++) printf("%c is %s, %lu starts\n", 'A' + w, ways[w].name, (unsigned long)seen[w].count);
+    for (int w = 0; w < COUNT(ways) && !atomic_load(&enough); w += COUNT(ways) - 1) printf("\n== one more start, %s, that is looked at closely, which takes time of its own\n%s\n", ways[w].name, one_start(name, w, true).UTF8String);
+    return 0;
 }
 
 #ifndef PREVIEW
@@ -1184,6 +1264,7 @@ int main(int argc, char **argv) {
             done_at("macOS lets the helper program run", line_one);
             return open_app(argv[2]);
         }
+        if ([cmd isEqual:@"compare"] && argc > 2) return compare(argv[2]);
         if ([cmd isEqual:@"plan"]) return plan();
         if ([cmd isEqual:@"probe"]) { alarm(20); return probe_run(); }
         if ([cmd isEqual:@"boot"]) return boot(argc - 1, argv + 1);

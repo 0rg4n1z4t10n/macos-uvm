@@ -95,8 +95,8 @@ static NSString *with_times(NSMutableString *waiting, NSString *new, BOOL all) {
     text.string = @"";
     last = arguments[0];
     NSFileHandle *kept = nil;
-    if ([@[@"check", @"report", @"open"] containsObject:last]) {
-        NSString *file = in_caches([arguments.lastObject stringByAppendingString:@".txt"]);
+    if ([@[@"check", @"report", @"open", @"compare"] containsObject:last]) {
+        NSString *file = in_caches([([last isEqual:@"compare"] ? last : arguments.lastObject) stringByAppendingString:@".txt"]);
         [NSFileManager.defaultManager createFileAtPath:file contents:nil attributes:nil];
         kept = [NSFileHandle fileHandleForWritingAtPath:file];
     }
@@ -202,6 +202,7 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
 }
 #endif
 - (void)clean:(id)sender { [self start:@[@"clean"]]; }
+- (void)compare:(id)sender { [self start:@[@"compare", @"terminal"]]; }
 - (void)openApp:(NSMenuItem *)item { [self start:@[@"open", apps[item.tag][1]]]; }
 - (void)stop:(id)sender { [task terminate]; }
 
@@ -248,6 +249,8 @@ static NSTextField *label(NSString *s, BOOL bold) {
         item.target = self;
         item.tag = (NSInteger)i;
     }
+    [open.menu addItem:NSMenuItem.separatorItem];
+    [open.menu addItemWithTitle:@"Compare Four Ways to Start Terminal (3 minutes)" action:@selector(compare:) keyEquivalent:@""].target = self;
     stop = [self button:@"Stop" action:@selector(stop:)];
     busy = [NSProgressIndicator new];
     busy.style = NSProgressIndicatorStyleSpinning;
