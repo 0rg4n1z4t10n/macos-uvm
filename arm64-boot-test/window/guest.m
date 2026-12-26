@@ -281,6 +281,11 @@ int main(int argc, char **argv) {
         if (argc == 3 && !strcmp(argv[1], "--picture")) return picture(argv[2]);
     }
     setvbuf(stdout, NULL, _IOFBF, 1 << 16);
+    /* The guest's display would go to sleep after some minutes without input, and with it all windows on the Mac. */
+    int (*hold)(CFStringRef, uint32_t, CFStringRef, uint32_t *) = dlsym(dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW), "IOPMAssertionCreateWithName");
+    uint32_t held = 0;
+    int bad = hold ? hold(CFSTR("PreventUserIdleDisplaySleep"), 255, CFSTR("uvm-window"), &held) : -1;
+    if (bad) fprintf(stderr, "the display may go to sleep: %#x\n", bad);
     menus = dispatch_queue_create("uvm.menus", DISPATCH_QUEUE_SERIAL);
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
         char line[2048];
