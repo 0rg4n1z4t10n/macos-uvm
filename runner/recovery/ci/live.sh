@@ -7,7 +7,7 @@
 # is "#now" starts while the previous one is still running.
 # On a re-run (session-watch.yml starts one when the Mac is lost) it takes the logs
 # so far, runs the scripts in ci/start's setup="NNN NNN" again and goes on with the
-# script that was cut off. The job fails if a script did.
+# script that was cut off, and so after STARTS_MAX VMs on one Mac (vmm/ci/starts.sh). The job fails if a script did.
 set -uo pipefail
 IDLE_MIN=${IDLE_MIN:-15}
 root=$GITHUB_WORKSPACE; branch=$GITHUB_REF_NAME
@@ -20,6 +20,7 @@ export OUT=$root/out; mkdir -p "$OUT/log"
 logurl="https://x-access-token:$token@github.com/$GITHUB_REPOSITORY"
 . "$root/runner/recovery/ci/start"
 attempt=${GITHUB_RUN_ATTEMPT:-1} todo=()
+. "$root/vmm/ci/starts.sh"
 n=$((10#$first)) pid="" idle=$SECONDS sum="" failed=""
 
 # starting a VM's network can cut a git connection, which would then hang
@@ -63,11 +64,16 @@ if [ "$attempt" -gt 1 ] && tgit clone -q --depth 1 -b "vmm-logs/$GITHUB_RUN_ID-r
   done
   for s in ${setup:-}; do [ $((10#$s)) -lt $n ] && todo+=("$s"); done
 fi
-echo "ready at $(date -u)" > "$OUT/log/ready.txt"; push
+echo "ready at $(date -u)" > "$OUT/log/ready.txt"; starts_begin; push
 while :; do
   if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
     wait "$pid"; rc=$?; echo "[exit $rc after $((SECONDS - began)) s]" >> "$log"; cat "$log"; pid=""; idle=$SECONDS
     [ $rc = 0 ] || failed="$failed ${log##*/}"
+  fi
+  if [ -n "$pid" ] && starts_over; then
+    starts_cut "$pid" "$log" || cat "$log"
+    pid=""; [ "$starts_ran" = 0 ] || starts_next_mac
+    break
   fi
   tgit -C "$root" fetch -q --depth 1 origin "$branch" && git -C "$root" checkout -qf FETCH_HEAD
   if [ -z "$pid" ] && [ ${#todo[@]} -gt 0 ]; then
@@ -81,16 +87,17 @@ while :; do
     [ -n "$pid" ] && { cp "$f" "$OUT/cmd-$n.sh"
       ( cd "$OUT" && exec bash "$OUT/cmd-$n.sh" ) > "$OUT/log/$(printf %03d $n).log" 2>&1 < /dev/null & n=$((n + 1)); sleep 4; continue; }
     [ "$(cat "$f")" = stop ] && { echo "stopped by script $n"; break; }
+    starts_wait "$f" && { starts_next_mac; break; }
     new=$OUT/log/$(printf %03d $n).log
     echo "== $n" > "$new"
-    if ! sound "${f#"$root/"}" >> "$new"; then
+    if ! sound "${f#"$root/"}" >> "$new" || { starts_refuse "$f" >> "$new"; [ -n "$(starts_refuse "$f")" ]; }; then
       printf 'not run: fix it and push it as script %d\n[exit 2 after 0 s]\n' $((n + 1)) >> "$new"
       cat "$new"; n=$((n + 1)) idle=$SECONDS; push; continue
     fi
     log=$new began=$SECONDS
     cp "$f" "$OUT/cmd-$n.sh"
     ( cd "$OUT" && exec bash "$OUT/cmd-$n.sh" ) >> "$log" 2>&1 < /dev/null &
-    pid=$!; n=$((n + 1))
+    pid=$!; n=$((n + 1)) starts_ran=$((starts_ran + 1))
   fi
   date -u "+%H:%M" > "$OUT/log/heartbeat.txt"
   push
