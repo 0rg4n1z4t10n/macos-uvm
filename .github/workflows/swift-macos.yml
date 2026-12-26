@@ -27,6 +27,7 @@ jobs:
       - run: mkdir -p /tmp/out; vmm/ci/swift-macos/checks/compare.sh > /tmp/out/compare.txt 2>&1 || true
       - run: mkdir -p /tmp/out; vmm/ci/swift-macos/try.sh /tmp/out 2>&1 | tee /tmp/out/log.txt
       - run: vmm/ci/swift-macos/checks/pinned.sh /tmp/swift-macos 2>&1 | tee /tmp/out/pinned.txt
+        shell: bash
       - uses: actions/upload-artifact@v4
         with:
           name: swift-programs-from-linux

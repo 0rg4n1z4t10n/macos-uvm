@@ -55,6 +55,8 @@ for n in 0.1 0.2 0.3 0.4; do flags+=(-enable-experimental-feature "AvailabilityM
 sed -i "/^@_objcRuntimeName(/d" foundation/Sources/FoundationEssentials/*/*.swift
 # This version's ISO 8601 calendar is in the half that needs ICU, and without it a property list with a date ends the program. The Gregorian one gives the same days since 1582.
 sed -i 's/Calendar(identifier: .iso8601)/Calendar(identifier: .gregorian)/' foundation/Sources/FoundationEssentials/PropertyList/*.swift
+# Apple's gives no URL for an empty text.
+sed -i 's/guard let parseInfo = Parser.parse(urlString: string,/guard !string.isEmpty, let parseInfo = Parser.parse(urlString: string,/' foundation/Sources/FoundationEssentials/URL/URL.swift
 module FoundationEssentials -package-name foundation "${flags[@]}" -disable-availability-checking \
   -- foundation/Sources/FoundationEssentials
 module Foundation -- "$here/foundation"
