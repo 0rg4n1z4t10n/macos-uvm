@@ -1,4 +1,4 @@
-From 4b2f49e9e4ff96bc105314a208a441c4b4d21c17 Mon Sep 17 00:00:00 2001
+From 39d703ad4216950383819634aacfa67bf548c76d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:01:23 +0000
 Subject: [PATCH 1/2] What each version of macOS starts with comes from one
@@ -8,6 +8,7 @@ Subject: [PATCH 1/2] What each version of macOS starts with comes from one
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  .github/workflows/linux-checks.yml |   1 +
+ Sources/uvm/RecoveryBase.swift     |   2 +-
  packaging/check.py                 |   2 +-
  scripts/package.sh                 |   3 +-
  vmm/bench/test_bench.py            |  15 ++-
@@ -22,7 +23,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  vmm/toggles/toggles.h              | 104 +++++++++++++++++++++
  vmm/toggles/toggles.tsv            |  41 ++++++++
  vmm/tools/uvm-start.c              | 144 ++++++++++++++---------------
- 15 files changed, 366 insertions(+), 138 deletions(-)
+ 16 files changed, 367 insertions(+), 139 deletions(-)
  create mode 100755 vmm/toggles/test_start.sh
  create mode 100644 vmm/toggles/toggles.awk
  create mode 100644 vmm/toggles/toggles.h
@@ -40,6 +41,19 @@ index 4955f83a..bc992c98 100644
            code=0
            for pid in "${pids[@]}"; do wait "$pid" || code=1; done
            cat "$RUNNER_TEMP"/[0-9]
+diff --git a/Sources/uvm/RecoveryBase.swift b/Sources/uvm/RecoveryBase.swift
+index 874f34b6..0b26ac8f 100644
+--- a/Sources/uvm/RecoveryBase.swift
++++ b/Sources/uvm/RecoveryBase.swift
+@@ -116,7 +116,7 @@ enum RecoveryBase {
+         let fm = FileManager.default
+         let fromRecovery = ["volumes.py", "com.github.uvm.agent.plist", "com.github.uvm.net.plist", "com.github.uvm.dns.plist",
+                             "datavolume.sh", "rc.cdrom.sh"].map { "recovery/" + $0 }
+-        for top in ["ci/mkbase.sh", "ci/get-basesystem.sh"] + fromRecovery + ["hostbase", "guest"] {
++        for top in ["ci/mkbase.sh", "ci/get-basesystem.sh"] + fromRecovery + ["hostbase", "guest", "toggles"] {
+             let url = tree.appendingPathComponent(top)
+             var isDir: ObjCBool = false
+             guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
 diff --git a/packaging/check.py b/packaging/check.py
 index 7389cef4..92a14d99 100755
 --- a/packaging/check.py
@@ -537,7 +551,7 @@ index 00000000..0f5d1933
 +}
 diff --git a/vmm/toggles/toggles.tsv b/vmm/toggles/toggles.tsv
 new file mode 100644
-index 00000000..631372ea
+index 00000000..ebdec619
 --- /dev/null
 +++ b/vmm/toggles/toggles.tsv
 @@ -0,0 +1,41 @@
@@ -569,7 +583,7 @@ index 00000000..631372ea
 +logs	speed	start	BOOT_ARGS	lq_nslots=2	-	12.0.1-26.7.5	-	46
 +clock	speed	start	UVM_VMM_CLOCK_LATER	1	-	10.8.5-26.7.5	-	46
 +kld	speed	start	UVM_VMM_KEEP_KLD	1	-	10.8.5-26.7.5	-	46
-+panic	speed	start	UVM_VMM_FRESH_PANIC	1	-	15.4-15.8.5	-	46
++panic	speed	start	UVM_VMM_FRESH_PANIC	1	-	15.4-15.8.5	12.4-15.3.2,26.0-26.7.5	46
 +nest	speed	start	UVM_VMM_WHOLE_NEST	1	-	12.0.1-26.7.5	-	46
 +fast-ipi	speed	start	UVM_VMM_FAST_IPI	1	-	10.8.5-26.7.5	-	42
 +keepsyms	speed	start	UVM_VMM_LINKEDIT	0	-	11.0.1-26.7.5	-	42

@@ -1,4 +1,4 @@
-From 06629b013424dc812f9b285d66bd11eb5fc26606 Mon Sep 17 00:00:00 2001
+From 884184eeb61afe67a3c97a301decd4ad5b4c7a43 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 05:00:06 +0000
 Subject: [PATCH 2/2] UVM_VMM_FRESH_PANIC works from macOS 12.4 to 26: the

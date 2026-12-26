@@ -70,7 +70,7 @@ the kernel as it is in the file. Apple's code doesn't run there. What ran on Git
 | Two log buffers a processor (46) | no | no | no | no | no | no | no | no | no | **yes** | **yes** | **yes** | **yes** | **yes** |
 | No wait for the clock's driver (46) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
 | The start's own code stays in memory (46) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
-| No zeroing of the memory for a panic (46) | no | no | no | no | no | no | no | no | no | no | no | no | **yes** from 15.4 | no |
+| No zeroing of the memory for a panic (46) | no | no | no | no | no | no | no | no | no | fits from 12.4 | fits | fits | **yes** | fits |
 | No page tables for an unused region (46) | no | no | no | no | no | no | no | no | no | **yes** | **yes** | **yes** | **yes** | **yes** |
 | Quicker calls between processors (42) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
 | Symbol table left out (42) | no | no | no | no | no | no | no | no | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
@@ -106,6 +106,7 @@ the kernel as it is in the file. Apple's code doesn't run there. What ran on Git
 - **The rest of the page records 5 s on, by a thread that gives way:** The same.
 - **Reads of 256 KB at a page fault:** The variable came with 10.10.
 - **Two log buffers a processor:** The argument isn't known before.
+- **No zeroing of the memory for a panic:** Memory for the state of all threads after a panic; 12.3 and older ask for it in another way.
 - **Symbol table left out:** 10.15 and older are one file and not a collection; there `keepsyms=1` keeps the table where it is.
 - **Symbol table kept, not given back:** In place of the row above.
 - **Shorter driver list:** On 10.14.6 the list is whole on Linux, but the kernel stops at once with it on a Mac; cause unknown. 10.8 to 10.13 and 10.15 were never tried.
@@ -116,7 +117,8 @@ the kernel as it is in the file. Apple's code doesn't run there. What ran on Git
 
 ## What this showed
 
-- **`UVM_VMM_FRESH_PANIC` does nothing on nearly all versions.** It looks for one number (`0x8080`) that only a few kernels have in that place. It is harmless there, as it leaves the kernel alone.
+- **`UVM_VMM_FRESH_PANIC` did nothing on nearly all versions.** It looked for one number that only 15.4 to 15.8 have in that place. Apple's public source showed the two others, for 12.4 to 15.3 and for 26. With them it finds its place in every
+  version from 12.4 on; it is on by itself only from 15.4 to 15.8, until a Mac has started the others with it.
 - **10.8 to 10.15 can take more than uvm gives them.** `uvm-start` leaves every kernel change but two off there. `direct-boot.sh` means to do the same, but macOS's own bash (3.2) ignores `printf -v NAME ''`, so
   its defaults stayed on, and all eight releases passed three starts out of three with them.
 - **A new macOS starts with the safe set.** The list ends at the newest version that was looked at. A later update of the same release gets what the newest one has; for a new release only the lines `boot` and `works` count, until `toggles.sh` has read its kernel.

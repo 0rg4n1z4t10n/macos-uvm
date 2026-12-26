@@ -26,7 +26,7 @@ nbuf	speed	start	BOOT_ARGS	nbuf=1024	-	11.0.1-26.7.5	10.8.5-10.15.7	46
 logs	speed	start	BOOT_ARGS	lq_nslots=2	-	12.0.1-26.7.5	-	46
 clock	speed	start	UVM_VMM_CLOCK_LATER	1	-	10.8.5-26.7.5	-	46
 kld	speed	start	UVM_VMM_KEEP_KLD	1	-	10.8.5-26.7.5	-	46
-panic	speed	start	UVM_VMM_FRESH_PANIC	1	-	15.4-15.8.5	-	46
+panic	speed	start	UVM_VMM_FRESH_PANIC	1	-	15.4-15.8.5	12.4-15.3.2,26.0-26.7.5	46
 nest	speed	start	UVM_VMM_WHOLE_NEST	1	-	12.0.1-26.7.5	-	46
 fast-ipi	speed	start	UVM_VMM_FAST_IPI	1	-	10.8.5-26.7.5	-	42
 keepsyms	speed	start	UVM_VMM_LINKEDIT	0	-	11.0.1-26.7.5	-	42

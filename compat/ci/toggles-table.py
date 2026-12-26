@@ -82,8 +82,9 @@ def spans(test):
 
 
 def on(t):
+    """A start with it on a Mac proves a change for the whole release, or for the versions that "proves" names."""
     proven = {major(r["version"]) for r in builds if started(t, r)}
-    return lambda r: bool(fits(t, r)) and (major(r["version"]) in proven or within(r["version"], t.get("also", "0"))) and not ("fails" in t and within(r["version"], t["fails"]))
+    return lambda r: bool(fits(t, r)) and within(r["version"], t.get("proves", "10-99")) and (major(r["version"]) in proven or within(r["version"], t.get("also", "0"))) and not ("fails" in t and within(r["version"], t["fails"]))
 
 
 def table(rows):

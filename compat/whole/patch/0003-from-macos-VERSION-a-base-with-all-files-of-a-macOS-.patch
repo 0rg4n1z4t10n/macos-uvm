@@ -1,4 +1,4 @@
-From 9d23938a4202cb77ca5151668eff27d27d4c94ae Mon Sep 17 00:00:00 2001
+From 48a8b2b2cee7dc886416875a01b7ecd699e7b395 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 05:26:32 +0000
 Subject: [PATCH 3/4] from: macos:VERSION: a base with all files of a macOS out
@@ -14,12 +14,12 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  Sources/uvm/DirectBootSession.swift      |  2 +-
  Sources/uvm/HostBase.swift               | 47 +++++++++++++++++++++---
  Sources/uvm/ImageCommands.swift          |  6 +--
- Sources/uvm/RecoveryBase.swift           |  3 +-
+ Sources/uvm/RecoveryBase.swift           |  1 +
  Sources/uvm/RecoveryBuilder.swift        |  3 ++
  Tests/UVMCoreTests/DirectBootTests.swift | 14 +++++++
  vmm/hostbase/hostbase.sh                 | 10 +++--
  vmm/hostbase/test_recipe.sh              |  2 +-
- 13 files changed, 104 insertions(+), 33 deletions(-)
+ 13 files changed, 103 insertions(+), 32 deletions(-)
 
 diff --git a/Sources/UVMCore/Manifest.swift b/Sources/UVMCore/Manifest.swift
 index 0104f897..ba9d42b9 100644
@@ -321,18 +321,9 @@ index fd7d4ec7..4bd06bad 100644
          }
          if ownBase {
 diff --git a/Sources/uvm/RecoveryBase.swift b/Sources/uvm/RecoveryBase.swift
-index 874f34b6..367faaca 100644
+index 0b26ac8f..367faaca 100644
 --- a/Sources/uvm/RecoveryBase.swift
 +++ b/Sources/uvm/RecoveryBase.swift
-@@ -116,7 +116,7 @@ enum RecoveryBase {
-         let fm = FileManager.default
-         let fromRecovery = ["volumes.py", "com.github.uvm.agent.plist", "com.github.uvm.net.plist", "com.github.uvm.dns.plist",
-                             "datavolume.sh", "rc.cdrom.sh"].map { "recovery/" + $0 }
--        for top in ["ci/mkbase.sh", "ci/get-basesystem.sh"] + fromRecovery + ["hostbase", "guest"] {
-+        for top in ["ci/mkbase.sh", "ci/get-basesystem.sh"] + fromRecovery + ["hostbase", "guest", "toggles"] {
-             let url = tree.appendingPathComponent(top)
-             var isDir: ObjCBool = false
-             guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
 @@ -271,6 +271,7 @@ enum RecoveryBase {
          switch want.kind {
          case BaseImage.appleRecovery: (made, dir) = try await prepare(store: store, want: want, version: want.osVersion, log: log)
