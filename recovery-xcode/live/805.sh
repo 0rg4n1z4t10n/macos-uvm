@@ -1,8 +1,3 @@
-# The smaller library cache, its files root's in the VM this time: a start, and the app built for iPhone.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down > /dev/null 2>&1; "$T/usedlibs.sh" static "$OUT/static" > slim.txt 2>&1 || { tail slim.txt; exit 1; }; tail -4 slim.txt | cut -c1-200
-CACHE_DIR=$(find "$OUT/static" -type d -name dyld | head -1) DEMAND=1 "$T/mkmap.sh" slim cache jobs files 2>&1 | tail -1 | cut -c1-300
-export BOOT=slim MEM=6G; cp -c fresh.dmg work.dmg
-simvm || { savelogs 805; tail -c 1500 log/805-serial.log; exit 1; }
-g -t 900 "/usr/local/uvm/app.sh device"; savelogs 805
-g "grep -ah 'not in dyld cache' /var/log/system.log /uvm/work/*.log | grep -oE '/[^ ]*\.(framework|dylib)[^ ]*' | sort | uniq -c | sort -rn | head -12"
+#now
+# On the Mac itself: does altool start, and where are the files that it and xctrace miss in the VM?
+x=$(readlink -f /Applications/Xcode.app); xcrun altool --version 2>&1 | tail -3; find "$x/Contents" -name Defaults.properties 2> /dev/null | head; find "$x/Contents" /Library/Developer /usr/bin -name "devicectl" 2> /dev/null; find "$x/Contents" -maxdepth 6 -name "XCTraceCore.framework" 2> /dev/null; du -sh "$x"/Contents/Applications/*
