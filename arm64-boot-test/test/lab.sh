@@ -52,7 +52,10 @@ check "Apple's download server answers" test "$(on "curl -s -m 20 -o /dev/null -
 inside=$(on vm); check "the hypervisor answers inside as outside: $outside, $inside" test "$inside" = "$outside"
 on 'draw metal' > "$out/draw.txt" 2>&1; echo "graphics card: $(grep -c ': right' "$out/draw.txt") right, $(grep -c ': WRONG' "$out/draw.txt") wrong"; tail -3 "$out/draw.txt"
 for _ in 1 2 3; do on 'vm stay' > /dev/null 2>&1 & sleep 0.7; done; sleep 1
-check "a third VM is ended" test "$(pgrep -f 'vm stay' -u "$USER" | xargs -n1 ps -o comm= -p | grep -c '/vm$')" = 2
+check "a third VM is ended" test "$(pgrep -x vm | wc -l | tr -d ' ')" = 2
+printf '#include <errno.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <sys/sysctl.h>\nstatic char b[1 << 22];\nint main(int n, char **v) { int m[4] = {CTL_KERN, KERN_PROCARGS2, atoi(v[1])}, a[4] = {CTL_KERN, KERN_PROC, KERN_PROC_ALL, 0}; size_t l = sizeof b; int bad = sysctl(m, 3, b, &l, 0, 0); printf("arguments: %%d, %%s, %%zu bytes, %%s\\n", bad, bad ? strerror(errno) : "", l, bad ? "" : memmem(b, l, v[2], strlen(v[2])) ? "with the word" : "without the word"); l = sizeof b; bad = sysctl(a, 4, b, &l, 0, 0); printf("programs: %%d, %%s, %%zu bytes\\n", bad, bad ? strerror(errno) : "", l); }\n' > "$t/args.c"
+clang -w -o "$t/lab/bin/args" "$t/args.c"; "$t/app/test_lab" lab-canary parsley < <(sleep 30) & other=$!; sleep 0.3
+echo "from outside:"; "$t/lab/bin/args" $other parsley; echo "from inside:"; on "args $other parsley"; on 'args $$ sh'
 hidden 900; check "a hidden program runs" runs 900
 on 'dd if=/dev/zero of=big bs=1m count=400' > /dev/null 2>&1; sleep 7
 check "a full folder ends everything" gone 900; check "and says why" grep -q 'over: its folder is full' "$out/open.txt"

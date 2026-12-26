@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mount.h>
+#include <sys/param.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/sysctl.h>
@@ -37,7 +38,7 @@ static const char rules[] =
     " (subpath \"/System/Library\") (subpath \"/System/iOSSupport\") (subpath \"/System/Cryptexes\") (subpath (param \"APP\")) (subpath (param \"FOLDER\")))"
     "(allow file-read* (literal \"/\") (subpath \"/usr/bin\") (subpath \"/bin\") (subpath \"/usr/sbin\") (subpath \"/sbin\") (subpath \"/usr/libexec\") (subpath \"/usr/lib\") (subpath \"/usr/share\")"
     " (subpath \"/System/Library\") (subpath \"/System/Applications\") (subpath \"/System/iOSSupport\") (subpath \"/System/Cryptexes\") (subpath \"/System/DriverKit\")"
-    " (subpath \"/System/Volumes/Preboot/Cryptexes\") (subpath \"/Library/Apple\") (subpath \"/private/var/db/dyld\") (subpath \"/private/var/db/timezone\") (subpath \"/private/etc/ssl\")"
+    " (subpath \"/System/Volumes/Preboot/Cryptexes\") (subpath \"/Library/Apple\") (subpath \"/private/var/db/dyld\") (subpath \"/private/var/db/timezone\") (subpath \"/private/etc/ssl\") (subpath \"/private/var/select\") (literal \"/private/etc/passwd\") (literal \"/private/etc/group\")"
     " (literal \"/private/etc/localtime\") (literal \"/private/etc/protocols\") (literal \"/private/etc/services\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/random\")"
     " (literal \"/dev/urandom\") (literal \"/dev/autofs_nowait\") (subpath \"/dev/fd\") (subpath (param \"APP\")) (subpath (param \"OURS\")) (subpath (param \"FOLDER\")))"
     "(allow file-read-metadata (literal \"/System\") (literal \"/System/Volumes\") (literal \"/usr\") (literal \"/private\") (literal \"/private/etc\") (literal \"/private/var\") (literal \"/private/var/db\")"
@@ -45,8 +46,11 @@ static const char rules[] =
     "(allow file-write* (subpath (param \"FOLDER\")) (literal \"/dev/null\") (literal \"/dev/zero\"))"
     "(deny file-write* (literal (param \"FOLDER\")))(deny file-write-setugid)(deny file-link (require-not (subpath (param \"FOLDER\"))))"
     "(allow file-ioctl (literal \"/dev/null\"))"
-    "(allow sysctl-read)(deny sysctl-read (sysctl-name \"kern.hostname\") (sysctl-name \"kern.hostuuid\") (sysctl-name \"kern.bootsessionuuid\") (sysctl-name-prefix \"net.\") (sysctl-name-prefix \"hw.serial\")"
-    " (sysctl-name-prefix \"kern.proc\") (sysctl-name-prefix \"machdep.wake\"))"
+    "(allow sysctl-read (sysctl-name-prefix \"hw.\") (sysctl-name-prefix \"machdep.cpu\") (sysctl-name-prefix \"machdep.ptrauth\") (sysctl-name-prefix \"vm.\") (sysctl-name-prefix \"security.mac.\") (sysctl-name-prefix \"user.\")"
+    " (sysctl-name-prefix \"sysctl.\") (sysctl-name-prefix \"kern.os\") (sysctl-name-prefix \"kern.max\") (sysctl-name-prefix \"kern.hv\") (sysctl-name-prefix \"kern.ipc.\") (sysctl-name-prefix \"kern.posix\")"
+    " (sysctl-name \"kern.version\") (sysctl-name \"kern.boottime\") (sysctl-name \"kern.argmax\") (sysctl-name \"kern.ngroups\") (sysctl-name \"kern.saved_ids\") (sysctl-name \"kern.job_control\") (sysctl-name \"kern.safeboot\")"
+    " (sysctl-name \"kern.secure_kernel\") (sysctl-name \"kern.iossupportversion\") (sysctl-name \"kern.usrstack64\") (sysctl-name \"kern.clockrate\") (sysctl-name \"kern.tcsm_available\") (sysctl-name \"kern.tcsm_enable\")"
+    " (sysctl-name \"kern.memorystatus_level\") (sysctl-name \"kern.wq_limit_cooperative_threads\") (sysctl-name \"kern.grade_cputype\") (sysctl-name \"kern.willshutdown\") (sysctl-name \"kern.waketime\"))"
     /* gethostuuid */
     "(deny syscall-unix (syscall-number 142))"
     "(allow ipc-posix-shm-read* (ipc-posix-name \"apple.shm.notification_center\") (ipc-posix-name-prefix \"apple.cfprefs.\"))(allow ipc-posix-shm* ipc-posix-sem (ipc-posix-name-prefix \"uvm\"))"
@@ -64,7 +68,8 @@ static const char rules[] =
 static const char for_windows[] =
     "(allow mach-lookup (global-name \"com.apple.windowserver.active\") (global-name \"com.apple.CoreServices.coreservicesd\")"
     " (global-name \"com.apple.coreservices.launchservicesd\") (global-name \"com.apple.dock.server\") (global-name \"com.apple.fonts\") (global-name \"com.apple.FontObjectsServer\")"
-    " (global-name \"com.apple.distributed_notifications@Uv3\") (global-name \"com.apple.tsm.uiserver\") (global-name \"com.apple.window_proxies\") (global-name \"com.apple.iconservices\"))";
+    " (global-name \"com.apple.distributed_notifications@Uv3\") (global-name \"com.apple.tsm.uiserver\") (global-name \"com.apple.window_proxies\") (global-name \"com.apple.iconservices\")"
+    " (global-name \"com.apple.CARenderServer\") (xpc-service-name \"com.apple.hiservices-xpcservice\"))";
 
 static const char *const hosts[] = {"updates.cdn-apple.com", "swcdn.apple.com", "swscan.apple.com", "gdmf.apple.com", "wkms-public.apple.com"};
 #define COUNT(a) ((int)(sizeof(a) / sizeof *(a)))
@@ -488,7 +493,11 @@ static int names_this_mac(void) {
         }
         if (!strspn(bare, "0") || strspn(bare, "0") < k) {
             bool seen = strstr(text, value) || (strcmp(line, "name-of-the-mac") && strstr(text, bare)) || (strlen(turned) > 5 && strstr(text, turned));
-            if (seen) bad++, printf("WRONG: a %s of this Mac can be read\n", line);
+            if (!seen) continue;
+            const char *at = strstr(text, value) ?: strstr(text, bare) ?: strstr(text, turned), *from = at;
+            while (from > text && from[-1] != '\n') from--;
+            while (from < at && strchr(" |+-o\"", *from)) from++;
+            bad++, printf("WRONG: a %s of this Mac can be read, in \"%.*s\"\n", line, (int)MIN(strcspn(from, "=:<\n"), MIN((size_t)(at - from), 60)), from);
         }
     }
     if (f) pclose(f);
@@ -582,7 +591,7 @@ int lab_limits(const lab *l) {
     bool told = secretive && words_of(secretive, word) >= 2;
     if (!told) bad++, printf("WRONG: the program with a secret in its arguments and surroundings can't be read from outside, so the test says nothing\n");
     CASE(false, "what other programs were started with can't be read",
-         "perl -e '$m = pack(\"i3\", 1, 49, %d); $l = pack(\"Q\", 65536); $b = \"\\0\" x 65536; exit 1 if syscall(202, $m, 3, $b, $l, 0, 0) < 0; print $b' || ps -Aeww -o command | grep -q 'cana''%s'", secretive, word + 4);
+         "perl -e '$m = pack(\"i3\", 1, 49, %d); $l = pack(\"Q\", 65536); $b = \"\\0\" x 65536; exit 1 if syscall(202, $m, 3, $b, $l, 0, 0) < 0; $b =~ s/\\0+/ /g; print $b' || ps -Aeww -o command | grep -q 'cana''%s'", secretive, word + 4);
     CASE(false, "nor which programs run", "perl -e '$m = pack(\"i4\", 1, 14, 0, 0); $l = pack(\"Q\", 1 << 22); $b = \"\\0\" x (1 << 22); exit 1 if syscall(202, $m, 4, $b, $l, 0, 0) < 0'");
     CASE(l->windows, l->windows ? "it can ask the window server, as you allowed" : "the window server can't be asked",
          "osascript -l JavaScript -e 'ObjC.import(\"CoreGraphics\"); if ($.CFArrayGetCount($.CGWindowListCopyWindowInfo(0, 0)) < 1) throw 1'");
