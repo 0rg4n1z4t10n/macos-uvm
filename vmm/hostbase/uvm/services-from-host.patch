@@ -86,6 +86,31 @@ index 7fd76634..cab9f460 100644
      func testBaseIsPushedAsARecipeOnly() throws {
          let base = BaseImage(kind: BaseImage.hostFiles, sha256: String(repeating: "a", count: 64), size: 1, osBuild: "24H241", recipe: "r",
                               layout: BaseImage.hfsKCBoot, selection: "full", kernel: "k")
+diff --git a/docs/releases/services-from-host-draft.md b/docs/releases/services-from-host-draft.md
+new file mode 100644
+index 00000000..c024481b
+--- /dev/null
++++ b/docs/releases/services-from-host-draft.md
+@@ -0,0 +1,19 @@
++# `services:` with `from: host`: draft notes
++
++An image built on the Mac's own macOS can now name Apple's services, as images from recovery can:
++
++```yaml
++from: host
++services: [code-signing]
++```
++
++- Each Mac makes the layer with their job files from its own macOS. It isn't pushed.
++- Apple's launchd can take over in a VM with a whole macOS's files, which stopped such a VM before. `kill -USR1 1` in the VM
++  starts it, and the services with it.
++- **Wait from outside the VM.** Only commands that start after launchd took over reach the services. Ask with a new
++  `uvm exec` each time, until `launchctl print system/com.apple.trustd` (or the service you need) succeeds. A shell from
++  before gets no answer, and `codesign -v` in it says "not trusted".
++- Checked on a Mac with macOS 15.8.3, two starts each: `code-signing` (`codesign -v` accepts Apple's `ls` and refuses a
++  changed copy), `runner` (its three services answer and `security` finds the system keychain) and `disk-images`
++  (`hdiutil` makes and attaches an image). The services were there 6.3 to 10.5 s after the signal.
++- A base made by an older uvm is made again at the next build, in about a minute.
 diff --git a/vmm/guest/init.c b/vmm/guest/init.c
 index 3e5bb152..e45e2e2c 100644
 --- a/vmm/guest/init.c
