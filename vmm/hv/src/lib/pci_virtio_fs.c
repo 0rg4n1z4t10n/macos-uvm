@@ -32,7 +32,7 @@
 #define VTFS_WORKERS 4
 #define VTFS_CACHE_MS 100
 /* What macOS makes of less than a second is none. */
-#define VTFS_HOLD_MS 1000
+#define VTFS_HOLD_MS 0
 
 struct vtfs_config {
 	char tag[36];

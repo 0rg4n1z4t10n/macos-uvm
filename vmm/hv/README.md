@@ -55,7 +55,7 @@ slow to start (recovery has both the command and the driver).
 | `ro` | every change fails with `EROFS`, decided on the host |
 | `uid=N`, `gid=N` | who owns the files in the guest; 0 and 0 without them |
 | `cache=MS` | how long the guest may go without asking again whether a file changed; 100 without it |
-| `hold=MS` | the same for the size and times of a file in a macOS guest, in whole seconds; 1000 without it |
+| `hold=MS` | the same for the size and times of a file in a macOS guest, in whole seconds; 0 without it, until a Mac has run it |
 
 - **Nothing outside the folder can be reached.** The guest is not trusted: paths are opened below the folder without following
   a symbolic link in any part, so a link out of the folder leads to the guest's own files. Devices can't be made there.
@@ -68,7 +68,7 @@ slow to start (recovery has both the command and the driver).
   that starts through the agent sees everything the host changed before it; it waits for that, some hundredths of a second as a
   rule, and 10 s at most: on GitHub's slow Macs 4 ms go into each changed file that the guest knew, 12 s into 3,000. Without our
   agent in the guest, only new files show.
-- macOS asks for a file's size and times some 35 times while it copies it. So it may keep them for a second (`hold=`), except for a
+- macOS asks for a file's size and times some 35 times while it copies it. With `hold=1000` it may keep them for a second, except for a
   file with several names or one that it has come to by a second way. If the host changes a file that the guest asked about within
   that second, the next command waits until it is over, and a program that already runs sees the change up to a second later.
 - A program in a macOS guest that opens a file at the very moment the host replaces it gets the old one. If the host keeps
