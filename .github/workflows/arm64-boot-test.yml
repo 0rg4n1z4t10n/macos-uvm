@@ -100,6 +100,7 @@ jobs:
           ./macOS Boot Test.app/Contents/Helpers/gvproxy
           ./macOS Boot Test.app/Contents/Helpers/hello
           ./macOS Boot Test.app/Contents/Helpers/hostfs
+          ./macOS Boot Test.app/Contents/Helpers/ios-hello
           ./macOS Boot Test.app/Contents/Helpers/uvm-any
           ./macOS Boot Test.app/Contents/Helpers/uvm-base-key
           ./macOS Boot Test.app/Contents/Helpers/uvm-boot-test
