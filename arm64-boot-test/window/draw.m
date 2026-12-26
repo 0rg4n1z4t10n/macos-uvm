@@ -365,6 +365,14 @@ static void app_menu(mach_port_t app) {
     NSData *d = [NSData dataWithBytes:m.got.data.address length:m.got.data.size];
     NSError *e = nil;
     id list = [NSPropertyListSerialization propertyListWithData:d options:0 format:NULL error:&e];
+    const uint8_t *raw = d.bytes;
+    size_t end = d.length;
+    while (end && !raw[end - 1]) end--;
+    for (size_t i = 0; !list && i < end && i < 6000; i += 32) {
+        for (size_t k = i; k < i + 32; k++) printf("%02x%s", k < d.length ? raw[k] : 0, k % 4 == 3 ? " " : "");
+        for (size_t k = i; k < i + 32 && k < d.length; k++) putchar(raw[k] >= 32 && raw[k] < 127 ? raw[k] : '.');
+        puts("");
+    }
     printf("%u bytes, rest %x %x %x %x\n%s\n", m.got.data.size, m.got.rest[0], m.got.rest[1], m.got.rest[2], m.got.rest[3], [[list ?: e ?: d description] UTF8String]);
 }
 

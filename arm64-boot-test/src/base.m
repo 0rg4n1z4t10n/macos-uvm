@@ -29,9 +29,10 @@ int run_tool(NSArray<NSString *> *args, NSString **output) {
 }
 
 /* Firmware and drivers for real Macs, and libraries for drivers outside the kernel. */
+/* BaseSystem is how macOS's programs tell that they run in recovery, where they turn off what needs a Dock, such as the button that minimizes a window. */
 static NSArray<NSString *> *not_needed(NSString *root) {
     NSMutableArray *out = [@[@"/System/DriverKit", @"/System/Library/Isp", @"/usr/standalone", @"/usr/share/firmware", @"/System/Library/DriverExtensions",
-                             @"/Install macOS 27 Golden Gate.app", @"/System/Installation", @"/.fseventsd"] mutableCopy];
+                             @"/System/Library/BaseSystem", @"/Install macOS 27 Golden Gate.app", @"/System/Installation", @"/.fseventsd"] mutableCopy];
     for (NSString *n in [NSFileManager.defaultManager contentsOfDirectoryAtPath:[root stringByAppendingString:@"/System/Library/Extensions"] error:nil])
         if ([n hasPrefix:@"AGX"] || [n hasPrefix:@"AppleMobileDisp"] || [n hasPrefix:@"BCMWLAN"])
             [out addObject:[@"/System/Library/Extensions/" stringByAppendingString:n]];
@@ -221,7 +222,7 @@ int trust_folder(NSString *at, NSString *disk) {
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     /* A higher number whenever this file writes something else to the disk. */
-    NSMutableString *recipe = [[@"15 " stringByAppendingString:kept_jobs] mutableCopy];
+    NSMutableString *recipe = [[@"16 " stringByAppendingString:kept_jobs] mutableCopy];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-remote", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;
