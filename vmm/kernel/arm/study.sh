@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run by .github/workflows/arm-kernel.yml. short-list.patch belongs on arm64-boot-test/ of the commit below.
+# Run by .github/workflows/arm-kernel.yml when this file changes. short-list.patch belongs on arm64-boot-test/ of the commit below.
 set -euo pipefail
 cd "$(dirname "$0")"
 base=1e84adb5e7f81bd05a73f8948988774ba4fa8dc7

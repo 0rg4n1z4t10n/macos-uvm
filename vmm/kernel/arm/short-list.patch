@@ -1,4 +1,4 @@
-From 79f8d12ef9c7073554bdc27b6cb05612abee296c Mon Sep 17 00:00:00 2001
+From 7957d5f582e5588eb1c994fda80b04a0ff3ba7cb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 22:34:36 +0000
 Subject: [PATCH] A shorter list of the kernel's drivers, once per kernel and
@@ -12,11 +12,11 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  arm64-boot-test/rig/measure-list.sh |  40 +++++
  arm64-boot-test/src/image.m         |  36 ++++-
  arm64-boot-test/src/list-code.sh    |   5 +
- arm64-boot-test/src/shorten.c       | 141 +++++++++++++++++
+ arm64-boot-test/src/shorten.c       | 141 ++++++++++++++++
  arm64-boot-test/src/shorten.h       |  14 ++
  arm64-boot-test/src/start.m         |   4 +-
- arm64-boot-test/test/test_shorten.c | 237 ++++++++++++++++++++++++++++
- 8 files changed, 475 insertions(+), 6 deletions(-)
+ arm64-boot-test/test/test_shorten.c | 239 ++++++++++++++++++++++++++++
+ 8 files changed, 477 insertions(+), 6 deletions(-)
  create mode 100755 arm64-boot-test/rig/measure-list.sh
  create mode 100755 arm64-boot-test/src/list-code.sh
  create mode 100644 arm64-boot-test/src/shorten.c
@@ -390,10 +390,10 @@ index c0a1aa27..2d8aaabb 100644
      if (limit > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, limit * (int64_t)NSEC_PER_SEC), dispatch_get_global_queue(0, 0), ^{ vm_stop(VM_FORCED_OFF, "its time is up"); });
 diff --git a/arm64-boot-test/test/test_shorten.c b/arm64-boot-test/test/test_shorten.c
 new file mode 100644
-index 00000000..6b687ff8
+index 00000000..3f858352
 --- /dev/null
 +++ b/arm64-boot-test/test/test_shorten.c
-@@ -0,0 +1,237 @@
+@@ -0,0 +1,239 @@
 +/* The shared, shorter list of drivers: VMs with different settings, one after the other and at the same time, get the same memory as without the file, and none can change it.
 + * With a KERNEL and a TREE, unpacked parts of a restore image, the same with those: test_shorten KERNEL TREE [LIST SHORT, files for Apple's list and ours] */
 +#include "../src/loader.h"
@@ -585,8 +585,10 @@ index 00000000..6b687ff8
 +        if (k[at] != copy[at]) first = first ?: at, last = at;
 +    struct stat st;
 +    assert(!stat(list_path, &st) && (st.st_mode & 0777) == 0444);
-+    list_room = (uint64_t)st.st_size - 0x4000, list_at = first & ~0x3fffull;
-+    while (strncmp((char *)copy + list_at, "<dict", 5)) list_at -= 0x4000;
++    list_room = (uint64_t)st.st_size - 0x4000;
++    fd = open(list_path, O_RDONLY);
++    assert(pread(fd, &list_at, 8, (off_t)list_room + 96) == 8 && list_at <= first);
++    close(fd);
 +    assert(last < list_at + list_room && strlen((char *)k + list_at) == size.bytes && strlen((char *)copy + list_at) == size.was);
 +    for (int i = 3; i < argc && i < 5; i++) {
 +        FILE *f = fopen(argv[i], "wb");
