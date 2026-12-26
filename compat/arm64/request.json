@@ -1,1 +1,1 @@
-{"command": "python3 -u compat/arm64/dtk.py compat/arm64/images.json out", "for": "macOS 11: the kernel of the Developer Transition Kit beside the M1 and a virtual Mac"}
+{"command": "python3 -u compat/arm64/others.py compat/arm64/images.json \"$RUNNER_TEMP\" out '{\"root\": 11241220, \"halt\": 7353028, \"load\": 22313296, \"save\": 22314224, \"sleep\": 13121704}'", "for": "which functions of 12.0.1 two public projects change, next to ours"}
