@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""drivers.py KERNEL LIST: writes the kernel collection's list of drivers to LIST and says which drivers fill it, by names and sizes only."""
+"""drivers.py KERNEL|- LIST: writes the kernel collection's list of drivers to LIST (with -, it is there already) and says which drivers fill it, by names and sizes only."""
 import collections
 import re
 import sys
@@ -39,14 +39,17 @@ def text_of(text, item):
 
 
 def main():
-    k = open(sys.argv[1], "rb").read()
-    info = [s for s in segments(k, 0) if s[0] == "__PRELINK_INFO"][0]
-    text = k[info[3]:info[3] + info[4]].rstrip(b"\0")
-    open(sys.argv[2], "wb").write(text)
+    if sys.argv[1] == "-":
+        text = open(sys.argv[2], "rb").read()
+    else:
+        k = open(sys.argv[1], "rb").read()
+        info = [s for s in segments(k, 0) if s[0] == "__PRELINK_INFO"][0]
+        text = k[info[3]:info[3] + info[4]].rstrip(b"\0")
+        open(sys.argv[2], "wb").write(text)
     top, _ = dicts(text, re.search(rb"<dict[^>]*>", text).end())
     print("the list has", ", ".join("%s %d" % (n, d - b) for n, b, c, d in top))
     array = [t for t in top if t[0] == "_PrelinkInfoDictionary"][0]
-    by_driver, by_class, by_key, count, p = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter(), array[2]
+    by_driver, by_class, by_key, count, p = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter(), text.index(b"<dict", array[2])
     while text[p:p + 5] == b"<dict":
         got, end = dicts(text, text.index(b">", p) + 1)
         d = {n: (n, a, b, c) for n, a, b, c in got}
