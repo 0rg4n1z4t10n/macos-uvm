@@ -292,6 +292,8 @@ FRAMEWORK NSString *const NSFileTypeDirectory;
 @property (readonly, copy) NSDictionary<NSString *, NSString *> *environment;
 @property (readonly, copy) NSArray<NSString *> *arguments;
 @property (readonly) unsigned long long physicalMemory;
+@property (readonly) NSOperatingSystemVersion operatingSystemVersion;
+@property (readonly, copy) NSString *operatingSystemVersionString;
 @end
 @interface NSRegularExpression : NSObject
 + (NSRegularExpression *)regularExpressionWithPattern:(NSString *)p options:(NSUInteger)o error:(NSError **)e;

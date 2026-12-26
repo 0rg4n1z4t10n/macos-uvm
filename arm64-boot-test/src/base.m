@@ -152,10 +152,29 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
     [spec appendFormat:@"file\t%@\t%@/private/etc/rc.cdrom.sh\t555\n", write_file(@"rc.cdrom.sh", [@"#!/bin/sh\nexit 0\n" dataUsingEncoding:NSUTF8StringEncoding]), template];
 }
 
+/* Recovery has only the pictures of the dark look, and a program that turns to the light one, as Web Browser does over a white page, crashes. This Mac's own files fill the gap,
+ * from the first version with the same kind of buttons on; before that, the dark ones stand in for them. */
+#define LOOKS @"/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources"
+static NSString *light_look(NSString *root) {
+    NSFileManager *files = NSFileManager.defaultManager;
+    NSMutableString *s = [NSMutableString string];
+    if (NSProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26)
+        for (NSString *n in [files contentsOfDirectoryAtPath:LOOKS error:nil])
+            if ([n hasSuffix:@".car"] && ![n containsString:@"Contrast"] && ![n containsString:@"Accessibility"] && ![files fileExistsAtPath:[NSString stringWithFormat:@"%@%@/%@", root, LOOKS, n]])
+                [s appendFormat:@"file\t%@/%@\t%@/%@\t644\n", LOOKS, n, LOOKS, n], printf("the light look's %s comes from this Mac\n", n.UTF8String);
+    NSDictionary *stand_in = @{@"Aqua.car": @"DarkAqua.car", @"VibrantLight.car": @"VibrantDark.car", @"FauxVibrantLight.car": @"FauxVibrantDark.car"};
+    for (NSString *n in stand_in)
+        if (![s containsString:[@"/" stringByAppendingString:n]] && [files fileExistsAtPath:[NSString stringWithFormat:@"%@%@/%@", root, LOOKS, stand_in[n]]] &&
+            ![files fileExistsAtPath:[NSString stringWithFormat:@"%@%@/%@", root, LOOKS, n]])
+            [s appendFormat:@"file\t%@%@/%@\t%@/%@\t644\n", root, LOOKS, stand_in[n], LOOKS, n], printf("the dark look stands in for %s\n", n.UTF8String);
+    return s;
+}
+
 static NSString *spec_of(NSString *root, NSString *helpers) {
     NSMutableString *s = [NSMutableString stringWithFormat:@"volume\tuvm\nowner\troot\ntree\t%@\t/\tall\n", root];
     for (NSString *p in not_needed(root))
         if ([NSFileManager.defaultManager fileExistsAtPath:[root stringByAppendingString:p]]) [s appendFormat:@"drop\t%@\n", p];
+    [s appendString:light_look(root)];
     [s appendFormat:@"file\t%@/sbin/launchd\t/sbin/launchd.apple\t755\n", root];
     [s appendFormat:@"file\t%@/uvm-init\t/sbin/launchd\t755\n", helpers];
     for (NSString *n in @[@"uvm-init", @"uvm-net"]) [s appendFormat:@"file\t%@/%@\t/usr/local/uvm/%@\t755\n", helpers, n, n];
@@ -230,8 +249,9 @@ int trust_folder(NSString *at, NSString *disk) {
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     /* A higher number whenever this file writes something else to the disk. */
-    NSMutableString *recipe = [[@"18 " stringByAppendingString:kept_jobs] mutableCopy];
+    NSMutableString *recipe = [[@"19 " stringByAppendingString:kept_jobs] mutableCopy];
     if (getenv("UVM_NOT_RECOVERY")) [recipe appendString:@" not-recovery"];
+    [recipe appendFormat:@" %@", NSProcessInfo.processInfo.operatingSystemVersionString];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-remote", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;

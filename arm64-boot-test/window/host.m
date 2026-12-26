@@ -119,6 +119,7 @@ static void take_menus(NSString *line) {
 
 @class GuestView;
 static void present(GuestView *v);
+static void wear_icon(void);
 
 @interface GuestView : NSView
 @property bool presented;
@@ -189,6 +190,7 @@ static bool black(CGRect r) {
     bool later;
     IOSurfaceRef shown[2];
     int turn;
+    bool frozen;
 }
 - (void)dealloc {
     free(own);
@@ -244,6 +246,11 @@ static bool black(CGRect r) {
         later = true;
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 200000000), dispatch_get_main_queue(), ^{ self->later = false; [self show]; });
     }
+    return [self surface:own];
+}
+
+- (IOSurfaceRef)surface:(const uint32_t *)from {
+    size_t x = across, y = tall;
     turn = !turn;
     if (!shown[turn]) {
         size_t row = IOSurfaceAlignProperty(kIOSurfaceBytesPerRow, x * 4);
@@ -252,7 +259,7 @@ static bool black(CGRect r) {
     }
     IOSurfaceRef s = shown[turn];
     if (!s || IOSurfaceLock(s, 0, NULL)) return NULL;
-    for (size_t i = 0; i < y; i++) memcpy((uint8_t *)IOSurfaceGetBaseAddress(s) + i * IOSurfaceGetBytesPerRow(s), own + i * x, x * 4);
+    for (size_t i = 0; i < y; i++) memcpy((uint8_t *)IOSurfaceGetBaseAddress(s) + i * IOSurfaceGetBytesPerRow(s), from + i * x, x * 4);
     IOSurfaceUnlock(s, 0, NULL);
     return s;
 }
@@ -260,28 +267,39 @@ static bool black(CGRect r) {
 - (BOOL)acceptsFirstResponder { return YES; }
 - (BOOL)acceptsFirstMouse:(NSEvent *)e { return YES; }
 
+- (void)put:(id)picture at:(CGRect)frame {
+    CALayer *whole = self.layer.sublayers.firstObject;
+    [CATransaction begin];
+    CATransaction.disableActions = YES;
+    whole.frame = frame;
+    whole.contents = picture;
+    [CATransaction commit];
+}
+
+/* The guest's window server draws a window black for a moment while it closes. The card draws into the same few surfaces in turn, so the last good one turns black as well:
+ * what shows until then is the window's own copy. */
+- (void)freeze {
+    if (frozen || !copied || !_pictured) return;
+    IOSurfaceRef s = [self surface:newest];
+    if (!s) return;
+    frozen = true;
+    [self put:(__bridge id)s at:CGRectMake(0, 0, across * points.width / IOSurfaceGetWidth(screen), tall * points.width / IOSurfaceGetWidth(screen))];
+}
+
 /* The layer holds the whole screen, moved so that the guest's window shows. */
 - (void)show {
     if (_cover) place_cover(_cover, self.bounds);
     if (!screen || !points.width || _asleep) return;
-    /* The guest's window server may draw a window black for a moment, such as while it closes. */
     double now = CFAbsoluteTimeGetCurrent();
-    if (!black(_guest)) {
-        bool first = !_pictured;
-        if (first) printf("a window's first picture came %.1f s after it opened\n", now - _opened);
-        _pictured = now;
-        if (first) dispatch_async(dispatch_get_main_queue(), ^{ present(self); });
-        [_cover removeFromSuperlayer];
-        _cover = nil;
-    }
-    else if (_pictured && now - _pictured < 3) return;
+    if (black(_guest)) return [self freeze];
+    if (!_pictured) printf("a window's first picture came %.1f s after it opened\n", now - _opened);
+    _pictured = now;
+    frozen = false;
+    [_cover removeFromSuperlayer];
+    _cover = nil;
     IOSurfaceRef alone = [self alone];
-    CALayer *whole = self.layer.sublayers.firstObject;
-    [CATransaction begin];
-    CATransaction.disableActions = YES;
-    whole.frame = alone ? CGRectMake(0, 0, _guest.size.width, _guest.size.height) : CGRectMake(-_guest.origin.x, CGRectGetMaxY(_guest) - points.height, points.width, points.height);
-    whole.contents = (__bridge id)(alone ?: screen);
-    [CATransaction commit];
+    [self put:(__bridge id)(alone ?: screen) at:alone ? CGRectMake(0, 0, _guest.size.width, _guest.size.height)
+                                                       : CGRectMake(-_guest.origin.x, CGRectGetMaxY(_guest) - points.height, points.width, points.height)];
 }
 
 - (CGPoint)place { return place_in_guest(NSEvent.mouseLocation, self.window.frame, _guest); }
@@ -399,7 +417,7 @@ static void present(GuestView *v) {
     NSWindow *w = v.window;
     if (v.presented || !w || ![windows.allValues containsObject:w]) return;
     v.presented = true;
-    if (!any) any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES];
+    if (!any) any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES], wear_icon();
     [w orderFrontRegardless];
     if (w.level != NSNormalWindowLevel) return;
     [w makeKeyWindow];
@@ -493,18 +511,27 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
 }
 
 /* "icon NAME DATA": the program's name and its .icns file, from its own folder in the guest. */
+/* The Dock forgets the icon when this program changes how it's listed, by its name or by getting a place in the Dock, and hears of those changes a little later. */
+static NSImage *icon;
+static void wear_icon(void) {
+    if (!icon || NSApp.activationPolicy != NSApplicationActivationPolicyRegular) return;
+    for (int i = 0; i < 4; i++)
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, i * i * 300000000ll), dispatch_get_main_queue(), ^{ NSApp.applicationIconImage = icon; });
+}
+
 static void take_icon(NSString *line) {
     NSArray<NSString *> *part = [line componentsSeparatedByString:@" "];
     if (part.count < 3) return;
     NSString *name = part[1].stringByRemovingPercentEncoding;
     NSImage *i = [[NSImage alloc] initWithData:[[NSData alloc] initWithBase64EncodedString:part[2] options:0] ?: [NSData data]];
     printf("the program is %s, %s\n", name.UTF8String, i ? "its icon came too" : "without an icon");
-    if (i) NSApp.applicationIconImage = i;
     /* A program without a bundle gets its name in the Dock only this way. Not in the headers. */
     CFTypeRef (*me)(void) = dlsym(RTLD_DEFAULT, "_LSGetCurrentApplicationASN");
     int (*set)(int, CFTypeRef, CFStringRef, CFStringRef, CFDictionaryRef *) = dlsym(RTLD_DEFAULT, "_LSSetApplicationInformationItem");
     CFStringRef *key = dlsym(RTLD_DEFAULT, "_kLSDisplayNameKey");
     if (me && set && key && name.length) printf("its name in the Dock: status %d\n", set(-2, me(), *key, (__bridge CFStringRef)name, NULL));
+    icon = i;
+    wear_icon();
 }
 
 static void use_pointer(NSImage *i, NSPoint hot) {
