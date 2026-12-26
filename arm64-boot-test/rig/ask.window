@@ -12,3 +12,4 @@ grep -l -i "menubar\|menu bar" /System/Library/Launch*/*.plist /System/Library/L
 (sleep 3; echo "whole 1"; sleep 40) | uvm-window 2>&1 | grep -v "^icon\|^menus\|^pointer" | cut -c1-160; ps -axo pid,etime,command | grep MenuBar | grep -v grep; uvm-window --picture /private/tmp/p | tail -1
 resize 1000 700
 resize 1280 800
+export HOME=/var/root; cd /; (uvm-where --run "/System/Applications/Web Browser.app/Contents/MacOS/Web Browser" > /private/tmp/w 2>&1 &); sleep 60; w=$(ps -axo pid,command | grep "MacOS/Web Browser" | grep -v "grep\|uvm-where" | awk '{print $1; exit}'); uvm-window --wait 60; uvm-draw menu $w Window 2>&1 | grep "Minim\|Zoom"; ls "/System/Applications/Web Browser.app/Contents/Resources/Base.lproj"
