@@ -1,0 +1,53 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+0.0.0-dev
+104 GB free
+PASS: recovery:26.7.5: build (311 s, 94 GB free)
+PASS: recovery:13.0: build (196 s, 85 GB free)
+PASS: recovery:15.0: build (207 s, 76 GB free)
+PASS: recovery:14.8.10: build (116 s, 72 GB free)
+PASS: recovery:12.7.6: build (240 s, 64 GB free)
+fetching the recovery system of macOS 10.13.6 (17G65) from Apple (463.7 MiB)
+making the recovery base (macOS 10.13.6 17G65, direct boot, needs sudo)
+uvm: error: bash /Users/runner/Library/Application Support/macos-uvm/cache/vmm-tree/a521a426377abf20/ci/mkbase.sh /Users/runner/Library/Application Support/macos-uvm/cache/bases/work-24914 failed (status 2): /usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/runner/Library/Application Support/macos-uvm/cache/vmm-tree/a521a426377abf20/hostbase/../tools/unpack-kernel.py': [Errno 2] No such file or directory
+FAIL: recovery:10.13.6: build (98 s, 62 GB free)
+fetching the recovery system of macOS 10.9.5 (13F34) from Apple (470.5 MiB)
+making the recovery base (macOS 10.9.5 13F34, direct boot, needs sudo)
+uvm: error: bash /Users/runner/Library/Application Support/macos-uvm/cache/vmm-tree/a521a426377abf20/ci/mkbase.sh /Users/runner/Library/Application Support/macos-uvm/cache/bases/work-26981 failed (status 2): /usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/runner/Library/Application Support/macos-uvm/cache/vmm-tree/a521a426377abf20/hostbase/../tools/unpack-kernel.py': [Errno 2] No such file or directory
+FAIL: recovery:10.9.5: build (73 s, 59 GB free)
+-- VM 1, 1241 s: 26.7.5
+FAIL: 26.7.5 with UVM_VMM_FRESH_PANIC=1: starts and answers
+kcboot: the panic buffer isn't zeroed any more in 2 places
+-- VM 2, 1247 s: 13.0
+FAIL: 13.0 with UVM_VMM_FRESH_PANIC=1: starts and answers
+kcboot: the panic buffer isn't zeroed any more in 2 places
+-- VM 3, 1254 s: 15.0
+FAIL: 15.0 with UVM_VMM_FRESH_PANIC=1: starts and answers
+kcboot: the panic buffer isn't zeroed any more in 2 places
+-- VM 4, 1259 s: 14.8.10
+FAIL: 14.8.10 with UVM_VMM_FRESH_PANIC=1: starts and answers
+kcboot: the panic buffer isn't zeroed any more in 2 places
+-- VM 5, 1263 s: 12.7.6
+FAIL: 12.7.6 with UVM_VMM_FRESH_PANIC=1: starts and answers
+kcboot: the panic buffer isn't zeroed any more in 2 places
+-- VM 6, 1269 s: 10.13.6
+FAIL: 10.13.6: starts and answers
+-- VM 7, 1269 s: 10.9.5
+FAIL: 10.9.5: starts and answers
+-- VM 8, 1269 s: 26.7.5
+FAIL: 26.7.5 with UVM_VMM_FRESH_PANIC=1: starts and answers
+kcboot: the panic buffer isn't zeroed any more in 2 places
+-- VM 9, 1276 s: 13.0
+FAIL: 13.0 with UVM_VMM_FRESH_PANIC=1: starts and answers
+kcboot: the panic buffer isn't zeroed any more in 2 places
+-- VM 10, 1284 s: 15.0
+FAIL: 15.0 with UVM_VMM_FRESH_PANIC=1: starts and answers
+kcboot: the panic buffer isn't zeroed any more in 2 places
+-- VM 11, 1290 s: 14.8.10
+FAIL: 14.8.10 with UVM_VMM_FRESH_PANIC=1: starts and answers
+kcboot: the panic buffer isn't zeroed any more in 2 places
+-- VM 12, 1299 s: 12.7.6
+FAIL: 12.7.6 with UVM_VMM_FRESH_PANIC=1: starts and answers
+kcboot: the panic buffer isn't zeroed any more in 2 places
+12 VMs, 1305 s
