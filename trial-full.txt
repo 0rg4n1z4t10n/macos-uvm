@@ -1,0 +1,50 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+0.0.0-dev
+103 GB free
+PASS: macos:15.8.5: build (369 s, 81 GB free)
+ 21G /macos/24H350
+-- VM 1, 377 s: whole, for its commands
+FAIL: 15.8.5 with all its files starts
+/usr/bin/sw_vers: exit 1: uvm: error: not-running: instance all is not running 
+FAIL: all: /usr/bin/sw_vers
+/bin/zsh -c echo $ZSH_VERSION: exit 1: uvm: error: not-running: instance all is not running 
+FAIL: all: /bin/zsh -c echo $ZSH_VERSION
+/usr/bin/osascript -e 1 + 2: exit 1: uvm: error: not-running: instance all is not running 
+FAIL: all: /usr/bin/osascript -e 1 + 2
+/usr/bin/sqlite3 :memory: select 1 + 1: exit 1: uvm: error: not-running: instance all is not running 
+FAIL: all: /usr/bin/sqlite3 :memory: select 1 + 1
+/usr/bin/perl -v: exit 1: uvm: error: not-running: instance all is not running 
+FAIL: all: /usr/bin/perl -v
+/usr/bin/ruby -v: exit 1: uvm: error: not-running: instance all is not running 
+FAIL: all: /usr/bin/ruby -v
+/bin/sh -c ls /System/Library/Fonts/ヒ*: exit 1: uvm: error: not-running: instance all is not running 
+FAIL: all: /bin/sh -c ls /System/Library/Fonts/ヒ*
+/usr/bin/codesign -vv /bin/ls: exit 1: uvm: error: not-running: instance all is not running 
+FAIL: all: /usr/bin/codesign -vv /bin/ls
+/usr/bin/curl -s -o /dev/null -w %{http_code} --max-time 20 https://www.apple.com: exit 1: uvm: error: not-running: instance all is not running 
+FAIL: all: /usr/bin/curl -s -o /dev/null -w %{http_code} --max-time 20 https://www.apple.com
+PASS: recovery:15.8.5: build (104 s, 72 GB free)
+-- VM 2, 543 s: recovery
+recovery: exit 0: timing: image 0.01s, clone 0.02s, start (vmm) 2.42s, boot 0.01s, command 0.10s, stop 0.24s, total 2.80s boot timeline: kernel at +0.56s, agent started +1.54s, agent answered +2.43s (macOS 15.8.5) uvm-vmm: uvm's own preparation 0.05 s, uvm-start to the guest agent's answer 2.32 s (try 1) uvm-vmm: kernel drivers: 125 left out (0 ms) 
+-- VM 3, 546 s: whole
+whole: exit 1: uvm: error: VM backend exited with status 1: uvm: error: boot-failed: the VM did not start (try 1: no answer from the guest within 30 s; try 2: no answer from the guest within 30 s); logs in /Users/runner/Library/Application Support/macos-uvm/instances/uvm-b5294fe9/logs 
+-- VM 4, 607 s: whole
+whole: exit 1: uvm: error: VM backend exited with status 1: uvm: error: boot-failed: the VM did not start (try 1: no answer from the guest within 30 s; try 2: no answer from the guest within 30 s); logs in /Users/runner/Library/Application Support/macos-uvm/instances/uvm-19d897e1/logs 
+-- VM 5, 668 s: recovery
+recovery: exit 0: timing: image 0.01s, clone 0.02s, start (vmm) 2.39s, boot 0.01s, command 0.09s, stop 0.27s, total 2.79s boot timeline: kernel at +1.17s, agent started +2.21s, agent answered +2.40s (macOS 15.8.5) uvm-vmm: uvm's own preparation 0.01 s, uvm-start to the guest agent's answer 2.29 s (try 1) uvm-vmm: kernel drivers: 125 left out (0 ms) 
+-- VM 6, 671 s: recovery
+recovery: exit 0: timing: image 0.01s, clone 0.01s, start (vmm) 2.70s, boot 0.01s, command 0.06s, stop 0.25s, total 3.04s boot timeline: kernel at +1.35s, agent started +2.35s, agent answered +2.71s (macOS 15.8.5) uvm-vmm: uvm's own preparation 0.01 s, uvm-start to the guest agent's answer 2.59 s (try 1) uvm-vmm: kernel drivers: 125 left out (0 ms) 
+-- VM 7, 674 s: whole
+whole: exit 1: uvm: error: VM backend exited with status 1: uvm: error: boot-failed: the VM did not start (try 1: no answer from the guest within 30 s; try 2: no answer from the guest within 30 s); logs in /Users/runner/Library/Application Support/macos-uvm/instances/uvm-98fedb60/logs 
+-- VM 8, 735 s: whole
+whole: exit 1: uvm: error: VM backend exited with status 1: uvm: error: boot-failed: the VM did not start (try 1: no answer from the guest within 30 s; try 2: no answer from the guest within 30 s); logs in /Users/runner/Library/Application Support/macos-uvm/instances/uvm-fb307bad/logs 
+-- VM 9, 797 s: recovery
+recovery: exit 0: timing: image 0.01s, clone 0.02s, start (vmm) 2.68s, boot 0.01s, command 0.15s, stop 0.29s, total 3.15s boot timeline: kernel at +0.85s, agent started +1.95s, agent answered +2.69s (macOS 15.8.5) uvm-vmm: uvm's own preparation 0.01 s, uvm-start to the guest agent's answer 2.62 s (try 1) uvm-vmm: kernel drivers: 125 left out (0 ms) 
+FAIL: 15.8.5 with all its files: 0 of 4 more starts
+PASS: macos:13.0/small: build (230 s, 78 GB free)
+-- VM 10, 1091 s: tools
+tools: exit 1: uvm: error: VM backend exited with status 1: uvm: error: boot-failed: the VM did not start (try 1: no answer from the guest within 30 s; try 2: no answer from the guest within 30 s); logs in /Users/runner/Library/Application Support/macos-uvm/instances/uvm-20145e19/logs 
+FAIL: 13.0's command line tools start
+10 VMs, 1153 s
