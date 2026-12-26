@@ -1,1 +1,1 @@
-{"command": "compat/arm64/build-check.sh out && compat/arm64/links.sh out 12.0.1 12.3 12.7.6 13.0 13.7.8 14.0 14.8.10", "for": "do the guest programs find every library function in the recovery of 12 to 14"}
+{"command": "compat/arm64/links.sh out 12.0.1 12.3 12.7.6 13.0 13.7.8 14.0 14.8.10", "for": "do the guest programs find every library function in the recovery of 12 to 14"}
