@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/home/runner/work/macos-uvm/macos-uvm/compat/arm64/recovery.py", line 9, in <module>
+    name = next(i["Manifest"]["BaseSystem"]["Info"]["Path"] for i in bm["BuildIdentities"] if i["Info"]["DeviceClass"].lower() == "vma2macosap" and i["Info"].get("RestoreBehavior", "Erase") == "Erase" and "BaseSystem" in i["Manifest"])
+StopIteration

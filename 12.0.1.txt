@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/runner/work/macos-uvm/macos-uvm/compat/arm64/recovery.py", line 14, in <module>
+    print(e["version"], e["build"], name.rsplit("/", 1)[1], len(b), "bytes, starts with", b[:4], "ends in", b[-512:-508])
+                                    ~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
