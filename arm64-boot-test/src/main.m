@@ -692,7 +692,7 @@ static NSString *busy_threads(const char *text) {
 }
 
 /* The Dock names a program after the app folder that it's in, so each app of the guest gets a small one, with a copy of this program. */
-static NSString *folder_for(NSString *app) {
+NSString *folder_for(NSString *app) {
     NSString *contents = [in_cache([app stringByAppendingString:@".app"]) stringByAppendingPathComponent:@"Contents"], *program = [contents stringByAppendingPathComponent:@"MacOS/uvm-start"];
     NSData *us = [NSData dataWithContentsOfFile:beside(@"uvm-start")];
     NSString *ident = [app stringByReplacingOccurrencesOfString:@" " withString:@"-"];

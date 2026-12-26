@@ -23,7 +23,7 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 - **Dock menu and minimizing:** a small stand-in for the Dock runs in the guest, since recovery has none. It passes the app's own Dock entries to your Mac's Dock,
   and a minimized window goes there too.
 - **Dock:** a VM app gets a small app folder of its own next to the disks, such as `Terminal.app`, with a copy of this program, because the Dock takes
-  the name from there. Remove Files deletes it too.
+  the name from there. Remove Files deletes it too. Another app that is opened inside the VM gets such a program of its own, and all of them end with the VM.
 - **Remote session:** nothing of it is there or runs until you press **Remote Session…**, see below.
 - **Report:** chip, power mode, macOS version, memory size, timings and the guest kernel's log. Copies stay in the same folder as
   `check.txt`, `check-whole.txt`, `report.txt` and one file for each app, with pictures of the guest's screen: `screen.png` as this

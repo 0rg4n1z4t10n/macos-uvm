@@ -235,4 +235,6 @@ The owner's report of 26 December 2026. What 0.0.27 changes is written and not r
 | P5 | The pointer over the green button, then elsewhere | It changes | Stays as it was at times | Open |
 | D7 | The Dock icon of the whole screen | macOS's own blank one | A drawn one that looks wrong | 0.0.27: none is set |
 | D8 | From the start to the first window | A sign that something happens | Nothing | 0.0.27: an icon that bounces |
-| D9 | Disk Utility opened from Terminal | An icon, name, menu and windows of its own | Its icon with Terminal's name and both programs' windows | Open: needs a program on the Mac for each app |
+| D9 | Disk Utility opened from Terminal | An icon, name, menu and windows of its own, and it comes to the front | Its icon with Terminal's name and both programs' windows | 0.0.28: each app with a Dock icon gets a program of its own on the Mac (`window/apps.h`). Test in `test_host.m` |
+| D10 | Whole screen with two apps, and back | One icon for the VM, then both again | | 0.0.28, to try |
+| D11 | Quit Terminal while Disk Utility from it is open | To decide: today the VM ends with the app that it was opened with | Ends | As before |

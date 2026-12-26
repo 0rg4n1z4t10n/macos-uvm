@@ -150,6 +150,23 @@ static void show_switch(void) {
     [item.menu addItem:switch_entry()];
 }
 
+/* The guest's windows, each one of the Mac's again. */
+static void windows_again(void) {
+    for (NSNumber *id in order.reverseObjectEnumerator) {
+        GuestView *v = (GuestView *)windows[id].contentView;
+        if (v.asleep) continue;
+        if (windows[id].isMiniaturized) [windows[id] deminiaturize:nil];
+        [v show];
+        if (v.presented) [windows[id] orderFrontRegardless];
+    }
+    for (NSWindow *w in windows.allValues) {
+        GuestView *v = (GuestView *)w.contentView;
+        if (v.asleep && !w.isMiniaturized) [w orderFrontRegardless], [w miniaturize:nil];
+        else if (!v.asleep) present(v);
+    }
+    arrange();
+}
+
 static void set_whole(bool on) {
     if (on == whole_on) return;
     for (GuestWindow *w in windows.allValues) {
@@ -164,6 +181,7 @@ static void set_whole(bool on) {
     fill_vm_item();
     note(on ? @"to the whole screen" : @"back to the windows");
     say(on ? @"whole 1\n" : @"whole 0\n");
+    tell_all(on ? @"mac whole 1\n" : @"mac whole 0\n");
     tell_dock();
     if (on) {
         for (NSWindow *w in windows.allValues) if (!w.isMiniaturized) [w orderOut:nil];
@@ -177,19 +195,7 @@ static void set_whole(bool on) {
     if (guest_menu) NSApp.mainMenu = menu_now();
     if (whole.styleMask & NSWindowStyleMaskFullScreen) [whole toggleFullScreen:nil];
     else [whole orderOut:nil];
-    for (NSNumber *id in order.reverseObjectEnumerator) {
-        GuestView *v = (GuestView *)windows[id].contentView;
-        if (v.asleep) continue;
-        if (windows[id].isMiniaturized) [windows[id] deminiaturize:nil];
-        [v show];
-        if (v.presented) [windows[id] orderFrontRegardless];
-    }
-    for (NSWindow *w in windows.allValues) {
-        GuestView *v = (GuestView *)w.contentView;
-        if (v.asleep && !w.isMiniaturized) [w orderFrontRegardless], [w miniaturize:nil];
-        else if (!v.asleep) present(v);
-    }
-    arrange();
+    windows_again();
 }
 
 /* The height of the strip, and later that the guest's own menu bar is there. */

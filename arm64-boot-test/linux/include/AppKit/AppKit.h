@@ -336,6 +336,9 @@ extern NSString *const NSWindowDidDeminiaturizeNotification, *const NSApplicatio
 @interface NSAppearance : NSObject
 - (void)performAsCurrentDrawingAppearance:(void (^)(void))b;
 @end
+@interface NSRunningApplication : NSObject
++ (instancetype)runningApplicationWithProcessIdentifier:(int)p;
+@end
 @interface NSApplication : NSResponder
 - (NSWindow *)windowWithWindowNumber:(NSInteger)n;
 @property (readonly) NSArray<NSWindow *> *orderedWindows, *windows;
@@ -350,6 +353,7 @@ extern NSString *const NSWindowDidDeminiaturizeNotification, *const NSApplicatio
 - (void)activateIgnoringOtherApps:(BOOL)f;
 - (NSInteger)requestUserAttention:(NSUInteger)kind;
 - (void)cancelUserAttentionRequest:(NSInteger)n;
+- (void)yieldActivationToApplication:(NSRunningApplication *)a;
 @property (readonly, strong) NSEvent *currentEvent;
 - (BOOL)sendAction:(SEL)a to:(id)t from:(id)f;
 - (void)run;

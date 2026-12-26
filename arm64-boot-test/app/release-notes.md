@@ -3,6 +3,7 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.27:** each app of the VM has an icon of its own in the Mac's Dock, with its name, menu and windows. An app opened from Terminal gets its own when its first window opens.
 - **New since 0.0.26:**
   - Every key goes to the VM's window first, so no menu entry can take an arrow key from it.
   - Cmd+`, and a window picked in Mission Control, bring that window to the front in the VM too.

@@ -76,7 +76,20 @@ static void switch_view(void) {
         if ([m.title isEqual:@"VM"]) [NSApp sendAction:m.submenu.itemArray[0].action to:m.submenu.itemArray[0].target from:m.submenu.itemArray[0]];
 }
 
+/* The program with a window of that width that isn't this one. */
+static pid_t window_of_another(double width) {
+    for (NSDictionary *w in CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID))) {
+        CGRect r;
+        if ([w[(id)kCGWindowOwnerPID] intValue] != getpid() && CGRectMakeWithDictionaryRepresentation((CFDictionaryRef)w[(id)kCGWindowBounds], &r) && fabs(r.size.width - width) < 0.5) return [w[(id)kCGWindowOwnerPID] intValue];
+    }
+    return 0;
+}
+
+static NSString *program;
+static NSString *itself(NSString *name) { return program; }
+
 static void play(void) {
+    pid_t others = 0;
     while (!guest) usleep(10000);
     __block CGSize p;
     on_main(^{ p = NSScreen.mainScreen.frame.size; });
@@ -335,6 +348,23 @@ static void play(void) {
     tell([NSString stringWithFormat:@"windows 0 %.0f %.0f\n", p.width, p.height]);
     usleep(500000);
     on_main(^{ CHECK(!kept.visible, "the last one closes"); });
+    /* A second app gets a program of its own. */
+    take();
+    tell([NSString stringWithFormat:@"of 60 1\nicon Tabs -\n%@21 60 0 100 100 400 300 tabs\n", list]);
+    tell([NSString stringWithFormat:@"of 70 1\nicon Second%%20App -\nwindows 2 %.0f %.0f\n31 70 0 300 200 310 260 second app\n21 60 0 100 100 400 300 tabs\n", p.width, p.height]);
+    for (int i = 0; i < 100 && !(others = window_of_another(310)); i++) usleep(100000);
+    CHECK(others, "its window belongs to program %d and not to %d", others, getpid());
+    on_main(^{ CHECK(titled(@"tabs").visible && !titled(@"second app"), "and isn't one of this program's"); });
+    sleep(1);
+    said = take();
+    tell(@"of 70 1\nmenus {\"bar\":[],\"dock\":[],\"away\":[]}\n");
+    on_main(^{ [titled(@"tabs") makeKeyAndOrderFront:nil]; [NSApp activateIgnoringOtherApps:YES]; });
+    usleep(500000);
+    said = take();
+    CHECK([said containsString:@"raise 21\n"], "a window of the first app, picked on the Mac: %s", said.UTF8String);
+    tell(@"of 70 1\nicon - -\n");
+    sleep(1);
+    CHECK(!window_of_another(310) && kill(others, 0), "it ends with its app");
     tell([NSString stringWithFormat:@"windows 0 %.0f %.0f\nicon - -\n", p.width, p.height]);
     sleep(1);
     on_main(^{ CHECK(![NSApp.mainMenu itemWithTitle:@"Window"], "the last app's menus stay for a moment"); });
@@ -345,11 +375,14 @@ static void play(void) {
     _exit(bad != 0);
 }
 
-int main(void) {
+int main(int argc, char **argv) {
     @autoreleasepool {
+        if (argc == 4 && !strcmp(argv[1], "--app")) return windows_for_app(atoi(argv[2]));
+        program = @(argv[0]);
+        windows_folder = itself;
         heard = [NSMutableString string];
         signal(SIGALRM, SIG_DFL);
-        alarm(100);
+        alarm(120);
         dispatch_async(dispatch_get_global_queue(0, 0), ^{ play(); });
         windows_run("/tmp", "helper");
     }
