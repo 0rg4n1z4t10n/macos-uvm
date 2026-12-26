@@ -29,6 +29,7 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @property (readonly, strong) NSNotificationCenter *notificationCenter;
 @property (class, readonly, strong) NSWorkspace *sharedWorkspace;
 - (NSImage *)iconForFile:(NSString *)f;
+- (NSImage *)iconForFileType:(NSString *)t;
 @end
 @interface NSImage : NSObject
 + (NSImage *)imageWithSystemSymbolName:(NSString *)n accessibilityDescription:(NSString *)d;

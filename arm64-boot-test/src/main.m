@@ -130,6 +130,10 @@ static bool not_as_recovery(void) {
 }
 #define KEEPER SHELL("for s in com.apple.containermanagerd.system com.apple.containermanagerd; do launchctl kickstart system/$s; done 2>&1; sleep 1; launchctl list | grep containerm")
 
+/* The VM has no sound device, and with the full system's libraries the sound server ends at every start, since recovery lacks its plug-ins. WebKit waits for it, and Safari then shows
+ * empty pages. Without the service programs hear at once that there is no sound. */
+#define NO_SOUND SHELL("launchctl bootout system/com.apple.audio.coreaudiod")
+
 /* The first start only makes Safari's container: macOS then wants a service that moves old files there, which recovery lacks, and ends it. With a container it doesn't ask. */
 /* launchd in recovery gives every program __OSINSTALL_ENVIRONMENT, and with it a question about Touch ID, which Safari asks, ends the program. */
 #define SAFARI "unset __OSINSTALL_ENVIRONMENT; export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; s=/System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari; " \
@@ -770,6 +774,7 @@ static int open_app(const char *name) {
         dispatch_source_set_event_handler(stop, ^{ end_app("stopped by hand", !atomic_load(&window_seen)); });
         dispatch_resume(stop);
         if (not_as_recovery()) printf("the containers' keeper: status %d\n%s\n", in_guest(KEEPER, out, sizeof out, 10000), out), kill(child, SIGUSR2);
+        if (full && in_guest(NO_SOUND, out, sizeof out, 10000)) printf("the sound server is still there: %s\n", out);
         int before = in_guest(start, out, sizeof out, 10000);
         if (before) printf("the app couldn't be started: %d %s\n", before, out);
         dispatch_async(dispatch_get_global_queue(0, 0), ^{

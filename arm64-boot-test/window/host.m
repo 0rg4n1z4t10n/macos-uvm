@@ -687,7 +687,19 @@ static void wear_icon(void) {
     CFTypeRef (*me)(void) = dlsym(RTLD_DEFAULT, "_LSGetCurrentApplicationASN");
     int (*set)(int, CFTypeRef, CFStringRef, CFStringRef, CFDictionaryRef *) = dlsym(RTLD_DEFAULT, "_LSSetApplicationInformationItem");
     CFStringRef *key = dlsym(RTLD_DEFAULT, "_kLSDisplayNameKey");
-    if (me && set && key && name.length) set(-2, me(), *key, (__bridge CFStringRef)name, NULL);
+    static NSString *given;
+    if (me && set && key && name.length && ![name isEqual:given]) {
+        bool listed = given && NSApp.activationPolicy == NSApplicationActivationPolicyRegular, active = NSApp.isActive;
+        given = name;
+        /* The Dock keeps the name that a program had when it got its place there, so it gets a new place. */
+        if (listed) NSApp.activationPolicy = NSApplicationActivationPolicyAccessory;
+        int bad = set(-2, me(), *key, (__bridge CFStringRef)name, NULL);
+        note([NSString stringWithFormat:@"the name is %@ now: %d", name, bad]);
+        if (listed) {
+            NSApp.activationPolicy = NSApplicationActivationPolicyRegular;
+            if (active) [NSApp activateIgnoringOtherApps:YES];
+        }
+    }
     if (!now || NSApp.activationPolicy != NSApplicationActivationPolicyRegular) return;
     for (int i = 0; i < 4; i++)
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, i * i * 300000000ll), dispatch_get_main_queue(), ^{
@@ -890,6 +902,10 @@ static void add_own(NSMenu *m, NSArray<NSDictionary *> *entries) {
         i.representedObject = number;
         i.state = front ? NSControlStateValueOn : NSControlStateValueOff;
     };
+    if (whole_on || no_app) {
+        [m addItem:switch_entry()];
+        return m;
+    }
     for (NSNumber *n in order) if (windows[n].title.length) add(windows[n].title, n, n == order[0]);
     for (NSDictionary *w in away) if (![order containsObject:w[@"n"]]) add(w[@"t"], w[@"n"], false);
     if (m.numberOfItems && own_entries.count) [m addItem:NSMenuItem.separatorItem];

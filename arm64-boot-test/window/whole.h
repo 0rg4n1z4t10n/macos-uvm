@@ -119,18 +119,10 @@ static void show_switch(void) {
     [item.menu addItem:switch_entry()];
 }
 
-/* The whole screen belongs to no app of the guest, so it has an icon of ours: a window on a dark tile. */
+/* The Mac's own blank icon for a program without one. */
 static NSImage *whole_icon(void) {
     static NSImage *i;
-    return i = i ?: [NSImage imageWithSize:NSMakeSize(512, 512) flipped:NO drawingHandler:^BOOL(NSRect r) {
-        [[NSColor colorWithSRGBRed:0.16 green:0.18 blue:0.24 alpha:1] setFill];
-        [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(50, 50, 412, 412) xRadius:92 yRadius:92] fill];
-        [[NSColor colorWithSRGBRed:0.88 green:0.91 blue:0.96 alpha:1] setFill];
-        [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(122, 142, 268, 228) xRadius:26 yRadius:26] fill];
-        [[NSColor colorWithSRGBRed:0.32 green:0.53 blue:0.95 alpha:1] setFill];
-        [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(142, 162, 228, 150) xRadius:12 yRadius:12] fill];
-        return YES;
-    }];
+    return i = i ?: [NSWorkspace.sharedWorkspace iconForFileType:@"com.apple.application-bundle"];
 }
 
 static void set_whole(bool on) {

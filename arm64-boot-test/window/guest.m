@@ -163,7 +163,7 @@ static NSString *listing(void) {
             CGRect both = CGRectIntersection(on, r);
             if (both.size.width * both.size.height >= r.size.width * r.size.height * 0.8) continue;
         }
-        if (layer || parent) {
+        if (layer || hangs[w[(id)kCGWindowNumber]]) {
             Shape *shape = shape_of(w[(id)kCGWindowNumber], r);
             [seen addObject:w[(id)kCGWindowNumber]];
             if (shape->drawn.size.width) r = shape->drawn;
