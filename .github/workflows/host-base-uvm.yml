@@ -44,5 +44,6 @@ jobs:
           path: uvm
           ref: ${{ steps.at.outputs.onto }}
       - run: cd uvm && for p in ${{ matrix.patch }}; do git apply --index ../ours/vmm/hostbase/uvm/$p.patch || exit 1; done
+      - run: apt-get update -qq && apt-get install -y -qq xz-utils > /dev/null
       - run: cd uvm && swift build --build-tests
       - run: cd uvm && swift test --skip-build
