@@ -1,7 +1,7 @@
 #!/bin/bash
 # boot() in ci/lib.sh and stopvmm in ../ci/stopvmm.sh with stand-ins for the VMM and the guest, and a pgrep that never finds anything: a VM that runs isn't given up, one that ends is.
 set -u
-here=$(cd "$(dirname "$0")" && pwd); t=$(mktemp -d); trap 'rm -rf "$t"' EXIT; cd "$t"; mkdir bin ci log
+here=$(cd "$(dirname "$0")" && pwd); t=$(mktemp -d); trap '[ "$BASHPID" != "$$" ] || rm -rf "$t"' EXIT; cd "$t"; mkdir bin ci log
 export GITHUB_WORKSPACE=$here/../.. PATH=$t/bin:$PATH LIMIT=8; unset NET
 printf '#!/bin/sh\nexit 1\n' > bin/pgrep; chmod +x bin/pgrep
 cat > ci/uvmctl.py <<'P'
