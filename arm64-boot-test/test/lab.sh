@@ -17,8 +17,6 @@ begin() { rm -f "$t/hold"; mkfifo "$t/hold"; lab open "$1" < "$t/hold" > "$out/$
 hidden() { on "perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep $1'"; sleep 0.5; }
 
 echo "a secret" | pbcopy
-for r in '(deny syscall-unix (require-all (syscall-number 202) (require-not (process-path "/usr/bin/x"))))' '(deny iokit-get-properties (iokit-registry-entry-class-regex #"^IOP"))' '(deny iokit-get-properties (iokit-registry-entry-class "IOPlatformExpertDevice"))'; do
-  sandbox-exec -p "(version 1)(allow default)$r" /usr/bin/true 2>&1 | head -2; echo "rule ${PIPESTATUS[0]}: $r"; done
 echo "== without windows"; lab limits > "$out/limits.txt" 2>&1 || bad=1; cat "$out/limits.txt"
 echo "== with windows"; LAB_WINDOWS=1 lab limits > "$out/limits-windows.txt" 2>&1 || bad=1; cat "$out/limits-windows.txt"
 pbcopy < /dev/null
@@ -55,7 +53,27 @@ inside=$(on vm); check "the hypervisor answers inside as outside: $outside, $ins
 on 'draw metal' > "$out/draw.txt" 2>&1; echo "graphics card: $(grep -c ': right' "$out/draw.txt") right, $(grep -c ': WRONG' "$out/draw.txt") wrong"; tail -3 "$out/draw.txt"
 for _ in 1 2 3; do on 'vm stay' > /dev/null 2>&1 & sleep 0.7; done; sleep 1
 check "a third VM is ended" test "$(pgrep -x vm | wc -l | tr -d ' ')" = 2
-printf '#include <errno.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <sys/sysctl.h>\nstatic char b[1 << 22];\nint main(int n, char **v) { int m[4] = {CTL_KERN, KERN_PROCARGS2, atoi(v[1])}, a[4] = {CTL_KERN, KERN_PROC, KERN_PROC_ALL, 0}; size_t l = sizeof b; int bad = sysctl(m, 3, b, &l, 0, 0); printf("arguments: %%d, %%s, %%zu bytes, %%s\\n", bad, bad ? strerror(errno) : "", l, bad ? "" : memmem(b, l, v[2], strlen(v[2])) ? "with the word" : "without the word"); l = sizeof b; bad = sysctl(a, 4, b, &l, 0, 0); printf("programs: %%d, %%s, %%zu bytes\\n", bad, bad ? strerror(errno) : "", l); }\n' > "$t/args.c"
+cat > "$t/args.c" <<'C'
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/sysctl.h>
+#include <unistd.h>
+static char b[1 << 20], name[64];
+static void tell(const char *how, int bad, size_t l, const char *word) { printf("%s: %s, %s\n", how, bad ? strerror(errno) : "answered", !bad && memmem(b, l, word, strlen(word)) ? "with the word" : "without the word"); memset(b, 0, sizeof b); }
+int main(int n, char **v) {
+    int m[4] = {CTL_KERN, KERN_PROCARGS2, atoi(v[1])}, a[4] = {CTL_KERN, KERN_PROC, KERN_PROC_ALL, 0};
+    size_t l = sizeof b;
+    tell("sysctl", sysctl(m, 3, b, &l, 0, 0), l, v[2]), l = sizeof b;
+    tell("call 202", syscall(202, m, 3, b, &l, 0, 0), l, v[2]), l = sizeof b;
+    snprintf(name, sizeof name, "kern.procargs2.%s", v[1]);
+    tell("by name", sysctlbyname(name, b, &l, 0, 0), l, v[2]), l = sizeof b;
+    m[1] = 38;
+    tell("procargs", sysctl(m, 3, b, &l, 0, 0), l, v[2]), l = sizeof b;
+    tell("programs", sysctl(a, 4, b, &l, 0, 0), l, "test_lab");
+}
+C
 clang -w -o "$t/lab/bin/args" "$t/args.c"; "$t/app/test_lab" lab-canary parsley < <(sleep 30) & other=$!; sleep 0.3
 echo "from outside:"; "$t/lab/bin/args" $other parsley; echo "from inside:"; on "args $other parsley"; on 'args $$ sh'
 hidden 900; check "a hidden program runs" runs 900

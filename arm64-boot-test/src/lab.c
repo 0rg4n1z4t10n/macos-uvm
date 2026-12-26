@@ -48,11 +48,11 @@ static const char rules[] =
     "(allow file-ioctl (literal \"/dev/null\"))"
     "(allow sysctl-read (sysctl-name-prefix \"hw.\") (sysctl-name-prefix \"machdep.cpu\") (sysctl-name-prefix \"machdep.ptrauth\") (sysctl-name-prefix \"vm.\") (sysctl-name-prefix \"security.mac.\") (sysctl-name-prefix \"user.\")"
     " (sysctl-name-prefix \"sysctl.\") (sysctl-name-prefix \"kern.os\") (sysctl-name-prefix \"kern.max\") (sysctl-name-prefix \"kern.hv\") (sysctl-name-prefix \"kern.ipc.\") (sysctl-name-prefix \"kern.posix\")"
-    " (sysctl-name \"kern.version\") (sysctl-name \"kern.boottime\") (sysctl-name \"kern.argmax\") (sysctl-name \"kern.ngroups\") (sysctl-name \"kern.saved_ids\") (sysctl-name \"kern.job_control\") (sysctl-name \"kern.safeboot\")"
+    " (sysctl-name \"kern.version\") (sysctl-name \"kern.bootargs\") (sysctl-name \"kern.boottime\") (sysctl-name \"kern.argmax\") (sysctl-name \"kern.ngroups\") (sysctl-name \"kern.saved_ids\") (sysctl-name \"kern.job_control\") (sysctl-name \"kern.safeboot\")"
     " (sysctl-name \"kern.secure_kernel\") (sysctl-name \"kern.iossupportversion\") (sysctl-name \"kern.usrstack64\") (sysctl-name \"kern.clockrate\") (sysctl-name \"kern.tcsm_available\") (sysctl-name \"kern.tcsm_enable\")"
     " (sysctl-name \"kern.memorystatus_level\") (sysctl-name \"kern.wq_limit_cooperative_threads\") (sysctl-name \"kern.grade_cputype\") (sysctl-name \"kern.willshutdown\") (sysctl-name \"kern.waketime\"))"
     /* gethostuuid, and the sysctl that takes numbers: the rules on names above don't cover its question about the arguments of other programs. By name it stays. */
-    "(deny syscall-unix (syscall-number 142) (syscall-number 202))"
+    "(deny syscall-unix (syscall-number 142))(deny syscall-unix (syscall-number 202))"
     "(allow ipc-posix-shm-read* (ipc-posix-name \"apple.shm.notification_center\") (ipc-posix-name-prefix \"apple.cfprefs.\"))(allow ipc-posix-shm* ipc-posix-sem (ipc-posix-name-prefix \"uvm\"))"
     "(allow network-outbound (remote ip (param \"PROXY\")))"
     "(allow network-bind network-inbound (local unix-socket (subpath (param \"FOLDER\"))))(allow network-outbound (remote unix-socket (subpath (param \"FOLDER\"))))"
@@ -61,7 +61,7 @@ static const char rules[] =
     " (global-name \"com.apple.trustd\") (global-name \"com.apple.trustd.agent\")"
     " (xpc-service-name \"com.apple.MTLCompilerService\"))"
     "(allow iokit-open (iokit-user-client-class \"IOSurfaceRootUserClient\") (iokit-user-client-class-regex #\"^(AGX|IOAccel|IOGPU|AppleParavirt)\"))"
-    "(allow iokit-get-properties)(deny iokit-get-properties (iokit-property-regex #\"([Ss]erial|SERIAL|[Uu][Uu][Ii][Dd]|MAC|[Mm]ac-?[Aa]ddr|[Mm]lb|MLB|"
+    "(allow iokit-get-properties (iokit-registry-entry-class-regex #\"^(AGX|IOAccel|IOGPU|IOSurface|AppleParavirt|IOMobileFramebuffer|IODisplay|AppleARMIODevice|IOPCIDevice)\"))(deny iokit-get-properties (iokit-property-regex #\"([Ss]erial|SERIAL|[Uu][Uu][Ii][Dd]|MAC|[Mm]ac-?[Aa]ddr|[Mm]lb|MLB|"
     "[Ee][Cc][Ii][Dd]|chip-id|die-id|[Ee][Dd][Ii][Dd]|DisplayAttributes|[Bb]luetooth|[Uu]nique|boot-|[Bb]ooted|[Vv]olume|[Ee]thernet|wifi|syscfg|config-number|[Nn]once|boot-args|nvram|NVRAM)\"))";
 
 /* Only where the user has allowed windows. */
