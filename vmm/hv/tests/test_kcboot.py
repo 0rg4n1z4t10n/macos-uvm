@@ -48,13 +48,14 @@ def pmap_init(how):
     return b"\x90" * 7 + bytes.fromhex(how) + b"\xe8" + b"\x11" * 4 + b"\x90" * 20
 
 
-def kernel(how, fileset):
+def kernel(how, fileset, lookup=None):
     """Segments as Apple lays them out: __HIB below __TEXT, drivers behind the kernel."""
     head = 0x1000
     text = bytearray(b"\x90" * 0x3000)
     text[0x1000:0x1000 + len(pmap_init(how))] = pmap_init(how)
     text[0x1900:0x1900 + len(GETTER)] = GETTER
-    text[0x1A00:0x1A00 + len(LOOKUP)] = LOOKUP
+    text[0x1A00:0x1A00 + len(lookup or LOOKUP)] = lookup or LOOKUP
+    text[0x1B00:0x1B02] = b"\x31\xc0"
     driver = struct.pack("<I", 0xFEEDFACF) + os.urandom(0xFFC)
     listing = b"""<dict><key>_PrelinkInfoDictionary</key><array><dict><key>_PrelinkBundlePath</key><string>a</string>
 <key>CFBundleIdentifier</key><string>com.apple.test</string><key>_PrelinkExecutableSize</key><integer size="64" ID="1">0x1000</integer>
@@ -66,7 +67,7 @@ def kernel(how, fileset):
     info = listing.ljust(0x1000, b"\0")
     hib = b"\xfa\xfc" + bytes(0xFFE)
     table, names = symbols({"_pstart": BASE + 0x100000, "_pmap_init": BASE + 0x201000, "_after": BASE + 0x201800, "_pmap_get_vm_map_cs_enforced": BASE + 0x201900,
-                            "_vm_shared_region_lookup": BASE + 0x201A00, "_end": BASE + 0x201B00, "_memset": BASE + 0x202000, "_last": BASE + 0x202800})
+                            "_vm_shared_region_lookup": BASE + 0x201A00, "_pmap_set_vm_map_cs_enforced": BASE + 0x201B00, "_end": BASE + 0x201C00, "_memset": BASE + 0x202000, "_last": BASE + 0x202800})
     link = (table + names).ljust(0x1000, b"\0")
     parts, commands, at = [], [], 0x4000 if fileset else 0
     for name, va, data, vs in (("__TEXT", 0x200000, text, 0x3000), ("__DATA", 0x203000, os.urandom(0x1000), 0x5000), ("__HIB", 0x100000, hib, 0x1000),
@@ -184,6 +185,26 @@ for more, field in (({}, 0), ({"UVM_VMM_KILL_UNSIGNED": "1"}, 1), ({"UVM_VMM_SEC
         now = f.read(len(LOOKUP))
     assert [now[i] for i in (14, 21, 28)] == [field, 1, field], (more, now.hex())
 print("%-28s %-10s good" % ("the shared region's map", "in place"))
+
+
+def setter_called(*arguments):
+    code = b""
+    for a in arguments:
+        code += b"\x90" * 11 + b"\xbe" + struct.pack("<I", a)
+        code += b"\xe8" + struct.pack("<i", 0x100 - len(code) - 5)
+    return code
+
+
+for arguments, waits in (((1,), False), ((1, 1), False), ((1, 0), True)):
+    os.environ["UVM_VMM_CACHE_LATER"] = "1"
+    code, text = load(write("kernel", kernel("memset", True, setter_called(*arguments))), "0", 6)
+    del os.environ["UVM_VMM_CACHE_LATER"]
+    assert ("commands wait" in text) == waits, (arguments, text)
+    with open(os.path.join(out, "memory"), "rb") as f:
+        f.seek(0x201A00)
+        now = f.read(21 * len(arguments))
+    assert now == setter_called(*(0 for _ in arguments)), (arguments, now.hex())
+    print("%-28s %-10s good" % ("the shared region's map", "%d call%s" % (len(arguments), "s"[len(arguments) < 2:])))
 
 plain = kernel("memset", False)
 archive = write("packed", packed(plain))

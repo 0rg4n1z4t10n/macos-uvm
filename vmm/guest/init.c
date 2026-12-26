@@ -16,7 +16,7 @@
  *   uvm.line=DEVICE  the agent has no vsock and serves this device, or "disk" (agent_line.c)
  *   uvm.launchd=1    hand process 1 over to Apple's launchd as soon as our services run
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
- * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
+ * "uvm-init launchd" hands process 1 over to Apple's launchd (sbin/launchd.apple), as SIGUSR1 to process 1 does up to macOS 15.
  *
  * Times are nanoseconds of kernel uptime, so they don't depend on how fast the
  * console is. They end up in /var/run/uvm-init.txt. */
@@ -477,6 +477,17 @@ static void reap(void)
 				ended(&services[i], status);
 }
 
+static void write_run(const char *path, const char *text)
+{
+	char at[96];
+	snprintf(at, sizeof at, "%s%s", data_at, path);
+	int fd = open(at, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+	if (fd < 0)
+		return;
+	(void)!write(fd, text, strlen(text));
+	close(fd);
+}
+
 static void on_signal(int sig)
 {
 	if (sig == SIGUSR1)
@@ -596,6 +607,7 @@ static void to_launchd(void)
 	/* With a whole macOS's files launchd would check and mount disks as at a Mac's start and stop the VM when that fails. A base made of them has
 	 * a link here that says "recovery's system" from now on (hostbase/base-spec.sh), so launchd starts as it does with recovery's. */
 	close(open(AS_RECOVERY, O_WRONLY | O_CREAT, 0644));
+	unlink(INIT_PID);
 	usleep(20000);
 	reap();
 	if (limit_at && fork() == 0) {
@@ -761,13 +773,10 @@ int init_main(int argc, char **argv)
 		}
 		start_all();
 		if (!written) {
-			char report[64];
-			snprintf(report, sizeof report, "%s/private/var/run/uvm-init.txt", data_at);
-			int f = open(report, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-			if (f >= 0) {
-				(void)!write(f, marks, marks_len);
-				close(f);
-			}
+			char pid[16];
+			snprintf(pid, sizeof pid, "%d", getpid());
+			write_run("/private/var/run/uvm-init.txt", marks);
+			write_run(INIT_PID, pid);
 			for (char *p = marks; *p; p++)
 				if (*p == '\n')
 					*p = ' ';

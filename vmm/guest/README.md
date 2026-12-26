@@ -41,8 +41,8 @@ Tried in one VM with none of Apple's services, then again after the hand-over (l
 | `mktemp`, but in /var/tmp: no per-user folders | `hdiutil`, `diskutil`: `diskarbitrationd` and others |
 | | `dscl`: `opendirectoryd` |
 
-`kill -USR1 1` makes process 1 Apple's launchd (`/sbin/launchd.apple`), with the jobs that the image
-has. Open connections and running commands go on. Our agent goes on too, until launchd has
+`/usr/local/uvm/uvm-init launchd` makes process 1 Apple's launchd (`/sbin/launchd.apple`), with the jobs that the image
+has. Up to macOS 15 `kill -USR1 1` does the same; from macOS 26 on the kernel lets nobody signal process 1. Open connections and running commands go on. Our agent goes on too, until launchd has
 started its job for a new one, which gets the listening socket from it (`agent --take-over SOCKET`), so no
 connection is refused. A new one is needed because only programs it starts find launchd's services. `net` and `dns` go on when the
 image has jobs for them (`JOB="agent net dns"`; each job waits for the old process to end,
@@ -85,7 +85,7 @@ A layer is an extra disk (HFS+ or APFS). The `disks` service mounts it as `/Volu
 
 - `path`: folders of the layer, put before the default PATH of the agent's commands. A command that brings its own PATH
   keeps it.
-- `services`: launchd job files of the layer, loaded when launchd runs (`kill -USR1 1`), also when it already does. Programs in them
+- `services`: launchd job files of the layer, loaded when launchd runs (`uvm-init launchd`), also when it already does. Programs in them
   are named by their full path, `/Volumes/NAME/...`. launchd wants its files to be root's, so it gets a copy.
 - `order`: 0 to 999, 100 if absent. Lower comes first in PATH and is loaded first; then the order of mounting decides.
 

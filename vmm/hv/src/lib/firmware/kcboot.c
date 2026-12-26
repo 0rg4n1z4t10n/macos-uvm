@@ -499,8 +499,8 @@ kcboot_guest_called(void)
 	fprintf(stderr, "kcboot: the check of the library cache's signature is on\n");
 }
 
-/* The one call in the code from START to END that goes to TARGET. */
-static uint8_t *call_to(uint64_t start, uint64_t end, uint64_t target);
+/* The first call in the code from START to END that goes to TARGET. */
+static uint8_t *first_call_to(uint64_t start, uint64_t end, uint64_t target);
 
 /* In macOS 26 the setter is written out in place, twice: movl $1, FIELD(page tables). FIELD is what the getter compares with 0. */
 static bool
@@ -549,26 +549,29 @@ pages_before_their_hash(const uint8_t *kc, size_t kc_size)
 	static const char *const makers[] = {"_vm_shared_region_lookup", "_vm_shared_region_create"};
 	static const char *const setters[] = {"_pmap_set_vm_map_cs_enforced", "_vm_map_cs_enforcement_set"};
 	uint64_t start, end, set, set_end;
-	uint8_t *call;
 
 	if (!weakens_unless("UVM_VMM_KILL_UNSIGNED"))
 		return false;
 	for (int i = 0; i < 4; i++) {
-		bool maker = symbol_range(kc, kc_size, makers[i / 2], &start, &end), setter = symbol_range(kc, kc_size, setters[i % 2], &set, &set_end);
+		int changed = 0, left = 0;
 
-		if (!maker || !setter || start < KERNEL_BASE || end - KERNEL_BASE > lowmem || (call = call_to(start, end, set)) == NULL) {
-			fprintf(stderr, "kcboot: %s -> %s: %s\n", makers[i / 2], setters[i % 2], !maker ? "no maker" : !setter ? "no setter" : "no call");
+		if (!symbol_range(kc, kc_size, makers[i / 2], &start, &end) || !symbol_range(kc, kc_size, setters[i % 2], &set, &set_end) ||
+		    start < KERNEL_BASE || end - KERNEL_BASE > lowmem)
 			continue;
-		}
-		for (int back = sizeof(yes); back <= 16; back++)
-			if (memcmp(call - back, yes, sizeof(yes)) == 0) {
+		for (uint8_t *call = first_call_to(start, end, set); call != NULL; call = first_call_to(start, end, set)) {
+			int back = sizeof(yes);
+
+			while (back <= 16 && memcmp(call - back, yes, sizeof(yes)) != 0)
+				back++;
+			if (back <= 16) {
 				call[1 - back] = 0;
-				return true;
-			}
-		fprintf(stderr, "kcboot: %s -> %s: the 16 bytes before the call:", makers[i / 2], setters[i % 2]);
-		for (int back = 16; back > 0; back--)
-			fprintf(stderr, " %02x", call[-back]);
-		fprintf(stderr, "\n");
+				changed++;
+			} else
+				left++;
+			start = KERNEL_BASE + (uint64_t)(call + 5 - (uint8_t *)gpa(0));
+		}
+		if (changed > 0 && left == 0)
+			return true;
 	}
 	if (no_enforcement_in_place(kc, kc_size))
 		return true;
@@ -584,20 +587,26 @@ commands_first(void)
 }
 
 static uint8_t *
-call_to(uint64_t start, uint64_t end, uint64_t target)
+first_call_to(uint64_t start, uint64_t end, uint64_t target)
 {
-	uint8_t *place = NULL, *p = gpa(start - KERNEL_BASE);
+	uint8_t *p = gpa(start - KERNEL_BASE);
 	int32_t offset;
-	int found = 0;
 
 	for (uint64_t i = 0; i + 5 <= end - start; i++) {
 		memcpy(&offset, p + i + 1, 4);
-		if (p[i] == 0xe8 && start + i + 5 + (uint64_t)(int64_t)offset == target) {
-			place = p + i;
-			found++;
-		}
+		if (p[i] == 0xe8 && start + i + 5 + (uint64_t)(int64_t)offset == target)
+			return p + i;
 	}
-	return found == 1 ? place : NULL;
+	return NULL;
+}
+
+/* The same if there is only one. */
+static uint8_t *
+call_to(uint64_t start, uint64_t end, uint64_t target)
+{
+	uint8_t *call = first_call_to(start, end, target);
+
+	return call == NULL || first_call_to(KERNEL_BASE + (uint64_t)(call + 5 - (uint8_t *)gpa(0)), end, target) != NULL ? NULL : call;
 }
 
 /* The end of the code in the kernel's segment that holds INSIDE, if SIZE more bytes fit into its last page; START is its beginning. */
