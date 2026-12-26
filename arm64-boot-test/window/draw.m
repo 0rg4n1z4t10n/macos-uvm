@@ -429,6 +429,25 @@ static void devices(void) {
     }
 }
 
+/* What Network.framework says of the network, which WebKit and NSURLSession go by. */
+static void network_path(void) {
+    void *lib = dlopen("/System/Library/Frameworks/Network.framework/Network", RTLD_NOW);
+    id (*make)(void) = dlsym(lib, "nw_path_monitor_create");
+    void (*to)(id, dispatch_queue_t) = dlsym(lib, "nw_path_monitor_set_queue"), (*each)(id, void (^)(id)) = dlsym(lib, "nw_path_monitor_set_update_handler"), (*start)(id) = dlsym(lib, "nw_path_monitor_start");
+    int (*status)(id) = dlsym(lib, "nw_path_get_status"), (*reason)(id) = dlsym(lib, "nw_path_get_unsatisfied_reason");
+    bool (*v4)(id) = dlsym(lib, "nw_path_has_ipv4"), (*dns)(id) = dlsym(lib, "nw_path_has_dns");
+    if (!make || !to || !each || !start || !status) return (void)puts("no Network.framework");
+    id m = CFBridgingRelease((__bridge CFTypeRef)make());
+    to(m, dispatch_get_global_queue(0, 0));
+    each(m, ^(id path) {
+        printf("path: %s, reason %d, IPv4 %d, names %d: %s\n", (const char *[]){"invalid", "satisfied", "unsatisfied", "satisfiable"}[status(path) & 3], reason ? reason(path) : -1, v4 ? v4(path) : -1,
+               dns ? dns(path) : -1, [path description].UTF8String);
+        fflush(stdout);
+    });
+    start(m);
+    sleep(2);
+}
+
 int main(int argc, char **argv) {
     if (argc == 3 && !strcmp(argv[1], "as-dock")) return listen_as_dock(atoi(argv[2])), 0;
     if (argc >= 2 && !strcmp(argv[1], "dock")) return dock(argc, argv), 0;
@@ -442,6 +461,7 @@ int main(int argc, char **argv) {
             else if (!strcmp(argv[i], "shader")) metal(true);
             else if (!strcmp(argv[i], "window")) window();
             else if (!strcmp(argv[i], "keys")) keys();
+            else if (!strcmp(argv[i], "path")) network_path();
             else if (!strcmp(argv[i], "devices")) devices();
             else if (!strcmp(argv[i], "titlebar")) titlebar(false);
             else if (!strcmp(argv[i], "titlebar-dark")) titlebar(true);

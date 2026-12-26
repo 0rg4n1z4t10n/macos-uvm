@@ -102,3 +102,21 @@ In the order they are worked on. "Given" is what the app needed beyond the minim
 | MenuBarAgent and the other helpers | When an app needs one | | | |
 
 Not from recovery: Safari (from Apple's full system) and Calculator (from the user's Mac). Both waited for the key store and weren't tried since it opens.
+
+## From the tests of 0.0.16 and 0.0.17
+
+On the owner's Mac, 2026-12-26. "Session" means tried in the VM's side only.
+
+| # | Test | Expected | Seen | 0.0.19 |
+|---|---|---|---|---|
+| A8 | Terminal's own entries in its Dock menu, below the windows | New Window, New Window with Profile and its list, New Command…, New Remote Connection…, each works | 0.0.16: missing | Written. Session: all entries read, New Command… works |
+| W8 | Yellow button, Cmd+M, Minimize in the Window menu | The window goes into the Mac's Dock with its picture. A click there, or its name in the Dock menu, brings it back | 0.0.16: gray in every app | Written. Session: away and back within 0.5 s. Terminal's button stays gray, Cmd+M works there |
+| W9 | A question of an app: RepairAssistant's Cmd+Q, Terminal's Cmd+W while `sleep 999` runs | Only the question itself shows, on its window, and moves with it. No brighter patch in the window, while it shows and after | 0.0.17: a window of its own, too large, and a brighter patch | Written. Session: the question is no longer a window of its own |
+| S5 | Open each app and watch its first second | No black window | 0.0.16: black for 1 to 2 s in Disk Utility and Startup Disk | Since 0.0.17 a window waits for its first picture; not mentioned since |
+| N1 | Web Browser: open google.com | The page | 0.0.16: no such name. 0.0.17: "You Are Not Connected to the Internet" | Both causes repaired. Session: macOS says it's online |
+| N2 | In the VM: open 192.168.127.254 and an address of the home network | Refused | Not tried; reachable up to 0.0.17 | Refused by the filter, tested on Linux |
+| C1 | Calculator | Its window, with letters | 0.0.16, 0.0.17: no window | Window's cause repaired. Its letters will be question marks |
+| R1 | RepairAssistant: open its menus | They open | 0.0.16: froze | Works in 0.0.17 |
+| U1 | Disk Utility: the disk "uvm" | Mounted at /, both disks with name and icon | 0.0.16: not mounted, second disk without name and icon | Mounted since 0.0.17, not looked at. Names and icons open |
+| U2 | Startup Disk's icon in the Dock | Its own | 0.0.16: none | Written, not run |
+| F1 | Safari | Its window | 0.0.16: ends with signal 6 | Open |

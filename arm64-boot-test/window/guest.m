@@ -11,6 +11,7 @@
  *   dock X Y WIDTH HEIGHT SIDE   where the Mac's Dock is, so that zoomed windows stop there; SIDE is 2 for the bottom, 3 left, 4 right
  *   reopen     quit     (what the Dock sends to a program: open a window if there is none, and end)
  *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY     key CODE DOWN FLAGS (DOWN is 2 for a repeat)     (types, codes and flags as in CGEventTypes.h)
+ * uvm-window --parents           each window and the one it hangs on
  * uvm-window --ready             status 0 if the window server takes connections, else 75. It runs for a while before it does, and a program that starts then has no windows
  * uvm-window --dock              waits up to 2 s for the Dock's stand-in, since a program looks for the Dock only when it starts
  * uvm-window --wait SECONDS      ends with status 0 once a program shows a window, else with 1
@@ -22,6 +23,33 @@
 #include <pthread.h>
 #include "dock.h"
 
+/* The windows that hang on another one, such as a sheet with a question, each with that one's number. Not in the headers. */
+static NSDictionary *parents(NSArray *numbers) {
+    static int (*me)(void);
+    static CFTypeRef (*query)(int, CFArrayRef, int), (*result)(CFTypeRef);
+    static bool (*next)(CFTypeRef);
+    static uint32_t (*number)(CFTypeRef), (*parent)(CFTypeRef);
+    if (!parent) {
+        me = dlsym(RTLD_DEFAULT, "SLSMainConnectionID"), query = dlsym(RTLD_DEFAULT, "SLSWindowQueryWindows"), result = dlsym(RTLD_DEFAULT, "SLSWindowQueryResultCopyWindows");
+        next = dlsym(RTLD_DEFAULT, "SLSWindowIteratorAdvance"), number = dlsym(RTLD_DEFAULT, "SLSWindowIteratorGetWindowID"), parent = dlsym(RTLD_DEFAULT, "SLSWindowIteratorGetParentID");
+    }
+    NSMutableDictionary *all = [NSMutableDictionary dictionary];
+    if (numbers.count < 2 || !me || !query || !result || !next || !number || !parent) return all;
+    /* A sheet hangs on an invisible window, and that one on the one it's for. */
+    for (int up = 0; up < 3 && numbers.count; up++) {
+        id asked = CFBridgingRelease(query(me(), (__bridge CFArrayRef)numbers, (int)numbers.count)), found = asked ? CFBridgingRelease(result((__bridge CFTypeRef)asked)) : nil;
+        NSMutableArray *above = [NSMutableArray array];
+        while (found && next((__bridge CFTypeRef)found)) {
+            uint32_t of = parent((__bridge CFTypeRef)found);
+            if (!of) continue;
+            all[@(number((__bridge CFTypeRef)found))] = @(of);
+            if (![numbers containsObject:@(of)]) [above addObject:@(of)];
+        }
+        numbers = above;
+    }
+    return all;
+}
+
 /* Windows of programs, without the menu bar's strips, the pointer and the desktop. Ends when the window server can't be reached. */
 static NSString *listing(void) {
     NSArray *all = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
@@ -29,12 +57,25 @@ static NSString *listing(void) {
     NSMutableString *s = [NSMutableString string];
     CGSize screen = CGDisplayBounds(CGMainDisplayID()).size;
     int n = 0;
+    NSMutableArray *numbers = [NSMutableArray array];
+    NSMutableDictionary *places = [NSMutableDictionary dictionary];
+    for (NSDictionary *w in all)
+        if (![w[(id)kCGWindowLayer] intValue] && [w[(id)kCGWindowAlpha] doubleValue]) [numbers addObject:w[(id)kCGWindowNumber]], places[w[(id)kCGWindowNumber]] = w[(id)kCGWindowBounds];
+    NSDictionary *hangs = parents(numbers);
     for (NSDictionary *w in all) {
         CGRect r;
         if ([w[(id)kCGWindowAlpha] doubleValue] == 0 || !CGRectMakeWithDictionaryRepresentation((CFDictionaryRef)w[(id)kCGWindowBounds], &r)) continue;
         int layer = [w[(id)kCGWindowLayer] intValue];
         if (layer < 0 || layer == kCGMainMenuWindowLevel || layer == kCGStatusWindowLevel || layer >= 1000) continue;
         if (r.origin.y <= 0 && r.origin.x <= 0 && r.size.width >= screen.width && r.size.height <= 40) continue;
+        /* A sheet is larger than it looks, for its shadow, and shows what's behind it there. It's part of the picture of the window it hangs on, which also gets the clicks. */
+        CGRect on;
+        NSNumber *parent = hangs[w[(id)kCGWindowNumber]];
+        for (int up = 0; up < 3 && parent && !places[parent]; up++) parent = hangs[parent];
+        if (!layer && parent && places[parent] && CGRectMakeWithDictionaryRepresentation((CFDictionaryRef)places[parent], &on)) {
+            CGRect both = CGRectIntersection(on, r);
+            if (both.size.width * both.size.height >= r.size.width * r.size.height * 0.8) continue;
+        }
         NSString *title = [w[(id)kCGWindowName] ?: w[(id)kCGWindowOwnerName] ?: @"" stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLPathAllowedCharacterSet] ?: @"";
         [s appendFormat:@"%@ %@ %@ %.0f %.0f %.0f %.0f %@\n", w[(id)kCGWindowNumber], w[(id)kCGWindowOwnerPID], w[(id)kCGWindowLayer], r.origin.x, r.origin.y,
                         r.size.width, r.size.height, title];
@@ -48,6 +89,18 @@ static void post(CGEventRef e, uint64_t flags) {
     CGEventSetFlags(e, (CGEventFlags)flags);
     CGEventPost(kCGHIDEventTap, e);
     CFRelease(e);
+}
+
+/* In pieces, since the way to the host takes no more than 64 KB at once, and an icon can be larger. */
+static void tell(NSString *line) {
+    const char *s = line.UTF8String;
+    flockfile(stdout);
+    for (size_t left = strlen(s), n; left; left -= n, s += n) {
+        n = left < 16384 ? left : 16384;
+        fwrite(s, 1, n, stdout);
+        fflush(stdout);
+    }
+    funlockfile(stdout);
 }
 
 static pid_t program; /* the first one with a window */
@@ -115,12 +168,6 @@ static CGWindowID number_of(id window) {
     return get && !get((__bridge AXUIElementRef)window, &n) ? n : 0;
 }
 
-static void tell(NSString *line) {
-    flockfile(stdout);
-    fputs(line.UTF8String, stdout);
-    fflush(stdout);
-    funlockfile(stdout);
-}
 
 /* Each program sends its port when it starts. */
 static struct { pid_t pid; mach_port_t port; } clients[64];
@@ -161,9 +208,10 @@ static kern_return_t to_program(mach_port_t port, int id, const uint32_t *words,
     return bad;
 }
 
-static kern_return_t finished(pid_t pid, uint32_t window, bool gone) {
+/* TURN is the number that the program gave its request, or 0 where it made none. */
+static kern_return_t finished(pid_t pid, uint32_t window, uint32_t turn, bool gone) {
     dock_message m;
-    return to_program(port_of(pid), PROGRAM_FINISHED, (uint32_t[]){window, 0, gone}, 3, &m, 3000);
+    return to_program(port_of(pid), PROGRAM_FINISHED, (uint32_t[]){window, turn, gone}, 3, &m, 3000);
 }
 
 /* Programs ask the Dock for more than this knows. They get the same "no" that they'd get without a Dock, and don't wait for it. */
@@ -177,11 +225,10 @@ static void *as_dock(void *arg) {
         if (m.h.msgh_id == DOCK_HELLO && (m.h.msgh_bits & MACH_MSGH_BITS_COMPLEX) && m.h.msgh_size >= 40) {
             remember(pid, *(mach_port_t *)(m.bytes + 28));
             *(mach_port_t *)(m.bytes + 28) = MACH_PORT_NULL;
-        } else if (m.h.msgh_id == DOCK_RESTORE && m.h.msgh_size >= 44) {
-            uint32_t window = *(uint32_t *)(m.bytes + 40);
-            /* The program only waits for this once it has asked. An answer that comes before leaves it waiting for 5 s, and a real Dock needs this long for its movement. */
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 300 * NSEC_PER_MSEC), dispatch_get_global_queue(0, 0), ^{
-                kern_return_t bad = finished(pid, window, false);
+        } else if (m.h.msgh_id == DOCK_RESTORE && m.h.msgh_size >= 56) {
+            uint32_t window = *(uint32_t *)(m.bytes + 40), turn = *(uint32_t *)(m.bytes + 52);
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 50 * NSEC_PER_MSEC), dispatch_get_global_queue(0, 0), ^{
+                kern_return_t bad = finished(pid, window, turn, false);
                 if (bad) fprintf(stderr, "window %u came out of the Dock without the program's word: %#x\n", window, bad);
             });
         }
@@ -263,7 +310,7 @@ static void minimize(id window, bool option) {
         if (!button || ![ax(button, @"AXEnabled") boolValue] || [ax(w, @"AXMinimized") boolValue]) continue;
         CGWindowID n = number_of(w);
         tell([NSString stringWithFormat:@"away %u\n", n]);
-        kern_return_t bad = finished(program, n, true);
+        kern_return_t bad = finished(program, n, 0, true);
         if (!bad) continue;
         fprintf(stderr, "window %u didn't go into the Dock: %#x\n", n, bad);
         tell([NSString stringWithFormat:@"back %u\n", n]);
@@ -480,6 +527,16 @@ int main(int argc, char **argv) {
             for (int i = 0; (bad = bootstrap_look_up(bootstrap_port, "com.apple.dock.server", &server)) && i < 200; i++) usleep(10000);
             return bad ? fprintf(stderr, "nothing stands in for the Dock: %d\n", bad), 75 : 0;
         }
+        if (argc == 2 && !strcmp(argv[1], "--parents")) {
+            NSArray *all = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
+            NSMutableArray *numbers = [NSMutableArray array];
+            for (NSDictionary *w in all) [numbers addObject:w[(id)kCGWindowNumber]];
+            NSDictionary *hangs = parents(numbers);
+            for (NSDictionary *w in all)
+                printf("%d on %d on %d, layer %d, %s\n", [w[(id)kCGWindowNumber] intValue], [hangs[w[(id)kCGWindowNumber]] intValue],
+                       [hangs[hangs[w[(id)kCGWindowNumber]] ?: @0] intValue], [w[(id)kCGWindowLayer] intValue], [w[(id)kCGWindowBounds] description].UTF8String);
+            return 0;
+        }
         if (argc == 3 && !strcmp(argv[1], "--wait")) return wait_for_window(atoi(argv[2]));
         if (argc == 3 && !strcmp(argv[1], "--picture")) return picture(argv[2]);
     }
@@ -509,11 +566,7 @@ int main(int argc, char **argv) {
             newest = now;
             pthread_mutex_unlock(&newest_lock);
             bool first = !told && (told = icon(now));
-            flockfile(stdout);
-            fputs(now.UTF8String, stdout);
-            if (first) fputs(told.UTF8String, stdout);
-            fflush(stdout);
-            funlockfile(stdout);
+            tell(first ? [now stringByAppendingString:told] : now);
             if (first) tell_menus(60);
         }
     }

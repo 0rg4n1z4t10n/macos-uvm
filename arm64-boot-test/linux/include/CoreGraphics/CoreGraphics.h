@@ -16,6 +16,7 @@ FRAMEWORK CGFloat CGRectGetMaxY(CGRect);
 FRAMEWORK CGFloat CGRectGetMaxX(CGRect);
 FRAMEWORK CGRect CGRectInset(CGRect, CGFloat dx, CGFloat dy);
 FRAMEWORK bool CGRectIntersectsRect(CGRect, CGRect);
+FRAMEWORK CGRect CGRectIntersection(CGRect a, CGRect b);
 FRAMEWORK bool CGRectEqualToRect(CGRect, CGRect);
 FRAMEWORK bool CGRectMakeWithDictionaryRepresentation(CFDictionaryRef, CGRect *);
 

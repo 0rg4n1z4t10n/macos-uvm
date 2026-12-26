@@ -32,6 +32,8 @@ int run_tool(NSArray<NSString *> *args, NSString **output) {
 static NSArray<NSString *> *not_needed(NSString *root) {
     NSMutableArray *out = [@[@"/System/DriverKit", @"/System/Library/Isp", @"/usr/standalone", @"/usr/share/firmware", @"/System/Library/DriverExtensions",
                              @"/Install macOS 27 Golden Gate.app", @"/System/Installation", @"/.fseventsd"] mutableCopy];
+    /* By this folder macOS's programs tell that they run in recovery. A trial, until a start without it has been seen through. */
+    if (getenv("UVM_NOT_RECOVERY")) [out addObject:@"/System/Library/BaseSystem"];
     for (NSString *n in [NSFileManager.defaultManager contentsOfDirectoryAtPath:[root stringByAppendingString:@"/System/Library/Extensions"] error:nil])
         if ([n hasPrefix:@"AGX"] || [n hasPrefix:@"AppleMobileDisp"] || [n hasPrefix:@"BCMWLAN"])
             [out addObject:[@"/System/Library/Extensions/" stringByAppendingString:n]];
@@ -118,13 +120,15 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
     if (all) [spec appendFormat:@"file\t%@\t%@\t644\n", write_file(@"launchd.plist", [NSPropertyListSerialization dataWithPropertyList:all format:NSPropertyListBinaryFormat_v1_0 options:0 error:nil]), list];
     write_file(@"base-jobs.txt", [facts dataUsingEncoding:NSUTF8StringEncoding]);
 
-    NSString *network = @"i=0\nuntil grep -qs ^nameserver /private/var/run/resolv.conf || [ $i = 60 ]; do sleep 0.5; i=$((i + 1)); done\n"
-                         "set -- $(ifconfig en0 | awk '/inet /{print $2, $4}')\n[ -n \"$2\" ] || exit 0\n"
-                         "{\necho d.init\necho \"d.add Addresses * $1\"\n"
-                         "echo \"d.add SubnetMasks * $(($2 >> 24 & 255)).$(($2 >> 16 & 255)).$(($2 >> 8 & 255)).$(($2 & 255))\"\n"
-                         "echo d.add InterfaceName en0\necho \"d.add Router $(route -n get default | awk '/gateway/{print $2}')\"\n"
-                         "echo set State:/Network/Service/uvm/IPv4\necho d.init\n"
-                         "echo \"d.add ServerAddresses * $(awk '/^nameserver/{printf \"%s \", $2}' /private/var/run/resolv.conf)\"\n"
+    /* configd forgets the route and the name server that it finds when it starts. Where they're gone, both are the first address of the network, as with gvproxy and with
+     * Apple's vmnet. It sets the route again itself once it knows. */
+    NSString *network = @"i=0\nuntil set -- $(ifconfig en0 2> /dev/null | awk '/inet /{print $2, $4}') && [ -n \"$2\" ] || [ $i = 120 ]; do sleep 0.25; i=$((i + 1)); done\n"
+                         "[ -n \"$2\" ] || exit 0\nmask=$(($2)) address=$1\nfour() { echo $(($1 >> 24 & 255)).$(($1 >> 16 & 255)).$(($1 >> 8 & 255)).$(($1 & 255)); }\n"
+                         "IFS=.; set -- $address; unset IFS\nfirst=$(four $(((($1 << 24 | $2 << 16 | $3 << 8 | $4) & mask) + 1)))\n"
+                         "router=$(route -n get default 2> /dev/null | awk '/gateway/{print $2}')\nnames=$(awk '/^nameserver/{printf \"%s \", $2}' /private/var/run/resolv.conf 2> /dev/null)\n"
+                         "{\necho d.init\necho \"d.add Addresses * $address\"\necho \"d.add SubnetMasks * $(four $mask)\"\n"
+                         "echo d.add InterfaceName en0\necho \"d.add Router ${router:-$first}\"\n"
+                         "echo set State:/Network/Service/uvm/IPv4\necho d.init\necho \"d.add ServerAddresses * ${names:-$first}\"\n"
                          "echo set State:/Network/Service/uvm/DNS\n} | scutil\n";
     [spec appendFormat:@"file\t%@\t/usr/local/uvm/tell-network.sh\t755\n", write_file(@"tell-network.sh", [network dataUsingEncoding:NSUTF8StringEncoding])];
     NSString *template = @"/System/Library/Templates/Data";
@@ -225,7 +229,8 @@ int trust_folder(NSString *at, NSString *disk) {
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     /* A higher number whenever this file writes something else to the disk. */
-    NSMutableString *recipe = [[@"16 " stringByAppendingString:kept_jobs] mutableCopy];
+    NSMutableString *recipe = [[@"17 " stringByAppendingString:kept_jobs] mutableCopy];
+    if (getenv("UVM_NOT_RECOVERY")) [recipe appendString:@" not-recovery"];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-remote", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;

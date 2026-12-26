@@ -3,9 +3,10 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
-- **New since 0.0.17:** an app's own entries in the menu of its Dock icon, such as Terminal's New Window with Profile. The yellow button sends a window into the Mac's Dock, and a click there
+- **New since 0.0.17:** Calculator's window comes up. Its letters may show as question marks, because it needs other libraries than the rest. Web Browser is online. A question of an app, such as "Are you sure you want to
+  exit", stays in the window it belongs to. An app's own entries in the menu of its Dock icon, such as Terminal's New Window with Profile. The yellow button sends a window into the Mac's Dock, and a click there
   brings it back. The virtual machine reaches the internet, but no longer this Mac or its network. Startup Disk has its icon.
-- **New since 0.0.16:** pages load in Web Browser. RepairAssistant no longer hangs. A window comes up with its first picture, not black. Disk Utility shows the system's disk as mounted.
+- **New since 0.0.16:** RepairAssistant no longer hangs. A window comes up with its first picture, not black. Disk Utility shows the system's disk as mounted.
 - **New since 0.0.15:** the app's own menus in the Mac's menu bar, its windows in the menu of its Dock icon, and windows that overlap each keep their own picture. Startup Disk and
   RepairAssistant can be opened too.
 - **New since 0.0.14:** the first picture comes as soon as an app draws, not 30 s after the start. Disk Utility lists the virtual machine's disks. A click on the Dock icon and

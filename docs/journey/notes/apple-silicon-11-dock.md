@@ -19,11 +19,10 @@ The yellow button took longer:
   the window left the screen, and the app counted it as minimized. Sent with a 0 it finishes the way back, which the app begins when the Dock says that the window
   was chosen (97000).
 
-**What was wrong once more.** Our first version answered 5 ms after the app asked for its window back. The app then waited 5 seconds. By hand, with a second between the two, it
-had worked at once. We think the app only starts to wait after it has asked, and misses an answer that comes too soon. The program now waits 300 ms, about as long as the
-real Dock's movement takes. This is still to be proven.
+**What was wrong once more.** On the way back the window took 5 seconds. Our first guess was that we answered too soon, and a wait of 300 ms didn't help. The app's request
+(96509) ends with a number that counts up, 1, 2, 3. The app waits for the answer with that number, and ours carried a 0. With the number the window is back within half a second.
 
 **How it was proven.** In the remote session on a real Mac: all of Terminal's entries read with their profiles, "New Command…" opened its window, Disk Utility's and Terminal's windows went away and
-came back.
+came back, four times within half a second each once the number was right.
 
 **What others knew.** Nothing that we found describes these messages. The numbers come from watching the apps and from the names of functions in Apple's libraries.

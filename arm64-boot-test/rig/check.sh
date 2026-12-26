@@ -33,6 +33,7 @@ run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" "$3" > "$WORK/$1/out.txt
 [ -s rig/list ] && { echo "== stored sizes"; "$T" list | grep -E -f rig/list; }
 grep -q "+own\|+base" rig/runs && { guest/build.sh build/helpers && cp build/uvm-base-key build/helpers/ || exit; }
 grep -q "+own" rig/runs && "$T" prepare "$PWD/build/helpers/uvm-init"
+[ -f rig/not-recovery ] && export UVM_NOT_RECOVERY=1
 grep -q "+base" rig/runs && { time "$T" prepare-base "$PWD/build/helpers" | grep -v progress; ls -la ~/Library/Caches/macos-uvm-boot-test; }
 grep -q "+safari" rig/runs && { df -h /; time "$T" prepare-safari "$PWD/build/helpers" | grep -v progress; ls -la ~/Library/Caches/macos-uvm-boot-test; df -h /; }
 [ "$(uname -m)" = arm64 ] && { echo "== drawing on this Mac itself"; cp build/helpers/uvm-draw "$WORK/draw"; codesign -s - -f "$WORK/draw" 2> /dev/null; "$WORK/draw" metal shader; }

@@ -464,7 +464,7 @@ static void take_icon(NSString *line) {
 
 static void *talk(void *arg) {
     char **a = arg, kind;
-    static char data[1 << 16];
+    static char data[1 << 20];
     NSString *json = [NSString stringWithFormat:@"{\"op\":\"exec\",\"argv\":[\"%s\"]}", a[1]];
     NSMutableString *text = [NSMutableString string];
     for (int n;;) {
@@ -502,6 +502,7 @@ static void *talk(void *arg) {
                 }
             }
         }
+        printf("uvm-window went away%s\n", n < 0 ? ", or said more at once than fits" : "");
         dispatch_sync(sender, ^{ channel = -1; });
         close(fd);
         [text setString:@""];
