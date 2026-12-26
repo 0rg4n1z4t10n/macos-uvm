@@ -17,4 +17,7 @@ ANSWERS_AFTER=3 boot runs start 20 > out 2>&1; grep -q "ROW runs *1.00 1.50" out
 kill "$(cat vm-runs/uvm-vmm.pid)"; sleep 0.3; vm_ended /x/uvm-vmm-core "$(cat vm-runs/uvm-vmm.pid)" || bad "an ended VM counts as running"
 s=$SECONDS; ANSWERS_AFTER=30 boot ends start 1 > out 2>&1; grep -q "ends: the VMM has ended" out && [ $((SECONDS - s)) -lt 10 ] || { cat out; bad "a VM that ended wasn't noticed"; }
 s=$SECONDS; ANSWERS_AFTER=30 boot never false > out 2>&1; grep -q "never ran" out && [ $((SECONDS - s)) -lt 10 ] || { cat out; bad "a VM that never ran wasn't noticed"; }
+printf '#!/bin/sh\n[ -f "%s/looked" ] && exit 0; touch "%s/looked"; exit 1\n' "$t" "$t" > bin/pgrep
+seen -f uvm-vmm-core || bad "seen gave up after one look missed a running VM"
+printf '#!/bin/sh\nexit 1\n' > bin/pgrep; onevm || bad "onevm saw a VM where none runs"
 echo "test_boot.sh: all good"
