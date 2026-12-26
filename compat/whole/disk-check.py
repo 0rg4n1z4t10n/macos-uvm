@@ -4,10 +4,16 @@ import collections, concurrent.futures, hashlib, json, os, stat, subprocess, sys
 
 disk, files, mnt = sys.argv[1], json.load(open(sys.argv[2]))["files"], sys.argv[3]
 at = 1 << 20
-loop = subprocess.run(["losetup", "-r", "-f", "--show", "-o", str(at), disk], check=True, capture_output=True, text=True).stdout.strip()
-r = subprocess.run(["fsck.hfsplus", "-n", "-f", loop], capture_output=True, text=True)
-print("fsck: %s" % (r.stdout.strip().splitlines() or r.stderr.splitlines() or ["nothing said"])[-1], "exit", r.returncode)
+loop = subprocess.run(["losetup", "-f", "--show", "-o", str(at), disk], check=True, capture_output=True, text=True).stdout.strip()
+# Not with -n: Debian's version then calls every volume with a journal corrupt (test_hostfs.py). It says so if it repairs anything.
+r = subprocess.run(["fsck.hfsplus", "-y", "-f", loop], capture_output=True, text=True)
+said = r.stdout.strip().splitlines() or r.stderr.splitlines() or ["nothing said"]
+print("fsck: exit %d, %s" % (r.returncode, said[-1]))
+if r.returncode or "appears to be OK" not in r.stdout or "REPAIRED" in r.stdout:
+    print("\n".join(said[:40]))
+    sys.exit(1)
 os.makedirs(mnt, exist_ok=True)
+subprocess.run(["modprobe", "hfsplus"])
 subprocess.run(["mount", "-t", "hfsplus", "-o", "ro", loop, mnt], check=True)
 KEPT = "System/Volumes/Preboot/Cryptexes/OS/"
 

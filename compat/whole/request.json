@@ -1,1 +1,1 @@
-{"versions": ["15.8.5", "11.0.1", "13.0", "26.7.5"], "command": "sudo apt-get install -y -qq lzfse hfsprogs > /dev/null; python3 -u compat/whole/mtree-probe.py $VERSION; compat/whole/base-check.sh $VERSION /mnt/w/base"}
+{"versions": ["11.0.1 base", "13.0 base", "15.8.5 base", "26.7.5 base", "11.0.1 swift", "13.0 swift", "26.7.5 swift"], "command": "set -- $VERSION; sudo apt-get install -y -qq lzfse hfsprogs > /dev/null; if [ $2 = base ]; then python3 -u compat/whole/mtree-probe.py $1; fi; compat/whole/$2-check.sh $1 /mnt/w/base"}

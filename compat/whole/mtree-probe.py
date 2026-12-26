@@ -16,10 +16,14 @@ while at < len(b):
     h, blobs = whole.header(b[at + 6:at + size])
     at += size
     n = sum(s for _, s in blobs)
+    print("entry %r, %d bytes, begins %r" % (h.get("PAT"), n, b[at:at + 96]))
     if h.get("PAT") == "mtree.txt":
         text = b[at:at + n]
-        break
     at += n
+z = zipfile.ZipFile(remote)
+for i in z.infolist():
+    if re.search(r"bom|digest|manifest|\.plist$|sig|hash|receipt", i.filename, re.I) and "Manifests/Boot" not in i.filename and "SFR" not in i.filename:
+        print("%12d %s" % (i.file_size, i.filename))
 lines = text.split(b"\n")
 print("%s: %s, %d lines" % (sys.argv[1], name, len(lines)))
 for l in lines[:14] + [b"..."] + lines[-4:]:
@@ -29,6 +33,6 @@ for i, l in enumerate(lines):
     if re.search(rb"(^|[ /])(zsh|sudo|libSystem\.B\.dylib|BootKernelExtensions\.kc|vi|dyld_shared_cache_x86_64h|A\\s|\S*\\\d+\S*)( |$)", l) and shown < 14:
         shown += 1
         print(i, repr(l[:420]))
-words = collections.Counter(w.split(b"=")[0] for l in lines for w in l.split()[1:] if b"=" in w)
+words = collections.Counter(w.split(b"=")[0] for l in lines for w in l.split() if b"=" in w)
 print(words.most_common(30))
 print("types", collections.Counter(re.findall(rb"type=(\w+)", text)).most_common())

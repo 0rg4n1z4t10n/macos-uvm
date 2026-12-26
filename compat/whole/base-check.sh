@@ -13,4 +13,5 @@ df -h "$w" | tail -1
 kernel=$w/root/System/Library/KernelCollections/BootKernelExtensions.kc
 PATH="$here:$PATH" ROOT="$w/root" FACTS="$w/root.facts" GUEST="$w/guest" KERNEL="$kernel" "$w/uvm/vmm/hostbase/hostbase.sh" image "$w/base" "$what"
 rm "$w/base/boot.kc"
+sudo modprobe hfsplus 2> /dev/null || sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)" > /dev/null
 sudo python3 "$here/disk-check.py" "$w/base/disk.img" "$w/root.json" "$w/mnt"
