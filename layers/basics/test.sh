@@ -20,5 +20,6 @@ check du bash -c '[ "$(du -sk from | cut -f1)" -gt 100 ]'
 same sha256sum "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -" bash -c 'printf abc | sha256sum'
 same shasum "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -" bash -c 'printf abc | shasum -a 256'
 check shasum-c bash -c 'shasum -a 256 t.txt > sums && shasum -a 256 -c sums'
+same xcode-select "/usr status 0" bash -c 'echo "$(DEVELOPER_DIR=/usr xcode-select -p) status $?"'
 [ "$(id -u)" = 0 ] && same sudo 0 sudo -E id -u
 finish

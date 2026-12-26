@@ -69,7 +69,7 @@ start() {
     n=$((n + 1))
   done
   cp -c disks/uvmwork.img "work-$VM.img" || return 1
-  DISKS="$disks$OUT/work-$VM.img" MORE_BOOT_ARGS="uvm.layers=$n" NETKEY=$KEY boot "$VM" "$B/uvm-start" "$OUT/base/disk.img" "vm-$VM"
+  DISKS="$disks$OUT/work-$VM.img" MORE_BOOT_ARGS="uvm.layers=$n ${BOOT_EXTRA:-}" NETKEY=$KEY boot "$VM" "$B/uvm-start" "$OUT/base/disk.img" "vm-$VM"
   [ -s "vm-$VM/ready.json" ] || { cat "vm-$VM/vmm.err"; return 1; }
   uc exec --timeout 20 -- /bin/bash -c 'for l; do [ -d "/Volumes/$l" ] || echo "NOT MOUNTED: $l"; done; mount | grep /Volumes/; cat /var/run/uvm-disks.log 2> /dev/null | tail -5' - "$@" uvmwork | tee "log/mounts-$VM.txt" | grep "NOT MOUNTED" && { cat "log/mounts-$VM.txt"; return 1; }
   tar -C "$GITHUB_WORKSPACE" --exclude '*/files' -cf - layers | uc exec -i --timeout 60 -- /usr/bin/tar -C /Volumes/uvmwork -xf -
@@ -84,7 +84,7 @@ serve() {
   local name=$1 r=$2; shift 2
   [ "${SERVED:-}" = "$r" ] || { rm -rf svc svc.img svc.dmg; services "$r" || return; SERVED=$r; }
   start "$name" "$@" svc || { stop; return 1; }
-  launchd
+  local t=$SECONDS; launchd; echo "services $r: up after $((SECONDS - t)) s"
 }
 into() { tar -C "$1" -cf - "$2" | uc exec -i --timeout 300 -- /bin/bash -c "mkdir -p '$3' && exec /usr/bin/tar -C '$3' -xf -"; }
 in_layer() { uc exec --timeout 1200 -e "UVM_DATA=/Volumes/$1" -e "PATH=$BASEPATH" -w "/Volumes/$1" -- /bin/bash "${@:2}"; }
@@ -124,13 +124,13 @@ launchd() {
   for _ in $(seq 40); do uc exec --timeout 20 -- /bin/bash -c 'launchctl list 2> /dev/null | grep -q trustd' 2> /dev/null && break; sleep 0.5; done
   uc exec --timeout 20 -- /bin/bash -c 'launchctl list | tr "\n" ";"' | cut -c1-600; echo
 }
-# round NAME LAYER... [with ALSO=LAYERS]: makes the missing layers and tests each right after it is made, then those in ALSO; tests all of them if none is missing.
+# round NAME LAYER... [with ALSO=LAYERS, NOTEST=1 to make the layers only]: makes the missing layers and tests each right after it is made, then those in ALSO; tests all of them if none is missing.
 round() {
   local name=$1 l; shift; MADE= GUESTPATH=
   start "$name" "$@" || { echo "ROUND $name: the VM didn't start"; stop; return 1; }
   if [ -n "$NEW" ]; then
     GUESTPATH=$(for l in "$@"; do [ "$l" = svc ] || descriptor "$l" | python3 -c 'import json, sys; print(":".join("/Volumes/%s/%s" % (sys.argv[1], p) for p in json.load(sys.stdin)["path"]))' "$l"; done | tr '\n' ':')$BASEPATH
-    for l in $NEW; do make_layer "$l" && test_layer "$l"; done
+    for l in $NEW; do make_layer "$l" && [ -z "${NOTEST:-}" ] && test_layer "$l"; done
     for l in ${ALSO:-}; do test_layer "$l" "with $*"; done
     for l in $MADE; do uc exec --timeout 60 -- /bin/bash -c "cd /; /bin/sync; /sbin/umount /Volumes/$l || /sbin/mount -ur /Volumes/$l" && mv "new-$l.img" "$l.img"; done
   else

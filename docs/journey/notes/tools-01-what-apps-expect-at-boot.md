@@ -10,7 +10,9 @@
 - **Cause 2, the version number:** `kern.osproductversion` is empty until process 1 sets it, and only process 1 may, once. Chromium reads it first thing and ends
   itself when it is empty.
 - **Cause 3, the register of running apps:** Firefox, Chrome and WebKit ask `launchservicesd` for a number and end without one. With it and five more of Apple's
-  services Playwright's Firefox opens a page, clicks a button and takes a picture.
+  services Playwright's Chromium and Firefox open a page, click a button and take a picture, and Chrome runs a page's script.
 - **Cure:** causes 1 and 2 are two or three system calls in our process 1 and our agent, for every VM. Cause 3 is a layer of services (`apps`) for those who need it.
 - **Dead end:** signing Chrome's programs again, so that it accepts our stand-ins for missing frameworks. It works but changes the app. Chrome only refuses files
   without any signature, so the stand-ins get one of the kind that Apple's linker makes.
+- **Proven** on a Mac in session 5 (51900139653): the version reads 15.8.3, commands have session 100000, and Node sets its title without our workaround.
+- **Open:** Playwright's WebKit starts and waits; the kernel ends Mozilla's own Firefox within a second.
