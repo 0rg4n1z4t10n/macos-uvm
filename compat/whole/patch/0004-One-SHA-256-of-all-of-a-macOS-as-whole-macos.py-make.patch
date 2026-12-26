@@ -1,9 +1,9 @@
-From 2fdcfbda7580dc15886bbcf6c6c063a7e94cbe13 Mon Sep 17 00:00:00 2001
+From d355d4209ae2472e86ebe53297bffc3b33e3aef1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 05:35:44 +0000
-Subject: [PATCH 4/4] fixup! All files of a macOS out of Apple's whole update,
- without root (UVMCore/WholeMacOS.swift)
+Subject: [PATCH 4/4] One SHA-256 of all of a macOS, as whole-macos.py makes it
 
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  Sources/UVMCore/WholeMacOS.swift         | 62 ++++++++++++++++--------
  Tests/UVMCoreTests/WholeMacOSTests.swift |  4 +-
