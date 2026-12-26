@@ -1,5 +1,20 @@
 # Measured on a real Apple silicon Mac
 
+## Boot test 0.0.28: Terminal, from the click to the picture
+
+The owner's M5 Max, 2026-12-26, by hand, one start each. Milliseconds. Earlier figures for app starts left out the Mac's side and the last step, so they can't be compared with these.
+
+| Step | Right after installing | Again | App opened anew |
+|---|---|---|---|
+| The Mac's side: helper, app's program, kernel's file | 215 | 81 | 79 |
+| The base disk, and the disk with our programs | 24,899 | 1 | 0 |
+| The VM's start up to our agent's first answer | 289 | 178 | 167 |
+| launchd and the window server | 1,087 | 1,047 | 1,050 |
+| The Dock's place, and the app is told to start | 277 | 259 | 263 |
+| The app opens its first window in the VM | 2,120 | 2,252 | 2,066 |
+| Its first real picture is on the Mac | 21 | 76 | 164 |
+| **All** | **28,910** | **3,895** | **3,789** |
+
 ## Boot test 0.0.11: Terminal in a window of the Mac
 
 The owner's M5 Max, macOS 26.7.2, 2026-12-25, by hand, a handful of starts.
