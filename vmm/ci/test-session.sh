@@ -39,7 +39,7 @@ going_on() ( # NAME LIVE.SH START-FILE SCRIPTS-FOLDER
   echo 'if true; then echo five' > "$4/005.sh"
   echo stop > "$4/006.sh"
   git add -A; git commit -qm x; git remote add origin "$t/origin.git"; git push -q origin "HEAD:refs/heads/$name"
-  session mac1 1 30
+  session mac1 1 40
   ok "$name: the first Mac ran 1 and 2, was cut off in 3, with 4 beside it" 'logs 001.log | grep -q "exit 0" && logs 003.log | grep -q "== 3" && ! logs 003.log | grep -q "exit" && logs 004.log | grep -q "^four"'
   touch "$w/second"; session mac2 2 60
   ok "$name: the second Mac ran the setup script again" 'logs 001-again1.log | grep -q "^one"'
@@ -59,8 +59,8 @@ worn_out() ( # NAME LIVE.SH START-FILE SCRIPTS-FOLDER: goes on with a new Mac af
   printf '#!/bin/bash\n' > vmm/ci/vm-down.sh; printf '#!/bin/bash\necho HOST\n' > vmm/hosts/whoami.sh; chmod +x vmm/ci/vm-down.sh vmm/hosts/whoami.sh
   printf 'first=1\n' > "$3"
   git add -A; git commit -qm start; first=$(git rev-parse HEAD)
-  printf '#!/bin/bash\nsleep 1.5\n' > uvm-vmm-core; chmod +x uvm-vmm-core
-  vms() { echo "for i in \$(seq $1); do bash \"\$GITHUB_WORKSPACE/uvm-vmm-core\"; done; echo $2"; }
+  printf '#!/bin/bash\nsleep 1.5\n' > qemu-system-x86_64; chmod +x qemu-system-x86_64
+  vms() { echo "for i in \$(seq $1); do bash \"\$GITHUB_WORKSPACE/qemu-system-x86_64\"; done; echo $2"; }
   { echo '#starts 2'; vms 2 one; } > "$4/001.sh"
   { echo '#starts 2'; vms 2 two; } > "$4/002.sh"
   { echo; vms 2 "" ; echo 'sleep 6; echo three'; } > "$4/003.sh"
