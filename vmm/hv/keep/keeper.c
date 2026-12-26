@@ -53,12 +53,14 @@ own(int fd)
 	return (high);
 }
 
-/* What the guest before left on the thread's stack goes, without a call that would need the stack itself. */
-static void
+/* What the guest left on the thread's stack goes, up to where this function itself is. Nothing here calls anything. */
+static void __attribute__((noinline))
 wipe_stack(struct cpu *c)
 {
-	char *end = (char *)__builtin_frame_address(0) - 8192;
+	char *end;
 
+	__asm__ volatile("mov %%rsp, %0" : "=r"(end));
+	end -= 256;	/* the ABI lets a function use 128 bytes below its stack */
 	for (volatile uint64_t *p = (volatile uint64_t *)(void *)c->stack; (char *)p < end; p++)
 		if (*p != 0)
 			*p = 0;

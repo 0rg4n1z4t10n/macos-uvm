@@ -365,6 +365,7 @@ struct kept_cpu {
 	struct kvm_xsave xsave;
 	struct kvm_xcrs xcrs;
 	struct kvm_mp_state mp;
+	bool has_cpuid;
 	uint32_t msrs;
 	struct kvm_msr_entry msr[1024];
 };
@@ -420,12 +421,6 @@ renew_cpu(int vcpuid)
 	struct kept_cpu *k = uvm_keep->cpu[vcpuid];
 	struct kvm_msr_entry clock = { .index = MSR_TSC };
 
-	/* KVM still has to finish the last access of the guest before, which changes registers. */
-	k->run->kvm_dirty_regs = 0;
-	k->run->kvm_valid_regs = 0;
-	k->run->immediate_exit = 1;
-	(void)ioctl(k->fd, KVM_RUN, 0);
-	memset(k->run, 0, (size_t)run_size);
 	k->events.flags = KVM_VCPUEVENT_VALID_NMI_PENDING | KVM_VCPUEVENT_VALID_SHADOW;
 	if (ioctl(k->fd, KVM_SET_SREGS, &k->sregs) != 0 || ioctl(k->fd, KVM_SET_REGS, &k->regs) != 0 ||
 	    ioctl(k->fd, KVM_SET_XCRS, &k->xcrs) != 0 || ioctl(k->fd, KVM_SET_XSAVE, &k->xsave) != 0 ||
@@ -447,6 +442,18 @@ uvm_keep_unmap(void)
 	for (uint32_t i = 0; i < MAX_SLOTS; i++)
 		if (slots[i].used)
 			hv_vm_unmap(slots[i].gpa, slots[i].size);
+	for (int i = 0; i < KEEP_CPUS; i++) {
+		struct kept_cpu *k = uvm_keep->cpu[i];
+
+		if (k == NULL)
+			continue;
+		/* KVM still has to finish the guest's last access, which changes registers. */
+		k->run->kvm_dirty_regs = 0;
+		k->run->kvm_valid_regs = 0;
+		k->run->immediate_exit = 1;
+		(void)ioctl(k->fd, KVM_RUN, 0);
+		memset(k->run, 0, (size_t)run_size);
+	}
 }
 #endif
 
@@ -1250,7 +1257,16 @@ kvm_run_vcpu(void *arg, int vcpuid, register_t rip, void *rendezvous, void *susp
 		run->s.regs.regs.rip = (uint64_t)rip;
 	if (!v->started) {
 		run->s.regs.sregs.apic_base = vlapic_get_apicbase(vlapic);
+#ifdef UVM_KEPT
+		/* KVM takes no other CPUID once a vCPU has run, and client.c gives a keeper only guests that want the same. */
+		struct kept_cpu *k = uvm_keep->cpu[vcpuid];
+
+		if (!k->has_cpuid)
+#endif
 		set_cpuid(vcpuid);
+#ifdef UVM_KEPT
+		k->has_cpuid = true;
+#endif
 		v->started = true;
 	}
 	do {

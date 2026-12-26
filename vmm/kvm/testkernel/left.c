@@ -212,7 +212,7 @@ static void leave_cpu(void *end)
 	    "mov %%rbx, %%r10; mov %%rbx, %%r11; mov %%rbx, %%r12; mov %%rbx, %%r13; mov %%rbx, %%r14; mov %%rbx, %%r15;"
 	    "mov %%rbx, %%rbp; test %%edx, %%edx; jz 2f; cmp $1, %%edx; je 3f; cmp $0xcf9, %%edx; je 4f; outw %%ax, %%dx; 2: pause; jmp 2b;"
 	    "4: outb %%al, %%dx; jmp 2b;"
-	    "3: lidt (%%rsp); push $0; push $0; lidt (%%rsp); ud2"
+	    "3: push $0; push $0; lidt (%%rsp); ud2"
 	    :: "r"(MARK), "d"(((uint32_t *)end)[0]), "a"(((uint32_t *)end)[1]) : "memory");
 }
 

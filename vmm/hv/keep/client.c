@@ -221,6 +221,26 @@ reach(const struct sockaddr_un *at, const char *exe, const char *library, const 
 	return (-1);
 }
 
+/* What a guest shares a keeper by. KVM can't change the CPUID of a processor that has run, so there it's also what goes into that. */
+static bool
+make_key(char *key, size_t size, const char *name, const struct stat *st, const char *library, int argc, char **argv)
+{
+	int n = snprintf(key, size, "%s|%u|%u|%s|%s|%s|%s|%s|%llu|%llu|%lld|%s", name, (unsigned)getuid(), (unsigned)geteuid(),
+	    env("SUDO_UID"), env("RUNNER_TRACKING_ID"), env("GITHUB_RUN_ID"), env("GITHUB_RUN_ATTEMPT"), env("GITHUB_JOB"),
+	    (unsigned long long)st->st_dev, (unsigned long long)st->st_ino, (long long)st->st_mtime, library);
+
+#ifdef __linux__
+	for (int i = 1; i < argc && n < (int)size; i++)
+		if (strncmp(argv[i], "-c", 2) == 0)
+			n += snprintf(key + n, size - (size_t)n, "|%s%s", argv[i], argv[i][2] == '\0' && i + 1 < argc ? argv[i + 1] : "");
+	if (n < (int)size)
+		n += snprintf(key + n, size - (size_t)n, "|%s|%s", env("UVM_VMM_CPU_MODEL"), env("UVM_KVM_INTEL"));
+#else
+	(void)argc, (void)argv;
+#endif
+	return (n < (int)size);
+}
+
 void
 uvm_keep_client(int argc, char **argv)
 {
@@ -248,9 +268,7 @@ uvm_keep_client(int argc, char **argv)
 	snprintf(library, sizeof(library), "%s/uvm-vmm-guest.so", here);
 	if (access(exe, X_OK) != 0 || stat(library, &st) != 0)
 		return;
-	if (snprintf(key, sizeof(key), "%s|%u|%u|%s|%s|%s|%s|%s|%llu|%llu|%lld|%s", name, (unsigned)getuid(), (unsigned)geteuid(),
-	    env("SUDO_UID"), env("RUNNER_TRACKING_ID"), env("GITHUB_RUN_ID"), env("GITHUB_RUN_ATTEMPT"), env("GITHUB_JOB"),
-	    (unsigned long long)st.st_dev, (unsigned long long)st.st_ino, (long long)st.st_mtime, library) >= (int)sizeof(key))
+	if (!make_key(key, sizeof(key), name, &st, library, argc, argv))
 		return;
 	for (const char *p = key; *p != '\0'; p++)
 		hash = (hash ^ (uint8_t)*p) * 1099511628211ull;

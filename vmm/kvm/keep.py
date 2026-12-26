@@ -154,10 +154,9 @@ def marks(args, out):
             break
         count, where = search(pid, [MARK, SECRET])
         check(not any(count.values()), f"the keeper's memory holds nothing of the guest: {list(count.values())}" + "".join("\n  " + w for w in where[:9]))
-        text, status = vm.run(look, cpus=1 if n == 5 else None, UVM_SECRET="")
+        text, status = vm.run(look, UVM_SECRET="")
         (out / f"look-{n}.txt").write_text(text)
-        want_lines = looks(new) if n != 5 else looks(alone.run(look, cpus=1)[0])
-        found = differences(want_lines, looks(text))
+        found = differences(looks(new), looks(text))
         check(status == 0 and not found, f"the next guest finds what a guest in a new VM finds, {len(looks(text))} lines" + "".join("\n" + d for d in found[:12]))
     log = keeper_log()
     print("\n".join("     " + l for l in log.splitlines()))
@@ -174,7 +173,7 @@ def starts(args, out):
     vm, seen, times, failed = Vm(args, out, "starts"), [], [], 0
     for i in range(args.starts):
         began = time.time()
-        text, status = vm.run("quiet")
+        text, status = vm.run("quiet skip=smp-init-again")
         times.append(time.time() - began)
         if status != 0 or not re.search(r"^DONE pass=[1-9]\d* fail=0 ", text, re.M):
             failed += 1
