@@ -20,7 +20,7 @@ codesign = importlib.util.module_from_spec(importlib.util.spec_from_loader("code
 loader.exec_module(codesign)
 
 BIN, LIBEXEC, SHARE = "./usr/local/bin/", "./usr/local/libexec/macos-uvm/", "./usr/local/share/macos-uvm/"
-NEEDED = [BIN + "uvm", BIN + "uvm-runner", LIBEXEC + "uvm-agent", SHARE + "bench.sh", SHARE + "examples/minimal/uvm.yaml", SHARE + "runner/guest/install-runner.sh", SHARE + "licenses/NOTICE.md"]
+NEEDED = [BIN + "uvm", BIN + "uvm-runner", LIBEXEC + "uvm-agent", SHARE + "bench.sh", SHARE + "examples/minimal/uvm.yaml", SHARE + "runner/guest/install-runner.sh", SHARE + "runner/recovery/layer.sh", SHARE + "examples/runner-recovery/uvm.yaml", SHARE + "licenses/NOTICE.md"]
 VMM = [LIBEXEC + name for name in ("uvm-vmm", "uvm-vmm-core", "uvm-start", "apfs-volumes", "smc-osk", "firmware/BHYVE.fd", "opencore.img", "opencore-recovery.img", "recovery/mkrecovery.sh",
                                    "direct-boot.sh", "kexts.txt", "vmm/ci/mkbase.sh", "vmm/guest/build/uvm-init", "vmm/guest/build/uvm-net", "vmm/guest/build/uvm-pid1",
                                    "vmm/hostbase/build/hostfs")] + [SHARE + "licenses/hyperkit.txt"]

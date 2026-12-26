@@ -13,6 +13,10 @@ echo "uvm-run: runner config found at $cfg"
 mkdir -p $d && chmod 700 $d && rm -f $d/exit $d/job.log
 cp "$cfg" $d/job.jit && chmod 600 $d/job.jit
 rm -f "$cfg" 2> /dev/null
+node=$(ls "$here"/actions-runner/externals/node*/bin/node 2> /dev/null | tail -1)
+name=$(${node:-node} -e 'const j = JSON.parse(Buffer.from(require("fs").readFileSync(process.argv[1], "utf8"), "base64").toString());
+process.stdout.write(JSON.parse(Buffer.from(j[".runner"], "base64").toString().replace(/^\uFEFF/, "")).AgentName || "")' $d/job.jit 2> /dev/null | LC_ALL=C tr -cd 'A-Za-z0-9.-' | cut -c1-63)
+[ -n "$name" ] && hostname "$name" && echo "uvm-run: host name $name"
 grep -q . "$here/jobs" 2> /dev/null || exec "$here/run-job.sh" $d/job.jit
 t0=$(date +%s)
 if launchctl print system/com.github.uvm.runner-job > /dev/null 2>&1; then

@@ -1,0 +1,119 @@
+name: GitHub runner in macOS Recovery
+
+# Experiments of runner/recovery/: the GitHub Actions runner as a layer on top
+# of macOS Recovery, booted in uvm-vmm. A push that changes
+# runner/recovery/ci/start opens a live session that runs
+# runner/recovery/live/NNN.sh as they are pushed. It waits on Linux for its
+# turn (vmm/ci/mac_desk.py).
+on:
+  push:
+    branches: [claude/project-thread-b2nk1c]
+    paths: [runner/recovery/ci/start]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recovery-runner
+  cancel-in-progress: false
+
+env:
+  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
+  VMM_REF: 9b694a008b2cc5d73c0ad680fe4c2baff3c8239d
+
+jobs:
+  check:
+    uses: ./.github/workflows/linux-checks.yml
+
+  patched-vmm:
+    name: uvm-vmm with vmm.patch compiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.VMM_REF }}
+          path: vmm-src
+      - run: |
+          git -C vmm-src apply "$PWD/runner/recovery/ci/vmm.patch" "$PWD/runner/recovery/ci/agent.patch"
+          cd vmm-src && vmm/ci/check.sh --strict vmm/hv/Makefile vmm/guest/Makefile
+
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.VMM_REF }}
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: fw/
+          key: runner-firmware-${{ hashFiles('vmm/firmware/build-edk2.sh', 'vmm/firmware/patches/**') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq nasm acpica-tools uuid-dev clang lld > /dev/null
+          BUILD_OVMF=0 OUT=$PWD/fw vmm/firmware/build-edk2.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runner-firmware
+          path: fw/
+          retention-days: 7
+
+  turn:
+    needs: [check, patched-vmm, firmware]
+    uses: ./.github/workflows/mac-turn.yml
+    permissions:
+      actions: write
+      contents: read
+    with:
+      stream: runner
+
+  live:
+    name: runner (ask ${{ matrix.ask }})
+    needs: [turn]
+    strategy:
+      fail-fast: false
+      matrix:
+        ask: [0, 1]
+    runs-on: macos-15-intel
+    timeout-minutes: 300
+    permissions:
+      contents: write  # logs go to vmm-logs/<run>-runner
+      actions: write  # starts uvm-probe.yml for the runner to take
+    env:
+      VMM: ${{ github.workspace }}/vmm-src/vmm
+      FW: ${{ github.workspace }}/fw
+      OSXKVM: ${{ github.workspace }}/osx-kvm
+    steps:
+      - uses: actions/checkout@v4
+      - id: claim
+        run: vmm/ci/claim.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v4
+        if: steps.claim.outputs.won
+        with:
+          ref: ${{ env.VMM_REF }}
+          path: vmm-src
+      - uses: actions/download-artifact@v4
+        if: steps.claim.outputs.won
+        with:
+          name: runner-firmware
+          path: fw
+      - name: OpenCore files and uvm-vmm
+        if: steps.claim.outputs.won
+        run: |
+          git init -q osx-kvm
+          git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
+          git -C "$VMM/.." apply "$GITHUB_WORKSPACE/runner/recovery/ci/vmm.patch" "$GITHUB_WORKSPACE/runner/recovery/ci/agent.patch"
+          make -C "$VMM/hv" -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
+          make -C "$VMM/guest" > guest-make.log 2>&1 || { tail -30 guest-make.log; exit 1; }
+      - name: Scripts from runner/recovery/live
+        if: steps.claim.outputs.won
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UVM_RUNNER_TOKEN: ${{ secrets.UVM_RUNNER_TOKEN }}
+        run: runner/recovery/ci/live.sh

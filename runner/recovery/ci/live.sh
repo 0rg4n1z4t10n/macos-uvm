@@ -7,7 +7,7 @@
 # is "#now" starts while the previous one is still running.
 # On a re-run (session-watch.yml starts one when the Mac is lost) it takes the logs
 # so far, runs the scripts in ci/start's setup="NNN NNN" again and goes on with the
-# script that was cut off.
+# script that was cut off. The job fails if a script did.
 set -uo pipefail
 IDLE_MIN=${IDLE_MIN:-15}
 root=$GITHUB_WORKSPACE; branch=$GITHUB_REF_NAME
@@ -20,7 +20,7 @@ export OUT=$root/out; mkdir -p "$OUT/log"
 logurl="https://x-access-token:$token@github.com/$GITHUB_REPOSITORY"
 . "$root/runner/recovery/ci/start"
 attempt=${GITHUB_RUN_ATTEMPT:-1} todo=()
-n=$((10#$first)) pid="" idle=$SECONDS sum=""
+n=$((10#$first)) pid="" idle=$SECONDS sum="" failed=""
 
 # starting a VM's network can cut a git connection, which would then hang
 tgit() { perl -e 'alarm 30; exec @ARGV' git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 "$@"; }
@@ -66,7 +66,8 @@ fi
 echo "ready at $(date -u)" > "$OUT/log/ready.txt"; push
 while :; do
   if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
-    wait "$pid"; echo "[exit $? after $((SECONDS - began)) s]" >> "$log"; cat "$log"; pid=""; idle=$SECONDS
+    wait "$pid"; rc=$?; echo "[exit $rc after $((SECONDS - began)) s]" >> "$log"; cat "$log"; pid=""; idle=$SECONDS
+    [ $rc = 0 ] || failed="$failed ${log##*/}"
   fi
   tgit -C "$root" fetch -q --depth 1 origin "$branch" && git -C "$root" checkout -qf FETCH_HEAD
   if [ -z "$pid" ] && [ ${#todo[@]} -gt 0 ]; then
@@ -99,3 +100,4 @@ done
 push
 "$VMM/ci/vm-down.sh" >> "$OUT/log/vm-down.log" 2>&1
 push
+[ -z "$failed" ] || { echo "failed:$failed"; exit 1; }

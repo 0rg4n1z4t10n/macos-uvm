@@ -99,12 +99,15 @@ else
   echo "leaving the Intel VMM out (missing:$vmm_missing)"
 fi
 
-# Example manifests, the runner's guest script (examples/runner refers to it
-# as ../../runner/guest/install-runner.sh) and the benchmark, for `uvm build
+# Example manifests, the runner's guest scripts (examples/runner and examples/runner-recovery refer to them
+# as ../../runner/...), uvm-runner's example configs and the benchmark, for `uvm build
 # --example NAME` and `uvm bench`.
 cp -R examples "$SHARE/examples"
 cp scripts/bench.sh "$SHARE/bench.sh"
 [ -f runner/guest/install-runner.sh ] && cp runner/guest/install-runner.sh "$SHARE/runner/guest/"
+mkdir -p "$SHARE/runner/recovery" "$SHARE/runner/examples"
+cp runner/recovery/layer.sh "$SHARE/runner/recovery/" && cp -R runner/recovery/guest "$SHARE/runner/recovery/guest"
+cp runner/examples/*.json "$SHARE/runner/examples/"
 VMM=$([ -z "$vmm_missing" ] && echo 1 || echo 0) RUNNER=$([ -f "$BIN_DIR/uvm-runner" ] && echo 1 || echo 0) FW_DIR="${FW_DIR:-}" GVPROXY_LICENCES="$WORK/gvproxy-licences.txt" \
   STRICT="${UVM_REQUIRE_VMM:-0}" scripts/licences.sh "$SHARE/licenses"
 chmod -R a+rX "$SHARE" "$LIBEXEC"
