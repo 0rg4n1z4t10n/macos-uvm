@@ -404,6 +404,12 @@ loop:
 		}
 	}
 
+	if reason == "" && runErr == nil && !online {
+		// A short job can come and go between two looks: its ephemeral registration is gone once the job is done.
+		if _, err := s.GH.GetRunner(ctx, id); github.IsNotFound(err) {
+			online, ranJob = true, true
+		}
+	}
 	deregister()
 	s.Status.Update(key, func(st *status.Slot) {
 		if ranJob {
