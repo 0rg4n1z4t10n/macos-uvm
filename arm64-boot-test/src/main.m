@@ -902,6 +902,7 @@ static int remote_session(NSString *key, bool night) {
                                         @"MORE_BOOT_ARGS": [full ? host_disk ? @"uvm.layers=8" : @"uvm.layers=7" : @"uvm.layers=1" stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
         [env removeObjectForKey:@"NET"];
         [env removeObjectForKey:@"UVM_WHOLE"];
+        env[@"UVM_CLIPBOARD"] = @"0";
         if (remote_starts[start].whole) env[@"UVM_WHOLE"] = @"1";
         vm.environment = env;
         printf("the VM starts, \"%s\", without a network\n", remote_starts[start].name);

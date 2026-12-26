@@ -218,12 +218,27 @@ FRAMEWORK NSString *const NSFontAttributeName, *const NSForegroundColorAttribute
 @property (strong) NSView *documentView;
 @property NSUInteger borderType;
 @end
+typedef NSString *NSPasteboardType;
+@class NSPasteboard, NSPasteboardItem;
+@protocol NSPasteboardItemDataProvider <NSObject>
+- (void)pasteboard:(NSPasteboard *)p item:(NSPasteboardItem *)i provideDataForType:(NSPasteboardType)t;
+@end
+@interface NSPasteboardItem : NSObject
+- (BOOL)setData:(NSData *)d forType:(NSPasteboardType)t;
+- (BOOL)setDataProvider:(id<NSPasteboardItemDataProvider>)p forTypes:(NSArray<NSPasteboardType> *)t;
+@end
 @interface NSPasteboard : NSObject
+@property (readonly) NSInteger changeCount;
+@property (readonly, copy) NSArray<NSPasteboardType> *types;
+- (NSData *)dataForType:(NSPasteboardType)t;
+- (BOOL)setData:(NSData *)d forType:(NSPasteboardType)t;
+- (BOOL)writeObjects:(NSArray *)o;
 @property (class, readonly, strong) NSPasteboard *generalPasteboard;
 - (NSInteger)clearContents;
 - (BOOL)setString:(NSString *)s forType:(NSString *)t;
 @end
 FRAMEWORK NSString *const NSPasteboardTypeString;
+FRAMEWORK NSNotificationName const NSApplicationDidBecomeActiveNotification;
 
 @interface NSScreen : NSObject
 @property (class, readonly, strong) NSScreen *mainScreen;

@@ -21,6 +21,13 @@ static NSMenuItem *switch_entry(void) {
     return i;
 }
 
+static void add_clip_entry(NSMenu *m) {
+    if (clip_never()) return;
+    NSMenuItem *i = [m addItemWithTitle:@"Share Clipboard" action:@selector(shareClipboard:) keyEquivalent:@""];
+    i.target = menus;
+    i.state = clip_on() ? NSControlStateValueOn : NSControlStateValueOff;
+}
+
 static NSMenuItem *menu_named(NSString *title) {
     NSMenuItem *i = [[NSMenuItem alloc] initWithTitle:title action:NULL keyEquivalent:@""];
     i.submenu = [[NSMenu alloc] initWithTitle:title];
@@ -33,6 +40,7 @@ static NSMenu *menu_of_whole(void) {
     NSMenu *m = [[NSMenu alloc] initWithTitle:@""];
     NSMenuItem *app = menu_named(@"VM"), *window = menu_named(@"Window");
     [app.submenu addItem:switch_entry()];
+    add_clip_entry(app.submenu);
     [app.submenu addItem:NSMenuItem.separatorItem];
     [app.submenu addItemWithTitle:@"Hide" action:@selector(hide:) keyEquivalent:@""].target = NSApp;
     [app.submenu addItemWithTitle:@"Quit App" action:@selector(terminate:) keyEquivalent:@""].target = NSApp;
@@ -138,6 +146,7 @@ static void set_whole(bool on) {
     show_switch();
     [vm_item.submenu removeAllItems];
     [vm_item.submenu addItem:switch_entry()];
+    add_clip_entry(vm_item.submenu);
     note(on ? @"to the whole screen" : @"back to the windows");
     say(on ? @"whole 1\n" : @"whole 0\n");
     tell_dock();

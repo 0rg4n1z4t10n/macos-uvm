@@ -1,6 +1,6 @@
 # LIBRARY SYMBOL...: what these programs use of Apple's libraries, for the linker (stubs.py). A Mac's build names the library of each: llvm-nm -m.
 AppKit
-    _NSWindowDidDeminiaturizeNotification _NSApplicationDidResignActiveNotification _NSWorkspaceActiveSpaceDidChangeNotification _OBJC_CLASS_$_NSWorkspace
+    _NSApplicationDidBecomeActiveNotification _OBJC_CLASS_$_NSPasteboardItem _NSWindowDidDeminiaturizeNotification _NSApplicationDidResignActiveNotification _NSWorkspaceActiveSpaceDidChangeNotification _OBJC_CLASS_$_NSWorkspace
     _NSFontAttributeName _NSFontWeightRegular _NSForegroundColorAttributeName _NSPasteboardTypeString _OBJC_CLASS_$_NSAlert _OBJC_CLASS_$_NSButton _OBJC_CLASS_$_NSGridView _OBJC_CLASS_$_NSMenu _OBJC_CLASS_$_NSMenuItem
     _OBJC_CLASS_$_NSPasteboard _OBJC_CLASS_$_NSPopUpButton _OBJC_CLASS_$_NSProgressIndicator _OBJC_CLASS_$_NSSavePanel _OBJC_CLASS_$_NSStackView _OBJC_CLASS_$_NSTextView
     _NSApp _NSDeviceRGBColorSpace _NSImageCompressionFactor _NSRectFill _OBJC_CLASS_$_NSApplication _OBJC_CLASS_$_NSBitmapImageRep _OBJC_CLASS_$_NSColor _OBJC_CLASS_$_NSCursor _OBJC_CLASS_$_NSImage
@@ -11,7 +11,7 @@ ApplicationServices
     _AXUIElementCopyAttributeValue _AXUIElementCopyMultipleAttributeValues _AXUIElementCreateApplication _AXUIElementGetTypeID _AXUIElementPerformAction
     _AXUIElementSetAttributeValue _AXUIElementSetMessagingTimeout
 CoreFoundation
-    _OBJC_EHTYPE_$_NSException _CFAbsoluteTimeGetCurrent _CFGetTypeID _CFEqual _CFRelease _CFRetain _OBJC_CLASS_$_NSArray _OBJC_CLASS_$_NSConstantArray _OBJC_CLASS_$_NSConstantDictionary _OBJC_CLASS_$_NSData
+    _kCFRunLoopDefaultMode _CFRunLoopRunInMode _OBJC_EHTYPE_$_NSException _CFAbsoluteTimeGetCurrent _CFGetTypeID _CFEqual _CFRelease _CFRetain _OBJC_CLASS_$_NSArray _OBJC_CLASS_$_NSConstantArray _OBJC_CLASS_$_NSConstantDictionary _OBJC_CLASS_$_NSData
     _OBJC_CLASS_$_NSDate _OBJC_CLASS_$_NSDictionary _OBJC_CLASS_$_NSException _OBJC_CLASS_$_NSMutableArray _OBJC_CLASS_$_NSMutableData _OBJC_CLASS_$_NSMutableDictionary
     _OBJC_CLASS_$_NSMutableSet _OBJC_CLASS_$_NSURL ___CFConstantStringClassReference ___NSArray0__ ___NSArray0__struct ___NSDictionary0__ ___NSDictionary0__struct
     ___kCFBooleanTrue _kCFBooleanFalse _kCFBooleanTrue
@@ -22,7 +22,7 @@ CoreGraphics
     _CGRectMakeWithDictionaryRepresentation _CGRectNull _CGSessionCopyCurrentDictionary _CGWindowListCopyWindowInfo _kCGWindowAlpha _kCGWindowBounds _kCGWindowLayer
     _kCGWindowName _kCGWindowNumber _kCGWindowOwnerName _kCGWindowOwnerPID
 Foundation
-    _OBJC_CLASS_$_NSNotificationCenter _NSZeroPoint
+    _OBJC_CLASS_$_NSNotificationCenter _NSZeroPoint _OBJC_CLASS_$_NSUserDefaults _OBJC_CLASS_$_NSTimer
     _OBJC_CLASS_$_NSAppleEventDescriptor _OBJC_CLASS_$_NSAttributedString _OBJC_CLASS_$_NSBundle _OBJC_CLASS_$_NSFileHandle
     _NSClassFromString _NSStringFromClass _NSEqualRects _NSFileTypeDirectory _NSSearchPathForDirectoriesInDomains _NSSelectorFromString _NSStringFromRect _NSTemporaryDirectory
     _OBJC_CLASS_$_NSCharacterSet _OBJC_CLASS_$_NSDateFormatter _OBJC_CLASS_$_NSConstantDoubleNumber _OBJC_CLASS_$_NSConstantIntegerNumber _OBJC_CLASS_$_NSCountedSet _OBJC_CLASS_$_NSFileManager

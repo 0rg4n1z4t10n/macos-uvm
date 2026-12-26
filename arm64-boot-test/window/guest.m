@@ -17,6 +17,7 @@
  *   dockdo COMMAND TAG       that entry of the program's own Dock menu
  *   dock X Y WIDTH HEIGHT SIDE   where the Mac's Dock is, so that zoomed windows stop there; SIDE is 2 for the bottom, 3 left, 4 right
  *   fill WINDOW WIDTH HEIGHT   that window takes this much of the screen, from below the menu bar, or its old place again with 0 0
+ *   clip ...                 see clip.h
  *   leave                    the Mac shows another program now: an open menu closes
  *   reopen     quit     (what the Dock sends to a program: open a window if there is none, and end)
  *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY PHASE MOMENTUM (as in NSEvent)     key CODE DOWN FLAGS (DOWN is 2 for a repeat)     (types, codes and flags as in CGEventTypes.h)
@@ -35,6 +36,7 @@
 #include <servers/bootstrap.h>
 #include <pthread.h>
 #include "dock.h"
+#include "clip.h"
 
 /* The windows that hang on another one, such as a sheet with a question, each with that one's number. Not in the headers. */
 static NSDictionary *parents(NSArray *numbers) {
@@ -214,6 +216,8 @@ static void tell(NSString *line) {
     }
     funlockfile(stdout);
 }
+
+#include "clip_guest.h"
 
 static pid_t program; /* the one whose window was in front last, 0 once it has ended with no other one there */
 
@@ -613,6 +617,7 @@ static void input(const char *line) {
     unsigned number;
     double wide, high;
     if (sscanf(line, "fill %u %lf %lf", &number, &wide, &high) == 3) return dispatch_async(menus, ^{ fill(number, CGSizeMake(wide, high)); });
+    if (!strncmp(line, "clip ", 5)) return clip_line(line + 5);
     if (!strncmp(line, "leave", 5)) {
         for (NSDictionary *w in CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID))) {
             if ([w[(id)kCGWindowLayer] intValue] != kCGPopUpMenuWindowLevel) continue;
@@ -835,8 +840,9 @@ int main(int argc, char **argv) {
     menus = dispatch_queue_create("uvm.menus", DISPATCH_QUEUE_SERIAL);
     become_dock();
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
-        char line[2048];
-        while (fgets(line, sizeof line, stdin)) @autoreleasepool { input(line); }
+        char *line = NULL;
+        size_t room = 0;
+        while (getline(&line, &room, stdin) > 0) @autoreleasepool { input(line); }
         exit(0);
     });
     NSString *last = @"";
@@ -844,8 +850,12 @@ int main(int argc, char **argv) {
     int turns = 0;
     fputs("it watches the guest's windows\n", stderr);
     if (!getenv("UVM_OLD_HOST")) tell([NSString stringWithFormat:@"bar %.0f\n", bar_height()]);
-    for (;; usleep(16000)) {
+    clip_came = dispatch_semaphore_create(0);
+    for (;;) {
         @autoreleasepool {
+            /* A program that pastes asks for the promise on this thread's run loop. */
+            if (CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.016, false) == kCFRunLoopRunFinished) usleep(16000);
+            if (!getenv("UVM_OLD_HOST")) clip_look();
             hide_pointer();
             tell_pointer();
             NSString *now = listing();

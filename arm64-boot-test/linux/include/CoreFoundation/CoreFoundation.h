@@ -24,3 +24,6 @@ FRAMEWORK CFTypeID CFGetTypeID(CFTypeRef);
 FRAMEWORK unsigned char CFEqual(CFTypeRef, CFTypeRef);
 FRAMEWORK const CFBooleanRef kCFBooleanTrue, kCFBooleanFalse;
 FRAMEWORK CFAbsoluteTime CFAbsoluteTimeGetCurrent(void);
+enum { kCFRunLoopRunFinished = 1 };
+FRAMEWORK const CFStringRef kCFRunLoopDefaultMode;
+FRAMEWORK int32_t CFRunLoopRunInMode(CFStringRef mode, double seconds, unsigned char once);

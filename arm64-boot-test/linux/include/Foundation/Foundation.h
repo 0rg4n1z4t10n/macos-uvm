@@ -359,3 +359,12 @@ enum { NSAppleEventSendWaitForReply = 3 };
 @property (class, readonly, strong) NSNotificationCenter *defaultCenter;
 - (id)addObserverForName:(NSString *)n object:(id)o queue:(id)q usingBlock:(void (^)(NSNotification *n))b;
 @end
+@interface NSUserDefaults : NSObject
+- (instancetype)initWithSuiteName:(NSString *)n;
+- (BOOL)boolForKey:(NSString *)k;
+- (void)setBool:(BOOL)b forKey:(NSString *)k;
+@end
+typedef NSString *NSNotificationName;
+@interface NSTimer : NSObject
++ (NSTimer *)scheduledTimerWithTimeInterval:(double)s repeats:(BOOL)r block:(void (^)(NSTimer *))b;
+@end

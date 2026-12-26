@@ -53,13 +53,19 @@ static NSRect here(CGRect r) {
 }
 
 static void say(NSString *line) {
-    dispatch_async(sender, ^{ if (channel >= 0) ask_send(channel, line.UTF8String, (unsigned)strlen(line.UTF8String)); });
+    dispatch_async(sender, ^{
+        const char *s = line.UTF8String;
+        for (size_t left = strlen(s), n; left && channel >= 0; left -= n, s += n) n = left < 32768 ? left : 32768, ask_send(channel, s, (unsigned)n);
+    });
 }
 
 static const struct { unsigned short code; NSEventModifierFlags flag; } modifiers[] = {
     {54, NSEventModifierFlagCommand}, {55, NSEventModifierFlagCommand}, {56, NSEventModifierFlagShift}, {60, NSEventModifierFlagShift},
     {58, NSEventModifierFlagOption}, {61, NSEventModifierFlagOption}, {59, NSEventModifierFlagControl}, {62, NSEventModifierFlagControl}};
 #define MODIFIERS (sizeof modifiers / sizeof *modifiers)
+
+#include "clip_host.h"
+static void add_clip_entry(NSMenu *m);
 
 /* The program's menus in the Mac's menu bar. What is chosen goes to the guest, except hiding: the Mac hides this program as it does any other. */
 @interface GuestMenus : NSObject <NSMenuDelegate>
@@ -87,6 +93,12 @@ static void show_switch(void);
     [NSApp activateIgnoringOtherApps:YES];
     if (windows[i.representedObject].isMiniaturized) [windows[i.representedObject] deminiaturize:nil];
     else say([NSString stringWithFormat:@"raise %@\n", i.representedObject]);
+}
+- (void)shareClipboard:(NSMenuItem *)i {
+    [clip_settings() setBool:i.state == NSControlStateValueOn forKey:@"clipboardOff"];
+    i.state = clip_on() ? NSControlStateValueOn : NSControlStateValueOff;
+    clip_told = -2;
+    clip_offer();
 }
 - (void)switchView:(NSMenuItem *)i { set_whole(!whole_on); }
 - (void)dock:(NSMenuItem *)i {
@@ -155,6 +167,7 @@ static void take_menus(NSString *line) {
         guest_menu.autoenablesItems = NO;
         vm_item = menu_named(@"VM");
         [vm_item.submenu addItem:switch_entry()];
+        add_clip_entry(vm_item.submenu);
         if (!whole_on) NSApp.mainMenu = guest_menu;
     }
     fill_menu(guest_menu, d[@"bar"], @"");
@@ -787,10 +800,11 @@ static void *talk(void *arg) {
                 double w, h;
                 for (int count = 0, used = 0;;) {
                     NSRange end;
-                    if ([text hasPrefix:@"icon "] || [text hasPrefix:@"menus "] || [text hasPrefix:@"pointer "] || [text hasPrefix:@"mask "] || [text hasPrefix:@"bar "] || [text hasPrefix:@"full "] || [text hasPrefix:@"away "] || [text hasPrefix:@"back "]) {
+                    if ([text hasPrefix:@"icon "] || [text hasPrefix:@"menus "] || [text hasPrefix:@"pointer "] || [text hasPrefix:@"mask "] || [text hasPrefix:@"bar "] || [text hasPrefix:@"clip "] || [text hasPrefix:@"full "] || [text hasPrefix:@"away "] || [text hasPrefix:@"back "]) {
                         if (!(end = [text rangeOfString:@"\n"]).length) break;
                         NSString *line = [text substringToIndex:end.location];
                         if ([line hasPrefix:@"icon "]) dispatch_async(dispatch_get_main_queue(), ^{ take_icon(line); });
+                        else if ([line hasPrefix:@"clip "]) dispatch_async(dispatch_get_main_queue(), ^{ clip_from_guest(line); });
                         else if ([line hasPrefix:@"bar "]) dispatch_async(dispatch_get_main_queue(), ^{ guest_bar = [line substringFromIndex:4].doubleValue; note(line); });
                         else if ([line hasPrefix:@"full "]) dispatch_async(dispatch_get_main_queue(), ^{ turn_full(@([line substringFromIndex:5].intValue)); });
                         else if ([line hasPrefix:@"mask "]) dispatch_async(dispatch_get_main_queue(), ^{ take_mask(line); });
@@ -989,6 +1003,7 @@ void windows_run(const char *vsock_dir, const char *helper) {
         return nil;
     }];
     /* Then an open menu of the guest closes, as one of the Mac's would. */
+    clip_watch();
     void (^leave)(NSNotification *) = ^(NSNotification *n) { (void)n, say(@"leave\n"); };
     [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationDidResignActiveNotification object:nil queue:nil usingBlock:leave];
     [NSWorkspace.sharedWorkspace.notificationCenter addObserverForName:NSWorkspaceActiveSpaceDidChangeNotification object:nil queue:nil usingBlock:leave];
