@@ -1,0 +1,77 @@
+name: The other processor on Linux
+
+# How fast QEMU runs guests of the other processor, on both of GitHub's Linux machines, and whether Darwin's x86_64 kernels start on an arm64 one
+# (docs/research/other-processor.md). No Mac, and nothing of Apple's but kernels built here from its public source.
+# run 1
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-0yh58v]
+    paths: [.github/workflows/cross-arch.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cross-arch-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KERNELS_COMMIT: 036a4d948ed335cd9a1b804ff9ac2262e4c690ad
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: key
+        run: echo "key=cross-arch-${{ hashFiles('vmm/cross/bench.c', 'vmm/cross/prepare.sh') }}-$KERNELS_COMMIT" >> "$GITHUB_OUTPUT"
+      - id: kept
+        uses: actions/cache/restore@v4
+        with: {path: prepared, key: '${{ steps.key.outputs.key }}'}
+      - name: Tools
+        if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q clang-18 llvm-18 lld-18 gcc g++ gcc-aarch64-linux-gnu bison flex m4 unifdef original-awk tcsh perl cmake ninja-build zstd bc > /dev/null
+          sudo ln -sf /usr/lib/llvm-18/bin/clang /usr/local/bin/clang
+          sudo ln -sf /usr/lib/llvm-18/bin/ld.lld /usr/local/bin/ld.lld
+          "$CONDA/bin/conda" create -y -q -p "$RUNNER_TEMP/cctools" --override-channels -c conda-forge ld64_osx-64=956.6 cctools_osx-64=1030.6.3 > /dev/null
+      - name: Prepare
+        if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          git fetch -q --depth 1 origin $KERNELS_COMMIT
+          mkdir "$RUNNER_TEMP/kernels"
+          git archive FETCH_HEAD vmm | tar -x -C "$RUNNER_TEMP/kernels"
+          CCTOOLS="$RUNNER_TEMP/cctools" vmm/cross/prepare.sh prepared "$RUNNER_TEMP/kernels/vmm/kernel/linux" > prepare.log 2>&1 || { tail -40 prepare.log; exit 1; }
+      - uses: actions/cache/save@v4
+        if: steps.kept.outputs.cache-hit != 'true'
+        with: {path: prepared, key: '${{ steps.key.outputs.key }}'}
+
+  measure:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: {path: prepared, key: '${{ needs.prepare.outputs.key }}', fail-on-cache-miss: true}
+      - name: Tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-system-x86 qemu-system-arm qemu-user-static cpio bc > /dev/null
+          [ "$(dpkg --print-architecture)" != arm64 ] || sudo apt-get install -y -q box64 libc6-amd64-cross > /dev/null || echo "no box64"
+          [ ! -e /dev/kvm ] || sudo chmod 666 /dev/kvm
+      - name: Measure
+        run: vmm/cross/measure.sh prepared result && cat result/table.md result/darwin.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: '${{ matrix.os }}', path: result, retention-days: 30}
