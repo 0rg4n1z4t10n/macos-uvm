@@ -111,7 +111,7 @@ if [ "$PUSH" = 1 ] && [ $fail = 0 ] && part 1; then
   n=$(marker)
   check "the pulled layer has nothing of the deleted file (marker found $n times)" '[ "$n" = 0 ]'
   IMG=$REF
-elif [ "$PUSH" = 1 ]; then
+elif [ "$PUSH" = 1 ] && part 1; then
   echo "not pushing: an earlier check failed"
   exit 1
 else
