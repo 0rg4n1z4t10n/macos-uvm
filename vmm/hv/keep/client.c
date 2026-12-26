@@ -22,14 +22,18 @@ extern char **environ;
 
 static int signal_pipe[2];
 
+/* An Intel Mac that is a VM. */
 static bool
 on_a_vm(void)
 {
 #ifdef __APPLE__
-	int is = 0;
-	size_t size = sizeof(is);
+	int vm = 0, arm = 0;
+	size_t size = sizeof(vm);
 
-	return (sysctlbyname("kern.hv_vmm_present", &is, &size, NULL, 0) == 0 && is != 0);
+	if (sysctlbyname("kern.hv_vmm_present", &vm, &size, NULL, 0) != 0 || vm == 0)
+		return (false);
+	size = sizeof(arm);
+	return (sysctlbyname("hw.optional.arm64", &arm, &size, NULL, 0) != 0 || arm == 0);
 #else
 	return (true);
 #endif

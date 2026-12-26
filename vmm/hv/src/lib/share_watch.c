@@ -370,6 +370,27 @@ flush_events(struct share_watch *w)
 	w->flush_sync(w->stream);
 }
 
+#ifdef UVM_KEPT
+/* The process outlives the guest, so its streams have to end with it. */
+static FSEventStreamRef streams[64];
+static size_t stream_count;
+static void *streams_from;
+static pthread_mutex_t streams_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static void
+stop_streams(void)
+{
+	static const char *const steps[] = { "FSEventStreamStop", "FSEventStreamInvalidate", "FSEventStreamRelease" };
+
+	for (size_t i = 0; i < sizeof(steps) / sizeof(*steps); i++) {
+		void (*step)(FSEventStreamRef) = (void (*)(FSEventStreamRef))dlsym(streams_from, steps[i]);
+
+		for (size_t n = 0; step != NULL && n < stream_count; n++)
+			step(streams[n]);
+	}
+}
+#endif
+
 /* CoreServices only comes into the process here, because loading it would slow down every start. */
 static bool
 listen_for_events(struct share_watch *w)
@@ -398,6 +419,16 @@ listen_for_events(struct share_watch *w)
 		return (false);
 	set_queue(stream, dispatch_queue_create("uvm.folder", DISPATCH_QUEUE_SERIAL));
 	w->stream = stream;
+#ifdef UVM_KEPT
+	pthread_mutex_lock(&streams_lock);
+	if (stream_count == sizeof(streams) / sizeof(*streams))
+		abort();
+	if (stream_count == 0)
+		atexit(stop_streams);
+	streams_from = lib;
+	streams[stream_count++] = stream;
+	pthread_mutex_unlock(&streams_lock);
+#endif
 	w->flush = flush_events;
 	return (start(stream));
 }

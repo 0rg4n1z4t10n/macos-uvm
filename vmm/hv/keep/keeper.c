@@ -53,14 +53,13 @@ own(int fd)
 	return (high);
 }
 
-/* What the guest left on the thread's stack goes, up to where this function itself is. Nothing here calls anything. */
-static void __attribute__((noinline))
+/* What the guest left below cpu_thread()'s own part of the stack goes. It's part of that function and calls nothing. */
+static inline void __attribute__((always_inline))
 wipe_stack(struct cpu *c)
 {
 	char *end;
 
 	__asm__ volatile("mov %%rsp, %0" : "=r"(end));
-	end -= 256;	/* the ABI lets a function use 128 bytes below its stack */
 	for (volatile uint64_t *p = (volatile uint64_t *)(void *)c->stack; (char *)p < end; p++)
 		if (*p != 0)
 			*p = 0;
@@ -435,13 +434,18 @@ main(int argc, char **argv)
 
 			while (poll(&p[1], 1, 0) == 1)
 				(void)!read(over_pipe[0], &late, sizeof(late));
-			dlclose(handle);
 			count++;
 			fprintf(stderr, "uvm-keeper: guest %d ended with %d\n", count, code);
 			if (getenv("UVM_VMM_KEEP_CHECK") != NULL)
 				list_files();
 		}
 		close(client);
+		if (taken) {
+#ifdef __APPLE__
+			usleep(20000);	/* the last lines of a block that told the guest that its network is closed */
+#endif
+			dlclose(handle);
+		}
 		if (taken && (next = load(library, folder, &next_handle)) == NULL)
 			return (1);
 	}

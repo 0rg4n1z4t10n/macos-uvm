@@ -26,6 +26,15 @@ build/uvm-vmm-core: $(OBJ) build/keep/client.o
 	$(CC) $(LDFLAGS) -o $@ $^ -lBlocksRuntime -lpthread
 
 # One process for guest after guest (keep/keep.h): the same sources as a library.
+# What leaves something behind in the process, or changes it for the next guest, and isn't known to keep/guest.c.
+UNCOUNTED := malloc calloc realloc free posix_memalign aligned_alloc open openat creat close dup dup2 dup3 fcntl socket socketpair accept \
+             accept4 pipe pipe2 epoll_create epoll_create1 eventfd timerfd_create signalfd inotify_init inotify_init1 memfd_create mkstemp \
+             mkostemp tmpfile fopen fdopen freopen fclose popen opendir fdopendir closedir scandir mmap mremap munmap shm_open pthread_create \
+             pthread_exit pthread_join pthread_detach pthread_key_create thrd_create timer_create exit _exit quick_exit atexit signal sigaction \
+             sigprocmask pthread_sigmask alarm setitimer fork vfork posix_spawn posix_spawnp system chdir fchdir setenv unsetenv putenv \
+             getpid err errx poll ppoll select pselect epoll_wait usleep sleep nanosleep clock_nanosleep sigwait pthread_cond_wait \
+             pthread_cond_timedwait pthread_cond_clockwait
+space   := $(subst ,, )
 KEPT    := $(OBJ:build/%=build/kept/%) build/kept/keep/guest.o
 KEPT_CC  = @mkdir -p $(dir $@); $(CC) $(CFLAGS) -fPIC $(addprefix -fno-builtin-,malloc calloc realloc free strdup strndup) -DUVM_KEPT $(INC) -MMD -c $< -o $@
 
@@ -50,5 +59,6 @@ build/kept/lib/dbgport.o: CFLAGS += '-Dsin_len=sin_zero[0]'
 
 build/uvm-vmm-guest.so: $(KEPT)
 	$(CC) $(LDFLAGS) -shared -Wl,-Bsymbolic -Wl,-z,defs -o $@ $^ -lBlocksRuntime -ldl -lpthread
+	@! nm -D --undefined-only $@ | grep -E ' ($(subst $(space),|,$(UNCOUNTED)))(@|$$)' || { rm $@; echo "keep/guest.c has to count these for a guest that shares the process"; exit 1; }
 
 keep: build/uvm-keeper build/uvm-vmm-guest.so

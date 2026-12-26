@@ -187,6 +187,14 @@ def starts(args, out):
         if i in (0, 1, 9) or i % 25 == 24:
             print(f"     after {i + 1}: {seen[-1]}", flush=True)
     times.sort()
+    alone = Vm(args, out, "0")
+    quick = {}
+    for name, v in (("new", alone), ("kept", vm)):
+        for _ in range(9):
+            began = time.time()
+            v.run("quiet only=nothing")
+            quick.setdefault(name, []).append(time.time() - began)
+    print("     a guest that does nothing, start to end, median of 9: " + ", ".join(f"{k} {sorted(t)[4] * 1000:.0f} ms" for k, t in quick.items()))
     check(failed == 0, f"{args.starts - failed} of {args.starts} starts good, median {times[len(times) // 2]:.2f} s")
     check(len({p for p, _ in seen}) == 1, f"all in one keeper: {({p for p, _ in seen})}")
     if len(seen) > 20 and seen[-1][1]:

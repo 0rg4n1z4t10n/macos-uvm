@@ -1,7 +1,7 @@
 #!/bin/bash
 # Compile and link the C that Macs build, on Linux: build.sh TREE ZIG FILE...
 # FILE... are the files to take from TREE. Prints one line per problem.
-# KEEP=DIR keeps the uvm-vmm-core it links there.
+# KEEP=DIR keeps the uvm-vmm-core, uvm-keeper and uvm-vmm-guest.so it links there.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 tree=$1 zig=$2; shift 2
@@ -36,6 +36,6 @@ if ls tools/*.c > /dev/null 2>&1; then
   pids+=($!)
 fi
 wait ${pids[@]+"${pids[@]}"}
-[ -n "${KEEP:-}" ] && [ -f hv/build/uvm-vmm-core ] && mkdir -p "$KEEP" && cp hv/build/uvm-vmm-core "$KEEP/"
+[ -n "${KEEP:-}" ] && [ -f hv/build/uvm-vmm-core ] && mkdir -p "$KEEP" && cp hv/build/uvm-{vmm-core,keeper,vmm-guest.so} "$KEEP/"
 cat "$work"/*.out | tee "$work/all"
 [ ! -s "$work/all" ]

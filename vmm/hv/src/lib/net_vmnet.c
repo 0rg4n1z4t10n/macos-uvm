@@ -15,6 +15,26 @@ struct net_vmnet {
 	uint8_t scratch[65536];
 };
 
+#ifdef UVM_KEPT
+/* The process outlives the guest, so its interfaces go back to macOS when it ends. */
+static interface_ref opened[8];
+static size_t opened_count;
+
+static void
+close_all(void)
+{
+	for (size_t i = 0; i < opened_count; i++) {
+		dispatch_semaphore_t closed = dispatch_semaphore_create(0);
+
+		vmnet_interface_set_event_callback(opened[i], VMNET_INTERFACE_PACKETS_AVAILABLE, NULL, NULL);
+		if (vmnet_stop_interface(opened[i], dispatch_get_global_queue(0, 0), ^(UNUSED vmnet_return_t s) {
+				dispatch_semaphore_signal(closed);
+			}) == VMNET_SUCCESS)
+			dispatch_semaphore_wait(closed, dispatch_time(DISPATCH_TIME_NOW, 2 * (int64_t) NSEC_PER_SEC));
+	}
+}
+#endif
+
 struct net_vmnet *
 net_vmnet_open(UNUSED const char *opts, uint8_t mac[6],
 	void (*readable)(void *), void *arg)
@@ -62,6 +82,13 @@ net_vmnet_open(UNUSED const char *opts, uint8_t mac[6],
 		return (NULL);
 	}
 	n->max_frame = max_frame;
+#ifdef UVM_KEPT
+	if (opened_count == sizeof(opened) / sizeof(*opened))
+		abort();
+	if (opened_count == 0)
+		atexit(close_all);
+	opened[opened_count++] = n->iface;
+#endif
 	vmnet_interface_set_event_callback(n->iface, VMNET_INTERFACE_PACKETS_AVAILABLE,
 		q, ^(UNUSED interface_event_t e, UNUSED xpc_object_t ev) { readable(arg); });
 	return (n);

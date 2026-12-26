@@ -1,6 +1,7 @@
-# One VM, guest after guest: a design
+# One VM, guest after guest
 
-Proposed on 26 December 2026 by the host files stream, not built. It is for `uvm-vmm` on GitHub's Intel Macs, which go silent after some 17 VM starts ([`silent-macs.md`](silent-macs.md)).
+For `uvm-vmm` on GitHub's Intel Macs, which go silent after some 17 VM starts ([`silent-macs.md`](silent-macs.md)). Designed and built for Linux with KVM on 26 December 2026 by the host files stream. On a Mac it has only been compiled so far.
+It is off unless `UVM_VMM_KEEP` names a keeper.
 
 ## What it rests on
 
@@ -12,40 +13,60 @@ Proposed on 26 December 2026 by the host files stream, not built. It is for `uvm
 | Processors that are kept can run, stop and get new memory hundreds of times | Whether a macOS guest wears a Mac out in another way as well |
 | All of it works through Apple's public calls | Whether a second Mac does the same: this was one |
 
-## How it would work
+## How it works
 
-Apple's hypervisor ties a VM to its process and a processor to the thread that made it. So one process has to stay, with its threads, and guests have to come to it.
+Apple's hypervisor ties a VM to its process and a processor to the thread that made it. So one process has to stay, with its threads, and guests have to come to it. All of it is in `vmm/hv/keep`.
 
-1. **The keeper** is a small program. It makes the VM and four processor threads once, and waits on a socket in uvm's own folder.
-2. **`uvm-vmm` stays what callers start.** Same command line, process number, exit code and signals. It looks for a keeper, starts one if there is none, hands over its arguments, environment, folder and open files, passes signals on and ends with the guest's exit code. uvm and our scripts change nothing.
-3. **Each guest gets a fresh copy of our VMM's code.** The VMM keeps its state in global variables, over 40 source files. Setting them back one by one would miss some. As a library (`uvm-vmm-core.dylib`), copied and loaded anew for each guest, it starts with all of them new.
-4. **The library gets its processors from the keeper** where it now calls `hv_vm_create` and `hv_vcpu_create`. A guest with fewer processors leaves the others waiting. One with more than the keeper has runs in a process of its own, as today.
+1. **`uvm-keeper`** (`keeper.c`) has the VM and a thread for each processor, and waits on a socket. The first guest that needs a processor makes it, the later ones find it. A guest with fewer leaves the others waiting, one with more adds some.
+2. **`uvm-vmm-core` stays what callers start** (`client.c`). It looks for a keeper, starts one if there is none, and hands over its arguments, environment, folder and open files. Then it stands in for the guest: same process number, signals passed on, same exit status or death by the same signal.
+   It ends when the keeper has let go of everything of the guest's, so a disk or a port is free again as before. If it is killed, the keeper ends the guest.
+3. **Each guest gets a fresh copy of the VMM's code.** The VMM keeps its state in the global variables of 46 source files. Setting them back one by one would miss some. As a library (`uvm-vmm-guest.so`, the same sources with `UVM_KEPT`), copied and loaded anew for each guest, it starts with all of them new.
+4. **Where no keeper can take a guest, it runs in its own process as today:** a keeper that is busy, a folder that isn't safe, a file number that is taken.
 
-## What has to be put back between two guests
+## What is put back between two guests
 
-- **Memory:** everything the guest had mapped is unmapped (`hv_vm_unmap`), from a list that the keeper holds, then freed. New memory comes from the system, zeroed. Nothing of one guest reaches the next.
-- **Processors:** all registers, the VMCS fields that `vmx_vcpu_init` doesn't write, floating-point state, the model-specific registers that the guest writes directly (`LSTAR`, `STAR`, `KERNEL_GS_BASE`, `TSC_AUX` and the like), the clock's offset, waiting interrupts, `hv_vcpu_invalidate_tlb`.
-  The list of fields is read from a new processor once, when the keeper starts, and compared after each reset.
-- **Threads:** a dozen or more for a usual guest (disks, network, vsock, shares, timers). They go through one wrapper that notes them. At the end each is cancelled and waited for. Most wait in calls where that is allowed; step 1 shows which don't.
-- **Everything else the process holds:** files, vmnet's interface, Dispatch timers and signal sources, `atexit` functions, `exit` itself in 15 source files. The library's `exit` becomes "end this guest".
+The library has its own versions of the C library's calls that leave something behind (`guest.c`): `malloc`, `open`, `mmap`, `pthread_create`, `exit` and some 40 more. The VMM's sources didn't have to change for it.
+They keep count, and the end of a guest puts everything back. The build fails if the VMM starts to use such a call that isn't among them.
 
-**If any of it isn't done within 2 seconds, the keeper ends itself** and the next guest gets a new one. That costs the Mac one more VM start, as today, and never a guest that starts on leftovers.
+- **Memory:** everything the guest had mapped is unmapped and given back to the system. New memory comes zeroed. `malloc` always gives zeroed memory, and `free` clears what it takes.
+- **Processors:** the first guest's processor is remembered as the hypervisor made it: every register, floating point, VMCS fields, model-specific registers. For each later guest all of it is written back and read again. If one value differs, no guest starts on it and the keeper ends.
+  On KVM the vCPU also finishes the last guest's access first, which would otherwise change the next guest's registers.
+- **Threads:** a thread that waits is woken and leaves. Processor threads go back to the keeper and clear their stack.
+- **Files, folders, signals, timers, vmnet's interfaces, streams of file events:** closed, stopped or set back.
 
-## Where it is on
+**If a thread or a processor doesn't end within 2 seconds, the keeper ends itself** and the next guest gets a new one. That costs a Mac one more VM start, as today, and never a guest on leftovers.
 
-Only where the Mac is a VM itself (`kern.hv_vmm_present` is 1), and off with `UVM_VMM_KEEP=0`. A real Mac doesn't wear out as far as we know, and there a process for each guest is the better wall between two guests.
-One keeper serves one user and one guest at a time, and ends 10 minutes after its last guest.
+## Who shares a keeper
+
+One user, one job, one name, one build. The user and `SUDO_UID`, GitHub's run, attempt and job, the runner's `RUNNER_TRACKING_ID`, the name in `UVM_VMM_KEEP` and the library's file all have to be the same. The keeper checks the user of each connection, and its folder is closed to others.
+`sudo` drops GitHub's variables. So whoever starts `uvm-vmm-core` with `sudo` has to put the job into the name.
+
+| Where | Kept? |
+|---|---|
+| `UVM_VMM_KEEP` not set, empty or `0` | never |
+| Apple silicon, and a Mac that isn't a VM (`kern.hv_vmm_present`) | never, whatever the variable says |
+| An Intel Mac that is a VM, with a name | yes |
+| Linux with KVM, with a name | yes, for the tests |
+
+A keeper serves one guest at a time and ends 10 minutes after its last one (`UVM_VMM_KEEP_IDLE`, in seconds). GitHub's runner ends it with the job, as it does with everything that carries its `RUNNER_TRACKING_ID`.
+
+## Tests on Linux
+
+`.github/workflows/vmm-keep.yml`, on every push that changes the VMM.
+
+RESULTS
+
+A test for Apple's calls (`vmm/hv/tests/test_kept.c`) runs the Mac's part against a made-up Hypervisor.framework: after marks in every field and register the next guest starts with exactly what the first one had, and with a field that can't be put back none starts.
 
 ## What it costs and brings
 
 - A crash of the VMM takes the keeper with it, not only its guest. The next start makes a new one.
-- Bugs that only show in a process's second guest become possible. Every test has to run a guest second as well as first.
+- Two guests, one after the other, share a process. A guest that breaks out of the VMM could wait there for the next one. Without a keeper it would have the user's rights on the Mac all the same.
 - For users: a job on GitHub's Intel Macs could start any number of containers. Today it's 12 to be safe.
 - For us: sessions wouldn't have to end after 12 starts.
 - It does nothing for Apple silicon, where uvm uses Apple's Virtualization framework.
 
-## In steps, each able to end it
+## Next
 
-1. **On Linux with KVM:** the VMM as a library, two guests one after the other in one process, then 100. The same checks as today have to pass for the second and the hundredth.
-2. **One Mac, macOS guests:** up to 40 starts in one keeper, a line for each. This is the only step that goes past 12 starts, and it answers what the test above left open. If the Mac goes silent before 25, the design is dropped.
-3. **uvm's own tests** with a keeper, then a release with it on for GitHub's Macs.
+1. **One Mac, macOS guests:** up to 40 starts in one keeper, a line for each. It goes past the limit of 12 starts, so it needs the coordinator's word. If the Mac goes silent before 25, the design is dropped.
+2. **uvm's own tests** with a keeper, then a release with it on for GitHub's Macs.
