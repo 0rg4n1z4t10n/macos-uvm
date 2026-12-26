@@ -355,8 +355,9 @@ final class DirectBootSession: @unchecked Sendable {
             let log = (try? String(contentsOf: vmDirectory.appendingPathComponent("vmm.err"), encoding: .utf8)) ?? ""
             reply(client, (["OK"] + DirectBoot.publishedPorts(log: log).map(\.description)).joined(separator: " ")); close(client)
         case "AGENT":
-            guard let guest = try? VsockHost.connect(vmDirectory: vmDirectory, port: AgentProtocol.port) else {
-                reply(client, "ERR guest vsock not reachable"); close(client); return
+            let guest: Int32
+            do { guest = try VsockHost.connect(vmDirectory: vmDirectory, port: AgentProtocol.port) } catch {
+                reply(client, "ERR guest vsock not reachable: \(error)"); close(client); return
             }
             reply(client, "OK")
             SocketPair.bridge(client, guest)
