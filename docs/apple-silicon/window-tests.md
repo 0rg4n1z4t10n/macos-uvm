@@ -239,3 +239,15 @@ The owner's report of 26 December 2026. What 0.0.27 changes is written and not r
 | D10 | Whole screen with two apps, and back | One icon for the VM, then both again | | 0.0.28, to try |
 | D11 | Quit Terminal while Disk Utility from it is open | To decide: today the VM ends with the app that it was opened with | Ends | As before |
 | P3 | Rest on the green button until its menu shows, move out of the window and back over text | The menu closes, the pointer changes its shape, the arrow keys reach the text | The pointer kept its shape, and the arrow keys stopped for a while | After 0.0.28: the guest hears that the pointer left. That both faults come from that open menu is a guess |
+
+## From the test of 0.0.27
+
+The owner's report of 26 December 2026, evening. 0.0.28 is the first build with the changes.
+
+| # | What | Should be | Was | Now |
+| --- | --- | --- | --- | --- |
+| D8 | From the start to the first window | The bounce of an app that starts, from the first moment | An icon only when the VM's program said "started", with the quicker bounce that asks for attention | 0.0.28: macOS starts the first app's program before the VM is prepared, and it says that it has started only with its first window. `test_host.m --apart` reads macOS's own mark for that |
+| W11 | Cmd+` between two windows, and Mission Control with windows that lie over each other | Each has its own picture | The front window's body and shadow were in the picture of the one behind it: it was cut out of the shared screen | 0.0.28: the guest's window server draws a covered window by itself, and the changed strips go to the Mac (`window/panes.h`). Seen in the session, whole and clean |
+| F6 | A new tab, or another one, in full screen and in a normal window | The window stays, nothing flickers | Full screen ended, and the window flickered. In full screen the next tab's window is a little narrower at first (2022 points of 2057), so the Mac took it for another window | 0.0.28: a window of the same app that covers at least 70 % of the old one's width and height takes its place. Test in `test_host.m` |
+| M8 | The VM's own menu bar in the whole screen | A click opens a menu | Nothing. Recovery's apps believe that their menu bar is at an infinite place, so the press that accessibility offers opens nothing, and leaves that menu empty | 0.0.28: a second program in the guest opens the menu at the right place and tells the app what was chosen (`window/bar_menu.h`). Seen in the session: opens, slides to the next menu, an entry acts |
+| D7 | The Dock's name while the whole screen shows | "macOS VM" | The app's | 0.0.28: the whole screen has a program of that name. Test in `test_host.m --apart` |

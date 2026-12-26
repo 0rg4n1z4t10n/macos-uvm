@@ -7,7 +7,9 @@ virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recov
   - The VM's own menu bar in the whole screen opens its menus.
   - A covered window has its own picture, from the VM, without the window in front of it or its shadow.
   - New tabs, and changing tabs, keep the window and its full screen, also when their sizes differ a little.
-  - Each app of the VM has an icon of its own in the Mac's Dock, with its name, menu and windows. An app opened from Terminal gets its own when its first window opens.
+  - Each app of the VM has an icon of its own in the Mac's Dock, with its name, menu and windows, also one that is opened from Terminal.
+  - macOS itself starts the small program behind each of these icons, so the icon bounces as for any app that starts, until the first window is there. The first one comes before the VM.
+  - The whole screen has an icon of its own, "macOS VM". The apps' icons go while it shows.
 - **New since 0.0.26:**
   - Every key goes to the VM's window first, so no menu entry can take an arrow key from it.
   - Cmd+`, and a window picked in Mission Control, bring that window to the front in the VM too.
