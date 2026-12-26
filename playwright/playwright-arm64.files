@@ -1,0 +1,17 @@
+.
+./bin
+./bin/playwright
+./browsers
+./browsers/chromium_headless_shell-1260
+./browsers/ffmpeg-1013
+./browsers/firefox-1589
+./browsers/webkit-2413
+./env.sh
+./node_modules
+./node_modules/playwright
+./node_modules/playwright-core
+./stubs
+./stubs/chromium_headless_shell-1260
+./stubs/ffmpeg-1013
+./stubs/firefox-1589
+./stubs/webkit-2413

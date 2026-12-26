@@ -1,0 +1,3 @@
+# zig 0.17.1
+arm64 ziglang-0.17.1-py3-none-macosx_13_0_arm64.whl 09953b6af7f64168b915180a42774f520f92d86ef6331b28e33915c7e1f0bb23 https://files.pythonhosted.org/packages/ea/e1/4a9a97324fcf2d292c14a2e0121ea0df86c01d0c307ea24fa35aebaccd15/ziglang-0.17.1-py3-none-macosx_13_0_arm64.whl maker
+x86_64 ziglang-0.17.1-py3-none-macosx_13_0_x86_64.whl 4e0b4b9c02b8d0d220e9948010f860b62ff11d96abb39762eca5fa2ef3f7bc97 https://files.pythonhosted.org/packages/17/f6/f4dfc8cf0e510980fda251a8edf99823b9446f5d7a2a6a24801e55e09c28/ziglang-0.17.1-py3-none-macosx_13_0_x86_64.whl maker

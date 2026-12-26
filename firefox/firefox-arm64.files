@@ -1,0 +1,12 @@
+.
+./Firefox.app
+./Firefox.app/Contents
+./files
+./stubs
+./stubs/AVFoundation.framework
+./stubs/AddressBook.framework
+./stubs/AuthenticationServices.framework
+./stubs/CoreMIDI.framework
+./stubs/MediaPlayer.framework
+./stubs/MetalKit.framework
+./stubs/Vision.framework

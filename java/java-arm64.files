@@ -1,0 +1,10 @@
+.
+./Contents
+./Contents/Home
+./Contents/Info.plist
+./Contents/MacOS
+./Contents/_CodeSignature
+./env.sh
+./stubs
+./stubs/CoreMIDI.framework
+./stubs/JavaRuntimeSupport.framework
