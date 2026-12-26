@@ -1,6 +1,6 @@
 # macOS of the other processor: Intel macOS on Apple silicon, Apple silicon macOS on Intel
 
-Research of 26 December 2026. **Read** means that the linked source says so and we didn't test it. **Measured** means our own run. **Our guess** is a conclusion of ours that nothing has tested yet.
+Research of 26 December 2026. **Measured** means our own run, and **our guess** a conclusion of ours that nothing has tested yet. Everything else is what the linked source says.
 
 ## Recommendation
 
@@ -100,7 +100,7 @@ This keeps QEMU out of our product, so no GPL code comes in. The guest stays an 
 | [LosOS's QEMU patches](https://github.com/losos-project/desktop/pull/272) | An M1 processor model with Apple's pointer signatures. macOS itself not tried | | Not checked | No |
 | [Cylance's guide](https://github.com/cylance/macos-arm64-emulation) | A shell on macOS 11's kernel | | None stated | No |
 | Our Apple silicon loader under QEMU | Apple's 27.3.1 kernel, our first program, commands answered. So far only on an ARM Mac, where QEMU emulates the same machine | Not timed | Ours | No |
-| [Hao](https://github.com/lythka/hao-patcher), [Liberator](https://github.com/nullmoth/liberator), Anathema's Intel path | macOS 27's desktop on real Intel hardware | Near native, ARM-only programs a half to a third | MIT; PolyForm Noncommercial; MIT | **Yes: macOS 26 drivers in macOS 27** |
+| [Hao](https://github.com/lythka/hao-patcher), [Liberator](https://github.com/nullmoth/liberator), Anathema's Intel path | Hao and Liberator: macOS 27's desktop on real Intel hardware. Anathema: Apple's recovery, in QEMU | Hao's ARM-only programs: a half to a third of native | MIT; PolyForm Noncommercial; MIT | **Yes: macOS 26 drivers in macOS 27** |
 
 ### What Apple's side needs
 
@@ -124,7 +124,7 @@ All read only, nothing run. The parts that matter to us are under PolyForm Nonco
 |---|---|---|---|
 | [nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver) | Metal on NVIDIA cards for macOS 15 and 26 on Intel, by turning Apple's shaders into Vulkan's | Own drivers, lowered protection, code signing checks off | None for this goal. Later perhaps ideas for a virtual graphics card. Its translator is LGPL-3.0-or-later, its Mesa changes MIT |
 | [liberator](https://github.com/nullmoth/liberator) | Puts macOS 27 on Intel PCs and Macs | **Links macOS 26 drivers into macOS 27** and turns signing checks off. ARM-only programs go through a translator | Confirms that macOS 27 on Intel without emulation needs the mix you don't want |
-| [daisy](https://github.com/nullmoth/daisy) | Rewrites Windows and 32-bit Mac programs as 64-bit Mac apps, ahead of time | None | None for whole systems. It shows that old 32-bit Mac programs could run on newer macOS without a VM |
+| [daisy](https://github.com/nullmoth/daisy) | Rewrites Windows and 32-bit Mac programs as 64-bit Mac apps, ahead of time | None mentioned | None for whole systems. It shows that old 32-bit Mac programs could run on newer macOS without a VM |
 
 ## Our small proof on Linux
 
