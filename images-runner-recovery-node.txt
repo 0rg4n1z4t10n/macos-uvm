@@ -1,0 +1,16 @@
+== runner-recovery-node 21:17:21
+0.0.11
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 4.8 s
+steps 1-2 from cache
+booting the recovery VM (vmm)
+guest shell ready after 7.3 s (macOS 15.8.3)
+step 3: copy tools-layer.sh to /Volumes/actions-runner/.src/tools-layer.sh
+step 4: run GIT=none bash .src/layer.sh "$UVM_DATA" && bash .src/tools-layer.sh "$UVM_DATA" && rm -rf .src && sync
+  curl: (56) The requested URL returned error: 403
+the VM's logs are kept in /Users/runner/Library/Application Support/macos-uvm/cache/build-logs/last
+last console lines:
+uvm-vmm: uvm's own preparation 0.01 s, uvm-start to the guest agent's answer 2.36 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+uvm: error: build-failed: build step 4 failed with exit status 56
+FAIL: the runner image builds (11.3 s)
+== runner-recovery-node done 21:17:32, exit 1
