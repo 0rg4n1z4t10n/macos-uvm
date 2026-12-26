@@ -1,0 +1,5 @@
+{
+  "why": "programs that register as an app with LaunchServices, also without a window: Firefox, Chrome, Playwright's browsers",
+  "needs": ["runner", "settings"],
+  "jobs": ["com.apple.coreservices.launchservicesd", "com.apple.coreservicesd", "com.apple.lsd", "com.apple.distnoted.xpc.daemon", "com.apple.notifyd"]
+}

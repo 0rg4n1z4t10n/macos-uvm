@@ -1,0 +1,5 @@
+{
+  "why": "programs that open windows, also off the screen: Playwright's WebKit",
+  "needs": ["apps"],
+  "jobs": ["com.apple.WindowServer"]
+}

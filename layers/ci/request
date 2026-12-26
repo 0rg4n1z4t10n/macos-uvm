@@ -1,2 +1,2 @@
 lock:
-analyze: playwright java
+analyze: macports playwright chrome firefox

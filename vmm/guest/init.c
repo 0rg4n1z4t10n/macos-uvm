@@ -687,6 +687,10 @@ int init_main(int argc, char **argv)
 	if (!bootarg("uvm.hostname", name, sizeof name))
 		strcpy(name, "uvm");
 	sethostname(name, (int)strlen(name));
+	if (getpid() == 1) {
+		os_version(name, sizeof name);
+		sysctlbyname("kern.osproductversion", NULL, NULL, name, strlen(name));
+	}
 	limit_at = 1;
 	set_clock();
 	keep_limit();

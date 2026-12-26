@@ -11,6 +11,9 @@ which it ignores for programs with a hardened runtime that doesn't allow it.
 """
 import argparse, collections, concurrent.futures, os, re, struct, subprocess, sys, tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import adhoc
+
 CPU = {0x01000007: "x86_64", 0x0100000C: "aarch64"}
 LOAD = {0xC, 0x80000018, 0x8000001F, 0x80000023, 0x20}
 WEAK = 0x80000018
@@ -110,10 +113,11 @@ def make(zig, out, arch, path, symbols, own):
         m = os.path.join(d, "stub.m")
         with open(m, "w") as f:
             f.write(source(symbols))
-        done = subprocess.run([zig, "cc", "-target", arch + "-macos.13.0", "-shared", "-Os", "-w", "-Wl,-undefined,dynamic_lookup", "-install_name", path, "-o", os.path.join(d, "stub"), m, *mine],
+        done = subprocess.run([zig, "cc", "-target", arch + "-macos.13.0", "-shared", "-Os", "-Wl,-headerpad,0x100", "-w", "-Wl,-undefined,dynamic_lookup", "-install_name", path, "-o", os.path.join(d, "stub"), m, *mine],
                               capture_output=True, text=True)
         if done.returncode:
             return "%s: FAILED\n%s" % (name, done.stderr[-1500:])
+        adhoc.sign(os.path.join(d, "stub"))
         os.replace(os.path.join(d, "stub"), target) if os.stat(d).st_dev == os.stat(folder).st_dev else subprocess.run(["cp", os.path.join(d, "stub"), target], check=True)
     kinds = collections.Counter("classes" if "CLASS_$_" in s else "functions" if f else "constants" for s, f in symbols.items())
     return "%s: %s%s" % (name, ", ".join("%d %s" % (n, k) for k, n in kinds.items()) or "no symbols", ", %d of our own" % len(done_there) if mine else "")
