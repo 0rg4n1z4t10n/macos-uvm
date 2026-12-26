@@ -1,6 +1,6 @@
 # 031's kinds of change with the last version.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
-"$B/direct-boot.sh" --stop vm-w > /dev/null 2>&1; gone; h=share/t; mkdir -p $h
+"$B/direct-boot.sh" --stop vm-w > /dev/null 2>&1; none_runs; h=share/t; mkdir -p $h
 export UVM_VMM_FS_TRACE=2; begin x
 g() { guest x "$@" 2>&1; }
 see() { ok "$1" "$(g "$2")" "$3"; }
@@ -30,4 +30,4 @@ echo one > $h/o; g "exec 5< $T/o; cat $T/o; sleep 1; cat <&5; cat $T/o" > open.t
 one
 two"
 grep -a "virtio-fs:" vm-x/vmm.err | head -5; grep -a -i panic vm-x/serial.log | head -2
-"$B/direct-boot.sh" --stop vm-x > /dev/null 2>&1; gone
+"$B/direct-boot.sh" --stop vm-x > /dev/null 2>&1; none_runs

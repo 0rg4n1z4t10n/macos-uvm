@@ -1,7 +1,7 @@
 # What the host changes, with names looked up again after .uvm-forget; also while a program in the guest reads all the time.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
 [ -f share/large ] || { mkdir -p share; dd if=/dev/urandom of=share/large bs=1048576 count=20 2> /dev/null; }
-"$B/direct-boot.sh" --stop vm-e > /dev/null 2>&1; gone; begin f
+"$B/direct-boot.sh" --stop vm-e > /dev/null 2>&1; none_runs; begin f
 g() { guest f "$@" 2>&1; }
 h=share/t
 see() { ok "$1" "$(g "$2")" "$3"; }

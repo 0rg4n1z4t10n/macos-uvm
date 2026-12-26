@@ -1,6 +1,6 @@
 # Reads while the host replaces a file, a followed log, names in another case, commands while the host keeps writing.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
-"$B/direct-boot.sh" --stop vm-u > /dev/null 2>&1; gone; h=share/t; mkdir -p $h
+"$B/direct-boot.sh" --stop vm-u > /dev/null 2>&1; none_runs; h=share/t; mkdir -p $h
 g() { guest $k "$@" 2>&1; }
 export UVM_VMM_FS_TRACE=2; begin v; echo 0 > $h/r; g "cat $T/r" > /dev/null
 (sleep 1; for i in $(seq 200); do echo $((i + 100)) > $h/r.new; mv $h/r.new $h/r; sleep 0.05; done; touch $h/end) &
@@ -16,4 +16,4 @@ echo "=== commands while the host keeps writing"; (while ! [ -e stop ]; do for i
 for i in 1 2 3 4 5; do t=$(now); g "cat $T/w* > /dev/null"; python3 -c "import time; print('%.2f s' % (time.time() - $t))"; done; touch stop; wait; rm stop
 ok "at last" "$(g "cat $T/w*")" "$(cat $h/w*)"
 grep -a "virtio-fs:" vm-v/vmm.err | head -5; grep -a -i panic vm-v/serial.log | head -2
-"$B/direct-boot.sh" --stop vm-v > /dev/null 2>&1; gone
+"$B/direct-boot.sh" --stop vm-v > /dev/null 2>&1; none_runs

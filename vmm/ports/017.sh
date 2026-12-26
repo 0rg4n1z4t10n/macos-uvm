@@ -108,7 +108,7 @@ cat > two.sh <<'C'
 cd /; umount /private/tmp/s 2> /dev/null; mkdir -p /private/tmp/s; /sbin/mount_virtiofs share /private/tmp/s; cd /private/tmp/s/t; rm -rf ./*
 show() { echo "$1: $(tr '\0\n' '0/')"; }
 echo one > f; ln f hard; echo two >> hard; cat f | show "two names (one/two)"
-exec 5<> gone; echo still > gone; cat <&5 | show "made, then written by name (still)"; exec 5>&-
+exec 5<> none_runs; echo still > none_runs; cat <&5 | show "made, then written by name (still)"; exec 5>&-
 (echo a; sleep 0.2; echo b; sleep 0.2; echo c) > log & sleep 0.1; cat log | show "a log (a)"; sleep 0.2; cat log | show "a log (a/b)"; wait; cat log | show "a log (a/b/c)"
 exec 6<> old; exec 6>&-; exec 6<> old; echo more > old; cat <&6 | show "opened, then written by name (more)"; exec 6>&-
 C

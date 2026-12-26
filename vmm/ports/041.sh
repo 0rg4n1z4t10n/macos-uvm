@@ -1,6 +1,6 @@
 # Fewer requests for each small file: attributes that hold longer, operations that the device says it doesn't have.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
-"$B/direct-boot.sh" --stop vm-y > /dev/null 2>&1; gone; h=share/t; mkdir -p $h
+"$B/direct-boot.sh" --stop vm-y > /dev/null 2>&1; none_runs; h=share/t; mkdir -p $h
 rm -rf vt; cp -R "$W/vmm" vt; rm -rf vt/hv/build
 python3 - vt/hv/src/lib/fuse_server.c <<'P' || exit 1
 import sys
@@ -33,4 +33,4 @@ more"
 own
 own2
 9"
-  "$B/direct-boot.sh" --stop vm-z$n > /dev/null 2>&1; gone; unset T_NOT T_CACHE; done
+  "$B/direct-boot.sh" --stop vm-z$n > /dev/null 2>&1; none_runs; unset T_NOT T_CACHE; done

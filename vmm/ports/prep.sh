@@ -1,7 +1,8 @@
 # Sourced by the session's scripts: builds what they need on a new Mac, the VMM each time.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"
 cd "$OUT"; build || exit 1
-gone() { for _ in $(seq 50); do pgrep -f uvm-vmm-core > /dev/null || return; sleep 0.1; done; echo "a VM is still running"; pgrep -fl uvm-vmm-core | cut -c1-90; }
+vmms() { ps -axo stat,pid,command | grep "[u]vm-vmm-core" | grep -v "^Z"; }
+none_runs() { for _ in $(seq 50); do [ -n "$(vmms)" ] || return 0; sleep 0.1; done; echo "a VM is still running"; vmms | cut -c1-90; }
 if [ ! -f base/disk.img ] || [ "$(cat base/agent.sum 2> /dev/null)" != "$(cat "$W"/vmm/guest/*.[ch] | md5)" ]; then
   cc -O2 -Wall -Wextra -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c" && cc -O2 -arch x86_64 -o tool "$W/vmm/kvm/linuxguest/tool.c" &&
     cc -O2 -Wall -arch x86_64 -o poke "$W/vmm/ports/poke.c" || exit 1

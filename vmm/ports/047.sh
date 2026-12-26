@@ -1,6 +1,6 @@
 # Where the time of "writable" and of the first mount of a shared folder goes.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
-pkill -f uvm-vmm-core; gone; mkdir -p two three; w=/usr/local/uvm/uvm-init
+pkill -f uvm-vmm-core; none_runs; mkdir -p two three; w=/usr/local/uvm/uvm-init
 g() { guest $k "$@" 2>&1; }
 cat > steps.c <<'C'
 #include <errno.h>
@@ -29,4 +29,4 @@ cc -O2 -arch x86_64 -w -o steps steps.c || exit 1
 for i in 1 2 3; do k=ai$i; rm -rf vm-$k; SHARES="two=$PWD/two
 three=$PWD/three" boot $k "$B/uvm-start" base/disk.img vm-$k | grep ROW | cut -c1-40
   python3 "$B/uvmctl.py" --vsock vm-$k put steps /private/tmp/steps; g "chmod 755 /private/tmp/steps; time /private/tmp/steps; time /sbin/mount_virtiofs; time /sbin/mount_virtiofs; time mount_virtiofs two /src; time mount_virtiofs three /src2; time ls /src; umount /src; time mount_virtiofs two /src" | grep "real\|ms"
-  "$B/direct-boot.sh" --stop vm-$k > /dev/null 2>&1; gone; done
+  "$B/direct-boot.sh" --stop vm-$k > /dev/null 2>&1; none_runs; done

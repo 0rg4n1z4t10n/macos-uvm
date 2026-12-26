@@ -1,6 +1,6 @@
 # How long it takes to pass on many changes, without and with the requests shown.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
-"$B/direct-boot.sh" --stop vm-j > /dev/null 2>&1; "$B/direct-boot.sh" --stop vm-k > /dev/null 2>&1; gone; h=share/t
+"$B/direct-boot.sh" --stop vm-j > /dev/null 2>&1; "$B/direct-boot.sh" --stop vm-k > /dev/null 2>&1; none_runs; h=share/t
 round() { # FILES
   mkdir -p $h/m; for i in $(seq "$1"); do echo $i > $h/m/$i; done; sleep 1; echo "=== $1 files: first read"
   guest $k "cd $T/m; time cat * | md5" 2>&1 | grep -v "^$\|user\|sys"
@@ -13,7 +13,7 @@ P
   tail -n +$((n + 1)) vm-$k/vmm.err | grep -a "fs changes" | head -20; rm -r $h/m; sleep 1
 }
 export UVM_VMM_FS_TRACE=2; begin l; round 300; round 3000
-"$B/direct-boot.sh" --stop vm-l > /dev/null 2>&1; gone
+"$B/direct-boot.sh" --stop vm-l > /dev/null 2>&1; none_runs
 export UVM_VMM_FS_TRACE=1; begin m; round 20
 grep -a -A3 "uvm-forget" vm-m/vmm.err | sed 's/uvm-vmm: fs request//' | cut -c1-90 | tail -24
 grep -a "uvm-forget" vm-m/vmm.err | sed 's/.*forget:[0-9a-f]*:\([0-9]*\)".*/\1/' | sort | uniq -c | sort -rn | head -4

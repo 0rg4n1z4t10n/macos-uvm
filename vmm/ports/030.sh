@@ -1,6 +1,6 @@
 # What a program gets that reads a file all the time while the host changes it in place, and while the host replaces it.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
-"$B/direct-boot.sh" --stop vm-m > /dev/null 2>&1; gone; h=share/t; begin n
+"$B/direct-boot.sh" --stop vm-m > /dev/null 2>&1; none_runs; h=share/t; begin n
 export VMM_K=n
 watch() { # TITLE COMMAND
   echo 0 > $h/r; guest $k "cat $T/r" > /dev/null; echo "=== $1"

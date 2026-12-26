@@ -1,1 +1,1 @@
-first=1  setup=""  # shared folders and published ports with a macOS guest
+first=58  setup=""  # a VM that is killed while it writes, then the time of its first write

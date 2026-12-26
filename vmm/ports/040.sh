@@ -1,6 +1,6 @@
 # What macOS asks for each small file that is made, copied and read in a shared folder.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
-for v in vm-m*; do "$B/direct-boot.sh" --stop $v > /dev/null 2>&1; done; gone; h=share/t; mkdir -p $h
+for v in vm-m*; do "$B/direct-boot.sh" --stop $v > /dev/null 2>&1; done; none_runs; h=share/t; mkdir -p $h
 unset VMM_CORE; g() { guest $k "$@" 2>&1; }
 export UVM_VMM_FS_TRACE=1; begin y; mkdir $h/a; for i in 1 2 3 4 5 6 7 8 9 10; do echo $i > $h/a/$i; done
 asked() { # TITLE COMMAND
@@ -12,4 +12,4 @@ asked "made" "cd $T; mkdir n; time (for i in 1 2 3 4 5 6 7 8 9 10; do echo \$i >
 asked "copied" "cd $T; time cp -R a b" 75
 asked "read" "cd $T; time cat a/* > /dev/null" 14
 asked "copied to the VM's disk" "cd $T; time cp -R a /private/tmp/b" 24
-"$B/direct-boot.sh" --stop vm-y > /dev/null 2>&1; gone
+"$B/direct-boot.sh" --stop vm-y > /dev/null 2>&1; none_runs

@@ -1,12 +1,12 @@
 # What the kernel does in the 0.4 s of the first "writable".
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
-pkill -f uvm-vmm-core; gone; k=an; w=/usr/local/uvm/uvm-init
+pkill -f uvm-vmm-core; none_runs; k=an; w=/usr/local/uvm/uvm-init
 make -s -C "$W/vmm/guest" build/ktrace
 MORE_BOOT_ARGS="trace=1000000 trace_typefilter=C3,C4,S0140" boot $k "$B/uvm-start" base/disk.img vm-$k | grep ROW | cut -c1-40
 python3 "$B/uvmctl.py" --vsock vm-$k put "$W/vmm/guest/build/ktrace" /private/tmp/ktrace
 guest $k "chmod 755 /private/tmp/ktrace; $w writable /src; /private/tmp/ktrace > /private/tmp/trace.txt; wc -l /private/tmp/trace.txt"
 guest $k "cat /private/tmp/trace.txt" > trace.txt
-"$B/direct-boot.sh" --stop vm-$k > /dev/null 2>&1; gone
+"$B/direct-boot.sh" --stop vm-$k > /dev/null 2>&1; none_runs
 python3 - <<'P'
 import collections
 rows = [l.rstrip("\n").split(None, 3) for l in open("trace.txt")]

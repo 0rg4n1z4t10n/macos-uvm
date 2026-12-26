@@ -14,7 +14,7 @@ t "tar x" 40 'mkdir d; cd /private/tmp; mkdir -p src; echo a > src/a; tar -c -C 
 t "cp" 30 'cp /private/tmp/tool cp; ls -l cp'
 t "two names" 60 'echo one > f; ln f hard; echo two >> hard; cat f; ls -li f hard'
 t "two names later" 20 'cat f; ls -li f hard'
-t "removed while open" 60 'exec 5<> gone; echo still > gone; rm gone; cat <&5'
+t "removed while open" 60 'exec 5<> none_runs; echo still > none_runs; rm none_runs; cat <&5'
 echo "first" > share/t/host; t "from the host" 20 'cat host'
 echo "second, and longer" > share/t/host; t "changed on the host" 20 'cat host; ls -l host; cat host'
 sleep 2; t "two seconds later" 20 'cat host; ls -l host'

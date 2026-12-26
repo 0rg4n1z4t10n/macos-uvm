@@ -108,7 +108,7 @@ cat > two.sh <<'C'
 cd /; umount /private/tmp/s 2> /dev/null; mkdir -p /private/tmp/s; /sbin/mount_virtiofs share /private/tmp/s; cd /private/tmp/s/t; ls -a | tr '\\n' ' '
 show() { echo "$1: $(tr '\0\n' '0/')"; }
 echo one > f; ln f hard; echo two >> hard; cat f | show "two names (one/two)"
-exec 5<> gone; echo still > gone; cat <&5 | show "made, then written by name (still)"; exec 5>&-
+exec 5<> none_runs; echo still > none_runs; cat <&5 | show "made, then written by name (still)"; exec 5>&-
 (echo a; sleep 0.2; echo b; sleep 0.2; echo c) > log & sleep 0.1; cat log | show "a log (a)"; sleep 0.2; cat log | show "a log (a/b)"; wait; cat log | show "a log (a/b/c)"
 exec 6<> old; exec 6>&-; exec 6<> old; echo more > old; cat <&6 | show "opened, then written by name (more)"; exec 6>&-
 echo x > new; echo y >> new; cat new | show "appended (x/y)"; mv new newer; cat newer | show "renamed (x/y)"; stat -f "links %l" f
@@ -119,6 +119,6 @@ try "generation 1" "2 2 0 0 0 100 0 0 0 0 1 0 0 0 0 0"
 try "generation is the inode number" "2 2 0 0 0 100 0 0 0 0 2 0 0 0 0 0"
 try "no CREATE" "2 2 0 0 0 100 0 0 38 0 0 0 0 0 0 0"
 try "no CREATE, generation 1" "2 2 0 0 0 100 0 0 38 0 1 0 0 0 0 0"
-grep -a "fs request" vm-$k/vmm.err | sed "s/uvm-vmm: fs request//" | grep -v "^ 17 " | grep -a -A24 "\"gone\"" | tail -30
+grep -a "fs request" vm-$k/vmm.err | sed "s/uvm-vmm: fs request//" | grep -v "^ 17 " | grep -a -A24 "\"none_runs\"" | tail -30
 echo "=== on the VM's own disk"; guest $k "$(sed -e '1s,.*,mkdir -p /private/tmp/own; cd /private/tmp/own; rm -rf ./*,' two.sh)" 2>&1
 grep -a -i panic vm-$k/serial.log | head -2

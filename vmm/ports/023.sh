@@ -1,7 +1,7 @@
 # 021 with the VMM telling names from open contents, and a program that keeps a file open.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
 [ -f share/large ] || { mkdir -p share; dd if=/dev/urandom of=share/large bs=1048576 count=20 2> /dev/null; }
-"$B/direct-boot.sh" --stop vm-c > /dev/null 2>&1; gone; begin b
+"$B/direct-boot.sh" --stop vm-c > /dev/null 2>&1; none_runs; begin b
 g() { guest b "$@" 2>&1; }
 g "$P mounts; $P write $T/w 128 512 1024 4096 100000; cd $M; time cp large t/2; cat large > t/3; tar -c large | tar -x -C t; dd if=large of=t/4 bs=8m; dd if=t/2 of=/dev/null bs=1m" | grep -v "^$\|^user\|records"
 for f in 2 3 4 large; do cmp share/large share/t/$f && echo "ok   $f is the same"; done

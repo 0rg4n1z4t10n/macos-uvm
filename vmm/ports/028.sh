@@ -1,7 +1,7 @@
 # 026 with numbered names; a name that led nowhere before; and what macOS makes of the errors that OPEN may answer.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
 [ -f share/large ] || { mkdir -p share; dd if=/dev/urandom of=share/large bs=1048576 count=20 2> /dev/null; }
-"$B/direct-boot.sh" --stop vm-i > /dev/null 2>&1; gone; begin j
+"$B/direct-boot.sh" --stop vm-i > /dev/null 2>&1; none_runs; begin j
 g() { guest j "$@" 2>&1; }
 h=share/t
 see() { ok "$1" "$(g "$2")" "$3"; }
@@ -47,7 +47,7 @@ echo one > $h/o; g "exec 5< $T/o; cat $T/o; sleep 1; cat <&5; cat $T/o" > open.t
 one
 two"
 grep -a "virtio-fs:" vm-j/vmm.err | head; grep -a -i panic vm-j/serial.log | head -2
-"$B/direct-boot.sh" --stop vm-j > /dev/null 2>&1; gone
+"$B/direct-boot.sh" --stop vm-j > /dev/null 2>&1; none_runs
 rm -rf vt; cp -R "$W/vmm" vt; rm -rf vt/hv/build
 python3 - vt/hv/src/lib/fuse_server.c <<'P' || exit 1
 import sys
@@ -63,4 +63,4 @@ export VMM_CORE=$PWD/vt/hv/build/uvm-vmm-core T_KNOB=$PWD/knob; echo 0 > knob; b
 for e in 0 -2 -4 -11 -85 -116 -200 -512 -513 -1000 1 6 7; do
   echo 0 > knob; echo first > $h/e; guest k "cat $T/e" > /dev/null; echo second > $h/e.new; mv $h/e.new $h/e; echo "$e" > knob
   echo "$e: $(perl -e 'alarm 15; exec @ARGV' python3 "$B/uvmctl.py" --vsock vm-k exec --timeout 8 -- /bin/sh -c "cat $T/e & p=\$!; sleep 1; kill -9 \$p 2> /dev/null && echo still waiting; perl -e 'rename(\$ARGV[0], \"/dev/null/x\")' $T/e; sleep 0.2; cat $T/e" 2>&1 | tr '\n' '/' | cut -c1-150)"; done
-grep -a -i panic vm-k/serial.log | head -2; "$B/direct-boot.sh" --stop vm-k > /dev/null 2>&1; gone
+grep -a -i panic vm-k/serial.log | head -2; "$B/direct-boot.sh" --stop vm-k > /dev/null 2>&1; none_runs

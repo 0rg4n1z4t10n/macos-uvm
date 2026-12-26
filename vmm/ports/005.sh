@@ -26,11 +26,11 @@ head -c 3000000 /dev/urandom > big; ok head "$(size big)" 3000000
 ok read "$(dd if=w2097152 bs=2097152 2> /dev/null | wc -c | tr -d ' ')" 4194304
 echo one > f; ln f hard; echo two >> hard; ok two-names "$(cat f)" "one
 two"
-exec 5<> gone; echo still > gone; ok same-file "$(cat gone)" still; rm gone; ok removed-open "$(cat <&5)" still; exec 5>&-
+exec 5<> none_runs; echo still > none_runs; ok same-file "$(cat none_runs)" still; rm none_runs; ok removed-open "$(cat <&5)" still; exec 5>&-
 exec 6<> open; echo more > open; ok other-handle "$(cat <&6)" more; exec 6>&-
 mkdir d; cd /private/tmp; mkdir -p src/x; echo a > src/x/a; tar -c -C src . | tar -x -C s/t/d 2> /dev/null; ok tar "$?$(cat s/t/d/x/a)" 0a; cd s/t
 cp /private/tmp/tool ./tool 2> /dev/null; echo x > run.sh; printf '#!/bin/sh\necho ran\n' > run.sh; chmod 755 run.sh; ok run "$(./run.sh)" ran
-i=0; while [ $i -lt 200 ]; do echo $i > n$i; i=$((i + 1)); done; ok files "$(ls | grep -c '^n')" 200; rm n*; ok gone "$(ls | grep -c '^n')" 0
+i=0; while [ $i -lt 200 ]; do echo $i > n$i; i=$((i + 1)); done; ok files "$(ls | grep -c '^n')" 200; rm n*; ok none_runs "$(ls | grep -c '^n')" 0
 echo "$r"
 C
 n=0

@@ -1,6 +1,6 @@
 # Where the time for each changed name goes.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
-"$B/direct-boot.sh" --stop vm-s > /dev/null 2>&1; gone; h=share/t; mkdir -p $h
+"$B/direct-boot.sh" --stop vm-s > /dev/null 2>&1; none_runs; h=share/t; mkdir -p $h
 g() { guest $k "$@" 2>&1; }
 rm -rf vt; cp -R "$W/vmm" vt; rm -rf vt/hv/build
 python3 - vt/hv/src/lib/fuse_server.c <<'P' || exit 1
@@ -15,4 +15,4 @@ P
 export VMM_CORE=$PWD/vt/hv/build/uvm-vmm-core
 export UVM_VMM_FS_TRACE=1; begin t; mkdir -p $h/m; for i in $(seq 30); do echo $i > $h/m/$i; done; g "cd $T/m; cat * | md5" > /dev/null; l=$(wc -l < vm-t/vmm.err)
 for i in $(seq 30); do echo $((i * 7)) > $h/m/$i; done; g true; tail -n +$((l + 1)) vm-t/vmm.err | tr -d '\r' | cut -c1-100 | head -110
-"$B/direct-boot.sh" --stop vm-s > /dev/null 2>&1; gone
+"$B/direct-boot.sh" --stop vm-s > /dev/null 2>&1; none_runs

@@ -1,6 +1,6 @@
 # What a request of a shared folder costs, by who answers it: a thread that is woken, one that waits awake, the vCPU itself.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
-"$B/direct-boot.sh" --stop vm-x > /dev/null 2>&1; gone; h=share/t; mkdir -p $h
+"$B/direct-boot.sh" --stop vm-x > /dev/null 2>&1; none_runs; h=share/t; mkdir -p $h
 rm -rf vt; cp -R "$W/vmm" vt; rm -rf vt/hv/build; (cd vt && patch -p2 < "$W/vmm/ports/fs-modes.patch") || exit 1
 make -C vt/hv -j4 > vt.log 2>&1 || { grep -A3 error: vt.log | head -40; exit 1; }
 cat > trips.c <<'C'
@@ -27,5 +27,5 @@ export VMM_CORE=$PWD/vt/hv/build/uvm-vmm-core; n=0
 for round in 1 2; do for mode in "" T_SPIN=100 T_SPIN=1000 T_INLINE=1 "T_INLINE=1 T_SPIN=1000"; do
   n=$((n + 1)); eval "export $mode"; begin m$n > /dev/null; cp trips share/trips; echo "=== ${mode:-a thread that is woken}"
   guest m$n "cp $M/trips /private/tmp/trips; /private/tmp/trips $T; cd $T; mkdir a; time (i=0; while [ \$i -lt 300 ]; do echo \$i > a/\$i; i=\$((i + 1)); done); time cp -R a b; time cat a/* > /dev/null" 2>&1 | grep "real\|us"
-  "$B/direct-boot.sh" --stop vm-m$n > /dev/null 2>&1; gone; unset T_SPIN T_INLINE
+  "$B/direct-boot.sh" --stop vm-m$n > /dev/null 2>&1; none_runs; unset T_SPIN T_INLINE
 done; done

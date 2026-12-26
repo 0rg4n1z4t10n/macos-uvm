@@ -17,7 +17,7 @@ head -c 5000000 /dev/urandom > big; cp big a/copy; cmp big a/copy && echo "copie
 mv a c; mv c/b d; cmp big c/copy && echo "renamed"
 echo one > f; ln f c/hard; echo two >> c/hard; echo "hard link: $(cat f | tr '\n' ' ')"; rm f
 ln -s c/hard soft; echo "symbolic link: $(cat soft | tr '\n' ' ')"
-exec 5<> gone; echo still > gone; rm gone; echo "removed and open: $(cat <&5)"; exec 5>&-
+exec 5<> none_runs; echo still > none_runs; rm none_runs; echo "removed and open: $(cat <&5)"; exec 5>&-
 echo 1 > swap; echo 22 > swap.new; mv swap.new swap; echo "replaced: $(cat swap)"
 chmod 700 swap; touch -t 200102030405.06 swap; stat -f 'mode and time: %Lp %Sm %z' swap
 xattr -w user.x value swap; echo "attribute: $(xattr -p user.x swap 2>&1)"

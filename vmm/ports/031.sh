@@ -1,6 +1,6 @@
 # 028's kinds of change with one step less for each name, reads while the host replaces a file, and thousands of files.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
-"$B/direct-boot.sh" --stop vm-n > /dev/null 2>&1; gone; h=share/t; mkdir -p $h
+"$B/direct-boot.sh" --stop vm-n > /dev/null 2>&1; none_runs; h=share/t; mkdir -p $h
 export UVM_VMM_FS_TRACE=2; begin o
 g() { guest o "$@" 2>&1; }
 see() { ok "$1" "$(g "$2")" "$3"; }
@@ -48,5 +48,5 @@ P
   ok "changed" "$(g "cd $T/m; cat * | md5")" "$w"; tail -n +$((l + 1)) vm-o/vmm.err | grep -a "fs changes" | head; rm -r $h/m; sleep 1
 done
 grep -a "virtio-fs:" vm-o/vmm.err | head -5; grep -a -i panic vm-o/serial.log | head -2
-"$B/direct-boot.sh" --stop vm-o > /dev/null 2>&1; gone
+"$B/direct-boot.sh" --stop vm-o > /dev/null 2>&1; none_runs
 echo "=== native publish tests"; cd "$W/vmm/hv"; grep -n "mac.sh" -r tests/*.sh README.md | head -3; bash tests/mac.sh publish 2>&1 | tail -15

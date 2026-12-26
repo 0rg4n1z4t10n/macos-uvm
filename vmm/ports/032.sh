@@ -1,6 +1,6 @@
 # Eight names at a time; the requests around each read that fails; what a followed log misses.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
-"$B/direct-boot.sh" --stop vm-o > /dev/null 2>&1; gone; h=share/t; mkdir -p $h
+"$B/direct-boot.sh" --stop vm-o > /dev/null 2>&1; none_runs; h=share/t; mkdir -p $h
 export UVM_VMM_FS_TRACE=2; begin p
 g() { guest $k "$@" 2>&1; }
 for n in 300 3000; do
@@ -15,7 +15,7 @@ P
 done
 echo "=== a log"; : > $h/log
 g "tail -f $T/log > /private/tmp/followed & sleep 3; kill \$!; cat /private/tmp/followed" > followed.txt & p=$!; sleep 0.7; for i in $(seq 40); do echo "line $i" >> $h/log; sleep 0.03; done; wait $p; diff followed.txt $h/log | tr '\0' '0' | head -20
-"$B/direct-boot.sh" --stop vm-p > /dev/null 2>&1; gone
+"$B/direct-boot.sh" --stop vm-p > /dev/null 2>&1; none_runs
 export UVM_VMM_FS_TRACE=1; begin q; echo 0 > $h/r; g "cat $T/r" > /dev/null
 (sleep 1; for i in $(seq 60); do echo $((i + 100)) > $h/r.new; mv $h/r.new $h/r; sleep 0.05; done; touch $h/end) &
 g "while ! [ -e $T/end ]; do cat $T/r 2>&1; done" > read.txt; wait

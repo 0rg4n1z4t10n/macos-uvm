@@ -61,7 +61,7 @@ try r128 128; down r128
 try r1024 1024
 k=r1024
 echo "=== the same steps on the VM's own disk"
-guest $k 'cd /private/tmp; mkdir -p own; cd own; echo one > f; ln f hard; echo two >> hard; cat f; exec 5<> gone; echo still > gone; rm gone; cat <&5; exec 6<> open; echo more > open; cat <&6' 2>&1 | tr '\n' '/'; echo
+guest $k 'cd /private/tmp; mkdir -p own; cd own; echo one > f; ln f hard; echo two >> hard; cat f; exec 5<> none_runs; echo still > none_runs; rm none_runs; cat <&5; exec 6<> open; echo more > open; cat <&6' 2>&1 | tr '\n' '/'; echo
 n=0
 see() { guest $k "stat -f 'size %z' /private/tmp/s/t/$1 2>&1; cat /private/tmp/s/t/$1 2>&1; cat /private/tmp/s/t/$1 2>&1" | tr '\0' '0' | tr '\n' '/' | sed 's,/private/tmp/s/t/,,g' | cut -c1-110; }
 trial() { # TITLE KNOBS
