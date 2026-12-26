@@ -62,7 +62,7 @@ def look(f):
                 open(path, "wb").write(data)
             r = subprocess.run([sys.argv[1], *paths], capture_output=True, text=True, timeout=600)
             if r.returncode:
-                return f, "FAILED: " + (r.stderr or r.stdout)[-300:].strip(), None
+                return f, "FAILED: status %d %s" % (r.returncode, (r.stderr or r.stdout)[:1800].strip()), None
             before, after = (descriptions(open(p, "rb").read().rstrip(b"\0")) for p in paths[2:])
     except Exception as e:
         return f, "FAILED: %s: %s" % (type(e).__name__, str(e)[:200]), None
