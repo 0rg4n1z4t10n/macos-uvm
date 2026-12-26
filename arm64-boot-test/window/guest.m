@@ -1,18 +1,20 @@
 /* Runs in the guest beside a program with windows, started through the agent. Its output lists the windows after each change:
  *   windows N WIDTH HEIGHT (of the screen), then N lines "ID PID LAYER X Y WIDTH HEIGHT TITLE", front to back, in points from the top left corner of the screen.
- * and once a line "icon NAME DATA", the first program's name and its .icns file in base64.
+ * and a line "icon NAME DATA" when another program comes to the front: its name and its .icns file in base64. "icon - -" once none is left.
  * "pointer WIDTH HEIGHT X Y DATA" after each change of the pointer's look: its size and hot spot in points and a PNG of twice that size in base64. The Mac's own pointer
  * takes that look, and the guest's isn't drawn.
+ * "round WINDOW RADIUS" after the list: the size of the round corners of a menu.
  * And "away WINDOW" just before a window goes into the Dock, "back WINDOW" if it didn't after all.
  * It stands in for the Dock (dock.h), which recovery doesn't have.
  * Its input is what the host's windows get, one line each:
  *   size WIDTH HEIGHT DOTS   the screen shall have that many points, each of DOTS x DOTS pixels
  *   whole 1|0                the Mac shows the whole screen, or the windows
- *   menus                    answered by a line "menus JSON", the first program's menu bar and its windows in the Dock
+ *   menus                    answered by a line "menus JSON", the front program's menu bar and its windows in the Dock
  *   choose TITLE PLACE...    the entry of that name at that place of the menu bar
  *   raise WINDOW             that window in front of the program's others, also out of the Dock
  *   dockdo COMMAND TAG       that entry of the program's own Dock menu
  *   dock X Y WIDTH HEIGHT SIDE   where the Mac's Dock is, so that zoomed windows stop there; SIDE is 2 for the bottom, 3 left, 4 right
+ *   leave                    the Mac shows another program now: an open menu closes
  *   reopen     quit     (what the Dock sends to a program: open a window if there is none, and end)
  *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY PHASE MOMENTUM (as in NSEvent)     key CODE DOWN FLAGS (DOWN is 2 for a repeat)     (types, codes and flags as in CGEventTypes.h)
  * uvm-window --parents           each window and the one it hangs on
@@ -55,11 +57,60 @@ static NSDictionary *parents(NSArray *numbers) {
     return all;
 }
 
+/* A menu's window is larger than the menu, for its shadow, and clear there. On the guest's black screen that would be a black frame. So the Mac's window gets the part that is
+ * drawn, and the size of its round corners. Looked at a few times, since a menu grows while it opens. An empty rectangle until something is drawn. */
+@interface Shape : NSObject { @public CGRect window, drawn; double corners, since; int looks; } @end
+@implementation Shape @end
+static NSMutableDictionary<NSNumber *, Shape *> *shapes;
+
+static void look_at(Shape *s, uint32_t window) {
+    static CGImageRef (*take)(CGRect, uint32_t, uint32_t, uint32_t);
+    if (!take) take = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage"); /* not in the headers since macOS 15 */
+    CGImageRef i = take ? take(CGRectNull, kCGWindowListOptionIncludingWindow, window, kCGWindowImageBoundsIgnoreFraming | kCGWindowImageNominalResolution) : NULL;
+    if (!i) return;
+    int w = (int)CGImageGetWidth(i), h = (int)CGImageGetHeight(i), left = w, right = -1, top = h, bottom = -1, corner = 0;
+    uint8_t *p = calloc((size_t)w * (size_t)h, 1);
+    CGContextRef c = p ? CGBitmapContextCreate(p, (size_t)w, (size_t)h, 8, (size_t)w, NULL, (CGBitmapInfo)kCGImageAlphaOnly) : NULL;
+    if (c) CGContextDrawImage(c, CGRectMake(0, 0, w, h), i), CGContextRelease(c);
+    CGImageRelease(i);
+    for (int y = 0; p && y < h; y++)
+        for (int x = 0; x < w; x++)
+            if (p[y * w + x] > 127) left = x < left ? x : left, right = x > right ? x : right, top = y < top ? y : top, bottom = y;
+    if (right >= left) {
+        int most = (right - left < bottom - top ? right - left : bottom - top) / 2;
+        while (corner < most && p[(top + corner) * w + left + corner] < 128) corner++;
+        double k = s->window.size.width / w;
+        s->drawn = CGRectMake(s->window.origin.x + left * k, s->window.origin.y + top * k, (right - left + 1) * k, (bottom - top + 1) * k);
+        s->corners = round(corner * k / (1 - M_SQRT1_2));
+    }
+    free(p);
+}
+
+static Shape *shape_of(NSNumber *window, CGRect r) {
+    static const double when[] = {0, 0.05, 0.15, 0.4, 1};
+    if (!shapes) shapes = [NSMutableDictionary dictionary];
+    Shape *s = shapes[window];
+    double now = CFAbsoluteTimeGetCurrent();
+    if (!s || !CGSizeEqualToSize(s->window.size, r.size)) {
+        shapes[window] = s = [Shape new];
+        s->since = now;
+    } else if (s->drawn.size.width) {
+        s->drawn = CGRectOffset(s->drawn, r.origin.x - s->window.origin.x, r.origin.y - s->window.origin.y);
+    }
+    s->window = r;
+    while (s->looks < 5 && now - s->since >= when[s->looks]) {
+        look_at(s, (uint32_t)window.intValue);
+        while (s->looks < 5 && now - s->since >= when[s->looks]) s->looks++;
+    }
+    return s;
+}
+
 /* Windows of programs, without the menu bar's strips, the pointer and the desktop. Ends when the window server can't be reached. */
 static NSString *listing(void) {
     NSArray *all = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
     if (!all) fputs("the window server gives no list\n", stderr), exit(75);
-    NSMutableString *s = [NSMutableString string];
+    NSMutableString *s = [NSMutableString string], *round = [NSMutableString string];
+    NSMutableSet *seen = [NSMutableSet set];
     CGSize screen = CGDisplayBounds(CGMainDisplayID()).size;
     int n = 0;
     NSMutableArray *numbers = [NSMutableArray array];
@@ -81,12 +132,20 @@ static NSString *listing(void) {
             CGRect both = CGRectIntersection(on, r);
             if (both.size.width * both.size.height >= r.size.width * r.size.height * 0.8) continue;
         }
+        if (layer) {
+            Shape *shape = shape_of(w[(id)kCGWindowNumber], r);
+            [seen addObject:w[(id)kCGWindowNumber]];
+            if (shape->drawn.size.width) r = shape->drawn;
+            else if (shape->looks < 5) continue;
+            if (!getenv("UVM_OLD_HOST")) [round appendFormat:@"round %@ %.0f\n", w[(id)kCGWindowNumber], shape->corners];
+        }
         NSString *title = [w[(id)kCGWindowName] ?: w[(id)kCGWindowOwnerName] ?: @"" stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLPathAllowedCharacterSet] ?: @"";
         [s appendFormat:@"%@ %@ %@ %.0f %.0f %.0f %.0f %@\n", w[(id)kCGWindowNumber], w[(id)kCGWindowOwnerPID], w[(id)kCGWindowLayer], r.origin.x, r.origin.y,
                         r.size.width, r.size.height, title];
         n++;
     }
-    return [NSString stringWithFormat:@"windows %d %.0f %.0f\n%@", n, screen.width, screen.height, s];
+    for (NSNumber *old in shapes.allKeys) if (![seen containsObject:old]) [shapes removeObjectForKey:old];
+    return [NSString stringWithFormat:@"windows %d %.0f %.0f\n%@%@", n, screen.width, screen.height, s, round];
 }
 
 /* Where fingers on a trackpad are in a gesture. NSEvent and CGEvent number that differently: begun, still, moved, ended, called off, resting. */
@@ -126,7 +185,7 @@ static void tell(NSString *line) {
     funlockfile(stdout);
 }
 
-static pid_t program; /* the first one with a window */
+static pid_t program; /* the one whose window was in front last, 0 once it has ended with no other one there */
 
 /* As the Dock does it. Where such events don't arrive, the program's usual shortcut has to do. */
 static void ask_program(AEEventID what, CGKeyCode key) {
@@ -455,6 +514,14 @@ static void input(const char *line) {
         bool window = *line == 'r';
         return choose([@(line + (window ? 6 : 7)) stringByTrimmingCharactersInSet:NSCharacterSet.newlineCharacterSet], window);
     }
+    if (!strncmp(line, "leave", 5)) {
+        for (NSDictionary *w in CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID))) {
+            if ([w[(id)kCGWindowLayer] intValue] != kCGPopUpMenuWindowLevel) continue;
+            for (int down = 1; down >= 0; down--) post(CGEventCreateKeyboardEvent(NULL, 53, down), 0); /* Escape */
+            break;
+        }
+        return;
+    }
     if (!strncmp(line, "reopen", 6)) return ask_program(kAEReopenApplication, 45);
     if (!strncmp(line, "quit", 4)) return ask_program(kAEQuitApplication, 12);
     static CGEventSourceRef source;
@@ -506,6 +573,13 @@ static void draw_icon(NSString *bundle, NSString *name) {
         if (!png) return (void)fputs("macOS drew no icon\n", stderr);
         tell([NSString stringWithFormat:@"icon %@ %@\n", name, [png base64EncodedStringWithOptions:0]]);
     });
+}
+
+/* Whose window is in front. */
+static pid_t front_of(NSString *list) {
+    int id, pid, layer;
+    for (NSString *l in [list componentsSeparatedByString:@"\n"]) if (sscanf(l.UTF8String, "%d %d %d ", &id, &pid, &layer) == 3 && !layer) return pid;
+    return 0;
 }
 
 /* "icon NAME DATA" for the first program with a window: its name and its .icns file in base64, read from its own folder. */
@@ -655,21 +729,28 @@ int main(int argc, char **argv) {
         while (fgets(line, sizeof line, stdin)) @autoreleasepool { input(line); }
         exit(0);
     });
-    NSString *last = @"", *told = nil;
+    NSString *last = @"";
+    pid_t front = 0;
+    int turns = 0;
     fputs("it watches the guest's windows\n", stderr);
     for (;; usleep(16000)) {
         @autoreleasepool {
             hide_pointer();
             tell_pointer();
             NSString *now = listing();
+            if (!(++turns % 32) && program && !front && kill(program, 0) && errno == ESRCH) {
+                program = 0;
+                tell(@"icon - -\n");
+            }
             if ([now isEqual:last]) continue;
             last = now;
             pthread_mutex_lock(&newest_lock);
             newest = now;
             pthread_mutex_unlock(&newest_lock);
-            bool first = !told && (told = icon(now));
-            tell(first ? [now stringByAppendingString:told] : now);
-            if (first) tell_menus(60);
+            front = front_of(now);
+            NSString *other = front && front != program ? icon(now) : nil;
+            tell(other ? [now stringByAppendingString:other] : now);
+            if (other) tell_menus(60);
         }
     }
 }

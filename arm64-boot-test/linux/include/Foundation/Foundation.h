@@ -190,6 +190,9 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @end
 
 @interface NSMutableSet<T> : NSObject <NSFastEnumeration>
++ (instancetype)set;
+- (void)addObject:(id)o;
+- (BOOL)containsObject:(id)o;
 + (instancetype)setWithArray:(NSArray<T> *)a;
 - (void)removeObject:(T)o;
 @end

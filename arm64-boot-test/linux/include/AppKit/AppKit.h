@@ -26,6 +26,7 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 
 @class NSImage;
 @interface NSWorkspace : NSObject
+@property (readonly, strong) NSNotificationCenter *notificationCenter;
 @property (class, readonly, strong) NSWorkspace *sharedWorkspace;
 - (NSImage *)iconForFile:(NSString *)f;
 @end
@@ -231,6 +232,7 @@ FRAMEWORK NSString *const NSPasteboardTypeString;
 - (void)windowDidEndLiveResize:(NSNotification *)n;
 @end
 @interface NSWindow : NSResponder
+@property BOOL hidesOnDeactivate;
 @property (weak) id<NSWindowDelegate> delegate;
 @property NSUInteger styleMask;
 @property NSUInteger collectionBehavior;
@@ -275,7 +277,7 @@ FRAMEWORK NSString *const NSPasteboardTypeString;
 
 enum { NSAlertFirstButtonReturn = 1000 };
 enum { NSWindowAnimationBehaviorNone = 2, NSWindowAnimationBehaviorDocumentWindow = 3 };
-extern NSString *const NSWindowDidDeminiaturizeNotification;
+extern NSString *const NSWindowDidDeminiaturizeNotification, *const NSApplicationDidResignActiveNotification, *const NSWorkspaceActiveSpaceDidChangeNotification;
 @interface NSAlert : NSObject
 @property (copy) NSString *messageText, *informativeText;
 @property (strong) NSView *accessoryView;

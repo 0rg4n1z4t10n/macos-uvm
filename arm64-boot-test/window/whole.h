@@ -153,7 +153,7 @@ static void set_whole(bool on) {
         return;
     }
     fit_screen();
-    if (guest_menu) NSApp.mainMenu = guest_menu;
+    if (guest_menu) NSApp.mainMenu = no_app ? menu_of_whole() : guest_menu;
     if (whole.styleMask & NSWindowStyleMaskFullScreen) [whole toggleFullScreen:nil];
     else [whole orderOut:nil];
     for (NSNumber *id in order.reverseObjectEnumerator) {

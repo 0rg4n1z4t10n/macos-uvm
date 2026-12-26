@@ -28,7 +28,7 @@ typedef struct CGContext *CGContextRef;
 FRAMEWORK void CGContextRelease(CGContextRef), CGColorSpaceRelease(CGColorSpaceRef);
 typedef struct CGImage *CGImageRef;
 typedef uint32_t CGBitmapInfo;
-enum { kCGImageAlphaPremultipliedLast = 1, kCGImageAlphaNoneSkipFirst = 6, kCGBitmapByteOrder32Little = 2 << 12, kCGImageAlphaNoneSkipLast = 5 };
+enum { kCGImageAlphaPremultipliedLast = 1, kCGImageAlphaNoneSkipFirst = 6, kCGImageAlphaOnly = 7, kCGBitmapByteOrder32Little = 2 << 12, kCGImageAlphaNoneSkipLast = 5 };
 FRAMEWORK CGColorSpaceRef CGColorSpaceCreateDeviceRGB(void);
 FRAMEWORK CGContextRef CGBitmapContextCreate(void *, size_t width, size_t height, size_t bits, size_t row, CGColorSpaceRef, uint32_t info);
 FRAMEWORK CGImageRef CGBitmapContextCreateImage(CGContextRef);
@@ -50,7 +50,7 @@ FRAMEWORK CFDictionaryRef CGSessionCopyCurrentDictionary(void) __attribute__((cf
 typedef uint32_t CGWindowID;
 enum { kCGNullWindowID = 0 };
 enum { kCGWindowListOptionAll = 0, kCGWindowListOptionOnScreenOnly = 1, kCGWindowListOptionIncludingWindow = 8, kCGWindowListExcludeDesktopElements = 16 };
-enum { kCGWindowImageBoundsIgnoreFraming = 1 };
+enum { kCGWindowImageBoundsIgnoreFraming = 1, kCGWindowImageNominalResolution = 16 };
 enum { kCGNormalWindowLevel = 0, kCGFloatingWindowLevel = 3, kCGMainMenuWindowLevel = 24, kCGStatusWindowLevel = 25, kCGPopUpMenuWindowLevel = 101 };
 FRAMEWORK CFArrayRef CGWindowListCopyWindowInfo(uint32_t options, CGWindowID) __attribute__((cf_returns_retained));
 FRAMEWORK const CFStringRef kCGWindowAlpha, kCGWindowBounds, kCGWindowLayer, kCGWindowName, kCGWindowNumber, kCGWindowOwnerName, kCGWindowOwnerPID;
@@ -83,6 +83,7 @@ FRAMEWORK CFArrayRef CGDisplayCopyAllDisplayModes(uint32_t d, CFDictionaryRef op
 FRAMEWORK size_t CGDisplayModeGetWidth(CGDisplayModeRef m), CGDisplayModeGetHeight(CGDisplayModeRef m), CGDisplayModeGetPixelWidth(CGDisplayModeRef m);
 FRAMEWORK int32_t CGDisplaySetDisplayMode(uint32_t d, CGDisplayModeRef m, CFDictionaryRef options);
 FRAMEWORK bool CGCursorIsVisible(void);
+FRAMEWORK CGRect CGRectOffset(CGRect, CGFloat, CGFloat);
 FRAMEWORK void CGContextScaleCTM(CGContextRef, CGFloat, CGFloat);
 FRAMEWORK void CGContextSetFillColorWithColor(CGContextRef, CGColorRef);
 FRAMEWORK void CGContextFillRect(CGContextRef, CGRect);

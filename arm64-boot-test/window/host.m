@@ -61,6 +61,7 @@ static NSMenuItem *vm_item; /* our own menu beside those of the guest's app */
 static void set_whole(bool on);
 static NSMenuItem *switch_entry(void), *menu_named(NSString *title);
 static NSImage *whole_icon(void);
+static NSMenu *menu_of_whole(void);
 static void show_switch(void);
 
 @implementation GuestMenus
@@ -481,6 +482,7 @@ static NSWindow *new_window(CGRect r, int layer) {
     w.animationBehavior = layer ? NSWindowAnimationBehaviorNone : NSWindowAnimationBehaviorDocumentWindow;
     w.releasedWhenClosed = NO;
     w.level = layer ? NSPopUpMenuWindowLevel : NSNormalWindowLevel;
+    w.hidesOnDeactivate = layer != 0;
     return w;
 }
 
@@ -616,10 +618,12 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
 /* The Dock forgets the icon when this program changes how it's listed, by its name or by getting a place in the Dock, and hears of those changes a little later. */
 static NSImage *icon;
 static NSString *app_name;
+static bool no_app; /* every program of the guest has ended */
 static void wear_icon(void) {
-    NSImage *now = whole_on ? whole_icon() : icon;
-    NSString *name = whole_on ? @"macOS VM" : app_name;
-    note([NSString stringWithFormat:@"icon: %s, in the Dock: %s", whole_on ? "ours" : icon ? "the app's" : "none", NSApp.activationPolicy == NSApplicationActivationPolicyRegular ? "yes" : "no"]);
+    bool ours = whole_on || no_app;
+    NSImage *now = ours ? whole_icon() : icon;
+    NSString *name = ours ? @"macOS VM" : app_name;
+    note([NSString stringWithFormat:@"icon: %s, in the Dock: %s", ours ? "ours" : icon ? "the app's" : "none", NSApp.activationPolicy == NSApplicationActivationPolicyRegular ? "yes" : "no"]);
     /* A program without a bundle gets its name in the Dock only this way. Not in the headers. */
     CFTypeRef (*me)(void) = dlsym(RTLD_DEFAULT, "_LSGetCurrentApplicationASN");
     int (*set)(int, CFTypeRef, CFStringRef, CFStringRef, CFDictionaryRef *) = dlsym(RTLD_DEFAULT, "_LSSetApplicationInformationItem");
@@ -628,13 +632,35 @@ static void wear_icon(void) {
     if (!now || NSApp.activationPolicy != NSApplicationActivationPolicyRegular) return;
     for (int i = 0; i < 4; i++)
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, i * i * 300000000ll), dispatch_get_main_queue(), ^{
-            if (NSApp.activationPolicy == NSApplicationActivationPolicyRegular && now == (whole_on ? whole_icon() : icon)) NSApp.applicationIconImage = now;
+            if (NSApp.activationPolicy == NSApplicationActivationPolicyRegular && now == (whole_on || no_app ? whole_icon() : icon)) NSApp.applicationIconImage = now;
         });
+}
+
+/* A menu's corners, which can't be seen on the screen, since something lies under them. */
+static void take_corners(NSString *line) {
+    int id;
+    double size;
+    if (sscanf(line.UTF8String, "round %d %lf", &id, &size) != 2) return;
+    NSWindow *w = windows[@(id)];
+    if (!w || w.contentView.layer.cornerRadius == size) return;
+    w.contentView.layer.cornerRadius = size;
+    [w invalidateShadow];
 }
 
 static void take_icon(NSString *line) {
     NSArray<NSString *> *part = [line componentsSeparatedByString:@" "];
     if (part.count < 3) return;
+    static int turn;
+    int now = ++turn;
+    if ([part[1] isEqual:@"-"]) /* The VM may be about to end too, and then its icon would only flash up. */
+        return dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+            if (now != turn) return;
+            icon = nil, app_name = nil, own_entries = nil, no_app = true;
+            wear_icon();
+            NSApp.mainMenu = menu_of_whole();
+        });
+    if (no_app && !whole_on) NSApp.mainMenu = guest_menu;
+    no_app = false;
     NSString *name = part[1].stringByRemovingPercentEncoding;
     NSImage *i = [[NSImage alloc] initWithData:[[NSData alloc] initWithBase64EncodedString:part[2] options:0] ?: [NSData data]];
     printf("the program is %s, %s\n", name.UTF8String, i ? "its icon came too" : "without an icon");
@@ -682,10 +708,11 @@ static void *talk(void *arg) {
                 double w, h;
                 for (int count = 0, used = 0;;) {
                     NSRange end;
-                    if ([text hasPrefix:@"icon "] || [text hasPrefix:@"menus "] || [text hasPrefix:@"pointer "] || [text hasPrefix:@"away "] || [text hasPrefix:@"back "]) {
+                    if ([text hasPrefix:@"icon "] || [text hasPrefix:@"menus "] || [text hasPrefix:@"pointer "] || [text hasPrefix:@"round "] || [text hasPrefix:@"away "] || [text hasPrefix:@"back "]) {
                         if (!(end = [text rangeOfString:@"\n"]).length) break;
                         NSString *line = [text substringToIndex:end.location];
                         if ([line hasPrefix:@"icon "]) dispatch_async(dispatch_get_main_queue(), ^{ take_icon(line); });
+                        else if ([line hasPrefix:@"round "]) dispatch_async(dispatch_get_main_queue(), ^{ take_corners(line); });
                         else if ([line hasPrefix:@"pointer "]) dispatch_async(dispatch_get_main_queue(), ^{ take_pointer(line); });
                         else if (![line hasPrefix:@"menus "]) dispatch_async(dispatch_get_main_queue(), ^{ put_away(@([line substringFromIndex:5].intValue), [line hasPrefix:@"away"]); });
                         else dispatch_async(dispatch_get_main_queue(), ^{ take_menus([line substringFromIndex:6]); });
@@ -876,6 +903,10 @@ void windows_run(const char *vsock_dir, const char *helper) {
         say([NSString stringWithFormat:@"key %d %d %lu\n", e.keyCode, e.type == NSEventTypeKeyDown, (unsigned long)e.modifierFlags]);
         return nil;
     }];
+    /* Then an open menu of the guest closes, as one of the Mac's would. */
+    void (^leave)(NSNotification *) = ^(NSNotification *n) { (void)n, say(@"leave\n"); };
+    [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationDidResignActiveNotification object:nil queue:nil usingBlock:leave];
+    [NSWorkspace.sharedWorkspace.notificationCenter addObserverForName:NSWorkspaceActiveSpaceDidChangeNotification object:nil queue:nil usingBlock:leave];
     [NSNotificationCenter.defaultCenter addObserverForName:NSWindowDidDeminiaturizeNotification object:nil queue:nil usingBlock:^(NSNotification *n) { came_back(n.object); }];
     /* macOS slows programs down whose windows nobody sees. The VM would stand still. */
     static id awake __attribute__((unused));
