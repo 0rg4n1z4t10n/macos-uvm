@@ -3,7 +3,7 @@ name: Runner images
 # One Intel Mac, started by a push that changes runner/recovery/ci/images-request on this branch (or by hand): installs
 # the released PKG named there, builds examples/runner-recovery and examples/runner-recovery-node with it alone, tests
 # them (scripts/test-runner-image.sh) and pushes them to private test packages on GHCR: one Mac per image, one after the
-# other, each with its own artifact (log and file list). About ten VM starts per Mac: GitHub's Macs go silent after many.
+# other, each with its own artifact (log and file list). At most about six VM starts per Mac: GitHub's Macs go silent after many.
 on:
   push:
     branches: [claude/project-thread-b2nk1c]
@@ -57,7 +57,7 @@ jobs:
         timeout-minutes: 50
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          START_RUNS: "1"
+          START_RUNS: "0"
         run: runner/recovery/ci/images-one.sh ${{ matrix.image }} ${{ matrix.skip-net }}
       - if: always()
         run: '{ echo "### ${{ matrix.image }}"; echo "\`\`\`"; grep -hsE "^==|PASS|FAIL|INFO" images-*.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
