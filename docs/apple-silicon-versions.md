@@ -19,7 +19,7 @@ What each change does and why is in [`loader.md`](https://github.com/0rg4n1z4t10
 | 27 | 6 | 27.0 to 27.3.1 | | 27.2.1 26B7131 and 26B8132 |
 
 - **146 builds.** Those without a kernel for a VM were made for single new Macs; the same version exists with one.
-- Apple's restore images end with the last version before the next macOS. The security updates after it exist only as whole updates, which hold the same kernel (`kernelcache.release.vma2`), device tree and recovery system.
+- Apple's restore images end with the last version before the next macOS. The security updates after it exist only as whole updates, which hold the kernel (`kernelcache.release.vma2`), the device tree and the recovery system too.
 - One image that others list is gone from Apple's server: 15.2 24C2101.
 
 ## What differs
@@ -35,7 +35,7 @@ What each change does and why is in [`loader.md`](https://github.com/0rg4n1z4t10
 | Image4 waits 10 ms after each setting | not found | not found | not found | not found | not found | not found | not found | not found | yes |
 | Clock's node | `rtc` | `rtc` | `rtc` | `pl031-rtc` | `pl031-rtc` | `pl031-rtc` | `pl031-rtc` | `pl031-rtc` | `pl031-rtc` |
 | Trust cache's form | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
-| Recovery's disk in the image | plain | plain | plain | plain | plain | plain | encrypted | encrypted | encrypted |
+| Recovery's disk in the restore image | plain | plain | plain | plain | plain | plain | encrypted | encrypted | encrypted |
 
 The same in all 146: the kernel is one collection of kernel and drivers, laid out the same way; the check for a sealed root disk, the kernel's last word at a shutdown, and the key store's `load`, `save` and `IOSleep` are found by the loader as it is.
 
@@ -51,6 +51,7 @@ The same in all 146: the kernel is one collection of kernel and drivers, laid ou
 | Key store says "nothing stored" after 2.5 s | all | needed by apps, not by commands | yes | open: a storage in the monitor would take its place |
 | Image4 without its 10 ms wait | 27 | speed | yes | no |
 | Call to our monitor after "CPU halted" | all | convenience: a clean end | yes | open: a power chip in the monitor would take its place |
+| The guest's `host_get_io_master` instead of `host_get_io_main` | 12 | **needed to start** when our program is process 1, needed by our agent otherwise | in our program | in our program |
 | Our program as process 1, about 40 of 240 jobs, no drivers for real Macs, HFS+ | all | speed | yes | no |
 | System Integrity Protection off | all | speed, not proven | yes | no |
 | `-restore`, `osenvironment=upgrade` | all | speed | yes | no |
@@ -66,7 +67,36 @@ The same in all 146: the kernel is one collection of kernel and drivers, laid ou
 | An interrupt line for each PCI device | 12, 13 | disks, network and commands get no interrupt | the tree has no `msi-frame-index` and no third range for the interrupt controller; `interrupt-base` is 64 |
 | A processor without matrix instructions (SME) | 12 to 14 | 14.6.1 panicked with large ones under emulation. Whether a real M4 or M5 does it too isn't known | [Ambrosia's notes](https://github.com/steelbrain/ambrosia/blob/master/docs/machine.md); 14.5 is the first with the argument `enable_sme` |
 
-All four are in [`compat/arm64/patch`](../compat/arm64/patch), with tests. The patch fits the Apple silicon branch at the commit in `compat/arm64/ref`.
+All four are in [`compat/arm64/patch`](../compat/arm64/patch), with tests. The patch fits the Apple silicon branch at the commit in `compat/arm64/ref`; with it the test app builds on Linux and its tests pass.
+
+## Our own programs in the guest
+
+`compat/arm64/links.sh` compares every library function that they take with what each version's recovery has: 12.0.1, 12.3, 12.7.6, 13.0, 13.7.8, 14.0, 14.8.10, 15.0.1, 15.8.5, 26.0 and 26.7.5.
+
+- **One is missing, in 12 only:** `host_get_io_main`, by which `uvm-init` and `uvm-net` reach the drivers for the network card. Up to 12 it is called `host_get_io_master`.
+  `uvm-init` is process 1, so without a change no macOS 12 gets to a first command. [`compat/arm64/patch-guest`](../compat/arm64/patch-guest) takes whichever name is there. A Mac has to build the two programs once.
+- `uvm-window`, `uvm-draw`, `uvm-where`, `uvm-any`, `uvm-bar.dylib` and the window test find everything in all eleven. `uvm-remote` is written in Go and wasn't compared.
+- The files that the base's recipe changes are there in all eleven: `launchd`, its job list, the script for the data volume, the name service and `appleeventsd`.
+- Safari is in recovery up to 15, as `/Applications/Safari.app`; Web Browser takes its place from 26.0. Terminal, Disk Utility and Startup Disk are in all.
+
+## Making a base from each version
+
+| Versions | From | What it takes |
+|---|---|---|
+| 12.0.1 to 14.6.1 | restore image | recovery's disk is plain, 1.7 to 2.1 GB |
+| 15.0 to 15.6.1, 26.0 to 26.6.2, 27 | restore image | encrypted, 0.8 to 1.3 GB; the app gets the key from Apple's public address, as it does for 27.3.1 |
+| 12.0.1 to 26.7.5, the newest of each release too | whole update | plain in all of them: `arm64eBaseSystem.dmg`, 0.5 to 1.0 GB, a patch to nothing in xz pieces. `compat/arm64/recovery.py` unpacks it; the app can't yet |
+
+The app has one address, 27.3.1's, and one folder. For other versions it needs the address as a setting and a folder for each.
+
+## First test
+
+Oldest and newest restore image of each release, five starts each, one release for each VM:
+12.0.1, 12.6.1, 13.0, 13.6, 14.0, 14.6.1, 15.0, 15.6.1, 26.0, 26.6.2, 27.0, 27.3.1. Addresses: [`compat/arm64/images.json`](../compat/arm64/images.json).
+
+1. **Kernel and the image's small RAM disk**, about 0.2 GB for each version, 2.8 GB in all. It shows whether the kernel starts, finds its devices and reaches our first program.
+2. **Recovery as the base**, 0.8 to 2.1 GB for each, 18 GB in all, for the versions that passed.
+3. After that the newest of each release from the updates, then every other build.
 
 ## What may go wrong in the first test
 

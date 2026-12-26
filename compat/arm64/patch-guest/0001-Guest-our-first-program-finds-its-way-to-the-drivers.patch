@@ -1,0 +1,55 @@
+From bc3a5c0dd1d5922c812ad51b70dfbfabd7ca4763 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 23:22:31 +0000
+Subject: [PATCH] Guest: our first program finds its way to the drivers under
+ the name that macOS 12 has
+
+linux/parts has no build of these sources yet: a Mac has to make uvm-init and uvm-net once.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ arm64-boot-test/guest/get.sh        |  1 +
+ arm64-boot-test/guest/io-name.patch | 22 ++++++++++++++++++++++
+ 2 files changed, 23 insertions(+)
+ create mode 100644 arm64-boot-test/guest/io-name.patch
+
+diff --git a/arm64-boot-test/guest/get.sh b/arm64-boot-test/guest/get.sh
+index f83f7846..e8d37c16 100755
+--- a/arm64-boot-test/guest/get.sh
++++ b/arm64-boot-test/guest/get.sh
+@@ -10,3 +10,4 @@ patch -s -d build/guest -p1 < guest/launchd-at-once.patch
+ patch -s -d build/guest -p1 < guest/hostfs-restricted.patch
+ patch -s -d build/guest -p1 < guest/hostfs-readable.patch
+ patch -s -d build/guest -p1 < guest/layer-mount.patch
++patch -s -d build/guest -p1 < guest/io-name.patch
+diff --git a/arm64-boot-test/guest/io-name.patch b/arm64-boot-test/guest/io-name.patch
+new file mode 100644
+index 00000000..e57d38ea
+--- /dev/null
++++ b/arm64-boot-test/guest/io-name.patch
+@@ -0,0 +1,22 @@
++--- a/vmm/guest/net_iokit.c
+++++ b/vmm/guest/net_iokit.c
++@@ -8,7 +8,9 @@
++ #include <stddef.h>
++ #include <string.h>
++ 
++-kern_return_t host_get_io_main(host_t host, mach_port_t *port);
+++/* The second is its only name up to macOS 12. Without "weak" a program that names one that isn't there doesn't start. */
+++kern_return_t host_get_io_main(host_t host, mach_port_t *port) __attribute__((weak_import));
+++kern_return_t host_get_io_master(host_t host, mach_port_t *port) __attribute__((weak_import));
++ mach_port_t mig_get_reply_port(void);
++ 
++ /* Two calls of XNU's osfmk/device/device.defs (subsystem 2800), written out so that IOKit and
++@@ -97,7 +99,7 @@
++     static mach_port_t io, stack;
++     kern_return_t kr;
++ 
++-    if (!io && (kr = host_get_io_main(mach_host_self(), &io)) != KERN_SUCCESS)
+++    if (!io && (kr = (host_get_io_main ? host_get_io_main : host_get_io_master)(mach_host_self(), &io)) != KERN_SUCCESS)
++         return kr;
++     if (!stack) {
++         union match_msg m = { 0 };
+-- 
+2.43.0
+

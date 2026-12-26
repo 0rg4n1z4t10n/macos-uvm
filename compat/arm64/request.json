@@ -1,1 +1,1 @@
-{"command": "compat/arm64/links.sh out 12.0.1 12.7.6 13.0 13.7.8 14.0 14.8.10 15.0.1 15.8.5 26.0 26.7.5", "for": "library functions and files in the recovery of 12 to 26"}
+{"command": "compat/arm64/build-check.sh out", "for": "the patched boot test once more: its tests and the app, on Linux"}

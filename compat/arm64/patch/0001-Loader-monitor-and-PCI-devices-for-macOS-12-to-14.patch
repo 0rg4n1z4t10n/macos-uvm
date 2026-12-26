@@ -1,4 +1,4 @@
-From 2f2946824f507d920c70eec7f4d3fe0dd179fc45 Mon Sep 17 00:00:00 2001
+From 787ad6f875459e055cf4850d7f614e53db0fdcc4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 23:03:17 +0000
 Subject: [PATCH] Loader, monitor and PCI devices for macOS 12 to 14
@@ -24,12 +24,13 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  arm64-boot-test/pci/test/test_vsock.c         |  2 +-
  arm64-boot-test/pci/test/testvm.c             | 26 +++++++-
  arm64-boot-test/pci/test/testvm.h             |  5 +-
+ arm64-boot-test/src/base.m                    |  4 +-
  arm64-boot-test/src/image.m                   | 16 +++--
  arm64-boot-test/src/loader.c                  | 61 ++++++++++++++++---
  arm64-boot-test/src/loader.h                  |  5 ++
  arm64-boot-test/src/vmm.c                     |  8 ++-
  arm64-boot-test/test/test_loader.c            | 56 ++++++++++++++++-
- 14 files changed, 219 insertions(+), 28 deletions(-)
+ 15 files changed, 222 insertions(+), 29 deletions(-)
 
 diff --git a/arm64-boot-test/linux/include/Hypervisor/Hypervisor.h b/arm64-boot-test/linux/include/Hypervisor/Hypervisor.h
 index 7daa8b33..a22db08a 100644
@@ -320,6 +321,21 @@ index eda7c0b5..2c0ed369 100644
  	unsigned long irqs, notifies;
  	unsigned long by_intid[1024];
  	uint8_t cap_msi, cap_msix, cap_window;
+diff --git a/arm64-boot-test/src/base.m b/arm64-boot-test/src/base.m
+index 3de5408f..2fea2ffa 100644
+--- a/arm64-boot-test/src/base.m
++++ b/arm64-boot-test/src/base.m
+@@ -32,7 +32,9 @@ int run_tool(NSArray<NSString *> *args, NSString **output) {
+ /* Firmware and drivers for real Macs, and libraries for drivers outside the kernel. */
+ static NSArray<NSString *> *not_needed(NSString *root) {
+     NSMutableArray *out = [@[@"/System/DriverKit", @"/System/Library/Isp", @"/usr/standalone", @"/usr/share/firmware", @"/System/Library/DriverExtensions",
+-                             @"/Install macOS 27 Golden Gate.app", @"/System/Installation", @"/.fseventsd"] mutableCopy];
++                             @"/System/Installation", @"/.fseventsd"] mutableCopy];
++    for (NSString *n in [NSFileManager.defaultManager contentsOfDirectoryAtPath:root error:nil])
++        if ([n hasPrefix:@"Install macOS "]) [out addObject:[@"/" stringByAppendingString:n]];
+     /* By this folder macOS's programs tell that they run in recovery. A trial, until a start without it has been seen through. */
+     for (NSString *n in [NSFileManager.defaultManager contentsOfDirectoryAtPath:[root stringByAppendingString:@"/System/Library/Extensions"] error:nil])
+         if ([n hasPrefix:@"AGX"] || [n hasPrefix:@"AppleMobileDisp"] || [n hasPrefix:@"BCMWLAN"])
 diff --git a/arm64-boot-test/src/image.m b/arm64-boot-test/src/image.m
 index e3ed6cfb..fa67fac4 100644
 --- a/arm64-boot-test/src/image.m
