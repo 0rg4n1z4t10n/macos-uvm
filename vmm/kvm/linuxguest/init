@@ -76,6 +76,7 @@ if [ -n "$net" ]; then
 	check net-tcp 40 tool echo tcp:$gateway:$net 8000000 4
 	check net-tcp-small 40 tool echo tcp:$gateway:$net 1000 40
 else result skip net; fi
+if [ -d /tls ]; then check tls 60 tls; else result skip tls; fi
 check vsock-loopback 30 vsock_loopback
 from_host() { # name: the host's side of a check, whose result comes over the serial port
 	wanted "$1" || return 0

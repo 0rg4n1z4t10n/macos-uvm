@@ -89,6 +89,25 @@ net_ping() {
 	ping -c 3 -i 0.2 -s 1400 -w 10 "$gateway" > /dev/null
 }
 
+# AES-GCM, SHA and the curves with the processor's vector instructions, on all processors at once.
+tls() {
+	export OPENSSL_CONF=/dev/null
+	head -c 40000000 /dev/urandom > /tmp/plain
+	want=$(sha256sum < /tmp/plain) pids= bad=0
+	(cd /tmp && exec openssl s_server -accept 4433 -cert /tls/cert -key /tls/key -WWW -quiet > /tmp/server 2>&1) &
+	server=$!
+	sleep 1
+	for i in $(seq 8); do
+		{ [ "$(wget -q --no-check-certificate -O - https://127.0.0.1:4433/plain 2> /tmp/err$i | sha256sum)" = "$want" ] || { head -c 200 /tmp/err$i; exit 1; }; } &
+		pids="$pids $!"
+	done
+	for pid in $pids; do wait $pid || bad=$((bad + 1)); done
+	kill $server
+	rm /tmp/plain
+	echo "$bad of 8 downloads of 40 MB wrong; $(openssl version)"
+	[ $bad = 0 ]
+}
+
 vsock_loopback() {
 	tool serve vsock:4294967295:1024 &
 	server=$!

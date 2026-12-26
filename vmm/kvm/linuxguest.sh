@@ -59,6 +59,13 @@ if [ -z "${UVM_AGENT:-}" ]; then
 	UVM_AGENT=$out/agent/build/agent-linux
 fi
 cp "$UVM_AGENT" "$out/tree/bin/agent"
+# busybox's wget leaves TLS to openssl where there is one. Its own TLS fails with "bad MAC" on any machine (1.36, 1.37).
+if command -v openssl > /dev/null; then
+	mkdir -p "$out/tree/tls"
+	cp "$(command -v openssl)" "$out/tree/bin/"
+	ldd "$(command -v openssl)" | grep -o '/[^ ]*lib[^ ]*/\(lib\(ssl\|crypto\|c\|z\|zstd\)\.so\|ld-linux\)[^ ]*' | while read -r lib; do cp -L --parents "$lib" "$out/tree"; done
+	openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout "$out/tree/tls/key" -out "$out/tree/tls/cert" -days 2 -subj /CN=guest 2> /dev/null
+fi
 cp "$here/linuxguest/init" "$here/linuxguest/lib.sh" "$out/tree/"
 chmod +x "$out/tree/init"
 for mod in virtio_pci virtio_blk virtio_net virtio_console sd_mod ahci virtio-rng virtiofs vmw_vsock_virtio_transport vsock_loopback; do
