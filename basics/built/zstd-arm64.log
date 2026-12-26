@@ -1,0 +1,51 @@
+make: Entering directory '/tmp/tmp.5GwA1yVYkC/arm64/zstd/programs'
+/bin/sh: 1: md5: not found
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/debug.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/error_private.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/entropy_common.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/fse_decompress.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/pool.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/threading.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstd_common.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/xxhash.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/fse_compress.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/hist.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/huf_compress.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstd_compress.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstd_compress_literals.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstd_compress_sequences.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstd_compress_superblock.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstd_double_fast.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstd_fast.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstd_lazy.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstd_ldm.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstd_opt.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstd_preSplit.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstdmt_compress.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/huf_decompress.o
+AS obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/huf_decompress_amd64.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstd_ddict.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstd_decompress.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstd_decompress_block.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/cover.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/divsufsort.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/fastcover.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zdict.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/benchfn.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/benchzstd.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/datagen.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/dibio.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/fileio.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/fileio_asyncio.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/lorem.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/timefn.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/util.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstdcli.o
+CC obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstdcli_trace.o
+==> building with threading support
+==> no zlib, building zstd without .gz support
+==> no liblzma, building zstd without .xz/.lzma support
+==> no liblz4, building zstd without .lz4 support
+LINK obj/conf_c6ada0e61b3d0be6249e7c8ffddcf076/zstd
+zstd build completed
+make: Leaving directory '/tmp/tmp.5GwA1yVYkC/arm64/zstd/programs'
