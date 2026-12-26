@@ -1,6 +1,6 @@
-name: All of macOS and the newer changes, on a Mac
+name: All of macOS and the newer changes, on two Macs
 
-# compat/whole/mac-trial.sh with a PKG of all patches in compat: what Linux can't show.
+# compat/whole/mac-trial.sh with uvm of all patches in compat: what Linux can't show. The PKG comes from Linux; only uvm itself is compiled on the first Mac.
 on:
   push:
     branches: [claude/project-thread-yqp5jv]
@@ -13,7 +13,43 @@ env:
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
 
 jobs:
+  pkg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      mac: ${{ steps.asked.outputs.mac }}
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: asked
+        run: jq -r '"mac=\(.mac)"' compat/whole/mac-request.json >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: false
+      - run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=bhyve-firmware&per_page=20" --jq '[.artifacts[] | select(.expired | not)][0].id')
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > fw.zip && unzip -q fw.zip -d fw
+          python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
+          sudo apt-get update -qq && sudo apt-get install -y -qq mtools > /dev/null
+          git init -q osx-kvm && git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
+          compat/ci/uvm-tree.sh out all
+      - run: |
+          cd out/uvm-src && packaging/linux/swift-parts.py "$RUNNER_TEMP/parts" --nearest
+          SWIFT_PARTS=$RUNNER_TEMP/parts UVM_REQUIRE_VMM=1 FW_DIR=$GITHUB_WORKSPACE/fw OSXKVM=$GITHUB_WORKSPACE/osx-kvm scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-with-older-uvm-whole
+          path: out/uvm-src/dist/*.pkg
+          retention-days: 3
+
   turn:
+    needs: pkg
+    if: needs.pkg.outputs.mac == 'true'
     uses: ./.github/workflows/mac-turn.yml
     permissions:
       actions: write
@@ -21,47 +57,53 @@ jobs:
     with:
       stream: versions
 
-  pkg:
+  full:
     needs: turn
     runs-on: macos-15-intel
-    timeout-minutes: 60
+    timeout-minutes: 75
     permissions:
-      actions: read
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version: "1.23"
-          cache: false
-      - name: The firmware that uvm's CI built last
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=bhyve-firmware&per_page=20" --jq '[.artifacts[] | select(.expired | not)][0].id')
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > fw.zip && unzip -q fw.zip -d fw && ls fw
-      - run: |
-          git init -q osx-kvm && cd osx-kvm
-          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
-      - run: compat/ci/uvm-tree.sh out all
-      - run: cd out/uvm-src && UVM_REQUIRE_VMM=1 FW_DIR=$GITHUB_WORKSPACE/fw OSXKVM=$GITHUB_WORKSPACE/osx-kvm scripts/package.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: whole-pkg
-          path: out/uvm-src/dist/*.pkg
-          retention-days: 3
-
-  trial:
-    needs: pkg
-    runs-on: macos-15-intel
-    timeout-minutes: 90
-    permissions:
-      contents: read
+      contents: write
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: whole-pkg
+          name: pkg-with-older-uvm-whole
           path: pkg
-      - run: sudo installer -pkg pkg/*.pkg -target / > /dev/null
-      - run: compat/whole/mac-trial.sh
+      - run: |
+          sudo installer -pkg pkg/*.pkg -target / > /dev/null
+          compat/ci/uvm-tree.sh out all && cd out/uvm-src
+          swift build -c release --arch x86_64 --product uvm 2>&1 | tail -3
+          cp "$(swift build -c release --arch x86_64 --show-bin-path)/uvm" "$GITHUB_WORKSPACE/uvm"
+          codesign --force --sign - --entitlements Resources/uvm.entitlements "$GITHUB_WORKSPACE/uvm"
+          sudo cp "$GITHUB_WORKSPACE/uvm" /usr/local/bin/uvm && uvm --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uvm-whole-intel
+          path: uvm
+          retention-days: 3
+      - run: compat/whole/mac-run.sh full
+
+  versions:
+    needs: [pkg, turn, full]
+    if: ${{ !cancelled() && needs.turn.result == 'success' }}
+    runs-on: macos-15-intel
+    timeout-minutes: 50
+    permissions:
+      contents: write
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pkg-with-older-uvm-whole
+          path: pkg
+      - uses: actions/download-artifact@v4
+        with:
+          name: uvm-whole-intel
+      - run: |
+          sudo installer -pkg pkg/*.pkg -target / > /dev/null
+          chmod 755 uvm && sudo cp uvm /usr/local/bin/uvm && uvm --version
+      - run: compat/whole/mac-run.sh versions
