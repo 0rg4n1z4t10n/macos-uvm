@@ -1,6 +1,6 @@
 # 14. Safari in a window of the Mac
 
-25 December 21:44 to 26 December 04:17 UTC, boot tests 0.0.16 to 0.0.24, on Apple silicon. The notes of the stream that did this are in [notes/](../notes/), numbers 10 to 14.
+25 December 21:44 to 26 December 04:17 UTC, boot tests 0.0.16 to 0.0.24, on Apple silicon. The notes of the stream that did this are in [notes/](../notes/), numbers 10 to 17.
 
 "Session" means seen in the VM through the remote session of [chapter 12](12-remote-session.md), and not yet by the owner in a window of the Mac.
 
@@ -73,8 +73,28 @@ From 04:04, both ways: text, styled text, addresses and pictures. The Mac only s
 
 ## The whole screen
 
-The guest's screen can take the place of the app windows, in a window or in full screen, switched while it runs. Its menu bar never appears: Apple's program for it runs and makes its window, and the window server doesn't show it, not in plain recovery either. So the Mac's menu bar has the menus there too, and the empty strip is cut off.
+The guest's screen can take the place of the app windows, in a window or in full screen, switched while it runs. Its menu bar took a night. Recovery draws it with a program of its own, `MenuBarAgent`. Started with a job of its own it ran and made its window, and nothing showed. A small library inside it wrote down each call: it asks for its window to come to the front, and AppKit leaves that out, because of one bit in the window's style that says the window server will do it. In the VM the window server never does; why is open. A few lines make that one method say yes in that one program, and the bar shows, 05:05 on 26 December.
 
-## What the owner hasn't seen yet
+## What the owner found in 0.0.26
 
-Test 0.0.24 was built at 04:17 with Safari's pages, the menus' shapes, the clipboard and the full screen. Until it has run on the owner's Mac, those four are proven in the session at most.
+On 26 December, afternoon. Still wrong:
+
+- The arrow keys stopped for a while in Terminal and came back; nobody knows what did it.
+- **Full screen:** the app doesn't know that it is in full screen, a new tab leaves it, and other windows show pieces of the one in front.
+- The guest's menu bar shows, but a click on it does nothing.
+- Exposé and Cmd+\` bring a window to the front on the Mac only.
+- One Dock icon stands for all of the VM's apps, and the start gives no sign until the first window. The owner asked for one icon for each app, and one that bounces while the VM starts.
+
+The owner's report doesn't mention Safari's pages, the shape of menus or the clipboard, so those are proven in the session at most.
+
+## App Store, iOS programs, Rosetta
+
+A session for the night had these three on its list. It ended after 12 minutes, when the account's allowance was used up.
+
+- **App Store:** doesn't open. It came from the Mac's macOS 26.7, the VM runs 27.3. The owner's rule since then: no mix of releases in one VM.
+- **A small program of ours with iOS's UIKit**, in its form for the Mac, opens a window. A real iPhone app doesn't run yet.
+- **Rosetta:** the first Intel program restarts the whole VM. The cause is open.
+
+![Our UIKit program in the VM (session)](../pictures/18-uikit-program.png)
+
+*Our UIKit program in the VM (session)*

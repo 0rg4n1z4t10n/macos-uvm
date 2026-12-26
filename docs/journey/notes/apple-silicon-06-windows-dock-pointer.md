@@ -12,4 +12,4 @@
 - **The red button:** our first version ended the app with its last window. The owner: "we shouldn't change any application behavior". Now the guest's app decides,
   and the Dock icon stays as long as it runs.
 - **Click on the Dock icon:** macOS's own request to an app ("reopen") failed in the guest with error -600, so we sent Cmd+N instead. Cause: Apple's event
-  service, `appleeventsd`, wasn't among the services we keep. Proven live: with it, the request is answered.
+  service, `appleeventsd`, never started: recovery holds the program but no job for it. Proven live: with it, the request is answered.

@@ -105,6 +105,7 @@ Times are UTC. How the marks in the last column are meant is in [README.md](READ
 | 08:12 | macOS 26 as the host works again: the fault was an old script | | 99bcec19 |
 | 12:31 | Guest memory from 2 MB pages, by choice only | 1.76 against 4.73 s on a slow Mac (13:43) | `554.log` on 51785132709-kernel |
 | 12:58 | **macOS 10.9 to 26 start and take commands** | 3 of 3 each | docs/guest-versions.md on yqp5jv |
+| 14:12 | **An iOS app's UI test passes inside recovery** | 338 s | `793.log` on 51729042549-xcode |
 | 14:46 | Ten developer tools as layers pass fully | 5 to 530 MB each | docs/apps.md on apw05t, report |
 | 14:56 | First windows on the owner's Mac: they open, everything is black | | M5 Max, boot test 0.0.8 |
 | 15:32 | The black windows explained: every drawing command failed at the graphics card's newest level | "Task size too large" | run 51803909660, report |
@@ -136,3 +137,9 @@ Times are UTC. How the marks in the last column are meant is in [README.md](READ
 | 03:55 | Safari's empty pages explained: the sound server of a VM without sound | a page with canvas and WebGL shows | session, 1e8bb115 |
 | 03:58 | Release 0.0.10: the runner examples build from the PKG alone, a runner image with Node | | release v0.0.10, run 51890084450 |
 | 04:04 | Copy and paste between the Mac and the VM | | each side alone in the session, 295ca19e |
+| 05:05 | The guest's own menu bar shows in the whole screen | | session, b914536a |
+| 05:42 | Release 0.0.11: `from: recovery:VERSION`, macOS 11 to 26 on Intel | | release v0.0.11, run 51900691673 |
+| 05:46 | iOS unit and UI tests in new VMs, from layers made by their recipes | UI test 144 s | `808.log`, `809.log` on 51899910662-xcode |
+| 05:57 to 07:15 | A VM killed while it writes starts again | 96 of 96; six of GitHub's Macs fell silent | run 51904901874, report |
+| 05:53 to 21:01 | Everything else stands still: the account's allowance for the week is used up | | |
+| 15:44 | The owner wants the Apple silicon work on master, and quicker releases | | project chat |

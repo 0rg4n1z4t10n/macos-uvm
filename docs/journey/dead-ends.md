@@ -58,6 +58,9 @@ What led nowhere, and what we believed until something disproved it. Boot settin
 | Calculator had no window | The large library cache | Its icon was too long for one message |
 | Minimized windows took 5 s to come back | We answered too soon | Our answer lacked the number of the request |
 | Safari's pages were empty | WebKit's drawing | The sound server ended at every start, and WebKit waited for it |
+| HTTPS failed in a Linux guest, "bad MAC" | The VM loses the processor's vector registers | BusyBox's own TLS, which fails without a VM too. `openssl` was missing in the guest |
+| The iOS UI test timed out | The phone is too slow | Three causes: a simulator run by root, a service we had left out, tests begun too early |
+| A start "ended by itself" | The VM | Our script looked for the VMM once with `pgrep` and missed it (inferred from one log) |
 | Safari must not know that it is in recovery | Every program was told so | The keeper of containers ended at once. One variable less for Safari is enough |
 
 ## Claims we had to take back

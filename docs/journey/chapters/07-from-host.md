@@ -31,6 +31,14 @@ Yes, as a recipe: macOS's version and build, a hash over the names, modes, owner
 - Two of GitHub's Macs agreed. An Intel Mac and one with Apple silicon, both on 15.8.3, agreed on 171 of 179 folders; the other eight hold files that Apple ships per kind of processor. A separately installed Intel Mac hasn't been compared.
 - An image works only as long as the Mac stays on that build of macOS.
 
-Released in 0.0.8, without `services:`. That part passed 6 of 6 on a Mac later (`048.log`) and waits for a release.
+Released in 0.0.8, without `services:`. That part passed 6 of 6 on a Mac later (`048.log`) and waits for a release. Six tries before had failed because of the test: it waited in a shell from before the hand-over, and such programs never reach Apple's `launchd`.
+
+## macOS 26
+
+26 December, from 04:50. It started 15 of 15 times, but slower than recovery: 4.42 against 3.04 s, middle of five each (`050.log`).
+
+- **Why:** the library cache's signature was still in one part there. The VMM looks for one call in the kernel, and on 26.7 the compiler has written that function out in place, so there is no call. Found on Linux by reading the kernel, without starting it.
+- **With two parts** the first command came 1 to 2.6 s sooner on three Macs, in 9 of 10 pairs, and later on a very slow fourth, in 3 of 4.
+- **Nobody may signal process 1 any more**, root neither, from macOS 26 on. That was how a running VM was asked to hand over to `launchd`. The question now goes to process 1's child: 3 of 3 (`054.log`).
 
 Source: `docs/host-base.md` on `claude/host-base-i8co8m`.

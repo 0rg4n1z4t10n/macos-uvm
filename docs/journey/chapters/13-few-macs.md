@@ -23,8 +23,9 @@ Some Macs stopped answering in the middle of a script, and GitHub noticed after 
 | `hdiutil` | Lost all the same after we stopped using it |
 | Our VMM | A program of 300 lines that only creates a VM's processors silenced a Mac in about 30 s (run 51544570957) |
 | macOS 26 instead of 15 | The same there |
+| Something else running on the Mac | Lists of all programs, once a second, show one busy VM and nothing else before a loss (26 December) |
 
-- **What remains:** it follows VM starts, about **one lost Mac in 13 starts** of sessions that start many (20 in 267). GitHub's Macs are VMs themselves, run by a product called Anka. The Lima project measured something like it without our code: two VMs at once lost 15 of 24 machines, one VM none of 7.
+- **What remains:** it follows VM starts, about **one lost Mac in 13 starts** of sessions that start many (20 in 267). GitHub's Macs are VMs themselves, run by a product called Anka. The Lima project measured something like it without our code: two VMs at once lost 15 of 24 machines, one VM none of 7. On 26 December six Macs in a row fell silent after 16 to 19 starts each, closer together than chance suggests; nobody knows whether the kills in that test or the starts do it.
 - **Rule since then:** one VM at a time on a Mac, and wait for the old one's process to end.
 - The cause inside Apple's or Anka's software is unknown. It says nothing about real Macs.
 
@@ -41,7 +42,7 @@ At 03:58 on 24 December the owner asked whether Linux machines could speed thing
 | Moved to Linux | How long |
 |---|---|
 | Building and checking the scripts, the guest's programs and the VMM before a Mac is asked for | under 30 s |
-| Our VMM itself, with KVM: 200 of 200 starts of a test kernel, about 35 faults in its devices fixed | about 10 min a change |
+| Our VMM itself, with KVM: 200 of 200 starts of a test kernel, about 35 faults in its devices fixed by the morning of 24 December, four more under load a day later | about 10 min a change |
 | Our own kernel | [chapter 3](03-own-kernel.md) |
 | Loading Apple's kernels of all versions into memory and checking every driver's place, without running them | minutes |
 | The test app for the owner's Mac | 20 s |
@@ -49,7 +50,7 @@ At 03:58 on 24 December the owner asked whether Linux machines could speed thing
 
 **What must stay on a Mac:** anything that runs Apple's code. The licence of macOS allows VMs only on Apple's hardware, so Linux machines never run it. Our own build of the public kernel is another matter.
 
-**The Swift programs** were the last part. The first ones built on Linux stopped at their first use of a type: the linker had left out parts that the Swift runtime looks for by name (inferred). With another linker all 109 answers that can be compared are right. Whether they run on a Mac comes out with the next release's check.
+**The Swift programs** were the last part. The first ones built on Linux stopped at their first use of a type: the linker had left out parts that the Swift runtime looks for by name (inferred). With another linker `uvm` starts on a Mac; what stopped it next is in [chapter 6](06-images-and-registry.md#the-package-built-on-linux).
 
 **Found only on Linux:** timers that came late, memory not lined up, a crash in Apple's published kernel source.
 
@@ -57,9 +58,10 @@ At 03:58 on 24 December the owner asked whether Linux machines could speed thing
 
 From 24 December 01:34 the work was split into streams with a branch each: VMM, firmware, kernel, first process, Apple silicon, Xcode, tools, runners and more. What that taught:
 
-- **It hits limits.** Everything stood still from 04:23 to 06:32 and from 11:11 to 11:32 UTC that day, when the account's allowance was used up.
+- **It hits limits.** Everything stood still from 04:23 to 06:32 and from 11:11 to 11:32 UTC that day, and from 05:53 to 21:01 on 26 December, when the account's allowance was used up.
 - **Changes to shared code go through one stream.** The others hand over patches.
 - **A figure isn't true because a report says so.** The later rule was to read the log again before telling the owner. Several "gains" ended there.
+- **Write no machine's identity into a log.** Each session's log began with a line about its Mac, serial number and addresses included, and the logs are public. Found and stopped on 26 December.
 - **Test on turns.** Two settings are only compared on the same Mac, one start each in turns, because Macs differ by a factor of two and slow down during a session.
 
 Source: [what-runs-where.md](../../what-runs-where.md), [pkg-on-linux.md](../../pkg-on-linux.md).

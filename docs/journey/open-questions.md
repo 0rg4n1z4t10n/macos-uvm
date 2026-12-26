@@ -1,6 +1,6 @@
 # Open questions
 
-What nobody has explained, checked or measured, as of 26 December 2026, 05:00 UTC.
+What nobody has explained, checked or measured, as of 26 December 2026, 21:30 UTC.
 
 ## Unexplained
 
@@ -14,6 +14,8 @@ What nobody has explained, checked or measured, as of 26 December 2026, 05:00 UT
 | Why is `launchd` slow with macOS's full library cache? | 8.7 s, once 27.8, against 1.5 to 1.8 |
 | Process 1's half second when the kernel is kept ready | 0.15 s of it is the VMM's; the rest may be chance |
 | Why did a new mapping for the framebuffer not work? | Apple's hypervisor says it's fine, the VM stops all the same. Worked around |
+| Why did six Macs in a row fall silent after 16 to 19 starts? | In a test that killed VMs. The kills or the number of starts, nobody knows |
+| Why doesn't the window server bring the guest's menu bar to the screen? | It should, by a bit in the window's style. Worked around in the program itself |
 | Two counts of release 0.0.6's checks | 25 passed by the reports, 23 by counting the lines |
 
 ## Not measured
@@ -26,11 +28,12 @@ What nobody has explained, checked or measured, as of 26 December 2026, 05:00 UT
 
 ## Not finished
 
-- Safari's pages, the shapes of menus, the clipboard and the full screen: in boot test 0.0.24, not yet seen on the owner's Mac.
-- The guest's own menu bar: its program runs, and the window server never shows its window.
+- Safari's pages, the shapes of menus and the clipboard: not yet confirmed from the owner's Mac.
+- The faults that the owner found in 0.0.26: [chapter 14](chapters/14-safari.md#what-the-owner-found-in-0026).
+- App Store, real iPhone apps and Intel programs on Apple silicon.
 - An app started from another one, like Web Browser from Terminal, has no Dock icon of its own.
-- UI tests of iOS apps: one step from the end.
-- Shared folders, `--secure`, older versions by name, services with the Mac's own files: written and tested in parts, not released.
+- Downloads of packages while Xcode is in the VM; Playwright's WebKit; Mozilla's own Firefox; fastlane.
+- Shared folders, `--secure`, services with the Mac's own files: written and tested in parts, not released. 10.8 to 10.15 by name neither.
 - Swift programs built on Linux: `uvm` starts on a Mac, no VM has run with them. Until then releases are built on one ([chapter 6](chapters/06-images-and-registry.md#the-package-built-on-linux)).
 - 10.4 to 10.6, and the first builds of 10.8 to 10.15: need discs or installers that somebody still has.
 - A 2nd, separately installed Intel Mac to compare the hash of the system files with.

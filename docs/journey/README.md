@@ -1,6 +1,6 @@
 # The journey of macos-uvm
 
-In three days and a night, 23 to 26 December 2026, from an empty repository to macOS that starts from nothing and answers its first command in **1.8 s on a quick one of GitHub's Intel Macs**, 2 to 5 s on the others, and in **0.14 s on an M5 Max**, with images in a registry, versions from 10.8 to 26, developer tools, an iPhone simulator, a real GitHub Actions job, and Terminal, Calculator and a web browser in windows of the Mac.
+In four days, 23 to 26 December 2026, from an empty repository to macOS that starts from nothing and answers its first command in **1.8 s on a quick one of GitHub's Intel Macs**, 2 to 5 s on the others, and in **0.14 s on an M5 Max**, with images in a registry, versions from 10.8 to 26, developer tools, an iPhone simulator, a real GitHub Actions job, and Terminal, Calculator and a web browser in windows of the Mac.
 
 The history of this project from its first day, kept as the base for a write-up: what was tried, what happened, what was wrong, what fixed it and how that was shown.
 

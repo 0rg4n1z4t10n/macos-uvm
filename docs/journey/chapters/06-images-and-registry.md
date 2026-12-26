@@ -25,6 +25,7 @@ The owner's answer to that size came the same day: no "stock bloated images", an
 | 0.0.8 | 25 Dec 19:55 | `from: host`, disks without `hdiutil` | 48 of 48 checks on both macOS versions (51832348407) |
 | 0.0.9 | 26 Dec 02:35 | Runner images, a network without root, a writable layer for each VM | The same, and one real job through `uvm-runner`. A first run stopped at a check that looked for an old error text |
 | 0.0.10 | 26 Dec 03:58 | The runner examples build from the PKG alone, a runner image with Node | The round trip on macOS 15; it also passed on macOS 26 |
+| 0.0.11 | 26 Dec 05:42 | `from: recovery:VERSION` for macOS 11 to 26 on Intel, read out of Apple's own updates; `uvm recovery add` for versions that Apple no longer offers | The round trip on macOS 15 |
 
 Fourteen hours lie between 0.0.5 and 0.0.6. The package was ready at noon; it waited for the owner's yes, and at 14:58 the owner said that releases need no asking.
 
@@ -53,9 +54,9 @@ Releases are still built on a Mac, until the Linux build passes the same checks.
 
 ## Shared folders and ports
 
-- **Ports** go over the control channel, so a VM needs neither a network card nor administrator rights for them: about 70 MB/s on GitHub's Macs (report).
-- **Folders** (`-v`) use virtio-fs. The Mac's changes are seen by the next command. The first use took 1.5 to 5 s, then 0.05 to 0.06 after our own program did the mounting. Small files are slow, 7 to 22 ms each. Not in a release at the time of writing.
-- **Found on the way:** a VM that is killed while it writes to a writable *system* disk comes back damaged, while its data disk stays clean. The `-v` release has to refuse to restart such a VM.
+- **Ports** go over the control channel, so a VM needs neither a network card nor administrator rights for them: 69 to 75 MB/s on GitHub's Macs with four transfers at once, a round trip in 2.9 to 4.3 ms (`022.log`, `024.log`).
+- **Folders** (`-v`) use virtio-fs. The Mac's changes are seen by the next command. The first use took 1.5 to 5 s, then 0.05 to 0.06 after our own program did the mounting. Small files are slow, 7 to 22 ms for each new one and over 100 ms when `cp` copies it: macOS asks some 65 questions for that. What macOS remembers was the hard part: it never asks twice for a name, so the VMM listens to the Mac's file events and tells it that the file is gone. Not in a release at the time of writing.
+- **Found on the way:** a VM that was killed while it wrote to a writable *system* disk came back damaged, though everything it had synced was there; its data disk stayed clean, 8 of 8 kills. That system disk now gets a journal at its first write. On 26 December all 96 starts after a kill answered (51904901874). It cost six of GitHub's Macs, which fell silent after 16 to 19 starts each. Not in a release yet.
 
 ## The licence
 
