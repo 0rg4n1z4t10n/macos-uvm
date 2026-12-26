@@ -39,6 +39,17 @@ static const struct { unsigned short code; NSEventModifierFlags flag; } modifier
 @end
 static GuestMenus *menus;
 static NSMutableArray<NSMenuItem *> *local_entries; /* entries that act on the Mac's side */
+@class GuestView;
+static void present(GuestView *v), wear_icon(void), arrange(void), tell_dock(void), give_layers(GuestView *v, bool spins);
+static CALayer *new_spinner(void);
+static void place_spinner(CALayer *c, CGRect r);
+
+static bool whole_on; /* the guest's whole screen shows, as window/whole.h has it */
+static NSWindow *whole;
+static NSMenu *guest_menu;
+static NSMenuItem *vm_item; /* our own menu beside those of the guest's app */
+static void set_whole(bool on);
+static NSMenuItem *switch_entry(void), *menu_named(NSString *title);
 
 @implementation GuestMenus
 - (void)menuWillOpen:(NSMenu *)m { if (m.supermenu == NSApp.mainMenu) say(@"menus\n"); }
@@ -48,6 +59,7 @@ static NSMutableArray<NSMenuItem *> *local_entries; /* entries that act on the M
     if (windows[i.representedObject].isMiniaturized) [windows[i.representedObject] deminiaturize:nil];
     else say([NSString stringWithFormat:@"raise %@\n", i.representedObject]);
 }
+- (void)switchView:(NSMenuItem *)i { set_whole(!whole_on); }
 - (void)dock:(NSMenuItem *)i {
     [NSApp activateIgnoringOtherApps:YES];
     say([NSString stringWithFormat:@"dockdo %@\n", i.representedObject]);
@@ -61,10 +73,10 @@ static void fill_menu(NSMenu *m, NSArray<NSDictionary *> *entries, NSString *pla
     NSMutableArray<NSNumber *> *shown = [NSMutableArray array];
     for (NSUInteger n = 0; n < entries.count; n++) {
         bool line = !entries[n][@"t"], after_line = !shown.count || !entries[shown.lastObject.unsignedIntegerValue][@"t"];
-        if (m == NSApp.mainMenu ? n > 0 && !line : !line || !after_line) [shown addObject:@(n)]; /* the first menu of the bar is Apple's */
+        if (m == guest_menu ? n > 0 && !line : !line || !after_line) [shown addObject:@(n)]; /* the first menu of the bar is Apple's */
     }
     if (shown.count && !entries[shown.lastObject.unsignedIntegerValue][@"t"]) [shown removeObjectAtIndex:shown.count - 1];
-    bool same = (NSUInteger)m.numberOfItems == shown.count;
+    bool same = (NSUInteger)m.numberOfItems - (m == guest_menu && vm_item.menu == m) == shown.count;
     for (NSUInteger i = 0; same && i < shown.count; i++) same = [m itemAtIndex:(NSInteger)i].isSeparatorItem ? !entries[shown[i].unsignedIntegerValue][@"t"]
                                                                                                               : [[m itemAtIndex:(NSInteger)i].title isEqual:entries[shown[i].unsignedIntegerValue][@"t"] ?: @""];
     if (!same) [m removeAllItems];
@@ -108,18 +120,18 @@ static void take_menus(NSString *line) {
     own_entries = d[@"dock"];
     forget_closed();
     local_entries = [NSMutableArray array];
-    if (!NSApp.mainMenu) {
+    if (!guest_menu) {
         printf("the program's menu bar has %lu menus\n", (unsigned long)[d[@"bar"] count]);
-        NSMenu *m = [[NSMenu alloc] initWithTitle:@""];
-        m.autoenablesItems = NO;
-        NSApp.mainMenu = m;
+        guest_menu = [[NSMenu alloc] initWithTitle:@""];
+        guest_menu.autoenablesItems = NO;
+        vm_item = menu_named(@"VM");
+        [vm_item.submenu addItem:switch_entry()];
+        if (!whole_on) NSApp.mainMenu = guest_menu;
     }
-    fill_menu(NSApp.mainMenu, d[@"bar"], @"");
+    fill_menu(guest_menu, d[@"bar"], @"");
+    if (vm_item.menu != guest_menu) [guest_menu addItem:vm_item];
 }
 
-@class GuestView;
-static void present(GuestView *v);
-static void wear_icon(void);
 
 @interface GuestView : NSView
 @property bool presented;
@@ -365,7 +377,7 @@ static bool black(CGRect r) {
 - (BOOL)performKeyEquivalent:(NSEvent *)e {
     if (!self.window.isKeyWindow || e.type != NSEventTypeKeyDown || !(e.modifierFlags & NSEventModifierFlagCommand)) return NO;
     const NSEventModifierFlags all = NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption | NSEventModifierFlagControl;
-    for (NSMenuItem *i in local_entries)
+    if (!whole_on) for (NSMenuItem *i in local_entries)
         if (i.keyEquivalent.length && [i.keyEquivalent isEqual:e.charactersIgnoringModifiers.lowercaseString] && i.keyEquivalentModifierMask == (e.modifierFlags & all)) return [NSApp sendAction:i.action to:i.target from:i];
     [self key:e down:1];
     [self key:e down:0];
@@ -391,22 +403,24 @@ static bool black(CGRect r) {
 }
 @end
 
-static NSWindow *new_window(CGRect r, int layer) {
-    GuestWindow *w = [[GuestWindow alloc] initWithContentRect:here(r) styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
-    GuestView *v = [[GuestView alloc] initWithFrame:NSMakeRect(0, 0, r.size.width, r.size.height)];
-    v.opened = CFAbsoluteTimeGetCurrent();
+static void give_layers(GuestView *v, bool spins) {
     v.layer = [CALayer layer];
     v.wantsLayer = YES;
     v.layer.masksToBounds = YES;
-    if (!layer) [v.layer addSublayer:v.spinner = new_spinner()];
+    if (spins) [v.layer addSublayer:v.spinner = new_spinner()];
     [v.layer addSublayer:v.front = [CALayer layer]];
     v.front.masksToBounds = YES;
     v.front.backgroundColor = NSColor.blackColor.CGColor;
     v.front.hidden = YES;
     [v.front addSublayer:[CALayer layer]];
-    if (!layer) {
-        v.layer.cornerRadius = 10;
-    }
+}
+
+static NSWindow *new_window(CGRect r, int layer) {
+    GuestWindow *w = [[GuestWindow alloc] initWithContentRect:here(r) styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
+    GuestView *v = [[GuestView alloc] initWithFrame:NSMakeRect(0, 0, r.size.width, r.size.height)];
+    v.opened = CFAbsoluteTimeGetCurrent();
+    give_layers(v, !layer);
+    if (!layer) v.layer.cornerRadius = 10;
     w.contentView = v;
     [w makeFirstResponder:v];
     w.opaque = NO;
@@ -423,13 +437,14 @@ static NSWindow *new_window(CGRect r, int layer) {
 static void tell_dock(void) {
     NSRect v = NSScreen.mainScreen.visibleFrame;
     double left = NSMinX(v) - NSMinX(home), right = NSMaxX(home) - NSMaxX(v), below = NSMinY(v) - NSMinY(home), high = home.size.height, across = home.size.width;
-    CGRect r = left > 5 ? CGRectMake(0, 0, left, high) : right > 5 ? CGRectMake(across - right, 0, right, high) : CGRectMake(0, high - below, across, below);
+    CGRect r = whole_on ? CGRectMake(0, 0, 0, 0) : left > 5 ? CGRectMake(0, 0, left, high) : right > 5 ? CGRectMake(across - right, 0, right, high) : CGRectMake(0, high - below, across, below);
     say([NSString stringWithFormat:@"dock %.0f %.0f %.0f %.0f %d\n", r.origin.x, r.origin.y, r.size.width, r.size.height, left > 5 ? 3 : right > 5 ? 4 : 2]);
 }
 
 /* Puts the windows into the guest's order. A click goes to whatever the guest has at that place, so both sides need the same one. */
 static void arrange(void) {
     NSWindow *above = nil;
+    if (whole_on) return;
     for (NSNumber *id in order) {
         NSWindow *w = windows[id];
         if (!((GuestView *)w.contentView).presented) continue;
@@ -444,7 +459,7 @@ static void arrange(void) {
 static void present(GuestView *v) {
     static bool any;
     NSWindow *w = v.window;
-    if (v.presented || !w || ![windows.allValues containsObject:w]) return;
+    if (whole_on || v.presented || !w || ![windows.allValues containsObject:w]) return;
     v.presented = true;
     if (!any) any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES], wear_icon();
     [w orderFrontRegardless];
@@ -459,6 +474,7 @@ static void put_away(NSNumber *id, bool really) {
     GuestView *v = (GuestView *)w.contentView;
     if (!w || (really ? v.asleep : v.asleep != 1)) return;
     v.asleep = really;
+    if (whole_on) return;
     if (really) [w miniaturize:nil];
     else [w deminiaturize:nil];
 }
@@ -466,6 +482,7 @@ static void put_away(NSNumber *id, bool really) {
 static void came_back(NSWindow *w) {
     NSNumber *id = [windows allKeysForObject:w].firstObject;
     if (id && ((GuestView *)w.contentView).asleep) say([NSString stringWithFormat:@"raise %@\n", id]);
+    if (id && whole_on) [w orderOut:nil];
 }
 
 static void forget_closed(void) {
@@ -508,7 +525,7 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
         GuestView *v = (GuestView *)win.contentView;
         if (v.asleep == 2) {
             v.asleep = 0;
-            if (win.isMiniaturized) [win deminiaturize:nil];
+            if (win.isMiniaturized && !whole_on) [win deminiaturize:nil];
         }
         if (!CGRectEqualToRect(v.guest, r)) v.moved = CFAbsoluteTimeGetCurrent();
         v.guest = r;
@@ -644,7 +661,8 @@ void windows_frame(void *surface) {
             if (!s) return;
             if (screen) CFRelease(screen);
             screen = s;
-            for (NSWindow *w in windows.allValues) [(GuestView *)w.contentView show];
+            if (whole_on) [(GuestView *)whole.contentView show];
+            else for (NSWindow *w in windows.allValues) [(GuestView *)w.contentView show];
         }
     });
 }
@@ -682,6 +700,8 @@ static void add_own(NSMenu *m, NSArray<NSDictionary *> *entries) {
     }
 }
 
+#include "whole.h"
+
 /* The Dock's wishes go to the guest's app, which does with them what it does on any Mac. A second Quit after 3 s ends the VM as TERM does. */
 @interface Quit : NSObject <NSApplicationDelegate>
 @end
@@ -714,6 +734,8 @@ static void add_own(NSMenu *m, NSArray<NSDictionary *> *entries) {
     for (NSDictionary *w in away) if (![order containsObject:w[@"n"]]) add(w[@"t"], w[@"n"], false);
     if (m.numberOfItems && own_entries.count) [m addItem:NSMenuItem.separatorItem];
     add_own(m, own_entries);
+    [m addItem:NSMenuItem.separatorItem];
+    [m addItem:switch_entry()];
     say(@"menus\n");
     return m;
 }
@@ -733,6 +755,7 @@ void windows_run(const char *vsock_dir, const char *helper) {
     app.delegate = quit = [Quit new];
     /* An app without a window still has its shortcuts, such as Cmd+N. */
     [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown | NSEventMaskKeyUp handler:^NSEvent *(NSEvent *e) {
+        if (is_switch(e)) return set_whole(!whole_on), nil;
         if (NSApp.keyWindow) return e;
         say([NSString stringWithFormat:@"key %d %d %lu\n", e.keyCode, e.type == NSEventTypeKeyDown, (unsigned long)e.modifierFlags]);
         return nil;

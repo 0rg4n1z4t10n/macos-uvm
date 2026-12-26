@@ -31,6 +31,8 @@ static inline NSUInteger NSMaxRange(NSRange r) { return r.location + r.length; }
 static inline NSPoint NSMakePoint(CGFloat x, CGFloat y) { return CGPointMake(x, y); }
 static inline NSSize NSMakeSize(CGFloat w, CGFloat h) { return CGSizeMake(w, h); }
 static inline NSRect NSMakeRect(CGFloat x, CGFloat y, CGFloat w, CGFloat h) { return CGRectMake(x, y, w, h); }
+static inline CGFloat NSMidX(NSRect r) { return r.origin.x + r.size.width / 2; }
+static inline CGFloat NSMidY(NSRect r) { return r.origin.y + r.size.height / 2; }
 static inline CGFloat NSMinX(NSRect r) { return r.origin.x; }
 static inline CGFloat NSMinY(NSRect r) { return r.origin.y; }
 static inline CGFloat NSMaxX(NSRect r) { return r.origin.x + r.size.width; }

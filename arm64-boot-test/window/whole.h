@@ -1,0 +1,129 @@
+#pragma once
+
+/* The guest's whole screen in one window of the Mac or in full screen, in place of a window for each of its windows. Both sides keep running as they are: only what the Mac
+ * shows changes, so it can be switched at any time. */
+static bool is_switch(NSEvent *e) {
+    const NSEventModifierFlags want = NSEventModifierFlagCommand | NSEventModifierFlagOption | NSEventModifierFlagControl;
+    return e.type == NSEventTypeKeyDown && e.keyCode == 3 && (e.modifierFlags & (want | NSEventModifierFlagShift)) == want;
+}
+
+static NSMenuItem *switch_entry(void) {
+    NSMenuItem *i = [[NSMenuItem alloc] initWithTitle:whole_on ? @"Show App Windows" : @"Show Whole Screen" action:@selector(switchView:) keyEquivalent:@"f"];
+    i.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagOption | NSEventModifierFlagControl;
+    i.target = menus;
+    return i;
+}
+
+static NSMenuItem *menu_named(NSString *title) {
+    NSMenuItem *i = [[NSMenuItem alloc] initWithTitle:title action:NULL keyEquivalent:@""];
+    i.submenu = [[NSMenu alloc] initWithTitle:title];
+    i.submenu.autoenablesItems = NO;
+    return i;
+}
+
+/* None of these but the switch has a shortcut, since the guest gets them all. */
+static NSMenu *menu_of_whole(void) {
+    NSMenu *m = [[NSMenu alloc] initWithTitle:@""];
+    NSMenuItem *app = menu_named(@"VM"), *window = menu_named(@"Window");
+    [app.submenu addItem:switch_entry()];
+    [app.submenu addItem:NSMenuItem.separatorItem];
+    [app.submenu addItemWithTitle:@"Hide" action:@selector(hide:) keyEquivalent:@""].target = NSApp;
+    [app.submenu addItemWithTitle:@"Quit App" action:@selector(terminate:) keyEquivalent:@""].target = NSApp;
+    [window.submenu addItemWithTitle:@"Minimize" action:@selector(performMiniaturize:) keyEquivalent:@""];
+    [window.submenu addItemWithTitle:@"Full Screen" action:@selector(toggleFullScreen:) keyEquivalent:@""];
+    [m addItem:app];
+    [m addItem:window];
+    return m;
+}
+
+@interface WholeView : GuestView
+@end
+@implementation WholeView
+- (CGRect)shownIn {
+    CGSize s = self.bounds.size;
+    double k = points.width && points.height ? fmin(s.width / points.width, s.height / points.height) : 0;
+    return CGRectMake((s.width - points.width * k) / 2, (s.height - points.height * k) / 2, points.width * k, points.height * k);
+}
+- (CGPoint)place {
+    CGRect r = self.shownIn;
+    NSPoint p = [self convertPoint:[self.window convertPointFromScreen:NSEvent.mouseLocation] fromView:nil];
+    if (r.size.width < 1) return CGPointMake(0, 0);
+    double k = points.width / r.size.width, x = (p.x - r.origin.x) * k, y = (CGRectGetMaxY(r) - p.y) * k;
+    return CGPointMake(fmax(0, fmin(x, points.width - 1)), fmax(0, fmin(y, points.height - 1)));
+}
+- (void)show {
+    place_spinner(self.spinner, self.bounds);
+    [CATransaction begin];
+    CATransaction.disableActions = YES;
+    self.front.frame = self.bounds;
+    [CATransaction commit];
+    if (!screen || !points.width) return;
+    [self put:(__bridge id)screen at:self.shownIn];
+    [self uncover:true];
+}
+- (void)setFrameSize:(NSSize)s {
+    [super setFrameSize:s];
+    [self show];
+}
+- (void)resetCursorRects { if (pointer) [self addCursorRect:self.shownIn cursor:pointer]; }
+@end
+
+@interface WholeWindow : GuestWindow <NSWindowDelegate>
+@end
+@implementation WholeWindow
+- (BOOL)windowShouldClose:(NSWindow *)w {
+    set_whole(false);
+    return NO;
+}
+- (void)windowDidExitFullScreen:(NSNotification *)n { if (!whole_on) [self orderOut:nil]; }
+@end
+
+static NSWindow *new_whole(void) {
+    NSRect v = NSScreen.mainScreen.visibleFrame;
+    CGSize s = points.width ? points : home.size;
+    double k = fmin(1, fmin(v.size.width * 0.8 / s.width, v.size.height * 0.8 / s.height));
+    WholeWindow *w = [[WholeWindow alloc] initWithContentRect:NSMakeRect(NSMidX(v) - s.width * k / 2, NSMidY(v) - s.height * k / 2, s.width * k, s.height * k)
+                                                    styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable
+                                                      backing:NSBackingStoreBuffered defer:NO];
+    WholeView *view = [[WholeView alloc] initWithFrame:NSMakeRect(0, 0, s.width * k, s.height * k)];
+    give_layers(view, true);
+    w.contentView = view;
+    [w makeFirstResponder:view];
+    w.title = @"macOS VM";
+    w.delegate = w;
+    w.releasedWhenClosed = NO;
+    w.contentAspectRatio = s;
+    w.collectionBehavior = NSWindowCollectionBehaviorFullScreenPrimary;
+    return w;
+}
+
+static void set_whole(bool on) {
+    if (on == whole_on) return;
+    whole_on = on;
+    whole = whole ?: new_whole();
+    say(on ? @"whole 1\n" : @"whole 0\n");
+    tell_dock();
+    if (on) {
+        for (NSWindow *w in windows.allValues) if (!w.isMiniaturized) [w orderOut:nil];
+        NSApp.mainMenu = menu_of_whole();
+        [(WholeView *)whole.contentView show];
+        [whole makeKeyAndOrderFront:nil];
+        return;
+    }
+    if (guest_menu) NSApp.mainMenu = guest_menu;
+    if (whole.styleMask & NSWindowStyleMaskFullScreen) [whole toggleFullScreen:nil];
+    else [whole orderOut:nil];
+    for (NSNumber *id in order.reverseObjectEnumerator) {
+        GuestView *v = (GuestView *)windows[id].contentView;
+        if (v.asleep) continue;
+        if (windows[id].isMiniaturized) [windows[id] deminiaturize:nil];
+        [v show];
+        if (v.presented) [windows[id] orderFrontRegardless];
+    }
+    for (NSWindow *w in windows.allValues) {
+        GuestView *v = (GuestView *)w.contentView;
+        if (v.asleep && !w.isMiniaturized) [w orderFrontRegardless], [w miniaturize:nil];
+        else if (!v.asleep) present(v);
+    }
+    arrange();
+}

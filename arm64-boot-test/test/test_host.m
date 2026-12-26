@@ -73,6 +73,11 @@ static bool spins(NSString *t) {
     return l.count == 2 && !l[0].hidden && l[1].hidden;
 }
 
+static void switch_view(void) {
+    for (NSMenuItem *m in NSApp.mainMenu.itemArray)
+        if ([m.title isEqual:@"VM"]) [NSApp sendAction:m.submenu.itemArray[0].action to:m.submenu.itemArray[0].target from:m.submenu.itemArray[0]];
+}
+
 static void play(void) {
     while (!guest) usleep(10000);
     __block CGSize p;
@@ -146,7 +151,7 @@ static void play(void) {
     usleep(500000);
     on_main(^{
         NSMenu *bar = NSApp.mainMenu, *shell = [bar itemWithTitle:@"Shell"].submenu, *own = [bar itemWithTitle:@"Terminal"].submenu;
-        CHECK(bar.numberOfItems == 2 && own.numberOfItems == 3 && shell.numberOfItems == 3, "the menu bar: %ld, %ld, %ld entries", (long)bar.numberOfItems, (long)own.numberOfItems, (long)shell.numberOfItems);
+        CHECK(bar.numberOfItems == 3 && own.numberOfItems == 3 && shell.numberOfItems == 3, "the menu bar: %ld, %ld, %ld entries", (long)bar.numberOfItems, (long)own.numberOfItems, (long)shell.numberOfItems);
         NSMenuItem *next = [shell itemWithTitle:@"Next"], *text = [shell itemAtIndex:1], *basic = [[shell itemAtIndex:0].submenu itemAtIndex:0];
         CHECK(next.state == NSControlStateValueOn && [next.keyEquivalent characterAtIndex:0] == NSRightArrowFunctionKey && next.keyEquivalentModifierMask == (NSEventModifierFlagShift | NSEventModifierFlagCommand), "mark and shortcut");
         CHECK(!text.enabled && [text.title isEqual:@"Export Text As\u2026"] && [text.keyEquivalent isEqual:@"s"], "a disabled entry, %s", text.title.UTF8String);
@@ -198,6 +203,44 @@ static void play(void) {
     tell([NSString stringWithFormat:@"windows 1 %.0f %.0f\n1 50 0 100 100 400 300 back\n", p.width, p.height]);
     sleep(2);
     on_main(^{ CHECK(!titled(@"back").miniaturized, "a window that the guest takes out itself comes out here too"); });
+    take();
+    on_main(^{ switch_view(); });
+    usleep(500000);
+    frame(p, back, none, 0xff00bb00);
+    usleep(500000);
+    said = take();
+    on_main(^{
+        NSWindow *w = titled(@"macOS VM");
+        CHECK(w.visible && !titled(@"back").visible && NSApp.mainMenu.numberOfItems == 2, "the whole screen in place of the windows, with our menus");
+        IOSurfaceRef s = (__bridge IOSurfaceRef)w.contentView.layer.sublayers.lastObject.sublayers.firstObject.contents;
+        CHECK(s && IOSurfaceGetWidth(s) == (size_t)(p.width * 2) && !spins(@"macOS VM"), "it shows the guest's screen");
+        NSRect f = w.frame, in = w.contentView.bounds;
+        CGPoint middle = {NSMinX(f) + in.size.width * (300 / p.width), p.height - NSMinY(f) - in.size.height * (1 - 250 / p.height)};
+        CGWarpMouseCursorPosition(CGPointMake(middle.x - 9, middle.y));
+        CGWarpMouseCursorPosition(middle);
+        [w.contentView mouseDown:[NSEvent mouseEventWithType:NSEventTypeLeftMouseDown location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:w.windowNumber context:nil eventNumber:0
+                                                  clickCount:1 pressure:1]];
+    });
+    usleep(300000);
+    CHECK([said containsString:@"whole 1\ndock 0 0 0 0 2\n"], "the guest hears: %s", said.UTF8String);
+    said = take();
+    double x = 0, y = 0;
+    NSRange at = [said rangeOfString:@"mouse 1 0 1 "];
+    if (at.length) sscanf(said.UTF8String + at.location, "mouse 1 0 1 %lf %lf", &x, &y);
+    CHECK(fabs(x - 300) < 3 && fabs(y - 250) < 3, "a click there, meant for 300 250: %.1f %.1f", x, y);
+    tell([NSString stringWithFormat:@"windows 2 %.0f %.0f\n3 50 0 200 150 300 200 new\n1 50 0 100 100 400 300 back\n", p.width, p.height]);
+    usleep(500000);
+    on_main(^{ CHECK(!titled(@"new").visible, "a window that opens then stays inside"); });
+    on_main(^{ switch_view(); });
+    usleep(700000);
+    said = take();
+    on_main(^{
+        CHECK(!titled(@"macOS VM").visible && titled(@"back").visible && titled(@"new").visible && NSApp.mainMenu.numberOfItems == 1, "back to the windows, with the new one");
+        CHECK([NSApp.orderedWindows indexOfObject:titled(@"new")] < [NSApp.orderedWindows indexOfObject:titled(@"back")], "in the guest's order");
+    });
+    CHECK([said containsString:@"whole 0\ndock "] && ![said containsString:@"whole 0\ndock 0 0 0 0"], "the guest hears: %s", said.UTF8String);
+    tell([NSString stringWithFormat:@"windows 1 %.0f %.0f\n1 50 0 100 100 400 300 back\n", p.width, p.height]);
+    usleep(300000);
     tell(@"away 1\n");
     tell([NSString stringWithFormat:@"windows 0 %.0f %.0f\n", p.width, p.height]);
     tell(@"menus {\"bar\":[],\"dock\":[],\"away\":[]}\n");
@@ -212,7 +255,7 @@ int main(void) {
     @autoreleasepool {
         heard = [NSMutableString string];
         signal(SIGALRM, SIG_DFL);
-        alarm(60);
+        alarm(90);
         dispatch_async(dispatch_get_global_queue(0, 0), ^{ play(); });
         windows_run("/tmp", "helper");
     }

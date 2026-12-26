@@ -9,7 +9,8 @@ enum { NSEventModifierFlagShift = 1 << 17, NSEventModifierFlagControl = 1 << 18,
 enum { NSEventTypeLeftMouseDown = 1, NSEventTypeKeyDown = 10, NSEventTypeScrollWheel = 22 };
 enum { NSEventMaskLeftMouseDown = 1 << 1, NSEventMaskKeyDown = 1 << 10, NSEventMaskKeyUp = 1 << 11, NSEventMaskScrollWheel = 1 << 22 };
 enum { NSTrackingMouseMoved = 2, NSTrackingActiveAlways = 0x80, NSTrackingInVisibleRect = 0x200 };
-enum { NSWindowStyleMaskBorderless = 0, NSWindowStyleMaskTitled = 1, NSWindowStyleMaskClosable = 2, NSWindowStyleMaskMiniaturizable = 4, NSWindowStyleMaskResizable = 8 };
+enum { NSWindowStyleMaskBorderless = 0, NSWindowStyleMaskTitled = 1, NSWindowStyleMaskClosable = 2, NSWindowStyleMaskMiniaturizable = 4, NSWindowStyleMaskResizable = 8, NSWindowStyleMaskFullScreen = 1 << 14 };
+enum { NSWindowCollectionBehaviorFullScreenPrimary = 1 << 7 };
 enum { NSBackingStoreBuffered = 2, NSWindowBelow = -1, NSWindowAbove = 1 };
 enum { NSNormalWindowLevel = kCGNormalWindowLevel, NSFloatingWindowLevel = kCGFloatingWindowLevel, NSPopUpMenuWindowLevel = kCGPopUpMenuWindowLevel };
 typedef enum : NSInteger { NSApplicationActivationPolicyRegular = 0, NSApplicationActivationPolicyAccessory = 1 } NSApplicationActivationPolicy;
@@ -79,6 +80,8 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @property (readonly, copy) NSArray<NSTrackingArea *> *trackingAreas;
 - (instancetype)initWithFrame:(NSRect)r;
 - (void)addSubview:(NSView *)v;
+- (void)setFrameSize:(NSSize)s;
+- (NSPoint)convertPoint:(NSPoint)p fromView:(NSView *)v;
 - (void)addTrackingArea:(NSTrackingArea *)a;
 - (void)removeTrackingArea:(NSTrackingArea *)a;
 - (void)updateTrackingAreas;
@@ -106,6 +109,7 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @class NSMenu;
 enum { NSControlStateValueMixed = -1, NSControlStateValueOff = 0, NSControlStateValueOn = 1 };
 @interface NSMenuItem : NSObject
+@property (readonly, weak) NSMenu *menu;
 @property (weak) id target;
 @property SEL action;
 @property NSInteger tag, state;
@@ -198,7 +202,21 @@ FRAMEWORK NSString *const NSPasteboardTypeString;
 @property (readonly) CGFloat backingScaleFactor;
 @end
 
+@class NSNotification;
+@protocol NSWindowDelegate <NSObject>
+@optional
+- (BOOL)windowShouldClose:(NSWindow *)w;
+- (void)windowDidExitFullScreen:(NSNotification *)n;
+@end
 @interface NSWindow : NSResponder
+@property (weak) id<NSWindowDelegate> delegate;
+@property NSUInteger styleMask;
+@property NSUInteger collectionBehavior;
+@property NSSize contentAspectRatio;
+- (void)orderOut:(id)s;
+- (void)toggleFullScreen:(id)s;
+- (void)performMiniaturize:(id)s;
+- (NSPoint)convertPointFromScreen:(NSPoint)p;
 @property (weak) NSView *initialFirstResponder;
 @property (readonly) NSRect frame;
 @property NSInteger level;

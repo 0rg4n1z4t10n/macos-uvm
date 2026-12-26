@@ -6,6 +6,7 @@
  * And "away WINDOW" just before a window goes into the Dock, "back WINDOW" if it didn't after all.
  * It stands in for the Dock (dock.h), which recovery doesn't have.
  * Its input is what the host's windows get, one line each:
+ *   whole 1|0                the Mac shows the whole screen, or the windows
  *   menus                    answered by a line "menus JSON", the first program's menu bar and its windows in the Dock
  *   choose TITLE PLACE...    the entry of that name at that place of the menu bar
  *   raise WINDOW             that window in front of the program's others, also out of the Dock
@@ -19,6 +20,7 @@
  * uvm-window --wait SECONDS      ends with status 0 once a program shows a window, else with 1
  * uvm-window --picture FILE      a small JPEG of the screen as the window server sees it, in base64, and facts about the display */
 #import <AppKit/AppKit.h>
+#include <spawn.h>
 #include <dlfcn.h>
 #include <libproc.h>
 #include <servers/bootstrap.h>
@@ -388,7 +390,21 @@ static void put_dock(const char *place) {
     if (me && set && sscanf(place, "%lf %lf %lf %lf %d", &x, &y, &w, &h, &side) == 5) set(me(), CGRectMake(x, y, w, h), side);
 }
 
+/* Where the whole screen shows, apps need the menu bar in it. In recovery a program of its own draws that. */
+static void show_menu_bar(void) {
+    static bool done;
+    if (done) return;
+    done = true;
+    static char *argv[] = {"/System/Library/CoreServices/MenuBarAgent.app/Contents/MacOS/MenuBarAgent", NULL};
+    extern char **environ;
+    pid_t pid;
+    int bad = posix_spawn(&pid, argv[0], NULL, NULL, argv, environ);
+    if (bad) fprintf(stderr, "the menu bar can't be shown: %s\n", strerror(bad));
+}
+
 static void input(const char *line) {
+    if (!strncmp(line, "whole 1", 7)) return show_menu_bar();
+    if (!strncmp(line, "whole", 5)) return;
     if (!strncmp(line, "menus", 5)) return tell_menus(1);
     if (!strncmp(line, "dock ", 5)) return put_dock(line + 5);
     uint32_t command, tag;
