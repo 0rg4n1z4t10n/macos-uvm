@@ -199,7 +199,7 @@ MotionMark 1.3.2 10129.36 at 60 frames a second ± 5.35 %.
 | A12 | Web Browser started from Terminal | A Dock icon of its own | 0.0.21: a window under Terminal's icon | Design only |
 | M1 | Menus, popovers and tooltips of the guest, such as the one of Calculator's button at the top right | Their own shape and round corners, with the Mac's shadow and windows behind them | 0.0.22: a black area around the menu | 0.0.23 the same, in Safari too. Written: the guest sends the shape of what is drawn, arrow and corners included |
 | M3 | An open menu of the guest, then a click on another app, Exposé or another Space | It closes in the guest too, and never lies over other apps' windows | 0.0.22: stays on top of everything | Written |
-| M4 | Move a window up as far as it goes, in both views, with and without a notch | Up to the Mac's menu bar with no gap. In the whole screen up to the guest's own menu bar, which is drawn | 0.0.22: an empty strip | App windows: written. The guest's menu bar: open |
+| M4 | Move a window up as far as it goes, in both views, with and without a notch | Up to the Mac's menu bar with no gap. In the whole screen up to its top edge, with the menus in the Mac's menu bar | 0.0.22: an empty strip | Written for both. The guest's own bar (`MenuBarAgent`) runs once launchd starts it with its Mach services, and makes its window, which stays off the screen: cause open |
 | A13 | Quit the last app of a VM that runs on | After 2 s the VM's own name, icon and small menu. With several apps, those of the one in front | 0.0.22: Calculator's stay | Written |
 | M2 | Calculator's button at the top right | Its symbol | 0.0.22: empty | 0.0.23: still empty, though the private symbols come from this Mac |
 
@@ -207,8 +207,12 @@ MotionMark 1.3.2 10129.36 at 60 frames a second ± 5.35 %.
 
 | # | Test | Expected | Seen | Now |
 |---|---|---|---|---|
-| F4 | Safari: open google.com and apple.com | The pages | 0.0.23: blank, with their titles, and "This webpage was reloaded because a problem occurred" for one. Web Browser shows them | Open, first of all |
+| F4 | Safari: open google.com and apple.com | The pages | 0.0.23: blank, with their titles, and "This webpage was reloaded because a problem occurred" for one. Web Browser shows them | Written. In the session a page with text, canvas, WebGL and a video's controls shows: the VM has no sound, macOS's sound server ended at every start there, and WebKit waited for it |
 | M5 | Safari's question about the default browser | A dialog in its own shape, in front of Safari's window and not of other programs | 0.0.23: a square window with a piece of what's behind it, in front of everything | Written: only menus and tooltips lie above all, and the dialog gets its shape |
 | M6 | The window behind an open dialog or menu, also in a picture of that window alone | The page as it is | 0.0.23: the part under the dialog shows what was there before the page moved | What the guest's screen can't show stays as it was seen last. It's hidden by the dialog itself, but not in a picture of the window. The square rest around the dialog is gone with M5 |
 | M7 | Safari's tab group menu and the share button | A menu, and a popover with its arrow, filled | 0.0.23: black around both, only a spinner in the popover | Shape: written. The spinner: open |
 | F3 | The green button in Safari | As before | 0.0.23: a black area as large as the screen with the window in the middle, then as before | Written, see above |
+| K1 | Copy text on the Mac, paste in Terminal, Safari and Web Browser, and the other way round. Then styled text and a picture | It arrives, and the Mac may ask once whether "uvm-start" may paste | | Written, both sides tested in the session |
+| K2 | Copy a password from a password manager, or switch "Share Clipboard" off in the VM's menu, and paste in the guest | Nothing arrives | | Written, the first tested in the session |
+| B1 | The yellow button of Terminal and Web Browser | As on any Mac | Gray | Stays: these two come from recovery and switch it off there. Safari and Calculator have it |
+| V11 | The whole screen: name, Dock menu and icon | The VM's own name, only "Show App Windows" in the Dock menu, macOS's blank icon | 0.0.23: Safari's name and entries, an icon drawn by us | Written |

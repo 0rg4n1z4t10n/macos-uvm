@@ -67,7 +67,7 @@ static const struct { unsigned short code; NSEventModifierFlags flag; } modifier
 #define MODIFIERS (sizeof modifiers / sizeof *modifiers)
 
 #include "clip_host.h"
-static void add_clip_entry(NSMenu *m);
+static void fill_vm_item(void);
 
 /* The program's menus in the Mac's menu bar. What is chosen goes to the guest, except hiding: the Mac hides this program as it does any other. */
 @interface GuestMenus : NSObject <NSMenuDelegate>
@@ -168,9 +168,8 @@ static void take_menus(NSString *line) {
         guest_menu = [[NSMenu alloc] initWithTitle:@""];
         guest_menu.autoenablesItems = NO;
         vm_item = menu_named(@"VM");
-        [vm_item.submenu addItem:switch_entry()];
-        add_clip_entry(vm_item.submenu);
-        if (!whole_on) NSApp.mainMenu = guest_menu;
+        fill_vm_item();
+        NSApp.mainMenu = guest_menu;
     }
     fill_menu(guest_menu, d[@"bar"], @"");
     if (vm_item.menu != guest_menu) [guest_menu addItem:vm_item];
@@ -759,7 +758,7 @@ static void take_icon(NSString *line) {
             wear_icon();
             NSApp.mainMenu = menu_of_whole();
         });
-    if (no_app && !whole_on) NSApp.mainMenu = guest_menu;
+    if (no_app && guest_menu) NSApp.mainMenu = guest_menu;
     no_app = false;
     NSString *name = part[1].stringByRemovingPercentEncoding;
     NSImage *i = [[NSImage alloc] initWithData:[[NSData alloc] initWithBase64EncodedString:part[2] options:0] ?: [NSData data]];

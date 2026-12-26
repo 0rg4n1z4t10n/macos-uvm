@@ -210,7 +210,7 @@ static void play(void) {
     said = take();
     on_main(^{
         NSWindow *w = titled(@"macOS VM");
-        CHECK(w.visible && !titled(@"back").visible && NSApp.mainMenu.numberOfItems == 2, "the whole screen in place of the windows, with our menus");
+        CHECK(w.visible && !titled(@"back").visible && [NSApp.mainMenu itemWithTitle:@"VM"].submenu.numberOfItems == 5, "the whole screen in place of the windows, with the program's menus and ours");
         IOSurfaceRef s = (__bridge IOSurfaceRef)w.contentView.layer.sublayers.lastObject.sublayers.firstObject.contents;
         CHECK(s && IOSurfaceGetWidth(s) == (size_t)(p.width * 2) && !empty(@"macOS VM"), "it shows the guest's screen");
         NSRect f = w.frame, in = w.contentView.bounds;

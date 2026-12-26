@@ -4,9 +4,13 @@
  * shows changes, so it can be switched at any time. */
 static CGSize fitted; /* the size that the guest's screen was last asked to have, 0 for the one it started with */
 
+/* The guest keeps the top of its screen free for a menu bar that nobody draws there (docs/apple-silicon/decisions.md). The Mac's menu bar has the menus, and the strip isn't shown. */
+static double empty_strip(void) { return fmax(guest_bar, 0); }
+
 /* The guest's screen takes the size of the whole view, and its first size again when the windows are back. */
 static void fit_screen(void) {
     CGSize s = whole_on ? whole.contentView.bounds.size : home.size;
+    if (whole_on) s.height += empty_strip();
     /* A program keeps the size that it read when it started for the room beside the Dock, so for a full screen window the guest's screen is that much larger. */
     if (one_full) s.width += beside_dock.width, s.height += beside_dock.height + fmax(guest_bar, 0) + 10;
     s = CGSizeMake(fmax(640, floor(s.width / 2) * 2), fmax(400, floor(s.height / 2) * 2));
@@ -37,6 +41,17 @@ static NSMenuItem *menu_named(NSString *title) {
     return i;
 }
 
+/* The VM's own menu, after those of the guest's program. */
+static void fill_vm_item(void) {
+    [vm_item.submenu removeAllItems];
+    [vm_item.submenu addItem:switch_entry()];
+    add_clip_entry(vm_item.submenu);
+    if (!whole_on) return;
+    [vm_item.submenu addItem:NSMenuItem.separatorItem];
+    [vm_item.submenu addItemWithTitle:@"Minimize Whole Screen" action:@selector(performMiniaturize:) keyEquivalent:@""].target = whole;
+    [vm_item.submenu addItemWithTitle:@"Full Screen" action:@selector(toggleFullScreen:) keyEquivalent:@""].target = whole;
+}
+
 /* None of these has a shortcut, since the guest gets them all. */
 static NSMenu *menu_of_whole(void) {
     NSMenu *m = [[NSMenu alloc] initWithTitle:@""];
@@ -58,14 +73,15 @@ static NSMenu *menu_of_whole(void) {
 @implementation WholeView
 - (CGRect)shownIn {
     CGSize s = self.bounds.size;
-    double k = points.width && points.height ? fmin(s.width / points.width, s.height / points.height) : 0;
-    return CGRectMake((s.width - points.width * k) / 2, (s.height - points.height * k) / 2, points.width * k, points.height * k);
+    double high = points.height - empty_strip();
+    double k = points.width && high ? fmin(s.width / points.width, s.height / high) : 0;
+    return CGRectMake((s.width - points.width * k) / 2, (s.height - high * k) / 2, points.width * k, high * k);
 }
 - (CGPoint)place {
     CGRect r = self.shownIn;
     NSPoint p = [self convertPoint:[self.window convertPointFromScreen:NSEvent.mouseLocation] fromView:nil];
     if (r.size.width < 1) return CGPointMake(0, 0);
-    double k = points.width / r.size.width, x = (p.x - r.origin.x) * k, y = (CGRectGetMaxY(r) - p.y) * k;
+    double k = points.width / r.size.width, x = (p.x - r.origin.x) * k, y = (CGRectGetMaxY(r) - p.y) * k + empty_strip();
     return CGPointMake(fmax(0, fmin(x, points.width - 1)), fmax(0, fmin(y, points.height - 1)));
 }
 - (void)show {
@@ -74,7 +90,9 @@ static NSMenu *menu_of_whole(void) {
     self.front.frame = self.bounds;
     [CATransaction commit];
     if (!screen || !points.width) return;
-    [self put:(__bridge id)screen at:self.shownIn];
+    CGRect r = self.shownIn;
+    r.size.height *= points.height / (points.height - empty_strip());
+    [self put:(__bridge id)screen at:r];
     [self uncover:true];
 }
 - (void)setFrameSize:(NSSize)s {
@@ -146,15 +164,13 @@ static void set_whole(bool on) {
     whole = whole ?: new_whole();
     wear_icon();
     show_switch();
-    [vm_item.submenu removeAllItems];
-    [vm_item.submenu addItem:switch_entry()];
-    add_clip_entry(vm_item.submenu);
+    fill_vm_item();
     note(on ? @"to the whole screen" : @"back to the windows");
     say(on ? @"whole 1\n" : @"whole 0\n");
     tell_dock();
     if (on) {
         for (NSWindow *w in windows.allValues) if (!w.isMiniaturized) [w orderOut:nil];
-        NSApp.mainMenu = menu_of_whole();
+        NSApp.mainMenu = no_app || !guest_menu ? menu_of_whole() : guest_menu;
         [(WholeView *)whole.contentView show];
         [whole makeKeyAndOrderFront:nil];
         fit_screen();
