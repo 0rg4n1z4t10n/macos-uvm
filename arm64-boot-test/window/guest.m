@@ -31,6 +31,7 @@
 #include <errno.h>
 #include <signal.h>
 #include <spawn.h>
+#include <sys/wait.h>
 #include <dlfcn.h>
 #include <libproc.h>
 #include <servers/bootstrap.h>
@@ -138,6 +139,8 @@ static Shape *shape_of(NSNumber *window, CGRect r) {
     return s;
 }
 
+static bool bar_shows; /* the guest's own menu bar was there at some time */
+
 /* Windows of programs, without the menu bar's strips, the pointer and the desktop. Ends when the window server can't be reached. */
 static NSString *listing(void) {
     NSArray *all = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
@@ -155,6 +158,7 @@ static NSString *listing(void) {
         CGRect r;
         if ([w[(id)kCGWindowAlpha] doubleValue] == 0 || !CGRectMakeWithDictionaryRepresentation((CFDictionaryRef)w[(id)kCGWindowBounds], &r)) continue;
         int layer = [w[(id)kCGWindowLayer] intValue];
+        if (layer == kCGMainMenuWindowLevel && r.origin.y >= 0 && r.size.width >= screen.width) bar_shows = true;
         if (layer < 0 || layer == kCGMainMenuWindowLevel || layer == kCGStatusWindowLevel || layer >= 1000) continue;
         if (r.origin.y <= 0 && r.origin.x <= 0 && r.size.width >= screen.width && r.size.height <= 40) continue;
         /* A sheet is larger than it looks, for its shadow, and shows what's behind it there. It's part of the picture of the window it hangs on, which also gets the clicks. */
@@ -569,16 +573,22 @@ static void put_dock(const char *place) {
     if (me && set && sscanf(place, "%lf %lf %lf %lf %d %d", &x, &y, &w, &h, &side, &why) >= 5) set(me(), CGRectMake(x, y, w, h), side, why);
 }
 
-/* Where the whole screen shows, apps need the menu bar in it. In recovery a program of its own draws that. */
-static void show_menu_bar(void) {
-    static bool done;
-    if (done) return;
-    done = true;
-    static char *argv[] = {"/System/Library/CoreServices/MenuBarAgent.app/Contents/MacOS/MenuBarAgent", NULL};
+/* In recovery the menu bar has a program of its own. An app asks for it only once, when it starts, so launchd has to know the job before that. guest/bar.c is a library
+ * for that program: its window waits for the window server to show it, which doesn't happen there. */
+static void offer_menu_bar(const char *me) {
+    NSString *library = [[@(me) stringByDeletingLastPathComponent] stringByAppendingPathComponent:@"uvm-bar.dylib"], *file = @"/private/tmp/uvm-menu-bar.plist";
+    NSString *program = @"/System/Library/CoreServices/MenuBarAgent.app/Contents/MacOS/MenuBarAgent";
+    if (access(library.fileSystemRepresentation, R_OK) || access(program.fileSystemRepresentation, X_OK)) return;
+    NSDictionary *job = @{@"Label": @"com.apple.MenuBarAgent", @"ProgramArguments": @[program], @"ProcessType": @"Interactive", @"RunAtLoad": @YES,
+                          @"EnvironmentVariables": @{@"HOME": @"/var/root", @"DYLD_INSERT_LIBRARIES": library},
+                          @"MachServices": @{@"com.apple.MenuBarAgent": @YES, @"com.apple.MenuBarAgent.systemservices": @YES, @"com.apple.MenuBarAgent.services": @YES}};
+    [[NSPropertyListSerialization dataWithPropertyList:job format:NSPropertyListXMLFormat_v1_0 options:0 error:nil] writeToFile:file atomically:YES];
+    char *argv[] = {"/bin/launchctl", "bootstrap", "system", (char *)file.fileSystemRepresentation, NULL};
     extern char **environ;
     pid_t pid;
-    int bad = posix_spawn(&pid, argv[0], NULL, NULL, argv, environ);
-    if (bad) fprintf(stderr, "the menu bar can't be shown: %s\n", strerror(bad));
+    int bad = posix_spawn(&pid, argv[0], NULL, NULL, argv, environ), ended = 0;
+    if (!bad) waitpid(pid, &ended, 0);
+    if (bad || ended) fprintf(stderr, "no menu bar: %d %d\n", bad, ended);
 }
 
 /* The card offers a new size as a single mode, and macOS takes it by itself, but not always with two pixels for each point. */
@@ -600,7 +610,6 @@ static void take_size(int width, int height, int dots) {
 static void input(const char *line) {
     int width, height, dots;
     if (sscanf(line, "size %d %d %d", &width, &height, &dots) == 3) return take_size(width, height, dots);
-    if (!strncmp(line, "whole 1", 7)) return show_menu_bar();
     if (!strncmp(line, "whole", 5)) return;
     if (!strncmp(line, "menus", 5)) return tell_menus(1);
     if (!strncmp(line, "dock ", 5)) return put_dock(line + 5);
@@ -839,6 +848,7 @@ int main(int argc, char **argv) {
         if (refused) fprintf(stderr, "the display may go to sleep: %#x\n", refused);
     });
     menus = dispatch_queue_create("uvm.menus", DISPATCH_QUEUE_SERIAL);
+    @autoreleasepool { offer_menu_bar(argv[0]); }
     become_dock();
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
         char *line = NULL;
@@ -847,6 +857,7 @@ int main(int argc, char **argv) {
         exit(0);
     });
     NSString *last = @"";
+    bool told_bar = getenv("UVM_OLD_HOST") != NULL;
     pid_t front = 0;
     int turns = 0;
     fputs("it watches the guest's windows\n", stderr);
@@ -860,6 +871,7 @@ int main(int argc, char **argv) {
             hide_pointer();
             tell_pointer();
             NSString *now = listing();
+            if (bar_shows && !told_bar) tell(@"bar shows\n"), told_bar = true;
             if (!(++turns % 32) && program && !front && kill(program, 0) && errno == ESRCH) {
                 program = 0;
                 tell(@"icon - -\n");

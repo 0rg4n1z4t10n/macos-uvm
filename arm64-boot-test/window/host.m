@@ -78,6 +78,7 @@ static NSMutableArray<NSMenuItem *> *local_entries; /* entries that act on the M
 static void present(GuestView *v), wear_icon(void), arrange(void), tell_dock(void), give_layers(GuestView *v, bool filled);
 
 void (*windows_resize)(int, int);
+static bool guest_draws_bar; /* the guest's own menu bar is on its screen */
 static bool whole_on; /* the guest's whole screen shows, as window/whole.h has it */
 static NSWindow *whole;
 static NSMenu *guest_menu;
@@ -85,7 +86,8 @@ static NSMenuItem *vm_item; /* our own menu beside those of the guest's app */
 static void set_whole(bool on);
 static NSMenuItem *switch_entry(void), *menu_named(NSString *title);
 static NSImage *whole_icon(void);
-static NSMenu *menu_of_whole(void);
+static NSMenu *menu_of_whole(void), *menu_now(void);
+static void take_bar(NSString *line);
 static void show_switch(void);
 
 @implementation GuestMenus
@@ -169,7 +171,7 @@ static void take_menus(NSString *line) {
         guest_menu.autoenablesItems = NO;
         vm_item = menu_named(@"VM");
         fill_vm_item();
-        NSApp.mainMenu = guest_menu;
+        NSApp.mainMenu = menu_now();
     }
     fill_menu(guest_menu, d[@"bar"], @"");
     if (vm_item.menu != guest_menu) [guest_menu addItem:vm_item];
@@ -756,10 +758,11 @@ static void take_icon(NSString *line) {
             if (now != turn) return;
             icon = nil, app_name = nil, own_entries = nil, no_app = true;
             wear_icon();
-            NSApp.mainMenu = menu_of_whole();
+            NSApp.mainMenu = menu_now();
         });
-    if (no_app && guest_menu) NSApp.mainMenu = guest_menu;
+    bool back = no_app && guest_menu;
     no_app = false;
+    if (back) NSApp.mainMenu = menu_now();
     NSString *name = part[1].stringByRemovingPercentEncoding;
     NSImage *i = [[NSImage alloc] initWithData:[[NSData alloc] initWithBase64EncodedString:part[2] options:0] ?: [NSData data]];
     printf("the program is %s, %s\n", name.UTF8String, i ? "its icon came too" : "without an icon");
@@ -812,7 +815,7 @@ static void *talk(void *arg) {
                         NSString *line = [text substringToIndex:end.location];
                         if ([line hasPrefix:@"icon "]) dispatch_async(dispatch_get_main_queue(), ^{ take_icon(line); });
                         else if ([line hasPrefix:@"clip "]) dispatch_async(dispatch_get_main_queue(), ^{ clip_from_guest(line); });
-                        else if ([line hasPrefix:@"bar "]) dispatch_async(dispatch_get_main_queue(), ^{ guest_bar = [line substringFromIndex:4].doubleValue; note(line); });
+                        else if ([line hasPrefix:@"bar "]) dispatch_async(dispatch_get_main_queue(), ^{ take_bar([line substringFromIndex:4]); });
                         else if ([line hasPrefix:@"full "]) dispatch_async(dispatch_get_main_queue(), ^{ turn_full(@([line substringFromIndex:5].intValue)); });
                         else if ([line hasPrefix:@"mask "]) dispatch_async(dispatch_get_main_queue(), ^{ take_mask(line); });
                         else if ([line hasPrefix:@"pointer "]) dispatch_async(dispatch_get_main_queue(), ^{ take_pointer(line); });

@@ -4,8 +4,8 @@
  * shows changes, so it can be switched at any time. */
 static CGSize fitted; /* the size that the guest's screen was last asked to have, 0 for the one it started with */
 
-/* The guest keeps the top of its screen free for a menu bar that nobody draws there (docs/apple-silicon/decisions.md). The Mac's menu bar has the menus, and the strip isn't shown. */
-static double empty_strip(void) { return fmax(guest_bar, 0); }
+/* The top of the guest's screen is free for its menu bar. As long as nobody draws one there, the strip isn't shown and the Mac's menu bar has the menus. */
+static double empty_strip(void) { return guest_draws_bar ? 0 : fmax(guest_bar, 0); }
 
 /* The guest's screen takes the size of the whole view, and its first size again when the windows are back. */
 static void fit_screen(void) {
@@ -67,6 +67,9 @@ static NSMenu *menu_of_whole(void) {
     [m addItem:window];
     return m;
 }
+
+/* The front program's menus, unless the guest shows them itself or there's no program. */
+static NSMenu *menu_now(void) { return no_app || !guest_menu || (whole_on && guest_draws_bar) ? menu_of_whole() : guest_menu; }
 
 @interface WholeView : GuestView
 @end
@@ -170,14 +173,14 @@ static void set_whole(bool on) {
     tell_dock();
     if (on) {
         for (NSWindow *w in windows.allValues) if (!w.isMiniaturized) [w orderOut:nil];
-        NSApp.mainMenu = no_app || !guest_menu ? menu_of_whole() : guest_menu;
+        NSApp.mainMenu = menu_now();
         [(WholeView *)whole.contentView show];
         [whole makeKeyAndOrderFront:nil];
         fit_screen();
         return;
     }
     fit_screen();
-    if (guest_menu) NSApp.mainMenu = no_app ? menu_of_whole() : guest_menu;
+    if (guest_menu) NSApp.mainMenu = menu_now();
     if (whole.styleMask & NSWindowStyleMaskFullScreen) [whole toggleFullScreen:nil];
     else [whole orderOut:nil];
     for (NSNumber *id in order.reverseObjectEnumerator) {
@@ -193,4 +196,15 @@ static void set_whole(bool on) {
         else if (!v.asleep) present(v);
     }
     arrange();
+}
+
+/* The height of the strip, and later that the guest's own menu bar is there. */
+static void take_bar(NSString *line) {
+    note([@"bar " stringByAppendingString:line]);
+    if (![line isEqual:@"shows"]) guest_bar = line.doubleValue;
+    else guest_draws_bar = true;
+    if (!whole_on) return;
+    NSApp.mainMenu = menu_now();
+    fit_screen();
+    [(WholeView *)whole.contentView show];
 }

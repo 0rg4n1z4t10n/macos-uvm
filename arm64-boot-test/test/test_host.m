@@ -230,6 +230,9 @@ static void play(void) {
     tell([NSString stringWithFormat:@"windows 2 %.0f %.0f\n3 50 0 200 150 300 200 new\n1 50 0 100 100 400 300 back\n", p.width, p.height]);
     usleep(500000);
     on_main(^{ CHECK(!titled(@"new").visible, "a window that opens then stays inside"); });
+    tell(@"bar 30\nbar shows\n");
+    usleep(300000);
+    on_main(^{ CHECK([NSApp.mainMenu itemWithTitle:@"Window"] != nil && NSApp.mainMenu.numberOfItems == 2, "with a menu bar of the guest's own, the Mac's has only ours"); });
     on_main(^{ switch_view(); });
     usleep(700000);
     said = take();

@@ -35,7 +35,7 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 
 - **Test Drawing** starts the VM once and draws in several ways, before and after the window server's first 35 seconds. Its report is short enough to paste. **Save Whole Report** writes every line to a file.
 - **Open in the VM** opens one app. The VM's graphics card runs in a process of its own, Apple's, in its newest mode, because blurred parts of windows need that.
-  While the app is in front, its menus are in the Mac's menu bar, and its Dock icon lists its windows.
+  While the app is in front, its menus are in the Mac's menu bar, and its Dock icon lists its windows. In the whole screen the VM has a menu bar of its own.
 - **Remote Session…** lets one SSH key into the test VM from outside. **Remote Session for the Night…** does the same for twelve hours. See below.
 - **Time Starts** is the long report with the times of many starts.
 

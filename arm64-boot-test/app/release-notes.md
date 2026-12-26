@@ -3,10 +3,11 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.24:** the whole screen has the virtual machine's own menu bar, with the Apple menu and the menus of the app in front. The Mac's menu bar then has only "VM" and "Window".
 - **New since 0.0.23:** Safari shows pages. Menus, popovers and dialogs have their own shape, a menu closes when another app or Space comes to the front, and dialogs no longer lie over other apps.
   Copy and paste between the Mac and the virtual machine: the Mac's clipboard is read only when something is pasted in one of the virtual machine's windows, never what a password manager marks
   as secret, never in a remote session, and "Share Clipboard" in the VM menu switches it off. The green button gives a window a full screen. App windows go up to the Mac's menu bar. The whole
-  screen has the VM's own name, Dock menu and macOS's blank icon, no empty strip, and the front app's menus in the Mac's menu bar. Calculator's symbols come from this Mac. A session for the
+  screen has the VM's own name, Dock menu and macOS's blank icon, and no empty strip. Calculator's symbols come from this Mac. A session for the
   night also copies what this Mac's own system has and recovery lacks, such as the parts for iOS apps and the App Store, up to about 8 GB in the same folder, if 25 GB are free.
 - **New since 0.0.22:** an item in the Mac's menu bar switches between the app windows and the whole screen, in place of the shortcut, and the whole screen has a Dock icon of its own. Calculator
   and Safari open. A session for the night puts this Mac's folders of the frameworks that recovery lacks on one more disk, up to a few GB in the same folder.
