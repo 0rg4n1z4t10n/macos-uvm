@@ -1,0 +1,3 @@
+/usr/bin/x86_64-linux-gnu-ld.bfd: FoundationEssentials.o: in function `$s20FoundationEssentials19createTemporaryFile33_FC9EC52B075D2ACCFF86F1C9F84293BELL2at6inPath6prefix7optionss5Int32V_SStSS_AA0Q5OrURLOSSAA4DataV14WritingOptionsVtKF':
+FoundationEssentials.o:(.text+0x10a9db): warning: the use of `mktemp' is dangerous, better use `mkstemp' or `mkdtemp'
+all 109 lines alike

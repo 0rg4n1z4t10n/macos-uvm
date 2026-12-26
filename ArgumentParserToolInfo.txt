@@ -1,0 +1,1 @@
+warning: Could not read SDKSettings.json for SDK at: /tmp/swift-macos/sdk

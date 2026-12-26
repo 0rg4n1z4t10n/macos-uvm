@@ -1,0 +1,50 @@
+warning: Could not read SDKSettings.json for SDK at: /tmp/swift-macos/sdk
+flat/uvm/RecoveryBuilder.swift:194:29: warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+192 |         try? FileManager.default.removeItem(at: src)
+193 |         try FileManager.default.createDirectory(at: src.appendingPathComponent("work"), withIntermediateDirectories: true)
+194 |         FileManager.default.createFile(atPath: src.appendingPathComponent("uvm-session").path, contents: nil)
+    |                             `- warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+195 |         if let descriptor = manifest.layer.descriptor {
+196 |             FileManager.default.createFile(atPath: src.appendingPathComponent("uvm-layer.json").path, contents: descriptor)
+
+flat/uvm/RecoveryBuilder.swift:196:33: warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+194 |         FileManager.default.createFile(atPath: src.appendingPathComponent("uvm-session").path, contents: nil)
+195 |         if let descriptor = manifest.layer.descriptor {
+196 |             FileManager.default.createFile(atPath: src.appendingPathComponent("uvm-layer.json").path, contents: descriptor)
+    |                                 `- warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+197 |         }
+198 |         defer { try? FileManager.default.removeItem(at: src) }
+
+flat/uvm/RunCommand.swift:187:25: warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+185 |     let exe = Executable.url
+186 |     let logURL = store.paths.tmp.appendingPathComponent("\(name).start.log")
+187 |     FileManager.default.createFile(atPath: logURL.path, contents: nil)
+    |                         `- warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+188 |     let logHandle = try FileHandle(forWritingTo: logURL)
+189 |     let p = Process()
+
+flat/uvm/RunCommand.swift:411:29: warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+409 |             }
+410 |         }
+411 |         FileManager.default.createFile(atPath: instance.bundle.url.appendingPathComponent(VMSessionFiles.ready).path, contents: nil)
+    |                             `- warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+412 | 
+413 |         // Stop on SIGINT/SIGTERM (a second signal forces it off).
+
+flat/uvm/RunCommand.swift:440:41: warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+438 |             if detached {
+439 |                 if !FileManager.default.fileExists(atPath: instance.outputURL.path) {
+440 |                     FileManager.default.createFile(atPath: instance.outputURL.path, contents: nil)
+    |                                         `- warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+441 |                 }
+442 |                 let out = try FileHandle(forWritingTo: instance.outputURL)
+
+flat/uvm/RunCommand.swift:329:13: warning: variable 'lock' was written to, but never read
+327 |         let detached = ProcessInfo.processInfo.environment["UVM_DETACHED"] != nil
+328 |         if detached { _ = setsid() }
+329 |         var lock: InstanceLock? = try InstanceLock(url: instance.lockURL)
+    |             `- warning: variable 'lock' was written to, but never read
+330 |         var cleanedUp = false
+331 |         func cleanup() {
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>

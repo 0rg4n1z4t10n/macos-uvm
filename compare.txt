@@ -1,0 +1,67 @@
+all 109 lines alike
+how it ended: 15 true
+waits in vain: true
+threads done: true
+sum: 1275
+woken: true
+signal: true
+web GET /echo?q=%C3%BC: 200 hi /echo GET /echo?q=%C3%BC 0 secret a/b, c
+web GET /gone: 404 - /gone no such thing
+web GET /big: 200 - /big 5000000 bytes
+web HEAD /head: 200 hi /head 
+web GET /moved: 200 hi /echo GET /echo?moved 0 None a/b, c
+web GET /refused: 302 - /refused 
+web GET /slow: -1001
+web PUT: 200 hi /echo PUT /echo 3000000 secret a/b, c
+web POST: 200 hi /echo POST /echo 4 secret a/b, c
+web, nobody there: -1004
+web, called off: true
+web done: true
+watched /big: ["sent on by 307 to /echo, secret secret", "sent on by 302 to /no, secret secret", "answer 200", "ended 0"] 5000000
+watched /stop: ["answer 200", "ended 0"] 5000000
+watched /moved: ["sent on by 307 to /echo, secret secret", "answer 200", "ended 0"] 29
+user's folder: true
+program's place: true
+arguments: 3
+macOS: 7
+processors: true
+settings: true
+plist: {d: AQL/, f: 0.0 0 0 false, i: -5.0 -5 18446744073709551611 true, l: [x, 16.0 16 16 true], r: 2.5 2 2 true, s: a & b, t: 1.0 1 1 true}
+plist's date: 1704164645.0
+write plist: <?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>d</key>
+	<data>
+	AQL/
+	</data>
+	<key>f</key>
+	<false/>
+	<key>i</key>
+	<integer>-5</integer>
+	<key>l</key>
+	<array>
+		<string>x</string>
+		<integer>16</integer>
+	</array>
+	<key>r</key>
+	<real>2.5</real>
+	<key>s</key>
+	<string>a &amp; b</string>
+	<key>t</key>
+	<true/>
+	<key>w</key>
+	<date>2024-01-02T03:04:05Z</date>
+</dict>
+</plist>
+
+plist, binary and back: {a: 1.0 1 1 true, b: x, c: CQ==, d: [1.0 1 1 true, 1.5 1 1 true]}
+bad plist: fails
+The operation could not be completed. The file doesn’t exist.
+The operation could not be completed. A file with the same name already exists.
+The operation could not be completed. The file doesn’t exist.
+The operation could not be completed. The file doesn’t exist.
+The operation could not be completed. The file doesn’t exist.
+The operation could not be completed. A file with the same name already exists.
+The operation could not be completed. The file doesn’t exist.

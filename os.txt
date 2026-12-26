@@ -1,0 +1,4 @@
+warning: Could not read SDKSettings.json for SDK at: /tmp/swift-macos/sdk
+<unknown>:0: warning: global variable 'osLogStringSectionName' is missing from the 'os' module; defaulting to '__TEXT,__oslogstring,cstring_literals' [#OSLog]
+
+[#OSLog]: <https://docs.swift.org/compiler/documentation/diagnostics/oslog>

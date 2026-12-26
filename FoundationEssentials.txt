@@ -1,0 +1,52 @@
+warning: Could not read SDKSettings.json for SDK at: /tmp/swift-macos/sdk
+warning: save unknown driver flag -disable-availability-checking as additional swift-frontend flag
+flat/FoundationEssentials/AttributedString_AttributedStringCodable.swift:108:18: warning: stored property 'attributesTable' of 'Sendable'-conforming struct 'AttributeScopeCodableConfiguration' contains non-Sendable type 'any AttributedStringKey.Type'
+106 | @available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
+107 | public struct AttributeScopeCodableConfiguration : Sendable {
+108 |     internal let attributesTable : [String : any AttributedStringKey.Type]
+    |                  `- warning: stored property 'attributesTable' of 'Sendable'-conforming struct 'AttributeScopeCodableConfiguration' contains non-Sendable type 'any AttributedStringKey.Type'
+109 |     
+110 |     internal init(
+
+flat/FoundationEssentials/JSON_JSONDecoder.swift:983:67: warning: capture of 'type' with non-Sendable type 'T.Type' in a '@Sendable' closure; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+ 981 |             }
+ 982 | 
+ 983 |             return try Self._slowpath_unwrapFixedWidthInteger(as: type, json5: json5, numberBuffer: numberBuffer, fullSource: fullSource, digitBeginning: digitBeginning, for: codingPathNode, additionalKey)
+     |                                                                   `- warning: capture of 'type' with non-Sendable type 'T.Type' in a '@Sendable' closure; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+ 984 |         }
+ 985 |     }
+
+flat/FoundationEssentials/PropertyList_XMLPlistScanner.swift:735:118: warning: capture of 'type' with non-Sendable type 'T.Type' in a '@Sendable' closure; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+ 733 |                     res = T(_stringshims_strtod_l(ptr, &parseEndPtr, nil))
+ 734 |                 } else {
+ 735 |                     preconditionFailure("Only Float and Double are currently supported by PropertyListDecoder, not \(type))")
+     |                                                                                                                      `- warning: capture of 'type' with non-Sendable type 'T.Type' in a '@Sendable' closure; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+ 736 |                 }
+ 737 |                 guard ptr.advanced(by: count) == parseEndPtr! else {
+
+flat/FoundationEssentials/PropertyList_XMLPlistScanner.swift:735:118: warning: capture of 'type' with non-Sendable type 'T.Type' in an isolated closure; this is an error in the Swift 6 language mode
+ 733 |                     res = T(_stringshims_strtod_l(ptr, &parseEndPtr, nil))
+ 734 |                 } else {
+ 735 |                     preconditionFailure("Only Float and Double are currently supported by PropertyListDecoder, not \(type))")
+     |                                                                                                                      `- warning: capture of 'type' with non-Sendable type 'T.Type' in an isolated closure; this is an error in the Swift 6 language mode
+ 736 |                 }
+ 737 |                 guard ptr.advanced(by: count) == parseEndPtr! else {
+
+flat/FoundationEssentials/PropertyList_XMLPlistScanner.swift:735:118: warning: implicit capture of 'type' requires that 'T.Type' conforms to 'Sendable'; this is an error in the Swift 6 language mode
+ 733 |                     res = T(_stringshims_strtod_l(ptr, &parseEndPtr, nil))
+ 734 |                 } else {
+ 735 |                     preconditionFailure("Only Float and Double are currently supported by PropertyListDecoder, not \(type))")
+     |                                                                                                                      `- warning: implicit capture of 'type' requires that 'T.Type' conforms to 'Sendable'; this is an error in the Swift 6 language mode
+ 736 |                 }
+ 737 |                 guard ptr.advanced(by: count) == parseEndPtr! else {
+
+flat/FoundationEssentials/FileManager_FileManager+Directories.swift:84:44: warning: will never be executed
+ 82 |         #endif
+ 83 |         let urls = Array(_SearchPathURLs(for: directory, in: domain, expandTilde: true))
+ 84 |         guard let url = lastElement ? urls.last : urls.first else {
+    |                         |                  `- warning: will never be executed
+    |                         `- note: condition always evaluates to false
+ 85 |             throw CocoaError(.fileReadUnknown)
+ 86 |         }
+
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>

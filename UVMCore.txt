@@ -1,0 +1,26 @@
+warning: Could not read SDKSettings.json for SDK at: /tmp/swift-macos/sdk
+flat/UVMCore/Backend.swift:176:33: warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+174 |         p.arguments = args
+175 |         if let log = options.logPath {
+176 |             FileManager.default.createFile(atPath: log, contents: nil)
+    |                                 `- warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+177 |             let h = try FileHandle(forWritingTo: URL(fileURLWithPath: log))
+178 |             h.seekToEndOfFile()
+
+flat/UVMCore/DirectBoot.swift:372:33: warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+370 |         var pending = Data()
+371 |         let log = FileHandle(forWritingAtPath: eventsLog.path) ?? {
+372 |             FileManager.default.createFile(atPath: eventsLog.path, contents: nil)
+    |                                 `- warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+373 |             return FileHandle(forWritingAtPath: eventsLog.path)
+374 |         }()
+
+flat/UVMCore/Store.swift:229:29: warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+227 | 
+228 |     public static func createSparseFile(at url: URL, size: UInt64) throws {
+229 |         FileManager.default.createFile(atPath: url.path, contents: nil)
+    |                             `- warning: result of call to 'createFile(atPath:contents:attributes:)' is unused [#NoUsage]
+230 |         let fd = open(url.path, O_RDWR)
+231 |         guard fd >= 0 else { throw UVMError("cannot create \(url.path)") }
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>

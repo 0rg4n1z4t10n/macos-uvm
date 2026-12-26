@@ -1,0 +1,42 @@
+219M	lib
+Darwin: exit 0, 0 errors, 1 s
+os: exit 0, 0 errors, 0 s
+InternalCollectionsUtilities: exit 0, 0 errors, 1 s
+_RopeModule: exit 0, 0 errors, 9 s
+OrderedCollections: exit 0, 0 errors, 3 s
+FoundationEssentials: exit 0, 0 errors, 54 s
+Foundation: exit 0, 0 errors, 3 s
+Compression: exit 0, 0 errors, 1 s
+Crypto: exit 0, 0 errors, 0 s
+Security: exit 0, 0 errors, 0 s
+Yams: exit 0, 0 errors, 5 s
+ArgumentParserToolInfo: exit 0, 0 errors, 1 s
+ArgumentParser: exit 0, 0 errors, 11 s
+UVMCore: exit 0, 0 errors, 27 s
+Ubuntu LLD 22.1.2
+uvm_agent: exit 0, 0 errors, 1 s
+link uvm-agent: exit 0
+-rwxr-xr-x 1 runner runner 10036664 Dec 26 05:30 bin/uvm-agent
+bin/uvm-agent: 567 types whole, 0 broken
+/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation /System/Library/Frameworks/Security.framework/Versions/A/Security /usr/lib/libSystem.B.dylib /usr/lib/libcompression.dylib /usr/lib/libobjc.A.dylib /usr/lib/swift/libswiftCore.dylib /usr/lib/swift/libswift_Concurrency.dylib /usr/lib/swift/libswift_StringProcessing.dylib 
+uvm_vmm: exit 0, 0 errors, 1 s
+link uvm-vmm: exit 0
+-rwxr-xr-x 1 runner runner 10047184 Dec 26 05:30 bin/uvm-vmm
+bin/uvm-vmm: 570 types whole, 0 broken
+/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation /System/Library/Frameworks/Security.framework/Versions/A/Security /usr/lib/libSystem.B.dylib /usr/lib/libcompression.dylib /usr/lib/libobjc.A.dylib /usr/lib/swift/libswiftCore.dylib /usr/lib/swift/libswift_Concurrency.dylib /usr/lib/swift/libswift_StringProcessing.dylib 
+UVMVirtualization: exit 0, 0 errors, 0 s
+uvm: exit 0, 0 errors, 18 s
+link uvm: exit 0
+-rwxr-xr-x 1 runner runner 12351928 Dec 26 05:31 bin/uvm
+bin/uvm: 737 types whole, 0 broken
+/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation /System/Library/Frameworks/Security.framework/Versions/A/Security /usr/lib/libSystem.B.dylib /usr/lib/libcompression.dylib /usr/lib/libobjc.A.dylib /usr/lib/swift/libswiftCore.dylib /usr/lib/swift/libswift_Concurrency.dylib /usr/lib/swift/libswift_StringProcessing.dylib 
+checks: exit 0, 0 errors, 3 s
+link swift-check: exit 0
+-rwxr-xr-x 1 runner runner 10113752 Dec 26 05:31 bin/swift-check
+bin/swift-check: 569 types whole, 0 broken
+/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation /System/Library/Frameworks/Security.framework/Versions/A/Security /usr/lib/libSystem.B.dylib /usr/lib/libcompression.dylib /usr/lib/libobjc.A.dylib /usr/lib/swift/libswiftCore.dylib /usr/lib/swift/libswift_Concurrency.dylib /usr/lib/swift/libswift_StringProcessing.dylib 
+steps: exit 0, 0 errors, 1 s
+link swift-steps: exit 0
+-rwxr-xr-x 1 runner runner 10032856 Dec 26 05:31 bin/swift-steps
+bin/swift-steps: 567 types whole, 0 broken
+/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation /System/Library/Frameworks/Security.framework/Versions/A/Security /usr/lib/libSystem.B.dylib /usr/lib/libcompression.dylib /usr/lib/libobjc.A.dylib /usr/lib/swift/libswiftCore.dylib /usr/lib/swift/libswift_Concurrency.dylib /usr/lib/swift/libswift_StringProcessing.dylib 
