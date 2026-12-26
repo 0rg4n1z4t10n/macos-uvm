@@ -22,6 +22,7 @@ static NSArray<NSNumber *> *order; /* the guest's normal windows, front to back 
 static NSArray<NSDictionary *> *away; /* those in its Dock: t is the title, n the number */
 static NSArray<NSDictionary *> *own_entries; /* the program's own part of its Dock menu, as window/dock.h has it */
 static NSCursor *pointer; /* the guest's, once it has told of one */
+static bool pointer_told; /* by its own program. The card then has nothing to say about it: it only hears that the pointer is hidden */
 
 /* What happened to the windows, for windows_shown. Only on the main thread. */
 static NSMutableArray<NSString *> *events;
@@ -648,8 +649,7 @@ static void take_pointer(NSString *line) {
     NSImage *i = [[NSImage alloc] initWithData:[[NSData alloc] initWithBase64EncodedString:part[5] options:0] ?: [NSData data]];
     if (!i) return;
     i.size = NSMakeSize(part[1].doubleValue, part[2].doubleValue);
-    static bool any;
-    if (!any) any = true, printf("the Mac's pointer takes the guest's look: %s x %s, hot spot %s %s\n", part[1].UTF8String, part[2].UTF8String, part[3].UTF8String, part[4].UTF8String);
+    if (!pointer_told) pointer_told = true, printf("the Mac's pointer takes the guest's look: %s x %s, hot spot %s %s\n", part[1].UTF8String, part[2].UTF8String, part[3].UTF8String, part[4].UTF8String);
     use_pointer(i, NSMakePoint(part[3].doubleValue, part[4].doubleValue));
 }
 
@@ -729,7 +729,7 @@ void windows_pointer(void *image, int hot_x, int hot_y) {
         double dots = NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1;
         NSImage *n = i ? [[NSImage alloc] initWithCGImage:i size:NSMakeSize(CGImageGetWidth(i) / dots, CGImageGetHeight(i) / dots)] : [[NSImage alloc] initWithSize:NSMakeSize(1, 1)];
         CGImageRelease(i);
-        use_pointer(n, i ? NSMakePoint(hot_x / dots, hot_y / dots) : NSMakePoint(0, 0));
+        if (!pointer_told) use_pointer(n, i ? NSMakePoint(hot_x / dots, hot_y / dots) : NSMakePoint(0, 0));
     });
 }
 
