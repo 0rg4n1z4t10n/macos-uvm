@@ -24,6 +24,7 @@ The owner's answer to that size came the same day: no "stock bloated images", an
 | 0.0.7 | 25 Dec 18:39 | Commands like docker's, published ports, `start` and `restart`, Apache-2.0 | The same |
 | 0.0.8 | 25 Dec 19:55 | `from: host`, disks without `hdiutil` | The same |
 | 0.0.9 | 26 Dec 02:35 | Runner images, a network without root, a writable layer for each VM | The same, and one real job through `uvm-runner`. A first run stopped at a check that looked for an old error text |
+| 0.0.10 | 26 Dec 03:58 | The runner examples build from the PKG alone, a runner image with Node | The round trip on macOS 15; it also passed on macOS 26 |
 
 Fourteen hours lie between 0.0.5 and 0.0.6. The package was ready at noon; it waited for the owner's yes, and at 14:58 the owner said that releases need no asking.
 

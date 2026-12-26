@@ -128,3 +128,5 @@ Times are UTC. How the marks in the last column are meant is in [README.md](READ
 | 25 Dec 23:37 to 00:11 | The runner image passes every check on a Mac: built, pushed, pulled, network without root | built in 232 s; first command 3.4 to 4.2 s with that network, 3.3 to 3.7 without | run 51865289730; figures from docs/releases/0.0.9.md |
 | 00:51 | **A real job through the package's own `uvm-runner`**, image from the registry | 28 s from the VM's start to its end | runs 51871415498, log |
 | 02:35 | Release 0.0.9: runner images, a network without root, a writable layer for each VM | | release v0.0.9, run 51881436648 |
+| 03:45 | uvm built on Linux, with our own Foundation, starts on a Mac; its check crashes on reading a property list | | run 51890084450, `docs/pkg-on-linux.md` |
+| 03:58 | Release 0.0.10: the runner examples build from the PKG alone, a runner image with Node | | release v0.0.10, run 51890084450 |
