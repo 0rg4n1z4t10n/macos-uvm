@@ -1,5 +1,5 @@
 diff --git a/Sources/UVMCore/Manifest.swift b/Sources/UVMCore/Manifest.swift
-index 96c55a93..24c03c07 100644
+index e7e59621..3669c027 100644
 --- a/Sources/UVMCore/Manifest.swift
 +++ b/Sources/UVMCore/Manifest.swift
 @@ -184,9 +184,6 @@ public struct BuildManifest: Equatable, Sendable {
@@ -12,7 +12,7 @@ index 96c55a93..24c03c07 100644
          if let unknown = root.keys.first(where: { !known.contains($0) }) {
              throw UVMError.usage("unknown manifest key '\(unknown)'")
          }
-@@ -278,7 +275,10 @@ public struct BuildManifest: Equatable, Sendable {
+@@ -279,7 +276,10 @@ public struct BuildManifest: Equatable, Sendable {
              try DirectBoot.validateBootArguments(manifest.bootArguments)
          }
          if let services = root["services"] {
@@ -134,13 +134,13 @@ index 3e5bb152..e45e2e2c 100644
  	reap();
  	if (limit_at && fork() == 0) {
 diff --git a/vmm/hostbase/base-spec.sh b/vmm/hostbase/base-spec.sh
-index 283fa9f3..9451cffc 100755
+index da8b1407..c8019c09 100755
 --- a/vmm/hostbase/base-spec.sh
 +++ b/vmm/hostbase/base-spec.sh
-@@ -149,13 +149,18 @@ jobs() {
-   fi
+@@ -152,13 +152,18 @@ jobs() {
+   [ -f "$nothing" ] || { nothing=$work/true; printf '#!/bin/sh\nexit 0\n' > "$nothing"; touch -r "$root/sbin/launchd" "$nothing"; }
    (cd "$root/" && find System/Library/Filesystems/apfs.fs usr/libexec -name apfs_boot_util 2> /dev/null || true; ls usr/libexec/cc_fips_test usr/sbin/BootCacheControl 2> /dev/null || true) |
-     while read -r f; do line file "$root/usr/bin/true" "/$f" 755; done
+     while read -r f; do line file "$nothing" "/$f" 755; done
 +  # What programs take for recovery's system: launchd then skips the checks and mounts of a Mac's start. The link leads nowhere until it takes over.
 +  [ -e "$root/System/Library/BaseSystem" ] || [ "$what" = recovery ] || line link /System/Library/BaseSystem /private/var/run/uvm-as-recovery
    line file "$here/../recovery/datavolume.sh" /usr/libexec/rc.temporaryDataVolume.sh 755
@@ -157,10 +157,10 @@ index 283fa9f3..9451cffc 100755
  links() { [ "$what" = recovery ] || [ ! -f "$root/usr/share/firmlinks" ] || grep '^/usr/\|^/System/' "$root/usr/share/firmlinks"; }
  while IFS=$'\t' read -r from to; do line skip "$root$from"; done < <(links)
 diff --git a/vmm/hostbase/test_base_spec.py b/vmm/hostbase/test_base_spec.py
-index 683eb81b..02555456 100644
+index 5c5edb98..2c791761 100644
 --- a/vmm/hostbase/test_base_spec.py
 +++ b/vmm/hostbase/test_base_spec.py
-@@ -133,6 +133,7 @@ def check(hostfs, work, daemons, what):
+@@ -135,6 +135,7 @@ def check(hostfs, work, daemons, what, true=True):
      wanted = {"%s/LaunchDaemons/%s.plist" % (lib, label): plistlib.load(open("%s/%s.plist" % (RECOVERY, label), "rb")) for label in OURS}
      kept = {k: v for k, v in daemons.items() if not isinstance(v, dict)}
      assert cache["LaunchDaemons"] == dict(kept, **wanted), cache["LaunchDaemons"]
@@ -168,9 +168,9 @@ index 683eb81b..02555456 100644
      users = got.get(lib + "/Templates/Data/private/etc/master.passwd")
      assert users == (None if what == "recovery" else (stat.S_IFREG | 0o600, b"root:*:0:0::0:0:System Administrator:/var/root:/bin/sh\n_trustd:*:282:282::0:0:trustd:/var/empty:/usr/bin/false\n")), users
      folders = got["/usr/local/uvm/folders"][1].split(b"\0")
-@@ -142,6 +143,7 @@ def check(hostfs, work, daemons, what):
+@@ -144,6 +145,7 @@ def check(hostfs, work, daemons, what, true=True):
      for f in (lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", "/usr/libexec/cc_fips_test"):
-         assert got[f] == (stat.S_IFREG | 0o755, b"true"), f
+         assert got[f] == (stat.S_IFREG | 0o755, b"true" if true else b"#!/bin/sh\nexit 0\n"), f
      assert got["/usr/libexec/rc.temporaryDataVolume.sh"][1] == open(RECOVERY + "/datavolume.sh", "rb").read()
 +    assert got["/usr/libexec/rc.temporaryDataVolume"] == got["/usr/libexec/rc.temporaryDataVolume.sh"]
      assert got["/sbin/launchd.apple"][1] == b"apple's launchd" and got["/sbin/launchd"][1] == b"ours"

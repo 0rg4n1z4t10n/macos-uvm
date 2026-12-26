@@ -1,0 +1,401 @@
+diff --git a/README.md b/README.md
+index 3ac021ca..7d59b7bc 100644
+--- a/README.md
++++ b/README.md
+@@ -137,7 +137,7 @@ uvm push ghcr.io/ORG/hello:1
+   given to each VM as its own clone, read-write, thrown away when the VM stops; such an
+   image gets no `/Volumes/uvmwork`.
+ - The base starts none of Apple's services, even after the switch to Apple's launchd
+-  (`kill -USR1 1`): only uvm's own jobs are in its list, and Apple's job files are kept
++  (`/usr/local/uvm/uvm-init launchd`): only uvm's own jobs are in its list, and Apple's job files are kept
+   aside in `System/Library/LaunchDaemons.uvm-disabled`. An image names the ones it needs:
+   `services: [runner]` names layers of Apple's services by recipe (`vmm/recovery/services`),
+   and `services: [all]` gives every job of recovery's list.
+diff --git a/docs/releases/services-from-host-draft.md b/docs/releases/services-from-host-draft.md
+index c024481b..a791b846 100644
+--- a/docs/releases/services-from-host-draft.md
++++ b/docs/releases/services-from-host-draft.md
+@@ -8,7 +8,7 @@ services: [code-signing]
+ ```
+ 
+ - Each Mac makes the layer with their job files from its own macOS. It isn't pushed.
+-- Apple's launchd can take over in a VM with a whole macOS's files, which stopped such a VM before. `kill -USR1 1` in the VM
++- Apple's launchd can take over in a VM with a whole macOS's files, which stopped such a VM before. `/usr/local/uvm/uvm-init launchd` in the VM
+   starts it, and the services with it.
+ - **Wait from outside the VM.** Only commands that start after launchd took over reach the services. Ask with a new
+   `uvm exec` each time, until `launchctl print system/com.apple.trustd` (or the service you need) succeeds. A shell from
+diff --git a/runner/recovery/guest/uvm-run.sh b/runner/recovery/guest/uvm-run.sh
+index 9cef1bc6..50607a86 100755
+--- a/runner/recovery/guest/uvm-run.sh
++++ b/runner/recovery/guest/uvm-run.sh
+@@ -23,7 +23,7 @@ if launchctl print system/com.github.uvm.runner-job > /dev/null 2>&1; then
+   launchctl kickstart system/com.github.uvm.runner-job
+ else
+   echo "uvm-run: process 1 becomes launchd"
+-  kill -USR1 1
++  /usr/local/uvm/uvm-init launchd 2> /dev/null || kill -USR1 1
+ fi
+ until [ -e $d/job.log ]; do
+   (( $(date +%s) - t0 > 120 )) && { echo "uvm-run: launchd didn't start the job in 120 s"; exit 1; }
+diff --git a/vmm/guest/README.md b/vmm/guest/README.md
+index b0dda540..ff408503 100644
+--- a/vmm/guest/README.md
++++ b/vmm/guest/README.md
+@@ -37,8 +37,8 @@ Tried in one VM with none of Apple's services, then again after the hand-over (l
+ | `mktemp`, but in /var/tmp: no per-user folders | `hdiutil`, `diskutil`: `diskarbitrationd` and others |
+ | | `dscl`: `opendirectoryd` |
+ 
+-`kill -USR1 1` makes process 1 Apple's launchd (`/sbin/launchd.apple`), with the jobs that the image
+-has. Open connections and running commands go on. Our agent goes on too, until launchd has
++`/usr/local/uvm/uvm-init launchd` makes process 1 Apple's launchd (`/sbin/launchd.apple`), with the jobs that the image
++has. Up to macOS 15 `kill -USR1 1` does the same; from macOS 26 on the kernel lets nobody signal process 1. Open connections and running commands go on. Our agent goes on too, until launchd has
+ started its job for a new one, which gets the listening socket from it (`agent --take-over SOCKET`), so no
+ connection is refused. A new one is needed because only programs it starts find launchd's services. `net` and `dns` go on when the
+ image has jobs for them (`JOB="agent net dns"`; each job waits for the old process to end,
+@@ -81,7 +81,7 @@ A layer is an extra disk (HFS+ or APFS). The `disks` service mounts it as `/Volu
+ 
+ - `path`: folders of the layer, put before the default PATH of the agent's commands. A command that brings its own PATH
+   keeps it.
+-- `services`: launchd job files of the layer, loaded when launchd runs (`kill -USR1 1`), also when it already does. Programs in them
++- `services`: launchd job files of the layer, loaded when launchd runs (`uvm-init launchd`), also when it already does. Programs in them
+   are named by their full path, `/Volumes/NAME/...`. launchd wants its files to be root's, so it gets a copy.
+ - `order`: 0 to 999, 100 if absent. Lower comes first in PATH and is loaded first; then the order of mounting decides.
+ 
+diff --git a/vmm/guest/init.c b/vmm/guest/init.c
+index e45e2e2c..11b72c86 100644
+--- a/vmm/guest/init.c
++++ b/vmm/guest/init.c
+@@ -16,7 +16,7 @@
+  *   uvm.line=DEVICE  the agent has no vsock and serves this device, or "disk" (agent_line.c)
+  *   uvm.launchd=1    hand process 1 over to Apple's launchd as soon as our services run
+  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
+- * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
++ * "uvm-init launchd" hands process 1 over to Apple's launchd (sbin/launchd.apple), as SIGUSR1 to process 1 does up to macOS 15.
+  *
+  * Times are nanoseconds of kernel uptime, so they don't depend on how fast the
+  * console is. They end up in /var/run/uvm-init.txt. */
+@@ -477,6 +477,17 @@ static void reap(void)
+ 				ended(&services[i], status);
+ }
+ 
++static void write_run(const char *path, const char *text)
++{
++	char at[96];
++	snprintf(at, sizeof at, "%s%s", data_at, path);
++	int fd = open(at, O_WRONLY | O_CREAT | O_TRUNC, 0644);
++	if (fd < 0)
++		return;
++	(void)!write(fd, text, strlen(text));
++	close(fd);
++}
++
+ static void on_signal(int sig)
+ {
+ 	if (sig == SIGUSR1)
+@@ -596,6 +607,7 @@ static void to_launchd(void)
+ 	/* With a whole macOS's files launchd would check and mount disks as at a Mac's start and stop the VM when that fails. A base made of them has
+ 	 * a link here that says "recovery's system" from now on (hostbase/base-spec.sh), so launchd starts as it does with recovery's. */
+ 	close(open(AS_RECOVERY, O_WRONLY | O_CREAT, 0644));
++	unlink(INIT_PID);
+ 	usleep(20000);
+ 	reap();
+ 	if (limit_at && fork() == 0) {
+@@ -761,13 +773,10 @@ int init_main(int argc, char **argv)
+ 		}
+ 		start_all();
+ 		if (!written) {
+-			char report[64];
+-			snprintf(report, sizeof report, "%s/private/var/run/uvm-init.txt", data_at);
+-			int f = open(report, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+-			if (f >= 0) {
+-				(void)!write(f, marks, marks_len);
+-				close(f);
+-			}
++			char pid[16];
++			snprintf(pid, sizeof pid, "%d", getpid());
++			write_run("/private/var/run/uvm-init.txt", marks);
++			write_run(INIT_PID, pid);
+ 			for (char *p = marks; *p; p++)
+ 				if (*p == '\n')
+ 					*p = ' ';
+diff --git a/vmm/guest/main.c b/vmm/guest/main.c
+index 1ad0ae17..c0ae3899 100644
+--- a/vmm/guest/main.c
++++ b/vmm/guest/main.c
+@@ -9,6 +9,30 @@
+ #include <string.h>
+ #include <unistd.h>
+ 
++static pid_t pid_in(const char *path)
++{
++	char text[16] = "";
++	int fd = open(path, O_RDONLY);
++	if (fd < 0)
++		return 0;
++	(void)!read(fd, text, sizeof text - 1);
++	close(fd);
++	return atoi(text);
++}
++
++/* From macOS 26 on nobody may signal process 1, so this asks our init, which is its child. */
++static int launchd_main(int argc, char **argv)
++{
++	(void)argc, (void)argv;
++	pid_t pid;
++	for (int tries = 0; !(pid = pid_in(INIT_PID)) && tries < 50; tries++)
++		usleep(100000);
++	if (pid && !kill(pid, SIGUSR1))
++		return 0;
++	fprintf(stderr, "uvm-init launchd: %s\n", pid ? strerror(errno) : "process 1 isn't uvm's");
++	return 1;
++}
++
+ static const struct {
+ 	const char *name;
+ 	int (*run)(int, char **);
+@@ -20,19 +44,15 @@ static const struct {
+ 	{"disks", disks_main},
+ 	{"writable", writable_main},
+ 	{"sha256", sha256_main},
++	{"launchd", launchd_main},
+ };
+ 
+ /* launchd's job for a service that still runs from before the hand-over: wait until that one ends. */
+ static void follow(const char *name)
+ {
+-	char path[64], text[16] = "";
++	char path[64];
+ 	snprintf(path, sizeof path, RUN_PID, name);
+-	int fd = open(path, O_RDONLY);
+-	if (fd < 0)
+-		return;
+-	(void)!read(fd, text, sizeof text - 1);
+-	close(fd);
+-	pid_t pid = atoi(text);
++	pid_t pid = pid_in(path);
+ 	while (pid > 1 && pid != getpid() && kill(pid, 0) == 0)
+ 		usleep(200000);
+ 	unlink(path);
+@@ -59,6 +79,6 @@ int main(int argc, char **argv)
+ 	for (size_t i = 0; argc > 1 && i < sizeof commands / sizeof *commands; i++)
+ 		if (!strcmp(argv[1], commands[i].name))
+ 			return commands[i].run(argc - 1, argv + 1);
+-	fputs("usage: uvm-init [follow] agent|net|dns|disks [OPTION]...\n       uvm-init writable FOLDER...\n       uvm-init sha256 FILE...\n", stderr);
++	fputs("usage: uvm-init [follow] agent|net|dns|disks [OPTION]...\n       uvm-init writable FOLDER...\n       uvm-init sha256 FILE...\n       uvm-init launchd\n", stderr);
+ 	return 64;
+ }
+diff --git a/vmm/guest/uvm.h b/vmm/guest/uvm.h
+index 0bc8d970..7e30a2fb 100644
+--- a/vmm/guest/uvm.h
++++ b/vmm/guest/uvm.h
+@@ -49,6 +49,7 @@ bool signature_wait(void);
+ #define SIGNED "/private/var/run/uvm-signed"
+ /* The process that ran a service before launchd did. */
+ #define RUN_PID "/private/var/run/uvm-%s.pid"
++#define INIT_PID "/private/var/run/uvm-init.pid"
+ 
+ /* uvm-init, as the child of pid1.c, ends with this for process 1 to become launchd. */
+ #define EXIT_FOR_LAUNCHD 77
+diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
+index 4e587e41..bd013ad2 100644
+--- a/vmm/hv/src/lib/firmware/kcboot.c
++++ b/vmm/hv/src/lib/firmware/kcboot.c
+@@ -499,8 +499,41 @@ kcboot_guest_called(void)
+ 	fprintf(stderr, "kcboot: the check of the library cache's signature is on\n");
+ }
+ 
+-/* The one call in the code from START to END that goes to TARGET. */
+-static uint8_t *call_to(uint64_t start, uint64_t end, uint64_t target);
++/* The first call in the code from START to END that goes to TARGET. */
++static uint8_t *first_call_to(uint64_t start, uint64_t end, uint64_t target);
++
++/* In macOS 26 the setter is written out in place, twice: movl $1, FIELD(page tables). FIELD is what the getter compares with 0. */
++static bool
++no_enforcement_in_place(const uint8_t *kc, size_t kc_size)
++{
++	static const uint8_t compares[] = {0x83, 0x7f}, one[] = {1, 0, 0, 0};
++	uint64_t start, end, get, get_end;
++	uint8_t field = 0, *places[2], *p;
++	int found = 0;
++
++	if (!symbol_range(kc, kc_size, "_vm_shared_region_lookup", &start, &end) || start < KERNEL_BASE || end - KERNEL_BASE > lowmem ||
++	    !symbol_range(kc, kc_size, "_pmap_get_vm_map_cs_enforced", &get, &get_end) || get < KERNEL_BASE || get_end - KERNEL_BASE > lowmem)
++		return false;
++	p = gpa(get - KERNEL_BASE);
++	for (uint64_t i = 0; i + 4 <= get_end - get && field == 0; i++)
++		if (memcmp(p + i, compares, sizeof(compares)) == 0 && p[i + 3] == 0)
++			field = p[i + 2];
++	if (field == 0)
++		return false;
++	p = gpa(start - KERNEL_BASE);
++	for (uint64_t i = 0; i + 8 <= end - start; i++) {
++		uint64_t at = i + ((p[i + 1] & 7) == 4 ? 3 : 2);
++
++		if (p[i] != 0xc7 || (p[i + 1] & 0xf8) != 0x40 || at + 5 > end - start || p[at] != field || memcmp(p + at + 1, one, sizeof(one)) != 0)
++			continue;
++		if (found == 2)
++			return false;
++		places[found++] = p + at + 1;
++	}
++	for (int i = 0; i < found; i++)
++		*places[i] = 0;
++	return found > 0;
++}
+ 
+ /*
+  * With a signature in two parts, programs run before the kernel has the hash of every page of the library cache. The kernel judges a fault in
+@@ -516,20 +549,32 @@ pages_before_their_hash(const uint8_t *kc, size_t kc_size)
+ 	static const char *const makers[] = {"_vm_shared_region_lookup", "_vm_shared_region_create"};
+ 	static const char *const setters[] = {"_pmap_set_vm_map_cs_enforced", "_vm_map_cs_enforcement_set"};
+ 	uint64_t start, end, set, set_end;
+-	uint8_t *call;
+ 
+ 	if (!weakens_unless("UVM_VMM_KILL_UNSIGNED"))
+ 		return false;
+ 	for (int i = 0; i < 4; i++) {
++		int changed = 0, left = 0;
++
+ 		if (!symbol_range(kc, kc_size, makers[i / 2], &start, &end) || !symbol_range(kc, kc_size, setters[i % 2], &set, &set_end) ||
+-		    start < KERNEL_BASE || end - KERNEL_BASE > lowmem || (call = call_to(start, end, set)) == NULL)
++		    start < KERNEL_BASE || end - KERNEL_BASE > lowmem)
+ 			continue;
+-		for (int back = sizeof(yes); back <= 16; back++)
+-			if (memcmp(call - back, yes, sizeof(yes)) == 0) {
++		for (uint8_t *call = first_call_to(start, end, set); call != NULL; call = first_call_to(start, end, set)) {
++			int back = sizeof(yes);
++
++			while (back <= 16 && memcmp(call - back, yes, sizeof(yes)) != 0)
++				back++;
++			if (back <= 16) {
+ 				call[1 - back] = 0;
+-				return true;
+-			}
++				changed++;
++			} else
++				left++;
++			start = KERNEL_BASE + (uint64_t)(call + 5 - (uint8_t *)gpa(0));
++		}
++		if (changed > 0 && left == 0)
++			return true;
+ 	}
++	if (no_enforcement_in_place(kc, kc_size))
++		return true;
+ 	fprintf(stderr, "kcboot: commands wait for the library cache's whole signature\n");
+ 	return false;
+ }
+@@ -542,20 +587,26 @@ commands_first(void)
+ }
+ 
+ static uint8_t *
+-call_to(uint64_t start, uint64_t end, uint64_t target)
++first_call_to(uint64_t start, uint64_t end, uint64_t target)
+ {
+-	uint8_t *place = NULL, *p = gpa(start - KERNEL_BASE);
++	uint8_t *p = gpa(start - KERNEL_BASE);
+ 	int32_t offset;
+-	int found = 0;
+ 
+ 	for (uint64_t i = 0; i + 5 <= end - start; i++) {
+ 		memcpy(&offset, p + i + 1, 4);
+-		if (p[i] == 0xe8 && start + i + 5 + (uint64_t)(int64_t)offset == target) {
+-			place = p + i;
+-			found++;
+-		}
++		if (p[i] == 0xe8 && start + i + 5 + (uint64_t)(int64_t)offset == target)
++			return p + i;
+ 	}
+-	return found == 1 ? place : NULL;
++	return NULL;
++}
++
++/* The same if there is only one. */
++static uint8_t *
++call_to(uint64_t start, uint64_t end, uint64_t target)
++{
++	uint8_t *call = first_call_to(start, end, target);
++
++	return call == NULL || first_call_to(KERNEL_BASE + (uint64_t)(call + 5 - (uint8_t *)gpa(0)), end, target) != NULL ? NULL : call;
+ }
+ 
+ /* The end of the code in the kernel's segment that holds INSIDE, if SIZE more bytes fit into its last page; START is its beginning. */
+diff --git a/vmm/hv/tests/test_kcboot.py b/vmm/hv/tests/test_kcboot.py
+index ce9de1bb..59ec1f61 100644
+--- a/vmm/hv/tests/test_kcboot.py
++++ b/vmm/hv/tests/test_kcboot.py
+@@ -34,6 +34,11 @@ def symbols(table):
+     return entries, names
+ 
+ 
++# cmpl $0, 0x70(%rdi); movl $1, 0x70(%r12), movl $1, 0x74(%rax) and movl $1, 0x70(%rbx).
++GETTER = bytes.fromhex("5548 89e5 837f7000 0f95c0 5dc3".replace(" ", ""))
++LOOKUP = b"\x90" * 9 + bytes.fromhex("41c744247001000000 c7407401000000 c7437001000000".replace(" ", ""))
++
++
+ def pmap_init(how):
+     """PMAP is at BASE + 0x201000, _memset at + 0x202000."""
+     if how == "memset":
+@@ -43,11 +48,14 @@ def pmap_init(how):
+     return b"\x90" * 7 + bytes.fromhex(how) + b"\xe8" + b"\x11" * 4 + b"\x90" * 20
+ 
+ 
+-def kernel(how, fileset):
++def kernel(how, fileset, lookup=None):
+     """Segments as Apple lays them out: __HIB below __TEXT, drivers behind the kernel."""
+     head = 0x1000
+     text = bytearray(b"\x90" * 0x3000)
+     text[0x1000:0x1000 + len(pmap_init(how))] = pmap_init(how)
++    text[0x1900:0x1900 + len(GETTER)] = GETTER
++    text[0x1A00:0x1A00 + len(lookup or LOOKUP)] = lookup or LOOKUP
++    text[0x1B00:0x1B02] = b"\x31\xc0"
+     driver = struct.pack("<I", 0xFEEDFACF) + os.urandom(0xFFC)
+     listing = b"""<dict><key>_PrelinkInfoDictionary</key><array><dict><key>_PrelinkBundlePath</key><string>a</string>
+ <key>CFBundleIdentifier</key><string>com.apple.test</string><key>_PrelinkExecutableSize</key><integer size="64" ID="1">0x1000</integer>
+@@ -58,7 +66,8 @@ def kernel(how, fileset):
+ <dict><key>CFBundleIdentifier</key><string>com.apple.last</string><key>AppleSecurityExtension</key><true/></dict></array></dict>""" % (BASE + 0x300000)
+     info = listing.ljust(0x1000, b"\0")
+     hib = b"\xfa\xfc" + bytes(0xFFE)
+-    table, names = symbols({"_pstart": BASE + 0x100000, "_pmap_init": BASE + 0x201000, "_after": BASE + 0x201800, "_memset": BASE + 0x202000, "_last": BASE + 0x202800})
++    table, names = symbols({"_pstart": BASE + 0x100000, "_pmap_init": BASE + 0x201000, "_after": BASE + 0x201800, "_pmap_get_vm_map_cs_enforced": BASE + 0x201900,
++                            "_vm_shared_region_lookup": BASE + 0x201A00, "_pmap_set_vm_map_cs_enforced": BASE + 0x201B00, "_end": BASE + 0x201C00, "_memset": BASE + 0x202000, "_last": BASE + 0x202800})
+     link = (table + names).ljust(0x1000, b"\0")
+     parts, commands, at = [], [], 0x4000 if fileset else 0
+     for name, va, data, vs in (("__TEXT", 0x200000, text, 0x3000), ("__DATA", 0x203000, os.urandom(0x1000), 0x5000), ("__HIB", 0x100000, hib, 0x1000),
+@@ -165,6 +174,38 @@ for fileset in (True, False):
+     assert [e.count(b"XppleSecurityExtension") for e in entries] == [0, 1, 0, 0] and b"".join(entries).count(b"AppleSecurityExtension") == 2, entries
+ print("%-28s %-10s good" % ("a security extension", "not loaded"))
+ 
++for more, field in (({}, 0), ({"UVM_VMM_KILL_UNSIGNED": "1"}, 1), ({"UVM_VMM_SECURE": "1"}, 1)):
++    os.environ.update({"UVM_VMM_CACHE_LATER": "1", **more})
++    code, text = load(write("kernel", kernel("memset", True)), "0", 6)
++    for name in ("UVM_VMM_CACHE_LATER", *more):
++        del os.environ[name]
++    assert "commands wait" not in text, text
++    with open(os.path.join(out, "memory"), "rb") as f:
++        f.seek(0x201A00)
++        now = f.read(len(LOOKUP))
++    assert [now[i] for i in (14, 21, 28)] == [field, 1, field], (more, now.hex())
++print("%-28s %-10s good" % ("the shared region's map", "in place"))
++
++
++def setter_called(*arguments):
++    code = b""
++    for a in arguments:
++        code += b"\x90" * 11 + b"\xbe" + struct.pack("<I", a)
++        code += b"\xe8" + struct.pack("<i", 0x100 - len(code) - 5)
++    return code
++
++
++for arguments, waits in (((1,), False), ((1, 1), False), ((1, 0), True)):
++    os.environ["UVM_VMM_CACHE_LATER"] = "1"
++    code, text = load(write("kernel", kernel("memset", True, setter_called(*arguments))), "0", 6)
++    del os.environ["UVM_VMM_CACHE_LATER"]
++    assert ("commands wait" in text) == waits, (arguments, text)
++    with open(os.path.join(out, "memory"), "rb") as f:
++        f.seek(0x201A00)
++        now = f.read(21 * len(arguments))
++    assert now == setter_called(*(0 for _ in arguments)), (arguments, now.hex())
++    print("%-28s %-10s good" % ("the shared region's map", "%d call%s" % (len(arguments), "s"[len(arguments) < 2:])))
++
+ plain = kernel("memset", False)
+ archive = write("packed", packed(plain))
+ code, text = load(archive, "0", 0)

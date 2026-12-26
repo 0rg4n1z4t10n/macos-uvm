@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        patch: [services-from-host]
+        patch: [services-from-host, services-from-host macos-26]
     runs-on: ubuntu-latest
     container: swift:6.0-noble
     services:
@@ -37,12 +37,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {path: ours}
-      - run: echo "onto=$(sed -n 's/ ${{ matrix.patch }}.patch//p' ours/vmm/hostbase/uvm/onto)" >> "$GITHUB_OUTPUT"
+      - run: echo "onto=$(sed -n 's/ services-from-host.patch//p' ours/vmm/hostbase/uvm/onto)" >> "$GITHUB_OUTPUT"
         id: at
       - uses: actions/checkout@v4
         with:
           path: uvm
           ref: ${{ steps.at.outputs.onto }}
-      - run: cd uvm && git apply --index ../ours/vmm/hostbase/uvm/${{ matrix.patch }}.patch
+      - run: cd uvm && for p in ${{ matrix.patch }}; do git apply --index ../ours/vmm/hostbase/uvm/$p.patch || exit 1; done
       - run: cd uvm && swift build --build-tests
       - run: cd uvm && swift test --skip-build
