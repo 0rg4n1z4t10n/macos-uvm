@@ -14,3 +14,6 @@ G
 for t in live-t2 small-t2 rec-t2; do BOOT_ARGS="serial=3 -v delay_above_gb=1 nbuf=1024 lq_nslots=2" boot $t ${t%%-*} | grep ROW | cut -c1-90; ask $t '/usr/local/uvm/uvm-init launchd; echo asked: $?'
   for i in $(seq 40); do ask $t 'launchctl print system/com.github.uvm.agent > /dev/null 2>&1 && echo up' 5 | grep -q up && break; sleep 0.5; done; echo "$t: launchd answers at ask $i"
   ask $t "$(cat signing.sh)" 90; tr -d '\r' < "vm-$t/serial.log" | grep -a "BaseSystem\|not present\|panic\|exited" | cut -c1-200 | head -8; down $t; done
+# The first beacon's lists showed the start of its job's token in git's command line.
+o=vmm-logs/51794149465-beacon; cd "$W" && git fetch -q origin "$o" && git show FETCH_HEAD:beacon.txt | sed 's/x-access-token:[^ ]*/(token)/' > "$OUT/old.txt" && b=$(git hash-object -w "$OUT/old.txt") &&
+  c=$(git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit-tree -m "without the token's start" "$(printf '100644 blob %s\tbeacon.txt\n' "$b" | git mktree)") && git push -qf origin "$c:refs/heads/$o" && echo "old beacon tidied"
