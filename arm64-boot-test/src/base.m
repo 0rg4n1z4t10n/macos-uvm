@@ -65,7 +65,7 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
                                                                          options:NSPropertyListMutableContainers format:NULL error:nil];
     NSRegularExpression *keep = [NSRegularExpression regularExpressionWithPattern:kept_jobs options:0 error:nil];
     NSMutableString *facts = [NSMutableString string];
-    NSMutableSet *kept = [NSMutableSet set];
+    NSMutableArray *kept = [NSMutableArray array];
     for (NSString *section in all) {
         NSMutableDictionary *jobs = all[section];
         if (![jobs isKindOfClass:NSDictionary.class]) continue;
