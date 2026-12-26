@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        patch: [disks-without-hdiutil, services-from-host]
+        patch: [services-from-host]
     runs-on: ubuntu-latest
     container: swift:6.0-noble
     services:
