@@ -1,0 +1,43 @@
+PASS: Swift from Linux starts
+FAIL: Swift from Linux answers like Apple's Foundation
+/Users/runner/work/macos-uvm/macos-uvm/from-linux/swift/checks/run.sh: line 14:  8445 Terminated: 15          python3 "$here/server.py" "$work/port"
+/Users/runner/work/macos-uvm/macos-uvm/from-linux/swift/checks/run.sh: line 9: 11483 Illegal instruction: 4  "$1" "$work/files" "http://127.0.0.1:$(cat "$work/port")" > "$work/answers" 2> "$work/errors"
+28c28
+< write json: {"_":[1,[2]],"a\/b":"x\/y\"\\\n\u0001é😀 ","a9":false,"a10":true,"b":1,"B":2.5,"c":0.10000000000000001,"e":1e+21,"f":100,"id2-1":6,"id10":7,"src":-9223372036854775808,"src-dir":18446744073709551615,"srcDir":null,"x":4,"X":5,"x1":2,"x01":1,"x1a":3,"Z":-3}
+---
+> write json: {"_":[1,[2]],"a\/b":"x\/y\"\\\n\u0001é😀 ","a9":false,"a10":true,"b":1,"B":2.5,"c":0.1,"e":1e+21,"f":100,"id2-1":6,"id10":7,"src":-9223372036854775808,"src-dir":18446744073709551615,"srcDir":null,"x":4,"X":5,"x1":2,"x01":1,"x1a":3,"Z":-3}
+59,175d58
+< plist: {d: AQL/, f: 0.0 0 0 false, i: -5.0 -5 18446744073709551611 true, l: [x, 16.0 16 16 true], r: 2.5 2 2 true, s: a & b, t: 1.0 1 1 true}
+< plist's date: 1704164645.0
+< write plist: <?xml version="1.0" encoding="UTF-8"?>
+< <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+< <plist version="1.0">
+< <dict>
+< 	<key>d</key>
+< 	<data>
+< 	AQL/
+< 	</data>
+< 	<key>f</key>
+< 	<false/>
+< 	<key>i</key>
+< 	<integer>-5</integer>
+< 	<key>l</key>
+< 	<array>
+< 		<string>x</string>
+< 		<integer>16</integer>
+< 	</array>
+< 	<key>r</key>
+< 	<real>2.5</real>
+< 	<key>s</key>
+< 	<string>a &amp; b</string>
+< 	<key>t</key>
+< 	<true/>
+< 	<key>w</key>
+< 	<date>2024-01-02T03:04:05Z</date>
+< </dict>
+< </plist>
+< 
+< plist, binary and back: {a: 1.0 1 1 true, b: x, c: CQ==, d: [1.0 1 1 true, 1.5 1 1 true]}
+< bad plist: fails
+< ISO date: 2023-11-14T22:13:20Z
+PASS: uvm from Linux has the same help
