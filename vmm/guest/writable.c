@@ -111,7 +111,7 @@ static void deepest(const char *path, char *there, size_t size)
 	}
 }
 
-static int writable(const char *folder)
+int writable(const char *folder)
 {
 	char path[PATH_MAX], there[PATH_MAX];
 	struct statfs fs;

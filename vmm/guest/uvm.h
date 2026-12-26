@@ -35,6 +35,9 @@ extern int dns_listener;
 int disks_main(int argc, char **argv);
 int writable_main(int argc, char **argv);
 int sha256_main(int argc, char **argv);
+/* Returns an errno. */
+int writable(const char *folder);
+int share_main(int argc, char **argv);
 
 /* layers.c */
 int layer_found(const char *mounted);
