@@ -136,7 +136,7 @@ On the owner's Mac, 2026-12-26. "Session" means tried in the VM's side only.
 | S6 | Open an app that ends before it draws | The window with the spinner goes away with the app | Not tried | Written |
 | S7 | Close Terminal with the red button, Cmd+W and Cmd+Q | The last picture, and the spinner if it takes longer. Never black | 0.0.19: black for up to a second | Written |
 | S8 | An app whose window is really black, without a title bar | It shows black after 5 s | Not tried | Written |
-| V1 | Ctrl+Option+Cmd+F, or VM > Show Whole Screen, also from the Dock menu, with two app windows open | One window with the guest's whole screen, its menu bar and both windows. The app windows are gone from the Mac | Not tried | In 0.0.21 |
+| V1 | Show Whole Screen from the item in the Mac's menu bar, from VM and from the Dock menu, with two app windows open | One window with the guest's whole screen, its menu bar and both windows. The app windows are gone from the Mac | Not tried | In 0.0.21 |
 | V2 | The same again | Both app windows at their old places, in the same order | Not tried | In 0.0.21 |
 | V3 | In the whole view: green button, then back | macOS's full screen in a Space of its own, then the window again | Not tried | In 0.0.21 |
 | V4 | In the whole view: click a button, select text, drag a window, in a small and in a large window | Everything lands where the pointer is. The pointer changes its shape | Not tried | In 0.0.21 |
@@ -183,3 +183,17 @@ MotionMark 1.3.2 10129.36 at 60 frames a second ± 5.35 %.
 | H4 | Ask for pictures with other windows of the Mac in front | Only the VM's windows, whole | Not tried |
 | H5 | Leave it on power for an hour | The Mac is awake, the display may be off | Not tried |
 | H6 | Stop | The tunnel is closed, the VM and `caffeinate` are gone | Not tried |
+
+## From the test of 0.0.21
+
+| # | Test | Expected | Seen | 0.0.23 |
+|---|---|---|---|---|
+| P1, P2 | The pointer, in screenshots and over text and edges | The Mac's only, in the guest's shapes | 0.0.21: right in both directions | Works |
+| G1 | Web Browser: swipe back | The page before | 0.0.21: works | Works |
+| A10 | Cmd+Q, eyes on the Dock icon | It goes | 0.0.21: white for a moment again, fine with the owner | Left |
+| C1 | Calculator | Its window | 0.0.21: ends with signal 5, "SFSymbols.framework has no CoreGlyphsPrivate bundle", because it was told that this isn't recovery | Written: it isn't told so, and the private symbols come from this Mac |
+| F1 | Safari | Its window | 0.0.21: ends with 1, no container. The containers' keeper started after the same change and ended at once | Written: the keeper starts first |
+| F3 | The green button of one window | That window alone in full screen, the guest's window as large, and back | 0.0.21: a glitch for a second, then as before | Open |
+| V9 | The Dock while the whole screen shows | The VM's own name and icon, and the app's again afterwards | 0.0.21: the app's | Written |
+| V10 | The item in the Mac's menu bar | There with the first window, switches both ways, gone with the VM | | Written |
+| A12 | Web Browser started from Terminal | A Dock icon of its own | 0.0.21: a window under Terminal's icon | Design only |

@@ -4,7 +4,7 @@ AppKit
     _NSFontAttributeName _NSFontWeightRegular _NSForegroundColorAttributeName _NSPasteboardTypeString _OBJC_CLASS_$_NSAlert _OBJC_CLASS_$_NSButton _OBJC_CLASS_$_NSGridView _OBJC_CLASS_$_NSMenu _OBJC_CLASS_$_NSMenuItem
     _OBJC_CLASS_$_NSPasteboard _OBJC_CLASS_$_NSPopUpButton _OBJC_CLASS_$_NSProgressIndicator _OBJC_CLASS_$_NSSavePanel _OBJC_CLASS_$_NSStackView _OBJC_CLASS_$_NSTextView
     _NSApp _NSDeviceRGBColorSpace _NSImageCompressionFactor _NSRectFill _OBJC_CLASS_$_NSApplication _OBJC_CLASS_$_NSBitmapImageRep _OBJC_CLASS_$_NSColor _OBJC_CLASS_$_NSCursor _OBJC_CLASS_$_NSImage
-    _OBJC_CLASS_$_NSEvent _OBJC_CLASS_$_NSFont _OBJC_CLASS_$_NSScreen _OBJC_CLASS_$_NSTextField _OBJC_CLASS_$_NSTrackingArea _OBJC_CLASS_$_NSView _OBJC_CLASS_$_NSWindow
+    _OBJC_CLASS_$_NSEvent _OBJC_CLASS_$_NSBezierPath _OBJC_CLASS_$_NSStatusBar _OBJC_CLASS_$_NSFont _OBJC_CLASS_$_NSScreen _OBJC_CLASS_$_NSTextField _OBJC_CLASS_$_NSTrackingArea _OBJC_CLASS_$_NSView _OBJC_CLASS_$_NSWindow
     _OBJC_METACLASS_$_NSView _OBJC_METACLASS_$_NSWindow
 ApplicationServices
     _AXUIElementCopyElementAtPosition

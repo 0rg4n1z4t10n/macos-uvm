@@ -125,7 +125,7 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
         [NSString stringWithFormat:@"The test VM starts, and whoever has the private half of this key can run commands inside it through %@. The VM has no network and sees no files of this Mac. "
                                     "Each command shows in the window here. Stop, quitting the app or %@", name, long_one ?
                                     @"twelve hours end it.\n\nFrom inside, two things more can be asked for, by fixed words: that the VM starts again, and pictures of the VM's own windows, "
-                                     "which this app draws itself, without recording the screen. A VM that ends by itself comes back. While the Mac has power it doesn't go to sleep, but its display may." :
+                                     "which this app draws itself, without recording the screen. It also sees this Mac's system folders of some frameworks, on a disk made for it in the same cache folder. A VM that ends by itself comes back. While the Mac has power it doesn't go to sleep, but its display may." :
                                     @"two hours end it. From inside, a new start of the VM and pictures of the VM's own windows can be asked for."],
         @[@"Start Session", @"Cancel", @"Remove Tunnel"], @"ssh-ed25519 …", &line);
     if (!pressed) {

@@ -122,12 +122,13 @@ static const vm_command steps[] = {
 /* Starts an app of recovery by its name, whichever folder it's in. With stderr come the notes that would go to the log. */
 #define OPEN(app) "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; IFS=; a=$(ls -d /System/Applications/" app ".app /System/Applications/Utilities/" app ".app " \
                   "/Applications/Utilities/" app ".app /Volumes/layer-1/" app ".app 2>/dev/null | head -1); test $a || { echo not in this system; exit 9; }; cd /; " BIN "uvm-where --run $(ls -d $a/Contents/MacOS/* | head -1)"
-/* The start with the full system's libraries is for programs that recovery lacks, and some end when they hear that they run in it: Safari asks about Touch ID, which knows fewer
- * questions there. UVM_NOT_RECOVERY=0 or 1 decides otherwise. */
-static bool not_as_recovery(bool full) {
+/* Safari ends when it hears that it runs in recovery: it asks about Touch ID, which knows fewer questions there. Calculator is fine with it. The containers' keeper has to have started
+ * before, since it ends at once outside recovery here. UVM_NOT_RECOVERY=0 or 1 decides otherwise. */
+static bool not_as_recovery(const char *name) {
     const char *said = getenv("UVM_NOT_RECOVERY");
-    return said && *said ? *said == '1' : full;
+    return said && *said ? *said == '1' : !strcmp(name, "safari");
 }
+#define KEEPER SHELL("for s in com.apple.containermanagerd.system com.apple.containermanagerd; do launchctl kickstart system/$s; done 2>&1; sleep 1; launchctl list | grep containerm")
 
 /* The first start only makes Safari's container: macOS then wants a service that moves old files there, which recovery lacks, and ends it. With a container it doesn't ask. */
 #define SAFARI "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; s=/System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari; " \
@@ -204,7 +205,7 @@ static int make_layer(int i) {
     NSString *tool = [bin stringByAppendingPathComponent:[NSString stringWithFormat:@"layer-%d", i]], *disk = layer_path(i);
     [NSFileManager.defaultManager createDirectoryAtPath:bin withIntermediateDirectories:YES attributes:nil error:nil];
     [[NSString stringWithFormat:@"{\"order\": %d, \"path\": [\"bin\"]}\n", i] writeToFile:[from stringByAppendingPathComponent:@"uvm-layer.json"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
-    for (NSString *n in @[@"hello", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-remote"]) {
+    for (NSString *n in @[@"hello", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-any", @"uvm-remote"]) {
         NSString *to = [bin stringByAppendingPathComponent:n];
         unlink(to.fileSystemRepresentation);
         [NSFileManager.defaultManager copyItemAtPath:beside(n) toPath:to error:nil];
@@ -767,7 +768,7 @@ static int open_app(const char *name) {
         dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
         dispatch_source_set_event_handler(stop, ^{ end_app("stopped by hand", !atomic_load(&window_seen)); });
         dispatch_resume(stop);
-        if (not_as_recovery(full)) kill(child, SIGUSR2);
+        if (not_as_recovery(name)) printf("the containers' keeper: status %d\n%s\n", in_guest(KEEPER, out, sizeof out, 10000), out), kill(child, SIGUSR2);
         int before = in_guest(start, out, sizeof out, 10000);
         if (before) printf("the app couldn't be started: %d %s\n", before, out);
         dispatch_async(dispatch_get_global_queue(0, 0), ^{
@@ -799,17 +800,24 @@ static int open_app(const char *name) {
 }
 
 /* What a remote session can start the VM with. "echo NAME > /private/tmp/next" in the guest picks one. */
-/* The session's starts of the VM. The inside asks for one by its name and can't change anything in it. */
+/* The session's starts of the VM. not_recovery: 1 changes what programs hear about the system right away, 2 once the containers' keeper runs, more after so many seconds. The inside asks for one by its name and can't change anything in it. */
 static const struct { const char *name, *card, *args; int not_recovery; bool whole; } remote_starts[] = {
     {"usual", CARD, "", 0, false},
     {"card-in-process", "frames=1", "", 0, false},
     {"level-2", "frames=1,deviceFeatureLevel=2", "", 0, false},
     {"key-storage", CARD, " +key-storage", 0, false},
     {"no-restore", CARD, " +no-restore", 0, false},
-    {"full", CARD, "", 1, false},
-    {"full-as-recovery", CARD, "", 0, false},
+    {"full", CARD, "", 0, false},
+    {"full-not-recovery", CARD, "", 1, false},
+    {"full-not-recovery-kept", CARD, "", 2, false},
+    {"full-not-recovery-late", CARD, "", 60, false},
     {"not-recovery", CARD, "", 1, false},
-    {"whole", CARD, "", 1, true},
+    {"not-recovery-kept", CARD, "", 2, false},
+    {"not-recovery-late", CARD, "", 60, false},
+    {"whole", CARD, "", 0, true},
+    {"full-whole", CARD, "", 0, true},
+    {"full-card-in-process", "frames=1", "", 0, false},
+    {"full-key-storage", CARD, " +key-storage", 0, false},
 };
 
 /* Puts a file of this program's own making into the guest. */
@@ -850,6 +858,7 @@ static int remote_session(NSString *key, bool night) {
     if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1)) return printf("stopped: the disks couldn't be made\n"), 1;
     /* The disks of Safari and Calculator, if they were made before. */
     bool all_disks = !access(in_cache(@"safari.img").fileSystemRepresentation, R_OK) && !safari_prepare(beside(@""));
+    bool host_disk = night && all_disks && !host_frameworks(beside(@""));
     static atomic_bool stopping;
     signal(SIGTERM, SIG_IGN);
     dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
@@ -877,13 +886,14 @@ static int remote_session(NSString *key, bool night) {
         bool full = all_disks && !strncmp(remote_starts[start].name, "full", 4);
         NSString *disks = [layer_path(1) stringByAppendingString:@":ro"];
         for (NSString *d in full ? SAFARI_DISKS : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
+        if (full && host_disk) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(@"host.img")];
         int ready = ask_listen(app_socket, 7071);
         NSTask *vm = [NSTask new];
         vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
         vm.arguments = @[base_image(), @(dir)];
         NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
         [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"SECONDS": [NSString stringWithFormat:@"%ld", (long)(end - time(NULL)) + 1], @"DISKS": disks, @"UVM_GFX": @(remote_starts[start].card),
-                                        @"MORE_BOOT_ARGS": [full ? @"uvm.layers=7" : @"uvm.layers=1" stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
+                                        @"MORE_BOOT_ARGS": [full ? host_disk ? @"uvm.layers=8" : @"uvm.layers=7" : @"uvm.layers=1" stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
         [env removeObjectForKey:@"NET"];
         [env removeObjectForKey:@"UVM_WHOLE"];
         if (remote_starts[start].whole) env[@"UVM_WHOLE"] = @"1";
@@ -902,7 +912,9 @@ static int remote_session(NSString *key, bool night) {
             continue;
         }
         while (vm.running && !atomic_load(&stopping) && in_guest(SERVER_RUNS, out, sizeof out, 5000) && now_ms() - since < 60000) usleep(50000);
-        if (remote_starts[start].not_recovery) kill(child, SIGUSR2);
+        int change = remote_starts[start].not_recovery;
+        if (change == 2) in_guest(KEEPER, out, sizeof out, 10000);
+        if (change == 1 || change == 2) kill(child, SIGUSR2), change = 0;
         if (open) bridge_vm(app_socket);
         else if (remote_open(app_socket, key)) kill(child, SIGQUIT);
         else open = true;
@@ -910,6 +922,7 @@ static int remote_session(NSString *key, bool night) {
         while (vm.running && next < 0 && time(NULL) < end) {
             sleep(1);
             out[0] = 0;
+            if (change && now_ms() - since > change * 1000.0) kill(child, SIGUSR2), change = 0;
             if (getppid() == 1) atomic_store(&stopping, true);
             if (atomic_load(&stopping)) break;
             if (in_guest(SHELL("cd /private/tmp && [ -f next ] && head -c 99 next && rm -f next"), out, sizeof out, 5000)) continue;

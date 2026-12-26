@@ -30,6 +30,8 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 - (NSImage *)iconForFile:(NSString *)f;
 @end
 @interface NSImage : NSObject
++ (NSImage *)imageWithSystemSymbolName:(NSString *)n accessibilityDescription:(NSString *)d;
++ (NSImage *)imageWithSize:(NSSize)s flipped:(BOOL)f drawingHandler:(BOOL (^)(NSRect r))h;
 @property NSSize size;
 - (CGImageRef)CGImageForProposedRect:(NSRect *)r context:(id)c hints:(NSDictionary *)h;
 - (instancetype)initWithCGImage:(CGImageRef)i size:(NSSize)s;
@@ -144,7 +146,8 @@ enum { NSControlStateValueMixed = -1, NSControlStateValueOff = 0, NSControlState
 - (NSMenuItem *)addItemWithTitle:(NSString *)t action:(SEL)a keyEquivalent:(NSString *)k;
 @end
 @interface NSButton : NSControl
-@property (copy) NSString *keyEquivalent;
+@property (copy) NSString *keyEquivalent, *title;
+@property (strong) NSImage *image;
 + (instancetype)buttonWithTitle:(NSString *)t target:(id)o action:(SEL)a;
 @end
 @interface NSPopUpButton : NSButton
@@ -160,6 +163,19 @@ enum { NSControlStateValueMixed = -1, NSControlStateValueOff = 0, NSControlState
 @end
 
 typedef struct { CGFloat top, left, bottom, right; } NSEdgeInsets;
+@interface NSBezierPath : NSObject
++ (NSBezierPath *)bezierPathWithRoundedRect:(NSRect)r xRadius:(CGFloat)x yRadius:(CGFloat)y;
+- (void)fill;
+@end
+static const CGFloat NSVariableStatusItemLength = -1;
+@interface NSStatusItem : NSObject
+@property (readonly) NSButton *button;
+@property (strong) NSMenu *menu;
+@end
+@interface NSStatusBar : NSObject
+@property (class, readonly) NSStatusBar *systemStatusBar;
+- (NSStatusItem *)statusItemWithLength:(CGFloat)n;
+@end
 @interface NSStackView : NSView
 @property NSInteger orientation, alignment, distribution;
 @property CGFloat spacing;

@@ -60,6 +60,8 @@ static NSMenu *guest_menu;
 static NSMenuItem *vm_item; /* our own menu beside those of the guest's app */
 static void set_whole(bool on);
 static NSMenuItem *switch_entry(void), *menu_named(NSString *title);
+static NSImage *whole_icon(void);
+static void show_switch(void);
 
 @implementation GuestMenus
 - (void)menuWillOpen:(NSMenu *)m { if (m.supermenu == NSApp.mainMenu) say(@"menus\n"); }
@@ -510,7 +512,7 @@ static void present(GuestView *v) {
     NSWindow *w = v.window;
     if (whole_on || v.presented || !w || ![windows.allValues containsObject:w]) return;
     v.presented = true;
-    if (!any) any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES], wear_icon();
+    if (!any) any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES], wear_icon(), show_switch();
     [w orderFrontRegardless];
     if (w.level != NSNormalWindowLevel) return;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 250000000), dispatch_get_main_queue(), ^{ place_spinner(v.spinner, v.bounds); if (!v.spinner) return; v.spinner.hidden = NO; note([NSString stringWithFormat:@"window %d shows the spinner", v.number]); });
@@ -613,11 +615,21 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
 /* "icon NAME DATA": the program's name and its .icns file, from its own folder in the guest. */
 /* The Dock forgets the icon when this program changes how it's listed, by its name or by getting a place in the Dock, and hears of those changes a little later. */
 static NSImage *icon;
+static NSString *app_name;
 static void wear_icon(void) {
-    note([NSString stringWithFormat:@"icon: %s, in the Dock: %s", icon ? "yes" : "no", NSApp.activationPolicy == NSApplicationActivationPolicyRegular ? "yes" : "no"]);
-    if (!icon || NSApp.activationPolicy != NSApplicationActivationPolicyRegular) return;
+    NSImage *now = whole_on ? whole_icon() : icon;
+    NSString *name = whole_on ? @"macOS VM" : app_name;
+    note([NSString stringWithFormat:@"icon: %s, in the Dock: %s", whole_on ? "ours" : icon ? "the app's" : "none", NSApp.activationPolicy == NSApplicationActivationPolicyRegular ? "yes" : "no"]);
+    /* A program without a bundle gets its name in the Dock only this way. Not in the headers. */
+    CFTypeRef (*me)(void) = dlsym(RTLD_DEFAULT, "_LSGetCurrentApplicationASN");
+    int (*set)(int, CFTypeRef, CFStringRef, CFStringRef, CFDictionaryRef *) = dlsym(RTLD_DEFAULT, "_LSSetApplicationInformationItem");
+    CFStringRef *key = dlsym(RTLD_DEFAULT, "_kLSDisplayNameKey");
+    if (me && set && key && name.length) set(-2, me(), *key, (__bridge CFStringRef)name, NULL);
+    if (!now || NSApp.activationPolicy != NSApplicationActivationPolicyRegular) return;
     for (int i = 0; i < 4; i++)
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, i * i * 300000000ll), dispatch_get_main_queue(), ^{ if (NSApp.activationPolicy == NSApplicationActivationPolicyRegular) NSApp.applicationIconImage = icon; });
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, i * i * 300000000ll), dispatch_get_main_queue(), ^{
+            if (NSApp.activationPolicy == NSApplicationActivationPolicyRegular && now == (whole_on ? whole_icon() : icon)) NSApp.applicationIconImage = now;
+        });
 }
 
 static void take_icon(NSString *line) {
@@ -626,11 +638,7 @@ static void take_icon(NSString *line) {
     NSString *name = part[1].stringByRemovingPercentEncoding;
     NSImage *i = [[NSImage alloc] initWithData:[[NSData alloc] initWithBase64EncodedString:part[2] options:0] ?: [NSData data]];
     printf("the program is %s, %s\n", name.UTF8String, i ? "its icon came too" : "without an icon");
-    /* A program without a bundle gets its name in the Dock only this way. Not in the headers. */
-    CFTypeRef (*me)(void) = dlsym(RTLD_DEFAULT, "_LSGetCurrentApplicationASN");
-    int (*set)(int, CFTypeRef, CFStringRef, CFStringRef, CFDictionaryRef *) = dlsym(RTLD_DEFAULT, "_LSSetApplicationInformationItem");
-    CFStringRef *key = dlsym(RTLD_DEFAULT, "_kLSDisplayNameKey");
-    if (me && set && key && name.length) printf("its name in the Dock: status %d\n", set(-2, me(), *key, (__bridge CFStringRef)name, NULL));
+    if (name.length) app_name = name;
     icon = i;
     wear_icon();
 }
@@ -864,7 +872,6 @@ void windows_run(const char *vsock_dir, const char *helper) {
     app.delegate = quit = [Quit new];
     /* An app without a window still has its shortcuts, such as Cmd+N. */
     [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown | NSEventMaskKeyUp handler:^NSEvent *(NSEvent *e) {
-        if (is_switch(e)) return set_whole(!whole_on), nil;
         if (NSApp.keyWindow) return e;
         say([NSString stringWithFormat:@"key %d %d %lu\n", e.keyCode, e.type == NSEventTypeKeyDown, (unsigned long)e.modifierFlags]);
         return nil;

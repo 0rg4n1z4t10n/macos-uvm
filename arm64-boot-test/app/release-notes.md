@@ -3,11 +3,13 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.22:** an item in the Mac's menu bar switches between the app windows and the whole screen, in place of the shortcut, and the whole screen has a Dock icon of its own. Calculator gets
+  its symbols again, and Safari another try. A session for the night puts this Mac's folders of the frameworks that recovery lacks on one more disk, up to a few GB in the same folder.
 - **New since 0.0.21:** a remote session for the night, with a button of its own. It ends after twelve hours or with Stop, starts the VM again when it ends by itself, and keeps the Mac awake while it
   has power. From inside, pictures of the VM's own windows can be asked for, which the app draws itself.
 - **New since 0.0.20:** Calculator and Safari get past the crash at their start. The virtual machine no longer draws a pointer of its own, and the Mac's takes the shape that the app wants. A
   new window stays in the Mac's own color, with a spinner if it takes long, until the app has really drawn. A swipe with two fingers goes to the page before. The whole screen of the virtual
-  machine in one window or in full screen, in place of the app windows, and back while everything runs: Ctrl+Option+Cmd+F, or Show Whole Screen in the VM menu and in the menu of the Dock icon.
+  machine in one window or in full screen, in place of the app windows, and back while everything runs: Show Whole Screen in the VM menu and in the menu of the Dock icon.
   The screen takes the size of that window.
 - **New since 0.0.19:** only the Mac's pointer shows, with the shape that the app wants. Web Browser
   should keep its address bar over white pages and open new tabs. Calculator should have its letters, and Safari its window. The app's icon stays in the Dock.

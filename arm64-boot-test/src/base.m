@@ -251,7 +251,7 @@ int base_prepare(NSString *helpers) {
     /* A higher number whenever this file writes something else to the disk. */
     NSMutableString *recipe = [[@"19 " stringByAppendingString:kept_jobs] mutableCopy];
     [recipe appendFormat:@" %@", NSProcessInfo.processInfo.operatingSystemVersionString];
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-remote", @"hostfs"]) {
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-any", @"uvm-remote", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;
         for (NSUInteger i = 0; i < d.length; i++) sum = (sum ^ ((const uint8_t *)d.bytes)[i]) * 1099511628211ull;
@@ -260,7 +260,7 @@ int base_prepare(NSString *helpers) {
     if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe]) return 0;
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
     blob list = map_file(@"base-trustcache.raw");
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-remote"]) {
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-any", @"uvm-remote"]) {
         NSData *code = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint8_t hash[20];
         if (!code && [n isEqual:@"uvm-remote"]) continue; /* only the test app has it */
@@ -303,9 +303,10 @@ static int make_layer_image(NSString *name, NSString *about, NSString *spec, NSS
 /* Two things that the full system's libraries look for in places where recovery has something else: fonts, which recovery keeps one folder further down, and the folders of
  * the frameworks that recovery lacks. A program that asks for its framework's version finds nothing otherwise, and Safari ends. Recovery's own folders stay as they are: Apple
  * keeps only what recovery lacks in the other place, and QuartzCore there has one file without the rest, with which the window server ends.
- * Safari also reads in which order to offer ways to share, a file that Apple keeps in neither place. Ours is empty. */
+ * Safari also reads in which order to offer ways to share, a file that Apple keeps in neither place. Ours is empty.
+ * Programs that count as running outside recovery end without the private symbols, which are in neither place too: those come from this Mac. */
 static int fit_prepare(NSString *helpers) {
-    static const char *version = "2";
+    static const char *version = "3";
     NSString *recipe = in_cache(@"fit-recipe.txt"), *fonts = @"/System/Library/Fonts";
     if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:@(version)]) return 0;
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
@@ -327,6 +328,8 @@ static int fit_prepare(NSString *helpers) {
                 [spec appendFormat:@"file\t%@\t/%@/%@.plist\t644\n", write_file([@"share-" stringByAppendingString:n],
                                    [NSPropertyListSerialization dataWithPropertyList:[n isEqual:@"Info"] ? @{@"CFBundleIdentifier": @"com.apple.ShareKit", @"CFBundlePackageType": @"FMWK"} : @{}
                                                                               format:NSPropertyListXMLFormat_v1_0 options:0 error:nil]), share, n];
+        NSString *glyphs = @"SFSymbols.framework/Versions/A/Resources/CoreGlyphsPrivate.bundle", *ours = [at stringByAppendingFormat:@"/%@", glyphs];
+        if (order == 15 && [files fileExistsAtPath:ours] && ![files fileExistsAtPath:[base stringByAppendingFormat:@"%@/%@", at, glyphs]]) [spec appendFormat:@"tree\t%@\t/%@\tall\n", ours, glyphs];
         bad = bad || make_layer_image(kind.lowercaseString, [NSString stringWithFormat:@"{\"order\": %d, \"mount\": \"%@\"}\n", order++, at], spec, helpers);
     }
     for (NSString *kind in bad ? @[] : @[@"Fonts", @"Frameworks", @"PrivateFrameworks"]) {
@@ -342,6 +345,26 @@ static int fit_prepare(NSString *helpers) {
 
 /* Safari needs the full system's libraries, which recovery's lack. The layers bring them and all else that the full system has in
  * these places, so that the base and its start stay as they are. */
+/* For a session: this Mac's own folders of the frameworks that neither recovery nor Apple's second place has, on a disk of their own that nothing uses by itself. */
+int host_frameworks(NSString *helpers) {
+    NSString *recipe = in_cache(@"host-recipe.txt"), *version = [@"1 " stringByAppendingString:NSProcessInfo.processInfo.operatingSystemVersionString];
+    NSFileManager *files = NSFileManager.defaultManager;
+    if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:version] && ![files fileExistsAtPath:in_cache(@"host.img.part")]) return access(in_cache(@"host.img").fileSystemRepresentation, R_OK);
+    if (fetch_base() || open_image(@"base", helpers)) return -1;
+    NSString *base = mounted(@"base.dmg", @"uvm-base"), *system = base ? mounted(@"system.img", @"uvm-system") : nil;
+    if (!system) return -1;
+    NSMutableString *spec = [NSMutableString string];
+    for (NSString *kind in @[@"Frameworks", @"PrivateFrameworks"]) {
+        NSString *at = [@"/System/Library/" stringByAppendingString:kind];
+        for (NSString *n in [files contentsOfDirectoryAtPath:at error:nil])
+            if ([n hasSuffix:@".framework"] && ![files fileExistsAtPath:[NSString stringWithFormat:@"%@%@/%@", base, at, n]] && ![files fileExistsAtPath:[NSString stringWithFormat:@"%@%@/%@", system, at, n]])
+                [spec appendFormat:@"tree\t%@/%@\t/%@/%@\tall\n", at, n, kind, n];
+    }
+    close_image(system);
+    close_image(base);
+    return make_layer_image(@"host", @"{\"order\": 90}\n", spec, helpers) || ![version writeToFile:recipe atomically:YES encoding:NSUTF8StringEncoding error:nil] ? -1 : 0;
+}
+
 int safari_prepare(NSString *helpers) {
     static const char *version = "2";
     NSString *recipe = in_cache(@"safari-recipe.txt");

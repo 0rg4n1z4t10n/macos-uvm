@@ -186,7 +186,7 @@ again with new values, so the ten waits stay.
 | The light look's files (`Aqua.car` and others that recovery lacks) come from this Mac's SystemAppearance.bundle, from macOS 26 on. On an older one the dark files stand in | A program over a white page turns to the light look, draws no bar and crashes with a new tab. The files stay on this Mac, in the VM's disk image | Not run |
 | Fonts, Frameworks and PrivateFrameworks are layers of their own in the start with all libraries: recovery's fonts also one folder higher, and links to the frameworks of Apple's cryptex | CoreText and Safari look for them where a full macOS has them | Not run |
 | Safari is started once for its container before it opens | The first start ends when it asks for a service that moves old files into the container | Not run |
-| The guest's whole screen can take the place of the app windows, in one window or in full screen, by a menu entry and Ctrl+Option+Cmd+F | Asked for, as other virtual machines have it. macOS and recovery's apps don't use that shortcut. All other keys go to the guest, so our own menus have no shortcuts there | Written |
+| The guest's whole screen can take the place of the app windows, in one window or in full screen, by a menu entry and an item in the Mac's menu bar; a shortcut could clash with one of the guest's | Asked for, as other virtual machines have it. macOS and recovery's apps don't use that shortcut. All other keys go to the guest, so our own menus have no shortcuts there | Written |
 | Going back shows each app window at its place. What was minimized meanwhile goes into the Mac's Dock then | Both views only show what the guest has, so nothing has to be remembered | Written |
 | In the whole view the guest hears of a Dock without a size, and its menu bar is started | The Mac's Dock isn't in the way there, and apps need their menus. Recovery draws the menu bar with a program of its own, `MenuBarAgent` | Not run |
 | While the whole view is up the card offers the guest one display mode of the view's size, and a program in the guest picks it with two pixels for each point where the Mac has that | The picture stays sharp and fills the window. If the guest doesn't take the mode, the picture is scaled and has bars | Not run |
@@ -217,7 +217,7 @@ mapped RAM disk.
 ## 0.0.21
 
 - **Recovery's framework folders win over Apple's second copy.** Apple's holds only what recovery lacks. `hidden()` compares each disk with what it covers, and the app stops if a file is missing.
-- **The start for Safari and Calculator isn't recovery to programs.** After launchd has read the answer, the host changes it in the guest's memory. `UVM_NOT_RECOVERY=0` leaves it, `1` does the same for
+- **Safari doesn't hear that it runs in recovery** (0.0.21: Calculator too, which then wants symbols that recovery lacks). After launchd has read the answer, the host changes it in the guest's memory. `UVM_NOT_RECOVERY=0` leaves it, `1` does the same for
   recovery's apps. Reason: LocalAuthentication throws an exception for ordinary questions in recovery.
 - **An empty `SHKServicesOrder.plist` of our own.** Safari ends without the file. Empty means no order.
 - **The guest's closing animation is off, and the spinner shows only at opening.** The animation was the cause of the black window.

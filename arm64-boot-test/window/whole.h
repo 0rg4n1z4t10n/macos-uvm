@@ -15,14 +15,8 @@ static void fit_screen(void) {
     say([NSString stringWithFormat:@"size %.0f %.0f %d\n", s.width, s.height, dots]);
 }
 
-static bool is_switch(NSEvent *e) {
-    const NSEventModifierFlags want = NSEventModifierFlagCommand | NSEventModifierFlagOption | NSEventModifierFlagControl;
-    return e.type == NSEventTypeKeyDown && e.keyCode == 3 && (e.modifierFlags & (want | NSEventModifierFlagShift)) == want;
-}
-
 static NSMenuItem *switch_entry(void) {
-    NSMenuItem *i = [[NSMenuItem alloc] initWithTitle:whole_on ? @"Show App Windows" : @"Show Whole Screen" action:@selector(switchView:) keyEquivalent:@"f"];
-    i.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagOption | NSEventModifierFlagControl;
+    NSMenuItem *i = [[NSMenuItem alloc] initWithTitle:whole_on ? @"Show App Windows" : @"Show Whole Screen" action:@selector(switchView:) keyEquivalent:@""];
     i.target = menus;
     return i;
 }
@@ -34,7 +28,7 @@ static NSMenuItem *menu_named(NSString *title) {
     return i;
 }
 
-/* None of these but the switch has a shortcut, since the guest gets them all. */
+/* None of these has a shortcut, since the guest gets them all. */
 static NSMenu *menu_of_whole(void) {
     NSMenu *m = [[NSMenu alloc] initWithTitle:@""];
     NSMenuItem *app = menu_named(@"VM"), *window = menu_named(@"Window");
@@ -112,10 +106,41 @@ static NSWindow *new_whole(void) {
     return w;
 }
 
+/* An item of our own among those at the right of the Mac's menu bar, as long as the VM runs. */
+static void show_switch(void) {
+    static NSStatusItem *item;
+    if (!item) {
+        item = [NSStatusBar.systemStatusBar statusItemWithLength:NSVariableStatusItemLength];
+        item.button.image = [NSImage imageWithSystemSymbolName:@"macwindow.on.rectangle" accessibilityDescription:@"macOS VM"];
+        if (!item.button.image) item.button.title = @"VM";
+    }
+    item.menu = [[NSMenu alloc] initWithTitle:@""];
+    item.menu.autoenablesItems = NO;
+    [item.menu addItem:switch_entry()];
+}
+
+/* The whole screen belongs to no app of the guest, so it has an icon of ours: a window on a dark tile. */
+static NSImage *whole_icon(void) {
+    static NSImage *i;
+    return i = i ?: [NSImage imageWithSize:NSMakeSize(512, 512) flipped:NO drawingHandler:^BOOL(NSRect r) {
+        [[NSColor colorWithSRGBRed:0.16 green:0.18 blue:0.24 alpha:1] setFill];
+        [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(50, 50, 412, 412) xRadius:92 yRadius:92] fill];
+        [[NSColor colorWithSRGBRed:0.88 green:0.91 blue:0.96 alpha:1] setFill];
+        [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(122, 142, 268, 228) xRadius:26 yRadius:26] fill];
+        [[NSColor colorWithSRGBRed:0.32 green:0.53 blue:0.95 alpha:1] setFill];
+        [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(142, 162, 228, 150) xRadius:12 yRadius:12] fill];
+        return YES;
+    }];
+}
+
 static void set_whole(bool on) {
     if (on == whole_on) return;
     whole_on = on;
     whole = whole ?: new_whole();
+    wear_icon();
+    show_switch();
+    [vm_item.submenu removeAllItems];
+    [vm_item.submenu addItem:switch_entry()];
     note(on ? @"to the whole screen" : @"back to the windows");
     say(on ? @"whole 1\n" : @"whole 0\n");
     tell_dock();
