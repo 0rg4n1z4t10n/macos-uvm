@@ -1,0 +1,7 @@
+# Rust with cargo, clippy and rustfmt. Linking a program needs the cc or clt layer. First: layers/tools/prepare.sh rust
+from: recovery
+disk: 1GiB
+layer: { name: rust, path: [bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - script: ./install.sh

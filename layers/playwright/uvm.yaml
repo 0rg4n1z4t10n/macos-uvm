@@ -1,0 +1,8 @@
+# Playwright with its three browsers, headless. Needs the node layer. First: layers/tools/prepare.sh playwright
+from: recovery
+services: [apps]
+disk: 1GiB
+layer: { name: playwright, path: [bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - script: ./install.sh

@@ -1,0 +1,8 @@
+# CMake and Ninja. Building C or C++ needs the cc or clt layer too. First: layers/tools/prepare.sh cmake
+from: recovery
+disk: 512MiB
+layer: { name: cmake, path: [bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - copy: { src: ../licences/Apache-2.0.txt, dst: licences/ninja.txt }
+  - script: ./install.sh

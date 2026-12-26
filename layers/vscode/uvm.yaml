@@ -1,0 +1,9 @@
+# Visual Studio Code, so far its command line and servers only. Microsoft's terms forbid passing its build on: never push this layer. First: layers/tools/prepare.sh vscode
+from: recovery
+services: [keychain]
+disk: 2GiB
+layer: { name: vscode, path: [bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - script: ../tools/app-install.sh
+    args: [vscode, code-app, VisualStudioCode.app/Contents/MacOS/Code]
