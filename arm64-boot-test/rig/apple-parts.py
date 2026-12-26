@@ -2,12 +2,14 @@
 """apple-parts.py: where Apple serves the parts of the VM's macOS that recovery lacks. Prints names and sizes only: the files in the restore image, what its manifest calls them,
 and Rosetta's packages in the software update catalog."""
 import io
+import lzma
 import pathlib
 import plistlib
 import re
 import struct
 import sys
 import urllib.request
+import xml.etree.ElementTree
 import zlib
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -65,6 +67,40 @@ def read(entry):
     return zlib.decompress(data, -15) if way else data
 
 
+def packed_file(package, name):
+    """One file of an installer package, which is a xar archive."""
+    start, size = struct.unpack(">H2xQ", package[4:16])
+    listing = xml.etree.ElementTree.fromstring(zlib.decompress(package[start:start + size]))
+    for one in listing.iter("file"):
+        if one.findtext("name") == name:
+            at = start + size + int(one.findtext("data/offset"))
+            data = package[at:at + int(one.findtext("data/length"))]
+            return zlib.decompress(data) if "gzip" in one.find("data/encoding").get("style") else data
+    return b""
+
+
+def installed(payload):
+    """What a package's payload puts on the disk: name, mode and size."""
+    if payload[:2] == b"\x1f\x8b":
+        payload = zlib.decompress(payload, 31)
+    elif payload[:4] == b"pbzx":
+        whole, at = b"", 12
+        while at < len(payload):
+            full, size = struct.unpack(">QQ", payload[at:at + 16])
+            part = payload[at + 16:at + 16 + size]
+            whole += part if size == full else lzma.decompress(part)
+            at += 16 + size
+        payload = whole
+    at = 0
+    while payload[at:at + 6] == b"070707":
+        mode, n, size = int(payload[at + 18:at + 24], 8), int(payload[at + 59:at + 65], 8), int(payload[at + 65:at + 76], 8)
+        name = payload[at + 76:at + 76 + n - 1].decode()
+        if name == "TRAILER!!!":
+            return
+        yield name, mode, size
+        at += 76 + n + size
+
+
 def main():
     files = entries()
     for name, (_, _, full, _) in sorted(files.items(), key=lambda e: -e[1][2])[:40]:
@@ -78,6 +114,11 @@ def main():
             path = part.get("Info", {}).get("Path")
             if re.search("Cryptex|^OS$|Rosetta|SystemVolume", name) and path:
                 print("  %-40s %7.0f MB  %s" % (name, files.get(path, (0, 0, 0))[2] / 1e6, path))
+                if name == "Cryptex1,RosettaOS":
+                    way, packed, _, offset = files[path]
+                    n, extra = struct.unpack("<HH", get(IMAGE, offset + 26, 4))
+                    end = get(IMAGE, offset + 30 + n + extra + packed - 512, 512)
+                    print("    stored" if not way else "    packed", "disk image" if end[:4] == b"koly" else "another form")
         break
     for version in ["rosettaupdateauto", "27"]:
         try:
@@ -93,6 +134,9 @@ def main():
                 print("  ", key, p["PostDate"].date(), about.get("ProductVersion"), about.get("BuildVersion"))
                 for q in p["Packages"]:
                     print("     %7.1f MB  %s" % (q["Size"] / 1e6, q["URL"].rsplit("/", 1)[1]))
+                    if BUILD == about.get("BuildVersion") and q["URL"].startswith("https://swcdn.apple.com/"):
+                        for name, mode, size in installed(packed_file(get(q["URL"]), "Payload")):
+                            print("       %o %9d  %s" % (mode, size, name))
 
 
 if __name__ == "__main__":
