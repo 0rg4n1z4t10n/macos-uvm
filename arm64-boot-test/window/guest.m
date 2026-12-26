@@ -23,6 +23,8 @@
  * uvm-window --wait SECONDS      ends with status 0 once a program shows a window, else with 1
  * uvm-window --picture FILE      a small JPEG of the screen as the window server sees it, in base64, and facts about the display */
 #import <AppKit/AppKit.h>
+#include <errno.h>
+#include <signal.h>
 #include <spawn.h>
 #include <dlfcn.h>
 #include <libproc.h>
