@@ -1,4 +1,4 @@
-/* trim LIST [CLASS,...] [KEXTS-FILE]: shortens a list of drivers (kctrim.c) as the loader would, writes it to LIST.short and says what is left. */
+/* trim LIST [CLASS|DRIVER,...] [KEXTS-FILE]: shortens a list of drivers (kctrim.c) as the loader would, writes it to LIST.short and says what is left. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,7 +29,7 @@ may_go(void *ctx, enum kc_trim_what what, const char *bundle, size_t bundle_len,
 	if (what == KC_TRIM_KEXT || what == KC_TRIM_LIBRARY)
 		return kexts != NULL && !listed(kexts, '\n', bundle, bundle_len);
 	if (what == KC_TRIM_PERSONALITY)
-		return name != NULL && listed(classes, ',', name, name_len);
+		return listed(classes, ',', bundle, bundle_len) || (name != NULL && listed(classes, ',', name, name_len));
 	return what == KC_TRIM_KEY;
 }
 

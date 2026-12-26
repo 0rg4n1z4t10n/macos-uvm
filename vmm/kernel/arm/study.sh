@@ -10,4 +10,6 @@ python3 drivers.py "$t/kernel" "$t/list"
 cc -O2 -Wall -I../../hv/src/include -o "$t/trim" trim.c ../../hv/src/lib/firmware/kctrim.c
 echo "keys that the kernel doesn't read:"; "$t/trim" "$t/list"
 echo "and USB, Bluetooth, Thunderbolt and HID devices:"; "$t/trim" "$t/list" 'IOUSB*,IOHID*,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*,AppleUSB*'
-echo "== what is left"; python3 drivers.py - "$t/list.short"
+hardware='IOUSB*,IOBluetooth*,AppleBluetooth*,AppleUSB*,AppleEmbeddedUSB*,com_apple_driver_AppleUSB*,AppleARMI*,AppleSMC*,AppleSPU*,AppleHIDTransport*,IOSCSI*,com.apple.driver.AppleTopCase*,com.apple.driver.AppleBluetooth*,com.apple.driver.AppleGameControllerPersonality,com.apple.driver.AppleUSBTopCaseDriver'
+echo "the same without the HID drivers any keyboard or mouse can have:"; "$t/trim" "$t/list" "$hardware"
+echo "== what is left"; python3 drivers.py - "$t/list.short" | grep -v '^all drivers' | cut -c1-2500
