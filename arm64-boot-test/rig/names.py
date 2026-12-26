@@ -5,18 +5,19 @@ import re
 import sys
 
 data = open(sys.argv[1], "rb").read()
-at = data.find(b"pbzx")
+at = min((i for i in (data.find(b"pbzx", 0, 200), data.find(b"pbze", 0, 200)) if i >= 0), default=-1)
 print("starts with", data[:4], "size", len(data))
 if at >= 0:
     import lzma
     import struct
+    import liblzfse
     whole, p = [], at + 12
     while p + 16 <= len(data):
         full, size = struct.unpack(">QQ", data[p:p + 16])
         part = data[p + 16:p + 16 + size]
         if not size or len(part) != size:
             break
-        whole.append(part if size == full else lzma.decompress(part))
+        whole.append(part if size == full else liblzfse.decompress(part) if part[:3] == b"bvx" else lzma.decompress(part))
         p += 16 + size
     data = b"".join(whole)
     print("unpacked", len(data), "starts with", data[:4])

@@ -17,32 +17,14 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 arm64-boot-test/rig/apple-parts.py
 
-  rosetta:
+  names:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: The list of the full system's files
         run: |
+          python3 -m pip install -q pyliblzfse
           python3 arm64-boot-test/rig/apple-parts.py Ap,SystemVolumeCanonicalMetadata /tmp/system.mtree
           ls -l /tmp/system.mtree
           python3 arm64-boot-test/rig/names.py /tmp/system.mtree || head -c 64 /tmp/system.mtree | xxd
-      - run: python3 arm64-boot-test/rig/apple-parts.py Cryptex1,RosettaOS "$RUNNER_TEMP/rosetta.dmg" && ls -l "$RUNNER_TEMP/rosetta.dmg"
-      - name: Names and sizes in it
-        run: |
-          sudo apt-get install -y -qq 7zip > /dev/null
-          7z l "$RUNNER_TEMP/rosetta.dmg" > /tmp/list.txt || true
-          head -40 /tmp/list.txt
-          wc -l /tmp/list.txt
-          grep -iE 'rosetta|oah|/dyld|runtime' /tmp/list.txt | head -150 || true
-          tail -3 /tmp/list.txt
-          python3 - << 'EOF'
-          import collections, re
-          sizes = collections.Counter()
-          for line in open("/tmp/list.txt", errors="replace"):
-              m = re.match(r"\S+ +\S+ +[.A-Z]{5} +(\d+) +\d* +(.+)", line)
-              if m:
-                  sizes["/".join(m[2].split("/")[:4])] += int(m[1])
-          for name, size in sizes.most_common(40):
-              print("%8.1f MB  %s" % (size / 1e6, name))
-          EOF
