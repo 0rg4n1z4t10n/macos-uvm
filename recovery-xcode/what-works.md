@@ -1,7 +1,7 @@
 # Xcode and iOS builds: what Recovery can do, and what needs full macOS
 
 macOS Recovery 15.8.3 in a VM, Xcode 16.4, iOS 18.5 Simulator, on GitHub's `macos-15-intel`. State: 26 December 2026.
-"Seen" means that it ran in a booted Recovery VM; the script's number leads to its log on `vmm-logs/51729042549-xcode` unless another run is named.
+"Seen" means that it ran in a booted Recovery VM; the script's number leads to its log: up to 798 on `vmm-logs/51729042549-xcode`, from 800 on `vmm-logs/51899910662-xcode`.
 
 **In short:** building, signing, unit tests and UI tests of an iOS app all work in Recovery. None of it needed an installed macOS. It needs
 files that Recovery leaves out, mainly the full library cache, and they come from the Mac that runs the VM.
@@ -16,6 +16,11 @@ files that Recovery leaves out, mainly the full library cache, and they come fro
 | iPhone Simulator, without a window, a login or a graphics card | yes, home screen after 353 s the first time in a VM, 297 s the second (793, 794) | launchd with 52 of Recovery's own services, started when asked for; a normal user; 0.5 to 1 GB for the iPhone |
 | Unit tests, XCTest and Swift Testing | yes, 4 of 4 (793, 794, and three sessions before) | nothing more |
 | UI tests: start the app, tap, read the result | yes (793), once the iPhone has calmed down | nothing more; `guest/settle.sh` waits for it |
+| An archive (`xcodebuild archive`), unsigned | yes (802) | nothing more |
+| A Metal shader compiled into a library | yes (802) | nothing more |
+| A Swift package for macOS: built, tests run | yes (802) | nothing more |
+| The debugger: breakpoint, stack, go on | yes (802) | nothing more |
+| `notarytool`, `stapler`, `xcresulttool` | start (802); nothing was uploaded | nothing more |
 | Signing ad hoc | yes, macOS and iOS (632) | nothing |
 | Signing with a certificate from a `.p12` in a keychain of its own | yes, a macOS program and the iPhone app; both verify (793) | nothing. The certificate was our own, so not Apple's chain |
 

@@ -124,6 +124,18 @@ Next session, run 51729042549, logs on `vmm-logs/51729042549-xcode`, a Mac about
 | 797 | the `build` layer with iOS's library cache | first command 7.8 s, app for iPhone 170 s |
 | 798 | the smaller library cache with the kernel's messages on | refused: `owned by uid=501 instead of 0` |
 
+Session of 26 December, run 51899910662, logs on `vmm-logs/51899910662-xcode`, on release 0.0.10's VMM with `library-layer.patch` and its own
+`vmm/kboot/131.patch`:
+
+| Script | Step | Result in the VM |
+|---|---|---|
+| 801 | the VM's start in turns, three rounds, 4 GB | first command after 3.3 to 6.3 s (Recovery alone), 5.9 to 10.3 s (everything) |
+| 802 | archive, Metal shader, debugger, Swift package with tests | all pass: 244, 12, 14, 112 s |
+| 802 | Apple's other tools | `notarytool`, `stapler`, `xcresulttool` start. `xctrace` lacks Instruments' libraries and `devicectl` zsh, both on the disks since; `altool` misses a file of its own, `Defaults.properties` |
+| 803 | everything, with 1 GB of free room on the system disk in place of 6 | no difference: 4.5 to 7.8 s against 4.6 to 8.7 s |
+| 804 | full macOS's library cache as a layer over Recovery's `/System/Library` | programs get it once launchd runs: first command 5.6 s, app for iPhone 166 s |
+| 807 | the smaller library cache, its files root's | the VM starts and compiles Swift; `ibtool` and `actool` end at once, without a word |
+
 **The Simulator must not run as root.** iOS's `backboardd` answers questions about accessibility settings. If a program isn't
 the normal user, it asks `backboardd` "as mobile", and in a Simulator of root's `backboardd` isn't either, so its
 main thread sends the question to itself and waits for the answer until it times out, again and again
