@@ -13,7 +13,8 @@ mac_desk.py desk          one job for the whole repository (session-watch.yml): 
                           one was 89 s among 5,867 (docs/what-runs-where.md). When one has been silent for SILENT seconds its Mac is lost,
                           which GitHub notices after some 45 minutes: the run is ended and started again, and live.sh goes on where the
                           lost Mac stopped. After RETRIES Macs lost in the same script it isn't. A new desk looks for runs that the
-                          one before it ended and didn't start again. So is a run that GitHub gave up on before any Mac was free.
+                          one before it ended and didn't start again. So is a run that GitHub gave up on before any Mac was free, and one whose
+                          session asks for a new Mac after its share of VM starts (starts.sh): it leaves the branch vmm-logs/next-RUN-ATTEMPT.
 Needs gh with GH_TOKEN (actions: write), GITHUB_REPOSITORY and, for turn, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT and GITHUB_OUTPUT."""
 import base64, calendar, collections, concurrent.futures, json, os, re, subprocess, sys, time, urllib.parse
 
@@ -352,6 +353,7 @@ class Desk:
         self.say = say or (lambda text: print(time.strftime("%H:%M:%S", time.gmtime()), text, flush=True))
         self.seen, self.known, self.lost, self.ending = {}, set(), {}, {}
         self.busy, self.told, self.line, self.new = clock(), "", None, True
+        self.answered = set()
 
     def restart(self, run, how, name=None):
         try:
@@ -366,6 +368,24 @@ class Desk:
         self.github.again(run, how)
         self.lost[run, script] = lost
         self.say("run %d starts again" % run)
+
+    def next_macs(self, now):
+        """Starts the runs again whose sessions have used up their Mac, once they have ended."""
+        for name in self.github.tips():
+            asked = re.fullmatch(r"next-(\d+)-(\d+)", name)
+            if not asked or name in self.answered:
+                continue
+            try:
+                state = self.github.run(int(asked[1]))
+            except OSError:
+                continue
+            if state["run_attempt"] != int(asked[2]) or state["conclusion"] == "cancelled" or not self.line.asked(state)[0]:
+                self.answered.add(name)
+                continue
+            self.busy = now
+            if state["status"] == "completed":
+                self.say("run %d goes on with a new Mac" % state["id"])
+                self.github.again(state["id"], "rerun")
 
     def left_over(self, now):
         """Runs that a desk ended for a lost Mac and didn't start again, because it ended itself: their logs had stopped SILENT seconds before."""
@@ -449,6 +469,7 @@ class Desk:
         if self.new:
             self.left_over(now)
             self.new = False
+        self.next_macs(now)
         if str(self.line) != self.told:
             self.told = str(self.line)
             self.say(self.told)

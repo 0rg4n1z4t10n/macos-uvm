@@ -48,7 +48,11 @@ class Fake:
     def cancelled_runs(self): return [r for r in self.all.values() if r["conclusion"] == "cancelled"]
     def first(self): return self.ahead, self.back, self.hold
     def history(self, path, branch): return [self.all[i] for i in sorted(self.all, reverse=True) if (self.all[i]["path"], self.all[i]["head_branch"]) == (path, branch)]
-    def run(self, i): return self.all[i]
+    def run(self, i):
+        if i not in self.all:
+            raise OSError("404")
+        return self.all[i]
+
     def jobs(self, i, ended=False): return self.all[i]["jobs"]
     def tips(self): return dict(self.sha)
 
@@ -261,6 +265,26 @@ class Turns(Case):
         self.g.add(8, [job("x / turn / Mac turn vmm", "completed", m.PARKED, "skipped")], status="completed", conclusion="cancelled")
         self.g.add(9, [job("x / live (ask 0)", "completed", conclusion="cancelled")], status="completed", conclusion="cancelled")
         self.steps(100)
+        self.assertEqual(self.g.started, [])
+
+    def test_a_worn_out_mac_is_replaced(self):
+        self.g.add(8, LIVE)
+        self.g.sha = {"8-live": "a", "next-8-1": "b", "next-404-1": "c"}
+        self.steps(40)
+        self.assertEqual(self.g.started, [])
+        self.g.all[8].update(status="completed", conclusion="success")
+        self.steps(60)
+        self.assertEqual(self.g.started, [(8, "rerun")])
+        self.g.all[8].update(status="completed", conclusion="success")
+        self.steps(60)
+        self.assertEqual(len(self.g.started), 1)
+
+    def test_no_new_mac_for_a_run_that_somebody_ended_or_a_newer_one_replaced(self):
+        self.g.add(8, LIVE, status="completed", conclusion="cancelled")
+        self.g.add(9, asks("vmm"), 9, "completed", "success", branch="b")
+        self.g.add(10, asks("vmm"), 1, "completed", "success", branch="b")
+        self.g.sha = {"next-8-1": "a", "next-9-1": "b"}
+        self.steps(60)
         self.assertEqual(self.g.started, [])
 
     def test_what_takes_a_place(self):
