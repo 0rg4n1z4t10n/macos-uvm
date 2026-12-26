@@ -25,6 +25,9 @@ def mac():
 
 
 def linux():
+    """For the tests, which run side by side: only the VMs of this session's folder."""
+    own = os.environ.get("GITHUB_WORKSPACE", "")
+
     def pids():
         return {int(n) for n in os.listdir("/proc") if n.isdigit()}
 
@@ -34,7 +37,7 @@ def linux():
                 words = os.fsdecode(f.read()).split("\0")
         except OSError:
             return ""
-        return next((w for w in words[:2] if VM.search(w)), words[0])
+        return next((w for w in words[:2] if VM.search(w) and w.startswith(own)), "")
     return pids, path
 
 

@@ -86,24 +86,19 @@ worn_out() ( # NAME LIVE.SH START-FILE SCRIPTS-FOLDER: goes on with a new Mac af
   [ $fails = 0 ] || tail -n 20 "$w"/mac?.out
   exit $fails
 )
-pids=() worn=()
+pids=()
 while read -r name live start folder; do
   grep -qs GITHUB_RUN_ATTEMPT "$here/../../$live" || continue
   going_on "$name" "$live" "$start" "$folder" > "$t/$name.txt" 2>&1 &
   pids+=($!)
   grep -q starts_begin "$here/../../$live" || continue
-  worn+=("$name $live $start $folder")
+  worn_out "$name" "$live" "$start" "$folder" > "$t/$name-worn.txt" 2>&1 &
+  pids+=($!)
 done <<'E'
 live vmm/ci/live.sh vmm/ci/live-start vmm/live
 xcode recovery-xcode/ci/live.sh recovery-xcode/ci/start recovery-xcode/live
 runner runner/recovery/ci/live.sh runner/recovery/ci/start runner/recovery/live
 E
-( # One after the other: each counts all VMs of the machine.
-  for w in ${worn[@]+"${worn[@]}"}; do
-    read -r name live start folder <<< "$w"
-    worn_out "$name" "$live" "$start" "$folder" > "$t/$name-worn.txt" 2>&1 || exit 1
-  done ) &
-pids+=($!)
 for p in ${pids[@]+"${pids[@]}"}; do wait "$p" || fails=$((fails + 1)); done
 cat "$t"/{live,xcode,runner}{,-worn}.txt 2> /dev/null
 [ $fails = 0 ]
