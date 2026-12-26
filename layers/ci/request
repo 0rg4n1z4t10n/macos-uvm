@@ -1,2 +1,2 @@
 lock:
-analyze: rust cmake git
+analyze: basics

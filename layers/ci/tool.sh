@@ -11,6 +11,7 @@ if [ "$tool" = basics ]; then
   ZIG=${RUNNER_TEMP:-/tmp}/zig/ziglang/zig "$here/basics/build.sh" "$out/built"
   for arch in x86_64 arm64; do python3 -I "$here/tools/analyze.py" --json "$out/$tool-$arch.json" "$here/base/24H241" "$out/built/$arch" "$tool $arch"; done
   rm -rf "$out/built/x86_64" "$out/built/arm64"
+  "$here/basics/sources.sh" "${RUNNER_TEMP:-/tmp}/basics-sources.tar"
 fi
 [ -f "$here/$tool/sources.txt" ] && for arch in x86_64 arm64; do
   grep -qE "^($arch|universal) " "$here/$tool/sources.txt" || { echo "== $tool $arch: the maker has no build"; continue; }
