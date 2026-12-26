@@ -15,4 +15,5 @@
 - **Dead end:** signing Chrome's programs again, so that it accepts our stand-ins for missing frameworks. It works but changes the app. Chrome only refuses files
   without any signature, so the stand-ins get one of the kind that Apple's linker makes.
 - **Proven** on a Mac in session 5 (51900139653): the version reads 15.8.3, commands have session 100000, and Node sets its title without our workaround.
-- **Open:** Playwright's WebKit starts and waits; the kernel ends Mozilla's own Firefox within a second.
+- **WebKit:** `sample` shows it idle in its event loop: an app waits for its first event, which `appleeventsd` brings. Recovery has the program and no job for it. Our job for it is written, not tried.
+- **Open:** Mozilla's own Firefox is ended after a second by another program, with a reason (`terminate_with_reason`); Playwright's build isn't. Chrome ends itself while it closes its window.

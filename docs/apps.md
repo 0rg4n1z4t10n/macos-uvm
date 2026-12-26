@@ -5,7 +5,7 @@ tool in [layers/](../layers/README.md). 26 December 2026.
 
 The table's State says how far each one is:
 
-- **In the VM:** the recipe made its layer in the VM on one of GitHub's Intel Macs and its test script ran there, so many checks passed. Runs: session 2, 51754281384; session 3, 51778248213; session 4, 51790392927; session 5, 51900139653; the logs are on `vmm-logs/RUN-tools`.
+- **In the VM:** the recipe made its layer in the VM on one of GitHub's Intel Macs and its test script ran there, so many checks passed. Runs: session 2, 51754281384; session 3, 51778248213; session 4, 51790392927; session 5, 51900139653; session 6, 52008338483; the logs are on `vmm-logs/RUN-tools`.
 - **Fix written:** the cause is taken from the log or the tool's source and the fix is tried on Linux as far as that goes. The next Mac session has to confirm it.
 - **Analysed:** the maker's macOS builds for both kinds of Mac were read on Linux (libraries, oldest macOS, signatures, commands they call) and compared with the whole list of what recovery
   has, taken from it on 25 December: 927 library files and 504 commands. The test script passed with a Linux copy of the same tool, sometimes an older version. That shows the test is right, not that the Mac build runs.
@@ -23,11 +23,14 @@ The table's State says how far each one is:
 | CMake, Ninja | 4.5.2, 1.13.2 | nothing but the tool | 145 MB, both in one | 11 | **in the VM, 10 of 10** with `cc` | compiling needs `cc`; Xcode projects need Xcode |
 | Ruby | 3.4.13 | `basics` (`install`, `libffi`), `cc` for gems with C parts; Ruby's own static library made readable for zig's linker | 71 / 66 MB | 15 / 14 | **in the VM, 11 of 11** with `cc` | nothing found |
 | CocoaPods | 1.17.0 | Ruby, 48 gems of which 3 are compiled during the build with `cc` and `basics`, `git` | 108 MB with Ruby | 15 / 14 | **in the VM, 5 of 5** | building the app needs Xcode |
-| fastlane | 2.243.0 | Ruby, 107 gems of which 7 are compiled during the build; `basics` for `xcode-select` | 170 MB with Ruby | 15 / 14 | **in the VM, 1 of 5** | it is made and starts, but running a lane asks `xcode-select`, which recovery lacks. Fix written: a stand-in in `basics` that answers as a Mac without developer tools does. Notifications (`UserNotifications` missing); its script for signing an app again calls `openssl`, which recovery lacks; building, signing and TestFlight need Xcode |
+| fastlane | 2.243.0 | Ruby, 107 gems of which 7 are compiled during the build; `basics` for a stand-in of `xcode-select`, which it asks before each lane | 170 MB with Ruby | 15 / 14 | **in the VM, 5 of 5** | notifications (`UserNotifications` missing); its script for signing an app again calls `openssl`, which recovery lacks; building, signing and TestFlight need Xcode |
 | MacPorts | 2.12.7 | `basics` for `bzip2`, without which it takes no ready-made package; a real `/opt/local` in the VM's memory | 32 MB, and 138 s for its list of ports | one build per macOS | **in the VM, 6 of 6** | it installs and runs `jq`. Compiling ports needs `cc` or `clt` |
 | VS Code's command line | 1.151.1 | stand-ins for 16 frameworks; the services `keychain` to install extensions, whose signatures it checks | 1,488 MB | 15 | **in the VM, 4 of 4**; 3 without the services | the editor needs a window |
-| Zed | 1.33.0 | stand-ins for 4 frameworks; `ZED_ALLOW_ROOT=true`, as it refuses root | 234 / 201 MB | 12 | **in the VM:** it starts and prints its help | the editor needs a window |
+| Zed | 1.33.0 | stand-ins for 4 frameworks; `ZED_ALLOW_ROOT=true`, as it refuses root | 234 / 201 MB | 12 | **in the VM, 2 of 2:** version and help | the editor needs a window |
 | Homebrew | 7.0.22 | its own Ruby 4.0.10, `git`, `basics` with `libffi`, `cc` on Intel, a writable `/usr/local` | 67 MB | 11 | **in the VM, 9 of 9** | it installs, runs and removes packages (`jq`, `xcbeautify`). It runs as root thanks to `/var/run/.dockerenv`. On Intel it installs nothing without a compiler in Apple's place (`homebrew-setup` puts `cc` or `clt` there), and has 2,514 of its 8,803 packages complete, not Node, Git, Python or CMake; on ARM 8,618. `uvm push` refuses `dyld.rb` because of its name |
+
+**What can't work without a full macOS:** nothing among these tools so far. What is missing are 23 libraries for cameras, sound, printing and AI, for which stand-ins do as long as nobody uses them. A program that does use them, and Swift or
+Apple's own headers, need files that recovery lacks: from Apple's Command Line Tools (`clt`), from Xcode, or a base made of your Mac's own macOS (`from: host`), which hasn't been tried with these layers.
 
 Two layers of our own fill what recovery lacks for nearly all of them:
 
@@ -71,11 +74,13 @@ What browsers need besides, found in sessions 4 and 5:
 
 | Browser | On disk, Intel | Without `apps` | With `apps` |
 |---|---|---|---|
-| Playwright's Chromium | 902 MB for all three | ends: nobody to register its message port with | **opens a page, clicks, takes a picture** |
-| Playwright's Firefox | | ends: no register of running apps | **the same**, slow at its first start |
-| Playwright's WebKit | | ends, the same | starts and then waits, cause open; a window server beside it changes nothing |
-| Google Chrome | 772 MB | says its version | **runs a page's script**; it ends with a fault after that, cause open |
-| Firefox | 542 MB | says its version | the kernel ends it within a second, cause open |
+| Playwright's Chromium | 902 MB for all three | ends: nobody to register its message port with | **passes:** opens a page, clicks, takes a picture, in 18 s at its first start |
+| Playwright's Firefox | | ends: no register of running apps | **passes**, 23 s |
+| Playwright's WebKit | | ends, the same | starts, then waits for an app's first event. Recovery has the program that brings it, `appleeventsd`, and no job for it. Written: the job in `apps`; not tried yet |
+| Google Chrome | 772 MB | says its version | **2 of 4:** runs a page's script and prints the page; it ends itself while it closes its window, and now and then before the picture is written |
+| Firefox | 542 MB | says its version | another program ends it with a reason after about a second. Neither the kernel's guard on message ports nor its signature check is why. Playwright's build of Firefox isn't ended |
+
+The services start in 2 to 3 s, once per VM, and their layer is 40 KB: it holds job files only, the programs are recovery's own.
 
 ## Docker, Podman and the Android emulator
 
@@ -147,8 +152,9 @@ One Intel Mac at a time, one VM at a time, in sessions of up to 45 minutes (`lay
 3. Session 4, first Mac, done: Homebrew, Node, Go and Ruby pass every check. Recovery has 83 MB of fonts, 130 families, and draws text in the VM without Apple's font service. Then the Mac was lost; the next goes on with Java's text, CocoaPods and fastlane.
 4. Session 4, done: Java draws text. The causes of the browsers' ends, by a small library that says where a program ended itself (`mac/probe/trace.c`).
 5. Session 5, done: CocoaPods, MacPorts, VS Code's command line, Chromium and Chrome.
-6. Next, one short session (scripts 068 to 070): fastlane with its stand-in, the browsers' whole tests with `apps`, what WebKit waits for, who ends Firefox.
-7. `uvm build` with the published PKG makes the same Node layer, and what a program that uses the processor's `vmcall` instruction does to the VM.
+6. Session 6, done: fastlane, Zed's command, the browsers' whole tests with `apps`.
+7. Next, scripts 073 on: WebKit with `appleeventsd`, WebKit and Chrome beside a window server; then who ends Firefox.
+8. `uvm build` with the published PKG makes the same Node layer, and what a program that uses the processor's `vmcall` instruction does to the VM.
 
 ## What would make recipes simpler in `uvm`
 
