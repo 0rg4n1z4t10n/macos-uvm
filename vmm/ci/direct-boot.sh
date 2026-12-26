@@ -43,7 +43,8 @@ secure_base=; { [ -f "$(dirname "$image")/secure-base" ] || [ -f secure-base ]; 
 [ "${UVM_VMM_SECURE:-}" = 1 ] && [ -z "$secure_base" ] && echo "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only and libnetwork stays changed (S7, S9)" >&2
 
 extradev=virtio-blk
-older=$(sed -n 's/.*"macOS": "\(10\.[0-9.]*\)".*/\1/p' "$(dirname "$image")/image.json" 2> /dev/null | head -1 || true)
+older=$(cat "$(dirname "$image")/image.json" image.json 2> /dev/null | sed -n 's/.*"macOS": "\([0-9.]*\)".*/\1/p' | head -1 || true)
+case $older in 10.*) ;; *) older= ;; esac
 [ "$older" != 10.16 ] || older=
 { [ -z "$older" ] && grep -qs '"cache_hashes": "later"' "$(dirname "$image")/image.json" image.json; } && later=1 || later=0
 export UVM_VMM_CACHE_LATER=${UVM_VMM_CACHE_LATER-$later}
@@ -115,6 +116,7 @@ fast="serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2"; [ -n "${UVM_VMM_LOWMEM:-
 [ -n "${UVM_VMM_LINKEDIT:-}" ] || fast+=" keepsyms=1"
 [ "${CPUS:-4}" -le 1 ] && fast="serial=0"
 bootargs=${BOOT_ARGS:-$fast}${MORE_BOOT_ARGS:+ $MORE_BOOT_ARGS}
+[ ! -s "${WRITES:-disk.writes}" ] || bootargs+=" uvm.check=1"
 export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1 UVM_VMM_FRESH_MEMORY=${FRESH_MEMORY:-1} UVM_VMM_TRIM=${TRIM:-1}
 export UVM_VMM_PAGE_CHUNK=${UVM_VMM_PAGE_CHUNK-1}
 export UVM_VMM_DROP_CLASSES=${UVM_VMM_DROP_CLASSES-IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*}

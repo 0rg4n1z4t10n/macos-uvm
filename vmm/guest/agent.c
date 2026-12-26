@@ -55,6 +55,7 @@
 #include <unistd.h>
 
 #ifdef __APPLE__
+#include <bsm/audit.h>
 #include <mach/mach.h>
 #include <sys/sysctl.h>
 #else
@@ -187,10 +188,10 @@ int agent_ready_json(char *out, size_t cap)
 			(unsigned long long)__atomic_load_n(&agent_times.listen_ns, __ATOMIC_RELAXED), (unsigned long long)now_ns());
 }
 
-static void os_version(char *out, size_t cap)
+void os_version(char *out, size_t cap)
 {
 #ifdef __APPLE__
-	/* The sysctl is filled in by launchd, so it may be empty. */
+	/* The sysctl is filled in by process 1, so it may still be empty. */
 	size_t n = cap;
 	if (!sysctlbyname("kern.osproductversion", out, &n, NULL, 0) && *out)
 		return;
@@ -500,6 +501,23 @@ static int usage(void)
 	return 2;
 }
 
+/* Commands get a security session, as launchd gives one to all that it starts. Without one Apple's LaunchServices ends every program
+ * that registers as an app or sets its title: Firefox, WebKit, Node's process.title. */
+static void join_session(void)
+{
+#ifdef __APPLE__
+	extern int getaudit_addr(struct auditinfo_addr *, int), setaudit_addr(const struct auditinfo_addr *, int);
+	struct auditinfo_addr a = {0};
+	if (getaudit_addr(&a, sizeof(a)) || a.ai_asid)
+		return;
+	a.ai_auid = getuid();
+	a.ai_asid = AU_ASSIGN_ASID;
+	a.ai_termid.at_type = AU_IPv4;
+	if (setaudit_addr(&a, sizeof(a)))
+		agent_log("no security session: %s", strerror(errno));
+#endif
+}
+
 int agent_main(int argc, char **argv)
 {
 	const char *unix_path = NULL, *mux = NULL, *successor = NULL;
@@ -544,6 +562,7 @@ int agent_main(int argc, char **argv)
 	}
 	if (!vsock && !unix_path && !mux)
 		return usage();
+	join_session();
 
 	/* Pipes for commands must not land on 0 to 2. */
 	while ((fd = open("/dev/null", O_RDWR)) >= 0 && fd < 3)

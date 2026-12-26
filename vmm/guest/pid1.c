@@ -252,6 +252,31 @@ void *memset(void *p, int c, unsigned long n)
 	return p;
 }
 
+/* What Apple's launchd does as well: only process 1 may set the version that the kernel tells programs, once. Chromium ends itself without it. */
+static void tell_version(void)
+{
+	static const char file[] = "/System/Library/CoreServices/SystemVersion.plist", name[] = "kern.osproductversion", key[] = "<key>ProductVersion</key>";
+	static char text[4096];
+	long fd = SYS(SYS_open, file, O_RDONLY, 0, 0, 0, 0);
+	if (fd < 0 || SYS(SYS_read, fd, text, sizeof text - 1, 0, 0, 0) < 0)
+		return;
+	SYS(SYS_close, fd, 0, 0, 0, 0, 0);
+	for (char *p = text; *p; p++) {
+		size_t n = 0;
+		while (key[n] && p[n] == key[n])
+			n++;
+		if (key[n])
+			continue;
+		for (p += n; *p && *p != '>'; p++)
+			;
+		for (n = 1; *p && p[n] && p[n] != '<'; n++)
+			;
+		if (n > 1)
+			SYS(SYS_sysctlbyname, name, sizeof name - 1, 0, 0, p + 1, n - 1);
+		return;
+	}
+}
+
 __attribute__((used, noreturn)) void start(void)
 {
 	static const char flags_name[] = "kern.dyld_flags";
@@ -297,6 +322,8 @@ __attribute__((used, noreturn)) void start(void)
 			sign_all(!(ahead & 256));
 			SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
 		}
+		if (first)
+			tell_version();
 		do {
 			struct kevent e = {0};
 			long wait[2] = {5, 0};

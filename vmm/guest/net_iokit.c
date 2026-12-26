@@ -240,6 +240,44 @@ static kern_return_t name_first(mach_port_t io, mach_port_t stack)
 }
 #endif
 
+static mach_port_t io_master;
+
+int iokit_find(const char *matching, mach_port_t *service)
+{
+    size_t size = strlen(matching) + 1;
+    kern_return_t kr;
+
+    if (size > sizeof ((union match_msg *)0)->in.data)
+        return KERN_INVALID_ARGUMENT;
+    if (!io_master && (kr = host_get_io_master(mach_host_self(), &io_master)) != KERN_SUCCESS)
+        return kr;
+    return find_service(io_master, matching, size, service);
+}
+
+int iokit_string(mach_port_t service, const char *name, char *value, size_t size)
+{
+    union get_msg m = { 0 };
+    size_t length = strlen(name) + 1, padded = (length + 3) & ~3ul;
+    mach_msg_type_number_t room = sizeof m.out.data;
+    kern_return_t kr;
+
+    if (length > 128)
+        return KERN_INVALID_ARGUMENT;
+    m.in.ndr = NDR_record;
+    m.in.name_count = (mach_msg_type_number_t)length;
+    memcpy(m.in.data, name, length);
+    memcpy(m.in.data + padded, &room, sizeof room);
+    if ((kr = call(&m.in.head, service, GET_PROPERTY_BYTES, 0, offsetof(union get_msg, in.data) + padded + sizeof room,
+                   sizeof m)) != KERN_SUCCESS)
+        return kr;
+    if (m.out.err.RetCode)
+        return m.out.err.RetCode;
+    if (m.out.count == 0 || m.out.count > size || m.out.data[m.out.count - 1])
+        return KERN_FAILURE;
+    memcpy(value, m.out.data, m.out.count);
+    return KERN_SUCCESS;
+}
+
 int net_name_interfaces(void)
 {
     static mach_port_t stack;

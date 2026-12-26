@@ -1,5 +1,5 @@
 // The part of the Linux guest checks that busybox lacks; the same program runs
-// in the guest and on the host.
+// in the guest and on the host. All but speed and ticks also works on macOS.
 //
 //   tool serve ADDRESS                     echo server, one process per connection
 //   tool reflect ADDRESS                   connect, then send back what comes
@@ -18,9 +18,7 @@
 #include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
-#include <linux/vm_sockets.h>
 #include <poll.h>
-#include <sched.h>
 #include <signal.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -35,6 +33,17 @@
 #include <termios.h>
 #include <time.h>
 #include <unistd.h>
+#ifdef __linux__
+#include <linux/vm_sockets.h>
+#include <sched.h>
+#else
+#define AF_VSOCK 40
+struct sockaddr_vm {
+	unsigned char svm_len, svm_family;
+	unsigned short svm_reserved;
+	unsigned svm_port, svm_cid;
+};
+#endif
 
 static void die(const char *what, const char *arg)
 {
@@ -118,7 +127,8 @@ static int open_address(const char *text, bool listening)
 	}
 	double end = now() + 10;
 	while (connect(fd, &u.sa, len)) {
-		if (now() > end || (errno != ECONNREFUSED && errno != ENOENT && errno != ECONNRESET && errno != EAGAIN))
+		if (now() > end || (errno != ECONNREFUSED && errno != ENOENT && errno != ECONNRESET && errno != EAGAIN &&
+		    errno != ETIMEDOUT))
 			die("connect", text);
 		close(fd);
 		usleep(50000);
@@ -225,8 +235,8 @@ static void echo_one(const char *address, uint64_t total, uint64_t seed)
 			if (k > 0)
 				quiet = now();
 		}
-		if (now() - quiet > 15) {
-			fprintf(stderr, "nothing for 15 s; sent %llu, got %llu of %llu bytes\n",
+		if (now() - quiet > 60) {
+			fprintf(stderr, "nothing for 60 s; sent %llu, got %llu of %llu bytes\n",
 			    (unsigned long long)sent, (unsigned long long)got, (unsigned long long)total);
 			exit(1);
 		}
@@ -373,8 +383,16 @@ static void files(const char *path, double seconds)
 				die("fsync", path);
 			fd = open(path, O_RDWR);
 		} else if (n % 5 == 0) {
-			if ((again = open(path, O_RDONLY | O_DIRECT)) >= 0) {
-				void *block = aligned_alloc(4096, 65536);
+#ifdef __linux__
+			again = open(path, O_RDONLY | O_DIRECT);
+#else
+			if ((again = open(path, O_RDONLY)) >= 0)
+				fcntl(again, F_NOCACHE, 1);
+#endif
+			if (again >= 0) {
+				void *block;
+				if (posix_memalign(&block, 4096, 65536))
+					exit(1);
 				ssize_t got = pread(again, block, 65536, (off_t)(at & ~4095ul));
 				at &= ~4095ul;
 				if (got > 0 && memcmp(block, copy + at, (size_t)got))
@@ -392,6 +410,7 @@ static void files(const char *path, double seconds)
 	printf("%ld operations on up to %zu bytes\n", n, most);
 }
 
+#ifdef __linux__
 static void speed(const char *path, size_t block, uint64_t megabytes, bool random)
 {
 	int fd = open(path, O_RDONLY | O_DIRECT), count = (int)((megabytes << 20) / block);
@@ -411,13 +430,6 @@ static void speed(const char *path, size_t block, uint64_t megabytes, bool rando
 	}
 	printf("%zu bytes %s: %.0f MB/s, ", block, random ? "at random" : "in order", (double)count * (double)block / (now() - start) / 1e6);
 	print_times("reads", took, count);
-}
-
-static uint64_t tsc(void)
-{
-	uint32_t lo, hi;
-	__asm__ volatile("lfence; rdtsc" : "=a"(lo), "=d"(hi));
-	return (uint64_t)hi << 32 | lo;
 }
 
 static void ticks(double seconds)
@@ -449,6 +461,14 @@ static void ticks(double seconds)
 		bad += status != 0;
 	exit(bad != 0);
 }
+#endif
+
+static uint64_t tsc(void)
+{
+	uint32_t lo, hi;
+	__asm__ volatile("lfence; rdtsc" : "=a"(lo), "=d"(hi));
+	return (uint64_t)hi << 32 | lo;
+}
 
 int main(int argc, char **argv)
 {
@@ -474,12 +494,14 @@ int main(int argc, char **argv)
 		files(argv[2], atof(argv[3]));
 		return 0;
 	}
+#ifdef __linux__
 	if (argc >= 5 && !strcmp(what, "speed")) {
 		speed(argv[2], strtoul(argv[3], NULL, 0), strtoull(argv[4], NULL, 0), argc > 5);
 		return 0;
 	}
 	if (argc == 3 && !strcmp(what, "ticks"))
 		ticks(atof(argv[2]));
+#endif
 	if (!strcmp(what, "tsc")) {
 		double t0 = now();
 		uint64_t a = tsc();

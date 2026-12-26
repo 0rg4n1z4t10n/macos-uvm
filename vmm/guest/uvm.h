@@ -1,5 +1,6 @@
 #pragma once
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 #ifdef __APPLE__
 #include <AvailabilityMacros.h>
@@ -27,6 +28,7 @@ static inline uint64_t uptime_ns(void)
 
 int init_main(int argc, char **argv);
 int agent_main(int argc, char **argv);
+void os_version(char *out, size_t cap);
 int net_main(int argc, char **argv);
 void net_loopback_up(void);
 int dns_main(int argc, char **argv);
@@ -37,6 +39,9 @@ int writable_main(int argc, char **argv);
 int sha256_main(int argc, char **argv);
 /* Returns an errno. */
 int writable(const char *folder);
+/* Repairs the system disk if it was in use when the VM last ended. False if it can't. */
+bool system_disk_check(void);
+#define CHECK_LOG "/private/var/run/uvm-fsck.txt"
 int share_main(int argc, char **argv);
 
 /* layers.c */
