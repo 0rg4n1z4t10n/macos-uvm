@@ -21,3 +21,18 @@ PASS: it reaches github.com by name
 PASS: it can't reach the Mac's own address
 PASS: it can't reach the Mac through gvproxy's 192.168.127.254
 INFO: start with NET=user: 2.7 s 3.3 s 2.5 s ; without a network card: 2.6 s 2.8 s 2.8 s 
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 14.9 s
+making the layer of Apple's services (runner) from this Mac's base
+booting the recovery VM (vmm)
+guest shell ready after 38.4 s (macOS 15.8.3)
+step 1: copy layer.sh to /Volumes/actions-runner/.src/layer.sh
+step 2: copy guest to /Volumes/actions-runner/.src/guest
+step 3: run GIT=none bash .src/layer.sh "$UVM_DATA" && rm -rf .src && sync
+  curl: (56) The requested URL returned error: 403
+the VM's logs are kept in /Users/runner/Library/Application Support/macos-uvm/cache/build-logs/last
+last console lines:
+uvm-vmm: uvm's own preparation 0.01 s, uvm-start to the guest agent's answer 2.48 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+uvm: error: build-failed: build step 3 failed with exit status 56
+FAIL: the runner image builds (43.3 s)
+== runner-recovery done 21:17:12, exit 1
