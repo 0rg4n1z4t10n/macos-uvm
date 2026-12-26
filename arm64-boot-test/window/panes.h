@@ -10,7 +10,7 @@
     double due, wait;
     size_t wide, high;
     uint64_t sums[256];
-    bool covered;
+    bool covered, again; /* again: covered anew, so the host shall use what it has got */
 }
 @end
 @implementation Pane
@@ -36,7 +36,7 @@ static void look_for_covered(NSString *list, NSDictionary<NSNumber *, NSArray<NS
         if (layer) continue;
         [there addObject:@(id)];
         Pane *p = panes[@(id)] ?: (panes[@(id)] = [Pane new]);
-        if (covered && !p->covered) p->due = 0, p->wait = 0.1;
+        if (covered && !p->covered) p->due = 0, p->wait = 0.1, p->again = true;
         p->covered = covered, p->at = r, p->owner = pid;
         p->windows = [sheets[@(id)] ?: @[] arrayByAddingObject:@(id)];
     }
@@ -77,6 +77,8 @@ static bool send_pane(NSNumber *id, Pane *p, CGRect at, NSArray<NSNumber *> *win
         NSString *text = size ? [[NSData dataWithBytesNoCopy:packed length:size freeWhenDone:NO] base64EncodedStringWithOptions:0] : nil;
         if (text) tell([NSString stringWithFormat:@"of %d 1\npane %@ %zu %zu %zu %zu %d %@\n", p->owner, id, w, h, y, some, from == new.lastObject, text]);
     }
+    if (c && !new.count && p->again) tell([NSString stringWithFormat:@"of %d 1\npane %@ %zu %zu 0 0 1 AA==\n", p->owner, id, w, h]);
+    p->again = false;
     free(data), free(packed);
     return new.count;
 }

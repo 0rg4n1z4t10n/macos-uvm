@@ -294,9 +294,10 @@ static bool black(CGRect r, bool fresh) {
     if (!x || !y || x > 16384 || y > 16384 || from > y || rows > y - from) return;
     if (x != pane_x || y != pane_y) free(pane), pane = calloc(x * y, 4), pane_x = x, pane_y = y;
     if (!pane) return (void)(pane_x = pane_y = 0);
-    if (compression_decode_buffer((uint8_t *)(pane + from * x), rows * x * 4, packed.bytes, packed.length, NULL, COMPRESSION_LZ4) != rows * x * 4) return;
-    if (!last || !_fronts.length || x != across || y != tall || !own) return;
-    for (size_t i = 0; i < x * y; i++) own[i] = pane[i] | 0xff000000;
+    if (rows && compression_decode_buffer((uint8_t *)(pane + from * x), rows * x * 4, packed.bytes, packed.length, NULL, COMPRESSION_LZ4) != rows * x * 4) return;
+    size_t wide = MIN(x, across), high = MIN(y, tall);
+    if (!last || !_fronts.length || !own || MAX(x, across) - wide > 2 || MAX(y, tall) - high > 2) return;
+    for (size_t j = 0; j < high; j++) for (size_t i = 0; i < wide; i++) own[j * across + i] = pane[j * x + i] | 0xff000000;
     [self show];
 }
 

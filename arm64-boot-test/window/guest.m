@@ -640,7 +640,7 @@ static void input(const char *line) {
     pid_t to = of ?: program;
     int width, height, dots;
     if (sscanf(line, "size %d %d %d", &width, &height, &dots) == 3) return take_size(width, height, dots);
-    if (!strncmp(line, "whole", 5)) return (void)(whole = line[6] == '1');
+    if (!strncmp(line, "whole", 5)) return (void)(whole = line[6] == '1', whole && start_menus());
     if (!strncmp(line, "menus", 5)) return tell_menus(to, 1);
     if (!strncmp(line, "dock ", 5)) return put_dock(line + 5);
     uint32_t command, tag;
