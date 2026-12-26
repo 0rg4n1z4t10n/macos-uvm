@@ -43,7 +43,7 @@ What led nowhere, and what we believed until something disproved it. Boot settin
 | Disk timeouts every 30 s | The address of an interrupt is kept too long; that was a real fault, but not this one | Interrupt lines counted off by one |
 | The direct boot stopped | Number of processors, memory, a lock, the form of the hand-over | Apple's kernel waits for a machine ID that we didn't pass |
 | 1,024 disk buffers made process 1 slow | Too few buffers | Unknown to this day; the suspicion was withdrawn, and 2,048 is fine |
-| GitHub's Macs fell silent | Memory, network, `hdiutil`, our VMM, each in turn | Making a VM's processors is enough, with any program |
+| GitHub's Macs fell silent | Memory, network, `hdiutil`, our VMM, each in turn, then plain chance, 1 in 13 | They wear out by VM starts, most at the 15th to 20th, with any program |
 | Programs were killed after the start | Only programs with one rare mark | All with the usual strict marks, 23 of 33 |
 | Commands ended with status 129 | The new agent starts too late | The kernel shut a socket that only a message still held |
 | macOS 26 as host stopped working | A change in macOS 26 | An old copy of our own script |

@@ -25,8 +25,20 @@ Some Macs stopped answering in the middle of a script, and GitHub noticed after 
 | macOS 26 instead of 15 | The same there |
 | Something else running on the Mac | Lists of all programs, once a second, show one busy VM and nothing else before a loss (26 December) |
 
-- **What remains:** it follows VM starts, about **one lost Mac in 13 starts** of sessions that start many (20 in 267). GitHub's Macs are VMs themselves, run by a product called Anka. The Lima project measured something like it without our code: two VMs at once lost 15 of 24 machines, one VM none of 7. On 26 December six Macs in a row fell silent after 16 to 19 starts each, closer together than chance suggests; nobody knows whether the kills in that test or the starts do it.
-- **Rule since then:** one VM at a time on a Mac, and wait for the old one's process to end.
+- **What it follows is VM starts.** For two days we wrote "about one lost Mac in 13 starts", as if each start had the same small risk. That average was right and hid the pattern. On 26 December the sessions' logs were counted start by start, for 152 Macs with 2,065 VMs, of which 120 were lost: a Mac wears out.
+
+| VMs that had answered on that Mac | Risk that the next one silences it |
+|---|---|
+| 0 to 9 | 1.5 % |
+| 10 to 13 | 3 % |
+| 14 to 16 | 12 % |
+| 17 to 19 | 39 % |
+| 20 to 26 | 45 % |
+
+- **What makes no difference:** time (3 minutes or an hour), the VMs' memory and work, macOS 15 or 26, and how a VM ends, killed or switched off. The best Mac answered 26 times.
+- **The likely cause, not proven:** GitHub's Macs are VMs themselves, run by a product called Anka, and each processor that a VM gets seems to use up something there that isn't given back. The Lima project measured something like it without our code: two VMs at once lost 15 of 24 machines, one VM none of 7. The count is in [silent-macs.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/host-base-i8co8m/docs/silent-macs.md).
+- **Rules since then:** one VM at a time, and the old one's process has to end first. Since 26 December also at most 12 VMs on one Mac, those of image builds and failed starts included, then a new Mac. Our test sessions count and move on by themselves. The release check came to 15 VMs, and on macOS 26 to 27 with a trial after it, which is where two Macs had fallen silent. It was rewritten for 10 with the same checks, by asking more of each VM.
+- **The lesson:** count what every loss has behind it, not only what it was doing last. The numbers had been in our logs since the first day.
 - The cause inside Apple's or Anka's software is unknown. It says nothing about real Macs.
 
 **What we built around it:**

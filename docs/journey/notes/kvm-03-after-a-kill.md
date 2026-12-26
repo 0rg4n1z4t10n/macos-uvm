@@ -22,10 +22,18 @@ It prints that only when the VM's agent calls, so the VM was up. Had the call co
 **The test on Macs, 26 December, 05:57 to 07:15** (`vmm/ports/058.sh`, run 51904901874). A VM was killed 1 to 4 s into heavy writing to its system disk and started again with the same disk. The script now follows the VMM's process id.
 All 96 starts after a kill answered, half of all 102 within 3.03 s. If one start in seven really failed, we would have expected about 14 failures.
 
-**What it cost: all six Macs.** Each one fell silent after 16 to 19 starts, so the planned 30 kills never finished on one Mac. We don't know whether the kills or the starts do that. GitHub's Macs are VMs themselves and were already known to get lost, about once in 13 VM starts, but these six lie closer together than chance would suggest.
+**What it cost: all six Macs.** Each one fell silent after 16 to 19 starts, so the planned 30 kills never finished on one Mac. The starts do that, not the kills, as the end of this note says.
 
 | Earlier lead | What became of it |
 |---|---|
 | The fault in Apple's kernel that chapter 3 describes | On Linux a kill just before doesn't make its moment longer: at most 7.0 µs after a kill, 5.3 calm. 1,200 starts of our own kernel, 600 of them right after a kill: none failed |
 | A journal being replayed | The VM got past that, as its agent called |
 | Another process still had the disk | The same |
+
+**Kills or starts? Starts.** For a few hours this note said that `kill -9` was the likelier cause, because 29 scripts with VMs that were switched off seemed to reach twenty starts on one Mac and none of the six with kills did.
+That count was wrong: it took every line with a start's times, and 23 of the 29 print theirs a second time at the end. Counted by different starts only 5 of 26 got to twenty, and the losses among them centre on 17 starts, the same as with kills. The host files stream found the mistake.
+
+A GitHub Mac wears out by VM starts, however the VMs end: `docs/silent-macs.md` of that stream has 152 Macs. A session now stops after 12.
+
+**`uvm kill` is gentler than this test all the same.** It asks the VMM to switch the VM off, as do `uvm stop`, `uvm rm -f` and the end of `uvm run --rm` (`vmm/kvm/killtrace.sh`, every signal recorded on Linux with uvm 0.0.11 and a stand-in for the VMM, run 52009271355).
+Only a VMM that doesn't react is killed, by the next start of any VM. If the guest never answered either, uvm 0.0.11 kills just the VMM's parent and leaves the VMM running.

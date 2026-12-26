@@ -143,3 +143,4 @@ Times are UTC. How the marks in the last column are meant is in [README.md](READ
 | 05:57 to 07:15 | A VM killed while it writes starts again | 96 of 96; six of GitHub's Macs fell silent | run 51904901874, report |
 | 05:53 to 21:01 | Everything else stands still: the account's allowance for the week is used up | | |
 | 15:44 | The owner wants the Apple silicon work on master, and quicker releases | | project chat |
+| 21:21 | Why GitHub's Macs fall silent: they wear out by VM starts | 120 of 152 Macs lost, most at the 15th to 20th VM | [silent-macs.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/host-base-i8co8m/docs/silent-macs.md), counted from the logs |

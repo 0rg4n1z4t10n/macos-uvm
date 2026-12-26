@@ -1,12 +1,12 @@
 # Open questions
 
-What nobody has explained, checked or measured, as of 26 December 2026, 21:10 UTC.
+What nobody has explained, checked or measured, as of 26 December 2026, 21:35 UTC.
 
 ## Unexplained
 
 | Question | What is known |
 |---|---|
-| Why do GitHub's Macs fall silent when VMs start? | About one in 13 starts; a 300-line program does it. Inside Apple's or Anka's software |
+| What wears GitHub's Macs out when VMs start? | Most fall silent at the 15th to 20th VM, whatever it does (152 Macs counted). Likely something that each virtual processor uses up in Anka, below what we can see. A test that keeps one VM's processors and uses them again is planned |
 | Six page-fault crashes of the kernel at the start | Rare, on GitHub's Macs. The crash we found in Apple's source fits none of them |
 | Starts that print nothing | Two or three seen in all. The tool starts once more after 30 s |
 | Why did 1,024 disk buffers slow process 1 down? | 3.5 s against 2.1; 2,048 is fine |
@@ -14,7 +14,6 @@ What nobody has explained, checked or measured, as of 26 December 2026, 21:10 UT
 | Why is `launchd` slow with macOS's full library cache? | 8.7 s, once 27.8, against 1.5 to 1.8 |
 | Process 1's half second when the kernel is kept ready | 0.15 s of it is the VMM's; the rest may be chance |
 | Why did a new mapping for the framebuffer not work? | Apple's hypervisor says it's fine, the VM stops all the same. Worked around |
-| Is there a limit of some 16 to 19 VM starts for one of GitHub's Macs? | Six Macs fell silent after 16 to 19 starts in a test that killed VMs, three more after 16 to 17 in the kernel stream's sessions. Others were lost much earlier. Nobody has tested it on purpose |
 | Why doesn't the window server bring the guest's menu bar to the screen? | It should, by a bit in the window's style. Worked around in the program itself |
 | Two counts of release 0.0.6's checks | 25 passed by the reports, 23 by counting the lines |
 

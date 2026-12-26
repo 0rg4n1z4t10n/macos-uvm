@@ -106,6 +106,7 @@ What it shows so far:
 - **A bare VM is enough.** The VMs of 51541257523 had 1 GB, ran for about two seconds each, and nothing else ran beside them.
 - **It isn't only our logging.** GitHub confirmed all six cases that nobody cancelled early.
 - **macOS 26 doesn't prevent it.** Both sessions there went silent, after 17 and 25 VM starts.
+- **Counted again on 26 December, for 152 Macs: the risk isn't the same for each start.** It is 1.5 % up to the 9th VM and 39 % from the 17th, so a Mac wears out ([silent-macs.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/host-base-i8co8m/docs/silent-macs.md)). At most 12 VMs on one Mac; `vmm/ci/starts.sh` counts them and the session goes on with a new Mac. The next point was written before that.
 - **It follows VM starts, not time.** Sessions that start many VMs lose the Mac about once in 13 starts (20 losses in 267 starts). The Xcode and runner sessions copy far more data and run for hours, but start few VMs: one loss in about six hours and 18 starts, which is about what 1 in 13 predicts.
 - **Two cases don't fit yet.** 51527909426 and 51531191016 were last seen copying a file, before any VM. Their logs only have one sign of life a minute, so a VM may have started unseen.
 - **Pairs look like chance.** Three pairs fell within three minutes of each other, where 24 losses in 1152 session minutes would give about two by chance. `vmm/hosts/whoami.sh` prints what identifies the host, to check for shared machines.
