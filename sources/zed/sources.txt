@@ -1,0 +1,3 @@
+# v1.33.0
+x86_64 Zed-x86_64.dmg 41f993a702f64ade9d17f717faa7ea9888b9586d5d35f493834937c889017695 https://github.com/zed-industries/zed/releases/download/v1.33.0/Zed-x86_64.dmg github
+arm64 Zed-aarch64.dmg 5d80497d046a802b9b9f418a35a3ff6ff31ccb691bcbba4328a8f0168e626938 https://github.com/zed-industries/zed/releases/download/v1.33.0/Zed-aarch64.dmg github

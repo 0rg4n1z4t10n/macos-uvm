@@ -1,0 +1,24 @@
+{
+ "name": "cocoapods x86_64",
+ "mb": 18,
+ "files": 1829,
+ "arch": {
+  "x86_64": {
+   "there": [
+    "libSystem.B.dylib"
+   ],
+   "minos": "10.13",
+   "sign": {
+    "none": 6
+   },
+   "programs": 0,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "ruby": 22,
+  "bash": 5
+ },
+ "commands": {},
+ "dyld": []
+}

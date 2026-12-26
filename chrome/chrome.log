@@ -1,0 +1,292 @@
+chrome: googlechrome.dmg checked
+AVFAudio.framework: 3 classes, 2 constants
+AVFoundation.framework: 10 classes, 17 constants
+AuthenticationServices.framework: 14 classes, 6 constants
+CoreHaptics.framework: 4 classes, 5 constants
+CoreMIDI.framework: 14 functions, 4 constants
+CoreML.framework: 9 classes
+CoreMediaIO.framework: 1 functions
+ForceFeedback.framework: 9 functions
+GameController.framework: 4 classes, 8 constants
+LocalAuthenticationEmbeddedUI.framework: 1 classes
+MediaPlayer.framework: 3 classes, 8 constants
+MetalKit.framework: no symbols
+Quartz.framework: no symbols
+SafariServices.framework: 1 classes
+UserNotifications.framework: 8 classes, 4 constants
+Vision.framework: 3 classes, 17 constants
+== chrome x86_64: 793 MB in 400 files
+-- arm64: 19 programs, 7 libraries, needs macOS 13.0, 66 of Apple's libraries
+   signed: developer EQHXZ8M8AV hardened (19), developer EQHXZ8M8AV (7)
+   missing: AVFAudio.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AVFoundation.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AuthenticationServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreHaptics.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMIDI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreML.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMediaIO.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, ForceFeedback.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, GameController.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, LocalAuthenticationEmbeddedUI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MediaPlayer.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MetalKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Quartz.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, SafariServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, UserNotifications.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Vision.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+   missing (optional): ScreenCaptureKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+-- x86_64: 19 programs, 23 libraries, needs macOS 13.0, 66 of Apple's libraries
+   signed: developer EQHXZ8M8AV hardened (19), adhoc (16), developer EQHXZ8M8AV (7)
+   missing: AVFAudio.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AVFoundation.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AuthenticationServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreHaptics.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMIDI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreML.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMediaIO.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, ForceFeedback.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, GameController.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, LocalAuthenticationEmbeddedUI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MediaPlayer.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MetalKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Quartz.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, SafariServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, UserNotifications.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Vision.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+   missing (optional): ScreenCaptureKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+   named inside, not known: /usr/bin/fdesetup < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, /usr/bin/gktool < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Helpers/GoogleUpdater.app/Contents/MacOS/GoogleUpdater, /usr/bin/profiles < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, /usr/libexec/ApplicationFirewall < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+/home/runner/work/_temp/layer/chrome-x86_64/GoogleChrome.app
+/home/runner/work/_temp/layer/chrome-x86_64/GoogleChrome.app/Contents/MacOS/Google Chrome
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+== 0x2fdf640
+
+0000000000003700 <_ChromeMain>:
+ 2fdf640:      	pushq	%rbp
+ 2fdf641:      	movq	%rsp, %rbp
+ 2fdf644:      	pushq	%r15
+ 2fdf646:      	pushq	%r14
+ 2fdf648:      	pushq	%r13
+ 2fdf64a:      	pushq	%r12
+ 2fdf64c:      	pushq	%rbx
+ 2fdf64d:      	subq	$0x58, %rsp
+ 2fdf651:      	movq	%rdi, %rbx
+ 2fdf654:      	movq	0x48(%rdi), %rax
+ 2fdf658:      	movb	$0x1, 0x4(%rax)
+ 2fdf65c:      	movabsq	$0x3110a2a5e045d7d8, %rsi ## imm = 0x3110A2A5E045D7D8
+ 2fdf666:      	movl	$0x8, %edi
+ 2fdf66b:      	callq	0x4d40 <_ChromeMain+0x1640>
+ 2fdf670:      	movl	$0x0, (%rax)
+ 2fdf676:      	movb	$0x0, 0x4(%rax)
+ 2fdf67a:      	testq	%rax, %rax
+ 2fdf67d:      	je	0x2fdf694 <_ChromeMain+0x2fdbf94>
+ 2fdf67f:      	movl	$0x1, %ecx
+ 2fdf684:      	lock
+ 2fdf685:      	xaddl	%ecx, (%rax)
+ 2fdf688:      	cmpl	$0x7fffffff, %ecx       ## imm = 0x7FFFFFFF
+ 2fdf68e:      	je	0x2fdfbd1 <_ChromeMain+0x2fdc4d1>
+ 2fdf694:      	movq	0x48(%rbx), %rdi
+ 2fdf698:      	movq	%rax, 0x48(%rbx)
+ 2fdf69c:      	testq	%rdi, %rdi
+ 2fdf69f:      	je	0x2fdf6aa <_ChromeMain+0x2fdbfaa>
+ 2fdf6a1:      	lock
+ 2fdf6a2:      	decl	(%rdi)
+ 2fdf6a4:      	je	0x2fdf861 <_ChromeMain+0x2fdc161>
+ 2fdf6aa:      	cmpb	$0x0, 0xdbc4d3f(%rip)   ## 0x10ba43f0 <dyld_stub_binder+0x10ba43f0>
+ 2fdf6b1:      	je	0x2fdf8e1 <_ChromeMain+0x2fdc1e1>
+ 2fdf6b7:      	movq	0xdbc4d22(%rip), %r14   ## 0x10ba43e0 <dyld_stub_binder+0x10ba43e0>
+ 2fdf6be:      	testq	%r14, %r14
+ 2fdf6c1:      	je	0x2fdf9d3 <_ChromeMain+0x2fdc2d3>
+ 2fdf6c7:      	movl	(%rbx), %eax
+ 2fdf6c9:      	cmpl	0x20(%r14), %eax
+ 2fdf6cd:      	jb	0x2fdfa46 <_ChromeMain+0x2fdc346>
+ 2fdf6d3:      	ja	0x2fdf84f <_ChromeMain+0x2fdc14f>
+ 2fdf6d9:      	testq	%r14, %r14
+ 2fdf6dc:      	leaq	0xdbc4cfd(%rip), %r15   ## 0x10ba43e0 <dyld_stub_binder+0x10ba43e0>
+ 2fdf6e3:      	cmoveq	%r15, %r14
+ 2fdf6e7:      	cmpb	$0x0, 0xdbc4d02(%rip)   ## 0x10ba43f0 <dyld_stub_binder+0x10ba43f0>
+ 2fdf6ee:      	je	0x2fdf870 <_ChromeMain+0x2fdc170>
+ 2fdf6f4:      	movq	0x8(%r14), %rcx
+ 2fdf6f8:      	testq	%rcx, %rcx
+ 2fdf6fb:      	jne	0x2fdf9c3 <_ChromeMain+0x2fdc2c3>
+ 2fdf701:      	movq	%r14, %rax
+ 2fdf704:      	movq	%rax, %rcx
+ 2fdf707:      	movq	0x10(%rax), %rax
+ 2fdf70b:      	cmpq	(%rax), %rcx
+ 2fdf70e:      	jne	0x2fdf704 <_ChromeMain+0x2fdc004>
+ 2fdf710:      	cmpq	%r14, 0xdbc4cc1(%rip)   ## 0x10ba43d8 <dyld_stub_binder+0x10ba43d8>
+ 2fdf717:      	jne	0x2fdf720 <_ChromeMain+0x2fdc020>
+ 2fdf719:      	movq	%rax, 0xdbc4cb8(%rip)   ## 0x10ba43d8 <dyld_stub_binder+0x10ba43d8>
+ 2fdf720:      	decq	0xdbc4cc1(%rip)         ## 0x10ba43e8 <dyld_stub_binder+0x10ba43e8>
+ 2fdf727:      	movq	0xdbc4cb2(%rip), %rdi   ## 0x10ba43e0 <dyld_stub_binder+0x10ba43e0>
+ 2fdf72e:      	movq	%r14, %rsi
+ 2fdf731:      	callq	0x96e80 <_ChromeMain+0x93780>
+ 2fdf736:      	cmpq	$-0x20, %r14
+ 2fdf73a:      	je	0x2fdfb82 <_ChromeMain+0x2fdc482>
+ 2fdf740:      	movl	$0x30, %esi
+ 2fdf745:      	movq	%r14, %rdi
+ 2fdf748:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 2fdf74d:      	leaq	0x10(%rbx), %r14
+ 2fdf751:      	xorps	%xmm0, %xmm0
+ 2fdf754:      	movaps	%xmm0, -0x40(%rbp)
+ 2fdf758:      	movaps	%xmm0, -0x50(%rbp)
+ 2fdf75c:      	movq	$0x0, -0x30(%rbp)
+ 2fdf764:      	cmpq	$0x0, 0x38(%rbx)
+ 2fdf769:      	jne	0x2fdfbd4 <_ChromeMain+0x2fdc4d4>
+ 2fdf76f:      	movaps	%xmm0, -0x70(%rbp)
+ 2fdf773:      	movaps	%xmm0, -0x80(%rbp)
+ 2fdf777:      	movq	$0x0, -0x60(%rbp)
+ 2fdf77f:      	xorl	%r15d, %r15d
+ 2fdf782:      	movq	-0x40(%rbp), %rax
+ 2fdf786:      	testq	%rax, %rax
+ 2fdf789:      	jne	0x2fdfa4e <_ChromeMain+0x2fdc34e>
+ 2fdf78f:      	testq	%r15, %r15
+ 2fdf792:      	jne	0x2fdfa70 <_ChromeMain+0x2fdc370>
+ 2fdf798:      	movq	-0x40(%rbp), %r15
+ 2fdf79c:      	testq	%r15, %r15
+ 2fdf79f:      	jne	0x2fdfbfd <_ChromeMain+0x2fdc4fd>
+ 2fdf7a5:      	leaq	0x28(%rbx), %r13
+ 2fdf7a9:      	cmpq	%r13, 0x30(%rbx)
+ 2fdf7ad:      	jne	0x2fdf9db <_ChromeMain+0x2fdc2db>
+ 2fdf7b3:      	movq	0x10(%rbx), %r15
+ 2fdf7b7:      	movq	0x18(%rbx), %r12
+ 2fdf7bb:      	shlq	$0x4, %r12
+ 2fdf7bf:      	movq	%r15, %rax
+ 2fdf7c2:      	jne	0x2fdfb84 <_ChromeMain+0x2fdc484>
+ 2fdf7c8:      	subq	%rax, %r15
+ 2fdf7cb:      	sarq	$0x4, %r15
+ 2fdf7cf:      	movq	%r15, 0x18(%rbx)
+ 2fdf7d3:      	xorl	%eax, %eax
+ 2fdf7d5:      	movq	%rax, 0x38(%rbx)
+ 2fdf7d9:      	movq	%rax, 0x50(%rbx)
+ 2fdf7dd:      	movq	0x48(%rbx), %rax
+ 2fdf7e1:      	testq	%rax, %rax
+ 2fdf7e4:      	je	0x2fdf802 <_ChromeMain+0x2fdc102>
+ 2fdf7e6:      	movb	$0x1, 0x4(%rax)
+ 2fdf7ea:      	movq	0x48(%rbx), %rdi
+ 2fdf7ee:      	testq	%rdi, %rdi
+ 2fdf7f1:      	je	0x2fdf802 <_ChromeMain+0x2fdc102>
+ 2fdf7f3:      	lock
+ 2fdf7f4:      	decl	(%rdi)
+ 2fdf7f6:      	jne	0x2fdf802 <_ChromeMain+0x2fdc102>
+ 2fdf7f8:      	movl	$0x8, %esi
+ 2fdf7fd:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 2fdf802:      	movq	0x30(%rbx), %rdi
+ 2fdf806:      	cmpq	%r13, %rdi
+ 2fdf809:      	jne	0x2fdfbb4 <_ChromeMain+0x2fdc4b4>
+ 2fdf80f:      	movq	(%r14), %r15
+ 2fdf812:      	testq	%r15, %r15
+ 2fdf815:      	je	0x2fdf840 <_ChromeMain+0x2fdc140>
+ 2fdf817:      	movq	0x18(%rbx), %r12
+ 2fdf81b:      	shlq	$0x4, %r12
+ 2fdf81f:      	movq	%r15, %rdi
+ 2fdf822:      	jne	0x2fdf956 <_ChromeMain+0x2fdc256>
+ 2fdf828:      	subq	%rdi, %r15
+ 2fdf82b:      	sarq	$0x4, %r15
+ 2fdf82f:      	movq	%r15, 0x18(%rbx)
+ 2fdf833:      	movq	0x20(%rbx), %rsi
+ 2fdf837:      	shlq	$0x4, %rsi
+ 2fdf83b:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 2fdf840:      	addq	$0x58, %rsp
+ 2fdf844:      	popq	%rbx
+ 2fdf845:      	popq	%r12
+ 2fdf847:      	popq	%r13
+ 2fdf849:      	popq	%r14
+ 2fdf84b:      	popq	%r15
+ 2fdf84d:      	popq	%rbp
+ 2fdf84e:      	retq
+ 2fdf84f:      	movq	0x8(%r14), %r14
+ 2fdf853:      	testq	%r14, %r14
+ 2fdf856:      	jne	0x2fdf6c9 <_ChromeMain+0x2fdbfc9>
+ 2fdf85c:      	jmp	0x2fdf9d3 <_ChromeMain+0x2fdc2d3>
+ 2fdf861:      	movl	$0x8, %esi
+ 2fdf866:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 2fdf86b:      	jmp	0x2fdf6aa <_ChromeMain+0x2fdbfaa>
+ 2fdf870:      	leaq	0xdbc4b79(%rip), %rdi   ## 0x10ba43f0 <dyld_stub_binder+0x10ba43f0>
+ 2fdf877:      	callq	0xe5f0970 <_ChromeMain+0xe5ed270>
+ 2fdf87c:      	testl	%eax, %eax
+ 2fdf87e:      	je	0x2fdf6f4 <_ChromeMain+0x2fdbff4>
+ 2fdf884:      	xorps	%xmm0, %xmm0
+ 2fdf887:      	movups	%xmm0, 0xdbc4b52(%rip)  ## 0x10ba43e0 <dyld_stub_binder+0x10ba43e0>
+ 2fdf88e:      	movq	%r15, 0xdbc4b43(%rip)   ## 0x10ba43d8 <dyld_stub_binder+0x10ba43d8>
+ 2fdf895:      	movb	$0x1, 0xdbc4b54(%rip)   ## 0x10ba43f0 <dyld_stub_binder+0x10ba43f0>
+ 2fdf89c:      	leaq	0xda3cfdd(%rip), %rdi   ## 0x10a1c880 <dyld_stub_binder+0x10a1c880>
+ 2fdf8a3:      	callq	0xe648220 <dyld_stub_binder+0xe648220>
+ 2fdf8a8:      	testl	%eax, %eax
+ 2fdf8aa:      	jne	0x2fdfbe8 <_ChromeMain+0x2fdc4e8>
+ 2fdf8b0:      	movb	0xdbc4b3a(%rip), %r15b  ## 0x10ba43f1 <dyld_stub_binder+0x10ba43f1>
+ 2fdf8b7:      	movb	$0x1, 0xdbc4b33(%rip)   ## 0x10ba43f1 <dyld_stub_binder+0x10ba43f1>
+ 2fdf8be:      	leaq	0xda3cfbb(%rip), %rdi   ## 0x10a1c880 <dyld_stub_binder+0x10a1c880>
+ 2fdf8c5:      	callq	0xe6481d8 <dyld_stub_binder+0xe6481d8>
+ 2fdf8ca:      	testl	%eax, %eax
+ 2fdf8cc:      	jne	0x2fdfc6f <_ChromeMain+0x2fdc56f>
+ 2fdf8d2:      	testb	$0x4, %r15b
+ 2fdf8d6:      	je	0x2fdf6f4 <_ChromeMain+0x2fdbff4>
+ 2fdf8dc:      	jmp	0x2fdf98d <_ChromeMain+0x2fdc28d>
+ 2fdf8e1:      	leaq	0xdbc4b08(%rip), %rdi   ## 0x10ba43f0 <dyld_stub_binder+0x10ba43f0>
+ 2fdf8e8:      	callq	0xe5f0970 <_ChromeMain+0xe5ed270>
+ 2fdf8ed:      	testl	%eax, %eax
+ 2fdf8ef:      	je	0x2fdf6b7 <_ChromeMain+0x2fdbfb7>
+ 2fdf8f5:      	xorps	%xmm0, %xmm0
+ 2fdf8f8:      	movups	%xmm0, 0xdbc4ae1(%rip)  ## 0x10ba43e0 <dyld_stub_binder+0x10ba43e0>
+ 2fdf8ff:      	leaq	0xdbc4ada(%rip), %rax   ## 0x10ba43e0 <dyld_stub_binder+0x10ba43e0>
+ 2fdf906:      	movq	%rax, 0xdbc4acb(%rip)   ## 0x10ba43d8 <dyld_stub_binder+0x10ba43d8>
+ 2fdf90d:      	movb	$0x1, 0xdbc4adc(%rip)   ## 0x10ba43f0 <dyld_stub_binder+0x10ba43f0>
+ 2fdf914:      	leaq	0xda3cf65(%rip), %rdi   ## 0x10a1c880 <dyld_stub_binder+0x10a1c880>
+ 2fdf91b:      	callq	0xe648220 <dyld_stub_binder+0xe648220>
+ 2fdf920:      	testl	%eax, %eax
+ 2fdf922:      	jne	0x2fdfbe8 <_ChromeMain+0x2fdc4e8>
+ 2fdf928:      	movb	0xdbc4ac2(%rip), %r14b  ## 0x10ba43f1 <dyld_stub_binder+0x10ba43f1>
+ 2fdf92f:      	movb	$0x1, 0xdbc4abb(%rip)   ## 0x10ba43f1 <dyld_stub_binder+0x10ba43f1>
+ 2fdf936:      	leaq	0xda3cf43(%rip), %rdi   ## 0x10a1c880 <dyld_stub_binder+0x10a1c880>
+ 2fdf93d:      	callq	0xe6481d8 <dyld_stub_binder+0xe6481d8>
+ 2fdf942:      	testl	%eax, %eax
+ 2fdf944:      	jne	0x2fdfc53 <_ChromeMain+0x2fdc553>
+ 2fdf94a:      	testb	$0x4, %r14b
+ 2fdf94e:      	je	0x2fdf6b7 <_ChromeMain+0x2fdbfb7>
+ 2fdf954:      	jmp	0x2fdf9a3 <_ChromeMain+0x2fdc2a3>
+ 2fdf956:      	leaq	-0x10(%r15), %r13
+ 2fdf95a:      	movq	%r13, %rax
+ 2fdf95d:      	addq	%r12, %rax
+ 2fdf960:      	je	0x2fdfb82 <_ChromeMain+0x2fdc482>
+ 2fdf966:      	movq	(%rax), %rdi
+ 2fdf969:      	testq	%rdi, %rdi
+ 2fdf96c:      	jne	0x2fdf97c <_ChromeMain+0x2fdc27c>
+ 2fdf96e:      	addq	$-0x10, %r12
+ 2fdf972:      	jne	0x2fdf95a <_ChromeMain+0x2fdc25a>
+ 2fdf974:      	movq	(%r14), %rdi
+ 2fdf977:      	jmp	0x2fdf828 <_ChromeMain+0x2fdc128>
+ 2fdf97c:      	lock
+ 2fdf97d:      	decl	(%rdi)
+ 2fdf97f:      	jne	0x2fdf96e <_ChromeMain+0x2fdc26e>
+ 2fdf981:      	movl	$0x8, %esi
+ 2fdf986:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 2fdf98b:      	jmp	0x2fdf96e <_ChromeMain+0x2fdc26e>
+ 2fdf98d:      	leaq	0xda3cf2c(%rip), %rdi   ## 0x10a1c8c0 <dyld_stub_binder+0x10a1c8c0>
+ 2fdf994:      	callq	0xe64821a <dyld_stub_binder+0xe64821a>
+ 2fdf999:      	testl	%eax, %eax
+ 2fdf99b:      	je	0x2fdf6f4 <_ChromeMain+0x2fdbff4>
+ 2fdf9a1:      	jmp	0x2fdf9b7 <_ChromeMain+0x2fdc2b7>
+ 2fdf9a3:      	leaq	0xda3cf16(%rip), %rdi   ## 0x10a1c8c0 <dyld_stub_binder+0x10a1c8c0>
+ 2fdf9aa:      	callq	0xe64821a <dyld_stub_binder+0xe64821a>
+ 2fdf9af:      	testl	%eax, %eax
+ 2fdf9b1:      	je	0x2fdf6b7 <_ChromeMain+0x2fdbfb7>
+ 2fdf9b7:      	leaq	0xcaaee70(%rip), %rdi   ## 0xfa8e82e <dyld_stub_binder+0xfa8e82e>   "%s failed to broadcast"
+ 2fdf9be:      	jmp	0x2fdfbef <_ChromeMain+0x2fdc4ef>
+ 2fdf9c3:      	movq	%rcx, %rax
+chrome: googlechrome.dmg checked
+AVFAudio.framework: 3 classes, 2 constants
+AVFoundation.framework: 10 classes, 17 constants
+AuthenticationServices.framework: 14 classes, 6 constants
+CoreHaptics.framework: 4 classes, 5 constants
+CoreMIDI.framework: 14 functions, 4 constants
+CoreML.framework: 9 classes
+CoreMediaIO.framework: 1 functions
+ForceFeedback.framework: 9 functions
+GameController.framework: 4 classes, 8 constants
+LocalAuthenticationEmbeddedUI.framework: 1 classes
+MediaPlayer.framework: 3 classes, 8 constants
+MetalKit.framework: no symbols
+Quartz.framework: no symbols
+SafariServices.framework: 1 classes
+UserNotifications.framework: 8 classes, 4 constants
+Vision.framework: 3 classes, 17 constants
+== chrome arm64: 794 MB in 400 files
+-- arm64: 19 programs, 23 libraries, needs macOS 13.0, 66 of Apple's libraries
+   signed: developer EQHXZ8M8AV hardened (19), adhoc (16), developer EQHXZ8M8AV (7)
+   missing: AVFAudio.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AVFoundation.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AuthenticationServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreHaptics.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMIDI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreML.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMediaIO.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, ForceFeedback.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, GameController.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, LocalAuthenticationEmbeddedUI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MediaPlayer.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MetalKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Quartz.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, SafariServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, UserNotifications.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Vision.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+   missing (optional): ScreenCaptureKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+-- x86_64: 19 programs, 7 libraries, needs macOS 13.0, 66 of Apple's libraries
+   signed: developer EQHXZ8M8AV hardened (19), developer EQHXZ8M8AV (7)
+   missing: AVFAudio.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AVFoundation.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AuthenticationServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreHaptics.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMIDI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreML.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMediaIO.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, ForceFeedback.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, GameController.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, LocalAuthenticationEmbeddedUI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MediaPlayer.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MetalKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Quartz.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, SafariServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, UserNotifications.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Vision.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+   missing (optional): ScreenCaptureKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+   named inside, not known: /usr/bin/fdesetup < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, /usr/bin/gktool < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Helpers/GoogleUpdater.app/Contents/MacOS/GoogleUpdater, /usr/bin/profiles < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, /usr/libexec/ApplicationFirewall < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+/home/runner/work/_temp/layer/chrome-arm64/GoogleChrome.app
+/home/runner/work/_temp/layer/chrome-arm64/GoogleChrome.app/Contents/MacOS/Google Chrome
+== chrome: test script with this runner's own programs
+PASS version 3.05 s: Google Chrome 159.0.8154.58 
+PASS script 7.00 s: <html><head><title>t</title></head><body><h1 id="h">42</h1><script>h.textContent = 6 * 7</script>
+PASS screenshot 0.35 s: 1819 bytes written to file /tmp/uvm-layer-test.H7KDh4/shot.png
+PASS https 0.34 s: <html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Example Dom
+DONE 4 passed, 0 failed
