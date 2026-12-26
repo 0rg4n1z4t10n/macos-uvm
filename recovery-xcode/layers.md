@@ -17,7 +17,7 @@ Each layer made and started on GitHub's `macos-15-intel` with `tools/trylayers.s
 |---|---|---|---|---|
 | `compile` | 52 s | 4.6 s | - | Swift and C programs built and run, on plain Recovery |
 | `build`, still without `uvmsim` | 14 s, sharing Xcode's disk | 4.9 s | 60 s | app for iPhone, 415 s |
-| `simulator` | 382 s, and 762 s for the iPhone's start in a VM (808) | 7.6 s | 42 s | **passed**: app and tests built, 137 s; unit tests and UI test pass (808) |
+| `simulator` | 382 s, and 762 s for the iPhone's start in a VM (808) | 12.6 s | 46 s | **passed**: app and tests built, 137 s; unit tests and UI test pass (808) |
 
 ## Why the second addition is another base, not a layer
 

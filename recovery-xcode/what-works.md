@@ -29,7 +29,7 @@ None of the additions is copied on the Mac that runs the VM: the disks are lists
 
 **The VM's start** hardly changes: first command after 2.7 to 4.1 s with Recovery alone and 3.5 to 5.3 s with everything (three starts each, in turns, 792).
 
-**One job from start to end,** with the `simulator` layer in a fresh VM on GitHub's Mac (808): ready after 50 s, app and tests built in 137 s, iPhone up in 227 s and calm
+**One job from start to end,** with the `simulator` layer in a fresh VM on GitHub's Mac (808): ready after 59 s, app and tests built in 137 s, iPhone up in 227 s and calm
 after 94 s more, unit tests 141 s, UI test 144 s.
 
 ## Doesn't work, or only partly
