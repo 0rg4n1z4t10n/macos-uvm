@@ -19,6 +19,8 @@ xcode_files() {
   line file "$T/../uvm-layer.json" /uvm-layer.json 644
   line file "$T/../guest/withsdk.sh" /bin/withsdk 755
   each "$x/Contents" /Xcode.app/Contents 'Applications|Developer'
+  # xctrace needs its libraries
+  [ ! -d "$x/Contents/Applications/Instruments.app" ] || line tree "$x/Contents/Applications/Instruments.app" /Xcode.app/Contents/Applications/Instruments.app all
   each "$x/Contents/Developer" /Xcode.app/Contents/Developer 'Documentation|Platforms'
   for p in iPhoneOS iPhoneSimulator MacOSX; do line tree "$x/Contents/Developer/Platforms/$p.platform" "/Xcode.app/Contents/Developer/Platforms/$p.platform" all; done
 }

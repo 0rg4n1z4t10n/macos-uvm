@@ -12,7 +12,7 @@ down() { sudo VMM_CORE="$VMM/hv/build/uvm-vmm-core" "$B/direct-boot.sh" --stop "
 savelogs() { local n=${VM:-vm} f; for f in serial.log vmm.err; do sudo tail -c 200000 "$n/$f" > "log/$1-$f" 2> /dev/null; done; }
 
 # up ROOTDIR [DISK[:ro]...]: start the VM and wait for its agent. A start that shows no life in LIMIT seconds is
-# stopped and tried once more. Env: MEM (7G: with 9 a Mac with 14 runs short, and GitHub's then falls silent), CPUS, EXTRA_ARGS (for the kernel), LAZY (1: UVM_VMM_LAZY_TIMER, timers that stay set), PROF (a file for a profile of the guest, vmm/tools/kprof.py reads it), SET=product (the product's shorter list of
+# stopped and tried once more. Env: MEM (7G: with 9 a Mac with 14 runs short, and GitHub's then falls silent), CPUS, EXTRA_ARGS (for the kernel), NETWORK (1: with a network), LAZY (1: UVM_VMM_LAZY_TIMER, timers that stay set), PROF (a file for a profile of the guest, vmm/tools/kprof.py reads it), SET=product (the product's shorter list of
 # drivers in place of all of them).
 up() {
   local root=$1 try; shift
@@ -30,9 +30,9 @@ once() {
   sudo python3 "$B/uvmctl.py" --vsock "$d" wait-ready --t0 "$d/t0" --timeout "${LIMIT:-60}" -- /bin/sh -c true > "$d/ready.json" 2> "$d/ready.err" & w=$!
   for _ in $(seq 100); do [ -S "$d/vsock/00000002.00001b9f" ] && break; sleep 0.05; done
   python3 -c 'import time; print(time.time())' > "$d/t0"
-  sudo env UVM_VMM_READ_NOW="${READ_NOW:-128}" VMM_CORE="$VMM/hv/build/uvm-vmm-core" MEM="${MEM:-7G}" CPUS="${CPUS:-4}" DISKS="$*" "${drivers[@]}" ${BOOT_ARGS:+BOOT_ARGS="$BOOT_ARGS"} \
+  sudo env UVM_VMM_READ_NOW="${READ_NOW:-128}" VMM_CORE="$VMM/hv/build/uvm-vmm-core" MEM="${MEM:-7G}" CPUS="${CPUS:-4}" ${NETWORK:+NET=1} DISKS="$*" "${drivers[@]}" ${BOOT_ARGS:+BOOT_ARGS="$BOOT_ARGS"} \
     UVM_VMM_LAZY_TIMER="${LAZY:-0}" ${PROF:+UVM_VMM_PROF="$PROF" UVM_VMM_PROF_US=2000 UVM_VMM_PROF_SLICE_MS=1000} \
-    MORE_BOOT_ARGS="${EXTRA_ARGS:-} uvm.net=0 uvm.layers=$(tr ' ' '\n' <<< "$*" | grep -c "[.]map")" \
+    MORE_BOOT_ARGS="${EXTRA_ARGS:-} uvm.net=${NETWORK:-0} uvm.layers=$(tr ' ' '\n' <<< "$*" | grep -c "[.]map")" \
     "$B/direct-boot.sh" "$root/disk.map" "$d" > "$d/start.log" 2>&1 || { sudo kill $w; return 1; }
   wait $w; python3 - "$d/ready.json" <<'P'
 import json, sys

@@ -89,3 +89,6 @@
 /System/Library/LaunchDaemons/com.apple.sysmond.plist
 /System/Library/Frameworks/AudioToolbox.framework/XPCServices
 /usr/bin/openssl
+/bin/zsh
+/usr/lib/zsh
+/usr/share/zsh
