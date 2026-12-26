@@ -35,6 +35,8 @@ static void note(NSString *what) {
 }
 
 static double guest_bar = -1; /* what the guest keeps free at the top for its menu bar, less than 0 until it has told */
+static CGSize beside_dock; /* what the Mac's Dock took from the guest's windows when the guest first heard of it */
+static void fit_screen(void);
 static bool one_full; /* a window of the guest has a full screen of its own, and shows */
 
 static NSScreen *home_screen(void) {
@@ -481,11 +483,16 @@ static bool black(CGRect r, bool fresh) {
 - (void)windowDidEnterFullScreen:(NSNotification *)n {
     note([NSString stringWithFormat:@"window %d has a full screen of %.0f x %.0f", self.number, self.frame.size.width, self.frame.size.height]);
     one_full = true;
-    [self fill:self.frame.size];
+    tell_dock();
+    fit_screen();
+    /* The guest's screen gets its new size a little later. */
+    for (int i = 0; i < 4; i++) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, i * i * 300000000ll), dispatch_get_main_queue(), ^{ if (one_full && self.full) [self fill:self.frame.size]; });
 }
 - (void)windowWillExitFullScreen:(NSNotification *)n {
     one_full = false;
     [self fill:NSMakeSize(0, 0)];
+    tell_dock();
+    fit_screen();
 }
 - (void)windowDidExitFullScreen:(NSNotification *)n {
     self.full = false;
@@ -562,7 +569,8 @@ static NSWindow *new_window(CGRect r, int layer) {
 static void tell_dock(void) {
     NSRect v = NSScreen.mainScreen.visibleFrame;
     double left = NSMinX(v) - NSMinX(home), right = NSMaxX(home) - NSMaxX(v), below = NSMinY(v) - NSMinY(home), high = home.size.height, across = home.size.width;
-    CGRect r = whole_on ? CGRectMake(0, 0, 0, 0) : left > 5 ? CGRectMake(0, 0, left, high) : right > 5 ? CGRectMake(across - right, 0, right, high) : CGRectMake(0, high - below, across, below);
+    if (!beside_dock.width && !beside_dock.height) beside_dock = CGSizeMake(fmax(left, right), left > 5 || right > 5 ? 0 : below);
+    CGRect r = whole_on || one_full ? CGRectMake(0, 0, 0, 0) : left > 5 ? CGRectMake(0, 0, left, high) : right > 5 ? CGRectMake(across - right, 0, right, high) : CGRectMake(0, high - below, across, below);
     say([NSString stringWithFormat:@"dock %.0f %.0f %.0f %.0f %d\n", r.origin.x, r.origin.y, r.size.width, r.size.height, left > 5 ? 3 : right > 5 ? 4 : 2]);
 }
 

@@ -564,8 +564,9 @@ static void choose(NSString *line, bool window) {
 static void put_dock(const char *place) {
     double x, y, w, h;
     int side;
-    int (*me)(void) = dlsym(RTLD_DEFAULT, "SLSMainConnectionID"), (*set)(int, CGRect, int) = dlsym(RTLD_DEFAULT, "SLSSetDockRectWithReason");
-    if (me && set && sscanf(place, "%lf %lf %lf %lf %d", &x, &y, &w, &h, &side) == 5) set(me(), CGRectMake(x, y, w, h), side);
+    int (*me)(void) = dlsym(RTLD_DEFAULT, "SLSMainConnectionID"), (*set)(int, CGRect, int, int) = dlsym(RTLD_DEFAULT, "SLSSetDockRectWithReason");
+    int why = 1;
+    if (me && set && sscanf(place, "%lf %lf %lf %lf %d %d", &x, &y, &w, &h, &side, &why) >= 5) set(me(), CGRectMake(x, y, w, h), side, why);
 }
 
 /* Where the whole screen shows, apps need the menu bar in it. In recovery a program of its own draws that. */

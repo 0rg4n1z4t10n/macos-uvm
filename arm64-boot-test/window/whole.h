@@ -7,9 +7,11 @@ static CGSize fitted; /* the size that the guest's screen was last asked to have
 /* The guest's screen takes the size of the whole view, and its first size again when the windows are back. */
 static void fit_screen(void) {
     CGSize s = whole_on ? whole.contentView.bounds.size : home.size;
+    /* A program keeps the size that it read when it started for the room beside the Dock, so for a full screen window the guest's screen is that much larger. */
+    if (one_full) s.width += beside_dock.width, s.height += beside_dock.height + fmax(guest_bar, 0) + 10;
     s = CGSizeMake(fmax(640, floor(s.width / 2) * 2), fmax(400, floor(s.height / 2) * 2));
     if (!windows_resize || CGSizeEqualToSize(s, fitted.width ? fitted : home.size)) return;
-    int dots = whole.backingScaleFactor > 1 ? 2 : 1;
+    int dots = home_screen().backingScaleFactor > 1 ? 2 : 1;
     fitted = s;
     windows_resize((int)s.width * dots, (int)s.height * dots);
     say([NSString stringWithFormat:@"size %.0f %.0f %d\n", s.width, s.height, dots]);
