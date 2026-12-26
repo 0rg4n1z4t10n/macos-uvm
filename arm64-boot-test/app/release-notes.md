@@ -3,6 +3,12 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.28:**
+  - **Open in the VM > Compare Ways to Start Terminal** starts Terminal 30 times in five ways, in turns, and gives the median, lowest and highest time from the click to the picture for each. Two more starts are watched closely, to see what Terminal waits for.
+  - An app starts as soon as the VM's window server is there. Two helpers that asked for it before are gone.
+  - The first start after an update no longer makes the VM's system disk anew, unless that disk itself changed. This update still does, once.
+  - The report has all that the app in the VM printed.
+  - **Remote > Experiments on This Mac…**: with your start, programs of ours can run on this Mac in a sandbox, to time new versions. README.md says what they can and can't do. Off until you start it.
 - **New since 0.0.27:**
   - Every line of the log has the time to the millisecond and the milliseconds since your click. At the first real picture the log lists each step from the click on and the total, and also counts from the start of macOS Boot Test itself.
   - What was made anew at every start is made once, until something that it depends on changes: the disk with our programs and Calculator, the kernel's file and the app folders. The first start after an update still makes them.

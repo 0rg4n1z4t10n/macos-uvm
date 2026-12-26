@@ -192,9 +192,11 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
     NSInteger pressed = ask(@"Let experiments run on this Mac?",
         @"Whoever has the private half of this key can run programs on this Mac, not only in a VM, to try and time new versions of the VM.\n\n"
          "They run as your user without administrator rights, in a sandbox: they can write only to ~/Library/Caches/macos-uvm-boot-test/lab, up to 40 GB, and can't read your files, keychain, clipboard, "
-         "camera, microphone or screen, open apps, or reach your network or the internet, except Apple's download servers. They can use the hypervisor, for two VMs at most, the graphics card, "
+         "camera, microphone or screen, open apps, or reach your network or the internet, except Apple's download servers.\n\n"
+         "ONE GAP that macOS's sandbox can't close: they can read how your other open programs were started. That can include passwords or tokens that somebody gave a program on its command line or in its settings.\n\n"
+         "They can use the hypervisor, for two VMs at most, the graphics card, "
          "and up to half of the memory.\n\n"
-         "Windows are off unless you tick the box. With it they can open windows here, and they can see the names of the apps that run, which windows are open and where, not what is in them.\n\n"
+         "Windows are off unless you tick the box. Timing an app up to its picture needs them. With it they can open windows here, and they can see the names of the apps that run, which windows are open and where, not what is in them.\n\n"
          "The app tries these limits first and opens nothing if one doesn't hold. Each command shows here, but not text that is sent to a command to read. Stop, quitting the app or the end of the time ends everything that was started.",
         @[@"1 Hour", @"3 Hours", @"6 Hours", @"12 Hours", @"Cancel"], @"ssh-ed25519 …", &line, @"Let experiments show windows", &windows);
     if (pressed < 0 || pressed >= (NSInteger)hours.count) return;

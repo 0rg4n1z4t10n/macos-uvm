@@ -9,6 +9,7 @@ VERSION=${VERSION:-0.0.1}
 name="macOS Boot Test" file=macos-boot-test
 [ -z "${PREVIEW:-}" ] || { name="uvm Preview"; file=macos-uvm-apple-silicon-preview; export NO_REMOTE=1; }
 out=build; rm -rf $out; mkdir -p $out
+[ -n "${PREVIEW:-}" ] || LAB=1
 mac=1; [ "$(uname -s)" = Darwin ] || { mac=; . linux/setup.sh; }
 arch=arm64; [ "${1:-}" = tool ] && [ -n "$mac" ] && arch=$(uname -m)
 flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -I../vmm/hv/src/include "-DLIST_CODE=\"$(src/list-code.sh)\"" -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DVERSION="\"$VERSION\"" ${PREVIEW:+-DPREVIEW})

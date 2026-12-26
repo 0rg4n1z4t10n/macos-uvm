@@ -24,7 +24,7 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
   and a minimized window goes there too.
 - **Dock:** a VM app gets a small app folder of its own next to the disks, such as `Terminal.app`, with a copy of this program, because the Dock takes
   the name from there. Remove Files deletes it too. Another app that is opened inside the VM gets such a program of its own, and all of them end with the VM.
-- **Remote session:** nothing of it is there or runs until you press **Remote Session…**, see below.
+- **Remote session and experiments:** nothing of them is there or runs until you pick **Remote > Session in the VM…**, see below.
 - **Report:** chip, power mode, macOS version, memory size, timings and the guest kernel's log. Copies stay in the same folder as
   `check.txt`, `check-whole.txt`, `report.txt` and one file for each app, with pictures of the guest's screen: `screen.png` as this
   Mac got it, `guest-*.jpg` as the guest sees it.
@@ -36,8 +36,25 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 - **Test Drawing** starts the VM once and draws in several ways, before and after the window server's first 35 seconds. Its report is short enough to paste. **Save Whole Report** writes every line to a file.
 - **Open in the VM** opens one app. The VM's graphics card runs in a process of its own, Apple's, in its newest mode, because blurred parts of windows need that.
   While the app is in front, its menus are in the Mac's menu bar, and its Dock icon lists its windows. In the whole screen the VM has a menu bar of its own.
-- **Remote Session…** lets one SSH key into the test VM from outside. **Remote Session for the Night…** does the same for twelve hours. See below.
+- **Open in the VM > Compare Ways to Start Terminal** starts Terminal 30 times in five ways, in turns, and says how long each took from the click to the picture: as it is today, with macOS's disk mapped
+  into the VM's memory, without three small tasks that macOS runs at its start, with a shorter list of drivers for the kernel, and with all three. Then two starts are watched more closely, to see
+  what Terminal waits for. Its window comes and goes meanwhile, and it takes about 4 minutes. Nothing of it stays on for other starts.
+- **Remote > Session in the VM…** lets one SSH key into the test VM from outside. **Session in the VM for the Night…** does the same for twelve hours. See below.
 - **Time Starts** is the long report with the times of many starts.
+
+## Experiments on this Mac
+
+**Remote > Experiments on This Mac…** lets the same key run programs on this Mac itself, not only in the VM, to try and time new versions of it without a new download each time. It uses the tunnel of the remote session.
+
+- **It starts only by hand**, for 1, 3, 6 or 12 hours, and never by itself or after a restart. While it is on, the window says so in red. **Stop**, quitting the app and the end of the time end it with all that it started, also what hides or
+  what belongs to a crashed session.
+- **What runs there** is an ordinary program of your user in macOS's sandbox (`src/lab.c` has the rules). It can write to one folder only, `~/Library/Caches/macos-uvm-boot-test/lab`, and read macOS's own files and this app's. It can't read your
+  files, keychain, clipboard, camera, microphone, screen or the system's log, open apps, change settings, become administrator, or see this Mac's serial number, addresses or name. Its only network is Apple's download servers.
+- **It may use** the hypervisor, for two VMs at most, the graphics card, 40 GB of disk while 20 GB stay free, and half of the memory. Whoever passes a limit is ended with all the rest.
+- **Windows only if you tick the box.** Then it also sees the names of the apps that run, and which windows are open and where, not what is in them.
+- **One gap is known.** macOS's sandbox can't stop a program from asking how another program of yours was started, with its arguments and settings, and those sometimes hold passwords or tokens. Nothing of ours asks for that.
+- **Before anything opens**, the app tries to break each limit from the inside. If one of them doesn't hold on your Mac, nothing is opened. The same test runs on GitHub's Macs (`test/lab.sh`).
+- **The log:** each command shows in the window and in `lab-log.txt` in the app's folder. Text that is sent to a command to read isn't in it.
 
 ## Remote session
 

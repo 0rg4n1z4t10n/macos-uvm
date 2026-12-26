@@ -15,7 +15,7 @@ while :; do
   (git log -1 --format='%h %s'; arm64-boot-test/test/lab.sh "$at") > "$at/all.txt" 2>&1 & job=$!
   while kill -0 $job 2> /dev/null && ((SECONDS - began < 600)); do sleep 2; done
   kill $job 2> /dev/null && echo "[stopped after 10 minutes]" >> "$at/all.txt"; wait $job; code=$?
-  echo "[try $n ended with $code after $((SECONDS - began)) s]" | tee -a "$at/all.txt"; cat "$at/all.txt"; publish
+  echo "[try $n ended with $code after $((SECONDS - began)) s]" | tee -a "$at/all.txt"; cat "$at/all.txt"; publish; [ $code = 0 ] && exit 0
   waited=$SECONDS old=$(git rev-parse HEAD)
   while git fetch -q --depth 1 origin "$GITHUB_REF_NAME"; [ "$(git rev-parse FETCH_HEAD)" = "$old" ]; do
     ((SECONDS > 2400 || SECONDS - waited > 240)) && exit $code
