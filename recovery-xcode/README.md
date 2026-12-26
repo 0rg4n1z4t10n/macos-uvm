@@ -33,29 +33,8 @@ right; the wallpaper and two widgets were missing on the first screenshot.
 
 ### What Recovery can take, and what needs full macOS
 
-Seen in the booted VM unless marked. Disk is what the addition holds; on the
-user's own Mac a map of the Mac's files (below) copies none of it. Start is the
-VM's time to the first command, with 4 GB of memory.
-
-| Needed for | Can Recovery take it? | How | Disk | VM's start, to the first command |
-|---|---|---|---|---|
-| Recovery itself | - | - | 2.2 GB | 2.9 to 5.9 s, three starts |
-| Compilers, linker | already works | Xcode on its own disk | 11.6 GB with the iOS and macOS SDKs | in the last row |
-| xcodebuild and its plug-ins | yes | full macOS's library cache | 4.1 GB more | 4.8 to 8.2 s, three starts |
-| same | yes | macOS's files in `added.txt` | 0.76 GB | in the last row |
-| App for iPhone, unsigned, with storyboard and asset catalog | yes, 57 s | same, plus CoreSimulator and an iOS runtime | 30 MB, 20.7 GB | in the last row |
-| App and its tests for the Simulator | yes, 111 s | same | 0 | 0 |
-| Simulator service without a login session | yes | launchd with Recovery's own jobs, 52 of which ran | under 1 MB | 0 until asked for, then 3 to 8 s |
-| iPhone Simulator with its home screen, without a GPU | yes, drawn in software, up after 437 s | iOS's library cache; the iPhone, first started on the Mac; `OpenCL.framework`, or the screen stays white | 3.7 GB, 0.5 GB, 0.1 GB | in the last row |
-| Unit tests | yes, all 4 pass in 87 s | `xpcroleaccountd`'s folder with mode 700, or Xcode's `dtarbiter` never starts and the test runner waits for ever | 0 | 0 |
-| UI tests | not yet | iOS is too slow to answer in time, or something is missing | - | - |
-| Signing ad hoc, macOS and iOS | yes | - | 0 | 0 |
-| Signing with a certificate | not yet, the test's own certificate isn't trusted | - | - | - |
-| User lookups (`getpwuid`) | not yet | full opendirectoryd job made every program wait at boot | - | - |
-| Everything above together | yes | four disks | about 44 GB, none of it copied but the iPhone's | not measured yet |
-
-Nothing so far has needed full macOS. All that was missing were files and
-service definitions, which a script takes from the host's own macOS.
+The list, with what each addition costs: [`what-works.md`](what-works.md). Building, signing, unit and UI tests of an iOS app all work; nothing that
+was tried needed an installed macOS. What iOS's programs want from the system, for other work: [`ios-programs.md`](ios-programs.md).
 
 ### On the base without firmware
 
@@ -132,6 +111,18 @@ Next session, run 51729042549, logs on `vmm-logs/51729042549-xcode`, a Mac about
 | 780 to 787 | the first start in a VM with the app built before, on a Mac that had become slow | iOS up and idle after 1,260 s, but `simctl bootstatus` never ended: `CoreSimulatorBridge` waited for `nanoregistryd`, which was off. With it switched on by `simctl spawn booted launchctl bootstrap` and the bridge restarted, app installs worked at once |
 | 788 | unit tests as the normal user, 240 services off | all 4 pass, 457 s beside iOS redrawing its widgets |
 | 788 | UI test | the message to `backboardd` gets its answer now; then `Timed out waiting for AX loaded notification` |
+| 792 | the VM's start in turns, three rounds, 4 GB | first command after 2.7 to 4.1 s (Recovery alone), 3.4 to 5.4 s (with the full library cache), 3.5 to 5.3 s (everything, four disks) |
+| 793 | app and tests built, on a new and calmer Mac | 101 s |
+| 793 | signing by name with a certificate made in the VM, in a keychain of its own | a macOS program and the iPhone app sign and verify, though the certificate isn't trusted; the refusal in 632 was of the trust setting, not of the signature |
+| 793 | the iPhone's first start in the VM, as the normal user, `UVM_VMM_LAZY_TIMER=1` | 353 s |
+| 793 | unit tests, 60 s later | all 4 pass, 225 s |
+| 793 | **UI test** | **passes**, 338 s: 215 s for the test, of which 172 s are the app's launch |
+| 794 | the same iPhone's second start, in another VM | 297 s |
+| 794 | UI test right after it, then the unit tests | the test's runner was killed 60 s after its start; the unit tests pass, 316 s. `guest/settle.sh` now waits until the VM is calm |
+| 795 | 793's profile | exits cost a quarter of 752's (a calmer Mac), and the timer 1,300 settings a second at 24 us; copying and zeroing pages now come first, 40 % |
+| 796 | a layer that stands in for `/System/Library` and brings the full cache | mounted, but programs kept Recovery's cache: our guest programs were older than the change that lets process 1 ask the kernel for the new one |
+| 797 | the `build` layer with iOS's library cache | first command 7.8 s, app for iPhone 170 s |
+| 798 | the smaller library cache with the kernel's messages on | refused: `owned by uid=501 instead of 0` |
 
 **The Simulator must not run as root.** iOS's `backboardd` answers questions about accessibility settings. If a program isn't
 the normal user, it asks `backboardd` "as mobile", and in a Simulator of root's `backboardd` isn't either, so its

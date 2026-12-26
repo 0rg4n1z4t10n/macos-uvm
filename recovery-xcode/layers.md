@@ -123,7 +123,7 @@ loads into holes. A layer doesn't store them and a sparse file has no blocks for
 | Smaller cache: all three and what they link to | 1,573 | 3.44 GB | measured, script 707: 2.3 GB of the libraries' own, 1.1 GB of shared tables and shared pages |
 
 The 1.5 GB saved are less than the 2.7 to 3.3 GB estimated before: links pull in 1,342 libraries for the 231 asked for,
-and kept data points into 353 MB of cut ones. A VM with it didn't start, twice (script 707), so the layers use the full cache.
+and kept data points into 353 MB of cut ones. A VM with it didn't start (707, 798), because its files weren't root's; `spec.sh` says so now. Until it's proven the layers use the full cache.
 
 **What stays.** For each library to keep and all it links to: its segments, symbol
 table, export list and the pages of the string pool its symbols use. Everything
