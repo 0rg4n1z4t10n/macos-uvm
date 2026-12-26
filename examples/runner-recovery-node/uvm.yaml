@@ -13,7 +13,6 @@ labels:
   org.opencontainers.image.source: https://github.com/0rg4n1z4t10n/macos-uvm
   org.opencontainers.image.description: GitHub Actions runner on the macOS recovery base, with Node.js in its tool cache
 services: [runner]
-boot-args: [amfi_get_out_of_my_way=1]
 layer:
   name: actions-runner
   writable: true
