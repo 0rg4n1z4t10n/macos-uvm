@@ -43,9 +43,6 @@ def answers(url):
         return None, str(getattr(e, "code", e))
 
 
-found = {}
-
-
 def text_of(url):
     try:
         return get(url).read().decode("utf-8", "replace").replace("\\/", "/")
@@ -54,32 +51,34 @@ def text_of(url):
         return ""
 
 
-pool = concurrent.futures.ThreadPoolExecutor(3)
-for who, urls in pages():
-    n = set()
-    for text in pool.map(text_of, urls):
-        for m in ADDRESS.finditer(text):
-            found.setdefault(m[2], {"version": m[1], "urls": []})
-            url = m[0].replace("http:", "https:")
-            if url not in found[m[2]]["urls"]:
-                found[m[2]]["urls"].append(url)
-            n.add(m[2])
-    print("%s: %d pages, %d builds" % (who, len(urls), len(n)), flush=True)
-for a in json.load(open(pathlib.Path(__file__).parent.parent / "releases.json"))["addresses"]:
-    if a["kind"] == "ipsw":
-        e = found.setdefault(a["build"], {"version": a["version"], "urls": []})
-        if a["url"] not in e["urls"]:
-            e["urls"].append(a["url"])
-key = lambda b: ([int(x) for x in found[b]["version"].split(".")], len(b), b)
-out = []
-with concurrent.futures.ThreadPoolExecutor(8) as pool:
-    todo = [(b, u) for b in sorted(found, key=key) for u in found[b]["urls"]]
-    for (b, u), (size, when) in zip(todo, pool.map(lambda x: answers(x[1]), todo)):
-        print("%-8s %-9s %s %s" % (found[b]["version"], b, size, when))
-        if size and not any(o["build"] == b for o in out):
-            out.append({"version": found[b]["version"], "build": b, "size": size, "url": u})
-gone = [found[b]["version"] + " " + b for b in sorted(found, key=key) if not any(o["build"] == b for o in out)]
-print("%d of %d builds are still there; gone: %s" % (len(out), len(found), ", ".join(gone) or "none"))
-if len(sys.argv) > 1:
-    with open(sys.argv[1], "w") as f:
-        f.write("[\n" + ",\n".join(" " + json.dumps(o) for o in out) + "\n]\n")
+if __name__ == "__main__":
+    found = {}
+    pool = concurrent.futures.ThreadPoolExecutor(3)
+    for who, urls in pages():
+        n = set()
+        for text in pool.map(text_of, urls):
+            for m in ADDRESS.finditer(text):
+                found.setdefault(m[2], {"version": m[1], "urls": []})
+                url = m[0].replace("http:", "https:")
+                if url not in found[m[2]]["urls"]:
+                    found[m[2]]["urls"].append(url)
+                n.add(m[2])
+        print("%s: %d pages, %d builds" % (who, len(urls), len(n)), flush=True)
+    for a in json.load(open(pathlib.Path(__file__).parent.parent / "releases.json"))["addresses"]:
+        if a["kind"] == "ipsw":
+            e = found.setdefault(a["build"], {"version": a["version"], "urls": []})
+            if a["url"] not in e["urls"]:
+                e["urls"].append(a["url"])
+    key = lambda b: ([int(x) for x in found[b]["version"].split(".")], len(b), b)
+    out = []
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        todo = [(b, u) for b in sorted(found, key=key) for u in found[b]["urls"]]
+        for (b, u), (size, when) in zip(todo, pool.map(lambda x: answers(x[1]), todo)):
+            print("%-8s %-9s %s %s" % (found[b]["version"], b, size, when))
+            if size and not any(o["build"] == b for o in out):
+                out.append({"version": found[b]["version"], "build": b, "size": size, "url": u})
+    gone = [found[b]["version"] + " " + b for b in sorted(found, key=key) if not any(o["build"] == b for o in out)]
+    print("%d of %d builds are still there; gone: %s" % (len(out), len(found), ", ".join(gone) or "none"))
+    if len(sys.argv) > 1:
+        with open(sys.argv[1], "w") as f:
+            f.write("[\n" + ",\n".join(" " + json.dumps(o) for o in out) + "\n]\n")

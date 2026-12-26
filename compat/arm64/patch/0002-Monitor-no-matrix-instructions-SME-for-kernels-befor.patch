@@ -1,0 +1,42 @@
+From ef58471e4e3bb8c33cfde277544212b89a284b69 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 22:47:10 +0000
+Subject: [PATCH 2/3] Monitor: no matrix instructions (SME) for kernels before
+ macOS 15
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ arm64-boot-test/linux/include/Hypervisor/Hypervisor.h | 1 +
+ arm64-boot-test/src/vmm.c                             | 4 ++++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/arm64-boot-test/linux/include/Hypervisor/Hypervisor.h b/arm64-boot-test/linux/include/Hypervisor/Hypervisor.h
+index 7daa8b33..a22db08a 100644
+--- a/arm64-boot-test/linux/include/Hypervisor/Hypervisor.h
++++ b/arm64-boot-test/linux/include/Hypervisor/Hypervisor.h
+@@ -33,6 +33,7 @@ typedef enum : uint16_t {
+     HV_SYS_REG_ELR_EL1 = 0xc201,
+     HV_SYS_REG_ESR_EL1 = 0xc290,
+     HV_SYS_REG_FAR_EL1 = 0xc300,
++    HV_SYS_REG_ID_AA64PFR1_EL1 = 0xc021,
+     HV_SYS_REG_MPIDR_EL1 = 0xc005,
+     HV_SYS_REG_SCTLR_EL1 = 0xc080,
+     HV_SYS_REG_SPSR_EL1 = 0xc200,
+diff --git a/arm64-boot-test/src/vmm.c b/arm64-boot-test/src/vmm.c
+index 28dbbf2a..e4d05318 100644
+--- a/arm64-boot-test/src/vmm.c
++++ b/arm64-boot-test/src/vmm.c
+@@ -468,6 +468,10 @@ static void *cpu_main(void *arg) {
+     hv_vcpu_config_t cfg = hv_vcpu_config_create();
+     HV_OK(hv_vcpu_create(&c->vcpu, &c->exit, cfg));
+     HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_MPIDR_EL1, 0x80000000ull | (unsigned)c->id));
++    /* The first Macs with the matrix instructions (SME) came with macOS 15. An older kernel isn't made for this Mac's kind of them: 14.6.1 panics. So it gets a processor without. */
++    uint64_t features;
++    if (L->darwin && L->darwin < 24 && !hv_vcpu_get_sys_reg(c->vcpu, HV_SYS_REG_ID_AA64PFR1_EL1, &features))
++        HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_ID_AA64PFR1_EL1, features & ~(0xfull << 24)));
+     HV_OK(hv_vcpu_set_vtimer_offset(c->vcpu, clock_offset));
+     hv_ipa_t frame = 0;
+     HV_OK(hv_gic_get_redistributor_base(c->vcpu, &frame));
+-- 
+2.43.0
+

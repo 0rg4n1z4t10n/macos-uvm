@@ -35,13 +35,29 @@ int main(int argc, char **argv) {
     if (ram == MAP_FAILED) return 2;
     int bad = boot_place(&m, &in, ram, l);
     bool waits = !bad && storage_answers_late(ram, l, 2500);
-    unsigned calls = 0;
+    unsigned calls = 0, ids[16] = {0}, others = 0;
     const uint8_t *k = ram + (l->kc_pa - m.ram_base);
-    for (uint64_t o = 0; l->kc_size && o + 4 <= l->kc_size; o += 4) calls += rd32(k + o) == 0xd4000002;
+    for (uint64_t o = 0; l->kc_size && o + 4 <= l->kc_size; o += 4) {
+        if (rd32(k + o) != 0xd4000002) continue;
+        calls++;
+        /* The number of the call: "mov w0, #low; movk w0, #0xc100, lsl #16" or the other way round, shortly before. */
+        uint32_t low = ~0u, high = 0;
+        for (uint64_t b = o; b > 4 && b + 80 > o && (low == ~0u || !high); b -= 4) {
+            uint32_t w = rd32(k + b - 4), v = w >> 5 & 0xffff;
+            if ((w & 0x1f) || (w & 0x1f800000) != 0x12800000) continue;
+            if (w >> 21 & 1) high = v;
+            else low = v;
+            if (high && low == ~0u && (w >> 29 & 3) == 2) low = 0;
+        }
+        if (high == 0xc100 && low < 16) ids[low]++;
+        else others++;
+    }
 #define AT(x) (unsigned long long)((x) ? (x)-l->kc_va : 0)
     printf("{\"placed\": %s, \"error\": \"%s\", \"keys\": %d, \"calls\": %u, \"wait\": %llu, \"wait_ms\": %u, \"root\": %llu, \"halt\": %llu, \"variant\": %llu, "
-           "\"load\": %llu, \"save\": %llu, \"sleep\": %llu, \"storage\": %s, \"size\": %llu, \"kexts\": %d}\n",
+           "\"load\": %llu, \"save\": %llu, \"sleep\": %llu, \"storage\": %s, \"size\": %llu, \"kexts\": %d, \"darwin\": %d, \"other_calls\": %u, \"ids\": [",
            bad ? "false" : "true", l->error, l->nsites, calls, AT(l->sleep_va), l->sleep_ms, AT(l->root_check_va), AT(l->halt_va), AT(l->variant_va),
-           AT(l->storage_va[0]), AT(l->storage_va[1]), AT(l->storage_va[2]), waits ? "true" : "false", (unsigned long long)l->kc_size, l->nkexts);
+           AT(l->storage_va[0]), AT(l->storage_va[1]), AT(l->storage_va[2]), waits ? "true" : "false", (unsigned long long)l->kc_size, l->nkexts, l->darwin, others);
+    for (int i = 0; i < 8; i++) printf("%s%u", i ? ", " : "", ids[i]);
+    puts("]}");
     return 0;
 }

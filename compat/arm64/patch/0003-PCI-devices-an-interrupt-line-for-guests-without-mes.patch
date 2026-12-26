@@ -1,0 +1,395 @@
+From d3a05474d4bc5910aa8dbf4609cba70b86bbec50 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 22:56:08 +0000
+Subject: [PATCH 3/3] PCI devices: an interrupt line for guests without message
+ interrupts, macOS 12 and 13
+
+Their device tree has no message frame. Each device then gets the line that the tree's interrupt-base and its slot name, up until the driver has read the interrupt register.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ arm64-boot-test/pci/pci.c               | 19 ++++++++++--
+ arm64-boot-test/pci/pci.h               |  4 +++
+ arm64-boot-test/pci/test/run.sh         |  3 ++
+ arm64-boot-test/pci/test/test_devices.c |  2 +-
+ arm64-boot-test/pci/test/test_pci.c     | 39 ++++++++++++++++++++++++-
+ arm64-boot-test/pci/test/test_vsock.c   |  2 +-
+ arm64-boot-test/pci/test/testvm.c       | 26 +++++++++++++++--
+ arm64-boot-test/pci/test/testvm.h       |  5 ++--
+ arm64-boot-test/src/loader.c            |  8 +++--
+ arm64-boot-test/src/loader.h            |  2 ++
+ arm64-boot-test/src/vmm.c               |  4 ++-
+ arm64-boot-test/test/test_loader.c      | 18 ++++++++++++
+ 12 files changed, 119 insertions(+), 13 deletions(-)
+
+diff --git a/arm64-boot-test/pci/pci.c b/arm64-boot-test/pci/pci.c
+index f0da7dda..ad81a292 100644
+--- a/arm64-boot-test/pci/pci.c
++++ b/arm64-boot-test/pci/pci.c
+@@ -17,6 +17,8 @@
+ #define BAR_PENDING 0x5000u
+ 
+ #define CMD_MEMORY 2
++#define CMD_NO_LINE 0x400
++#define STATUS_LINE 8
+ #define CMD_WRITABLE 0x0546
+ #define MSIX_ENABLE 0x8000
+ #define MSIX_MASK_ALL 0x4000
+@@ -35,7 +37,7 @@ struct function {
+     uint32_t pending;
+     unsigned cap_msi, cap_msix, cap_window;
+     uint32_t after; /* queues to interrupt for once the lock is free */
+-    bool msi_was_on, per_queue;
++    bool msi_was_on, per_queue, line_up;
+     uint8_t *link;
+ };
+ 
+@@ -139,6 +141,15 @@ static void deliver_pending(struct function *f, irq_list *l) {
+     }
+ }
+ 
++static void set_line(struct function *f) {
++    bool up = f->vs->vs_isr && !msix_on(f) && !msi_on(f);
++    if (!C.line) return;
++    f->pi.cfg[6] = (uint8_t)((f->pi.cfg[6] & ~STATUS_LINE) | (up ? STATUS_LINE : 0));
++    up = up && !(pci_get_cfgdata16(&f->pi, 4) & CMD_NO_LINE);
++    if (up != f->line_up) C.line(C.ctx, 32 + C.line_spi + f->pi.pi_slot, up);
++    f->line_up = up;
++}
++
+ void vq_interrupt(struct virtio_softc *vs, struct vqueue_info *vq) {
+     struct function *f = of(vs->vs_pi);
+     irq_list l = {0};
+@@ -151,6 +162,7 @@ void vq_interrupt(struct virtio_softc *vs, struct vqueue_info *vq) {
+             f->pending |= 1u << vq->vq_msix_idx;
+             deliver_pending(f, &l);
+         }
++        set_line(f);
+     }
+     pthread_mutex_unlock(vs->vs_mtx);
+     send_all(&l);
+@@ -174,6 +186,7 @@ static void interrupts_changed(struct function *f, irq_list *l) {
+     }
+     f->msi_was_on = msi;
+     deliver_pending(f, l);
++    set_line(f);
+ }
+ 
+ /* BAR 0 */
+@@ -238,6 +251,7 @@ static void build_config(struct function *f, uint16_t type, uint32_t class, bool
+     pci_set_cfgdata16(&f->pi, 0x2e, (uint16_t)NUMBER("SUBDEVICE", 0x1100));
+     memcpy(f->pi.writable + 0x04, &(uint16_t){CMD_WRITABLE}, 2);
+     f->pi.writable[0x0c] = f->pi.writable[0x3c] = 0xff;
++    f->pi.cfg[0x3d] = C.line != NULL;
+     memcpy(f->pi.writable + 0x10, &(uint32_t){~(BAR_SIZE - 1)}, 4);
+ 
+     uint32_t at = 0x40;
+@@ -334,6 +348,7 @@ static uint64_t memory_access(uint64_t pa, unsigned size, bool write, uint64_t v
+         if (ours) {
+             if (write) trace(f, "BAR", SEEN_BAR + (unsigned)(at >> 12), at & 0xfff, size, write, v);
+             v = bar_access(f, (uint32_t)at, size, write, v, &l);
++            set_line(f);
+             if (!write) trace(f, "BAR", SEEN_BAR + (unsigned)(at >> 12), at & 0xfff, size, write, v);
+         }
+         uint32_t after = f->after;
+@@ -399,7 +414,7 @@ int pci_start(const pci_config *c, uint32_t guest_cid, const char *vsock_dir) {
+     char options[256];
+     struct sigaction pipe_action;
+     if (ndevices || !c->ram || !c->interrupt || strchr(vsock_dir, ',')) return -1;
+-    if (c->mem + c->mem_size > 1ull << 32 || c->mem_size < BAR_SIZE || c->msi_base_spi + c->msi_spis > 988) return -1;
++    if (c->mem + c->mem_size > 1ull << 32 || c->mem_size < BAR_SIZE || c->msi_base_spi + c->msi_spis > 988 || c->line_spi + FUNCTIONS >= 988) return -1;
+     if (snprintf(options, sizeof options, "guest_cid=%u,path=%s", guest_cid, vsock_dir) >= (int)sizeof options) return -1;
+     C = *c;
+     pci_log_level = (int)env("UVM_PCI_LOG", 0);
+diff --git a/arm64-boot-test/pci/pci.h b/arm64-boot-test/pci/pci.h
+index ab32f57f..e50e7dfb 100644
+--- a/arm64-boot-test/pci/pci.h
++++ b/arm64-boot-test/pci/pci.h
+@@ -8,6 +8,10 @@ typedef struct {
+     void *(*ram)(void *ctx, uint64_t pa, uint64_t len);   /* guest memory as a host pointer, NULL if outside */
+     void (*interrupt)(void *ctx, uint32_t intid);         /* raise one edge interrupt (INTID, that is SPI + 32) */
+     void *ctx;
++    /* For a guest without message interrupts, macOS 13 and older: each device gets an interrupt line of its own, line_spi and the number of its slot, that stays up until the
++     * driver has read the device's interrupt register. Called with the device's lock held. No lines when line is NULL. */
++    void (*line)(void *ctx, uint32_t intid, bool up);
++    uint32_t line_spi;
+ } pci_config;
+ 
+ /*
+diff --git a/arm64-boot-test/pci/test/run.sh b/arm64-boot-test/pci/test/run.sh
+index 1d78891c..862d0e55 100755
+--- a/arm64-boot-test/pci/test/run.sh
++++ b/arm64-boot-test/pci/test/run.sh
+@@ -34,6 +34,9 @@ for variant in "$@"; do
+     run "$out/devices-$variant"
+     run UVM_PCI_MSIX=0 UVM_DISK_AT_ONCE=0 "$out/devices-$variant"
+     run "$out/pci-$variant"
++    run TEST_LINE=1 "$out/pci-$variant"
++    run TEST_LINE=1 "$out/devices-$variant"
++    run TEST_LINE=1 TEST_IRQ=line TEST_SCALE=$scale "$out/vsock-$variant"
+     run UVM_PCI_MSIX=0 UVM_PCI_BRIDGE=1 UVM_PCI_LOG=1 "$out/pci-$variant"
+     run UVM_PCI_MSI=0 "$out/pci-$variant"
+     run UVM_PCI_MSI=4 UVM_PCI_INDIRECT=1 "$out/pci-$variant"
+diff --git a/arm64-boot-test/pci/test/test_devices.c b/arm64-boot-test/pci/test/test_devices.c
+index 40fb2e18..d8e157b7 100644
+--- a/arm64-boot-test/pci/test/test_devices.c
++++ b/arm64-boot-test/pci/test/test_devices.c
+@@ -16,7 +16,7 @@ static void up(unsigned slot, unsigned device, uint64_t bar, int queues, uint32_
+     vm_slot = slot;
+     vm_device = device;
+     vm_enumerate(bar);
+-    vm_irq_mode(vm.cap_msix ? IRQ_MSIX : IRQ_MSI);
++    vm_irq_mode(getenv("TEST_LINE") ? IRQ_LINE : vm.cap_msix ? IRQ_MSIX : IRQ_MSI);
+     vio_negotiate(features);
+     for (int i = 0; i < queues; i++) gvq_setup(&q[i], i, 0);
+     vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 15);
+diff --git a/arm64-boot-test/pci/test/test_pci.c b/arm64-boot-test/pci/test/test_pci.c
+index 41992e39..c818dc53 100644
+--- a/arm64-boot-test/pci/test/test_pci.c
++++ b/arm64-boot-test/pci/test/test_pci.c
+@@ -433,6 +433,43 @@ test_msi(void)
+ 	cfg_write(flags, 2, 0);
+ }
+ 
++static void
++test_line(void)
++{
++	int flags = vm.cap_msix + PCI_MSIX_FLAGS, own = LINE_SPI + 32 + vm_slot;
++	unsigned long before;
++
++	if (getenv("TEST_LINE") == NULL)
++		return;
++	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 0);
++	vm_irq_mode(IRQ_LINE);
++	driver_up();
++	mmio_read(vm.isr, 1);
++	before = STAT(vm.by_intid[own]);
++	CHECK(!vm.lines[vm_slot - 1] && !(cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT));
++	provoke();
++	CHECK(vm.lines[vm_slot - 1] && STAT(vm.by_intid[own]) == before + 1 && cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT);
++	/* The driver may hold the line down. */
++	cfg_write(PCI_COMMAND, 2, PCI_COMMAND_MEMORY | PCI_COMMAND_MASTER | PCI_COMMAND_INTX_DISABLE);
++	CHECK(!vm.lines[vm_slot - 1] && cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT);
++	cfg_write(PCI_COMMAND, 2, PCI_COMMAND_MEMORY | PCI_COMMAND_MASTER);
++	CHECK(vm.lines[vm_slot - 1]);
++	CHECK(mmio_read(vm.isr, 1) == 1 && !vm.lines[vm_slot - 1] && mmio_read(vm.isr, 1) == 0);
++	/* Messages take the line's place. */
++	if (vm.cap_msix) {
++		provoke();
++		CHECK(vm.lines[vm_slot - 1]);
++		cfg_write(flags, 2, PCI_MSIX_FLAGS_ENABLE);
++		CHECK(!vm.lines[vm_slot - 1]);
++		provoke();
++		CHECK(!vm.lines[vm_slot - 1]);
++		cfg_write(flags, 2, 0);
++		CHECK(vm.lines[vm_slot - 1]);
++	}
++	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 0);
++	CHECK(!vm.lines[vm_slot - 1]);
++}
++
+ static void
+ test_exchange(void)
+ {
+@@ -607,7 +644,7 @@ test_rubbish_rings(void)
+ 
+ #define T(name) { #name, test_##name }
+ static const struct { const char *name; void (*run)(void); } tests[] = {
+-	T(bus), T(bar), T(registers), T(window), T(frame), T(msix), T(msi),
++	T(bus), T(bar), T(registers), T(window), T(frame), T(msix), T(msi), T(line),
+ 	T(exchange), T(garbage), T(rubbish_rings),
+ };
+ 
+diff --git a/arm64-boot-test/pci/test/test_vsock.c b/arm64-boot-test/pci/test/test_vsock.c
+index f50b58c5..5af1ba6c 100644
+--- a/arm64-boot-test/pci/test/test_vsock.c
++++ b/arm64-boot-test/pci/test/test_vsock.c
+@@ -957,7 +957,7 @@ main(int argc, char **argv)
+ 	CHECK(mkdtemp(dir) != NULL);
+ 	if (getenv("TEST_IRQ") != NULL)
+ 		guest_default.irq_mode = strcmp(getenv("TEST_IRQ"), "msi") == 0 ?
+-			IRQ_MSI : IRQ_MSIX;
++			IRQ_MSI : getenv("TEST_LINE") ? IRQ_LINE : IRQ_MSIX;
+ 	guest_default.indirect = getenv("UVM_PCI_INDIRECT") != NULL;
+ 	CHECK(vm_start(CID, dir) == 0);
+ 	vm_enumerate(MEM + 0x100000);
+diff --git a/arm64-boot-test/pci/test/testvm.c b/arm64-boot-test/pci/test/testvm.c
+index 92125dc3..fd7cc20a 100644
+--- a/arm64-boot-test/pci/test/testvm.c
++++ b/arm64-boot-test/pci/test/testvm.c
+@@ -97,6 +97,21 @@ interrupt(void *ctx, uint32_t intid)
+ 	pthread_mutex_unlock(&vm.irq_mtx);
+ }
+ 
++static void
++line(void *ctx, uint32_t intid, bool up)
++{
++	CHECK(ctx == &vm && intid > 32 + LINE_SPI && intid <= 32 + LINE_SPI + 16);
++	pthread_mutex_lock(&vm.irq_mtx);
++	CHECK(vm.lines[intid - 33 - LINE_SPI] != up);
++	vm.lines[intid - 33 - LINE_SPI] = up;
++	if (up)
++		STAT_ADD(vm.by_intid[intid], 1);
++	if (up && intid == 32 + LINE_SPI + vm_slot)
++		STAT_ADD(vm.irqs, 1);
++	pthread_cond_broadcast(&vm.irq_cond);
++	pthread_mutex_unlock(&vm.irq_mtx);
++}
++
+ void
+ vm_irq_mode(enum irq_mode mode)
+ {
+@@ -109,6 +124,10 @@ vm_irq_mode(enum irq_mode mode)
+ 		cfg_write(vm.cap_msix + PCI_MSIX_FLAGS, 2, 0);
+ 	if (vm.cap_msi)
+ 		cfg_write(vm.cap_msi + PCI_MSI_FLAGS, 2, 0);
++	if (mode == IRQ_LINE) {
++		CHECK(cfg_read(PCI_INTERRUPT_PIN, 1) == 1);
++		return;
++	}
+ 	if (mode == IRQ_MSI) {
+ 		int messages = (int)cfg_read(vm.cap_msi + PCI_MSI_FLAGS, 2) >> 1 & 7;
+ 
+@@ -138,7 +157,7 @@ vm_irq_wait(void)
+ 
+ 	for (;;) {
+ 		pthread_mutex_lock(&vm.irq_mtx);
+-		while (!vm.irq_edge && !vm.irq_stop)
++		while (!(vm.irq_mode == IRQ_LINE ? vm.lines[vm_slot - 1] : vm.irq_edge) && !vm.irq_stop)
+ 			pthread_cond_wait(&vm.irq_cond, &vm.irq_mtx);
+ 		stop = vm.irq_stop;
+ 		vm.irq_edge = false;
+@@ -170,7 +189,8 @@ vm_start(uint32_t cid, const char *dir)
+ 	pci_config c = { .ecam = ECAM, .ecam_size = 0x10000000, .mem = MEM,
+ 		.mem_size = MEM_SIZE, .msi_frame = FRAME,
+ 		.msi_base_spi = BASE_SPI, .msi_spis = SPIS, .ram = ram,
+-		.interrupt = interrupt, .ctx = &vm };
++		.interrupt = interrupt, .ctx = &vm,
++		.line = getenv("TEST_LINE") ? line : NULL, .line_spi = LINE_SPI };
+ 
+ 	vm_init();
+ 	return (pci_start(&c, cid, dir));
+@@ -185,7 +205,7 @@ vm_enumerate(uint64_t bar)
+ 	CHECK(cfg_read(PCI_VENDOR_ID, 4) == (vm_device << 16 | 0x1af4));
+ 	CHECK(cfg_read(PCI_REVISION_ID, 1) >= 1);
+ 	CHECK((cfg_read(PCI_HEADER_TYPE, 1) & 0xff) == 0);
+-	CHECK(cfg_read(PCI_INTERRUPT_PIN, 1) == 0);
++	CHECK(cfg_read(PCI_INTERRUPT_PIN, 1) == (getenv("TEST_LINE") != NULL));
+ 	CHECK(cfg_read(PCI_SUBSYSTEM_ID, 2) >= 0x40);
+ 	CHECK(cfg_read(PCI_STATUS, 2) & PCI_STATUS_CAP_LIST);
+ 
+diff --git a/arm64-boot-test/pci/test/testvm.h b/arm64-boot-test/pci/test/testvm.h
+index eda7c0b5..00741769 100644
+--- a/arm64-boot-test/pci/test/testvm.h
++++ b/arm64-boot-test/pci/test/testvm.h
+@@ -36,13 +36,14 @@ extern unsigned vm_slot, vm_device;
+ /* Offsets of a guest address from RAM_BASE index this. */
+ extern uint8_t *vm_ram;
+ 
+-enum irq_mode { IRQ_MSI, IRQ_MSIX };
++enum irq_mode { IRQ_MSI, IRQ_MSIX, IRQ_LINE };
++#define LINE_SPI 0x20
+ 
+ struct vm_dev {
+ 	enum irq_mode irq_mode;
+ 	pthread_mutex_t irq_mtx;
+ 	pthread_cond_t irq_cond;
+-	bool irq_edge, irq_stop;
++	bool irq_edge, irq_stop, lines[16];
+ 	unsigned long irqs, notifies;
+ 	unsigned long by_intid[1024];
+ 	uint8_t cap_msi, cap_msix, cap_window;
+diff --git a/arm64-boot-test/src/loader.c b/arm64-boot-test/src/loader.c
+index e1af6a79..67d29ea8 100644
+--- a/arm64-boot-test/src/loader.c
++++ b/arm64-boot-test/src/loader.c
+@@ -435,9 +435,13 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
+         if (!window || window->len != 28) return -1;
+         uint64_t frames[6] = {greg[0], greg[1], greg[2], greg[3], m->msi_frame - soc, 0x10000};
+         uint64_t map[3] = {m->pci_mem, m->pci_mem - soc, m->pci_mem_size};
+-        dt_set(gic, "reg", frames, sizeof frames);
+-        dt_setrange(pcie, "reg", m->ecam - soc, m->ecam_size);
++        dt_prop *line = dt_get(pcie, "interrupt-base");
++        l->pci_lines = !dt_get(pcie, "msi-frame-index");
++        if (l->pci_lines && (!line || line->len < 4)) return -1;
++        if (l->pci_lines) l->pci_line_spi = rd32(line->data);
++        else dt_set(gic, "reg", frames, sizeof frames);
+         memcpy(window->data + 4, map, sizeof map);
++        dt_setrange(pcie, "reg", m->ecam - soc, m->ecam_size);
+     }
+     static const char *never[] = {"avp-ctrr", "gfx", "iosurface-mapper"};
+     static const char *extra[] = {"avp-rtc", "pvpanic", "pl061-buttons"};
+diff --git a/arm64-boot-test/src/loader.h b/arm64-boot-test/src/loader.h
+index 25c285c2..9ffaefc1 100644
+--- a/arm64-boot-test/src/loader.h
++++ b/arm64-boot-test/src/loader.h
+@@ -46,6 +46,8 @@ typedef struct {
+     uint64_t load_start;
+     uint64_t aes_pa[2];
+     uint32_t aes_irq;
++    bool pci_lines; /* the guest knows no message interrupts (macOS 12 and 13): its tree says from which number on each PCI device has a line */
++    uint32_t pci_line_spi;
+     struct { uint64_t pa, len; uint32_t irq; } graphics[2]; /* the card, the surface mapper */
+     int nsites;
+     uint64_t site_va[MAX_SITES];
+diff --git a/arm64-boot-test/src/vmm.c b/arm64-boot-test/src/vmm.c
+index e4d05318..b53ae261 100644
+--- a/arm64-boot-test/src/vmm.c
++++ b/arm64-boot-test/src/vmm.c
+@@ -548,6 +548,8 @@ static void pci_interrupt(void *ctx, uint32_t id) {
+     HV_OK(hv_gic_set_spi(id, false));
+ }
+ 
++static void pci_line(void *ctx, uint32_t id, bool up) { HV_OK(hv_gic_set_spi(id, up)); }
++
+ /* These two lines are listed as levels, but the framework only says that something happened. Marked as pending, it stays until it's taken. */
+ static void graphics_interrupt(void *ctx, uint32_t id) {
+     HV_OK(hv_gic_set_spi(id, true));
+@@ -630,7 +632,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
+     ended = dispatch_semaphore_create(0);
+     if (o->vsock_dir) {
+         pci_config pci = {.ecam = m->ecam, .ecam_size = m->ecam_size, .mem = m->pci_mem, .mem_size = m->pci_mem_size, .msi_frame = m->msi_frame,
+-                          .msi_base_spi = 0x80, .msi_spis = 128, .ram = pci_ram, .interrupt = pci_interrupt};
++                          .msi_base_spi = 0x80, .msi_spis = 128, .ram = pci_ram, .interrupt = pci_interrupt, .line = l->pci_lines ? pci_line : NULL, .line_spi = l->pci_line_spi};
+         if (o->commands) listener = ask_listen(o->vsock_dir, READY_PORT);
+         if ((o->commands && listener < 0) || pci_start(&pci, GUEST, o->vsock_dir) || (o->add_devices && o->add_devices())) {
+             printf("error: the devices can't be made in %s\n", o->vsock_dir);
+diff --git a/arm64-boot-test/test/test_loader.c b/arm64-boot-test/test/test_loader.c
+index dadfaae4..c4616c99 100644
+--- a/arm64-boot-test/test/test_loader.c
++++ b/arm64-boot-test/test/test_loader.c
+@@ -62,6 +62,9 @@ static blob make_tree(void) {
+     uint64_t ranges[3] = {0, 0, 0x100000000};
+     dt_set(dt_ensure(r, "arm-io"), "ranges", ranges, 24);
+     dt_ensure(r, "arm-io/gic");
++    uint8_t window[28] = {0};
++    dt_set(dt_ensure(r, "arm-io/pcie"), "ranges", window, 28);
++    dt_set32(dt_path(r, "arm-io/pcie"), "interrupt-base", 32);
+     dt_ensure(r, "arm-io/avp-ctrr");
+     dt_ensure(r, "arm-io/avp-sealed-registers");
+     dt_ensure(r, "arm-io/avp-rtc");
+@@ -134,6 +137,21 @@ int main(void) {
+     dt_node *map = dt_path(t, "chosen/memory-map");
+     assert(rd(dt_get(map, "RAMDisk")->data) == l.ramdisk_pa && rd(dt_get(map, "AuxKC")->data) == ~0ull);
+     assert(rd(dt_get(dt_path(t, "arm-io/gic"), "reg")->data + 16) == m.gicr);
++    assert(dt_get(dt_path(t, "arm-io/gic"), "reg")->len == 32 && !l.pci_lines);
++    dt_node *old = dt_parse(in.devicetree.data, in.devicetree.len);
++    m.ecam = 0x40000000, m.ecam_size = 0x10000000, m.pci_mem = 0x50000000, m.pci_mem_size = 0x10000000, m.msi_frame = 0x1fff0000;
++    for (int with = 0; with < 2; with++) {
++        if (with) dt_set32(dt_path(old, "arm-io/pcie"), "msi-frame-index", 0);
++        blob again = {malloc(dt_size(old)), dt_size(old)}, before = in.devicetree;
++        dt_write(old, again.data);
++        in.devicetree = again;
++        assert(!boot_place(&m, &in, ram, &l));
++        t = dt_parse(P(l.dt_pa), l.dt_size);
++        assert(dt_get(dt_path(t, "arm-io/gic"), "reg")->len == (with ? 48 : 32) && l.pci_lines == !with && l.pci_line_spi == (with ? 0 : 32));
++        assert(rd(dt_get(dt_path(t, "arm-io/pcie"), "ranges")->data + 4) == m.pci_mem);
++        in.devicetree = before;
++    }
++    m.ecam = 0;
+     in.root_volume = "0A66D747-9AB5-488D-9686-F763DBC23041";
+     in.ramdisk.len = 0;
+     memset(ram, 0, 64 << 20);
+-- 
+2.43.0
+

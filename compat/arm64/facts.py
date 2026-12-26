@@ -6,8 +6,10 @@ from images import get
 
 TEXTS = ["rootvp not authenticated after mounting", "CPU halted\n", "-nobsdmgroot", "root-matching", "dt-panic", "avp-sealed-registers", "nvram-proxy-data", "nvram-raw", "has-xart",
          "ean-storage-present", "random-seed", "BNCH", "embedded-panic-log-size", "shared_region_pivot", "vm_compressor", "delay_above_gb", "guest_amx_version", "TrustCache", "osenvironment", "serial",
-         "launchd_unsecure_cache", "amfi_get_out_of_my_way", "cs_enforcement_disable", "keepsyms", "lp-sip0", "boot-manifest-hash"]
+         "launchd_unsecure_cache", "amfi_get_out_of_my_way", "cs_enforcement_disable", "keepsyms", "lp-sip0", "boot-manifest-hash", "3VVN", "DoNotUseSEP", "enable_sme", "msi-frame-index", "interrupt-base"]
 SYMBOLS = ["_storageWrite", "__ZN24AppleVirtualPlatformXART4loadEv", "__ZN24AppleVirtualPlatformXART4saveEv", "_IOSleep", "_os_variant_has_internal_diagnostics", "_arm_vm_init", "_load_static_trust_cache"]
+
+NUMBERS = ["arm-io/pcie/interrupt-base", "arm-io/pcie/ranges", "arm-io/pcie/msi-frame-index", "arm-io/gic/reg", "arm-io/ranges", "arm-io/aes/interrupts"]
 
 
 class Image:
@@ -82,22 +84,26 @@ def unwrap(b, d, name):
     return out
 
 
-def tree(b):
-    """The names in a device tree: node -> its properties' names and lengths."""
+def tree(b, numbers):
+    """The names in a device tree: node -> its properties' names and lengths. The properties that NUMBERS names, as node/property, are filled in there."""
     out = {}
 
     def node(p, path):
         n, kids = struct.unpack_from("<2I", b, p)
-        p, props, name = p + 8, {}, "?"
+        p, props, values, name = p + 8, {}, {}, "?"
         for _ in range(n):
             k = b[p:p + 32].split(b"\0")[0].decode("latin-1")
             l = struct.unpack_from("<I", b, p + 32)[0] & 0x7FFFFFFF
             if k == "name":
                 name = b[p + 36:p + 36 + l].split(b"\0")[0].decode("latin-1")
             props[k] = l
+            values[k] = b[p + 36:p + 36 + l]
             p += 36 + (l + 3 & ~3)
         path = path + "/" + name if path else "/" if path is None else name
         out[path] = props
+        for k, v in values.items():
+            if path + "/" + k in numbers:
+                numbers[path + "/" + k] = list(struct.unpack_from("<%dI" % (len(v) // 4), v))
         for _ in range(kids):
             p = node(p, "" if path == "/" else path)
         return p
@@ -145,7 +151,8 @@ def look(e, places):
         out["kexts"], out["kernel"], out["filetype"] = parts(b)
         out["texts"] = {x.strip(): x.encode() in b for x in TEXTS}
         out["symbols"] = {x: x.encode() + b"\0" in b for x in SYMBOLS}
-        out["tree"] = tree(t.read_bytes())
+        out["numbers"] = dict.fromkeys(NUMBERS)
+        out["tree"] = tree(t.read_bytes(), out["numbers"])
         r = subprocess.run([places, k, t, c], capture_output=True, text=True, timeout=300)
         out["places"] = json.loads(r.stdout) if r.returncode == 0 else {"error": "exit %d %s" % (r.returncode, r.stderr[-200:])}
     out["read_mb"] = im.read >> 20
@@ -165,11 +172,11 @@ images = json.load(open(sys.argv[1]))
 only = set(sys.argv[4:])
 bad = 0
 with open(sys.argv[3], "w") as f, concurrent.futures.ThreadPoolExecutor(3) as pool:
-    for r in pool.map(safe, [e for e in images if int(e["version"].split(".")[0]) > 11 and (not only or e["build"] in only)]):
+    for r in pool.map(safe, [e for e in images if not only or e["build"] in only]):
         f.write(json.dumps(r) + "\n")
         f.flush()
         p = r.get("places", {})
         bad += "failed" in r
         print(r["version"], r["build"], r.get("failed") or ("no kernel for a virtual Mac; kernels: " + " ".join(r["kernels"]) if "parts" not in r else
-              " ".join("%s=%s" % (k, v) for k, v in p.items()) + " trust=%s tree=%d kext=%d %s" % (r["trust"], len(r["tree"]), len(r["kexts"]), r["kernel"][-60:])), flush=True)
+              " ".join("%s=%s" % (k, v) for k, v in p.items()) + " trust=%s tree=%d kext=%d line=%s msi=%s" % (r["trust"], len(r["tree"]), len(r["kexts"]), r["numbers"]["arm-io/pcie/interrupt-base"], r["numbers"]["arm-io/pcie/msi-frame-index"])), flush=True)
 sys.exit(bad > 0)

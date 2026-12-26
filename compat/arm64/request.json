@@ -1,1 +1,1 @@
-{"command": "compat/arm64/run.sh out", "for": "with the whole updates after the last restore images"}
+{"command": "compat/arm64/run.sh out", "for": "all images and updates, with the loader patches"}
