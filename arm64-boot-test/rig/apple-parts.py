@@ -67,6 +67,36 @@ def read(entry):
     return zlib.decompress(data, -15) if way else data
 
 
+def fetch(name, to):
+    """One stored part of the restore image, eight pieces at a time."""
+    from concurrent.futures import ThreadPoolExecutor
+    files = entries()
+    for one in plistlib.loads(read(files["BuildManifest.plist"]))["BuildIdentities"]:
+        if "vma2" in one["Info"].get("DeviceClass", "") and name in one["Manifest"]:
+            way, packed, _, offset = files[one["Manifest"][name]["Info"]["Path"]]
+            break
+    assert not way
+    n, extra = struct.unpack("<HH", get(IMAGE, offset + 26, 4))
+    start, step = offset + 30 + n + extra, 32 << 20
+
+    def piece(at):
+        size = min(step, packed - at)
+        for _ in range(3):
+            try:
+                data = get(IMAGE, start + at, size)
+                if len(data) == size:
+                    return at, data
+            except OSError:
+                pass
+        raise OSError("a piece didn't come")
+
+    with open(to, "wb") as out, ThreadPoolExecutor(8) as pool:
+        for first in range(0, packed, 8 * step):
+            for at, data in pool.map(piece, range(first, min(packed, first + 8 * step), step)):
+                out.seek(at)
+                out.write(data)
+
+
 def packed_file(package, name):
     """One file of an installer package, which is a xar archive."""
     start, size = struct.unpack(">H2xQ", package[4:16])
@@ -140,4 +170,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(fetch(*sys.argv[1:]) if len(sys.argv) == 3 else main())
