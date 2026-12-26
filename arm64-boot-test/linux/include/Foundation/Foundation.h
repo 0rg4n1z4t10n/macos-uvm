@@ -266,6 +266,8 @@ FRAMEWORK NSString *const NSFileTypeDirectory;
 - (NSArray<NSString *> *)contentsOfDirectoryAtPath:(NSString *)p error:(NSError **)e;
 - (NSDirectoryEnumerator<NSString *> *)enumeratorAtPath:(NSString *)p;
 - (BOOL)fileExistsAtPath:(NSString *)p;
+- (BOOL)fileExistsAtPath:(NSString *)p isDirectory:(BOOL *)d;
+- (BOOL)isReadableFileAtPath:(NSString *)p;
 - (BOOL)createDirectoryAtPath:(NSString *)p withIntermediateDirectories:(BOOL)i attributes:(NSDictionary *)a error:(NSError **)e;
 - (BOOL)createFileAtPath:(NSString *)p contents:(NSData *)d attributes:(NSDictionary *)a;
 - (BOOL)copyItemAtPath:(NSString *)a toPath:(NSString *)b error:(NSError **)e;

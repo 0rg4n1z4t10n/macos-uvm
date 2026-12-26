@@ -295,7 +295,8 @@ static int make_layer_image(NSString *name, NSString *about, NSString *spec, NSS
     NSString *json = write_file([name stringByAppendingString:@"-layer.json"], [about dataUsingEncoding:NSUTF8StringEncoding]);
     spec = [NSString stringWithFormat:@"volume\t%@\nowner\troot\n%@file\t%@\t/uvm-layer.json\t644\n", name, spec, json];
     spec = write_file([name stringByAppendingString:@"-spec.txt"], [spec dataUsingEncoding:NSUTF8StringEncoding]);
-    if (run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, part], &made)) return -1;
+    NSString *wrong = in_cache([name stringByAppendingString:@"-error.txt"]);
+    if (run_tool(@[@"/bin/sh", @"-c", @"w=$1; shift; \"$@\" 2> \"$w\"; n=$?; cat \"$w\" >&2; exit $n", @"sh", wrong, [helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, part], &made)) return -1;
     printf("%s %s", name.UTF8String, made.UTF8String);
     return rename(part.fileSystemRepresentation, file.fileSystemRepresentation);
 }
@@ -345,21 +346,30 @@ static int fit_prepare(NSString *helpers) {
 
 /* Safari needs the full system's libraries, which recovery's lack. The layers bring them and all else that the full system has in
  * these places, so that the base and its start stay as they are. */
-/* For a session: this Mac's own folders of the frameworks that neither recovery nor Apple's second place has, on a disk of their own that nothing uses by itself. */
-int host_frameworks(NSString *helpers) {
-    NSString *recipe = in_cache(@"host-recipe.txt"), *version = [@"1 " stringByAppendingString:NSProcessInfo.processInfo.operatingSystemVersionString];
+/* For a session: what this Mac's own system has and recovery and Apple's second place lack, on a disk of its own at the same paths. Nothing uses it by itself. A session links parts of
+ * it into place, to find out what an app of the full system or of iOS needs. What can't be read is left out. */
+int host_parts(NSString *helpers) {
+    NSString *recipe = in_cache(@"host-recipe.txt"), *version = [@"2 " stringByAppendingString:NSProcessInfo.processInfo.operatingSystemVersionString];
     NSFileManager *files = NSFileManager.defaultManager;
     if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:version] && ![files fileExistsAtPath:in_cache(@"host.img.part")]) return access(in_cache(@"host.img").fileSystemRepresentation, R_OK);
+    struct statfs space;
+    if (!statfs(cache_dir().fileSystemRepresentation, &space) && (uint64_t)space.f_bavail * space.f_bsize < 25ull << 30) return printf("this Mac's own parts are left out, since they need more free space\n"), -1;
     if (fetch_base() || open_image(@"base", helpers)) return -1;
     NSString *base = mounted(@"base.dmg", @"uvm-base"), *system = base ? mounted(@"system.img", @"uvm-system") : nil;
     if (!system) return -1;
-    NSMutableString *spec = [NSMutableString string];
-    for (NSString *kind in @[@"Frameworks", @"PrivateFrameworks"]) {
-        NSString *at = [@"/System/Library/" stringByAppendingString:kind];
-        for (NSString *n in [files contentsOfDirectoryAtPath:at error:nil])
-            if ([n hasSuffix:@".framework"] && ![files fileExistsAtPath:[NSString stringWithFormat:@"%@%@/%@", base, at, n]] && ![files fileExistsAtPath:[NSString stringWithFormat:@"%@%@/%@", system, at, n]])
-                [spec appendFormat:@"tree\t%@/%@\t/%@/%@\tall\n", at, n, kind, n];
-    }
+    NSMutableString *spec = [NSMutableString stringWithFormat:@"file\t%@\t/mac.txt\t644\n", write_file(@"host-version.txt", [version dataUsingEncoding:NSUTF8StringEncoding])];
+    void (^take)(NSString *, bool) = ^(NSString *at, bool always) {
+        bool folder = false;
+        BOOL is = NO;
+        if (![files isReadableFileAtPath:at] || ![files fileExistsAtPath:at isDirectory:&is]) return;
+        folder = is;
+        if (!always && ([files fileExistsAtPath:[base stringByAppendingString:at]] || [files fileExistsAtPath:[system stringByAppendingString:at]])) return;
+        [spec appendFormat:folder ? @"tree\t%@\t%@\tall\n" : @"file\t%@\t%@\n", at, at];
+    };
+    for (NSString *at in @[@"/System/Library/Frameworks", @"/System/Library/PrivateFrameworks", @"/System/Library/LaunchDaemons", @"/System/Library/LaunchAgents", @"/System/Library/Accounts",
+                           @"/System/Library/Components", @"/System/Library/ExtensionKit/Extensions", @"/System/Library/ExtensionKit/ExtensionPoints", @"/usr/libexec"])
+        for (NSString *n in [files contentsOfDirectoryAtPath:at error:nil]) take([at stringByAppendingPathComponent:n], false);
+    for (NSString *at in @[@"/System/iOSSupport", @"/System/Applications/App Store.app", @"/System/Library/CoreServices/UIKitSystem.app", @"/System/Library/CoreServices/CoreServicesUIAgent.app"]) take(at, true);
     close_image(system);
     close_image(base);
     return make_layer_image(@"host", @"{\"order\": 90}\n", spec, helpers) || ![version writeToFile:recipe atomically:YES encoding:NSUTF8StringEncoding error:nil] ? -1 : 0;

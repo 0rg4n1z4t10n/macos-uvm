@@ -864,7 +864,7 @@ static int remote_session(NSString *key, bool night) {
     if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1)) return printf("stopped: the disks couldn't be made\n"), 1;
     /* The disks of Safari and Calculator, if they were made before. */
     bool all_disks = !access(in_cache(@"safari.img").fileSystemRepresentation, R_OK) && !safari_prepare(beside(@""));
-    bool host_disk = night && all_disks && !host_frameworks(beside(@""));
+    bool host_disk = night && all_disks && !host_parts(beside(@""));
     static atomic_bool stopping;
     signal(SIGTERM, SIG_IGN);
     dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
@@ -924,6 +924,7 @@ static int remote_session(NSString *key, bool night) {
         if (open) bridge_vm(app_socket);
         else if (remote_open(app_socket, key)) kill(child, SIGQUIT);
         else open = true;
+        if (night && !host_disk) put_in_guest(in_cache(@"host-error.txt"), "host-error.txt");
         int next = WISH_NONE;
         while (vm.running && next < 0 && time(NULL) < end) {
             sleep(1);
