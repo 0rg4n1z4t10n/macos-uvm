@@ -1,6 +1,6 @@
 # A VM that is killed while it writes
 
-2026-12-25 13:26 to 2026-12-26 05:31.
+2026-12-25 13:26 to 2026-12-26 07:15.
 
 **The damage, solved.** A VM whose own system disk had become writable was killed with `kill -9` while it wrote. Everything it had synced was there, but `fsck_hfs` called the volume corrupt.
 
@@ -17,7 +17,12 @@ macOS's check then found nothing wrong at any of the 4 starts that came up after
 **A start that seemed to end by itself: probably our test, not the VM.** In that same test one start of seven, the one after the second kill, counted as ended before the agent answered. The next one, with the same disk, was fine.
 
 Our timing script gives up on a start when `pgrep` finds no VMM, and ends the program that waits for the VM one second later. The VMM's log of that start ends with "the check of the library cache's signature is on" (`vmm-lost2.err` on 51740907341-ports).
-It prints that only when the VM's agent calls, so the VM was up. Had the call come before the script gave up, the start would most likely have counted as good. So `pgrep` probably missed a VMM that was running. This is read from one log and not yet seen happening; a script for it is written and hasn't run.
+It prints that only when the VM's agent calls, so the VM was up. Had the call come before the script gave up, the start would most likely have counted as good. So `pgrep` probably missed a VMM that was running. This is read from one log. We haven't seen `pgrep` miss one since: on the last of six Macs it found the VMM in all 293 looks that ran to their end.
+
+**The test on Macs, 26 December, 05:57 to 07:15** (`vmm/ports/058.sh`, run 51904901874). A VM was killed 1 to 4 s into heavy writing to its system disk and started again with the same disk. The script now follows the VMM's process id.
+All 96 starts after a kill answered, half of all 102 within 3.03 s. If one start in seven really failed, we would have expected about 14 failures.
+
+**What it cost: all six Macs.** Each one fell silent after 16 to 19 starts, so the planned 30 kills never finished on one Mac. We don't know whether the kills or the starts do that. GitHub's Macs are VMs themselves and were already known to get lost, about once in 13 VM starts, but these six lie closer together than chance would suggest.
 
 | Earlier lead | What became of it |
 |---|---|
