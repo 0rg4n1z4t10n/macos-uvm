@@ -6,6 +6,7 @@
 - [boot-time.md](boot-time.md): cold boot in about 3 s: measured numbers, limits, and ranked options.
 - [fast-start.md](fast-start.md): the rejected saved-state approach, kept for save/restore facts, step cache and push costs.
 - [hosts.md](hosts.md): free CI hosts that can boot macOS VMs, and running x86_64 guests on Intel Macs.
+- [research/other-processor.md](research/other-processor.md): Intel macOS on Apple silicon, Apple silicon macOS on Intel, and why Rosetta can't do it.
 - [runners.md](runners.md): ephemeral GitHub Actions runners on scale sets with JIT configs.
 - [spec/manifest.md](spec/manifest.md): the `uvm.yaml` image manifest and a proposed lock file.
 - [spec/oci-image.md](spec/oci-image.md): how a VM is stored in an OCI registry.
