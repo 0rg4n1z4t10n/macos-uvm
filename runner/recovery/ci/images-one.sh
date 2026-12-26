@@ -1,6 +1,6 @@
 #!/bin/bash
 # images-one.sh EXAMPLE SKIP_NET: builds, tests and privately pushes one runner image from the installed PKG.
-# Its log goes to vmm-logs/<run>-images every minute and once more at the end.
+# Its log goes to vmm-logs/<run>-images-EXAMPLE every minute and once more at the end.
 e=$1
 log=$GITHUB_WORKSPACE/images-$e.txt
 logs=$RUNNER_TEMP/logs
@@ -9,7 +9,7 @@ save() {
 	  [ -d .git ] || git init -q
 	  cp "$GITHUB_WORKSPACE"/images-*.txt . 2> /dev/null || exit 0
 	  git add -A && git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm "logs at $(date -u +%T)" > /dev/null 2>&1 &&
-	    git push -qf "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-images" > /dev/null 2>&1 )
+	    git push -qf "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-images-$e" > /dev/null 2>&1 )
 }
 ( while sleep 60; do save; done ) &
 saver=$!

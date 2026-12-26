@@ -2,8 +2,8 @@ name: Runner images
 
 # One Intel Mac, started by a push that changes runner/recovery/ci/images-request on this branch (or by hand): installs
 # the released PKG named there, builds examples/runner-recovery and examples/runner-recovery-node with it alone, tests
-# them (scripts/test-runner-image.sh) and pushes them to private test packages on GHCR, one image at a time, each with
-# its own artifact (log and file list), so a lost Mac costs at most the image it was on.
+# them (scripts/test-runner-image.sh) and pushes them to private test packages on GHCR: one Mac per image, one after the
+# other, each with its own artifact (log and file list). About ten VM starts per Mac: GitHub's Macs go silent after many.
 on:
   push:
     branches: [claude/project-thread-b2nk1c]
@@ -27,12 +27,19 @@ jobs:
       stream: runner
 
   images:
-    name: Runner images from the released PKG (macos-15-intel)
+    name: ${{ matrix.image }} from the released PKG (macos-15-intel)
     needs: turn
     runs-on: macos-15-intel
-    timeout-minutes: 120
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - { image: runner-recovery, skip-net: "0" }
+          - { image: runner-recovery-node, skip-net: "1" }
     permissions:
-      contents: write  # the log so far goes to vmm-logs/<run>-images every minute
+      contents: write  # the log so far goes to vmm-logs/<run>-images-<image> every minute
       packages: write
     steps:
       - uses: actions/checkout@v4
@@ -46,31 +53,18 @@ jobs:
           grep " macos-uvm-$v.pkg\$" SHA256SUMS | shasum -a 256 -c -
           sudo installer -pkg "macos-uvm-$v.pkg" -target /
           uvm --version
-      - name: Image 1, runner-recovery
-        id: one
+      - name: ${{ matrix.image }}
         timeout-minutes: 50
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: runner/recovery/ci/images-one.sh runner-recovery 0
+          START_RUNS: "1"
+        run: runner/recovery/ci/images-one.sh ${{ matrix.image }} ${{ matrix.skip-net }}
+      - if: always()
+        run: '{ echo "### ${{ matrix.image }}"; echo "\`\`\`"; grep -hsE "^==|PASS|FAIL|INFO" images-*.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: runner-images-runner-recovery
+          name: runner-images-${{ matrix.image }}
           path: |
-            images-runner-recovery.txt
-            files-runner-recovery.txt
-      - name: Image 2, runner-recovery-node
-        if: always() && steps.one.outcome != 'cancelled'
-        timeout-minutes: 50
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: runner/recovery/ci/images-one.sh runner-recovery-node 1
-      - if: always()
-        run: '{ echo "### Runner images"; echo "\`\`\`"; grep -hsE "^==|PASS|FAIL|INFO" images-*.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: runner-images-runner-recovery-node
-          path: |
-            images-runner-recovery-node.txt
-            files-runner-recovery-node.txt
+            images-${{ matrix.image }}.txt
+            files-${{ matrix.image }}.txt
