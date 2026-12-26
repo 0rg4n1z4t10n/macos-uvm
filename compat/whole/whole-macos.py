@@ -3,8 +3,9 @@
 
 Reads only the parts of the update that hold them, straight from Apple's server, and unpacks as it reads. The library cache goes where the running system has it:
 System/Library/dyld in 11 and 12, System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld from 13 on. Caches for other processors are left out.
---small leaves out what vmm/hostbase/base-spec.sh's "small" doesn't take. As root the files get their owners; without root they belong to the caller.
-The files are Apple's: they stay on the machine that fetched them. DIR/../NAME.json says what is there."""
+--small leaves out what vmm/hostbase/base-spec.sh's "small" doesn't take. Needs no root: every file belongs to the caller and can be read, and nothing of it runs here with
+another user's rights. DIR.facts has the real modes, owners and flags, in the form that hostfs takes ("facts"). DIR.json says what is there.
+The files are Apple's: they stay on the machine that fetched them."""
 import argparse, collections, concurrent.futures, hashlib, importlib.util, json, multiprocessing, os, re, struct, sys, time, zipfile
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -53,12 +54,8 @@ def safe(root, path):
     return os.path.join(root, path) if path else root
 
 
-def owned(path, h, link=False):
-    if os.geteuid() == 0:
-        os.chown(path, h.get("UID", 0), h.get("GID", 0), follow_symlinks=False)
-    if not link:
-        os.chmod(path, h["MOD"] & 0o7777)
-    seconds, nano = struct.unpack("<QI", h["MTM"]) if len(h.get("MTM", b"")) == 12 else (0, 0)
+def dated(path, when):
+    seconds, nano = struct.unpack("<QI", when) if len(when) == 12 else (0, 0)
     os.utime(path, ns=(seconds * 10**9 + nano,) * 2, follow_symlinks=False)
 
 
@@ -105,11 +102,12 @@ def unpack(job):
                 if out is None:
                     open(to, "xb").close()
                     fact = hashlib.sha256().hexdigest()
-                owned(to, h)
+                os.chmod(to, 0o755 if h["MOD"] & 0o111 else 0o644)
+                dated(to, h.get("MTM", b""))
             elif kind == "L":
                 fact = h["LNK"]
                 os.symlink(fact, to)
-                owned(to, h, link=True)
+                dated(to, h.get("MTM", b""))
             elif kind == "D":
                 os.makedirs(to, exist_ok=True)
                 fact = h.get("MTM", b"").hex()
@@ -167,8 +165,10 @@ def main():
                     raise ValueError("%s twice" % path)
                 files[path] = facts
     for path in sorted((p for p, f in files.items() if f[0] == "D"), key=lambda p: -p.count("/")):
-        _, mode, uid, gid, _, _, when = files[path]
-        owned(safe(root, path), {"MOD": mode, "UID": uid, "GID": gid, "MTM": bytes.fromhex(when)})
+        dated(safe(root, path), bytes.fromhex(files[path][6]))
+    with open(root + ".facts", "w", encoding="utf-8", errors="surrogateescape") as f:
+        for path, (_, mode, uid, gid, flags, _, _) in sorted(files.items()):
+            f.write("%o\t%d\t%d\t%x\t%s\n" % (mode & 0o7777, uid, gid, flags, path))
     kinds = collections.Counter(f[0] for f in files.values())
     print("%d files, %d folders, %d links, %.2f GB, from %.2f GB of an update of %.2f GB, in %.0f s" % (
         kinds["F"], kinds["D"], kinds["L"], sum(f[5] for f in files.values()) / 1e9, got / 1e9, remote.size / 1e9, time.time() - start), flush=True)

@@ -1,0 +1,200 @@
+From 2afccc7e3fd810e470f45971b7dbb737f8c03d32 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 05:17:39 +0000
+Subject: [PATCH] hostfs and base-spec.sh take a macOS that was unpacked
+ without root: a list has its modes, owners and flags
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vmm/hostbase/base-spec.sh   |  3 +-
+ vmm/hostbase/hostbase.sh    |  2 +-
+ vmm/hostbase/hostfs.c       | 77 ++++++++++++++++++++++++++++++++-----
+ vmm/hostbase/test_hostfs.py | 10 +++++
+ 4 files changed, 81 insertions(+), 11 deletions(-)
+
+diff --git a/vmm/hostbase/base-spec.sh b/vmm/hostbase/base-spec.sh
+index 495e5040..05e695fe 100755
+--- a/vmm/hostbase/base-spec.sh
++++ b/vmm/hostbase/base-spec.sh
+@@ -10,7 +10,7 @@
+ # programs come from guest/build/old (make old). Apple's job files and launchd's list stay as they are there.
+ # full: all of the host's system. For a VM that reads the host's files as it runs, where a file costs nothing.
+ # small: command line tools, their libraries and what those read. For an image that is copied.
+-# Env: ROOT (the system to take from, default the running one), GUEST (our guest programs, vmm/guest/build),
++# Env: ROOT (the system to take from, default the running one), FACTS (the list of modes, owners and flags of what was unpacked into ROOT, see hostfs.c), GUEST (our guest programs, vmm/guest/build),
+ # EXTRA (a file with more lines for the spec), WARM (the list of what process 1 reads ahead, default guest/warm/BUILD.txt),
+ # KEEP (an extended regular expression: those of Apple's jobs whose label matches it stay, as mkbase.sh's SECURE=1 needs), JOB (which of our
+ # jobs, default "agent net dns"), WORK (a folder for the files it changes, which have to stay until hostfs has read them; default a new one in TMPDIR).
+@@ -160,6 +160,7 @@ jobs() {
+ }
+ 
+ line volume uvm
++[ -z "${FACTS:-}" ] || line facts "$root" "$FACTS"
+ # For a guest that makes the volume writable (uvm-init writable). Recovery's stays below 10 GB, from where on macOS sets a zone apart for often read files.
+ line room 6144
+ # Folders of the system volume that lead to the Data volume.
+diff --git a/vmm/hostbase/hostbase.sh b/vmm/hostbase/hostbase.sh
+index 58a89d6f..a8ec5fc3 100755
+--- a/vmm/hostbase/hostbase.sh
++++ b/vmm/hostbase/hostbase.sh
+@@ -71,7 +71,7 @@ inputs() {
+ # The kept map for this macOS and these guest programs, made if it isn't there: sets base.
+ mapped() {
+   local what=${1:-${FILES:-full}}
+-  base=$CACHE/$(sw_vers -buildVersion)-$(inputs "$what" | shasum | cut -c1-12)
++  base=$CACHE/$(if [ -n "${ROOT:-}" ]; then version ProductBuildVersion; else sw_vers -buildVersion; fi)-$(inputs "$what" | shasum | cut -c1-12)
+   mkdir -p "$CACHE"
+   [ -f "$base/image.json" ] || make_base map "$what" "$base" >&2
+ }
+diff --git a/vmm/hostbase/hostfs.c b/vmm/hostbase/hostfs.c
+index 5a501cbb..38c2ac5f 100644
+--- a/vmm/hostbase/hostfs.c
++++ b/vmm/hostbase/hostfs.c
+@@ -26,6 +26,8 @@
+  *                                     without this line, all that isn't ours at the end
+  *   ours                              from here on a map holds the contents of files up to 8 MB itself
+  *   owner root                        from here on everything taken belongs to root, for a source mounted without owners
++ *   facts HOST_FOLDER LIST            below that folder a file has the mode (octal), owner, group and flags (hexadecimal) that LIST gives for its path, one
++ *                                     "MODE UID GID FLAGS PATH" to a line, with tabs: for files that were unpacked without the right to give them away
+  *
+  * The disk has one HFS+ volume, which macOS's kernel can start from and which is simple enough to be
+  * written in one pass: every file is one run of blocks. The same input gives the same bytes. */
+@@ -166,14 +168,69 @@ static bool plain(const char *name)
+ 	return true;
+ }
+ 
+-static void take_stat(struct item *i, const struct stat *st)
++/* The facts of a list, sorted by path. */
++struct fact {
++	const char *path;
++	mode_t mode;
++	uint32_t uid, gid, flags;
++};
++static struct fact *facts;
++static size_t nfacts, facts_root_len;
++static char *facts_root;
++
++static int by_fact(const void *a, const void *b)
++{
++	return strcmp(((const struct fact *)a)->path, ((const struct fact *)b)->path);
++}
++
++static void read_facts(const char *folder, const char *path)
++{
++	FILE *f = fopen(path, "r");
++	char *line = NULL;
++	size_t cap = 0, room_for = 0;
++	if (f == NULL)
++		die("%s: %s", path, strerror(errno));
++	facts_root = need(strdup(folder));
++	facts_root_len = strlen(folder);
++	nfacts = 0;
++	while (getline(&line, &cap, f) >= 0) {
++		int at = 0;
++		struct fact new;
++		unsigned mode;
++		line[strcspn(line, "\n")] = 0;
++		if (sscanf(line, "%o\t%u\t%u\t%x\t%n", &mode, &new.uid, &new.gid, &new.flags, &at) != 4 || at == 0)
++			die("%s:%zu: no fact", path, nfacts + 1);
++		new.mode = mode & 07777;
++		new.path = need(strdup(line + at));
++		if (nfacts == room_for)
++			facts = need(realloc(facts, (room_for = room_for ? 2 * room_for : 1024) * sizeof *facts));
++		facts[nfacts++] = new;
++	}
++	free(line);
++	fclose(f);
++	qsort(facts, nfacts, sizeof *facts, by_fact);
++}
++
++static const struct fact *fact(const char *host)
++{
++	if (nfacts == 0 || strncmp(host, facts_root, facts_root_len) || (host[facts_root_len] != '/' && host[facts_root_len] != 0))
++		return NULL;
++	host += facts_root_len;
++	struct fact wanted = {.path = host + strspn(host, "/")};
++	return bsearch(&wanted, facts, nfacts, sizeof *facts, by_fact);
++}
++
++static void take_stat(struct item *i, const struct stat *st, const char *host)
+ {
+-	i->mode = st->st_mode;
+-	i->uid = all_root ? 0 : st->st_uid;
+-	i->gid = all_root ? 0 : st->st_gid;
++	const struct fact *known = fact(host);
++	i->mode = known ? (st->st_mode & S_IFMT) | known->mode : st->st_mode;
++	i->uid = known ? known->uid : all_root ? 0 : st->st_uid;
++	i->gid = known ? known->gid : all_root ? 0 : st->st_gid;
+ #ifdef SF_RESTRICTED
+ 	i->restricted = st->st_flags & SF_RESTRICTED;
+ #endif
++	if (known)
++		i->restricted = known->flags & 0x80000;
+ 	i->mtime = MTIME_NS(*st);
+ 	i->inode = st->st_ino;
+ 	i->size = i->host_size = S_ISREG(st->st_mode) ? (uint64_t)st->st_size : 0;
+@@ -255,7 +312,7 @@ static void take_folder(struct item *dir, const char *host)
+ 		}
+ 		if (!i)
+ 			i = add(dir, e->d_name, strlen(e->d_name), 0);
+-		take_stat(i, &st);
++		take_stat(i, &st, path);
+ 		if (S_ISLNK(st.st_mode)) {
+ 			char target[4096];
+ 			ssize_t n = readlinkat(dirfd(d), e->d_name, target, sizeof target);
+@@ -791,9 +848,11 @@ static void read_spec(const char *path)
+ 			know_macos();
+ 			continue;
+ 		}
+-		if (!a || ((!strcmp(what, "tree") || !strcmp(what, "cache") || !strcmp(what, "file") || !strcmp(what, "link")) && !b))
++		if (!a || ((!strcmp(what, "tree") || !strcmp(what, "cache") || !strcmp(what, "file") || !strcmp(what, "link") || !strcmp(what, "facts")) && !b))
+ 			die("%s:%d: a field is missing", path, number);
+-		if (!strcmp(what, "skip")) {
++		if (!strcmp(what, "facts"))
++			read_facts(a, b);
++		else if (!strcmp(what, "skip")) {
+ 			skips = need(realloc(skips, (nskips + 1) * sizeof *skips));
+ 			skips[nskips++] = need(strdup(a));
+ 		} else if (!strcmp(what, "volume"))
+@@ -804,7 +863,7 @@ static void read_spec(const char *path)
+ 			if (stat(a, &st) < 0 || !S_ISDIR(st.st_mode))
+ 				die("%s:%d: no folder %s", path, number, a);
+ 			struct item *i = at_path(b, S_IFDIR | 0755);
+-			take_stat(i, &st);
++			take_stat(i, &st, a);
+ 			take_tree(i, a, st.st_dev, field[3] && !strcmp(field[3], "all"));
+ 			for (i = i->child; i && *what == 'c'; i = i->next)
+ 				if (i->host && !strncmp(i->name, "dyld_shared_cache_", 18) && !sign_cache(i) &&
+@@ -814,7 +873,7 @@ static void read_spec(const char *path)
+ 			if (stat(a, &st) < 0 || !S_ISREG(st.st_mode))
+ 				die("%s:%d: no file %s", path, number, a);
+ 			struct item *i = at_path(b, S_IFREG | 0644);
+-			take_stat(i, &st);
++			take_stat(i, &st, a);
+ 			i->uid = i->gid = 0;
+ 			if (mode)
+ 				i->mode = S_IFREG | mode;
+diff --git a/vmm/hostbase/test_hostfs.py b/vmm/hostbase/test_hostfs.py
+index bdbcca3d..5732b1f3 100755
+--- a/vmm/hostbase/test_hostfs.py
++++ b/vmm/hostbase/test_hostfs.py
+@@ -189,6 +189,16 @@ def same_system(hostfs):
+         f.write("owner\troot\ntree\t%s\t/\nsystem\n" % top)
+     fixed = json.loads(subprocess.check_output([hostfs, "map", work + "/spec", work + "/map"]))["system"]
+     assert fixed == FIXED, "hostfs makes \"system\" another way: images that a released uvm built from: host would be refused (%s)" % fixed
++    # Unpacked without the right to set owners and modes: a list has them.
++    for name in ("bin/tool", "z"):
++        os.chmod(os.path.join(top, name), 0o744)
++    with open(work + "/facts", "w") as f:
++        f.write("".join("%o\t%d\t%d\t%x\t%s\n" % x for x in ((0o644, 0, 0, 0, "z"), (0o644, 0, 0, 0, "bin/tool"), (0o755, 0, 0, 0, ""), (0o755, 0, 0, 0, "bin"), (0o644, 0, 0, 0, "bin/B/a"),
++                                                                (0o755, 0, 0, 0, "bin/B"), (0o777, 0, 0, 0, "bin/link"), (0o600, 7, 7, 0, "no/such/file"))))
++    with open(work + "/spec", "w") as f:
++        f.write("facts\t%s\t%s/facts\ntree\t%s\t/\nsystem\n" % (top, work, top))
++    listed = json.loads(subprocess.check_output([hostfs, "map", work + "/spec", work + "/map"]))["system"]
++    assert listed == FIXED, "a list of facts gives another system than the files' own: " + listed
+     print("hostfs: the same system on two Macs has one hash, whatever its times, and %d changed ones have others" % len(changes))
+     shutil.rmtree(work)
+ 
+-- 
+2.43.0
+
