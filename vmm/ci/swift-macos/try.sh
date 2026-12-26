@@ -60,6 +60,7 @@ sed -i 's/guard let parseInfo = Parser.parse(urlString: string,/guard !string.is
 module FoundationEssentials -package-name foundation "${flags[@]}" -disable-availability-checking \
   -- foundation/Sources/FoundationEssentials
 module Foundation -- "$here/foundation"
+module Compression -import-underlying-module -- "$here/compression"
 module Crypto -- "$here/crypto"
 module Security -- "$here/security"
 tree=$(git -C "$here" rev-parse --show-toplevel) uvm=$(cat "$here/uvm")
@@ -98,7 +99,7 @@ program() { # NAME MODULE FILE...: link a program with uvm's core and what that 
   python3 "$here/metadata.py" "bin/$name" || rm -f "bin/$name"
   strings "bin/$name" | grep -E "^(/usr/lib|/System/Library|@rpath)/.*(dylib|Versions/./[A-Za-z]+)$" | sort -u | tr "\n" " "; echo
 }
-core=(UVMCore.o Yams.o Crypto.o Security.o Foundation.o FoundationEssentials.o OrderedCollections.o _RopeModule.o InternalCollectionsUtilities.o os.o Darwin.o c/*.o)
+core=(UVMCore.o Yams.o Crypto.o Security.o Compression.o Foundation.o FoundationEssentials.o OrderedCollections.o _RopeModule.o InternalCollectionsUtilities.o os.o Darwin.o c/*.o)
 GO_ON=1
 module uvm_agent -- uvm/Sources/uvm-agent
 program uvm-agent uvm_agent "${core[@]}"

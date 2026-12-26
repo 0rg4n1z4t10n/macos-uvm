@@ -8,6 +8,7 @@ import Foundation
 import FoundationNetworking
 #endif
 #if os(macOS)
+import Compression
 import Darwin
 #else
 import Glibc
@@ -258,6 +259,28 @@ show("arguments", ProcessInfo.processInfo.arguments.count)
 show("macOS", ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
 show("processors", ProcessInfo.processInfo.activeProcessorCount > 0)
 show("settings", ProcessInfo.processInfo.environment["HOME"] != nil)
+#endif
+
+#if os(macOS)
+let deflated = Data(base64Encoded: "7cRXIxUAAAZQO0lmMiKyQxll71T2yiYyUrdcm+xRiKJC2XtlpGGUTWWUtGhQlLJSKHuTn+HlOw+H4EwkuvMQMMYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGONtnYSUjJyCkmoH9U6aXbS76egZGJmY97DsZWVj59jHybWfm+cALx+/gKCQ8EERUbFDh8UlJKWOHJWWkZWTV1BUUlZRVVM/pnH8xElNLW0dXT19A0Mj41MmpmbmFpZW1janbe3O2Ds4Op11PneecOGiC9HVzd3D08vbx/eSn39AYFBwSGhY+OUrEZFRV6Njrl2Pjbtx81Z8QuLtO0nJKalp6RmZWdk5uXn5BYVFd4tLSsvuld9/8PBRRWVV9eMnNbV19Q2NTc0tT589b21r73jxsvNV1+s3b9+97+758PHT596+L1/7B759H/zxc2h4ZHTs1/jvPxOTU3//Tc/Mzs0vLC4tr6yurW9s/t8C")!, packed = Data(base64Encoded: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4C/fARxdADQZSe6N6V/B8PcXRFCFYsMIgtxhE2Az4ZG1aVMlHrpxT6vxiN23j3MhBj5pvwwG7hrsMSGQe6K8/hraci6oOULHSDbWP/z8NhgwDMJE18QtSIMt3+5mF1PcvBV3sTmisObY9WD3bhCmnpy85eCksWCvDm7GiQh3SXGeyy/mZMTIsaThsOUCePXuVcrXzwDti6eShWnG2odxUZXJQiviEUvXOmUzDgU1xbdSM/CchR2j+mKZ8fJK46TM6oGxm33o8cuXk8qePpJd7VwCKGsGhvhlBZZQlWqmNNDHx05h1siDVjZRZXccj3lZGX5imdauwEblt0WjFa/4Hv3b5vMkE76fz9ABYgzscnNPMTtQklif5FhWYrC1euKg/maiAB11/qWUCyCuAAG4AuBfAAAQPpP+scRn+wIAAAAABFla")!
+attempt("inflate in pieces") {
+    var out = Data(), ends = 0
+    let filter = try OutputFilter(.decompress, using: .zlib) { if let data = $0 { out.append(data) } else { ends += 1 } }
+    for at in stride(from: 0, to: deflated.count, by: 7) { try filter.write(deflated[at..<min(at + 7, deflated.count)]) }
+    try filter.finalize()
+    return "\(out.count) \(ends) \(String(decoding: out.prefix(12), as: UTF8.self)) \(Array(out.suffix(3)))"
+}
+attempt("inflate nonsense") {
+    let filter = try OutputFilter(.decompress, using: .zlib) { _ in }
+    try filter.write(Data(repeating: 0xFF, count: 100))
+    try filter.finalize()
+    return "done"
+}
+for (name, from, algorithm) in [("deflate", deflated, COMPRESSION_ZLIB), ("xz", packed, COMPRESSION_LZMA)] {
+    var out = [UInt8](repeating: 0, count: 20000)
+    let size = from.withUnsafeBytes { compression_decode_buffer(&out, 20000, $0.bindMemory(to: UInt8.self).baseAddress!, from.count, nil, algorithm) }
+    show("unpack \(name)", "\(size) \(out[..<size].reduce(0) { $0 &* 31 &+ Int($1) })")
+}
 #endif
 
 let plist = #"<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>s</key><string>a &amp; b</string><key>i</key><integer>-5</integer><key>r</key><real>2.5</real><key>t</key><true/><key>f</key><false/><key>d</key><data>AQL/</data><key>l</key><array><string>x</string><integer>0x10</integer></array><key>w</key><date>2024-01-02T03:04:05Z</date></dict></plist>"#
