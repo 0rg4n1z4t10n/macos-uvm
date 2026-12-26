@@ -1,4 +1,5 @@
 # Where the time of the first "writable" goes.
+#starts 4
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
 pkill -f uvm-vmm-core; none_runs; w=/usr/local/uvm/uvm-init; rm -rf wt; cp -R "$W/vmm/guest" wt; rm -rf wt/build; mkdir -p share
 python3 - <<'P' || exit 1

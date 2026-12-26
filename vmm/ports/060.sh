@@ -1,4 +1,5 @@
 # A base that has the journal from the beginning against one that gets it at the first write: starts and the first "writable". With 059 that is 12 starts, all that one Mac gets.
+#starts 8
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
 pkill -f uvm-vmm-core; none_runs; w=/usr/local/uvm/uvm-init
 [ -f base2/boot-uuid ] || { rm -rf base2; JOURNAL=1 WARMLIST=0 "$B/mkbase.sh" base2 > mkbase2.log 2>&1; [ -f base2/boot-uuid ] || { tail -20 mkbase2.log; exit 1; }
