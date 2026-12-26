@@ -33,6 +33,12 @@ def release(repo, tag=None):
     return json.loads(get(url, {"Authorization": "Bearer " + token} if token else {}))
 
 
+def tags(repo):
+    token = os.environ.get("GITHUB_TOKEN")
+    url = "https://api.github.com/repos/%s/releases?per_page=30" % repo
+    return [r["tag_name"] for r in json.loads(get(url, {"Authorization": "Bearer " + token} if token else {}))]
+
+
 def assets(repo, patterns, tag=None, sums=None, newest=False):
     """The release's version and one line for each architecture whose PATTERN (a regular expression) matches an asset."""
     rel = release(repo, tag)
@@ -143,12 +149,21 @@ def cmake():
 
 
 def ruby():
-    for tag in (None, "rubies"):
-        v, r = assets("spinel-coop/rv-ruby", {"x86_64": r"ruby-3\.4\.\d+\.(?!arm64)(?!.*linux).*\.tar\.gz", "arm64": r"ruby-3\.4\.\d+\.arm64_(?!linux)(?!musl).*\.tar\.gz"}, tag=tag, newest=True)
+    # The files of the release "rubies" get replaced now and then, those of a dated one don't.
+    repo = "spinel-coop/rv-ruby"
+    want = {"x86_64": r"ruby-3\.4\.\d+\.(?!arm64)(?!.*linux).*\.tar\.gz", "arm64": r"ruby-3\.4\.\d+\.arm64_(?!linux)(?!musl).*\.tar\.gz"}
+    names = {a["name"]: a for a in release(repo, "rubies")["assets"]}
+    for tag in sorted(tags(repo), reverse=True):
+        if tag == "rubies":
+            continue
+        v, r = assets(repo, want, tag=tag, newest=True)
         if len(r) == 2:
             break
-    if not r:
-        print("rv-ruby has: " + ", ".join(a["name"] for a in release("spinel-coop/rv-ruby")["assets"]), file=sys.stderr)
+    else:
+        v, r = assets(repo, want, tag="rubies", newest=True)
+    for line in r:
+        other = names.get(line[1])
+        print("%s in %s: %s; in rubies: %s, from %s" % (line[1], v, line[2][:12], other and other["digest"][7:19], other and other["updated_at"]), file=sys.stderr)
     return "Ruby " + re.search(r"\d+\.\d+\.\d+", r[0][1]).group(), r
 
 

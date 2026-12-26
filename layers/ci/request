@@ -1,1 +1,2 @@
-analyze: java playwright firefox chrome vscode zed macports node cocoapods
+lock: ruby cocoapods fastlane
+analyze: ruby cocoapods fastlane
