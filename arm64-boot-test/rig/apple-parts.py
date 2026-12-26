@@ -79,7 +79,7 @@ def main():
             if re.search("Cryptex|^OS$|Rosetta|SystemVolume", name) and path:
                 print("  %-40s %7.0f MB  %s" % (name, files.get(path, (0, 0, 0))[2] / 1e6, path))
         break
-    for version in ["27", "26"]:
+    for version in ["rosettaupdateauto", "27"]:
         try:
             products = plistlib.load(io.BytesIO(get(CATALOG % version)))["Products"]
         except OSError as bad:
@@ -89,7 +89,7 @@ def main():
         print("catalog %s: %d products, %d with Rosetta" % (version, len(products), len(rosetta)))
         for key, p in rosetta.items():
             about = p.get("ExtendedMetaInfo", {})
-            if about.get("BuildVersion") == BUILD or key == max(rosetta, key=lambda k: rosetta[k]["PostDate"]):
+            if BUILD in (about.get("BuildVersion"), about.get("ProductVersion")) or key == max(rosetta, key=lambda k: rosetta[k]["PostDate"]):
                 print("  ", key, p["PostDate"].date(), about.get("ProductVersion"), about.get("BuildVersion"))
                 for q in p["Packages"]:
                     print("     %7.1f MB  %s" % (q["Size"] / 1e6, q["URL"].rsplit("/", 1)[1]))
