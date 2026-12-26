@@ -1,0 +1,27 @@
+14.0 23A344 022-13450-622.dmg 2027079320 bytes, starts with b'\x00\x00\x00\x00' ends in b'koly'
+911785984 System/Library/dyld/dyld_shared_cache_arm64e
+218644 System/Library/dyld/dyld_shared_cache_arm64e.map
+425984 System/DriverKit/System/Library/dyld/dyld_shared_cache_arm64e.symbols
+6209536 System/DriverKit/System/Library/dyld/dyld_shared_cache_arm64e
+694 libraries in the cache
+Traceback (most recent call last):
+  File "/home/runner/work/macos-uvm/macos-uvm/compat/arm64/links.py", line 125, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/runner/work/macos-uvm/macos-uvm/compat/arm64/links.py", line 118, in main
+    lost = [n for n in names if not n.endswith("?") and n not in c.exports(lib)]
+                                                                 ~~~~~~~~~^^^^^
+  File "/home/runner/work/macos-uvm/macos-uvm/compat/arm64/links.py", line 73, in exports
+    out |= self.exports(r)
+           ~~~~~~~~~~~~^^^
+  File "/home/runner/work/macos-uvm/macos-uvm/compat/arm64/links.py", line 65, in exports
+    for c, p in commands(b, at):
+                ~~~~~~~~^^^^^^^
+  File "/home/runner/work/macos-uvm/macos-uvm/compat/arm64/links.py", line 13, in commands
+    c, s = struct.unpack_from("<2I", b, p)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+struct.error: unpack_from requires a buffer of at least 2854822920 bytes for unpacking 8 bytes at offset 2854822912 (actual buffer size is 6209536)
+------------------- ----- ------------ ------------  ------------------------
+2023-09-16 13:28:30         1977227090   2112507794  47246 files, 12130 folders
+2023-09-16 13:28:30                 44           44  9 alternate streams
+2023-09-16 13:28:30         1977227134   2112507838  47255 streams
