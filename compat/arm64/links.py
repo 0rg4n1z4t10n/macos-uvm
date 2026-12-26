@@ -37,7 +37,7 @@ def imports(b):
 class Cache:
     def __init__(self, folder):
         self.maps, self.images, self.known = [], {}, {}
-        files = [p for p in pathlib.Path(folder).rglob("dyld_shared_cache_arm64e*") if p.suffix not in (".map", ".symbols", ".atlas")]
+        files = [p for p in pathlib.Path(folder).rglob("dyld_shared_cache_arm64e*") if p.suffix not in (".map", ".symbols", ".atlas") and "DriverKit" not in p.parts]
         for p in sorted(files):
             with open(p, "rb") as f:
                 b = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)

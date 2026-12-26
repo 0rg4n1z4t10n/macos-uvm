@@ -6,11 +6,11 @@ here=$(cd "$(dirname "$0")" && pwd) out=$(cd "$1" && pwd); shift
 look() {
   local v=$1 d; d=$(mktemp -d)
   python3 "$here/recovery.py" "$out/all.json" "$v" "$d/recovery.dmg"
-  7z l "$d/recovery.dmg" > "$d/list.txt" || true
   7z x -y -o"$d/cache" "$d/recovery.dmg" -r 'dyld_shared_cache_arm64e*' > "$d/7z.txt" || tail -5 "$d/7z.txt"
   find "$d/cache" -name 'dyld_shared_cache_*' -printf '%s %P\n'
   python3 "$here/links.py" check "$here/imports.json" "$d/cache" || true
-  tail -4 "$d/list.txt"; rm -rf "$d"
+  7z l "$d/recovery.dmg" sbin/launchd System/Library/xpc/launchd.plist System/Library/Templates/Data usr/libexec/rc.temporaryDataVolume.sh usr/libexec/rc.cdrom.sh usr/sbin/mDNSResponder System/Library/CoreServices/appleeventsd System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/\*.car usr/bin/dscl usr/bin/python3 | sed -n '/^----/,$p'
+  7z l "$d/recovery.dmg" -x!'*/*' | sed -n '/^----/,$p'; rm -rf "$d"
 }
 jq --slurpfile r "$here/../recoveries.json" '. as $i | . + [$r[0].recoveries[] | select(.update and (.version | startswith("10.") | not)) | select(.build as $b | $i | all(.build != $b)) | {version, build, size: 0, url: .update}]' "$here/images.json" > "$out/all.json"
 for v; do look "$v" > "$out/$v.txt" 2>&1 & done; wait
