@@ -6,6 +6,7 @@
 #include "keys.h"
 #include "place.h"
 #include <IOSurface/IOSurfaceRef.h>
+#include <compression.h>
 #include <dlfcn.h>
 #include <pthread.h>
 #include <signal.h>
