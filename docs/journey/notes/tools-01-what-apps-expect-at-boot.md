@@ -1,0 +1,16 @@
+# What programs expect from the start of macOS, and our own process 1 didn't do
+
+2026-12-25 and 26, tool sessions 4 and 5.
+
+- **Seen:** npm, Firefox and Playwright's WebKit ended with an abort, Playwright's Chromium with a trap, each within its first second and without a message.
+- **How we looked:** a small library of ours loaded into the program (`layers/mac/probe/trace.c`) writes where it stood when it ended itself, and the messages
+  that Apple's libraries leave for a crash report. For Chromium only addresses came out; its machine code, read on Linux, gave the rest.
+- **Cause 1, a security session:** Apple's launchd gives every program one. Ours have session 0, and Apple's LaunchServices ends any program that registers as an
+  app or sets its title in session 0. That was npm's fault from session 2 on; we had worked around it in Node itself.
+- **Cause 2, the version number:** `kern.osproductversion` is empty until process 1 sets it, and only process 1 may, once. Chromium reads it first thing and ends
+  itself when it is empty.
+- **Cause 3, the register of running apps:** Firefox, Chrome and WebKit ask `launchservicesd` for a number and end without one. With it and five more of Apple's
+  services Playwright's Firefox opens a page, clicks a button and takes a picture.
+- **Cure:** causes 1 and 2 are two or three system calls in our process 1 and our agent, for every VM. Cause 3 is a layer of services (`apps`) for those who need it.
+- **Dead end:** signing Chrome's programs again, so that it accepts our stand-ins for missing frameworks. It works but changes the app. Chrome only refuses files
+  without any signature, so the stand-ins get one of the kind that Apple's linker makes.

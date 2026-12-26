@@ -7,8 +7,8 @@ services. `uvm-pid1` uses nothing, see "Libraries at the start of a program".
 
 | Part | What it does | Why the base can't do without it |
 |---|---|---|
-| process 1 (`pid1.c`, and its child `init.c`; on Apple silicon `init.c` alone) | RAM volumes for Data and /Volumes, starts and restarts the services below, reaps orphans, halts | the kernel panics without a process 1; the system volume is read-only |
-| `agent` | runs commands for the host over vsock: separate stdin, stdout and stderr, terminals with resize, signals, exit codes, files in and out; passes connections on to TCP ports of the guest (`connect`, for `uvm-vmm-core -p`) | the only way in |
+| process 1 (`pid1.c`, and its child `init.c`; on Apple silicon `init.c` alone) | RAM volumes for Data and /Volumes, starts and restarts the services below, tells the kernel macOS's version number (`kern.osproductversion`; Chromium ends itself without it), reaps orphans, halts | the kernel panics without a process 1; the system volume is read-only |
+| `agent` | runs commands for the host over vsock, in a security session of their own (without one Apple's LaunchServices ends programs that register as apps or set their title): separate stdin, stdout and stderr, terminals with resize, signals, exit codes, files in and out; passes connections on to TCP ports of the guest (`connect`, for `uvm-vmm-core -p`) | the only way in |
 | `net` | has the kernel name the network card (configd's job otherwise), DHCP, default route, resolv.conf | macOS doesn't create en0 by itself |
 | `dns` | answers name lookups on mDNSResponder's socket, from /etc/hosts and the DHCP server's DNS | libSystem's getaddrinfo asks only that socket |
 | `disks` | mounts extra disks (layers) under /Volumes by name, then ends | diskarbitrationd does it 105 s after the shell |
