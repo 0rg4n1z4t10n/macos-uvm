@@ -274,7 +274,10 @@ class Volume:
             elif kind in (3, 4):
                 out += parts.zlib.decompress(piece)
             elif kind in (7, 8):
-                out += liblzfse.decompress(b"bvxn" + struct.pack("<II", want, n) + piece + b"bvx$")
+                try:
+                    out += liblzfse.decompress(b"bvxn" + struct.pack("<II", want, n) + piece + b"bvx$")
+                except liblzfse.error:
+                    raise ValueError("size %d, table %s of %d, data %d, first %s, last %s" % (size, table[:3], len(table), len(data), piece[:1].hex(), piece[-10:].hex()))
             elif kind in (11, 12):
                 out += liblzfse.decompress(piece)
             else:
