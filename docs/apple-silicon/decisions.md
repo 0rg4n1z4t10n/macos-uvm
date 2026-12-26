@@ -186,6 +186,10 @@ again with new values, so the ten waits stay.
 | The light look's files (`Aqua.car` and others that recovery lacks) come from this Mac's SystemAppearance.bundle, from macOS 26 on. On an older one the dark files stand in | A program over a white page turns to the light look, draws no bar and crashes with a new tab. The files stay on this Mac, in the VM's disk image | Not run |
 | Fonts, Frameworks and PrivateFrameworks are layers of their own in the start with all libraries: recovery's fonts also one folder higher, and links to the frameworks of Apple's cryptex | CoreText and Safari look for them where a full macOS has them | Not run |
 | Safari is started once for its container before it opens | The first start ends when it asks for a service that moves old files into the container | Not run |
+| The guest's whole screen can take the place of the app windows, in one window or in full screen, by a menu entry and Ctrl+Option+Cmd+F | Asked for, as other virtual machines have it. macOS and recovery's apps don't use that shortcut. All other keys go to the guest, so our own menus have no shortcuts there | Written |
+| Going back shows each app window at its place. What was minimized meanwhile goes into the Mac's Dock then | Both views only show what the guest has, so nothing has to be remembered | Written |
+| In the whole view the guest hears of a Dock without a size, and its menu bar is started | The Mac's Dock isn't in the way there, and apps need their menus. Recovery draws the menu bar with a program of its own, `MenuBarAgent` | Not run |
+| `os_variant_is_basesystem` can be made to say no: the VM's program changes `kern.osvariant_status` in the kernel's memory once launchd has set it. Off by default, `UVM_NOT_RECOVERY=1` | Terminal and Disk Utility turn off what they think recovery doesn't need. Without the folder `/System/Library/BaseSystem`, launchd itself starts a full macOS, checks the disk and the kernel panics after a minute. launchd asks first and stores the answer, all others read it there | On trial |
 
 ## Remote session
 

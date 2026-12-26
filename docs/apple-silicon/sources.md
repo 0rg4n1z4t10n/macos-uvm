@@ -26,5 +26,6 @@ Open source and research behind the start on Apple silicon and its windows. "Ada
 | [cua's article on macOS windows](https://github.com/trycua/cua/blob/main/blog/inside-macos-window-internals.md) | - | How the window server keeps windows | Read |
 | [iShareScreen](https://github.com/renegadelink/iShareScreen) | AGPL | Showing single windows | Read |
 | [macOS-API](https://github.com/BarutSRB/macOS-API) | none | Names of private calls | Read |
+| [Apple's Libc, `libdarwin/variant.c`](https://github.com/apple-oss-distributions/Libc/blob/main/libdarwin/variant.c) and [xnu, `kern_sysctl.c`](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_sysctl.c) | APSL 2.0 | How programs learn that they run in recovery, and that launchd stores the answer once | Read |
 
 More links stand beside each fact in the other files of this folder.

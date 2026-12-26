@@ -136,6 +136,14 @@ On the owner's Mac, 2026-12-26. "Session" means tried in the VM's side only.
 | S6 | Open an app that ends before it draws | The window with the spinner goes away with the app | Not tried | Written |
 | S7 | Close Terminal with the red button, Cmd+W and Cmd+Q | The last picture, and the spinner if it takes longer. Never black | 0.0.19: black for up to a second | Written |
 | S8 | An app whose window is really black, without a title bar | It shows black after 5 s | Not tried | Written |
+| V1 | Ctrl+Option+Cmd+F, or VM > Show Whole Screen, also from the Dock menu, with two app windows open | One window with the guest's whole screen, its menu bar and both windows. The app windows are gone from the Mac | Not tried | In 0.0.21 |
+| V2 | The same again | Both app windows at their old places, in the same order | Not tried | In 0.0.21 |
+| V3 | In the whole view: green button, then back | macOS's full screen in a Space of its own, then the window again | Not tried | In 0.0.21 |
+| V4 | In the whole view: click a button, select text, drag a window, in a small and in a large window | Everything lands where the pointer is. The pointer changes its shape | Not tried | In 0.0.21 |
+| V5 | In the whole view: Cmd+Q, Cmd+W, Cmd+Tab | Cmd+Q and Cmd+W go to the app in the VM. Cmd+Tab stays the Mac's | Not tried | In 0.0.21 |
+| V6 | Minimize a window in one view, then switch | It stays minimized, and the Dock brings it back | Not tried | In 0.0.21 |
+| V7 | The red button of the whole view | Back to the app windows. Nothing in the VM ends | Not tried | In 0.0.21 |
+| V8 | Resize the whole view, or open it on a screen of another shape | The guest's screen fills it, sharp | The guest's screen keeps its size, with bars at the edges | Later |
 | P1 | Take a screenshot of a window alone (Cmd+Shift+4, space) with the pointer over it | No pointer in the picture | 0.0.19: the VM's arrow is in it | Session: the VM's pointer is hidden |
 | P2 | Move the pointer over a window, then to another Mac app | No pointer stays behind in the window | 0.0.19: it stays | The same repair |
 | P3 | Move over Terminal's text, its title bar and its edge | Text cursor, arrow, resize arrows, each pointing where the click lands, in the size the VM uses | Not tried | Session: all three shapes and their hot spots are told. The Mac's side is tested on a GitHub Mac |
