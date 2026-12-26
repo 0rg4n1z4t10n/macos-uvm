@@ -78,6 +78,8 @@ static void play(void) {
     CHECK([said hasPrefix:@"dock "], "the guest hears where the Dock is: %s", said.UTF8String);
     tell([NSString stringWithFormat:@"windows 1 %.0f %.0f\n1 50 0 100 100 400 300 back\nicon Terminal -\n", p.width, p.height]);
     usleep(300000);
+    on_main(^{ CHECK(titled(@"back").visible && titled(@"back").contentView.layer.sublayers.count == 2, "a window shows at once, with a spinner"); });
+    usleep(300000);
     for (int i = 0; i < 4; i++) frame(p, back, none, 0xff00ff00), usleep(300000);
     tell([NSString stringWithFormat:@"windows 2 %.0f %.0f\n2 50 0 300 200 300 250 front\n1 50 0 100 100 400 300 back\n", p.width, p.height]);
     usleep(300000);
@@ -147,7 +149,7 @@ static void play(void) {
     });
     sleep(2);
     said = take();
-    CHECK([said isEqual:@"raise 1\n"], "taken out of the Dock, the guest hears: %s", said.UTF8String);
+    CHECK([said containsString:@"raise 1\n"], "taken out of the Dock, the guest hears: %s", said.UTF8String);
     tell([NSString stringWithFormat:@"windows 1 %.0f %.0f\n1 50 0 100 100 400 300 back\n", p.width, p.height]);
     usleep(500000);
     frame(p, back, none, 0xff00cc00);

@@ -5,3 +5,4 @@ uvm-window --wait 170
 uvm-window --wait 170; tail -c 600 /private/tmp/s
 sleep 20; uvm-draw menu $(uvm-window --wait 1 | cut -d" " -f2) Window 2>&1 | grep "Minim\|Zoom\|New"
 launchctl list | awk '$2 != 0' | head -40
+(sleep 2; echo "mouse 5 0 0 300 200 0"; sleep 5; echo "mouse 5 0 0 90 45 0"; sleep 5) | uvm-window 2>&1 | grep -v "^icon\|^menus" | cut -c1-160

@@ -1,7 +1,9 @@
 /* Runs in the guest beside a program with windows, started through the agent. Its output lists the windows after each change:
  *   windows N WIDTH HEIGHT (of the screen), then N lines "ID PID LAYER X Y WIDTH HEIGHT TITLE", front to back, in points from the top left corner of the screen.
  * and once a line "icon NAME DATA", the first program's name and its .icns file in base64.
- * and "away WINDOW" just before a window goes into the Dock, "back WINDOW" if it didn't after all.
+ * "pointer WIDTH HEIGHT X Y DATA" after each change of the pointer's look: its size and hot spot in points and a PNG of twice that size in base64. The Mac's own pointer
+ * takes that look, and the guest's isn't drawn.
+ * And "away WINDOW" just before a window goes into the Dock, "back WINDOW" if it didn't after all.
  * It stands in for the Dock (dock.h), which recovery doesn't have.
  * Its input is what the host's windows get, one line each:
  *   menus                    answered by a line "menus JSON", the first program's menu bar and its windows in the Dock
@@ -516,6 +518,38 @@ static int picture(const char *file) {
     return ![[jpeg base64EncodedStringWithOptions:0] writeToFile:@(file) atomically:YES encoding:NSUTF8StringEncoding error:nil];
 }
 
+/* Hides the guest's pointer. Programs still set and see its look, and events move it as before. A program in the background may do so only with this property. */
+static void hide_pointer(void) {
+    int (*me)(void) = dlsym(RTLD_DEFAULT, "SLSMainConnectionID"), (*set)(int, int, CFStringRef, CFTypeRef) = dlsym(RTLD_DEFAULT, "SLSSetConnectionProperty");
+    int bad = me && set ? set(me(), me(), (__bridge CFStringRef)@"SetsCursorInBackground", kCFBooleanTrue) : -1;
+    if (!bad) bad = CGDisplayHideCursor(CGMainDisplayID());
+    if (bad) fprintf(stderr, "the guest's pointer can't be hidden: %d\n", bad);
+}
+
+static void tell_pointer(void) {
+    static int (*seed)(void), last = -1;
+    if (!seed && !(seed = dlsym(RTLD_DEFAULT, "SLSCurrentCursorSeed"))) return;
+    int now = seed();
+    if (now == last) return;
+    last = now;
+    NSCursor *c = NSCursor.currentSystemCursor;
+    NSSize size = c.image.size;
+    if (!c || size.width < 1 || size.height < 1 || size.width > 256 || size.height > 256) return;
+    size_t w = (size_t)ceil(size.width * 2), h = (size_t)ceil(size.height * 2);
+    NSRect r = NSMakeRect(0, 0, w, h);
+    CGImageRef i = [c.image CGImageForProposedRect:&r context:nil hints:nil];
+    CGColorSpaceRef rgb = CGColorSpaceCreateDeviceRGB();
+    CGContextRef to = CGBitmapContextCreate(NULL, w, h, 8, w * 4, rgb, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    if (!i || !to) return;
+    CGContextDrawImage(to, CGRectMake(0, 0, w, h), i);
+    CGImageRef drawn = CGBitmapContextCreateImage(to);
+    NSData *png = [[[NSBitmapImageRep alloc] initWithCGImage:drawn] representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+    CGImageRelease(drawn);
+    CGContextRelease(to);
+    CGColorSpaceRelease(rgb);
+    tell([NSString stringWithFormat:@"pointer %.1f %.1f %.1f %.1f %@\n", size.width, size.height, c.hotSpot.x, c.hotSpot.y, [png base64EncodedStringWithOptions:0]]);
+}
+
 int main(int argc, char **argv) {
     @autoreleasepool {
         /* A child of the agent that ran before launchd can't reach the window server. The host asks again. */
@@ -557,8 +591,10 @@ int main(int argc, char **argv) {
     });
     NSString *last = @"", *told = nil;
     fputs("it watches the guest's windows\n", stderr);
+    hide_pointer();
     for (;; usleep(16000)) {
         @autoreleasepool {
+            tell_pointer();
             NSString *now = listing();
             if ([now isEqual:last]) continue;
             last = now;

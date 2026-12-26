@@ -29,12 +29,16 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 - (NSImage *)iconForFile:(NSString *)f;
 @end
 @interface NSImage : NSObject
+@property NSSize size;
 - (CGImageRef)CGImageForProposedRect:(NSRect *)r context:(id)c hints:(NSDictionary *)h;
 - (instancetype)initWithCGImage:(CGImageRef)i size:(NSSize)s;
 - (instancetype)initWithData:(NSData *)d;
 - (instancetype)initWithSize:(NSSize)s;
 @end
 @interface NSCursor : NSObject
+@property (class, readonly, strong) NSCursor *currentSystemCursor;
+@property (readonly, strong) NSImage *image;
+@property (readonly) NSPoint hotSpot;
 - (instancetype)initWithImage:(NSImage *)i hotSpot:(NSPoint)p;
 @end
 
@@ -219,6 +223,7 @@ FRAMEWORK NSString *const NSPasteboardTypeString;
 - (void)makeKeyWindow;
 - (void)makeKeyAndOrderFront:(id)s;
 - (void)orderFrontRegardless;
+@property NSInteger animationBehavior;
 - (void)miniaturize:(id)s;
 - (void)deminiaturize:(id)s;
 @property (readonly, getter=isMiniaturized) BOOL miniaturized;
@@ -228,6 +233,7 @@ FRAMEWORK NSString *const NSPasteboardTypeString;
 @end
 
 enum { NSAlertFirstButtonReturn = 1000 };
+enum { NSWindowAnimationBehaviorNone = 2, NSWindowAnimationBehaviorDocumentWindow = 3 };
 extern NSString *const NSWindowDidDeminiaturizeNotification;
 @interface NSAlert : NSObject
 @property (copy) NSString *messageText, *informativeText;
@@ -252,7 +258,11 @@ extern NSString *const NSWindowDidDeminiaturizeNotification;
 - (void)applicationWillTerminate:(NSNotification *)n;
 - (NSMenu *)applicationDockMenu:(NSApplication *)a;
 @end
+@interface NSAppearance : NSObject
+- (void)performAsCurrentDrawingAppearance:(void (^)(void))b;
+@end
 @interface NSApplication : NSResponder
+@property (readonly, strong) NSAppearance *effectiveAppearance;
 @property (class, readonly, strong) NSApplication *sharedApplication;
 @property NSApplicationActivationPolicy activationPolicy;
 @property (readonly, weak) NSWindow *keyWindow;
@@ -267,6 +277,7 @@ extern NSString *const NSWindowDidDeminiaturizeNotification;
 FRAMEWORK NSApplication *NSApp;
 
 @interface NSColor : NSObject
+@property (class, readonly, strong) NSColor *windowBackgroundColor, *secondaryLabelColor;
 @property (class, readonly, strong) NSColor *blackColor, *clearColor, *textColor;
 @property (readonly) CGColorRef CGColor __attribute__((objc_returns_inner_pointer));
 + (NSColor *)colorWithSRGBRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:(CGFloat)a;

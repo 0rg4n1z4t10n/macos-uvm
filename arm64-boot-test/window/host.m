@@ -125,9 +125,44 @@ static void present(GuestView *v);
 @property int asleep; /* in the Dock: 1 once the guest has said so, 2 once it's also gone from the guest's list */
 @property CGRect guest; /* in points of the guest's screen, from its top left corner */
 @property double opened, pictured; /* when it opened, when it last had a picture that isn't black */
+@property (nonatomic, strong) CALayer *cover; /* a spinner, until the first picture */
 @property (nonatomic, strong) NSData *fronts; /* the boxes of the windows in front of it that cover a part, in the guest's points */
 @property double moved; /* when those or its own place last changed */
 @end
+
+/* An empty window in the Mac's look with the spinner that macOS shows while it brings windows back. */
+static CALayer *new_cover(void) {
+    CALayer *c = [CALayer layer], *bar = [CALayer layer];
+    CAReplicatorLayer *ring = [CAReplicatorLayer layer];
+    [NSApp.effectiveAppearance performAsCurrentDrawingAppearance:^{
+        c.backgroundColor = NSColor.windowBackgroundColor.CGColor;
+        bar.backgroundColor = NSColor.secondaryLabelColor.CGColor;
+    }];
+    ring.bounds = CGRectMake(0, 0, 32, 32);
+    ring.instanceCount = 8;
+    ring.instanceDelay = 0.1;
+    ring.instanceTransform = CATransform3DMakeRotation(-M_PI / 4, 0, 0, 1);
+    bar.frame = CGRectMake(14.25, 21.5, 3.5, 9);
+    bar.cornerRadius = 1.75;
+    bar.opacity = 0.2f;
+    CABasicAnimation *fade = [CABasicAnimation animationWithKeyPath:@"opacity"];
+    fade.fromValue = @1;
+    fade.toValue = @0.2;
+    fade.duration = 0.8;
+    fade.repeatCount = HUGE_VALF;
+    [bar addAnimation:fade forKey:@"fade"];
+    [ring addSublayer:bar];
+    [c addSublayer:ring];
+    return c;
+}
+
+static void place_cover(CALayer *c, CGRect r) {
+    [CATransaction begin];
+    CATransaction.disableActions = YES;
+    c.frame = r;
+    c.sublayers.firstObject.position = CGPointMake(CGRectGetMidX(r), CGRectGetMidY(r));
+    [CATransaction commit];
+}
 
 /* 64 points of the window, and 32 along its title bar with the buttons, are enough to tell. */
 static bool black(CGRect r) {
@@ -227,6 +262,7 @@ static bool black(CGRect r) {
 
 /* The layer holds the whole screen, moved so that the guest's window shows. */
 - (void)show {
+    if (_cover) place_cover(_cover, self.bounds);
     if (!screen || !points.width || _asleep) return;
     /* The guest's window server may draw a window black for a moment, such as while it closes. */
     double now = CFAbsoluteTimeGetCurrent();
@@ -235,6 +271,8 @@ static bool black(CGRect r) {
         if (first) printf("a window's first picture came %.1f s after it opened\n", now - _opened);
         _pictured = now;
         if (first) dispatch_async(dispatch_get_main_queue(), ^{ present(self); });
+        [_cover removeFromSuperlayer];
+        _cover = nil;
     }
     else if (_pictured && now - _pictured < 3) return;
     IOSurfaceRef alone = [self alone];
@@ -316,13 +354,19 @@ static NSWindow *new_window(CGRect r, int layer) {
     [v.layer addSublayer:[CALayer layer]];
     v.layer.masksToBounds = YES;
     v.layer.backgroundColor = NSColor.blackColor.CGColor;
-    if (!layer) v.layer.cornerRadius = 10;
+    if (!layer) {
+        v.layer.cornerRadius = 10;
+        v.cover = new_cover();
+        [v.layer addSublayer:v.cover];
+        place_cover(v.cover, v.bounds);
+    }
     w.contentView = v;
     [w makeFirstResponder:v];
     w.opaque = NO;
     w.backgroundColor = NSColor.clearColor;
     w.ignoresMouseEvents = NO;
     w.hasShadow = YES;
+    w.animationBehavior = layer ? NSWindowAnimationBehaviorNone : NSWindowAnimationBehaviorDocumentWindow;
     w.releasedWhenClosed = NO;
     w.level = layer ? NSPopUpMenuWindowLevel : NSNormalWindowLevel;
     return w;
@@ -349,7 +393,7 @@ static void arrange(void) {
     }
 }
 
-/* A new window comes up with its first picture, so that nobody sees it black. */
+/* A new window comes up at once, with a spinner. A menu waits for its picture for half a second. */
 static void present(GuestView *v) {
     static bool any;
     NSWindow *w = v.window;
@@ -403,7 +447,8 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
         if (!win) {
             win = windows[@(id)] = new_window(r, layer);
             GuestView *new = (GuestView *)win.contentView;
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, layer ? NSEC_PER_SEC / 2 : 5 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ present(new); });
+            if (layer) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{ present(new); });
+            else dispatch_async(dispatch_get_main_queue(), ^{ present(new); });
             printf("window %d of the guest, layer %d, %.0f x %.0f at %.0f %.0f\n", id, layer, w, h, x, y);
         }
         if (!NSEqualRects(win.frame, here(r))) {
@@ -462,6 +507,23 @@ static void take_icon(NSString *line) {
     if (me && set && key && name.length) printf("its name in the Dock: status %d\n", set(-2, me(), *key, (__bridge CFStringRef)name, NULL));
 }
 
+static void use_pointer(NSImage *i, NSPoint hot) {
+    pointer = [[NSCursor alloc] initWithImage:i hotSpot:hot];
+    for (NSWindow *w in windows.allValues) [w invalidateCursorRectsForView:w.contentView];
+}
+
+/* "pointer WIDTH HEIGHT X Y DATA": the guest's pointer, which the guest itself doesn't draw. */
+static void take_pointer(NSString *line) {
+    NSArray<NSString *> *part = [line componentsSeparatedByString:@" "];
+    if (part.count < 6) return;
+    NSImage *i = [[NSImage alloc] initWithData:[[NSData alloc] initWithBase64EncodedString:part[5] options:0] ?: [NSData data]];
+    if (!i) return;
+    i.size = NSMakeSize(part[1].doubleValue, part[2].doubleValue);
+    static bool any;
+    if (!any) any = true, printf("the Mac's pointer takes the guest's look: %s x %s, hot spot %s %s\n", part[1].UTF8String, part[2].UTF8String, part[3].UTF8String, part[4].UTF8String);
+    use_pointer(i, NSMakePoint(part[3].doubleValue, part[4].doubleValue));
+}
+
 static void *talk(void *arg) {
     char **a = arg, kind;
     static char data[1 << 20];
@@ -483,10 +545,11 @@ static void *talk(void *arg) {
                 double w, h;
                 for (int count = 0, used = 0;;) {
                     NSRange end;
-                    if ([text hasPrefix:@"icon "] || [text hasPrefix:@"menus "] || [text hasPrefix:@"away "] || [text hasPrefix:@"back "]) {
+                    if ([text hasPrefix:@"icon "] || [text hasPrefix:@"menus "] || [text hasPrefix:@"pointer "] || [text hasPrefix:@"away "] || [text hasPrefix:@"back "]) {
                         if (!(end = [text rangeOfString:@"\n"]).length) break;
                         NSString *line = [text substringToIndex:end.location];
                         if ([line hasPrefix:@"icon "]) dispatch_async(dispatch_get_main_queue(), ^{ take_icon(line); });
+                        else if ([line hasPrefix:@"pointer "]) dispatch_async(dispatch_get_main_queue(), ^{ take_pointer(line); });
                         else if (![line hasPrefix:@"menus "]) dispatch_async(dispatch_get_main_queue(), ^{ put_away(@([line substringFromIndex:5].intValue), [line hasPrefix:@"away"]); });
                         else dispatch_async(dispatch_get_main_queue(), ^{ take_menus([line substringFromIndex:6]); });
                         [text setString:[text substringFromIndex:end.location + 1]];
@@ -535,9 +598,8 @@ void windows_pointer(void *image, int hot_x, int hot_y) {
     dispatch_async(dispatch_get_main_queue(), ^{
         double dots = NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1;
         NSImage *n = i ? [[NSImage alloc] initWithCGImage:i size:NSMakeSize(CGImageGetWidth(i) / dots, CGImageGetHeight(i) / dots)] : [[NSImage alloc] initWithSize:NSMakeSize(1, 1)];
-        pointer = [[NSCursor alloc] initWithImage:n hotSpot:i ? NSMakePoint(hot_x / dots, hot_y / dots) : NSMakePoint(0, 0)];
         CGImageRelease(i);
-        for (NSWindow *w in windows.allValues) [w invalidateCursorRectsForView:w.contentView];
+        use_pointer(n, i ? NSMakePoint(hot_x / dots, hot_y / dots) : NSMakePoint(0, 0));
     });
 }
 

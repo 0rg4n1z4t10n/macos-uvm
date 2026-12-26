@@ -137,9 +137,10 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
     for (NSString *p in e)
         if ([e.fileAttributes.fileType isEqual:NSFileTypeDirectory] && ![p hasPrefix:@"private/etc"]) [folders appendBytes:p.fileSystemRepresentation length:strlen(p.fileSystemRepresentation) + 1];
     [spec appendFormat:@"file\t%@\t/usr/local/uvm/folders\t644\n", write_file(@"folders", folders)];
-    /* In recovery AppKit turns off what needs a Dock, such as the button that minimizes a window. uvm-window stands in for the Dock here. */
+    /* In recovery AppKit turns off what needs a Dock, such as the button that minimizes a window. uvm-window stands in for the Dock here.
+     * And its windows would fade in and out over the guest's black screen, which looks black on the Mac. The Mac's own windows move instead. */
     [spec appendFormat:@"file\t%@\t/usr/local/uvm/preferences.plist\t644\n",
-                       write_file(@"preferences.plist", [NSPropertyListSerialization dataWithPropertyList:@{@"NSRunningInBaseSystem": @NO} format:NSPropertyListXMLFormat_v1_0 options:0 error:nil])];
+                       write_file(@"preferences.plist", [NSPropertyListSerialization dataWithPropertyList:@{@"NSRunningInBaseSystem": @NO, @"NSAutomaticWindowAnimationsEnabled": @NO} format:NSPropertyListXMLFormat_v1_0 options:0 error:nil])];
     NSString *data = @"#!/bin/sh\ncd /System/Volumes/Data && xargs -0 mkdir -p < /usr/local/uvm/folders\n"
                       "mkdir -p private/var/root/Library/Keychains private/var/root/Library/Containers private/var/root/Library/Preferences private/var/db/mds\n"
                       "chmod 1777 private/var/db/mds private/tmp\n: > private/tmp/window-server\nchmod 666 private/tmp/window-server\n"
@@ -229,7 +230,7 @@ int trust_folder(NSString *at, NSString *disk) {
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     /* A higher number whenever this file writes something else to the disk. */
-    NSMutableString *recipe = [[@"17 " stringByAppendingString:kept_jobs] mutableCopy];
+    NSMutableString *recipe = [[@"18 " stringByAppendingString:kept_jobs] mutableCopy];
     if (getenv("UVM_NOT_RECOVERY")) [recipe appendString:@" not-recovery"];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-remote", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];

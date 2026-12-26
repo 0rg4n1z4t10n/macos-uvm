@@ -27,7 +27,7 @@ typedef struct {
 
 static library *all;
 static int count;
-static uint64_t cache;
+static uint64_t cache, cache_size, moved; /* moved: how much further back the library cache lies in the program looked at */
 
 static void find_libraries(void) {
     const void *(*range)(size_t *) = dlsym(RTLD_DEFAULT, "_dyld_get_shared_cache_range");
@@ -36,7 +36,7 @@ static void find_libraries(void) {
     size_t size;
     uuid_t uuid;
     if (!range || !id || !each || !id(uuid)) return;
-    cache = (uint64_t)range(&size);
+    cache = (uint64_t)range(&size), cache_size = size;
     all = calloc(8192, sizeof *all);
     each(uuid, ^(const library *l) {
         if (count < 8192) all[count] = *l, all[count++].path = strdup(l->path);
@@ -45,6 +45,8 @@ static void find_libraries(void) {
 
 static void name(pid_t pid, uint64_t pc, char *out, size_t len) {
     Dl_info i;
+    const uint64_t there = pc;
+    if (pc - (cache + moved) < cache_size) pc -= moved;
     for (int k = 0; k < count; k++) {
         if (pc - cache - all[k].offset >= all[k].size) continue;
         const char *file = strrchr(all[k].path, '/') + 1;
@@ -53,6 +55,7 @@ static void name(pid_t pid, uint64_t pc, char *out, size_t len) {
         else snprintf(out, len, "%s+%#llx", file, pc - cache - all[k].offset);
         return;
     }
+    pc = there;
     char path[PROC_PIDPATHINFO_MAXSIZE] = "";
     proc_regionfilename(pid, pc, path, sizeof path);
     snprintf(out, len, "%s %#llx", strrchr(path, '/') ? strrchr(path, '/') + 1 : "?", pc);
@@ -61,6 +64,37 @@ static void name(pid_t pid, uint64_t pc, char *out, size_t len) {
 static bool get(task_t t, uint64_t at, uint64_t v[2]) {
     mach_vm_size_t n = 0;
     return !mach_vm_read_overwrite(t, at, 16, (mach_vm_address_t)v, &n) && n == 16;
+}
+
+/* The library cache can lie elsewhere in another program. dyld keeps its place at byte 176 of the facts about its images. */
+static void look_at(task_t t) {
+    struct task_dyld_info d = {0};
+    mach_msg_type_number_t n = TASK_DYLD_INFO_COUNT;
+    uint64_t v[2];
+    moved = 0;
+    if (!task_info(t, TASK_DYLD_INFO, (task_info_t)&d, &n) && d.all_image_info_addr && get(t, d.all_image_info_addr + 176, v) && v[0]) moved = v[0] - cache;
+}
+
+/* What libraries left as their last words, such as the reason of an abort. */
+static void last_words(task_t t) {
+    static const char *const from[] = {"/usr/lib/system/libsystem_c.dylib", "/usr/lib/system/libsystem_secinit.dylib", "/usr/lib/system/libsystem_sandbox.dylib", "/usr/lib/system/libxpc.dylib",
+                                       "/usr/lib/system/libdispatch.dylib", "/usr/lib/system/libsystem_malloc.dylib", "/usr/lib/libobjc.A.dylib", "/usr/lib/libc++abi.dylib", "/usr/lib/swift/libswiftCore.dylib",
+                                       "/usr/lib/system/libdyld.dylib", "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"};
+    for (size_t k = 0; k < sizeof from / sizeof *from; k++) {
+        if (!dlopen(from[k], RTLD_LAZY)) continue;
+        for (uint32_t i = 0; i < _dyld_image_count(); i++) {
+            if (strcmp(_dyld_get_image_name(i), from[k])) continue;
+            unsigned long size = 0;
+            uint64_t v[2];
+            const uint8_t *at = NULL;
+            for (int s = 0; s < 4 && !at; s++) at = getsectiondata((const void *)_dyld_get_image_header(i), (const char *[]){"__DATA", "__DATA_DIRTY", "__DATA_CONST", "__AUTH"}[s], "__crash_info", &size);
+            if (!at || !get(t, (uint64_t)at + moved, v) || !v[1]) continue;
+            char text[1024] = "";
+            mach_vm_size_t got = 0;
+            for (mach_vm_size_t want = sizeof text - 1; want && mach_vm_read_overwrite(t, v[1] & USER_BITS, want, (mach_vm_address_t)text, &got); want /= 2);
+            if (got) printf("  %s says: %s\n", strrchr(from[k], '/') + 1, text);
+        }
+    }
 }
 
 static void show_thread(pid_t pid, task_t t, thread_t thread, bool registers) {
@@ -90,6 +124,7 @@ static void show(pid_t pid, task_t t) {
     mach_msg_type_number_t n;
     kern_return_t bad = t ? 0 : task_for_pid(mach_task_self(), pid, &t);
     if (bad || (bad = task_threads(t, &threads, &n))) { printf("  can't be read: %s\n", mach_error_string(bad)); return; }
+    look_at(t);
     for (unsigned i = 0; i < n; i++) {
         printf("  thread %u\n", i);
         show_thread(pid, t, threads[i], false);
@@ -140,6 +175,8 @@ static void *watch(void *unused) {
         crash c = {.head = {.msgh_size = sizeof c, .msgh_local_port = crashes}};
         if (mach_msg(&c.head, MACH_RCV_MSG, 0, sizeof c, crashes, MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL)) continue;
         printf("crash: kind %d, codes %#llx %#llx\n", c.kind, c.codes[0], c.codes[1]);
+        look_at(c.task.name);
+        last_words(c.task.name);
         show_thread(child, c.task.name, c.thread.name, true);
         fflush(stdout);
         answer a = {.head = {.msgh_bits = MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(c.head.msgh_bits), 0), .msgh_size = sizeof a, .msgh_remote_port = c.head.msgh_remote_port,
