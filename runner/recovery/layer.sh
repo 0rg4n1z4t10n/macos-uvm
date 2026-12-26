@@ -12,8 +12,8 @@ ver=${RUNNER_VERSION:-latest}
 api=${RUNNER_API:-https://api.github.com/repos/actions/runner/releases}
 url=$api/latest; [ "$ver" = latest ] || url=$api/tags/v${ver#v}
 json=$(curl -fsSL --retry 5 ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} "$url" | sed 's/\\u003c/</g; s/\\u003e/>/g') || json=
-ver=$(printf '%s' "$json" | grep -o '"tag_name": *"[^"]*"' | head -n1 | sed 's/.*"v\{0,1\}\([^"]*\)"$/\1/')
-sha=$(printf '%s' "$json" | grep -o 'BEGIN SHA osx-x64 -->[0-9a-f]\{64\}' | head -n1 | sed 's/.*-->//')
+ver=$(printf '%s' "$json" | grep -o '"tag_name": *"[^"]*"' | head -n1 | sed 's/.*"v\{0,1\}\([^"]*\)"$/\1/') || true
+sha=$(printf '%s' "$json" | grep -o 'BEGIN SHA osx-x64 -->[0-9a-f]\{64\}' | head -n1 | sed 's/.*-->//') || true
 if [ -z "$ver" ] || [ -z "$sha" ]; then
   # GitHub's API refuses unauthenticated callers past 60 requests an hour per address, which shared CI Macs reach;
   # the release pages carry the same version and the archive's digest.
