@@ -9,6 +9,7 @@
 #include "wish.h"
 #endif
 #include "../window/host.h"
+#include "stamp.h"
 #include "dt.h"
 #include "own.h"
 #ifdef __arm64__
@@ -207,7 +208,20 @@ static void picture_from(NSString *name) {
 static NSString *layer_path(int i) { return in_cache([NSString stringWithFormat:@"layer-%d.cdr", i]); }
 
 /* A small disk with one script on the agent's PATH and the programs for windows. */
+static int layer_make(int i);
 static int make_layer(int i) {
+    NSString *name = [NSString stringWithFormat:@"layer-%d", i];
+    NSMutableArray *files = [@[own_file()] mutableCopy];
+    for (NSString *n in @[@"hello", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote", @"ios-hello"]) [files addObject:beside(n)];
+    for (NSString *n in @[@"Info.plist", @"MacOS/Calculator", @"_CodeSignature/CodeResources"]) [files addObject:[@"/System/Applications/Calculator.app/Contents/" stringByAppendingString:n]];
+    [files addObjectsFromArray:@[layer_path(i), [layer_path(i) stringByAppendingString:@".trust"]]];
+    if (as_before(name, files, @"")) return 0;
+    int bad = layer_make(i);
+    if (!bad) remember(name, files, @"");
+    return bad;
+}
+
+static int layer_make(int i) {
     NSString *from = [NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"uvm-layer-%d", i]], *bin = [from stringByAppendingPathComponent:@"bin"];
     NSString *tool = [bin stringByAppendingPathComponent:[NSString stringWithFormat:@"layer-%d", i]], *disk = layer_path(i);
     [NSFileManager.defaultManager createDirectoryAtPath:bin withIntermediateDirectories:YES attributes:nil error:nil];
@@ -694,6 +708,8 @@ static NSString *busy_threads(const char *text) {
 /* The Dock names a program after the app folder that it's in, so each app of the guest gets a small one, with a copy of this program. */
 NSString *folder_for(NSString *app) {
     NSString *contents = [in_cache([app stringByAppendingString:@".app"]) stringByAppendingPathComponent:@"Contents"], *program = [contents stringByAppendingPathComponent:@"MacOS/uvm-start"];
+    NSArray *files = @[beside(@"uvm-start"), own_file(), program, [contents stringByAppendingPathComponent:@"Info.plist"]];
+    if (as_before(app, files, @"")) return program;
     NSData *us = [NSData dataWithContentsOfFile:beside(@"uvm-start")];
     NSString *ident = [app stringByReplacingOccurrencesOfString:@" " withString:@"-"];
     NSDictionary *info = @{@"CFBundleName": app, @"CFBundleDisplayName": app, @"CFBundleExecutable": @"uvm-start", @"CFBundlePackageType": @"APPL",
@@ -702,6 +718,7 @@ NSString *folder_for(NSString *app) {
     [[NSPropertyListSerialization dataWithPropertyList:info format:NSPropertyListXMLFormat_v1_0 options:0 error:nil] writeToFile:[contents stringByAppendingPathComponent:@"Info.plist"] atomically:YES];
     if (!us || (![us isEqual:[NSData dataWithContentsOfFile:program]] && ![us writeToFile:program atomically:YES]) || chmod(program.fileSystemRepresentation, 0755)) return beside(@"uvm-start");
     if (run_tool(@[program, @"--here"], NULL)) return printf("note macOS doesn't start a program in %s.app, so the Dock shows another name\n", app.UTF8String), beside(@"uvm-start");
+    remember(app, files, @"");
     return program;
 }
 
@@ -749,6 +766,34 @@ static NSString *first_app(NSString *title) {
     return path;
 }
 
+/* The whole way from the click to the picture, with no gap: each step ends where the next one begins. */
+static struct { char name[72]; double end; } took[24];
+static int steps_done;
+static void done_at(const char *name, double end) {
+    double from = steps_done ? took[steps_done - 1].end : click_ms();
+    if (steps_done < COUNT(took)) snprintf(took[steps_done].name, sizeof took[0].name, "%s", name), took[steps_done++].end = end;
+    printf("%s: %.0f ms\n", name, end - from);
+}
+static void done_with(const char *name) { done_at(name, wall_ms()); }
+
+static void sum_up(const char *title) {
+    double app = getenv("UVM_APP_START") ? strtod(getenv("UVM_APP_START"), NULL) : 0, end = steps_done ? took[steps_done - 1].end : click_ms();
+    printf("== %s, step by step\n", title);
+    for (int i = 0; i < steps_done; i++) printf("%7.0f ms  %s\n", took[i].end - (i ? took[i - 1].end : click_ms()), took[i].name);
+    printf("%7.0f ms  TOTAL, from your click to the first real picture on this Mac\n", end - click_ms());
+    if (app) printf("%7.0f ms  from the start of macOS Boot Test itself, which waited %.0f ms for that click\n", end - app, click_ms() - app);
+}
+
+/* When the first real picture was on the Mac, as uvm-start wrote it down. */
+static double picture_time(const char *dir, int seconds) {
+    NSString *file = [@(dir) stringByAppendingPathComponent:@"first-picture"];
+    for (int i = 0; i < seconds * 50; i++, usleep(20000)) {
+        double at = [NSString stringWithContentsOfFile:file encoding:NSUTF8StringEncoding error:nil].doubleValue;
+        if (at > 0) return at;
+    }
+    return 0;
+}
+
 static int open_app(const char *name) {
     const char *start = NULL, *title = NULL;
     for (int i = 0; i < COUNT(apps); i++) if (!strcmp(apps[i].name, name)) start = apps[i].json, title = apps[i].title;
@@ -760,12 +805,22 @@ static int open_app(const char *name) {
     signal(SIGINT, end_with_child);
     signal(SIGPIPE, SIG_IGN);
     NSString *waits = access(in_cache(@"kernel-placed.raw").fileSystemRepresentation, R_OK) ? nil : first_app(@(title));
-    if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1) || (full && safari_prepare(beside(@""))))
-        return printf("stopped: the disks couldn't be made\n"), 1;
-    waits = waits ?: first_app(@(title));
+    done_with("a program for the app's windows");
+    bool stopped = fetch_all(nil);
+    done_with("Apple's parts are here");
+    stopped = stopped || prepare_kernel();
+    done_with("the kernel's file");
+    stopped = stopped || base_prepare(beside(@""));
+    done_with("the base disk");
+    stopped = stopped || make_layer(1);
+    done_with("the disk with our programs and Calculator");
+    if (full && !stopped) stopped = safari_prepare(beside(@"")), done_with("the disks with the full system's libraries");
+    if (stopped) return printf("stopped: the disks couldn't be made\n"), 1;
+    if (!waits) waits = first_app(@(title)), done_with("a program for the app's windows, after the download");
     if (!new_folder(dir)) return 1;
     snprintf(app_socket, sizeof app_socket, "%s/vsock", dir);
     mkdir(app_socket, 0700);
+    const char *vm_dir = strdup(dir);
     double t = now_ms();
     int listener = ask_listen(app_socket, 7071);
     NSString *disks = [layer_path(1) stringByAppendingString:@":ro"];
@@ -777,6 +832,8 @@ static int open_app(const char *name) {
     [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=8" : @"uvm.layers=1",
                                     @"WINDOWS": @BIN "uvm-window", @"PICTURE": in_cache(@"screen.png")}];
     env[@"UVM_GFX"] = @CARD;
+    env[@"UVM_STAMP"] = @"1";
+    env[@"UVM_CLICK"] = [NSString stringWithFormat:@"%.3f", click_ms()];
     if (waits) env[@"UVM_FIRST"] = waits;
     vm.environment = env;
     if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
@@ -786,9 +843,9 @@ static int open_app(const char *name) {
         printf("error: the guest's agent didn't answer\n");
         kill(child, SIGQUIT);
     } else {
-        printf("agent after %.0f ms\n", now_ms() - t);
+        done_with("the VM's start up to our agent's first answer");
         while (now_ms() - t < 20000 && in_guest(SERVER_RUNS, out, sizeof out, 5000)) usleep(20000);
-        printf("window server after %.0f ms\n", now_ms() - t);
+        done_with("launchd and the window server");
         if (in_guest(DOCK_THERE, out, sizeof out, 5000)) printf("%s\n", out);
         signal(SIGTERM, SIG_IGN);
         dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
@@ -798,11 +855,18 @@ static int open_app(const char *name) {
         if (full && in_guest(NO_SOUND, out, sizeof out, 10000)) printf("the sound server is still there: %s\n", out);
         int before = in_guest(start, out, sizeof out, 10000);
         if (before) printf("the app couldn't be started: %d %s\n", before, out);
+        done_with("the Dock's place, and the app is told to start");
         dispatch_async(dispatch_get_global_queue(0, 0), ^{
             char first[4096];
             int none = in_guest(SHELL(BIN "uvm-window --wait 60"), first, sizeof first, 70000);
-            if (!none) atomic_store(&window_seen, true), printf("first window after %.0f ms: %s", now_ms() - t, first);
-            else if (none > 0) end_app(none == 1 ? "no window opened within 60 s, so this ends by itself" : "the window server went away, so this ends by itself", true);
+            if (!none) {
+                atomic_store(&window_seen, true);
+                done_with("the app opens its first window in the VM");
+                printf("first window: %s", first);
+                double at = picture_time(vm_dir, 60);
+                if (!at) printf("no real picture of it came to this Mac within 60 s\n");
+                else done_at("its first real picture is on this Mac", at), sum_up(name);
+            } else if (none > 0) end_app(none == 1 ? "no window opened within 60 s, so this ends by itself" : "the window server went away, so this ends by itself", true);
         });
         dispatch_async(dispatch_get_global_queue(0, 0), ^{
             static char said[1 << 17];
@@ -821,7 +885,12 @@ static int open_app(const char *name) {
     }
     [vm waitUntilExit];
     child = 0;
-    printf("%s", without_repeats([NSString stringWithContentsOfFile:[@(dir) stringByAppendingPathComponent:@"vmm.err"] encoding:NSUTF8StringEncoding error:nil] ?: @"").UTF8String);
+    printf("== what uvm-start said meanwhile. Apple's lines without a time have that of the line before\n");
+    char head[STAMP_LENGTH + 1];
+    stamp(head, wall_ms());
+    for (NSString *l in [without_repeats([NSString stringWithContentsOfFile:[@(dir) stringByAppendingPathComponent:@"vmm.err"] encoding:NSUTF8StringEncoding error:nil] ?: @"") componentsSeparatedByString:@"\n"])
+        if (has_stamp(l.UTF8String)) memcpy(head, l.UTF8String, STAMP_LENGTH), printf("%s\n", l.UTF8String);
+        else if (l.length) printf("%s%s\n", head, l.UTF8String);
     base_clean();
     return status;
 }
@@ -1085,6 +1154,9 @@ int main(int argc, char **argv) {
     process_start_ms = now_ms() - since_start_ms();
 #endif
     setvbuf(stdout, NULL, _IOLBF, 0);
+    double line_one = wall_ms();
+    bool stamps = getenv("UVM_STAMP") != NULL;
+    if (stamps) stamp_output(), unsetenv("UVM_STAMP");
     @autoreleasepool {
 #ifdef __arm64__
         if (!strcmp(strrchr(argv[0], '/') ? strrchr(argv[0], '/') + 1 : argv[0], "uvm-start")) return start_vm(argc, argv);
@@ -1101,7 +1173,10 @@ int main(int argc, char **argv) {
         if ([cmd isEqual:@"tunnel-set-up"] && argc > 2) return remote_set_up(@(argv[2])) ? 1 : 0;
         if ([cmd isEqual:@"tunnel-remove"]) return remote_remove() ? 1 : 0;
 #endif
-        if ([cmd isEqual:@"open"] && argc > 2) return open_app(argv[2]);
+        if ([cmd isEqual:@"open"] && argc > 2) {
+            done_at("macOS lets the helper program run", line_one);
+            return open_app(argv[2]);
+        }
         if ([cmd isEqual:@"plan"]) return plan();
         if ([cmd isEqual:@"probe"]) { alarm(20); return probe_run(); }
         if ([cmd isEqual:@"boot"]) return boot(argc - 1, argv + 1);

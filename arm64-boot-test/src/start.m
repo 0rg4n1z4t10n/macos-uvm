@@ -5,6 +5,7 @@
 #include "ask.h"
 #include "devices.h"
 #include "hv.h"
+#include "stamp.h"
 #include "../window/host.h"
 #import <AppKit/AppKit.h>
 #include <pthread.h>
@@ -175,6 +176,17 @@ static int until_end(running *r) {
     return how;
 }
 
+static int log_fd = 2;
+static void mark(const char *text) { if (getenv("UVM_CLICK")) mark_at(log_fd, wall_ms(), text); }
+
+static void said(double at, const char *text, bool picture) {
+    static bool written;
+    if (getenv("UVM_CLICK")) mark_at(log_fd, at, text);
+    if (!picture || written) return;
+    written = true;
+    [[NSString stringWithFormat:@"%.3f", at] writeToFile:@"first-picture" atomically:YES encoding:NSUTF8StringEncoding error:nil];
+}
+
 static void *beside_windows(void *r) {
     int code = until_end(r);
     windows_end();
@@ -189,6 +201,8 @@ int start_vm(int argc, char **argv) {
     if (argc == 3 && !strcmp(argv[1], "--make-base")) return make_base(argv[2]);
     if (argc != 3 || argv[1][0] == '-') return usage();
     if (!getenv("EVENTS_FD") && !getenv("FOREGROUND")) return go_to_background(argv);
+    if (getenv("UVM_CLICK")) mark_at(2, born_ms(), "macOS made uvm-start");
+    mark("its first line runs");
     events = atoi(setting("EVENTS_FD", "-1"));
     if (events >= 0) events = fcntl(events, F_DUPFD_CLOEXEC, 10);
 
@@ -216,6 +230,7 @@ int start_vm(int argc, char **argv) {
 
     uint64_t id = system_id();
     int notes = open("vmm.err", O_WRONLY | O_CREAT | O_TRUNC, 0644), told = dup(2);
+    log_fd = told;
     dup2(notes, 1);
     if (with_net && device_network(vsock, id)) return fprintf(stderr, "uvm-start: the network can't start\n"), VM_NOT_RUN;
 
@@ -230,7 +245,9 @@ int start_vm(int argc, char **argv) {
     make_room(&r.m, args.UTF8String);
     bool mapped = !access(in_cache(@"kernel-placed.raw").fileSystemRepresentation, R_OK);
     if (load(&r.m, args.UTF8String, 1 + arc4random_uniform(15), id, true, mapped, &r.ram, &r.l)) return VM_BAD_ARGUMENTS;
+    mark("the kernel and its parts are in the VM's memory");
     vm_create(&r.m, r.ram);
+    mark("the VM is made");
     on_signals();
 
     int pid_file = open("uvm-vmm.pid", O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -256,6 +273,7 @@ int start_vm(int argc, char **argv) {
     if (!windows) return until_end(&r);
     pthread_t vm;
     pthread_create(&vm, NULL, beside_windows, &r);
+    windows_said = said;
     windows_folder = folder_for;
     windows_apart = true;
     windows_first = setting("UVM_FIRST", NULL);

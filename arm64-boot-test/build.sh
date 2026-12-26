@@ -12,7 +12,7 @@ out=build; rm -rf $out; mkdir -p $out
 mac=1; [ "$(uname -s)" = Darwin ] || { mac=; . linux/setup.sh; }
 arch=arm64; [ "${1:-}" = tool ] && [ -n "$mac" ] && arch=$(uname -m)
 flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DVERSION="\"$VERSION\"" ${PREVIEW:+-DPREVIEW})
-src=(src/main.m src/base.m src/image.m src/fetch.m src/loader.c src/dt.c src/own.c)
+src=(src/main.m src/stamp.c src/base.m src/image.m src/fetch.m src/loader.c src/dt.c src/own.c)
 # An Intel Mac can only unpack and place the kernel, for the check under emulation.
 [ "$arch" = arm64 ] && src+=(src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
 [ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m)
@@ -37,7 +37,7 @@ fi
 app="$out/dmg/$name.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers"
 sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 1.7 GB}/" -e "s/@DISK@/${DISK:-About 5.5 GB}/" -e "s/@SAFARI@/${SAFARI:-7.9 GB}/" -e "s/macOS Boot Test/$name/g" app/App.m > $out/App.m
-clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -Wall ${PREVIEW:+-DPREVIEW} -o "$app/Contents/MacOS/BootTest" $out/App.m -framework AppKit
+clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -Wall ${PREVIEW:+-DPREVIEW} -Isrc -o "$app/Contents/MacOS/BootTest" $out/App.m src/stamp.c -framework AppKit
 cp $out/uvm-boot-test $out/uvm-base-key "$app/Contents/Helpers/"
 guest/build.sh "$app/Contents/Helpers" arm64
 clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -o "$app/Contents/Helpers/hello" window/hello.m -framework AppKit -framework QuartzCore

@@ -4,6 +4,7 @@
 #import <QuartzCore/QuartzCore.h>
 #include "cover.h"
 #include "keys.h"
+#include "../src/stamp.h"
 #include "place.h"
 #include <IOSurface/IOSurfaceRef.h>
 #include <compression.h>
@@ -77,6 +78,13 @@ static void say(NSString *line) {
     for (int i = 0; app && i < 5; i++) if ([line hasPrefix:@(to_app[i])]) line = [NSString stringWithFormat:@"for %d %@", app, line], app = 0;
     if (!mine) return say_to_guest(line);
     dispatch_async(sender, ^{ (void)!write(parent, line.UTF8String, strlen(line.UTF8String)); });
+}
+
+void (*windows_said)(double at, const char *text, bool picture);
+/* For the log of the times. */
+static void said_at(double at, bool picture, NSString *text) {
+    if (mine) say([NSString stringWithFormat:@"mac said %.3f %d %@\n", at, picture, text]);
+    else if (windows_said) windows_said(at, text.UTF8String, picture);
 }
 
 static const struct { unsigned short code; NSEventModifierFlags flag; } modifiers[] = {
@@ -451,6 +459,11 @@ static bool black(CGRect r, bool fresh) {
         first = now;
         note([NSString stringWithFormat:@"window %d has its first picture", _number]);
         printf("a window's first picture came %.1f s after it opened\n", now - _opened);
+        if (self.window.level == NSNormalWindowLevel) {
+            int number = _number;
+            [CATransaction flush];
+            dispatch_async(dispatch_get_main_queue(), ^{ said_at(wall_ms(), true, [NSString stringWithFormat:@"window %d has its first real picture on this Mac", number]); });
+        }
         [_spinner removeFromSuperlayer];
         _spinner = nil;
     }
@@ -705,6 +718,7 @@ static void present(GuestView *v) {
     if (!mine) show_switch();
     [w orderFrontRegardless];
     if (w.level != NSNormalWindowLevel) return;
+    said_at(wall_ms(), false, [NSString stringWithFormat:@"window %d shows on this Mac, still empty", v.number]);
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 250000000), dispatch_get_main_queue(), ^{ place_spinner(v.spinner, v.bounds); if (!v.spinner) return; v.spinner.hidden = NO; note([NSString stringWithFormat:@"window %d shows the spinner", v.number]); });
     [w makeKeyWindow];
     arrange();
@@ -972,6 +986,7 @@ static void take_icon(NSString *line) {
     if (back) NSApp.mainMenu = menu_now();
     NSString *name = part[1].stringByRemovingPercentEncoding;
     NSImage *i = [[NSImage alloc] initWithData:[[NSData alloc] initWithBase64EncodedString:part[2] options:0] ?: [NSData data]];
+    said_at(wall_ms(), false, [NSString stringWithFormat:@"the VM tells of the app %@", name]);
     printf("the program is %s, %s\n", name.UTF8String, i ? "its icon came too" : "without an icon");
     if (name.length) app_name = name;
     icon = i;
@@ -1061,7 +1076,7 @@ static void *talk(void *arg) {
         int fd;
         while ((fd = ask_open(a[0], 3, 7070, json.UTF8String)) < 0) usleep(100000);
         dispatch_sync(sender, ^{ channel = fd; });
-        dispatch_async(dispatch_get_main_queue(), ^{ tell_dock(); });
+        dispatch_async(dispatch_get_main_queue(), ^{ tell_dock(), said_at(wall_ms(), false, @"the program for the windows runs in the VM"); });
         while ((n = ask_next(fd, &kind, data, sizeof data)) >= 0) {
             @autoreleasepool {
                 if (kind == ASK_EXIT) break;
@@ -1086,6 +1101,11 @@ static void frame_to_all(void);
 /* Only the newest frame matters, so a busy main thread gets one block and not one for each. */
 void windows_frame(void *surface) {
     static _Atomic(void *) next;
+    static atomic_flag begun = ATOMIC_FLAG_INIT;
+    if (!mine && !atomic_flag_test_and_set(&begun)) {
+        double at = wall_ms();
+        dispatch_async(dispatch_get_main_queue(), ^{ said_at(at, false, @"the VM's screen sends its first picture"); });
+    }
     void *older = atomic_exchange(&next, (void *)CFRetain(surface));
     if (older) {
         CFRelease(older);

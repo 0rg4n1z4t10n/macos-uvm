@@ -86,6 +86,9 @@ of our tool, five starts each, no network and no real disk.
 
 ## Boot tests 0.0.12 and 0.0.13
 
+**These leave out the preparation and the last step.** The figures for apps, here and above, up to 0.0.27 begin when the VM starts, after the disks and the kernel's file were made anew, which happened at every start.
+"First window" is the window in the VM, not its picture on the Mac. From 0.0.28 on the count goes from the click in the app to the first real picture on the Mac.
+
 On the same M5 Max, 2026-12-25, each start opening Terminal. Seconds from the VM's start.
 
 | | 0.0.12, usual | Window server 5 s later | Dark look asked for | 0.0.13, usual | 0.0.13, card in a process of its own |

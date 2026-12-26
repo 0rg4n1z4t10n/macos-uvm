@@ -10,6 +10,11 @@ int safari_prepare(NSString *helpers);
 int rosetta_parts(NSString *helpers);
 /* Writes DISK.trust with all programs in a folder. Returns their number. */
 int trust_folder(NSString *folder, NSString *disk);
+/* Whether these files, seen from outside, and what else counts are as they were when remember was last called with this name: size, date and number of each, nothing is read. */
+bool as_before(NSString *name, NSArray<NSString *> *files, NSString *more);
+void remember(NSString *name, NSArray<NSString *> *files, NSString *more);
+/* This program's own file. Any new version of it makes anew what it makes. */
+NSString *own_file(void);
 /* Closes Apple's disk images and deletes temporary files that a start ended by force has left. */
 void base_clean(void);
 /* A new folder, path at most 32 bytes, for a VM's sockets. */

@@ -48,7 +48,17 @@ int prepare(NSString *program) {
     return bad;
 }
 
+static int kernel_make(void);
 int prepare_kernel(void) {
+    NSMutableArray *files = [@[own_file()] mutableCopy];
+    for (NSString *n in @[@"kernel.raw", @"devicetree.raw", @"trustcache.raw", @"ramdisk.raw", @"kernel-placed.raw", @"kernel-places.raw"]) [files addObject:in_cache(n)];
+    if (as_before(@"kernel", files, @"")) return 0;
+    int bad = kernel_make();
+    if (!bad) remember(@"kernel", files, @"");
+    return bad;
+}
+
+static int kernel_make(void) {
     machine m = plain_machine(1);
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"), .trustcache = map_file(@"trustcache.raw"),
                       .ramdisk = map_file(@"ramdisk.raw"), .bootargs = "", .ramdisk_elsewhere = true};

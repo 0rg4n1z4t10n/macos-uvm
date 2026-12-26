@@ -13,7 +13,7 @@ if clang -fobjc-arc -w -Wno-error -o "$t/values" "$t/values.m" -framework AppKit
 else grep error: "$t/values.txt" | head; no "the list of values doesn't compile"; fi
 
 code() { objdump -d --no-show-raw-insn "$1" | sed '1,/^Disassembly/d; s/^ *[0-9a-f]*: *//; s/0x[0-9a-f]* <\([^+>]*\)[^>]*>/<\1>/; s/^[0-9a-f]* </</'; }
-for f in src/*.m src/vmm.c src/probe.c src/aes.c gfx/gfx.m window/*.m window/where.c app/App.m; do
+for f in src/*.m src/vmm.c src/stamp.c src/probe.c src/aes.c gfx/gfx.m window/*.m window/where.c app/App.m; do
   arc=(); case $f in *.m) arc=(-fobjc-arc) ;; esac
   flags=(-arch arm64 -mmacosx-version-min=15.0 -Ipci -O2 -w '-DVERSION="x"' ${arc[@]+"${arc[@]}"} -c "$f")
   clang "${flags[@]}" -o "$t/apple.o" && clang "${flags[@]}" -isystem linux/include -o "$t/ours.o" 2> "$t/log" || { grep error: "$t/log" | head -5; no "$f doesn't compile with our declarations on a Mac"; continue; }
@@ -49,7 +49,7 @@ for p in uvm-window uvm-where hello; do
 done
 "$app/Contents/MacOS/BootTest" --picture "$out/window.png" > "$out/window.txt" 2>&1 & pid=$!; for _ in $(seq 20); do kill -0 $pid 2> /dev/null || break; sleep 1; done; kill $pid 2> /dev/null
 [ -s "$out/window.png" ] && say "the window opens" || no "the window: $(head -5 "$out/window.txt")"
-if clang -fobjc-arc -w -o "$t/host" test/test_host.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -lcompression; then
+if clang -fobjc-arc -w -o "$t/host" test/test_host.m window/host.m src/stamp.c -framework AppKit -framework QuartzCore -framework IOSurface -lcompression; then
   for how in "" --apart; do
     "$t/host" $how > "$out/host$how.txt" 2>&1; code=$?
     say "the host's side of windows $how: $(grep -c '^right' "$out/host$how.txt") right, $(grep -c '^WRONG' "$out/host$how.txt") wrong, ended with $code"

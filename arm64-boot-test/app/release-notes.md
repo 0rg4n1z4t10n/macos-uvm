@@ -4,6 +4,8 @@ It starts macOS in a small virtual machine, times each stage up to the first com
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
 - **New since 0.0.27:**
+  - Every line of the log has the time to the millisecond and the milliseconds since your click. At the first real picture the log lists each step from the click on and the total, and also counts from the start of macOS Boot Test itself.
+  - What was made anew at every start is made once, until something that it depends on changes: the disk with our programs and Calculator, the kernel's file and the app folders. The first start after an update still makes them.
   - The VM's own menu bar in the whole screen opens its menus.
   - A covered window has its own picture, from the VM, without the window in front of it or its shadow.
   - New tabs, and changing tabs, keep the window and its full screen, also when their sizes differ a little.

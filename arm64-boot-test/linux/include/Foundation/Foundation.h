@@ -109,6 +109,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @end
 
 @interface NSMutableString : NSString
+- (void)deleteCharactersInRange:(NSRange)r;
 + (instancetype)string;
 - (void)appendString:(NSString *)s;
 - (void)appendFormat:(NSString *)f, ... __attribute__((format(__NSString__, 1, 2)));

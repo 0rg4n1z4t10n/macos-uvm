@@ -136,6 +136,12 @@ static void from_beside(Beside *b, NSString *line) {
     if ([line isEqual:@"mac whole"]) return set_whole(true);
     if ([line isEqual:@"mac whole 0"]) return set_whole(false);
     if ([line isEqual:@"mac whole 1"]) return whole_apart = true, set_whole(true);
+    double at;
+    int picture, used = 0;
+    if (sscanf(line.UTF8String, "mac said %lf %d %n", &at, &picture, &used) == 2 && used) {
+        if (windows_said) windows_said(at, line.UTF8String + used, picture);
+        return;
+    }
     if ([line isEqual:@"mac kill"]) return (void)kill(getpid(), SIGTERM);
     if ([line hasPrefix:@"mac active "]) return (void)(b->active = [line hasSuffix:@"1"]);
     if (sscanf(line.UTF8String, "mac resize %d %d", &w, &h) != 2 || !windows_resize) return;
@@ -397,6 +403,7 @@ static void *lines_come(void *arg) {
 int windows_for_app(const char *path, pid_t starter) {
     mach_port_limits_t limit = {8};
     mach_port_t to = 0;
+    double begun = wall_ms();
     struct sockaddr_un at;
     if (!socket_at(@(path), &at)) return 1;
     /* The Dock lets this program bounce as long as it hasn't said that it has started, so nothing of AppKit runs before there's something to show. */
@@ -413,9 +420,13 @@ int windows_for_app(const char *path, pid_t starter) {
     if (!send_port(to, my_frames, MACH_MSG_TYPE_MAKE_SEND)) return 1;
     mine = -1;
     windows_resize = ask_resize;
+    double met = wall_ms();
     set_up([NSBundle.mainBundle.bundlePath.pathExtension isEqual:@"app"]);
     for (NSNotificationName n in @[NSApplicationDidBecomeActiveNotification, NSApplicationDidResignActiveNotification])
         [NSNotificationCenter.defaultCenter addObserverForName:n object:nil queue:nil usingBlock:^(NSNotification *x) { (void)x, say(NSApp.isActive ? @"mac active 1\n" : @"mac active 0\n"); }];
+    said_at(born_ms(), false, @"macOS made the program for an app's windows");
+    said_at(begun, false, @"its first line runs");
+    said_at(met, false, @"it has met the program that runs the VM");
     pthread_t t;
     pthread_create(&t, NULL, frames_come, NULL);
     pthread_create(&t, NULL, lines_come, NULL);

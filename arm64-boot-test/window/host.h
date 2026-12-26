@@ -11,6 +11,8 @@ void windows_run(const char *vsock_dir, const char *helper);
 extern NSString *(*windows_folder)(NSString *name);
 /* The first app and the whole screen get a program of their own too, and this one has no place in the Dock. */
 extern bool windows_apart;
+/* Hears of what can be seen on the Mac, and when, in milliseconds since 1970. On the main thread. PICTURE marks the first real picture of a window of an app. */
+extern void (*windows_said)(double at, const char *text, bool picture);
 /* With windows_apart: the socket of the program for the first app, which was started before this one; may be NULL. */
 extern const char *windows_first;
 /* The program for one app. It bounces in the Dock, as macOS has it for a program that is starting, until its first window is there. It ends when STARTER does before SOCKET is there. */

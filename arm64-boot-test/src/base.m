@@ -255,7 +255,39 @@ static int trust_all(NSArray<NSString *> *places, NSString *disk) {
     return n;
 }
 
+NSString *own_file(void) {
+    char path[4096], real[4096];
+    uint32_t n = sizeof path;
+    _NSGetExecutablePath(path, &n);
+    return @(realpath(path, real) ?: path);
+}
+
+static NSString *facts_of(NSArray<NSString *> *files, NSString *more) {
+    NSMutableString *all = [NSMutableString stringWithFormat:@"1 %@ %@\n", more, NSProcessInfo.processInfo.operatingSystemVersionString];
+    struct stat s;
+    for (NSString *f in files)
+        if (stat(f.fileSystemRepresentation, &s)) [all appendFormat:@"%@ none\n", f];
+        else [all appendFormat:@"%@ %lld %ld.%09ld %llu\n", f, (long long)s.st_size, (long)s.st_mtimespec.tv_sec, (long)s.st_mtimespec.tv_nsec, (unsigned long long)s.st_ino];
+    return all;
+}
+static NSString *facts_file(NSString *name) { return in_cache([name stringByAppendingString:@"-facts.txt"]); }
+bool as_before(NSString *name, NSArray<NSString *> *files, NSString *more) {
+    return [[NSString stringWithContentsOfFile:facts_file(name) encoding:NSUTF8StringEncoding error:nil] isEqual:facts_of(files, more)];
+}
+void remember(NSString *name, NSArray<NSString *> *files, NSString *more) { [facts_of(files, more) writeToFile:facts_file(name) atomically:YES encoding:NSUTF8StringEncoding error:nil]; }
+
+static int base_make(NSString *helpers);
 int base_prepare(NSString *helpers) {
+    NSMutableArray *files = [@[own_file()] mutableCopy];
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote", @"hostfs"]) [files addObject:[helpers stringByAppendingPathComponent:n]];
+    for (NSString *n in @[@"base.img", @"base-trust.raw", @"base-volume.txt", @"base-recipe.txt"]) [files addObject:in_cache(n)];
+    if (as_before(@"base", files, @"")) return 0;
+    int bad = base_make(helpers);
+    if (!bad) remember(@"base", files, @"");
+    return bad;
+}
+
+static int base_make(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     /* A higher number whenever this file writes something else to the disk. */
     NSMutableString *recipe = [[@"19 " stringByAppendingString:kept_jobs] mutableCopy];

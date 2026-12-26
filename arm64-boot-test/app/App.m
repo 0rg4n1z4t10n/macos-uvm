@@ -1,5 +1,6 @@
 /* The window: explains what the test does, starts uvm-boot-test and shows what it prints. BootTest --picture FILE draws the window into a PNG and ends. */
 #import <AppKit/AppKit.h>
+#include "stamp.h"
 
 static NSString *const facts[][2] = {
     {@"Downloads", @"@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Safari and Calculator download 2.5 GB more, once. Nothing is uploaded."},
@@ -26,6 +27,8 @@ static NSString *const remote_key = @"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMLbX6
     NSTextView *text;
     NSTask *task;
     NSString *last;
+    double shown; /* when this app's window was there */
+    int starts;
     NSDate *until; /* when a remote session ends by itself */
 }
 
@@ -65,8 +68,25 @@ static NSString *remote_name(void) {
     [self update];
 }
 
+/* With the time in front of each line, that of its arrival if it has none. What isn't a whole line yet waits. */
+static NSString *with_times(NSMutableString *waiting, NSString *new, BOOL all) {
+    [waiting appendString:new];
+    NSMutableString *s = [NSMutableString string];
+    char head[STAMP_LENGTH + 1];
+    for (NSRange end; (end = [waiting rangeOfString:@"\n"]).length || (all && waiting.length);) {
+        NSUInteger n = end.length ? end.location + 1 : waiting.length;
+        NSString *line = [waiting substringToIndex:n];
+        [waiting deleteCharactersInRange:NSMakeRange(0, n)];
+        if (line.length > 1 && !has_stamp(line.UTF8String)) stamp(head, wall_ms()), [s appendString:@(head)];
+        [s appendString:line];
+    }
+    return s;
+}
+
 - (void)start:(NSArray<NSString *> *)arguments {
     if (task) return;
+    double click = wall_ms(), launched = born_ms();
+    set_click(click);
     NSTask *t = [NSTask new];
     NSPipe *pipe = [NSPipe pipe];
     t.executableURL = [NSURL fileURLWithPath:[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"Contents/Helpers/uvm-boot-test"]];
@@ -80,14 +100,25 @@ static NSString *remote_name(void) {
         [NSFileManager.defaultManager createFileAtPath:file contents:nil attributes:nil];
         kept = [NSFileHandle fileHandleForWritingAtPath:file];
     }
+    NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
+    env[@"UVM_CLICK"] = [NSString stringWithFormat:@"%.3f", click];
+    env[@"UVM_APP_START"] = [NSString stringWithFormat:@"%.3f", launched];
+    env[@"UVM_STAMP"] = @"1";
+    t.environment = env;
+    NSString *head = [NSString stringWithFormat:@"clicked: %@. It is start %d since macOS Boot Test was opened, %.1f s ago; its window was there after %.0f ms\n",
+                                                [arguments[0] hasPrefix:@"remote"] ? @"remote session" : [arguments[0] hasPrefix:@"tunnel"] ? @"tunnel" : [arguments componentsJoinedByString:@" "],
+                                                ++starts, (click - launched) / 1e3, shown - launched];
+    NSMutableString *waiting = [NSMutableString string];
+    head = with_times(waiting, head, NO);
+    [kept writeData:[head dataUsingEncoding:NSUTF8StringEncoding]];
+    [self add:head];
     pipe.fileHandleForReading.readabilityHandler = ^(NSFileHandle *h) {
         NSData *d = h.availableData;
-        if (!d.length) {
-            h.readabilityHandler = nil;
-            return;
-        }
-        [kept writeData:d];
+        if (!d.length) h.readabilityHandler = nil;
         NSString *s = [[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding] ?: [[NSString alloc] initWithData:d encoding:NSISOLatin1StringEncoding];
+        s = with_times(waiting, s, !d.length);
+        if (!s.length) return;
+        [kept writeData:[s dataUsingEncoding:NSUTF8StringEncoding]];
         dispatch_async(dispatch_get_main_queue(), ^{ [self add:s]; });
     };
     t.terminationHandler = ^(NSTask *ended) { dispatch_async(dispatch_get_main_queue(), ^{ self->task = nil; [self update]; }); };
@@ -248,6 +279,7 @@ static void make_menus(void) {
     [self makeWindow];
     [window makeKeyAndOrderFront:nil];
     [NSApp activateIgnoringOtherApps:YES];
+    shown = wall_ms();
     NSArray<NSString *> *words = NSProcessInfo.processInfo.arguments;
     if (words.count != 3 || ![words[1] isEqual:@"--picture"]) return;
     [self add:@"uvm-boot-test, a line of the report\n"];
