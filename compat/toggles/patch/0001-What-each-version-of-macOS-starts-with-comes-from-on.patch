@@ -1,29 +1,73 @@
-From 83341383246dbce047fa30a74a69cf968e2b4d32 Mon Sep 17 00:00:00 2001
+From 4b2f49e9e4ff96bc105314a208a441c4b4d21c17 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:01:23 +0000
-Subject: [PATCH] What each version of macOS starts with comes from one list,
- vmm/toggles/toggles.tsv, for uvm-start, direct-boot.sh and the scripts that
- make bases
+Subject: [PATCH 1/2] What each version of macOS starts with comes from one
+ list, vmm/toggles/toggles.tsv, for uvm-start, direct-boot.sh and the scripts
+ that make bases
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- vmm/bench/test_bench.py     |  15 ++--
- vmm/ci/direct-boot.sh       |  97 +++++++++++++------------
- vmm/ci/mkbase.sh            |   2 +-
- vmm/hostbase/base-spec.sh   |   3 +-
- vmm/hostbase/hostbase.sh    |  12 ++--
- vmm/hostbase/test_recipe.sh |   3 +-
- vmm/toggles/test_start.sh   |  49 +++++++++++++
- vmm/toggles/toggles.awk     |  25 +++++++
- vmm/toggles/toggles.h       | 104 +++++++++++++++++++++++++++
- vmm/toggles/toggles.tsv     |  41 +++++++++++
- vmm/tools/uvm-start.c       | 140 ++++++++++++++++++------------------
- 11 files changed, 358 insertions(+), 133 deletions(-)
+ .github/workflows/linux-checks.yml |   1 +
+ packaging/check.py                 |   2 +-
+ scripts/package.sh                 |   3 +-
+ vmm/bench/test_bench.py            |  15 ++-
+ vmm/ci/check/build.sh              |   2 +-
+ vmm/ci/direct-boot.sh              |  98 ++++++++++----------
+ vmm/ci/mkbase.sh                   |   2 +-
+ vmm/hostbase/base-spec.sh          |   3 +-
+ vmm/hostbase/hostbase.sh           |  12 ++-
+ vmm/hostbase/test_recipe.sh        |   3 +-
+ vmm/toggles/test_start.sh          |  49 ++++++++++
+ vmm/toggles/toggles.awk            |  25 +++++
+ vmm/toggles/toggles.h              | 104 +++++++++++++++++++++
+ vmm/toggles/toggles.tsv            |  41 ++++++++
+ vmm/tools/uvm-start.c              | 144 ++++++++++++++---------------
+ 15 files changed, 366 insertions(+), 138 deletions(-)
  create mode 100755 vmm/toggles/test_start.sh
  create mode 100644 vmm/toggles/toggles.awk
  create mode 100644 vmm/toggles/toggles.h
  create mode 100644 vmm/toggles/toggles.tsv
 
+diff --git a/.github/workflows/linux-checks.yml b/.github/workflows/linux-checks.yml
+index 4955f83a..bc992c98 100644
+--- a/.github/workflows/linux-checks.yml
++++ b/.github/workflows/linux-checks.yml
+@@ -38,6 +38,7 @@ jobs:
+           vmm/ci/test-session.sh > "$RUNNER_TEMP/1" 2>&1 & pids+=($!)
+           python3 vmm/ci/test_mac_desk.py > "$RUNNER_TEMP/2" 2>&1 & pids+=($!)
+           vmm/ci/test_mounts.sh > "$RUNNER_TEMP/3" 2>&1 & pids+=($!)
++          vmm/toggles/test_start.sh > "$RUNNER_TEMP/4" 2>&1 & pids+=($!)
+           code=0
+           for pid in "${pids[@]}"; do wait "$pid" || code=1; done
+           cat "$RUNNER_TEMP"/[0-9]
+diff --git a/packaging/check.py b/packaging/check.py
+index 7389cef4..92a14d99 100755
+--- a/packaging/check.py
++++ b/packaging/check.py
+@@ -22,7 +22,7 @@ loader.exec_module(codesign)
+ BIN, LIBEXEC, SHARE = "./usr/local/bin/", "./usr/local/libexec/macos-uvm/", "./usr/local/share/macos-uvm/"
+ NEEDED = [BIN + "uvm", BIN + "uvm-runner", LIBEXEC + "uvm-agent", SHARE + "bench.sh", SHARE + "examples/minimal/uvm.yaml", SHARE + "runner/guest/install-runner.sh", SHARE + "runner/recovery/layer.sh", SHARE + "examples/runner-recovery/uvm.yaml", SHARE + "licenses/NOTICE.md"]
+ VMM = [LIBEXEC + name for name in ("uvm-vmm", "uvm-vmm-core", "uvm-start", "apfs-volumes", "smc-osk", "firmware/BHYVE.fd", "opencore.img", "opencore-recovery.img", "recovery/mkrecovery.sh",
+-                                   "direct-boot.sh", "kexts.txt", "vmm/ci/mkbase.sh", "vmm/guest/build/uvm-init", "vmm/guest/build/uvm-net", "vmm/guest/build/uvm-pid1", "vmm/guest/build/old/uvm-init", "vmm/guest/build/old/uvm-pid1",
++                                   "direct-boot.sh", "toggles.tsv", "toggles.awk", "kexts.txt", "vmm/toggles/toggles.tsv", "vmm/toggles/toggles.awk", "vmm/ci/mkbase.sh", "vmm/guest/build/uvm-init", "vmm/guest/build/uvm-net", "vmm/guest/build/uvm-pid1", "vmm/guest/build/old/uvm-init", "vmm/guest/build/old/uvm-pid1",
+                                    "vmm/hostbase/build/hostfs")] + [SHARE + "licenses/hyperkit.txt"]
+ UNIVERSAL = {BIN + "uvm", BIN + "uvm-runner", LIBEXEC + "uvm-agent", LIBEXEC + "vmm/guest/build/uvm-init", LIBEXEC + "vmm/guest/build/uvm-net"}
+ ENTITLED = {BIN + "uvm": "com.apple.security.virtualization", LIBEXEC + "uvm-vmm-core": "com.apple.security.hypervisor"}
+diff --git a/scripts/package.sh b/scripts/package.sh
+index 058719cd..303d676f 100755
+--- a/scripts/package.sh
++++ b/scripts/package.sh
+@@ -84,8 +84,9 @@ if [ -z "$vmm_missing" ]; then
+     || { tail -20 "$WORK/gvproxy.log"; echo "gvproxy (vmm/net) needs go" >&2; exit 1; }
+   codesign --force --sign - "$LIBEXEC/gvproxy"
+   install -m 755 vmm/ci/direct-boot.sh vmm/ci/stopvmm.sh "$LIBEXEC/"
++  install -m 644 vmm/toggles/toggles.tsv vmm/toggles/toggles.awk "$LIBEXEC/"
+   mkdir -p "$LIBEXEC/vmm"
+-  tar -C vmm --exclude 'build' --exclude '__pycache__' --exclude '*.log' -cf - ci recovery hostbase guest | tar -C "$LIBEXEC/vmm" -xf -
++  tar -C vmm --exclude 'build' --exclude '__pycache__' --exclude '*.log' -cf - ci recovery hostbase guest toggles | tar -C "$LIBEXEC/vmm" -xf -
+   make -s -C "$LIBEXEC/vmm/guest" all old > "$WORK/guest-make.log" 2>&1 || { tail -30 "$WORK/guest-make.log"; exit 1; }
+   make -s -C "$LIBEXEC/vmm/hostbase" > "$WORK/hostbase-make.log" 2>&1 || { tail -30 "$WORK/hostbase-make.log"; exit 1; }
+   clang -O2 -arch x86_64 -o "$LIBEXEC/apfs-volumes" tools/apfs-volumes.c -framework CoreFoundation
 diff --git a/vmm/bench/test_bench.py b/vmm/bench/test_bench.py
 index 2c517a06..6c490449 100755
 --- a/vmm/bench/test_bench.py
@@ -62,8 +106,21 @@ index 2c517a06..6c490449 100755
              self.assertIn(text, script)
          self.assertIn("strtoul(bf, NULL, 0) : 0x49;", read("vmm", "hv", "src", "lib", "firmware", "kcboot.c"))
  
+diff --git a/vmm/ci/check/build.sh b/vmm/ci/check/build.sh
+index 0ef31a05..48502fed 100755
+--- a/vmm/ci/check/build.sh
++++ b/vmm/ci/check/build.sh
+@@ -11,7 +11,7 @@ mkdir "$work/bin" "$work/tree"
+ ln -s "$check/bin/dtrace" "$check/bin/lipo" "$work/bin/"
+ for t in clang cc; do ln -s "$check/bin/clang" "$work/bin/$t"; done
+ for t in codesign strip ld; do ln -s "$(type -P true)" "$work/bin/$t"; done
+-printf '%s\n' "$@" | grep -E '^(VERSION$|vmm/(hv|guest|tools|launcher)/)' | tar -C "$tree" -cf - -T - | tar -xf - -C "$work/tree" || exit 1
++printf '%s\n' "$@" | grep -E '^(VERSION$|vmm/(hv|guest|tools|launcher|toggles)/)' | tar -C "$tree" -cf - -T - | tar -xf - -C "$work/tree" || exit 1
+ export PATH=$work/bin:$PATH ZIG=$zig ZIG_GLOBAL_CACHE_DIR=${ZIG_GLOBAL_CACHE_DIR:-$(dirname "$zig")/../zig-cache}
+ cd "$work/tree/vmm" || exit 1
+ 
 diff --git a/vmm/ci/direct-boot.sh b/vmm/ci/direct-boot.sh
-index ad3069a4..60caab4b 100755
+index ad3069a4..a8e7d18d 100755
 --- a/vmm/ci/direct-boot.sh
 +++ b/vmm/ci/direct-boot.sh
 @@ -7,24 +7,19 @@
@@ -145,7 +202,7 @@ index ad3069a4..60caab4b 100755
  
  disk=$image
  if [ "${image##*.}" = dmg ]; then
-@@ -98,27 +98,25 @@ if ! grep -qs '^media=' boot-uuid && { [ ! -f boot.kc ] || [ "$disk" -nt boot.kc
+@@ -98,27 +98,26 @@ if ! grep -qs '^media=' boot-uuid && { [ ! -f boot.kc ] || [ "$disk" -nt boot.kc
    [ -n "${NETKEY:-}" ] && python3 "$here/../guest/netkey.py" boot.kc "$NETKEY" > /dev/null
  fi
  
@@ -180,6 +237,7 @@ index ad3069a4..60caab4b 100755
 +if [ -z "$callers_args" ]; then
 +  case $BOOT_ARGS in *delay_above_gb*) [ -n "${UVM_VMM_LOWMEM:-}" ] || BOOT_ARGS+=" max_valid_dma_addr=512" ;; esac
 +  case $BOOT_ARGS in *keepsyms*) ;; *) [ -n "${UVM_VMM_LINKEDIT:-}" ] || BOOT_ARGS+=" keepsyms=1" ;; esac
++  BOOT_ARGS=${BOOT_ARGS# }
 +  [ "${CPUS:-4}" -gt 1 ] || BOOT_ARGS="serial=0"
 +fi
 +bootargs=$BOOT_ARGS${MORE_BOOT_ARGS:+ $MORE_BOOT_ARGS}
@@ -187,7 +245,7 @@ index ad3069a4..60caab4b 100755
  UVM_VMM_SYSTEM_ID=$(cat system-id)
  
  onevm
-@@ -126,14 +124,15 @@ asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env="$(env | sed -n 's/^
+@@ -126,14 +125,15 @@ asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env="$(env | sed -n 's/^
  mkdir -p vsock; rm -f vsock/line
  if [ "${LINE:-}" = 1 ]; then python3 "$here/uvmctl.py" line vsock/line; bootargs+=" uvm.line=disk"; fi
  msi=-W; [ "${MSIX:-}" != 1 ] || msi=
@@ -206,10 +264,10 @@ index ad3069a4..60caab4b 100755
  ports=${PORTS:-}; for d in ${ports//,/ }; do args+=(-p "$d"); done
  args+=(-s 31,lpc -l com1,stdio -f "kcboot,$PWD/boot.kc,$(cat boot-uuid),$bootargs")
 diff --git a/vmm/ci/mkbase.sh b/vmm/ci/mkbase.sh
-index 9f1b75a4..1ba291fa 100755
+index ba64b66c..78b850c8 100755
 --- a/vmm/ci/mkbase.sh
 +++ b/vmm/ci/mkbase.sh
-@@ -56,7 +56,7 @@ kc=$(sudo find "$pre" -path "*/boot/System/Library/KernelCollections/BootKernelE
+@@ -57,7 +57,7 @@ kc=$(sudo find "$pre" -path "*/boot/System/Library/KernelCollections/BootKernelE
  for f in KernelCollections/BootKernelExtensions.kc PrelinkedKernels/prelinkedkernel Caches/com.apple.kext.caches/Startup/kernelcache; do
    [ -n "$kc" ] || ! sudo test -f "$mnt/System/Library/$f" || kc=$mnt/System/Library/$f; done
  [ -n "$kc" ] || { echo "no kernel for macOS $version in BaseSystem.cdr" >&2; exit 1; }
@@ -283,7 +341,7 @@ index 040c6635..2d682915 100755
  echo "recipe: ok"
 diff --git a/vmm/toggles/test_start.sh b/vmm/toggles/test_start.sh
 new file mode 100755
-index 00000000..dad85294
+index 00000000..bcb7a5d7
 --- /dev/null
 +++ b/vmm/toggles/test_start.sh
 @@ -0,0 +1,49 @@
@@ -303,7 +361,7 @@ index 00000000..dad85294
 +cp "$here"/../ci/{direct-boot.sh,stopvmm.sh,uvmctl.py} "$here"/toggles.{tsv,awk} "$here/../kernel/sets/product.txt" "$d/bin"; mv "$d/bin/product.txt" "$d/bin/kexts.txt"
 +cat > "$d/bin/uvm-vmm-core" <<'END'
 +#!/bin/bash
-+{ printf '%s\n' "$@"; env | grep ^UVM_ | sort; } | sed "s|$PWD|VM|g; s|line\.img|line|; s|^UVM_VMM_SYSTEM_ID=.*|ID|; /^UVM_VMM_READY=$/d" > "$SAID"
++{ printf '%s\n' "$@"; env | grep ^UVM_ | sort; } | awk '$0 == "-s" { getline x; print "-s " x; next } { print }' | sort | sed "s|$PWD|VM|g; s|line\.img|line|; s|^UVM_VMM_SYSTEM_ID=.*|ID|; /^UVM_VMM_READY=$/d" > "$SAID"
 +END
 +chmod +x "$d/bin/uvm-vmm-core"
 +export VMM_CORE=$d/bin/uvm-vmm-core FOREGROUND=1
@@ -338,7 +396,7 @@ index 00000000..dad85294
 +echo "uvm-start and direct-boot.sh start the same VM in $n cases"
 diff --git a/vmm/toggles/toggles.awk b/vmm/toggles/toggles.awk
 new file mode 100644
-index 00000000..052eb2cb
+index 00000000..f4f0cdda
 --- /dev/null
 +++ b/vmm/toggles/toggles.awk
 @@ -0,0 +1,25 @@
@@ -361,7 +419,7 @@ index 00000000..052eb2cb
 +$1 == "#NEWEST" { newest = $2; if (version == "") version = newest }
 +/^#/ || $3 != when { next }
 +{
-+  on = within($7, $2 != "speed"); value = on ? $5 : $6; if (value == "-") value = ""
++  on = within($7, $2 != "speed" || split(version, v, ".") && split(newest, w, ".") && v[1] == w[1]); value = on ? $5 : $6; if (value == "-") value = ""
 +  if (!($4 in is)) { names[++n] = $4; is[$4] = value }
 +  else if ($4 == "UVM_VMM_SET" || $4 == "BOOT_ARGS") is[$4] = is[$4] (is[$4] != "" && value != "" ? ($4 == "BOOT_ARGS" ? " " : ",") : "") value
 +  else if (on) is[$4] = value
@@ -369,7 +427,7 @@ index 00000000..052eb2cb
 +END { for (i = 1; i <= n; i++) print names[i] "=" is[names[i]] }
 diff --git a/vmm/toggles/toggles.h b/vmm/toggles/toggles.h
 new file mode 100644
-index 00000000..59e1fa97
+index 00000000..0f5d1933
 --- /dev/null
 +++ b/vmm/toggles/toggles.h
 @@ -0,0 +1,104 @@
@@ -446,7 +504,7 @@ index 00000000..59e1fa97
 +				field[i] = strsep(&p, "\t");
 +			if (i < 9 || strcmp(field[2], when) != 0)
 +				continue;
-+			bool on = version_in(version, field[6], strcmp(field[1], "speed") != 0 ? newest : NULL);
++			bool on = version_in(version, field[6], strcmp(field[1], "speed") != 0 || atoi(version) == atoi(newest) ? newest : NULL);
 +			const char *value = field[on ? 4 : 5];
 +			const char *between = strcmp(field[3], "BOOT_ARGS") == 0 ? " " : ",";
 +			value = strcmp(value, "-") == 0 ? "" : value;
@@ -479,57 +537,57 @@ index 00000000..59e1fa97
 +}
 diff --git a/vmm/toggles/toggles.tsv b/vmm/toggles/toggles.tsv
 new file mode 100644
-index 00000000..aba77e80
+index 00000000..631372ea
 --- /dev/null
 +++ b/vmm/toggles/toggles.tsv
 @@ -0,0 +1,41 @@
 +# Written by compat/ci/toggles-table.py: one line per setting. VALUE holds for the macOS versions under ON, OFF for all others (- is empty). A version that isn't here gets the
-+# lines of KIND boot and works whose span reaches the newest one here, and no line of KIND speed. TRY: the change's place is found there, but no start on a Mac has shown it yet.
++# lines whose span reaches the newest one here, those of KIND speed only if it is the same release (26.8 after 26.7.5, not 27). TRY: the change's place is found there, but no start on a Mac has shown it yet.
 +# Of several lines with one SETTING the last that is on counts; those of UVM_VMM_SET and BOOT_ARGS go together, with commas and spaces. WHEN: at a VM's start, or when the base image is made. ENTRY: docs/boot-decisions.md.
 +#NEWEST	26.7.5
 +#NAME	KIND	WHEN	SETTING	VALUE	OFF	ON	TRY	ENTRY
-+cpu-model	boot	start	UVM_VMM_CPU_MODEL	306a9	-	10.9.5-10.11.6	-	-
-+disk	boot	start	DISKDEV	ahci-hd	virtio-blk	10.9.5-10.15.7	-	19
-+netdev	works	start	NETDEV	e1000	virtio-net	10.9.5-10.15.7	-	-
-+line	works	start	LINE	1	-	10.9.5-10.15.7	-	-
-+own-copy	works	start	OWN_DISK	1	-	10.9.5-10.15.7	-	-
-+old-guest	works	image	OLD_GUEST	1	-	10.9.5-10.15.7	-	-
-+folders	works	start	FOLDERS	1	-	15.0-15.8.5	13.3-14.8.10,26.0-26.7.5	-
++cpu-model	boot	start	UVM_VMM_CPU_MODEL	306a9	-	10.8.5-10.12.6	-	-
++disk	boot	start	DISKDEV	ahci-hd	virtio-blk	10.8.5-10.15.7	-	19
++netdev	works	start	NETDEV	e1000	virtio-net	10.8.5-10.15.7	-	-
++line	works	start	LINE	1	-	10.8.5-10.15.7	-	-
++own-copy	works	start	OWN_DISK	1	-	10.8.5-10.15.7	-	-
++old-guest	works	image	OLD_GUEST	1	-	10.8.5-10.15.7	-	-
++folders	works	start	FOLDERS	1	-	13.0-26.7.5	-	-
 +netkey	works	start	NETKEY	com.apple.security.uvm-names-network-interfaces	-	14.0-26.7.5	-	14
-+firewall	works	start	UVM_VMM_NOT_LOADED	com.apple.nke.applicationfirewall	-	10.9.5-12.7.6,14.0-26.7.5	13.3-13.7.7	-
-+commpage	works	start	UVM_VMM_COMMPAGE	1	0	10.9.5-12.7.6,14.0-14.6.1,14.7.2-26.6.1,26.7.2-26.7.5	13.3-13.7.7	48
-+serial	speed	start	BOOT_ARGS	serial=0	-	10.9.5-12.7.6,14.0-26.7.5	13.3-13.7.7	6
-+fresh	speed	start	UVM_VMM_FRESH_MEMORY	1	0	10.9.5-12.3,12.5.1-12.7.6,14.0-26.7.5	13.3-13.7.7	22
-+pages	speed	start	BOOT_ARGS	delay_above_gb=1	-	11.0.1-12.7.6,14.0-26.7.5	10.14.6-10.15.7,13.3-13.7.7	20
-+lowmem	speed	start	UVM_VMM_LOWMEM	512	-	11.0.1-12.7.6,14.0-26.7.5	10.14.6-10.15.7,13.3-13.7.7	42
-+chunk	speed	start	UVM_VMM_PAGE_CHUNK	1	0	10.14.6-12.7.6,14.0-26.7.5	13.3-13.7.7	28
-+pages-later	speed	start	UVM_VMM_PAGES_LATER	5000	-	10.14.6-12.7.6,14.0-26.6.1,26.7.2-26.7.5	13.4.1-13.7.7	29
-+pages-later	speed	start	UVM_VMM_PAGES_PRIORITY	20	-	10.14.6-12.7.6,14.0-26.6.1,26.7.2-26.7.5	13.4.1-13.7.7	29
-+set-buckets	speed	start	UVM_VMM_SET	vm_page_bucket_count=131072	-	10.9.5-12.7.6,14.0-26.7.5	13.3-13.7.7	42
-+set-preheat	speed	start	UVM_VMM_SET	preheat_min_bytes=32768:262144	-	10.10.5-12.7.6,14.0-26.7.5	13.3-13.7.7	42
-+nbuf	speed	start	BOOT_ARGS	nbuf=1024	-	11.0.1-12.7.6,14.0-26.7.5	10.9.5-10.15.7,13.3-13.7.7	46
-+logs	speed	start	BOOT_ARGS	lq_nslots=2	-	12.1-12.7.6,14.0-26.7.5	13.3-13.7.7	46
-+clock	speed	start	UVM_VMM_CLOCK_LATER	1	-	10.9.5-12.7.6,14.0-26.7.5	13.3-13.7.7	46
-+kld	speed	start	UVM_VMM_KEEP_KLD	1	-	10.9.5-12.7.6,14.0-26.7.5	13.3-13.7.7	46
-+panic	speed	start	UVM_VMM_FRESH_PANIC	1	-	15.4.1-15.8.5	-	46
-+nest	speed	start	UVM_VMM_WHOLE_NEST	1	-	12.1-12.7.6,14.0-26.7.5	13.3-13.7.7	46
-+fast-ipi	speed	start	UVM_VMM_FAST_IPI	1	-	10.9.5-12.7.6,14.0-26.7.5	13.3-13.7.7	42
-+keepsyms	speed	start	UVM_VMM_LINKEDIT	0	-	11.0.1-12.7.6,14.0-26.7.5	13.3-13.7.7	42
-+keepsyms-arg	speed	start	BOOT_ARGS	keepsyms=1	-	10.9.5-10.15.7	-	21
-+trim	speed	start	UVM_VMM_TRIM	1	0	11.0.1-12.7.6,14.0-26.7.5	10.9.5-10.13.6,10.15.7,13.3-13.7.7	23
-+trim	speed	start	UVM_VMM_DROP_CLASSES	IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*	-	11.0.1-12.7.6,14.0-26.7.5	10.9.5-10.13.6,10.15.7,13.3-13.7.7	23
-+kexts	speed	start	UVM_VMM_KEXTS	kexts.txt	-	11.0.1-12.7.6,14.0-14.8.10,15.0.1-26.7.4	13.3-13.7.7	42
-+lookups	speed	image	LIBNETWORK	-	1	12.1-12.7.6,14.0-26.7.5	13.3-13.7.7	38
-+hashes	speed	image	CACHE_HASHES	code	all	11.0.1-12.7.6,14.0-26.7.5	13.3-13.7.7	43
-+parts	speed	image	CACHE_HASHES	later	code	11.0.1-12.7.6,14.0-15.8.5	13.3-13.7.7	47
-+flags	speed	start	UVM_VMM_BOOT_FLAGS	0x49	0x79	10.9.5-12.7.6,14.0-26.7.5	13.3-13.7.7	26
-+read-now	speed	start	UVM_VMM_READ_NOW	128	-	10.9.5-12.7.6,14.0-26.7.5	13.3-13.7.7	42
++firewall	works	start	UVM_VMM_NOT_LOADED	com.apple.nke.applicationfirewall	-	10.8.5-26.7.5	-	-
++commpage	works	start	UVM_VMM_COMMPAGE	1	0	10.8.5-14.6.1,14.7.2-26.6.2,26.7.2-26.7.5	-	48
++serial	speed	start	BOOT_ARGS	serial=0	-	10.8.5-26.7.5	-	6
++fresh	speed	start	UVM_VMM_FRESH_MEMORY	1	0	10.8.5-12.3.1,12.5-26.7.5	-	22
++pages	speed	start	BOOT_ARGS	delay_above_gb=1	-	11.0.1-26.7.5	10.14.6-10.15.7	20
++lowmem	speed	start	UVM_VMM_LOWMEM	512	-	11.0.1-26.7.5	10.14.6-10.15.7	42
++chunk	speed	start	UVM_VMM_PAGE_CHUNK	1	0	10.14.6-26.7.5	-	28
++pages-later	speed	start	UVM_VMM_PAGES_LATER	5000	-	10.14.6-11.6.7,11.7-13.2.1,13.4-15.7.1,15.7.3-26.6.2,26.7.2-26.7.5	-	29
++pages-later	speed	start	UVM_VMM_PAGES_PRIORITY	20	-	10.14.6-11.6.7,11.7-13.2.1,13.4-15.7.1,15.7.3-26.6.2,26.7.2-26.7.5	-	29
++set-buckets	speed	start	UVM_VMM_SET	vm_page_bucket_count=131072	-	10.8.5-26.7.5	-	42
++set-preheat	speed	start	UVM_VMM_SET	preheat_min_bytes=32768:262144	-	10.10.5-26.7.5	-	42
++nbuf	speed	start	BOOT_ARGS	nbuf=1024	-	11.0.1-26.7.5	10.8.5-10.15.7	46
++logs	speed	start	BOOT_ARGS	lq_nslots=2	-	12.0.1-26.7.5	-	46
++clock	speed	start	UVM_VMM_CLOCK_LATER	1	-	10.8.5-26.7.5	-	46
++kld	speed	start	UVM_VMM_KEEP_KLD	1	-	10.8.5-26.7.5	-	46
++panic	speed	start	UVM_VMM_FRESH_PANIC	1	-	15.4-15.8.5	-	46
++nest	speed	start	UVM_VMM_WHOLE_NEST	1	-	12.0.1-26.7.5	-	46
++fast-ipi	speed	start	UVM_VMM_FAST_IPI	1	-	10.8.5-26.7.5	-	42
++keepsyms	speed	start	UVM_VMM_LINKEDIT	0	-	11.0.1-26.7.5	-	42
++keepsyms-arg	speed	start	BOOT_ARGS	keepsyms=1	-	10.8.5-10.15.7	-	21
++trim	speed	start	UVM_VMM_TRIM	1	0	11.0.1-26.7.5	10.8.5-10.13.6,10.15.7	23
++trim	speed	start	UVM_VMM_DROP_CLASSES	IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*	-	11.0.1-26.7.5	10.8.5-10.13.6,10.15.7	23
++kexts	speed	start	UVM_VMM_KEXTS	kexts.txt	-	11.0.1-26.7.5	-	42
++lookups	speed	image	LIBNETWORK	-	1	12.0.1-26.7.5	-	38
++hashes	speed	image	CACHE_HASHES	code	all	11.0.1-26.7.5	-	43
++parts	speed	image	CACHE_HASHES	later	code	11.0.1-15.8.5	-	47
++flags	speed	start	UVM_VMM_BOOT_FLAGS	0x49	0x79	10.8.5-26.7.5	-	26
++read-now	speed	start	UVM_VMM_READ_NOW	128	-	10.8.5-26.7.5	-	42
 diff --git a/vmm/tools/uvm-start.c b/vmm/tools/uvm-start.c
-index 50454731..cffb8969 100644
+index 105dc5e1..cd0a58d2 100644
 --- a/vmm/tools/uvm-start.c
 +++ b/vmm/tools/uvm-start.c
-@@ -6,10 +6,10 @@
-  * and --stop, is handed to direct-boot.sh. With NET=1 the VMM runs through sudo unless this program runs as root.
+@@ -8,10 +8,10 @@
+  * UVM_GVPROXY, gvproxy beside this program or ../net/build/gvproxy; UVM_NET_LOCAL=1 opens the Mac and its networks.
   *
   * Environment: direct-boot.sh's (CPUS, MEM, NET, NETKEY, BOOT_ARGS, FRESH_MEMORY, TRIM, VSOCK, DISKDEV, VMM_CORE,
 - * FOREGROUND, NETDEV, and the product's kernel setup with the same defaults: UVM_VMM_KEXTS from kexts.txt beside this program or
@@ -543,7 +601,7 @@ index 50454731..cffb8969 100644
   *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
   *   SHARES=TAG=PATH[:ro]  folders of the host, one to a line, seven at most; mount_virtiofs TAG FOLDER mounts one in the guest
   *   PORTS=[IP:]HOSTPORT:GUESTPORT ...   TCP ports to publish on the host (commas or spaces; ../hv/README.md); needs VSOCK
-@@ -21,8 +21,8 @@
+@@ -23,8 +23,8 @@
   *   UVM_VMM_CACHE_LATER=1 for a library cache whose signature is in two parts; by itself when image.json beside IMAGE or in VMDIR says so
   *   EVENTS_FD=N           stay the VMM's parent and write one JSON line per event to descriptor N:
   *                         {"event":"started","pid":P,"time":T} and {"event":"exited","code":C,"signal":S,"time":T}
@@ -554,7 +612,7 @@ index 50454731..cffb8969 100644
   * Stopping: SIGTERM presses the guest's ACPI power button, which macOS recovery ignores, so a graceful stop goes through
   * the agent's shutdown; SIGQUIT powers the VM off. uvm-start passes SIGTERM, SIGQUIT, SIGINT and SIGHUP on to the VMM.
   * Exit codes with EVENTS_FD: 0 the guest powered off or halted, 2 bad arguments or files, 10 the guest reset,
-@@ -46,11 +46,12 @@
+@@ -48,11 +48,12 @@
  #ifdef __APPLE__
  #include <sys/clonefile.h>
  #endif
@@ -568,7 +626,7 @@ index 50454731..cffb8969 100644
  static int start_dir = -1;
  static pid_t child;
  
-@@ -60,7 +61,7 @@ fallback(char **argv)
+@@ -62,7 +63,7 @@ fallback(char **argv)
  	if (start_dir >= 0)
  		fchdir(start_dir);
  	argv[0] = script;
@@ -577,7 +635,7 @@ index 50454731..cffb8969 100644
  	perror(script);
  	exit(1);
  }
-@@ -240,13 +241,19 @@ int
+@@ -246,13 +247,19 @@ int
  main(int argc, char **argv)
  {
  	char image[1024], vmdir[1024], src[1024], path[1200], kc[1200], uuid[256], sysid[64], buf[256];
@@ -599,7 +657,7 @@ index 50454731..cffb8969 100644
  	snprintf(here, sizeof(here), "%s", argv[0]);
  	if ((p = strrchr(here, '/')) != NULL)
  		*p = '\0';
-@@ -269,22 +276,33 @@ main(int argc, char **argv)
+@@ -275,22 +282,33 @@ main(int argc, char **argv)
  		fprintf(stderr, "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only "
  		    "and libnetwork stays changed (S7, S9)\n");
  
@@ -646,7 +704,7 @@ index 50454731..cffb8969 100644
  
  	snprintf(path, sizeof(path), "%s/boot-uuid", src);
  	if (strcmp(src, vmdir) != 0 && slurp(path, uuid, sizeof(uuid)) != NULL && strncmp(uuid, "media=", 6) == 0) {
-@@ -314,7 +332,7 @@ main(int argc, char **argv)
+@@ -320,7 +338,7 @@ main(int argc, char **argv)
  			fallback(argv);
  	}
  	snprintf(disk, sizeof(disk), "%s", image);
@@ -655,7 +713,7 @@ index 50454731..cffb8969 100644
  		if (own_disk(image, "disk.img") != 0) {
  			perror("uvm-start: disk.img");
  			return (2);
-@@ -333,42 +351,19 @@ main(int argc, char **argv)
+@@ -339,42 +357,19 @@ main(int argc, char **argv)
  	}
  	setenv("UVM_VMM_SYSTEM_ID", sysid, 1);
  	setenv("UVM_VMM_SMC", "1", 1);
@@ -707,7 +765,18 @@ index 50454731..cffb8969 100644
  	}
  
  	if (vm_running()) {
-@@ -402,11 +397,11 @@ main(int argc, char **argv)
+@@ -390,8 +385,8 @@ main(int argc, char **argv)
+ 			snprintf(core, sizeof(core), "%s/../hv/build/uvm-vmm-core", here);
+ 	}
+ 	int usernet = net != NULL && strcmp(net, "user") == 0;
+-	if (usernet && older != 0) {
+-		fprintf(stderr, "uvm-start: NET=user is for macOS 11 and later, this is 10.%d: NET=1\n", older);
++	if (usernet && strcmp(env_or("NETDEV", "virtio-net"), "virtio-net") != 0) {
++		fprintf(stderr, "uvm-start: NET=user is for macOS 11 and later, this is %s: NET=1\n", version);
+ 		return (2);
+ 	}
+ 	if (usernet && net_switch_start(here, vmdir) != 0)
+@@ -415,7 +410,7 @@ main(int argc, char **argv)
  	args[n++] = "-m"; args[n++] = (char *)env_or("MEM", "4G");
  	args[n++] = "-s"; args[n++] = "0:0,hostbridge";
  	static char diskarg[1400], netarg[32], linearg[1300];
@@ -715,13 +784,17 @@ index 50454731..cffb8969 100644
 +	const char *diskdev = env_or("DISKDEV", "virtio-blk");
  	snprintf(diskarg, sizeof(diskarg), "3,%s,%s,writes=disk.writes", diskdev, disk);
  	args[n++] = "-s"; args[n++] = diskarg;
- 	if (net != NULL && *net != '\0') {
+ 	static char tapnet[1300];
+@@ -423,7 +418,7 @@ main(int argc, char **argv)
+ 		snprintf(tapnet, sizeof(tapnet), "6,virtio-tap,unixgram=%s/net.sock", vmdir);
+ 		args[n++] = "-s"; args[n++] = tapnet;
+ 	} else if (net != NULL && *net != '\0') {
 -		snprintf(netarg, sizeof(netarg), "6,%s", env_or("NETDEV", older != 0 ? "e1000" : "virtio-net"));
 +		snprintf(netarg, sizeof(netarg), "6,%s", env_or("NETDEV", "virtio-net"));
  		args[n++] = "-s"; args[n++] = netarg;
  	}
  	static char disks[4096], diskargs[16][1300];
-@@ -425,10 +420,10 @@ main(int argc, char **argv)
+@@ -442,10 +437,10 @@ main(int argc, char **argv)
  			return (2);
  		}
  		chdir(vmdir);
@@ -734,7 +807,7 @@ index 50454731..cffb8969 100644
  		mkdir("vsock", 0755);
  		if (line_make("vsock") != 0) {
  			perror("uvm-start: vsock/line.img");
-@@ -444,8 +439,8 @@ main(int argc, char **argv)
+@@ -461,8 +456,8 @@ main(int argc, char **argv)
  	static char shares[16384], shareargs[7][2200], ports[8192];
  
  	snprintf(shares, sizeof(shares), "%s", env_or("SHARES", ""));
@@ -745,7 +818,7 @@ index 50454731..cffb8969 100644
  		return (2);
  	}
  	d = 0;
-@@ -472,8 +467,8 @@ main(int argc, char **argv)
+@@ -489,8 +484,8 @@ main(int argc, char **argv)
  		args[n++] = "-s"; args[n++] = shareargs[d];
  	}
  	snprintf(ports, sizeof(ports), "%s", env_or("PORTS", ""));
@@ -756,7 +829,7 @@ index 50454731..cffb8969 100644
  		return (2);
  	}
  	for (char *tok = strtok(ports, ", "); tok != NULL; tok = strtok(NULL, ", ")) {
-@@ -484,13 +479,16 @@ main(int argc, char **argv)
+@@ -501,13 +496,16 @@ main(int argc, char **argv)
  		args[n++] = "-p"; args[n++] = tok;
  	}
  	args[n++] = "-s"; args[n++] = "31,lpc"; args[n++] = "-l"; args[n++] = "com1,stdio";
@@ -770,7 +843,7 @@ index 50454731..cffb8969 100644
 +	else if (caller_args == NULL) {
 +		snprintf(fast, sizeof(fast), "%s%s%s", bootargs, strstr(bootargs, "delay_above_gb") != NULL && getenv("UVM_VMM_LOWMEM") == NULL ? " max_valid_dma_addr=512" : "",
 +		    getenv("UVM_VMM_LINKEDIT") == NULL && strstr(bootargs, "keepsyms") == NULL ? " keepsyms=1" : "");
-+		bootargs = fast;
++		bootargs = fast + (*fast == ' ');
 +	}
  	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s%s%s", vmdir, uuid, bootargs,
 -	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "", secure_base ? " uvm.launchd=1" : "", older != 0 ? " uvm.line=disk" : "");
@@ -778,7 +851,7 @@ index 50454731..cffb8969 100644
  	args[n++] = "-f"; args[n++] = kcarg;
  	args[n] = NULL;
  
-@@ -502,7 +500,7 @@ main(int argc, char **argv)
+@@ -524,7 +522,7 @@ main(int argc, char **argv)
  
  		if (pid < 0)
  			fallback(argv);
@@ -787,7 +860,7 @@ index 50454731..cffb8969 100644
  			serve_line(pid, efd, events == NULL);
  		if (pid > 0 && events != NULL)
  			return (supervise(pid, efd, sysid));
-@@ -522,7 +520,7 @@ main(int argc, char **argv)
+@@ -544,7 +542,7 @@ main(int argc, char **argv)
  			dup2(fd, 1);
  		if ((fd = open("vmm.err", O_WRONLY | O_CREAT | O_TRUNC, 0644)) >= 0)
  			dup2(fd, 2);

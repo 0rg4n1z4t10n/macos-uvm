@@ -1,0 +1,46 @@
+From 06629b013424dc812f9b285d66bd11eb5fc26606 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 05:00:06 +0000
+Subject: [PATCH 2/2] UVM_VMM_FRESH_PANIC works from macOS 12.4 to 26: the
+ flags' other numbers
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vmm/hv/src/lib/firmware/kcboot.c | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
+index 6d3c1cba..5deb6f63 100644
+--- a/vmm/hv/src/lib/firmware/kcboot.c
++++ b/vmm/hv/src/lib/firmware/kcboot.c
+@@ -814,8 +814,8 @@ ready_key(const struct stat *kc, bool drop_linkedit)
+ }
+ 
+ /*
+- * UVM_VMM_FRESH_PANIC=1: kdp_init() asks for 1 MB, zeroed, to keep the state of all threads in after a panic (KMA_DATA | KMA_ZERO). Without the zeroing
+- * nothing writes to its 256 pages before a panic does.
++ * UVM_VMM_FRESH_PANIC=1: kdp_init() asks for 1 MB, zeroed, to keep the state of all threads in after a panic (KMA_DATA | KMA_ZERO: 0x8040 from macOS 12.4,
++ * 0x8080 from 15.4, 0x10080 from 26). Without the zeroing nothing writes to its 256 pages before a panic does.
+  */
+ static void
+ skip_zeroing_panic(const uint8_t *kc, size_t kc_size)
+@@ -829,11 +829,14 @@ skip_zeroing_panic(const uint8_t *kc, size_t kc_size)
+ 			continue;
+ 		uint8_t *p = gpa(start - KERNEL_BASE), *place = NULL;
+ 		int here = 0;
+-		for (uint64_t i = 0; i + 5 <= end - start; i++)
+-			if (memcmp(p + i, "\xb9\x80\x80\0", 5) == 0) {
++		for (uint64_t i = 1; i + 5 <= end - start; i++) {
++			uint32_t flags;
++			memcpy(&flags, p + i + 1, 4);
++			if ((p[i] == 0xb9 || (p[i - 1] == 0x41 && p[i] == 0xb8)) && (flags == 0x8040 || flags == 0x8080 || flags == 0x10080)) {
+ 				place = p + i;
+ 				here++;
+ 			}
++		}
+ 		if (here == 1)
+ 			place[1] = 0;
+ 		found += here == 1;
+-- 
+2.43.0
+

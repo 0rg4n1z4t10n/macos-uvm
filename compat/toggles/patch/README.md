@@ -1,5 +1,5 @@
-The patch that makes `uvm-start`, `direct-boot.sh`, `mkbase.sh`, `hostbase.sh` and `base-spec.sh` read the list, for `claude/project-thread-zzi2w0` at 173a1e84da22d0081466138dc2a3371312bcb4dc. **Not finished:**
+Patches that make `uvm-start`, `direct-boot.sh`, `mkbase.sh`, `hostbase.sh` and `base-spec.sh` read the list, for `compat/uvm-ref` with `compat/uvm-patches` applied.
+0002 lets `UVM_VMM_FRESH_PANIC` find its place from macOS 12.4 to 26.
 
-- `toggles.tsv` in it comes from 90 of 192 builds and lacks 10.8.5 and 15.8.5, so `vmm/toggles/test_start.sh`, `vmm/hostbase/test_recipe.sh` and `vmm/bench/test.sh` can't pass yet.
-  Put the finished `toggles.{tsv,h,awk}` in its place and run the three.
-- Whoever packs `uvm-start` and `direct-boot.sh` (the uvm tool) has to put `toggles.tsv` and `toggles.awk` beside them, like `kexts.txt`.
+- `vmm/toggles/test_start.sh` starts a stand-in for the VMM through `uvm-start` and through `direct-boot.sh` for each version and compares what it was called with.
+- `scripts/package.sh` puts `toggles.tsv` and `toggles.awk` beside `uvm-start`.
