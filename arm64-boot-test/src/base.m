@@ -302,7 +302,8 @@ static int make_layer_image(NSString *name, NSString *about, NSString *spec, NSS
 
 /* Two things that the full system's libraries look for in places where recovery has something else: fonts, which recovery keeps one folder further down, and the folders of
  * the frameworks that recovery lacks. A program that asks for its framework's version finds nothing otherwise, and Safari ends. Recovery's own folders stay as they are: Apple
- * keeps only what recovery lacks in the other place, and QuartzCore there has one file without the rest, with which the window server ends. */
+ * keeps only what recovery lacks in the other place, and QuartzCore there has one file without the rest, with which the window server ends.
+ * Safari also reads in which order to offer ways to share, a file that Apple keeps in neither place. Ours is empty. */
 static int fit_prepare(NSString *helpers) {
     static const char *version = "2";
     NSString *recipe = in_cache(@"fit-recipe.txt"), *fonts = @"/System/Library/Fonts";
@@ -320,6 +321,12 @@ static int fit_prepare(NSString *helpers) {
         for (NSString *n in [files contentsOfDirectoryAtPath:[system stringByAppendingString:at] error:nil]) {
             if (![files fileExistsAtPath:[NSString stringWithFormat:@"%@%@/%@", base, at, n]]) [spec appendFormat:@"link\t/%@\t/System/Cryptexes/OS%@/%@\n", n, at, n];
         }
+        NSString *share = @"ShareKit.framework/Versions/A/Resources";
+        if (order == 15 && ![files fileExistsAtPath:[base stringByAppendingFormat:@"%@/ShareKit.framework", at]] && ![files fileExistsAtPath:[system stringByAppendingFormat:@"%@/ShareKit.framework", at]])
+            for (NSString *n in @[@"Info", @"SHKServicesOrder"])
+                [spec appendFormat:@"file\t%@\t/%@/%@.plist\t644\n", write_file([@"share-" stringByAppendingString:n],
+                                   [NSPropertyListSerialization dataWithPropertyList:[n isEqual:@"Info"] ? @{@"CFBundleIdentifier": @"com.apple.ShareKit", @"CFBundlePackageType": @"FMWK"} : @{}
+                                                                              format:NSPropertyListXMLFormat_v1_0 options:0 error:nil]), share, n];
         bad = bad || make_layer_image(kind.lowercaseString, [NSString stringWithFormat:@"{\"order\": %d, \"mount\": \"%@\"}\n", order++, at], spec, helpers);
     }
     for (NSString *kind in bad ? @[] : @[@"Fonts", @"Frameworks", @"PrivateFrameworks"]) {

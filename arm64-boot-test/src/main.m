@@ -120,6 +120,13 @@ static const vm_command steps[] = {
 /* Starts an app of recovery by its name, whichever folder it's in. With stderr come the notes that would go to the log. */
 #define OPEN(app) "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; IFS=; a=$(ls -d /System/Applications/" app ".app /System/Applications/Utilities/" app ".app " \
                   "/Applications/Utilities/" app ".app /Volumes/layer-1/" app ".app 2>/dev/null | head -1); test $a || { echo not in this system; exit 9; }; cd /; " BIN "uvm-where --run $(ls -d $a/Contents/MacOS/* | head -1)"
+/* The start with the full system's libraries is for programs that recovery lacks, and some end when they hear that they run in it: Safari asks about Touch ID, which knows fewer
+ * questions there. UVM_NOT_RECOVERY=0 or 1 decides otherwise. */
+static bool not_as_recovery(bool full) {
+    const char *said = getenv("UVM_NOT_RECOVERY");
+    return said && *said ? *said == '1' : full;
+}
+
 /* The first start only makes Safari's container: macOS then wants a service that moves old files there, which recovery lacks, and ends it. With a container it doesn't ask. */
 #define SAFARI "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; s=/System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari; " \
                "[ -d /var/root/Library/Containers/com.apple.Safari ] || $s > /dev/null 2>&1; exec " BIN "uvm-where --run /System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari https://www.apple.com/"
@@ -758,7 +765,7 @@ static int open_app(const char *name) {
         dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
         dispatch_source_set_event_handler(stop, ^{ end_app("stopped by hand", !atomic_load(&window_seen)); });
         dispatch_resume(stop);
-        if (getenv("UVM_NOT_RECOVERY")) kill(child, SIGUSR2);
+        if (not_as_recovery(full)) kill(child, SIGUSR2);
         int before = in_guest(start, out, sizeof out, 10000);
         if (before) printf("the app couldn't be started: %d %s\n", before, out);
         dispatch_async(dispatch_get_global_queue(0, 0), ^{
@@ -846,6 +853,7 @@ static int remote_session(NSString *key) {
             continue;
         }
         while (vm.running && !atomic_load(&stopping) && in_guest(SERVER_RUNS, out, sizeof out, 5000)) usleep(50000);
+        if (not_as_recovery(full)) kill(child, SIGUSR2);
         if (open) bridge_vm(app_socket);
         else if (remote_open(app_socket, key)) kill(child, SIGQUIT);
         else open = true;

@@ -3,9 +3,11 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
-- **New since 0.0.20:** the whole screen of the virtual machine in one window or in full screen, in place of the app windows, and back while everything runs: Ctrl+Option+Cmd+F, or Show Whole
-  Screen in the VM menu and in the menu of the Dock icon. The screen takes the size of that window.
-- **New since 0.0.19:** only the Mac's pointer shows, with the shape that the app wants. A window opens at once with a spinner until the app has drawn, and shows the spinner again if closing takes a moment. Web Browser
+- **New since 0.0.20:** Calculator and Safari get past the crash at their start. The virtual machine no longer draws a pointer of its own, and the Mac's takes the shape that the app wants. A
+  new window stays in the Mac's own color, with a spinner if it takes long, until the app has really drawn. A swipe with two fingers goes to the page before. The whole screen of the virtual
+  machine in one window or in full screen, in place of the app windows, and back while everything runs: Ctrl+Option+Cmd+F, or Show Whole Screen in the VM menu and in the menu of the Dock icon.
+  The screen takes the size of that window.
+- **New since 0.0.19:** only the Mac's pointer shows, with the shape that the app wants. Web Browser
   should keep its address bar over white pages and open new tabs. Calculator should have its letters, and Safari its window. The app's icon stays in the Dock.
 - **New since 0.0.17:** Calculator's window comes up. Its letters may show as question marks, because it needs other libraries than the rest. Web Browser is online. A question of an app, such as "Are you sure you want to
   exit", stays in the window it belongs to. An app's own entries in the menu of its Dock icon, such as Terminal's New Window with Profile. The yellow button sends a window into the Mac's Dock, and a click there
