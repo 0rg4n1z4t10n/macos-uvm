@@ -1,0 +1,6 @@
+14.8.10 23J643 arm64eBaseSystem.dmg 565022460 bytes, 2149300133 unpacked, a disk image
+953286656 System/Library/dyld/dyld_shared_cache_arm64e
+221220 System/Library/dyld/dyld_shared_cache_arm64e.map
+676 libraries in the cache
+no System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car
+Applications/DiagsLoader.app,Applications/Safari.app,Install macOS Sonoma.app,System/Applications/Utilities/Disk Utility.app,System/Applications/Utilities/Startup Disk.app,System/Applications/Utilities/Terminal.app

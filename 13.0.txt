@@ -1,0 +1,6 @@
+13.0 22A380 022-11657-637.dmg 1724184216 bytes, 1724184216 unpacked, a disk image
+711213056 System/Library/dyld/dyld_shared_cache_arm64e
+220144 System/Library/dyld/dyld_shared_cache_arm64e.map
+633 libraries in the cache
+no System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car
+Applications/DiagsLoader.app,Applications/Safari.app,Install macOS Ventura.app,System/Applications/Utilities/Disk Utility.app,System/Applications/Utilities/Startup Disk.app,System/Applications/Utilities/Terminal.app

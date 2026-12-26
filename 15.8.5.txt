@@ -1,0 +1,7 @@
+15.8.5 24H350 arm64eBaseSystem.dmg 803004228 bytes, 1251541883 unpacked, a disk image
+307877 System/Library/dyld/dyld_shared_cache_arm64e.atlas
+1013661696 System/Library/dyld/dyld_shared_cache_arm64e
+234116 System/Library/dyld/dyld_shared_cache_arm64e.map
+719 libraries in the cache
+no System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car
+Applications/DiagsLoader.app,Applications/Safari.app,Install macOS Sequoia.app,System/Applications/Utilities/Disk Utility.app,System/Applications/Utilities/Startup Disk.app,System/Applications/Utilities/Terminal.app

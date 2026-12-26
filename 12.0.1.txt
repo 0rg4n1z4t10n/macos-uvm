@@ -1,0 +1,8 @@
+12.0.1 21A559 022-12466-082.dmg 1870140839 bytes, 1870140839 unpacked, a disk image
+669106176 System/Library/dyld/dyld_shared_cache_arm64e
+213502 System/Library/dyld/dyld_shared_cache_arm64e.map
+615 libraries in the cache
+uvm-init libSystem.B.dylib 197 names, missing: _host_get_io_main
+uvm-net libSystem.B.dylib 197 names, missing: _host_get_io_main
+no System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car
+Applications/DiagsLoader.app,Applications/Safari.app,Install macOS Monterey.app,System/Applications/Utilities/Disk Utility.app,System/Applications/Utilities/Startup Disk.app,System/Applications/Utilities/Terminal.app

@@ -1,0 +1,8 @@
+12.7.6 21H1320 arm64eBaseSystem.dmg 498142120 bytes, 1822729880 unpacked, a disk image
+675250176 System/Library/dyld/dyld_shared_cache_arm64e
+214441 System/Library/dyld/dyld_shared_cache_arm64e.map
+617 libraries in the cache
+uvm-init libSystem.B.dylib 197 names, missing: _host_get_io_main
+uvm-net libSystem.B.dylib 197 names, missing: _host_get_io_main
+no System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car
+Applications/DiagsLoader.app,Applications/Safari.app,Install macOS Monterey.app,System/Applications/Utilities/Disk Utility.app,System/Applications/Utilities/Startup Disk.app,System/Applications/Utilities/Terminal.app

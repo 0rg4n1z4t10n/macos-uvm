@@ -1,0 +1,7 @@
+26.0 25A354 arm64eBaseSystem.dmg 937066568 bytes, 1451555856 unpacked, a disk image
+333373 System/Library/dyld/dyld_shared_cache_arm64e.atlas
+1093599232 System/Library/dyld/dyld_shared_cache_arm64e
+254517 System/Library/dyld/dyld_shared_cache_arm64e.map
+746 libraries in the cache
+no System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car
+Applications/DiagsLoader.app,Install macOS Tahoe.app,System/Applications/RepairAssistant.app,System/Applications/Utilities/Disk Utility.app,System/Applications/Utilities/Startup Disk.app,System/Applications/Utilities/Terminal.app,System/Applications/Web Browser.app
