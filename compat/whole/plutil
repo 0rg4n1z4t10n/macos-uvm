@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""The forms of macOS's plutil that vmm/hostbase uses, for Linux: -convert FORMAT -o OUT FILE and -extract KEY raw|xml1 [-o OUT] FILE."""
+import plistlib, sys
+
+a = sys.argv[1:]
+form = a[1] if a[0] == "-convert" else a[2]
+out = a[a.index("-o") + 1] if "-o" in a else "-"
+data = plistlib.load(open(a[-1], "rb"))
+if a[0] == "-extract":
+    if a[1] not in data:
+        sys.exit("no %s in %s" % (a[1], a[-1]))
+    data = data[a[1]]
+stream = sys.stdout.buffer if out == "-" else open(out, "wb")
+if form == "raw":
+    stream.write(str(data).encode() + b"\n")
+else:
+    plistlib.dump(data, stream, fmt=plistlib.FMT_BINARY if form == "binary1" else plistlib.FMT_XML, sort_keys=False)

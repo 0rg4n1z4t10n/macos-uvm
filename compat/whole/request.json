@@ -1,1 +1,1 @@
-{"versions": ["11.0.1", "13.0", "15.8.5", "26.7.5"], "command": "python3 -u compat/whole/ridiff-probe.py $VERSION; python3 -u compat/whole/mtree-probe.py $VERSION"}
+{"versions": ["11.0.1", "13.0", "15.8.5", "26.7.5"], "command": "sudo apt-get install -y -qq lzfse > /dev/null; python3 -u compat/whole/mtree-probe.py $VERSION"}
