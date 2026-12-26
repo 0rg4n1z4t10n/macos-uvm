@@ -18,4 +18,5 @@
 - **WebKit:** `sample` shows it idle in its event loop: an app waits for its first event, which `appleeventsd` brings. Recovery has the program and no job for it. Our job for it is written, not tried.
 - **Firefox:** the kernel's log says "[firefox: killed] sending signal 9 and force exiting process". XNU's source has that line in one place, the end for a forbidden use of message ports. The likely one is a
   crash reporter's exception port in a hardened program (`kGUARD_EXC_EXCEPTION_BEHAVIOR_ENFORCE`); Playwright's build has no crash reporter. We first took it for another program's doing. The test is written, not run.
-- **Open:** Chrome ends itself while it closes its window.
+- **Open:** Chrome crashes while it closes its window. The machine code there, read on Linux, removes an entry from a list with one entry for each display. The VM has none, which is
+  likely the cause. The test, beside Apple's window server, is written, not run.

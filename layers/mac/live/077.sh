@@ -1,10 +1,9 @@
-# 9 and on: the Xcode stream's 810 (names on the network with Xcode's layer), from its own branch and with its own VMM, in a folder of its own.
-xc=$GITHUB_WORKSPACE/xc; mkdir -p "$xc" && cd "$xc" || exit 1
-for r in recovery-xcode:claude/recovery-xcode-uhz9gc vmm-src:v0.0.10; do
-  [ -d "$xc/${r%%:*}-tree" ] || git clone -q --depth 1 -b "${r#*:}" "https://github.com/$GITHUB_REPOSITORY" "$xc/${r%%:*}-tree" || exit 1
-done
-ln -sfn "$xc/recovery-xcode-tree/recovery-xcode" "$xc/recovery-xcode"
-export GITHUB_WORKSPACE=$xc VMM=$xc/vmm-src-tree/vmm OSXKVM=${OSXKVM:-} LOGS=$OUT/log
-export OUT=$xc/out; mkdir -p "$OUT/log"; cd "$OUT"
-for n in 800 810; do echo "== $n after $SECONDS s"; perl -e 'alarm 1500; exec @ARGV' bash "$xc/recovery-xcode/live/$n.sh" 2>&1 | cut -c1-400; done
-cp log/810-* "$LOGS/" 2> /dev/null; true
+# 6 to 9: the Node recipe with the newest published uvm, as a user would.
+. "$GITHUB_WORKSPACE/layers/mac/rounds.sh"; prepare || exit 1
+u=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.assets[].browser_download_url' 2> /dev/null | grep pkg || curl -fsSL "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" | sed -n 's/.*"browser_download_url": "\(.*pkg\)".*/\1/p' | head -1)
+echo "$u"; curl -fsSL -o uvm.pkg "$u" && sudo installer -pkg uvm.pkg -target / > /dev/null || exit 1
+uvm=$(command -v uvm || echo /usr/local/bin/uvm); "$uvm" --version
+"$L/tools/prepare.sh" node x86_64
+t=$SECONDS; limit 900 "$uvm" build -t layer-node:test "$L/node" > log/uvm-build.log 2>&1; echo "uvm build: status $? after $((SECONDS - t)) s"; tail -25 log/uvm-build.log
+limit 200 "$uvm" run --rm layer-node:test -- /bin/bash -c '. /Volumes/node/env.sh; node -p "6*7"; npm --version' > log/uvm-run.log 2>&1; echo "uvm run: status $?"; tail -5 log/uvm-run.log
+"$uvm" ps; pkill -f uvm-vmm-core && echo "a VM was left running"; true

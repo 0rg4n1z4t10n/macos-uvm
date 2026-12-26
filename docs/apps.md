@@ -77,7 +77,7 @@ What browsers need besides, found in sessions 4 and 5:
 | Playwright's Chromium | 902 MB for all three | ends: nobody to register its message port with | **passes:** opens a page, clicks, takes a picture, in 18 s at its first start |
 | Playwright's Firefox | | ends: no register of running apps | **passes**, 23 s |
 | Playwright's WebKit | | ends, the same | starts, then waits for an app's first event. Recovery has the program that brings it, `appleeventsd`, and no job for it. Written: the job in `apps`; not tried yet |
-| Google Chrome | 772 MB | says its version | **2 of 4:** runs a page's script and prints the page; it ends itself while it closes its window, and now and then before the picture is written |
+| Google Chrome | 772 MB | says its version | **2 of 4:** runs a page's script and prints the page; it crashes while it closes its window, and now and then before the picture is written. Its code is then taking down a part that it keeps for each display by number, and the VM has no display: likely the cause, to be tried beside a window server |
 | Firefox | 542 MB | says its version | the kernel ends it after about a second, for a use of message ports that it forbids to hardened programs. Likely its crash reporter, which Playwright's build leaves out. Not tried yet: without it |
 
 The services start in 2 to 3 s, once per VM, and their layer is 40 KB: it holds job files only, the programs are recovery's own.
@@ -152,6 +152,7 @@ Still open:
 
 - WebKit with `appleeventsd`, Chrome and WebKit beside a window server, Firefox without its crash reporter.
 - A layer made with `uvm build` from the published PKG.
+- Ruby, CocoaPods and fastlane with the Ruby build that the recipes name now. Its maker replaces the files of the release that we tested, so the recipes went to a dated one with the same version; it passes on Linux.
 - Every layer on Apple silicon: the recipes have both kinds of downloads, only the Intel ones ran.
 
 ## What would make recipes simpler in `uvm`

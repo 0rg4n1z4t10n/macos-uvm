@@ -1,2 +1,2 @@
-lock: ruby cocoapods fastlane
-analyze: ruby cocoapods fastlane
+lock:
+analyze:
