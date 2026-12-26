@@ -200,3 +200,62 @@ share_speed() {
 	find small -type f -exec cat {} + && took "read in"
 	rm -r small && took "removed in"
 }
+
+# NET=user (gvproxy): an address by DHCP in its subnet, with its gateway and name server.
+net_dhcp() {
+	udhcpc -i eth0 -n -q -t 5 -T 2 -s /bin/dhcp.sh
+	ip -4 addr show eth0 | grep inet
+	ip route | grep default
+	cat /etc/resolv.conf
+	ip -4 addr show eth0 | grep -q 'inet 192\.168\.127\.' && ip route | grep -q 'default via 192.168.127.1'
+}
+
+# GitHub answers through gvproxy, by name.
+net_github() {
+	printf 'HEAD / HTTP/1.0\r\nHost: github.com\r\n\r\n' | nc -w 10 github.com 80 > /tmp/github
+	head -3 /tmp/github
+	head -1 /tmp/github | grep -q '^HTTP/1\.[01] 30[178]'
+}
+
+# What runner/recovery/layer.sh fetches while `uvm build` runs in the VM, through gvproxy: the runner's latest release
+# from GitHub's API without a token, then its macOS archive by HTTPS, checked against the release's SHA-256.
+net_runner() {
+	wget -q -T 20 -O /tmp/release https://api.github.com/repos/actions/runner/releases/latest || { echo "GitHub's API: no answer"; return 1; }
+	ver=$(grep -o '"tag_name": *"v[^"]*"' /tmp/release | head -n1 | sed 's/.*"v//; s/"$//')
+	sha=$(sed 's/\\u003e/>/g' /tmp/release | grep -o 'BEGIN SHA osx-x64 -->[0-9a-f]\{64\}' | head -n1 | sed 's/.*-->//')
+	[ -n "$ver" ] && [ -n "$sha" ] || { echo "no version or checksum in the release"; head -c 300 /tmp/release; return 1; }
+	t0=$(date +%s)
+	got=$(wget -q -T 30 -O - "https://github.com/actions/runner/releases/download/v$ver/actions-runner-osx-x64-$ver.tar.gz" | sha256sum | cut -c1-64)
+	echo "runner $ver for macOS in $(( $(date +%s) - t0 )) s"
+	[ "$got" = "$sha" ] || { echo "checksum $got, the release says $sha"; return 1; }
+}
+
+# A large file by plain HTTP through gvproxy (Ubuntu's frozen noble index): its SHA-256, which the workflow compares
+# with the host's own download, so damaged data shows apart from TLS.
+net_http() {
+	t0=$(date +%s)
+	got=$(wget -q -T 30 -O - http://archive.ubuntu.com/ubuntu/dists/noble/Contents-amd64.gz | tee /tmp/big | sha256sum | cut -c1-64)
+	echo "http-sha256 $got $(wc -c < /tmp/big) bytes in $(( $(date +%s) - t0 )) s"
+	rm -f /tmp/big
+	[ -n "$got" ]
+}
+
+# busybox's TLS to a few sites through gvproxy.
+net_https() {
+	bad=0
+	for u in https://github.com/ https://api.github.com/ https://www.google.com/ https://archive.ubuntu.com/; do
+		if wget -q -T 10 -O /dev/null "$u" 2> /tmp/err; then echo "$u ok"; else echo "$u: $(tr '\n' ' ' < /tmp/err)"; bad=1; fi
+	done
+	[ $bad = 0 ]
+}
+
+# TCP to the host's own address and to gvproxy's way to the host (192.168.127.254), where the host listens on PORT, is
+# refused; linuxguest.sh checks on its side that nothing arrived. (UDP: vmm/net/test/run.sh, as busybox's nc has no -u.)
+net_refused() { # host-address port
+	ip -4 addr show eth0 | grep -q 'inet 192\.168\.127\.' || { echo "no address from gvproxy"; return 1; }
+	bad=0
+	for ip in "$1" 192.168.127.254; do
+		if nc -w 3 "$ip" "$2" < /dev/null; then echo "tcp to $ip:$2 connected"; bad=1; else echo "tcp to $ip:$2 refused"; fi
+	done
+	[ $bad = 0 ]
+}

@@ -1,0 +1,43 @@
+diff --git a/pkg/services/forwarder/icmp.go b/pkg/services/forwarder/icmp.go
+index cd09cd8..10c4f47 100644
+--- a/pkg/services/forwarder/icmp.go
++++ b/pkg/services/forwarder/icmp.go
+@@ -24,6 +24,9 @@ func ICMP(s *stack.Stack, nat map[tcpip.Address]tcpip.Address, natLock *sync.Mut
+ 			localAddress = replaced
+ 		}
+ 		natLock.Unlock()
++		if Refused(localAddress) {
++			return
++		}
+ 
+ 		pkt := r.Packet()
+ 		if pkt == nil {
+diff --git a/pkg/services/forwarder/tcp.go b/pkg/services/forwarder/tcp.go
+index 6a1f548..5a206c5 100644
+--- a/pkg/services/forwarder/tcp.go
++++ b/pkg/services/forwarder/tcp.go
+@@ -43,6 +43,10 @@ func TCP(s *stack.Stack, nat map[tcpip.Address]tcpip.Address, natLock *sync.Mute
+ 			localAddress = replaced
+ 		}
+ 		natLock.Unlock()
++		if Refused(localAddress) {
++			r.Complete(true)
++			return
++		}
+ 		outbound, err := net.DialTimeout("tcp", net.JoinHostPort(localAddress.String(), fmt.Sprint(r.ID().LocalPort)), connectTimeout)
+ 		if err != nil {
+ 			log.Tracef("net.DialTimeout() = %v", err)
+diff --git a/pkg/services/forwarder/udp.go b/pkg/services/forwarder/udp.go
+index 1269449..c1c9aeb 100644
+--- a/pkg/services/forwarder/udp.go
++++ b/pkg/services/forwarder/udp.go
+@@ -27,6 +27,9 @@ func UDP(s *stack.Stack, nat map[tcpip.Address]tcpip.Address, natLock *sync.Mute
+ 			localAddress = replaced
+ 		}
+ 		natLock.Unlock()
++		if Refused(localAddress) {
++			return true
++		}
+ 
+ 		var wq waiter.Queue
+ 		ep, tcpErr := r.CreateEndpoint(&wq)

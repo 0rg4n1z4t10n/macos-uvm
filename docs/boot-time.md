@@ -1,12 +1,12 @@
 # Cold boot in about 3 seconds: research and options
 
-Requirement (Pedro, 2026-12-23): a VM must cold boot in about 3 s from a purpose-built minimal base image. Restoring a
+Requirement (the owner, 2026-12-23): a VM must cold boot in about 3 s from a purpose-built minimal base image. Restoring a
 saved machine state is not acceptable, and neither is a stock macOS image full of UI and apps. This page replaces the
 saved-state plan in [fast-start.md](fast-start.md).
 
 Research date: 2026-12-23. **[V]** = read in the cited source. **[I]** = our inference.
 
-**Decision (Pedro, 2026-12-23): option 1, trimmed real macOS.**
+**Decision (the owner, 2026-12-23): option 1, trimmed real macOS.**
 
 ## Bottom line
 
@@ -15,7 +15,7 @@ Research date: 2026-12-23. **[V]** = read in the cited source. **[I]** = our inf
 - Sub-second Darwin boots exist, but only without Apple's userland (no Xcode), or by replacing Apple's boot chain
   altogether (research projects, licence and maintenance problems).
 - The realistic path to "a few seconds" with Xcode is a **trimmed real macOS guest with no GUI session**, which we
-  estimate at 4-7 s, with ~3 s possible only in the best case. It has to be measured on Pedro's Mac before anyone
+  estimate at 4-7 s, with ~3 s possible only in the best case. It has to be measured on the owner's Mac before anyone
   can promise a number.
 
 ## Measured numbers
@@ -112,7 +112,7 @@ Supported Virtualization.framework, Apple's signed boot chain, Apple's userland,
 ### 2. KidoDarwin-style micro-VM for jobs that need no Apple binaries
 
 Open-source XNU + launchd booted directly by VZ, ~1 s, ~30 MB image, OCI push/pull, Docker-like CLI, Apache-2.0
-[V, kido-sh/kido]. It is very close to Pedro's original "container" idea, but Apple's own binaries don't run, so no
+[V, kido-sh/kido]. It is very close to the owner's original "container" idea, but Apple's own binaries don't run, so no
 Xcode, no Apple clang, no codesign, no Simulator [V]. Useful only as a second runner type for portable command-line
 jobs. Worth borrowing ideas from (direct kernel boot, image format, agent channel) rather than shipping as our runner.
 
@@ -124,7 +124,7 @@ its fixed 5 s sleep [V]. vphone-cli shows a Hypervisor.framework monitor with on
 Apple kernels directly in ~2-4 s to first frame [V]. Combining these could plausibly get Xcode-capable macOS under 3 s,
 but: months of work, device and SEP/keystore emulation, AMFI and code-signing behaviour differ from real macOS, breaks
 on every update, and running macOS outside Apple's boot path sits badly with the macOS and Xcode licences [I]. Not
-recommended for this project unless Pedro wants a research spike with a go/no-go gate.
+recommended for this project unless the owner wants a research spike with a go/no-go gate.
 
 ### Not possible
 
@@ -138,8 +138,8 @@ recommended for this project unless Pedro wants a research spike with a go/no-go
 ## Complement that isn't saved state: boot ahead
 
 CircleCI's approach: keep a VM that was cold-booted for the next job, never used, and hand it the job when it arrives
-[V, CircleCI]. Nothing is saved or restored, so it may fit Pedro's rule; it hides whatever boot time remains. With two
-VMs per Mac, one running job leaves room for one spare. This is Pedro's call.
+[V, CircleCI]. Nothing is saved or restored, so it may fit the owner's rule; it hides whatever boot time remains. With two
+VMs per Mac, one running job leaves room for one spare. This is the owner's call.
 
 ## Builds in a few seconds without saved state
 
@@ -150,7 +150,7 @@ VMs per Mac, one running job leaves room for one spare. This is Pedro's call.
 - Slow steps (Xcode install) remain slow on a cache miss; push remains proportional to changed data (see
   [fast-start.md](fast-start.md)).
 
-## Measure first on Pedro's Mac
+## Measure first on the owner's Mac
 
 1. Stock guest: `log show --boot` timeline from VZ start to agent hello.
 2. Same guest with SIP off and the build service set only, no auto-login.

@@ -241,6 +241,12 @@ SPDX-License-Identifier = "BSD-2-Clause-Patent"
 SPDX-FileComment = "Changes to https://github.com/tianocore/edk2 at 362814fc"
 
 [[annotations]]
+path = "vmm/net/gvproxy/forwarders.patch"
+SPDX-FileCopyrightText = "the gvisor-tap-vsock authors, 2026 the macos-uvm authors"
+SPDX-License-Identifier = "Apache-2.0"
+SPDX-FileComment = "Changes to https://github.com/containers/gvisor-tap-vsock at v0.9.1"
+
+[[annotations]]
 path = [
   "vmm/opencore/patches/0001-uvm-timeline-marks-at-OpenCore-s-stages-at-the-kerne.patch",
   "vmm/opencore/patches/0002-uvm-restart-when-an-entry-fails-to-start.patch",

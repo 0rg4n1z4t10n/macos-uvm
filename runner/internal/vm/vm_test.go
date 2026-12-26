@@ -81,7 +81,7 @@ esac
 
 func TestRunEnvGivesANetworkCard(t *testing.T) {
 	got := RunEnv([]string{"HOME=/h", "NET=0", "PATH=/bin"})
-	want := []string{"HOME=/h", "PATH=/bin", "NET=1"}
+	want := []string{"HOME=/h", "PATH=/bin", "NET=user"}
 	if strings.Join(got, " ") != strings.Join(want, " ") {
 		t.Fatalf("RunEnv = %v, want %v", got, want)
 	}

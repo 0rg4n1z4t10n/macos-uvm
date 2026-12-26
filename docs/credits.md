@@ -22,7 +22,7 @@ Their licence texts are installed in `/usr/local/share/macos-uvm/licenses`; [NOT
 | [swift-argument-parser](https://github.com/apple/swift-argument-parser), [swift-crypto](https://github.com/apple/swift-crypto), [swift-asn1](https://github.com/apple/swift-asn1) | Apple | Apache-2.0 | **Built in:** `uvm`'s command line and checksums |
 | [Yams](https://github.com/jpsim/Yams) with [libyaml](https://github.com/yaml/libyaml) | JP Simard; Kirill Simonov, Ingy döt Net | MIT | **Built in:** reads the manifest |
 | [Go](https://github.com/golang/go) | the Go authors | BSD-3-Clause | **Built in:** the runtime and standard library of `uvm-runner` |
-| [gvisor-tap-vsock](https://github.com/containers/gvisor-tap-vsock) | the containers project | Apache-2.0 | **Built in**, on Apple silicon only: the VM's network without special rights on the Mac. In the test app now, in the installer with the release for Apple silicon |
+| [gvisor-tap-vsock](https://github.com/containers/gvisor-tap-vsock) | the containers project | Apache-2.0 | **Built in**: the VM's network without special rights on the Mac. In the Apple silicon test app now; on Intel from 0.0.10, built from its source with uvm's filter (vmm/net/README.md) |
 
 ## Code in our repository that isn't in the installer
 

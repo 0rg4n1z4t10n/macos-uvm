@@ -33,7 +33,7 @@ long-lived registration token exists anywhere.
   Workflows then use `runs-on: <scale set name>`. This avoids idle registered runners and is the protocol Actions Runner
   Controller uses.
 - **Fast start:** runners use the trimmed build-flavour image so a cold boot takes seconds instead of 20-30 s; jobs
-  that need Simulator or UI tests use the desktop flavour. See [boot-time.md](boot-time.md). Optionally (Pedro's
+  that need Simulator or UI tests use the desktop flavour. See [boot-time.md](boot-time.md). Optionally (the owner's
   call), one spare VM is cold-booted ahead of the next job and never used before it, as CircleCI does.
 
 ## Keeping runners current

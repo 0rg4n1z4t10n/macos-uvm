@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pedro's edk2 issue 10576: does edk2's VirtioSerialDxe reach a
+# The owner's edk2 issue 10576: does edk2's VirtioSerialDxe reach a
 # Virtualization.framework serial console? Boots VZ's EFI into the UEFI shell,
 # loads the drivers, writes a marker to every serial port, then powers off.
 # Runs once with stock drivers and once with ours. Needs FW (build-edk2.sh

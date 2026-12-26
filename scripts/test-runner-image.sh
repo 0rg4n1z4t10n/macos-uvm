@@ -1,7 +1,7 @@
 #!/bin/bash
 # The runner image (examples/runner-recovery) with the installed PKG on an Intel Mac: build it, list what a push uploads,
 # with PUSH=1 push it to REF and pull it back into an empty store, then what uvm-runner relies on: the job's one-time
-# config at /Volumes/uvm-runner, read-only; (with NET=1) --boot-arg in the kernel's arguments; each VM writing to its own copy of the
+# config at /Volumes/uvm-runner, read-only; --boot-arg in the kernel's arguments; each VM writing to its own copy of the
 # layer; uvm-run.sh doing nothing without a config; no copy of the config left on the Mac.
 set -uo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -14,10 +14,42 @@ secs() { python3 -c 'import time; print(round(time.time() - '"$1"', 1))'; }
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 
 uvm --version
-# layer.sh downloads GitHub's runner in the build's VM, and a runner VM reaches GitHub: both need a network card,
-# which needs root for now (sudo without a password, as on GitHub's Macs).
-sudo -n true 2> /dev/null || { echo "FAIL: a network card (NET=1) needs sudo without a password"; exit 1; }
-export NET=1
+# The build's VM downloads GitHub's runner and a runner VM reaches GitHub: both through gvproxy (NET=user), as the user.
+export NET=user
+
+# First, in about a minute once the base is there: a plain recovery VM's network. Stop at once if it fails.
+mkdir "$work/net"; printf 'from: recovery\ndisk: 256MiB\n' > "$work/net/uvm.yaml"
+port=$((20000 + RANDOM % 20000)); : > "$work/reached"
+python3 - "$port" "$work/reached" <<'PY' &
+import socket, sys
+s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(("0.0.0.0", int(sys.argv[1]))); s.listen(8)
+while True:
+    c, a = s.accept(); open(sys.argv[2], "a").write("from %s to %s\n" % (a[0], c.getsockname()[0])); c.close()
+PY
+listener=$!
+mac=$(ipconfig getifaddr en0 2> /dev/null || ipconfig getifaddr en1 2> /dev/null || echo 192.0.2.2)
+s=$(python3 -c 'import time; print(time.time())')
+{ uvm build -t local/net-check "$work/net" && uvm run --rm local/net-check -- /bin/sh -c \
+  "echo addr \$(ipconfig getifaddr en0 2> /dev/null); curl -s -m 15 -o /dev/null -w 'github %{http_code}\n' http://github.com/
+   curl -s -m 5 http://$mac:$port/ > /dev/null && echo reached-the-mac || echo mac-refused
+   curl -s -m 5 http://192.168.127.254:$port/ > /dev/null && echo reached-the-host || echo host-refused"; } > "$work/net.txt" 2>&1
+kill $listener 2> /dev/null
+tail -8 "$work/net.txt"
+check "a recovery VM on NET=user is on gvproxy's network ($(secs "$s") s with the base)" 'grep -qE "^addr 192\.168\.127\.|^github 30[178]$" "$work/net.txt"'
+grep -q "^addr 192.168.127." "$work/net.txt" || echo "INFO: no address from ipconfig in the VM, though GitHub answered"
+check "it reaches github.com by name" 'grep -qE "^github 30[178]$" "$work/net.txt"'
+check "it can't reach the Mac's own address ($mac)" 'grep -q "^mac-refused$" "$work/net.txt" && ! grep -q "to $mac" "$work/reached"'
+check "it can't reach the Mac through gvproxy's 192.168.127.254" 'grep -q "^host-refused$" "$work/net.txt" && ! grep -q "to 127.0.0.1" "$work/reached"'
+[ $fail = 0 ] || exit 1
+# Start time with gvproxy's card against no network card, three runs each: `uvm run` to the first command's answer.
+for n in user none user none user none; do
+  t=$(python3 -c 'import time; print(time.time())')
+  if [ $n = user ]; then uvm run --rm local/net-check -- /usr/bin/true > /dev/null 2>&1; else NET= uvm run --rm local/net-check -- /usr/bin/true > /dev/null 2>&1; fi
+  echo "$n $(secs "$t")" >> "$work/starts"
+done
+echo "INFO: start with NET=user: $(awk '$1=="user"{printf "%s s ", $2}' "$work/starts"); without a network card: $(awk '$1=="none"{printf "%s s ", $2}' "$work/starts")"
+uvm rmi local/net-check > /dev/null 2>&1
+
 s=$(python3 -c 'import time; print(time.time())')
 uvm build -t "$img" "$here/examples/runner-recovery" > "$work/build.log" 2>&1; st=$?
 tail -15 "$work/build.log"
@@ -28,6 +60,17 @@ grep -E "^(base|services|layer files|disk )" "$work/dry.txt"
 check "push --dry-run accepts it" '[ $st = 0 ]'
 grep "^  /" "$work/dry.txt" | grep -vE "^  /(actions-runner|tools|licenses)/|^  /(jobs|jobs\.d/[^ ]+|uvm-layer\.json|[a-z-]+\.sh) \(" | sed 's/^/INFO: also in the layer:/' | head -20
 check "nothing in the layer looks like Apple's" '! grep -E "^  /(System|usr|Library)/|dyld_shared_cache|\.framework/" "$work/dry.txt" | grep -q .'
+# The runner's files in the layer are those of GitHub's archive, checked here on the Mac against the release's SHA-256
+# (the build VM may have no SHA-256 tool).
+ver=$(sed -n 's/^.*layer: actions runner \([0-9.]*\)$/\1/p' "$work/build.log" | head -n1)
+api=$(curl -fsSL ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} "https://api.github.com/repos/actions/runner/releases/tags/v$ver" | sed 's/\\u003e/>/g')
+want=$(printf '%s' "$api" | grep -o 'BEGIN SHA osx-x64 -->[0-9a-f]\{64\}' | head -n1 | sed 's/.*-->//')
+mkdir "$work/runner" && curl -fsSL -o "$work/runner.tgz" "https://github.com/actions/runner/releases/download/v$ver/actions-runner-osx-x64-$ver.tar.gz"
+check "the runner's archive $ver matches the release's SHA-256 (on the Mac)" '[ -n "$want" ] && [ "$(shasum -a 256 "$work/runner.tgz" | cut -c1-64)" = "$want" ]'
+tar -xzf "$work/runner.tgz" -C "$work/runner"
+(cd "$work/runner" && find . -type f -print0 | xargs -0 shasum -a 256) | while read -r h f; do echo "  /actions-runner/${f#./} ${h:0:12}"; done | sort > "$work/runner.want"
+sed -n 's|^\(  /actions-runner/.*\) ([0-9]* bytes, sha256 \([0-9a-f]*\))$|\1 \2|p' "$work/dry.txt" | sort > "$work/runner.got"
+check "every file of the archive is in the layer, unchanged ($(wc -l < "$work/runner.want" | tr -d ' ') files)" '[ -s "$work/runner.want" ] && [ -z "$(comm -23 "$work/runner.want" "$work/runner.got")" ]'
 check "the layer has the runner's, .NET's and Node's licences" \
   'for f in actions-runner dotnet-runtime dotnet-runtime-third-party-notices node; do grep -q "^  /licenses/$f.txt " "$work/dry.txt" || exit 1; done'
 

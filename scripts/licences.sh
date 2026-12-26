@@ -1,5 +1,6 @@
 #!/bin/bash
-# The licence texts the PKG installs, into DEST. VMM=1 adds the Intel VMM's (and FW_DIR/licenses),
+# The licence texts the PKG installs, into DEST. VMM=1 adds the Intel VMM's (and FW_DIR/licenses, and GVPROXY_LICENCES,
+# gvproxy's as vmm/net/gvproxy/build.sh writes them),
 # RUNNER=1 Go's; STRICT=1 stops when a text that packaging/licenses/NOTICE.md names is missing.
 set -euo pipefail
 dest=$1
@@ -8,6 +9,7 @@ if [ "${VMM:-0}" = 1 ]; then
   cp vmm/hv/LICENSE.hyperkit "$dest/hyperkit.txt"
   python3 scripts/notices.py vmm/hv/src > "$dest/hyperkit-notices.txt"
   [ -d "${FW_DIR:-}/licenses" ] && cp "$FW_DIR"/licenses/* "$dest/"
+  [ ! -s "${GVPROXY_LICENCES:-}" ] || cp "$GVPROXY_LICENCES" "$dest/gvisor-tap-vsock.txt"
 fi
 cp packaging/licenses/* "$dest/"
 for dep in swift-argument-parser:LICENSE.txt swift-crypto:LICENSE.txt swift-asn1:LICENSE.txt Yams:LICENSE; do

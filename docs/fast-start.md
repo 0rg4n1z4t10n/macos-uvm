@@ -1,10 +1,10 @@
 # Starting VMs and building images in seconds (saved-state approach, rejected)
 
-> **Status:** Pedro rejected restoring a saved machine state on 2026-12-23. The plan now is a minimal base image that
+> **Status:** The owner rejected restoring a saved machine state on 2026-12-23. The plan now is a minimal base image that
 > cold boots fast: see [boot-time.md](boot-time.md). This page stays as reference for save/restore facts, the step
 > cache and the push costs, which still apply.
 
-Requirement (Pedro, 2026-12-23): a VM must start within a few seconds, and an image build must take a few seconds
+Requirement (the owner, 2026-12-23): a VM must start within a few seconds, and an image build must take a few seconds
 when the base image is already downloaded.
 
 Short answer: both are reachable on one host after a one-time warm-up, by never cold-booting on the hot path. Every

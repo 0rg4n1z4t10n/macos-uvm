@@ -245,6 +245,27 @@ func TestJobLifecycle(t *testing.T) {
 	}
 }
 
+// A job that starts and ends between two looks at GitHub still counts as run, not as a VM that never came online.
+func TestJobBetweenTwoLooks(t *testing.T) {
+	gh, v := newGH(), &fakeVM{}
+	v.scenario = func(ctx context.Context, spec vm.RunSpec) error {
+		gh.remove(spec.Name)
+		return nil
+	}
+	c := testConfig(t, 1, nil)
+	s := newSupervisor(t, c, gh, v)
+	s.PollInterval = time.Hour
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { s.Run(ctx); close(done) }()
+	waitFor(t, "two finished jobs", func() bool { return s.Status.Get("default/0").JobsRun >= 2 })
+	cancel()
+	<-done
+	if sl := s.Status.Get("default/0"); sl.Failures != 0 {
+		t.Errorf("%d failures (%s)", sl.Failures, sl.LastError)
+	}
+}
+
 // A VM that never comes online is stopped at the boot timeout, its
 // registration removed, and the slot backs off before trying again.
 func TestBootTimeout(t *testing.T) {

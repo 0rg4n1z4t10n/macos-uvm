@@ -131,6 +131,8 @@ prep=$(sed -n "s/.*uvm's own preparation \([0-9.]*\) s.*/\1/p" <<< "$out" | head
 check "the first run after build or pull waits for nothing (uvm's own preparation ${prep:-?} s)" '[ -n "$prep" ] && awk "BEGIN{exit !($prep < 2)}"'
 drivers=$(sed -n 's/.*kernel drivers: //p' <<< "$out" | tail -1)
 check "the VM boots with the PKG's short driver list (kernel drivers: ${drivers:-not reported})" 'grep -q "left out" <<< "$drivers"'
+out=$(uvm run --rm "$IMG" -- /bin/sh -c 'printf abc | /usr/local/uvm/uvm-init sha256 -' 2>&1); st=$?
+check "uvm-init sha256 in the VM, for build steps (Recovery has no openssl)" '[ $st = 0 ] && grep -q "^ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -$" <<< "$out"'
 if full; then
 out=$(uvm run --rm "$IMG" -- cat /Volumes/uvmdata/built.txt 2>&1); st=$?
 echo "$out"

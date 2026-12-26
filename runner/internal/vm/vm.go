@@ -103,7 +103,7 @@ func FindUVM(configured string) (string, error) {
 	return p, nil
 }
 
-// RunEnv is the environment of `uvm run`: a runner VM needs a network card to reach GitHub (NET=1).
+// RunEnv is the environment of `uvm run`: a runner VM reaches GitHub through gvproxy, as the user (NET=user).
 func RunEnv(env []string) []string {
 	out := make([]string, 0, len(env)+1)
 	for _, e := range env {
@@ -111,7 +111,7 @@ func RunEnv(env []string) []string {
 			out = append(out, e)
 		}
 	}
-	return append(out, "NET=1")
+	return append(out, "NET=user")
 }
 
 // RunArgs is the `uvm run` command line for spec.

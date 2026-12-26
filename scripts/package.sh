@@ -79,6 +79,10 @@ if [ -z "$vmm_missing" ]; then
   # a base, its programs built here so that a user's Mac needs no compiler, make or python3.
   clang -O2 -arch x86_64 -o "$LIBEXEC/uvm-start" vmm/tools/uvm-start.c
   codesign --force --sign - "$LIBEXEC/uvm-start"
+  # The VM's network without root: gvproxy with uvm's filter (vmm/net), beside uvm-start, which starts it for NET=user.
+  GOOS=darwin GOARCH=amd64 vmm/net/gvproxy/build.sh "$LIBEXEC/gvproxy" "$WORK/gvproxy-licences.txt" > "$WORK/gvproxy.log" 2>&1 \
+    || { tail -20 "$WORK/gvproxy.log"; echo "gvproxy (vmm/net) needs go" >&2; exit 1; }
+  codesign --force --sign - "$LIBEXEC/gvproxy"
   install -m 755 vmm/ci/direct-boot.sh vmm/ci/stopvmm.sh "$LIBEXEC/"
   mkdir -p "$LIBEXEC/vmm"
   tar -C vmm --exclude 'build' --exclude '__pycache__' --exclude '*.log' -cf - ci recovery hostbase guest | tar -C "$LIBEXEC/vmm" -xf -
@@ -104,7 +108,7 @@ cp scripts/bench.sh "$SHARE/bench.sh"
 mkdir -p "$SHARE/runner/recovery" "$SHARE/runner/examples"
 cp runner/recovery/layer.sh "$SHARE/runner/recovery/" && cp -R runner/recovery/guest "$SHARE/runner/recovery/guest"
 cp runner/examples/*.json "$SHARE/runner/examples/"
-VMM=$([ -z "$vmm_missing" ] && echo 1 || echo 0) RUNNER=$([ -f "$BIN_DIR/uvm-runner" ] && echo 1 || echo 0) FW_DIR="${FW_DIR:-}" \
+VMM=$([ -z "$vmm_missing" ] && echo 1 || echo 0) RUNNER=$([ -f "$BIN_DIR/uvm-runner" ] && echo 1 || echo 0) FW_DIR="${FW_DIR:-}" GVPROXY_LICENCES="$WORK/gvproxy-licences.txt" \
   STRICT="${UVM_REQUIRE_VMM:-0}" scripts/licences.sh "$SHARE/licenses"
 chmod -R a+rX "$SHARE" "$LIBEXEC"
 
