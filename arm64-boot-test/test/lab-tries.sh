@@ -12,7 +12,7 @@ publish() {
 }
 while :; do
   n=$((n + 1)); at=$out/$n; mkdir -p "$at"; began=$SECONDS
-  (git log -1 --format='%h %s'; arm64-boot-test/guest/remote/build.sh /tmp/uvm-remote && arm64-boot-test/test/lab.sh "$at" /tmp/uvm-remote) > "$at/all.txt" 2>&1 & job=$!
+  (git log -1 --format='%h %s'; arm64-boot-test/test/lab.sh "$at") > "$at/all.txt" 2>&1 & job=$!
   while kill -0 $job 2> /dev/null && ((SECONDS - began < 600)); do sleep 2; done
   kill $job 2> /dev/null && echo "[stopped after 10 minutes]" >> "$at/all.txt"; wait $job; code=$?
   echo "[try $n ended with $code after $((SECONDS - began)) s]" | tee -a "$at/all.txt"; cat "$at/all.txt"; publish

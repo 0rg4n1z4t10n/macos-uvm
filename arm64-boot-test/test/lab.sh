@@ -1,5 +1,5 @@
 #!/bin/bash
-# lab.sh OUT SERVER: the limits of an experiment session (src/lab.c), tried on a Mac from the inside. SERVER is guest/remote for this kind of Mac.
+# lab.sh OUT: the limits of an experiment session (src/lab.c), tried on a Mac from the inside.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 out=$1 bad=0 t=$HOME/Library/Caches/macos-uvm-lab-test; rm -rf "$t"; mkdir -p "$out" "$t/app" "$t/lab/bin"; chmod 700 "$t/lab"
@@ -7,7 +7,7 @@ right() { echo "right: $*"; }; wrong() { echo "WRONG: $*"; bad=1; }
 runs() { pgrep -f "sleep $1" > /dev/null; }; gone() { ! runs "$1"; }
 check() { local what=$1; shift; if "$@"; then right "$what"; else wrong "$what"; fi; }
 clang -O1 -Wall -Wno-deprecated-declarations -o "$t/app/test_lab" test/test_lab.c src/lab.c || exit 1
-cp "$2" "$t/app/uvm-remote" && chmod +x "$t/app/uvm-remote" || exit 1
+guest/remote/build.sh "$t/app/uvm-remote" || exit 1
 rm -f /tmp/key* /tmp/other*; ssh-keygen -q -t ed25519 -N '' -f /tmp/key; ssh-keygen -q -t ed25519 -N '' -f /tmp/other; key=$(cut -d' ' -f1,2 /tmp/key.pub)
 lab() { "$t/app/test_lab" "$1" "$t/lab" "$t" "$t/app" "$t/app/uvm-remote" "$key" ${2:+"$2"}; }
 way() { ssh -q -i "$1" -o IdentitiesOnly=yes -p "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o BatchMode=yes -o ConnectTimeout=10 me@127.0.0.1 "${@:2}"; }
