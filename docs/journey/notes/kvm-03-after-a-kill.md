@@ -29,3 +29,9 @@ All 96 starts after a kill answered, half of all 102 within 3.03 s. If one start
 | The fault in Apple's kernel that chapter 3 describes | On Linux a kill just before doesn't make its moment longer: at most 7.0 µs after a kill, 5.3 calm. 1,200 starts of our own kernel, 600 of them right after a kill: none failed |
 | A journal being replayed | The VM got past that, as its agent called |
 | Another process still had the disk | The same |
+
+**Kills or starts?** Scripts that switch their VMs off (`SIGQUIT`) got further: 52 of them went past ten starts on one Mac and then either reached twenty (29) or lost their Mac before that (23). None of the six with `kill -9` reached twenty.
+By chance that would happen about once in 80 times, so the kills are the likelier cause, though these VMs also wrote much more than most. Until it's known, no script does many `kill -9` on GitHub's Macs.
+
+**`uvm kill` is gentler than this test.** It asks the VMM to switch the VM off, as do `uvm stop`, `uvm rm -f` and the end of `uvm run --rm` (`vmm/kvm/killtrace.sh`, every signal recorded on Linux with uvm 0.0.11 and a stand-in for the VMM, run 52009271355).
+Only a VMM that doesn't react is killed, by the next start of any VM. If the guest never answered either, uvm 0.0.11 kills just the VMM's parent and leaves the VMM running.
