@@ -6,11 +6,12 @@
 FRAMEWORK void NSRectFill(NSRect);
 typedef NSUInteger NSEventModifierFlags;
 enum { NSEventModifierFlagShift = 1 << 17, NSEventModifierFlagControl = 1 << 18, NSEventModifierFlagOption = 1 << 19, NSEventModifierFlagCommand = 1 << 20 };
-enum { NSEventTypeLeftMouseDown = 1, NSEventTypeKeyDown = 10, NSEventTypeScrollWheel = 22 };
+enum { NSEventTypeLeftMouseDown = 1, NSEventTypeRightMouseDown = 3, NSEventTypeKeyDown = 10, NSEventTypeScrollWheel = 22 };
 enum { NSEventMaskLeftMouseDown = 1 << 1, NSEventMaskKeyDown = 1 << 10, NSEventMaskKeyUp = 1 << 11, NSEventMaskScrollWheel = 1 << 22 };
 enum { NSTrackingMouseMoved = 2, NSTrackingActiveAlways = 0x80, NSTrackingInVisibleRect = 0x200 };
 enum { NSWindowStyleMaskBorderless = 0, NSWindowStyleMaskTitled = 1, NSWindowStyleMaskClosable = 2, NSWindowStyleMaskMiniaturizable = 4, NSWindowStyleMaskResizable = 8, NSWindowStyleMaskFullScreen = 1 << 14 };
 enum { NSWindowCollectionBehaviorFullScreenPrimary = 1 << 7, NSWindowCollectionBehaviorDefault = 0, NSWindowCollectionBehaviorMoveToActiveSpace = 2, NSWindowCollectionBehaviorFullScreenAuxiliary = 256 };
+enum { NSCriticalRequest = 0 };
 enum { NSBackingStoreBuffered = 2, NSWindowBelow = -1, NSWindowAbove = 1 };
 enum { NSNormalWindowLevel = kCGNormalWindowLevel, NSFloatingWindowLevel = kCGFloatingWindowLevel, NSPopUpMenuWindowLevel = kCGPopUpMenuWindowLevel };
 typedef enum : NSInteger { NSApplicationActivationPolicyRegular = 0, NSApplicationActivationPolicyAccessory = 1 } NSApplicationActivationPolicy;
@@ -38,6 +39,8 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 - (CGImageRef)CGImageForProposedRect:(NSRect *)r context:(id)c hints:(NSDictionary *)h;
 - (instancetype)initWithCGImage:(CGImageRef)i size:(NSSize)s;
 - (instancetype)initWithData:(NSData *)d;
+- (instancetype)initWithContentsOfFile:(NSString *)p;
+@property (readonly, copy) NSData *TIFFRepresentation;
 - (instancetype)initWithSize:(NSSize)s;
 @end
 @interface NSCursor : NSObject
@@ -50,6 +53,7 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 
 @interface NSEvent : NSObject
 + (NSEvent *)mouseEventWithType:(NSUInteger)t location:(NSPoint)p modifierFlags:(NSUInteger)f timestamp:(double)at windowNumber:(NSInteger)w context:(id)c eventNumber:(NSInteger)n clickCount:(NSInteger)k pressure:(float)q;
++ (NSEvent *)keyEventWithType:(NSUInteger)t location:(NSPoint)p modifierFlags:(NSUInteger)m timestamp:(double)s windowNumber:(NSInteger)w context:(id)c characters:(NSString *)k charactersIgnoringModifiers:(NSString *)u isARepeat:(BOOL)a keyCode:(unsigned short)code;
 @property (readonly, copy) NSString *charactersIgnoringModifiers;
 @property (class, readonly) NSPoint mouseLocation;
 @property (readonly) NSUInteger type;
@@ -93,6 +97,8 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 - (void)addSubview:(NSView *)v;
 - (void)setFrameSize:(NSSize)s;
 - (NSPoint)convertPoint:(NSPoint)p fromView:(NSView *)v;
+- (BOOL)performKeyEquivalent:(NSEvent *)e;
+- (NSRect)convertRect:(NSRect)r toView:(NSView *)v;
 - (void)addTrackingArea:(NSTrackingArea *)a;
 - (void)removeTrackingArea:(NSTrackingArea *)a;
 - (void)updateTrackingAreas;
@@ -266,6 +272,7 @@ FRAMEWORK NSNotificationName const NSApplicationDidBecomeActiveNotification;
 + (NSInteger)windowNumberAtPoint:(NSPoint)p belowWindowWithWindowNumber:(NSInteger)n;
 - (void)performMiniaturize:(id)s;
 - (NSPoint)convertPointFromScreen:(NSPoint)p;
+- (NSRect)convertRectToScreen:(NSRect)r;
 @property (weak) NSView *initialFirstResponder;
 @property (readonly) NSRect frame;
 @property NSInteger level;
@@ -296,6 +303,7 @@ FRAMEWORK NSNotificationName const NSApplicationDidBecomeActiveNotification;
 @property (readonly, getter=isMiniaturized) BOOL miniaturized;
 - (void)orderWindow:(NSInteger)o relativeTo:(NSInteger)w;
 - (void)resignKeyWindow;
+- (void)becomeKeyWindow;
 - (void)close;
 @end
 
@@ -340,6 +348,9 @@ extern NSString *const NSWindowDidDeminiaturizeNotification, *const NSApplicatio
 @property (strong) NSMenu *mainMenu;
 @property (strong) NSImage *applicationIconImage;
 - (void)activateIgnoringOtherApps:(BOOL)f;
+- (NSInteger)requestUserAttention:(NSUInteger)kind;
+- (void)cancelUserAttentionRequest:(NSInteger)n;
+@property (readonly, strong) NSEvent *currentEvent;
 - (BOOL)sendAction:(SEL)a to:(id)t from:(id)f;
 - (void)run;
 @end
@@ -378,7 +389,7 @@ FRAMEWORK AXUIElementRef AXUIElementCreateApplication(pid_t pid);
 FRAMEWORK AXError AXUIElementSetMessagingTimeout(AXUIElementRef e, float seconds);
 FRAMEWORK AXError AXUIElementCopyElementAtPosition(AXUIElementRef a, float x, float y, AXUIElementRef *e);
 typedef const struct __AXValue *AXValueRef;
-enum { kAXValueTypeCGPoint = 1, kAXValueTypeCGSize = 2 };
+enum { kAXErrorCannotComplete = -25204, kAXValueTypeCGPoint = 1, kAXValueTypeCGSize = 2 };
 FRAMEWORK AXValueRef AXValueCreate(uint32_t type, const void *value);
 FRAMEWORK unsigned char AXValueGetValue(AXValueRef v, uint32_t type, void *value);
 

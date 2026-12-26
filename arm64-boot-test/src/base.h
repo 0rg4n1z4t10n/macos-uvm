@@ -7,7 +7,6 @@ int base_prepare(NSString *helpers);
 /* Makes these layers, with which a VM of this base runs Safari: /System/Cryptexes/App/System/Applications/Safari.app. */
 #define SAFARI_DISKS @[@"libraries.img", @"system.img", @"safari.img", @"fonts.img", @"frameworks.img", @"privateframeworks.img", @"glyphs.img"]
 int safari_prepare(NSString *helpers);
-int host_parts(NSString *helpers);
 int rosetta_parts(NSString *helpers);
 /* Writes DISK.trust with all programs in a folder. Returns their number. */
 int trust_folder(NSString *folder, NSString *disk);

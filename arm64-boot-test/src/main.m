@@ -864,6 +864,22 @@ static void show_windows(NSString *dir) {
     put_in_guest([dir stringByAppendingPathComponent:@"shown.txt"], "all.txt");
 }
 
+/* Why the VM ended, for the next one: the lines about that and the kernel's last words, which say nothing about this Mac. */
+static void keep_last_words(const char *dir) {
+    static const char *const about[] = {"stopped after", "note ", "cpu ", "exits "};
+    NSMutableString *kept = [NSMutableString string];
+    bool panic = false;
+    NSString *all = [NSString stringWithContentsOfFile:[@(dir) stringByAppendingPathComponent:@"vmm.err"] encoding:NSUTF8StringEncoding error:nil];
+    for (NSString *l in [all componentsSeparatedByString:@"\n"]) {
+        if ([l hasPrefix:@"guest's panic text"]) panic = true;
+        if ([l hasPrefix:@"exits "]) panic = false;
+        bool one = panic;
+        for (int i = 0; i < COUNT(about); i++) one |= [l hasPrefix:@(about[i])];
+        if (one) [kept appendFormat:@"%@\n", l];
+    }
+    [kept writeToFile:in_cache(@"last-words.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+}
+
 static int remote_session(NSString *key, bool night) {
     char dir[32], out[4096];
     const char *names[COUNT(remote_starts)];
@@ -876,7 +892,9 @@ static int remote_session(NSString *key, bool night) {
     if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1)) return printf("stopped: the disks couldn't be made\n"), 1;
     /* The disks of Safari and Calculator, if they were made before. */
     bool all_disks = !access(in_cache(@"safari.img").fileSystemRepresentation, R_OK) && !safari_prepare(beside(@""));
-    bool host_disk = night && all_disks && !host_parts(beside(@"")), rosetta_disk = night && all_disks && !rosetta_parts(beside(@""));
+    /* Parts of this Mac's macOS are of another version than the VM's: its App Store asks the VM's libraries for functions that they no longer have. */
+    unlink(in_cache(@"host.img").fileSystemRepresentation);
+    bool rosetta_disk = night && all_disks && !rosetta_parts(beside(@""));
     static atomic_bool stopping;
     signal(SIGTERM, SIG_IGN);
     dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
@@ -904,7 +922,6 @@ static int remote_session(NSString *key, bool night) {
         bool full = all_disks && !strncmp(remote_starts[start].name, "full", 4);
         NSString *disks = [layer_path(1) stringByAppendingString:@":ro"];
         for (NSString *d in full ? SAFARI_DISKS : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
-        if (full && host_disk) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(@"host.img")];
         if (full && rosetta_disk) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(@"rosetta.img")];
         int ready = ask_listen(app_socket, 7071);
         NSTask *vm = [NSTask new];
@@ -912,7 +929,7 @@ static int remote_session(NSString *key, bool night) {
         vm.arguments = @[base_image(), @(dir)];
         NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
         [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"SECONDS": [NSString stringWithFormat:@"%ld", (long)(end - time(NULL)) + 1], @"DISKS": disks, @"UVM_GFX": @(remote_starts[start].card),
-                                        @"MORE_BOOT_ARGS": [[NSString stringWithFormat:@"uvm.layers=%d", full ? 8 + host_disk + rosetta_disk : 1] stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
+                                        @"MORE_BOOT_ARGS": [[NSString stringWithFormat:@"uvm.layers=%d", full ? 8 + rosetta_disk : 1] stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
         [env removeObjectForKey:@"NET"];
         [env removeObjectForKey:@"UVM_WHOLE"];
         env[@"UVM_TSO"] = strcmp(remote_starts[start].name, "full-tso") ? nil : @"1";
@@ -939,7 +956,7 @@ static int remote_session(NSString *key, bool night) {
         if (open) bridge_vm(app_socket);
         else if (remote_open(app_socket, key)) kill(child, SIGQUIT);
         else open = true;
-        if (night && !host_disk) put_in_guest(in_cache(@"host-error.txt"), "host-error.txt");
+        put_in_guest(in_cache(@"last-words.txt"), "last-words.txt");
         if (night && !rosetta_disk) put_in_guest(in_cache(@"rosetta-error.txt"), "rosetta-error.txt");
         int next = WISH_NONE;
         while (vm.running && next < 0 && time(NULL) < end) {
@@ -964,6 +981,7 @@ static int remote_session(NSString *key, bool night) {
         if (vm.running) kill(child, SIGQUIT);
         [vm waitUntilExit];
         child = 0;
+        if (by_itself) keep_last_words(dir);
         if (by_itself && night && open && !atomic_load(&stopping)) {
             int wait = comes_back_after((now_ms() - since) / 1000, &quick);
             if (wait < 0) printf("the VM ended by itself too often, so this ends\n");

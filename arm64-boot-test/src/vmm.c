@@ -40,6 +40,8 @@ static _Atomic int stopping;
 static const char *stop_reason = "time limit";
 static int stop_how = VM_FAILED;
 static dispatch_semaphore_t ended;
+/* For the report, and for the file with the last words of a VM that ended. */
+#define NOTE(...) (printf(__VA_ARGS__), fprintf(stderr, __VA_ARGS__))
 static double enter_ms, user_ms, first_text_ms, panic_ms, answered_ms;
 static uint64_t n_mmio, n_uart, n_hvc, n_sysreg, n_wfx, n_samples, n_vtimer, n_keys[8], clock_offset;
 
@@ -326,7 +328,7 @@ static void key_call(cpu_t *c) {
     if (f == 0xc1000001) set_reg(c, 3, mix(keys[0]) | 1);
     if (f == 0xc1000003) set_b_keys(c, reg(c, 1));
     if (f < 0xc1000000 || f > 0xc1000006 || f == 0xc1000002 || f == 0xc1000006) {
-        printf("note unknown key call %#llx from %#llx\n", f, pc_of(c));
+        NOTE("note unknown key call %#llx from %#llx\n", f, pc_of(c));
         stop("unknown key call");
     }
     set_reg(c, 0, 0);
@@ -477,7 +479,7 @@ static void *cpu_main(void *arg) {
     while (!atomic_load(&stopping)) {
         hv_return_t ran = hv_vcpu_run(c->vcpu);
         if (ran != HV_SUCCESS) {
-            printf("note cpu %d: hv_vcpu_run returned %#x\n", c->id, (unsigned)ran);
+            NOTE("note cpu %d: hv_vcpu_run returned %#x\n", c->id, (unsigned)ran);
             stop("the hypervisor refused to run a processor");
             break;
         }
@@ -491,7 +493,7 @@ static void *cpu_main(void *arg) {
             continue;
         }
         if (c->exit->reason != HV_EXIT_REASON_EXCEPTION) {
-            printf("note cpu %d: exit reason %u\n", c->id, (unsigned)c->exit->reason);
+            NOTE("note cpu %d: exit reason %u\n", c->id, (unsigned)c->exit->reason);
             stop("unknown exit from Hypervisor.framework");
             break;
         }
@@ -507,7 +509,7 @@ static void *cpu_main(void *arg) {
         case 0x18: system_register(c, esr); break;
         case 0x24: data_abort(c, esr, c->exit->exception.physical_address); break;
         default:
-            printf("note exception %#llx at pc %#llx va %#llx pa %#llx\n", esr, pc, c->exit->exception.virtual_address,
+            NOTE("note exception %#llx at pc %#llx va %#llx pa %#llx\n", esr, pc, c->exit->exception.virtual_address,
                    c->exit->exception.physical_address);
             stop("unexpected exception");
         }
@@ -572,13 +574,13 @@ static void *ask(void *arg) {
     return NULL;
 }
 
-static bool print_panic(void) {
+static bool print_panic(FILE *to) {
     const char *at = ram_at(M->ram_base + M->ram_size - 0x1000000, 0x1fc000), *end = at + 0x1fc000 - 6;
     for (const char *p = at; p < end; p++) {
         if (memcmp(p, "panic(", 6)) continue;
         int n = 0;
-        while (n < 1200 && p + n < end && (p[n] == '\n' || p[n] == '\t' || (p[n] >= 32 && p[n] < 127))) n++;
-        printf("guest's panic text: %.*s\n", n, p);
+        while (n < 3000 && p + n < end && (p[n] == '\n' || p[n] == '\t' || (p[n] >= 32 && p[n] < 127))) n++;
+        fprintf(to, "guest's panic text: %.*s\n", n, p);
         return true;
     }
     return false;
@@ -675,14 +677,18 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     double stopped = now_ms();
     if (line_len) uart_char('\n');
     if (o->graphics) gfx_finish();
-    if (o->serial) return stop_how == VM_RESTARTED && print_panic() ? VM_CRASHED : stop_how;
+    if (o->serial) {
+        fprintf(stderr, "stopped after %.0f ms: %s\n", stopped - process_start_ms, stop_reason);
+        if (stop_how == VM_RESTARTED || panic_ms) print_panic(stderr);
+        return stop_how == VM_RESTARTED && print_panic(stdout) ? VM_CRASHED : stop_how;
+    }
 
     printf("kernel uuid %s at %#llx, physical %#llx, memory starts at %#llx, entry %#llx\n", l->kernel_uuid, l->kc_va, l->kc_pa,
            l->virt_base, l->entry_pa);
     printf("stage kernel_entered %.2f\n", enter_ms - process_start_ms);
     if (first_text_ms) printf("stage first_console_text %.2f\n", first_text_ms - process_start_ms);
     printf("stopped after %.0f ms: %s\n", stopped - process_start_ms, stop_reason);
-    if (!strcmp(stop_reason, "the guest restarted") || panic_ms || !strcmp(stop_reason, "time limit")) print_panic();
+    if (!strcmp(stop_reason, "the guest restarted") || panic_ms || !strcmp(stop_reason, "time limit")) print_panic(stdout);
     printf("exits device=%llu uart=%llu hypercall=%llu sysreg=%llu wait=%llu timer=%llu\n", n_mmio, n_uart, n_hvc,
            n_sysreg, n_wfx, n_vtimer);
     if (o->graphics) printf("frames shown=%lu\n", gfx_frames());

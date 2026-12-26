@@ -48,6 +48,8 @@ for p in uvm-window uvm-where hello; do
 done
 "$app/Contents/MacOS/BootTest" --picture "$out/window.png" > "$out/window.txt" 2>&1 & pid=$!; for _ in $(seq 20); do kill -0 $pid 2> /dev/null || break; sleep 1; done; kill $pid 2> /dev/null
 [ -s "$out/window.png" ] && say "the window opens" || no "the window: $(head -5 "$out/window.txt")"
+clang -fobjc-arc -w -o "$t/host" test/test_host.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface && "$t/host" > "$out/host.txt" 2>&1
+code=$?; say "the host's side of windows: $(grep -c '^right' "$out/host.txt") right, $(grep -c '^WRONG' "$out/host.txt") wrong, ended with $code"; grep -A3 '^WRONG' "$out/host.txt"
 hdiutil detach -quiet "$at" 2> /dev/null
 [ $bad = 0 ] && say "all right" || say "not all right"
 exit $bad

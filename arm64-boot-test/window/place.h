@@ -6,3 +6,9 @@ static inline CGPoint place_in_guest(CGPoint mouse, CGRect frame, CGRect guest) 
     double across = frame.size.width > 0 ? guest.size.width / frame.size.width : 1, down = frame.size.height > 0 ? guest.size.height / frame.size.height : 1;
     return CGPointMake(guest.origin.x + (mouse.x - frame.origin.x) * across, guest.origin.y + (frame.origin.y + frame.size.height - mouse.y) * down);
 }
+
+/* A rectangle of that size in the middle of B, on whole points, and not larger than B. */
+static inline CGRect centered(CGRect b, CGSize s) {
+    double w = s.width < b.size.width ? s.width : b.size.width, h = s.height < b.size.height ? s.height : b.size.height;
+    return CGRectMake(floor(b.origin.x + (b.size.width - w) / 2), floor(b.origin.y + (b.size.height - h) / 2), w, h);
+}

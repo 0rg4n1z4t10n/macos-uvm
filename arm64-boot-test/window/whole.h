@@ -150,12 +150,6 @@ static void show_switch(void) {
     [item.menu addItem:switch_entry()];
 }
 
-/* The Mac's own blank icon for a program without one. */
-static NSImage *whole_icon(void) {
-    static NSImage *i;
-    return i = i ?: [NSWorkspace.sharedWorkspace iconForFileType:@"com.apple.application-bundle"];
-}
-
 static void set_whole(bool on) {
     if (on == whole_on) return;
     for (GuestWindow *w in windows.allValues) {

@@ -217,3 +217,22 @@ MotionMark 1.3.2 10129.36 at 60 frames a second ± 5.35 %.
 | M8 | The whole screen with Terminal, then Safari and Calculator together; open a menu, click the other app's window, change the window's size, full screen | The guest's own menu bar at the top, with the Apple menu and the front app's menus, over the whole width at every size. The Mac's menu bar has only VM and Window | In the session: the bar shows, a menu opens, and it follows the front app | Written. The new sizes haven't been tried |
 | B1 | The yellow button of Terminal and Web Browser | As on any Mac | Gray | Stays, also without the variable that marks recovery, tried with both. Safari and Calculator have it |
 | V11 | The whole screen: name, Dock menu and icon | The VM's own name, only "Show App Windows" in the Dock menu, macOS's blank icon | 0.0.23: Safari's name and entries, an icon drawn by us | Written |
+
+## From the test of 0.0.26
+
+The owner's report of 26 December 2026. What 0.0.27 changes is written and not run on his Mac.
+
+| # | What | Should be | Was | Now |
+| --- | --- | --- | --- | --- |
+| K3 | Arrow keys in Terminal | They move the cursor | Stopped for a while, then worked again. Cause not found. One way it can happen: the guest's menus are also in the Mac's menu bar, and an entry with an arrow key as its shortcut takes the key before the window | 0.0.27: every key goes to the window first |
+| K4 | Cmd+` | The program's next window | Nothing, or a window of the Mac's side alone | 0.0.27: the guest raises the window. Test in `test_host.m` |
+| W10 | A window picked in Mission Control | It's in front in the guest too | It stayed behind another one there, so clicks went to that one | 0.0.27, also for windows of other programs. Test in `test_host.m` |
+| M8 | The VM's own menu bar in the whole screen | A click opens a menu | Shows, but nothing opens | 0.0.27: the entry under the pointer is opened by way of accessibility. Never seen to work |
+| F5 | Full screen, then Return to Default Size | The window's real size | The picture was stretched | 0.0.27: real size in the middle, black around |
+| F6 | A new tab, or another tab, in full screen and in a normal window | The window stays | Full screen ended, or one window closed and another opened: each tab is a window of its own in the guest | 0.0.27: the Mac's window goes on with the next tab. Test in `test_host.m` |
+| F7 | Other windows while one has a full screen | Their own picture | A cut-out of the full screen one. The guest's screen changes its size then, and the copies were made anew from the covered screen | 0.0.27: the old copies stay, at the new size |
+| F8 | The app knows that it's in full screen | Its own full screen layout | It only gets a large window | Open: recovery has no Spaces |
+| P5 | The pointer over the green button, then elsewhere | It changes | Stays as it was at times | Open |
+| D7 | The Dock icon of the whole screen | macOS's own blank one | A drawn one that looks wrong | 0.0.27: none is set |
+| D8 | From the start to the first window | A sign that something happens | Nothing | 0.0.27: an icon that bounces |
+| D9 | Disk Utility opened from Terminal | An icon, name, menu and windows of its own | Its icon with Terminal's name and both programs' windows | Open: needs a program on the Mac for each app |

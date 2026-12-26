@@ -15,7 +15,17 @@ static box any(void) {
 
 static bool in(box b, int x, int y) { return x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1; }
 
+static void test_stretch(void) {
+    const uint32_t from[] = {1, 2, 3, 4, 5, 6};
+    uint32_t to[24], same[6];
+    stretch(from, 3, 2, to, 6, 4);
+    for (int y = 0; y < 4; y++) for (int x = 0; x < 6; x++) assert(to[y * 6 + x] == from[y / 2 * 3 + x / 2]);
+    stretch(from, 3, 2, same, 3, 2);
+    assert(!memcmp(from, same, sizeof from));
+}
+
 int main(void) {
+    test_stretch();
     static uint32_t screen[H][W + 3];
     for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) screen[y][x] = (uint32_t)(y * 1000 + x + 1);
     for (int round = 0; round < 20000; round++) {

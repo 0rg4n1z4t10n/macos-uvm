@@ -195,6 +195,9 @@ static int run(char **argv) {
     posix_spawnattr_init(&a);
     posix_spawnattr_setexceptionports_np(&a, EXC_MASK_CRASH | EXC_MASK_BAD_ACCESS | EXC_MASK_BAD_INSTRUCTION | EXC_MASK_BREAKPOINT | EXC_MASK_GUARD, crashes,
                                          (exception_behavior_t)(EXCEPTION_DEFAULT | MACH_EXCEPTION_CODES), ARM_THREAD_STATE64);
+    /* macOS starts a program for iOS only if it's asked for one: UVM_PLATFORM=2. */
+    int (*platform)(posix_spawnattr_t *, int, unsigned) = dlsym(RTLD_DEFAULT, "posix_spawnattr_set_platform_np");
+    if (getenv("UVM_PLATFORM") && platform) platform(&a, atoi(getenv("UVM_PLATFORM")), 0);
     pthread_create(&t, NULL, watch, NULL);
     if ((bad = posix_spawn(&child, argv[0], NULL, &a, argv, environ))) {
         printf("without a look at crashes: %s\n", strerror(bad));

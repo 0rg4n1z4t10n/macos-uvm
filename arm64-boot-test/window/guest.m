@@ -18,6 +18,7 @@
  *   dock X Y WIDTH HEIGHT SIDE   where the Mac's Dock is, so that zoomed windows stop there; SIDE is 2 for the bottom, 3 left, 4 right
  *   fill WINDOW WIDTH HEIGHT   that window takes this much of the screen, from below the menu bar, or its old place again with 0 0
  *   clip ...                 see clip.h
+ *   heir WINDOW OLD          a tab in front of another, whose window filled the screen: it gets that one's old place in the end
  *   leave                    the Mac shows another program now: an open menu closes
  *   reopen     quit     (what the Dock sends to a program: open a window if there is none, and end)
  *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY PHASE MOMENTUM (as in NSEvent)     key CODE DOWN FLAGS (DOWN is 2 for a repeat)     (types, codes and flags as in CGEventTypes.h)
@@ -246,11 +247,12 @@ static id ax(id of, NSString *what) {
     return AXUIElementCopyAttributeValue((__bridge AXUIElementRef)of, (__bridge CFStringRef)what, &v) ? nil : CFBridgingRelease(v);
 }
 
-static id application(void) {
-    id a = CFBridgingRelease(AXUIElementCreateApplication(program));
+static id application_of(pid_t pid) {
+    id a = CFBridgingRelease(AXUIElementCreateApplication(pid));
     AXUIElementSetMessagingTimeout((__bridge AXUIElementRef)a, 2);
     return a;
 }
+static id application(void) { return application_of(program); }
 
 /* An entry as {t: title, i: its action, d: disabled, k g m: its shortcut, s: its mark, a: shown with Option in place of the one before, c: its own entries}. */
 static NSArray *entries(id menu, int depth) {
@@ -472,8 +474,8 @@ static double bar_height(void) {
     return s ? NSMaxY(s.frame) - NSMaxY(s.visibleFrame) : 0;
 }
 
+static NSMutableDictionary<NSNumber *, NSData *> *before; /* where the windows were that fill the screen */
 static void fill(CGWindowID number, CGSize size) {
-    static NSMutableDictionary<NSNumber *, NSData *> *before;
     if (!before) before = [NSMutableDictionary dictionary];
     id w = window_with(number);
     NSData *old = before[@(number)];
@@ -526,6 +528,44 @@ static bool near_buttons(CGPoint p) {
     return false;
 }
 
+static pid_t owner_of(int window) {
+    pthread_mutex_lock(&newest_lock);
+    NSString *list = newest;
+    pthread_mutex_unlock(&newest_lock);
+    int id = 0, pid = 0;
+    for (NSString *l in [list componentsSeparatedByString:@"\n"]) if (sscanf(l.UTF8String, "%d %d ", &id, &pid) == 2 && id == window) return pid;
+    return 0;
+}
+
+/* The menu bar in the whole screen. The window server tells nobody about a click there, so the entry under the pointer opens by way of accessibility. True if this event belongs to
+ * such a click, which then doesn't go on. */
+static _Atomic bool whole;
+static bool bar_click(int type, CGPoint p) {
+    static bool pressed;
+    if (type != kCGEventLeftMouseDown) {
+        bool ours = pressed && (type == kCGEventLeftMouseUp || type == kCGEventLeftMouseDragged);
+        if (type == kCGEventLeftMouseUp) pressed = false;
+        return ours;
+    }
+    pressed = false;
+    if (!whole || !bar_shows || p.y >= bar_height()) return false;
+    id hit = nil;
+    for (id item in ax(ax(application(), @"AXMenuBar"), @"AXChildren")) {
+        CGRect r = CGRectMake(0, 0, 0, 0);
+        id at = ax(item, @"AXPosition"), size = ax(item, @"AXSize");
+        if (at) AXValueGetValue((__bridge AXValueRef)at, kAXValueTypeCGPoint, &r.origin);
+        if (size) AXValueGetValue((__bridge AXValueRef)size, kAXValueTypeCGSize, &r.size);
+        if (p.x >= r.origin.x && p.x < r.origin.x + r.size.width && r.size.width > 0) hit = item;
+    }
+    if (!hit) return fprintf(stderr, "no menu at %.0f in the menu bar\n", p.x), false;
+    pressed = true;
+    dispatch_async(menus, ^{
+        AXError bad = AXUIElementPerformAction((__bridge AXUIElementRef)hit, (__bridge CFStringRef)@"AXPress");
+        if (bad && bad != kAXErrorCannotComplete) fprintf(stderr, "the menu bar's entry didn't open: %d\n", bad);
+    });
+    return true;
+}
+
 static void after_click(CGPoint down, CGPoint up, bool option) {
     if (!near_buttons(down) || !near_buttons(up)) return;
     dispatch_async(menus, ^{
@@ -547,7 +587,9 @@ static bool is_minimize(id item) {
 
 static void choose(NSString *line, bool window) {
     dispatch_async(menus, ^{
-        id a = application(), item = nil;
+        pid_t owner = window ? owner_of(line.intValue) : 0;
+        bool other = owner && owner != program;
+        id a = other ? application_of(owner) : application(), item = nil;
         if (!window) item = at_place(ax(a, @"AXMenuBar"), line);
         else for (id w in ax(a, @"AXWindows")) if ((int)number_of(w) == line.intValue) item = w;
         if (!item) return (void)fprintf(stderr, "no longer there: %s\n", line.UTF8String);
@@ -557,6 +599,7 @@ static void choose(NSString *line, bool window) {
                 if ([ax(w, @"AXMinimized") boolValue] && [ax(w, @"AXTitle") ?: @"" isEqual:ax(item, @"AXTitle")]) return bring_back(number_of(w));
         bool away = !window && is_minimize(item), all = away && [ax(item, @"AXMenuItemCmdModifiers") intValue];
         if (window) {
+            if (other) AXUIElementSetAttributeValue((__bridge AXUIElementRef)a, (__bridge CFStringRef)@"AXFrontmost", kCFBooleanTrue);
             AXUIElementSetAttributeValue((__bridge AXUIElementRef)item, (__bridge CFStringRef)@"AXMain", kCFBooleanTrue);
         }
         AXError bad = AXUIElementPerformAction((__bridge AXUIElementRef)item, window ? (__bridge CFStringRef)@"AXRaise" : (__bridge CFStringRef)@"AXPress");
@@ -610,7 +653,7 @@ static void take_size(int width, int height, int dots) {
 static void input(const char *line) {
     int width, height, dots;
     if (sscanf(line, "size %d %d %d", &width, &height, &dots) == 3) return take_size(width, height, dots);
-    if (!strncmp(line, "whole", 5)) return;
+    if (!strncmp(line, "whole", 5)) return (void)(whole = line[6] == '1');
     if (!strncmp(line, "menus", 5)) return tell_menus(1);
     if (!strncmp(line, "dock ", 5)) return put_dock(line + 5);
     uint32_t command, tag;
@@ -626,6 +669,8 @@ static void input(const char *line) {
     }
     unsigned number;
     double wide, high;
+    unsigned older;
+    if (sscanf(line, "heir %u %u", &number, &older) == 2) return dispatch_async(menus, ^{ if (before[@(older)]) before[@(number)] = before[@(older)]; });
     if (sscanf(line, "fill %u %lf %lf", &number, &wide, &high) == 3) return dispatch_async(menus, ^{ fill(number, CGSizeMake(wide, high)); });
     if (!strncmp(line, "clip ", 5)) return clip_line(line + 5);
     if (!strncmp(line, "leave", 5)) {
@@ -645,7 +690,7 @@ static void input(const char *line) {
     double x, y, dx, dy;
     unsigned long long flags;
     if (sscanf(line, "mouse %d %d %d %lf %lf %llu", &type, &button, &clicks, &x, &y, &flags) == 6) {
-        if (full_screen_click(type, CGPointMake(x, y))) return;
+        if (full_screen_click(type, CGPointMake(x, y)) || bar_click(type, CGPointMake(x, y))) return;
         CGEventRef e = CGEventCreateMouseEvent(source, (CGEventType)type, CGPointMake(x, y), (CGMouseButton)button);
         if (e) CGEventSetIntegerValueField(e, kCGMouseEventClickState, clicks);
         post(e, flags);

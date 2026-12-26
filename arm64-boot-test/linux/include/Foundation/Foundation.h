@@ -246,6 +246,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @interface NSBundle : NSObject
 @property (class, readonly, strong) NSBundle *mainBundle;
 @property (readonly, copy) NSString *bundlePath;
+@property (readonly, copy) NSDictionary *infoDictionary;
 @end
 @interface NSRunLoop : NSObject
 @property (class, readonly, strong) NSRunLoop *currentRunLoop;

@@ -292,6 +292,49 @@ static void play(void) {
     usleep(200000);
     said = take();
     CHECK([said containsString:@"leave\n"], "the guest hears that another program is in front");
+    /* Tabs: windows of one program that take each other's place. */
+    NSString *list = [NSString stringWithFormat:@"windows 1 %.0f %.0f\n", p.width, p.height];
+    __block NSWindow *kept;
+    tell([list stringByAppendingString:@"11 60 0 100 100 400 300 first\n"]);
+    usleep(500000);
+    on_main(^{ kept = titled(@"first"); CHECK(kept.visible, "a window with tabs"); });
+    tell([list stringByAppendingString:@"12 60 0 100 100 400 310 second\n"]);
+    usleep(400000);
+    on_main(^{ CHECK(kept.visible && [kept.title isEqual:@"second"] && titled(@"second") == kept, "another tab shows in the same window"); });
+    tell([NSString stringWithFormat:@"windows 2 %.0f %.0f\n13 60 0 100 100 400 310 third\n12 60 0 100 100 400 310 second\n", p.width, p.height]);
+    usleep(60000);
+    tell([list stringByAppendingString:@"13 60 0 100 100 400 310 third\n"]);
+    usleep(500000);
+    on_main(^{ CHECK(kept.visible && titled(@"third") == kept, "so does one that was there for a moment before the old one went"); });
+    tell([NSString stringWithFormat:@"windows 0 %.0f %.0f\n", p.width, p.height]);
+    usleep(50000);
+    tell([list stringByAppendingString:@"14 60 0 100 100 400 310 fourth\n"]);
+    usleep(500000);
+    on_main(^{ CHECK(kept.visible && titled(@"fourth") == kept, "and one that comes a moment after"); });
+    tell([NSString stringWithFormat:@"windows 3 %.0f %.0f\n14 60 0 100 100 400 310 fourth\n16 61 0 200 200 300 250 other\n15 60 0 100 100 400 310 fifth\n", p.width, p.height]);
+    usleep(900000);
+    on_main(^{ CHECK(titled(@"fourth") == kept && titled(@"fifth").visible && titled(@"other").visible, "a second window at the same place is one of its own"); });
+    take();
+    on_main(^{ [titled(@"other") makeKeyAndOrderFront:nil]; });
+    usleep(400000);
+    said = take();
+    CHECK([said containsString:@"raise 16\n"], "a window picked on the Mac comes to the front in the guest: %s", said.UTF8String);
+    on_main(^{ [kept makeKeyAndOrderFront:nil]; });
+    usleep(400000);
+    take();
+    on_main(^{
+        NSEvent *(^key)(unsigned short, NSUInteger) = ^NSEvent *(unsigned short code, NSUInteger held) {
+            return [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:held timestamp:0 windowNumber:kept.windowNumber context:nil characters:@"x" charactersIgnoringModifiers:@"x"
+                                   isARepeat:NO keyCode:code];
+        };
+        CHECK([kept.contentView performKeyEquivalent:key(50, NSEventModifierFlagCommand)] && [kept.contentView performKeyEquivalent:key(123, 0)], "the window takes Cmd+` and an arrow");
+    });
+    usleep(200000);
+    said = take();
+    CHECK([said containsString:@"raise 15\n"] && [said containsString:@"key 123 1 0\n"] && ![said containsString:@"key 50"], "the guest hears: %s", said.UTF8String);
+    tell([NSString stringWithFormat:@"windows 0 %.0f %.0f\n", p.width, p.height]);
+    usleep(500000);
+    on_main(^{ CHECK(!kept.visible, "the last one closes"); });
     tell([NSString stringWithFormat:@"windows 0 %.0f %.0f\nicon - -\n", p.width, p.height]);
     sleep(1);
     on_main(^{ CHECK(![NSApp.mainMenu itemWithTitle:@"Window"], "the last app's menus stay for a moment"); });
@@ -306,7 +349,7 @@ int main(void) {
     @autoreleasepool {
         heard = [NSMutableString string];
         signal(SIGALRM, SIG_DFL);
-        alarm(90);
+        alarm(100);
         dispatch_async(dispatch_get_global_queue(0, 0), ^{ play(); });
         windows_run("/tmp", "helper");
     }

@@ -316,7 +316,7 @@ static int make_layer_image(NSString *name, NSString *about, NSString *spec, NSS
  * Safari also reads in which order to offer ways to share, a file that Apple keeps in neither place. Ours is empty.
  * Programs that count as running outside recovery end without the private symbols, which are in neither place too: those come from this Mac. */
 static int fit_prepare(NSString *helpers) {
-    static const char *version = "5";
+    static const char *version = "6";
     NSString *recipe = in_cache(@"fit-recipe.txt"), *fonts = @"/System/Library/Fonts";
     if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:@(version)]) return 0;
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
@@ -342,9 +342,11 @@ static int fit_prepare(NSString *helpers) {
         if (order == 15 && [files fileExistsAtPath:ours] && ![files fileExistsAtPath:[base stringByAppendingFormat:@"%@/%@", at, glyphs]]) [spec appendFormat:@"tree\t%@\t/%@\tall\n", ours, glyphs];
         bad = bad || make_layer_image(kind.lowercaseString, [NSString stringWithFormat:@"{\"order\": %d, \"mount\": \"%@\"}\n", order++, at], spec, helpers);
     }
-    /* Recovery has only some of the public symbols: Calculator's button for its menu stays empty. All of them come from this Mac. */
+    /* Recovery has only some of the public symbols: Calculator's button for its menu stays empty. All of them come from this Mac. CoreServices has a link to this place, and a
+     * disk can't be mounted on a link. */
+    NSString *place = @"/System/Library/PrivateFrameworks/SFSymbols.framework/Versions/A/Resources/CoreGlyphs.bundle";
     NSString *glyphs = @"/System/Library/CoreServices/CoreGlyphs.bundle", *from = [files fileExistsAtPath:glyphs] ? glyphs : [base stringByAppendingString:glyphs];
-    bad = bad || make_layer_image(@"glyphs", [NSString stringWithFormat:@"{\"order\": %d, \"mount\": \"%@\"}\n", order++, glyphs], [NSString stringWithFormat:@"tree\t%@\t/\tall\n", from], helpers);
+    bad = bad || make_layer_image(@"glyphs", [NSString stringWithFormat:@"{\"order\": %d, \"mount\": \"%@\"}\n", order++, place], [NSString stringWithFormat:@"tree\t%@\t/\tall\n", from], helpers);
     for (NSString *kind in bad ? @[] : @[@"Fonts", @"Frameworks", @"PrivateFrameworks"]) {
         NSString *disk = mounted([kind.lowercaseString stringByAppendingString:@".img"], @"uvm-fit");
         bad = bad || !disk || hidden([base stringByAppendingFormat:@"/System/Library/%@", kind].fileSystemRepresentation, disk.fileSystemRepresentation);
@@ -356,41 +358,7 @@ static int fit_prepare(NSString *helpers) {
     return [@(version) writeToFile:recipe atomically:YES encoding:NSUTF8StringEncoding error:nil] ? 0 : -1;
 }
 
-/* Safari needs the full system's libraries, which recovery's lack. The layers bring them and all else that the full system has in
- * these places, so that the base and its start stay as they are. */
-/* For a session: what this Mac's own system has and recovery and Apple's second place lack, on a disk of its own at the same paths. Nothing uses it by itself. A session links parts of
- * it into place, to find out what an app of the full system or of iOS needs. What can't be read is left out. */
-int host_parts(NSString *helpers) {
-    NSString *recipe = in_cache(@"host-recipe.txt"), *version = [@"2 " stringByAppendingString:NSProcessInfo.processInfo.operatingSystemVersionString];
-    NSFileManager *files = NSFileManager.defaultManager;
-    if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:version] && ![files fileExistsAtPath:in_cache(@"host.img.part")]) return access(in_cache(@"host.img").fileSystemRepresentation, R_OK);
-    struct statfs space;
-    if (!statfs(cache_dir().fileSystemRepresentation, &space) && (uint64_t)space.f_bavail * space.f_bsize < 25ull << 30) return printf("this Mac's own parts are left out, since they need more free space\n"), -1;
-    if (fetch_base() || open_image(@"base", helpers)) return -1;
-    NSString *base = mounted(@"base.dmg", @"uvm-base"), *system = base ? mounted(@"system.img", @"uvm-system") : nil;
-    if (!system) return -1;
-    NSMutableString *spec = [NSMutableString stringWithFormat:@"file\t%@\t/mac.txt\t644\n", write_file(@"host-version.txt", [version dataUsingEncoding:NSUTF8StringEncoding])];
-    NSMutableArray<NSString *> *taken = [NSMutableArray array];
-    void (^take)(NSString *, bool) = ^(NSString *at, bool always) {
-        bool folder = false;
-        BOOL is = NO;
-        if (![files isReadableFileAtPath:at] || ![files fileExistsAtPath:at isDirectory:&is]) return;
-        folder = is;
-        if (!always && ([files fileExistsAtPath:[base stringByAppendingString:at]] || [files fileExistsAtPath:[system stringByAppendingString:at]])) return;
-        [spec appendFormat:folder ? @"tree\t%@\t%@\tall\n" : @"file\t%@\t%@\n", at, at];
-        [taken addObject:at];
-    };
-    for (NSString *at in @[@"/System/Library/Frameworks", @"/System/Library/PrivateFrameworks", @"/System/Library/LaunchDaemons", @"/System/Library/LaunchAgents", @"/System/Library/Accounts",
-                           @"/System/Library/Components", @"/System/Library/ExtensionKit/Extensions", @"/System/Library/ExtensionKit/ExtensionPoints", @"/usr/libexec"])
-        for (NSString *n in [files contentsOfDirectoryAtPath:at error:nil]) take([at stringByAppendingPathComponent:n], false);
-    for (NSString *at in @[@"/System/iOSSupport", @"/System/Applications/App Store.app", @"/System/Library/CoreServices/UIKitSystem.app", @"/System/Library/CoreServices/CoreServicesUIAgent.app"]) take(at, true);
-    close_image(system);
-    close_image(base);
-    printf("this Mac's own parts: %lu, with %d programs\n", (unsigned long)taken.count, trust_all(taken, in_cache(@"host.img")));
-    return make_layer_image(@"host", @"{\"order\": 90}\n", spec, helpers) || ![version writeToFile:recipe atomically:YES encoding:NSUTF8StringEncoding error:nil] ? -1 : 0;
-}
-
-/* For a session too: Rosetta, if this Mac has it, on a disk of its own. Its own files, the part for Intel of dyld and of a few small tools, and the library cache for Intel programs. */
+/* For a session: Rosetta, if this Mac has it, on a disk of its own. Its own files, the part for Intel of dyld and of a few small tools, and the library cache for Intel programs. */
 int rosetta_parts(NSString *helpers) {
     NSFileManager *files = NSFileManager.defaultManager;
     NSString *recipe = in_cache(@"rosetta-recipe.txt"), *version = [@"1 " stringByAppendingString:NSProcessInfo.processInfo.operatingSystemVersionString], *own = @"/Library/Apple/usr/libexec/oah";
@@ -427,6 +395,8 @@ int rosetta_parts(NSString *helpers) {
     return make_layer_image(@"rosetta", @"{\"order\": 91}\n", spec, helpers) || ![version writeToFile:recipe atomically:YES encoding:NSUTF8StringEncoding error:nil] ? -1 : 0;
 }
 
+/* Safari needs the full system's libraries, which recovery's lack. The layers bring them and all else that the full system has in
+ * these places, so that the base and its start stay as they are. */
 int safari_prepare(NSString *helpers) {
     static const char *version = "2";
     NSString *recipe = in_cache(@"safari-recipe.txt");
