@@ -1,7 +1,7 @@
-From e290f7a211a92b01c132c7f8e5b9e1d37534c9a4 Mon Sep 17 00:00:00 2001
+From dfe60f579fcbd249251d910ef234aeac72997f62 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 13:30:32 +0000
-Subject: [PATCH 1/3] from: recovery:VERSION takes any macOS that Apple serves,
+Subject: [PATCH 2/5] from: recovery:VERSION takes any macOS that Apple serves,
  11 to 26, by version or build
 
 recovery:15 is the newest 15, recovery:15.0 exactly 15.0 and recovery:24A335 that build. uvm has a list with the SHA-256 of each version's
@@ -29,10 +29,10 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  create mode 100644 docs/releases/recovery-versions-draft.md
 
 diff --git a/README.md b/README.md
-index 555d6bf2..3971e46b 100644
+index a993f5e0..3ac021ca 100644
 --- a/README.md
 +++ b/README.md
-@@ -106,7 +106,7 @@ on GitHub's Intel runners, which are VMs themselves.
+@@ -109,7 +109,7 @@ on GitHub's Intel runners, which are VMs themselves.
  
  ```yaml
  # uvm.yaml
@@ -41,10 +41,10 @@ index 555d6bf2..3971e46b 100644
  disk: 1GiB                   # size of the image's own layer
  layer:
    path: [bin]                # folders of the layer put first on PATH
-@@ -131,6 +131,10 @@ uvm push ghcr.io/ORG/hello:1
-   build, so nothing a step deleted is left in them.
- - The image's layers are read-only in a VM. Each VM gets its own empty writable disk,
-   `/Volumes/uvmwork`, fresh at every start.
+@@ -148,6 +148,10 @@ uvm push ghcr.io/ORG/hello:1
+ - `boot-args: [debug=0x100]` adds kernel boot arguments to every start of the image and
+   its build steps; `uvm run --boot-arg ARG` adds more for one VM, after the image's.
+   They come after the VMM's own, and uvm keeps the `uvm.*` arguments for itself.
 +- **Any macOS from 11 to 26.** `recovery:15` takes the newest 15 that uvm knows, `recovery:15.0` exactly 15.0 and
 +  `recovery:24A335` that build. What isn't on this Mac comes from Apple, about 0.7 to 1.5 GB, read out of Apple's own
 +  update for that version and checked against Apple's signature. A version that uvm can't get is refused, with the
@@ -467,10 +467,10 @@ index 00000000..1d930e14
 +    }
 +}
 diff --git a/Sources/UVMCore/Manifest.swift b/Sources/UVMCore/Manifest.swift
-index 5b460e18..1b019b89 100644
+index 96c55a93..e7e59621 100644
 --- a/Sources/UVMCore/Manifest.swift
 +++ b/Sources/UVMCore/Manifest.swift
-@@ -207,8 +207,9 @@ public struct BuildManifest: Equatable, Sendable {
+@@ -218,8 +218,9 @@ public struct BuildManifest: Equatable, Sendable {
                      throw UVMError.usage("recovery@sha256: needs 64 hex digits")
                  }
              }
@@ -776,7 +776,7 @@ index 00000000..861ac850
 +        """
 +}
 diff --git a/Sources/uvm/RecoveryBase.swift b/Sources/uvm/RecoveryBase.swift
-index 3bbb243c..66d2b7ee 100644
+index 679837bc..857941cf 100644
 --- a/Sources/uvm/RecoveryBase.swift
 +++ b/Sources/uvm/RecoveryBase.swift
 @@ -56,8 +56,8 @@ enum HostTool {
@@ -790,7 +790,7 @@ index 3bbb243c..66d2b7ee 100644
  /// carry the file's SHA-256, so nothing of Apple's is ever pushed.
  enum RecoveryBase {
      static let flags = ["MODE": "session", "EARLY": "1", "INSPECT": "0"]
-@@ -151,7 +151,7 @@ enum RecoveryBase {
+@@ -153,7 +153,7 @@ enum RecoveryBase {
  
      /// Returns the base (with this Mac's file's hash) and the folder of what was made from it: disk.img, and for the
      /// direct boot boot.kc, boot-uuid, image.json and sources.sha256.
@@ -799,7 +799,7 @@ index 3bbb243c..66d2b7ee 100644
      /// `secure` (or want.secure) makes the direct-boot base for the stock kernel's security checks.
      static func prepare(store: Store, want: BaseImage?, version: String?, secure: Bool = false,
                          log: (String) -> Void) async throws -> (BaseImage, URL) {
-@@ -165,6 +165,10 @@ enum RecoveryBase {
+@@ -167,6 +167,10 @@ enum RecoveryBase {
          if let want, let ready = cached(root: root, sha: want.sha256, recipe: recipeHash) {
              return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
          }
@@ -810,7 +810,7 @@ index 3bbb243c..66d2b7ee 100644
          let dmg = try await fetch(root: store.paths.cache.appendingPathComponent("recovery", isDirectory: true),
                                    want: want, version: version ?? want?.osVersion, log: log)
          let sha = hex(try sha256(of: dmg))
-@@ -291,7 +295,8 @@ enum RecoveryBase {
+@@ -298,7 +302,8 @@ enum RecoveryBase {
      }
  
      #if os(macOS)
@@ -820,7 +820,7 @@ index 3bbb243c..66d2b7ee 100644
      private static func fetch(root: URL, want: BaseImage?, version: String?, log: (String) -> Void) async throws -> URL {
          let fm = FileManager.default
          if let env = ProcessInfo.processInfo.environment["UVM_RECOVERY_DMG"], !env.isEmpty {
-@@ -299,55 +304,86 @@ enum RecoveryBase {
+@@ -306,55 +311,86 @@ enum RecoveryBase {
          }
          let downloads = root.appendingPathComponent("apple", isDirectory: true)
          try fm.createDirectory(at: downloads, withIntermediateDirectories: true)

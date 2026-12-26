@@ -1,7 +1,7 @@
-From 655e14405d931fc1eb3939cbe9bf20a464c04b4a Mon Sep 17 00:00:00 2001
+From 566130a924b2cbcf3b8992701d876e98953927eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 13:47:49 +0000
-Subject: [PATCH 2/3] uvm recovery add FILE and uvm recovery ls: macOS versions
+Subject: [PATCH 3/5] uvm recovery add FILE and uvm recovery ls: macOS versions
  from an installer that the user has
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -210,7 +210,7 @@ index 00000000..232025b4
 +    }
 +}
 diff --git a/Sources/uvm/Main.swift b/Sources/uvm/Main.swift
-index 61f23fdb..b286f61c 100644
+index b562fc65..a421e41f 100644
 --- a/Sources/uvm/Main.swift
 +++ b/Sources/uvm/Main.swift
 @@ -13,7 +13,7 @@ struct UVM: AsyncParsableCommand {
@@ -223,10 +223,10 @@ index 61f23fdb..b286f61c 100644
          ]
      )
 diff --git a/Sources/uvm/RecoveryBase.swift b/Sources/uvm/RecoveryBase.swift
-index 66d2b7ee..62645bb8 100644
+index 857941cf..ca3e0e34 100644
 --- a/Sources/uvm/RecoveryBase.swift
 +++ b/Sources/uvm/RecoveryBase.swift
-@@ -166,7 +166,7 @@ enum RecoveryBase {
+@@ -168,7 +168,7 @@ enum RecoveryBase {
              return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
          }
          let request = try version.flatMap { want == nil ? try RecoveryCatalog.Request($0) : nil }
@@ -235,7 +235,7 @@ index 66d2b7ee..62645bb8 100644
              return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
          }
          let dmg = try await fetch(root: store.paths.cache.appendingPathComponent("recovery", isDirectory: true),
-@@ -290,6 +290,10 @@ enum RecoveryBase {
+@@ -297,6 +297,10 @@ enum RecoveryBase {
              && fm.fileExists(atPath: dir.appendingPathComponent("base.json").path) ? dir : nil
      }
  
@@ -246,7 +246,7 @@ index 66d2b7ee..62645bb8 100644
      static func sha256(of url: URL) throws -> String {
          try Digest.sha256(file: url)
      }
-@@ -322,7 +326,8 @@ enum RecoveryBase {
+@@ -329,7 +333,8 @@ enum RecoveryBase {
          let asked = want == nil ? try version.map(RecoveryCatalog.Request.init)
              : version.flatMap { try? RecoveryCatalog.Request($0) }.map { RecoveryCatalog.Request.newest($0.major) }
          let request = asked ?? hostMajor
@@ -256,7 +256,7 @@ index 66d2b7ee..62645bb8 100644
          if case .newest = request {} else if let entry, let file = kept(entry.sha256) { return file }
  
          var tried: [String] = []
-@@ -344,10 +349,11 @@ enum RecoveryBase {
+@@ -351,10 +356,11 @@ enum RecoveryBase {
          }
          let dir = downloads.appendingPathComponent("download", isDirectory: true)
          if want == nil || entry != nil {
@@ -270,7 +270,7 @@ index 66d2b7ee..62645bb8 100644
              let sha = hex(try sha256(of: dmg))
              guard sha == entry.sha256 else {
                  try? fm.removeItem(at: dmg)
-@@ -372,6 +378,58 @@ enum RecoveryBase {
+@@ -379,6 +385,58 @@ enum RecoveryBase {
          return try keep(dmg, sha)
      }
  

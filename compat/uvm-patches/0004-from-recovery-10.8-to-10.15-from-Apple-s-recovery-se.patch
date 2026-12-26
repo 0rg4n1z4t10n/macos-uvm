@@ -1,7 +1,7 @@
-From 1c60bbe72d01b17131ab3b83cb128e90b7a5e3e3 Mon Sep 17 00:00:00 2001
+From 635b3d00ec1676a09f173a3e85999a7e1f66dc52 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 14:00:21 +0000
-Subject: [PATCH 3/3] from: recovery:10.8 to 10.15, from Apple's recovery
+Subject: [PATCH 4/5] from: recovery:10.8 to 10.15, from Apple's recovery
  service
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -23,13 +23,13 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  14 files changed, 187 insertions(+), 54 deletions(-)
 
 diff --git a/README.md b/README.md
-index 3971e46b..8ec2f068 100644
+index 3ac021ca..7d146386 100644
 --- a/README.md
 +++ b/README.md
-@@ -131,9 +131,10 @@ uvm push ghcr.io/ORG/hello:1
-   build, so nothing a step deleted is left in them.
- - The image's layers are read-only in a VM. Each VM gets its own empty writable disk,
-   `/Volumes/uvmwork`, fresh at every start.
+@@ -148,9 +148,10 @@ uvm push ghcr.io/ORG/hello:1
+ - `boot-args: [debug=0x100]` adds kernel boot arguments to every start of the image and
+   its build steps; `uvm run --boot-arg ARG` adds more for one VM, after the image's.
+   They come after the VMM's own, and uvm keeps the `uvm.*` arguments for itself.
 -- **Any macOS from 11 to 26.** `recovery:15` takes the newest 15 that uvm knows, `recovery:15.0` exactly 15.0 and
 -  `recovery:24A335` that build. What isn't on this Mac comes from Apple, about 0.7 to 1.5 GB, read out of Apple's own
 -  update for that version and checked against Apple's signature. A version that uvm can't get is refused, with the
@@ -67,10 +67,10 @@ index 828ace61..5a9c0df7 100644
          guard let first = parts.first else { return version }
          if first == "10", parts.count > 1 { return "10.\(parts[1])" }
 diff --git a/Sources/UVMCore/Manifest.swift b/Sources/UVMCore/Manifest.swift
-index 1b019b89..d1a1f2aa 100644
+index e7e59621..0104f897 100644
 --- a/Sources/UVMCore/Manifest.swift
 +++ b/Sources/UVMCore/Manifest.swift
-@@ -266,6 +266,15 @@ public struct BuildManifest: Equatable, Sendable {
+@@ -292,6 +292,15 @@ public struct BuildManifest: Equatable, Sendable {
              throw UVMError.usage("volumes: isn't available yet for images on the macOS recovery base; copy files in with a copy: step or `uvm cp`")
          }
  
@@ -242,10 +242,10 @@ index 232025b4..3ce39bef 100644
  
      public func add(_ entry: RecoveryCatalog.Entry) throws {
 diff --git a/Sources/uvm/RecoveryBase.swift b/Sources/uvm/RecoveryBase.swift
-index 62645bb8..ebe12381 100644
+index ca3e0e34..874f34b6 100644
 --- a/Sources/uvm/RecoveryBase.swift
 +++ b/Sources/uvm/RecoveryBase.swift
-@@ -180,11 +180,14 @@ enum RecoveryBase {
+@@ -182,11 +182,14 @@ enum RecoveryBase {
          if let ready = cached(root: root, sha: sha, recipe: recipeHash) {
              return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
          }
@@ -263,7 +263,7 @@ index 62645bb8..ebe12381 100644
          }
          log("making the recovery base (macOS \(osVersion ?? "?") \(osBuild ?? ""), \(direct ? "direct boot" : "firmware boot"), needs sudo)")
          let work = root.appendingPathComponent("work-\(getpid())", isDirectory: true)
-@@ -348,12 +351,16 @@ enum RecoveryBase {
+@@ -355,12 +358,16 @@ enum RecoveryBase {
              }
          }
          let dir = downloads.appendingPathComponent("download", isDirectory: true)
@@ -283,7 +283,7 @@ index 62645bb8..ebe12381 100644
              let sha = hex(try sha256(of: dmg))
              guard sha == entry.sha256 else {
                  try? fm.removeItem(at: dmg)
-@@ -361,19 +368,22 @@ enum RecoveryBase {
+@@ -368,19 +375,22 @@ enum RecoveryBase {
              }
              return try keep(dmg, sha)
          }
@@ -310,7 +310,7 @@ index 62645bb8..ebe12381 100644
          }
          return try keep(dmg, sha)
      }
-@@ -422,7 +432,7 @@ enum RecoveryBase {
+@@ -429,7 +439,7 @@ enum RecoveryBase {
          let sha = hex(try sha256(of: dmg))
          guard case let (version?, build?) = try systemVersion(of: dmg) else { throw UVMError("the recovery system doesn't say which macOS it is") }
          let size = (try FileManager.default.attributesOfItem(atPath: dmg.path)[.size] as? NSNumber)?.uint64Value ?? 0
@@ -319,7 +319,7 @@ index 62645bb8..ebe12381 100644
          let to = downloads.appendingPathComponent("\(sha).dmg")
          try? FileManager.default.removeItem(at: to)
          try FileManager.default.moveItem(at: dmg, to: to)
-@@ -483,17 +493,20 @@ enum RecoveryBase {
+@@ -490,17 +500,20 @@ enum RecoveryBase {
          return dest
      }
  
@@ -530,10 +530,10 @@ index a3a404cf..82ff9fff 100644
  The table is made on GitHub's Linux machines: `compat/ci/catalog.py` on branch `claude/project-thread-yqp5jv` takes the addresses
  that The Apple Wiki lists for a major release, reads the recovery system out of each update, checks Apple's signature, and prints
 diff --git a/scripts/package.sh b/scripts/package.sh
-index e51d9557..ebfe19aa 100755
+index 2a91a345..058719cd 100755
 --- a/scripts/package.sh
 +++ b/scripts/package.sh
-@@ -79,7 +79,7 @@ if [ -z "$vmm_missing" ]; then
+@@ -86,7 +86,7 @@ if [ -z "$vmm_missing" ]; then
    install -m 755 vmm/ci/direct-boot.sh vmm/ci/stopvmm.sh "$LIBEXEC/"
    mkdir -p "$LIBEXEC/vmm"
    tar -C vmm --exclude 'build' --exclude '__pycache__' --exclude '*.log' -cf - ci recovery hostbase guest | tar -C "$LIBEXEC/vmm" -xf -

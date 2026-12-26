@@ -17,6 +17,12 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     container: swift:6.0-noble
+    services:
+      registry:
+        image: registry:2
+    env:
+      UVM_TEST_REGISTRY: registry:5000
+      UVM_INSECURE_REGISTRIES: registry:5000
     timeout-minutes: 40
     steps:
       - run: apt-get update -qq && apt-get install -y -qq git python3 make curl xz-utils gzip > /dev/null
@@ -25,6 +31,7 @@ jobs:
           git config --global --add safe.directory '*'
           git fetch -q --depth 1 origin "$(cat compat/uvm-ref)" && git worktree add -q "$RUNNER_TEMP/uvm" FETCH_HEAD
           cd "$RUNNER_TEMP/uvm" && git apply "$GITHUB_WORKSPACE"/compat/uvm-patches/*.patch && echo "UVM=$PWD" >> "$GITHUB_ENV"
+      - run: cd "$UVM" && make -C vmm/guest CC=clang build/agent-linux && CC=clang vmm/guest/sha256_test.sh && make -C vmm/hostbase CC=clang build/hostfs
       - uses: actions/cache@v4
         with:
           path: ${{ env.UVM }}/.build
@@ -32,7 +39,9 @@ jobs:
           restore-keys: compat-uvm-
       - id: build
         run: cd "$UVM" && swift build --build-tests
-      - run: cd "$UVM" && swift test --skip-build
+      - run: cd "$UVM" && UVM_GUEST_AGENT=$PWD/vmm/guest/build/agent-linux swift test --skip-build
+      - run: cd "$UVM" && UVM=.build/debug/uvm scripts/test-cli.sh
+      - run: cd "$UVM" && UVM_GUEST_AGENT=$PWD/vmm/guest/build/agent-linux UVM_VMM_TREE=$PWD/vmm scripts/test-ports.sh
       - name: What Apple serves, several versions at once
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
@@ -41,3 +50,17 @@ jobs:
             (UVM_TEST_APPLE=$v "$test" UVMCoreTests.AppleUpdateTests/testAppleStillServesTheVersions > "/tmp/$v.log" 2>&1; echo $? > "/tmp/$v.code") & done; wait
           bad=0; for v in 11.0.1 12.0.1 13 15.0 26 10.8 10.13; do
             if [ "$(cat "/tmp/$v.code")" = 0 ] && grep " bytes, " "/tmp/$v.log"; then :; else echo "FAIL: $v"; cat "/tmp/$v.log"; bad=1; fi; done; exit $bad
+
+  vmm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git fetch -q --depth 1 origin "$(cat compat/uvm-ref)" && git worktree add -q "$RUNNER_TEMP/uvm" FETCH_HEAD
+          cd "$RUNNER_TEMP/uvm" && git apply "$GITHUB_WORKSPACE"/compat/uvm-patches/*.patch && git add -A && echo "UVM=$PWD" >> "$GITHUB_ENV"
+      - run: cd "$UVM" && vmm/ci/check.sh --strict && vmm/ci/test-session.sh && vmm/ci/test_mounts.sh && python3 packaging/test_packaging.py
+      - run: |
+          python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
+          cd "$UVM/vmm/guest" && make -s CROSS=1 build/uvm-init-x86_64 build/uvm-init-arm64 build/old/uvm-init build/old/lookup build/old/uvm-pid1.o && file build/uvm-init-* build/old/*
+      - run: sudo make -C "$UVM/vmm/hostbase" test
