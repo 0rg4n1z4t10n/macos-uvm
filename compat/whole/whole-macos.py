@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""whole-macos.py VERSION|BUILD|ADDRESS DIR [--small|--sum]: all files of a macOS for an Intel Mac, 11 to 26, out of Apple's whole update, as folders under DIR.
+"""whole-macos.py VERSION|BUILD|ADDRESS DIR [--small|--sum] [--signed]: all files of a macOS for an Intel Mac, 11 to 26, out of Apple's whole update, as folders under DIR.
 
 Reads only the parts of the update that hold them, straight from Apple's server, and unpacks as it reads. The library cache goes where the running system has it:
 System/Library/dyld in 11 and 12, System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld from 13 on. Caches for other processors are left out.
---small leaves out what vmm/hostbase/base-spec.sh's "small" doesn't take. --sum keeps nothing and only makes the hash. Needs no root: every file belongs to the caller and can be read, and nothing of it runs here with
+--small leaves out what vmm/hostbase/base-spec.sh's "small" doesn't take. --sum keeps nothing and only makes the hash. --signed compares all of it with the hashes that Apple signed (signed_list.py). Needs no root: every file belongs to the caller and can be read, and nothing of it runs here with
 another user's rights. DIR.facts has the real modes, owners and flags, in the form that hostfs takes ("facts"). DIR.json says what is there,
 and the last line printed is one SHA-256 of all of it: names, modes, owners, flags, contents.
 The files are Apple's: they stay on the machine that fetched them."""
@@ -13,12 +13,15 @@ here = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("library_cache", os.path.join(here, "..", "ci", "library-cache.py"))
 cache = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cache)
+sys.path.insert(0, here)
+import signed_list
 
 FIXED = {"1": 1, "2": 2, "4": 4, "8": 8, "F": 4, "G": 20, "H": 32, "I": 48, "J": 64, "S": 8, "T": 12, "*": 0}
 OTHERS = re.compile(r"System/Library/dyld/(aot_shared_cache|dyld_shared_cache_(arm64e|x86_64(\.|$)))")
 SMALL = re.compile(r"(bin|sbin|usr/(bin|sbin|lib|libexec|share/(zoneinfo|zoneinfo\.default|misc|terminfo|locale|icu|file|vim|firmlinks))|System/Library/(dyld|OpenSSL|Perl|Security|Sandbox|Templates/Data"
                    r"|xpc|LaunchDaemons|OpenDirectory|DirectoryServices|KernelCollections/BootKernelExtensions\.kc|Extensions/System\.kext|Filesystems"
                    r"|CoreServices/(SystemVersion|systemversion)\.\w+))(/|$)")
+PIECE = signed_list.PIECE
 DYLD = "System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld"
 
 
@@ -60,12 +63,18 @@ def dated(path, when):
     os.utime(path, ns=(seconds * 10**9 + nano,) * 2, follow_symlinks=False)
 
 
+def in_pieces(b, last):
+    if not last and len(b) % PIECE:
+        raise ValueError("a piece of %d bytes in the middle of a file" % len(b))
+    return b"".join(hashlib.sha256(b[i:i + PIECE] if len(b) - i >= PIECE else b[i:].ljust(-(-(len(b) - i) // 4096) * 4096, b"\0")).digest() for i in range(0, len(b), PIECE))
+
+
 def unpack(job):
     """One payload: [(path, kind, mode, uid, gid, flags, size, sha256 or target)]."""
-    url, name, root, small, keeps = job
+    url, name, root, small, keeps, signed = job
     remote = cache.Remote(url)
     z = zipfile.ZipFile(remote)
-    took = []
+    took, pieces = [], {}
     with concurrent.futures.ThreadPoolExecutor(1) as one:
         blocks = cache.contents(z, remote, name)
         r = cache.Reader(cache.pbzx(cache.Reader(blocks), one))
@@ -93,6 +102,8 @@ def unpack(job):
                     if keep:
                         out.write(b)
                         hashed.update(b)
+                        if signed:
+                            pieces.setdefault(path, []).append(in_pieces(b, len(b) == left))
                     left -= len(b)
                 if keep:
                     out.close()
@@ -118,7 +129,7 @@ def unpack(job):
             else:
                 raise ValueError("%s is of kind %s" % (path, kind))
             took.append((path, kind, h.get("MOD", 0), h.get("UID", 0), h.get("GID", 0), h.get("FLG", 0), size, fact))
-    return name, took, remote.got
+    return name, took, remote.got, {p: b"".join(h) for p, h in pieces.items()}
 
 
 def digest(files, libraries):
@@ -143,7 +154,7 @@ def address(source):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("source"), p.add_argument("dir"), p.add_argument("--small", action="store_true"), p.add_argument("--sum", action="store_true")
+    p.add_argument("source"), p.add_argument("dir"), p.add_argument("--small", action="store_true"), p.add_argument("--sum", action="store_true"), p.add_argument("--signed", action="store_true")
     a = p.parse_args()
     root = os.path.abspath(a.dir)
     if os.path.exists(root) and os.listdir(root):
@@ -160,10 +171,10 @@ def main():
     names = [n for n, first in zip(names, begins) if not OTHERS.match(first)]
     names.sort(key=lambda n: -z.getinfo(n).file_size)
     images = [n for n in z.namelist() if n.endswith("image_patches/cryptex-system-x86_64")]
-    files, got = {}, remote.got
+    files, got, pieces = {}, remote.got, {}
     # Processes for the payloads, as unpacking keeps Python busy; the image with the library cache goes beside them.
     with concurrent.futures.ProcessPoolExecutor(os.cpu_count(), multiprocessing.get_context("spawn")) as pool:
-        jobs = [pool.submit(unpack, (url, n, root, a.small, not a.sum)) for n in names]
+        jobs = [pool.submit(unpack, (url, n, root, a.small, not a.sum, a.signed)) for n in names]
         if images:
             folder = os.path.join(root, DYLD)
             os.makedirs(folder)
@@ -172,7 +183,8 @@ def main():
                 cache.from_image(zipfile.ZipFile(image), image, images[0], "x86_64h", folder, threads)
             got += image.got
         for done in concurrent.futures.as_completed(jobs):
-            name, took, read = done.result()
+            name, took, read, of_files = done.result()
+            pieces.update(of_files)
             got += read
             for path, *facts in took:
                 if path in files:
@@ -190,6 +202,14 @@ def main():
         for name in os.listdir(folder):
             with open(os.path.join(folder, name), "rb") as f:
                 libraries[name] = os.stat(f.fileno()).st_size, hashlib.file_digest(f, "sha256").hexdigest()
+    if a.signed:
+        text = signed_list.entries(sys.modules[__name__], signed_list.signed_list(cache, z, remote)[1])
+        known = signed_list.hashes(text["digest.db"])
+        bad = [p for p, h in pieces.items() if any(h[i:i + 32] not in known for i in range(0, len(h), 32))]
+        said = cache.vouched(z, {n: {"cdhash": cache.checked(os.path.join(folder, n))[1]} for n in libraries}, True) if libraries else "none beside the files"
+        print("signed: %d of %d files that hold anything, by %d hashes; the library cache: %s" % (len(pieces) - len(bad), len(pieces), len(known), said))
+        for p in bad[:12]:
+            print("not signed: %s %r" % (p, files[p][:6]))
     if a.sum:
         shutil.rmtree(root)
     kinds = collections.Counter(f[0] for f in files.values())

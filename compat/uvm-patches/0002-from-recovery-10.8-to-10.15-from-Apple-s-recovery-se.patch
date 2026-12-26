@@ -1,7 +1,7 @@
-From 635b3d00ec1676a09f173a3e85999a7e1f66dc52 Mon Sep 17 00:00:00 2001
+From 6da4557408109db59d8ddde852bb43662432ed35 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 14:00:21 +0000
-Subject: [PATCH 4/5] from: recovery:10.8 to 10.15, from Apple's recovery
+Subject: [PATCH 2/3] from: recovery:10.8 to 10.15, from Apple's recovery
  service
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -17,10 +17,9 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  Tests/UVMCoreTests/AppleUpdateTests.swift     |  6 +-
  Tests/UVMCoreTests/RecoveryCatalogTests.swift | 46 +++++++++++++---
  Tests/UVMCoreTests/RecoveryFileTests.swift    |  7 +--
- docs/releases/recovery-versions-draft.md      | 17 ++++--
  docs/uvm-direct-boot.md                       |  1 +
  scripts/package.sh                            |  2 +-
- 14 files changed, 187 insertions(+), 54 deletions(-)
+ 13 files changed, 176 insertions(+), 48 deletions(-)
 
 diff --git a/README.md b/README.md
 index 3ac021ca..7d146386 100644
@@ -477,46 +476,6 @@ index 12dba8fd..3d19716e 100644
          XCTAssertEqual(try RecoveryCatalog.find(.newest("15"), in: RecoveryCatalog.entries(with: added)), try RecoveryCatalog.find(.newest("15")))
          try FileManager.default.removeItem(at: directory.appendingPathComponent("cafe.dmg"))
          XCTAssertEqual(added.entries, [])
-diff --git a/docs/releases/recovery-versions-draft.md b/docs/releases/recovery-versions-draft.md
-index 28455fc5..447f7382 100644
---- a/docs/releases/recovery-versions-draft.md
-+++ b/docs/releases/recovery-versions-draft.md
-@@ -4,24 +4,29 @@ Everything in the `from: host` release, plus a choice of macOS for Intel images.
- 
- ### New
- 
--- **`from: recovery:VERSION`** takes any macOS from 11.0.1 to 26, whatever the Mac itself runs:
--  - `recovery:15` takes the newest macOS 15 that this uvm knows.
-+- **`from: recovery:VERSION`** takes any macOS from 10.8 to 26, whatever the Mac itself runs:
-+  - `recovery:15` takes this Mac's own macOS 15 if it runs one, else the newest that this uvm knows.
-   - `recovery:15.0` takes exactly 15.0.
-   - `recovery:24A335` takes that build.
- - **Nothing else is taken silently.** A version that isn't there is refused before anything is downloaded, and the
-   message names the nearest ones uvm can get. Before this release `recovery:15` took whichever 15 Apple's recovery
-   service offered that day.
--- **It comes from Apple.** uvm reads the recovery system, 0.7 to 1.5 GB, out of Apple's own update for that version
-+- **It comes from Apple.** uvm reads the recovery system, 0.5 to 1.5 GB, out of Apple's own update for that version
-   and checks it against Apple's signature and the SHA-256 in uvm's list. If the Mac's own Recovery volume or uvm's cache
-   has that version, nothing is downloaded.
-+- **`uvm recovery add FILE`** adds a version that Apple no longer offers, such as 10.13.0, from its installer: "Install
-+  macOS ….app", `InstallAssistant.pkg`, `InstallESD.dmg` or `BaseSystem.dmg` with its chunk list. Apple's signature is
-+  checked here too. `uvm recovery ls` lists all versions, and which are already on the Mac.
- - **Pulled images find their macOS.** An image names the SHA-256 of the recovery it was built on. If that is one of
-   the versions in uvm's list, `uvm pull` fetches exactly it from Apple, also on a Mac with another macOS.
- 
- ### Limits
- 
--- 10.8 to 10.15 start in our tests but aren't in uvm yet.
--- The list is part of uvm, so a macOS that Apple releases later needs a newer uvm, or a Mac that runs it
--  (`from: recovery`).
-+- Of 10.8 to 10.15 Apple still offers only the last build of each.
-+- On 10.8 to 10.15, `services:`, `ports:` and `-p` don't work: uvm doesn't start Apple's launchd there, and those
-+  systems lack the driver that published ports need.
-+- The list is part of uvm. For a macOS that Apple releases later, uvm says so and asks for an update of itself. On a
-+  Mac that runs it, `from: recovery`, and its exact version, work without one.
- - The first build on a version makes its base once, as before, after the download. Each version's base is kept in
-   uvm's cache folder.
- - Intel only.
 diff --git a/docs/uvm-direct-boot.md b/docs/uvm-direct-boot.md
 index a3a404cf..82ff9fff 100644
 --- a/docs/uvm-direct-boot.md

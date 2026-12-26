@@ -1,37 +1,32 @@
-From acd58a5cc3d254207bf434edb242b99a0f1daaf2 Mon Sep 17 00:00:00 2001
+From eee6cba58d6658da7d6fbab029b5a0993b4a8a51 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 04:53:31 +0000
-Subject: [PATCH 5/5] The PKG holds the guest programs for 10.8 to 10.15; notes
+Subject: [PATCH 3/3] The PKG holds the guest programs for 10.8 to 10.15; notes
  on 0.0.10
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- docs/releases/recovery-versions-draft.md | 4 ++--
- packaging/check.py                       | 2 +-
- vmm/ci/check/build.sh                    | 4 ++--
- 3 files changed, 5 insertions(+), 5 deletions(-)
+ docs/releases/older-versions-draft.md | 9 +++++++++
+ packaging/check.py                    | 2 +-
+ vmm/ci/check/build.sh                 | 4 ++--
+ 3 files changed, 12 insertions(+), 3 deletions(-)
+ create mode 100644 docs/releases/older-versions-draft.md
 
-diff --git a/docs/releases/recovery-versions-draft.md b/docs/releases/recovery-versions-draft.md
-index 447f7382..9642187e 100644
---- a/docs/releases/recovery-versions-draft.md
-+++ b/docs/releases/recovery-versions-draft.md
-@@ -1,6 +1,6 @@
- ## Pick the macOS an image runs: `from: recovery:15.0`
- 
--Everything in the `from: host` release, plus a choice of macOS for Intel images.
-+Everything in 0.0.10, plus a choice of macOS for Intel images.
- 
- ### New
- 
-@@ -24,7 +24,7 @@ Everything in the `from: host` release, plus a choice of macOS for Intel images.
- 
- - Of 10.8 to 10.15 Apple still offers only the last build of each.
- - On 10.8 to 10.15, `services:`, `ports:` and `-p` don't work: uvm doesn't start Apple's launchd there, and those
--  systems lack the driver that published ports need.
-+  systems lack the driver that published ports need. Their network needs root (`NET=1`), `NET=user` is refused.
- - The list is part of uvm. For a macOS that Apple releases later, uvm says so and asks for an update of itself. On a
-   Mac that runs it, `from: recovery`, and its exact version, work without one.
- - The first build on a version makes its base once, as before, after the download. Each version's base is kept in
+diff --git a/docs/releases/older-versions-draft.md b/docs/releases/older-versions-draft.md
+new file mode 100644
+index 00000000..59b7c9b0
+--- /dev/null
++++ b/docs/releases/older-versions-draft.md
+@@ -0,0 +1,9 @@
++## OS X 10.8 to macOS 10.15: `from: recovery:10.9`
++
++- **`from: recovery:VERSION`** takes 10.8.5, 10.9.5, 10.10.5, 10.11.6, 10.12.6, 10.13.6, 10.14.6 and 10.15.7 too, from Apple's recovery service.
++
++### Limits
++
++- Of 10.8 to 10.15 Apple still offers only the last build of each. `uvm recovery add` takes others from an installer that you have.
++- On 10.8 to 10.15, `services:`, `ports:` and `-p` don't work: uvm doesn't start Apple's launchd there, and those systems lack the driver that published ports need. Their network needs root (`NET=1`), `NET=user` is refused.
++- Intel only.
 diff --git a/packaging/check.py b/packaging/check.py
 index 4e3cf591..7389cef4 100755
 --- a/packaging/check.py

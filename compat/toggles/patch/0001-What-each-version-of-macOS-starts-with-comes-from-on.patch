@@ -1,4 +1,4 @@
-From 39d703ad4216950383819634aacfa67bf548c76d Mon Sep 17 00:00:00 2001
+From 1aaee7b59878f12087944567363402d49f2fd505 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:01:23 +0000
 Subject: [PATCH 1/2] What each version of macOS starts with comes from one
@@ -22,8 +22,8 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  vmm/toggles/toggles.awk            |  25 +++++
  vmm/toggles/toggles.h              | 104 +++++++++++++++++++++
  vmm/toggles/toggles.tsv            |  41 ++++++++
- vmm/tools/uvm-start.c              | 144 ++++++++++++++---------------
- 16 files changed, 367 insertions(+), 139 deletions(-)
+ vmm/tools/uvm-start.c              | 144 +++++++++++++++--------------
+ 16 files changed, 369 insertions(+), 137 deletions(-)
  create mode 100755 vmm/toggles/test_start.sh
  create mode 100644 vmm/toggles/toggles.awk
  create mode 100644 vmm/toggles/toggles.h
@@ -134,7 +134,7 @@ index 0ef31a05..48502fed 100755
  cd "$work/tree/vmm" || exit 1
  
 diff --git a/vmm/ci/direct-boot.sh b/vmm/ci/direct-boot.sh
-index ad3069a4..a8e7d18d 100755
+index 722f3493..f851be92 100755
 --- a/vmm/ci/direct-boot.sh
 +++ b/vmm/ci/direct-boot.sh
 @@ -7,24 +7,19 @@
@@ -216,7 +216,7 @@ index ad3069a4..a8e7d18d 100755
  
  disk=$image
  if [ "${image##*.}" = dmg ]; then
-@@ -98,27 +98,26 @@ if ! grep -qs '^media=' boot-uuid && { [ ! -f boot.kc ] || [ "$disk" -nt boot.kc
+@@ -98,28 +98,27 @@ if ! grep -qs '^media=' boot-uuid && { [ ! -f boot.kc ] || [ "$disk" -nt boot.kc
    [ -n "${NETKEY:-}" ] && python3 "$here/../guest/netkey.py" boot.kc "$NETKEY" > /dev/null
  fi
  
@@ -238,10 +238,6 @@ index ad3069a4..a8e7d18d 100755
 -[ -n "${UVM_VMM_LINKEDIT:-}" ] || fast+=" keepsyms=1"
 -[ "${CPUS:-4}" -le 1 ] && fast="serial=0"
 -bootargs=${BOOT_ARGS:-$fast}${MORE_BOOT_ARGS:+ $MORE_BOOT_ARGS}
--export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1 UVM_VMM_FRESH_MEMORY=${FRESH_MEMORY:-1} UVM_VMM_TRIM=${TRIM:-1}
--export UVM_VMM_PAGE_CHUNK=${UVM_VMM_PAGE_CHUNK-1}
--export UVM_VMM_DROP_CLASSES=${UVM_VMM_DROP_CLASSES-IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*}
--[ "${UVM_VMM_SECURE:-}" = 1 ] || export UVM_VMM_NOT_LOADED=${UVM_VMM_NOT_LOADED-com.apple.nke.applicationfirewall}
 +if [ "$UVM_VMM_KEXTS" = kexts.txt ]; then
 +  UVM_VMM_KEXTS=$here/kexts.txt; [ -f "$UVM_VMM_KEXTS" ] || UVM_VMM_KEXTS=$here/../kernel/sets/product.txt
 +fi
@@ -255,11 +251,16 @@ index ad3069a4..a8e7d18d 100755
 +  [ "${CPUS:-4}" -gt 1 ] || BOOT_ARGS="serial=0"
 +fi
 +bootargs=$BOOT_ARGS${MORE_BOOT_ARGS:+ $MORE_BOOT_ARGS}
+ [ ! -s disk.writes ] || bootargs+=" uvm.check=1"
+-export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1 UVM_VMM_FRESH_MEMORY=${FRESH_MEMORY:-1} UVM_VMM_TRIM=${TRIM:-1}
+-export UVM_VMM_PAGE_CHUNK=${UVM_VMM_PAGE_CHUNK-1}
+-export UVM_VMM_DROP_CLASSES=${UVM_VMM_DROP_CLASSES-IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*}
+-[ "${UVM_VMM_SECURE:-}" = 1 ] || export UVM_VMM_NOT_LOADED=${UVM_VMM_NOT_LOADED-com.apple.nke.applicationfirewall}
 +export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1
  UVM_VMM_SYSTEM_ID=$(cat system-id)
  
  onevm
-@@ -126,14 +125,15 @@ asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env="$(env | sed -n 's/^
+@@ -127,14 +126,15 @@ asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env="$(env | sed -n 's/^
  mkdir -p vsock; rm -f vsock/line
  if [ "${LINE:-}" = 1 ]; then python3 "$here/uvmctl.py" line vsock/line; bootargs+=" uvm.line=disk"; fi
  msi=-W; [ "${MSIX:-}" != 1 ] || msi=
@@ -278,7 +279,7 @@ index ad3069a4..a8e7d18d 100755
  ports=${PORTS:-}; for d in ${ports//,/ }; do args+=(-p "$d"); done
  args+=(-s 31,lpc -l com1,stdio -f "kcboot,$PWD/boot.kc,$(cat boot-uuid),$bootargs")
 diff --git a/vmm/ci/mkbase.sh b/vmm/ci/mkbase.sh
-index ba64b66c..78b850c8 100755
+index 21c3a1b2..e28c054d 100755
 --- a/vmm/ci/mkbase.sh
 +++ b/vmm/ci/mkbase.sh
 @@ -57,7 +57,7 @@ kc=$(sudo find "$pre" -path "*/boot/System/Library/KernelCollections/BootKernelE
@@ -597,7 +598,7 @@ index 00000000..ebdec619
 +flags	speed	start	UVM_VMM_BOOT_FLAGS	0x49	0x79	10.8.5-26.7.5	-	26
 +read-now	speed	start	UVM_VMM_READ_NOW	128	-	10.8.5-26.7.5	-	42
 diff --git a/vmm/tools/uvm-start.c b/vmm/tools/uvm-start.c
-index 105dc5e1..cd0a58d2 100644
+index 9ef43363..34b6814a 100644
 --- a/vmm/tools/uvm-start.c
 +++ b/vmm/tools/uvm-start.c
 @@ -8,10 +8,10 @@
@@ -649,7 +650,7 @@ index 105dc5e1..cd0a58d2 100644
  	perror(script);
  	exit(1);
  }
-@@ -246,13 +247,19 @@ int
+@@ -247,13 +248,19 @@ int
  main(int argc, char **argv)
  {
  	char image[1024], vmdir[1024], src[1024], path[1200], kc[1200], uuid[256], sysid[64], buf[256];
@@ -671,7 +672,7 @@ index 105dc5e1..cd0a58d2 100644
  	snprintf(here, sizeof(here), "%s", argv[0]);
  	if ((p = strrchr(here, '/')) != NULL)
  		*p = '\0';
-@@ -275,22 +282,33 @@ main(int argc, char **argv)
+@@ -276,22 +283,33 @@ main(int argc, char **argv)
  		fprintf(stderr, "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only "
  		    "and libnetwork stays changed (S7, S9)\n");
  
@@ -718,7 +719,7 @@ index 105dc5e1..cd0a58d2 100644
  
  	snprintf(path, sizeof(path), "%s/boot-uuid", src);
  	if (strcmp(src, vmdir) != 0 && slurp(path, uuid, sizeof(uuid)) != NULL && strncmp(uuid, "media=", 6) == 0) {
-@@ -320,7 +338,7 @@ main(int argc, char **argv)
+@@ -321,7 +339,7 @@ main(int argc, char **argv)
  			fallback(argv);
  	}
  	snprintf(disk, sizeof(disk), "%s", image);
@@ -727,7 +728,7 @@ index 105dc5e1..cd0a58d2 100644
  		if (own_disk(image, "disk.img") != 0) {
  			perror("uvm-start: disk.img");
  			return (2);
-@@ -339,42 +357,19 @@ main(int argc, char **argv)
+@@ -340,42 +358,19 @@ main(int argc, char **argv)
  	}
  	setenv("UVM_VMM_SYSTEM_ID", sysid, 1);
  	setenv("UVM_VMM_SMC", "1", 1);
@@ -779,36 +780,36 @@ index 105dc5e1..cd0a58d2 100644
  	}
  
  	if (vm_running()) {
-@@ -390,8 +385,8 @@ main(int argc, char **argv)
+@@ -391,6 +386,10 @@ main(int argc, char **argv)
  			snprintf(core, sizeof(core), "%s/../hv/build/uvm-vmm-core", here);
  	}
  	int usernet = net != NULL && strcmp(net, "user") == 0;
--	if (usernet && older != 0) {
--		fprintf(stderr, "uvm-start: NET=user is for macOS 11 and later, this is 10.%d: NET=1\n", older);
 +	if (usernet && strcmp(env_or("NETDEV", "virtio-net"), "virtio-net") != 0) {
 +		fprintf(stderr, "uvm-start: NET=user is for macOS 11 and later, this is %s: NET=1\n", version);
- 		return (2);
- 	}
++		return (2);
++	}
  	if (usernet && net_switch_start(here, vmdir) != 0)
-@@ -415,7 +410,7 @@ main(int argc, char **argv)
- 	args[n++] = "-m"; args[n++] = (char *)env_or("MEM", "4G");
- 	args[n++] = "-s"; args[n++] = "0:0,hostbridge";
- 	static char diskarg[1400], netarg[32], linearg[1300];
+ 		return (16);
+ 	if (net != NULL && *net != '\0' && !usernet && geteuid() != 0) {
+@@ -414,7 +413,7 @@ main(int argc, char **argv)
+ 	static char diskarg[1400], linearg[1300];
+ 	struct stat writes;
+ 	int written = stat("disk.writes", &writes) == 0 && writes.st_size > 0;
 -	const char *diskdev = env_or("DISKDEV", older != 0 ? "ahci-hd" : "virtio-blk");
 +	const char *diskdev = env_or("DISKDEV", "virtio-blk");
  	snprintf(diskarg, sizeof(diskarg), "3,%s,%s,writes=disk.writes", diskdev, disk);
  	args[n++] = "-s"; args[n++] = diskarg;
- 	static char tapnet[1300];
-@@ -423,7 +418,7 @@ main(int argc, char **argv)
- 		snprintf(tapnet, sizeof(tapnet), "6,virtio-tap,unixgram=%s/net.sock", vmdir);
- 		args[n++] = "-s"; args[n++] = tapnet;
+ 	static char netarg[1300];
+@@ -422,7 +421,7 @@ main(int argc, char **argv)
+ 		snprintf(netarg, sizeof(netarg), "6,virtio-tap,unixgram=%s/net.sock", vmdir);
+ 		args[n++] = "-s"; args[n++] = netarg;
  	} else if (net != NULL && *net != '\0') {
 -		snprintf(netarg, sizeof(netarg), "6,%s", env_or("NETDEV", older != 0 ? "e1000" : "virtio-net"));
 +		snprintf(netarg, sizeof(netarg), "6,%s", env_or("NETDEV", "virtio-net"));
  		args[n++] = "-s"; args[n++] = netarg;
  	}
  	static char disks[4096], diskargs[16][1300];
-@@ -442,10 +437,10 @@ main(int argc, char **argv)
+@@ -441,10 +440,10 @@ main(int argc, char **argv)
  			return (2);
  		}
  		chdir(vmdir);
@@ -821,7 +822,7 @@ index 105dc5e1..cd0a58d2 100644
  		mkdir("vsock", 0755);
  		if (line_make("vsock") != 0) {
  			perror("uvm-start: vsock/line.img");
-@@ -461,8 +456,8 @@ main(int argc, char **argv)
+@@ -460,8 +459,8 @@ main(int argc, char **argv)
  	static char shares[16384], shareargs[7][2200], ports[8192];
  
  	snprintf(shares, sizeof(shares), "%s", env_or("SHARES", ""));
@@ -832,7 +833,7 @@ index 105dc5e1..cd0a58d2 100644
  		return (2);
  	}
  	d = 0;
-@@ -489,8 +484,8 @@ main(int argc, char **argv)
+@@ -488,8 +487,8 @@ main(int argc, char **argv)
  		args[n++] = "-s"; args[n++] = shareargs[d];
  	}
  	snprintf(ports, sizeof(ports), "%s", env_or("PORTS", ""));
@@ -843,7 +844,7 @@ index 105dc5e1..cd0a58d2 100644
  		return (2);
  	}
  	for (char *tok = strtok(ports, ", "); tok != NULL; tok = strtok(NULL, ", ")) {
-@@ -501,13 +496,16 @@ main(int argc, char **argv)
+@@ -500,13 +499,16 @@ main(int argc, char **argv)
  		args[n++] = "-p"; args[n++] = tok;
  	}
  	args[n++] = "-s"; args[n++] = "31,lpc"; args[n++] = "-l"; args[n++] = "com1,stdio";
@@ -859,13 +860,13 @@ index 105dc5e1..cd0a58d2 100644
 +		    getenv("UVM_VMM_LINKEDIT") == NULL && strstr(bootargs, "keepsyms") == NULL ? " keepsyms=1" : "");
 +		bootargs = fast + (*fast == ' ');
 +	}
- 	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s%s%s", vmdir, uuid, bootargs,
--	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "", secure_base ? " uvm.launchd=1" : "", older != 0 ? " uvm.line=disk" : "");
-+	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "", secure_base ? " uvm.launchd=1" : "", line ? " uvm.line=disk" : "");
+ 	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s%s%s%s", vmdir, uuid, bootargs,
+-	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "", secure_base ? " uvm.launchd=1" : "", older != 0 ? " uvm.line=disk" : "",
++	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "", secure_base ? " uvm.launchd=1" : "", line ? " uvm.line=disk" : "",
+ 	    written ? " uvm.check=1" : "");
  	args[n++] = "-f"; args[n++] = kcarg;
  	args[n] = NULL;
- 
-@@ -524,7 +522,7 @@ main(int argc, char **argv)
+@@ -524,7 +526,7 @@ main(int argc, char **argv)
  
  		if (pid < 0)
  			fallback(argv);
@@ -874,7 +875,7 @@ index 105dc5e1..cd0a58d2 100644
  			serve_line(pid, efd, events == NULL);
  		if (pid > 0 && events != NULL)
  			return (supervise(pid, efd, sysid));
-@@ -544,7 +542,7 @@ main(int argc, char **argv)
+@@ -544,7 +546,7 @@ main(int argc, char **argv)
  			dup2(fd, 1);
  		if ((fd = open("vmm.err", O_WRONLY | O_CREAT | O_TRUNC, 0644)) >= 0)
  			dup2(fd, 2);

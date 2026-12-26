@@ -37,6 +37,35 @@ def pieces(b):
         yield out
 
 
+def entries(whole, b):
+    """The files in the list's archive: digest.db, with the hashes, and mtree.txt, with the names."""
+    at, found = 0, {}
+    while at < len(b):
+        size = int.from_bytes(b[at + 4:at + 6], "little")
+        h, blobs = whole.header(b[at + 6:at + size])
+        at += size
+        n = sum(s for _, s in blobs)
+        found[h.get("PAT")] = b[at:at + n]
+        at += n
+    return found
+
+
+PIECE = 4 * 4096
+
+
+def hashes(db):
+    """Every SHA-256 in digest.db. A record is 10 00 00 00 24 00 00 00, then in 16 bytes which file and where in it, then in 36 a zero, how many blocks of
+    4096 bytes, the hash's size and the hash: of 16 KB of the file at most, filled up with zeros to the end of its last block. Found by looking for the
+    records' beginnings, since Apple hasn't described the form."""
+    found, at, mark = set(), 0, struct.pack("<2I", 16, 36)
+    while (at := db.find(mark, at)) >= 0:
+        value = db[at + 24:at + 60]
+        if value[3:4] == b"\x20":
+            found.add(value[4:])
+        at += 8
+    return found
+
+
 def signed_list(cache, z, remote):
     """(name in the update, contents) of the list for Intel Macs, after a look at Apple's signature on it."""
     names, seen = z.namelist(), []

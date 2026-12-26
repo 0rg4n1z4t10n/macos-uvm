@@ -6,5 +6,5 @@ here=$(cd "$(dirname "$0")" && pwd) v=$1; mkdir -p "$2"; w=$(cd "$2" && pwd)
 python3 "$here/whole-macos.py" "$v" "$w/one"
 chmod -R u+w "$w/one"; rm -r "$w/one"
 docker run --rm -v "$w:$w" -w "$w/uvm-src" -e UVM_TEST_WHOLE_MACOS="$v=$w/two" swift:6.0-noble bash -c \
-  "git config --global --add safe.directory '*'; swift build -c release -Xswiftc -enable-testing --build-tests 2>&1 | tail -3 && swift test -c release -Xswiftc -enable-testing --skip-build --filter testAppleStillServesTheWhole; chown -R $(id -u) $w/two $w/two.facts"
+  "apt-get update -qq && apt-get install -y -qq xz-utils gzip > /dev/null; git config --global --add safe.directory '*'; swift build -c release -Xswiftc -enable-testing --build-tests 2>&1 | tail -3 && swift test -c release -Xswiftc -enable-testing --skip-build --filter testAppleStillServesTheWhole; chown -R $(id -u) $w/two $w/two.facts"
 python3 "$here/same.py" "$w/one" "$w/two"
