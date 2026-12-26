@@ -1,0 +1,18 @@
+name: What each macOS needs from Apple's restore image
+
+# Changing one of the two files runs it. It reads the images' tables of contents and prints names and sizes.
+on:
+  push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
+    paths: [arm64-boot-test/rig/versions.py, arm64-boot-test/versions.txt]
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 arm64-boot-test/rig/versions.py
