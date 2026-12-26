@@ -2,7 +2,9 @@
 #import "base.h"
 #import "fetch.h"
 #include "bridge.h"
+#ifdef LAB
 #include "lab.h"
+#endif
 #include <CommonCrypto/CommonDigest.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -191,6 +193,7 @@ void remote_close(void) {
     });
 }
 
+#ifdef LAB
 static volatile sig_atomic_t lab_stops;
 static void stop_lab(int s) { (void)s, lab_stops = 1; }
 static void lab_over(const char *why) { (void)why, lab_stops = 2; }
@@ -217,3 +220,4 @@ int lab_session(NSString *key, int hours, bool windows) {
     lab_close();
     return 0;
 }
+#endif

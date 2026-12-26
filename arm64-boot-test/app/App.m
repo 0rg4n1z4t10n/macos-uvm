@@ -183,6 +183,7 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
 
 - (void)remote:(id)sender { [self openRemote:NO]; }
 - (void)night:(id)sender { [self openRemote:YES]; }
+#ifdef LAB
 - (void)experiments:(id)sender {
     NSString *name = remote_name(), *line = remote_key;
     if (!name) return [self remote:sender];
@@ -200,6 +201,7 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
     until = [NSDate dateWithTimeIntervalSinceNow:hours[pressed].doubleValue * 3600];
     [self start:@[@"lab", line, hours[pressed].stringValue, windows ? @"windows" : @"no-windows"]];
 }
+#endif
 #endif
 - (void)clean:(id)sender { [self start:@[@"clean"]]; }
 - (void)compare:(id)sender { [self start:@[@"compare", @"terminal"]]; }
@@ -238,7 +240,9 @@ static NSTextField *label(NSString *s, BOOL bold) {
     [remote addItemWithTitle:@"Remote"];
     [remote.menu addItemWithTitle:@"Session in the VM…" action:@selector(remote:) keyEquivalent:@""].target = self;
     [remote.menu addItemWithTitle:@"Session in the VM for the Night…" action:@selector(night:) keyEquivalent:@""].target = self;
+#ifdef LAB
     [remote.menu addItemWithTitle:@"Experiments on This Mac…" action:@selector(experiments:) keyEquivalent:@""].target = self;
+#endif
 #endif
     banner = label(@"", YES);
     banner.textColor = [NSColor colorWithSRGBRed:0.85 green:0.1 blue:0.1 alpha:1];

@@ -1,6 +1,8 @@
 #import "remote.h"
 #include "bridge.h"
+#ifdef LAB
 #include "lab.h"
+#endif
 #import "base.h"
 #import "image.h"
 #import "start.h"
@@ -894,8 +896,8 @@ static int open_app(const char *name) {
 }
 
 /* Ways to start an app, taken in turns so that a slow moment of the Mac meets all of them. */
-static const struct { const char *name, *root, *tasks, *list; } ways[] = {{"as usual", "disk", "0", "apple"}, {"base disk in memory", "memory", "0", "apple"}, {"less before launchd's services", "disk", "7", "apple"},
-    {"shorter list of drivers", "disk", "0", "short"}, {"all three", "memory", "7", "short"}};
+static const struct { const char *name, *root, *tasks, *list; } ways[] = {{"as it is today", "disk", "0", "apple"}, {"macOS's disk mapped into the VM's memory", "memory", "0", "apple"}, {"macOS's small tasks at its start left out", "disk", "7", "apple"},
+    {"a shorter list of drivers for the kernel", "disk", "0", "short"}, {"all three together", "memory", "7", "short"}};
 static atomic_bool enough;
 static void stop_comparing(int s) { (void)s, atomic_store(&enough, true); if (child > 0) kill(child, SIGTERM); }
 
@@ -933,7 +935,7 @@ static NSDictionary<NSString *, NSNumber *> *steps_of(NSString *said, NSMutableA
         if (has_stamp(c)) c += STAMP_LENGTH;
         double v = strtod(c, NULL);
         if (!(ms = strstr(c, " ms  ")) || strspn(c, " 0123456789") != (size_t)(ms - c) + 1) continue;
-        NSString *n = [@(ms + 5) componentsSeparatedByString:@","][0];
+        NSString *n = !strncmp(ms + 5, "TOTAL", 5) ? @"TOTAL" : @(ms + 5);
         d[n] = @(v);
         if (![order containsObject:n]) [order addObject:n];
     }
@@ -955,12 +957,21 @@ static int compare(const char *name) {
             int w = (k + r) % COUNT(ways);
             NSString *said = one_start(name, w, false);
             NSDictionary *steps = steps_of(said, order);
-            printf("%d. %-32s %s\n", r + 1, ways[w].name, steps[@"TOTAL"] ? [NSString stringWithFormat:@"%.0f ms", [steps[@"TOTAL"] doubleValue]].UTF8String : "no picture");
+            printf("%d. %-44s %s\n", r + 1, ways[w].name, steps[@"TOTAL"] ? [NSString stringWithFormat:@"%.0f ms", [steps[@"TOTAL"] doubleValue]].UTF8String : "no picture");
             if (!steps[@"TOTAL"] && !atomic_load(&enough)) printf("== what it said\n%s\n", [said substringFromIndex:said.length > 6000 ? said.length - 6000 : 0].UTF8String);
             if (r && steps[@"TOTAL"]) [seen[w] addObject:steps];
             fflush(stdout);
         }
-    printf("== the middle one of each way's starts, in ms, without the first round\n%-66s", "");
+    printf("== from the click to the first real picture on this Mac, in ms, without the first round\n%-3s%-46s%7s%8s%9s%8s\n", "", "", "median", "lowest", "highest", "starts");
+    for (int w = 0; w < COUNT(ways); w++) {
+        double v[ROUNDS];
+        int c = 0;
+        for (NSDictionary *d in seen[w]) v[c++] = [d[@"TOTAL"] doubleValue];
+        qsort(v, (size_t)c, sizeof *v, by_size);
+        if (c) printf("%c  %-46s%7.0f%8.0f%9.0f%8d\n", 'A' + w, ways[w].name, c % 2 ? v[c / 2] : (v[c / 2 - 1] + v[c / 2]) / 2, v[0], v[c - 1], c);
+        else printf("%c  %-46s no start showed a picture\n", 'A' + w, ways[w].name);
+    }
+    printf("== where the time goes: the median of each step, in ms\n%-66s", "");
     for (int w = 0; w < COUNT(ways); w++) printf(" %5c", 'A' + w);
     printf("\n");
     for (NSString *n in order) {
@@ -975,7 +986,6 @@ static int compare(const char *name) {
         }
         printf("\n");
     }
-    for (int w = 0; w < COUNT(ways); w++) printf("%c is %s, %lu starts\n", 'A' + w, ways[w].name, (unsigned long)seen[w].count);
     for (int w = 0; w < COUNT(ways) && !atomic_load(&enough); w += COUNT(ways) - 1) printf("\n== one more start, %s, that is looked at closely, which takes time of its own\n%s\n", ways[w].name, one_start(name, w, true).UTF8String);
     return 0;
 }
@@ -1255,9 +1265,11 @@ int main(int argc, char **argv) {
         if ([cmd isEqual:@"check"]) return check();
 #ifndef PREVIEW
         if (([cmd isEqual:@"remote"] || [cmd isEqual:@"remote-night"]) && argc > 2) return remote_session(@(argv[2]), [cmd isEqual:@"remote-night"]);
+#ifdef LAB
         if ([cmd isEqual:@"lab"] && argc > 3) return lab_session(@(argv[2]), atoi(argv[3]), argc > 4 && !strcmp(argv[4], "windows"));
         if ([cmd isEqual:@"lab-guard"] && argc > 3) return lab_guard(argv[2], argv[3]);
         if ([cmd isEqual:@"lab-canary"]) return lab_canary();
+#endif
         if ([cmd isEqual:@"tunnel-set-up"] && argc > 2) return remote_set_up(@(argv[2])) ? 1 : 0;
         if ([cmd isEqual:@"tunnel-remove"]) return remote_remove() ? 1 : 0;
 #endif
