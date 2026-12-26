@@ -1,0 +1,8 @@
+# git and Git LFS. First: layers/tools/prepare.sh git
+from: recovery
+disk: 256MiB
+layer: { name: git, path: [bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - copy: { src: ../licences/GPL-2.0.txt, dst: licences/git.txt }
+  - script: ./install.sh

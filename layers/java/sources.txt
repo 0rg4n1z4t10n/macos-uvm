@@ -1,0 +1,3 @@
+# jdk-25.0.5.1+2
+x86_64 OpenJDK25U-jdk_x64_mac_hotspot_25.0.5.1_2.tar.gz b4b96fb7b9babd1b4faab1238e1835d0d7dd77b0690d220643c749a9ac00db36 https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_mac_hotspot_25.0.5.1_2.tar.gz github
+arm64 OpenJDK25U-jdk_aarch64_mac_hotspot_25.0.5.1_2.tar.gz 248353ea41be39d5d2c1c67c7ce0ae4d1668966aacd0c5308464bc1be42f677b https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_aarch64_mac_hotspot_25.0.5.1_2.tar.gz github

@@ -1,0 +1,16 @@
+#!/bin/bash
+# shasum on top of sha1sum, sha256sum and so on: -a picks one, the rest is passed on. macOS's own needs Perl modules that recovery lacks.
+bits=1 args=()
+while [ $# -gt 0 ]; do
+  case $1 in
+    -a|--algorithm) bits=$2; shift ;;
+    -a*) bits=${1#-a} ;;
+    --algorithm=*) bits=${1#*=} ;;
+    -s) args+=(--status) ;;
+    -p|-U|-0) ;;
+    *) args+=("$1") ;;
+  esac
+  shift
+done
+case $bits in 1|224|256|384|512) ;; *) echo "shasum: no algorithm $bits" >&2; exit 1 ;; esac
+exec "sha${bits}sum" ${args[@]+"${args[@]}"}

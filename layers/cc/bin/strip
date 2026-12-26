@@ -1,0 +1,8 @@
+#!/bin/bash
+# Stand-in for strip: leaves the symbols in, and writes the file that -o asks for.
+out='' files=()
+while [ $# -gt 0 ]; do
+  case $1 in -o) out=$2; shift ;; -*) ;; *) files+=("$1") ;; esac
+  shift
+done
+[ -z "$out" ] || cp "${files[0]}" "$out"

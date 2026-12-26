@@ -1,0 +1,3 @@
+#!/bin/bash
+# Stand-in for dsymutil: makes no debug symbol file, which Go and Rust take as "there are none".
+exit 0

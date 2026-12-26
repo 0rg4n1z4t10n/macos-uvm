@@ -1,0 +1,11 @@
+#!/bin/bash
+# Stand-in for macOS's xcode-select, which recovery lacks: says where Apple's developer tools are, and as there on a Mac without them that there are none.
+for d in "${DEVELOPER_DIR:-}" /Applications/Xcode.app/Contents/Developer /Library/Developer/CommandLineTools; do
+  [ -n "$d" ] && [ -d "$d" ] && dir=$d && break
+done
+case ${1:-} in
+  -p|--print-path|-print-path)
+    [ -z "${dir:-}" ] || { echo "$dir"; exit 0; }
+    echo "xcode-select: error: unable to get active developer directory" >&2; exit 2 ;;
+  *) echo "xcode-select: only --print-path works here; set DEVELOPER_DIR to choose other tools" >&2; exit 1 ;;
+esac

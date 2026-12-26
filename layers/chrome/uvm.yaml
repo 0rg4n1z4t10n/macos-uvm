@@ -1,0 +1,9 @@
+# Google Chrome, so far without a window (--headless). Google's terms forbid passing it on: never push this layer. First: layers/tools/prepare.sh chrome
+from: recovery
+services: [apps]
+disk: 2GiB
+layer: { name: chrome, path: [bin] }
+provision:
+  - copy: { src: ./files, dst: files }
+  - script: ../tools/app-install.sh
+    args: [chrome, chrome, GoogleChrome.app/Contents/MacOS/Google Chrome]

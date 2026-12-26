@@ -1,0 +1,18 @@
+#!/bin/bash
+# Stand-in for Apple's xcrun: finds a tool on PATH. There is no SDK to show.
+find=0
+while [ $# -gt 0 ]; do
+  case $1 in
+    --sdk|-sdk|--toolchain|-toolchain) shift ;;
+    -f|--find|-find) find=1 ;;
+    --show-sdk-*|-show-sdk-*) echo "xcrun: no SDK here (this compiler brings its own headers)" >&2; exit 1 ;;
+    -*) ;;
+    *) break ;;
+  esac
+  shift
+done
+[ $# -gt 0 ] || exit 1
+tool=$1; shift
+path=$(command -v "$tool") || { echo "xcrun: no $tool on PATH" >&2; exit 72; }
+[ $find = 1 ] && { echo "$path"; exit; }
+exec "$path" "$@"

@@ -1,0 +1,6 @@
+#!/bin/bash
+case ${1:-} in
+  -p|--print-path|-print-path) echo /Library/Developer/CommandLineTools ;;
+  -v|--version) echo "xcode-select version 2410." ;;
+  *) echo "xcode-select: only --print-path works in this layer" >&2; exit 1 ;;
+esac
