@@ -22,7 +22,7 @@ starts_wait() { [ "$starts_ran" -gt 0 ] && [ $(($(starts) + $(starts_need "$1"))
 # Why script FILE may not run at all; nothing if it may.
 starts_refuse() {
   [ "$(starts_need "$1")" -le "$STARTS_MAX" ] || echo "it wants $(starts_need "$1") VM starts, and a Mac has $STARTS_MAX: split it"
-  ! sed 's/#.*//' "$1" | grep -qE 'hvbench|UVM_VMM_MEM=(large|superpage)' || echo "hvbench and mappings of 2 MB silence a Mac at once (docs/silent-macs.md)"
+  ! sed 's/#.*//' "$1" | grep -qE 'hvbench|UVM_VMM_MEM=(large|superpage)|UVM_VMM_SUPERPAGES=1' || echo "hvbench and mappings of 2 MB silence a Mac at once (docs/silent-macs.md)"
   ! sed 's/#.*//' "$1" | grep -q hvstress || grep -q '^#starts ' "$1" || echo "hvstress makes many VMs in one program: say how many with #starts N"
 }
 
