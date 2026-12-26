@@ -15,7 +15,6 @@ prepare() {
     mkdir -p "$W/vmm/hostbase/build" && : > "$W/vmm/hostbase/build/no-sums"
     sudo mdutil -a -i off > /dev/null 2>&1
     build || return 1
-    cp "$GITHUB_WORKSPACE"/vmm/recovery/services/*.json "$S/services/"
     cc -O2 -Wall -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c" || return 1
     CACHE_HASHES=code WARMLIST=0 "$B/mkbase.sh" base > mkbase.log 2>&1 || { tail -30 mkbase.log; return 1; }
     mkdir -p disks "$L/basics/files" && tar -C "$L/basics/files" -xf "$GITHUB_WORKSPACE/basics-built/basics.tar" && tar -C disks -xzf "$GITHUB_WORKSPACE/basics-built/disks.tar.gz" || return 1
@@ -27,6 +26,7 @@ prepare() {
 services() {
   local dev vol st
   [ -s svc.img ] && return
+  sudo rm -rf svc svc.dmg; cp -R "$GITHUB_WORKSPACE"/vmm/recovery/services/. "$S/services/"
   dev=$(limit 60 hdiutil attach -nobrowse -noverify -nomount -readonly -imagekey diskimage-class=CRawDiskImage base/BaseSystem.cdr | awk 'NR==1 {print $1}')
   vol=$(python3 "$W/vmm/recovery/volumes.py" "$dev" | awk -F'\t' '$2 != "Preboot" {print $1; exit}')
   mkdir -p mnt; sudo mount -t apfs -o rdonly,nobrowse "/dev/$vol" mnt && python3 "$S/service-layer.py" "$PWD/mnt" svc "$@" > log/services.txt; st=$?
