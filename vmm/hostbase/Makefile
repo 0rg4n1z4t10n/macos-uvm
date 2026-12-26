@@ -1,6 +1,6 @@
 CFLAGS ?= -O2
 CFLAGS += -std=gnu11 -Wall -Wextra
-build/hostfs: hostfs.c hfsclean.c hostfs.h
+build/hostfs: hostfs.c hfsclean.c hostfs.h names.h
 	@mkdir -p build
 	$(CC) $(CFLAGS) -pthread -o $@ hostfs.c hfsclean.c
 # hostfs-many has so many unused catalog nodes that the list of them needs nodes of its own, as with 1.5 million files.
