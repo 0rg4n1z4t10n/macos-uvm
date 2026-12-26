@@ -22,6 +22,7 @@ static NSArray<NSNumber *> *order; /* the guest's normal windows, front to back,
 static int front_window; /* the first of all of them */
 static NSArray<NSDictionary *> *away; /* those in its Dock: t is the title, n the number */
 static NSArray<NSDictionary *> *own_entries; /* the program's own part of its Dock menu, as window/dock.h has it */
+static int pointer_moves;
 static NSCursor *pointer; /* the guest's, once it has told of one */
 static bool pointer_told; /* by its own program. The card then has nothing to say about it: it only hears that the pointer is hidden */
 
@@ -469,6 +470,7 @@ static bool black(CGRect r, bool fresh) {
 
 - (void)mouse:(NSEvent *)e as:(CGEventType)type {
     CGPoint m = self.place;
+    pointer_moves++;
     if (pointer && NSApp.isActive) [pointer set];
     say([NSString stringWithFormat:@"mouse %d %ld %ld %.1f %.1f %lu\n", (int)type, (long)e.buttonNumber, type == kCGEventMouseMoved ? 0 : (long)e.clickCount, m.x,
          m.y, (unsigned long)e.modifierFlags]);
@@ -478,6 +480,16 @@ static bool black(CGRect r, bool fresh) {
 - (void)mouseUp:(NSEvent *)e { [self mouse:e as:kCGEventLeftMouseUp]; }
 - (void)mouseDragged:(NSEvent *)e { [self mouse:e as:kCGEventLeftMouseDragged]; }
 - (void)mouseMoved:(NSEvent *)e { [self mouse:e as:kCGEventMouseMoved]; }
+/* The guest hears that the pointer went away, or what opened under it, such as the green button's menu, stays open and keeps the pointer's look and the arrow keys. */
+- (void)mouseExited:(NSEvent *)e {
+    (void)e;
+    int before = pointer_moves;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 80000000), dispatch_get_main_queue(), ^{
+        if (before != pointer_moves || !self.window.visible || NSEvent.pressedMouseButtons) return;
+        CGPoint m = self.place;
+        say([NSString stringWithFormat:@"mouse %d 0 0 %.1f %.1f 0\n", (int)kCGEventMouseMoved, m.x, m.y]);
+    });
+}
 - (void)rightMouseDown:(NSEvent *)e { [self mouse:e as:kCGEventRightMouseDown]; }
 - (void)rightMouseUp:(NSEvent *)e { [self mouse:e as:kCGEventRightMouseUp]; }
 - (void)rightMouseDragged:(NSEvent *)e { [self mouse:e as:kCGEventRightMouseDragged]; }
@@ -514,7 +526,7 @@ static bool black(CGRect r, bool fresh) {
 
 - (void)updateTrackingAreas {
     for (NSTrackingArea *a in self.trackingAreas) [self removeTrackingArea:a];
-    [self addTrackingArea:[[NSTrackingArea alloc] initWithRect:self.bounds options:NSTrackingMouseMoved | NSTrackingActiveAlways | NSTrackingInVisibleRect owner:self userInfo:nil]];
+    [self addTrackingArea:[[NSTrackingArea alloc] initWithRect:self.bounds options:NSTrackingMouseEnteredAndExited | NSTrackingMouseMoved | NSTrackingActiveAlways | NSTrackingInVisibleRect owner:self userInfo:nil]];
     [super updateTrackingAreas];
 }
 @end

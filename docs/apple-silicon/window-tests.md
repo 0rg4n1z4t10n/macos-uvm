@@ -238,3 +238,4 @@ The owner's report of 26 December 2026. What 0.0.27 changes is written and not r
 | D9 | Disk Utility opened from Terminal | An icon, name, menu and windows of its own, and it comes to the front | Its icon with Terminal's name and both programs' windows | 0.0.28: each app with a Dock icon gets a program of its own on the Mac (`window/apps.h`). Test in `test_host.m` |
 | D10 | Whole screen with two apps, and back | One icon for the VM, then both again | | 0.0.28, to try |
 | D11 | Quit Terminal while Disk Utility from it is open | To decide: today the VM ends with the app that it was opened with | Ends | As before |
+| P3 | Rest on the green button until its menu shows, move out of the window and back over text | The menu closes, the pointer changes its shape, the arrow keys reach the text | The pointer kept its shape, and the arrow keys stopped for a while | After 0.0.28: the guest hears that the pointer left. That both faults come from that open menu is a guess |

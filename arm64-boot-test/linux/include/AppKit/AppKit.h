@@ -8,7 +8,7 @@ typedef NSUInteger NSEventModifierFlags;
 enum { NSEventModifierFlagShift = 1 << 17, NSEventModifierFlagControl = 1 << 18, NSEventModifierFlagOption = 1 << 19, NSEventModifierFlagCommand = 1 << 20 };
 enum { NSEventTypeLeftMouseDown = 1, NSEventTypeRightMouseDown = 3, NSEventTypeKeyDown = 10, NSEventTypeScrollWheel = 22 };
 enum { NSEventMaskLeftMouseDown = 1 << 1, NSEventMaskKeyDown = 1 << 10, NSEventMaskKeyUp = 1 << 11, NSEventMaskScrollWheel = 1 << 22 };
-enum { NSTrackingMouseMoved = 2, NSTrackingActiveAlways = 0x80, NSTrackingInVisibleRect = 0x200 };
+enum { NSTrackingMouseEnteredAndExited = 1, NSTrackingMouseMoved = 2, NSTrackingActiveAlways = 0x80, NSTrackingInVisibleRect = 0x200 };
 enum { NSWindowStyleMaskBorderless = 0, NSWindowStyleMaskTitled = 1, NSWindowStyleMaskClosable = 2, NSWindowStyleMaskMiniaturizable = 4, NSWindowStyleMaskResizable = 8, NSWindowStyleMaskFullScreen = 1 << 14 };
 enum { NSWindowCollectionBehaviorFullScreenPrimary = 1 << 7, NSWindowCollectionBehaviorDefault = 0, NSWindowCollectionBehaviorMoveToActiveSpace = 2, NSWindowCollectionBehaviorFullScreenAuxiliary = 256 };
 enum { NSCriticalRequest = 0 };
@@ -56,6 +56,7 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 + (NSEvent *)keyEventWithType:(NSUInteger)t location:(NSPoint)p modifierFlags:(NSUInteger)m timestamp:(double)s windowNumber:(NSInteger)w context:(id)c characters:(NSString *)k charactersIgnoringModifiers:(NSString *)u isARepeat:(BOOL)a keyCode:(unsigned short)code;
 @property (readonly, copy) NSString *charactersIgnoringModifiers;
 @property (class, readonly) NSPoint mouseLocation;
+@property (class, readonly) NSUInteger pressedMouseButtons;
 @property (readonly) NSUInteger type;
 @property (readonly) NSEventModifierFlags modifierFlags;
 @property (readonly) NSInteger buttonNumber, clickCount;
