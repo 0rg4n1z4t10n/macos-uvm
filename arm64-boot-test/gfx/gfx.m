@@ -1,0 +1,269 @@
+#include "gfx.h"
+#import <AppKit/AppKit.h>
+#import <IOSurface/IOSurfaceRef.h>
+#import <Metal/Metal.h>
+#import <ParavirtualizedGraphics/ParavirtualizedGraphics.h>
+#include <dlfcn.h>
+#include <execinfo.h>
+#include <signal.h>
+#include <stdatomic.h>
+
+/* What the framework has on macOS 15.4 and later but its headers don't always show. The second device is private: it gives the card
+ * the guest's surfaces, and Apple's own virtual machines on Apple silicon have it. */
+typedef struct { uint64_t pa, len; void *at; } memory_range;
+typedef void (^interrupt_block)(uint32_t);
+@interface NSObject (NotInHeaders)
+- (void)addRange:(memory_range)r;
+- (void)setMemoryMapDescriptor:(id)m;
+- (void)setUsingIOSurfaceMapper:(BOOL)yes;
+- (void)setMmioLength:(size_t)n;
+- (void)setRaiseInterrupt:(interrupt_block)b;
+- (instancetype)initWithDescriptor:(id)d;
+- (uint64_t)mmioReadAtOffset:(uint64_t)at;
+- (void)mmioWriteAtOffset:(uint64_t)at value:(uint64_t)v;
+@end
+
+@protocol Mapper
+- (uint64_t)mmioReadAtOffset:(uint64_t)at;
+- (void)mmioWriteAtOffset:(uint64_t)at value:(uint64_t)v;
+@end
+
+static gfx_config C;
+static id<PGDevice> card;
+static id<PGDisplay> display;
+static id<Mapper> mapper;
+static id<MTLDevice> gpu;
+static id<MTLCommandQueue> commands;
+#define SURFACES 4
+static id<MTLTexture> targets[SURFACES], target;
+static int turn;
+static NSBitmapImageRep *pointer;
+static PGDisplayCoord_t hot_spot;
+static dispatch_queue_t frames;
+/* "frames" in UVM_GFX: 0 fetches a picture only when the framework tells of one, 1 looks 60 times a second too, 2 also repeats the interrupts then. */
+static int way = 1;
+static bool waiting;
+static unsigned long told, fetched, refused, ticks;
+static double began;
+static struct { uint8_t *pixels; size_t w, h, lit; unsigned long frame; } fullest;
+static unsigned long measured;
+
+/* Of all frames, the one with the most pixels that aren't black is kept. */
+static void measure(id<MTLTexture> t) {
+    size_t w = t.width, h = t.height, lit = 0;
+    uint32_t *p = malloc(w * h * 4);
+    [t getBytes:p bytesPerRow:w * 4 fromRegion:MTLRegionMake2D(0, 0, w, h) mipmapLevel:0];
+    for (size_t i = 0; i < w * h; i++) lit += (p[i] & 0xffffff) != 0;
+    measured++;
+    static size_t before = ~0ul;
+    static int lines;
+    if (lit != before && lines++ < 25)
+        printf("gfx: picture %lu at %.0f ms, %zu pixels aren't black; told %lu, fetched %lu, refused %lu, presents %lu\n", measured, (CFAbsoluteTimeGetCurrent() - began) * 1000, lit, told,
+               fetched, refused, (unsigned long)display.guestPresentCount);
+    before = lit;
+    if (fullest.pixels && lit <= fullest.lit) return free(p);
+    free(fullest.pixels);
+    fullest = (typeof(fullest)){(uint8_t *)p, w, h, lit, measured};
+}
+
+/* Apple's framework runs in this process, so when the process ends early, who ended it matters. */
+static atomic_bool finished;
+
+static void where_from(const char *what) {
+    void *at[48];
+    dprintf(2, "\ngfx: %s, from:\n", what);
+    backtrace_symbols_fd(at, backtrace(at, 48), 2);
+}
+
+static void on_exit(void) {
+    if (!finished) where_from("the program ends before the card is done");
+}
+
+static void on_crash(int sig) {
+    char what[40];
+    signal(sig, SIG_DFL);
+    snprintf(what, sizeof what, "crash with signal %d", sig);
+    where_from(what);
+    raise(sig);
+}
+
+void gfx_finish(void) {
+    finished = true;
+    if (!C.picture || !display) return;
+    dispatch_sync(frames, ^{
+        printf("gfx: at the end told %lu, fetched %lu, refused %lu, presents %lu, looked %lu times\n", told, fetched, refused, (unsigned long)display.guestPresentCount, ticks);
+        size_t w = fullest.w, h = fullest.h;
+        printf("picture: %zu of %zu pixels aren't black in the fullest frame, number %lu of %lu\n", fullest.lit, w * h, fullest.frame, measured);
+        if (!fullest.pixels) return;
+        NSBitmapImageRep *r = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:(NSInteger)w pixelsHigh:(NSInteger)h bitsPerSample:8 samplesPerPixel:4
+            hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:(NSInteger)w * 4 bitsPerPixel:32];
+        const uint8_t *from = fullest.pixels;
+        for (uint8_t *p = r.bitmapData, *end = p + w * h * 4; p < end; p += 4, from += 4) p[0] = from[2], p[1] = from[1], p[2] = from[0], p[3] = 255;
+        [[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:@(C.picture) atomically:YES];
+    });
+}
+
+/* False when there was no picture to take. */
+static bool fetch(void) {
+    if (!C.frame && !C.picture) return true;
+    turn = (turn + 1) % SURFACES;
+    for (int i = 1; i < SURFACES && targets[turn] && IOSurfaceIsInUse(targets[turn].iosurface); i++) turn = (turn + 1) % SURFACES;
+    id<MTLTexture> to = target = targets[turn];
+    if (!to) return true;
+    id<MTLCommandBuffer> b = [commands commandBuffer];
+    if (![display encodeCurrentFrameToCommandBuffer:b texture:to region:MTLRegionMake2D(0, 0, to.width, to.height)]) return refused++, false;
+    fetched++;
+    [b addCompletedHandler:^(id<MTLCommandBuffer> done) {
+        static bool told;
+        if (done.error && !told) told = true, printf("gfx: %s\n", done.error.localizedDescription.UTF8String);
+        if (C.frame) C.frame(to.iosurface);
+        static _Atomic(double) next;
+        double now = CFAbsoluteTimeGetCurrent();
+        if (C.picture && now > atomic_load(&next)) atomic_store(&next, now + (C.frame ? 0.5 : 0.1)), dispatch_async(frames, ^{ measure(to); });
+    }];
+    [b commit];
+    return true;
+}
+
+static void new_frame(void) {
+    told++;
+    waiting = !fetch();
+}
+
+static void look_again(void) {
+    static unsigned long presents;
+    unsigned long now = display.guestPresentCount;
+    ticks++;
+    if (way > 1) C.interrupt(C.ctx, C.card.irq), C.interrupt(C.ctx, C.mapper.irq);
+    if (!waiting && now == presents && ticks % 15) return;
+    presents = now;
+    waiting = !fetch();
+}
+
+static void set_mode(PGDisplayCoord_t size) {
+    if (target && target.width == size.x && target.height == size.y) return;
+    MTLTextureDescriptor *t = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm width:size.x height:size.y mipmapped:NO];
+    t.usage = display.minimumTextureUsage;
+    t.storageMode = MTLStorageModeShared;
+    for (int i = 0; i < SURFACES; i++) {
+        IOSurfaceRef s = IOSurfaceCreate((CFDictionaryRef)@{(id)kIOSurfaceWidth: @(size.x), (id)kIOSurfaceHeight: @(size.y), (id)kIOSurfaceBytesPerElement: @4,
+                                                            (id)kIOSurfaceBytesPerRow: @(IOSurfaceAlignProperty(kIOSurfaceBytesPerRow, size.x * 4u)),
+                                                            (id)kIOSurfacePixelFormat: @((uint32_t)'BGRA')});
+        targets[i] = s ? [gpu newTextureWithDescriptor:t iosurface:s plane:0] : nil;
+        if (!targets[i]) printf("gfx: no picture of %u x %u can be made\n", size.x, size.y);
+        if (s) CFRelease(s);
+    }
+    target = targets[0];
+    printf("gfx: display %u x %u\n", size.x, size.y);
+}
+
+static int add_display(void) {
+    PGDisplayDescriptor *d = [PGDisplayDescriptor new];
+    d.name = @"uvm";
+    d.sizeInMillimeters = NSMakeSize(C.width * 25.4 / C.per_inch, C.height * 25.4 / C.per_inch);
+    d.queue = frames;
+    d.modeChangeHandler = ^(PGDisplayCoord_t size, uint32_t format) { set_mode(size); };
+    d.newFrameEventHandler = ^{ new_frame(); };
+    if (C.pointer) {
+        d.cursorGlyphHandler = ^(NSBitmapImageRep *glyph, PGDisplayCoord_t hot) {
+            printf("gfx: pointer %ld x %ld, hot spot %u %u, at %.0f ms\n", (long)glyph.pixelsWide, (long)glyph.pixelsHigh, hot.x, hot.y, (CFAbsoluteTimeGetCurrent() - began) * 1000);
+            pointer = glyph, hot_spot = hot;
+            C.pointer(glyph.CGImage, hot.x, hot.y);
+        };
+        d.cursorShowHandler = ^(BOOL shown) { C.pointer(shown ? pointer.CGImage : NULL, hot_spot.x, hot_spot.y); };
+        d.cursorMoveHandler = ^{};
+    }
+    display = [card newDisplayWithDescriptor:d port:0 serialNum:1];
+    if (!display) return -1;
+    PGDisplayCoord_t size = {(uint16_t)C.width, (uint16_t)C.height};
+    set_mode(size);
+    display.modeList = @[[[PGDisplayMode alloc] initWithSizeInPixels:size refreshRateInHz:60]];
+    if (way) {
+        static dispatch_source_t clock;
+        clock = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, frames);
+        dispatch_source_set_timer(clock, DISPATCH_TIME_NOW, NSEC_PER_SEC / 60, NSEC_PER_MSEC);
+        dispatch_source_set_event_handler(clock, ^{ look_again(); });
+        dispatch_resume(clock);
+    }
+    return 0;
+}
+
+void gfx_resize(int width, int height) {
+    if (!display) return;
+    dispatch_async(frames, ^{
+        PGDisplayCoord_t size = {(uint16_t)width, (uint16_t)height};
+        display.modeList = @[[[PGDisplayMode alloc] initWithSizeInPixels:size refreshRateInHz:60]];
+    });
+}
+
+static id memory_map(void) {
+    id m = [NSClassFromString(@"PGMemoryMapDescriptor") new];
+    [m addRange:(memory_range){C.ram_pa, C.ram_len, C.ram}];
+    return m;
+}
+
+static int start_devices(void) {
+    id d = [NSClassFromString(@"PGIOSurfaceHostDeviceDescriptor") new];
+    [d setMmioLength:C.mapper.len];
+    [d setMemoryMapDescriptor:memory_map()];
+    [d setRaiseInterrupt:^(uint32_t v) { C.interrupt(C.ctx, C.mapper.irq); }];
+    mapper = [[NSClassFromString(@"PGIOSurfaceHostDevice") alloc] initWithDescriptor:d];
+
+    PGDeviceDescriptor *c = [PGDeviceDescriptor new];
+    c.device = gpu;
+    c.mmioLength = C.card.len;
+    c.raiseInterrupt = ^(uint32_t v) { C.interrupt(C.ctx, C.card.irq); };
+    [(id)c setMemoryMapDescriptor:memory_map()];
+    [(id)c setUsingIOSurfaceMapper:YES];
+    /* From level 3 on, and at 0, its newest, macOS 27's driver asks for a memory space that the framework refuses us ("Task size too large"), and
+     * then each drawing command. At level 2 the framework ends our program (abort in newWritableMemoryCursorForBuffer). */
+    if ([(id)c respondsToSelector:NSSelectorFromString(@"setDeviceFeatureLevel:")]) [(id)c setValue:@1 forKey:@"deviceFeatureLevel"];
+    for (NSString *one in [@(getenv("UVM_GFX") ?: "") componentsSeparatedByString:@","]) {
+        NSArray<NSString *> *part = [one componentsSeparatedByString:@"="];
+        if (part.count == 2 && [part[0] isEqual:@"frames"]) way = atoi(part[1].UTF8String), printf("gfx: %s\n", one.UTF8String);
+        else if (part.count == 2) [(id)c setValue:@(part[1].longLongValue) forKey:part[0]], printf("gfx: %s\n", one.UTF8String);
+    }
+    id<PGDevice> (*make)(PGDeviceDescriptor *) = dlsym(RTLD_DEFAULT, "PGCreateDeviceWithDescriptor");
+    card = make ? make(c) : nil;
+    return mapper && card ? 0 : -1;
+}
+
+int gfx_start(const gfx_config *c) {
+    @autoreleasepool {
+        C = *c;
+        began = CFAbsoluteTimeGetCurrent();
+        atexit(on_exit);
+        for (const int *s = (const int[]){SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGABRT, 0}; *s; s++) signal(*s, on_crash);
+        if (!NSClassFromString(@"PGMemoryMapDescriptor") || !NSClassFromString(@"PGIOSurfaceHostDevice"))
+            return fprintf(stderr, "gfx: this macOS lacks the parts, 15.4 or later has them\n"), -1;
+        gpu = MTLCreateSystemDefaultDevice();
+        commands = [gpu newCommandQueue];
+        frames = dispatch_queue_create("uvm.frames", DISPATCH_QUEUE_SERIAL);
+        @try {
+            if (!gpu || start_devices() || (C.width && add_display())) return fprintf(stderr, "gfx: the card can't be made\n"), -1;
+        } @catch (NSException *e) {
+            return fprintf(stderr, "gfx: %s\n", e.reason.UTF8String), -1;
+        }
+        return 0;
+    }
+}
+
+bool gfx_access(uint64_t pa, unsigned size, bool write, uint64_t *value) {
+    bool to_card = pa - C.card.pa < C.card.len;
+    if (!C.card.len || (!to_card && pa - C.mapper.pa >= C.mapper.len)) return false;
+    uint64_t at = pa - (to_card ? C.card.pa : C.mapper.pa);
+    @autoreleasepool {
+        if (!to_card) {
+            if (write) [mapper mmioWriteAtOffset:at value:*value];
+            else *value = [mapper mmioReadAtOffset:at];
+        } else if (write) {
+            for (unsigned o = 0; o < size; o += 4) [card mmioWriteAtOffset:at + o value:(uint32_t)(*value >> 8 * o)];
+        } else {
+            *value = 0;
+            for (unsigned o = 0; o < size; o += 4) *value |= (uint64_t)[card mmioReadAtOffset:at + o] << 8 * o;
+        }
+    }
+    return true;
+}
+
+unsigned long gfx_frames(void) { return display.guestPresentCount; }

@@ -1,0 +1,223 @@
+/* Runs in the guest: where each thread of some programs stands, to see what a program that does nothing waits for.
+ * uvm-where --texts LIBRARY WORD: the texts in a library that hold WORD, each with its neighbours, which mostly belong to the same function.
+ * uvm-where PATTERN...: programs with one of these in their path. uvm-where --run PROGRAM ARGUMENT...: runs it and says where it crashes. Its entitlement comes with the trust cache. */
+#include <dlfcn.h>
+#include <libproc.h>
+#include <mach-o/dyld.h>
+#include <mach-o/getsect.h>
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <pthread.h>
+#include <spawn.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <uuid/uuid.h>
+
+#define USER_BITS 0x00007fffffffffffull
+
+typedef struct {
+    uint64_t version, unslid, size;
+    uuid_t uuid;
+    const char *path;
+    uint64_t offset;
+} library;
+
+static library *all;
+static int count;
+static uint64_t cache, cache_size, moved; /* moved: how much further back the library cache lies in the program looked at */
+
+static void find_libraries(void) {
+    const void *(*range)(size_t *) = dlsym(RTLD_DEFAULT, "_dyld_get_shared_cache_range");
+    bool (*id)(uuid_t) = dlsym(RTLD_DEFAULT, "_dyld_get_shared_cache_uuid");
+    int (*each)(const uuid_t, void (^)(const library *)) = dlsym(RTLD_DEFAULT, "dyld_shared_cache_iterate_text");
+    size_t size;
+    uuid_t uuid;
+    if (!range || !id || !each || !id(uuid)) return;
+    cache = (uint64_t)range(&size), cache_size = size;
+    all = calloc(8192, sizeof *all);
+    each(uuid, ^(const library *l) {
+        if (count < 8192) all[count] = *l, all[count++].path = strdup(l->path);
+    });
+}
+
+static void name(pid_t pid, uint64_t pc, char *out, size_t len) {
+    Dl_info i;
+    const uint64_t there = pc;
+    if (pc - (cache + moved) < cache_size) pc -= moved;
+    for (int k = 0; k < count; k++) {
+        if (pc - cache - all[k].offset >= all[k].size) continue;
+        const char *file = strrchr(all[k].path, '/') + 1;
+        dlopen(all[k].path, RTLD_LAZY);
+        if (dladdr((void *)pc, &i) && i.dli_sname) snprintf(out, len, "%s %s+%#llx", file, i.dli_sname, pc - (uint64_t)i.dli_saddr);
+        else snprintf(out, len, "%s+%#llx", file, pc - cache - all[k].offset);
+        return;
+    }
+    pc = there;
+    char path[PROC_PIDPATHINFO_MAXSIZE] = "";
+    proc_regionfilename(pid, pc, path, sizeof path);
+    snprintf(out, len, "%s %#llx", strrchr(path, '/') ? strrchr(path, '/') + 1 : "?", pc);
+}
+
+static bool get(task_t t, uint64_t at, uint64_t v[2]) {
+    mach_vm_size_t n = 0;
+    return !mach_vm_read_overwrite(t, at, 16, (mach_vm_address_t)v, &n) && n == 16;
+}
+
+/* The library cache can lie elsewhere in another program. dyld keeps its place at byte 176 of the facts about its images. */
+static void look_at(task_t t) {
+    struct task_dyld_info d = {0};
+    mach_msg_type_number_t n = TASK_DYLD_INFO_COUNT;
+    uint64_t v[2];
+    moved = 0;
+    if (!task_info(t, TASK_DYLD_INFO, (task_info_t)&d, &n) && d.all_image_info_addr && get(t, d.all_image_info_addr + 176, v) && v[0]) moved = v[0] - cache;
+}
+
+/* What libraries left as their last words, such as the reason of an abort. */
+static void last_words(task_t t) {
+    static const char *const from[] = {"/usr/lib/system/libsystem_c.dylib", "/usr/lib/system/libsystem_secinit.dylib", "/usr/lib/system/libsystem_sandbox.dylib", "/usr/lib/system/libxpc.dylib",
+                                       "/usr/lib/system/libdispatch.dylib", "/usr/lib/system/libsystem_malloc.dylib", "/usr/lib/libobjc.A.dylib", "/usr/lib/libc++abi.dylib", "/usr/lib/swift/libswiftCore.dylib",
+                                       "/usr/lib/system/libdyld.dylib", "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"};
+    for (size_t k = 0; k < sizeof from / sizeof *from; k++) {
+        if (!dlopen(from[k], RTLD_LAZY)) continue;
+        for (uint32_t i = 0; i < _dyld_image_count(); i++) {
+            if (strcmp(_dyld_get_image_name(i), from[k])) continue;
+            unsigned long size = 0;
+            uint64_t v[2];
+            const uint8_t *at = NULL;
+            for (int s = 0; s < 4 && !at; s++) at = getsectiondata((const void *)_dyld_get_image_header(i), (const char *[]){"__DATA", "__DATA_DIRTY", "__DATA_CONST", "__AUTH"}[s], "__crash_info", &size);
+            if (!at || !get(t, (uint64_t)at + moved, v) || !v[1]) continue;
+            char text[1024] = "";
+            mach_vm_size_t got = 0;
+            for (mach_vm_size_t want = sizeof text - 1; want && mach_vm_read_overwrite(t, v[1] & USER_BITS, want, (mach_vm_address_t)text, &got); want /= 2);
+            if (got) printf("  %s says: %s\n", strrchr(from[k], '/') + 1, text);
+        }
+    }
+}
+
+static void show_thread(pid_t pid, task_t t, thread_t thread, bool registers) {
+    arm_thread_state64_t s;
+    mach_msg_type_number_t size = ARM_THREAD_STATE64_COUNT;
+    if (thread_get_state(thread, ARM_THREAD_STATE64, (thread_state_t)&s, &size)) return;
+    uint64_t raw[34], frame[2], fp, last = 0;
+    memcpy(raw, &s, sizeof raw);
+    char text[512];
+    name(pid, raw[32] & USER_BITS, text, sizeof text);
+    printf("    %s\n", text);
+    name(pid, raw[30] & USER_BITS, text, sizeof text);
+    printf("    %s\n", text);
+    fp = raw[29] & USER_BITS;
+    for (int depth = 0; depth < 40 && fp > last && get(t, fp, frame); depth++) {
+        last = fp, fp = frame[0] & USER_BITS;
+        if (!(frame[1] & USER_BITS)) break;
+        name(pid, frame[1] & USER_BITS, text, sizeof text);
+        printf("    %s\n", text);
+    }
+    for (int i = 0; registers && i < 29; i++) printf("%sx%d=%#llx", i % 8 ? " " : "\n    ", i, raw[i]);
+    if (registers) puts("");
+}
+
+static void show(pid_t pid, task_t t) {
+    thread_act_array_t threads;
+    mach_msg_type_number_t n;
+    kern_return_t bad = t ? 0 : task_for_pid(mach_task_self(), pid, &t);
+    if (bad || (bad = task_threads(t, &threads, &n))) { printf("  can't be read: %s\n", mach_error_string(bad)); return; }
+    look_at(t);
+    for (unsigned i = 0; i < n; i++) {
+        printf("  thread %u\n", i);
+        show_thread(pid, t, threads[i], false);
+    }
+}
+
+static int texts(const char *path, const char *word) {
+    const char *sections[] = {"__cstring", "__oslogstring"}, *near[9] = {0};
+    if (!dlopen(path, RTLD_LAZY)) return printf("%s\n", dlerror()), 1;
+    for (uint32_t i = 0; i < _dyld_image_count(); i++) {
+        if (strcmp(_dyld_get_image_name(i), path)) continue;
+        for (int s = 0; s < 2; s++) {
+            unsigned long size = 0;
+            const char *p = (const char *)getsectiondata((const void *)_dyld_get_image_header(i), "__TEXT", sections[s], &size), *end = p + size;
+            int left = 0, n = 0;
+            for (; p && p < end; p += strlen(p) + 1, n++) {
+                if (strstr(p, word)) {
+                    if (!left) for (int k = 8; k > 0; k--) if (n >= k && near[(n - k) % 9]) printf("  %.150s\n", near[(n - k) % 9]);
+                    left = 9;
+                }
+                if (left) printf("%s %.150s\n", strstr(p, word) ? "*" : " ", p), left--;
+                near[n % 9] = left ? NULL : p;
+            }
+        }
+    }
+    return 0;
+}
+
+typedef struct {
+    mach_msg_header_t head;
+    mach_msg_body_t body;
+    mach_msg_port_descriptor_t thread, task;
+    NDR_record_t ndr;
+    exception_type_t kind;
+    mach_msg_type_number_t count;
+    int64_t codes[2];
+    uint8_t trailer[256];
+} crash;
+
+typedef struct { mach_msg_header_t head; NDR_record_t ndr; kern_return_t result; } answer;
+
+static mach_port_t crashes;
+static pid_t child;
+
+static void *watch(void *unused) {
+    (void)unused;
+    for (;;) {
+        crash c = {.head = {.msgh_size = sizeof c, .msgh_local_port = crashes}};
+        if (mach_msg(&c.head, MACH_RCV_MSG, 0, sizeof c, crashes, MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL)) continue;
+        printf("crash: kind %d, codes %#llx %#llx\n", c.kind, c.codes[0], c.codes[1]);
+        look_at(c.task.name);
+        last_words(c.task.name);
+        show_thread(child, c.task.name, c.thread.name, true);
+        fflush(stdout);
+        answer a = {.head = {.msgh_bits = MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(c.head.msgh_bits), 0), .msgh_size = sizeof a, .msgh_remote_port = c.head.msgh_remote_port,
+                             .msgh_id = c.head.msgh_id + 100}, .ndr = c.ndr, .result = KERN_FAILURE};
+        mach_msg(&a.head, MACH_SEND_MSG, sizeof a, 0, MACH_PORT_NULL, MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL);
+    }
+}
+
+static int run(char **argv) {
+    extern char **environ;
+    posix_spawnattr_t a;
+    pthread_t t;
+    int status, bad;
+    mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &crashes);
+    mach_port_insert_right(mach_task_self(), crashes, crashes, MACH_MSG_TYPE_MAKE_SEND);
+    posix_spawnattr_init(&a);
+    posix_spawnattr_setexceptionports_np(&a, EXC_MASK_CRASH | EXC_MASK_BAD_ACCESS | EXC_MASK_BAD_INSTRUCTION | EXC_MASK_BREAKPOINT | EXC_MASK_GUARD, crashes,
+                                         (exception_behavior_t)(EXCEPTION_DEFAULT | MACH_EXCEPTION_CODES), ARM_THREAD_STATE64);
+    pthread_create(&t, NULL, watch, NULL);
+    if ((bad = posix_spawn(&child, argv[0], NULL, &a, argv, environ))) {
+        printf("without a look at crashes: %s\n", strerror(bad));
+        if ((bad = posix_spawn(&child, argv[0], NULL, NULL, argv, environ))) return printf("%s: %s\n", argv[0], strerror(bad)), 127;
+    }
+    fflush(stdout);
+    waitpid(child, &status, 0);
+    if (WIFSIGNALED(status)) printf("ended by signal %d\n", WTERMSIG(status));
+    return WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
+}
+
+int main(int argc, char **argv) {
+    if (argc == 4 && !strcmp(argv[1], "--texts")) return texts(argv[2], argv[3]);
+    pid_t pids[4096];
+    find_libraries();
+    if (argc > 2 && !strcmp(argv[1], "--run")) return run(argv + 2);
+    printf("%d libraries, cache at %#llx\n", count, cache);
+    int n = proc_listallpids(pids, sizeof pids);
+    for (int i = 0; i < n; i++) {
+        char path[PROC_PIDPATHINFO_MAXSIZE] = "";
+        if (pids[i] == getpid() || proc_pidpath(pids[i], path, sizeof path) <= 0) continue;
+        for (int k = 1; k < argc; k++)
+            if (strstr(path, argv[k])) { printf("%d %s\n", pids[i], path); show(pids[i], 0); fflush(stdout); break; }
+    }
+    return 0;
+}

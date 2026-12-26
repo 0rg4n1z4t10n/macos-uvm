@@ -1,0 +1,518 @@
+#define _GNU_SOURCE
+#include "loader.h"
+#include "dt.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define PAGE 0x4000ull
+#define L2 0x2000000ull
+#define ALIGN(v, a) (((v) + (a)-1) & ~((uint64_t)(a)-1))
+#define FAIL(...) return snprintf(out->error, sizeof out->error, __VA_ARGS__), -1
+
+static uint32_t rd32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4); return v; }
+static uint64_t rd64(const uint8_t *p) { uint64_t v; memcpy(&v, p, 8); return v; }
+
+static int der(const uint8_t **p, const uint8_t *end, uint8_t *tag, const uint8_t **val, size_t *len) {
+    if (end - *p < 2) return -1;
+    *tag = *(*p)++;
+    size_t l = *(*p)++;
+    if (l & 0x80) {
+        unsigned n = l & 0x7f;
+        if (n > 8 || (size_t)(end - *p) < n) return -1;
+        for (l = 0; n--;) l = l << 8 | *(*p)++;
+    }
+    if (l > (size_t)(end - *p)) return -1;
+    *val = *p;
+    *len = l;
+    *p += l;
+    return 0;
+}
+
+int im4p_payload(blob in, blob *payload, char type[5], int *lzfse, size_t *raw_size) {
+    const uint8_t *p = in.data, *end = in.data + in.len, *v;
+    uint8_t tag;
+    size_t l;
+    *lzfse = 0;
+    *raw_size = 0;
+    memset(type, 0, 5);
+    if (der(&p, end, &tag, &v, &l) || tag != 0x30) return -1;
+    p = v;
+    end = v + l;
+    if (der(&p, end, &tag, &v, &l) || l != 4 || memcmp(v, "IM4P", 4)) return -1;
+    if (der(&p, end, &tag, &v, &l) || l != 4) return -1;
+    memcpy(type, v, 4);
+    if (der(&p, end, &tag, &v, &l)) return -1;
+    if (der(&p, end, &tag, &v, &l) || tag != 0x04) return -1;
+    payload->data = (uint8_t *)v;
+    payload->len = l;
+    if (l >= 4 && !memcmp(v, "bvx", 3)) *lzfse = 1;
+    while (p < end && !der(&p, end, &tag, &v, &l)) {
+        if (tag != 0x30) continue;
+        const uint8_t *q = v, *qe = v + l;
+        if (der(&q, qe, &tag, &v, &l) || der(&q, qe, &tag, &v, &l) || tag != 0x02) continue;
+        size_t n = 0;
+        for (size_t i = 0; i < l; i++) n = n << 8 | v[i];
+        *raw_size = n;
+    }
+    return 0;
+}
+
+#define MH_FILESET 12
+#define LC_SEGMENT_64 0x19
+#define LC_UNIXTHREAD 0x5
+#define LC_UUID 0x1b
+#define LC_FILESET_ENTRY 0x80000035u
+
+static void entry_range(const uint8_t *k, size_t klen, uint64_t fileoff, uint64_t slide, uint64_t *lo, uint64_t *hi) {
+    *lo = *hi = 0;
+    if (fileoff + 32 > klen || rd32(k + fileoff) != 0xfeedfacf) return;
+    uint32_t n = rd32(k + fileoff + 16);
+    uint64_t off = fileoff + 32;
+    for (uint32_t i = 0; i < n && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        if (rd32(k + off) != LC_SEGMENT_64 || strncmp((const char *)k + off + 8, "__TEXT_EXEC", 16)) continue;
+        *lo = rd64(k + off + 24) + slide;
+        *hi = *lo + rd64(k + off + 32);
+    }
+}
+
+/* The address of a function in one entry of the kernel collection, 0 if it has no such symbol. */
+static uint64_t symbol_in(const uint8_t *k, size_t klen, uint64_t fileoff, const char *name) {
+    if (fileoff + 32 > klen) return 0;
+    uint64_t off = fileoff + 32;
+    for (uint32_t i = 0, n = rd32(k + fileoff + 16); i < n && off + 24 <= klen; i++, off += rd32(k + off + 4)) {
+        if (rd32(k + off) != 2) continue;
+        uint64_t syms = rd32(k + off + 8), count = rd32(k + off + 12), strs = rd32(k + off + 16), size = rd32(k + off + 20);
+        if (syms + count * 16 > klen || strs + size > klen) return 0;
+        for (uint64_t s = syms; s < syms + count * 16; s += 16) {
+            uint32_t at = rd32(k + s);
+            if (at < size && !strncmp((const char *)k + strs + at, name, size - at) && (k[s + 4] & 0xe) == 0xe) return rd64(k + s + 8);
+        }
+    }
+    return 0;
+}
+
+/* The place in the file of a function's first LEN bytes and its address VA, 0 if they aren't there. */
+static uint64_t code_of(const uint8_t *k, size_t klen, uint64_t fileoff, const char *name, uint64_t len, uint64_t *va) {
+    uint64_t off = 32;
+    if (!(*va = symbol_in(k, klen, fileoff, name))) return 0;
+    for (uint32_t i = 0, n = rd32(k + 16); i < n && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t sva = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+        if (rd32(k + off) == LC_SEGMENT_64 && *va >= sva && *va - sva + len <= fs && fo + (*va - sva) + len <= klen) return fo + (*va - sva);
+    }
+    return 0;
+}
+
+/* The key store's data is kept by a part of a real Mac's disk. The virtual platform's driver loads and saves it there, and waits for that part without a limit. Finds
+ * both functions and the kernel's sleep, which storage_answers_late() needs. */
+static void find_storage(const uint8_t *k, size_t klen, uint64_t fileoff, const char *entry, uint64_t lo, boot_layout *out) {
+    uint64_t *found = out->storage_va, va;
+    if (!strcmp(entry, "com.apple.kernel")) {
+        if (code_of(k, klen, fileoff, "_IOSleep", 4, &va)) found[2] = va - lo + out->kc_va;
+    } else if (!strcmp(entry, "com.apple.driver.AppleVirtualPlatform")) {
+        if (code_of(k, klen, fileoff, "__ZN24AppleVirtualPlatformXART4loadEv", 28, &va)) found[0] = va - lo + out->kc_va;
+        if (code_of(k, klen, fileoff, "__ZN24AppleVirtualPlatformXART4saveEv", 12, &va)) found[1] = va - lo + out->kc_va;
+    }
+}
+
+/* Makes the driver say "nothing stored" after MS milliseconds, and "saved" at once. If it says the first too early, process 1 stops in AppleImage4. */
+bool storage_answers_late(uint8_t *ram, const boot_layout *l, uint16_t ms) {
+    if (!l->storage_va[0] || !l->storage_va[1] || !l->storage_va[2]) return false;
+    const uint32_t load[] = {0xd503237f,                                                                 /* pacibsp */
+                             0xa9bf7bfd,                                                                 /* stp x29, x30, [sp, #-16]! */
+                             0x52800000 | (uint32_t)ms << 5,                                             /* mov w0, #ms */
+                             0x94000000 | ((uint32_t)((l->storage_va[2] - l->storage_va[0] - 12) >> 2) & 0x3ffffff), /* bl IOSleep */
+                             0x52800000,                                                                 /* mov w0, #0 */
+                             0xa8c17bfd,                                                                 /* ldp x29, x30, [sp], #16 */
+                             0xd65f0fff};                                                                /* retab */
+    const uint32_t save[] = {0xd503245f /* bti c */, 0x52800000, 0xd65f03c0 /* ret */};
+    memcpy(ram + (l->storage_va[0] - l->virt_base), load, sizeof load);
+    memcpy(ram + (l->storage_va[1] - l->virt_base), save, sizeof save);
+    return true;
+}
+
+/* An exported function that begins by loading the kind of system. */
+static void find_variant(const uint8_t *k, size_t klen, uint64_t fileoff, uint64_t lo, boot_layout *out) {
+    uint64_t va, page[32] = {0}, at = code_of(k, klen, fileoff, "_os_variant_has_internal_diagnostics", 64, &va);
+    for (uint64_t i = 0; at && i < 64; i += 4) {
+        uint32_t w = rd32(k + at + i), from = w >> 5 & 31;
+        if ((w & 0x9f000000) == 0x90000000) page[w & 31] = ((va + i) & ~0xfffull) + (uint64_t)((int64_t)((uint64_t)((w >> 5 & 0x7ffff) << 2 | (w >> 29 & 3)) << 43) >> 31);
+        else if ((w & 0xffc00000) == 0x91000000 && page[from]) page[w & 31] = page[from] + (w >> 10 & 0xfff);
+        else if ((w & 0x3fc00000) == 0x39400000 && page[from]) {
+            uint64_t to = page[from] + ((uint64_t)(w >> 10 & 0xfff) << (w >> 30));
+            if (to - lo < out->kc_size) out->variant_va = (to & ~7ull) - lo + out->kc_va;
+            return;
+        }
+    }
+}
+
+bool not_recovery(uint8_t *ram, const boot_layout *l) {
+    uint64_t *kind = l->variant_va ? (uint64_t *)(ram + (l->variant_va - l->virt_base)) : NULL;
+    if (!kind || *kind >> 60 != 7 || (*kind >> 28 & 15) != 15) return false;
+    *kind = (*kind & ~(3ull << 18)) | 2ull << 18;
+    return true;
+}
+
+/* At each start Image4 writes about ten settings, whether or not the store holds them, and polls every 10 ms for the end of each write. In its storageWrite
+ * this finds the constant argument of the first call that has one, which is that sleep. */
+static void find_nonce_sleep(const uint8_t *k, size_t klen, uint64_t fileoff, uint64_t lo, boot_layout *out) {
+    uint64_t va, at = code_of(k, klen, fileoff, "_storageWrite", 0x200, &va);
+    if (!at) return;
+    for (uint64_t i = 0; i < 0x200; i += 4) {
+        uint32_t w = rd32(k + at + i);
+        if (w == 0xd65f0fff || w == 0xd65f03c0) return;
+        if ((w & 0xffe0001f) != 0x52800000 || (w >> 5 & 0xffff) == 0 || (w >> 5 & 0xffff) > 1000) continue;
+        if ((rd32(k + at + i + 4) & 0xfc000000) != 0x94000000) continue;
+        out->sleep_ms = w >> 5 & 0xffff;
+        out->sleep_va = va - lo + out->kc_va + i;
+        return;
+    }
+}
+
+/* Where code of the kernel takes the address of a text: P is its offset in the segment whose file offset, size and address are given. */
+typedef struct { uint64_t p, va, fo, fs; } text_use;
+
+static bool find_use(const uint8_t *k, size_t klen, const char *words, text_use *u) {
+    const char *text = memmem(k, klen, words, strlen(words));
+    if (!text) return false;
+    while (text > (const char *)k && text[-1]) text--;
+    uint64_t at = (uint64_t)((const uint8_t *)text - k), text_va = 0, off = 32;
+    uint32_t n = rd32(k + 16);
+    for (uint32_t i = 0; i < n && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t fo = rd64(k + off + 40);
+        if (rd32(k + off) == LC_SEGMENT_64 && at - fo < rd64(k + off + 48)) text_va = rd64(k + off + 24) + at - fo;
+    }
+    off = 32;
+    for (uint32_t i = 0; text_va && i < n && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t va = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+        if (rd32(k + off) != LC_SEGMENT_64 || !(rd32(k + off + 60) & 4) || fo > klen || fs > klen - fo) continue;
+        for (uint64_t p = 0; p + 8 <= fs; p += 4) {
+            uint32_t a = rd32(k + fo + p), b = rd32(k + fo + p + 4);
+            if ((a & 0x9f000000) != 0x90000000 || (b & 0xffc00000) != 0x91000000 || (b >> 5 & 31) != (a & 31)) continue;
+            int64_t page = (int64_t)((uint64_t)((a >> 5 & 0x7ffff) << 2 | (a >> 29 & 3)) << 43) >> 31;
+            if (((va + p) & ~0xfffull) + (uint64_t)page + (b >> 10 & 0xfff) != text_va) continue;
+            *u = (text_use){p, va, fo, fs};
+            return true;
+        }
+    }
+    return false;
+}
+
+/* A macOS kernel starts only from a volume that Apple sealed, or from a RAM disk. This finds the branch that leads
+ * to the code with the panic text. */
+static void find_root_check(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
+    text_use u;
+    if (!find_use(k, klen, "rootvp not authenticated after mounting", &u)) return;
+    uint64_t p = u.p;
+    while (p >= 4 && rd32(k + u.fo + p - 4) >> 26 != 0x25) p -= 4;
+    uint64_t from = p > 0x100000 ? p - 0x100000 : 0, to = u.fs - p > 0x100000 ? p + 0x100000 : u.fs - 4;
+    for (uint64_t q = from; q < to; q += 4) {
+        uint32_t w = rd32(k + u.fo + q);
+        if ((w & 0x7e000000) != 0x34000000 && (w & 0xff000010) != 0x54000000) continue;
+        if (q + (uint64_t)((int64_t)((uint64_t)(w >> 5 & 0x7ffff) << 45) >> 43) == p) out->root_check_va = u.va + q - lo + out->kc_va;
+    }
+}
+
+/* At the end of a shutdown the kernel prints "CPU halted", asks its platform driver to switch off, which here has no way to do so, and
+ * loops. This finds the instruction after that printf. */
+static void find_halt(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
+    text_use u;
+    if (!find_use(k, klen, "CPU halted\n", &u)) return;
+    for (uint64_t q = u.p + 8; q < u.p + 24 && q + 8 <= u.fs; q += 4)
+        if (rd32(k + u.fo + q) >> 26 == 0x25) {
+            out->halt_va = u.va + q + 4 - lo + out->kc_va;
+            return;
+        }
+}
+
+static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) {
+    const uint8_t *k = in->kernel.data;
+    size_t klen = in->kernel.len;
+    if (klen < 32 || rd32(k) != 0xfeedfacf || rd32(k + 12) != MH_FILESET) FAIL("the kernel isn't a kernel collection");
+    uint32_t ncmds = rd32(k + 16);
+    uint64_t lo = ~0ull, hi = 0, entry = 0, off = 32;
+    for (uint32_t i = 0; i < ncmds; i++, off += rd32(k + off + 4)) {
+        if (off + 8 > klen || rd32(k + off + 4) < 8 || off + rd32(k + off + 4) > klen) FAIL("damaged kernel header");
+        uint32_t c = rd32(k + off);
+        if (c == LC_SEGMENT_64 && rd64(k + off + 32)) {
+            uint64_t va = rd64(k + off + 24), vs = rd64(k + off + 32);
+            if (va < lo) lo = va;
+            if (va + vs > hi) hi = va + vs;
+        } else if (c == LC_UNIXTHREAD) {
+            entry = rd64(k + off + 16 + 32 * 8);
+        } else if (c == LC_UUID) {
+            const uint8_t *u = k + off + 8;
+            snprintf(out->kernel_uuid, sizeof out->kernel_uuid,
+                     "%02X%02X%02X%02X-%02X%02X-%02X%02X-%02X%02X-%02X%02X%02X%02X%02X%02X", u[0], u[1], u[2], u[3], u[4], u[5],
+                     u[6], u[7], u[8], u[9], u[10], u[11], u[12], u[13], u[14], u[15]);
+        }
+    }
+    if (!entry || lo >= hi) FAIL("no entry point in the kernel");
+
+    uint64_t slide = (uint64_t)in->slide_blocks * L2;
+    uint64_t kc_off = lo % L2;
+    while (kc_off < ALIGN(in->trustcache.len + 8, PAGE) + 2 * PAGE + 0x200000) kc_off += L2;
+    out->kc_pa = m->ram_base + kc_off;
+    out->kc_va = lo + slide;
+    out->virt_base = out->kc_va - kc_off;
+    out->kc_size = ALIGN(hi - lo, PAGE);
+    out->entry_pa = entry - lo + out->kc_pa;
+    if (kc_off + out->kc_size > m->ram_size) FAIL("the kernel doesn't fit in memory");
+
+    off = 32;
+    for (uint32_t i = 0; i < ncmds; i++, off += rd32(k + off + 4)) {
+        uint32_t c = rd32(k + off);
+        if (c == LC_SEGMENT_64) {
+            uint64_t va = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+            if (!fs) continue;
+            if (fo > klen || fs > klen - fo || va - lo + fs > out->kc_size) FAIL("damaged kernel segment");
+            if (!in->sites) memcpy(ram + kc_off + (va - lo), k + fo, fs);
+        } else if (c == LC_FILESET_ENTRY && out->nkexts < MAX_KEXTS) {
+            uint32_t s = rd32(k + off + 24);
+            snprintf(out->kexts[out->nkexts].name, sizeof out->kexts[0].name, "%s", (const char *)k + off + s);
+            if (!strcmp(out->kexts[out->nkexts].name, "com.apple.security.Image4") && !in->sites) find_nonce_sleep(k, klen, rd64(k + off + 16), lo, out);
+            if (!strcmp(out->kexts[out->nkexts].name, "com.apple.kernel") && !in->sites) find_variant(k, klen, rd64(k + off + 16), lo, out);
+            if (!in->sites) find_storage(k, klen, rd64(k + off + 16), out->kexts[out->nkexts].name, lo, out);
+            entry_range(k, klen, rd64(k + off + 16), slide, &out->kexts[out->nkexts].lo, &out->kexts[out->nkexts].hi);
+            if (out->kexts[out->nkexts].hi) out->nkexts++;
+        }
+    }
+
+    for (int i = 0; i < in->nsites && in->sites; i++) out->site_va[out->nsites++] = out->kc_va + in->sites[i];
+    if (in->sites) {
+        out->sleep_ms = in->sleep_ms;
+        out->sleep_va = in->sleep_at ? out->kc_va + in->sleep_at : 0;
+        out->root_check_va = in->root_check_at ? out->kc_va + in->root_check_at : 0;
+        out->halt_va = in->halt_at ? out->kc_va + in->halt_at : 0;
+        out->variant_va = in->variant_at ? out->kc_va + in->variant_at : 0;
+        for (int i = 0; i < 3; i++) out->storage_va[i] = in->storage_at[i] ? out->kc_va + in->storage_at[i] : 0;
+        return 0;
+    }
+    find_root_check(k, klen, lo, out);
+    find_halt(k, klen, lo, out);
+    const uint8_t *mem = ram + kc_off;
+    for (uint64_t o = 0; o + 8 <= out->kc_size; o += 4) {
+        if (rd32(mem + o) != 0xd4000002 || rd32(mem + o + 4) != 0xb5000000) continue;
+        if (out->nsites == MAX_SITES) FAIL("more pointer-authentication call sites than expected");
+        out->site_va[out->nsites++] = out->kc_va + o;
+    }
+    return 0;
+}
+
+static void absent(dt_node *n, const char *name) {
+    uint64_t r[2] = {~0ull, ~0ull};
+    if (dt_get(n, name)) dt_set(n, name, r, sizeof r);
+}
+
+#define NVRAM_BANK 0x10000u
+
+/* An empty store in the V3 format; the kernel panics without one. */
+static void set_nvram(dt_node *chosen) {
+    uint8_t *b = malloc(NVRAM_BANK);
+    memset(b, 0xff, NVRAM_BANK);
+    uint32_t head[6] = {0x4e565633, NVRAM_BANK, 1, 0x00015afe, 0x4000, 0xc000};
+    memcpy(b, head, sizeof head);
+    dt_set(chosen, "nvram-proxy-data", b, NVRAM_BANK);
+    dt_set32(chosen, "nvram-bank-size", NVRAM_BANK);
+    dt_set32(chosen, "nvram-bank-count", 2);
+    dt_set32(chosen, "nvram-current-bank", 0);
+    dt_set32(chosen, "nvram-total-size", 2 * NVRAM_BANK);
+    dt_set32(chosen, "nvram-raw", 0);
+    free(b);
+}
+
+static void set_values(dt_node *root, const char *list) {
+    char item[256], *end;
+    while (list && *(list += strspn(list, " "))) {
+        size_t n = strcspn(list, " ");
+        snprintf(item, sizeof item, "%.*s", (int)n, list);
+        list += n;
+        char *value = strchr(item, '='), *name;
+        if (!value) continue;
+        *value = 0;
+        if (!(name = strrchr(item, '/'))) continue;
+        *name = 0;
+        dt_set32(dt_ensure(root, item), name + 1, (uint32_t)strtoul(value + 1, &end, 0));
+    }
+}
+
+static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boot_layout *l, uint64_t panic_pa) {
+    dt_resolve_placeholders(root);
+    /* They promise a small storage for the key store. Without that device the key store's driver waits for it, and so does each program in a sandbox. */
+    if (!in->key_storage) dt_remove_everywhere(root, "has-xart"), dt_remove_everywhere(root, "ean-storage-present");
+    dt_node *chosen = dt_ensure(root, "chosen");
+    dt_set64(chosen, "dram-base", m->ram_base);
+    dt_set64(chosen, "dram-size", m->ram_size);
+    dt_set(chosen, "random-seed", in->seed, sizeof in->seed);
+    dt_set32(chosen, "embedded-panic-log-size", 0x1fc000);
+    static const char *ones[] = {"secure-boot", "effective-security-mode-ap", "effective-production-status-ap", "security-domain",
+        "sepfw-never-boot", "mix-n-match-prevention-status", "gid-aes-key", "uid-aes-key", "system-trusted", "production-cert",
+        "certificate-security-mode", "certificate-production-status", "chip-epoch", "allow-ecid-mismatch", "security-downgradable"};
+    static const char *zeros[] = {"sepfw-load-at-boot", "kernel-ctrr-to-be-enabled", "override-platform-only-code",
+        "internal-use-only-unit", "engineering-use-only-unit", "factory-prerelease-global-trust", "external-boot", "avp-features",
+        "enable-avp-fairplay", "guest_amx_version"};
+    for (size_t i = 0; i < sizeof ones / sizeof *ones; i++) dt_set32(chosen, ones[i], 1);
+    for (size_t i = 0; i < sizeof zeros / sizeof *zeros; i++) dt_set32(chosen, zeros[i], 0);
+    dt_set32(chosen, "chip-id", 0xfe00);
+    dt_set32(chosen, "board-id", 0x20);
+    dt_set32(chosen, "boot-command", 7);
+    dt_setstr(chosen, "boot-nonce-hash-method", "sha2-384");
+    dt_set(chosen, "boot-nonce", in->seed, 8);
+    dt_set(chosen, "boot-manifest-hash", in->seed + 8, 48);
+    dt_set(chosen, "cl4-entropy", in->seed + 56, 192);
+    dt_setstr(chosen, "firmware-version", "uvm-boot-test");
+    dt_setstr(chosen, "system-firmware-version", "uvm-boot-test");
+    dt_setstr(chosen, "boot-type", "remote");
+    dt_setstr(chosen, "osenvironment", "upgrade");
+    dt_set64(chosen, "unique-chip-id", in->machine_id ? in->machine_id : 0x7576u);
+
+    set_nvram(chosen);
+
+    dt_node *manifest = dt_ensure(root, "chosen/manifest-properties");
+    dt_set64(manifest, "ECID", in->machine_id ? in->machine_id : 0x7576u);
+    dt_set(manifest, "BNCH", in->seed + 8, 48);
+
+    dt_node *asmb = dt_ensure(root, "chosen/asmb");
+    dt_set64(asmb, "lp-sip0", in->sip_flags);
+    dt_set32(asmb, "lp-sip1", (in->sip_flags & 0x800) != 0);
+
+    dt_node *map = dt_ensure(root, "chosen/memory-map");
+    for (uint32_t i = 0; i < map->nprops; i++)
+        if (map->props[i].len == 16) absent(map, map->props[i].name);
+    dt_setrange(map, "TrustCache", l->tc_pa, in->trustcache.len + 8);
+    dt_setrange(map, "DeviceTree", l->dt_pa, l->dt_size);
+    dt_setrange(map, "BootArgs", l->bootargs_pa, PAGE);
+    if (in->root_volume) {
+        char matching[256];
+        snprintf(matching, sizeof matching, "<dict><key>IOProviderClass</key><string>IOMedia</string><key>UUID</key><string>%s</string></dict>", in->root_volume);
+        dt_setstr(chosen, "root-matching", matching);
+    } else {
+        dt_setrange(map, "RAMDisk", l->ramdisk_pa, in->ramdisk.len);
+    }
+
+    dt_setrange(dt_ensure(root, "pram"), "reg", panic_pa, 0x1fc000);
+    dt_remove_child(root, "osenvironments");
+    dt_ensure(root, "defaults");
+
+    dt_node *cpus = dt_path(root, "cpus");
+    if (!cpus || !cpus->nkids) return -1;
+    for (uint32_t i = 0; i < cpus->nkids;) {
+        dt_node *c = cpus->kids[i];
+        if ((int)i >= m->cpus) {
+            char name[64];
+            snprintf(name, sizeof name, "%s", dt_name(c));
+            dt_remove_child(cpus, name);
+            continue;
+        }
+        if (dt_get(c, "timebase-frequency") && dt_get(c, "timebase-frequency")->len == 4)
+            dt_set32(c, "timebase-frequency", (uint32_t)m->timebase);
+        else
+            dt_set64(c, "timebase-frequency", m->timebase);
+        i++;
+    }
+    dt_set32(cpus, "max_cpus", (uint32_t)m->cpus);
+
+    dt_node *io = dt_path(root, "arm-io");
+    dt_prop *ranges = dt_get(io, "ranges");
+    if (!ranges || ranges->len < 24) return -1;
+    if (m->soc) memcpy(ranges->data + 8, &m->soc, 8);
+    uint64_t soc = rd64(ranges->data + 8);
+    dt_node *gic = dt_child(io, "gic");
+    if (!gic) return -1;
+    uint64_t greg[4] = {m->gicd - soc, m->gicd_size, m->gicr - soc, m->gicr_size};
+    dt_set(gic, "reg", greg, sizeof greg);
+    dt_node *pcie = dt_child(io, "pcie");
+    dt_prop *window = pcie ? dt_get(pcie, "ranges") : NULL;
+    if (m->ecam) {
+        if (!window || window->len != 28) return -1;
+        uint64_t frames[6] = {greg[0], greg[1], greg[2], greg[3], m->msi_frame - soc, 0x10000};
+        uint64_t map[3] = {m->pci_mem, m->pci_mem - soc, m->pci_mem_size};
+        dt_set(gic, "reg", frames, sizeof frames);
+        dt_setrange(pcie, "reg", m->ecam - soc, m->ecam_size);
+        memcpy(window->data + 4, map, sizeof map);
+    }
+    static const char *never[] = {"avp-ctrr", "gfx", "iosurface-mapper"};
+    static const char *extra[] = {"avp-rtc", "pvpanic", "pl061-buttons"};
+    for (size_t i = 0; i < (in->graphics ? 1 : 3); i++) dt_remove_child(io, never[i]);
+    if (m->minimal_tree) {
+        if (!m->ecam) dt_remove_child(io, "pcie");
+        for (size_t i = 0; i < sizeof extra / sizeof *extra; i++) dt_remove_child(io, extra[i]);
+        dt_setrange(dt_child(io, "pl031-rtc"), "reg", m->rtc - soc, 0x1000);
+    } else {
+        dt_remove_child(io, "pl031-rtc");
+    }
+    dt_setrange(dt_child(io, "uart0"), "reg", m->uart - soc, 0x1000);
+    dt_node *aes = dt_child(io, "aes");
+    dt_prop *areg = aes ? dt_get(aes, "reg") : NULL, *airq = aes ? dt_get(aes, "interrupts") : NULL;
+    if (areg && areg->len >= 32 && airq && airq->len >= 4) {
+        for (int i = 0; i < 2; i++) l->aes_pa[i] = soc + rd64(areg->data + i * 16);
+        l->aes_irq = rd32(airq->data);
+    }
+    for (int i = 0; i < 2 && in->graphics; i++) {
+        dt_node *n = dt_child(io, never[1 + i]);
+        dt_prop *reg = n ? dt_get(n, "reg") : NULL, *irq = n ? dt_get(n, "interrupts") : NULL;
+        if (!reg || reg->len < 16 || !irq || irq->len < 4) return -1;
+        l->graphics[i].pa = soc + rd64(reg->data);
+        l->graphics[i].len = rd64(reg->data + 8);
+        l->graphics[i].irq = rd32(irq->data);
+    }
+    if (!dt_path(root, "options")) return -1;
+    set_values(root, in->tree_values);
+    return 0;
+}
+
+int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) {
+    memset(out, 0, sizeof *out);
+    if (place_kernel(m, in, ram, out)) return -1;
+#define AT(pa) (ram + ((pa)-m->ram_base))
+
+    out->tc_pa = out->kc_pa - ALIGN(in->trustcache.len + 8, PAGE);
+    out->load_start = out->tc_pa - PAGE;
+    uint32_t tc_head[2] = {1, 8};
+    memcpy(AT(out->tc_pa), tc_head, 8);
+    memcpy(AT(out->tc_pa) + 8, in->trustcache.data, in->trustcache.len);
+
+    dt_node *root = dt_parse(in->devicetree.data, in->devicetree.len);
+    if (!root) FAIL("the device tree can't be read");
+    uint64_t usable = m->ram_size - 0x1000000;
+    uint64_t panic_pa = m->ram_base + usable;
+    out->dt_pa = out->kc_pa + out->kc_size;
+    if (fill_tree(m, in, root, out, panic_pa)) {
+        dt_free(root);
+        FAIL("the device tree lacks a node that the kernel needs");
+    }
+    out->dt_size = dt_size(root);
+    out->bootargs_pa = out->dt_pa + ALIGN(out->dt_size, PAGE);
+    out->ramdisk_pa = out->bootargs_pa + PAGE;
+    out->top_pa = out->ramdisk_pa + ALIGN(in->ramdisk.len, PAGE);
+    if (out->top_pa + 0x10000000 > panic_pa) {
+        dt_free(root);
+        FAIL("the guest has too little memory");
+    }
+    fill_tree(m, in, root, out, panic_pa);
+    dt_write(root, AT(out->dt_pa));
+    dt_free(root);
+    if (!in->ramdisk_elsewhere) memcpy(AT(out->ramdisk_pa), in->ramdisk.data, in->ramdisk.len);
+
+    uint8_t *ba = AT(out->bootargs_pa);
+    memset(ba, 0, PAGE);
+    uint16_t rev[2] = {3, 2};
+    uint64_t dt_va = out->dt_pa - m->ram_base + out->virt_base;
+    uint32_t dt_len = (uint32_t)out->dt_size;
+    memcpy(ba, rev, 4);
+    memcpy(ba + 8, &out->virt_base, 8);
+    memcpy(ba + 16, &m->ram_base, 8);
+    memcpy(ba + 24, &usable, 8);
+    memcpy(ba + 32, &out->top_pa, 8);
+    memcpy(ba + 96, &dt_va, 8);
+    memcpy(ba + 104, &dt_len, 4);
+    snprintf((char *)ba + 108, 1024, "%s%s", in->root_volume ? "" : "rd=md0 ", in->bootargs);
+    memcpy(ba + 1144, &m->ram_size, 8);
+    return 0;
+}
+
+const char *boot_symbol(const boot_layout *l, uint64_t pc) {
+    for (int i = 0; i < l->nkexts; i++)
+        if (pc >= l->kexts[i].lo && pc < l->kexts[i].hi) return l->kexts[i].name;
+    return NULL;
+}

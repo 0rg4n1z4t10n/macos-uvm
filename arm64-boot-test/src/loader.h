@@ -1,0 +1,73 @@
+#pragma once
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+typedef struct {
+    uint8_t *data;
+    size_t len;
+} blob;
+
+typedef struct {
+    uint64_t ram_base, ram_size;
+    uint64_t gicd, gicd_size, gicr, gicr_size;
+    uint64_t uart, rtc;
+    int cpus;
+    uint64_t timebase;
+    int minimal_tree;
+    uint64_t ecam, ecam_size, pci_mem, pci_mem_size, msi_frame; /* no PCI when ecam is 0 */
+    uint64_t soc; /* where the devices start, if not where Apple's tree says */
+} machine;
+
+typedef struct {
+    blob kernel, devicetree, trustcache, ramdisk;
+    const char *bootargs;
+    uint64_t sip_flags;
+    uint8_t seed[256];
+    uint64_t machine_id; /* the platform's UUID comes from it */
+    unsigned slide_blocks;
+    bool ramdisk_elsewhere;
+    const uint32_t *sites; /* offsets of the key calls, when the kernel is put in place by the caller */
+    int nsites;
+    uint32_t sleep_at, sleep_ms, root_check_at, halt_at, storage_at[3], variant_at; /* likewise, for the places below; 0 if there is none */
+    const char *root_volume; /* the UUID of the partition to start from; NULL starts the RAM disk */
+    bool key_storage; /* the tree promises a storage for the key store */
+    bool graphics; /* keep the graphics card and its surface mapper in the tree */
+    const char *tree_values; /* "node/property=number ...", set last */
+} boot_inputs;
+
+#define MAX_SITES 64
+#define HALTED 2 /* the number of the hypervisor call put where the kernel halts; 1 asks for keys */
+#define MAX_KEXTS 512
+
+typedef struct {
+    uint64_t entry_pa, bootargs_pa, kc_pa, kc_va, kc_size, tc_pa, dt_pa, dt_size, ramdisk_pa, top_pa, virt_base;
+    uint64_t load_start;
+    uint64_t aes_pa[2];
+    uint32_t aes_irq;
+    struct { uint64_t pa, len; uint32_t irq; } graphics[2]; /* the card, the surface mapper */
+    int nsites;
+    uint64_t site_va[MAX_SITES];
+    uint64_t sleep_va; /* the instruction that sets how long Image4 sleeps after each write, 0 if it wasn't found */
+    unsigned sleep_ms;
+    uint64_t root_check_va; /* the branch taken when the root disk isn't sealed by Apple, 0 if it wasn't found */
+    uint64_t storage_va[3]; /* what loads and what saves the key store's data, and the kernel's sleep; 0 if one wasn't found */
+    uint64_t halt_va; /* the instruction after the kernel's last word at a shutdown, 0 if it wasn't found */
+    uint64_t variant_va; /* what launchd has told the kernel about the kind of system, 0 if it wasn't found */
+    int nkexts;
+    struct { char name[96]; uint64_t lo, hi; } kexts[MAX_KEXTS];
+    char kernel_uuid[40];
+    char error[256];
+} boot_layout;
+
+/* Unwraps an IM4P container; *lzfse is set when the payload still has to be decompressed to *raw_size bytes. */
+int im4p_payload(blob in, blob *payload, char type[5], int *lzfse, size_t *raw_size);
+
+/* Fills `ram` (machine.ram_size bytes, zeroed) with everything the kernel needs. 0 on success. */
+int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out);
+bool storage_answers_late(uint8_t *ram, const boot_layout *l, uint16_t ms);
+/* Programs ask libSystem whether they run in recovery (os_variant_is_basesystem). launchd finds out once and leaves the answer in the kernel, where the others read it. This changes
+ * it to no, for programs that start later. False if launchd hasn't answered yet. */
+bool not_recovery(uint8_t *ram, const boot_layout *l);
+
+const char *boot_symbol(const boot_layout *l, uint64_t pc);

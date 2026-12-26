@@ -3,6 +3,7 @@
 /dist/
 *.pkg
 .build-*/
+arm64-boot-test/build/
 __pycache__/
 vmm/hv/build/
 vmm/hostbase/build/

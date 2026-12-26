@@ -1,0 +1,149 @@
+name: Apple silicon boot test
+
+# Changing arm64-boot-test/app/release builds the app, on Linux. Changing arm64-boot-test/app/mac-check has a Mac check that app too. Changing arm64-boot-test/rig/start opens one session that checks the
+# loader under emulation and picks up later commits by itself.
+on:
+  push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
+    paths: [arm64-boot-test/rig/start, arm64-boot-test/app/release, arm64-boot-test/app/mac-check, arm64-boot-test/linux/**, arm64-boot-test/src/**, arm64-boot-test/pci/**, arm64-boot-test/test/**]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Loader and decoder tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: arm64-boot-tests
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd arm64-boot-test
+          clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_loader test/test_loader.c src/loader.c src/dt.c
+          ASAN_OPTIONS=detect_leaks=0 /tmp/test_loader
+          clang -Wall -Wextra -o /tmp/test_place test/test_place.c -lm && /tmp/test_place
+          clang -g -D_GNU_SOURCE -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_hidden test/test_hidden.c && /tmp/test_hidden
+          clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_wish test/test_wish.c && /tmp/test_wish
+          clang -Wall -Wextra -o /tmp/test_keys test/test_keys.c && /tmp/test_keys
+          clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_cover test/test_cover.c && /tmp/test_cover
+          clang -Wall -Wextra -o /tmp/test_decode test/test_decode.c src/decode.c && /tmp/test_decode
+          clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_aes test/test_aes.c src/aes.c && /tmp/test_aes
+          clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_own test/test_own.c src/own.c -lcrypto && /tmp/test_own
+          guest/get.sh && make -s -C build/guest/vmm/guest build/agent-linux
+          clang -g -D_GNU_SOURCE '-DLAYERS="/tmp/uvm-test-layers/notes"' -fsanitize=address,undefined -Wall -Wextra -Ibuild/guest/vmm/guest -o /tmp/test_layers test/test_layers.c build/guest/vmm/guest/{layers,json}.c -lm
+          ASAN_OPTIONS=detect_leaks=0 /tmp/test_layers
+          clang -g -D_GNU_SOURCE -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_ask test/test_ask.c src/ask.c
+          sudo ASAN_OPTIONS=detect_leaks=0 /tmp/test_ask "$PWD/build/guest/vmm/guest/build/agent-linux agent"
+          clang -g -D_GNU_SOURCE -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_bridge test/test_bridge.c src/ask.c src/bridge.c -lpthread
+          (cd guest/remote && go vet . && go build -o /tmp/uvm-remote . && sudo mkdir -p /private/var/run &&
+           sudo ASAN_OPTIONS=detect_leaks=0 TEST_BRIDGE="$(printf '%s\n%s\n%s' /tmp/test_bridge "$GITHUB_WORKSPACE/arm64-boot-test/build/guest/vmm/guest/build/agent-linux agent" /tmp/uvm-remote)" "$(which go)" test -v .)
+          ../vmm/net/gvproxy/build.sh /tmp/gvproxy
+          for v in plain asan tsan; do pci/test/run.sh $v & p+=($!); done; for i in "${p[@]}"; do wait "$i"; done
+
+  parts:
+    name: What this push asks for
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.c.outputs.app }}
+      check: ${{ steps.c.outputs.check }}
+      rig: ${{ steps.c.outputs.rig }}
+      rig_on: ${{ steps.c.outputs.rig_on }}
+      version: ${{ steps.c.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=$(gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename')
+          echo "app=$(grep -cxE 'arm64-boot-test/(app/release|app/mac-check|linux/.*)' <<< "$f")" >> "$GITHUB_OUTPUT"
+          echo "check=$(grep -cx arm64-boot-test/app/mac-check <<< "$f")" >> "$GITHUB_OUTPUT"
+          echo "version=$(cat arm64-boot-test/app/release)" >> "$GITHUB_OUTPUT"
+          echo "rig_on=$(cut -d' ' -f2 arm64-boot-test/rig/start)" >> "$GITHUB_OUTPUT"
+          echo "rig=$(grep -cx arm64-boot-test/rig/start <<< "$f")" >> "$GITHUB_OUTPUT"
+
+  turn:
+    needs: parts
+    if: needs.parts.outputs.check != '0' || needs.parts.outputs.rig != '0'
+    uses: ./.github/workflows/mac-turn.yml
+    permissions:
+      actions: write
+      contents: read
+    with:
+      stream: arm64
+
+  app:
+    needs: parts
+    if: needs.parts.outputs.app != '0'
+    uses: ./.github/workflows/apple-silicon-app.yml
+    with:
+      version: ${{ needs.parts.outputs.version }}
+
+  report:
+    name: Check the app
+    needs: [parts, app, turn]
+    if: needs.parts.outputs.check != '0'
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-boot-test
+      - run: arm64-boot-test/linux/check/mac.sh "$(ls macos-boot-test-*.dmg)" /tmp/check
+      - name: The download works, and the report ends cleanly without a hypervisor
+        run: |
+          hdiutil attach -quiet -nobrowse -readonly -mountpoint /tmp/dmg macos-boot-test-*.dmg
+          "/tmp/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" report | tee /tmp/report.txt || true
+          grep -q "== 4" /tmp/report.txt && grep -q "end of report" /tmp/report.txt
+          grep -q "returned 0xfae9400f" /tmp/report.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-check
+          path: /tmp/check
+
+  rig:
+    name: Check the loader under emulation
+    needs: [parts, turn]
+    if: needs.parts.outputs.rig != '0'
+    runs-on: ${{ needs.parts.outputs.rig_on }}
+    timeout-minutes: 55
+    concurrency:
+      group: arm64-boot-rig-${{ needs.parts.outputs.rig_on }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      # MacPorts takes three to four minutes to install QEMU; Homebrew has it ready for Apple silicon.
+      - id: qemu
+        if: contains(needs.parts.outputs.rig_on, 'intel')
+        uses: actions/cache/restore@v4
+        with:
+          path: qemu-cache
+          key: qemu-rig-${{ needs.parts.outputs.rig_on }}-1
+      - if: contains(needs.parts.outputs.rig_on, 'intel')
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f qemu-cache/opt.tar ]; then
+            sudo tar -C / -xf qemu-cache/opt.tar && echo /opt/local/bin >> "$GITHUB_PATH"
+          else
+            scripts/probe/install-qemu.sh
+            mkdir -p qemu-cache && sudo tar -C / -cf qemu-cache/opt.tar opt/local/bin opt/local/lib opt/local/share/qemu opt/local/libexec opt/local/etc && sudo chown -R "$USER" qemu-cache
+          fi
+          /opt/local/bin/qemu-system-aarch64 --version | head -1; /opt/local/bin/qemu-system-x86_64 --version | head -1
+      - if: contains(needs.parts.outputs.rig_on, 'intel') && steps.qemu.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: qemu-cache
+          key: qemu-rig-${{ needs.parts.outputs.rig_on }}-1
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: arm64-boot-test/rig/session.sh

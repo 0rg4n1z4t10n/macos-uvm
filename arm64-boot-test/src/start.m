@@ -1,0 +1,260 @@
+#import "base.h"
+#import "image.h"
+#import "start.h"
+#include "../gfx/gfx.h"
+#include "ask.h"
+#include "devices.h"
+#include "hv.h"
+#include "../window/host.h"
+#import <AppKit/AppKit.h>
+#include <pthread.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <spawn.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+#define KERNEL_NEEDS "-restore -noprogress -nobsdmgroot"
+
+static int events = -1;
+static char vsock[PATH_MAX];
+
+static int usage(void) {
+    fprintf(stderr,
+            "usage: uvm-start IMAGE VMDIR       start the VM and stay until it ends, or in the background without EVENTS_FD and FOREGROUND\n"
+            "       uvm-start --stop VMDIR      power it off\n"
+            "       uvm-start --make-base DIR   DIR/base.img and what belongs to it, from Apple's restore image\n"
+            "IMAGE is base.img of such a folder. VMDIR keeps system-id, serial.log, vmm.err, uvm-vmm.pid and vsock/.\n"
+            "Settings: CPUS (4), MEM (4G), DISKS (PATH[:ro],... with PATH.trust, the programs of that disk that the kernel shall trust), NET=1, BOOT_ARGS (serial=0), MORE_BOOT_ARGS, SERIAL (serial.log),\n"
+            "          WINDOWS (the program in the guest that tells about its windows; each one is shown as a window of this Mac),\n"
+            "          PICTURE (with WINDOWS: a file for the fullest picture of the guest's screen),\n"
+            "          ROOT (disk, or memory to map IMAGE as a RAM disk), EVENTS_FD (one line of JSON when it starts and when it ends)\n"
+            "          SECONDS (0: no limit; else the VM is powered off by force after so many)\n"
+            "Changes for speed, each can be taken back; UVM_VMM_SECURE=1 takes back all of them:\n"
+            "          KEYS=process (shared: one set of pointer-authentication keys for all programs), SIP=on (off), ROOT=memory (disk: the kernel's\n"
+            "          check of the root disk is skipped), NONCE_WAIT=on (off),\n"
+            "          STORAGE_WAIT=on (off: the key store opens after 2.5 s without a storage that this machine doesn't have. Apps in a sandbox and macOS's list of apps wait for it)\n"
+            "Signals: TERM asks the guest to shut down, QUIT powers it off. Status: 0 powered off, 2 bad settings, 10 restarted, 11 the kernel\n"
+            "panicked, 12 the VMM failed, 13 it couldn't start, 14 powered off by force\n");
+    return VM_BAD_ARGUMENTS;
+}
+
+static const char *setting(const char *name, const char *other) {
+    const char *v = getenv(name);
+    return v && *v ? v : other;
+}
+
+static double wall_clock(void) { return NSDate.date.timeIntervalSince1970; }
+
+static void tell(const char *text) {
+    if (events >= 0) (void)!write(events, text, strlen(text));
+}
+
+/* "4G", "4096M" or a number of bytes, in MB. */
+static uint64_t memory_mb(const char *s) {
+    char *end;
+    uint64_t v = strtoull(s, &end, 0);
+    return *end == 'G' || *end == 'g' ? v << 10 : *end == 'M' || *end == 'm' ? v : v >> 20;
+}
+
+static int take_disks(const char *list) {
+    char *all = strdup(list), *next = all;
+    for (char *one; (one = strsep(&next, ", "));) {
+        if (!*one) continue;
+        size_t n = strlen(one);
+        bool ro = n > 3 && !strcmp(one + n - 3, ":ro");
+        if (ro) one[n - 3] = 0;
+        char real[PATH_MAX];
+        if (!realpath(one, real) || device_disk(one, ro)) return fprintf(stderr, "uvm-start: no disk %s\n", one), -1;
+        also_trust(@(real));
+    }
+    free(all);
+    return 0;
+}
+
+/* The VM's own number, 32 hex digits as on Intel. The guest's platform UUID and network address come from it. */
+static uint64_t system_id(void) {
+    char text[64] = "";
+    int fd = open("system-id", O_RDONLY);
+    if (fd < 0 || read(fd, text, sizeof text - 1) < 32) {
+        for (int i = 0; i < 4; i++) snprintf(text + 8 * i, 9, "%08x", arc4random());
+        close(fd);
+        fd = open("system-id", O_WRONLY | O_CREAT | O_TRUNC, 0600);
+        (void)!write(fd, text, 32);
+    }
+    close(fd);
+    text[16] = 0;
+    return strtoull(text, NULL, 16) | 1;
+}
+
+static int stop_vm(const char *dir) {
+    char text[32] = "";
+    int fd = chdir(dir) ? -1 : open("uvm-vmm.pid", O_RDONLY);
+    pid_t pid = fd >= 0 && read(fd, text, sizeof text - 1) > 0 ? atoi(text) : 0;
+    if (pid <= 1) return fprintf(stderr, "uvm-start: no VM in %s\n", dir), 1;
+    kill(pid, SIGQUIT);
+    for (int i = 0; i < 1000 && !kill(pid, 0); i++) usleep(10000);
+    return kill(pid, 0) ? 0 : 1;
+}
+
+static int make_base(const char *dir) {
+    char real[PATH_MAX];
+    mkdir(dir, 0755);
+    if (!realpath(dir, real)) return fprintf(stderr, "uvm-start: no folder %s\n", dir), 1;
+    use_folder(@(real));
+    return fetch_all(nil) || base_prepare(beside(@"")) || prepare_kernel();
+}
+
+static int go_to_background(char **argv) {
+    int out[2];
+    if (pipe(out)) return VM_NOT_RUN;
+    posix_spawn_file_actions_t fa;
+    posix_spawn_file_actions_init(&fa);
+    posix_spawn_file_actions_addopen(&fa, 0, "/dev/null", O_RDONLY, 0);
+    posix_spawn_file_actions_adddup2(&fa, out[1], 1);
+    posix_spawn_file_actions_adddup2(&fa, out[1], 2);
+    posix_spawn_file_actions_adddup2(&fa, out[1], 3);
+    posix_spawnattr_t at;
+    posix_spawnattr_init(&at);
+    posix_spawnattr_setflags(&at, POSIX_SPAWN_SETSID | POSIX_SPAWN_CLOEXEC_DEFAULT);
+    setenv("EVENTS_FD", "3", 1);
+    extern char **environ;
+    pid_t pid;
+    if (posix_spawn(&pid, beside(@"uvm-start").fileSystemRepresentation, &fa, &at, argv, environ)) return VM_NOT_RUN;
+    close(out[1]);
+    char text[1024];
+    ssize_t n = read(out[0], text, sizeof text - 1);
+    text[n > 0 ? n : 0] = 0;
+    if (strstr(text, "\"started\"")) return printf("uvm-vmm %d: serial in %s/serial.log\n", (int)pid, argv[2]), 0;
+    int status;
+    fprintf(stderr, "%s", text);
+    waitpid(pid, &status, 0);
+    return WIFEXITED(status) ? WEXITSTATUS(status) : VM_FAILED;
+}
+
+typedef struct { machine m; uint8_t *ram; boot_layout l; vm_options o; FILE *serial; const char *dir; int told; } running;
+static running *now_running;
+static void leave_recovery(int how) { if (now_running && !not_recovery(now_running->ram, &now_running->l)) (void)!write(2, "the kind of system isn't known\n", 31); }
+
+static void on_signals(void) {
+    static dispatch_source_t kept[2];
+    static const int all[2] = {SIGTERM, SIGQUIT};
+    signal(SIGINT, SIG_IGN);
+    signal(SIGHUP, SIG_IGN);
+    signal(SIGUSR2, leave_recovery);
+    signal(SIGUSR1, SIG_IGN);
+    if (setting("WINDOWS", NULL)) {
+        static dispatch_source_t shown;
+        shown = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGUSR1, 0, dispatch_get_global_queue(0, 0));
+        dispatch_source_set_event_handler(shown, ^{ windows_shown(^{ close(open("shown.done", O_WRONLY | O_CREAT, 0600)); }); });
+        dispatch_resume(shown);
+    }
+    for (int i = 0; i < 2; i++) {
+        signal(all[i], SIG_IGN);
+        kept[i] = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, (uintptr_t)all[i], 0, dispatch_get_global_queue(0, 0));
+        dispatch_source_set_event_handler(kept[i], i ? ^{ vm_stop(VM_FORCED_OFF, "powered off by force"); }
+                                                     : ^{ char out[64]; ask_run(vsock, 3, 7070, "{\"op\":\"shutdown\"}", out, sizeof out, 2000);
+                                                          sleep(10); vm_stop(VM_FORCED_OFF, "the guest didn't power off within 10 s"); });
+        dispatch_resume(kept[i]);
+    }
+}
+
+
+static int until_end(running *r) {
+    char text[256];
+    now_running = r;
+    int how = vm_boot(&r->m, r->ram, &r->l, &r->o);
+    fclose(r->serial);
+    fflush(stdout);
+    unlink("uvm-vmm.pid");
+    if (how == VM_NOT_RUN) dprintf(r->told, "uvm-start: the devices can't be made, see %s/vmm.err\n", r->dir);
+    snprintf(text, sizeof text, "{\"event\":\"exited\",\"code\":%d,\"signal\":0,\"time\":%.6f}\n", how, wall_clock());
+    tell(text);
+    return how;
+}
+
+static void *beside_windows(void *r) {
+    int code = until_end(r);
+    windows_end();
+    _exit(code);
+}
+
+int start_vm(int argc, char **argv) {
+    char image[PATH_MAX], dir[PATH_MAX], text[256];
+    if (argc == 2 && !strcmp(argv[1], "--here")) return 0;
+    if (argc == 3 && !strcmp(argv[1], "--stop")) return stop_vm(argv[2]);
+    if (argc == 3 && !strcmp(argv[1], "--make-base")) return make_base(argv[2]);
+    if (argc != 3 || argv[1][0] == '-') return usage();
+    if (!getenv("EVENTS_FD") && !getenv("FOREGROUND")) return go_to_background(argv);
+    events = atoi(setting("EVENTS_FD", "-1"));
+    if (events >= 0) events = fcntl(events, F_DUPFD_CLOEXEC, 10);
+
+    bool secure = !strcmp(setting("UVM_VMM_SECURE", "0"), "1");
+    bool memory_root = !strcmp(setting("ROOT", secure ? "memory" : "disk"), "memory"), own_keys = !strcmp(setting("KEYS", secure ? "process" : "shared"), "process");
+    bool sip = !strcmp(setting("SIP", secure ? "on" : "off"), "on"), nonce_wait = !strcmp(setting("NONCE_WAIT", secure ? "on" : "off"), "on");
+    bool storage_wait = !strcmp(setting("STORAGE_WAIT", secure ? "on" : "off"), "on");
+    bool with_net = getenv("NET") && *getenv("NET");
+    const char *windows = setting("WINDOWS", NULL);
+    uint64_t mb = memory_mb(setting("MEM", "4G"));
+    int cpus = atoi(setting("CPUS", "4"));
+    mkdir(argv[2], 0755);
+    if (!realpath(argv[1], image)) return fprintf(stderr, "uvm-start: no image %s\n", argv[1]), VM_BAD_ARGUMENTS;
+    if (!realpath(argv[2], dir)) return fprintf(stderr, "uvm-start: no folder %s\n", argv[2]), VM_BAD_ARGUMENTS;
+    if (cpus < 1 || cpus > 16 || mb < 1024 || mb > 1 << 20) return fprintf(stderr, "uvm-start: CPUS or MEM is out of range\n"), VM_BAD_ARGUMENTS;
+    if (!memory_root) device_disk(image, true);
+    if (take_disks(setting("DISKS", ""))) return VM_BAD_ARGUMENTS;
+    use_folder(@(image).stringByDeletingLastPathComponent);
+    use_base(@(image));
+    if (chdir(dir)) return VM_BAD_ARGUMENTS;
+    FILE *serial = fopen(setting("SERIAL", "serial.log"), "w");
+    if (!serial) return fprintf(stderr, "uvm-start: the console's file can't be written\n"), VM_BAD_ARGUMENTS;
+    snprintf(vsock, sizeof vsock, "%s/vsock", dir);
+    mkdir(vsock, 0700);
+
+    uint64_t id = system_id();
+    int notes = open("vmm.err", O_WRONLY | O_CREAT | O_TRUNC, 0644), told = dup(2);
+    dup2(notes, 1);
+    if (with_net && device_network(vsock, id)) return fprintf(stderr, "uvm-start: the network can't start\n"), VM_NOT_RUN;
+
+    NSString *args = [NSString stringWithFormat:@"%s%s%s%s%s %s %s %s %s %s", KERNEL_NEEDS, windows ? " +gfx uvm.launchd=1" : "", sip ? " +sip" : "", nonce_wait ? " +sleep" : "", storage_wait ? "" : " +no-storage", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
+                      with_net ? "" : "uvm.net=0", device_count() > !memory_root ? "" : "uvm.disks=0", setting("MORE_BOOT_ARGS", "")];
+    int limit = atoi(setting("SECONDS", "0"));
+    if (limit > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, limit * (int64_t)NSEC_PER_SEC), dispatch_get_global_queue(0, 0), ^{ vm_stop(VM_FORCED_OFF, "its time is up"); });
+    static running r;
+    vm_defaults(&r.m, mb, cpus);
+    r.m.minimal_tree = true;
+    vm_pci(&r.m);
+    make_room(&r.m, args.UTF8String);
+    bool mapped = !access(in_cache(@"kernel-placed.raw").fileSystemRepresentation, R_OK);
+    if (load(&r.m, args.UTF8String, 1 + arc4random_uniform(15), id, true, mapped, &r.ram, &r.l)) return VM_BAD_ARGUMENTS;
+    vm_create(&r.m, r.ram);
+    on_signals();
+
+    int pid_file = open("uvm-vmm.pid", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    dprintf(pid_file, "%d\n", getpid());
+    close(pid_file);
+    dup2(notes, 2);
+    r.o = (vm_options){.quiet = true, .shared_keys = !own_keys, .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = devices_add, .graphics = windows != NULL};
+    r.serial = serial, r.dir = dir, r.told = told;
+    if (windows) {
+        NSSize screen = NSScreen.mainScreen.frame.size;
+        if (screen.width < 800 || screen.height < 600) screen = NSMakeSize(1440, 900);
+        int dots = NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1;
+        r.o.width = (int)screen.width * dots;
+        r.o.height = (int)screen.height * dots;
+        r.o.per_inch = 110 * dots;
+        r.o.frame = windows_frame;
+        windows_resize = gfx_resize;
+        r.o.pointer = windows_pointer;
+        r.o.picture = setting("PICTURE", NULL);
+    }
+    snprintf(text, sizeof text, "{\"event\":\"started\",\"pid\":%d,\"system_id\":\"%016llx\",\"time\":%.6f}\n", getpid(), id, wall_clock());
+    tell(text);
+    if (!windows) return until_end(&r);
+    pthread_t vm;
+    pthread_create(&vm, NULL, beside_windows, &r);
+    windows_run(vsock, windows);
+    return VM_FAILED;
+}

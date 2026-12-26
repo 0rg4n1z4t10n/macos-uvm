@@ -1,0 +1,8 @@
+--- !tapi-tbd
+tbd-version: 4
+targets: [ arm64-macos ]
+install-name: '/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation'
+exports:
+  - targets: [ arm64-macos ]
+    symbols: [ '_OBJC_EHTYPE_$_NSException', '_CFAbsoluteTimeGetCurrent', '_CFGetTypeID', '_CFEqual', '_CFRelease', '_CFRetain', '_OBJC_CLASS_$_NSArray', '_OBJC_CLASS_$_NSConstantArray', '_OBJC_CLASS_$_NSConstantDictionary', '_OBJC_CLASS_$_NSData', '_OBJC_CLASS_$_NSDate', '_OBJC_CLASS_$_NSDictionary', '_OBJC_CLASS_$_NSException', '_OBJC_CLASS_$_NSMutableArray', '_OBJC_CLASS_$_NSMutableData', '_OBJC_CLASS_$_NSMutableDictionary', '_OBJC_CLASS_$_NSMutableSet', '_OBJC_CLASS_$_NSURL', '___CFConstantStringClassReference', '___NSArray0__', '___NSArray0__struct', '___NSDictionary0__', '___NSDictionary0__struct', '___kCFBooleanTrue', '_kCFBooleanFalse', '_kCFBooleanTrue' ]
+...
