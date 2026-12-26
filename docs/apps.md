@@ -121,28 +121,7 @@ source offered beside it, and a closed app never goes into a public layer. Our r
 
 A layer that is published has to carry the licence texts of what's in it. Looked up in the layers' files on 25 December: `node`, `python`, `go`, `java`, `cc`, `ruby`, `homebrew` and the gems have theirs; `rust`, `git`, `cmake`, `macports`, `playwright` and uv in `python` don't, because the download lacks them or the recipe removes the documentation. Their recipes have to add them first.
 
-## What helped
-
-Open source and research behind these layers, for the project's list of credits. "Used" means that the program is in a layer or did part of the work, "read" that we learned from it and wrote our own.
-
-| Name | Licence | What for |
-|---|---|---|
-| [Zig](https://ziglang.org) and [LLVM](https://llvm.org) | MIT; Apache 2.0 with exception | used: the `cc` layer, and all that we compile for macOS on Linux |
-| [python-build-standalone](https://github.com/astral-sh/python-build-standalone), [uv](https://github.com/astral-sh/uv) | MPL 2.0; MIT or Apache 2.0 | used: `python` |
-| [dugite-native](https://github.com/desktop/dugite-native) | MIT (the build scripts), GPL 2 (Git) | used: Git as one folder that runs anywhere |
-| [rv-ruby](https://github.com/spinel-coop/rv-ruby) | not looked up yet | used: Ruby as one folder |
-| [Homebrew](https://github.com/Homebrew/brew) | BSD 2-clause | used and read: how it treats root, Git and the sandbox; `homebrew/install.sh` changes one path in it |
-| [libffi](https://github.com/libffi/libffi) | MIT | used: built from source for Ruby and Homebrew |
-| [libuv](https://github.com/libuv/libuv) | MIT | read: what setting a process's title does on macOS |
-| [Go](https://go.dev) | BSD 3-clause | read: `crypto/x509`, when `SSL_CERT_FILE` counts |
-| [OpenJDK](https://openjdk.org) | GPL 2 with the Classpath exception | read, not copied: how Java calls the framework that our stand-in replaces |
-| [Ruby's mkmf](https://github.com/ruby/ruby) | Ruby or BSD 2-clause | read and run on Linux, to find why gems didn't compile |
-| GNU [coreutils](https://www.gnu.org/software/coreutils/), [make](https://www.gnu.org/software/make/), [gzip](https://www.gnu.org/software/gzip/), [diffutils](https://www.gnu.org/software/diffutils/), [patch](https://savannah.gnu.org/projects/patch/); [rsync](https://rsync.samba.org) | GPL 3 or later | used: `basics` |
-| [bzip2](https://sourceware.org/bzip2/), [xz](https://github.com/tukaani-project/xz), [zstd](https://github.com/facebook/zstd), [Info-ZIP](https://infozip.sourceforge.net) | see above | used: `basics` |
-| [bash 3.2](https://www.gnu.org/software/bash/) | GPL 2 or later | used on Linux only, to run the scripts as recovery would |
-| hfsprogs and gdisk, from Debian | Apple's open source licence; GPL 2 | used on Linux only, to make empty HFS+ disks |
-
-What was read about VMs inside VMs is listed with links in [nested-vms.md](nested-vms.md).
+The open source and research behind these layers is in [credits.md](credits.md#what-helped-with-the-tools).
 
 ## What the Mac session has to show
 

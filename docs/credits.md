@@ -116,6 +116,32 @@ become the ones who pass the programs on**, and then this holds:
 - **All others** (Node.js, Python, uv, Go, Rust, CMake, Ninja, Ruby, Homebrew, CocoaPods, fastlane, Playwright, Docker's and Podman's clients, Zig, Firefox, Zed) are open source. Keep their licence files in the
   layer, and look at each one's terms once before it goes out: Zed and Firefox have copyleft parts, and Firefox's name is a trademark.
 
+### What helped with the tools
+
+"Used" means that the program is in a layer or did part of the work, "read" that we learned from it and wrote our own.
+
+| Name | Licence | What for |
+|---|---|---|
+| [Zig](https://ziglang.org) and [LLVM](https://llvm.org) | MIT; Apache 2.0 with exception | used: the `cc` layer, and all that we compile for macOS on Linux |
+| [python-build-standalone](https://github.com/astral-sh/python-build-standalone), [uv](https://github.com/astral-sh/uv) | MPL 2.0; MIT or Apache 2.0 | used: `python` |
+| [dugite-native](https://github.com/desktop/dugite-native) | MIT (the build scripts), GPL 2 (Git) | used: Git as one folder that runs anywhere |
+| [rv-ruby](https://github.com/spinel-coop/rv-ruby) | BSD 2-clause | used: Ruby as one folder |
+| [Homebrew](https://github.com/Homebrew/brew) | BSD 2-clause | used and read: how it treats root, Git and the sandbox; `homebrew/install.sh` changes one path in it |
+| [libffi](https://github.com/libffi/libffi) | MIT | used: built from source for Ruby and Homebrew |
+| [libuv](https://github.com/libuv/libuv) | MIT | read: what setting a process's title does on macOS |
+| [Go](https://go.dev) | BSD 3-clause | read: `crypto/x509`, when `SSL_CERT_FILE` counts |
+| [OpenJDK](https://openjdk.org) | GPL 2 with the Classpath exception | read, not copied: how Java calls the framework that our stand-in replaces |
+| [Ruby's mkmf](https://github.com/ruby/ruby) | Ruby or BSD 2-clause | read and run on Linux, to find why gems didn't compile |
+| GNU [coreutils](https://www.gnu.org/software/coreutils/), [make](https://www.gnu.org/software/make/), [gzip](https://www.gnu.org/software/gzip/), [diffutils](https://www.gnu.org/software/diffutils/), [patch](https://savannah.gnu.org/projects/patch/); [rsync](https://rsync.samba.org) | GPL 3 or later | used: `basics` |
+| [bzip2](https://sourceware.org/bzip2/), [xz](https://github.com/tukaani-project/xz), [zstd](https://github.com/facebook/zstd), [Info-ZIP](https://infozip.sourceforge.net) | see above | used: `basics` |
+| [bash 3.2](https://www.gnu.org/software/bash/) | GPL 2 or later | used on Linux only, to run the scripts as recovery would |
+| hfsprogs and gdisk, from Debian | Apple's open source licence; GPL 2 | used on Linux only, to make empty HFS+ disks |
+| [Chromium](https://www.chromium.org) | BSD 3-clause and others | used in `playwright`; its machine code read on Linux, to find that it ends itself when the kernel has no version number |
+| [XNU](https://github.com/apple-oss-distributions/xnu) | Apple's open source licence 2.0 | read: who may set the version number, and what a security session is |
+| [MacPorts](https://github.com/macports/macports-base) | BSD 3-clause | used and read: when it takes a ready-made package |
+
+What was read about VMs inside VMs is listed with links in [nested-vms.md](nested-vms.md).
+
 ## Keeping this list
 
 Which files of ours hold code of others, and under which licence: [licences.md](licences.md).
