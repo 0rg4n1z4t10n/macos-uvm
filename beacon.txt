@@ -1,0 +1,400 @@
+ 8368     1  21.7   0:06.51 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1  22.6   0:06.59 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12788     1  24.1   0:01.20 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12789     1  24.2   0:01.13 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  22.3   0:01.19 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  21.8   0:01.02 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+-- 21:33:12
+  111     1  21.1   0:32.36 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  133     1  43.7   0:08.59 /usr/libexec/dasd
+  164     1   4.4   0:06.03 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1  73.8   1:00.13 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 4195  4192   0.2   0:00.67 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.0   0:00.69 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.0   0:02.08 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1  16.8   0:09.94 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 6741     1  19.6   0:09.29 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1  19.4   0:07.60 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8365     1  16.5   0:06.70 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8368     1  15.4   0:06.68 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1  19.2   0:06.78 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12788     1  13.8   0:01.35 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12789     1  19.3   0:01.32 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  20.6   0:01.37 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  20.2   0:01.20 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13094  4263   2.1   0:00.02 git push -qf origin 5af441e4335e8e0d92e8f6865a7e7b205d646e20:refs/heads/vmm-logs/52010843493-beacon
+13095 13094   0.6   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13096 13095   2.8   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13097     1   9.4   0:00.05 /usr/libexec/backgroundassets.user
+13098 13096   7.4   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+13100  4195   5.6   0:00.02 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 -C /Users/runner/work/macos-uvm/macos-uvm fetch -q --depth 1 origin claude/host-base-i8co8m
+13101 13100   0.0   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13107 13101   0.0   0:00.00 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+-- 21:33:13
+  111     1  17.6   0:32.53 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1  51.8   1:00.50 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 4195  4192   0.7   0:00.68 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.1   0:00.69 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.1   0:02.08 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1  14.5   0:10.06 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1  12.7   0:07.72 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8365     1   9.6   0:06.82 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8368     1   7.2   0:06.78 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1   8.3   0:06.87 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12789     1  11.7   0:01.42 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  10.7   0:01.49 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  10.1   0:01.32 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+-- 21:33:14
+  111     1  18.1   0:32.65 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1  65.2   1:00.80 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 4195  4192   0.3   0:00.69 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.0   0:00.69 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.9   0:02.09 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1   4.6   0:10.11 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1   5.1   0:07.77 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1   5.8   0:06.93 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12712     1   4.6   0:00.33 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12762     1   5.5   0:00.27 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12763     1   4.2   0:00.22 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1   5.0   0:01.53 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1   4.6   0:01.36 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13156  4195   0.1   0:00.00 /bin/bash vmm/ci/live.sh
+13166  4263   1.5   0:00.02 git push -qf origin e0653f5646f7d2b4506bdefed3dc7a562bf3d756:refs/heads/vmm-logs/52010843493-beacon
+13168     1   9.3   0:00.12 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13169     1   8.8   0:00.11 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13171 13166   0.4   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13174 13171   2.3   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13176 13156   1.2   0:00.02 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 push -qf https://(token) HEAD:refs/heads/vmm-logs/52010843493-hostbase
+13177 13176   0.8   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https https://(token) https://(token)
+13178 13177   2.2   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https https://(token) https://(token)
+13181     1  12.8   0:00.10 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13182 13174   5.7   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+13185 13178   6.0   0:00.02 (git)
+13186 13185   5.8   0:00.02 (git-credential-o)
+-- 21:33:15
+  111     1  33.3   0:32.83 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  164     1   4.7   0:06.10 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1  35.4   1:01.05 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 4195  4192   0.0   0:00.69 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.1   0:00.69 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.0   0:02.09 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+12712     1  15.0   0:00.43 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12761     1  14.9   0:00.36 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12762     1  16.8   0:00.36 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12763     1  15.0   0:00.31 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13168     1  12.8   0:00.20 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13169     1  16.3   0:00.21 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13197     1  18.9   0:00.15 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13200     1  28.6   0:00.16 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13201     1  28.1   0:00.14 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13202     1  27.2   0:00.14 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+-- 21:33:16
+  111     1   7.0   0:32.92 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1  71.6   1:01.62 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 4195  4192   0.0   0:00.69 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.0   0:00.69 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.0   0:02.10 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+13222  4263   1.4   0:00.02 git push -qf origin 6392cabf5966392ae3dfdcc2fdfd8a3f8e585aa3:refs/heads/vmm-logs/52010843493-beacon
+13223 13222   0.3   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13224 13223   2.1   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13227 13224   7.4   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+13228     1  14.1   0:00.09 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+-- 21:33:17
+  111     1  41.2   0:33.24 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  164     1   6.8   0:06.17 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1  82.6   1:02.36 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 4195  4192   0.0   0:00.69 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.1   0:00.69 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.1   0:02.11 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1  23.5   0:10.35 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1  23.9   0:07.99 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1  24.1   0:07.15 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  21.0   0:01.73 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  21.3   0:01.59 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13181     1  22.0   0:00.33 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13228     1  22.8   0:00.27 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13230     1  23.5   0:00.30 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13231     1  24.0   0:00.28 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13232     1  29.9   0:00.31 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+-- 21:33:18
+  111     1  39.2   0:33.60 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  164     1   6.0   0:06.24 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1  96.0   1:03.15 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 4195  4192   0.0   0:00.69 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.0   0:00.69 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.1   0:02.11 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1  24.0   0:10.56 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1  21.4   0:08.17 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1  20.6   0:07.33 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  21.7   0:01.91 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  23.0   0:01.79 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13181     1  23.3   0:00.52 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13228     1  23.2   0:00.46 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13230     1  24.0   0:00.49 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13231     1  22.4   0:00.46 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13232     1  23.6   0:00.50 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13260  4263   1.3   0:00.03 git push -qf origin c9f12551da3b395fec9c20feae0799d7408bc5b1:refs/heads/vmm-logs/52010843493-beacon
+13261 13260   0.4   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13262 13261   2.4   0:00.05 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13263 13262   5.1   0:00.03 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+-- 21:33:18
+  111     1  35.5   0:33.90 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  164     1   6.7   0:06.29 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1  97.3   1:03.96 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 4195  4192   0.0   0:00.69 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.1   0:00.69 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.1   0:02.12 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1  20.9   0:10.74 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1  24.7   0:08.37 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1  24.4   0:07.52 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  22.2   0:02.08 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  21.0   0:01.98 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13181     1  24.8   0:00.72 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13228     1  24.3   0:00.65 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13230     1  25.4   0:00.69 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13231     1  23.8   0:00.66 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13232     1  23.7   0:00.69 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+-- 21:33:19
+  111     1  23.9   0:34.17 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1  65.7   1:04.62 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+  972   970  38.1   0:45.78 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd190107592
+ 4195  4192   0.1   0:00.69 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.0   0:00.70 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.0   0:02.12 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1  16.8   0:10.89 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1  16.9   0:08.52 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1  14.8   0:07.68 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  17.7   0:02.25 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  13.8   0:02.12 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13181     1  17.9   0:00.86 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13228     1  19.9   0:00.82 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13230     1  17.3   0:00.83 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13231     1  16.7   0:00.81 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13232     1  19.6   0:00.85 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13290  4263   0.8   0:00.03 git push -qf origin 0b304a35d35a00cf5983274eb0095787a0562117:refs/heads/vmm-logs/52010843493-beacon
+13293 13290   0.2   0:00.02 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13294 13293   1.5   0:00.05 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13303 13294   3.4   0:00.03 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+13312  4195   3.2   0:00.03 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 -C /Users/runner/work/macos-uvm/macos-uvm fetch -q --depth 1 origin claude/host-base-i8co8m
+13316 13312   2.4   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13319 13316   6.7   0:00.04 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+-- 21:33:20
+  111     1  22.1   0:34.36 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  164     1   5.3   0:06.38 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1  55.1   1:05.06 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+  972   970  41.4   0:46.20 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd190107592
+ 4195  4192   0.3   0:00.70 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.8   0:00.70 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.3   0:02.13 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1  13.9   0:11.03 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1  13.4   0:08.66 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1  14.3   0:07.82 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  13.1   0:02.39 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  12.3   0:02.26 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13181     1  14.0   0:00.99 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13228     1  14.2   0:00.96 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13230     1  14.9   0:00.96 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13231     1  15.8   0:00.95 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13232     1  16.0   0:01.00 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13402  4195   0.2   0:00.01 /bin/bash vmm/ci/live.sh
+13422 13402   2.1   0:00.03 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 push -qf https://(token) HEAD:refs/heads/vmm-logs/52010843493-hostbase
+13428 13422   1.1   0:00.02 /usr/local/opt/git/libexec/git-core/git remote-https https://(token) https://(token)
+13430 13428   3.7   0:00.04 /usr/local/opt/git/libexec/git-core/git-remote-https https://(token) https://(token)
+13473  4263   0.0   0:00.02 git push -qf origin b8bb4e3e4a4ff5b2ec806b4b959aa0cb839882fa:refs/heads/vmm-logs/52010843493-beacon
+-- 21:33:21
+  111     1  27.8   0:34.61 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1 141.6   1:06.22 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 4195  4192   0.0   0:00.70 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.0   0:00.70 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.1   0:02.14 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1  19.0   0:11.17 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1  19.6   0:08.82 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1  16.5   0:07.96 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  17.3   0:02.53 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  19.1   0:02.40 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13181     1  16.1   0:01.14 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13228     1  17.5   0:01.10 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13230     1  20.6   0:01.13 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13231     1  18.2   0:01.09 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13232     1  17.8   0:01.15 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13473  4263   0.6   0:00.03 git push -qf origin b8bb4e3e4a4ff5b2ec806b4b959aa0cb839882fa:refs/heads/vmm-logs/52010843493-beacon
+13482 13473   0.1   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13484 13482   1.2   0:00.05 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13509 13484   2.2   0:00.03 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+-- 21:33:22
+  111     1  31.5   0:34.91 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  164     1   5.5   0:06.47 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1 118.8   1:07.29 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 4195  4192   0.0   0:00.70 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.4   0:00.70 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.1   0:02.14 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1  19.6   0:11.34 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1  18.8   0:09.01 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1  19.8   0:08.14 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  19.4   0:02.71 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  20.8   0:02.58 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13181     1  17.0   0:01.31 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13228     1  17.1   0:01.28 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13230     1  15.4   0:01.29 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13231     1  19.4   0:01.28 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13232     1  20.7   0:01.33 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13534  4263   5.1   0:00.02 git push -qf origin 498ec4dc6213fa5a331703b023ed66735e2c2f5d:refs/heads/vmm-logs/52010843493-beacon
+13535 13534   4.5   0:00.02 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13536 13535   9.8   0:00.04 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+-- 21:33:23
+  111     1  35.4   0:35.21 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  164     1   5.6   0:06.52 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1 108.4   1:08.15 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 4195  4192   0.0   0:00.70 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.0   0:00.70 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.1   0:02.15 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1  20.9   0:11.51 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1  21.7   0:09.19 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1  22.3   0:08.31 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  22.8   0:02.90 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  22.9   0:02.76 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13181     1  21.8   0:01.50 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13228     1  24.2   0:01.46 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13230     1  22.5   0:01.48 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13231     1  25.6   0:01.46 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13232     1  22.0   0:01.51 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+-- 21:33:24
+  111     1  32.2   0:35.56 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  164     1   5.6   0:06.58 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1  97.2   1:09.08 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+  972   970  13.1   0:46.36 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd190107592
+ 4195  4192   0.0   0:00.70 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.2   0:00.71 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.0   0:02.16 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1  23.5   0:11.73 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1  19.6   0:09.40 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1  20.8   0:08.52 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  19.4   0:03.11 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  19.3   0:02.97 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13181     1  20.2   0:01.70 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13228     1  23.0   0:01.68 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13230     1  20.9   0:01.66 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13231     1  19.0   0:01.66 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13232     1  20.4   0:01.69 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13566  4263   3.0   0:00.03 git push -qf origin 9914b961e7abea93d06727ff7d3badaeb64873fc:refs/heads/vmm-logs/52010843493-beacon
+13567 13566   1.7   0:00.02 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13568 13567   5.1   0:00.04 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+-- 21:33:25
+  111     1  38.7   0:35.91 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  164     1   5.8   0:06.63 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1  98.0   1:10.00 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+  972   970   4.7   0:46.38 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd190107592
+ 4195  4192   0.0   0:00.70 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.2   0:00.71 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.2   0:02.16 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1  25.6   0:11.95 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1  22.3   0:09.59 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1  22.2   0:08.73 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  20.9   0:03.31 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  23.3   0:03.18 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13181     1  24.1   0:01.91 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13228     1  22.7   0:01.89 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13230     1  21.8   0:01.88 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13231     1  23.6   0:01.88 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13232     1  23.0   0:01.91 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+-- 21:33:26
+  111     1  27.5   0:36.21 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1  70.6   1:10.73 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 4195  4192   0.0   0:00.70 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.1   0:00.71 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.0   0:02.17 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1  20.8   0:12.14 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1  22.5   0:09.79 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1  21.4   0:08.94 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  23.7   0:03.51 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  20.5   0:03.38 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13181     1  20.3   0:02.10 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13228     1  21.7   0:02.09 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13230     1  20.3   0:02.07 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13231     1  21.4   0:02.07 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13232     1  20.4   0:02.10 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13602  4263   3.1   0:00.03 git push -qf origin 74b37c60170a3c611c53b284d6514430abb067c1:refs/heads/vmm-logs/52010843493-beacon
+13604 13602   1.1   0:00.02 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13605 13604   4.9   0:00.05 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13608 13605  10.2   0:00.03 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+-- 21:33:27
+  111     1  32.2   0:36.55 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  127     1   4.1   0:00.91 /usr/sbin/securityd -i
+  164     1   5.5   0:06.74 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1  90.7   1:11.63 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 4195  4192   0.1   0:00.71 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.0   0:00.71 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.9   0:02.18 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1  19.0   0:12.34 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1  18.0   0:09.97 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1  16.4   0:09.12 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  19.1   0:03.70 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  16.9   0:03.57 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13181     1  17.8   0:02.30 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13228     1  20.1   0:02.29 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13230     1  16.6   0:02.26 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13231     1  20.0   0:02.27 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13232     1  16.6   0:02.29 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13637  4195   0.1   0:00.01 /bin/bash vmm/ci/live.sh
+13644 13637   1.8   0:00.04 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 push -qf https://(token) HEAD:refs/heads/vmm-logs/52010843493-hostbase
+13645 13644   0.7   0:00.02 /usr/local/opt/git/libexec/git-core/git remote-https https://(token) https://(token)
+13646 13645   3.3   0:00.05 /usr/local/opt/git/libexec/git-core/git-remote-https https://(token) https://(token)
+13650 13646   9.8   0:00.03 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://(token) --stdin
+13651 13650   4.8   0:00.02 (git)
+-- 21:33:28
+  111     1  43.3   0:36.87 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  164     1   7.1   0:06.79 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  184     1   0.0   0:00.03 /usr/libexec/fskit_helper
+  339     1  96.7   1:12.43 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 4195  4192   0.5   0:00.71 /bin/bash vmm/ci/live.sh
+ 4261  4195   0.0   0:00.03 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4263  4261   0.0   0:00.71 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 4266  4263   0.3   0:02.18 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-56.sh
+ 6329     1  24.0   0:12.53 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 7644     1  18.2   0:10.13 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+ 8372     1  20.0   0:09.30 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12790     1  23.9   0:03.90 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+12806     1  20.1   0:03.75 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13181     1  19.5   0:02.47 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13228     1  21.7   0:02.48 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13230     1  20.4   0:02.45 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13231     1  22.8   0:02.46 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13232     1  20.2   0:02.47 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13668  4263   0.9   0:00.03 git push -qf origin 8ce8bd99e78678515c34da5f974521eed382a327:refs/heads/vmm-logs/52010843493-beacon
+13671 13668   0.3   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13672 13671   1.4   0:00.04 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+13673 13672   3.2   0:00.03 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
