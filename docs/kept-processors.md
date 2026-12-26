@@ -77,6 +77,9 @@ The test kernel leaves out `smp-init-again` (a processor that is started a secon
 - **The VMM without a keeper**, with these sources (run 52017119141): our test kernel, our own XNU, the firmware, 60 stops during writes and the unit tests are good. Two steps failed once each:
   vsock connections timed out under full load, and the Linux guest's `net-tcp` was refused by the test's own server after four good runs. The load step has failed on other branches before. Before a merge both should be repeated.
 - Everything on a Mac: the reset of a real processor, vmnet, file events, signing.
+- **Unloading the library on a Mac.** macOS may keep a library loaded that uses Dispatch, thread variables or Objective-C (the VMM stream's warning). Each guest would then leave a copy in the keeper, with its global variables. On Linux the copy goes.
+  If macOS keeps it, the library has to clear its variables at the end, and a keeper has to end after a number of guests.
+
 
 A test for Apple's calls (`vmm/hv/tests/test_kept.c`) runs the Mac's part against a made-up Hypervisor.framework: after marks in every field and register the next guest starts with exactly what the first one had, and with a field that can't be put back none starts.
 
@@ -87,6 +90,15 @@ A test for Apple's calls (`vmm/hv/tests/test_kept.c`) runs the Mac's part agains
 - For users: a job on GitHub's Intel Macs could start any number of containers. Today it's 12 to be safe.
 - For us: sessions wouldn't have to end after 12 starts.
 - It does nothing for Apple silicon, where uvm uses Apple's Virtualization framework.
+
+## Another way, proposed by the VMM stream
+
+No library: one VMM process keeps the VM, its processor threads and its device threads, resets the devices as a guest's own restart does, clears the memory and loads the next kernel.
+
+- **For it:** much less new code, no question about unloading, each device stops through a function of its own.
+- **Against it:** it only takes a guest with the same disks, cards and shares. Everything the VMM remembers has to be set back by hand, and what is forgotten reaches the next guest. The library starts with all of it new.
+
+Decide before this goes on. The first Mac session can tell whether the library is needed: `hvkeep` made one VM and four processors and wore nothing out, but it didn't separate the cost of the VM from that of the processors.
 
 ## Next
 

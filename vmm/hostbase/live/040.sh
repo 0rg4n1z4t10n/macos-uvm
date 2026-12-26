@@ -4,7 +4,7 @@
 unset NET; rm -rf uvm-src uvm-home; mkdir -p uvm-home/cache; git init -q uvm-src; cd uvm-src
 git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$(cat "$H/uvm/onto")" && git checkout -q FETCH_HEAD && git apply "$H/uvm/services-from-host.patch" || exit 1
 W=$PWD B=$W/vmm/ci H=$W/vmm/hostbase; build || exit 1; cc -O2 -Wall -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c"
-echo "MAC $(system_profiler SPHardwareDataType | awk '/Hardware UUID/ {print $3}' | shasum | cut -c1-12) $(sw_vers -buildVersion) $(diskutil info / | awk '/Sealed/ {print "sealed: " $2}') $(stat -f 'made %SB' /System/Volumes/Data) $(uname -v | cut -c1-60)"
+echo "MAC booted $(sysctl -n kern.boottime | sed 's/.*} //'), $(sw_vers -buildVersion) $(diskutil info / | awk '/Sealed/ {print "sealed: " $2}') $(stat -f 'made %SB' /System/Volumes/Data) $(uname -v | cut -c1-60)"
 for f in full small; do CACHE=$OUT/uvm-home/cache/host "$H/hostbase.sh" recipe $f 2> /dev/null | sed "s/^/RECIPE /"; done
 ( time swift build --product uvm ) 2>&1 | grep "error\|Build\|real" | tail -20; uvm=$PWD/.build/debug/uvm; [ -x "$uvm" ] || exit 1; cd ..
 uvm() { perl -e 'alarm 150; exec @ARGV' "$uvm" "$@"; }

@@ -65,7 +65,8 @@ Anka or the machine below it, and we can see neither. The test below shows that 
 2. **What matters most goes first.** Nothing after the 10th start that can't be lost.
 3. **Then a new Mac.** Ending a session in time costs its successor about 4 minutes of setting up. A lost Mac costs that and some 5 minutes until it's noticed, with the work since the last log.
 4. **Several commands in one VM** rather than a VM for each, where a test allows it.
-5. A job that needs more than 12 starts is split over two Macs. A release check has 11 to 14 today. The test of the two runner images probably has more than 20 (counted from its script).
+5. A job that needs more than 12 starts is split over two Macs. The Linux runners stream counted 12 in a quick release check and 15 in a full one, and up to 27 where a trial of the package follows on the same macOS 26 Mac (`docs/journey`). The test of the two runner images probably has more than 20 (counted from its script).
+   Sessions count their starts now and take a new Mac after 12 by themselves (`vmm/hosts/starts.py`, `vmm/ci/starts.sh`; tried on Linux only).
 6. Fewer processors for each VM (`CPUS=2`) may stretch this. Not tried.
 
 Had all 152 Macs stopped at 12, 22 to 28 would have been lost, not 120.
