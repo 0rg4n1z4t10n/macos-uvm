@@ -3,6 +3,8 @@
  * and a line "icon NAME DATA" when another program comes to the front: its name and its .icns file in base64. "icon - -" once none is left.
  * "pointer WIDTH HEIGHT X Y DATA" after each change of the pointer's look: its size and hot spot in points and a PNG of twice that size in base64. The Mac's own pointer
  * takes that look, and the guest's isn't drawn.
+ * "bar HEIGHT" once: how much of the screen's top programs keep free for a menu bar.
+ * "full WINDOW" when somebody presses the green button. Recovery has no Spaces to put such a window into, so the program doesn't hear of it and the Mac shows the window in one of its own.
  * "round WINDOW RADIUS" after the list: the size of the round corners of a menu.
  * And "away WINDOW" just before a window goes into the Dock, "back WINDOW" if it didn't after all.
  * It stands in for the Dock (dock.h), which recovery doesn't have.
@@ -14,6 +16,7 @@
  *   raise WINDOW             that window in front of the program's others, also out of the Dock
  *   dockdo COMMAND TAG       that entry of the program's own Dock menu
  *   dock X Y WIDTH HEIGHT SIDE   where the Mac's Dock is, so that zoomed windows stop there; SIDE is 2 for the bottom, 3 left, 4 right
+ *   fill WINDOW WIDTH HEIGHT   that window takes this much of the screen, from below the menu bar, or its old place again with 0 0
  *   leave                    the Mac shows another program now: an open menu closes
  *   reopen     quit     (what the Dock sends to a program: open a window if there is none, and end)
  *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY PHASE MOMENTUM (as in NSEvent)     key CODE DOWN FLAGS (DOWN is 2 for a repeat)     (types, codes and flags as in CGEventTypes.h)
@@ -409,6 +412,72 @@ static void bring_back(CGWindowID window) {
     tell_menus(1);
 }
 
+static bool near_buttons(CGPoint p);
+static id button_at(CGPoint p) {
+    AXUIElementRef e = NULL;
+    id a = application();
+    return AXUIElementCopyElementAtPosition((__bridge AXUIElementRef)a, (float)p.x, (float)p.y, &e) || !e ? nil : CFBridgingRelease(e);
+}
+
+static id window_with(CGWindowID number) {
+    for (id w in ax(application(), @"AXWindows")) if (number_of(w) == number) return w;
+    return nil;
+}
+
+static void set_place(id window, CGRect r) {
+    AXUIElementRef w = (__bridge AXUIElementRef)window;
+    AXValueRef at = AXValueCreate(kAXValueTypeCGPoint, &r.origin), size = AXValueCreate(kAXValueTypeCGSize, &r.size);
+    AXError bad = AXUIElementSetAttributeValue(w, (__bridge CFStringRef)@"AXPosition", at), worse = AXUIElementSetAttributeValue(w, (__bridge CFStringRef)@"AXSize", size);
+    AXUIElementSetAttributeValue(w, (__bridge CFStringRef)@"AXPosition", at); /* a large window can't go everywhere before it's small */
+    if (bad || worse) fprintf(stderr, "the window didn't take its size: %d %d\n", bad, worse);
+    CFRelease(at);
+    CFRelease(size);
+}
+
+static double bar_height(void) {
+    NSScreen *s = NSScreen.screens.firstObject;
+    return s ? NSMaxY(s.frame) - NSMaxY(s.visibleFrame) : 0;
+}
+
+static void fill(CGWindowID number, CGSize size) {
+    static NSMutableDictionary<NSNumber *, NSData *> *before;
+    if (!before) before = [NSMutableDictionary dictionary];
+    id w = window_with(number);
+    NSData *old = before[@(number)];
+    if (!w) return;
+    if (size.width > 0) {
+        CGRect r = CGRectMake(0, 0, 0, 0);
+        id at = ax(w, @"AXPosition"), now = ax(w, @"AXSize");
+        if (at) AXValueGetValue((__bridge AXValueRef)at, kAXValueTypeCGPoint, &r.origin);
+        if (now) AXValueGetValue((__bridge AXValueRef)now, kAXValueTypeCGSize, &r.size);
+        if (!old && r.size.width > 0) before[@(number)] = [NSData dataWithBytes:&r length:sizeof r];
+        set_place(w, CGRectMake(0, bar_height(), size.width, size.height));
+    } else if (old) {
+        CGRect r;
+        memcpy(&r, old.bytes, sizeof r);
+        set_place(w, r);
+        [before removeObjectForKey:@(number)];
+    }
+}
+
+/* The green button. True if this event belongs to a click on it, which then doesn't go to the program. */
+static bool full_screen_click(int type, CGPoint p) {
+    static id pressed;
+    if (type == kCGEventLeftMouseDown) {
+        pressed = nil;
+        if (!near_buttons(p)) return false;
+        id b = button_at(p);
+        if ([ax(b, @"AXSubrole") isEqual:@"AXFullScreenButton"] && [ax(b, @"AXEnabled") boolValue]) pressed = b;
+        return pressed != nil;
+    }
+    if (!pressed || (type != kCGEventLeftMouseUp && type != kCGEventLeftMouseDragged)) return false;
+    if (type == kCGEventLeftMouseDragged) return true;
+    id b = button_at(p), w = ax(pressed, @"AXWindow") ?: ax(pressed, @"AXParent");
+    if (b && CFEqual((__bridge CFTypeRef)b, (__bridge CFTypeRef)pressed) && w) tell([NSString stringWithFormat:@"full %u\n", number_of(w)]);
+    pressed = nil;
+    return true;
+}
+
 /* A click on the button that minimizes: pressed and let go there. The place is looked up only near a window's top left corner, since that asks the program. */
 static pthread_mutex_t newest_lock = PTHREAD_MUTEX_INITIALIZER;
 static NSString *newest;
@@ -516,6 +585,9 @@ static void input(const char *line) {
         bool window = *line == 'r';
         return choose([@(line + (window ? 6 : 7)) stringByTrimmingCharactersInSet:NSCharacterSet.newlineCharacterSet], window);
     }
+    unsigned number;
+    double wide, high;
+    if (sscanf(line, "fill %u %lf %lf", &number, &wide, &high) == 3) return dispatch_async(menus, ^{ fill(number, CGSizeMake(wide, high)); });
     if (!strncmp(line, "leave", 5)) {
         for (NSDictionary *w in CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID))) {
             if ([w[(id)kCGWindowLayer] intValue] != kCGPopUpMenuWindowLevel) continue;
@@ -533,6 +605,7 @@ static void input(const char *line) {
     double x, y, dx, dy;
     unsigned long long flags;
     if (sscanf(line, "mouse %d %d %d %lf %lf %llu", &type, &button, &clicks, &x, &y, &flags) == 6) {
+        if (full_screen_click(type, CGPointMake(x, y))) return;
         CGEventRef e = CGEventCreateMouseEvent(source, (CGEventType)type, CGPointMake(x, y), (CGMouseButton)button);
         if (e) CGEventSetIntegerValueField(e, kCGMouseEventClickState, clicks);
         post(e, flags);
@@ -735,6 +808,7 @@ int main(int argc, char **argv) {
     pid_t front = 0;
     int turns = 0;
     fputs("it watches the guest's windows\n", stderr);
+    if (!getenv("UVM_OLD_HOST")) tell([NSString stringWithFormat:@"bar %.0f\n", bar_height()]);
     for (;; usleep(16000)) {
         @autoreleasepool {
             hide_pointer();

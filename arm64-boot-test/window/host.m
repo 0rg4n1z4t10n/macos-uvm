@@ -34,7 +34,23 @@ static void note(NSString *what) {
     [events addObject:[NSString stringWithFormat:@"%.3f %@", now - since, what]];
 }
 
-static NSRect here(CGRect r) { return NSMakeRect(NSMinX(home) + r.origin.x, NSMaxY(home) - CGRectGetMaxY(r), r.size.width, r.size.height); }
+static double guest_bar = -1; /* what the guest keeps free at the top for its menu bar, less than 0 until it has told */
+static bool one_full; /* a window of the guest has a full screen of its own, and shows */
+
+static NSScreen *home_screen(void) {
+    for (NSScreen *s in NSScreen.screens) if (NSEqualRects(s.frame, home)) return s;
+    return NSScreen.mainScreen;
+}
+
+/* The guest's screen moves up or down so that its windows can go right up to the Mac's menu bar, or to the top edge of a full screen. */
+static NSRect here(CGRect r) {
+    static double full_top;
+    NSScreen *s = home_screen();
+    double top = one_full ? full_top : s ? NSMaxY(s.frame) - NSMaxY(s.visibleFrame) : guest_bar;
+    if (one_full && NSApp.keyWindow.styleMask & NSWindowStyleMaskFullScreen) top = full_top = NSMaxY(s.frame) - NSMaxY(NSApp.keyWindow.frame);
+    double up = guest_bar < 0 ? 0 : guest_bar - top;
+    return NSMakeRect(NSMinX(home) + r.origin.x, NSMaxY(home) - CGRectGetMaxY(r) + up, r.size.width, r.size.height);
+}
 
 static void say(NSString *line) {
     dispatch_async(sender, ^{ if (channel >= 0) ask_send(channel, line.UTF8String, (unsigned)strlen(line.UTF8String)); });
@@ -387,8 +403,8 @@ static bool black(CGRect r, bool fresh) {
     frozen = false;
     IOSurfaceRef alone = [self alone];
     if (!alone && now - first < 1) alone = [self at_once];
-    [self put:(__bridge id)(alone ?: screen) at:alone ? CGRectMake(0, 0, _guest.size.width, _guest.size.height)
-                                                       : CGRectMake(-_guest.origin.x, CGRectGetMaxY(_guest) - points.height, points.width, points.height)];
+    double sx = self.bounds.size.width / _guest.size.width, sy = self.bounds.size.height / _guest.size.height;
+    [self put:(__bridge id)(alone ?: screen) at:alone ? self.bounds : CGRectMake(-_guest.origin.x * sx, (CGRectGetMaxY(_guest) - points.height) * sy, points.width * sx, points.height * sy)];
     [self uncover:true];
 }
 
@@ -442,9 +458,33 @@ static bool black(CGRect r, bool fresh) {
 }
 @end
 
-@interface GuestWindow : NSWindow
+/* FULL: on the way into a full screen of its own, in it, or on the way out. */
+@interface GuestWindow : NSWindow <NSWindowDelegate>
+@property bool full;
 @end
 @implementation GuestWindow
+- (int)number { return ((GuestView *)self.contentView).number; }
+- (void)fill:(NSSize)s { say([NSString stringWithFormat:@"fill %d %.0f %.0f\n", self.number, s.width, s.height]); }
+- (void)windowDidEnterFullScreen:(NSNotification *)n {
+    note([NSString stringWithFormat:@"window %d has a full screen of %.0f x %.0f", self.number, self.frame.size.width, self.frame.size.height]);
+    one_full = true;
+    [self fill:self.frame.size];
+}
+- (void)windowWillExitFullScreen:(NSNotification *)n {
+    one_full = false;
+    [self fill:NSMakeSize(0, 0)];
+}
+- (void)windowDidExitFullScreen:(NSNotification *)n {
+    self.full = false;
+    self.styleMask = NSWindowStyleMaskBorderless | NSWindowStyleMaskMiniaturizable;
+    self.collectionBehavior = NSWindowCollectionBehaviorDefault;
+    GuestView *v = (GuestView *)self.contentView;
+    [self setFrame:here(v.guest) display:NO];
+    [self makeFirstResponder:v];
+    [v show];
+    note([NSString stringWithFormat:@"window %d is back from its full screen", v.number]);
+}
+- (void)windowDidFailToEnterFullScreen:(NSWindow *)w { [self windowDidExitFullScreen:nil]; }
 - (BOOL)canBecomeKeyWindow { return self.level == NSNormalWindowLevel; }
 - (BOOL)canBecomeMainWindow { return self.level == NSNormalWindowLevel; }
 /* A key held while another program takes over would stay down in the guest. */
@@ -467,6 +507,20 @@ static void give_layers(GuestView *v, bool filled) {
     [v.front addSublayer:[CALayer layer]];
 }
 
+/* The green button. The Mac gives the window a full screen, and the guest's window takes its size. Pressed there again, it goes back. */
+static void turn_full(NSNumber *id) {
+    GuestWindow *w = (GuestWindow *)windows[id];
+    if (!w || whole_on || w.level != NSNormalWindowLevel) return;
+    if (!w.full) {
+        w.full = true;
+        w.delegate = w;
+        w.styleMask |= NSWindowStyleMaskResizable;
+        w.collectionBehavior = NSWindowCollectionBehaviorFullScreenPrimary;
+        [w makeKeyAndOrderFront:nil];
+    }
+    [w toggleFullScreen:nil];
+}
+
 static NSWindow *new_window(CGRect r, int layer) {
     GuestWindow *w = [[GuestWindow alloc] initWithContentRect:here(r) styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
     GuestView *v = [[GuestView alloc] initWithFrame:NSMakeRect(0, 0, r.size.width, r.size.height)];
@@ -483,6 +537,7 @@ static NSWindow *new_window(CGRect r, int layer) {
     w.releasedWhenClosed = NO;
     w.level = layer ? NSPopUpMenuWindowLevel : NSNormalWindowLevel;
     w.hidesOnDeactivate = layer != 0;
+    if (layer) w.collectionBehavior = NSWindowCollectionBehaviorMoveToActiveSpace | NSWindowCollectionBehaviorFullScreenAuxiliary;
     return w;
 }
 
@@ -571,7 +626,7 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
             else dispatch_async(dispatch_get_main_queue(), ^{ present(new); });
             printf("window %d of the guest, layer %d, %.0f x %.0f at %.0f %.0f\n", id, layer, w, h, x, y);
         }
-        if (!NSEqualRects(win.frame, here(r))) {
+        if (!((GuestWindow *)win).full && !NSEqualRects(win.frame, here(r))) {
             bool resized = !CGSizeEqualToSize(win.frame.size, r.size);
             if (resized) note([NSString stringWithFormat:@"window %d is now %.0f x %.0f", id, w, h]);
             [win setFrame:here(r) display:NO];
@@ -708,10 +763,12 @@ static void *talk(void *arg) {
                 double w, h;
                 for (int count = 0, used = 0;;) {
                     NSRange end;
-                    if ([text hasPrefix:@"icon "] || [text hasPrefix:@"menus "] || [text hasPrefix:@"pointer "] || [text hasPrefix:@"round "] || [text hasPrefix:@"away "] || [text hasPrefix:@"back "]) {
+                    if ([text hasPrefix:@"icon "] || [text hasPrefix:@"menus "] || [text hasPrefix:@"pointer "] || [text hasPrefix:@"round "] || [text hasPrefix:@"bar "] || [text hasPrefix:@"full "] || [text hasPrefix:@"away "] || [text hasPrefix:@"back "]) {
                         if (!(end = [text rangeOfString:@"\n"]).length) break;
                         NSString *line = [text substringToIndex:end.location];
                         if ([line hasPrefix:@"icon "]) dispatch_async(dispatch_get_main_queue(), ^{ take_icon(line); });
+                        else if ([line hasPrefix:@"bar "]) dispatch_async(dispatch_get_main_queue(), ^{ guest_bar = [line substringFromIndex:4].doubleValue; note(line); });
+                        else if ([line hasPrefix:@"full "]) dispatch_async(dispatch_get_main_queue(), ^{ turn_full(@([line substringFromIndex:5].intValue)); });
                         else if ([line hasPrefix:@"round "]) dispatch_async(dispatch_get_main_queue(), ^{ take_corners(line); });
                         else if ([line hasPrefix:@"pointer "]) dispatch_async(dispatch_get_main_queue(), ^{ take_pointer(line); });
                         else if (![line hasPrefix:@"menus "]) dispatch_async(dispatch_get_main_queue(), ^{ put_away(@([line substringFromIndex:5].intValue), [line hasPrefix:@"away"]); });

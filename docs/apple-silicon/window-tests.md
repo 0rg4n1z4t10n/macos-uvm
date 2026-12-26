@@ -193,9 +193,12 @@ MotionMark 1.3.2 10129.36 at 60 frames a second ± 5.35 %.
 | A10 | Cmd+Q, eyes on the Dock icon | It goes | 0.0.21: white for a moment again, fine with the owner | Left |
 | C1 | Calculator | Its window | 0.0.21: ends with signal 5, "SFSymbols.framework has no CoreGlyphsPrivate bundle", because it was told that this isn't recovery | Session: opens, spinner, then its picture, no black. It isn't told so any more |
 | F1 | Safari | Its window | 0.0.21: ends with 1, no container. The containers' keeper started after the same change and ended at once | Session: its window, empty page. Starts without the variable that recovery's programs get |
-| F3 | The green button of one window | That window alone in full screen, the guest's window as large, and back | 0.0.21: a glitch for a second, then as before | Open |
+| F3 | The green button of one window | That window alone in full screen, the guest's window as large, and back | 0.0.21: a glitch for a second, then as before | Written: the Mac has the full screen, the guest's window takes its size |
 | V9 | The Dock while the whole screen shows | The VM's own name and icon, and the app's again afterwards | 0.0.21: the app's | Written |
 | V10 | The item in the Mac's menu bar | There with the first window, switches both ways, gone with the VM | | Written |
 | A12 | Web Browser started from Terminal | A Dock icon of its own | 0.0.21: a window under Terminal's icon | Design only |
-| M1 | Menus, popovers and tooltips of the guest, such as the one of Calculator's button at the top right | Their own shape, with the Mac's windows behind their corners | 0.0.22: a black area around the menu | Open |
+| M1 | Menus, popovers and tooltips of the guest, such as the one of Calculator's button at the top right | Their own shape and round corners, with the Mac's shadow and windows behind them | 0.0.22: a black area around the menu | Written: the guest looks up which part of the window is drawn |
+| M3 | An open menu of the guest, then a click on another app, Exposé or another Space | It closes in the guest too, and never lies over other apps' windows | 0.0.22: stays on top of everything | Written |
+| M4 | Move a window up as far as it goes, in both views, with and without a notch | Up to the Mac's menu bar with no gap. In the whole screen up to the guest's own menu bar, which is drawn | 0.0.22: an empty strip | App windows: written. The guest's menu bar: open |
+| A13 | Quit the last app of a VM that runs on | After 2 s the VM's own name, icon and small menu. With several apps, those of the one in front | 0.0.22: Calculator's stay | Written |
 | M2 | Calculator's button at the top right | Its symbol | 0.0.22: empty | The private symbols come from this Mac, not seen |

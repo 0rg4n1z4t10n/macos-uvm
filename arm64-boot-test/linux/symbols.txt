@@ -7,7 +7,7 @@ AppKit
     _OBJC_CLASS_$_NSEvent _OBJC_CLASS_$_NSBezierPath _OBJC_CLASS_$_NSStatusBar _OBJC_CLASS_$_NSFont _OBJC_CLASS_$_NSScreen _OBJC_CLASS_$_NSTextField _OBJC_CLASS_$_NSTrackingArea _OBJC_CLASS_$_NSView _OBJC_CLASS_$_NSWindow
     _OBJC_METACLASS_$_NSView _OBJC_METACLASS_$_NSWindow
 ApplicationServices
-    _AXUIElementCopyElementAtPosition
+    _AXUIElementCopyElementAtPosition _AXValueCreate _AXValueGetValue
     _AXUIElementCopyAttributeValue _AXUIElementCopyMultipleAttributeValues _AXUIElementCreateApplication _AXUIElementGetTypeID _AXUIElementPerformAction
     _AXUIElementSetAttributeValue _AXUIElementSetMessagingTimeout
 CoreFoundation

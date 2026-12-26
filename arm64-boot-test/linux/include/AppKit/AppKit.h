@@ -10,7 +10,7 @@ enum { NSEventTypeLeftMouseDown = 1, NSEventTypeKeyDown = 10, NSEventTypeScrollW
 enum { NSEventMaskLeftMouseDown = 1 << 1, NSEventMaskKeyDown = 1 << 10, NSEventMaskKeyUp = 1 << 11, NSEventMaskScrollWheel = 1 << 22 };
 enum { NSTrackingMouseMoved = 2, NSTrackingActiveAlways = 0x80, NSTrackingInVisibleRect = 0x200 };
 enum { NSWindowStyleMaskBorderless = 0, NSWindowStyleMaskTitled = 1, NSWindowStyleMaskClosable = 2, NSWindowStyleMaskMiniaturizable = 4, NSWindowStyleMaskResizable = 8, NSWindowStyleMaskFullScreen = 1 << 14 };
-enum { NSWindowCollectionBehaviorFullScreenPrimary = 1 << 7 };
+enum { NSWindowCollectionBehaviorFullScreenPrimary = 1 << 7, NSWindowCollectionBehaviorDefault = 0, NSWindowCollectionBehaviorMoveToActiveSpace = 2, NSWindowCollectionBehaviorFullScreenAuxiliary = 256 };
 enum { NSBackingStoreBuffered = 2, NSWindowBelow = -1, NSWindowAbove = 1 };
 enum { NSNormalWindowLevel = kCGNormalWindowLevel, NSFloatingWindowLevel = kCGFloatingWindowLevel, NSPopUpMenuWindowLevel = kCGPopUpMenuWindowLevel };
 typedef enum : NSInteger { NSApplicationActivationPolicyRegular = 0, NSApplicationActivationPolicyAccessory = 1 } NSApplicationActivationPolicy;
@@ -352,6 +352,11 @@ FRAMEWORK CFTypeID AXUIElementGetTypeID(void);
 FRAMEWORK AXUIElementRef AXUIElementCreateApplication(pid_t pid);
 FRAMEWORK AXError AXUIElementSetMessagingTimeout(AXUIElementRef e, float seconds);
 FRAMEWORK AXError AXUIElementCopyElementAtPosition(AXUIElementRef a, float x, float y, AXUIElementRef *e);
+typedef const struct __AXValue *AXValueRef;
+enum { kAXValueTypeCGPoint = 1, kAXValueTypeCGSize = 2 };
+FRAMEWORK AXValueRef AXValueCreate(uint32_t type, const void *value);
+FRAMEWORK unsigned char AXValueGetValue(AXValueRef v, uint32_t type, void *value);
+
 FRAMEWORK AXError AXUIElementCopyAttributeValue(AXUIElementRef e, CFStringRef name, CFTypeRef *value);
 FRAMEWORK AXError AXUIElementCopyMultipleAttributeValues(AXUIElementRef e, CFArrayRef names, uint32_t options, CFArrayRef *values);
 FRAMEWORK AXError AXUIElementSetAttributeValue(AXUIElementRef e, CFStringRef name, CFTypeRef value);

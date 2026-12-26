@@ -135,6 +135,11 @@ static NSImage *whole_icon(void) {
 
 static void set_whole(bool on) {
     if (on == whole_on) return;
+    for (GuestWindow *w in windows.allValues) {
+        if (!on || !w.full) continue;
+        [w toggleFullScreen:nil];
+        return dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{ if (!w.full) set_whole(true); });
+    }
     whole_on = on;
     whole = whole ?: new_whole();
     wear_icon();
