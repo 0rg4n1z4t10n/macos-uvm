@@ -19,6 +19,7 @@ static const struct {
 	{"dns", dns_main},
 	{"disks", disks_main},
 	{"writable", writable_main},
+	{"sha256", sha256_main},
 	{"share", share_main},
 };
 
@@ -59,6 +60,6 @@ int main(int argc, char **argv)
 	for (size_t i = 0; argc > 1 && i < sizeof commands / sizeof *commands; i++)
 		if (!strcmp(argv[1], commands[i].name))
 			return commands[i].run(argc - 1, argv + 1);
-	fputs("usage: uvm-init [follow] agent|net|dns|disks [OPTION]...\n       uvm-init writable FOLDER...\n       uvm-init share TAG FOLDER [TAG FOLDER]...\n", stderr);
+	fputs("usage: uvm-init [follow] agent|net|dns|disks [OPTION]...\n       uvm-init writable FOLDER...\n       uvm-init sha256 FILE...\n       uvm-init share TAG FOLDER [TAG FOLDER]...\n", stderr);
 	return 64;
 }

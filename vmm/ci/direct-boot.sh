@@ -115,6 +115,7 @@ fast="serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2"; [ -n "${UVM_VMM_LOWMEM:-
 [ -n "${UVM_VMM_LINKEDIT:-}" ] || fast+=" keepsyms=1"
 [ "${CPUS:-4}" -le 1 ] && fast="serial=0"
 bootargs=${BOOT_ARGS:-$fast}${MORE_BOOT_ARGS:+ $MORE_BOOT_ARGS}
+[ ! -s disk.writes ] || bootargs+=" uvm.check=1"
 export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1 UVM_VMM_FRESH_MEMORY=${FRESH_MEMORY:-1} UVM_VMM_TRIM=${TRIM:-1}
 export UVM_VMM_PAGE_CHUNK=${UVM_VMM_PAGE_CHUNK-1}
 export UVM_VMM_DROP_CLASSES=${UVM_VMM_DROP_CLASSES-IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*}

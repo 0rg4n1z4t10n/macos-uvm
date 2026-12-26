@@ -21,6 +21,7 @@
 # volumes in place of recovery/volumes.py, so that neither make nor python3 is needed.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/../recovery/mount.sh"
 [ $# -eq 1 ] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" | grep -v '^set '; exit 2; }
 mkdir -p "$1"; out=$(cd "$1" && pwd); cd "$out"
 [ "${SECURE:-}" = 1 ] && CACHE_HASHES=all LIBNETWORK=1
@@ -44,8 +45,8 @@ trap cleanup EXIT
 vols=$(${VOLUMES:-python3 "$here/../recovery/volumes.py"} "$dev" || true)
 if [ -n "$vols" ]; then
   preboot=$(awk -F'\t' '$2 == "Preboot" {print $1}' <<< "$vols")
-  [ -z "$preboot" ] || sudo mount -t apfs -o rdonly,nobrowse "/dev/$preboot" "$pre"
-  sudo mount -t apfs -o rdonly,nobrowse "/dev/$(awk -F'\t' '$2 != "Preboot" {print $1; exit}' <<< "$vols")" "$mnt"
+  [ -z "$preboot" ] || mount_volume rdonly,nobrowse "$preboot" "$pre"
+  mount_volume rdonly,nobrowse "$(awk -F'\t' '$2 != "Preboot" {print $1; exit}' <<< "$vols")" "$mnt"
 else
   hfs=$(awk '/Apple_HFS/ {print $1; exit}' <<< "$attached")
   sudo mount -t hfs -o rdonly,nobrowse "${hfs:-$dev}" "$mnt"

@@ -1,0 +1,9 @@
+{
+  "why": "commands as another user than root. Recovery's opendirectoryd has no part that answers getpwnam, so this puts users into /etc/master.passwd, which macOS reads without it",
+  "commands": ["uvm-adduser"],
+  "try": [
+    ["uvm-adduser try 1501 && id try", "uid=1501\\(try\\) gid=20\\(staff\\)"],
+    ["su try -c 'id -un; touch ~/f && echo $HOME'", "^/Users/try$"],
+    ["cd /private/var/tmp && perl -e '$) = \"20 20\"; $> = 1501; print scalar(getpwuid($>)), \"\\n\"'", "^try$"]
+  ]
+}

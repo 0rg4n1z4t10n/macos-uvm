@@ -5,7 +5,7 @@
   (EOI) per interrupt. The time reported to the DXE core is what the TSC says has
   passed, so late or merged ticks don't slow its clock down.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #include <PiDxe.h>
 #include <Guid/IdleLoopEvent.h>

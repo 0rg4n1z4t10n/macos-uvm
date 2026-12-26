@@ -69,7 +69,23 @@ if [ -n "$ahci" ]; then
 	check ahci-parallel 60 disk_parallel sda
 	check ahci-speed 60 disk_speed sda
 else result skip ahci; fi
-if [ -n "$net" ]; then
+if [ -n "$usernet" ]; then
+	ip link set eth0 up
+	mkdir -p /etc
+	printf '#!/bin/sh\ncase $1 in bound|renew) ifconfig $interface $ip netmask $subnet; route add default gw $router; echo "nameserver $dns" > /etc/resolv.conf ;; esac\n' > /bin/dhcp.sh
+	chmod +x /bin/dhcp.sh
+	check net-dhcp 20 net_dhcp
+	check net-github 30 net_github
+	check net-http 120 net_http
+	check net-runner 120 net_runner
+	if [ "$netlocal" = 1 ]; then
+		check net-echo 40 tool echo tcp:$hostip:$echoport 8000000 4
+		check net-echo-small 40 tool echo tcp:$hostip:$echoport 1000 40
+		check net-https 40 net_https
+	else
+		check net-refused 40 net_refused "$hostip" "$refport"
+	fi
+elif [ -n "$net" ]; then
 	ip link set eth0 up
 	ip addr add ${address:-10.0.2.15}/24 dev eth0
 	check net-ping 20 net_ping

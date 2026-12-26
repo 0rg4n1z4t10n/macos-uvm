@@ -20,10 +20,15 @@ diskarbitrationd, trustd, amfid, ...) is for layers that need it, see below.
 
 `/usr/local/uvm/uvm-init writable FOLDER...` makes each folder if it isn't there, so that files can be made in it: `/src` to mount a
 shared folder on, or `/usr/local` for Homebrew. The system disk starts read-only. The first folder that needs it has it mounted
-writable, and it stays so until the VM ends. A start that doesn't need this pays nothing. `hostfs` leaves 6 GB free on the disk
-(`free` in `base-spec.sh`), and the VM's changes are in a file of its own (`writes=` in `../hv/README.md`). On a disk that can't be
-written to, like a layer that is shared, a volume in memory goes over the nearest folder; what was there still shows, but folders
-below stay read-only.
+writable, and it stays so until the VM ends. A start that doesn't need this pays nothing.
+
+- `hostfs` leaves 6 GB free on the disk (`free` in `base-spec.sh`), and an empty tree of extended attributes, which macOS otherwise
+  makes at that moment, 0.4 to 3.5 s long.
+- The VM's changes are in a file of its own (`writes=` in `../hv/README.md`).
+- From the first write on the volume has a journal (`/.journal`, 8 MB), so that a VM that is stopped hard finds it whole at its next
+  start.
+- On a disk that can't be written to, like a layer that is shared, a volume in memory goes over the nearest folder; what was there
+  still shows, but folders below stay read-only.
 
 `/usr/local/uvm/uvm-init share TAG FOLDER [TAG FOLDER]...` does that for each folder and puts the shared folder TAG there. It calls
 mount(2) with the UUID that the driver has for the tag, which takes some hundredths of a second. `/sbin/mount_virtiofs` does the
@@ -148,7 +153,8 @@ up names), 8 (second part), 16 (only after the first command), 32 (helpers hand 
 
 `uvm-init` starts the agent and the disks first, then the network's program in a thread while it sets up the folders
 (`uvm.beside=0`: one after the other). It starts `agent`, `dns` and `disks` as copies of itself: a new program would cost dyld's start each time
-(`uvm.fork=0` does that). `uvm.later=MS` starts all but the agent later; a name lookup in that time waits for `dns`.
+(`uvm.fork=0` does that). `uvm.check=1` has the system disk repaired by `fsck_hfs` before anything else if the VM was stopped hard
+after it had written to it; `uvm-start` and `direct-boot.sh` set it when there is a `disk.writes`. `uvm.later=MS` starts all but the agent later; a name lookup in that time waits for `dns`.
 
 ## Name lookups
 

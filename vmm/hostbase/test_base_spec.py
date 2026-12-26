@@ -51,6 +51,7 @@ def recovery(root, daemons):
     os.makedirs(lib + "/Templates/Data/private/var/root/deeper")
     os.chmod(lib + "/Templates/Data/private/var/root", 0)
     write(lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", b"apple", 0o755)
+    write(lib + "/Filesystems/virtiofs.fs/Contents/Resources/mount_virtiofs", b"apple", 0o755)
     write(lib + "/dyld/notes", b"no cache here")
     write(root + "/usr/bin/true", b"true", 0o755)
     write(root + "/usr/libexec/cc_fips_test", b"apple", 0o755)
@@ -139,6 +140,8 @@ def check(hostfs, work, daemons, what, true=True):
     assert users == (None if what == "recovery" else (stat.S_IFREG | 0o600, b"root:*:0:0::0:0:System Administrator:/var/root:/bin/sh\n_trustd:*:282:282::0:0:trustd:/var/empty:/usr/bin/false\n")), users
     folders = got["/usr/local/uvm/folders"][1].split(b"\0")
     assert b"./Library/Keychains" in folders and b"./private/var/root" in folders and not [f for f in folders if f.startswith(b"./private/etc")], folders
+    assert (b"./private/var/protected/trustd/private" in folders) == (what != "recovery"), folders
+    assert got[lib + "/Filesystems/virtiofs.fs/Contents/Resources/mount_virtiofs"] == (stat.S_IFREG | 0o755, b"apple")
     for f in (lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", "/usr/libexec/cc_fips_test"):
         assert got[f] == (stat.S_IFREG | 0o755, b"true" if true else b"#!/bin/sh\nexit 0\n"), f
     assert got["/usr/libexec/rc.temporaryDataVolume.sh"][1] == open(RECOVERY + "/datavolume.sh", "rb").read()

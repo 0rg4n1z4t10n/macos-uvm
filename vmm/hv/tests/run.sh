@@ -38,7 +38,7 @@ sources() {
     test_block) t="testvm.c test_block.c"; v="$virtio pci_virtio_block.c block_if.c block_map.c block_cow.c md5c.c"; d="" ;;
     test_kcprep) t="test_kcprep.c"; v="firmware/kcprep.c"; d="" ;;
     test_ready) t="test_ready.c"; v="firmware/ready.c"; d="" ;;
-    test_map) t="test_map.c"; v="block_map.c block_cow.c"; d="" ;;
+    test_map) t="test_map.c"; v="block_map.c block_cow.c"; d="-DLOCK_WAIT=100" ;;
     test_ahci) t="testvm.c test_ahci.c"; v="pci_ahci.c block_if.c block_map.c block_cow.c md5c.c"; d="" ;;
     test_disks) t="testvm.c test_disks.c"; v="$virtio pci_virtio_block.c pci_ahci.c block_if.c block_map.c block_cow.c md5c.c"; d="" ;;
     test_board) t="board.c test_board.c"; v="$board"; d="" ;;
@@ -50,7 +50,7 @@ sources() {
     test_mevent) t="test_mevent.c kqueue.c"; v="mevent.c"; d="" ;;
     test_uart) t="test_uart.c kqueue.c"; v="uart_emul.c mevent.c"; d="" ;;
     test_net_vmnet) t="testvm.c net_host.c test_net.c"; v="$virtio pci_virtio_net_vmnet.c"; d="-DNET_VMNET -fblocks"; lib=-lBlocksRuntime ;;
-    test_net_tap) t="testvm.c net_host.c test_net.c"; v="$virtio pci_virtio_net_tap.c md5c.c"; d=-DNET_TAP ;;
+    test_net_tap) t="testvm.c net_host.c test_net.c"; v="$virtio pci_virtio_net_tap.c net_unixgram.c md5c.c"; d=-DNET_TAP ;;
     virtio_blk) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_block.c block_if.c block_map.c block_cow.c md5c.c"; d="-DDEV_blk -DRAM_SIZE=(1u<<20)" ;;
     virtio_rnd) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_rnd.c"; d="-DDEV_rnd -DRAM_SIZE=(1u<<20)" ;;
     virtio_net) t="testvm.c net_host.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_net_vmnet.c"; d="-DDEV_net -DRAM_SIZE=(1u<<20) -DNET_VMNET -fblocks"; lib=-lBlocksRuntime ;;

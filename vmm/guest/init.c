@@ -696,6 +696,12 @@ int init_main(int argc, char **argv)
 	keep_limit();
 	raise_buffers();
 	mount_data();
+	if (on("uvm.check", false)) {
+		bool good = system_disk_check();
+		if (!good)
+			say("UVM-PID1 the system disk needs a repair that fsck_hfs can't make, see %s\n", CHECK_LOG);
+		mark(good ? "checked" : "damaged");
+	}
 	services[NET].enabled = services[DNS].enabled = on("uvm.net", true);
 	if (!services[NET].enabled)
 		net_loopback_up();

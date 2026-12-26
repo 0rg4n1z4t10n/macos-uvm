@@ -3,6 +3,7 @@
 # diskutil can't grow that one's APFS container. Usage: repack.sh SRC.cdr OUT.cdr SIZE_MB. Needs sudo.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/mount.sh"
 src=$1 out=$2 size=$3
 from=/tmp/uvm-pack-from to=/tmp/uvm-pack-to
 sd="" od=""
@@ -27,14 +28,15 @@ osys=$(vol "$od" sys) opre=$(vol "$od" Preboot)
 [ -n "$opre" ] || { diskutil apfs addVolume "${osys%s*}" APFS Preboot -role B -nomount > /tmp/uvm-pack.txt 2>&1 || { cat /tmp/uvm-pack.txt; exit 1; }; opre=$(vol "$od" Preboot); }
 diskutil apfs list "${osys%s*}" | grep -E "Volume disk|Role|Name:|Sealed|Mount"
 for v in "$osys" "$opre" "$ssys" "$spre"; do sudo diskutil unmount force "$v" > /dev/null 2>&1 || true; done
-sudo mount -t apfs -o rdonly,nobrowse "/dev/$ssys" "$from/sys"; sudo mount -t apfs -o rdonly,nobrowse "/dev/$spre" "$from/pre"
-sudo mount -t apfs -o nobrowse "/dev/$osys" "$to/sys"
+mount_volume rdonly,nobrowse "$ssys" "$from/sys"; mount_volume rdonly,nobrowse "$spre" "$from/pre"
+mount_volume nobrowse "$osys" "$to/sys"
 # asr leaves a snapshot of what it wrote, which would keep the blocks of every file replaced later.
 for u in $(diskutil apfs listSnapshots -plist "$osys" | grep -A1 SnapshotUUID | sed -n 's|.*<string>\(.*\)</string>.*|\1|p'); do
   sudo diskutil apfs deleteSnapshot "$osys" -uuid "$u" | tail -1
 done
-sudo mount -t apfs -o nobrowse "/dev/$opre" "$to/pre"
+mount_volume nobrowse "$opre" "$to/pre"
 su=$(uuid "$ssys") ou=$(uuid "$osys"); echo "volume $su is now $ou"
+[ -d "$from/pre/$su" ] || { echo "repack.sh: Preboot of the source has no folder for its system $su" >&2; exit 1; }
 for d in "$from/pre"/*; do
   n=$(basename "$d"); case $n in .*) continue ;; esac
   [ "$n" = "$su" ] && n=$ou
