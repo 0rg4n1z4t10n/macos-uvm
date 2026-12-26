@@ -217,9 +217,10 @@ mapped RAM disk.
 ## 0.0.21
 
 - **Recovery's framework folders win over Apple's second copy.** Apple's holds only what recovery lacks. `hidden()` compares each disk with what it covers, and the app stops if a file is missing.
-- **Safari doesn't hear that it runs in recovery** (0.0.21: Calculator too, which then wants symbols that recovery lacks). After launchd has read the answer, the host changes it in the guest's memory. `UVM_NOT_RECOVERY=0` leaves it, `1` does the same for
-  recovery's apps. Reason: LocalAuthentication throws an exception for ordinary questions in recovery.
-- **An empty `SHKServicesOrder.plist` of our own.** Safari ends without the file. Empty means no order.
+- **Safari starts without `__OSINSTALL_ENVIRONMENT`.** launchd in recovery gives this variable to every program, and LocalAuthentication throws an exception for ordinary questions when it's there.
+  0.0.21 had told every program that this isn't recovery instead, by changing the kernel's answer in memory. With that the containers' keeper ends at once, and SFSymbols wants a bundle of private symbols.
+  `UVM_NOT_RECOVERY=1` still does it.
+- **An empty `SHKServicesOrder.plist` of our own**, in a folder with the links that a framework has. Safari ends without the file. Empty means no order.
 - **The guest's closing animation is off, and the spinner shows only at opening.** The animation was the cause of the black window.
 - **A window counts as drawn by how much of it is.** One point of color was enough before, which showed a nearly empty window.
 - **Swipes use the second event that a trackpad sends**, with undocumented fields, taken from macrdp.

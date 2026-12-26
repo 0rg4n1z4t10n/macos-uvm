@@ -122,17 +122,18 @@ static const vm_command steps[] = {
 /* Starts an app of recovery by its name, whichever folder it's in. With stderr come the notes that would go to the log. */
 #define OPEN(app) "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; IFS=; a=$(ls -d /System/Applications/" app ".app /System/Applications/Utilities/" app ".app " \
                   "/Applications/Utilities/" app ".app /Volumes/layer-1/" app ".app 2>/dev/null | head -1); test $a || { echo not in this system; exit 9; }; cd /; " BIN "uvm-where --run $(ls -d $a/Contents/MacOS/* | head -1)"
-/* Safari ends when it hears that it runs in recovery: it asks about Touch ID, which knows fewer questions there. Calculator is fine with it. The containers' keeper has to have started
- * before, since it ends at once outside recovery here. UVM_NOT_RECOVERY=0 or 1 decides otherwise. */
-static bool not_as_recovery(const char *name) {
+/* Programs hear that this is recovery, as it is. Some that don't come from it want otherwise, but then the containers' keeper ends at once unless it runs already, and symbols are
+ * missing. UVM_NOT_RECOVERY=1 changes it. */
+static bool not_as_recovery(void) {
     const char *said = getenv("UVM_NOT_RECOVERY");
-    return said && *said ? *said == '1' : !strcmp(name, "safari");
+    return said && *said == '1';
 }
 #define KEEPER SHELL("for s in com.apple.containermanagerd.system com.apple.containermanagerd; do launchctl kickstart system/$s; done 2>&1; sleep 1; launchctl list | grep containerm")
 
 /* The first start only makes Safari's container: macOS then wants a service that moves old files there, which recovery lacks, and ends it. With a container it doesn't ask. */
-#define SAFARI "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; s=/System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari; " \
-               "[ -d /var/root/Library/Containers/com.apple.Safari ] || $s > /dev/null 2>&1; exec " BIN "uvm-where --run /System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari https://www.apple.com/"
+/* launchd in recovery gives every program __OSINSTALL_ENVIRONMENT, and with it a question about Touch ID, which Safari asks, ends the program. */
+#define SAFARI "unset __OSINSTALL_ENVIRONMENT; export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; s=/System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari; " \
+               "[ -d /var/root/Library/Containers/com.apple.Safari ] || $s > /dev/null 2>&1; exec " BIN "uvm-where --run /System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari"
 #define TO_FILE(command, file) "( " command " > " file " 2>&1; n=$?; echo >> " file "; echo ended with $n >> " file ") & "
 #define SERVER_RUNS "{\"op\":\"exec\",\"argv\":[\"" BIN "uvm-window\",\"--ready\"]}"
 #define DOCK_THERE "{\"op\":\"exec\",\"argv\":[\"" BIN "uvm-window\",\"--dock\"]}"
@@ -768,7 +769,7 @@ static int open_app(const char *name) {
         dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
         dispatch_source_set_event_handler(stop, ^{ end_app("stopped by hand", !atomic_load(&window_seen)); });
         dispatch_resume(stop);
-        if (not_as_recovery(name)) printf("the containers' keeper: status %d\n%s\n", in_guest(KEEPER, out, sizeof out, 10000), out), kill(child, SIGUSR2);
+        if (not_as_recovery()) printf("the containers' keeper: status %d\n%s\n", in_guest(KEEPER, out, sizeof out, 10000), out), kill(child, SIGUSR2);
         int before = in_guest(start, out, sizeof out, 10000);
         if (before) printf("the app couldn't be started: %d %s\n", before, out);
         dispatch_async(dispatch_get_global_queue(0, 0), ^{

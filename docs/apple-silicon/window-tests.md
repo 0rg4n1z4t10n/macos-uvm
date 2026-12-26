@@ -191,9 +191,11 @@ MotionMark 1.3.2 10129.36 at 60 frames a second ± 5.35 %.
 | P1, P2 | The pointer, in screenshots and over text and edges | The Mac's only, in the guest's shapes | 0.0.21: right in both directions | Works |
 | G1 | Web Browser: swipe back | The page before | 0.0.21: works | Works |
 | A10 | Cmd+Q, eyes on the Dock icon | It goes | 0.0.21: white for a moment again, fine with the owner | Left |
-| C1 | Calculator | Its window | 0.0.21: ends with signal 5, "SFSymbols.framework has no CoreGlyphsPrivate bundle", because it was told that this isn't recovery | Written: it isn't told so, and the private symbols come from this Mac |
-| F1 | Safari | Its window | 0.0.21: ends with 1, no container. The containers' keeper started after the same change and ended at once | Written: the keeper starts first |
+| C1 | Calculator | Its window | 0.0.21: ends with signal 5, "SFSymbols.framework has no CoreGlyphsPrivate bundle", because it was told that this isn't recovery | Session: opens, spinner, then its picture, no black. It isn't told so any more |
+| F1 | Safari | Its window | 0.0.21: ends with 1, no container. The containers' keeper started after the same change and ended at once | Session: its window, empty page. Starts without the variable that recovery's programs get |
 | F3 | The green button of one window | That window alone in full screen, the guest's window as large, and back | 0.0.21: a glitch for a second, then as before | Open |
 | V9 | The Dock while the whole screen shows | The VM's own name and icon, and the app's again afterwards | 0.0.21: the app's | Written |
 | V10 | The item in the Mac's menu bar | There with the first window, switches both ways, gone with the VM | | Written |
 | A12 | Web Browser started from Terminal | A Dock icon of its own | 0.0.21: a window under Terminal's icon | Design only |
+| M1 | Menus, popovers and tooltips of the guest, such as the one of Calculator's button at the top right | Their own shape, with the Mac's windows behind their corners | 0.0.22: a black area around the menu | Open |
+| M2 | Calculator's button at the top right | Its symbol | 0.0.22: empty | The private symbols come from this Mac, not seen |

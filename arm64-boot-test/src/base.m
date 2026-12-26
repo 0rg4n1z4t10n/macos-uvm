@@ -306,7 +306,7 @@ static int make_layer_image(NSString *name, NSString *about, NSString *spec, NSS
  * Safari also reads in which order to offer ways to share, a file that Apple keeps in neither place. Ours is empty.
  * Programs that count as running outside recovery end without the private symbols, which are in neither place too: those come from this Mac. */
 static int fit_prepare(NSString *helpers) {
-    static const char *version = "3";
+    static const char *version = "4";
     NSString *recipe = in_cache(@"fit-recipe.txt"), *fonts = @"/System/Library/Fonts";
     if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:@(version)]) return 0;
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
@@ -324,10 +324,10 @@ static int fit_prepare(NSString *helpers) {
         }
         NSString *share = @"ShareKit.framework/Versions/A/Resources";
         if (order == 15 && ![files fileExistsAtPath:[base stringByAppendingFormat:@"%@/ShareKit.framework", at]] && ![files fileExistsAtPath:[system stringByAppendingFormat:@"%@/ShareKit.framework", at]])
-            for (NSString *n in @[@"Info", @"SHKServicesOrder"])
-                [spec appendFormat:@"file\t%@\t/%@/%@.plist\t644\n", write_file([@"share-" stringByAppendingString:n],
+            for (NSString *n in @[@"link\t/ShareKit.framework/Resources\tVersions/Current/Resources\n", @"link\t/ShareKit.framework/Versions/Current\tA\n", @"Info", @"SHKServicesOrder"])
+                [spec appendString:[n hasPrefix:@"link"] ? n : [NSString stringWithFormat:@"file\t%@\t/%@/%@.plist\t644\n", write_file([@"share-" stringByAppendingString:n],
                                    [NSPropertyListSerialization dataWithPropertyList:[n isEqual:@"Info"] ? @{@"CFBundleIdentifier": @"com.apple.ShareKit", @"CFBundlePackageType": @"FMWK"} : @{}
-                                                                              format:NSPropertyListXMLFormat_v1_0 options:0 error:nil]), share, n];
+                                                                              format:NSPropertyListXMLFormat_v1_0 options:0 error:nil]), share, n]];
         NSString *glyphs = @"SFSymbols.framework/Versions/A/Resources/CoreGlyphsPrivate.bundle", *ours = [at stringByAppendingFormat:@"/%@", glyphs];
         if (order == 15 && [files fileExistsAtPath:ours] && ![files fileExistsAtPath:[base stringByAppendingFormat:@"%@/%@", at, glyphs]]) [spec appendFormat:@"tree\t%@\t/%@\tall\n", ours, glyphs];
         bad = bad || make_layer_image(kind.lowercaseString, [NSString stringWithFormat:@"{\"order\": %d, \"mount\": \"%@\"}\n", order++, at], spec, helpers);
