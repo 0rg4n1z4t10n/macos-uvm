@@ -11,7 +11,7 @@ module() { # NAME FOLDER
   find "$2" -name '*.swift' -print0 | xargs -0 swiftc "${flags[@]}" -package-name foundation -parse-as-library -module-name "$1" -emit-module -emit-module-path "$1.swiftmodule" -c -o "$1.o" > "$1.txt" 2>&1 ||
     { echo "$1 doesn't build:"; grep 'error:' "$1.txt" | cut -c1-240 | sort -u | head -20; exit 0; }
 }
-for f in "$shims"/*.c; do cc -O2 -w -D_GNU_SOURCE -I"$shims/include" -c "$f" -o "shims-$(basename "$f" .c).o" || exit 0; done
+for f in "$shims"/*.c; do clang -O2 -w -D_GNU_SOURCE -I"$shims/include" -c "$f" -o "shims-$(basename "$f" .c).o" || exit 0; done
 module InternalCollectionsUtilities "$from/collections/Sources/InternalCollectionsUtilities"
 module _RopeModule "$from/collections/Sources/RopeModule"
 module OrderedCollections "$from/collections/Sources/OrderedCollections"
