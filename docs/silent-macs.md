@@ -49,8 +49,8 @@ Those are ROW lines, and 24 of the 29 scripts print the rows of their Mac a seco
 - macOS VMs with four: the middle is 17, which is 68. The highest are 23 and 26, which is 92 and 104.
 - 51689845087-kboot is the only Mac with a mix: 17 VMs with four, then two with one, silent at the next (`100.log`).
 
-So it isn't a plain limit on processors. A processor that runs for long, and moves between the Mac's own four, may use up more than one that is gone after 3 ms. That is a guess. So is where it happens: nothing inside the Mac fills up, which leaves
-Anka or the machine below it, and we can see neither.
+So it isn't a plain limit on processors. Where it happens is a guess: nothing inside the Mac fills up, which leaves
+Anka or the machine below it, and we can see neither. The test below shows that it takes new processors, not only running ones.
 
 ### What it doesn't explain
 
@@ -70,9 +70,20 @@ Anka or the machine below it, and we can see neither.
 
 Had all 152 Macs stopped at 12, 22 to 28 would have been lost, not 120.
 
-## The test
+## The test: processors that are kept
 
-One VM with four processors that is kept: they run, are stopped and run again, in steps up to 200 times, and are never made anew. No macOS in it. If the Mac survives that, our VMM could keep its process and processors and start guest after guest in them.
+`vmm/tools/hvkeep.c`, 26 December, one Mac with macOS 15.8.3 (`056.log` on 52010843493-hostbase): one VM with four processors, made once, then 200 rounds of a second each. No macOS in it.
+
+| Rounds | What ran | Result |
+|---|---|---|
+| 1 to 10 | one processor, the other three waiting | right |
+| 11 to 30, 51 to 100 | all four | right |
+| 31 to 50, 101 to 200 | all four, as for a new guest: first state, new memory | right |
+
+That is 770 runs of a processor, 1.25 million pages written, 2.2 million exits. The Mac answered to the end and for the minute after.
+Bare VMs like these, with processors made anew each time, silenced one after 25. So making processors is what wears a Mac out, or something that goes with making a VM for them. Running them isn't. One Mac, so it could still be luck, but no other with four processors for each VM got past 26.
+
+What follows for our VMM: [`kept-processors.md`](kept-processors.md), a design.
 Two more parts were planned, VMs with one processor against VMs with four until the Mac is gone. They are left out: they wear out Macs on purpose, and the logs say enough.
 
 ## What helped
