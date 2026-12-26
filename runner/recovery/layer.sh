@@ -9,11 +9,25 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 dir=$1; mkdir -p "$dir"
 ver=${RUNNER_VERSION:-latest}
-api=https://api.github.com/repos/actions/runner/releases
+api=${RUNNER_API:-https://api.github.com/repos/actions/runner/releases}
 url=$api/latest; [ "$ver" = latest ] || url=$api/tags/v${ver#v}
-json=$(curl -fsSL --retry 5 ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} "$url" | sed 's/\\u003c/</g; s/\\u003e/>/g')
+json=$(curl -fsSL --retry 5 ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} "$url" | sed 's/\\u003c/</g; s/\\u003e/>/g') || json=
 ver=$(printf '%s' "$json" | grep -o '"tag_name": *"[^"]*"' | head -n1 | sed 's/.*"v\{0,1\}\([^"]*\)"$/\1/')
 sha=$(printf '%s' "$json" | grep -o 'BEGIN SHA osx-x64 -->[0-9a-f]\{64\}' | head -n1 | sed 's/.*-->//')
+if [ -z "$ver" ] || [ -z "$sha" ]; then
+  # GitHub's API refuses unauthenticated callers past 60 requests an hour per address, which shared CI Macs reach;
+  # the release pages carry the same version and the archive's digest.
+  web=https://github.com/actions/runner/releases
+  ver=${RUNNER_VERSION:-latest}; ver=${ver#v}
+  [ "$ver" != latest ] || ver=$(curl -fsSI --retry 5 "$web/latest" | tr -d '\r' | sed -n 's|^[Ll]ocation: .*/tag/v||p' | head -n1) || true
+  sha=
+  [ -z "$ver" ] || sha=$(curl -fsSL --retry 5 "$web/expanded_assets/v$ver" | tr '<' '\n' | awk -v n="actions-runner-osx-x64-$ver.tar.gz" '
+    index($0, n) { f = 1 }
+    f && /actions-runner-[a-z0-9-]*-[0-9.]*\.tar\.gz/ && !index($0, n) { exit }
+    f && match($0, /sha256:[0-9a-f]+/) { print substr($0, RSTART + 7, RLENGTH - 7); exit }') || true
+  printf '%s' "$sha" | grep -qE '^[0-9a-f]{64}$' || sha=
+  [ -z "$sha" ] || echo "layer: runner $ver read from GitHub's release pages (the API refused)"
+fi
 [ -n "$ver" ] && [ -n "$sha" ] || { echo "layer: cannot read the runner release" >&2; exit 1; }
 tgz=$(mktemp -d)/runner.tgz
 curl -fsSL --retry 5 -o "$tgz" "https://github.com/actions/runner/releases/download/v$ver/actions-runner-osx-x64-$ver.tar.gz"
