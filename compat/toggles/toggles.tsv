@@ -36,6 +36,6 @@ trim	speed	start	UVM_VMM_DROP_CLASSES	IOUSB*,IOHIDInterface,IOBluetooth*,AppleHS
 kexts	speed	start	UVM_VMM_KEXTS	kexts.txt	-	11.0.1-26.7.5	-	42
 lookups	speed	image	LIBNETWORK	-	1	12.0.1-26.7.5	-	38
 hashes	speed	image	CACHE_HASHES	code	all	11.0.1-26.7.5	-	43
-parts	speed	image	CACHE_HASHES	later	code	11.0.1-15.8.5	-	47
+parts	speed	image	CACHE_HASHES	later	code	11.0.1-26.7.5	-	47
 flags	speed	start	UVM_VMM_BOOT_FLAGS	0x49	0x79	10.8.5-26.7.5	-	26
 read-now	speed	start	UVM_VMM_READ_NOW	128	-	10.8.5-26.7.5	-	42

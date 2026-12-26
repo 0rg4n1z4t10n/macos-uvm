@@ -1,15 +1,29 @@
-From 4c8c300defc19ba2898e3eb2259848468242fc1d Mon Sep 17 00:00:00 2001
+From fc8b63f9ea340d1a14091edad24b198862db99ff Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 21:13:22 +0000
 Subject: [PATCH 3/3] macOS 26: the library cache's signature in two parts, by
- the host files thread (macos-26.patch, kcboot.c and its test only)
+ the host files thread (macos-26.patch, kcboot.c and its test only); the list
+ says so
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
+ vmm/hostbase/test_recipe.sh      |  2 +-
  vmm/hv/src/lib/firmware/kcboot.c | 90 ++++++++++++++++++++++++--------
  vmm/hv/tests/test_kcboot.py      | 45 +++++++++++++++-
- 2 files changed, 110 insertions(+), 25 deletions(-)
+ vmm/toggles/toggles.tsv          |  2 +-
+ 4 files changed, 112 insertions(+), 27 deletions(-)
 
+diff --git a/vmm/hostbase/test_recipe.sh b/vmm/hostbase/test_recipe.sh
+index 2d682915..d21c37fd 100755
+--- a/vmm/hostbase/test_recipe.sh
++++ b/vmm/hostbase/test_recipe.sh
+@@ -18,5 +18,5 @@ FAKE=24H300 from 3 "another build"
+ echo other > "$KERNEL"; rm -rf "$CACHE"; from 3 "another kernel"; echo kernel > "$KERNEL"
+ echo longer > "$t/root/bin/a"; rm -rf "$CACHE"; from 3 "other files"
+ "$here/base-spec.sh" recovery | grep -q '^skip' && { echo "recovery's own /System/Volumes is left out"; exit 1; }
+-VERSION=26.0 "$here/hostbase.sh" image "$t/26" small > /dev/null; grep -q '"cache_hashes": "code"' "$t/26/image.json" || { echo "toggles.tsv says one part for 26"; exit 1; }
++VERSION=27.0 "$here/hostbase.sh" image "$t/26" small > /dev/null; grep -q '"cache_hashes": "all"' "$t/26/image.json" || { echo "toggles.tsv says the whole signature for a macOS that nobody has looked at"; exit 1; }
+ echo "recipe: ok"
 diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
 index 5deb6f63..bf3df6f7 100644
 --- a/vmm/hv/src/lib/firmware/kcboot.c
@@ -220,6 +234,18 @@ index ce9de1bb..59ec1f61 100644
  plain = kernel("memset", False)
  archive = write("packed", packed(plain))
  code, text = load(archive, "0", 0)
+diff --git a/vmm/toggles/toggles.tsv b/vmm/toggles/toggles.tsv
+index ebdec619..ec55b66f 100644
+--- a/vmm/toggles/toggles.tsv
++++ b/vmm/toggles/toggles.tsv
+@@ -36,6 +36,6 @@ trim	speed	start	UVM_VMM_DROP_CLASSES	IOUSB*,IOHIDInterface,IOBluetooth*,AppleHS
+ kexts	speed	start	UVM_VMM_KEXTS	kexts.txt	-	11.0.1-26.7.5	-	42
+ lookups	speed	image	LIBNETWORK	-	1	12.0.1-26.7.5	-	38
+ hashes	speed	image	CACHE_HASHES	code	all	11.0.1-26.7.5	-	43
+-parts	speed	image	CACHE_HASHES	later	code	11.0.1-15.8.5	-	47
++parts	speed	image	CACHE_HASHES	later	code	11.0.1-26.7.5	-	47
+ flags	speed	start	UVM_VMM_BOOT_FLAGS	0x49	0x79	10.8.5-26.7.5	-	26
+ read-now	speed	start	UVM_VMM_READ_NOW	128	-	10.8.5-26.7.5	-	42
 -- 
 2.43.0
 

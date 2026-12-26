@@ -1,4 +1,4 @@
-From f7009eb84b8b6eebcf230b6ede0b0622c29072b2 Mon Sep 17 00:00:00 2001
+From 0fe39b418acefd7a438f28c4bddda307d37f4c8e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 21:06:29 +0000
 Subject: [PATCH 7/7] hostfs keeps files with accents, kana and Chinese

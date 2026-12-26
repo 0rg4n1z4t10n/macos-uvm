@@ -29,5 +29,5 @@ is() { got=$(awk -v version="$1" -v when="$2" -f toggles.awk toggles.tsv | sed -
 is 10.9.5 start DISKDEV ahci-hd; is 15.8.5 start DISKDEV virtio-blk; is 99 start DISKDEV virtio-blk
 is 10.9.5 start BOOT_ARGS "serial=0 keepsyms=1"; is 26.7.5 start BOOT_ARGS "serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2"; is "" start UVM_VMM_FAST_IPI 1
 is 99 start UVM_VMM_FAST_IPI ""; is 26.7.5 start UVM_VMM_FAST_IPI 1; is 99 start NETKEY com.apple.security.uvm-names-network-interfaces; is 13.0 start NETKEY ""
-is 10.9.5 image CACHE_HASHES all; is 26.7.5 image CACHE_HASHES code
+is 10.9.5 image CACHE_HASHES all; is 26.7.5 image CACHE_HASHES later; is 27.0 image CACHE_HASHES all
 echo "PASS: $(echo $versions | wc -w) versions, C and awk alike"

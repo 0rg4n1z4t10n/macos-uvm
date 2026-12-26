@@ -58,10 +58,10 @@ one `from: host` has as `small`. Its download is nearly as large as the whole, s
    Its last part holds the contents of the image's files, one after another, and the cache's files lie whole in it: their own headers say where each ends. In 15.8.5 they are 7 files of 4.98 GB,
    as on a Mac with 15; in 13.0 5 files of 3.46 GB, in 14.8.10 6 of 4.24 GB, in 26.7.5 7 of 5.79 GB (`compat/ci/cache-walk.py` **[L]**). So `uvm` needs no private function of Apple's for them. The other 50 to 220 MB of the image are WebKit and the like **[E]**;
    their names stand in the patch's first part, whose form isn't worked out. Apple's `RawImagePatch` (private, in `libParallelCompression` from 13 on) makes the whole image from it **[E]**.
-3. **Check it.** `uvm` makes one SHA-256 of everything (names, modes, owners, flags, contents) and compares it with the one that Linux machines made for that build. The first and the last build of each release have one; for
-   another build `uvm` says that it has none, and that the files came from Apple's server over https.
-   Every update also has a list with Apple's signature for Intel Macs (`*.mtree`). We expected hashes of the files in it. **It has none that can be read:** the list names each file and folder, with inodes and times, and a second
-   file, `digest.db`, is in a form of Apple's that nobody has described. <!-- digest -->
+3. **Check it.** `uvm` makes one SHA-256 of everything (names, modes, owners, flags, contents) and compares it with the one in its list. Linux machines made that list, and there each file was checked against Apple's signature
+   (`whole-macos.py VERSION DIR --signed`): every update has a list of all files (`*.mtree`) with Apple's signature on it for Intel Macs (`*.mtree.x86legacyap.im4m`). In it, `mtree.txt` has the names, and `digest.db`, in a form that
+   Apple hasn't described, a SHA-256 of each 16 KB of each file, filled up to a whole block. In 11.0.1 to 26.7.5 they fit for all files but the very small packed ones, which macOS keeps beside their names and not in blocks of their
+   own; those only have the SHA-256 of Apple's update as we got it over https **[L]**. The library cache is checked page by page against its own signature, and that one against the trust cache that Apple signed.
 4. **Make the disk.** `hostfs copy` and `base-spec.sh` make a base out of all of a macOS's files on an HFS+ volume today, for `from: host`. They get the unpacked folder in place of `/`, and a list with each file's real mode, owner and flags, since nothing is unpacked as root. The seal of
    Apple's system volume doesn't matter there, which is why macOS 11 and later can be put together from files at all.
 5. **The kernel** is the one of recovery, byte for byte (compared on 24H241 **[M]**), so all that we know about starting each version holds.
@@ -90,7 +90,8 @@ tools. It hasn't run yet.
 `compat/whole/base-check.sh VERSION WORK` unpacks a version, makes the boot disk with the scripts that uvm uses, lets Apple's `fsck_hfs` look at it, mounts it and compares every file, link, mode and owner with what came from Apple.
 `compat/whole/swift-check.sh` has uvm's own unpacker do the same version and compares both. `.github/workflows/compat-whole.yml` runs them for the versions in `compat/whole/request.json`.
 
-- **Names left out:** 18 to 52 files a version, whose names have letters outside ASCII. `hostfs` doesn't write those, for `from: host` either.
+- **Names:** 18 to 52 files a version have letters outside ASCII in their names. `hostfs` left them out until 26 December, for `from: host` too, and with them Apple's Japanese fonts. It keeps accents, kana and Chinese characters now, in the
+  two-part form that HFS+ wants.
 - **WebKit's helpers and the like**, the 50 to 220 MB of the image beside the library cache, are missing from 13 on.
 
 ## Only the library cache
