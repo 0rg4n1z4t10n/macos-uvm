@@ -108,13 +108,52 @@ Oldest and newest restore image of each release, five starts each, one release f
 
 ## Open: macOS 11
 
-None of its 33 builds, 13 images and 20 updates, has a kernel for a VM, and none names a virtual Mac in its list. The first is 12.0.1. This confirms what `loader.md` says about 11.0.1 and 11.6. It has to be supported later. What it would take:
+None of its 33 builds, 13 images and 20 updates, has a kernel for a VM; 12.0.1 is the first. So it takes a real Mac's kernel, or our own. Pedro's idea is the kernel of the Developer Transition Kit (ADP3,2 with an A12Z),
+and it is the best first target. Read on Linux (`compat/arm64/dtk.py`, 11.0.1 and 11.2.3), not started.
 
-- **A real Mac's kernel**, such as the M1's. It drives the processor's own interrupt controller (AIC), clock, power, serial port and storage. Our monitor would have to stand in for each, and for the parts that kernel asks for at its start.
-  [m1n1](https://github.com/AsahiLinux/m1n1) starts such kernels on a real M1 and passes the hardware through, which a guest of Apple's framework can't have.
-- **Or our own kernel** from Apple's public source for 11 (XNU 7195), built for a virtual Mac as 12's source allows, with 11's recovery on it. The drivers for a VM would have to come from 12, which mixes two versions; whether they load isn't known.
-- On Intel Macs 11 starts already.
+**Where it is.** In six public restore images: **11.0.1, 11.1, 11.2, 11.2.1, 11.2.2 and 11.2.3**, as `kernelcache.release.j273`, 86 MB unpacked, with its device tree of 266 nodes. Not in 11.3 or later, and in no update.
+The images of 11.0.1 to 11.2.3 also hold a second kernel for the same chip, `t485` ("iProd99,1").
+
+| | Transition Kit, 11.2.3 | M1, 11.2.3 | VM, 12.0.1 |
+|---|---|---|---|
+| Kinds of reads and writes of system registers that the VM's kernel hasn't got | **134** | 420 | |
+| Written for the hypervisor's level (EL2), which a guest doesn't start in | **no** | in part | no |
+| Entries to Apple's own protected level (`genter`), which a guest hasn't got | **0** | 7 | 0 |
+| Instructions of Apple's matrix unit | **0** | 168 | 0 |
+| Its virtio, GIC and generic PCI drivers | none | none | all |
+
+**What its kernel needs from a machine.** The two trees differ little here:
+
+| Device | Transition Kit | M1 | Our plan |
+|---|---|---|---|
+| Interrupts | `aic,1` | `aic,1` | needed: a new, small device in the monitor, one for both |
+| Timer | ARM's own | ARM's own | there already |
+| Serial port | `uart-1,samsung` | the same | needed to see anything: a new device with eight registers |
+| Memory controller's lock registers (`chosen/lock-regs`) | yes | yes | needed: the kernel panics without the node. It only reads limits and writes a lock, so plain numbers do |
+| Processor's own registers, about 134 kinds: performance counters, tuning, kernel text lock (KTRR), page permissions (APRR), signals between processors | trap to the monitor | more, and other ones | store and give back, as we do for 12 to 27; signals between processors need a real answer from the second processor on |
+| Power and clocks, IOMMUs (DART), NVMe storage behind a coprocessor, secure processor, graphics, USB, PCIe | drivers wait for their nodes | the same | leave the nodes out; not seen that it starts without them |
+
+- **Storage:** none needed at first. The kernel can take its root from a RAM disk, so recovery is mapped in from a file, as in today's compatible start.
+- **Commands:** over the serial port at first, since there is no vsock driver.
+- **Network and a disk to write on** are the hard part: there is no virtio driver in this kernel. It does have Apple's drivers for an Intel I210 network card and for USB 3 controllers on PCI, but the only PCI host it knows is
+  the A12Z's own. Either we imitate that one, or we add a small driver of ours to the kernel collection. Not studied.
+
+**What a VM on an M5 can't give:** APRR and the protected level behind it. Without it page permissions stay as the page tables say: the protection between the kernel and its page table code is gone, but the code should run.
+That is what others saw: Zhuowei Zhang [started](https://worthdoingbadly.com/xnuqemu3/) a kernel collection of a macOS 11.0.1 beta for the A12Z in QEMU up to launchd, with no change to the kernel's file, signature checks turned off from a debugger, only
+interrupts, timer and serial port, an iPad's device tree with everything else off, and an iOS RAM disk. It ran with one processor, and QEMU ignored pointer authentication. 16 KB pages are the same everywhere.
+Two instructions that compress memory pages (`wkdmc`, `wkdmd`) aren't in the VM's kernel; whether a guest may use them isn't known, and it matters only when memory runs short.
+
+**Judgement**
+
+1. **Transition Kit first.** It is made for a chip without a hypervisor, so it starts at a guest's level, and someone has shown that it needs three devices. Its limit: 11.0.1 to 11.2.3. Whether its last kernel also runs the recovery of 11.3 to 11.7.11 is a guess worth one try.
+2. **M1 later,** for 11.3 to 11.7.11, if that try fails. The interrupt, serial and lock devices carry over. Its kernel uses Apple's protected level and is started at EL2, and neither was tried in a guest by us.
+3. **Our own kernel last.** Apple's source for 11.0.1 names the A12Z as a target, but leaves out headers and the drivers. It would help to look inside, not to ship.
+
+**First small step,** all on Linux: the loader takes this kernel and a tree with one processor, interrupts, serial port and lock registers, and the monitor gets the two devices, with tests.
+Then one start on a Mac with the image's own RAM disk. It has passed when the kernel's first line comes out of the serial port. On Intel Macs 11 starts already.
 
 ## Sources
 
 Apple: restore images and updates on updates.cdn-apple.com; [XNU's source](https://github.com/apple-oss-distributions/xnu), read. Addresses of images: [ipsw.me](https://ipsw.me) and Apple's list in the Wayback Machine. Read, not copied: Ambrosia (GPL-2.0-or-later or LGPL-3.0-or-later).
+For macOS 11: [Zhuowei Zhang's start of an A12Z kernel in QEMU](https://worthdoingbadly.com/xnuqemu3/); XNU 7195.50.7.100.1 (`start.s`, `amcc_rorgn.c`, `pe_serial.c`, `board_config.h`); the pages of
+[qemu-t8030](https://github.com/TrungNguyen1909/qemu-t8030/wiki/Bringing-up-the-emulator) and [Inferno](https://github.com/ifquant/Inferno) (GPL-3.0 and AGPL-3.0), which emulate Apple chips for iOS with their NVMe storage; no code of theirs was opened.
