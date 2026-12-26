@@ -162,7 +162,7 @@ static void play(void) {
         NSMenu *dock = [(id<NSApplicationDelegate>)NSApp.delegate applicationDockMenu:NSApp];
         NSMutableArray *titles = [NSMutableArray array];
         for (NSMenuItem *i in dock.itemArray) [titles addObject:[NSString stringWithFormat:@"%@%@", i.title, i.state ? @"*" : @""]];
-        CHECK([[titles componentsJoinedByString:@" "] isEqual:@"front* back small  New Shell New Shell with  Same Other"], "the Dock's menu: %s", [titles componentsJoinedByString:@" "].UTF8String);
+        CHECK([[titles componentsJoinedByString:@" "] isEqual:@"front* back small  New Shell New Shell with  Same Other  Show Whole Screen"], "the Dock's menu: %s", [titles componentsJoinedByString:@" "].UTF8String);
         [dock performActionForItemAtIndex:1];
         [dock performActionForItemAtIndex:4];
         [[dock itemWithTitle:@"New Shell with"].submenu performActionForItemAtIndex:0];
