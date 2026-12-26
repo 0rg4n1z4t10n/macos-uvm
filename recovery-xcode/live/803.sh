@@ -1,7 +1,8 @@
-# Full builds as a layer on plain recovery: a disk stands in for /System/Library and brings full macOS's libraries, which programs get from launchd's start on. Does the app build for iPhone?
+# Is the start with everything slower on this VMM because its disk is now over 10 GB (6 GB of room for a writable system)? The same disk with 1 GB of room, in turns.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down > /dev/null 2>&1; DEMAND=1 REST=1 "$T/mkmap.sh" rest cache jobs files 2>&1 | tail -1 | cut -c1-200; DEMAND=1 "$T/mkmap.sh" syslib syslib cache jobs files 2>&1 | tail -1 | cut -c1-200
-export BOOT=rest SYSLIB=syslib MEM=6G; cp -c fresh.dmg work.dmg
-simvm || { savelogs 803; exit 1; }
-g "mount | grep System/Library; cat /var/run/uvm-layers/[0-9]*"
-g -t 900 "/usr/local/uvm/app.sh device"; savelogs 803
+down > /dev/null 2>&1; rt=$("$T/runtimedisk.sh"):ro; export MEM=4G LIMIT=40
+sed "s/^room	6144/room	1024/" all/spec > small.lines; mkdir -p small.new; cp small.lines small.new/spec; grep -n "^room" small.new/spec
+(. "$T/spec.sh"; finish_map small); grep -o '"disk": [0-9]*' small/disk.json
+for r in 1 2 3; do for v in all small; do
+  cp -c fresh.dmg work.dmg; echo "$r $v: $(up $v xcode/disk.map:ro "$rt" work.dmg 2>&1 | tail -1)"; down
+done; done
