@@ -6,7 +6,7 @@ whether the version needs it to start, whether it only makes it faster, and wher
 - `compat/toggles/toggles.tsv` is the list for programs: one line per change with the versions where it is on, how to set it and how to turn it off.
 - `compat/toggles/results.jsonl` is what was found, one line per build. `compat/ci/toggles.sh` finds it again, `compat/ci/toggles-table.py` writes the list and the tables below from it.
 
-**How it was looked at.** <!-- count -->90 builds from 10.9.5 to 26.7.5, read on Linux<!-- end --> machines with the VMM's own loader (`compat/ci/toggles-check.py`): each change is made by itself in the loaded copy of that version's kernel, and the memory is compared with
+**How it was looked at.** <!-- count -->186 builds from 10.8.5 to 26.7.5, read on Linux<!-- end --> machines with the VMM's own loader (`compat/ci/toggles-check.py`): each change is made by itself in the loaded copy of that version's kernel, and the memory is compared with
 the kernel as it is in the file. Apple's code doesn't run there. What ran on GitHub's Macs, the first and the last version of each release, is in [guest-versions.md](guest-versions.md).
 
 | In a cell | Means |
@@ -21,70 +21,71 @@ the kernel as it is in the file. Apple's code doesn't run there. What ran on Git
 ## In groups
 
 <!-- groups -->
-- **Most versions** (31): Machine ID and an empty settings store [10.9.5-12.7.6,14.0-26.7.5]; The VMM starts the kernel itself, no firmware [10.9.5-12.7.6,14.0-26.7.5]; Disk on AHCI in place of virtio [10.9.5-10.15.7]; Network card e1000 in place of virtio [10.9.5-10.15.7]; Commands over a small shared disk in place of vsock [10.9.5-10.15.7]; Each VM writes to its own copy of the system disk [10.9.5-10.15.7]; Guest programs built for old systems, free space on the system disk [10.9.5-10.15.7]; The application firewall isn't loaded [10.9.5-12.7.6,14.0-26.7.5]; The commpage's first write before its address is known [10.9.5-12.7.6,14.0-14.6.1,14.7.2-26.6.1,26.7.2-26.7.5]; Silent serial line [10.9.5-12.7.6,14.0-26.7.5]; No zeroing of zeros [10.9.5-12.3,12.5.1-12.7.6,14.0-26.7.5]; Page records set up later [11.0.1-12.7.6,14.0-26.7.5]; Page records for 512 MB at the start [11.0.1-12.7.6,14.0-26.7.5]; Page records in 16 MB steps [10.14.6-12.7.6,14.0-26.7.5]; The rest of the page records 5 s on, by a thread that gives way [10.14.6-12.7.6,14.0-26.6.1,26.7.2-26.7.5]; An eighth of the page buckets [10.9.5-12.7.6,14.0-26.7.5]; Reads of 256 KB at a page fault [10.10.5-12.7.6,14.0-26.7.5]; 1,024 disk buffers at the start [11.0.1-12.7.6,14.0-26.7.5]; No wait for the clock's driver [10.9.5-12.7.6,14.0-26.7.5]; The start's own code stays in memory [10.9.5-12.7.6,14.0-26.7.5]; Quicker calls between processors [10.9.5-12.7.6,14.0-26.7.5]; Symbol table left out [11.0.1-12.7.6,14.0-26.7.5]; Symbol table kept, not given back [10.9.5-10.15.7]; Shorter driver list [11.0.1-12.7.6,14.0-26.7.5]; Drivers left out that nothing here needs [11.0.1-12.7.6,14.0-14.8.10,15.0.1-26.7.4]; Library cache with hashes for its code only [11.0.1-12.7.6,14.0-26.7.5]; Our own process 1, without libraries [10.9.5-12.7.6,14.0-26.7.5]; HFS+ root disk [10.9.5-12.7.6,14.0-26.7.5]; Boot flags 0x49 [10.9.5-12.7.6,14.0-26.7.5]; Disk reads of 128 KB at once [10.9.5-12.7.6,14.0-26.7.5]; What only the VMM does: timers (17), memory lined up (18), vmnet beside the VM (15), fewer stops (25), processors first (24), no exit at PAUSE (40), no screen (5), its own SMC (9), interrupt routes (41) [10.9.5-12.7.6,14.0-26.7.5].
-- **A few versions** (6): The VM shows an Ivy Bridge processor [10.9.5-10.11.6]; Our program may name the network card [14.0-26.7.5]; Two log buffers a processor [12.1-12.7.6,14.0-26.7.5]; No page tables for an unused region [12.1-12.7.6,14.0-26.7.5]; Name lookups without libnetwork [12.1-12.7.6,14.0-26.7.5]; The library cache's signature in two parts [11.0.1-12.7.6,14.0-15.8.5].
-- **One release only** (3): Shared folders (Apple's virtio-fs driver) [15.0-15.8.5]; No zeroing of the memory for a panic [15.4.1-15.8.5]; Files read ahead from a list for the build [15.0-15.8.5].
+- **Every version, 10.8 to 26** (15): Machine ID and an empty settings store; The VMM starts the kernel itself, no firmware; The application firewall isn't loaded; The commpage's first write before its address is known; Silent serial line; No zeroing of zeros; An eighth of the page buckets; No wait for the clock's driver; The start's own code stays in memory; Quicker calls between processors; Our own process 1, without libraries; HFS+ root disk; Boot flags 0x49; Disk reads of 128 KB at once; What only the VMM does: timers (17), memory lined up (18), vmnet beside the VM (15), fewer stops (25), processors first (24), no exit at PAUSE (40), no screen (5), its own SMC (9), interrupt routes (41).
+- **Most versions** (21): The VM shows an Ivy Bridge processor [10.8.5-10.12.6]; Disk on AHCI in place of virtio [10.8.5-10.15.7]; Network card e1000 in place of virtio [10.8.5-10.15.7]; Commands over a small shared disk in place of vsock [10.8.5-10.15.7]; Each VM writes to its own copy of the system disk [10.8.5-10.15.7]; Guest programs built for old systems, free space on the system disk [10.8.5-10.15.7]; Page records set up later [11.0.1-26.7.5]; Page records for 512 MB at the start [11.0.1-26.7.5]; Page records in 16 MB steps [10.14.6-26.7.5]; The rest of the page records 5 s on, by a thread that gives way [10.14.6-11.6.7,11.7-13.2.1,13.4-15.7.1,15.7.3-26.6.2,26.7.2-26.7.5]; Reads of 256 KB at a page fault [10.10.5-26.7.5]; 1,024 disk buffers at the start [11.0.1-26.7.5]; Two log buffers a processor [12.0.1-26.7.5]; No page tables for an unused region [12.0.1-26.7.5]; Symbol table left out [11.0.1-26.7.5]; Symbol table kept, not given back [10.8.5-10.15.7]; Shorter driver list [11.0.1-26.7.5]; Drivers left out that nothing here needs [11.0.1-26.7.5]; Name lookups without libnetwork [12.0.1-26.7.5]; Library cache with hashes for its code only [11.0.1-26.7.5]; The library cache's signature in two parts [11.0.1-15.8.5].
+- **A few versions** (1): Our program may name the network card [14.0-26.7.5].
+- **One release only** (3): Shared folders (Apple's virtio-fs driver) [15.0-15.8.5]; No zeroing of the memory for a panic [15.4-15.8.5]; Files read ahead from a list for the build [15.0-15.8.5].
 <!-- end -->
 
 ## Needed to start
 
 <!-- boot -->
-| Change | 10.9 | 10.10 | 10.11 | 10.13 | 10.14 | 10.15 | 11 | 12 | 13 | 14 | 15 | 26 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Machine ID and an empty settings store (13) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| The VMM starts the kernel itself, no firmware (12) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| The VM shows an Ivy Bridge processor | **yes** | **yes** | **yes** | – | – | – | – | – | – | – | – | – |
-| Disk on AHCI in place of virtio (19) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | – | – | – | – | – | – |
+| Change | 10.8 | 10.9 | 10.10 | 10.11 | 10.12 | 10.13 | 10.14 | 10.15 | 11 | 12 | 13 | 14 | 15 | 26 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Machine ID and an empty settings store (13) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| The VMM starts the kernel itself, no firmware (12) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| The VM shows an Ivy Bridge processor | **yes** | **yes** | **yes** | **yes** | **yes** | – | – | – | – | – | – | – | – | – |
+| Disk on AHCI in place of virtio (19) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | – | – | – | – | – | – |
 <!-- end -->
 
 ## Starts without it, but something is missing
 
 <!-- works -->
-| Change | 10.9 | 10.10 | 10.11 | 10.13 | 10.14 | 10.15 | 11 | 12 | 13 | 14 | 15 | 26 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Network card e1000 in place of virtio | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | – | – | – | – | – | – |
-| Commands over a small shared disk in place of vsock | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | – | – | – | – | – | – |
-| Each VM writes to its own copy of the system disk | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | – | – | – | – | – | – |
-| Guest programs built for old systems, free space on the system disk | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | – | – | – | – | – | – |
-| Shared folders (Apple's virtio-fs driver) | no | no | no | no | no | no | no | no | fits | fits | **yes** | fits |
-| Our program may name the network card (14) | – | – | – | – | – | – | – | – | – | **yes** | **yes** | **yes** |
-| The application firewall isn't loaded | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| The commpage's first write before its address is known (48) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | fits | **yes**, 15 of 16 | **yes** | **yes**, 11 of 12 |
+| Change | 10.8 | 10.9 | 10.10 | 10.11 | 10.12 | 10.13 | 10.14 | 10.15 | 11 | 12 | 13 | 14 | 15 | 26 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Network card e1000 in place of virtio | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | – | – | – | – | – | – |
+| Commands over a small shared disk in place of vsock | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | – | – | – | – | – | – |
+| Each VM writes to its own copy of the system disk | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | – | – | – | – | – | – |
+| Guest programs built for old systems, free space on the system disk | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | – | – | – | – | – | – |
+| Shared folders (Apple's virtio-fs driver) | no | no | no | no | no | no | no | no | no | no | fits | fits | **yes** | fits |
+| Our program may name the network card (14) | – | – | – | – | – | – | – | – | – | – | – | **yes** | **yes** | **yes** |
+| The application firewall isn't loaded | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| The commpage's first write before its address is known (48) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes**, 32 of 34 | **yes** | **yes**, 19 of 21 |
 <!-- end -->
 
 ## Only faster
 
 <!-- speed -->
-| Change | 10.9 | 10.10 | 10.11 | 10.13 | 10.14 | 10.15 | 11 | 12 | 13 | 14 | 15 | 26 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Silent serial line (6) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| No zeroing of zeros (22) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes**, 13 of 14 | fits | **yes** | **yes** | **yes** |
-| Page records set up later (20) | no | no | no | no | fits | fits | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| Page records for 512 MB at the start (42) | no | no | no | no | fits | fits | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| Page records in 16 MB steps (28) | no | no | no | no | **yes** | **yes** | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| The rest of the page records 5 s on, by a thread that gives way (29) | no | no | no | no | **yes** | **yes** | **yes** | **yes** | fits from 13.4.1 | **yes** | **yes** | **yes**, 11 of 12 |
-| An eighth of the page buckets (42) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| Reads of 256 KB at a page fault (42) | no | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| 1,024 disk buffers at the start (46) | fits | fits | fits | fits | fits | fits | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| Two log buffers a processor (46) | no | no | no | no | no | no | no | **yes** | fits | **yes** | **yes** | **yes** |
-| No wait for the clock's driver (46) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| The start's own code stays in memory (46) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| No zeroing of the memory for a panic (46) | no | no | no | no | no | no | no | no | no | no | **yes** from 15.4.1 | no |
-| No page tables for an unused region (46) | no | no | no | no | no | no | no | **yes** | fits | **yes** | **yes** | **yes** |
-| Quicker calls between processors (42) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| Symbol table left out (42) | no | no | no | no | no | no | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| Symbol table kept, not given back (21) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | – | – | – | – | – | – |
-| Shorter driver list (23) | fits | fits | fits | fits | **stops** | fits | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| Drivers left out that nothing here needs (42) | no | no | no | no | no | no | **yes** | **yes** | fits | **yes** | **yes** from 15.0.1 | **yes** to 26.7.4 |
-| Name lookups without libnetwork (38) | no | no | no | no | no | no | no | **yes** | fits | **yes** | **yes** | **yes** |
-| Library cache with hashes for its code only (43) | no | no | no | no | no | no | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| The library cache's signature in two parts (47) | no | no | no | no | no | no | **yes** | **yes** | fits | fits | **yes** | no |
-| Files read ahead from a list for the build (43) | no | no | no | no | no | no | fits | fits | fits | fits | **yes** | fits |
-| Our own process 1, without libraries (4) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| HFS+ root disk (30) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| Boot flags 0x49 (26) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| Disk reads of 128 KB at once (42) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
-| What only the VMM does: timers (17), memory lined up (18), vmnet beside the VM (15), fewer stops (25), processors first (24), no exit at PAUSE (40), no screen (5), its own SMC (9), interrupt routes (41) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | fits | **yes** | **yes** | **yes** |
+| Change | 10.8 | 10.9 | 10.10 | 10.11 | 10.12 | 10.13 | 10.14 | 10.15 | 11 | 12 | 13 | 14 | 15 | 26 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Silent serial line (6) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| No zeroing of zeros (22) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes**, 25 of 26 | **yes** | **yes** | **yes** | **yes** |
+| Page records set up later (20) | no | no | no | no | no | no | fits | fits | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| Page records for 512 MB at the start (42) | no | no | no | no | no | no | fits | fits | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| Page records in 16 MB steps (28) | no | no | no | no | no | no | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| The rest of the page records 5 s on, by a thread that gives way (29) | no | no | no | no | no | no | **yes** | **yes** | **yes**, 32 of 33 | **yes** | **yes**, 32 of 34 | **yes** | **yes**, 29 of 30 | **yes**, 19 of 21 |
+| An eighth of the page buckets (42) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| Reads of 256 KB at a page fault (42) | no | no | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| 1,024 disk buffers at the start (46) | fits | fits | fits | fits | fits | fits | fits | fits | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| Two log buffers a processor (46) | no | no | no | no | no | no | no | no | no | **yes** | **yes** | **yes** | **yes** | **yes** |
+| No wait for the clock's driver (46) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| The start's own code stays in memory (46) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| No zeroing of the memory for a panic (46) | no | no | no | no | no | no | no | no | no | no | no | no | **yes** from 15.4 | no |
+| No page tables for an unused region (46) | no | no | no | no | no | no | no | no | no | **yes** | **yes** | **yes** | **yes** | **yes** |
+| Quicker calls between processors (42) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| Symbol table left out (42) | no | no | no | no | no | no | no | no | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| Symbol table kept, not given back (21) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | – | – | – | – | – | – |
+| Shorter driver list (23) | fits | fits | fits | fits | fits | fits | **stops** | fits | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| Drivers left out that nothing here needs (42) | no | no | no | no | no | no | no | no | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| Name lookups without libnetwork (38) | no | no | no | no | no | no | no | no | no | **yes** | **yes** | **yes** | **yes** | **yes** |
+| Library cache with hashes for its code only (43) | no | no | no | no | no | no | no | no | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| The library cache's signature in two parts (47) | no | no | no | no | no | no | no | no | **yes** | **yes** | **yes** | fits | **yes** | no |
+| Files read ahead from a list for the build (43) | no | no | no | no | no | no | no | no | fits | fits | fits | fits | **yes** | fits |
+| Our own process 1, without libraries (4) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| HFS+ root disk (30) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| Boot flags 0x49 (26) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| Disk reads of 128 KB at once (42) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
+| What only the VMM does: timers (17), memory lined up (18), vmnet beside the VM (15), fewer stops (25), processors first (24), no exit at PAUSE (40), no screen (5), its own SMC (9), interrupt routes (41) | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** | **yes** |
 <!-- end -->
 
 ## Why not everywhere
