@@ -330,7 +330,8 @@ public final class DirectBootProcess: @unchecked Sendable {
         sigfillset(&all)
         posix_spawnattr_setsigmask(&attributes, &none)
         posix_spawnattr_setsigdefault(&attributes, &all)
-        posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF))
+        posix_spawnattr_setpgroup(&attributes, 0)
+        posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETPGROUP))
 
         var child: pid_t = 0
         let rc = withCStringArray(argv) { cargv in
@@ -413,13 +414,41 @@ public final class DirectBootProcess: @unchecked Sendable {
         return exitStatus
     }
 
+    /// The VMM's process while it runs, from uvm-start's events.
+    public var runningVMM: pid_t? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !events.contains(where: { $0.event == "exited" }), let vmm = events.first(where: { $0.event == "started" })?.pid, vmm > 1 else { return nil }
+        return vmm
+    }
+
+    /// Ends uvm-start, the VMM and whatever else uvm-start started (its process group), even if they ignore the power-off.
+    public func forceKill() {
+        if let vmm = runningVMM { _ = kill(vmm, SIGKILL) }
+        _ = killpg(pid, SIGKILL)
+        _ = kill(pid, SIGKILL)
+    }
+
+    /// Seconds a VMM may ignore the power-off before it is killed; UVM_VMM_KILL_AFTER changes it, for tests.
+    public static var killAfter: Double {
+        ProcessInfo.processInfo.environment["UVM_VMM_KILL_AFTER"].flatMap(Double.init) ?? 30
+    }
+
     /// Powers off and waits; kills only if the VMM ignores the power-off for `grace` seconds.
-    public func stopForGood(grace: Double = 30) -> DirectBoot.Exit {
+    public func stopForGood(grace: Double = DirectBootProcess.killAfter) -> DirectBoot.Exit {
         if let exit = exitStatus { return exit }
         powerOff()
         if let exit = wait(timeout: grace) { return exit }
-        _ = kill(pid, SIGKILL)
+        forceKill()
         return wait() ?? .signal(SIGKILL)
+    }
+
+    /// Powers off now, and kills after `grace` seconds if the VMM ignores it.
+    public func powerOff(killAfter grace: Double) {
+        powerOff()
+        Thread.detachNewThread { [self] in
+            if wait(timeout: grace) == nil { forceKill() }
+        }
     }
 }
 

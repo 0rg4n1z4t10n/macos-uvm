@@ -313,7 +313,7 @@ final class DirectBootSession: @unchecked Sendable {
         Thread.detachNewThread { [self] in
             let inTime = synced.wait(timeout: .now() + 5) == .success
             locked { if inTime && syncAnswered && !killRequested { syncedStop = true } }
-            process.powerOff()
+            process.powerOff(killAfter: DirectBootProcess.killAfter)
         }
     }
 
@@ -346,7 +346,7 @@ final class DirectBootSession: @unchecked Sendable {
         case "KILL":
             locked { stopRequested = true; killRequested = true; syncedStop = false }
             reply(client, "OK"); close(client)
-            process?.powerOff()
+            process?.powerOff(killAfter: min(5, DirectBootProcess.killAfter))
         case "PAUSE":
             reply(client, pause.pause(pid: vmmPID)); close(client)
         case "RESUME":

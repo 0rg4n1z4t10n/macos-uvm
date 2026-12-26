@@ -70,6 +70,9 @@ check "UDP is refused" '"$uvm" run --rm -p 53:53/udp local/x:1 2>&1 | grep "only
 check "0.0.0.0 is passed on" 'rm -rf /tmp/guest-src; "$uvm" run -d --name c -p 0.0.0.0:18090:80 local/x:1 && [ "$("$uvm" port c 80)" = 0.0.0.0:18090 ]'
 "$uvm" rm -f c
 check "two folders for one place are refused" '"$uvm" run --rm -v "$W/src:/tmp/x" -v "$W/look:/tmp/x/" local/x:1 -- true; [ $? -eq 2 ]'
+gone() { for p; do case $(ps -o stat= -p "$p" 2> /dev/null) in ''|Z*) ;; *) return 1 ;; esac; done; }
+check "uvm stop ends a VMM that ignores the power-off, with what it started, and says so only then" 'TEST_STUCK=$W/stuck UVM_VMM_KILL_AFTER=2 "$uvm" run -d --name stuck local/x:1 > /dev/null && sleep 1 && "$uvm" stop stuck && sleep 0.5 && gone $(cat "$W/stuck") && "$uvm" rm stuck > /dev/null'
+check "a start whose guest never answers ends its VMM too" 'TEST_STUCK=$W/stuck2 TEST_SILENT=1 UVM_VMM_KILL_AFTER=2 UVM_START_TIMEOUT=3 "$uvm" run --rm local/x:1 -- true 2> /dev/null; [ -s "$W/stuck2" ] && sleep 0.5 && gone $(cat "$W/stuck2")'
 check "a VMM that publishes nothing is refused" '! TEST_OLD_VMM=1 "$uvm" run --rm -p 18095:80 local/x:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "port-not-published" "$W/err"'
 python3 - "$UVM_HOME" "$W" <<'P'
 import glob, json, sys

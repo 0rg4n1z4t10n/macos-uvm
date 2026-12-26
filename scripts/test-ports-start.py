@@ -109,7 +109,7 @@ listener = socket.socket(socket.AF_UNIX)
 listener.bind("vsock/connect")
 listener.listen()
 threading.Thread(target=serve, args=(listener, to_agent), daemon=True).start()
-agent = subprocess.Popen([os.environ["UVM_GUEST_AGENT"], "agent", "--unix", vm + "/vsock/agent.sock", "--ready", vm + "/vsock/00000002.00001b9f", "--no-vsock"])
+agent = subprocess.Popen(["sleep", "1000"]) if os.environ.get("TEST_SILENT") else subprocess.Popen([os.environ["UVM_GUEST_AGENT"], "agent", "--unix", vm + "/vsock/agent.sock", "--ready", vm + "/vsock/00000002.00001b9f", "--no-vsock"])
 
 
 def off(*_):
@@ -118,7 +118,11 @@ def off(*_):
     os._exit(0)
 
 
+# TEST_STUCK=FILE: a VMM that ignores the power-off, as killtrace.sh on Linux found; its pid and the agent's go to FILE.
+stuck = os.environ.get("TEST_STUCK")
+if stuck:
+    open(stuck, "a").write("%d %d\n" % (os.getpid(), agent.pid))
 for s in (signal.SIGTERM, signal.SIGQUIT, signal.SIGINT):
-    signal.signal(s, off)
+    signal.signal(s, signal.SIG_IGN if stuck else off)
 agent.wait()
 off()
