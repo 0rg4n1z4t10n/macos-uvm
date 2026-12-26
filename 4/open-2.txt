@@ -1,0 +1,5 @@
+port 49388
+lab: connection 1 opens
+lab: 1: perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep 904'
+lab: connection 1 is closed
+lab: the session is closed, and nothing that it started runs any more

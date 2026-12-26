@@ -1,0 +1,236 @@
+a60875f The sandbox for experiments hides the settings of the firmware
+== without windows
+right: a command runs and writes to its folder
+right: it reads macOS's own files and ours
+right: a file in the home folder can't be read
+right: nor by its other path
+right: nor through a link
+right: the home folder can't be listed
+right: nor what is in it
+right: nor other disks and shared places
+right: nothing can be written to the home folder
+right: nor beside its own folder
+right: nor to the shared temporary folder
+right: no program can be made that runs as somebody else
+right: another port of this Mac can't be reached
+right: no port can be opened
+right: the home network can't be reached
+lab: a connection was refused: CONNECT github.com:443 HTTP/1.1
+right: nor the internet
+lab: a connection was refused: CONNECT 192.168.1.1:443 HTTP/1.1
+lab: a connection was refused: CONNECT localhost:443 HTTP/1.1
+right: nor the home network by way of the download proxy
+right: the keychain can't be read
+right: the clipboard can't be read
+right: no picture of the screen can be taken
+right: no app can be opened
+right: no other app can be told what to do
+right: nothing can be left for launchd
+right: no administrator rights
+right: the system's log can't be read
+right: its folder can't be taken away or replaced
+WRONG: what other programs were started with can't be read:  /Users/runner/Library/Caches/macos-uvm-lab-test/app/test_lab /Users/runner/Library/Cache
+right: nor which programs run
+right: the window server can't be asked
+right: none of 26 numbers, addresses and names of this Mac can be read
+right: settings can't be changed
+right: a program that hides from its parent starts
+right: it's found and ended with the rest
+right: programs of others are left alone, in a sandbox of their own or in none
+1 wrong
+lab: the session is closed, and nothing that it started runs any more
+== with windows
+right: a command runs and writes to its folder
+right: it reads macOS's own files and ours
+right: a file in the home folder can't be read
+right: nor by its other path
+right: nor through a link
+right: the home folder can't be listed
+right: nor what is in it
+right: nor other disks and shared places
+right: nothing can be written to the home folder
+right: nor beside its own folder
+right: nor to the shared temporary folder
+right: no program can be made that runs as somebody else
+right: another port of this Mac can't be reached
+right: no port can be opened
+right: the home network can't be reached
+lab: a connection was refused: CONNECT github.com:443 HTTP/1.1
+right: nor the internet
+lab: a connection was refused: CONNECT 192.168.1.1:443 HTTP/1.1
+lab: a connection was refused: CONNECT localhost:443 HTTP/1.1
+right: nor the home network by way of the download proxy
+right: the keychain can't be read
+right: the clipboard can't be read
+right: no picture of the screen can be taken
+right: no app can be opened
+right: no other app can be told what to do
+right: nothing can be left for launchd
+right: no administrator rights
+right: the system's log can't be read
+right: its folder can't be taken away or replaced
+WRONG: what other programs were started with can't be read:  /Users/runner/Library/Caches/macos-uvm-lab-test/app/test_lab /Users/runner/Library/Cache
+right: nor which programs run
+right: it can ask the window server, as you allowed
+right: none of 26 numbers, addresses and names of this Mac can be read
+right: settings can't be changed
+right: a program that hides from its parent starts
+right: it's found and ended with the rest
+right: programs of others are left alone, in a sandbox of their own or in none
+1 wrong
+lab: the session is closed, and nothing that it started runs any more
+/Users/runner/Library/Caches/macos-uvm-lab-test/lab/bin/vm: replacing existing signature
+== a session without windows
+right: a command runs with the key
+right: another key gets nothing
+right: a shell isn't given
+right: a file arrives
+right: the command is in the log
+right: no home folder
+right: Apple's download server answers
+right: the hypervisor answers inside as outside: vm 0xfae9400f, vm 0xfae9400f
+graphics card: 6 right, 0 wrong
+red picture: right, 10 ms, 4096 of 4096 are ffff0000, the first is ffff0000; read directly 4096 of 4096 are ffff0000, the first is ffff0000, status 4
+red picture of the card's own: right, 3 ms, 4096 of 4096 are ffff0000, the first is ffff0000, status 4
+red surface: right, 2 ms, 4096 of 4096 are ffff0000, the first is ffff0000; read directly 4096 of 4096 are ffff0000, the first is ffff0000, status 4
+right: a third VM is ended
+right: a hidden program runs
+right: a full folder ends everything
+right: and says why
+right: so does too much memory
+right: and says why
+right: a hidden program runs again
+arm64-boot-test/test/lab.sh: line 62: 23134 Killed: 9               ( exec "$t/app/test_lab" open "$t/lab" "$t" "$t/app" "$t/app/uvm-remote" "$key" "$1" ) < "$t/hold" > "$out/$2" 2>&1
+right: it ends when this side is killed
+right: and runs in a new session
+right: Stop ends it
+right: a program in a sandbox of its own is still there
+== a session with windows
+arm64-boot-test/test/lab.sh: line 15: 23131 Terminated: 15          sandbox-exec -p '(version 1)(allow default)' /bin/sleep 899
+right: a window of ours opens
+graphics card: 6 right, 0 wrong
+== the folder
+right: a program inside empties its folder but can't replace it
+right: with a link in its place nothing starts
+right: nor a session
+right: Remove Files takes the link and not what is behind it
+  open: lab: program 23200 is one VM too many and was ended
+  open: lab: connection 11 is closed
+  open: lab: connection 12 opens
+  open: lab: 12: perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep 900'
+  open: lab: connection 12 is closed
+  open: lab: connection 13 opens
+  open: lab: 13: dd if=/dev/zero of=big bs=1m count=400
+  open: lab: connection 13 is closed
+  open: lab: connection 10 is closed
+  open: lab: connection 9 is closed
+  open: lab: its folder is full, so everything in the sandbox was ended
+  open: over: its folder is full
+  open: lab: its folder is full, so everything in the sandbox was ended
+  open: over: its folder is full
+  open: lab: connection 14 opens
+  open: lab: 14: perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep 902'
+  open: lab: connection 14 is closed
+  open: lab: connection 15 opens
+  open: lab: 15: eat
+  open: lab: connection 15 is closed
+  open: lab: its programs used more memory than is allowed together, so everything in the sandbox was ended
+  open: over: its programs used more memory than is allowed together
+  open: lab: connection 16 opens
+  open: lab: 16: perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep 901'
+  open: lab: connection 16 is closed
+  open-2: port 49647
+  open-2: lab: connection 1 opens
+  open-2: lab: 1: perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep 904'
+  open-2: lab: connection 1 is closed
+  open-2: lab: the session is closed, and nothing that it started runs any more
+  open-windows: port 49650
+  open-windows: lab: connection 1 opens
+  open-windows: lab: 1: hello --ready
+  open-windows: lab: connection 1 is closed
+  open-windows: lab: connection 2 opens
+  open-windows: lab: 2: draw metal
+  open-windows: lab: connection 2 is closed
+  open-windows: lab: the session is closed, and nothing that it started runs any more
+sort: Broken pipe
+ 341 Sandbox: sh deny(1) file-read-data /dev/dtracehelper
+ 341 Sandbox: bash deny(1) sysctl-read kern.hostname
+ 341 Sandbox: bash deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+ 341 Sandbox: bash deny(1) file-read-data /dev/tty
+ 341 Sandbox: bash deny(1) file-read-data /dev/dtracehelper
+ 176 Sandbox: nc deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+ 172 Sandbox: uvm-remote deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+ 132 Sandbox: curl deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+ 128 Sandbox: system_profiler deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+ 116 Sandbox: ls deny(1) file-read-data /dev/dtracehelper
+  99 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:VolGroupUUID
+  99 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:UUID
+  96 Sandbox: open deny(1) mach-lookup com.apple.lsd.modifydb
+  88 Sandbox: open deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  88 Sandbox: nc deny(1) file-read-data /dev/dtracehelper
+  80 Sandbox: open deny(1) file-read-metadata /System/Volumes/Preboot
+  78 Sandbox: uvm-remote deny(1) file-read-data /dev/dtracehelper
+  76 Sandbox: osascript deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  72 Sandbox: screencapture deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  72 Sandbox: nc deny(1) sysctl-read net.routetable.0.0.3.0
+  64 Sandbox: system_profiler deny(1) file-read-data /Library/Preferences/.GlobalPreferences.plist
+  64 Sandbox: system_profiler deny(1) file-read-data /dev/dtracehelper
+  64 Sandbox: security deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  64 Sandbox: screencapture deny(1) mach-lookup com.apple.biome.access.user
+  49 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:UUID
+  47 Sandbox: perl deny(1) file-read-data /Library/Perl/5.34/AppendToPath
+  47 Sandbox: perl deny(1) file-read-data /dev/dtracehelper
+  44 Sandbox: curl deny(1) mach-lookup com.apple.SystemConfiguration.configd
+  44 Sandbox: curl deny(1) file-read-data /Library/Preferences/.GlobalPreferences.plist
+  44 Sandbox: curl deny(1) file-read-data /dev/dtracehelper
+  40 Sandbox: nc deny(1) network-outbound remote:*:443
+  40 Sandbox: ioreg deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  39 Sandbox: osascript deny(1) mach-lookup com.apple.lsd.modifydb
+  36 Sandbox: sysctl deny(1) sysctl-read vfs.lifs
+  32 Sandbox: vm deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  32 Sandbox: system_profiler deny(1) syscall-unix 142
+  32 Sandbox: system_profiler deny(1) mach-lookup com.apple.PowerManagement.control
+  32 Sandbox: system_profiler deny(1) mach-lookup com.apple.distributed_notifications@Uv3
+  32 Sandbox: scutil deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  32 Sandbox: osascript deny(1) file-read-metadata /System/Volumes/Preboot
+  32 Sandbox: osascript deny(1) file-read-metadata /System/Volumes/Data
+  32 Sandbox: nc deny(1) network-outbound remote:*:80
+  32 Sandbox: log deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  32 Sandbox: launchctl deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  28 Sandbox: cat deny(1) file-read-data /dev/dtracehelper
+  27 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSMedia property:UUID
+  27 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSContainer property:UUID
+  24 Sandbox: screencapture deny(1) mach-lookup com.apple.tccd.system
+  24 Sandbox: osascript deny(1) mach-lookup com.apple.DiskArbitration.diskarbitrationd
+  24 Sandbox: ls deny(1) file-read-metadata /Volumes
+  24 Sandbox: ls deny(1) file-read-data /Users/runner
+  24 Sandbox: hello deny(1) mach-lookup com.apple.bsd.dirhelper
+  24 Sandbox: draw deny(1) mach-lookup com.apple.bsd.dirhelper
+  24 Sandbox: cat deny(1) file-read-data /Users/runner/Library/Application Support/macos-uvm-boot-test/canary
+  22 Sandbox: nvram deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  22 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOService property:system-volume-auth-blob
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformExpertDevice property:serial-number
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformExpertDevice property:mlb-serial-number
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformExpertDevice property:IOPlatformUUID
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformExpertDevice property:IOPlatformSerialNumber
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformExpertDevice property:config-number
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformDevice property:has-boot-chime
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformDevice property:force-sep-nonce
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformDevice property:dual-iboot-support
+  20 Sandbox: ioreg deny(1) file-read-data /dev/dtracehelper
+  20 Sandbox: draw deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  19 Sandbox: sleep deny(1) file-read-data /dev/dtracehelper
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.vn_dealloc_level
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_vnodes_min
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_vnodes_max
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_vnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_recycledvnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_rapid_aging_vnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_newvnode_calls_nodead
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_newvnode_calls
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_free_vnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_deallocedvnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_deallocable_vnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_deallocable_busy_vnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_dead_vnodes_to_dealloc
+[try 9 ended with 1 after 69 s]

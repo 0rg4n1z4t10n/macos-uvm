@@ -1,0 +1,150 @@
+ 341 Sandbox: sh deny(1) file-read-data /dev/dtracehelper
+ 341 Sandbox: bash deny(1) sysctl-read kern.hostname
+ 341 Sandbox: bash deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+ 341 Sandbox: bash deny(1) file-read-data /dev/tty
+ 341 Sandbox: bash deny(1) file-read-data /dev/dtracehelper
+ 176 Sandbox: nc deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+ 172 Sandbox: uvm-remote deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+ 132 Sandbox: curl deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+ 128 Sandbox: system_profiler deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+ 116 Sandbox: ls deny(1) file-read-data /dev/dtracehelper
+  99 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:VolGroupUUID
+  99 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:UUID
+  96 Sandbox: open deny(1) mach-lookup com.apple.lsd.modifydb
+  88 Sandbox: open deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  88 Sandbox: nc deny(1) file-read-data /dev/dtracehelper
+  80 Sandbox: open deny(1) file-read-metadata /System/Volumes/Preboot
+  78 Sandbox: uvm-remote deny(1) file-read-data /dev/dtracehelper
+  76 Sandbox: osascript deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  72 Sandbox: screencapture deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  72 Sandbox: nc deny(1) sysctl-read net.routetable.0.0.3.0
+  64 Sandbox: system_profiler deny(1) file-read-data /Library/Preferences/.GlobalPreferences.plist
+  64 Sandbox: system_profiler deny(1) file-read-data /dev/dtracehelper
+  64 Sandbox: security deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  64 Sandbox: screencapture deny(1) mach-lookup com.apple.biome.access.user
+  49 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:UUID
+  47 Sandbox: perl deny(1) file-read-data /Library/Perl/5.34/AppendToPath
+  47 Sandbox: perl deny(1) file-read-data /dev/dtracehelper
+  44 Sandbox: curl deny(1) mach-lookup com.apple.SystemConfiguration.configd
+  44 Sandbox: curl deny(1) file-read-data /Library/Preferences/.GlobalPreferences.plist
+  44 Sandbox: curl deny(1) file-read-data /dev/dtracehelper
+  40 Sandbox: nc deny(1) network-outbound remote:*:443
+  40 Sandbox: ioreg deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  39 Sandbox: osascript deny(1) mach-lookup com.apple.lsd.modifydb
+  36 Sandbox: sysctl deny(1) sysctl-read vfs.lifs
+  32 Sandbox: vm deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  32 Sandbox: system_profiler deny(1) syscall-unix 142
+  32 Sandbox: system_profiler deny(1) mach-lookup com.apple.PowerManagement.control
+  32 Sandbox: system_profiler deny(1) mach-lookup com.apple.distributed_notifications@Uv3
+  32 Sandbox: scutil deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  32 Sandbox: osascript deny(1) file-read-metadata /System/Volumes/Preboot
+  32 Sandbox: osascript deny(1) file-read-metadata /System/Volumes/Data
+  32 Sandbox: nc deny(1) network-outbound remote:*:80
+  32 Sandbox: log deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  32 Sandbox: launchctl deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  28 Sandbox: cat deny(1) file-read-data /dev/dtracehelper
+  27 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSMedia property:UUID
+  27 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSContainer property:UUID
+  24 Sandbox: screencapture deny(1) mach-lookup com.apple.tccd.system
+  24 Sandbox: osascript deny(1) mach-lookup com.apple.DiskArbitration.diskarbitrationd
+  24 Sandbox: ls deny(1) file-read-metadata /Volumes
+  24 Sandbox: ls deny(1) file-read-data /Users/runner
+  24 Sandbox: hello deny(1) mach-lookup com.apple.bsd.dirhelper
+  24 Sandbox: draw deny(1) mach-lookup com.apple.bsd.dirhelper
+  24 Sandbox: cat deny(1) file-read-data /Users/runner/Library/Application Support/macos-uvm-boot-test/canary
+  22 Sandbox: nvram deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  22 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOService property:system-volume-auth-blob
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformExpertDevice property:serial-number
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformExpertDevice property:mlb-serial-number
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformExpertDevice property:IOPlatformUUID
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformExpertDevice property:IOPlatformSerialNumber
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformExpertDevice property:config-number
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformDevice property:has-boot-chime
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformDevice property:force-sep-nonce
+  20 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformDevice property:dual-iboot-support
+  20 Sandbox: ioreg deny(1) file-read-data /dev/dtracehelper
+  20 Sandbox: draw deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  19 Sandbox: sleep deny(1) file-read-data /dev/dtracehelper
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.vn_dealloc_level
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_vnodes_min
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_vnodes_max
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_vnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_recycledvnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_rapid_aging_vnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_newvnode_calls_nodead
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_newvnode_calls
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_free_vnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_deallocedvnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_deallocable_vnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_deallocable_busy_vnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_dead_vnodes_to_dealloc
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_dead_vnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_async_work_vnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.num_allocedvnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.vnstats.desired_vnodes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.purge_vm_pagers
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.nummntops
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.nspace.thread_prevent_materialization
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.nspace.resolver
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.nspace.prevent_materialization
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.nfs
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.ncstats.nc_smr_enabled
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.hfs
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.xattr_doubleagent_enabled
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.sync_timeout
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.root_unmounted_cleanly
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.noremotehang
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.wg_delay_v3
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.wg_delay
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.user_stats
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.use_upcall_svc
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.upcall_queue_max_seen
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.upcall_queue_limit
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.upcall_queue_count
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.unprocessed_rpc_max
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.unprocessed_rpc_current
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.require_resv_port
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.request_queue_length
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.reqcache_size
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.nfsd_thread_max
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.nfsd_thread_count
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.nfsd_tcp_connections
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.nfsd_sock_idle_timeout
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.gss_context_ttl
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.fsevents
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.export_hash_size
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.debug_ctl
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.server.async
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.uninterruptible_pagein
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.tcp_sockbuf
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.statfs_rate_limit
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.squishy_flags
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.split_open_owner
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.root_steals_gss_context
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.readlink_nocache
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.nfsiod_thread_max
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.nfsiod_thread_count
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.nextdowndelay
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.max_async_writes
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.lockd_mounts
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.is_mobile
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.iosize
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.initialdowndelay
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.idmap_ctrl
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.default_nfs4domain
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.debug_ctl
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.callback_port
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.allow_async
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.access_for_getattr
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.access_dotzfs
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.access_delete
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.nfs.client.access_cache_timeout
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.maxtypenum
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.lifs.write_meta_cache_hit
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.lifs.read_meta_cache_hit
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.lifs.max_write_size
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.lifs.max_write_blockmap_size
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.lifs.max_ssd_write_size
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.lifs.max_ssd_write_blockmap_size
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.lifs.max_ssd_read_size
+  18 Sandbox: sysctl deny(1) sysctl-read vfs.generic.lifs.max_ssd_read_blockmap_size

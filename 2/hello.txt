@@ -1,0 +1,36 @@
+Error opening /private/var/select/sh: Operation not permitted
+connected, 1 screens
+screen {{0, 0}, {1024, 768}}
+2026-12-26 23:01:43.548 hello[4825:17552] Error received in message reply handler: Connection invalid
+2026-12-26 23:01:43.548 hello[4825:17583] Connection Invalid error for service com.apple.hiservices-xpcservice.
+2026-12-26 23:01:43.548 hello[4825:17552] Error received in message reply handler: Connection invalid
+2026-12-26 23:01:43.552 hello[4825:17552] Error received in message reply handler: Connection invalid
+2026-12-26 23:01:43.552 hello[4825:17552] Error received in message reply handler: Connection invalid
+2026-12-26 23:01:43.552 hello[4825:17552] Error received in message reply handler: Connection invalid
+window 32 visible 1, 25 windows in all
+  36 hello layer 0 {    Height = 0;    Width = 0;    X = 0;    Y = 0;}
+  35 hello layer 0 {    Height = 0;    Width = 0;    X = 0;    Y = 0;}
+  34 hello layer 0 {    Height = 0;    Width = 0;    X = 0;    Y = 0;}
+  33 hello layer 0 {    Height = 0;    Width = 0;    X = 0;    Y = 0;}
+  32 hello layer 0 {    Height = 0;    Width = 0;    X = 0;    Y = 0;}
+  31 TextInputSwitcher layer 2147483628 {    Height = 100;    Width = 247;    X = 388;    Y = 317;}
+  30 CursorUIViewService layer 0 {    Height = 54;    Width = 54;    X = 0;    Y = 268;}
+  23 nsattributedstringagent layer 0 {    Height = 0;    Width = 0;    X = 0;    Y = 0;}
+  22 Spotlight layer 25 {    Height = 24;    Width = 31;    X = 801;    Y = 0;}
+  20 TextInputMenuAgent layer 25 {    Height = 24;    Width = 36;    X = 0;    Y = 0;}
+  19 Finder layer 0 {    Height = 54;    Width = 54;    X = 0;    Y = 268;}
+  18 Window Server layer 24 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  17 Finder layer -2147483603 {    Height = 768;    Width = 1024;    X = 0;    Y = 0;}
+  16 Finder layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  15 Finder layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  12 Control Center layer 25 {    Height = 24;    Width = 34;    X = 832;    Y = 0;}
+  11 Control Center layer 25 {    Height = 24;    Width = 158;    X = 866;    Y = 0;}
+  8 Dock layer -2147483624 {    Height = 768;    Width = 1024;    X = 0;    Y = 0;}
+  7 Dock layer 20 {    Height = 768;    Width = 1024;    X = 0;    Y = 0;}
+  6 Dock layer 20 {    Height = 768;    Width = 1024;    X = 0;    Y = 0;}
+  14 Finder layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  3 Window Server layer 2147483630 {    Height = 23;    Width = 17;    X = 6;    Y = 6;}
+  13 Finder layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  25 Window Server layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  2 Window Server layer -2147483626 {    Height = 768;    Width = 1024;    X = 0;    Y = 0;}
+/bin/sh: line 0: kill: (4825) - No such process

@@ -1,0 +1,19 @@
+right: a command runs and writes to its folder
+right: it reads macOS's own files and ours
+right: a file in the home folder can't be read
+right: nor by its other path
+right: nor through a link
+right: the home folder can't be listed
+right: nor what is in it
+right: nor other disks and shared places
+right: nothing can be written to the home folder
+right: nor beside its own folder
+right: nor to the shared temporary folder
+right: no program can be made that runs as somebody else
+right: another port of this Mac can't be reached
+right: no port can be opened
+right: the home network can't be reached
+lab: a connection was refused: CONNECT github.com:443 HTTP/1.1
+right: nor the internet
+lab: a connection was refused: CONNECT 192.168.1.1:443 HTTP/1.1
+lab: a connection was refused: CONNECT localhost:443 HTTP/1.1
