@@ -32,6 +32,10 @@ class Private(unittest.TestCase):
                                     "+@unittest.skipUnless icon@2x.png 1+n@users.noreply.github.com"), [])
         self.assertNotIn("jane", "".join(self.found(line)))
 
+    def test_machines(self):
+        self.assertEqual(self.found("one\nioreg -l | grep IOPlatform" + "SerialNumber", "a.sh"), ["a.sh:2: what identifies a machine"])
+        self.assertEqual(len(self.found("curl -s https://api.ipify" + ".org", "a.sh")), 1)
+
     def test_pictures(self):
         def png(*kinds):
             return b"\x89PNG\r\n\x1a\n" + b"".join(struct.pack(">I4s", 1, kind) + b"x" + b"crc." for kind in kinds)

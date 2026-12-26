@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """private.py TREE: looks through all tracked files for what could name a person: a home folder, an email address outside licence texts
-and credits, and data that programs hide in pictures. Prints "path:line: what", never the find itself, because CI logs are public."""
+and credits, data that programs hide in pictures, and scripts that ask a Mac for its serial number or its address on the internet. Prints "path:line: what", never the find itself, because CI logs are public."""
 import pathlib
 import re
 import struct
@@ -13,6 +13,7 @@ NOBODY = {"runner", "admin", "root", "Shared", "sshd", "linuxbrew", "user", "me"
 MAIL = re.compile(r"(?<![\w.%+-])([A-Za-z0-9][\w.%+-]*)@((?:[A-Za-z0-9-]+\.)+([A-Za-z]{2,}))\b")
 NOT_A_DOMAIN = {"png", "jpg", "svg", "js", "ts", "py", "sh", "yml", "json", "md"}
 CREDITS = re.compile(r"licen[cs]e|notice|credits|copying|authors", re.I)
+MACHINE = re.compile(r"IOPlatform(?:SerialNumber)|(?:ipify)\.org|(?:ifconfig)\.me|(?:icanhazip)\.com")
 IN_URLS = {"git", "token", "tok", "gh_token"}
 PNG_EXTRAS = {b"tEXt", b"zTXt", b"iTXt", b"eXIf", b"iCCP", b"tIME"}
 JPEG_EXTRAS = {0xE1, 0xE2, 0xED, 0xFE}
@@ -64,6 +65,8 @@ def check(tree, tracked):
         for number, line in enumerate(data.decode(errors="replace").splitlines(), 1):
             if any(name.rstrip(".") not in NOBODY for name in HOME.findall(line)):
                 problems.append("%s:%d: a home folder" % (path, number))
+            if MACHINE.search(line):
+                problems.append("%s:%d: what identifies a machine" % (path, number))
             if not may_name and any(not allowed(*found) for found in MAIL.findall(line)):
                 problems.append("%s:%d: an email address" % (path, number))
     return problems
