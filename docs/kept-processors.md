@@ -3,6 +3,8 @@
 For `uvm-vmm` on GitHub's Intel Macs, which go silent after some 17 VM starts ([`silent-macs.md`](silent-macs.md)). Designed and built for Linux with KVM on 26 December 2026 by the host files stream. On a Mac it has only been compiled so far.
 It is off unless `UVM_VMM_KEEP` names a keeper.
 
+**Paused on 26 December, 22:20 UTC.** Start speed and Apple silicon come first now, and this helps neither. What works and what is open is below. No kept macOS guest has run on a Mac.
+
 ## What it rests on
 
 `vmm/tools/hvkeep.c` made one VM with four processors and used them 200 times, on one Mac (`056.log` on 52010843493-hostbase). Each round ran for a second, on all of the Mac's processors, with some 11,000 exits, and was stopped by `hv_vcpu_interrupt`.
@@ -54,7 +56,25 @@ A keeper serves one guest at a time and ends 10 minutes after its last one (`UVM
 
 `.github/workflows/vmm-keep.yml`, on every push that changes the VMM.
 
-RESULTS
+| Test | Result (run 52017119137, 26 December) |
+|---|---|
+| `keep.py marks`: a guest puts a mark into all memory, its registers, floating point, the MSRs it can write, clock chip, interrupt controllers, timers, PCI cards. It ends in one of five ways: power off, reset, triple fault, `SIGQUIT`, `SIGKILL`. Then a guest looks before it touches anything | six times out of six, all 301 lines are the same as in a new VM's first guest |
+| The same look inside the guest that left the marks, to show that it would see them | 23 lines with marks, 68 lines differ |
+| The keeper's own memory, searched after each such guest for the mark, and for a word from the guest's environment and command line | neither found, six times out of six |
+| `keep.py -n 100 starts`: our test kernel with four processors and all its checks, one after the other | 100 of 100 good in one keeper, which stays at 5.3 to 5.8 MB, 6 threads and 15 files |
+| `keep.py keepers`: who shares one | all 20 checks good: another job, run, name or user never does, `0` and unset never do, a second guest at the same time runs on its own |
+| `keep-devices.sh`: a Linux guest with disks, network card, vsock, published ports and shared folders | good as the first guest and after 41 others |
+| The same script: 30 guests that load nine disks, network and vsock | 30 of 30 good |
+| The same script: guests that are stopped in the middle of writes | **not good**, see below |
+
+The test kernel leaves out `smp-init-again` (a processor that is started a second time), as it does without a keeper. A guest that does nothing takes 31 ms from start to end with a keeper and 36 ms without.
+
+### Open
+
+- **`SIGQUIT` while every disk is written to:** that guest (`stop-1-quit`) wasn't over after 120 s and had to be killed. The keeper took the next guests. Without load `SIGQUIT` works. Cause unknown.
+- **One hang of a first guest:** in run 52015154493 the Linux guest, the first in its keeper, didn't end in 14 minutes, although `timeout` should have stopped it. The next run of the same test was good. Perhaps the same cause.
+- A guest with another number of processors in the same keeper: not tested, since KVM can't change a processor's CPUID after it has run. On Linux such a guest gets a keeper of its own.
+- Everything on a Mac: the reset of a real processor, vmnet, file events, signing.
 
 A test for Apple's calls (`vmm/hv/tests/test_kept.c`) runs the Mac's part against a made-up Hypervisor.framework: after marks in every field and register the next guest starts with exactly what the first one had, and with a field that can't be put back none starts.
 
