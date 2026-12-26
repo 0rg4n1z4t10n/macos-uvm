@@ -27,7 +27,7 @@ image() { # name [old: a base made before its agent had connect and refresh | no
 		noshare) echo "put get started connect refresh writable" > "$d/boot/agent-features" ;;
 		*) echo "put get started connect refresh writable share" > "$d/boot/agent-features" ;; esac
 	echo '{"arch":"amd64","agent":true,"defaultUser":"root","memorySize":1073741824,"cpuCount":1,
-	       "base":{"kind":"apple-recovery","sha256":"00","size":1,"recipe":"r","layout":"hfs-kcboot"}}' > "$d/config.json"
+	       "base":{"kind":"'"${3:-apple-recovery}"'","sha256":"00","size":1,"recipe":"r","layout":"hfs-kcboot"}}' > "$d/config.json"
 	"$uvm" import "$d" "$1" > /dev/null || exit 1
 	rm -rf "$d"
 }

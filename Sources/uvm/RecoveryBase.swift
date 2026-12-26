@@ -266,17 +266,20 @@ enum RecoveryBase {
         let config = try bundle.config()
         guard let want = config.base, !bundle.hasDisk else { return }
         let log: (String) -> Void = { if !quiet { Console.info($0) } }
-        let made: BaseImage
-        let dir: URL
-        switch want.kind {
-        case BaseImage.appleRecovery: (made, dir) = try await prepare(store: store, want: want, version: want.osVersion, log: log)
-        case BaseImage.hostFiles: (made, dir) = try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log)
-        default: throw UVMError.usage("unknown image base \(want.kind)")
-        }
+        let (made, dir) = try await made(store: store, want: want, log: log)
         try install(base: dir, into: bundle)
         if let services = config.services, !services.isEmpty {
             try ServiceLayers.validate(names: services)
             try ServiceLayerMaker.ensure(base: made, baseDisk: dir.appendingPathComponent("disk.img"), names: services) { if !quiet { Console.info($0) } }
+        }
+    }
+
+    /// The base an image names, made on this Mac if it isn't there: Apple's recovery or this Mac's own files.
+    static func made(store: Store, want: BaseImage, log: (String) -> Void) async throws -> (BaseImage, URL) {
+        switch want.kind {
+        case BaseImage.appleRecovery: return try await prepare(store: store, want: want, version: want.osVersion, log: log)
+        case BaseImage.hostFiles: return try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log)
+        default: throw UVMError.usage("unknown image base \(want.kind)")
         }
     }
 
@@ -302,7 +305,7 @@ enum RecoveryBase {
                            + "Start it without these -v folders, or `uvm rm \(name)` and `uvm run` again", tag: "writes-mismatch")
         }
         log(BaseAgent.remakeNotice(missing: missing))
-        let (_, dir) = try await prepare(store: store, want: want, version: want.osVersion, log: log)
+        let (_, dir) = try await made(store: store, want: want, log: log)
         let made = try? String(contentsOf: dir.appendingPathComponent(BaseAgent.markerName), encoding: .utf8)
         let still = BaseAgent.missing(for: shares, layout: want.layout, marker: made)
         guard still.isEmpty else { throw UVMError(BaseAgent.toolsTooOld(missing: still)) }
