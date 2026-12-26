@@ -74,6 +74,8 @@ The test kernel leaves out `smp-init-again` (a processor that is started a secon
 - **`SIGQUIT` while every disk is written to:** that guest (`stop-1-quit`) wasn't over after 120 s and had to be killed. The keeper took the next guests. Without load `SIGQUIT` works. Cause unknown.
 - **One hang of a first guest:** in run 52015154493 the Linux guest, the first in its keeper, didn't end in 14 minutes, although `timeout` should have stopped it. The next run of the same test was good. Perhaps the same cause.
 - A guest with another number of processors in the same keeper: not tested, since KVM can't change a processor's CPUID after it has run. On Linux such a guest gets a keeper of its own.
+- **The VMM without a keeper**, with these sources (run 52017119141): our test kernel, our own XNU, the firmware, 60 stops during writes and the unit tests are good. Two steps failed once each:
+  vsock connections timed out under full load, and the Linux guest's `net-tcp` was refused by the test's own server after four good runs. The load step has failed on other branches before. Before a merge both should be repeated.
 - Everything on a Mac: the reset of a real processor, vmnet, file events, signing.
 
 A test for Apple's calls (`vmm/hv/tests/test_kept.c`) runs the Mac's part against a made-up Hypervisor.framework: after marks in every field and register the next guest starts with exactly what the first one had, and with a field that can't be put back none starts.
