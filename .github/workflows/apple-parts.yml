@@ -1,10 +1,10 @@
 name: Where Apple serves the VM's missing parts
 
-# Changing arm64-boot-test/rig/apple-parts.py runs it. It prints names and sizes. What it fetches stays on the runner and goes away with it.
+# Changing arm64-boot-test/rig/apple-parts.py or names.py runs it. It prints names and sizes. What it fetches stays on the runner and goes away with it.
 on:
   push:
     branches: [claude/apple-silicon-boot-wmwqgu]
-    paths: [arm64-boot-test/rig/apple-parts.py]
+    paths: [arm64-boot-test/rig/apple-parts.py, arm64-boot-test/rig/names.py]
 
 permissions:
   contents: read
@@ -22,6 +22,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: The list of the full system's files
+        run: |
+          python3 arm64-boot-test/rig/apple-parts.py Ap,SystemVolumeCanonicalMetadata /tmp/system.mtree
+          ls -l /tmp/system.mtree
+          python3 arm64-boot-test/rig/names.py /tmp/system.mtree || head -c 64 /tmp/system.mtree | xxd
       - run: python3 arm64-boot-test/rig/apple-parts.py Cryptex1,RosettaOS "$RUNNER_TEMP/rosetta.dmg" && ls -l "$RUNNER_TEMP/rosetta.dmg"
       - name: Names and sizes in it
         run: |

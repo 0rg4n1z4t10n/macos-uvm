@@ -68,14 +68,13 @@ def read(entry):
 
 
 def fetch(name, to):
-    """One stored part of the restore image, eight pieces at a time."""
+    """One part of the restore image, eight pieces at a time."""
     from concurrent.futures import ThreadPoolExecutor
     files = entries()
     for one in plistlib.loads(read(files["BuildManifest.plist"]))["BuildIdentities"]:
         if "vma2" in one["Info"].get("DeviceClass", "") and name in one["Manifest"]:
             way, packed, _, offset = files[one["Manifest"][name]["Info"]["Path"]]
             break
-    assert not way
     n, extra = struct.unpack("<HH", get(IMAGE, offset + 26, 4))
     start, step = offset + 30 + n + extra, 32 << 20
 
@@ -90,11 +89,12 @@ def fetch(name, to):
                 pass
         raise OSError("a piece didn't come")
 
+    unpack = zlib.decompressobj(-15)
     with open(to, "wb") as out, ThreadPoolExecutor(8) as pool:
         for first in range(0, packed, 8 * step):
-            for at, data in pool.map(piece, range(first, min(packed, first + 8 * step), step)):
-                out.seek(at)
-                out.write(data)
+            for _, data in pool.map(piece, range(first, min(packed, first + 8 * step), step)):
+                out.write(unpack.decompress(data) if way else data)
+        out.write(unpack.flush())
 
 
 def packed_file(package, name):
@@ -144,11 +144,6 @@ def main():
             path = part.get("Info", {}).get("Path")
             if re.search("Cryptex|^OS$|Rosetta|SystemVolume", name) and path:
                 print("  %-40s %7.0f MB  %s" % (name, files.get(path, (0, 0, 0))[2] / 1e6, path))
-                if name == "Cryptex1,RosettaOS":
-                    way, packed, _, offset = files[path]
-                    n, extra = struct.unpack("<HH", get(IMAGE, offset + 26, 4))
-                    end = get(IMAGE, offset + 30 + n + extra + packed - 512, 512)
-                    print("    stored" if not way else "    packed", "disk image" if end[:4] == b"koly" else "another form")
         break
     for version in ["rosettaupdateauto", "27"]:
         try:
