@@ -12,6 +12,8 @@ The library cache of the cryptex, which the VM already has with the full start, 
 | An account | AuthKit and its UI, AppleAccount, Accounts | |
 | iOS apps | FrontBoard, FrontBoardServices, UIKitMacHelper, InstalledContentLibrary, MobileInstallation, RunningBoardServices | UIKit and UIKitCore in a program for macOS. In one marked for Catalyst they load |
 
+The names in the last column are what we tried. A library may be there under another name.
+
 Loading isn't running: most of these are the front of a program that has to be there too.
 
 ## What is missing
