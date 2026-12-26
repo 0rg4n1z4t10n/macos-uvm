@@ -1,0 +1,400 @@
+13384     1  12.6   0:01.84 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13385     1  12.8   0:01.87 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13386     1  14.5   0:01.90 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+15197     1   0.0   0:00.07 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s2 local/disk-images -- /bin/sh -c sleep 90
+15202 15197   0.0   0:00.11 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+15207 15202   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s2/disk.img /tmp/uvm-501/867ca77
+15208 15207 115.6   0:51.43 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+15622  4150   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15623 15622   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15624 15623   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s2 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+15987 10506   1.2   0:00.02 git push -qf origin 0f9fa63b281498fdd66d5c03ce944096fe146169:refs/heads/vmm-logs/51794149465-beacon
+15988 15987   0.7   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+15989 15988   2.9   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+15990 15989   0.0   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+-- 16:58:05
+  183     1   0.0   0:00.02 /usr/libexec/fskit_helper
+  279     1  88.1   0:38.55 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 1164     1  16.4   0:19.23 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ 3953  3952   1.6   0:00.74 /bin/bash vmm/ci/live.sh
+ 4150  3953   0.0   0:00.22 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10506  4150   0.1   0:00.31 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10508 10506   0.0   0:00.85 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+13286     1   7.1   0:02.08 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13287     1   8.0   0:02.18 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13288     1  10.5   0:02.29 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13289     1   8.1   0:02.06 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13378     1   7.2   0:01.99 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13379     1   7.2   0:02.06 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13382     1   8.3   0:02.26 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13384     1   6.4   0:01.90 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13385     1   6.0   0:01.92 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13386     1   7.8   0:01.97 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+15197     1   0.0   0:00.07 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s2 local/disk-images -- /bin/sh -c sleep 90
+15202 15197   0.0   0:00.11 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+15207 15202   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s2/disk.img /tmp/uvm-501/867ca77
+15208 15207 114.1   0:52.46 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+15622  4150   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15623 15622   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15624 15623   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s2 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+16024  3953   0.4   0:00.00 /bin/bash vmm/ci/live.sh
+16031 16024   0.0   0:00.02 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 push -qf https://(token)
+16032 16031   0.0   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https https://(token)
+16033 16032   0.0   0:00.01 /usr/local/opt/git/libexec/git-core/git-remote-https https://(token)
+-- 16:58:06
+  183     1   0.0   0:00.02 /usr/libexec/fskit_helper
+  279     1  60.3   0:39.02 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 1164     1  13.9   0:19.34 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ 3953  3952   0.0   0:00.74 /bin/bash vmm/ci/live.sh
+ 4150  3953   0.0   0:00.22 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10506  4150   0.0   0:00.31 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10508 10506   0.0   0:00.86 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+13286     1  10.3   0:02.15 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13287     1  10.8   0:02.26 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13288     1   9.8   0:02.34 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13289     1  12.9   0:02.13 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13378     1  12.3   0:02.06 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13379     1  13.2   0:02.14 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13382     1  13.4   0:02.35 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13384     1  10.7   0:01.96 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13385     1  10.0   0:01.99 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13386     1  11.8   0:02.04 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+15197     1   0.0   0:00.07 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s2 local/disk-images -- /bin/sh -c sleep 90
+15202 15197   0.0   0:00.11 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+15207 15202   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s2/disk.img /tmp/uvm-501/867ca77
+15208 15207 115.3   0:53.55 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+15622  4150   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15623 15622   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15624 15623   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s2 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+16024  3953   0.0   0:00.00 /bin/bash vmm/ci/live.sh
+16031 16024   0.2   0:00.02 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 push -qf https://(token)
+16032 16031   0.0   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https https://(token)
+16033 16032   0.5   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https https://(token)
+16049 10506   0.7   0:00.02 git push -qf origin ffe07d2a89fc014c3ba46ff317bd868266b4d25f:refs/heads/vmm-logs/51794149465-beacon
+16050 16049   0.3   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+16051 16050   1.5   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+16058 16033   1.1   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://(token)
+16060 16051   3.9   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+-- 16:58:07
+  183     1   0.0   0:00.02 /usr/libexec/fskit_helper
+  279     1  62.0   0:39.59 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 1164     1   9.3   0:19.43 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ 3953  3952   0.0   0:00.74 /bin/bash vmm/ci/live.sh
+ 4150  3953   0.0   0:00.22 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10506  4150   0.0   0:00.32 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10508 10506   0.0   0:00.86 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+13286     1   8.8   0:02.23 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13287     1   8.9   0:02.33 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13288     1   8.8   0:02.41 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13289     1  11.6   0:02.22 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13378     1   9.1   0:02.15 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13379     1   9.0   0:02.21 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13382     1   9.0   0:02.44 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13384     1   7.8   0:02.05 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13385     1   9.1   0:02.07 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13386     1   6.5   0:02.11 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+15197     1   0.0   0:00.07 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s2 local/disk-images -- /bin/sh -c sleep 90
+15202 15197   0.0   0:00.11 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+15207 15202   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s2/disk.img /tmp/uvm-501/867ca77
+15208 15207 116.9   0:54.61 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+15622  4150   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15623 15622   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15624 15623   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s2 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+-- 16:58:08
+  183     1   0.0   0:00.02 /usr/libexec/fskit_helper
+  279     1  69.8   0:40.09 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 1164     1  11.0   0:19.51 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ 3953  3952   0.0   0:00.74 /bin/bash vmm/ci/live.sh
+ 4150  3953   0.0   0:00.22 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10506  4150   0.0   0:00.32 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10508 10506   0.0   0:00.87 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+13286     1   8.2   0:02.30 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13287     1   8.8   0:02.40 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13288     1  11.3   0:02.52 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13289     1   5.7   0:02.29 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13378     1  10.2   0:02.24 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13379     1  10.2   0:02.31 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13382     1  12.0   0:02.55 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13384     1   5.4   0:02.11 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13385     1  10.0   0:02.15 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13386     1  11.8   0:02.20 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+15197     1   0.0   0:00.07 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s2 local/disk-images -- /bin/sh -c sleep 90
+15202 15197   0.0   0:00.11 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+15207 15202   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s2/disk.img /tmp/uvm-501/867ca77
+15208 15207 117.6   0:55.71 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+15622  4150   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15623 15622   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15624 15623   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s2 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+16091 10506   0.4   0:00.03 git push -qf origin 92653e2bd8f238141f65ddc8260e37db27f3fcd4:refs/heads/vmm-logs/51794149465-beacon
+16092 16091   0.2   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+16093 16092   0.7   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+16098 16093   1.6   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+-- 16:58:09
+  183     1   0.0   0:00.02 /usr/libexec/fskit_helper
+  279     1  15.9   0:40.25 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+  979   977  42.2   0:44.78 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd591473936
+ 1164     1   4.5   0:19.57 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ 3953  3952   0.0   0:00.74 /bin/bash vmm/ci/live.sh
+ 4150  3953   0.0   0:00.22 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10506  4150   0.5   0:00.32 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10508 10506   0.0   0:00.87 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+13286     1   9.7   0:02.37 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13287     1   6.3   0:02.47 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13288     1   8.5   0:02.57 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13289     1   6.7   0:02.35 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13378     1  10.0   0:02.31 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13379     1   7.3   0:02.38 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13382     1  13.5   0:02.64 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13384     1   5.8   0:02.19 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13385     1   7.8   0:02.22 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13386     1  10.2   0:02.27 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+15197     1   0.0   0:00.07 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s2 local/disk-images -- /bin/sh -c sleep 90
+15202 15197   0.0   0:00.11 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+15207 15202   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s2/disk.img /tmp/uvm-501/867ca77
+15208 15207 111.4   0:56.82 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+15622  4150   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15623 15622   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15624 15623   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s2 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+16187 10506   0.0   0:00.02 git push -qf origin 9538d67fa4e3222509ed3e8b8c3af7c55f14c06b:refs/heads/vmm-logs/51794149465-beacon
+16191 16187   0.0   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+16194 16191   0.0   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+-- 16:58:10
+  183     1   0.0   0:00.02 /usr/libexec/fskit_helper
+  279     1  39.1   0:40.48 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+  979   977  13.5   0:44.92 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd591473936
+ 1164     1  12.8   0:19.69 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ 3953  3952   0.0   0:00.74 /bin/bash vmm/ci/live.sh
+ 4150  3953   0.0   0:00.22 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10506  4150   0.0   0:00.32 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10508 10506   0.0   0:00.87 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+13286     1  18.8   0:02.51 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13287     1  19.6   0:02.61 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13288     1  16.3   0:02.69 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13289     1  16.9   0:02.49 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13378     1  22.4   0:02.45 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13379     1  20.7   0:02.52 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13382     1  18.6   0:02.78 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13384     1  16.5   0:02.31 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13385     1  18.5   0:02.35 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13386     1  16.6   0:02.39 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+15197     1   0.0   0:00.07 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s2 local/disk-images -- /bin/sh -c sleep 90
+15202 15197   0.0   0:00.11 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+15207 15202   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s2/disk.img /tmp/uvm-501/867ca77
+15208 15207 109.9   0:57.79 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+15622  4150   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15623 15622   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15624 15623   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s2 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+16187 10506   0.2   0:00.02 git push -qf origin 9538d67fa4e3222509ed3e8b8c3af7c55f14c06b:refs/heads/vmm-logs/51794149465-beacon
+16191 16187   0.1   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+16194 16191   0.5   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+16248 16194   1.3   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+-- 16:58:11
+  162     1   8.5   0:04.75 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  183     1   0.0   0:00.02 /usr/libexec/fskit_helper
+  279     1  30.1   0:40.71 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 1164     1  32.6   0:19.89 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ 3953  3952   0.0   0:00.74 /bin/bash vmm/ci/live.sh
+ 4150  3953   0.0   0:00.22 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10506  4150   0.2   0:00.32 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10508 10506   0.0   0:00.88 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+13286     1   6.7   0:02.55 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13287     1   5.6   0:02.66 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13288     1   6.4   0:02.74 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13289     1   5.8   0:02.53 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13378     1   6.5   0:02.49 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13379     1   8.8   0:02.58 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13382     1   6.8   0:02.83 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13384     1   5.6   0:02.36 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13385     1   8.7   0:02.40 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13386     1   6.3   0:02.44 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+15197     1   0.0   0:00.07 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s2 local/disk-images -- /bin/sh -c sleep 90
+15202 15197   0.0   0:00.11 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+15207 15202   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s2/disk.img /tmp/uvm-501/867ca77
+15208 15207 132.6   0:58.90 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+15622  4150   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15623 15622   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15624 15623   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s2 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+16281 10506   2.8   0:00.02 git push -qf origin 3f77cc35b70eee2f994c075a57f0c8ca834982c5:refs/heads/vmm-logs/51794149465-beacon
+16282 16281   1.5   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+16283 16282   4.0   0:00.02 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+-- 16:58:12
+  183     1   0.0   0:00.02 /usr/libexec/fskit_helper
+  279     1   8.8   0:40.85 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 1164     1   5.7   0:19.94 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ 3953  3952   0.7   0:00.75 /bin/bash vmm/ci/live.sh
+ 4150  3953   0.0   0:00.22 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10506  4150   0.1   0:00.32 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10508 10506   0.0   0:00.88 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15197     1   0.0   0:00.07 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s2 local/disk-images -- /bin/sh -c sleep 90
+15202 15197   0.0   0:00.11 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+15207 15202   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s2/disk.img /tmp/uvm-501/867ca77
+15208 15207 237.4   1:01.24 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+15622  4150   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15623 15622   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15624 15623   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s2 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+16305     1   7.4   0:00.07 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+16309     1   7.5   0:00.07 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+16321  3953   0.7   0:00.00 /bin/bash vmm/ci/live.sh
+16328 16321   5.7   0:00.02 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 push -qf https://(token)
+16329 16328   2.8   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https https://(token)
+16331 16329   5.9   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https https://(token)
+-- 16:58:12
+  133     1  12.8   0:06.70 /usr/libexec/dasd
+  183     1   0.0   0:00.02 /usr/libexec/fskit_helper
+  279     1  19.3   0:40.97 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+  447     1   8.3   0:00.60 /System/Library/PrivateFrameworks/CoreSpeech.framework/corespeechd
+ 1164     1  12.8   0:20.02 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ 3953  3952   0.0   0:00.75 /bin/bash vmm/ci/live.sh
+ 4150  3953   0.0   0:00.22 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10506  4150   0.1   0:00.32 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10508 10506   0.1   0:00.89 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+13286     1  10.0   0:02.63 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13287     1   7.8   0:02.72 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13288     1   9.2   0:02.81 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13289     1   8.5   0:02.59 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13378     1   8.4   0:02.56 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13379     1   8.8   0:02.66 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13382     1   8.0   0:02.90 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13384     1   9.4   0:02.43 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13385     1   8.7   0:02.48 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13386     1   7.3   0:02.51 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+15197     1   0.0   0:00.07 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s2 local/disk-images -- /bin/sh -c sleep 90
+15202 15197   0.0   0:00.11 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+15207 15202   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s2/disk.img /tmp/uvm-501/867ca77
+15208 15207 128.4   1:02.32 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+15622  4150   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15623 15622   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15624 15623   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s2 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+16321  3953   0.0   0:00.00 /bin/bash vmm/ci/live.sh
+16328 16321   0.4   0:00.02 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 push -qf https://(token)
+16329 16328   0.1   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https https://(token)
+16331 16329   0.7   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https https://(token)
+16351 10506   1.6   0:00.02 git push -qf origin 85cfe06ebc0e4d127c6e276ef8bc12b93d6134a1:refs/heads/vmm-logs/51794149465-beacon
+16352 16351   0.6   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+16353 16352   3.1   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+16356 16331   1.5   0:00.01 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://(token)
+16358 16353   5.3   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+-- 16:58:13
+  183     1   0.0   0:00.02 /usr/libexec/fskit_helper
+  279     1  15.1   0:41.10 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 1164     1  11.8   0:20.14 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ 3953  3952   0.1   0:00.75 /bin/bash vmm/ci/live.sh
+ 4150  3953   0.0   0:00.22 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10506  4150   0.1   0:00.32 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10508 10506   0.1   0:00.89 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+13286     1  12.0   0:02.70 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13287     1   8.9   0:02.78 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13288     1   7.6   0:02.88 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13289     1   7.4   0:02.66 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13378     1   6.1   0:02.62 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13379     1   6.3   0:02.72 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13382     1   8.6   0:02.97 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13384     1   9.5   0:02.49 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13385     1   9.1   0:02.55 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13386     1   7.9   0:02.58 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+15197     1   0.0   0:00.07 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s2 local/disk-images -- /bin/sh -c sleep 90
+15202 15197   0.0   0:00.11 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+15207 15202   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s2/disk.img /tmp/uvm-501/867ca77
+15208 15207 128.2   1:03.37 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+15622  4150   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15623 15622   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15624 15623   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s2 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+16360     1  17.5   0:00.18 /System/Library/PrivateFrameworks/BusinessChatService.framework/businessservicesd
+-- 16:58:14
+  183     1   0.0   0:00.02 /usr/libexec/fskit_helper
+  279     1  22.8   0:41.20 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 1164     1  10.4   0:20.21 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ 3953  3952   0.0   0:00.75 /bin/bash vmm/ci/live.sh
+ 4150  3953   0.0   0:00.22 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10506  4150   0.0   0:00.33 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10508 10506   0.1   0:00.90 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+13286     1   6.0   0:02.76 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13287     1   7.3   0:02.86 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13288     1  10.3   0:02.96 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13289     1   9.7   0:02.73 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13378     1   7.3   0:02.70 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13379     1  10.2   0:02.79 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13382     1  10.7   0:03.04 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13384     1   9.7   0:02.55 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13385     1  10.2   0:02.62 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13386     1   8.7   0:02.64 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+15197     1   0.0   0:00.07 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s2 local/disk-images -- /bin/sh -c sleep 90
+15202 15197   0.0   0:00.11 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+15207 15202   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s2/disk.img /tmp/uvm-501/867ca77
+15208 15207 114.5   1:04.36 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+15622  4150   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15623 15622   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15624 15623   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s2 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+16390 10506   1.2   0:00.02 git push -qf origin 51a14ae9dd4f581c23f3650bab788eae1caa9c54:refs/heads/vmm-logs/51794149465-beacon
+16391 16390   0.3   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+16392 16391   1.8   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+16393     1  19.6   0:00.13 /System/Library/PrivateFrameworks/MessagesBlastDoorSupport.framework/Versions/A/XPCServices/MessagesBlastDoorService.xpc/Contents/MacOS/MessagesBlastDoorService
+16399 16392   6.4   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+-- 16:58:15
+  183     1   0.0   0:00.02 /usr/libexec/fskit_helper
+  279     1  13.3   0:41.39 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+ 1164     1   4.9   0:20.30 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ 3953  3952   0.0   0:00.75 /bin/bash vmm/ci/live.sh
+ 4150  3953   0.0   0:00.22 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10506  4150   0.1   0:00.33 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10508 10506   0.0   0:00.90 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+13382     1   5.0   0:03.10 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+15197     1   0.0   0:00.07 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s2 local/disk-images -- /bin/sh -c sleep 90
+15202 15197   0.0   0:00.11 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+15207 15202   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s2/disk.img /tmp/uvm-501/867ca77
+15208 15207 113.4   1:05.37 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+15622  4150   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15623 15622   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15624 15623   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s2 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+16393     1   4.8   0:00.21 /System/Library/PrivateFrameworks/MessagesBlastDoorSupport.framework/Versions/A/XPCServices/MessagesBlastDoorService.xpc/Contents/MacOS/MessagesBlastDoorService
+16408     1   7.6   0:00.07 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+-- 16:58:16
+  183     1   0.0   0:00.02 /usr/libexec/fskit_helper
+  279     1  27.9   0:41.53 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+  979   977   4.5   0:45.02 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd591473936
+ 1164     1  12.9   0:20.38 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ 3953  3952   0.0   0:00.75 /bin/bash vmm/ci/live.sh
+ 4150  3953   0.0   0:00.22 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10506  4150   0.1   0:00.33 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10508 10506   0.7   0:00.90 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+13286     1   6.4   0:02.85 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13287     1   4.9   0:02.94 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13379     1   6.1   0:02.83 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13382     1   9.3   0:03.14 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13384     1   7.6   0:02.62 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+13386     1   7.6   0:02.73 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+15197     1   0.0   0:00.07 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm run --name s2 local/disk-images -- /bin/sh -c sleep 90
+15202 15197   0.0   0:00.11 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/x86_64-apple-macosx/debug/uvm backend-vmm run --bundle /Users/runner/work/macos-uvm/macos-uvm/out/uvm-ho
+15207 15202   0.0   0:00.00 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/uvm-start /Users/runner/work/macos-uvm/macos-uvm/out/uvm-home/instances/s2/disk.img /tmp/uvm-501/867ca77
+15208 15207 113.0   1:06.38 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/wo
+15622  4150   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15623 15622   0.0   0:00.00 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+15624 15623   0.0   0:00.06 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-src/.build/debug/uvm exec s2 -- /bin/sh -c cd /private/var/tmp; mkdir -p f; echo fine > f/a; hdiutil create -quiet 
+16300     1   6.4   0:00.13 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+16301     1   9.3   0:00.17 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+16305     1   5.9   0:00.10 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+16309     1   5.2   0:00.12 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+16408     1   7.5   0:00.10 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+16418     1   4.2   0:00.08 (mdworker_shared)
+16423     1   5.6   0:00.10 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+16424     1  12.6   0:00.12 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+16426     1  17.4   0:00.14 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.m
+16433 10506   2.2   0:00.02 git push -qf origin 38fb4431ff73b1a35e3bfde0eb9769184b2042d5:refs/heads/vmm-logs/51794149465-beacon
+16434 16433   0.9   0:00.01 /usr/local/opt/git/libexec/git-core/git remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+16435 16434   3.4   0:00.03 /usr/local/opt/git/libexec/git-core/git-remote-https origin https://github.com/0rg4n1z4t10n/macos-uvm
+16440 16435   0.0   0:00.02 /usr/local/opt/git/libexec/git-core/git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://github.com/0rg4n1z4t10n/macos-uvm/ --stdin
+-- 16:58:17
+    1     0  16.6   0:12.82 /sbin/launchd
+   83     1   5.1   0:04.02 /usr/libexec/logd
+   88     1   6.2   0:10.94 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+  122     1   9.1   0:11.58 /usr/libexec/opendirectoryd
+  183     1   0.0   0:00.02 /usr/libexec/fskit_helper
+  979   977   7.5   0:45.08 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd591473936
+ 1164     1   7.3   0:20.50 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ 3953  3952   2.2   0:00.77 /bin/bash vmm/ci/live.sh
+ 4150  3953   0.0   0:00.22 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10506  4150   0.0   0:00.33 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+10508 10506  17.5   0:00.97 bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-48.sh
+16460  3953   9.4   0:00.06 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 -C /Users/runner/work/macos-uvm/macos-uvm fetch -q --depth 1 origin claude/host-base-i8co8m
+16461 10508  12.1   0:00.05 ps -axo pid,ppid,%cpu,time,command
+16467  4150   0.0   0:00.00 rm -rf uvm-home uvm-src/.build
