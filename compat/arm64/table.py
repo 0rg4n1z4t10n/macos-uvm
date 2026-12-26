@@ -23,7 +23,7 @@ COLUMNS = {
     "sealed": lambda f: int(has(f, "arm-io/avp-sealed-registers")),
     "list": lambda f: "shorter" if f["places"].get("list") else "apple",
     "trust": lambda f: f["trust"][0],
-    "recovery": lambda f: "encrypted" if f["parts"]["BaseSystem"][0].endswith(".aea") else "plain",
+    "recovery": lambda f: "encrypted" if f["from"] == "image" and f["parts"]["BaseSystem"][0].endswith(".aea") else "plain",
 }
 rows = [[f["version"], f["build"], f["from"]] + [str(c(f)) for c in COLUMNS.values()] for f in with_kernel]
 with open(here / "versions.tsv", "w") as out:

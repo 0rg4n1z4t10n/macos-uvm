@@ -37,7 +37,7 @@ What each change does and why is in [`loader.md`](https://github.com/0rg4n1z4t10
 | Trust cache's form | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Recovery's disk in the restore image | plain | plain | plain | plain | plain | plain | encrypted | encrypted | encrypted |
 
-The same in all 146: the kernel is one collection of kernel and drivers, laid out the same way; the check for a sealed root disk, the kernel's last word at a shutdown, and the key store's `load`, `save` and `IOSleep` are found by the loader as it is.
+The same in all 146, checked again with the boot test 0.0.29: the kernel is one collection of kernel and drivers, laid out the same way; the check for a sealed root disk, the kernel's last word at a shutdown, and the key store's `load`, `save` and `IOSleep` are found by the loader as it is.
 
 ## Two ways to start
 
