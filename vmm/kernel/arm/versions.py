@@ -6,6 +6,7 @@ import concurrent.futures
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -47,7 +48,30 @@ def descriptions(text):
 
 
 def nodes(tree):
-    return sorted({m.decode() for m in re.findall(rb"[A-Za-z0-9,._-]*(?:usb|xhci|bluetooth|spi-kbd|topcase|multi-touch)[A-Za-z0-9,._-]*", tree, re.I)})
+    """Path and compatible names of the tree's nodes that speak of USB, Bluetooth or a keyboard."""
+    out = []
+
+    def node(p, path):
+        count, kids = struct.unpack_from("<2I", tree, p)
+        p, name, fits = p + 8, "?", ""
+        for _ in range(count):
+            key, length = tree[p:p + 32].split(b"\0")[0], struct.unpack_from("<I", tree, p + 32)[0] & 0x7FFFFFFF
+            value = tree[p + 36:p + 36 + length]
+            if key == b"name":
+                name = value.split(b"\0")[0].decode("latin-1")
+            if key == b"compatible":
+                fits = value.rstrip(b"\0").replace(b"\0", b" ").decode("latin-1")
+            if re.search(rb"usb|bluetooth", key):
+                fits += " has " + key.decode()
+            p += 36 + (length + 3 & ~3)
+        path += "/" + name
+        if re.search("usb|bluetooth|hid|keyboard|topcase|spi", path.rsplit("/", 1)[1] + fits, re.I):
+            out.append(path + " (" + fits + ")")
+        for _ in range(kids):
+            p = node(p, path)
+        return p
+    node(0, "")
+    return out
 
 
 def look(f):
@@ -67,7 +91,7 @@ def look(f):
     except Exception as e:
         return f, "FAILED: %s: %s" % (type(e).__name__, str(e)[:200]), None
     return f, "%s; %d drivers before, %d after; %d descriptions, %d left out; in the tree: %s" % (
-        r.stdout.strip().replace("\n", "; "), before[0], after[0], len(before[1]), len(before[1]) - len(after[1]), ", ".join(nodes(got[1])) or "no USB, Bluetooth or keyboard"), (before[1], after[1])
+        r.stdout.strip().replace("\n", "; "), before[0], after[0], len(before[1]), len(before[1]) - len(after[1]), ", ".join(nodes(got[1])) or "nothing of USB, Bluetooth or a keyboard"), (before[1], after[1])
 
 
 def main():

@@ -1,4 +1,4 @@
-From 7957d5f582e5588eb1c994fda80b04a0ff3ba7cb Mon Sep 17 00:00:00 2001
+From 147dec6055050fae0fe90cc15f9769ff84b010cc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 22:34:36 +0000
 Subject: [PATCH] A shorter list of the kernel's drivers, once per kernel and
@@ -8,23 +8,41 @@ DRIVER_LIST=short turns it on; Apple's list stays the default until starts with 
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- arm64-boot-test/build.sh            |   4 +-
- arm64-boot-test/rig/measure-list.sh |  40 +++++
- arm64-boot-test/src/image.m         |  36 ++++-
- arm64-boot-test/src/list-code.sh    |   5 +
- arm64-boot-test/src/shorten.c       | 141 ++++++++++++++++
- arm64-boot-test/src/shorten.h       |  14 ++
- arm64-boot-test/src/start.m         |   4 +-
- arm64-boot-test/test/test_shorten.c | 239 ++++++++++++++++++++++++++++
- 8 files changed, 477 insertions(+), 6 deletions(-)
+ .github/workflows/arm64-boot-test.yml |   2 +
+ arm64-boot-test/build.sh              |   4 +-
+ arm64-boot-test/rig/measure-list.sh   |  40 +++++
+ arm64-boot-test/src/image.m           |  36 +++-
+ arm64-boot-test/src/list-code.sh      |   5 +
+ arm64-boot-test/src/shorten.c         | 141 +++++++++++++++
+ arm64-boot-test/src/shorten.h         |  14 ++
+ arm64-boot-test/src/start.m           |   4 +-
+ arm64-boot-test/test/test_shorten.c   | 239 ++++++++++++++++++++++++++
+ docs/apple-silicon/decisions.md       |   1 +
+ docs/apple-silicon/driver-list.md     |  54 ++++++
+ docs/apple-silicon/loader.md          |   1 +
+ 12 files changed, 535 insertions(+), 6 deletions(-)
  create mode 100755 arm64-boot-test/rig/measure-list.sh
  create mode 100755 arm64-boot-test/src/list-code.sh
  create mode 100644 arm64-boot-test/src/shorten.c
  create mode 100644 arm64-boot-test/src/shorten.h
  create mode 100644 arm64-boot-test/test/test_shorten.c
+ create mode 100644 docs/apple-silicon/driver-list.md
 
+diff --git a/.github/workflows/arm64-boot-test.yml b/.github/workflows/arm64-boot-test.yml
+index 61b18cce..3c13791d 100644
+--- a/.github/workflows/arm64-boot-test.yml
++++ b/.github/workflows/arm64-boot-test.yml
+@@ -33,6 +33,8 @@ jobs:
+           clang -Wall -Wextra -o /tmp/test_decode test/test_decode.c src/decode.c && /tmp/test_decode
+           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_aes test/test_aes.c src/aes.c && /tmp/test_aes
+           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_own test/test_own.c src/own.c -lcrypto && /tmp/test_own
++          clang -g -fsanitize=address,undefined -Wall -Wextra -Wno-unused-parameter -I../vmm/hv/src/include "-DLIST_CODE=\"$(src/list-code.sh)\"" -o /tmp/test_shorten test/test_shorten.c src/{shorten,loader,dt}.c ../vmm/hv/src/lib/firmware/kctrim.c -lcrypto
++          ASAN_OPTIONS=detect_leaks=0 /tmp/test_shorten
+           guest/get.sh && make -s -C build/guest/vmm/guest build/agent-linux
+           clang -g -D_GNU_SOURCE '-DLAYERS="/tmp/uvm-test-layers/notes"' -fsanitize=address,undefined -Wall -Wextra -Ibuild/guest/vmm/guest -o /tmp/test_layers test/test_layers.c build/guest/vmm/guest/{layers,json}.c -lm
+           ASAN_OPTIONS=detect_leaks=0 /tmp/test_layers
 diff --git a/arm64-boot-test/build.sh b/arm64-boot-test/build.sh
-index d740228a..f2c6bf99 100755
+index 63816223..b4691b0f 100755
 --- a/arm64-boot-test/build.sh
 +++ b/arm64-boot-test/build.sh
 @@ -11,8 +11,8 @@ name="macOS Boot Test" file=macos-boot-test
@@ -37,7 +55,7 @@ index d740228a..f2c6bf99 100755
 +src=(src/main.m src/stamp.c src/base.m src/image.m src/fetch.m src/loader.c src/dt.c src/own.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
  # An Intel Mac can only unpack and place the kernel, for the check under emulation.
  [ "$arch" = arm64 ] && src+=(src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
- [ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m)
+ [ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m src/lab.c)
 diff --git a/arm64-boot-test/rig/measure-list.sh b/arm64-boot-test/rig/measure-list.sh
 new file mode 100755
 index 00000000..50e6f037
@@ -360,7 +378,7 @@ index 00000000..f8941341
 +/* Maps the file, private to this process, over the list of a kernel in its place. NULL on success, else what is wrong; the list is then still Apple's. */
 +const char *list_map(blob kernel, const char *path, uint8_t *placed);
 diff --git a/arm64-boot-test/src/start.m b/arm64-boot-test/src/start.m
-index c0a1aa27..2d8aaabb 100644
+index c4d773d7..9be7efb7 100644
 --- a/arm64-boot-test/src/start.m
 +++ b/arm64-boot-test/src/start.m
 @@ -36,6 +36,7 @@ static int usage(void) {
@@ -371,7 +389,7 @@ index c0a1aa27..2d8aaabb 100644
              "          STORAGE_WAIT=on (off: the key store opens after 2.5 s without a storage that this machine doesn't have. Apps in a sandbox and macOS's list of apps wait for it)\n"
              "Signals: TERM asks the guest to shut down, QUIT powers it off. Status: 0 powered off, 2 bad settings, 10 restarted, 11 the kernel\n"
              "panicked, 12 the VMM failed, 13 it couldn't start, 14 powered off by force\n");
-@@ -210,6 +211,7 @@ int start_vm(int argc, char **argv) {
+@@ -212,6 +213,7 @@ int start_vm(int argc, char **argv) {
      bool memory_root = !strcmp(setting("ROOT", secure ? "memory" : "disk"), "memory"), own_keys = !strcmp(setting("KEYS", secure ? "process" : "shared"), "process");
      bool sip = !strcmp(setting("SIP", secure ? "on" : "off"), "on"), nonce_wait = !strcmp(setting("NONCE_WAIT", secure ? "on" : "off"), "on");
      bool storage_wait = !strcmp(setting("STORAGE_WAIT", secure ? "on" : "off"), "on");
@@ -379,7 +397,7 @@ index c0a1aa27..2d8aaabb 100644
      bool with_net = getenv("NET") && *getenv("NET");
      const char *windows = setting("WINDOWS", NULL);
      uint64_t mb = memory_mb(setting("MEM", "4G"));
-@@ -234,7 +236,7 @@ int start_vm(int argc, char **argv) {
+@@ -236,7 +238,7 @@ int start_vm(int argc, char **argv) {
      dup2(notes, 1);
      if (with_net && device_network(vsock, id)) return fprintf(stderr, "uvm-start: the network can't start\n"), VM_NOT_RUN;
  
@@ -633,6 +651,90 @@ index 00000000..3f858352
 +    printf("list tests passed, %d VMs\n", 4 + VMS);
 +    return 0;
 +}
+diff --git a/docs/apple-silicon/decisions.md b/docs/apple-silicon/decisions.md
+index f84b8621..d3ff51af 100644
+--- a/docs/apple-silicon/decisions.md
++++ b/docs/apple-silicon/decisions.md
+@@ -61,6 +61,7 @@ costs in time is one line of the next report. Nothing here changes a file of App
+ | `KEYS` | `shared`: all programs and the kernel use one set of pointer-authentication keys | A program that can forge a signed pointer in itself could use it against others. Mostly matters for software that you don't trust | `process`: return addresses get keys of their own in each process. The other keys stay shared, because the public framework can't tell the kernel's from a program's |
+ | `SIP` | `off`: `lp-sip0` is 0xfff | System files, protected folders, kernel extensions and the debugger's limits are open to root. Nothing here was measured to need it, so it may become `on` without a cost | `on` |
+ | `ROOT` | `disk`: one branch in the kernel is skipped | The kernel no longer stops for a root disk that Apple hasn't sealed | `memory`: the kernel stays as it is. It doesn't check a RAM disk either, so this doesn't prove what is on the base. A seal by Apple isn't possible for a disk that we write anew |
++| `DRIVER_LIST` | `apple`, until `short` was measured: a list without USB, Bluetooth and Apple's own keyboards ([driver-list.md](driver-list.md)) | Nothing. Such devices don't work with `short` | `apple` |
+ | `NONCE_WAIT` | `off`: Image4's 10 ms wait is 0 | Nothing | `on` |
+ | `STORAGE_WAIT` | `off` since 0.0.17: the key store goes on after 2.5 s without a storage that this machine doesn't have. `on` waits for it, as Apple's kernel does | Nothing: keys that need that storage aren't there | Before, only the three apps in a sandbox had it. RepairAssistant then hung on a real Mac, because the list of apps (`lsd`) asks `containermanagerd`, which waits for the key store. With it, all menus answer in 8 ms |
+ 
+diff --git a/docs/apple-silicon/driver-list.md b/docs/apple-silicon/driver-list.md
+new file mode 100644
+index 00000000..9caf9637
+--- /dev/null
++++ b/docs/apple-silicon/driver-list.md
+@@ -0,0 +1,54 @@
++# A shorter list of drivers for the fast start
++
++Apple's kernel carries a description of each of its drivers as text (`__PRELINK_INFO`): 2.1 MB in macOS 12.0.1, 3.3 MB in 27.3.1. It reads all of it at each start. On the
++owner's M5 Max that is most of a block of 36 to 37 ms, out of about 141 to the first command. The time follows from the profiles and Apple's source. The log says nothing inside the block.
++
++The fast start can use a list of 0.5 to 0.7 MB. **It is off until starts with it were measured on a Mac.** The gain is expected to be 22 to 29 ms. No start with it has run yet.
++
++| | Fast start | Compatible start |
++|---|---|---|
++| List | ours, with `DRIVER_LIST=short` | Apple's, always |
++| How | `kernel-list-NAME.raw` is mapped over the list in the placed kernel | that file isn't opened |
++| Turn it on or off | `DRIVER_LIST=short` or `apple` for `uvm-start`, `+short-list` or `+apple-list` in the boot test's arguments. `UVM_VMM_SECURE=1` means `apple` | |
++
++`SHORT_LIST` in `src/image.m` is the default for both.
++
++## One file for all VMs
++
++- **Made once,** by `prepare_kernel`, from the same Mac's own copy of Apple's kernel. It holds the pages of the list and nothing else. It never leaves that Mac.
++- **No file per setting.** A VM's own values (machine ID, random seed, device tree, arguments, trust cache) lie outside the kernel and are written at each start, which takes about 0.5 ms.
++- **The changes in [loader.md](loader.md) aren't in it.** The key calls, the root check, the key store, Image4's wait and the halt are changed in the VM's private copy after the mapping, and none of
++  them lies in the list. So no setting changes the file's content.
++- **Its name** is a hash of the kernel's header, which has the kernel's UUID and each driver's name, place and size, and of `LIST_CODE`, a checksum of all the code that shortens. `build.sh` works that out, so
++  nobody has to remember a number. The file repeats both at its end, and a start compares them. If anything differs, it says so and Apple's list is used.
++- **No VM can change it.** It is read-only, opened for reading, and mapped privately: what a VM writes goes to its own copy of the page.
++
++`test/test_shorten.c` checks this: 28 VMs with 1 to 8 processors, 1 to 3 GB, five sets of arguments, system protection on and off and different addresses, four in turns and 24 at once. Each VM's whole used
++memory equals that of a VM whose list was shortened in its own copy, without the file. Then each VM overwrites its list and header, and the files stay the same. A changed header, other
++code, a short or a damaged file lead back to Apple's list. It passes with the kernels and device trees of all 69 builds from macOS 12.0.1 to 27.3.1 that Apple still serves for a VM (run RUN, on Linux).
++
++What it can't show on Linux is that Apple's kernel starts with this list. That takes a Mac: `rig/measure-list.sh`.
++
++## What stays out, and why no VM needs it
++
++All drivers stay. Only descriptions go, by which a driver starts when its device appears. The same rules fit each version: 319 to 706 of 652 to 1,172 descriptions go.
++
++| Descriptions | Why they can't be needed here | Turn it off if |
++|---|---|---|
++| That wait for something of USB: `IOUSB...`, `AppleUSB...`, `AppleEmbeddedUSB...`, `com_apple_driver_AppleUSB...` | A USB device appears only behind a controller. Our monitor has none, and gives the VM disks, network and vsock as PCI devices. Keys and clicks go through our program in the guest | a VM gets a USB controller or a USB device is passed on to it |
++| That wait for something of Bluetooth: `IOBluetooth...`, `AppleBluetooth...` | They wait for a Bluetooth chip or for a device connected to one. The VM has no such chip | a VM gets a Bluetooth chip |
++| All of `AppleBluetooth...` drivers | Apple's Bluetooth keyboards, mice, trackpads and remotes, by their maker's and model numbers | as above |
++| All of `AppleTopCase...` and `AppleUSBTopCaseDriver` | The keyboards and trackpads built into Apple's laptops, and Apple's own external ones, by model numbers. Half of 27.3.1's list is one of them, `AppleTopCaseDriverV2`: up to 211 descriptions with tables for the trackpad's speed | such a keyboard is passed on to a VM as itself |
++
++**The general keyboard, mouse, trackpad and game controller drivers stay** (`AppleHIDKeyboard`, `IOHIDEventDriver`, `AppleMultitouchDriver` and others), so windows keep their input whatever device it comes from.
++
++These could go too but stay, because they are small and a VM may have relatives of them: SCSI, Apple's own chips (`AppleARMIODevice` and the like), CD and DVD, Wi-Fi.
++
++Also left out are keys that the kernel doesn't read. It takes from an entry only what begins with `OS`, `IO`, `_`, `Apple` or `kOS`, and a few `CFBundle...` keys. The rest is
++for programs, which read it from the driver's bundle: copyright, name of the compiler and the like, and the second list of excluded drivers. The Intel start has done the same by default since 24 December
++([boot-decisions.md](../boot-decisions.md), entry 23), with the same code, `vmm/hv/src/lib/firmware/kctrim.c`.
++
++## Risks
++
++- A description left out by mistake shows as a device that isn't there, or as a start that waits. `DRIVER_LIST=apple` tells whether it's this.
++- A program that asks the kernel for its catalogue of descriptions (`IOCatalogueGetData`) gets fewer. All drivers are still there.
+diff --git a/docs/apple-silicon/loader.md b/docs/apple-silicon/loader.md
+index d0f45005..01c6a0eb 100644
+--- a/docs/apple-silicon/loader.md
++++ b/docs/apple-silicon/loader.md
+@@ -30,6 +30,7 @@ our program changes. The kernel gets a new random address at each start.
+ | The check for a root disk sealed by Apple: one branch becomes nothing | The text "rootvp not authenticated after mounting", the code that takes its address, then the branch to that code | "rootvp not authenticated" and a panic, for any root that isn't a RAM disk. Seen | needed for a disk, not for a RAM disk | `ROOT=memory` | goes: recovery's image as a RAM disk needs no change |
+ | The key store's storage: the driver's `load` waits 2.5 s and says "nothing stored", `save` says "done" | By name: `AppleVirtualPlatformXART::load` and `::save` in AppleVirtualPlatform, `IOSleep` in the kernel | The driver waits for a disk part that only a real Mac has. `containermanagerd` waits for the driver, and each app in a sandbox for that. Seen. A command without a window doesn't notice | windows | `STORAGE_WAIT=on` | stays, until our monitor offers such a storage |
+ | Image4's wait after each setting it writes: 10 ms becomes 0 | By name: `storageWrite` in Image4, then the first call with a constant argument from 1 to 1000 | Up to 100 ms at each start | speed | `NONCE_WAIT=on` | goes |
++| The list of drivers' descriptions is replaced by a shorter one, off for now ([driver-list.md](driver-list.md)) | The section `__info` of `__PRELINK_INFO` | Expected: 22 to 29 ms, not measured yet | speed | `DRIVER_LIST=apple` | goes |
+ | After "CPU halted" a call to our monitor | The text "CPU halted", the code that takes its address, the instruction after the next call | The monitor never hears that macOS has shut down, and powers the VM off 10 s after it was asked to | needed for a clean end, not for the start | no setting yet | open: a power chip that the kernel knows would do the same |
+ 
+ `not_recovery` finds a sixth place, what the kernel keeps about the kind of system (by name: `os_variant_has_internal_diagnostics`). Nothing uses it in a
 -- 
 2.43.0
 

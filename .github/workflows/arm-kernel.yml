@@ -15,5 +15,5 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m venv ../py && ../py/bin/pip install -q pyliblzfse
+      - run: python3 -m venv ../py && ../py/bin/pip install -q pyliblzfse ziglang==0.15.2
       - run: PATH=$PWD/../py/bin:$PATH vmm/kernel/arm/study.sh
