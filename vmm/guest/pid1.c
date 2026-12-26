@@ -189,12 +189,11 @@ static bool sign(const char *path)
 
 /* An image made with CACHE_HASHES=later (hostfs.c) shows dyld one page of a signature, which ends with where the full one is.
  * At once, or after the first command. */
-static bool sign_rest(const char *path, bool at_once)
+static bool sign_rest(long fd, bool at_once)
 {
 	bool done = false;
 	uint64_t head[8];
 	uint64_t rest[2];
-	long fd = SYS(SYS_open, path, O_RDONLY, 0, 0, 0, 0);
 	if (fd < 0)
 		return false;
 	if (SYS(SYS_pread, fd, head, sizeof head, 0, 0, 0) == sizeof head && head[6] == 4096 &&
@@ -210,8 +209,12 @@ static bool sign_rest(const char *path, bool at_once)
 
 static bool sign_share(int which, int files, bool at_once)
 {
-	for (int i = which; i < files; i += SIGNERS)
-		if (!sign_rest(cache(i), i ? true : at_once))
+	long fds[100 / SIGNERS + 1];
+	/* All before the wait, as a layer may be mounted over them. */
+	for (int i = which, n = 0; i < files; i += SIGNERS)
+		fds[n++] = SYS(SYS_open, cache(i), O_RDONLY, 0, 0, 0, 0);
+	for (int i = which, n = 0; i < files; i += SIGNERS)
+		if (!sign_rest(fds[n++], i ? true : at_once))
 			return false;
 	return true;
 }
@@ -338,7 +341,11 @@ __attribute__((used, noreturn)) void start(void)
 			SYS(SYS_reboot, RB_HALT, 0, 0, 0, 0, 0);
 			sleep_us(1000000);
 		}
-		if (WIFEXITED(status) && WEXITSTATUS(status) == EXIT_FOR_LAUNCHD) {
+		if (WIFEXITED(status) && (WEXITSTATUS(status) == EXIT_FOR_LAUNCHD || WEXITSTATUS(status) == EXIT_FOR_LAUNCHD_ANEW)) {
+			static const char pivot[] = "vm.shared_region_pivot";
+			int on = 1;
+			if (WEXITSTATUS(status) == EXIT_FOR_LAUNCHD_ANEW)
+				SYS(SYS_sysctlbyname, pivot, sizeof pivot - 1, 0, 0, &on, sizeof on);
 			run(LAUNCHD, 0);
 			handle_all((void *)SIG_IGN);
 			handle(SIGCHLD, (void *)SIG_DFL);

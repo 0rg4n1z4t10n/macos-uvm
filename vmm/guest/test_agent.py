@@ -580,7 +580,7 @@ def t_layers(A):
             if text is not None:
                 with open(d + "/" + name + "/uvm-layer.json", "w") as f: f.write(text)
             return d + "/" + name
-        layers = [layer("late", '{"path": ["bin"]}'), layer("plain", None), layer("early", '{"order": 5, "path": ["bin", "../x", "/etc", "a:b"], "services": ["jobs/a.plist"]}'),
+        layers = [layer("late", '{"path": ["bin"]}'), layer("plain", None), layer("early", '{"order": 5, "path": ["bin", "../x", "/etc", "a:b"], "services": ["jobs/a.plist"], "libraries": true}'),
                   layer("broken", '{"path": ["bin"]'), layer("list", "[]"), layer("odd", '{"order": "x", "path": "bin"}')]
         p = subprocess.Popen(A.cmd + ["--no-vsock", "--unix", d + "/a", "--layers", "6"])
         assert wait_for(lambda: os.path.exists(d + "/a")); connect = lambda: Conn(d + "/a")
@@ -590,7 +590,7 @@ def t_layers(A):
         w.join(5); eq((got[0].out, got[0].status), (b"early\n", 0))
         eq(sh(connect, "echo $PATH").out.decode().split(":")[:3], [d + "/early/bin", d + "/late/bin", "/opt/homebrew/bin"])
         eq(run(connect, ["/bin/sh", "-c", "echo $PATH"], env={"PATH": "/bin"}).out, b"/bin\n")
-        eq(open(notes + "/005-002").read(), "path %s/early/bin\nservice %s/early/jobs/a.plist\n" % (d, d))
+        eq(open(notes + "/005-002").read(), "path %s/early/bin\nservice %s/early/jobs/a.plist\nlibraries %s/early\n" % (d, d, d))
         p.kill(); p.wait()
     shutil.rmtree(notes)
 

@@ -90,6 +90,9 @@ A layer is an extra disk (HFS+ or APFS). The `disks` service mounts it as `/Volu
 
 - `path`: folders of the layer, put before the default PATH of the agent's commands. A command that brings its own PATH
   keeps it.
+- `mount`: a folder of the system that the layer's volume is mounted on, read-only, in place of `/Volumes/NAME`.
+- `libraries`: true if the layer brings another library cache of Apple's, by its `mount`. Programs use it from the moment that
+  launchd takes over, since what runs before keeps the first one. Its files have to be root's, or the kernel refuses them.
 - `services`: launchd job files of the layer, loaded when launchd runs (`uvm-init launchd`), also when it already does. Programs in them
   are named by their full path, `/Volumes/NAME/...`. launchd wants its files to be root's, so it gets a copy.
 - `order`: 0 to 999, 100 if absent. Lower comes first in PATH and is loaded first; then the order of mounting decides.
