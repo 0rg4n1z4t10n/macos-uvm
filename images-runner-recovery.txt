@@ -1,2 +1,23 @@
 == runner-recovery 21:11:32
 0.0.11
+making the recovery base (macOS 15.8.3 24H241, direct boot, needs sudo)
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 268.3 s
+built local/net-check:latest in 268.5 s
+local/net-check:latest
+addr
+github 301
+mac-refused
+host-refused
+scripts/test-runner-image.sh: line 13:  1267 Terminated: 15          python3 - "$port" "$work/reached"  <<'PY'
+import socket, sys
+s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(("0.0.0.0", int(sys.argv[1]))); s.listen(8)
+while True:
+    c, a = s.accept(); open(sys.argv[2], "a").write("from %s to %s\n" % (a[0], c.getsockname()[0])); c.close()
+PY
+
+PASS: a recovery VM on NET=user is on gvproxy's network (279.1 s with the base)
+INFO: no address from ipconfig in the VM, though GitHub answered
+PASS: it reaches github.com by name
+PASS: it can't reach the Mac's own address
+PASS: it can't reach the Mac through gvproxy's 192.168.127.254
+INFO: start with NET=user: 2.7 s 3.3 s 2.5 s ; without a network card: 2.6 s 2.8 s 2.8 s 
