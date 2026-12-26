@@ -1,0 +1,19 @@
+name: What an Apple silicon kernel does at each start
+
+# Changing vmm/kernel/arm/study.sh runs it, on Linux. It prints names, sizes and times. Apple's kernel stays on the runner and goes away with it.
+on:
+  push:
+    branches: ['claude/**']
+    paths: [vmm/kernel/arm/study.sh]
+
+permissions:
+  contents: read
+
+jobs:
+  study:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m venv ../py && ../py/bin/pip install -q pyliblzfse
+      - run: PATH=$PWD/../py/bin:$PATH vmm/kernel/arm/study.sh

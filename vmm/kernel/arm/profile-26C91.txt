@@ -1,0 +1,511 @@
+# boot test 0.0.6
+set 1 cpu, 4096 MB, log, keys shared, needed devices, disk copied, kernel copied, first process Apple's, checks every 500 us, extra ""
+time  83.2% com.apple.kernel
+time   6.7% com.apple.AppleFSCompression.AppleFSCompressionTypeZlib
+time   4.7% com.apple.kec.corecrypto
+time   1.3% com.apple.driver.AppleS8000AES
+time   0.7% com.apple.driver.AppleARMGIC
+time   0.7% com.apple.kext.CoreTrust
+time   0.7% com.apple.iokit.IOAccessoryManager
+time   0.7% com.apple.driver.AppleMobileFileIntegrity
+time   0.7% com.apple.iokit.IOUSBHostFamily
+time   0.7% com.apple.driver.AppleOnboardSerial
+time  14.1% at kernel+0x93c000
+time  11.4% at kernel+0x999000
+time   6.7% at kernel+0x7a6000
+time   6.0% at kernel+0x1b9000
+time   5.4% at kernel+0x1a5000
+time   4.0% at kernel+0x82a000
+time   4.0% at kernel+0xd000
+time   2.7% at kernel+0x7e1000
+time   2.0% at kernel+0x7de000
+time   2.0% at kernel+0x1ba000
+time   2.0% at kernel+0x98c000
+time   2.0% at kernel+0x72000
+time   2.0% at kernel+0xe1000
+time   1.3% at kernel+0x7a7000
+time   1.3% at kernel+0x56000
+time   1.3% at kernel+0x178000
+time   0.7% at kernel+0x7bf000
+time   0.7% at kernel+0x7d7000
+time   0.7% at kernel+0x1d9000
+time   0.7% at kernel+0x998000
+time   0.7% at kernel+0x7e000
+time   0.7% at kernel+0x976000
+time   0.7% at kernel+0x834000
+time   0.7% at kernel+0xdf000
+time   0.7% at kernel+0x1de000
+
+# boot test 0.0.6
+set 1 cpu, 4096 MB, log, keys shared, needed devices, disk copied, kernel copied, first process ours, checks every 500 us, extra ""
+time  79.9% com.apple.kernel
+time   8.1% com.apple.AppleFSCompression.AppleFSCompressionTypeZlib
+time   6.0% com.apple.kec.corecrypto
+time   0.7% com.apple.driver.AppleARMGIC
+time   0.7% com.apple.driver.AppleS8000AES
+time   0.7% com.apple.driver.AppleARMPlatform
+time   0.7% com.apple.driver.FairPlayIOKit
+time   0.7% com.apple.driver.AppleVPKeyStore
+time   0.7% com.apple.nke.ppp
+time   0.7% com.apple.driver.AppleVPCredentialManager
+time   0.7% com.apple.security.Image4
+time   0.7% other
+time  10.7% at kernel+0x999000
+time   8.1% at kernel+0x93c000
+time   8.1% at kernel+0x7a6000
+time   8.1% at kernel+0x1b9000
+time   4.7% at kernel+0x7e3000
+time   4.0% at kernel+0xd000
+time   3.4% at kernel+0x82a000
+time   2.7% at kernel+0x1a5000
+time   2.0% at kernel+0x7a5000
+time   2.0% at kernel+0x7e1000
+time   2.0% at kernel+0x1de000
+time   2.0% at kernel+0xe0000
+time   2.0% at kernel+0x7d5000
+time   2.0% at kernel+0x98c000
+time   2.0% at kernel+0x1ba000
+time   1.3% at kernel+0x93d000
+time   1.3% at kernel+0x7de000
+time   1.3% at kernel+0x178000
+time   0.7% at kernel+0x179000
+time   0.7% at kernel+0x7e000
+time   0.7% at kernel+0x1c5000
+time   0.7% at kernel+0xe1000
+time   0.7% at kernel+0x56000
+time   0.7% at kernel+0x1d9000
+time   0.7% at kernel+0x32000
+
+# boot test 0.0.6
+set 1 cpu, 4096 MB, log, keys per process, needed devices, disk copied, kernel copied, first process Apple's, checks every 500 us, extra ""
+time  87.2% com.apple.kernel
+time   5.4% com.apple.kec.corecrypto
+time   3.4% com.apple.AppleFSCompression.AppleFSCompressionTypeZlib
+time   1.4% com.apple.driver.FairPlayIOKit
+time   0.7% com.apple.driver.AppleS8000AES
+time   0.7% com.apple.driver.AppleARMGIC
+time   0.7% com.apple.iokit.EndpointSecurity
+time   0.7% com.apple.IOTextEncryptionFamily
+time  14.2% at kernel+0x93c000
+time  11.5% at kernel+0x7a6000
+time   8.1% at kernel+0x999000
+time   6.8% at kernel+0x1b9000
+time   6.1% at kernel+0xd000
+time   2.7% at kernel+0x7de000
+time   2.7% at kernel+0x1a5000
+time   2.0% at kernel+0x82a000
+time   2.0% at kernel+0xe1000
+time   2.0% at kernel+0x7e3000
+time   2.0% at kernel+0x1de000
+time   2.0% at kernel+0x98c000
+time   1.4% at kernel+0x7e2000
+time   1.4% at kernel+0x7d3000
+time   1.4% at kernel+0x7d4000
+time   1.4% at kernel+0x7e1000
+time   0.7% at kernel+0xcb000
+time   0.7% at kernel+0x7d5000
+time   0.7% at kernel+0x88000
+time   0.7% at kernel+0x72000
+time   0.7% at kernel+0x93d000
+time   0.7% at kernel+0xe0000
+time   0.7% at kernel+0x1c0000
+time   0.7% at kernel+0x79e000
+time   0.7% at kernel+0x607000
+
+# boot test 0.0.6
+set 1 cpu, 4096 MB, log, keys shared, every device, disk copied, kernel copied, first process Apple's, checks every 500 us, extra ""
+time  92.9% com.apple.kernel
+time   5.7% com.apple.kec.corecrypto
+time   0.7% com.apple.driver.AppleARMGIC
+time   0.7% com.apple.driver.FairPlayIOKit
+time  22.0% at kernel+0x93c000
+time   9.9% at kernel+0x7a6000
+time   9.2% at kernel+0x999000
+time   7.1% at kernel+0x1b9000
+time   4.3% at kernel+0xd000
+time   2.8% at kernel+0x7e1000
+time   2.8% at kernel+0x1a5000
+time   2.1% at kernel+0x7e3000
+time   2.1% at kernel+0x1ba000
+time   2.1% at kernel+0x98c000
+time   2.1% at kernel+0x1de000
+time   2.1% at kernel+0x82a000
+time   1.4% at kernel+0x72000
+time   1.4% at kernel+0x6b4000
+time   1.4% at kernel+0x178000
+time   1.4% at kernel+0x7f7000
+time   1.4% at kernel+0x7a5000
+time   1.4% at kernel+0x7dd000
+time   0.7% at kernel+0x19a000
+time   0.7% at kernel+0x7d5000
+time   0.7% at kernel+0x17c000
+time   0.7% at kernel+0x1e3000
+time   0.7% at kernel+0x6b3000
+time   0.7% at kernel+0x79f000
+time   0.7% at kernel+0x7b6000
+
+# boot test 0.0.6
+set 4 cpu, 4096 MB, quiet, keys shared, needed devices, disk mapped, kernel mapped, first process Apple's, checks every 500 us, extra ""
+time  77.0% com.apple.kernel
+time  15.1% waiting
+time   6.3% com.apple.kec.corecrypto
+time   0.8% com.apple.filesystems.apfs
+time   0.8% com.apple.driver.AppleARMGIC
+time  11.1% at kernel+0x7a6000
+time   7.9% at kernel+0x1b9000
+time   6.3% at kernel+0x999000
+time   4.0% at kernel+0x98c000
+time   3.2% at kernel+0x7e2000
+time   3.2% at kernel+0x1de000
+time   2.4% at kernel+0x7a5000
+time   2.4% at kernel+0x1a5000
+time   2.4% at kernel+0x1d9000
+time   2.4% at kernel+0x7de000
+time   2.4% at kernel+0xe1000
+time   2.4% at kernel+0xd000
+time   1.6% at kernel+0x1e6000
+time   1.6% at kernel+0x178000
+time   1.6% at kernel+0x7dd000
+time   1.6% at kernel+0x7e3000
+time   1.6% at kernel+0x1ba000
+time   1.6% at kernel+0x72000
+time   1.6% at kernel+0x79f000
+time   0.8% at kernel+0x7e000
+time   0.8% at kernel+0x7e0000
+time   0.8% at kernel+0x7e1000
+time   0.8% at kernel+0x1bb000
+time   0.8% at kernel+0x7d5000
+time   0.8% at kernel+0x648000
+
+# boot test 0.0.6
+set 4 cpu, 4096 MB, quiet, keys shared, needed devices, disk mapped, kernel mapped, first process ours, checks every 500 us, extra ""
+time  69.2% com.apple.kernel
+time  15.4% com.apple.AppleFSCompression.AppleFSCompressionTypeZlib
+time   6.3% com.apple.kec.corecrypto
+time   5.6% waiting
+time   1.4% com.apple.driver.AppleARMGIC
+time   0.7% com.apple.driver.AppleS8000AES
+time   0.7% com.apple.kext.CoreTrust
+time   0.7% com.apple.driver.FairPlayIOKit
+time  10.5% at kernel+0x7a6000
+time   9.1% at kernel+0x1b9000
+time   6.3% at kernel+0x999000
+time   3.5% at kernel+0x98c000
+time   3.5% at kernel+0x1a5000
+time   2.8% at kernel+0x1de000
+time   2.8% at kernel+0x82a000
+time   2.1% at kernel+0x7e2000
+time   2.1% at kernel+0x7de000
+time   2.1% at kernel+0xd000
+time   1.4% at kernel+0x1ba000
+time   1.4% at kernel+0x7e1000
+time   1.4% at kernel+0x79f000
+time   1.4% at kernel+0x7dc000
+time   1.4% at kernel+0x7d4000
+time   1.4% at kernel+0x178000
+time   1.4% at kernel+0x1d8000
+time   0.7% at kernel+0x7d7000
+time   0.7% at kernel+0x5d5000
+time   0.7% at kernel+0x1d9000
+time   0.7% at kernel+0x1da000
+time   0.7% at kernel+0x81a000
+time   0.7% at kernel+0x7dd000
+time   0.7% at kernel+0x7f000
+time   0.7% at kernel+0x7e0000
+
+# boot test 0.0.7
+set 1 cpu, 4096 MB, log, keys shared, every device, disk copied, kernel copied, first process ours, checks every 500 us, root restore, network no, 0 layers, screen not asked for, extra ""
+time  76.6% com.apple.kernel
+time  13.3% com.apple.AppleFSCompression.AppleFSCompressionTypeZlib
+time   5.1% com.apple.kec.corecrypto
+time   1.3% com.apple.driver.AppleARMGIC
+time   0.6% com.apple.driver.AppleARMPlatform
+time   0.6% com.apple.security.sandbox
+time   0.6% com.apple.driver.AppleS8000AES
+time   0.6% com.apple.driver.RTBuddy
+time   0.6% com.apple.driver.FairPlayIOKit
+time   0.6% com.apple.driver.AppleVirtualPlatform
+time  12.7% at kernel+0x93c000
+time   8.2% at kernel+0x7a6000
+time   7.6% at kernel+0x999000
+time   7.0% at kernel+0x1b9000
+time   4.4% at kernel+0xd000
+time   2.5% at kernel+0x1de000
+time   1.9% at kernel+0x7d4000
+time   1.9% at kernel+0x98c000
+time   1.9% at kernel+0x7e1000
+time   1.9% at kernel+0xe1000
+time   1.9% at kernel+0x1a5000
+time   1.9% at kernel+0x82a000
+time   1.9% at kernel+0x7e2000
+time   1.9% at kernel+0x1ba000
+time   1.3% at kernel+0x7e3000
+time   1.3% at kernel+0xdf000
+time   1.3% at kernel+0x7e0000
+time   1.3% at kernel+0x178000
+time   1.3% at kernel+0x88000
+time   0.6% at kernel+0x7de000
+time   0.6% at kernel+0x7ab000
+time   0.6% at kernel+0x199000
+time   0.6% at kernel+0x998000
+time   0.6% at kernel+0x7e000
+time   0.6% at kernel+0x1e6000
+
+# boot test 0.0.7
+set 1 cpu, 4096 MB, log, keys shared, needed devices, disk copied, kernel copied, first process ours, checks every 500 us, root disk, network yes, 0 layers, screen not asked for, extra ""
+time  81.6% com.apple.kernel
+time   7.0% com.apple.driver.AppleVirtIO
+time   7.0% com.apple.kec.corecrypto
+time   0.6% com.apple.driver.AppleARMGIC
+time   0.6% com.apple.iokit.EndpointSecurity
+time   0.6% com.apple.driver.AppleS8000AES
+time   0.6% com.apple.security.quarantine
+time   0.6% com.apple.filesystems.hfs.kext
+time   0.6% com.apple.driver.AppleOnboardSerial
+time   0.6% com.apple.driver.FairPlayIOKit
+time  12.7% at kernel+0x93c000
+time   8.9% at kernel+0x999000
+time   7.6% at kernel+0x7a6000
+time   5.1% at kernel+0x1b9000
+time   3.8% at kernel+0xe1000
+time   3.8% at kernel+0xd000
+time   3.2% at kernel+0x7de000
+time   2.5% at kernel+0x1a5000
+time   2.5% at kernel+0x1ba000
+time   2.5% at kernel+0x178000
+time   1.9% at kernel+0x98c000
+time   1.9% at kernel+0x82a000
+time   1.9% at kernel+0x79e000
+time   1.3% at kernel+0x7a2000
+time   1.3% at kernel+0x1c5000
+time   1.3% at kernel+0x7d5000
+time   1.3% at kernel+0x1de000
+time   1.3% at kernel+0x7e2000
+time   0.6% at kernel+0x1bb000
+time   0.6% at kernel+0x166000
+time   0.6% at kernel+0x1e6000
+time   0.6% at kernel+0x1d9000
+time   0.6% at kernel+0x19c000
+time   0.6% at kernel+0xe9000
+time   0.6% at kernel+0x56000
+
+# boot test 0.0.8
+set 1 cpu, 4096 MB, log, keys shared, every device, disk copied, kernel copied, first process ours, checks every 500 us, root restore, network no, 0 layers, screen not asked for, extra ""
+time  83.6% com.apple.kernel
+time   7.1% com.apple.AppleFSCompression.AppleFSCompressionTypeZlib
+time   5.8% com.apple.kec.corecrypto
+time   0.9% com.apple.filesystems.apfs
+time   0.4% com.apple.driver.FairPlayIOKit
+time   0.4% com.apple.iokit.IOUSBDeviceFamily
+time   0.4% com.apple.driver.AppleS8000AES
+time   0.4% com.apple.driver.AppleUIO
+time   0.4% com.apple.driver.AppleEmbeddedTempSensor
+time   0.4% com.apple.driver.AppleARMGIC
+time  13.8% at kernel+0x93c000
+time   8.4% at kernel+0x1b9000
+time   8.4% at kernel+0x7a6000
+time   6.7% at kernel+0x999000
+time   3.1% at kernel+0x1a5000
+time   3.1% at kernel+0x1ba000
+time   2.7% at kernel+0x82a000
+time   2.7% at kernel+0x7de000
+time   2.2% at kernel+0xd000
+time   2.2% at kernel+0x7e2000
+time   1.8% at kernel+0x98c000
+time   1.8% at kernel+0x1de000
+time   1.8% at kernel+0x7e3000
+time   1.3% at kernel+0x178000
+time   1.3% at kernel+0x7e000
+time   1.3% at kernel+0x7d5000
+time   0.9% at kernel+0x7dd000
+time   0.9% at kernel+0x72000
+time   0.9% at kernel+0x1d8000
+time   0.9% at kernel+0xe1000
+time   0.9% at kernel+0x7e0000
+time   0.9% at kernel+0xdf000
+time   0.9% at kernel+0xe0000
+time   0.9% at kernel+0x7d4000
+time   0.9% at kernel+0x97d000
+
+# boot test 0.0.8
+set 1 cpu, 4096 MB, log, keys shared, needed devices, disk copied, kernel copied, first process ours, checks every 500 us, root disk, network yes, 0 layers, screen not asked for, extra ""
+time  80.5% com.apple.kernel
+time   8.7% com.apple.kec.corecrypto
+time   5.6% com.apple.driver.AppleVirtIO
+time   1.7% waiting
+time   0.9% com.apple.filesystems.hfs.kext
+time   0.4% com.apple.driver.AppleARMGIC
+time   0.4% com.apple.iokit.EndpointSecurity
+time   0.4% com.apple.driver.AppleS8000AES
+time   0.4% com.apple.security.sandbox
+time   0.4% com.apple.driver.AppleFirmwareKit
+time   0.4% com.apple.driver.FairPlayIOKit
+time  12.1% at kernel+0x93c000
+time   8.7% at kernel+0x7a6000
+time   6.9% at kernel+0x999000
+time   5.6% at kernel+0x1b9000
+time   3.5% at kernel+0xd000
+time   3.5% at kernel+0x82a000
+time   3.0% at kernel+0x7e3000
+time   2.6% at kernel+0x1ba000
+time   2.2% at kernel+0xe1000
+time   2.2% at kernel+0x1a5000
+time   1.7% at kernel+0x7de000
+time   1.7% at kernel+0x98c000
+time   1.7% at kernel+0x178000
+time   1.3% at kernel+0x7d5000
+time   1.3% at kernel+0x72000
+time   1.3% at kernel+0x7e1000
+time   0.9% at kernel+0x7e0000
+time   0.9% at kernel+0x1de000
+time   0.9% at kernel+0x7e2000
+time   0.9% at kernel+0x7d4000
+time   0.9% at kernel+0xc000
+time   0.9% at kernel+0x1c5000
+time   0.9% at kernel+0x79e000
+time   0.9% at kernel+0x7e000
+time   0.4% at kernel+0x97f000
+
+# boot test 0.0.9
+set 1 cpu, 4096 MB, log, keys shared, every device, disk copied, kernel copied, first process ours, checks every 500 us, root restore, network no, 0 layers, screen not asked for, extra ""
+time  85.3% com.apple.kernel
+time   6.1% com.apple.AppleFSCompression.AppleFSCompressionTypeZlib
+time   5.6% com.apple.kec.corecrypto
+time   0.9% com.apple.driver.AppleARMGIC
+time   0.4% com.apple.driver.AppleS8000AES
+time   0.4% com.apple.iokit.EndpointSecurity
+time   0.4% com.apple.kext.AppleMatch
+time   0.4% com.apple.driver.FairPlayIOKit
+time   0.4% com.apple.iokit.IOPCIFamily
+time  14.3% at kernel+0x93c000
+time   9.1% at kernel+0x999000
+time   8.7% at kernel+0x1b9000
+time   6.9% at kernel+0x7a6000
+time   4.3% at kernel+0x1a5000
+time   3.5% at kernel+0x82a000
+time   3.5% at kernel+0xd000
+time   3.0% at kernel+0x7e2000
+time   2.6% at kernel+0x1de000
+time   2.2% at kernel+0x7d5000
+time   1.7% at kernel+0x7e3000
+time   1.7% at kernel+0xe0000
+time   1.7% at kernel+0x834000
+time   1.7% at kernel+0x98c000
+time   1.3% at kernel+0x1ba000
+time   1.3% at kernel+0x1d9000
+time   1.3% at kernel+0x178000
+time   1.3% at kernel+0xe1000
+time   0.9% at kernel+0x7d4000
+time   0.9% at kernel+0x7a8000
+time   0.9% at kernel+0x17a000
+time   0.9% at kernel+0x7e7000
+time   0.9% at kernel+0x7a2000
+time   0.4% at kernel+0x7a4000
+time   0.4% at kernel+0x1bf000
+
+# boot test 0.0.9
+set 1 cpu, 4096 MB, log, keys shared, needed devices, disk copied, kernel copied, first process ours, checks every 500 us, root disk, network yes, 0 layers, screen not asked for, extra ""
+time  84.7% com.apple.kernel
+time   7.7% com.apple.kec.corecrypto
+time   2.3% com.apple.driver.AppleVirtIO
+time   1.8% com.apple.filesystems.hfs.kext
+time   0.9% com.apple.driver.AppleARMGIC
+time   0.9% waiting
+time   0.5% com.apple.driver.FairPlayIOKit
+time   0.5% com.apple.kext.AppleMatch
+time   0.5% com.apple.iokit.IOPCIFamily
+time   0.5% com.apple.driver.AppleS8000AES
+time  10.8% at kernel+0x93c000
+time   8.6% at kernel+0x7a6000
+time   8.6% at kernel+0x999000
+time   8.1% at kernel+0x1b9000
+time   5.0% at kernel+0xd000
+time   3.2% at kernel+0x1a5000
+time   2.7% at kernel+0x7e1000
+time   2.7% at kernel+0x82a000
+time   2.7% at kernel+0x1ba000
+time   1.8% at kernel+0x178000
+time   1.8% at kernel+0x98c000
+time   1.8% at kernel+0x7d4000
+time   1.8% at kernel+0x7de000
+time   1.4% at kernel+0x7d5000
+time   1.4% at kernel+0x1de000
+time   1.4% at kernel+0x7e0000
+time   1.4% at kernel+0x7e2000
+time   1.4% at kernel+0xe0000
+time   0.9% at kernel+0x1d9000
+time   0.9% at kernel+0x79f000
+time   0.9% at kernel+0x670000
+time   0.9% at kernel+0x1c5000
+time   0.9% at kernel+0x7e3000
+time   0.9% at kernel+0xe1000
+time   0.5% at kernel+0x989000
+
+# boot test 0.0.10
+set 1 cpu, 4096 MB, log, keys shared, every device, disk copied, kernel copied, first process ours, checks every 500 us, root restore, network no, 0 layers, screen not asked for, card as always, extra ""
+time  79.5% com.apple.kernel
+time  13.6% com.apple.AppleFSCompression.AppleFSCompressionTypeZlib
+time   4.5% com.apple.kec.corecrypto
+time   1.1% com.apple.driver.AppleARMGIC
+time   0.6% com.apple.driver.FairPlayIOKit
+time   0.6% com.apple.security.AppleImage4
+time  13.6% at kernel+0x93c000
+time   5.1% at kernel+0x7a6000
+time   5.1% at kernel+0x1b9000
+time   4.5% at kernel+0x999000
+time   3.4% at kernel+0x1a5000
+time   3.4% at kernel+0x1de000
+time   2.8% at kernel+0x82a000
+time   2.8% at kernel+0x7e3000
+time   2.8% at kernel+0xd000
+time   2.8% at kernel+0x1ba000
+time   2.3% at kernel+0x7de000
+time   1.7% at kernel+0x7e0000
+time   1.7% at kernel+0x7e1000
+time   1.7% at kernel+0x98c000
+time   1.1% at kernel+0x7d5000
+time   1.1% at kernel+0x7c000
+time   1.1% at kernel+0xdd000
+time   1.1% at kernel+0x178000
+time   1.1% at kernel+0x179000
+time   1.1% at kernel+0x7d4000
+time   1.1% at kernel+0xe1000
+time   1.1% at kernel+0x7dd000
+time   1.1% at kernel+0x7e2000
+time   1.1% at kernel+0x56000
+time   0.6% at kernel+0x1c5000
+
+# boot test 0.0.10
+set 1 cpu, 4096 MB, log, keys shared, needed devices, disk copied, kernel copied, first process ours, checks every 500 us, root disk, network yes, 0 layers, screen not asked for, card as always, extra ""
+time  88.5% com.apple.kernel
+time   7.7% com.apple.kec.corecrypto
+time   0.8% com.apple.driver.AppleVirtIO
+time   0.8% com.apple.driver.AppleARMGIC
+time   0.8% com.apple.driver.AppleSMC
+time   0.8% com.apple.driver.AppleVirtualPlatform
+time   0.8% com.apple.filesystems.hfs.kext
+time   9.2% at kernel+0x7a6000
+time   9.2% at kernel+0x93c000
+time   8.5% at kernel+0x999000
+time   7.7% at kernel+0x1b9000
+time   6.9% at kernel+0xd000
+time   5.4% at kernel+0x7e2000
+time   4.6% at kernel+0x1ba000
+time   3.8% at kernel+0x82a000
+time   3.8% at kernel+0x1a5000
+time   3.1% at kernel+0x7d4000
+time   3.1% at kernel+0xe0000
+time   2.3% at kernel+0x98c000
+time   1.5% at kernel+0x178000
+time   1.5% at kernel+0x7d5000
+time   1.5% at kernel+0x1c5000
+time   1.5% at kernel+0x56000
+time   1.5% at kernel+0x7de000
+time   0.8% at kernel+0xdf000
+time   0.8% at kernel+0x1e4000
+time   0.8% at kernel+0x12b000
+time   0.8% at kernel+0x88e000
+time   0.8% at kernel+0x1c0000
+time   0.8% at kernel+0x7a5000
+time   0.8% at kernel+0x57000
+time   0.8% at kernel+0x1d9000
