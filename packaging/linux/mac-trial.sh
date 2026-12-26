@@ -20,6 +20,7 @@ if [ "$part" != install ] && [ -d "$programs/bin" ]; then
   "$programs/bin/uvm" --version > /dev/null 2>&1 || crash "$programs/bin/uvm" --version
   check "Swift from Linux starts" "'$programs/bin/uvm' --version"
   check "Swift from Linux answers like Apple's Foundation" "swiftc -swift-version 5 '$programs/checks/main.swift' -o '$work/real' && '$programs/checks/run.sh' '$work/real' > '$work/answers' && '$programs/checks/run.sh' '$programs/bin/swift-check' '$work/answers'"
+  limited 90 "$programs/bin/swift-check" "$work/files" http://127.0.0.1:9 > /dev/null 2>&1; [ $? -lt 128 ] || { echo "INFO: swift-check crashes"; crash "$programs/bin/swift-check" "$work/files" http://127.0.0.1:9; }
   check "uvm from Linux has the same help" "diff <(uvm --help) <('$programs/bin/uvm' --help)"
 fi
 [ "$part" != programs ] || exit 0
@@ -34,7 +35,9 @@ if [ -n "$pkg" ]; then
   check "uvm starts" "uvm --version"
 fi
 
-if "$programs/bin/uvm" --version > /dev/null 2>&1; then
+if grep -qsE "^FAIL|crashes" "$root/from-linux-programs.txt"; then
+  echo "INFO: no VM with the Swift programs from Linux, as they failed above"
+elif "$programs/bin/uvm" --version > /dev/null 2>&1; then
   uvm=$(readlink -f "$(command -v uvm)") libexec=/$(cd / && pkgutil --only-files --files $id | grep '/uvm-agent$' | xargs dirname)
   sudo cp "$programs/bin/uvm" "$uvm" && sudo cp "$programs/bin/uvm-agent" "$programs/bin/uvm-vmm" "$libexec/"
   sudo codesign -f -s - --entitlements "$root/Resources/uvm.entitlements" "$uvm" && sudo codesign -f -s - "$libexec/uvm-agent" "$libexec/uvm-vmm"

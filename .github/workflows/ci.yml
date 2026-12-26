@@ -215,7 +215,7 @@ jobs:
       UVM_INSECURE_REGISTRIES: registry:5000
     steps:
       - uses: actions/checkout@v4
-      - run: apt-get update -qq && apt-get install -y -qq make curl python3 > /dev/null && make -C vmm/guest CC=clang build/agent-linux && CC=clang vmm/guest/sha256_test.sh && make -C vmm/hostbase CC=clang build/hostfs
+      - run: apt-get update -qq && apt-get install -y -qq make curl python3 xz-utils > /dev/null && make -C vmm/guest CC=clang build/agent-linux && CC=clang vmm/guest/sha256_test.sh && make -C vmm/hostbase CC=clang build/hostfs
       - run: swift build --build-tests
       - run: UVM_GUEST_AGENT=$PWD/vmm/guest/build/agent-linux swift test --skip-build
       - run: UVM=.build/debug/uvm scripts/test-cli.sh

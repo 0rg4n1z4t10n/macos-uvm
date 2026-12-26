@@ -218,8 +218,9 @@ public struct BuildManifest: Equatable, Sendable {
                     throw UVMError.usage("recovery@sha256: needs 64 hex digits")
                 }
             }
-            let version = rest.hasPrefix(":") ? String(rest.dropFirst()) : nil
-            source = .recovery(version: version?.isEmpty == true ? nil : version, sha256: sha)
+            let version = rest.hasPrefix(":") && rest.count > 1 ? String(rest.dropFirst()) : nil
+            if let version { _ = try RecoveryCatalog.Request(version) }
+            source = .recovery(version: version, sha256: sha)
         } else if fromText == "host" || fromText.hasPrefix("host:") {
             let selection = fromText == "host" ? "full" : String(fromText.dropFirst("host:".count))
             guard ["full", "small"].contains(selection) else {

@@ -109,7 +109,7 @@ on GitHub's Intel runners, which are VMs themselves.
 
 ```yaml
 # uvm.yaml
-from: recovery               # this Mac's recovery; recovery:15 or recovery@sha256:HEX to pin one
+from: recovery               # this Mac's recovery; recovery:15, recovery:15.0, recovery:24A335 or recovery@sha256:HEX to pick one
 disk: 1GiB                   # size of the image's own layer
 layer:
   path: [bin]                # folders of the layer put first on PATH
@@ -148,6 +148,10 @@ uvm push ghcr.io/ORG/hello:1
 - `boot-args: [debug=0x100]` adds kernel boot arguments to every start of the image and
   its build steps; `uvm run --boot-arg ARG` adds more for one VM, after the image's.
   They come after the VMM's own, and uvm keeps the `uvm.*` arguments for itself.
+- **Any macOS from 11 to 26.** `recovery:15` takes the newest 15 that uvm knows, `recovery:15.0` exactly 15.0 and
+  `recovery:24A335` that build. What isn't on this Mac comes from Apple, about 0.7 to 1.5 GB, read out of Apple's own
+  update for that version and checked against Apple's signature. A version that uvm can't get is refused, with the
+  nearest ones named; uvm never takes another one instead.
 - Build steps run in the VM through the agent; every step's layer is cached.
 - Making the base needs `sudo` (it reads the Recovery volume); running a VM doesn't,
   except with a network card (`NET=1`), which needs root for now.
