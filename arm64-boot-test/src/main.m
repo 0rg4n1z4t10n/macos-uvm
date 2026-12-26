@@ -124,7 +124,7 @@ static const vm_command steps[] = {
 };
 #define BIN "/Volumes/layer-1/bin/"
 /* Starts an app of recovery by its name, whichever folder it's in. With stderr come the notes that would go to the log. */
-#define OPEN(app) "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; IFS=; a=$(ls -d /System/Applications/" app ".app /System/Applications/Utilities/" app ".app " \
+#define OPEN(app) "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable UVM_LOOK=1; IFS=; a=$(ls -d /System/Applications/" app ".app /System/Applications/Utilities/" app ".app " \
                   "/Applications/Utilities/" app ".app /Volumes/layer-1/" app ".app 2>/dev/null | head -1); test $a || { echo not in this system; exit 9; }; cd /; " BIN "uvm-where --run $(ls -d $a/Contents/MacOS/* | head -1)"
 /* Programs hear that this is recovery, as it is. Some that don't come from it want otherwise, but then the containers' keeper ends at once unless it runs already, and symbols are
  * missing. UVM_NOT_RECOVERY=1 changes it. */
@@ -140,7 +140,7 @@ static bool not_as_recovery(void) {
 
 /* The first start only makes Safari's container: macOS then wants a service that moves old files there, which recovery lacks, and ends it. With a container it doesn't ask. */
 /* launchd in recovery gives every program __OSINSTALL_ENVIRONMENT, and with it a question about Touch ID, which Safari asks, ends the program. */
-#define SAFARI "unset __OSINSTALL_ENVIRONMENT; export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; s=/System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari; " \
+#define SAFARI "unset __OSINSTALL_ENVIRONMENT; export HOME=/var/root OS_ACTIVITY_DT_MODE=enable UVM_LOOK=1; s=/System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari; " \
                "[ -d /var/root/Library/Containers/com.apple.Safari ] || $s > /dev/null 2>&1; exec " BIN "uvm-where --run /System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari"
 #define TO_FILE(command, file) "( " command " > " file " 2>&1; n=$?; echo >> " file "; echo ended with $n >> " file ") & "
 #define SERVER_RUNS "{\"op\":\"exec\",\"argv\":[\"" BIN "uvm-window\",\"--ready\"]}"
@@ -735,12 +735,15 @@ static void end_app(const char *why, bool details) {
     static char out[1 << 17];
     if (atomic_flag_test_and_set(&begun)) return;
     printf("%s\n", why);
-    const vm_command last[] = {{"what the app printed", SHELL("grep -vE 'getIA|Keyboard Layouts:' /private/tmp/s | cut -c1-240 | head -c 4000; echo; echo ...; tail -c 1000 /private/tmp/s; grep -A60 '^crash: ' /private/tmp/s"), 3000},
+    const vm_command last[] = {{"what the app printed", SHELL("cut -c1-400 /private/tmp/s | head -c 90000"), 3000},
+                               {"where the app's main thread was in its first seconds", SHELL("i=0; until [ -s /private/tmp/first-seconds ] || [ $i = 30 ]; do sleep 0.1; i=$((i + 1)); done; head -c 120000 /private/tmp/first-seconds"), 8000},
+                               {"when each program in the VM started", SHELL(BIN "uvm-where --when | sort -n"), 5000},
+                               {"launchd before its first service", SHELL("grep -E 'boot.task|bootstrap mode|hello, launchd' /private/var/log/com.apple.xpc.launchd/launchd.log | grep -v Skipping | cut -c12-120"), 3000},
                                {"picture", PICTURE, 5000}, {"where the app was", APP_WAITS, 5000}, {"what the window server said", SERVER_SAYS, 5000}, {"processes", STUCK, 15000}, {"journal", JOURNAL, 3000}};
-    for (int i = 0; i < (details ? COUNT(last) : 4); i++) {
+    for (int i = 0; i < (details ? COUNT(last) : 7); i++) {
         in_guest(last[i].json, out, sizeof out, last[i].wait_ms);
-        printf("== %s\n%s\n", last[i].stage, i == 2 ? busy_threads(out).UTF8String : out);
-        if (i == 1 && !in_guest(PICTURE_FILE, out, sizeof out, 3000)) {
+        printf("== %s\n%s\n", last[i].stage, i == 5 ? busy_threads(out).UTF8String : out);
+        if (i == 4 && !in_guest(PICTURE_FILE, out, sizeof out, 3000)) {
             [@(out) writeToFile:in_cache(@"guest-app.b64") atomically:YES encoding:NSUTF8StringEncoding error:nil];
             picture_from(@"guest-app");
         }

@@ -7,12 +7,16 @@
 #include <mach-o/getsect.h>
 #include <mach/mach.h>
 #include <servers/bootstrap.h>
+#include <mach/mach_time.h>
 #include <mach/mach_vm.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <pthread.h>
 #include <spawn.h>
+#include <sys/resource.h>
+#include <sys/sysctl.h>
+#include <sys/time.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #include <uuid/uuid.h>
@@ -186,6 +190,90 @@ static void *watch(void *unused) {
     }
 }
 
+/* Where the main thread of the program that --run started stood, every 8 ms for its first seconds, and what the program had read and computed by then. */
+#define DEEP 48
+typedef struct { double at, cpu; uint64_t chain[DEEP]; int deep, reads; bool waits; } moment;
+static moment *moments;
+static int seen;
+static double begun;
+static pthread_mutex_t moments_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static double clock_ms(void) {
+    struct timeval t;
+    gettimeofday(&t, NULL);
+    return (double)t.tv_sec * 1e3 + t.tv_usec / 1e3;
+}
+
+static bool take(task_t t, thread_t main, moment *m) {
+    arm_thread_state64_t s;
+    thread_basic_info_data_t b;
+    task_events_info_data_t e;
+    task_thread_times_info_data_t c;
+    mach_msg_type_number_t size = ARM_THREAD_STATE64_COUNT, nb = THREAD_BASIC_INFO_COUNT, ne = TASK_EVENTS_INFO_COUNT, nc = TASK_THREAD_TIMES_INFO_COUNT;
+    uint64_t raw[34], frame[2], fp, last = 0;
+    m->at = clock_ms(), m->deep = 0;
+    if (thread_get_state(main, ARM_THREAD_STATE64, (thread_state_t)&s, &size) || thread_info(main, THREAD_BASIC_INFO, (thread_info_t)&b, &nb)) return false;
+    m->waits = b.run_state == TH_STATE_WAITING;
+    m->reads = task_info(t, TASK_EVENTS_INFO, (task_info_t)&e, &ne) ? 0 : e.pageins;
+    m->cpu = task_info(t, TASK_THREAD_TIMES_INFO, (task_info_t)&c, &nc) ? 0 : (c.user_time.seconds + c.system_time.seconds) * 1e3 + (c.user_time.microseconds + c.system_time.microseconds) / 1e3;
+    memcpy(raw, &s, sizeof raw);
+    m->chain[m->deep++] = raw[32] & USER_BITS;
+    m->chain[m->deep++] = raw[30] & USER_BITS;
+    for (fp = raw[29] & USER_BITS; m->deep < DEEP && fp > last && get(t, fp, frame);) {
+        last = fp, fp = frame[0] & USER_BITS;
+        if (!(frame[1] & USER_BITS)) break;
+        m->chain[m->deep++] = frame[1] & USER_BITS;
+    }
+    return true;
+}
+
+static void tell_moments(void) {
+    pthread_mutex_lock(&moments_lock);
+    FILE *f = seen > 0 ? fopen("/private/tmp/first-seconds", "w") : NULL;
+    int n = seen, kept = 0;
+    seen = -1;
+    if (f) fprintf(f, "%d looks at the main thread; stretches of 24 ms and more where it stood at one place. The time is after the program's start.\n", n);
+    for (int i = 0, k; f && i < n; i = k) {
+        for (k = i + 1; k < n && moments[k].deep == moments[i].deep && !memcmp(moments[k].chain, moments[i].chain, (size_t)moments[i].deep * 8); k++) {}
+        double from = moments[i].at, to = k < n ? moments[k].at : moments[n - 1].at;
+        if (to - from < 24 || kept++ == 150) continue;
+        fprintf(f, "%6.0f ms, for %4.0f ms, %s, %d reads and %.0f ms of work in the program meanwhile:", from - begun, to - from, moments[i].waits ? "waits" : "runs",
+                moments[k < n ? k : n - 1].reads - moments[i].reads, moments[k < n ? k : n - 1].cpu - moments[i].cpu);
+        for (int j = 0; j < moments[i].deep; j++) {
+            char text[512];
+            name(child, moments[i].chain[j], text, sizeof text);
+            fprintf(f, "%s %s", j ? " <" : "", text);
+        }
+        fputs("\n", f);
+    }
+    /* By quarter seconds: how far the program was. */
+    for (int i = 0, next = 0; f && i < n; i++)
+        if (moments[i].at - begun >= next || i == n - 1) fprintf(f, "%6.0f ms: %d reads, %.0f ms of work so far\n", moments[i].at - begun, moments[i].reads, moments[i].cpu), next += 250;
+    if (f) fclose(f);
+    pthread_mutex_unlock(&moments_lock);
+}
+
+static void *look_often(void *unused) {
+    task_t t;
+    thread_act_array_t threads;
+    mach_msg_type_number_t n;
+    const int most = 1000;
+    moments = calloc((size_t)most, sizeof *moments);
+    if (!moments || task_for_pid(mach_task_self(), child, &t) || task_threads(t, &threads, &n) || !n) return unused;
+    look_at(t);
+    while (seen >= 0 && seen < most && clock_ms() - begun < 7000) {
+        pthread_mutex_lock(&moments_lock);
+        bool good = seen < 0 || take(t, threads[0], &moments[seen]);
+        if (seen >= 0) seen += good;
+        pthread_mutex_unlock(&moments_lock);
+        if (!good) break;
+        usleep(7000);
+    }
+    look_at(t);
+    tell_moments();
+    return unused;
+}
+
 static int run(char **argv) {
     extern char **environ;
     posix_spawnattr_t a;
@@ -200,19 +288,45 @@ static int run(char **argv) {
     int (*platform)(posix_spawnattr_t *, int, unsigned) = dlsym(RTLD_DEFAULT, "posix_spawnattr_set_platform_np");
     if (getenv("UVM_PLATFORM") && platform) platform(&a, atoi(getenv("UVM_PLATFORM")), 0);
     pthread_create(&t, NULL, watch, NULL);
+    begun = clock_ms();
     if ((bad = posix_spawn(&child, argv[0], NULL, &a, argv, environ))) {
         printf("without a look at crashes: %s\n", strerror(bad));
         if ((bad = posix_spawn(&child, argv[0], NULL, NULL, argv, environ))) return printf("%s: %s\n", argv[0], strerror(bad)), 127;
     }
     fflush(stdout);
+    if (getenv("UVM_LOOK")) pthread_create(&t, NULL, look_often, NULL);
     waitpid(child, &status, 0);
+    if (moments) tell_moments();
     if (WIFSIGNALED(status)) printf("ended by signal %d\n", WTERMSIG(status));
     return WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
+}
+
+/* Each program and when it started, in seconds after the kernel. */
+static int when(void) {
+    static pid_t pids[4096];
+    struct timeval b;
+    size_t size = sizeof b;
+    sysctlbyname("kern.boottime", &b, &size, NULL, 0);
+    int n = proc_listallpids(pids, sizeof pids);
+    for (int i = 0; i < n; i++) {
+        struct proc_bsdinfo f;
+        struct rusage_info_v2 u = {0};
+        char path[PROC_PIDPATHINFO_MAXSIZE] = "";
+        if (proc_pidinfo(pids[i], PROC_PIDTBSDINFO, 0, &f, sizeof f) != sizeof f) continue;
+        proc_pidpath(pids[i], path, sizeof path);
+        proc_pid_rusage(pids[i], RUSAGE_INFO_V2, (rusage_info_t *)&u);
+        mach_timebase_info_data_t tb;
+        mach_timebase_info(&tb);
+        printf("%8.3f s %5d, %5.0f ms of work, %6llu reads, %6.1f MB read: %s\n", (double)((int64_t)f.pbi_start_tvsec - b.tv_sec) + ((double)f.pbi_start_tvusec - b.tv_usec) / 1e6, pids[i],
+               (double)(u.ri_user_time + u.ri_system_time) * tb.numer / tb.denom / 1e6, u.ri_pageins, (double)u.ri_diskio_bytesread / 1e6, *path ? path : f.pbi_name);
+    }
+    return 0;
 }
 
 int main(int argc, char **argv) {
     if (argc == 4 && !strcmp(argv[1], "--texts")) return texts(argv[2], argv[3]);
     if (argc > 2 && !strcmp(argv[1], "--run")) return find_libraries(), run(argv + 2);
+    if (argc == 2 && !strcmp(argv[1], "--when")) return when();
     /* "--later PROGRAM...": 75 at once if this runs under the agent from before launchd, whose programs can't find any service. */
     if (argc > 2 && !strcmp(argv[1], "--later")) {
         mach_port_t any;
