@@ -8,7 +8,7 @@ On Apple silicon Virtualization.framework runs macOS well, but always through a 
 
 **The working condition was odd.** GitHub's Apple silicon Macs refuse the hypervisor. So the kernel first ran there in software emulation, where times mean nothing, and only finished test apps went to the owner's M5 Max.
 
-**What the kernel missed**, each found at the next stop: the machine's identity and a random number for the signature checker, a seed, an empty settings store, the list of trusted programs below the kernel, an encryption device for the key store, and answers to 19 kinds of calls to the monitor.
+**What the kernel missed**, each found at the next stop: the machine's identity and a random number for the signature checker, a seed, an empty settings store, the list of trusted programs below the kernel, an encryption device for the key store, and answers to a call to the monitor for pointer-authentication keys, which the kernel makes from 19 places. Apple's public framework refuses that call, so each place is changed in memory to make one that we may answer.
 
 - 24 December 07:09: **launchd runs**, under emulation (run 51527671518).
 - 21:47: **first command on the real Mac after 0.136 to 0.146 s**, 30 of 30 starts (boot test 0.0.6; a small disk in memory, no network).
@@ -30,7 +30,7 @@ On 25 December at 14:56 the first windows opened on the owner's Mac, and every p
 
 *Disk Utility on the Mac, all black (test 0.0.10)*
 
-The host's graphics framework says why only when a certain variable is set: "Task size too large", then "Invalid task" for everything after it. The virtual graphics card has levels. In our process the newest level, 0, fails, and 1 and 2 draw. Proof: a program in the VM fills a window with red and reads back 60,000 of 60,000 red points. That ran on GitHub's Mac, whose graphics framework works though its hypervisor doesn't.
+The host's graphics framework says why only when a certain variable is set: "Task size too large", then "Invalid task" for everything after it. The virtual graphics card has levels. In our process the newest level, 0, fails, and so do 3 and 4; 1 and 2 draw. On the real Mac level 2 then ended our process, level 1 didn't. Proof: a program in the VM fills a window with red and reads back 60,000 of 60,000 red points. That ran on GitHub's Mac, whose graphics framework works though its hypervisor doesn't.
 
 At 18:16 Terminal was seen for the first time, and took typing.
 
@@ -87,7 +87,7 @@ Terminal's window opened after 2.7 s and stayed black until 31.3 to 31.5 s, what
 | It waits for word that the first picture was shown | Clearing that list is refused; it wasn't the cause |
 | A setting to ignore the display's readiness | No effect |
 
-**Cause:** the window server shows nothing until it is told to begin. On a Mac the login window does that, and our base has none. A safety timer does it after 30.0 s. **Cure:** one call, without any special right: the first picture came 1.2 s after the window server's start, 2 of 2, against 30 s without, 3 of 3. It is built into test 0.0.15, which hasn't run yet.
+**Cause:** the window server shows nothing until it is told to begin. On a Mac the login window does that, and our base has none. A safety timer does it after 30.0 s. **Cure:** one call, without any special right: the first picture came 1.2 s after the window server's start, 2 of 2, against 30 s without, 3 of 3. It is built in since test 0.0.15.
 
 The lesson, in that stream's words: "we read the code from the symptom's side ('what waits 30 s?') and found several such waits, all innocent. The answer came from listing everything that calls the function which switches pictures on."
 
@@ -101,10 +101,10 @@ The lesson, in that stream's words: "we read the code from the symptom's side ('
   *Terminal's icon with our test's name, before that was cured (test 0.0.12)*
 
 - Closing the last window ended the app at first. The owner: "we shouldn't change any application behavior". Now the guest's app decides.
-- A click on the Dock icon failed with error -600 until one more of Apple's services ran.
+- A click on the Dock icon ended with error -600, though it worked: our helper then sent Cmd+N, which would be wrong in an app where that does something else. One more of Apple's services makes the real request work.
 
 ## What doesn't work yet
 
-- **Web Browser, Safari and Calculator** wait for the key store, and that for a storage our VM doesn't have. A shorter wait is being tried.
-- Overlapping windows show parts of each other. An app's own menus and Dock menu are missing.
+On 25 December in the evening Web Browser, Safari and Calculator didn't open, overlapping windows showed parts of each other, and an app's menus were missing. The night that followed is [chapter 14](14-safari.md). Still open:
+
 - `uvm` itself still runs full macOS images on Apple silicon; the fast start lives in the test app so far.

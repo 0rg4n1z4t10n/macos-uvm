@@ -21,8 +21,8 @@ The owner's answer to that size came the same day: no "stock bloated images", an
 | 0.0.1 to 0.0.4 | 23 Dec | The tool, the package, the first VMM | Tests, no VM of the product itself |
 | 0.0.5 | 25 Dec 03:08 | The fast start on Intel: first command after 2.7 to 4.1 s | Full round trip on a Mac |
 | 0.0.6 | 25 Dec 16:57 | The short driver list, macOS 26 as host, a guest can't end its own VM, first command 2.4 s (macOS 15) and 4.5 s (macOS 26) | The same on both. Two counts of its checks exist, 25 passed or 23, with 2 that may fail in both |
-| 0.0.7 | 25 Dec 18:39 | Commands like docker's, published ports, `start` and `restart`, Apache-2.0 | The same |
-| 0.0.8 | 25 Dec 19:55 | `from: host`, disks without `hdiutil` | The same |
+| 0.0.7 | 25 Dec 18:39 | Commands like docker's, published ports, `start` and `restart`, Apache-2.0 | The same, at the third try |
+| 0.0.8 | 25 Dec 19:55 | `from: host`, disks without `hdiutil` | 48 of 48 checks on both macOS versions (51832348407) |
 | 0.0.9 | 26 Dec 02:35 | Runner images, a network without root, a writable layer for each VM | The same, and one real job through `uvm-runner`. A first run stopped at a check that looked for an old error text |
 | 0.0.10 | 26 Dec 03:58 | The runner examples build from the PKG alone, a runner image with Node | The round trip on macOS 15; it also passed on macOS 26 |
 
@@ -35,6 +35,20 @@ Fourteen hours lie between 0.0.5 and 0.0.6. The package was ready at noon; it wa
 - **A program inside the guest could end its own VM** with one instruction. It gets a fault now (d67693de).
 - **A test failed for its own fault:** the program that was to hold a port died, so the check "port is taken" had nothing to find (ed3a3323).
 - **Making a disk stopped with a mount that macOS said had worked.** Checked twice now, with a clear message.
+
+- **0.0.7 took three Mac runs.** A second VM was refused before the port check could see its port taken, as uvm starts one VM at a time on Intel. Then the program that was to hold the port died on "Address already in use".
+- **A release stopped before any VM:** two licence texts were missing from the package, because the firmware's cache key left out a file. A Linux job checks all of them now.
+- **The macOS 26 check fell silent twice**, in 0.0.9 and 0.0.10, always in the part that tried what Linux had built, after the round trip had passed. The Macs were probably lost; no log says so. It blocked no release.
+
+## The package built on Linux
+
+A release asks for three Macs, one of them only to compile. To save it, uvm's Swift programs are compiled on Linux with a small Foundation of our own, since Apple's SDK may not be used there.
+
+- **0.0.8:** ended at once on the Mac, with a class that existed twice. The linker had dropped parts that Swift finds by name; with another linker they stayed.
+- **0.0.10:** `uvm` starts on a Mac, with the right version and help. Then the check ended on reading a property list.
+- **Why, found on Linux from the source alone:** property lists with a date ask for the ISO 8601 calendar. In the version of Swift's Foundation that we use (6.0.3) that calendar needs a part which we leave out, and its absence ends the program. The Linux check had passed because it ran against a newer Foundation, where the calendar is built in.
+
+Releases are still built on a Mac, until the Linux build passes the same checks.
 
 ## Shared folders and ports
 

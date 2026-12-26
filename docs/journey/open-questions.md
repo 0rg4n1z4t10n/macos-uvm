@@ -1,6 +1,6 @@
 # Open questions
 
-What nobody has explained, checked or measured, as of 25 December 2026, 21:45 UTC.
+What nobody has explained, checked or measured, as of 26 December 2026, 05:00 UTC.
 
 ## Unexplained
 
@@ -26,11 +26,12 @@ What nobody has explained, checked or measured, as of 25 December 2026, 21:45 UT
 
 ## Not finished
 
-- The first picture at once, and Disk Utility's disks: built into test 0.0.15, not run.
-- Web Browser, Safari and Calculator: they wait for a key store.
+- Safari's pages, the shapes of menus, the clipboard and the full screen: in boot test 0.0.24, not yet seen on the owner's Mac.
+- The guest's own menu bar: its program runs, and the window server never shows its window.
+- An app started from another one, like Web Browser from Terminal, has no Dock icon of its own.
 - UI tests of iOS apps: one step from the end.
-- Shared folders, `--secure`, older versions by name, services with the Mac's own files, runners in the package: written and tested in parts, not released.
-- Swift programs built on Linux: not proven on a Mac. Until then releases are built on one.
+- Shared folders, `--secure`, older versions by name, services with the Mac's own files: written and tested in parts, not released.
+- Swift programs built on Linux: `uvm` starts on a Mac, no VM has run with them. Until then releases are built on one ([chapter 6](chapters/06-images-and-registry.md#the-package-built-on-linux)).
 - 10.4 to 10.6, and the first builds of 10.8 to 10.15: need discs or installers that somebody still has.
 - A 2nd, separately installed Intel Mac to compare the hash of the system files with.
 - The four edk2 changes: ready; sending them is the owner's step.

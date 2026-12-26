@@ -1,6 +1,6 @@
 # The journey of macos-uvm
 
-In three days, 23 to 25 December 2026, from an empty repository to macOS that starts from nothing and answers its first command in **1.8 s on a quick one of GitHub's Intel Macs**, 2 to 5 s on the others, and in **0.14 s on an M5 Max**, with images in a registry, versions from 10.8 to 26, developer tools, an iPhone simulator, a real GitHub Actions job and Terminal in a window of the Mac.
+In three days and a night, 23 to 26 December 2026, from an empty repository to macOS that starts from nothing and answers its first command in **1.8 s on a quick one of GitHub's Intel Macs**, 2 to 5 s on the others, and in **0.14 s on an M5 Max**, with images in a registry, versions from 10.8 to 26, developer tools, an iPhone simulator, a real GitHub Actions job, and Terminal, Calculator and a web browser in windows of the Mac.
 
 The history of this project from its first day, kept as the base for a write-up: what was tried, what happened, what was wrong, what fixed it and how that was shown.
 
@@ -20,6 +20,7 @@ The history of this project from its first day, kept as the base for a write-up:
   11. [Apple silicon: 0.14 s, and windows](chapters/11-apple-silicon.md)
   12. [A shell in the VM on the owner's Mac](chapters/12-remote-session.md)
   13. [Working with few Macs](chapters/13-few-macs.md)
+  14. [Safari in a window of the Mac](chapters/14-safari.md)
 - [data/](data/): every timed VM start and every workflow run, as tables
 - [pictures/](pictures/): the screenshots shown in the chapters
 - [dead-ends.md](dead-ends.md): ways that led nowhere and guesses that were wrong, with what disproved them

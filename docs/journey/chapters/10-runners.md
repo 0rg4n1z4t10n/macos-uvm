@@ -33,7 +33,8 @@ The job's own log (51830546588) says macOS 15.8.3 with `launchd` as process 1, c
 
 The first job was started by our test script. On 26 December at 00:51 the installed package did it alone (51871415498): `uvm-runner` fetched the runner image from the registry, asked GitHub for a one-time configuration, started a VM and threw it away. **28 s from the VM's start to its end**, for a small job without Node.
 
-- **The network needs no administrator rights any more.** Apple's own needs root. The VM's network card now ends in a small program that runs as the user and refuses every address of the Mac and of the home network.
+- **The network needs no administrator rights any more.** Apple's own needs root. With it the VMM runs as root, and uvm, which runs as the user, couldn't reach its own VM: "guest vsock not reachable" for 600 s (51848026467). The VM's network card now ends in a small program that runs as the user and refuses every address of the Mac and of the home network.
+- **One-time configuration:** a small disk, made at the start, readable only by the user, deleted with the VM. Each VM writes to its own copy of the layer, so jobs share nothing.
 - **Five tries before the image was right:** a fault in our start program, then tools that recovery lacks (`ifconfig`, `openssl`) and our scripts had taken for granted.
 - **The job passed, and the test still failed:** it began and ended between two looks at GitHub, so `uvm-runner` thought the VM had never come online. The counting is changed in 0.0.9, not seen with a real job since.
 
@@ -41,6 +42,6 @@ The first job was started by our test script. On 26 December at 00:51 the instal
 
 - A long run of many jobs, and several VMs in turn, through the released package.
 - Jobs that need more of Apple's services (keychain, `hdiutil`, signing with a real certificate) must name them.
-- The layer's git and gzip came from the test Mac. A layer for the public needs builds from source; the tools stream has them.
+- The first job's git and gzip came from the test Mac. The public image holds none of them: it is built in the VM from GitHub's runner as it ships, 5,085 files, 285 MB.
 
 Sources: `runner/recovery/README.md` on `claude/project-thread-b2nk1c`, [runs.md](../runs.md).

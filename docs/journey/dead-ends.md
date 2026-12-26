@@ -53,7 +53,12 @@ What led nowhere, and what we believed until something disproved it. Boot settin
 | macOS 14's network was silent | The kind of interrupt | A firewall driver that waits for a service |
 | Terminal stayed black for 30 s | Seven guesses, [chapter 11](chapters/11-apple-silicon.md#thirty-seconds-of-black) | Nobody told the window server to begin |
 | A start "with fewer checks" crashed | Checks can't be switched off | Two labels in the wrong order; it was another variant |
-| Swift programs from Linux crashed on the Mac | Two copies of a library in one program | The linker had dropped parts that Swift looks for by name (inferred, right after the change on Linux, not yet proven on a Mac) |
+| Swift programs from Linux crashed on the Mac | Two copies of a library in one program | The linker had dropped parts that Swift looks for by name (with another linker `uvm` starts on a Mac, 0.0.10) |
+| A window turned black as it closed | Our own drawing; a spinner was put over it | macOS's closing animation draws it black for a tenth of a second |
+| Calculator had no window | The large library cache | Its icon was too long for one message |
+| Minimized windows took 5 s to come back | We answered too soon | Our answer lacked the number of the request |
+| Safari's pages were empty | WebKit's drawing | The sound server ended at every start, and WebKit waited for it |
+| Safari must not know that it is in recovery | Every program was told so | The keeper of containers ended at once. One variable less for Safari is enough |
 
 ## Claims we had to take back
 
