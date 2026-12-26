@@ -135,6 +135,11 @@ Session of 26 December, run 51899910662, logs on `vmm-logs/51899910662-xcode`, o
 | 803 | everything, with 1 GB of free room on the system disk in place of 6 | no difference: 4.5 to 7.8 s against 4.6 to 8.7 s |
 | 804 | full macOS's library cache as a layer over Recovery's `/System/Library` | programs get it once launchd runs: first command 5.6 s, app for iPhone 166 s |
 | 807 | the smaller library cache, its files root's | the VM starts and compiles Swift; `ibtool` and `actool` end at once, without a word |
+| 808 | the `simulator` layer from its recipe: made, its iPhone started once in a VM | 382 s, then 450 s for that start |
+| 808 | a new VM from it: build, start, wait until calm, tests | build 137 s; iPhone up after 227 s, calm 94 s later; **unit tests pass, 141 s; UI test passes, 144 s** |
+| 809 | the same without `chronod`, which draws the widgets | up after 269 s, calm 20 s later; the UI test passes. The sum is the same within what Macs differ, so it stays on |
+| 810 | with a network, our own `net` and `dns` going on under launchd | the VM has its address; no name is found, probably because Apple's `mDNSResponder` takes the lookups. `git` and `devicectl` start |
+| 811 | the smaller cache once more | no answer from the VM, twice, on another Mac |
 
 **The Simulator must not run as root.** iOS's `backboardd` answers questions about accessibility settings. If a program isn't
 the normal user, it asks `backboardd` "as mobile", and in a Simulator of root's `backboardd` isn't either, so its

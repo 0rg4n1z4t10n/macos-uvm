@@ -17,7 +17,7 @@ Each layer made and started on GitHub's `macos-15-intel` with `tools/trylayers.s
 |---|---|---|---|---|
 | `compile` | 52 s | 4.6 s | - | Swift and C programs built and run, on plain Recovery |
 | `build`, still without `uvmsim` | 14 s, sharing Xcode's disk | 4.9 s | 60 s | app for iPhone, 415 s |
-| `simulator` | 669 s, most of it iOS's first start | 5.4 s | 44 s | not passed yet: the iPhone hung without 71 of iOS's services, and root's Simulator can't run UI tests (`README.md`) |
+| `simulator` | 382 s, and 762 s for the iPhone's start in a VM (808) | 7.6 s | 42 s | **passed**: app and tests built, 137 s; unit tests and UI test pass (808) |
 
 ## Why the second addition is another base, not a layer
 
@@ -102,6 +102,8 @@ uvm parses the recipes today, but `RecoveryBuilder` refuses `offline` steps. `to
 
 ## Open
 
+- With a network the layer's VM finds no names (script 810). Build it with `JOB="agent net dns"`, which now leaves Apple's `mDNSResponder` out; to be tried.
+- `library-layer.patch` (layers with `mount` and `libraries`) isn't in master. With it full macOS's libraries can be a layer on plain Recovery: 5.6 s to the first command, build in 166 s (804).
 - User lookups fail: Recovery's opendirectoryd serves no `libinfo`. No build stopped for it.
 - `Install Failed: There is not enough space available on "uvm"` before each `xcodebuild`; it goes on.
 - 6 GB of memory is enough for the build and unit tests; with 9 GB GitHub's Macs run out of memory.
@@ -123,7 +125,7 @@ loads into holes. A layer doesn't store them and a sparse file has no blocks for
 | Smaller cache: all three and what they link to | 1,573 | 3.44 GB | measured, script 707: 2.3 GB of the libraries' own, 1.1 GB of shared tables and shared pages |
 
 The 1.5 GB saved are less than the 2.7 to 3.3 GB estimated before: links pull in 1,342 libraries for the 231 asked for,
-and kept data points into 353 MB of cut ones. A VM with it didn't start (707, 798), because its files weren't root's; `spec.sh` says so now. Until it's proven the layers use the full cache.
+and kept data points into 353 MB of cut ones. A VM with it didn't start (707, 798), because its files weren't root's; `spec.sh` says so now. With that it started once and compiled Swift, but `ibtool` and `actool` ended at once (807), and the next time it didn't start (811). So the layers use the full cache.
 
 **What stays.** For each library to keep and all it links to: its segments, symbol
 table, export list and the pages of the string pool its symbols use. Everything

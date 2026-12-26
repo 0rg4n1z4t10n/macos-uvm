@@ -19,6 +19,7 @@ for the answer until it timed out, again and again. Found by looking at where it
 **Third:** `Timed out waiting for AX loaded notification`, then, once, a test program killed after a minute. The first time the phone was drawing its widgets, the second time it had only just started.
 
 **Proof:** 25 December 14:12, script 793: the phone's first start, 60 s of rest, unit tests, then the UI test passes in 338 s, most of them for the app's first launch; tapping and reading take 12. In 794 the
-UI test began right after the start and was killed after a minute; the unit tests after it passed. So the scripts wait until the processors are calm.
+UI test began right after the start and was killed after a minute; the unit tests after it passed. So the scripts wait until the processors are calm,
+and on 26 December it passed in two more VMs (808, 809), once in 144 s.
 
 **Lesson:** "too slow" explained every symptom and was believed for a day. Asking each waiting program what it waits for gave the real answers, one after the other.

@@ -54,7 +54,7 @@ base_extra() {
       line drop /System/Library/dyld; line owner root; line cache "$d" /System/Library/dyld; line owner kept
       line drop /System/Library/dyld/aot_shared_cache; line file "$H/usr/lib/dyld" /usr/lib/dyld ;;
     jobs)
-      sudo env DISABLE="WindowServer /System/Installation/ LCA\.app Recovery\.app RecoveryOS.Agent loginwindow Setup.Assistant Installer.Progress Language.Chooser recoveryosd $(tr '\n' ' ' < "$T/drop.txt")" \
+      sudo env DISABLE="WindowServer /System/Installation/ LCA\.app Recovery\.app RecoveryOS.Agent loginwindow Setup.Assistant Installer.Progress Language.Chooser recoveryosd $(tr '\n' ' ' < "$T/drop.txt")$(case ${JOB:-} in *dns*) echo mDNSResponder ;; esac)" \
         KEEP="${KEEP:-}" JOB="${JOB:-agent}" "$VMM/recovery/jobs.sh" "$ROOT" "$name.jobs"
       [ -z "${DEMAND:-}" ] || sudo python3 "$T/demand.py" "$name.jobs/root" >&2 ;;
     added)
