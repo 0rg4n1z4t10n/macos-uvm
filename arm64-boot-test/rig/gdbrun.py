@@ -492,6 +492,9 @@ while time.time() < deadline:
         continue
     if kind[0] == "text":
         said = formatted()
+        if "PE_halt_restart type, 7" in said:
+            for m in list(re.finditer(rb"panic\(cpu [^\0]{20,1500}|[^\0\n]{0,200}boot.task[^\0\n]{0,300}", memory))[:12]:
+                print("    in memory:", m.group().decode(errors="replace")[:1500], flush=True)
         if kind[1] == "panic" and state != "kernel panic": state, deadline = "kernel panic", min(deadline, time.time() + 5)
         if seen["text"] < 400 and seen[said] < 6: print(f"{time.time() - start:7.2f} {kind[1]}: {said}" + (" < " + " < ".join(trace(12)) if kind[1] == "panic" or "restart GPU" in said else ""), flush=True)
         seen["text"] += seen[said] < 6
