@@ -12,7 +12,7 @@ rm -f /tmp/key* /tmp/other*; ssh-keygen -q -t ed25519 -N '' -f /tmp/key; ssh-key
 lab() { "$t/app/test_lab" "$1" "$t/lab" "$t" "$t/app" "$t/app/uvm-remote" "$key" ${2:+"$2"}; }
 way() { ssh -q -i "$1" -o IdentitiesOnly=yes -p "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o BatchMode=yes -o ConnectTimeout=10 me@127.0.0.1 "${@:2}"; }
 on() { way /tmp/key "$@"; }
-begin() { rm -f "$t/hold"; mkfifo "$t/hold"; lab open "$1" < "$t/hold" > "$out/$2" 2>&1 & parent=$!; exec 7> "$t/hold"
+begin() { rm -f "$t/hold"; mkfifo "$t/hold"; (exec "$t/app/test_lab" open "$t/lab" "$t" "$t/app" "$t/app/uvm-remote" "$key" "$1") < "$t/hold" > "$out/$2" 2>&1 & parent=$!; exec 7> "$t/hold"
   for _ in {1..50}; do port=$(sed -n 's/^port //p' "$out/$2"); [ -n "$port" ] && break; sleep 0.1; done; }
 hidden() { on "perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep $1'"; sleep 0.5; }
 
@@ -75,6 +75,26 @@ int main(int n, char **v) {
 }
 C
 clang -w -o "$t/lab/bin/args" "$t/args.c"; "$t/app/test_lab" lab-canary parsley < <(sleep 30) & other=$!; sleep 0.3
+while read -r r; do echo "$(sandbox-exec -p "(version 1)$r" "$t/lab/bin/args" $other parsley 2>&1 | sed -n '1p;2p;4p' | tr '\n' ';') $r"; done <<'R'
+(allow default)
+(allow default)(deny syscall-unix (syscall-number SYS___sysctl))
+(allow default)(deny syscall-unix (syscall-number 202))
+(allow default)(deny syscall-unix)
+(allow default)(deny sysctl-read (sysctl-name "kern.procargs2"))
+(allow default)(deny sysctl-read (sysctl-name-prefix "kern.procargs"))
+(allow default)(deny sysctl-read)
+(allow default)(deny sysctl*)
+(allow default)(deny process-info*)
+(allow default)(deny process-info-pidinfo)
+(allow default)(deny process-info-codesignature)
+(allow default)(deny process-info-ledger)
+(allow default)(deny system*)
+(allow default)(deny system-info)
+(allow default)(deny mach*)
+(deny default)(allow process-exec*)(allow file-read*)(allow file-map-executable)
+(deny default)(allow process-exec*)(allow file-read*)(allow file-map-executable)(allow file-write*)(allow sysctl-read)
+R
+for c in "nvram -p" "ioreg -p IODeviceTree -l -w0" "ioreg -l -w0" "sysctl -a"; do echo "$c: $(on "$c" 2> /dev/null | grep -c boot-volume) lines about the boot volume"; done
 echo "from outside:"; "$t/lab/bin/args" $other parsley; echo "from inside:"; on "args $other parsley"; on 'args $$ sh'
 hidden 900; check "a hidden program runs" runs 900
 on 'dd if=/dev/zero of=big bs=1m count=400' > /dev/null 2>&1; sleep 7
