@@ -16,4 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m pip install -q cryptography pyliblzfse
-      - run: python3 arm64-boot-test/rig/pieces.py OS / /usr/libexec/rosetta /usr/libexec/rosetta/runtime /usr/libexec/rosetta/oahd /usr/lib/dyld "/System/Applications/App Store.app/Contents/Info.plist" /System/Library/LaunchDaemons/com.apple.oahd.plist
+      - run: |
+          F=/System/Library/PrivateFrameworks
+          python3 arm64-boot-test/rig/pieces.py OS /usr/libexec/rosetta/runtime /usr/libexec/rosetta/oahd /usr/lib/dyld "/System/Applications/App Store.app/Contents/Info.plist" \
+            /System/Library/LaunchDaemons/com.apple.oahd.plist +/usr/libexec/rosetta "+/System/Applications/App Store.app" +$F/AppStoreKit.framework +$F/AppStoreDaemon.framework \
+            +$F/AppStoreComponents.framework +$F/CommerceKit.framework +$F/InputAnalytics.framework +/System/Library/CoreServices/UIKitSystem.app \
+            +$F/MobileInstallation.framework +$F/InstallCoordination.framework +$F/AuthKit.framework +$F/AppleMediaServices.framework /System/iOSSupport /System/iOSSupport/System/Library

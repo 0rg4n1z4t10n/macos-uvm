@@ -273,12 +273,30 @@ class Volume:
                 out += piece[-want:]
             elif kind in (3, 4):
                 out += parts.zlib.decompress(piece)
+            elif kind in (7, 8):
+                out += liblzfse.decompress(b"bvxn" + struct.pack("<II", want, n) + piece + b"bvx$")
             elif kind in (11, 12):
                 out += liblzfse.decompress(piece)
             else:
                 raise ValueError("compression %d" % kind)
         assert len(out) == size, (len(out), size)
         return out
+
+
+def weigh(v, id):
+    """Files and bytes below a folder."""
+    node = v.inode(id)
+    if node["mode"] >> 12 != 4:
+        size = node["size"]
+        if node["flags"] & 0x20:
+            size = struct.unpack("<Q", v.attribute(id, "com.apple.decmpfs")[8:16])[0]
+        return 1, size
+    files = size = 0
+    for _, below, kind in v.names(id):
+        if kind in (4, 8):
+            more = weigh(v, below)
+            files, size = files + more[0], size + more[1]
+    return files, size
 
 
 def open_part(name):
@@ -307,12 +325,17 @@ def main():
     v = Volume(a.at)
     print("volume %s, %d files, features %#x, pieces %d" % (v.name, v.files, v.features, v.pieces))
     for path in sys.argv[2:]:
+        whole = path.startswith("+")
+        path = path.lstrip("+")
         id = v.find(path)
         if not id:
             print("missing", path)
             continue
         node = v.inode(id)
-        if node["mode"] >> 12 == 4:
+        if whole:
+            files, size = weigh(v, id)
+            print("%9.2f MB  %6d files  %s" % (size / 1e6, files, path))
+        elif node["mode"] >> 12 == 4:
             for name, _, kind in v.names(id):
                 print("  %2d  %s/%s" % (kind, path.rstrip("/"), name))
         else:
