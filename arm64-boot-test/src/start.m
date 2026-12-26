@@ -144,6 +144,13 @@ static void on_signals(void) {
     signal(SIGINT, SIG_IGN);
     signal(SIGHUP, SIG_IGN);
     signal(SIGUSR2, leave_recovery);
+    signal(SIGUSR1, SIG_IGN);
+    if (setting("WINDOWS", NULL)) {
+        static dispatch_source_t shown;
+        shown = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGUSR1, 0, dispatch_get_global_queue(0, 0));
+        dispatch_source_set_event_handler(shown, ^{ windows_shown(^{ close(open("shown.done", O_WRONLY | O_CREAT, 0600)); }); });
+        dispatch_resume(shown);
+    }
     for (int i = 0; i < 2; i++) {
         signal(all[i], SIG_IGN);
         kept[i] = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, (uintptr_t)all[i], 0, dispatch_get_global_queue(0, 0));

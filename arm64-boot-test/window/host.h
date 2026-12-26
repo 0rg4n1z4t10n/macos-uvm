@@ -5,6 +5,10 @@
 /* RESIZE offers the guest another size of its screen, in pixels, while the whole of it shows; may be NULL. */
 extern void (*windows_resize)(int width, int height);
 void windows_run(const char *vsock_dir, const char *helper);
+/* Pictures of the VM's windows as this program shows them, made from its own layers and not from the screen, into shown-N.png of the current folder, and what happened to them into
+ * shown.txt. DONE runs on the main thread. From any thread. */
+#define SHOWN_MOST 8
+void windows_shown(void (^done)(void));
 /* Right before the process ends. */
 void windows_end(void);
 /* A new picture of the guest's whole screen, an IOSurface, from any thread. */

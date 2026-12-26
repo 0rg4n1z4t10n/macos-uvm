@@ -172,3 +172,14 @@ On the owner's Mac, 2026-12-26. "Session" means tried in the VM's side only, wit
 
 Web Browser in the VM on an M5 Max with macOS 26, one run each, nothing to compare with from the Mac itself: fast.com 380 Mbps, Speedometer 3.1 56.0 ± 5.2, JetStream 3 479.21,
 MotionMark 1.3.2 10129.36 at 60 frames a second ± 5.35 %.
+
+## The session for the night, 0.0.22
+
+| # | Test | Expected | Seen |
+|---|---|---|---|
+| H1 | Start it, look at the window | "Remote session open until" with a time twelve hours ahead, in the title and in red | Not tried |
+| H2 | Linux: every word that isn't in the list, more words, paths, too many requests, a VM that keeps ending | Refused; the pauses grow, then it stops | In every run |
+| H3 | Kill the VM from inside | It's back after some seconds, through the same tunnel | Not tried |
+| H4 | Ask for pictures with other windows of the Mac in front | Only the VM's windows, whole | Not tried |
+| H5 | Leave it on power for an hour | The Mac is awake, the display may be off | Not tried |
+| H6 | Stop | The tunnel is closed, the VM and `caffeinate` are gone | Not tried |

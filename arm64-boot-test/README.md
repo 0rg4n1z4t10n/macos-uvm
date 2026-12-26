@@ -36,7 +36,7 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 - **Test Drawing** starts the VM once and draws in several ways, before and after the window server's first 35 seconds. Its report is short enough to paste. **Save Whole Report** writes every line to a file.
 - **Open in the VM** opens one app. The VM's graphics card runs in a process of its own, Apple's, in its newest mode, because blurred parts of windows need that.
   While the app is in front, its menus are in the Mac's menu bar, and its Dock icon lists its windows.
-- **Remote Session…** lets one SSH key into the test VM from outside. See below.
+- **Remote Session…** lets one SSH key into the test VM from outside. **Remote Session for the Night…** does the same for twelve hours. See below.
 - **Time Starts** is the long report with the times of many starts.
 
 ## Remote session
@@ -49,11 +49,14 @@ of a domain that you have there.
   touched. The certificate from the sign-in, which could change your DNS, is deleted right after that. If Cloudflare can't hand it to the app, your browser may save a `cert.pem`: delete it.
 - **Starting it:** the VM starts without a network, and `cloudflared` runs as long as the session. The public key in the box may use it. The first one belongs to the machine on which
   Claude develops this test; paste your own to use the session yourself: `ssh -o ProxyCommand="cloudflared access ssh --hostname vm.example.com" root@vm`.
-- **What that key can do:** run commands as root inside the VM, and restart the VM with one of a few fixed settings (`remote_starts` in `src/main.m`). It can't reach your files, your shell or your network: the
+- **What that key can do:** run commands as root inside the VM, and restart the VM with one of a few fixed settings (`remote_starts` in `src/main.m`), and get pictures of the VM's own windows. The app draws those from its own windows, without recording the screen, so nothing else of the desktop
+  can be in them. The VM asks with a single word from a fixed list, and anything else is refused (`src/wish.h`, tested in every build). It can't reach your files, your shell or your network: the
   tunnel ends at a port of the app on this Mac that leads only to the SSH server in the VM, over the VM's vsock, and any other name gets an error 404. That port is open to programs on this Mac too, but the key is needed there as well.
 - **What leaves this Mac:** what those commands print, among it pictures of the VM's screen, through Cloudflare. The connection is encrypted from the VM to the other end.
-- **What you see:** a red "Remote session open" and every command as it comes.
-- **Ending it:** **Stop**, quitting the app, or two hours. The tunnel then has no other end.
+- **What you see:** a red "Remote session open until" with the time, and every command as it comes.
+- **Ending it:** **Stop**, quitting the app, two hours, or twelve for the night, by the clock. The tunnel then has no other end.
+- **For the night:** a VM that ends by itself comes back after a pause, and not at all once it ended seven times in a row within two minutes. The Mac doesn't go to sleep while it has power
+  (`caffeinate -s`), but its display may. With the session that ends too.
 - **Files:** `~/Library/Application Support/macos-uvm-boot-test`: `cloudflared`, the tunnel's credentials and the name. **Remove Files** keeps them; **Remove Tunnel**, in the same dialog as the start,
   deletes the tunnel at Cloudflare after another sign-in. `cloudflared` can't delete the DNS entry, so do that in Cloudflare's dashboard. Then the folder can go.
 

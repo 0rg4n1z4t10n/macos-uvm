@@ -74,6 +74,7 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @end
 
 @interface NSView : NSResponder
+@property (copy) NSString *toolTip;
 @property (getter=isHidden) BOOL hidden;
 @property NSRect frame;
 @property (readonly) NSRect bounds;
@@ -287,6 +288,7 @@ extern NSString *const NSWindowDidDeminiaturizeNotification;
 @end
 @interface NSApplication : NSResponder
 - (NSWindow *)windowWithWindowNumber:(NSInteger)n;
+@property (readonly) NSArray<NSWindow *> *orderedWindows;
 @property (readonly, strong) NSAppearance *effectiveAppearance;
 @property (class, readonly, strong) NSApplication *sharedApplication;
 @property NSApplicationActivationPolicy activationPolicy;

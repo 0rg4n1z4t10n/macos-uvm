@@ -5,6 +5,8 @@
 #import "start.h"
 #include "ask.h"
 #include "devices.h"
+#include "wish.h"
+#include "../window/host.h"
 #include "dt.h"
 #include "own.h"
 #ifdef __arm64__
@@ -797,21 +799,57 @@ static int open_app(const char *name) {
 }
 
 /* What a remote session can start the VM with. "echo NAME > /private/tmp/next" in the guest picks one. */
-static const struct { const char *name, *card, *args; } remote_starts[] = {
-    {"usual", CARD, ""},
-    {"card-in-process", "frames=1", ""},
-    {"level-2", "frames=1,deviceFeatureLevel=2", ""},
-    {"key-storage", CARD, " +key-storage"},
-    {"no-restore", CARD, " +no-restore"},
-    {"full", CARD, ""},
+/* The session's starts of the VM. The inside asks for one by its name and can't change anything in it. */
+static const struct { const char *name, *card, *args; int not_recovery; bool whole; } remote_starts[] = {
+    {"usual", CARD, "", 0, false},
+    {"card-in-process", "frames=1", "", 0, false},
+    {"level-2", "frames=1,deviceFeatureLevel=2", "", 0, false},
+    {"key-storage", CARD, " +key-storage", 0, false},
+    {"no-restore", CARD, " +no-restore", 0, false},
+    {"full", CARD, "", 1, false},
+    {"full-as-recovery", CARD, "", 0, false},
+    {"not-recovery", CARD, "", 1, false},
+    {"whole", CARD, "", 1, true},
 };
 
-static int remote_session(NSString *key) {
+/* Puts a file of this program's own making into the guest. */
+static void put_in_guest(NSString *file, const char *name) {
+    NSData *d = [NSData dataWithContentsOfFile:file];
+    static char piece[4096];
+    char kind;
+    if (!d.length) return;
+    int fd = ask_open(app_socket, 3, 7070, [NSString stringWithFormat:@SHELL("mkdir -p /private/tmp/shown; head -c %lu > /private/tmp/shown/%s"), (unsigned long)d.length, name].UTF8String);
+    if (fd < 0) return;
+    for (NSUInteger at = 0; at < d.length; at += 32768) if (ask_send(fd, (const char *)d.bytes + at, (unsigned)MIN(32768, d.length - at))) break;
+    while (ask_next(fd, &kind, piece, sizeof piece) >= 0 && kind != ASK_EXIT) {}
+    close(fd);
+}
+
+/* The pictures come from the program that shows the windows, out of its own layers. */
+static void show_windows(NSString *dir) {
+    char out[64];
+    NSString *done = [dir stringByAppendingPathComponent:@"shown.done"];
+    for (int i = 0; i < SHOWN_MOST; i++) unlink([dir stringByAppendingFormat:@"/shown-%d.png", i].fileSystemRepresentation);
+    unlink(done.fileSystemRepresentation);
+    kill(child, SIGUSR1);
+    for (int i = 0; i < 50 && access(done.fileSystemRepresentation, F_OK); i++) usleep(100000);
+    in_guest(SHELL("rm -rf /private/tmp/shown"), out, sizeof out, 5000);
+    for (int i = 0; i < SHOWN_MOST; i++) put_in_guest([dir stringByAppendingFormat:@"/shown-%d.png", i], [NSString stringWithFormat:@"%d.png", i].UTF8String);
+    put_in_guest([dir stringByAppendingPathComponent:@"shown.txt"], "all.txt");
+}
+
+static int remote_session(NSString *key, bool night) {
     char dir[32], out[4096];
+    const char *names[COUNT(remote_starts)];
+    /* By the clock on the wall, so that a Mac that slept doesn't keep it open for longer. */
+    time_t end = time(NULL) + (night ? 12 : 2) * 3600;
+    for (int i = 0; i < COUNT(remote_starts); i++) names[i] = remote_starts[i].name;
     signal(SIGINT, end_with_child);
     signal(SIGPIPE, SIG_IGN);
     if (!remote_name()) return printf("error: set the tunnel up first\n"), 1;
     if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1)) return printf("stopped: the disks couldn't be made\n"), 1;
+    /* The disks of Safari and Calculator, if they were made before. */
+    bool all_disks = !access(in_cache(@"safari.img").fileSystemRepresentation, R_OK) && !safari_prepare(beside(@""));
     static atomic_bool stopping;
     signal(SIGTERM, SIG_IGN);
     dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
@@ -821,14 +859,22 @@ static int remote_session(NSString *key) {
         if (child > 0) kill(child, SIGQUIT);
     });
     dispatch_resume(stop);
+    pid_t awake = 0;
+    if (night) {
+        /* Keeps the Mac from sleeping while it has power, not the display, and ends with this program. */
+        char me[16], *argv[] = {"/usr/bin/caffeinate", "-s", "-w", me, NULL};
+        extern char **environ;
+        snprintf(me, sizeof me, "%d", getpid());
+        if (posix_spawn(&awake, argv[0], NULL, NULL, argv, environ)) awake = 0, printf("the Mac may go to sleep, since caffeinate didn't start\n");
+    }
+    allowance starts = {10, 300, 0, 0}, pictures = {2, 3000, 0, 0};
     bool open = false;
-    double end = now_ms() + 2 * 3600 * 1000.0;
-    for (int start = 0; start >= 0 && !atomic_load(&stopping) && now_ms() < end;) {
+    int quick = 0;
+    for (int start = 0; start >= 0 && !atomic_load(&stopping) && time(NULL) < end;) {
         if (!new_folder(dir)) break;
         snprintf(app_socket, sizeof app_socket, "%s/vsock", dir);
         mkdir(app_socket, 0700);
-        /* The disks of Safari and Calculator, if they were made before. */
-        bool full = !strcmp(remote_starts[start].name, "full") && !access(in_cache(@"safari.img").fileSystemRepresentation, R_OK);
+        bool full = all_disks && !strncmp(remote_starts[start].name, "full", 4);
         NSString *disks = [layer_path(1) stringByAppendingString:@":ro"];
         for (NSString *d in full ? SAFARI_DISKS : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
         int ready = ask_listen(app_socket, 7071);
@@ -836,11 +882,14 @@ static int remote_session(NSString *key) {
         vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
         vm.arguments = @[base_image(), @(dir)];
         NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-        [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"SECONDS": @"7200", @"DISKS": disks, @"UVM_GFX": @(remote_starts[start].card),
+        [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"SECONDS": [NSString stringWithFormat:@"%ld", (long)(end - time(NULL)) + 1], @"DISKS": disks, @"UVM_GFX": @(remote_starts[start].card),
                                         @"MORE_BOOT_ARGS": [full ? @"uvm.layers=7" : @"uvm.layers=1" stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
         [env removeObjectForKey:@"NET"];
+        [env removeObjectForKey:@"UVM_WHOLE"];
+        if (remote_starts[start].whole) env[@"UVM_WHOLE"] = @"1";
         vm.environment = env;
         printf("the VM starts, \"%s\", without a network\n", remote_starts[start].name);
+        double since = now_ms();
         if (ready < 0 || ![vm launchAndReturnError:nil]) { printf("error: uvm-start didn't start\n"); break; }
         child = vm.processIdentifier;
         bool answered = !ask_ready(ready, 40000);
@@ -852,27 +901,45 @@ static int remote_session(NSString *key) {
             start = 0;
             continue;
         }
-        while (vm.running && !atomic_load(&stopping) && in_guest(SERVER_RUNS, out, sizeof out, 5000)) usleep(50000);
-        if (not_as_recovery(full)) kill(child, SIGUSR2);
+        while (vm.running && !atomic_load(&stopping) && in_guest(SERVER_RUNS, out, sizeof out, 5000) && now_ms() - since < 60000) usleep(50000);
+        if (remote_starts[start].not_recovery) kill(child, SIGUSR2);
         if (open) bridge_vm(app_socket);
         else if (remote_open(app_socket, key)) kill(child, SIGQUIT);
         else open = true;
-        int next = -1;
-        while (vm.running && next < 0) {
+        int next = WISH_NONE;
+        while (vm.running && next < 0 && time(NULL) < end) {
             sleep(1);
             out[0] = 0;
             if (getppid() == 1) atomic_store(&stopping, true);
             if (atomic_load(&stopping)) break;
-            if (in_guest(SHELL("cat /private/tmp/next 2>/dev/null"), out, sizeof out, 5000)) continue;
-            out[strcspn(out, "\n")] = 0;
-            for (int i = 0; i < COUNT(remote_starts); i++) if (!strcmp(out, remote_starts[i].name)) next = i;
+            if (in_guest(SHELL("cd /private/tmp && [ -f next ] && head -c 99 next && rm -f next"), out, sizeof out, 5000)) continue;
+            next = wish(out, names, COUNT(remote_starts));
+            if (next == WISH_NONE) continue;
+            if (next == WISH_REFUSED || !may(next == WISH_PICTURE ? &pictures : &starts, now_ms() / 1000)) {
+                printf("the VM asked for something that it can't have, or too often\n");
+                in_guest(SHELL("echo refused > /private/tmp/answer"), out, sizeof out, 5000);
+                next = WISH_NONE;
+            } else if (next == WISH_PICTURE) {
+                printf("the VM gets pictures of its own windows\n");
+                show_windows(@(dir));
+            }
         }
+        bool by_itself = !vm.running;
         if (vm.running) kill(child, SIGQUIT);
         [vm waitUntilExit];
         child = 0;
+        if (by_itself && night && open && !atomic_load(&stopping)) {
+            int wait = comes_back_after((now_ms() - since) / 1000, &quick);
+            if (wait < 0) printf("the VM ended by itself too often, so this ends\n");
+            else printf("the VM ended by itself and comes back in %d s\n", wait);
+            for (int i = 0; i < wait && !atomic_load(&stopping); i++) sleep(1);
+            next = wait < 0 ? WISH_NONE : 0;
+        }
         start = next;
     }
+    if (time(NULL) >= end) printf("the session's time is up\n");
     remote_close();
+    if (awake > 0) kill(awake, SIGTERM);
     base_clean();
     return 0;
 }
@@ -963,7 +1030,7 @@ int main(int argc, char **argv) {
         if ([cmd isEqual:@"report"] || [cmd isEqual:@"open"] || [cmd isEqual:@"check"]) setenv("OS_ACTIVITY_DT_MODE", "enable", 1);
         if ([cmd isEqual:@"report"]) return report();
         if ([cmd isEqual:@"check"]) return check();
-        if ([cmd isEqual:@"remote"] && argc > 2) return remote_session(@(argv[2]));
+        if (([cmd isEqual:@"remote"] || [cmd isEqual:@"remote-night"]) && argc > 2) return remote_session(@(argv[2]), [cmd isEqual:@"remote-night"]);
         if ([cmd isEqual:@"tunnel-set-up"] && argc > 2) return remote_set_up(@(argv[2])) ? 1 : 0;
         if ([cmd isEqual:@"tunnel-remove"]) return remote_remove() ? 1 : 0;
         if ([cmd isEqual:@"open"] && argc > 2) return open_app(argv[2]);

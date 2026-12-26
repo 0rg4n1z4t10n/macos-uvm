@@ -9,6 +9,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+/* Starts it again when it ends by itself, as after a long time without a network. */
+#define REMOTE_KEEPS "(trap 'kill $c; wait $c; exit' TERM; while :; do \"$0\" \"$@\" & c=$!; wait $c; sleep 10 & c=$!; wait $c; done) & p=$!; read x; kill $p; wait $p"
 #define CLOUDFLARED "2026.12.2"
 #define CHECKSUM "9a01239dc2fbdb1af4b7ea7230db612069ae2e6a2ca4466ee70e18b04b7156e3"
 
@@ -155,7 +157,7 @@ int remote_open(const char *dir, NSString *key) {
     fcntl(hold[1], F_SETFD, FD_CLOEXEC);
     posix_spawn_file_actions_init(&fa);
     posix_spawn_file_actions_adddup2(&fa, hold[0], 0);
-    char *argv[] = {"/bin/sh", "-c", "\"$0\" \"$@\" & p=$!; read x; kill $p; wait $p", (char *)mine(@"cloudflared").fileSystemRepresentation, "tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:0", "--loglevel", "warn", "--grace-period", "1s",
+    char *argv[] = {"/bin/sh", "-c", REMOTE_KEEPS, (char *)mine(@"cloudflared").fileSystemRepresentation, "tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:0", "--loglevel", "warn", "--grace-period", "1s",
                     "--config", (char *)mine(@"tunnel.yml").fileSystemRepresentation, "run", NULL};
     int failed = posix_spawn(&tunnel_pid, argv[0], &fa, NULL, argv, environ);
     posix_spawn_file_actions_destroy(&fa);

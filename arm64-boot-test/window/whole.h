@@ -116,6 +116,7 @@ static void set_whole(bool on) {
     if (on == whole_on) return;
     whole_on = on;
     whole = whole ?: new_whole();
+    note(on ? @"to the whole screen" : @"back to the windows");
     say(on ? @"whole 1\n" : @"whole 0\n");
     tell_dock();
     if (on) {

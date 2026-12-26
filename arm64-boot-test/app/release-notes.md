@@ -3,6 +3,8 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.21:** a remote session for the night, with a button of its own. It ends after twelve hours or with Stop, starts the VM again when it ends by itself, and keeps the Mac awake while it
+  has power. From inside, pictures of the VM's own windows can be asked for, which the app draws itself.
 - **New since 0.0.20:** Calculator and Safari get past the crash at their start. The virtual machine no longer draws a pointer of its own, and the Mac's takes the shape that the app wants. A
   new window stays in the Mac's own color, with a spinner if it takes long, until the app has really drawn. A swipe with two fingers goes to the page before. The whole screen of the virtual
   machine in one window or in full screen, in place of the app windows, and back while everything runs: Ctrl+Option+Cmd+F, or Show Whole Screen in the VM menu and in the menu of the Dock icon.

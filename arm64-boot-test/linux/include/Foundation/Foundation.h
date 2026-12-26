@@ -165,6 +165,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 - (void)removeLastObject;
 - (void)insertObject:(T)o atIndex:(NSUInteger)i;
 - (void)removeObjectAtIndex:(NSUInteger)i;
+- (void)removeObjectsInRange:(NSRange)r;
 @end
 
 @interface NSDictionary<__covariant K, __covariant V> : NSObject <NSCopying, NSFastEnumeration>
@@ -289,6 +290,11 @@ FRAMEWORK NSString *const NSFileTypeDirectory;
 - (void)waitUntilExit;
 - (void)terminate;
 @end
+enum { NSDateFormatterNoStyle = 0, NSDateFormatterShortStyle = 1 };
+@interface NSDateFormatter : NSObject
++ (NSString *)localizedStringFromDate:(NSDate *)d dateStyle:(NSUInteger)a timeStyle:(NSUInteger)b;
+@end
+enum { NSActivityUserInitiatedAllowingIdleSystemSleep = 0x00EFFFFF };
 @interface NSProcessInfo : NSObject
 @property (class, readonly, strong) NSProcessInfo *processInfo;
 @property (readonly, copy) NSDictionary<NSString *, NSString *> *environment;
@@ -296,6 +302,7 @@ FRAMEWORK NSString *const NSFileTypeDirectory;
 @property (readonly) unsigned long long physicalMemory;
 @property (readonly) NSOperatingSystemVersion operatingSystemVersion;
 @property (readonly, copy) NSString *operatingSystemVersionString;
+- (id)beginActivityWithOptions:(uint64_t)o reason:(NSString *)why;
 @end
 @interface NSRegularExpression : NSObject
 + (NSRegularExpression *)regularExpressionWithPattern:(NSString *)p options:(NSUInteger)o error:(NSError **)e;

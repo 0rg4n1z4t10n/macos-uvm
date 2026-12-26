@@ -28,7 +28,7 @@ typedef struct CGContext *CGContextRef;
 FRAMEWORK void CGContextRelease(CGContextRef), CGColorSpaceRelease(CGColorSpaceRef);
 typedef struct CGImage *CGImageRef;
 typedef uint32_t CGBitmapInfo;
-enum { kCGImageAlphaPremultipliedLast = 1, kCGImageAlphaNoneSkipLast = 5 };
+enum { kCGImageAlphaPremultipliedLast = 1, kCGImageAlphaNoneSkipFirst = 6, kCGBitmapByteOrder32Little = 2 << 12, kCGImageAlphaNoneSkipLast = 5 };
 FRAMEWORK CGColorSpaceRef CGColorSpaceCreateDeviceRGB(void);
 FRAMEWORK CGContextRef CGBitmapContextCreate(void *, size_t width, size_t height, size_t bits, size_t row, CGColorSpaceRef, uint32_t info);
 FRAMEWORK CGImageRef CGBitmapContextCreateImage(CGContextRef);
@@ -83,6 +83,9 @@ FRAMEWORK CFArrayRef CGDisplayCopyAllDisplayModes(uint32_t d, CFDictionaryRef op
 FRAMEWORK size_t CGDisplayModeGetWidth(CGDisplayModeRef m), CGDisplayModeGetHeight(CGDisplayModeRef m), CGDisplayModeGetPixelWidth(CGDisplayModeRef m);
 FRAMEWORK int32_t CGDisplaySetDisplayMode(uint32_t d, CGDisplayModeRef m, CFDictionaryRef options);
 FRAMEWORK bool CGCursorIsVisible(void);
+FRAMEWORK void CGContextScaleCTM(CGContextRef, CGFloat, CGFloat);
+FRAMEWORK void CGContextSetFillColorWithColor(CGContextRef, CGColorRef);
+FRAMEWORK void CGContextFillRect(CGContextRef, CGRect);
 FRAMEWORK CGPoint CGEventGetLocation(CGEventRef e);
 FRAMEWORK CGEventRef CGEventCreate(CGEventSourceRef s);
 FRAMEWORK void CGEventSetType(CGEventRef, CGEventType);

@@ -23,6 +23,16 @@ static NSArray<NSDictionary *> *away; /* those in its Dock: t is the title, n th
 static NSArray<NSDictionary *> *own_entries; /* the program's own part of its Dock menu, as window/dock.h has it */
 static NSCursor *pointer; /* the guest's, once it has told of one */
 
+/* What happened to the windows, for windows_shown. Only on the main thread. */
+static NSMutableArray<NSString *> *events;
+static void note(NSString *what) {
+    static double since;
+    double now = CFAbsoluteTimeGetCurrent();
+    if (!events) events = [NSMutableArray array], since = now;
+    if (events.count > 400) [events removeObjectsInRange:NSMakeRange(0, 100)];
+    [events addObject:[NSString stringWithFormat:@"%.3f %@", now - since, what]];
+}
+
 static NSRect here(CGRect r) { return NSMakeRect(NSMinX(home) + r.origin.x, NSMaxY(home) - CGRectGetMaxY(r), r.size.width, r.size.height); }
 
 static void say(NSString *line) {
@@ -133,6 +143,7 @@ static void take_menus(NSString *line) {
 
 
 @interface GuestView : NSView
+@property int number; /* the guest's */
 @property bool presented;
 @property int asleep; /* in the Dock: 1 once the guest has said so, 2 once it's also gone from the guest's list */
 @property CGRect guest; /* in points of the guest's screen, from its top left corner */
@@ -307,6 +318,7 @@ static bool black(CGRect r, bool fresh) {
     double radius = round(i / k / (1 - M_SQRT1_2));
     if (i == most || radius < 4 || radius == self.layer.cornerRadius) return;
     self.layer.cornerRadius = radius;
+    note([NSString stringWithFormat:@"window %d has corners of %.0f", _number, radius]);
     [self.window invalidateShadow];
 }
 
@@ -350,14 +362,18 @@ static bool black(CGRect r, bool fresh) {
     }
     if (!screen || !points.width || _asleep) return;
     double now = CFAbsoluteTimeGetCurrent();
-    if (!black(_guest, !_pictured || now - first < 1)) empty = 0;
-    else if (!empty) {
+    if (!black(_guest, !_pictured || now - first < 1)) {
+        if (empty && _pictured) note([NSString stringWithFormat:@"window %d is drawn again", _number]);
+        empty = 0;
+    } else if (!empty) {
         empty = now;
+        note([NSString stringWithFormat:@"window %d is black in the guest", _number]);
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(BLACK_ITSELF * NSEC_PER_SEC) + 20000000), dispatch_get_main_queue(), ^{ [self show]; });
     }
     if (empty && now - empty < BLACK_ITSELF) return [self freeze];
     if (!_pictured) {
         first = now;
+        note([NSString stringWithFormat:@"window %d has its first picture", _number]);
         printf("a window's first picture came %.1f s after it opened\n", now - _opened);
         [_spinner removeFromSuperlayer];
         _spinner = nil;
@@ -496,7 +512,7 @@ static void present(GuestView *v) {
     if (!any) any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES], wear_icon();
     [w orderFrontRegardless];
     if (w.level != NSNormalWindowLevel) return;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 250000000), dispatch_get_main_queue(), ^{ place_spinner(v.spinner, v.bounds); v.spinner.hidden = NO; });
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 250000000), dispatch_get_main_queue(), ^{ place_spinner(v.spinner, v.bounds); if (!v.spinner) return; v.spinner.hidden = NO; note([NSString stringWithFormat:@"window %d shows the spinner", v.number]); });
     [w makeKeyWindow];
     arrange();
 }
@@ -544,12 +560,15 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
         if (!win) {
             win = windows[@(id)] = new_window(r, layer);
             GuestView *new = (GuestView *)win.contentView;
+            new.number = id;
+            note([NSString stringWithFormat:@"window %d is new, layer %d, %.0f x %.0f", id, layer, w, h]);
             if (layer) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{ present(new); });
             else dispatch_async(dispatch_get_main_queue(), ^{ present(new); });
             printf("window %d of the guest, layer %d, %.0f x %.0f at %.0f %.0f\n", id, layer, w, h, x, y);
         }
         if (!NSEqualRects(win.frame, here(r))) {
             bool resized = !CGSizeEqualToSize(win.frame.size, r.size);
+            if (resized) note([NSString stringWithFormat:@"window %d is now %.0f x %.0f", id, w, h]);
             [win setFrame:here(r) display:NO];
             if (resized) [win invalidateShadow];
             static int lines;
@@ -581,6 +600,7 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
             v.asleep = 2;
             continue;
         }
+        note([NSString stringWithFormat:@"window %d is gone", v.number]);
         [windows[id] close];
         [windows removeObjectForKey:id];
     }
@@ -593,6 +613,7 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
 /* The Dock forgets the icon when this program changes how it's listed, by its name or by getting a place in the Dock, and hears of those changes a little later. */
 static NSImage *icon;
 static void wear_icon(void) {
+    note([NSString stringWithFormat:@"icon: %s, in the Dock: %s", icon ? "yes" : "no", NSApp.activationPolicy == NSApplicationActivationPolicyRegular ? "yes" : "no"]);
     if (!icon || NSApp.activationPolicy != NSApplicationActivationPolicyRegular) return;
     for (int i = 0; i < 4; i++)
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, i * i * 300000000ll), dispatch_get_main_queue(), ^{ if (NSApp.activationPolicy == NSApplicationActivationPolicyRegular) NSApp.applicationIconImage = icon; });
@@ -614,6 +635,7 @@ static void take_icon(NSString *line) {
 }
 
 static void use_pointer(NSImage *i, NSPoint hot) {
+    note([NSString stringWithFormat:@"the pointer is %.0f x %.0f, hot spot %.0f %.0f", i.size.width, i.size.height, hot.x, hot.y]);
     pointer = [[NSCursor alloc] initWithImage:i hotSpot:hot];
     if (NSApp.isActive && [NSApp windowWithWindowNumber:[NSWindow windowNumberAtPoint:NSEvent.mouseLocation belowWindowWithWindowNumber:0]]) [pointer set];
     for (NSWindow *w in windows.allValues) [w invalidateCursorRectsForView:w.contentView];
@@ -775,6 +797,53 @@ static void add_own(NSMenu *m, NSArray<NSDictionary *> *entries) {
 }
 @end
 
+/* What a view's layers show, 1200 points wide at most. */
+static NSData *shown_by(GuestView *v) {
+    CGSize size = v.bounds.size;
+    double k = MIN(2, 1200 / size.width);
+    size_t w = (size_t)(size.width * k), h = (size_t)(size.height * k);
+    CGColorSpaceRef rgb = CGColorSpaceCreateDeviceRGB();
+    CGContextRef c = CGBitmapContextCreate(NULL, w, h, 8, 0, rgb, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    NSData *png = nil;
+    if (c) {
+        CGContextScaleCTM(c, k, k);
+        if (v.layer.backgroundColor) CGContextSetFillColorWithColor(c, v.layer.backgroundColor), CGContextFillRect(c, v.bounds);
+        CALayer *all = v.front.sublayers.firstObject;
+        IOSurfaceRef s = v.front.hidden ? NULL : (__bridge IOSurfaceRef)all.contents;
+        if (s && !IOSurfaceLock(s, kIOSurfaceLockReadOnly, NULL)) {
+            CGContextRef from = CGBitmapContextCreate(IOSurfaceGetBaseAddress(s), IOSurfaceGetWidth(s), IOSurfaceGetHeight(s), 8, IOSurfaceGetBytesPerRow(s), rgb,
+                                                      (CGBitmapInfo)kCGImageAlphaNoneSkipFirst | kCGBitmapByteOrder32Little);
+            CGImageRef i = from ? CGBitmapContextCreateImage(from) : NULL;
+            if (i) CGContextDrawImage(c, all.frame, i), CGImageRelease(i);
+            if (from) CGContextRelease(from);
+            IOSurfaceUnlock(s, kIOSurfaceLockReadOnly, NULL);
+        }
+        CGImageRef i = CGBitmapContextCreateImage(c);
+        if (i) png = [[[NSBitmapImageRep alloc] initWithCGImage:i] representationUsingType:NSBitmapImageFileTypePNG properties:@{}], CGImageRelease(i);
+        CGContextRelease(c);
+    }
+    CGColorSpaceRelease(rgb);
+    return png;
+}
+
+void windows_shown(void (^done)(void)) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        NSMutableString *t = [NSMutableString stringWithFormat:@"%s, %s, pointer %.0f x %.0f\n", whole_on ? "whole screen" : "windows", NSApp.isActive ? "active" : "in the background",
+                                                               pointer.image.size.width, pointer.image.size.height];
+        int n = 0;
+        for (NSWindow *w in NSApp.orderedWindows) {
+            GuestView *v = (GuestView *)w.contentView;
+            if (![v isKindOfClass:GuestView.class] || !w.visible || n == SHOWN_MOST) continue;
+            [shown_by(v) writeToFile:[NSString stringWithFormat:@"shown-%d.png", n] atomically:YES];
+            [t appendFormat:@"%d: window %d, %.0f x %.0f, corners %.0f, %s, spinner %s, %s, \"%@\"\n", n++, v.number, v.bounds.size.width, v.bounds.size.height, v.layer.cornerRadius,
+                            v.front.hidden ? "empty" : "with its picture", !v.spinner ? "gone" : v.spinner.hidden ? "waits" : "shows", w.isKeyWindow ? "has the keys" : "behind", w.title];
+        }
+        [t appendString:[events componentsJoinedByString:@"\n"] ?: @""];
+        [[t stringByAppendingString:@"\n"] writeToFile:@"shown.txt" atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        done();
+    });
+}
+
 /* The Dock shows a program's own icon only while it runs, and a plain one for the moment that its entry stays after that. So the entry goes first. */
 void windows_end(void) {
     dispatch_async(dispatch_get_main_queue(), ^{ NSApp.activationPolicy = NSApplicationActivationPolicyAccessory; });
@@ -789,7 +858,7 @@ void windows_run(const char *vsock_dir, const char *helper) {
     windows = [NSMutableDictionary dictionary];
     menus = [GuestMenus new];
     sender = dispatch_queue_create("uvm.input", DISPATCH_QUEUE_SERIAL);
-    home = NSScreen.mainScreen.frame;
+    home = NSScreen.mainScreen ? NSScreen.mainScreen.frame : NSMakeRect(0, 0, 1440, 900);
     NSApplication *app = NSApplication.sharedApplication;
     app.activationPolicy = NSApplicationActivationPolicyAccessory;
     app.delegate = quit = [Quit new];
@@ -801,6 +870,11 @@ void windows_run(const char *vsock_dir, const char *helper) {
         return nil;
     }];
     [NSNotificationCenter.defaultCenter addObserverForName:NSWindowDidDeminiaturizeNotification object:nil queue:nil usingBlock:^(NSNotification *n) { came_back(n.object); }];
+    /* macOS slows programs down whose windows nobody sees. The VM would stand still. */
+    static id awake __attribute__((unused));
+    awake = [NSProcessInfo.processInfo beginActivityWithOptions:NSActivityUserInitiatedAllowingIdleSystemSleep reason:@"a virtual machine runs"];
+    /* For a try with nobody at the Mac: the whole screen for half a minute, then the windows again. */
+    if (getenv("UVM_WHOLE")) for (int i = 0; i < 2; i++) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (i ? 60 : 30) * (int64_t)NSEC_PER_SEC), dispatch_get_main_queue(), ^{ set_whole(!i); });
     pthread_t t;
     pthread_create(&t, NULL, talk, args);
     [app run];

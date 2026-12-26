@@ -17,13 +17,14 @@ static NSString *const remote_key = @"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMLbX6
 
 @implementation BootTest {
     NSWindow *window;
-    NSButton *check, *report, *remote, *stop, *copy, *save, *clean;
+    NSButton *check, *report, *remote, *night, *stop, *copy, *save, *clean;
     NSTextField *banner;
     NSPopUpButton *open;
     NSProgressIndicator *busy;
     NSTextView *text;
     NSTask *task;
     NSString *last;
+    NSDate *until; /* when a remote session ends by itself */
 }
 
 static NSString *in_caches(NSString *name) {
@@ -40,10 +41,12 @@ static NSString *remote_name(void) {
 
 - (void)update {
     BOOL running = task != nil, empty = !text.string.length;
-    check.enabled = report.enabled = remote.enabled = open.enabled = clean.enabled = !running;
-    BOOL session = running && [last isEqual:@"remote"];
+    check.enabled = report.enabled = remote.enabled = night.enabled = open.enabled = clean.enabled = !running;
+    BOOL session = running && [last hasPrefix:@"remote"];
+    NSString *says = [NSString stringWithFormat:@"Remote session open until %@", [NSDateFormatter localizedStringFromDate:until ?: NSDate.date dateStyle:NSDateFormatterNoStyle timeStyle:NSDateFormatterShortStyle]];
     banner.hidden = !session;
-    window.title = session ? @"macOS Boot Test: remote session open" : @"macOS Boot Test";
+    banner.stringValue = session ? [says stringByAppendingString:@" at the latest. Stop ends it."] : @"";
+    window.title = session ? [@"macOS Boot Test: r" stringByAppendingString:[says substringFromIndex:1]] : @"macOS Boot Test";
     stop.enabled = running;
     copy.enabled = !empty;
     save.enabled = !empty && !running;
@@ -107,7 +110,8 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
     return pressed;
 }
 
-- (void)remote:(id)sender {
+- (void)remote:(NSButton *)sender {
+    BOOL long_one = sender == night;
     NSString *name = remote_name(), *line = name ? remote_key : @"";
     if (!name) {
         NSInteger pressed = ask(@"Set up a remote session",
@@ -117,11 +121,17 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
         if (!pressed && line.length) [self start:@[@"tunnel-set-up", line]];
         return;
     }
-    NSInteger pressed = ask(@"Start a remote session?",
+    NSInteger pressed = ask(long_one ? @"Start a remote session for the night?" : @"Start a remote session?",
         [NSString stringWithFormat:@"The test VM starts, and whoever has the private half of this key can run commands inside it through %@. The VM has no network and sees no files of this Mac. "
-                                    "Each command shows in the window here. Stop, quitting the app or two hours end it.", name],
+                                    "Each command shows in the window here. Stop, quitting the app or %@", name, long_one ?
+                                    @"twelve hours end it.\n\nFrom inside, two things more can be asked for, by fixed words: that the VM starts again, and pictures of the VM's own windows, "
+                                     "which this app draws itself, without recording the screen. A VM that ends by itself comes back. While the Mac has power it doesn't go to sleep, but its display may." :
+                                    @"two hours end it. From inside, a new start of the VM and pictures of the VM's own windows can be asked for."],
         @[@"Start Session", @"Cancel", @"Remove Tunnel"], @"ssh-ed25519 …", &line);
-    if (!pressed) [self start:@[@"remote", line]];
+    if (!pressed) {
+        until = [NSDate dateWithTimeIntervalSinceNow:(long_one ? 12 : 2) * 3600];
+        [self start:@[long_one ? @"remote-night" : @"remote", line]];
+    }
     else if (pressed == 2) [self start:@[@"tunnel-remove"]];
 }
 - (void)clean:(id)sender { [self start:@[@"clean"]]; }
@@ -156,7 +166,8 @@ static NSTextField *label(NSString *s, BOOL bold) {
     check.keyEquivalent = @"\r";
     report = [self button:@"Time Starts" action:@selector(report:)];
     remote = [self button:@"Remote Session…" action:@selector(remote:)];
-    banner = label(@"Remote session open", YES);
+    night = [self button:@"Remote Session for the Night…" action:@selector(remote:)];
+    banner = label(@"", YES);
     banner.textColor = [NSColor colorWithSRGBRed:0.85 green:0.1 blue:0.1 alpha:1];
     open = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(0, 0, 0, 0) pullsDown:YES];
     [open addItemWithTitle:@"Open in the VM"];
@@ -174,7 +185,7 @@ static NSTextField *label(NSString *s, BOOL bold) {
     save = [self button:@"Save Whole Report…" action:@selector(save:)];
     clean = [self button:@"Remove Files" action:@selector(clean:)];
     NSStackView *row = [NSStackView stackViewWithViews:@[]];
-    for (NSView *v in @[check, report, open, remote, stop, busy, banner]) [row addView:v inGravity:NSStackViewGravityLeading];
+    for (NSView *v in @[check, report, open, remote, night, stop, busy]) [row addView:v inGravity:NSStackViewGravityLeading];
     for (NSView *v in @[copy, save, clean]) [row addView:v inGravity:NSStackViewGravityTrailing];
     return row;
 }
@@ -190,15 +201,15 @@ static NSTextField *label(NSString *s, BOOL bold) {
 }
 
 - (void)makeWindow {
-    window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1000, 640) styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable
+    window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1260, 660) styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable
                                            backing:NSBackingStoreBuffered defer:NO];
     window.title = @"macOS Boot Test";
     window.releasedWhenClosed = NO;
-    window.contentMinSize = NSMakeSize(900, 560);
+    window.contentMinSize = NSMakeSize(1220, 580);
     NSGridView *grid = [NSGridView gridViewWithNumberOfColumns:2 rows:0];
     for (size_t i = 0; i < COUNT(facts); i++) [grid addRowWithViews:@[label(facts[i][0], YES), label(facts[i][1], NO)]];
     grid.columnSpacing = 12;
-    NSArray<NSView *> *parts = @[label(about, NO), grid, [self controls], [self reportView]];
+    NSArray<NSView *> *parts = @[label(about, NO), grid, [self controls], banner, [self reportView]];
     NSStackView *all = [NSStackView stackViewWithViews:parts];
     all.orientation = NSUserInterfaceLayoutOrientationVertical;
     all.alignment = NSLayoutAttributeLeading;
