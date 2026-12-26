@@ -26,7 +26,7 @@ cat > "$cfg" <<JSON
   }]
 }
 JSON
-printf '%s\n' "$UVM_RUNNER_TOKEN" | uvm-runner credentials --config "$cfg" set-token > /dev/null; unset UVM_RUNNER_TOKEN
+printf '%s\n' "$UVM_RUNNER_TOKEN" | uvm-runner credentials set-token --config "$cfg" > /dev/null || { echo "uvm-runner could not store the token"; exit 1; }; unset UVM_RUNNER_TOKEN
 fail=0
 check() { if eval "$2"; then echo "PASS: $1"; else echo "FAIL: $1"; fail=1; fi; }
 api="https://api.github.com/repos/$GITHUB_REPOSITORY"
