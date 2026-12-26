@@ -5,7 +5,7 @@
   What is valid in it is tracked in tags outside the buffer, so clearing it
   only touches a thousand pages for nothing. Everything else is cleared.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #include <PiDxe.h>
 #include <Library/BaseMemoryLib.h>

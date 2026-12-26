@@ -572,6 +572,8 @@ pages_before_their_hash(const uint8_t *kc, size_t kc_size)
 		}
 		if (changed > 0 && left == 0)
 			return true;
+		if (changed + left > 0)
+			fprintf(stderr, "kcboot: %s -> %s: %d calls changed, %d without the setting before them\n", makers[i / 2], setters[i % 2], changed, left);
 	}
 	if (no_enforcement_in_place(kc, kc_size))
 		return true;
@@ -858,8 +860,8 @@ ready_key(const struct stat *kc, bool drop_linkedit)
 }
 
 /*
- * UVM_VMM_FRESH_PANIC=1: kdp_init() asks for 1 MB, zeroed, to keep the state of all threads in after a panic (KMA_DATA | KMA_ZERO). Without the zeroing
- * nothing writes to its 256 pages before a panic does.
+ * UVM_VMM_FRESH_PANIC=1: kdp_init() asks for 1 MB, zeroed, to keep the state of all threads in after a panic (KMA_DATA | KMA_ZERO: 0x8040 from macOS 12.4,
+ * 0x8080 from 15.4, 0x10080 from 26). Without the zeroing nothing writes to its 256 pages before a panic does.
  */
 static void
 skip_zeroing_panic(const uint8_t *kc, size_t kc_size)
@@ -873,11 +875,14 @@ skip_zeroing_panic(const uint8_t *kc, size_t kc_size)
 			continue;
 		uint8_t *p = gpa(start - KERNEL_BASE), *place = NULL;
 		int here = 0;
-		for (uint64_t i = 0; i + 5 <= end - start; i++)
-			if (memcmp(p + i, "\xb9\x80\x80\0", 5) == 0) {
+		for (uint64_t i = 1; i + 5 <= end - start; i++) {
+			uint32_t flags;
+			memcpy(&flags, p + i + 1, 4);
+			if ((p[i] == 0xb9 || (p[i - 1] == 0x41 && p[i] == 0xb8)) && (flags == 0x8040 || flags == 0x8080 || flags == 0x10080)) {
 				place = p + i;
 				here++;
 			}
+		}
 		if (here == 1)
 			place[1] = 0;
 		found += here == 1;

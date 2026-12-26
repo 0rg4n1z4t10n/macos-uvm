@@ -3,7 +3,7 @@
   cleared: the VMM's memory starts out black, and clearing it would touch
   every page of it.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #include <PiDxe.h>
 #include <IndustryStandard/Acpi.h>

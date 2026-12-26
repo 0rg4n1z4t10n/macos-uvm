@@ -1,7 +1,7 @@
 /** @file
   TimerLib on the TSC.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #include "UvmTimerLib.h"
 

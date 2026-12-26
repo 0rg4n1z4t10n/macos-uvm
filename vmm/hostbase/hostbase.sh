@@ -10,7 +10,7 @@
 # DIR/image.json says which macOS it was made from; DIR/sources.sha256 has the hash of every file of macOS's taken.
 # Env: BUILD (refuse a Mac with another build of macOS, such as 24H241), those of ci/direct-boot.sh (CPUS, MEM, NET, NETKEY, BOOT_ARGS ...), CACHE (where maps are kept, one for each
 # version of macOS), KERNEL (a kernel collection to use in place of the host's, or the packed kernel of macOS up to 10.15), CACHE_HASHES (later: the library cache's signature in two parts,
-# for a VMM that starts the kernel itself, which image.json records for direct-boot.sh and uvm-start; code: in one; hostfs.c has more; later by default,
+# for a VMM that starts the kernel itself, which image.json records for direct-boot.sh and uvm-start; code: in one; hostfs.c has more; what toggles/toggles.tsv says for the version by default,
 # docs/boot-decisions.md §47), FILES (live: full, the default, or small), WARM, KEEP and JOB (base-spec.sh).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -22,7 +22,12 @@ if [ -n "${BUILD:-}" ] && [ "$(sw_vers -buildVersion)" != "$BUILD" ]; then
   echo "this Mac has build $(sw_vers -buildVersion) of macOS, not $BUILD" >&2; exit 3
 fi
 version() { plutil -extract "$1" raw "${ROOT:-}/System/Library/CoreServices/SystemVersion.plist"; }
-export CACHE_HASHES=${CACHE_HASHES:-later}
+# What this version's base is made with: toggles/toggles.tsv (docs/version-toggles.md).
+[ -n "${CACHE_HASHES:-}" ] || unset CACHE_HASHES
+settings=$(awk -v version="$(version ProductVersion 2> /dev/null || true)" -v when=image -f "$here/../toggles/toggles.awk" "$here/../toggles/toggles.tsv")
+while IFS= read -r setting; do
+  name=${setting%%=*}; [ -n "${!name+set}" ] || export "$name=${setting#*=}"
+done <<< "$settings"
 field() { sed -n "s/.*\"$1\" *: *\"\{0,1\}\([^\",}]*\).*/\1/p" "$2" | head -1; }
 
 # A folder with image.json and disk.map, or disk.img and boot.kc.

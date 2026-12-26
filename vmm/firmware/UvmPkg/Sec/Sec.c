@@ -3,7 +3,7 @@
   it in HOBs at the top of low memory, load the DXE core there and start it.
   Runs in place from flash, so it has no writable globals.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #include <PiPei.h>
 #include <Guid/MemoryAllocationHob.h>

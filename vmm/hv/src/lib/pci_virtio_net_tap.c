@@ -50,6 +50,7 @@
 #include <xhyve/pci_emul.h>
 #include <xhyve/mevent.h>
 #include <xhyve/virtio.h>
+#include <xhyve/net_unixgram.h>
 
 #define USE_MEVENT 0
 
@@ -657,9 +658,11 @@ pci_vtnet_init(struct pci_devinst *pi, char *opts)
 		strcpy(tbuf, "/dev/");
 		strlcat(tbuf, devname, sizeof(tbuf));
 
+		if (strncmp(devname, "unixgram=", 9) == 0)
+			sc->vsc_tapfd = net_unixgram_open(devname + 9);
+		else
+			sc->vsc_tapfd = open(tbuf, O_RDWR);
 		free(devname);
-
-		sc->vsc_tapfd = open(tbuf, O_RDWR);
 		if (sc->vsc_tapfd == -1) {
 			WPRINTF(("open of tap device %s failed\n", tbuf));
 		} else {

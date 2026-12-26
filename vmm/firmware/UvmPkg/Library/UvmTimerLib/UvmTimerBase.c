@@ -1,7 +1,7 @@
 /** @file
   The TSC frequency for SEC and PEI modules, which may have no writable globals.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #include "UvmTimerLib.h"
 

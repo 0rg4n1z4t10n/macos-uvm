@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import collections, contextlib, io, json, os, random, re, sys, tempfile, unittest
+import subprocess, collections, contextlib, io, json, os, random, re, sys, tempfile, unittest
 
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.join(here, "..", "..")
@@ -104,17 +104,22 @@ class Settings(unittest.TestCase):
             if key.startswith("UVM_"):
                 self.assertRegex(vmm, r'(getenv|weakens)\("%s"\)' % key)
             else:
-                self.assertRegex(script, r"\$\{%s[:}-]" % key)
+                self.assertRegex(script, r"\$\{?%s\b" % key)
 
     def test_defaults_are_in_the_finished_set(self):
         script = read("vmm", "ci", "direct-boot.sh") + read("vmm", "ci", "mkbase.sh")
-        self.assertIn('fast="%s"' % bench.FINISHED["BOOT_ARGS"], script)
+        lists = os.path.join(root, "vmm", "toggles", "toggles.")
+        lines = subprocess.check_output(["awk", "-v", "version=15.8.5", "-v", "when=start", "-f", lists + "awk", lists + "tsv"], universal_newlines=True).splitlines()
+        start = dict(line.split("=", 1) for line in lines)
+        self.assertEqual(start["BOOT_ARGS"], bench.FINISHED["BOOT_ARGS"])
         for name, config in bench.steps():
             if config["START"] == "direct":
                 self.assertLessEqual(set(bench.PRODUCT), set(config), "%s: direct-boot.sh would turn the rest on" % name)
         for key, value in {**bench.PRODUCT, **bench.CUTS}.items():
-            self.assertIn("%s-%s}" % (key, "$kexts" if key == "UVM_VMM_KEXTS" else value), script)
-        for text in ("DISKDEV:-" + bench.FINISHED["DISKDEV"], "FRESH_MEMORY:-1", "TRIM:-1", "CPUS:-4", "MEM:-4G", "UVM_VMM_PAGE_CHUNK-1", "ROOTFS:-hfs"):
+            self.assertEqual(start[key], "kexts.txt" if key == "UVM_VMM_KEXTS" else value)
+        for key, value in {"DISKDEV": bench.FINISHED["DISKDEV"], "UVM_VMM_FRESH_MEMORY": "1", "UVM_VMM_TRIM": "1", "UVM_VMM_PAGE_CHUNK": "1", "UVM_VMM_BOOT_FLAGS": "0x49"}.items():
+            self.assertEqual(start[key], value)
+        for text in ("CPUS:-4", "MEM:-4G", "ROOTFS:-hfs"):
             self.assertIn(text, script)
         self.assertIn("strtoul(bf, NULL, 0) : 0x49;", read("vmm", "hv", "src", "lib", "firmware", "kcboot.c"))
 

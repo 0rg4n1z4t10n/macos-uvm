@@ -45,7 +45,8 @@ too, which can't be written to otherwise. `uvm-start` and `direct-boot.sh` give 
     uvm-vmm-core ... -s 9,virtio-fs,tag=src,path=/Users/me/src -s 10,virtio-fs,ro,tag=tools,path=/opt/tools ...
 
 Each device gives the guest one folder of the host, as it is at every moment, both ways. A Linux guest mounts it with
-`mount -t virtiofs src /mnt`, a macOS guest with `mount_virtiofs src /mnt` (recovery has both the command and the driver).
+`mount -t virtiofs src /mnt`, a macOS guest with `/usr/local/uvm/uvm-init share src /mnt` (`../guest/README.md`) or Apple's `mount_virtiofs src /mnt`, which is
+slow to start (recovery has both the command and the driver).
 
 | Option | |
 |---|---|

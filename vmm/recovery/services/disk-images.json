@@ -1,0 +1,10 @@
+{
+  "why": "hdiutil and diskutil: apps are often packed in or unpacked from disk images",
+  "needs": ["network"],
+  "jobs": ["com.apple.diskarbitrationd", "com.apple.storagekitd", "com.apple.hdiejectd", "com.apple.diskimagesiod"],
+  "try": [
+    ["cd /private/var/tmp; rm -rf try.dmg tryd; mkdir tryd; echo hi > tryd/f; hdiutil create -quiet -srcfolder tryd -fs HFS+ -volname tryv try.dmg && hdiutil attach -nobrowse try.dmg > /dev/null && cat /Volumes/tryv/f && hdiutil detach /Volumes/tryv > /dev/null", "^hi$"],
+    ["diskutil list", "disk0"]
+  ],
+  "cost": {"there after": "3.3 to 6.7 s", "from": "live 220 and 221, GitHub's Intel Macs"}
+}

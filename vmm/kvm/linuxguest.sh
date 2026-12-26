@@ -108,7 +108,34 @@ qemu)
 uvm)
 	arguments+=" uvm.vsock=1026 uvm.ports=1 uvm.share=$(tree_sum "$out/share/from-host")"
 	network=()
-	if [ -n "$tap" ]; then
+	if [ "$tap" = user ]; then
+		# gvproxy as uvm-start runs it for NET=user (vmm/net): no root, no way to the host
+		[ -x "${UVM_GVPROXY:-}" ] || { echo "-n user needs UVM_GVPROXY, built by vmm/net/gvproxy/build.sh" >&2; exit 2; }
+		(umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$sockets/net.token")
+		printf 'stack:\n  nat:\n    192.168.127.254: 192.0.2.1\napi-token-file: %s\n' "$sockets/net.token" > "$sockets/net.yaml"
+		"$UVM_GVPROXY" -config "$sockets/net.yaml" -listen-vfkit "unixgram://$sockets/net.sock" > "$out/gvproxy.log" 2>&1 &
+		pids+=($!)
+		for _ in $(seq 50); do [ -S "$sockets/net.sock" ] && break; sleep 0.1; done
+		hostip=$(python3 -c 'import socket; s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(("192.0.2.1", 1)); print(s.getsockname()[0])')
+		refport=$((port + 1))
+		: > "$out/refused"
+		python3 - "$refport" "$out/refused" <<'PY' &
+import socket, sys, threading
+port, out = int(sys.argv[1]), sys.argv[2]
+def tcp():
+    s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(("0.0.0.0", port)); s.listen(8)
+    while True:
+        c, a = s.accept(); open(out, "a").write("tcp from %s to %s\n" % (a[0], c.getsockname()[0])); c.close()
+def udp():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind(("0.0.0.0", port))
+    while True:
+        d, a = s.recvfrom(100); open(out, "a").write("udp from %s\n" % a[0])
+threading.Thread(target=tcp, daemon=True).start(); udp()
+PY
+		pids+=($!)
+		network=(-s "6,virtio-tap,unixgram=$sockets/net.sock")
+		arguments+=" uvm.usernet=1 uvm.hostip=$hostip uvm.refport=$refport uvm.echoport=$port uvm.netlocal=${UVM_NET_LOCAL:-0}"
+	elif [ -n "$tap" ]; then
 		if ! ip link show "$tap" > /dev/null 2>&1; then
 			as_root=()
 			[ "$(id -u)" -eq 0 ] || as_root=(sudo)
@@ -228,6 +255,10 @@ fi
 if grep -q '^ok serial-input' "$log"; then
 	sent=$(printf %s "$input" | sha256sum | cut -c1-64)
 	grep '^ok serial-input' "$log" | grep -q "$sent" || failures+=("serial input arrived changed")
+fi
+
+if [ "$tap" = user ] && [ -s "$out/refused" ]; then
+	failures+=("through gvproxy the VM reached the host: $(tr '\n' ';' < "$out/refused")")
 fi
 
 if [ -z "$only" ] && [ ${#failures[@]} -eq 0 ]; then

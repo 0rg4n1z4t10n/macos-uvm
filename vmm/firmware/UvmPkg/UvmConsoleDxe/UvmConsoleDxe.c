@@ -3,7 +3,7 @@
   no UART setup, no line status polling before a character (uvm-vmm's UART is
   always ready to send) and no timer that polls for input.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #include <PiDxe.h>
 #include <Library/BaseLib.h>

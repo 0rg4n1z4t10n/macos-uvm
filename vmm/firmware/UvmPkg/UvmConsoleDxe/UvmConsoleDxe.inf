@@ -1,7 +1,7 @@
 ## @file
 # Console on COM1 that touches the port only to print or to look for a key.
 #
-# SPDX-License-Identifier: BSD-2-Clause-Patent
+# SPDX-License-Identifier: Apache-2.0
 ##
 [Defines]
   INF_VERSION    = 0x00010005

@@ -21,6 +21,7 @@
 # volumes in place of recovery/volumes.py, so that neither make nor python3 is needed.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/../recovery/mount.sh"
 [ $# -eq 1 ] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" | grep -v '^set '; exit 2; }
 mkdir -p "$1"; out=$(cd "$1" && pwd); cd "$out"
 [ "${SECURE:-}" = 1 ] && CACHE_HASHES=all LIBNETWORK=1
@@ -44,8 +45,8 @@ trap cleanup EXIT
 vols=$(${VOLUMES:-python3 "$here/../recovery/volumes.py"} "$dev" || true)
 if [ -n "$vols" ]; then
   preboot=$(awk -F'\t' '$2 == "Preboot" {print $1}' <<< "$vols")
-  [ -z "$preboot" ] || sudo mount -t apfs -o rdonly,nobrowse "/dev/$preboot" "$pre"
-  sudo mount -t apfs -o rdonly,nobrowse "/dev/$(awk -F'\t' '$2 != "Preboot" {print $1; exit}' <<< "$vols")" "$mnt"
+  [ -z "$preboot" ] || mount_volume rdonly,nobrowse "$preboot" "$pre"
+  mount_volume rdonly,nobrowse "$(awk -F'\t' '$2 != "Preboot" {print $1; exit}' <<< "$vols")" "$mnt"
 else
   hfs=$(awk '/Apple_HFS/ {print $1; exit}' <<< "$attached")
   sudo mount -t hfs -o rdonly,nobrowse "${hfs:-$dev}" "$mnt"
@@ -56,7 +57,7 @@ kc=$(sudo find "$pre" -path "*/boot/System/Library/KernelCollections/BootKernelE
 for f in KernelCollections/BootKernelExtensions.kc PrelinkedKernels/prelinkedkernel Caches/com.apple.kext.caches/Startup/kernelcache; do
   [ -n "$kc" ] || ! sudo test -f "$mnt/System/Library/$f" || kc=$mnt/System/Library/$f; done
 [ -n "$kc" ] || { echo "no kernel for macOS $version in BaseSystem.cdr" >&2; exit 1; }
-case $version in 10.16*) old= ;; 10.*) old=1 ;; *) old= ;; esac
+old=$(awk -v version="${version/#10.16*/11.0.1}" -v when=image -f "$here/../toggles/toggles.awk" "$here/../toggles/toggles.tsv" | sed -n 's/^OLD_GUEST=//p')
 if [ -n "$old" ]; then
   [ "${SECURE:-}" != 1 ] || { echo "SECURE=1 is for macOS 11 and later, this is $version" >&2; exit 1; }
   [ "${PREBUILT:-}" = 1 ] || make -s -C "$here/../guest" old > /dev/null

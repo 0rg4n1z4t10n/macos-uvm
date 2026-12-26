@@ -1,0 +1,9 @@
+{
+  "why": "security, and codesign -s with a certificate from a keychain",
+  "needs": ["code-signing"],
+  "jobs": ["com.apple.securityd"],
+  "try": [
+    ["cd /private/var/tmp; rm -f try.keychain*; security create-keychain -p x $PWD/try.keychain && security unlock-keychain -p x $PWD/try.keychain", "^$"],
+    ["security find-identity -p codesigning", "valid identities found"]
+  ]
+}

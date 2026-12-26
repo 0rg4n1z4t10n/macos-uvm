@@ -1,7 +1,7 @@
 /** @file
   uvm-vmm's firmware ports: disk requests and boot timeline.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #ifndef UVM_PORTS_H_
 #define UVM_PORTS_H_

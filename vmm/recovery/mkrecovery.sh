@@ -16,6 +16,7 @@
 # Needs sudo.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/mount.sh"
 src=$1 out=$2 facts=$3
 DISABLE=${DISABLE:-"WindowServer /System/Installation/ LCA\.app Recovery\.app loginwindow Setup.Assistant Installer.Progress Language.Chooser recoveryosd"}
 sys=/tmp/uvm-rsys pre=/tmp/uvm-rpre
@@ -27,7 +28,7 @@ trap cleanup EXIT
 rm -f "$out"
 if [ -n "${UNCOMPRESS:-}" ]; then
   big=${src%.cdr}-${SIZE_MB:-3072}m.cdr
-  [ -f "$big" ] || { "$here/repack.sh" "$src" "$big.new" "${SIZE_MB:-3072}" && mv "$big.new" "$big"; }
+  if [ ! -f "$big" ]; then "$here/repack.sh" "$src" "$big.new" "${SIZE_MB:-3072}"; mv "$big.new" "$big"; fi
   src=$big
 fi
 cp -c "$src" "$out" 2>/dev/null || cp "$src" "$out"
@@ -37,13 +38,13 @@ echo "$vols"
 sysvol=$(echo "$vols" | awk -F'\t' '$2 != "Preboot" && $2 != "Recovery" && $2 != "VM" && $2 != "Update" {print $1; exit}')
 prevol=$(echo "$vols" | awk -F'\t' '$2 == "Preboot" {print $1; exit}')
 sudo mkdir -p "$sys" "$pre"
-sudo mount -t apfs "/dev/$sysvol" "$sys"
+mount_volume rw "$sysvol" "$sys"
 for p in ${UNCOMPRESS:-}; do
   [ ! -e "$sys/$p" ] || sudo python3 "$here/unpack.py" "$sys/$p"
 done
 [[ "${UNCOMPRESS:-}" = *Library/dyld* && "${RESIGN-1}" = 1 ]] && sudo env ${CACHE_HASHES:+CACHE_HASHES="$CACHE_HASHES"} python3 "$here/resign.py" "$sys"/System/Library/dyld/dyld_shared_cache_x86_64{,.01}
 [ -n "${UNCOMPRESS:-}" ] && { lap "unpacked $UNCOMPRESS"; df -m "$sys" | tail -1; }
-[ -n "$prevol" ] && sudo mount -t apfs -o rdonly "/dev/$prevol" "$pre"
+[ -z "$prevol" ] || mount_volume rdonly "$prevol" "$pre"
 lap "recovery attached"
 [ "${INSPECT:-1}" = 1 ] && (
   set +e +o pipefail

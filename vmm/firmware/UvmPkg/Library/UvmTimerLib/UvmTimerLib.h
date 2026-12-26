@@ -1,5 +1,5 @@
 /** @file
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #ifndef UVM_TIMER_LIB_H_
 #define UVM_TIMER_LIB_H_

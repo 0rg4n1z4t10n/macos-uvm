@@ -6,7 +6,7 @@
   doesn't serve, stays untouched in flash unless there is nothing to boot
   without it.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #include <PiDxe.h>
 #include <Guid/EventGroup.h>

@@ -1,0 +1,291 @@
+# Everything here is Apache-2.0 (LICENSE), except the files listed below: those hold code of others. One path a line, never a folder.
+# SPDX-FileComment names where a file comes from. vmm/ci/check/licences.py checks this list. The format is that of https://reuse.software.
+version = 1
+
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 the macos-uvm authors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+  "vmm/hv/src/hyperkit.c",
+  "vmm/hv/src/include/xhyve/acpi.h",
+  "vmm/hv/src/include/xhyve/ahci.h",
+  "vmm/hv/src/include/xhyve/block_if.h",
+  "vmm/hv/src/include/xhyve/dbgport.h",
+  "vmm/hv/src/include/xhyve/fwctl.h",
+  "vmm/hv/src/include/xhyve/inout.h",
+  "vmm/hv/src/include/xhyve/ioapic.h",
+  "vmm/hv/src/include/xhyve/mem.h",
+  "vmm/hv/src/include/xhyve/mevent.h",
+  "vmm/hv/src/include/xhyve/mptbl.h",
+  "vmm/hv/src/include/xhyve/pci_emul.h",
+  "vmm/hv/src/include/xhyve/pci_irq.h",
+  "vmm/hv/src/include/xhyve/pci_lpc.h",
+  "vmm/hv/src/include/xhyve/rtc.h",
+  "vmm/hv/src/include/xhyve/smbiostbl.h",
+  "vmm/hv/src/include/xhyve/support/acpi_hpet.h",
+  "vmm/hv/src/include/xhyve/support/ata.h",
+  "vmm/hv/src/include/xhyve/support/atomic.h",
+  "vmm/hv/src/include/xhyve/support/bitset.h",
+  "vmm/hv/src/include/xhyve/support/cpuset.h",
+  "vmm/hv/src/include/xhyve/support/i8259.h",
+  "vmm/hv/src/include/xhyve/support/linker_set.h",
+  "vmm/hv/src/include/xhyve/support/pcireg.h",
+  "vmm/hv/src/include/xhyve/support/timerreg.h",
+  "vmm/hv/src/include/xhyve/support/tree.h",
+  "vmm/hv/src/include/xhyve/support/uuid.h",
+  "vmm/hv/src/include/xhyve/uart_emul.h",
+  "vmm/hv/src/include/xhyve/virtio.h",
+  "vmm/hv/src/include/xhyve/vmm/intel/vmcs.h",
+  "vmm/hv/src/include/xhyve/vmm/intel/vmx.h",
+  "vmm/hv/src/include/xhyve/vmm/intel/vmx_controls.h",
+  "vmm/hv/src/include/xhyve/vmm/intel/vmx_msr.h",
+  "vmm/hv/src/include/xhyve/vmm/io/vatpic.h",
+  "vmm/hv/src/include/xhyve/vmm/io/vatpit.h",
+  "vmm/hv/src/include/xhyve/vmm/io/vhpet.h",
+  "vmm/hv/src/include/xhyve/vmm/io/vioapic.h",
+  "vmm/hv/src/include/xhyve/vmm/io/vlapic.h",
+  "vmm/hv/src/include/xhyve/vmm/io/vlapic_priv.h",
+  "vmm/hv/src/include/xhyve/vmm/io/vpmtmr.h",
+  "vmm/hv/src/include/xhyve/vmm/io/vrtc.h",
+  "vmm/hv/src/include/xhyve/vmm/vmm.h",
+  "vmm/hv/src/include/xhyve/vmm/vmm_api.h",
+  "vmm/hv/src/include/xhyve/vmm/vmm_common.h",
+  "vmm/hv/src/include/xhyve/vmm/vmm_host.h",
+  "vmm/hv/src/include/xhyve/vmm/vmm_instruction_emul.h",
+  "vmm/hv/src/include/xhyve/vmm/vmm_ioport.h",
+  "vmm/hv/src/include/xhyve/vmm/vmm_ktr.h",
+  "vmm/hv/src/include/xhyve/vmm/vmm_lapic.h",
+  "vmm/hv/src/include/xhyve/vmm/vmm_mem.h",
+  "vmm/hv/src/include/xhyve/vmm/vmm_util.h",
+  "vmm/hv/src/include/xhyve/vmm/x86.h",
+  "vmm/hv/src/include/xhyve/xhyve.h",
+  "vmm/hv/src/include/xhyve/xmsr.h",
+  "vmm/hv/src/lib/acpitbl.c",
+  "vmm/hv/src/lib/atkbdc.c",
+  "vmm/hv/src/lib/block_if.c",
+  "vmm/hv/src/lib/consport.c",
+  "vmm/hv/src/lib/dbgport.c",
+  "vmm/hv/src/lib/firmware/bootrom.c",
+  "vmm/hv/src/lib/firmware/fbsd.c",
+  "vmm/hv/src/lib/firmware/kexec.c",
+  "vmm/hv/src/lib/firmware/multiboot.c",
+  "vmm/hv/src/lib/fwctl.c",
+  "vmm/hv/src/lib/inout.c",
+  "vmm/hv/src/lib/ioapic.c",
+  "vmm/hv/src/lib/mem.c",
+  "vmm/hv/src/lib/mevent.c",
+  "vmm/hv/src/lib/mptbl.c",
+  "vmm/hv/src/lib/pci_ahci.c",
+  "vmm/hv/src/lib/pci_emul.c",
+  "vmm/hv/src/lib/pci_hostbridge.c",
+  "vmm/hv/src/lib/pci_irq.c",
+  "vmm/hv/src/lib/pci_lpc.c",
+  "vmm/hv/src/lib/pci_uart.c",
+  "vmm/hv/src/lib/pci_virtio_block.c",
+  "vmm/hv/src/lib/pci_virtio_net_tap.c",
+  "vmm/hv/src/lib/pci_virtio_rnd.c",
+  "vmm/hv/src/lib/pci_virtio_sock.c",
+  "vmm/hv/src/lib/pm.c",
+  "vmm/hv/src/lib/post.c",
+  "vmm/hv/src/lib/rtc.c",
+  "vmm/hv/src/lib/smbiostbl.c",
+  "vmm/hv/src/lib/task_switch.c",
+  "vmm/hv/src/lib/uart_emul.c",
+  "vmm/hv/src/lib/virtio.c",
+  "vmm/hv/src/lib/vmm/intel/vmcs.c",
+  "vmm/hv/src/lib/vmm/intel/vmx.c",
+  "vmm/hv/src/lib/vmm/intel/vmx_msr.c",
+  "vmm/hv/src/lib/vmm/io/vatpic.c",
+  "vmm/hv/src/lib/vmm/io/vatpit.c",
+  "vmm/hv/src/lib/vmm/io/vhpet.c",
+  "vmm/hv/src/lib/vmm/io/vioapic.c",
+  "vmm/hv/src/lib/vmm/io/vlapic.c",
+  "vmm/hv/src/lib/vmm/io/vpmtmr.c",
+  "vmm/hv/src/lib/vmm/io/vrtc.c",
+  "vmm/hv/src/lib/vmm/vmm.c",
+  "vmm/hv/src/lib/vmm/vmm_api.c",
+  "vmm/hv/src/lib/vmm/vmm_callout.c",
+  "vmm/hv/src/lib/vmm/vmm_host.c",
+  "vmm/hv/src/lib/vmm/vmm_instruction_emul.c",
+  "vmm/hv/src/lib/vmm/vmm_ioport.c",
+  "vmm/hv/src/lib/vmm/vmm_lapic.c",
+  "vmm/hv/src/lib/vmm/vmm_mem.c",
+  "vmm/hv/src/lib/vmm/vmm_stat.c",
+  "vmm/hv/src/lib/vmm/vmm_util.c",
+  "vmm/hv/src/lib/vmm/x86.c",
+  "vmm/hv/src/lib/xmsr.c",
+]
+SPDX-FileCopyrightText = "see each file"
+SPDX-License-Identifier = "BSD-2-Clause"
+SPDX-FileComment = "Adapted from https://github.com/moby/hyperkit at 3cb0d547"
+
+[[annotations]]
+path = [
+  "vmm/hv/src/include/xhyve/support/apicreg.h",
+  "vmm/hv/src/include/xhyve/support/i8253reg.h",
+  "vmm/hv/src/include/xhyve/support/mptable.h",
+  "vmm/hv/src/include/xhyve/support/ns16550.h",
+  "vmm/hv/src/include/xhyve/support/psl.h",
+  "vmm/hv/src/include/xhyve/support/rtc.h",
+  "vmm/hv/src/include/xhyve/support/segments.h",
+  "vmm/hv/src/include/xhyve/support/specialreg.h",
+  "vmm/hv/src/include/xhyve/vmm/vmm_stat.h",
+]
+SPDX-FileCopyrightText = "see each file"
+SPDX-License-Identifier = "BSD-3-Clause"
+SPDX-FileComment = "Adapted from https://github.com/moby/hyperkit at 3cb0d547"
+
+[[annotations]]
+path = [
+  "vmm/hv/src/lib/pci_virtio_net_vmnet.c",
+]
+SPDX-FileCopyrightText = "see each file"
+SPDX-License-Identifier = "BSD-2-Clause AND ISC"
+SPDX-FileComment = "Adapted from https://github.com/moby/hyperkit at 3cb0d547"
+
+[[annotations]]
+path = [
+  "vmm/hv/src/include/xhyve/support/md5.h",
+  "vmm/hv/src/lib/md5c.c",
+]
+SPDX-FileCopyrightText = "see each file"
+SPDX-License-Identifier = "LicenseRef-RSA-MD"
+SPDX-FileComment = "Adapted from https://github.com/moby/hyperkit at 3cb0d547"
+
+[[annotations]]
+path = [
+  "vmm/hv/src/include/xhyve/firmware/bootrom.h",
+  "vmm/hv/src/include/xhyve/firmware/fbsd.h",
+  "vmm/hv/src/include/xhyve/firmware/kexec.h",
+  "vmm/hv/src/include/xhyve/firmware/multiboot.h",
+  "vmm/hv/src/include/xhyve/log.h",
+  "vmm/hv/src/include/xhyve/support/misc.h",
+  "vmm/hv/src/include/xhyve/vmm/vmm_callout.h",
+  "vmm/hv/src/lib/dtrace.d",
+  "vmm/hv/src/lib/log.c",
+  "vmm/hv/src/lib/mirage_block_c.h",
+]
+SPDX-FileCopyrightText = "the authors and contributors of HyperKit"
+SPDX-License-Identifier = "BSD-2-Clause"
+SPDX-FileComment = "Without a notice of its own there: from https://github.com/moby/hyperkit at 3cb0d547, under vmm/hv/LICENSE.hyperkit"
+
+[[annotations]]
+path = [
+  "vmm/hv/src/include/xhyve/support/mii.h",
+  "vmm/hv/src/lib/pci_e82545.c",
+  "vmm/hv/src/lib/pci_fbuf.c",
+  "vmm/hv/src/lib/pci_virtio_console.c",
+]
+SPDX-FileCopyrightText = "see each file"
+SPDX-License-Identifier = "BSD-2-Clause"
+SPDX-FileComment = "Adapted from https://github.com/freebsd/freebsd-src (usr.sbin/bhyve, sys/dev/e1000, sys/dev/mii)"
+
+[[annotations]]
+path = [
+  "vmm/hv/src/include/xhyve/support/e1000_defines.h",
+  "vmm/hv/src/include/xhyve/support/e1000_regs.h",
+]
+SPDX-FileCopyrightText = "see each file"
+SPDX-License-Identifier = "BSD-3-Clause"
+SPDX-FileComment = "Adapted from https://github.com/freebsd/freebsd-src (usr.sbin/bhyve, sys/dev/e1000, sys/dev/mii)"
+
+[[annotations]]
+path = [
+  "vmm/hv/linux/kvm.c",
+]
+SPDX-FileCopyrightText = "2026 the macos-uvm authors, 2011 NetApp, Inc., 2015 xhyve developers"
+SPDX-License-Identifier = "Apache-2.0 AND BSD-2-Clause"
+SPDX-FileComment = "rdmsr() and wrmsr() follow vmm/hv/src/lib/vmm/intel/vmx_msr.c, from https://github.com/moby/hyperkit at 3cb0d547"
+
+[[annotations]]
+path = [
+  "arm64-boot-test/pci/pci_virtio_sock.c",
+  "arm64-boot-test/pci/virtio.c",
+  "arm64-boot-test/pci/xhyve/virtio.h",
+]
+SPDX-FileCopyrightText = "see each file"
+SPDX-License-Identifier = "BSD-2-Clause"
+SPDX-FileComment = "Adapted from https://github.com/moby/hyperkit at 3cb0d547"
+
+[[annotations]]
+path = [
+  "arm64-boot-test/pci/LICENSE.hyperkit",
+  "vmm/hv/LICENSE.hyperkit",
+]
+SPDX-FileCopyrightText = "the authors and contributors of HyperKit"
+SPDX-License-Identifier = "BSD-2-Clause"
+SPDX-FileComment = "The licence text of https://github.com/moby/hyperkit at 3cb0d547"
+
+[[annotations]]
+path = [
+  "vmm/firmware/UvmPkg/ResetVector/ResetVector.nasmb",
+  "vmm/firmware/UvmPkg/Uvm.dsc",
+  "vmm/firmware/UvmPkg/Uvm.fdf",
+]
+SPDX-FileCopyrightText = "2006 - 2024 TianoCore and contributors, 2026 the macos-uvm authors"
+SPDX-License-Identifier = "BSD-2-Clause-Patent"
+SPDX-FileComment = "Adapted from https://github.com/tianocore/edk2 at 362814fc (UefiCpuPkg/ResetVector, OvmfPkg/Bhyve)"
+
+[[annotations]]
+path = [
+  "vmm/firmware/patches/0001-OvmfPkg-VirtioSerialDxe-free-the-device-paths-of-ser.patch",
+  "vmm/firmware/patches/0002-OvmfPkg-VirtioSerialDxe-enable-a-virtqueue-after-set.patch",
+  "vmm/firmware/patches/0003-OvmfPkg-VirtioSerialDxe-set-up-port-virtqueues-befor.patch",
+  "vmm/firmware/patches/0004-OvmfPkg-VirtioSerialDxe-support-devices-without-mult.patch",
+]
+SPDX-FileCopyrightText = "TianoCore and contributors, 2026 the macos-uvm authors"
+SPDX-License-Identifier = "BSD-2-Clause-Patent"
+SPDX-FileComment = "Changes to https://github.com/tianocore/edk2 at 362814fc"
+
+[[annotations]]
+path = "vmm/net/gvproxy/forwarders.patch"
+SPDX-FileCopyrightText = "the gvisor-tap-vsock authors, 2026 the macos-uvm authors"
+SPDX-License-Identifier = "Apache-2.0"
+SPDX-FileComment = "Changes to https://github.com/containers/gvisor-tap-vsock at v0.9.1"
+
+[[annotations]]
+path = [
+  "vmm/opencore/patches/0001-uvm-timeline-marks-at-OpenCore-s-stages-at-the-kerne.patch",
+  "vmm/opencore/patches/0002-uvm-restart-when-an-entry-fails-to-start.patch",
+]
+SPDX-FileCopyrightText = "acidanthera, 2026 the macos-uvm authors"
+SPDX-License-Identifier = "BSD-3-Clause"
+SPDX-FileComment = "Changes to https://github.com/acidanthera/OpenCorePkg"
+
+[[annotations]]
+path = [
+  "vmm/kernel/linux/old/10.13/xnu.patch",
+  "vmm/kernel/linux/old/10.15/xnu.patch",
+  "vmm/kernel/linux/old/10.9/xnu.patch",
+  "vmm/kernel/linux/old/11/xnu.patch",
+  "vmm/kernel/linux/old/12/xnu.patch",
+  "vmm/kernel/linux/old/13/xnu.patch",
+  "vmm/kernel/linux/proposals/0201-page-structs-late-and-in-the-background.patch",
+  "vmm/kernel/linux/proposals/0202-pmap-structs-without-zeroing.patch",
+  "vmm/kernel/linux/proposals/0203-commpage-address-after-its-first-write.patch",
+  "vmm/kernel/linux/tests/commpage-race.patch",
+  "vmm/kernel/linux/tests/contiguous-unchanged.patch",
+  "vmm/kernel/linux/tests/contiguous.patch",
+  "vmm/kernel/patches/0001-serial-write-whole-strings-in-a-VM.patch",
+  "vmm/kernel/patches/0002-file_vnode_ext-and-vnode_hasmultipath.patch",
+  "vmm/kernel/patches/0003-ml_static_mfree-unmap-runs-of-pages-at-once.patch",
+  "vmm/kernel/patches/0100-trace-the-removal-of-the-kext-bootstrap.patch",
+  "vmm/kernel/patches/0201-page-structs-late-and-in-the-background.patch",
+  "vmm/kernel/patches/0202-pmap-structs-without-zeroing.patch",
+  "vmm/kernel/patches/0203-commpage-address-after-its-first-write.patch",
+]
+SPDX-FileCopyrightText = "Apple Inc., 2026 the macos-uvm authors"
+SPDX-License-Identifier = "APSL-2.0"
+SPDX-FileComment = "Changes to https://github.com/apple-oss-distributions/xnu"
+
+[[annotations]]
+path = [
+  "vmm/firmware/test/qemu/exits.c",
+  "vmm/firmware/test/qemu/uvm-bhyve.c",
+]
+SPDX-FileCopyrightText = "2026 the macos-uvm authors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+SPDX-FileComment = "Our own, for tests only: becomes a part of https://github.com/qemu/qemu, whose licence it then has to share"

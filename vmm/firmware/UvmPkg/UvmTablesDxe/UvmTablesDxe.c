@@ -5,7 +5,7 @@
   part of the UEFI memory map, so they are copied to memory that is, and the
   addresses and checksums in the copies are updated.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #include <PiDxe.h>
 #include <Guid/Acpi.h>
