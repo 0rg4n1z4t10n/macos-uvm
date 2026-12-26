@@ -1,0 +1,18 @@
+name: Where Apple serves the VM's missing parts
+
+# Changing arm64-boot-test/rig/apple-parts.py runs it. It prints names and sizes, and keeps nothing.
+on:
+  push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
+    paths: [arm64-boot-test/rig/apple-parts.py]
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 arm64-boot-test/rig/apple-parts.py
