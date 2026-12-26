@@ -344,6 +344,8 @@ extern NSString *const NSWindowDidDeminiaturizeNotification, *const NSApplicatio
 + (instancetype)runningApplicationWithProcessIdentifier:(int)p;
 + (NSArray<NSRunningApplication *> *)runningApplicationsWithBundleIdentifier:(NSString *)i;
 @property (readonly) pid_t processIdentifier;
+@property (readonly, getter=isActive) BOOL active;
+- (BOOL)activateWithOptions:(NSUInteger)o;
 @property (readonly, getter=isFinishedLaunching) BOOL finishedLaunching;
 @property (readonly) NSApplicationActivationPolicy activationPolicy;
 @end

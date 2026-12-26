@@ -155,6 +155,14 @@ static void play_apart(void) {
     NSString *shown = [NSString stringWithContentsOfFile:@"shown.txt" encoding:NSUTF8StringEncoding error:nil];
     CHECK([shown containsString:@"app 80: windows"] && [shown containsString:@"with its picture"], "it has its picture");
     if (bad) printf("%s\n", shown.UTF8String);
+    NSPasteboard *board = NSPasteboard.generalPasteboard;
+    [board clearContents];
+    [board setString:@"from the Mac" forType:@"public.utf8-plain-text"];
+    [app activateWithOptions:0];
+    sleep(2);
+    tell(@"clip want t\nclip give t:SGVsbG8=\n");
+    sleep(1);
+    CHECK(![take() containsString:@"clip"] && [[board dataForType:@"public.utf8-plain-text"] length] == 12, "with the clipboard off, as in a remote session, nothing of it goes either way");
     tell([NSString stringWithFormat:@"of 90 0\nicon Helper -\nwindows 2 %.0f %.0f\n42 90 0 200 200 420 200 helper\n41 80 0 100 100 410 300 one\n", p.width, p.height]);
     sleep(1);
     on_main(^{ CHECK(titled(@"helper").visible && NSApp.activationPolicy != NSApplicationActivationPolicyRegular && !named(@"Helper"), "a window of a program without a Dock icon needs none here"); });
@@ -469,7 +477,13 @@ static void play(void) {
     on_main(^{ CHECK(titled(@"tabs").visible && !titled(@"second app"), "and isn't one of this program's"); });
     sleep(1);
     CHECK(named(@"Second App").finishedLaunching, "it no longer bounces");
-    said = take();
+    NSPasteboard *mac = NSPasteboard.generalPasteboard;
+    [mac clearContents];
+    [mac setString:@"from the Mac" forType:@"public.utf8-plain-text"];
+    take();
+    [named(@"Second App") activateWithOptions:0];
+    sleep(1);
+    printf("the second app's program is %s and says of the clipboard: %s\n", named(@"Second App").active ? "active" : "not active", [take() containsString:@"clip offer t"] ? "there is text" : "nothing");
     tell(@"of 70 1\nmenus {\"bar\":[],\"dock\":[],\"away\":[]}\n");
     on_main(^{ [titled(@"tabs") makeKeyAndOrderFront:nil]; [NSApp activateIgnoringOtherApps:YES]; });
     usleep(500000);
@@ -501,6 +515,7 @@ int main(int argc, char **argv) {
         signal(SIGALRM, SIG_DFL);
         alarm(150);
         if (apart) {
+            setenv("UVM_CLIPBOARD", "0", 1);
             NSString *path = [NSTemporaryDirectory() stringByAppendingFormat:@"uvm-%d-first", getpid()], *app = itself(@"First App").stringByDeletingLastPathComponent.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent;
             NSTask *t = [NSTask new];
             t.executableURL = [NSURL fileURLWithPath:@"/usr/bin/open"];

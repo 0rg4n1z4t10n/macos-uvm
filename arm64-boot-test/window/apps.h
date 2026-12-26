@@ -131,6 +131,7 @@ static bool shown_elsewhere(pid_t app) {
 /* What the program of another app asks of this one, else it's for the guest. */
 static void from_beside(Beside *b, NSString *line) {
     int w, h;
+    if ([line hasPrefix:@"clip "] && clip_never()) return;
     if (![line hasPrefix:@"mac "]) return say_to_guest([line stringByAppendingString:@"\n"]);
     if ([line isEqual:@"mac whole"]) return set_whole(true);
     if ([line isEqual:@"mac whole 0"]) return set_whole(false);
@@ -238,6 +239,7 @@ static NSString *list_again(void) {
 /* What a program of ours has to know to begin with. */
 static void give_app(Beside *b, pid_t app) {
     besides[@(b->app = app)] = b;
+    if (!clip_never()) tell_one(b, @"mac clip\n");
     if (app == WHOLE) tell_one(b, list_again());
     tell_one(b, [NSString stringWithFormat:@"mac app %d %d\n", app, b == first]);
     for (NSString *l in standing.allValues) tell_one(b, l);
@@ -291,6 +293,7 @@ static bool is_for_another(NSString *line, pid_t owner, bool shown) {
         tell_all(all);
         return false;
     }
+    if ([line hasPrefix:@"clip "] && clip_never()) return true;
     Beside *b = besides[@([line hasPrefix:@"clip "] ? front_app : owner)];
     bool icon = [line hasPrefix:@"icon "], ends = [line hasPrefix:@"icon - "];
     if (icon && owner && ends) [has_place removeObjectForKey:@(owner)];
@@ -356,6 +359,7 @@ static void from_first(NSString *line) {
     if ([line hasPrefix:@"mac yield "]) return yield_to([line substringFromIndex:10].intValue);
     if ([line isEqual:@"mac end"]) windows_end(), _exit(0);
     if ([line isEqual:@"mac front"]) return [NSApp activateIgnoringOtherApps:YES];
+    if ([line isEqual:@"mac clip"]) return clip_given = true, clip_watch();
     int app, before, number;
     if (sscanf(line.UTF8String, "mac shown %d", &number) == 1) return shown_from(number, [line substringFromIndex:[line rangeOfString:@"/"].location]);
     if (sscanf(line.UTF8String, "mac app %d %d", &app, &before) == 2) return become(app, before);
