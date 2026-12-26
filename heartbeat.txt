@@ -1,0 +1,14 @@
+07:11:57
+System-wide memory free percentage: 91%
+Pages free:                              407433.
+Pages wired down:                        306273.
+Pages stored in compressor:                  32.
+Pages occupied by compressor:                12.
+/dev/disk1s5s1   325Gi    10Gi    94Gi    10%    426k  990M    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+14566  85980  91.8   00:01 /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4G -s 0:0,hostbridge -s 3,vir
+  730   3188  15.2   07:49 /usr/libexec/sysmond
+  114   5000   7.3   08:39 /usr/libexec/diskarbitrationd
+    1  20744   4.9   08:50 /sbin/launchd
+  208   6816   4.0   08:36 /System/Library/Frameworks/Security.framework/Versions/A/XPCServices/authd.xpc/Contents/MacOS/authd
+ps: stdout: Broken pipe

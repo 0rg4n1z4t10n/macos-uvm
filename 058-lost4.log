@@ -1,0 +1,22 @@
+== 58
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 355 s:  "disk": {"vo
+ROW ay             7.18 7.28 7.17 | gues
+ROW ay             2.83 2.95 2.92 | gues
+ROW ay             3.88 3.97 3.87 | gues
+ROW ay             3.53 3.69 3.66 | gues
+ROW ay             3.10 3.19 3.11 | gues
+ROW ay             3.23 3.34 3.30 | gues
+ROW ay             3.72 3.82 3.79 | gues
+ROW ay             2.96 3.10 3.07 | gues
+ROW ay             3.41 3.50 3.46 | gues
+ROW ay             2.94 3.06 3.03 | gues
+ROW ay             2.81 2.90 2.87 | gues
+ROW ay             3.65 3.75 3.71 | gues
+ROW ay             4.10 4.30 4.26 | gues
+ROW ay             3.32 3.41 3.37 | gues
+ROW ay             3.44 3.53 3.50 | gues
+ROW ay             3.49 3.71 3.68 | gues
+ROW ay             3.02 3.15 3.12 | gues

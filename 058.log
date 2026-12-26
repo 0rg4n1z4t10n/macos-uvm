@@ -1,0 +1,25 @@
+== 58
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 224 s:  "disk": {"vo
+ROW ay             2.42 2.49 2.39 | gues
+ROW ay             2.20 2.26 2.24 | gues
+ROW ay             2.73 2.83 2.80 | gues
+ROW ay             3.65 3.89 3.87 | gues
+ROW ay             1.96 2.02 1.99 | gues
+ROW ay             4.68 4.86 4.72 | gues
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-58.sh: line 6: 12306 Killed: 9               pgrep -f uvm-vmm-core > /dev/null
+ROW ay             3.85 4.00 3.95 | gues
+ROW ay             3.78 3.96 3.93 | gues
+ROW ay             2.00 2.06 1.94 | gues
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-58.sh: line 6: 13442 Killed: 9               pgrep -f uvm-vmm-core > /dev/null
+ROW ay             2.28 2.37 2.34 | gues
+ROW ay             3.12 3.28 3.26 | gues
+ROW ay             2.25 2.34 2.31 | gues
+ROW ay             2.52 2.57 2.54 | gues
+ROW ay             2.43 2.50 2.48 | gues
+ROW ay             2.40 2.47 2.45 | gues
+ROW ay             2.52 2.58 2.55 | gues
+ROW ay             3.27 3.39 3.37 | gues
+ROW ay             2.77 2.86 2.83 | gues
