@@ -1,7 +1,7 @@
 From 2afccc7e3fd810e470f45971b7dbb737f8c03d32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 05:17:39 +0000
-Subject: [PATCH 1/3] hostfs and base-spec.sh take a macOS that was unpacked
+Subject: [PATCH 1/4] hostfs and base-spec.sh take a macOS that was unpacked
  without root: a list has its modes, owners and flags
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

@@ -1,0 +1,193 @@
+From 2fdcfbda7580dc15886bbcf6c6c063a7e94cbe13 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 05:35:44 +0000
+Subject: [PATCH 4/4] fixup! All files of a macOS out of Apple's whole update,
+ without root (UVMCore/WholeMacOS.swift)
+
+---
+ Sources/UVMCore/WholeMacOS.swift         | 62 ++++++++++++++++--------
+ Tests/UVMCoreTests/WholeMacOSTests.swift |  4 +-
+ 2 files changed, 45 insertions(+), 21 deletions(-)
+
+diff --git a/Sources/UVMCore/WholeMacOS.swift b/Sources/UVMCore/WholeMacOS.swift
+index c1f650dd..023f581b 100644
+--- a/Sources/UVMCore/WholeMacOS.swift
++++ b/Sources/UVMCore/WholeMacOS.swift
+@@ -38,17 +38,18 @@ public enum WholeMacOS {
+             || name.hasPrefix("dyld_shared_cache_x86_64.")
+     }
+ 
+-    /// Puts the files into `root`, which mustn't exist yet, and their modes, owners and flags into `facts`.
+-    public static func download(_ update: URL, to root: URL, facts: URL,
+-                                progress: ProgressHandler? = nil) async throws {
++    /// Puts the files into `root`, which mustn't exist yet, and their modes, owners and flags into `facts`. Gives one SHA-256 of
++    /// all of it, the one that compat/whole/whole-macos.py gives too: names, modes, owners, flags and contents.
++    @discardableResult
++    public static func download(_ update: URL, to root: URL, facts: URL, progress: ProgressHandler? = nil) async throws -> String {
+         if update.isFileURL { return try await download(from: LocalFile(update), to: root, facts: facts, progress: progress) }
+         let session = AppleRecovery.makeSession()
+         defer { session.finishTasksAndInvalidate() }
+-        try await download(from: try await WebFile.open(update, session: session), to: root, facts: facts, progress: progress)
++        return try await download(from: try await WebFile.open(update, session: session), to: root, facts: facts, progress: progress)
+     }
+ 
+     static func download(from source: any RandomAccessSource, to root: URL, facts list: URL,
+-                         progress: ProgressHandler? = nil) async throws {
++                         progress: ProgressHandler? = nil) async throws -> String {
+         guard mkdir(root.path, 0o755) == 0 else { throw UVMError("cannot create \(root.path): \(String(cString: strerror(errno)))") }
+         let zip = try await ZipIndex.read(source)
+         var parts: [(name: String, range: Range<UInt64>)] = []
+@@ -59,14 +60,13 @@ public enum WholeMacOS {
+         guard parts.contains(where: { $0.name != imageName }) else { throw UVMError("Apple's update holds no files of macOS for Intel") }
+         parts.sort { $0.name == imageName || $1.name != imageName && $0.range.count > $1.range.count }
+         let count = Counter(total: parts.reduce(0) { $0 + UInt64($1.range.count) }, report: progress)
+-        var facts: [String: Fact] = [:]
++        var facts: [String: Fact] = [:], libraries: [String: Fact] = [:]
+         try await withThrowingTaskGroup(of: [String: Fact].self) { group in
+             func start(_ part: (name: String, range: Range<UInt64>)) {
+                 group.addTask {
+                     let reader = AheadReader(source, part.range, count: count)
+                     if part.name == imageName {
+-                        try await takeCache(reader, to: root.appendingPathComponent(imageFolder))
+-                        return [:]
++                        return try await takeCache(reader, to: root.appendingPathComponent(imageFolder))
+                     }
+                     return try await unpack(try await PBZX(reader, name: part.name), to: root)
+                 }
+@@ -75,8 +75,7 @@ public enum WholeMacOS {
+             for _ in 0..<max(2, ProcessInfo.processInfo.activeProcessorCount) { if let part = next.next() { start(part) } }
+             while let took = try await group.next() {
+                 for (path, fact) in took {
+-                    guard facts[path] == nil || fact.kind == "D" else { throw UVMError("\(path) is in Apple's update twice") }
+-                    facts[path] = fact
++                    if fact.kind == "C" { libraries[path] = fact } else { try add(path, fact, to: &facts) }
+                 }
+                 if let part = next.next() { start(part) }
+             }
+@@ -85,6 +84,23 @@ public enum WholeMacOS {
+             "\(String(fact.mode & 0o7777, radix: 8))\t\(fact.uid)\t\(fact.gid)\t\(String(fact.flags, radix: 16))\t\(path)\n"
+         }
+         try Data(lines.joined().utf8).write(to: list, options: .atomic)
++        return digest(facts, libraries)
++    }
++
++    /// A folder may be in several payloads; which of them ends first mustn't matter.
++    private static func add(_ path: String, _ fact: Fact, to facts: inout [String: Fact]) throws {
++        guard let old = facts[path] else { return facts[path] = fact }
++        guard fact.kind == "D", old.kind == "D" else { throw UVMError("\(path) is in Apple's update twice") }
++        if (fact.mode, fact.uid, fact.gid, fact.flags) < (old.mode, old.uid, old.gid, old.flags) { facts[path] = fact }
++    }
++
++    static func digest(_ facts: [String: Fact], _ libraries: [String: Fact]) -> String {
++        var hash = SHA256()
++        for (path, f) in facts.sorted(by: { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }) {
++            hash.update(data: Data("\(String(f.mode & 0o7777, radix: 8))\t\(f.uid)\t\(f.gid)\t\(String(f.flags, radix: 16))\t\(f.kind)\t\(f.size)\t\(f.what)\t\(path)\n".utf8))
++        }
++        for (name, f) in libraries.sorted(by: { $0.key < $1.key }) { hash.update(data: Data("\(f.size)\t\(f.what)\t\(name)\n".utf8)) }
++        return hex(hash.finalize())
+     }
+ 
+     // MARK: Archive
+@@ -184,8 +200,7 @@ public enum WholeMacOS {
+                 if !entry.path.isEmpty { try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true) }
+             default: throw UVMError("\(entry.path) in Apple's update is of an unknown kind (\(entry.kind))")
+             }
+-            guard facts[entry.path] == nil || entry.kind == "D" else { throw UVMError("\(entry.path) is in Apple's update twice") }
+-            facts[entry.path] = entry.fact
++            try add(entry.path, entry.fact, to: &facts)
+         }
+         return facts
+     }
+@@ -195,7 +210,7 @@ public enum WholeMacOS {
+     /// The parts of the library cache for Intel out of the image's contents. The image is a "RIDIFF10" patch to nothing with
+     /// three pbzx parts, and the last holds the contents of its files one after another. The cache's parts lie whole in it:
+     /// each says how long it is, and the first one names the others by UUID.
+-    static func takeCache(_ reader: AheadReader, to folder: URL) async throws {
++    static func takeCache(_ reader: AheadReader, to folder: URL) async throws -> [String: Fact] {
+         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+         guard let head = try await reader.take(62).map([UInt8].init), head[0..<8].elementsEqual("RIDIFF10".utf8) else {
+             throw UVMError("the image with macOS's libraries has an unknown form")
+@@ -212,7 +227,7 @@ public enum WholeMacOS {
+     }
+ 
+     struct CacheParts {
+-        struct Part { var size: UInt64; var table: (at: Int, count: Int); var symbols: String; var named: Bool; var file: URL }
++        struct Part { var size: UInt64; var table: (at: Int, count: Int); var symbols: String; var named: Bool; var file: URL; var sum = "" }
+ 
+         let folder: URL
+         let architecture: String
+@@ -220,7 +235,7 @@ public enum WholeMacOS {
+         private var wanted: [String: String] = [:]
+         private var held = Data()
+         private var left: UInt64 = 0
+-        private var out: FileHandle?
++        private var out: FileHandle?, writing = "", hash = SHA256()
+         private static let magic = Data("dyld_v1".utf8), headSize = 0x200
+ 
+         init(folder: URL, architecture: String) {
+@@ -248,13 +263,17 @@ public enum WholeMacOS {
+             while true {
+                 if left > 0 {
+                     let end = at + Int(min(left, UInt64(bytes.count - at)))
+-                    try out?.write(contentsOf: bytes[at..<end])
++                    if let out {
++                        try out.write(contentsOf: bytes[at..<end])
++                        hash.update(data: bytes[at..<end])
++                    }
+                     left -= UInt64(end - at)
+                     at = end
+                     if left > 0 { return false }
+                     if out != nil {
+                         try out?.close()
+                         out = nil
++                        parts[writing]?.sum = hex(hash.finalize())
+                         if try isComplete() { return true }
+                     }
+                 }
+@@ -276,6 +295,8 @@ public enum WholeMacOS {
+                     let file = folder.appendingPathComponent(part.uuid + ".part")
+                     guard FileManager.default.createFile(atPath: file.path, contents: nil) else { throw UVMError("cannot create \(file.path)") }
+                     out = try FileHandle(forWritingTo: file)
++                    writing = part.uuid
++                    hash = SHA256()
+                     parts[part.uuid] = Part(size: part.part.0, table: (part.part.1, part.part.2), symbols: part.part.3, named: part.part.4, file: file)
+                 }
+             }
+@@ -304,14 +325,17 @@ public enum WholeMacOS {
+             return !wanted.isEmpty && wanted.keys.allSatisfy { parts[$0] != nil }
+         }
+ 
+-        func name() throws {
++        func name() throws -> [String: Fact] {
++            var named: [String: Fact] = [:]
+             for (uuid, part) in parts {
+-                if let name = wanted[uuid] {
+-                    try FileManager.default.moveItem(at: part.file, to: folder.appendingPathComponent("dyld_shared_cache_\(architecture)\(name)"))
++                if let name = wanted[uuid].map({ "dyld_shared_cache_\(architecture)\($0)" }) {
++                    try FileManager.default.moveItem(at: part.file, to: folder.appendingPathComponent(name))
++                    named[name] = Fact(kind: "C", mode: 0, uid: 0, gid: 0, flags: 0, size: part.size, what: part.sum)
+                 } else {
+                     try FileManager.default.removeItem(at: part.file)
+                 }
+             }
++            return named
+         }
+     }
+ 
+diff --git a/Tests/UVMCoreTests/WholeMacOSTests.swift b/Tests/UVMCoreTests/WholeMacOSTests.swift
+index b21fd54d..217a8e3f 100644
+--- a/Tests/UVMCoreTests/WholeMacOSTests.swift
++++ b/Tests/UVMCoreTests/WholeMacOSTests.swift
+@@ -134,7 +134,7 @@ final class WholeMacOSTests: XCTestCase {
+         }
+         guard case let .update(url) = try RecoveryCatalog.find(try .init(String(wish[0]))).source else { return XCTFail("no update") }
+         let root = URL(fileURLWithPath: String(wish[1])), started = Date()
+-        try await WholeMacOS.download(url, to: root, facts: root.appendingPathExtension("facts"))
+-        print("macOS \(wish[0]) unpacked in \(Int(Date().timeIntervalSince(started))) s")
++        let digest = try await WholeMacOS.download(url, to: root, facts: root.appendingPathExtension("facts"))
++        print("macOS \(wish[0]) unpacked in \(Int(Date().timeIntervalSince(started))) s\nsha256 \(digest)")
+     }
+ }
+-- 
+2.43.0
+

@@ -4,7 +4,8 @@
 Reads only the parts of the update that hold them, straight from Apple's server, and unpacks as it reads. The library cache goes where the running system has it:
 System/Library/dyld in 11 and 12, System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld from 13 on. Caches for other processors are left out.
 --small leaves out what vmm/hostbase/base-spec.sh's "small" doesn't take. Needs no root: every file belongs to the caller and can be read, and nothing of it runs here with
-another user's rights. DIR.facts has the real modes, owners and flags, in the form that hostfs takes ("facts"). DIR.json says what is there.
+another user's rights. DIR.facts has the real modes, owners and flags, in the form that hostfs takes ("facts"). DIR.json says what is there,
+and the last line printed is one SHA-256 of all of it: names, modes, owners, flags, contents.
 The files are Apple's: they stay on the machine that fetched them."""
 import argparse, collections, concurrent.futures, hashlib, importlib.util, json, multiprocessing, os, re, struct, sys, time, zipfile
 
@@ -117,6 +118,16 @@ def unpack(job):
     return name, took, remote.got
 
 
+def digest(files, libraries):
+    """One hash of everything, the same for every run: WholeMacOS.swift makes it too."""
+    h = hashlib.sha256()
+    for path, (kind, mode, uid, gid, flags, size, fact) in sorted(files.items(), key=lambda x: os.fsencode(x[0])):
+        h.update(os.fsencode("%o\t%d\t%d\t%x\t%s\t%d\t%s\t%s\n" % (mode & 0o7777, uid, gid, flags, kind, size, "" if kind == "D" else fact, path)))
+    for name, (size, fact) in sorted(libraries.items()):
+        h.update(("%d\t%s\t%s\n" % (size, fact, name)).encode())
+    return h.hexdigest()
+
+
 def address(source):
     if source.startswith("https://") or os.path.exists(source):
         return source
@@ -161,19 +172,27 @@ def main():
             name, took, read = done.result()
             got += read
             for path, *facts in took:
-                if path in files and "D" not in (facts[0], files[path][0]):
-                    raise ValueError("%s twice" % path)
+                if path in files:
+                    if {facts[0], files[path][0]} != {"D"}:
+                        raise ValueError("%s twice" % path)
+                    facts = min(facts, files[path])
                 files[path] = facts
     for path in sorted((p for p, f in files.items() if f[0] == "D"), key=lambda p: -p.count("/")):
         dated(safe(root, path), bytes.fromhex(files[path][6]))
     with open(root + ".facts", "w", encoding="utf-8", errors="surrogateescape") as f:
         for path, (_, mode, uid, gid, flags, _, _) in sorted(files.items()):
             f.write("%o\t%d\t%d\t%x\t%s\n" % (mode & 0o7777, uid, gid, flags, path))
+    libraries = {}
+    if images:
+        for name in os.listdir(folder):
+            with open(os.path.join(folder, name), "rb") as f:
+                libraries[name] = os.stat(f.fileno()).st_size, hashlib.file_digest(f, "sha256").hexdigest()
     kinds = collections.Counter(f[0] for f in files.values())
     print("%d files, %d folders, %d links, %.2f GB, from %.2f GB of an update of %.2f GB, in %.0f s" % (
         kinds["F"], kinds["D"], kinds["L"], sum(f[5] for f in files.values()) / 1e9, got / 1e9, remote.size / 1e9, time.time() - start), flush=True)
     with open(root + ".json", "w") as f:
-        json.dump({"update": url, "small": a.small, "files": files}, f)
+        json.dump({"update": url, "small": a.small, "files": files, "libraries": libraries}, f)
+    print("sha256 %s" % digest(files, libraries), flush=True)
 
 
 if __name__ == "__main__":

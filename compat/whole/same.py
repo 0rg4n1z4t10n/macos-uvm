@@ -15,12 +15,15 @@ def content(path):
 
 
 with open(one + ".json") as f:
-    files = json.load(f)["files"]
+    said = json.load(f)
+files = said["files"]
+LIBRARIES = "System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/"
 wanted = {p: v[6] for p, v in files.items() if v[0] != "D"}
+wanted.update((LIBRARIES + n, v[1]) for n, v in said["libraries"].items())
 there = [os.path.relpath(os.path.join(d, n), two) for d, ds, ns in os.walk(two) for n in ns + [x for x in ds if os.path.islink(os.path.join(d, x))]]
 with concurrent.futures.ProcessPoolExecutor() as pool:
     found = dict(zip(there, pool.map(content, [os.path.join(two, p) for p in there], chunksize=256)))
-bad = ["missing: " + p for p in wanted if p not in found] + ["too many: " + p for p in found if p not in wanted and not p.startswith("System/Volumes/Preboot/Cryptexes/")]
+bad = ["missing: " + p for p in wanted if p not in found] + ["too many: " + p for p in found if p not in wanted]
 bad += ["other contents: " + p for p in wanted if found.get(p, wanted[p]) != wanted[p]]
 facts = []
 for name in (one, two):
