@@ -1,6 +1,6 @@
 # Open questions
 
-What nobody has explained, checked or measured, as of 26 December 2026, 21:30 UTC.
+What nobody has explained, checked or measured, as of 26 December 2026, 21:10 UTC.
 
 ## Unexplained
 
