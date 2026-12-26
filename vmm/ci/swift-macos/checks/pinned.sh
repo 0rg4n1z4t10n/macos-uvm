@@ -9,7 +9,7 @@ mkdir -p lib/linux && find "$lib" "$lib/linux" -mindepth 1 -maxdepth 1 ! -name l
   case $full in "$lib/linux/"*) ln -sfn "$full" "lib/linux/$name" ;; *) ln -sfn "$full" "lib/$name" ;; esac
 done
 shims=$from/foundation/Sources/_FoundationCShims
-flags=(-resource-dir "$PWD/lib" -swift-version 5 -O -wmo -I . -I "$shims/include" -enable-experimental-feature VariadicGenerics -enable-experimental-feature AccessLevelOnImport -disable-bridging-pch)
+flags=(-resource-dir "$PWD/lib" -swift-version 5 -O -wmo -Xcc -D_GNU_SOURCE -I . -I "$shims/include" -enable-experimental-feature VariadicGenerics -enable-experimental-feature AccessLevelOnImport -disable-bridging-pch)
 for n in 0.1 0.2 0.3 0.4; do for name in Preview Predicate PredicateRegex; do flags+=(-enable-experimental-feature "AvailabilityMacro=Foundation$name $n:macOS 15"); done; done
 module() { # NAME FOLDER
   find "$2" -name '*.swift' -print0 | xargs -0 swiftc "${flags[@]}" -package-name foundation -parse-as-library -module-name "$1" -emit-module -emit-module-path "$1.swiftmodule" -c -o "$1.o" > "$1.txt" 2>&1 ||
