@@ -1,0 +1,38 @@
+From 1ac4a4de27fab3c47c893fb6fd323268c9b33447 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 05:48:32 +0000
+Subject: [PATCH 6/6] The hashes of 11 builds
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ Sources/UVMCore/WholeMacOS.swift | 14 +++++++++++++-
+ 1 file changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/Sources/UVMCore/WholeMacOS.swift b/Sources/UVMCore/WholeMacOS.swift
+index dee23459..29b2be3b 100644
+--- a/Sources/UVMCore/WholeMacOS.swift
++++ b/Sources/UVMCore/WholeMacOS.swift
+@@ -19,7 +19,19 @@ public enum WholeMacOS {
+     static let architecture = "x86_64h"
+ 
+     /// What `download` gives for the first and the last build of each release, from compat/whole/whole-macos.py on Linux.
+-    static let sums: [String: String] = [:]
++    static let sums = [
++        "20B29": "73d78a710fc1d1d1d754fdfe89713cc53607bc87f0afa435ed7cea1e353d2c2b",  // 11.0.1
++        "20G1443": "48403c4dc502cfb4819fb1d54137769dc8f8e9eb0ec82a2aecebdfc76e4153bc",  // 11.7.11
++        "21A559": "d3459b0b49fc0218dbaa80aefa64e4744d816ff49730b6bf27845d8d9e9a1e66",  // 12.0.1
++        "21H1320": "e4fa55f9bd4770e287a7c32a275134580f6ce2546b64bbd1338be8ddbd69fb70",  // 12.7.6
++        "22A380": "60b2b2cf2db5b772fc865f6129c8a495271f2fac968292dd701ae1690780ab89",  // 13.0
++        "22H730": "b65fdeea8f44307542230211ee8250172af783e25de117130639c994667e4dc9",  // 13.7.8
++        "23A344": "c655b8ca5ad32e31ba28c40eb2644564a1f0598ff182af21921f67992f41469f",  // 14.0
++        "23J643": "658a52566cfa003ae1de9dfb2c379f6a565c9ad00a92509731495c3ec31151e8",  // 14.8.10
++        "24A335": "83335ce699fabaa3692f43a79a63a3ca037aed2e04d795cc7591536a9b89326d",  // 15.0
++        "24H350": "b13e89f43d52e930d4f0279185c748509e5cda3c13dcb83d06a97ff3760d89bb",  // 15.8.5
++        "25A354": "5bd8cf9fd1d588d515ddd693365d38f66483ca879d587cccad2eca22e14b195d",  // 26.0
++    ]
+ 
+     /// Whether these are the files that uvm knows for this build; nil for one that it has no hash of.
+     public static func isKnown(_ digest: String, build: String) -> Bool? { sums[build].map { $0 == digest } }
+-- 
+2.43.0
+

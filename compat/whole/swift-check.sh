@@ -2,8 +2,7 @@
 # swift-check.sh VERSION WORK: on Linux, all of a macOS unpacked by whole-macos.py and by uvm itself (WholeMacOS.swift in patch/): both have to give the same.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd) v=$1; mkdir -p "$2"; w=$(cd "$2" && pwd)
-"$here/../ci/uvm-tree.sh" "$w"
-(cd "$w/uvm-src" && git apply "$here"/../toggles/patch/*.patch "$here"/patch/*.patch)
+"$here/../ci/uvm-tree.sh" "$w" all
 python3 "$here/whole-macos.py" "$v" "$w/one"
 chmod -R u+w "$w/one"; rm -r "$w/one"
 docker run --rm -v "$w:$w" -w "$w/uvm-src" -e UVM_TEST_WHOLE_MACOS="$v=$w/two" swift:6.0-noble bash -c \

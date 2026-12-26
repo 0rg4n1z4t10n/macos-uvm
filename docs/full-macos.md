@@ -1,7 +1,7 @@
 # All of macOS as a base, for any version
 
-A proposal, 2026-12-25. Today a base is Apple's recovery system of a version (`from: recovery:15.0`), or all files of the macOS that the Mac itself runs (`from: host`, see
-`docs/host-base.md` on `claude/host-base-i8co8m`). This is about the case between them: **all of macOS, in a version that the Mac doesn't run.**
+Written 2026-12-25 as a proposal, brought up to date 2026-12-26: **it is written and checked on Linux, and has not started on a Mac yet.** Until now a base was Apple's recovery system of a version (`from: recovery:15.0`), or all files
+of the macOS that the Mac itself runs (`from: host`, see `docs/host-base.md` on `claude/host-base-i8co8m`). This is the case between them: **all of macOS, in a version that the Mac doesn't run.**
 
 Marks: **[L]** read from Apple's files on GitHub's Linux machines today (`compat/ci/full-facts.py`, `compat/ci/cryptex-facts.py`, `compat/ci/cache-walk.py`, [run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51804485973)),
 **[M]** measured on a Mac, **[E]** expected.
@@ -14,7 +14,7 @@ Marks: **[L]** read from Apple's files on GitHub's Linux machines today (`compat
   macOS 15's files it took 1.9 to 2.4 s to the first command, against 1.8 to 2.0 s with recovery on the same Macs **[M]** (host-base.md).
 - **10.10 to 10.15, 10.8 and 10.7: the last build of each**, from Apple's installers, 4.5 to 7.7 GB. **10.9: only with an installer that the user has.**
 - **Smaller form:** the command line tools with all libraries, 4.9 to 6.1 GB to download and 5 to 9 GB on disk.
-- **Suggested order:** 1. one version, 15.8.5, as a trial on a Mac; 2. 11 to 26; 3. 10.x only if somebody needs it.
+- **Where it stands:** `from: macos:15.8.5` is in `compat/whole/patch`, on top of uvm 0.0.10. Linux machines unpack 11 to 26, make the boot disk and compare each file on it. What is left is the start on a Mac. 10.x only if somebody needs it.
 
 ## What it is good for
 
@@ -50,7 +50,7 @@ one `from: host` has as `small`. Its download is nearly as large as the whole, s
 - **Each start:** a list of what process 1 reads ahead has to be made once per version (`vmm/ci/warmlist.sh`, one start), or a start takes longer **[M]**.
 - **10.x:** the last installers have 4.72 GB (10.13.6), 5.54 (10.14.6), 7.74 (10.15.7), 5.01 (10.12.6), 6.20 (10.11.6), 5.72 (10.10.5), 4.45 (10.8.5) and 4.72 GB (10.7.5) **[L]**.
 
-## How it would work
+## How it works
 
 1. **Find the parts.** `AssetData/payloadv2/payload.NNN` are 36 to 51 archives of macOS's files (Apple's own format, packed in pieces with xz). `uvm` reads zips on Apple's server in ranges
    already. Archives that hold only the library caches for Apple silicon, Rosetta and Macs before 2013 are skipped.
@@ -58,15 +58,20 @@ one `from: host` has as `small`. Its download is nearly as large as the whole, s
    Its last part holds the contents of the image's files, one after another, and the cache's files lie whole in it: their own headers say where each ends. In 15.8.5 they are 7 files of 4.98 GB,
    as on a Mac with 15; in 13.0 5 files of 3.46 GB, in 14.8.10 6 of 4.24 GB, in 26.7.5 7 of 5.79 GB (`compat/ci/cache-walk.py` **[L]**). So `uvm` needs no private function of Apple's for them. The other 50 to 220 MB of the image are WebKit and the like **[E]**;
    their names stand in the patch's first part, whose form isn't worked out. Apple's `RawImagePatch` (private, in `libParallelCompression` from 13 on) makes the whole image from it **[E]**.
-3. **Check it.** Every update has a list of all files with their hashes (`*.mtree`, 51 to 65 MB) and Apple's signature on it for Intel Macs (`*.mtree.x86legacyap.im4m`) **[L]**. So each file can be
-   checked against Apple's signature, not only against a hash of ours. Until that is written, `uvm` would carry a SHA-256 for each part that it reads, as for the recovery systems.
-4. **Make the disk.** `hostfs copy` and `base-spec.sh` make a base out of all of a macOS's files on an HFS+ volume today, for `from: host`. They would get the unpacked folder in place of `/`. The seal of
+3. **Check it.** `uvm` makes one SHA-256 of everything (names, modes, owners, flags, contents) and compares it with the one that Linux machines made for that build. The first and the last build of each release have one; for
+   another build `uvm` says that it has none, and that the files came from Apple's server over https.
+   Every update also has a list with Apple's signature for Intel Macs (`*.mtree`). We expected hashes of the files in it. **It has none that can be read:** the list names each file and folder, with inodes and times, and a second
+   file, `digest.db`, is in a form of Apple's that nobody has described. <!-- digest -->
+4. **Make the disk.** `hostfs copy` and `base-spec.sh` make a base out of all of a macOS's files on an HFS+ volume today, for `from: host`. They get the unpacked folder in place of `/`, and a list with each file's real mode, owner and flags, since nothing is unpacked as root. The seal of
    Apple's system volume doesn't matter there, which is why macOS 11 and later can be put together from files at all.
 5. **The kernel** is the one of recovery, byte for byte (compared on 24H241 **[M]**), so all that we know about starting each version holds.
 6. **10.x** has no such update. There, `compat/ci/installdisk.sh` unpacks Apple's installer packages into a disk without a VM. That worked for 10.7 and 10.8 up to launchd, through firmware; a
    command never ran on such a disk **[M]**.
 
-In a manifest this would be `from: macos:15.0`, with `from: macos:15.0/small` for the command line tools, beside `recovery:` and `host`.
+In a manifest this is `from: macos:15.0`, with `from: macos:15.0/small` for the command line tools, beside `recovery:` and `host`. A build (`macos:24A335`) and the newest of a release (`macos:15`) work too.
+
+**What happens on the Mac.** The first build that names a version fetches and unpacks it once, into uvm's cache, without root. The VM then reads the files from that folder while it runs: the disk is a map of a few hundred MB, as with `from: host`.
+An image holds the version, the build and two hashes, and none of Apple's files. Another Mac that pulls it does the same and refuses to go on if its files or its kernel differ.
 
 ## What isn't known
 
@@ -75,10 +80,18 @@ In a manifest this would be `from: macos:15.0`, with `from: macos:15.0/small` fo
 - **The user's data folders.** The update holds templates for `/private/var` and the like (`System/Library/Templates/Data`, 0.8 to 1.0 GB). A running Mac has them filled in; here `base-spec.sh` has to.
 - **Room on GitHub's Macs** for a base of this size beside the archives. The trial shows it.
 
-## Suggested trial
+## The trial on a Mac
 
-One Mac job with 15.8.5: read the parts, unpack, make the base, start it five times beside recovery's 15.8.5, run `zsh`, `git --version`, `codesign -v` and a small SwiftUI program. The reader and
-the unpacker are mostly there, in `compat/ci/full-facts.py`. If it starts, step 2 is the same work for each version plus the table of hashes, which Linux machines make in three minutes per version.
+`compat/whole/mac-trial.sh`, one job with uvm's PKG: 15.8.5 with all its files beside recovery's 15.8.5, five starts each in turns; then `zsh`, `osascript`, `sqlite3`, `ruby`, `codesign` and a web request in it; then 13.0's command line
+tools. It hasn't run yet.
+
+## What Linux checks
+
+`compat/whole/base-check.sh VERSION WORK` unpacks a version, makes the boot disk with the scripts that uvm uses, lets Apple's `fsck_hfs` look at it, mounts it and compares every file, link, mode and owner with what came from Apple.
+`compat/whole/swift-check.sh` has uvm's own unpacker do the same version and compares both. `.github/workflows/compat-whole.yml` runs them for the versions in `compat/whole/request.json`.
+
+- **Names left out:** 18 to 52 files a version, whose names have letters outside ASCII. `hostfs` doesn't write those, for `from: host` either.
+- **WebKit's helpers and the like**, the 50 to 220 MB of the image beside the library cache, are missing from 13 on.
 
 ## Only the library cache
 
@@ -104,4 +117,5 @@ macOS 27 packs the image in pieces of LZRAVEN ("pbzm") in place of xz ("pbzx"). 
 |---|---|---|
 | [liblzraven](https://github.com/anat0m1a/liblzraven) by anat0m1a, commit 700b88c | 0BSD | LZRAVEN's format, tables and order of reads: read, then written anew as `lzraven.c` |
 | [The Apple Wiki, OTA updates](https://theapplewiki.com/wiki/OTA_Updates/Mac) | a wiki, read only | The addresses of Apple's updates for each version; the files come from Apple |
-| [ipsw](https://github.com/blacktop/ipsw) by blacktop, its issue on macOS 27's updates | MIT, read only | That "pbzm" is LZRAVEN |
+| [ipsw](https://github.com/blacktop/ipsw) by blacktop | MIT, read only | Its issue on macOS 27's updates: that "pbzm" is LZRAVEN. That Apple's `RawImagePatch` makes the image out of "RIDIFF10" |
+| [XNU](https://github.com/apple-oss-distributions/xnu), Apple's public source, 8020.121.3 and 8792.41.9 | APSL 2.0, read only | The numbers of the flags behind `UVM_VMM_FRESH_PANIC` ([version-toggles.md](version-toggles.md)) |
