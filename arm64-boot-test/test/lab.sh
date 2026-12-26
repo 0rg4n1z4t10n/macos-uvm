@@ -17,6 +17,8 @@ begin() { rm -f "$t/hold"; mkfifo "$t/hold"; lab open "$1" < "$t/hold" > "$out/$
 hidden() { on "perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep $1'"; sleep 0.5; }
 
 echo "a secret" | pbcopy
+for r in '(deny syscall-unix (require-all (syscall-number 202) (require-not (process-path "/usr/bin/x"))))' '(deny iokit-get-properties (iokit-registry-entry-class-regex #"^IOP"))' '(deny iokit-get-properties (iokit-registry-entry-class "IOPlatformExpertDevice"))'; do
+  sandbox-exec -p "(version 1)(allow default)$r" /usr/bin/true 2>&1 | head -2; echo "rule ${PIPESTATUS[0]}: $r"; done
 echo "== without windows"; lab limits > "$out/limits.txt" 2>&1 || bad=1; cat "$out/limits.txt"
 echo "== with windows"; LAB_WINDOWS=1 lab limits > "$out/limits-windows.txt" 2>&1 || bad=1; cat "$out/limits-windows.txt"
 pbcopy < /dev/null
@@ -60,7 +62,7 @@ hidden 900; check "a hidden program runs" runs 900
 on 'dd if=/dev/zero of=big bs=1m count=400' > /dev/null 2>&1; sleep 7
 check "a full folder ends everything" gone 900; check "and says why" grep -q 'over: its folder is full' "$out/open.txt"
 rm -f "$t/lab/big"
-hidden 902; on eat > /dev/null 2>&1; check "so does too much memory" gone 902; check "and says why" grep -q 'over: its programs used more memory' "$out/open.txt"
+hidden 902; on eat > /dev/null 2>&1; sleep 1.5; check "so does too much memory" gone 902; check "and says why" grep -q 'over: its programs used more memory' "$out/open.txt"
 hidden 901; check "a hidden program runs again" runs 901
 kill -9 $parent; sleep 2; exec 7>&-
 check "it ends when this side is killed" gone 901

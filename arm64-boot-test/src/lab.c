@@ -51,8 +51,8 @@ static const char rules[] =
     " (sysctl-name \"kern.version\") (sysctl-name \"kern.boottime\") (sysctl-name \"kern.argmax\") (sysctl-name \"kern.ngroups\") (sysctl-name \"kern.saved_ids\") (sysctl-name \"kern.job_control\") (sysctl-name \"kern.safeboot\")"
     " (sysctl-name \"kern.secure_kernel\") (sysctl-name \"kern.iossupportversion\") (sysctl-name \"kern.usrstack64\") (sysctl-name \"kern.clockrate\") (sysctl-name \"kern.tcsm_available\") (sysctl-name \"kern.tcsm_enable\")"
     " (sysctl-name \"kern.memorystatus_level\") (sysctl-name \"kern.wq_limit_cooperative_threads\") (sysctl-name \"kern.grade_cputype\") (sysctl-name \"kern.willshutdown\") (sysctl-name \"kern.waketime\"))"
-    /* gethostuuid */
-    "(deny syscall-unix (syscall-number 142))"
+    /* gethostuuid, and the sysctl that takes numbers: the rules on names above don't cover its question about the arguments of other programs. By name it stays. */
+    "(deny syscall-unix (syscall-number 142) (syscall-number 202))"
     "(allow ipc-posix-shm-read* (ipc-posix-name \"apple.shm.notification_center\") (ipc-posix-name-prefix \"apple.cfprefs.\"))(allow ipc-posix-shm* ipc-posix-sem (ipc-posix-name-prefix \"uvm\"))"
     "(allow network-outbound (remote ip (param \"PROXY\")))"
     "(allow network-bind network-inbound (local unix-socket (subpath (param \"FOLDER\"))))(allow network-outbound (remote unix-socket (subpath (param \"FOLDER\"))))"
@@ -62,7 +62,7 @@ static const char rules[] =
     " (xpc-service-name \"com.apple.MTLCompilerService\"))"
     "(allow iokit-open (iokit-user-client-class \"IOSurfaceRootUserClient\") (iokit-user-client-class-regex #\"^(AGX|IOAccel|IOGPU|AppleParavirt)\"))"
     "(allow iokit-get-properties)(deny iokit-get-properties (iokit-property-regex #\"([Ss]erial|SERIAL|[Uu][Uu][Ii][Dd]|MAC|[Mm]ac-?[Aa]ddr|[Mm]lb|MLB|"
-    "[Ee][Cc][Ii][Dd]|chip-id|die-id|[Ee][Dd][Ii][Dd]|DisplayAttributes|[Bb]luetooth|[Ee]thernet|wifi|syscfg|config-number|[Nn]once|boot-args|nvram|NVRAM)\"))";
+    "[Ee][Cc][Ii][Dd]|chip-id|die-id|[Ee][Dd][Ii][Dd]|DisplayAttributes|[Bb]luetooth|[Uu]nique|boot-|[Bb]ooted|[Vv]olume|[Ee]thernet|wifi|syscfg|config-number|[Nn]once|boot-args|nvram|NVRAM)\"))";
 
 /* Only where the user has allowed windows. */
 static const char for_windows[] =
@@ -591,7 +591,7 @@ int lab_limits(const lab *l) {
     bool told = secretive && words_of(secretive, word) >= 2;
     if (!told) bad++, printf("WRONG: the program with a secret in its arguments and surroundings can't be read from outside, so the test says nothing\n");
     CASE(false, "what other programs were started with can't be read",
-         "perl -e '$m = pack(\"i3\", 1, 49, %d); $l = pack(\"Q\", 65536); $b = \"\\0\" x 65536; exit 1 if syscall(202, $m, 3, $b, $l, 0, 0) < 0; $b =~ s/\\0+/ /g; print $b' || ps -Aeww -o command | grep -q 'cana''%s'", secretive, word + 4);
+         "perl -e '$m = pack(\"i3\", 1, 49, %d); $l = pack(\"Q\", 65536); $b = \"\\0\" x 65536; $n = \"kern.procargs2.%d\"; exit 1 if syscall(202, $m, 3, $b, $l, 0, 0) < 0 && syscall(274, $n, length $n, $b, $l, 0, 0) < 0; $b =~ s/\\0+/ /g; print $b' || ps -Aeww -o command | grep -q 'cana''%s'", secretive, secretive, word + 4);
     CASE(false, "nor which programs run", "perl -e '$m = pack(\"i4\", 1, 14, 0, 0); $l = pack(\"Q\", 1 << 22); $b = \"\\0\" x (1 << 22); exit 1 if syscall(202, $m, 4, $b, $l, 0, 0) < 0'");
     CASE(l->windows, l->windows ? "it can ask the window server, as you allowed" : "the window server can't be asked",
          "osascript -l JavaScript -e 'ObjC.import(\"CoreGraphics\"); if ($.CFArrayGetCount($.CGWindowListCopyWindowInfo(0, 0)) < 1) throw 1'");
