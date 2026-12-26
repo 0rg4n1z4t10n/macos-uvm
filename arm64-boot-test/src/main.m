@@ -762,7 +762,7 @@ static int open_app(const char *name) {
     vm.executableURL = [NSURL fileURLWithPath:folder_for(@(title))];
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=7" : @"uvm.layers=1",
+    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=8" : @"uvm.layers=1",
                                     @"WINDOWS": @BIN "uvm-window", @"UVM_HELPERS": [beside(@"uvm-start") stringByDeletingLastPathComponent], @"PICTURE": in_cache(@"screen.png")}];
     env[@"UVM_GFX"] = @CARD;
     vm.environment = env;
@@ -907,7 +907,7 @@ static int remote_session(NSString *key, bool night) {
         vm.arguments = @[base_image(), @(dir)];
         NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
         [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"SECONDS": [NSString stringWithFormat:@"%ld", (long)(end - time(NULL)) + 1], @"DISKS": disks, @"UVM_GFX": @(remote_starts[start].card),
-                                        @"MORE_BOOT_ARGS": [full ? host_disk ? @"uvm.layers=8" : @"uvm.layers=7" : @"uvm.layers=1" stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
+                                        @"MORE_BOOT_ARGS": [full ? host_disk ? @"uvm.layers=9" : @"uvm.layers=8" : @"uvm.layers=1" stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-window"}];
         [env removeObjectForKey:@"NET"];
         [env removeObjectForKey:@"UVM_WHOLE"];
         env[@"UVM_CLIPBOARD"] = @"0";

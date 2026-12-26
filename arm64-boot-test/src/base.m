@@ -314,7 +314,7 @@ static int make_layer_image(NSString *name, NSString *about, NSString *spec, NSS
  * Safari also reads in which order to offer ways to share, a file that Apple keeps in neither place. Ours is empty.
  * Programs that count as running outside recovery end without the private symbols, which are in neither place too: those come from this Mac. */
 static int fit_prepare(NSString *helpers) {
-    static const char *version = "4";
+    static const char *version = "5";
     NSString *recipe = in_cache(@"fit-recipe.txt"), *fonts = @"/System/Library/Fonts";
     if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:@(version)]) return 0;
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
@@ -340,6 +340,9 @@ static int fit_prepare(NSString *helpers) {
         if (order == 15 && [files fileExistsAtPath:ours] && ![files fileExistsAtPath:[base stringByAppendingFormat:@"%@/%@", at, glyphs]]) [spec appendFormat:@"tree\t%@\t/%@\tall\n", ours, glyphs];
         bad = bad || make_layer_image(kind.lowercaseString, [NSString stringWithFormat:@"{\"order\": %d, \"mount\": \"%@\"}\n", order++, at], spec, helpers);
     }
+    /* Recovery has only some of the public symbols: Calculator's button for its menu stays empty. All of them come from this Mac. */
+    NSString *glyphs = @"/System/Library/CoreServices/CoreGlyphs.bundle", *from = [files fileExistsAtPath:glyphs] ? glyphs : [base stringByAppendingString:glyphs];
+    bad = bad || make_layer_image(@"glyphs", [NSString stringWithFormat:@"{\"order\": %d, \"mount\": \"%@\"}\n", order++, glyphs], [NSString stringWithFormat:@"tree\t%@\t/\tall\n", from], helpers);
     for (NSString *kind in bad ? @[] : @[@"Fonts", @"Frameworks", @"PrivateFrameworks"]) {
         NSString *disk = mounted([kind.lowercaseString stringByAppendingString:@".img"], @"uvm-fit");
         bad = bad || !disk || hidden([base stringByAppendingFormat:@"/System/Library/%@", kind].fileSystemRepresentation, disk.fileSystemRepresentation);

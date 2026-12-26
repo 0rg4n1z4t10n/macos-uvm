@@ -201,7 +201,7 @@ MotionMark 1.3.2 10129.36 at 60 frames a second ± 5.35 %.
 | M3 | An open menu of the guest, then a click on another app, Exposé or another Space | It closes in the guest too, and never lies over other apps' windows | 0.0.22: stays on top of everything | Written |
 | M4 | Move a window up as far as it goes, in both views, with and without a notch | Up to the Mac's menu bar with no gap. In the whole screen up to its top edge, with the menus in the Mac's menu bar | 0.0.22: an empty strip | Written for both. The guest's own bar (`MenuBarAgent`) runs once launchd starts it with its Mach services, and makes its window, which stays off the screen: cause open |
 | A13 | Quit the last app of a VM that runs on | After 2 s the VM's own name, icon and small menu. With several apps, those of the one in front | 0.0.22: Calculator's stay | Written |
-| M2 | Calculator's button at the top right | Its symbol | 0.0.22: empty | 0.0.23: still empty, though the private symbols come from this Mac |
+| M2 | Calculator's button at the top right | Its symbol | 0.0.22: empty | 0.0.23: still empty. Session: recovery's own bundle of the public symbols lacks `calculator.fill`. Written: all of them come from this Mac |
 
 ## From the test of 0.0.23
 
