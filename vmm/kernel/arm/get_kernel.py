@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""get_kernel.py URL OUT: the kernel of a Mac in a VM out of a restore image on Apple's server, unpacked. Reads only the parts it needs."""
+"""get_kernel.py URL OUT [TREE]: the kernel of a Mac in a VM out of a restore image on Apple's server, unpacked, and its device tree. Reads only the parts it needs."""
 import struct
 import sys
 import urllib.request
@@ -39,17 +39,41 @@ def members(url):
         p += 46 + n + x + c
 
 
-def main():
-    url, out = sys.argv[1:]
-    all_kernels = [m for m in members(url) if "kernelcache" in m[0]]
-    name, way, packed, off = [m for m in all_kernels if "vma2" in m[0] or "vma" in m[0]][0]
+def fetch(url, m):
+    name, way, packed, off = m
     head = get(url, off, 30)
     data = get(url, off + 30 + sum(struct.unpack_from("<2H", head, 26)), packed)
-    data = zlib.decompress(data, -15) if way == 8 else data
-    at = data.index(b"bvx")
-    k = liblzfse.decompress(data[at:data.rindex(b"bvx$") + 4])
-    open(out, "wb").write(k)
-    print(len(all_kernels), "kernels in the image, took", name, len(data), "bytes, unpacked", len(k))
+    return zlib.decompress(data, -15) if way == 8 else data
+
+
+def der(b, p):
+    n, p = b[p + 1], p + 2
+    if n & 0x80:
+        n, p = int.from_bytes(b[p:p + (n & 0x7F)], "big"), p + (n & 0x7F)
+    return b[p:p + n], p + n
+
+
+def unpack(b):
+    b, p = der(b, 0)[0], 0
+    for _ in range(4):
+        v, p = der(b, p)
+    return liblzfse.decompress(v) if v[:3] == b"bvx" else v
+
+
+def parts(url):
+    """The kernel, the device tree and how many kernels the image has; None if it has none for a VM."""
+    every = list(members(url))
+    kernels = [m for m in every if "kernelcache" in m[0]]
+    ours = [m for m in kernels if "vma2" in m[0] and "release" in m[0]]
+    tree = [m for m in every if "DeviceTree.vma2" in m[0]]
+    return (unpack(fetch(url, ours[0])), unpack(fetch(url, tree[0])), len(kernels)) if ours and tree else None
+
+
+def main():
+    kernel, tree, count = parts(sys.argv[1])
+    for path, data in zip(sys.argv[2:], (kernel, tree)):
+        open(path, "wb").write(data)
+    print(count, "kernels in the image; took the one for a VM, unpacked", len(kernel), "bytes")
 
 
 if __name__ == "__main__":

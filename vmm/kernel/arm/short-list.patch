@@ -1,0 +1,588 @@
+From 09d2d3c6683e4cfcfba9bbd56e43d4a319348db2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 22:34:36 +0000
+Subject: [PATCH] A shorter list of the kernel's drivers, once per kernel and
+ shared by all VMs
+
+DRIVER_LIST=short turns it on; Apple's list stays the default until starts with it were measured on a Mac.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ arm64-boot-test/build.sh            |   4 +-
+ arm64-boot-test/src/image.m         |  36 ++++-
+ arm64-boot-test/src/list-code.sh    |   5 +
+ arm64-boot-test/src/shorten.c       | 141 +++++++++++++++++
+ arm64-boot-test/src/shorten.h       |  14 ++
+ arm64-boot-test/src/start.m         |   4 +-
+ arm64-boot-test/test/test_shorten.c | 237 ++++++++++++++++++++++++++++
+ 7 files changed, 435 insertions(+), 6 deletions(-)
+ create mode 100755 arm64-boot-test/src/list-code.sh
+ create mode 100644 arm64-boot-test/src/shorten.c
+ create mode 100644 arm64-boot-test/src/shorten.h
+ create mode 100644 arm64-boot-test/test/test_shorten.c
+
+diff --git a/arm64-boot-test/build.sh b/arm64-boot-test/build.sh
+index d740228a..f2c6bf99 100755
+--- a/arm64-boot-test/build.sh
++++ b/arm64-boot-test/build.sh
+@@ -11,8 +11,8 @@ name="macOS Boot Test" file=macos-boot-test
+ out=build; rm -rf $out; mkdir -p $out
+ mac=1; [ "$(uname -s)" = Darwin ] || { mac=; . linux/setup.sh; }
+ arch=arm64; [ "${1:-}" = tool ] && [ -n "$mac" ] && arch=$(uname -m)
+-flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DVERSION="\"$VERSION\"" ${PREVIEW:+-DPREVIEW})
+-src=(src/main.m src/stamp.c src/base.m src/image.m src/fetch.m src/loader.c src/dt.c src/own.c)
++flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -I../vmm/hv/src/include "-DLIST_CODE=\"$(src/list-code.sh)\"" -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DVERSION="\"$VERSION\"" ${PREVIEW:+-DPREVIEW})
++src=(src/main.m src/stamp.c src/base.m src/image.m src/fetch.m src/loader.c src/dt.c src/own.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
+ # An Intel Mac can only unpack and place the kernel, for the check under emulation.
+ [ "$arch" = arm64 ] && src+=(src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
+ [ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m)
+diff --git a/arm64-boot-test/src/image.m b/arm64-boot-test/src/image.m
+index e3ed6cfb..902e4f7f 100644
+--- a/arm64-boot-test/src/image.m
++++ b/arm64-boot-test/src/image.m
+@@ -1,6 +1,7 @@
+ #import "base.h"
+ #import "image.h"
+ #include "own.h"
++#include "shorten.h"
+ #include <copyfile.h>
+ #include <errno.h>
+ #include <fcntl.h>
+@@ -48,16 +49,34 @@ int prepare(NSString *program) {
+     return bad;
+ }
+ 
++static NSString *list_file(blob kernel) {
++    char name[64];
++    return kernel.data && list_name(kernel, name) ? in_cache(@(name)) : nil;
++}
++
+ static int kernel_make(void);
+ int prepare_kernel(void) {
+     NSMutableArray *files = [@[own_file()] mutableCopy];
+     for (NSString *n in @[@"kernel.raw", @"devicetree.raw", @"trustcache.raw", @"ramdisk.raw", @"kernel-placed.raw", @"kernel-places.raw"]) [files addObject:in_cache(n)];
++    NSString *list = list_file(map_file(@"kernel.raw"));
++    if (list) [files addObject:list];
+     if (as_before(@"kernel", files, @"")) return 0;
+     int bad = kernel_make();
+     if (!bad) remember(@"kernel", files, @"");
+     return bad;
+ }
+ 
++/* A start without the shorter list is only slower, so this never fails. */
++static void make_list(blob kernel, const uint8_t *placed) {
++    NSFileManager *fm = NSFileManager.defaultManager;
++    for (NSString *n in [fm contentsOfDirectoryAtPath:in_cache(@"") error:nil])
++        if ([n hasPrefix:@"kernel-list-"]) [fm removeItemAtPath:in_cache(n) error:nil];
++    NSString *list = list_file(kernel);
++    list_size size;
++    if (!list || list_make(kernel, placed, list.fileSystemRepresentation, &size)) printf("note this kernel's list of drivers stays as it is\n");
++    else printf("list of drivers %zu bytes, Apple's %zu\n", size.bytes, size.was);
++}
++
+ static int kernel_make(void) {
+     machine m = plain_machine(1);
+     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"), .trustcache = map_file(@"trustcache.raw"),
+@@ -74,6 +93,7 @@ static int kernel_make(void) {
+     NSData *k = [NSData dataWithBytesNoCopy:ram + (l.kc_pa - m.ram_base) length:l.kc_size freeWhenDone:NO];
+     BOOL ok = [k writeToFile:in_cache(@"kernel-placed.raw") atomically:YES] &&
+               [[NSData dataWithBytes:places length:(NSUInteger)(8 + l.nsites) * 4] writeToFile:in_cache(@"kernel-places.raw") atomically:YES];
++    if (ok) make_list(in.kernel, ram + (l.kc_pa - m.ram_base));
+     munmap(ram, m.ram_size);
+     return !ok;
+ }
+@@ -87,13 +107,18 @@ void also_trust(NSString *disk) {
+     [more_trust addObject:list];
+ }
+ 
+-typedef struct { bool own, sleep, base, base_disk, graphics, sip, key_storage; uint16_t storage_ms; } words_given;
++/* Off until starts with it were measured on a Mac. */
++#define SHORT_LIST false
++
++typedef struct { bool short_list, own, sleep, base, base_disk, graphics, sip, key_storage; uint16_t storage_ms; } words_given;
+ 
+ static NSString *take_words(NSString *args, NSMutableString *tree, words_given *g) {
+     NSMutableArray *rest = [NSMutableArray array];
+     for (NSString *w in [args componentsSeparatedByString:@" "]) {
+         if ([w isEqual:@"-restore"] && [args containsString:@"+no-restore"]) continue;
+-        if ([w isEqual:@"+own"]) g->own = true;
++        if ([w isEqual:@"+short-list"]) g->short_list = true;
++        else if ([w isEqual:@"+apple-list"]) g->short_list = false;
++        else if ([w isEqual:@"+own"]) g->own = true;
+         else if ([w isEqual:@"+sleep"]) g->sleep = true;
+         else if ([w isEqual:@"+sip"]) g->sip = true;
+         else if ([w isEqual:@"+base"]) g->base = true;
+@@ -138,7 +163,7 @@ double load_ms[3];
+ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machine_id, bool map_disk, bool map_kernel, uint8_t **ram, boot_layout *l) {
+     load_ms[0] = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e6;
+     NSMutableString *tree = [NSMutableString string];
+-    words_given g = {0};
++    words_given g = {.short_list = SHORT_LIST};
+     const char *args = take_words(@(all_args), tree, &g).UTF8String;
+     NSString *disk = g.own ? @"own-ramdisk.raw" : @"ramdisk.raw";
+     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"),
+@@ -176,6 +201,11 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
+     }
+     load_ms[2] = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e6;
+     if (map_kernel && map_over(*ram + (l->kc_pa - m->ram_base), l->kc_size, in_cache(@"kernel-placed.raw"), 0)) return -1;
++    if (map_kernel && g.short_list) {
++        NSString *list = list_file(in.kernel);
++        const char *wrong = list ? list_map(in.kernel, list.fileSystemRepresentation, *ram + (l->kc_pa - m->ram_base)) : "this kernel has no list of drivers";
++        printf("list_of_drivers %s\n", wrong ?: "short");
++    }
+     uint32_t *wait = (uint32_t *)(*ram + (l->sleep_va - l->virt_base));
+     if (!l->sleep_va) printf("note the wait after each nonce slot wasn't found in this kernel\n");
+     else if (!g.sleep) *wait &= ~(0xffffu << 5);
+diff --git a/arm64-boot-test/src/list-code.sh b/arm64-boot-test/src/list-code.sh
+new file mode 100755
+index 00000000..024b5fde
+--- /dev/null
++++ b/arm64-boot-test/src/list-code.sh
+@@ -0,0 +1,5 @@
++#!/bin/bash
++# What shorten.c calls LIST_CODE: a checksum of all that decides what stays in the kernel's list of drivers.
++set -euo pipefail
++cd "$(dirname "$0")"
++cat shorten.c shorten.h ../../vmm/hv/src/lib/firmware/kctrim.c ../../vmm/hv/src/include/xhyve/firmware/kctrim.h | cksum | tr ' ' -
+diff --git a/arm64-boot-test/src/shorten.c b/arm64-boot-test/src/shorten.c
+new file mode 100644
+index 00000000..d3f45ebe
+--- /dev/null
++++ b/arm64-boot-test/src/shorten.c
+@@ -0,0 +1,141 @@
++#include "shorten.h"
++#ifdef __APPLE__
++#include <CommonCrypto/CommonDigest.h>
++#define SHA256_CTX CC_SHA256_CTX
++#define SHA256_Init CC_SHA256_Init
++#define SHA256_Update(c, p, n) CC_SHA256_Update(c, p, (CC_LONG)(n))
++#define SHA256_Final CC_SHA256_Final
++#else
++#define OPENSSL_SUPPRESS_DEPRECATED
++#include <openssl/sha.h>
++#endif
++#include <fcntl.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/mman.h>
++#include <sys/stat.h>
++#include <unistd.h>
++#include <xhyve/firmware/kctrim.h>
++
++#ifndef LIST_CODE
++#error "LIST_CODE has to be a checksum of this file and of kctrim.c (build.sh)"
++#endif
++#define PAGE 0x4000ull
++#define ALIGN(v, a) (((v) + (a)-1) & ~((uint64_t)(a)-1))
++
++/* What a description may wait for, and drivers whose descriptions all go. The first match counts. */
++static const struct { const char *begins; bool driver; } without[] = {
++    {"IOUSB", false}, {"AppleUSB", false}, {"AppleEmbeddedUSB", false}, {"com_apple_driver_AppleUSB", false},
++    {"IOBluetooth", false}, {"AppleBluetooth", false}, {"com.apple.driver.AppleBluetooth", true},
++    {"com.apple.driver.AppleTopCase", true}, {"com.apple.driver.AppleUSBTopCaseDriver", true},
++};
++
++typedef struct { uint64_t off, len, seg_len; } place;
++typedef struct { char code[64]; uint8_t kernel[32]; uint64_t off, len, was, now; } tail;
++
++static uint32_t rd32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4); return v; }
++static uint64_t rd64(const uint8_t *p) { uint64_t v; memcpy(&v, p, 8); return v; }
++
++static bool find_list(blob k, place *at, uint64_t *header) {
++    if (k.len < 32 || rd32(k.data) != 0xfeedfacf || rd32(k.data + 20) > k.len - 32) return false;
++    uint64_t lo = ~0ull, end = 32 + (uint64_t)rd32(k.data + 20);
++    bool found = false;
++    *header = end;
++    for (uint64_t off = 32, i = 0, n = rd32(k.data + 16); i < n; i++, off += rd32(k.data + off + 4)) {
++        if (off + 8 > end || rd32(k.data + off + 4) < 8 || rd32(k.data + off + 4) > end - off) return false;
++        const uint8_t *c = k.data + off;
++        if (rd32(c) != 0x19 || rd32(c + 4) < 72) continue;
++        if (rd64(c + 32) && rd64(c + 24) < lo) lo = rd64(c + 24);
++        if (strncmp((const char *)c + 8, "__PRELINK_INFO", 16) || rd32(c + 4) < 152 || rd32(c + 64) < 1) continue;
++        if (strncmp((const char *)c + 72, "__info", 16)) return false;
++        *at = (place){rd64(c + 72 + 32), rd64(c + 72 + 40), ALIGN(rd64(c + 32), PAGE)};
++        found = at->off == rd64(c + 24) && at->len <= rd64(c + 48) && at->len <= rd64(c + 32) && !(at->off % PAGE);
++    }
++    if (found) at->off -= lo;
++    return found;
++}
++
++static void hash_header(blob k, uint64_t header, uint8_t out[32]) {
++    SHA256_CTX c;
++    SHA256_Init(&c);
++    SHA256_Update(&c, k.data, header);
++    SHA256_Final(out, &c);
++}
++
++bool list_name(blob k, char name[64]) {
++    place at;
++    uint64_t header;
++    uint8_t h[32];
++    SHA256_CTX c;
++    if (!find_list(k, &at, &header)) return false;
++    hash_header(k, header, h);
++    SHA256_Init(&c);
++    SHA256_Update(&c, h, sizeof h);
++    SHA256_Update(&c, LIST_CODE, sizeof LIST_CODE);
++    SHA256_Final(h, &c);
++    char hex[33];
++    for (int i = 0; i < 16; i++) snprintf(hex + 2 * i, 3, "%02x", h[i]);
++    snprintf(name, 64, "kernel-list-%s.raw", hex);
++    return true;
++}
++
++static bool begins(const char *s, size_t len, const char *with) { return s && strlen(with) <= len && !memcmp(s, with, strlen(with)); }
++
++static int may_go(void *ctx, enum kc_trim_what what, const char *bundle, size_t bundle_len, const char *name, size_t name_len) {
++    if (what == KC_TRIM_KEY) return 1;
++    if (what != KC_TRIM_PERSONALITY) return 0;
++    for (size_t i = 0; i < sizeof without / sizeof *without; i++)
++        if (without[i].driver ? begins(bundle, bundle_len, without[i].begins) : begins(name, name_len, without[i].begins)) return 1;
++    return 0;
++}
++
++static bool write_all(int fd, const void *p, size_t n) {
++    for (ssize_t w; n; p = (const char *)p + w, n -= (size_t)w)
++        if ((w = write(fd, p, n)) <= 0) return false;
++    return true;
++}
++
++int list_make(blob k, const uint8_t *placed, const char *path, list_size *size) {
++    place at;
++    uint64_t header;
++    if (!find_list(k, &at, &header)) return -1;
++    uint8_t *copy = calloc(1, at.seg_len + PAGE);
++    if (!copy) return -1;
++    memcpy(copy, placed + at.off, at.seg_len);
++    tail t = {.off = at.off, .len = at.seg_len, .was = strnlen((char *)copy, at.len)};
++    t.now = kc_trim_prelink_info((char *)copy, at.len, may_go, NULL);
++    snprintf(t.code, sizeof t.code, "%s", LIST_CODE);
++    hash_header(k, header, t.kernel);
++    memcpy(copy + at.seg_len, &t, sizeof t);
++    char temporary[4096];
++    snprintf(temporary, sizeof temporary, "%s.%d", path, getpid());
++    int fd = t.now < t.was ? open(temporary, O_WRONLY | O_CREAT | O_TRUNC, 0444) : -1;
++    bool ok = fd >= 0 && write_all(fd, copy, at.seg_len + PAGE);
++    if (fd >= 0 && close(fd)) ok = false;
++    if (ok) ok = !rename(temporary, path);
++    if (!ok) unlink(temporary);
++    free(copy);
++    *size = (list_size){t.now, t.was};
++    return ok ? 0 : -1;
++}
++
++const char *list_map(blob k, const char *path, uint8_t *placed) {
++    place at;
++    uint64_t header;
++    uint8_t h[32];
++    tail t;
++    struct stat st;
++    if (!find_list(k, &at, &header)) return "this kernel has no list of drivers";
++    int fd = open(path, O_RDONLY);
++    if (fd < 0) return "the shorter list isn't there";
++    const char *wrong = NULL;
++    hash_header(k, header, h);
++    if (fstat(fd, &st) || st.st_size != (off_t)(at.seg_len + PAGE) || pread(fd, &t, sizeof t, (off_t)at.seg_len) != sizeof t || strncmp(t.code, LIST_CODE, sizeof t.code) || memcmp(t.kernel, h, 32) ||
++        t.off != at.off || t.len != at.seg_len)
++        wrong = "the shorter list is another kernel's or damaged";
++    else if (mmap(placed + at.off, at.seg_len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_FIXED, fd, 0) == MAP_FAILED)
++        wrong = "the shorter list can't be mapped";
++    close(fd);
++    return wrong;
++}
+diff --git a/arm64-boot-test/src/shorten.h b/arm64-boot-test/src/shorten.h
+new file mode 100644
+index 00000000..f8941341
+--- /dev/null
++++ b/arm64-boot-test/src/shorten.h
+@@ -0,0 +1,14 @@
++#pragma once
++#include "loader.h"
++
++/* The kernel reads the descriptions of all its drivers at every start. This keeps a shorter list in a file of its own, which a start maps over Apple's in the placed kernel.
++ * docs/apple-silicon/driver-list.md says what stays out and why. */
++
++typedef struct { size_t bytes, was; } list_size;
++
++/* The file's name: a hash of the kernel's header and of the code and the rules that shorten. False if this kernel has no such list. */
++bool list_name(blob kernel, char name[64]);
++/* Writes the file from a kernel in its place. 0 on success. */
++int list_make(blob kernel, const uint8_t *placed, const char *path, list_size *size);
++/* Maps the file, private to this process, over the list of a kernel in its place. NULL on success, else what is wrong; the list is then still Apple's. */
++const char *list_map(blob kernel, const char *path, uint8_t *placed);
+diff --git a/arm64-boot-test/src/start.m b/arm64-boot-test/src/start.m
+index c0a1aa27..2d8aaabb 100644
+--- a/arm64-boot-test/src/start.m
++++ b/arm64-boot-test/src/start.m
+@@ -36,6 +36,7 @@ static int usage(void) {
+             "Changes for speed, each can be taken back; UVM_VMM_SECURE=1 takes back all of them:\n"
+             "          KEYS=process (shared: one set of pointer-authentication keys for all programs), SIP=on (off), ROOT=memory (disk: the kernel's\n"
+             "          check of the root disk is skipped), NONCE_WAIT=on (off),\n"
++            "          DRIVER_LIST=apple (short: the kernel reads a list without USB, Bluetooth and Apple's built-in keyboards),\n"
+             "          STORAGE_WAIT=on (off: the key store opens after 2.5 s without a storage that this machine doesn't have. Apps in a sandbox and macOS's list of apps wait for it)\n"
+             "Signals: TERM asks the guest to shut down, QUIT powers it off. Status: 0 powered off, 2 bad settings, 10 restarted, 11 the kernel\n"
+             "panicked, 12 the VMM failed, 13 it couldn't start, 14 powered off by force\n");
+@@ -210,6 +211,7 @@ int start_vm(int argc, char **argv) {
+     bool memory_root = !strcmp(setting("ROOT", secure ? "memory" : "disk"), "memory"), own_keys = !strcmp(setting("KEYS", secure ? "process" : "shared"), "process");
+     bool sip = !strcmp(setting("SIP", secure ? "on" : "off"), "on"), nonce_wait = !strcmp(setting("NONCE_WAIT", secure ? "on" : "off"), "on");
+     bool storage_wait = !strcmp(setting("STORAGE_WAIT", secure ? "on" : "off"), "on");
++    const char *list = setting("DRIVER_LIST", secure ? "apple" : NULL);
+     bool with_net = getenv("NET") && *getenv("NET");
+     const char *windows = setting("WINDOWS", NULL);
+     uint64_t mb = memory_mb(setting("MEM", "4G"));
+@@ -234,7 +236,7 @@ int start_vm(int argc, char **argv) {
+     dup2(notes, 1);
+     if (with_net && device_network(vsock, id)) return fprintf(stderr, "uvm-start: the network can't start\n"), VM_NOT_RUN;
+ 
+-    NSString *args = [NSString stringWithFormat:@"%s%s%s%s%s %s %s %s %s %s", KERNEL_NEEDS, windows ? " +gfx uvm.launchd=1" : "", sip ? " +sip" : "", nonce_wait ? " +sleep" : "", storage_wait ? "" : " +no-storage", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
++    NSString *args = [NSString stringWithFormat:@"%s%s%s%s%s%s %s %s %s %s %s", KERNEL_NEEDS, !list ? "" : !strcmp(list, "short") ? " +short-list" : " +apple-list", windows ? " +gfx uvm.launchd=1" : "", sip ? " +sip" : "", nonce_wait ? " +sleep" : "", storage_wait ? "" : " +no-storage", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
+                       with_net ? "" : "uvm.net=0", device_count() > !memory_root ? "" : "uvm.disks=0", setting("MORE_BOOT_ARGS", "")];
+     int limit = atoi(setting("SECONDS", "0"));
+     if (limit > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, limit * (int64_t)NSEC_PER_SEC), dispatch_get_global_queue(0, 0), ^{ vm_stop(VM_FORCED_OFF, "its time is up"); });
+diff --git a/arm64-boot-test/test/test_shorten.c b/arm64-boot-test/test/test_shorten.c
+new file mode 100644
+index 00000000..6b687ff8
+--- /dev/null
++++ b/arm64-boot-test/test/test_shorten.c
+@@ -0,0 +1,237 @@
++/* The shared, shorter list of drivers: VMs with different settings, one after the other and at the same time, get the same memory as without the file, and none can change it.
++ * With a KERNEL and a TREE, unpacked parts of a restore image, the same with those: test_shorten KERNEL TREE [LIST SHORT, files for Apple's list and ours] */
++#include "../src/loader.h"
++#include "../src/shorten.h"
++#include "../src/dt.h"
++#include <assert.h>
++#include <fcntl.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/mman.h>
++#include <sys/stat.h>
++#include <sys/wait.h>
++#include <unistd.h>
++
++#define KBASE 0xfffffe0007004000ull
++#define COUNT(a) (sizeof(a) / sizeof *(a))
++#define VMS 24
++
++static char folder[] = "/tmp/uvm-list-XXXXXX", placed_file[64], list_path[128];
++static uint32_t *places;
++static int nplaces;
++static uint64_t list_at, list_room;
++
++static blob slurp(const char *path) {
++    int fd = open(path, O_RDONLY);
++    struct stat st;
++    assert(fd >= 0 && !fstat(fd, &st));
++    void *p = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
++    assert(p != MAP_FAILED);
++    close(fd);
++    return (blob){p, (size_t)st.st_size};
++}
++
++static uint8_t *w32(uint8_t *p, uint32_t v) { memcpy(p, &v, 4); return p + 4; }
++static uint8_t *w64(uint8_t *p, uint64_t v) { memcpy(p, &v, 8); return p + 8; }
++
++static uint8_t *segment(uint8_t *p, const char *name, uint64_t va, uint64_t vs, uint64_t fo, uint64_t fs, const char *section, uint64_t len) {
++    p = w32(w32(p, 0x19), section ? 152 : 72);
++    strncpy((char *)p, name, 16);
++    p = w64(w64(w64(w64(p + 16, va), vs), fo), fs);
++    p = w32(w32(w32(w32(p, 5), 5), section != NULL), 0);
++    if (!section) return p;
++    strncpy((char *)p, section, 16);
++    strncpy((char *)p + 16, name, 16);
++    w32(w64(w64(p + 32, va), len), (uint32_t)fo);
++    return p + 80;
++}
++
++#define DRIVER(id, more) "<dict><key>CFBundleIdentifier</key><string>" id "</string><key>CFBundleName</key><string>x</string>" more "</dict>"
++#define WAITS(name, for) "<key>" name "</key><dict><key>IOClass</key><string>C</string><key>IOProviderClass</key><string>" for "</string></dict>"
++#define FOR(waits) "<key>IOKitPersonalities</key><dict>" waits "</dict>"
++static const char LIST[] = "<dict><key>_PrelinkInfoDictionary</key><array>" DRIVER("com.apple.kpi.libkern", "")
++    DRIVER("com.apple.iokit.IOHIDFamily", FOR(WAITS("Any", "IOHIDInterface") WAITS("Usb", "IOUSBHostInterface"))) DRIVER("com.apple.driver.AppleTopCaseDriverV2", FOR(WAITS("Built in", "IOHIDInterface")))
++    DRIVER("com.apple.driver.AppleVirtIO", FOR(WAITS("Pci", "IOPCIDevice"))) DRIVER("com.apple.driver.AppleBluetoothMultitouch", FOR(WAITS("Hid", "IOHIDInterface"))) "</array></dict>";
++
++static blob make_kernel(void) {
++    blob b = {calloc(1, 0x14000), 0x14000};
++    uint8_t *p = b.data;
++    p = w32(w32(w32(w32(p, 0xfeedfacf), 0x0100000c), 0xc0000002), 12);
++    p = w32(w32(w32(w32(p, 4), 72 + 72 + 152 + 288), 0), 0);
++    p = segment(p, "__TEXT", KBASE, 0x8000, 0, 0x8000, NULL, 0);
++    p = segment(p, "__DATA", KBASE + 0x8000, 0x8000, 0x8000, 0x8000, NULL, 0);
++    p = segment(p, "__PRELINK_INFO", KBASE + 0x10000, 0x4000, 0x10000, 0x4000, "__info", sizeof LIST);
++    p = w32(w32(w32(w32(p, 5), 288), 6), 68);
++    w64(p + 32 * 8, KBASE + 0x4100);
++    w32(w32(b.data + 0x4200, 0xd4000002), 0xb5000000);
++    memcpy(b.data + 0x10000, LIST, sizeof LIST);
++    return b;
++}
++
++static blob make_tree(void) {
++    dt_node *r = calloc(1, sizeof *r);
++    dt_setstr(r, "name", "device-tree");
++    dt_ensure(r, "chosen/memory-map");
++    char name[16];
++    for (int i = 0; i < 8; i++) snprintf(name, sizeof name, "cpus/cpu%d", i), dt_setstr(dt_ensure(r, name), "state", "waiting");
++    uint64_t ranges[3] = {0, 0, 0x100000000};
++    dt_set(dt_ensure(r, "arm-io"), "ranges", ranges, 24);
++    dt_ensure(r, "arm-io/gic");
++    dt_ensure(r, "arm-io/pl031-rtc");
++    dt_ensure(r, "options");
++    blob b = {calloc(1, dt_size(r)), dt_size(r)};
++    dt_write(r, b.data);
++    dt_free(r);
++    return b;
++}
++
++typedef struct { int cpus; uint64_t mb; const char *args; bool sip; unsigned slide; uint64_t id; } settings;
++
++static settings setting(int i) {
++    static const char *const args[] = {"serial=0", "-v serial=3", "-restore -noprogress wdt=-1", "amfi_get_out_of_my_way=1 cs_enforcement_disable=1", ""};
++    return (settings){1 + i % 8, 1024 + 512ull * (unsigned)(i % 5), args[i % 5], i % 3 == 0, 1 + (unsigned)i % 15, 0x1000 + (unsigned)i};
++}
++
++/* What a VM finds in its memory. LIST: 0 Apple's, 1 the shared file, 2 shortened in this VM's own copy of the kernel. */
++static uint8_t *vm_memory(blob kernel, blob tree, settings s, int list, machine *m, boot_layout *l) {
++    static uint8_t trust[3000], disk[5000];
++    memset(trust, 0xaa, sizeof trust), memset(disk, 0xbb, sizeof disk);
++    *m = (machine){.ram_base = 0x40000000, .ram_size = s.mb << 20, .gicd = 0x08000000, .gicd_size = 0x10000, .gicr = 0x080a0000, .gicr_size = 0x20000ull * (unsigned)s.cpus, .uart = 0x09000000,
++                   .rtc = 0x09010000, .cpus = s.cpus, .timebase = 1000000000, .minimal_tree = 1, .soc = 0x08000000};
++    boot_inputs in = {.kernel = kernel, .devicetree = tree, .trustcache = {trust, sizeof trust}, .ramdisk = {disk, sizeof disk}, .bootargs = s.args, .sip_flags = s.sip ? 0 : 0xfff,
++                      .slide_blocks = s.slide, .machine_id = s.id};
++    for (size_t i = 0; i < sizeof in.seed; i++) in.seed[i] = (uint8_t)(i * 7 + s.id);
++    if (list != 2 && places) in.sites = places, in.nsites = nplaces;
++    uint8_t *ram = mmap(NULL, m->ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
++    assert(ram != MAP_FAILED);
++    if (boot_place(m, &in, ram, l)) fprintf(stderr, "%s\n", l->error), exit(1);
++    uint8_t *k = ram + (l->kc_pa - m->ram_base);
++    if (in.sites) {
++        int fd = open(placed_file, O_RDONLY);
++        assert(mmap(k, l->kc_size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_FIXED, fd, 0) == k);
++        close(fd);
++    }
++    if (list == 1) {
++        const char *wrong = list_map(kernel, list_path, k);
++        if (wrong) fprintf(stderr, "%s\n", wrong), exit(1);
++    } else if (list == 2) {
++        char own[160];
++        list_size size;
++        snprintf(own, sizeof own, "%s/own-%d", folder, getpid());
++        assert(!list_make(kernel, k, own, &size));
++        blob f = slurp(own);
++        memcpy(k + list_at, f.data, list_room);
++        munmap(f.data, f.len);
++        unlink(own);
++    }
++    return ram;
++}
++
++static uint64_t sum(const uint8_t *p, size_t n) {
++    uint64_t h = 14695981039346656037ull, v;
++    for (size_t i = 0; i + 8 <= n; i += 8) memcpy(&v, p + i, 8), h = (h ^ v) * 1099511628211ull;
++    return h;
++}
++
++/* One VM: its memory has to be the same with the shared file and without. Then it writes over its kernel and its list, as a guest may. */
++static void one_vm(blob kernel, blob tree, int i) {
++    settings s = setting(i);
++    machine m, m2;
++    boot_layout l, l2;
++    uint8_t *with = vm_memory(kernel, tree, s, 1, &m, &l), *without = vm_memory(kernel, tree, s, 2, &m2, &l2);
++    uint64_t used = l.ramdisk_pa + 0x4000 - m.ram_base;
++    assert(l.kc_va == l2.kc_va && l.dt_pa == l2.dt_pa && l.ramdisk_pa == l2.ramdisk_pa && l.nsites == l2.nsites && !memcmp(with, without, used));
++    if (sum(with + used, 64 << 20) != sum(without + used, 64 << 20)) assert(!"memory behind the kernel differs");
++    uint8_t *k = with + (l.kc_pa - m.ram_base);
++    memset(k + list_at, 0x5a ^ i, list_room);
++    memset(k, 0x5a ^ i, 0x4000);
++    usleep(20000);
++    for (uint64_t at = 0; at < list_room; at++) assert(k[list_at + at] == (0x5a ^ i));
++    munmap(with, m.ram_size), munmap(without, m2.ram_size);
++}
++
++static void files_are(uint64_t list, uint64_t placed) {
++    blob a = slurp(list_path), b = slurp(placed_file);
++    assert(sum(a.data, a.len) == list && sum(b.data, b.len) == placed);
++    munmap(a.data, a.len), munmap(b.data, b.len);
++}
++
++int main(int argc, char **argv) {
++    blob kernel = argc > 2 ? slurp(argv[1]) : make_kernel(), tree = argc > 2 ? slurp(argv[2]) : make_tree();
++    assert(mkdtemp(folder));
++    char name[64], other[64];
++    machine m;
++    boot_layout l;
++    uint8_t *ram = vm_memory(kernel, tree, setting(0), 0, &m, &l), *k = ram + (l.kc_pa - m.ram_base);
++    snprintf(placed_file, sizeof placed_file, "%s/placed", folder);
++    int fd = open(placed_file, O_WRONLY | O_CREAT, 0444);
++    for (uint64_t at = 0; at < l.kc_size;) {
++        ssize_t n = write(fd, k + at, l.kc_size - at);
++        assert(n > 0);
++        at += (uint64_t)n;
++    }
++    close(fd);
++    nplaces = l.nsites;
++    places = calloc((size_t)nplaces + 1, sizeof *places);
++    for (int i = 0; i < nplaces; i++) places[i] = (uint32_t)(l.site_va[i] - l.kc_va);
++
++    assert(list_name(kernel, name));
++    snprintf(list_path, sizeof list_path, "%s/%s", folder, name);
++    uint8_t *copy = malloc(l.kc_size);
++    memcpy(copy, k, l.kc_size);
++    assert(!strcmp(list_map(kernel, list_path, k), "the shorter list isn't there") && !memcmp(copy, k, l.kc_size));
++    list_size size;
++    assert(!list_make(kernel, k, list_path, &size) && size.bytes < size.was && !memcmp(copy, k, l.kc_size));
++    assert(!list_map(kernel, list_path, k));
++    uint64_t first = 0, last = 0;
++    for (uint64_t at = 0; at < l.kc_size; at++)
++        if (k[at] != copy[at]) first = first ?: at, last = at;
++    struct stat st;
++    assert(!stat(list_path, &st) && (st.st_mode & 0777) == 0444);
++    list_room = (uint64_t)st.st_size - 0x4000, list_at = first & ~0x3fffull;
++    while (strncmp((char *)copy + list_at, "<dict", 5)) list_at -= 0x4000;
++    assert(last < list_at + list_room && strlen((char *)k + list_at) == size.bytes && strlen((char *)copy + list_at) == size.was);
++    for (int i = 3; i < argc && i < 5; i++) {
++        FILE *f = fopen(argv[i], "wb");
++        size_t n = i == 3 ? size.was : size.bytes;
++        assert(f && fwrite((i == 3 ? copy : k) + list_at, 1, n, f) == n && !fclose(f));
++    }
++    if (argc < 3) {
++        const char *text = (char *)k + list_at;
++        assert(strstr(text, "IOHIDFamily") && strstr(text, "<key>Any</key>") && strstr(text, "AppleTopCaseDriverV2") && strstr(text, "IOPCIDevice"));
++        assert(!strstr(text, "IOUSBHostInterface") && !strstr(text, "Built in") && !strstr(text, "<key>Hid</key>") && !strstr(text, "CFBundleName"));
++    }
++    printf("list %zu bytes, Apple's %zu\n", size.bytes, size.was);
++
++    blob a = slurp(list_path), b = slurp(placed_file);
++    uint64_t list_sum = sum(a.data, a.len), placed_sum = sum(b.data, b.len);
++    for (int i = 0; i < 4; i++) one_vm(kernel, tree, i), files_are(list_sum, placed_sum);
++    for (int i = 0; i < VMS; i++)
++        if (!fork()) one_vm(kernel, tree, i), _exit(0);
++    for (int i = 0, how; i < VMS; i++) assert(wait(&how) > 0 && WIFEXITED(how) && !WEXITSTATUS(how));
++    files_are(list_sum, placed_sum);
++
++    /* Another kernel, even with one bit of its header changed, never gets this file. */
++    blob changed = {malloc(kernel.len), kernel.len};
++    memcpy(changed.data, kernel.data, kernel.len);
++    changed.data[32 + 20] ^= 1;
++    assert(list_name(changed, other) && strcmp(name, other));
++    memcpy(k, copy, l.kc_size);
++    assert(list_map(changed, list_path, k) && !memcmp(copy, k, l.kc_size));
++    /* Nor is a file of other rules, a short one or a broken one used. */
++    char bad[128];
++    snprintf(bad, sizeof bad, "%s/bad", folder);
++    for (int how = 0; how < 3; how++) {
++        fd = open(bad, O_RDWR | O_CREAT | O_TRUNC, 0600);
++        assert(write(fd, a.data, how == 0 ? a.len - 0x4000 : a.len) > 0);
++        if (how == 1) assert(pwrite(fd, "1", 1, (off_t)list_room) == 1);
++        if (how == 2) assert(pwrite(fd, "\xff\xff", 2, (off_t)list_room + 64) == 2);
++        close(fd);
++        assert(list_map(kernel, bad, k) && !memcmp(copy, k, l.kc_size));
++    }
++    for (size_t n = 0; n < 700; n += 3) list_name((blob){kernel.data, n}, other);
++    unlink(bad), unlink(list_path), unlink(placed_file), rmdir(folder);
++    printf("list tests passed, %d VMs\n", 4 + VMS);
++    return 0;
++}
+-- 
+2.43.0
+

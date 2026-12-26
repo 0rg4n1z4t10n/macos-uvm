@@ -1,15 +1,12 @@
 #!/bin/bash
-# Run by .github/workflows/arm-kernel.yml.
+# Run by .github/workflows/arm-kernel.yml. short-list.patch belongs on arm64-boot-test/ of the commit below.
 set -euo pipefail
 cd "$(dirname "$0")"
-image=https://updates.cdn-apple.com/2026FallFCS/b4fd2908-58c9-4027-b19b-0a631089ba22/UniversalMac_27.3.1_26C91_Restore.ipsw
-t=$(mktemp -d)
-python3 get_kernel.py "$image" "$t/kernel"
-python3 kernel_facts.py "$t/kernel" profile-26C91.txt | head -26
-python3 drivers.py "$t/kernel" "$t/list"
-cc -O2 -Wall -I../../hv/src/include -o "$t/trim" trim.c ../../hv/src/lib/firmware/kctrim.c
-echo "keys that the kernel doesn't read:"; "$t/trim" "$t/list"
-echo "and USB, Bluetooth, Thunderbolt and HID devices:"; "$t/trim" "$t/list" 'IOUSB*,IOHID*,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*,AppleUSB*'
-hardware='IOUSB*,IOBluetooth*,AppleBluetooth*,AppleUSB*,AppleEmbeddedUSB*,com_apple_driver_AppleUSB*,AppleARMI*,AppleSMC*,AppleSPU*,AppleHIDTransport*,IOSCSI*,com.apple.driver.AppleTopCase*,com.apple.driver.AppleBluetooth*,com.apple.driver.AppleGameControllerPersonality,com.apple.driver.AppleUSBTopCaseDriver'
-echo "the same without the HID drivers any keyboard or mouse can have:"; "$t/trim" "$t/list" "$hardware"
-echo "== what is left"; python3 drivers.py - "$t/list.short" | grep -v '^all drivers' | cut -c1-2500
+base=1e84adb5e7f81bd05a73f8948988774ba4fa8dc7
+git fetch -q --depth 1 origin $base
+t=$(mktemp -d); git -C "$(git rev-parse --show-toplevel)" archive $base arm64-boot-test vmm/hv/src | tar x -C "$t"
+patch -s -p1 -d "$t" < short-list.patch
+build() { (cd "$t/arm64-boot-test" && clang "$@" -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -I../vmm/hv/src/include "-DLIST_CODE=\"$(src/list-code.sh)\"" test/test_shorten.c src/{shorten,loader,dt}.c ../vmm/hv/src/lib/firmware/kctrim.c -lcrypto); }
+build -g -fsanitize=address,undefined -o "$t/asan"; ASAN_OPTIONS=detect_leaks=0 "$t/asan"
+build -O2 -o "$t/check"; "$t/check"
+python3 versions.py "$t/check" "$@"
