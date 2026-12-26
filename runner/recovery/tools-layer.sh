@@ -1,6 +1,6 @@
 #!/bin/bash
 # tools-layer.sh DIR: tools that jobs would otherwise download and add to the runner's tool cache, in DIR/uvm-tool-cache,
-# laid out as @actions/tool-cache expects. runner-env.sh points RUNNER_TOOL_CACHE there when such a layer is mounted.
+# laid out as @actions/tool-cache expects (examples/runner-recovery-node). runner-env.sh points RUNNER_TOOL_CACHE there.
 #   NODE_VERSIONS   exact Node.js versions, such as "22.24.0 20.20.2"
 set -euo pipefail
 dir=$1 cache=$1/uvm-tool-cache

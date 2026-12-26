@@ -1,0 +1,28 @@
+# examples/runner-recovery with Node.js in the runner's tool cache, so that setup-node finds it instead of downloading and
+# unpacking it in each job (49 s on the runner's own disk). A separate image: the plain runner image stays minimal.
+#   uvm build examples/runner-recovery-node -t ghcr.io/0rg4n1z4t10n/macos-uvm/runner-recovery-node:latest
+# The layer holds GitHub's runner as GitHub ships it and our scripts, nothing of Apple's. A job runs as launchd's
+# job of the layer (jobs.d), because the runner's TLS needs securityd, trustd and dirhelper (runner/recovery/README.md):
+# the runner recipe of vmm/recovery/services, whose layer each Mac makes from its own base and never pushes. Each VM gets
+# its own clone of the layer, read-write, as the runner writes into its own folder; it goes with the VM.
+from: recovery
+cpus: 4
+memory: 4GiB
+disk: 4GiB
+labels:
+  org.opencontainers.image.source: https://github.com/0rg4n1z4t10n/macos-uvm
+  org.opencontainers.image.description: GitHub Actions runner on the macOS recovery base, with Node.js in its tool cache
+services: [runner]
+boot-args: [amfi_get_out_of_my_way=1]
+layer:
+  name: actions-runner
+  writable: true
+  path: [tools/bin, git/bin]
+  services: [jobs.d/com.github.uvm.runner-job.plist]
+env:
+  NODE_VERSIONS: "24.24.0 22.24.0 20.20.2"
+provision:
+  - copy: { src: ../../runner/recovery/layer.sh, dst: .src/layer.sh }
+  - copy: { src: ../../runner/recovery/guest, dst: .src/guest }
+  - copy: { src: ../../runner/recovery/tools-layer.sh, dst: .src/tools-layer.sh }
+  - run: GIT=none bash .src/layer.sh "$UVM_DATA" && bash .src/tools-layer.sh "$UVM_DATA" && rm -rf .src && sync
