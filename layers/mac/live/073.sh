@@ -1,4 +1,5 @@
 # 1 and 2 of 12 VM starts: the browsers with the services for apps, now with the one that brings an app its first event. Firefox without its crash reporter.
+#starts 2
 . "$GITHUB_WORKSPACE/layers/mac/rounds.sh"; prepare basics node playwright firefox chrome || exit 1
 have basics node playwright firefox chrome
 serve events apps basics node playwright firefox chrome || exit 1

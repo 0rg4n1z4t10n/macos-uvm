@@ -1,4 +1,5 @@
 # 10 and on: the Xcode stream's 810 (names on the network with Xcode's layer), from its own branch and with its own VMM, in a folder of its own.
+#starts 2
 xc=$GITHUB_WORKSPACE/xc; mkdir -p "$xc" && cd "$xc" || exit 1
 for r in recovery-xcode:claude/recovery-xcode-uhz9gc vmm-src:v0.0.10; do
   [ -d "$xc/${r%%:*}-tree" ] || git clone -q --depth 1 -b "${r#*:}" "https://github.com/$GITHUB_REPOSITORY" "$xc/${r%%:*}-tree" || exit 1
