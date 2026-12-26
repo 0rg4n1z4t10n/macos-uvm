@@ -1,0 +1,266 @@
+[
+ [
+  "vma2pwn",
+  "kernel __TEXT_EXEC ?+0x0",
+  1,
+  [
+   "jump"
+  ],
+  [
+   "Allowing spawn of iOS binary %s since correct platform was passed in s",
+   "o_addr}{au_mask=II}}}8",
+   "0123456789abcdef",
+   "CS Platform Exec Logging: Executing platform signed binary '%s' with c"
+  ]
+ ],
+ [
+  "vma2pwn",
+  "kernel __TEXT_EXEC ?+0x0",
+  1,
+  [
+   "nothing"
+  ],
+  [
+   "/chosen/asmb",
+   "lp-sip0",
+   "/chosen",
+   "internal-use-only-unit",
+   "/chosen/manifest-properties"
+  ]
+ ],
+ [
+  "vma2pwn",
+  "kernel __TEXT_EXEC ?+0x0",
+  1,
+  [
+   "nothing"
+  ],
+  [
+   "/chosen/asmb",
+   "lp-sip0",
+   "/chosen",
+   "internal-use-only-unit",
+   "/chosen/manifest-properties"
+  ]
+ ],
+ [
+  "vma2pwn",
+  "kernel __TEXT_EXEC ?+0x0",
+  3,
+  [
+   "nothing"
+  ],
+  [
+   "/chosen/asmb",
+   "lp-sip0",
+   "/chosen",
+   "internal-use-only-unit",
+   "/chosen/manifest-properties"
+  ]
+ ],
+ [
+  "vma2pwn",
+  "kernel __TEXT_EXEC ?+0x0",
+  1,
+  [
+   "nothing"
+  ],
+  [
+   "/chosen/asmb",
+   "lp-sip0",
+   "/chosen",
+   "internal-use-only-unit",
+   "/chosen/manifest-properties"
+  ]
+ ],
+ [
+  "vma2pwn",
+  "AppleImage4 __TEXT_EXEC __img4_firmware_property_callback+0x0",
+  2,
+  [
+   "result = 0",
+   "return"
+  ],
+  [
+   "manifest property: %s",
+   "object property: %s",
+   "Img4DecodeGetPropertyData: [%d %s]",
+   "Img4DecodeGetPropertyBoolean: [%d %s]",
+   "returning DERReturn: %d"
+  ]
+ ],
+ [
+  "vma2pwn",
+  "AppleImage4 __TEXT_EXEC __pmap_cs_init+0x114",
+  1,
+  [
+   "nothing"
+  ],
+  [
+   "chip identity:",
+   "%6s  %-30s : %s",
+   "%6s  %-30s : %s",
+   "%6s  %-30s : %#x",
+   "invalid offset: %lld"
+  ]
+ ],
+ [
+  "vma2pwn",
+  "AppleImage4 __TEXT_EXEC __img4_nonce_init+0x170",
+  1,
+  [
+   "nothing"
+  ],
+  [
+   "40A0DDD2-77F8-4392-B4A3-1E7304206516:nonce-seeds",
+   "nonce manager: error reading seeds: %d",
+   "nonce manager: unversioned blob; normalizing to version 1",
+   "nonce manager: seed blob version: %#x",
+   "nonce manager: remote boot; preserving all nonces"
+  ]
+ ],
+ [
+  "vma2pwn",
+  "AppleMobileFileIntegrity __TEXT_EXEC __Z31AMFIIsCodeDirectoryInTrustCachePKh+0x0",
+  2,
+  [
+   "result = 1",
+   "return"
+  ],
+  []
+ ],
+ [
+  "vma2pwn",
+  "AppleMobileFileIntegrity __TEXT_EXEC __ZN17macOSPolicyConfig27executionRequiresTrustCacheEv+0x0",
+  4,
+  [
+   "result = 0",
+   "return"
+  ],
+  [
+   "/chosen",
+   "AMFI: %s has unexpected size (%u).\n",
+   "ce not allowed\n",
+   "0123456789abcdef"
+  ]
+ ],
+ [
+  "vma2pwn",
+  "AppleMobileFileIntegrity __TEXT_EXEC __Z25_cred_label_update_execveP5ucredS0_P4procP5vnodexS4_P5labelS6_S6_PjPvmPi+0x94",
+  1,
+  [
+   "other code"
+  ],
+  [
+   "AMFI: hook..execve() killing pid %u: Attempt to execute completely uns",
+   "AMFI: hook..execve() killing pid %u: Attempt to execute a Legacy VPN P",
+   "AMFI: hook..execve() killing pid %u: dyld signature cannot be verified",
+   "AMFI: Could not allocate memory for lp, bailing out.\n",
+   "AMFI: hook..execve() killing pid %u: %s\n"
+  ]
+ ],
+ [
+  "vma2pwn",
+  "AppleMobileFileIntegrity __TEXT_EXEC __ZL35_initializeAppleMobileFileIntegrityv+0x74",
+  8,
+  [
+   "nothing"
+  ],
+  [
+   "com.apple.MobileFileIntegrity",
+   "library_validation_failure",
+   "amfi_allow_research",
+   "AMFI: Allowing research due to amfi_allow_research boot arg",
+   "amfi_unrestrict_task_for_pid"
+  ]
+ ],
+ [
+  "vma2pwn",
+  "kernel __DATA_CONST _kernproc+0x38a0",
+  1,
+  [
+   "data"
+  ],
+  []
+ ],
+ [
+  "vma2pwn",
+  "AppleMobileFileIntegrity __DATA_CONST __ZL32_platformAOTInTrustCacheRequired+0x0",
+  8,
+  [
+   "data"
+  ],
+  []
+ ],
+ [
+  "Virtual-iBoot-Fun",
+  "AppleImage4 __TEXT_EXEC __img4_firmware_property_callback+0x0",
+  2,
+  [
+   "result = 0",
+   "return"
+  ],
+  [
+   "manifest property: %s",
+   "object property: %s",
+   "Img4DecodeGetPropertyData: [%d %s]",
+   "Img4DecodeGetPropertyBoolean: [%d %s]",
+   "returning DERReturn: %d"
+  ]
+ ],
+ [
+  "Virtual-iBoot-Fun",
+  "AppleImage4 __TEXT_EXEC __pmap_cs_init+0x114",
+  1,
+  [
+   "nothing"
+  ],
+  [
+   "chip identity:",
+   "%6s  %-30s : %s",
+   "%6s  %-30s : %s",
+   "%6s  %-30s : %#x",
+   "invalid offset: %lld"
+  ]
+ ],
+ [
+  "Virtual-iBoot-Fun",
+  "AppleImage4 __TEXT_EXEC __img4_nonce_init+0x170",
+  1,
+  [
+   "nothing"
+  ],
+  [
+   "40A0DDD2-77F8-4392-B4A3-1E7304206516:nonce-seeds",
+   "nonce manager: error reading seeds: %d",
+   "nonce manager: unversioned blob; normalizing to version 1",
+   "nonce manager: seed blob version: %#x",
+   "nonce manager: remote boot; preserving all nonces"
+  ]
+ ],
+ [
+  "Virtual-iBoot-Fun",
+  "AppleMobileFileIntegrity __TEXT_EXEC __Z31AMFIIsCodeDirectoryInTrustCachePKh+0x0",
+  2,
+  [
+   "result = 1",
+   "return"
+  ],
+  []
+ ],
+ [
+  "Virtual-iBoot-Fun",
+  "AppleMobileFileIntegrity __TEXT_EXEC __ZN17macOSPolicyConfig27executionRequiresTrustCacheEv+0x0",
+  4,
+  [
+   "result = 0",
+   "return"
+  ],
+  [
+   "/chosen",
+   "AMFI: %s has unexpected size (%u).\n",
+   "ce not allowed\n",
+   "0123456789abcdef"
+  ]
+ ]
+]
