@@ -1,5 +1,7 @@
 until uvm-window --ready
-ls /usr/bin/pmset; pmset -g custom; pmset -g assertions | head -30; pmset -a displaysleep 1; pmset -g custom | grep display
-(sleep 30; pmset -g assertions | grep -i "display\|uvm" 1>&2; sleep 110) | uvm-window 2>&1 | cut -c1-200
-(sleep 140) | uvm-window 2>&1 | cut -c1-200; echo "the display had to stay awake until here"
-sleep 170; echo "and may have gone to sleep since"
+pmset -g custom; pmset -a displaysleep 1; pmset -g custom | grep display; (uvm-draw as-dock 1200 > /private/tmp/dock 2>&1 &); sleep 1; export HOME=/var/root; cd /; (uvm-where --run "/System/Applications/Web Browser.app/Contents/MacOS/Web Browser" > /private/tmp/s 2>&1 &); true
+(sleep 60; pmset -g assertions | grep -i "display\|uvm" 1>&2; sleep 80) | uvm-window 2>&1 | grep -v "^icon" | cut -c1-200
+(sleep 145) | uvm-window 2>&1 | grep -v "^icon" | cut -c1-200
+(sleep 145) | uvm-window 2>&1 | grep -v "^icon" | cut -c1-200; echo "the display had to stay awake until here"
+uvm-window --picture /private/tmp/p | tail -1; tail -c 6000 /private/tmp/dock | cut -c1-300
+sleep 160; echo "and may have gone to sleep since"

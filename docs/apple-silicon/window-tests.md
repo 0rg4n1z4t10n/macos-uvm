@@ -61,11 +61,17 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The las
 |---|---|---|---|---|
 | A1 | Dock icon and name | The app's own | Broken: generic `exec` icon, named `uvm-boot-test` | Icon works; the name since 0.0.13 |
 | A2 | Dock menu | The app's own: its windows with the front one marked, and its entries (Terminal: New Window, New Window with Profile, New Command…, New Remote Connection…) | Missing | Written for 0.0.16: the app's windows, the front one marked, and those in its Dock. The Mac's side ran right on a GitHub Mac against a made-up guest (`test/test_host.m`, 25 December). Not run with a real guest. The app's own entries, such as New Window, are still missing |
-| A3 | Menu bar while the VM app is in front | The app's own menus | Missing | Written for 0.0.16: the app's menus in the Mac's menu bar, read anew each time a menu opens; what is chosen goes to the app. Shortcuts are tested on Linux (`test/test_keys.c`). The Mac's side ran right on a GitHub Mac against a made-up guest (`test/test_host.m`, 25 December): marks, shortcuts, disabled entries, submenus, and Hide, which acts on the Mac |
+| A3 | Menu bar while the VM app is in front | The app's own menus | Missing | Written for 0.0.16: the app's menus in the Mac's menu bar, read anew each time a menu opens; what is chosen goes to the app. Terminal's real menus were read in the guest under emulation (26 December). Shortcuts are tested on Linux (`test/test_keys.c`). The Mac's side ran right on a GitHub Mac against a made-up guest (`test/test_host.m`, 25 December): marks, shortcuts, disabled entries, submenus, and Hide, which acts on the Mac |
 | A4 | Close the last window of an app that quits with it (Disk Utility) | App and VM end, icon goes | Works | As before |
 | A5 | Close the last window of an app that stays open (Terminal), then click its Dock icon | A new window opens | Broken: the icon stays and does nothing | Works since 0.0.13, but through Cmd+N, because the guest refused the reopen event with error -600. Cause: Apple's event service (`appleeventsd`) wasn't running. With it the event is answered (running VM). In 0.0.15, not run |
 | A6 | Quit from the Dock | App and VM end, icon goes; an app that refuses to quit keeps its window | To write | As before |
 | A7 | Close a window | It disappears at once, never black | Broken: black for about a second | Fixed, not run: the last good picture stays for up to 3 s |
+
+## The display
+
+| # | Test | Expected | 0.0.11 | 0.0.12 to 0.0.16 |
+|---|---|---|---|---|
+| P1 | Leave an app alone for 15 minutes | Its windows still show it | Not tried | Before 0.0.16 the guest's display went to sleep after about 13 minutes without input, seen under emulation. 0.0.16 holds it awake, not run |
 
 ## Key store
 
