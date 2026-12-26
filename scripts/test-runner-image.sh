@@ -40,7 +40,7 @@ tail -8 "$work/net.txt"
 check "a recovery VM on NET=user is on gvproxy's network ($(secs "$s") s with the base)" 'grep -qE "^addr 192\.168\.127\.|^github 30[178]$" "$work/net.txt"'
 grep -q "^addr 192.168.127." "$work/net.txt" || echo "INFO: no address from ipconfig in the VM, though GitHub answered"
 check "it reaches github.com by name" 'grep -qE "^github 30[178]$" "$work/net.txt"'
-check "it can't reach the Mac's own address ($mac)" 'grep -q "^mac-refused$" "$work/net.txt" && ! grep -q "to $mac" "$work/reached"'
+check "it can't reach the Mac's own address" 'grep -q "^mac-refused$" "$work/net.txt" && ! grep -q "to $mac" "$work/reached"'
 check "it can't reach the Mac through gvproxy's 192.168.127.254" 'grep -q "^host-refused$" "$work/net.txt" && ! grep -q "to 127.0.0.1" "$work/reached"'
 [ $fail = 0 ] || exit 1
 # Start time with gvproxy's card against no network card, three runs each: `uvm run` to the first command's answer.

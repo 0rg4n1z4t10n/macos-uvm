@@ -31,7 +31,7 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 120
     permissions:
-      contents: read
+      contents: write  # the log so far goes to vmm-logs/<run>-images every minute
       packages: write
     steps:
       - uses: actions/checkout@v4
@@ -50,6 +50,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
+          ( umask 077; mkdir -p "$RUNNER_TEMP/logs"; cd "$RUNNER_TEMP/logs"; git init -q
+            while sleep 60; do cp "$GITHUB_WORKSPACE"/images-*.txt . 2> /dev/null || continue
+              git add -A && git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm "logs at $(date -u +%T)" > /dev/null 2>&1 &&
+                git push -qf "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-images" > /dev/null 2>&1
+            done ) &
           code=0 skip=0
           for e in runner-recovery runner-recovery-node; do
             echo "== $e"
