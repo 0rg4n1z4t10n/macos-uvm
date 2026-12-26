@@ -38,14 +38,16 @@ A VM without `-p` has nothing of this, no thread either. `tests/test_publish.c` 
 The VM can write to the disk, but its file is only read, so any number of VMs can have the same one without copies. FILE takes the
 pages that this VM has written (`src/lib/block_cow.c`), and is there again for its next start. It counts as large as the disk and
 takes the space of what was written. If the disk's file has changed since, FILE is emptied. It works for a map of the host's files
-too, which can't be written to otherwise. `uvm-start` and `direct-boot.sh` give the system disk one, `disk.writes` in the VM's folder.
+too, which can't be written to otherwise. `uvm-start` and `direct-boot.sh` give the system disk one, `WRITES=PATH` or `disk.writes` in
+the VM's folder; uvm keeps it in the instance's folder, so that it lasts until `uvm rm`.
 
 ## Sharing a folder (`virtio-fs`)
 
     uvm-vmm-core ... -s 9,virtio-fs,tag=src,path=/Users/me/src -s 10,virtio-fs,ro,tag=tools,path=/opt/tools ...
 
 Each device gives the guest one folder of the host, as it is at every moment, both ways. A Linux guest mounts it with
-`mount -t virtiofs src /mnt`, a macOS guest with `mount_virtiofs src /mnt` (recovery has both the command and the driver).
+`mount -t virtiofs src /mnt`, a macOS guest with `/usr/local/uvm/uvm-init share src /mnt` (`../guest/README.md`) or Apple's `mount_virtiofs src /mnt`, which is
+slow to start (recovery has both the command and the driver).
 
 | Option | |
 |---|---|

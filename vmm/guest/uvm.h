@@ -37,6 +37,12 @@ extern int dns_listener;
 int disks_main(int argc, char **argv);
 int writable_main(int argc, char **argv);
 int sha256_main(int argc, char **argv);
+/* Returns an errno. */
+int writable(const char *folder);
+/* Repairs the system disk if it was in use when the VM last ended. False if it can't. */
+bool system_disk_check(void);
+#define CHECK_LOG "/private/var/run/uvm-fsck.txt"
+int share_main(int argc, char **argv);
 
 /* layers.c */
 int layer_found(const char *mounted);

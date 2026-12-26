@@ -92,9 +92,8 @@ final class RunDefaultsTests: XCTestCase {
         XCTAssertEqual(m.run.shares.map(\.guestPath), ["/src", "/opt"])
         XCTAssertTrue(try BuildManifest.parse("from: recovery", baseDirectory: dir).run.isEmpty)
         XCTAssertEqual(try BuildManifest.parse("from: recovery\nports: [8080:80]", baseDirectory: dir).run.ports.count, 1)
-        XCTAssertThrowsError(try BuildManifest.parse("from: recovery\nvolumes: ['.:/src']", baseDirectory: dir)) {
-            XCTAssertTrue("\($0)".contains("uvm cp"), "\($0)")
-        }
+        XCTAssertEqual(try BuildManifest.parse("from: recovery\nvolumes: ['.:/src:ro']", baseDirectory: dir).run.shares,
+                       [try Share.parse("/project:/src:ro")])
         for bad in ["ports: 80", "ports: [[80]]", "ports: ['80/udp']", "volumes: {a: b}", "volumes: ['/a:/b:/c']"] {
             XCTAssertThrowsError(try BuildManifest.parse("from: recovery\n" + bad, baseDirectory: dir), bad)
         }

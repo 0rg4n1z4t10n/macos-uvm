@@ -33,6 +33,7 @@
 #define _DARWIN_C_SOURCE
 #define _FILE_OFFSET_BITS 64
 #include "hostfs.h"
+#include "names.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -158,11 +159,50 @@ static struct item *at_path(const char *path, mode_t mode)
 	return i;
 }
 
-static bool plain(const char *name)
+static uint32_t next_char(const char **at)
 {
-	for (; *name; name++)
-		if ((unsigned char)*name >= 0x80 || (unsigned char)*name < 0x20)
-			return false;
+	const unsigned char *p = (const unsigned char *)*at;
+	int more = *p < 0x80 ? 0 : (*p & 0xe0) == 0xc0 ? 1 : (*p & 0xf0) == 0xe0 ? 2 : -1;
+	if (more < 0)
+		return 0xfffd;
+	uint32_t c = more == 0 ? *p : *p & (0x3f >> more);
+	for (int i = 1; i <= more; i++) {
+		if ((p[i] & 0xc0) != 0x80)
+			return 0xfffd;
+		c = c << 6 | (p[i] & 0x3f);
+	}
+	*at += more + 1;
+	return c;
+}
+
+/* OUT gets a name as HFS+ keeps it, up to three times as long. False for one with letters whose order on the disk isn't known here: only letters without a capital form are, but for ASCII's. */
+static bool hfs_name(const char *name, char *to)
+{
+	while (*name) {
+		uint32_t c[2] = {next_char(&name), 0};
+		for (size_t i = 0; i < sizeof PARTS / sizeof *PARTS; i++)
+			if (PARTS[i].whole == c[0]) {
+				c[1] = PARTS[i].mark;
+				c[0] = PARTS[i].letter;
+				break;
+			}
+		for (int i = 0; i < 2 && c[i]; i++) {
+			uint32_t x = c[i];
+			if (!((x >= 0x20 && x < 0x7f) || (x >= 0x300 && x < 0x370) || (x >= 0x3000 && x < 0x3100) || (x >= 0x3400 && x < 0xa000)))
+				return false;
+			if (x < 0x80)
+				*to++ = (char)x;
+			else if (x < 0x800) {
+				*to++ = (char)(0xc0 | x >> 6);
+				*to++ = (char)(0x80 | (x & 0x3f));
+			} else {
+				*to++ = (char)(0xe0 | x >> 12);
+				*to++ = (char)(0x80 | (x >> 6 & 0x3f));
+				*to++ = (char)(0x80 | (x & 0x3f));
+			}
+		}
+	}
+	*to = 0;
 	return true;
 }
 
@@ -228,7 +268,8 @@ static void take_folder(struct item *dir, const char *host)
 		struct stat st;
 		if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..") || fstatat(dirfd(d), e->d_name, &st, AT_SYMLINK_NOFOLLOW) < 0)
 			continue;
-		if (!plain(e->d_name)) {
+		char name[3 * sizeof e->d_name];
+		if (!hfs_name(e->d_name, name)) {
 			names++;
 			continue;
 		}
@@ -248,13 +289,13 @@ static void take_folder(struct item *dir, const char *host)
 			free(path);
 			continue;
 		}
-		struct item *i = fresh ? NULL : find(dir, e->d_name, strlen(e->d_name));
+		struct item *i = fresh ? NULL : find(dir, name, strlen(name));
 		if (i && !(S_ISDIR(st.st_mode) && S_ISDIR(i->mode))) {
 			drop(i);
 			i = NULL;
 		}
 		if (!i)
-			i = add(dir, e->d_name, strlen(e->d_name), 0);
+			i = add(dir, name, strlen(name), 0);
 		take_stat(i, &st);
 		if (S_ISLNK(st.st_mode)) {
 			char target[4096];
@@ -1058,19 +1099,27 @@ struct record {
 static struct record *records;
 static size_t nrecords;
 
-static int lower(char c)
+/* A letter as it is on the disk, where ':' is '/'. */
+static uint16_t next_unit(const char **at)
 {
-	return c >= 'A' && c <= 'Z' ? c + 32 : (unsigned char)c;
+	uint32_t c = next_char(at);
+	return c == ':' ? '/' : (uint16_t)c;
 }
 
-/* The order of the kernel's FastUnicodeCompare for ASCII; ':' is '/' on the disk. */
+static int next_lower(const char **at)
+{
+	uint16_t c = next_unit(at);
+	return c >= 'A' && c <= 'Z' ? c + 32 : c;
+}
+
+/* The order of the kernel's FastUnicodeCompare for the letters that hfs_name lets through. */
 static int by_key(const void *pa, const void *pb)
 {
 	const struct record *a = pa, *b = pb;
 	if (a->parent != b->parent)
 		return a->parent < b->parent ? -1 : 1;
-	for (const char *x = a->name, *y = b->name;; x++, y++) {
-		int c = lower(*x == ':' ? '/' : *x), d = lower(*y == ':' ? '/' : *y);
+	for (const char *x = a->name, *y = b->name;;) {
+		int c = next_lower(&x), d = next_lower(&y);
 		if (c != d)
 			return c - d;
 		if (!c)
@@ -1078,16 +1127,24 @@ static int by_key(const void *pa, const void *pb)
 	}
 }
 
+static size_t units(const char *name)
+{
+	size_t n = 0;
+	for (; *name; n++)
+		next_unit(&name);
+	return n;
+}
+
 static void unicode(struct buf *b, const char *name)
 {
-	be16(b, strlen(name));
-	for (; *name; name++)
-		be16(b, *name == ':' ? '/' : *name);
+	be16(b, units(name));
+	while (*name)
+		be16(b, next_unit(&name));
 }
 
 static void key(struct buf *b, const struct record *r)
 {
-	be16(b, 6 + 2 * strlen(r->name));
+	be16(b, 6 + 2 * units(r->name));
 	be32(b, r->parent);
 	unicode(b, r->name);
 }

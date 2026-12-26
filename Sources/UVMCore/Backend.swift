@@ -255,6 +255,12 @@ public final class ExternalHandle: VMHandle {
         return try await Task.detached { try ControlSocket.openAgent(path) }.value
     }
 
+    /// A refused connection to the VMM's own sockets doesn't get better by waiting.
+    public nonisolated static func agentOutOfReach(_ error: Error) -> Bool {
+        let text = "\(error)"
+        return text.contains("guest vsock not reachable") && text.contains(String(cString: strerror(EACCES)))
+    }
+
     public func waitForAgent(timeout: TimeInterval) async throws -> AgentProtocol.Info {
         let deadline = Date().addingTimeInterval(timeout)
         var last: Error = UVMError("timed out")
@@ -265,6 +271,9 @@ public final class ExternalHandle: VMHandle {
                 return try await Task.detached { try AgentClient.ping(channel) }.value
             } catch {
                 last = error
+                if Self.agentOutOfReach(error) {
+                    throw UVMError("uvm can't reach the VM's agent: the VMM's sockets belong to another user (NET=1 runs the VMM as root; NET=user needs no root) (\(error))", tag: "agent-unreachable")
+                }
             }
             try? await Task.sleep(nanoseconds: 250_000_000)
         }
