@@ -131,6 +131,28 @@ bool storage_answers_late(uint8_t *ram, const boot_layout *l, uint16_t ms) {
     return true;
 }
 
+/* An exported function that begins by loading the kind of system. */
+static void find_variant(const uint8_t *k, size_t klen, uint64_t fileoff, uint64_t lo, boot_layout *out) {
+    uint64_t va, page[32] = {0}, at = code_of(k, klen, fileoff, "_os_variant_has_internal_diagnostics", 64, &va);
+    for (uint64_t i = 0; at && i < 64; i += 4) {
+        uint32_t w = rd32(k + at + i), from = w >> 5 & 31;
+        if ((w & 0x9f000000) == 0x90000000) page[w & 31] = ((va + i) & ~0xfffull) + (uint64_t)((int64_t)((uint64_t)((w >> 5 & 0x7ffff) << 2 | (w >> 29 & 3)) << 43) >> 31);
+        else if ((w & 0xffc00000) == 0x91000000 && page[from]) page[w & 31] = page[from] + (w >> 10 & 0xfff);
+        else if ((w & 0x3fc00000) == 0x39400000 && page[from]) {
+            uint64_t to = page[from] + ((uint64_t)(w >> 10 & 0xfff) << (w >> 30));
+            if (to - lo < out->kc_size) out->variant_va = (to & ~7ull) - lo + out->kc_va;
+            return;
+        }
+    }
+}
+
+bool not_recovery(uint8_t *ram, const boot_layout *l) {
+    uint64_t *kind = l->variant_va ? (uint64_t *)(ram + (l->variant_va - l->virt_base)) : NULL;
+    if (!kind || *kind >> 60 != 7 || (*kind >> 28 & 15) != 15) return false;
+    *kind = (*kind & ~(3ull << 18)) | 2ull << 18;
+    return true;
+}
+
 /* At each start Image4 writes about ten settings, whether or not the store holds them, and polls every 10 ms for the end of each write. In its storageWrite
  * this finds the constant argument of the first call that has one, which is that sleep. */
 static void find_nonce_sleep(const uint8_t *k, size_t klen, uint64_t fileoff, uint64_t lo, boot_layout *out) {
@@ -249,6 +271,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
             uint32_t s = rd32(k + off + 24);
             snprintf(out->kexts[out->nkexts].name, sizeof out->kexts[0].name, "%s", (const char *)k + off + s);
             if (!strcmp(out->kexts[out->nkexts].name, "com.apple.security.Image4") && !in->sites) find_nonce_sleep(k, klen, rd64(k + off + 16), lo, out);
+            if (!strcmp(out->kexts[out->nkexts].name, "com.apple.kernel") && !in->sites) find_variant(k, klen, rd64(k + off + 16), lo, out);
             if (!in->sites) find_storage(k, klen, rd64(k + off + 16), out->kexts[out->nkexts].name, lo, out);
             entry_range(k, klen, rd64(k + off + 16), slide, &out->kexts[out->nkexts].lo, &out->kexts[out->nkexts].hi);
             if (out->kexts[out->nkexts].hi) out->nkexts++;
@@ -261,6 +284,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
         out->sleep_va = in->sleep_at ? out->kc_va + in->sleep_at : 0;
         out->root_check_va = in->root_check_at ? out->kc_va + in->root_check_at : 0;
         out->halt_va = in->halt_at ? out->kc_va + in->halt_at : 0;
+        out->variant_va = in->variant_at ? out->kc_va + in->variant_at : 0;
         for (int i = 0; i < 3; i++) out->storage_va[i] = in->storage_at[i] ? out->kc_va + in->storage_at[i] : 0;
         return 0;
     }

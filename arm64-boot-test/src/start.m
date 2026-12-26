@@ -133,11 +133,16 @@ static int go_to_background(char **argv) {
     return WIFEXITED(status) ? WEXITSTATUS(status) : VM_FAILED;
 }
 
+typedef struct { machine m; uint8_t *ram; boot_layout l; vm_options o; FILE *serial; const char *dir; int told; } running;
+static running *now_running;
+static void leave_recovery(int how) { if (now_running && !not_recovery(now_running->ram, &now_running->l)) (void)!write(2, "the kind of system isn't known\n", 31); }
+
 static void on_signals(void) {
     static dispatch_source_t kept[2];
     static const int all[2] = {SIGTERM, SIGQUIT};
     signal(SIGINT, SIG_IGN);
     signal(SIGHUP, SIG_IGN);
+    signal(SIGUSR2, leave_recovery);
     for (int i = 0; i < 2; i++) {
         signal(all[i], SIG_IGN);
         kept[i] = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, (uintptr_t)all[i], 0, dispatch_get_global_queue(0, 0));
@@ -148,10 +153,10 @@ static void on_signals(void) {
     }
 }
 
-typedef struct { machine m; uint8_t *ram; boot_layout l; vm_options o; FILE *serial; const char *dir; int told; } running;
 
 static int until_end(running *r) {
     char text[256];
+    now_running = r;
     int how = vm_boot(&r->m, r->ram, &r->l, &r->o);
     fclose(r->serial);
     fflush(stdout);

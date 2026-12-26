@@ -139,6 +139,13 @@ int main(void) {
     assert(storage_answers_late(code, &late, 2500) && w[2] == 0x52813880 && w[3] == 0x97ffff3d && w[16] == 0xd503245f);
     late.storage_va[2] = 0;
     assert(!storage_answers_late(code, &late, 2500));
+    boot_layout kind = {.virt_base = 0x1000, .variant_va = 0x1800};
+    uint64_t *answer = (uint64_t *)(code + 0x800);
+    assert(!not_recovery(code, &kind) && !*answer);
+    *answer = 0x70000000f28c828a;
+    assert(not_recovery(code, &kind) && *answer == 0x70000000f288828a);
+    kind.variant_va = 0;
+    assert(!not_recovery(code, &kind));
     puts("loader tests passed");
     return 0;
 }

@@ -1,8 +1,10 @@
 until uvm-window --ready
-sysctl -x kern.osvariant_status; ls /System/Library/BaseSystem; (uvm-draw as-dock 1200 > /private/tmp/dock 2>&1 &); sleep 1; export HOME=/var/root; cd /; (uvm-where --run /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/tmp/s 2>&1 &); true
+sysctl -x kern.osvariant_status
+not recovery
+sysctl -x kern.osvariant_status; (uvm-draw as-dock 1200 > /private/tmp/dock 2>&1 &); sleep 1; export HOME=/var/root; cd /; (uvm-where --run /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/tmp/s 2>&1 &); true
 uvm-window --wait 170
 uvm-window --wait 170
-uvm-window --wait 170; tail -c 600 /private/tmp/s
+uvm-window --wait 170; tail -c 600 /private/tmp/s; grep -a -i "font\|registry" /private/tmp/s | head -5 | cut -c1-300
 sleep 20; uvm-draw menu $(uvm-window --wait 1 | cut -d" " -f2) Window 2>&1 | grep "Minim\|Zoom\|New"
-launchctl list | awk '$2 != 0' | head -40
-(sleep 2; echo "mouse 5 0 0 300 200 0"; sleep 5; echo "mouse 5 0 0 90 45 0"; sleep 5) | uvm-window 2>&1 | grep -v "^icon\|^menus" | cut -c1-160
+uvm-draw look; ps -axo pid,command | grep -v "grep\|ps -ax" | grep -i "bash\|login" | cut -c1-100
+(sleep 2; echo "mouse 1 0 1 300 200 0"; echo "mouse 2 0 1 300 200 0"; sleep 5; echo "mouse 5 0 0 90 45 0"; sleep 5) | uvm-window 2>&1 | grep -v "^icon\|^menus" | cut -c1-160

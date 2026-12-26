@@ -255,6 +255,11 @@ def ask():
     for l in lines:
         t = time.time()
         deadline = max(deadline, t + 200)
+        if l == "not recovery":
+            kind = lay.get("variant", 0) and int.from_bytes(memory[lay["variant"]:lay["variant"] + 8], "little")
+            if kind: memory[lay["variant"]:lay["variant"] + 8] = (kind & ~(3 << 18) | 2 << 18).to_bytes(8, "little")
+            print(f"{time.time() - start:7.2f} the kind of system was {kind:#x}", flush=True)
+            continue
         again = l.startswith("until ") and l[6:]
         l = again or l
         for _ in range(30 if again else 1):

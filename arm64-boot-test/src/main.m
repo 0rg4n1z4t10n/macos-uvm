@@ -385,7 +385,8 @@ static int place(const char *dir, int cpus, const char *extra) {
         if (!found[0] && (w[i] & ~31u) == 0xd5184020) found[0] = 1, [j appendFormat:@"set_elr %#llx\nset_elr_reg %#x\n", l.kc_va + i * 4, w[i] & 31];
         if (!found[1] && w[i] == 0xd69f03e0) found[1] = 1, [j appendFormat:@"eret %#llx\n", l.kc_va + i * 4];
     }
-    printf("nonce slot wait %u ms at %#llx, root check at %#llx, halt at %#llx\n", l.sleep_ms, l.sleep_va, l.root_check_va, l.halt_va);
+    if (l.variant_va) [j appendFormat:@"variant %#llx\n", l.variant_va - l.virt_base];
+    printf("nonce slot wait %u ms at %#llx, root check at %#llx, halt at %#llx, kind of system at %#llx\n", l.sleep_ms, l.sleep_va, l.root_check_va, l.halt_va, l.variant_va);
     printf("aes %#llx %#llx interrupt %#x, helper instructions %d %d\n", l.aes_pa[0], l.aes_pa[1], l.aes_irq, found[0], found[1]);
     for (int i = 0; i < l.nkexts; i++) [j appendFormat:@"kext %#llx %#llx %s\n", l.kexts[i].lo, l.kexts[i].hi, l.kexts[i].name];
     [j writeToFile:[d stringByAppendingPathComponent:@"layout.txt"] atomically:NO encoding:NSUTF8StringEncoding error:nil];
@@ -757,6 +758,7 @@ static int open_app(const char *name) {
         dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
         dispatch_source_set_event_handler(stop, ^{ end_app("stopped by hand", !atomic_load(&window_seen)); });
         dispatch_resume(stop);
+        if (getenv("UVM_NOT_RECOVERY")) kill(child, SIGUSR2);
         int before = in_guest(start, out, sizeof out, 10000);
         if (before) printf("the app couldn't be started: %d %s\n", before, out);
         dispatch_async(dispatch_get_global_queue(0, 0), ^{

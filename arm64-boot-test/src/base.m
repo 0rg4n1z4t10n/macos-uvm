@@ -33,7 +33,6 @@ static NSArray<NSString *> *not_needed(NSString *root) {
     NSMutableArray *out = [@[@"/System/DriverKit", @"/System/Library/Isp", @"/usr/standalone", @"/usr/share/firmware", @"/System/Library/DriverExtensions",
                              @"/Install macOS 27 Golden Gate.app", @"/System/Installation", @"/.fseventsd"] mutableCopy];
     /* By this folder macOS's programs tell that they run in recovery. A trial, until a start without it has been seen through. */
-    if (getenv("UVM_NOT_RECOVERY")) [out addObject:@"/System/Library/BaseSystem"];
     for (NSString *n in [NSFileManager.defaultManager contentsOfDirectoryAtPath:[root stringByAppendingString:@"/System/Library/Extensions"] error:nil])
         if ([n hasPrefix:@"AGX"] || [n hasPrefix:@"AppleMobileDisp"] || [n hasPrefix:@"BCMWLAN"])
             [out addObject:[@"/System/Library/Extensions/" stringByAppendingString:n]];
@@ -250,7 +249,6 @@ int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     /* A higher number whenever this file writes something else to the disk. */
     NSMutableString *recipe = [[@"19 " stringByAppendingString:kept_jobs] mutableCopy];
-    if (getenv("UVM_NOT_RECOVERY")) [recipe appendString:@" not-recovery"];
     [recipe appendFormat:@" %@", NSProcessInfo.processInfo.operatingSystemVersionString];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-remote", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
