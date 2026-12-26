@@ -4,7 +4,7 @@ import collections, concurrent.futures, hashlib, json, os, stat, subprocess, sys
 
 disk, files, mnt = sys.argv[1], json.load(open(sys.argv[2]))["files"], sys.argv[3]
 at = 1 << 20
-loop = subprocess.run(["losetup", "-f", "--show", "-o", str(at), disk], check=True, capture_output=True, text=True).stdout.strip()
+loop = subprocess.run(["losetup", "-f", "--show", "-o", str(at), "--sizelimit", str(os.path.getsize(disk) - 2 * at), disk], check=True, capture_output=True, text=True).stdout.strip()
 # Not with -n: Debian's version then calls every volume with a journal corrupt (test_hostfs.py). It says so if it repairs anything.
 r = subprocess.run(["fsck.hfsplus", "-y", "-f", loop], capture_output=True, text=True)
 said = r.stdout.strip().splitlines() or r.stderr.splitlines() or ["nothing said"]

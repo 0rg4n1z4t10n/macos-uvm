@@ -1,0 +1,105 @@
+From 416cf20153e5a0421eff1ced7ea9c006d615a12e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 05:45:47 +0000
+Subject: [PATCH 5/5] Archives that the update's zip holds deflated; a known
+ hash for each build
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ Sources/UVMCore/WholeMacOS.swift | 38 +++++++++++++++++++++++++++-----
+ Sources/uvm/HostBase.swift       |  7 +++++-
+ 2 files changed, 39 insertions(+), 6 deletions(-)
+
+diff --git a/Sources/UVMCore/WholeMacOS.swift b/Sources/UVMCore/WholeMacOS.swift
+index 023f581b..dee23459 100644
+--- a/Sources/UVMCore/WholeMacOS.swift
++++ b/Sources/UVMCore/WholeMacOS.swift
+@@ -18,6 +18,18 @@ public enum WholeMacOS {
+     static let imageFolder = "System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld"
+     static let architecture = "x86_64h"
+ 
++    /// What `download` gives for the first and the last build of each release, from compat/whole/whole-macos.py on Linux.
++    static let sums: [String: String] = [:]
++
++    /// Whether these are the files that uvm knows for this build; nil for one that it has no hash of.
++    public static func isKnown(_ digest: String, build: String) -> Bool? { sums[build].map { $0 == digest } }
++
++    private struct Part: Sendable {
++        var name: String
++        var range: Range<UInt64>
++        var entry: ZipIndex.Entry
++    }
++
+     struct Fact: Equatable, Sendable {
+         var kind: Character
+         var mode: UInt16
+@@ -52,19 +64,24 @@ public enum WholeMacOS {
+                          progress: ProgressHandler? = nil) async throws -> String {
+         guard mkdir(root.path, 0o755) == 0 else { throw UVMError("cannot create \(root.path): \(String(cString: strerror(errno)))") }
+         let zip = try await ZipIndex.read(source)
+-        var parts: [(name: String, range: Range<UInt64>)] = []
++        var parts: [Part] = []
+         for (name, entry) in zip.entries where name == imageName || name.range(of: payloadName, options: .regularExpression) != nil {
+-            guard entry.method == 0 else { throw ZipIndex.unknown(entry.method, name) }
+-            parts.append((name, try await zip.location(of: entry, in: source)))
++            guard entry.method == 0 || entry.method == 8 && entry.size < 1 << 30 else { throw ZipIndex.unknown(entry.method, name) }
++            parts.append(Part(name: name, range: try await zip.location(of: entry, in: source), entry: entry))
+         }
+         guard parts.contains(where: { $0.name != imageName }) else { throw UVMError("Apple's update holds no files of macOS for Intel") }
+         parts.sort { $0.name == imageName || $1.name != imageName && $0.range.count > $1.range.count }
+         let count = Counter(total: parts.reduce(0) { $0 + UInt64($1.range.count) }, report: progress)
+         var facts: [String: Fact] = [:], libraries: [String: Fact] = [:]
+         try await withThrowingTaskGroup(of: [String: Fact].self) { group in
+-            func start(_ part: (name: String, range: Range<UInt64>)) {
++            func start(_ part: Part) {
+                 group.addTask {
+-                    let reader = AheadReader(source, part.range, count: count)
++                    var reader = AheadReader(source, part.range, count: count)
++                    if part.entry.method == 8 {
++                        guard let packed = try await reader.take(part.range.count) else { throw UVMError("\(part.name) is empty") }
++                        let whole = try Unpack.inflate(packed, size: Int(part.entry.size), crc: part.entry.crc)
++                        reader = AheadReader(Bytes(whole), 0..<UInt64(whole.count))
++                    }
+                     if part.name == imageName {
+                         return try await takeCache(reader, to: root.appendingPathComponent(imageFolder))
+                     }
+@@ -365,6 +382,17 @@ final class Counter: @unchecked Sendable {
+     }
+ }
+ 
++private struct Bytes: RandomAccessSource {
++    let data: Data
++    var size: UInt64 { UInt64(data.count) }
++
++    init(_ data: Data) { self.data = data }
++
++    func read(_ range: Range<UInt64>) async throws -> Data {
++        Data(data[(data.startIndex + Int(range.lowerBound))..<(data.startIndex + Int(range.upperBound))])
++    }
++}
++
+ /// Reads a part of a source from front to back, the next blocks fetched ahead.
+ final class AheadReader {
+     private static let blockSize: UInt64 = 8 << 20
+diff --git a/Sources/uvm/HostBase.swift b/Sources/uvm/HostBase.swift
+index 60ad90ac..2dbeea1c 100644
+--- a/Sources/uvm/HostBase.swift
++++ b/Sources/uvm/HostBase.swift
+@@ -30,8 +30,13 @@ enum HostBase {
+             try? fm.removeItem(at: partial)
+             try fm.createDirectory(at: partial, withIntermediateDirectories: true)
+             defer { try? fm.removeItem(at: partial) }
+-            try await WholeMacOS.download(update, to: partial.appendingPathComponent("root"), facts: partial.appendingPathComponent("facts"),
++            let sum = try await WholeMacOS.download(update, to: partial.appendingPathComponent("root"), facts: partial.appendingPathComponent("facts"),
+                                           progress: Console.progress("macOS \(entry.name)"))
++            switch WholeMacOS.isKnown(sum, build: entry.build) {
++            case true?: log("all files are those that uvm knows for \(entry.name)")
++            case false?: throw UVMError("Apple now serves other files for macOS \(entry.name) than those uvm knows (\(sum.prefix(12))…); update uvm")
++            case nil: log("uvm has no hash of macOS \(entry.name) to compare with; the files came from Apple's server over https (sha256 \(sum))")
++            }
+             try fm.moveItem(at: partial, to: kept)
+         }
+         return try map(store: store, want: want, selection: selection, unpacked: kept)
+-- 
+2.43.0
+
