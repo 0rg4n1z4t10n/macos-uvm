@@ -16,6 +16,6 @@ open(p, "w").write(s)
 P
 make -C wt build/uvm-init-x86_64 > wt.log 2>&1 || make -C wt > wt.log 2>&1 || { tail -20 wt.log; exit 1; }
 cp wt/build/uvm-init-x86_64 share/timed 2> /dev/null || cp wt/build/uvm-init share/timed || exit 1
-for i in 1 2 3; do for nosync in "" T_NOSYNC=1; do k=az$i$nosync; rm -rf vm-$k; begin $k > /dev/null
+for i in 1 2; do for nosync in "" T_NOSYNC=1; do k=az$i$nosync; rm -rf vm-$k; begin $k > /dev/null
   guest $k "cp $M/timed /private/tmp/timed; time env $nosync /private/tmp/timed writable /usr/local/n; time $w writable /usr/local/n2; mount | head -1" 2>&1 | grep -v "user\|sys\|^$" | tr '\n' ' '; echo "$nosync"
   "$B/direct-boot.sh" --stop vm-$k > /dev/null 2>&1; none_runs; done; done
