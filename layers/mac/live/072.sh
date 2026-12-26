@@ -1,5 +1,6 @@
 # Who ends Firefox: the message "sending signal 9 and force exiting process" comes from a call that gives a reason. The library shows whether Firefox makes it itself.
-. "$GITHUB_WORKSPACE/layers/mac/rounds.sh"; prepare
+. "$GITHUB_WORKSPACE/layers/mac/rounds.sh"; prepare basics firefox || exit 1
+have basics firefox
 cc -dynamiclib -w -arch x86_64 -mmacosx-version-min=13.0 -o trace.dylib "$L/mac/probe/trace.c" && codesign -f -s - trace.dylib || exit 1
 serve ff apps basics firefox || exit 1
 uc put trace.dylib /Volumes/uvmwork/trace.dylib

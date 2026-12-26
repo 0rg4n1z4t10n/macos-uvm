@@ -79,6 +79,12 @@ stop() { down "$VM"; }
 inside() {
   uc exec --timeout 420 -w /Volumes/uvmwork -- /bin/bash -c "export HOME=/Volumes/uvmwork/home W=/Volumes/uvmwork/layers/mac/probe/watch.sh; mkdir -p \$HOME s; for e in /Volumes/*/env.sh; do [ -f \$e ] && . \$e; done; cd s; $1" 2>&1 | cut -c1-420 | head -"${2:-120}"
 }
+# have LAYER...: makes those that this Mac doesn't have yet, without their tests.
+have() {
+  local l missing=
+  for l in "$@"; do [ -s "$l.img" ] || missing=1; done
+  [ -z "$missing" ] || NOTEST=1 round make "$@"
+}
 # serve NAME RECIPE LAYER...: a VM with LAYERs and Apple's services of RECIPE, its launchd running.
 serve() {
   local name=$1 r=$2; shift 2
