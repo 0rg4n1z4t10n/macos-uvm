@@ -1,0 +1,4 @@
+# Android Studio and command-line tools
+x86_64 android-studio-rabbit3-patch1-mac.dmg 37d8a6aad2b2908e6a40b3971486891542bbdd08139bda05e1ced192dbae66c8 https://edgedl.me.gvt1.com/android/studio/install/2026.2.3.7/android-studio-rabbit3-patch1-mac.dmg maker
+arm64 android-studio-rabbit3-patch1-mac_arm.dmg 5c469a647c1e686c241e217faa71cec68c2b84b2755697cc9d2016c2f910bc43 https://edgedl.me.gvt1.com/android/studio/install/2026.2.3.7/android-studio-rabbit3-patch1-mac_arm.dmg maker
+universal platform-tools.zip df21339b9371fef9b19264404338dc686f59a88a1dce634b963da344909001d6 https://dl.google.com/android/repository/platform-tools-latest-darwin.zip computed

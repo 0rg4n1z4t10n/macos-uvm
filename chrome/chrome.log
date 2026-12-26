@@ -1,0 +1,1140 @@
+chrome: googlechrome.dmg checked
+AVFAudio.framework: 3 classes, 2 constants
+AVFoundation.framework: 10 classes, 17 constants
+AuthenticationServices.framework: 14 classes, 6 constants
+CoreHaptics.framework: 4 classes, 5 constants
+CoreMIDI.framework: 14 functions, 4 constants
+CoreML.framework: 9 classes
+CoreMediaIO.framework: 1 functions
+ForceFeedback.framework: 9 functions
+GameController.framework: 4 classes, 8 constants
+LocalAuthenticationEmbeddedUI.framework: 1 classes
+MediaPlayer.framework: 3 classes, 8 constants
+MetalKit.framework: no symbols
+Quartz.framework: no symbols
+SafariServices.framework: 1 classes
+UserNotifications.framework: 8 classes, 4 constants
+Vision.framework: 3 classes, 17 constants
+== chrome x86_64: 793 MB in 400 files
+-- arm64: 19 programs, 7 libraries, needs macOS 13.0, 66 of Apple's libraries
+   signed: developer EQHXZ8M8AV hardened (19), developer EQHXZ8M8AV (7)
+   missing: AVFAudio.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AVFoundation.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AuthenticationServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreHaptics.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMIDI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreML.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMediaIO.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, ForceFeedback.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, GameController.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, LocalAuthenticationEmbeddedUI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MediaPlayer.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MetalKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Quartz.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, SafariServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, UserNotifications.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Vision.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+   missing (optional): ScreenCaptureKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+-- x86_64: 19 programs, 23 libraries, needs macOS 13.0, 66 of Apple's libraries
+   signed: developer EQHXZ8M8AV hardened (19), adhoc (16), developer EQHXZ8M8AV (7)
+   missing: AVFAudio.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AVFoundation.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AuthenticationServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreHaptics.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMIDI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreML.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMediaIO.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, ForceFeedback.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, GameController.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, LocalAuthenticationEmbeddedUI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MediaPlayer.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MetalKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Quartz.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, SafariServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, UserNotifications.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Vision.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+   missing (optional): ScreenCaptureKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+   named inside, not known: /usr/bin/fdesetup < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, /usr/bin/gktool < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Helpers/GoogleUpdater.app/Contents/MacOS/GoogleUpdater, /usr/bin/profiles < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, /usr/libexec/ApplicationFirewall < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+/home/runner/work/_temp/layer/chrome-x86_64/GoogleChrome.app
+/home/runner/work/_temp/layer/chrome-x86_64/GoogleChrome.app/Contents/MacOS/Google Chrome
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+LLVM ERROR: IO failure on output stream: Broken pipe
+== 0x3725000
+
+0000000000003700 <_ChromeMain>:
+ 3725000:      	movl	0x390(%rbx), %edi
+ 3725006:      	testq	%rdi, %rdi
+ 3725009:      	je	0x372501a <_ChromeMain+0x372191a>
+ 372500b:      	lock
+ 372500c:      	decl	(%rdi)
+ 372500e:      	jne	0x372501a <_ChromeMain+0x372191a>
+ 3725010:      	movl	$0x8, %esi
+ 3725015:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 372501a:      	leaq	0x380(%rbx), %rdi
+ 3725021:      	callq	0x27e5c90 <_ChromeMain+0x27e2590>
+ 3725026:      	movq	%r13, %rdi
+ 3725029:      	callq	0x396a50 <_ChromeMain+0x393350>
+ 372502e:      	movq	$0x0, 0x310(%rbx)
+ 3725039:      	movq	0x308(%rbx), %rax
+ 3725040:      	testq	%rax, %rax
+ 3725043:      	je	0x3725064 <_ChromeMain+0x3721964>
+ 3725045:      	movb	$0x1, 0x4(%rax)
+ 3725049:      	movq	0x308(%rbx), %rdi
+ 3725050:      	testq	%rdi, %rdi
+ 3725053:      	je	0x3725064 <_ChromeMain+0x3721964>
+ 3725055:      	lock
+ 3725056:      	decl	(%rdi)
+ 3725058:      	jne	0x3725064 <_ChromeMain+0x3721964>
+ 372505a:      	movl	$0x8, %esi
+ 372505f:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 3725064:      	movq	(%r12), %rdi
+ 3725068:      	movq	$0x0, (%r12)
+ 3725070:      	testq	%rdi, %rdi
+ 3725073:      	jne	0x3725107 <_ChromeMain+0x3721a07>
+ 3725079:      	movq	0x2d8(%rbx), %rdi
+ 3725080:      	callq	0x1d4ddb0 <_ChromeMain+0x1d4a6b0>
+ 3725085:      	movq	0x2c0(%rbx), %rdi
+ 372508c:      	callq	0x1a99d80 <_ChromeMain+0x1a96680>
+ 3725091:      	movq	0x2b0(%rbx), %r15
+ 3725098:      	movq	$0x0, 0x2b0(%rbx)
+ 37250a3:      	testq	%r15, %r15
+ 37250a6:      	je	0x37250bd <_ChromeMain+0x37219bd>
+ 37250a8:      	movq	%r15, %rdi
+ 37250ab:      	callq	0x2fdf640 <_ChromeMain+0x2fdbf40>
+ 37250b0:      	movl	$0x58, %esi
+ 37250b5:      	movq	%r15, %rdi
+ 37250b8:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 37250bd:      	movq	0x2a8(%rbx), %rdi
+ 37250c4:      	movq	$0x0, 0x2a8(%rbx)
+ 37250cf:      	testq	%rdi, %rdi
+ 37250d2:      	jne	0x3725845 <_ChromeMain+0x3722145>
+ 37250d8:      	cmpq	$0x0, 0x2a0(%rbx)
+ 37250e0:      	jne	0x3725a23 <_ChromeMain+0x3722323>
+ 37250e6:      	movq	0x258(%rbx), %rdi
+ 37250ed:      	testq	%rdi, %rdi
+ 37250f0:      	je	0x3725144 <_ChromeMain+0x3721a44>
+ 37250f2:      	movq	%rdi, %rax
+ 37250f5:      	negq	%rax
+ 37250f8:      	cmpq	%rax, 0x260(%rbx)
+ 37250ff:      	jbe	0x3725449 <_ChromeMain+0x3721d49>
+ 3725105:      	ud2
+ 3725107:      	callq	0x14a720 <_ChromeMain+0x147020>
+ 372510c:      	jmp	0x3725079 <_ChromeMain+0x3721979>
+ 3725111:      	lock
+ 3725112:      	decl	(%rdi)
+ 3725114:      	jne	0x372517b <_ChromeMain+0x3721a7b>
+ 3725116:      	movl	$0x8, %esi
+ 372511b:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 3725120:      	jmp	0x372517b <_ChromeMain+0x3721a7b>
+ 3725122:      	movq	0x180(%rbx), %rdi
+ 3725129:      	movq	0x190(%rbx), %rsi
+ 3725130:      	addq	%rsi, %rsi
+ 3725133:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 3725138:      	jmp	0x372516f <_ChromeMain+0x3721a6f>
+ 372513a:      	callq	0x14a720 <_ChromeMain+0x147020>
+ 372513f:      	jmp	0x372529f <_ChromeMain+0x3721b9f>
+ 3725144:      	cmpb	$0x0, 0x22f(%rbx)
+ 372514b:      	js	0x3725b2a <_ChromeMain+0x372242a>
+ 3725151:      	movq	0x200(%rbx), %rdi
+ 3725158:      	testq	%rdi, %rdi
+ 372515b:      	je	0x3725166 <_ChromeMain+0x3721a66>
+ 372515d:      	lock
+ 372515e:      	decl	(%rdi)
+ 3725160:      	je	0x372543a <_ChromeMain+0x3721d3a>
+ 3725166:      	cmpb	$0x0, 0x197(%rbx)
+ 372516d:      	js	0x3725122 <_ChromeMain+0x3721a22>
+ 372516f:      	movq	0x170(%rbx), %rdi
+ 3725176:      	testq	%rdi, %rdi
+ 3725179:      	jne	0x3725111 <_ChromeMain+0x3721a11>
+ 372517b:      	movq	0x168(%rbx), %rdi
+ 3725182:      	movq	$0x0, 0x168(%rbx)
+ 372518d:      	testq	%rdi, %rdi
+ 3725190:      	je	0x3725197 <_ChromeMain+0x3721a97>
+ 3725192:      	callq	0x2d8c4a0 <_ChromeMain+0x2d88da0>
+ 3725197:      	movq	0x160(%rbx), %r15
+ 372519e:      	movq	$0x0, 0x160(%rbx)
+ 37251a9:      	testq	%r15, %r15
+ 37251ac:      	je	0x37251dd <_ChromeMain+0x3721add>
+ 37251ae:      	leaq	0xc7f9acb(%rip), %rax   ## 0xff1ec80 <dyld_stub_binder+0xff1ec80>
+ 37251b5:      	movq	%rax, (%r15)
+ 37251b8:      	movq	0x8(%r15), %rdi
+ 37251bc:      	movq	%rdi, %rax
+ 37251bf:      	andq	%r14, %rax
+ 37251c2:      	cmpq	0xd2767ff(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 37251c9:      	jne	0x37251d0 <_ChromeMain+0x3721ad0>
+ 37251cb:      	callq	0x4cb70 <_ChromeMain+0x49470>
+ 37251d0:      	movl	$0x10, %esi
+ 37251d5:      	movq	%r15, %rdi
+ 37251d8:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 37251dd:      	movq	0x158(%rbx), %r15
+ 37251e4:      	movq	$0x0, 0x158(%rbx)
+ 37251ef:      	testq	%r15, %r15
+ 37251f2:      	jne	0x3725b61 <_ChromeMain+0x3722461>
+ 37251f8:      	movq	0x148(%rbx), %rdi
+ 37251ff:      	callq	*0xc5dbec3(%rip)        ## 0xfd010c8 <dyld_stub_binder+0xfd010c8>
+ 3725205:      	movq	0x140(%rbx), %r15
+ 372520c:      	movq	$0x0, 0x140(%rbx)
+ 3725217:      	testq	%r15, %r15
+ 372521a:      	jne	0x3725b7b <_ChromeMain+0x372247b>
+ 3725220:      	movq	0x138(%rbx), %rdi
+ 3725227:      	cmpq	0xd4dad82(%rip), %rdi   ## 0x10bfffb0 <dyld_stub_binder+0x10bfffb0>
+ 372522e:      	je	0x37259ff <_ChromeMain+0x37222ff>
+ 3725234:      	movq	%rdi, %rax
+ 3725237:      	andq	%r14, %rax
+ 372523a:      	cmpq	0xd276787(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 3725241:      	jne	0x3725248 <_ChromeMain+0x3721b48>
+ 3725243:      	callq	0x10f20 <_ChromeMain+0xd820>
+ 3725248:      	xorl	%r15d, %r15d
+ 372524b:      	movq	%r15, 0x138(%rbx)
+ 3725252:      	movq	0x128(%rbx), %rdi
+ 3725259:      	movq	0xc5dbe68(%rip), %r12   ## 0xfd010c8 <dyld_stub_binder+0xfd010c8>
+ 3725260:      	callq	*%r12
+ 3725263:      	movq	0x120(%rbx), %rdi
+ 372526a:      	callq	*%r12
+ 372526d:      	movq	0x118(%rbx), %rdi
+ 3725274:      	movq	%r15, 0x118(%rbx)
+ 372527b:      	testq	%rdi, %rdi
+ 372527e:      	jne	0x3725b11 <_ChromeMain+0x3722411>
+ 3725284:      	movq	0x108(%rbx), %rdi
+ 372528b:      	movq	$0x0, 0x108(%rbx)
+ 3725296:      	testq	%rdi, %rdi
+ 3725299:      	jne	0x372513a <_ChromeMain+0x3721a3a>
+ 372529f:      	movq	0x100(%rbx), %rdi
+ 37252a6:      	movq	$0x0, 0x100(%rbx)
+ 37252b1:      	testq	%rdi, %rdi
+ 37252b4:      	je	0x37252bb <_ChromeMain+0x3721bbb>
+ 37252b6:      	callq	0x28877e0 <_ChromeMain+0x28840e0>
+ 37252bb:      	movq	0xf8(%rbx), %rdi
+ 37252c2:      	movq	%rdi, %rax
+ 37252c5:      	andq	%r14, %rax
+ 37252c8:      	cmpq	0xd2766f9(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 37252cf:      	jne	0x37252d6 <_ChromeMain+0x3721bd6>
+ 37252d1:      	callq	0x10f20 <_ChromeMain+0xd820>
+ 37252d6:      	movq	$0x0, 0xf8(%rbx)
+ 37252e1:      	movq	0xe0(%rbx), %rdi
+ 37252e8:      	movq	%rdi, %rax
+ 37252eb:      	andq	%r14, %rax
+ 37252ee:      	cmpq	0xd2766d3(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 37252f5:      	je	0x3725a0f <_ChromeMain+0x372230f>
+ 37252fb:      	movq	$0x0, 0xe0(%rbx)
+ 3725306:      	movq	0xc8(%rbx), %r15
+ 372530d:      	testq	%r15, %r15
+ 3725310:      	je	0x3725398 <_ChromeMain+0x3721c98>
+ 3725316:      	movq	0xd0(%rbx), %r12
+ 372531d:      	shlq	$0x3, %r12
+ 3725321:      	movq	%r15, %rdi
+ 3725324:      	je	0x372537a <_ChromeMain+0x3721c7a>
+ 3725326:      	leaq	-0x8(%r15), %r14
+ 372532a:      	movq	%r14, %r13
+ 372532d:      	addq	%r12, %r13
+ 3725330:      	je	0x3725105 <_ChromeMain+0x3721a05>
+ 3725336:      	movq	(%r13), %rdi
+ 372533a:      	movq	%rdi, %rax
+ 372533d:      	movabsq	$-0x400000000, %rcx     ## imm = 0xFFFFFFFC00000000
+ 3725347:      	andq	%rcx, %rax
+ 372534a:      	cmpq	0xd276677(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 3725351:      	jne	0x3725358 <_ChromeMain+0x3721c58>
+ 3725353:      	callq	0x10f20 <_ChromeMain+0xd820>
+ 3725358:      	movq	$0x0, (%r13)
+ 3725360:      	addq	$-0x8, %r12
+ 3725364:      	jne	0x372532a <_ChromeMain+0x3721c2a>
+ 3725366:      	leaq	0xc8(%rbx), %rax
+ 372536d:      	movq	(%rax), %rdi
+ 3725370:      	movabsq	$-0x400000000, %r14     ## imm = 0xFFFFFFFC00000000
+ 372537a:      	subq	%rdi, %r15
+ 372537d:      	sarq	$0x3, %r15
+ 3725381:      	movq	%r15, 0xd0(%rbx)
+== 0x2c84f60
+
+0000000000003700 <_ChromeMain>:
+ 2c84f60:      	movl	%esi, %edi
+ 2c84f62:      	callq	0x9eddbb0 <_ChromeMain+0x9eda4b0>
+ 2c84f67:      	movq	-0x58(%rbp), %rax
+ 2c84f6b:      	movb	$0x1, 0x20(%rax)
+ 2c84f6f:      	movq	0x18(%rax), %rdi
+ 2c84f73:      	movq	$0x0, 0x18(%rax)
+ 2c84f7b:      	jmp	0x2c84df1 <_ChromeMain+0x2c816f1>
+ 2c84f80:      	pushq	%rbp
+ 2c84f81:      	movq	%rsp, %rbp
+ 2c84f84:      	cmpl	0xdf744d6(%rip), %edi   ## 0x10bf9460 <dyld_stub_binder+0x10bf9460>
+ 2c84f8a:      	jl	0x2c84fad <_ChromeMain+0x2c818ad>
+ 2c84f8c:      	cmpl	$0x0, 0xdd16851(%rip)   ## 0x1099b7e4 <dyld_stub_binder+0x1099b7e4>
+ 2c84f93:      	setne	%al
+ 2c84f96:      	cmpq	$0x0, 0xdf744d2(%rip)   ## 0x10bf9470 <dyld_stub_binder+0x10bf9470>
+ 2c84f9e:      	setne	%cl
+ 2c84fa1:      	orb	%al, %cl
+ 2c84fa3:      	cmpl	$0x2, %edi
+ 2c84fa6:      	setge	%al
+ 2c84fa9:      	orb	%cl, %al
+ 2c84fab:      	popq	%rbp
+ 2c84fac:      	retq
+ 2c84fad:      	xorl	%eax, %eax
+ 2c84faf:      	popq	%rbp
+ 2c84fb0:      	retq
+ 2c84fb1:      	nopw	%cs:(%rax,%rax)
+ 2c84fc0:      	pushq	%rbp
+ 2c84fc1:      	movq	%rsp, %rbp
+ 2c84fc4:      	pushq	%r15
+ 2c84fc6:      	pushq	%r14
+ 2c84fc8:      	pushq	%rbx
+ 2c84fc9:      	subq	$0x28, %rsp
+ 2c84fcd:      	cmpq	$0x0, 0xb0(%rdi)
+ 2c84fd5:      	jne	0x2c84fee <_ChromeMain+0x2c818ee>
+ 2c84fd7:      	movq	0x90(%rdi), %rdi
+ 2c84fde:      	callq	0x2c85040 <_ChromeMain+0x2c81940>
+ 2c84fe3:      	addq	$0x28, %rsp
+ 2c84fe7:      	popq	%rbx
+ 2c84fe8:      	popq	%r14
+ 2c84fea:      	popq	%r15
+ 2c84fec:      	popq	%rbp
+ 2c84fed:      	retq
+ 2c84fee:      	leaq	0xcc28378(%rip), %rsi   ## 0xf8ad36d <dyld_stub_binder+0xf8ad36d>   "../../ui/views/cocoa/native_widget_mac_ns_window_host.mm"
+ 2c84ff5:      	leaq	-0x40(%rbp), %r15
+ 2c84ff9:      	movq	%rdi, %rbx
+ 2c84ffc:      	movq	%r15, %rdi
+ 2c84fff:      	movl	$0x6fa, %edx            ## imm = 0x6FA
+ 2c85004:      	callq	0x9edd580 <_ChromeMain+0x9ed9e80>
+ 2c85009:      	leaq	0xcc283e6(%rip), %rsi   ## 0xf8ad3f6 <dyld_stub_binder+0xf8ad3f6>   "children_.empty()"
+ 2c85010:      	leaq	-0x20(%rbp), %r14
+ 2c85014:      	movq	%r14, %rdi
+ 2c85017:      	movl	$0xa3, %edx
+ 2c8501c:      	movq	%r15, %rcx
+ 2c8501f:      	callq	0x9ed9130 <_ChromeMain+0x9ed5a30>
+ 2c85024:      	movq	%r14, %rdi
+ 2c85027:      	callq	0x9ed94f0 <_ChromeMain+0x9ed5df0>
+ 2c8502c:      	movq	%rbx, %rdi
+ 2c8502f:      	jmp	0x2c84fd7 <_ChromeMain+0x2c818d7>
+ 2c85031:      	nopw	%cs:(%rax,%rax)
+ 2c85040:      	pushq	%rbp
+ 2c85041:      	movq	%rsp, %rbp
+ 2c85044:      	pushq	%r15
+ 2c85046:      	pushq	%r14
+ 2c85048:      	pushq	%rbx
+ 2c85049:      	subq	$0x28, %rsp
+ 2c8504d:      	movq	%rdi, %rbx
+ 2c85050:      	movq	0x48(%rdi), %rax
+ 2c85054:      	testq	%rax, %rax
+ 2c85057:      	je	0x2c85162 <_ChromeMain+0x2c81a62>
+ 2c8505d:      	leaq	0x118(%rax), %rcx
+ 2c85064:      	leaq	0x140(%rax), %rdx
+ 2c8506b:      	cmpq	$0x0, 0x108(%rax)
+ 2c85073:      	cmoveq	%rdx, %rcx
+ 2c85077:      	cmpq	$0x0, (%rcx)
+ 2c8507b:      	je	0x2c85162 <_ChromeMain+0x2c81a62>
+ 2c85081:      	movq	0x78(%rbx), %rdi
+ 2c85085:      	testq	%rdi, %rdi
+ 2c85088:      	jne	0x2c85125 <_ChromeMain+0x2c81a25>
+ 2c8508e:      	xorl	%edi, %edi
+ 2c85090:      	movabsq	$-0x400000000, %rax     ## imm = 0xFFFFFFFC00000000
+ 2c8509a:      	andq	%rdi, %rax
+ 2c8509d:      	cmpq	0xdd16924(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 2c850a4:      	jne	0x2c850ab <_ChromeMain+0x2c819ab>
+ 2c850a6:      	callq	0x10f20 <_ChromeMain+0xd820>
+ 2c850ab:      	xorl	%eax, %eax
+ 2c850ad:      	movq	%rax, 0x78(%rbx)
+ 2c850b1:      	movq	0x48(%rbx), %r14
+ 2c850b5:      	movq	%rax, 0x48(%rbx)
+ 2c850b9:      	testq	%r14, %r14
+ 2c850bc:      	je	0x2c850d3 <_ChromeMain+0x2c819d3>
+ 2c850be:      	movq	%r14, %rdi
+ 2c850c1:      	callq	0x3724c20 <_ChromeMain+0x3721520>
+ 2c850c6:      	movl	$0x3b0, %esi            ## imm = 0x3B0
+ 2c850cb:      	movq	%r14, %rdi
+ 2c850ce:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 2c850d3:      	movl	0x50(%rbx), %r14d
+ 2c850d7:      	movq	0x30(%rbx), %rax
+ 2c850db:      	testq	%rax, %rax
+ 2c850de:      	je	0x2c85106 <_ChromeMain+0x2c81a06>
+ 2c850e0:      	cmpb	$0x0, 0x4(%rax)
+ 2c850e4:      	jne	0x2c85106 <_ChromeMain+0x2c81a06>
+ 2c850e6:      	cmpq	$0x0, 0x38(%rbx)
+ 2c850eb:      	je	0x2c85106 <_ChromeMain+0x2c81a06>
+ 2c850ed:      	movq	0x30(%rbx), %rax
+ 2c850f1:      	testq	%rax, %rax
+ 2c850f4:      	je	0x2c8515f <_ChromeMain+0x2c81a5f>
+ 2c850f6:      	cmpb	$0x0, 0x4(%rax)
+ 2c850fa:      	jne	0x2c8515f <_ChromeMain+0x2c81a5f>
+ 2c850fc:      	movq	0x38(%rbx), %rdi
+ 2c85100:      	movq	(%rdi), %rax
+ 2c85103:      	callq	*0x70(%rax)
+ 2c85106:      	testq	%rbx, %rbx
+ 2c85109:      	je	0x2c8511a <_ChromeMain+0x2c81a1a>
+ 2c8510b:      	cmpl	$0x1, %r14d
+ 2c8510f:      	ja	0x2c8511a <_ChromeMain+0x2c81a1a>
+ 2c85111:      	movq	(%rbx), %rax
+ 2c85114:      	movq	%rbx, %rdi
+ 2c85117:      	callq	*0x8(%rax)
+ 2c8511a:      	addq	$0x28, %rsp
+ 2c8511e:      	popq	%rbx
+ 2c8511f:      	popq	%r14
+ 2c85121:      	popq	%r15
+ 2c85123:      	popq	%rbp
+ 2c85124:      	retq
+ 2c85125:      	cmpq	$0x0, 0x18(%rdi)
+ 2c8512a:      	jne	0x2c851a2 <_ChromeMain+0x2c81aa2>
+ 2c8512c:      	leaq	0x8(%rbx), %rsi
+ 2c85130:      	addq	$0x60, %rdi
+ 2c85134:      	callq	0xf770b0 <_ChromeMain+0xf739b0>
+ 2c85139:      	movq	0x78(%rbx), %rdi
+ 2c8513d:      	movq	0x88(%rbx), %rsi
+ 2c85144:      	testq	%rsi, %rsi
+ 2c85147:      	je	0x2c85090 <_ChromeMain+0x2c81990>
+ 2c8514d:      	addq	$0x60, %rdi
+ 2c85151:      	callq	0xf770b0 <_ChromeMain+0xf739b0>
+ 2c85156:      	movq	0x78(%rbx), %rdi
+ 2c8515a:      	jmp	0x2c85090 <_ChromeMain+0x2c81990>
+ 2c8515f:      	int3
+ 2c85160:      	ud2
+ 2c85162:      	leaq	0xcc28a44(%rip), %rsi   ## 0xf8adbad <dyld_stub_binder+0xf8adbad>   "../../ui/views/widget/native_widget_mac.mm"
+ 2c85169:      	leaq	-0x40(%rbp), %r14
+ 2c8516d:      	movq	%r14, %rdi
+ 2c85170:      	movl	$0xa8, %edx
+ 2c85175:      	callq	0x9edd580 <_ChromeMain+0x9ed9e80>
+ 2c8517a:      	leaq	0xcc28a1a(%rip), %rsi   ## 0xf8adb9b <dyld_stub_binder+0xf8adb9b>   "GetNSWindowMojo()"
+ 2c85181:      	leaq	-0x20(%rbp), %r15
+ 2c85185:      	movq	%r15, %rdi
+ 2c85188:      	movl	$0xa3, %edx
+ 2c8518d:      	movq	%r14, %rcx
+ 2c85190:      	callq	0x9ed9130 <_ChromeMain+0x9ed5a30>
+ 2c85195:      	movq	%r15, %rdi
+ 2c85198:      	callq	0x9ed94f0 <_ChromeMain+0x9ed5df0>
+ 2c8519d:      	jmp	0x2c85081 <_ChromeMain+0x2c81981>
+ 2c851a2:      	movq	%rbx, %rdi
+ 2c851a5:      	xorl	%edx, %edx
+ 2c851a7:      	callq	0x262d920 <_ChromeMain+0x262a220>
+ 2c851ac:      	movq	0x78(%rbx), %rdi
+ 2c851b0:      	jmp	0x2c8512c <_ChromeMain+0x2c81a2c>
+ 2c851b5:      	nopw	%cs:(%rax,%rax)
+ 2c851c0:      	pushq	%rbp
+ 2c851c1:      	movq	%rsp, %rbp
+ 2c851c4:      	pushq	%rbx
+ 2c851c5:      	pushq	%rax
+ 2c851c6:      	movq	%rdi, %rbx
+ 2c851c9:      	callq	0x2c851f0 <_ChromeMain+0x2c81af0>
+ 2c851ce:      	movl	$0xb8, %esi
+ 2c851d3:      	movq	%rbx, %rdi
+ 2c851d6:      	addq	$0x8, %rsp
+ 2c851da:      	popq	%rbx
+ 2c851db:      	popq	%rbp
+ 2c851dc:      	jmp	0x49a0 <_ChromeMain+0x12a0>
+ 2c851e1:      	nopw	%cs:(%rax,%rax)
+ 2c851f0:      	pushq	%rbp
+ 2c851f1:      	movq	%rsp, %rbp
+ 2c851f4:      	pushq	%r15
+ 2c851f6:      	pushq	%r14
+ 2c851f8:      	pushq	%r12
+ 2c851fa:      	pushq	%rbx
+ 2c851fb:      	movq	%rdi, %rbx
+ 2c851fe:      	leaq	0xd6088db(%rip), %rax   ## 0x1028dae0 <dyld_stub_binder+0x1028dae0>
+ 2c85205:      	movq	%rax, (%rdi)
+ 2c85208:      	leaq	0xd608ca9(%rip), %rax   ## 0x1028deb8 <dyld_stub_binder+0x1028deb8>
+ 2c8520f:      	movq	%rax, 0x8(%rdi)
+ 2c85213:      	leaq	0xd608cd6(%rip), %rax   ## 0x1028def0 <dyld_stub_binder+0x1028def0>
+ 2c8521a:      	movq	%rax, 0x10(%rdi)
+ 2c8521e:      	leaq	0xd608cf3(%rip), %rax   ## 0x1028df18 <dyld_stub_binder+0x1028df18>
+ 2c85225:      	movq	%rax, 0x18(%rdi)
+ 2c85229:      	cmpl	$0x1, 0x50(%rdi)
+ 2c8522d:      	je	0x2c854e2 <_ChromeMain+0x2c81de2>
+ 2c85233:      	movq	0x48(%rbx), %rdi
+ 2c85237:      	testq	%rdi, %rdi
+ 2c8523a:      	je	0x2c85245 <_ChromeMain+0x2c81b45>
+ 2c8523c:      	leaq	0x18(%rbx), %r14
+ 2c85240:      	callq	0x2c85560 <_ChromeMain+0x2c81e60>
+ 2c85245:      	movq	$0x0, 0xb0(%rbx)
+ 2c85250:      	movq	0xa8(%rbx), %rax
+ 2c85257:      	testq	%rax, %rax
+ 2c8525a:      	je	0x2c8527b <_ChromeMain+0x2c81b7b>
+ 2c8525c:      	movb	$0x1, 0x4(%rax)
+ 2c85260:      	movq	0xa8(%rbx), %rdi
+ 2c85267:      	testq	%rdi, %rdi
+ 2c8526a:      	je	0x2c8527b <_ChromeMain+0x2c81b7b>
+ 2c8526c:      	lock
+ 2c8526d:      	decl	(%rdi)
+ 2c8526f:      	jne	0x2c8527b <_ChromeMain+0x2c81b7b>
+ 2c85271:      	movl	$0x8, %esi
+ 2c85276:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 2c8527b:      	leaq	0x98(%rbx), %rdi
+ 2c85282:      	callq	0x9c8b20 <_ChromeMain+0x9c5420>
+ 2c85287:      	movq	0x90(%rbx), %r14
+ 2c8528e:      	movq	$0x0, 0x90(%rbx)
+ 2c85299:      	testq	%r14, %r14
+ 2c8529c:      	jne	0x2c8551e <_ChromeMain+0x2c81e1e>
+ 2c852a2:      	movq	0x88(%rbx), %rdi
+ 2c852a9:      	movq	$0x0, 0x88(%rbx)
+ 2c852b4:      	testq	%rdi, %rdi
+ 2c852b7:      	je	0x2c852c3 <_ChromeMain+0x2c81bc3>
+ 2c852b9:      	movl	$0x8, %esi
+ 2c852be:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 2c852c3:      	movq	0x80(%rbx), %rdi
+ 2c852ca:      	movq	$0x0, 0x80(%rbx)
+ 2c852d5:      	testq	%rdi, %rdi
+ 2c852d8:      	je	0x2c852e0 <_ChromeMain+0x2c81be0>
+ 2c852da:      	movq	(%rdi), %rax
+ 2c852dd:      	callq	*0x8(%rax)
+ 2c852e0:      	movq	0x78(%rbx), %rdi
+== 0x2c85040
+
+0000000000003700 <_ChromeMain>:
+ 2c85040:      	pushq	%rbp
+ 2c85041:      	movq	%rsp, %rbp
+ 2c85044:      	pushq	%r15
+ 2c85046:      	pushq	%r14
+ 2c85048:      	pushq	%rbx
+ 2c85049:      	subq	$0x28, %rsp
+ 2c8504d:      	movq	%rdi, %rbx
+ 2c85050:      	movq	0x48(%rdi), %rax
+ 2c85054:      	testq	%rax, %rax
+ 2c85057:      	je	0x2c85162 <_ChromeMain+0x2c81a62>
+ 2c8505d:      	leaq	0x118(%rax), %rcx
+ 2c85064:      	leaq	0x140(%rax), %rdx
+ 2c8506b:      	cmpq	$0x0, 0x108(%rax)
+ 2c85073:      	cmoveq	%rdx, %rcx
+ 2c85077:      	cmpq	$0x0, (%rcx)
+ 2c8507b:      	je	0x2c85162 <_ChromeMain+0x2c81a62>
+ 2c85081:      	movq	0x78(%rbx), %rdi
+ 2c85085:      	testq	%rdi, %rdi
+ 2c85088:      	jne	0x2c85125 <_ChromeMain+0x2c81a25>
+ 2c8508e:      	xorl	%edi, %edi
+ 2c85090:      	movabsq	$-0x400000000, %rax     ## imm = 0xFFFFFFFC00000000
+ 2c8509a:      	andq	%rdi, %rax
+ 2c8509d:      	cmpq	0xdd16924(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 2c850a4:      	jne	0x2c850ab <_ChromeMain+0x2c819ab>
+ 2c850a6:      	callq	0x10f20 <_ChromeMain+0xd820>
+ 2c850ab:      	xorl	%eax, %eax
+ 2c850ad:      	movq	%rax, 0x78(%rbx)
+ 2c850b1:      	movq	0x48(%rbx), %r14
+ 2c850b5:      	movq	%rax, 0x48(%rbx)
+ 2c850b9:      	testq	%r14, %r14
+ 2c850bc:      	je	0x2c850d3 <_ChromeMain+0x2c819d3>
+ 2c850be:      	movq	%r14, %rdi
+ 2c850c1:      	callq	0x3724c20 <_ChromeMain+0x3721520>
+ 2c850c6:      	movl	$0x3b0, %esi            ## imm = 0x3B0
+ 2c850cb:      	movq	%r14, %rdi
+ 2c850ce:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 2c850d3:      	movl	0x50(%rbx), %r14d
+ 2c850d7:      	movq	0x30(%rbx), %rax
+ 2c850db:      	testq	%rax, %rax
+ 2c850de:      	je	0x2c85106 <_ChromeMain+0x2c81a06>
+ 2c850e0:      	cmpb	$0x0, 0x4(%rax)
+ 2c850e4:      	jne	0x2c85106 <_ChromeMain+0x2c81a06>
+ 2c850e6:      	cmpq	$0x0, 0x38(%rbx)
+ 2c850eb:      	je	0x2c85106 <_ChromeMain+0x2c81a06>
+ 2c850ed:      	movq	0x30(%rbx), %rax
+ 2c850f1:      	testq	%rax, %rax
+ 2c850f4:      	je	0x2c8515f <_ChromeMain+0x2c81a5f>
+ 2c850f6:      	cmpb	$0x0, 0x4(%rax)
+ 2c850fa:      	jne	0x2c8515f <_ChromeMain+0x2c81a5f>
+ 2c850fc:      	movq	0x38(%rbx), %rdi
+ 2c85100:      	movq	(%rdi), %rax
+ 2c85103:      	callq	*0x70(%rax)
+ 2c85106:      	testq	%rbx, %rbx
+ 2c85109:      	je	0x2c8511a <_ChromeMain+0x2c81a1a>
+ 2c8510b:      	cmpl	$0x1, %r14d
+ 2c8510f:      	ja	0x2c8511a <_ChromeMain+0x2c81a1a>
+ 2c85111:      	movq	(%rbx), %rax
+ 2c85114:      	movq	%rbx, %rdi
+ 2c85117:      	callq	*0x8(%rax)
+ 2c8511a:      	addq	$0x28, %rsp
+ 2c8511e:      	popq	%rbx
+ 2c8511f:      	popq	%r14
+ 2c85121:      	popq	%r15
+ 2c85123:      	popq	%rbp
+ 2c85124:      	retq
+ 2c85125:      	cmpq	$0x0, 0x18(%rdi)
+ 2c8512a:      	jne	0x2c851a2 <_ChromeMain+0x2c81aa2>
+ 2c8512c:      	leaq	0x8(%rbx), %rsi
+ 2c85130:      	addq	$0x60, %rdi
+ 2c85134:      	callq	0xf770b0 <_ChromeMain+0xf739b0>
+ 2c85139:      	movq	0x78(%rbx), %rdi
+ 2c8513d:      	movq	0x88(%rbx), %rsi
+ 2c85144:      	testq	%rsi, %rsi
+ 2c85147:      	je	0x2c85090 <_ChromeMain+0x2c81990>
+ 2c8514d:      	addq	$0x60, %rdi
+ 2c85151:      	callq	0xf770b0 <_ChromeMain+0xf739b0>
+ 2c85156:      	movq	0x78(%rbx), %rdi
+ 2c8515a:      	jmp	0x2c85090 <_ChromeMain+0x2c81990>
+ 2c8515f:      	int3
+ 2c85160:      	ud2
+ 2c85162:      	leaq	0xcc28a44(%rip), %rsi   ## 0xf8adbad <dyld_stub_binder+0xf8adbad>   "../../ui/views/widget/native_widget_mac.mm"
+ 2c85169:      	leaq	-0x40(%rbp), %r14
+ 2c8516d:      	movq	%r14, %rdi
+ 2c85170:      	movl	$0xa8, %edx
+ 2c85175:      	callq	0x9edd580 <_ChromeMain+0x9ed9e80>
+ 2c8517a:      	leaq	0xcc28a1a(%rip), %rsi   ## 0xf8adb9b <dyld_stub_binder+0xf8adb9b>   "GetNSWindowMojo()"
+ 2c85181:      	leaq	-0x20(%rbp), %r15
+ 2c85185:      	movq	%r15, %rdi
+ 2c85188:      	movl	$0xa3, %edx
+ 2c8518d:      	movq	%r14, %rcx
+ 2c85190:      	callq	0x9ed9130 <_ChromeMain+0x9ed5a30>
+ 2c85195:      	movq	%r15, %rdi
+ 2c85198:      	callq	0x9ed94f0 <_ChromeMain+0x9ed5df0>
+ 2c8519d:      	jmp	0x2c85081 <_ChromeMain+0x2c81981>
+ 2c851a2:      	movq	%rbx, %rdi
+ 2c851a5:      	xorl	%edx, %edx
+ 2c851a7:      	callq	0x262d920 <_ChromeMain+0x262a220>
+ 2c851ac:      	movq	0x78(%rbx), %rdi
+ 2c851b0:      	jmp	0x2c8512c <_ChromeMain+0x2c81a2c>
+ 2c851b5:      	nopw	%cs:(%rax,%rax)
+ 2c851c0:      	pushq	%rbp
+ 2c851c1:      	movq	%rsp, %rbp
+ 2c851c4:      	pushq	%rbx
+ 2c851c5:      	pushq	%rax
+ 2c851c6:      	movq	%rdi, %rbx
+ 2c851c9:      	callq	0x2c851f0 <_ChromeMain+0x2c81af0>
+ 2c851ce:      	movl	$0xb8, %esi
+ 2c851d3:      	movq	%rbx, %rdi
+ 2c851d6:      	addq	$0x8, %rsp
+ 2c851da:      	popq	%rbx
+ 2c851db:      	popq	%rbp
+ 2c851dc:      	jmp	0x49a0 <_ChromeMain+0x12a0>
+ 2c851e1:      	nopw	%cs:(%rax,%rax)
+ 2c851f0:      	pushq	%rbp
+ 2c851f1:      	movq	%rsp, %rbp
+ 2c851f4:      	pushq	%r15
+ 2c851f6:      	pushq	%r14
+ 2c851f8:      	pushq	%r12
+ 2c851fa:      	pushq	%rbx
+ 2c851fb:      	movq	%rdi, %rbx
+ 2c851fe:      	leaq	0xd6088db(%rip), %rax   ## 0x1028dae0 <dyld_stub_binder+0x1028dae0>
+ 2c85205:      	movq	%rax, (%rdi)
+ 2c85208:      	leaq	0xd608ca9(%rip), %rax   ## 0x1028deb8 <dyld_stub_binder+0x1028deb8>
+ 2c8520f:      	movq	%rax, 0x8(%rdi)
+ 2c85213:      	leaq	0xd608cd6(%rip), %rax   ## 0x1028def0 <dyld_stub_binder+0x1028def0>
+ 2c8521a:      	movq	%rax, 0x10(%rdi)
+ 2c8521e:      	leaq	0xd608cf3(%rip), %rax   ## 0x1028df18 <dyld_stub_binder+0x1028df18>
+ 2c85225:      	movq	%rax, 0x18(%rdi)
+ 2c85229:      	cmpl	$0x1, 0x50(%rdi)
+ 2c8522d:      	je	0x2c854e2 <_ChromeMain+0x2c81de2>
+ 2c85233:      	movq	0x48(%rbx), %rdi
+ 2c85237:      	testq	%rdi, %rdi
+ 2c8523a:      	je	0x2c85245 <_ChromeMain+0x2c81b45>
+ 2c8523c:      	leaq	0x18(%rbx), %r14
+ 2c85240:      	callq	0x2c85560 <_ChromeMain+0x2c81e60>
+ 2c85245:      	movq	$0x0, 0xb0(%rbx)
+ 2c85250:      	movq	0xa8(%rbx), %rax
+ 2c85257:      	testq	%rax, %rax
+ 2c8525a:      	je	0x2c8527b <_ChromeMain+0x2c81b7b>
+ 2c8525c:      	movb	$0x1, 0x4(%rax)
+ 2c85260:      	movq	0xa8(%rbx), %rdi
+ 2c85267:      	testq	%rdi, %rdi
+ 2c8526a:      	je	0x2c8527b <_ChromeMain+0x2c81b7b>
+ 2c8526c:      	lock
+ 2c8526d:      	decl	(%rdi)
+ 2c8526f:      	jne	0x2c8527b <_ChromeMain+0x2c81b7b>
+ 2c85271:      	movl	$0x8, %esi
+ 2c85276:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 2c8527b:      	leaq	0x98(%rbx), %rdi
+ 2c85282:      	callq	0x9c8b20 <_ChromeMain+0x9c5420>
+ 2c85287:      	movq	0x90(%rbx), %r14
+ 2c8528e:      	movq	$0x0, 0x90(%rbx)
+ 2c85299:      	testq	%r14, %r14
+ 2c8529c:      	jne	0x2c8551e <_ChromeMain+0x2c81e1e>
+ 2c852a2:      	movq	0x88(%rbx), %rdi
+ 2c852a9:      	movq	$0x0, 0x88(%rbx)
+ 2c852b4:      	testq	%rdi, %rdi
+ 2c852b7:      	je	0x2c852c3 <_ChromeMain+0x2c81bc3>
+ 2c852b9:      	movl	$0x8, %esi
+ 2c852be:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 2c852c3:      	movq	0x80(%rbx), %rdi
+ 2c852ca:      	movq	$0x0, 0x80(%rbx)
+ 2c852d5:      	testq	%rdi, %rdi
+ 2c852d8:      	je	0x2c852e0 <_ChromeMain+0x2c81be0>
+ 2c852da:      	movq	(%rdi), %rax
+ 2c852dd:      	callq	*0x8(%rax)
+ 2c852e0:      	movq	0x78(%rbx), %rdi
+ 2c852e4:      	movabsq	$-0x400000000, %rax     ## imm = 0xFFFFFFFC00000000
+ 2c852ee:      	andq	%rdi, %rax
+ 2c852f1:      	cmpq	0xdd166d0(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 2c852f8:      	je	0x2c854cd <_ChromeMain+0x2c81dcd>
+ 2c852fe:      	movq	$0x0, 0x78(%rbx)
+ 2c85306:      	cmpb	$0x0, 0x6f(%rbx)
+ 2c8530a:      	js	0x2c85502 <_ChromeMain+0x2c81e02>
+ 2c85310:      	movq	0x48(%rbx), %r14
+ 2c85314:      	movq	$0x0, 0x48(%rbx)
+ 2c8531c:      	testq	%r14, %r14
+ 2c8531f:      	jne	0x2c85538 <_ChromeMain+0x2c81e38>
+ 2c85325:      	movq	0x40(%rbx), %rdi
+ 2c85329:      	movq	$0x0, 0x40(%rbx)
+ 2c85331:      	testq	%rdi, %rdi
+ 2c85334:      	jne	0x2c854d7 <_ChromeMain+0x2c81dd7>
+ 2c8533a:      	movq	0x30(%rbx), %rdi
+ 2c8533e:      	testq	%rdi, %rdi
+ 2c85341:      	jne	0x2c85383 <_ChromeMain+0x2c81c83>
+ 2c85343:      	leaq	0xd23cf2e(%rip), %rax   ## 0xfec2278 <dyld_stub_binder+0xfec2278>
+ 2c8534a:      	movq	%rax, 0x18(%rbx)
+ 2c8534e:      	movq	$0x0, 0x28(%rbx)
+ 2c85356:      	movq	0x20(%rbx), %rax
+ 2c8535a:      	testq	%rax, %rax
+ 2c8535d:      	je	0x2c85394 <_ChromeMain+0x2c81c94>
+ 2c8535f:      	movb	$0x1, 0x4(%rax)
+ 2c85363:      	movq	0x20(%rbx), %rdi
+ 2c85367:      	testq	%rdi, %rdi
+ 2c8536a:      	je	0x2c85394 <_ChromeMain+0x2c81c94>
+ 2c8536c:      	lock
+ 2c8536d:      	decl	(%rdi)
+ 2c8536f:      	jne	0x2c85394 <_ChromeMain+0x2c81c94>
+ 2c85371:      	movl	$0x8, %esi
+ 2c85376:      	popq	%rbx
+ 2c85377:      	popq	%r12
+ 2c85379:      	popq	%r14
+ 2c8537b:      	popq	%r15
+ 2c8537d:      	popq	%rbp
+ 2c8537e:      	jmp	0x49a0 <_ChromeMain+0x12a0>
+ 2c85383:      	lock
+ 2c85384:      	decl	(%rdi)
+ 2c85386:      	jne	0x2c85343 <_ChromeMain+0x2c81c43>
+ 2c85388:      	movl	$0x8, %esi
+ 2c8538d:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 2c85392:      	jmp	0x2c85343 <_ChromeMain+0x2c81c43>
+ 2c85394:      	popq	%rbx
+ 2c85395:      	popq	%r12
+ 2c85397:      	popq	%r14
+ 2c85399:      	popq	%r15
+ 2c8539b:      	popq	%rbp
+ 2c8539c:      	retq
+ 2c8539d:      	movq	%rax, %r15
+ 2c853a0:      	leaq	0xa8(%rbx), %rdi
+ 2c853a7:      	callq	0x9c1440 <_ChromeMain+0x9bdd40>
+ 2c853ac:      	leaq	0x98(%rbx), %rdi
+ 2c853b3:      	callq	0x9c8b20 <_ChromeMain+0x9c5420>
+ 2c853b8:      	movq	0x90(%rbx), %r12
+ 2c853bf:      	movq	$0x0, 0x90(%rbx)
+== 0x34e34f0
+
+0000000000003700 <_ChromeMain>:
+ 34e34f0:      	enter	$-0x1, $-0x1
+ 34e34f4:      	movl	$0xaeffffff, %ebx       ## imm = 0xAEFFFFFF
+ 34e34f9:      	<unknown>
+ 34e34fb:      	jmpq	*-0x2a000001(%rcx)
+ 34e3501:      	<unknown>
+ 34e3503:      	jmpq	*0x66(%rsi)
+ 34e3506:      	nopw	%cs:(%rax,%rax)
+ 34e3510:      	pushq	%rbp
+ 34e3511:      	movq	%rsp, %rbp
+ 34e3514:      	pushq	%r15
+ 34e3516:      	pushq	%r14
+ 34e3518:      	pushq	%r13
+ 34e351a:      	pushq	%r12
+ 34e351c:      	pushq	%rbx
+ 34e351d:      	subq	$0x58, %rsp
+ 34e3521:      	movq	%rdi, %rbx
+ 34e3524:      	movq	0xd47621d(%rip), %rsi   ## 0x10959748 <dyld_stub_binder+0x10959748>
+ 34e352b:      	movq	0xc81db86(%rip), %r15   ## 0xfd010b8 <dyld_stub_binder+0xfd010b8>
+ 34e3532:      	callq	*%r15
+ 34e3535:      	movq	0x8(%rbx), %rax
+ 34e3539:      	movq	0x58(%rax), %rdi
+ 34e353d:      	callq	*0xc81dbb5(%rip)        ## 0xfd010f8 <dyld_stub_binder+0xfd010f8>
+ 34e3543:      	movq	%rax, %r14
+ 34e3546:      	movq	0xd4755a3(%rip), %rsi   ## 0x10958af0 <dyld_stub_binder+0x10958af0>
+ 34e354d:      	movq	%rax, %rdi
+ 34e3550:      	callq	*%r15
+ 34e3553:      	movq	%rax, %rdi
+ 34e3556:      	callq	0xe6481c6 <dyld_stub_binder+0xe6481c6>
+ 34e355b:      	testq	%rax, %rax
+ 34e355e:      	jne	0x34e358b <_ChromeMain+0x34dfe8b>
+ 34e3560:      	movq	0xc81db61(%rip), %r15   ## 0xfd010c8 <dyld_stub_binder+0xfd010c8>
+ 34e3567:      	movq	%rax, %rdi
+ 34e356a:      	callq	*%r15
+ 34e356d:      	movq	0x8(%rbx), %rdi
+ 34e3571:      	callq	0x34e3680 <_ChromeMain+0x34dff80>
+ 34e3576:      	movq	%r14, %rdi
+ 34e3579:      	callq	*%r15
+ 34e357c:      	addq	$0x58, %rsp
+ 34e3580:      	popq	%rbx
+ 34e3581:      	popq	%r12
+ 34e3583:      	popq	%r13
+ 34e3585:      	popq	%r14
+ 34e3587:      	popq	%r15
+ 34e3589:      	popq	%rbp
+ 34e358a:      	retq
+ 34e358b:      	movq	%rax, -0x30(%rbp)
+ 34e358f:      	callq	0x1e0def0 <_ChromeMain+0x1e0a7f0>
+ 34e3594:      	movq	(%rax), %r12
+ 34e3597:      	leaq	0xc364af3(%rip), %rsi   ## 0xf848091 <dyld_stub_binder+0xf848091>   "-[ViewsNSWindowDelegate windowWillClose:]"
+ 34e359e:      	leaq	0xc364b16(%rip), %rdx   ## 0xf8480bb <dyld_stub_binder+0xf8480bb>   "../../components/remote_cocoa/app_shim/views_nswindow_delegate.mm"
+ 34e35a5:      	leaq	-0x50(%rbp), %rdi
+ 34e35a9:      	movl	$0x151, %ecx            ## imm = 0x151
+ 34e35ae:      	callq	0x307a0 <_ChromeMain+0x2d0a0>
+ 34e35b3:      	movq	0xc81e32e(%rip), %rax   ## 0xfd018e8 <dyld_stub_binder+0xfd018e8>
+ 34e35ba:      	leaq	-0x80(%rbp), %r15
+ 34e35be:      	movq	%rax, (%r15)
+ 34e35c1:      	movl	$0xc2000000, %eax       ## imm = 0xC2000000
+ 34e35c6:      	movq	%rax, 0x8(%r15)
+ 34e35ca:      	leaq	0x8002adf(%rip), %rax   ## 0xb4e60b0 <_ChromeMain+0xb4e29b0>
+ 34e35d1:      	movq	%rax, 0x10(%r15)
+ 34e35d5:      	leaq	0xd0c4414(%rip), %rax   ## 0x105a79f0 <dyld_stub_binder+0x105a79f0>
+ 34e35dc:      	movq	%rax, 0x18(%r15)
+ 34e35e0:      	movq	0xc81db11(%rip), %r13   ## 0xfd010f8 <dyld_stub_binder+0xfd010f8>
+ 34e35e7:      	movq	-0x30(%rbp), %rdi
+ 34e35eb:      	callq	*%r13
+ 34e35ee:      	movq	%rax, 0x20(%r15)
+ 34e35f2:      	movq	%r14, %rdi
+ 34e35f5:      	callq	*%r13
+ 34e35f8:      	movq	%rax, 0x28(%r15)
+ 34e35fc:      	movq	%r15, %rdi
+ 34e35ff:      	callq	0xe6487ae <dyld_stub_binder+0xe6487ae>
+ 34e3604:      	movq	%rax, %r13
+ 34e3607:      	movabsq	$-0x6d1fd4bb3c076e62, %rsi ## imm = 0x92E02B44C3F8919E
+ 34e3611:      	movl	$0x30, %edi
+ 34e3616:      	callq	0x4d40 <_ChromeMain+0x1640>
+ 34e361b:      	movl	$0x1, (%rax)
+ 34e3621:      	leaq	0x19a2208(%rip), %rcx   ## 0x4e85830 <_ChromeMain+0x4e82130>
+ 34e3628:      	movq	%rcx, 0x8(%rax)
+ 34e362c:      	leaq	0x1031cad(%rip), %rcx   ## 0x45152e0 <_ChromeMain+0x4511be0>
+ 34e3633:      	movq	%rcx, 0x10(%rax)
+ 34e3637:      	leaq	-0x34c4e3e(%rip), %rcx  ## 0x1e800 <_ChromeMain+0x1b100>
+ 34e363e:      	movq	%rcx, 0x18(%rax)
+ 34e3642:      	movq	%r13, 0x20(%rax)
+ 34e3646:      	movq	%r12, %rdi
+ 34e3649:      	leaq	-0x50(%rbp), %rsi
+ 34e364d:      	movq	%rax, %rdx
+ 34e3650:      	callq	0x10d6d90 <_ChromeMain+0x10d3690>
+ 34e3655:      	movq	0xc81da6c(%rip), %r12   ## 0xfd010c8 <dyld_stub_binder+0xfd010c8>
+ 34e365c:      	xorl	%edi, %edi
+ 34e365e:      	callq	*%r12
+ 34e3661:      	movq	0x28(%r15), %rdi
+ 34e3665:      	callq	*%r12
+ 34e3668:      	movq	0x20(%r15), %rdi
+ 34e366c:      	callq	*%r12
+ 34e366f:      	movq	-0x30(%rbp), %rax
+ 34e3673:      	jmp	0x34e3560 <_ChromeMain+0x34dfe60>
+ 34e3678:      	nopl	(%rax,%rax)
+ 34e3680:      	pushq	%rbp
+ 34e3681:      	movq	%rsp, %rbp
+ 34e3684:      	pushq	%r15
+ 34e3686:      	pushq	%r14
+ 34e3688:      	pushq	%r13
+ 34e368a:      	pushq	%r12
+ 34e368c:      	pushq	%rbx
+ 34e368d:      	pushq	%rax
+ 34e368e:      	movq	%rdi, %rbx
+ 34e3691:      	movq	0x1b8(%rdi), %rdi
+ 34e3698:      	movq	$0x0, 0x1b8(%rbx)
+ 34e36a3:      	testq	%rdi, %rdi
+ 34e36a6:      	jne	0x34e3a03 <_ChromeMain+0x34e0303>
+ 34e36ac:      	movq	0x1c0(%rbx), %r14
+ 34e36b3:      	movq	$0x0, 0x1c0(%rbx)
+ 34e36be:      	testq	%r14, %r14
+ 34e36c1:      	jne	0x34e3a4b <_ChromeMain+0x34e034b>
+ 34e36c7:      	movq	0x58(%rbx), %rdi
+ 34e36cb:      	movq	0xd475e06(%rip), %rsi   ## 0x109594d8 <dyld_stub_binder+0x109594d8>
+ 34e36d2:      	movq	0xc81d9df(%rip), %r13   ## 0xfd010b8 <dyld_stub_binder+0xfd010b8>
+ 34e36d9:      	xorl	%edx, %edx
+ 34e36db:      	callq	*%r13
+ 34e36de:      	movq	0x58(%rbx), %rdi
+ 34e36e2:      	movq	0xd475de7(%rip), %rsi   ## 0x109594d0 <dyld_stub_binder+0x109594d0>
+ 34e36e9:      	xorl	%edx, %edx
+ 34e36eb:      	callq	*%r13
+ 34e36ee:      	callq	0x25e9d70 <_ChromeMain+0x25e6670>
+ 34e36f3:      	leaq	0x28(%rbx), %rsi
+ 34e36f7:      	leaq	0x18(%rax), %rdi
+ 34e36fb:      	callq	0xeedcb0 <_ChromeMain+0xeea5b0>
+ 34e3700:      	movq	0x40(%rbx), %rdi
+ 34e3704:      	movq	(%rdi), %rax
+ 34e3707:      	callq	*0x140(%rax)
+ 34e370d:      	movq	0x88(%rbx), %r14
+ 34e3714:      	movq	$0x0, 0x88(%rbx)
+ 34e371f:      	testq	%r14, %r14
+ 34e3722:      	jne	0x34e3a65 <_ChromeMain+0x34e0365>
+ 34e3728:      	movq	0xa8(%rbx), %rdi
+ 34e372f:      	testq	%rdi, %rdi
+ 34e3732:      	jne	0x34e3a11 <_ChromeMain+0x34e0311>
+ 34e3738:      	movq	0xd46fe11(%rip), %rdi   ## 0x10953550 <dyld_stub_binder+0x10953550>
+ 34e373f:      	movq	0xd47169a(%rip), %rsi   ## 0x10954de0 <dyld_stub_binder+0x10954de0>
+ 34e3746:      	callq	*%r13
+ 34e3749:      	movq	%rax, %rdi
+ 34e374c:      	callq	0xe6481c6 <dyld_stub_binder+0xe6481c6>
+ 34e3751:      	movq	%rax, %r15
+ 34e3754:      	movq	0x60(%rbx), %rdx
+ 34e3758:      	movq	0xd4716b1(%rip), %rsi   ## 0x10954e10 <dyld_stub_binder+0x10954e10>
+ 34e375f:      	movq	%rax, %rdi
+ 34e3762:      	callq	*%r13
+ 34e3765:      	movq	0xc81d95c(%rip), %r14   ## 0xfd010c8 <dyld_stub_binder+0xfd010c8>
+ 34e376c:      	movq	%r15, %rdi
+ 34e376f:      	callq	*%r14
+ 34e3772:      	movq	0xd46ff6f(%rip), %rdi   ## 0x109536e8 <dyld_stub_binder+0x109536e8>
+ 34e3779:      	movq	0xd472520(%rip), %rsi   ## 0x10955ca0 <dyld_stub_binder+0x10955ca0>
+ 34e3780:      	callq	*%r13
+ 34e3783:      	movq	%rax, %rdi
+ 34e3786:      	callq	0xe6481c6 <dyld_stub_binder+0xe6481c6>
+ 34e378b:      	movq	%rax, %r15
+ 34e378e:      	movq	0xd472513(%rip), %rsi   ## 0x10955ca8 <dyld_stub_binder+0x10955ca8>
+ 34e3795:      	movq	%rax, %rdi
+ 34e3798:      	callq	*%r13
+ 34e379b:      	movq	%rax, %rdi
+ 34e379e:      	callq	0xe6481c6 <dyld_stub_binder+0xe6481c6>
+ 34e37a3:      	movq	%rax, %r12
+ 34e37a6:      	movq	0x60(%rbx), %rdx
+ 34e37aa:      	movq	%rax, %rdi
+ 34e37ad:      	movq	0xd47165c(%rip), %rsi   ## 0x10954e10 <dyld_stub_binder+0x10954e10>
+ 34e37b4:      	callq	*%r13
+ 34e37b7:      	movq	%r12, %rdi
+ 34e37ba:      	callq	*%r14
+ 34e37bd:      	movq	%r15, %rdi
+ 34e37c0:      	callq	*%r14
+ 34e37c3:      	movq	0x80(%rbx), %rdi
+ 34e37ca:      	movq	0xd474747(%rip), %rsi   ## 0x10957f18 <dyld_stub_binder+0x10957f18>
+ 34e37d1:      	callq	*%r13
+ 34e37d4:      	cmpq	$0x0, 0x80(%rbx)
+ 34e37dc:      	jne	0x34e3a0e <_ChromeMain+0x34e030e>
+ 34e37e2:      	movb	$0x0, 0x9e(%rbx)
+ 34e37e9:      	cmpb	$0x0, 0x9f(%rbx)
+ 34e37f0:      	je	0x34e382f <_ChromeMain+0x34e012f>
+ 34e37f2:      	movb	$0x0, 0x9f(%rbx)
+ 34e37f9:      	movq	0xd46fe90(%rip), %rdi   ## 0x10953690 <dyld_stub_binder+0x10953690>
+ 34e3800:      	movq	0xd472239(%rip), %rsi   ## 0x10955a40 <dyld_stub_binder+0x10955a40>
+ 34e3807:      	callq	*%r13
+ 34e380a:      	movq	%rax, %rdi
+ 34e380d:      	callq	0xe6481c6 <dyld_stub_binder+0xe6481c6>
+ 34e3812:      	movq	%rax, %r14
+ 34e3815:      	movq	0x58(%rbx), %rdx
+ 34e3819:      	movq	0xd472228(%rip), %rsi   ## 0x10955a48 <dyld_stub_binder+0x10955a48>
+ 34e3820:      	movq	%rax, %rdi
+ 34e3823:      	callq	*%r13
+ 34e3826:      	movq	%r14, %rdi
+ 34e3829:      	callq	*0xc81d899(%rip)        ## 0xfd010c8 <dyld_stub_binder+0xfd010c8>
+ 34e382f:      	movq	0x58(%rbx), %rdi
+ 34e3833:      	movq	0xd4720ee(%rip), %rsi   ## 0x10955928 <dyld_stub_binder+0x10955928>
+ 34e383a:      	xorl	%edx, %edx
+ 34e383c:      	callq	*%r13
+ 34e383f:      	movq	0x58(%rbx), %rdi
+ 34e3843:      	movq	0xd475c76(%rip), %rsi   ## 0x109594c0 <dyld_stub_binder+0x109594c0>
+ 34e384a:      	xorl	%edx, %edx
+ 34e384c:      	callq	*%r13
+ 34e384f:      	cmpb	$0x0, 0xd6c0a4a(%rip)   ## 0x10ba42a0 <dyld_stub_binder+0x10ba42a0>
+ 34e3856:      	je	0x34e3966 <_ChromeMain+0x34e0266>
+ 34e385c:      	movq	0xd6c0a2d(%rip), %rdi   ## 0x10ba4290 <dyld_stub_binder+0x10ba4290>
+ 34e3863:      	testq	%rdi, %rdi
+ 34e3866:      	je	0x34e38dc <_ChromeMain+0x34e01dc>
+ 34e3868:      	movq	0x38(%rbx), %rax
+ 34e386c:      	movq	%rdi, %r14
+ 34e386f:      	cmpq	0x20(%r14), %rax
+ 34e3873:      	jb	0x34e39fb <_ChromeMain+0x34e02fb>
+== 0x2c854e0
+
+0000000000003700 <_ChromeMain>:
+ 2c854e0:      	<unknown>
+ 2c854e2:      	movq	0x40(%rbx), %rdi
+ 2c854e6:      	movq	$0x0, 0x40(%rbx)
+ 2c854ee:      	testq	%rdi, %rdi
+ 2c854f1:      	je	0x2c85245 <_ChromeMain+0x2c81b45>
+ 2c854f7:      	movq	(%rdi), %rax
+ 2c854fa:      	callq	*0x8(%rax)
+ 2c854fd:      	jmp	0x2c85245 <_ChromeMain+0x2c81b45>
+ 2c85502:      	movq	0x58(%rbx), %rdi
+ 2c85506:      	movabsq	$0x7fffffffffffffff, %rsi ## imm = 0x7FFFFFFFFFFFFFFF
+ 2c85510:      	andq	0x68(%rbx), %rsi
+ 2c85514:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 2c85519:      	jmp	0x2c85310 <_ChromeMain+0x2c81c10>
+ 2c8551e:      	movq	%r14, %rdi
+ 2c85521:      	callq	0xbd8bc70 <_ChromeMain+0xbd88570>
+ 2c85526:      	movl	$0x18, %esi
+ 2c8552b:      	movq	%r14, %rdi
+ 2c8552e:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 2c85533:      	jmp	0x2c852a2 <_ChromeMain+0x2c81ba2>
+ 2c85538:      	movq	%r14, %rdi
+ 2c8553b:      	callq	0x3724c20 <_ChromeMain+0x3721520>
+ 2c85540:      	movl	$0x3b0, %esi            ## imm = 0x3B0
+ 2c85545:      	movq	%r14, %rdi
+ 2c85548:      	callq	0x49a0 <_ChromeMain+0x12a0>
+ 2c8554d:      	jmp	0x2c85325 <_ChromeMain+0x2c81c25>
+ 2c85552:      	nopw	%cs:(%rax,%rax)
+ 2c85560:      	pushq	%rbp
+ 2c85561:      	movq	%rsp, %rbp
+ 2c85564:      	pushq	%r14
+ 2c85566:      	pushq	%rbx
+ 2c85567:      	movq	%rdi, %rbx
+ 2c8556a:      	leaq	0x140(%rdi), %rax
+ 2c85571:      	movq	0x140(%rdi), %r14
+ 2c85578:      	leaq	0x118(%rdi), %rcx
+ 2c8557f:      	cmpq	$0x0, 0x108(%rdi)
+ 2c85587:      	cmoveq	%rax, %rcx
+ 2c8558b:      	movq	(%rcx), %rdi
+ 2c8558e:      	testq	%rdi, %rdi
+ 2c85591:      	je	0x2c85599 <_ChromeMain+0x2c81e99>
+ 2c85593:      	movq	(%rdi), %rax
+ 2c85596:      	callq	*0x70(%rax)
+ 2c85599:      	testq	%r14, %r14
+ 2c8559c:      	je	0x2c855a3 <_ChromeMain+0x2c81ea3>
+ 2c8559e:      	popq	%rbx
+ 2c8559f:      	popq	%r14
+ 2c855a1:      	popq	%rbp
+ 2c855a2:      	retq
+ 2c855a3:      	movq	%rbx, %rdi
+ 2c855a6:      	callq	0x2bd16d0 <_ChromeMain+0x2bcdfd0>
+ 2c855ab:      	jmp	0x2c855bc <_ChromeMain+0x2c81ebc>
+ 2c855ad:      	movq	0xc8(%rbx), %rax
+ 2c855b4:      	movq	(%rax), %rdi
+ 2c855b7:      	callq	0x2c85560 <_ChromeMain+0x2c81e60>
+ 2c855bc:      	cmpq	$0x0, 0xd0(%rbx)
+ 2c855c4:      	jne	0x2c855ad <_ChromeMain+0x2c81ead>
+ 2c855c6:      	movq	%rbx, %rdi
+ 2c855c9:      	popq	%rbx
+ 2c855ca:      	popq	%r14
+ 2c855cc:      	popq	%rbp
+ 2c855cd:      	jmp	0x4fe21f0 <_ChromeMain+0x4fdeaf0>
+ 2c855d2:      	nopw	%cs:(%rax,%rax)
+ 2c855e0:      	pushq	%rbp
+ 2c855e1:      	movq	%rsp, %rbp
+ 2c855e4:      	pushq	%r15
+ 2c855e6:      	pushq	%r14
+ 2c855e8:      	pushq	%r13
+ 2c855ea:      	pushq	%r12
+ 2c855ec:      	pushq	%rbx
+ 2c855ed:      	subq	$0x68, %rsp
+ 2c855f1:      	movq	%r9, %r15
+ 2c855f4:      	movq	%r8, -0x48(%rbp)
+ 2c855f8:      	movq	%rcx, -0x78(%rbp)
+ 2c855fc:      	movq	%rdx, %r14
+ 2c855ff:      	movq	%rsi, -0x40(%rbp)
+ 2c85603:      	movq	%rdi, %rbx
+ 2c85606:      	movq	0x48(%rbp), %rax
+ 2c8560a:      	movq	%rax, -0x38(%rbp)
+ 2c8560e:      	movq	0x40(%rbp), %r12
+ 2c85612:      	movq	0x38(%rbp), %rax
+ 2c85616:      	movq	%rax, -0x68(%rbp)
+ 2c8561a:      	movq	0x30(%rbp), %rax
+ 2c8561e:      	movq	%rax, -0x70(%rbp)
+ 2c85622:      	movq	0x28(%rbp), %rax
+ 2c85626:      	movq	%rax, -0x60(%rbp)
+ 2c8562a:      	movq	0x20(%rbp), %rax
+ 2c8562e:      	movq	%rax, -0x30(%rbp)
+ 2c85632:      	movq	0x18(%rbp), %rax
+ 2c85636:      	movq	%rax, -0x58(%rbp)
+ 2c8563a:      	movq	0x10(%rbp), %rax
+ 2c8563e:      	movq	%rax, -0x50(%rbp)
+ 2c85642:      	leaq	0xd24908f(%rip), %rax   ## 0xfece6d8 <dyld_stub_binder+0xfece6d8>
+ 2c85649:      	movq	%rax, (%rdi)
+ 2c8564c:      	xorl	%eax, %eax
+ 2c8564e:      	movq	%rax, 0x8(%rdi)
+ 2c85652:      	leaq	0xd249147(%rip), %rcx   ## 0xfece7a0 <dyld_stub_binder+0xfece7a0>
+ 2c85659:      	movq	%rcx, 0x10(%rdi)
+ 2c8565d:      	movq	%rax, 0x18(%rdi)
+ 2c85661:      	leaq	0xd249d48(%rip), %rax   ## 0xfecf3b0 <dyld_stub_binder+0xfecf3b0>
+ 2c85668:      	movq	%rax, 0x20(%rdi)
+ 2c8566c:      	leaq	0xd23cc05(%rip), %rax   ## 0xfec2278 <dyld_stub_binder+0xfec2278>
+ 2c85673:      	movq	%rax, 0x28(%rdi)
+ 2c85677:      	movabsq	$0x3110a2a5e045d7d8, %rsi ## imm = 0x3110A2A5E045D7D8
+ 2c85681:      	movl	$0x8, %edi
+ 2c85686:      	callq	0x4d40 <_ChromeMain+0x1640>
+ 2c8568b:      	movl	$0x0, (%rax)
+ 2c85691:      	movb	$0x0, 0x4(%rax)
+ 2c85695:      	testq	%rax, %rax
+ 2c85698:      	je	0x2c856af <_ChromeMain+0x2c81faf>
+ 2c8569a:      	movl	$0x1, %ecx
+ 2c8569f:      	lock
+ 2c856a0:      	xaddl	%ecx, (%rax)
+ 2c856a3:      	cmpl	$0x7fffffff, %ecx       ## imm = 0x7FFFFFFF
+ 2c856a9:      	je	0x2c860a5 <_ChromeMain+0x2c829a5>
+ 2c856af:      	leaq	0x28(%rbx), %rcx
+ 2c856b3:      	movabsq	$-0x400000000, %r13     ## imm = 0xFFFFFFFC00000000
+ 2c856bd:      	movq	%rax, 0x30(%rbx)
+ 2c856c1:      	movq	%rcx, 0x38(%rbx)
+ 2c856c5:      	leaq	0xd592a04(%rip), %rax   ## 0x102180d0 <dyld_stub_binder+0x102180d0>
+ 2c856cc:      	movq	%rax, (%rbx)
+ 2c856cf:      	leaq	0xd592a72(%rip), %rax   ## 0x10218148 <dyld_stub_binder+0x10218148>
+ 2c856d6:      	movq	%rax, 0x10(%rbx)
+ 2c856da:      	leaq	0xd592aa7(%rip), %rax   ## 0x10218188 <dyld_stub_binder+0x10218188>
+ 2c856e1:      	movq	%rax, 0x20(%rbx)
+ 2c856e5:      	leaq	0xd592acc(%rip), %rax   ## 0x102181b8 <dyld_stub_binder+0x102181b8>
+ 2c856ec:      	movq	%rax, 0x28(%rbx)
+ 2c856f0:      	leaq	0xd592ae9(%rip), %rax   ## 0x102181e0 <dyld_stub_binder+0x102181e0>
+ 2c856f7:      	movq	%rax, 0x40(%rbx)
+ 2c856fb:      	movb	$0x0, 0x48(%rbx)
+ 2c856ff:      	leaq	0x50(%rbx), %rdi
+ 2c85703:      	movq	-0x40(%rbp), %rsi
+ 2c85707:      	movl	$0x30, %edx
+ 2c8570c:      	callq	0x549aa0 <_ChromeMain+0x5463a0>
+ 2c85711:      	movq	%r14, %rax
+ 2c85714:      	andq	%r13, %rax
+ 2c85717:      	cmpq	0xdd162aa(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 2c8571e:      	jne	0x2c85728 <_ChromeMain+0x2c82028>
+ 2c85720:      	movq	%r14, %rdi
+ 2c85723:      	callq	0x6810 <_ChromeMain+0x3110>
+ 2c85728:      	movq	%r14, 0x68(%rbx)
+ 2c8572c:      	movq	-0x48(%rbp), %r13
+ 2c85730:      	movq	%r13, %rax
+ 2c85733:      	movabsq	$-0x400000000, %r14     ## imm = 0xFFFFFFFC00000000
+ 2c8573d:      	andq	%r14, %rax
+ 2c85740:      	cmpq	0xdd16281(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 2c85747:      	je	0x2c8604f <_ChromeMain+0x2c8294f>
+ 2c8574d:      	movq	%r13, 0x70(%rbx)
+ 2c85751:      	movq	%r15, %rax
+ 2c85754:      	andq	%r14, %rax
+ 2c85757:      	cmpq	0xdd1626a(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 2c8575e:      	movq	-0x58(%rbp), %r13
+ 2c85762:      	jne	0x2c8576c <_ChromeMain+0x2c8206c>
+ 2c85764:      	movq	%r15, %rdi
+ 2c85767:      	callq	0x6810 <_ChromeMain+0x3110>
+ 2c8576c:      	movq	%r15, 0x78(%rbx)
+ 2c85770:      	movq	%r12, %rax
+ 2c85773:      	movabsq	$-0x400000000, %r15     ## imm = 0xFFFFFFFC00000000
+ 2c8577d:      	andq	%r15, %rax
+ 2c85780:      	cmpq	0xdd16241(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 2c85787:      	movq	-0x68(%rbp), %r14
+ 2c8578b:      	jne	0x2c85795 <_ChromeMain+0x2c82095>
+ 2c8578d:      	movq	%r12, %rdi
+ 2c85790:      	callq	0x6810 <_ChromeMain+0x3110>
+ 2c85795:      	movq	%r12, 0x80(%rbx)
+ 2c8579c:      	movq	-0x50(%rbp), %r12
+ 2c857a0:      	movq	%r12, %rax
+ 2c857a3:      	andq	%r15, %rax
+ 2c857a6:      	cmpq	0xdd1621b(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 2c857ad:      	jne	0x2c857b7 <_ChromeMain+0x2c820b7>
+ 2c857af:      	movq	%r12, %rdi
+ 2c857b2:      	callq	0x6810 <_ChromeMain+0x3110>
+ 2c857b7:      	movq	%r12, 0x88(%rbx)
+ 2c857be:      	movq	%r13, %rax
+ 2c857c1:      	andq	%r15, %rax
+ 2c857c4:      	cmpq	0xdd161fd(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 2c857cb:      	movq	-0x60(%rbp), %r12
+ 2c857cf:      	jne	0x2c857d9 <_ChromeMain+0x2c820d9>
+ 2c857d1:      	movq	%r13, %rdi
+ 2c857d4:      	callq	0x6810 <_ChromeMain+0x3110>
+ 2c857d9:      	movq	%r13, 0x90(%rbx)
+ 2c857e0:      	movq	-0x30(%rbp), %rcx
+ 2c857e4:      	movq	%rcx, %rax
+ 2c857e7:      	andq	%r15, %rax
+ 2c857ea:      	cmpq	0xdd161d7(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 2c857f1:      	movq	-0x38(%rbp), %r13
+ 2c857f5:      	je	0x2c860b4 <_ChromeMain+0x2c829b4>
+ 2c857fb:      	movq	%rcx, 0x98(%rbx)
+ 2c85802:      	movq	%r12, %rax
+ 2c85805:      	andq	%r15, %rax
+ 2c85808:      	cmpq	0xdd161b9(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 2c8580f:      	jne	0x2c85819 <_ChromeMain+0x2c82119>
+ 2c85811:      	movq	%r12, %rdi
+ 2c85814:      	callq	0x6810 <_ChromeMain+0x3110>
+ 2c85819:      	movq	%r12, 0xa0(%rbx)
+ 2c85820:      	movq	%r14, %rax
+ 2c85823:      	andq	%r15, %rax
+ 2c85826:      	cmpq	0xdd1619b(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 2c8582d:      	je	0x2c8605c <_ChromeMain+0x2c8295c>
+ 2c85833:      	movq	%r14, 0xa8(%rbx)
+ 2c8583a:      	movq	0x8(%r13), %rax
+ 2c8583e:      	movq	0x10(%rax), %r14
+ 2c85842:      	movq	%r14, %rax
+ 2c85845:      	andq	%r15, %rax
+ 2c85848:      	cmpq	0xdd16179(%rip), %rax   ## 0x1099b9c8 <dyld_stub_binder+0x1099b9c8>
+ 2c8584f:      	jne	0x2c85859 <_ChromeMain+0x2c82159>
+ 2c85851:      	movq	%r14, %rdi
+ 2c85854:      	callq	0x6810 <_ChromeMain+0x3110>
+ 2c85859:      	movq	%r14, 0xb0(%rbx)
+ 2c85860:      	movq	0x8(%r13), %rax
+chrome: googlechrome.dmg checked
+AVFAudio.framework: 3 classes, 2 constants
+AVFoundation.framework: 10 classes, 17 constants
+AuthenticationServices.framework: 14 classes, 6 constants
+CoreHaptics.framework: 4 classes, 5 constants
+CoreMIDI.framework: 14 functions, 4 constants
+CoreML.framework: 9 classes
+CoreMediaIO.framework: 1 functions
+ForceFeedback.framework: 9 functions
+GameController.framework: 4 classes, 8 constants
+LocalAuthenticationEmbeddedUI.framework: 1 classes
+MediaPlayer.framework: 3 classes, 8 constants
+MetalKit.framework: no symbols
+Quartz.framework: no symbols
+SafariServices.framework: 1 classes
+UserNotifications.framework: 8 classes, 4 constants
+Vision.framework: 3 classes, 17 constants
+== chrome arm64: 793 MB in 400 files
+-- arm64: 19 programs, 7 libraries, needs macOS 13.0, 66 of Apple's libraries
+   signed: developer EQHXZ8M8AV hardened (19), developer EQHXZ8M8AV (7)
+   missing: AVFAudio.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AVFoundation.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AuthenticationServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreHaptics.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMIDI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreML.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMediaIO.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, ForceFeedback.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, GameController.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, LocalAuthenticationEmbeddedUI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MediaPlayer.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MetalKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Quartz.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, SafariServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, UserNotifications.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Vision.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+   missing (optional): ScreenCaptureKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+-- x86_64: 19 programs, 23 libraries, needs macOS 13.0, 66 of Apple's libraries
+   signed: developer EQHXZ8M8AV hardened (19), adhoc (16), developer EQHXZ8M8AV (7)
+   missing: AVFAudio.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AVFoundation.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, AuthenticationServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreHaptics.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMIDI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreML.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, CoreMediaIO.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, ForceFeedback.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, GameController.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, LocalAuthenticationEmbeddedUI.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MediaPlayer.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, MetalKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Quartz.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, SafariServices.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, UserNotifications.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, Vision.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+   missing (optional): ScreenCaptureKit.framework < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+   named inside, not known: /usr/bin/fdesetup < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, /usr/bin/gktool < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Helpers/GoogleUpdater.app/Contents/MacOS/GoogleUpdater, /usr/bin/profiles < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework, /usr/libexec/ApplicationFirewall < GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+/home/runner/work/_temp/layer/chrome-arm64/GoogleChrome.app
+/home/runner/work/_temp/layer/chrome-arm64/GoogleChrome.app/Contents/MacOS/Google Chrome
+== chrome: test script with this runner's own programs
+PASS version 1.33 s: Google Chrome 159.0.8154.58 
+PASS script 5.60 s: <html><head><title>t</title></head><body><h1 id="h">42</h1><script>h.textContent = 6 * 7</script>
+PASS screenshot 0.44 s: 1819 bytes written to file /tmp/uvm-layer-test.a8rFTK/shot.png
+PASS https 0.47 s: <html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Example Dom
+DONE 4 passed, 0 failed
