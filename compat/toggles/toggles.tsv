@@ -1,5 +1,5 @@
 # Written by compat/ci/toggles-table.py: one line per setting. VALUE holds for the macOS versions under ON, OFF for all others (- is empty). A version that isn't here gets the
-# lines of KIND boot and works whose span reaches the newest one here, and no line of KIND speed. TRY: the change's place is found there, but no start on a Mac has shown it yet.
+# lines whose span reaches the newest one here, those of KIND speed only if it is the same release (26.8 after 26.7.5, not 27). TRY: the change's place is found there, but no start on a Mac has shown it yet.
 # Of several lines with one SETTING the last that is on counts; those of UVM_VMM_SET and BOOT_ARGS go together, with commas and spaces. WHEN: at a VM's start, or when the base image is made. ENTRY: docs/boot-decisions.md.
 #NEWEST	26.7.5
 #NAME	KIND	WHEN	SETTING	VALUE	OFF	ON	TRY	ENTRY
@@ -9,7 +9,7 @@ netdev	works	start	NETDEV	e1000	virtio-net	10.8.5-10.15.7	-	-
 line	works	start	LINE	1	-	10.8.5-10.15.7	-	-
 own-copy	works	start	OWN_DISK	1	-	10.8.5-10.15.7	-	-
 old-guest	works	image	OLD_GUEST	1	-	10.8.5-10.15.7	-	-
-folders	works	start	FOLDERS	1	-	15.0-15.8.5	13.0-14.8.10,26.0-26.7.5	-
+folders	works	start	FOLDERS	1	-	13.0-26.7.5	-	-
 netkey	works	start	NETKEY	com.apple.security.uvm-names-network-interfaces	-	14.0-26.7.5	-	14
 firewall	works	start	UVM_VMM_NOT_LOADED	com.apple.nke.applicationfirewall	-	10.8.5-26.7.5	-	-
 commpage	works	start	UVM_VMM_COMMPAGE	1	0	10.8.5-14.6.1,14.7.2-26.6.2,26.7.2-26.7.5	-	48

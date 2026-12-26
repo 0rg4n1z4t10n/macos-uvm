@@ -41,7 +41,7 @@ jobs:
         run: cd "$UVM" && swift build --build-tests
       - run: cd "$UVM" && UVM_GUEST_AGENT=$PWD/vmm/guest/build/agent-linux swift test --skip-build
       - run: cd "$UVM" && UVM=.build/debug/uvm scripts/test-cli.sh
-      - run: cd "$UVM" && UVM_GUEST_AGENT=$PWD/vmm/guest/build/agent-linux UVM_VMM_TREE=$PWD/vmm scripts/test-ports.sh
+      - run: cd "$UVM" && UVM=$PWD/.build/debug/uvm UVM_GUEST_AGENT=$PWD/vmm/guest/build/agent-linux UVM_VMM_TREE=$PWD/vmm scripts/test-ports.sh
       - name: What Apple serves, several versions at once
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
@@ -60,7 +60,4 @@ jobs:
           git fetch -q --depth 1 origin "$(cat compat/uvm-ref)" && git worktree add -q "$RUNNER_TEMP/uvm" FETCH_HEAD
           cd "$RUNNER_TEMP/uvm" && git apply "$GITHUB_WORKSPACE"/compat/uvm-patches/*.patch && git add -A && echo "UVM=$PWD" >> "$GITHUB_ENV"
       - run: cd "$UVM" && vmm/ci/check.sh --strict && vmm/ci/test-session.sh && vmm/ci/test_mounts.sh && python3 packaging/test_packaging.py
-      - run: |
-          python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
-          cd "$UVM/vmm/guest" && make -s CROSS=1 build/uvm-init-x86_64 build/uvm-init-arm64 build/old/uvm-init build/old/lookup build/old/uvm-pid1.o && file build/uvm-init-* build/old/*
       - run: sudo make -C "$UVM/vmm/hostbase" test

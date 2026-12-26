@@ -1,4 +1,4 @@
-From 396a285a167ae246de2e70c6cfc40b064de69167 Mon Sep 17 00:00:00 2001
+From acd58a5cc3d254207bf434edb242b99a0f1daaf2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 04:53:31 +0000
 Subject: [PATCH 5/5] The PKG holds the guest programs for 10.8 to 10.15; notes
@@ -8,7 +8,8 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  docs/releases/recovery-versions-draft.md | 4 ++--
  packaging/check.py                       | 2 +-
- 2 files changed, 3 insertions(+), 3 deletions(-)
+ vmm/ci/check/build.sh                    | 4 ++--
+ 3 files changed, 5 insertions(+), 5 deletions(-)
 
 diff --git a/docs/releases/recovery-versions-draft.md b/docs/releases/recovery-versions-draft.md
 index 447f7382..9642187e 100644
@@ -44,6 +45,26 @@ index 4e3cf591..7389cef4 100755
                                     "vmm/hostbase/build/hostfs")] + [SHARE + "licenses/hyperkit.txt"]
  UNIVERSAL = {BIN + "uvm", BIN + "uvm-runner", LIBEXEC + "uvm-agent", LIBEXEC + "vmm/guest/build/uvm-init", LIBEXEC + "vmm/guest/build/uvm-net"}
  ENTITLED = {BIN + "uvm": "com.apple.security.virtualization", LIBEXEC + "uvm-vmm-core": "com.apple.security.hypervisor"}
+diff --git a/vmm/ci/check/build.sh b/vmm/ci/check/build.sh
+index d1b6e344..0ef31a05 100755
+--- a/vmm/ci/check/build.sh
++++ b/vmm/ci/check/build.sh
+@@ -21,13 +21,13 @@ problems() { # DIR LOG RC
+   echo "vmm/$1: build failed:"
+   grep -E 'error:|No rule' "$2" | sort -u | grep . | head -10 || tail -5 "$2"
+ }
+-targets() { [ "$1" = hv ] && echo build/uvm-vmm-core || echo all; }
++targets() { [ "$1" = hv ] && echo build/uvm-vmm-core || echo all old; }
+ 
+ pids=()
+ : > "$work/none.out"
+ for d in hv guest; do
+   [ -f "$d/Makefile" ] || continue
+-  ( make -C "$d" -k -j"$(nproc)" "$(targets $d)" > "$work/$d.log" 2>&1; problems $d "$work/$d.log" $? ) > "$work/$d.out" &
++  ( make -C "$d" -k -j"$(nproc)" $(targets $d) > "$work/$d.log" 2>&1; problems $d "$work/$d.log" $? ) > "$work/$d.out" &
+   pids+=($!)
+ done
+ if ls tools/*.c > /dev/null 2>&1; then
 -- 
 2.43.0
 

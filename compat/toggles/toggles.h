@@ -71,7 +71,7 @@ toggles_set(const char *file, const char *version, const char *when)
 				field[i] = strsep(&p, "\t");
 			if (i < 9 || strcmp(field[2], when) != 0)
 				continue;
-			bool on = version_in(version, field[6], strcmp(field[1], "speed") != 0 ? newest : NULL);
+			bool on = version_in(version, field[6], strcmp(field[1], "speed") != 0 || atoi(version) == atoi(newest) ? newest : NULL);
 			const char *value = field[on ? 4 : 5];
 			const char *between = strcmp(field[3], "BOOT_ARGS") == 0 ? " " : ",";
 			value = strcmp(value, "-") == 0 ? "" : value;

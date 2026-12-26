@@ -23,8 +23,8 @@ the kernel as it is in the file. Apple's code doesn't run there. What ran on Git
 <!-- groups -->
 - **Every version, 10.8 to 26** (15): Machine ID and an empty settings store; The VMM starts the kernel itself, no firmware; The application firewall isn't loaded; The commpage's first write before its address is known; Silent serial line; No zeroing of zeros; An eighth of the page buckets; No wait for the clock's driver; The start's own code stays in memory; Quicker calls between processors; Our own process 1, without libraries; HFS+ root disk; Boot flags 0x49; Disk reads of 128 KB at once; What only the VMM does: timers (17), memory lined up (18), vmnet beside the VM (15), fewer stops (25), processors first (24), no exit at PAUSE (40), no screen (5), its own SMC (9), interrupt routes (41).
 - **Most versions** (21): The VM shows an Ivy Bridge processor [10.8.5-10.12.6]; Disk on AHCI in place of virtio [10.8.5-10.15.7]; Network card e1000 in place of virtio [10.8.5-10.15.7]; Commands over a small shared disk in place of vsock [10.8.5-10.15.7]; Each VM writes to its own copy of the system disk [10.8.5-10.15.7]; Guest programs built for old systems, free space on the system disk [10.8.5-10.15.7]; Page records set up later [11.0.1-26.7.5]; Page records for 512 MB at the start [11.0.1-26.7.5]; Page records in 16 MB steps [10.14.6-26.7.5]; The rest of the page records 5 s on, by a thread that gives way [10.14.6-11.6.7,11.7-13.2.1,13.4-15.7.1,15.7.3-26.6.2,26.7.2-26.7.5]; Reads of 256 KB at a page fault [10.10.5-26.7.5]; 1,024 disk buffers at the start [11.0.1-26.7.5]; Two log buffers a processor [12.0.1-26.7.5]; No page tables for an unused region [12.0.1-26.7.5]; Symbol table left out [11.0.1-26.7.5]; Symbol table kept, not given back [10.8.5-10.15.7]; Shorter driver list [11.0.1-26.7.5]; Drivers left out that nothing here needs [11.0.1-26.7.5]; Name lookups without libnetwork [12.0.1-26.7.5]; Library cache with hashes for its code only [11.0.1-26.7.5]; The library cache's signature in two parts [11.0.1-15.8.5].
-- **A few versions** (1): Our program may name the network card [14.0-26.7.5].
-- **One release only** (3): Shared folders (Apple's virtio-fs driver) [15.0-15.8.5]; No zeroing of the memory for a panic [15.4-15.8.5]; Files read ahead from a list for the build [15.0-15.8.5].
+- **A few versions** (2): Shared folders (Apple's virtio-fs driver) [13.0-26.7.5]; Our program may name the network card [14.0-26.7.5].
+- **One release only** (2): No zeroing of the memory for a panic [15.4-15.8.5]; Files read ahead from a list for the build [15.0-15.8.5].
 <!-- end -->
 
 ## Needed to start
@@ -96,7 +96,7 @@ the kernel as it is in the file. Apple's code doesn't run there. What ran on Git
 - **Disk on AHCI in place of virtio:** 10.8 to 10.11, 10.13 and 10.14 have no virtio disk driver; 10.12 and 10.15 have one, untried.
 - **Commands over a small shared disk in place of vsock:** No vsock driver below 11.
 - **Each VM writes to its own copy of the system disk:** No memory disks for the writable parts below 11.
-- **Shared folders (Apple's virtio-fs driver):** The driver came with 13, so `-v` can't work before.
+- **Shared folders (Apple's virtio-fs driver):** The driver came with 13, so `-v` can't work before. On for every version that has it, though only 15 has shown it.
 - **Our program may name the network card:** 13 and older have no such check.
 - **The application firewall isn't loaded:** Up to 14 it holds back every UDP packet that comes in, so names don't resolve. 15 and 26 don't need it.
 - **The commpage's first write before its address is known:** Against a rare panic.
@@ -119,7 +119,7 @@ the kernel as it is in the file. Apple's code doesn't run there. What ran on Git
 - **`UVM_VMM_FRESH_PANIC` does nothing on nearly all versions.** It looks for one number (`0x8080`) that only a few kernels have in that place. It is harmless there, as it leaves the kernel alone.
 - **10.8 to 10.15 can take more than uvm gives them.** `uvm-start` leaves every kernel change but two off there. `direct-boot.sh` means to do the same, but macOS's own bash (3.2) ignores `printf -v NAME ''`, so
   its defaults stayed on, and all eight releases passed three starts out of three with them.
-- **A new macOS starts with the safe set.** The list ends at the newest version that was looked at. For a version behind it only the lines `boot` and `works` count, until `toggles.sh` has read its kernel.
+- **A new macOS starts with the safe set.** The list ends at the newest version that was looked at. A later update of the same release gets what the newest one has; for a new release only the lines `boot` and `works` count, until `toggles.sh` has read its kernel.
 
 ## Next
 

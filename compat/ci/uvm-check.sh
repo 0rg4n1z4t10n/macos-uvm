@@ -1,6 +1,6 @@
 #!/bin/bash
 # uvm-check.sh DIR [VERSION...]: uvm with compat/uvm-patches on this Intel Mac: builds it, runs its tests of the version list, then for each
-# VERSION builds an image `from: recovery:VERSION` and runs a command in it. The VMM and the base tools are those of compat/uvm-vmm-ref.
+# VERSION builds an image `from: recovery:VERSION` and runs a command in it.
 set -uo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd); mkdir -p "$1"; dir=$(cd "$1" && pwd); shift
 bad=0

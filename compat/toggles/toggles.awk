@@ -17,7 +17,7 @@ BEGIN { FS = "\t" }
 $1 == "#NEWEST" { newest = $2; if (version == "") version = newest }
 /^#/ || $3 != when { next }
 {
-  on = within($7, $2 != "speed"); value = on ? $5 : $6; if (value == "-") value = ""
+  on = within($7, $2 != "speed" || split(version, v, ".") && split(newest, w, ".") && v[1] == w[1]); value = on ? $5 : $6; if (value == "-") value = ""
   if (!($4 in is)) { names[++n] = $4; is[$4] = value }
   else if ($4 == "UVM_VMM_SET" || $4 == "BOOT_ARGS") is[$4] = is[$4] (is[$4] != "" && value != "" ? ($4 == "BOOT_ARGS" ? " " : ",") : "") value
   else if (on) is[$4] = value
