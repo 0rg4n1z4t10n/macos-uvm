@@ -113,6 +113,8 @@ If each first use of a page is a stop, bigger pages mean fewer stops. Asking App
 - the first slow Mac: middle 1.76 against 4.73 s over five pairs (`554.log`). Over all seven pairs of that session the middle values are 1.76 and 4.37, with one start of 6.43 s that nobody can explain.
 - **Isolation:** the helper hands memory from one VM to the next, so it must be cleared. 0 of 3,118 blocks held anything, also after killed VMs; the same test with clearing switched off caught 620 of 625.
 - Why it's off: a Mac runs out of such blocks. After 25 minutes of use a start took 12.6 to 15.8 s; there is a limit for that now. The helper also keeps the memory for itself.
+- **On macOS 26** the helper got only 0 to 194 MB on GitHub's Macs. No gain can be promised there; the tests for leftovers passed (`001.log`, `002.log` on 51799265674-kernel26).
+- **Tried and dropped:** each VM taking its own blocks (two Macs lost), filling the rest in the background, making the last start's blocks ahead (slower).
 
 ## Where one start's time went
 

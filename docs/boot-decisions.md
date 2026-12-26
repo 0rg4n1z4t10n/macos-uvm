@@ -717,8 +717,12 @@ Off unless set, except those marked "now 42", which became default with entry 42
   (`542.log`, with the list of `UVM_VMM_MEM_LIST` too). Since then the VMM uses ordinary memory after the first search in vain, which nobody has tried on a used Mac.
   A block counts in full on the Mac even if the guest uses one page of it. `uvm-mem` keeps its memory from the Mac as long as it runs, VM or not, and has 18 starts behind it.
 - **Isolation between VMs:** `uvm-mem` hands memory from one VM to the next, so clearing it is what keeps them apart. By its description it takes a block back only after macOS says that the VM's process has exited, and clears it before it lends it again. In `547.log` a process filled 512 blocks
-  and was killed, and the next one found only zeroes, ten times in ten. The test itself isn't proven yet: whether it would notice memory that wasn't cleared, and memory that a VM has used, comes in session 549. `uvm` offers this to nobody before.
+  and was killed, and the next one found only zeroes, ten times in ten. The test was then proven (kernel thread's report): with clearing switched off it caught 620 of 625 blocks, with it 0 of 3,118 held anything from VM to VM, also after `SIGKILL`, on macOS 15 (`555.log`, `556.log` on 51785132709-kernel) and 26 (`001.log`, `002.log` on 51799265674-kernel26).
 - **Turn it off:** it's off unless `UVM_VMM_MEM` is set.
+- **Slow Mac, in turns:** middle 1.76 against 4.37 s over seven pairs, worst 6.43 against 10.85, faster in 6 of 7 (`554.log` on 51785132709-kernel, report).
+- **macOS 26:** it got only 0 to 194 MB there. With 170 MB or more the middle was 2.10 s in 13 starts, plain memory took 3.71 to 7.42 in 9, but not in turns, so that isn't a comparison.
+- **Lost Macs:** three in 100 starts, after 16 to 17 VMs of their sessions. Cause unknown.
+- **Beside it, without a gain that can be told from chance:** the kernel's first time from the VMM (`kcclock.c`), and `slide` with `hcalls=0` (`552.log` on 51777344050-kernel, five starts each).
 - **State:** open, `uvm-mem` only. It isn't meant for a physical Mac, where a page costs far less (the kernel thread's estimate).
 
 ## 51. Four small cuts not timed on a Mac yet
