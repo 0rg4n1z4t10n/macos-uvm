@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lzfse > /dev/null
       - run: jq -r .command compat/arm64/request.json > "$RUNNER_TEMP/command" && mkdir out && bash -euo pipefail "$RUNNER_TEMP/command"
       - if: always()
         uses: actions/upload-artifact@v4

@@ -8,10 +8,10 @@ ADDRESS = re.compile(r"https?://updates\.cdn-apple\.com/[\w./%-]+?/UniversalMac_
 UA = {"User-Agent": "Mozilla/5.0"}
 
 
-def get(url, method=None, headers=None, tries=3, wait=5):
+def get(url, method=None, headers=None, tries=3, wait=3):
     for i in range(tries):
         try:
-            return urllib.request.urlopen(urllib.request.Request(url, headers=dict(UA, **(headers or {})), method=method), timeout=90)
+            return urllib.request.urlopen(urllib.request.Request(url, headers=dict(UA, **(headers or {})), method=method), timeout=40)
         except urllib.error.HTTPError as e:
             if e.code in (403, 404):
                 raise
@@ -26,7 +26,7 @@ def pages():
     yield "mrmacintosh.com", ["https://mrmacintosh.com/apple-silicon-m1-full-macos-restore-ipsw-firmware-files-database/"]
     yield "ipsw.me", ["https://api.ipsw.me/v4/device/%s?type=ipsw" % d for d in ("VirtualMac2,1", "MacBookAir10,1", "Mac14,2", "Mac15,3", "Mac16,1", "Mac17,2")]
     apple = "mesu.apple.com/assets/macos/com_apple_macOSIPSW/com_apple_macOSIPSW.xml"
-    q = urllib.parse.urlencode({"url": apple, "output": "json", "fl": "timestamp", "collapse": "digest", "filter": "statuscode:200", "limit": 400})
+    q = urllib.parse.urlencode({"url": apple, "output": "json", "fl": "timestamp", "collapse": "timestamp:6", "filter": "statuscode:200"})
     try:
         stamps = [r[0] for r in json.load(get("https://web.archive.org/cdx/search/cdx?" + q))[1:]]
     except (OSError, ValueError) as e:
@@ -44,22 +44,27 @@ def answers(url):
 
 
 found = {}
+
+
+def text_of(url):
+    try:
+        return get(url).read().decode("utf-8", "replace").replace("\\/", "/")
+    except OSError as e:
+        print("%s: %s" % (url[:120], e))
+        return ""
+
+
+pool = concurrent.futures.ThreadPoolExecutor(3)
 for who, urls in pages():
     n = set()
-    for u in urls:
-        try:
-            text = get(u).read().decode("utf-8", "replace").replace("\\/", "/")
-        except OSError as e:
-            print("%s: %s" % (u[:120], e))
-            continue
+    for text in pool.map(text_of, urls):
         for m in ADDRESS.finditer(text):
             found.setdefault(m[2], {"version": m[1], "urls": []})
             url = m[0].replace("http:", "https:")
             if url not in found[m[2]]["urls"]:
                 found[m[2]]["urls"].append(url)
             n.add(m[2])
-        time.sleep(0.5)
-    print("%s: %d builds" % (who, len(n)))
+    print("%s: %d pages, %d builds" % (who, len(urls), len(n)), flush=True)
 for a in json.load(open(pathlib.Path(__file__).parent.parent / "releases.json"))["addresses"]:
     if a["kind"] == "ipsw":
         e = found.setdefault(a["build"], {"version": a["version"], "urls": []})

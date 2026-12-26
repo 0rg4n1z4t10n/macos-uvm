@@ -1,0 +1,47 @@
+/* places KERNEL DEVICETREE TRUSTCACHE: puts a macOS kernel for a virtual Mac in memory with the boot test's own loader (arm64-boot-test/src) and tells as JSON
+ * which of the places that it changes were found. Runs nothing. */
+#include "loader.h"
+#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+static blob map(const char *path) {
+    blob b = {NULL, 0};
+    int fd = open(path, O_RDONLY);
+    struct stat st;
+    if (fd < 0 || fstat(fd, &st)) return b;
+    void *p = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
+    close(fd);
+    if (p != MAP_FAILED) b.data = p, b.len = (size_t)st.st_size;
+    return b;
+}
+
+static uint32_t rd32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4); return v; }
+
+int main(int argc, char **argv) {
+    machine m = {.ram_base = 0x40000000, .ram_size = 4ull << 30, .gicd = 0x08000000, .gicd_size = 0x10000, .gicr = 0x080a0000, .gicr_size = 0x80000,
+                 .uart = 0x09000000, .rtc = 0x09010000, .cpus = 4, .timebase = 1000000000, .minimal_tree = 1, .soc = 0x08000000,
+                 .ecam = 0x10000000, .ecam_size = 0x10000000, .pci_mem = 0x20000000, .pci_mem_size = 0x10000000, .msi_frame = 0x08020000};
+    if (argc < 4) return 2;
+    static uint8_t small[1 << 20];
+    boot_inputs in = {.kernel = map(argv[1]), .devicetree = map(argv[2]), .trustcache = map(argv[3]), .ramdisk = {small, sizeof small}, .bootargs = ""};
+    if (!in.kernel.data || !in.devicetree.data || !in.trustcache.data) return 2;
+    boot_layout *l = calloc(1, sizeof *l);
+    uint8_t *ram = mmap(NULL, m.ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
+    if (ram == MAP_FAILED) return 2;
+    int bad = boot_place(&m, &in, ram, l);
+    bool waits = !bad && storage_answers_late(ram, l, 2500);
+    unsigned calls = 0;
+    const uint8_t *k = ram + (l->kc_pa - m.ram_base);
+    for (uint64_t o = 0; l->kc_size && o + 4 <= l->kc_size; o += 4) calls += rd32(k + o) == 0xd4000002;
+#define AT(x) (unsigned long long)((x) ? (x)-l->kc_va : 0)
+    printf("{\"placed\": %s, \"error\": \"%s\", \"keys\": %d, \"calls\": %u, \"wait\": %llu, \"wait_ms\": %u, \"root\": %llu, \"halt\": %llu, \"variant\": %llu, "
+           "\"load\": %llu, \"save\": %llu, \"sleep\": %llu, \"storage\": %s, \"size\": %llu, \"kexts\": %d}\n",
+           bad ? "false" : "true", l->error, l->nsites, calls, AT(l->sleep_va), l->sleep_ms, AT(l->root_check_va), AT(l->halt_va), AT(l->variant_va),
+           AT(l->storage_va[0]), AT(l->storage_va[1]), AT(l->storage_va[2]), waits ? "true" : "false", (unsigned long long)l->kc_size, l->nkexts);
+    return 0;
+}
