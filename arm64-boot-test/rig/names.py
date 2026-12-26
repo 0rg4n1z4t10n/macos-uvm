@@ -21,8 +21,7 @@ if at >= 0:
         p += 16 + size
     data = b"".join(whole)
     print("unpacked", len(data), "starts with", data[:4])
-text = data.decode("utf-8", "replace")
-print("\n".join(text.splitlines()[:6])[:900])
+text = re.sub(r"\\\n\s*", " ", data.decode("utf-8", "replace"))
 sizes, folder, files = collections.Counter(), [], {}
 for line in text.splitlines():
     line = line.strip()
@@ -38,7 +37,7 @@ for line in text.splitlines():
     if "type=dir" in line and "/" not in name[1:]:
         folder.append(name)
 wanted = {
-    "Rosetta": r"/usr/libexec/(rosetta|oah)|[Oo]ahd?\.|[Rr]osetta",
+    "Rosetta": r"/usr/libexec/(rosetta|oah)|[Oo]ahd?\.|Rosetta",
     "App Store": r"/App Store\.app/|AppStoreKit|/AppStoreDaemon|CommerceKit|appstoreagent|appstored|AppStoreComponents|AppStoreUI",
     "iOS apps": r"/System/iOSSupport/|UIKitSystem|/iOSAppInstall|MobileInstallation|/installd|InstallCoordination|appinstalld|/FairPlay",
     "InputAnalytics": r"InputAnalytics",
@@ -54,5 +53,5 @@ for what, look in wanted.items():
             whole = re.match(r"(.*?\.(?:app|framework|bundle|xpc|appex|plist|dylib))(/|$)", path)
             groups[whole[1] if whole else path] += size
     print("==", what, count, "files, %.1f MB" % (sum(groups.values()) / 1e6))
-    for name, size in groups.most_common(45):
+    for name, size in groups.most_common(60):
         print("  %8.2f MB  %s" % (size / 1e6, name))
