@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""dtrace -h -s FILE -o HEADER: the same macros as on a Mac, with every probe a no-op."""
+import re
+import sys
+
+args = sys.argv[1:]
+source, header = args[args.index("-s") + 1], args[args.index("-o") + 1]
+text = re.sub(r"/\*.*?\*/|//[^\n]*", "", open(source).read(), flags=re.S)
+provider, body = re.search(r"provider\s+(\w+)\s*\{(.*)\}\s*;", text, re.S).groups()
+out = ["#pragma once", "#include <sys/types.h>", ""]
+for name, params in re.findall(r"probe\s+(\w+)\s*\((.*?)\)\s*;", body, re.S):
+    types = [p.strip() for p in params.split(",") if p.strip() not in ("", "void")]
+    macro = f"{provider}_{name.replace('__', '_')}".upper()
+    names = ", ".join(f"a{i}" for i in range(len(types)))
+    use = " ".join(f"(void)({t})(a{i});" for i, t in enumerate(types))
+    out += [f"#define {macro}({names}) do {{ {use} }} while (0)", f"#define {macro}_ENABLED() (0)"]
+with open(header, "w") as f:
+    f.write("\n".join(out) + "\n")

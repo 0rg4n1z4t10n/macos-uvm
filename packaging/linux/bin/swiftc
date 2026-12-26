@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+# swiftc -o build/uvm-vmm ...: the one in SWIFT_PARTS, which a Mac built.
+while [ "$1" != -o ]; do shift; done
+[ "$(basename "$2")" = uvm-vmm ] || { echo "swiftc: only uvm-vmm" >&2; exit 1; }
+cp "${SWIFT_PARTS:?}/uvm-vmm" "$2"

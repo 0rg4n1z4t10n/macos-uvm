@@ -1,0 +1,48 @@
+name: PKG on Linux
+
+# Builds the PKG on Linux and checks what is in it, before a Mac is asked for. The Swift programs come from an earlier Mac build (packaging/linux/README.md).
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
+
+jobs:
+  pkg:
+    name: Build and check the PKG
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bhyve-firmware
+          path: fw
+      - name: Tools
+        run: |
+          python3 packaging/test_packaging.py
+          python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
+          sudo apt-get install -y -qq mtools > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq mtools > /dev/null; }
+          git init -q osx-kvm && git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
+      - id: swift
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -r kind commit < <(packaging/linux/swift-parts.py "$RUNNER_TEMP/parts" --nearest)
+          echo "kind=$kind" >> "$GITHUB_OUTPUT"
+          echo "The Swift programs are from $commit: $kind sources" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Package
+        run: SWIFT_PARTS=$RUNNER_TEMP/parts UVM_REQUIRE_VMM=1 FW_DIR=$PWD/fw OSXKVM=$PWD/osx-kvm scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.swift.outputs.kind == 'same' && 'macos-uvm-pkg-linux' || 'pkg-with-older-uvm' }}
+          path: dist/*.pkg
+          retention-days: 14

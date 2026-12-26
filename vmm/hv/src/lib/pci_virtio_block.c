@@ -27,6 +27,7 @@
  * $FreeBSD$
  */
 
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -60,6 +61,7 @@
 
 /* Capability bits */
 #define	VTBLK_F_SEG_MAX		(1 << 2)	/* Maximum request segments */
+#define	VTBLK_F_RO		(1 << 5)	/* Read-only disk */
 #define	VTBLK_F_BLK_SIZE	(1 << 6)	/* cfg block size valid */
 #define	VTBLK_F_FLUSH		(1 << 9)	/* Cache flush support */
 #define	VTBLK_F_TOPOLOGY	(1 << 10)	/* Optimal I/O alignment */
@@ -167,6 +169,7 @@ struct pci_vtblk_ioreq {
 	struct pci_vtblk_softc	       *io_sc;
 	uint8_t			       *io_status;
 	uint16_t			io_idx;
+	bool				io_busy;
 };
 
 /*
@@ -175,6 +178,8 @@ struct pci_vtblk_ioreq {
 struct pci_vtblk_softc {
 	struct virtio_softc vbsc_vs;
 	pthread_mutex_t vsc_mtx;
+	pthread_cond_t vsc_idle;	/* vbsc_busy became 0 */
+	int vbsc_busy;			/* requests block_if.c has */
 	struct vqueue_info vbsc_vq;
 	struct vtblk_config vbsc_cfg;
 	struct blockif_ctxt *bc;
@@ -205,13 +210,13 @@ pci_vtblk_reset(void *vsc)
 	struct pci_vtblk_softc *sc = vsc;
 
 	DPRINTF(("vtblk: device reset requested !\n"));
+	/* Once this returns the guest may use the buffers for anything. */
+	sc->vbsc_vq.vq_flags = 0;
+	while (sc->vbsc_busy > 0)
+		pthread_cond_wait(&sc->vsc_idle, &sc->vsc_mtx);
 	vi_reset_dev(&sc->vbsc_vs);
 }
 
-/* xhyve: FIXME
- *
- * pci_vtblk_done seems to deadlock when called from pci_vtblk_proc?
- */
 static void
 pci_vtblk_done_locked(struct blockif_req *br, int err)
 {
@@ -230,10 +235,10 @@ pci_vtblk_done_locked(struct blockif_req *br, int err)
 	 * Return the descriptor back to the host.
 	 * We wrote 1 byte (our status) to host.
 	 */
-	//pthread_mutex_lock(&sc->vsc_mtx);
+	if (!vq_ring_ready(&sc->vbsc_vq))
+		return;
 	vq_relchain(&sc->vbsc_vq, io->io_idx, 1);
-	vq_endchains(&sc->vbsc_vq, 0);
-	//pthread_mutex_unlock(&sc->vsc_mtx);
+	vq_endchains_locked(&sc->vbsc_vq, 0);
 }
 
 static void
@@ -242,8 +247,19 @@ pci_vtblk_done(struct blockif_req *br, int err) {
 	struct pci_vtblk_softc *sc = io->io_sc;
 
 	pthread_mutex_lock(&sc->vsc_mtx);
+	io->io_busy = false;
+	if (--sc->vbsc_busy == 0)
+		pthread_cond_signal(&sc->vsc_idle);
 	pci_vtblk_done_locked(br, err);
 	pthread_mutex_unlock(&sc->vsc_mtx);
+}
+
+/* A sector no file can have is -1, which block_if.c rejects. */
+static off_t
+pci_vtblk_offset(uint64_t sector)
+{
+	return (sector > (uint64_t) INT64_MAX / DEV_BSIZE ? -1 :
+	    (off_t) (sector * DEV_BSIZE));
 }
 
 static void
@@ -269,19 +285,26 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 	 * XXX - note - this fails on crash dump, which does a
 	 * VIRTIO_BLK_T_FLUSH with a zero transfer length
 	 */
-	assert(n >= 2 && n <= BLOCKIF_IOV_MAX + 2);
+	if (n < 2 || n > BLOCKIF_IOV_MAX + 2 ||
+	    (flags[0] & VRING_DESC_F_WRITE) != 0 ||
+	    iov[0].iov_len != sizeof(struct virtio_blk_hdr) ||
+	    iov[n - 1].iov_len != 1 ||
+	    (flags[n - 1] & VRING_DESC_F_WRITE) == 0) {
+		vq_disable(vq);
+		return;
+	}
 
 	io = &sc->vbsc_ios[idx];
-	assert((flags[0] & VRING_DESC_F_WRITE) == 0);
-	assert(iov[0].iov_len == sizeof(struct virtio_blk_hdr));
+	if (io->io_busy) {
+		vq_disable(vq);
+		return;
+	}
 	vbh = iov[0].iov_base;
 	memcpy(&io->io_req.br_iov, &iov[1],
 	       sizeof(struct iovec) * ((size_t)n - 2));
 	io->io_req.br_iovcnt = n - 2;
-	io->io_req.br_offset = (off_t)(vbh->vbh_sector * DEV_BSIZE);
+	io->io_req.br_offset = pci_vtblk_offset(vbh->vbh_sector);
 	io->io_status = iov[--n].iov_base;
-	assert(iov[n].iov_len == 1);
-	assert(flags[n] & VRING_DESC_F_WRITE);
 
 	/*
 	 * XXX
@@ -298,7 +321,10 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 		 * therefore test the inverse of the descriptor bit
 		 * to the op.
 		 */
-		assert(((flags[i] & VRING_DESC_F_WRITE) == 0) == expectro);
+		if (((flags[i] & VRING_DESC_F_WRITE) == 0) != expectro) {
+			vq_disable(vq);
+			return;
+		}
 		iolen += iov[i].iov_len;
 	}
 	io->io_req.br_resid = iolen;
@@ -308,6 +334,10 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 
 	switch (type) {
 	case VBH_OP_READ:
+		if (blockif_read_now(sc->bc, &io->io_req, &err)) {
+			pci_vtblk_done_locked(&io->io_req, err);
+			return;
+		}
 		err = blockif_read(sc->bc, &io->io_req);
 		break;
 	case VBH_OP_WRITE:
@@ -316,11 +346,14 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 	case VBH_OP_DISCARD:
 		/* We currently limit the discard to one segment in the initial negotiation
 		   so expect exactly one correctly-sized payload descriptor. */
-		assert(iov[1].iov_len == sizeof(struct virtio_blk_discard_write_zeroes));
-		assert(n == 2);
+		if (n != 2 || iov[1].iov_len !=
+		    sizeof(struct virtio_blk_discard_write_zeroes)) {
+			vq_disable(vq);
+			return;
+		}
 		vbdiscard = iov[1].iov_base;
-		io->io_req.br_offset = (off_t) vbdiscard->sector * DEV_BSIZE;
-		io->io_req.br_resid = vbdiscard->num_sectors * DEV_BSIZE;
+		io->io_req.br_offset = pci_vtblk_offset(vbdiscard->sector);
+		io->io_req.br_resid = (ssize_t) vbdiscard->num_sectors * DEV_BSIZE;
 		err = blockif_delete(sc->bc, &io->io_req);
 		break;
 	case VBH_OP_FLUSH:
@@ -328,20 +361,24 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 		err = blockif_flush(sc->bc, &io->io_req);
 		break;
 	case VBH_OP_IDENT:
+		if (n < 2) {
+			vq_disable(vq);
+			return;
+		}
 		/* Assume a single buffer */
 		/* S/n equal to buffer is not zero-terminated. */
 		memset(iov[1].iov_base, 0, iov[1].iov_len);
 		strncpy(iov[1].iov_base, sc->vbsc_ident,
 		    MIN(iov[1].iov_len, sizeof(sc->vbsc_ident)));
-		/* xhyve: FIXME */
 		pci_vtblk_done_locked(&io->io_req, 0);
 		return;
 	default:
-		/* xhyve: FIXME */
 		pci_vtblk_done_locked(&io->io_req, EOPNOTSUPP);
 		return;
 	}
 	assert(err == 0);
+	io->io_busy = true;
+	sc->vbsc_busy++;
 }
 
 static void
@@ -395,6 +432,7 @@ pci_vtblk_init(struct pci_devinst *pi, char *opts)
 	}
 
 	pthread_mutex_init(&sc->vsc_mtx, NULL);
+	pthread_cond_init(&sc->vsc_idle, NULL);
 
 	/* Customise the capabilities per-device */
 	vi_consts = (struct virtio_consts*)malloc(sizeof(struct virtio_consts));
@@ -407,6 +445,8 @@ pci_vtblk_init(struct pci_devinst *pi, char *opts)
 		/* Don't tell the guest we can discard if the backing device doesn't support it */
 		vi_consts->vc_hv_caps &= ~(uint64_t)VTBLK_F_DISCARD;
 	}
+	if (blockif_is_ro(bctxt))
+		vi_consts->vc_hv_caps |= VTBLK_F_RO;
 
 	/* init virtio softc and virtqueues */
 	vi_softc_linkup(&sc->vbsc_vs, vi_consts, sc, pi, &sc->vbsc_vq);

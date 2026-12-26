@@ -1,0 +1,5 @@
+# Must be refused by push: a layer holding a copy of one of the base's (Apple's) files.
+from: recovery
+disk: 256MiB
+provision:
+  - run: mkdir -p bin && cp /usr/bin/true bin/true

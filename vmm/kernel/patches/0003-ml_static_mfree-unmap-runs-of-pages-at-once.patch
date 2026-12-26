@@ -1,0 +1,49 @@
+diff --git a/osfmk/i386/machine_routines.c b/osfmk/i386/machine_routines.c
+index 4519787..c63eb97 100644
+--- a/osfmk/i386/machine_routines.c
++++ b/osfmk/i386/machine_routines.c
+@@ -200,6 +200,9 @@ ml_static_mfree(
+ {
+ 	addr64_t vaddr_cur;
+ 	ppnum_t ppn;
++	ppnum_t batch[256];
++	addr64_t batch_start;
++	uint32_t batched, i;
+ 	uint32_t freed_pages = 0;
+ 	vm_size_t map_size;
+ 
+@@ -216,6 +219,34 @@ ml_static_mfree(
+ 			continue;
+ 		}
+ 
++		/*
++		 * Unmap runs of small pages with one pmap_remove(): each call
++		 * interrupts every other CPU.
++		 */
++		if (map_size == PAGE_SIZE) {
++			batch_start = vaddr_cur;
++			batched = 0;
++			do {
++				batch[batched] = pmap_find_phys(kernel_pmap, vaddr_cur);
++				assert(batch[batched] != (ppnum_t)NULL);
++				batched++;
++				vaddr_cur += PAGE_SIZE;
++			} while (batched < sizeof(batch) / sizeof(batch[0]) &&
++			    vaddr_cur < round_page_64(vaddr + size) &&
++			    pmap_query_pagesize(kernel_pmap, vaddr_cur) == PAGE_SIZE);
++
++			pmap_remove(kernel_pmap, batch_start, vaddr_cur);
++			for (i = 0; i < batched; i++) {
++				ppn = batch[i];
++				assert(pmap_valid_page(ppn));
++				if (IS_MANAGED_PAGE(ppn)) {
++					vm_page_create_canonical(ppn);
++					freed_pages++;
++				}
++			}
++			continue;
++		}
++
+ 		/*
+ 		 * Can't free from the middle of a large page.
+ 		 */

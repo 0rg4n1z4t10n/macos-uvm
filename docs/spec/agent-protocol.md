@@ -36,11 +36,28 @@ Frames larger than 1 MiB are split. Unknown frame types close the connection.
 | `exec` | `argv`, `env`, `cwd`, `user`, `tty`, `cols`, `rows` | Spawns the process (PTY if `tty`), streams stdio frames, ends with `exit` |
 | `put` | `path`, `mode`, `owner`, `size` | Host sends `data` frames, then an empty one; agent writes atomically |
 | `get` | `path` | Agent streams `data` frames, then an empty one |
+| `connect` | `port`, `host` | Connects to a TCP port in the guest; the connection then carries its bytes, see below |
 | `mount` | `tag`, `path`, `readOnly` | Runs `mount_virtiofs tag path` |
 | `env` | `set` | Persists default env for later execs |
 | `time` | `unixNanos` | Sets the guest clock (after host sleep or long pauses) |
 | `runner` | `jitConfig`, `user`, `runnerDir` | Writes the JIT config to a 0600 file, starts `run.sh --jitconfig` as `user`, returns at once; the runner's exit is reported on this connection as an `exit` frame. Optional: only needed for warm standby VMs, since v1 hands the config over through a read-only shared directory |
 | `shutdown` | `reboot` | Clean shutdown or reboot |
+
+## A TCP port of the guest (`connect`)
+
+`{"op": "connect", "port": 80}` reaches a server in the guest without a network card. `host` is a numeric address of the
+guest's (names aren't looked up); without it the agent tries 127.0.0.1 and, if that is refused, ::1. The answer is one
+frame:
+
+- response `{"connected": true}`. No frames follow: every further byte in either direction belongs to the TCP
+  connection. The host may send the first ones right behind the request, without waiting for the answer.
+- error, a text. It starts with `refused: ` if nothing listens on the port, with `failed: ` if the connection failed
+  otherwise. Any other text is about the request, such as `unknown op connect` from an agent that lacks it. `ping` lists
+  `connect` among its `features`.
+
+Either side ends its direction by shutting down its sending side, and the other direction goes on. Closing the whole
+connection before the server has ended its side resets the server's connection. If the server resets it, the host gets
+an end, and what it still sends fails. Not available over the serial link (`agent --mux`).
 
 ## Readiness
 

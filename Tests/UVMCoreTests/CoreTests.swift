@@ -195,7 +195,7 @@ final class ProtocolTests: XCTestCase {
         XCTAssertEqual(try Share.parse("\(dir.path):uvm-runner:ro"), Share(hostPath: dir.path, tag: "uvm-runner", readOnly: true))
         XCTAssertEqual(try Share.parse(dir.path).tag, dir.lastPathComponent)
         XCTAssertFalse(try Share.parse("\(dir.path):x:rw").readOnly)
-        XCTAssertThrowsError(try Share.parse("/does/not/exist:x"))
+        XCTAssertThrowsError(try Share.parse("/does/not/exist:x").requireFolder())
     }
 
     func testMACAddress() {

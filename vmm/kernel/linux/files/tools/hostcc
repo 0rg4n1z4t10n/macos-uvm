@@ -1,0 +1,5 @@
+#!/bin/bash
+out=; args=(); while [ $# -gt 0 ]; do case $1 in -isysroot) shift;; -mmacosx-version-min=*) ;; -o) out=$2; args+=(-o "$2"); shift;; *) args+=("$1");; esac; shift; done
+b=$(basename "$out")
+case $b in installfile|setsegname|kextsymboltool|decomment) cp @LX@/pytools/$b "$out"; exit;; installfile.o|setsegname.o|kextsymboltool.o|decomment.o) touch "$out"; exit;; esac
+exec /usr/bin/gcc -w -D_GNU_SOURCE -include @LX@/hostinc2/pre.h -I@LX@/hostinc2 "${args[@]}"

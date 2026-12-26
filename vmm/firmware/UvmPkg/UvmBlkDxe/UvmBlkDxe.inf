@@ -1,0 +1,45 @@
+## @file
+# Disks through uvm-vmm's request port: one port write per transfer.
+#
+# SPDX-License-Identifier: Apache-2.0
+##
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = UvmBlkDxe
+  FILE_GUID      = 9c8d5b04-5a5f-4a0b-8d7c-6a3f0d1f2c04
+  MODULE_TYPE    = DXE_DRIVER
+  VERSION_STRING = 1.0
+  ENTRY_POINT    = UvmBlkEntry
+
+[Sources]
+  UvmBlkDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  UvmPkg/UvmPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  DevicePathLib
+  HobLib
+  IoLib
+  MemoryAllocationLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiBlockIoProtocolGuid
+  gEfiDevicePathProtocolGuid
+  gEfiPciIoProtocolGuid
+
+[Guids]
+  gUvmPlatformHobGuid
+
+[Pcd]
+
+
+[Depex]
+  gEfiPciRootBridgeIoProtocolGuid

@@ -9,7 +9,9 @@ static NSString *const facts[][2] = {
     {@"Report", @"Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."}};
 static NSString *const about = @"Starts macOS in a small virtual machine. Test Drawing checks the pictures it draws. Time Starts times each stage up to the first command answered inside it. Open in the VM shows an app of the virtual machine in windows of this Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser or Safari. If no window opens within a minute, it says so and stops.";
 static NSString *const apps[][2] = {{@"Terminal", @"terminal"}, {@"Calculator (with Safari's files)", @"calculator"}, {@"Disk Utility", @"disk-utility"}, {@"Startup Disk", @"startup-disk"}, {@"RepairAssistant", @"repair-assistant"}, {@"Web Browser", @"web-browser"}, {@"Safari (2.5 GB more)", @"safari"}};
+#ifndef PREVIEW
 static NSString *const remote_key = @"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMLbX6/YFC10rb+chUPq0CfEEqzHklSRnNPiMUGryLED uvm-remote"; /* its private half is only on the machine that Claude works on */
+#endif
 #define COUNT(a) (sizeof(a) / sizeof *(a))
 
 @interface BootTest : NSObject <NSApplicationDelegate>
@@ -33,11 +35,14 @@ static NSString *in_caches(NSString *name) {
     return [folder stringByAppendingPathComponent:name];
 }
 
+#ifndef PREVIEW
 static NSString *remote_name(void) {
     NSString *folder = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"macos-uvm-boot-test"];
     if (![NSFileManager.defaultManager fileExistsAtPath:[folder stringByAppendingPathComponent:@"tunnel"]]) return nil;
     return [NSString stringWithContentsOfFile:[folder stringByAppendingPathComponent:@"name"] encoding:NSUTF8StringEncoding error:nil];
 }
+
+#endif
 
 - (void)update {
     BOOL running = task != nil, empty = !text.string.length;
@@ -94,6 +99,7 @@ static NSString *remote_name(void) {
 
 - (void)check:(id)sender { [self start:@[@"check"]]; }
 - (void)report:(id)sender { [self start:@[@"report"]]; }
+#ifndef PREVIEW
 /* Asks with one line of text to edit. The number of the button that was pressed, from 0. */
 static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *buttons, NSString *hint, NSString **line) {
     NSAlert *a = [NSAlert new];
@@ -134,6 +140,7 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
     }
     else if (pressed == 2) [self start:@[@"tunnel-remove"]];
 }
+#endif
 - (void)clean:(id)sender { [self start:@[@"clean"]]; }
 - (void)openApp:(NSMenuItem *)item { [self start:@[@"open", apps[item.tag][1]]]; }
 - (void)stop:(id)sender { [task terminate]; }
@@ -145,7 +152,7 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
 
 - (void)save:(id)sender {
     NSSavePanel *panel = [NSSavePanel savePanel];
-    panel.nameFieldStringValue = @"macos-boot-test-report.txt";
+    panel.nameFieldStringValue = @"macos-uvm-report.txt";
     if ([panel runModal] != NSModalResponseOK) return;
     NSString *more = [last isEqual:@"check"] ? [NSString stringWithContentsOfFile:in_caches(@"check-whole.txt") encoding:NSUTF8StringEncoding error:nil] : nil;
     [[text.string stringByAppendingString:more ?: @""] writeToFile:panel.URL.path atomically:YES encoding:NSUTF8StringEncoding error:nil];
@@ -165,8 +172,10 @@ static NSTextField *label(NSString *s, BOOL bold) {
     check = [self button:@"Test Drawing" action:@selector(check:)];
     check.keyEquivalent = @"\r";
     report = [self button:@"Time Starts" action:@selector(report:)];
+#ifndef PREVIEW
     remote = [self button:@"Remote Session…" action:@selector(remote:)];
     night = [self button:@"Remote Session for the Night…" action:@selector(remote:)];
+#endif
     banner = label(@"", YES);
     banner.textColor = [NSColor colorWithSRGBRed:0.85 green:0.1 blue:0.1 alpha:1];
     open = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(0, 0, 0, 0) pullsDown:YES];
@@ -185,7 +194,7 @@ static NSTextField *label(NSString *s, BOOL bold) {
     save = [self button:@"Save Whole Report…" action:@selector(save:)];
     clean = [self button:@"Remove Files" action:@selector(clean:)];
     NSStackView *row = [NSStackView stackViewWithViews:@[]];
-    for (NSView *v in @[check, report, open, remote, night, stop, busy]) [row addView:v inGravity:NSStackViewGravityLeading];
+    for (NSView *v in (remote ? @[check, report, open, remote, night, stop, busy] : @[check, report, open, stop, busy])) [row addView:v inGravity:NSStackViewGravityLeading];
     for (NSView *v in @[copy, save, clean]) [row addView:v inGravity:NSStackViewGravityTrailing];
     return row;
 }

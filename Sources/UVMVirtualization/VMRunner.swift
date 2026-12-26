@@ -3,6 +3,14 @@ import Foundation
 import UVMCore
 import Virtualization
 
+/// Hands a result from the main actor to a thread that waits for it.
+private final class Opened: @unchecked Sendable {
+    private let done = DispatchSemaphore(value: 0)
+    private var result: Result<Int32, Error> = .failure(UVMError("no connection"))
+    func set(_ r: Result<Int32, Error>) { result = r; done.signal() }
+    func wait() throws -> Int32 { done.wait(); return try result.get() }
+}
+
 /// Owns one running VM: starts it, serves its control socket, and stops it.
 /// All Virtualization.framework calls happen on the main queue.
 @MainActor
@@ -16,6 +24,7 @@ public final class VMRunner: NSObject, VZVirtualMachineDelegate, VMHandle {
     public private(set) var stopError: Error?
     public private(set) var stopped = false
     private var controlFD: Int32 = -1
+    var publisher: PortPublisher?
     private var liveConnections: [ObjectIdentifier: VZVirtioSocketConnection] = [:]
     /// Called on the main actor when the guest stops by itself or after `stop`.
     public var onStop: ((Error?) -> Void)?
@@ -82,6 +91,13 @@ public final class VMRunner: NSObject, VZVirtualMachineDelegate, VMHandle {
             throw VMFactory.translate(error)
         }
         try startControlServer()
+        publisher?.start(log: { FileHandle.standardError.write(Data("uvm: \($0)\n".utf8)) }) { [weak self] in
+            let opened = Opened()
+            Task { @MainActor [weak self] in
+                do { opened.set(.success(try await self?.agentFD() ?? -1)) } catch { opened.set(.failure(error)) }
+            }
+            return try opened.wait()
+        }
     }
 
     public func waitUntilStopped() async {
@@ -93,6 +109,7 @@ public final class VMRunner: NSObject, VZVirtualMachineDelegate, VMHandle {
         guard !stopped else { return }
         stopped = true
         stopError = error
+        publisher?.stop()
         if controlFD >= 0 {
             close(controlFD)
             controlFD = -1
@@ -154,12 +171,14 @@ public final class VMRunner: NSObject, VZVirtualMachineDelegate, VMHandle {
         }
     }
 
-    public func connectAgent() async throws -> FrameChannel {
+    public func connectAgent() async throws -> FrameChannel { FrameChannel(fd: try await agentFD()) }
+
+    private func agentFD() async throws -> Int32 {
         let connection = try await connectAgentConnection()
         let fd = dup(connection.fileDescriptor)
         connection.close()
         guard fd >= 0 else { throw UVMError("cannot duplicate agent connection") }
-        return FrameChannel(fd: fd)
+        return fd
     }
 
     /// Waits until the agent answers a ping.
@@ -219,6 +238,9 @@ public final class VMRunner: NSObject, VZVirtualMachineDelegate, VMHandle {
             reply(client, "OK")
             close(client)
             await stop(timeout: 0, force: true)
+        case "PORTS":
+            reply(client, (["OK"] + (publisher?.published ?? []).map(\.description)).joined(separator: " "))
+            close(client)
         case "AGENT":
             do {
                 let connection = try await connectAgentConnection()

@@ -55,6 +55,8 @@ static const ioport_handler_func_t ioport_handler[MAX_IOPORTS] = {
 	[IO_PMTMR] = vpmtmr_handler,
 	[IO_RTC] = vrtc_addr_handler,
 	[IO_RTC + 1] = vrtc_data_handler,
+	[IO_RTC + 2] = vrtc_bank2_handler,
+	[IO_RTC + 3] = vrtc_bank2_handler,
 };
 
 #ifdef XHYVE_CONFIG_TRACE
@@ -122,13 +124,10 @@ emulate_inout_port(struct vm *vm, int vcpuid, struct vm_exit *vmexit,
 	    vmexit->u.inout.port, vmexit->u.inout.bytes, &val);
 	if (error) {
 		/*
-		 * The value returned by this function is also the return value
-		 * of vm_run(). This needs to be a positive number otherwise it
-		 * can be interpreted as a "pseudo-error" like ERESTART.
-		 *
-		 * Enforce this by mapping all errors to EIO.
+		 * The device doesn't take accesses of this size or kind: on
+		 * the bus a write is lost, and a read gives ones.
 		 */
-		return (EIO);
+		val = 0xffffffff;
 	}
 
 	if (vmexit->u.inout.in) {

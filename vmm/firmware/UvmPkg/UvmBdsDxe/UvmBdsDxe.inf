@@ -1,0 +1,57 @@
+## @file
+# Boots \EFI\BOOT\BOOTx64.EFI from the EFI system partition of the first disk.
+#
+# SPDX-License-Identifier: Apache-2.0
+##
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = UvmBdsDxe
+  FILE_GUID      = 9c8d5b07-5a5f-4a0b-8d7c-6a3f0d1f2c07
+  MODULE_TYPE    = DXE_DRIVER
+  VERSION_STRING = 1.0
+  ENTRY_POINT    = UvmBdsEntry
+
+[Sources]
+  UvmBdsDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  UvmPkg/UvmPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DevicePathLib
+  DxeServicesTableLib
+  HobLib
+  IoLib
+  MemoryAllocationLib
+  PcdLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  UefiLib
+  UefiRuntimeServicesTableLib
+
+[Protocols]
+  gEfiBdsArchProtocolGuid
+  gEfiBlockIoProtocolGuid
+  gEfiDevicePathProtocolGuid
+  gEfiPartitionInfoProtocolGuid
+  gEfiPciIoProtocolGuid
+  gEfiSimpleFileSystemProtocolGuid
+
+[Guids]
+  gEfiEndOfDxeEventGroupGuid
+  gEfiEventBeforeExitBootServicesGuid
+  gEfiGlobalVariableGuid
+  gUvmPlatformHobGuid
+
+[Pcd]
+  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVendor
+  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareRevision
+  gUvmPkgTokenSpaceGuid.PcdUvmFallbackFvBase
+  gUvmPkgTokenSpaceGuid.PcdUvmFallbackFvSize
+
+[Depex]
+  TRUE

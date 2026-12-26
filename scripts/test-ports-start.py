@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""uvm-start for test-ports.sh: the recovery base's agent on this machine is the guest, and this program is the VMM's
+part: vsock/connect, the published ports (to this machine's own ports, as guest and host are the same) and vmm.err."""
+import json, os, re, signal, socket, subprocess, sys, threading, time
+
+base, vm = sys.argv[1:3]
+os.chdir(vm)
+os.makedirs("vsock", exist_ok=True)
+events = os.fdopen(int(os.environ["EVENTS_FD"]), "w", buffering=1)
+err = open("vmm.err", "w", buffering=1)
+
+
+def say(event, **more):
+    events.write(json.dumps({"event": event, "time": time.time(), **more}) + "\n")
+
+
+def pump(a, b):
+    try:
+        while data := a.recv(65536):
+            b.sendall(data)
+        b.shutdown(socket.SHUT_WR)
+    except OSError:
+        pass
+
+
+def join(a, b):
+    back = threading.Thread(target=pump, args=(b, a), daemon=True)
+    back.start()
+    pump(a, b)
+    back.join()
+    a.close(), b.close()
+
+
+def serve(listener, connect):
+    def one(client):
+        try:
+            there = connect(client)
+        except OSError:
+            return client.close()
+        join(client, there)
+    while True:
+        threading.Thread(target=one, args=(listener.accept()[0],), daemon=True).start()
+
+
+def to_agent(client):
+    line = b""
+    while not line.endswith(b"\n"):
+        line += client.recv(1)
+    assert line == b"00000003.00001b9e\n", line
+    there = socket.socket(socket.AF_UNIX)
+    there.connect("vsock/agent.sock")
+    return there
+
+
+say("started", pid=os.getpid(), system_id=open("system-id").read().strip())
+if os.environ.get("TEST_RECORD"):
+    record = os.environ["TEST_RECORD"]
+    disks = [d for d in os.environ.get("DISKS", "").split(",") if d]
+    json.dump({k: os.environ.get(k, "") for k in ("DISKS", "SHARES", "MORE_BOOT_ARGS", "BOOT_ARGS")}, open(record + "/start.json", "w"))
+    for d in disks:
+        real = os.path.realpath(re.sub(":ro$", "", d))
+        if os.path.basename(real).startswith("share-"):
+            open(record + "/" + os.path.basename(real) + ".mode", "w").write(oct(os.stat(real).st_mode & 0o777))
+            with open(real, "rb") as f, open(record + "/" + os.path.basename(real), "wb") as out:
+                out.write(f.read())
+shares = [line for line in os.environ["SHARES"].split("\n") if line]
+for line in shares:
+    tag, path = line.split("=", 1)
+    path = re.sub(":ro$", "", path)
+    open("/tmp/uvm-share-" + tag, "w").write(path)
+    open(os.path.join(os.path.dirname(path.rstrip("/")), "shares"), "w").write("\n".join(shares) + "\n")
+for spec in ("" if os.environ.get("TEST_OLD_VMM") else os.environ["PORTS"]).split():
+    ip, host, guest = re.fullmatch(r"\[?([^]]*)\]?:(\d+):(\d+)", spec).groups()
+    listener = socket.socket(socket.AF_INET6 if ":" in ip else socket.AF_INET)
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        listener.bind((ip, int(host)))
+    except OSError as e:
+        err.write(f"uvm-vmm: cannot publish port {ip}:{host}: {e.strerror}\n")
+        say("exited", code=15)
+        sys.exit(15)
+    listener.listen()
+    err.write(f"uvm-vmm: port {ip}:{listener.getsockname()[1]} -> {guest}\n")
+    threading.Thread(target=serve, args=(listener, lambda _, port=int(guest): socket.create_connection(("127.0.0.1", port))), daemon=True).start()
+
+listener = socket.socket(socket.AF_UNIX)
+listener.bind("vsock/connect")
+listener.listen()
+threading.Thread(target=serve, args=(listener, to_agent), daemon=True).start()
+agent = subprocess.Popen([os.environ["UVM_GUEST_AGENT"], "agent", "--unix", vm + "/vsock/agent.sock", "--ready", vm + "/vsock/00000002.00001b9f", "--no-vsock"])
+
+
+def off(*_):
+    agent.kill()
+    say("exited", code=0)
+    os._exit(0)
+
+
+for s in (signal.SIGTERM, signal.SIGQUIT, signal.SIGINT):
+    signal.signal(s, off)
+agent.wait()
+off()

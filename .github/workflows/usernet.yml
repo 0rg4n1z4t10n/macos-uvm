@@ -1,0 +1,54 @@
+name: Network without root
+
+# uvm-vmm's network card on gvproxy as macos-uvm builds it (vmm/net), on GitHub's Linux runners with KVM, as the runner
+# user: gvproxy's socket and filter (vmm/net/test/run.sh), then a Linux guest on uvm-vmm that takes an address by DHCP,
+# reaches GitHub by name, can't reach the host's own address nor gvproxy's way to it, and talks to the host over vsock
+# and through uvm's agent (published ports). linuxguest.sh builds the agent static, as the guest has no C library.
+on:
+  push:
+    branches: [claude/uvm-runners-nnsngh, claude/uvm-usernet-nnsngh]
+    paths: [vmm/net/**, vmm/hv/**, vmm/kvm/**, vmm/tools/uvm-start.c, .github/workflows/usernet.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  usernet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - name: Open /dev/kvm to the runner user
+        run: sudo chmod 0666 /dev/kvm && grep -m1 'model name' /proc/cpuinfo
+      - name: Build uvm-vmm, the agent and gvproxy
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libblocksruntime-dev busybox-static cpio zstd > /dev/null
+          make -C vmm/hv -j4 core
+          vmm/net/gvproxy/build.sh "$RUNNER_TEMP/gvproxy" "$RUNNER_TEMP/gvproxy-licences.txt"
+      - name: The same downloads on the host, without the VM
+        run: |
+          curl -fsS http://archive.ubuntu.com/ubuntu/dists/noble/Contents-amd64.gz | sha256sum | cut -c1-64 | tee "$RUNNER_TEMP/http.sha"
+          busybox wget -q -O /dev/null https://api.github.com/repos/actions/runner/releases/latest && echo "busybox wget: GitHub's API answers on the host" || echo "busybox wget: GitHub's API fails on the host too"
+      - name: gvproxy's socket and filter
+        run: GVPROXY=$RUNNER_TEMP/gvproxy vmm/net/test/run.sh
+      - name: A Linux guest on uvm-vmm with NET=user, as the runner user
+        run: |
+          id -un
+          UVM_GVPROXY=$RUNNER_TEMP/gvproxy vmm/kvm/linuxguest.sh -b uvm -c 2 -t 300 -n user \
+            -a cpus,net-dhcp,net-github,net-http,net-refused,vsock-to-host,vsock-from-host,ports-early,ports,ports-load -o "$RUNNER_TEMP/usernet"
+      - name: The same guest with UVM_NET_LOCAL=1, data through gvproxy to the host and back
+        if: always()
+        run: |
+          UVM_NET_LOCAL=1 UVM_GVPROXY=$RUNNER_TEMP/gvproxy vmm/kvm/linuxguest.sh -b uvm -c 2 -t 200 -n user \
+            -a net-dhcp,net-echo,net-echo-small,net-https -o "$RUNNER_TEMP/netlocal" || true
+          grep -aE "^(ok|FAIL) " "$RUNNER_TEMP/netlocal/output.txt" | cut -c1-300
+      - name: The guest's HTTP download is the host's, byte for byte
+        if: always()
+        run: grep -a -o "http-sha256 [0-9a-f]*" "$RUNNER_TEMP/usernet/output.txt" | head -1 | grep -q " $(cat "$RUNNER_TEMP/http.sha")$" && echo same || { echo "different or missing"; exit 1; }
+      - if: always()
+        run: tail -40 "$RUNNER_TEMP/usernet/gvproxy.log" 2> /dev/null || true

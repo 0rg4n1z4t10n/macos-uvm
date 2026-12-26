@@ -29,9 +29,14 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <pthread.h>
 #include <errno.h>
 #include <assert.h>
+#include <sys/mman.h>
+#include <Hypervisor/hv.h>
 
 #include <xhyve/support/linker_set.h>
 #include <xhyve/vmm/vmm_api.h>
@@ -40,6 +45,7 @@
 #include <xhyve/inout.h>
 #include <xhyve/ioapic.h>
 #include <xhyve/mem.h>
+#include <xhyve/marks.h>
 #include <xhyve/pci_emul.h>
 #include <xhyve/pci_irq.h>
 #include <xhyve/pci_lpc.h>
@@ -241,6 +247,21 @@ pci_valid_pba_offset(struct pci_devinst *pi, uint64_t offset)
 	return (1);
 }
 
+/* Sends interrupt 'index' if it is pending and nothing masks it any more. */
+static void
+pci_msix_unmasked(struct pci_devinst *pi, int index)
+{
+	struct msix_table_entry *mte = &pi->pi_msix.table[index];
+	uint64_t bit = 1ULL << (index % 64);
+
+	if ((pi->pi_msix.pba[index / 64] & bit) == 0 || !pci_msix_enabled(pi) ||
+	    pi->pi_msix.function_mask ||
+	    (mte->vector_control & PCIM_MSIX_VCTRL_MASK) != 0)
+		return;
+	pi->pi_msix.pba[index / 64] &= ~bit;
+	xh_vm_lapic_msi(mte->addr, mte->msg_data);
+}
+
 int
 pci_emul_msix_twrite(struct pci_devinst *pi, uint64_t offset, int size,
 		     uint64_t value)
@@ -269,10 +290,13 @@ pci_emul_msix_twrite(struct pci_devinst *pi, uint64_t offset, int size,
 	dest = (char *)(pi->pi_msix.table + tab_index);
 	dest += msix_entry_offset;
 
+	pthread_mutex_lock(&pi->pi_msix.lock);
 	if (size == 4)
 		*((uint32_t *)(void *)dest) = (uint32_t)value;
 	else
 		*((uint64_t *)(void *)dest) = value;
+	pci_msix_unmasked(pi, tab_index);
+	pthread_mutex_unlock(&pi->pi_msix.lock);
 
 	return (0);
 }
@@ -314,8 +338,12 @@ pci_emul_msix_tread(struct pci_devinst *pi, uint64_t offset, int size)
 		else
 			retval = *((uint64_t *)(void *)dest);
 	} else if (pci_valid_pba_offset(pi, offset)) {
-		/* return 0 for PBA access */
-		retval = 0;
+		pthread_mutex_lock(&pi->pi_msix.lock);
+		retval = pi->pi_msix.pba[(offset - pi->pi_msix.pba_offset) / 8];
+		pthread_mutex_unlock(&pi->pi_msix.lock);
+		retval >>= (offset % 8) * 8;
+		if (size != 8)
+			retval &= (1ULL << (size * 8)) - 1;
 	}
 
 	return (retval);
@@ -350,6 +378,10 @@ pci_emul_io_handler(int vcpu, int in, int port, int bytes, uint32_t *eax,
 	uint64_t offset;
 	int i;
 
+	/* Past the end of the BAR there is nothing. */
+	if (in)
+		*eax = 0xffffffff;
+
 	for (i = 0; i <= PCI_BARMAX; i++) {
 		if (pdi->pi_bar[i].type == PCIBAR_IO &&
 		    (uint64_t)port >= pdi->pi_bar[i].addr &&
@@ -365,7 +397,7 @@ pci_emul_io_handler(int vcpu, int in, int port, int bytes, uint32_t *eax,
 			return (0);
 		}
 	}
-	return (-1);
+	return (0);
 }
 
 static int
@@ -380,11 +412,16 @@ pci_emul_mem_handler(int vcpu, int dir, uint64_t addr,
 	assert(bidx <= PCI_BARMAX);
 	assert(pdi->pi_bar[bidx].type == PCIBAR_MEM32 ||
 	       pdi->pi_bar[bidx].type == PCIBAR_MEM64);
-	assert(addr >= pdi->pi_bar[bidx].addr &&
-	       (addr + (uint64_t)size) <=
-			(pdi->pi_bar[bidx].addr + pdi->pi_bar[bidx].size));
+	assert(addr >= pdi->pi_bar[bidx].addr);
 
 	offset = addr - pdi->pi_bar[bidx].addr;
+
+	/* An access that goes past the end of the BAR belongs to nobody. */
+	if (offset + (uint64_t)size > pdi->pi_bar[bidx].size) {
+		if (dir == MEM_F_READ)
+			*val = ~0ull;
+		return (0);
+	}
 
 	if (dir == MEM_F_WRITE) {
 		if (size == 8) {
@@ -455,6 +492,7 @@ evict_always_decoded(uint64_t base, uint64_t size)
 			if (b->registered && (b->type == PCIBAR_MEM32 || b->type == PCIBAR_MEM64) &&
 			    b->addr < base + size && base < b->addr + b->size) {
 				modify_bar_registration(o, j, 0);
+				b->decoded = 1;
 				n++;
 			}
 		}
@@ -462,26 +500,28 @@ evict_always_decoded(uint64_t base, uint64_t size)
 	return (n);
 }
 
-/* uvm: every BAR move can free the range an always-decoded BAR was
- * refused earlier (transient overlaps while firmware assigns addresses), so
- * try those again. */
+/* uvm: every BAR move can free the range that another BAR was refused
+ * earlier, so try those again. */
 static void
-retry_always_decoded(void)
+retry_bars(void)
 {
 	static int busy;
-	int d, j;
+	struct businfo *bi;
+	struct pci_devinst *o;
+	int bus, i, j;
+
 	if (busy)
 		return;
 	busy = 1;
-	for (d = 0; d < 4; d++) {
-		struct pci_devinst *o = always_decoded[d];
-		if (o == NULL)
+	for (bus = 0; bus < MAXBUSES; bus++) {
+		if ((bi = pci_businfo[bus]) == NULL)
 			continue;
-		for (j = 0; j <= PCI_BARMAX; j++) {
-			struct pcibar *b = &o->pi_bar[j];
-			if (!b->registered && (b->type == PCIBAR_MEM32 || b->type == PCIBAR_MEM64) &&
-			    b->addr != 0 && b->addr < 0xfc000000ULL)
-				modify_bar_registration(o, j, 1);
+		for (i = 0; i < MAXSLOTS * MAXFUNCS; i++) {
+			o = bi->slotinfo[i / MAXFUNCS].si_funcs[i % MAXFUNCS].fi_devi;
+			for (j = 0; o != NULL && j <= PCI_BARMAX; j++) {
+				if (o->pi_bar[j].decoded && !o->pi_bar[j].registered)
+					modify_bar_registration(o, j, 1);
+			}
 		}
 	}
 	busy = 0;
@@ -501,6 +541,7 @@ modify_bar_registration(struct pci_devinst *pi, int idx, int registration)
 	    (pi->pi_bar[idx].type == PCIBAR_MEM32 || pi->pi_bar[idx].type == PCIBAR_MEM64) &&
 	    (pi->pi_bar[idx].addr == 0 || pi->pi_bar[idx].addr >= 0xfc000000ULL))
 		registration = 0;
+	pi->pi_bar[idx].decoded = registration;
 	if ((registration != 0) == (pi->pi_bar[idx].registered != 0))
 		return;
 	pi->pi_bar[idx].registered = registration;
@@ -551,20 +592,17 @@ modify_bar_registration(struct pci_devinst *pi, int idx, int registration)
 		error = EINVAL;
 		break;
 	}
-	if (error != 0 && pi->pi_d->pe_always_decode) {
-		/* uvm: an always-decoded BAR can briefly overlap another device's
-		 * while the firmware is still assigning addresses; leave it
-		 * undecoded until its next move. */
+	if (error != 0) {
+		/* uvm: a BAR can overlap another one, or something that isn't a
+		 * PCI device, for good or while the firmware is still assigning
+		 * addresses; leave it undecoded until there is room. */
+		assert(registration);
 		pi->pi_bar[idx].registered = 0;
 		registration = 0;
-	} else
-		assert(error == 0);
+	}
 	if (pi->pi_d->pe_baraddr != NULL)
 		(*pi->pi_d->pe_baraddr)(pi, idx, registration, pi->pi_bar[idx].addr);
-	/* Only after a BAR has settled at its new place: retrying in the middle
-	 * of a move would re-register it at the old address. */
-	if (registration)
-		retry_always_decoded();
+	retry_bars();
 }
 
 static void
@@ -897,6 +935,9 @@ pci_msix_table_init(struct pci_devinst *pi, int table_entries)
 
 	table_size = table_entries * MSIX_TABLE_ENTRY_SIZE;
 	pi->pi_msix.table = calloc(1, (size_t)table_size);
+	pi->pi_msix.pba = calloc(1, PBA_SIZE((size_t)table_entries));
+	assert(pi->pi_msix.table != NULL && pi->pi_msix.pba != NULL);
+	pthread_mutex_init(&pi->pi_msix.lock, NULL);
 
 	/* set mask bit of vector control register */
 	for (i = 0; i < table_entries; i++)
@@ -941,7 +982,7 @@ msixcap_cfgwrite(struct pci_devinst *pi, int capoff, int offset,
 		 int bytes, uint32_t val)
 {
 	uint16_t msgctrl, rwmask;
-	int off, table_bar;
+	int i, off, table_bar;
 
 	off = offset - capoff;
 	table_bar = pi->pi_msix.table_bar;
@@ -953,20 +994,16 @@ msixcap_cfgwrite(struct pci_devinst *pi, int capoff, int offset,
 		msgctrl |= val & rwmask;
 		val = msgctrl;
 
+		pthread_mutex_lock(&pi->pi_msix.lock);
 		pi->pi_msix.enabled = val & PCIM_MSIXCTRL_MSIX_ENABLE;
 		pi->pi_msix.function_mask = val & PCIM_MSIXCTRL_FUNCTION_MASK;
+		for (i = 0; i < pi->pi_msix.table_count; i++)
+			pci_msix_unmasked(pi, i);
+		pthread_mutex_unlock(&pi->pi_msix.lock);
 		pci_lintr_update(pi);
 	}
 
 	CFGWRITE(pi, offset, val, bytes);
-
-	/* uvm: the guest may program address/data after setting MSI enable */
-	if (pi->pi_msi.enabled) {
-		msgctrl = pci_get_cfgdata16(pi, capoff + 2);
-		pi->pi_msi.addr = pci_get_cfgdata32(pi, capoff + 4);
-		pi->pi_msi.msg_data = pci_get_cfgdata16(pi,
-		    capoff + ((msgctrl & PCIM_MSICTRL_64BIT) ? 12 : 8));
-	}
 }
 
 void
@@ -1006,6 +1043,14 @@ msicap_cfgwrite(struct pci_devinst *pi, int capoff, int offset,
 	}
 
 	CFGWRITE(pi, offset, val, bytes);
+
+	/* uvm: the guest may program address/data after setting MSI enable */
+	if (pi->pi_msi.enabled) {
+		msgctrl = pci_get_cfgdata16(pi, capoff + 2);
+		pi->pi_msi.addr = pci_get_cfgdata32(pi, capoff + 4);
+		pi->pi_msi.msg_data = pci_get_cfgdata16(pi,
+		    capoff + ((msgctrl & PCIM_MSICTRL_64BIT) ? 12 : 8));
+	}
 }
 
 static void
@@ -1153,6 +1198,49 @@ pci_ecfg_base(void)
 #define	BUSIO_ROUNDUP		32
 #define	BUSMEM_ROUNDUP		(1024 * 1024)
 
+/*
+ * UVM_VMM_CFG_MEM=1: bus 0's config space as read-only guest memory, so a read
+ * costs no exit. Writes still exit to pci_emul_ecfg_handler; every change of a
+ * device's config data is copied to its page (pci_set_cfgdata*).
+ */
+static void
+pci_cfgmem(void)
+{
+	const char *on = getenv("UVM_VMM_CFG_MEM");
+	struct pci_devinst *pi;
+	uint8_t *mem;
+	uint32_t v;
+
+	if (on == NULL || *on != '1' || pci_businfo[0] == NULL)
+		return;
+	for (int slot = 0; slot < MAXSLOTS; slot++)
+		for (int func = 0; func < MAXFUNCS; func++)
+			if ((pi = pci_businfo[0]->slotinfo[slot].si_funcs[func].fi_devi) != NULL &&
+			    pi->pi_d->pe_cfgread != NULL) {
+				fprintf(stderr, "pci: %s reads its own config space, so it stays in exits\n", pi->pi_d->pe_emu);
+				return;
+			}
+	mem = mmap(NULL, 1 << 20, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+	if (mem == MAP_FAILED)
+		return;
+	for (int slot = 0; slot < MAXSLOTS; slot++)
+		for (int func = 0; func < MAXFUNCS; func++)
+			for (int coff = 0; coff < 4096; coff += 4) {
+				v = ~0u;
+				pci_cfgrw(0, 1, 0, slot, func, coff, 4, &v);
+				memcpy(mem + (slot << 15 | func << 12 | coff), &v, 4);
+			}
+	if (hv_vm_map(mem, PCI_EMUL_ECFG_BASE, 1 << 20, HV_MEMORY_READ) != HV_SUCCESS) {
+		fprintf(stderr, "pci: config space stays in exits (hv_vm_map failed)\n");
+		munmap(mem, 1 << 20);
+		return;
+	}
+	for (int slot = 0; slot < MAXSLOTS; slot++)
+		for (int func = 0; func < MAXFUNCS; func++)
+			if ((pi = pci_businfo[0]->slotinfo[slot].si_funcs[func].fi_devi) != NULL)
+				pi->pi_cfgpage = mem + (slot << 15 | func << 12);
+}
+
 int
 init_pci(void)
 {
@@ -1191,6 +1279,7 @@ init_pci(void)
 				error = pci_emul_init(pde, bus, slot, func, fi);
 				if (error)
 					return (error);
+				uvm_mark(fi->fi_name);
 			}
 		}
 
@@ -1269,6 +1358,7 @@ init_pci(void)
 	error = register_mem(&mr);
 	assert(error == 0);
 
+	pci_cfgmem();
 	return (0);
 }
 
@@ -1542,22 +1632,15 @@ pci_msix_enabled(struct pci_devinst *pi)
 void
 pci_generate_msix(struct pci_devinst *pi, int index)
 {
-	struct msix_table_entry *mte;
-
-	if (!pci_msix_enabled(pi))
+	if (index < 0 || index >= pi->pi_msix.table_count)
 		return;
 
-	if (pi->pi_msix.function_mask)
-		return;
-
-	if (index >= pi->pi_msix.table_count)
-		return;
-
-	mte = &pi->pi_msix.table[index];
-	if ((mte->vector_control & PCIM_MSIX_VCTRL_MASK) == 0) {
-		/* XXX Set PBA bit if interrupt is disabled */
-		xh_vm_lapic_msi(mte->addr, mte->msg_data);
+	pthread_mutex_lock(&pi->pi_msix.lock);
+	if (pci_msix_enabled(pi)) {
+		pi->pi_msix.pba[index / 64] |= 1ULL << (index % 64);
+		pci_msix_unmasked(pi, index);
 	}
+	pthread_mutex_unlock(&pi->pi_msix.lock);
 }
 
 void
@@ -1626,11 +1709,11 @@ pci_lintr_route(struct pci_devinst *pi)
 	 * Attempt to allocate an I/O APIC pin for this intpin if one
 	 * is not yet assigned.
 	 */
-	/* uvm: hyperkit's prebuilt DSDT routes slot N INTA to GSI 15 + N
-	 * (slots 1-8); allocating in device order disagreed with it. */
+	/* uvm: the ACPI tables route slot N's INTA to GSI 16 + (N - 1) % 8 (acpitbl_routes);
+	 * allocating in device order disagreed with them. */
 	if (ii->ii_ioapic_irq == 0 && pi->pi_bus == 0 && pi->pi_lintr.pin == 1 &&
-	    pi->pi_slot >= 1 && pi->pi_slot <= 8)
-		ii->ii_ioapic_irq = 15 + pi->pi_slot;
+	    pi->pi_slot >= 1 && pi->pi_slot <= 30)
+		ii->ii_ioapic_irq = 16 + (pi->pi_slot - 1) % 8;
 	if (ii->ii_ioapic_irq == 0)
 		ii->ii_ioapic_irq = ioapic_pci_alloc_irq();
 	assert(ii->ii_ioapic_irq > 0);
@@ -1866,6 +1949,8 @@ pci_cfgrw(int vcpu, int in, int bus, int slot, int func, int coff, int bytes,
 	struct pci_devemu *pe;
 	int idx, needcfg;
 	uint64_t addr, bar, mask;
+	/* Two CPUs may move two BARs at the same time. */
+	static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 
 	if ((bi = pci_businfo[bus]) != NULL) {
 		si = &bi->slotinfo[slot];
@@ -1922,10 +2007,11 @@ pci_cfgrw(int vcpu, int in, int bus, int slot, int func, int coff, int bytes,
 
 		pci_emul_hdrtype_fixup(bus, slot, coff, bytes, eax);
 	} else {
+		pthread_mutex_lock(&lock);
 		/* Let the device emulation override the default handler */
 		if (pe->pe_cfgwrite != NULL &&
 		    (*pe->pe_cfgwrite)(vcpu, pi, coff, bytes, *eax) == 0)
-			return;
+			goto done;
 
 		/*
 		 * Special handling for write to BAR registers
@@ -1936,7 +2022,7 @@ pci_cfgrw(int vcpu, int in, int bus, int slot, int func, int coff, int bytes,
 			 * 4-byte aligned.
 			 */
 			if (bytes != 4 || (coff & 0x3) != 0)
-				return;
+				goto done;
 			idx = (coff - PCIR_BAR(0)) / 4;
 			mask = ~(pi->pi_bar[idx].size - 1);
 			switch (pi->pi_bar[idx].type) {
@@ -1991,6 +2077,8 @@ pci_cfgrw(int vcpu, int in, int bus, int slot, int func, int coff, int bytes,
 		} else {
 			CFGWRITE(pi, coff, *eax, bytes);
 		}
+done:
+		pthread_mutex_unlock(&lock);
 	}
 }
 

@@ -28,6 +28,7 @@
 
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #define CPUID_0000_0000 (0x0)
@@ -60,6 +61,9 @@
  * CPUID instruction Fn0000_0001 ECX
  */
 #define CPUID_0000_0001_FEAT0_VMX	(1<<5)
+
+uint64_t uvm_host_tsc_hz(void);
+bool uvm_tsc_deadline(void);
 
 int x86_emulate_cpuid(struct vm *vm, int vcpu_id, uint32_t *eax, uint32_t *ebx,
 		      uint32_t *ecx, uint32_t *edx);

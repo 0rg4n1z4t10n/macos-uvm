@@ -1,0 +1,139 @@
+## @file
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+# The image ends at 4 GB. From the top: SEC and the reset vector, the DXE
+# volume, and the fallback volume that only a failed boot reads. Both volumes
+# are uncompressed: the DXE core reads them in place, so each page is touched
+# once instead of twice, and there is nothing to decompress.
+
+[Defines]
+  DEFINE BLOCK_SIZE    = 0x1000
+!if $(TARGET) == DEBUG
+  DEFINE FW_SIZE       = 0x400000
+  DEFINE FW_BLOCKS     = 0x400
+  DEFINE FW_BASE       = 0xFFC00000
+  DEFINE FALLBACK_SIZE = 0x100000
+  DEFINE DXE_SIZE      = 0x2F0000
+  DEFINE DXE_OFFSET    = 0x100000
+  DEFINE SEC_OFFSET    = 0x3F0000
+!else
+  DEFINE FW_SIZE       = 0x100000
+  DEFINE FW_BLOCKS     = 0x100
+  DEFINE FW_BASE       = 0xFFF00000
+  DEFINE FALLBACK_SIZE = 0x40000
+  DEFINE DXE_SIZE      = 0xB0000
+  DEFINE DXE_OFFSET    = 0x40000
+  DEFINE SEC_OFFSET    = 0xF0000
+!endif
+  DEFINE SEC_SIZE      = 0x10000
+
+  SET gUvmPkgTokenSpaceGuid.PcdUvmFallbackFvBase = $(FW_BASE)
+  SET gUvmPkgTokenSpaceGuid.PcdUvmFallbackFvSize = $(FALLBACK_SIZE)
+  SET gUvmPkgTokenSpaceGuid.PcdUvmDxeFvBase      = $(FW_BASE) + $(DXE_OFFSET)
+  SET gUvmPkgTokenSpaceGuid.PcdUvmDxeFvSize      = $(DXE_SIZE)
+  SET gUvmPkgTokenSpaceGuid.PcdUvmSecFvBase      = $(FW_BASE) + $(SEC_OFFSET)
+
+[FD.UVM]
+BaseAddress   = $(FW_BASE)
+Size          = $(FW_SIZE)
+ErasePolarity = 1
+BlockSize     = $(BLOCK_SIZE)
+NumBlocks     = $(FW_BLOCKS)
+
+0x00000000|$(FALLBACK_SIZE)
+FV = FALLBACKFV
+
+$(DXE_OFFSET)|$(DXE_SIZE)
+FV = DXEFV
+
+$(SEC_OFFSET)|$(SEC_SIZE)
+FV = SECFV
+
+[FV.SECFV]
+FvNameGuid         = 7f4d2c20-3d3a-4a0e-9a35-0f0f3a1d7a01
+BlockSize          = 0x1000
+FvAlignment        = 16
+ERASE_POLARITY     = 1
+MEMORY_MAPPED      = TRUE
+READ_ENABLED_CAP   = TRUE
+READ_STATUS        = TRUE
+INF UvmPkg/Sec/UvmSec.inf
+INF RuleOverride=RESET_VECTOR UvmPkg/ResetVector/ResetVector.inf
+
+[FV.DXEFV]
+FvNameGuid         = 7f4d2c20-3d3a-4a0e-9a35-0f0f3a1d7a02
+BlockSize          = 0x1000
+FvAlignment        = 16
+ERASE_POLARITY     = 1
+MEMORY_MAPPED      = TRUE
+READ_ENABLED_CAP   = TRUE
+READ_STATUS        = TRUE
+INF MdeModulePkg/Core/Dxe/DxeMain.inf
+INF MdeModulePkg/Core/RuntimeDxe/RuntimeDxe.inf
+INF UvmPkg/UvmCpuDxe/UvmCpuDxe.inf
+INF MdeModulePkg/Universal/DevicePathDxe/DevicePathDxe.inf
+INF MdeModulePkg/Universal/SecurityStubDxe/SecurityStubDxe.inf
+INF MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
+INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
+INF MdeModulePkg/Universal/MonotonicCounterRuntimeDxe/MonotonicCounterRuntimeDxe.inf
+INF MdeModulePkg/Universal/CapsuleRuntimeDxe/CapsuleRuntimeDxe.inf
+INF MdeModulePkg/Universal/ResetSystemRuntimeDxe/ResetSystemRuntimeDxe.inf
+INF UvmPkg/UvmRtcDxe/UvmRtcDxe.inf
+INF UvmPkg/UvmTablesDxe/UvmTablesDxe.inf
+INF UvmPkg/UvmPciDxe/UvmPciDxe.inf
+INF UvmPkg/UvmBlkDxe/UvmBlkDxe.inf
+INF UvmPkg/UvmConsoleDxe/UvmConsoleDxe.inf
+INF UvmPkg/UvmFbufDxe/UvmFbufDxe.inf
+INF MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
+INF MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
+INF MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
+INF FatPkg/EnhancedFatDxe/Fat.inf
+INF UvmPkg/UvmBdsDxe/UvmBdsDxe.inf
+
+[FV.FALLBACKFV]
+FvNameGuid         = 7f4d2c20-3d3a-4a0e-9a35-0f0f3a1d7a03
+BlockSize          = 0x1000
+FvAlignment        = 16
+ERASE_POLARITY     = 1
+MEMORY_MAPPED      = TRUE
+READ_ENABLED_CAP   = TRUE
+READ_STATUS        = TRUE
+INF MdeModulePkg/Bus/Pci/SataControllerDxe/SataControllerDxe.inf
+INF MdeModulePkg/Bus/Ata/AtaAtapiPassThru/AtaAtapiPassThru.inf
+INF MdeModulePkg/Bus/Ata/AtaBusDxe/AtaBusDxe.inf
+INF OvmfPkg/VirtioPciDeviceDxe/VirtioPciDeviceDxe.inf
+INF OvmfPkg/Virtio10Dxe/Virtio10.inf
+INF OvmfPkg/VirtioBlkDxe/VirtioBlk.inf
+
+[Rule.Common.SEC]
+  FILE SEC = $(NAMED_GUID) {
+    PE32 PE32 $(INF_OUTPUT)/$(MODULE_NAME).efi
+  }
+
+[Rule.Common.DXE_CORE]
+  FILE DXE_CORE = $(NAMED_GUID) {
+    PE32 PE32 $(INF_OUTPUT)/$(MODULE_NAME).efi
+  }
+
+[Rule.Common.DXE_DRIVER]
+  FILE DRIVER = $(NAMED_GUID) {
+    DXE_DEPEX DXE_DEPEX Optional $(INF_OUTPUT)/$(MODULE_NAME).depex
+    PE32      PE32               $(INF_OUTPUT)/$(MODULE_NAME).efi
+  }
+
+[Rule.Common.DXE_RUNTIME_DRIVER]
+  FILE DRIVER = $(NAMED_GUID) {
+    DXE_DEPEX DXE_DEPEX Optional $(INF_OUTPUT)/$(MODULE_NAME).depex
+    PE32      PE32               $(INF_OUTPUT)/$(MODULE_NAME).efi
+  }
+
+[Rule.Common.UEFI_DRIVER]
+  FILE DRIVER = $(NAMED_GUID) {
+    DXE_DEPEX DXE_DEPEX Optional $(INF_OUTPUT)/$(MODULE_NAME).depex
+    PE32      PE32               $(INF_OUTPUT)/$(MODULE_NAME).efi
+  }
+
+[Rule.Common.USER_DEFINED.RESET_VECTOR]
+  FILE RAW = $(NAMED_GUID) {
+    RAW BIN Align = 16 |.bin
+  }

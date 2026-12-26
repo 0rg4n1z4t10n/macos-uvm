@@ -1,0 +1,3 @@
+#define TARGET_OS_OSX 1
+#define TARGET_OS_MAC 1
+#define TARGET_OS_OSX_FRAMEWORK 0

@@ -41,6 +41,7 @@
 #include <xhyve/vmm/vmm_callout.h>
 #include <xhyve/vmm/vmm_ktr.h>
 #include <xhyve/vmm/vmm_stat.h>
+#include <xhyve/vmm/x86.h>
 #include <xhyve/vmm/io/vlapic.h>
 #include <xhyve/vmm/io/vlapic_priv.h>
 #include <xhyve/vmm/io/vioapic.h>
@@ -181,17 +182,15 @@ vlapic_dump_lvt(uint32_t offset, uint32_t *lvt)
 }
 #endif
 
+static void vlapic_callout_handler(void *arg);
+
 static uint32_t
-vlapic_get_ccr(struct vlapic *vlapic)
+vlapic_ticks_left(struct vlapic *vlapic)
 {
 	struct bintime bt_now, bt_rem;
-	struct LAPIC *lapic;
-	uint32_t ccr;
+	uint64_t ccr;
 
 	ccr = 0;
-	lapic = vlapic->apic_page;
-
-	VLAPIC_TIMER_LOCK(vlapic);
 	if (callout_active(&vlapic->callout)) {
 		/*
 		 * If the timer is scheduled to expire in the future then
@@ -205,10 +204,20 @@ vlapic_get_ccr(struct vlapic *vlapic)
 			ccr += bt_rem.frac / vlapic->timer_freq_bt.frac;
 		}
 	}
-	KASSERT(ccr <= lapic->icr_timer, ("vlapic_get_ccr: invalid ccr %#x, "
-	    "icr_timer is %#x", ccr, lapic->icr_timer));
+	if (ccr > vlapic->apic_page->icr_timer)
+		ccr = vlapic->apic_page->icr_timer;
+	return ((uint32_t) ccr);
+}
+
+static uint32_t
+vlapic_get_ccr(struct vlapic *vlapic)
+{
+	uint32_t ccr;
+
+	VLAPIC_TIMER_LOCK(vlapic);
+	ccr = vlapic_ticks_left(vlapic);
 	VLAPIC_CTR2(vlapic, "vlapic ccr_timer = %#x, icr_timer = %#x",
-	    ccr, lapic->icr_timer);
+	    ccr, vlapic->apic_page->icr_timer);
 	VLAPIC_TIMER_UNLOCK(vlapic);
 	return (ccr);
 }
@@ -217,24 +226,34 @@ void
 vlapic_dcr_write_handler(struct vlapic *vlapic)
 {
 	struct LAPIC *lapic;
+	struct bintime left;
+	uint32_t ticks;
 	int divisor;
 
 	lapic = vlapic->apic_page;
 	VLAPIC_TIMER_LOCK(vlapic);
 
+	ticks = vlapic_ticks_left(vlapic);
 	divisor = vlapic_timer_divisor(lapic->dcr_timer);
 	VLAPIC_CTR2(vlapic, "vlapic dcr_timer=%#x, divisor=%d",
 	    lapic->dcr_timer, divisor);
 
 	/*
-	 * Update the timer frequency and the timer period.
-	 *
-	 * XXX changes to the frequency divider will not take effect until
-	 * the timer is reloaded.
+	 * Update the timer frequency and the timer period. A running timer
+	 * counts what is left at the new frequency.
 	 */
 	FREQ2BT(((unsigned) (VLAPIC_BUS_FREQ / divisor)), &vlapic->timer_freq_bt);
 	vlapic->timer_period_bt = vlapic->timer_freq_bt;
 	bintime_mul(&vlapic->timer_period_bt, lapic->icr_timer);
+
+	if (ticks != 0) {
+		left = vlapic->timer_freq_bt;
+		bintime_mul(&left, ticks);
+		binuptime(&vlapic->timer_fire_bt);
+		bintime_add(&vlapic->timer_fire_bt, &left);
+		callout_reset_sbt(&vlapic->callout, bttosbt(left), 0,
+		    vlapic_callout_handler, vlapic, 0);
+	}
 
 	VLAPIC_TIMER_UNLOCK(vlapic);
 }
@@ -383,7 +402,7 @@ vlapic_lvt_write_handler(struct vlapic *vlapic, uint32_t offset)
 	mask = APIC_LVT_M | APIC_LVT_DS | APIC_LVT_VECTOR;
 	switch (offset) {
 	case APIC_OFFSET_TIMER_LVT:
-		mask |= APIC_LVTT_TM;
+		mask |= APIC_LVTT_TM | (uvm_tsc_deadline() ? APIC_LVTT_TM_DEADLINE : 0);
 		break;
 	case APIC_OFFSET_ERROR_LVT:
 		break;
@@ -397,6 +416,14 @@ vlapic_lvt_write_handler(struct vlapic *vlapic, uint32_t offset)
 	}
 	val &= mask;
 	*lvtptr = val;
+	if (offset == APIC_OFFSET_TIMER_LVT &&
+	    ((val ^ vlapic->lvt_last[idx]) & APIC_LVTT_TM_DEADLINE) != 0) {
+		/* Going to or from TSC deadlines disarms the timer. */
+		VLAPIC_TIMER_LOCK(vlapic);
+		callout_stop(&vlapic->callout);
+		vlapic->tsc_deadline = 0;
+		VLAPIC_TIMER_UNLOCK(vlapic);
+	}
 	atomic_store_rel_32(&vlapic->lvt_last[idx], val);
 }
 
@@ -728,6 +755,7 @@ vlapic_callout_handler(void *arg)
 
 	callout_deactivate(&vlapic->callout);
 
+	vlapic->tsc_deadline = 0;
 	vlapic_fire_timer(vlapic);
 
 	if (vlapic_periodic_timer(vlapic)) {
@@ -802,6 +830,41 @@ vlapic_icrtmr_write_handler(struct vlapic *vlapic)
 	VLAPIC_TIMER_UNLOCK(vlapic);
 }
 
+/* A write to IA32_TSC_DEADLINE; guest_tsc is the guest's TSC now. */
+void
+vlapic_set_tsc_deadline(struct vlapic *vlapic, uint64_t deadline, uint64_t guest_tsc)
+{
+	uint64_t left, hz = uvm_host_tsc_hz();
+	sbintime_t sbt;
+
+	if (!(vlapic_get_lvt(vlapic, APIC_OFFSET_TIMER_LVT) & APIC_LVTT_TM_DEADLINE))
+		return;
+
+	VLAPIC_TIMER_LOCK(vlapic);
+	vlapic->tsc_deadline = deadline;
+	if (deadline != 0) {
+		left = deadline > guest_tsc ? deadline - guest_tsc : 0;
+		if (left / hz >= 3600)
+			left = 3600 * hz;
+		sbt = (sbintime_t) (((left / hz) << 32) + (((left % hz) << 32) / hz));
+		callout_reset_sbt(&vlapic->callout, sbt > 0 ? sbt : 1, 0,
+		    vlapic_callout_handler, vlapic, 0);
+	} else
+		callout_stop(&vlapic->callout);
+	VLAPIC_TIMER_UNLOCK(vlapic);
+}
+
+uint64_t
+vlapic_get_tsc_deadline(struct vlapic *vlapic)
+{
+	uint64_t deadline;
+
+	VLAPIC_TIMER_LOCK(vlapic);
+	deadline = vlapic->tsc_deadline;
+	VLAPIC_TIMER_UNLOCK(vlapic);
+	return (deadline);
+}
+
 /*
  * This function populates 'dmask' with the set of vcpus that match the
  * addressing specified by the (dest, phys, lowprio) tuple.
@@ -834,7 +897,7 @@ vlapic_calcdest(struct vm *vm, cpuset_t *dmask, uint32_t dest, bool phys,
 		 */
 		CPU_ZERO(dmask);
 		vcpuid = vm_apicid2vcpuid(vm, ((int) dest));
-		if (vcpuid < VM_MAXCPU)
+		if (vcpuid >= 0 && vcpuid < VM_MAXCPU)
 			CPU_SET(((unsigned) vcpuid), dmask);
 	} else {
 		/*
@@ -954,7 +1017,7 @@ int
 vlapic_icrlo_write_handler(struct vlapic *vlapic, bool *retu)
 {
 	int i;
-	bool phys;
+	bool phys, lowprio;
 	cpuset_t dmask;
 	uint64_t icrval;
 	uint32_t dest, vec, mode;
@@ -983,7 +1046,8 @@ vlapic_icrlo_write_handler(struct vlapic *vlapic, bool *retu)
 
 	/* uvm: lowest-priority delivery goes to the first CPU in the set,
 	 * which is a valid choice (bhyve returned to userland and failed). */
-	if (mode == APIC_DELMODE_LOWPRIO)
+	lowprio = mode == APIC_DELMODE_LOWPRIO;
+	if (lowprio)
 		mode = APIC_DELMODE_FIXED;
 
 	if (mode == APIC_DELMODE_FIXED || mode == APIC_DELMODE_NMI) {
@@ -1017,6 +1081,8 @@ vlapic_icrlo_write_handler(struct vlapic *vlapic, bool *retu)
 						    IPIS_SENT, i, 1);
 				VLAPIC_CTR2(vlapic, "vlapic sending ipi %d "
 				    "to vcpuid %d", vec, i);
+				if (lowprio)
+					break;
 			} else {
 				vm_inject_nmi(vlapic->vm, i);
 				VLAPIC_CTR1(vlapic, "vlapic sending ipi nmi "
@@ -1070,10 +1136,8 @@ vlapic_icrlo_write_handler(struct vlapic *vlapic, bool *retu)
 		}
 	}
 
-	/*
-	 * This will cause a return to userland.
-	 */
-	return (1);
+	VLAPIC_CTR1(vlapic, "ignoring ipi, icrlo 0x%016llx", icrval);
+	return (0);
 }
 
 void
@@ -1221,7 +1285,7 @@ vlapic_read(struct vlapic *vlapic, int mmio_access, uint64_t offset,
 		goto done;
 	}
 
-	if (offset > sizeof(*lapic)) {
+	if (offset >= sizeof(*lapic)) {
 		*data = 0;
 		goto done;
 	}
@@ -1350,13 +1414,10 @@ vlapic_write(struct vlapic *vlapic, int mmio_access, uint64_t offset,
 	uint32_t	*regptr;
 	int		retval;
 
-	KASSERT((offset & 0xf) == 0 && offset < XHYVE_PAGE_SIZE,
-	    ("vlapic_write: invalid offset %#llx", offset));
-
 	VLAPIC_CTR2(vlapic, "vlapic write offset %#llx, data %#llx",
 	    offset, data);
 
-	if (offset > sizeof(*lapic))
+	if ((offset & 0xf) != 0 || offset >= sizeof(*lapic))
 		return (0);
 
 	/* Ignore MMIO accesses in x2APIC mode */

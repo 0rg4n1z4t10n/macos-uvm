@@ -16,7 +16,7 @@ exports:
 
 
 def main(listing, out):
-    libraries = {}
+    libraries, name = {}, None
     for line in pathlib.Path(listing).read_text().splitlines():
         if line.startswith(" "):
             libraries[name] += line.split()

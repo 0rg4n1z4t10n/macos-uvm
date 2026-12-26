@@ -1,0 +1,12 @@
+#!/usr/bin/python3 -I
+import sys,os
+a=sys.argv[1:];o=[];i=0
+skip1={'-kernel','-version_load_command','-function_starts','-add_split_seg_info','-no_zero_fill_sections'}
+n={'-seg_page_size':3-1,'-segaddr':3-1,'-macosx_version_min':1,'-alias_list':1}
+while i<len(a):
+    x=a[i]
+    if x in skip1: i+=1; continue
+    if x in n: i+=1+n[x]; continue
+    if x=='-image_base': i+=2; continue
+    o.append(x); i+=1
+os.execv('/usr/lib/llvm-18/bin/ld64.lld',['ld64.lld','-platform_version','macos','15.5','15.5','-undefined','dynamic_lookup','--error-limit=0']+o)

@@ -79,6 +79,10 @@ type Pool struct {
 	Memory     string   `json:"memory,omitempty"`
 	ExtraArgs  []string `json:"extraArgs,omitempty"`
 	WorkFolder string   `json:"workFolder,omitempty"`
+	// Command runs in the guest through `uvm run IMAGE -- COMMAND`, for images whose
+	// runner starts from a layer (the fast-boot base). Empty for images that start
+	// the runner from their own boot hook (runner/guest/install-runner.sh).
+	Command []string `json:"command,omitempty"`
 	// MaxLifetime stops a VM that has run this long, job or not (default 24h).
 	MaxLifetime Duration `json:"maxLifetime,omitempty"`
 	// BootTimeout is how long a VM may take to come online with GitHub (default 5m).

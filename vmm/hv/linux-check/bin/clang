@@ -1,0 +1,15 @@
+#!/bin/bash
+# clang as the Makefiles call it on a Mac, on Linux: zig's compiler and its Darwin libc
+# headers, plus our own declarations and link stubs for Apple's frameworks.
+here=$(dirname "$(dirname "$(readlink -f "$0")")")
+arch=x86_64 min=15.0 args=()
+while [ $# -gt 0 ]; do
+  case $1 in
+    -arch) arch=$2; shift ;;
+    -mmacosx-version-min=*) min=${1#*=} ;;
+    *) args+=("$1") ;;
+  esac
+  shift
+done
+[ "$arch" = arm64 ] && arch=aarch64
+exec "${ZIG:-zig}" cc -target "$arch-macos.$min" -isystem "$here/include" -F"$here/frameworks" "${args[@]}"

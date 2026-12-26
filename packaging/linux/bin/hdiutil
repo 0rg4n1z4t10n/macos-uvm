@@ -1,0 +1,39 @@
+#!/bin/bash
+set -euo pipefail
+# hdiutil create -fs MS-DOS -volname NAME -size 64m -layout GPTSPUD -format UDTO -srcfolder FOLDER OUT: OUT.cdr, a disk with one FAT16 partition, by mtools.
+usage() { sed -n '3s/^# //p' "$0" >&2; exit 1; }
+[ "${1:-}" = create ] && shift || usage
+while [ $# -gt 1 ]; do
+  case $1 in
+    -fs) [ "$2" = MS-DOS ] || usage ;;
+    -size) [ "$2" = 64m ] || usage ;;
+    -layout) [ "$2" = GPTSPUD ] || usage ;;
+    -format) [ "$2" = UDTO ] || usage ;;
+    -volname) name=$2 ;;
+    -srcfolder) from=$2 ;;
+    *) usage ;;
+  esac
+  shift 2
+done
+part=$(mktemp); trap 'rm -f "$part"' EXIT
+truncate -s $((126976 * 512)) "$part"
+export MTOOLS_SKIP_CHECK=1 MTOOLSRC=/dev/null TZ=UTC
+mformat -i "$part" -T 126976 -h 16 -s 32 -c 4 -r 32 -H 2048 -v "$name" ::
+(cd "$from" && mcopy -i "$part" -s -m -Q ./* ::)
+python3 -I - "$part" "$1.cdr" <<'PY'
+import hashlib, struct, sys, uuid, zlib
+part = open(sys.argv[1], "rb").read()
+size, first = 64 << 20, 2048
+last, name = size // 512 - 1, uuid.UUID(bytes=hashlib.sha256(part).digest()[:16])
+entry = uuid.UUID("ebd0a0a2-b9e5-4433-87c0-68b6b72699c7").bytes_le + uuid.uuid5(name, "partition").bytes_le + struct.pack("<QQQ", first, first + len(part) // 512 - 1, 0) + "disk image".encode("utf-16le")
+table = entry.ljust(128 * 128, b"\0")
+def header(here, other, at):
+    text = lambda crc: struct.pack("<8sIIII4Q16sQIII", b"EFI PART", 0x10000, 92, crc, 0, here, other, 34, last - 33, name.bytes_le, at, 128, 128, zlib.crc32(table))
+    return text(zlib.crc32(text(0))).ljust(512, b"\0")
+disk = bytearray(size)
+disk[446:512] = struct.pack("<8BII", 0, 254, 255, 255, 0xEE, 254, 255, 255, 1, last).ljust(64, b"\0") + b"\x55\xaa"
+disk[512:512 + 512 + len(table)] = header(1, last, 2) + table
+disk[first * 512:first * 512 + len(part)] = part
+disk[-512 - len(table):] = table + header(last, 1, last - 32)
+open(sys.argv[2], "wb").write(disk)
+PY

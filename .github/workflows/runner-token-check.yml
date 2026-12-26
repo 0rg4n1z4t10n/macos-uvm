@@ -1,0 +1,43 @@
+name: Runner token check
+
+# Whether UVM_RUNNER_TOKEN can make a one-time runner registration for this repository, on Linux.
+# Prints the status, GitHub's message and the permissions GitHub asks for; never the token, never a
+# successful reply (it holds the runner's credentials). A runner it makes is deleted at once.
+on:
+  push:
+    branches: [claude/project-thread-b2nk1c]
+    paths: [.github/workflows/runner-token-check.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: generate-jitconfig with the secret
+        env:
+          UVM_RUNNER_TOKEN: ${{ secrets.UVM_RUNNER_TOKEN }}
+        run: |
+          set -u
+          [ -n "$UVM_RUNNER_TOKEN" ] || { echo "the secret UVM_RUNNER_TOKEN is empty or not visible to this workflow"; exit 1; }
+          d=$(mktemp -d); chmod 700 "$d"
+          printf 'Authorization: Bearer %s\n' "$UVM_RUNNER_TOKEN" > "$d/h"; unset UVM_RUNNER_TOKEN
+          api="https://api.github.com/repos/$GITHUB_REPOSITORY"
+          call() { curl -sS -o "$d/body" -D "$d/head" -w '%{http_code}' -H @"$d/h" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" "$@"; }
+          show() { echo "$1: HTTP $2"; grep -i '^x-accepted-github-permissions:' "$d/head" || true
+            [ "${2:0:1}" = 2 ] || python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print("message:", d.get("message")); print("documentation_url:", d.get("documentation_url"))' "$d/body" 2> /dev/null; }
+          s=$(call "$api"); show "read the repository" "$s"
+          s=$(call "$api/actions/runners?per_page=1"); show "list runners (Administration read)" "$s"
+          name="token-check-$GITHUB_RUN_ID"
+          s=$(call -X POST "$api/actions/runners/generate-jitconfig" -d "{\"name\":\"$name\",\"runner_group_id\":1,\"labels\":[\"$name\"],\"work_folder\":\"_work\"}")
+          show "generate-jitconfig (Administration write)" "$s"
+          if [ "$s" = 201 ]; then
+            id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["runner"]["id"])' "$d/body"); rm -f "$d/body"
+            s=$(call -X DELETE "$api/actions/runners/$id"); echo "delete that runner: HTTP $s"
+            s=$(call "$api/actions/runners?per_page=100")
+            echo "runners named $name left: $(python3 -c 'import json,sys; print(sum(r["name"] == sys.argv[2] for r in json.load(open(sys.argv[1]))["runners"]))' "$d/body" "$name")"
+          fi
+          rm -rf "$d"

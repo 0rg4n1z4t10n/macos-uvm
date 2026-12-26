@@ -5,7 +5,9 @@
 #import "start.h"
 #include "ask.h"
 #include "devices.h"
+#ifndef PREVIEW
 #include "wish.h"
+#endif
 #include "../window/host.h"
 #include "dt.h"
 #include "own.h"
@@ -813,6 +815,7 @@ static int open_app(const char *name) {
     return status;
 }
 
+#ifndef PREVIEW
 /* What a remote session can start the VM with. "echo NAME > /private/tmp/next" in the guest picks one. */
 /* The session's starts of the VM. not_recovery: 1 changes what programs hear about the system right away, 2 once the containers' keeper runs, more after so many seconds. The inside asks for one by its name and can't change anything in it. */
 static const struct { const char *name, *card, *args; int not_recovery; bool whole; } remote_starts[] = {
@@ -976,6 +979,7 @@ static int remote_session(NSString *key, bool night) {
     base_clean();
     return 0;
 }
+#endif
 
 static int report(void) {
     signal(SIGTERM, end_with_child);
@@ -1063,9 +1067,11 @@ int main(int argc, char **argv) {
         if ([cmd isEqual:@"report"] || [cmd isEqual:@"open"] || [cmd isEqual:@"check"]) setenv("OS_ACTIVITY_DT_MODE", "enable", 1);
         if ([cmd isEqual:@"report"]) return report();
         if ([cmd isEqual:@"check"]) return check();
+#ifndef PREVIEW
         if (([cmd isEqual:@"remote"] || [cmd isEqual:@"remote-night"]) && argc > 2) return remote_session(@(argv[2]), [cmd isEqual:@"remote-night"]);
         if ([cmd isEqual:@"tunnel-set-up"] && argc > 2) return remote_set_up(@(argv[2])) ? 1 : 0;
         if ([cmd isEqual:@"tunnel-remove"]) return remote_remove() ? 1 : 0;
+#endif
         if ([cmd isEqual:@"open"] && argc > 2) return open_app(argv[2]);
         if ([cmd isEqual:@"plan"]) return plan();
         if ([cmd isEqual:@"probe"]) { alarm(20); return probe_run(); }

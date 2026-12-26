@@ -50,3 +50,5 @@ int vrtc_addr_handler(struct vm *vm, int vcpuid, bool in, int port, int bytes,
 	uint32_t *val);
 int vrtc_data_handler(struct vm *vm, int vcpuid, bool in, int port, int bytes,
 	uint32_t *val);
+int vrtc_bank2_handler(struct vm *vm, int vcpuid, bool in, int port, int bytes,
+	uint32_t *val);

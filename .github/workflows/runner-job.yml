@@ -1,0 +1,75 @@
+name: Runner image, one real job
+
+# One Intel Mac, started by a push that changes runner/recovery/ci/job-request (image=REF, a runner image on GHCR):
+# installs the PKG of this commit and runs uvm-runner with one pool of one VM of that image, labelled for this run only.
+# The "job" job below waits for that runner, runs in the VM and ends; then uvm-runner stops and no runner of this run is
+# left on GitHub. UVM_RUNNER_TOKEN only reaches uvm-runner's own 0600 file store and a 0600 header file: never a log,
+# image, layer or command line, and no reply of generate-jitconfig is printed. Pushes only, so never a fork's code.
+on:
+  push:
+    branches: [claude/uvm-runners-nnsngh]
+    paths: [runner/recovery/ci/job-request]
+
+concurrency:
+  group: runner-job-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
+
+jobs:
+  firmware:
+    uses: ./.github/workflows/firmware.yml
+
+  host:
+    name: uvm-runner on the installed PKG (macos-15-intel)
+    needs: firmware
+    runs-on: macos-15-intel
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      packages: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - uses: actions/download-artifact@v4
+        with:
+          name: bhyve-firmware
+          path: fw
+      - name: Fetch OSX-KVM (OpenCore)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
+          echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
+      - name: Build and install the PKG
+        run: |
+          UVM_REQUIRE_VMM=1 FW_DIR=$PWD/fw scripts/package.sh
+          sudo installer -pkg dist/*.pkg -target /
+          uvm --version && uvm-runner version
+      - name: One job through uvm-runner
+        timeout-minutes: 55
+        env:
+          UVM_RUNNER_TOKEN: ${{ secrets.UVM_RUNNER_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: runner/recovery/ci/one-job.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uvm-runner-log
+          path: one-job/summary.txt
+
+  job:
+    name: A job in a uvm VM
+    runs-on: [self-hosted, macOS, X64, "uvm-ci-${{ github.run_id }}"]
+    timeout-minutes: 45
+    steps:
+      - run: |
+          echo "uname: $(uname -a)"
+          echo "volumes: $(ls /Volumes | tr '\n' ' ')"
+          echo "job ran in the VM"

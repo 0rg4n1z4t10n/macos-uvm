@@ -1,0 +1,2 @@
+first=024
+# 4: umask back to the default before the image build

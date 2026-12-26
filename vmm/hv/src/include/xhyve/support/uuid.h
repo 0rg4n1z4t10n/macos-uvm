@@ -80,8 +80,8 @@ uuid_enc_le(void *buf, uuid_t *uuid)
 	int i;
 
 	memcpy(p, &u->time_low, 4);
-	memcpy(p, &u->time_mid, 2);
-	memcpy(p, &u->time_hi_and_version, 2);
+	memcpy(p + 4, &u->time_mid, 2);
+	memcpy(p + 6, &u->time_hi_and_version, 2);
 	p[8] = u->clock_seq_hi_and_reserved;
 	p[9] = u->clock_seq_low;
 	for (i = 0; i < _UUID_NODE_LEN; i++)

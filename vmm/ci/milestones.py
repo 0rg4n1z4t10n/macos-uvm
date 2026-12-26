@@ -10,6 +10,8 @@ MARKS = [
     ("BSD init", r"bsd_init|BSD root"),
     ("root mounted", r"BSD root: .*major|apfs_vfsop_mount|mounted root"),
     ("launchd", r"launchd|com\.apple\.xpc\.launchd"),
+    ("uvm init", r"UVM-INIT pid"),
+    ("uvm init done", r"UVM-INIT done"),
     ("agent hello", r"UVM-AGENT-READY"),
     ("panic", r"panic\(|Kernel trap"),
 ]

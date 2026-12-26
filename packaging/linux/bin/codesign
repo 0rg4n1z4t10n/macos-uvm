@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+"""Ad hoc signatures as macOS's codesign makes them, for the options that our builds use. PATH is a program or an app.
+
+codesign -s - --force [--options runtime|kill,hard] [--identifier NAME] [--entitlements FILE] PATH
+codesign --verify [--deep] [--strict] PATH      whether each hash fits, those of an app's helpers and seal included
+codesign --display --entitlements - PATH        the entitlements
+"""
+import argparse
+import hashlib
+import os
+import pathlib
+import plistlib
+import struct
+import sys
+
+SUPERBLOB, DIRECTORY, REQUIREMENTS, ENTITLEMENTS, ENTITLEMENTS_DER, NO_CMS = 0xFADE0CC0, 0xFADE0C02, 0xFADE0C01, 0xFADE7171, 0xFADE7172, 0xFADE0B01
+SEGMENT, UUID, SIGNATURE, BUILD_VERSION = 0x19, 0x1B, 0x1D, 0x32
+ADHOC, PAGE, OPTIONS = 2, 4096, {"hard": 0x100, "kill": 0x200, "runtime": 0x10000}
+RUNTIME = OPTIONS["runtime"]
+RULES = r"""	<key>rules</key>
+	<dict>
+		<key>^Resources/</key>
+		<true/>
+		<key>^Resources/.*\.lproj/</key>
+		<dict>
+			<key>optional</key>
+			<true/>
+			<key>weight</key>
+			<real>1000</real>
+		</dict>
+		<key>^Resources/.*\.lproj/locversion.plist$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>1100</real>
+		</dict>
+		<key>^Resources/Base\.lproj/</key>
+		<dict>
+			<key>weight</key>
+			<real>1010</real>
+		</dict>
+		<key>^version.plist$</key>
+		<true/>
+	</dict>
+	<key>rules2</key>
+	<dict>
+		<key>.*\.dSYM($|/)</key>
+		<dict>
+			<key>weight</key>
+			<real>11</real>
+		</dict>
+		<key>^(.*/)?\.DS_Store$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>2000</real>
+		</dict>
+		<key>^(Frameworks|SharedFrameworks|PlugIns|Plug-ins|XPCServices|Helpers|MacOS|Library/(Automator|Spotlight|LoginItems))/</key>
+		<dict>
+			<key>nested</key>
+			<true/>
+			<key>weight</key>
+			<real>10</real>
+		</dict>
+		<key>^.*</key>
+		<true/>
+		<key>^Info\.plist$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+		<key>^PkgInfo$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+		<key>^Resources/</key>
+		<dict>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+		<key>^Resources/.*\.lproj/</key>
+		<dict>
+			<key>optional</key>
+			<true/>
+			<key>weight</key>
+			<real>1000</real>
+		</dict>
+		<key>^Resources/.*\.lproj/locversion.plist$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>1100</real>
+		</dict>
+		<key>^Resources/Base\.lproj/</key>
+		<dict>
+			<key>weight</key>
+			<real>1010</real>
+		</dict>
+		<key>^[^/]+$</key>
+		<dict>
+			<key>nested</key>
+			<true/>
+			<key>weight</key>
+			<real>10</real>
+		</dict>
+		<key>^embedded\.provisionprofile$</key>
+		<dict>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+		<key>^version\.plist$</key>
+		<dict>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+	</dict>
+"""
+
+
+def blob(magic, content):
+    return struct.pack(">II", magic, 8 + len(content)) + content
+
+
+def der(tag, content):
+    size = len(content)
+    length = bytes([size]) if size < 128 else (lambda b: bytes([0x80 | len(b)]) + b)(size.to_bytes((size.bit_length() + 7) // 8, "big"))
+    return bytes([tag]) + length + content
+
+
+def der_value(value):
+    if isinstance(value, bool):
+        return der(1, b"\xff" if value else b"\0")
+    if isinstance(value, int):
+        return der(2, value.to_bytes(value.bit_length() // 8 + 1, "big", signed=True))
+    if isinstance(value, str):
+        return der(0x0C, value.encode())
+    if isinstance(value, list):
+        return der(0x30, b"".join(map(der_value, value)))
+    if isinstance(value, dict):
+        return der(0xB0, b"".join(der(0x30, der(0x0C, key.encode()) + der_value(value[key])) for key in sorted(value)))
+    raise ValueError("no such entitlement: %r" % value)
+
+
+def write(path, data):
+    temporary = path.with_name(path.name + ".signing")
+    temporary.write_bytes(data)
+    temporary.chmod(path.stat().st_mode)
+    temporary.replace(path)
+
+
+class Program:
+    def __init__(self, path, data=None):
+        self.path, self.data = path, bytearray(data or path.read_bytes())
+        magic, _, _, _, count, size = struct.unpack_from("<6I", self.data)
+        if magic != 0xFEEDFACF:
+            raise ValueError("%s isn't a program for one 64-bit processor" % path)
+        self.uuid, self.sdk, self.signature, self.info, at, first = None, 0, None, None, 32, len(self.data)
+        for _ in range(count):
+            command, step = struct.unpack_from("<II", self.data, at)
+            if command == SEGMENT:
+                name = self.data[at + 8:at + 24].rstrip(b"\0")
+                if name == b"__TEXT":
+                    self.text = struct.unpack_from("<QQ", self.data, at + 40)
+                for i in range(struct.unpack_from("<I", self.data, at + 64)[0]):
+                    section, length, offset = struct.unpack_from("<16s24xQI", self.data, at + 72 + 80 * i)
+                    first = min(first, offset or first)
+                    if section.rstrip(b"\0") == b"__info_plist":
+                        self.info = bytes(self.data[offset:offset + length])
+                if name == b"__LINKEDIT":
+                    self.linkedit = at
+            elif command == UUID:
+                self.uuid = bytes(self.data[at + 8:at + 24])
+            elif command == BUILD_VERSION:
+                self.sdk = struct.unpack_from("<I", self.data, at + 16)[0]
+            elif command == SIGNATURE:
+                self.signature = at
+            at += step
+        if self.signature is None:
+            if at + 16 > first or any(self.data[at:at + 16]):
+                raise ValueError("%s has no room for a signature" % path)
+            self.data += bytes(-len(self.data) % 16)
+            struct.pack_into("<2I", self.data, 16, count + 1, size + 16)
+            struct.pack_into("<4I", self.data, at, SIGNATURE, 16, len(self.data), 0)
+            self.signature = at
+        self.limit = struct.unpack_from("<I", self.data, self.signature + 8)[0]
+
+    def blobs(self):
+        at = self.limit
+        _, _, count = struct.unpack_from(">III", self.data, at)
+        found = {}
+        for i in range(count):
+            slot, offset = struct.unpack_from(">II", self.data, at + 12 + 8 * i)
+            found[slot] = bytes(self.data[at + offset:at + offset + struct.unpack_from(">I", self.data, at + offset + 4)[0]])
+        return found
+
+    def cdhash(self):
+        return hashlib.sha256(self.blobs()[0]).digest()[:20]
+
+    def sign(self, name=None, flags=0, entitlements=None, info=None, resources=None):
+        info = info or self.info
+        name = name or info and plistlib.loads(info.rstrip(b"\0")).get("CFBundleIdentifier")
+        parts = {2: blob(REQUIREMENTS, struct.pack(">I", 0))}
+        if entitlements:
+            parts[5] = blob(ENTITLEMENTS, entitlements)
+            parts[7] = blob(ENTITLEMENTS_DER, der(0x70, der_value(1) + der_value(plistlib.loads(entitlements))))
+        special = {slot: hashlib.sha256(content).digest() for slot, content in {1: info, 3: resources, **parts}.items() if content}
+        mark = self.uuid or hashlib.sha256(self.data[:self.limit]).digest()[:16]
+        name = (name or "%s-55554944%s" % (self.path.name, mark.hex())).encode() + b"\0"
+        runtime = flags & RUNTIME
+        slots, pages = max(special), (self.limit + PAGE - 1) // PAGE
+        header = 96 if runtime else 88
+        first = header + len(name) + 32 * slots
+        directory = blob(DIRECTORY, struct.pack(">7I4BI", 0x20500 if runtime else 0x20400, ADHOC | flags, first, header, slots, pages, self.limit, 32, 2, 0, 12, 0)
+                         + struct.pack(">3I4Q", 0, 0, 0, 0, *self.text, 1) + (struct.pack(">II", self.sdk, 0) if runtime else b"") + name
+                         + b"".join(special.get(slot, bytes(32)) for slot in range(slots, 0, -1)) + bytes(32 * pages))
+        parts = {0: directory, **parts, 0x10000: blob(NO_CMS, b"")}
+        size = 12 + 8 * len(parts) + sum(map(len, parts.values()))
+        room = (size + 15) & ~15
+        start, end = struct.unpack_from("<QQ", self.data, self.linkedit + 40)[0], self.limit + room
+        struct.pack_into("<I", self.data, self.signature + 12, room)
+        struct.pack_into("<Q", self.data, self.linkedit + 48, end - start)
+        struct.pack_into("<Q", self.data, self.linkedit + 32, (end - start + 0x3FFF) & ~0x3FFF)
+        self.data = self.data[:self.limit]
+        hashes = b"".join(hashlib.sha256(self.data[at:at + PAGE]).digest() for at in range(0, self.limit, PAGE))
+        parts[0] = directory[:-len(hashes)] + hashes
+        index, content = b"", b""
+        for slot, part in parts.items():
+            index += struct.pack(">II", slot, 12 + 8 * len(parts) + len(content))
+            content += part
+        self.data += (struct.pack(">III", SUPERBLOB, size, len(parts)) + index + content).ljust(room, b"\0")
+        return self.data
+
+    def problems(self, info=None, resources=None):
+        found, info = self.blobs(), info or self.info
+        for directory in (content for slot, content in sorted(found.items()) if slot == 0 or slot & 0x1000):
+            first, slots, pages, limit = (struct.unpack_from(">I", directory, at)[0] for at in (16, 24, 28, 32))
+            digest, size = {1: (hashlib.sha1, 20), 2: (hashlib.sha256, 32)}[directory[37]]
+            if limit != self.limit or pages != (limit + PAGE - 1) // PAGE:
+                yield "%s: the signature is for another length" % self.path
+            for i in range(pages):
+                if digest(self.data[i * PAGE:min((i + 1) * PAGE, limit)]).digest() != directory[first + size * i:first + size * i + size]:
+                    yield "%s: page %d was changed" % (self.path, i)
+                    break
+            for slot, content in {1: info, 3: resources, 2: found.get(2), 5: found.get(5), 7: found.get(7)}.items():
+                signed = directory[first - size * slot:first - size * slot + size] if slot <= slots else bytes(size)
+                if signed != (digest(content).digest() if content else bytes(size)):
+                    yield "%s: part %d of the signature doesn't fit" % (self.path, slot)
+
+
+def slices(path):
+    """The parts of a universal program, or the one program."""
+    data = path.read_bytes()
+    if data[:4] != b"\xca\xfe\xba\xbe":
+        return [Program(path, data)]
+    return [Program(path, data[at:at + size]) for _, _, at, size, _ in struct.iter_unpack(">5I", data[8:8 + 20 * struct.unpack_from(">I", data, 4)[0]])]
+
+
+def join(parts):
+    """A universal file of programs for one processor each, as lipo lays it out."""
+    head, body, align = struct.pack(">II", 0xCAFEBABE, len(parts)), bytearray(1), 14
+    for data in parts:
+        body += bytes(-len(body) % (1 << align))
+        head += struct.pack(">5I", *struct.unpack_from("<2I", data, 4), len(body), len(data), align)
+        body += data
+    body[:len(head)] = head
+    return body
+
+
+def parts_of(app):
+    contents = app / "Contents"
+    info = (contents / "Info.plist").read_bytes()
+    facts = plistlib.loads(info)
+    return contents, info, facts, contents / "MacOS" / facts["CFBundleExecutable"]
+
+
+def seal(contents, main):
+    """The list of an app's files besides its own program: hashes of its programs, targets of links, hashes of all else."""
+    import base64
+    names, other = "", 0
+    for path in sorted(contents.rglob("*"), key=lambda p: str(p.relative_to(contents))):
+        name = str(path.relative_to(contents))
+        if path.is_dir() and not path.is_symlink() or path in (main, contents / "Info.plist") or name.startswith("_CodeSignature/"):
+            continue
+        if path.is_symlink():
+            entry = "\t\t\t<key>symlink</key>\n\t\t\t<string>%s</string>\n" % os.readlink(path)
+        elif name.startswith(("Helpers/", "MacOS/")):
+            code = Program(path).cdhash()
+            entry = "\t\t\t<key>cdhash</key>\n\t\t\t<data>\n\t\t\t%s\n\t\t\t</data>\n\t\t\t<key>requirement</key>\n\t\t\t<string>cdhash H\"%s\"</string>\n" % (base64.b64encode(code).decode(), code.hex())
+        else:
+            raise ValueError("%s: only programs and links are expected in this app" % name)
+        names += "\t\t<key>%s</key>\n\t\t<dict>\n%s\t\t</dict>\n" % (name, entry)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n'
+            "\t<key>files</key>\n\t<dict/>\n\t<key>files2</key>\n\t<dict>\n%s\t</dict>\n%s</dict>\n</plist>\n" % (names, RULES)).encode()
+
+
+def main():
+    words = argparse.ArgumentParser(usage=__doc__)
+    words.add_argument("path", type=pathlib.Path)
+    words.add_argument("-f", action="store_true")
+    words.add_argument("-dvv", action="store_true")
+    for flag in ("--force", "--verify", "--deep", "--strict", "--display"):
+        words.add_argument(flag, action="store_true")
+    words.add_argument("-s", "--sign", choices=["-"])
+    words.add_argument("-o", "--options", default="")
+    words.add_argument("--identifier")
+    words.add_argument("--entitlements", type=pathlib.Path)
+    given = words.parse_args()
+    app = given.path.is_dir()
+    if given.dvv:
+        print("Signature=adhoc")
+        return
+    if given.display:
+        for part in slices(given.path)[:1]:
+            sys.stdout.write(part.blobs().get(5, b"")[8:].decode())
+        return
+    flags = sum(OPTIONS[word] for word in given.options.split(",") if word)
+    contents, info, facts, program = parts_of(given.path) if app else (None, None, None, given.path)
+    if given.verify:
+        problems = [] if app else [problem for part in slices(program) for problem in part.problems()]
+        if app:
+            resources = (contents / "_CodeSignature/CodeResources").read_bytes()
+            problems = list(Program(program).problems(info, resources))
+            if resources != seal(contents, program):
+                problems.append("%s: the seal doesn't fit the files" % given.path)
+            for path in contents.glob("Helpers/*"):
+                problems += [] if path.is_symlink() else Program(path).problems()
+        sys.exit("\n".join(problems) or 0)
+    if given.sign != "-":
+        words.error("only -s - can be done here")
+    entitlements = given.entitlements.read_bytes() if given.entitlements else None
+    if app:
+        resources = seal(contents, program)
+        (contents / "_CodeSignature").mkdir(exist_ok=True)
+        (contents / "_CodeSignature/CodeResources").write_bytes(resources)
+        write(program, Program(program).sign(given.identifier or facts["CFBundleIdentifier"], flags, entitlements, info, resources))
+    else:
+        parts = [part.sign(given.identifier, flags, entitlements) for part in slices(program)]
+        write(program, join(parts) if len(parts) > 1 else parts[0])
+
+
+if __name__ == "__main__":
+    main()

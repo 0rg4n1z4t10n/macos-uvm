@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""ld -arch x86_64 -static -platform_version macos MIN SDK -e ENTRY -o OUT OBJECT: a program that the kernel starts without dyld, from one object file."""
+import argparse
+import hashlib
+import pathlib
+import struct
+
+PAGE, BASE, HEADER = 0x1000, 0x100000000, 0x1000
+SEGMENT, SYMTAB, THREAD, UUID, BUILD = 0x19, 2, 5, 0x1B, 0x32
+UNSIGNED, SIGNED, BRANCH, ENDS = 0, 1, 2, {1: 0, 2: 0, 6: 1, 7: 2, 8: 4}
+UNNEEDED = ("__compact_unwind", "__eh_frame")
+
+
+def version(text):
+    major, minor = (text + ".0").split(".")[:2]
+    return int(major) << 16 | int(minor) << 8
+
+
+def up(value, step):
+    return (value + step - 1) // step * step
+
+
+def read(data):
+    """The object's sections, with their place in the file, and its symbols."""
+    sections, symbols, at = [], [], 32
+    for _ in range(struct.unpack_from("<I", data, 16)[0]):
+        command, size = struct.unpack_from("<II", data, at)
+        if command == SEGMENT:
+            for i in range(struct.unpack_from("<I", data, at + 64)[0]):
+                name, segment, address, length, offset, align, relocations, count, flags = struct.unpack_from("<16s16sQQ5I", data, at + 72 + 80 * i)
+                sections.append({"name": name.rstrip(b"\0").decode(), "segment": segment.rstrip(b"\0").decode(), "from": address, "size": length, "align": 1 << align,
+                                 "zero": flags & 0xFF == 1, "flags": flags, "relocations": [struct.unpack_from("<iI", data, relocations + 8 * n) for n in range(count)],
+                                 "data": bytearray(length if flags & 0xFF == 1 else data[offset:offset + length])})
+        elif command == SYMTAB:
+            table, count, strings, _ = struct.unpack_from("<4I", data, at + 8)
+            for i in range(count):
+                name, kind, section, _, value = struct.unpack_from("<IBBHQ", data, table + 16 * i)
+                name = data[strings + name:data.index(b"\0", strings + name)].decode()
+                symbols.append((name, kind & 0x0E, section, value))
+        at += size
+    return sections, symbols
+
+
+def link(data, entry, minimum, sdk):
+    sections, symbols = read(data)
+    text = [s for s in sections if s["segment"] in ("__TEXT", "__DATA_CONST") and s["name"] not in UNNEEDED]
+    mutable = sorted((s for s in sections if s["segment"] == "__DATA"), key=lambda s: s["zero"])
+    constant = [s for s in mutable if s["name"] == "__const"]
+    mutable = constant + [s for s in mutable if s not in constant]
+    at = BASE + HEADER
+    for part in (text, mutable):
+        for s in part:
+            at = up(at, s["align"])
+            s["at"] = at
+            at += s["size"]
+        at = up(at, PAGE)
+
+    def place(section, address):
+        if "at" not in section:
+            raise ValueError("%s is needed after all" % section["name"])
+        return section["at"] + address - section["from"]
+
+    def symbol(number):
+        name, kind, section, value = symbols[number]
+        if kind != 0x0E:
+            raise ValueError("%s isn't in the object" % name)
+        return place(sections[section - 1], value)
+
+    for s in text + mutable:
+        for where, word in s["relocations"]:
+            number, relative, size, external, kind = word & 0xFFFFFF, word >> 24 & 1, 1 << (word >> 25 & 3), word >> 27 & 1, word >> 28
+            old = int.from_bytes(s["data"][where:where + size], "little", signed=True)
+            if kind == UNSIGNED and not relative:
+                new = symbol(number) + old if external else place(sections[number - 1], old)
+            elif kind in ENDS and relative and size == 4:
+                after = where + 4
+                if external:
+                    new = symbol(number) + old - s["at"] - after
+                else:
+                    after += ENDS[kind]
+                    new = place(sections[number - 1], old + s["from"] + after) - s["at"] - after
+            else:
+                raise ValueError("a relocation of kind %d in %s" % (kind, s["name"]))
+            s["data"][where:where + size] = new.to_bytes(size, "little", signed=new < 0)
+
+    start = next(i for i, s in enumerate(symbols) if s[0] == entry)
+    commands, count, file, names = b"", 0, bytearray(HEADER), {"__TEXT": (text, 5, BASE), "__DATA": (mutable, 3, None)}
+    commands += struct.pack("<II16sQQQQIIII", SEGMENT, 72, b"__PAGEZERO", 0, BASE, 0, 0, 0, 0, 0, 0)
+    count += 1
+    for name, (part, access, first) in names.items():
+        if not part:
+            continue
+        first = BASE if first else up(part[0]["at"] - PAGE + 1, PAGE)
+        last, offset = part[-1]["at"] + part[-1]["size"], first - BASE
+        listing = b""
+        for s in part:
+            if not s["zero"]:
+                file.extend(bytes(s["at"] - BASE - len(file)) + s["data"])
+            listing += struct.pack("<16s16sQQ8I", s["name"].encode(), name.encode(), s["at"], s["size"], 0 if s["zero"] else s["at"] - BASE, s["align"].bit_length() - 1, 0, 0,
+                                   s["flags"], 0, 0, 0)
+        file.extend(bytes(up(len(file), PAGE) - len(file)))
+        commands += struct.pack("<II16sQQQQIIII", SEGMENT, 72 + len(listing), name.encode(), first, up(last - first, PAGE), offset, len(file) - offset, access, access, len(part), 0) + listing
+        count += 1
+    end = up(max(s["at"] + s["size"] for s in text + mutable), PAGE)
+    commands += struct.pack("<II16sQQQQIIII", SEGMENT, 72, b"__LINKEDIT", end, 0, len(file), 0, 1, 1, 0, 0)
+    commands += struct.pack("<II", UUID, 24) + hashlib.sha256(file).digest()[:16]
+    commands += struct.pack("<6I", BUILD, 24, 1, version(minimum), version(sdk), 0)
+    registers = [0] * 21
+    registers[16] = symbol(start)
+    commands += struct.pack("<4I21Q", THREAD, 184, 4, 42, *registers)
+    count += 4
+    file[:32 + len(commands)] = struct.pack("<8I", 0xFEEDFACF, 0x01000007, 3, 2, count, len(commands), 1, 0) + commands
+    return bytes(file)
+
+
+def main():
+    words = argparse.ArgumentParser(usage=__doc__)
+    words.add_argument("-arch", choices=["x86_64"], required=True)
+    words.add_argument("-static", action="store_true", required=True)
+    words.add_argument("-platform_version", nargs=3, required=True)
+    words.add_argument("-e", required=True)
+    words.add_argument("-o", type=pathlib.Path, required=True)
+    words.add_argument("object", type=pathlib.Path)
+    given = words.parse_args()
+    given.o.write_bytes(link(given.object.read_bytes(), given.e, *given.platform_version[1:]))
+    given.o.chmod(0o755)
+
+
+if __name__ == "__main__":
+    main()

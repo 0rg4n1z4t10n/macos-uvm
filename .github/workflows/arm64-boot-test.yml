@@ -51,6 +51,7 @@ jobs:
       check: ${{ steps.c.outputs.check }}
       rig: ${{ steps.c.outputs.rig }}
       rig_on: ${{ steps.c.outputs.rig_on }}
+      version: ${{ steps.c.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - id: c
@@ -60,6 +61,7 @@ jobs:
           f=$(gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename')
           echo "app=$(grep -cxE 'arm64-boot-test/(app/release|app/mac-check|linux/.*)' <<< "$f")" >> "$GITHUB_OUTPUT"
           echo "check=$(grep -cx arm64-boot-test/app/mac-check <<< "$f")" >> "$GITHUB_OUTPUT"
+          echo "version=$(cat arm64-boot-test/app/release)" >> "$GITHUB_OUTPUT"
           echo "rig_on=$(cut -d' ' -f2 arm64-boot-test/rig/start)" >> "$GITHUB_OUTPUT"
           echo "rig=$(grep -cx arm64-boot-test/rig/start <<< "$f")" >> "$GITHUB_OUTPUT"
 
@@ -74,58 +76,11 @@ jobs:
       stream: arm64
 
   app:
-    name: Build the app
     needs: parts
     if: needs.parts.outputs.app != '0'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    concurrency:
-      group: arm64-boot-app
-      cancel-in-progress: true
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
-      - run: VERSION=$(cat arm64-boot-test/app/release) arm64-boot-test/build.sh
-      - name: The disk image holds nothing unexpected
-        run: |
-          7z x -y -o/tmp/dmg arm64-boot-test/build/macos-boot-test-*.dmg > /tmp/7z.txt || { cat /tmp/7z.txt; exit 1; }
-          cd "/tmp/dmg/macOS Boot Test"
-          diff -r . "$GITHUB_WORKSPACE/arm64-boot-test/build/dmg"
-          find . -type f -printf '%s %p\n' | sort -k2 | tee /tmp/files.txt
-          cat > /tmp/expected.txt <<'L'
-          ./LICENSES.txt
-          ./README.md
-          ./entitlements.plist
-          ./gvproxy-licenses.txt
-          ./macOS Boot Test.app/Contents/Helpers/gvproxy
-          ./macOS Boot Test.app/Contents/Helpers/hello
-          ./macOS Boot Test.app/Contents/Helpers/hostfs
-          ./macOS Boot Test.app/Contents/Helpers/ios-hello
-          ./macOS Boot Test.app/Contents/Helpers/uvm-any
-          ./macOS Boot Test.app/Contents/Helpers/uvm-bar.dylib
-          ./macOS Boot Test.app/Contents/Helpers/uvm-base-key
-          ./macOS Boot Test.app/Contents/Helpers/uvm-boot-test
-          ./macOS Boot Test.app/Contents/Helpers/uvm-draw
-          ./macOS Boot Test.app/Contents/Helpers/uvm-init
-          ./macOS Boot Test.app/Contents/Helpers/uvm-net
-          ./macOS Boot Test.app/Contents/Helpers/uvm-remote
-          ./macOS Boot Test.app/Contents/Helpers/uvm-where
-          ./macOS Boot Test.app/Contents/Helpers/uvm-window
-          ./macOS Boot Test.app/Contents/Info.plist
-          ./macOS Boot Test.app/Contents/MacOS/BootTest
-          ./macOS Boot Test.app/Contents/_CodeSignature/CodeResources
-          ./remote-licenses.txt
-          ./sign.sh
-          L
-          cut -d' ' -f2- /tmp/files.txt | LC_ALL=C sort | diff - /tmp/expected.txt
-          test "$(awk '{s += $1} END {print s}' /tmp/files.txt)" -lt 20000000
-          sha256sum "$GITHUB_WORKSPACE"/arm64-boot-test/build/*.dmg
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos-boot-test
-          path: |
-            arm64-boot-test/build/*.dmg
-            arm64-boot-test/build/*.zip
+    uses: ./.github/workflows/apple-silicon-app.yml
+    with:
+      version: ${{ needs.parts.outputs.version }}
 
   report:
     name: Check the app

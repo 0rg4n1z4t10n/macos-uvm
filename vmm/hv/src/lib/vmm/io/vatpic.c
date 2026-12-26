@@ -263,6 +263,11 @@ vatpic_icw1(struct vatpic *vatpic, struct atpic *atpic, uint8_t val)
 	atpic->rd_cmd_reg = 0;
 	atpic->poll = 0;
 	atpic->smm = 0;
+	atpic->sfn = false;
+	atpic->aeoi = false;
+	atpic->rotate = false;
+	atpic->service = 0;
+	atpic->intr_raised = false;
 
 	if ((val & ICW1_SNGL) != 0) {
 		VATPIC_CTR0(vatpic, "vatpic cascade mode required");
@@ -386,10 +391,10 @@ vatpic_ocw3(struct vatpic *vatpic, struct atpic *atpic, uint8_t val)
 	if (val & OCW3_RR) {
 		/* read register command */
 		atpic->rd_cmd_reg = val & OCW3_RIS;
-
-		/* Polling mode */
-		atpic->poll = ((val & OCW3_P) != 0);
 	}
+
+	/* Polling mode */
+	atpic->poll = ((val & OCW3_P) != 0);
 
 	return (0);
 }

@@ -36,6 +36,7 @@
 #include <strings.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include <poll.h>
 #include <pthread.h>
 #include <termios.h>
 #include <assert.h>
@@ -91,6 +92,7 @@ struct fifo {
 
 struct ttyfd {
 	bool	opened;
+	bool	ended;		/* no more input will come */
 	int	fd;		/* tty device file descriptor */
 	int	sfd;
 	char *name; /* slave pty name when using autopty*/
@@ -171,7 +173,8 @@ ttyread(struct ttyfd *tf)
 		if (tf->sfd != -1) close(tf->sfd);
 		fprintf(stdout, "Reopening slave pty\n");
 		tf->sfd = open(tf->name, O_RDONLY | O_NONBLOCK);
-	}
+	} else if (n == 0 || (errno != EAGAIN && errno != EINTR))
+		tf->ended = true;
 	return (-1);
 }
 
@@ -182,7 +185,16 @@ ttywrite(struct ttyfd *tf, unsigned char wb)
 	 * fd 0 only works when stdin is a terminal (a pipe or FIFO is not). */
 	int fd = tf->fd == STDIN_FILENO ? STDOUT_FILENO : tf->fd;
 
-	(void)write(fd, &wb, 1);
+	while (write(fd, &wb, 1) < 0) {
+		/*
+		 * In a terminal stdout is the same open file as stdin, so it doesn't block either: wait for a slow one.
+		 * A pseudo-terminal of our own may have nobody who reads it.
+		 */
+		struct pollfd p = { .fd = fd, .events = POLLOUT };
+
+		if (errno != EINTR && (errno != EAGAIN || fd != STDOUT_FILENO || (poll(&p, 1, -1) < 0 && errno != EINTR)))
+			break;
+	}
 }
 
 static void
@@ -218,8 +230,10 @@ rxfifo_reset(struct uart_softc *sc, int size)
 		 * Enable mevent to trigger when new characters are available
 		 * on the tty fd.
 		 */
-		error = mevent_enable(sc->mev);
-		assert(error == 0);
+		if (!sc->tty.ended) {
+			error = mevent_enable(sc->mev);
+			assert(error == 0);
+		}
 	}
 }
 
@@ -273,7 +287,7 @@ rxfifo_getchar(struct uart_softc *sc)
 		fifo->rindex = (fifo->rindex + 1) % fifo->size;
 		fifo->num--;
 		if (wasfull) {
-			if (sc->tty.opened) {
+			if (sc->tty.opened && !sc->tty.ended) {
 				error = mevent_enable(sc->mev);
 				assert(error == 0);
 			}
@@ -405,6 +419,10 @@ uart_drain(int fd, enum ev_type ev, void *arg)
 		}
 		uart_toggle_intr(sc);
 	}
+
+	/* It would be reported as readable over and over. */
+	if (sc->tty.ended)
+		(void) mevent_disable(sc->mev);
 
 	pthread_mutex_unlock(&sc->mtx);
 }

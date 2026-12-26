@@ -58,10 +58,16 @@ public enum VMFactory {
         c.entropyDevices = [VZVirtioEntropyDeviceConfiguration()]
         c.socketDevices = [VZVirtioSocketDeviceConfiguration()]
 
-        if !options.shares.isEmpty {
+        let named = options.shares.filter { $0.guestPath == nil }
+        if !named.isEmpty {
             let fs = VZVirtioFileSystemDeviceConfiguration(tag: VZVirtioFileSystemDeviceConfiguration.macOSGuestAutomountTag)
-            fs.share = share(options.shares)
+            fs.share = share(named)
             c.directorySharingDevices = [fs]
+        }
+        for share in options.shares where share.guestPath != nil {
+            let fs = VZVirtioFileSystemDeviceConfiguration(tag: share.tag)
+            fs.share = VZSingleDirectoryShare(directory: VZSharedDirectory(url: URL(fileURLWithPath: share.hostPath), readOnly: share.readOnly))
+            c.directorySharingDevices.append(fs)
         }
 
         try c.validate()

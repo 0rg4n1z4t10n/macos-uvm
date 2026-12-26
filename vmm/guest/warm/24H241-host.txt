@@ -1,0 +1,236 @@
+?/System/Library/dyld/dyld_shared_cache_x86_64h.01
+?/System/Cryptexes/OS/usr/lib
+?/usr/lib/libSystem.B.dylib
+?/usr/local/uvm/Info.plist
+?/System/Library/CoreServices/AppleInternalVariant.plist
+?/System/Library/CoreServices/AppleFactoryVariant.plist
+?/System/Library/CoreServices/DarwinVariant.plist
+?/System/Library/BaseSystem
+?/System/Library/Templates/Data/private/etc/localtime
+?/System/Library/Templates/Data/private/etc/rc.cdrom
+?/System/Library/Templates/Data/private/etc/resolv.conf
+?/System/Library/Templates/Data/private/etc/ssh/crypto.conf
+?/System/Library/Templates/Data/private/etc/ssh/ssh_host_key
+?/System/Library/Templates/Data/private/etc/ssh/sshd_config.d
+?/System/Library/Templates/Data/private/var/select/sh
+?/bin/Info.plist
+?/usr/share/locale/en_US.UTF-8/LC_CTYPE
+/usr/lib/dyld
+16 400
+488 124
+636 48
+/usr/local/uvm/uvm-init
+0 1024
+/System/Library/dyld/dyld_shared_cache_x86_64h
+686996 44
+0 104
+204 16
+27528 56
+27616 132
+27768 12
+27800 408
+28280 124
+28428 76
+28528 24
+28572 12
+28604 80
+28728 8
+28792 4
+28820 28
+28876 68
+28964 4
+29040 20
+29080 4
+29112 4
+29152 4
+29212 4
+29236 28
+29284 4
+29320 40
+29384 16
+29436 4
+29488 4
+29532 136
+29688 28
+29752 80
+29852 36
+29908 4
+29936 12
+29976 20
+30024 64
+30132 120
+30284 112
+30420 8
+30472 64
+30588 4
+30656 48
+31208 8
+31300 80
+31412 4
+31440 4
+31472 4
+31544 60
+31692 24
+31752 4
+31780 44
+31844 12
+31984 4
+87296 36
+91560 32
+91624 28
+91684 4
+125424 4
+126000 4
+126032 16
+126084 4
+156412 4
+216040 4
+216096 4
+235188 40
+252816 4
+261608 28
+265492 4
+265936 16
+266044 4
+266096 4
+266164 4
+266212 4
+266244 52
+266328 4
+266352 8
+545276 36
+545340 4
+545364 8
+545400 4
+588640 32
+588748 36
+588808 4
+588856 16
+589080 4
+589148 4
+589204 4
+589348 4
+589388 4
+589512 4
+589652 4
+589748 4
+589996 12
+590176 20
+590256 4
+590316 4
+590504 4
+590824 4
+590928 4
+591672 4
+591956 4
+592180 4
+592752 4
+592900 4
+593400 4
+593968 4
+594344 4
+595348 4
+595372 4
+596060 4
+596120 4
+596384 4
+596616 4
+597376 4
+598648 4
+599064 4
+601952 4
+605316 4
+607708 8
+678448 36
+681744 4
+681768 4
+681792 36
+681912 56
+684156 8
+684276 4
+684704 4
+684736 8
+686340 4
+686740 8
+686840 4
+686896 4
+/System/Library/dyld/dyld_shared_cache_x86_64h.01
+588608 36
+0 16
+253608 4
+/System/Library/dyld/dyld_shared_cache_x86_64h.02
+584608 32
+0 16
+/System/Library/dyld/dyld_shared_cache_x86_64h.03
+583504 36
+0 16
+/System/Library/dyld/dyld_shared_cache_x86_64h.04
+584352 32
+0 16
+/System/Library/dyld/dyld_shared_cache_x86_64h.05
+613548 8
+0 16
+258980 4
+281156 24
+281208 20
+600736 40
+/System/Library/dyld/dyld_shared_cache_x86_64h.06
+203940 12
+0 16
+21264 4
+21588 8
+136736 488
+137244 76
+137344 72
+137464 8
+137540 4
+137576 4
+137600 8
+137668 4
+137696 108
+137832 20
+137880 152
+138076 36
+138140 28
+138188 12
+138220 24
+138280 88
+138388 36
+138452 20
+138512 24
+138556 48
+138632 8
+138684 88
+169040 8
+203688 4
+203812 20
+203880 4
+/usr/local/uvm/uvm-net
+0 1024
+/bin/bash
+0 40
+64 180
+264 68
+424 48
+512 12
+580 4
+/System/Library/Templates/Data/private/etc/group
+0 64
+/System/Library/Templates/Data/private/etc/hosts
+0 64
+/System/Library/Templates/Data/private/etc/master.passwd
+0 64
+/System/Library/Templates/Data/private/etc/passwd
+0 64
+/System/Library/Templates/Data/private/etc/shells
+0 64
+/usr/share/locale/en_US.UTF-8/LC_COLLATE
+0 64
+/usr/share/locale/en_US.UTF-8/LC_MONETARY
+0 64
+/usr/share/locale/en_US.UTF-8/LC_NUMERIC
+0 64
+/usr/share/locale/en_US.UTF-8/LC_TIME
+0 64
+/usr/share/locale/en_US.UTF-8/LC_MESSAGES/LC_MESSAGES
+0 64

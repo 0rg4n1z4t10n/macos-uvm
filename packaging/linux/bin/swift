@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+# swift build --arch PROCESSOR: the programs in SWIFT_PARTS, which a Mac built.
+while [ "${1:-}" != --arch ]; do shift; done
+arch=$2 out=${SWIFT_PARTS:?}/$2
+mkdir -p "$out"
+for name in uvm uvm-agent; do lipo -thin "$arch" "$SWIFT_PARTS/$name" -output "$out/$name"; done
+[[ " $* " != *" --show-bin-path "* ]] || echo "$out"

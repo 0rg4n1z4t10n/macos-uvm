@@ -661,7 +661,7 @@ smbios_type16_initializer(struct smbios_structure *template_entry,
 {
 	struct smbios_table_type16 *type16;
 
-	type16_handle = *n;
+	type16_handle = *n + 1;
 	smbios_generic_initializer(template_entry, template_strings,
 	    curaddr, endaddr, n, size);
 	type16 = (struct smbios_table_type16 *)curaddr;
@@ -714,7 +714,7 @@ smbios_type19_initializer(struct smbios_structure *template_entry,
 	type19 = (struct smbios_table_type19 *)curaddr;
 	type19->arrayhand = type16_handle;
 	type19->xsaddr = 0;
-	type19->xeaddr = guest_lomem;
+	type19->xeaddr = guest_lomem - 1;
 
 	if (guest_himem > 0) {
 		curaddr = *endaddr;
@@ -723,7 +723,7 @@ smbios_type19_initializer(struct smbios_structure *template_entry,
 		type19 = (struct smbios_table_type19 *)curaddr;
 		type19->arrayhand = type16_handle;
 		type19->xsaddr = 4*GB;
-		type19->xeaddr = guest_himem;
+		type19->xeaddr = 4*GB + guest_himem - 1;
 	}
 
 	return (0);

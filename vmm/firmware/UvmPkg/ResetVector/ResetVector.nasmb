@@ -1,0 +1,145 @@
+;------------------------------------------------------------------------------
+; @file
+; Reset vector: real mode to 64-bit mode with the final page tables, then SEC.
+;
+; The page tables stay in use until the operating system brings its own, so
+; they map everything the firmware needs: 512 GB with 1 GB pages, or 4 GB with
+; 2 MB pages (SEC adds memory above 4 GB in that case).
+;
+; SPDX-License-Identifier: BSD-2-Clause-Patent
+;------------------------------------------------------------------------------
+%define ARCH_X64
+
+%include "CommonMacros.inc"
+%include "PageTables.inc"
+%include "DebugDisabled.nasm.inc"
+%include "PostCodes.inc"
+%include "Ia32/SearchForSecEntry.nasm.inc"
+
+%define PT_BASE  FixedPcdGet32 (PcdUvmPageTableBase)
+%define PDPT     (PT_BASE + 0x1000)
+%define PD       (PT_BASE + 0x2000)
+%define TABLE    (PAGE_ACCESSED + PAGE_READ_WRITE + PAGE_PRESENT)
+%define LEAF     (TABLE + PAGE_DIRTY + PAGE_SIZE)
+
+%define LINEAR_SEL         0x08
+%define LINEAR_CODE_SEL    0x10
+%define LINEAR_CODE64_SEL  0x38
+
+BITS 16
+EarlyBspInitReal16:
+    cli
+    mov     bx, 0xf000
+    mov     ds, bx
+    mov     bx, ADDR16_OF(gdtr)
+o32 lgdt    [cs:bx]
+    mov     eax, 0x00000023
+    mov     cr0, eax
+    jmp     LINEAR_CODE_SEL:dword ADDR_OF(Flat32)
+
+BITS 32
+Flat32:
+    mov     ax, LINEAR_SEL
+    mov     ds, ax
+    mov     es, ax
+    mov     fs, ax
+    mov     gs, ax
+    mov     ss, ax
+
+    mov     ebp, FixedPcdGet32 (PcdUvmSecFvBase)
+    OneTimeCall Flat32SearchForSecEntryPoint
+
+    cld
+    xor     eax, eax
+    mov     edi, PT_BASE
+    mov     ecx, 0x1000 / 4
+    rep stosd
+    mov     dword [PT_BASE], PDPT + TABLE
+
+    mov     eax, 0x80000001
+    cpuid
+    mov     edi, PDPT
+    xor     ecx, ecx
+    test    edx, 1 << 26
+    jz      TwoMegabytePages
+OneGigabytePages:
+    mov     eax, ecx
+    shl     eax, 30
+    or      eax, LEAF
+    mov     [edi + ecx * 8], eax
+    mov     eax, ecx
+    shr     eax, 2
+    mov     [edi + ecx * 8 + 4], eax
+    inc     ecx
+    cmp     ecx, 512
+    jb      OneGigabytePages
+    jmp     TablesDone
+
+TwoMegabytePages:
+    xor     eax, eax
+    mov     ecx, 0x1000 / 4
+    rep stosd
+    mov     dword [PDPT], PD + TABLE
+    mov     dword [PDPT + 8], PD + 0x1000 + TABLE
+    mov     dword [PDPT + 16], PD + 0x2000 + TABLE
+    mov     dword [PDPT + 24], PD + 0x3000 + TABLE
+    mov     eax, LEAF
+    mov     edi, PD
+    mov     ecx, 2048
+.next:
+    mov     [edi], eax
+    mov     dword [edi + 4], 0
+    add     eax, 0x200000
+    add     edi, 8
+    loop    .next
+
+TablesDone:
+    mov     eax, PT_BASE
+    mov     cr3, eax
+    mov     eax, 0x00000660
+    mov     cr4, eax
+    mov     ecx, 0xc0000080
+    mov     eax, 0x00000100
+    xor     edx, edx
+    wrmsr
+    mov     eax, 0x80000023
+    mov     cr0, eax
+    jmp     LINEAR_CODE64_SEL:ADDR_OF(Flat64)
+
+BITS 64
+Flat64:
+    mov     esi, esi
+    jmp     rsi
+
+ALIGN 8
+gdtr:
+    dw      GDT_END - GDT_BASE - 1
+    dd      ADDR_OF(GDT_BASE)
+
+ALIGN 16
+; The same selectors as UefiCpuPkg/CpuDxe, with the accessed bits set.
+GDT_BASE:
+    dq      0
+    dq      0x00CF93000000FFFF     ; 08 data
+    dq      0x00CF9F000000FFFF     ; 10 32-bit code
+    dq      0x00CF93000000FFFF     ; 18 system data
+    dq      0x00CF9B000000FFFF     ; 20 system code
+    dq      0x000F9B000000FFFF     ; 28 16-bit code
+    dq      0x00CF93000000FFFF     ; 30 data for 64-bit mode
+    dq      0x00AF9B000000FFFF     ; 38 64-bit code
+    dq      0
+GDT_END:
+
+ALIGN 16
+    times   0x1000 - 0x20 - ($ - StartOfResetVectorCode) db 0
+    dd      0, 0, 0
+    db      'V', 'T', 'F', 0
+
+BITS 16
+ALIGN 16
+resetVector:
+    nop
+    nop
+    jmp     EarlyBspInitReal16
+ALIGN 16
+fourGigabytes:

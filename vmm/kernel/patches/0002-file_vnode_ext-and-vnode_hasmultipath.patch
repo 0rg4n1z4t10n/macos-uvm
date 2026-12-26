@@ -1,0 +1,173 @@
+Two calls that recovery 15.8.3's kernel exports to Apple's kexts and public
+xnu-11417.140.69 lacks, taken from a later public XNU.
+
+diff --git a/bsd/kern/kern_descrip.c b/bsd/kern/kern_descrip.c
+index 91969eb..e979d07 100644
+--- a/bsd/kern/kern_descrip.c
++++ b/bsd/kern/kern_descrip.c
+@@ -2102,18 +2102,52 @@ file_vnode(int fd, struct vnode **vpp)
+ int
+ file_vnode_withvid(int fd, struct vnode **vpp, uint32_t *vidp)
+ {
++	return file_vnode_ext(fd, vpp, vidp, 0);
++}
++
++int
++file_vnode_ext(int fd, struct vnode **vpp, uint32_t *vidp, int flags)
++{
++	proc_t p = current_proc();
+ 	struct fileproc *fp;
+ 	int error;
+ 
+-	error = fp_get_ftype(current_proc(), fd, DTYPE_VNODE, EINVAL, &fp);
+-	if (error == 0) {
+-		if (vpp) {
+-			*vpp = (struct vnode *)fp_get_data(fp);
++	error = fp_get_ftype(p, fd, DTYPE_VNODE, EINVAL, &fp);
++	if (error) {
++		goto out;
++	}
++
++	if (flags) {
++		proc_fdlock_spin(p);
++		if ((flags & FREAD) != 0 && (fp->f_flag & FREAD) == 0) {
++			error = EBADF;
++			goto out_fdunlock;
+ 		}
+-		if (vidp) {
+-			*vidp = vnode_vid((struct vnode *)fp_get_data(fp));
++		if (flags & FWRITE) {
++			if ((fp->f_flag & FWRITE) == 0) {
++				error = EBADF;
++				goto out_fdunlock;
++			}
++			if (fp_isguarded(fp, GUARD_WRITE)) {
++				error = fp_guard_exception(p, fd, fp,
++				    kGUARD_EXC_WRITE);
++				goto out_fdunlock;
++			}
+ 		}
++		proc_fdunlock(p);
++	}
++
++	if (vpp) {
++		*vpp = (struct vnode *)fp_get_data(fp);
+ 	}
++	if (vidp) {
++		*vidp = vnode_vid((struct vnode *)fp_get_data(fp));
++	}
++out:
++	return error;
++out_fdunlock:
++	fp_drop(p, fd, fp, 1);
++	proc_fdunlock(p);
+ 	return error;
+ }
+ 
+diff --git a/bsd/sys/file.h b/bsd/sys/file.h
+index 0e1ecb2..ef27699 100644
+--- a/bsd/sys/file.h
++++ b/bsd/sys/file.h
+@@ -90,6 +90,7 @@ __BEGIN_DECLS
+ int file_socket(int, socket_t *);
+ int file_vnode(int, vnode_t *);
+ int file_vnode_withvid(int, vnode_t *, uint32_t *);
++int file_vnode_ext(int, vnode_t *, uint32_t *, int);
+ int file_flags(int, int *);
+ int file_drop(int);
+ #endif /* KERNEL */
+diff --git a/bsd/sys/vnode.h b/bsd/sys/vnode.h
+index ace0f85..612f598 100644
+--- a/bsd/sys/vnode.h
++++ b/bsd/sys/vnode.h
+@@ -1844,6 +1844,16 @@ int     vnode_ismonitored(vnode_t vp);
+  */
+ int     vnode_isdyldsharedcache(vnode_t vp);
+ 
++/*!
++ *  @function vnode_hasmultipath
++ *  @abstract Determine if the given vnode has multiple paths.
++ *  @discussion This function needs to be called with an iocount held on the
++ *  given vnode.
++ *  @param vp The vnode to examine.
++ *  @result Non-zero to indicate that the vnode has multiple paths. Zero otherwise.
++ */
++int     vnode_hasmultipath(vnode_t vp);
++
+ 
+ /*!
+  *  @function vn_authorize_unlink
+diff --git a/bsd/vfs/vfs_subr.c b/bsd/vfs/vfs_subr.c
+index 1faf5bc..b22b533 100644
+--- a/bsd/vfs/vfs_subr.c
++++ b/bsd/vfs/vfs_subr.c
+@@ -13323,3 +13323,52 @@ vnode_rdadvise(vnode_t vp, off_t offset, int len, vfs_context_t ctx)
+ 
+ 	return VNOP_IOCTL(vp, F_RDADVISE, (caddr_t)&ra_struct, 0, ctx);
+ }
++
++int
++vnode_hasmultipath(vnode_t vp)
++{
++	struct vnode_attr va;
++	bool is_local_volume = !!(vp->v_mount->mnt_flag & MNT_LOCAL);
++	bool link_locked = false;
++	int has_multipath = 0;
++	int error;
++
++	/*
++	 * If the volume doesn't support directory hard link then the directory
++	 * can't be a hard link.
++	 */
++	if ((vp->v_type == VDIR) && is_local_volume &&
++	    !(vp->v_mount->mnt_kern_flag & MNTK_DIR_HARDLINKS)) {
++		goto out;
++	}
++
++	vnode_link_lock(vp);
++	link_locked = true;
++
++	/*
++	 * Not all file systems adopt vnode_setmultipath() to mark a vnode is
++	 * hard link (VISHARDLINK) so we need to call into the file system to get
++	 * the link count attributes to determine if the vnode has multiple paths.
++	 */
++	VATTR_INIT(&va);
++	VATTR_WANTED(&va, va_nlink);
++	VATTR_WANTED(&va, va_dirlinkcount);
++
++	error = vnode_getattr(vp, &va, vfs_context_current());
++	if (error) {
++		goto out;
++	}
++
++	if ((vp->v_type == VDIR) && VATTR_IS_SUPPORTED(&va, va_dirlinkcount)) {
++		has_multipath = (va.va_dirlinkcount > 1);
++	} else if (VATTR_IS_SUPPORTED(&va, va_nlink)) {
++		has_multipath = (va.va_nlink > 1);
++	}
++
++out:
++	if (link_locked) {
++		vnode_link_unlock(vp);
++	}
++
++	return has_multipath;
++}
+diff --git a/config/Private.exports b/config/Private.exports
+index 73504c4..5314f00 100644
+--- a/config/Private.exports
++++ b/config/Private.exports
+@@ -1,3 +1,4 @@
++_file_vnode_ext
+ _PE_i_can_has_debugger
+ __ZN15IORegistryEntry18setIndexedPropertyEjP8OSObject
+ __ZNK15IORegistryEntry18getIndexedPropertyEj
+@@ -1145,6 +1146,7 @@ _vnode_create_empty
+ _vnode_create_ext
+ _vnode_initialize
+ _vnode_isdyldsharedcache
++_vnode_hasmultipath
+ _vnode_isonssd
+ _vnode_istty
+ _vnode_lookupat

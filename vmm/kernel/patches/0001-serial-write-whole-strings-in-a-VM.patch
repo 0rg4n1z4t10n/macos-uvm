@@ -1,0 +1,84 @@
+diff --git a/osfmk/console/serial_console.c b/osfmk/console/serial_console.c
+index 7784e72..e81696c 100644
+--- a/osfmk/console/serial_console.c
++++ b/osfmk/console/serial_console.c
+@@ -107,11 +107,18 @@ static struct {
+ /* Scale the size of the console ring buffer by the number of CPUs. */
+ #define KERN_CONSOLE_RING_SIZE vm_map_round_page(CPU_CONS_BUF_SIZE * (MAX_CPUS + 1), PAGE_SIZE - 1)
+ 
++#if defined(__x86_64__)
++#define MAX_FLUSH_SIZE_LOCK_HELD 256
++#else
+ #define MAX_FLUSH_SIZE_LOCK_HELD 16
++#endif
+ #define MAX_TOTAL_FLUSH_SIZE (MAX(2, MAX_CPUS) * CPU_CONS_BUF_SIZE)
+ 
+ extern int serial_getc(void);
+ extern void serial_putc_options(char, bool);
++#if defined(__x86_64__)
++extern bool serial_puts(const char *, int);
++#endif
+ 
+ #if DEBUG || DEVELOPMENT
+ TUNABLE(bool, allow_printf_from_interrupts_disabled_context, "nointr_consio", false);
+@@ -284,6 +291,12 @@ _cnputs(char *c, int size, bool poll)
+ 
+ 	assert(c != NULL);
+ 
++#if defined(__x86_64__)
++	if (get_cons_ops_index() == SERIAL_CONS_OPS && serial_puts(c, size)) {
++		return;
++	}
++#endif
++
+ 	while (size-- > 0) {
+ 		_cnputc(*c, poll);
+ 		c++;
+diff --git a/pexpert/i386/pe_serial.c b/pexpert/i386/pe_serial.c
+index 5e62f29..c3dcc3f 100644
+--- a/pexpert/i386/pe_serial.c
++++ b/pexpert/i386/pe_serial.c
+@@ -32,6 +32,7 @@
+  */
+ 
+ #include <machine/machine_routines.h>
++#include <i386/cpuid.h>
+ #include <pexpert/protos.h>
+ #include <pexpert/pexpert.h>
+ 
+@@ -657,6 +658,35 @@ serial_putc( char c )
+ 	uart_putc(c);
+ }
+ 
++/*
++ * In a VM every access to the UART is a VM exit and the transmitter is always
++ * ready: send whole strings with one instruction.
++ */
++bool
++serial_puts( const char *s, int size )
++{
++	char buf[128];
++	const char *p;
++	size_t n;
++
++	if (!uart_initted || !legacy_uart_enabled || !(cpuid_features() & CPUID_FEATURE_VMM)) {
++		return false;
++	}
++
++	while (size > 0) {
++		for (n = 0; size > 0 && n < sizeof(buf) - 1; size--, s++) {
++			if (*s == '\n') {
++				buf[n++] = '\r';
++			}
++			buf[n++] = *s;
++		}
++		p = buf;
++		__asm__ volatile ("cld; rep; outsb" : "+S" (p), "+c" (n) :
++		    "d" ((uint16_t)(LEGACY_UART_PORT_ADDR + UART_THR)) : "cc", "memory");
++	}
++	return true;
++}
++
+ int
+ serial_getc( void )
+ {

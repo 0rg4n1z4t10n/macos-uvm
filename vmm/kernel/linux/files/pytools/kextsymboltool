@@ -1,0 +1,24 @@
+#!/usr/bin/python3 -I
+import sys
+a=sys.argv[1:]; imp=set(); exp=[]; out=None
+i=0
+while i<len(a):
+    if a[i]=='-import': imp|={l.strip() for l in open(a[i+1])}; i+=2
+    elif a[i]=='-export':
+        for l in open(a[i+1]):
+            l=l.split('#')[0].strip()
+            if l: exp.append((l,a[i+1]))
+        i+=2
+    elif a[i]=='-output': out=a[i+1]; i+=2
+    elif a[i]=='-arch': i+=2
+    else: i+=1
+miss=set()
+for l,f in exp:
+    opt='-optional' in l; l=l.replace('-optional','').strip()
+    n=l.split(':')[-1].strip()
+    if n.endswith('*'):
+        ok=any(s.startswith(n[:-1]) for s in imp)
+    else: ok=n in imp
+    if not ok: miss.add((n,f,opt))
+for n,f,o in sorted(miss): print('MISSING',n,f,'optional' if o else '',file=sys.stderr)
+if out!='/dev/null': open(out,'w').write('x')

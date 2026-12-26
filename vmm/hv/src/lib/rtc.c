@@ -105,16 +105,10 @@ rtc_dsdt(void)
 	dsdt_line("  Name (_CRS, ResourceTemplate ()");
 	dsdt_line("  {");
 	dsdt_indent(2);
-	dsdt_fixed_ioport(IO_RTC, 2);
+	dsdt_fixed_ioport(IO_RTC, 8);
 	dsdt_fixed_irq(8);
 	dsdt_unindent(2);
 	dsdt_line("  })");
 	dsdt_line("}");
 }
 LPC_DSDT(rtc_dsdt);
-
-/*
- * Reserve the extended RTC I/O ports although they are not emulated at this
- * time.
- */
-SYSRES_IO(0x72, 6);

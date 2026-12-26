@@ -1,0 +1,2 @@
+#!/bin/bash
+# zig links without debug information, so nothing is left to strip.

@@ -211,7 +211,7 @@ lapic_mmio_write(void *vm, int cpu, uint64_t gpa, uint64_t wval, int size,
 	 * aligned on a 16-byte boundary.
 	 */
 	if (size != 4 || off & 0xf)
-		return (EINVAL);
+		return (0);
 
 	vlapic = vm_lapic(vm, cpu);
 	error = vlapic_write(vlapic, 1, off, wval, arg);
@@ -234,8 +234,10 @@ lapic_mmio_read(void *vm, int cpu, uint64_t gpa, uint64_t *rval,
 	 * wide, alas not all OSes follow suggestions.
 	 */
 	off &= ~((uint64_t) 3);
-	if (off & 0xf)
-		return (EINVAL);
+	if (off & 0xf) {
+		*rval = 0;
+		return (0);
+	}
 
 	vlapic = vm_lapic(vm, cpu);
 	error = vlapic_read(vlapic, 1, off, rval, arg);

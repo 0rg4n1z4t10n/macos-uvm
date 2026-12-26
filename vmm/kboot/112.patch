@@ -1,0 +1,940 @@
+diff --git a/vmm/guest/net_iokit.c b/vmm/guest/net_iokit.c
+index 14b30fa0..4446a13f 100644
+--- a/vmm/guest/net_iokit.c
++++ b/vmm/guest/net_iokit.c
+@@ -8,7 +8,8 @@
+ #include <stddef.h>
+ #include <string.h>
+ 
+-kern_return_t host_get_io_main(host_t host, mach_port_t *port);
++/* macOS 11 and 12 have this name only, later ones both. */
++kern_return_t host_get_io_master(host_t host, mach_port_t *port);
+ mach_port_t mig_get_reply_port(void);
+ 
+ /* Two calls of XNU's osfmk/device/device.defs (subsystem 2800), written out so that IOKit and
+@@ -97,7 +98,7 @@ int net_name_interfaces(void)
+     static mach_port_t io, stack;
+     kern_return_t kr;
+ 
+-    if (!io && (kr = host_get_io_main(mach_host_self(), &io)) != KERN_SUCCESS)
++    if (!io && (kr = host_get_io_master(mach_host_self(), &io)) != KERN_SUCCESS)
+         return kr;
+     if (!stack) {
+         union match_msg m = { 0 };
+diff --git a/vmm/guest/netkey.py b/vmm/guest/netkey.py
+index 1fa31e18..c8e4501e 100644
+--- a/vmm/guest/netkey.py
++++ b/vmm/guest/netkey.py
+@@ -5,8 +5,8 @@ collection that is started directly (kcboot), so that nothing checks its signatu
+ netkey.py KERNEL_COLLECTION KEY
+ 
+ IONetworkingFamily asks IOUserClient::copyClientEntitlement for Apple's entitlement in two places. Both
+-calls go to a few instructions put into unused space before the driver's code instead, which ask for ours if
+-the program doesn't have Apple's.
++calls go to a few instructions put into unused space before the driver's code instead, or behind it where macOS 26
++leaves only 32 bytes before it, which ask for ours if the program doesn't have Apple's.
+ """
+ import mmap, struct, sys
+ 
+@@ -31,7 +31,7 @@ def segments(m, header=0):
+ 
+ 
+ def room(m, size):
+-    """The zeros between the driver's load commands and its code: address, file offset."""
++    """The zeros between the driver's load commands and its code, or in the last page of its code: address, file offset."""
+     for at in commands(m, 0, 0x80000035):
+         header, name = struct.unpack_from("<QI", m, at + 16)
+         if m[at + name:].startswith(DRIVER):
+@@ -41,6 +41,13 @@ def room(m, size):
+             where = (first - size) & ~15
+             if where >= header + 32 + struct.unpack_from("<I", m, header + 20)[0] and not any(m[where:where + size]):
+                 return address + where - offset, where
++            for s in commands(m, header, 0x19):
++                address, _, offset, length, _, prot = struct.unpack_from("<4Q2I", m, s + 24)
++                ends = [struct.unpack_from("<I", m, s + 72 + 80 * i + 48)[0] + struct.unpack_from("<Q", m, s + 72 + 80 * i + 40)[0]
++                        for i in range(struct.unpack_from("<I", m, s + 64)[0])]
++                where = (max(ends, default=0) + 15) & ~15
++                if prot & 4 and ends and where + size <= min((max(ends) + 4095) & ~4095, offset + length) and not any(m[where:where + size]):
++                    return address + where - offset, where
+     sys.exit("no room for the second check")
+ 
+ 
+diff --git a/vmm/hv/linux/kvm.c b/vmm/hv/linux/kvm.c
+index cc601ee3..9fb9babf 100644
+--- a/vmm/hv/linux/kvm.c
++++ b/vmm/hv/linux/kvm.c
+@@ -438,7 +438,7 @@ supported(const struct kvm_cpuid2 *s, uint32_t leaf, uint32_t sub, int reg)
+ 
+ /*
+  * UVM_KVM_INTEL=1: show the guest an Intel Penryn with the host's instructions.
+- * XNU starts only on the Intel models that Macs had.
++ * XNU starts only on the Intel models that Macs had. UVM_VMM_CPU_MODEL names another one.
+  */
+ static void
+ pose_as_intel(struct kvm_cpuid2 *t)
+@@ -454,7 +454,8 @@ pose_as_intel(struct kvm_cpuid2 *t)
+ 			e->ebx = 0x756e6547, e->edx = 0x49656e69, e->ecx = 0x6c65746e;
+ 			break;
+ 		case 1:
+-			e->eax = 0x10677;
++			if (getenv("UVM_VMM_CPU_MODEL") == NULL)
++				e->eax = 0x10677;
+ 			break;
+ 		case 2:
+ 			e->eax = 1, e->ebx = e->ecx = 0, e->edx = 0x2c307d;
+diff --git a/vmm/hv/src/hyperkit.c b/vmm/hv/src/hyperkit.c
+index d125dd8a..07b0699b 100644
+--- a/vmm/hv/src/hyperkit.c
++++ b/vmm/hv/src/hyperkit.c
+@@ -572,6 +572,32 @@ vmexit_inst_emul(struct vm_exit *vme, int *pvcpu)
+ static pthread_mutex_t resetcpu_mtx = PTHREAD_MUTEX_INITIALIZER;
+ static pthread_cond_t resetcpu_cond = PTHREAD_COND_INITIALIZER;
+ 
++/*
++ * UVM_VMM_STACK=1: where each processor was when the VM ended, for a kernel that stops before it has a console. Follows the frame pointers of a
++ * 64-bit macOS kernel without a slide; kernel/panicsym.py or llvm-symbolizer name the addresses.
++ */
++static void
++show_stack(int vcpu)
++{
++	uint64_t rip = 0, frame = 0;
++	const uint64_t base = 0xffffff8000000000ull;
++	uint64_t *at;
++	char line[512];
++	int n;
++
++	xh_vm_get_register(vcpu, VM_REG_GUEST_RIP, &rip);
++	xh_vm_get_register(vcpu, VM_REG_GUEST_RBP, &frame);
++	n = snprintf(line, sizeof(line), "uvm-vmm: vcpu%d ended at %#llx", vcpu, (unsigned long long)rip);
++	for (int i = 0; i < 16 && frame >= base && frame - base + 16 <= xh_vm_get_lowmem_size() && (frame & 7) == 0; i++) {
++		at = xh_vm_map_gpa(frame - base, 16);
++		if (at == NULL || at[1] < base)
++			break;
++		n += snprintf(line + n, sizeof(line) - (size_t)n, " %#llx", (unsigned long long)at[1]);
++		frame = at[0];
++	}
++	fprintf(stderr, "%s\n", line);
++}
++
+ static int
+ vmexit_suspend(struct vm_exit *vme, int *pvcpu)
+ {
+@@ -579,6 +605,8 @@ vmexit_suspend(struct vm_exit *vme, int *pvcpu)
+ 
+ 	how = vme->u.suspended.how;
+ 
++	if (getenv("UVM_VMM_STACK") != NULL)
++		show_stack(*pvcpu);
+ 	vcpu_delete(*pvcpu);
+ 
+ 	if (*pvcpu != BSP) {
+diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
+index 5059099f..91c55a5e 100644
+--- a/vmm/hv/src/lib/firmware/kcboot.c
++++ b/vmm/hv/src/lib/firmware/kcboot.c
+@@ -7,6 +7,8 @@
+  * KC is a BootKernelExtensions.kc (MH_FILESET), placed at its link address,
+  * so the kernel's own relocations have nothing to do; the kernel applies the
+  * kexts' chained fixups itself from KC_hdrs_vaddr (i386_slide_and_rebase_image).
++ * Up to macOS 10.15 it is one MH_EXECUTE with the kexts in __PRELINK_TEXT instead,
++ * unpacked by vmm/tools/unpack-kernel.py; there the kernel moves the kexts itself.
+  * BOOT_UUID is the APFS volume group UUID boot.efi passes as boot-uuid (the
+  * name of the collection's folder in the Preboot volume), or media= and the UUID of
+  * the root's partition. The kernel is entered at _pstart in 32-bit protected
+@@ -44,6 +46,8 @@
+ #include <xhyve/marks.h>
+ 
+ #define KERNEL_BASE 0xffffff8000000000ull
++#define MH_EXECUTE 2
++#define MH_FILESET 12
+ #define PAGE 0x1000ull
+ #define ACPI_RSDP 0xf2400ull
+ #define SMBIOS_EP 0xf1000ull
+@@ -327,6 +331,8 @@ static const uint8_t *
+ kernel_header(const uint8_t *kc)
+ {
+ 	const uint8_t *lc = kc + 32;
++	if (((const uint32_t *)kc)[3] == MH_EXECUTE)
++		return kc;
+ 	for (uint32_t i = 0; i < ((const uint32_t *)kc)[4]; i++, lc += ((const uint32_t *)lc)[1])
+ 		if (((const uint32_t *)lc)[0] == LC_FILESET_ENTRY &&
+ 		    strcmp((const char *)lc + *(const uint32_t *)(lc + 24), "com.apple.kernel") == 0)
+@@ -367,17 +373,23 @@ symbol_range(const uint8_t *kc, size_t kc_size, const char *name, uint64_t *star
+ }
+ 
+ /*
+- * pmap_init() zeroes its tables, about 1% of memory, by asking for them with
+- * KMA_NOFAIL | KMA_ZERO | KMA_KOBJECT | KMA_PERMANENT (movl $0x200181, %ecx, then a call). Here they are zero already, so KMA_ZERO goes.
+- * Only the loaded copy changes, and only if the place is there exactly once.
++ * pmap_init() zeroes its tables, about 1% of memory. Here they are zero already. From late macOS 12 on it asks for them with
++ * KMA_NOFAIL | KMA_ZERO | KMA_KOBJECT | KMA_PERMANENT (a movl to %ecx, then a call), whose values have changed twice; KMA_ZERO goes.
++ * Before that it calls memset or bzero, once: that call goes.
++ * Only the loaded copy changes, and only if there is exactly one such place.
+  */
+ static void
+ skip_zeroing(const uint8_t *kc, size_t kc_size)
+ {
+-	static const uint8_t code[] = {0xb9, 0x81, 0x01, 0x20, 0x00};
+-	uint64_t start, end;
++	static const uint8_t flags[][5] = {
++	    {0xb9, 0x81, 0x01, 0x20, 0x00},	/* 15.4 on */
++	    {0xb9, 0x41, 0x01, 0x10, 0x00},	/* later 13 to 15.3 */
++	    {0xb9, 0x41, 0x01, 0x01, 0x00},	/* later 12, 13.0 */
++	}, nop[] = {0x0f, 0x1f, 0x44, 0x00, 0x00};
++	static const char *const clear[] = {"_memset", "_bzero", "___bzero"};
++	uint64_t start, end, to[3], unused;
+ 	uint8_t *place = NULL;
+-	int found = 0;
++	int found = 0, targets = 0;
+ 
+ 	if (!symbol_range(kc, kc_size, "_pmap_init", &start, &end) || start < KERNEL_BASE ||
+ 	    end - KERNEL_BASE > lowmem || end - start > 0x10000) {
+@@ -385,13 +397,31 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
+ 		return;
+ 	}
+ 	uint8_t *p = gpa(start - KERNEL_BASE);
+-	for (uint64_t i = 0; i + sizeof(code) + 8 <= end - start; i++)
+-		if (memcmp(p + i, code, sizeof(code)) == 0 && memchr(p + i + sizeof(code), 0xe8, 8) != NULL) {
+-			place = p + i;
+-			found++;
+-		}
++	for (uint64_t i = 0; i + sizeof(flags[0]) + 8 <= end - start; i++)
++		for (int f = 0; f < 3; f++)
++			if (memcmp(p + i, flags[f], sizeof(flags[f])) == 0 && memchr(p + i + sizeof(flags[f]), 0xe8, 8) != NULL) {
++				place = p + i;
++				found++;
++			}
+ 	if (found == 1)
+ 		place[1] = 0x01;
++	if (found == 0) {
++		for (int i = 0; i < 3; i++)
++			if (symbol_range(kc, kc_size, clear[i], &to[targets], &unused))
++				targets++;
++		for (uint64_t i = 0; i + 5 <= end - start; i++)
++			for (int t = 0; t < targets && p[i] == 0xe8; t++) {
++				int32_t offset;
++				memcpy(&offset, p + i + 1, 4);
++				if (start + i + 5 + (uint64_t)(int64_t)offset == to[t]) {
++					place = p + i;
++					found++;
++					break;
++				}
++			}
++		if (found == 1)
++			memcpy(place, nop, sizeof(nop));
++	}
+ 	fprintf(stderr, "kcboot: pmap_init's zeroing found %d times, %s\n", found, found == 1 ? "taken out" : "kernel left as it is");
+ }
+ 
+@@ -564,7 +594,8 @@ free_pages_later(const uint8_t *kc, size_t kc_size, uint32_t ms, uint32_t priori
+  * With delay_above_gb, vm_free_delayed_pages_contig() sets up 1 GB of page structs at each request for contiguous
+  * memory as long as less than 1 GB is free (VM_DELAY_PAGE_CHUNK), so the first disk driver waits for most of the
+  * work that was put off. Here the chunk becomes 16 MB. The place is static, so the comparison with
+- * vm_page_free_count tells it apart.
++ * vm_page_free_count tells it apart. In macOS 11 to 13 vm_page_grab_options() has the same number some 56 bytes behind
++ * that count, and it stays.
+  */
+ static void
+ small_page_chunks(const uint8_t *kc, size_t kc_size)
+@@ -581,14 +612,14 @@ small_page_chunks(const uint8_t *kc, size_t kc_size)
+ 		return;
+ 	}
+ 	p = gpa(text - KERNEL_BASE);
+-	for (uint64_t i = 64; i + 68 <= end - text; i++) {
++	for (uint64_t i = 16; i + 20 <= end - text; i++) {
+ 		uint32_t value;
+ 		int32_t offset;
+ 		bool near = false;
+ 		memcpy(&value, p + i, 4);
+ 		if (value != chunk && value != chunk - 1)
+ 			continue;
+-		for (uint64_t j = i - 64; j < i + 64 && !near; j++) {
++		for (uint64_t j = i - 16; j < i + 16 && !near; j++) {
+ 			memcpy(&offset, p + j, 4);
+ 			uint64_t to = text + j + 4 + (uint64_t)(int64_t)offset;
+ 			near = to == count || to + 4 == count;
+@@ -786,6 +817,8 @@ keep_bootstrap(const uint8_t *kc)
+ 	for (uint32_t i = 0; i < ((const uint32_t *)kc)[4]; i++, lc += ((const uint32_t *)lc)[1])
+ 		if (((const uint32_t *)lc)[0] == LC_FILESET_ENTRY && strcmp((const char *)lc + *(const uint32_t *)(lc + 24), "com.apple.kernel") == 0)
+ 			header = *(const uint64_t *)(lc + 8);
++		else if (((const uint32_t *)kc)[3] == MH_EXECUTE && ((const uint32_t *)lc)[0] == LC_SEGMENT_64 && strncmp((const char *)lc + 8, "__TEXT", 16) == 0)
++			header = *(const uint64_t *)(lc + 24);
+ 	if (header >= KERNEL_BASE && header - KERNEL_BASE < lowmem - 0x10000) {
+ 		uint8_t *mh = gpa(header - KERNEL_BASE), *at = mh + 32;
+ 		for (uint32_t i = 0; i < ((uint32_t *)mh)[4]; i++, at += ((uint32_t *)at)[1])
+@@ -805,13 +838,13 @@ static void
+ no_pending_ipi(const uint8_t *kc, size_t kc_size)
+ {
+ 	uint64_t start, end, x2apic, x2apic_end;
+-	uint8_t *p, *place = NULL;
++	uint8_t *p = NULL, *place = NULL;
+ 	int32_t offset;
+ 	int found = 0;
+ 
+-	if (symbol_range(kc, kc_size, "_lapic_send_ipi", &start, &end) && symbol_range(kc, kc_size, "_is_x2apic", &x2apic, &x2apic_end) &&
+-	    start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x1000) {
++	if (symbol_range(kc, kc_size, "_lapic_send_ipi", &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x1000)
+ 		p = gpa(start - KERNEL_BASE);
++	if (p != NULL && symbol_range(kc, kc_size, "_is_x2apic", &x2apic, &x2apic_end)) {
+ 		/* cmpl $0, _is_x2apic(%rip), then jne past the wait or je to it */
+ 		for (uint64_t i = 0; i + 9 <= end - start; i++) {
+ 			memcpy(&offset, p + i + 2, 4);
+@@ -826,6 +859,17 @@ no_pending_ipi(const uint8_t *kc, size_t kc_size)
+ 		place[0] = 0xeb;
+ 	else if (found == 1)
+ 		place[0] = place[1] = 0x90;
++	/* Up to macOS 10.15 the kernel waits on an x2APIC too: call *8(%reg), then a test of bit 12. The call becomes xorl %eax, %eax. */
++	if (found == 0 && p != NULL) {
++		for (uint64_t i = 0; i + 8 <= end - start; i++)
++			if (p[i] == 0xff && (p[i + 1] & 0xf8) == 0x50 && p[i + 1] != 0x54 &&
++			    (memcmp(p + i + 3, "\xa9\0\x10\0\0", 5) == 0 || memcmp(p + i + 3, "\xf6\xc4\x10", 3) == 0)) {
++				place = p + i;
++				found++;
++			}
++		if (found == 1)
++			memcpy(place, "\x31\xc0\x90", 3);
++	}
+ 	fprintf(stderr, "kcboot: wait before interrupts between processors found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
+ }
+ 
+@@ -1134,14 +1178,23 @@ kcboot(void)
+ 	}
+ 
+ 	const uint32_t *mh = (const uint32_t *)kc;
+-	if (mh[0] != 0xfeedfacf || mh[3] != 12) {
+-		fprintf(stderr, "kcboot: %s is not a kernel collection\n", config.kc);
++	if (st.st_size < 32 || mh[0] != 0xfeedfacf || (mh[3] != MH_FILESET && mh[3] != MH_EXECUTE)) {
++		bool packed = st.st_size >= 32 && (memcmp(kc, "comp", 4) == 0 || memcmp(kc, "\xca\xfe\xba\xbe", 4) == 0);
++		fprintf(stderr, "kcboot: %s is not a kernel collection%s\n", config.kc,
++		    packed ? ", but a packed kernel: vmm/tools/unpack-kernel.py unpacks it" : "");
+ 		exit(1);
+ 	}
++	bool fileset = mh[3] == MH_FILESET;
+ 	const uint8_t *lc = kc + 32, *kext_list = NULL;
+ 	pthread_t copier[COPY_THREADS];
+ 	const char *trim = getenv("UVM_VMM_TRIM"), *linkedit = getenv("UVM_VMM_LINKEDIT");
+ 	bool drop_linkedit = linkedit != NULL && *linkedit == '0' && strstr(config.cmdline, "keepsyms=1") == NULL;
++	char *line;
++	/* Up to macOS 10.15 the kernel copies __LINKEDIT out and back at the end of its start, unless it is told to keep it where it is. */
++	if (drop_linkedit && !fileset && asprintf(&line, "%s keepsyms=1", config.cmdline) > 0) {
++		config.cmdline = line;
++		drop_linkedit = false;
++	}
+ 	const char *ready = getenv("UVM_VMM_READY");
+ 	char *key = ready != NULL && *ready != '\0' ? ready_key(&st, drop_linkedit) : NULL, ready_file[PATH_MAX];
+ 	if (key == NULL || !ready_path(ready, config.kc, key, ready_file, sizeof(ready_file)))
+@@ -1430,7 +1483,7 @@ prepared:
+ #undef RANGE
+ 
+ 	struct boot_args *ba = gpa(ba_pa);
+-	ba->Revision = 1;
++	ba->Revision = fileset;
+ 	ba->Version = 2;
+ 	ba->efiMode = 64;
+ 	const char *bf = getenv("UVM_VMM_BOOT_FLAGS");
+@@ -1456,7 +1509,7 @@ prepared:
+ 	 * leaves all of it on but the protection of system files, without which AMFI refuses our process 1, signed ad hoc (session 110). */
+ 	ba->csrActiveConfig = getenv("UVM_VMM_CSR") != NULL && *getenv("UVM_VMM_CSR") != '\0' ? (uint32_t)strtoul(getenv("UVM_VMM_CSR"), NULL, 0) : secure() ? 0x2 : 0xfef;
+ 	ba->Video.v_display = 2;
+-	ba->KC_hdrs_vaddr = mh_vm;
++	ba->KC_hdrs_vaddr = fileset ? mh_vm : 0;
+ 
+ 	uint64_t *gdt = gpa(gdt_pa);
+ 	gdt[1] = 0x00cf9a000000ffffull;
+diff --git a/vmm/hv/src/lib/vmm/intel/vmx.c b/vmm/hv/src/lib/vmm/intel/vmx.c
+index 120e5b6a..62b40afb 100644
+--- a/vmm/hv/src/lib/vmm/intel/vmx.c
++++ b/vmm/hv/src/lib/vmm/intel/vmx.c
+@@ -1241,11 +1241,34 @@ vmx_set_guest_reg(int vcpu, int ident, uint64_t regval)
+ 	}
+ }
+ 
++/*
++ * A 32-bit guest that pages with PAE has its four page directory pointers in
++ * the VMCS. The CPU loads them itself, except when a CR0 or CR4 write that
++ * turns such paging on is emulated here.
++ */
++static void
++vmx_load_pdptes(struct vm *vm, int vcpu)
++{
++	uint64_t *pt;
++
++	if (!(vmcs_read(vcpu, VMCS_GUEST_CR0) & CR0_PG) ||
++	    !(vmcs_read(vcpu, VMCS_GUEST_CR4) & CR4_PAE) ||
++	    (vmcs_read(vcpu, VMCS_GUEST_IA32_EFER) & EFER_LME))
++		return;
++	pt = vm_gpa2hva(vm, vmcs_read(vcpu, VMCS_GUEST_CR3) & 0xffffffe0,
++	    4 * sizeof(*pt));
++	if (pt == NULL)
++		xhyve_abort("PAE paging with CR3 outside of memory\n");
++	vmcs_write(vcpu, VMCS_GUEST_PDPTE0, pt[0]);
++	vmcs_write(vcpu, VMCS_GUEST_PDPTE1, pt[1]);
++	vmcs_write(vcpu, VMCS_GUEST_PDPTE2, pt[2]);
++	vmcs_write(vcpu, VMCS_GUEST_PDPTE3, pt[3]);
++}
++
+ static int
+-vmx_emulate_cr0_access(UNUSED struct vm *vm, int vcpu, uint64_t exitqual)
++vmx_emulate_cr0_access(struct vm *vm, int vcpu, uint64_t exitqual)
+ {
+ 	uint64_t crval, efer, entryctls, regval;
+-	// *pt;
+ 
+ 	/* We only handle mov to %cr0 at this time */
+ 	if ((exitqual & 0xf0) != 0x00)
+@@ -1279,18 +1302,7 @@ vmx_emulate_cr0_access(UNUSED struct vm *vm, int vcpu, uint64_t exitqual)
+ 			vmcs_write(vcpu, VMCS_ENTRY_CTLS, entryctls);
+ 		}
+ 
+-		// if (vmcs_read(vcpu, VMCS_GUEST_CR4) & CR4_PAE) {
+-		// 	if (!(pt = (uint64_t *) vm_gpa2hva(vm,
+-		// 		vmcs_read(vcpu, VMCS_GUEST_CR3), sizeof(uint64_t) * 4)))
+-		// 	{
+-		// 		xhyve_abort("invalid cr3\n");
+-		// 	}
+-
+-		// 	vmcs_write(vcpu, VMCS_GUEST_PDPTE0, pt[0]);
+-		// 	vmcs_write(vcpu, VMCS_GUEST_PDPTE1, pt[1]);
+-		// 	vmcs_write(vcpu, VMCS_GUEST_PDPTE2, pt[2]);
+-		// 	vmcs_write(vcpu, VMCS_GUEST_PDPTE3, pt[3]);
+-		// }
++		vmx_load_pdptes(vm, vcpu);
+ 	} else {
+ 		/*
+ 		 * If CR0.PG is 0 and EFER.LMA is 1, this is a
+@@ -1309,7 +1321,7 @@ vmx_emulate_cr0_access(UNUSED struct vm *vm, int vcpu, uint64_t exitqual)
+ }
+ 
+ static int
+-vmx_emulate_cr4_access(int vcpu, uint64_t exitqual)
++vmx_emulate_cr4_access(struct vm *vm, int vcpu, uint64_t exitqual)
+ {
+ 	uint64_t crval, regval;
+ 
+@@ -1325,6 +1337,8 @@ vmx_emulate_cr4_access(int vcpu, uint64_t exitqual)
+ 	crval &= ~cr4_zeros_mask;
+ 	vmcs_write(vcpu, VMCS_GUEST_CR4, crval);
+ 
++	vmx_load_pdptes(vm, vcpu);
++
+ 	return (HANDLED);
+ }
+ 
+@@ -1968,7 +1982,7 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
+ 			handled = vmx_emulate_cr0_access(vmx->vm, vcpu, qual);
+ 			break;
+ 		case 4:
+-			handled = vmx_emulate_cr4_access(vcpu, qual);
++			handled = vmx_emulate_cr4_access(vmx->vm, vcpu, qual);
+ 			break;
+ 		case 8:
+ 			handled = vmx_emulate_cr8_access(vmx, vcpu, qual);
+diff --git a/vmm/hv/src/lib/vmm/x86.c b/vmm/hv/src/lib/vmm/x86.c
+index 607d3e7f..6fe23a33 100644
+--- a/vmm/hv/src/lib/vmm/x86.c
++++ b/vmm/hv/src/lib/vmm/x86.c
+@@ -88,6 +88,22 @@ log2(u_int x)
+ 	return (fls((int) (x << (1 - powerof2(x)))) - 1);
+ }
+ 
++/*
++ * UVM_VMM_CPU_MODEL=306a9: the family, model and stepping that the guest sees. A kernel panics on a model that it doesn't
++ * know. Up to macOS 10.12 none knows Coffee Lake (GitHub's Macs), up to 10.15 none knows Ice Lake; all from 10.7.5 on know
++ * this one, an Ivy Bridge. The features stay the Mac's own.
++ */
++static uint32_t
++cpu_model(uint32_t host)
++{
++	static uint32_t model = UINT32_MAX;
++	const char *e;
++
++	if (model == UINT32_MAX)
++		model = (e = getenv("UVM_VMM_CPU_MODEL")) != NULL ? (uint32_t)strtoul(e, NULL, 16) & 0x0fff3fff : 0;
++	return (model != 0 ? model : host);
++}
++
+ int
+ x86_emulate_cpuid(struct vm *vm, int vcpu_id,
+ 		  uint32_t *eax, uint32_t *ebx, uint32_t *ecx, uint32_t *edx)
+@@ -222,6 +238,7 @@ x86_emulate_cpuid(struct vm *vm, int vcpu_id,
+ 
+ 		case CPUID_0000_0001:
+ 			do_cpuid(1, regs);
++			regs[0] = cpu_model(regs[0]);
+ 
+ 			error = vm_get_x2apic_state(vm, vcpu_id, &x2apic_state);
+ 			if (error) {
+diff --git a/vmm/hv/tests/kcload.c b/vmm/hv/tests/kcload.c
+new file mode 100644
+index 00000000..6bd9a599
+--- /dev/null
++++ b/vmm/hv/tests/kcload.c
+@@ -0,0 +1,57 @@
++/*
++ * kcboot() without a VM: kcload KERNEL UUID ARGUMENTS MEMORY loads KERNEL as uvm-vmm would, into 2 GB of
++ * "guest memory" that the file MEMORY holds afterwards, and prints the first processor's registers.
++ * kcload_check.py compares them with the kernel's file.
++ */
++#include <fcntl.h>
++#include <stdarg.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <sys/mman.h>
++#include <unistd.h>
++#include <xhyve/vmm/vmm_api.h>
++#include <xhyve/firmware/kcboot.h>
++#include <xhyve/marks.h>
++
++#define LOWMEM (2ull << 30)
++
++static uint8_t *memory;
++
++void *xh_vm_map_gpa(uint64_t gpa, size_t len) { return gpa + len <= LOWMEM ? memory + gpa : NULL; }
++size_t xh_vm_get_lowmem_size(void) { return LOWMEM; }
++size_t xh_vm_get_highmem_size(void) { return LOWMEM; }
++int xh_vcpu_reset(int vcpu) { return vcpu; }
++int xh_vm_set_desc(int vcpu, enum vm_reg_name reg, uint64_t base, uint32_t limit, uint32_t access)
++{
++	(void)vcpu;
++	return printf("desc %d %#llx %#x %#x\n", reg, (unsigned long long)base, limit, access) < 0;
++}
++int xh_vm_set_register(int vcpu, enum vm_reg_name reg, uint64_t val)
++{
++	(void)vcpu;
++	const char *name = reg == VM_REG_GUEST_RAX ? "rax" : reg == VM_REG_GUEST_RIP ? "rip" : reg == VM_REG_GUEST_CR0 ? "cr0" : NULL;
++	return name != NULL ? printf("%s %#llx\n", name, (unsigned long long)val) < 0 : 0;
++}
++#undef uvm_mark
++void uvm_mark(const char *name) { (void)name; }
++/* A kernel kept from an earlier start (ready.c) isn't what is tried here. */
++int ready_path(void) { return 0; }
++int ready_map(void) { return 0; }
++void ready_save(void) {}
++
++int
++main(int argc, char **argv)
++{
++	int fd = argc == 5 ? open(argv[4], O_RDWR | O_CREAT | O_TRUNC, 0600) : -1;
++
++	if (fd < 0 || ftruncate(fd, (off_t)LOWMEM) != 0 ||
++	    (memory = mmap(NULL, LOWMEM, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0)) == MAP_FAILED) {
++		fprintf(stderr, "kcload KERNEL UUID ARGUMENTS MEMORY\n");
++		return 2;
++	}
++	if (kcboot_init(argv[1], argv[2], argv[3]) != 0)
++		return 2;
++	kcboot();
++	return munmap(memory, LOWMEM);
++}
+diff --git a/vmm/hv/tests/kcload_check.py b/vmm/hv/tests/kcload_check.py
+new file mode 100644
+index 00000000..1db9befe
+--- /dev/null
++++ b/vmm/hv/tests/kcload_check.py
+@@ -0,0 +1,141 @@
++#!/usr/bin/env python3
++"""Is a kernel in guest memory as it should be? kcload_check.py KERNEL MEMORY REGISTERS [CHANGES]
++
++KERNEL is the file given to kcload, MEMORY and REGISTERS what kcload made of it with UVM_VMM_TRIM off, CHANGES the most
++bytes that may differ from the file, all inside pmap_init (0). Prints what it found and ends with 1 if something is wrong.
++"""
++import mmap, struct, sys
++import xml.etree.ElementTree as ET
++
++BASE = 0xFFFFFF8000000000
++wrong = 0
++
++
++def check(ok, what):
++    global wrong
++    wrong += not ok
++    print(("ok     " if ok else "WRONG  ") + what)
++
++
++def commands(m, h):
++    at = h + 32
++    for _ in range(struct.unpack_from("<I", m, h + 16)[0]):
++        cmd, size = struct.unpack_from("<2I", m, at)
++        yield cmd, at
++        at += size
++
++
++def name(b):
++    return b.split(b"\0")[0].decode("latin1")
++
++
++def segments(m, h):
++    return [(name(m[at + 8:at + 24]), *struct.unpack_from("<4Q", m, at + 24)) for cmd, at in commands(m, h) if cmd == 0x19]
++
++
++kernel, memory, registers = sys.argv[1:4]
++most = int(sys.argv[4]) if len(sys.argv) > 4 else 0
++with open(kernel, "rb") as f:
++    k = f.read()
++with open(memory, "rb") as f:
++    mem = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
++with open(registers) as f:
++    regs = {l.split()[0]: int(l.split()[1], 16) for l in f if l.split()[0] in ("rip", "rax", "cr0")}
++
++fileset = struct.unpack_from("<I", k, 12)[0] == 12
++header = 0
++if fileset:
++    for cmd, at in commands(k, 0):
++        if cmd == 0x80000035:
++            offset, n = struct.unpack_from("<QI", k, at + 16)
++            if name(k[at + n:at + n + 64]) == "com.apple.kernel":
++                header = offset
++symbols = {}
++for cmd, at in commands(k, header):
++    if cmd == 2:
++        so, count, st, size = struct.unpack_from("<4I", k, at + 8)
++        for i in range(count):
++            x, t, _, _, v = struct.unpack_from("<IBBHQ", k, so + 16 * i)
++            if t & 0xEE == 0xE and x < size:
++                symbols[k[st + x:k.index(b"\0", st + x)].decode("latin1")] = v
++pmap = symbols.get("_pmap_init", 0)
++pmap_end = min([v for v in symbols.values() if v > pmap], default=0)
++
++# __CTF has contents but no memory.
++segs, changed = [s for s in segments(k, 0) if s[2]], []
++for s, va, vs, fo, fs in segs:
++    here = mem[va - BASE:va - BASE + vs]
++    want = k[fo:fo + fs] + bytes(vs - fs)
++    if here != want:
++        changed += [va + i for i in range(vs) if here[i] != want[i]]
++check(all(pmap <= a < pmap_end for a in changed) and len(changed) <= most, "%d segments as in the file, %d bytes changed%s" % (len(segs), len(changed), " in pmap_init" if changed else ""))
++top = max(va + vs for _, va, vs, _, _ in segs)
++low = min(va for _, va, vs, _, _ in segs)
++overlap = [(a[0], b[0]) for a in segs for b in segs if a[0] < b[0] and a[1] < b[1] + b[2] and b[1] < a[1] + a[2]]
++check(not overlap, "no segments overlap" + (": %s" % overlap if overlap else ""))
++
++start = symbols.get("_pstart", symbols.get("__start", 0))
++check(start != 0 and regs["rip"] == start - BASE, "starts at _pstart, %#x" % regs["rip"])
++check(regs["cr0"] == 0x21, "in 32-bit mode without paging")
++ba = regs["rax"]
++revision, version, mode = struct.unpack_from("<HHB", mem, ba)
++line = name(mem[ba + 8:ba + 1032])
++mm, mmsize, dsize = struct.unpack_from("<3I", mem, ba + 1032)
++dt, dtlen, kaddr, ksize = struct.unpack_from("<4I", mem, ba + 1032 + 16 + 24)
++slide, = struct.unpack_from("<I", mem, ba + 1108)
++hdrs, = struct.unpack_from("<Q", mem, ba + 1256)
++check(version == 2 and mode == 64 and revision == fileset, "boot_args version %d.%d, arguments %r" % (version, revision, line))
++check(slide == 0 and hdrs == (next(va for s, va, *_ in segs if s == "__TEXT") if fileset else 0), "no slide, collection's address %#x" % hdrs)
++check(kaddr == low - BASE and top - BASE <= ba and dt + dtlen <= kaddr + ksize, "hand-over after the kernel: kernel up to %#x, boot_args %#x, all up to %#x" % (top - BASE, ba, kaddr + ksize))
++
++ranges = [struct.unpack_from("<2I4Q", mem, mm + dsize * i) for i in range(mmsize // dsize)]
++at, gap = 0, False
++for t, _, phys, virt, pages, attr in ranges:
++    gap |= phys < at
++    at = phys + pages * 4096
++    if t in (5, 6):
++        check(attr >> 63 == 1 and virt == BASE | phys, "runtime memory at %#x has its address and attribute" % phys)
++check(not gap and any(t == 2 and phys == kaddr for t, _, phys, *_ in ranges), "%d memory ranges in order, the kernel's among them" % len(ranges))
++
++
++def node(at, path, out):
++    props, children = struct.unpack_from("<2I", mem, at)
++    at += 8
++    mine = {}
++    for _ in range(props):
++        key, (length,) = name(mem[at:at + 32]), struct.unpack_from("<I", mem, at + 32)
++        mine[key] = mem[at + 36:at + 36 + length]
++        at += 36 + (length + 3 & ~3)
++    path += "/" + name(mine.get("name", b"?"))
++    out[path] = mine
++    for _ in range(children):
++        at = node(at, path, out)
++    return at
++
++
++tree = {}
++check(node(dt, "", tree) == dt + dtlen, "device tree of %d nodes" % len(tree))
++get = lambda end, key: next((p.get(key) for n, p in tree.items() if n.endswith(end)), None)
++check(len(get("/platform", "system-id") or b"") == 16 and (get("/chosen", "root-matching") or get("/chosen", "boot-uuid")), "it has the machine's ID and names the root disk")
++
++info = b"" if fileset else next((k[fo:fo + fs] for s, _, _, fo, fs in segs if s == "__PRELINK_INFO"), b"").rstrip(b"\0")
++if info:
++    text = next((va, vs) for s, va, vs, *_ in segs if s == "__PRELINK_TEXT")
++    listing = ET.fromstring(info)
++    numbers = {e.get("ID"): e.text for e in listing.iter("integer") if e.get("ID")}
++    kexts = moved = bad = 0
++    for kext in listing.iter("dict"):
++        number = {}
++        for key, value in zip(kext, list(kext)[1:]):
++            if key.tag == "key" and value.tag == "integer":
++                number[key.text] = int(value.text or numbers[value.get("IDREF")], 0)
++        source, load, size = (number.get("_PrelinkExecutable" + x) for x in ("SourceAddr", "LoadAddr", "Size"))
++        if not source or not size:
++            continue
++        kexts += 1
++        moved += source != load
++        ok = text[0] <= source and source + size <= text[0] + text[1] and mem[source - BASE:source - BASE + 4] == b"\xcf\xfa\xed\xfe"
++        bad += not ok
++    check(kexts > 0 and bad == 0, "%d drivers with a program where the list says, %d of them to be moved by the kernel" % (kexts, moved))
++print("result:", "WRONG" if wrong else "good")
++sys.exit(wrong != 0)
+diff --git a/vmm/hv/tests/test_kcboot.py b/vmm/hv/tests/test_kcboot.py
+new file mode 100644
+index 00000000..ea14372f
+--- /dev/null
++++ b/vmm/hv/tests/test_kcboot.py
+@@ -0,0 +1,165 @@
++#!/usr/bin/env python3
++"""Loads made-up kernels of each form with the VMM's own code, without a VM: test_kcboot.py [CC]
++
++Forms: a collection (macOS 11 on) and one program with its drivers inside (up to 10.15), the latter also packed for
++tools/unpack-kernel.py; pmap_init as each macOS has it. kcload_check.py is the judge.
++"""
++import glob, os, struct, subprocess, sys, tempfile, zlib
++
++here = os.path.dirname(os.path.abspath(__file__))
++hv = os.path.dirname(here)
++out = tempfile.mkdtemp()
++BASE = 0xFFFFFF8000000000
++UNPACK = os.path.join(hv, "..", "tools", "unpack-kernel.py")
++
++
++def segment(name, va, vs, fo, fs):
++    return struct.pack("<2I16s4Q4I", 0x19, 72, name.encode(), va, vs, fo, fs, 7, 5, 0, 0)
++
++
++def thread(rip):
++    return struct.pack("<4I21Q", 5, 184, 4, 42, *[rip if i == 16 else 0 for i in range(21)])
++
++
++def macho(filetype, commands):
++    body = b"".join(commands)
++    return struct.pack("<8I", 0xFEEDFACF, 0x01000007, 3, filetype, len(commands), len(body), 1, 0) + body
++
++
++def symbols(table):
++    names, entries = b"\0", b""
++    for name, value in table.items():
++        entries += struct.pack("<IBBHQ", len(names), 0xF, 1, 0, value)
++        names += name.encode() + b"\0"
++    return entries, names
++
++
++def pmap_init(how):
++    """PMAP is at BASE + 0x201000, _memset at + 0x202000."""
++    if how == "memset":
++        return b"\x90" * 9 + b"\xe8" + struct.pack("<i", 0x202000 - 0x201000 - 14) + b"\x90" * 20
++    if how == "twice":
++        return pmap_init("memset") + b"\xe8" + struct.pack("<i", 0x202000 - 0x201000 - 39) + b"\x90" * 20
++    return b"\x90" * 7 + bytes.fromhex(how) + b"\xe8" + b"\x11" * 4 + b"\x90" * 20
++
++
++def kernel(how, fileset):
++    """Segments as Apple lays them out: __HIB below __TEXT, drivers behind the kernel."""
++    head = 0x1000
++    text = bytearray(b"\x90" * 0x3000)
++    text[0x1000:0x1000 + len(pmap_init(how))] = pmap_init(how)
++    driver = struct.pack("<I", 0xFEEDFACF) + os.urandom(0xFFC)
++    listing = b"""<dict><key>_PrelinkInfoDictionary</key><array><dict><key>_PrelinkBundlePath</key><string>a</string>
++<key>CFBundleIdentifier</key><string>com.apple.test</string><key>_PrelinkExecutableSize</key><integer size="64" ID="1">0x1000</integer>
++<key>_PrelinkExecutableSourceAddr</key><integer ID="2" size="64">%#x</integer>
++<key>_PrelinkExecutableLoadAddr</key><integer size="64" ID="3">0xffffff7f80800000</integer></dict></array></dict>""" % (BASE + 0x300000)
++    info = listing.ljust(0x1000, b"\0")
++    hib = b"\xfa\xfc" + bytes(0xFFE)
++    table, names = symbols({"_pstart": BASE + 0x100000, "_pmap_init": BASE + 0x201000, "_after": BASE + 0x201800, "_memset": BASE + 0x202000, "_last": BASE + 0x202800})
++    link = (table + names).ljust(0x1000, b"\0")
++    parts, commands, at = [], [], 0x4000 if fileset else 0
++    for name, va, data, vs in (("__TEXT", 0x200000, text, 0x3000), ("__DATA", 0x203000, os.urandom(0x1000), 0x5000), ("__HIB", 0x100000, hib, 0x1000),
++                               ("__PRELINK_TEXT", 0x300000, driver, 0x1000), ("__PRELINK_INFO", 0x301000, info, 0x1000), ("__CTF", 0x302000, os.urandom(0x1000), 0),
++                               ("__LINKEDIT", 0x302000, link, 0x1000)):
++        commands.append(segment(name, BASE + va, vs, at, len(data)))
++        if name == "__LINKEDIT":
++            commands.append(struct.pack("<6I", 2, 24, at, len(table) // 16, at + len(table), len(names)))
++        parts.append(bytes(data))
++        at += len(data)
++    commands.append(thread(BASE + 0x100000))
++    if not fileset:
++        h = macho(2, commands)
++        parts[0] = h + parts[0][len(h):]
++        return b"".join(parts)
++    entry = b"com.apple.kernel\0".ljust(24, b"\0")
++    inner = macho(2, commands)
++    parts[0] = inner + parts[0][len(inner):]
++    outer = [segment("__TEXT", BASE + 0x400000, 0x4000, 0, 0x4000)] + [c for c in commands if c[:4] == b"\x19\0\0\0" and b"__TEXT\0" not in c]
++    outer.insert(1, segment("__TEXT_EXEC", BASE + 0x200000, 0x3000, 0x4000, 0x3000))
++    outer += [struct.pack("<2I2Q2I", 0x80000035, 32 + len(entry), BASE + 0x200000, 0x4000, 32, 0) + entry, thread(BASE + 0x100000)]
++    return macho(12, outer).ljust(0x4000, b"\0") + b"".join(parts)
++
++
++def lzss(data):
++    """Runs of the last byte only, which is all the reader's window needs to be tried."""
++    out, i, items = bytearray(), 0, []
++    window, at = bytearray(b" " * 4096), 4078
++    while i < len(data):
++        n, back = 0, (at - 1) & 4095
++        while n < 18 and i + n < len(data) and data[i + n] == window[back]:
++            n += 1
++        n = n if n >= 3 else 0
++        items.append((bytes([back & 255, back >> 4 & 0xF0 | n - 3]), 0) if n else (data[i:i + 1], 1))
++        for b in data[i:i + max(n, 1)]:
++            window[at] = b
++            at = (at + 1) & 4095
++        i += max(n, 1)
++    for k in range(0, len(items), 8):
++        out.append(sum(literal << j for j, (_, literal) in enumerate(items[k:k + 8])))
++        out += b"".join(b for b, _ in items[k:k + 8])
++    return bytes(out)
++
++
++def packed(data):
++    body = lzss(data)
++    one = (b"complzss" + struct.pack(">3I", zlib.adler32(data), len(data), len(body))).ljust(0x180, b"\0") + body
++    return struct.pack(">7I", 0xCAFEBABE, 1, 0x01000007, 3, 0x1000, len(one), 12).ljust(0x1000, b"\0") + one
++
++
++def write(name, data):
++    path = os.path.join(out, name)
++    with open(path, "wb") as f:
++        f.write(data)
++    return path
++
++
++inc = ["-include", hv + "/linux/include/compat.h", "-I" + hv + "/linux/include"] if sys.platform != "darwin" else []
++program = os.path.join(out, "kcload")
++subprocess.run([sys.argv[1] if len(sys.argv) > 1 else "cc", "-std=gnu11", "-w", "-g", "-D_GNU_SOURCE", "-fsanitize=address,undefined", "-fno-sanitize=alignment", "-fno-sanitize-recover",
++                *inc, "-isystem", hv + "/src/include", here + "/kcload.c", *glob.glob(hv + "/src/lib/firmware/kc*.c"), "-lpthread", "-o", program], check=True)
++
++
++def load(path, fresh, most):
++    env = dict(os.environ, ASAN_OPTIONS="detect_leaks=0", UVM_VMM_FRESH_MEMORY=fresh)
++    memory, registers = os.path.join(out, "memory"), os.path.join(out, "registers")
++    with open(registers, "w") as f:
++        r = subprocess.run([program, path, "media=11111111-2222-3333-4444-555555555555", "serial=0", memory], stdout=f, stderr=subprocess.PIPE, env=env, universal_newlines=True)
++    if r.returncode != 0:
++        return r.returncode, r.stderr
++    c = subprocess.run([sys.executable, here + "/kcload_check.py", path, memory, registers, str(most)], stdout=subprocess.PIPE, universal_newlines=True)
++    return c.returncode, r.stderr + c.stdout
++
++
++constants = {"b981012000": "b901012000", "b941011000": "b901011000", "b941010100": "b901010100"}
++for fileset in (True, False):
++    for how, taken in [(h, 1) for h in constants] + [("memset", 5), ("twice", 0), ("b981013000", 0)]:
++        path = write("kernel", kernel(how, fileset))
++        for fresh in "01":
++            code, text = load(path, fresh, taken if fresh == "1" else 0)
++            assert code == 0, text
++            assert ("taken out" in text) == (fresh == "1" and taken > 0), text
++            if fresh == "1":
++                with open(os.path.join(out, "memory"), "rb") as f:
++                    f.seek(0x201000)
++                    now = f.read(len(pmap_init(how)))
++                want = pmap_init(how)
++                if how in constants:
++                    want = want.replace(bytes.fromhex(how), bytes.fromhex(constants[how]))
++                elif how == "memset":
++                    want = want[:9] + bytes.fromhex("0f1f440000") + want[14:]
++                assert now == want, (how, now.hex())
++        print("%-28s %-10s good" % ("collection" if fileset else "one program with drivers", how))
++
++plain = kernel("memset", False)
++archive = write("packed", packed(plain))
++code, text = load(archive, "0", 0)
++assert code == 1 and "unpack-kernel.py" in text, text
++assert load(write("junk", b"\0" * 4096), "0", 0)[0] == 1
++subprocess.run([sys.executable, UNPACK, archive, archive + ".out"], check=True)
++with open(archive + ".out", "rb") as f:
++    assert f.read() == plain
++broken = bytearray(packed(plain))
++broken[-1] ^= 1
++assert subprocess.run([sys.executable, UNPACK, write("broken", broken), archive + ".no"], stderr=subprocess.DEVNULL).returncode == 1
++print("%-28s %-10s good" % ("packed", "lzss"))
++print("all good")
+diff --git a/vmm/tools/unpack-kernel.py b/vmm/tools/unpack-kernel.py
+new file mode 100755
+index 00000000..c09e6faa
+--- /dev/null
++++ b/vmm/tools/unpack-kernel.py
+@@ -0,0 +1,87 @@
++#!/usr/bin/env python3
++"""The kernel of macOS 10.7 to 10.15 as the direct boot takes it: one x86_64 program, unpacked.
++
++unpack-kernel.py IN OUT
++
++IN is Startup/kernelcache (up to 10.10) or PrelinkedKernels/prelinkedkernel (10.11 on): perhaps for two
++processors, and packed with LZSS or LZVN behind a header of 0x180 bytes. OUT is as large as the memory it
++fills, 30 to 95 MB, and made once for each base disk.
++"""
++import struct, subprocess, sys, tempfile, zlib
++
++HEADER = 0x180
++X86_64 = 0x01000007
++COMPRESSION_LZFSE = 0x801
++
++
++def lzss(data, size):
++    window, at = bytearray(b" " * 4096), 4096 - 18
++    out, i, flags = bytearray(), 0, 0
++    while len(out) < size and i < len(data):
++        flags >>= 1
++        if not flags & 0x100:
++            flags = data[i] | 0xFF00
++            i += 1
++        if flags & 1:
++            piece = data[i:i + 1]
++            i += 1
++        else:
++            start, length = data[i] | (data[i + 1] & 0xF0) << 4, (data[i + 1] & 15) + 3
++            i += 2
++            piece = bytearray()
++            for k in range(length):
++                byte = window[(start + k) & 4095]
++                window[(at + k) & 4095] = byte
++                piece.append(byte)
++        for k, byte in enumerate(piece):
++            window[(at + k) & 4095] = byte
++        at = (at + len(piece)) & 4095
++        out += piece
++    return bytes(out)
++
++
++def lzvn(data, size):
++    """As one block of an LZFSE stream, which Apple's own library reads; lzfse is the same code elsewhere."""
++    stream = b"bvxn" + struct.pack("<2I", size, len(data)) + data + b"bvx$"
++    if sys.platform == "darwin":
++        import ctypes
++        decode = ctypes.CDLL("/usr/lib/libcompression.dylib").compression_decode_buffer
++        decode.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_int]
++        decode.restype = ctypes.c_size_t
++        out = ctypes.create_string_buffer(size)
++        return out.raw[:decode(out, size, stream, len(stream), None, COMPRESSION_LZFSE)]
++    with tempfile.NamedTemporaryFile() as f:
++        f.write(stream)
++        f.flush()
++        return subprocess.run(["lzfse", "-decode", "-i", f.name], stdout=subprocess.PIPE, check=True).stdout
++
++
++def unpack(data):
++    if data[:4] == b"\xca\xfe\xba\xbe":
++        for k in range(struct.unpack_from(">I", data, 4)[0]):
++            cpu, _, offset, length, _ = struct.unpack_from(">5I", data, 8 + 20 * k)
++            if cpu == X86_64:
++                data = data[offset:offset + length]
++                break
++        else:
++            sys.exit("no kernel for x86_64 in it")
++    if data[:4] == b"comp":
++        kind = data[4:8]
++        adler, size, packed = struct.unpack_from(">3I", data, 8)
++        if kind not in (b"lzss", b"lzvn") or packed > len(data) - HEADER:
++            sys.exit("packed in an unknown way: %r" % kind)
++        data = {b"lzss": lzss, b"lzvn": lzvn}[kind](data[HEADER:HEADER + packed], size)
++        if len(data) != size or zlib.adler32(data) != adler:
++            sys.exit("unpacked to %d bytes of %d, or with a wrong checksum" % (len(data), size))
++    if len(data) < 32 or struct.unpack_from("<2I", data) != (0xFEEDFACF, X86_64) or struct.unpack_from("<I", data, 12)[0] not in (2, 12):
++        sys.exit("not an x86_64 kernel")
++    return data
++
++
++if __name__ == "__main__":
++    if len(sys.argv) != 3:
++        sys.exit(__doc__)
++    with open(sys.argv[1], "rb") as f:
++        kernel = unpack(f.read())
++    with open(sys.argv[2], "wb") as f:
++        f.write(kernel)

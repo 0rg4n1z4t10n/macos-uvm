@@ -1,0 +1,11 @@
+{
+  "why": "programs that ask configd for the network's state (scutil, reachability, URLSession) and mDNSResponder's own calls, in place of our name service",
+  "jobs": ["com.apple.configd", "com.apple.mDNSResponder.reloaded", "com.apple.mDNSResponderHelper.reloaded", "com.apple.notifyd"],
+  "own": ["com.github.uvm.network.plist", "network.sh"],
+  "try": [
+    ["for i in 1 2 3 4 5 6 7 8 9 10; do scutil --nwi | grep -q REACH && break; sleep 0.5; done; scutil --nwi", "address +: [0-9]"],
+    ["scutil --dns", "nameserver\\[0\\] : [0-9]"],
+    ["curl -sS -m 20 -o /dev/null -w '%{http_code}' https://github.com", "^200$"]
+  ],
+  "cost": {"there after": "3.1 to 3.5 s", "from": "live 220 and 221, GitHub's Intel Macs"}
+}

@@ -1,0 +1,16 @@
+# A small image on the macOS recovery base (Intel Macs). Each Mac gets Apple's
+# recovery from Apple itself; the image holds only its SHA-256 and the data disk,
+# mounted at /Volumes/uvmdata in the guest, which is the only disk kept. Its bin
+# folder comes first on the PATH of commands run in the VM.
+from: recovery
+cpus: 4
+memory: 4GiB
+disk: 1GiB
+layer:
+  path: [bin]
+provision:
+  - copy: { src: ./hello.sh, dst: bin/hello.sh }
+  - run: chmod 755 bin/hello.sh && bin/hello.sh > built.txt
+  # A step that writes data and a later one that deletes it: nothing of it may be left in the pushed layer.
+  - run: i=0; while [ $i -lt 20000 ]; do printf 'UVM-DEL%sMARKER %d\n' ETED- $i; i=$((i + 1)); done > scratch.txt && sync
+  - run: rm scratch.txt && sync

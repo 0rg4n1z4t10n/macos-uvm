@@ -157,6 +157,7 @@ struct vlapic {
 	uint32_t esr_pending;
 	int esr_firing;
 	struct callout callout; /* vlapic timer */
+	uint64_t tsc_deadline; /* IA32_TSC_DEADLINE, 0 when not armed */
 	struct bintime timer_fire_bt; /* callout expiry time */
 	struct bintime timer_freq_bt; /* timer frequency */
 	struct bintime timer_period_bt; /* timer period */

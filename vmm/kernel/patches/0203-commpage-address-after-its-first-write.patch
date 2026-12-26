@@ -1,0 +1,24 @@
+diff --git a/osfmk/i386/commpage/commpage.c b/osfmk/i386/commpage/commpage.c
+index 2e80670..a4190cd 100644
+--- a/osfmk/i386/commpage/commpage.c
++++ b/osfmk/i386/commpage/commpage.c
+@@ -514,7 +514,6 @@ commpage_populate_one(
+ 
+ 	next = 0;
+ 	commPagePtr = (char *)commpage_allocate( submap, (vm_size_t) area_used, uperm );
+-	*kernAddressPtr = commPagePtr;                          // save address either in commPagePtr32 or 64
+ 	commPageBaseOffset = base_offset;
+ 
+ 	*time_data = commpage_addr_of( _COMM_PAGE_TIME_DATA_START );
+@@ -526,6 +525,11 @@ commpage_populate_one(
+ 	 * the expanded 64-bit vector.
+ 	 */
+ 	commpage_stuff(_COMM_PAGE_SIGNATURE, signature, (int)MIN(_COMM_PAGE_SIGNATURELEN, strlen(signature)));
++	/*
++	 * The mapping is read-only until the first write has faulted. Timers and context
++	 * switches write to the page as soon as they see its address, and can't fault.
++	 */
++	*kernAddressPtr = commPagePtr;                          // save address either in commPagePtr32 or 64
+ 	commpage_stuff(_COMM_PAGE_CPU_CAPABILITIES64, &_cpu_capabilities, sizeof(_cpu_capabilities));
+ 	commpage_stuff(_COMM_PAGE_VERSION, &version, sizeof(short));
+ 	commpage_stuff(_COMM_PAGE_CPU_CAPABILITIES, &_cpu_capabilities, sizeof(uint32_t));

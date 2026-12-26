@@ -1,0 +1,4 @@
+#!/bin/bash
+case "$*" in *migcom.tproj*) a=(); for x in "$@"; do [ "$x" = -std=gnu11 ] || a+=("$x"); done
+ exec /usr/lib/llvm-18/bin/clang -fblocks -D__DARWIN_C_LEVEL=900000 -include @LX@/hostinc/pre.h -I@LX@/hostinc -std=gnu11 "${a[@]}";; esac
+exec @LX@/tools/clang.real "$@"
