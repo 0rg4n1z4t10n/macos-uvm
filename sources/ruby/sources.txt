@@ -1,0 +1,3 @@
+# Ruby 3.4.13
+x86_64 ruby-3.4.13.ventura.tar.gz 0feb3de1db6f7e021fb879ab040590c01994d861ddc0e242046cf66296069273 https://github.com/spinel-coop/rv-ruby/releases/download/20261119/ruby-3.4.13.ventura.tar.gz github
+arm64 ruby-3.4.13.arm64_sonoma.tar.gz 9c32c94cf913d1fd9057cfe61408ab698b24bc6b7f9e40bad89244f7a2f81a11 https://github.com/spinel-coop/rv-ruby/releases/download/20261119/ruby-3.4.13.arm64_sonoma.tar.gz github

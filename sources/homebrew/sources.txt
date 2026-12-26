@@ -1,0 +1,4 @@
+# Homebrew 7.0.22, portable Ruby 4.0.10
+universal brew-7.0.22.tar.gz 61e380c62ee55be46d253cec47ea0e1df2d8c5bda0eabde7feb24aaae6404689 https://github.com/Homebrew/brew/archive/refs/tags/7.0.22.tar.gz computed
+x86_64 portable-ruby-4.0.10.big_sur.bottle.tar.gz c4f59d993944de5b080720477b9608eab8cf0ecace745d2058de5c1924c3037e https://ghcr.io/v2/homebrew/core/portable-ruby/blobs/sha256:c4f59d993944de5b080720477b9608eab8cf0ecace745d2058de5c1924c3037e maker
+arm64 portable-ruby-4.0.10.arm64_big_sur.bottle.tar.gz 832729e175b3c0864c8417ebc2bdcf1509e3856a08bd866c8bb0de806da6964e https://ghcr.io/v2/homebrew/core/portable-ruby/blobs/sha256:832729e175b3c0864c8417ebc2bdcf1509e3856a08bd866c8bb0de806da6964e maker
