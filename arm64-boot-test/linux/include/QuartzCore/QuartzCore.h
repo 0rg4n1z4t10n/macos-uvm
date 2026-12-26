@@ -1,7 +1,10 @@
 #pragma once
 #import <Foundation/Foundation.h>
 
+enum { kCALayerWidthSizable = 2, kCALayerHeightSizable = 16 };
 @interface CALayer : NSObject
+@property unsigned autoresizingMask;
+@property (strong) CALayer *mask;
 @property CGRect frame;
 @property (strong) id contents;
 @property BOOL masksToBounds;

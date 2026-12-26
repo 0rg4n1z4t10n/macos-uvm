@@ -521,7 +521,11 @@ static void turn_full(NSNumber *id) {
     [w toggleFullScreen:nil];
 }
 
+/* Menus and tooltips lie above all windows. A dialog or a panel doesn't: it's in front of its program's windows by its place in the guest's list. */
+static bool on_top(int layer) { return layer > 100; }
+
 static NSWindow *new_window(CGRect r, int layer) {
+    layer = on_top(layer);
     GuestWindow *w = [[GuestWindow alloc] initWithContentRect:here(r) styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
     GuestView *v = [[GuestView alloc] initWithFrame:NSMakeRect(0, 0, r.size.width, r.size.height)];
     v.opened = CFAbsoluteTimeGetCurrent();
@@ -616,13 +620,13 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
         CGRect r = CGRectMake(x, y, w, h);
         NSWindow *win = windows[@(id)];
         [left removeObject:@(id)];
-        if (!layer) [normal insertObject:@(id) atIndex:0];
+        if (!on_top(layer)) [normal insertObject:@(id) atIndex:0];
         if (!win) {
             win = windows[@(id)] = new_window(r, layer);
             GuestView *new = (GuestView *)win.contentView;
             new.number = id;
             note([NSString stringWithFormat:@"window %d is new, layer %d, %.0f x %.0f", id, layer, w, h]);
-            if (layer) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{ present(new); });
+            if (on_top(layer)) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{ present(new); });
             else dispatch_async(dispatch_get_main_queue(), ^{ present(new); });
             printf("window %d of the guest, layer %d, %.0f x %.0f at %.0f %.0f\n", id, layer, w, h, x, y);
         }
@@ -691,14 +695,22 @@ static void wear_icon(void) {
         });
 }
 
-/* A menu's corners, which can't be seen on the screen, since something lies under them. */
-static void take_corners(NSString *line) {
-    int id;
-    double size;
-    if (sscanf(line.UTF8String, "round %d %lf", &id, &size) != 2) return;
-    NSWindow *w = windows[@(id)];
-    if (!w || w.contentView.layer.cornerRadius == size) return;
-    w.contentView.layer.cornerRadius = size;
+/* The shape of a menu, a popover or a dialog, which can't be seen on the screen, since something lies under it. */
+static void take_mask(NSString *line) {
+    NSArray<NSString *> *part = [line componentsSeparatedByString:@" "];
+    NSWindow *w = part.count == 3 ? windows[@(part[1].intValue)] : nil;
+    NSData *png = w ? [[NSData alloc] initWithBase64EncodedString:part[2] options:0] : nil;
+    NSBitmapImageRep *shape = png ? [NSBitmapImageRep imageRepWithData:png] : nil;
+    if (!shape.CGImage) return;
+    CALayer *mask = [CALayer layer];
+    mask.contents = (__bridge id)shape.CGImage;
+    mask.frame = w.contentView.bounds;
+    mask.autoresizingMask = kCALayerWidthSizable | kCALayerHeightSizable;
+    [CATransaction begin];
+    CATransaction.disableActions = YES;
+    w.contentView.layer.cornerRadius = 0;
+    w.contentView.layer.mask = mask;
+    [CATransaction commit];
     [w invalidateShadow];
 }
 
@@ -763,13 +775,13 @@ static void *talk(void *arg) {
                 double w, h;
                 for (int count = 0, used = 0;;) {
                     NSRange end;
-                    if ([text hasPrefix:@"icon "] || [text hasPrefix:@"menus "] || [text hasPrefix:@"pointer "] || [text hasPrefix:@"round "] || [text hasPrefix:@"bar "] || [text hasPrefix:@"full "] || [text hasPrefix:@"away "] || [text hasPrefix:@"back "]) {
+                    if ([text hasPrefix:@"icon "] || [text hasPrefix:@"menus "] || [text hasPrefix:@"pointer "] || [text hasPrefix:@"mask "] || [text hasPrefix:@"bar "] || [text hasPrefix:@"full "] || [text hasPrefix:@"away "] || [text hasPrefix:@"back "]) {
                         if (!(end = [text rangeOfString:@"\n"]).length) break;
                         NSString *line = [text substringToIndex:end.location];
                         if ([line hasPrefix:@"icon "]) dispatch_async(dispatch_get_main_queue(), ^{ take_icon(line); });
                         else if ([line hasPrefix:@"bar "]) dispatch_async(dispatch_get_main_queue(), ^{ guest_bar = [line substringFromIndex:4].doubleValue; note(line); });
                         else if ([line hasPrefix:@"full "]) dispatch_async(dispatch_get_main_queue(), ^{ turn_full(@([line substringFromIndex:5].intValue)); });
-                        else if ([line hasPrefix:@"round "]) dispatch_async(dispatch_get_main_queue(), ^{ take_corners(line); });
+                        else if ([line hasPrefix:@"mask "]) dispatch_async(dispatch_get_main_queue(), ^{ take_mask(line); });
                         else if ([line hasPrefix:@"pointer "]) dispatch_async(dispatch_get_main_queue(), ^{ take_pointer(line); });
                         else if (![line hasPrefix:@"menus "]) dispatch_async(dispatch_get_main_queue(), ^{ put_away(@([line substringFromIndex:5].intValue), [line hasPrefix:@"away"]); });
                         else dispatch_async(dispatch_get_main_queue(), ^{ take_menus([line substringFromIndex:6]); });

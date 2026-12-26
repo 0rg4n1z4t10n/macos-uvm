@@ -5,7 +5,7 @@
  * takes that look, and the guest's isn't drawn.
  * "bar HEIGHT" once: how much of the screen's top programs keep free for a menu bar.
  * "full WINDOW" when somebody presses the green button. Recovery has no Spaces to put such a window into, so the program doesn't hear of it and the Mac shows the window in one of its own.
- * "round WINDOW RADIUS" after the list: the size of the round corners of a menu.
+ * "mask WINDOW DATA" after the list: the shape of a menu, a popover or a dialog, as the alpha of a PNG in base64.
  * And "away WINDOW" just before a window goes into the Dock, "back WINDOW" if it didn't after all.
  * It stands in for the Dock (dock.h), which recovery doesn't have.
  * Its input is what the host's windows get, one line each:
@@ -21,6 +21,7 @@
  *   reopen     quit     (what the Dock sends to a program: open a window if there is none, and end)
  *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY PHASE MOMENTUM (as in NSEvent)     key CODE DOWN FLAGS (DOWN is 2 for a repeat)     (types, codes and flags as in CGEventTypes.h)
  * uvm-window --parents           each window and the one it hangs on
+ * uvm-window --shapes            what is drawn of each window, and how strongly
  * uvm-window --ready             status 0 if the window server takes connections, else 75. It runs for a while before it does, and a program that starts then has no windows
  * uvm-window --dock              waits up to 2 s for the Dock's stand-in, since a program looks for the Dock only when it starts
  * uvm-window --wait SECONDS      ends with status 0 once a program shows a window, else with 1
@@ -62,31 +63,56 @@ static NSDictionary *parents(NSArray *numbers) {
     return all;
 }
 
-/* A menu's window is larger than the menu, for its shadow, and clear there. On the guest's black screen that would be a black frame. So the Mac's window gets the part that is
- * drawn, and the size of its round corners. Looked at a few times, since a menu grows while it opens. An empty rectangle until something is drawn. */
-@interface Shape : NSObject { @public CGRect window, drawn; double corners, since; int looks; } @end
+/* The window of a menu, a popover or a dialog is larger than what one sees, for its shadow and its arrow, and clear there. The guest's screen shows black or another window in those
+ * places. So the Mac's window gets only the part that is drawn, and its shape. Looked at a few times, since a menu grows while it opens. An empty rectangle until something is drawn. */
+@interface Shape : NSObject { @public CGRect window, drawn; double since; int looks, most; NSData *mask; } @end
 @implementation Shape @end
 static NSMutableDictionary<NSNumber *, Shape *> *shapes;
+static NSMutableString *masks; /* lines not told yet */
 
-static void look_at(Shape *s, uint32_t window) {
+static void look_at(Shape *s, NSNumber *window) {
     static CGImageRef (*take)(CGRect, uint32_t, uint32_t, uint32_t);
     if (!take) take = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage"); /* not in the headers since macOS 15 */
-    CGImageRef i = take ? take(CGRectNull, kCGWindowListOptionIncludingWindow, window, kCGWindowImageBoundsIgnoreFraming | kCGWindowImageNominalResolution) : NULL;
+    CGImageRef i = take ? take(CGRectNull, kCGWindowListOptionIncludingWindow, (uint32_t)window.intValue, kCGWindowImageBoundsIgnoreFraming) : NULL;
     if (!i) return;
-    int w = (int)CGImageGetWidth(i), h = (int)CGImageGetHeight(i), left = w, right = -1, top = h, bottom = -1, corner = 0;
+    int w = (int)CGImageGetWidth(i), h = (int)CGImageGetHeight(i), left = w, right = -1, top = h, bottom = -1, most = 0;
     uint8_t *p = calloc((size_t)w * (size_t)h, 1);
     CGContextRef c = p ? CGBitmapContextCreate(p, (size_t)w, (size_t)h, 8, (size_t)w, NULL, (CGBitmapInfo)kCGImageAlphaOnly) : NULL;
     if (c) CGContextDrawImage(c, CGRectMake(0, 0, w, h), i), CGContextRelease(c);
     CGImageRelease(i);
-    for (int y = 0; p && y < h; y++)
-        for (int x = 0; x < w; x++)
-            if (p[y * w + x] > 127) left = x < left ? x : left, right = x > right ? x : right, top = y < top ? y : top, bottom = y;
+    for (int k = 0; p && k < w * h; k++) most = p[k] > most ? p[k] : most;
+    s->most = most;
+    /* What has less than about half of the strongest cover is shadow. */
+    for (int y = 0; most > 40 && y < h; y++)
+        for (int x = 0; x < w; x++) {
+            double a = ((double)p[y * w + x] / most - 0.55) / 0.4;
+            p[y * w + x] = (uint8_t)(255 * (a < 0 ? 0 : a > 1 ? 1 : a));
+            if (a > 0) left = x < left ? x : left, right = x > right ? x : right, top = y < top ? y : top, bottom = y;
+        }
     if (right >= left) {
-        int most = (right - left < bottom - top ? right - left : bottom - top) / 2;
-        while (corner < most && p[(top + corner) * w + left + corner] < 128) corner++;
-        double k = s->window.size.width / w;
-        s->drawn = CGRectMake(s->window.origin.x + left * k, s->window.origin.y + top * k, (right - left + 1) * k, (bottom - top + 1) * k);
-        s->corners = round(corner * k / (1 - M_SQRT1_2));
+        /* Whole points, as the Mac places windows. */
+        int k = (int)lround(w / s->window.size.width);
+        k = k < 1 ? 1 : k;
+        left -= left % k, top -= top % k, right += k - 1 - right % k, bottom += k - 1 - bottom % k;
+        right = right < w ? right : w - 1, bottom = bottom < h ? bottom : h - 1;
+        s->drawn = CGRectMake(s->window.origin.x + left / k, s->window.origin.y + top / k, (right - left + 1) / k, (bottom - top + 1) / k);
+        CGContextRef to = CGBitmapContextCreate(NULL, (size_t)(right - left + 1), (size_t)(bottom - top + 1), 8, 0, NULL, (CGBitmapInfo)kCGImageAlphaOnly);
+        uint8_t *q = to ? CGBitmapContextGetData(to) : NULL;
+        size_t row = to ? CGBitmapContextGetBytesPerRow(to) : 0;
+        for (int y = top; q && y <= bottom; y++) memcpy(q + (size_t)(y - top) * row, p + y * w + left, (size_t)(right - left + 1));
+        CGColorSpaceRef rgb = CGColorSpaceCreateDeviceRGB();
+        CGContextRef out = CGBitmapContextCreate(NULL, (size_t)(right - left + 1), (size_t)(bottom - top + 1), 8, 0, rgb, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+        CGImageRef cut = to ? CGBitmapContextCreateImage(to) : NULL, whole = NULL;
+        if (out && cut) CGContextDrawImage(out, CGRectMake(0, 0, right - left + 1, bottom - top + 1), cut), whole = CGBitmapContextCreateImage(out);
+        NSData *png = whole ? [[[NSBitmapImageRep alloc] initWithCGImage:whole] representationUsingType:NSBitmapImageFileTypePNG properties:@{}] : nil;
+        CGColorSpaceRelease(rgb);
+        CGImageRelease(cut), CGImageRelease(whole);
+        CGContextRelease(to), CGContextRelease(out);
+        if (png && ![png isEqual:s->mask]) {
+            s->mask = png;
+            if (!masks) masks = [NSMutableString string];
+            [masks appendFormat:@"mask %@ %@\n", window, [png base64EncodedStringWithOptions:0]];
+        }
     }
     free(p);
 }
@@ -104,7 +130,7 @@ static Shape *shape_of(NSNumber *window, CGRect r) {
     }
     s->window = r;
     while (s->looks < 5 && now - s->since >= when[s->looks]) {
-        look_at(s, (uint32_t)window.intValue);
+        look_at(s, window);
         while (s->looks < 5 && now - s->since >= when[s->looks]) s->looks++;
     }
     return s;
@@ -114,7 +140,7 @@ static Shape *shape_of(NSNumber *window, CGRect r) {
 static NSString *listing(void) {
     NSArray *all = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
     if (!all) fputs("the window server gives no list\n", stderr), exit(75);
-    NSMutableString *s = [NSMutableString string], *round = [NSMutableString string];
+    NSMutableString *s = [NSMutableString string];
     NSMutableSet *seen = [NSMutableSet set];
     CGSize screen = CGDisplayBounds(CGMainDisplayID()).size;
     int n = 0;
@@ -137,12 +163,11 @@ static NSString *listing(void) {
             CGRect both = CGRectIntersection(on, r);
             if (both.size.width * both.size.height >= r.size.width * r.size.height * 0.8) continue;
         }
-        if (layer) {
+        if (layer || parent) {
             Shape *shape = shape_of(w[(id)kCGWindowNumber], r);
             [seen addObject:w[(id)kCGWindowNumber]];
             if (shape->drawn.size.width) r = shape->drawn;
             else if (shape->looks < 5) continue;
-            if (!getenv("UVM_OLD_HOST")) [round appendFormat:@"round %@ %.0f\n", w[(id)kCGWindowNumber], shape->corners];
         }
         NSString *title = [w[(id)kCGWindowName] ?: w[(id)kCGWindowOwnerName] ?: @"" stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLPathAllowedCharacterSet] ?: @"";
         [s appendFormat:@"%@ %@ %@ %.0f %.0f %.0f %.0f %@\n", w[(id)kCGWindowNumber], w[(id)kCGWindowOwnerPID], w[(id)kCGWindowLayer], r.origin.x, r.origin.y,
@@ -150,7 +175,7 @@ static NSString *listing(void) {
         n++;
     }
     for (NSNumber *old in shapes.allKeys) if (![seen containsObject:old]) [shapes removeObjectForKey:old];
-    return [NSString stringWithFormat:@"windows %d %.0f %.0f\n%@%@", n, screen.width, screen.height, s, round];
+    return [NSString stringWithFormat:@"windows %d %.0f %.0f\n%@", n, screen.width, screen.height, s];
 }
 
 /* Where fingers on a trackpad are in a gesture. NSEvent and CGEvent number that differently: begun, still, moved, ended, called off, resting. */
@@ -786,6 +811,16 @@ int main(int argc, char **argv) {
                        [hangs[hangs[w[(id)kCGWindowNumber]] ?: @0] intValue], [w[(id)kCGWindowLayer] intValue], [w[(id)kCGWindowBounds] description].UTF8String);
             return 0;
         }
+        if (argc == 2 && !strcmp(argv[1], "--shapes")) {
+            for (NSDictionary *w in CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID))) {
+                Shape *s = [Shape new];
+                CGRectMakeWithDictionaryRepresentation((CFDictionaryRef)w[(id)kCGWindowBounds], &s->window);
+                look_at(s, w[(id)kCGWindowNumber]);
+                printf("%d layer %d at %.0f %.0f %.0f %.0f, drawn %.0f %.0f %.0f %.0f, at most %d of 255\n", [w[(id)kCGWindowNumber] intValue], [w[(id)kCGWindowLayer] intValue], s->window.origin.x,
+                       s->window.origin.y, s->window.size.width, s->window.size.height, s->drawn.origin.x, s->drawn.origin.y, s->drawn.size.width, s->drawn.size.height, s->most);
+            }
+            return 0;
+        }
         if (argc == 3 && !strcmp(argv[1], "--wait")) return wait_for_window(atoi(argv[2]));
         if (argc == 3 && !strcmp(argv[1], "--picture")) return picture(argv[2]);
     }
@@ -818,13 +853,20 @@ int main(int argc, char **argv) {
                 program = 0;
                 tell(@"icon - -\n");
             }
-            if ([now isEqual:last]) continue;
+            NSString *cut = masks;
+            masks = nil;
+            if (getenv("UVM_OLD_HOST")) cut = nil;
+            if ([now isEqual:last]) {
+                if (cut) tell(cut);
+                continue;
+            }
             last = now;
             pthread_mutex_lock(&newest_lock);
             newest = now;
             pthread_mutex_unlock(&newest_lock);
             front = front_of(now);
             NSString *other = front && front != program ? icon(now) : nil;
+            now = cut ? [now stringByAppendingString:cut] : now;
             tell(other ? [now stringByAppendingString:other] : now);
             if (other) tell_menus(60);
         }

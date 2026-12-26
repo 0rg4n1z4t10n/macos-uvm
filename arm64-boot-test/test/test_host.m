@@ -247,12 +247,15 @@ static void play(void) {
     on_main(^{ CHECK(!titled(@"back").miniaturized, "one that closes there leaves the Dock"); });
     tell(@"bar 10\n");
     usleep(200000);
-    tell([NSString stringWithFormat:@"windows 2 %.0f %.0f\n5 50 101 150 60 120 90 menu\n1 50 0 100 10 400 300 back\nround 5 13\n", p.width, p.height]);
+    NSString *shape = @"iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEElEQVR4nGP4DwQMIABjAABXugf5rJioLAAAAABJRU5ErkJggg==";
+    tell([NSString stringWithFormat:@"windows 3 %.0f %.0f\n6 50 8 120 80 100 60 question\n5 50 101 150 60 120 90 menu\n1 50 0 100 10 400 300 back\nmask 5 %@\n", p.width, p.height, shape]);
     usleep(900000);
     on_main(^{
         NSScreen *s = NSScreen.screens.firstObject;
         CHECK(fabs(NSMaxY(titled(@"back").frame) - NSMaxY(s.visibleFrame)) < 1.5, "a window at the guest's menu bar is right below the Mac's: %.0f and %.0f", NSMaxY(titled(@"back").frame), NSMaxY(s.visibleFrame));
-        CHECK(titled(@"menu").contentView.layer.cornerRadius == 13 && titled(@"menu").hidesOnDeactivate, "a menu has the corners that the guest tells");
+        CHECK(titled(@"menu").contentView.layer.mask.contents && titled(@"menu").hidesOnDeactivate, "a menu has the shape that the guest tells");
+        CHECK(titled(@"question").level == NSNormalWindowLevel && titled(@"menu").level > NSNormalWindowLevel, "only a menu lies above other programs");
+        CHECK([NSApp.orderedWindows indexOfObject:titled(@"question")] < [NSApp.orderedWindows indexOfObject:titled(@"back")], "a dialog is in front of its window");
     });
     take();
     on_main(^{ [NSNotificationCenter.defaultCenter postNotificationName:NSApplicationDidResignActiveNotification object:NSApp]; });

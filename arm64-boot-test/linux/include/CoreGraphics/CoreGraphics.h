@@ -83,6 +83,8 @@ FRAMEWORK CFArrayRef CGDisplayCopyAllDisplayModes(uint32_t d, CFDictionaryRef op
 FRAMEWORK size_t CGDisplayModeGetWidth(CGDisplayModeRef m), CGDisplayModeGetHeight(CGDisplayModeRef m), CGDisplayModeGetPixelWidth(CGDisplayModeRef m);
 FRAMEWORK int32_t CGDisplaySetDisplayMode(uint32_t d, CGDisplayModeRef m, CFDictionaryRef options);
 FRAMEWORK bool CGCursorIsVisible(void);
+FRAMEWORK void *CGBitmapContextGetData(CGContextRef);
+FRAMEWORK size_t CGBitmapContextGetBytesPerRow(CGContextRef);
 FRAMEWORK bool CGRectContainsPoint(CGRect, CGPoint);
 FRAMEWORK int CGWarpMouseCursorPosition(CGPoint);
 FRAMEWORK CGRect CGRectOffset(CGRect, CGFloat, CGFloat);

@@ -344,6 +344,7 @@ FRAMEWORK NSApplication *NSApp;
 @end
 
 @interface NSBitmapImageRep : NSObject
++ (instancetype)imageRepWithData:(NSData *)d;
 @property (readonly) CGImageRef CGImage;
 @property (readonly) NSInteger pixelsWide, pixelsHigh;
 @property (readonly) unsigned char *bitmapData __attribute__((objc_returns_inner_pointer));
