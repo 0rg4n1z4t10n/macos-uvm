@@ -106,6 +106,21 @@ Oldest and newest restore image of each release, five starts each, one release f
 - **12 to 14.0 share all keys** between programs, because their calls for keys are refused and nothing in the kernel is changed.
 - **26 encrypts while it mounts its disk**; our AES device does that for 27, not tried with 26.
 
+## What two other projects change in 12.0.1's kernel
+
+[vma2pwn](https://github.com/nick-botticelli/vma2pwn) and [Virtual iBoot Fun](https://github.com/NyanSatan/Virtual-iBoot-Fun) start 12.0.1 (21A559) in Apple's own framework with changed boot loaders. `compat/arm64/others.py`
+finds which functions their kernel changes touch. **They share no place with us,** and nothing they change is known to be missing on our way:
+
+| Function | Who | What the change does | Do we need it? |
+|---|---|---|---|
+| AMFI: is this program in a trust cache, does it have to be | both | every program counts as trusted | no: our loader hands over a trust cache with our own programs |
+| AMFI: start of a program, three boot arguments, a table | vma2pwn | unknown programs may run, arguments work without permission | no, for the same reason. `lp-sip0` in our tree allows the arguments |
+| Kernel: reading `lp-sip0` and its neighbours under `/chosen/asmb` | vma2pwn, four places | system protection can be off | no: we write that part of the tree ourselves |
+| Kernel: programs for iOS | vma2pwn | they may start in the usual way | no |
+| Image4: the check of a signed file's properties | both | changed files pass | no: nothing changed is loaded through it |
+| **Image4: after the chip's identity, and twice where the seeds for nonces are read** | both | a check there no longer stops the start | **not known.** It reads chip values from the tree and the seeds from the settings store. We write both, and 27.3.1 is content with them. If 12.0 to 12.2 stops in AppleImage4, look here first |
+| One value in the kernel's constant data | vma2pwn | not found out | not known |
+
 ## Open: macOS 11
 
 None of its 33 builds, 13 images and 20 updates, has a kernel for a VM; 12.0.1 is the first. So it takes a real Mac's kernel, or our own. Pedro's idea is the kernel of the Developer Transition Kit (ADP3,2 with an A12Z),
@@ -139,21 +154,32 @@ The images of 11.0.1 to 11.2.3 also hold a second kernel for the same chip, `t48
   the A12Z's own. Either we imitate that one, or we add a small driver of ours to the kernel collection. Not studied.
 
 **What a VM on an M5 can't give:** APRR and the protected level behind it. Without it page permissions stay as the page tables say: the protection between the kernel and its page table code is gone, but the code should run.
-That is what others saw: Zhuowei Zhang [started](https://worthdoingbadly.com/xnuqemu3/) a kernel collection of a macOS 11.0.1 beta for the A12Z in QEMU up to launchd, with no change to the kernel's file, signature checks turned off from a debugger, only
-interrupts, timer and serial port, an iPad's device tree with everything else off, and an iOS RAM disk. It ran with one processor, and QEMU ignored pointer authentication. 16 KB pages are the same everywhere.
+That is what others saw: Zhuowei Zhang [started](https://worthdoingbadly.com/xnuqemu3/) a kernel collection of a macOS 11.0.1 beta for the A12Z in QEMU up to launchd, with no change to the kernel's file, signature checks turned off from a debugger,
+an iPad's device tree with all hardware off but the serial port, and an iOS RAM disk. It ran with one processor, and QEMU ignored pointer authentication. 16 KB pages are the same everywhere.
 Two instructions that compress memory pages (`wkdmc`, `wkdmd`) aren't in the VM's kernel; whether a guest may use them isn't known, and it matters only when memory runs short.
 
 **Judgement**
 
-1. **Transition Kit first.** It is made for a chip without a hypervisor, so it starts at a guest's level, and someone has shown that it needs three devices. Its limit: 11.0.1 to 11.2.3. Whether its last kernel also runs the recovery of 11.3 to 11.7.11 is a guess worth one try.
+1. **Transition Kit first.** It is made for a chip without a hypervisor, so it starts at a guest's level, and someone has shown that a kernel for this chip starts with little more than a serial port. Its limit: 11.0.1 to 11.2.3. Whether its last kernel also runs the recovery of 11.3 to 11.7.11 is a guess worth one try.
 2. **M1 later,** for 11.3 to 11.7.11, if that try fails. The interrupt, serial and lock devices carry over. Its kernel uses Apple's protected level and is started at EL2, and neither was tried in a guest by us.
 3. **Our own kernel last.** Apple's source for 11.0.1 names the A12Z as a target, but leaves out headers and the drivers. It would help to look inside, not to ship.
 
 **First small step,** all on Linux: the loader takes this kernel and a tree with one processor, interrupts, serial port and lock registers, and the monitor gets the two devices, with tests.
 Then one start on a Mac with the image's own RAM disk. It has passed when the kernel's first line comes out of the serial port. On Intel Macs 11 starts already.
 
+## Open: drivers of others, for the later start of full macOS
+
+Read in [Steven Michaud's notes](https://gist.github.com/steven-michaud/fda019a4ae2df3a9295409053a53a65c) on kernel extensions in a VM. Nothing to build now.
+
+- **Drivers from others live in a second kernel collection.** The kernel finds it by an entry, `AuxKC`, under `chosen/memory-map` in the device tree. Apple's loader for VMs leaves that entry out before 27.
+  Our loader writes the tree, so the compatible start can put the entry in without changing anything of Apple's.
+- **Making that collection inside the VM is refused** by `AppleVPBootPolicy`, a driver in the VM's kernel: a check of the user's credentials fails there. The notes switch off two calls of that check in the kernel.
+  For us a change there needs its own entry, or the collection is made outside the VM.
+- **It may also help macOS 11:** the same entry could bring a small network and disk driver of ours to a kernel that has none. A guess, not tried.
+
 ## Sources
 
 Apple: restore images and updates on updates.cdn-apple.com; [XNU's source](https://github.com/apple-oss-distributions/xnu), read. Addresses of images: [ipsw.me](https://ipsw.me) and Apple's list in the Wayback Machine. Read, not copied: Ambrosia (GPL-2.0-or-later or LGPL-3.0-or-later).
 For macOS 11: [Zhuowei Zhang's start of an A12Z kernel in QEMU](https://worthdoingbadly.com/xnuqemu3/); XNU 7195.50.7.100.1 (`start.s`, `amcc_rorgn.c`, `pe_serial.c`, `board_config.h`); the pages of
 [qemu-t8030](https://github.com/TrungNguyen1909/qemu-t8030/wiki/Bringing-up-the-emulator) and [Inferno](https://github.com/ifquant/Inferno) (GPL-3.0 and AGPL-3.0), which emulate Apple chips for iOS with their NVMe storage; no code of theirs was opened.
+vma2pwn (LGPL-3.0) and Virtual iBoot Fun (no licence stated): only which functions they change was taken over; Steven Michaud's notes on kernel extensions in VMs.
