@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""mtree-probe.py VERSION: the form of the update's signed list of files: its fields, and a few entries."""
-import collections, importlib.util, os, struct, sys, time, zipfile
+"""mtree-probe.py VERSION: the text of Apple's signed list of files: a few of its lines, and which words it uses."""
+import collections, importlib.util, os, re, sys, zipfile
 
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
@@ -9,20 +9,26 @@ whole = importlib.util.module_from_spec(spec); spec.loader.exec_module(whole)
 from signed_list import signed_list
 
 remote = whole.cache.Remote(whole.address(sys.argv[1]))
-z = zipfile.ZipFile(remote)
-start = time.time()
-name, b = signed_list(whole.cache, z, remote)
-print("%s: %s, signed by Apple, %d bytes unpacked, %.0f s; starts %r" % (sys.argv[1], name, len(b), time.time() - start, b[:300]))
-if b[:4] in (b"YAA1", b"AA01"):
-    at, keys, shown, n = 0, collections.Counter(), 0, 0
-    while at < len(b):
-        size = struct.unpack_from("<H", b, at + 4)[0]
-        h, blobs = whole.header(b[at + 6:at + size])
-        at += size + sum(s for _, s in blobs)
-        n += 1
-        keys["%s %s" % (chr(h.get("TYP", 63)), " ".join(list(h) + [k for k, _ in blobs]))] += 1
-        if n in (1, 2, 3) or h.get("PAT") in ("usr/bin/zsh", "System/Library/dyld", "System/Library/KernelCollections/BootKernelExtensions.kc", "bin", "etc", "usr/bin/vi"):
-            print({k: v.hex() if isinstance(v, bytes) else v for k, v in h.items()}, blobs)
-    print("%d entries" % n)
-    for k, c in keys.most_common(12):
-        print("%8d %s" % (c, k))
+name, b = signed_list(whole.cache, zipfile.ZipFile(remote), remote)
+at = 0
+while at < len(b):
+    size = int.from_bytes(b[at + 4:at + 6], "little")
+    h, blobs = whole.header(b[at + 6:at + size])
+    at += size
+    n = sum(s for _, s in blobs)
+    if h.get("PAT") == "mtree.txt":
+        text = b[at:at + n]
+        break
+    at += n
+lines = text.split(b"\n")
+print("%s: %s, %d lines" % (sys.argv[1], name, len(lines)))
+for l in lines[:14] + [b"..."] + lines[-4:]:
+    print(repr(l[:420]))
+shown = 0
+for i, l in enumerate(lines):
+    if re.search(rb"(^|[ /])(zsh|sudo|libSystem\.B\.dylib|BootKernelExtensions\.kc|vi|dyld_shared_cache_x86_64h|A\\s|\S*\\\d+\S*)( |$)", l) and shown < 14:
+        shown += 1
+        print(i, repr(l[:420]))
+words = collections.Counter(w.split(b"=")[0] for l in lines for w in l.split()[1:] if b"=" in w)
+print(words.most_common(30))
+print("types", collections.Counter(re.findall(rb"type=(\w+)", text)).most_common())
