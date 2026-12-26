@@ -1,7 +1,8 @@
 #!/bin/bash
-# chromium.sh BINARY OFFSET...: on Linux, the machine code of Playwright's Chromium from each OFFSET on, with the texts that it names.
+# chromium.sh BINARY OFFSET...: on Linux, the Intel machine code of Chromium or Chrome from each OFFSET on, with the texts that it names.
 command -v llvm-objdump > /dev/null || { sudo apt-get install -qq llvm > /dev/null; PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | tail -1); }
 b=$1; shift
+if llvm-lipo -info "$b" 2> /dev/null | grep -q "x86_64 arm64\|arm64 x86_64"; then llvm-lipo "$b" -thin x86_64 -output "${RUNNER_TEMP:-/tmp}/thin"; b=${RUNNER_TEMP:-/tmp}/thin; fi
 base=$(llvm-objdump --macho --private-headers "$b" | awk '/segname __TEXT/ {t = 1} t && /vmaddr/ {print $2; exit}')
 for o in "$@"; do
   a=$((base + o)); echo "== $o"

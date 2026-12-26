@@ -78,7 +78,7 @@ What browsers need besides, found in sessions 4 and 5:
 | Playwright's Firefox | | ends: no register of running apps | **passes**, 23 s |
 | Playwright's WebKit | | ends, the same | starts, then waits for an app's first event. Recovery has the program that brings it, `appleeventsd`, and no job for it. Written: the job in `apps`; not tried yet |
 | Google Chrome | 772 MB | says its version | **2 of 4:** runs a page's script and prints the page; it ends itself while it closes its window, and now and then before the picture is written |
-| Firefox | 542 MB | says its version | another program ends it with a reason after about a second. Neither the kernel's guard on message ports nor its signature check is why. Playwright's build of Firefox isn't ended |
+| Firefox | 542 MB | says its version | the kernel ends it after about a second, for a use of message ports that it forbids to hardened programs. Likely its crash reporter, which Playwright's build leaves out. Not tried yet: without it |
 
 The services start in 2 to 3 s, once per VM, and their layer is 40 KB: it holds job files only, the programs are recovery's own.
 
@@ -153,7 +153,7 @@ One Intel Mac at a time, one VM at a time, in sessions of up to 45 minutes (`lay
 4. Session 4, done: Java draws text. The causes of the browsers' ends, by a small library that says where a program ended itself (`mac/probe/trace.c`).
 5. Session 5, done: CocoaPods, MacPorts, VS Code's command line, Chromium and Chrome.
 6. Session 6, done: fastlane, Zed's command, the browsers' whole tests with `apps`.
-7. Next, scripts 073 on: WebKit with `appleeventsd`, WebKit and Chrome beside a window server; then who ends Firefox.
+7. Next, scripts 073 on: WebKit with `appleeventsd`, WebKit and Chrome beside a window server; then Firefox without its crash reporter.
 8. `uvm build` with the published PKG makes the same Node layer, and what a program that uses the processor's `vmcall` instruction does to the VM.
 
 ## What would make recipes simpler in `uvm`

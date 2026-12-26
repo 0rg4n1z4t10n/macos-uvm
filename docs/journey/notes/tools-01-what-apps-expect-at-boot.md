@@ -16,4 +16,6 @@
   without any signature, so the stand-ins get one of the kind that Apple's linker makes.
 - **Proven** on a Mac in session 5 (51900139653): the version reads 15.8.3, commands have session 100000, and Node sets its title without our workaround.
 - **WebKit:** `sample` shows it idle in its event loop: an app waits for its first event, which `appleeventsd` brings. Recovery has the program and no job for it. Our job for it is written, not tried.
-- **Open:** Mozilla's own Firefox is ended after a second by another program, with a reason (`terminate_with_reason`); Playwright's build isn't. Chrome ends itself while it closes its window.
+- **Firefox:** the kernel's log says "[firefox: killed] sending signal 9 and force exiting process". XNU's source has that line in one place, the end for a forbidden use of message ports. The likely one is a
+  crash reporter's exception port in a hardened program (`kGUARD_EXC_EXCEPTION_BEHAVIOR_ENFORCE`); Playwright's build has no crash reporter. We first took it for another program's doing. The test is written, not run.
+- **Open:** Chrome ends itself while it closes its window.

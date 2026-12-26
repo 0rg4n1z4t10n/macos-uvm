@@ -121,7 +121,7 @@ make_layer() {
 # test_layer TOOL [NOTE]: its test script in the running VM, with the settings of all layers but WITHOUT.
 test_layer() {
   echo "== $1 ${2:-}"
-  uc exec --timeout 900 -e UVM_STATE=/Volumes/uvmwork/state -e TMPDIR=/Volumes/uvmwork/tmp ${GUESTPATH:+-e "PATH=$GUESTPATH"} -w /Volumes/uvmwork -- /bin/bash -c \
+  uc exec --timeout 900 -e UVM_STATE=/Volumes/uvmwork/state -e TMPDIR=/Volumes/uvmwork/tmp ${GUESTPATH:+-e "PATH=$GUESTPATH"} ${MOZ_CRASHREPORTER_DISABLE:+-e "MOZ_CRASHREPORTER_DISABLE=1"} -w /Volumes/uvmwork -- /bin/bash -c \
     "mkdir -p \$TMPDIR; for e in /Volumes/*/env.sh; do [ -f \$e ] && . \$e; done; unset ${WITHOUT:-UVM_NONE}; exec /bin/bash layers/$1/test.sh" 2>&1 | tee "log/test-$VM-$1.log" | cut -c1-400
 }
 # launchd: Apple's launchd takes over in the running VM, with the jobs of svc.
