@@ -6,6 +6,7 @@ arm64-boot-test.yml  # the test app that the owner waits for
 release.yml
 
 # Then the streams in the order of ORDER in mac_desk.py (26 December): uvm, runners, host files, developer tools, Xcode, versions, boot time last.
+hold vmm channel memory  # the boot time streams: VMM, control channel, kernel
 # These were put back for others and come back only when their thread asks, as newer code replaced theirs:
 # back 51740907341 11  ports and folders
 # back 51802534534 3  versions: uvm's PKG
