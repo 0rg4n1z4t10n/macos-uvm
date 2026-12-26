@@ -1,1 +1,1 @@
-{"command": "compat/arm64/run.sh out & sleep 15; compat/arm64/build-check.sh out > out/build.txt 2>&1 && b=good || b=bad; echo \"build check: $b\"; tail -15 out/build.txt; wait; [ $b = good ]", "for": "every build once more with the loader and the patch as they are now, and the shorter list of drivers"}
+{"command": "python3 -u compat/arm64/dtk.py compat/arm64/images.json out", "for": "macOS 11: the kernel of the Developer Transition Kit beside the M1 and a virtual Mac"}

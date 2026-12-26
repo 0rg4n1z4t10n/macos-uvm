@@ -121,15 +121,16 @@ def safe(e):
     return err
 
 
-images = json.load(open(sys.argv[1]))
-only = set(sys.argv[4:])
-bad = 0
-with open(sys.argv[3], "w") as f, concurrent.futures.ThreadPoolExecutor(3) as pool:
-    for r in pool.map(safe, [e for e in images if not only or e["build"] in only]):
-        f.write(json.dumps(r) + "\n")
-        f.flush()
-        p = r.get("places", {})
-        bad += "failed" in r
-        print(r["version"], r["build"], r.get("failed") or ("no kernel for a virtual Mac; kernels: " + " ".join(r["kernels"]) if "parts" not in r else
-              " ".join("%s=%s" % (k, v) for k, v in p.items()) + " trust=%s tree=%d kext=%d line=%s msi=%s" % (r["trust"], len(r["tree"]), len(r["kexts"]), r["numbers"]["arm-io/pcie/interrupt-base"], r["numbers"]["arm-io/pcie/msi-frame-index"])), flush=True)
-sys.exit(bad > 0)
+if __name__ == "__main__":
+    images = json.load(open(sys.argv[1]))
+    only = set(sys.argv[4:])
+    bad = 0
+    with open(sys.argv[3], "w") as f, concurrent.futures.ThreadPoolExecutor(3) as pool:
+        for r in pool.map(safe, [e for e in images if not only or e["build"] in only]):
+            f.write(json.dumps(r) + "\n")
+            f.flush()
+            p = r.get("places", {})
+            bad += "failed" in r
+            print(r["version"], r["build"], r.get("failed") or ("no kernel for a virtual Mac; kernels: " + " ".join(r["kernels"]) if "parts" not in r else
+                  " ".join("%s=%s" % (k, v) for k, v in p.items()) + " trust=%s tree=%d kext=%d line=%s msi=%s" % (r["trust"], len(r["tree"]), len(r["kexts"]), r["numbers"]["arm-io/pcie/interrupt-base"], r["numbers"]["arm-io/pcie/msi-frame-index"])), flush=True)
+    sys.exit(bad > 0)
