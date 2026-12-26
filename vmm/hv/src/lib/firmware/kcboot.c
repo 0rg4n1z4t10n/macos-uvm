@@ -502,6 +502,39 @@ kcboot_guest_called(void)
 /* The one call in the code from START to END that goes to TARGET. */
 static uint8_t *call_to(uint64_t start, uint64_t end, uint64_t target);
 
+/* In macOS 26 the setter is written out in place, twice: movl $1, FIELD(page tables). FIELD is what the getter compares with 0. */
+static bool
+no_enforcement_in_place(const uint8_t *kc, size_t kc_size)
+{
+	static const uint8_t compares[] = {0x83, 0x7f}, one[] = {1, 0, 0, 0};
+	uint64_t start, end, get, get_end;
+	uint8_t field = 0, *places[2], *p;
+	int found = 0;
+
+	if (!symbol_range(kc, kc_size, "_vm_shared_region_lookup", &start, &end) || start < KERNEL_BASE || end - KERNEL_BASE > lowmem ||
+	    !symbol_range(kc, kc_size, "_pmap_get_vm_map_cs_enforced", &get, &get_end) || get < KERNEL_BASE || get_end - KERNEL_BASE > lowmem)
+		return false;
+	p = gpa(get - KERNEL_BASE);
+	for (uint64_t i = 0; i + 4 <= get_end - get && field == 0; i++)
+		if (memcmp(p + i, compares, sizeof(compares)) == 0 && p[i + 3] == 0)
+			field = p[i + 2];
+	if (field == 0)
+		return false;
+	p = gpa(start - KERNEL_BASE);
+	for (uint64_t i = 0; i + 8 <= end - start; i++) {
+		uint64_t at = i + ((p[i + 1] & 7) == 4 ? 3 : 2);
+
+		if (p[i] != 0xc7 || (p[i + 1] & 0xf8) != 0x40 || at + 5 > end - start || p[at] != field || memcmp(p + at + 1, one, sizeof(one)) != 0)
+			continue;
+		if (found == 2)
+			return false;
+		places[found++] = p + at + 1;
+	}
+	for (int i = 0; i < found; i++)
+		*places[i] = 0;
+	return found > 0;
+}
+
 /*
  * With a signature in two parts, programs run before the kernel has the hash of every page of the library cache. The kernel judges a fault in
  * the cache by the shared region's own map, which always enforces signatures: code without a hash counts as a violation, and that ends
@@ -537,6 +570,8 @@ pages_before_their_hash(const uint8_t *kc, size_t kc_size)
 			fprintf(stderr, " %02x", call[-back]);
 		fprintf(stderr, "\n");
 	}
+	if (no_enforcement_in_place(kc, kc_size))
+		return true;
 	fprintf(stderr, "kcboot: commands wait for the library cache's whole signature\n");
 	return false;
 }

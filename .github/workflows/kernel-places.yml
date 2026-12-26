@@ -5,7 +5,7 @@ name: Places in kernels
 on:
   push:
     branches: ['claude/host-base*']
-    paths: [vmm/hostbase/ci/region-calls.py, .github/workflows/kernel-places.yml]
+    paths: [vmm/hostbase/ci/region-calls.py, vmm/hv/src/lib/firmware/kcboot.c, .github/workflows/kernel-places.yml]
 
 permissions:
   contents: read
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        build: [24H241, 25G342]
+        build: [24H241, 25A354, 25G342, 25G450]
     name: ${{ matrix.build }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -40,3 +40,10 @@ jobs:
           subprocess.run([sys.executable, "-I", "vmm/tools/unpack-kernel.py", kernel, d + "/kernel"], check=True, stdout=subprocess.DEVNULL)
           P
           python3 -I vmm/hostbase/ci/region-calls.py "$RUNNER_TEMP/d/kernel"
+      - name: The change to the shared region's map, by the VMM's own loader
+        run: |
+          hv=vmm/hv; d=$RUNNER_TEMP/d
+          cc -std=gnu11 -w -O1 -D_GNU_SOURCE -include $hv/linux/include/compat.h -I$hv/linux/include -isystem $hv/src/include $hv/tests/kcload.c $hv/src/lib/firmware/kc*.c -lpthread -o "$d/kcload"
+          load() { "$d/kcload" "$d/kernel" media=11111111-2222-3333-4444-555555555555 "serial=0 uvm.hold=0" "$d/memory-$1" 2>&1 > /dev/null | grep "commands\|signature\| -> " || true; }
+          load plain; UVM_VMM_CACHE_LATER=1 load parts
+          cmp -l "$d/memory-plain" "$d/memory-parts" | awk '{ printf "changed at %#x: %s to %s\n", $1 - 1, $2, $3 } END { print NR " bytes changed"; exit NR < 2 || NR > 3 }' | head -8

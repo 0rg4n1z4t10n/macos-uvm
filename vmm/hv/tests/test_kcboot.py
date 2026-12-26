@@ -34,6 +34,11 @@ def symbols(table):
     return entries, names
 
 
+# cmpl $0, 0x70(%rdi); movl $1, 0x70(%r12), movl $1, 0x74(%rax) and movl $1, 0x70(%rbx).
+GETTER = bytes.fromhex("5548 89e5 837f7000 0f95c0 5dc3".replace(" ", ""))
+LOOKUP = b"\x90" * 9 + bytes.fromhex("41c744247001000000 c7407401000000 c7437001000000".replace(" ", ""))
+
+
 def pmap_init(how):
     """PMAP is at BASE + 0x201000, _memset at + 0x202000."""
     if how == "memset":
@@ -48,6 +53,8 @@ def kernel(how, fileset):
     head = 0x1000
     text = bytearray(b"\x90" * 0x3000)
     text[0x1000:0x1000 + len(pmap_init(how))] = pmap_init(how)
+    text[0x1900:0x1900 + len(GETTER)] = GETTER
+    text[0x1A00:0x1A00 + len(LOOKUP)] = LOOKUP
     driver = struct.pack("<I", 0xFEEDFACF) + os.urandom(0xFFC)
     listing = b"""<dict><key>_PrelinkInfoDictionary</key><array><dict><key>_PrelinkBundlePath</key><string>a</string>
 <key>CFBundleIdentifier</key><string>com.apple.test</string><key>_PrelinkExecutableSize</key><integer size="64" ID="1">0x1000</integer>
@@ -58,7 +65,8 @@ def kernel(how, fileset):
 <dict><key>CFBundleIdentifier</key><string>com.apple.last</string><key>AppleSecurityExtension</key><true/></dict></array></dict>""" % (BASE + 0x300000)
     info = listing.ljust(0x1000, b"\0")
     hib = b"\xfa\xfc" + bytes(0xFFE)
-    table, names = symbols({"_pstart": BASE + 0x100000, "_pmap_init": BASE + 0x201000, "_after": BASE + 0x201800, "_memset": BASE + 0x202000, "_last": BASE + 0x202800})
+    table, names = symbols({"_pstart": BASE + 0x100000, "_pmap_init": BASE + 0x201000, "_after": BASE + 0x201800, "_pmap_get_vm_map_cs_enforced": BASE + 0x201900,
+                            "_vm_shared_region_lookup": BASE + 0x201A00, "_end": BASE + 0x201B00, "_memset": BASE + 0x202000, "_last": BASE + 0x202800})
     link = (table + names).ljust(0x1000, b"\0")
     parts, commands, at = [], [], 0x4000 if fileset else 0
     for name, va, data, vs in (("__TEXT", 0x200000, text, 0x3000), ("__DATA", 0x203000, os.urandom(0x1000), 0x5000), ("__HIB", 0x100000, hib, 0x1000),
@@ -164,6 +172,18 @@ for fileset in (True, False):
         entries = f.read(0x1000).split(b"<key>CFBundleIdentifier</key>")
     assert [e.count(b"XppleSecurityExtension") for e in entries] == [0, 1, 0, 0] and b"".join(entries).count(b"AppleSecurityExtension") == 2, entries
 print("%-28s %-10s good" % ("a security extension", "not loaded"))
+
+for more, field in (({}, 0), ({"UVM_VMM_KILL_UNSIGNED": "1"}, 1), ({"UVM_VMM_SECURE": "1"}, 1)):
+    os.environ.update({"UVM_VMM_CACHE_LATER": "1", **more})
+    code, text = load(write("kernel", kernel("memset", True)), "0", 6)
+    for name in ("UVM_VMM_CACHE_LATER", *more):
+        del os.environ[name]
+    assert "commands wait" not in text, text
+    with open(os.path.join(out, "memory"), "rb") as f:
+        f.seek(0x201A00)
+        now = f.read(len(LOOKUP))
+    assert [now[i] for i in (14, 21, 28)] == [field, 1, field], (more, now.hex())
+print("%-28s %-10s good" % ("the shared region's map", "in place"))
 
 plain = kernel("memset", False)
 archive = write("packed", packed(plain))
