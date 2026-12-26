@@ -47,6 +47,7 @@ A release asks for three Macs, one of them only to compile. To save it, uvm's Sw
 - **0.0.8:** ended at once on the Mac, with a class that existed twice. The linker had dropped parts that Swift finds by name; with another linker they stayed.
 - **0.0.10:** `uvm` starts on a Mac, with the right version and help. Then the check ended on reading a property list.
 - **Why, found in the source and then seen on Linux with the same "Illegal instruction":** property lists with a date ask for the ISO 8601 calendar. In the version of Swift's Foundation that we use (6.0.3) that calendar needs a part which we leave out, and its absence ends the program. The Linux check had passed because it ran against a newer Foundation, where the calendar is built in.
+- **Fixed on 26 December**, with the exact version now checked on Linux: 109 of 109 lines like a newer Foundation's. 0.0.11 brought new code that unpacks Apple's updates, and the Linux build stopped at it for want of Apple's Compression library; that part is written too. A Mac hasn't tried either yet.
 
 Releases are still built on a Mac, until the Linux build passes the same checks.
 
