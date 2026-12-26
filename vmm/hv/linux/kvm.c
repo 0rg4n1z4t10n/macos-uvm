@@ -38,6 +38,9 @@
 #include <xhyve/vmm/io/vlapic.h>
 #include <xhyve/vmm/io/vlapic_priv.h>
 #include "kvm.h"
+#ifdef UVM_KEPT
+#include "../keep/keep.h"
+#endif
 
 #define KICK_SIGNAL SIGRTMIN
 #define MAX_SLOTS 32
@@ -345,6 +348,108 @@ filter_msrs(void)
 		xhyve_abort("kvm: KVM_X86_SET_MSR_FILTER: %s\n", strerror(errno));
 }
 
+#ifdef UVM_KEPT
+/* What stays when a guest is over, and how a new processor was. */
+struct kept_vm {
+	int kvm_fd, vm_fd, run_size;
+	uint32_t msrs;
+	uint32_t msr[1024];
+};
+struct kept_cpu {
+	int fd;
+	struct kvm_run *run;
+	struct kvm_regs regs;
+	struct kvm_sregs sregs;
+	struct kvm_vcpu_events events;
+	struct kvm_debugregs debug;
+	struct kvm_xsave xsave;
+	struct kvm_xcrs xcrs;
+	struct kvm_mp_state mp;
+	uint32_t msrs;
+	struct kvm_msr_entry msr[1024];
+};
+
+static int
+one_msr(int fd, unsigned long how, struct kvm_msr_entry *e)
+{
+	struct { struct kvm_msrs m; struct kvm_msr_entry e; } one = { .m.nmsrs = 1, .e = *e };
+	int n = ioctl(fd, how, &one);
+
+	*e = one.e;
+	return (n);
+}
+
+static void
+keep_vm(void)
+{
+	struct kept_vm *k = uvm_keep->real.calloc(1, sizeof(*k));
+	struct { struct kvm_msr_list l; uint32_t room[1024]; } list = { .l.nmsrs = 1024 };
+
+	if (k == NULL || ioctl(kvm_fd, KVM_GET_MSR_INDEX_LIST, &list) != 0)
+		xhyve_abort("kvm: KVM_GET_MSR_INDEX_LIST: %s\n", strerror(errno));
+	*k = (struct kept_vm){ .kvm_fd = kvm_fd, .vm_fd = vm_fd, .run_size = run_size, .msrs = list.l.nmsrs };
+	memcpy(k->msr, list.l.indices, list.l.nmsrs * sizeof(uint32_t));
+	uvm_keep->vm = k;
+}
+
+static void
+remember_cpu(int vcpuid)
+{
+	const struct kept_vm *vm = uvm_keep->vm;
+	struct vcpu_kvm *v = &vcpus[vcpuid];
+	struct kept_cpu *k = uvm_keep->real.calloc(1, sizeof(*k));
+
+	if (k == NULL || ioctl(v->fd, KVM_GET_REGS, &k->regs) != 0 || ioctl(v->fd, KVM_GET_SREGS, &k->sregs) != 0 ||
+	    ioctl(v->fd, KVM_GET_VCPU_EVENTS, &k->events) != 0 || ioctl(v->fd, KVM_GET_DEBUGREGS, &k->debug) != 0 ||
+	    ioctl(v->fd, KVM_GET_XSAVE, &k->xsave) != 0 || ioctl(v->fd, KVM_GET_XCRS, &k->xcrs) != 0 ||
+	    ioctl(v->fd, KVM_GET_MP_STATE, &k->mp) != 0)
+		xhyve_abort("kvm: the state of the new vCPU %d: %s\n", vcpuid, strerror(errno));
+	k->fd = v->fd;
+	k->run = v->run;
+	for (uint32_t i = 0; i < vm->msrs; i++) {
+		k->msr[k->msrs].index = vm->msr[i];
+		if (one_msr(v->fd, KVM_GET_MSRS, &k->msr[k->msrs]) == 1 && vm->msr[i] != MSR_TSC)
+			k->msrs++;
+	}
+	uvm_keep->cpu[vcpuid] = k;
+}
+
+static void
+renew_cpu(int vcpuid)
+{
+	struct kept_cpu *k = uvm_keep->cpu[vcpuid];
+	struct kvm_msr_entry clock = { .index = MSR_TSC };
+
+	/* KVM still has to finish the last access of the guest before, which changes registers. */
+	k->run->kvm_dirty_regs = 0;
+	k->run->kvm_valid_regs = 0;
+	k->run->immediate_exit = 1;
+	(void)ioctl(k->fd, KVM_RUN, 0);
+	memset(k->run, 0, (size_t)run_size);
+	k->events.flags = KVM_VCPUEVENT_VALID_NMI_PENDING | KVM_VCPUEVENT_VALID_SHADOW;
+	if (ioctl(k->fd, KVM_SET_SREGS, &k->sregs) != 0 || ioctl(k->fd, KVM_SET_REGS, &k->regs) != 0 ||
+	    ioctl(k->fd, KVM_SET_XCRS, &k->xcrs) != 0 || ioctl(k->fd, KVM_SET_XSAVE, &k->xsave) != 0 ||
+	    ioctl(k->fd, KVM_SET_DEBUGREGS, &k->debug) != 0 || ioctl(k->fd, KVM_SET_VCPU_EVENTS, &k->events) != 0 ||
+	    ioctl(k->fd, KVM_SET_MP_STATE, &k->mp) != 0)
+		xhyve_abort("kvm: vCPU %d can't be made new: %s\n", vcpuid, strerror(errno));
+	for (uint32_t i = 0; i < k->msrs; i++) {
+		struct kvm_msr_entry now = { .index = k->msr[i].index }, first = k->msr[i];
+
+		if (one_msr(k->fd, KVM_GET_MSRS, &now) == 1 && now.data != first.data && one_msr(k->fd, KVM_SET_MSRS, &first) != 1)
+			xhyve_abort("kvm: MSR %#x of vCPU %d can't be made new\n", first.index, vcpuid);
+	}
+	one_msr(k->fd, KVM_SET_MSRS, &clock);
+}
+
+void
+uvm_keep_unmap(void)
+{
+	for (uint32_t i = 0; i < MAX_SLOTS; i++)
+		if (slots[i].used)
+			hv_vm_unmap(slots[i].gpa, slots[i].size);
+}
+#endif
+
 static int
 kvm_init(void)
 {
@@ -352,6 +457,17 @@ kvm_init(void)
 
 	if ((costs_on = getenv("UVM_KVM_COSTS") != NULL))
 		atexit(print_costs);
+#ifdef UVM_KEPT
+	const struct kept_vm *k = uvm_keep->vm;
+
+	if (k != NULL) {
+		kvm_fd = k->kvm_fd;
+		vm_fd = k->vm_fd;
+		run_size = k->run_size;
+		sigaction(KICK_SIGNAL, &sa, NULL);
+		return (0);
+	}
+#endif
 	if ((kvm_fd = open("/dev/kvm", O_RDWR | O_CLOEXEC)) < 0) {
 		perror("/dev/kvm");
 		return (ENXIO);
@@ -370,6 +486,11 @@ kvm_init(void)
 	    KVM_MSR_EXIT_REASON_FILTER | KVM_MSR_EXIT_REASON_UNKNOWN | KVM_MSR_EXIT_REASON_INVAL);
 	filter_msrs();
 	sigaction(KICK_SIGNAL, &sa, NULL);
+#ifdef UVM_KEPT
+	kvm_fd = uvm_keep_file(kvm_fd);
+	vm_fd = uvm_keep_file(vm_fd);
+	keep_vm();
+#endif
 	return (0);
 }
 
@@ -393,6 +514,23 @@ kvm_vm_cleanup(void *arg)
 	(void)arg;
 }
 
+static void
+new_vcpu(int vcpuid)
+{
+	struct vcpu_kvm *v = &vcpus[vcpuid];
+
+	if ((v->fd = ioctl(vm_fd, KVM_CREATE_VCPU, vcpuid)) < 0)
+		xhyve_abort("kvm: KVM_CREATE_VCPU %d: %s\n", vcpuid, strerror(errno));
+#ifdef UVM_KEPT
+	v->fd = uvm_keep_file(v->fd);
+	v->run = uvm_keep->real.mmap(NULL, (size_t)run_size, PROT_READ | PROT_WRITE, MAP_SHARED, v->fd, 0);
+#else
+	v->run = mmap(NULL, (size_t)run_size, PROT_READ | PROT_WRITE, MAP_SHARED, v->fd, 0);
+#endif
+	if (v->run == MAP_FAILED)
+		xhyve_abort("kvm: mmap of vCPU %d: %s\n", vcpuid, strerror(errno));
+}
+
 static int
 kvm_vcpu_init(void *arg, int vcpuid)
 {
@@ -401,11 +539,20 @@ kvm_vcpu_init(void *arg, int vcpuid)
 
 	(void)arg;
 	v->thread = pthread_self();
-	if ((v->fd = ioctl(vm_fd, KVM_CREATE_VCPU, vcpuid)) < 0)
-		xhyve_abort("kvm: KVM_CREATE_VCPU %d: %s\n", vcpuid, strerror(errno));
-	v->run = mmap(NULL, (size_t)run_size, PROT_READ | PROT_WRITE, MAP_SHARED, v->fd, 0);
-	if (v->run == MAP_FAILED)
-		xhyve_abort("kvm: mmap of vCPU %d: %s\n", vcpuid, strerror(errno));
+#ifdef UVM_KEPT
+	const struct kept_cpu *k = uvm_keep->cpu[vcpuid];
+
+	if (k != NULL) {
+		renew_cpu(vcpuid);
+		v->fd = k->fd;
+		v->run = k->run;
+	} else {
+		new_vcpu(vcpuid);
+		remember_cpu(vcpuid);
+	}
+#else
+	new_vcpu(vcpuid);
+#endif
 	if (tsc_hz == 0 && (khz = ioctl(v->fd, KVM_GET_TSC_KHZ, 0)) > 0)
 		tsc_hz = (uint64_t)khz * 1000;
 	if (ioctl(v->fd, KVM_GET_REGS, &v->regs) != 0 || ioctl(v->fd, KVM_GET_SREGS, &v->sregs) != 0 ||

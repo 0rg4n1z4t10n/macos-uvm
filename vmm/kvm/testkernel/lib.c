@@ -384,6 +384,8 @@ void kernel_main(void)
 	interrupts_init();
 	boot_info_init();
 	platform_init();
+	if (option("look", NULL, 0))
+		look_first();
 	time_init();
 	lapic_enable();
 	pic_init();

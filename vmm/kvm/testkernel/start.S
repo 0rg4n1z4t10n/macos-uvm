@@ -19,6 +19,12 @@ _start:
 	cld
 	mov %eax, boot_magic
 	mov %ebx, boot_info
+	mov %esi, first_regs
+	mov %edi, first_regs + 4
+	mov %ebp, first_regs + 8
+	mov %esp, first_regs + 12
+	mov %ecx, first_regs + 16
+	mov %edx, first_regs + 20
 	mov %cr0, %eax
 	mov %eax, boot_cr0
 	mov $boot_stack_top, %esp
@@ -68,6 +74,15 @@ enable_long_mode:
 
 	.code64
 start64:
+	mov %r8, first_high_regs + 0
+	mov %r9, first_high_regs + 8
+	mov %r10, first_high_regs + 16
+	mov %r11, first_high_regs + 24
+	mov %r12, first_high_regs + 32
+	mov %r13, first_high_regs + 40
+	mov %r14, first_high_regs + 48
+	mov %r15, first_high_regs + 56
+	fxsave first_fx + 0
 	call load_data_segments
 	mov $boot_stack_top, %rsp
 	xor %ebp, %ebp
@@ -117,6 +132,15 @@ trampoline_end:
 
 	.code64
 ap_start64:
+	mov %r8, first_high_regs + 64
+	mov %r9, first_high_regs + 72
+	mov %r10, first_high_regs + 80
+	mov %r11, first_high_regs + 88
+	mov %r12, first_high_regs + 96
+	mov %r13, first_high_regs + 104
+	mov %r14, first_high_regs + 112
+	mov %r15, first_high_regs + 120
+	fxsave first_fx + 512
 	call load_data_segments
 	mov ap_stack, %rsp
 	xor %ebp, %ebp

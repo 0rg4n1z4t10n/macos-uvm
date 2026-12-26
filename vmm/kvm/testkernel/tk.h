@@ -195,6 +195,8 @@ struct pci_device *pci_find(uint16_t vendor, uint16_t device);
 void *map_device(uint64_t address);
 
 void power_off(void) __attribute__((noreturn));
+void look_first(void);
+void look_cpu(unsigned cpu);
 
 static inline void outb(uint16_t p, uint8_t v) { asm volatile("outb %0, %1" :: "a"(v), "Nd"(p)); }
 static inline void outw(uint16_t p, uint16_t v) { asm volatile("outw %0, %1" :: "a"(v), "Nd"(p)); }

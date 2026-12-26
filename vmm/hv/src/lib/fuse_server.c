@@ -32,6 +32,9 @@
 #include <sys/xattr.h>
 #include <time.h>
 #include <unistd.h>
+#ifdef UVM_KEPT
+#include "../../keep/keep.h"
+#endif
 #include <xhyve/fuse_server.h>
 #include <xhyve/pci_emul.h>
 #include <xhyve/support/misc.h>
@@ -189,7 +192,11 @@ open_below(int top, const char *path)
 	int fd, next, e;
 
 	if ((fd = (int)syscall(SYS_openat2, top, path, &how, sizeof(how))) >= 0 || (errno != ENOSYS && errno != EPERM))
+#ifdef UVM_KEPT
+		return (uvm_keep_opened(fd));
+#else
 		return (fd);
+#endif
 	for (fd = top;; fd = next) {
 		size_t n = strcspn(path, "/");
 

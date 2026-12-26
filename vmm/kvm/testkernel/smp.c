@@ -16,6 +16,8 @@ void ap_main(void)
 {
 	unsigned cpu = starting;
 	load_cpu_tables(cpu);
+	if (option("look", NULL, 0))
+		look_cpu(cpu);
 	lapic_enable();
 	lapic_write(0x350, 0x10700);
 	__atomic_add_fetch(&cpus_online, 1, __ATOMIC_SEQ_CST);

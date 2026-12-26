@@ -49,6 +49,7 @@
 
 #include <dispatch/dispatch.h>
 
+#include "../keep/keep.h"
 #include <xhyve/support/misc.h>
 #include <xhyve/support/atomic.h>
 #include <xhyve/support/segments.h>
@@ -257,6 +258,18 @@ spinup_ap_realmode(int newcpu, uint64_t *rip)
 
 static void *vcpu_thread(void *param);
 
+static int
+start_vcpu_thread(int cpu)
+{
+	struct mt_vmm_info *mtp = &mt_vmm_info[cpu];
+
+#ifdef UVM_KEPT
+	return (uvm_keep_cpu(cpu, vcpu_thread, mtp));
+#else
+	return (pthread_create(&mtp->mt_thr, NULL, vcpu_thread, mtp));
+#endif
+}
+
 /*
  * Creates the other processors, one after the other, before the first one runs. Created only when the guest started them,
  * macOS now and then crashed on GitHub's nested Macs right then: processor 0, which was running, had a wrong stack pointer.
@@ -269,8 +282,7 @@ create_aps(void)
 
 	for (cpu = 1; cpu < guest_ncpus; cpu++) {
 		mt_vmm_info[cpu].mt_vcpu = cpu;
-		error = pthread_create(&mt_vmm_info[cpu].mt_thr, NULL, vcpu_thread,
-			&mt_vmm_info[cpu]);
+		error = start_vcpu_thread(cpu);
 		assert(error == 0);
 		pthread_mutex_lock(&ap_lock);
 		while (!mt_vmm_info[cpu].mt_created)
@@ -371,9 +383,7 @@ vcpu_add(int fromcpu, int newcpu, uint64_t rip)
 	}
 	mt_vmm_info[newcpu].mt_started = true;
 
-	error = pthread_create(&mt_vmm_info[newcpu].mt_thr, NULL, vcpu_thread,
-		&mt_vmm_info[newcpu]);
-
+	error = start_vcpu_thread(newcpu);
 	assert(error == 0);
 }
 
@@ -988,6 +998,18 @@ uvm_power_off(void)
 		});
 }
 
+#ifdef UVM_KEPT
+/* For keep/guest.c: every processor stops, whatever the guest is at. */
+void
+uvm_stop_cpus(void)
+{
+	if (CPU_EMPTY(&cpumask))
+		return;
+	xh_hv_pause(0);
+	(void) xh_vm_suspend(VM_SUSPEND_POWEROFF);
+}
+#endif
+
 /*
  * On GitHub's Macs, which are VMs themselves, a vCPU's thread sometimes gets the guest's page fault just after hv_vcpu_run: a
  * SIGSEGV at one of the guest's kernel addresses, on an instruction of ours that reads memory which is there. No pointer of ours
@@ -1005,6 +1027,9 @@ guests_fault(int sig, siginfo_t *info, UNUSED void *context)
 		signal(sig, SIG_DFL);
 }
 
+#ifdef UVM_KEPT
+#define main uvm_main
+#endif
 int
 main(int argc, char *argv[])
 {
@@ -1016,6 +1041,9 @@ main(int argc, char *argv[])
 	size_t memsize;
 	struct sigaction sa_ign;
 
+#ifndef UVM_KEPT
+	uvm_keep_client(argc, argv);
+#endif
 	uvm_mark("main");
 	/* UVM_VMM_STARTED=FILE: when this process started, for timing a start from the VMM itself. */
 	if (getenv("UVM_VMM_STARTED") != NULL) {

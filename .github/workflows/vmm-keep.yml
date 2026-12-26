@@ -1,0 +1,53 @@
+name: vmm-keep
+
+# Guest after guest in one VM that is kept (vmm/hv/keep, docs/kept-processors.md), on Linux with KVM.
+on:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'vmm/hv/**'
+      - 'vmm/kvm/keep.py'
+      - 'vmm/kvm/testkernel/**'
+      - '.github/workflows/vmm-keep.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vmm-keep-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  keep:
+    name: ${{ matrix.what }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { what: marks, run: vmm/kvm/keep.py -c 4 marks }
+          - { what: starts, run: vmm/kvm/keep.py -c 4 -n 100 starts }
+          - { what: keepers, run: vmm/kvm/keep.py -c 2 keepers }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open /dev/kvm and build
+        run: |
+          sudo chmod 0666 /dev/kvm
+          sudo sysctl -q kernel.yama.ptrace_scope=0
+          grep -m1 'model name' /proc/cpuinfo; uname -r
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libblocksruntime-dev > /dev/null
+          make -C vmm/hv -j4 core 2>&1 | grep -E 'error|warning|Error' | grep -v '^clang' || true
+          ls -l vmm/hv/build/uvm-*
+      - run: ${{ matrix.run }} -o "$RUNNER_TEMP/keep"
+      - name: What the keepers said
+        if: always()
+        run: sudo tail -n 60 /tmp/uvm-keeper-*/*.log || true
+      - name: Keep the output
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: keep-${{ matrix.what }}
+          path: ${{ runner.temp }}/keep/*.txt

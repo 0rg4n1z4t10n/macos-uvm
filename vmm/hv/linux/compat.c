@@ -21,6 +21,9 @@
 #include <sys/sysctl.h>
 #include <Block.h>
 #include "kvm.h"
+#ifdef UVM_KEPT
+#include "../keep/keep.h"
+#endif
 
 int
 mach_timebase_info(mach_timebase_info_data_t *i)
@@ -96,6 +99,15 @@ static struct knote *notes;
 /* SIGTERM is the guest's power button once pm.c watches it. */
 static int term_fd = -1;
 
+#ifdef UVM_KEPT
+bool
+uvm_keep_sigterm(void)
+{
+	int fd = __atomic_load_n(&term_fd, __ATOMIC_ACQUIRE);
+
+	return (fd >= 0 && eventfd_write(fd, 1) == 0);
+}
+#else
 static void *
 term_thread(void *arg)
 {
@@ -112,6 +124,7 @@ term_thread(void *arg)
 	}
 	return (NULL);
 }
+#endif
 
 static uint32_t
 events_of(const struct knote *k)
@@ -179,10 +192,12 @@ change(int kq, const struct kevent *c)
 int
 kqueue(void)
 {
+#ifndef UVM_KEPT
 	pthread_t t;
 
 	pthread_create(&t, NULL, term_thread, NULL);
 	pthread_detach(t);
+#endif
 	return (epoll_create1(EPOLL_CLOEXEC));
 }
 
@@ -219,6 +234,7 @@ kevent(int kq, const struct kevent *changes, int nchanges, struct kevent *events
 struct dispatch_queue {
 	pthread_mutex_t one;
 };
+#ifndef UVM_KEPT
 struct dispatch_source {
 	int type, signal;
 	dispatch_queue_t queue;
@@ -269,6 +285,8 @@ source_thread(void *arg)
 	return (NULL);
 }
 
+#endif
+
 dispatch_queue_t
 dispatch_queue_create(const char *name, int kind)
 {
@@ -279,6 +297,7 @@ dispatch_queue_create(const char *name, int kind)
 	return (q);
 }
 
+#ifndef UVM_KEPT
 dispatch_source_t
 dispatch_source_create(int type, uintptr_t handle, unsigned long mask, dispatch_queue_t q)
 {
@@ -337,6 +356,7 @@ block_signals(void)
 	sigaddset(&set, SIGTERM);
 	sigprocmask(SIG_BLOCK, &set, NULL);
 }
+#endif
 
 /* pci_virtio_net_tap.c opens /dev/NAME, a tap device on macOS. */
 int

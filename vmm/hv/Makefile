@@ -23,7 +23,7 @@ ifeq ($(shell uname -s)$(ZIG),Linux)
 include linux/linux.mk
 else
 
-all: build/uvm-vmm-core build/uvm-vmm
+all: build/uvm-vmm-core build/uvm-vmm keep
 
 src/include/xhyve/dtrace.h: src/lib/dtrace.d
 	dtrace -h -s $< -o $@
@@ -34,9 +34,36 @@ build/%.o: src/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INC) -MMD -c $< -o $@
 
-build/uvm-vmm-core: $(OBJ) uvm-vmm.entitlements
-	$(CC) $(LDFLAGS) -o $@ $(OBJ)
+build/uvm-vmm-core: $(OBJ) build/keep/client.o uvm-vmm.entitlements
+	$(CC) $(LDFLAGS) -o $@ $(OBJ) build/keep/client.o
 	codesign -f -s - --entitlements uvm-vmm.entitlements $@
+
+# One process for guest after guest (keep/keep.h): the same sources as a library.
+KEPT := $(OBJ:build/%=build/kept/%) build/kept/keep/guest.o
+
+$(KEPT): src/include/xhyve/dtrace.h
+
+build/keep/%.o: keep/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -Wextra $(INC) -MMD -c $< -o $@
+
+build/kept/%.o: src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(addprefix -fno-builtin-,malloc calloc realloc free strdup strndup) -DUVM_KEPT $(INC) -MMD -c $< -o $@
+
+build/kept/keep/%.o: keep/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(addprefix -fno-builtin-,malloc calloc realloc free strdup strndup) -DUVM_KEPT $(INC) -MMD -c $< -o $@
+
+build/uvm-vmm-guest.so: $(KEPT)
+	$(CC) $(LDFLAGS) -dynamiclib -o $@ $(KEPT)
+	codesign -f -s - $@
+
+build/uvm-keeper: build/keep/keeper.o uvm-vmm.entitlements
+	$(CC) $(LDFLAGS) -o $@ build/keep/keeper.o
+	codesign -f -s - --entitlements uvm-vmm.entitlements $@
+
+keep: build/uvm-keeper build/uvm-vmm-guest.so
 
 # uvm backend front end (bundle + control socket); runs uvm-vmm-core.
 build/uvm-vmm: ../launcher/main.swift
@@ -46,10 +73,10 @@ build/uvm-vmm: ../launcher/main.swift
 
 endif
 
-core: build/uvm-vmm-core
+core: build/uvm-vmm-core keep
 
 clean:
 	rm -rf build src/include/xhyve/dtrace.h
 
--include $(OBJ:.o=.d)
-.PHONY: all core clean
+-include $(OBJ:.o=.d) $(KEPT:.o=.d) build/keep/client.d build/keep/keeper.d
+.PHONY: all core keep clean
