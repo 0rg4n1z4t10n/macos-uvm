@@ -1,3 +1,3 @@
-# newest VMM with the layers of the control channel, audio components, a layer for /System/Library (2)
-first=701
-setup="701 702"
+# release 0.0.10's VMM; the layer of libraries, the smaller cache, the Simulator's layer to the end (3)
+first=800
+setup="800"

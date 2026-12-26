@@ -1,0 +1,256 @@
+diff --git a/vmm/guest/README.md b/vmm/guest/README.md
+index b0dda5407..511512054 100644
+--- a/vmm/guest/README.md
++++ b/vmm/guest/README.md
+@@ -81,6 +81,9 @@ A layer is an extra disk (HFS+ or APFS). The `disks` service mounts it as `/Volu
+ 
+ - `path`: folders of the layer, put before the default PATH of the agent's commands. A command that brings its own PATH
+   keeps it.
++- `mount`: a folder of the system that the layer's volume is mounted on, read-only, in place of `/Volumes/NAME`.
++- `libraries`: true if the layer brings another library cache of Apple's, by its `mount`. Programs use it from the moment that
++  launchd takes over, since what runs before keeps the first one. Its files have to be root's, or the kernel refuses them.
+ - `services`: launchd job files of the layer, loaded when launchd runs (`kill -USR1 1`), also when it already does. Programs in them
+   are named by their full path, `/Volumes/NAME/...`. launchd wants its files to be root's, so it gets a copy.
+ - `order`: 0 to 999, 100 if absent. Lower comes first in PATH and is loaded first; then the order of mounting decides.
+diff --git a/vmm/guest/disks.c b/vmm/guest/disks.c
+index ffafd6484..956bbcab3 100644
+--- a/vmm/guest/disks.c
++++ b/vmm/guest/disks.c
+@@ -212,6 +212,18 @@ static bool mount_disk(const char *disk)
+ 	for (int i = 1; mkdir(path, 0755) < 0 && errno == EEXIST && i < 100; i++)
+ 		snprintf(path, sizeof path, "/Volumes/%s %d", name, i);
+ 	if ((hfs && (mount_hfs(dev, path, writable ? 0 : MNT_RDONLY) || mount_unclean(raw, dev, path))) || run(program, dev, path)) {
++		const char *place = hfs ? layer_place(path) : NULL;
++		if (place && unmount(path, MNT_FORCE))
++			say("can't move %s to %s: %s", disk, place, strerror(errno));
++		else if (place) {
++			if (mount_hfs(dev, place, MNT_RDONLY)) {
++				rmdir(path);
++				snprintf(path, sizeof path, "%s", place);
++			} else {
++				say("can't mount %s on %s: %s", disk, place, strerror(errno));
++				mount_hfs(dev, path, MNT_RDONLY);
++			}
++		}
+ 		layer_found(path);
+ 		record(disk, path);
+ 		return true;
+diff --git a/vmm/guest/init.c b/vmm/guest/init.c
+index 3e5bb1520..5fe6210f8 100644
+--- a/vmm/guest/init.c
++++ b/vmm/guest/init.c
+@@ -577,6 +577,13 @@ static void to_launchd(void)
+ {
+ 	if (in_parts && !signature_wait())
+ 		say("UVM-PID1 the signature of macOS's libraries didn't get to the kernel\n");
++	char count[8];
++	if (services[DISKS].enabled && bootarg("uvm.layers", count, sizeof count))
++		layers_wait(atoi(count), now_ns());
++	/* What starts from now on looks for Apple's libraries again and finds the layer's. Only process 1 may ask for that. */
++	bool anew = layers_bring_libraries();
++	if (anew && getpid() == 1 && sysctlbyname("vm.shared_region_pivot", NULL, NULL, &(int){1}, sizeof(int)))
++		say("UVM-PID1 the libraries of a layer can't be used: %s\n", strerror(errno));
+ 	say("UVM-PID1 starting launchd at %.3f s\n", (double)now_ns() / 1e9);
+ 	for (int i = 0; i < SERVICES; i++) {
+ 		char p[128], pid[16];
+@@ -601,7 +608,7 @@ static void to_launchd(void)
+ 		_exit(0);
+ 	}
+ 	if (getpid() != 1)
+-		exit(EXIT_FOR_LAUNCHD);
++		exit(anew ? EXIT_FOR_LAUNCHD_ANEW : EXIT_FOR_LAUNCHD);
+ 	sigset_t none;
+ 	sigemptyset(&none);
+ 	/* Ignoring a signal drops one that is pending, which would end process 1 now. */
+diff --git a/vmm/guest/layers.c b/vmm/guest/layers.c
+index d119a594b..451969830 100644
+--- a/vmm/guest/layers.c
++++ b/vmm/guest/layers.c
+@@ -55,30 +55,58 @@ static void put_all(FILE *to, const char *mounted, const char *what, const struc
+ 	}
+ }
+ 
++/* Reads the layer's description, 0 if there is a usable one, 1 if there is none. */
++static int describe(const char *mounted, struct json_doc *doc)
++{
++	static char text[FILE_MAX + 1];
++	char path[1200];
++	struct stat st;
++	snprintf(path, sizeof path, "%s/uvm-layer.json", mounted);
++	int fd = open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
++	if (fd < 0)
++		return 1;
++	ssize_t n = fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size <= FILE_MAX ? read(fd, text, FILE_MAX) : -1;
++	close(fd);
++	if (n >= 0 && json_parse(doc, text, (size_t)n) == 0 && doc->root->type == JSON_OBJECT)
++		return 0;
++	json_free(doc);
++	*doc = (struct json_doc){0};
++	return -1;
++}
++
++/* The folder of the system that the layer wants to stand in for, or NULL. */
++const char *layer_place(const char *mounted)
++{
++	static char place[1024];
++	struct json_doc doc = {0};
++	struct stat st;
++	if (describe(mounted, &doc))
++		return NULL;
++	const char *want = json_string(json_get(doc.root, "mount"));
++	bool good = want && *want == '/' && plain(want + 1) && strlen(want) < sizeof place && lstat(want, &st) == 0 && S_ISDIR(st.st_mode);
++	if (good)
++		strcpy(place, want);
++	else if (want)
++		refuse(mounted, "\"mount\" isn't a folder of the system");
++	json_free(&doc);
++	return good ? place : NULL;
++}
++
+ /* Layers with a lower "order" come first, then those mounted first. The note exists for every layer, so that they can be counted. */
+ int layer_found(const char *mounted)
+ {
+ 	static int number;
+-	static char text[FILE_MAX + 1];
+ 	struct json_doc doc = {0};
+ 	char path[1200], done[1200];
+ 	long order = 100;
+ 	int problem = 0;
+ 
+ 	mkdir(LAYERS, 0755);
+-	snprintf(path, sizeof path, "%s/uvm-layer.json", mounted);
+-	int fd = open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+-	struct stat st;
+-	if (fd >= 0) {
+-		ssize_t n = fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size <= FILE_MAX ? read(fd, text, FILE_MAX) : -1;
+-		close(fd);
+-		if (n < 0 || json_parse(&doc, text, (size_t)n) || doc.root->type != JSON_OBJECT) {
+-			problem = refuse(mounted, "not a JSON object of up to 64 KB");
+-			json_free(&doc);
+-			doc = (struct json_doc){0};
+-		} else
+-			order = json_int(json_get(doc.root, "order"), 0, 999, order);
+-	}
++	int found = describe(mounted, &doc);
++	if (found < 0)
++		problem = refuse(mounted, "not a JSON object of up to 64 KB");
++	else if (found == 0)
++		order = json_int(json_get(doc.root, "order"), 0, 999, order);
+ 	snprintf(path, sizeof path, LAYERS "/.new");
+ 	FILE *to = fopen(path, "w");
+ 	if (doc.root && strchr(mounted, ':'))
+@@ -86,6 +114,8 @@ int layer_found(const char *mounted)
+ 	else if (to && doc.root) {
+ 		put_all(to, mounted, "path", json_get(doc.root, "path"));
+ 		put_all(to, mounted, "service", json_get(doc.root, "services"));
++		if (json_true(json_get(doc.root, "libraries")))
++			fprintf(to, "libraries %s\n", mounted);
+ 	}
+ 	json_free(&doc);
+ 	if (!to || fclose(to))
+@@ -122,6 +152,19 @@ static int read_notes(const char *what, void (*each)(const char *, void *), void
+ 	return n < 0 ? 0 : n;
+ }
+ 
++static void count(const char *rest, void *arg)
++{
++	(void)rest;
++	++*(int *)arg;
++}
++
++bool layers_bring_libraries(void)
++{
++	int n = 0;
++	read_notes("libraries", count, &n);
++	return n > 0;
++}
++
+ /* The limit counts from START, the agent's own, so a layer that never comes holds up only the first commands. */
+ void layers_wait(int count, uint64_t start)
+ {
+diff --git a/vmm/guest/pid1.c b/vmm/guest/pid1.c
+index 820268ddd..fcef348e8 100644
+--- a/vmm/guest/pid1.c
++++ b/vmm/guest/pid1.c
+@@ -189,12 +189,11 @@ static bool sign(const char *path)
+ 
+ /* An image made with CACHE_HASHES=later (hostfs.c) shows dyld one page of a signature, which ends with where the full one is.
+  * At once, or after the first command. */
+-static bool sign_rest(const char *path, bool at_once)
++static bool sign_rest(long fd, bool at_once)
+ {
+ 	bool done = false;
+ 	uint64_t head[8];
+ 	uint64_t rest[2];
+-	long fd = SYS(SYS_open, path, O_RDONLY, 0, 0, 0, 0);
+ 	if (fd < 0)
+ 		return false;
+ 	if (SYS(SYS_pread, fd, head, sizeof head, 0, 0, 0) == sizeof head && head[6] == 4096 &&
+@@ -210,8 +209,12 @@ static bool sign_rest(const char *path, bool at_once)
+ 
+ static bool sign_share(int which, int files, bool at_once)
+ {
+-	for (int i = which; i < files; i += SIGNERS)
+-		if (!sign_rest(cache(i), i ? true : at_once))
++	long fds[100 / SIGNERS + 1];
++	/* All before the wait, as a layer may be mounted over them. */
++	for (int i = which, n = 0; i < files; i += SIGNERS)
++		fds[n++] = SYS(SYS_open, cache(i), O_RDONLY, 0, 0, 0, 0);
++	for (int i = which, n = 0; i < files; i += SIGNERS)
++		if (!sign_rest(fds[n++], i ? true : at_once))
+ 			return false;
+ 	return true;
+ }
+@@ -311,7 +314,11 @@ __attribute__((used, noreturn)) void start(void)
+ 			SYS(SYS_reboot, RB_HALT, 0, 0, 0, 0, 0);
+ 			sleep_us(1000000);
+ 		}
+-		if (WIFEXITED(status) && WEXITSTATUS(status) == EXIT_FOR_LAUNCHD) {
++		if (WIFEXITED(status) && (WEXITSTATUS(status) == EXIT_FOR_LAUNCHD || WEXITSTATUS(status) == EXIT_FOR_LAUNCHD_ANEW)) {
++			static const char pivot[] = "vm.shared_region_pivot";
++			int on = 1;
++			if (WEXITSTATUS(status) == EXIT_FOR_LAUNCHD_ANEW)
++				SYS(SYS_sysctlbyname, pivot, sizeof pivot - 1, 0, 0, &on, sizeof on);
+ 			run(LAUNCHD, 0);
+ 			handle_all((void *)SIG_IGN);
+ 			handle(SIGCHLD, (void *)SIG_DFL);
+diff --git a/vmm/guest/test_agent.py b/vmm/guest/test_agent.py
+index 9db29b7f2..efa31ba2d 100644
+--- a/vmm/guest/test_agent.py
++++ b/vmm/guest/test_agent.py
+@@ -580,7 +580,7 @@ def t_layers(A):
+             if text is not None:
+                 with open(d + "/" + name + "/uvm-layer.json", "w") as f: f.write(text)
+             return d + "/" + name
+-        layers = [layer("late", '{"path": ["bin"]}'), layer("plain", None), layer("early", '{"order": 5, "path": ["bin", "../x", "/etc", "a:b"], "services": ["jobs/a.plist"]}'),
++        layers = [layer("late", '{"path": ["bin"]}'), layer("plain", None), layer("early", '{"order": 5, "path": ["bin", "../x", "/etc", "a:b"], "services": ["jobs/a.plist"], "libraries": true}'),
+                   layer("broken", '{"path": ["bin"]'), layer("list", "[]"), layer("odd", '{"order": "x", "path": "bin"}')]
+         p = subprocess.Popen(A.cmd + ["--no-vsock", "--unix", d + "/a", "--layers", "6"])
+         assert wait_for(lambda: os.path.exists(d + "/a")); connect = lambda: Conn(d + "/a")
+@@ -590,7 +590,7 @@ def t_layers(A):
+         w.join(5); eq((got[0].out, got[0].status), (b"early\n", 0))
+         eq(sh(connect, "echo $PATH").out.decode().split(":")[:3], [d + "/early/bin", d + "/late/bin", "/opt/homebrew/bin"])
+         eq(run(connect, ["/bin/sh", "-c", "echo $PATH"], env={"PATH": "/bin"}).out, b"/bin\n")
+-        eq(open(notes + "/005-002").read(), "path %s/early/bin\nservice %s/early/jobs/a.plist\n" % (d, d))
++        eq(open(notes + "/005-002").read(), "path %s/early/bin\nservice %s/early/jobs/a.plist\nlibraries %s/early\n" % (d, d, d))
+         p.kill(); p.wait()
+     shutil.rmtree(notes)
+ 
+diff --git a/vmm/guest/uvm.h b/vmm/guest/uvm.h
+index 0bc8d9701..318682a4c 100644
+--- a/vmm/guest/uvm.h
++++ b/vmm/guest/uvm.h
+@@ -38,6 +38,8 @@ int sha256_main(int argc, char **argv);
+ 
+ /* layers.c */
+ int layer_found(const char *mounted);
++const char *layer_place(const char *mounted);
++bool layers_bring_libraries(void);
+ void layers_wait(int count, uint64_t start);
+ char *layers_path(const char *rest);
+ void layers_load_services(void);
+@@ -52,3 +54,4 @@ bool signature_wait(void);
+ 
+ /* uvm-init, as the child of pid1.c, ends with this for process 1 to become launchd. */
+ #define EXIT_FOR_LAUNCHD 77
++#define EXIT_FOR_LAUNCHD_ANEW 78 /* the same, and what starts from then on looks for Apple's libraries again */

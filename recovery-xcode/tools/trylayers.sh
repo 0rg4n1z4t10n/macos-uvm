@@ -34,6 +34,7 @@ check_simulator() {
   local s=/Volumes/uvmbuild/guest
   ready simulator && g -t 1200 "$s/user.sh '$s/app.sh sim'" || return
   g -t 1300 "$s/user.sh 'WAIT=1200 $s/simboot.sh'" > log/simboot.txt; grep -E "^boot" log/simboot.txt
+  g -t 700 "$s/settle.sh"
   g -t 1000 "$s/user.sh '$s/app.sh test'" && g -t 1000 "$s/user.sh '$s/app.sh uitest'"
 }
 one() {
