@@ -3,7 +3,7 @@
 2026-12-25 and 26, tool sessions 4 and 5.
 
 - **Seen:** npm, Firefox and Playwright's WebKit ended with an abort, Playwright's Chromium with a trap, each within its first second and without a message.
-- **How we looked:** a small library of ours loaded into the program (`layers/mac/probe/trace.c`) writes where it stood when it ended itself, and the messages
+- **How we looked:** a small library of ours loaded into the program (`layers/mac/probe/trace.c` on the branch `claude/project-thread-apw05t`) writes where it stood when it ended itself, and the messages
   that Apple's libraries leave for a crash report. For Chromium only addresses came out; its machine code, read on Linux, gave the rest.
 - **Cause 1, a security session:** Apple's launchd gives every program one. Ours have session 0, and Apple's LaunchServices ends any program that registers as an
   app or sets its title in session 0. That was npm's fault from session 2 on; we had worked around it in Node itself.

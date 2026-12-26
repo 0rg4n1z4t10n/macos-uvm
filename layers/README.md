@@ -27,7 +27,8 @@ uvm run --rm node:26 -- node -p '6*7'
 | `tools/stubs.py`, `tools/adhoc.py` | the stand-ins, and their signature of the kind that Apple's linker makes |
 | `tools/analyze.py` | reads the programs in a folder: Apple's libraries they need, the oldest macOS they run on, signatures, commands they call; compares with `base/` |
 | `tools/lib.sh` | `check` and `same` for the test scripts |
-| `ci/tool.sh` | all of that for one tool on Linux; `.github/workflows/layers.yml` runs it for the tools in `ci/request` |
 | `base/` | names of what recovery 15.8.3 holds and lacks, from earlier sessions' logs |
 
 `cc` and `basics` are ours: a C compiler that works without Apple's SDK, and the small programs that recovery lacks, compiled from source.
+
+The Mac sessions that tested them and the analysis on Linux (`mac/`, `ci/`) are on the branch `claude/project-thread-apw05t`.

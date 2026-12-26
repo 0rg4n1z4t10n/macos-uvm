@@ -6,7 +6,7 @@ tool in [layers/](../layers/README.md). 26 December 2026.
 The table's State says how far each one is:
 
 - **In the VM:** the recipe made its layer in the VM on one of GitHub's Intel Macs and its test script ran there, so many checks passed. Runs: session 2, 51754281384; session 3, 51778248213; session 4, 51790392927; session 5, 51900139653; session 6, 52008338483; the logs are on `vmm-logs/RUN-tools`.
-- **Fix written:** the cause is taken from the log or the tool's source and the fix is tried on Linux as far as that goes. The next Mac session has to confirm it.
+- **Fix written:** the cause is taken from the log or the tool's source and the fix is tried on Linux as far as that goes. A Mac has to confirm it.
 - **Analysed:** the maker's macOS builds for both kinds of Mac were read on Linux (libraries, oldest macOS, signatures, commands they call) and compared with the whole list of what recovery
   has, taken from it on 25 December: 927 library files and 504 commands. The test script passed with a Linux copy of the same tool, sometimes an older version. That shows the test is right, not that the Mac build runs.
 
@@ -14,7 +14,7 @@ The table's State says how far each one is:
 
 | Tool | Version | Added to the base | Size on disk, Intel / ARM | Needs macOS | State | What fails or is open |
 |---|---|---|---|---|---|---|
-| Node.js, npm | 26.15.1 | nothing but the tool, once our agent gives commands a security session (written, passes); on releases up to 0.0.11 the layer keeps programs from setting their title, which npm does first and which ends node there | 236 / 233 MB | 13.5 | **in the VM, 9 of 9** | npm packages with C++ parts need the `cc` layer and `python` |
+| Node.js, npm | 26.15.1 | nothing but the tool, from the release on whose agent gives commands a security session; on 0.0.12 and older the layer keeps programs from setting their title, which npm does first and which ends node there | 236 / 233 MB | 13.5 | **in the VM, 9 of 9** | npm packages with C++ parts need the `cc` layer and `python` |
 | Python, uv | 3.14.11, 0.14.0 | nothing but the tool (standalone build) | 115 / 98 MB | 10.15 / 11 | **in the VM, 14 of 14** | uv asks Apple's certificate service (`trustd`), which isn't there, so the layer's `SSL_CERT_FILE` points it to the certificates that curl uses. `curses.panel` (`libpanel` missing); tkinter needs windows; `uvm push` refuses `ctypes/macholib/dyld.py` because of its name |
 | Go | 1.27.5 | two settings (`SSL_CERT_FILE`, `GODEBUG`), so that it checks servers itself; `cc` for cgo | 265 / 255 MB | 13 | **in the VM, 9 of 9** with `cc` | programs built with a Go older than 1.27 ask Apple's `trustd` about servers; they need the certificate services as a layer, which works (session 3) |
 | Rust, Cargo | 1.101.0 | `cc` as its linker | 530 / 454 MB | 13.1 to 14 | **in the VM, 9 of 9** with `cc` | without `cc`: `cargo check` and Clippy only |
@@ -139,26 +139,24 @@ source offered beside it, and a closed app never goes into a public layer. Our r
 | Android Studio and SDK | Google's terms | no, recipe only |
 | `svc` | copies of Apple's job files, made from the recovery image | no, never |
 
-A layer that is published has to carry the licence texts of what's in it. Looked up in the layers' files on 25 December: `node`, `python`, `go`, `java`, `cc`, `ruby`, `homebrew` and the gems have theirs; `rust`, `git`, `cmake`, `macports`, `playwright` and uv in `python` don't, because the download lacks them or the recipe removes the documentation. Their recipes have to add them first.
+A layer that is published has to carry the licence texts of what's in it. In all recipes' layers but two they are there, from the download or added by the recipe: `macports` and `playwright` still lack theirs, and the apps haven't been checked.
 
 The open source and research behind these layers is in [credits.md](credits.md#what-helped-with-the-tools).
 
-## What the Mac session has to show
+## How this was tested
 
-One Intel Mac at a time, one VM at a time, in sessions of up to 45 minutes (`layers/mac/live/`, started by `.github/workflows/tools-mac.yml`):
+Six sessions on GitHub's Intel Macs, one VM at a time, with the logs on `vmm-logs/RUN-tools`. The scripts of those sessions, the probes that found the causes, and the Linux analysis are on the branch
+`claude/project-thread-apw05t`, in `layers/mac` and `layers/ci`. The sessions made each layer the way `uvm build` does, with the recipe's own steps, but not with `uvm` itself.
 
-1. Done in sessions 1 and 2: the list of recovery's commands and libraries, and the layers and tests above.
-2. Done in session 3: with Apple's certificate services as a layer (the control channel stream's recipe `runner`: `trustd`, `securityd`, `dirhelper`), uv and Go work with no setting at all, and the switch to launchd in a running VM works.
-3. Session 4, first Mac, done: Homebrew, Node, Go and Ruby pass every check. Recovery has 83 MB of fonts, 130 families, and draws text in the VM without Apple's font service. Then the Mac was lost; the next goes on with Java's text, CocoaPods and fastlane.
-4. Session 4, done: Java draws text. The causes of the browsers' ends, by a small library that says where a program ended itself (`mac/probe/trace.c`).
-5. Session 5, done: CocoaPods, MacPorts, VS Code's command line, Chromium and Chrome.
-6. Session 6, done: fastlane, Zed's command, the browsers' whole tests with `apps`.
-7. Next, scripts 073 on: WebKit with `appleeventsd`, WebKit and Chrome beside a window server; then Firefox without its crash reporter.
-8. `uvm build` with the published PKG makes the same Node layer, and what a program that uses the processor's `vmcall` instruction does to the VM.
+Still open:
+
+- WebKit with `appleeventsd`, Chrome and WebKit beside a window server, Firefox without its crash reporter.
+- A layer made with `uvm build` from the published PKG.
+- Every layer on Apple silicon: the recipes have both kinds of downloads, only the Intel ones ran.
 
 ## What would make recipes simpler in `uvm`
 
-- A `fetch` step with address and SHA-256, done on the host. Today `layers/tools/fetch.sh` has to run before `uvm build`.
+- A `fetch` step with address and SHA-256, done on the host. Today `layers/tools/prepare.sh` has to run before `uvm build`.
 - `env` and links in `uvm-layer.json`. Today a layer's settings are in an `env.sh` that the user has to source.
 - Other layers attached while one is built, so that CocoaPods and fastlane needn't carry a compiler along and drop it again.
 - A writable `/usr/local`, for Homebrew on Intel. Bases with `uvm-init writable` (KVM stream, 040f874e) have it: one call makes the folder writable and costs nothing before. On older ones `layers/homebrew/setup.sh` copies what is there to the work disk, mounts a 32 MB file system
