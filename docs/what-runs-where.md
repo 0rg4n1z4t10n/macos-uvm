@@ -154,7 +154,7 @@ Waits with two asks, 11 starts from 07:41 to 10:20 UTC: 2.5 to 25 minutes, media
 
 GitHub runs twenty of our jobs at once, five of them on Macs. `mac-turn.yml` stands before each job that needs a Mac, `mac-session.yml` calls it by itself, and `stream:` names who asks. The order is the list `ORDER` in `mac_desk.py`.
 
-- Seven sessions may run or wait at GitHub, as finding a Mac takes some ten minutes. The others wait with us, the first in the order first. Who has waited half an hour goes ahead of all that haven't.
+- Seven sessions may run or wait at GitHub, as finding a Mac takes some ten minutes. The others wait with us, the first in the order first. Who has waited two hours (half an hour until 26 December) goes ahead of all that haven't, so the order holds and nobody waits forever.
 - Each kind of Mac has its own line: seven for `macos-15-intel`, five for any other, such as `macos-26-intel`. A run that asks for two kinds waits until both have room, so ask for them in separate workflows.
 - **Somebody can be put first.** `vmm/ci/mac-first` on `claude/project-thread-jbhtcc` names streams, runs or workflow files, one a line, the first line first. Each desk reads it from there at every step, so a change needs only a push of that file.
 - **Streams on hold get no Mac.** A `hold` line in the same file names them. Their runs end before they ask, and the desk starts them again when the line goes; a run that has a line of its own there still gets one.

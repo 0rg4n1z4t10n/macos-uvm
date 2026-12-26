@@ -4,6 +4,7 @@ import os, sys, time, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mac_desk as m
+m.AGE = 30 * 60
 
 LINUX, MAC, T0 = "ubuntu-latest", "macos-15-intel", 1_800_000_000
 

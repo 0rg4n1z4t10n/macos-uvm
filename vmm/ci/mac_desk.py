@@ -17,9 +17,9 @@ mac_desk.py desk          one job for the whole repository (session-watch.yml): 
 Needs gh with GH_TOKEN (actions: write), GITHUB_REPOSITORY and, for turn, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT and GITHUB_OUTPUT."""
 import base64, calendar, collections, concurrent.futures, json, os, re, subprocess, sys, time, urllib.parse
 
-ORDER = "uvm arm64 checks hostbase versions ports runner vmm channel xcode tools memory".split()
+ORDER = "arm64 uvm runner hostbase tools xcode versions ports checks vmm channel memory".split()
 MAC = "macos-15-intel"
-LINE, OTHER_LINE, AGE = {MAC: 7}, 5, 30 * 60
+LINE, OTHER_LINE, AGE = {MAC: 7}, 5, 120 * 60
 SILENT, RETRIES, IDLE, STEP, LONGEST = 120, 5, 600, 20, 340 * 60
 # Copies tens of gigabytes at a time, and loses hours with a Mac.
 PATIENT = {"xcode": 200}
