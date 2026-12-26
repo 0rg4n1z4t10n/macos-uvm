@@ -19,7 +19,8 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 what=${1:-full} root=${ROOT:-} old=
 if [ "${1:-}" = recovery ]; then
-  case $(sed -n '/<key>ProductVersion</{n;s/.*<string>\(.*\)<.*/\1/p;}' "$root/System/Library/CoreServices/SystemVersion.plist" 2> /dev/null) in 10.*) old=1 ;; esac
+  version=$(sed -n '/<key>ProductVersion</{n;s/.*<string>\(.*\)<.*/\1/p;}' "$root/System/Library/CoreServices/SystemVersion.plist" 2> /dev/null || true)
+  old=${OLD_GUEST-$(awk -v version="$version" -v when=image -f "$here/../toggles/toggles.awk" "$here/../toggles/toggles.tsv" | sed -n 's/^OLD_GUEST=//p')}
 fi
 guest=${GUEST:-$here/../guest/build${old:+/old}}
 line() { local IFS=$'\t'; printf '%s\n' "$*"; }

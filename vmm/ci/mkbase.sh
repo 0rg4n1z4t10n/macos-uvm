@@ -57,7 +57,7 @@ kc=$(sudo find "$pre" -path "*/boot/System/Library/KernelCollections/BootKernelE
 for f in KernelCollections/BootKernelExtensions.kc PrelinkedKernels/prelinkedkernel Caches/com.apple.kext.caches/Startup/kernelcache; do
   [ -n "$kc" ] || ! sudo test -f "$mnt/System/Library/$f" || kc=$mnt/System/Library/$f; done
 [ -n "$kc" ] || { echo "no kernel for macOS $version in BaseSystem.cdr" >&2; exit 1; }
-case $version in 10.16*) old= ;; 10.*) old=1 ;; *) old= ;; esac
+old=$(awk -v version="${version/#10.16*/11.0.1}" -v when=image -f "$here/../toggles/toggles.awk" "$here/../toggles/toggles.tsv" | sed -n 's/^OLD_GUEST=//p')
 if [ -n "$old" ]; then
   [ "${SECURE:-}" != 1 ] || { echo "SECURE=1 is for macOS 11 and later, this is $version" >&2; exit 1; }
   [ "${PREBUILT:-}" = 1 ] || make -s -C "$here/../guest" old > /dev/null
