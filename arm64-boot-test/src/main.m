@@ -796,6 +796,8 @@ static void give_kept(NSString *file, const char *command) {
     NSMutableString *said = [NSMutableString string];
     while (fd >= 0 && ask_next(fd, &kind, piece, 4096) >= 0 && kind != ASK_EXIT) [said appendString:@(piece) ?: @""];
     if (fd >= 0) close(fd), printf("the VM has %s, %lu KB, after %.0f ms. %s\n", file.lastPathComponent.UTF8String, (unsigned long)d.length >> 10, now_ms() - from, said.UTF8String);
+    if (fd >= 0 && [file.lastPathComponent hasPrefix:@"graphics-"] && base_keeps_rules())
+        printf("%s %s that app's own sandbox rules from an earlier start\n", file.lastPathComponent.UTF8String, memmem(d.bytes, d.length, "CompiledSandbox", 15) ? "has" : "lacks");
     free(piece);
 }
 
@@ -835,6 +837,8 @@ static int take_rules(void *unused) {
         else bad = -1;
     }
     unlink(fresh.fileSystemRepresentation);
+    static bool said;
+    if (!said && (!bad || bad == TAKE_NOTHING)) said = true, printf("macOS's services %s sandbox rules that earlier starts had kept\n", bad ? "needed only" : "needed more than the");
     if (bad == TAKE_TOUCHED) printf("somebody uses the VM now, so no more sandbox rules are kept from this start\n");
     else if (bad > 0 && bad != TAKE_NOTHING) printf("the new sandbox rules couldn't be kept: %d\n", bad);
     return bad;

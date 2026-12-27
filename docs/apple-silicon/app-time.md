@@ -25,6 +25,10 @@ The waits of 5 ms and more add up to 117 ms. The largest is 35 ms right before t
 
 A faster guest screen and WebKit's own kept rules were tried and gave nothing ([kept.md](kept.md)).
 
+### The size of the screen
+
+The bigger the Mac's screen, the bigger the VM's, and so the pictures that its window server puts together. Web Browser with all kept things, in turns on an M5 Max (27.3.1, code of 0.0.43, 10 starts each, load about 5, power mode unknown): middle 701 ms (686 to 714) with 1512 x 982 points, 721 ms (699 to 742) with 2056 x 1329, both at two dots per point. Nearly all of the 20 ms are between the app's start and its first window. The kept files grow when somebody uses the browser (11.1 MB after a day against 6.8), but that costs nothing: 715 against 713 ms in turns, 8 starts each.
+
 ## Disk Utility
 
 0.75 s from the click with kept rules, 0.83 in this sample without. The app's program starts at 0.32 s and does 176 ms of work until the picture:

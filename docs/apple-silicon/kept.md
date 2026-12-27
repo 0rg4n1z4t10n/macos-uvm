@@ -128,3 +128,5 @@ An earlier turn of 8 starts gave 860 against 878 for Disk Utility and 843 agains
 - **One, two or four readers** for the list: no difference, so the way through the disk is the limit, not the processors.
 - **WebKit's own translated rules** (`CompiledSandbox`): the file is kept, but WebKit makes it anew, since its folder's protection mark is lost on the way. With the mark put back WebKit takes the file, and the start is no shorter (712 against 708 ms, 9 starts each in turns, 27.3.1).
 - **A screen of 120, 240 or 480 pictures a second** instead of 60: macOS takes it, the starts stay the same or get up to 20 ms longer.
+
+Since 0.0.44 the log says whether the kept sandbox rules were there: a line on the app's own ("graphics-web-browser-... has that app's own sandbox rules from an earlier start") and one on those of macOS's services, once the first picture is there. Before, one had to guess it from the start time.
