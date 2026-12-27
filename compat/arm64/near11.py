@@ -12,6 +12,7 @@ md = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
 class Driver:
     def __init__(self, path):
         b = self.b = arm64e(v.open("/System/Library/Extensions/" + path))
+        self.fixups, self.imports = 0, []
         self.segments, self.names, self.bound, p, symbols, ext = [], {}, {}, 32, [], (0, 0)
         for _ in range(struct.unpack_from("<I", b, 16)[0]):
             c, s = struct.unpack_from("<2I", b, p)
@@ -28,7 +29,14 @@ class Driver:
                         self.names[value] = name
             if c == 0xB:
                 ext = struct.unpack_from("<2I", b, p + 8 + 14 * 4)
+            if c == 0x80000034:
+                self.fixups = struct.unpack_from("<I", b, p + 8)[0]
             p += s
+        if self.fixups:
+            _, _, table, text, count, _, _ = struct.unpack_from("<7I", b, self.fixups)
+            for i in range(count):
+                at = self.fixups + text + (struct.unpack_from("<I", b, self.fixups + table + 4 * i)[0] >> 9)
+                self.imports.append(b[at:b.index(b"\0", at)].decode())
         for i in range(ext[1]):
             at, what = struct.unpack_from("<iI", b, ext[0] + 8 * i)
             if what >> 27 & 1:
@@ -55,16 +63,20 @@ class Driver:
                 page[r[0]] = int(r[1][1:], 16)
             if x.mnemonic in ("add", "ldr") and r[1] in page:
                 page[r[0]] = page[r[1]] + (int(r[2][1:], 16) if len(r) > 2 else 0)
-                if page[r[0]] in self.bound:
-                    return self.bound[page[r[0]]]
+                if self.held(page[r[0]]):
+                    return self.held(page[r[0]])
         return hex(va)
 
-    def slot(self, table, n):
-        va = table + 16 + n
-        if va in self.bound:
-            return self.bound[va]
+    def held(self, va):
+        """The name of what a pointer in the driver's data points to."""
         o = self.at(va)
-        return self.names.get(struct.unpack_from("<Q", self.b, o)[0] & 0xFFFFFFFF, "?") if o else "?"
+        if va in self.bound or not o:
+            return self.bound.get(va)
+        v = struct.unpack_from("<Q", self.b, o)[0]
+        return self.imports[v & 0xFFFF] if self.fixups and v >> 62 & 1 else self.names.get(v & 0xFFFFFFFF)
+
+    def slot(self, table, n):
+        return self.held(table + 16 + n) or "?"
 
 
 for one in sys.argv[2:]:
@@ -74,7 +86,7 @@ for one in sys.argv[2:]:
         continue
     path, _, where = one.partition(":")
     d = Driver(path)
-    print(path, len(d.places), "names", len(d.bound), "bound")
+    print(path, len(d.places), "names", len(d.bound) + len(d.imports), "imports")
     text = next(s for s in d.segments if s[3] == "__TEXT_EXEC")
     tables = {n[4:]: a for a, n in d.names.items() if n.startswith("__ZTV")}
     for o in where.split(","):
@@ -117,6 +129,8 @@ for one in sys.argv[2:]:
                 given[r[0][1]] = r[-1][1:]
             elif r and r[0] in ("w1", "w2", "w3", "x1", "x2") and x.mnemonic[:2] not in ("st", "cm", "bl"):
                 given.pop(r[0][1], None)
+            elif x.mnemonic in ("and", "ands", "tst", "ubfx") and "#" in x.op_str:
+                say = "mask " + ", ".join(y for y in r if y[0] == "#")
             if say and say.startswith("calls"):
                 say += "".join(f" #{k}={given[k]}" for k in sorted(given))
                 given = {}
