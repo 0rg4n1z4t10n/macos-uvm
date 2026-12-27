@@ -11,6 +11,7 @@ NSString *remote_name(void); /* nil before the set-up */
 int remote_open(const char *dir, NSString *key);
 /* The same way in, to a port of this Mac. */
 int remote_to_port(int port);
-/* Experiments on this Mac itself for that key, in the sandbox of lab.c, for so many hours. Opens nothing if one of its limits doesn't hold. */
-int lab_session(NSString *key, int hours, bool windows);
+/* Experiments on this Mac itself for that key, in the sandbox of lab.c, for so many hours. Opens nothing if one of its limits doesn't hold, except
+ * that the kinds of this Mac's numbers in KNOWN may be read, since the user has said so. */
+int lab_session(NSString *key, int hours, bool windows, const char *known);
 void remote_close(void);

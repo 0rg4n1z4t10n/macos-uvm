@@ -1,6 +1,9 @@
 /* The window: explains what the test does, starts uvm-boot-test and shows what it prints. BootTest --picture FILE draws the window into a PNG and ends. */
 #import <AppKit/AppKit.h>
 #include "stamp.h"
+#ifdef LAB
+#include "lab.h"
+#endif
 
 static NSString *const facts[][2] = {
     {@"Downloads", @"@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Safari and Calculator download 2.5 GB more, once. Nothing is uploaded."},
@@ -121,11 +124,18 @@ static NSString *with_times(NSMutableString *waiting, NSString *new, BOOL all) {
         [kept writeData:[s dataUsingEncoding:NSUTF8StringEncoding]];
         dispatch_async(dispatch_get_main_queue(), ^{ [self add:s]; });
     };
-    t.terminationHandler = ^(NSTask *ended) { dispatch_async(dispatch_get_main_queue(), ^{ self->task = nil; [self update]; }); };
+    t.terminationHandler = ^(NSTask *ended) { dispatch_async(dispatch_get_main_queue(), ^{ self->task = nil; [self update]; }); [self after:ended arguments:arguments]; };
     NSError *bad = nil;
     if ([t launchAndReturnError:&bad]) task = t;
     else [self add:bad.localizedDescription];
     [self update];
+}
+
+- (void)after:(NSTask *)ended arguments:(NSArray<NSString *> *)arguments {
+#ifdef LAB
+    if (![arguments[0] isEqual:@"lab"] || ended.terminationStatus != LAB_ASKED) return;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{ if (!self->task) [self allow:arguments]; });
+#endif
 }
 
 - (void)check:(id)sender { [self start:@[@"check"]]; }
@@ -184,6 +194,20 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
 - (void)remote:(id)sender { [self openRemote:NO]; }
 - (void)night:(id)sender { [self openRemote:YES]; }
 #ifdef LAB
+/* All other limits held, but some of what tells this Mac from others can be read. Goes on only with the user's word for just these. */
+- (void)allow:(NSArray<NSString *> *)arguments {
+    NSArray<NSString *> *parts = [text.string componentsSeparatedByString:@LAB_ASKS];
+    if (parts.count != 2 || arguments.count > 4) return;
+    NSString *kinds = [parts[1] componentsSeparatedByString:@"\n"][0];
+    NSAlert *a = [NSAlert new];
+    a.messageText = @"Experiments could read some of this Mac's numbers";
+    a.informativeText = [NSString stringWithFormat:@"All other limits hold, but macOS's sandbox doesn't hide: %@.\n\nNothing is open yet. With Open Anyway, programs of this session could read these. They aren't read on purpose, "
+                                                    "and stay out of files, logs and messages.", [[kinds stringByReplacingOccurrencesOfString:@"-" withString:@" "] stringByReplacingOccurrencesOfString:@"," withString:@", "]];
+    [a addButtonWithTitle:@"Cancel"];
+    [a addButtonWithTitle:@"Open Anyway"];
+    if ([a runModal] == NSAlertFirstButtonReturn + 1) [self start:[arguments arrayByAddingObject:kinds]];
+}
+
 - (void)experiments:(id)sender {
     NSString *name = remote_name(), *line = remote_key;
     if (!name) return [self remote:sender];
@@ -197,7 +221,7 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
          "They can use the hypervisor, for two VMs at most, the graphics card, "
          "and up to half of the memory. While it has power, the Mac doesn't go to sleep meanwhile, and with windows its display stays on.\n\n"
          "Windows are off unless you tick the box. Timing an app up to its picture needs them. With it they can open windows here, and they can see the names of the apps that run, which windows are open and where, not what is in them.\n\n"
-         "The app tries these limits first and opens nothing if one doesn't hold. Each command shows here, but not text that is sent to a command to read. Stop, quitting the app or the end of the time ends everything that was started.",
+         "The app tries these limits first and opens nothing if one doesn't hold. If only a number of this Mac can be read, like a serial number, it asks you first. Each command shows here, but not text that is sent to a command to read. Stop, quitting the app or the end of the time ends everything that was started.",
         @[@"1 Hour", @"3 Hours", @"6 Hours", @"12 Hours", @"Cancel"], @"ssh-ed25519 …", &line, @"Let experiments show windows", &windows);
     if (pressed < 0 || pressed >= (NSInteger)hours.count) return;
     until = [NSDate dateWithTimeIntervalSinceNow:hours[pressed].doubleValue * 3600];

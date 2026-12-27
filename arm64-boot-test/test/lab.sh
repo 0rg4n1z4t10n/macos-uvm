@@ -49,6 +49,9 @@ echo "some data" | on 'cat > file'; check "a file arrives" grep -q "some data" "
 check "the command is in the log" grep -q "cat > file" /tmp/lab.log
 check "no home folder" test -z "$(on "ls /Users/$USER" 2> /dev/null)"
 check "Apple's download server answers" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_code}' -r 0-9 $(tail -1 versions.txt | cut -d' ' -f3)")" = 206
+on 'ioreg -l -w0' | grep -oE '"[^"]+" = ' | sort | uniq -c | sort -rn > "$out/properties.txt"; echo "properties that can be read of macOS's devices: $(wc -l < "$out/properties.txt")"
+check "some of the devices' properties can be read" grep -q '"IOClass"' "$out/properties.txt"
+check "but none of a disk or of the machine" test -z "$(grep -E 'BSD Name|Characteristics|IOPlatform|IOMedia|Removable|IOMAC|IOObjectClass' "$out/properties.txt")"
 inside=$(on vm); check "the hypervisor answers inside as outside: $outside, $inside" test "$inside" = "$outside"
 on 'draw metal' > "$out/draw.txt" 2>&1; echo "graphics card: $(grep -c ': right' "$out/draw.txt") right, $(grep -c ': WRONG' "$out/draw.txt") wrong"; tail -3 "$out/draw.txt"
 for _ in 1 2 3; do on 'vm stay' > /dev/null 2>&1 & sleep 0.7; done; sleep 1

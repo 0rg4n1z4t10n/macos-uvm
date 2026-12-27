@@ -214,20 +214,22 @@ static void keep_awake(bool on, bool display) {
     if (!on && runs) kill(runs, SIGTERM), waitpid(runs, NULL, 0), runs = 0;
 }
 
-int lab_session(NSString *key, int hours, bool windows) {
+int lab_session(NSString *key, int hours, bool windows, const char *known) {
     time_t end = time(NULL) + MIN(MAX(hours, 1), 12) * 3600;
     if (!good_key(key) || !remote_name()) return printf("error: set the tunnel up first\n"), -1;
     NSString *log = in_cache(@"lab-log.txt"), *app = [beside(@"x").stringByDeletingLastPathComponent.stringByDeletingLastPathComponent stringByAppendingPathComponent:@"Helpers"];
     lab l = {.folder = strdup(in_cache(@"lab").fileSystemRepresentation), .ours = strdup(cache_dir().fileSystemRepresentation), .app = strdup(app.fileSystemRepresentation),
              .home = strdup(getenv("HOME") ?: "/var/empty"), .server = strdup(beside(@"uvm-remote").fileSystemRepresentation), .key = strdup(key.UTF8String),
-             .log = fopen(log.fileSystemRepresentation, "a"), .most_bytes = 40ll << 30, .keep_free = 20ll << 30, .most_vms = 2, .most_memory = (long long)NSProcessInfo.processInfo.physicalMemory / 2, .windows = windows, .over = lab_over};
+             .log = fopen(log.fileSystemRepresentation, "a"), .most_bytes = 40ll << 30, .keep_free = 20ll << 30, .most_vms = 2, .most_memory = (long long)NSProcessInfo.processInfo.physicalMemory / 2, .windows = windows, .known = known, .over = lab_over};
     signal(SIGTERM, stop_lab), signal(SIGINT, stop_lab), signal(SIGHUP, stop_lab), signal(SIGPIPE, SIG_IGN);
     printf("the limits are tried first. If one doesn't hold, nothing is opened\n");
     int bad = lab_limits(&l), port;
     if (bad || lab_stops || lab_open(&l, &port) < 0 || remote_to_port(port)) {
         printf(bad ? "%d of the limits don't hold on this Mac, so the session isn't opened\n" : "the session isn't opened\n", bad);
         lab_close(), remote_close();
-        return 1;
+        const char *names = lab_stops ? NULL : lab_only_names(bad);
+        if (names) printf(LAB_ASKS "%s\n", names);
+        return names ? LAB_ASKED : 1;
     }
     printf("EXPERIMENTS ON THIS MAC: whoever has the private key of\n  %s\ncan run commands in the sandbox%s. Stop ends it and all that it started. Each command shows here and in %s, but not what is sent to it to read\n", key.UTF8String, windows ? " and show windows" : "", log.UTF8String);
     for (unsigned i = 0; !lab_stops && time(NULL) < end && getppid() != 1; i++, usleep(200000)) if (i % 50 == 0) keep_awake(true, windows);

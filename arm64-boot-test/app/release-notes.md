@@ -3,6 +3,11 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.29:**
+  - Experiments on This Mac: programs in the sandbox can ask the Mac's devices only for what the graphics card needs, by name. Before, the serial numbers of the disk and the battery and the Bluetooth address could be read on a real Mac, so the app rightly opened nothing.
+  - If only such a number can still be read, the app says which kind and asks before it opens a session.
+  - A session of experiments keeps the Mac awake while it has power, and with windows its display too.
+  - The version is in the name of the download, of the disk image and in the window's title.
 - **New since 0.0.28:**
   - **Open in the VM > Compare Ways to Start Terminal** starts Terminal 30 times in five ways, in turns, and gives the median, lowest and highest time from the click to the picture for each. Two more starts are watched closely, to see what Terminal waits for.
   - An app starts as soon as the VM's window server is there. Two helpers that asked for it before are gone.

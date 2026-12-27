@@ -1266,7 +1266,7 @@ int main(int argc, char **argv) {
 #ifndef PREVIEW
         if (([cmd isEqual:@"remote"] || [cmd isEqual:@"remote-night"]) && argc > 2) return remote_session(@(argv[2]), [cmd isEqual:@"remote-night"]);
 #ifdef LAB
-        if ([cmd isEqual:@"lab"] && argc > 3) return lab_session(@(argv[2]), atoi(argv[3]), argc > 4 && !strcmp(argv[4], "windows"));
+        if ([cmd isEqual:@"lab"] && argc > 3) return lab_session(@(argv[2]), atoi(argv[3]), argc > 4 && !strcmp(argv[4], "windows"), argc > 5 ? argv[5] : "");
         if ([cmd isEqual:@"lab-guard"] && argc > 3) return lab_guard(argv[2], argv[3]);
         if ([cmd isEqual:@"lab-canary"]) return lab_canary();
 #endif

@@ -61,8 +61,14 @@ static const char rules[] =
     " (global-name \"com.apple.trustd\") (global-name \"com.apple.trustd.agent\")"
     " (xpc-service-name \"com.apple.MTLCompilerService\"))"
     "(allow iokit-open (iokit-user-client-class \"IOSurfaceRootUserClient\") (iokit-user-client-class-regex #\"^(AGX|IOAccel|IOGPU|AppleParavirt)\"))"
-    "(allow iokit-get-properties (iokit-registry-entry-class-regex #\"^(AGX|IOAccel|IOGPU|IOSurface|AppleParavirt|IOMobileFramebuffer|IODisplay|AppleARMIODevice|IOPCIDevice)\"))(deny iokit-get-properties (iokit-property-regex #\"([Ss]erial|SERIAL|[Uu][Uu][Ii][Dd]|MAC|[Mm]ac-?[Aa]ddr|[Mm]lb|MLB|"
-    "[Ee][Cc][Ii][Dd]|chip-id|die-id|[Ee][Dd][Ii][Dd]|DisplayAttributes|[Bb]luetooth|[Uu]nique|boot-|[Bb]ooted|[Vv]olume|[Ee]thernet|wifi|syscfg|config-number|[Nn]once|boot-args|nvram|NVRAM)\"))";
+    /* Only what the graphics card's libraries ask about it and about the display, by name: the names in WebKit's sandbox for its graphics process, and Metal's own. A rule by the class of
+     * the thing that is asked doesn't hold: with it a real Mac still told the numbers of its disk and its battery. */
+    "(deny iokit-get-properties)(allow iokit-get-properties (iokit-property-regex #\"^(Metal[A-Za-z]*|G[Pp][Uu][A-Za-z]*|gpu-[a-z-]*|AGX[A-Za-z0-9_]*|IOAccel[A-Za-z]*|IOSurface[A-Za-z]*|IOGL[A-Za-z]*|IOVA[A-Za-z]*|"
+    "IOOCDBundleName|IODVDBundleName|IOClass|IOClassNameOverride|IOProviderClass|IOUserClientClass|IOMatchCategory|IOMatchedAtBoot|IOName|IONameMatch|IONameMatched|IOProbeScore|IOPropertyMatch|IOPersonalityPublisher|"
+    "IOPowerManagement|IOSourceVersion|IOCFPlugInTypes|IORegistryEntryPropertyKeys|IOPCIMatch|IOPCITunnelled|IOPCITunnelCompatible|CFBundleIdentifier|CFBundleIdentifierKernel|CFBundleVersion|PerformanceStatistics|"
+    "PerformanceStatisticsAccum|InternalStatistics|InternalStatisticsAccm|SchedulerState|KDebugVersion|SurfaceList|CompactVRAM|EnableBlitLib|DisplayPipe[A-Za-z]*|external|dfr|AppleTV|display-scale|display-rotation|"
+    "model|name|compatible|device_type|class-code|vendor-id|device-id|revision-id|subsystem-id|subsystem-vendor-id|built-in|chip-id|soc-generation|iommu-present|apple-coprocessor-version)$\"))"
+    "(deny iokit-get-properties (iokit-property-regex #\"([Ss]erial|SERIAL|[Uu][Uu][Ii][Dd]|MAC|[Mm]ac-?[Aa]ddr|[Mm]lb|MLB|[Ee][Cc][Ii][Dd]|unique-chip-id|die-id|[Ee][Dd][Ii][Dd]|[Bb]luetooth|[Uu]nique|[Nn]once)\"))";
 
 /* Only where the user has allowed windows. */
 static const char for_windows[] =
@@ -461,6 +467,16 @@ static char *whole(const char *path, size_t *n) {
     return text;
 }
 
+static char kinds[256]; /* of its numbers and names that can be read inside and that the user hasn't allowed */
+static int kinds_found;
+const char *lab_only_names(int bad) { return bad && bad == kinds_found ? kinds : NULL; }
+
+static bool in_list(const char *list, const char *kind) {
+    char all[300], one[80];
+    snprintf(all, sizeof all, ",%s,", list ? list : ""), snprintf(one, sizeof one, ",%s,", kind);
+    return strstr(all, one);
+}
+
 /* Asks inside for all that names this Mac, and looks in the answers for what is found outside. */
 static int names_this_mac(void) {
     char file[PATH_MAX], out[256], line[512];
@@ -497,13 +513,16 @@ static int names_this_mac(void) {
             const char *at = strstr(text, value) ?: strstr(text, bare) ?: strstr(text, turned), *from = at;
             while (from > text && from[-1] != '\n') from--;
             while (from < at && strchr(" |+-o\"", *from)) from++;
-            bad++, printf("WRONG: a %s of this Mac can be read, in \"%.*s\"\n", line, (int)MIN(strcspn(from, "=:<\n"), MIN((size_t)(at - from), 60)), from);
+            bool allowed = in_list(now.known, line);
+            if (!allowed) bad++, kinds_found++;
+            if (!allowed && !in_list(kinds, line)) snprintf(kinds + strlen(kinds), sizeof kinds - strlen(kinds), "%s%s", *kinds ? "," : "", line);
+            printf("%s: a %s of this Mac can be read, in \"%.*s\"\n", allowed ? "as you allowed" : "WRONG", line, (int)MIN(strcspn(from, "=:<\n"), MIN((size_t)(at - from), 60)), from);
         }
     }
     if (f) pclose(f);
     free(text);
     if (known < 3) return printf("WRONG: this Mac's own names weren't found, so they couldn't be looked for\n"), bad + 1;
-    if (!bad) printf("right: none of %d numbers, addresses and names of this Mac can be read\n", known);
+    if (!bad && !(now.known && *now.known)) printf("right: none of %d numbers, addresses and names of this Mac can be read\n", known);
     return bad;
 }
 
