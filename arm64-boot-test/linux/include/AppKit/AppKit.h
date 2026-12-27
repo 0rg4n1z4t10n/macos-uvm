@@ -303,6 +303,7 @@ FRAMEWORK NSNotificationName const NSApplicationDidBecomeActiveNotification;
 - (void)makeKeyWindow;
 - (void)makeKeyAndOrderFront:(id)s;
 - (void)orderFrontRegardless;
+- (void)displayIfNeeded;
 @property NSInteger animationBehavior;
 - (void)miniaturize:(id)s;
 - (void)deminiaturize:(id)s;

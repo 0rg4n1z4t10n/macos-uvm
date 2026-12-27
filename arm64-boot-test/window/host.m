@@ -675,6 +675,18 @@ static NSWindow *new_window(CGRect r, int layer) {
     return w;
 }
 
+/* The first window of a program has AppKit load what all later ones use. A window that never shows does that while the VM still starts. */
+static void warm_up(void) {
+    if (getenv("UVM_COLD_WINDOW")) return;
+    @autoreleasepool {
+        NSWindow *w = new_window(CGRectMake(0, 0, 800, 600), 0);
+        [w displayIfNeeded];
+        [CATransaction flush];
+        [w close];
+    }
+    said_at(wall_ms(), false, @"its first window was tried out unseen");
+}
+
 /* Where the Mac's Dock is on the screen that stands for the guest's, as far as it keeps windows off there. */
 static void tell_dock(void) {
     NSRect v = NSScreen.mainScreen.visibleFrame;

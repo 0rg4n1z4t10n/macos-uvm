@@ -475,9 +475,10 @@ macOS 11.3 is the first version with a kernel for VMs, but Apple's restore image
 - **Free space comes from `hostfs`, not from a second disk** (`guest/hostfs-room.patch`). It also leaves 512 empty nodes in the catalog and a small tree for extended attributes, or macOS makes both when the disk becomes writable, with hundreds of MB of zeros. `test/room.sh` has `fsck.hfsplus` look at the result.
 - **The guest's part is Intel's `writable.c`** (`guest/writable.patch`).
 
-## Two small waits on the Mac's side (after 0.0.44, not measured yet)
+## Three small waits on the Mac's side (after 0.0.44, not measured yet)
 
 - **Everything that the guest or the person waits for runs with the priority of the VM's processors** (`pci/quick.h`): the four readers of a disk, the thread behind vsock, the network's receiver, the VM's frames and the two threads that feed a window. The processors have had macOS's highest class for programs since the first version, but the threads that answer them ran in the ordinary class, which macOS may put behind other work or on slower processors. `UVM_THREADS=plain` takes it back.
 - **The program that watches the guest's windows looks every 4 ms until the first app has a window**, for 10 s at most, and every 16 ms from then on, as before. A first window was seen 8 ms late in the middle. Pointer and clipboard are still looked at every 16 ms.
+- **The program for an app's windows makes one window that nobody sees while the VM still starts**, and throws it away. In a start of 0.0.42 on the owner's Mac 42 ms went by between the news of Web Browser's window and the empty window on the screen, since the first window of a program has AppKit load what all later ones use. How much of the 42 ms that is, and whether the picture comes sooner too, is open: the VM draws in the meantime. `UVM_COLD_WINDOW=1` takes it back.
 
-Neither goes into a build before it's timed in turns on a real Mac.
+None of them goes into a build before it's timed in turns on a real Mac.

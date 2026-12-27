@@ -434,6 +434,7 @@ int windows_for_app(const char *path, pid_t starter) {
     pthread_t t;
     pthread_create(&t, NULL, frames_come, NULL);
     pthread_create(&t, NULL, lines_come, NULL);
+    warm_up();
     while (!started && !presented_any) CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.02, true);
     if (NSApp.isActive) say(@"mac active 1\n");
     [NSApp run];
