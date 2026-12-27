@@ -418,3 +418,17 @@ switch is the one for all kept files, `UVM_KEEP=0`.
 each pointer in the data says which name belongs in it and where the next pointer is (`parseOrgArm64eChainedFixups` in dyld's MachOLayout.cpp). zig's linker writes the plain list. In macOS 27 that works too, but in 26 and older no function of another library was ever filled in, and the first call ended
 the program. That was the crash of the first service with our rules library, and also why our stand-in for the small start tasks had to go without the mark there. With the chain it runs with the
 mark from 12 to 27 (tried on 26.6.2 and 12.6.1), so `uvm-task-plain` is gone and one program serves all versions.
+
+**Every check on (`UVM_VMM_SECURE=1`) starts macOS 15 too.** With the base disk in memory (`ROOT=memory`) 12 to 15 hung, because Sandbox there wants a protected start disk before it allows anything else, unless the kernel says that it's a restore system. Our loader already said so for a disk that isn't in memory's place, and now it
+does for this one too. Terminal opens with all checks on 15.6.1 in 2.2 to 2.3 s and Safari in 2.8 s (one or two starts each, the owner's M5 Max). 14.6.1 and 12.6.1 still stop with `SIP=on`: launchd takes macOS's own services for foreign ones. 13.6 wasn't really tried.
+
+- **What it costs:** in this mode Sandbox of 12 to 15 takes the VM for a restore system and doesn't look for protected disks. So there it's not quite every check. `+launchd-tells` leaves the word out, and then these versions don't start this way.
+
+**`uvm-where --crashes` tells where any program of macOS crashes**, services and helpers included. macOS's own crash reports need services that we don't start.
+
+**Beyond the first picture, older versions** (26.6.2, 15.6.1, 14.6.1, 13.6 and 12.6.1, with the lines that the Mac's side sends for keys, menus and the mouse): typing in Terminal, "About" from the menu and moving a window work in Terminal and Disk Utility on all five. The network is there on all five (address, name and page from the VM's own
+gateway; the experiments have no way further out). Safari and Web Browser show that page on 26.6.2, 15.6.1 and 12.6.1. Two faults are open:
+
+- **14.6.1: Safari's page helper ends itself.** WebKit makes an AppKit application object in it, AppKit asks whether the app avoids the camera's notch, and for that CarbonCore looks at the mounted disks with the help of `coreservicesd`, which the helper's sandbox forbids. Here CarbonCore of 14.6.1 gives up (`abort`), while 13.6 and 15.6.1 go on without.
+  It isn't one of our disks (the same without them) nor the kept rules. 14.0 isn't affected. What a real Mac's recovery does differently is unknown.
+- **13.6: Return does nothing in Safari's address field.** The key goes through the menus first. The File menu's Share entry wants LinkPresentation, which this recovery doesn't hold, and the exception ends the handling of the key. 13.0 and 14.0 didn't take a typed address either, cause not looked at.
