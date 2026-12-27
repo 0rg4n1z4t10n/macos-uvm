@@ -67,9 +67,16 @@ enum VMM {
         return dirs.map { $0.appendingPathComponent(coreName) }.first { fm.isExecutableFile(atPath: $0.path) }
     }
 
+    /// The guests it runs: those of this Mac's processor. UVM_VMM_ARCH sets it for tests with a stand-in uvm-start.
+    static var guestArch: String {
+        ProcessInfo.processInfo.environment["UVM_VMM_ARCH"].map(Arch.normalize) ?? Arch.host
+    }
+
     static func unavailableReason() -> String? {
         #if os(macOS)
-        if Arch.host != Arch.amd64 { return "runs on Intel Macs only" }
+        if Arch.host == Arch.arm64 {
+            return DirectBootSession.locateStart() == nil ? "uvm-start for Apple silicon is not installed (set UVM_START)" : nil
+        }
         return locateCore() == nil ? "\(coreName) is not installed (set UVM_VMM_CORE)" : nil
         #else
         return ProcessInfo.processInfo.environment["UVM_START"] == nil ? "runs on Intel Macs only" : nil

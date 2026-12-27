@@ -33,8 +33,8 @@ final class DirectBootSession: @unchecked Sendable {
         self.bundle = bundle
         self.control = control
         config = try bundle.config()
-        guard Arch.normalize(config.arch) == Arch.amd64 else {
-            throw UVMError("the vmm backend runs amd64 guests; this image is \(config.arch)")
+        guard Arch.normalize(config.arch) == VMM.guestArch else {
+            throw UVMError("the vmm backend runs \(VMM.guestArch) guests here; this image is \(config.arch)")
         }
         self.shares = try shares.map { spec in
             guard let eq = spec.firstIndex(of: "=") else { throw UVMError.usage("bad share \(spec)") }
@@ -63,9 +63,9 @@ final class DirectBootSession: @unchecked Sendable {
         var candidates: [URL] = []
         if let env = ProcessInfo.processInfo.environment["UVM_START"] { candidates.append(URL(fileURLWithPath: env)) }
         if let core = VMM.locateCore() { candidates.append(core.deletingLastPathComponent().appendingPathComponent("uvm-start")) }
-        let dir = Executable.url.deletingLastPathComponent()
-        candidates += [dir.appendingPathComponent("../libexec/macos-uvm/uvm-start").standardizedFileURL,
-                       URL(fileURLWithPath: "/usr/local/libexec/macos-uvm/uvm-start")]
+        let dir = Executable.url.deletingLastPathComponent(), sub = Arch.host == Arch.arm64 ? "arm64/" : ""
+        candidates += [dir.appendingPathComponent("../libexec/macos-uvm/\(sub)uvm-start").standardizedFileURL,
+                       URL(fileURLWithPath: "/usr/local/libexec/macos-uvm/\(sub)uvm-start")]
         return candidates.first { fm.isExecutableFile(atPath: $0.path) }
     }
 
@@ -167,7 +167,8 @@ final class DirectBootSession: @unchecked Sendable {
         if let base = config.base { try HostBase.checkUnchanged(base) }
         try? fm.removeItem(at: vmDirectory)
         try fm.createDirectory(at: vmDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        for name in ["boot.kc", "boot-uuid", "secure-base", "image.json"] {
+        let arm64 = config.base?.layout == BaseImage.arm64Direct
+        for name in arm64 ? [] : ["boot.kc", "boot-uuid", "secure-base", "image.json"] {
             let dst = vmDirectory.appendingPathComponent(name)
             if !name.hasPrefix("boot"), !fm.fileExists(atPath: bundle.bootDirectory.appendingPathComponent(name).path) { continue }
             try fm.copyItem(at: bundle.bootDirectory.appendingPathComponent(name), to: dst)
@@ -177,7 +178,7 @@ final class DirectBootSession: @unchecked Sendable {
         for case let .image(name) in plan.map(\.source) where !fm.fileExists(atPath: bundle.diskURL(named: name).path) {
             throw UVMError("\(bundle.diskURL(named: name).path) is missing")
         }
-        let writes = try DiskWrites.prepare(directory: bundle.url, disk: bundle.diskURL, base: config.base, instance: bundle.url.lastPathComponent)
+        let writes = arm64 ? nil : try DiskWrites.prepare(directory: bundle.url, disk: bundle.diskURL, base: config.base, instance: bundle.url.lastPathComponent)
         var disks: [DirectBoot.Disk] = []
         for (i, disk) in plan.enumerated() {
             let path: String
@@ -203,9 +204,26 @@ final class DirectBootSession: @unchecked Sendable {
         let cache = DirectBoot.cacheEnvironment(hostFiles: config.base?.kind == BaseImage.hostFiles)
         for (k, v) in cache where ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
         more.merge(pause.environment) { _, ours in ours }
-        return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: shares,
+        return DirectBoot.Spec(uvmStart: uvmStart, base: arm64 ? try arm64Base() : bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: shares,
                                ports: ports, cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
                                bootArguments: ProcessInfo.processInfo.environment["BOOT_ARGS"], environment: more, writes: writes)
+    }
+
+    /// The arm64 uvm-start reads the files that belong to base.img beside it: VMDIR/base/base.img, the instance's disk.img linked, and boot/'s files.
+    func arm64Base() throws -> URL {
+        let fm = FileManager.default, dir = vmDirectory.appendingPathComponent("base", isDirectory: true)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        let image = dir.appendingPathComponent(RecoveryBase.arm64Image)
+        do { try fm.linkItem(at: bundle.diskURL, to: image) } catch { try fm.copyItem(at: bundle.diskURL, to: image) }
+        for name in RecoveryBase.arm64Files {
+            let from = bundle.bootDirectory.appendingPathComponent(name)
+            guard fm.fileExists(atPath: from.path) else {
+                if RecoveryBase.arm64Optional.contains(name) { continue }
+                throw UVMError("\(from.path) is missing: the base for Apple silicon is incomplete; `uvm rmi` the image and build it again")
+            }
+            try fm.createSymbolicLink(at: dir.appendingPathComponent(name), withDestinationURL: from)
+        }
+        return image
     }
 
     /// VMs whose backend was killed: their run folder's backend.pid names a process that is gone.

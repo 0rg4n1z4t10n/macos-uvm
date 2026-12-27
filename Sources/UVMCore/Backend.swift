@@ -74,9 +74,12 @@ public protocol VMBackend {
     /// Where uvm mounts a shared folder in the guest once its agent answers; nil when the backend or the guest does it.
     func mountPoint(for share: Share, config: VMConfig) -> String?
     func launch(bundle: VMBundle, config: VMConfig, options: LaunchOptions) async throws -> VMHandle
+    /// Whether it starts this image's base directly (uvm-start); such images go only to a backend that does.
+    func startsDirectly(_ config: VMConfig) -> Bool
 }
 
 extension VMBackend {
+    public func startsDirectly(_ config: VMConfig) -> Bool { false }
     public func features(for config: VMConfig) -> Set<BackendFeature> { features }
     public func mountPoint(for share: Share, config: VMConfig) -> String? { share.guestPath }
 
@@ -115,6 +118,9 @@ public final class ExternalBackend: VMBackend {
     /// Narrows `features` for one image.
     public var imageFeatures: ((VMConfig, Set<BackendFeature>) -> Set<BackendFeature>)?
     public var imageMountPoint: ((VMConfig, Share) -> String?)?
+    public var direct: ((VMConfig) -> Bool)?
+
+    public func startsDirectly(_ config: VMConfig) -> Bool { direct?(config) ?? false }
 
     public func mountPoint(for share: Share, config: VMConfig) -> String? {
         imageMountPoint.map { $0(config, share) } ?? share.guestPath
@@ -365,6 +371,13 @@ public enum Backends {
             return b
         }
         let arch = Arch.normalize(config.arch)
+        if config.base?.layout == BaseImage.arm64Direct {
+            guard let b = candidates.first(where: { $0.startsDirectly(config) && $0.architectures.contains(arch) }) else {
+                throw UVMError("this image starts on Apple silicon with uvm's own VMM, which isn't here")
+            }
+            if let why = b.unavailableReason() { throw UVMError("this image starts with the \(b.name) backend, which can't run here: \(why)") }
+            return b
+        }
         guard let b = candidates.first(where: { $0.architectures.contains(arch) && $0.unavailableReason() == nil }) else {
             throw UVMError("no VM backend on this Mac can run \(arch) images")
         }

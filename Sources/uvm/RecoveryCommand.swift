@@ -6,7 +6,24 @@ struct RecoveryCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "recovery",
         abstract: "The macOS versions that `from: recovery:VERSION` can name.",
-        subcommands: [Add.self, List.self])
+        subcommands: [Add.self, List.self, Base.self])
+
+    struct Base: AsyncParsableCommand {
+        static let configuration = CommandConfiguration(
+            abstract: "Apple silicon: make the base from Apple's restore image and keep it as an image.",
+            discussion: """
+            Downloads about 1.7 GB from Apple the first time (the kernel and the recovery system of the macOS that uvm's VMM was
+            checked with) and keeps about 5.5 GB in uvm's cache and 3 GB as the image. No administrator password.
+            `uvm run recovery:arm64 -- COMMAND` then runs a command in it. The image holds Apple's files: it is never pushed.
+            """)
+
+        @Argument(help: "Name for the image.") var image: String = RecoveryBase.arm64Reference
+
+        func run() async throws {
+            let ref = try RecoveryBase.makeArm64(store: try openStore(), reference: image) { Console.info($0) }
+            Console.output(ref.description)
+        }
+    }
 
     struct Add: AsyncParsableCommand {
         static let configuration = CommandConfiguration(

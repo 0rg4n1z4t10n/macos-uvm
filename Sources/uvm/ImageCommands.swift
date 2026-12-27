@@ -333,7 +333,7 @@ struct Import: AsyncParsableCommand {
         let bundle = VMBundle(url: dir)
         guard bundle.hasDisk else { throw UVMError.notFound("disk.img in \(dir.path)") }
         let config = try bundle.config()
-        if Arch.normalize(config.arch) == Arch.arm64 {
+        if Arch.normalize(config.arch) == Arch.arm64, config.base?.layout != BaseImage.arm64Direct {
             guard FileManager.default.fileExists(atPath: bundle.nvramURL.path) else { throw UVMError.notFound("nvram.bin in \(dir.path)") }
             guard config.hardwareModel != nil else { throw UVMError("config.json has no hardwareModel") }
         }

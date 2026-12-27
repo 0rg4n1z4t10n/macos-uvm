@@ -70,6 +70,9 @@ check "UDP is refused" '"$uvm" run --rm -p 53:53/udp local/x:1 2>&1 | grep "only
 check "0.0.0.0 is passed on" 'rm -rf /tmp/guest-src; "$uvm" run -d --name c -p 0.0.0.0:18090:80 local/x:1 && [ "$("$uvm" port c 80)" = 0.0.0.0:18090 ]'
 "$uvm" rm -f c
 check "two folders for one place are refused" '"$uvm" run --rm -v "$W/src:/tmp/x" -v "$W/look:/tmp/x/" local/x:1 -- true; [ $? -eq 2 ]'
+check "Apple silicon: uvm recovery base makes the base with uvm-start --make-base and keeps it as an image" 'UVM_VMM_ARCH=arm64 "$uvm" recovery base > "$W/arm64.txt" 2>&1 && grep -qx "recovery:arm64" "$W/arm64.txt" && "$uvm" inspect recovery:arm64 | grep -q "arm64-direct"'
+check "Apple silicon: uvm run starts it with base.img and its files beside it, and returns the exit code" 'UVM_VMM_ARCH=arm64 "$uvm" run --rm recovery:arm64 -- /bin/sh -c "echo arm64-ok; exit 3" > "$W/arm64-run.txt" 2>&1; [ $? = 3 ] && grep -qx arm64-ok "$W/arm64-run.txt"'
+check "Apple silicon: an Intel Mac or Linux without UVM_VMM_ARCH refuses the image" '! "$uvm" run --rm recovery:arm64 -- true 2> "$W/arm64-no.txt" && grep -q "Apple silicon\|arm64" "$W/arm64-no.txt"'
 gone() { for p; do case $(ps -o stat= -p "$p" 2> /dev/null) in ''|Z*) ;; *) return 1 ;; esac; done; }
 check "uvm stop ends a VMM that ignores the power-off, with what it started, and says so only then" 'TEST_STUCK=$W/stuck UVM_VMM_KILL_AFTER=2 "$uvm" run -d --name stuck local/x:1 > /dev/null && sleep 1 && "$uvm" stop stuck && sleep 0.5 && gone $(cat "$W/stuck") && "$uvm" rm stuck > /dev/null'
 check "a start whose guest never answers ends its VMM too" 'TEST_STUCK=$W/stuck2 TEST_SILENT=1 UVM_VMM_KILL_AFTER=2 UVM_START_TIMEOUT=3 "$uvm" run --rm local/x:1 -- true 2> /dev/null; [ -s "$W/stuck2" ] && sleep 0.5 && gone $(cat "$W/stuck2")'
