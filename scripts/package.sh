@@ -114,6 +114,7 @@ fi
 # --example NAME` and `uvm bench`.
 cp -R examples "$SHARE/examples"
 cp scripts/bench.sh "$SHARE/bench.sh"
+cp scripts/try-apple-silicon.sh "$SHARE/try-apple-silicon.sh"
 [ -f runner/guest/install-runner.sh ] && cp runner/guest/install-runner.sh "$SHARE/runner/guest/"
 mkdir -p "$SHARE/runner/recovery" "$SHARE/runner/examples"
 cp runner/recovery/layer.sh runner/recovery/tools-layer.sh "$SHARE/runner/recovery/" && cp -R runner/recovery/guest "$SHARE/runner/recovery/guest"
