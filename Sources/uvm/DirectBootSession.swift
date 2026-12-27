@@ -62,8 +62,9 @@ final class DirectBootSession: @unchecked Sendable {
         let fm = FileManager.default
         var candidates: [URL] = []
         if let env = ProcessInfo.processInfo.environment["UVM_START"] { candidates.append(URL(fileURLWithPath: env)) }
-        if let core = VMM.locateCore() { candidates.append(core.deletingLastPathComponent().appendingPathComponent("uvm-start")) }
-        let dir = Executable.url.deletingLastPathComponent(), sub = Arch.host == Arch.arm64 ? "arm64/" : ""
+        let arm64 = Arch.host == Arch.arm64
+        if !arm64, let core = VMM.locateCore() { candidates.append(core.deletingLastPathComponent().appendingPathComponent("uvm-start")) }
+        let dir = Executable.url.deletingLastPathComponent(), sub = arm64 ? "arm64/" : ""
         candidates += [dir.appendingPathComponent("../libexec/macos-uvm/\(sub)uvm-start").standardizedFileURL,
                        URL(fileURLWithPath: "/usr/local/libexec/macos-uvm/\(sub)uvm-start")]
         return candidates.first { fm.isExecutableFile(atPath: $0.path) }
