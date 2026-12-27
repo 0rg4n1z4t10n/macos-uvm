@@ -37,10 +37,13 @@ static int no_clock_chip(uint8_t *k, size_t klen) {
                     if ((a & 0x9f000000) != 0x90000000 || (b & 0xffc00000) != 0x91000000 || (b >> 5 & 31) != (a & 31)) continue;
                     int64_t page = (int64_t)((uint64_t)((a >> 5 & 0x7ffff) << 2 | (a >> 29 & 3)) << 43) >> 31;
                     if (((va + p) & ~0xfffull) + (uint64_t)page + (b >> 10 & 0xfff) != name_va) continue;
-                    for (uint64_t q = p - 64; q < p + 64; q += 4) {
+                    static const uint32_t parts[] = {0xd2800000 | 0xac00 << 5, 0xf2a00000 | 0xfc23 << 5, 0xf2c00000 | 6 << 5}; /* 30000000000, in nanoseconds */
+                    int part = 0;
+                    for (uint64_t q = p; q < p + 64; q += 4)
+                        for (int i = 0; i < 3; i++) if ((rd32(k + fo + q) & ~31u) == parts[i]) part |= 1 << i;
+                    for (uint64_t q = p; part == 7 && q < p + 64; q += 4) {
                         uint32_t w = rd32(k + fo + q);
-                        if ((w & 0x7fffffe0) != (0x52800000 | 30 << 5)) continue;
-                        w &= ~(0xffffu << 5), memcpy(k + fo + q, &w, 4), found++;
+                        for (int i = 0; i < 3; i++) if ((w & ~31u) == parts[i]) w &= ~(0xffffu << 5), memcpy(k + fo + q, &w, 4), found = 1;
                     }
                 }
             }
