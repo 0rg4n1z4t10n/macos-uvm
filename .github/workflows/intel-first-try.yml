@@ -1,6 +1,6 @@
 name: Intel code on Apple silicon, first try
 
-# Builds intel-guests/first-try on one Mac, since the engine needs Apple's compiler and linker, and keeps the folder on the branch vmm-logs/RUN-intel. run 1
+# Builds intel-guests/first-try on one Mac, since the engine needs Apple's compiler and linker, and keeps the folder on the branch vmm-logs/RUN-intel. run 2
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -12,12 +12,20 @@ permissions:
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: intel-guests/first-try/build.sh "$RUNNER_TEMP/first-try"
       - name: What runs here too
         run: '"$RUNNER_TEMP/first-try/run.sh" 2>&1 | tee "$RUNNER_TEMP/first-try/github-mac.txt"'
+      - name: Programs of this Mac and of Xcode with rights for virtual machines
+        run: |
+          csrutil status
+          xcode=$(cd "$(xcode-select -p)/../.." && pwd -P)
+          python3 intel-guests/entitled/entitled.py /System /usr /bin /sbin /Library "$xcode" 2>&1 | grep -v '^$' | tee "$RUNNER_TEMP/first-try/entitled-github-mac.txt"
+          for d in /System/Library/Frameworks/Virtualization.framework /System/Library/PrivateFrameworks /usr/libexec /usr/bin /System/Library/CoreServices "$xcode/Contents"; do
+            perl -e 'alarm 200; exec @ARGV' grep -rlE 'CPUEmulator|CPU emulator|cpu-emulator' "$d" 2> /dev/null | sed 's/^/MENTIONS /' || true
+          done
       - name: Keep
         run: |
           cd "$RUNNER_TEMP/first-try"

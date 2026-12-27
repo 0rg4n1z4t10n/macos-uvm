@@ -1,0 +1,40 @@
+name: Reading Apple's public files for Intel guests
+
+# The commands of intel-guests/entitled/request.json side by side on Linux, with the scripts of compat/virtualmac1. They read parts of Apple's public files by range, run nothing of them and keep nothing of them: names go to the log.
+on:
+  push:
+    branches: [claude/project-thread-0yh58v]
+    paths: [intel-guests/entitled/request.json]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      commands: ${{ steps.read.outputs.commands }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: echo "commands=$(jq -c .commands intel-guests/entitled/request.json)" >> "$GITHUB_OUTPUT"
+  look:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        command: ${{ fromJson(needs.plan.outputs.commands) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: 6551659b451d4c3b28b5b3eb2cf38480f75fc170, path: reader}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lzfse python3-capstone python3-cryptography > /dev/null
+      - working-directory: reader/compat/virtualmac1
+        run: $COMMAND
+        env:
+          COMMAND: ${{ matrix.command }}
+          PYTHONPATH: .
+          PYTHONUNBUFFERED: 1
