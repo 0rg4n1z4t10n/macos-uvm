@@ -16,12 +16,20 @@ for path in sys.argv[1:]:
     wide = [i for i, x in enumerate(w) if x & 0xFFC00000 == 0xA9000000 and x >> 15 & 0x7F == 0x110 // 8]
     print("bytes at 0x10c", len(byte), "words at 0x110, 0x118", len(pair), "pairs", len(wide))
     for i in byte:
-        near = [j for j in pair + wide if abs(j - i) < 40]
+        near = [j for j in pair + wide if abs(j - i) < 8]
         if near:
             print("place %#x" % (va + 4 * i))
             for x in md.disasm(struct.pack("<60I", *w[i - 30:i + 30]), va + 4 * (i - 30)):
                 if re.match("st|mov|adr|ldr|cs|b|cb|tb|mrs|orr|add", x.mnemonic):
                     print("   ", hex(x.address - va - 4 * i), x.mnemonic, x.op_str)
+    who = {}
+    for i, x in enumerate(w):
+        if x >> 20 & 0xFFE == 0xD50 or x >> 20 == 0xD53 or x >> 20 == 0xD51:
+            n = "s%d_%d_c%d_c%d_%d" % (x >> 19 & 3, x >> 16 & 7, x >> 12 & 15, x >> 8 & 15, x >> 5 & 7)
+            if "_c15_c1_" in n or "_c15_c2_" in n:
+                k = ("reads " if x >> 21 & 1 else "writes ") + n
+                who.setdefault(k, []).append(hex(va + 4 * i))
+    print({k: (len(v), v[:3]) for k, v in sorted(who.items())})
     # A register set to the number 0x10c first
     odd = [i for i, x in enumerate(w) if x & 0xFFFFFFE0 == 0x52800000 | (0xC10C << 5) or x & 0xFFFFFFE0 == 0xF2800000 | (0xC10C << 5) or x & 0xFFFFFFE0 == 0xD2800000 | (0xC10C << 5)]
     print("numbers ending in c10c", [hex(va + 4 * i) for i in odd[:10]])
