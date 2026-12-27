@@ -38,7 +38,7 @@ puts the card back into Apple's own process, without the Mac's kept programs. A 
 
 ## Tried and left out
 
-- **Icons** (`com.apple.iconservices`), kept the same way: nothing measurable on top. The list of apps was in this line too until 0.0.33: we had kept one of its two files, and the app started so late that the list was done by then.
+- **Icons** (`com.apple.iconservices`), kept the same way: nothing measurable on top, also not after the app starts early (1149 against 1135 ms, 8 starts each in turns, 0.0.34), though Terminal waits 36 ms for its icon. The list of apps was in this line too until 0.0.33: we had kept one of its two files, and the app started so late that the list was done by then.
 - **Having Terminal's icon drawn before Terminal asks:** the icon service has only a placeholder that early.
 - **macOS's disk mapped into the guest's memory** (`ROOT=memory`): launchd is 0.08 s faster and Terminal 0.2 s slower.
 - **One, two or four readers** for the list: no difference, so the way through the disk is the limit, not the processors.

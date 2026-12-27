@@ -98,12 +98,14 @@ jobs:
           name: macos-boot-test-${{ needs.parts.outputs.version }}
       - run: arm64-boot-test/linux/check/mac.sh "$(ls macos-boot-test-*.dmg)" /tmp/check
       - name: The download works, and the report ends cleanly without a hypervisor
+        if: ${{ !cancelled() }}
         run: |
           hdiutil attach -quiet -nobrowse -readonly -mountpoint /tmp/dmg macos-boot-test-*.dmg
           "/tmp/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" report | tee /tmp/report.txt || true
           grep -q "== 4" /tmp/report.txt && grep -q "end of report" /tmp/report.txt
           grep -q "returned 0xfae9400f" /tmp/report.txt
       - name: The base disk holds our programs where launchd starts them
+        if: ${{ !cancelled() }}
         run: |
           h="/tmp/dmg/macOS Boot Test.app/Contents/Helpers"
           "$h/uvm-start" --make-base /tmp/base | grep -v "^app " | tail -20

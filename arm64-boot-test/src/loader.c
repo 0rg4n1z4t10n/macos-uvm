@@ -265,7 +265,7 @@ bool pages_unchecked(uint8_t *ram, const boot_layout *l) {
     return l->page_check_va;
 }
 
-/* On the way to a program without pointer authentication, as the shell of macOS 12 is, a kernel up to macOS 13.0 changes SCTLR_EL1 and compares it with the value that it expects, in an
+/* On the way to a program without pointer authentication, as the shell of macOS 12 is, a kernel up to macOS 13.3.1 changes SCTLR_EL1 and compares it with the value that it expects, in an
  * endless loop if it's another one. The value has DSSBS, bit 44, which processors without FEAT_SSBS, as the M5, always read as 0. This finds where the bit gets into such a value:
  * "movk xN, #0x1000, lsl #32" before "cmp xM, xN" and "b.ne .", where xM was read from the register. At its start the kernel builds both sides itself, and there the bit stays. */
 static void find_ssbs(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {

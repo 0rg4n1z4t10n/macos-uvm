@@ -5,7 +5,7 @@
 
 FRAMEWORK void NSRectFill(NSRect);
 typedef NSUInteger NSEventModifierFlags;
-enum { NSEventModifierFlagShift = 1 << 17, NSEventModifierFlagControl = 1 << 18, NSEventModifierFlagOption = 1 << 19, NSEventModifierFlagCommand = 1 << 20 };
+enum : NSUInteger { NSEventModifierFlagShift = 1 << 17, NSEventModifierFlagControl = 1 << 18, NSEventModifierFlagOption = 1 << 19, NSEventModifierFlagCommand = 1 << 20 };
 enum { NSEventTypeLeftMouseDown = 1, NSEventTypeRightMouseDown = 3, NSEventTypeKeyDown = 10, NSEventTypeScrollWheel = 22 };
 enum { NSEventMaskLeftMouseDown = 1 << 1, NSEventMaskKeyDown = 1 << 10, NSEventMaskKeyUp = 1 << 11, NSEventMaskScrollWheel = 1 << 22 };
 enum { NSTrackingMouseEnteredAndExited = 1, NSTrackingMouseMoved = 2, NSTrackingActiveAlways = 0x80, NSTrackingInVisibleRect = 0x200 };

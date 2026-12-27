@@ -37,6 +37,8 @@ The owner's M5 Max, 27 December 2026, in a sandbox, on mains power, power mode n
 | Its first real picture is on the Mac | 253 (242, 262) | 88 (77, 105) |
 | **From the click to the picture** | **1690** (1680, 1710) | **1149** (1132, 1173) |
 
+Again with 0.0.34's code on the Mac's side, load 3 to 5, ten starts each in turns: 1107 (1056, 1162), 0.0.33 1109 (1069, 1601), 0.0.32 1666 (1573, 1824). The system disk was still 0.0.33's.
+
 In the new way the app starts while the window server is still busy, so its own step has more to wait for than before. Three starts each of other apps, the second and third: Disk Utility 0.82 s, Startup Disk 0.70 s.
 With every protection back on (`UVM_VMM_SECURE=1`) Terminal takes 4.1 to 4.2 s, two starts.
 

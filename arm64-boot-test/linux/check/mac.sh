@@ -12,14 +12,14 @@ if clang -fobjc-arc -w -Wno-error -o "$t/values" "$t/values.m" -framework AppKit
   "$t/values" > "$t/values.txt" && say "values: $(tail -1 "$t/values.txt")" || { cat "$t/values.txt"; no "some values aren't Apple's: $(tr '\n' ' ' < "$t/values.txt")"; }
 else grep error: "$t/values.txt" | head; no "the list of values doesn't compile"; fi
 
-code() { objdump -d --no-show-raw-insn "$1" | sed '1,/^Disassembly/d; s/^ *[0-9a-f]*: *//; s/0x[0-9a-f]* <\([^+>]*\)[^>]*>/<\1>/; s/^[0-9a-f]* </</'; }
+code() { objdump -d --no-show-raw-insn "$1" | sed '1,/^Disassembly/d; s/^ *[0-9a-f]*: *//; s/0x[0-9a-f]* <\([^+>]*\)[^>]*>/<\1>/; s/^[0-9a-f]* </</; s/_block_invoke[._0-9]*>/_block_invoke>/g; /adrp/s/<.*//'; }
 for f in src/*.m src/vmm.c src/stamp.c src/probe.c src/aes.c gfx/gfx.m window/*.m window/where.c app/App.m; do
   arc=(); case $f in *.m) arc=(-fobjc-arc) ;; esac
-  flags=(-arch arm64 -mmacosx-version-min=15.0 -Ipci -O2 -w '-DVERSION="x"' ${arc[@]+"${arc[@]}"} -c "$f")
+  flags=(-arch arm64 -mmacosx-version-min=15.0 -Ipci -Isrc -O2 -w '-DVERSION="x"' ${arc[@]+"${arc[@]}"} -c "$f")
   clang "${flags[@]}" -o "$t/apple.o" && clang "${flags[@]}" -isystem linux/include -o "$t/ours.o" 2> "$t/log" || { grep error: "$t/log" | head -5; no "$f doesn't compile with our declarations on a Mac"; continue; }
   code "$t/apple.o" > "$t/apple.s"; code "$t/ours.o" > "$t/ours.s"
   if cmp -s "$t/apple.s" "$t/ours.s"; then say "$f: the same code"
-  else no "$f: $(diff "$t/apple.s" "$t/ours.s" | grep -c '^[<>]') lines of code differ"; diff "$t/apple.s" "$t/ours.s" | head -300 > "$out/$(basename "$f").diff"; head -40 "$out/$(basename "$f").diff"; fi
+  else no "$f: $(diff "$t/apple.s" "$t/ours.s" | grep -c '^[<>]') lines of code differ"; diff "$t/apple.s" "$t/ours.s" | head -300 > "$out/$(basename "$f").diff"; head -90 "$out/$(basename "$f").diff"; fi
 done
 
 hdiutil verify "$dmg" > "$t/log" 2>&1 || no "hdiutil verify: $(tail -3 "$t/log")"
@@ -33,7 +33,7 @@ codesign -d --entitlements - "$app/Contents/Helpers/uvm-boot-test" 2>&1 | grep -
 cp -R "$app" "$t/signed.app" && bash "$at/sign.sh" - "$t/signed.app" 2>&1 | tail -1 | tee -a "$out/result.txt" || no "sign.sh"
 zip=${dmg%.dmg}.zip
 if [ -f "$zip" ]; then
-  ditto -x -k "$zip" "$t/zip" && diff -r "$at" "$t/zip/macOS Boot Test" > "$t/log" 2>&1 && codesign --verify --deep --strict "$t/zip/macOS Boot Test/macOS Boot Test.app" && say "the zip holds the same" || no "the zip: $(head -3 "$t/log")"
+  ditto -x -k "$zip" "$t/zip" && in=$(ls -d "$t"/zip/macOS\ Boot\ Test*) && diff -r "$at" "$in" > "$t/log" 2>&1 && codesign --verify --deep --strict "$in/macOS Boot Test.app" && say "the zip holds the same" || no "the zip: $(head -3 "$t/log")"
 fi
 tool=$app/Contents/Helpers
 "$tool/uvm-boot-test" plan > "$out/plan.txt" 2>&1 || no "uvm-boot-test plan"
