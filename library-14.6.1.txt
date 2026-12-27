@@ -1,0 +1,20 @@
+14.6.1 23G93 022-17071-094.dmg 2149423013 bytes, 2149423013 unpacked, a disk image
+## /usr/lib/system/libsystem_sandbox.dylib 149 functions, 183 names
+# _rootless_check_trusted_fd 
+   _rootless_check_trusted_internal(0x0,0x0)
+# _rootless_check_trusted_class 
+   _rootless_check_trusted_internal
+# _rootless_check_datavault_flag 
+   _rootless_check_protected_flag(0x80)
+# _rootless_check_trusted 
+   _rootless_check_trusted_internal(0x0)
+# _rootless_check_restricted_flag 
+   _rootless_check_protected_flag
+# _sandbox_enable_root_translation 
+   'Sandbox' ___sandbox_ms(0x2e) RETURN
+# _rootless_protected_volume 
+   'Sandbox' ___sandbox_ms(0x103) =0x0? =0x0? RETURN
+# _rootless_protected_volume_fd 
+   'Sandbox' ___sandbox_ms(0x104) =0x0? =0x0? RETURN
+# _rootless_trusted_by_self_token 
+   0? _rootless_check_trusted_internal(0x0) 0? 0? _rootless_check_trusted_internal(0x0,0x0) 0? RETURN
