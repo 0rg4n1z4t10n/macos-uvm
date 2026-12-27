@@ -422,7 +422,7 @@ mark from 12 to 27 (tried on 26.6.2 and 12.6.1), so `uvm-task-plain` is gone and
 **Every check on (`UVM_VMM_SECURE=1`) starts macOS 15 too.** With the base disk in memory (`ROOT=memory`) 12 to 15 hung, because Sandbox there wants a protected start disk before it allows anything else, unless the kernel says that it's a restore system. Our loader already said so for a disk that isn't in memory's place, and now it
 does for this one too. Terminal opens with all checks on 15.6.1 in 2.2 to 2.3 s and Safari in 2.8 s (one or two starts each, the owner's M5 Max). 12.6.1 still stops with `SIP=on`: launchd takes macOS's own services for foreign ones. 13.6 and 14.6.1, tried again with their own lists of trusted programs, stop there too. Solved after 0.0.43, see below.
 
-- **What it costs:** in this mode Sandbox of 12 to 15 takes the VM for a restore system and doesn't look for protected disks. So there it's not quite every check. `+launchd-tells` leaves the word out, and then these versions don't start this way.
+- **What it costs:** in this mode Sandbox of 12 to 15 takes the VM for a restore system and doesn't look for protected disks. So there it's not quite every check. (After 0.0.43 the start disk is a protected one there too, see below.) `+launchd-tells` leaves the word out, and then these versions don't start this way.
 
 **`uvm-where --crashes` tells where any program of macOS crashes**, services and helpers included. macOS's own crash reports need services that we don't start.
 
@@ -442,11 +442,11 @@ another, so it was covered in about half of the starts and Safari opened in thos
 **Kept sandbox rules are taken at an app's first picture and at every start that has new ones** ([kept.md](kept.md), "When they're taken"). Tried with a key pressed 0.3 s after the picture in each start of Web Browser, from nothing kept, on the owner's M5 Max, load not noted: 0.0.42's code never kept any and took 789 to 798 ms from the second start
 on, this one kept 75 KB in the first start and took 786 ms in the second, which makes a new disk for them, and 682 in the third.
 
-## After 0.0.43
+## 0.0.44
 
 **Every check on (`UVM_VMM_SECURE=1`) starts macOS 12, 13 and 14 too.** launchd counts a service as macOS's own only if its list lies on a protected disk, and Sandbox of 12 to 14 protects none in a restore system, which our loader says that this is. Three changes, none of them in the kernel:
 
-- **Process 1 marks the start disk** with macOS's own call (`sandbox_enable_root_translation`) just before launchd starts, only up to macOS 14 and only with the checks on. launchd marks the Data volume the same way. `uvm-init` needs the entitlement `com.apple.private.security.system-mount-authority` for it (`guest/protected-root.patch`).
+- **Process 1 marks the start disk** with macOS's own call (`sandbox_enable_root_translation`) just before launchd starts, only up to macOS 14 and only with the checks on. launchd marks the Data volume the same way. With that the start disk is protected in 12 to 14 from launchd's start on, whatever the kernel calls the system; 15 protects it by itself. Only the first 0.1 s, in which nothing but our own first program runs, and our own disks go without. `uvm-init` needs the entitlement `com.apple.private.security.system-mount-authority` for it (`guest/protected-root.patch`).
 - **A file of ours in one of macOS's own folders is marked like its neighbors** (`guest/hostfs-restricted.patch`), because launchd asks that of its list of services.
 - **`uvm-where` has the entitlement `com.apple.private.set-exception-port`.** It starts the apps and asks for their crash reports. From macOS 14 on, with SIP on, the kernel ends a program that does so without this entitlement (`set_exception_behavior_allowed` in XNU's ipc_tt.c), so no app opened there.
 

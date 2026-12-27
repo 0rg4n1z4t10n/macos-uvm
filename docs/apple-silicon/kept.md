@@ -105,7 +105,7 @@ Everything we looked at, since 0.0.36 also what lies softly behind a window or a
 
 ## Reading ahead without a copy
 
-After 0.0.43 `uvm-ahead` no longer reads the 400 MB into its own memory only to throw them away. It names each part to the kernel (`fcntl` with `F_RDADVISE`), which reads it into its own memory and copies nothing. Samples had shown that between 0.1 and 0.34 s after the click no processor of the VM was idle, and that `uvm-ahead` was the busiest program then, with 158 ms of work in the kernel.
+Since 0.0.44 `uvm-ahead` no longer reads the 400 MB into its own memory only to throw them away. It names each part to the kernel (`fcntl` with `F_RDADVISE`), which reads it into its own memory and copies nothing. Samples had shown that between 0.1 and 0.34 s after the click no processor of the VM was idle, and that `uvm-ahead` was the busiest program then, with 158 ms of work in the kernel.
 
 27 December 2026, the owner's M5 Max, mains power, power mode not readable, load 5 to 8 of 18 processors, no kept sandbox rules, in turns. Milliseconds from the click to the first real picture: middle (lowest, highest).
 

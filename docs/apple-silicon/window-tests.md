@@ -194,7 +194,7 @@ MotionMark 1.3.2 10129.36 at 60 frames a second ± 5.35 %.
 | C1 | Calculator | Its window | 0.0.21: ends with signal 5, "SFSymbols.framework has no CoreGlyphsPrivate bundle", because it was told that this isn't recovery | Session: opens, spinner, then its picture, no black. It isn't told so any more |
 | F1 | Safari | Its window | 0.0.21: ends with 1, no container. The containers' keeper started after the same change and ended at once | Session: its window, empty page. Starts without the variable that recovery's programs get |
 | F3 | The green button of one window | That window alone in full screen, the guest's window as large, and back | 0.0.21: a glitch for a second, then as before | Written: the Mac has the full screen, the guest's window takes its size |
-| V9 | Every protection on (`UVM_VMM_SECURE=1`) | With the code after 0.0.43, Terminal and the browser open in 12.6.1, 13.6, 14.6.1, 15.6.1, 26.6.2 and 27.3.1. In 0.0.43 itself 15.6.1, 26 and 27 do, 12 to 14 stop at launchd |
+| V9 | Every protection on (`UVM_VMM_SECURE=1`) | In 0.0.44 Terminal and the browser open in 12.6.1, 13.6, 14.6.1, 15.6.1, 26.6.2 and 27.3.1. In 0.0.43 itself 15.6.1, 26 and 27 do, 12 to 14 stop at launchd |
 | V10 | The item in the Mac's menu bar | There with the first window, switches both ways, gone with the VM | | Written |
 | A12 | Web Browser started from Terminal | A Dock icon of its own | 0.0.21: a window under Terminal's icon | Design only |
 | M1 | Menus, popovers and tooltips of the guest, such as the one of Calculator's button at the top right | Their own shape and round corners, with the Mac's shadow and windows behind them | 0.0.22: a black area around the menu | 0.0.23 the same, in Safari too. Written: the guest sends the shape of what is drawn, arrow and corners included |
@@ -287,7 +287,7 @@ By scripts on an Apple M5 Max on 27 December 2026, in 26.6.2, 15.6.1, 14.6.1, 13
 | V2 | Type in Terminal | Works in all five |
 | V3 | Move a window | Works in all five (Terminal and Disk Utility). Resizing and closing not tried |
 | V4 | An entry of an app's menu | "About" opens in all five. No other entry tried |
-| V5 | A web page | The page of the VM's own gateway shows in 26.6.2, 15.6.1 and 12.6.1. On 14.6.1 Safari's page helper ends itself (solved after 0.0.43). On 13.6 Return does nothing in the address field. 13.0 and 14.0 don't take an address either, cause unknown |
+| V5 | A web page | The page of the VM's own gateway shows in 26.6.2, 15.6.1 and 12.6.1. On 14.6.1 Safari's page helper ends itself (solved in 0.0.44). On 13.6 Return does nothing in the address field. 13.0 and 14.0 don't take an address either, cause unknown |
 | V8 | The letters in Disk Utility of 12.0.1 | Clean. The broken ones were in a badly shrunk picture |
 | V9 | Every protection on (`UVM_VMM_SECURE=1`) | 15.6.1, 26 and 27 open. 12.6.1 stops at launchd. 13.6 and 14.6.1 not known: our test disks held 27.3.1's list of trusted programs |
 | V7 | Full Safari and Calculator in 27.3.1 | By hand in 0.0.42: Calculator works, Safari ends in its first seconds. 0.0.43: Safari opens in 3 of 3 starts by script, the start page is whole |

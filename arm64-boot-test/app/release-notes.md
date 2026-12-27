@@ -7,11 +7,13 @@ virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recov
   - **Open in the VM > In Another macOS** opens Terminal, Disk Utility and the browser of recovery in eleven more versions, from macOS 12.0.1 to 27.0, each with its own kernel, libraries and apps. The browser is Web Browser from macOS 26 on and Safari before.
   - **Web Browser opens about 2 s sooner**, and so does every app that macOS runs in a sandbox.
   - An app that never ran in the VM before starts with what another app left for it, so its first start is faster too.
-  - With every protection on (`UVM_VMM_SECURE=1`) apps in a sandbox open too, in macOS 15, 26 and 27. Older versions don't start that way yet.
+  - With every protection on (`UVM_VMM_SECURE=1`) every version from macOS 12 on opens apps, those in a sandbox included.
   - A VM ends with the program that started it, also when that one is ended by force.
   - **Every app opens sooner once more**, in every version from macOS 12 on: macOS translated the sandbox rules of each app and of about twenty services anew at every start. The translations are kept now. On a real Mac with 27.3.1, Web Browser's first picture came after 0.70 s instead of 0.81, Startup Disk's after 0.67 instead of 0.77.
   - Safari opens again. In 0.0.42 it ended in its first seconds in about half of the starts, on a Mac whose macOS is older than the VM's.
   - Those translations are kept also when you use the app right away. In 0.0.42 they were kept only if nobody clicked or typed in the first four seconds of an app's first start.
+  - The browser of macOS 14.6.1 shows pages. Until 0.0.43 the program that draws them ended itself again and again.
+  - macOS's files are read ahead without a copy, so apps open a little sooner still, in every version.
 - **New since 0.0.31:**
   - **Every start is faster.** The kernel no longer makes calls out of the VM that nobody can answer, two for each signed pointer in macOS's libraries. In the experiments on a real Mac, Terminal's first picture came 1.7 s after the click instead of 2.3 s, and the first command was answered after 0.10 s instead of 0.13 s.
   - Each program in the VM has its own keys for return addresses again, as on a real Mac. It costs no time any more.
