@@ -42,7 +42,7 @@ First commands with the small tool, which copies kernel and disk into memory at 
 - **A register that programs believe in.** The A12Z lets each thread switch its own memory between writable and runnable, and the kernel tells programs so in the page they all share. The M5 lacks that register, and Safari's JavaScript ended with an
   illegal instruction. The kernel's three stores into that page now write zero. Not tried on the Mac yet.
 - **No Metal before 11.4, but a plain screen.** 11.0.1 to 11.3.1 have no Metal driver for a VM on Apple silicon. They do hold Apple's driver for the plain screens of ordinary virtual machines, built for Apple silicon too, and their window server
-  gives any screen without a graphics chip a compositor that runs on the processors. So our monitor now has such a screen, 136 lines, and nothing of Apple's changes. Not tried on the Mac yet. [The options](../../apple-silicon/windows-11.md).
+  gives any screen without a graphics chip a compositor that runs on the processors. So our monitor now has such a screen, 136 lines, and nothing of Apple's changes. Not tried on the Mac yet. [The options](../../apple-silicon-windows-11.md).
 
 Read for this, nothing copied: QEMU's description of its standard VGA and `bochs-display` devices (docs/specs/standard-vga); VESA's E-EDID standard; Apple's XNU source 7195.50.7.100.1; Asahi Linux's documents and drivers for the interrupt controller, PCI port and pins; m1n1; Zhuowei Zhang's start of an A12Z kernel in QEMU.
 

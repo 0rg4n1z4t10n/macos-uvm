@@ -19,3 +19,5 @@
 ## Next
 
 The device as a patch, tested on Linux against the driver's own accesses, then 11.3.1 or 11.0.1 on the Mac: the driver starts, the window server stays up, a first picture. 11.4 and later keep Apple's Metal way. The same screen would also be a fallback for any release where the graphics part doesn't load.
+
+Sources, read and not copied: QEMU's docs/specs/standard-vga; VESA's E-EDID 1.4; the rest from Apple's own files.
