@@ -34,6 +34,7 @@ jobs:
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_aes test/test_aes.c src/aes.c && /tmp/test_aes
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_own test/test_own.c src/own.c -lcrypto && /tmp/test_own
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_rules test/test_rules.c src/rules.c src/own.c -lcrypto && ASAN_OPTIONS=detect_leaks=0 /tmp/test_rules
+          clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_take test/test_take.c src/rules.c src/own.c -lcrypto && ASAN_OPTIONS=detect_leaks=0 /tmp/test_take
           clang -g -fsanitize=address,undefined -Wall -Wextra -Wno-unused-parameter -I../vmm/hv/src/include "-DLIST_CODE=\"$(src/list-code.sh)\"" -o /tmp/test_shorten test/test_shorten.c src/{shorten,loader,dt}.c ../vmm/hv/src/lib/firmware/kctrim.c -lcrypto
           ASAN_OPTIONS=detect_leaks=0 /tmp/test_shorten
           guest/get.sh && make -s -C build/guest/vmm/guest build/agent-linux

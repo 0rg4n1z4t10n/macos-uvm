@@ -38,6 +38,7 @@
 #include <libproc.h>
 #include <servers/bootstrap.h>
 #include <pthread.h>
+#include "hand.h"
 #include "dock.h"
 #include "place.h"
 #include "clip.h"
@@ -636,11 +637,8 @@ static void take_size(int width, int height, int dots) {
 
 /* From the first click, key or choice on, what the apps write may be a person's. Then nothing of it is kept for later VMs. */
 static void touched(const char *line) {
-    static const char *by_hand[] = {"mouse", "scroll", "key ", "choose ", "dockdo", "quit"};
     static bool told;
-    int type = 0;
-    for (size_t i = 0; !told && i < sizeof by_hand / sizeof *by_hand; i++)
-        if (!strncmp(line, by_hand[i], strlen(by_hand[i])) && !(sscanf(line, "mouse %d", &type) == 1 && type == kCGEventMouseMoved)) told = true, close(open("/private/tmp/uvm-touched", O_WRONLY | O_CREAT, 0644));
+    if (!told && by_hand(line)) told = true, close(open("/private/tmp/uvm-touched", O_WRONLY | O_CREAT, 0644));
 }
 
 static void input(const char *line) {

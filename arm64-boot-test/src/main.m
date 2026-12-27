@@ -12,6 +12,7 @@
 #include "wish.h"
 #endif
 #include "../window/host.h"
+#include "take.h"
 #include "stamp.h"
 #include "dt.h"
 #include "own.h"
@@ -798,31 +799,45 @@ static void give_kept(NSString *file, const char *command) {
     free(piece);
 }
 
+/* What COMMAND prints in the VM, into FILE. The command's status, or -1. */
+static int save_to(NSString *file, const char *command) {
+    char *piece = malloc(1 << 20), kind = 0, *told;
+    int status = -1;
+    [NSFileManager.defaultManager createDirectoryAtPath:file.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+    int fd = ask_open(app_socket, 3, 7070, shell_line(command).UTF8String);
+    FILE *to = fd < 0 ? NULL : fopen(file.fileSystemRepresentation, "w");
+    for (int n; to && (n = ask_next(fd, &kind, piece, 1 << 20)) >= 0 && kind != ASK_EXIT;) if (kind == ASK_STDOUT) fwrite(piece, 1, (size_t)n, to);
+    if (kind == ASK_EXIT && (told = strstr(piece, "\"status\":"))) status = atoi(told + 9);
+    if (fd >= 0) close(fd);
+    if (to && fclose(to)) status = -1;
+    free(piece);
+    return status;
+}
+
 static void take_kept(NSString *file, const char *command) {
     if (!access(file.fileSystemRepresentation, F_OK)) return;
     NSString *fresh = [file stringByAppendingFormat:@".%d", getpid()];
-    char *piece = malloc(1 << 20), kind = 0;
-    bool whole = false;
-    [NSFileManager.defaultManager createDirectoryAtPath:file.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
-    int fd = ask_open(app_socket, 3, 7070, shell_line(command).UTF8String);
-    FILE *to = fd < 0 ? NULL : fopen(fresh.fileSystemRepresentation, "w");
-    for (int n; to && (n = ask_next(fd, &kind, piece, 1 << 20)) >= 0 && kind != ASK_EXIT;) if (kind == ASK_STDOUT) fwrite(piece, 1, (size_t)n, to);
-    if (kind == ASK_EXIT) whole = strstr(piece, "\"status\":0") != NULL;
-    if (fd >= 0) close(fd);
-    if (to && (fclose(to) || !whole || rename(fresh.fileSystemRepresentation, file.fileSystemRepresentation))) whole = false, unlink(fresh.fileSystemRepresentation);
+    bool whole = !save_to(fresh, command) && !rename(fresh.fileSystemRepresentation, file.fileSystemRepresentation);
+    if (!whole) unlink(fresh.fileSystemRepresentation);
     printf("%s %s for the next starts\n", file.lastPathComponent.UTF8String, whole ? "is kept" : "couldn't be kept");
-    free(piece);
 }
 
 /* What macOS's services had to translate in this start because no earlier one had. The VM's next disk of ours has it. */
-static void take_rules(void) {
-    if (!base_keeps_rules()) return;
+static int take_rules(void *unused) {
+    (void)unused;
     NSString *fresh = [rules() stringByAppendingFormat:@".%d", getpid()];
-    take_kept(fresh, UNTOUCHED " && { cat /private/tmp/uvm-rules/[0-9a-f]* 2> /dev/null; true; } && " UNTOUCHED);
-    NSData *old = [NSData dataWithContentsOfFile:rules()], *new = [NSData dataWithContentsOfFile:fresh];
-    blob all = rules_add((blob){(uint8_t *)old.bytes, old.length}, (blob){(uint8_t *)new.bytes, new.length});
+    int bad = save_to(fresh, TAKE_RULES("/private/tmp/uvm-rules", "/private/tmp/uvm-touched"));
+    if (!bad) {
+        NSData *old = [NSData dataWithContentsOfFile:rules()], *new = [NSData dataWithContentsOfFile:fresh];
+        blob all = rules_add((blob){(uint8_t *)old.bytes, old.length}, (blob){(uint8_t *)new.bytes, new.length});
+        if (!all.data) bad = TAKE_NOTHING;
+        else if ([[NSData dataWithBytesNoCopy:all.data length:all.len] writeToFile:rules() atomically:YES]) printf("sandbox rules kept: %zu KB\n", all.len >> 10);
+        else bad = -1;
+    }
     unlink(fresh.fileSystemRepresentation);
-    if (all.data) printf("sandbox rules kept: %zu KB\n", all.len >> 10), [[NSData dataWithBytesNoCopy:all.data length:all.len] writeToFile:rules() atomically:YES];
+    if (bad == TAKE_TOUCHED) printf("somebody uses the VM now, so no more sandbox rules are kept from this start\n");
+    else if (bad > 0 && bad != TAKE_NOTHING) printf("the new sandbox rules couldn't be kept: %d\n", bad);
+    return bad;
 }
 
 static void end_app(const char *why, bool details) {
@@ -833,7 +848,7 @@ static void end_app(const char *why, bool details) {
     const vm_command last[] = {{"what the app printed", SHELL("cut -c1-400 /private/tmp/s | head -c 90000"), 3000},
                                {"where the app's main thread was in its first seconds", SHELL("i=0; until [ -s /private/tmp/first-seconds ] || [ $i = 30 ]; do sleep 0.1; i=$((i + 1)); done; head -c 120000 /private/tmp/first-seconds"), 8000},
                                {"when each program in the VM started", SHELL(BIN "uvm-where --when | sort -n"), 5000},
-                               {"launchd before its first service", SHELL("grep -E 'boot.task|bootstrap mode|hello, launchd' /private/var/log/com.apple.xpc.launchd/launchd.log | grep -v Skipping | cut -c12-120"), 3000},
+                               {"launchd before its first service", SHELL("grep -E 'boot.task|bootstrap mode|hello, launchd' /private/var/log/com.apple.xpc.launchd/launchd.log 2> /dev/null | grep -v Skipping | cut -c12-120"), 3000},
                                {"picture", PICTURE, 5000}, {"where the app was", APP_WAITS, 5000}, {"what the window server said", SERVER_SAYS, 5000}, {"processes", STUCK, 15000}, {"journal", JOURNAL, 3000}};
     for (int i = 0; i < (details ? COUNT(last) : 7); i++) {
         in_guest(last[i].json, out, sizeof out, last[i].wait_ms);
@@ -1013,9 +1028,12 @@ static int open_app(const char *name) {
                 if (!at) printf("no real picture of it came to this Mac within 60 s\n");
                 else done_at("its first real picture is on this Mac", at), sum_up(name);
                 bool new_app = at && keeps() && (access(ahead.fileSystemRepresentation, F_OK) || access(graphics.fileSystemRepresentation, F_OK)), new_settings = at && starts_before < 2;
+                dispatch_group_t others = dispatch_group_create();
+                if (at && keeps() && base_keeps_rules()) dispatch_group_async(others, dispatch_get_global_queue(0, 0), ^{ take_in_turns(take_rules, NULL, new_app || !getenv("UVM_ONCE"), sleep); });
                 if (new_app) take_kept(ahead, BIN "uvm-ahead list");
                 if (new_app || new_settings) sleep(4);
-                if (new_app) take_kept(graphics, base_keeps_rules() ? GRAPHICS_AND_RULES : GRAPHICS_FILES), take_rules();
+                if (new_app) take_kept(graphics, base_keeps_rules() ? GRAPHICS_AND_RULES : GRAPHICS_FILES);
+                dispatch_group_wait(others, DISPATCH_TIME_FOREVER);
                 if (new_settings) take_kept(settings_of(name, starts_before + 1), OWN_FILES);
                 if (getenv("UVM_ONCE") && getenv("UVM_LOOK")) sleep(5), end_app("this start was only looked at", false);
                 else if (getenv("UVM_ONCE") && child > 0) kill(child, SIGQUIT);

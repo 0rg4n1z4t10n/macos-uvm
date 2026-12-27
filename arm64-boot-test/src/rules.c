@@ -66,7 +66,7 @@ blob rules_add(blob old, blob fresh) {
     for (size_t at = 0; (r = rule_at(old.data, old.len, at)); at += r->len) if (rule_good(r)) memcpy(out.data + out.len, r, r->len), out.len += r->len;
     size_t before = out.len;
     for (size_t at = 0; (r = rule_at(fresh.data, fresh.len, at)); at += r->len)
-        if (rule_good(r) && !rule_find(out.data, out.len, rule_text(r))) memcpy(out.data + out.len, r, r->len), out.len += r->len;
+        if (rule_good(r) && out.len + r->len <= RULES_KEPT_MOST && !rule_find(out.data, out.len, rule_text(r))) memcpy(out.data + out.len, r, r->len), out.len += r->len;
     if (out.len == before) free(out.data), out = (blob){NULL, 0};
     return out;
 }

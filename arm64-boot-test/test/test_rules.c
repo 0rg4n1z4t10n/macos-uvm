@@ -73,5 +73,17 @@ int main(void) {
         }
         f[i] = was;
     }
+    static uint8_t many[RULES_KEPT_MOST / 4 * 5];
+    size_t filled = 0;
+    static char big[100000];
+    for (int i = 0; filled + sizeof big + 200 < sizeof many; i++) {
+        char text[32];
+        size_t len;
+        snprintf(text, sizeof text, "many\nN=%d\n", i);
+        rule *m = rule_make(text, NULL, 0, big, sizeof big, &len);
+        memcpy(many + filled, m, len), filled += len, free(m);
+    }
+    blob full = rules_add(none, (blob){many, filled});
+    assert(full.data && full.len <= RULES_KEPT_MOST && full.len > RULES_KEPT_MOST - sizeof big - 200 && !rules_add(full, (blob){many, filled}).data);
     puts("rules: ok");
 }

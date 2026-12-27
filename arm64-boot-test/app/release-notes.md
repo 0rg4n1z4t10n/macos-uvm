@@ -10,6 +10,7 @@ virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recov
   - With every protection on (`UVM_VMM_SECURE=1`) apps in a sandbox open too, in macOS 15, 26 and 27. Older versions don't start that way yet.
   - A VM ends with the program that started it, also when that one is ended by force.
   - **Every app opens sooner once more**, in every version from macOS 12 on: macOS translated the sandbox rules of each app and of about twenty services anew at every start. The translations are kept now. On a real Mac with 27.3.1, Web Browser's first picture came after 0.70 s instead of 0.81, Startup Disk's after 0.67 instead of 0.77.
+  - Those translations are kept also when you use the app right away. In 0.0.42 they were kept only if nobody clicked or typed in the first four seconds of an app's first start.
 - **New since 0.0.31:**
   - **Every start is faster.** The kernel no longer makes calls out of the VM that nobody can answer, two for each signed pointer in macOS's libraries. In the experiments on a real Mac, Terminal's first picture came 1.7 s after the click instead of 2.3 s, and the first command was answered after 0.10 s instead of 0.13 s.
   - Each program in the VM has its own keys for return addresses again, as on a real Mac. It costs no time any more.
