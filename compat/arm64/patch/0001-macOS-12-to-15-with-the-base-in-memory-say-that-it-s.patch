@@ -1,0 +1,123 @@
+From dec4e637327fe1d317f85539c65a8832d1371469 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 14:26:48 +0000
+Subject: [PATCH] macOS 12 to 15 with the base in memory: say that it's a
+ restore system
+
+Sandbox of these versions looks for a protected start disk before it allows anything that isn't on APFS, /dev and tmpfs too, unless kern.osreleasetype says Restore. A base in memory has no such disk, and recovery's own SystemVersion.plist doesn't have the word. The prepared kernel didn't keep the place of the setting either, so uvm-start could never write it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ arm64-boot-test/src/image.m        | 10 ++++++----
+ arm64-boot-test/src/loader.c       |  1 +
+ arm64-boot-test/src/loader.h       |  2 +-
+ arm64-boot-test/test/test_loader.c |  3 ++-
+ docs/apple-silicon/loader.md       |  2 +-
+ 5 files changed, 11 insertions(+), 7 deletions(-)
+
+diff --git a/arm64-boot-test/src/image.m b/arm64-boot-test/src/image.m
+index afb8ee3c..64bd1d5c 100644
+--- a/arm64-boot-test/src/image.m
++++ b/arm64-boot-test/src/image.m
+@@ -61,9 +61,9 @@ int prepare_kernel(void) {
+     for (NSString *n in @[@"kernel.raw", @"devicetree.raw", @"trustcache.raw", @"ramdisk.raw", @"kernel-placed.raw", @"kernel-places.raw"]) [files addObject:in_cache(n)];
+     NSString *list = list_file(map_file(@"kernel.raw"));
+     if (list) [files addObject:list];
+-    if (as_before(@"kernel", files, @"places 10")) return 0;
++    if (as_before(@"kernel", files, @"places 11")) return 0;
+     int bad = kernel_make();
+-    if (!bad) remember(@"kernel", files, @"places 10");
++    if (!bad) remember(@"kernel", files, @"places 11");
+     return bad;
+ }
+ 
+@@ -84,7 +84,7 @@ static bool has_ssbs(void) {
+     return sysctlbyname("hw.optional.arm.FEAT_SSBS", &has, &n, NULL, 0) || has;
+ }
+ 
+-#define PLACES 10 /* words of kernel-places.raw before the key calls */
++#define PLACES 11 /* words of kernel-places.raw before the key calls */
+ static int kernel_make(void) {
+     machine m = plain_machine(1);
+     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"), .trustcache = map_file(@"trustcache.raw"),
+@@ -99,6 +99,7 @@ static int kernel_make(void) {
+     for (int i = 0; i < 3; i++) places[4 + i] = l.storage_va[i] ? (uint32_t)(l.storage_va[i] - l.kc_va) : 0;
+     places[7] = l.variant_va ? (uint32_t)(l.variant_va - l.kc_va) : 0;
+     places[9] = (uint32_t)l.darwin;
++    places[10] = l.release_type_va ? (uint32_t)(l.release_type_va - l.kc_va) : 0;
+     places[8] = l.page_check_va ? (uint32_t)(l.page_check_va - l.kc_va) : 0;
+     for (int i = 0; i < l.nsites; i++) places[PLACES + i] = (uint32_t)(l.site_va[i] - l.kc_va);
+     NSData *k = [NSData dataWithBytesNoCopy:ram + (l.kc_pa - m.ram_base) length:l.kc_size freeWhenDone:NO];
+@@ -197,6 +198,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
+         in.variant_at = places[7];
+         in.page_check_at = places[8];
+         in.darwin = (int)places[9];
++        in.release_type_at = places[10];
+         in.sites = places + PLACES;
+         in.nsites = (int)(sites.len / 4) - PLACES;
+     }
+@@ -228,7 +230,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
+     else if (g.base_disk) *(uint32_t *)(*ram + (l->root_check_va - l->virt_base)) = 0xd503201f;
+     if (!g.check_pages && !pages_unchecked(*ram, l)) printf("note the check of signed pages wasn't found in this kernel\n");
+     if (!has_ssbs() && without_ssbs(*ram, l)) printf("note this processor lacks a bit that the kernel expects, in %d places\n", l->nssbs);
+-    if (l->darwin && l->darwin < 2500 && !g.base && !g.base_disk && !g.launchd_tells && !is_restore_system(*ram, l)) printf("note the kernel's kind of release wasn't found\n");
++    if (l->darwin && l->darwin < 2500 && !g.base_disk && !g.launchd_tells && !is_restore_system(*ram, l)) printf("note the kernel's kind of release wasn't found\n");
+     if (g.storage_ms && !storage_answers_late(*ram, l, g.storage_ms)) printf("note the key store's storage wasn't found in this kernel\n");
+     if (!l->halt_va) printf("note the kernel's halt wasn't found, so the VM doesn't see its shutdown\n");
+     else *(uint32_t *)(*ram + (l->halt_va - l->virt_base)) = 0xd4000002 | HALTED << 5;
+diff --git a/arm64-boot-test/src/loader.c b/arm64-boot-test/src/loader.c
+index f6ad8e59..631cb982 100644
+--- a/arm64-boot-test/src/loader.c
++++ b/arm64-boot-test/src/loader.c
+@@ -399,6 +399,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
+         out->halt_va = in->halt_at ? out->kc_va + in->halt_at : 0;
+         out->variant_va = in->variant_at ? out->kc_va + in->variant_at : 0;
+         out->page_check_va = in->page_check_at ? out->kc_va + in->page_check_at : 0;
++        out->release_type_va = in->release_type_at ? out->kc_va + in->release_type_at : 0;
+         for (int i = 0; i < 3; i++) out->storage_va[i] = in->storage_at[i] ? out->kc_va + in->storage_at[i] : 0;
+         return 0;
+     }
+diff --git a/arm64-boot-test/src/loader.h b/arm64-boot-test/src/loader.h
+index c04300c4..58f97ae8 100644
+--- a/arm64-boot-test/src/loader.h
++++ b/arm64-boot-test/src/loader.h
+@@ -29,7 +29,7 @@ typedef struct {
+     bool ramdisk_elsewhere;
+     const uint32_t *sites; /* offsets of the key calls, when the kernel is put in place by the caller */
+     int nsites;
+-    uint32_t sleep_at, sleep_ms, root_check_at, halt_at, storage_at[3], variant_at, page_check_at; /* likewise, for the places below; 0 if there is none */
++    uint32_t sleep_at, sleep_ms, root_check_at, halt_at, storage_at[3], variant_at, page_check_at, release_type_at; /* likewise, for the places below; 0 if there is none */
+     int darwin; /* likewise, the kernel's own version */
+     const char *root_volume; /* the UUID of the partition to start from; NULL starts the RAM disk */
+     bool key_storage; /* the tree promises a storage for the key store */
+diff --git a/arm64-boot-test/test/test_loader.c b/arm64-boot-test/test/test_loader.c
+index 9206ab35..3f5f5582 100644
+--- a/arm64-boot-test/test/test_loader.c
++++ b/arm64-boot-test/test/test_loader.c
+@@ -226,8 +226,9 @@ int main(void) {
+     dt_prop *disk = dt_get(dt_path(t, "chosen/memory-map"), "RAMDisk");
+     assert(!disk || rd(disk->data) == ~0ull);
+     uint32_t site = 0x4200;
+-    in.sites = &site, in.nsites = 1, in.halt_at = 0x440c, in.sleep_at = 0x4600, in.sleep_ms = 10, in.darwin = 2206;
++    in.sites = &site, in.nsites = 1, in.halt_at = 0x440c, in.sleep_at = 0x4600, in.sleep_ms = 10, in.darwin = 2206, in.release_type_at = 0x12000;
+     assert(!boot_place(&m, &in, ram, &l) && l.halt_va == l.kc_va + 0x440c && !l.root_check_va && l.sleep_va == l.kc_va + 0x4600 && l.sleep_ms == 10 && l.nsites == 1 && l.darwin == 2206);
++    assert(l.release_type_va == l.kc_va + 0x12000 && is_restore_system(ram, &l));
+     for (size_t n = 0; n < in.devicetree.len; n += 7) dt_free(dt_parse(in.devicetree.data, n));
+     boot_layout late = {.virt_base = 0x1000, .storage_va = {0x1400, 0x1440, 0x1100}};
+     static uint8_t code[0x1000];
+diff --git a/docs/apple-silicon/loader.md b/docs/apple-silicon/loader.md
+index fc9f8ae9..1574c9e6 100644
+--- a/docs/apple-silicon/loader.md
++++ b/docs/apple-silicon/loader.md
+@@ -33,7 +33,7 @@ our program changes. The kernel gets a new random address at each start.
+ | Image4's wait after each setting it writes: 10 ms becomes 0 | By name: `storageWrite` in Image4, then the first call with a constant argument from 1 to 1000 | Up to 100 ms at each start | speed | `NONCE_WAIT=on` | goes |
+ | The kernel's check of each signed page returns "checked, nothing wrong" at once (`cs_validate_hash`) | The text "offset not aligned to cshash boundary", the function whose panic it is, or the one that calls it where the compiler has put the panic apart. It has to keep its fifth and sixth argument, where the two answers go | Nothing. 30 ms of each start of Terminal | speed | `PAGE_CHECKS=on` | goes |
+ | The list of drivers' descriptions is replaced by a shorter one, off for now ([driver-list.md](driver-list.md)) | The section `__info` of `__PRELINK_INFO` | Expected: 22 to 29 ms, not measured yet | speed | `DRIVER_LIST=apple` | goes |
+-| macOS 12 to 15, with a RAM disk: the kernel's setting `kern.osreleasetype` already says "Restore" (`is_restore_system`) | The setting's description, "The ReleaseType from SystemVersion.plist"; the pointer to it stands 40 bytes after the pointer to the setting | Sandbox refuses everything that isn't on APFS, `/dev` too, with "Input/output error", and Apple's loader in process 1 loses 1.65 s with it. Seen in 13.0 to 15.6.1 | needed | `+launchd-tells` | goes: Apple's launchd writes the same word, only later |
++| macOS 12 to 15, with a RAM disk: the kernel's setting `kern.osreleasetype` already says "Restore" (`is_restore_system`) | The setting's description, "The ReleaseType from SystemVersion.plist"; the pointer to it stands 40 bytes after the pointer to the setting | Sandbox refuses everything that isn't on APFS, `/dev` too, with "Input/output error", and Apple's loader in process 1 loses 1.65 s with it. Seen in 13.0 to 15.6.1 | needed | `+launchd-tells` | goes with a base on a disk, which has a start disk to protect. Stays with a base in memory: recovery's own `SystemVersion.plist` has no such word, so nobody else would say it |
+ | macOS 12 to 13.3.1, on a processor without `FEAT_SSBS`: bit 44 is taken out of a value that the kernel compares with SCTLR_EL1 (`without_ssbs`) | `cmp` and `b.ne` to itself, where the one side was read from SCTLR_EL1 just before and the other is built with `movk #0x1000, lsl #32`. Five places | Each program without pointer authentication, the shell for one, stops the kernel in an endless loop. Seen on an M5 in 12.0.1, 12.6.1 and 13.0 | needed | none: without it no shell | stays |
+ | After "CPU halted" a call to our monitor | The text "CPU halted", the code that takes its address, the instruction after the next call | The monitor never hears that macOS has shut down, and powers the VM off 10 s after it was asked to | needed for a clean end, not for the start | no setting yet | open: a power chip that the kernel knows would do the same |
+ 
+-- 
+2.43.0
+
