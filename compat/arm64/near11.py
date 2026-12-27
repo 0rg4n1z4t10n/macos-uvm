@@ -68,6 +68,10 @@ class Driver:
 
 
 for one in sys.argv[2:]:
+    if one.endswith("?"):
+        d = Driver(one[:-1])
+        print(one, " ".join(f"{d.names[a]}:{(d.places[i + 1] if i + 1 < len(d.places) else a) - a:#x}" for i, a in enumerate(d.places) if "MetaClass" not in d.names[a] and "metaClass" not in d.names[a] and "GLOBAL" not in d.names[a]))
+        continue
     path, _, where = one.partition(":")
     d = Driver(path)
     print(path, len(d.places), "names", len(d.bound), "bound")
@@ -81,7 +85,7 @@ for one in sys.argv[2:]:
         name = d.names[start]
         cls = next((t for t in sorted(tables, key=len, reverse=True) if name.startswith("__ZN" + t)), None)
         print(f" {o} = {name} +{a - start:#x} of {end - start:#x}")
-        page, slots = {}, {}
+        page, slots, given = {}, {}, {}
         for q in range(start, end, 4):
             x = d.code(q)
             if not x:
@@ -109,5 +113,12 @@ for one in sys.argv[2:]:
                 say = f"calls method {n:#x} (here {d.slot(tables[cls], n) if cls else '?'})" if n is not None else "calls a pointer"
             elif x.mnemonic in ("cbz", "cbnz", "tbz", "tbnz"):
                 say = f"{'if not set' if x.mnemonic in ('cbz', 'tbz') else 'if set'}, on to +{int(x.op_str.split('#')[-1], 16) - start:#x}"
+            if x.mnemonic == "mov" and r[0] in ("w1", "w2", "w3", "x1", "x2") and r[-1].startswith("#"):
+                given[r[0][1]] = r[-1][1:]
+            elif r and r[0] in ("w1", "w2", "w3", "x1", "x2") and x.mnemonic[:2] not in ("st", "cm", "bl"):
+                given.pop(r[0][1], None)
+            if say and say.startswith("calls"):
+                say += "".join(f" #{k}={given[k]}" for k in sorted(given))
+                given = {}
             if say:
                 print(f"   +{q - start:#x} {say}")
