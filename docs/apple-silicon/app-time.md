@@ -14,7 +14,7 @@ The app's work:
 | ms | What | What a general cut would need |
 |---|---|---|
 | 32 | Reading the window and its menus from the app's storyboard (`NSStoryboard`, `NSNib`) | Nothing we may touch: it's the app's own content |
-| 25 | The list of keyboards (`TISCreateInputSourceList` in HIToolbox): a layout is translated from its XML text, and folders are searched for input methods | A file. `CacheFMMapData` in CarbonCore is macOS's own cache for this list, and it's built anew in each app. In recovery it's never written, why is not known. **Every app with a text field does this, so it's the best candidate** |
+| 25 | The list of keyboards (`TISCreateInputSourceList` in HIToolbox): a layout is translated from its XML text, and folders are searched for input methods | A file. `CacheFMMapData` in CarbonCore is macOS's own cache for this list, and it's built anew in each app. Tried and left out: Terminal writes the file, a new VM takes it only if four folders keep their dates, and then Terminal (1056 ms against 1050) and Disk Utility (744 against 758, within the spread, 9 starts each) are no faster. Web Browser may not read it, because of its sandbox |
 | 19 | SwiftUI making the start page | Nothing: the app's own content |
 | 17 | First calls of Objective-C and Swift methods, which are looked up by name | Apple does the same on every Mac |
 | 16 | Signing in with the window server, Launch Services and Apple events | Partly waiting for services, see below |
