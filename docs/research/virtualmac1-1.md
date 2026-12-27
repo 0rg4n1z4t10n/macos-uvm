@@ -1,6 +1,6 @@
 # VirtualMac1,1, and what it led to: Apple's own VM kernel in macOS 11.3
 
-Research of 27 December 2026, on Linux only. Nothing was started in a VM.
+Research of 27 December 2026, on Linux only. The start of 11.3 on Pedro's Mac came later the same day.
 **Seen** means read by us in Apple's own file, with the scripts in `compat/virtualmac1`. **Said** means a named source says it. **Our guess** has not been tested.
 
 ## Verdict
@@ -62,7 +62,13 @@ Found while looking for the drivers. It isn't in the boot files of the image, wh
   Paravirtualized graphics too. Not in 11.3, but from 11.4 on: the VM's power button and virtio USB.
 - **Apple didn't mean it to be used** (our guess): nothing in 11.3 starts it, and 11.4 took the kernel out again and left the drivers.
 
-**Not shown yet:** that it starts. A kernel on the disk is only the kernel. It has to be joined with its drivers into one collection first, which Apple's `kmutil` does.
+**It starts** (seen, 27 December 2026, 16:46Z, Pedro's M5 Max, three starts of our boot test): Apple's kernel of 11.3, joined with 11.3's own drivers by our linker, on a device tree of our own and 11.3's own recovery disk in memory, runs up to Apple's launchd and the recovery's restore program. One processor, first program after 0.13 s with all messages on the serial port. The three starts:
+
+| Start | Got to | What was missing |
+|---|---|---|
+| 1 | interrupt driver, 98 ms | `gicr-cpu-phys-id-list` at the interrupt controller: which processor each of its parts belongs to. Later releases don't ask for it |
+| 2 | recovery disk mounted | the compressor asks for 16 times the memory in kernel addresses, as macOS does, but this kernel has only an iPhone kernel's 112 GB of them. `vm_compression_limit=131072` sets 2 GB |
+| 3 | launchd, `restored_external` | |
 
 ### And 11.4 to 11.7?
 
@@ -108,19 +114,18 @@ macOS 15 and later weren't looked at for this part.
 "No" means: in no file name, manifest or `Restore.plist` of the images and updates above, nor in GitHub's code search. Inside programs we searched two builds, 11.5.2 and 12.0 beta 2, as plain and as UTF-16 text: Virtualization, Hypervisor,
 ParavirtualizedGraphics, MobileDevice, CoreTypes, the installer and update frameworks, `bputil`, `kmutil`, `bless`, firmware folders. The shared library cache was searched for Virtualization.framework only.
 
-## The next step
+## How it was started
 
-One try on an Apple silicon Mac, with files of macOS 11.3 only, so no releases are mixed:
+With files of macOS 11.3 only, so no releases are mixed (`fetch11.m` does the first step on the Mac itself, 92 MB from Apple's server):
 
 1. Our own linker (`compat/virtualmac1/join.c`) joins `kernel.release.vmapple` with 193 of 11.3's drivers into a collection. **Seen:** for the M1's kernel of 11.3 it makes what Apple made, 65,500,222 bytes of code and data in 343 parts, none different. One driver, `AppleVPKeyStore`, asks for seven names that 11.3 doesn't offer, all for certificates from Apple's servers; they fail with an error instead.
 2. Our loader starts it with the device tree of a VirtualMac2,1 and 11.3's own recovery disk in memory.
-3. It has passed when the kernel's first line comes out of the serial port.
 
 Compared with the Transition Kit's kernel it needs no new interrupt controller, serial port or lock registers in our monitor, it has virtio and vsock, and it is made to run in a VM. What it can't do: any other macOS 11 than 11.3 and 11.3.1.
 
 ## Open
 
-- Whether 11.3's kernel starts on an M5; 12.0.1's does.
+- 11.3 with our agent and with more than one processor.
 - Apple's debug kit for 11.3 may hold the same kernel with symbols. Dortania's mirror of the kits doesn't have it: its list (226 kits, read 27 December 2026) starts at macOS 13.0, and nothing of macOS 11 or 12 is in it (seen). From 13.0 on every kit has the VM kernel three times: release, development and kasan. A 11.3 kit needs a developer sign-in or another copy.
 - The disk of 12.0 beta 1 wasn't read, only its boot files. The 11.3 betas 3 and later weren't looked at for the kernel.
 

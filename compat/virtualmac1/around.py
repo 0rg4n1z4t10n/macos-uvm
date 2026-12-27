@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""dis.py BUILD DRIVER TEXT...: the few instructions of a driver around each use of a text, and the function's calls by name. Nothing else of the driver is shown."""
+"""around.py BUILD DRIVER TEXT...: the few instructions of a driver around each use of a text, and the function's calls by name. Nothing else of the driver is shown."""
 import struct, sys
 from capstone import CS_ARCH_ARM64, CS_MODE_ARM, Cs
 from kexts import arm64e, drivers

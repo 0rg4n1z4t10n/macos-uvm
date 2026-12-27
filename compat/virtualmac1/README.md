@@ -14,5 +14,10 @@ A push that changes `request.json` runs its commands side by side (`.github/work
 | `vz.py`, `helper.py` | what each half of Virtualization.framework knows |
 | `names.py BUILD` | names of virtual Macs in programs and settings |
 | `apfs.py`, `lzvn.c` | the reader: disk image, APFS, compressed files, shared cache |
+| `join.c`, `same.py BUILD` | our linker for a kernel and its drivers, and its result beside Apple's own of the same files |
+| `kexts.py`, `who.py`, `around.py` | drivers with their descriptions; who has a name; what a driver does around a text |
+| `own_tree.c`, `place11.c`, `loader.py BUILD` | a device tree of our own, and the boot test's loader with it, without a start |
+| `fetch11.m`, `udif.c`, `drivers-11.3.txt` | the program for the Mac: fetches 11.3's parts from Apple and joins them there |
+| `pieces-11.patch`, `loader-11.patch` | what macOS 11 needs in the boot test's reader and loader |
 
 `image.py` and `images.py` come from the versions work (`compat/arm64`).
