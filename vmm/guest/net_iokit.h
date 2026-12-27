@@ -13,4 +13,13 @@
  */
 int net_name_interfaces(void);
 
+#ifdef __APPLE__
+#include <mach/port.h>
+#include <stddef.h>
+
+/* The first service that the dictionary fits (XML), and a property of it that is a string. Both return as above. */
+int iokit_find(const char *matching, mach_port_t *service);
+int iokit_string(mach_port_t service, const char *name, char *value, size_t size);
+#endif
+
 #endif

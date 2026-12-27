@@ -33,9 +33,12 @@ public enum DirectBoot {
         public var network: Bool
         public var bootArguments: String?
         public var environment: [String: String]
+        /// Where the guest's changes to `base` go (uvm-vmm's writes=); uvm-start's own default is VMDIR/disk.writes.
+        public var writes: URL?
 
         public init(uvmStart: URL, base: URL, vmDirectory: URL, disks: [Disk] = [], shares: [Share] = [], ports: [PublishedPort] = [],
-                    cpus: Int, memoryMB: Int, systemID: String, network: Bool = false, bootArguments: String? = nil, environment: [String: String] = [:]) {
+                    cpus: Int, memoryMB: Int, systemID: String, network: Bool = false, bootArguments: String? = nil, environment: [String: String] = [:],
+                    writes: URL? = nil) {
             self.uvmStart = uvmStart
             self.base = base
             self.vmDirectory = vmDirectory
@@ -48,6 +51,7 @@ public enum DirectBoot {
             self.network = network
             self.bootArguments = bootArguments
             self.environment = environment
+            self.writes = writes
         }
 
         public var serial: URL { vmDirectory.appendingPathComponent("serial.log") }
@@ -63,6 +67,7 @@ public enum DirectBoot {
             env["VSOCK"] = "1"
             if network { env["NET"] = "1" } else { env.removeValue(forKey: "NET") }
             if let bootArguments { env["BOOT_ARGS"] = bootArguments }
+            if let writes { env["WRITES"] = writes.path } else { env.removeValue(forKey: "WRITES") }
             if !disks.isEmpty { env["DISKS"] = disks.map { $0.readOnly ? "\($0.path):ro" : $0.path }.joined(separator: ",") }
             // Always set, so that the caller's own environment shares nothing.
             env["SHARES"] = shares.map { share in
@@ -206,27 +211,6 @@ public enum DirectBoot {
         hostFiles ? [:] : cacheEnvironment
     }
 
-    public static let volumesRefusal = "-v on the macOS recovery base takes only HOST_DIR:TAG:ro, a read-only copy the VM sees at /Volumes/TAG; copy other files in with `uvm cp`"
-    /// The most a folder that a recovery-base VM gets as a copy (-v HOST_DIR:TAG:ro) may hold.
-    public static let shareCopyLimit: UInt64 = 256 << 20
-
-    /// Recovery-base images have no shared folders yet, only read-only copies of small folders, each a disk named by its tag.
-    public static func requireCopyableShares(_ shares: [Share]) throws {
-        for share in shares where !share.readOnly || share.guestPath != nil { throw UVMError.usage(volumesRefusal) }
-    }
-
-    /// The bytes of the regular files under `folder`, symbolic links not followed; nil past `limit`.
-    public static func folderSize(_ folder: URL, limit: UInt64) -> UInt64? {
-        var total: UInt64 = 0
-        guard let walk = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey]) else { return 0 }
-        for case let url as URL in walk {
-            let values = try? url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
-            if values?.isRegularFile == true { total += UInt64(values?.fileSize ?? 0) }
-            if total > limit { return nil }
-        }
-        return total
-    }
-
     public static func newSystemID() -> String {
         (0..<16).map { _ in String(format: "%02x", UInt8.random(in: 0...255)) }.joined()
     }
@@ -346,7 +330,8 @@ public final class DirectBootProcess: @unchecked Sendable {
         sigfillset(&all)
         posix_spawnattr_setsigmask(&attributes, &none)
         posix_spawnattr_setsigdefault(&attributes, &all)
-        posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF))
+        posix_spawnattr_setpgroup(&attributes, 0)
+        posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETPGROUP))
 
         var child: pid_t = 0
         let rc = withCStringArray(argv) { cargv in
@@ -429,13 +414,41 @@ public final class DirectBootProcess: @unchecked Sendable {
         return exitStatus
     }
 
+    /// The VMM's process while it runs, from uvm-start's events.
+    public var runningVMM: pid_t? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !events.contains(where: { $0.event == "exited" }), let vmm = events.first(where: { $0.event == "started" })?.pid, vmm > 1 else { return nil }
+        return vmm
+    }
+
+    /// Ends uvm-start, the VMM and whatever else uvm-start started (its process group), even if they ignore the power-off.
+    public func forceKill() {
+        if let vmm = runningVMM { _ = kill(vmm, SIGKILL) }
+        _ = killpg(pid, SIGKILL)
+        _ = kill(pid, SIGKILL)
+    }
+
+    /// Seconds a VMM may ignore the power-off before it is killed; UVM_VMM_KILL_AFTER changes it, for tests.
+    public static var killAfter: Double {
+        ProcessInfo.processInfo.environment["UVM_VMM_KILL_AFTER"].flatMap(Double.init) ?? 30
+    }
+
     /// Powers off and waits; kills only if the VMM ignores the power-off for `grace` seconds.
-    public func stopForGood(grace: Double = 30) -> DirectBoot.Exit {
+    public func stopForGood(grace: Double = DirectBootProcess.killAfter) -> DirectBoot.Exit {
         if let exit = exitStatus { return exit }
         powerOff()
         if let exit = wait(timeout: grace) { return exit }
-        _ = kill(pid, SIGKILL)
+        forceKill()
         return wait() ?? .signal(SIGKILL)
+    }
+
+    /// Powers off now, and kills after `grace` seconds if the VMM ignores it.
+    public func powerOff(killAfter grace: Double) {
+        powerOff()
+        Thread.detachNewThread { [self] in
+            if wait(timeout: grace) == nil { forceKill() }
+        }
     }
 }
 

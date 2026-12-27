@@ -114,9 +114,9 @@ final class StoreTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(src.allocatedSize(), without + 1024 * 1024)
     }
 
-    func testControlSocketPathFallback() {
+    func testControlSocketPathFallback() throws {
         let long = URL(fileURLWithPath: "/" + String(repeating: "x", count: 120))
-        XCTAssertTrue(ControlSocket.path(for: long, name: "n").hasPrefix("/tmp/uvm-"))
-        XCTAssertEqual(ControlSocket.path(for: URL(fileURLWithPath: "/a"), name: "n"), "/a/control.sock")
+        XCTAssertEqual(try ControlSocket.path(for: long, name: "n"), "/tmp/uvm-\(getuid())/n.sock")
+        XCTAssertEqual(try ControlSocket.path(for: URL(fileURLWithPath: "/a"), name: "n"), "/a/control.sock")
     }
 }

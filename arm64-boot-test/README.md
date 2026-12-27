@@ -1,0 +1,108 @@
+# macOS Boot Test
+
+Starts macOS in a small virtual machine on Hypervisor.framework, with no Apple firmware in between, and times each stage up to the first
+command answered inside it. It can also show an app from the virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, Startup Disk, RepairAssistant, recovery's Web Browser, or Safari. Why this route:
+[docs/apple-silicon-boot.md](../docs/apple-silicon-boot.md).
+
+The guest's system is Apple's recovery system out of the macOS restore image, with our own first process, `uvm-init`, in place of Apple's
+`launchd`. For windows, `launchd` takes over with about 40 of its jobs, among them Apple's window server.
+
+## What it does on the Mac
+
+- **Downloads:** the kernel and what belongs to it (333 MB), and the recovery system (1.3 GB), read out of Apple's
+  restore image for macOS 27.3.1, and the recovery system's key from Apple's key server. Nothing before you press a button.
+  Safari and Calculator also take Safari and the full system's libraries out of the same image, 2.5 GB more.
+- **Disk:** About 5.5 GB in `~/Library/Caches/macos-uvm-boot-test`, and 7.9 GB more with Safari or Calculator. **Remove Files** deletes it. While the disks are made, the app
+  opens Apple's disk images in the temporary folder, read-only, then closes them. Safari's disks need 20 GB of free space while they are made.
+- **Time:** Test Drawing takes about 2 minutes, Time Starts at most 12, after the download. Each start has its own time limit. An app opened in the VM ends
+  when you quit it there, when you press **Stop**, or by itself after 20 minutes.
+- **Permissions:** none, and no administrator password. It needs only the public `com.apple.security.hypervisor` entitlement.
+- **Network:** the guest goes online through `gvproxy`, a program in the app that acts like a small router and uses this Mac's connection as
+  any program does. It reaches the internet, but not this Mac, its services on localhost or its local network. The report opens captive.apple.com and www.apple.com. Nothing is uploaded.
+- **Files:** the guest sees none of this Mac's but a copy of its Calculator app. Its disks are read-only, and what it writes is gone when it ends.
+- **Dock menu and minimizing:** a small stand-in for the Dock runs in the guest, since recovery has none. It passes the app's own Dock entries to your Mac's Dock,
+  and a minimized window goes there too.
+- **Dock:** a VM app gets a small app folder of its own next to the disks, such as `Terminal.app`, with a copy of this program, because the Dock takes
+  the name from there. Remove Files deletes it too.
+- **Remote session:** nothing of it is there or runs until you press **Remote Session…**, see below.
+- **Report:** chip, power mode, macOS version, memory size, timings and the guest kernel's log. Copies stay in the same folder as
+  `check.txt`, `check-whole.txt`, `report.txt` and one file for each app, with pictures of the guest's screen: `screen.png` as this
+  Mac got it, `guest-*.jpg` as the guest sees it.
+- **Drawing:** the guest draws on this Mac's GPU through Apple's ParavirtualizedGraphics framework. In Test Drawing a small program in the
+  guest draws red in several ways, reads it back, and the report says whether red is red. A small red window may flash for that.
+
+## Buttons
+
+- **Test Drawing** starts the VM once and draws in several ways, before and after the window server's first 35 seconds. Its report is short enough to paste. **Save Whole Report** writes every line to a file.
+- **Open in the VM** opens one app. The VM's graphics card runs in a process of its own, Apple's, in its newest mode, because blurred parts of windows need that.
+  While the app is in front, its menus are in the Mac's menu bar, and its Dock icon lists its windows. In the whole screen the VM has a menu bar of its own.
+- **Remote Session…** lets one SSH key into the test VM from outside. **Remote Session for the Night…** does the same for twelve hours. See below.
+- **Time Starts** is the long report with the times of many starts.
+
+## Remote session
+
+It lets somebody whom you trust try things inside the test VM while it runs. It goes through a tunnel in your own Cloudflare account, for which the free plan is enough, on a name
+of a domain that you have there.
+
+- **Setting it up**, once: type a new name such as `vm.example.com`. The app downloads Cloudflare's program `cloudflared` (20 MB, from its makers' page on GitHub, checked against a
+  fixed checksum) and opens Cloudflare's sign-in in your browser, where you pick the domain. Then it makes a tunnel and one DNS entry for that name. A name that exists is refused, and no other entry is
+  touched. The certificate from the sign-in, which could change your DNS, is deleted right after that. If Cloudflare can't hand it to the app, your browser may save a `cert.pem`: delete it.
+- **Starting it:** the VM starts without a network, and `cloudflared` runs as long as the session. The public key in the box may use it. The first one belongs to the machine on which
+  Claude develops this test; paste your own to use the session yourself: `ssh -o ProxyCommand="cloudflared access ssh --hostname vm.example.com" root@vm`.
+- **What that key can do:** run commands as root inside the VM, and restart the VM with one of a few fixed settings (`remote_starts` in `src/main.m`), and get pictures of the VM's own windows. The app draws those from its own windows, without recording the screen, so nothing else of the desktop
+  can be in them. The VM asks with a single word from a fixed list, and anything else is refused (`src/wish.h`, tested in every build). It can't reach your files, your shell or your network: the
+  tunnel ends at a port of the app on this Mac that leads only to the SSH server in the VM, over the VM's vsock, and any other name gets an error 404. That port is open to programs on this Mac too, but the key is needed there as well.
+- **What leaves this Mac:** what those commands print, among it pictures of the VM's screen, through Cloudflare. The connection is encrypted from the VM to the other end.
+- **What you see:** a red "Remote session open until" with the time, and every command as it comes.
+- **Ending it:** **Stop**, quitting the app, two hours, or twelve for the night, by the clock. The tunnel then has no other end.
+- **For the night:** a VM that ends by itself comes back after a pause, and not at all once it ended seven times in a row within two minutes. The Mac doesn't go to sleep while it has power
+  (`caffeinate -s`), but its display may. With the session that ends too.
+- **Files:** `~/Library/Application Support/macos-uvm-boot-test`: `cloudflared`, the tunnel's credentials and the name. **Remove Files** keeps them; **Remove Tunnel**, in the same dialog as the start,
+  deletes the tunnel at Cloudflare after another sign-in. `cloudflared` can't delete the DNS entry, so do that in Cloudflare's dashboard. Then the folder can go.
+
+## Signing
+
+The app comes ad hoc signed, and its helper already carries the one entitlement it needs, `com.apple.security.hypervisor`. So
+signing is optional. Without it, macOS blocks the first start: allow the app under System Settings, Privacy & Security, Open Anyway.
+
+To sign it with your own certificate, drag the app to Applications, then run the script from the open disk image:
+
+```sh
+bash "/Volumes/macOS Boot Test/sign.sh" "Developer ID Application: …"
+```
+
+It signs the helpers, then the app, and checks the result. macOS may still ask once, because the app isn't notarized.
+
+Tested on a GitHub Mac with macOS 15.8.3: with a browser's download mark, macOS shows "Not Opened" with **Done** and **Move to
+Trash**. After `xattr -cr "/Applications/macOS Boot Test.app"`, the ad hoc signed app and its helper start without a prompt.
+
+## Kernel changes, in memory only
+
+From macOS 14 the kernel asks the hypervisor for its pointer-authentication keys. The public framework refuses, and the kernel
+then waits forever. There are about 19 such calls. The test changes them in the guest's memory, never in a file:
+
+- **Keys for each process:** each call becomes one that our monitor answers. The keys for return addresses (B) then differ per process, as macOS
+  expects. The other keys (A) stay shared by all processes, because the public framework can't separate user keys from the kernel's.
+- **Shared keys**, the default in this test: the wait after each call is removed, and all keys stay the same for every process.
+
+The report times both.
+
+At each start Apple's Image4 driver writes about ten settings and looks every 10 ms whether the write is done, which costs up to 100 ms.
+Holding the settings ready beforehand doesn't help, because the driver writes them again each time. The test sets that wait to 0, also in
+memory only. The first line of the report keeps the wait, for comparison.
+
+With the base on a disk, one branch in the kernel is skipped, also in memory only: the kernel stops for a root disk that Apple hasn't sealed, and
+ours is written anew without the parts for real Macs. With the base mapped as a RAM disk nothing needs to change.
+
+The guest's System Integrity Protection is off as well. Each of these can be taken back, see "Protection that is off for speed" in
+[docs/apple-silicon/decisions.md](../docs/apple-silicon/decisions.md). None of it touches this Mac's own protection.
+
+## Parts
+
+- `src/loader.c`, `src/dt.c`: unpack and place the kernel, trust cache, device tree, boot arguments and RAM disk.
+- `src/own.c`: the disk with our first process, and its entry in the trust cache. `src/ask.c`: runs a command through the guest's agent.
+- `pci/`: the PCI bus with the vsock device. `guest/`: which commit of `vmm/guest` the first process and agent are built from.
+- `src/vmm.c`: the monitor. `src/probe.c`: what this Mac's hypervisor allows. `src/fetch.m`: the download.
+- `src/base.m`: the base disk. `src/devices.m`: disks and network. `src/start.m`: `uvm-start`, which the uvm tool will call.
+- `gfx/`: the graphics card, on Apple's ParavirtualizedGraphics framework. `window/`: the guest's windows on this Mac.
+- `rig/`: starts the same loaded memory under QEMU's emulation on a hosted Mac, which has no hypervisor for guests.

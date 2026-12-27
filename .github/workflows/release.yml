@@ -59,6 +59,14 @@ jobs:
       contents: read
       actions: read
 
+  apple-silicon:
+    needs: check
+    if: needs.check.outputs.needed == 'true'
+    uses: ./.github/workflows/apple-silicon-app.yml
+    with:
+      version: ${{ needs.check.outputs.version }}
+      preview: true
+
   swift-on-linux:
     name: uvm's Swift programs built on Linux, a trial that nothing waits for
     needs: check
@@ -112,9 +120,13 @@ jobs:
           retention-days: 30
 
   mac-check:
-    name: Installed PKG on an Intel Mac (quick, or the full round trip when the VMM, base, layers or push/pull changed)
+    name: Installed PKG on an Intel Mac, part ${{ matrix.part }} of 3 (quick, or the full round trip when the VMM, base, layers or push/pull changed)
     needs: [check, release]
     runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     timeout-minutes: 45
     permissions:
       contents: read
@@ -138,9 +150,10 @@ jobs:
           QUICK: ${{ needs.check.outputs.round_trip == 'full' && '0' || '1' }}
           PUSH: ${{ needs.check.outputs.round_trip == 'full' && '1' || '0' }}
           REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:release-${{ needs.check.outputs.version }}
+          PART: ${{ matrix.part }}
         run: scripts/test-recovery.sh 2>&1 | tee mac-check.txt; exit "${PIPESTATUS[0]}"
       - if: always()
-        run: '{ echo "### ${{ needs.check.outputs.round_trip }} check of the installed PKG"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|kernel drivers|preparation" mac-check.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+        run: '{ echo "### ${{ needs.check.outputs.round_trip }} check of the installed PKG, part ${{ matrix.part }}"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|kernel drivers|preparation" mac-check.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
 
   mac-check-26:
     name: Installed PKG on an Intel Mac with macOS 26, not needed to publish (quick, or the full round trip when the VMM, base, layers or push/pull changed)
@@ -185,6 +198,7 @@ jobs:
           QUICK: ${{ needs.check.outputs.round_trip == 'full' && '0' || '1' }}
           PUSH: ${{ needs.check.outputs.round_trip == 'full' && '1' || '0' }}
           REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:release-${{ needs.check.outputs.version }}-macos-26
+          PART: 3
         run: scripts/test-recovery.sh 2>&1 | tee mac-check-26.txt; exit "${PIPESTATUS[0]}"
       - if: always()
         run: '{ echo "### ${{ needs.check.outputs.round_trip }} check of the installed PKG on macOS 26"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|kernel drivers|preparation" mac-check-26.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
@@ -210,7 +224,7 @@ jobs:
           retention-days: 14
 
   publish:
-    needs: [check, mac-check]
+    needs: [check, mac-check, apple-silicon]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -218,6 +232,12 @@ jobs:
         with:
           name: release-pkg
           path: dist
+      - run: (cd dist && sha256sum -c SHA256SUMS)
+      - uses: actions/download-artifact@v4
+        with:
+          name: apple-silicon-preview
+          path: dist
+      - run: (cd dist && sha256sum -- *.pkg *.dmg > SHA256SUMS && cat SHA256SUMS)
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -225,5 +245,5 @@ jobs:
         run: |
           notes=(--generate-notes)
           [ -f "docs/releases/$VERSION.md" ] && notes=(--notes-file "docs/releases/$VERSION.md")
-          gh release create "v$VERSION" dist/*.pkg dist/SHA256SUMS \
+          gh release create "v$VERSION" dist/*.pkg dist/*.dmg dist/SHA256SUMS \
             --target "$GITHUB_SHA" --title "macos-uvm $VERSION" "${notes[@]}"

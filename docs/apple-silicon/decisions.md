@@ -1,0 +1,231 @@
+# Apple silicon boot: what we chose and why
+
+Every setting, change and choice in [`arm64-boot-test/`](../../arm64-boot-test/README.md), with its reason. **Measured** means
+that we ran it under emulation, where times mean nothing. **Measured on a Mac** means that boot test 0.0.5 ran it on an M5 Max
+([measured.md](measured.md)). **Expected** means that it still waits for a real Mac.
+What stopped the kernel, in order, is in [direct-boot-notes.md](direct-boot-notes.md).
+
+## The route
+
+| Choice | Why | Instead of | State |
+|---|---|---|---|
+| Our own monitor on Hypervisor.framework | Leaves out Apple's boot ROM and both iBoot stages, estimated at 2 to 3 s | Virtualization.framework, which always runs them | Expected |
+| Apple's own VM kernel, unchanged on disk | Matches its drivers and signatures. No kernel of ours to maintain | A trimmed kernel | Loads and reaches launchd (measured) |
+| Recovery's RAM disk as root | Small, needs no disk controller, network or volume group | A disk with full macOS | Measured |
+| Public hypervisor entitlement only | Works with any signature and no change to the Mac's security | Private entitlements | Entitlement accepted (measured) |
+| Only parts of the restore image, by range reads | 333 MB instead of the whole image | A full download | Measured |
+
+## Boot arguments
+
+| Argument | Why | Without it | State |
+|---|---|---|---|
+| `rd=md0` | Uses the RAM disk as root | It looks for a disk | Measured |
+| `-restore` | With `osenvironment`, selects launchd's restore mode, which starts very little | launchd starts more services | Runs (measured), saving expected |
+| `-noprogress` | There is no screen | Endless loop in the progress bar | Measured |
+| `-nobsdmgroot` | Skips the switch to a second system image | A search for an image that isn't there | Runs (measured), not tested without it |
+| `serial=0` in timed boots | Every console character leaves the guest and costs time | Log text adds to the time | Runs (measured), saving expected |
+| `serial=3 -v wdt=-1 keepsyms=1` in log boots | Shows where a boot stops | A silent failure | Measured. Never in timed boots |
+
+## Our own first process and its command
+
+| Choice | Why | Instead of | State |
+|---|---|---|---|
+| `uvm-init` in place of `/sbin/launchd` on the RAM disk | The kernel starts that path as process 1. Ours starts only what a command needs | launchd in restore mode, which starts no service that could answer | Measured |
+| Its code hash added to the static trust cache | The kernel runs only code that it trusts. With the hash in the cache, no certificate, setting or kernel change is needed | Switching code signing off | Measured |
+| `uvm-init` is an arm64e program | The kernel keeps one mapping of the library cache for each kind of processor code, and Apple's programs are arm64e. With process 1 as plain arm64, the first command made a second mapping: the log of 0.0.7 shows it, and that command took 35 ms where later ones take less than 5. Apple's kernel runs arm64e programs only from Apple, or with their hash in its trust cache, where ours is | Plain arm64, as every other Mac program from outside Apple. Such programs in a layer still pay for the second mapping, once for each VM | Expected. The next report times it |
+| Same source as on Intel, `vmm/guest`, at a pinned commit | One guest agent and one protocol for both | A second agent | Measured |
+| The answer travels over vsock | Apple's kernel has the driver, and exit codes and output arrive separately | Reading the console, which is slow and mixed with the kernel's log | Measured: Apple's driver starts our device and the command answers |
+| The vsock device on PCI, with MSI-X | Apple's driver for it matches PCI only | A device at a fixed address | Measured |
+| Our own small PCI host, addresses from Apple's device tree | The kernel's driver has them built in, message interrupts included | Addresses of our choice | Measured under other addresses. Expected with Apple's |
+
+## Changes to the kernel, in memory only
+
+| Change | Why | Cost or risk | State |
+|---|---|---|---|
+| 19 calls: `hvc #0` to `hvc #1` | The kernel asks for its pointer-authentication keys. The public framework refuses call 0, and the kernel then waits forever | One exit per process switch | Expected. 0.0.5 stopped at the question below. 0.0.6 times it |
+| The answer to call `0xc1000001` names a user key other than 0 | XNU doesn't sign a program's pointers when its key is 0 (`jop_key != 0` in `vm_shared_region.c`, `dyld_a_key` in `vm_dyld_pager.c`). We answered 0, so each arm64e program stopped at its first signed pointer (reason 28, 0x105, or status 137), and the start with all protection on failed. With one key set for all, the refused call left some other number there, so it worked | From the source. In boot test 0.0.10 |
+| Answer the kernel's question for default keys (`0xc1000001`) with zeros | The kernel asks for them once and stops without an answer. That stopped this mode in 0.0.5 | None known | Expected |
+| Default in tests: remove the wait after each call | Needs no exit at all | All processes share one set of keys, so it stays out of the product | Measured on a Mac |
+| One hypervisor call after the kernel's last word at a shutdown ("CPU halted") | macOS then asks a power chip that this VM doesn't have, and loops. The call tells our monitor that the guest is off, after its disks are unmounted. On a Mac, `uvm-start` stayed until it was killed | None known: the kernel does nothing after it. If the place isn't found, the monitor powers the VM off 10 s after it was asked to stop | The place is found in a made-up kernel in the test; not run yet |
+| All these places are found once, when the kernel is prepared, and kept in `kernel-places.raw` | Searching 82 MB at each start costs time | One more file beside the base | Tested on Linux; the next report shows what it saves |
+| Image4's 10 ms wait set to 0 | At each start the driver writes about ten settings and looks every 10 ms whether the write is done. Usually it isn't yet at the first look: up to 100 ms | The driver polls without a pause. Under emulation it needed at most one look per write | Measured. The saving is expected, and the report times both |
+
+### Protection that is off for speed, and how to get it back
+
+The owner's rule from 25 December: speed first, also where that turns protection off, as long as each change can be taken back and is written
+down. `uvm-start` has one setting for each. `UVM_VMM_SECURE=1` takes back all of them, as on Intel, for workloads that need them. What it
+costs in time is one line of the next report. Nothing here changes a file of Apple's.
+
+| Setting | As it starts | What that stops protecting | Taken back |
+|---|---|---|---|
+| `KEYS` | `shared`: all programs and the kernel use one set of pointer-authentication keys | A program that can forge a signed pointer in itself could use it against others. Mostly matters for software that you don't trust | `process`: return addresses get keys of their own in each process. The other keys stay shared, because the public framework can't tell the kernel's from a program's |
+| `SIP` | `off`: `lp-sip0` is 0xfff | System files, protected folders, kernel extensions and the debugger's limits are open to root. Nothing here was measured to need it, so it may become `on` without a cost | `on` |
+| `ROOT` | `disk`: one branch in the kernel is skipped | The kernel no longer stops for a root disk that Apple hasn't sealed | `memory`: the kernel stays as it is. It doesn't check a RAM disk either, so this doesn't prove what is on the base. A seal by Apple isn't possible for a disk that we write anew |
+| `NONCE_WAIT` | `off`: Image4's 10 ms wait is 0 | Nothing | `on` |
+| `STORAGE_WAIT` | `off` since 0.0.17: the key store goes on after 2.5 s without a storage that this machine doesn't have. `on` waits for it, as Apple's kernel does | Nothing: keys that need that storage aren't there | Before, only the three apps in a sandbox had it. RepairAssistant then hung on a real Mac, because the list of apps (`lsd`) asks `containermanagerd`, which waits for the key store. With it, all menus answer in 8 ms |
+
+Two things have no setting, because the VM doesn't start without them. Our own programs stand in the kernel's list of trusted code. And the calls for pointer-authentication keys go to our monitor. Code signing itself stays
+on: programs outside the list need a valid signature.
+
+Tried and dropped: filling the settings store with Image4's slots before the start. The driver reads them, then writes every one of them
+again with new values, so the ten waits stay.
+
+## Memory and device tree
+
+| Setting | Why | State |
+|---|---|---|
+| Random kernel address in steps of 32 MB | The kernel has no argument for it: the loader does it by placement | Measured |
+| Trust cache just below the kernel; tree, arguments and RAM disk above | The kernel stops if the trust cache is higher | Measured |
+| `random-seed`, 256 random bytes per boot | The kernel stops without it | Measured |
+| Empty settings store, `nvram-*` | Panic without it. Filled slots save nothing | Measured |
+| `manifest-properties`: `ECID`, `BNCH` | Panic in the signature checker without it | Measured with both. Which one it needs wasn't separated |
+| Security properties that Apple's firmware sets | Drivers read them | Not tested one by one |
+| `lp-sip0` = 0xfff | System protection is off in the guest, so that our own first program can run later | Not needed for today's test |
+| `/arm-io/gfx`, `iosurface-mapper`, `avp-ctrr` removed | No screen, and no device behind them | Measured |
+| Minimal tree: also no clock helper, panic device, PCIe or buttons | Fewer drivers to match and start | Measured. The saving is expected, still not measured alone |
+| The interrupt controller keeps its third register range | The full tree panicked in 0.0.5, because our loader dropped the range for message interrupts | Measured |
+| `avp-sealed-registers` kept | Others report that remote login needs it on macOS 27 | From others, not tested |
+
+## Devices in the monitor
+
+| Device | Why it's there | State |
+|---|---|---|
+| Interrupt controller of the framework | Handled inside Apple's hypervisor, without exits to us | Measured on a Mac |
+| AES engine | The key store encrypts at its first start and waits forever without it | Measured |
+| Clock (PL031) | The kernel waits up to 30 s for a clock | Expected. The wait is known from the kernel's source |
+| Serial port | The log | Measured under QEMU's own |
+| Anything else reads as zero | Some drivers look at registers but need no answer | Measured |
+
+## Order and speed choices in the monitor
+
+| Choice | Why | State |
+|---|---|---|
+| All processors created before the first one runs | The framework requires it for its interrupt controller | Measured on a Mac |
+| Memory cleaned from the caches before the start | The guest starts with caches off and could read stale memory | Expected |
+| RAM disk mapped with `--map-disk` | Copying 366 MB took most of the 80 ms before the kernel's entry | Measured on a Mac: about 40 ms less |
+| Kernel put in place once, then mapped with `--map-kernel` | Unpacking and patching at each start costs the rest of that time. Each start still gets a random kernel address | Expected. The report times both |
+| First program found by sampling every 0.5 ms | No change to the guest is needed | Measured on a Mac. The report compares starts without interruptions, to show what the sampling costs |
+
+## The base
+
+| Choice | Why | State |
+|---|---|---|
+| Apple's recovery system as the base | It comes with the restore image we already use, is made to run without a login, and holds the shell, network tools, the library cache, WebKit and a small browser of its own. The restore RAM disk used before has none of the last three | Answers commands under emulation |
+| Decrypted with the key Apple's key service hands out | The recovery system for virtual machines is encrypted. Its header names Apple's public key service, and macOS's own `aea` tool decrypts it. Nothing is worked around, and each Mac does it for itself | Works on GitHub's Macs. The owner was told |
+| Written anew as one HFS+ volume | The kernel mounts it without APFS's containers and snapshots. We leave out drivers for real Macs, and the same input gives the same bytes | As on Intel |
+| Our two programs in the trust cache | The kernel runs only programs it knows before Apple's signature service is up. The list is ours to extend because we load it | Measured on a Mac for the first process |
+| `uvm-net` signed with Apple's network entitlement | macOS lets only entitled programs name a network card. The trust cache makes the kernel accept the entitlement, so no kernel change is needed. The Intel route changes a string in the driver | Under emulation: `en0` is there |
+| Root as a mapped RAM disk (`+base`) | No kernel change. Costs address space, not memory, since pages are read from the file when used. The guest counts the disk as part of its own memory | Under emulation |
+| Root on our disk device (`+base-disk`), one branch of the kernel skipped | The kernel stops for any root disk that isn't a RAM disk or sealed by Apple ("rootvp not authenticated"). We turn the branch after that check into nothing, in memory. The disk itself stays read-only | Under emulation. The real Mac decides which of the two becomes the default |
+| Kernel arguments `rd=md0` only for the RAM disk, `root-matching` with the partition's UUID for the disk | With several disks the root isn't always the first one. The UUID is the volume's own | Under emulation, root was `disk1` with two layers |
+| Shown memory includes the mapped disk | The kernel compares the tree's `dram-size` with the arguments, and both with where things lie. Any other split stops it with "inconsistent DRAM size" or "total memory size" | Under emulation |
+| `hostfs` keeps Apple's mark for protected files | With `SIP=on` the kernel takes a library cache only from files with that mark. Without it a start with all protection on probably stops at the first program | From the public source, not run yet |
+
+## Our disk and network devices
+
+| Choice | Why | State |
+|---|---|---|
+| Own virtio-blk, not the Intel monitor's | That one is tied to its block layer and one queue thread. Ours answers small reads on the asking processor and gives larger ones to four threads | Tests on Linux; the limit of 64 KB is a guess until the Mac run |
+| Network frames over a datagram socket, in vfkit's protocol | gvproxy (Apache-2.0, used by Podman) speaks it and needs no administrator rights. A helper with vmnet can sit behind the same socket later | Under emulation |
+| gvproxy built from its pinned source, with our filter (`vmm/net/gvproxy`, the same as in uvm) | As its makers build it, a VM reaches the Mac's localhost through 192.168.127.254, and the home network. A page's script in the guest's browser could do that too. `UVM_NET_LOCAL=1` lifts the filter | Tests on Linux |
+| The card looks for the switch from its own thread | The start doesn't wait for gvproxy. What the guest sends before that stays in its queue | Tests on Linux |
+| The card's settings area is 64 bytes long | Apple's driver showed an address of zeros with the 8 bytes that the fields need, and never read them | Under emulation: the card has the address we gave it |
+
+## Windows
+
+| Choice | Why | State |
+|---|---|---|
+| Apple's `launchd` takes over right after our services run (`uvm.launchd=1`), only for windows | The window server is started by launchd and asks it for its ports. A plain runner never pays for it. From outside, `kill -USR1 1` is refused on Apple silicon, so our process does it itself | Under emulation |
+| It waits for the layers first | Our program that mounts them ends when launchd starts. Without the wait `/Volumes` stayed empty | Under emulation: both layers stay |
+| About 40 of Apple's 240 background jobs | With all of them the window server wasn't up within minutes under emulation. The list is `kept_jobs` in `src/base.m` | Under emulation; it can get shorter |
+| Not among them: `opendirectoryd` and `logd` | launchd refuses `logd` ("cannot be loaded on current os variant"), and `opendirectoryd` crashed every ten seconds, in recovery's own way of starting it too. Names of users come from `/etc/passwd` without it, as `id` shows | Being checked with a window |
+| Two of Apple's scripts replaced by empty ones | They mount RAM disks over ours, which are in use by then | Under emulation |
+| Apple's ParavirtualizedGraphics framework as the graphics card | The guest's own driver speaks to it, and drawing runs on the Mac's GPU. The framework is public; two calls of it for memory mapping aren't in the documentation | The guest's driver starts, frames arrive |
+| One hidden display, and each guest window shown as a window of the Mac from its part of the picture | The window server starts without a display, but gives windows no picture then. The host's window holds the same IOSurface as the card, cropped by the layer, so no pixel is copied by us | Written. The next step takes each window's own surface |
+| An app starts after `uvm-window --ready` succeeds, not once launchd says the window server runs | launchd hides `com.apple.windowserver.active` until the server takes connections, and answers 1102 before. An app that asks too early gets no windows. 0.0.8 asked launchd for the server's state | Seen under emulation, where the server runs and never gets that far |
+| A small program in the guest, `uvm-window`, tells about windows and posts mouse and keys | It runs through the agent's vsock channel like any command. Its two entitlements come with the trust cache entry | Being checked |
+| Recovery's own Web Browser first, Safari after it | Recovery holds WebKit and Web Browser.app, so a browser window needs no further download. Safari's shell is a part of 33 MB, but its library is only in the full system's library cache, 2.4 GB more. Started without it, Safari stops with "Library not loaded" | The browser: being checked. Safari: written, not run yet |
+| Safari's libraries as a layer, not a second base | A second base with the full system's 2.4 GB of libraries would double what each image holds and what each start maps. As a layer they cost a VM without Safari nothing | Written, not run yet |
+| The layer's volume is mounted on `/System/Library/dyld` | That is where Apple's `dyld` looks for the library cache when the boot loader names no other place. A layer says so itself, with `mount` in its `uvm-layer.json` | Its reading is tested on Linux |
+| Process 1 sets `vm.shared_region_pivot` before it becomes launchd (`libraries` in `uvm-layer.json`) | The kernel shares one library cache among all programs from the first one on. This setting of Apple's kernel makes later programs take the cache anew, and only process 1 may use it. What ran before keeps the old one. No change to the kernel | From the public source, not run yet |
+| Only the arm64e files of the cache, without `.map` and `.symbols` | The rest is for Intel programs and debuggers | Written, not run yet |
+| Safari and the full system's other WebKit files in one volume on `/System/Volumes/Preboot/Cryptexes`, with links to it in the base | The same paths as on a normal Mac, which sandbox profiles and `dyld` name. The base gets an empty folder and two links | hostfs makes both volumes as wanted, on Linux |
+| A disk's list of trusted programs lies beside it (`DISK.trust`), and `uvm-start` adds it to the kernel's | Apple signs these programs through a list, not each by itself. A VM without that disk doesn't trust them | Written, not run yet |
+| The graphics card runs in a process of its own (`enableProcessIsolation`) at its newest level (`deviceFeatureLevel=0`) | Only there are blurred parts of windows drawn: with the card in our process at level 1, title bars were see-through. At the newest level macOS 27's driver asks for a memory space that Apple's framework refuses to a process like ours ("Task size too large"), and every drawing command fails; Apple's own process for the card may have it. Level 2 crashed our process on a real Mac, level 1 didn't. `UVM_GFX="NAME=VALUE,..."` sets either, and "Terminal, graphics card in the VM's own process" is the older way | On a real Mac in boot test 0.0.13. The usual way from 0.0.14 |
+| The window server's own messages go to `/private/tmp/window-server` (`OS_ACTIVITY_DT_MODE`) | The base has no `logd`, so whatever the window server says to the log was lost | In boot test 0.0.10 |
+| Our process says from where it is ended (`atexit` and crash signals, only with the card) | Apple's framework runs inside it. Under emulation the process once ended with a clean exit that nothing of ours asked for | In boot test 0.0.10 |
+| `has-xart` and `ean-storage-present` are taken out of the device tree. `+key-storage` keeps them | They promise a storage for keys that this machine doesn't have. The key store's driver waits for it without end, `containermanagerd` waits for the driver, and each app in a sandbox (Web Browser, Safari) for that | In boot test 0.0.10, with and without |
+| The guest's pointer becomes the Mac's own cursor over the window, and its place is counted from where the window really is | Two pointers showed. The Mac keeps windows below its menu bar, so a window can be lower than in the guest | In boot test 0.0.12 |
+| A window that turns black keeps its last good picture for up to 3 s | The guest's window server draws a window black while it closes | In boot test 0.0.12 |
+| The Mac's program stays in the Dock for as long as the guest's app runs. A click on its icon asks the app for a window, Quit asks the app to quit, a second Quit after 3 s ends the VM | The owner's rule: "we shouldn't change any application behavior". The app decides whether it ends with its last window | On a real Mac in 0.0.13. The guest refuses the event for the click with error -600, so the request falls back to Cmd+N |
+| The name in the Dock comes from a small app folder beside the disks, such as `Terminal.app`, with a copy of our program | The Dock reads the name from the folder of the running program, and setting it later has no effect | On a real Mac in 0.0.13 |
+| Name and icon in the Dock come from the app in the guest at run time | Apple's icons don't go into our app | In boot test 0.0.12 |
+| The guest's window server is told to use the dark look (`SLSSetAppearanceThemeLegacy(1)`, by `uvm-window --ready`) before the first app starts | Recovery has the drawings of the dark look only (`SystemAppearance.bundle` without `Aqua`, `VibrantLight` and `FauxVibrantLight`), but programs get the light one. Then windows have no backgrounds, title bars no color, and a new tab ends Terminal. The setting `AppleInterfaceStyle` has no effect there. The light look needs those files from a full system; a user's Mac has them, so a base made from the Mac's own system can use either | On a real Mac in 0.0.14: title bars and new tabs of Terminal are right |
+| The window server is told to begin (`SLSInitialEnableOfDisplayUpdates()`, by `uvm-window --ready`) | It holds back all pictures until `loginwindow` says so, which the base leaves out. Otherwise a timer does it after 30.0 s (`startupEnableUpdateTimeout`) | By hand in the running VM of 0.0.14 on a real Mac: 1.2 s in place of 30, 2 of 2. Built into 0.0.15 |
+| `diskarbitrationd` and `storagekitd` stay among launchd's jobs, and `appleeventsd` gets one, which recovery lacks | Disk Utility lists disks through the first two. The third brings macOS's requests to an app, such as the one for a click on its Dock icon; without it they fail with -600. All three start only when asked | By hand in the running VM of 0.0.14. Built into 0.0.15 |
+| The app's menus are read through accessibility and shown in the Mac's own menu bar. A chosen entry is pressed in the guest | Works for every app without a change to it. Hide, Hide Others and Show All act on the Mac's side, as for any app there. Keys still go to the guest as keys, so a shortcut does what the app does with it | Built into 0.0.16, not run |
+| `uvm-window` and `uvm-draw` may use accessibility in the guest (`com.apple.private.tcc.allow`) | The guest has nobody who could allow it in System Settings. Without it the answer is error -25211 | Built into 0.0.16, not run |
+| A guest window that others cover gets a picture of its own: visible parts are copied from the guest's screen, covered ones stay as last seen | All guest windows are drawn on one screen, so a covered window showed parts of the others, such as in Mission Control. Copying only happens while something covers it, plus four times a second as a reserve | Built into 0.0.16, not run |
+| The guest's window server is told where the Mac's Dock is (`SLSSetDockRectWithReason`, by `uvm-window`) | Zoomed windows have to stop there. AppKit asks the window server for that place, so no Dock has to run in the guest | The guest's AppKit follows, under emulation |
+| The key store's driver finds nothing stored after 2.5 s, in place of waiting for ever: ten instructions in the kernel's memory. For all starts since 0.0.17, `STORAGE_WAIT=on` takes it back | The driver looks for a storage called `AppleNVMeEAN`, which only a real Mac has. Until then `containermanagerd` waits for it, and each app in a sandbox (Web Browser, Safari, Calculator) for that. With an answer at once the store is ready too early, and process 1 then waits for ever in `AppleImage4`. A time limit for the wait makes the driver panic ("Failed to find NVMeEAN service", seen under emulation) | Under emulation, with 45 s in place of 2.5: the start goes through, a program opens the key store in 15 ms and asks for the lock state in 65 |
+| Apple's own name service (`mDNSResponder`) runs in place of our small one, with jobs of ours where the image has none | WebKit and Network.framework ask it by XPC (`com.apple.dnssd.service`). Ours spoke only the older protocol, so Web Browser got "no such host" | Started by hand on a real Mac, it answered |
+| A script tells `configd` about the network card (`tell-network.sh`, by `scutil`) | Our own program sets the card up before launchd runs, faster than `configd` would, but the name service takes its servers from `configd` | The same commands on a real Mac |
+| The script waits for the card's address only, and takes the network's first address where the route or the name server is gone | `configd` throws away the route when it starts. Web Browser then said "You Are Not Connected to the Internet" (0.0.17) | On a real Mac by hand: Network.framework's answer goes from "no route" to "satisfied" |
+| `/` is mounted a second time in place (`mount -ur /`) before `diskarbitrationd` starts | Until then it's mounted from "root_device", and Disk Utility shows the system's disk as not mounted | On a real Mac by hand |
+| `uvm-window` takes the Dock's name in the guest (`com.apple.dock.server`), keeps the port each app sends at its start, and speaks six of the Dock's messages (`window/dock.h`). All other requests get "unknown" at once | The app's own Dock entries exist only in what it tells the Dock. Without an answer, apps would wait. Apple's Dock can't be used: recovery has none, and it would draw on the guest's screen | Entries read and chosen on a real Mac |
+| A window is minimized by the message with which the Dock ends that ("transaction complete"), sent by `uvm-window` after a click on the button, Cmd+M or the menu's entry | An app first asks `com.apple.windowmanager.server`, which recovery lacks, and drops the wish without an answer. An app that minimizes a window without the user isn't covered | On a real Mac by hand: window away and back |
+| The Mac's window goes into the Mac's Dock and keeps its last picture. Taking it out there asks the guest's app for the window | The app knows that its window is away, as on any Mac | Test with a made-up guest, not run |
+| `NSRunningInBaseSystem` is set to no in root's settings | In recovery AppKit turns the minimize button off. It asks the setting first, then looks for `/System/Library/BaseSystem`. Terminal looks for the folder itself, so its button stays off until the folder can go | On a real Mac: Disk Utility's button is on |
+| A sheet gets no window of its own on the Mac. It's part of the picture of the window it hangs on | Its window is larger than it looks, for the shadow, and shows what's behind it there. The clicks reach it by their place | Listed right in the guest on a real Mac |
+| `uvm-window` sends long lines in pieces of 16 KB | The way to the Mac took 64 KB at once. Calculator's icon has 67 KB, so its window never came | Cause seen on a real Mac |
+| An app without an icon file gets the icon that macOS draws in the guest (`NSWorkspace`) | Startup Disk has only a description: a white symbol on gray | Not run |
+| The guest's pointer is hidden, and the Mac's takes its look: size, hot spot and picture go over whenever `SLSCurrentCursorSeed` changes | The guest's window server draws the pointer into the picture, so it was in screenshots and stayed in windows that weren't in use. Programs still set its look, and the events that move it stay | Hidden, and arrow, text cursor and resize arrows told, in the guest on a real Mac |
+| A window opens as soon as the guest has it. A spinner on the Mac's window color is always its lowest layer, and the guest's picture lies in front, on black | Holding it back until the first picture looked slow. Always there, it needs no moment of its own to appear. It rests while a picture is in front | Tested on a GitHub Mac with a made-up window |
+| When the guest draws a window black, title bar and buttons included, the Mac shows a copy of its last picture for 0.15 s, then the spinner. After 5 s it shows the black | The guest does so while a window closes. The card draws into a few surfaces in turn, so the last good one turned black a moment later. A window that is really black must stay visible | Not run |
+| `NSAutomaticWindowAnimationsEnabled` is off in the guest | Its windows would fade in and out over a black screen. The Mac's own windows move instead | Not run |
+| The light look's files (`Aqua.car` and others that recovery lacks) come from this Mac's SystemAppearance.bundle, from macOS 26 on. On an older one the dark files stand in | A program over a white page turns to the light look, draws no bar and crashes with a new tab. The files stay on this Mac, in the VM's disk image | Not run |
+| Fonts, Frameworks and PrivateFrameworks are layers of their own in the start with all libraries: recovery's fonts also one folder higher, and links to the frameworks of Apple's cryptex | CoreText and Safari look for them where a full macOS has them | Not run |
+| Safari is started once for its container before it opens | The first start ends when it asks for a service that moves old files into the container | Not run |
+| The guest's whole screen can take the place of the app windows, in one window or in full screen, by a menu entry and an item in the Mac's menu bar; a shortcut could clash with one of the guest's | Asked for, as other virtual machines have it. macOS and recovery's apps don't use that shortcut. All other keys go to the guest, so our own menus have no shortcuts there | Written |
+| Going back shows each app window at its place. What was minimized meanwhile goes into the Mac's Dock then | Both views only show what the guest has, so nothing has to be remembered | Written |
+| In the whole view the guest hears of a Dock without a size | The Mac's Dock isn't in the way there | Session |
+| The guest draws its own menu bar in the whole view: launchd gets the job of recovery's `MenuBarAgent` before the first app starts, with a library of ours (`guest/bar.c`) that makes `-[NSWindow _shouldReallyOrderWindow]` say yes in that program | Asked for, as on any Mac. The program's window waits for the window server to put it on the screen, which never happens in the VM ([the search](../journey/notes/apple-silicon-16-menu-bar.md)). The apps themselves aren't changed. The Mac's menu bar has only our own menus there. If the guest has no bar, the strip isn't shown and the Mac's bar has the app's menus, as in 0.0.24 | Session, with four apps |
+| `uvm-bar.dylib` says that it's arm64e, though it's built as arm64 | Apple's own programs load nothing else, and our compiler on Linux has no arm64e. The library signs the one function that it hands out | Session |
+| macOS's sound server is taken out before Safari starts | With the full system's libraries it ends at every start, since recovery lacks its plug-ins (`AudioDSP.component`). WebKit's GPU process waits for it, and Safari ends that one after 3 s: empty pages. The VM has no sound device anyway | Session: pages show |
+| Clipboard: the Mac offers only which kinds there are, while one of the VM's windows is in front, and the guest asks when something is pasted | So a program in the guest can't read along what's copied on the Mac. What a password manager marks as secret isn't offered, and a remote session gets nothing | Session, each side alone |
+| While the whole view is up the card offers the guest one display mode of the view's size, and a program in the guest picks it with two pixels for each point where the Mac has that | The picture stays sharp and fills the window. If the guest doesn't take the mode, the picture is scaled and has bars | Not run |
+| `os_variant_is_basesystem` can be made to say no: the VM's program changes `kern.osvariant_status` in the kernel's memory once launchd has set it. Off by default, `UVM_NOT_RECOVERY=1` | Terminal and Disk Utility turn off what they think recovery doesn't need. Without the folder `/System/Library/BaseSystem`, launchd itself starts a full macOS, checks the disk and the kernel panics after a minute. launchd asks first and stores the answer, all others read it there | On trial |
+
+## Remote session
+
+For trying things in the test VM on the owner's Mac without a new build for each question. Only in the test app, never in uvm.
+
+| Choice | Why | State |
+|---|---|---|
+| Off until its button is pressed, and a red line in the window while it is open | Nobody should be able to reach a machine by surprise | Built |
+| The user's own Cloudflare tunnel under a new DNS name, `cloudflared` as the app's child | No port has to be opened, and the free plan is enough. Cloudflare's quick tunnels need no account but aren't reachable from the machine that works on this | Used on a real Mac in 0.0.14 |
+| `cloudflared` is downloaded at the set-up, a fixed version with a fixed checksum | 20 MB that no other test needs | Built |
+| The certificate of the sign-in is deleted after the set-up | It could change every DNS entry of the domain. The tunnel's own credentials can only run this tunnel | Built |
+| No `--overwrite-dns`, and the name that Cloudflare says it made is compared with the wanted one | An entry that exists stays as it is. With another domain picked at the sign-in, `cloudflared` makes `NAME.THAT-DOMAIN` | Built |
+| The tunnel ends at a port of `127.0.0.1` from which each connection goes to a program of its own in the VM, through the agent's vsock channel | The VM has no network, and no way leads from there to the Mac's files or shell | Checked on Linux with the real agent |
+| Our own SSH server, 200 lines of Go (`guest/remote`), and not recovery's `sshd` | Apple's needs keys and settings on a disk, a user database and launchd. Ours takes one key, runs commands and refuses passwords and forwarding | Its tests run on Linux |
+| `cloudflared` runs under a shell that ends it when a pipe from our program closes | So it also ends when our program is killed | Checked on Linux |
+| Other starts only from a fixed list (`remote_starts`) | The other end can't choose what runs on the Mac | Built |
+
+## Still to separate
+
+Each of these is on because it works, not because its share is known. After the first run on a real Mac, turn them off one at a
+time: `-restore`, `-nobsdmgroot`, the minimal tree, the number of processors, memory size, the two key modes, copied against
+mapped RAM disk.
+
+## 0.0.21
+
+- **Recovery's framework folders win over Apple's second copy.** Apple's holds only what recovery lacks. `hidden()` compares each disk with what it covers, and the app stops if a file is missing.
+- **Safari starts without `__OSINSTALL_ENVIRONMENT`.** launchd in recovery gives this variable to every program, and LocalAuthentication throws an exception for ordinary questions when it's there.
+  0.0.21 had told every program that this isn't recovery instead, by changing the kernel's answer in memory. With that the containers' keeper ends at once, and SFSymbols wants a bundle of private symbols.
+  `UVM_NOT_RECOVERY=1` still does it.
+- **An empty `SHKServicesOrder.plist` of our own**, in a folder with the links that a framework has. Safari ends without the file. Empty means no order.
+- **The guest's closing animation is off, and the spinner shows only at opening.** The animation was the cause of the black window.
+- **A window counts as drawn by how much of it is.** One point of color was enough before, which showed a nearly empty window.
+- **Swipes use the second event that a trackpad sends**, with undocumented fields, taken from macrdp.
+

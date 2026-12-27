@@ -18,6 +18,9 @@ and open it. It installs `uvm`, `uvm-runner` and the guest agent into
 `/usr/local`. Needs macOS 14 or later: an Apple silicon Mac for full macOS
 images, or an Intel Mac for images on the macOS recovery base (below).
 
+For Apple silicon there is also a preview of what comes next, `macos-uvm-apple-silicon-preview-<version>.dmg` in the same release: an app that starts macOS in
+about 0.2 s and shows the VM's Terminal, Safari and other apps in windows of the Mac ([README](arm64-boot-test/app/preview.md)).
+
 ## Use
 
 ```sh
@@ -43,11 +46,14 @@ builds the trimmed base, `uvm build --example runner -t NAME` the runner image
 
 Shared folders: `-v HOST_DIR:GUEST_DIR[:ro]` is the live folder, to read and write
 unless `:ro` is there. With `-v HOST_DIR[:TAG][:ro]` it is at
-`/Volumes/My Shared Files/TAG`. Images on the macOS recovery base (Intel) take only
-`-v HOST_DIR:TAG:ro` for now: the VM gets a read-only copy of the folder, up to 256 MiB,
-at `/Volumes/TAG`, made when it starts, readable only by you on the Mac and deleted with
-the VM. Later changes on the Mac don't reach it. `uvm build` refuses `volumes:` for them:
-copy files in with `uvm cp`.
+`/Volumes/My Shared Files/TAG` (`/Volumes/TAG` on the macOS recovery base). Up to seven
+per VM on Intel. GUEST_DIR can be any folder of the guest (`-v .:/src`); uvm makes it if it is
+missing, and what that writes to the guest's system disk stays with the VM, never in the image. On Intel
+one command in the guest (`uvm-init share`) makes and mounts all of a VM's folders: 0.04 to 0.06 s for two
+on GitHub's Macs, where `mount_virtiofs` took 1.5 to 5 s. What the Mac changes shows in the guest's next command; a new small file costs 7 to 22 ms there,
+and after thousands of files change at once a command may still see some old ones for up to
+about 15 s. An image whose base predates shared folders gets its base made again, once, at
+the first `-v`.
 
 Ports: `-p 8080:80` publishes the guest's TCP port 80 at the Mac's
 127.0.0.1:8080, without a network card or `sudo`. Unlike docker's it is not on every
@@ -133,9 +139,15 @@ uvm push ghcr.io/ORG/hello:1
   `System/Library` or `dyld`. At the end of a build zeros are written over a layer's
   free space, so nothing a step deleted is left in it.
 - The image's layers are read-only in a VM. Each VM gets its own empty writable disk,
-  `/Volumes/uvmwork`, fresh at every start. A layer with `writable: true` is instead
-  given to each VM as its own clone, read-write, thrown away when the VM stops; such an
-  image gets no `/Volumes/uvmwork`.
+  `/Volumes/uvmwork`, at its first start. As with docker's containers, what a VM writes
+  stays with it through `uvm stop`, `uvm start` and `uvm restart`, and goes with `uvm rm`
+  or `--rm`: `/Volumes/uvmwork`, and its changes to the system disk (any folder made
+  writable with `/usr/local/uvm/uvm-init writable DIR`, which `-v`'s `uvm-init share` does for its folder),
+  kept in `disk.writes` in the VM's folder. A new `uvm run` starts with neither. If the
+  VM's system disk has been replaced since (its base made again), `uvm start` refuses
+  rather than lose those changes, and says how to start fresh. A layer with `writable: true` is
+  given to each start of a VM as its own clone, read-write, thrown away when the VM stops;
+  such an image gets no `/Volumes/uvmwork`.
 - The base starts none of Apple's services, even after the switch to Apple's launchd
   (`kill -USR1 1`): only uvm's own jobs are in its list, and Apple's job files are kept
   aside in `System/Library/LaunchDaemons.uvm-disabled`. An image names the ones it needs:
@@ -152,7 +164,10 @@ uvm push ghcr.io/ORG/hello:1
   `recovery:24A335` that build. What isn't on this Mac comes from Apple, about 0.7 to 1.5 GB, read out of Apple's own
   update for that version and checked against Apple's signature. A version that uvm can't get is refused, with the
   nearest ones named; uvm never takes another one instead.
-- Build steps run in the VM through the agent; every step's layer is cached.
+- Build steps run in the VM through the agent; every step's layer is cached. Only the
+  layer (`$UVM_DATA`, `/Volumes/uvmdata`) goes into the image, so a step that writes
+  to the system disk (after `uvm-init writable /opt`, say) fails with a hint instead of
+  losing its files.
 - Making the base needs `sudo` (it reads the Recovery volume); running a VM doesn't,
   except with a network card (`NET=1`), which needs root for now.
 - For speed the guest runs with some of the stock kernel's security checks off. Code

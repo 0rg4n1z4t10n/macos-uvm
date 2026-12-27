@@ -23,7 +23,7 @@ VMM_CORE=${VMM_CORE:-$here/../hv/build/uvm-vmm-core}
 . "$here/stopvmm.sh"
 stage() { [ -d "${OUT:-}/log" ] && echo "$(date -u +%T) $*" >> "$OUT/log/stages.txt"; return 0; }
 stage "vm-up: preparing"
-pgrep -f "$VMM_CORE" >/dev/null && { echo "a VM is already running; vm-down.sh first"; exit 1; }
+seen -f "$VMM_CORE" && { echo "a VM is already running; vm-down.sh first"; exit 1; }
 onevm || exit 1
 [ "$FWNAME" = BHYVE-min ] && [ -z "${KCBOOT:-}" ] && [ "${MEM%G}" -le 1 ] && { echo "BHYVE-min keeps its own memory at 1 GB: give the VM more than MEM=$MEM"; exit 1; }
 [ "${UVM_VMM_FRESH_MEMORY:-0}" = 1 ] && [ -z "${KCBOOT:-}" ] && { echo "UVM_VMM_FRESH_MEMORY=1 is for KCBOOT only: after firmware, memory isn't zero any more and the kernel panics"; exit 1; }
@@ -95,7 +95,7 @@ for i in $(seq "${BOOT_TIMEOUT:-300}"); do
   if [ "${WAIT:-}" = agent ]; then [ -s ready.json ] && break
   else grep -q "UVM-SHELL ready" serial.log 2>/dev/null && break; fi
   grep -qa "panic(cpu" serial.log 2>/dev/null && { sleep 2; echo "the kernel panicked"; break; }
-  [ "$i" -gt 5 ] && ! pgrep -f "$VMM_CORE" >/dev/null && { echo "uvm-vmm exited"; tail -20 vmm.err; break; }
+  [ "$i" -gt 5 ] && ! seen -f "$VMM_CORE" && { echo "uvm-vmm exited"; tail -20 vmm.err; break; }
   [[ "$i" = 45 && ! -s serial.log && ${BOOT_ARGS:-} != *serial=0* ]] && { echo "no serial output after $i s"
     sudo sample "$(pgrep -f "$VMM_CORE" | tail -1)" 2 -file vmm-sample.txt > /dev/null 2>&1; tail -20 vmm.err; break; }
   [ "$i" = 25 ] && [ -z "${KCBOOT:-}" ] && [ ! -s serial.log ] && restart_silent
