@@ -292,3 +292,13 @@ From the click to Terminal's first picture: 1149 ms in place of 1690, ten starts
   0.3 to 0.5 s sooner, and the whole start gains 10 ms at most.
 - **A session of experiments without windows ends the window program with a line.** AppKit ends a program that can't reach the window server with a crash report, which then shows on the owner's screen.
 - **The comparison's close look is taken with the fast way,** and the ways of 0.0.30 and 0.0.32 keep their order and their waits, though not their base disk.
+
+## 0.0.34
+
+Older versions of macOS ([measured.md](measured.md), [loader.md](loader.md)). All of it concerns the small system without launchd and windows.
+
+- **Our loader says that this is a restore system** before the start of macOS 12 to 15 with a RAM disk. launchd says the same later. Without it `/dev` doesn't work and each start takes 1.65 s more.
+- **Kernels up to macOS 13.0 no longer expect a bit that newer processors don't have.** Apple's check stays, its value is right for this processor. The Mac says whether it has the bit (`hw.optional.arm.FEAT_SSBS`).
+- **Our first program finds the drivers' port under the name that macOS 12 has** (`guest/io-name.patch`), is built for macOS 12 and later, and doesn't wait for a line at the console (`guest/console-no-wait.patch`), for which 12.x, 13.0 and 15.x waited.
+- **"It answers a command" is too little for a test.** All twelve versions passed that, 60 of 60, while a shell hung or had no `/dev/null` in eight of them. The test now does work in a shell too.
+- **Not done:** the extra 0.15 s of 15 and 26, which is unpacking of files that our own base has unpacked already.

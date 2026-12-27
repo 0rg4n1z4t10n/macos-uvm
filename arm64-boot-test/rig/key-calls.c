@@ -74,7 +74,8 @@ int main(int argc, char **argv) {
 #define EIGHT(a) a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]
     bool same = true;
     for (int i = 3; i < 6; i++) same &= there[i] == found[i];
-    printf("{\"right\": %s, \"calls\": \"%d %d %d %d %d %d %d %d\", \"found\": \"%d %d %d %d %d %d %d %d\", \"others\": %d, \"page_check\": \"%s, called from %d places\", \"left_out\": \"own keys %d, shared %d, all calls %d %d\"}\n",
-           same && !odd && !left[2] && !left[3] ? "true" : "false", EIGHT(there), EIGHT(found), unknown, check ? "found" : "not found", callers, left[0], left[1], left[2], left[3]);
+    printf("{\"right\": %s, \"calls\": \"%d %d %d %d %d %d %d %d\", \"found\": \"%d %d %d %d %d %d %d %d\", \"others\": %d, \"page_check\": \"%s, called from %d places\", \"darwin\": %d, \"release_type\": \"%s\", \"ssbs\": %d, \"left_out\": \"own keys %d, shared %d, all calls %d %d\"}\n",
+           same && !odd && !left[2] && !left[3] && (l->darwin >= 2500 || l->release_type_va) ? "true" : "false", EIGHT(there), EIGHT(found), unknown, check ? "found" : "not found", callers, l->darwin,
+           l->release_type_va ? "found" : l->darwin < 2500 ? "not found" : "not needed", l->nssbs, left[0], left[1], left[2], left[3]);
     return 0;
 }

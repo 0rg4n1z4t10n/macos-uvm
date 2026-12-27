@@ -1,5 +1,29 @@
 # Measured on a real Apple silicon Mac
 
+## Twelve versions of macOS, up to the first command
+
+The owner's M5 Max, 27 December 2026, in a sandbox, mains power, power mode not readable, load 2 of 18 processors, one VM at a time, five starts each. The small system: Apple's RAM disk of that version with our own first program in it,
+the kernel copied, 4 processors, no window. Milliseconds, the middle of five.
+
+| macOS | Whole start | Kernel to the first program | First program to the answer | Whole start before the changes of 0.0.34 |
+|---|---|---|---|---|
+| 12.0.1 | 128 | 46 | 22 | 133, without a working shell |
+| 12.6.1 | 140 | 59 | 23 | 141, without a working shell |
+| 13.0 | 161 | 63 | 21 | 1814, without a working shell |
+| 13.6 | 137 | 68 | 24 | 1802, without `/dev` |
+| 14.0 | 136 | 69 | 24 | 1801, without `/dev` |
+| 14.6.1 | 138 | 70 | 24 | 1810, without `/dev` |
+| 15.0 | 285 | 93 | 144 | 1956, without `/dev/null` |
+| 15.6.1 | 310 | 85 | 171 | 1987, without `/dev/null` |
+| 26.0 | 322 | 87 | 180 | 329 |
+| 26.6.2 | 357 | 78 | 189 | 349 |
+| 27.0 | 215 | 72 | 47 | 223 |
+| 27.3.1 | 220 | 87 | 38 | 227 |
+
+60 of 60 starts answered. In 60 more a shell wrote to `/dev/null`, read from `/dev/zero` and `/dev/random` and wrote and read a file on another file system: 60 of 60. The first start of a version after a while takes up to 0.2 s more.
+In 15 and 26 the last step isn't a wait: their disks hold more separate, compressed libraries, and unpacking them takes about three times the samples of 14 and 27. Our own base isn't compressed.
+macOS 11 has no kernel for a VM. No window was opened in a version other than 27.3.1.
+
 ## Terminal in 1.1 s (boot test 0.0.33)
 
 The owner's M5 Max, 27 December 2026, in a sandbox, on mains power, power mode not readable, load 4 to 5 of 18 processors, ten starts of Terminal each in turns, without a first one. Milliseconds: middle (lowest, highest).

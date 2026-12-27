@@ -33,12 +33,19 @@ our program changes. The kernel gets a new random address at each start.
 | Image4's wait after each setting it writes: 10 ms becomes 0 | By name: `storageWrite` in Image4, then the first call with a constant argument from 1 to 1000 | Up to 100 ms at each start | speed | `NONCE_WAIT=on` | goes |
 | The kernel's check of each signed page returns "checked, nothing wrong" at once (`cs_validate_hash`) | The text "offset not aligned to cshash boundary", the function whose panic it is, or the one that calls it where the compiler has put the panic apart. It has to keep its fifth and sixth argument, where the two answers go | Nothing. 30 ms of each start of Terminal | speed | `PAGE_CHECKS=on` | goes |
 | The list of drivers' descriptions is replaced by a shorter one, off for now ([driver-list.md](driver-list.md)) | The section `__info` of `__PRELINK_INFO` | Expected: 22 to 29 ms, not measured yet | speed | `DRIVER_LIST=apple` | goes |
+| macOS 12 to 15, with a RAM disk: the kernel's setting `kern.osreleasetype` already says "Restore" (`is_restore_system`) | The setting's description, "The ReleaseType from SystemVersion.plist"; the pointer to it stands 40 bytes after the pointer to the setting | Sandbox refuses everything that isn't on APFS, `/dev` too, with "Input/output error", and Apple's loader in process 1 loses 1.65 s with it. Seen in 13.0 to 15.6.1 | needed | `+launchd-tells` | goes: Apple's launchd writes the same word, only later |
+| macOS 12 to 13.0, on a processor without `FEAT_SSBS`: bit 44 is taken out of a value that the kernel compares with SCTLR_EL1 (`without_ssbs`) | `cmp` and `b.ne` to itself, where the one side was read from SCTLR_EL1 just before and the other is built with `movk #0x1000, lsl #32`. Five places | Each program without pointer authentication, the shell for one, stops the kernel in an endless loop. Seen on an M5 in 12.0.1, 12.6.1 and 13.0 | needed | none: without it no shell | stays |
 | After "CPU halted" a call to our monitor | The text "CPU halted", the code that takes its address, the instruction after the next call | The monitor never hears that macOS has shut down, and powers the VM off 10 s after it was asked to | needed for a clean end, not for the start | no setting yet | open: a power chip that the kernel knows would do the same |
 
 **The calls for keys in all versions.** `rig/key-calls.c` puts each kernel for a VM that Apple still serves in memory with our loader, on Linux and without running it, and compares the calls that the loader finds with
 a second search of its own. In all 146 of them, from macOS 12.0.1 to 27.3.1, there are ten: 3 and 4 four times each, 5 twice. The loader finds all, changes nothing else, and with `KEY_CALLS=all` leaves them alone (run 52047398949).
 
 **The check of signed pages in all versions.** The same job finds `cs_validate_hash` in all 146 kernels. It's called from two places up to macOS 15.3.2, and from five since 15.4 (run 52055705164). Only 27.3.1's was run with the change.
+
+**Why the kernel has to be told that it's a restore system.** Sandbox protects the start disk, and looks for it before it allows anything on a file system other than APFS. With a RAM disk there is none: "Sandbox unable to determine
+protected devices." In a restore system it doesn't ask, and it knows one by `kern.osreleasetype`. launchd writes that setting from the disk's `SystemVersion.plist`. Our small system has no launchd, and with one the word comes after
+Apple's loader has looked for `/dev/null` thirty times. macOS 26 and 27 don't ask this way any more.
+With Apple's own launchd as process 1 (14.6.1) the word doesn't disturb: it prints "kern.osreleasetype is already set, skipping" and goes on.
 
 `not_recovery` finds a sixth place, what the kernel keeps about the kind of system (by name: `os_variant_has_internal_diagnostics`). Nothing uses it in a
 normal start.
