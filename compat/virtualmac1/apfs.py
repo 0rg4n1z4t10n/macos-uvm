@@ -117,7 +117,7 @@ class Volume:
         self.name = v[704:960].split(b"\0")[0].decode()
         self.raw_super = v
         kind, = struct.unpack_from("<I", v, 116)
-        self.where = (lambda o: o) if kind & 0x40000000 else self.omap(struct.unpack_from("<Q", v, 128)[0])
+        self.where = (lambda o: o) if kind & 0x40000000 else self.omap(*struct.unpack_from("<Q", v, 128), struct.unpack_from("<Q", v, 16)[0])
         self.root, = struct.unpack_from("<Q", v, 136)
         self.sealed = struct.unpack_from("<Q", v, 56)[0] & 0x20
         self.fext = struct.unpack_from("<Q", v, 1032)[0] if self.sealed else 0
@@ -152,13 +152,13 @@ class Volume:
             if k <= high and (i + 1 == len(ks) or ks[i + 1] >= low):
                 yield from self.scan(struct.unpack_from("<Q", items[i][1])[0], where, low, high, key)
 
-    def omap(self, at):
+    def omap(self, at, xid=1 << 63):
         tree, = struct.unpack_from("<Q", self.raw(at), 48)
         pair = lambda k: struct.unpack_from("<2Q", k)
 
         @functools.lru_cache(None)
         def find(oid):
-            found = [struct.unpack_from("<Q", v, 8)[0] for k, v in self.scan(tree, lambda o: o, (oid, 0), (oid, 1 << 63), pair)]
+            found = [struct.unpack_from("<Q", v, 8)[0] for k, v in self.scan(tree, lambda o: o, (oid, 0), (oid, xid), pair)]
             return found[-1]
         return find
 
