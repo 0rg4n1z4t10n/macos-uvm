@@ -456,3 +456,13 @@ Terminal and then the browser, from the click to the first real picture, one sta
 helper crashed again and again, in two with it never, and Safari showed its own page about a server that it can't find (the experiments have no way to other servers). It helps every sandboxed program of 14, not only Safari. Not on other versions, because they don't need it.
 
 **`uvm-init` and `uvm-net` still come from a Mac, once per change of their sources.** We tried to make them on Linux by marking an arm64 program as arm64e, as we do for the small ones. The program ends at once: in a real arm64e program each pointer to a function is signed, `pthread_create` checks that, and only Apple's compiler writes the signing.
+
+## macOS 11.3 (after 0.0.44)
+
+macOS 11.3 is the first version with a kernel for VMs, but Apple's restore image has no device tree and no joined drivers for one. The work on VirtualMac1,1 makes both on the Mac ([virtualmac1-1.md](../research/virtualmac1-1.md)). The loader has three things for it, all found on the owner's M5 Max on 27 December 2026:
+
+- **A list of the processors and one place for each one's half of the interrupt controller** (`gicr-cpu-phys-id-list` and `reg` of `arm-io/gic`). Without the list 11.3's driver panics, "Failed to map GICR registers because the gicr-cpu-phys-id-list is not present in EDT", and with more than one processor it wants them apart. Only for a device tree that asks for the list with an empty one: 12.6.1 panics in its own driver if it gets the same.
+- **`vm_compression_limit=131072`** (2 GB in pages of 16 KB) for every kernel before macOS 12, unless the caller gives one. The kernel has an iPhone's small range of addresses but asks for room for sixteen times the memory, like a Mac's, and panics in `vm_compressor_init`.
+- **PCI interrupts from 32 on.** 11.3's driver adds the device's number to 32 and never reads `interrupt-base`. So our tree for it says 32, and no code changes.
+
+38 of 38 starts with 1, 2, 4 and 8 processors and 4 GB answered the first command, the last six with the code as it is here, 112 to 122 ms after the start once the files were in the Mac's memory (load 2 to 5, power mode not known). 12.0.1, 14.6.1 and 27.3.1 start as before. With a disk of 12.6.1 behind it the kernel finds the disk, mounts its system and starts its first program, which then ends because its libraries are of another version. Still missing for windows and apps: 11.3's own recovery disk, and a RAM volume (its recovery kernel answers "Operation not supported by device" to tmpfs).

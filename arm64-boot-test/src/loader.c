@@ -571,6 +571,14 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     if (!gic) return -1;
     uint64_t greg[4] = {m->gicd - soc, m->gicd_size, m->gicr - soc, m->gicr_size};
     dt_set(gic, "reg", greg, sizeof greg);
+    /* macOS 11's driver finds each processor's half by this list and wants a place of its own for each half. Later ones stop at such a tree. */
+    if (dt_get(gic, "gicr-cpu-phys-id-list")) {
+        uint32_t ids[16], n = (uint32_t)m->cpus;
+        uint64_t each[2 + 2 * 16] = {greg[0], greg[1]};
+        if (!n || n > 16) return -1;
+        for (uint32_t c = 0; c < n; c++) ids[c] = c, each[2 + 2 * c] = greg[2] + c * (greg[3] / n), each[3 + 2 * c] = greg[3] / n;
+        dt_set(gic, "gicr-cpu-phys-id-list", ids, 4 * n), dt_set(gic, "reg", each, 16 * (1 + n));
+    }
     dt_node *pcie = dt_child(io, "pcie");
     dt_prop *window = pcie ? dt_get(pcie, "ranges") : NULL;
     if (m->ecam) {
@@ -693,7 +701,9 @@ int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layou
     memcpy(ba + 104, &dt_len, 4);
     /* The room for the command line grew with macOS 14, and the memory's whole size comes after it (boot_args in XNU's pexpert/arm64/boot.h). */
     const int room = out->darwin && out->darwin < 2300 ? 608 : 1024;
-    if (snprintf((char *)ba + 108, (size_t)room, "%s%s", in->root_volume ? "" : "rd=md0 ", in->bootargs) >= room) FAIL("the kernel's arguments are too long");
+    /* macOS 11.3's kernel for VMs has an iPhone's small range of addresses but asks for room for sixteen times the memory, as a Mac does, and panics. 2 GB, in pages of 16 KB. */
+    const char *room_for_less = out->darwin && out->darwin < 2100 && !strstr(in->bootargs, "vm_compression_limit=") ? "vm_compression_limit=131072 " : "";
+    if (snprintf((char *)ba + 108, (size_t)room, "%s%s%s", in->root_volume ? "" : "rd=md0 ", room_for_less, in->bootargs) >= room) FAIL("the kernel's arguments are too long");
     memcpy(ba + 108 + room + 12, &m->ram_size, 8);
     return 0;
 }

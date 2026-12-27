@@ -216,6 +216,20 @@ int main(void) {
         assert(rd(dt_get(dt_path(t, "arm-io/pcie"), "ranges")->data + 4) == m.pci_mem);
         in.devicetree = before;
     }
+    dt_node *eleven = dt_parse(in.devicetree.data, in.devicetree.len);
+    dt_set(dt_path(eleven, "arm-io/gic"), "gicr-cpu-phys-id-list", "", 0);
+    blob asks = {malloc(dt_size(eleven)), dt_size(eleven)}, asked_before = in.devicetree;
+    dt_write(eleven, asks.data);
+    in.devicetree = asks;
+    assert(!boot_place(&m, &in, ram, &l));
+    t = dt_parse(P(l.dt_pa), l.dt_size);
+    dt_prop *halves = dt_get(dt_path(t, "arm-io/gic"), "reg"), *ids = dt_get(dt_path(t, "arm-io/gic"), "gicr-cpu-phys-id-list");
+    assert(ids->len == 4u * (uint32_t)m.cpus && halves->len == 16 + 16u * (uint32_t)m.cpus && rd(halves->data + 24) == m.gicr_size / (uint64_t)m.cpus);
+    in.devicetree = asked_before;
+    memcpy(in.kernel.data + 0x5301 + 22, "20.4", 4);
+    assert(!boot_place(&m, &in, ram, &l) && l.darwin == 2004 && strstr((char *)P(l.bootargs_pa) + 108, "vm_compression_limit=131072 -v"));
+    memcpy(in.kernel.data + 0x5301 + 22, "23.4", 4);
+    assert(!boot_place(&m, &in, ram, &l) && !strstr((char *)P(l.bootargs_pa) + 108, "vm_compression"));
     m.ecam = 0;
     in.root_volume = "0A66D747-9AB5-488D-9686-F763DBC23041";
     in.ramdisk.len = 0;
