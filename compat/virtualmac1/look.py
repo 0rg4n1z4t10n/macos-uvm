@@ -33,6 +33,24 @@ def volume(build):
     return e, im, Volume(Disk(im.part, at, size))
 
 
+def open_disk(im, name):
+    h = im.part(im.files[name][3], 30)
+    at = im.files[name][3] + 30 + sum(struct.unpack_from("<2H", h, 26))
+    if name.endswith(".aea"):
+        from aea import Covered
+        return Volume(Covered(im.part, at))
+    return Volume(Disk(im.part, at, im.files[name][2]))
+
+
+def cryptex(im):
+    """The disk that has had the shared cache since macOS 13, or None."""
+    import plistlib
+    for i in plistlib.loads(im.file("BuildManifest.plist"))["BuildIdentities"]:
+        p = i["Manifest"].get("Cryptex1,SystemOS", {}).get("Info", {}).get("Path")
+        if p and im.files[im.under + p][0] == 0:
+            return open_disk(im, im.under + p)
+
+
 if __name__ == "__main__":
     t = time.time()
     e, im, v = volume(sys.argv[1])

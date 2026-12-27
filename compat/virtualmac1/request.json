@@ -1,1 +1,1 @@
-{"commands": ["python3 firmware.py 22A380 VZG11.fd", "python3 firmware.py 23G93 VZG11.fd", "python3 firmware.py 25G83 VZG11.fd", "python3 firmware.py 26C91 VZG11.fd"], "for": "what Apple's firmware for Intel VMs says of the machine it makes"}
+{"commands": ["python3 intel.py 20E232", "python3 intel.py 21A5268h", "python3 intel.py 21A559", "python3 intel.py 22A380", "python3 intel.py 23G93", "python3 intel.py 24G90", "python3 intel.py 25G83", "python3 intel.py 26C91"], "for": "the Intel half of Virtualization.framework from 11.3 to 27.3.1"}
