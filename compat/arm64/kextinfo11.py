@@ -6,7 +6,10 @@ _, im, v = volume(sys.argv[1])
 for k in sys.argv[2:]:
     p = "/System/Library/Extensions/" + k
     try:
-        i = plistlib.loads(v.open(p + "/Contents/Info.plist"))
+        try:
+            i = plistlib.loads(v.open(p + "/Contents/Info.plist"))
+        except FileNotFoundError:
+            i = plistlib.loads(v.open(p + "/Info.plist"))
     except FileNotFoundError:
         print("none", k)
         continue
@@ -18,5 +21,5 @@ for k in sys.argv[2:]:
     for key, x in i.items():
         if key.startswith("OSBundleLibraries") or key == "OSBundleRequired":
             print("  ", key, x)
-    for n, x in list(i.get("IOKitPersonalities", {}).items())[:6] + list(i.get("IOKitPersonalities_arm64e", {}).items())[:6]:
+    for n, x in list(i.get("IOKitPersonalities", {}).items())[:16] + list(i.get("IOKitPersonalities_arm64e", {}).items())[:6]:
         print("  ", n, {a: b for a, b in x.items() if not isinstance(b, (bytes, dict)) and len(str(b)) < 120})
