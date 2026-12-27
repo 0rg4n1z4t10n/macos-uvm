@@ -157,7 +157,7 @@ again with new values, so the ten waits stay.
 | Only the arm64e files of the cache, without `.map` and `.symbols` | The rest is for Intel programs and debuggers | Written, not run yet |
 | Safari and the full system's other WebKit files in one volume on `/System/Volumes/Preboot/Cryptexes`, with links to it in the base | The same paths as on a normal Mac, which sandbox profiles and `dyld` name. The base gets an empty folder and two links | hostfs makes both volumes as wanted, on Linux |
 | A disk's list of trusted programs lies beside it (`DISK.trust`), and `uvm-start` adds it to the kernel's | Apple signs these programs through a list, not each by itself. A VM without that disk doesn't trust them | Written, not run yet |
-| The graphics card runs in our own process, at level 1 of Apple's framework (`UVM_GFX=frames=1`), since 0.0.31 | Only there can we tell Metal where to keep compiled programs (`MTLSetShaderCachePath`), which with the guest's own is worth 1.5 s of Terminal's start ([kept.md](kept.md)). Title bars, menus and seven of AppKit's materials look right there now that the guest has its dark look; what is behind them doesn't show through | On a real Mac in 0.0.30's session. Web pages not seen yet |
+| The graphics card runs in our own process (`UVM_GFX=frames=1`), since 0.0.31. Until 0.0.35 at level 1 of Apple's framework, since 0.0.36 at its newest | Only there can we tell Metal where to keep compiled programs (`MTLSetShaderCachePath`), which with the guest's own is worth 1.5 s of Terminal's start ([kept.md](kept.md)). How the newest level works there is under 0.0.36 below. `deviceFeatureLevel=1` brings level 1 back, without blurred materials | On a real Mac, in the sessions of 0.0.30 and 0.0.33 |
 | Until 0.0.30: the graphics card runs in a process of its own (`enableProcessIsolation`) at its newest level (`deviceFeatureLevel=0`) | Only there are blurred parts of windows drawn: with the card in our process at level 1, title bars were see-through. At the newest level macOS 27's driver asks for a memory space that Apple's framework refuses to a process like ours ("Task size too large"), and every drawing command fails; Apple's own process for the card may have it. Level 2 crashed our process on a real Mac, level 1 didn't. `UVM_GFX="NAME=VALUE,..."` sets either, and "Terminal, graphics card in the VM's own process" is the older way | On a real Mac in boot test 0.0.13. The usual way from 0.0.14 |
 | The window server's own messages go to `/private/tmp/window-server` (`OS_ACTIVITY_DT_MODE`) | The base has no `logd`, so whatever the window server says to the log was lost | In boot test 0.0.10 |
 | Our process says from where it is ended (`atexit` and crash signals, only with the card) | Apple's framework runs inside it. Under emulation the process once ended with a clean exit that nothing of ours asked for | In boot test 0.0.10 |
@@ -307,3 +307,22 @@ Older versions of macOS ([measured.md](measured.md), [loader.md](loader.md)). Al
 
 The same as 0.0.34, which nobody was given: its look on a Mac stopped at faults of the check itself. The check compares what our declarations of Apple's functions lead to with what Apple's own lead to. All 176 values were right.
 Three declarations now lead to the same instructions too (the width of the modifier keys' names, the middle of a rectangle, `MIN`), and the check no longer minds the numbers that a compiler gives to blocks.
+
+## 0.0.36
+
+**Blurred materials with the card in our own process.** Two faults of Apple's framework (macOS 26.7) stood in the way, both in how it treats a card that isn't in Apple's separate process:
+
+- From level 3 on it tells the guest that a program may have more than 32 GB of graphics memory (`_supportsLargeUserTasks`). `createTaskID:…` then refuses exactly that for every task of its own process, with "Task size too large". Every
+  drawing command of the guest failed after that. We take the promise back right after the device is made and before the guest has asked. macOS 27's driver is content with ordinary sizes.
+- `PGLocalTask` has no `writableCursorFromVirtualOffset:length:`. Its base class ends the program there. It does have `cursorFromVirtualOffsetInternal:length:needWritable:`, which gives the same kind of result, so our program adds the missing
+  function to the class in its own memory: four instructions that set the last argument and go on there. No file of Apple's changes. Once Apple adds the function, ours isn't added.
+
+Both only if the framework looks as we know it, down to the function's types. Otherwise the card goes to level 1, as before.
+
+- **What it brings:** what is behind menus and materials shows through softly again, also in web pages (`backdrop-filter`). The guest's card now has Apple's families 1 to 5, before only the Mac ones.
+- **What it costs:** nothing that we can measure. Terminal takes 1149 ms (1131 to 1177) against 1151 (1134 to 1175) at level 1, ten starts each in turns, in the sandbox, on mains power (its power mode can't be read), load 2 to 5.
+- **WebGL isn't missing because of the card.** Recovery's library cache doesn't have WebKit's 3D library (`libANGLE-shared.dylib`), so Web Browser never had it. We had blamed the card in 0.0.31. Safari starts with the full system's
+  libraries and showed WebGL until 0.0.30. At the new level that isn't tested yet.
+- **The kept files of 0.0.35 and before aren't used any more,** because the guest compiles for another card. The first start of each app makes new ones.
+- **Looked at in 120 pictures** of windows with seven materials and a menu, 60 at each level: none is drawn wrongly. In some the menu had closed by itself (7 at the new level, 1 at the old). With notes of the app's own events it happens at both
+  levels, each time right after another program takes the foreground, so it isn't the card. Which program that is, is open.

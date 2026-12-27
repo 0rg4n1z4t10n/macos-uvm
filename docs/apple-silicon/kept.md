@@ -31,10 +31,9 @@ The names hold a checksum of the Mac's macOS build, the recipe of the VM's syste
 
 `UVM_KEEP=0` makes and uses none of them, and `UVM_VMM_SECURE=1` includes that. The compatible start will do without.
 
-## What doesn't show with the card in our own process
+## What shows with the card in our own process
 
-What lies behind a window or a pane isn't blurred through it, and WebGL in a web page stays empty. Text, pictures, gradients, shadows and `canvas` are right. For those two, `UVM_GFX=frames=1,enableProcessIsolation=1,deviceFeatureLevel=0`
-puts the card back into Apple's own process, without the Mac's kept programs. A way to have both is still to be found.
+Everything we looked at, since 0.0.36 also what lies softly behind a window or a pane ([decisions.md](decisions.md), 0.0.36). From 0.0.31 to 0.0.35 it didn't. WebGL needs the full system's libraries, so only Safari can have it.
 
 ## Tried and left out
 

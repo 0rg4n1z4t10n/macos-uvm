@@ -54,9 +54,10 @@ void save_guest_clock_rate(uint64_t hz) {
 
 #endif
 
-/* The card in a process of its own and at its newest level: only so do blurred materials draw, and that level needs more address space than the framework
- * gives a program like this one (docs/apple-silicon/window-tests.md, D2). */
+/* The card in our own process keeps its compiled programs, in Apple's own it doesn't. Before 0.0.36 it was at level 1 here, without blurred materials
+ * (docs/apple-silicon/decisions.md). */
 #define CARD "frames=1"
+#define CARD_LEVEL_1 "frames=1,deviceFeatureLevel=1"
 #define CARD_APART "frames=1,enableProcessIsolation=1,deviceFeatureLevel=0"
 
 static int usage(void) {
@@ -737,7 +738,7 @@ static NSString *shell_line(const char *line) {
 static bool keeps(void) { return strcmp(getenv("UVM_KEEP") ?: "1", "0") && strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1"); }
 
 static NSString *kept(const char *what, const char *app, const char *how) {
-    NSString *made_for = [NSString stringWithFormat:@"2 %s %@ %@", how, sysctl_text("kern.osversion"), [NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil]];
+    NSString *made_for = [NSString stringWithFormat:@"3 %s %@ %@", how, sysctl_text("kern.osversion"), [NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil]];
     uint64_t sum = 14695981039346656037ull;
     for (const char *c = made_for.UTF8String; *c; c++) sum = (sum ^ (uint8_t)*c) * 1099511628211ull;
     return in_cache([NSString stringWithFormat:@"kept/%s-%s-%016llx", what, app, sum]);
@@ -750,7 +751,10 @@ static void give_kept(NSString *file, const char *command) {
     double from = now_ms();
     snprintf(line, sizeof line, command, (unsigned long)d.length);
     int fd = d.length ? ask_open(app_socket, 3, 7070, shell_line(line).UTF8String) : -1;
-    for (NSUInteger at = 0; fd >= 0 && at < d.length; at += 32768) if (ask_send(fd, (const char *)d.bytes + at, (unsigned)MIN(32768, d.length - at))) break;
+    for (NSUInteger at = 0; fd >= 0 && at < d.length; at += 32768) {
+        NSUInteger left = d.length - at;
+        if (ask_send(fd, (const char *)d.bytes + at, (unsigned)MIN(32768, left))) break;
+    }
     NSMutableString *said = [NSMutableString string];
     while (fd >= 0 && ask_next(fd, &kind, piece, 4096) >= 0 && kind != ASK_EXIT) [said appendString:@(piece) ?: @""];
     if (fd >= 0) close(fd), printf("the VM has %s, %lu KB, after %.0f ms. %s\n", file.lastPathComponent.UTF8String, (unsigned long)d.length >> 10, now_ms() - from, said.UTF8String);
@@ -992,7 +996,7 @@ static int open_app(const char *name) {
 
 /* Ways to start an app, taken in turns so that a slow moment of the Mac meets all of them. */
 static const struct { const char *name, *card, *keep, *list, *tasks, *calls, *before; } ways[] = {{"as boot test 0.0.30 did it, but for its base disk", CARD_APART, "0", "apple", "0", "all", "1"}, {"as it is now", CARD, "1", "short", "15", "needed", NULL},
-    {"now, but the card in Apple's own process", CARD_APART, "1", "short", "15", "needed", NULL}, {"as boot test 0.0.32 did it, but for its base disk", CARD, "1", "short", "7", "needed", "1"}};
+    {"now, but the card in Apple's own process", CARD_APART, "1", "short", "15", "needed", NULL}, {"as boot test 0.0.32 did it, but for its base disk", CARD_LEVEL_1, "1", "short", "7", "needed", "1"}};
 enum { WAY_NOW = 1 };
 static atomic_bool enough;
 static void stop_comparing(int s) { (void)s, atomic_store(&enough, true); if (child > 0) kill(child, SIGTERM); }
@@ -1119,7 +1123,10 @@ static void put_in_guest(NSString *file, const char *name) {
     if (!d.length) return;
     int fd = ask_open(app_socket, 3, 7070, [NSString stringWithFormat:@SHELL("mkdir -p /private/tmp/shown; head -c %lu > /private/tmp/shown/%s"), (unsigned long)d.length, name].UTF8String);
     if (fd < 0) return;
-    for (NSUInteger at = 0; at < d.length; at += 32768) if (ask_send(fd, (const char *)d.bytes + at, (unsigned)MIN(32768, d.length - at))) break;
+    for (NSUInteger at = 0; at < d.length; at += 32768) {
+        NSUInteger left = d.length - at;
+        if (ask_send(fd, (const char *)d.bytes + at, (unsigned)MIN(32768, left))) break;
+    }
     while (ask_next(fd, &kind, piece, sizeof piece) >= 0 && kind != ASK_EXIT) {}
     close(fd);
 }

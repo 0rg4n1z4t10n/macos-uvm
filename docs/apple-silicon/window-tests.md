@@ -258,8 +258,8 @@ Speed came before windows in these builds. What changed for windows, and what wa
 
 | # | What | Should be | Was | Now |
 | --- | --- | --- | --- | --- |
-| G1 | What lies behind a window or a pane | Blurred through it | Blurred, with the graphics card in Apple's own process | Since 0.0.31 not: the card is in our process, which can keep compiled programs. Open, after the speed work ([kept.md](kept.md)) |
-| G2 | WebGL in a web page | A picture | A picture | Since 0.0.31 empty, for the same reason. Open |
+| G1 | What lies behind a window or a pane | Blurred through it | Blurred, with the graphics card in Apple's own process | 0.0.31 to 0.0.35 not, since the card moved into our process, which can keep compiled programs. In the session with 0.0.36's code yes, menus, panes and `backdrop-filter`, at the same speed |
+| G2 | WebGL in a web page | A picture | A picture | Web Browser can't have it, recovery lacks the library. Safari: to be tried in 0.0.36 |
 | X1 | A program for windows in a session of experiments without them | A line that says so | A crash report of macOS on the owner's screen | 0.0.33: it looks first whether it can reach the window server |
 | X2 | The box and the time in the experiments dialog | As they were last | Windows off and one hour each time | 0.0.33: remembered |
 | S1 | Terminal, Disk Utility, Startup Disk and Web Browser with all of 0.0.33's changes | Whole windows, menus and text | | Seen in the guest's own picture, 27 December. Web Browser without a page, since the sandbox has no network. Not yet by hand |

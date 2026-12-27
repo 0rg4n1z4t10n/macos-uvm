@@ -6,6 +6,7 @@
 #import <ParavirtualizedGraphics/ParavirtualizedGraphics.h>
 #include <dlfcn.h>
 #include <execinfo.h>
+#include <objc/runtime.h>
 #include <signal.h>
 #include <stdatomic.h>
 
@@ -203,6 +204,25 @@ static id memory_map(void) {
     return m;
 }
 
+/* At its newest levels the framework tells the guest that a program may have more than 32 GB of graphics memory, and then refuses it to a card in our own
+ * process ("Task size too large"). Its task for such a card also lacks a function whose base class ends the program. It has one that does the same with one
+ * argument more, "needs to write". So the promise is taken back and the function is lent: only then do blurred materials and WebGL draw here. */
+__asm__(".text\n.p2align 2\n_writable_cursor:\n    mov w4, #1\n    adrp x1, _needs_write@PAGE\n    ldr x1, [x1, _needs_write@PAGEOFF]\n    b _objc_msgSend\n");
+extern void writable_cursor(void);
+SEL needs_write;
+static const char promise[] = "_supportsLargeUserTasks";
+
+static bool mend_framework(void) {
+    Class task = NSClassFromString(@"PGLocalTask"), device = NSClassFromString(@"_PGDevice");
+    SEL lacking = NSSelectorFromString(@"writableCursorFromVirtualOffset:length:");
+    needs_write = NSSelectorFromString(@"cursorFromVirtualOffsetInternal:length:needWritable:");
+    if (!task || !device || !class_getInstanceVariable(device, promise)) return false;
+    Method has = class_getInstanceMethod(task, needs_write), base = class_getInstanceMethod(task, lacking);
+    if (!has || !base || strcmp(method_getTypeEncoding(has), "{shared_ptr<PGVirtualMemoryCursor>=^{PGVirtualMemoryCursor}^{__shared_weak_count}}36@0:8Q16Q24B32")) return false;
+    class_addMethod(task, lacking, writable_cursor, method_getTypeEncoding(base));
+    return true;
+}
+
 static int start_devices(void) {
     id d = [NSClassFromString(@"PGIOSurfaceHostDeviceDescriptor") new];
     [d setMmioLength:C.mapper.len];
@@ -216,16 +236,19 @@ static int start_devices(void) {
     c.raiseInterrupt = ^(uint32_t v) { C.interrupt(C.ctx, C.card.irq); };
     [(id)c setMemoryMapDescriptor:memory_map()];
     [(id)c setUsingIOSurfaceMapper:YES];
-    /* From level 3 on, and at 0, its newest, macOS 27's driver asks for a memory space that the framework refuses us ("Task size too large"), and
-     * then each drawing command. At level 2 the framework ends our program (abort in newWritableMemoryCursorForBuffer). */
-    if ([(id)c respondsToSelector:NSSelectorFromString(@"setDeviceFeatureLevel:")]) [(id)c setValue:@1 forKey:@"deviceFeatureLevel"];
+    if ([(id)c respondsToSelector:NSSelectorFromString(@"setDeviceFeatureLevel:")]) [(id)c setValue:@0 forKey:@"deviceFeatureLevel"];
     for (NSString *one in [@(getenv("UVM_GFX") ?: "") componentsSeparatedByString:@","]) {
         NSArray<NSString *> *part = [one componentsSeparatedByString:@"="];
         if (part.count == 2 && [part[0] isEqual:@"frames"]) way = atoi(part[1].UTF8String), printf("gfx: %s\n", one.UTF8String);
         else if (part.count == 2) [(id)c setValue:@(part[1].longLongValue) forKey:part[0]], printf("gfx: %s\n", one.UTF8String);
     }
+    bool levels = [(id)c respondsToSelector:NSSelectorFromString(@"deviceFeatureLevel")];
+    bool apart = [(id)c respondsToSelector:NSSelectorFromString(@"enableProcessIsolation")] && [[(id)c valueForKey:@"enableProcessIsolation"] boolValue];
+    bool newest = levels && !apart && [[(id)c valueForKey:@"deviceFeatureLevel"] intValue] != 1;
+    if (newest && !mend_framework()) printf("gfx: this macOS's framework isn't as we know it, so level 1\n"), [(id)c setValue:@1 forKey:@"deviceFeatureLevel"], newest = false;
     id<PGDevice> (*make)(PGDeviceDescriptor *) = dlsym(RTLD_DEFAULT, "PGCreateDeviceWithDescriptor");
     card = make ? make(c) : nil;
+    if (card && newest) [(id)card setValue:@NO forKey:@(promise)];
     return mapper && card ? 0 : -1;
 }
 
