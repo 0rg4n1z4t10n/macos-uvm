@@ -9,11 +9,23 @@ and joined it with drivers from the same disk. A small monitor of ours plays the
 - **The driver that fails in silence costs the most time.** The panics each took one try. The interrupt controller took three.
 - **One change in memory:** the kernel waits up to 30 s for a clock chip that a VM hasn't got. We set the wait to zero.
 - **The disk already held drivers for a VM.** Apple's virtio drivers for disk, network and command channel are in 11.0.1, built for Apple silicon, two releases before Apple's first kernel for a VM. They only speak PCI, so the monitor also plays the A12Z's PCI port.
-- **A second processor starts through a pin.** Apple's driver calls a function that the device tree names. On the real chip that is the power manager, a large device. We name the chip's pins instead, a small one: pin 1 goes high, processor 1 starts.
+- **A second processor starts through a function that the device tree names.** On the real chip that is the power manager, a large device. We looked for a small one that can stand in.
 - **The same way carries further than planned.** The A12Z's kernel is still on the disks of 11.4 to 11.6, which have no kernel for a VM either. All of them join with their own drivers. So does 11.7.11, the last one, which comes only as an update of 11.5 GB: its archives are packed in pieces that can be read alone, and 61 MB of them are enough.
 - A dead end: a list of clock rates, first with the wrong length, then with values the driver doesn't know. Leaving it out was right.
 
-At the time of writing, the processor, interrupt controller, serial port and 158 of Apple's drivers run on a Mac. The recovery disk, PCI, more processors and the other releases have been checked on Linux only.
+## The evening it answered
+
+The first evening with the Mac back, still 27 December. Within an hour 11.0.1, 11.1, 11.2.3 and 11.6 each answered `uname -v`, on their own kernels. 11.7.11 starts and its agent answers, but Apple's small updater disk has no shell. What stood in the way:
+
+- **A second clock wait.** The platform's driver waits another 30 s for the clock chip. Its second call after the chip's name is that wait, and it now finds nothing at once.
+- **Two lists in the device tree.** The PCI driver stops without `link-state-power`. With `secure-root-prefix` the platform waits for a key chip.
+- **A bug in macOS 11.0's own virtio driver.** It gives a queue three addresses and leaves out the upper half of the third. Below 4 GB nobody notices. The A12Z's memory starts at 32 GB, so the device found nothing there. Ours now takes the
+  missing half from its neighbour.
+- **Four bytes too few.** First commands took 0.35 to 0.42 s, 0.25 s more than on 11.3. The kernel was done after 0.1 s, then one of our own programs kept the processor busy. Its clock stood still: the kernel reads a clock rate as 8 bytes, we wrote 4,
+  and the rest of the number was text that happened to lie behind it. Real time was right all along, which hid it.
+- **The pin idea was a dead end.** The pin's driver takes its value through a pointer, and the call to start a processor passes a plain 1: a panic. Asked through the interrupt controller, a second processor started and Apple's launchd ran on two.
+  A signal between processors is no good for more than two: the driver signals every other processor with the same number.
+
 
 Read for this, nothing copied: Apple's XNU source 7195.50.7.100.1; Asahi Linux's documents and drivers for the interrupt controller, PCI port and pins; m1n1; Zhuowei Zhang's start of an A12Z kernel in QEMU.
 

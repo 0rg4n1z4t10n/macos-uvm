@@ -64,7 +64,11 @@ static uint32_t aic(chip *c, int cpu, uint32_t at, bool write, uint32_t v) {
         unsigned w = at % 0x80 / 4;
         if (w >= CHIP_LINES / 32) return 0;
         switch (at & ~0x7fu) {
-        case AIC_SOFT_SET: if (write) c->soft[w] |= v; return c->soft[w];
+        case AIC_SOFT_SET:
+            if (write && c->signalled) c->signalled(c->with, cpu, at, v);
+            if (write && w == CHIP_CORE_LINE / 32) c->power |= v & ((1u << c->cpus) - 1);
+            else if (write) c->soft[w] |= v;
+            return c->soft[w];
         case AIC_SOFT_CLEAR: if (write) c->soft[w] &= ~v; return c->soft[w];
         case AIC_MASK: if (write) c->mask[w] |= v; return c->mask[w];
         case AIC_UNMASK: if (write) c->mask[w] &= ~v; return c->mask[w];
@@ -79,8 +83,7 @@ static uint32_t aic(chip *c, int cpu, uint32_t at, bool write, uint32_t v) {
     case AIC_IPI_LATER:
     case AIC_IPI_SEND:
         if (write && c->signalled) c->signalled(c->with, cpu, at, v);
-        for (int i = 0; write && i < c->cpus; i++) if (v >> i & c->power >> i & 1) c->ipi[i] |= OTHERS_IPI;
-        if (write) c->power |= v & ((1u << c->cpus) - 1);
+        for (int i = 0; write && i < c->cpus; i++) if (v >> i & 1) c->ipi[i] |= OTHERS_IPI;
         if (write && v & OWN_IPI) c->ipi[cpu] |= OWN_IPI;
         return 0;
     case AIC_IPI_ACK: if (write) c->ipi[cpu] &= ~v; return c->ipi[cpu];

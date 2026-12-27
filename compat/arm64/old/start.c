@@ -80,14 +80,36 @@ static const char *place_of(uint64_t pc) {
     return t;
 }
 
+/* A processor that waits for an interrupt sleeps here until something wakes it or its timer is due. */
+static struct { pthread_mutex_t lock; pthread_cond_t wake; bool awake; } bed[CHIP_CPUS];
+
+static void poke(int i) {
+    pthread_mutex_lock(&bed[i].lock);
+    bed[i].awake = true;
+    pthread_cond_signal(&bed[i].wake);
+    pthread_mutex_unlock(&bed[i].lock);
+    hv_vcpus_exit(&all[i], 1);
+}
+
+static void sleep_until_poked(void) {
+    uint64_t control = sys(HV_SYS_REG_CNTV_CTL_EL0), due = sys(HV_SYS_REG_CNTV_CVAL_EL0), t = now(NULL);
+    double ns = (control & 3) != 1 ? 1e8 : due <= t ? 0 : (double)(due - t) * 1e9 / (double)m.timebase;
+    if (ns > 1e8) ns = 1e8;
+    struct timespec most = {0, (long)ns == 1000000000 ? 999999999 : (long)ns};
+    pthread_mutex_lock(&bed[me].lock);
+    if (ns >= 1000 && !bed[me].awake && !atomic_load(&over) && !chip_irq(c, me) && !chip_fiq(c, me)) pthread_cond_timedwait_relative_np(&bed[me].wake, &bed[me].lock, &most);
+    bed[me].awake = false;
+    pthread_mutex_unlock(&bed[me].lock);
+}
+
 static void poke_all(void) {
-    for (int i = 0; i < c->cpus; i++) if (atomic_load(&running) >> i & 1) hv_vcpus_exit(&all[i], 1);
+    for (int i = 0; i < c->cpus; i++) if (atomic_load(&running) >> i & 1) poke(i);
 }
 
 /* After an access to a device: other processors for which something waits now leave the VM, so that they get it. */
 static void poke_others(void) {
     for (int i = 0; i < c->cpus; i++)
-        if (i != me && atomic_load(&running) >> i & 1 && (chip_fiq(c, i) || chip_irq(c, i)) && !(atomic_fetch_or(&poked, 1u << i) >> i & 1)) hv_vcpus_exit(&all[i], 1);
+        if (i != me && atomic_load(&running) >> i & 1 && (chip_fiq(c, i) || chip_irq(c, i)) && !(atomic_fetch_or(&poked, 1u << i) >> i & 1)) poke(i);
 }
 
 static port *P;
@@ -392,7 +414,7 @@ static _Noreturn void run(void) {
         case 0x01:
             waits_for++;
             set(HV_REG_PC, get(HV_REG_PC) + 4);
-            if (!(esr & 1) && !(atomic_load(&timers_due) & bit) && !chip_irq(c, me) && !chip_fiq(c, me)) usleep(50);
+            if (!(esr & 1) && !(atomic_load(&timers_due) & bit)) sleep_until_poked();
             break;
         case 0x16: case 0x17:
             printf("note a call to the hypervisor, %#llx, x0 %#llx, at %s\n", (unsigned long long)esr, (unsigned long long)get(0), place_of(get(HV_REG_PC)));
@@ -486,6 +508,7 @@ int main(int argc, char **argv) {
         if (pci_start(&bus, 3, sockets)) return printf("error: the devices can't be made in %s\n", sockets), 1;
     }
     chip_start(c, m.cpus, readonly[0], readonly[1], m.ram_base);
+    for (int i = 0; i < CHIP_CPUS; i++) pthread_mutex_init(&bed[i].lock, NULL), pthread_cond_init(&bed[i].wake, NULL);
     printf("kernel of Darwin %d, %d parts, %.1f MB at %#llx = %#llx, tree at %#llx, %llu MB of memory, clock %llu Hz, start at %s; newer processors lack a bit: %d of %d places changed; waits for a clock chip cut: %d, uses of a register moved: %d\narguments: %s\n", l.darwin, l.nkexts,
            (double)l.kc_size / 1e6, (unsigned long long)l.kc_pa, (unsigned long long)l.kc_va, (unsigned long long)l.dt_pa, (unsigned long long)(m.ram_size >> 20), (unsigned long long)m.timebase, place_of(l.entry_pa), changed, expected, old_clock_waits, old_moved_register, args);
     __builtin___clear_cache((char *)ram, (char *)ram + (l.top_pa - m.ram_base));

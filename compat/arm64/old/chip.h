@@ -17,6 +17,7 @@
 #define CHIP_UART_LINE 0x1b3u
 #define CHIP_CPUS 8
 #define CHIP_LINES 576
+#define CHIP_CORE_LINE 544 /* this line + N, raised by software, starts processor N and does nothing else */
 #define CHIP_KEPT 1024
 
 /* The memory controller's registers, at places of our own: the device tree tells the kernel where each one is. */
@@ -40,7 +41,7 @@ typedef struct chip {
     uint32_t config, target[CHIP_LINES], soft[CHIP_LINES / 32], mask[CHIP_LINES / 32], line[CHIP_LINES / 32], pulse[CHIP_LINES / 32];
     uint32_t ipi[CHIP_CPUS], ipi_mask[CHIP_CPUS];
 
-    uint32_t pin[CHIP_PIN_COUNT], power; /* the processors that run, a bit each: the first signal to one starts it */
+    uint32_t pin[CHIP_PIN_COUNT], power; /* the processors that run, a bit each */
 
     uint32_t uart[12];
     uint8_t typed[256];
