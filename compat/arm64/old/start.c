@@ -496,7 +496,6 @@ int main(int argc, char **argv) {
     m.timebase = get(0);
     memset(ram, 0, sizeof rate);
 
-    old_spare = spare_register();
     uint64_t listed = 0;
     hv_vcpu_config_get_feature_reg(hv_vcpu_config_create(), HV_FEATURE_REG_ID_AA64PFR0_EL1, &listed);
     if (listed != sys(HV_SYS_REG_ID_AA64PFR0_EL1)) printf("note the processor is listed with %#llx and says %#llx\n", (unsigned long long)listed, (unsigned long long)sys(HV_SYS_REG_ID_AA64PFR0_EL1));

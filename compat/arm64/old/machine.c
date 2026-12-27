@@ -4,11 +4,13 @@
 #include "chip.h"
 #include "place.h"
 #include "port.h"
+#include <libkern/OSCacheControl.h>
 #include <mach/mach_time.h>
 #include <pthread.h>
 #include <stdatomic.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -30,7 +32,37 @@ void old_defaults(machine *m) {
     m->gicd = m->gicr = m->uart = m->rtc = 0;
     m->gicd_size = m->gicr_size = 0;
     if (m->cpus > CHIP_CPUS) m->cpus = CHIP_CPUS;
-    old_clocks = 1, old_spare = spare_register();
+    old_clocks = 1;
+}
+
+bool register_kept(uint32_t which) {
+    static const uint64_t at = 0x4000, value = 0x4455405464666477;
+    const uint32_t code[] = {0xd5000000 | which << 5, 0xd5033fdf, 0xd5200001 | which << 5, 0xd4000002}; /* msr which, x0; isb; mrs x1, which; hvc #0 */
+    hv_vcpu_t cpu;
+    hv_vcpu_exit_t *left;
+    uint64_t got = 0;
+    if (hv_vm_create(NULL)) return false;
+    uint8_t *page = mmap(NULL, 0x4000, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+    if (page != MAP_FAILED && !hv_vm_map(page, at, 0x4000, HV_MEMORY_READ | HV_MEMORY_EXEC) && !hv_vcpu_create(&cpu, &left, NULL)) {
+        for (int i = 0; i < 16; i++) memcpy(page + 0x800 + 0x80 * i, code + 3, 4);
+        memcpy(page, code, sizeof code);
+        sys_icache_invalidate(page, 0x4000);
+        if (!hv_vcpu_set_reg(cpu, HV_REG_X0, value) && !hv_vcpu_set_reg(cpu, HV_REG_PC, at) && !hv_vcpu_set_reg(cpu, HV_REG_CPSR, 0x3c5) && !hv_vcpu_set_sys_reg(cpu, HV_SYS_REG_VBAR_EL1, at + 0x800) &&
+            !hv_vcpu_set_sys_reg(cpu, HV_SYS_REG_SCTLR_EL1, 0x30d00800) && !hv_vcpu_run(cpu) && left->reason == HV_EXIT_REASON_EXCEPTION && left->exception.syndrome >> 26 == 0x16)
+            hv_vcpu_get_reg(cpu, (hv_reg_t)(HV_REG_X0 + 1), &got);
+        hv_vcpu_destroy(cpu);
+        hv_vm_unmap(at, 0x4000);
+    }
+    hv_vm_destroy();
+    if (page != MAP_FAILED) munmap(page, 0x4000);
+    return got == value;
+}
+
+void old_registers(void) {
+    static const struct { const char *name; uint32_t which; } may[] = {{"scxtnum_el1", CHIP_REG(3, 0, 13, 0, 7)}, {"tpidr2_el0", CHIP_REG(3, 3, 13, 0, 5)}, {"dbgbvr5_el1", CHIP_REG(2, 0, 0, 5, 4)}};
+    const char *asked = getenv("UVM_SPARE");
+    old_answer = register_kept(CHIP_REG(3, 3, 13, 0, 7)) ? CHIP_REG(3, 3, 13, 0, 7) : 0, old_spare = 0;
+    for (size_t i = 0; asked && i < sizeof may / sizeof *may; i++) if (!strcmp(asked, may[i].name) && register_kept(may[i].which)) old_spare = may[i].which;
 }
 
 void old_pci(machine *m) {
