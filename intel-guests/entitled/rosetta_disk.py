@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """rosetta_disk.py BUILD: the disk of its own that Rosetta has since macOS 27, by the restore image's manifest: every file on it by name and size, and the texts in it that speak of whole systems."""
-import plistlib, re, sys
+import plistlib, re, struct, sys
 from look import open_disk, volume
 
 e, im, v = volume(sys.argv[1])
@@ -15,6 +15,10 @@ print("PARTS", {p: (sorted(k), im.files.get(im.under + p, (0, 0, 0))[2]) for p, 
 oid, kind = v.find("/System/Cryptexes/Rosetta")
 print("LINK", {n: x for n, x in v.xattrs(oid).items()})
 for p in sorted(p for p in paths if p.endswith((".dmg", ".aea"))):
+    way, packed, size, at = im.files[im.under + p]
+    head = im.part(at, 30)
+    at += 30 + sum(struct.unpack_from("<2H", head, 26))
+    print("STORED", way, packed, size, im.part(at, 64).hex(" ", 4), im.part(at + size - 512, 32).hex(" ", 4) if not way else "", flush=True)
     w = open_disk(im, im.under + p)
     print("DISK", p, w.name, [n for n, _ in w.vols], flush=True)
     for f, o, k in w.walk("/"):
