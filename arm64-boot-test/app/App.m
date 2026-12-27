@@ -54,7 +54,7 @@ static NSString *remote_name(void) {
     NSString *says = [NSString stringWithFormat:here ? @"Remote experiments on this Mac until %@" : @"Remote session open until %@", [NSDateFormatter localizedStringFromDate:until ?: NSDate.date dateStyle:NSDateFormatterNoStyle timeStyle:NSDateFormatterShortStyle]];
     banner.hidden = !session;
     banner.stringValue = session ? [says stringByAppendingString:@" at the latest. Stop ends it."] : @"";
-    window.title = session ? [@"macOS Boot Test: r" stringByAppendingString:[says substringFromIndex:1]] : @"macOS Boot Test";
+    window.title = session ? [@"macOS Boot Test @VERSION@: r" stringByAppendingString:[says substringFromIndex:1]] : @"macOS Boot Test @VERSION@";
     stop.enabled = running;
     copy.enabled = !empty;
     save.enabled = !empty && !running;
@@ -284,7 +284,7 @@ static NSTextField *label(NSString *s, BOOL bold) {
 - (void)makeWindow {
     window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1100, 660) styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable
                                            backing:NSBackingStoreBuffered defer:NO];
-    window.title = @"macOS Boot Test";
+    window.title = @"macOS Boot Test @VERSION@";
     window.releasedWhenClosed = NO;
     window.contentMinSize = NSMakeSize(1000, 580);
     NSGridView *grid = [NSGridView gridViewWithNumberOfColumns:2 rows:0];

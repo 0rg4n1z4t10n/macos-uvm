@@ -31,7 +31,7 @@ jobs:
         run: |
           name="macOS Boot Test"; [ -z "$PREVIEW" ] || name="uvm Preview"
           7z x -y -o/tmp/dmg arm64-boot-test/build/*.dmg > /tmp/7z.txt || { cat /tmp/7z.txt; exit 1; }
-          cd "/tmp/dmg/$name"
+          cd "/tmp/dmg/$name $VERSION"
           diff -r . "$GITHUB_WORKSPACE/arm64-boot-test/build/dmg"
           find . -type f -printf '%s %p\n' | sort -k2 | tee /tmp/files.txt
           cat > /tmp/expected.txt <<'L'
@@ -68,7 +68,7 @@ jobs:
           sha256sum "$GITHUB_WORKSPACE"/arm64-boot-test/build/*.dmg
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.preview && 'apple-silicon-preview' || 'macos-boot-test' }}
+          name: ${{ inputs.preview && 'apple-silicon-preview' || format('macos-boot-test-{0}', inputs.version) }}
           path: |
             arm64-boot-test/build/*.dmg
             arm64-boot-test/build/*.zip

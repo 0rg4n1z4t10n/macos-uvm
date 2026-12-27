@@ -8,6 +8,7 @@ VERSION=${VERSION:-0.0.1}
 # PREVIEW=1 makes the app of a release: with a name of its own and without the remote session.
 name="macOS Boot Test" file=macos-boot-test
 [ -z "${PREVIEW:-}" ] || { name="uvm Preview"; file=macos-uvm-apple-silicon-preview; export NO_REMOTE=1; }
+volume="$name $VERSION"
 out=build; rm -rf $out; mkdir -p $out
 [ -n "${PREVIEW:-}" ] || LAB=1
 mac=1; [ "$(uname -s)" = Darwin ] || { mac=; . linux/setup.sh; }
@@ -37,7 +38,7 @@ if [ "${1:-}" = parts ]; then
 fi
 app="$out/dmg/$name.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers"
-sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 1.7 GB}/" -e "s/@DISK@/${DISK:-About 5.5 GB}/" -e "s/@SAFARI@/${SAFARI:-7.9 GB}/" -e "s/macOS Boot Test/$name/g" app/App.m > $out/App.m
+sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 1.7 GB}/" -e "s/@DISK@/${DISK:-About 5.5 GB}/" -e "s/@SAFARI@/${SAFARI:-7.9 GB}/" -e "s/@VERSION@/$VERSION/g" -e "s/macOS Boot Test/$name/g" app/App.m > $out/App.m
 clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -Wall ${PREVIEW:+-DPREVIEW} ${LAB:+-DLAB} -Isrc -o "$app/Contents/MacOS/BootTest" $out/App.m src/stamp.c -framework AppKit
 cp $out/uvm-boot-test $out/uvm-base-key "$app/Contents/Helpers/"
 guest/build.sh "$app/Contents/Helpers" arm64
@@ -63,12 +64,14 @@ codesign -s - --force --options runtime "$app/Contents/Helpers/uvm-base-key"
 codesign -s - --force --options runtime "$app"
 codesign --verify --deep --strict "$app"
 cp app/entitlements.plist pci/LICENSES.txt $out/dmg/
-sed "s/macOS Boot Test/$name/g" app/sign.sh > $out/dmg/sign.sh; chmod 755 $out/dmg/sign.sh
-if [ -n "${PREVIEW:-}" ]; then cp app/preview.md $out/dmg/README.md; else cp README.md guest/remote-licenses.txt $out/dmg/; fi
-hdiutil create -quiet -volname "$name" -srcfolder $out/dmg -ov -format UDZO "$out/$file-$VERSION.dmg"
+sed -e "s/@VOLUME@/$volume/" -e "s/macOS Boot Test/$name/g" app/sign.sh > $out/dmg/sign.sh; chmod 755 $out/dmg/sign.sh
+about=README.md; [ -z "${PREVIEW:-}" ] || about=app/preview.md
+sed "s,/Volumes/$name VERSION,/Volumes/$volume," "$about" > $out/dmg/README.md
+[ -n "${PREVIEW:-}" ] || cp guest/remote-licenses.txt $out/dmg/
+hdiutil create -quiet -volname "$volume" -srcfolder $out/dmg -ov -format UDZO "$out/$file-$VERSION.dmg"
 if [ -z "${PREVIEW:-}" ]; then
-  rm -rf "$out/$name" "$out/$file-$VERSION.zip"
-  cp -R $out/dmg "$out/$name"
-  (cd $out && zip -qry "$file-$VERSION.zip" "$name" && rm -r "$name")
+  rm -rf "$out/$volume" "$out/$file-$VERSION.zip"
+  cp -R $out/dmg "$out/$volume"
+  (cd $out && zip -qry "$file-$VERSION.zip" "$volume" && rm -r "$volume")
 fi
 ls -l $out

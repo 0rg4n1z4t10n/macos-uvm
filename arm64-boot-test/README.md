@@ -82,10 +82,10 @@ of a domain that you have there.
 The app comes ad hoc signed, and its helper already carries the one entitlement it needs, `com.apple.security.hypervisor`. So
 signing is optional. Without it, macOS blocks the first start: allow the app under System Settings, Privacy & Security, Open Anyway.
 
-To sign it with your own certificate, drag the app to Applications, then run the script from the open disk image:
+To sign it with your own certificate, drag the app to Applications, then run the script from the open disk image, whose name ends with the version:
 
 ```sh
-bash "/Volumes/macOS Boot Test/sign.sh" "Developer ID Application: …"
+bash "/Volumes/macOS Boot Test VERSION/sign.sh" "Developer ID Application: …"
 ```
 
 It signs the helpers, then the app, and checks the result. macOS may still ask once, because the app isn't notarized.
