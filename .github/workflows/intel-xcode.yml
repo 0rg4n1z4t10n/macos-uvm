@@ -1,6 +1,6 @@
 name: What Xcode's device service does with virtual machines
 
-# Reads names out of Xcode's CoreDevice on a Mac of GitHub's, which has Xcode, and prints devicectl's own help. Starts and changes nothing. run 1
+# Reads names out of Xcode's CoreDevice on a Mac of GitHub's, which has Xcode, and prints devicectl's own help. Starts and changes nothing. run 2
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   look:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 6
     steps:
       - run: |
