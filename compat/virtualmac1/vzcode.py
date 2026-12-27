@@ -77,6 +77,8 @@ def from_cache(v, arch):
     base = min(m[0] for _, _, maps, _ in c.files for m in maps)
     if arch.startswith("x86"):
         p.pointer = lambda x: (x & 0xFFFFFFFFFF) + base
+    elif arch == "arm64e" and struct.unpack_from("<I", c.read(base, 0x1D0), 0x1C0)[0] and v.sealed:
+        p.pointer = lambda x: (x & 0x3FFFFFFFF) + base
     else:
         p.pointer = lambda x: (x & 0xFFFFFFFF) + (base & ~0xFFFFFFFF)
     d = v.dir(v.find(FOLDER)[0])
