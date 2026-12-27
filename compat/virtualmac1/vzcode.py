@@ -251,9 +251,14 @@ def study(p, words, show=60):
         i = bisect.bisect_right(p.list, a) - 1
         print("####", name(p.list[i]), "called by", [name(x) for x in sorted(calls.get(p.list[i], ()))][:12])
         md = Cs(CS_ARCH_X86, CS_MODE_64) if p.arch.startswith("x86") else Cs(CS_ARCH_ARM64, CS_MODE_ARM)
+        page = {}
         for n, q in enumerate(md.disasm(p.read(p.list[i], min(24000, p.list[i + 1] - p.list[i])), p.list[i])):
             t = ""
             m = re.search(r"\[rip ([+-]) (0x[0-9a-f]+)\]", q.op_str)
+            if q.mnemonic == "adrp":
+                page = {q.op_str.split(",")[0]: int(q.op_str.split("#")[1], 16)}
+            elif q.mnemonic == "add" and p.arch.startswith("arm") and "#" in q.op_str and q.op_str.split(", ")[1] in page and q.op_str.count(",") == 2:
+                t = text(page[q.op_str.split(", ")[1]] + int(q.op_str.split("#")[1], 16)) or ""
             if m:
                 t = text(q.address + q.size + int(m.group(1) + m.group(2), 16)) or ""
             elif q.mnemonic in ("call", "bl", "jmp", "b") and re.fullmatch(r"#?0x[0-9a-f]+", q.op_str):

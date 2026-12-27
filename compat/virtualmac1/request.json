@@ -1,1 +1,1 @@
-{"commands": ["python3 vzcode.py 24G90 helper arm64 calls:0x1000e0a08 calls:0x1000d79fc calls:0x1000dd5f8 calls:0x1000dd914"], "for": "what the research entitlement opens on Apple silicon, 15.6.1"}
+{"commands": ["python3 vzcode.py 24G90 helper arm64 0x1000c5678", "python3 vzcode.py 26C91 helper arm64 users:Restricted.devices.require 0x100312e10 allow.research research.guest csr hv_ os_variant"], "for": "the settings of the research VM"}
