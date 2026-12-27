@@ -202,6 +202,21 @@ def study(p, words, show=60):
                 imm = x & 0x3FFFFFF
                 calls[a + 4 * (imm - ((imm >> 25) << 26))].add(where(a))
     name = lambda a: p.names.get(a, "") + " " + hex(a)
+    while words and words[0].startswith("calls:"):  # what stands before each call of one function
+        want, words = int(words[0][6:], 16), words[1:]
+        md = Cs(CS_ARCH_X86, CS_MODE_64) if p.arch.startswith("x86") else Cs(CS_ARCH_ARM64, CS_MODE_ARM)
+        for f in sorted(calls.get(want, ())):
+            i = bisect.bisect_right(p.list, f) - 1
+            print("####", name(f), "called by", [name(x) for x in sorted(calls.get(f, ()))][:6], "texts", [t[:60] for t in uses.get(f, [])][:12])
+            last, seen = [], []
+            for q in md.disasm(p.read(f, (p.list[i + 1] if i + 1 < len(p.list) else code[0] + code[1]) - f), f):
+                m = re.search(r"\[rip ([+-]) (0x[0-9a-f]+)\]", q.op_str)
+                t = m and text(q.address + q.size + int(m.group(1) + m.group(2), 16))
+                if t:
+                    seen.append(t[:60])
+                last = (last + [f"{q.mnemonic} {q.op_str}" + (f" ; {t[:60]}" if t else "")])[-14:]
+                if q.op_str.endswith(hex(want)):
+                    print("  ", hex(q.address), "after", seen[-3:], "|", " | ".join(last))
     while words and words[0].startswith("0x"):  # one function whole
         a, words = int(words[0], 16), words[1:]
         i = bisect.bisect_right(p.list, a) - 1
