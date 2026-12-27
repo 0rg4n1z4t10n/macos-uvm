@@ -2,7 +2,7 @@
 """same.py BUILD: joins this release's kernel for the first Apple silicon Macs with the drivers that Apple joined it with, and compares the result with Apple's own collection."""
 import collections, ctypes, pathlib, plistlib, struct, subprocess, sys, time
 from info import segment
-from kexts import arm64e, drivers
+from kexts import arm64e, chosen, drivers
 from look import volume
 from parts import im4p
 
@@ -104,3 +104,8 @@ if __name__ == "__main__":
                         if shown[k] <= 6:
                             print("differs", n, k, hex(q), x[q & ~7:(q & ~7) + 8].hex(), y[q & ~7:(q & ~7) + 8].hex())
     print(total)
+    for kernel in ("kernel.release.vmapple",):
+        names = chosen(have)
+        print(kernel, len(names), "drivers")
+        b = join(v, kernel, names, have)
+        print("size", len(b), {n: hex(x[1]) for n, x in segments(b).items()})

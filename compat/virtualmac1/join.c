@@ -328,21 +328,20 @@ static bool read_sets(work *w, const char *at, size_t n) {
 
 /* A driver's libraries: >= 0 is a part, < 0 one of the kernel's sets. */
 static bool read_needs(work *w, part *p) {
-    static const char *const keys[] = {"<key>OSBundleLibraries</key>", "<key>OSBundleLibraries_arm64</key>", "<key>OSBundleLibraries_arm64e</key>"};
+    static const char key[] = "<key>OSBundleLibraries</key>";
+    const char *at = p->in->about, *end = at + p->in->about_size;
+    const char *a = memmem(at, (size_t)(end - at), key, sizeof key - 1), *b = a ? memmem(a, (size_t)(end - a), "</dict>", 7) : NULL;
     p->needs = calloc(256, sizeof(int));
-    for (int k = 0; k < 3; k++) {
-        const char *at = p->in->about, *end = at + p->in->about_size;
-        const char *a = memmem(at, (size_t)(end - at), keys[k], strlen(keys[k])), *b = a ? memmem(a, (size_t)(end - a), "</dict>", 7) : NULL;
-        if (!b) continue;
-        a += strlen(keys[k]);
-        for (char *id; (id = between(&a, b, "<key>", "</key>")); free(id)) {
-            size_t i = 0;
-            while (i < w->set_count && strcmp(w->sets[i].id, id)) i++;
-            int found = i < w->set_count ? -1 - (int)i : 0;
-            for (i = 1; !found && i < w->count; i++) if (!strcmp(w->p[i].in->id, id)) found = (int)i;
-            if (!found && strcmp(id, "com.apple.kernel")) return stop(w, "%s needs %s, which isn't there", p->in->id, id);
-            if (p->need_count < 256) p->needs[p->need_count++] = found;
-        }
+    if (!p->needs) return stop(w, "no memory");
+    if (!b) return true;
+    a += sizeof key - 1;
+    for (char *id; (id = between(&a, b, "<key>", "</key>")); free(id)) {
+        size_t i = 0;
+        while (i < w->set_count && strcmp(w->sets[i].id, id)) i++;
+        int found = i < w->set_count ? -1 - (int)i : 0;
+        for (i = 1; !found && i < w->count; i++) if (!strcmp(w->p[i].in->id, id)) found = (int)i;
+        if (!found && strcmp(id, "com.apple.kernel")) return stop(w, "%s needs %s, which isn't there", p->in->id, id);
+        if (p->need_count < 256) p->needs[p->need_count++] = found;
     }
     return true;
 }

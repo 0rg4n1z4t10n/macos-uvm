@@ -17,7 +17,23 @@ def wanted():
     return [w for w in want if not w.startswith("com.apple.kernel")]
 
 
-twice = []
+def flat(info):
+    """As Apple's kmutil does, a value for this processor takes the place of the common one."""
+    out = {k: x for k, x in info.items() if not k.endswith(("_x86_64", "_i386", "_arm64", "_arm64e"))}
+    for end in ("_arm64", "_arm64e"):
+        out.update({k[:-len(end)]: x for k, x in info.items() if k.endswith(end)})
+    return out
+
+
+def chosen(have):
+    """Apple's own choice for a virtual Mac, as far as this release has it, with the libraries that it names."""
+    todo, out = [w for w in wanted() if w in have], []
+    while todo:
+        w = todo.pop(0)
+        if w not in out:
+            out.append(w)
+            todo += [x for x in have[w]["info"].get("OSBundleLibraries", {}) if x in have]
+    return out + [w for w in have if w.startswith("com.apple.kpi.") and w not in out]
 
 
 def rank(v, d):
@@ -40,7 +56,7 @@ def drivers(v):
             inner = v.dir(v.find(base)[0])
             if "Info.plist" not in inner:
                 continue
-            i = plistlib.loads(v.open(base + "/Info.plist"))
+            i = flat(plistlib.loads(v.open(base + "/Info.plist")))
             x = i.get("CFBundleExecutable")
             one = {"path": top, "exe": (base + "/MacOS/" if "MacOS" in inner else base + "/") + x if x else None, "info": i, "plist": base + "/Info.plist"}
             for q in [q for n, q in i.items() if n.startswith("IOKitPersonalities")]:
@@ -48,8 +64,6 @@ def drivers(v):
                     y.setdefault("CFBundleIdentifier", i["CFBundleIdentifier"])
                     y["IOPersonalityPublisher"] = i["CFBundleIdentifier"]
             other = have.get(i.get("CFBundleIdentifier"))
-            if other:
-                twice.append((i["CFBundleIdentifier"], [(d["path"], rank(v, d), d["info"].get("OSBundleLibraries")) for d in (other, one)]))
             if not other or rank(v, one) > rank(v, other):
                 have[i.get("CFBundleIdentifier")] = one
             if "PlugIns" in inner:
