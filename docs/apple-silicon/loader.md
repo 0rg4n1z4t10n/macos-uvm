@@ -38,6 +38,8 @@ our program changes. The kernel gets a new random address at each start.
 **The calls for keys in all versions.** `rig/key-calls.c` puts each kernel for a VM that Apple still serves in memory with our loader, on Linux and without running it, and compares the calls that the loader finds with
 a second search of its own. In all 146 of them, from macOS 12.0.1 to 27.3.1, there are ten: 3 and 4 four times each, 5 twice. The loader finds all, changes nothing else, and with `KEY_CALLS=all` leaves them alone (run 52047398949).
 
+**The check of signed pages in all versions.** The same job finds `cs_validate_hash` in all 146 kernels. It's called from two places up to macOS 15.3.2, and from five since 15.4 (run 52055705164). Only 27.3.1's was run with the change.
+
 `not_recovery` finds a sixth place, what the kernel keeps about the kind of system (by name: `os_variant_has_internal_diagnostics`). Nothing uses it in a
 normal start.
 
