@@ -103,7 +103,7 @@ line(void *ctx, uint32_t intid, bool up)
 	CHECK(ctx == &vm && intid > LINE_BASE && intid <= LINE_BASE + 16);
 	pthread_mutex_lock(&vm.irq_mtx);
 	CHECK(vm.lines[intid - 1 - LINE_BASE] != up);
-	vm.lines[intid - 1 - LINE_BASE] = up;
+	__atomic_store_n(&vm.lines[intid - 1 - LINE_BASE], up, __ATOMIC_RELAXED);
 	if (up)
 		STAT_ADD(vm.by_intid[intid], 1);
 	if (up && intid == LINE_BASE + vm_slot)

@@ -446,28 +446,28 @@ test_line(void)
 	driver_up();
 	mmio_read(vm.isr, 1);
 	before = STAT(vm.by_intid[own]);
-	CHECK(!vm.lines[vm_slot - 1] && !(cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT));
+	CHECK(!STAT(vm.lines[vm_slot - 1]) && !(cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT));
 	provoke();
-	CHECK(vm.lines[vm_slot - 1] && STAT(vm.by_intid[own]) == before + 1 && cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT);
+	CHECK(STAT(vm.lines[vm_slot - 1]) && STAT(vm.by_intid[own]) == before + 1 && cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT);
 	/* The driver may hold the line down. */
 	cfg_write(PCI_COMMAND, 2, PCI_COMMAND_MEMORY | PCI_COMMAND_MASTER | PCI_COMMAND_INTX_DISABLE);
-	CHECK(!vm.lines[vm_slot - 1] && cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT);
+	CHECK(!STAT(vm.lines[vm_slot - 1]) && cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT);
 	cfg_write(PCI_COMMAND, 2, PCI_COMMAND_MEMORY | PCI_COMMAND_MASTER);
-	CHECK(vm.lines[vm_slot - 1]);
-	CHECK(mmio_read(vm.isr, 1) == 1 && !vm.lines[vm_slot - 1] && mmio_read(vm.isr, 1) == 0);
+	CHECK(STAT(vm.lines[vm_slot - 1]));
+	CHECK(mmio_read(vm.isr, 1) == 1 && !STAT(vm.lines[vm_slot - 1]) && mmio_read(vm.isr, 1) == 0);
 	/* Messages take the line's place. */
 	if (vm.cap_msix) {
 		provoke();
-		CHECK(vm.lines[vm_slot - 1]);
+		CHECK(STAT(vm.lines[vm_slot - 1]));
 		cfg_write(flags, 2, PCI_MSIX_FLAGS_ENABLE);
-		CHECK(!vm.lines[vm_slot - 1]);
+		CHECK(!STAT(vm.lines[vm_slot - 1]));
 		provoke();
-		CHECK(!vm.lines[vm_slot - 1]);
+		CHECK(!STAT(vm.lines[vm_slot - 1]));
 		cfg_write(flags, 2, 0);
-		CHECK(vm.lines[vm_slot - 1]);
+		CHECK(STAT(vm.lines[vm_slot - 1]));
 	}
 	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 0);
-	CHECK(!vm.lines[vm_slot - 1]);
+	CHECK(!STAT(vm.lines[vm_slot - 1]));
 }
 
 static void
