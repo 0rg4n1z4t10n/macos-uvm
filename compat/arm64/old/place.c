@@ -2,8 +2,6 @@
 #include "place.h"
 #include "chip.h"
 #include <fcntl.h>
-#include <sys/mman.h>
-#include <sys/stat.h>
 #include <unistd.h>
 
 /* The settings store as the kernels of macOS 11 read it: parts with a name each, "2common" and "2system" since macOS 12. Without one the kernel stops at a missing table of settings. */
@@ -96,9 +94,11 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     memcpy(AT(out->tc_pa), head, 8);
     if (in->trustcache.len) memcpy(AT(out->tc_pa) + 8, in->trustcache.data, in->trustcache.len);
     readonly[0] = out->tc_pa, readonly[1] = out->kc_pa + out->kc_size;
-    old_clock_waits = no_clock_chip(AT(out->kc_pa), out->kc_size);
-    old_moved_register = old_spare ? move_register(AT(out->kc_pa), out->kc_size, old_spare) : 0;
-    const uint8_t *k = AT(out->kc_pa), *c = k + 32;
+    if (!in->sites) {
+        old_clock_waits = no_clock_chip(AT(out->kc_pa), out->kc_size);
+        old_moved_register = old_spare ? move_register(AT(out->kc_pa), out->kc_size, old_spare) : 0;
+    }
+    const uint8_t *k = in->kernel.data, *c = k + 32;
     uint64_t base = 0;
     uint32_t commands, size;
     memcpy(&commands, k + 16, 4);
@@ -168,14 +168,13 @@ bool old_machine;
 uint64_t old_readonly[2];
 
 bool old_kernel(const char *file) {
+    static const char part[] = "com.apple.driver.AppleT8027";
+    uint8_t *head = malloc(1 << 16);
     int fd = open(file, O_RDONLY);
-    struct stat st;
-    if (fd < 0) return false;
-    void *k = fstat(fd, &st) ? MAP_FAILED : mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
-    close(fd);
-    if (k == MAP_FAILED) return false;
-    bool is = memmem(k, (size_t)st.st_size, "/RELEASE_ARM64_T8020", 20) != NULL;
-    munmap(k, (size_t)st.st_size);
+    ssize_t n = fd < 0 || !head ? 0 : read(fd, head, 1 << 16);
+    if (fd >= 0) close(fd);
+    bool is = n > 32 && rd32(head) == 0xfeedfacf && rd32(head + 12) == MH_FILESET && memmem(head, (size_t)n, part, sizeof part);
+    free(head);
     return is;
 }
 
