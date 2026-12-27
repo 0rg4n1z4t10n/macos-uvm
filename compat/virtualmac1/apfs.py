@@ -115,6 +115,7 @@ class Volume:
 
     def use(self, v):
         self.name = v[704:960].split(b"\0")[0].decode()
+        self.raw_super = v
         kind, = struct.unpack_from("<I", v, 116)
         self.where = (lambda o: o) if kind & 0x40000000 else self.omap(struct.unpack_from("<Q", v, 128)[0])
         self.root, = struct.unpack_from("<Q", v, 136)

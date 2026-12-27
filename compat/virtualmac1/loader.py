@@ -11,6 +11,7 @@ BRANCH, HERE = "claude/apple-silicon-boot-wmwqgu", os.getcwd()
 src = pathlib.Path("/tmp/boot")
 src.mkdir(exist_ok=True)
 subprocess.run(f"git fetch -q --depth 1 origin {BRANCH} && git -C $(git rev-parse --show-toplevel) archive FETCH_HEAD arm64-boot-test/src vmm/hv/src | tar x -C {src}", shell=True, check=True)
+subprocess.run(["patch", "-s", "-p1", "-d", src, "-i", f"{HERE}/pieces-11.patch"], check=True)
 s = f"{src}/arm64-boot-test/src"
 code_sum = subprocess.run([f"{s}/list-code.sh"], capture_output=True, text=True, check=True).stdout.strip()
 flags = ["cc", "-std=gnu11", "-O2", "-w", f'-DLIST_CODE="{code_sum}"', "-I", s, "-I", f"{src}/vmm/hv/src/include", "-I", HERE]
@@ -88,9 +89,10 @@ w = u and l.volume_open(ctypes.cast(l.udif_read, ctypes.c_void_p), u)
 print("disk open", bool(u), "volume open", bool(w))
 os.makedirs("/tmp/ext", exist_ok=True)
 if "read" in sys.argv:
-    for f in ("Libsystem.kext/Contents/Info.plist", "ALF.kext/Contents/_CodeSignature/CodeResources"):
+    for f in ("ALF.kext/Contents/Info.plist", "ALF.kext/Contents/_CodeSignature/CodeResources"):
         o = v.find(top + f)[0]
         a = v.xattrs(o)
+        print("types", hex(struct.unpack_from("<I", v.raw_super, 116)[0]), hex(struct.unpack_from("<I", v.raw_super, 1040)[0]), list(v.extents(v.inode(o)[0]))[:3])
         print(f, "size", v.size(o), {k: (x if isinstance(x, int) else str(x)[:80]) for k, x in a.items()} if isinstance(a, dict) else str(a)[:300])
         print("copied", l.volume_copy(w, (top + f).encode(), b"/tmp/ext/one"))
     sys.exit()

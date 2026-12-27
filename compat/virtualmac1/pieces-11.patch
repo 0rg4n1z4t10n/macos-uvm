@@ -1,0 +1,13 @@
+--- a/arm64-boot-test/src/pieces.c
++++ b/arm64-boot-test/src/pieces.c
+@@ -304,7 +304,9 @@
+     v->root_direct = le(b + 116, 4) >> 30 & 1, v->extents_direct = le(b + 1040, 4) >> 30 & 1;
+     v->root = le(b + 136, 8), v->extents = le(b + 1032, 8);
+     if (!v->root_direct) v->root = place_of(v, v->root);
+-    if (v->extents && !v->extents_direct) v->extents = place_of(v, v->extents);
++    /* macOS 11 has this tree at a fixed place without saying so. */
++    uint64_t moved = v->extents && !v->extents_direct ? place_of(v, v->extents) : 0;
++    if (moved) v->extents = moved; else v->extents_direct = true;
+     if (!v->root) return volume_close(v), NULL;
+     for (int i = 0; i < NODES; i++) free(v->node[i].data), v->node[i].data = NULL, v->node[i].used = 0;
+     return v;
