@@ -236,7 +236,11 @@ class Volume:
             if kind in (3, 4):
                 return b[1:] if b[0] & 15 == 15 else zlib.decompress(b)
             if kind in (7, 8):
-                return b[1:] if b[0] == 6 else lzfse(b"bvxn" + struct.pack("<2I", want, len(b)) + b + b"bvx$", want)
+                if b[0] == 6:
+                    return b[1:]
+                end = b"\6" + bytes(7)
+                b += b"" if b.endswith(end) else end
+                return lzfse(b"bvxn" + struct.pack("<2I", want, len(b)) + b + b"bvx$", want)
             if kind in (11, 12):
                 return b[1:] if b[0] == 0xFF else lzfse(b, want)
             return b[1:]
@@ -257,7 +261,9 @@ class Volume:
             u = struct.unpack_from("<%dI" % n, r)
             t = [(a, b - a) for a, b in zip(u, u[1:])]
         out = b"".join(one(r[a:a + l], min(65536, size - 65536 * i)) for i, (a, l) in enumerate(t) if l)
-        return out[:size]
+        if len(out) != size:
+            raise ValueError("unpacked to %d of %d" % (len(out), size))
+        return out
 
     def walk(self, path):
         oid, kind = self.find(path)
