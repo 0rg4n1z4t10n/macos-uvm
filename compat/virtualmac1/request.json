@@ -1,1 +1,1 @@
-{"commands":["python3 loader.py 20E232"],"for":"the program for the Mac reads the drivers with our own unpacker"}
+{"commands":["python3 dis.py 20E232 com.apple.driver.AppleARMGIC gicr-cpu-phys-id-list"],"for":"the form of the list of processors that 11.3 asks for at its interrupt controller"}
