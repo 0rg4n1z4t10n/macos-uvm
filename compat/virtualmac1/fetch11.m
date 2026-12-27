@@ -146,10 +146,10 @@ static NSData *for_arm64e(NSData *d) {
     const uint8_t *b = d.bytes;
     if (d.length < 32) return nil;
     if (le(b, 4) != 0xbebafeca) return d;
-    for (uint32_t i = 0; i < CFSwapInt32BigToHost((uint32_t)le(b + 4, 4)) && 28 + 20 * i <= d.length; i++) {
+    for (uint32_t i = 0; i < __builtin_bswap32((uint32_t)le(b + 4, 4)) && 28 + 20ull * i <= d.length; i++) {
         uint32_t v[5];
         memcpy(v, b + 8 + 20 * i, 20);
-        for (int k = 0; k < 5; k++) v[k] = CFSwapInt32BigToHost(v[k]);
+        for (int k = 0; k < 5; k++) v[k] = __builtin_bswap32(v[k]);
         if (v[0] == 0x0100000c && (v[1] & 0xff) == 2 && (uint64_t)v[2] + v[3] <= d.length) return [d subdataWithRange:NSMakeRange(v[2], v[3])];
     }
     return nil;
@@ -222,9 +222,12 @@ int main(int argc, char **argv) {
         udif *u = base ? udif_open(from_disk, &base, entries[system][2].unsignedLongLongValue) : NULL;
         volume *v = u ? volume_open(udif_read, u) : NULL;
         if (!v) return fprintf(stderr, "the system in the restore image can't be read\n"), 1;
-        NSMutableOrderedSet *folders = [NSMutableOrderedSet orderedSet];
+        NSMutableArray<NSString *> *folders = [NSMutableArray array];
         for (NSString *line in [[NSString stringWithContentsOfFile:list encoding:NSUTF8StringEncoding error:nil] componentsSeparatedByString:@"\n"])
-            if ([line containsString:@" "]) [folders addObject:[[line componentsSeparatedByString:@" "][1] pathComponents].firstObject];
+            if ([line containsString:@" "]) {
+                NSString *top = [[line componentsSeparatedByString:@" "][1] componentsSeparatedByString:@"/"].firstObject;
+                if (![folders containsObject:top]) [folders addObject:top];
+            }
         for (NSString *f in folders)
             if (![files fileExistsAtPath:[disk stringByAppendingPathComponent:f]] && volume_copy(v, [@"/System/Library/Extensions/" stringByAppendingString:f].UTF8String, [disk stringByAppendingPathComponent:f].fileSystemRepresentation) < 0) return 1;
         if (volume_copy(v, "/System/Library/Kernels/kernel.release.vmapple", [disk stringByAppendingPathComponent:@"kernel.release.vmapple"].fileSystemRepresentation) < 0) return 1;

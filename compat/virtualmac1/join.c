@@ -12,7 +12,7 @@
 #define sha256(p, n, out) SHA256(p, n, out)
 #endif
 
-enum { PAGE = 0x4000, SEGMENTS = 32, SECTIONS = 96, NEEDS = 512, NAMES_ONCE = 6 };
+enum { PAGE = 0x4000, SEGMENTS = 32, SECTIONS = 96, NEEDS = 512, NAMES_ONCE = 12 };
 enum { HEAD, TEXT, EXEC, CONST, INFO, DATA, LINK, REGIONS };
 static const char *const region_names[] = {"__TEXT", "__PRELINK_TEXT", "__TEXT_EXEC", "__DATA_CONST", "__PRELINK_INFO", "__DATA", "__LINKEDIT"};
 static const uint8_t region_prot[] = {1, 1, 5, 1, 3, 3, 1};
@@ -275,6 +275,7 @@ static bool read_names(work *w, part *p) {
     return true;
 }
 
+/* The text between OPEN and CLOSE, and AT moves behind it. */
 static char *between(const char **at, const char *end, const char *open, const char *close) {
     size_t n = strlen(open);
     const char *a = memmem(*at, (size_t)(end - *at), open, n), *b = a ? memmem(a + n, (size_t)(end - a) - n, close, strlen(close)) : NULL;
@@ -315,13 +316,16 @@ static bool read_sets(work *w, const char *at, size_t n) {
     for (size_t i = 0; i < w->set_count; i++) {
         s = &w->sets[i];
         if (s->s.n) qsort(s->s.s, s->s.n, sizeof(symbol), by_name);
-        const symbol *d = look(&s->s, "__ZN15OSMetaClassBase8DispatchE5IORPC");
-        if (d) {
-            symbol extra = {"__ZN15OSMetaClassBase25_RESERVEDOSMetaClassBase3Ev", d->at};
-            s->s.s = realloc(s->s.s, (s->s.n + 1) * sizeof(symbol));
-            s->s.s[s->s.n++] = extra;
-            qsort(s->s.s, s->s.n, sizeof(symbol), by_name);
-        }
+        /* Apple's linker knows this function under two names. */
+        static const char second[] = "__ZN15OSMetaClassBase25_RESERVEDOSMetaClassBase3Ev";
+        const symbol *d = look(&s->s, "__ZN15OSMetaClassBase8DispatchE5IORPC"), *known = look(&s->s, second);
+        if (d && known) s->s.s[known - s->s.s].at = d->at;
+        if (!d || known) continue;
+        uint64_t at = d->at;
+        s->s.s = realloc(s->s.s, (s->s.n + 1) * sizeof(symbol));
+        if (!s->s.s) return stop(w, "no memory");
+        s->s.s[s->s.n++] = (symbol){second, at};
+        qsort(s->s.s, s->s.n, sizeof(symbol), by_name);
     }
     return w->set_count || stop(w, "the kernel's list of names can't be read");
 }
@@ -702,7 +706,7 @@ static int by_place(const void *a, const void *b) {
 }
 
 static bool all_bound(work *w) {
-    char list[1024] = "";
+    char list[1536] = "";
     unsigned n = 0;
     for (size_t i = 0; i < w->fixes; i++) {
         if (!w->f[i].missing || n++ >= NAMES_ONCE) continue;
