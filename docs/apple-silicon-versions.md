@@ -132,7 +132,7 @@ finds which functions their kernel changes touch. **They share no place with us,
 | 11.1, 11.2.3 | the same | on an M5 Max: answer our first command, one processor |
 | 11.3, 11.3.1 | `kernel.release.vmapple`, Apple's first for a VM | 11.3 answers our first command after 0.12 to 0.13 s, 20 of 20 starts; 11.3.1 after 113 to 123 ms, 6 of 6 |
 | 11.4, 11.5.2, 11.6 | `kernel.release.t8020` again: they have the drivers for a VM, but no kernel for one | 11.6 answers our first command on an M5 Max; 11.4 and 11.5.2 laid out on Linux |
-| 11.7.11 | the same; only served as a whole update of 11.5 GB, of which 61 MB hold the kernel and its drivers | its whole recovery system runs on an M5 Max and answers our first command; windows need two files of the full system |
+| 11.7.11 | the same; only served as a whole update of 11.5 GB, of which 61 MB hold the kernel and its drivers | its whole recovery system runs on an M5 Max and answers our first command; Terminal and Disk Utility open, with two files of the full system |
 
 The code is in `arm64-boot-test/old/`, the story in `docs/journey/notes/versions-03-macos-11-on-its-own-kernel.md`. What follows is the study from before the first try, kept as it was, but for one mistake in it: it says that no build of macOS 11 has a kernel for a VM.
 11.3 and 11.3.1 have one, only not in a ready-made kernel file.
