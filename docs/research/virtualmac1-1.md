@@ -92,7 +92,7 @@ Apple publishes source for this environment. Its licence binds everybody who dow
 Read: 36 images for iPhone, iPad, Apple TV and Vision Pro, versions 14 to 27.4 beta: the manifest, the list of files and one kernel each (`phones.py`; the kernels of the older Apple TV can't be searched, and some early betas are gone from Apple's server).
 
 - **No image names a VM.** Neither VirtualMac1,1, VMA1, vmapple, vresearch nor iPhone99,11 stands in a manifest or file name (seen).
-- **No kernel has the VM's drivers.** So neither machine can start a public iOS image (seen).
+- **No kernel has the VM's drivers**, in the 28 that can be searched (seen). So none of the three machines should start a public iOS image as it is (our guess).
 - **iOS itself was made ready for a VM, step by step** (seen, names in the kernel's file, most likely its sandbox rules):
 
 | iOS | New |
