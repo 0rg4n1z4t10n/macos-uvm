@@ -72,7 +72,7 @@ dt_node *old_tree(int cpus) {
     cells(root, 2, 2);
     LIST(root, "compatible", "J273aAP", "ADP3,2", "AppleARM");
     dt_setstr(root, "model", "ADP3,2"), dt_setstr(root, "target-type", "J273a"), dt_setstr(root, "manufacturer", "Apple Inc."), dt_setstr(root, "device_type", "bootrom");
-    dt_setstr(root, "secure-root-prefix", "md"), dt_set32(root, "clock-frequency", 24000000);
+    dt_set32(root, "clock-frequency", 24000000);
     static const char *const strings[] = {"serial-number", "mlb-serial-number", "model-number", "region-info", "regulatory-model-number", "config-number", "platform-name"};
     for (size_t i = 0; i < sizeof strings / sizeof *strings; i++) dt_set(root, strings[i], (const char[32]){0}, 32);
 

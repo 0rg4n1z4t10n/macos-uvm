@@ -2,6 +2,7 @@
 #include <string.h>
 
 enum { COMMON = 1, PHY0, PHY1, FABRIC, FUSES, PORT, GLUE, LANES };
+enum { CLOCKS = 0x28 };
 enum { LINK_START = 0x80, EVENTS = 0x100, LINK_ERRORS = 0x148, LINK_STATE = 0x208, LINK_HISTORY = 0x210, SWITCH = 0x800, STATE = 0x804 };
 enum { COMMAND = 4, KIND = 0xe, BUSES = 0x18, POWER = 0x40, MESSAGES = 0x50, EXPRESS = 0x70, ERRORS = 0x100 };
 
@@ -27,6 +28,7 @@ static uint32_t reg(port *p, uint32_t block, uint32_t at, bool write, uint32_t v
         else *r = v;
         return 0;
     }
+    if (block == COMMON && at == CLOCKS) return ~0u;
     if (block == PORT && at == LINK_STATE) return link_up(p);
     if (block == PORT && at == STATE) return p->regs[PORT][SWITCH / 4] & 1;
     if ((block == PHY0 || block == PHY1 || block == GLUE) && at % 0x4000 == 0) return (*r & ~0xcu) | (*r & 3) << 2;
