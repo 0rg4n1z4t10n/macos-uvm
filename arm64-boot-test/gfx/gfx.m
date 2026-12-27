@@ -44,6 +44,7 @@ static PGDisplayCoord_t hot_spot;
 static dispatch_queue_t frames;
 /* "frames" in UVM_GFX: 0 fetches a picture only when the framework tells of one, 1 looks 60 times a second too, 2 also repeats the interrupts then. */
 static int way = 1;
+static double between = 0.5; /* seconds from one measured picture to the next, "measure" in UVM_GFX */
 static bool waiting;
 static unsigned long told, fetched, refused, ticks;
 static double began;
@@ -55,13 +56,15 @@ static void measure(id<MTLTexture> t) {
     size_t w = t.width, h = t.height, lit = 0;
     uint32_t *p = malloc(w * h * 4);
     [t getBytes:p bytesPerRow:w * 4 fromRegion:MTLRegionMake2D(0, 0, w, h) mipmapLevel:0];
-    for (size_t i = 0; i < w * h; i++) lit += (p[i] & 0xffffff) != 0;
+    size_t box[4] = {w, h, 0, 0};
+    for (size_t i = 0; i < w * h; i++)
+        if (p[i] & 0xffffff) lit++, box[0] = MIN(box[0], i % w), box[1] = MIN(box[1], i / w), box[2] = MAX(box[2], i % w + 1), box[3] = i / w + 1;
     measured++;
     static size_t before = ~0ul;
     static int lines;
-    if (lit != before && lines++ < 25)
-        printf("gfx: picture %lu at %.0f ms, %zu pixels aren't black; told %lu, fetched %lu, refused %lu, presents %lu\n", measured, (CFAbsoluteTimeGetCurrent() - began) * 1000, lit, told,
-               fetched, refused, (unsigned long)display.guestPresentCount);
+    if (lit != before && lines++ < 60)
+        printf("gfx: picture %lu at %.0f ms, %zu pixels aren't black, from %zu %zu to %zu %zu; told %lu, fetched %lu, refused %lu, presents %lu\n", measured,
+               (CFAbsoluteTimeGetCurrent() - began) * 1000, lit, lit ? box[0] : 0, lit ? box[1] : 0, box[2], box[3], told, fetched, refused, (unsigned long)display.guestPresentCount);
     before = lit;
     if (fullest.pixels && lit <= fullest.lit) return free(p);
     free(fullest.pixels);
@@ -121,7 +124,7 @@ static bool fetch(void) {
         if (C.frame) C.frame(to.iosurface);
         static _Atomic(double) next;
         double now = CFAbsoluteTimeGetCurrent();
-        if (C.picture && now > atomic_load(&next)) atomic_store(&next, now + (C.frame ? 0.5 : 0.1)), dispatch_async(frames, ^{ measure(to); });
+        if (C.picture && now > atomic_load(&next)) atomic_store(&next, now + (C.frame ? between : 0.1)), dispatch_async(frames, ^{ measure(to); });
     }];
     [b commit];
     return true;
@@ -240,6 +243,7 @@ static int start_devices(void) {
     for (NSString *one in [@(getenv("UVM_GFX") ?: "") componentsSeparatedByString:@","]) {
         NSArray<NSString *> *part = [one componentsSeparatedByString:@"="];
         if (part.count == 2 && [part[0] isEqual:@"frames"]) way = atoi(part[1].UTF8String), printf("gfx: %s\n", one.UTF8String);
+        else if (part.count == 2 && [part[0] isEqual:@"measure"]) between = part[1].doubleValue;
         else if (part.count == 2) [(id)c setValue:@(part[1].longLongValue) forKey:part[0]], printf("gfx: %s\n", one.UTF8String);
     }
     bool levels = [(id)c respondsToSelector:NSSelectorFromString(@"deviceFeatureLevel")];

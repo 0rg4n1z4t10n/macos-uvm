@@ -29,7 +29,7 @@ typedef struct {
     bool ramdisk_elsewhere;
     const uint32_t *sites; /* offsets of the key calls, when the kernel is put in place by the caller */
     int nsites;
-    uint32_t sleep_at, sleep_ms, root_check_at, halt_at, storage_at[3], variant_at, page_check_at, release_type_at; /* likewise, for the places below; 0 if there is none */
+    uint32_t sleep_at, sleep_ms, root_check_at, halt_at, storage_at[3], variant_at, page_check_at, release_type_at, console_at[2]; /* likewise, for the places below; 0 if there is none */
     int darwin; /* likewise, the kernel's own version */
     const char *root_volume; /* the UUID of the partition to start from; NULL starts the RAM disk */
     bool key_storage; /* the tree promises a storage for the key store */
@@ -61,6 +61,7 @@ typedef struct {
     uint64_t variant_va; /* what launchd has told the kernel about the kind of system, 0 if it wasn't found */
     uint64_t page_check_va; /* the function that compares a page of a signed file with its hash, 0 if it wasn't found */
     uint64_t release_type_va; /* where launchd tells a kernel of macOS 12 to 15 that this is a restore system, 0 if it wasn't found or isn't needed */
+    uint64_t console_va[2]; /* what writes the console's number when a screen is opened and closed, in a kernel of macOS 11; 0 if not found */
     int nssbs;
     uint64_t ssbs_va[MAX_SSBS]; /* where a kernel up to macOS 13.3.1 expects a bit that newer processors don't have */
     uint64_t vram_size; /* the display's memory, which the kernel doesn't manage */
@@ -93,5 +94,7 @@ bool not_recovery(uint8_t *ram, const boot_layout *l);
 int without_ssbs(uint8_t *ram, const boot_layout *l);
 /* Tells the kernel that it's a restore system, as Apple's launchd does later. False if it knows or the place wasn't found. */
 bool is_restore_system(uint8_t *ram, const boot_layout *l);
+/* The kernel no longer switches its console when a screen without a graphics card is opened. False if the places weren't found. */
+bool screen_can_open(uint8_t *ram, const boot_layout *l);
 
 const char *boot_symbol(const boot_layout *l, uint64_t pc);

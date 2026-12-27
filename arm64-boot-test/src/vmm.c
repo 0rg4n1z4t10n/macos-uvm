@@ -12,6 +12,7 @@
 #include <mach/mach_time.h>
 #include <math.h>
 #include <pthread.h>
+#include <sched.h>
 #include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -485,6 +486,8 @@ static void sample(cpu_t *c) {
 static void *cpu_main(void *arg) {
     cpu_t *c = arg;
     hv_vcpu_config_t cfg = hv_vcpu_config_create();
+    /* One after the other: when they were created all at once, an interrupt that processor 0 sent itself was lost in some starts, and macOS 11.3 waits for it for ever. */
+    while (c->id && !atomic_load(&(c - 1)->ready)) sched_yield();
     HV_OK(hv_vcpu_create(&c->vcpu, &c->exit, cfg));
     HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_MPIDR_EL1, 0x80000000ull | (unsigned)c->id));
     /* No Mac with the matrix instructions (SME) ran a macOS before 15. Under emulation 14.6.1 panicked when it was given large ones, so an older kernel gets a processor without. */

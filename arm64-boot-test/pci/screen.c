@@ -1,5 +1,7 @@
 #include "screen.h"
 #include <pthread.h>
+#include <stdarg.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
@@ -16,6 +18,19 @@ static uint8_t *picture;
 static uint64_t picture_size, mapped_at;
 static bool dirty;
 static pthread_mutex_t one = PTHREAD_MUTEX_INITIALIZER;
+
+static int notes; /* so many are left, with UVM_PCI_LOG as in pci.h */
+
+static void note(const char *how, ...) {
+    va_list l;
+    if (notes <= 0) return;
+    notes--;
+    char line[160];
+    va_start(l, how);
+    vsnprintf(line, sizeof line, how, l);
+    va_end(l);
+    fprintf(stderr, "pci: %d: %s\n", SCREEN_SLOT, line);
+}
 
 static uint32_t get32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4); return v; }
 static void put32(uint8_t *p, uint32_t v) { memcpy(p, &v, 4); }
@@ -51,6 +66,7 @@ static void describe(uint8_t d[128], int w, int h, int per_inch) {
 int screen_start(const screen_config *c) {
     if (picture || c->width < 640 || c->height < 480 || c->width > 4095 || c->height > 4095 || c->per_inch < 1) return -1;
     C = *c;
+    notes = getenv("UVM_PCI_LOG") && atoi(getenv("UVM_PCI_LOG")) ? 300 : 0;
     for (picture_size = 16 << 20; picture_size < (uint64_t)c->width * (uint64_t)c->height * 4; picture_size *= 2);
     picture = mmap(NULL, picture_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
     if (picture == MAP_FAILED) return picture = NULL, -1;
@@ -66,6 +82,7 @@ static void config_changed(void) {
     uint64_t at = cfg[4] & 2 ? get32(cfg + 0x10) & ~15u : 0;
     if (at) at += C.bus;
     if (at == mapped_at) return;
+    note("the picture lies at %#llx, the registers at %#x", (unsigned long long)at, get32(cfg + 0x18));
     if (mapped_at) C.map(picture, mapped_at, picture_size, false, false);
     mapped_at = at;
     dirty = true;
@@ -92,6 +109,7 @@ static uint64_t control(uint32_t at, unsigned size, bool write, uint64_t v) {
     uint32_t n = (at - REGISTERS_AT) / 2;
     if (at < REGISTERS_AT || n >= sizeof regs / sizeof *regs || at & 1 || size != 2) return 0;
     if (!write) return n ? regs[n] : SCREEN_KIND;
+    note("register %u is set to %#x", n, (unsigned)v);
     if (n && n != MEMORY) regs[n] = (uint16_t)v;
     if (n == LINE_WIDTH && !v) regs[n] = regs[WIDTH];
     dirty = true;
@@ -115,6 +133,7 @@ bool screen_access(uint64_t pa, unsigned size, bool write, uint64_t *value) {
 bool screen_touched(uint64_t pa) {
     pthread_mutex_lock(&one);
     bool ours = mapped_at && pa - mapped_at < picture_size;
+    if (ours && !dirty) note("the guest draws at %#llx", (unsigned long long)(pa - mapped_at));
     if (ours && !dirty) dirty = true, C.map(picture, mapped_at, picture_size, true, true);
     pthread_mutex_unlock(&one);
     return ours;

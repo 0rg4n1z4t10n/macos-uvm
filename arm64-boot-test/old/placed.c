@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
     uint8_t *ram = mmap(NULL, m.ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
     boot_layout *l = calloc(1, sizeof *l);
     uint64_t readonly[2];
-    old_port = true, old_spare = CHIP_REG(3, 0, 13, 0, 7);
+    old_port = true, old_spare = CHIP_REG(3, 0, 13, 0, 7), old_answer = CHIP_REG(3, 3, 13, 0, 7);
     double before = ms();
     if (old_place(&m, &in, ram, l, readonly)) return printf("error: %s\n", l->error), 1;
     double took = ms() - before;
@@ -38,11 +38,13 @@ int main(int argc, char **argv) {
     int bad = old_place(&m, &again, other, l2, readonly2);
     double t1 = ms();
     printf("placed in %.1f ms, with a prepared kernel in %.1f ms: %s\n", took, t1 - t0, bad ? l2->error : memcmp(ram, other, kernel) || memcmp(ram + end, other + end, top - end) || memcmp(readonly, readonly2, sizeof readonly) || l->entry_pa != l2->entry_pa || l->dt_pa != l2->dt_pa ? "DIFFERENT" : "the same");
+    printf("console's number written at %#llx and %#llx\n", (unsigned long long)l->console_va[0], (unsigned long long)l->console_va[1]);
     dt_node *full = dt_parse(ram + (l->dt_pa - m.ram_base), l->dt_size);
     if (!full) return puts("error: the tree in memory can't be read"), 1;
     dt_dump_shape(dt_path(full, "arm-io/apcie"), 0);
     if (m.cpus > 1) dt_dump_shape(dt_path(full, "arm-io/gpio"), 0), dt_dump_shape(dt_path(full, "cpus"), 0);
-    printf("waits for a clock chip cut: %d, uses of a register moved: %d, places that offer the memory switch: %d\n", old_clock_waits, old_moved_register, old_no_switch);
+    printf("the kernel's own exception vectors are at %#llx of its code\n", (unsigned long long)old_vectors);
+    printf("waits for a clock chip cut: %d, uses of a register moved: %d, the memory switch: answered %d, hidden %d\n", old_clock_waits, old_moved_register, old_switch_answered, old_no_switch);
     /* Every register that the kernel and its drivers name in code, with the number of places. */
     static unsigned uses[0x8000];
     const uint8_t *k = ram + (l->kc_pa - m.ram_base);

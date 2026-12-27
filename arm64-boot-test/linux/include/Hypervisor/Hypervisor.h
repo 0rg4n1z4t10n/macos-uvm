@@ -64,6 +64,7 @@ FRAMEWORK hv_vcpu_config_t hv_vcpu_config_create(void);
 FRAMEWORK hv_return_t hv_vcpu_config_get_feature_reg(hv_vcpu_config_t, hv_feature_reg_t, uint64_t *);
 FRAMEWORK hv_return_t hv_vcpu_create(hv_vcpu_t *, hv_vcpu_exit_t **, hv_vcpu_config_t);
 FRAMEWORK hv_return_t hv_vcpu_destroy(hv_vcpu_t);
+FRAMEWORK hv_return_t hv_vm_destroy(void);
 FRAMEWORK hv_return_t hv_vcpu_run(hv_vcpu_t);
 FRAMEWORK hv_return_t hv_vcpus_exit(hv_vcpu_t *, uint32_t count);
 FRAMEWORK hv_return_t hv_vcpu_get_exec_time(hv_vcpu_t, uint64_t *);

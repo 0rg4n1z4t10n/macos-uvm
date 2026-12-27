@@ -288,7 +288,7 @@ static bool black(CGRect r, bool fresh) {
     bool later;
     IOSurfaceRef shown[2];
     int turn;
-    bool frozen;
+    bool frozen, drawn;
     uint32_t *pane; /* the guest's own picture of the whole window, once it was covered */
     size_t pane_x, pane_y;
     double first, rounded, empty; /* when its first picture came; when its corners were last looked at; since when the guest draws it black */
@@ -460,6 +460,12 @@ static bool black(CGRect r, bool fresh) {
     if (empty && now - empty < BLACK_ITSELF) return [self freeze];
     if (!_pictured) {
         first = now;
+        [_spinner removeFromSuperlayer];
+        _spinner = nil;
+        if (empty) printf("window %d is still black after %.0f s, that's no picture\n", _number, BLACK_ITSELF);
+    }
+    if (!drawn && !empty) {
+        drawn = true;
         note([NSString stringWithFormat:@"window %d has its first picture", _number]);
         printf("a window's first picture came %.1f s after it opened\n", now - _opened);
         if (self.window.level == NSNormalWindowLevel) {
@@ -467,8 +473,6 @@ static bool black(CGRect r, bool fresh) {
             [CATransaction flush];
             dispatch_async(dispatch_get_main_queue(), ^{ said_at(wall_ms(), true, [NSString stringWithFormat:@"window %d has its first real picture on this Mac", number]); });
         }
-        [_spinner removeFromSuperlayer];
-        _spinner = nil;
     }
     if (!_pictured || now - rounded > 1) rounded = now, [self round];
     _pictured = now;

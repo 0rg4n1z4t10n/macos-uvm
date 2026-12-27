@@ -6,12 +6,10 @@
 #include <stdlib.h>
 
 /* What the monitor asks when old_machine is set. */
-/* SCXTNUM_EL1, where the processor has it: a number for software alone, which no part of macOS 11 names. */
-static inline uint32_t spare_register(void) {
-    uint64_t v = 0;
-    hv_vcpu_config_t config = hv_vcpu_config_create();
-    return !getenv("UVM_NO_SPARE") && !hv_vcpu_config_get_feature_reg(config, HV_FEATURE_REG_ID_AA64PFR0_EL1, &v) && (v >> 56 & 15) >= 2 ? CHIP_REG(3, 0, 13, 0, 7) : 0;
-}
+/* Whether REGISTER keeps a number inside a VM, found by trying it with two instructions in a VM of its own. False while another VM runs. */
+bool register_kept(uint32_t which);
+/* What place.c may use on this processor. */
+void old_registers(void);
 
 void old_defaults(machine *m);
 void old_pci(machine *m);

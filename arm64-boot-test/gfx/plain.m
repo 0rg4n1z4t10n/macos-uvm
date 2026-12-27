@@ -13,6 +13,7 @@ static unsigned long made;
 static dispatch_queue_t frames;
 static dispatch_source_t each;
 static struct { uint8_t *pixels; int w, h; size_t lit; } fullest;
+static screen_view last;
 
 static IOSurfaceRef surface(int w, int h) {
     for (int i = 0; i < SURFACES; i++) {
@@ -59,7 +60,8 @@ static void look(void) {
     if (to) to(s);
     static double next;
     double now = CFAbsoluteTimeGetCurrent();
-    if (file && now > next) next = now + 0.5, keep(&v);
+    if (file && now > next) next = now + (to ? 0.5 : 0.05), keep(&v);
+    last = v;
 }
 
 int plain_start(void (*frame)(void *), const char *picture) {
@@ -77,6 +79,7 @@ unsigned long plain_frames(void) { return made; }
 void plain_finish(void) {
     dispatch_sync(frames, ^{
         dispatch_source_cancel(each);
+        if (file && last.pixels) keep(&last);
         size_t w = (size_t)fullest.w, h = (size_t)fullest.h;
         printf("screen: %lu pictures, %zu of %zu pixels aren't black in the fullest\n", made, fullest.lit, w * h);
         if (!file || !fullest.pixels) return;

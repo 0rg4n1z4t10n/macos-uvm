@@ -31,6 +31,7 @@
  * uvm-window --picture FILE      a small JPEG of the screen as the window server sees it, in base64, and facts about the display */
 #import <AppKit/AppKit.h>
 #include <errno.h>
+#include <execinfo.h>
 #include <signal.h>
 #include <spawn.h>
 #include <sys/wait.h>
@@ -42,6 +43,7 @@
 #include "dock.h"
 #include "place.h"
 #include "clip.h"
+#include "mirror.h"
 
 /* The windows that hang on another one, such as a sheet with a question, each with that one's number. Not in the headers. */
 static NSDictionary *parents(NSArray *numbers) {
@@ -851,7 +853,16 @@ static void tell_pointer(void) {
     tell([NSString stringWithFormat:@"pointer %.1f %.1f %.1f %.1f %@\n", size.width, size.height, c.hotSpot.x, c.hotSpot.y, [png base64EncodedStringWithOptions:0]]);
 }
 
+static void where_it_ends(int sig) {
+    void *at[32];
+    signal(sig, SIG_DFL);
+    dprintf(2, "ended by signal %d, from:\n", sig);
+    backtrace_symbols_fd(at, backtrace(at, 32), 2);
+    raise(sig);
+}
+
 int main(int argc, char **argv) {
+    for (const int *s = (const int[]){SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGABRT, 0}; *s; s++) signal(*s, where_it_ends);
     @autoreleasepool {
         /* A child of the agent that ran before launchd can't reach the window server. The host asks again. */
         mach_port_t server;
@@ -895,6 +906,7 @@ int main(int argc, char **argv) {
         for (int i = 0; !listing() && i < 5000; i++) usleep(2000);
         begin();
     }
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{ @autoreleasepool { mirror_begin(); } });
     /* The guest's display would go to sleep after some minutes without input, and with it all windows on the Mac. Not on the main thread, since powerd may be late. */
     dispatch_async(dispatch_get_global_queue(0, 0), ^{
         int (*hold)(CFStringRef, uint32_t, CFStringRef, uint32_t *) = dlsym(dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW), "IOPMAssertionCreateWithName");

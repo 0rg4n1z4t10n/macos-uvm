@@ -336,6 +336,39 @@ static int darwin_of(const uint8_t *k, size_t klen) {
     return (int)(major * 100 + minor);
 }
 
+/* Opening a screen without a graphics card switches the kernel's console over and back, and that number lies in memory which this kernel has made read-only by then, so the kernel stops. Apple's own machines never
+ * get there, since their screens have another driver. This finds the two instructions that write the number. */
+static void find_console_switch(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
+    text_use u;
+    if (!find_use(k, klen, "kPEDisableScreen %d", &u)) return;
+    const uint8_t *code = k + u.fo;
+    uint64_t at = function_at(code, u.p), page[32] = {0}, first = 0, last = 0, off = 32;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4))
+        if (rd32(k + off) == LC_SEGMENT_64 && !strncmp((const char *)k + off + 8, "__DATA_CONST", 16)) first = rd64(k + off + 24), last = first + rd64(k + off + 32);
+    uint64_t found[2] = {0}, word = 0;
+    int n = 0;
+    for (uint64_t p = at + 4; at && p + 4 <= u.fs && p < at + 0x1000 && rd32(code + p) != 0xd503237f; p += 4) {
+        uint32_t w = rd32(code + p), to = w & 31, from = w >> 5 & 31;
+        if ((w & 0x9f000000) == 0x90000000) {
+            page[to] = ((u.va + p) & ~0xfffull) + (uint64_t)((int64_t)((uint64_t)((w >> 5 & 0x7ffff) << 2 | (w >> 29 & 3)) << 43) >> 31);
+        } else if ((w & 0xffc00000) == 0x91000000 && page[from]) {
+            page[to] = page[from] + (w >> 10 & 0xfff);
+        } else if ((w & 0xffc00000) == 0xb9000000 && page[from]) {
+            uint64_t where = page[from] + (w >> 10 & 0xfff) * 4;
+            if (where < first || where >= last) continue;
+            if (n == 2 || (n && where != word)) return;
+            word = where, found[n++] = u.va + p - lo + out->kc_va;
+        }
+    }
+    if (n == 2) out->console_va[0] = found[0], out->console_va[1] = found[1];
+}
+
+bool screen_can_open(uint8_t *ram, const boot_layout *l) {
+    const uint32_t nothing = 0xd503201f;
+    for (int i = 0; i < 2 && l->console_va[1]; i++) memcpy(ram + (l->console_va[i] - l->virt_base), &nothing, 4);
+    return l->console_va[1];
+}
+
 static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) {
     const uint8_t *k = in->kernel.data;
     size_t klen = in->kernel.len;
@@ -400,6 +433,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
         out->variant_va = in->variant_at ? out->kc_va + in->variant_at : 0;
         out->page_check_va = in->page_check_at ? out->kc_va + in->page_check_at : 0;
         out->release_type_va = in->release_type_at ? out->kc_va + in->release_type_at : 0;
+        for (int i = 0; i < 2; i++) out->console_va[i] = in->console_at[i] ? out->kc_va + in->console_at[i] : 0;
         for (int i = 0; i < 3; i++) out->storage_va[i] = in->storage_at[i] ? out->kc_va + in->storage_at[i] : 0;
         return 0;
     }
@@ -408,6 +442,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
     find_root_check(k, klen, lo, out);
     find_halt(k, klen, lo, out);
     find_page_check(k, klen, lo, out);
+    if (out->darwin && out->darwin < 2100) find_console_switch(k, klen, lo, out);
     if (out->darwin && out->darwin < 2500) find_release_type(k, klen, lo, out);
     if (out->darwin && out->darwin < 2300) find_ssbs(k, klen, lo, out);
     const uint8_t *mem = ram + kc_off;

@@ -243,6 +243,22 @@ int main(void) {
     in.sites = &site, in.nsites = 1, in.halt_at = 0x440c, in.sleep_at = 0x4600, in.sleep_ms = 10, in.darwin = 2206, in.release_type_at = 0x12000;
     assert(!boot_place(&m, &in, ram, &l) && l.halt_va == l.kc_va + 0x440c && !l.root_check_va && l.sleep_va == l.kc_va + 0x4600 && l.sleep_ms == 10 && l.nsites == 1 && l.darwin == 2206);
     assert(l.release_type_va == l.kc_va + 0x12000 && is_restore_system(ram, &l));
+    assert(!l.console_va[0] && !screen_can_open(ram, &l));
+    /* macOS 11: a screen's opening and closing write the console's number at +0x9548, next to a word that may be written later too, in another segment. */
+    uint8_t *data = in.kernel.data, *switches = data + 0x4b00;
+    memcpy(data + 0x5301 + 22, "20.4", 4);
+    strcpy((char *)data + 32 + 72 + 8, "__DATA_CONST");
+    strcpy((char *)data + 0x5501, "kPEDisableScreen %d\n");
+    w32(w32(w32(switches, 0xd503237f), 0xb0000000), 0x91140400);
+    w32(w32(switches + 0x20, 0xb0000029), 0xb9054928);
+    w32(w32(switches + 0x40, 0x90000049), 0xb9054928);
+    w32(w32(switches + 0x60, 0xb0000029), 0xb9054933);
+    w32(w32(w32(switches + 0x100, 0xd503237f), 0xb0000029), 0xb9054928);
+    segment(data + 32 + 72, "__DATA_CONST", KBASE + 0x8000, 0x2000, 0x8000, 0x2000);
+    in.sites = NULL;
+    memset(ram, 0, 64 << 20);
+    assert(!boot_place(&m, &in, ram, &l) && l.darwin == 2004 && l.console_va[0] == l.kc_va + 0x4b24 && l.console_va[1] == l.kc_va + 0x4b64);
+    assert(screen_can_open(ram, &l) && r32(ram + (l.console_va[0] - l.virt_base)) == 0xd503201f && r32(ram + (l.console_va[1] - l.virt_base)) == 0xd503201f && r32(ram + (l.console_va[0] - l.virt_base) + 0x20) == 0xb9054928);
     for (size_t n = 0; n < in.devicetree.len; n += 7) dt_free(dt_parse(in.devicetree.data, n));
     boot_layout late = {.virt_base = 0x1000, .storage_va = {0x1400, 0x1440, 0x1100}};
     static uint8_t code[0x1000];

@@ -14,7 +14,7 @@ if [ "$(uname -s)" = Darwin ]; then
 else
   "$here/../linux/parts.sh" "$out" "$(cat guest/*.[ch] guest/Makefile "$here/init-entitlements.plist" "$here/net-entitlements.plist" | sha256sum | cut -c1-16)" uvm-init uvm-net
 fi
-clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-window" "$here/../window/guest.m" -framework AppKit -framework ApplicationServices -lcompression
+clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-window" "$here/../window/guest.m" -framework AppKit -framework ApplicationServices -framework IOSurface -lcompression
 codesign -s - --force --entitlements "$here/window-entitlements.plist" "$out/uvm-window"
 clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-draw" "$here/../window/draw.m" -framework AppKit -framework IOSurface -framework Metal -framework QuartzCore
 codesign -s - --force --entitlements "$here/window-entitlements.plist" "$out/uvm-draw"
