@@ -266,6 +266,7 @@ int start_vm(int argc, char **argv) {
     if (limit > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, limit * (int64_t)NSEC_PER_SEC), dispatch_get_global_queue(0, 0), ^{ vm_stop(VM_FORCED_OFF, "its time is up"); });
     static running r;
     old_machine = old_kernel(in_cache(@"kernel.raw").fileSystemRepresentation);
+    if (old_machine) args = [args stringByAppendingFormat:@" uvm.clock=%lld", (long long)(wall_clock() * 1000)]; /* its kernel reads no clock chip that we have */
     vm_defaults(&r.m, mb, cpus);
     r.m.minimal_tree = true;
     vm_pci(&r.m);
