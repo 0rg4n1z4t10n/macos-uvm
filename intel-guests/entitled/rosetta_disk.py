@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """rosetta_disk.py BUILD: the disk of its own that Rosetta has since macOS 27, by the restore image's manifest: every file on it by name and size, and the texts in it that speak of whole systems."""
-import plistlib, re, struct, sys
-from look import open_disk, volume
+import plistlib, re, struct, sys, tempfile, zlib
+from apfs import Disk, Volume
+from look import volume
 
 e, im, v = volume(sys.argv[1])
 print("##", e["version"], e["build"], flush=True)
@@ -18,15 +19,30 @@ for p in sorted(p for p in paths if p.endswith((".dmg", ".aea"))):
     way, packed, size, at = im.files[im.under + p]
     head = im.part(at, 30)
     at += 30 + sum(struct.unpack_from("<2H", head, 26))
-    print("STORED", way, packed, size, im.part(at, 64).hex(" ", 4), im.part(at + size - 512, 32).hex(" ", 4) if not way else "", flush=True)
-    w = open_disk(im, im.under + p)
+    f = tempfile.TemporaryFile()
+    d = zlib.decompressobj(-15)
+    for o in range(0, packed, 1 << 25):
+        b = im.part(at + o, min(1 << 25, packed - o))
+        f.write(d.decompress(b) if way == 8 else b)
+
+    def part(at, n):
+        f.seek(at)
+        return f.read(n)
+
+    w = Volume(Disk(part, 0, size))
     print("DISK", p, w.name, [n for n, _ in w.vols], flush=True)
-    for f, o, k in w.walk("/"):
+    seen = 0
+    for name, o, k in w.walk("/"):
         n = w.size(o) if k == 8 else 0
-        print("FILE", f, n or k, flush=True)
-        if k == 8 and 4096 < n < 64 << 20 and not re.search(r"dyld_shared_cache|\.map$|\.png$", f):
+        seen += 1
+        if not re.search(r"/(Private)?Frameworks/|/lib/swift|\.lproj/", name):
+            print("FILE", name, n or k, flush=True)
+        if k == 8 and 4096 < n < 64 << 20 and not re.search(r"dyld_shared_cache|\.map$|\.png$|\.car$", name):
             try:
                 t = {m.group().decode() for m in re.finditer(rb"[ -~]{6,200}", w.content(o))}
-                print("  TEXTS", sorted(x for x in t if re.search(r"runtime_system|system_arm|system_x86|/usr/local|EL1|ttbr|hypervisor|cr3|page.?table", x))[:40])
+                t = sorted(x for x in t if re.search(r"runtime_system|system_arm|system_x86|/usr/local/libexec/rosetta|TTBR|ttbr|[Hh]ypervisor|[Pp]age ?table", x))
+                if t:
+                    print("TEXTS", name, t[:30], flush=True)
             except ValueError as x:
-                print("  not read", x)
+                print("not read", name, x)
+    print("looked at", seen, "names")
