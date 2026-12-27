@@ -175,11 +175,18 @@ for p in sys.argv[3:]:
     if p.startswith("?"):
         print("names", p, [l.names[x] for x in starts if re.search(p[1:], l.names[x])][:LIMIT])
         continue
-    if p.startswith("<"):
+    if p.startswith("~"):
+        wanted = {x for x in l.names if re.search(p[1:], l.names[x])}
+        near = lambda to: any(x in wanted for x in (to, to - 16))
+        found = sorted({owner(u) for u, to in uses.items() if near(to) and owner(u)})
+        print("users of", p[1:], len(wanted), [l.names[x] for x in found])
+    elif p.startswith("<"):
         wanted = {x for x in l.names if re.search(p[1:], l.names[x])}
         print("callers of", p[1:], sorted({l.names[owner(base + 4 * i)] for i, w in enumerate(words) if w >> 26 in (0x25, 5) and owner(base + 4 * i) and base + 4 * i + (signed(w & 0x3FFFFFF, 26) << 2) in wanted}))
         continue
-    if p.startswith("@"):
+    if p.startswith("~"):
+        pass
+    elif p.startswith("@"):
         found = [x for x in starts if re.search(p[1:], l.names[x])]
     else:
         hits = {a for a, t in said.items() if re.search(p, t)}
