@@ -488,3 +488,7 @@ None of them goes into a build before it's timed in turns on a real Mac.
 The first VM that kept its writes was asked to stop on the owner's Mac and was still there after 10 s, so it was turned off by force. The kernel's own way to halt first asks every program to end, waits up to 3 s for those that want to be asked and up to 10 s for those that are ended by force, then unmounts each disk. Which of them held it up wasn't seen before the session ended.
 
 With such a disk our first program now does it in another order: it ends all other programs, puts the system disk back to read-only, by force if a file is still open, and halts with `RB_QUICK`, which skips the kernel's rounds. HFS+ marks a volume as properly closed when it goes back to read-only, so the next start needs no check. If the disk doesn't go back, the kernel's own way follows, as before. A VM without kept writes, or one that launchd runs, stops as before.
+
+## macOS 11.3 without volumes in memory (not run yet)
+
+From macOS 12 on `/System/Volumes/Data` and `/Volumes` are volumes in memory (tmpfs). The kernel of 11.3's recovery says "Operation not supported by device" to that. There our first program makes the system disk itself writable, and what the VM writes goes to a file on the Mac that's deleted as soon as it's open (`WRITES=/dev/null`, with a disk made with `ROOM`). Considered and left out: a disk image in the Mac's memory, which needs macOS's own services that early, and an empty second disk, which would be one more disk to find and to mount for the same result.

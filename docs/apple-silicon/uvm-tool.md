@@ -56,6 +56,7 @@ programs again after a base was made; the next `--make-base` would make it anew.
 - The system disk is still mounted read-only at first. `uvm-init writable FOLDER` in the guest makes it writable (5 ms), as on Intel.
 - A base has free space only when it was made with `ROOM`, in MB. That takes no space on the Mac: `base.img` only looks longer. Without it the disk is full from the start.
 - With such a file that isn't empty, the guest gets `uvm.check=1` and has `fsck_hfs` look at the disk first if the last VM was turned off.
+- `WRITES=/dev/null` gives the VM a disk that it can write to, and nothing is kept.
 - Without `WRITES` nothing changes. `ROOT=memory`, and so `UVM_VMM_SECURE=1` by default, is refused together with it.
 - First trial on the owner's M5 Max on 27 December 2026, macOS 12.6.1, 512 MB of room: files of one start were there in the second and, after a hard power-off, in the third; what hadn't been synced was gone. First command after 219 ms with a
   new file, then 106 and 104. Open: one stop with TERM took the full 10 s and ended with 14, cause unknown. Since then the guest closes its disk itself and halts at once ([decisions.md](decisions.md), "A stop that doesn't wait"), not run yet; until it has, treat 14 after TERM as a stop that needs the check at the next start. Whether an app opens more slowly with it hasn't been measured.

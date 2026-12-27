@@ -31,7 +31,8 @@ static int usage(void) {
             "Settings: CPUS (4), MEM (4G), DISKS (PATH[:ro],... with PATH.trust, the programs of that disk that the kernel shall trust), NET=1, BOOT_ARGS (serial=0), MORE_BOOT_ARGS, SERIAL (serial.log),\n"
             "          WINDOWS (the program in the guest that tells about its windows; each one is shown as a window of this Mac),\n"
             "          PICTURE (with WINDOWS: a file for the fullest picture of the guest's screen),\n"
-            "          WRITES (a file, relative to VMDIR, that keeps the guest's changes to IMAGE for its next start; without it IMAGE is read-only. It belongs to one IMAGE, made with ROOM),\n"
+            "          WRITES (a file, relative to VMDIR, that keeps the guest's changes to IMAGE for its next start; without it IMAGE is read-only. It belongs to one IMAGE, made with ROOM.\n"
+            "          /dev/null: the guest can write too, and nothing is kept),\n"
             "          ROOT (disk, or memory to map IMAGE as a RAM disk), EVENTS_FD (one line of JSON when it starts and when it ends)\n"
             "          KEYS (process: each program has its own pointer-authentication keys for return addresses; shared: one set for all),\n"
             "          SECONDS (0: no limit; else the VM is powered off by force after so many), END_WITH_PARENT=1 (powered off by force once the program that started it is gone)\n"
@@ -236,6 +237,8 @@ int start_vm(int argc, char **argv) {
     if (cpus < 1 || cpus > 16 || mb < 1024 || mb > 1 << 20) return fprintf(stderr, "uvm-start: CPUS or MEM is out of range\n"), VM_BAD_ARGUMENTS;
     const char *writes = setting("WRITES", NULL);
     if (writes && memory_root) return fprintf(stderr, "uvm-start: WRITES needs ROOT=disk\n"), VM_BAD_ARGUMENTS;
+    char thrown[PATH_MAX] = "";
+    if (writes && !strcmp(writes, "/dev/null")) snprintf(thrown, sizeof thrown, "%s/writes.thrown-away", dir), unlink(thrown), writes = thrown;
     if (writes ? device_kept_disk(image, writes) : !memory_root && device_disk(image, true)) return fprintf(stderr, "uvm-start: no disk %s\n", image), VM_BAD_ARGUMENTS;
     if (take_disks(setting("DISKS", ""))) return VM_BAD_ARGUMENTS;
     use_folder(@(image).stringByDeletingLastPathComponent);
@@ -267,6 +270,7 @@ int start_vm(int argc, char **argv) {
     if (load(&r.m, args.UTF8String, 1 + arc4random_uniform(15), id, true, mapped, &r.ram, &r.l)) return VM_BAD_ARGUMENTS;
     mark("the kernel and its parts are in the VM's memory");
     vm_create(&r.m, r.ram);
+    if (*thrown) unlink(thrown);
     mark("the VM is made");
     on_signals();
 

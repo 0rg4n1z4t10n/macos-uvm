@@ -1,5 +1,5 @@
---- a/vmm/guest/agent.c	2026-12-27 17:46:34.600925818 +0000
-+++ b/vmm/guest/agent.c	2026-12-27 17:46:34.620678939 +0000
+--- a/vmm/guest/agent.c	2026-12-27 17:50:57.857424790 +0000
++++ b/vmm/guest/agent.c	2026-12-27 17:50:57.863738903 +0000
 @@ -299,6 +299,7 @@
  		return;
  	}
@@ -8,18 +8,19 @@
  	reboot(RB_HALT);
  	agent_log("reboot: %s", strerror(errno));
  #endif
---- a/vmm/guest/init.c	2026-12-27 17:46:34.600870549 +0000
-+++ b/vmm/guest/init.c	2026-12-27 17:46:34.620526761 +0000
-@@ -615,9 +615,39 @@
- 	sigprocmask(SIG_BLOCK, blocked, NULL);
+--- a/vmm/guest/init.c	2026-12-27 17:50:57.857342688 +0000
++++ b/vmm/guest/init.c	2026-12-27 17:50:57.880283016 +0000
+@@ -328,12 +328,35 @@
+ 		say("UVM-PID1 Preboot isn't a volume of its own: %s\n", strerror(errno));
  }
  
-+/* Where the system disk keeps what the VM writes: all others end, the disk goes back to read-only, which leaves it as after a proper stop, and the kernel halts without a second look. Its
-+ * own way waits up to 10 s for every program that doesn't end at once. Comes back if the disk isn't such a one, or can't go back. */
-+void halt_after_writes(void)
++/* "mount -u" for the system disk, as mount_hfs(8) does it, with nothing but the flags changed */
++static bool remount_root(int flags)
 +{
-+#ifdef __APPLE__
-+	enum { AS_IT_IS = -1, AT_ONCE = 0x400 };
++	enum { AS_IT_IS = -1 };
++	char device[64];
++	struct stat st;
++	const char *name = stat("/", &st) ? NULL : devname(st.st_dev, S_IFBLK);
 +	struct {
 +		const char *device;
 +		uid_t uid;
@@ -28,18 +29,45 @@
 +		uint32_t encoding;
 +		struct timezone zone;
 +		int flags, journal_buffer, journal_flags, journal_disable;
-+	} args = {.uid = (uid_t)AS_IT_IS, .gid = (gid_t)AS_IT_IS, .mask = (mode_t)AS_IT_IS, .encoding = (uint32_t)AS_IT_IS, .flags = AS_IT_IS};
++	} args = {.device = device, .uid = (uid_t)AS_IT_IS, .gid = (gid_t)AS_IT_IS, .mask = (mode_t)AS_IT_IS, .encoding = (uint32_t)AS_IT_IS, .flags = AS_IT_IS};
++
++	snprintf(device, sizeof device, "/dev/%s", name ? name : "");
++	return mount("hfs", "/", MNT_UPDATE | MNT_NOATIME | flags, &args) == 0;
++}
++
+ static void mount_data(void)
+ {
+ 	char v[16];
+ 	unsigned long long mb = bootarg("uvm.data", v, sizeof v) ? strtoull(v, NULL, 10) : 0;
+-	mount_tmpfs(DATA, (mb ? mb : 1024) << 20, 1000000);
+-	mount_tmpfs("/Volumes", 32 << 20, 1000);
++	if (mount_tmpfs(DATA, (mb ? mb : 1024) << 20, 1000000))
++		mount_tmpfs("/Volumes", 32 << 20, 1000);
++	else if (remount_root(0)) /* recovery's kernel of macOS 11 has no volumes in memory */
++		say("UVM-PID1 the system disk takes what the VM writes\n");
+ 	mount_preboot();
+ 	mark("mounted");
+ }
+@@ -615,9 +638,29 @@
+ 	sigprocmask(SIG_BLOCK, blocked, NULL);
+ }
+ 
++/* Where the system disk keeps what the VM writes: all others end, the disk goes back to read-only, which leaves it as after a proper stop, and the kernel halts without a second look. Its
++ * own way waits up to 10 s for every program that doesn't end at once. Comes back if the disk isn't such a one, or can't go back. */
++void halt_after_writes(void)
++{
++#ifdef __APPLE__
++	enum { AT_ONCE = 0x400 };
 +	struct statfs root;
 +
 +	if (statfs("/", &root) || root.f_flags & MNT_RDONLY || strcmp(root.f_fstypename, "hfs"))
 +		return;
-+	args.device = root.f_mntfromname;
 +	kill(-1, SIGKILL);
 +	usleep(10000);
-+	if (mount("hfs", "/", MNT_UPDATE | MNT_RDONLY | MNT_NOATIME | MNT_FORCE, &args))
-+		say("UVM-PID1 the system disk doesn't go back to read-only: %s\n", strerror(errno));
-+	else
++	if (remount_root(MNT_RDONLY | MNT_FORCE))
 +		reboot(RB_HALT | AT_ONCE);
++	else
++		say("UVM-PID1 the system disk doesn't go back to read-only: %s\n", strerror(errno));
 +#endif
 +}
 +
@@ -50,8 +78,8 @@
  	if (reboot(RB_HALT) == 0 || errno == EBUSY)
  		while (1)
  			pause();
---- a/vmm/guest/uvm.h	2026-12-27 17:46:34.601372143 +0000
-+++ b/vmm/guest/uvm.h	2026-12-27 17:46:34.620719719 +0000
+--- a/vmm/guest/uvm.h	2026-12-27 17:50:57.857844703 +0000
++++ b/vmm/guest/uvm.h	2026-12-27 17:50:57.863519941 +0000
 @@ -12,6 +12,7 @@
  int writable_main(int argc, char **argv);
  /* Repairs the system disk, still read-only, if the last VM that wrote to it was turned off. False if that failed. */
