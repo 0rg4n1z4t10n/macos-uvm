@@ -1,1 +1,1 @@
-{"command": "compat/arm64/build-check.sh out", "for": "macOS 12 to 15 with the base in memory: the boot test with the fix builds and passes its tests"}
+{"command": "compat/arm64/build-check.sh out", "for": "macOS 12 to 15 with the base in memory: the boot test with the fix builds and passes its tests, second try"}

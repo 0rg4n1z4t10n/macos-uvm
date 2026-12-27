@@ -1,0 +1,73 @@
+From fbf5c876de97be084080292d30cf885c7b9ddcca Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 14:33:07 +0000
+Subject: [PATCH 2/2] Tests of the PCI devices read the interrupt lines as they
+ read the counters
+
+The test looked at a line without the lock that its writer holds, which the thread check now and then calls a race.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ arm64-boot-test/pci/test/test_pci.c | 20 ++++++++++----------
+ arm64-boot-test/pci/test/testvm.c   |  2 +-
+ 2 files changed, 11 insertions(+), 11 deletions(-)
+
+diff --git a/arm64-boot-test/pci/test/test_pci.c b/arm64-boot-test/pci/test/test_pci.c
+index cf69609a..c04f5877 100644
+--- a/arm64-boot-test/pci/test/test_pci.c
++++ b/arm64-boot-test/pci/test/test_pci.c
+@@ -446,28 +446,28 @@ test_line(void)
+ 	driver_up();
+ 	mmio_read(vm.isr, 1);
+ 	before = STAT(vm.by_intid[own]);
+-	CHECK(!vm.lines[vm_slot - 1] && !(cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT));
++	CHECK(!STAT(vm.lines[vm_slot - 1]) && !(cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT));
+ 	provoke();
+-	CHECK(vm.lines[vm_slot - 1] && STAT(vm.by_intid[own]) == before + 1 && cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT);
++	CHECK(STAT(vm.lines[vm_slot - 1]) && STAT(vm.by_intid[own]) == before + 1 && cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT);
+ 	/* The driver may hold the line down. */
+ 	cfg_write(PCI_COMMAND, 2, PCI_COMMAND_MEMORY | PCI_COMMAND_MASTER | PCI_COMMAND_INTX_DISABLE);
+-	CHECK(!vm.lines[vm_slot - 1] && cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT);
++	CHECK(!STAT(vm.lines[vm_slot - 1]) && cfg_read(PCI_STATUS, 2) & PCI_STATUS_INTERRUPT);
+ 	cfg_write(PCI_COMMAND, 2, PCI_COMMAND_MEMORY | PCI_COMMAND_MASTER);
+-	CHECK(vm.lines[vm_slot - 1]);
+-	CHECK(mmio_read(vm.isr, 1) == 1 && !vm.lines[vm_slot - 1] && mmio_read(vm.isr, 1) == 0);
++	CHECK(STAT(vm.lines[vm_slot - 1]));
++	CHECK(mmio_read(vm.isr, 1) == 1 && !STAT(vm.lines[vm_slot - 1]) && mmio_read(vm.isr, 1) == 0);
+ 	/* Messages take the line's place. */
+ 	if (vm.cap_msix) {
+ 		provoke();
+-		CHECK(vm.lines[vm_slot - 1]);
++		CHECK(STAT(vm.lines[vm_slot - 1]));
+ 		cfg_write(flags, 2, PCI_MSIX_FLAGS_ENABLE);
+-		CHECK(!vm.lines[vm_slot - 1]);
++		CHECK(!STAT(vm.lines[vm_slot - 1]));
+ 		provoke();
+-		CHECK(!vm.lines[vm_slot - 1]);
++		CHECK(!STAT(vm.lines[vm_slot - 1]));
+ 		cfg_write(flags, 2, 0);
+-		CHECK(vm.lines[vm_slot - 1]);
++		CHECK(STAT(vm.lines[vm_slot - 1]));
+ 	}
+ 	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 0);
+-	CHECK(!vm.lines[vm_slot - 1]);
++	CHECK(!STAT(vm.lines[vm_slot - 1]));
+ }
+ 
+ static void
+diff --git a/arm64-boot-test/pci/test/testvm.c b/arm64-boot-test/pci/test/testvm.c
+index 80958268..e3467a0a 100644
+--- a/arm64-boot-test/pci/test/testvm.c
++++ b/arm64-boot-test/pci/test/testvm.c
+@@ -103,7 +103,7 @@ line(void *ctx, uint32_t intid, bool up)
+ 	CHECK(ctx == &vm && intid > LINE_BASE && intid <= LINE_BASE + 16);
+ 	pthread_mutex_lock(&vm.irq_mtx);
+ 	CHECK(vm.lines[intid - 1 - LINE_BASE] != up);
+-	vm.lines[intid - 1 - LINE_BASE] = up;
++	__atomic_store_n(&vm.lines[intid - 1 - LINE_BASE], up, __ATOMIC_RELAXED);
+ 	if (up)
+ 		STAT_ADD(vm.by_intid[intid], 1);
+ 	if (up && intid == LINE_BASE + vm_slot)
+-- 
+2.43.0
+
