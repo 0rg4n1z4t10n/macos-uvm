@@ -29,7 +29,8 @@ def unpacker():
 
 def lzvn(b, size):
     out = ctypes.create_string_buffer(size)
-    return out.raw[:unpacker()(out, ctypes.c_size_t(size), b, ctypes.c_size_t(len(b)))]
+    n = unpacker()(out, ctypes.c_size_t(size), b, ctypes.c_size_t(len(b)))
+    return out.raw[:n]
 
 
 class Disk:
