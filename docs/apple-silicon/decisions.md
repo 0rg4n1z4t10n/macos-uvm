@@ -420,7 +420,7 @@ the program. That was the crash of the first service with our rules library, and
 mark from 12 to 27 (tried on 26.6.2 and 12.6.1), so `uvm-task-plain` is gone and one program serves all versions.
 
 **Every check on (`UVM_VMM_SECURE=1`) starts macOS 15 too.** With the base disk in memory (`ROOT=memory`) 12 to 15 hung, because Sandbox there wants a protected start disk before it allows anything else, unless the kernel says that it's a restore system. Our loader already said so for a disk that isn't in memory's place, and now it
-does for this one too. Terminal opens with all checks on 15.6.1 in 2.2 to 2.3 s and Safari in 2.8 s (one or two starts each, the owner's M5 Max). 14.6.1 and 12.6.1 still stop with `SIP=on`: launchd takes macOS's own services for foreign ones. 13.6 wasn't really tried.
+does for this one too. Terminal opens with all checks on 15.6.1 in 2.2 to 2.3 s and Safari in 2.8 s (one or two starts each, the owner's M5 Max). 12.6.1 still stops with `SIP=on`: launchd takes macOS's own services for foreign ones. 13.6 and 14.6.1 weren't really tried: both test disks held 27.3.1's list of trusted programs.
 
 - **What it costs:** in this mode Sandbox of 12 to 15 takes the VM for a restore system and doesn't look for protected disks. So there it's not quite every check. `+launchd-tells` leaves the word out, and then these versions don't start this way.
 
