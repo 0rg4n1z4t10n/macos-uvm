@@ -7,7 +7,7 @@ from image import Image
 import plistlib
 
 REPOS = ["https://github.com/nick-botticelli/vma2pwn", "https://github.com/NyanSatan/Virtual-iBoot-Fun"]
-OURS = json.loads(sys.argv[4]) if len(sys.argv) > 4 else {}
+OURS = json.loads(sys.argv[4]) if __name__ == "__main__" and len(sys.argv) > 4 else {}
 
 
 def number(b, p):
