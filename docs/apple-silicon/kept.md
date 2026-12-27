@@ -1,6 +1,6 @@
 # What a start leaves for the next one
 
-The first start of an app in the VM leaves two files on the Mac, and the Mac's own Metal leaves a third. Terminal leaves two more, its settings, after its first and its second start. All later VMs use them. On the owner's M5 Max they bring Terminal's first picture from 4.2 s to 2.25 s
+The first start of an app in the VM leaves two files on the Mac, and the Mac's own Metal leaves a third. With `UVM_KEEP_SETTINGS=1` Terminal leaves two more, its settings, after its first and its second start. All later VMs use them. On the owner's M5 Max they bring Terminal's first picture from 4.2 s to 2.25 s
 after the click ([measured.md](measured.md)). Boot test 0.0.33 keeps macOS's list of installed apps too, another 0.11 s.
 
 | In `kept/` | What it is | Made by | Used |
@@ -15,7 +15,8 @@ after the click ([measured.md](measured.md)). Boot test 0.0.33 keeps macOS's lis
 - **The same graphics programs were compiled twice at every start.** The guest's `/private/var` is empty each time, so its window server, its icon service and the app each start Apple's compiler. Then the Mac
   compiles what comes out for the real card. The guest's window server waits for that (`kern_SwapWait`), 0.35 s once before its first picture and once more for the first window, and every program that asks it something waits too.
 - **The first look at each page waits for the disk,** about 5000 times in a start of Terminal. Meanwhile launchd runs small programs one after the other, and three of four processors have nothing to do.
-- **An app's first start does more than all later ones.** Terminal imports its profiles and builds its Settings window unseen, 0.4 s, at its first and second start only. Each VM's start was the first ([decisions.md](decisions.md), 0.0.37).
+- **An app's first start does more than all later ones.** Terminal imports its profiles and builds its Settings window unseen, 0.4 s, at its first and second start only. Each VM's start is the first ([decisions.md](decisions.md), 0.0.37). Keeping the
+  settings is for one app by name, so it's off since 0.0.39.
 
 ## What it isn't
 
@@ -32,7 +33,7 @@ The names hold a checksum of the Mac's macOS build, the recipe of the VM's syste
 
 ## Off
 
-`UVM_KEEP=0` makes and uses none of them, and `UVM_VMM_SECURE=1` includes that. The compatible start will do without.
+`UVM_KEEP=0` makes and uses none of them, and `UVM_VMM_SECURE=1` includes that. An app's settings are only kept with `UVM_KEEP_SETTINGS=1`. The compatible start will do without.
 
 ## What shows with the card in our own process
 

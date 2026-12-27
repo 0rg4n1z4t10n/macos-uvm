@@ -354,3 +354,14 @@ empty each time.
 
 **Experiments on this Mac may use 128 GB instead of 40, and leave at least 16 GB free instead of 20.** The owner's own choice, after a session had ended by itself at the old limit. Copies of system disks share their blocks and take almost no
 room, but the app counts each in full.
+
+## 0.0.39
+
+**No cuts for single apps.** The owner's rule of 27 December 2026: what is made for one app doesn't last once a full macOS starts, or an app that nobody has seen before. So a cut counts only if it needs no app's name and holds for at least two other
+apps, measured.
+
+- **Terminal's kept settings (0.0.37) are off** unless `UVM_KEEP_SETTINGS=1`. The figure to quote for Terminal is the one without them, about 1.15 s from the click to the picture and not 0.8. They go away unless a form turns up that works for any app.
+- **Still to be looked through:** the read-ahead lists and the graphics files are made without knowing an app's name, but one set for each app, by its first start. What an app gets that was never started before hasn't been measured.
+
+**One more of Apple's servers for experiments:** `fcs-keys-pub-prod.cdn-apple.com`, by its exact name and for https only. Apple's recovery images are encrypted from macOS 15 on. Apple gives the key out publicly, but its key server
+`wkms-public.apple.com` now only answers with the address of this second one. The sandbox refused it, so 15.0 to 27.0 couldn't be tried in a session.

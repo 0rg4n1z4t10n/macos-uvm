@@ -75,7 +75,7 @@ static const char for_windows[] =
     " (global-name \"com.apple.distributed_notifications@Uv3\") (global-name \"com.apple.tsm.uiserver\") (global-name \"com.apple.window_proxies\") (global-name \"com.apple.iconservices\")"
     " (global-name \"com.apple.CARenderServer\") (xpc-service-name \"com.apple.hiservices-xpcservice\"))";
 
-static const char *const hosts[] = {"updates.cdn-apple.com", "swcdn.apple.com", "swscan.apple.com", "gdmf.apple.com", "wkms-public.apple.com"};
+static const char *const hosts[] = {"updates.cdn-apple.com", "swcdn.apple.com", "swscan.apple.com", "gdmf.apple.com", "wkms-public.apple.com", "fcs-keys-pub-prod.cdn-apple.com"};
 #define COUNT(a) ((int)(sizeof(a) / sizeof *(a)))
 
 static lab now;

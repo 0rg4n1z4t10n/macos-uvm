@@ -735,10 +735,13 @@ static NSString *shell_line(const char *line) {
  * "graphics": Metal's own files with compiled graphics programs (com.apple.metal). macOS in the VM would compile them at each start, and apps wait for that.
  * "ahead": which parts of macOS's files such a start had read. uvm-ahead asks for them early, beside launchd, which else waits for the disk page by page. */
 /* "settings-1" and "settings-2": the app's own settings as its first and its second start leave them. Without them each start in a VM is the app's very first. Terminal then imports its profiles and
- * builds its whole Settings window for that, 0.4 s, which it does on its first two starts only. */
+ * builds its whole Settings window for that, 0.4 s, which it does on its first two starts only.
+ * It is for one app by name, so it is off unless UVM_KEEP_SETTINGS=1. */
 #define SETTINGS_FOLDER "/private/var/root/Library/Preferences"
 #define GRAPHICS_FILES "cd /; { find private/var/folders -type d; find private/var/folders -type f \\( -path '*/com.apple.metal/*' -o -path '*/com.apple.LaunchServices.dv/*' \\); } 2> /dev/null > /private/tmp/graphics-list; tar -n -cf - -T /private/tmp/graphics-list; rm /private/tmp/graphics-list"
 static bool keeps(void) { return strcmp(getenv("UVM_KEEP") ?: "1", "0") && strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1"); }
+
+static bool old_waits(void) { return getenv("UVM_ONE_BY_ONE") != NULL; }
 
 static NSString *kept(const char *what, const char *app, const char *how) {
     NSString *made_for = [NSString stringWithFormat:@"3 %s %@ %@", how, sysctl_text("kern.osversion"), [NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil]];
@@ -748,7 +751,8 @@ static NSString *kept(const char *what, const char *app, const char *how) {
 }
 
 static NSString *settings_of(const char *app, int start) { return kept(start == 1 ? "settings-1" : "settings-2", app, ""); }
-static bool settled(const char *app, const char *settings) { return !settings || !access(settings_of(app, 2).fileSystemRepresentation, F_OK); }
+static bool keeps_settings(void) { return keeps() && !old_waits() && !strcmp(getenv("UVM_KEEP_SETTINGS") ?: "0", "1"); }
+static bool settled(const char *app, const char *settings) { return !settings || !keeps_settings() || !access(settings_of(app, 2).fileSystemRepresentation, F_OK); }
 
 /* COMMAND has a %lu for the file's size. */
 static void give_kept(NSString *file, const char *command) {
@@ -816,7 +820,6 @@ static const struct { const char *name, *title, *json, *settings; } apps[] = {
 };
 
 /* For the comparison: a start with the waits that boot test 0.0.32 still had. */
-static bool old_waits(void) { return getenv("UVM_ONE_BY_ONE") != NULL; }
 
 /* The program that will show the app starts first, so that the Dock has it, bouncing, while the VM gets ready. macOS takes 65 ms to start it, which nothing here waits for. */
 static NSString *first_app(NSString *title) {
@@ -934,7 +937,7 @@ static int open_app(const char *name) {
         kill(child, SIGQUIT);
     } else {
         done_with("the VM's start up to our agent's first answer");
-        if (!keeps() || old_waits()) settings = NULL;
+        if (!keeps_settings()) settings = NULL;
         int starts_before = !settings ? 0 : settled(name, settings) ? 2 : !access(settings_of(name, 1).fileSystemRepresentation, F_OK);
         if (starts_before) {
             NSString *put = [NSString stringWithFormat:@"umask 077; mkdir -p " SETTINGS_FOLDER "; cd " SETTINGS_FOLDER " && head -c %%lu > .%1$s && mv .%1$s %1$s.plist", settings];

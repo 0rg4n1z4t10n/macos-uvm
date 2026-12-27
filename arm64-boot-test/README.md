@@ -37,7 +37,7 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 - **Open in the VM** opens one app. The VM's graphics card runs in our own process, where this Mac's compiled graphics programs can be kept for the next start.
   While the app is in front, its menus are in the Mac's menu bar, and its Dock icon lists its windows. In the whole screen the VM has a menu bar of its own.
 - **Open in the VM > Compare Ways to Start Terminal** starts Terminal 24 times in four ways, in turns, and says how long each took from the click to the picture: as boot test 0.0.30 did it, as it is now, now with the graphics card in
-  Apple's own process, as boot test 0.0.32 did it. All use the base disk of this version. The first round isn't counted. If Terminal has never been opened in the VM, two starts come before that, for its settings. One more start, as it is now, is watched closely at the end.
+  Apple's own process, as boot test 0.0.32 did it. All use the base disk of this version. The first round isn't counted. One more start, as it is now, is watched closely at the end.
 - **Remote > Session in the VM…** lets one SSH key into the test VM from outside. **Session in the VM for the Night…** does the same for twelve hours. See below.
 - **Time Starts** is the long report with the times of many starts.
 
@@ -48,7 +48,8 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 - **It starts only by hand**, for 1, 3, 6 or 12 hours, and never by itself or after a restart. While it is on, the window says so in red. **Stop**, quitting the app and the end of the time end it with all that it started, also what hides or
   what belongs to a crashed session.
 - **What runs there** is an ordinary program of your user in macOS's sandbox (`src/lab.c` has the rules). It can write to one folder only, `~/Library/Caches/macos-uvm-boot-test/lab`, and read macOS's own files and this app's. It can't read your
-  files, keychain, clipboard, camera, microphone, screen or the system's log, open apps, change settings, become administrator, or see this Mac's serial number, addresses or name. Its only network is Apple's download servers.
+  files, keychain, clipboard, camera, microphone, screen or the system's log, open apps, change settings, become administrator, or see this Mac's serial number, addresses or name. Its only network is six of Apple's download servers, each by its exact name and for https only (`hosts` in `src/lab.c`). The sixth, `fcs-keys-pub-prod.cdn-apple.com`,
+  came with 0.0.39: Apple's recovery images are encrypted from macOS 15 on, and its key server now sends whoever asks for the public key there.
 - **It may use** the hypervisor, the graphics card, 128 GB of disk (copies that share their blocks count in full) while 16 GB stay free, and half of the memory. Whoever passes a limit is ended with all the rest.
 - **Windows only if you tick the box.** The dialog shows the box and the time as you chose them last. Without windows, a program that would open one ends with a line instead. Then it also sees the names of the apps that run, and which windows are open and where, not what is in them.
 - **While the Mac has power**, a session keeps it awake, and with windows its display too. That ends with the session.
