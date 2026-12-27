@@ -32,6 +32,8 @@ static void lock(dt_node *root) {
     }
 }
 
+int old_clocks = 1;
+
 dt_node *old_tree(void) {
     static const uint8_t empty[8 + 36 + 12] = {1, [8] = 'n', 'a', 'm', 'e', [40] = 12, [44] = 'd', 'e', 'v', 'i', 'c', 'e', '-', 't', 'r', 'e', 'e'};
     dt_node *root = dt_parse(empty, sizeof empty);
@@ -71,11 +73,19 @@ dt_node *old_tree(void) {
     cells(io, 2, 2);
     LIST(io, "compatible", "arm-io,t8027"), dt_setstr(io, "device_type", "t8027-io"), dt_setstr(io, "soc-generation", "H11"), dt_set32(io, "chip-revision", 0x11);
     SET(io, "ranges", uint64_t, 0, CHIP_BASE, CHIP_SIZE);
+    SET(io, "reg", uint64_t, CHIP_BASE + 0x10e00000, 0x40000, CHIP_BASE + 0x11e00000, 0x40000, CHIP_BASE + 0x10e40000, 0x40000, CHIP_BASE + 0x11e40000, 0x40000);
+    uint32_t rates[128];
+    for (int i = 0; i < 128; i++) rates[i] = 24000000;
+    static const uint32_t none[128];
+    if (old_clocks) dt_set(io, "clock-frequencies", rates, sizeof rates);
+    if (old_clocks == 2) dt_set(io, "clock-frequencies-nclk", none, sizeof none);
+    dt_set32(io, "usbphy-frequency", 24000000);
+    dt_set32(io, "no-clock-gate", 1), dt_set32(io, "no-power-gate", 1);
 
     dt_node *aic = dt_ensure(root, "arm-io/aic");
     LIST(aic, "compatible", "aic,1"), dt_setstr(aic, "device_type", "interrupt-controller"), dt_setstr(aic, "interrupt-controller", "master");
     dt_set32(aic, "#interrupt-cells", 1), dt_set32(aic, "#address-cells", 0), dt_set32(aic, "AAPL,phandle", AIC), dt_set32(aic, "#main-cpus", 1), dt_set32(aic, "aic-version", 2);
-    dt_set32(aic, "ipid-mask", 0), dt_set32(aic, "target-destinations", 1);
+    dt_set(aic, "ipid-mask", (const uint8_t[72]){0}, 72), dt_set32(aic, "target-destinations", 1), dt_set32(aic, "#shared-timestamps", 1);
     SET(aic, "reg", uint64_t, CHIP_AIC, CHIP_AIC_SIZE, CHIP_CLOCK, 0x1000);
     dt_node *clock = dt_ensure(root, "arm-io/aic-timebase");
     LIST(clock, "compatible", "aic-timebase"), dt_setstr(clock, "device_type", "timer"), dt_setrange(clock, "reg", CHIP_CLOCK, 0x1000);

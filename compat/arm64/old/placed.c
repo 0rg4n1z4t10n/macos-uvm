@@ -23,5 +23,6 @@ int main(int argc, char **argv) {
     dt_node *full = dt_parse(ram + (l->dt_pa - m.ram_base), l->dt_size);
     if (!full) return puts("error: the tree in memory can't be read"), 1;
     dt_dump_shape(dt_path(full, "chosen/lock-regs"), 0);
+    printf("waits for a clock chip cut: %d\n", old_clock_waits);
     return 0;
 }

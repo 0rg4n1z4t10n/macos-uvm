@@ -116,7 +116,12 @@ static uint32_t lock(chip *c, uint32_t at, bool write, uint32_t v) {
 static uint32_t word(chip *c, int cpu, uint64_t pc, uint32_t at, bool write, uint32_t v) {
     if (at < CHIP_LOCK + 0x4000) return lock(c, at - CHIP_LOCK, write, v);
     if (at - CHIP_UART < 0x4000) return uart(c, at - CHIP_UART, write, v);
-    if (at - CHIP_AIC < CHIP_AIC_SIZE) return aic(c, cpu, at - CHIP_AIC, write, v);
+    if (at - CHIP_AIC < CHIP_AIC_SIZE) {
+        uint32_t got = aic(c, cpu, at - CHIP_AIC, write, v);
+        chip_kept *k = keep(c->unknown, at, pc);
+        if (k) write ? k->writes++ : k->reads++, k->value = write ? v : got;
+        return got;
+    }
     if ((at & ~8u) == CHIP_CLOCK + 0x20) return (uint32_t)(c->now(c->with) >> (at & 8 ? 32 : 0));
     return (uint32_t)kept(keep(c->unknown, at, pc), write, v);
 }

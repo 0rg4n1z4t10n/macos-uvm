@@ -18,6 +18,36 @@ static void set_settings(dt_node *chosen) {
     free(b);
 }
 
+int old_clock_waits;
+
+/* The kernel gives a clock chip 30 s to show up before it goes on without one, and this machine has none. This finds the 30 beside the chip's name, "IORTC", and makes it 0. The time is then 1970, until
+ * our agent sets it. */
+static int no_clock_chip(uint8_t *k, size_t klen) {
+    int found = 0;
+    for (uint8_t *name = k; (name = memmem(name, klen - (size_t)(name - k), "\0IORTC", 7)); name++) {
+        uint64_t at = (uint64_t)(name + 1 - k), name_va = 0, off = 32;
+        for (int round = 0; round < 2; round++, off = 32)
+            for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+                uint64_t va = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+                if (rd32(k + off) != LC_SEGMENT_64 || fo > klen || fs > klen - fo) continue;
+                if (!round && at - fo < fs) name_va = va + at - fo;
+                if (!round || !(rd32(k + off + 60) & 4)) continue;
+                for (uint64_t p = 64; p + 72 <= fs; p += 4) {
+                    uint32_t a = rd32(k + fo + p), b = rd32(k + fo + p + 4);
+                    if ((a & 0x9f000000) != 0x90000000 || (b & 0xffc00000) != 0x91000000 || (b >> 5 & 31) != (a & 31)) continue;
+                    int64_t page = (int64_t)((uint64_t)((a >> 5 & 0x7ffff) << 2 | (a >> 29 & 3)) << 43) >> 31;
+                    if (((va + p) & ~0xfffull) + (uint64_t)page + (b >> 10 & 0xfff) != name_va) continue;
+                    for (uint64_t q = p - 64; q < p + 64; q += 4) {
+                        uint32_t w = rd32(k + fo + q);
+                        if ((w & 0x7fffffe0) != (0x52800000 | 30 << 5)) continue;
+                        w &= ~(0xffffu << 5), memcpy(k + fo + q, &w, 4), found++;
+                    }
+                }
+            }
+    }
+    return found;
+}
+
 int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out, uint64_t readonly[2]) {
     memset(out, 0, sizeof *out);
     if (place_kernel(m, in, ram, out)) return -1;
@@ -28,6 +58,19 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     memcpy(AT(out->tc_pa), head, 8);
     if (in->trustcache.len) memcpy(AT(out->tc_pa) + 8, in->trustcache.data, in->trustcache.len);
     readonly[0] = out->tc_pa, readonly[1] = out->kc_pa + out->kc_size;
+    old_clock_waits = no_clock_chip(AT(out->kc_pa), out->kc_size);
+    const uint8_t *k = AT(out->kc_pa), *c = k + 32;
+    uint64_t base = 0;
+    uint32_t commands, size;
+    memcpy(&commands, k + 16, 4);
+    for (uint32_t i = 0; i < commands; i++, c += size) {
+        uint32_t kind;
+        uint64_t va;
+        memcpy(&kind, c, 4), memcpy(&size, c + 4, 4), memcpy(&va, c + 24, 8);
+        if (kind != 0x19) continue;
+        if (!strncmp((const char *)c + 8, "__TEXT", 16)) base = va;
+        if (base && !strncmp((const char *)c + 8, "__PRELINK_INFO", 16)) readonly[1] = out->kc_pa + (va - base);
+    }
 
     const uint64_t panic_pa = m->ram_base + m->ram_size - 0x1000000, usable = panic_pa - m->ram_base;
     out->dt_pa = out->kc_pa + out->kc_size;
