@@ -1,1 +1,1 @@
-{"commands": ["python3 vzcode.py 24G90 helper arm64 0x100179ad8 calls:0x100179ad8", "python3 vzcode.py 26C91 helper arm64 sio_descrambler_enabled fairplay_enabled power_button_pin_index avp.configuration-registers"], "for": "the table of platform versions"}
+{"commands": ["python3 vzcode.py 21A5268h helper arm64 table", "python3 vzcode.py 21G217 helper arm64 table", "python3 vzcode.py 24G90 helper arm64 table", "python3 vzcode.py 25G83 helper arm64 table", "python3 vzcode.py 26C91 helper arm64 table"], "for": "the table of platform versions"}
