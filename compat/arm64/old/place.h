@@ -6,7 +6,7 @@
 dt_node *old_tree(int cpus);
 /* Whether the tree has the PCI host of port.h. */
 extern bool old_port, old_card;
-extern int old_clocks, old_clock_waits, old_moved_register, old_no_switch; /* the last is 1 when the change was made */
+extern int old_clocks, old_clock_waits, old_moved_register, old_no_switch, old_switch_answered; /* the last two are 1 when the change was made */
 /* A register, as CHIP_REG names it, that keeps 64 bits inside the VM on this Mac, or 0. */
 extern uint32_t old_spare;
 /* As boot_place, for a kernel for the A12Z joined with its drivers. READONLY gets the memory that the kernel locks. */

@@ -42,7 +42,7 @@ int main(int argc, char **argv) {
     if (!full) return puts("error: the tree in memory can't be read"), 1;
     dt_dump_shape(dt_path(full, "arm-io/apcie"), 0);
     if (m.cpus > 1) dt_dump_shape(dt_path(full, "arm-io/gpio"), 0), dt_dump_shape(dt_path(full, "cpus"), 0);
-    printf("waits for a clock chip cut: %d, uses of a register moved: %d, places that offer the memory switch: %d\n", old_clock_waits, old_moved_register, old_no_switch);
+    printf("waits for a clock chip cut: %d, uses of a register moved: %d, the memory switch: answered %d, hidden %d\n", old_clock_waits, old_moved_register, old_switch_answered, old_no_switch);
     /* Every register that the kernel and its drivers name in code, with the number of places. */
     static unsigned uses[0x8000];
     const uint8_t *k = ram + (l->kc_pa - m.ram_base);
