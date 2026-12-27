@@ -40,7 +40,7 @@ static int usage(void) {
             "          DRIVER_LIST=apple (short: the kernel reads a list of drivers without USB, Bluetooth and built-in keyboards),\n"
             "          PAGE_CHECKS=on (off: the kernel doesn't compare each page of a signed file with its checksum when the page is first read; the signature itself is checked as before),\n"
             "          MEMORY_AHEAD=0 (2048 with windows: so many MB are taken over from the Mac beside the start, by a processor that the guest doesn't know of),\n"
-            "          STORAGE_WAIT=on (off: the key store opens after 2.5 s without a storage that this machine doesn't have. Apps in a sandbox and macOS's list of apps wait for it)\n"
+            "          STORAGE_WAIT=on (off: the key store opens after 50 ms without a storage that this machine doesn't have. Apps in a sandbox and macOS's list of apps wait for it)\n"
             "Signals: TERM asks the guest to shut down, QUIT powers it off. Status: 0 powered off, 2 bad settings, 10 restarted, 11 the kernel\n"
             "panicked, 12 the VMM failed, 13 it couldn't start, 14 powered off by force\n");
     return VM_BAD_ARGUMENTS;

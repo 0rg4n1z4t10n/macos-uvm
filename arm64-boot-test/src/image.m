@@ -138,7 +138,7 @@ static NSString *take_words(NSString *args, NSMutableString *tree, words_given *
         else if ([w isEqual:@"+base-disk"]) g->base_disk = true;
         else if ([w isEqual:@"+gfx"]) g->graphics = true;
         else if ([w isEqual:@"+key-storage"]) g->key_storage = true;
-        else if ([w isEqual:@"+no-storage"]) g->storage_ms = 2500;
+        else if ([w isEqual:@"+no-storage"]) g->storage_ms = 50;
         else if ([w isEqual:@"+no-storage-slowly"]) g->storage_ms = 45000; /* under emulation */
         else if ([w hasPrefix:@"+"] && [w containsString:@"="]) [tree appendFormat:@" %@", [w substringFromIndex:1]];
         else if (![w hasPrefix:@"+"]) [rest addObject:w];

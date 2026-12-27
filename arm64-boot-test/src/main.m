@@ -127,9 +127,11 @@ static const vm_command steps[] = {
     {"addresses", SHELL("cat /var/run/uvm-init.txt /var/run/uvm-net.txt; ifconfig en0"), 5000},
 };
 #define BIN "/Volumes/layer-1/bin/"
-/* Starts an app of recovery by its name, whichever folder it's in. With stderr come the notes that would go to the log. */
-#define OPEN(app) "export HOME=/var/root OS_ACTIVITY_DT_MODE=enable UVM_LOOK=1; IFS=; a=$(ls -d /System/Applications/" app ".app /System/Applications/Utilities/" app ".app " \
+/* Starts an app of recovery by its name, whichever folder it's in, and tells it that this is recovery, as launchd tells its own programs. With stderr come the notes that would go to the log. */
+#define OPEN(app) "export __OSINSTALL_ENVIRONMENT=1 HOME=/var/root OS_ACTIVITY_DT_MODE=enable UVM_LOOK=1; IFS=; a=$(ls -d /System/Applications/" app ".app /System/Applications/Utilities/" app ".app " \
                   "/Applications/Utilities/" app ".app /Volumes/layer-1/" app ".app 2>/dev/null | head -1); test $a || { echo not in this system; exit 9; }; cd /; " BIN "uvm-where --run $(ls -d $a/Contents/MacOS/* | head -1)"
+/* Web Browser since macOS 26, Safari before. */
+#define BROWSER "Web*.app /Applications/Safari"
 /* Programs hear that this is recovery, as it is. Some that don't come from it want otherwise, but then the containers' keeper ends at once unless it runs already, and symbols are
  * missing. UVM_NOT_RECOVERY=1 changes it. */
 static bool not_as_recovery(void) {
@@ -142,10 +144,8 @@ static bool not_as_recovery(void) {
  * empty pages. Without the service programs hear at once that there is no sound. */
 #define NO_SOUND SHELL("launchctl bootout system/com.apple.audio.coreaudiod")
 
-/* The first start only makes Safari's container: macOS then wants a service that moves old files there, which recovery lacks, and ends it. With a container it doesn't ask. */
 /* launchd in recovery gives every program __OSINSTALL_ENVIRONMENT, and with it a question about Touch ID, which Safari asks, ends the program. */
-#define SAFARI "unset __OSINSTALL_ENVIRONMENT; export HOME=/var/root OS_ACTIVITY_DT_MODE=enable UVM_LOOK=1; s=/System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari; " \
-               "[ -d /var/root/Library/Containers/com.apple.Safari ] || $s > /dev/null 2>&1; exec " BIN "uvm-where --run /System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari"
+#define SAFARI "unset __OSINSTALL_ENVIRONMENT; export HOME=/var/root OS_ACTIVITY_DT_MODE=enable UVM_LOOK=1; exec " BIN "uvm-where --run /System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari"
 #define TO_FILE(command, file) "( " command " > " file " 2>&1; n=$?; echo >> " file "; echo ended with $n >> " file ") > /dev/null 2>&1 & "
 #define SERVER_RUNS "{\"op\":\"exec\",\"argv\":[\"" BIN "uvm-window\",\"--ready\"]}"
 #define DOCK_THERE "{\"op\":\"exec\",\"argv\":[\"" BIN "uvm-window\",\"--dock\"]}"
@@ -815,7 +815,7 @@ static const struct { const char *name, *title, *json, *settings; } apps[] = {
     {"startup-disk", "Startup Disk", SHELL(TO_FILE("( " OPEN("Startup*Disk") " )", "/private/tmp/s") "true")},
     {"repair-assistant", "RepairAssistant", SHELL(TO_FILE("( " OPEN("RepairAssistant") " )", "/private/tmp/s") "true")},
     {"calculator", "Calculator", SHELL(TO_FILE("( " OPEN("Calculator") " )", "/private/tmp/s") "true")},
-    {"web-browser", "Web Browser", SHELL(TO_FILE("( " OPEN("Web*") " )", "/private/tmp/s") "true")},
+    {"web-browser", "Web Browser", SHELL(TO_FILE("( " OPEN(BROWSER) " )", "/private/tmp/s") "true")},
     {"safari", "Safari", SHELL(TO_FILE("( " SAFARI " )", "/private/tmp/s") "true")},
 };
 
