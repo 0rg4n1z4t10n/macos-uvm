@@ -6,6 +6,7 @@
 #include "lab.h"
 #endif
 #include <CommonCrypto/CommonDigest.h>
+#include <IOKit/ps/IOPowerSources.h>
 #include <fcntl.h>
 #include <signal.h>
 #include <spawn.h>
@@ -198,6 +199,21 @@ static volatile sig_atomic_t lab_stops;
 static void stop_lab(int s) { (void)s, lab_stops = 1; }
 static void lab_over(const char *why) { (void)why, lab_stops = 2; }
 
+/* While the Mac has power it doesn't sleep, and with windows its display stays on, since nothing is drawn on a dark one. caffeinate ends with this program too, however it ends. */
+static void keep_awake(bool on, bool display) {
+    static pid_t runs;
+    char me[16], *argv[] = {"/usr/bin/caffeinate", display ? "-ds" : "-s", "-w", me, NULL};
+    extern char **environ;
+    CFTypeRef facts = on ? IOPSCopyPowerSourcesInfo() : NULL;
+    CFStringRef from = facts ? IOPSGetProvidingPowerSourceType(facts) : NULL;
+    on = on && [(__bridge NSString *)from isEqual:@kIOPMACPowerKey];
+    if (facts) CFRelease(facts);
+    snprintf(me, sizeof me, "%d", getpid());
+    if (runs && waitpid(runs, NULL, WNOHANG)) runs = 0;
+    if (on && !runs && posix_spawn(&runs, argv[0], NULL, NULL, argv, environ)) runs = 0;
+    if (!on && runs) kill(runs, SIGTERM), waitpid(runs, NULL, 0), runs = 0;
+}
+
 int lab_session(NSString *key, int hours, bool windows) {
     time_t end = time(NULL) + MIN(MAX(hours, 1), 12) * 3600;
     if (!good_key(key) || !remote_name()) return printf("error: set the tunnel up first\n"), -1;
@@ -214,7 +230,8 @@ int lab_session(NSString *key, int hours, bool windows) {
         return 1;
     }
     printf("EXPERIMENTS ON THIS MAC: whoever has the private key of\n  %s\ncan run commands in the sandbox%s. Stop ends it and all that it started. Each command shows here and in %s, but not what is sent to it to read\n", key.UTF8String, windows ? " and show windows" : "", log.UTF8String);
-    while (!lab_stops && time(NULL) < end && getppid() != 1) usleep(200000);
+    for (unsigned i = 0; !lab_stops && time(NULL) < end && getppid() != 1; i++, usleep(200000)) if (i % 50 == 0) keep_awake(true, windows);
+    keep_awake(false, false);
     if (time(NULL) >= end) printf("the session's time is up\n");
     remote_close();
     lab_close();

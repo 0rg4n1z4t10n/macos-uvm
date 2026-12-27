@@ -233,3 +233,16 @@ mapped RAM disk.
 - **A window counts as drawn by how much of it is.** One point of color was enough before, which showed a nearly empty window.
 - **Swipes use the second event that a trackpad sends**, with undocumented fields, taken from macrdp.
 
+## 0.0.29
+
+- **The Mac side waits for the guest's word that its window side is ready.** `uvm-window` tells the height that it keeps free for the menu bar once the window server is up and our stand-in for the Dock is
+  in place, and `uvm-start` writes the file `windows-ready` then. The app was told to start before that, and lost up to 0.3 s in retries.
+- **`uvm-window` waits by itself for the window server**, by asking for `com.apple.windowserver.active` every 2 ms. launchd can't be told to do it in the version that recovery has.
+- **Our programs moved from the base disk into a layer.** Every change of a window program made a new base disk, 22 s. The base keeps only `uvm-init`, `uvm-net` and `uvm-task`, which run before any layer is there.
+- **The layer is made by `hostfs`, as the base is**, in a few milliseconds and without `hdiutil`.
+- **`uvm-task` stands in for `/sbin/mount`, `auearlyboot` and `init_featureflags`.** It runs Apple's own program, kept beside it as `NAME.apple`, unless the kernel's argument `uvm.tasks=N` says otherwise: 1 leaves out
+  `mount -P 1`, which has nothing to mount here; 2 leaves out `auearlyboot`, which is for the firmware of accessories; 4 runs `init_featureflags` in the background. Off by default until it's measured.
+  Under emulation the three take 0.2 s each instead of 7, 7 and 33 s.
+- **Five ways to start in one comparison, in turns.** A slow moment of the Mac meets all of them, and the first round isn't counted since it reads the disks anew.
+- **Experiments run in a sandbox**, whose rules are in `src/lab.c` and are tried from the inside before a session opens. One of them doesn't hold, and the dialog says so: programs in it can read
+  how other programs of the same user were started. macOS 15 has no rule for that.

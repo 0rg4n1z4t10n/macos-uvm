@@ -16,7 +16,7 @@ flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -I../vmm/hv/src/include "-D
 src=(src/main.m src/stamp.c src/base.m src/image.m src/fetch.m src/loader.c src/dt.c src/own.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
 # An Intel Mac can only unpack and place the kernel, for the check under emulation.
 [ "$arch" = arm64 ] && src+=(src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
-[ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m ${LAB:+src/lab.c}) && flags+=(${LAB:+-DLAB})
+[ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m ${LAB:+src/lab.c} -framework IOKit) && flags+=(${LAB:+-DLAB})
 clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test "${src[@]}" -framework Foundation -lcompression
 codesign -s - --force --options runtime --entitlements app/entitlements.plist $out/uvm-boot-test
 if [ -n "$mac" ]; then swiftc -O -target "$arch-apple-macos15.0" -o $out/uvm-base-key src/basekey.swift

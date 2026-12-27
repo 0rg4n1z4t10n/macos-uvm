@@ -195,7 +195,7 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
          "camera, microphone or screen, open apps, or reach your network or the internet, except Apple's download servers.\n\n"
          "ONE GAP that macOS's sandbox can't close: they can read how your other open programs were started. That can include passwords or tokens that somebody gave a program on its command line or in its settings.\n\n"
          "They can use the hypervisor, for two VMs at most, the graphics card, "
-         "and up to half of the memory.\n\n"
+         "and up to half of the memory. While it has power, the Mac doesn't go to sleep meanwhile, and with windows its display stays on.\n\n"
          "Windows are off unless you tick the box. Timing an app up to its picture needs them. With it they can open windows here, and they can see the names of the apps that run, which windows are open and where, not what is in them.\n\n"
          "The app tries these limits first and opens nothing if one doesn't hold. Each command shows here, but not text that is sent to a command to read. Stop, quitting the app or the end of the time ends everything that was started.",
         @[@"1 Hour", @"3 Hours", @"6 Hours", @"12 Hours", @"Cancel"], @"ssh-ed25519 …", &line, @"Let experiments show windows", &windows);

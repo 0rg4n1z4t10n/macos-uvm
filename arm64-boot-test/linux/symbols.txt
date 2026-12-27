@@ -15,6 +15,8 @@ CoreFoundation
     _OBJC_CLASS_$_NSDate _OBJC_CLASS_$_NSDictionary _OBJC_CLASS_$_NSException _OBJC_CLASS_$_NSMutableArray _OBJC_CLASS_$_NSMutableData _OBJC_CLASS_$_NSMutableDictionary
     _OBJC_CLASS_$_NSMutableSet _OBJC_CLASS_$_NSURL ___CFConstantStringClassReference ___NSArray0__ ___NSArray0__struct ___NSDictionary0__ ___NSDictionary0__struct
     ___kCFBooleanTrue _kCFBooleanFalse _kCFBooleanTrue
+IOKit
+    _IOPSCopyPowerSourcesInfo _IOPSGetProvidingPowerSourceType
 CoreGraphics
     _CGBitmapContextCreate _CGBitmapContextCreateImage _CGColorSpaceCreateDeviceRGB _CGContextDrawImage _CGDisplayBounds _CGDisplayIsActive _CGDisplayIsAsleep
     _CGDisplayIsOnline _CGEventCreateKeyboardEvent _CGEventCreateMouseEvent _CGEventCreateScrollWheelEvent _CGEventPost _CGEventSetFlags _CGEventSetIntegerValueField
