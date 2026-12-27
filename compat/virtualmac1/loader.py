@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""loader.py BUILD: joins the VM kernel with its drivers and gives it to the boot test's own loader, with this release's own recovery disk. Also reads the drivers once more with the program for the Mac. Runs nothing of Apple's."""
+import ctypes, hashlib, os, pathlib, plistlib, struct, subprocess, sys
+from kexts import arm64e, chosen, drivers
+from look import volume
+from parts import im4p
+from same import join
+
+BRANCH, HERE = "claude/apple-silicon-boot-wmwqgu", os.getcwd()
+src = pathlib.Path("/tmp/boot")
+src.mkdir(exist_ok=True)
+subprocess.run(f"git fetch -q --depth 1 origin {BRANCH} && git -C $(git rev-parse --show-toplevel) archive FETCH_HEAD arm64-boot-test/src vmm/hv/src | tar x -C {src}", shell=True, check=True)
+s = f"{src}/arm64-boot-test/src"
+code_sum = subprocess.run([f"{s}/list-code.sh"], capture_output=True, text=True, check=True).stdout.strip()
+flags = ["cc", "-std=gnu11", "-O2", "-w", f'-DLIST_CODE="{code_sum}"', "-I", s, "-I", f"{src}/vmm/hv/src/include", "-I", HERE]
+common = [f"{s}/{x}.c" for x in ("loader", "dt", "shorten")] + [f"{src}/vmm/hv/src/lib/firmware/kctrim.c", "own_tree.c"]
+subprocess.run(flags + ["-o", "/tmp/place11", "place11.c"] + common + ["-lcrypto"], check=True)
+subprocess.run(flags + ["-shared", "-fPIC", "-o", "/tmp/udif.so", "udif.c", f"{s}/pieces.c", f"{s}/aes.c", "-lcrypto"], check=True)
+
+e, im, v = volume(sys.argv[1])
+have = drivers(v)
+names = chosen(have)
+k = join(v, "kernel.release.vmapple", names, have)
+open("/tmp/kernel.raw", "wb").write(k)
+manifest = plistlib.loads(im.file("BuildManifest.plist"))
+pick = next(i for i in manifest["BuildIdentities"] if i["Info"]["DeviceClass"] == "j274ap" and i["Info"]["RestoreBehavior"] == "Erase")["Manifest"]
+sizes = {}
+for part, name in (("RestoreRamDisk", "ramdisk"), ("RestoreTrustCache", "trustcache")):
+    d, tag = im4p(im.file(pick[part]["Info"]["Path"]))
+    open(f"/tmp/{name}.raw", "wb").write(d)
+    sizes[name] = im.files[pick[part]["Info"]["Path"]][1]
+    print(name, pick[part]["Info"]["Path"], tag, len(d), d[:16].hex())
+print("system", pick["OS"]["Info"]["Path"])
+subprocess.run(["/tmp/place11", "/tmp/kernel.raw", "/tmp/trustcache.raw", "/tmp/ramdisk.raw"], check=False)
+
+print("list of drivers:")
+top = "/System/Library/Extensions/"
+lines = [f"{n} {have[n]['path'][len(top):]}" for n in names]
+print("\n".join("LIST " + x for x in lines))
+
+from apfs import lzfse
+import zlib
+READ = ctypes.CFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_uint64, ctypes.c_void_p, ctypes.c_size_t)
+CODE = ctypes.CFUNCTYPE(ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t)
+l = ctypes.CDLL("/tmp/udif.so")
+l.udif_open.restype = l.volume_open.restype = ctypes.c_void_p
+l.udif_open.argtypes = [READ, ctypes.c_void_p, ctypes.c_uint64]
+l.volume_open.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+l.volume_copy.argtypes, l.volume_copy.restype = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p], ctypes.c_long
+total = [0, 0]
+
+
+def read(_, at, to, n):
+    b = v.disk.part(v.disk.base + at, n)
+    total[0] += n
+    total[1] += 1
+    ctypes.memmove(to, b, n)
+    return len(b) == n
+
+
+def code(f):
+    def run(to, size, at, n):
+        try:
+            b = f(ctypes.string_at(at, n), size)
+        except Exception as x:
+            print("unpacking", repr(x)[:100])
+            return 0
+        ctypes.memmove(to, b, min(len(b), size))
+        return len(b)
+    return CODE(run)
+
+
+keep = READ(read), code(lzfse), code(lambda b, n: zlib.decompress(b, -15))
+ctypes.c_void_p.in_dll(l, "piece_lzfse").value = ctypes.cast(keep[1], ctypes.c_void_p).value
+ctypes.c_void_p.in_dll(l, "piece_zlib").value = ctypes.cast(keep[2], ctypes.c_void_p).value
+u = l.udif_open(keep[0], None, im.files[pick["OS"]["Info"]["Path"]][2])
+w = u and l.volume_open(ctypes.cast(l.udif_read, ctypes.c_void_p), u)
+print("disk open", bool(u), "volume open", bool(w))
+os.makedirs("/tmp/ext", exist_ok=True)
+files = 0
+for t in sorted({x.split(" ")[1].split("/")[0] for x in lines}) if w else []:
+    n = l.volume_copy(w, (top + t).encode(), f"/tmp/ext/{t}".encode())
+    if n < 0:
+        print("FAILED", t)
+    files += n
+if w:
+    print("kernel", l.volume_copy(w, b"/System/Library/Kernels/kernel.release.vmapple", b"/tmp/ext/kernel.release.vmapple"))
+    same = sum(open("/tmp/ext/" + have[n]["exe"][len(top):], "rb").read() == v.open(have[n]["exe"]) for n in names if have[n]["exe"] and "OSKernelResource" not in have[n]["info"])
+    print("files", files, "programs the same", same, "kernel the same", open("/tmp/ext/kernel.release.vmapple", "rb").read() == v.open("/System/Library/Kernels/kernel.release.vmapple"))
+print("fetched for the drivers", total[0] >> 20, "MB in", total[1], "requests; besides", {a: b >> 20 for a, b in sizes.items()}, "MB")
