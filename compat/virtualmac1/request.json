@@ -1,1 +1,1 @@
-{"command": "python3 test_apfs.py; for b in 20G95 21A5268h; do (timeout 1000 python3 names.py $b > $b.txt 2>&1 || true) & done; wait; cat 2*.txt", "for": "names of virtual Macs in macOS 11.5.2 and 12 beta 2, an own unpacker"}
+{"command": "(python3 manifests.py otas.json out.jsonl; cat out.jsonl) & (timeout 600 python3 parts.py otas.json 21A5248p 21A5268h; timeout 600 python3 parts.py images.json 21A5268h 21A5294g 21A5304g) & wait", "for": "betas sent as whole updates; the parts for virtual Macs"}

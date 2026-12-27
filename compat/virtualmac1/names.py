@@ -3,9 +3,8 @@
 import plistlib, re, struct, sys, time
 from apfs import Cache
 from look import slices, volume
+from names_re import NAME, WIDE
 
-NAME = re.compile(rb"[ -~]*(?:vma[12_]|vma[12]?(?:macos)?ap\b|vmapple|virtualmac|avpbooter|avpsep|applevirtualplatform|vmac\d|vmm-x86|vmm-arm|vmacos)[ -~]*", re.I)
-WIDE = re.compile(rb"(?:[ -~]\0){0,40}(?:v\0m\0a\0(?:[12]\0|a\0p\0)|V\0i\0r\0t\0u\0a\0l\0M\0a\0c\0)(?:[ -~]\0){0,40}", re.I)
 DRIVERS = ["AppleARMGIC", "AppleVirtIO", "AppleVirtIOStorage", "AppleVirtualPlatform", "AppleParavirtGPU", "AppleParavirtGPUIOGPUFamily", "AppleParavirtIOSurface", "AppleVirtualGraphics", "AppleVirtualMCA", "AppleARMPL011", "AppleARMPL031", "AppleARMPL061", "AppleARMPL080",
            "ApplePL050", "AppleARMPSCI", "AppleARMPlatform", "AppleVMApple", "AppleVMApplePCIE", "AppleGenericPCIE", "AppleSyntheticGameController", "IOPCIFamily", "AppleQEMUPvpanic", "AppleARMPMU", "ApplePVPanic"]
 PLACES = ["/System/Library/Frameworks/Virtualization.framework", "/System/Library/Frameworks/Hypervisor.framework", "/System/Library/Frameworks/ParavirtualizedGraphics.framework", "/System/Library/PrivateFrameworks/MobileDevice.framework", "/System/Library/CoreServices/CoreTypes.bundle/Contents/Info.plist",
