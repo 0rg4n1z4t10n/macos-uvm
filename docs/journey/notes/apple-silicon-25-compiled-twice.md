@@ -20,17 +20,23 @@ to keep them.
 
 A second round, 12 starts, gave 4181 and 2658.
 
-**With the noise gone, small things could be seen.** launchd's small tasks took 0.15 s each the first time and 0.003 s the second: they were waiting for the disk. Three processors had nothing to do meanwhile, so now they read what
-the last start had read, 400 MB in 0.14 s. That took Terminal from 2530 to 2245 ms.
+**With the noise gone, small things could be seen.** launchd's small tasks took 0.15 s each. By hand, later, the same programs were done in 0.003 s, so we took the rest for waiting for the disk. Three processors had nothing
+to do meanwhile, so now they read what the last start had read, 400 MB in 0.14 s. That took Terminal from 2530 to 2245 ms.
+
+**The gain was real, the reason was half wrong.** With everything in memory those tasks still took 0.15 s each. By hand they had ended at once because macOS lets only launchd start them. The looks at them show what they do: read
+the description of each class in macOS's libraries, one after the other. A full macOS has a mark in its library cache that says "nothing is missing here, skip that". Recovery lacks some libraries, so the mark isn't there, and
+every program with a window pays for it. That is the next thing to look at.
 
 **Dead ends:**
 
-- We first believed that macOS reads the description of every class at each program's start, because recovery lacks some libraries. It does say so, and it costs next to nothing. The time was the disk.
 - Keeping the drawn icons and the list of apps brought nothing on top.
 - Asking for the icon early, from a small program of ours, brought nothing either: that early the icon service answers with a placeholder.
+- Two more of launchd's tasks taken out brought 0.01 s: the next program then does the first reading. And `seputil` may not be replaced at all, the VM ends without it.
 - Files put in the wrong way looked like a cure that doesn't work: `tar` refuses to write through the link `/private/var/folders` unless told to (`-P`).
 
 **What it costs:** the card now runs in our own process again, because only there can we say where Metal keeps its files. At that level windows aren't see-through any more. A window over colored stripes, seven materials and a
 menu looked right, only opaque.
 
-**Not proven yet:** the gain in the app itself, outside the sandbox. Web pages drawn this way. Anything on another Mac.
+In a web page text, gradients, shadows and drawings were right, but a blurred pane wasn't blurred, and a WebGL drawing stayed empty.
+
+**Not proven yet:** the gain in the app itself, outside the sandbox. A way to have the kept programs and the blur. Anything on another Mac.

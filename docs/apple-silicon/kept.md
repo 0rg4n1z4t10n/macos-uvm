@@ -13,8 +13,7 @@ after the click ([measured.md](measured.md)).
 
 - **The same graphics programs were compiled twice at every start.** The guest's `/private/var` is empty each time, so its window server, its icon service and the app each start Apple's compiler. Then the Mac
   compiles what comes out for the real card. The guest's window server waits for that (`kern_SwapWait`), 0.35 s once before its first picture and once more for the first window, and every program that asks it something waits too.
-- **The first look at each page waits for the disk.** launchd runs some small programs one after the other before its first service. The first ones take 0.15 s each, and 0.003 s when their pages are in
-  memory. Three of four processors have nothing to do then.
+- **The first look at each page waits for the disk,** about 5000 times in a start of Terminal. Meanwhile launchd runs small programs one after the other, and three of four processors have nothing to do.
 
 ## What it isn't
 
@@ -31,6 +30,11 @@ The names hold a checksum of the Mac's macOS build, the recipe of the VM's syste
 ## Off
 
 `UVM_KEEP=0` makes and uses none of them, and `UVM_VMM_SECURE=1` includes that. The compatible start will do without.
+
+## What doesn't show with the card in our own process
+
+What lies behind a window or a pane isn't blurred through it, and WebGL in a web page stays empty. Text, pictures, gradients, shadows and `canvas` are right. For those two, `UVM_GFX=frames=1,enableProcessIsolation=1,deviceFeatureLevel=0`
+puts the card back into Apple's own process, without the Mac's kept programs. A way to have both is still to be found.
 
 ## Tried and left out
 
