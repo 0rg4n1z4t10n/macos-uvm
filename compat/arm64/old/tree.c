@@ -50,6 +50,7 @@ static void add_port(dt_node *io) {
     dt_set32(host, "#ports", 1), SET(host, "bus-range", uint32_t, 0, 8), dt_set32(host, "lane-cfg", 0);
     dt_set32(host, "interrupts", PORT_LINE), dt_set32(host, "interrupt-parent", AIC);
     dt_set64(host, "msi-address", PORT_MESSAGE_ADDRESS), dt_set32(host, "#msi-vectors", PORT_MESSAGES), dt_set32(host, "msi-vector-offset", PORT_FIRST_MESSAGE), dt_set32(host, "msi-parent-controller", AIC);
+    SET(host, "link-state-power", uint32_t, 0, 0, 0, 0), dt_set32(host, "perst-to-refclk-delay-us", 0);
     static const char *const empty[] = {"apcie-phy-tunables", "apcie-common-tunables", "apcie-config-tunables", "apcie-axi2af-tunables", "apcie-phy-ip-tunables"};
     for (size_t i = 0; i < sizeof empty / sizeof *empty; i++) dt_set(host, empty[i], "", 0);
 
