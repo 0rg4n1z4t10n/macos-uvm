@@ -7,7 +7,7 @@ after the click ([measured.md](measured.md)). Boot test 0.0.33 keeps macOS's lis
 |---|---|---|---|
 | `this-mac/` | Graphics programs that the Mac's graphics card can run, compiled from what the guest sends | Metal on the Mac, at any time (`MTLSetShaderCachePath`) | By Metal, in the process that runs the VM |
 | `graphics-APP-HASH` | Metal's own files (`com.apple.metal`) and macOS's list of installed apps (`com.apple.LaunchServices.dv`, both of its files) from the guest's cache folders, as a tar file, 5.4 MB | The guest, 4 s after the first picture | Unpacked in the guest right after our agent's first answer, before the window server starts |
-| `ahead-APP-HASH` | Which parts of macOS's own files were in the guest's memory at the first picture: paths, offsets and lengths, 230 KB | `uvm-ahead list` | `uvm-ahead read` reads them with three threads, beside launchd: about 400 MB in 0.14 s |
+| `ahead-APP-HASH` | Which parts of macOS's own files were in the guest's memory at the first picture: paths, offsets and lengths, 230 KB | `uvm-ahead list` | `uvm-ahead read` has the kernel read them (`F_RDADVISE`), beside launchd: about 400 MB. Until 0.0.43 it read them itself, see "Reading ahead without a copy" |
 | `own-1-APP-HASH`, `own-2-APP-HASH`, only with `UVM_KEEP_SETTINGS=1` | The guest's settings folder as a tar file, 60 to 90 KB | The app in the guest, taken 4 s after the first picture of its first and of its second start, and only if nobody has clicked, typed or chosen anything there yet | Unpacked in the guest before the app opens. The second takes the place of the first |
 
 ## Why
@@ -103,7 +103,24 @@ The names hold a checksum of the Mac's macOS build, the recipe of the VM's syste
 
 Everything we looked at, since 0.0.36 also what lies softly behind a window or a pane ([decisions.md](decisions.md), 0.0.36). From 0.0.31 to 0.0.35 it didn't. WebGL needs the full system's libraries, so only Safari can have it.
 
+## Reading ahead without a copy
+
+After 0.0.43 `uvm-ahead` no longer reads the 400 MB into its own memory only to throw them away. It names each part to the kernel (`fcntl` with `F_RDADVISE`), which reads it into its own memory and copies nothing. Samples had shown that between 0.1 and 0.34 s after the click no processor of the VM was idle, and that `uvm-ahead` was the busiest program then, with 158 ms of work in the kernel.
+
+27 December 2026, the owner's M5 Max, mains power, power mode not readable, load 5 to 8 of 18 processors, no kept sandbox rules, in turns. Milliseconds from the click to the first real picture: middle (lowest, highest).
+
+| | Before | Now | Starts each |
+|---|---|---|---|
+| Disk Utility, 27.3.1 | 877 (847, 901) | 852 (831, 905) | 18 |
+| Web Browser, 27.3.1 | 841 (823, 884) | 839 (815, 880) | 18 |
+| Terminal, 27.3.1 | 1180 (1149, 1269) | 1170 (1122, 1180) | 10 |
+| Terminal, 13.6 | 752 (689, 787) | 696 (653, 739) | 10 |
+
+An earlier turn of 8 starts gave 860 against 878 for Disk Utility and 843 against 869 for Web Browser. The kept lists stay as they are.
+
 ## Tried and left out
+
+- **Reading ahead only the pages that were used** (the mark `MINCORE_REFERENCED` in place of all pages in memory): the list shrinks from 408 to 254 MB, and the starts get longer, 863 against 850 ms for Web Browser and 887 against 863 for Disk Utility, 8 each. So the mark leaves out pages that a start needs.
 
 - **Icons** (`com.apple.iconservices`), kept the same way: nothing measurable on top, also not after the app starts early (1149 against 1135 ms, 8 starts each in turns, 0.0.34), though Terminal waits 36 ms for its icon. The list of apps was in this line too until 0.0.33: we had kept one of its two files, and the app started so late that the list was done by then.
 - **Having Terminal's icon drawn before Terminal asks:** the icon service has only a placeholder that early.

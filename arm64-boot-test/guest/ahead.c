@@ -1,6 +1,6 @@
 /* What a start reads from macOS's disk, asked for early by processors that have nothing to do yet, since the first look at each page waits for the disk.
  * uvm-ahead list: the parts of macOS's own files that are in memory now, each file's path and then lines with an offset and a length in KB.
- * uvm-ahead read BYTES: reads all parts of such a list, which comes from standard input. It leaves nothing behind but what the kernel keeps in memory anyway. */
+ * uvm-ahead read BYTES: has the kernel read all parts of such a list, which comes from standard input, into its own memory. Nothing is copied to this program. */
 #include <fcntl.h>
 #include <fts.h>
 #include <pthread.h>
@@ -57,10 +57,9 @@ static int descriptor(int file) {
 }
 
 static void *reader(void *arg) {
-    char *data = malloc(PIECE);
-    for (int i; data && (i = next++) < count;) {
-        ssize_t n = pread(descriptor(parts[i].file), data, (size_t)parts[i].size, parts[i].at);
-        if (n > 0) total += n;
+    for (int i; (i = next++) < count;) {
+        struct radvisory part = {parts[i].at, (int)parts[i].size};
+        if (!fcntl(descriptor(parts[i].file), F_RDADVISE, &part)) total += parts[i].size;
     }
     return arg;
 }

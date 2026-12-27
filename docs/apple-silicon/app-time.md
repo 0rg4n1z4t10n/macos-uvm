@@ -1,6 +1,6 @@
 # Where an app's own time goes
 
-Apps on 27.3.1 with everything kept, 27 December 2026, the owner's M5 Max, power mode unknown. Every processor of the VM was looked at 2,170 times a second in one start of 0.0.42's code, and each look was given to the first group below whose functions were on the stack. One start, so take a millisecond or two either way.
+Apps on 27.3.1 with kept graphics programs and files read ahead, but still without kept sandbox rules, 27 December 2026, the owner's M5 Max, power mode unknown. Every processor of the VM was looked at 2,170 times a second in one start of 0.0.42's code, and each look was given to the first group below whose functions were on the stack. One start, so take a millisecond or two either way.
 
 ## Web Browser: 0.70 s from the click
 
@@ -27,4 +27,29 @@ A faster guest screen and WebKit's own kept rules were tried and gave nothing ([
 
 ## Disk Utility
 
-Not looked at yet.
+0.75 s from the click with kept rules, 0.83 in this sample without. The app's program starts at 0.32 s and does 176 ms of work until the picture:
+
+| ms | What |
+|---|---|
+| 78 | Reading the window from the app's nib file and laying it out, all views of it |
+| 15 | First calls of Objective-C and Swift methods |
+| 14 | Sending pictures to the window server |
+| 14 | Signing in with the window server, Launch Services and Apple events |
+| 13 | Rules for the layout (`NSISEngine`) |
+
+Then SwiftUI 11, menus 8, opening libraries 7, logging 7, the toolbar 3, all else 8. Nearly all of it is the app's own content, so nothing general is to be won inside the app.
+
+It waits 172 ms in pieces of 5 ms and more: 31 for its sandbox rules (gone since they're kept), 36 right before the first picture while the window server draws, the others 6 to 20 each.
+
+## Before the app's program starts
+
+From 0.1 to 0.34 s no processor of the VM is idle: 640 ms of kernel work and 340 ms of programs, on four processors. The kernel's work in that time, by who caused it:
+
+| ms | Who |
+|---|---|
+| 158 | `uvm-ahead`, our own reader of macOS's files. Now it has the kernel read them without a copy ([kept.md](kept.md)) |
+| 62 | the kernel itself |
+| 48, 47 | launchd and the next program in line |
+| 38 | `init_featureflags`, which runs beside the others and holds nobody up |
+
+By kind: about 110 ms go to the interrupt controller, 47 to telling our side about disk requests and waiting for the small ones, 75 to waiting for locks. Six or eight processors in place of four didn't make a start shorter ([measured.md](measured.md)).
