@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -596,6 +597,38 @@ static int by_count(const void *a, const void *b) {
     return x->n < y->n ? 1 : x->n > y->n ? -1 : 0;
 }
 
+/* The Mac hands over a VM's memory page by page, when the VM first touches each one, and that processor waits. So one more processor, which the VM's kernel doesn't know of, looks at
+ * the first pages that the kernel gives out before it does. Threads of the Mac can't do that: what they touch still isn't in the VM's own tables. */
+static void *look_ahead(void *arg) {
+    /* ldrb w2, [x0]; add x0, x0, #0x4000; cmp x0, x1; b.lo 0b; hvc #0 */
+    static const uint32_t code[] = {0x39400002, 0x91401000, 0xeb01001f, 0x54ffffa3, 0xd4000002};
+    const uint64_t at = M->ram_base + ((M->ram_size + (1ull << 31)) & ~((1ull << 30) - 1)), step = 64 << 14;
+    uint64_t next = L->top_pa, end = next + ((uint64_t)O->ahead_mb << 20), bad = 0;
+    if (end > M->ram_base + M->ram_size - (256ull << 20)) end = M->ram_base + M->ram_size - (256ull << 20);
+    hv_vcpu_t v;
+    hv_vcpu_exit_t *e;
+    double t = now_ms();
+    uint32_t *page = mmap(NULL, 16384, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+    if (page == MAP_FAILED) return arg;
+    memcpy(page, code, sizeof code);
+    sys_dcache_flush(page, 16384);
+    sys_icache_invalidate(page, 16384);
+    if (hv_vm_map(page, at, 16384, HV_MEMORY_READ | HV_MEMORY_EXEC) || hv_vcpu_create(&v, &e, hv_vcpu_config_create())) return fprintf(stderr, "note the memory isn't taken over ahead\n"), arg;
+    hv_vcpu_set_sys_reg(v, HV_SYS_REG_MPIDR_EL1, 0x80000000ull | (unsigned)M->cpus);
+    while (next < end && bad < 20 && !atomic_load(&stopping)) {
+        hv_vcpu_set_reg(v, HV_REG_X0, next);
+        hv_vcpu_set_reg(v, (hv_reg_t)1, next + step);
+        hv_vcpu_set_reg(v, HV_REG_PC, at);
+        hv_vcpu_set_reg(v, HV_REG_CPSR, 0x3c5);
+        if (hv_vcpu_run(v)) break;
+        if (e->reason == HV_EXIT_REASON_EXCEPTION && e->exception.syndrome >> 26 == 0x16) next += step;
+        else bad++;
+    }
+    hv_vcpu_destroy(v);
+    printf("stage memory_ahead %.2f, %llu MB in %.0f ms%s\n", now_ms() - process_start_ms, (next - L->top_pa) >> 20, now_ms() - t, next < end ? ", then it stopped" : "");
+    return arg;
+}
+
 int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_options *o) {
     M = m;
     L = l;
@@ -649,6 +682,8 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     for (int i = 0; i < m->cpus; i++)
         while (!atomic_load(&cpus[i].ready)) usleep(20);
     psci_on(0, l->entry_pa, l->bootargs_pa);
+    pthread_t ahead;
+    if (o->ahead_mb && m->cpus < MAX_CPUS && !pthread_create(&ahead, &a, look_ahead, NULL)) pthread_detach(ahead);
     double end = o->serial ? INFINITY : now_ms() + o->seconds * 1000.0;
     while (!atomic_load(&stopping)) {
         dispatch_semaphore_wait(ended, dispatch_time(DISPATCH_TIME_NOW, (o->serial ? 1000000 : o->sample_us ? o->sample_us : 5000) * 1000ll));

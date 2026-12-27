@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <pthread.h>
 #include <spawn.h>
 #include <sys/resource.h>
@@ -329,16 +330,34 @@ static double seconds(void) {
     return (double)t.tv_sec + t.tv_usec / 1e6;
 }
 
+#define AGENT "/private/var/run/uvm-agent.sock"
+/* 75, once launchd's agent has taken over from the one before: it makes the socket anew. Asking the VM again and again took processor time from launchd. */
+static int next_agent(void) {
+    struct stat was, is;
+    if (stat(AGENT, &was)) return 75;
+    for (double end = seconds() + 30; seconds() < end; usleep(500)) if (!stat(AGENT, &is) && is.st_ino != was.st_ino) break;
+    return 75;
+}
+
 int main(int argc, char **argv) {
     if (argc == 4 && !strcmp(argv[1], "--texts")) return texts(argv[2], argv[3]);
     if (argc > 2 && !strcmp(argv[1], "--run")) return find_libraries(), run(argv + 2);
     if (argc == 2 && !strcmp(argv[1], "--when")) return when();
-    /* "--later PROGRAM...": 75 at once if this runs under the agent from before launchd, whose programs can't find any service. */
+    /* "--later PROGRAM...": 75 if this runs under the agent from before launchd, whose programs can't find any service. */
     if (argc > 2 && !strcmp(argv[1], "--later")) {
         mach_port_t any;
-        if (bootstrap_look_up(bootstrap_port, "com.apple.system.notification_center", &any) == MACH_SEND_INVALID_DEST) return 75;
+        if (bootstrap_look_up(bootstrap_port, "com.apple.system.notification_center", &any) == MACH_SEND_INVALID_DEST) return next_agent();
         execv(argv[2], argv + 2);
         return 127;
+    }
+    /* "--with SERVICE": waits until a program offers it. 75 as above. */
+    if (argc == 3 && !strcmp(argv[1], "--with")) {
+        for (double end = seconds() + 30; seconds() < end; usleep(1000)) {
+            mach_port_t it;
+            kern_return_t bad = bootstrap_look_up(bootstrap_port, argv[2], &it);
+            if (!bad || bad == MACH_SEND_INVALID_DEST) return bad ? next_agent() : 0;
+        }
+        return 1;
     }
     /* "--watch SECONDS PAUSE_MS NAME...": all threads of the programs with these names, again and again, each time after the moment. */
     double until = 0;

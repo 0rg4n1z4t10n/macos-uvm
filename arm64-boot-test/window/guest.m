@@ -881,6 +881,8 @@ int main(int argc, char **argv) {
         if (argc == 3 && !strcmp(argv[1], "--picture")) return picture(argv[2]);
     }
     setvbuf(stdout, NULL, _IOFBF, 1 << 16);
+    /* Programs may start as soon as the window server is there, so the Dock's stand-in comes first. */
+    become_dock();
     if (!getenv("UVM_OLD_HOST")) @autoreleasepool {
         for (int i = 0; !listing() && i < 5000; i++) usleep(2000);
         begin();
@@ -895,8 +897,7 @@ int main(int argc, char **argv) {
     own_path = getenv("UVM_ME") ?: argv[0];
     signal(SIGPIPE, SIG_IGN);
     menus = dispatch_queue_create("uvm.menus", DISPATCH_QUEUE_SERIAL);
-    @autoreleasepool { offer_menu_bar(argv[0]); }
-    become_dock();
+    dispatch_async(dispatch_get_global_queue(0, 0), ^{ @autoreleasepool { offer_menu_bar(argv[0]); } });
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
         char *line = NULL;
         size_t room = 0;

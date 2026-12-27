@@ -38,6 +38,8 @@ static int usage(void) {
             "          SIP=on (off), ROOT=memory (disk: the kernel's check of the root disk is skipped), NONCE_WAIT=on (off),\n"
             "          KEY_CALLS=all (needed: the kernel's calls for keys that this machine hasn't got are left out, two for each signed pointer of the libraries),\n"
             "          DRIVER_LIST=apple (short: the kernel reads a list of drivers without USB, Bluetooth and built-in keyboards),\n"
+            "          PAGE_CHECKS=on (off: the kernel doesn't compare each page of a signed file with its checksum when the page is first read; the signature itself is checked as before),\n"
+            "          MEMORY_AHEAD=0 (2048 with windows: so many MB are taken over from the Mac beside the start, by a processor that the guest doesn't know of),\n"
             "          STORAGE_WAIT=on (off: the key store opens after 2.5 s without a storage that this machine doesn't have. Apps in a sandbox and macOS's list of apps wait for it)\n"
             "Signals: TERM asks the guest to shut down, QUIT powers it off. Status: 0 powered off, 2 bad settings, 10 restarted, 11 the kernel\n"
             "panicked, 12 the VMM failed, 13 it couldn't start, 14 powered off by force\n");
@@ -214,6 +216,7 @@ int start_vm(int argc, char **argv) {
     bool memory_root = !strcmp(setting("ROOT", secure ? "memory" : "disk"), "memory"), own_keys = !strcmp(setting("KEYS", "process"), "process");
     bool sip = !strcmp(setting("SIP", secure ? "on" : "off"), "on"), nonce_wait = !strcmp(setting("NONCE_WAIT", secure ? "on" : "off"), "on");
     bool storage_wait = !strcmp(setting("STORAGE_WAIT", secure ? "on" : "off"), "on");
+    bool check_pages = !strcmp(setting("PAGE_CHECKS", secure ? "on" : "off"), "on");
     const char *list = setting("DRIVER_LIST", secure ? "apple" : "short");
     bool with_net = getenv("NET") && *getenv("NET");
     const char *windows = setting("WINDOWS", NULL);
@@ -239,7 +242,7 @@ int start_vm(int argc, char **argv) {
     dup2(notes, 1);
     if (with_net && device_network(vsock, id)) return fprintf(stderr, "uvm-start: the network can't start\n"), VM_NOT_RUN;
 
-    NSString *args = [NSString stringWithFormat:@"%s%s%s%s%s%s %s %s %s %s %s", KERNEL_NEEDS, !strcmp(list, "short") ? " +short-list" : " +apple-list", windows ? " +gfx uvm.launchd=1" : "", sip ? " +sip" : "", nonce_wait ? " +sleep" : "", storage_wait ? "" : " +no-storage", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
+    NSString *args = [NSString stringWithFormat:@"%s%s%s%s%s%s%s %s %s %s %s %s", KERNEL_NEEDS, !strcmp(list, "short") ? " +short-list" : " +apple-list", windows ? " +gfx uvm.launchd=1" : "", sip ? " +sip" : "", check_pages ? " +check-pages" : "", nonce_wait ? " +sleep" : "", storage_wait ? "" : " +no-storage", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
                       with_net ? "" : "uvm.net=0", device_count() > !memory_root ? "" : "uvm.disks=0", setting("MORE_BOOT_ARGS", "")];
     int limit = atoi(setting("SECONDS", "0"));
     if (limit > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, limit * (int64_t)NSEC_PER_SEC), dispatch_get_global_queue(0, 0), ^{ vm_stop(VM_FORCED_OFF, "its time is up"); });
@@ -259,12 +262,16 @@ int start_vm(int argc, char **argv) {
     dprintf(pid_file, "%d\n", getpid());
     close(pid_file);
     dup2(notes, 2);
-    r.o = (vm_options){.quiet = true, .shared_keys = !own_keys, .all_key_calls = !strcmp(setting("KEY_CALLS", secure ? "all" : "needed"), "all"), .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = devices_add, .graphics = windows != NULL};
+    r.o = (vm_options){.quiet = true, .shared_keys = !own_keys, .ahead_mb = atoi(setting("MEMORY_AHEAD", windows && !secure ? "2048" : "0")), .all_key_calls = !strcmp(setting("KEY_CALLS", secure ? "all" : "needed"), "all"), .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = devices_add, .graphics = windows != NULL};
     r.serial = serial, r.dir = dir, r.told = told;
     if (windows) {
-        NSSize screen = NSScreen.mainScreen.frame.size;
-        if (screen.width < 800 || screen.height < 600) screen = NSMakeSize(1440, 900);
-        int dots = NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1;
+        /* The first question to macOS about its screens takes 25 ms, so the app, which knows the answer, passes it on. */
+        NSSize screen = {0, 0};
+        int dots = 1;
+        if (sscanf(setting("UVM_SCREEN", ""), "%lfx%lf@%d", &screen.width, &screen.height, &dots) != 3 && windows_possible())
+            screen = NSScreen.mainScreen.frame.size, dots = NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1;
+        if (screen.width < 800 || screen.height < 600 || screen.width > 16384 || screen.height > 16384) screen = NSMakeSize(1440, 900);
+        dots = dots == 2 ? 2 : 1;
         r.o.width = (int)screen.width * dots;
         r.o.height = (int)screen.height * dots;
         r.o.per_inch = 110 * dots;

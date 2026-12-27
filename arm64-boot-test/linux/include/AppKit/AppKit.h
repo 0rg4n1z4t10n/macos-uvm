@@ -320,6 +320,7 @@ extern NSString *const NSWindowDidDeminiaturizeNotification, *const NSApplicatio
 @property (copy) NSString *messageText, *informativeText;
 @property (strong) NSView *accessoryView;
 @property (readonly, strong) NSWindow *window;
+@property (readonly, copy) NSArray<NSButton *> *buttons;
 - (NSButton *)addButtonWithTitle:(NSString *)t;
 - (NSInteger)runModal;
 @end

@@ -52,6 +52,10 @@ static blob make_kernel(void) {
     w32(w32(w32(w32(b.data + 0x4400, 0xb0000000), 0x91004400), 0x94000100), 0x52800000);
     w32(b.data + 0x4500, 0xb4000100);
     w32(w32(w32(w32(b.data + 0x451c, 0x94000100), 0xb0000001), 0x91040421), 0x94000100);
+    /* The check of a signed page keeps where to write its answers; its panic is in a function of its own. */
+    strcpy((char *)b.data + 0x5201, "offset not aligned to cshash boundary");
+    w32(w32(w32(w32(w32(b.data + 0x4800, 0xd503237f), 0xaa0403f4), 0xaa0503f3), 0x9400003d), 0xd65f03c0);
+    w32(w32(w32(w32(b.data + 0x4900, 0xd503237f), 0xb0000001), 0x91080421), 0x94000100);
     return b;
 }
 
@@ -125,6 +129,7 @@ int main(void) {
         free(code);
     }
     assert(l.halt_va == l.kc_va + 0x440c && l.root_check_va == l.kc_va + 0x4500 && !l.sleep_va);
+    assert(l.page_check_va == l.kc_va + 0x4800 && pages_unchecked(ram, &l) && r32(ram + (l.page_check_va - l.virt_base) + 16) == 0xd65f03c0);
     assert(l.nkexts == 1 && !strcmp(boot_symbol(&l, l.kc_va + 0x4200), "com.apple.kernel") && !boot_symbol(&l, l.kc_va));
     assert(l.tc_pa < l.kc_pa && l.load_start < l.tc_pa && l.dt_pa >= l.kc_pa + 0x14000 && l.ramdisk_pa > l.bootargs_pa);
     assert(rd(P(l.tc_pa)) == 0x800000001ull && *P(l.tc_pa + 8) == 0xaa);

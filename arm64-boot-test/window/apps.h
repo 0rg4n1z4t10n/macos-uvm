@@ -288,6 +288,7 @@ static void end_whole(void) {
 /* Whether another program shows what LINE is about, which then has got it. OWNER is the app that the line belongs to, 0 for none; SHOWN is false for one that has no Dock icon on a Mac. */
 static bool is_for_another(NSString *line, pid_t owner, bool shown) {
     static const char *const every[] = {"pointer ", "bar ", "mask ", "full ", "away ", "back "};
+    if (nobody_looks) return true;
     if (mine) return false;
     besides = besides ?: [NSMutableDictionary dictionary];
     has_place = has_place ?: [NSMutableDictionary dictionary];
@@ -406,6 +407,7 @@ int windows_for_app(const char *path, pid_t starter) {
     double begun = wall_ms();
     struct sockaddr_un at;
     if (!socket_at(@(path), &at)) return 1;
+    if (!windows_possible()) return printf("this program may not open windows on this Mac, so it ends\n"), 1;
     /* The Dock lets this program bounce as long as it hasn't said that it has started, so nothing of AppKit runs before there's something to show. */
     for (;;) {
         parent = socket(AF_UNIX, SOCK_STREAM, 0);

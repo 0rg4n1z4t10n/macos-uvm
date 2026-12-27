@@ -25,7 +25,7 @@ jobs:
            cp guest/build/uvm-init-arm64 "$out/uvm-init"; strip "$out/uvm-init"; cp "$out/uvm-init" "$out/uvm-net"
            codesign -s - --force "$out/uvm-init"
            codesign -s - --force --entitlements ../../../guest/net-entitlements.plist "$out/uvm-net"
-           cat guest/*.[ch] guest/Makefile ../../../guest/net-entitlements.plist | shasum -a 256 | cut -c1-16 > "$out/KEY")
+           LC_ALL=C; cat guest/*.[ch] guest/Makefile ../../../guest/net-entitlements.plist | shasum -a 256 | cut -c1-16 > "$out/KEY")
           cd "$out"
           cat uvm-init uvm-net | shasum -a 256 | cut -d' ' -f1 >> KEY
           cat KEY; ls -l

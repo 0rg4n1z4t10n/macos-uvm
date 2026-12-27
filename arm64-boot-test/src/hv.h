@@ -27,6 +27,7 @@ typedef struct {
     bool quiet;
     bool shared_keys;
     bool all_key_calls;
+    int ahead_mb; /* so much memory is taken over from the Mac beside the start */
     int sample_us;
     int seconds;
     int after_user_ms;

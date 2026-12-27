@@ -1,5 +1,6 @@
 #include "host.h"
 #include "../src/ask.h"
+#include <servers/bootstrap.h>
 #import <AppKit/AppKit.h>
 #import <QuartzCore/QuartzCore.h>
 #include "cover.h"
@@ -1013,6 +1014,7 @@ static void take_pointer(NSString *line) {
     use_pointer(i, NSMakePoint(part[3].doubleValue, part[4].doubleValue));
 }
 
+static bool nobody_looks; /* windows can't be opened here */
 static bool is_for_another(NSString *line, pid_t owner, bool shown);
 static void from_first(NSString *line);
 
@@ -1126,6 +1128,7 @@ void windows_frame(void *surface) {
 }
 
 void windows_pointer(void *image, int hot_x, int hot_y) {
+    if (nobody_looks) return;
     CGImageRef i = image ? CGImageRetain((CGImageRef)image) : NULL;
     dispatch_async(dispatch_get_main_queue(), ^{
         double dots = NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1;
@@ -1299,18 +1302,34 @@ static void set_up(bool place) {
     awake = [NSProcessInfo.processInfo beginActivityWithOptions:NSActivityUserInitiatedAllowingIdleSystemSleep reason:@"a virtual machine runs"];
 }
 
+/* AppKit ends a program with a crash report if it can't reach the window server. */
+bool windows_possible(void) {
+    mach_port_t p = 0;
+    if (bootstrap_look_up(bootstrap_port, "com.apple.windowserver.active", &p)) return false;
+    mach_port_deallocate(mach_task_self(), p);
+    return true;
+}
+
 #include "apps.h"
 
 void windows_run(const char *vsock_dir, const char *helper) {
     static char *args[2];
+    pthread_t t;
     args[0] = strdup(vsock_dir);
     args[1] = strdup(helper);
+    if (!windows_possible()) {
+        printf("this program may not open windows on this Mac, so the VM runs without them\n");
+        nobody_looks = true;
+        own_app = -1;
+        sender = dispatch_queue_create("uvm.input", DISPATCH_QUEUE_SERIAL);
+        pthread_create(&t, NULL, talk, args);
+        dispatch_main();
+    }
     set_up(false);
     if (windows_apart) own_app = -1;
     if (windows_apart && windows_first) first_beside(@(windows_first));
     /* For a try with nobody at the Mac: the whole screen for half a minute, then the windows again. */
     if (getenv("UVM_WHOLE")) for (int i = 0; i < 2; i++) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (i ? 60 : 30) * (int64_t)NSEC_PER_SEC), dispatch_get_main_queue(), ^{ set_whole(!i); });
-    pthread_t t;
     pthread_create(&t, NULL, talk, args);
     [NSApp run];
 }

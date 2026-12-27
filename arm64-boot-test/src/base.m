@@ -61,7 +61,7 @@ static NSDictionary *our_job(NSString *name, NSArray *args) {
 
 /* For a VM whose process 1 becomes Apple's launchd. It takes its jobs from one list and from the folders, so both change. Our jobs relieve
  * our programs that run already. The two scripts would empty the RAM disk that is in use by then. */
-static void change_jobs(NSMutableString *spec, NSString *root) {
+static void change_jobs(NSMutableString *spec, NSString *root, NSString *helpers) {
     NSString *list = @"/System/Library/xpc/launchd.plist", *daemons = @"/System/Library/LaunchDaemons";
     NSMutableDictionary *all = [NSPropertyListSerialization propertyListWithData:[NSData dataWithContentsOfFile:[root stringByAppendingString:list]] ?: [NSData data]
                                                                          options:NSPropertyListMutableContainers format:NULL error:nil];
@@ -84,6 +84,8 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
                 env[@"OS_ACTIVITY_DT_MODE"] = @"enable";
                 j[@"EnvironmentVariables"] = env;
                 j[@"StandardErrorPath"] = @"/private/tmp/window-server";
+                /* Else it starts when the first program asks for it, and all else waits for it. */
+                j[@"RunAtLoad"] = @YES;
                 /* launchd reads this job from its own file and not from the list. */
                 [spec appendFormat:@"file\t%@\t%@\t644\n", write_file(@"window-server.plist", [NSPropertyListSerialization dataWithPropertyList:j format:NSPropertyListXMLFormat_v1_0 options:0 error:nil]), path];
             }
@@ -141,14 +143,8 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
      * And its windows would fade in and out over the guest's black screen, which looks black on the Mac. The Mac's own windows move instead. */
     [spec appendFormat:@"file\t%@\t/usr/local/uvm/preferences.plist\t644\n",
                        write_file(@"preferences.plist", [NSPropertyListSerialization dataWithPropertyList:@{@"NSRunningInBaseSystem": @NO, @"NSAutomaticWindowAnimationsEnabled": @NO} format:NSPropertyListXMLFormat_v1_0 options:0 error:nil])];
-    NSString *data = @"#!/bin/sh\ncd /System/Volumes/Data && xargs -0 mkdir -p < /usr/local/uvm/folders\n"
-                      "mkdir -p private/var/root/Library/Keychains private/var/root/Library/Containers private/var/root/Library/Preferences private/var/db/mds\n"
-                      "chmod 1777 private/var/db/mds private/tmp\n: > private/tmp/window-server\nchmod 666 private/tmp/window-server\n"
-                      /* Until then the root is mounted from "root_device", which Disk Utility can't match with a disk. */
-                      "/sbin/mount -ur /\n"
-                      "cp /usr/local/uvm/preferences.plist private/var/root/Library/Preferences/.GlobalPreferences.plist\n"
-                      "exit 0\n";
-    [spec appendFormat:@"file\t%@\t/usr/libexec/rc.temporaryDataVolume.sh\t755\n", write_file(@"datavolume.sh", [data dataUsingEncoding:NSUTF8StringEncoding])];
+    /* Recovery has a script for it, whose shell starts others. */
+    [spec appendFormat:@"file\t%@/uvm-task\t/usr/libexec/rc.temporaryDataVolume\t755\n", helpers];
     [spec appendFormat:@"file\t%@\t%@/private/etc/rc.cdrom.sh\t555\n", write_file(@"rc.cdrom.sh", [@"#!/bin/sh\nexit 0\n" dataUsingEncoding:NSUTF8StringEncoding]), template];
 }
 
@@ -180,18 +176,21 @@ static NSString *spec_of(NSString *root, NSString *helpers) {
     [s appendFormat:@"file\t%@/uvm-init\t/sbin/launchd\t755\n", helpers];
     for (NSString *n in @[@"uvm-init", @"uvm-net"]) [s appendFormat:@"file\t%@/%@\t/usr/local/uvm/%@\t755\n", helpers, n, n];
     [s appendString:tasks(root, helpers)];
-    change_jobs(s, root);
+    change_jobs(s, root, helpers);
     return s;
 }
 
+#define INIT_DATA @"/usr/libexec/init_data_protection" /* a link to seputil, which goes by the name it is called by */
 /* What launchd runs once before its first service has a program of ours in its place, which can leave it out (guest/task.c). */
 static NSString *tasks(NSString *root, NSString *helpers) {
     NSMutableString *s = [NSMutableString string];
     NSMutableArray *all = [@[@"/sbin/mount", @"/System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Support/auearlyboot"] mutableCopy];
-    for (NSString *at in @[@"/usr/libexec/init_featureflags", @"/usr/sbin/init_featureflags", @"/sbin/init_featureflags"]) [all addObject:at];
+    for (NSString *at in @[@"/usr/libexec/init_featureflags", @"/usr/sbin/init_featureflags", @"/sbin/init_featureflags", @"/usr/libexec/cc_fips_test", @"/usr/sbin/BootCacheControl", @"/usr/libexec/aidearlyboot",
+                           INIT_DATA]) [all addObject:at];
     for (NSString *at in all)
         if ([NSFileManager.defaultManager fileExistsAtPath:[root stringByAppendingString:at]])
-            [s appendFormat:@"file\t%@%@\t%@.apple\t755\nfile\t%@/uvm-task\t%@\t755\n", root, at, at, helpers, at], printf("a task before launchd's services: %s\n", at.UTF8String);
+            [s appendString:[at isEqual:INIT_DATA] ? @"link\t" INIT_DATA ".apple\tseputil\n" : [NSString stringWithFormat:@"file\t%@%@\t%@.apple\t755\n", root, at, at]],
+                [s appendFormat:@"file\t%@/uvm-task\t%@\t755\n", helpers, at], printf("a task before launchd's services: %s\n", at.UTF8String);
     return s;
 }
 
@@ -316,7 +315,7 @@ static int trust_make(NSString *helpers) {
 static int base_make(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     /* A higher number whenever this file writes something else to the disk. */
-    NSMutableString *recipe = [[@"20 " stringByAppendingString:kept_jobs] mutableCopy];
+    NSMutableString *recipe = [[@"21 " stringByAppendingString:kept_jobs] mutableCopy];
     [recipe appendFormat:@" %@", NSProcessInfo.processInfo.operatingSystemVersionString];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];

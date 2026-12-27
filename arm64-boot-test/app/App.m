@@ -107,6 +107,7 @@ static NSString *with_times(NSMutableString *waiting, NSString *new, BOOL all) {
     env[@"UVM_CLICK"] = [NSString stringWithFormat:@"%.3f", click];
     env[@"UVM_APP_START"] = [NSString stringWithFormat:@"%.3f", launched];
     env[@"UVM_STAMP"] = @"1";
+    env[@"UVM_SCREEN"] = [NSString stringWithFormat:@"%.0fx%.0f@%d", NSScreen.mainScreen.frame.size.width, NSScreen.mainScreen.frame.size.height, NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1];
     t.environment = env;
     NSString *head = [NSString stringWithFormat:@"clicked: %@. It is start %d since macOS Boot Test was opened, %.1f s ago; its window was there after %.0f ms\n",
                                                 [arguments[0] hasPrefix:@"remote"] ? @"remote session" : [arguments[0] isEqual:@"lab"] ? @"experiments on this Mac" : [arguments[0] hasPrefix:@"tunnel"] ? @"tunnel" : [arguments componentsJoinedByString:@" "],
@@ -142,7 +143,7 @@ static NSString *with_times(NSMutableString *waiting, NSString *new, BOOL all) {
 - (void)report:(id)sender { [self start:@[@"report"]]; }
 #ifndef PREVIEW
 /* Asks with one line of text to edit. The number of the button that was pressed, from 0. */
-static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *buttons, NSString *hint, NSString **line, NSString *choice, BOOL *chosen) {
+static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *buttons, NSString *hint, NSString **line, NSString *choice, BOOL *chosen, NSUInteger usual) {
     NSAlert *a = [NSAlert new];
     NSTextField *field = [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, 420, 24)];
     a.messageText = title;
@@ -152,7 +153,9 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
     field.placeholderString = hint;
     a.accessoryView = field;
     NSButton *tick = choice ? [NSButton checkboxWithTitle:choice target:nil action:nil] : nil;
+    for (NSUInteger i = 0; i < a.buttons.count && usual; i++) a.buttons[i].keyEquivalent = i == usual ? @"\r" : a.buttons[i].keyEquivalent.UTF8String[0] == '\r' ? @"" : a.buttons[i].keyEquivalent;
     if (tick) {
+        tick.state = *chosen ? NSControlStateValueOn : NSControlStateValueOff;
         NSView *both = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 420, 54)];
         field.frame = NSMakeRect(0, 30, 420, 24);
         tick.frame = NSMakeRect(0, 0, 420, 22);
@@ -173,7 +176,7 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
         NSInteger pressed = ask(@"Set up a remote session",
             @"This makes a tunnel in your own Cloudflare account, on a new name of your domain, with Cloudflare's program cloudflared (18 MB from its makers' page on GitHub). "
              "Your browser opens Cloudflare's sign-in, where you pick the domain. Names that exist already are left alone. Nothing is open until you start a session.",
-            @[@"Set Up in Browser", @"Cancel"], @"vm.example.com", &line, nil, NULL);
+            @[@"Set Up in Browser", @"Cancel"], @"vm.example.com", &line, nil, NULL, 0);
         if (!pressed && line.length) [self start:@[@"tunnel-set-up", line]];
         return;
     }
@@ -183,7 +186,7 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
                                     @"twelve hours end it.\n\nFrom inside, two things more can be asked for, by fixed words: that the VM starts again, and pictures of the VM's own windows, "
                                      "which this app draws itself, without recording the screen. It also sees Apple's own files of Rosetta, if this Mac has it, on a disk made for it in the same cache folder. A VM that ends by itself comes back. While the Mac has power it doesn't go to sleep, but its display may." :
                                     @"two hours end it. From inside, a new start of the VM and pictures of the VM's own windows can be asked for."],
-        @[@"Start Session", @"Cancel", @"Remove Tunnel"], @"ssh-ed25519 …", &line, nil, NULL);
+        @[@"Start Session", @"Cancel", @"Remove Tunnel"], @"ssh-ed25519 …", &line, nil, NULL, 0);
     if (!pressed) {
         until = [NSDate dateWithTimeIntervalSinceNow:(long_one ? 12 : 2) * 3600];
         [self start:@[long_one ? @"remote-night" : @"remote", line]];
@@ -212,7 +215,9 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
     NSString *name = remote_name(), *line = remote_key;
     if (!name) return [self remote:sender];
     NSArray<NSNumber *> *hours = @[@1, @3, @6, @12];
-    BOOL windows = NO;
+    NSUserDefaults *kept = NSUserDefaults.standardUserDefaults;
+    BOOL windows = [kept boolForKey:@"experimentsShowWindows"];
+    NSUInteger usual = [hours indexOfObject:@([kept integerForKey:@"experimentsHours"])];
     NSInteger pressed = ask(@"Let experiments run on this Mac?",
         @"Whoever has the private half of this key can run programs on this Mac, not only in a VM, to try and time new versions of the VM.\n\n"
          "They run as your user without administrator rights, in a sandbox: they can write only to ~/Library/Caches/macos-uvm-boot-test/lab, up to 40 GB, and can't read your files, keychain, clipboard, "
@@ -220,10 +225,12 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
          "ONE GAP that macOS's sandbox can't close: they can read how your other open programs were started. That can include passwords or tokens that somebody gave a program on its command line or in its settings.\n\n"
          "They can use the hypervisor, the graphics card, "
          "and up to half of the memory. While it has power, the Mac doesn't go to sleep meanwhile, and with windows its display stays on.\n\n"
-         "Windows are off unless you tick the box. Timing an app up to its picture needs them. With it they can open windows here, and they can see the names of the apps that run, which windows are open and where, not what is in them.\n\n"
+         "Windows only open if the box is ticked. The box and the time are as you chose them last. Timing an app up to its picture needs them. With it they can open windows here, and they can see the names of the apps that run, which windows are open and where, not what is in them.\n\n"
          "The app tries these limits first and opens nothing if one doesn't hold. If only a number of this Mac can be read, like a serial number, it asks you first. Each command shows here, but not text that is sent to a command to read. Stop, quitting the app or the end of the time ends everything that was started.",
-        @[@"1 Hour", @"3 Hours", @"6 Hours", @"12 Hours", @"Cancel"], @"ssh-ed25519 …", &line, @"Let experiments show windows", &windows);
+        @[@"1 Hour", @"3 Hours", @"6 Hours", @"12 Hours", @"Cancel"], @"ssh-ed25519 …", &line, @"Let experiments show windows", &windows, usual == NSNotFound ? 0 : usual);
     if (pressed < 0 || pressed >= (NSInteger)hours.count) return;
+    [kept setBool:windows forKey:@"experimentsShowWindows"];
+    [kept setInteger:hours[pressed].integerValue forKey:@"experimentsHours"];
     until = [NSDate dateWithTimeIntervalSinceNow:hours[pressed].doubleValue * 3600];
     [self start:@[@"lab", line, hours[pressed].stringValue, windows ? @"windows" : @"no-windows"]];
 }

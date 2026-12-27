@@ -7,6 +7,8 @@
 extern void (*windows_resize)(int width, int height);
 /* Runs once, when the guest's window server is there and our program stands in for its Dock, so that apps can start. On the main thread. */
 extern void (*windows_ready)(void);
+/* Whether this process may talk to the Mac's window server. */
+bool windows_possible(void);
 void windows_run(const char *vsock_dir, const char *helper);
 /* For each further app of the guest this program starts once more as "uvm-start --app SOCKET STARTER", which calls windows_for_app. FOLDER gives the path of a copy inside an app folder
  * of that name; NULL keeps all apps in one program. */

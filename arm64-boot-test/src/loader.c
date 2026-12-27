@@ -225,6 +225,46 @@ static void find_halt(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *o
         }
 }
 
+/* Whether a function keeps its argument N, "mov xM, xN" or a store, or writes to where it points. */
+static bool keeps_argument(const uint8_t *code, unsigned n) {
+    for (int i = 0; i < 160; i++) {
+        uint32_t w = rd32(code + 4 * i);
+        if ((w & 0xffffffe0) == (0xaa0003e0 | n << 16)) return true;
+        if (((w & 0x3fc00000) == 0x39000000 || (w & 0x3fe00000) == 0x38000000) && (w & 31) == n) return true;
+        if ((w & 0xffffffe0) == (0xf9000000 | n << 5) || (w & 0xffffffe0) == (0xb9000000 | n << 5)) return true;
+        if ((w & 0x7fc00000) == 0x29000000 && ((w & 31) == n || (w >> 10 & 31) == n)) return true;
+    }
+    return false;
+}
+
+static uint64_t function_at(const uint8_t *code, uint64_t p) {
+    uint64_t q = p;
+    while (q >= 4 && p - q < 0x1000 && rd32(code + q) != 0xd503237f) q -= 4;
+    return rd32(code + q) == 0xd503237f ? q : 0;
+}
+
+/* cs_validate_hash(blobs, pager, offset, data, *bytes_processed, *tainted). Its panic texts say which one it is, and the compiler may have put them into a function of their own. */
+static void find_page_check(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
+    text_use u;
+    if (!find_use(k, klen, "offset not aligned to cshash boundary", &u)) return;
+    const uint8_t *code = k + u.fo;
+    uint64_t at = function_at(code, u.p), apart = at;
+    if (!at) return;
+    if (!keeps_argument(code + at, 5))
+        for (uint64_t p = at = 0; p + 4 <= u.fs && !at; p += 4) {
+            uint32_t w = rd32(code + p);
+            if (w >> 26 == 0x25 && p + (uint64_t)((int64_t)((uint64_t)w << 38) >> 36) == apart) at = function_at(code, p);
+        }
+    if (at && keeps_argument(code + at, 4) && keeps_argument(code + at, 5)) out->page_check_va = u.va + at - lo + out->kc_va;
+}
+
+bool pages_unchecked(uint8_t *ram, const boot_layout *l) {
+    static const uint32_t code[] = {0x52880008 /* mov w8, #0x4000 */, 0xf9000088 /* str x8, [x4]: a whole page is done */, 0xb90000bf /* str wzr, [x5]: nothing wrong with it */,
+                                    0x52800020 /* mov w0, #1: it was checked */, 0xd65f03c0 /* ret */};
+    if (l->page_check_va) memcpy(ram + (l->page_check_va - l->virt_base), code, sizeof code);
+    return l->page_check_va;
+}
+
 static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) {
     const uint8_t *k = in->kernel.data;
     size_t klen = in->kernel.len;
@@ -285,11 +325,13 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
         out->root_check_va = in->root_check_at ? out->kc_va + in->root_check_at : 0;
         out->halt_va = in->halt_at ? out->kc_va + in->halt_at : 0;
         out->variant_va = in->variant_at ? out->kc_va + in->variant_at : 0;
+        out->page_check_va = in->page_check_at ? out->kc_va + in->page_check_at : 0;
         for (int i = 0; i < 3; i++) out->storage_va[i] = in->storage_at[i] ? out->kc_va + in->storage_at[i] : 0;
         return 0;
     }
     find_root_check(k, klen, lo, out);
     find_halt(k, klen, lo, out);
+    find_page_check(k, klen, lo, out);
     const uint8_t *mem = ram + kc_off;
     for (uint64_t o = 0; o + 8 <= out->kc_size; o += 4) {
         if (rd32(mem + o) != 0xd4000002) continue;

@@ -60,9 +60,9 @@ int prepare_kernel(void) {
     for (NSString *n in @[@"kernel.raw", @"devicetree.raw", @"trustcache.raw", @"ramdisk.raw", @"kernel-placed.raw", @"kernel-places.raw"]) [files addObject:in_cache(n)];
     NSString *list = list_file(map_file(@"kernel.raw"));
     if (list) [files addObject:list];
-    if (as_before(@"kernel", files, @"")) return 0;
+    if (as_before(@"kernel", files, @"places 9")) return 0;
     int bad = kernel_make();
-    if (!bad) remember(@"kernel", files, @"");
+    if (!bad) remember(@"kernel", files, @"places 9");
     return bad;
 }
 
@@ -77,6 +77,7 @@ static void make_list(blob kernel, const uint8_t *placed) {
     else printf("list of drivers %zu bytes, Apple's %zu\n", size.bytes, size.was);
 }
 
+#define PLACES 9 /* words of kernel-places.raw before the key calls */
 static int kernel_make(void) {
     machine m = plain_machine(1);
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"), .trustcache = map_file(@"trustcache.raw"),
@@ -85,14 +86,15 @@ static int kernel_make(void) {
     boot_layout l;
     uint8_t *ram = mmap(NULL, m.ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
     if (ram == MAP_FAILED || boot_place(&m, &in, ram, &l)) return fprintf(stderr, "error: the kernel can't be prepared\n"), 1;
-    uint32_t places[8 + MAX_SITES] = {l.sleep_va ? (uint32_t)(l.sleep_va - l.kc_va) : 0, l.sleep_ms, l.root_check_va ? (uint32_t)(l.root_check_va - l.kc_va) : 0,
+    uint32_t places[PLACES + MAX_SITES] = {l.sleep_va ? (uint32_t)(l.sleep_va - l.kc_va) : 0, l.sleep_ms, l.root_check_va ? (uint32_t)(l.root_check_va - l.kc_va) : 0,
                                       l.halt_va ? (uint32_t)(l.halt_va - l.kc_va) : 0, 0};
     for (int i = 0; i < 3; i++) places[4 + i] = l.storage_va[i] ? (uint32_t)(l.storage_va[i] - l.kc_va) : 0;
     places[7] = l.variant_va ? (uint32_t)(l.variant_va - l.kc_va) : 0;
-    for (int i = 0; i < l.nsites; i++) places[8 + i] = (uint32_t)(l.site_va[i] - l.kc_va);
+    places[8] = l.page_check_va ? (uint32_t)(l.page_check_va - l.kc_va) : 0;
+    for (int i = 0; i < l.nsites; i++) places[PLACES + i] = (uint32_t)(l.site_va[i] - l.kc_va);
     NSData *k = [NSData dataWithBytesNoCopy:ram + (l.kc_pa - m.ram_base) length:l.kc_size freeWhenDone:NO];
     BOOL ok = [k writeToFile:in_cache(@"kernel-placed.raw") atomically:YES] &&
-              [[NSData dataWithBytes:places length:(NSUInteger)(8 + l.nsites) * 4] writeToFile:in_cache(@"kernel-places.raw") atomically:YES];
+              [[NSData dataWithBytes:places length:(NSUInteger)(PLACES + l.nsites) * 4] writeToFile:in_cache(@"kernel-places.raw") atomically:YES];
     if (ok) make_list(in.kernel, ram + (l.kc_pa - m.ram_base));
     munmap(ram, m.ram_size);
     return !ok;
@@ -110,7 +112,7 @@ void also_trust(NSString *disk) {
 /* Off until starts with it were measured on a Mac. */
 #define SHORT_LIST false
 
-typedef struct { bool short_list, own, sleep, base, base_disk, graphics, sip, key_storage; uint16_t storage_ms; } words_given;
+typedef struct { bool short_list, own, sleep, base, base_disk, graphics, sip, key_storage, check_pages; uint16_t storage_ms; } words_given;
 
 static NSString *take_words(NSString *args, NSMutableString *tree, words_given *g) {
     NSMutableArray *rest = [NSMutableArray array];
@@ -121,6 +123,7 @@ static NSString *take_words(NSString *args, NSMutableString *tree, words_given *
         else if ([w isEqual:@"+own"]) g->own = true;
         else if ([w isEqual:@"+sleep"]) g->sleep = true;
         else if ([w isEqual:@"+sip"]) g->sip = true;
+        else if ([w isEqual:@"+check-pages"]) g->check_pages = true;
         else if ([w isEqual:@"+base"]) g->base = true;
         else if ([w isEqual:@"+base-disk"]) g->base_disk = true;
         else if ([w isEqual:@"+gfx"]) g->graphics = true;
@@ -177,13 +180,14 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     else in.ramdisk = map_file(disk);
     blob sites = map_kernel ? map_file(@"kernel-places.raw") : (blob){NULL, 0};
     const uint32_t *places = (const uint32_t *)sites.data;
-    if (map_kernel && sites.len < 32) return fprintf(stderr, "error: the prepared kernel is missing\n"), -1;
+    if (map_kernel && sites.len < 4 * PLACES) return fprintf(stderr, "error: the prepared kernel is missing\n"), -1;
     if (map_kernel) {
         in.sleep_at = places[0], in.sleep_ms = places[1], in.root_check_at = places[2], in.halt_at = places[3];
         memcpy(in.storage_at, places + 4, sizeof in.storage_at);
         in.variant_at = places[7];
-        in.sites = places + 8;
-        in.nsites = (int)(sites.len / 4) - 8;
+        in.page_check_at = places[8];
+        in.sites = places + PLACES;
+        in.nsites = (int)(sites.len / 4) - PLACES;
     }
     if (!in.kernel.data || !in.devicetree.data || !in.trustcache.data || (!in.ramdisk.len && !g.base_disk)) {
         fprintf(stderr, "run \"fetch\" first\n");
@@ -211,6 +215,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     else if (!g.sleep) *wait &= ~(0xffffu << 5);
     if (g.base_disk && !l->root_check_va) printf("note the check of the root disk wasn't found in this kernel\n");
     else if (g.base_disk) *(uint32_t *)(*ram + (l->root_check_va - l->virt_base)) = 0xd503201f;
+    if (!g.check_pages && !pages_unchecked(*ram, l)) printf("note the check of signed pages wasn't found in this kernel\n");
     if (g.storage_ms && !storage_answers_late(*ram, l, g.storage_ms)) printf("note the key store's storage wasn't found in this kernel\n");
     if (!l->halt_va) printf("note the kernel's halt wasn't found, so the VM doesn't see its shutdown\n");
     else *(uint32_t *)(*ram + (l->halt_va - l->virt_base)) = 0xd4000002 | HALTED << 5;

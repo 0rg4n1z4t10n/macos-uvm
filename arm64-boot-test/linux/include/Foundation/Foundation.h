@@ -122,12 +122,14 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @interface NSNumber : NSObject <NSCopying>
 @property (readonly) BOOL boolValue;
 @property (readonly) int intValue;
+@property (readonly) NSInteger integerValue;
 @property (readonly) NSUInteger unsignedIntegerValue;
 @property (readonly) double doubleValue;
 @property (readonly) long long longLongValue;
 @property (readonly) unsigned long long unsignedLongLongValue;
 @property (readonly, copy) NSString *stringValue;
 + (NSNumber *)numberWithBool:(BOOL)v;
++ (NSNumber *)numberWithInteger:(NSInteger)v;
 + (NSNumber *)numberWithChar:(char)v;
 + (NSNumber *)numberWithUnsignedChar:(unsigned char)v;
 + (NSNumber *)numberWithShort:(short)v;
@@ -367,9 +369,12 @@ enum { NSAppleEventSendWaitForReply = 3 };
 - (id)addObserverForName:(NSString *)n object:(id)o queue:(id)q usingBlock:(void (^)(NSNotification *n))b;
 @end
 @interface NSUserDefaults : NSObject
+@property (class, readonly, strong) NSUserDefaults *standardUserDefaults;
 - (instancetype)initWithSuiteName:(NSString *)n;
 - (BOOL)boolForKey:(NSString *)k;
 - (void)setBool:(BOOL)b forKey:(NSString *)k;
+- (NSInteger)integerForKey:(NSString *)k;
+- (void)setInteger:(NSInteger)v forKey:(NSString *)k;
 @end
 typedef NSString *NSNotificationName;
 @interface NSTimer : NSObject
