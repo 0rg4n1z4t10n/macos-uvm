@@ -18,14 +18,14 @@ def library():
     return l
 
 
-def join(v, kernel, names, have):
+def join(v, kernel, names, have, more=0):
     k = v.open("/System/Library/Kernels/" + kernel)
     sets = plistlib.dumps(plistlib.loads(segment(k, b"__LINKINFO").rstrip(b"\0")))
     parts = [Part(b"com.apple.kernel", b"/System/Library/Kernels", kernel.encode(), k, len(k), None, 0)]
     for n in names:
         d = have[n]
         exe = arm64e(v.open(d["exe"])) if d["exe"] and "OSKernelResource" not in d["info"] else None
-        about = plistlib.dumps(d["info"])
+        about = plistlib.dumps(dict(d["info"], Room="x" * more) if n == "com.apple.kpi.bsd" else d["info"])
         parts.append(Part(n.encode(), d["path"].encode(), d["exe"][len(d["path"]) + 1:].encode() if d["exe"] else None, exe, len(exe or b""), about, len(about)))
     size, note = ctypes.c_size_t(), ctypes.create_string_buffer(2000)
     t = time.time()
@@ -71,6 +71,8 @@ if __name__ == "__main__":
     have = drivers(v)
     b = join(v, "kernel.release.t8101", [x["CFBundleIdentifier"] for x in info if x["CFBundleIdentifier"] in have], have)
     A, B = segments(a), segments(b)
+    b = join(v, "kernel.release.t8101", [x["CFBundleIdentifier"] for x in info if x["CFBundleIdentifier"] in have], have, A["__PRELINK_INFO"][1] - B["__PRELINK_INFO"][1])
+    B = segments(b)
     for n in A:
         print(f"{n:16} Apple {A[n][0]:x} +{A[n][1]:x}, ours", f"{B[n][0]:x} +{B[n][1]:x}" if n in B else "none")
     ea, eb = entries(a), entries(b)
@@ -79,9 +81,8 @@ if __name__ == "__main__":
     i = [x for x, _ in ea].index("com.apple.iokit.IOPCIFamily")
     for q in (0, i):
         for x, y in zip(commands(a, ea[q][1]), commands(b, eb[q][1])):
-            print("=" if x == y else "A", x)
             if x != y:
-                print("O", y)
+                print("A", x, "\nO", y)
     total = collections.Counter()
     shown = collections.Counter()
     for (n, pa), (_, pb) in zip(ea, eb):
@@ -101,7 +102,7 @@ if __name__ == "__main__":
                         k = f"{g}/{s}"
                         total[k] += 1
                         shown[k] += 1
-                        if shown[k] <= 6:
+                        if shown[k] <= 12:
                             print("differs", n, k, hex(q), x[q & ~7:(q & ~7) + 8].hex(), y[q & ~7:(q & ~7) + 8].hex())
     print(total)
     for kernel in ("kernel.release.vmapple",):

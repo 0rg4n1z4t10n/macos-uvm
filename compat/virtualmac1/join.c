@@ -723,7 +723,7 @@ uint8_t *join(const join_part *in, int count, const char *sets, size_t sets_size
     qsort(w->p + 1, w->count - 1, sizeof(part), by_place);
     bool ok = true;
     for (size_t i = 0; ok && i < w->count; i++) ok = !w->p[i].m || read_part(w, &w->p[i]);
-    if (ok) w->base = w->p[0].base, t = describe(w, id), w->size[INFO] = t.n, ok = !w->bad;
+    if (ok) w->base = w->p[0].base, t = describe(w, id), w->size[INFO] = t.n + 128 * w->count /* for the addresses that aren't known yet */, ok = !w->bad;
     free(t.text), t = (words){0};
     uint64_t chains = 0;
     if (ok && (ok = lay_out(w))) {
@@ -754,8 +754,9 @@ uint8_t *join(const join_part *in, int count, const char *sets, size_t sets_size
         id[6] = (id[6] & 15) | 0x30, id[8] = (id[8] & 63) | 0x80;
         write_top(w, (uint32_t)chains, chains_size, id);
         t = describe(w, id);
-        memcpy(w->image + w->start[INFO], t.text, t.n);
-        snprintf(note, room, "%zu parts, %llu bytes, %u references moved, %zu pointers, %u of them to other parts, %u taken from the class above, %u optional names not there", w->count,
+        ok = t.n <= w->size[INFO] || stop(w, "the drivers' descriptions grew");
+        if (ok) memcpy(w->image + w->start[INFO], t.text, t.n);
+        if (ok) snprintf(note, room, "%zu parts, %llu bytes, %u references moved, %zu pointers, %u of them to other parts, %u taken from the class above, %u optional names not there", w->count,
                  (unsigned long long)w->end, w->moved, w->fixes, w->bound, w->patched, w->unresolved);
         *size = w->end;
     }
