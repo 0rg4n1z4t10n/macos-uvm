@@ -1,0 +1,12 @@
+26.6.2 25G83 arm64eBaseSystem.dmg 1015073608 bytes, 1562348679 unpacked, a disk image
+dyld_shared_cache_arm64e | flags 0x80020 uid 0 gid 80 mode 100755 (4)
+dyld_shared_cache_arm64e.01 | flags 0x80020 uid 0 gid 80 mode 100755 (2)
+launchd | flags 0x80020 uid 0 gid 0 mode 100755 (2)
+dyld | flags 0x80000 uid 0 gid 0 mode 40755 (2); flags 0x80000 uid 0 gid 80 mode 40755 (2); flags 0x80020 uid 0 gid 0 mode 100755 (2)
+mount | flags 0x80020 uid 0 gid 0 mode 100555 (2)
+bash | flags 0x80020 uid 0 gid 0 mode 100555 (2)
+sh | flags 0x0 uid 0 gid 0 mode 120755 (2); flags 0x80020 uid 0 gid 0 mode 100755 (2)
+libSystem.B.dylib | no record
+launchd.plist | flags 0x80000 uid 0 gid 80 mode 100644 (2)
+SystemVersion.plist | flags 0x80000 uid 0 gid 0 mode 100444 (2)
+WindowServer | flags 0x80020 uid 0 gid 0 mode 100755 (2); flags 0x0 uid 88 gid 88 mode 40755 (2)

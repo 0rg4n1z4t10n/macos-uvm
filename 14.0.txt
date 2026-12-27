@@ -1,0 +1,12 @@
+14.0 23A344 022-13450-622.dmg 2027079320 bytes, 2027079320 unpacked, a disk image
+dyld_shared_cache_arm64e | flags 0x80000 uid 0 gid 80 mode 100755 (5); flags 0x0 uid 0 gid 80 mode 100755 (1)
+dyld_shared_cache_arm64e.01 | no record
+launchd | flags 0x80000 uid 0 gid 0 mode 100755 (2)
+dyld | flags 0x80000 uid 0 gid 0 mode 40755 (5); flags 0x80000 uid 0 gid 0 mode 100755 (2); flags 0x0 uid 0 gid 0 mode 40755 (1)
+mount | flags 0x80000 uid 0 gid 0 mode 100555 (2)
+bash | flags 0x80000 uid 0 gid 0 mode 100555 (2)
+sh | flags 0x80000 uid 0 gid 0 mode 100755 (3); flags 0x0 uid 0 gid 0 mode 120755 (2)
+libSystem.B.dylib | no record
+launchd.plist | flags 0x80000 uid 0 gid 80 mode 100644 (4); flags 0x0 uid 0 gid 80 mode 100644 (3)
+SystemVersion.plist | flags 0x80000 uid 0 gid 0 mode 100444 (2)
+WindowServer | flags 0x80000 uid 0 gid 0 mode 100755 (2)
