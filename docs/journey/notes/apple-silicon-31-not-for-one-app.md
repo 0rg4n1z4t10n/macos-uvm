@@ -7,7 +7,8 @@ That's not sustainable when we try a full boot of macOS or 3rd-party application
 
 He is right, and the find itself says so. It works because we know which file Terminal writes, and that it takes two starts. For the next app we would have to look again, and for an app that nobody has seen before there is nothing at all.
 
-So it's off now, behind a switch, and the figure we quote went back up to about 1.15 s. The rule from here on: a cut counts if it needs no app's name and holds for two other apps too, measured.
+So it's off now, behind a switch, and the figure we quote went back up to about 1.15 s. The rule from here on, after a milder second message: a cut may help only some of Apple's apps, but more than one. If the
+settings of a first start can be kept for any app, without knowing its name, they may come back.
 
 **What stays from it:** the way it was found. Reading whole chains of calls from outside the VM works for any program.
 

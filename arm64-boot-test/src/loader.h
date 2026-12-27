@@ -63,6 +63,7 @@ typedef struct {
     uint64_t release_type_va; /* where launchd tells a kernel of macOS 12 to 15 that this is a restore system, 0 if it wasn't found or isn't needed */
     int nssbs;
     uint64_t ssbs_va[MAX_SSBS]; /* where a kernel up to macOS 13.3.1 expects a bit that newer processors don't have */
+    uint64_t vram_size; /* the display's memory, which the kernel doesn't manage */
     int darwin; /* its version, 2104 for 21.4: 21 is macOS 12, 25 is 26; 0 if it doesn't say */
     bool old_nvram;
     int nkexts;

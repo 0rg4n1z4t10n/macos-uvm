@@ -81,6 +81,10 @@ static blob make_tree(void) {
     dt_set(dt_ensure(r, "arm-io/pcie"), "ranges", window, 28);
     dt_set32(dt_path(r, "arm-io/pcie"), "interrupt-base", 64);
     dt_ensure(r, "arm-io/avp-ctrr");
+    for (int i = 0; i < 2; i++) {
+        dt_node *n = dt_ensure(r, i ? "arm-io/iosurface-mapper" : "arm-io/gfx");
+        dt_set(n, "reg", (uint64_t[2]){0x4000u * (unsigned)i, 0x4000}, 16), dt_set32(n, "interrupts", 40u + (unsigned)i);
+    }
     dt_ensure(r, "arm-io/avp-sealed-registers");
     dt_ensure(r, "arm-io/avp-rtc");
     dt_ensure(r, "arm-io/pl031-rtc");
@@ -157,7 +161,13 @@ int main(void) {
     dt_node *t = dt_parse(P(l.dt_pa), l.dt_size);
     assert(!memcmp(dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->data, "3VVN", 4));
     memcpy(in.kernel.data + 0x5301 + 22, "21.3", 4);
-    assert(!boot_place(&m, &in, ram, &l) && l.darwin == 2103);
+    assert(!boot_place(&m, &in, ram, &l) && l.darwin == 2103 && !l.vram_size && rd(P(l.bootargs_pa) + 24) == m.ram_size - 0x1000000);
+    in.graphics = true;
+    assert(!boot_place(&m, &in, ram, &l) && l.vram_size == 128u << 20 && rd(P(l.bootargs_pa) + 24) == m.ram_size - 0x1000000 - l.vram_size);
+    t = dt_parse(P(l.dt_pa), l.dt_size);
+    assert(rd(dt_get(dt_path(t, "vram"), "reg")->data) == m.ram_base + m.ram_size - 0x1000000 - l.vram_size && rd(dt_get(dt_path(t, "vram"), "reg")->data + 8) == l.vram_size);
+    in.graphics = false;
+    assert(!boot_place(&m, &in, ram, &l));
     t = dt_parse(P(l.dt_pa), l.dt_size);
     const uint8_t *store = dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->data;
     static const char *const names[] = {"2nvram", "2common", "2system", "wwwwwwwwwwww"};

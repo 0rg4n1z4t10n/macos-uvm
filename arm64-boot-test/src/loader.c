@@ -425,6 +425,7 @@ static void absent(dt_node *n, const char *name) {
 }
 
 #define NVRAM_BANK 0x10000u
+#define VRAM (128ull << 20)
 
 static void nvram_part(uint8_t *at, uint8_t kind, const char *name, uint32_t len) {
     uint32_t sum = kind;
@@ -536,6 +537,7 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     }
 
     dt_setrange(dt_ensure(root, "pram"), "reg", panic_pa, 0x1fc000);
+    if (l->vram_size) dt_setrange(dt_ensure(root, "vram"), "reg", panic_pa - l->vram_size, l->vram_size);
     dt_remove_child(root, "osenvironments");
     dt_ensure(root, "defaults");
 
@@ -652,8 +654,10 @@ int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layou
 
     dt_node *root = dt_parse(in->devicetree.data, in->devicetree.len);
     if (!root) FAIL("the device tree can't be read");
-    uint64_t usable = m->ram_size - 0x1000000;
-    uint64_t panic_pa = m->ram_base + usable;
+    const uint64_t panic_pa = m->ram_base + m->ram_size - 0x1000000;
+    /* The window server of macOS 12 to 26 takes its pictures' memory from "PurpleGfxMem", which IOSurface makes of the tree's entry for the display's memory, and waits for ever without it. */
+    out->vram_size = in->graphics && out->darwin && out->darwin < 2600 ? VRAM : 0;
+    const uint64_t usable = panic_pa - out->vram_size - m->ram_base;
     out->dt_pa = out->kc_pa + out->kc_size;
     if (fill_tree(m, in, root, out, panic_pa)) {
         dt_free(root);
@@ -663,7 +667,7 @@ int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layou
     out->bootargs_pa = out->dt_pa + ALIGN(out->dt_size, PAGE);
     out->ramdisk_pa = out->bootargs_pa + PAGE;
     out->top_pa = out->ramdisk_pa + ALIGN(in->ramdisk.len, PAGE);
-    if (out->top_pa + 0x10000000 > panic_pa) {
+    if (out->top_pa + 0x10000000 > m->ram_base + usable) {
         dt_free(root);
         FAIL("the guest has too little memory");
     }

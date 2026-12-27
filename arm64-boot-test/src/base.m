@@ -54,6 +54,11 @@ static NSString *kept_jobs = @"^com\\.apple\\.(MobileFileIntegrity|trustd|trustd
                              "containermanagerd|containermanagerd\\.system|displaypolicyd|diskarbitrationd|storagekitd|startupdiskhelper|securityd|securityd\\.system|secd|iconservices\\..*|cvmsServ|audio\\..*|"
                              "powerd|UserEventAgent-System|systemstatusd|configd|sandboxd|security\\.authhost|bsd\\.dirhelper|mDNSResponder.*|xpc\\.smd|pluginkit\\.pkd)$";
 
+static int macos_of(NSString *root) { return [[NSDictionary dictionaryWithContentsOfFile:[root stringByAppendingString:@"/System/Library/CoreServices/SystemVersion.plist"]][@"ProductVersion"] intValue]; }
+
+/* uvm-task is marked as arm64e, which saves a second mapping of the libraries. Up to macOS 26 a program with only the mark ends at once. */
+static NSString *task_for(NSString *root) { return macos_of(root) < 27 ? @"uvm-task-plain" : @"uvm-task"; }
+
 static NSDictionary *our_job(NSString *name, NSArray *args) {
     NSString *label = [@"com.github.uvm." stringByAppendingString:name];
     return @{@"Label": label, @"RunAtLoad": @YES, @"KeepAlive": @YES, @"POSIXSpawnType": @"Interactive",
@@ -142,11 +147,13 @@ static void change_jobs(NSMutableString *spec, NSString *root, NSString *helpers
         if ([e.fileAttributes.fileType isEqual:NSFileTypeDirectory] && ![p hasPrefix:@"private/etc"]) [folders appendBytes:p.fileSystemRepresentation length:strlen(p.fileSystemRepresentation) + 1];
     [spec appendFormat:@"file\t%@\t/usr/local/uvm/folders\t644\n", write_file(@"folders", folders)];
     /* In recovery AppKit turns off what needs a Dock, such as the button that minimizes a window. uvm-window stands in for the Dock here.
+     * Up to macOS 26 it stays as Apple has it: AppKit there would ask for Spotlight's library, which recovery lacks, and end the program.
      * And its windows would fade in and out over the guest's black screen, which looks black on the Mac. The Mac's own windows move instead. */
+    NSDictionary *preferences = macos_of(root) < 27 ? @{@"NSAutomaticWindowAnimationsEnabled": @NO} : @{@"NSRunningInBaseSystem": @NO, @"NSAutomaticWindowAnimationsEnabled": @NO};
     [spec appendFormat:@"file\t%@\t/usr/local/uvm/preferences.plist\t644\n",
-                       write_file(@"preferences.plist", [NSPropertyListSerialization dataWithPropertyList:@{@"NSRunningInBaseSystem": @NO, @"NSAutomaticWindowAnimationsEnabled": @NO} format:NSPropertyListXMLFormat_v1_0 options:0 error:nil])];
+                       write_file(@"preferences.plist", [NSPropertyListSerialization dataWithPropertyList:preferences format:NSPropertyListXMLFormat_v1_0 options:0 error:nil])];
     /* Recovery has a script for it, whose shell starts others. */
-    [spec appendFormat:@"file\t%@/uvm-task\t/usr/libexec/rc.temporaryDataVolume\t755\n", helpers];
+    [spec appendFormat:@"file\t%@/%@\t/usr/libexec/rc.temporaryDataVolume\t755\n", helpers, task_for(root)];
     [spec appendFormat:@"file\t%@\t%@/private/etc/rc.cdrom.sh\t555\n", write_file(@"rc.cdrom.sh", [@"#!/bin/sh\nexit 0\n" dataUsingEncoding:NSUTF8StringEncoding]), template];
 }
 
@@ -192,7 +199,7 @@ static NSString *tasks(NSString *root, NSString *helpers) {
     for (NSString *at in all)
         if ([NSFileManager.defaultManager fileExistsAtPath:[root stringByAppendingString:at]])
             [s appendString:[at isEqual:INIT_DATA] ? @"link\t" INIT_DATA ".apple\tseputil\n" : [NSString stringWithFormat:@"file\t%@%@\t%@.apple\t755\n", root, at, at]],
-                [s appendFormat:@"file\t%@/uvm-task\t%@\t755\n", helpers, at], printf("a task before launchd's services: %s\n", at.UTF8String);
+                [s appendFormat:@"file\t%@/%@\t%@\t755\n", helpers, task_for(root), at], printf("a task before launchd's services: %s\n", at.UTF8String);
     return s;
 }
 
@@ -292,7 +299,7 @@ void remember(NSString *name, NSArray<NSString *> *files, NSString *more) { [fac
 static int base_make(NSString *helpers);
 int base_prepare(NSString *helpers) {
     NSMutableArray *files = [@[own_file()] mutableCopy];
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote", @"hostfs"]) [files addObject:[helpers stringByAppendingPathComponent:n]];
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-task-plain", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote", @"hostfs"]) [files addObject:[helpers stringByAppendingPathComponent:n]];
     for (NSString *n in @[@"base.img", @"base-trust.raw", @"base-volume.txt", @"base-recipe.txt"]) [files addObject:in_cache(n)];
     if (as_before(@"base", files, @"")) return 0;
     int bad = base_make(helpers);
@@ -303,7 +310,7 @@ int base_prepare(NSString *helpers) {
 /* The kernel's list of trusted programs: Apple's and ours. It's quick to make, so new programs of ours in the layer don't cost a new disk. */
 static int trust_make(NSString *helpers) {
     blob list = map_file(@"base-trustcache.raw");
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote"]) {
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-task-plain", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote"]) {
         NSData *code = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint8_t hash[20];
         if (!code && [n isEqual:@"uvm-remote"]) continue; /* only the test app has it */
