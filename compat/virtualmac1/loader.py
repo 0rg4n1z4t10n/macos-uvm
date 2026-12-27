@@ -73,6 +73,8 @@ def code(f):
         except Exception as x:
             print("unpacking", repr(x)[:100])
             return 0
+        if len(b) != size:
+            print("unpacked to", len(b), "of", size, "from", n, ctypes.string_at(at, 16).hex(), ctypes.string_at(at + n - 16, 16).hex())
         ctypes.memmove(to, b, min(len(b), size))
         return len(b)
     return CODE(run)
@@ -85,6 +87,13 @@ u = l.udif_open(keep[0], None, im.files[pick["OS"]["Info"]["Path"]][2])
 w = u and l.volume_open(ctypes.cast(l.udif_read, ctypes.c_void_p), u)
 print("disk open", bool(u), "volume open", bool(w))
 os.makedirs("/tmp/ext", exist_ok=True)
+if "read" in sys.argv:
+    for f in ("Libsystem.kext/Contents/Info.plist", "ALF.kext/Contents/_CodeSignature/CodeResources"):
+        o = v.find(top + f)[0]
+        a = v.xattrs(o)
+        print(f, "size", v.size(o), {k: (x if isinstance(x, int) else str(x)[:80]) for k, x in a.items()} if isinstance(a, dict) else str(a)[:300])
+        print("copied", l.volume_copy(w, (top + f).encode(), b"/tmp/ext/one"))
+    sys.exit()
 files = 0
 for t in sorted({x.split(" ")[1].split("/")[0] for x in lines}) if w else []:
     n = l.volume_copy(w, (top + t).encode(), f"/tmp/ext/{t}".encode())

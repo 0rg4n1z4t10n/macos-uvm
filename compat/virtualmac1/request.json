@@ -1,1 +1,1 @@
-{"commands":["python3 same.py 20E232","python3 loader.py 20E232","python3 loader.py 21A559 shipped","python3 who.py 20E232 __ZN24AppleVirtualPlatformXART4loadEv __ZN24AppleVirtualPlatformXART4saveEv _storageWrite _os_variant_has_internal_diagnostics"],"for":"our own joining of a kernel with its drivers, and the boot test's loader with it, beside the first kernel that Apple joined for a VM"}
+{"commands":["python3 loader.py 20E232 read"],"for":"why the program for the Mac cannot read some files"}
