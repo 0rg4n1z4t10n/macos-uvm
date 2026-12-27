@@ -539,8 +539,8 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
 
     dt_setrange(dt_ensure(root, "pram"), "reg", panic_pa, 0x1fc000);
     if (l->vram_size) dt_setrange(dt_ensure(root, "vram"), "reg", panic_pa - l->vram_size, l->vram_size);
-    /* AppKit in macOS 12 asks for the color of the Mac's case. If this doesn't say that there is only one, it waits 5 s for a part that only a real Mac has. */
-    if (l->darwin / 100 == 21) dt_set32(dt_ensure(root, "product"), "device-colors", 0);
+    /* AppKit in macOS 11 and 12 asks for the color of the Mac's case. If this doesn't say that there is only one, it waits 5 s for a part that only a real Mac has. */
+    if (l->darwin / 100 == 20 || l->darwin / 100 == 21) dt_set32(dt_ensure(root, "product"), "device-colors", 0);
     dt_remove_child(root, "osenvironments");
     dt_ensure(root, "defaults");
 

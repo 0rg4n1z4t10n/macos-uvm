@@ -2,6 +2,10 @@
 #import "image.h"
 #include "own.h"
 #include "shorten.h"
+#include "../old/place.h"
+#if __arm64__
+#include "../old/machine.h"
+#endif
 #include <copyfile.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -92,7 +96,11 @@ static int kernel_make(void) {
     if (!in.kernel.data || !in.devicetree.data || !in.trustcache.data || !in.ramdisk.data) return 1;
     boot_layout l;
     uint8_t *ram = mmap(NULL, m.ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
-    if (ram == MAP_FAILED || boot_place(&m, &in, ram, &l)) return fprintf(stderr, "error: the kernel can't be prepared\n"), 1;
+    old_machine = old_kernel(in_cache(@"kernel.raw").fileSystemRepresentation);
+#if __arm64__
+    if (old_machine) old_spare = spare_register();
+#endif
+    if (ram == MAP_FAILED || (old_machine ? old_boot_place : boot_place)(&m, &in, ram, &l)) return fprintf(stderr, "error: the kernel can't be prepared\n"), 1;
     if (!has_ssbs()) without_ssbs(ram, &l);
     uint32_t places[PLACES + MAX_SITES] = {l.sleep_va ? (uint32_t)(l.sleep_va - l.kc_va) : 0, l.sleep_ms, l.root_check_va ? (uint32_t)(l.root_check_va - l.kc_va) : 0,
                                       l.halt_va ? (uint32_t)(l.halt_va - l.kc_va) : 0, 0};
@@ -212,7 +220,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     load_ms[1] = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e6;
     *ram = mmap(NULL, m->ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
     if (*ram == MAP_FAILED) return -1;
-    if (boot_place(m, &in, *ram, l)) {
+    if ((old_machine ? old_boot_place : boot_place)(m, &in, *ram, l)) {
         fprintf(stderr, "error: %s\n", l->error);
         return -1;
     }

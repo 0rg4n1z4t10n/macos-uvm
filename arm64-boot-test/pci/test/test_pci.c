@@ -252,9 +252,13 @@ test_registers(void)
 				mmio_write(vm.common + VIRTIO_PCI_COMMON_Q_DESCLO + part * 8u, 8,
 					   RAM_BASE + bad[i][part]);
 			CHECK(mmio_read(vm.common + VIRTIO_PCI_COMMON_Q_USEDLO, 8) == RAM_BASE + bad[i][2]);
+			/* As macOS 11.0's driver writes it. */
+			if (i == nitems(bad) - 1)
+				vio_write(VIRTIO_PCI_COMMON_Q_USEDHI, 4, 0);
 			vio_write(VIRTIO_PCI_COMMON_Q_ENABLE, 2, 1);
 			CHECK(vio_read(VIRTIO_PCI_COMMON_Q_ENABLE, 2) == (i == nitems(bad) - 1));
 		}
+		CHECK(mmio_read(vm.common + VIRTIO_PCI_COMMON_Q_USEDLO, 8) == RAM_BASE + 0x2000);
 		/* An enabled queue stays as it is. */
 		vio_write(VIRTIO_PCI_COMMON_Q_SIZE, 2, 1);
 		vio_write(VIRTIO_PCI_COMMON_Q_DESCLO, 4, 0);

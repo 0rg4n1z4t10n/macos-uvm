@@ -1,4 +1,5 @@
 #include "hv.h"
+#include "../old/machine.h"
 #include "aes.h"
 #include "ask.h"
 #include "decode.h"
@@ -65,9 +66,11 @@ void vm_defaults(machine *m, uint64_t mem_mb, int ncpus) {
     HV_OK(hv_gic_get_redistributor_size(&s));
     m->gicr_size = s * (size_t)ncpus;
     m->timebase = guest_clock_rate();
+    if (old_machine) old_defaults(m);
 }
 
 void vm_pci(machine *m) {
+    if (old_machine) { old_pci(m); return; }
     m->ecam = 0x40000000;
     m->ecam_size = 0x10000000;
     m->pci_mem = 0x50000000;
@@ -81,10 +84,12 @@ void vm_create(const machine *m, void *ram) {
     HV_OK(hv_vm_config_get_max_ipa_size(&bits));
     HV_OK(hv_vm_config_set_ipa_size(c, bits));
     HV_OK(hv_vm_create(c));
+    if (!old_machine) {
     hv_gic_config_t g = hv_gic_config_create();
     HV_OK(hv_gic_config_set_distributor_base(g, m->gicd));
     HV_OK(hv_gic_config_set_redistributor_base(g, m->gicr));
     HV_OK(hv_gic_create(g));
+    }
     HV_OK(hv_vm_map(ram, m->ram_base, m->ram_size, HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC));
 }
 
@@ -198,9 +203,11 @@ static uint64_t aes_access(uint32_t off, unsigned size, bool write, uint64_t v) 
     return r;
 }
 
+static _Thread_local int self; /* the processor of this thread, set for an old machine only */
+static uint64_t psci_on(uint64_t mpidr, uint64_t entry, uint64_t context);
 static uint64_t device(uint64_t pc, uint64_t pa, unsigned size, bool write, uint64_t v) {
     n_mmio++;
-    if (pa >= M->gicd && pa < M->gicr + M->gicr_size) {
+    if (!old_machine && pa >= M->gicd && pa < M->gicr + M->gicr_size) {
         static int told;
         if (!told++) printf("note the framework passed on an interrupt controller access at %#llx\n", pa);
     }
@@ -211,6 +218,11 @@ static uint64_t device(uint64_t pc, uint64_t pa, unsigned size, bool write, uint
         break;
     }
     if (O->graphics && gfx_access(pa, size, write, &v)) return v;
+    unsigned starts;
+    if (old_machine && old_access(self, pc, pa, size, write, &v, &starts)) {
+        for (int i = 1; starts; i++) if (starts >> i & 1) starts &= ~(1u << i), psci_on((uint64_t)i, L->entry_pa & ~0xfffull, 0);
+        return v;
+    }
     if (M->ecam && pci_access(pa, size, write, &v)) return v;
     static const uint8_t pl031_id[] = {0x31, 0x10, 0x04, 0x00, 0x0d, 0xf0, 0x05, 0xb1};
     uint64_t off = pa & 0xffff;
@@ -368,7 +380,7 @@ static bool wait_for_start(cpu_t *c) {
         hv_vcpu_get_sys_reg(c->vcpu, actlr, &after);
         fprintf(stderr, "processor %d, memory in Intel's order: %#x %#x, %#llx before, %#llx after\n", c->id, got, set, (unsigned long long)before, (unsigned long long)after);
     }
-    set_all_keys(c);
+    if (!old_machine) set_all_keys(c);
     set_pc(c, c->entry);
     set_reg(c, 0, c->context);
     set_reg(c, 30, c->entry);
@@ -424,6 +436,7 @@ static void system_register(cpu_t *c, uint64_t esr) {
     pthread_mutex_unlock(&lock);
     unsigned op0 = esr >> 20 & 3, op2 = esr >> 17 & 7, op1 = esr >> 14 & 7, crn = esr >> 10 & 15, crm = esr >> 1 & 15;
     bool counter = op0 == 3 && op1 == 3 && crn == 14 && crm == 0 && (op2 == 1 || op2 == 5);
+    if (old_machine) value = old_register(c->id, pc_of(c), esr, read ? 0 : reg(c, rt)), counter = false;
     if (read) set_reg(c, rt, counter ? mach_absolute_time() - clock_offset : value);
     set_pc(c, pc_of(c) + 4);
 }
@@ -475,13 +488,15 @@ static void *cpu_main(void *arg) {
         HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_ID_AA64PFR1_EL1, features & ~(0xfull << 24)));
     HV_OK(hv_vcpu_set_vtimer_offset(c->vcpu, clock_offset));
     hv_ipa_t frame = 0;
-    HV_OK(hv_gic_get_redistributor_base(c->vcpu, &frame));
-    if (frame != M->gicr + (uint64_t)c->id * (M->gicr_size / (uint64_t)M->cpus))
+    if (old_machine) old_new_processor(self = c->id, c->vcpu);
+    else HV_OK(hv_gic_get_redistributor_base(c->vcpu, &frame));
+    if (!old_machine && frame != M->gicr + (uint64_t)c->id * (M->gicr_size / (uint64_t)M->cpus))
         printf("note cpu %d has its redistributor at %#llx\n", c->id, frame);
     atomic_store(&c->ready, 1);
     wait_for_start(c);
 
     while (!atomic_load(&stopping)) {
+        if (old_machine) old_before(c->id);
         hv_return_t ran = hv_vcpu_run(c->vcpu);
         if (ran != HV_SUCCESS) {
             NOTE("note cpu %d: hv_vcpu_run returned %#x\n", c->id, (unsigned)ran);
@@ -494,6 +509,7 @@ static void *cpu_main(void *arg) {
         }
         if (c->exit->reason == HV_EXIT_REASON_VTIMER_ACTIVATED) {
             n_vtimer++;
+            if (old_machine) { old_timer(c->id); continue; }
             HV_OK(hv_vcpu_set_vtimer_mask(c->vcpu, false));
             continue;
         }
@@ -507,7 +523,7 @@ static void *cpu_main(void *arg) {
         case 0x01:
             n_wfx++;
             set_pc(c, pc + 4);
-            if (!(esr & 1)) usleep(50);
+            if (!(esr & 1)) old_machine ? old_sleep(c->id) : (void)usleep(50);
             break;
         case 0x16: if ((esr & 0xffff) == 1) key_call(c); else if ((esr & 0xffff) == HALTED) vm_stop(VM_POWERED_OFF, "the guest powered off"); else hypercall(c); break;
         case 0x17: set_reg(c, 0, (uint64_t)-1); set_pc(c, pc + 4); break;
@@ -661,7 +677,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     ended = dispatch_semaphore_create(0);
     if (o->vsock_dir) {
         pci_config pci = {.ecam = m->ecam, .ecam_size = m->ecam_size, .mem = m->pci_mem, .mem_size = m->pci_mem_size, .msi_frame = m->msi_frame,
-                          .msi_base_spi = 0x80, .msi_spis = 128, .ram = pci_ram, .interrupt = pci_interrupt, .line = l->pci_lines ? pci_line : NULL, .line_base = l->pci_line_base};
+                          .msi_base_spi = old_machine ? -32u : 0x80, .msi_spis = old_machine ? 480 : 128, .ram = pci_ram, .interrupt = old_machine ? old_message : pci_interrupt, .line = l->pci_lines ? pci_line : NULL, .line_base = l->pci_line_base};
         if (o->commands) listener = ask_listen(o->vsock_dir, READY_PORT);
         if ((o->commands && listener < 0) || pci_start(&pci, GUEST, o->vsock_dir) || (o->add_devices && o->add_devices())) {
             printf("error: the devices can't be made in %s\n", o->vsock_dir);
@@ -671,13 +687,14 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     }
     if (o->graphics) {
         gfx_config g = {.card = {l->graphics[0].pa, l->graphics[0].len, l->graphics[0].irq}, .mapper = {l->graphics[1].pa, l->graphics[1].len, l->graphics[1].irq},
-                        .ram = ram, .ram_pa = m->ram_base, .ram_len = m->ram_size, .width = o->width, .height = o->height, .per_inch = o->per_inch ?: 110, .interrupt = graphics_interrupt,
+                        .ram = ram, .ram_pa = m->ram_base, .ram_len = m->ram_size, .width = o->width, .height = o->height, .per_inch = o->per_inch ?: 110, .interrupt = old_machine ? old_line : graphics_interrupt,
                         .picture = o->picture, .frame = o->frame, .pointer = o->pointer};
         double t = now_ms();
         if (gfx_start(&g)) return VM_NOT_RUN;
         printf("stage graphics_card_made_in %.2f\n", now_ms() - t);
     }
     clock_offset = mach_absolute_time();
+    if (old_machine) old_start(m, clock_offset, uart_char);
     pthread_attr_t a;
     pthread_attr_init(&a);
     pthread_attr_set_qos_class_np(&a, QOS_CLASS_USER_INTERACTIVE, 0);
@@ -706,6 +723,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
             pthread_mutex_lock(&lock);
             pthread_cond_broadcast(&wake);
             pthread_mutex_unlock(&lock);
+            if (old_machine) old_poke(i);
             hv_vcpus_exit(&cpus[i].vcpu, 1);
             usleep(2000);
         }

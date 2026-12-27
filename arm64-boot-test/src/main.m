@@ -16,6 +16,7 @@
 #include "stamp.h"
 #include "dt.h"
 #include "own.h"
+#include "../old/place.h"
 #include "rules.h"
 #ifdef __arm64__
 #include "hv.h"
@@ -299,6 +300,7 @@ static int boot(int argc, char **argv) {
     o.sample_us = v.check_us;
     o.kernel_mapped = v.map_kernel;
     machine m;
+    old_machine = old_kernel(in_cache(@"kernel.raw").fileSystemRepresentation);
     vm_defaults(&m, (uint64_t)v.mem, v.cpus);
     m.minimal_tree = !v.full_tree;
     char dir[NEW_FOLDER];

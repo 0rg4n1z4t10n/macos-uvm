@@ -29,11 +29,15 @@ typedef enum : uint16_t {
     HV_SYS_REG_APIAKEYLO_EL1 = 0xc108,
     HV_SYS_REG_APIBKEYHI_EL1 = 0xc10b,
     HV_SYS_REG_APIBKEYLO_EL1 = 0xc10a,
+    HV_SYS_REG_CNTV_CTL_EL0 = 0xdf19,
+    HV_SYS_REG_CNTV_CVAL_EL0 = 0xdf1a,
     HV_SYS_REG_CPACR_EL1 = 0xc082,
     HV_SYS_REG_ELR_EL1 = 0xc201,
     HV_SYS_REG_ESR_EL1 = 0xc290,
     HV_SYS_REG_FAR_EL1 = 0xc300,
+    HV_SYS_REG_ID_AA64PFR0_EL1 = 0xc020,
     HV_SYS_REG_ID_AA64PFR1_EL1 = 0xc021,
+    HV_SYS_REG_MIDR_EL1 = 0xc000,
     HV_SYS_REG_MPIDR_EL1 = 0xc005,
     HV_SYS_REG_SCTLR_EL1 = 0xc080,
     HV_SYS_REG_SPSR_EL1 = 0xc200,
@@ -52,17 +56,23 @@ FRAMEWORK hv_return_t hv_vm_config_get_max_ipa_size(uint32_t *bits);
 FRAMEWORK hv_return_t hv_vm_config_set_ipa_size(hv_vm_config_t, uint32_t bits);
 FRAMEWORK hv_return_t hv_vm_create(hv_vm_config_t);
 FRAMEWORK hv_return_t hv_vm_map(void *, hv_ipa_t, size_t, uint64_t flags);
+typedef uint16_t hv_feature_reg_t;
+enum { HV_FEATURE_REG_ID_AA64PFR0_EL1 = 7 };
 FRAMEWORK hv_vcpu_config_t hv_vcpu_config_create(void);
+FRAMEWORK hv_return_t hv_vcpu_config_get_feature_reg(hv_vcpu_config_t, hv_feature_reg_t, uint64_t *);
 FRAMEWORK hv_return_t hv_vcpu_create(hv_vcpu_t *, hv_vcpu_exit_t **, hv_vcpu_config_t);
 FRAMEWORK hv_return_t hv_vcpu_destroy(hv_vcpu_t);
 FRAMEWORK hv_return_t hv_vcpu_run(hv_vcpu_t);
 FRAMEWORK hv_return_t hv_vcpus_exit(hv_vcpu_t *, uint32_t count);
+FRAMEWORK hv_return_t hv_vcpu_get_exec_time(hv_vcpu_t, uint64_t *);
 FRAMEWORK hv_return_t hv_vcpu_get_reg(hv_vcpu_t, hv_reg_t, uint64_t *);
 FRAMEWORK hv_return_t hv_vcpu_set_reg(hv_vcpu_t, hv_reg_t, uint64_t);
 FRAMEWORK hv_return_t hv_vcpu_get_simd_fp_reg(hv_vcpu_t, hv_simd_fp_reg_t, hv_simd_fp_uchar16_t *);
 FRAMEWORK hv_return_t hv_vcpu_set_simd_fp_reg(hv_vcpu_t, hv_simd_fp_reg_t, hv_simd_fp_uchar16_t);
 FRAMEWORK hv_return_t hv_vcpu_get_sys_reg(hv_vcpu_t, hv_sys_reg_t, uint64_t *);
 FRAMEWORK hv_return_t hv_vcpu_set_sys_reg(hv_vcpu_t, hv_sys_reg_t, uint64_t);
+typedef enum : uint32_t { HV_INTERRUPT_TYPE_IRQ = 0, HV_INTERRUPT_TYPE_FIQ = 1 } hv_interrupt_type_t;
+FRAMEWORK hv_return_t hv_vcpu_set_pending_interrupt(hv_vcpu_t, hv_interrupt_type_t, bool);
 FRAMEWORK hv_return_t hv_vcpu_set_vtimer_mask(hv_vcpu_t, bool);
 FRAMEWORK hv_return_t hv_vcpu_set_vtimer_offset(hv_vcpu_t, uint64_t);
 FRAMEWORK hv_gic_config_t hv_gic_config_create(void);

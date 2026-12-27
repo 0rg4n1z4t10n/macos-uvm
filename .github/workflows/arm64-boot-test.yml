@@ -28,6 +28,8 @@ jobs:
           clang -g -D_GNU_SOURCE -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_hidden test/test_hidden.c && /tmp/test_hidden
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_wish test/test_wish.c && /tmp/test_wish
           clang -Wall -Wextra -o /tmp/test_keys test/test_keys.c && /tmp/test_keys
+          clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_chip test/test_chip.c old/chip.c && /tmp/test_chip
+          clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_port test/test_port.c old/port.c && /tmp/test_port
           clang -Wall -Wextra -o /tmp/test_name test/test_name.c && /tmp/test_name
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_cover test/test_cover.c && /tmp/test_cover
           clang -Wall -Wextra -o /tmp/test_decode test/test_decode.c src/decode.c && /tmp/test_decode

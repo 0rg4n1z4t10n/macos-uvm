@@ -5,6 +5,7 @@
 #include "ask.h"
 #include "devices.h"
 #include "hv.h"
+#include "../old/place.h"
 #include "stamp.h"
 #include "../window/host.h"
 #import <AppKit/AppKit.h>
@@ -262,6 +263,7 @@ int start_vm(int argc, char **argv) {
     int limit = atoi(setting("SECONDS", "0"));
     if (limit > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, limit * (int64_t)NSEC_PER_SEC), dispatch_get_global_queue(0, 0), ^{ vm_stop(VM_FORCED_OFF, "its time is up"); });
     static running r;
+    old_machine = old_kernel(in_cache(@"kernel.raw").fileSystemRepresentation);
     vm_defaults(&r.m, mb, cpus);
     r.m.minimal_tree = true;
     vm_pci(&r.m);
