@@ -10,7 +10,7 @@ and joined it with drivers from the same disk. A small monitor of ours plays the
 - **One change in memory:** the kernel waits up to 30 s for a clock chip that a VM hasn't got. We set the wait to zero.
 - **The disk already held drivers for a VM.** Apple's virtio drivers for disk, network and command channel are in 11.0.1, built for Apple silicon, two releases before Apple's first kernel for a VM. They only speak PCI, so the monitor also plays the A12Z's PCI port.
 - **A second processor starts through a pin.** Apple's driver calls a function that the device tree names. On the real chip that is the power manager, a large device. We name the chip's pins instead, a small one: pin 1 goes high, processor 1 starts.
-- **The same way carries further than planned.** The A12Z's kernel is still on the disks of 11.4 to 11.6, which have no kernel for a VM either. All of them join with their own drivers.
+- **The same way carries further than planned.** The A12Z's kernel is still on the disks of 11.4 to 11.6, which have no kernel for a VM either. All of them join with their own drivers. So does 11.7.11, the last one, which comes only as an update of 11.5 GB: its archives are packed in pieces that can be read alone, and 61 MB of them are enough.
 - A dead end: a list of clock rates, first with the wrong length, then with values the driver doesn't know. Leaving it out was right.
 
 At the time of writing, the processor, interrupt controller, serial port and 158 of Apple's drivers run on a Mac. The recovery disk, PCI, more processors and the other releases have been checked on Linux only.

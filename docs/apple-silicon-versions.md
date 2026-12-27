@@ -123,7 +123,7 @@ finds which functions their kernel changes touch. **They share no place with us,
 
 ## macOS 11
 
-**State of 27 December 2026.** Each release that has a restore image can run on a kernel of its own, with nothing from another release:
+**State of 27 December 2026.** Each release that Apple still serves can run on a kernel of its own, with nothing from another release. Looked at are the first, the last and those where something changes:
 
 | Release | Kernel | State |
 |---|---|---|
@@ -132,7 +132,7 @@ finds which functions their kernel changes touch. **They share no place with us,
 | 11.1, 11.2.3 | the same | joined and laid out on Linux |
 | 11.3, 11.3.1 | `kernel.release.vmapple`, Apple's first for a VM | 11.3 answers our first command after 0.12 to 0.13 s, 20 of 20 starts; 11.3.1 joined on Linux |
 | 11.4, 11.5.2, 11.6 | `kernel.release.t8020` again: they have the drivers for a VM, but no kernel for one | joined and laid out on Linux |
-| 11.7 | not looked at: it comes only as an update | |
+| 11.7.11 | the same; only served as a whole update of 11.5 GB, of which 61 MB hold the kernel and its drivers | joined and laid out on Linux |
 
 The code is in `arm64-boot-test/old/`, the story in `docs/journey/notes/versions-03-macos-11-on-its-own-kernel.md`. What follows is the study from before the first try, kept as it was, but for one mistake in it: it says that no build of macOS 11 has a kernel for a VM.
 11.3 and 11.3.1 have one, only not in a ready-made kernel file.
