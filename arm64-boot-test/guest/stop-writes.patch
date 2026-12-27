@@ -1,10 +1,11 @@
 --- a/vmm/guest/agent.c	2026-12-27 17:50:57.857424790 +0000
 +++ b/vmm/guest/agent.c	2026-12-27 17:50:57.863738903 +0000
-@@ -299,6 +299,7 @@
+@@ -299,6 +299,8 @@
  		return;
  	}
  	sleep_ms(20);
-+	halt_after_writes();
++	if (getpid() != 1 && !kill(1, SIGTERM)) /* our first program, which outlives all others */
++		sleep_ms(3000);
  	reboot(RB_HALT);
  	agent_log("reboot: %s", strerror(errno));
  #endif
@@ -54,7 +55,7 @@
  
 +/* Where the system disk keeps what the VM writes: all others end, the disk goes back to read-only, which leaves it as after a proper stop, and the kernel halts without a second look. Its
 + * own way waits up to 10 s for every program that doesn't end at once. Comes back if the disk isn't such a one, or can't go back. */
-+void halt_after_writes(void)
++static void halt_after_writes(void)
 +{
 +#ifdef __APPLE__
 +	enum { AT_ONCE = 0x400 };
@@ -78,13 +79,3 @@
  	if (reboot(RB_HALT) == 0 || errno == EBUSY)
  		while (1)
  			pause();
---- a/vmm/guest/uvm.h	2026-12-27 17:50:57.857844703 +0000
-+++ b/vmm/guest/uvm.h	2026-12-27 17:50:57.863519941 +0000
-@@ -12,6 +12,7 @@
- int writable_main(int argc, char **argv);
- /* Repairs the system disk, still read-only, if the last VM that wrote to it was turned off. False if that failed. */
- bool system_disk_check(void);
-+void halt_after_writes(void);
- #define CHECK_LOG "/private/var/run/uvm-fsck.txt"
- 
- /* layers.c */

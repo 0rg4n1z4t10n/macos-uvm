@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mount.h>
 #include <sys/stat.h>
 #include <sys/sysctl.h>
 #include <unistd.h>
@@ -46,7 +47,9 @@ static int data_volume(void) {
     if (fd < 0 || n <= 0 || write(fd, data, (size_t)n) != n) perror("the preferences");
     close(fd);
     /* Until this is done the root is mounted from "root_device", which Disk Utility can't match with a disk. Nothing before the first app asks. */
-    if (!fork()) execv("/sbin/mount", (char *[]){"mount", "-ur", "/", NULL}), _exit(127);
+    struct statfs root;
+    bool writable = !statfs("/", &root) && !(root.f_flags & MNT_RDONLY);
+    if (!fork()) execv("/sbin/mount", (char *[]){"mount", writable ? "-uw" : "-ur", "/", NULL}), _exit(127);
     return 0;
 }
 
