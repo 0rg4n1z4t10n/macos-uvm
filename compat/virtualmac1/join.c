@@ -12,7 +12,7 @@
 #define sha256(p, n, out) SHA256(p, n, out)
 #endif
 
-enum { PAGE = 0x4000, SEGMENTS = 32, SECTIONS = 96, NAMES_ONCE = 6 };
+enum { PAGE = 0x4000, SEGMENTS = 32, SECTIONS = 96, NEEDS = 512, NAMES_ONCE = 6 };
 enum { HEAD, TEXT, EXEC, CONST, INFO, DATA, LINK, REGIONS };
 static const char *const region_names[] = {"__TEXT", "__PRELINK_TEXT", "__TEXT_EXEC", "__DATA_CONST", "__PRELINK_INFO", "__DATA", "__LINKEDIT"};
 static const uint8_t region_prot[] = {1, 1, 5, 1, 3, 3, 1};
@@ -331,7 +331,7 @@ static bool read_needs(work *w, part *p) {
     static const char key[] = "<key>OSBundleLibraries</key>";
     const char *at = p->in->about, *end = at + p->in->about_size;
     const char *a = memmem(at, (size_t)(end - at), key, sizeof key - 1), *b = a ? memmem(a, (size_t)(end - a), "</dict>", 7) : NULL;
-    p->needs = calloc(256, sizeof(int));
+    p->needs = calloc(NEEDS, sizeof(int));
     if (!p->needs) return stop(w, "no memory");
     if (!b) return true;
     a += sizeof key - 1;
@@ -341,7 +341,7 @@ static bool read_needs(work *w, part *p) {
         int found = i < w->set_count ? -1 - (int)i : 0;
         for (i = 1; !found && i < w->count; i++) if (!strcmp(w->p[i].in->id, id)) found = (int)i;
         if (!found && strcmp(id, "com.apple.kernel")) return stop(w, "%s needs %s, which isn't there", p->in->id, id);
-        if (p->need_count < 256) p->needs[p->need_count++] = found;
+        if (p->need_count < NEEDS) p->needs[p->need_count++] = found;
     }
     return true;
 }
@@ -352,6 +352,19 @@ static const symbol *resolve(work *w, part *p, const char *name) {
         if (s) return s;
     }
     return NULL;
+}
+
+/* Some drivers name only a part of their libraries and rely on those that the others name. */
+static bool widen(work *w, part *p) {
+    for (int i = 0; i < p->need_count; i++) {
+        const part *n = p->needs[i] > 0 ? &w->p[p->needs[i]] : NULL;
+        for (int k = 0; n && k < n->need_count; k++) {
+            int known = 0;
+            while (known < p->need_count && p->needs[known] != n->needs[k]) known++;
+            if (known == p->need_count && p->need_count < NEEDS) p->needs[p->need_count++] = n->needs[k];
+        }
+    }
+    return p->need_count < NEEDS || stop(w, "%s has too many libraries", p->in->id);
 }
 
 /* ---- pointers ---- */
@@ -722,7 +735,8 @@ uint8_t *join(const join_part *in, int count, const char *sets, size_t sets_size
     for (size_t i = 0; ok && i < w->count; i++) ok = !w->p[i].m || (move(w, &w->p[i]) && read_names(w, &w->p[i]));
     if (ok) qsort(w->p[0].out.s, w->p[0].out.n, sizeof(symbol), by_name), ok = read_sets(w, sets, sets_size);
     for (size_t i = 0; ok && i < w->count; i++) if (w->p[i].m) qsort(w->p[i].out.s, w->p[i].out.n, sizeof(symbol), by_name), qsort(w->p[i].own.s, w->p[i].own.n, sizeof(symbol), by_name);
-    for (size_t i = 0; ok && i < w->count; i++) ok = (!i || read_needs(w, &w->p[i])) && (!w->p[i].m || read_pointers(w, &w->p[i]));
+    for (size_t i = 0; ok && i < w->count; i++) ok = !i || read_needs(w, &w->p[i]);
+    for (size_t i = 0; ok && i < w->count; i++) ok = !w->p[i].m || (widen(w, &w->p[i]) && read_pointers(w, &w->p[i]));
     if (ok) qsort(w->f, w->fixes, sizeof(fixup), by_fix), ok = find_tables(w);
     for (size_t i = 0; ok && i < w->tables; i++) ok = patch_table(w, &w->t[i], 0);
     if (ok && (ok = all_bound(w))) {
