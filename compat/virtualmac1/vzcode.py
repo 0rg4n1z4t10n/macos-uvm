@@ -107,6 +107,8 @@ def methods(p):
     ptr = lambda a: p.pointer(q8(a)) if q8(a) else 0
     text = lambda a: p.read(a, 300).split(b"\0")[0].decode("ascii")
 
+    offsets, words_at = [], None
+
     def lists(at, owner, sign):
         if not at:
             return
@@ -119,11 +121,10 @@ def methods(p):
             try:
                 if small:
                     a, _, c = struct.unpack("<3i", p.read(m, 12))
-                    try:
-                        name = text(m + a)
-                        assert re.fullmatch(r"[\w.:$]+", name)
-                    except (ValueError, UnicodeDecodeError, AssertionError):
-                        name = text(ptr(m + a))
+                    if words_at is None:
+                        offsets.append(a)
+                        continue
+                    name = text(words_at + a) if words_at else text(ptr(m + a))
                     code = m + 8 + c
                 else:
                     name, code = text(ptr(m)), ptr(m + 16)
@@ -132,22 +133,36 @@ def methods(p):
                 pass
 
     p.classes, bad = {}, []
-    for section, at, size in p.lines:
-        if section in ("__objc_classlist", "__objc_catlist"):
-            for i in range(0, size, 8):
-                try:
-                    c = ptr(at + i)
-                    if section == "__objc_catlist":
-                        name = text(ptr(c))
-                        lists(ptr(c + 16), name, "-"), lists(ptr(c + 24), name, "+")
-                        continue
-                    ro = ptr(c + 32) & ~7
-                    name = text(ptr(ro + 24))
-                    p.classes[c] = name
-                    lists(ptr(ro + 32), name, "-")
-                    lists(ptr((ptr(ptr(c) + 32) & ~7) + 32), name, "+")
-                except (ValueError, UnicodeDecodeError) as e:
-                    bad.append((section, hex(at + i), hex(q8(at + i)), hex(c), repr(e)[:80]))
+
+    def walk():
+        for section, at, size in p.lines:
+            if section in ("__objc_classlist", "__objc_catlist"):
+                for i in range(0, size, 8):
+                    try:
+                        c = ptr(at + i)
+                        if section == "__objc_catlist":
+                            name = text(ptr(c))
+                            lists(ptr(c + 16), name, "-"), lists(ptr(c + 24), name, "+")
+                            continue
+                        ro = ptr(c + 32) & ~7
+                        name = text(ptr(ro + 24))
+                        p.classes[c] = name
+                        lists(ptr(ro + 32), name, "-")
+                        lists(ptr((ptr(ptr(c) + 32) & ~7) + 32), name, "+")
+                    except (ValueError, UnicodeDecodeError) as e:
+                        bad.append((section, hex(at + i), hex(q8(at + i)), hex(c), repr(e)[:80]))
+
+    walk()
+    if offsets:
+        known = set()
+        for section, at, size in p.lines:
+            if section == "__objc_selrefs":
+                known = {p.pointer(x) for x, in struct.iter_unpack("<Q", p.read(at, size))}
+        best = collections.Counter(t - a for a in set(offsets) for t in known).most_common(2)
+        print("names of methods count from", [(hex(x), n) for x, n in best], "of", len(set(offsets)))
+        words_at = best[0][0] if best and best[0][1] > 20 else 0
+        bad.clear()
+        walk()
     if bad:
         print("not read", len(bad), bad[:3])
 
