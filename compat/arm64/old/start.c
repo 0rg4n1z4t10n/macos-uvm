@@ -121,7 +121,7 @@ static void port_note(const char *what, uint32_t block, uint32_t at, uint32_t va
     if (this == last) { again++; return; }
     if (again && left_ > 0) printf("port: %llu times more\n", (unsigned long long)again);
     last = this, again = 0;
-    if (left_-- > 0) printf("port: %s %u+%#x %#x at %s\n", what, block, at, value, place_of(get(HV_REG_PC)));
+    if (left_-- > 0) printf("port: %.1f ms %s %u+%#x %#x at %s\n", ms() - started, what, block, at, value, place_of(get(HV_REG_PC)));
 }
 static void *port_ram(void *with, uint64_t pa, uint64_t n) { (void)with; return ram_at(pa, n); }
 static void port_message(void *with, uint32_t message) {
@@ -129,13 +129,13 @@ static void port_message(void *with, uint32_t message) {
     (void)with;
     if (message >= PORT_FIRST_MESSAGE) message -= PORT_FIRST_MESSAGE; /* the driver may count from the first interrupt line */
     if (message >= PORT_MESSAGES) return;
-    if (!(told >> message & 1)) told |= 1u << message, printf("port: message %u for the first time\n", message);
+    if (!(told >> message & 1)) told |= 1u << message, printf("port: %.1f ms message %u for the first time\n", ms() - started, message);
     chip_pulse(c, PORT_FIRST_MESSAGE + message);
     poke_all();
 }
 
 static uint64_t access_device(uint64_t pc, uint64_t pa, unsigned size, bool write, uint64_t v) {
-    if (P && port_access(P, pa - CHIP_BASE, size, write, &v)) return v;
+    if (P && port_access(P, pa - CHIP_BASE, size, write, &v)) return chip_line(c, PORT_LINE, port_line(P)), v;
     return chip_device(c, me, pc, pa - CHIP_BASE, size, write, v);
 }
 

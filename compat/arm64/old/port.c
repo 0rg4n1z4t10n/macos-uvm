@@ -3,13 +3,15 @@
 
 enum { COMMON = 1, PHY0, PHY1, FABRIC, FUSES, PORT, GLUE, LANES };
 enum { CLOCKS = 0x28 };
-enum { LINK_START = 0x80, EVENTS = 0x100, LINK_ERRORS = 0x148, LINK_STATE = 0x208, LINK_HISTORY = 0x210, SWITCH = 0x800, STATE = 0x804 };
+enum { LINK_START = 0x80, EVENTS = 0x100, EVENTS_MASKED = 0x104, LINK_ERRORS = 0x148, LINK_STATE = 0x208, LINK_HISTORY = 0x210, SWITCH = 0x800, STATE = 0x804 };
+enum { LINK_CAME_UP = 1u << 12 };
 enum { COMMAND = 4, KIND = 0xe, BUSES = 0x18, POWER = 0x40, MESSAGES = 0x50, EXPRESS = 0x70, ERRORS = 0x100 };
 
 static void put(uint8_t *at, uint32_t v, unsigned size) { memcpy(at, &v, size); }
 
 void port_start(port *p) {
     memset(p->regs, 0, sizeof p->regs), memset(p->space, 0, sizeof p->space);
+    p->regs[PORT][EVENTS_MASKED / 4] = ~0u;
     uint8_t *s = p->space;
     put(s, 0x100c106b, 4), put(s + 8, 0x06040001, 4), s[KIND] = 1, s[6] = 0x10, s[0x34] = POWER, s[0x3d] = 1;
     put(s + POWER, 0x00035001, 4);
@@ -20,10 +22,13 @@ void port_start(port *p) {
 
 static bool link_up(const port *p) { return p->regs[PORT][LINK_START / 4] & 1; }
 
+bool port_line(const port *p) { return p->regs[PORT][EVENTS / 4] & ~p->regs[PORT][EVENTS_MASKED / 4]; }
+
 static uint32_t reg(port *p, uint32_t block, uint32_t at, bool write, uint32_t v) {
     if (at >= sizeof p->regs[0]) return 0;
     uint32_t *r = &p->regs[block][at / 4];
     if (write) {
+        if (block == PORT && at == LINK_START && v & ~*r & 1) p->regs[PORT][EVENTS / 4] |= LINK_CAME_UP;
         if (block == PORT && (at == EVENTS || at == LINK_ERRORS || at == LINK_HISTORY)) *r &= ~v;
         else *r = v;
         return 0;

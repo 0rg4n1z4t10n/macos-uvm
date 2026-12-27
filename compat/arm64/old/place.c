@@ -126,6 +126,11 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     dt_set(chosen, "boot-nonce", in->seed, 8), dt_set(chosen, "boot-manifest-hash", in->seed + 8, 48);
     dt_setstr(chosen, "firmware-version", "uvm-boot-test"), dt_setstr(chosen, "system-firmware-version", "uvm-boot-test");
     set_settings(chosen);
+    if (in->root_volume) {
+        char matching[256];
+        snprintf(matching, sizeof matching, "<dict><key>IOProviderClass</key><string>IOMedia</string><key>UUID</key><string>%s</string></dict>", in->root_volume);
+        dt_setstr(chosen, "root-matching", matching);
+    }
     dt_node *asmb = dt_ensure(root, "chosen/asmb");
     dt_set64(asmb, "lp-sip0", in->sip_flags), dt_set32(asmb, "lp-sip1", (in->sip_flags & 0x800) != 0);
     dt_setrange(dt_ensure(root, "memory"), "reg", m->ram_base, m->ram_size);
@@ -136,7 +141,7 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
         dt_setrange(map, "TrustCache", out->tc_pa, in->trustcache.len + 8);
         dt_setrange(map, "DeviceTree", out->dt_pa, out->dt_size);
         dt_setrange(map, "BootArgs", out->bootargs_pa, PAGE);
-        if (in->ramdisk.len) dt_setrange(map, "RAMDisk", out->ramdisk_pa, in->ramdisk.len);
+        if (in->ramdisk.len && !in->root_volume) dt_setrange(map, "RAMDisk", out->ramdisk_pa, in->ramdisk.len);
         set_values(root, in->tree_values);
         out->dt_size = dt_size(root);
         out->bootargs_pa = out->dt_pa + ALIGN(out->dt_size, PAGE);

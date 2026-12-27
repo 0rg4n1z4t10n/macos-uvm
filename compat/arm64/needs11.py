@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """needs11.py VERSION FILE DISK: the libraries that the arm64e program FILE of a whole update needs, and whether the update's DISK, a recovery system, has them. Names only."""
-import mmap, os, struct, subprocess, sys, zipfile
+import os, struct, subprocess, sys, zipfile
 from update11 import whole
 
 
@@ -35,6 +35,6 @@ if hfs:
     print(run("7z", "x", "-y", "-o/tmp/rec/y", hfs[0], "-r", "dyld_shared_cache_arm64e*").stdout[-300:])
 found = [os.path.join(d, f) for d, _, fs in os.walk("/tmp/rec") for f in fs if f.startswith("dyld_shared_cache_arm64e") and not f.endswith(".map")]
 print([(os.path.basename(f), os.path.getsize(f)) for f in found])
-caches = [mmap.mmap(open(f, "rb").fileno(), 0, access=mmap.ACCESS_READ) for f in found]
+caches = [open(f, "rb").read(1 << 26) for f in found]
 for lib, how in needed:
-    print("there  " if any(c.find(lib.encode() + b"\0", 0, 1 << 24) >= 0 for c in caches) else "MISSING", lib, how)
+    print("there  " if any(c.find(lib.encode() + b"\0") >= 0 for c in caches) else "MISSING", lib, how)

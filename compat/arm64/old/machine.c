@@ -124,7 +124,8 @@ bool old_access(int id, uint64_t pc, uint64_t pa, unsigned size, bool write, uin
     *starts = 0;
     if (at >= CHIP_SIZE) return false;
     pthread_mutex_lock(&one);
-    if (!port_access(&P, at, size, write, value)) *value = chip_device(c, id, pc, at, size, write, *value);
+    if (port_access(&P, at, size, write, value)) chip_line(c, PORT_LINE, port_line(&P));
+    else *value = chip_device(c, id, pc, at, size, write, *value);
     poke_others(id);
     *starts = c->power & ~started, started |= c->power;
     pthread_mutex_unlock(&one);

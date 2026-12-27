@@ -26,5 +26,7 @@ typedef struct {
 void port_start(port *p);
 /* False when AT is none of the port's addresses. */
 bool port_access(port *p, uint64_t at, unsigned size, bool write, uint64_t *value);
+/* Whether the interrupt line PORT_LINE is up: the driver asks for word when the link comes up, else it looks again only after 100 ms. */
+bool port_line(const port *p);
 /* Where the configuration space of the devices in ../pci is, for its pci_start. */
 #define PORT_INNER_SPACE 0x40000000u
