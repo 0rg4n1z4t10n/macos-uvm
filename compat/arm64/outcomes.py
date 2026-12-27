@@ -12,7 +12,7 @@ SAY = {"eq": "==", "ne": "!=", "hi": ">", "ls": "<=", "hs": ">=", "lo": "<", "ge
 
 
 class Table:
-    def __init__(self, c, f, end, most=400):
+    def __init__(self, c, f, end, most=4000):
         self.c, self.f, self.end, self.out, self.most = c, f, end, [], most
         o = c.offset(f)
         self.code = {i.address: i for i in MD.disasm(c.k[o:o + end - f], f)}
@@ -152,7 +152,7 @@ def main():
                 lines = {}
                 for conds, did, what in t.out:
                     lines.setdefault((" and ".join(x for x in conds if "stack_chk" not in x), what), did)
-                for (cs, what), did in list(lines.items())[:120]:
+                for (cs, what), did in list(lines.items()):
                     print("  ", what, "| if", cs[:1100] or "always", "|", "; ".join(x for x in did if ":=" in x)[:200])
 
 
