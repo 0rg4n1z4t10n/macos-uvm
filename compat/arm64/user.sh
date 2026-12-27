@@ -9,6 +9,7 @@ look() {
   rm "$d/recovery.dmg"
   7z x -y -tapfs -o"$d/files" "$(find "$d/parts" -name '*.apfs' -size +100M | head -1)" -r "${program##*/}" > /dev/null 2>&1 || true
   python3 "$here/user.py" "$(find "$d/files" -type f -path "*/$program" | head -1)" "$want"
+  if [ "$program" = sbin/launchd ]; then python3 "$here/boottasks.py" "$(find "$d/files" -type f -path "*/$program" | head -1)"; fi
   rm -rf "$d"
 }
 jq --slurpfile r "$here/../recoveries.json" '. + [$r[0].recoveries[] | select(.update and (.version | startswith("10.") | not)) | {version, build, size: 0, url: .update}]' "$here/images.json" > "$out/all.json"
