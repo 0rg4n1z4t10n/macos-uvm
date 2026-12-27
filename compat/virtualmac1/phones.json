@@ -1,0 +1,510 @@
+[
+{
+"version": "iOS 14.1",
+"build": "18A8395",
+"date": "2020-10-20",
+"url": "https://updates.cdn-apple.com/2020SummerFCS/fullrestores/001-56589/DAE7DDEA-A552-4DD8-8317-DA23001FAEEE/iPhone13,1_14.1_18A8395_Restore.ipsw",
+"devices": [
+"iPhone13,1"
+],
+"size": 5306002810
+},
+{
+"version": "iOS 14.8",
+"build": "18H17",
+"date": "2021-09-13",
+"url": "https://updates.cdn-apple.com/2021FallFCS/fullrestores/071-97939/C7FD8CDC-6D59-4DD2-BC1B-732BA84EBCC3/iPhone13,4_14.8_18H17_Restore.ipsw",
+"devices": [
+"iPhone13,4"
+],
+"size": 5737577653
+},
+{
+"version": "iOS 15.0 beta",
+"build": "19A5261w",
+"date": "2021-06-07",
+"url": "https://developer.apple.com/services-account/download?path=/WWDC_2021/iOS_15_beta/iPhone131_15.0_19A5261w_Restore.ipsw",
+"devices": [
+"iPhone13,1"
+],
+"size": 6467570522
+},
+{
+"version": "iOS 15.7.1",
+"build": "19H117",
+"date": "2022-10-27",
+"url": "https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-94966/59592E12-6BAD-4BCB-BD92-5C48AE5B0A50/iPhone14,6_15.7.1_19H117_Restore.ipsw",
+"devices": [
+"iPhone14,6"
+],
+"size": 6058464584
+},
+{
+"version": "iOS 16.0 beta",
+"build": "20A5283p",
+"date": "2022-06-06",
+"url": "https://developer.apple.com/services-account/download?path=/WWDC_2022/iOS_16_beta/iPhone131_16.0_20A5283p_Restore.ipsw",
+"devices": [
+"iPhone13,1"
+],
+"size": 6389893893
+},
+{
+"version": "iOS 16.6.1",
+"build": "20G81",
+"date": "2023-09-07",
+"url": "https://updates.cdn-apple.com/2023SummerFCS/fullrestores/042-43964/EBACFED5-5923-4878-B426-897C6DD6C536/iPhone15,3_16.6.1_20G81_Restore.ipsw",
+"devices": [
+"iPhone15,3"
+],
+"size": 6892780684
+},
+{
+"version": "iOS 17.0 beta",
+"build": "21A5248v",
+"date": "2023-06-05",
+"url": "https://developer.apple.com/services-account/download?path=/WWDC_2023/iOS_17_beta_Restore_Images/iPhone131_17.0_21A5248v_Restore.ipsw",
+"devices": [
+"iPhone13,1"
+],
+"size": 7518177964
+},
+{
+"version": "iOS 17.7",
+"build": "21H16",
+"date": "2024-09-16",
+"url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/062-79065/5EA66C39-7D61-4C58-92BD-BBE18D2E2913/iPhone16,2_17.7_21H16_Restore.ipsw",
+"devices": [
+"iPhone16,2"
+],
+"size": 8284006246
+},
+{
+"version": "iOS 18.0 beta",
+"build": "22A5282m",
+"date": "2024-06-10",
+"url": "https://updates.cdn-apple.com/2024SummerSeed/fullrestores/052-33832/E512C8BE-02E9-4E14-BC1A-A78B155990F0/iPhone13,1_18.0_22A5282m_Restore.ipsw",
+"devices": [
+"iPhone13,1"
+],
+"size": 8527260476
+},
+{
+"version": "iOS 18.6.2",
+"build": "22G100",
+"date": "2025-08-20",
+"url": "https://updates.cdn-apple.com/2025SummerFCS/fullrestores/093-21378/33621389-D7EC-4880-92BC-7DA00FFF8E33/iPhone17,5_18.6.2_22G100_Restore.ipsw",
+"devices": [
+"iPhone17,5"
+],
+"size": 9295205695
+},
+{
+"version": "iOS 26.0 beta",
+"build": "23A5260n",
+"date": "2025-06-09",
+"url": "https://updates.cdn-apple.com/2025SummerSeed/fullrestores/082-57216/BC2BDE80-9860-4FBB-A7DB-B69B63CCADCC/iPhone13,1_26.0_23A5260n_Restore.ipsw",
+"devices": [
+"iPhone13,1"
+],
+"size": 9674013428
+},
+{
+"version": "iOS 26.6.2",
+"build": "23G90",
+"date": "2026-09-08",
+"url": "https://updates.cdn-apple.com/2026SummerFCS/543c77da-97fc-4e4e-b2e2-942b8d34c723/iPhone18,5_26.6.2_23G90_Restore.ipsw",
+"devices": [
+"iPhone18,5"
+],
+"size": 11156420798
+},
+{
+"version": "iOS 27.0 beta",
+"build": "24A5355q",
+"date": "2026-06-08",
+"url": "https://updates.cdn-apple.com/2026SpringSeed/fullrestores/122-99386/DE55F852-21DE-41D0-BF64-E18BA9B953D1/iPhone13,1_27.0_24A5355q_Restore.ipsw",
+"devices": [
+"iPhone13,1"
+],
+"size": 11051460074
+},
+{
+"version": "iOS 27.4 beta",
+"build": "24D5036l",
+"date": "2026-12-22",
+"url": "https://updates.cdn-apple.com/2026WinterSeed/75067f97-0177-49ff-8df8-71ea549348f2/iPhone19,4_27.4_24D5036l_Restore.ipsw",
+"devices": [
+"iPhone19,4"
+],
+"size": 14394786372
+},
+{
+"version": "iPadOS 14.0",
+"build": "18A373",
+"date": "2020-09-16",
+"url": "https://updates.cdn-apple.com/2020SummerFCS/fullrestores/001-46801/1BBA59CA-BFCB-4936-8A98-FCC3511F8DE3/iPad_Fall_2020_14.0_18A373_Restore.ipsw",
+"devices": [
+"iPad13,1",
+"iPad13,2"
+],
+"size": 4567673337
+},
+{
+"version": "iPadOS 14.8",
+"build": "18H17",
+"date": "2021-09-13",
+"url": "https://updates.cdn-apple.com/2021FallFCS/fullrestores/071-98168/4A2C895C-C564-4008-B6FD-996712E5F5FA/iPad_Pro_Spring_2021_14.8_18H17_Restore.ipsw",
+"devices": [
+"iPad13,4",
+"iPad13,5",
+"iPad13,6",
+"iPad13,7"
+],
+"size": 5654443002
+},
+{
+"version": "iPadOS 15.0 beta",
+"build": "19A5261w",
+"date": "2021-06-07",
+"url": "https://developer.apple.com/services-account/download?path=/WWDC_2021/iPadOS_15_beta/iPad_Fall_2020_15.0_19A5261w_Restore.ipsw",
+"devices": [
+"iPad13,1",
+"iPad13,2"
+],
+"size": 5736837732
+},
+{
+"version": "iPadOS 15.7.1",
+"build": "19H117",
+"date": "2022-10-27",
+"url": "https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-94971/1E019074-5704-4452-B76A-444F85FE4AB7/iPad_Pro_Spring_2021_15.7.1_19H117_Restore.ipsw",
+"devices": [
+"iPad13,4",
+"iPad13,5",
+"iPad13,6",
+"iPad13,7"
+],
+"size": 6250415178
+},
+{
+"version": "iPadOS 16.0 beta",
+"build": "20A5283p",
+"date": "2022-06-06",
+"url": "https://developer.apple.com/services-account/download?path=/WWDC_2022/iPadOS_16_beta/iPad_Fall_2020_16.0_20A5283p_Restore.ipsw",
+"devices": [
+"iPad13,1",
+"iPad13,2"
+],
+"size": 5842247168
+},
+{
+"version": "iPadOS 16.6.1",
+"build": "20G81",
+"date": "2023-09-07",
+"url": "https://updates.cdn-apple.com/2023SummerFCS/fullrestores/042-43918/DBF68648-C000-49DF-BB3C-E2BD94427726/iPad_Pro_Spring_2021_16.6.1_20G81_Restore.ipsw",
+"devices": [
+"iPad13,4",
+"iPad13,5",
+"iPad13,6",
+"iPad13,7"
+],
+"size": 6342653614
+},
+{
+"version": "iPadOS 17.0 beta",
+"build": "21A5248v",
+"date": "2023-06-05",
+"url": "https://developer.apple.com/services-account/download?path=/WWDC_2023/iPadOS_17_beta_Restore_Images/iPad_Fall_2020_17.0_21A5248v_Restore.ipsw",
+"devices": [
+"iPad13,1",
+"iPad13,2"
+],
+"size": 7219027246
+},
+{
+"version": "iPadOS 17.7",
+"build": "21H16",
+"date": "2024-09-16",
+"url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/062-78902/692F54D3-781E-44B1-B158-204017425738/iPad_Pro_Spring_2021_17.7_21H16_Restore.ipsw",
+"devices": [
+"iPad13,4",
+"iPad13,5",
+"iPad13,6",
+"iPad13,7"
+],
+"size": 7760640884
+},
+{
+"version": "iPadOS 18.0 beta",
+"build": "22A5282m",
+"date": "2024-06-10",
+"url": "https://updates.cdn-apple.com/2024SummerSeed/fullrestores/052-34099/C92EDD68-B869-41C3-B590-A271350D47D2/iPad_Fall_2020_18.0_22A5282m_Restore.ipsw",
+"devices": [
+"iPad13,1",
+"iPad13,2"
+],
+"size": 8212345613
+},
+{
+"version": "iPadOS 18.6.2",
+"build": "22G100",
+"date": "2025-08-20",
+"url": "https://updates.cdn-apple.com/2025SummerFCS/fullrestores/093-21385/7ACD8992-1C7B-46C5-911F-A1B0E951ACA6/iPad_Pro_Spring_2021_18.6.2_22G100_Restore.ipsw",
+"devices": [
+"iPad13,4",
+"iPad13,5",
+"iPad13,6",
+"iPad13,7"
+],
+"size": 9132942896
+},
+{
+"version": "iPadOS 26.0 beta",
+"build": "23A5260n",
+"date": "2025-06-09",
+"url": "https://updates.cdn-apple.com/2025SummerSeed/fullrestores/082-57285/F8924834-DEC8-4BB5-9B9A-586C3666E995/iPad_Fall_2020_26.0_23A5260n_Restore.ipsw",
+"devices": [
+"iPad13,1",
+"iPad13,2"
+],
+"size": 9224967374
+},
+{
+"version": "iPadOS 26.6.2",
+"build": "23G90",
+"date": "2026-09-08",
+"url": "https://updates.cdn-apple.com/2026SummerFCS/b2542e11-1bb4-4347-9eac-6c6e2a86431e/iPad_Pro_Spring_2021_26.6.2_23G90_Restore.ipsw",
+"devices": [
+"iPad13,4",
+"iPad13,5",
+"iPad13,6",
+"iPad13,7"
+],
+"size": 10467865588
+},
+{
+"version": "iPadOS 27.0 beta",
+"build": "24A5355q",
+"date": "2026-06-08",
+"url": "https://updates.cdn-apple.com/2026SpringSeed/fullrestores/122-99448/4335A60B-6C62-4AD6-993F-82B363D10E04/iPad_Fall_2020_27.0_24A5355q_Restore.ipsw",
+"devices": [
+"iPad13,1",
+"iPad13,2"
+],
+"size": 10736470252
+},
+{
+"version": "iPadOS 27.4 beta",
+"build": "24D5036l",
+"date": "2026-12-22",
+"url": "https://updates.cdn-apple.com/2026WinterSeed/900dd289-44e5-4d4d-ae37-ba3940066a24/iPad_Pro_Spring_2021_27.4_24D5036l_Restore.ipsw",
+"devices": [
+"iPad13,4",
+"iPad13,5",
+"iPad13,6",
+"iPad13,7"
+],
+"size": 11917204273
+},
+{
+"version": "tvOS 14.0 beta",
+"build": "18J5313t",
+"date": "2020-06-22",
+"url": "https://developer.apple.com/services-account/download?path=/WWDC_2020/tvOS_14_beta/AppleTV53_14.0_18J5313t_Restore.ipsw",
+"devices": [
+"AppleTV5,3"
+],
+"size": 2796649109
+},
+{
+"version": "tvOS 14.7",
+"build": "18M60",
+"date": "2021-07-19",
+"url": "https://updates.cdn-apple.com/2021SummerFCS/fullrestores/071-21018/44074CDE-BB78-4AFB-A928-BF05CD304FF6/AppleTV5,3_14.7_18M60_Restore.ipsw",
+"devices": [
+"AppleTV5,3"
+],
+"size": 2997496093
+},
+{
+"version": "tvOS 15.0 beta",
+"build": "19J5268r",
+"date": "2021-06-07",
+"url": "https://developer.apple.com/services-account/download?path=/WWDC_2021/tvOS_15_beta/AppleTV53_15.0_19J5268r_Restore.ipsw",
+"devices": [
+"AppleTV5,3"
+],
+"size": 3329763322
+},
+{
+"version": "tvOS 15.6",
+"build": "19M65",
+"date": "2022-07-20",
+"url": "https://updates.cdn-apple.com/2022FCSSummer/fullrestores/012-41832/450CB9F5-376C-4D26-8DC5-70E6011E269F/AppleTV5,3_15.6_19M65_Restore.ipsw",
+"devices": [
+"AppleTV5,3"
+],
+"size": 3392625380
+},
+{
+"version": "tvOS 16.0 beta",
+"build": "20J5299n",
+"date": "2022-06-06",
+"url": "https://developer.apple.com/services-account/download?path=/WWDC_2022/tvOS_16_beta/AppleTV53_16.0_20J5299n_Restore.ipsw",
+"devices": [
+"AppleTV5,3"
+],
+"size": 3549708887
+},
+{
+"version": "tvOS 16.6",
+"build": "20M73",
+"date": "2023-07-24",
+"url": "https://updates.cdn-apple.com/2023SummerFCS/fullrestores/042-18272/3CE91CB7-2332-42B7-AEF8-37478A767E90/AppleTV5,3_16.6_20M73_Restore.ipsw",
+"devices": [
+"AppleTV5,3"
+],
+"size": 3887550686
+},
+{
+"version": "tvOS 17.0 beta",
+"build": "21J5273q",
+"date": "2023-06-05",
+"url": "https://developer.apple.com/services-account/download?path=/WWDC_2023/tvOS_17_beta_Restore_Images/AppleTV53_17.0_21J5273q_Restore.ipsw",
+"devices": [
+"AppleTV5,3"
+],
+"size": 4144162456
+},
+{
+"version": "tvOS 17.6.1",
+"build": "21M80",
+"date": "2024-08-19",
+"url": "https://updates.cdn-apple.com/2024SummerFCS/fullrestores/062-52542/B6A7E948-76E4-4BD2-8A8C-77C80DADAB3C/AppleTV5,3_17.6.1_21M80_Restore.ipsw",
+"devices": [
+"AppleTV5,3"
+],
+"size": 4424225091
+},
+{
+"version": "tvOS 18.0 beta",
+"build": "22J5290l",
+"date": "2024-06-10",
+"url": "https://updates.cdn-apple.com/2024SummerSeed/fullrestores/062-15107/8D489E50-70F6-4037-A11A-E6ED824F3B8B/AppleTV5,3_18.0_22J5290l_Restore.ipsw",
+"devices": [
+"AppleTV5,3"
+],
+"size": 4635733337
+},
+{
+"version": "tvOS 18.6",
+"build": "22M84",
+"date": "2025-07-29",
+"url": "https://updates.cdn-apple.com/2025SummerFCS/fullrestores/082-08349/11D21C13-7DDF-4DA6-AB45-33EDC13BBAD2/AppleTV5,3_18.6_22M84_Restore.ipsw",
+"devices": [
+"AppleTV5,3"
+],
+"size": 4803883227
+},
+{
+"version": "tvOS 26.0 beta",
+"build": "23J5279m",
+"date": "2025-06-09",
+"url": "https://updates.cdn-apple.com/2025SummerSeed/fullrestores/082-55808/876EA63E-FD2B-4450-998A-A1E95BEB657C/AppleTV5,3_26.0_23J5279m_Restore.ipsw",
+"devices": [
+"AppleTV5,3"
+],
+"size": 5164119438
+},
+{
+"version": "tvOS 26.6.1",
+"build": "23L781",
+"date": "2026-10-26",
+"url": "https://updates.cdn-apple.com/2026SummerFCS/fullrestores/142-23175/686B5890-EE38-4DFD-9A0D-6848A994D337/AppleTV5,3_26.6.1_23L781_Restore.ipsw",
+"devices": [
+"AppleTV5,3"
+],
+"size": 5269474064
+},
+{
+"version": "visionOS 1.0.2",
+"build": "21N323",
+"date": "2024-01-31",
+"url": "https://updates.cdn-apple.com/2024WinterFCS/fullrestores/052-42089/5E57235E-AE60-46DC-8078-F2486FEC66EA/Apple_Vision_Pro_1.0.2_21N323_Restore.ipsw",
+"devices": [
+"RealityDevice14,1"
+],
+"size": 8497022626
+},
+{
+"version": "visionOS 1.3",
+"build": "21O771",
+"date": "2024-07-29",
+"url": "https://updates.cdn-apple.com/2024SummerFCS/fullrestores/052-82515/A579D6D0-D619-48F6-A1B5-A9E91A82807A/Apple_Vision_Pro_1.3_21O771_Restore.ipsw",
+"devices": [
+"RealityDevice14,1"
+],
+"size": 9292203656
+},
+{
+"version": "visionOS 2.0 beta",
+"build": "22N5252n",
+"date": "2024-06-10",
+"url": "https://updates.cdn-apple.com/2024SummerSeed/fullrestores/062-15097/5A3A0F02-9011-4F09-93C5-C26D5522CFAA/Apple_Vision_Pro_2.0_22N5252n_Restore.ipsw",
+"devices": [
+"RealityDevice14,1"
+],
+"size": 10169537386
+},
+{
+"version": "visionOS 2.6",
+"build": "22O785",
+"date": "2025-07-29",
+"url": "https://updates.cdn-apple.com/2025SummerFCS/fullrestores/082-98499/B2DA8E7A-CA3B-438F-AE4C-D3969F47D597/Apple_Vision_Pro_2.6_22O785_Restore.ipsw",
+"devices": [
+"RealityDevice14,1"
+],
+"size": 10420431489
+},
+{
+"version": "visionOS 26.0 beta",
+"build": "23M5263m",
+"date": "2025-06-09",
+"url": "https://updates.cdn-apple.com/2025SummerSeed/fullrestores/062-86939/5F828C87-8805-43E9-9F6E-86226474C371/Apple_Vision_Pro_26.0_23M5263m_Restore.ipsw",
+"devices": [
+"RealityDevice14,1"
+],
+"size": 11576299479
+},
+{
+"version": "visionOS 26.6.1",
+"build": "23O780",
+"date": "2026-08-17",
+"url": "https://updates.cdn-apple.com/2026SummerFCS/fullrestores/140-73454/790819ED-E7D6-4116-BB29-8BD72ACA3E35/Apple_Vision_Pro_M5_26.6.1_23O780_Restore.ipsw",
+"devices": [
+"RealityDevice17,1"
+],
+"size": 11937939742
+},
+{
+"version": "visionOS 27.0 beta",
+"build": "24M5291p",
+"date": "2026-06-08",
+"url": "https://updates.cdn-apple.com/2026SummerSeed/fullrestores/122-98905/5945589A-01AA-430A-9DD3-0615D2AE6E75/Apple_Vision_Pro_27.0_24M5291p_Restore.ipsw",
+"devices": [
+"RealityDevice14,1"
+],
+"size": 12849449422
+},
+{
+"version": "visionOS 27.4 beta",
+"build": "24N5531k",
+"date": "2026-12-22",
+"url": "https://updates.cdn-apple.com/2026WinterSeed/cb1f3ecc-d973-45b7-aad7-b43234cf644b/Apple_Vision_Pro_M5_27.4_24N5531k_Restore.ipsw",
+"devices": [
+"RealityDevice17,1"
+],
+"size": 13036282207
+}
+]

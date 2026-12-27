@@ -1,890 +1,908 @@
 [
-{
-"version": "11.0",
-"build": "20A5343i",
-"date": "2020-08-04",
-"url": "https://updates.cdn-apple.com/2020SpringSeed/fullrestores/001-31135/C7C169B4-48A7-4E38-B26E-8E553B783638/UniversalMac_11.0_20A5343i_Restore.ipsw"
-},
-{
-"version": "11.0",
-"build": "20A5354i",
-"date": "2020-08-19",
-"url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-35037/03012396-A44A-4A57-B459-58B000BE2219/UniversalMac_11.0_20A5354i_Restore.ipsw"
-},
-{
-"version": "11.0",
-"build": "20A5364e",
-"date": "2020-09-08",
-"url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-43968/7ADB7B35-C82E-4D8C-9526-D354D686052A/UniversalMac_11.0_20A5364e_Restore.ipsw"
-},
-{
-"version": "11.0",
-"build": "20A5374g",
-"date": "2020-09-17",
-"url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-47028/95FCB59C-B2B9-43BE-AD2C-58D078845C19/UniversalMac_11.0_20A5374g_Restore.ipsw"
-},
-{
-"version": "11.0",
-"build": "20A5374i",
-"date": "2020-09-22",
-"url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-49909/9F5EA13C-0925-4BC4-9F74-05516B2C6912/UniversalMac_11.0_20A5374i_Restore.ipsw"
-},
-{
-"version": "11.0",
-"build": "20A5384c",
-"date": "2020-09-29",
-"url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-51056/69CE6A85-F299-4A68-8E4B-B7D13C2251F4/UniversalMac_11.0_20A5384c_Restore.ipsw"
-},
-{
-"version": "11.0",
-"build": "20A5395g",
-"date": "2020-10-14",
-"url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-59614/CCE1AB1C-9158-44C1-B01A-1A081C49CE91/UniversalMac_11.0_20A5395g_Restore.ipsw"
-},
-{
-"version": "11.0.1",
-"build": "20B5012d",
-"date": "2020-10-28",
-"url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-58868/496FEF69-EBB8-43E5-9841-02A8E6E9CED2/UniversalMac_11.0.1_20B5012d_Restore.ipsw"
-},
-{
-"version": "11.0.1",
-"build": "20B5022a",
-"date": "2020-11-05",
-"url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-72553/ADDF4A25-C673-43F0-816B-7DA25D4490F2/UniversalMac_11.0.1_20B5022a_Restore.ipsw"
-},
-{
-"version": "11.0.1",
-"build": "20B28",
-"date": "2020-11-10",
-"url": "https://updates.cdn-apple.com/2020FallSeed/fullrestores/001-55368/697AE21B-441A-4243-AD45-574DF0917A6E/UniversalMac_11.0.1_20B28_Restore.ipsw"
-},
-{
-"version": "11.0.1",
-"build": "20B29",
-"date": "2020-11-18",
-"url": "https://updates.cdn-apple.com/2020FallFCS/fullrestores/001-79706/93A4C43C-2B45-47AF-84EA-794F8886B85C/UniversalMac_11.0.1_20B29_Restore.ipsw"
-},
-{
-"version": "11.1",
-"build": "20C5048k",
-"date": "2020-11-17",
-"url": "https://updates.cdn-apple.com/2020WinterSeed/fullrestores/001-82558/11913CF9-C933-4F5D-95F9-D3C7318BC0DD/UniversalMac_11.1_20C5048k_Restore.ipsw"
-},
-{
-"version": "11.1",
-"build": "20C5061b",
-"date": "2020-12-03",
-"url": "https://updates.cdn-apple.com/2020WinterSeed/fullrestores/001-83602/20DEA959-0A99-4004-B50B-F4CC2680D786/UniversalMac_11.1_20C5061b_Restore.ipsw"
-},
-{
-"version": "11.1",
-"build": "20C69",
-"date": "2020-12-14",
-"url": "https://updates.cdn-apple.com/2020FallFCS/fullrestores/001-86608/A64021D1-CE56-4ABE-BB05-566A951EE3D0/UniversalMac_11.1_20C69_Restore.ipsw"
-},
-{
-"version": "11.2",
-"build": "20D5029f",
-"date": "2020-12-16",
-"url": "https://updates.cdn-apple.com/2020WinterSeed/fullrestores/001-89550/88BAD68B-6B51-45E3-BDCC-0DCD3F00564D/UniversalMac_11.2_20D5029f_Restore.ipsw"
-},
-{
-"version": "11.2",
-"build": "20D5042d",
-"date": "2021-01-13",
-"url": "https://updates.cdn-apple.com/2020WinterSeed/fullrestores/001-95583/751F08D9-D4A4-4F5D-A7F2-8DCAC77B02B3/UniversalMac_11.2_20D5042d_Restore.ipsw"
-},
-{
-"version": "11.2",
-"build": "20D53",
-"date": "2021-01-21",
-"url": "https://updates.cdn-apple.com/2021WinterFCS/fullrestores/001-98010/168A3398-995A-4952-86D7-B933B71DA0D6/UniversalMac_11.2_20D53_Restore.ipsw"
-},
-{
-"version": "11.2",
-"build": "20D62",
-"date": "2021-01-25",
-"url": "https://updates.cdn-apple.com/2021WinterFCS/fullrestores/071-00456/BFB9A3AD-AC04-4D19-9208-051449EC28D0/UniversalMac_11.2_20D62_Restore.ipsw"
-},
-{
-"version": "11.2",
-"build": "20D64",
-"date": "2021-02-01",
-"url": "https://updates.cdn-apple.com/2021WinterFCS/fullrestores/071-00846/DCCBFDF4-0B4E-4628-A843-F8755C863FB0/UniversalMac_11.2_20D64_Restore.ipsw"
-},
-{
-"version": "11.2.1",
-"build": "20D74",
-"date": "2021-02-09",
-"url": "https://updates.cdn-apple.com/2021WinterFCS/fullrestores/071-05402/657ADD63-ABE6-4D42-93FD-E5E3E9D48C67/UniversalMac_11.2.1_20D74_Restore.ipsw"
-},
-{
-"version": "11.2.2",
-"build": "20D80",
-"date": "2021-02-25",
-"url": "https://updates.cdn-apple.com/2021WinterFCS/fullrestores/071-05436/F88A5D8A-2118-481F-94EB-AA170026A141/UniversalMac_11.2.2_20D80_Restore.ipsw"
-},
-{
-"version": "11.2.3",
-"build": "20D91",
-"date": "2021-03-08",
-"url": "https://updates.cdn-apple.com/2021WinterFCS/fullrestores/071-14756/5676903C-6D55-4412-B9DF-969F15F5491A/UniversalMac_11.2.3_20D91_Restore.ipsw"
-},
-{
-"version": "11.3",
-"build": "20E5172i",
-"date": "2021-02-02",
-"url": "https://updates.cdn-apple.com/2021WinterSeed/fullrestores/071-02792/417E7834-C783-425A-AE12-51B4A0387305/UniversalMac_11.3_20E5172i_Restore.ipsw"
-},
-{
-"version": "11.3",
-"build": "20E5186d",
-"date": "2021-02-17",
-"url": "https://updates.cdn-apple.com/2021WinterSeed/fullrestores/071-06983/4776B5B1-3E45-4C58-8C32-D747B1A5485A/UniversalMac_11.3_20E5186d_Restore.ipsw"
-},
-{
-"version": "11.3",
-"build": "20E232",
-"date": "2021-04-26",
-"url": "https://updates.cdn-apple.com/2021SpringFCS/fullrestores/071-29178/0E506A34-BA6B-40DF-AB6C-AAA981AD5953/UniversalMac_11.3_20E232_Restore.ipsw"
-},
-{
-"version": "11.3.1",
-"build": "20E241",
-"date": "2021-05-03",
-"url": "https://updates.cdn-apple.com/2021SpringFCS/fullrestores/071-32411/2A29A9DC-01C7-4A50-A6C4-9705269F780D/UniversalMac_11.3.1_20E241_Restore.ipsw"
-},
-{
-"version": "11.4",
-"build": "20F71",
-"date": "2021-05-24",
-"url": "https://updates.cdn-apple.com/2021SpringFCS/fullrestores/071-00710/AB478B0E-D78C-4DFE-9BDA-5497969A5272/UniversalMac_11.4_20F71_Restore.ipsw"
-},
-{
-"version": "11.5",
-"build": "20G5052c",
-"date": "2021-06-29",
-"url": "https://updates.cdn-apple.com/2021SpringSeed/fullrestores/071-56137/81B36B8F-5D92-40E2-A7B1-0021F2267CE5/UniversalMac_11.5_20G5052c_Restore.ipsw"
-},
-{
-"version": "11.5",
-"build": "20G5065a",
-"date": "2021-07-08",
-"url": "https://updates.cdn-apple.com/2021SpringSeed/fullrestores/071-66886/93859B75-D92F-468C-A236-F2B48FC6EAA8/UniversalMac_11.5_20G5065a_Restore.ipsw"
-},
-{
-"version": "11.5",
-"build": "20G70",
-"date": "2021-07-13",
-"url": "https://updates.cdn-apple.com/2021SpringFCS/fullrestores/071-68863/6617B6EE-36B7-42D0-9E2E-58D1B201125C/UniversalMac_11.5_20G70_Restore.ipsw"
-},
-{
-"version": "11.5",
-"build": "20G71",
-"date": "2021-07-21",
-"url": "https://updates.cdn-apple.com/2021SpringFCS/fullrestores/071-71365/F9BFCEFA-87EB-4B03-A983-6DD23940414B/UniversalMac_11.5_20G71_Restore.ipsw"
-},
-{
-"version": "11.5.1",
-"build": "20G80",
-"date": "2021-07-26",
-"url": "https://updates.cdn-apple.com/2021SummerFCS/fullrestores/071-72793/D57C87F1-FFDA-49FD-8747-30B9EE0DB21F/UniversalMac_11.5.1_20G80_Restore.ipsw"
-},
-{
-"version": "11.5.2",
-"build": "20G95",
-"date": "2021-08-11",
-"url": "https://updates.cdn-apple.com/2021SummerFCS/fullrestores/071-78715/CFEE4AA0-C104-479B-BDE1-3BFA1DFE710C/UniversalMac_11.5.2_20G95_Restore.ipsw"
-},
-{
-"version": "11.6",
-"build": "20G165",
-"date": "2021-09-13",
-"url": "https://updates.cdn-apple.com/2021FallFCS/fullrestores/071-97388/C361BF5E-0E01-47E5-8D30-5990BC3C9E29/UniversalMac_11.6_20G165_Restore.ipsw"
-},
-{
-"version": "12.0",
-"build": "21A5268h",
-"date": "2021-06-28",
-"url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/071-59958/FDF11DDC-77EE-4E34-AFF1-20118CBC350F/UniversalMac_12.0_21A5268h_Restore.ipsw"
-},
-{
-"version": "12.0",
-"build": "21A5284e",
-"date": "2021-07-14",
-"url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/071-63742/90636AD6-5E0A-4474-B652-A6A5AF4995E2/UniversalMac_12.0_21A5284e_Restore.ipsw"
-},
-{
-"version": "12.0",
-"build": "21A5294g",
-"date": "2021-07-27",
-"url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/071-76100/A4B0FF60-8A75-4743-9D1D-E6DCE733225E/UniversalMac_12.0_21A5294g_Restore.ipsw"
-},
-{
-"version": "12.0",
-"build": "21A5304g",
-"date": "2021-08-11",
-"url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/071-80097/9F639C04-F128-4EC9-93D3-2AAE04F8A314/UniversalMac_12.0_21A5304g_Restore.ipsw"
-},
-{
-"version": "12.0",
-"build": "21A5506j",
-"date": "2021-08-30",
-"url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/071-91006/8BA901D3-6F15-4DC6-A9E1-C3537341C519/UniversalMac_12.0_21A5506j_Restore.ipsw"
-},
-{
-"version": "12.0",
-"build": "21A5522h",
-"date": "2021-09-21",
-"url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/002-02558/9EEDAAF0-A559-4212-922E-C2620045A6CE/UniversalMac_12.0_21A5522h_Restore.ipsw"
-},
-{
-"version": "12.0",
-"build": "21A5534d",
-"date": "2021-09-28",
-"url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/002-03830/B8D1658D-A579-4479-BBB1-7CDEAF328303/UniversalMac_12.0_21A5534d_Restore.ipsw"
-},
-{
-"version": "12.0",
-"build": "21A5543b",
-"date": "2021-10-06",
-"url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/002-12797/682E85F3-78D2-4425-8774-C0950CD5EB8E/UniversalMac_12.0_21A5543b_Restore.ipsw"
-},
-{
-"version": "12.0",
-"build": "21A5552a",
-"date": "2021-10-13",
-"url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/002-17770/4A6911AE-3A4E-47BA-8104-1A3CF596E0C6/UniversalMac_12.0_21A5552a_Restore.ipsw"
-},
-{
-"version": "12.0.1",
-"build": "21A558",
-"date": "2021-10-18",
-"url": "https://updates.cdn-apple.com/2021FCSFall/fullrestores/071-78663/75110021-A2D3-44BB-B90F-3AC39F7A4F00/UniversalMac_12.0.1_21A558_Restore.ipsw"
-},
-{
-"version": "12.0.1",
-"build": "21A559",
-"date": "2021-10-25",
-"url": "https://updates.cdn-apple.com/2021FCSFall/fullrestores/002-23780/D3417F21-41BD-4DDF-9135-FA5A129AF6AF/UniversalMac_12.0.1_21A559_Restore.ipsw"
-},
-{
-"version": "12.1",
-"build": "21C5021h",
-"date": "2021-10-28",
-"url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/002-28337/D8103166-0CC8-4BD5-8C3A-16FA94517341/UniversalMac_12.1_21C5021h_Restore.ipsw"
-},
-{
-"version": "12.1",
-"build": "21C5031d",
-"date": "2021-11-09",
-"url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/002-30063/355B4EC9-E369-4A89-B5B2-13E10C27EE30/UniversalMac_12.1_21C5031d_Restore.ipsw"
-},
-{
-"version": "12.1",
-"build": "21C5039b",
-"date": "2021-11-16",
-"url": "https://updates.cdn-apple.com/2021WinterSeed/fullrestores/002-32824/9FAC31E8-73F2-47A7-A17B-C531CB4D5C11/UniversalMac_12.1_21C5039b_Restore.ipsw"
-},
-{
-"version": "12.1",
-"build": "21C5045a",
-"date": "2021-12-01",
-"url": "https://updates.cdn-apple.com/2021WinterSeed/fullrestores/002-37375/E20F2DD1-EF2A-4209-AF27-3651555F2CAD/UniversalMac_12.1_21C5045a_Restore.ipsw"
-},
-{
-"version": "12.1",
-"build": "21C51",
-"date": "2021-12-07",
-"url": "https://updates.cdn-apple.com/2021FCSWinter/fullrestores/071-93435/E79725F0-BB22-462E-B846-FAB30DA7D389/UniversalMac_12.1_21C51_Restore.ipsw"
-},
-{
-"version": "12.1",
-"build": "21C52",
-"date": "2021-12-13",
-"url": "https://updates.cdn-apple.com/2021FCSWinter/fullrestores/002-42433/F3F6D5CD-67FE-449C-9212-F7409808B6C4/UniversalMac_12.1_21C52_Restore.ipsw"
-},
-{
-"version": "12.2",
-"build": "21D5025f",
-"date": "2021-12-16",
-"url": "https://updates.cdn-apple.com/2022WinterSeed/fullrestores/002-44442/020A8396-9611-4BA6-9AF6-BEFE6434BEF6/UniversalMac_12.2_21D5025f_Restore.ipsw"
-},
-{
-"version": "12.2",
-"build": "21D5039d",
-"date": "2022-01-11",
-"url": "https://updates.cdn-apple.com/2022WinterSeed/fullrestores/002-47658/700407BD-83F1-4453-BAB4-21CAAFD85EC8/UniversalMac_12.2_21D5039d_Restore.ipsw"
-},
-{
-"version": "12.2",
-"build": "21D48",
-"date": "2022-01-20",
-"url": "https://updates.cdn-apple.com/2022WinterFCS/fullrestores/002-55683/C906700F-79F2-4948-98F0-E8A7D2FB129D/UniversalMac_12.2_21D48_Restore.ipsw"
-},
-{
-"version": "12.2",
-"build": "21D49",
-"date": "2022-01-26",
-"url": "https://updates.cdn-apple.com/2022WinterFCS/fullrestores/002-57044/F1C9CC9E-28BE-49E2-82F9-C7BBBBCC42F8/UniversalMac_12.2_21D49_Restore.ipsw"
-},
-{
-"version": "12.2.1",
-"build": "21D62",
-"date": "2022-02-10",
-"url": "https://updates.cdn-apple.com/2022WinterFCS/fullrestores/002-66272/FB0B40F5-49EB-421B-81EC-8B56B8468D3C/UniversalMac_12.2.1_21D62_Restore.ipsw"
-},
-{
-"version": "12.3",
-"build": "21E5196i",
-"date": "2022-01-27",
-"url": "https://updates.cdn-apple.com/2022WinterSeed/fullrestores/002-59521/A51A8FB8-F6C3-47E3-AC02-A370AAF53C57/UniversalMac_12.3_21E5196i_Restore.ipsw"
-},
-{
-"version": "12.3",
-"build": "21E5206e",
-"date": "2022-02-08",
-"url": "https://updates.cdn-apple.com/2022WinterSeed/fullrestores/002-66214/648B34E5-A2D9-45A8-9191-0683F266109A/UniversalMac_12.3_21E5206e_Restore.ipsw"
-},
-{
-"version": "12.3",
-"build": "21E5212f",
-"date": "2022-02-15",
-"url": "https://updates.cdn-apple.com/2022WinterSeed/fullrestores/002-70004/8F82317F-9417-455E-BECE-75665E05245A/UniversalMac_12.3_21E5212f_Restore.ipsw"
-},
-{
-"version": "12.3",
-"build": "21E5222a",
-"date": "2022-02-22",
-"url": "https://updates.cdn-apple.com/2022WinterSeed/fullrestores/002-71800/D7E4B25F-0975-46C0-9556-B46FAA4F3CD1/UniversalMac_12.3_21E5222a_Restore.ipsw"
-},
-{
-"version": "12.3",
-"build": "21E5227a",
-"date": "2022-03-01",
-"url": "https://updates.cdn-apple.com/2022WinterSeed/fullrestores/002-74576/80405F19-AB4A-4979-B730-604E7E437732/UniversalMac_12.3_21E5227a_Restore.ipsw"
-},
-{
-"version": "12.3",
-"build": "21E230",
-"date": "2022-03-14",
-"url": "https://updates.cdn-apple.com/2022SpringFCS/fullrestores/071-08757/74A4F2A1-C747-43F9-A22A-C0AD5FB4ECB6/UniversalMac_12.3_21E230_Restore.ipsw"
-},
-{
-"version": "12.3.1",
-"build": "21E258",
-"date": "2022-03-31",
-"url": "https://updates.cdn-apple.com/2022SpringFCS/fullrestores/002-79219/851BEDF0-19DB-4040-B765-0F4089D1530D/UniversalMac_12.3.1_21E258_Restore.ipsw"
-},
-{
-"version": "12.4",
-"build": "21F5048e",
-"date": "2022-04-05",
-"url": "https://updates.cdn-apple.com/2022SpringSeed/fullrestores/002-85721/A21FF659-8493-4A16-A989-2C3141F48D8C/UniversalMac_12.4_21F5048e_Restore.ipsw"
-},
-{
-"version": "12.4",
-"build": "21F5058e",
-"date": "2022-04-19",
-"url": "https://updates.cdn-apple.com/2022SpringSeed/fullrestores/002-87587/BC2EBE80-F0F4-4B56-BCDC-340E0AD8E985/UniversalMac_12.4_21F5058e_Restore.ipsw"
-},
-{
-"version": "12.4",
-"build": "21F5063e",
-"date": "2022-04-26",
-"url": "https://updates.cdn-apple.com/2022SpringSeed/fullrestores/002-90009/DA6BD192-1698-48B3-AB6D-9D3A045ED1B1/UniversalMac_12.4_21F5063e_Restore.ipsw"
-},
-{
-"version": "12.4",
-"build": "21F5071b",
-"date": "2022-05-03",
-"url": "https://updates.cdn-apple.com/2022SpringSeed/fullrestores/002-95106/0F7A6388-C4B5-4B8E-B8B2-F62C030699D0/UniversalMac_12.4_21F5071b_Restore.ipsw"
-},
-{
-"version": "12.4",
-"build": "21F79",
-"date": "2022-05-16",
-"url": "https://updates.cdn-apple.com/2022SpringFCS/fullrestores/012-06874/9CECE956-D945-45E2-93E9-4FFDC81BB49A/UniversalMac_12.4_21F79_Restore.ipsw"
-},
-{
-"version": "12.4",
-"build": "21F2081",
-"date": "2022-06-14",
-"url": "https://updates.cdn-apple.com/2022SpringFCS/fullrestores/012-17781/F045A95A-44B4-4BA9-8A8A-919ECCA2BB31/UniversalMac_12.4_21F2081_Restore.ipsw"
-},
-{
-"version": "12.4",
-"build": "21F2092",
-"date": "2022-06-16",
-"url": "https://updates.cdn-apple.com/2022SpringFCS/fullrestores/012-26509/5D021AD7-2AB3-44E4-A094-67F50D26F09E/UniversalMac_12.4_21F2092_Restore.ipsw"
-},
-{
-"version": "12.5",
-"build": "21G5027d",
-"date": "2022-05-18",
-"url": "https://updates.cdn-apple.com/2022FallSeed/fullrestores/002-93712/5F234425-6096-43FC-B518-1E9D7B4D0254/UniversalMac_12.5_21G5027d_Restore.ipsw"
-},
-{
-"version": "12.5",
-"build": "21G5037d",
-"date": "2022-05-31",
-"url": "https://updates.cdn-apple.com/2022FallSeed/fullrestores/012-10648/1CC63FC5-5A22-4A5A-9A7B-C19C8C4A6731/UniversalMac_12.5_21G5037d_Restore.ipsw"
-},
-{
-"version": "12.5",
-"build": "21G5046c",
-"date": "2022-06-14",
-"url": "https://updates.cdn-apple.com/2022FallSeed/fullrestores/012-18271/FFF202B2-E4B6-4A3E-9681-42A0F3F81B11/UniversalMac_12.5_21G5046c_Restore.ipsw"
-},
-{
-"version": "12.5",
-"build": "21G5056b",
-"date": "2022-06-24",
-"url": "https://updates.cdn-apple.com/2022FallSeed/fullrestores/012-26441/AE0AC638-2773-49D3-BF84-950B10BF39E9/UniversalMac_12.5_21G5056b_Restore.ipsw"
-},
-{
-"version": "12.5",
-"build": "21G5063a",
-"date": "2022-07-05",
-"url": "https://updates.cdn-apple.com/2022FallSeed/fullrestores/012-36748/52342C55-6598-4A86-AAB8-8901145792C8/UniversalMac_12.5_21G5063a_Restore.ipsw"
-},
-{
-"version": "12.5",
-"build": "21G69",
-"date": "2022-07-12",
-"url": "https://updates.cdn-apple.com/2022SummerFCS/fullrestores/012-40368/5DD0A524-140A-46AF-91ED-5F28EA9DEC01/UniversalMac_12.5_21G69_Restore.ipsw"
-},
-{
-"version": "12.5",
-"build": "21G72",
-"date": "2022-07-20",
-"url": "https://updates.cdn-apple.com/2022SummerFCS/fullrestores/012-42731/BD9917E0-262C-41C5-A69F-AC316A534A39/UniversalMac_12.5_21G72_Restore.ipsw"
-},
-{
-"version": "12.5.1",
-"build": "21G83",
-"date": "2022-08-17",
-"url": "https://updates.cdn-apple.com/2022SummerFCS/fullrestores/012-51674/A7019DDB-3355-470F-A355-4162A187AB6C/UniversalMac_12.5.1_21G83_Restore.ipsw"
-},
-{
-"version": "12.6",
-"build": "21G115",
-"date": "2022-09-12",
-"url": "https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-40537/0EC7C669-13E9-49FB-BD64-9EECC1D174B2/UniversalMac_12.6_21G115_Restore.ipsw"
-},
-{
-"version": "12.6.1",
-"build": "21G217",
-"date": "2022-10-24",
-"url": "https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-66032/8D8D90C6-A876-4FFF-BBF4-D158939B3841/UniversalMac_12.6.1_21G217_Restore.ipsw"
-},
-{
-"version": "13.0",
-"build": "22A380",
-"date": "",
-"url": "https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-92188/2C38BCD1-2BFF-4A10-B358-94E8E28BE805/UniversalMac_13.0_22A380_Restore.ipsw"
-},
-{
-"version": "13.0.1",
-"build": "22A400",
-"date": "",
-"url": "https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-93802/A7270B0F-05F8-43D1-A9AD-40EF5699E82C/UniversalMac_13.0.1_22A400_Restore.ipsw"
-},
-{
-"version": "13.1",
-"build": "22C65",
-"date": "",
-"url": "https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-60270/0A7F49BA-FC31-4AD9-8E45-49B1FB9128A6/UniversalMac_13.1_22C65_Restore.ipsw"
-},
-{
-"version": "13.2",
-"build": "22D49",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023WinterFCS/fullrestores/032-35688/0350BB21-2B4B-4850-BF77-70B830283B28/UniversalMac_13.2_22D49_Restore.ipsw"
-},
-{
-"version": "13.2.1",
-"build": "22D68",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023WinterFCS/fullrestores/032-48346/EFF99C1E-C408-4E7A-A448-12E1468AF06C/UniversalMac_13.2.1_22D68_Restore.ipsw"
-},
-{
-"version": "13.3",
-"build": "22E252",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023WinterSeed/fullrestores/002-75537/8250FA0E-0962-46D6-8A90-57A390B9FFD7/UniversalMac_13.3_22E252_Restore.ipsw"
-},
-{
-"version": "13.3.1",
-"build": "22E261",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023WinterFCS/fullrestores/032-66602/418BC37A-FCD9-400A-B4FA-022A19576CD4/UniversalMac_13.3.1_22E261_Restore.ipsw"
-},
-{
-"version": "13.4",
-"build": "22F66",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023SpringFCS/fullrestores/032-84884/F97A22EE-9B5E-4FD5-94C1-B39DCEE8D80F/UniversalMac_13.4_22F66_Restore.ipsw"
-},
-{
-"version": "13.4",
-"build": "22F2073",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023SpringFCS/fullrestores/032-84616/FD498BA4-F00E-4CC3-9E21-393DEC4D41B4/UniversalMac_13.4_22F2073_Restore.ipsw"
-},
-{
-"version": "13.4.1",
-"build": "22F82",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023SpringFCS/fullrestores/042-01877/2F49A9FE-7033-41D0-9D0C-64EFCE6B4C22/UniversalMac_13.4.1_22F82_Restore.ipsw"
-},
-{
-"version": "13.5",
-"build": "22G74",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023SummerFCS/fullrestores/032-69606/D3E05CDF-E105-434C-A4A1-4E3DC7668DD0/UniversalMac_13.5_22G74_Restore.ipsw"
-},
-{
-"version": "13.5.1",
-"build": "22G90",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023SummerFCS/fullrestores/042-25658/2D6BE8DB-5549-4F85-8C54-39FC23BABC68/UniversalMac_13.5.1_22G90_Restore.ipsw"
-},
-{
-"version": "13.5.2",
-"build": "22G91",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023SummerFCS/fullrestores/042-43686/945D434B-DA5D-48DB-A558-F6D18D11AD69/UniversalMac_13.5.2_22G91_Restore.ipsw"
-},
-{
-"version": "13.6",
-"build": "22G120",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-55833/C0830847-A2F8-458F-B680-967991820931/UniversalMac_13.6_22G120_Restore.ipsw"
-},
-{
-"version": "14.0",
-"build": "23A344",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-54934/0E101AD6-3117-4B63-9BF1-143B6DB9270A/UniversalMac_14.0_23A344_Restore.ipsw"
-},
-{
-"version": "14.1",
-"build": "23B74",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-86430/DBE44960-58A6-4715-948B-D64F33F769BD/UniversalMac_14.1_23B74_Restore.ipsw"
-},
-{
-"version": "14.1",
-"build": "23B2077",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-41691/76E2D10A-00AA-4536-97D6-D55885468755/UniversalMac_14.1_23B2077_Restore.ipsw"
-},
-{
-"version": "14.1.1",
-"build": "23B81",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-89681/55BD14DB-5535-4203-9359-E2C070E43FBE/UniversalMac_14.1.1_23B81_Restore.ipsw"
-},
-{
-"version": "14.1.1",
-"build": "23B2082",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-95557/7C64CC3D-AA8F-4E13-86B1-EF071058D39F/UniversalMac_14.1.1_23B2082_Restore.ipsw"
-},
-{
-"version": "14.1.2",
-"build": "23B92",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/052-09443/E8752548-0B80-480C-9FB4-67246672C1B5/UniversalMac_14.1.2_23B92_Restore.ipsw"
-},
-{
-"version": "14.1.2",
-"build": "23B2091",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/052-09457/1210EB3D-1767-4FE4-8433-E2C21AA4D1AE/UniversalMac_14.1.2_23B2091_Restore.ipsw"
-},
-{
-"version": "14.2",
-"build": "23C64",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/052-15117/DC2EE605-ABF3-41AE-9652-D137A8AA5907/UniversalMac_14.2_23C64_Restore.ipsw"
-},
-{
-"version": "14.2.1",
-"build": "23C71",
-"date": "",
-"url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/052-22662/ECE59A41-DACC-4CA5-AB23-FDED1A4567DE/UniversalMac_14.2.1_23C71_Restore.ipsw"
-},
-{
-"version": "14.3",
-"build": "23D56",
-"date": "",
-"url": "https://updates.cdn-apple.com/2024WinterFCS/fullrestores/042-78241/B45074EB-2891-4C05-BCA4-7463F3AC0982/UniversalMac_14.3_23D56_Restore.ipsw"
-},
-{
-"version": "14.3.1",
-"build": "23D60",
-"date": "",
-"url": "https://updates.cdn-apple.com/2024WinterFCS/fullrestores/052-40770/72916BCC-D357-422D-A4A2-EF1DEDF6968C/UniversalMac_14.3.1_23D60_Restore.ipsw"
-},
-{
-"version": "14.4",
-"build": "23E214",
-"date": "",
-"url": "https://updates.cdn-apple.com/2024WinterFCS/fullrestores/052-61990/47F0DD06-1106-4F2E-9CD6-AE6B361A0EC6/UniversalMac_14.4_23E214_Restore.ipsw"
-},
-{
-"version": "14.4.1",
-"build": "23E224",
-"date": "",
-"url": "https://updates.cdn-apple.com/2024WinterFCS/fullrestores/052-77579/4569734E-120C-4F31-AD08-FC1FF825D059/UniversalMac_14.4.1_23E224_Restore.ipsw"
-},
-{
-"version": "14.5",
-"build": "23F79",
-"date": "",
-"url": "https://updates.cdn-apple.com/2024SpringFCS/fullrestores/062-01897/C874907B-9F82-4109-87EB-6B3C9BF1507D/UniversalMac_14.5_23F79_Restore.ipsw"
-},
-{
-"version": "14.6",
-"build": "23G80",
-"date": "",
-"url": "https://updates.cdn-apple.com/2024SummerFCS/fullrestores/052-69922/F5DA2B64-25EB-4370-9E89-FA5689859796/UniversalMac_14.6_23G80_Restore.ipsw"
-},
-{
-"version": "14.6.1",
-"build": "23G93",
-"date": "",
-"url": "https://updates.cdn-apple.com/2024SummerFCS/fullrestores/062-52859/932E0A8F-6644-4759-82DA-F8FA8DEA806A/UniversalMac_14.6.1_23G93_Restore.ipsw"
-},
-{
-"version": "15.0",
-"build": "24A335",
-"date": "",
-"url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/062-78489/BDA44327-C79E-4608-A7E0-455A7E91911F/UniversalMac_15.0_24A335_Restore.ipsw"
-},
-{
-"version": "15.0.1",
-"build": "24A348",
-"date": "",
-"url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-01423/566E5B4E-1100-4643-91B3-131247351844/UniversalMac_15.0.1_24A348_Restore.ipsw"
-},
-{
-"version": "15.1",
-"build": "24B83",
-"date": "",
-"url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-12340/78D28AC4-CCFC-45D2-BD27-1E5D915E43F9/UniversalMac_15.1_24B83_Restore.ipsw"
-},
-{
-"version": "15.1",
-"build": "24B2083",
-"date": "",
-"url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-12302/3786987A-AD94-4BFB-81B8-56D3841CA81B/UniversalMac_15.1_24B2083_Restore.ipsw"
-},
-{
-"version": "15.1.1",
-"build": "24B91",
-"date": "",
-"url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-30094/44BD016F-6EE3-4EE5-8890-6F9AA008C537/UniversalMac_15.1.1_24B91_Restore.ipsw"
-},
-{
-"version": "15.1.1",
-"build": "24B2091",
-"date": "",
-"url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-29960/5EEC3C20-D7CB-4DD1-9CE4-7C177F531A41/UniversalMac_15.1.1_24B2091_Restore.ipsw"
-},
-{
-"version": "15.2",
-"build": "24C101",
-"date": "",
-"url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-44245/E811A1B0-28A9-4FCD-AE32-322E796F0EB8/UniversalMac_15.2_24C101_Restore.ipsw"
-},
-{
-"version": "15.3",
-"build": "24D60",
-"date": "",
-"url": "https://updates.cdn-apple.com/2025WinterFCS/fullrestores/072-08269/7CAAB9F7-E970-428D-8764-4CD7BCD105CD/UniversalMac_15.3_24D60_Restore.ipsw"
-},
-{
-"version": "15.3.1",
-"build": "24D70",
-"date": "",
-"url": "https://updates.cdn-apple.com/2025WinterFCS/fullrestores/072-70618/42F1A8CC-7E07-4329-958A-757FF600C303/UniversalMac_15.3.1_24D70_Restore.ipsw"
-},
-{
-"version": "15.3.2",
-"build": "24D81",
-"date": "",
-"url": "https://updates.cdn-apple.com/2025WinterFCS/fullrestores/082-01504/828B8EF9-8134-49D5-B24A-0BA504FC5ECC/UniversalMac_15.3.2_24D81_Restore.ipsw"
-},
-{
-"version": "15.4",
-"build": "24E248",
-"date": "",
-"url": "https://updates.cdn-apple.com/2025SpringFCS/fullrestores/082-16517/AACDDC33-9683-4431-98AF-F04EF7C15EE3/UniversalMac_15.4_24E248_Restore.ipsw"
-},
-{
-"version": "15.4.1",
-"build": "24E263",
-"date": "",
-"url": "https://updates.cdn-apple.com/2025SpringFCS/fullrestores/082-23340/61923341-EE73-4C6E-BB3E-DAB3069548BF/UniversalMac_15.4.1_24E263_Restore.ipsw"
-},
-{
-"version": "15.5",
-"build": "24F74",
-"date": "",
-"url": "https://updates.cdn-apple.com/2025SpringFCS/fullrestores/082-44534/CE6C1054-99A3-4F67-A823-3EE9E6510CDE/UniversalMac_15.5_24F74_Restore.ipsw"
-},
-{
-"version": "15.6",
-"build": "24G84",
-"date": "",
-"url": "https://updates.cdn-apple.com/2025SummerFCS/fullrestores/082-08674/51294E4D-A273-44BE-A280-A69FC347FB87/UniversalMac_15.6_24G84_Restore.ipsw"
-},
-{
-"version": "15.6.1",
-"build": "24G90",
-"date": "",
-"url": "https://updates.cdn-apple.com/2025SummerFCS/fullrestores/093-10809/CFD6DD38-DAF0-40DA-854F-31AAD1294C6F/UniversalMac_15.6.1_24G90_Restore.ipsw"
-},
-{
-"version": "26.0",
-"build": "25A354",
-"date": "",
-"url": "https://updates.cdn-apple.com/2025FallFCS/fullrestores/093-37622/CE01FAB2-7F26-48EE-AEE4-5E57A7F6D8BB/UniversalMac_26.0_25A354_Restore.ipsw"
-},
-{
-"version": "26.0.1",
-"build": "25A362",
-"date": "",
-"url": "https://updates.cdn-apple.com/2025FallFCS/fullrestores/093-50898/60AE7E97-3E60-441B-9B34-E603C694C5C1/UniversalMac_26.0.1_25A362_Restore.ipsw"
-},
-{
-"version": "26.0.1",
-"build": "25A8364",
-"date": "",
-"url": "https://updates.cdn-apple.com/2025FallFCS/fullrestores/093-49300/3AC98479-C75E-46E8-8AF4-1DDB5EAE564D/UniversalMac_26.0.1_25A8364_Restore.ipsw"
-},
-{
-"version": "26.1",
-"build": "25B78",
-"date": "",
-"url": "https://updates.cdn-apple.com/2025FallFCS/fullrestores/089-04148/791B6F00-A30B-4EB0-B2E3-257167F7715B/UniversalMac_26.1_25B78_Restore.ipsw"
-},
-{
-"version": "26.2",
-"build": "25C56",
-"date": "",
-"url": "https://updates.cdn-apple.com/2025FallFCS/fullrestores/093-37399/E144C918-CF99-4BBC-B1D0-3E739B9A3F2D/UniversalMac_26.2_25C56_Restore.ipsw"
-},
-{
-"version": "26.3",
-"build": "25D125",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026WinterFCS/fullrestores/047-60229/6D5DBEA5-75A0-4BEF-ACC9-5ACF9B8DF6B7/UniversalMac_26.3_25D125_Restore.ipsw"
-},
-{
-"version": "26.3.1",
-"build": "25D2128",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026WinterFCS/fullrestores/047-88313/2E098049-1731-4415-A206-546D09301973/UniversalMac_26.3.1_25D2128_Restore.ipsw"
-},
-{
-"version": "26.4",
-"build": "25E246",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026WinterFCS/fullrestores/122-00766/062A6121-2ABE-45D7-BCB1-72B666B6D2C2/UniversalMac_26.4_25E246_Restore.ipsw"
-},
-{
-"version": "26.4.1",
-"build": "25E253",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026WinterFCS/fullrestores/122-28781/DCB2FF13-06CB-44C2-BCA2-DFCAF3521D46/UniversalMac_26.4.1_25E253_Restore.ipsw"
-},
-{
-"version": "26.5",
-"build": "25F71",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026SpringFCS/fullrestores/122-58869/DFB1CEEF-5619-4591-9924-E20DB2C8FED0/UniversalMac_26.5_25F71_Restore.ipsw"
-},
-{
-"version": "26.5.1",
-"build": "25F80",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026SpringFCS/fullrestores/122-88870/E47EBB85-45F2-4E3C-B9E7-6FF7868C2FBA/UniversalMac_26.5.1_25F80_Restore.ipsw"
-},
-{
-"version": "26.5.2",
-"build": "25F84",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026SpringFCS/fullrestores/140-24263/B95838F0-6815-4F0B-A039-156526C081AD/UniversalMac_26.5.2_25F84_Restore.ipsw"
-},
-{
-"version": "26.6",
-"build": "25G72",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026SummerFCS/fullrestores/140-65618/10445B26-DE2C-43EC-9149-0A831602E74B/UniversalMac_26.6_25G72_Restore.ipsw"
-},
-{
-"version": "26.6.1",
-"build": "25G76",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026SummerFCS/fullrestores/140-83079/25315EF6-AEAB-4588-9774-A3723774C47F/UniversalMac_26.6.1_25G76_Restore.ipsw"
-},
-{
-"version": "26.6.2",
-"build": "25G83",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026SummerFCS/fullrestores/140-75212/A2A24B94-1FC1-45A3-93F7-C51B02AF1F4D/UniversalMac_26.6.2_25G83_Restore.ipsw"
-},
-{
-"version": "27.0",
-"build": "26A428",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026FallFCS/afcfc88e-bbe6-44bf-a5da-07c56eebc06c/UniversalMac_27.0_26A428_Restore.ipsw"
-},
-{
-"version": "27.0.1",
-"build": "26A434",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026FallFCS/59241290-5d51-4ca8-9df4-31624b9a4eac/UniversalMac_27.0.1_26A434_Restore.ipsw"
-},
-{
-"version": "27.2",
-"build": "26B123",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026FallFCS/c9671975-52db-4fb5-9af2-00217169ba8d/UniversalMac_27.2_26B123_Restore.ipsw"
-},
-{
-"version": "27.2.1",
-"build": "26B131",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026FallFCS/c202a724-db7e-4d56-917b-110aa0226507/UniversalMac_27.2.1_26B131_Restore.ipsw"
-},
-{
-"version": "27.2.1",
-"build": "26B7131",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026FallFCS/d3822605-65a8-438c-bc83-82f1ec77e9ca/UniversalMac_27.2.1_26B7131_Restore.ipsw"
-},
-{
-"version": "27.2.1",
-"build": "26B8132",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026FallFCS/ca5a1489-416d-4d75-a33a-0214da765fd7/UniversalMac_27.2.1_26B8132_Restore.ipsw"
-},
-{
-"version": "27.3",
-"build": "26C62",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw"
-},
-{
-"version": "27.3.1",
-"build": "26C91",
-"date": "",
-"url": "https://updates.cdn-apple.com/2026FallFCS/b4fd2908-58c9-4027-b19b-0a631089ba22/UniversalMac_27.3.1_26C91_Restore.ipsw"
-}
+ {
+  "version": "11.0",
+  "build": "20A5343i",
+  "date": "2020-08-04",
+  "url": "https://updates.cdn-apple.com/2020SpringSeed/fullrestores/001-31135/C7C169B4-48A7-4E38-B26E-8E553B783638/UniversalMac_11.0_20A5343i_Restore.ipsw"
+ },
+ {
+  "version": "11.0",
+  "build": "20A5354i",
+  "date": "2020-08-19",
+  "url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-35037/03012396-A44A-4A57-B459-58B000BE2219/UniversalMac_11.0_20A5354i_Restore.ipsw"
+ },
+ {
+  "version": "11.0",
+  "build": "20A5364e",
+  "date": "2020-09-08",
+  "url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-43968/7ADB7B35-C82E-4D8C-9526-D354D686052A/UniversalMac_11.0_20A5364e_Restore.ipsw"
+ },
+ {
+  "version": "11.0",
+  "build": "20A5374g",
+  "date": "2020-09-17",
+  "url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-47028/95FCB59C-B2B9-43BE-AD2C-58D078845C19/UniversalMac_11.0_20A5374g_Restore.ipsw"
+ },
+ {
+  "version": "11.0",
+  "build": "20A5374i",
+  "date": "2020-09-22",
+  "url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-49909/9F5EA13C-0925-4BC4-9F74-05516B2C6912/UniversalMac_11.0_20A5374i_Restore.ipsw"
+ },
+ {
+  "version": "11.0",
+  "build": "20A5384c",
+  "date": "2020-09-29",
+  "url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-51056/69CE6A85-F299-4A68-8E4B-B7D13C2251F4/UniversalMac_11.0_20A5384c_Restore.ipsw"
+ },
+ {
+  "version": "11.0",
+  "build": "20A5395g",
+  "date": "2020-10-14",
+  "url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-59614/CCE1AB1C-9158-44C1-B01A-1A081C49CE91/UniversalMac_11.0_20A5395g_Restore.ipsw"
+ },
+ {
+  "version": "11.0.1",
+  "build": "20B5012d",
+  "date": "2020-10-28",
+  "url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-58868/496FEF69-EBB8-43E5-9841-02A8E6E9CED2/UniversalMac_11.0.1_20B5012d_Restore.ipsw"
+ },
+ {
+  "version": "11.0.1",
+  "build": "20B5022a",
+  "date": "2020-11-05",
+  "url": "https://updates.cdn-apple.com/2020SummerSeed/fullrestores/001-72553/ADDF4A25-C673-43F0-816B-7DA25D4490F2/UniversalMac_11.0.1_20B5022a_Restore.ipsw"
+ },
+ {
+  "version": "11.0.1",
+  "build": "20B28",
+  "date": "2020-11-10",
+  "url": "https://updates.cdn-apple.com/2020FallSeed/fullrestores/001-55368/697AE21B-441A-4243-AD45-574DF0917A6E/UniversalMac_11.0.1_20B28_Restore.ipsw"
+ },
+ {
+  "version": "11.0.1",
+  "build": "20B29",
+  "date": "2020-11-18",
+  "url": "https://updates.cdn-apple.com/2020FallFCS/fullrestores/001-79706/93A4C43C-2B45-47AF-84EA-794F8886B85C/UniversalMac_11.0.1_20B29_Restore.ipsw"
+ },
+ {
+  "version": "11.1",
+  "build": "20C5048k",
+  "date": "2020-11-17",
+  "url": "https://updates.cdn-apple.com/2020WinterSeed/fullrestores/001-82558/11913CF9-C933-4F5D-95F9-D3C7318BC0DD/UniversalMac_11.1_20C5048k_Restore.ipsw"
+ },
+ {
+  "version": "11.1",
+  "build": "20C5061b",
+  "date": "2020-12-03",
+  "url": "https://updates.cdn-apple.com/2020WinterSeed/fullrestores/001-83602/20DEA959-0A99-4004-B50B-F4CC2680D786/UniversalMac_11.1_20C5061b_Restore.ipsw"
+ },
+ {
+  "version": "11.1",
+  "build": "20C69",
+  "date": "2020-12-14",
+  "url": "https://updates.cdn-apple.com/2020FallFCS/fullrestores/001-86608/A64021D1-CE56-4ABE-BB05-566A951EE3D0/UniversalMac_11.1_20C69_Restore.ipsw"
+ },
+ {
+  "version": "11.2",
+  "build": "20D5029f",
+  "date": "2020-12-16",
+  "url": "https://updates.cdn-apple.com/2020WinterSeed/fullrestores/001-89550/88BAD68B-6B51-45E3-BDCC-0DCD3F00564D/UniversalMac_11.2_20D5029f_Restore.ipsw"
+ },
+ {
+  "version": "11.2",
+  "build": "20D5042d",
+  "date": "2021-01-13",
+  "url": "https://updates.cdn-apple.com/2020WinterSeed/fullrestores/001-95583/751F08D9-D4A4-4F5D-A7F2-8DCAC77B02B3/UniversalMac_11.2_20D5042d_Restore.ipsw"
+ },
+ {
+  "version": "11.2",
+  "build": "20D53",
+  "date": "2021-01-21",
+  "url": "https://updates.cdn-apple.com/2021WinterFCS/fullrestores/001-98010/168A3398-995A-4952-86D7-B933B71DA0D6/UniversalMac_11.2_20D53_Restore.ipsw"
+ },
+ {
+  "version": "11.2",
+  "build": "20D62",
+  "date": "2021-01-25",
+  "url": "https://updates.cdn-apple.com/2021WinterFCS/fullrestores/071-00456/BFB9A3AD-AC04-4D19-9208-051449EC28D0/UniversalMac_11.2_20D62_Restore.ipsw"
+ },
+ {
+  "version": "11.2",
+  "build": "20D64",
+  "date": "2021-02-01",
+  "url": "https://updates.cdn-apple.com/2021WinterFCS/fullrestores/071-00846/DCCBFDF4-0B4E-4628-A843-F8755C863FB0/UniversalMac_11.2_20D64_Restore.ipsw"
+ },
+ {
+  "version": "11.2.1",
+  "build": "20D74",
+  "date": "2021-02-09",
+  "url": "https://updates.cdn-apple.com/2021WinterFCS/fullrestores/071-05402/657ADD63-ABE6-4D42-93FD-E5E3E9D48C67/UniversalMac_11.2.1_20D74_Restore.ipsw"
+ },
+ {
+  "version": "11.2.2",
+  "build": "20D80",
+  "date": "2021-02-25",
+  "url": "https://updates.cdn-apple.com/2021WinterFCS/fullrestores/071-05436/F88A5D8A-2118-481F-94EB-AA170026A141/UniversalMac_11.2.2_20D80_Restore.ipsw"
+ },
+ {
+  "version": "11.2.3",
+  "build": "20D91",
+  "date": "2021-03-08",
+  "url": "https://updates.cdn-apple.com/2021WinterFCS/fullrestores/071-14756/5676903C-6D55-4412-B9DF-969F15F5491A/UniversalMac_11.2.3_20D91_Restore.ipsw"
+ },
+ {
+  "version": "11.3",
+  "build": "20E5172i",
+  "date": "2021-02-02",
+  "url": "https://updates.cdn-apple.com/2021WinterSeed/fullrestores/071-02792/417E7834-C783-425A-AE12-51B4A0387305/UniversalMac_11.3_20E5172i_Restore.ipsw"
+ },
+ {
+  "version": "11.3",
+  "build": "20E5186d",
+  "date": "2021-02-17",
+  "url": "https://updates.cdn-apple.com/2021WinterSeed/fullrestores/071-06983/4776B5B1-3E45-4C58-8C32-D747B1A5485A/UniversalMac_11.3_20E5186d_Restore.ipsw"
+ },
+ {
+  "version": "11.3",
+  "build": "20E232",
+  "date": "2021-04-26",
+  "url": "https://updates.cdn-apple.com/2021SpringFCS/fullrestores/071-29178/0E506A34-BA6B-40DF-AB6C-AAA981AD5953/UniversalMac_11.3_20E232_Restore.ipsw"
+ },
+ {
+  "version": "11.3.1",
+  "build": "20E241",
+  "date": "2021-05-03",
+  "url": "https://updates.cdn-apple.com/2021SpringFCS/fullrestores/071-32411/2A29A9DC-01C7-4A50-A6C4-9705269F780D/UniversalMac_11.3.1_20E241_Restore.ipsw"
+ },
+ {
+  "version": "11.4",
+  "build": "20F71",
+  "date": "2021-05-24",
+  "url": "https://updates.cdn-apple.com/2021SpringFCS/fullrestores/071-00710/AB478B0E-D78C-4DFE-9BDA-5497969A5272/UniversalMac_11.4_20F71_Restore.ipsw"
+ },
+ {
+  "version": "11.5",
+  "build": "20G5052c",
+  "date": "2021-06-29",
+  "url": "https://updates.cdn-apple.com/2021SpringSeed/fullrestores/071-56137/81B36B8F-5D92-40E2-A7B1-0021F2267CE5/UniversalMac_11.5_20G5052c_Restore.ipsw"
+ },
+ {
+  "version": "11.5",
+  "build": "20G5065a",
+  "date": "2021-07-08",
+  "url": "https://updates.cdn-apple.com/2021SpringSeed/fullrestores/071-66886/93859B75-D92F-468C-A236-F2B48FC6EAA8/UniversalMac_11.5_20G5065a_Restore.ipsw"
+ },
+ {
+  "version": "11.5",
+  "build": "20G70",
+  "date": "2021-07-13",
+  "url": "https://updates.cdn-apple.com/2021SpringFCS/fullrestores/071-68863/6617B6EE-36B7-42D0-9E2E-58D1B201125C/UniversalMac_11.5_20G70_Restore.ipsw"
+ },
+ {
+  "version": "11.5",
+  "build": "20G71",
+  "date": "2021-07-21",
+  "url": "https://updates.cdn-apple.com/2021SpringFCS/fullrestores/071-71365/F9BFCEFA-87EB-4B03-A983-6DD23940414B/UniversalMac_11.5_20G71_Restore.ipsw"
+ },
+ {
+  "version": "11.5.1",
+  "build": "20G80",
+  "date": "2021-07-26",
+  "url": "https://updates.cdn-apple.com/2021SummerFCS/fullrestores/071-72793/D57C87F1-FFDA-49FD-8747-30B9EE0DB21F/UniversalMac_11.5.1_20G80_Restore.ipsw"
+ },
+ {
+  "version": "11.5.2",
+  "build": "20G95",
+  "date": "2021-08-11",
+  "url": "https://updates.cdn-apple.com/2021SummerFCS/fullrestores/071-78715/CFEE4AA0-C104-479B-BDE1-3BFA1DFE710C/UniversalMac_11.5.2_20G95_Restore.ipsw"
+ },
+ {
+  "version": "11.6",
+  "build": "20G165",
+  "date": "2021-09-13",
+  "url": "https://updates.cdn-apple.com/2021FallFCS/fullrestores/071-97388/C361BF5E-0E01-47E5-8D30-5990BC3C9E29/UniversalMac_11.6_20G165_Restore.ipsw"
+ },
+ {
+  "version": "12.0",
+  "build": "21A5268h",
+  "date": "2021-06-28",
+  "url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/071-59958/FDF11DDC-77EE-4E34-AFF1-20118CBC350F/UniversalMac_12.0_21A5268h_Restore.ipsw"
+ },
+ {
+  "version": "12.0",
+  "build": "21A5284e",
+  "date": "2021-07-14",
+  "url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/071-63742/90636AD6-5E0A-4474-B652-A6A5AF4995E2/UniversalMac_12.0_21A5284e_Restore.ipsw"
+ },
+ {
+  "version": "12.0",
+  "build": "21A5294g",
+  "date": "2021-07-27",
+  "url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/071-76100/A4B0FF60-8A75-4743-9D1D-E6DCE733225E/UniversalMac_12.0_21A5294g_Restore.ipsw"
+ },
+ {
+  "version": "12.0",
+  "build": "21A5304g",
+  "date": "2021-08-11",
+  "url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/071-80097/9F639C04-F128-4EC9-93D3-2AAE04F8A314/UniversalMac_12.0_21A5304g_Restore.ipsw"
+ },
+ {
+  "version": "12.0",
+  "build": "21A5506j",
+  "date": "2021-08-30",
+  "url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/071-91006/8BA901D3-6F15-4DC6-A9E1-C3537341C519/UniversalMac_12.0_21A5506j_Restore.ipsw"
+ },
+ {
+  "version": "12.0",
+  "build": "21A5522h",
+  "date": "2021-09-21",
+  "url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/002-02558/9EEDAAF0-A559-4212-922E-C2620045A6CE/UniversalMac_12.0_21A5522h_Restore.ipsw"
+ },
+ {
+  "version": "12.0",
+  "build": "21A5534d",
+  "date": "2021-09-28",
+  "url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/002-03830/B8D1658D-A579-4479-BBB1-7CDEAF328303/UniversalMac_12.0_21A5534d_Restore.ipsw"
+ },
+ {
+  "version": "12.0",
+  "build": "21A5543b",
+  "date": "2021-10-06",
+  "url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/002-12797/682E85F3-78D2-4425-8774-C0950CD5EB8E/UniversalMac_12.0_21A5543b_Restore.ipsw"
+ },
+ {
+  "version": "12.0",
+  "build": "21A5552a",
+  "date": "2021-10-13",
+  "url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/002-17770/4A6911AE-3A4E-47BA-8104-1A3CF596E0C6/UniversalMac_12.0_21A5552a_Restore.ipsw"
+ },
+ {
+  "version": "12.0.1",
+  "build": "21A558",
+  "date": "2021-10-18",
+  "url": "https://updates.cdn-apple.com/2021FCSFall/fullrestores/071-78663/75110021-A2D3-44BB-B90F-3AC39F7A4F00/UniversalMac_12.0.1_21A558_Restore.ipsw"
+ },
+ {
+  "version": "12.0.1",
+  "build": "21A559",
+  "date": "2021-10-25",
+  "url": "https://updates.cdn-apple.com/2021FCSFall/fullrestores/002-23780/D3417F21-41BD-4DDF-9135-FA5A129AF6AF/UniversalMac_12.0.1_21A559_Restore.ipsw"
+ },
+ {
+  "version": "12.1",
+  "build": "21C5021h",
+  "date": "2021-10-28",
+  "url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/002-28337/D8103166-0CC8-4BD5-8C3A-16FA94517341/UniversalMac_12.1_21C5021h_Restore.ipsw"
+ },
+ {
+  "version": "12.1",
+  "build": "21C5031d",
+  "date": "2021-11-09",
+  "url": "https://updates.cdn-apple.com/2021SummerSeed/fullrestores/002-30063/355B4EC9-E369-4A89-B5B2-13E10C27EE30/UniversalMac_12.1_21C5031d_Restore.ipsw"
+ },
+ {
+  "version": "12.1",
+  "build": "21C5039b",
+  "date": "2021-11-16",
+  "url": "https://updates.cdn-apple.com/2021WinterSeed/fullrestores/002-32824/9FAC31E8-73F2-47A7-A17B-C531CB4D5C11/UniversalMac_12.1_21C5039b_Restore.ipsw"
+ },
+ {
+  "version": "12.1",
+  "build": "21C5045a",
+  "date": "2021-12-01",
+  "url": "https://updates.cdn-apple.com/2021WinterSeed/fullrestores/002-37375/E20F2DD1-EF2A-4209-AF27-3651555F2CAD/UniversalMac_12.1_21C5045a_Restore.ipsw"
+ },
+ {
+  "version": "12.1",
+  "build": "21C51",
+  "date": "2021-12-07",
+  "url": "https://updates.cdn-apple.com/2021FCSWinter/fullrestores/071-93435/E79725F0-BB22-462E-B846-FAB30DA7D389/UniversalMac_12.1_21C51_Restore.ipsw"
+ },
+ {
+  "version": "12.1",
+  "build": "21C52",
+  "date": "2021-12-13",
+  "url": "https://updates.cdn-apple.com/2021FCSWinter/fullrestores/002-42433/F3F6D5CD-67FE-449C-9212-F7409808B6C4/UniversalMac_12.1_21C52_Restore.ipsw"
+ },
+ {
+  "version": "12.2",
+  "build": "21D5025f",
+  "date": "2021-12-16",
+  "url": "https://updates.cdn-apple.com/2022WinterSeed/fullrestores/002-44442/020A8396-9611-4BA6-9AF6-BEFE6434BEF6/UniversalMac_12.2_21D5025f_Restore.ipsw"
+ },
+ {
+  "version": "12.2",
+  "build": "21D5039d",
+  "date": "2022-01-11",
+  "url": "https://updates.cdn-apple.com/2022WinterSeed/fullrestores/002-47658/700407BD-83F1-4453-BAB4-21CAAFD85EC8/UniversalMac_12.2_21D5039d_Restore.ipsw"
+ },
+ {
+  "version": "12.2",
+  "build": "21D48",
+  "date": "2022-01-20",
+  "url": "https://updates.cdn-apple.com/2022WinterFCS/fullrestores/002-55683/C906700F-79F2-4948-98F0-E8A7D2FB129D/UniversalMac_12.2_21D48_Restore.ipsw"
+ },
+ {
+  "version": "12.2",
+  "build": "21D49",
+  "date": "2022-01-26",
+  "url": "https://updates.cdn-apple.com/2022WinterFCS/fullrestores/002-57044/F1C9CC9E-28BE-49E2-82F9-C7BBBBCC42F8/UniversalMac_12.2_21D49_Restore.ipsw"
+ },
+ {
+  "version": "12.2.1",
+  "build": "21D62",
+  "date": "2022-02-10",
+  "url": "https://updates.cdn-apple.com/2022WinterFCS/fullrestores/002-66272/FB0B40F5-49EB-421B-81EC-8B56B8468D3C/UniversalMac_12.2.1_21D62_Restore.ipsw"
+ },
+ {
+  "version": "12.3",
+  "build": "21E5196i",
+  "date": "2022-01-27",
+  "url": "https://updates.cdn-apple.com/2022WinterSeed/fullrestores/002-59521/A51A8FB8-F6C3-47E3-AC02-A370AAF53C57/UniversalMac_12.3_21E5196i_Restore.ipsw"
+ },
+ {
+  "version": "12.3",
+  "build": "21E5206e",
+  "date": "2022-02-08",
+  "url": "https://updates.cdn-apple.com/2022WinterSeed/fullrestores/002-66214/648B34E5-A2D9-45A8-9191-0683F266109A/UniversalMac_12.3_21E5206e_Restore.ipsw"
+ },
+ {
+  "version": "12.3",
+  "build": "21E5212f",
+  "date": "2022-02-15",
+  "url": "https://updates.cdn-apple.com/2022WinterSeed/fullrestores/002-70004/8F82317F-9417-455E-BECE-75665E05245A/UniversalMac_12.3_21E5212f_Restore.ipsw"
+ },
+ {
+  "version": "12.3",
+  "build": "21E5222a",
+  "date": "2022-02-22",
+  "url": "https://updates.cdn-apple.com/2022WinterSeed/fullrestores/002-71800/D7E4B25F-0975-46C0-9556-B46FAA4F3CD1/UniversalMac_12.3_21E5222a_Restore.ipsw"
+ },
+ {
+  "version": "12.3",
+  "build": "21E5227a",
+  "date": "2022-03-01",
+  "url": "https://updates.cdn-apple.com/2022WinterSeed/fullrestores/002-74576/80405F19-AB4A-4979-B730-604E7E437732/UniversalMac_12.3_21E5227a_Restore.ipsw"
+ },
+ {
+  "version": "12.3",
+  "build": "21E230",
+  "date": "2022-03-14",
+  "url": "https://updates.cdn-apple.com/2022SpringFCS/fullrestores/071-08757/74A4F2A1-C747-43F9-A22A-C0AD5FB4ECB6/UniversalMac_12.3_21E230_Restore.ipsw"
+ },
+ {
+  "version": "12.3.1",
+  "build": "21E258",
+  "date": "2022-03-31",
+  "url": "https://updates.cdn-apple.com/2022SpringFCS/fullrestores/002-79219/851BEDF0-19DB-4040-B765-0F4089D1530D/UniversalMac_12.3.1_21E258_Restore.ipsw"
+ },
+ {
+  "version": "12.4",
+  "build": "21F5048e",
+  "date": "2022-04-05",
+  "url": "https://updates.cdn-apple.com/2022SpringSeed/fullrestores/002-85721/A21FF659-8493-4A16-A989-2C3141F48D8C/UniversalMac_12.4_21F5048e_Restore.ipsw"
+ },
+ {
+  "version": "12.4",
+  "build": "21F5058e",
+  "date": "2022-04-19",
+  "url": "https://updates.cdn-apple.com/2022SpringSeed/fullrestores/002-87587/BC2EBE80-F0F4-4B56-BCDC-340E0AD8E985/UniversalMac_12.4_21F5058e_Restore.ipsw"
+ },
+ {
+  "version": "12.4",
+  "build": "21F5063e",
+  "date": "2022-04-26",
+  "url": "https://updates.cdn-apple.com/2022SpringSeed/fullrestores/002-90009/DA6BD192-1698-48B3-AB6D-9D3A045ED1B1/UniversalMac_12.4_21F5063e_Restore.ipsw"
+ },
+ {
+  "version": "12.4",
+  "build": "21F5071b",
+  "date": "2022-05-03",
+  "url": "https://updates.cdn-apple.com/2022SpringSeed/fullrestores/002-95106/0F7A6388-C4B5-4B8E-B8B2-F62C030699D0/UniversalMac_12.4_21F5071b_Restore.ipsw"
+ },
+ {
+  "version": "12.4",
+  "build": "21F79",
+  "date": "2022-05-16",
+  "url": "https://updates.cdn-apple.com/2022SpringFCS/fullrestores/012-06874/9CECE956-D945-45E2-93E9-4FFDC81BB49A/UniversalMac_12.4_21F79_Restore.ipsw"
+ },
+ {
+  "version": "12.4",
+  "build": "21F2081",
+  "date": "2022-06-14",
+  "url": "https://updates.cdn-apple.com/2022SpringFCS/fullrestores/012-17781/F045A95A-44B4-4BA9-8A8A-919ECCA2BB31/UniversalMac_12.4_21F2081_Restore.ipsw"
+ },
+ {
+  "version": "12.4",
+  "build": "21F2092",
+  "date": "2022-06-16",
+  "url": "https://updates.cdn-apple.com/2022SpringFCS/fullrestores/012-26509/5D021AD7-2AB3-44E4-A094-67F50D26F09E/UniversalMac_12.4_21F2092_Restore.ipsw"
+ },
+ {
+  "version": "12.5",
+  "build": "21G5027d",
+  "date": "2022-05-18",
+  "url": "https://updates.cdn-apple.com/2022FallSeed/fullrestores/002-93712/5F234425-6096-43FC-B518-1E9D7B4D0254/UniversalMac_12.5_21G5027d_Restore.ipsw"
+ },
+ {
+  "version": "12.5",
+  "build": "21G5037d",
+  "date": "2022-05-31",
+  "url": "https://updates.cdn-apple.com/2022FallSeed/fullrestores/012-10648/1CC63FC5-5A22-4A5A-9A7B-C19C8C4A6731/UniversalMac_12.5_21G5037d_Restore.ipsw"
+ },
+ {
+  "version": "12.5",
+  "build": "21G5046c",
+  "date": "2022-06-14",
+  "url": "https://updates.cdn-apple.com/2022FallSeed/fullrestores/012-18271/FFF202B2-E4B6-4A3E-9681-42A0F3F81B11/UniversalMac_12.5_21G5046c_Restore.ipsw"
+ },
+ {
+  "version": "12.5",
+  "build": "21G5056b",
+  "date": "2022-06-24",
+  "url": "https://updates.cdn-apple.com/2022FallSeed/fullrestores/012-26441/AE0AC638-2773-49D3-BF84-950B10BF39E9/UniversalMac_12.5_21G5056b_Restore.ipsw"
+ },
+ {
+  "version": "12.5",
+  "build": "21G5063a",
+  "date": "2022-07-05",
+  "url": "https://updates.cdn-apple.com/2022FallSeed/fullrestores/012-36748/52342C55-6598-4A86-AAB8-8901145792C8/UniversalMac_12.5_21G5063a_Restore.ipsw"
+ },
+ {
+  "version": "12.5",
+  "build": "21G69",
+  "date": "2022-07-12",
+  "url": "https://updates.cdn-apple.com/2022SummerFCS/fullrestores/012-40368/5DD0A524-140A-46AF-91ED-5F28EA9DEC01/UniversalMac_12.5_21G69_Restore.ipsw"
+ },
+ {
+  "version": "12.5",
+  "build": "21G72",
+  "date": "2022-07-20",
+  "url": "https://updates.cdn-apple.com/2022SummerFCS/fullrestores/012-42731/BD9917E0-262C-41C5-A69F-AC316A534A39/UniversalMac_12.5_21G72_Restore.ipsw"
+ },
+ {
+  "version": "12.5.1",
+  "build": "21G83",
+  "date": "2022-08-17",
+  "url": "https://updates.cdn-apple.com/2022SummerFCS/fullrestores/012-51674/A7019DDB-3355-470F-A355-4162A187AB6C/UniversalMac_12.5.1_21G83_Restore.ipsw"
+ },
+ {
+  "version": "12.6",
+  "build": "21G115",
+  "date": "2022-09-12",
+  "url": "https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-40537/0EC7C669-13E9-49FB-BD64-9EECC1D174B2/UniversalMac_12.6_21G115_Restore.ipsw"
+ },
+ {
+  "version": "12.6.1",
+  "build": "21G217",
+  "date": "2022-10-24",
+  "url": "https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-66032/8D8D90C6-A876-4FFF-BBF4-D158939B3841/UniversalMac_12.6.1_21G217_Restore.ipsw"
+ },
+ {
+  "version": "13.0",
+  "build": "22A380",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-92188/2C38BCD1-2BFF-4A10-B358-94E8E28BE805/UniversalMac_13.0_22A380_Restore.ipsw"
+ },
+ {
+  "version": "13.0.1",
+  "build": "22A400",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-93802/A7270B0F-05F8-43D1-A9AD-40EF5699E82C/UniversalMac_13.0.1_22A400_Restore.ipsw"
+ },
+ {
+  "version": "13.1",
+  "build": "22C65",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-60270/0A7F49BA-FC31-4AD9-8E45-49B1FB9128A6/UniversalMac_13.1_22C65_Restore.ipsw"
+ },
+ {
+  "version": "13.2",
+  "build": "22D49",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023WinterFCS/fullrestores/032-35688/0350BB21-2B4B-4850-BF77-70B830283B28/UniversalMac_13.2_22D49_Restore.ipsw"
+ },
+ {
+  "version": "13.2.1",
+  "build": "22D68",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023WinterFCS/fullrestores/032-48346/EFF99C1E-C408-4E7A-A448-12E1468AF06C/UniversalMac_13.2.1_22D68_Restore.ipsw"
+ },
+ {
+  "version": "13.3",
+  "build": "22E252",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023WinterSeed/fullrestores/002-75537/8250FA0E-0962-46D6-8A90-57A390B9FFD7/UniversalMac_13.3_22E252_Restore.ipsw"
+ },
+ {
+  "version": "13.3.1",
+  "build": "22E261",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023WinterFCS/fullrestores/032-66602/418BC37A-FCD9-400A-B4FA-022A19576CD4/UniversalMac_13.3.1_22E261_Restore.ipsw"
+ },
+ {
+  "version": "13.4",
+  "build": "22F66",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023SpringFCS/fullrestores/032-84884/F97A22EE-9B5E-4FD5-94C1-B39DCEE8D80F/UniversalMac_13.4_22F66_Restore.ipsw"
+ },
+ {
+  "version": "13.4",
+  "build": "22F2073",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023SpringFCS/fullrestores/032-84616/FD498BA4-F00E-4CC3-9E21-393DEC4D41B4/UniversalMac_13.4_22F2073_Restore.ipsw"
+ },
+ {
+  "version": "13.4.1",
+  "build": "22F82",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023SpringFCS/fullrestores/042-01877/2F49A9FE-7033-41D0-9D0C-64EFCE6B4C22/UniversalMac_13.4.1_22F82_Restore.ipsw"
+ },
+ {
+  "version": "13.5",
+  "build": "22G74",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023SummerFCS/fullrestores/032-69606/D3E05CDF-E105-434C-A4A1-4E3DC7668DD0/UniversalMac_13.5_22G74_Restore.ipsw"
+ },
+ {
+  "version": "13.5.1",
+  "build": "22G90",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023SummerFCS/fullrestores/042-25658/2D6BE8DB-5549-4F85-8C54-39FC23BABC68/UniversalMac_13.5.1_22G90_Restore.ipsw"
+ },
+ {
+  "version": "13.5.2",
+  "build": "22G91",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023SummerFCS/fullrestores/042-43686/945D434B-DA5D-48DB-A558-F6D18D11AD69/UniversalMac_13.5.2_22G91_Restore.ipsw"
+ },
+ {
+  "version": "13.6",
+  "build": "22G120",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-55833/C0830847-A2F8-458F-B680-967991820931/UniversalMac_13.6_22G120_Restore.ipsw"
+ },
+ {
+  "version": "14.0",
+  "build": "23A344",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-54934/0E101AD6-3117-4B63-9BF1-143B6DB9270A/UniversalMac_14.0_23A344_Restore.ipsw"
+ },
+ {
+  "version": "14.1",
+  "build": "23B74",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-86430/DBE44960-58A6-4715-948B-D64F33F769BD/UniversalMac_14.1_23B74_Restore.ipsw"
+ },
+ {
+  "version": "14.1",
+  "build": "23B2077",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-41691/76E2D10A-00AA-4536-97D6-D55885468755/UniversalMac_14.1_23B2077_Restore.ipsw"
+ },
+ {
+  "version": "14.1.1",
+  "build": "23B81",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-89681/55BD14DB-5535-4203-9359-E2C070E43FBE/UniversalMac_14.1.1_23B81_Restore.ipsw"
+ },
+ {
+  "version": "14.1.1",
+  "build": "23B2082",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-95557/7C64CC3D-AA8F-4E13-86B1-EF071058D39F/UniversalMac_14.1.1_23B2082_Restore.ipsw"
+ },
+ {
+  "version": "14.1.2",
+  "build": "23B92",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/052-09443/E8752548-0B80-480C-9FB4-67246672C1B5/UniversalMac_14.1.2_23B92_Restore.ipsw"
+ },
+ {
+  "version": "14.1.2",
+  "build": "23B2091",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/052-09457/1210EB3D-1767-4FE4-8433-E2C21AA4D1AE/UniversalMac_14.1.2_23B2091_Restore.ipsw"
+ },
+ {
+  "version": "14.2",
+  "build": "23C64",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/052-15117/DC2EE605-ABF3-41AE-9652-D137A8AA5907/UniversalMac_14.2_23C64_Restore.ipsw"
+ },
+ {
+  "version": "14.2.1",
+  "build": "23C71",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/052-22662/ECE59A41-DACC-4CA5-AB23-FDED1A4567DE/UniversalMac_14.2.1_23C71_Restore.ipsw"
+ },
+ {
+  "version": "14.3",
+  "build": "23D56",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2024WinterFCS/fullrestores/042-78241/B45074EB-2891-4C05-BCA4-7463F3AC0982/UniversalMac_14.3_23D56_Restore.ipsw"
+ },
+ {
+  "version": "14.3.1",
+  "build": "23D60",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2024WinterFCS/fullrestores/052-40770/72916BCC-D357-422D-A4A2-EF1DEDF6968C/UniversalMac_14.3.1_23D60_Restore.ipsw"
+ },
+ {
+  "version": "14.4",
+  "build": "23E214",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2024WinterFCS/fullrestores/052-61990/47F0DD06-1106-4F2E-9CD6-AE6B361A0EC6/UniversalMac_14.4_23E214_Restore.ipsw"
+ },
+ {
+  "version": "14.4.1",
+  "build": "23E224",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2024WinterFCS/fullrestores/052-77579/4569734E-120C-4F31-AD08-FC1FF825D059/UniversalMac_14.4.1_23E224_Restore.ipsw"
+ },
+ {
+  "version": "14.5",
+  "build": "23F79",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2024SpringFCS/fullrestores/062-01897/C874907B-9F82-4109-87EB-6B3C9BF1507D/UniversalMac_14.5_23F79_Restore.ipsw"
+ },
+ {
+  "version": "14.6",
+  "build": "23G80",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2024SummerFCS/fullrestores/052-69922/F5DA2B64-25EB-4370-9E89-FA5689859796/UniversalMac_14.6_23G80_Restore.ipsw"
+ },
+ {
+  "version": "14.6.1",
+  "build": "23G93",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2024SummerFCS/fullrestores/062-52859/932E0A8F-6644-4759-82DA-F8FA8DEA806A/UniversalMac_14.6.1_23G93_Restore.ipsw"
+ },
+ {
+  "version": "15.0",
+  "build": "24A335",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/062-78489/BDA44327-C79E-4608-A7E0-455A7E91911F/UniversalMac_15.0_24A335_Restore.ipsw"
+ },
+ {
+  "version": "15.0.1",
+  "build": "24A348",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-01423/566E5B4E-1100-4643-91B3-131247351844/UniversalMac_15.0.1_24A348_Restore.ipsw"
+ },
+ {
+  "version": "15.1",
+  "build": "24B83",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-12340/78D28AC4-CCFC-45D2-BD27-1E5D915E43F9/UniversalMac_15.1_24B83_Restore.ipsw"
+ },
+ {
+  "version": "15.1",
+  "build": "24B2083",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-12302/3786987A-AD94-4BFB-81B8-56D3841CA81B/UniversalMac_15.1_24B2083_Restore.ipsw"
+ },
+ {
+  "version": "15.1.1",
+  "build": "24B91",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-30094/44BD016F-6EE3-4EE5-8890-6F9AA008C537/UniversalMac_15.1.1_24B91_Restore.ipsw"
+ },
+ {
+  "version": "15.1.1",
+  "build": "24B2091",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-29960/5EEC3C20-D7CB-4DD1-9CE4-7C177F531A41/UniversalMac_15.1.1_24B2091_Restore.ipsw"
+ },
+ {
+  "version": "15.2",
+  "build": "24C101",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-44245/E811A1B0-28A9-4FCD-AE32-322E796F0EB8/UniversalMac_15.2_24C101_Restore.ipsw"
+ },
+ {
+  "version": "15.3",
+  "build": "24D60",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2025WinterFCS/fullrestores/072-08269/7CAAB9F7-E970-428D-8764-4CD7BCD105CD/UniversalMac_15.3_24D60_Restore.ipsw"
+ },
+ {
+  "version": "15.3.1",
+  "build": "24D70",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2025WinterFCS/fullrestores/072-70618/42F1A8CC-7E07-4329-958A-757FF600C303/UniversalMac_15.3.1_24D70_Restore.ipsw"
+ },
+ {
+  "version": "15.3.2",
+  "build": "24D81",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2025WinterFCS/fullrestores/082-01504/828B8EF9-8134-49D5-B24A-0BA504FC5ECC/UniversalMac_15.3.2_24D81_Restore.ipsw"
+ },
+ {
+  "version": "15.4",
+  "build": "24E248",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2025SpringFCS/fullrestores/082-16517/AACDDC33-9683-4431-98AF-F04EF7C15EE3/UniversalMac_15.4_24E248_Restore.ipsw"
+ },
+ {
+  "version": "15.4.1",
+  "build": "24E263",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2025SpringFCS/fullrestores/082-23340/61923341-EE73-4C6E-BB3E-DAB3069548BF/UniversalMac_15.4.1_24E263_Restore.ipsw"
+ },
+ {
+  "version": "15.5",
+  "build": "24F74",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2025SpringFCS/fullrestores/082-44534/CE6C1054-99A3-4F67-A823-3EE9E6510CDE/UniversalMac_15.5_24F74_Restore.ipsw"
+ },
+ {
+  "version": "15.6",
+  "build": "24G84",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2025SummerFCS/fullrestores/082-08674/51294E4D-A273-44BE-A280-A69FC347FB87/UniversalMac_15.6_24G84_Restore.ipsw"
+ },
+ {
+  "version": "15.6.1",
+  "build": "24G90",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2025SummerFCS/fullrestores/093-10809/CFD6DD38-DAF0-40DA-854F-31AAD1294C6F/UniversalMac_15.6.1_24G90_Restore.ipsw"
+ },
+ {
+  "version": "26.0",
+  "build": "25A354",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2025FallFCS/fullrestores/093-37622/CE01FAB2-7F26-48EE-AEE4-5E57A7F6D8BB/UniversalMac_26.0_25A354_Restore.ipsw"
+ },
+ {
+  "version": "26.0.1",
+  "build": "25A362",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2025FallFCS/fullrestores/093-50898/60AE7E97-3E60-441B-9B34-E603C694C5C1/UniversalMac_26.0.1_25A362_Restore.ipsw"
+ },
+ {
+  "version": "26.0.1",
+  "build": "25A8364",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2025FallFCS/fullrestores/093-49300/3AC98479-C75E-46E8-8AF4-1DDB5EAE564D/UniversalMac_26.0.1_25A8364_Restore.ipsw"
+ },
+ {
+  "version": "26.1",
+  "build": "25B78",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2025FallFCS/fullrestores/089-04148/791B6F00-A30B-4EB0-B2E3-257167F7715B/UniversalMac_26.1_25B78_Restore.ipsw"
+ },
+ {
+  "version": "26.2",
+  "build": "25C56",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2025FallFCS/fullrestores/093-37399/E144C918-CF99-4BBC-B1D0-3E739B9A3F2D/UniversalMac_26.2_25C56_Restore.ipsw"
+ },
+ {
+  "version": "26.3",
+  "build": "25D125",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026WinterFCS/fullrestores/047-60229/6D5DBEA5-75A0-4BEF-ACC9-5ACF9B8DF6B7/UniversalMac_26.3_25D125_Restore.ipsw"
+ },
+ {
+  "version": "26.3.1",
+  "build": "25D2128",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026WinterFCS/fullrestores/047-88313/2E098049-1731-4415-A206-546D09301973/UniversalMac_26.3.1_25D2128_Restore.ipsw"
+ },
+ {
+  "version": "26.4",
+  "build": "25E246",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026WinterFCS/fullrestores/122-00766/062A6121-2ABE-45D7-BCB1-72B666B6D2C2/UniversalMac_26.4_25E246_Restore.ipsw"
+ },
+ {
+  "version": "26.4.1",
+  "build": "25E253",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026WinterFCS/fullrestores/122-28781/DCB2FF13-06CB-44C2-BCA2-DFCAF3521D46/UniversalMac_26.4.1_25E253_Restore.ipsw"
+ },
+ {
+  "version": "26.5",
+  "build": "25F71",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026SpringFCS/fullrestores/122-58869/DFB1CEEF-5619-4591-9924-E20DB2C8FED0/UniversalMac_26.5_25F71_Restore.ipsw"
+ },
+ {
+  "version": "26.5.1",
+  "build": "25F80",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026SpringFCS/fullrestores/122-88870/E47EBB85-45F2-4E3C-B9E7-6FF7868C2FBA/UniversalMac_26.5.1_25F80_Restore.ipsw"
+ },
+ {
+  "version": "26.5.2",
+  "build": "25F84",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026SpringFCS/fullrestores/140-24263/B95838F0-6815-4F0B-A039-156526C081AD/UniversalMac_26.5.2_25F84_Restore.ipsw"
+ },
+ {
+  "version": "26.6",
+  "build": "25G72",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026SummerFCS/fullrestores/140-65618/10445B26-DE2C-43EC-9149-0A831602E74B/UniversalMac_26.6_25G72_Restore.ipsw"
+ },
+ {
+  "version": "26.6.1",
+  "build": "25G76",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026SummerFCS/fullrestores/140-83079/25315EF6-AEAB-4588-9774-A3723774C47F/UniversalMac_26.6.1_25G76_Restore.ipsw"
+ },
+ {
+  "version": "26.6.2",
+  "build": "25G83",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026SummerFCS/fullrestores/140-75212/A2A24B94-1FC1-45A3-93F7-C51B02AF1F4D/UniversalMac_26.6.2_25G83_Restore.ipsw"
+ },
+ {
+  "version": "27.0",
+  "build": "26A428",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026FallFCS/afcfc88e-bbe6-44bf-a5da-07c56eebc06c/UniversalMac_27.0_26A428_Restore.ipsw"
+ },
+ {
+  "version": "27.0.1",
+  "build": "26A434",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026FallFCS/59241290-5d51-4ca8-9df4-31624b9a4eac/UniversalMac_27.0.1_26A434_Restore.ipsw"
+ },
+ {
+  "version": "27.2",
+  "build": "26B123",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026FallFCS/c9671975-52db-4fb5-9af2-00217169ba8d/UniversalMac_27.2_26B123_Restore.ipsw"
+ },
+ {
+  "version": "27.2.1",
+  "build": "26B131",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026FallFCS/c202a724-db7e-4d56-917b-110aa0226507/UniversalMac_27.2.1_26B131_Restore.ipsw"
+ },
+ {
+  "version": "27.2.1",
+  "build": "26B7131",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026FallFCS/d3822605-65a8-438c-bc83-82f1ec77e9ca/UniversalMac_27.2.1_26B7131_Restore.ipsw"
+ },
+ {
+  "version": "27.2.1",
+  "build": "26B8132",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026FallFCS/ca5a1489-416d-4d75-a33a-0214da765fd7/UniversalMac_27.2.1_26B8132_Restore.ipsw"
+ },
+ {
+  "version": "27.3",
+  "build": "26C62",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw"
+ },
+ {
+  "version": "27.3.1",
+  "build": "26C91",
+  "date": "",
+  "url": "https://updates.cdn-apple.com/2026FallFCS/b4fd2908-58c9-4027-b19b-0a631089ba22/UniversalMac_27.3.1_26C91_Restore.ipsw"
+ },
+ {
+  "version": "27.4 beta",
+  "build": "26D5036l",
+  "date": "2026-12-22",
+  "url": "https://updates.cdn-apple.com/2026FallSeed/3716fe01-7518-43d4-8ed3-bfc1ab7db695/UniversalMac_27.4_26D5036l_Restore.ipsw"
+ },
+ {
+  "version": "27.0 beta",
+  "build": "26A5353q",
+  "date": "2026-06-08",
+  "url": "https://updates.cdn-apple.com/2026SummerSeed/fullrestores/122-99636/BB03A927-E303-44C1-BB94-6197F130A163/UniversalMac_27.0_26A5353q_Restore.ipsw"
+ },
+ {
+  "version": "27.3 beta",
+  "build": "26C5035r",
+  "date": "2026-11-03",
+  "url": "https://updates.cdn-apple.com/2026FallSeed/53df7654-4865-4259-8dae-30177b76f104/UniversalMac_27.3_26C5035r_Restore.ipsw"
+ }
 ]
