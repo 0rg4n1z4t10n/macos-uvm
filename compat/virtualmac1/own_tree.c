@@ -66,6 +66,7 @@ dt_node *own_tree(int cpus) {
     dt_node *gic = dt_ensure(root, "arm-io/gic");
     LIST(gic, "compatible", "gic,vmapple1", "ARM,gicv3"), dt_setstr(gic, "device_type", "interrupt-controller"), dt_setstr(gic, "interrupt-controller", "master");
     dt_set32(gic, "#interrupt-cells", 2), dt_set32(gic, "#address-cells", 0), dt_set32(gic, "AAPL,phandle", GIC);
+    dt_set(gic, "gicr-cpu-phys-id-list", "", 0); /* only macOS 11 reads it; the loader fills it for the processors in use */
     SET(gic, "reg", uint64_t, 0, 0x10000, 0x10000, 0x400000);
 
     dt_node *aes = dt_ensure(root, "arm-io/aes");

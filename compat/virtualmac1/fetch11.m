@@ -1,5 +1,6 @@
-/* fetch-11 FOLDER [URL]: what a start of macOS 11.3 in a VM needs, from Apple's restore image into FOLDER, under the names that uvm-boot-test looks for: the kernel for VMs joined with the drivers of
- * drivers-11.3.txt beside this program, a device tree of our own, the recovery disk and its list of trusted programs. Fetches only those parts. */
+/* fetch-11 FOLDER [--base | --base-size]: what a start of macOS 11.3 in a VM needs, from Apple's restore image into FOLDER, under the names that uvm-boot-test looks for: the kernel for VMs joined with the drivers of
+ * drivers-11.3.txt beside this program, a device tree of our own, the recovery disk and its list of trusted programs. Fetches only those parts.
+ * --base fetches the recovery system as base.dmg instead, --base-size only tells how large it is. */
 #import <Foundation/Foundation.h>
 #include <compression.h>
 #include <fcntl.h>
@@ -194,13 +195,37 @@ static NSData *joined(NSString *disk, NSString *list) {
     return made && kept.count ? [NSData dataWithBytesNoCopy:made length:size freeWhenDone:YES] : nil;
 }
 
+/* The recovery system itself, for a base. Large, so it comes only when asked for, straight into the file, and goes on where it stopped. */
+static int fetch_base(NSString *name, NSString *to, bool only_size) {
+    NSString *file = [to stringByAppendingPathComponent:@"base.dmg"], *part = [file stringByAppendingString:@".part"];
+    uint64_t size = [entries[name][1] unsignedLongLongValue], at = size && !entries[name][0].intValue ? place_of(name) : 0;
+    if (!at) return fprintf(stderr, "the recovery system isn't in the restore image as one file\n"), 1;
+    struct stat st;
+    bool there = !access(file.fileSystemRepresentation, R_OK);
+    printf("base.dmg: %llu MB%s\n", size / 1000000, there ? ", there already" : "");
+    fflush(stdout);
+    if (there || only_size) return 0;
+    int fd = open(part.fileSystemRepresentation, O_WRONLY | O_CREAT | O_APPEND, 0644);
+    if (fd < 0 || fstat(fd, &st) || (uint64_t)st.st_size > size) return perror("base.dmg.part"), 1;
+    for (uint64_t have = (uint64_t)st.st_size; have < size;)
+        @autoreleasepool {
+            uint64_t n = MIN(size - have, 16ull << 20);
+            NSData *d = get(at + have, n, NULL);
+            if (!d || write(fd, d.bytes, n) != (ssize_t)n) return fprintf(stderr, "stopped at %llu MB; the next run goes on from there\n", have / 1000000), close(fd), 1;
+            have += n;
+        }
+    close(fd);
+    return rename(part.fileSystemRepresentation, file.fileSystemRepresentation) ? perror("base.dmg"), 1 : 0;
+}
+
 int main(int argc, char **argv) {
     @autoreleasepool {
-        if (argc < 2) return fprintf(stderr, "usage: fetch-11 FOLDER [URL]\n"), 64;
+        if (argc < 2) return fprintf(stderr, "usage: fetch-11 FOLDER [--base | --base-size]\n"), 64;
         NSString *to = @(argv[1]), *disk = [to stringByAppendingPathComponent:@"apple"], *list = [@(argv[0]).stringByDeletingLastPathComponent stringByAppendingPathComponent:@"drivers-11.3.txt"];
         NSFileManager *files = NSFileManager.defaultManager;
-        image = [NSURL URLWithString:argc > 2 ? @(argv[2]) : @URL];
-        if (![image.scheme isEqual:@"https"] || ![image.host isEqual:@"updates.cdn-apple.com"]) return fprintf(stderr, "the restore image isn't on Apple's download server\n"), 1;
+        image = [NSURL URLWithString:@URL];
+        bool whole_base = argc > 2 && !strcmp(argv[2], "--base"), base_size = argc > 2 && !strcmp(argv[2], "--base-size");
+        if (argc > 2 && !whole_base && !base_size) return fprintf(stderr, "unknown: %s\n", argv[2]), 64;
         [files createDirectoryAtPath:disk withIntermediateDirectories:YES attributes:nil error:nil];
         if (!read_contents()) return fprintf(stderr, "the restore image can't be read\n"), 1;
         NSData *manifest = whole(@"BuildManifest.plist");
@@ -208,6 +233,7 @@ int main(int argc, char **argv) {
         for (NSDictionary *one in about[@"BuildIdentities"]) if (!pick && [one[@"Info"][@"DeviceClass"] isEqual:@"j274ap"] && [one[@"Info"][@"RestoreBehavior"] isEqual:@"Erase"]) pick = one[@"Manifest"];
         if (!pick) return fprintf(stderr, "the restore image has no parts for the first Apple silicon Mac\n"), 1;
         printf("macOS %s %s\n", [about[@"ProductVersion"] UTF8String], [about[@"ProductBuildVersion"] UTF8String]);
+        if (whole_base || base_size) return fetch_base(pick[@"BaseSystem"][@"Info"][@"Path"] ?: @"", to, base_size);
         NSDictionary *want = @{@"ramdisk.raw": @"RestoreRamDisk", @"trustcache.raw": @"RestoreTrustCache"};
         for (NSString *name in want) {
             NSString *file = [to stringByAppendingPathComponent:name];
