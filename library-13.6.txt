@@ -1,0 +1,4 @@
+13.6 22G120 022-15881-027.dmg 1817425560 bytes, 1817425560 unpacked, a disk image
+## /usr/lib/system/libsystem_sandbox.dylib 137 functions, 168 names
+# _is_path_on_authenticated_root_volume 
+   _getattrlist(0x28,0x0) 0? ___error ___error _strerror 'getattrlist failed for %s: #%d: %s' _rootless_log(0x7) bit6? RETURN

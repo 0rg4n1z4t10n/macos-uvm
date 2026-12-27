@@ -1,0 +1,4 @@
+15.6.1 24G90 arm64eBaseSystem.dmg 804028664 bytes, 1257562411 unpacked, a disk image
+## /usr/lib/system/libsystem_sandbox.dylib 141 functions, 185 names
+# _is_path_on_authenticated_root_volume 
+   _getattrlist(0x28,0x0) 0? ___error ___error _strerror 'getattrlist failed for %s: #%d: %s' _rootless_log(0x7) bit6! bit1? RETURN(0x0) _getattrlist(0xc,0x20) 0? ___error ___error _strerror 'getattrlist failed: #%d: %s' _rootless_log(0x7) &0x20?

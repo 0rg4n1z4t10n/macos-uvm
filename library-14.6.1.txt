@@ -1,0 +1,4 @@
+14.6.1 23G93 022-17071-094.dmg 2149423013 bytes, 2149423013 unpacked, a disk image
+## /usr/lib/system/libsystem_sandbox.dylib 149 functions, 183 names
+# _is_path_on_authenticated_root_volume 
+   _getattrlist(0x28,0x0) 0? ___error ___error _strerror 'getattrlist failed for %s: #%d: %s' _rootless_log(0x7) bit6? RETURN
