@@ -84,6 +84,36 @@ static int move_register(uint8_t *k, size_t klen, uint32_t spare) {
     return changed;
 }
 
+int old_no_switch;
+
+/* The A12Z lets each thread switch its own MAP_JIT memory between writable and runnable (S3_4_c15_c2_7), and the kernel says so to programs in the page they all share: a byte at 0x10c, the register's two values at 0x110
+ * and 0x118. Newer processors lack that register, and WebKit, which believes the page, ends with an illegal instruction. The three stores get a zero, as on a Mac without the register. */
+static int no_memory_switch(uint8_t *k, size_t klen) {
+    enum { BYTE = 0x39000000 | 0x10c << 10, FIRST = 0xf9000000 | 0x110 / 8 << 10, SECOND = 0xf9000000 | 0x118 / 8 << 10, WITHOUT_NAMES = 0xfffffc00 };
+    uint8_t *found[3] = {0};
+    int places = 0;
+    uint64_t off = 32;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+        if (rd32(k + off) != LC_SEGMENT_64 || fo > klen || fs > klen - fo || !(rd32(k + off + 60) & 4)) continue;
+        for (uint64_t p = 0; p + 32 <= fs; p += 4) {
+            uint8_t *at = k + fo + p, *first = NULL, *second = NULL;
+            if ((rd32(at) & WITHOUT_NAMES) != BYTE) continue;
+            for (int j = 1; j < 8; j++) {
+                uint32_t w = rd32(at + 4 * j) & WITHOUT_NAMES;
+                if (w == (uint32_t)FIRST) first = at + 4 * j;
+                if (w == (uint32_t)SECOND) second = at + 4 * j;
+            }
+            if (first && second) found[0] = at, found[1] = first, found[2] = second, places++;
+        }
+    }
+    for (int i = 0; places == 1 && i < 3; i++) {
+        uint32_t w = rd32(found[i]) | 31;
+        memcpy(found[i], &w, 4);
+    }
+    return places;
+}
+
 int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out, uint64_t readonly[2]) {
     memset(out, 0, sizeof *out);
     if (place_kernel(m, in, ram, out)) return -1;
@@ -96,6 +126,7 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     readonly[0] = out->tc_pa, readonly[1] = out->kc_pa + out->kc_size;
     if (!in->sites) {
         old_clock_waits = no_clock_chip(AT(out->kc_pa), out->kc_size);
+        old_no_switch = no_memory_switch(AT(out->kc_pa), out->kc_size);
         old_moved_register = old_spare ? move_register(AT(out->kc_pa), out->kc_size, old_spare) : 0;
     }
     const uint8_t *k = in->kernel.data, *c = k + 32;
