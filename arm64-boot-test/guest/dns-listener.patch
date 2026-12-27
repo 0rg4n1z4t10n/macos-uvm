@@ -1,0 +1,68 @@
+--- a/vmm/guest/dns.c	2026-12-27 21:20:17.976693501 +0000
++++ b/vmm/guest/dns.c	2026-12-27 21:20:31.756320403 +0000
+@@ -1207,25 +1207,26 @@
+ 
+ /* ---- main loop ---- */
+ 
+-static void accept_clients(int listener)
++static int accept_clients(int listener)
+ {
+     for (int i = 0; i < 64; i++) {
+         int fd = accept(listener, NULL, NULL);
+         if (fd < 0) {
+             if (errno == EMFILE || errno == ENFILE)
+                 poll(NULL, 0, 10);
+-            return;
++            return i == 0 && errno != EAGAIN && errno != EINTR ? errno : 0;
+         }
+         struct client *c = calloc(1, sizeof *c);
+         if (!c) {
+             close(fd);
+-            return;
++            return 0;
+         }
+         prepare_fd(fd);
+         c->fd = fd;
+         c->next = clients;
+         clients = c;
+     }
++    return 0;
+ }
+ 
+ static void sweep(void)
+@@ -1290,8 +1291,9 @@
+     return s;
+ }
+ 
+-static int serve(int listener)
++static int serve(int listener, const char *path)
+ {
++    int refused = 0;
+     struct pollfd *fds = NULL;
+     size_t cap = 0;
+     for (;;) {
+@@ -1330,8 +1332,15 @@
+         size_t i = 1;
+         struct client *c = clients;
+         struct query *q = queries;
+-        if (fds[0].revents)
+-            accept_clients(listener);
++        int failed = fds[0].revents ? accept_clients(listener) : 0;
++        refused = failed ? refused + 1 : 0;
++        if (refused == 3) {
++            /* Seen on macOS 11.0 to 11.2: a listener whose accept fails for good, while poll goes on calling. */
++            say("%s: %s, opened anew", path, strerror(failed));
++            close(listener);
++            if ((listener = listen_at(path)) < 0)
++                return 1;
++        }
+         for (; c; c = c->next, i++)
+             if (fds[i].revents & ~POLLOUT)
+                 read_client(c);
+@@ -1414,5 +1423,5 @@
+     say("listening on %s, %d server%s", path, nservers, nservers == 1 ? "" : "s");
+     if (look)
+         first_lookup();
+-    return serve(listener);
++    return serve(listener, path);
+ }

@@ -1,16 +1,18 @@
---- a/vmm/guest/agent.c	2026-12-27 17:50:57.857424790 +0000
-+++ b/vmm/guest/agent.c	2026-12-27 17:50:57.863738903 +0000
-@@ -299,6 +299,8 @@
+--- a/vmm/guest/agent.c	2026-12-27 21:24:29.194725623 +0000
++++ b/vmm/guest/agent.c	2026-12-27 21:23:59.660177172 +0000
+@@ -299,6 +299,10 @@
  		return;
  	}
  	sleep_ms(20);
-+	if (getpid() != 1 && !kill(1, SIGTERM)) /* our first program, which outlives all others */
++	if (bootstrap_port != MACH_PORT_NULL)
++		halt_at_once();
++	else if (getpid() != 1 && !kill(1, SIGTERM)) /* our first program, which outlives all others */
 +		sleep_ms(3000);
  	reboot(RB_HALT);
  	agent_log("reboot: %s", strerror(errno));
  #endif
---- a/vmm/guest/init.c	2026-12-27 17:50:57.857342688 +0000
-+++ b/vmm/guest/init.c	2026-12-27 17:50:57.880283016 +0000
+--- a/vmm/guest/init.c	2026-12-27 21:24:29.195187140 +0000
++++ b/vmm/guest/init.c	2026-12-27 21:23:59.660646504 +0000
 @@ -328,12 +328,35 @@
  		say("UVM-PID1 Preboot isn't a volume of its own: %s\n", strerror(errno));
  }
@@ -49,33 +51,63 @@
  	mount_preboot();
  	mark("mounted");
  }
-@@ -615,9 +638,29 @@
+@@ -615,9 +638,49 @@
  	sigprocmask(SIG_BLOCK, blocked, NULL);
  }
  
-+/* Where the system disk keeps what the VM writes: all others end, the disk goes back to read-only, which leaves it as after a proper stop, and the kernel halts without a second look. Its
-+ * own way waits up to 10 s for every program that doesn't end at once. Comes back if the disk isn't such a one, or can't go back. */
-+static void halt_after_writes(void)
++/* All others end, disks that take writes go away, the system disk goes back to read-only, which leaves it as after a proper stop, and the kernel halts without a second look. Its own way
++ * waits up to 10 s for every program that doesn't end at once, and on macOS 12 and 13 for a driver that never finishes starting in a VM (AppleImage4: 30 s). Even a quick halt first waits
++ * up to 10 s for a sleep that isn't under way, but not where another halt has begun, so a second process begins one. Comes back if the system disk isn't such a one, or can't go back. */
++void halt_at_once(void)
 +{
 +#ifdef __APPLE__
 +	enum { AT_ONCE = 0x400 };
-+	struct statfs root;
++	struct statfs *all, root;
++	int begun[2];
++	char none;
 +
-+	if (statfs("/", &root) || root.f_flags & MNT_RDONLY || strcmp(root.f_fstypename, "hfs"))
++	if (statfs("/", &root) || strcmp(root.f_fstypename, "hfs"))
 +		return;
 +	kill(-1, SIGKILL);
 +	usleep(10000);
-+	if (remount_root(MNT_RDONLY | MNT_FORCE))
-+		reboot(RB_HALT | AT_ONCE);
-+	else
++	for (int n = getmntinfo(&all, MNT_NOWAIT); n-- > 0;)
++		if (!strncmp(all[n].f_mntfromname, "/dev/", 5) && strcmp(all[n].f_mntonname, "/") && !(all[n].f_flags & MNT_RDONLY) && unmount(all[n].f_mntonname, MNT_FORCE)) {
++			say("UVM-PID1 %s stays: %s\n", all[n].f_mntonname, strerror(errno));
++			return;
++		}
++	if (!(root.f_flags & MNT_RDONLY) && !remount_root(MNT_RDONLY | MNT_FORCE)) {
 +		say("UVM-PID1 the system disk doesn't go back to read-only: %s\n", strerror(errno));
++		return;
++	}
++	if (pipe(begun))
++		return;
++	if (fork() == 0) {
++		close(begun[0]);
++		close(begun[1]);
++		reboot(RB_HALT);
++		_exit(0);
++	}
++	close(begun[1]);
++	read(begun[0], &none, 1);
++	usleep(5000);
++	reboot(RB_HALT | AT_ONCE);
 +#endif
 +}
 +
  static void halt(void)
  {
  	sync();
-+	halt_after_writes();
++	halt_at_once();
  	if (reboot(RB_HALT) == 0 || errno == EBUSY)
  		while (1)
  			pause();
+--- a/vmm/guest/uvm.h	2026-12-27 21:20:17.977035350 +0000
++++ b/vmm/guest/uvm.h	2026-12-27 21:23:59.660418380 +0000
+@@ -3,6 +3,7 @@
+ #include <stdint.h>
+ 
+ int init_main(int argc, char **argv);
++void halt_at_once(void);
+ int agent_main(int argc, char **argv);
+ int net_main(int argc, char **argv);
+ int dns_main(int argc, char **argv);

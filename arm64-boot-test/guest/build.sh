@@ -14,23 +14,23 @@ if [ "$(uname -s)" = Darwin ]; then
 else
   "$here/../linux/parts.sh" "$out" "$(cat guest/*.[ch] guest/Makefile "$here/init-entitlements.plist" "$here/net-entitlements.plist" | sha256sum | cut -c1-16)" uvm-init uvm-net
 fi
-clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-window" "$here/../window/guest.m" -framework AppKit -framework ApplicationServices -lcompression
+clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-window" "$here/../window/guest.m" -framework AppKit -framework ApplicationServices -lcompression
 codesign -s - --force --entitlements "$here/window-entitlements.plist" "$out/uvm-window"
-clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-draw" "$here/../window/draw.m" -framework AppKit -framework IOSurface -framework Metal -framework QuartzCore
+clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-draw" "$here/../window/draw.m" -framework AppKit -framework IOSurface -framework Metal -framework QuartzCore
 codesign -s - --force --entitlements "$here/window-entitlements.plist" "$out/uvm-draw"
-clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-where" "$here/../window/where.c"
+clang -O2 -Wall -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-where" "$here/../window/where.c"
 codesign -s - --force --entitlements "$here/where-entitlements.plist" "$out/uvm-where"
-(cd "$here" && clang -O2 -Wall -Wl,-x,-S -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-task" task.c)
+(cd "$here" && clang -O2 -Wall -Wl,-x,-S -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-task" task.c)
 python3 "$here/platform.py" "$out/uvm-task" arm64e
 codesign -s - --force "$out/uvm-task"
-clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-ahead" "$here/ahead.c"
+clang -O2 -Wall -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-ahead" "$here/ahead.c"
 codesign -s - --force "$out/uvm-ahead"
-clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-any" "$here/../window/any.c"
+clang -O2 -Wall -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-any" "$here/../window/any.c"
 codesign -s - --force --entitlements "$here/any-entitlements.plist" "$out/uvm-any"
-clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -dynamiclib -o "$out/uvm-bar.dylib" "$here/bar.c"
+clang -O2 -Wall -arch arm64 -mmacosx-version-min=11.0 -dynamiclib -o "$out/uvm-bar.dylib" "$here/bar.c"
 python3 "$here/platform.py" "$out/uvm-bar.dylib" arm64e
 codesign -s - --force "$out/uvm-bar.dylib"
-clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -dynamiclib -install_name /usr/lib/uvm-rules.dylib -o "$out/uvm-rules.dylib" "$here/rules.c" -lsandbox
+clang -O2 -Wall -arch arm64 -mmacosx-version-min=11.0 -dynamiclib -install_name /usr/lib/uvm-rules.dylib -o "$out/uvm-rules.dylib" "$here/rules.c" -lsandbox
 python3 "$here/platform.py" "$out/uvm-rules.dylib" arm64e /usr/lib/libsandbox.1.dylib
 codesign -s - --force "$out/uvm-rules.dylib"
 if [ -z "${NO_REMOTE:-}" ]; then
