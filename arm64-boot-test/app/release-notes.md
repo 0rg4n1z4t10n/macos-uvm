@@ -3,6 +3,10 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.39:**
+  - **Open in the VM > In Another macOS** opens Terminal, Disk Utility and the browser of recovery in eleven more versions, from macOS 12.0.1 to 27.0, each with its own kernel, libraries and apps. The browser is Web Browser from macOS 26 on and Safari before.
+  - **Web Browser opens about 2 s sooner**, and so does every app that macOS runs in a sandbox.
+  - An app that never ran in the VM before starts with what another app left for it, so its first start is faster too.
 - **New since 0.0.31:**
   - **Every start is faster.** The kernel no longer makes calls out of the VM that nobody can answer, two for each signed pointer in macOS's libraries. In the experiments on a real Mac, Terminal's first picture came 1.7 s after the click instead of 2.3 s, and the first command was answered after 0.10 s instead of 0.13 s.
   - Each program in the VM has its own keys for return addresses again, as on a real Mac. It costs no time any more.
@@ -44,9 +48,9 @@ virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recov
   - A remote session no longer copies this Mac's parts for the App Store and iOS apps and deletes that copy, about 7 GB. A VM that ended by itself brings its last words into the next one.
 - **Older changes** are in the history of this file.
 - **Downloads:** nothing for the report and recovery's apps if the files of 0.0.7 or later are still there, else about 1.7 GB. Safari and Calculator download 2.5 GB more,
-  once.
+  once, and each version under In Another macOS about 1 to 1.6 GB, once.
 - **Disk:** about 5.5 GB in `~/Library/Caches/macos-uvm-boot-test`, and 7.9 GB more with Safari or Calculator, which need 20 GB free while their disks are
-  made. Remove Files deletes all of it.
+  made. Each other version of macOS takes about 4 to 6 GB. Remove Files deletes all of it.
 - **Network:** the virtual machine goes online through this Mac's connection, but can't reach this Mac or other devices in its network. The report opens captive.apple.com and www.apple.com, Safari
   www.apple.com.
 - **Time:** Test Drawing takes about 2 minutes, Time Starts at most 12, after the download. An app ends when you quit it, or after 20 minutes.

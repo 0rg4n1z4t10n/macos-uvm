@@ -6,8 +6,8 @@
 #endif
 
 static NSString *const facts[][2] = {
-    {@"Downloads", @"@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Safari and Calculator download 2.5 GB more, once. Nothing is uploaded."},
-    {@"Disk", @"@DISK@ in ~/Library/Caches/macos-uvm-boot-test, and @SAFARI@ more with Safari or Calculator, which need 20 GB free while their disks are made. Remove Files deletes it."},
+    {@"Downloads", @"@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Safari and Calculator download 2.5 GB more, once. Another macOS downloads about 1 to 1.6 GB, once for each version. Nothing is uploaded."},
+    {@"Disk", @"@DISK@ in ~/Library/Caches/macos-uvm-boot-test, and @SAFARI@ more with Safari or Calculator, which need 20 GB free while their disks are made. Another macOS takes about 4 to 6 GB for each version. Remove Files deletes it."},
     {@"Permissions", @"None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac but a copy of its Calculator. It opens captive.apple.com and www.apple.com, and the pages you visit in a browser there, through this Mac's connection."},
     {@"Load", @"Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download, about 2 for Test Drawing. An app opened in the VM ends when you quit it, when you press Stop, or by itself after 20 minutes."},
     {@"Report", @"Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."}};
@@ -239,6 +239,7 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
 - (void)clean:(id)sender { [self start:@[@"clean"]]; }
 - (void)compare:(id)sender { [self start:@[@"compare", @"terminal"]]; }
 - (void)openApp:(NSMenuItem *)item { [self start:@[@"open", apps[item.tag][1]]]; }
+- (void)openOlder:(NSMenuItem *)item { [self start:[@[@"open"] arrayByAddingObjectsFromArray:item.representedObject]]; }
 - (void)stop:(id)sender { [task terminate]; }
 
 - (void)copyReport:(id)sender {
@@ -286,6 +287,17 @@ static NSTextField *label(NSString *s, BOOL bold) {
         item.target = self;
         item.tag = (NSInteger)i;
     }
+    NSMenu *older = [NSMenu new];
+    for (NSString *v in @[@"27.0", @"26.6.2", @"26.0", @"15.6.1", @"15.0", @"14.6.1", @"14.0", @"13.6", @"13.0", @"12.6.1", @"12.0.1"]) {
+        NSMenu *in = [NSMenu new];
+        for (NSArray *a in @[@[@"Terminal", @"terminal"], @[@"Disk Utility", @"disk-utility"], @[v.intValue < 26 ? @"Safari" : @"Web Browser", @"web-browser"]]) {
+            NSMenuItem *item = [in addItemWithTitle:a[0] action:@selector(openOlder:) keyEquivalent:@""];
+            item.target = self;
+            item.representedObject = @[a[1], v];
+        }
+        [older addItemWithTitle:[@"macOS " stringByAppendingString:v] action:nil keyEquivalent:@""].submenu = in;
+    }
+    [open.menu addItemWithTitle:@"In Another macOS (about 1 to 1.6 GB each, once)" action:nil keyEquivalent:@""].submenu = older;
     [open.menu addItem:NSMenuItem.separatorItem];
     [open.menu addItemWithTitle:@"Compare Ways to Start Terminal (3 minutes)" action:@selector(compare:) keyEquivalent:@""].target = self;
     stop = [self button:@"Stop" action:@selector(stop:)];

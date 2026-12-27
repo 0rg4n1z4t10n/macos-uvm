@@ -177,6 +177,8 @@ again with new values, so the ten waits stay.
 | The key store's driver finds nothing stored after 50 ms (2.5 s until 0.0.39), in place of waiting for ever: ten instructions in the kernel's memory. For all starts since 0.0.17, `STORAGE_WAIT=on` takes it back | The driver looks for a storage called `AppleNVMeEAN`, which only a real Mac has. Until then `containermanagerd` waits for it, and each app in a sandbox (Web Browser, Safari, Calculator) for that. In an early build an answer at once stopped process 1 for ever in `AppleImage4`, so the pause was 2.5 s. On 27 December 2026 every pause from 1200 ms down to none started, on 27.3.1 and 26.6.2, and the long one had cost each app in a sandbox 2 s. 50 ms is a margin. A time limit for the wait makes the driver panic ("Failed to find NVMeEAN service", seen under emulation) | Under emulation, with 45 s in place of 2.5: the start goes through, a program opens the key store in 15 ms and asks for the lock state in 65 |
 | Apps get `__OSINSTALL_ENVIRONMENT=1`, as Apple's launchd gives it to its own programs. Not the full system's Safari, which doesn't come from recovery | Safari of macOS 12 to 15 asks it whether this is recovery. Without it, it uses frameworks that recovery lacks and crashes | Safari on 12.6.1, 13.6, 14.6.1, 15.6.1 with and without |
 | `ContainerMigrationService` is on the list of kept services, from macOS 14 on, where it exists | An app in a sandbox asks for it when its container is new. Without it the first start of each such app ends itself | Safari on 14.6.1 and 15.6.1 |
+| `diskmanagementd` is on the list of kept services | In macOS 12 the helper of Disk Utility passes its work on to it. Without it the window opens and lists no disks | Disk Utility on 12.6.1 |
+| macOS 12 only: `/product/device-colors` is 0 in the device tree | AppKit asks for the color of the Mac's case. Without this entry it waits 5 s for a driver of a part that only a real Mac has. A VM has no case, and with 0 AppKit doesn't ask | Terminal on 12.6.1: 5642 to 6480 ms without, 633 to 780 with |
 | Apple's own name service (`mDNSResponder`) runs in place of our small one, with jobs of ours where the image has none | WebKit and Network.framework ask it by XPC (`com.apple.dnssd.service`). Ours spoke only the older protocol, so Web Browser got "no such host" | Started by hand on a real Mac, it answered |
 | A script tells `configd` about the network card (`tell-network.sh`, by `scutil`) | Our own program sets the card up before launchd runs, faster than `configd` would, but the name service takes its servers from `configd` | The same commands on a real Mac |
 | The script waits for the card's address only, and takes the network's first address where the route or the name server is gone | `configd` throws away the route when it starts. Web Browser then said "You Are Not Connected to the Internet" (0.0.17) | On a real Mac by hand: Network.framework's answer goes from "no route" to "satisfied" |
@@ -362,21 +364,31 @@ room, but the app counts each in full.
 **No cuts for single apps.** The owner's rule of 27 December 2026: what is made for one app doesn't last once a full macOS starts, or an app that nobody has seen before. A minute later he made it milder: a cut that
 helps several of Apple's apps is enough, and so Terminal's settings may stay if the same can be done for others. Each cut says which apps it was measured with.
 
-- **Terminal's kept settings (0.0.37) are off** unless `UVM_KEEP_SETTINGS=1`. The figure to quote for Terminal is the one without them, about 1.15 s from the click to the picture and not 0.8. They go away unless a form turns up that works for any app.
-- **Still to be looked through:** the read-ahead lists and the graphics files are made without knowing an app's name, but one set for each app, by its first start. What an app gets that was never started before hasn't been measured.
+- **Terminal's kept settings (0.0.37) are off** unless `UVM_KEEP_SETTINGS=1`. The figure to quote for Terminal is the one without them, about 1.1 s from the click to the picture and not 0.8.
 
 **One more of Apple's servers for experiments:** `fcs-keys-pub-prod.cdn-apple.com`, by its exact name and for https only. Apple's recovery images are encrypted from macOS 15 on. Apple gives the key out publicly, but its key server
 `wkms-public.apple.com` now only answers with the address of this second one. The sandbox refused it, so 15.0 to 27.0 couldn't be tried in a session.
 
 ## Older macOS versions with windows (27 December 2026)
 
-Terminal opens in Apple's recovery system of macOS 12.6.1, 13.6, 14.6.1, 15.6.1 and 26.6.2, each with its own kernel, libraries and apps. 27.3.1 did so before. Three things were in the way. All three are general, and none names an app.
+Terminal, Disk Utility and the browser open in Apple's recovery system of macOS 12.0.1, 12.6.1, 13.0, 13.6, 14.0, 14.6.1, 15.0, 15.6.1, 26.0, 26.6.2, 27.0 and 27.3.1, each with its own kernel, libraries and apps. The browser is Web Browser
+from 26 on and Safari before. Only 27.3.1 did so before that night. All fixes are general, and none names an app. Four more are in the tables above: the short pause of the key store, `__OSINSTALL_ENVIRONMENT`, the two services
+`ContainerMigrationService` and `diskmanagementd`, and `device-colors`.
 
-- **The display's own memory.** The window server of macOS 12 to 26 asks IOSurface for memory from a region called `PurpleGfxMem`, and sleeps for ever when nobody has made it. IOSurface makes it from the entry `/vram` in the device tree, where
-  Apple's boot loader writes an address and a size. Ours had left it empty, and 27 doesn't ask, so it never showed. The loader now keeps 128 MB at the end of the guest's memory for it, only for kernels before 27 and only with a graphics card.
+- **The display's own memory.** The window server of macOS 12 to 27.0 asks IOSurface for memory from a region called `PurpleGfxMem`, and sleeps for ever when nobody has made it. IOSurface makes it from the entry `/vram` in the device tree, where
+  Apple's boot loader writes an address and a size. Ours had left it empty, and 27.3.1 doesn't ask, so it never showed. The loader now keeps 128 MB at the end of the guest's memory for it whenever there is a graphics card. For a few hours it did so only before 27, until 27.0 hung in the same place.
 - **`uvm-task` without the arm64e mark** up to 26. It stands in for `/sbin/mount` and others before launchd's first service. With only the mark, and code for arm64, it ends at once there (signal 11), and launchd stops the system. 27 lets it
   run, and there the mark saves a second mapping of the libraries. Why the older ones don't isn't looked into.
 - **`NSRunningInBaseSystem = NO` only from 27 on.** It gives windows back their yellow button, which AppKit turns off in recovery. In 26 AppKit then also asks for Spotlight's library when a window gets its title, and recovery hasn't got it, so
   every app ended. Up to 26 this now stays as Apple has it, and the yellow button is off.
 
-The system disk for them is made inside a 27.3.1 VM, from Apple's own image of that release: the sandbox of an experiments session doesn't allow `hdiutil`. The app itself only offers 27.3.1 so far.
+The system disk for them is made inside a 27.3.1 VM, from Apple's own image of that release: the sandbox of an experiments session doesn't allow `hdiutil`. From 0.0.40 on the app makes them itself, with `hdiutil`, for **In Another macOS**; that way was checked on GitHub's Macs for 12.6.1 and 26.6.2, without starting them.
+
+## 0.0.40
+
+**An app's first start ever uses what the last app left:** `own_or_last` in `src/main.m`. This is for apps that nobody has seen before, and it brings their first start down to the time of the later ones, 0.3 to 0.7 s less ([kept.md](kept.md)). The
+switch is the one for all kept files, `UVM_KEEP=0`.
+
+**An app's kept settings have a form for any app now, and stay off.** Of six apps only Terminal gains, 0.1 to 0.45 s on each of the twelve versions. `UVM_KEEP_SETTINGS=1` switches them on.
+
+**Every security check on** (`UVM_VMM_SECURE=1`): Terminal opens this way in 27.0 (5.2 s) and 26.6.2 (4.3 s). It isn't meant for older versions yet: with the system disk in memory (`ROOT=memory`) 15.6.1 hangs, and with `ROOT=disk` beside it opens in 2.1 s.

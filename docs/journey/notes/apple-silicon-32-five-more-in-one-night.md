@@ -19,4 +19,4 @@ With 128 MB behind that entry, Terminal stood there in the old look, 1.9 s after
 
 **What we had wrong on the way:** we first wrote that 26 doesn't need the display's memory either. That was a guess from 27, and the first start of 26 hung in the same place.
 
-**Not known yet:** why 12.6.1 waits five seconds before its window, and the other six versions.
+**Not known then:** why 12.6.1 waits five seconds before its window (note 34 has the answer), and the other six versions (they came the same night).

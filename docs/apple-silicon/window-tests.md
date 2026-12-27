@@ -263,3 +263,17 @@ Speed came before windows in these builds. What changed for windows, and what wa
 | X1 | A program for windows in a session of experiments without them | A line that says so | A crash report of macOS on the owner's screen | 0.0.33: it looks first whether it can reach the window server |
 | X2 | The box and the time in the experiments dialog | As they were last | Windows off and one hour each time | 0.0.33: remembered |
 | S1 | Terminal, Disk Utility, Startup Disk and Web Browser with all of 0.0.33's changes | Whole windows, menus and text | | Seen in the guest's own picture, 27 December. Web Browser without a page, since the sandbox has no network. Not yet by hand |
+
+## 0.0.40: three apps in twelve versions of macOS
+
+Terminal, Disk Utility and Safari or Web Browser were opened by scripts on an Apple M5 Max in 12.0.1, 12.6.1, 13.0, 13.6, 14.0, 14.6.1, 15.0, 15.6.1, 26.0, 26.6.2, 27.0 and 27.3.1. Each window was drawn whole in the picture taken five seconds later.
+
+| # | Test | Expected | 0.0.40 |
+|---|---|---|---|
+| V1 | Open each of the three apps in each version from the app's menu | The window comes, whole | Works from scripts, the menu itself not tried |
+| V2 | Type in Terminal of each version | The letters show | Not tried before 27 |
+| V3 | Move, resize and close a window of an older version | As in 27.3.1 | Not tried |
+| V4 | Menus of an older version's app | As in 27.3.1 | Not tried |
+| V5 | A web page in Safari of 12 to 15 | It shows | Not tried with a network: the experiments' sandbox has none for the VM |
+| V6 | Disk Utility of 12 | The disks are listed | Works, 5 to 8 s after the window |
+| V7 | Full Safari and Calculator in 27.3.1 | As before, Safari opens once and not twice | Not tried since the change |

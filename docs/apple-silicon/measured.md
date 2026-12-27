@@ -261,3 +261,28 @@ The owner's M5 Max, 27 December 2026, on mains power, power mode not readable fr
 | the settings of its second start | **830** (812 to 896) |
 
 With the finished build, one start after another: 1969 (nothing kept yet), 1124, 789, 843. All of it in the sandbox of the experiments session. In the app itself it isn't measured yet.
+
+## Terminal, Disk Utility and the browser in twelve recovery systems
+
+The owner's M5 Max, 27 December 2026, experiments session, mains power, power mode not readable from the sandbox, load 5 of 18 processors, one VM at a time, the code of 0.0.40. Milliseconds from the click to the first real picture on the Mac.
+"First" is the app's very first start in that system, "later" the middle of the next five (lowest to highest), all versions and apps in turns.
+
+| macOS | Terminal, first | later | Disk Utility, first | later | Browser | first | later |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 27.3.1 | 2190 | **1143** (1134 to 1158) | 1330 | **861** (829 to 888) | Web Browser | 1310 | **838** (823 to 891) |
+| 27.0 | 1463 | **1176** (1150 to 1223) | 957 | **897** (842 to 913) | Web Browser | 970 | **899** (895 to 916) |
+| 26.6.2 | 2891 | **1175** (1163 to 1212) | 1413 | **727** (722 to 778) | Web Browser | 1410 | **888** (869 to 921) |
+| 26.0 | 2800 | **1608** (1546 to 1623) | 1203 | **778** (751 to 798) | Web Browser | 1358 | **874** (859 to 881) |
+| 15.6.1 | 1709 | **861** (785 to 877) | 1076 | **710** (643 to 717) | Safari | 1243 | **947** (838 to 949) |
+| 15.0 | 2018 | **859** (758 to 875) | 1113 | **686** (600 to 729) | Safari | 1303 | **956** (864 to 974) |
+| 14.6.1 | 1757 | **845** (767 to 847) | 1000 | **675** (583 to 676) | Safari | 1298 | **968** (904 to 980) |
+| 14.0 | 1664 | **820** (771 to 837) | 1014 | **653** (609 to 674) | Safari | 1222 | **813** (809 to 910) |
+| 13.6 | 1396 | **743** (684 to 769) | 887 | **590** (583 to 614) | Safari | 1130 | **811** (719 to 828) |
+| 13.0 | 1384 | **739** (649 to 758) | 889 | **591** (496 to 613) | Safari | 1131 | **826** (731 to 848) |
+| 12.6.1 | 744 | **702** (684 to 725) | 469 | **553** (532 to 576) | Safari | 1307 | **909** (834 to 929) |
+| 12.0.1 | 968 | **709** (655 to 714) | 603 | **538** (450 to 625) | Safari | 1246 | **869** (782 to 872), four starts |
+
+The first starts of 27.0 and of Terminal and Disk Utility in 12.6.1 weren't quite first ones: these systems had been opened before with the same disk.
+In macOS 12 Disk Utility's window is there at once, but its list of disks only after 5 to 8 s. The other times are not affected by that.
+
+Web Browser on 27.3.1 needed 2988 before, with the key store's old pause, Safari on 13.6 3142 and Terminal on 12.6.1 5642 to 6480.

@@ -118,6 +118,18 @@ jobs:
           cmp ../../sbin/launchd "$h/uvm-init"
           plutil -extract RunAtLoad raw ../../System/Library/LaunchDaemons/com.apple.WindowServer.plist | grep -x true
           test "$(plutil -convert json -o - ../../System/Library/xpc/launchd.plist | jq '.LaunchDaemons | to_entries[] | select(.key | endswith("com.apple.WindowServer.plist")).value.RunAtLoad')" = true
+      - name: The disks of two other versions can be made, one from a compressed image and one from an encrypted one
+        if: ${{ !cancelled() }}
+        run: |
+          h="/tmp/dmg/macOS Boot Test.app/Contents/Helpers"
+          for v in 12.6.1 26.6.2; do
+            export UVM_MACOS=$v; c=~/Library/Caches/macos-uvm-boot-test/other-macos/$v
+            "$h/uvm-boot-test" fetch | tail -1; "$h/uvm-boot-test" prepare-base "$h" | grep -v "^app \|progress" | tail -8
+            hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/other $c/base.img
+            plutil -extract ProductVersion raw /tmp/other/System/Library/CoreServices/SystemVersion.plist | grep -x $v
+            cmp /tmp/other/sbin/mount "$h/uvm-task-plain"; cmp /tmp/other/sbin/launchd "$h/uvm-init"; grep "LaunchDaemons com.apple.diskmanagementd " $c/base-jobs.txt
+            hdiutil detach -quiet /tmp/other; rm -rf "$c"
+          done
       - if: always()
         uses: actions/upload-artifact@v4
         with:

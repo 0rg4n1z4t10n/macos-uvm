@@ -51,6 +51,9 @@ Virtualization
 libcompression
     _compression_decode_buffer
     _compression_encode_buffer
+    _compression_stream_destroy
+    _compression_stream_init
+    _compression_stream_process
 libobjc
     _OBJC_CLASS_$_NSObject _OBJC_METACLASS_$_NSObject ___objc_personality_v0 __objc_empty_cache _objc_alloc _objc_autorelease _objc_autoreleasePoolPop
     _objc_autoreleasePoolPush _objc_autoreleaseReturnValue _objc_begin_catch _objc_copyStruct _objc_ehtype_vtable _objc_end_catch _objc_enumerationMutation _objc_msgSend
