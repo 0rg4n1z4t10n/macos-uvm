@@ -17,7 +17,7 @@ arch=arm64; [ "${1:-}" = tool ] && [ -n "$mac" ] && arch=$(uname -m)
 flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -I$out/guest/vmm/hv/src/include -I../vmm/hv/src/include "-DLIST_CODE=\"$(src/list-code.sh)\"" -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DVERSION="\"$VERSION\"" ${PREVIEW:+-DPREVIEW})
 src=(src/main.m src/stamp.c src/base.m src/image.m src/fetch.m old/place.c old/tree.c src/dt.c src/own.c src/rules.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
 # An Intel Mac can only unpack and place the kernel, for the check under emulation.
-[ "$arch" = arm64 ] && src+=(old/machine.c old/chip.c old/port.c src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c $out/guest/vmm/hv/src/lib/block_cow.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
+[ "$arch" = arm64 ] && src+=(old/machine.c old/chip.c old/port.c src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c $out/guest/vmm/hv/src/lib/block_cow.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m gfx/plain.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
 [ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m ${LAB:+src/lab.c} -framework IOKit) && flags+=(${LAB:+-DLAB})
 clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test "${src[@]}" -framework Foundation -lcompression
 codesign -s - --force --options runtime --entitlements app/entitlements.plist $out/uvm-boot-test

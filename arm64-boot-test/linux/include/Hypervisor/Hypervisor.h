@@ -56,6 +56,8 @@ FRAMEWORK hv_return_t hv_vm_config_get_max_ipa_size(uint32_t *bits);
 FRAMEWORK hv_return_t hv_vm_config_set_ipa_size(hv_vm_config_t, uint32_t bits);
 FRAMEWORK hv_return_t hv_vm_create(hv_vm_config_t);
 FRAMEWORK hv_return_t hv_vm_map(void *, hv_ipa_t, size_t, uint64_t flags);
+FRAMEWORK hv_return_t hv_vm_unmap(hv_ipa_t, size_t);
+FRAMEWORK hv_return_t hv_vm_protect(hv_ipa_t, size_t, uint64_t flags);
 typedef uint16_t hv_feature_reg_t;
 enum { HV_FEATURE_REG_ID_AA64PFR0_EL1 = 7 };
 FRAMEWORK hv_vcpu_config_t hv_vcpu_config_create(void);

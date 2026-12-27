@@ -70,7 +70,21 @@ static NSURLSession *session(void) {
     return s;
 }
 
+/* UVM_DOWNLOAD_LIMIT=MB: nothing is asked for beyond that many in one run. */
+static bool too_much(NSString *range) {
+    static atomic_ullong asked;
+    const char *limit = getenv("UVM_DOWNLOAD_LIMIT");
+    uint64_t from = 0, to = 0;
+    if (!range || sscanf(range.UTF8String, "bytes=%llu-%llu", &from, &to) != 2) return false;
+    uint64_t all = atomic_fetch_add(&asked, to + 1 - from) + to + 1 - from;
+    if (!limit || all <= strtoull(limit, NULL, 10) << 20) return false;
+    fprintf(stderr, "error: the limit of %s MB for downloads is reached\n", limit);
+    return true;
+}
+
 static NSData *request(NSString *method, NSString *range, NSHTTPURLResponse **resp) {
+    if (resp) *resp = nil;
+    if (too_much(range)) return nil;
     for (int attempt = 0; attempt < 4; attempt++) {
         NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:image];
         r.HTTPMethod = method;
@@ -102,7 +116,7 @@ static NSData *get(uint64_t off, uint64_t len) {
     const uint64_t step = 32 << 20;
     for (uint64_t o = 0; o < len; o += step) {
         uint64_t n = MIN(step, len - o);
-        NSHTTPURLResponse *h;
+        NSHTTPURLResponse *h = nil;
         NSData *d = request(@"GET", [NSString stringWithFormat:@"bytes=%llu-%llu", off + o, off + o + n - 1], &h);
         if (h.statusCode != 206 || d.length != n) return nil;
         [all appendData:d];
@@ -121,7 +135,7 @@ static uint64_t le(const uint8_t *p, int n) {
 static NSMutableDictionary<NSString *, NSArray *> *entries;
 
 static int read_directory(void) {
-    NSHTTPURLResponse *h;
+    NSHTTPURLResponse *h = nil;
     if (!request(@"HEAD", nil, &h)) return -1;
     image_size = (uint64_t)h.expectedContentLength;
     if (image_size < 1 << 20) return -1;
@@ -302,7 +316,7 @@ static int store_large(NSString *name, NSString *path) {
         dispatch_group_async(g, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
             @autoreleasepool {
                 const uint64_t n = MIN(step, len - o);
-                NSHTTPURLResponse *h;
+                NSHTTPURLResponse *h = nil;
                 NSData *d = request(@"GET", [NSString stringWithFormat:@"bytes=%llu-%llu", at + o, at + o + n - 1], &h);
                 if (h.statusCode != 206 || d.length != n || pwrite(fd, d.bytes, n, (off_t)o) != (ssize_t)n) bad = 1;
                 printf("progress %llu of %llu MB\n", (atomic_fetch_add(&done, n) + n) >> 20, len >> 20);

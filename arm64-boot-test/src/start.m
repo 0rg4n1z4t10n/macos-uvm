@@ -31,6 +31,7 @@ static int usage(void) {
             "IMAGE is base.img of such a folder. VMDIR keeps system-id, serial.log, vmm.err, uvm-vmm.pid and vsock/.\n"
             "Settings: CPUS (4), MEM (4G), DISKS (PATH[:ro],... with PATH.trust, the programs of that disk that the kernel shall trust), NET=1, BOOT_ARGS (serial=0), MORE_BOOT_ARGS, SERIAL (serial.log),\n"
             "          WINDOWS (the program in the guest that tells about its windows; each one is shown as a window of this Mac),\n"
+            "          SCREEN=plain (with WINDOWS, for macOS 11.0 to 11.3: a screen without a graphics card, which the guest's processors draw),\n"
             "          PICTURE (with WINDOWS: a file for the fullest picture of the guest's screen),\n"
             "          WRITES (a file, relative to VMDIR, that keeps the guest's changes to IMAGE for its next start; without it IMAGE is read-only. It belongs to one IMAGE, made with ROOM.\n"
             "          /dev/null: the guest can write too, and nothing is kept),\n"
@@ -230,6 +231,7 @@ int start_vm(int argc, char **argv) {
     const char *list = setting("DRIVER_LIST", secure ? "apple" : "short");
     bool with_net = getenv("NET") && *getenv("NET");
     const char *windows = setting("WINDOWS", NULL);
+    bool plain = !strcmp(setting("SCREEN", "metal"), "plain");
     uint64_t mb = memory_mb(setting("MEM", "4G"));
     int cpus = atoi(setting("CPUS", "4"));
     mkdir(argv[2], 0755);
@@ -258,7 +260,7 @@ int start_vm(int argc, char **argv) {
     dup2(notes, 1);
     if (with_net && device_network(vsock, id)) return fprintf(stderr, "uvm-start: the network can't start\n"), VM_NOT_RUN;
 
-    NSString *args = [NSString stringWithFormat:@"%s%s%s%s%s%s%s %s %s %s %s %s%s", KERNEL_NEEDS, !strcmp(list, "short") ? " +short-list" : " +apple-list", windows ? " +gfx uvm.launchd=1" : "", sip ? " +sip" : "", check_pages ? " +check-pages" : "", nonce_wait ? " +sleep" : "", storage_wait ? "" : " +no-storage", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
+    NSString *args = [NSString stringWithFormat:@"%s%s%s%s%s%s%s %s %s %s %s %s%s", KERNEL_NEEDS, !strcmp(list, "short") ? " +short-list" : " +apple-list", !windows ? "" : plain ? " uvm.launchd=1" : " +gfx uvm.launchd=1", sip ? " +sip" : "", check_pages ? " +check-pages" : "", nonce_wait ? " +sleep" : "", storage_wait ? "" : " +no-storage", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
                       with_net ? "" : "uvm.net=0", device_count() > !memory_root ? "" : "uvm.disks=0", check ? "uvm.check=1 " : "", setting("MORE_BOOT_ARGS", "")];
     int limit = atoi(setting("SECONDS", "0"));
     if (limit > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, limit * (int64_t)NSEC_PER_SEC), dispatch_get_global_queue(0, 0), ^{ vm_stop(VM_FORCED_OFF, "its time is up"); });
@@ -280,7 +282,7 @@ int start_vm(int argc, char **argv) {
     dprintf(pid_file, "%d\n", getpid());
     close(pid_file);
     dup2(notes, 2);
-    r.o = (vm_options){.quiet = true, .shared_keys = !own_keys, .ahead_mb = atoi(setting("MEMORY_AHEAD", windows && !secure ? "2048" : "0")), .all_key_calls = !strcmp(setting("KEY_CALLS", secure ? "all" : "needed"), "all"), .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = devices_add, .graphics = windows != NULL};
+    r.o = (vm_options){.quiet = true, .shared_keys = !own_keys, .ahead_mb = atoi(setting("MEMORY_AHEAD", windows && !secure ? "2048" : "0")), .all_key_calls = !strcmp(setting("KEY_CALLS", secure ? "all" : "needed"), "all"), .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = devices_add, .graphics = windows && !plain, .plain = windows && plain};
     r.serial = serial, r.dir = dir, r.told = told;
     if (windows) {
         /* The first question to macOS about its screens takes 25 ms, so the app, which knows the answer, passes it on. */
@@ -289,12 +291,12 @@ int start_vm(int argc, char **argv) {
         if (sscanf(setting("UVM_SCREEN", ""), "%lfx%lf@%d", &screen.width, &screen.height, &dots) != 3 && windows_possible())
             screen = NSScreen.mainScreen.frame.size, dots = NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1;
         if (screen.width < 800 || screen.height < 600 || screen.width > 16384 || screen.height > 16384) screen = NSMakeSize(1440, 900);
-        dots = dots == 2 ? 2 : 1;
+        dots = dots == 2 && !plain ? 2 : 1; /* the guest's processors draw a plain screen, so it gets no more pixels than points */
         r.o.width = (int)screen.width * dots;
         r.o.height = (int)screen.height * dots;
         r.o.per_inch = 110 * dots;
         r.o.frame = windows_frame;
-        windows_resize = gfx_resize;
+        if (!plain) windows_resize = gfx_resize;
         r.o.pointer = windows_pointer;
         r.o.picture = setting("PICTURE", NULL);
     }

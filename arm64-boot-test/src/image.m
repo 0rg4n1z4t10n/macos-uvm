@@ -65,9 +65,9 @@ int prepare_kernel(void) {
     for (NSString *n in @[@"kernel.raw", @"devicetree.raw", @"trustcache.raw", @"ramdisk.raw", @"kernel-placed.raw", @"kernel-places.raw"]) [files addObject:in_cache(n)];
     NSString *list = list_file(map_file(@"kernel.raw"));
     if (list) [files addObject:list];
-    if (as_before(@"kernel", files, @"places 11")) return 0;
+    if (as_before(@"kernel", files, @"places 12")) return 0;
     int bad = kernel_make();
-    if (!bad) remember(@"kernel", files, @"places 11");
+    if (!bad) remember(@"kernel", files, @"places 12");
     return bad;
 }
 

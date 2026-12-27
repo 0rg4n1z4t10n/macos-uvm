@@ -1,5 +1,6 @@
 #include "machine.h"
 #include "../pci/pci.h"
+#include "../src/hv.h"
 #include "chip.h"
 #include "place.h"
 #include "port.h"
@@ -66,7 +67,7 @@ void old_start(const machine *m, uint64_t offset, void (*to)(char)) {
     c = calloc(1, sizeof *c);
     clock_offset = offset, clock_rate = m->timebase, say = to;
     c->now = now, c->print = print;
-    P.behind = pci_access;
+    P.behind = vm_bus;
     port_start(&P);
     chip_start(c, m->cpus, old_readonly[0], old_readonly[1], m->ram_base);
     for (int i = 0; i < CHIP_CPUS; i++) pthread_mutex_init(&bed[i].lock, NULL), pthread_cond_init(&bed[i].wake, NULL);

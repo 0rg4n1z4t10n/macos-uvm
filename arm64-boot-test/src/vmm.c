@@ -4,7 +4,9 @@
 #include "ask.h"
 #include "decode.h"
 #include "../gfx/gfx.h"
+#include "../gfx/plain.h"
 #include "../pci/pci.h"
+#include "../pci/screen.h"
 #include <dispatch/dispatch.h>
 #include <libkern/OSCacheControl.h>
 #include <mach/mach_time.h>
@@ -68,6 +70,8 @@ void vm_defaults(machine *m, uint64_t mem_mb, int ncpus) {
     m->timebase = guest_clock_rate();
     if (old_machine) old_defaults(m);
 }
+
+bool vm_bus(uint64_t pa, unsigned size, bool write, uint64_t *value) { return screen_access(pa, size, write, value) || pci_access(pa, size, write, value); }
 
 void vm_pci(machine *m) {
     if (old_machine) { old_pci(m); return; }
@@ -223,7 +227,7 @@ static uint64_t device(uint64_t pc, uint64_t pa, unsigned size, bool write, uint
         for (int i = 1; starts; i++) if (starts >> i & 1) starts &= ~(1u << i), psci_on((uint64_t)i, L->entry_pa & ~0xfffull, 0);
         return v;
     }
-    if (M->ecam && pci_access(pa, size, write, &v)) return v;
+    if (M->ecam && vm_bus(pa, size, write, &v)) return v;
     static const uint8_t pl031_id[] = {0x31, 0x10, 0x04, 0x00, 0x0d, 0xf0, 0x05, 0xb1};
     uint64_t off = pa & 0xffff;
     if (pa >> 16 == M->uart >> 16) {
@@ -289,6 +293,7 @@ static bool mmio_decode(cpu_t *c, uint64_t pa) {
 }
 
 static void data_abort(cpu_t *c, uint64_t esr, uint64_t pa) {
+    if (O->plain && screen_touched(pa)) return;
     if (!(esr >> 24 & 1)) {
         if (!mmio_decode(c, pa)) {
             uint32_t *in = ram_at(translate(c, pc_of(c)), 4);
@@ -560,6 +565,15 @@ out:
 
 static void *pci_ram(void *ctx, uint64_t pa, uint64_t len) { return ram_at(pa, len); }
 
+static void screen_map(void *memory, uint64_t pa, uint64_t len, bool there, bool writable) {
+    static uint64_t at;
+    uint64_t may = HV_MEMORY_READ | (writable ? HV_MEMORY_WRITE : 0);
+    if (!there) HV_OK(hv_vm_unmap(pa, len));
+    else if (at != pa) HV_OK(hv_vm_map(memory, pa, len, may));
+    else HV_OK(hv_vm_protect(pa, len, may));
+    at = there ? pa : 0;
+}
+
 static void pci_interrupt(void *ctx, uint32_t id) {
     HV_OK(hv_gic_set_spi(id, true));
     HV_OK(hv_gic_set_spi(id, false));
@@ -685,6 +699,10 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
         }
         if (o->commands && !pthread_create(&asker, NULL, ask, &listener)) pthread_detach(asker);
     }
+    if (o->plain) {
+        screen_config s = {.width = o->width, .height = o->height, .per_inch = o->per_inch ?: 110, .ecam = m->ecam, .bus = old_machine ? CHIP_BASE : 0, .map = screen_map};
+        if (screen_start(&s) || plain_start(o->frame, o->picture)) return printf("error: no screen of %d x %d\n", o->width, o->height), VM_NOT_RUN;
+    }
     if (o->graphics) {
         gfx_config g = {.card = {l->graphics[0].pa, l->graphics[0].len, l->graphics[0].irq}, .mapper = {l->graphics[1].pa, l->graphics[1].len, l->graphics[1].irq},
                         .ram = ram, .ram_pa = m->ram_base, .ram_len = m->ram_size, .width = o->width, .height = o->height, .per_inch = o->per_inch ?: 110, .interrupt = old_machine ? old_line : graphics_interrupt,
@@ -732,6 +750,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     double stopped = now_ms();
     if (line_len) uart_char('\n');
     if (o->graphics) gfx_finish();
+    if (o->plain) plain_finish();
     if (o->serial) {
         fprintf(stderr, "stopped after %.0f ms: %s\n", stopped - process_start_ms, stop_reason);
         if (stop_how == VM_RESTARTED || panic_ms) print_panic(stderr);
@@ -746,7 +765,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     if (!strcmp(stop_reason, "the guest restarted") || panic_ms || !strcmp(stop_reason, "time limit")) print_panic(stdout);
     printf("exits device=%llu uart=%llu hypercall=%llu sysreg=%llu wait=%llu timer=%llu\n", n_mmio, n_uart, n_hvc,
            n_sysreg, n_wfx, n_vtimer);
-    if (o->graphics) printf("frames shown=%lu\n", gfx_frames());
+    if (o->graphics || o->plain) printf("frames shown=%lu\n", o->plain ? plain_frames() : gfx_frames());
     printf("encryption device commands=%llu failed=%llu\n", aes.commands, aes.failures);
     printf("keys sites=%d mode=%s calls", l->nsites, o->shared_keys ? "shared" : "answered");
     for (int i = 0; i < 8; i++) printf(" %llu", n_keys[i]);

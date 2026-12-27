@@ -33,6 +33,8 @@ for variant in "$@"; do
     ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c $cow pci/test/testvm.c pci/test/test_pci.c -o "$out/pci-$variant" -lpthread
     ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c $cow pci/test/testvm.c pci/test/guest_vsock.c pci/test/test_vsock.c -o "$out/vsock-$variant" -lpthread
     ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c $cow pci/test/testvm.c pci/test/test_devices.c -o "$out/devices-$variant" -lpthread
+    ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/screen.c pci/test/test_screen.c -o "$out/screen-$variant" -lpthread
+    run "$out/screen-$variant"
     run "$out/devices-$variant"
     run UVM_PCI_MSIX=0 UVM_DISK_AT_ONCE=0 "$out/devices-$variant"
     run "$out/pci-$variant"

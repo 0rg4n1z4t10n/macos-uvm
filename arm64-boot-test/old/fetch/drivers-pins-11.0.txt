@@ -189,3 +189,4 @@ com.apple.kpi.kasan System.kext/PlugIns/Kasan.kext
 com.apple.driver.AppleVortexErrorHandler AppleVortexErrorHandler.kext
 com.apple.driver.AppleT8027PCIe AppleT8027PCIe.kext
 com.apple.driver.AppleGPIOICController AppleGPIOICController.kext
+com.apple.driver.AppleVirtualGraphics AppleVirtualGraphics.kext
