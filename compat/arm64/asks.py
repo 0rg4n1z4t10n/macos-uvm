@@ -41,6 +41,23 @@ def facts(c, f):
             out.append("(%d)" % (x >> 5 & 0xFFFF))
         elif x in (0xD65F0FFF, 0xD65F0BFF, 0xD65F03C0):
             out.append("RETURN")
+        elif x & 0x7F20001F in (0x6B00001F, 0x6B20001F):
+            out.append("a=b?")
+        elif x & 0x7F800000 == 0x53000000 and x >> 10 & 63 == x >> 16 & 63:
+            out.append("bit%d" % (x >> 16 & 63))
+        elif x & 0x7FE0FC00 in (0x1A800400, 0x1A800000):
+            out.append("choose")
+        elif x & 0x9F000000 == 0x90000000:
+            imm = (x >> 5 & 0x7FFFF) << 2 | x >> 29 & 3
+            y, = struct.unpack_from("<I", c.k, c.offset(at + 4))
+            if y & 0xFFC00000 == 0x91000000:
+                v = (at & ~0xFFF) + ((imm - (1 << 21) if imm >> 20 else imm) << 12) + (y >> 10 & 0xFFF)
+                o = c.offset(v)
+                t = c.k[o:o + 80].split(b"\0")[0] if o else b""
+                if len(t) > 2 and all(32 <= z < 127 for z in t):
+                    out.append(repr(t.decode()))
+        elif x & 0xFFC00000 in (0x39000000, 0xB9000000) and x & 31 == 31:
+            out.append("store 0")
         at += 4
     return out
 
