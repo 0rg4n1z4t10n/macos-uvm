@@ -1,1 +1,1 @@
-{"commands":["python3 around.py 20E232 com.apple.driver.AppleVirtualPlatform =VirtualPlatformPCIE =VirtualPlatform ==__ZN24AppleVirtualPlatformPCIE23resolveLegacyInterruptsEP9IOServiceP11IOPCIDevice"],"for":"where 11.3 takes the interrupts of its PCI devices from"}
+{"commands": ["python3 around.py 20E232 com.apple.driver.AppleVirtualPlatform ==__ZN41AppleVirtualPlatformPCIEInterruptResolver19resolvePCIInterruptEP9IOServicejjPj ==__ZN25AppleVirtualPlatformNVRAM5startEP9IOService"], "for": "where 11.3 takes the interrupts of its PCI devices from"}
