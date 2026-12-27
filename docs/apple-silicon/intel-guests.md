@@ -1,0 +1,151 @@
+# Intel macOS on Apple silicon: the design
+
+27 December 2026. Nothing of this is built. **[R]** was read in the code named. **[E]** is our estimate or conclusion.
+Before it: [the research](../research/other-processor.md) and [where Rosetta can help](rosetta-options.md).
+
+**Goal.** Mavericks and later Intel releases on an Apple silicon Mac, as fast as Mac apps under Rosetta if that can be done. The same rules as everywhere: one macOS release per VM, the guest's files unchanged where possible, our own VMM, no saved VM states.
+The Mac needs macOS 15 or newer.
+
+**Choice.** Our Intel VMM (`vmm/hv`) keeps its devices, its direct kernel start and its tools. In place of the Intel processor it gets [Hybrid Hypervisor](https://github.com/nfzerox/VirtualIntelMacOnAppleSilicon/tree/08136f6fe7d3d8c0398f8b13db7c0b5f13bfa4e9/Source/HybridHypervisor),
+the open engine by Sam Henri Gold, unchanged and pinned, with few patches of ours. A small interpreter of our own takes the kernel's first steps and the rare instructions that the engine hands back.
+
+## Why this engine
+
+| Engine | Whole system? | Speed | Verdict |
+|---|---|---|---|
+| Hybrid Hypervisor | Yes, macOS 10.4 to 26 as guests in its own app | Geekbench 5 on an M4: 1,128 | **Yes** |
+| QEMU's own translator | Yes | 149 on the same Mac | Only to compare |
+| Rosetta | No, programs only | 78 % of native | [No, except its processor bits](rosetta-options.md) |
+| FEX, Box64 | No, programs only | 70 to 92 % of native with the processor's help | Ideas only. FEX is MIT |
+| Our own | | | Months of work for what exists |
+
+**Can it get near Rosetta by its design? [E]** For computing, yes: it translates the same way, one to one with fixed registers, paired calls and Intel's memory order in the processor, and matches Rosetta on most single instructions that its authors timed.
+For page faults and starting programs, not fully: a guest's page tables have to be shadowed, and each new page costs a trip to the engine's monitor. Rosetta never pays that, since its programs use the Mac's own page tables.
+
+**What it can do today [R]:** 64-bit code, 32-bit programs, 32-bit code in the kernel with paging on, SSE4, AVX, AVX2, FMA, BMI, AES, x87, up to 64 processors and 512 GB of memory, the local interrupt controller with its timer inside the VM.
+It knows where each macOS release puts its shared libraries and shares their translation between processes. The limits that Lima lists (no AVX, 8 processors, 32 GB) were those of mid-November.
+
+**What we read.** In full: its C interface, the Swift part that runs the VM, and the shared definitions. In the monitor and the translator: starting, interrupts, mode changes, special registers, the interrupt controller, kept blocks.
+Skimmed: the code that emits each instruction, the shadow page tables, x87. Its glue for QEMU is GPL, and we only looked at where it calls the engine. We haven't built or run anything.
+
+## Licences
+
+| Part | Licence | What we do |
+|---|---|---|
+| `Source/HybridHypervisor` | MIT by the repository's `LICENSE` ("2026 nfzerox"). **No file has a header of its own** | Download the pinned commit at build time, keep only patches in our repository, ship the licence text. Name both the project and Sam Henri Gold |
+| `recip_tables.c` in it | The same, but its numbers were read from Rosetta's results | Leave it out by a patch. Only M1 and M2 use it; there the engine can divide exactly, as it did before |
+| `Tests/rosetta-emits.py` | The same; prints the code that Rosetta makes | Don't run it, don't ship it |
+| `Source/vendor/qemu`, Lima's `qemu-patches` | GPL-2.0-or-later | Not used |
+| Lima's scripts | Apache-2.0 | Not needed; its benchmark list is useful |
+
+Some of its commits say that the shape of single instructions was taken from what Rosetta makes. That is upstream's own code and not a copy of Apple's file, but Pedro should know it before we ship.
+
+## How it plugs in
+
+```
+uvm-vmm-core (arm64)
+  devices, direct kernel start            as today
+  struct vmm_ops                          the seam that Intel's VMX and Linux's KVM already share
+    arm64 backend (new, Apache-2.0)
+      small interpreter (new, Apache-2.0)  16-bit, 32-bit without paging, handed-back instructions
+      engine_api.h  ->  Hybrid Hypervisor (MIT, pinned)
+                          translator on the Mac, monitor and translated code in the VM
+```
+
+| Job | How |
+|---|---|
+| Registers in and out | `engine_get_state` and `engine_set_state`, both complete [R] |
+| Memory | We allocate the guest's memory; the engine takes it with the gap below 4 GB [R] |
+| Memory written by devices | **New work for us.** The engine must hear of each write by a device (`engine_note_write`), or old translations and page tables stay. Nearly all our devices write through `virtio.c`, so one place covers them; AHCI needs its own calls |
+| Device access | Callbacks for memory and ports, answered by the code that serves KVM today |
+| Interrupts | The engine's controller inside the VM takes over from ours. Our IO-APIC and MSI hand it vectors, and it calls back when a level interrupt ends or another processor has to start |
+| Waiting (`hlt`) | Inside the engine, without our help, while its interrupt controller is on [R] |
+| Clock | The engine makes Intel's counter from the Mac's 24 MHz one. We set 1 GHz and tell the kernel the rate in CPUID leaf 0x40000010, as today, so that it doesn't measure it |
+| Processor model | A fixed table in place of the Mac's own CPUID, since the Mac has none |
+| Stops | In its hybrid mode the engine returns an instruction that it doesn't know. The interpreter runs it or raises the exception, and the engine goes on |
+
+`cpuid` in `misc.h` and the counting functions in `atomic.h` are the only Intel assembly outside `vmm/intel` in our way; with stand-ins for those two files, 71 of 71 files pass clang's syntax check for arm64.
+On Linux the same code can be built and tested, except the engine itself: GitHub's arm64 machines have no KVM, and its Macs don't let a VM start another.
+
+## The kernel's first steps
+
+XNU's own source shows how little there is ([`start.s`](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/x86_64/start.s)):
+
+- **First processor:** 32-bit, no paging. It sets PAE, loads a page table that is ready in the kernel file, turns on long mode and jumps. A few dozen instructions, then the engine takes over.
+- **Other processors:** a page of 16-bit code that loads a segment table and turns on protected mode, then the same path.
+
+The interpreter needs 16-, 32- and 64-bit decoding, segments, control registers and faults, for a small set of instructions. It stops loudly at any other. We check it against a real processor: the same steps through KVM on an Intel Linux machine, register by register, with
+kernels that we built from public source.
+Which instructions the engine hands back in a full start is only known after a first run; the engine can list them.
+
+## Which releases need what
+
+| Release | Processor model | Why |
+|---|---|---|
+| 10.9 to 12 | Both work: Penryn class without AVX, or Haswell with AVX2 | Upstream gives Haswell to 10.8 and newer by default and Penryn on request [R]. We measure which starts sooner |
+| 13 and newer | Haswell, with AVX2 | On Intel Macs, Apple ships only the libraries for Haswell since macOS 13 ([khronokernel](https://khronokernel.com/macos/2022/06/22/VENTURA-DYLD.html); upstream says the same [R]). Whether recovery is the same is not checked |
+
+The upstream project runs 10.4 to 26 with these two models, by its own account. Nothing that a release needs is known to be missing [E].
+
+## How we win start time
+
+Our Intel VMM starts 10.9.5's recovery up to the first command in about 5 s on GitHub's Macs. For the engine we have no figure, and Lima's 93 s for a full Linux with first setup says little.
+
+| Cut | How | State |
+|---|---|---|
+| Direct kernel start | As today: no firmware, no boot loader | Exists |
+| Kernel prepared once per base | As today | Exists |
+| **Translations kept between starts** | The engine already revives a dead block after comparing the guest's bytes with those it was made from. We save shared blocks to a file per base and load them as dead ones. Its memory always has the same address, so the code fits the next start | New, a patch upstream may want too, though we don't send it |
+| Translated when the base is made | Start the new base once and keep what it used | New |
+| Same addresses each time | A kept block fits only the address it was made for. We choose the kernel's. The libraries' place is drawn by the kernel at each start, so the fast start would fix it in memory, with a switch to turn that off | New; weakens a protection, so it's documented and optional |
+| One page table for kernel and programs | The guards against Meltdown swap page tables at each call. We tell the kernel that its processor isn't affected, which an Intel processor may say itself | To check per release |
+| Fewer trips out of the VM | One trip costs about 0.9 µs. Virtio devices with few signals, no polling | Mostly exists |
+
+The file holds translated code of Apple's kernel and libraries. It stays on the Mac where it was made and never goes into an image, a registry or a release. It holds no state of a VM, so it isn't a saved VM.
+A VM may read it, not write it: one guest must never plant code for the next.
+
+## Shared with the Apple silicon monitor
+
+`arm64-boot-test/src` starts arm64 guests and has its own devices. Worth sharing: signing and entitlement, the app and window side, vsock to the agent, the experiment helper on Pedro's Mac, and the knowledge about `EnTSO`.
+Not worth it now: disks and network, since the Intel VMM brings tested ones. Both use Hypervisor.framework, which allows one VM per process, so they stay two programs behind one `uvm` command.
+
+## Risks, and when we'd drop it
+
+| Risk | What we do | We stop or change course when |
+|---|---|---|
+| The engine has been public for six weeks and changes fast. One speed-up of December was taken back after it froze an app | Pin a commit, run its tests at each update | Two updates in a row break our guests |
+| It needs a real Apple silicon Mac for each test | Everything else on Linux; short, unattended runs on Pedro's Mac | |
+| Handed-back instructions turn out to be many | The first run counts them | More than about 1,000 a second in normal work, and no patch helps |
+| Too slow | Measured against Rosetta on the same Mac | Under half of Rosetta's speed for computing, or more than 10 s to the first command, after translations are kept |
+| Memory: up to 750 MB of translated code and several hundred MB of tables beside the guest | It shrinks both on Macs with little memory | |
+| Upstream stops | MIT lets us go on with our pinned copy | |
+
+What we'd do instead: QEMU as a slow way for old releases, and an arm64 guest with Rosetta for Intel programs.
+
+## Order of work
+
+1. **Devices on arm64.** Build `vmm/hv` for arm64 Linux with its unit tests, on GitHub's machines. No Mac.
+2. **The interpreter,** checked through KVM. No Mac.
+3. **First look on Pedro's Mac,** below.
+4. **The backend:** our own small kernels, then 10.9.5's kernel from public source, then Apple's recovery of 10.9.5.
+5. **Kept translations,** then 10.14, 11, 13 and 26, then the window.
+
+## The first try on Pedro's Mac
+
+It needs neither step 1 nor step 2 and no macOS setting. One program that we build on GitHub, about 10 minutes, signed like the boot test, nothing downloaded from Apple:
+
+1. The engine's own test kernel, on 1 and 4 processors. Does it run on an M5 at all?
+2. The processor's bits: which of `EnTSO`, `EnAPFLG`, `EnAFP`, `EnPRSV` a VM may set, and whether the flags survive an exception.
+3. The small jobs of [`bench.c`](../../vmm/cross/bench.c): native, under Rosetta, in the engine.
+4. The time that Rosetta takes to stop and go on in a program of ours (option 2 of the review).
+5. Virtualization's private emulator class: its methods and any file that goes with it, by name only.
+
+## The other way around, later
+
+Apple silicon macOS on an Intel Mac would use the same shape mirrored: translated ARM code inside an Intel VM, with Intel's own page tables, as the research system Captive did.
+Memory order is no problem in that direction, since Intel's is the stricter one. The hard parts: we know of no engine that we could take, macOS 27's kernel expects Apple's own registers and signed pointers, and 31 ARM registers don't fit into Intel's 16.
+QEMU does it today at about a ninth of native speed ([our measurements](../research/other-processor.md)). We come back to it when the first direction works.
+
+## Thanks
+
+For [credits.md](../credits.md), new since the research: Aurora Linux and Aurora Silicon (GPL-2.0, read), Apple's XNU source once more, tmc's generated bindings (MIT, read), Dougall Johnson, Koh M. Nakagawa, threedots.ovh, arianvp, khronokernel.
