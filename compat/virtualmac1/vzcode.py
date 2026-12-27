@@ -198,7 +198,23 @@ def study(p, words, show=60):
                 imm = x & 0x3FFFFFF
                 calls[a + 4 * (imm - ((imm >> 25) << 26))].add(where(a))
     name = lambda a: p.names.get(a, "") + " " + hex(a)
-    if words[0] == "classes":
+    while words and words[0].startswith("0x"):  # one function whole
+        a, words = int(words[0], 16), words[1:]
+        i = bisect.bisect_right(p.list, a) - 1
+        print("####", name(p.list[i]), "called by", [name(x) for x in sorted(calls.get(p.list[i], ()))][:12])
+        md = Cs(CS_ARCH_X86, CS_MODE_64) if p.arch.startswith("x86") else Cs(CS_ARCH_ARM64, CS_MODE_ARM)
+        for n, q in enumerate(md.disasm(p.read(p.list[i], min(6000, p.list[i + 1] - p.list[i])), p.list[i])):
+            t = ""
+            m = re.search(r"\[rip ([+-]) (0x[0-9a-f]+)\]", q.op_str)
+            if m:
+                t = text(q.address + q.size + int(m.group(1) + m.group(2), 16)) or ""
+            elif q.mnemonic in ("call", "bl", "jmp", "b") and re.fullmatch(r"#?0x[0-9a-f]+", q.op_str):
+                t = p.names.get(int(q.op_str.lstrip("#"), 16), "")
+            elif re.search(r"0x[2-7][0-9a-f]{7,15}$", q.op_str):
+                h = int(q.op_str.split("0x")[-1], 16)
+                t = repr(h.to_bytes(8, "little").rstrip(b"\0"))
+            print(hex(q.address), q.mnemonic, q.op_str, "; " + t if t else "")
+    if words and words[0] == "classes":
         by = collections.defaultdict(list)
         for a, n in sorted(p.names.items()):
             by[n[2:].split(" ")[0]].append(n[0] + n[:-1].split(" ", 1)[1])
