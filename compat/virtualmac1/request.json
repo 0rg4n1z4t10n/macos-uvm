@@ -1,1 +1,1 @@
-{"commands": ["python3 vzcode.py 24G90 helper arm64 0x1000c5678", "python3 vzcode.py 26C91 helper arm64 users:Restricted.devices.require 0x100312e10 allow.research research.guest csr hv_ os_variant"], "for": "the settings of the research VM"}
+{"commands": ["python3 vzcode.py 24G90 helper arm64 0x100179ad8 calls:0x100179ad8", "python3 vzcode.py 26C91 helper arm64 sio_descrambler_enabled fairplay_enabled power_button_pin_index avp.configuration-registers"], "for": "the table of platform versions"}
