@@ -1,0 +1,38 @@
+"""The drivers on a build's system disk, and the list of those that Apple put into its first collection for a virtual Mac."""
+import json, plistlib, struct
+from image import Image
+from parts import im4p
+
+
+def wanted():
+    o = next(e for e in json.load(open("otas.json")) if e["build"] == "21A5248p")
+    k, _ = im4p(Image(o["url"]).file("kernelcache.release.vma1"))
+    p, want = 32, []
+    for _ in range(struct.unpack_from("<I", k, 16)[0]):
+        c, s = struct.unpack_from("<2I", k, p)
+        if c == 0x80000035:
+            want.append(k[p + struct.unpack_from("<I", k, p + 24)[0]:p + s].split(b"\0")[0].decode())
+        p += s
+    return [w for w in want if not w.startswith("com.apple.kernel")]
+
+
+def drivers(v):
+    """{identifier: {path, exe, info}} of all drivers in the volume."""
+    have, todo = {}, ["/System/Library/Extensions"]
+    while todo:
+        at = todo.pop()
+        for n in v.dir(v.find(at)[0]):
+            if not n.endswith(".kext"):
+                continue
+            top = at + "/" + n
+            d = v.dir(v.find(top)[0])
+            base = top + "/Contents" if "Contents" in d else top
+            inner = v.dir(v.find(base)[0])
+            if "Info.plist" not in inner:
+                continue
+            i = plistlib.loads(v.open(base + "/Info.plist"))
+            x = i.get("CFBundleExecutable")
+            have[i.get("CFBundleIdentifier")] = {"path": top, "exe": (base + "/MacOS/" if "MacOS" in inner else base + "/") + x if x else None, "info": i, "plist": base + "/Info.plist"}
+            if "PlugIns" in inner:
+                todo.append(base + "/PlugIns")
+    return have

@@ -1,1 +1,1 @@
-{"commands": ["python3 fits.py 20E232", "python3 fits.py 21A559"], "for": "the calls that our loader changes, in 11.3 beside 12.0.1"}
+{"commands": ["python3 shape.py 20E232"], "for": "the layout of the VM kernel and of drivers in 11.3"}
