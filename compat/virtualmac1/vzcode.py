@@ -224,8 +224,10 @@ def study(p, words, show=60):
                 imm = x & 0x3FFFFFF
                 calls[a + 4 * (imm - ((imm >> 25) << 26))].add(where(a))
     name = lambda a: p.names.get(a, "") + " " + hex(a)
-    while words and words[0].startswith("calls:"):  # what stands before each call of one function
-        want, words = int(words[0][6:], 16), words[1:]
+    while words and words[0].startswith(("calls:", "users:")):  # what stands before each call of one function, or of the one with a text
+        w, words = words[0][6:], words[1:]
+        want = int(w, 16) if w.startswith("0x") else next(f for f, ts in uses.items() if any(re.search(w, t) for t in ts))
+        print("######", w, hex(want))
         md = Cs(CS_ARCH_X86, CS_MODE_64) if p.arch.startswith("x86") else Cs(CS_ARCH_ARM64, CS_MODE_ARM)
         for f in sorted(calls.get(want, ())):
             i = bisect.bisect_right(p.list, f) - 1
