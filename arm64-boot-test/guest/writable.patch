@@ -1,0 +1,57 @@
+--- a/vmm/guest/Makefile
++++ b/vmm/guest/Makefile
+@@ -5,7 +5,7 @@
+ CFLAGS += -std=gnu11 -Wall -Wextra
+ MIN    := 12.0
+ SRC    := main.c init.c disks.c agent.c agent_conn.c agent_exec.c agent_file.c agent_mux.c agent_spawn.c layers.c json.c \
+-          net.c net_dhcp.c net_iokit.c dns.c dns_msg.c
++          net.c net_dhcp.c net_iokit.c dns.c dns_msg.c writable.c
+ HDR    := $(wildcard *.h)
+ 
+ ifdef CROSS
+--- a/vmm/guest/init.c
++++ b/vmm/guest/init.c
+@@ -667,6 +667,12 @@
+ 	keep_limit();
+ 	raise_buffers();
+ 	mount_data();
++	if (on("uvm.check", false)) {
++		bool good = system_disk_check();
++		if (!good)
++			say("UVM-PID1 the system disk needs a repair that fsck_hfs can't make, see %s\n", CHECK_LOG);
++		mark(good ? "checked" : "damaged");
++	}
+ 	services[NET].enabled = services[DNS].enabled = on("uvm.net", true);
+ 	if (on("uvm.look", false))
+ 		services[DNS].argv[2] = "--look";
+--- a/vmm/guest/main.c
++++ b/vmm/guest/main.c
+@@ -18,6 +18,7 @@
+ 	{"net", net_main},
+ 	{"dns", dns_main},
+ 	{"disks", disks_main},
++	{"writable", writable_main},
+ };
+ 
+ /* launchd's job for a service that still runs from before the hand-over: wait until that one ends. */
+@@ -57,6 +58,6 @@
+ 	for (size_t i = 0; argc > 1 && i < sizeof commands / sizeof *commands; i++)
+ 		if (!strcmp(argv[1], commands[i].name))
+ 			return commands[i].run(argc - 1, argv + 1);
+-	fputs("usage: uvm-init [follow] agent|net|dns|disks [OPTION]...\n", stderr);
++	fputs("usage: uvm-init [follow] agent|net|dns|disks [OPTION]...\n       uvm-init writable FOLDER...\n", stderr);
+ 	return 64;
+ }
+--- a/vmm/guest/uvm.h
++++ b/vmm/guest/uvm.h
+@@ -9,6 +9,10 @@
+ int dns_listen(void);
+ extern int dns_listener;
+ int disks_main(int argc, char **argv);
++int writable_main(int argc, char **argv);
++/* Repairs the system disk, still read-only, if the last VM that wrote to it was turned off. False if that failed. */
++bool system_disk_check(void);
++#define CHECK_LOG "/private/var/run/uvm-fsck.txt"
+ 
+ /* layers.c */
+ int layer_found(const char *mounted);

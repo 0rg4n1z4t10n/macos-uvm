@@ -301,11 +301,13 @@ bool as_before(NSString *name, NSArray<NSString *> *files, NSString *more) {
 void remember(NSString *name, NSArray<NSString *> *files, NSString *more) { [facts_of(files, more) writeToFile:facts_file(name) atomically:YES encoding:NSUTF8StringEncoding error:nil]; }
 
 static int base_make(NSString *helpers);
+/* Free space on the disk, in MB, for a VM that keeps its writes (WRITES). None otherwise: nobody else can use it. */
+static int room(void) { return MAX(0, MIN(atoi(getenv("ROOM") ?: "0"), 1 << 20)); }
 int base_prepare(NSString *helpers) {
     NSMutableArray *files = [@[own_file()] mutableCopy];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-rules.dylib", @"uvm-remote", @"hostfs"]) [files addObject:[helpers stringByAppendingPathComponent:n]];
     for (NSString *n in @[@"base.img", @"base-trust.raw", @"base-volume.txt", @"base-recipe.txt"]) [files addObject:in_cache(n)];
-    NSString *how = base_keeps_rules() ? @"rules" : @"";
+    NSString *how = [NSString stringWithFormat:@"%s%s", base_keeps_rules() ? "rules" : "", room() ? [NSString stringWithFormat:@" room %d", room()].UTF8String : ""];
     if (as_before(@"base", files, how)) return 0;
     int bad = base_make(helpers);
     if (!bad) remember(@"base", files, how);
@@ -354,6 +356,7 @@ static int base_make(NSString *helpers) {
         for (NSUInteger i = 0; i < d.length; i++) sum = (sum ^ ((const uint8_t *)d.bytes)[i]) * 1099511628211ull;
         [recipe appendFormat:@" %llx", sum];
     }
+    if (room()) [recipe appendFormat:@" room %d", room()];
     if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe] && !access(disk.fileSystemRepresentation, R_OK)) return trust_make(helpers);
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
     NSString *at = mounted(@"base.dmg", @"uvm-base");
@@ -366,7 +369,7 @@ static int base_make(NSString *helpers) {
             printf("app %s/%s, %s\n", dir.UTF8String, n.UTF8String, [rights containsString:@"com.apple.security.app-sandbox"] ? "in a sandbox" : "no sandbox");
         }
     bool rules = base_keeps_rules();
-    [spec_of(at, helpers) writeToFile:spec atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [[NSString stringWithFormat:room() ? @"room\t%d\n%@" : @"%2$@", room(), spec_of(at, helpers)] writeToFile:spec atomically:YES encoding:NSUTF8StringEncoding error:nil];
     int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, disk], &made);
     close_image(at);
     NSDictionary *facts = made ? [NSJSONSerialization JSONObjectWithData:[made dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil] : nil;

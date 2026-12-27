@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 #include <sys/uio.h>
 #include <unistd.h>
+#include <xhyve/block_cow.h>
 #include <xhyve/pci_emul.h>
 #include <xhyve/virtio.h>
 
@@ -49,19 +50,39 @@ struct disk {
     int fd;
     unsigned number;
     bool read_only;
+    struct block_cow *writes; /* where the guest's writes go in place of fd, for one thread at a time */
+    pthread_mutex_t writing;
     uint64_t size, at_once; /* reads up to this size are answered on the processor that asked */
     int busy;
     struct request *first, **last;
     struct request requests[QUEUE];
 };
 
-static uint8_t transfer(const struct disk *d, struct request *r) {
+static ssize_t read_base(void *arg, const struct iovec *iov, int n, off_t at) { return preadv((int)(intptr_t)arg, iov, n, at); }
+
+static ssize_t move(struct disk *d, bool in, const struct iovec *iov, int n, off_t at) {
+    if (!d->writes) return in ? preadv(d->fd, iov, n, at) : pwritev(d->fd, iov, n, at);
+    pthread_mutex_lock(&d->writing);
+    ssize_t got = in ? block_cow_preadv(d->writes, iov, n, at) : block_cow_pwritev(d->writes, iov, n, at);
+    pthread_mutex_unlock(&d->writing);
+    return got;
+}
+
+static bool flush(struct disk *d) {
+    if (!d->writes) return d->read_only || !fsync(d->fd);
+    pthread_mutex_lock(&d->writing);
+    int bad = block_cow_flush(d->writes);
+    pthread_mutex_unlock(&d->writing);
+    return !bad;
+}
+
+static uint8_t transfer(struct disk *d, struct request *r) {
     struct iovec *iov = r->iov + 1;
     int n = r->n - 2;
-    if (r->op == OP_FLUSH) return d->read_only || !fsync(d->fd) ? ST_OK : ST_ERROR;
+    if (r->op == OP_FLUSH) return flush(d) ? ST_OK : ST_ERROR;
     if (r->at > d->size || r->len > d->size - r->at || (r->op == OP_WRITE && d->read_only)) return ST_ERROR;
     for (off_t at = (off_t)r->at; n > 0;) {
-        ssize_t got = r->op == OP_READ ? preadv(d->fd, iov, n, at) : pwritev(d->fd, iov, n, at);
+        ssize_t got = move(d, r->op == OP_READ, iov, n, at);
         if (got < 0 && errno == EINTR) continue;
         if (got <= 0) return ST_ERROR;
         at += got;
@@ -167,8 +188,8 @@ static void status_changed(UNUSED void *arg, UNUSED uint8_t status) {}
 
 static int start(struct pci_devinst *pi, char *options) {
     static unsigned number;
-    bool read_only = options[0] == 'r';
-    int fd = open(options + 1, read_only ? O_RDONLY : O_RDWR);
+    bool read_only = options[0] == 'r', kept = options[0] == 'k';
+    int fd = open(options + 1, read_only || kept ? O_RDONLY : O_RDWR);
     struct stat st;
     if (fd < 0 || fstat(fd, &st) || st.st_size < SECTOR) {
         fprintf(stderr, "error: %s can't be used as a disk: %s\n", options + 1, strerror(errno));
@@ -189,6 +210,12 @@ static int start(struct pci_devinst *pi, char *options) {
         .vc_cfgread = config_read, .vc_set_status = status_changed,
         .vc_hv_caps = F_SEG_MAX | F_BLOCK_SIZE | F_FLUSH | VIRTIO_RING_F_INDIRECT_DESC | (read_only ? F_READ_ONLY : 0)};
     pthread_mutex_init(&d->lock, NULL);
+    pthread_mutex_init(&d->writing, NULL);
+    const char *writes = options + strlen(options) + 1;
+    if (kept && !(d->writes = block_cow_open(writes, fd, (off_t)d->size, read_base, (void *)(intptr_t)fd))) {
+        fprintf(stderr, "error: %s can't keep a disk's writes: %s\n", writes, strerror(errno));
+        return -1;
+    }
     pthread_cond_init(&d->work, NULL);
     pthread_cond_init(&d->idle, NULL);
     vi_softc_linkup(&d->vs, &d->consts, d, pi, &d->vq);
@@ -202,9 +229,12 @@ static int start(struct pci_devinst *pi, char *options) {
     return 0;
 }
 
-int pci_add_disk(const char *path, bool read_only) {
+static int add(char kind_of, const char *path, const char *writes) {
     static const struct pci_devemu kind = {.pe_emu = "disk", .pe_init = start};
-    char options[1024];
-    if (snprintf(options, sizeof options, "%c%s", read_only ? 'r' : 'w', path) >= (int)sizeof options) return -1;
+    char options[2048];
+    if (snprintf(options, sizeof options, "%c%s%c%s", kind_of, path, 0, writes) >= (int)sizeof options) return -1;
     return pci_add(&kind, options, TYPE_BLOCK, 0x018000);
 }
+
+int pci_add_disk(const char *path, bool read_only) { return add(read_only ? 'r' : 'w', path, ""); }
+int pci_add_kept_disk(const char *path, const char *writes) { return add('k', path, writes); }

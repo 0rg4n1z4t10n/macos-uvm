@@ -5,7 +5,9 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 out=${OUT:-$(mktemp -d)}
 [ $# -gt 0 ] || set -- plain asan tsan
-flags=(-std=gnu11 -D_GNU_SOURCE -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Ipci)
+flags=(-std=gnu11 -D_GNU_SOURCE -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Ipci -Ibuild/guest/vmm/hv/src/include)
+[ -d build/guest ] || guest/get.sh
+cow=build/guest/vmm/hv/src/lib/block_cow.c
 export ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 TSAN_OPTIONS=halt_on_error=1
 
 run() {
@@ -22,15 +24,15 @@ for variant in "$@"; do
         tsan) san=(-O1 -fsanitize=thread -Wno-tsan); scale=8 ;;
         macos)
             for target in aarch64-macos.15.0 x86_64-macos.15.0; do
-                python3 -m ziglang cc -target $target -Werror "${flags[@]}" -O2 -shared -o "$out/$target.dylib" pci/*.c
+                python3 -m ziglang cc -target $target -Werror "${flags[@]}" -O2 -shared -o "$out/$target.dylib" pci/*.c $cow
                 echo "== $target compiles"
             done
             continue ;;
         *) echo "unknown variant $variant" >&2; exit 2 ;;
     esac
-    ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c pci/test/testvm.c pci/test/test_pci.c -o "$out/pci-$variant" -lpthread
-    ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c pci/test/testvm.c pci/test/guest_vsock.c pci/test/test_vsock.c -o "$out/vsock-$variant" -lpthread
-    ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c pci/test/testvm.c pci/test/test_devices.c -o "$out/devices-$variant" -lpthread
+    ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c $cow pci/test/testvm.c pci/test/test_pci.c -o "$out/pci-$variant" -lpthread
+    ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c $cow pci/test/testvm.c pci/test/guest_vsock.c pci/test/test_vsock.c -o "$out/vsock-$variant" -lpthread
+    ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c $cow pci/test/testvm.c pci/test/test_devices.c -o "$out/devices-$variant" -lpthread
     run "$out/devices-$variant"
     run UVM_PCI_MSIX=0 UVM_DISK_AT_ONCE=0 "$out/devices-$variant"
     run "$out/pci-$variant"

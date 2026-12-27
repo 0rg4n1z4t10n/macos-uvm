@@ -466,3 +466,11 @@ macOS 11.3 is the first version with a kernel for VMs, but Apple's restore image
 - **PCI interrupts from 32 on.** 11.3's driver adds the device's number to 32 and never reads `interrupt-base`. So our tree for it says 32, and no code changes.
 
 38 of 38 starts with 1, 2, 4 and 8 processors and 4 GB answered the first command, the last six with the code as it is here, 112 to 122 ms after the start once the files were in the Mac's memory (load 2 to 5, power mode not known). 12.0.1, 14.6.1 and 27.3.1 start as before. With a disk of 12.6.1 behind it the kernel finds the disk, mounts its system and starts its first program, which then ends because its libraries are of another version. Still missing for windows and apps: 11.3's own recovery disk, and a RAM volume (its recovery kernel answers "Operation not supported by device" to tmpfs).
+
+## A disk that keeps its writes (after 0.0.44)
+
+**`WRITES` and `ROOM`** ([uvm-tool.md](uvm-tool.md)) are for the GitHub runner and for work that goes on after a stop. Both are off unless asked for, because a start that nobody goes back to is quicker and simpler with a disk that can't change.
+
+- **Intel's file format and code**, not a second one: `vmm/hv/src/lib/block_cow.c` as it is on `master`. Our disk has several threads and that code expects one, so each request to such a disk waits for the one before it.
+- **Free space comes from `hostfs`, not from a second disk** (`guest/hostfs-room.patch`). It also leaves 512 empty nodes in the catalog and a small tree for extended attributes, or macOS makes both when the disk becomes writable, with hundreds of MB of zeros. `test/room.sh` has `fsck.hfsplus` look at the result.
+- **The guest's part is Intel's `writable.c`** (`guest/writable.patch`).

@@ -1,7 +1,9 @@
 /* A disk and a network card beside the socket. */
+#include <xhyve/block_cow.h>
 #include "testvm.h"
 #include <fcntl.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -45,7 +47,8 @@ static int request(uint32_t op, uint64_t sector, uint32_t len, int pieces, uint3
     return vm_ram[status];
 }
 
-static void disk_test(unsigned slot, bool read_only, int fd) {
+/* KEPT: the disk keeps its writes in another file, so FD only follows what the guest should see. */
+static void disk_test(unsigned slot, bool read_only, bool kept, int fd) {
     static uint8_t copy[1 << 20];
     uint32_t used;
     up(slot, 0x1042, MEM + slot * 0x10000, 1, 0);
@@ -60,6 +63,7 @@ static void disk_test(unsigned slot, bool read_only, int fd) {
         if (i % 3 == 0 && !read_only) {
             pattern(i, 0, vm_ram + data, len);
             CHECK(request(1, sector, len, pieces, NULL) == 0);
+            if (kept) CHECK(pwrite(fd, vm_ram + data, len, (off_t)sector * 512) == len);
             CHECK(pread(fd, copy, len, (off_t)sector * 512) == len && pattern_ok(i, 0, copy, len));
         } else {
             memset(vm_ram + data, 0, len);
@@ -129,6 +133,8 @@ static void net_test(unsigned slot, int peer) {
     vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 0);
 }
 
+static ssize_t read_file(void *arg, const struct iovec *iov, int n, off_t at) { return preadv((int)(intptr_t)arg, iov, n, at); }
+
 int main(void) {
     char dir[] = "/tmp/pci-test-XXXXXX", path[64];
     int pair[2];
@@ -143,11 +149,28 @@ int main(void) {
     CHECK(pci_add_disk(path, false) == 0 && pci_add_disk(path, true) == 0 && pci_add_disk("/nowhere", true) == -1);
     CHECK(pci_add_net(pair[0], (const uint8_t[]){0x52, 2, 0, 0x55, 0, 7}) == 0);
     head = vm_alloc(64), status = head + 32, data = vm_alloc(2 << 20);
-    CHECK(mmio_read(ECAM + (5ull << 15), 4) == 0xffffffff);
-    disk_test(2, false, fd);
-    disk_test(3, true, fd);
+    char kept[80], copy[80], line[200];
+    static uint8_t seen[DISK_SIZE], base[DISK_SIZE];
+    snprintf(kept, sizeof kept, "%s/writes", dir), snprintf(copy, sizeof copy, "%s/writes-copy", dir);
+    snprintf(line, sizeof line, "cp %s %s/still", path, dir);
+    CHECK(system(line) == 0);
+    snprintf(line, sizeof line, "%s/still", dir);
+    int still = open(line, O_RDONLY), follow = memfd_create("follow", 0);
+    CHECK(still >= 0 && pwrite(follow, all, sizeof all, 0) == sizeof all && pci_add_kept_disk(line, kept) == 0);
+    CHECK(mmio_read(ECAM + (6ull << 15), 4) == 0xffffffff);
+    disk_test(2, false, false, fd);
+    disk_test(3, true, false, fd);
     net_test(4, pair[1]);
-    disk_test(2, false, fd);
+    disk_test(2, false, false, fd);
+    disk_test(5, false, true, follow);
+    CHECK(pread(still, base, sizeof base, 0) == sizeof base && !memcmp(base, all, sizeof base));
+    /* What the next start would find. The file itself is locked for as long as this process runs. */
+    snprintf(line, sizeof line, "cp %s %s", kept, copy);
+    CHECK(system(line) == 0);
+    struct block_cow *next = block_cow_open(copy, still, DISK_SIZE, read_file, (void *)(intptr_t)still);
+    CHECK(next && block_cow_preadv(next, &(struct iovec){seen, sizeof seen}, 1, 0) == sizeof seen);
+    CHECK(pread(follow, base, sizeof base, 0) == sizeof base && !memcmp(base, seen, sizeof base) && memcmp(base, all, sizeof base));
+    block_cow_close(next);
     puts("disk and network tests passed");
     return 0;
 }

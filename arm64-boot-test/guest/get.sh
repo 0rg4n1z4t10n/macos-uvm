@@ -1,5 +1,5 @@
 #!/bin/bash
-# The guest's first process, its agent and hostfs, which writes the disk, are built from vmm/ at the commit in guest/commit.
+# The guest's first process, its agent and hostfs, which writes the disk, are built from vmm/ at the commit in guest/commit. What keeps a VM's writes comes from a later one.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 c=$(cat guest/commit); rm -rf build/guest; mkdir -p build/guest
@@ -15,3 +15,8 @@ patch -s -d build/guest -p1 < guest/io-name.patch
 patch -s -d build/guest -p1 < guest/console-no-wait.patch
 patch -s -d build/guest -p1 < guest/protected-root.patch
 patch -s -d build/guest -p1 < guest/preboot-volume.patch
+patch -s -d build/guest -p1 < guest/hostfs-room.patch
+patch -s -d build/guest -p1 < guest/writable.patch
+w=ebf6bceea75fb3f014303b0f78f9c6ac8a5bd892
+git cat-file -e "$w^{commit}" 2> /dev/null || git fetch -q --depth 1 origin "$w"
+git -C "$(git rev-parse --show-toplevel)" archive "$w" vmm/guest/writable.c vmm/hv/src/lib/block_cow.c vmm/hv/src/include/xhyve/block_cow.h | tar x -C build/guest
