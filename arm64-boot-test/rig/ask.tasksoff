@@ -1,8 +1,6 @@
 until uvm-where --later /Volumes/layer-1/bin/uvm-window --ready
-grep -E "boot.task|bootstrap mode|hello, launchd" /private/var/log/com.apple.xpc.launchd/launchd.log | cut -c12-160 | head -60
-ls -la /sbin/mount* /usr/libexec/init_featureflags* /usr/sbin/init_featureflags* /System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Support/ 2>/dev/null; sysctl kern.bootargs; mount
-uvm-where --when | sort -n | head -40
-(sleep 3; echo "bar"; sleep 5) | uvm-where --later /Volumes/layer-1/bin/uvm-window 2>&1 | grep -v "^icon\|^menus" | cut -c1-160 | head
-export HOME=/var/root; cd /; (UVM_LOOK=1 uvm-where --run /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/tmp/s 2>&1 &); uvm-window --wait 100
-sleep 5; wc /private/tmp/first-seconds; grep -v " ms: " /private/tmp/first-seconds | cut -c1-900 | head -40; grep " ms: " /private/tmp/first-seconds
-uvm-where --when | sort -n | tail -40
+export HOME=/var/root; cd /; (uvm-where --run /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/tmp/s 2>&1 &); sleep 1; uvm-window --wait 60
+uvm-window --wait 60
+uvm-window --wait 60
+grep "Doing boot task\|bootstrap mode" /private/var/log/com.apple.xpc.launchd/launchd.log | cut -c12-160 | grep -A1 "mount\|feature\|auearly\|user/"
+uvm-where --when | sort -n | tail -40; ls -la /Volumes/layer-1/bin

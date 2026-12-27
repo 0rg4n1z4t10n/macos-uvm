@@ -22,11 +22,11 @@ layer() {
   clang -arch arm64 -mmacosx-version-min=15.0 -o "$at/bin/program-$1" "$WORK/$2/src/p.c"
   clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -o "$at/bin/hello" window/hello.m -framework AppKit -framework QuartzCore
   cp build/helpers/uvm-{window,where,draw,remote} "$at/bin/"
-  hdiutil create -quiet -srcfolder "$at" -volname "layer-$1" -fs HFS+ -format UDTO -o "$at"
+  printf 'volume\tlayer-%s\nowner\troot\ntree\t%s\t/\tall\n' "$1" "$at" > "$at.txt"; build/helpers/hostfs image "$at.txt" "$at.cdr"
   echo "disk $at.cdr" >> "$WORK/$2/layout.txt"
 }
 run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" "$3" > "$WORK/$1/out.txt" 2>&1 &&
-  { [[ "$3" != *uvm.layers=* ]] || n=${3##*uvm.layers=}; [[ "$3" == *+safari* ]] && n=$((n - 3)); for i in $(seq $((n))); do layer "$i" "$1"; done; } >> "$WORK/$1/out.txt" 2>&1 &&
+  { [[ "$3" != *uvm.layers=* ]] || n=${3##*uvm.layers=}; n=${n:-0}; n=${n%% *}; [[ "$3" == *+safari* ]] && n=$((n - 3)); for i in $(seq $((n))); do layer "$i" "$1"; done; } >> "$WORK/$1/out.txt" 2>&1 &&
   UVM_GFX=$(grep -o 'gfx:[^ ]*' <<< "$3" | cut -d: -f2) OS_ACTIVITY_DT_MODE=enable python3 rig/gdbrun.py "$WORK/$1" "${SECONDS_EACH:-100}" >> "$WORK/$1/out.txt" 2>&1; }
 
 
