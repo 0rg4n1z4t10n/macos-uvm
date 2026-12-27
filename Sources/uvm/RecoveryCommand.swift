@@ -25,6 +25,7 @@ struct RecoveryCommand: ParsableCommand {
             let made = from.map { URL(fileURLWithPath: ($0 as NSString).expandingTildeInPath, isDirectory: true) }
             let ref = try RecoveryBase.makeArm64(store: try openStore(), reference: image, made: made) { Console.info($0) }
             Console.output(ref.description)
+            Console.info("ready: uvm run --rm \(ref.description) -- COMMAND")
         }
     }
 

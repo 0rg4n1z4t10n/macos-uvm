@@ -128,6 +128,11 @@ for f in "$BIN_DIR/uvm" "$LIBEXEC/uvm-agent"; do
   lipo "$f" -verify_arch arm64 x86_64 || { echo "$f is not universal" >&2; exit 1; }
 done
 [ -z "$mac" ] || { "$BIN_DIR/uvm" --version; "$BIN_DIR/uvm" backends; }
+if [ -d "$LIBEXEC/arm64" ]; then
+  lipo "$LIBEXEC/arm64/uvm-start" -verify_arch arm64 || { echo "arm64/uvm-start is not an arm64 program" >&2; exit 1; }
+  [ -z "$mac" ] || codesign -d --entitlements - "$LIBEXEC/arm64/uvm-start" 2>&1 | grep -q com.apple.security.hypervisor \
+    || { echo "arm64/uvm-start is missing the hypervisor entitlement" >&2; exit 1; }
+fi
 if [ -f "$LIBEXEC/uvm-vmm-core" ]; then
   codesign --display --entitlements - "$LIBEXEC/uvm-vmm-core" 2>&1 | grep -q com.apple.security.hypervisor \
     || { echo "uvm-vmm-core is missing the hypervisor entitlement" >&2; exit 1; }

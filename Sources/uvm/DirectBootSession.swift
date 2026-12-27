@@ -226,6 +226,19 @@ final class DirectBootSession: @unchecked Sendable {
         return image
     }
 
+    /// A start that failed keeps its logs in uvm's cache (cache/run-logs/last), since `--rm` deletes the instance, and says where.
+    private func keptLogs(_ error: Error) -> Error {
+        let fm = FileManager.default
+        let kept = bundle.url.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("cache/run-logs/last", isDirectory: true)
+        try? fm.removeItem(at: kept)
+        guard (try? fm.createDirectory(at: kept, withIntermediateDirectories: true)) != nil else { return error }
+        for name in ["vmm.err", "uvm-start.log", "serial.log", "events.jsonl"] {
+            try? fm.copyItem(at: vmDirectory.appendingPathComponent(name), to: kept.appendingPathComponent(name))
+        }
+        let text = (error as? UVMError)?.message ?? "\(error)"
+        return UVMError("\(text) (the VM's logs are in \(kept.path))", code: (error as? UVMError)?.code ?? .failure, tag: (error as? UVMError)?.tag)
+    }
+
     /// VMs whose backend was killed: their run folder's backend.pid names a process that is gone.
     private func stopLeftovers() {
         let parent = vmDirectory.deletingLastPathComponent()
@@ -259,7 +272,8 @@ final class DirectBootSession: @unchecked Sendable {
         signal(SIGPIPE, SIG_IGN)
         let prepared = Date().timeIntervalSince(t0)
         try DiskWrites.markRunning(in: bundle.url)
-        let started = try supervisor.start()
+        let started: DirectBootSupervisor.Started
+        do { started = try supervisor.start() } catch { throw keptLogs(error) }
         let process = started.process
         lock.lock()
         self.process = process

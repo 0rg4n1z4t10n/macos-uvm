@@ -316,8 +316,8 @@ enum RecoveryBase {
     /// bundle's own in one step, so that a failure leaves the old one.
     static func install(base dir: URL, into bundle: VMBundle, replacing: Bool = false) throws {
         let fm = FileManager.default
-        let map = dir.appendingPathComponent("disk.map")
-        let source = fm.fileExists(atPath: map.path) ? map : dir.appendingPathComponent("disk.img")
+        let map = dir.appendingPathComponent("disk.map"), arm64 = dir.appendingPathComponent(arm64Image)
+        let source = fm.fileExists(atPath: map.path) ? map : fm.fileExists(atPath: arm64.path) ? arm64 : dir.appendingPathComponent("disk.img")
         if replacing {
             let fresh = bundle.url.appendingPathComponent("disk.img.new")
             try? fm.removeItem(at: fresh)
@@ -329,6 +329,14 @@ enum RecoveryBase {
             }
         } else {
             try fm.copyItem(at: source, to: bundle.diskURL)
+        }
+        if fm.fileExists(atPath: arm64.path) {
+            try? fm.removeItem(at: bundle.bootDirectory)
+            try fm.createDirectory(at: bundle.bootDirectory, withIntermediateDirectories: true)
+            for name in arm64Files where fm.fileExists(atPath: dir.appendingPathComponent(name).path) {
+                try fm.copyItem(at: dir.appendingPathComponent(name), to: bundle.bootDirectory.appendingPathComponent(name))
+            }
+            return
         }
         guard fm.fileExists(atPath: dir.appendingPathComponent("boot.kc").path) else { return }
         try? fm.removeItem(at: bundle.bootDirectory)

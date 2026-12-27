@@ -203,6 +203,37 @@ jobs:
       - run: swift test --skip-build
       - run: UVM=.build/debug/uvm scripts/test-cli.sh
 
+  arm64-pkg:
+    name: The PKG on an Apple silicon Mac, up to a start
+    # Started by hand: installs 0.0.12 and an image of it, then this PKG over it, and makes the base (about 1.7 GB from Apple,
+    # which stays on the runner). GitHub's Apple silicon Macs can't start the VM itself.
+    needs: [macos]
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-uvm-pkg
+          path: dist
+      - name: The older uvm and an image of it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.0.12 -p 'macos-uvm-0.0.12.pkg' -D old
+          sudo installer -pkg old/macos-uvm-0.0.12.pkg -target /
+          mkdir -p b && truncate -s 1m b/disk.img && truncate -s 1k b/nvram.bin
+          echo '{"arch":"arm64","hardwareModel":"AA==","cpuCount":2,"memorySize":2147483648,"diskSize":1048576,"defaultUser":"admin","agent":true}' > b/config.json
+          uvm import b local/older:1
+      - name: Install this PKG over it
+        run: sudo installer -pkg dist/*.pkg -target /
+      - name: Check
+        timeout-minutes: 45
+        run: OLD_IMAGE=local/older:1 scripts/test-arm64-pkg.sh 2>&1 | tee arm64-pkg.txt; exit "${PIPESTATUS[0]}"
+      - if: always()
+        run: '{ echo "### The PKG on Apple silicon"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO" arm64-pkg.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+
   linux:
     name: Portable core and registry round trip (Linux)
     runs-on: ubuntu-latest
