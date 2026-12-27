@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""firmware.py BUILD: every PC firmware file on the system disk where a VM could take it from, and what is inside: its volumes, drivers by name, and the words that starting macOS would need."""
+"""firmware.py BUILD [FILE...]: every PC firmware file on the system disk where a VM could take it from, and what is inside: its volumes, drivers by name, and the words that starting macOS would need. With names of files in Virtualization.framework: what their single parts say."""
 import hashlib, lzma, re, struct, sys, uuid
 from look import volume
 
 ROOTS = ["/System/Library/Frameworks/Virtualization.framework", "/System/Library/Frameworks/Hypervisor.framework", "/System/Library/Frameworks/ParavirtualizedGraphics.framework", "/usr/standalone", "/usr/share/firmware", "/usr/local", "/usr/libexec/firmwarecheckers", "/System/Library/CoreServices/boot.efi"]
 NAMES = re.compile(r"virtual|hyperv|vmm|avp|vzg|firmware|efi|smc|bhyve|seabios|ovmf", re.I)
 WORDS = re.compile(r"hfs|apfs|apple|VMM-|SMC|OSK|boot\.efi|bless|Acidanthera|OpenCore|EDK|Mac(?!h)|SecureBoot|OVMF|virtio|SMBIOS|BdsDxe|CoreServices", re.I)
-KINDS = {0x5: "PEI core", 0x4: "DXE core", 0x6: "PEIM", 0x7: "driver", 0x9: "application", 0xB: "volume", 0xA: "SMM", 0x2: "freeform", 0x3: "SEC", 0x1: "raw"}
+KINDS = {0x4: "PEI core", 0x5: "DXE core", 0x6: "PEIM", 0x7: "driver", 0x9: "application", 0xB: "volume", 0xA: "SMM", 0x2: "freeform", 0x3: "SEC", 0x1: "raw"}
 
 
 def sections(b, at, end, out, name):
@@ -33,6 +33,9 @@ def sections(b, at, end, out, name):
             volumes(body, out)
         elif t in (0x10, 0x12):
             name[1] += len(body)
+            out["code"].append((name, "program", body))
+        elif t in (0x18, 0x19):
+            out["code"].append((name, "guid " + str(uuid.UUID(bytes_le=body[:16])) if t == 0x18 else "raw", body))
         at += n + 3 & ~3
 
 
@@ -57,6 +60,8 @@ def volumes(b, out):
             if n < h or n >= 0xFFFFFF and not a & 1 or p + n > at + size:
                 break
             name = [str(uuid.UUID(bytes_le=b[p:p + 16])), 0]
+            if t == 0x1:
+                out["code"].append((name, "raw file", b[p + h:p + n]))
             if t not in (0x1, 0xF0):
                 sections(b, p + h, p + n, out, name)
             if t != 0xF0:
@@ -69,9 +74,23 @@ def words(b):
     return {x for x in t if WORDS.search(x)}
 
 
+def inside(b):
+    """What each part of a firmware says of itself, for those that decide whether macOS starts."""
+    out = {"volumes": [], "files": [], "text": [b], "other": [], "code": []}
+    volumes(b, out)
+    for name, kind, body in out["code"]:
+        t = {m.group().decode() for m in re.finditer(rb"[ -~]{5,140}", body)} | {"L" + m.group().decode("utf-16-le") for m in re.finditer(rb"(?:[ -~]\0){4,140}", body)}
+        t = sorted(x for x in t if len(re.findall(r"[A-Za-z0-9 _.%/-]", x)) > 0.85 * len(x) and re.search(r"[A-Za-z]{3}|\d{3}", x))
+        print("PART", name[0], "|", kind, len(body), body[:4].hex(), "|", t if re.search(r"Apple|Juniper|Smbios|Acpi|Platform|Bds|Security|Fat$|SecMain|-", name[0]) or kind != "program" else len(t))
+        for m in re.finditer(rb"DSDT|SSDT|FACP|APIC|HPET|MCFG", body):
+            n, = struct.unpack_from("<I", body, m.start() + 4)
+            if 36 <= n < 1 << 17 and m.start() + n <= len(body):
+                print("  ACPI", m.group().decode(), n, sorted({x.decode() for x in re.findall(rb"[A-Z_]{3}[A-Z0-9_]|[A-Z]{3}\d{4}|[a-z]{4,12}", body[m.start():m.start() + n])})[:200])
+
+
 def tell(path, b):
     print("FILE", path, len(b), hashlib.sha256(b).hexdigest()[:16])
-    out = {"volumes": [], "files": [], "text": [b], "other": []}
+    out = {"volumes": [], "files": [], "text": [b], "other": [], "code": []}
     volumes(b, out)
     print("  volumes", out["volumes"], *out["other"])
     for kind in sorted({f[0] for f in out["files"]}):
@@ -82,6 +101,11 @@ def tell(path, b):
 if __name__ == "__main__":
     e, im, v = volume(sys.argv[1])
     print("##", e["version"], e["build"], flush=True)
+    if sys.argv[2:]:
+        for f in sys.argv[2:]:
+            print("=====", f)
+            inside(v.open(ROOTS[0] + "/Versions/A/Resources/" + f))
+        sys.exit()
     for top in ("/System/Library/PrivateFrameworks", "/System/Library/Frameworks", "/usr/libexec", "/usr/share", "/System/Library/CoreServices", "/usr/standalone"):
         try:
             print(top, sorted(n for n in v.dir(v.find(top)[0]) if NAMES.search(n)))

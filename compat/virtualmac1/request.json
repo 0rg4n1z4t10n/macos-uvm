@@ -1,1 +1,1 @@
-{"commands": ["python3 around.py 20E232 com.apple.driver.AppleVirtualPlatform ==__ZN41AppleVirtualPlatformPCIEInterruptResolver19resolvePCIInterruptEP9IOServicejjPj ==__ZN25AppleVirtualPlatformNVRAM5startEP9IOService"], "for": "where 11.3 takes the interrupts of its PCI devices from"}
+{"commands": ["python3 firmware.py 22A380 VZG11.fd", "python3 firmware.py 23G93 VZG11.fd", "python3 firmware.py 25G83 VZG11.fd", "python3 firmware.py 26C91 VZG11.fd"], "for": "what Apple's firmware for Intel VMs says of the machine it makes"}
