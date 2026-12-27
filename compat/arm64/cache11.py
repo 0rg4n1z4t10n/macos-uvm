@@ -24,7 +24,8 @@ for n, f, _ in hold:
         got = [(t[0], t[6]) for t in whole.unpack((url, n, out, True, True, False))[1]]
         print(n, got)
 path = os.path.join(out, CACHE)
-b = mmap.mmap(open(path, "rb").fileno(), 0, access=mmap.ACCESS_READ)
+held = open(path, "rb")
+b = mmap.mmap(held.fileno(), 0, access=mmap.ACCESS_READ)
 print(b[:16], "%.0f MB" % (len(b) / 1e6))
 at, count = struct.unpack_from("<2I", b, 16)
 maps = [struct.unpack_from("<3Q2I", b, at + 32 * i) for i in range(count)]
