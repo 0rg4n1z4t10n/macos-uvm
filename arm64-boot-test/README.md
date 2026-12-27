@@ -37,7 +37,7 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 - **Open in the VM** opens one app. The VM's graphics card runs in our own process, where this Mac's compiled graphics programs can be kept for the next start.
   While the app is in front, its menus are in the Mac's menu bar, and its Dock icon lists its windows. In the whole screen the VM has a menu bar of its own.
 - **Open in the VM > Compare Ways to Start Terminal** starts Terminal 24 times in four ways, in turns, and says how long each took from the click to the picture: as boot test 0.0.30 did it, as it is now, now with the graphics card in
-  Apple's own process, and now with nothing kept from earlier starts. The first round isn't counted. Two more starts are watched closely at the end.
+  Apple's own process, now with all calls for keys, as in 0.0.31. The first round isn't counted. Two more starts are watched closely at the end.
 - **Remote > Session in the VM…** lets one SSH key into the test VM from outside. **Session in the VM for the Night…** does the same for twelve hours. See below.
 - **Time Starts** is the long report with the times of many starts.
 
@@ -96,14 +96,14 @@ Trash**. After `xattr -cr "/Applications/macOS Boot Test.app"`, the ad hoc signe
 
 ## Kernel changes, in memory only
 
-From macOS 14 the kernel asks the hypervisor for its pointer-authentication keys. The public framework refuses, and the kernel
+The kernel asks the hypervisor for its pointer-authentication keys. The public framework refuses, and from macOS 14.1 on the kernel
 then waits forever. There are about 19 such calls. The test changes them in the guest's memory, never in a file:
 
-- **Keys for each process:** each call becomes one that our monitor answers. The keys for return addresses (B) then differ per process, as macOS
+- **Keys for each process**, the usual way since 0.0.32: the calls for the keys of return addresses (B) go to our monitor, so they differ per process, as macOS
   expects. The other keys (A) stay shared by all processes, because the public framework can't separate user keys from the kernel's.
-- **Shared keys**, the default in this test: the wait after each call is removed, and all keys stay the same for every process.
-
-The report times both.
+- **Shared keys** (`KEYS=shared`): the wait after each call is removed, and all keys stay the same for every process.
+- **Calls that nobody can answer are left out.** For every signed pointer of macOS's libraries the kernel switches to the program's own A keys and back, two calls out of the VM that change nothing
+  here. That took 0.65 s of each start of Terminal on a real Mac. `KEY_CALLS=all` leaves them in.
 
 At each start Apple's Image4 driver writes about ten settings and looks every 10 ms whether the write is done, which costs up to 100 ms.
 Holding the settings ready beforehand doesn't help, because the driver writes them again each time. The test sets that wait to 0, also in

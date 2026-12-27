@@ -60,6 +60,12 @@ typedef struct {
     char error[256];
 } boot_layout;
 
+/* The number of the call for pointer-authentication keys at CALL, whose word is "hvc #0": 0 to 6, or -1 if the instructions before it don't say. */
+int key_call_at(const uint8_t *call);
+/* Changes the kernel's calls for keys, whose answer from the framework would stop it. SHARED: nobody answers, and all programs share the keys; else our monitor answers by "hvc #1".
+ * Unless ALL is set, the calls that ask for what this machine hasn't got are left out. Returns how many. */
+int key_calls_change(uint8_t *ram, const boot_layout *l, bool shared, bool all);
+
 /* Unwraps an IM4P container; *lzfse is set when the payload still has to be decompressed to *raw_size bytes. */
 int im4p_payload(blob in, blob *payload, char type[5], int *lzfse, size_t *raw_size);
 

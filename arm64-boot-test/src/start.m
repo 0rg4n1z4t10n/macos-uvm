@@ -32,11 +32,12 @@ static int usage(void) {
             "          WINDOWS (the program in the guest that tells about its windows; each one is shown as a window of this Mac),\n"
             "          PICTURE (with WINDOWS: a file for the fullest picture of the guest's screen),\n"
             "          ROOT (disk, or memory to map IMAGE as a RAM disk), EVENTS_FD (one line of JSON when it starts and when it ends)\n"
+            "          KEYS (process: each program has its own pointer-authentication keys for return addresses; shared: one set for all),\n"
             "          SECONDS (0: no limit; else the VM is powered off by force after so many)\n"
             "Changes for speed, each can be taken back; UVM_VMM_SECURE=1 takes back all of them:\n"
-            "          KEYS=process (shared: one set of pointer-authentication keys for all programs), SIP=on (off), ROOT=memory (disk: the kernel's\n"
-            "          check of the root disk is skipped), NONCE_WAIT=on (off),\n"
-            "          DRIVER_LIST=short (apple: the kernel reads Apple's whole list of drivers, with USB, Bluetooth and built-in keyboards),\n"
+            "          SIP=on (off), ROOT=memory (disk: the kernel's check of the root disk is skipped), NONCE_WAIT=on (off),\n"
+            "          KEY_CALLS=all (needed: the kernel's calls for keys that this machine hasn't got are left out, two for each signed pointer of the libraries),\n"
+            "          DRIVER_LIST=apple (short: the kernel reads a list of drivers without USB, Bluetooth and built-in keyboards),\n"
             "          STORAGE_WAIT=on (off: the key store opens after 2.5 s without a storage that this machine doesn't have. Apps in a sandbox and macOS's list of apps wait for it)\n"
             "Signals: TERM asks the guest to shut down, QUIT powers it off. Status: 0 powered off, 2 bad settings, 10 restarted, 11 the kernel\n"
             "panicked, 12 the VMM failed, 13 it couldn't start, 14 powered off by force\n");
@@ -210,7 +211,7 @@ int start_vm(int argc, char **argv) {
     if (events >= 0) events = fcntl(events, F_DUPFD_CLOEXEC, 10);
 
     bool secure = !strcmp(setting("UVM_VMM_SECURE", "0"), "1");
-    bool memory_root = !strcmp(setting("ROOT", secure ? "memory" : "disk"), "memory"), own_keys = !strcmp(setting("KEYS", secure ? "process" : "shared"), "process");
+    bool memory_root = !strcmp(setting("ROOT", secure ? "memory" : "disk"), "memory"), own_keys = !strcmp(setting("KEYS", "process"), "process");
     bool sip = !strcmp(setting("SIP", secure ? "on" : "off"), "on"), nonce_wait = !strcmp(setting("NONCE_WAIT", secure ? "on" : "off"), "on");
     bool storage_wait = !strcmp(setting("STORAGE_WAIT", secure ? "on" : "off"), "on");
     const char *list = setting("DRIVER_LIST", secure ? "apple" : "short");
@@ -258,7 +259,7 @@ int start_vm(int argc, char **argv) {
     dprintf(pid_file, "%d\n", getpid());
     close(pid_file);
     dup2(notes, 2);
-    r.o = (vm_options){.quiet = true, .shared_keys = !own_keys, .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = devices_add, .graphics = windows != NULL};
+    r.o = (vm_options){.quiet = true, .shared_keys = !own_keys, .all_key_calls = !strcmp(setting("KEY_CALLS", secure ? "all" : "needed"), "all"), .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = devices_add, .graphics = windows != NULL};
     r.serial = serial, r.dir = dir, r.told = told;
     if (windows) {
         NSSize screen = NSScreen.mainScreen.frame.size;

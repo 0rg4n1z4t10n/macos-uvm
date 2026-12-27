@@ -1,5 +1,19 @@
 # Measured on a real Apple silicon Mac
 
+## The kernel's calls for keys, left out (boot test 0.0.32)
+
+The owner's M5 Max, 27 December 2026, in a sandbox, on mains power, power mode not readable, load 5 to 7 of 18 processors, eight starts of Terminal each in turns, without a first one. Milliseconds: middle (lowest, highest).
+
+| | Left out | All calls | Left out, one set of keys | All calls, keys per process |
+|---|---|---|---|---|
+| The VM's start up to our agent's first answer | 105 (102, 107) | 135 (133, 140) | 104 (102, 106) | 151 (150, 154) |
+| launchd and the window server | 470 (432, 485) | 870 (846, 873) | 443 (431, 474) | 1147 (1114, 1157) |
+| The app opens its first window in the VM | 460 (455, 490) | 697 (673, 707) | 471 (439, 505) | 835 (817, 841) |
+| Its first real picture is on the Mac | 241 (236, 249) | 247 (229, 264) | 243 (232, 261) | 249 (240, 260) |
+| **From the click to the picture** | **1678** (1662, 1732) | **2342** (2287, 2400) | **1681** (1647, 1743) | **2770** (2747, 2827) |
+
+The second column is one set of keys with all calls, as 0.0.31 does it. One start each of other apps from its second on: Disk Utility 1.4 s, Startup Disk 1.3 s, Web Browser 3.3 s.
+
 ## Boot test 0.0.28: Terminal, from the click to the picture
 
 The owner's M5 Max, 2026-12-26, by hand, one start each. Milliseconds. Earlier figures for app starts left out the Mac's side and the last step, so they can't be compared with these.

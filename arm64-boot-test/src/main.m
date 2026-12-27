@@ -383,8 +383,7 @@ static int place(const char *dir, int cpus, const char *extra) {
     bool base = make_room(&m, args.UTF8String);
     if (strstr(extra, "+safari")) also_trust(in_cache(@"system.img"));
     if (load(&m, args.UTF8String, 3, strstr(extra, "+id") ? 0x123456789abcdef : 0, false, false, &ram, &l)) return 1;
-    uint32_t nop = 0xd503201f;
-    for (int i = 0; i < l.nsites; i++) memcpy(ram + (l.site_va[i] + 4 - l.virt_base), &nop, 4);
+    key_calls_change(ram, &l, true, true);
     uint32_t stub[8] = {0xd2a00609, 0xd5181049, 0xd5033fdf, 0x580000a0, 0x580000de, 0xaa1f03e9, 0xd61f03c0, 0xd503201f};
     uint64_t stub_data[2] = {l.bootargs_pa, l.entry_pa};
     uint8_t *at = ram + (l.load_start - m.ram_base);
@@ -980,8 +979,8 @@ static int open_app(const char *name) {
 }
 
 /* Ways to start an app, taken in turns so that a slow moment of the Mac meets all of them. */
-static const struct { const char *name, *card, *keep, *list, *tasks; } ways[] = {{"as boot test 0.0.30 did it", CARD_APART, "0", "apple", "0"}, {"as it is now", CARD, "1", "short", "7"},
-    {"now, but the card in Apple's own process", CARD_APART, "1", "short", "7"}, {"now, but with nothing kept from earlier starts", CARD, "0", "short", "7"}};
+static const struct { const char *name, *card, *keep, *list, *tasks, *calls; } ways[] = {{"as boot test 0.0.30 did it", CARD_APART, "0", "apple", "0", "all"}, {"as it is now", CARD, "1", "short", "7", "needed"},
+    {"now, but the card in Apple's own process", CARD_APART, "1", "short", "7", "needed"}, {"now, but with all calls for keys, as in 0.0.31", CARD, "1", "short", "7", "all"}};
 static atomic_bool enough;
 static void stop_comparing(int s) { (void)s, atomic_store(&enough, true); if (child > 0) kill(child, SIGTERM); }
 
@@ -990,7 +989,7 @@ static NSString *one_start(const char *name, int way, bool look) {
     NSPipe *p = [NSPipe pipe];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
     [env removeObjectForKey:@"UVM_APP_START"];
-    env[@"UVM_ONCE"] = @"1", env[@"UVM_GFX"] = @(ways[way].card), env[@"UVM_KEEP"] = @(ways[way].keep), env[@"DRIVER_LIST"] = @(ways[way].list), env[@"UVM_TASKS"] = @(ways[way].tasks), env[@"UVM_CLICK"] = [NSString stringWithFormat:@"%.3f", wall_ms()];
+    env[@"UVM_ONCE"] = @"1", env[@"UVM_GFX"] = @(ways[way].card), env[@"UVM_KEEP"] = @(ways[way].keep), env[@"DRIVER_LIST"] = @(ways[way].list), env[@"UVM_TASKS"] = @(ways[way].tasks), env[@"KEY_CALLS"] = @(ways[way].calls), env[@"UVM_CLICK"] = [NSString stringWithFormat:@"%.3f", wall_ms()];
     if (look) env[@"UVM_LOOK"] = @"1";
     t.executableURL = [NSURL fileURLWithPath:own_file()];
     t.arguments = @[@"open", @(name)];

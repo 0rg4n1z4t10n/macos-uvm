@@ -602,12 +602,8 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     O = o;
     RAM = ram;
     arc4random_buf(keys, sizeof keys);
-    uint32_t nop = 0xd503201f, hvc1 = 0xd4000022;
-    for (int i = 0; i < l->nsites; i++) {
-        uint8_t *site = ram + (l->site_va[i] - l->virt_base);
-        if (o->shared_keys) memcpy(site + 4, &nop, 4);
-        else memcpy(site, &hvc1, 4);
-    }
+    int left_out = key_calls_change(ram, l, o->shared_keys, o->all_key_calls);
+    printf("stage key_calls_left_out %d of %d\n", left_out, l->nsites);
     double t0 = now_ms();
     uint8_t *code = ram + (l->load_start - m->ram_base);
     size_t code_len = l->ramdisk_pa - l->load_start;

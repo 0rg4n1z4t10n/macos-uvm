@@ -292,7 +292,8 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
     find_halt(k, klen, lo, out);
     const uint8_t *mem = ram + kc_off;
     for (uint64_t o = 0; o + 8 <= out->kc_size; o += 4) {
-        if (rd32(mem + o) != 0xd4000002 || rd32(mem + o + 4) != 0xb5000000) continue;
+        if (rd32(mem + o) != 0xd4000002) continue;
+        if (rd32(mem + o + 4) != 0xb5000000 && (o < 32 || key_call_at(mem + o) < 3 || key_call_at(mem + o) > 5)) continue;
         if (out->nsites == MAX_SITES) FAIL("more pointer-authentication call sites than expected");
         out->site_va[out->nsites++] = out->kc_va + o;
     }
@@ -459,6 +460,34 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     if (!dt_path(root, "options")) return -1;
     set_values(root, in->tree_values);
     return 0;
+}
+
+int key_call_at(const uint8_t *call) {
+    int low = -1, high = 0;
+    for (int i = 1; i <= 8 && (low < 0 || !high); i++) {
+        uint32_t w = rd32(call - 4 * i), value = w >> 5 & 0xffff;
+        if ((w & 0x1f800000) != 0x12800000 || w & 0x1f) continue; /* anything but "movz x0" and "movk x0" */
+        if ((w >> 21 & 3) == 0 && low < 0) low = (int)value;
+        if ((w >> 21 & 3) == 1 && !high) high = (int)value;
+    }
+    return high == 0xc100 && low <= 6 ? low : -1;
+}
+
+int key_calls_change(uint8_t *ram, const boot_layout *l, bool shared, bool all) {
+    const uint32_t nop = 0xd503201f, answered = 0xd4000022, done = 0xaa1f03e0 /* mov x0, xzr */;
+    int left_out = 0;
+    for (int i = 0; i < l->nsites; i++) {
+        uint8_t *site = ram + (l->site_va[i] - l->virt_base);
+        bool stops = rd32(site + 4) == 0xb5000000;
+        int call = key_call_at(site);
+        /* 3 sets a process's B keys, which only our monitor can do; 4 and 5 choose a program's own A keys, which the public framework hasn't got. The kernel makes
+         * call 5 twice for every signed pointer of the library cache. */
+        bool out = !all && (call == 4 || call == 5 || (call == 3 && (shared || !stops)));
+        if (out) memcpy(site, &done, 4), left_out++;
+        else if (stops && !shared) memcpy(site, &answered, 4);
+        if (stops && shared) memcpy(site + 4, &nop, 4);
+    }
+    return left_out;
 }
 
 int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) {

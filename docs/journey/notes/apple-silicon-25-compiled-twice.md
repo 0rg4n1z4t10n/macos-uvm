@@ -25,7 +25,7 @@ to do meanwhile, so now they read what the last start had read, 400 MB in 0.14 s
 
 **The gain was real, the reason was half wrong.** With everything in memory those tasks still took 0.15 s each. By hand they had ended at once because macOS lets only launchd start them. The looks at them show what they do: read
 the description of each class in macOS's libraries, one after the other. A full macOS has a mark in its library cache that says "nothing is missing here, skip that". Recovery lacks some libraries, so the mark isn't there, and
-every program with a window pays for it. That is the next thing to look at.
+every program with a window pays for it. That is the next thing to look at. ([It led further than that.](apple-silicon-26-two-calls-for-each-pointer.md))
 
 **Dead ends:**
 

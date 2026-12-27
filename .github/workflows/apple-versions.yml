@@ -1,15 +1,31 @@
 name: What each macOS needs from Apple's restore image
 
-# Changing one of the two files runs it. It reads the images' tables of contents and prints names and sizes.
+# Changing one of its files runs a job. "versions" reads the images' tables of contents and prints names and sizes. "calls" places the kernel of every image that Apple still serves with our loader, for
+# the time of the job and without running it, and prints numbers.
 on:
   push:
     branches: [claude/apple-silicon-boot-wmwqgu]
-    paths: [arm64-boot-test/rig/versions.py, arm64-boot-test/versions.txt]
+    paths: [arm64-boot-test/rig/versions.py, arm64-boot-test/versions.txt, arm64-boot-test/rig/key-calls.c]
 
 permissions:
   contents: read
 
 jobs:
+  calls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: claude/project-thread-yqp5jv, path: versions}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lzfse > /dev/null
+      - run: |
+          cd arm64-boot-test && clang -O2 -Wall -Wextra -o /tmp/key-calls rig/key-calls.c src/loader.c src/dt.c
+          jq --slurpfile r ../versions/compat/recoveries.json '. as $i | . + [$r[0].recoveries[] | select(.update and (.version | startswith("10.") | not)) | select(.build as $b | $i | all(.build != $b)) | {version, build, url: .update}]' ../versions/compat/arm64/images.json > /tmp/all.json
+          python3 -u ../versions/compat/arm64/facts.py /tmp/all.json /tmp/key-calls /tmp/facts > /tmp/log || tail -3 /tmp/log
+          jq -r 'if .places then "\(.version) \(.build) \(.places | to_entries | map("\(.key): \(.value)") | join(", "))" else "\(.version) \(.build) \(.failed // "no kernel for a VM")" end' /tmp/facts
+          jq -es 'map(select(.places)) | (length > 100) and all(.places.right)' /tmp/facts
+
   versions:
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -9,6 +9,7 @@
 
 static uint64_t rd(const uint8_t *p) { uint64_t v; memcpy(&v, p, 8); return v; }
 
+static uint32_t r32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4); return v; }
 static uint8_t *w32(uint8_t *p, uint32_t v) { memcpy(p, &v, 4); return p + 4; }
 static uint8_t *w64(uint8_t *p, uint64_t v) { memcpy(p, &v, 8); return p + 8; }
 
@@ -39,6 +40,10 @@ static blob make_kernel(void) {
     segment(k, "__TEXT_EXEC", KBASE + 0x4000, 0x4000, 0x4000, 0x4000);
     w32(w32(b.data + 0x4200, 0xd4000002), 0xb5000000);
     w32(w32(b.data + 0x4300, 0xd4000002), 0xd503201f);
+    /* Calls 5, 3 and 1 for keys as the kernel's assembler writes them, then call 4 as macOS 12 has it, which goes on whatever the answer is. */
+    for (int i = 0, call[] = {5, 3, 1}; i < 3; i++)
+        w32(w32(w32(w32(w32(w32(w32(b.data + 0x4600 + 0x40 * i, 0xd2e00000), 0xf2c00000), 0xf2b82000), 0xf2800000 | (uint32_t)call[i] << 5), 0xd2800021), 0xd4000002), 0xb5000000);
+    w32(w32(w32(w32(w32(b.data + 0x46c0, 0x52800080), 0x72b82000), 0xaa0203e1), 0xd4000002), 0xd503201f);
     w32(b.data + 0x9000, 0x12345678);
     /* __TEXT may run here. The text's address, a call, then the end; and a branch to a call for the panic. */
     w32(b.data + 32 + 60, 5);
@@ -102,7 +107,23 @@ int main(void) {
     assert(l.kc_va - l.virt_base == l.kc_pa - m.ram_base);
     assert(l.entry_pa == l.kc_pa + 0x4100);
     assert(rd(P(l.kc_pa + 0x9000)) == 0x12345678 && rd(P(l.kc_pa + 0x10000)) == 0);
-    assert(l.nsites == 1 && l.site_va[0] == l.kc_va + 0x4200);
+    assert(l.nsites == 5 && l.site_va[0] == l.kc_va + 0x4200 && l.site_va[1] == l.kc_va + 0x4614 && l.site_va[4] == l.kc_va + 0x46cc);
+    const int number[] = {-1, 5, 3, 1, 4};
+    for (int how = 0; how < 4; how++) {
+        bool shared = how & 1, all = how & 2;
+        uint8_t *code = malloc(0x700);
+        boot_layout c = {.virt_base = l.kc_va + 0x4000, .nsites = 5};
+        memcpy(code, P(l.kc_pa + 0x4000), 0x700);
+        for (int i = 0; i < 5; i++) assert(key_call_at(code + ((c.site_va[i] = l.site_va[i]) - c.virt_base)) == number[i]);
+        assert(key_calls_change(code, &c, shared, all) == (all ? 0 : shared ? 3 : 2));
+        for (int i = 0; i < 5; i++) {
+            const uint8_t *at = code + (c.site_va[i] - c.virt_base);
+            bool left_out = !all && (number[i] > 3 || (number[i] == 3 && shared)), stops = i < 4;
+            assert(r32(at) == (left_out ? 0xaa1f03e0 : stops && !shared ? 0xd4000022 : 0xd4000002));
+            assert(r32(at + 4) == (stops && !shared ? 0xb5000000 : 0xd503201f));
+        }
+        free(code);
+    }
     assert(l.halt_va == l.kc_va + 0x440c && l.root_check_va == l.kc_va + 0x4500 && !l.sleep_va);
     assert(l.nkexts == 1 && !strcmp(boot_symbol(&l, l.kc_va + 0x4200), "com.apple.kernel") && !boot_symbol(&l, l.kc_va));
     assert(l.tc_pa < l.kc_pa && l.load_start < l.tc_pa && l.dt_pa >= l.kc_pa + 0x14000 && l.ramdisk_pa > l.bootargs_pa);

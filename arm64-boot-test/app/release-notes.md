@@ -3,6 +3,10 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.31:**
+  - **Every start is faster.** The kernel no longer makes calls out of the VM that nobody can answer, two for each signed pointer in macOS's libraries. In the experiments on a real Mac, Terminal's first picture came 1.7 s after the click instead of 2.3 s, and the first command was answered after 0.10 s instead of 0.13 s.
+  - Each program in the VM has its own keys for return addresses again, as on a real Mac. It costs no time any more.
+  - **Compare Ways to Start Terminal** has the start with those calls as one of its four ways.
 - **New since 0.0.30:**
   - **Apps open much faster from their second start on.** In the experiments on a real Mac, Terminal's first picture came 2.3 to 2.4 s after the click, instead of 4.2 to 4.3 s. The first start of each app after this update is still slow, since it makes what the later ones use.
   - Three things are kept on this Mac for that: the graphics programs compiled for the VM, those compiled for this Mac's own card, and a list of what a start reads from macOS's disk (about 10 MB for each app). Nothing of what you do in the VM is in them. Remove Files deletes them too.

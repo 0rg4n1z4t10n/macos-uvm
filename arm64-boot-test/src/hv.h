@@ -26,6 +26,7 @@ typedef struct {
 typedef struct {
     bool quiet;
     bool shared_keys;
+    bool all_key_calls;
     int sample_us;
     int seconds;
     int after_user_ms;
