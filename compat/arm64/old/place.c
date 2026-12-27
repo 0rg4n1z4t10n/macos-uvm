@@ -236,6 +236,7 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     dt_setrange(dt_ensure(root, "memory"), "reg", m->ram_base, m->ram_size);
     dt_setrange(dt_ensure(root, "pram"), "reg", panic_pa, 0x1fc000);
     if (in->graphics) dt_setrange(dt_ensure(root, "vram"), "reg", panic_pa - VRAM, VRAM);
+    dt_set32(dt_ensure(root, "product"), "device-colors", 0); /* as in loader.c */
     dt_set64(cpu, "timebase-frequency", m->timebase); /* the kernel reads 8 bytes */
     for (int round = 0; round < 2; round++) {
         dt_setrange(map, "TrustCache", out->tc_pa, in->trustcache.len + 8);

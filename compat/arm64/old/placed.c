@@ -38,6 +38,7 @@ int main(int argc, char **argv) {
     int bad = old_place(&m, &again, other, l2, readonly2);
     double t1 = ms();
     printf("placed in %.1f ms, with a prepared kernel in %.1f ms: %s\n", took, t1 - t0, bad ? l2->error : memcmp(ram, other, kernel) || memcmp(ram + end, other + end, top - end) || memcmp(readonly, readonly2, sizeof readonly) || l->entry_pa != l2->entry_pa || l->dt_pa != l2->dt_pa ? "DIFFERENT" : "the same");
+    printf("console's number written at %#llx and %#llx\n", (unsigned long long)l->console_va[0], (unsigned long long)l->console_va[1]);
     dt_node *full = dt_parse(ram + (l->dt_pa - m.ram_base), l->dt_size);
     if (!full) return puts("error: the tree in memory can't be read"), 1;
     dt_dump_shape(dt_path(full, "arm-io/apcie"), 0);
