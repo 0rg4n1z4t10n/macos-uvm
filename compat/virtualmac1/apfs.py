@@ -304,7 +304,9 @@ class Cache:
         n, private, maps, h = next(f for f in self.files if f[0] == name)
         at, count = struct.unpack_from("<2I", h, 24)
         if not count:
-            at, count = struct.unpack_from("<2I", h, 0x1C0)
+            head = struct.unpack_from("<I", h, 16)[0]
+            pairs = [struct.unpack_from("<2I", h, p) for p in range(0x180, min(head, 0x3F8), 4)]
+            at, count = next(x for x in pairs if 1000 < x[1] < 6000 and head <= x[0] < 1 << 20 and not x[0] % 8)
         self.images = {}
         table = vol.stream(private, at, 32 * count)
         info = [struct.unpack_from("<3Q2I", table, 32 * i) for i in range(count)]

@@ -32,6 +32,8 @@ def volume(build):
 if __name__ == "__main__":
     t = time.time()
     e, im, v = volume(sys.argv[1])
+    LISTS = LISTS[:2]
+    FOLDERS = [f for f in FOLDERS if "standalone" not in f]
     print("##", e["version"], e["build"], v.name, "sealed" if v.sealed else "", [n for n, _ in v.vols])
     for l in LISTS:
         try:
@@ -47,9 +49,9 @@ if __name__ == "__main__":
     for f in FOLDERS:
         try:
             for p, o, k in v.walk(f):
-                if k == 8 and "/_CodeSignature/" not in p and ".lproj/" not in p:
+                if k == 8 and "/_CodeSignature/" not in p and not p.endswith((".bridgesupport", "version.plist", ".tbd")) and "/Headers/" not in p and ".lproj/" not in p:
                     n = v.size(o)
-                    b = v.content(o) if n < 8 << 20 else b""
+                    b = v.content(o) if n < 8 << 20 and "/MacOS/" in p else b""
                     print(p, n, slices(b) or "")
         except FileNotFoundError:
             print("none", f)
