@@ -55,7 +55,7 @@ The goals in the last column are ours. [`vmm/cross/bench.c`](../../vmm/cross/ben
 - *What it would do:* a process of ours runs under the Mac's Rosetta, maps the guest's memory and jumps into the guest's code. The kernel stays in the VM.
 - *Why not [E]:* each system call and page fault becomes a change between process and VM, with a wake-up on the other side: 5 to 50 µs in place of well under 1. A start makes hundreds of thousands of them.
   The code comes from memory and not from files, so Rosetta translates it anew in each process and its best part, the kept translation, falls away. The guest's libraries would also need the addresses that the Mac's use.
-- *Smallest experiment:* 100 lines, an ordinary Intel program: map code at a wanted address, run it, time a stop and the way back. Under 5 µs would bring this option back.
+- *Smallest experiment:* 100 lines, an ordinary Intel program: map code at a wanted address, run it, time a stop and the way back. Under 5 µs would bring this option back. **Measured on 27 December 2026, M5 Max: 15.7 to 24 µs. The option is out.**
 - *Needs:* no entitlement and no setting. Ends with macOS 27.
 
 **3. Rosetta for Linux in our own VM. Not tried: it means getting round a check.**
@@ -75,6 +75,7 @@ We advise against it: it has the same faults as option 1 and only knows Linux pr
 
 - *What it might be [E]:* a way for Apple to run a VM on another processor's instructions: a program file that gets its own memory inside the VM. That is how Hybrid Hypervisor is built too. We found no description and nobody who used it.
 - *Unknown:* everything else: whether macOS ships such a file, for which processor, and what the class expects of it.
+- **Looked at on the same day: [cpu-emulator.md](cpu-emulator.md).** It loads a program into the VM, as we would do ourselves, and needs a private right.
 - *Smallest experiment:* on Pedro's Mac, reading only: list the class's methods, and search the names of system files for an emulator that goes with it. No disassembling, nothing started. A few minutes.
 - *Needs to use it:* most likely `com.apple.private.virtualization`, so SIP and AMFI weakened on the Mac. That makes it something to learn from and not a base for the product, unless it turns out to need no entitlement.
 
@@ -83,8 +84,8 @@ We advise against it: it has the same faults as option 1 and only knows Linux pr
 | Bit | What it does | State | Gain |
 |---|---|---|---|
 | `EnTSO` | Intel's memory order | Works in our VM: 0 of 2,000,000 rounds out of order, 35,045 without | 41 to 85 % in another translator, FEX [S15]. The engine already uses it |
-| `EnAPFLG` | Two of Intel's flags come for free with each addition and comparison | Whether Hypervisor.framework lets a VM set it is unknown. The flags are lost at each exception unless a second register, `ASPSR_EL1`, is saved, and a hypervisor may block that one [S13] | 6 to 9 % in larger jobs with FEX [S15]. Less for us [E], since the engine only computes these flags when something asks |
-| `EnAFP`, `EnPRSV` | Intel's rules for floating point | M3 and newer have the same in Arm's own form, which the engine uses. Only M1 and M2 would gain | None on an M5 |
+| `EnAPFLG` | Two of Intel's flags come for free with each addition and comparison | **Refused to a VM on an M5 Max with macOS 26.7.2 (measured).** The flags are lost at each exception unless a second register, `ASPSR_EL1`, is saved, and a hypervisor may block that one [S13] | 6 to 9 % in larger jobs with FEX [S15]. Less for us [E], since the engine only computes these flags when something asks |
+| `EnAFP`, `EnPRSV` | Intel's rules for floating point. Refused to a VM as well | M3 and newer have the same in Arm's own form, which the engine uses. Only M1 and M2 would gain | None on an M5 |
 
 *Smallest experiment:* a VM of 20 instructions: set each bit, read it back, compare two numbers, read the flags, take an exception, read them again. One minute, with the entitlement that we already have.
 

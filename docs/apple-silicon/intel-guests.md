@@ -1,6 +1,6 @@
 # Intel macOS on Apple silicon: the design
 
-27 December 2026. Nothing of this is built. **[R]** was read in the code named. **[E]** is our estimate or conclusion.
+27 December 2026. The engine has run on Pedro's Mac in a [first try](#the-first-try-on-pedros-mac); nothing else of this is built. **[R]** was read in the code named, **[M]** measured there, **[E]** is our estimate or conclusion.
 Before it: [the research](../research/other-processor.md) and [where Rosetta can help](rosetta-options.md).
 
 **Goal.** Mavericks and later Intel releases on an Apple silicon Mac, as fast as Mac apps under Rosetta if that can be done. The same rules as everywhere: one macOS release per VM, the guest's files unchanged where possible, our own VMM, no saved VM states.
@@ -26,7 +26,7 @@ For page faults and starting programs, not fully: a guest's page tables have to 
 It knows where each macOS release puts its shared libraries and shares their translation between processes. The limits that Lima lists (no AVX, 8 processors, 32 GB) were those of mid-November.
 
 **What we read.** In full: its C interface, the Swift part that runs the VM, and the shared definitions. In the monitor and the translator: starting, interrupts, mode changes, special registers, the interrupt controller, kept blocks.
-Skimmed: the code that emits each instruction, the shadow page tables, x87. Its glue for QEMU is GPL, and we only looked at where it calls the engine. We haven't built or run anything.
+Skimmed: the code that emits each instruction, the shadow page tables, x87. Its glue for QEMU is GPL, and we only looked at where it calls the engine.
 
 ## Licences
 
@@ -126,19 +126,48 @@ What we'd do instead: QEMU as a slow way for old releases, and an arm64 guest wi
 
 1. **Devices on arm64.** Build `vmm/hv` for arm64 Linux with its unit tests, on GitHub's machines. No Mac.
 2. **The interpreter,** checked through KVM. No Mac.
-3. **First look on Pedro's Mac,** below.
+3. **First look on Pedro's Mac:** done, below.
 4. **The backend:** our own small kernels, then 10.9.5's kernel from public source, then Apple's recovery of 10.9.5.
 5. **Kept translations,** then 10.14, 11, 13 and 26, then the window.
 
 ## The first try on Pedro's Mac
 
-It needs neither step 1 nor step 2 and no macOS setting. One program that we build on GitHub, about 10 minutes, signed like the boot test, nothing downloaded from Apple:
+Done on 27 December 2026: M5 Max, macOS 26.7.2, in the sandbox for experiments, with the public right for VMs and no setting changed. Programs and source: [`intel-guests/first-try`](../../intel-guests/first-try).
 
-1. The engine's own test kernel, on 1 and 4 processors. Does it run on an M5 at all?
-2. The processor's bits: which of `EnTSO`, `EnAPFLG`, `EnAFP`, `EnPRSV` a VM may set, and whether the flags survive an exception.
-3. The small jobs of [`bench.c`](../../vmm/cross/bench.c): native, under Rosetta, in the engine.
-4. The time that Rosetta takes to stop and go on in a program of ours (option 2 of the review).
-5. Virtualization's private emulator class: its methods and any file that goes with it, by name only.
+**The engine runs there, and computes about as fast as Rosetta.** Over nine small jobs it took 1.09 times as long as Rosetta, 1.04 times without the copying job. Native code was 1.28 times as fast as Rosetta. Better of two rounds, in ns [M]:
+
+| Job | Native | Rosetta | Engine | Engine to Rosetta |
+|---|---|---|---|---|
+| integer round | 2.61 | 3.51 | 2.62 | 0.75 |
+| double precision step | 5.56 | 7.32 | 7.06 | 0.96 |
+| atomic add | 1.53 | 1.53 | 1.53 | 1.00 |
+| vector step | 0.76 | 1.18 | 1.19 | 1.01 |
+| byte loop with stores | 0.50 | 0.89 | 0.92 | 1.03 |
+| random load, 16 MB | 10.4 | 12.2 | 14.1 | 1.16 |
+| indirect call | 0.49 | 1.09 | 1.37 | 1.25 |
+| function call | 0.41 | 0.56 | 0.70 | 1.25 |
+| copy, per KB | 14.1 | 8.0 | 12.6 | 1.58 |
+| new code, an instruction, first run | | 109 | 61 | 0.56 |
+| the same, third run | | 0.40 | 0.38 | 0.95 |
+
+These are programs of one processor without a system under them. They say nothing yet about page faults, system calls and starting programs in a real guest.
+
+| Question | Answer [M] |
+|---|---|
+| The engine's test kernel, 1 processor | All checks pass, also through the C interface that we would use |
+| 4 processors | All but one check pass, see below |
+| A page fault in the guest | 1.0 µs with a fresh page, 0.4 µs to make one writable |
+| Into the kernel and back | 0.15 µs |
+| A device access through our program | 0.85 µs, a port 0.8 µs. Inside the VM, the interrupt controller: 0.1 µs |
+| Interrupt from one processor to another | 6 µs, 9 µs when that one sleeps |
+| `EnTSO`, Intel's memory order | A VM may set it, from outside and by itself |
+| `EnAPFLG`, `EnAFP`, `EnPRSV` | Refused from outside, ignored from inside; the two registers that go with them are blocked. The processor's own floating point bits in Intel's way (`FPCR`) work |
+| One stop of a program under Rosetta | 15.7 to 18.5 µs as a signal, 21 to 24 µs through another thread; natively 2.1 and 7.4. [Option 2](rosetta-options.md) needed less than 5 |
+
+**Intel's memory order holds.** With `EnTSO` off, a second program saw two stores in the wrong order 1.48 million times in 3 million reads; with it on, never, on 2 and on 4 processors [M].
+
+**The one failed check is luck.** "Store buffering never seen" asks for the one swap of two memory accesses that Intel's processors do allow, as proof that the test looks closely enough. It turned up 0 or 1 times in 400,000 rounds, with the order on or off: its waits were set on another Mac.
+So the zeros of the four checks that share these waits (with `mfence`, with `xchg`, load buffering, two plus two writes) prove little here. Setting the waits for the M5 is a small job for later, before the first real guest with several processors.
 
 ## The other way around, later
 

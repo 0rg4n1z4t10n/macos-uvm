@@ -5,7 +5,7 @@ The first look at the setting is in [rosetta-options.md](rosetta-options.md), th
 
 **The setting is real, and it works the way our own plan does.** It puts a program into the VM's memory and starts that in place of the guest. The public Hypervisor.framework lets us do the same with no private right, so we lose nothing by building it ourselves.
 
-**Apple has a Rosetta for whole systems, and doesn't ship it.** Without a file of one's own, the setting opens `/usr/local/libexec/rosetta/runtime_system_arm`. `/usr/local` in Apple's programs is where its internal builds keep things. The file isn't in the public macOS 27.3.1.
+**Apple seems to have a Rosetta for whole systems, and doesn't ship it.** Without a file of one's own, the setting opens `/usr/local/libexec/rosetta/runtime_system_arm`. `/usr/local` in Apple's programs is where its internal builds keep things. The file is in none of the five public systems that we searched by name: 26.0, 26.6.2, 27.3.1 and the betas of 27.0 and 27.4. It isn't on Pedro's Mac either [M]. Rosetta's own disk, which each restore image has since macOS 27, holds Intel's libraries and their translations, and no such file either [M].
 
 All of this comes from reading Apple's public files, not from running anything. [M] marks what we read there ourselves, [G] a guess.
 
@@ -33,7 +33,7 @@ So the emulator is **not a library in a Mac program**. It is a small system insi
 
 | macOS | Has the setting? |
 |---|---|
-| 13.0, 13.6, 14.0, 14.6, 15.0.1, 15.5 | no [M] |
+| 13.6, 14.0, 14.6, 15.0.1, 15.5 | no [M] |
 | 26.0, 26.6.2, 27.3.1 | yes, in the half for Apple silicon only [M] |
 
 ## Which processor would the guest see?
