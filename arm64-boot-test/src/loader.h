@@ -29,7 +29,7 @@ typedef struct {
     bool ramdisk_elsewhere;
     const uint32_t *sites; /* offsets of the key calls, when the kernel is put in place by the caller */
     int nsites;
-    uint32_t sleep_at, sleep_ms, root_check_at, halt_at, storage_at[3], variant_at, page_check_at; /* likewise, for the places below; 0 if there is none */
+    uint32_t sleep_at, sleep_ms, root_check_at, halt_at, storage_at[3], variant_at, page_check_at, release_type_at; /* likewise, for the places below; 0 if there is none */
     int darwin; /* likewise, the kernel's own version */
     const char *root_volume; /* the UUID of the partition to start from; NULL starts the RAM disk */
     bool key_storage; /* the tree promises a storage for the key store */

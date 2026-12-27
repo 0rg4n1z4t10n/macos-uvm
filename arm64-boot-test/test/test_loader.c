@@ -226,8 +226,9 @@ int main(void) {
     dt_prop *disk = dt_get(dt_path(t, "chosen/memory-map"), "RAMDisk");
     assert(!disk || rd(disk->data) == ~0ull);
     uint32_t site = 0x4200;
-    in.sites = &site, in.nsites = 1, in.halt_at = 0x440c, in.sleep_at = 0x4600, in.sleep_ms = 10, in.darwin = 2206;
+    in.sites = &site, in.nsites = 1, in.halt_at = 0x440c, in.sleep_at = 0x4600, in.sleep_ms = 10, in.darwin = 2206, in.release_type_at = 0x12000;
     assert(!boot_place(&m, &in, ram, &l) && l.halt_va == l.kc_va + 0x440c && !l.root_check_va && l.sleep_va == l.kc_va + 0x4600 && l.sleep_ms == 10 && l.nsites == 1 && l.darwin == 2206);
+    assert(l.release_type_va == l.kc_va + 0x12000 && is_restore_system(ram, &l));
     for (size_t n = 0; n < in.devicetree.len; n += 7) dt_free(dt_parse(in.devicetree.data, n));
     boot_layout late = {.virt_base = 0x1000, .storage_va = {0x1400, 0x1440, 0x1100}};
     static uint8_t code[0x1000];

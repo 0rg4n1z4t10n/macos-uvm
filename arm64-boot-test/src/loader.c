@@ -399,6 +399,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
         out->halt_va = in->halt_at ? out->kc_va + in->halt_at : 0;
         out->variant_va = in->variant_at ? out->kc_va + in->variant_at : 0;
         out->page_check_va = in->page_check_at ? out->kc_va + in->page_check_at : 0;
+        out->release_type_va = in->release_type_at ? out->kc_va + in->release_type_at : 0;
         for (int i = 0; i < 3; i++) out->storage_va[i] = in->storage_at[i] ? out->kc_va + in->storage_at[i] : 0;
         return 0;
     }

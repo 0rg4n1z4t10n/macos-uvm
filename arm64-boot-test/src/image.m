@@ -61,9 +61,9 @@ int prepare_kernel(void) {
     for (NSString *n in @[@"kernel.raw", @"devicetree.raw", @"trustcache.raw", @"ramdisk.raw", @"kernel-placed.raw", @"kernel-places.raw"]) [files addObject:in_cache(n)];
     NSString *list = list_file(map_file(@"kernel.raw"));
     if (list) [files addObject:list];
-    if (as_before(@"kernel", files, @"places 10")) return 0;
+    if (as_before(@"kernel", files, @"places 11")) return 0;
     int bad = kernel_make();
-    if (!bad) remember(@"kernel", files, @"places 10");
+    if (!bad) remember(@"kernel", files, @"places 11");
     return bad;
 }
 
@@ -84,7 +84,7 @@ static bool has_ssbs(void) {
     return sysctlbyname("hw.optional.arm.FEAT_SSBS", &has, &n, NULL, 0) || has;
 }
 
-#define PLACES 10 /* words of kernel-places.raw before the key calls */
+#define PLACES 11 /* words of kernel-places.raw before the key calls */
 static int kernel_make(void) {
     machine m = plain_machine(1);
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"), .trustcache = map_file(@"trustcache.raw"),
@@ -99,6 +99,7 @@ static int kernel_make(void) {
     for (int i = 0; i < 3; i++) places[4 + i] = l.storage_va[i] ? (uint32_t)(l.storage_va[i] - l.kc_va) : 0;
     places[7] = l.variant_va ? (uint32_t)(l.variant_va - l.kc_va) : 0;
     places[9] = (uint32_t)l.darwin;
+    places[10] = l.release_type_va ? (uint32_t)(l.release_type_va - l.kc_va) : 0;
     places[8] = l.page_check_va ? (uint32_t)(l.page_check_va - l.kc_va) : 0;
     for (int i = 0; i < l.nsites; i++) places[PLACES + i] = (uint32_t)(l.site_va[i] - l.kc_va);
     NSData *k = [NSData dataWithBytesNoCopy:ram + (l.kc_pa - m.ram_base) length:l.kc_size freeWhenDone:NO];
@@ -197,6 +198,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
         in.variant_at = places[7];
         in.page_check_at = places[8];
         in.darwin = (int)places[9];
+        in.release_type_at = places[10];
         in.sites = places + PLACES;
         in.nsites = (int)(sites.len / 4) - PLACES;
     }
@@ -228,7 +230,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     else if (g.base_disk) *(uint32_t *)(*ram + (l->root_check_va - l->virt_base)) = 0xd503201f;
     if (!g.check_pages && !pages_unchecked(*ram, l)) printf("note the check of signed pages wasn't found in this kernel\n");
     if (!has_ssbs() && without_ssbs(*ram, l)) printf("note this processor lacks a bit that the kernel expects, in %d places\n", l->nssbs);
-    if (l->darwin && l->darwin < 2500 && !g.base && !g.base_disk && !g.launchd_tells && !is_restore_system(*ram, l)) printf("note the kernel's kind of release wasn't found\n");
+    if (l->darwin && l->darwin < 2500 && !g.base_disk && !g.launchd_tells && !is_restore_system(*ram, l)) printf("note the kernel's kind of release wasn't found\n");
     if (g.storage_ms && !storage_answers_late(*ram, l, g.storage_ms)) printf("note the key store's storage wasn't found in this kernel\n");
     if (!l->halt_va) printf("note the kernel's halt wasn't found, so the VM doesn't see its shutdown\n");
     else *(uint32_t *)(*ram + (l->halt_va - l->virt_base)) = 0xd4000002 | HALTED << 5;
