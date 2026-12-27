@@ -925,10 +925,13 @@ int main(int argc, char **argv) {
     for (;;) {
         @autoreleasepool {
             /* A program that pastes asks for the promise on this thread's run loop. */
-            if (CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.016, false) == kCFRunLoopRunFinished) usleep(16000);
-            if (!getenv("UVM_OLD_HOST")) clip_look();
-            hide_pointer();
-            tell_pointer();
+            bool waits = !front && turns < 2500;
+            if (CFRunLoopRunInMode(kCFRunLoopDefaultMode, waits ? 0.004 : 0.016, false) == kCFRunLoopRunFinished) usleep(waits ? 4000 : 16000);
+            if (!waits || !(turns % 4)) {
+                if (!getenv("UVM_OLD_HOST")) clip_look();
+                hide_pointer();
+                tell_pointer();
+            }
             NSString *now = listing();
             if (bar_shows && !told_bar) tell(@"bar shows\n"), told_bar = true;
             for (int i = ++turns % 32 ? told_count : 0; i < told_count; i++) {

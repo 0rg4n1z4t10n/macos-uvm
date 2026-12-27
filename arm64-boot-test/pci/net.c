@@ -1,4 +1,5 @@
 #include "pci.h"
+#include "quick.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
@@ -48,6 +49,7 @@ static void wait_for_switch(struct net *d) {
 /* A frame waits in the socket until the guest has room for it. Before the guest's driver is there it is dropped. */
 static void *receive(void *arg) {
     struct net *d = arg;
+    quick_thread();
     struct vqueue_info *vq = &d->vq[TO_GUEST];
     uint8_t unwanted[FRAME_MAX];
     if (d->fd < 0) wait_for_switch(d);

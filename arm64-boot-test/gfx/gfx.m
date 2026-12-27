@@ -265,7 +265,7 @@ int gfx_start(const gfx_config *c) {
         if (getenv("UVM_SHADERS") && keep_at) keep_at(@(getenv("UVM_SHADERS")));
         gpu = MTLCreateSystemDefaultDevice();
         commands = [gpu newCommandQueue];
-        frames = dispatch_queue_create("uvm.frames", DISPATCH_QUEUE_SERIAL);
+        frames = dispatch_queue_create("uvm.frames", getenv("UVM_THREADS") ? DISPATCH_QUEUE_SERIAL : dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INTERACTIVE, 0));
         @try {
             if (!gpu || start_devices() || (C.width && add_display())) return fprintf(stderr, "gfx: the card can't be made\n"), -1;
         } @catch (NSException *e) {

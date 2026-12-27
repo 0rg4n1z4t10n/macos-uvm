@@ -1,4 +1,5 @@
 #include "pci.h"
+#include "quick.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -98,6 +99,7 @@ static void finish(struct disk *d, struct request *r, uint8_t status) {
 
 static void *worker(void *arg) {
     struct disk *d = arg;
+    quick_thread();
     pthread_mutex_lock(&d->lock);
     for (;;) {
         struct request *r = d->first;

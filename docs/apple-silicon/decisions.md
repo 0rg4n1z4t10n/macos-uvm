@@ -474,3 +474,10 @@ macOS 11.3 is the first version with a kernel for VMs, but Apple's restore image
 - **Intel's file format and code**, not a second one: `vmm/hv/src/lib/block_cow.c` as it is on `master`. Our disk has several threads and that code expects one, so each request to such a disk waits for the one before it.
 - **Free space comes from `hostfs`, not from a second disk** (`guest/hostfs-room.patch`). It also leaves 512 empty nodes in the catalog and a small tree for extended attributes, or macOS makes both when the disk becomes writable, with hundreds of MB of zeros. `test/room.sh` has `fsck.hfsplus` look at the result.
 - **The guest's part is Intel's `writable.c`** (`guest/writable.patch`).
+
+## Two small waits on the Mac's side (after 0.0.44, not measured yet)
+
+- **Everything that the guest or the person waits for runs with the priority of the VM's processors** (`pci/quick.h`): the four readers of a disk, the thread behind vsock, the network's receiver, the VM's frames and the two threads that feed a window. The processors have had macOS's highest class for programs since the first version, but the threads that answer them ran in the ordinary class, which macOS may put behind other work or on slower processors. `UVM_THREADS=plain` takes it back.
+- **The program that watches the guest's windows looks every 4 ms until the first app has a window**, for 10 s at most, and every 16 ms from then on, as before. A first window was seen 8 ms late in the middle. Pointer and clipboard are still looked at every 16 ms.
+
+Neither goes into a build before it's timed in turns on a real Mac.

@@ -1,5 +1,6 @@
 #include "host.h"
 #include "../src/ask.h"
+#include "../pci/quick.h"
 #include <servers/bootstrap.h>
 #import <AppKit/AppKit.h>
 #import <QuartzCore/QuartzCore.h>
@@ -1072,6 +1073,7 @@ static void take_text(NSMutableString *text) {
 
 static void *talk(void *arg) {
     char **a = arg, kind;
+    quick_thread();
     static char data[1 << 20];
     NSString *json = [NSString stringWithFormat:@"{\"op\":\"exec\",\"argv\":[\"%@\"]}", [[@(a[1]) componentsSeparatedByString:@" "] componentsJoinedByString:@"\",\""]];
     NSMutableString *text = [NSMutableString string];

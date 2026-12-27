@@ -78,6 +78,7 @@
 #include <unistd.h>
 #include <errno.h>
 
+#include "quick.h"
 #include <xhyve/pci_emul.h>
 #include <xhyve/virtio.h>
 #include <xhyve/xhyve.h>
@@ -1306,6 +1307,7 @@ pci_vtsock_thread(void *vsc)
 #ifdef __APPLE__
 	pthread_setname_np("vsock");
 #endif
+	quick_thread();
 	wake = INT64_MAX;
 	now = now_ms();
 	for (;;) {

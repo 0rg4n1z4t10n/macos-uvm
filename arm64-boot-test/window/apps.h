@@ -329,6 +329,7 @@ static bool is_for_another(NSString *line, pid_t owner, bool shown) {
 static mach_port_t my_frames;
 
 static void *frames_come(void *arg) {
+    quick_thread();
     for (;;) @autoreleasepool {
         mach_port_t p = next_port(my_frames, 0);
         IOSurfaceRef s = p ? IOSurfaceLookupFromMachPort(p) : NULL;
@@ -383,6 +384,7 @@ static void from_first(NSString *line) {
 }
 
 static void *lines_come(void *arg) {
+    quick_thread();
     static char data[1 << 16];
     NSMutableData *rest = [NSMutableData data];
     NSMutableString *text = [NSMutableString string];
