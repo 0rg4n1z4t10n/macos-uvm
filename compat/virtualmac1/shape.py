@@ -3,7 +3,7 @@
 import collections, json, plistlib, struct, sys
 from apfs import File
 from image import Image
-from kexts import drivers, wanted
+from kexts import arm64e, drivers, wanted
 from look import volume
 from parts import im4p
 
@@ -45,16 +45,16 @@ def shape(b, base=0, entries=False):
 
 e, im, v = volume(sys.argv[1])
 print("##", e["version"], e["build"])
-for n in ("kernel.release.vmapple", "kernel.release.t8101"):
+for n in ("kernel.release.t8101",)[:0]:
     print(n)
     shape(v.open("/System/Library/Kernels/" + n))
 have, want = drivers(v), wanted()
 for w in ("com.apple.driver.AppleVirtIO", "com.apple.iokit.IOPCIFamily", "com.apple.kec.corecrypto"):
     d = have[w]
     print(w, d["path"], d["exe"])
-    shape(v.open(d["exe"]))
-name = next(n for n in im.files if "kernelcache.release.mac13g" in n or "kernelcache.release.mac13" in n or "kernelcache.release.j274" in n) if any("kernelcache.release" in n for n in im.files) else None
+    shape(arm64e(v.open(d["exe"])))
 print("collections", [n for n in im.files if "kernelcache" in n])
+name = sorted(n for n in im.files if "kernelcache.release" in n)[0]
 k, _ = im4p(im.file(name))
 print(name, len(k))
 l = shape(k)

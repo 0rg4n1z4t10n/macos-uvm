@@ -36,3 +36,14 @@ def drivers(v):
             if "PlugIns" in inner:
                 todo.append(base + "/PlugIns")
     return have
+
+
+def arm64e(b):
+    """The part of a program for several processors that is for Apple silicon."""
+    if b[:4] == b"\xca\xfe\xba\xbe":
+        for i in range(struct.unpack_from(">I", b, 4)[0]):
+            c, s, at, n, _ = struct.unpack_from(">5I", b, 8 + 20 * i)
+            if c == 0x0100000C and s & 0xFF == 2:
+                return b[at:at + n]
+        return None
+    return b
