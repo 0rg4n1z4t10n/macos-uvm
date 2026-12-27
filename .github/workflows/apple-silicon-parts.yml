@@ -1,0 +1,37 @@
+name: Parts that only a Mac can build
+
+# Raising the number in arm64-boot-test/guest/parts-ask builds uvm-init and uvm-net, which are arm64e, and keeps them on the branch vmm-logs/RUN-parts. arm64-boot-test/linux/parts then names that commit.
+on:
+  push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
+    paths: [arm64-boot-test/guest/parts-ask]
+
+permissions:
+  contents: write
+
+jobs:
+  parts:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd arm64-boot-test
+          guest/get.sh
+          mkdir -p "$RUNNER_TEMP/parts"
+          out="$RUNNER_TEMP/parts"
+          (cd build/guest/vmm
+           make -s -C guest build/uvm-init-arm64 CC_arm64="clang -arch arm64e -mmacosx-version-min=15.0"
+           cp guest/build/uvm-init-arm64 "$out/uvm-init"; strip "$out/uvm-init"; cp "$out/uvm-init" "$out/uvm-net"
+           codesign -s - --force "$out/uvm-init"
+           codesign -s - --force --entitlements ../../../guest/net-entitlements.plist "$out/uvm-net"
+           cat guest/*.[ch] guest/Makefile ../../../guest/net-entitlements.plist | shasum -a 256 | cut -c1-16 > "$out/KEY")
+          cd "$out"
+          cat uvm-init uvm-net | shasum -a 256 | cut -d' ' -f1 >> KEY
+          cat KEY; ls -l
+          git init -q -b parts
+          git add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Parts of run $GITHUB_RUN_ID"
+          git push -q "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY" "parts:refs/heads/vmm-logs/$GITHUB_RUN_ID-parts"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
