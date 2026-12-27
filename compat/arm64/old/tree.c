@@ -1,0 +1,94 @@
+#include "chip.h"
+#include "place.h"
+#include <stdio.h>
+#include <string.h>
+
+enum { AIC = 2 };
+
+static void list(dt_node *n, const char *name, const char *const *words) {
+    char all[256];
+    uint32_t used = 0;
+    for (; *words; words++) used += (uint32_t)snprintf(all + used, sizeof all - used, "%s", *words) + 1;
+    dt_set(n, name, all, used);
+}
+#define LIST(n, name, ...) list(n, name, (const char *const[]){__VA_ARGS__, NULL})
+#define SET(n, name, type, ...) dt_set(n, name, (const type[]){__VA_ARGS__}, sizeof((const type[]){__VA_ARGS__}))
+
+static void cells(dt_node *n, uint32_t address, uint32_t size) { dt_set32(n, "#address-cells", address), dt_set32(n, "#size-cells", size); }
+
+static void lock(dt_node *root) {
+    dt_node *all = dt_ensure(root, "chosen/lock-regs/amcc"), *one = dt_ensure(root, "chosen/lock-regs/amcc/amcc-ctrr-a");
+    dt_set32(all, "aperture-count", 1), dt_set32(all, "aperture-size", 0x4000), dt_set32(all, "plane-count", 1), dt_set32(all, "plane-stride", 0);
+    dt_set64(all, "aperture-phys-addr", CHIP_BASE + CHIP_LOCK);
+    dt_set32(all, "cache-status-reg-offset", LOCK_CACHE), dt_set32(all, "cache-status-reg-mask", 1), dt_set32(all, "cache-status-reg-value", 0);
+    dt_set32(one, "page-size-shift", 14);
+    static const struct { const char *name; uint32_t at, mask, value; } r[] = {
+        {"lower-limit", LOCK_FIRST, ~0u, 0}, {"upper-limit", LOCK_LAST, ~0u, 0}, {"lock", LOCK_LOCK, 1, 1}, {"write-disable", LOCK_WRITES, 1, 1}};
+    for (size_t i = 0; i < sizeof r / sizeof *r; i++) {
+        char name[32];
+        snprintf(name, sizeof name, "%s-reg-offset", r[i].name), dt_set32(one, name, r[i].at);
+        snprintf(name, sizeof name, "%s-reg-mask", r[i].name), dt_set32(one, name, r[i].mask);
+        if (i > 1) snprintf(name, sizeof name, "%s-reg-value", r[i].name), dt_set32(one, name, r[i].value);
+    }
+}
+
+dt_node *old_tree(void) {
+    static const uint8_t empty[8 + 36 + 12] = {1, [8] = 'n', 'a', 'm', 'e', [40] = 12, [44] = 'd', 'e', 'v', 'i', 'c', 'e', '-', 't', 'r', 'e', 'e'};
+    dt_node *root = dt_parse(empty, sizeof empty);
+    if (!root) return NULL;
+    cells(root, 2, 2);
+    LIST(root, "compatible", "J273aAP", "ADP3,2", "AppleARM");
+    dt_setstr(root, "model", "ADP3,2"), dt_setstr(root, "target-type", "J273a"), dt_setstr(root, "manufacturer", "Apple Inc."), dt_setstr(root, "device_type", "bootrom");
+    dt_setstr(root, "secure-root-prefix", "md"), dt_set32(root, "clock-frequency", 24000000);
+    static const char *const strings[] = {"serial-number", "mlb-serial-number", "model-number", "region-info", "regulatory-model-number", "config-number", "platform-name"};
+    for (size_t i = 0; i < sizeof strings / sizeof *strings; i++) dt_set(root, strings[i], (const char[32]){0}, 32);
+
+    dt_node *chosen = dt_ensure(root, "chosen");
+    cells(chosen, 2, 2);
+    static const char *const off[] = {"debug-enabled", "development-cert", "amfi-allows-trust-cache-load", "csr-allow-device-configuration", "ephemeral-storage", "display-rotation", "display-scale"};
+    for (size_t i = 0; i < sizeof off / sizeof *off; i++) dt_set32(chosen, off[i], 0);
+    dt_set32(chosen, "chip-id", 0x8027), dt_set32(chosen, "board-id", 0x20), dt_set64(chosen, "die-id", 0), dt_set64(chosen, "consistent-debug-root", 0);
+    dt_setstr(chosen, "crypto-hash-method", "sha2-384"), dt_set(chosen, "image4-supported", "", 0);
+    lock(root);
+    static const char *const bare[] = {"chosen/memory-map", "chosen/carveout-memory-map", "chosen/iBoot", "chosen/manifest-properties", "chosen/manifest-object-properties", "options", "aliases", "buttons"};
+    for (size_t i = 0; i < sizeof bare / sizeof *bare; i++) dt_ensure(root, bare[i]);
+
+    cells(dt_ensure(root, "cpus"), 1, 0);
+    dt_node *cpu = dt_ensure(root, "cpus/cpu0");
+    static const char *const clocks[] = {"timebase-frequency", "clock-frequency", "bus-frequency", "peripheral-frequency", "memory-frequency", "fixed-frequency"};
+    for (size_t i = 0; i < sizeof clocks / sizeof *clocks; i++) dt_set32(cpu, clocks[i], 24000000);
+    dt_setstr(cpu, "device_type", "cpu"), dt_setstr(cpu, "state", "running"), LIST(cpu, "compatible", "apple,tempest", "ARM,v8"), dt_setstr(cpu, "cluster-type", "E");
+    dt_set32(cpu, "cpu-id", 0), dt_set32(cpu, "reg", 0), dt_set32(cpu, "cluster-id", 0), dt_set32(cpu, "die-id", 0), dt_set32(cpu, "l2-cache-id", 0), dt_set32(cpu, "l2-cache-size", 0x200000);
+    dt_set32(cpu, "AAPL,phandle", 0x11), dt_set32(cpu, "interrupt-parent", AIC), SET(cpu, "interrupts", uint32_t, 0x240, 0x8d, 0x241);
+    SET(cpu, "function-ipi_dispatch", uint32_t, AIC, 'I' << 24 | 'P' << 16 | 'I' << 8 | 'D', 0x240);
+    SET(cpu, "cpu-impl-reg", uint64_t, CHIP_BASE + 0x10050000, 0x10000), SET(cpu, "coresight-reg", uint64_t, CHIP_BASE + 0x10010000, 0x10000);
+    SET(cpu, "acc-impl-reg", uint64_t, CHIP_BASE + 0x10e00000, 0x40000), SET(cpu, "cpm-impl-reg", uint64_t, CHIP_BASE + 0x10e40000, 0x40000);
+
+    dt_node *memory = dt_ensure(root, "memory");
+    dt_setstr(memory, "device_type", "memory"), dt_setrange(memory, "reg", 0, 0);
+
+    dt_node *io = dt_ensure(root, "arm-io");
+    cells(io, 2, 2);
+    LIST(io, "compatible", "arm-io,t8027"), dt_setstr(io, "device_type", "t8027-io"), dt_setstr(io, "soc-generation", "H11"), dt_set32(io, "chip-revision", 0x11);
+    SET(io, "ranges", uint64_t, 0, CHIP_BASE, CHIP_SIZE);
+
+    dt_node *aic = dt_ensure(root, "arm-io/aic");
+    LIST(aic, "compatible", "aic,1"), dt_setstr(aic, "device_type", "interrupt-controller"), dt_setstr(aic, "interrupt-controller", "master");
+    dt_set32(aic, "#interrupt-cells", 1), dt_set32(aic, "#address-cells", 0), dt_set32(aic, "AAPL,phandle", AIC), dt_set32(aic, "#main-cpus", 1), dt_set32(aic, "aic-version", 2);
+    dt_set32(aic, "ipid-mask", 0), dt_set32(aic, "target-destinations", 1);
+    SET(aic, "reg", uint64_t, CHIP_AIC, CHIP_AIC_SIZE, CHIP_CLOCK, 0x1000);
+    dt_node *clock = dt_ensure(root, "arm-io/aic-timebase");
+    LIST(clock, "compatible", "aic-timebase"), dt_setstr(clock, "device_type", "timer"), dt_setrange(clock, "reg", CHIP_CLOCK, 0x1000);
+
+    dt_node *uart = dt_ensure(root, "arm-io/uart0");
+    LIST(uart, "compatible", "uart-1,samsung"), dt_setstr(uart, "device_type", "uart"), dt_set32(uart, "uart-version", 1), dt_set32(uart, "boot-console", 1);
+    dt_set32(uart, "interrupts", CHIP_UART_LINE), dt_set32(uart, "interrupt-parent", AIC), dt_setrange(uart, "reg", CHIP_UART, 0x4000);
+
+    static const char *const rooms[] = {"pram", "vram"};
+    for (int i = 0; i < 2; i++) dt_setstr(dt_ensure(root, rooms[i]), "device_type", rooms[i]), dt_setrange(dt_ensure(root, rooms[i]), "reg", 0, 0);
+    dt_node *defaults = dt_ensure(root, "defaults");
+    dt_set32(defaults, "vmm-present", 1), dt_set32(defaults, "sleep-disabled", 1), dt_set(defaults, "no-effaceable-storage", "", 0);
+    dt_node *product = dt_ensure(root, "product");
+    dt_setstr(product, "product-name", "Apple Development Platform"), dt_setstr(product, "product-description", "A12Z");
+    return root;
+}

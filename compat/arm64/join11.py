@@ -41,6 +41,8 @@ def main():
         print("==", name, len(names))
         b = join(v, kernel, names, have)
         open(f"/tmp/{name}.kc", "wb").write(b)
+        top = "/System/Library/Extensions/"
+        print("\n".join(f"LIST {name} {n} {have[n]['path'][len(top):]}" for n in names))
         for who, at in entries(b):
             if who != "com.apple.kernel" or name == "few":
                 r = registers(b, at)

@@ -1,0 +1,57 @@
+#include "../src/loader.c"
+#include "place.h"
+
+int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out, uint64_t readonly[2]) {
+    memset(out, 0, sizeof *out);
+    if (place_kernel(m, in, ram, out)) return -1;
+    if (out->darwin / 100 != 20) FAIL("this isn't a kernel of macOS 11");
+    out->tc_pa = out->kc_pa - ALIGN(in->trustcache.len + 8, PAGE);
+    out->load_start = out->tc_pa - PAGE;
+    uint32_t head[2] = {1, 8};
+    memcpy(AT(out->tc_pa), head, 8);
+    if (in->trustcache.len) memcpy(AT(out->tc_pa) + 8, in->trustcache.data, in->trustcache.len);
+    readonly[0] = out->tc_pa, readonly[1] = out->kc_pa + out->kc_size;
+
+    const uint64_t panic_pa = m->ram_base + m->ram_size - 0x1000000, usable = panic_pa - m->ram_base;
+    out->dt_pa = out->kc_pa + out->kc_size;
+    dt_node *root = old_tree(), *chosen = dt_ensure(root, "chosen"), *map = dt_ensure(root, "chosen/memory-map"), *cpu = dt_path(root, "cpus/cpu0");
+    dt_set64(chosen, "dram-base", m->ram_base), dt_set64(chosen, "dram-size", m->ram_size);
+    dt_set(chosen, "random-seed", in->seed, sizeof in->seed), dt_set32(chosen, "embedded-panic-log-size", 0x1fc000);
+    static const char *const ones[] = {"secure-boot", "effective-security-mode-ap", "effective-production-status-ap", "security-domain", "mix-n-match-prevention-status", "production-cert",
+                                       "certificate-security-mode", "certificate-production-status", "chip-epoch"};
+    for (size_t i = 0; i < sizeof ones / sizeof *ones; i++) dt_set32(chosen, ones[i], 1);
+    dt_set64(chosen, "unique-chip-id", in->machine_id);
+    dt_set(chosen, "boot-nonce", in->seed, 8), dt_set(chosen, "boot-manifest-hash", in->seed + 8, 48);
+    dt_setstr(chosen, "firmware-version", "uvm-boot-test"), dt_setstr(chosen, "system-firmware-version", "uvm-boot-test");
+    set_nvram(chosen, out->old_nvram);
+    dt_node *asmb = dt_ensure(root, "chosen/asmb");
+    dt_set64(asmb, "lp-sip0", in->sip_flags), dt_set32(asmb, "lp-sip1", (in->sip_flags & 0x800) != 0);
+    dt_setrange(dt_ensure(root, "memory"), "reg", m->ram_base, m->ram_size);
+    dt_setrange(dt_ensure(root, "pram"), "reg", panic_pa, 0x1fc000);
+    dt_set32(cpu, "timebase-frequency", (uint32_t)m->timebase);
+    for (int round = 0; round < 2; round++) {
+        dt_setrange(map, "TrustCache", out->tc_pa, in->trustcache.len + 8);
+        dt_setrange(map, "DeviceTree", out->dt_pa, out->dt_size);
+        dt_setrange(map, "BootArgs", out->bootargs_pa, PAGE);
+        if (in->ramdisk.len) dt_setrange(map, "RAMDisk", out->ramdisk_pa, in->ramdisk.len);
+        set_values(root, in->tree_values);
+        out->dt_size = dt_size(root);
+        out->bootargs_pa = out->dt_pa + ALIGN(out->dt_size, PAGE);
+        out->ramdisk_pa = out->bootargs_pa + PAGE;
+        out->top_pa = out->ramdisk_pa + ALIGN(in->ramdisk.len, PAGE);
+    }
+    bool fits = out->top_pa + 0x10000000 <= m->ram_base + usable;
+    if (fits) dt_write(root, AT(out->dt_pa));
+    dt_free(root);
+    if (!fits) FAIL("the guest has too little memory");
+    if (in->ramdisk.len) memcpy(AT(out->ramdisk_pa), in->ramdisk.data, in->ramdisk.len);
+
+    uint8_t *ba = AT(out->bootargs_pa);
+    uint16_t rev[2] = {2, 2};
+    uint64_t dt_va = out->dt_pa - m->ram_base + out->virt_base;
+    uint32_t dt_len = (uint32_t)out->dt_size;
+    memcpy(ba, rev, 4), memcpy(ba + 8, &out->virt_base, 8), memcpy(ba + 16, &m->ram_base, 8), memcpy(ba + 24, &usable, 8), memcpy(ba + 32, &out->top_pa, 8);
+    memcpy(ba + 96, &dt_va, 8), memcpy(ba + 104, &dt_len, 4), memcpy(ba + 728, &m->ram_size, 8);
+    if (snprintf((char *)ba + 108, 608, "%s%s", in->ramdisk.len ? "rd=md0 " : "", in->bootargs) >= 608) FAIL("the kernel's arguments are too long");
+    return 0;
+}
