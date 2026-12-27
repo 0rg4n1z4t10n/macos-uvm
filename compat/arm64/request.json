@@ -1,1 +1,1 @@
-{"command": "compat/arm64/flags.sh out 12.6.1 13.0 13.6 14.6.1 15.6.1 26.6.2", "for": "how the first files are marked in recovery"}
+{"command": "compat/arm64/flags.sh out 12.0.1 12.6.1 13.0 13.6 14.0 14.6.1 15.0.1 15.6.1 26.6.2", "for": "how the first files are marked in recovery, from the volume itself"}
