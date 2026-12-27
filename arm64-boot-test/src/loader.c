@@ -538,6 +538,8 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
 
     dt_setrange(dt_ensure(root, "pram"), "reg", panic_pa, 0x1fc000);
     if (l->vram_size) dt_setrange(dt_ensure(root, "vram"), "reg", panic_pa - l->vram_size, l->vram_size);
+    /* AppKit in macOS 12 asks for the color of the Mac's case. If this doesn't say that there is only one, it waits 5 s for a part that only a real Mac has. */
+    if (l->darwin / 100 == 21) dt_set32(dt_ensure(root, "product"), "device-colors", 0);
     dt_remove_child(root, "osenvironments");
     dt_ensure(root, "defaults");
 
@@ -656,7 +658,7 @@ int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layou
     if (!root) FAIL("the device tree can't be read");
     const uint64_t panic_pa = m->ram_base + m->ram_size - 0x1000000;
     /* The window server of macOS 12 to 26 takes its pictures' memory from "PurpleGfxMem", which IOSurface makes of the tree's entry for the display's memory, and waits for ever without it. */
-    out->vram_size = in->graphics && out->darwin && out->darwin < 2600 ? VRAM : 0;
+    out->vram_size = in->graphics ? VRAM : 0;
     const uint64_t usable = panic_pa - out->vram_size - m->ram_base;
     out->dt_pa = out->kc_pa + out->kc_size;
     if (fill_tree(m, in, root, out, panic_pa)) {

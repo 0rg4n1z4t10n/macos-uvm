@@ -165,6 +165,7 @@ int main(void) {
     in.graphics = true;
     assert(!boot_place(&m, &in, ram, &l) && l.vram_size == 128u << 20 && rd(P(l.bootargs_pa) + 24) == m.ram_size - 0x1000000 - l.vram_size);
     t = dt_parse(P(l.dt_pa), l.dt_size);
+    assert(dt_get(dt_path(t, "product"), "device-colors")->len == 4);
     assert(rd(dt_get(dt_path(t, "vram"), "reg")->data) == m.ram_base + m.ram_size - 0x1000000 - l.vram_size && rd(dt_get(dt_path(t, "vram"), "reg")->data + 8) == l.vram_size);
     in.graphics = false;
     assert(!boot_place(&m, &in, ram, &l));
