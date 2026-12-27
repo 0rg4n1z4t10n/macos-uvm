@@ -1,1 +1,1 @@
-{"command": "compat/arm64/build-check.sh out", "for": "macOS 12 to 15 with the base in memory: the boot test with the fix builds and passes its tests, second try"}
+{"command": "compat/arm64/user.sh out sbin/launchd \"rootless|csr_check|csr_get|on-system service|SF_RESTRICTED|_statfs|ystem service|not trusted|untrusted|osreleasetype|is_restore\" 12.6.1 13.6 14.6.1 15.6.1 26.6.2", "for": "how launchd tells the services of macOS from others"}
