@@ -239,8 +239,13 @@ def study(p, words, show=60):
                 last = (last + [f"{q.mnemonic} {q.op_str}" + (f" ; {t[:60]}" if t else "")])[-14:]
                 if q.op_str.endswith(hex(want)):
                     print("  ", hex(q.address), "after", seen[-3:], "|", " | ".join(last))
-    while words and words[0].startswith("0x"):  # one function whole
-        a, words = int(words[0], 16), words[1:]
+    while words and words[0].startswith(("0x", "fn:")):  # one function whole
+        if words[0][0] == "f":
+            c, m = words[0][3:].split(".")
+            a = next(x for x, n in p.names.items() if n[1:] == f"[{c} {m}]")
+        else:
+            a = int(words[0], 16)
+        words = words[1:]
         i = bisect.bisect_right(p.list, a) - 1
         print("####", name(p.list[i]), "called by", [name(x) for x in sorted(calls.get(p.list[i], ()))][:12])
         md = Cs(CS_ARCH_X86, CS_MODE_64) if p.arch.startswith("x86") else Cs(CS_ARCH_ARM64, CS_MODE_ARM)
