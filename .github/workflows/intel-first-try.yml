@@ -1,0 +1,29 @@
+name: Intel code on Apple silicon, first try
+
+# Builds intel-guests/first-try on one Mac, since the engine needs Apple's compiler and linker, and keeps the folder on the branch vmm-logs/RUN-intel. run 1
+on:
+  push:
+    branches: [claude/project-thread-0yh58v]
+    paths: [.github/workflows/intel-first-try.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: intel-guests/first-try/build.sh "$RUNNER_TEMP/first-try"
+      - name: What runs here too
+        run: '"$RUNNER_TEMP/first-try/run.sh" 2>&1 | tee "$RUNNER_TEMP/first-try/github-mac.txt"'
+      - name: Keep
+        run: |
+          cd "$RUNNER_TEMP/first-try"
+          git init -q -b first-try
+          git add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Intel first try of run $GITHUB_RUN_ID"
+          git push -q "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY" "first-try:refs/heads/vmm-logs/$GITHUB_RUN_ID-intel"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
