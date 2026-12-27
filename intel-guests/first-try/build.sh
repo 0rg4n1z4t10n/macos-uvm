@@ -1,10 +1,10 @@
-#!/bin/zsh
+#!/bin/bash
 # build.sh OUT: on a Mac with Xcode, the folder that run.sh needs. The engine is Hybrid Hypervisor (MIT), as it is, at one commit.
 set -euo pipefail
-here=${0:A:h} out=${1:?folder}
+here=$(cd "$(dirname "$0")" && pwd) out=${1:?folder}
 engine=https://github.com/nfzerox/virtualintelmaconapplesilicon
 commit=08136f6fe7d3d8c0398f8b13db7c0b5f13bfa4e9
-mkdir -p "$out" && out=${out:A}
+mkdir -p "$out" && out=$(cd "$out" && pwd)
 work=$(mktemp -d)
 git init -q "$work" && git -C "$work" fetch -q --depth 1 "$engine" $commit && git -C "$work" checkout -q FETCH_HEAD
 hh=$work/Source/HybridHypervisor x86=$work/Source/HybridHypervisor/Tests/x86
@@ -18,7 +18,7 @@ o=$work/o; mkdir "$o"
 plain=(-target x86_64-apple-macos10.9 -march=x86-64 -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-unwind-tables -fno-asynchronous-unwind-tables -mno-red-zone)
 kernel=(-static -w -mno-implicit-float -fno-vectorize -fno-slp-vectorize)
 high=(-segaddr __TEXT 0xFFFF800000100000 -segaddr __DATA 0xFFFF800000800000)
-image() { xcrun ld -arch x86_64 -preload -no_uuid -pagezero_size 0 -o "$out/$1" "${@:2}" }
+image() { xcrun ld -arch x86_64 -preload -no_uuid -pagezero_size 0 -o "$out/$1" "${@:2}"; }
 for s in kstubs kentry smpstubs; do xcrun clang -target x86_64-apple-macos10.9 -c "$x86/kernel/$s.s" -o "$o/$s.o"; done
 xcrun clang "${plain[@]}" -static -w -c "$x86/kernel/kernel.c" -o "$o/kernel.o"
 xcrun clang "${plain[@]}" "${kernel[@]}" -mcx16 -c "$x86/kernel/smp.c" -o "$o/smp.o"
