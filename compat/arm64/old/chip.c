@@ -1,7 +1,7 @@
 #include "chip.h"
 #include <string.h>
 
-enum { AIC_INFO = 4, AIC_CONFIG = 0x10, AIC_WHOAMI = 0x2000, AIC_EVENT = 0x2004, AIC_IPI_SEND = 0x2008, AIC_IPI_ACK = 0x200c, AIC_IPI_MASK = 0x2024, AIC_IPI_UNMASK = 0x2028,
+enum { AIC_INFO = 4, AIC_CONFIG = 0x10, AIC_WHOAMI = 0x2000, AIC_EVENT = 0x2004, AIC_IPI_SEND = 0x2008, AIC_IPI_ACK = 0x200c, AIC_IPI_MASK = 0x2024, AIC_IPI_UNMASK = 0x2028, AIC_IPI_LATER = 0x202c,
        AIC_TARGET = 0x3000, AIC_SOFT_SET = 0x4000, AIC_SOFT_CLEAR = 0x4080, AIC_MASK = 0x4100, AIC_UNMASK = 0x4180, AIC_STATE = 0x4200, AIC_EACH = 0x5000 };
 enum { OTHERS_IPI = 1u, OWN_IPI = 1u << 31 };
 enum { UART_CONTROL = 1, UART_STATE = 4, UART_ERRORS = 5, UART_FIFO = 6, UART_MODEM = 7, UART_SEND = 8, UART_RECEIVE = 9 };
@@ -76,8 +76,11 @@ static uint32_t aic(chip *c, int cpu, uint32_t at, bool write, uint32_t v) {
     case AIC_CONFIG: return write ? c->config = v : c->config;
     case AIC_WHOAMI: return (uint32_t)cpu;
     case AIC_EVENT: return write ? 0 : event(c, cpu);
+    case AIC_IPI_LATER:
     case AIC_IPI_SEND:
-        for (int i = 0; write && i < c->cpus; i++) if (v >> i & 1) c->ipi[i] |= OTHERS_IPI;
+        if (write && c->signalled) c->signalled(c->with, cpu, at, v);
+        for (int i = 0; write && i < c->cpus; i++) if (v >> i & c->power >> i & 1) c->ipi[i] |= OTHERS_IPI;
+        if (write) c->power |= v & ((1u << c->cpus) - 1);
         if (write && v & OWN_IPI) c->ipi[cpu] |= OWN_IPI;
         return 0;
     case AIC_IPI_ACK: if (write) c->ipi[cpu] &= ~v; return c->ipi[cpu];
@@ -105,11 +108,9 @@ static uint32_t uart(chip *c, uint32_t at, bool write, uint32_t v) {
     return c->uart[r];
 }
 
-/* A pin's register: bit 0 its level, bits 1 to 3 its use, of which 1 is an output. */
 static uint32_t pin(chip *c, uint32_t at, bool write, uint32_t v) {
     if (at / 4 >= CHIP_PIN_COUNT) return 0;
     if (!write) return c->pin[at / 4];
-    if ((v & 0xf) == 3 && (int)(at / 4) < c->cpus) c->power |= 1u << at / 4;
     return c->pin[at / 4] = v;
 }
 

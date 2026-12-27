@@ -1,6 +1,7 @@
 #include "chip.h"
 #include "place.h"
 #include "port.h"
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -102,7 +103,7 @@ dt_node *old_tree(int cpus) {
         if (cpus > 1) SET(cpu, "function-ipi_dispatch_other", uint32_t, AIC, 'I' << 24 | 'P' << 16 | 'I' << 8 | 'D', line + 1);
         SET(cpu, "cpu-impl-reg", uint64_t, own + 0x50000, 0x10000), SET(cpu, "coresight-reg", uint64_t, own + 0x10000, 0x10000);
         SET(cpu, "acc-impl-reg", uint64_t, part + 0xe00000, 0x40000), SET(cpu, "cpm-impl-reg", uint64_t, part + 0xe40000, 0x40000);
-        if (n) SET(cpu, "function-enable_core", uint32_t, PINS, 'G' << 24 | 'P' << 16 | 'I' << 8 | 'O', (uint32_t)n, 0);
+        if (n) SET(cpu, "function-enable_core", uint32_t, AIC, 'I' << 24 | 'P' << 16 | 'I' << 8 | 'D', line + (getenv("UVM_CORE_START") ? 0 : 1));
     }
 
     dt_node *memory = dt_ensure(root, "memory");

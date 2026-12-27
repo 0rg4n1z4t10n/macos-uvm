@@ -4,6 +4,7 @@
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 
@@ -25,6 +26,21 @@ int main(int argc, char **argv) {
     if (!full) return puts("error: the tree in memory can't be read"), 1;
     dt_dump_shape(dt_path(full, "arm-io/apcie"), 0);
     if (m.cpus > 1) dt_dump_shape(dt_path(full, "arm-io/gpio"), 0), dt_dump_shape(dt_path(full, "cpus"), 0);
-    printf("waits for a clock chip cut: %d\n", old_clock_waits);
+    printf("waits for a clock chip cut: %d, uses of a register moved: %d\n", old_clock_waits, old_moved_register);
+    /* Every register that the kernel and its drivers name in code, with the number of places. */
+    static unsigned uses[0x8000];
+    const uint8_t *k = ram + (l->kc_pa - m.ram_base);
+    uint64_t off = 32, v;
+    uint32_t n, size, kind, w;
+    memcpy(&n, k + 16, 4);
+    for (; n--; off += size) {
+        memcpy(&kind, k + off, 4), memcpy(&size, k + off + 4, 4), memcpy(&w, k + off + 60, 4);
+        if (kind != 0x19 || !(w & 4)) continue;
+        uint64_t fo, fs;
+        memcpy(&fo, k + off + 40, 8), memcpy(&fs, k + off + 48, 8);
+        for (v = 0; v + 4 <= fs; v += 4) if (memcpy(&w, k + fo + v, 4), w >> 22 == 0x354 && w >> 20 & 1) uses[w >> 5 & 0x7fff]++;
+    }
+    for (unsigned r = 0; r < 0x8000; r++) if (uses[r]) printf("S%u_%u_c%u_c%u_%u*%u ", 2 + (r >> 14), r >> 11 & 7, r >> 7 & 15, r >> 3 & 15, r & 7, uses[r]);
+    printf("\n");
     return 0;
 }

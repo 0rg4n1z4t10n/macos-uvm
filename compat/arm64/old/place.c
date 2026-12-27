@@ -56,6 +56,30 @@ static int no_clock_chip(uint8_t *k, size_t klen) {
     return found;
 }
 
+int old_moved_register;
+
+/* The A12Z's register for the rights of pages (S3_4_c15_c2_1) is unknown to newer processors, so that each use of it leaves the VM, 43000 times before the first program. The kernel only wants to read back what it
+ * wrote, and SPARE, a register that this kernel doesn't use, does that inside the VM. Returns how many instructions changed. */
+static int move_register(uint8_t *k, size_t klen, uint32_t spare) {
+    enum { NAME = 0x7fffu << 5, RIGHTS = (3 << 14 | 4 << 11 | 15 << 7 | 2 << 3 | 1) & 0x7fff };
+    int changed = 0;
+    for (int round = 0; round < 2; round++) {
+        uint64_t off = 32;
+        for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+            uint64_t fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+            if (rd32(k + off) != LC_SEGMENT_64 || fo > klen || fs > klen - fo || !(rd32(k + off + 60) & 4)) continue;
+            for (uint64_t p = 0; p + 4 <= fs; p += 4) {
+                uint32_t w = rd32(k + fo + p);
+                if (w >> 22 != 0xd5000000 >> 22 || !(w >> 20 & 1) || (w >> 19 & 1) != 1) continue;
+                uint32_t name = w >> 5 & 0x7fff;
+                if (!round && name == (spare & 0x7fff)) return 0;
+                if (round && name == RIGHTS) w = (w & ~NAME) | (spare & 0x7fff) << 5, memcpy(k + fo + p, &w, 4), changed++;
+            }
+        }
+    }
+    return changed;
+}
+
 int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out, uint64_t readonly[2]) {
     memset(out, 0, sizeof *out);
     if (place_kernel(m, in, ram, out)) return -1;
@@ -67,6 +91,8 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     if (in->trustcache.len) memcpy(AT(out->tc_pa) + 8, in->trustcache.data, in->trustcache.len);
     readonly[0] = out->tc_pa, readonly[1] = out->kc_pa + out->kc_size;
     old_clock_waits = no_clock_chip(AT(out->kc_pa), out->kc_size);
+    const char *spare = getenv("UVM_SPARE");
+    old_moved_register = spare ? move_register(AT(out->kc_pa), out->kc_size, (uint32_t)strtoul(spare, NULL, 0)) : 0;
     const uint8_t *k = AT(out->kc_pa), *c = k + 32;
     uint64_t base = 0;
     uint32_t commands, size;

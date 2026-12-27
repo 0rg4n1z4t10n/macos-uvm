@@ -30,6 +30,7 @@ typedef struct { uint64_t at, value, pc; uint32_t reads, writes; } chip_kept;
 typedef struct chip {
     int cpus;
     uint32_t mpidr[CHIP_CPUS]; /* affinity 0 and 1 */
+    void (*signalled)(void *, int cpu, uint32_t at, uint32_t value); /* may be left out */
     uint64_t (*now)(void *);   /* the guest's clock */
     void (*print)(void *, uint8_t);
     void *with;
@@ -39,7 +40,7 @@ typedef struct chip {
     uint32_t config, target[CHIP_LINES], soft[CHIP_LINES / 32], mask[CHIP_LINES / 32], line[CHIP_LINES / 32], pulse[CHIP_LINES / 32];
     uint32_t ipi[CHIP_CPUS], ipi_mask[CHIP_CPUS];
 
-    uint32_t pin[CHIP_PIN_COUNT], power; /* pin N, driven high, starts processor N: a bit in power */
+    uint32_t pin[CHIP_PIN_COUNT], power; /* the processors that run, a bit each: the first signal to one starts it */
 
     uint32_t uart[12];
     uint8_t typed[256];
