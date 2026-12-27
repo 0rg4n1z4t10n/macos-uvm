@@ -164,7 +164,7 @@ static NSData *joined(NSString *disk, NSString *list) {
     parts[0] = (join_part){.id = "com.apple.kernel", .folder = "/System/Library/Kernels", .program = "kernel.release.vmapple", .exe = kernel.bytes, .exe_size = kernel.length};
     for (NSString *line in lines) {
         NSArray<NSString *> *w = [line componentsSeparatedByString:@" "];
-        if (w.count != 2) continue;
+        if (w.count < 2) continue;
         NSString *at = [disk stringByAppendingPathComponent:w[1]], *base = [at stringByAppendingPathComponent:@"Contents"];
         if (access([base stringByAppendingPathComponent:@"Info.plist"].fileSystemRepresentation, R_OK)) base = at;
         NSDictionary *info = [NSDictionary dictionaryWithContentsOfFile:[base stringByAppendingPathComponent:@"Info.plist"]];

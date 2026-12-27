@@ -45,7 +45,7 @@ typedef struct {
     target *targets;
     uint8_t *image;
     size_t count, set_count, fixes, fix_room, tables, name_count, class_count, target_room, target_count;
-    uint64_t base, start[REGIONS], size[REGIONS], end;
+    uint64_t base, start[REGIONS], size[REGIONS], end, names_at;
     char *note;
     size_t room;
     bool bad;
@@ -552,6 +552,19 @@ static void write_chains(work *w, uint8_t *at, uint32_t *size) {
     *size = used;
 }
 
+static void write_names(work *w, part *p, uint8_t *c) {
+    uint8_t *to = w->image + w->names_at;
+    memcpy(to, p->m + p->sym, 16ull * p->syms), memcpy(to + 16ull * p->syms, p->m + p->str, p->strs);
+    for (uint32_t i = 0; i < p->syms; i++) {
+        uint8_t *e = to + 16ull * i;
+        if (e[4] & 0xe0 || (e[4] & 0xe) != 0xe || !e[5] || e[5] > p->sects) continue;
+        const segment *s = &p->seg[p->sect[e[5]].seg];
+        w64(e + 8, w->base + r64(e + 8) - s->addr + s->at);
+    }
+    w32(c + 8, (uint32_t)w->names_at), w32(c + 12, p->syms), w32(c + 16, (uint32_t)w->names_at + 16 * p->syms), w32(c + 20, p->strs);
+    w->names_at += up(16ull * p->syms + p->strs, 8);
+}
+
 static void write_header(work *w, part *p) {
     uint8_t *h = w->image + p->at;
     uint32_t n = r32(h + 16), left = 0;
@@ -577,7 +590,7 @@ static void write_header(work *w, part *p) {
             }
         } else if (c == 2) {
             w32(in + 8, kernel ? (uint32_t)(r32(in + 8) - l->file + l->at) : 0), w32(in + 16, kernel ? (uint32_t)(r32(in + 16) - l->file + l->at) : 0);
-            if (!kernel) w32(in + 12, 0), w32(in + 20, 0);
+            if (!kernel) write_names(w, p, in);
         } else if (c == 0xb && !kernel) {
             memset(in + 8, 0, size - 8);
         } else if (c == 0x26 && kernel) {
@@ -733,7 +746,9 @@ uint8_t *join(const join_part *in, int count, const char *sets, size_t sets_size
     uint64_t chains = 0;
     if (ok && (ok = lay_out(w))) {
         chains = w->end;
-        w->size[LINK] += up(0x100 + 2 * (w->size[CONST] + w->size[DATA]) / PAGE, PAGE), w->end = w->start[LINK] + w->size[LINK];
+        w->size[LINK] += up(0x100 + 2 * (w->size[CONST] + w->size[DATA]) / PAGE, PAGE), w->names_at = w->start[LINK] + w->size[LINK];
+        for (size_t i = 1; i < w->count; i++) if (w->p[i].m) w->size[LINK] += up(16ull * w->p[i].syms + w->p[i].strs, 8);
+        w->size[LINK] = up(w->size[LINK], PAGE), w->end = w->start[LINK] + w->size[LINK];
         w->image = calloc(1, w->end);
         ok = w->image || stop(w, "no memory");
     }

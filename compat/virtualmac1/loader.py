@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""loader.py BUILD: joins the VM kernel with its drivers and gives it to the boot test's own loader, with this release's own recovery disk. Also reads the drivers once more with the program for the Mac. Runs nothing of Apple's."""
-import ctypes, hashlib, os, pathlib, plistlib, struct, subprocess, sys
+"""loader.py BUILD [shipped]: joins the VM kernel with its drivers and gives it to the boot test's own loader, with this release's own recovery disk. Also reads the drivers once more with the program for the Mac. SHIPPED takes the kernel collection for a VM that a later release brings, to compare. Runs nothing of Apple's."""
+import ctypes, json, os, pathlib, plistlib, struct, subprocess, sys
+from image import Image
 from kexts import arm64e, chosen, drivers
 from look import volume
 from parts import im4p
@@ -15,7 +16,14 @@ code_sum = subprocess.run([f"{s}/list-code.sh"], capture_output=True, text=True,
 flags = ["cc", "-std=gnu11", "-O2", "-w", f'-DLIST_CODE="{code_sum}"', "-I", s, "-I", f"{src}/vmm/hv/src/include", "-I", HERE]
 common = [f"{s}/{x}.c" for x in ("loader", "dt", "shorten")] + [f"{src}/vmm/hv/src/lib/firmware/kctrim.c", "own_tree.c"]
 subprocess.run(flags + ["-o", "/tmp/place11", "place11.c"] + common + ["-lcrypto"], check=True)
-subprocess.run(flags + ["-shared", "-fPIC", "-o", "/tmp/udif.so", "udif.c", f"{s}/pieces.c", f"{s}/aes.c", "-lcrypto"], check=True)
+subprocess.run(flags + ["-shared", "-fPIC", "-o", "/tmp/udif.so", "udif.c", f"{s}/pieces.c", "aes_linux.c", "-lcrypto"], check=True)
+
+if sys.argv[2:] == ["shipped"]:
+    im = Image(next(x for x in json.load(open("images.json")) if x["build"] == sys.argv[1])["url"])
+    pick = next(i for i in plistlib.loads(im.file("BuildManifest.plist"))["BuildIdentities"] if i["Info"]["DeviceClass"] == "vma2macosap" and i["Info"]["RestoreBehavior"] == "Erase")["Manifest"]
+    for part, name in (("KernelCache", "kernel"), ("RestoreTrustCache", "trustcache"), ("RestoreRamDisk", "ramdisk")):
+        open(f"/tmp/{name}.raw", "wb").write(im4p(im.file(pick[part]["Info"]["Path"]))[0])
+    sys.exit(subprocess.run(["/tmp/place11", "/tmp/kernel.raw", "/tmp/trustcache.raw", "/tmp/ramdisk.raw"]).returncode)
 
 e, im, v = volume(sys.argv[1])
 have = drivers(v)
