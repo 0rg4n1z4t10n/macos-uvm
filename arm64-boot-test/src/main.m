@@ -971,7 +971,7 @@ static int open_app(const char *name) {
     vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"END_WITH_PARENT": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": [NSString stringWithFormat:@"uvm.layers=%d uvm.tasks=%d %s", full ? 8 : 1, atoi(getenv("UVM_TASKS") ?: strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1") ? "15" : "0"), getenv("UVM_BOOT_ARGS") ?: ""],
+    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"END_WITH_PARENT": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": [NSString stringWithFormat:@"uvm.layers=%d uvm.tasks=%d %s", full ? 1 + (int)SAFARI_DISKS.count : 1, atoi(getenv("UVM_TASKS") ?: strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1") ? "15" : "0"), getenv("UVM_BOOT_ARGS") ?: ""],
                                     @"WINDOWS": @BIN "uvm-where --later " BIN "uvm-window", @"PICTURE": in_cache(@"screen.png")}];
     env[@"UVM_GFX"] = @(card);
     if (keeps()) {
@@ -1284,7 +1284,7 @@ static int remote_session(NSString *key, bool night) {
         vm.arguments = @[base_image(), @(dir)];
         NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
         [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"END_WITH_PARENT": @"1", @"SECONDS": [NSString stringWithFormat:@"%ld", (long)(end - time(NULL)) + 1], @"DISKS": disks, @"UVM_GFX": @(remote_starts[start].card),
-                                        @"MORE_BOOT_ARGS": [[NSString stringWithFormat:@"uvm.layers=%d", full ? 8 + rosetta_disk : 1] stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-where --later " BIN "uvm-window"}];
+                                        @"MORE_BOOT_ARGS": [[NSString stringWithFormat:@"uvm.layers=%d", full ? 1 + (int)SAFARI_DISKS.count + rosetta_disk : 1] stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-where --later " BIN "uvm-window"}];
         [env removeObjectForKey:@"NET"];
         [env removeObjectForKey:@"UVM_WHOLE"];
         env[@"UVM_TSO"] = strcmp(remote_starts[start].name, "full-tso") ? nil : @"1";

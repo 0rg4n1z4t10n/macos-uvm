@@ -87,7 +87,7 @@ The owner's M5 Max, 27 December 2026, an experiments session, mains power (its p
 taken only from the start of one of Apple's own apps that no person has touched. "One thing to know for runners" above holds here as well.
 
 **When they're taken:** at an app's first real picture and 1 and 4 s after it, until somebody clicks, scrolls, presses a key or chooses from a menu, and at every start in which macOS had to translate something anew. The VM's next disk of ours holds them, so that start takes about 0.1 s longer once. 0.0.42 took them only 4 s
-after the picture of an app's first start, so whoever used the app at once never got them (journey note 40). The file has an end at 4 MB; 27.3.1's services and five apps need 90 KB. Tested on Linux with a click in the first seconds (`test/test_take.c`), not yet on a Mac.
+after the picture of an app's first start, so whoever used the app at once never got them (journey note 40). The file has an end at 4 MB; 27.3.1's services and five apps need 90 KB. Tested on Linux with a click in the first seconds (`test/test_take.c`) and on the owner's Mac with a key 0.3 s after the picture.
 
 **Off:** `UVM_RULES=0`, or `UVM_VMM_SECURE=1`. The system disk is made anew then, with the library cache exactly as Apple made it, and again on the way back, about 20 s each. `UVM_KEEP=0` leaves the disk and has Apple's translator do all the work.
 

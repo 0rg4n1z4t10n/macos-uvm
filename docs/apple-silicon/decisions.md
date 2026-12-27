@@ -432,3 +432,12 @@ gateway; the experiments have no way further out). Safari and Web Browser show t
 - **14.6.1: Safari's page helper ends itself.** WebKit makes an AppKit application object in it, AppKit asks whether the app avoids the camera's notch, and for that CarbonCore looks at the mounted disks with the help of `coreservicesd`, which the helper's sandbox forbids. Here CarbonCore of 14.6.1 gives up (`abort`), while 13.6 and 15.6.1 go on without.
   It isn't one of our disks (the same without them) nor the kept rules. 14.0 isn't affected. What a real Mac's recovery does differently is unknown.
 - **13.6: Return does nothing in Safari's address field.** The key goes through the menus first. The File menu's Share entry wants LinkPresentation, which this recovery doesn't hold, and the exception ends the handling of the key. 13.0 and 14.0 didn't take a typed address either, cause not looked at.
+
+## 0.0.43
+
+**Symbols are recovery's own, not the Mac's.** Since 0.0.23 a small disk had put the Mac's `CoreGlyphs.bundle` over recovery's. A Mac with 26.7.2 has none of the symbols that came with 27, and Safari of 27.3.1 ends when one that its menus need is missing. The VM mounts disks as they appear, and this one lay inside the folder of
+another, so it was covered in about half of the starts and Safari opened in those. Without it Safari opened in 3 of 3 starts and Calculator looks the same. The private symbols (`CoreGlyphsPrivate.bundle`), which recovery lacks altogether, still come from the Mac. Calculator's button at the top right is empty with either file, cause open.
+`test/disks.sh` fails if a disk is ever again meant for a folder that another one brings.
+
+**Kept sandbox rules are taken at an app's first picture and at every start that has new ones** ([kept.md](kept.md), "When they're taken"). Tried with a key pressed 0.3 s after the picture in each start of Web Browser, from nothing kept, on the owner's M5 Max, load not noted: 0.0.42's code never kept any and took 789 to 798 ms from the second start
+on, this one kept 75 KB in the first start and took 786 ms in the second, which makes a new disk for them, and 682 in the third.

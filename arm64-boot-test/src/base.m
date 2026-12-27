@@ -393,10 +393,12 @@ int make_layer_image(NSString *name, NSString *about, NSString *spec, NSString *
  * the frameworks that recovery lacks. A program that asks for its framework's version finds nothing otherwise, and Safari ends. Recovery's own folders stay as they are: Apple
  * keeps only what recovery lacks in the other place, and QuartzCore there has one file without the rest, with which the window server ends.
  * Safari also reads in which order to offer ways to share, a file that Apple keeps in neither place. Ours is empty.
- * Programs that count as running outside recovery end without the private symbols, which are in neither place too: those come from this Mac. */
+ * Programs that count as running outside recovery end without the private symbols, which are in neither place too: those come from this Mac. The public ones
+ * stay recovery's, though it has only some: this Mac's were in their place until 0.0.42, and Safari ends when a symbol that is newer than the Mac's macOS is missing. */
 static int fit_prepare(NSString *helpers) {
     static const char *version = "6";
     NSString *recipe = in_cache(@"fit-recipe.txt"), *fonts = @"/System/Library/Fonts";
+    unlink(in_cache(@"glyphs.img").fileSystemRepresentation);
     if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:@(version)]) return 0;
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
     NSString *base = mounted(@"base.dmg", @"uvm-base"), *system = base ? mounted(@"system.img", @"uvm-system") : nil;
@@ -421,11 +423,6 @@ static int fit_prepare(NSString *helpers) {
         if (order == 15 && [files fileExistsAtPath:ours] && ![files fileExistsAtPath:[base stringByAppendingFormat:@"%@/%@", at, glyphs]]) [spec appendFormat:@"tree\t%@\t/%@\tall\n", ours, glyphs];
         bad = bad || make_layer_image(kind.lowercaseString, [NSString stringWithFormat:@"{\"order\": %d, \"mount\": \"%@\"}\n", order++, at], spec, helpers);
     }
-    /* Recovery has only some of the public symbols: Calculator's button for its menu stays empty. All of them come from this Mac. CoreServices has a link to this place, and a
-     * disk can't be mounted on a link. */
-    NSString *place = @"/System/Library/PrivateFrameworks/SFSymbols.framework/Versions/A/Resources/CoreGlyphs.bundle";
-    NSString *glyphs = @"/System/Library/CoreServices/CoreGlyphs.bundle", *from = [files fileExistsAtPath:glyphs] ? glyphs : [base stringByAppendingString:glyphs];
-    bad = bad || make_layer_image(@"glyphs", [NSString stringWithFormat:@"{\"order\": %d, \"mount\": \"%@\"}\n", order++, place], [NSString stringWithFormat:@"tree\t%@\t/\tall\n", from], helpers);
     for (NSString *kind in bad ? @[] : @[@"Fonts", @"Frameworks", @"PrivateFrameworks"]) {
         NSString *disk = mounted([kind.lowercaseString stringByAppendingString:@".img"], @"uvm-fit");
         bad = bad || !disk || hidden([base stringByAppendingFormat:@"/System/Library/%@", kind].fileSystemRepresentation, disk.fileSystemRepresentation);

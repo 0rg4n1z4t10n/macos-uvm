@@ -290,4 +290,5 @@ By scripts on an Apple M5 Max on 27 December 2026, in 26.6.2, 15.6.1, 14.6.1, 13
 | V5 | A web page | The page of the VM's own gateway shows in 26.6.2, 15.6.1 and 12.6.1. On 14.6.1 Safari's page helper ends itself. On 13.6 Return does nothing in the address field. 13.0 and 14.0 don't take an address either, cause unknown |
 | V8 | The letters in Disk Utility of 12.0.1 | Clean. The broken ones were in a badly shrunk picture |
 | V9 | Every protection on (`UVM_VMM_SECURE=1`) | 15.6.1, 26 and 27 open. 12.6.1 stops at launchd. 13.6 and 14.6.1 not known: our test disks held 27.3.1's list of trusted programs |
-| V7 | Full Safari and Calculator in 27.3.1 | Still not tried since the change in 0.0.40 |
+| V7 | Full Safari and Calculator in 27.3.1 | By hand in 0.0.42: Calculator works, Safari ends in its first seconds. 0.0.43: Safari opens in 3 of 3 starts by script, the start page is whole |
+| C2 | Calculator's button at the top right | Empty, open |
