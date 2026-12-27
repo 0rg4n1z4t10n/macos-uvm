@@ -54,7 +54,7 @@ What stopped the kernel, in order, is in [direct-boot-notes.md](direct-boot-note
 ### Protection that is off for speed, and how to get it back
 
 The owner's rule from 25 December: speed first, also where that turns protection off, as long as each change can be taken back and is written
-down. `uvm-start` has one setting for each. `UVM_VMM_SECURE=1` takes back all of them, as on Intel, for workloads that need them. What it
+down. `uvm-start` has one setting for each. `UVM_VMM_SECURE=1` takes back all of them but `STORAGE_WAIT`, which is no security check, as on Intel, for workloads that need them. What it
 costs in time is one line of the next report. Nothing here changes a file of Apple's.
 
 | Setting | As it starts | What that stops protecting | Taken back |
@@ -391,4 +391,10 @@ switch is the one for all kept files, `UVM_KEEP=0`.
 
 **An app's kept settings have a form for any app now, and stay off.** Of six apps only Terminal gains, 0.1 to 0.45 s on each of the twelve versions. `UVM_KEEP_SETTINGS=1` switches them on.
 
-**Every security check on** (`UVM_VMM_SECURE=1`): Terminal opens this way in 27.0 (5.2 s) and 26.6.2 (4.3 s). It isn't meant for older versions yet: with the system disk in memory (`ROOT=memory`) 15.6.1 hangs, and with `ROOT=disk` beside it opens in 2.1 s.
+**Every security check on** (`UVM_VMM_SECURE=1`), looked at in more versions:
+
+- 27.0 opens Terminal in 4.2 to 5.2 s and 26.6.2 in 4.3, from the click to the picture.
+- Apps in a sandbox never opened that way, because it also took back the key store's short pause, and then the store waits for ever. That pause isn't a security check, so `UVM_VMM_SECURE=1` leaves it alone now. Web Browser opens in 3.2 s in 26.6.2
+  and 3.9 in 27.0, one start each.
+- **15 and older don't open with it yet.** With the system disk in memory (`ROOT=memory`) 13.6, 14.6.1 and 15.6.1 hang. The kernel of 13.6 says there that launchd's libraries aren't in the list of trusted code. With SIP on, 13.6 stops with a panic in its first
+  second. 15.6.1 needs only `ROOT=disk` beside it and opens in 2.1 s. The other checks (`NONCE_WAIT`, `PAGE_CHECKS`, `DRIVER_LIST`) work in 13.6 and cost nothing that shows.

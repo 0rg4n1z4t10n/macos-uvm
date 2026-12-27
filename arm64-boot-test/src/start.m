@@ -34,7 +34,7 @@ static int usage(void) {
             "          ROOT (disk, or memory to map IMAGE as a RAM disk), EVENTS_FD (one line of JSON when it starts and when it ends)\n"
             "          KEYS (process: each program has its own pointer-authentication keys for return addresses; shared: one set for all),\n"
             "          SECONDS (0: no limit; else the VM is powered off by force after so many)\n"
-            "Changes for speed, each can be taken back; UVM_VMM_SECURE=1 takes back all of them:\n"
+            "Changes for speed, each can be taken back; UVM_VMM_SECURE=1 takes back all but the last:\n"
             "          SIP=on (off), ROOT=memory (disk: the kernel's check of the root disk is skipped), NONCE_WAIT=on (off),\n"
             "          KEY_CALLS=all (needed: the kernel's calls for keys that this machine hasn't got are left out, two for each signed pointer of the libraries),\n"
             "          DRIVER_LIST=apple (short: the kernel reads a list of drivers without USB, Bluetooth and built-in keyboards),\n"
@@ -215,7 +215,7 @@ int start_vm(int argc, char **argv) {
     bool secure = !strcmp(setting("UVM_VMM_SECURE", "0"), "1");
     bool memory_root = !strcmp(setting("ROOT", secure ? "memory" : "disk"), "memory"), own_keys = !strcmp(setting("KEYS", "process"), "process");
     bool sip = !strcmp(setting("SIP", secure ? "on" : "off"), "on"), nonce_wait = !strcmp(setting("NONCE_WAIT", secure ? "on" : "off"), "on");
-    bool storage_wait = !strcmp(setting("STORAGE_WAIT", secure ? "on" : "off"), "on");
+    bool storage_wait = !strcmp(setting("STORAGE_WAIT", "off"), "on");
     bool check_pages = !strcmp(setting("PAGE_CHECKS", secure ? "on" : "off"), "on");
     const char *list = setting("DRIVER_LIST", secure ? "apple" : "short");
     bool with_net = getenv("NET") && *getenv("NET");
