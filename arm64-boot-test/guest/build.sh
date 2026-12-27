@@ -7,7 +7,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd) out=$(mkdir -p "$1" && cd "$1" && pwd)
 "$here/get.sh"; cd "$here/../build/guest/vmm"
 if [ "$(uname -s)" = Darwin ]; then
-  make -s -C guest build/uvm-init-arm64 CC_arm64="clang -arch arm64e -mmacosx-version-min=15.0"
+  make -s -C guest build/uvm-init-arm64 CC_arm64="clang -arch arm64e -mmacosx-version-min=12.0"
   cp guest/build/uvm-init-arm64 "$out/uvm-init"; strip "$out/uvm-init"; cp "$out/uvm-init" "$out/uvm-net"
   codesign -s - --force "$out/uvm-init"
   codesign -s - --force --entitlements "$here/net-entitlements.plist" "$out/uvm-net"
