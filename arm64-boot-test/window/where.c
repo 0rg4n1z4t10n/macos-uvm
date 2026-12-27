@@ -1,5 +1,6 @@
 /* Runs in the guest: where each thread of some programs stands, to see what a program that does nothing waits for.
  * uvm-where --texts LIBRARY WORD: the texts in a library that hold WORD, each with its neighbours, which mostly belong to the same function.
+ * uvm-where --crashes: says where any program of macOS crashes from now on, until it's ended.
  * uvm-where PATTERN...: programs with one of these in their path. uvm-where --run PROGRAM ARGUMENT...: runs it and says where it crashes. Its entitlement comes with the trust cache. */
 #include <dlfcn.h>
 #include <libproc.h>
@@ -180,15 +181,30 @@ static void *watch(void *unused) {
     for (;;) {
         crash c = {.head = {.msgh_size = sizeof c, .msgh_local_port = crashes}};
         if (mach_msg(&c.head, MACH_RCV_MSG, 0, sizeof c, crashes, MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL)) continue;
-        printf("crash: kind %d, codes %#llx %#llx\n", c.kind, c.codes[0], c.codes[1]);
+        pid_t of = child;
+        char path[PROC_PIDPATHINFO_MAXSIZE] = "";
+        pid_for_task(c.task.name, &of);
+        proc_pidpath(of, path, sizeof path);
+        printf("crash: kind %d, codes %#llx %#llx, %d %s\n", c.kind, c.codes[0], c.codes[1], of, path);
         look_at(c.task.name);
         last_words(c.task.name);
-        show_thread(child, c.task.name, c.thread.name, true);
+        show_thread(of, c.task.name, c.thread.name, true);
         fflush(stdout);
         answer a = {.head = {.msgh_bits = MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(c.head.msgh_bits), 0), .msgh_size = sizeof a, .msgh_remote_port = c.head.msgh_remote_port,
                              .msgh_id = c.head.msgh_id + 100}, .ndr = c.ndr, .result = KERN_FAILURE};
         mach_msg(&a.head, MACH_SEND_MSG, sizeof a, 0, MACH_PORT_NULL, MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL);
     }
+}
+
+static int all_crashes(void) {
+    host_priv_t host = mach_host_self();
+    mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &crashes);
+    mach_port_insert_right(mach_task_self(), crashes, crashes, MACH_MSG_TYPE_MAKE_SEND);
+    kern_return_t bad = host_set_exception_ports(host, EXC_MASK_CRASH | EXC_MASK_BAD_ACCESS | EXC_MASK_BAD_INSTRUCTION | EXC_MASK_BREAKPOINT | EXC_MASK_GUARD, crashes,
+                                                 (exception_behavior_t)(EXCEPTION_DEFAULT | MACH_EXCEPTION_CODES), ARM_THREAD_STATE64);
+    if (bad) return printf("macOS doesn't tell about crashes: %s\n", mach_error_string(bad)), 1;
+    watch(NULL);
+    return 0;
 }
 
 /* Where the main thread of the program that --run started stood, every 8 ms for its first seconds, and what the program had read and computed by then. */
@@ -342,6 +358,7 @@ static int next_agent(void) {
 int main(int argc, char **argv) {
     if (argc == 4 && !strcmp(argv[1], "--texts")) return texts(argv[2], argv[3]);
     if (argc > 2 && !strcmp(argv[1], "--run")) return find_libraries(), run(argv + 2);
+    if (argc == 2 && !strcmp(argv[1], "--crashes")) return find_libraries(), all_crashes();
     if (argc == 2 && !strcmp(argv[1], "--when")) return when();
     /* "--later PROGRAM...": 75 if this runs under the agent from before launchd, whose programs can't find any service. */
     if (argc > 2 && !strcmp(argv[1], "--later")) {
