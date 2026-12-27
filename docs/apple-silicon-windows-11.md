@@ -21,3 +21,12 @@
 The device as a patch, tested on Linux against the driver's own accesses, then 11.3.1 or 11.0.1 on the Mac: the driver starts, the window server stays up, a first picture. 11.4 and later keep Apple's Metal way. The same screen would also be a fallback for any release where the graphics part doesn't load.
 
 Sources, read and not copied: QEMU's docs/specs/standard-vga; VESA's E-EDID 1.4; the rest from Apple's own files.
+
+## What the Mac said (27 December 2026, evening)
+
+Option 1 stops at the window server. The driver starts, its screen can be opened and its picture mapped by a program with the server's own user, and Terminal is drawn; but on a stand-in screen of 1920 x 1080. The server never looks at an IOFramebuffer.
+
+The reason is in SkyLight. CoreDisplay does hold the search described above, in the half for Apple silicon too, but there `WS::Displays::CAManager()` always makes a `CAWSManager`: Core Animation's own display server, which only knows IOMobileFramebuffer, the interface of iPhone and iPad screens. No setting, argument or file is asked on the way. Where it finds none, it draws on the stand-in.
+
+- **Now: 2 in a smaller form.** A program in the VM takes the pictures that the server offers to every screen recorder (CGDisplayStream) and copies them into the plain screen's memory. Nothing of Apple's is changed. It costs one copy of what changed per frame.
+- **5. The A12Z's own screen, imitated.** The kernels of 11.0.1 to 11.2.3 already run on an imitated A12Z, and Apple's driver for its screen (an IOMobileFramebuffer) is in those releases. The server would then hand over finished frames by itself, with a signal for each. qemu-t8030 shows that such a driver can be satisfied for an A13 with iOS 14. It needs the screen controller's registers, its memory translation and its interrupts; how many of them is unknown until the driver has been read. 11.3's VM kernel would need the driver of another chip joined to it. Worth it only if the copy is too slow.
