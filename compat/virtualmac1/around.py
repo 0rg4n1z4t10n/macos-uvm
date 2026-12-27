@@ -31,6 +31,15 @@ name = lambda a: next((n for x, n in reversed(syms) if x <= a), "?")
 print("texts:", [t for t in {x.decode() for x in b.split(b"\0") if 5 < len(x) < 80 and x.isascii() and any(y.encode() in x for y in ("gic", "GIC", "phys", "redist"))}])
 md = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
 for t in sys.argv[3:]:
+    if t.startswith("="):  # =TEXT: names of functions with TEXT; ==NAME: one function
+        for i, (a, n) in enumerate(syms):
+            if t[1] != "=" and t[1:] in n and text[0] <= a < text[0] + text[3]:
+                print(hex(a), n)
+            if t[1:] == "=" + n:
+                end = next(x for x, _ in syms[i + 1:] + [(a + 1200, "")] if x > a)
+                for q in md.disasm(b[text[2] + a - text[0]:text[2] + min(end, a + 1600) - text[0]], a):
+                    print(hex(q.address), q.mnemonic, q.op_str, "; " + name(int(q.op_str[1:], 16)) if q.mnemonic == "bl" else "")
+        continue
     at = place(b.index(t.encode() + b"\0"))
     for i in range(len(code) - 1):
         w, x = code[i], code[i + 1]
