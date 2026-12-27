@@ -11,3 +11,21 @@
      if (!v->root) return volume_close(v), NULL;
      for (int i = 0; i < NODES; i++) free(v->node[i].data), v->node[i].data = NULL, v->node[i].used = 0;
      return v;
+@@ -376,11 +378,14 @@
+     if (kind != 7 && kind != 8) return false;
+     /* LZVN, which the decoder of LZFSE takes as a block of its own. That one has to end with the mark for it, without the padding that a file may have after it. */
+     while (n > 8 && !from[n - 1] && !from[n - 8]) n--;
+-    uint8_t *whole = malloc(12 + n + 4);
++    /* macOS 11 leaves out the mark for the end. */
++    static const uint8_t end[8] = {6};
++    size_t more = n < 8 || memcmp(from + n - 8, end, 8) ? 8 : 0;
++    uint8_t *whole = malloc(12 + n + 8 + 4);
+     if (!whole) return false;
+     memcpy(whole, "bvxn", 4);
+-    for (int i = 0; i < 4; i++) whole[4 + i] = (uint8_t)(size >> 8 * i), whole[8 + i] = (uint8_t)(n >> 8 * i);
+-    memcpy(whole + 12, from, n);
++    for (int i = 0; i < 4; i++) whole[4 + i] = (uint8_t)(size >> 8 * i), whole[8 + i] = (uint8_t)((n + more) >> 8 * i);
++    memcpy(whole + 12, from, n), memcpy(whole + 12 + n, end, 8), n += more;
+     memcpy(whole + 12 + n, "bvx$", 4);
+     bool ok = piece_lzfse(to, size, whole, 12 + n + 4) == size;
+     free(whole);
