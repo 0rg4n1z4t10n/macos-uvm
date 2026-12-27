@@ -1,10 +1,14 @@
 {
  "commands": [
-  "python3 vzcode.py 26C91 helper arm64 0x1000bbd10 0x1000bc09c",
-  "python3 vzcode.py 26C91 helper arm64 dlopen|dlsym|dylib|hv_v|emulator_|memory_address|binary_fd|CPU.Emulator|cpu_emulator",
-  "python3 vzcode.py 26C91 helper x86_64 emulator_|binary_fd|dlopen|dlsym|CPU.Emulator",
-  "python3 vzcode.py 26C91 helper arm64 com.apple.private|com.apple.security|com.apple.vm",
-  "python3 vzcode.py 22G120 helper arm64 emulator_|CPU.Emulator|binary_fd|dlsym",
-  "python3 vzcode.py 22G120 framework arm64e classes mulator|BinaryBoot|CPUExit|GenericPlatform mulator|private.virtualization"
+  "python3 ../../../intel-guests/entitled/helper_code.py 26C91 arm64 code 0x1000bbd10 0x1000bc09c 0x1000b8b60",
+  "python3 ../../../intel-guests/entitled/helper_code.py 26C91 arm64 code 0x10032871c",
+  "python3 ../../../intel-guests/entitled/helper_code.py 26C91 arm64 code 0x10034d638",
+  "python3 ../../../intel-guests/entitled/helper_code.py 26C91 arm64 texts [Ee]mulat|[Rr]osetta|[Mm]onitor|[Gg]uest.?[Tt]ype|x86|X86|EL2 access_cpu|construct_",
+  "python3 ../../../intel-guests/entitled/helper_code.py 23A344 arm64 texts cpu_emulator|emulator_file|CPU.Emulator|cpu.emulator",
+  "python3 ../../../intel-guests/entitled/helper_code.py 23G80 arm64 texts cpu_emulator|emulator_file|CPU.Emulator|cpu.emulator",
+  "python3 ../../../intel-guests/entitled/helper_code.py 24A348 arm64 texts cpu_emulator|emulator_file|CPU.Emulator|cpu.emulator",
+  "python3 ../../../intel-guests/entitled/helper_code.py 24F74 arm64 texts cpu_emulator|emulator_file|CPU.Emulator|cpu.emulator",
+  "python3 ../../../intel-guests/entitled/helper_code.py 25A354 arm64 texts cpu_emulator|emulator_file|CPU.Emulator|cpu.emulator",
+  "python3 ../../../intel-guests/entitled/helper_code.py 25G83 arm64 texts cpu_emulator|emulator_file|CPU.Emulator|cpu.emulator"
  ]
 }
